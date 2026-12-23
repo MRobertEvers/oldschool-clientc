@@ -92,11 +92,12 @@ return {
         t.exec("dye.ask", t.player.talk_to, "aggie", 1)
         t.exec("dye.ask-dialog", t.chat.play, {
             "npc:What can I help you with?",
-            "choose:Can you make dyes for me please?",
-            "player:Can you make dyes for me please?",
-            "npc:What sort of dye would you like?",
-            "choose:No thanks, I am happy the colour I am.",
-            "*",
+            "choose:What could you make for me?",
+            "player:What could you make for me?",
+            "npc:I mostly just make what I find pretty.",
+            "choose:Actually, I am happy the colour I am.",
+            "player:Actually, I am happy the colour I am.",
+            "npc:You are easily pleased with yourself then.",
         })
         t.ticks(2)
         t.player.talk_to("aggie", 3)

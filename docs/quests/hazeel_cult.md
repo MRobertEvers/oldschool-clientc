@@ -1,5 +1,8 @@
 # Hazeel Cult modernization audit
 
+> **Superseded (2026-12-23)** by [the RSProx rebuild](../rsprox-analysis/quests/hazeel_cult.md). The states, npc
+> spawning and dialogue described below are the 2004 port's.
+
 Status: `verified-modern` — 2026-09-09 gp-hazeel-t1. Both Ceril/good and
 Hazeel/evil branches complete via real triggers. Native `%hazeelcult_secondary`
 bits are the support state; authored side/valves are compatibility mirrors.

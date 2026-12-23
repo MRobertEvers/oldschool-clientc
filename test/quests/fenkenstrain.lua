@@ -469,7 +469,7 @@ return {
         while gsay == nil and gwait < 10 do
             t.ticks(1)
             gwait = gwait + 1
-            local _, says = t.ticklog.rows({ kind = "npc_say", since = gsince })
+            local _, says = t.ticklog.rows({ kind = "npc_say", since = gsince, text = "Haunted Woods" }) -- not any npc's line
             gsay = says[1]
         end
         t.check("talkToGardenerForHead.guideSays", gsay ~= nil and gsay.text == "You need to head off to them Haunted Woods, mate."

@@ -70,6 +70,26 @@ def exemption(rel, header):
     return None
 
 
+def reaches_banner(parts, index):
+    """The banner in this script's body, or in a proc of the same file it calls:
+    a journal of several paragraphs builds the done text in a helper."""
+    bodies = {}
+    for at in range(1, len(parts), 2):
+        name = re.match(r"\[proc,(\w+)\]", parts[at].strip())
+        if name:
+            bodies[name.group(1)] = parts[at + 1]
+    todo, seen = [parts[index + 1]], set()
+    while todo:
+        body = todo.pop()
+        if BANNER in body:
+            return True
+        for name in re.findall(r"~(\w+)", body):
+            if name in bodies and name not in seen:
+                seen.add(name)
+                todo.append(bodies[name])
+    return False
+
+
 def sweep(content):
     """Every .rs2 file a world's script list names."""
     checked = 0
@@ -95,7 +115,7 @@ def sweep(content):
                 seen_exempt.add(key)
                 continue
             checked += 1
-            if BANNER not in body:
+            if not reaches_banner(parts, index):
                 misses.append((rel, header_line, header))
     stale = sorted(set(NOT_A_QUEST_JOURNAL) - seen_exempt)
     return checked, misses, stale

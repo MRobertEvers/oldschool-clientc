@@ -59,9 +59,12 @@ return {
                 t.exec("legs.choose_whats_wrong", t.chat.choose, "What's wrong?")
                 local d2r, d2d = t.chat.drain({ stop_at = "options" })
                 t.expect("legs.drain_to_offer", d2r, d2d)
-                t.exec("legs.choose_help", t.chat.choose, "Yes, I'll help you.")
-                local d3r, d3d = t.chat.drain({ stop_at = "none" })
+                t.exec("legs.choose_help", t.chat.choose, "Yes.")
+                local d3r, d3d = t.chat.drain({ stop_at = "options" })
                 t.expect("legs.drain_close", d3r, d3d)
+                -- without the ingredients he asks where to find them; the last row ends the talk
+                t.exec("legs.choose_know", t.chat.choose, "Actually, I know where to find this stuff.")
+                t.chat.drain({ stop_at = "none" })
                 t.expect("quest.stage.started", t.quest.expect_stage("started"))
             end,
         },

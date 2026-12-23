@@ -28,6 +28,8 @@ local TABLETS = {
     { obj = "teletab_harmony", x = 3797, z = 2866 },
     { obj = "teletab_mind_altar", x = 2979, z = 3509 },
     { obj = "teletab_barrows", x = 3565, z = 3313 },
+    -- "Outside" (op 3) with a Rimmington house: RSProx index 4365 [223..227].
+    { obj = "poh_tablet_teleporttohouse", x = 2953, z = 3224, op = 3 },
 }
 
 return {
@@ -44,7 +46,8 @@ return {
         "::give tablet_annakarl 1", "::give tablet_ghorrock 1",
         "::give lunar_tablet_waterbirth_teleport 1", "::give lunar_tablet_ice_plateau_teleport 1",
         "::give teletab_fenk 1", "::give teletab_harmony 1", "::give teletab_mind_altar 1",
-        "::give teletab_barrows 1",
+        "::give teletab_barrows 1", "::give poh_tablet_teleporttohouse 1",
+        "::setvar varbit_poh_house_location 1",
         "::setvar varbit_deserttreasure 15",
     },
     run = function(t)
@@ -53,7 +56,7 @@ return {
         for _, tab in ipairs(TABLETS) do
             local before_r, before = t.inv.count(tab.obj)
             t.ticklog.mark(tab.obj)
-            t.exec(tab.obj .. ".break", t.player.inv_op, tab.obj, 1)
+            t.exec(tab.obj .. ".break", t.player.inv_op, tab.obj, tab.op or 1)
             t.ticks(6)
             local r, v = t.world.tile()
             local reach = 1

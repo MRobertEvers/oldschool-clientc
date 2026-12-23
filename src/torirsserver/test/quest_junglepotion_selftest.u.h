@@ -198,9 +198,11 @@ static void
 jungle_start_to_confirm(struct ToriRSServer* srv, struct ToriRSServerPlayer* player, int npc, int slot)
 {
     jungle_talk(srv, player, npc, slot);
+    /* "It's a nice village, where is everyone?", then "Me? How can I help?":
+     * the next menu is the Yes/No question itself (jungle_potion.md, index
+     * 4443 [480..488]). */
     jungle_choose(srv, player, 3);
     jungle_choose(srv, player, 1);
-    jungle_choose(srv, player, 2);
 }
 
 static int
@@ -215,6 +217,7 @@ jungle_search(
 {
     int loc_slot;
     int before;
+    int t;
 
     jungle_snap(srv, player, level, cx, cz);
     loc_slot = jungle_find_loc(cx, cz, level, loc_id, 8);
@@ -223,6 +226,11 @@ jungle_search(
     before = selftest_count(player, grimy);
     jungle_release(srv, player);
     ToriRSServer_ScriptsRunTriggerOnLoc(srv, SS_TRIGGER_OPLOC2, loc_id, -1, loc_slot);
+    /* The vine and the wall are weak queues whose first roll falls within 12
+     * ticks (jungle_potion.md "Rate"); the palm, earth and rock answer at
+     * once. The release ends a search that is still going. */
+    for( t = 0; t < 12 && !player->active_script && selftest_count(player, grimy) == before; t++ )
+        selftest_tick(srv);
     jungle_drain(srv, player, 0);
     jungle_release(srv, player);
     return selftest_count(player, grimy) > before ? 1 : 0;
@@ -549,7 +557,9 @@ selftest_quest_junglepotion(struct ToriRSServer* srv, struct ToriRSServerPlayer*
                 wall_z = wall->z;
             }
         }
-        got = jungle_search(srv, player, loc_wall, wall_x, wall_z, 0, obj_u_purse);
+        got = 0;
+        for( i = 0; i < 40 && got != 1; i++ )
+            got = jungle_search(srv, player, loc_wall, wall_x, wall_z, 0, obj_u_purse);
         SELFTEST_CHECK(got == 1 && ToriRSServer_Varp(player, varp_jp) == 10, "purse harvest should set 10, got %d",
                        ToriRSServer_Varp(player, varp_jp));
         jungle_pass("gather_purse", "oploc2,rogues_purse_cave_full", "junglepotion=10");

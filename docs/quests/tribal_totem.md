@@ -1,5 +1,8 @@
 # Tribal Totem -- parity brief
 
+> Superseded 2026-12-23: the quest was rebuilt from its recording (RSProx index 4458),
+> docs/rsprox-analysis/quests/tribal_totem.md. The LostCity comparison below is history.
+
 Source of truth for behaviour: LostCity_Content2 `scripts/quests/quest_totem/`
 (+ `areas/area_ardougne_east/{horacio,rdpt_employee,wizard_cromperty,guide_book}.rs2`,
 `areas/area_brimhaven/kangai_mau.rs2`). Where OSRS changed something, the OSRS

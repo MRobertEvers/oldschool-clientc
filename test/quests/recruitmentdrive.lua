@@ -41,11 +41,17 @@ return {
     setup = {
         "::clearinv", -- the fixture's fourteen tutorial slots
         "::complete quest_blackknightsfortress",
+        -- Its two antique lamps already used: a completed quest is owed them, and
+        -- Sir Amik hands them over ("I have a reward here for you, friend.") in
+        -- place of his talk (quests/osrs243/quest_xp_lamps.rs2, 2026-12-02).
+        "::setvar varbit_bkf_lamps 2",
         "::complete quest_druidicritual",
-        -- Sir Leye is a level 20 fighter and the room is fought bare-handed
-        -- (owner ruling 2026-10-06: stats staged 25 for margin).
-        "::setlevel attack 25",
-        "::setlevel strength 25",
+        -- Sir Leye is a level 20 fighter and the room is fought unarmoured
+        -- (owner ruling 2026-10-06: stats staged 25 for margin). Attack and
+        -- Strength are the recorder's own (41 and 30, index 4414 [0]): at 25
+        -- the fight ran 130 ticks and lost some rolls.
+        "::setlevel attack 41",
+        "::setlevel strength 30",
         "::setlevel defence 25",
         "::setlevel hitpoints 25",
     },
@@ -385,7 +391,7 @@ return {
             t.ticks(2)
             local passed_before = 0
             for r = 1, 7 do
-                if var("varb" .. (658 + r) .. "_rd_room" .. r .. "_complete") == 1 then
+                if var("varbit_rd_room" .. r .. "_complete") == 1 then
                     passed_before = passed_before + 1
                 end
             end

@@ -1,225 +1,172 @@
--- Witch's Potion quest test.
--- The fixture (fresh_lumbridge.ini) stands the player at 3206,3233,0 (Lumbridge, beside Hans).
--- Setup gives all the ingredients required for this tier-1 quest.
+-- Witch's Potion as RSProx index 4365 plays it (rev 241.1, world 631):
+-- docs/rsprox-analysis/quests/witchs_potion.md. Bracketed ticks are the recording's.
+--   [200..206] cooked meat used on the Lumbridge castle range: burnt meat
+--   [239..241] Hetty's door
+--   [245..261] the witch question first, then the quest, accepted
+--   [271..278] a rat in Brian's archery shop, and its tail
+--   [288..295] the four ingredients handed over
+--   [301..304] the cauldron and the completion
+-- Every other branch is test/quests/_hetty_branches.lua.
 
 return {
     id = "hetty",
     fixture = "fresh_lumbridge.ini",
     setup = {
-        "::clearinv", -- the fixture's fourteen tutorial slots, so a requirement fits
-        -- getItemRequirements() only: onion, burnt_meat, eye_of_newt are
-        -- brought-along (WitchsPotion.java). rats_tail is NOT on that list --
-        -- the guide's own killRat step ("Kill a rat in the house to the west
-        -- for a rat tail.") makes it the quest's own deliverable (trap 16),
-        -- driven below with a real fight and a ground-item pickup.
+        "::clearinv",
+        -- The recorder bought these three on the Grand Exchange [112..174].
         "::give onion 1",
-        "::give burnt_meat 1",
+        "::give cooked_meat 1",
         "::give eye_of_newt 1",
-        -- Kit for the rat fight's margin row (lowest hp >= 25 AND food left): a fresh
-        -- level-3 has 10 hitpoints, so the margin is staged deliberately. A rat_indoors
-        -- hits at most 1, so the trout should never be eaten.
+        -- [25]: the recorder had finished Cook's Assistant, so the castle range is theirs to use.
+        "::setvar varp_cookquest 2",
+        -- The rat fight's margin (a rat hits at most 1): the trout is never eaten.
         "::setlevel hitpoints 30",
         "::give trout 2",
     },
 
     run = function(t)
-        local bind_result, bind_detail = t.quest.bind({
+        t.quest.bind({
             varp = "varp_hetty",
-            constants = {
-                complete = 3,
-                not_started = 0,
-                objects_given = 2,
-                questpoints = 1,
-                started = 1,
-            },
+            constants = { complete = 3, not_started = 0, objects_given = 2, questpoints = 1, started = 1 },
             row = "quest_witchspotion",
             display = "Witch's Potion",
             points = 1,
         })
-        t.step("quest.bind", bind_result == "ok" and "PASS" or "FAIL", bind_detail)
-
         t.ticks(3)
+        t.ticklog.start()
         t.expect("hetty.reset", t.quest.expect_stage("not_started"))
 
-        local function tile_text(r, tt)
-            return r == "ok" and (tt.x .. "," .. tt.z .. "," .. tt.level) or tostring(r)
+        local function count(item)
+            local r, n = t.inv.count(item)
+            return r == "ok" and n or nil
+        end
+        local function take(name, item, before, want)
+            local after = count(item)
+            t.check(name, before ~= nil and after ~= nil and after - before == want,
+                item .. " " .. tostring(before) .. " -> " .. tostring(after) .. " (want " .. want .. ")")
+        end
+        local function door(name, near_x, far_x)
+            t.exec(name, t.player.pass_door, { closed = "poordoor", open = "poordooropen",
+                at = { 2964, 3206, 0 }, near = { near_x, 3206 }, far = { far_x, 3206 } })
         end
 
-        -- Cross one door on foot (wanted.lua's pass_door). Walk to the tile on this side of
-        -- it; if the closed leaf (closed_sym) stands at door_x,door_z, click THAT copy;
-        -- otherwise it already stands open (an earlier press -- doors swing back after 500
-        -- ticks -- or open in the map), so assert the open leaf (open_sym) is really on or
-        -- beside the door tile and do not press it again. Then walk to the far side and check
-        -- the tile.
-        local function pass_door(prefix, closed_sym, open_sym, door_x, door_z, near_x, near_z, far_x, far_z, far_ok, far_desc)
-            t.player.walk_to(near_x, near_z, 30)
-            local nr, nt = t.world.tile()
-            t.check(prefix .. ".atDoor", nr == "ok" and nt.level == 0 and math.abs(nt.x - near_x) <= 1 and math.abs(nt.z - near_z) <= 1,
-                "walked to " .. near_x .. "," .. near_z .. " beside the door at " .. door_x .. "," .. door_z .. " -> " .. tile_text(nr, nt))
-            local cr, cd = t.world.loc_near(closed_sym, 3)
-            if cr == "ok" and cd.tile_x == door_x and cd.tile_z == door_z then
-                t.exec(prefix .. ".openDoor", t.player.click_loc, closed_sym, 1, { at = { door_x, door_z } })
-                t.ticks(1)
-            else
-                local orr, od = t.world.loc_near(open_sym, 3)
-                t.check(prefix .. ".doorStandsOpen", orr == "ok" and math.abs(od.tile_x - door_x) <= 1 and math.abs(od.tile_z - door_z) <= 1,
-                    closed_sym .. " at " .. door_x .. "," .. door_z .. ": " .. (cr == "ok" and ("nearest closed copy at " .. cd.tile_x .. "," .. cd.tile_z) or tostring(cr))
-                        .. "; " .. open_sym .. ": " .. (orr == "ok" and ("open leaf at " .. od.tile_x .. "," .. od.tile_z) or tostring(orr))
-                        .. " (want within 1 of the door tile: already standing open, so it is walked through, not pressed again)")
-            end
-            t.player.walk_to(far_x, far_z, 30)
-            local fr, ft = t.world.tile()
-            t.check(prefix .. ".throughDoor", fr == "ok" and ft.level == 0 and far_ok(ft),
-                "walked through to " .. far_x .. "," .. far_z .. " -> " .. tile_text(fr, ft) .. " (want " .. far_desc .. ")")
-        end
+        -- [200..206] the only cooked meat, burnt on the use's own tick.
+        t.ticklog.mark("leg.burn")
+        t.exec("goto-castleRange", t.player.goto_tile, 3211, 3213, 0)
+        local cooked, burnt = count("cooked_meat"), count("burnt_meat")
+        t.exec("burnMeat", t.player.use_on, "cooked_meat", t.player.by_symbol("loc", "cooksquestrange"))
+        t.inv.await("burnt_meat", 1, 10)
+        take("burnMeat.cooked_meat", "cooked_meat", cooked, -1)
+        take("burnMeat.burnt_meat", "burnt_meat", burnt, 1)
+        t.expect("burnMeat.line", t.msg.expect("You deliberately burn the nicely cooked meat."))
 
-        -- Hetty's house (x 2965-2970, z 3203-3208, maps/m46_50.jl2) is walled in; its one
-        -- door is poordoor on the east edge of 2964,3206. The rat house west of it (x
-        -- 2953-2960, z 3202-3205) has its doorway at 2956,3205/3206 whose leaf the map places
-        -- OPEN (poordooropen at 2956,3205), so it is asserted, never pressed.
-        local function in_hetty(tt) return tt.x >= 2965 and tt.x <= 2970 and tt.z >= 3203 and tt.z <= 3208 end
-        local function in_rat_house(tt) return tt.x >= 2953 and tt.x <= 2960 and tt.z >= 3202 and tt.z <= 3205 end
-        local function enter_hetty(prefix)
-            pass_door(prefix, "poordoor", "poordooropen", 2964, 3206, 2964, 3206, 2966, 3206, in_hetty,
-                "inside Hetty's house, x 2965-2970 z 3203-3208")
-        end
-        local function leave_hetty(prefix)
-            pass_door(prefix, "poordoor", "poordooropen", 2964, 3206, 2965, 3206, 2963, 3206,
-                function(tt) return tt.x <= 2964 and tt.x >= 2961 and tt.z >= 3205 and tt.z <= 3207 end,
-                "the street west of Hetty's door, x 2961-2964 z 3205-3207")
-        end
-
-        -- First goto of the run: the fixture's Lumbridge courtyard (3206,3233) to the open
-        -- street west of Hetty's door (2962,3206) -- overland travel between open tiles.
+        -- [239..241] Hetty's door, from the street.
+        t.ticklog.mark("leg.start")
         t.exec("goto-hettyStreet", t.player.goto_tile, 2962, 3206, 0)
-        enter_hetty("hetty.enterHouse")
-        -- Talk to Hetty in Rimmington.
+        door("hetty.enterHouse", 2964, 2966)
+
+        -- [245..256] "I've heard that you are a witch.", then the quest and "Yes."
         t.exec("talkToWitch", t.player.talk_to, "hetty", 1)
+        t.check("hetty.expect_head", t.chat.expect_head("hetty"))
+        t.exec("talkToWitch.dialogue", t.chat.play, {
+            "npc:What could you want with an old woman like me?",
+            "options", "choose:I've heard that you are a witch.",
+            "player:I've heard that you are a witch.",
+            "npc:Yes it does seem to be getting fairly common knowledge.",
+            "npc:I fear I may get a visit from the witch hunters of Falador before long.",
+            "options", "choose:I am in search of a quest.",
+            "player:I am in search of a quest.",
+            "npc:Hmmm... Maybe I can think of something for you.",
+            "npc:Would you like to become more proficient in the dark arts?",
+            "options", "choose:Yes.",
+            "player:Yes, help me become one with my darker side.",
+            "npc:Okay, I'm going to make a potion to help bring out your darker self.",
+            "npc:You will need certain ingredients.",
+        })
+        -- [258] nothing is started until "What do I need?" is answered.
+        t.expect("hetty.not_started_yet", t.quest.expect_stage("not_started"))
+        t.exec("talkToWitch.need", t.chat.play, { "player:What do I need?" })
+        -- [259] the stage and the line with the page.
+        t.exec("talkToWitch.list", t.chat.expect_text,
+            "You need an eye of newt, a rat's tail, an onion... Oh and a piece of burnt meat.")
+        t.expect("hetty.started", t.quest.expect_stage("started"))
+        t.expect("hetty.started_line", t.msg.expect("You've started a new quest: "))
+        t.exec("talkToWitch.end", t.chat.play, {
+            "npc:You need an eye of newt, a rat's tail, an onion... Oh and a piece of burnt meat.",
+            "player:Great, I'll go and get them.",
+            "end",
+        })
 
-        -- Drain to the first options menu
-        local drain1_result, drain1_detail = t.chat.drain({ stop_at = "options" })
-        t.expect("hetty.drain_to_quest_option", drain1_result, drain1_detail)
-        t.shot("hetty-quest-options")
-
-        -- Choose "I am in search of a quest."
-        t.exec("hetty.choose_quest", t.chat.choose, "I am in search of a quest.")
-
-        -- Drain to the second options menu
-        local drain2_result, drain2_detail = t.chat.drain({ stop_at = "options" })
-        t.expect("hetty.drain_to_darker_option", drain2_result, drain2_detail)
-        t.shot("hetty-darker-options")
-
-        -- Choose "Yes help me become one with my darker side."
-        t.exec("hetty.choose_darker", t.chat.choose, "Yes help me become one with my darker side.")
-
-        -- Drain to the end of the accept dialogue
-        local drain3_result, drain3_detail = t.chat.drain({ stop_at = "none" })
-        t.expect("hetty.drain_accept_close", drain3_result, drain3_detail)
-
-        t.expect("hetty.expect_stage_started", t.quest.expect_stage("started"))
-
-        -- ---------------------------------------------------------------
-        -- killRat (WitchsPotion.java): "Kill a rat in the house to the west
-        -- for a rat tail." rat_indoors spawns at 2953-2960,3202-3205,0
-        -- (areas/world/osrs243/m46_50.spawn), the house west of Hetty's own
-        -- 2968,3205 -- rats_tail is a real ground drop from the kill
-        -- (drop_tables/osrs243/rat.rs2's [ai_queue3,rat_indoors] block),
-        -- never a cheat (trap 16).
-        -- ---------------------------------------------------------------
-        -- Out of Hetty's house through her door, then on foot (8 tiles) to the rat
-        -- house's doorway and in through its open leaf.
-        leave_hetty("hetty.leaveHouse")
-        pass_door("ratHouse.enter", "poordoor", "poordooropen", 2956, 3205, 2956, 3207, 2956, 3204, in_rat_house,
-            "inside the rat house, x 2953-2960 z 3202-3205")
-
-        local rat_attack_result, rat_attack_detail = t.player.attack("rat_indoors", 2, 20)
-        t.check("attackRat", rat_attack_result == "ok", tostring(rat_attack_result) .. " " .. tostring(rat_attack_detail))
-        -- rat_indoors spawns four-deep in this house -- await_dead_engaged
-        -- (trap 21) follows the SLOT the attack pressed, not a bare symbol
-        -- lookup that a crowded spawn could hand to a neighbour's corpse.
-        local _, kill_detail = t.exec("killRat", t.npc.await_dead_engaged, 40, 40, { eat = { item = "trout", below = 20 } })
+        -- [264..278] Brian's shop: its doorway (2956,3205) always stands open.
+        t.ticklog.mark("leg.rat")
+        door("hetty.leaveHouse", 2965, 2963)
+        t.player.walk_to(2956, 3206, 30)
+        t.player.walk_to(2956, 3204, 10)
+        local r, d = t.player.attack("rat_indoors", 2, 20)
+        t.check("attackRat", r == "ok", tostring(r) .. " " .. tostring(d))
+        local _, kill = t.exec("killRat", t.npc.await_dead_engaged, 40, 40, { eat = { item = "trout", below = 20 } })
         t.expect("player.aliveAfterRat", t.player.alive())
-        local rat_low = tonumber(tostring(kill_detail):match("lowest hp (%d+)/"))
-        local trout_result, trout_left = t.inv.count("trout")
-        t.check("killRat.margin", rat_low ~= nil and rat_low >= 25 and trout_result == "ok" and trout_left >= 1,
-            "lowest hp " .. tostring(rat_low) .. "/30 (staged ::setlevel hitpoints 30), trout staged 2, left "
-                .. tostring(trout_left) .. " (" .. tostring(trout_result) .. ") -- margin: lowest hp >= 25 AND trout left >= 1")
-
-        -- rats_tail is a real ground drop (obj_add at npc_coord in
-        -- [ai_queue3,rat_indoors]), not a chat grant -- poll the entity pool
-        -- before clicking, same idiom as hero.lua's grip_keys pickup.
-        local tail_visible_result = t.await({
-            level = function()
-                return t.world.obj_near("rats_tail", 10) == "ok"
-            end,
-            note = "waiting for the dead rat's dropped tail to reach the client's entity pool",
+        local low = tonumber(tostring(kill):match("lowest hp (%d+)/"))
+        t.check("killRat.margin", low ~= nil and low >= 25 and count("trout") == 2,
+            "lowest hp " .. tostring(low) .. "/30, trout left " .. tostring(count("trout")) .. " of 2")
+        local seen = t.await({
+            level = function() return t.world.obj_near("rats_tail", 10) == "ok" end,
+            note = "the rat's tail on the floor",
         }, 10)
-        t.step("ratTail.visible", tail_visible_result == "ok" and "PASS" or "FAIL",
-            "t.world.obj_near(rats_tail, 10) polled up to 10 ticks -> " .. tostring(tail_visible_result))
-
-        local tail_before_result, tail_before = t.inv.count("rats_tail")
-        local tail_click_result, tail_click_detail = t.player.click_obj("rats_tail")
-        if tail_click_result ~= "ok" then
-            -- the rat's corpse/death animation can cover its ground drop for
-            -- a moment (the same "covered" geometry class section 8
-            -- describes for a loc) -- settle and press once more.
-            t.ticks(3)
-            tail_click_result, tail_click_detail = t.player.click_obj("rats_tail")
-        end
+        t.check("ratTail.visible", seen == "ok", tostring(seen))
+        -- [276] the tail is all it leaves: no bones.
+        local bones = t.world.obj_near("bones", 10)
+        t.check("ratTail.no_bones", bones ~= "ok", "obj_near(bones, 10) -> " .. tostring(bones))
+        local tails = count("rats_tail")
+        t.exec("pickUpRatTail", t.player.click_obj, "rats_tail")
         t.inv.await("rats_tail", 1, 10)
-        local tail_after_result, tail_after = t.inv.count("rats_tail")
-        local tail_pass = tail_click_result == "ok" and tail_after_result == "ok"
-            and tail_after > (tail_before_result == "ok" and tail_before or 0)
-        t.step("pickUpRatTail", tail_pass and "PASS" or "FAIL",
-            string.format("click_obj rats_tail -> %s (%s), count %s -> %s",
-                tostring(tail_click_result), tostring(tail_click_detail), tostring(tail_before), tostring(tail_after)))
-        t.shot("hetty-rat-tail-collected")
+        take("ratTail.held", "rats_tail", tails, 1)
 
-        -- Bring the ingredients to Hetty: out through the rat house's open doorway, on foot
-        -- to her door, and in.
-        pass_door("ratHouse.leave", "poordoor", "poordooropen", 2956, 3205, 2956, 3205, 2956, 3207,
-            function(tt) return tt.x >= 2955 and tt.x <= 2957 and tt.z >= 3206 and tt.z <= 3208 end,
-            "outside the rat house's doorway, x 2955-2957 z 3206-3208")
-        enter_hetty("hetty.reenterHouse")
+        -- [288..295] everything handed over.
+        t.ticklog.mark("leg.handin")
+        t.player.walk_to(2956, 3207, 20)
+        door("hetty.reenterHouse", 2964, 2966)
+        local eye, onion, meat, tail = count("eye_of_newt"), count("onion"), count("burnt_meat"), count("rats_tail")
         t.exec("returnToWitch", t.player.talk_to, "hetty", 1)
+        t.exec("returnToWitch.dialogue", t.chat.play, {
+            "player:I've been looking for those ingredients.",
+            "npc:So what have you found so far?",
+            "player:In fact I have everything!",
+            "npc:Excellent, can I have them then?",
+            "mesbox:You pass the ingredients to Hetty and she puts them all into her cauldron. Hetty closes her eyes and begins to chant. The cauldron bubbles mysteriously.",
+        })
+        t.exec("returnToWitch.ready", t.chat.expect_text, "Well, is it ready?")
+        -- Nothing is taken until "Well, is it ready?" is answered [294].
+        t.expect("hetty.still_started", t.quest.expect_stage("started"))
+        take("handin.held", "rats_tail", tail, 0)
+        t.exec("returnToWitch.answered", t.chat.play, { "player:Well, is it ready?" })
+        t.exec("returnToWitch.drink", t.chat.expect_text, "Ok, now drink from the cauldron.")
+        t.expect("hetty.objects_given", t.quest.expect_stage("objects_given"))
+        t.exec("returnToWitch.end", t.chat.play, { "npc:Ok, now drink from the cauldron.", "end" })
+        take("handin.eye_of_newt", "eye_of_newt", eye, -1)
+        take("handin.onion", "onion", onion, -1)
+        take("handin.burnt_meat", "burnt_meat", meat, -1)
+        take("handin.rats_tail", "rats_tail", tail, -1)
 
-        -- Drain through the completion dialogue
-        local drain4_result, drain4_detail = t.chat.drain({ stop_at = "none" })
-        t.expect("hetty.drain_complete_close", drain4_result, drain4_detail)
-
-        t.expect("hetty.expect_stage_given", t.quest.expect_stage("objects_given"))
-
-        -- Reward snapshot before the FINAL hand-in step
-        -- (a status-only row on this read was dropped: expect_gain below fails on a bad snapshot)
-        local _, reward_before = t.skill.snapshot()
-
-        -- Drink from the cauldron (hettycauldron 2967,3205, inside Hetty's house) to finish off the quest.
+        -- [301] the box; [304] its click completes the quest.
+        t.ticklog.mark("leg.drink")
+        local _, xp = t.skill.snapshot()
         t.exec("drinkPotion", t.player.click_loc, "hettycauldron", 1)
-
-        -- The completion mesbox appears: its literal text (quest_hetty.rs2:8). chat.text
-        -- answers the component's text as the server set it, line breaks and all: a
-        -- mesbox's text is laid out server-side and carries <br> where its lines break
-        -- (Jagex's own, RSProx index 4360 [1181]: "...You can<br>now use the Ardougne
-        -- Teleport Spell."), so the sentence is matched as the player reads it, each
-        -- break one space (chat.play's own reading, read.lua QD.read._strip_tags).
-        local mesbox_text_result, mesbox_text = t.chat.text()
-        local mesbox_read = tostring(mesbox_text):gsub("%s*<br>%s*", " ")
-        t.check("hetty.completion_mesbox_text", mesbox_text_result == "ok"
-                and mesbox_read:find("You drink from the cauldron, it tastes horrible! You feel yourself imbued with power.", 1, true) ~= nil,
-            tostring(mesbox_text_result) .. ": " .. tostring(mesbox_text))
-
-        -- Dismissing the mesbox runs the queue that awards the quest
-        local continue_result, continue_detail = t.chat.continue_()
-        t.expect("hetty.completion_continue", continue_result,
-            continue_detail or "chat.continue_ dismissed the completion mesbox")
-
-        -- Completion is asynchronous; wait for the reward scroll
-        t.ticks(3)
-
+        t.await({ level = function() return t.chat.kind() ~= "none" end, note = "the cauldron's box" }, 10)
+        t.exec("drinkPotion.box", t.chat.expect_text,
+            "You drink from the cauldron. It tastes horrible! You feel yourself imbued with power.")
+        t.expect("hetty.not_complete_yet", t.quest.expect_stage("objects_given"))
+        t.exec("drinkPotion.click", t.chat.play, { "mesbox:You drink from the cauldron. It tastes horrible!" })
+        t.ticks(2)
+        local rows = {}
+        for i = 1, 5 do
+            local rr, text = t.ui.text("questscroll:quest_reward" .. i)
+            rows[i] = rr == "ok" and text or ("<" .. tostring(rr) .. ">")
+        end
+        local got = table.concat(rows, "|")
+        t.check("reward.scroll_rows", got == "1 Quest Point|325 Magic XP|||", got)
         t.quest.expect_complete()
-
-        -- Reward checks -- the quest's actual reward, not just its completion (H2, docs/QUEST_SUITE_KIT.md).
-        t.check("reward.magic", t.skill.expect_gain("magic", 325, reward_before))
+        t.expect("reward.magic", t.skill.expect_gain("magic", 325, xp))
 
         t.finish(0)
     end,

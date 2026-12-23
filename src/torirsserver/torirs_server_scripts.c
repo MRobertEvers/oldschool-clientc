@@ -7867,9 +7867,14 @@ script_command(
             int was_x = player->x;
             int was_z = player->z;
 
+            /* The stamp moves with them, as a step's does (`player_step_to`):
+             * left behind, it is a PLAYER_OCC nobody stands on, and every npc
+             * that comes to that tile stops short of it. */
+            player_set_occupancy(player, 0);
             player->x = coord_x(coord);
             player->z = coord_z(coord);
             player->level = coord_level(coord);
+            player_set_occupancy(player, 1);
             /* A teleport is how every path leaves a vessel deck (the gunwale
              * blocks walking off), and a gangplank script disembarks with
              * exactly this op — so it must drop the helm the way

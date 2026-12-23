@@ -281,12 +281,18 @@ selftest_quest_doric(struct ToriRSServer* srv, struct ToriRSServerPlayer* player
     doric_choose(srv, player, 1);
     doric_choose(srv, player, 1);
     doric_drain(srv, player, 0);
-    SELFTEST_CHECK(ToriRSServer_Varp(player, varp) == 0,
-                   "full-inv accept without a pickaxe must not advance, got %d",
+    /* The stage and the pickaxe go out together ([213]) whatever the backpack
+     * holds; with no room it is on the floor (dorics_quest.md: the refusal was
+     * invented, the floor is unverified). */
+    SELFTEST_CHECK(ToriRSServer_Varp(player, varp) == 10,
+                   "full-inv accept should still start the quest, got %d",
                    ToriRSServer_Varp(player, varp));
-    SELFTEST_CHECK(selftest_count(player, obj_pick) == 0,
-                   "full-inv accept must not silently discard a pickaxe grant");
-    fprintf(stderr, "DORIC PASS: full inventory blocked accept without losing the pickaxe\n");
+    SELFTEST_CHECK(selftest_count(player, obj_pick) == 0 &&
+                       ToriRSServer_WorldGroundFind(
+                           srv, player, player->x, player->z, player->level, obj_pick) >= 0,
+                   "full-inv accept should put the pickaxe on the player's tile");
+    doric_release_park(srv, player);
+    fprintf(stderr, "DORIC PASS: full inventory accept left the pickaxe on the floor\n");
 
     ToriRSServer_WorldNpcFree(srv, slot);
     ToriRSServer_WorldNpcReap(srv);

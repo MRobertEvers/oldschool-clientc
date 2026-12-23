@@ -1,499 +1,386 @@
--- Prince Ali Rescue -- REAUTHORED (RETRY after b44ce7a2d), not resumed.
---
--- The previous committed file proved the quest wholly BLOCKED: Hassan,
--- Osman's own princequest switch, Lady Keli, Joe and Prince Ali all had
--- zero live *.spawn rows, so acceptance itself was unreachable. Two fixes
--- landed since:
---   * OSRS-Content 033d83f61f added quest_prince/osrs243/quest_prince.spawn
---     (hassan 3302,3163,0 / joe 3123,3245,0 / prince_ali_prison 3123,3242,0
---     / lady_keli 3128,3244,0) -- all four now spawn.
---   * osman.rs2's princequest switch moved into [label,osman_talk], reached
---     from contact_osman.rs2's own [opnpc1,contact_osman_multi] once
---     %contact < ^contact_met_maisa (docs/QUEST_AUTHORING.md trap 19) --
---     Osman's princequest lines are reachable now too.
--- So this file drives the quest all the way through to hand-in, rather
--- than reasserting seams that no longer exist.
---
--- Items from Quest Helper's getItemRequirements() (PrinceAliRescue.java) --
--- everything the player BRINGS, never a step the quest itself walks you
--- through -- given in setup, never cheated mid-run (trap 16):
---   softClay, ballsOfWool3(3), yellowDye, redberries, ashes, bucketOfWater,
---   potOfFlour, bronzeBar, pinkSkirt, beers3(3), rope, coins100.
--- Everything else (plainwig/blondwig, keyprint, princeskey, skinpaste) is
--- the quest's own deliverable and is obtained through real clicks below:
--- Ned makes the wig from the 3 balls of wool, it is dyed with the yellow
--- dye already carried, Aggie mixes the paste from the carried ingredients,
--- Lady Keli's key-print branch touches the carried soft clay, and the
--- bronze bar is smelted with the print at a furnace (the wiki's 14 Jan
--- 2026 change -- quest_prince.rs2's [label,prince_make_key], dispatched
--- from smelting.rs2's [label,use_furnace] case keyprint).
---
--- Door rule (b65 re-drive; docs/QUEST_ORCHESTRATOR.md standing rules,
--- owner 2026-10-03 / 2026-10-05). Every goto leaves from and lands on an
--- open street tile; every door between it and the npc is pressed, in and
--- out, by the driver's verbs (static map checks: reach.py --root the
--- worktree, margins 30/80/160):
---   * Al Kharid palace: the palace hall is open to Osman's courtyard
---     (3290,3182 -> 3293,3168 REACH closed-doors 21); Hassan's south hall
---     is behind the double door bankdoor_l/bankdoor_r 3293,3167/3292,3167
---     (r3, south wall; 3293,3168 -> 3302,3163 NEEDS-DOOR via bankdoor_l),
---     a double door that stays open (doubledoors.rs2
---     ~open_double_door_left, openbankdoor_l): pass_door in and out.
---   * Lumbridge <-> Al Kharid: the toll gate kharidmetalgateclosedl/r
---     3268,3227-3228 is NOT the only way (reach.py 3206,3233 -> 3290,3182:
---     UNREACHABLE at 30/80, REACH closed-doors len=377 at 160 -- round by
---     the north, the guard's own "No thank you, I'll walk around."
---     border_gate.rs2:63); a goto between open tiles there is travel.
---   * Draynor: Ned's house poordoor 3101,3258 (r2: outside 3102,3258),
---     Aggie's house poordoor 3088,3258 (r2: outside 3089,3258), the jail's
---     elfdoor 3128,3246 (r1: outside 3128,3247; Lady Keli and Joe are in
---     its guard room), and the cell's alidoor 3123,3243 (unlocked with the
---     key from the guard-room side; quest_prince.rs2 [oplocu,alidoor]
---     p_teleports onto the door tile, [oploc1,alidoor] from the cell side
---     walks out onto 3123,3244: ~prince_walk_alidoor).
---   * Furnace: the Lumbridge furnace fai_falador_furnace 3226,3256
---     (Quest Helper's makeKey WorldPoint 3227,3256; category
---     smithing_furnace -> smelting.rs2 [oplocu,_smithing_furnace]); its
---     smithy is open on the west (3227,3254 -> 3223,3254 REACH 4), so the
---     goto lands outside it on 3223,3254 and the use walks in.
+-- Prince Ali Rescue as RSProx index 4380 plays it (rev 241.1, world 631):
+-- docs/rsprox-analysis/quests/prince_ali_rescue.md. Bracketed ticks are the recording's.
+--   [292..304] Hassan, accepted          [313..342] Osman, left at his menu
+--   [356..369] Ned's shop, then the wig asked for with too little wool
+--   [398..416] the wig                   [418] dyed
+--   [459..472] Aggie's paste             [500..556] Lady Keli, twice; the imprint
+--   [618..623] the key at a furnace      [638..644] Leela
+--   [667..707] Joe                       [712..719] the rope
+--   [720..725] the cell                  [726..737] the prince
+--   [748..755] Hassan and the scroll
+-- The recorder travelled by glory and tablet; the driver walks. Every other branch is
+-- test/quests/_prince_branches.lua.
 
-local LUMBRIDGE_FURNACE = { 3226, 3256, 0 }
-local EAT_BELOW = 15 -- hitpoints (of 30): a lobster is eaten below this in the jail
+local FURNACE = { 3226, 3256, 0 }
 
 return {
     id = "prince",
     fixture = "fresh_lumbridge.ini",
     setup = {
-        "::clearinv", -- the fixture's fourteen tutorial slots
-        "::give softclay 1",     -- bring-along: Lady Keli's key-print step
-        "::give ball_of_wool 3", -- bring-along: Ned's wig (ballsOfWool3)
-        "::give yellowdye 1",    -- bring-along: dyeing the wig
-        "::give redberries 1",   -- bring-along: Aggie's skin paste
-        "::give pot_flour 1",    -- bring-along: Aggie's skin paste
-        "::give bucket_water 1", -- bring-along: Aggie's skin paste
-        "::give ashes 1",        -- bring-along: Aggie's skin paste
-        "::give bronze_bar 1",   -- bring-along: smelting the key print
-        "::give pink_skirt 1",   -- bring-along: the disguise (Varrock's Fancy Clothes Store sells it; no in-quest step makes one)
-        "::give beer 3",         -- bring-along: getting Joe drunk (beers3)
-        "::give rope 1",         -- bring-along: tying up Lady Keli
-        "::give coins 100",      -- bring-along: coins100 (spare; this run's happy path never spends any)
-        -- Quest Helper getCombatRequirements(): "Able to survive jail guards
-        -- (level 26) attacking you" (PrinceAliRescue.java:248). jailguard.npc
-        -- makes them aggressive (huntrange 5; one stands at 3127,3248, beside
-        -- the jail door), and the fresh character's 10 hitpoints died to them
-        -- in the guard room (b65 run1, player.died at 3130,3242). Staged here
-        -- like blackknight.lua's fortress guards: hitpoints, defence, food.
-        "::setlevel hitpoints 30",
-        "::setlevel defence 20",
-        "::give lobster 5",      -- food for the jail visits, eaten below EAT_BELOW
+        "::clearinv",
+        -- What the recorder bought on the Grand Exchange [109..263], and his own water and coins.
+        "::give softclay 1", "::give ball_of_wool 3", "::give yellowdye 1", "::give redberries 1",
+        "::give pot_flour 1", "::give bucket_water 1", "::give ashes 1", "::give bronze_bar 1",
+        "::give pink_skirt 1", "::give beer 3", "::give rope 1", "::give coins 100",
+        -- The jail guards are level 26 and hunt; the recorder was combat 31 with 24 hitpoints. This is
+        -- over the quest's recommended 10, so no advisory box, as recorded.
+        "::setlevel hitpoints 60", "::setlevel defence 40", "::give lobster 6",
     },
 
     run = function(t)
-        local bind_result, bind_detail = t.quest.bind({
+        t.quest.bind({
             varp = "varp_princequest",
-            constants = {
-                not_started = 0,
-                started = 10,
-                spoken_osman = 20,
-                prep_finished = 30,
-                guard_drunk = 40,
-                tied_keli = 50,
-                saved = 100,
-                complete = 110,
-                questpoints = 3,
-                keymade = 1,
-                keyclaimed = 2,
-            },
+            constants = { not_started = 0, started = 10, spoken_osman = 20, prep_finished = 30, one_beer = 31,
+                guard_drunk = 40, tied_keli = 50, saved = 100, complete = 110, questpoints = 3 },
             row = "quest_princealirescue",
             display = "Prince Ali Rescue",
             points = 3,
         })
-        t.step("quest.bind", bind_result == "ok" and "PASS" or "FAIL", bind_detail)
+        t.ticks(3)
+        t.ticklog.start()
+        t.expect("prince.reset", t.quest.expect_stage("not_started"))
 
-        local setup_ok, setup_detail = t.inv.await_all({
-            softclay = 1,
-            ball_of_wool = 3,
-            yellowdye = 1,
-            redberries = 1,
-            pot_flour = 1,
-            bucket_water = 1,
-            ashes = 1,
-            bronze_bar = 1,
-            pink_skirt = 1,
-            beer = 3,
-            rope = 1,
-            coins = 100,
-        }, 10)
-        t.check("setup.items", setup_ok == "ok",
-            "inv.await_all(setup items) -> " .. tostring(setup_ok) .. " " .. tostring(setup_detail))
-
-        t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
-
-        -- Hitpoints are sampled after every row near and in the jail (its
-        -- guards are aggressive); below EAT_BELOW a lobster is eaten. The
-        -- margin rows read these (lowest hp >= a quarter of 30 AND food left).
-        local hp_low, hp_eaten = nil, 0
-        local function vitals()
-            local hr, hp = t.skill.read("hitpoints")
-            if hr == "ok" and type(hp) == "table" and hp.level then
-                if hp_low == nil or hp.level < hp_low then
-                    hp_low = hp.level
-                end
-                if hp.level < EAT_BELOW then
-                    local er = t.player.inv_op("lobster", 1)
-                    if er == "ok" then
-                        hp_eaten = hp_eaten + 1
-                    end
-                    t.ticks(1)
-                end
+        local function count(item)
+            local r, n = t.inv.count(item)
+            return r == "ok" and n or nil
+        end
+        local function holds(name, want)
+            local bad = {}
+            for item, n in pairs(want) do
+                local have = count(item)
+                if have ~= n then bad[#bad + 1] = item .. "=" .. tostring(have) .. " want " .. n end
+            end
+            t.check(name, #bad == 0, #bad == 0 and "as recorded" or table.concat(bad, ", "))
+        end
+        -- The menu on screen, row for row and in order, then the pick.
+        local function menu(name, want, pick)
+            t.exec(name .. ".open", t.chat.play, { "options" })
+            local r, rows = t.chat.options()
+            local got = {}
+            for i, row in ipairs(r == "ok" and rows or {}) do
+                got[i] = type(row) == "table" and tostring(row.text or row[1]) or tostring(row)
+            end
+            got = table.concat(got, "|")
+            t.check(name, got == want, got)
+            if pick then t.exec(name .. ".pick", t.chat.play, { "choose:" .. pick }) end
+        end
+        local function eat()
+            local r, hp = t.skill.read("hitpoints")
+            if r == "ok" and hp.level < 30 and (count("lobster") or 0) > 0 then
+                t.player.inv_op("lobster", 1)
+                t.ticks(1)
             end
         end
-        local function margin_row(name, visit)
-            vitals()
-            local fr, food = t.inv.count("lobster")
-            local hr, hp = t.skill.read("hitpoints")
-            t.check(name, hp_low ~= nil and hp_low * 4 >= 30 and fr == "ok" and food >= 1,
-                visit .. ": lowest hp " .. tostring(hp_low) .. "/30 (sampled after every row), hp now "
-                    .. tostring(hr == "ok" and type(hp) == "table" and hp.level or hr) .. ", lobsters staged 5, eaten "
-                    .. hp_eaten .. ", left " .. tostring(food) .. " (" .. tostring(fr)
-                    .. ") (margin: lowest hp >= a quarter of 30 AND food left)")
-            hp_low = nil
+        local function door(name, loc, open, at, near, far)
+            t.exec(name, t.player.pass_door, { closed = loc, open = open, at = at, near = near, far = far })
+        end
+        local function jail(name, inside)
+            eat()
+            local out, into = { 3128, 3247 }, { 3128, 3246 }
+            door(name, "elfdoor", "elfdooropen", { 3128, 3246, 0 }, inside and out or into, inside and into or out)
+            if inside then
+                -- [499], [665] shut behind him: the guard who followed cannot reach the talk.
+                t.exec(name .. ".shut", t.player.click_loc, "elfdooropen", 1)
+                t.ticks(2)
+            end
+            eat()
         end
 
-        -- Door helpers: one row per crossing, graded by pass_door / cross_gate
-        -- on the loc reads and the tiles (docs/quest_authoring/verbs-pointer.md).
-        local function palace_in(tag, open_leaf)
-            -- From the open courtyard into the palace hall (no door), then
-            -- through the south double door into Hassan's hall. open_leaf is
-            -- nil on the run's first visit only: the door is certainly shut
-            -- then (fresh world), and pass_door reads the open leaf ONCE, the
-            -- tick the closed leaf leaves (script/plugins/quest_driver/
-            -- world.lua:430) -- b65 run1/run2 pressed bankdoor_l, the closed
-            -- leaf left, and openbankdoor_l (doubledoors.rs2's loc_add, seen
-            -- at 3293,3166 by the very next row) was not in the client's pool
-            -- yet. Unnamed, the row is graded on the closed leaf leaving
-            -- 3293,3167 and the player reaching z <= 3166.
-            t.exec(tag .. ".toPalaceHall", t.player.walk_to, 3293, 3168)
-            t.exec(tag .. ".palaceDoorIn", t.player.pass_door, { closed = "bankdoor_l", open = open_leaf,
-                at = { 3293, 3167, 0 }, near = { 3293, 3168 }, far = { 3293, 3165 },
-                far_ok = function(tile) return tile.z <= 3166 end, far_desc = "in Hassan's hall, z <= 3166" })
-        end
-        local function palace_out(tag)
-            t.exec(tag .. ".palaceDoorOut", t.player.pass_door, { closed = "bankdoor_l", open = "openbankdoor_l",
-                at = { 3293, 3167, 0 }, near = { 3293, 3166 }, far = { 3293, 3168 },
-                far_ok = function(tile) return tile.z >= 3167 end, far_desc = "in the palace hall, z >= 3167" })
-        end
-        local function jail_in(tag)
-            t.exec(tag .. ".jailDoorIn", t.player.pass_door, { closed = "elfdoor", open = "elfdooropen",
-                at = { 3128, 3246, 0 }, near = { 3128, 3247 }, far = { 3127, 3245 },
-                far_ok = function(tile) return tile.z <= 3246 end, far_desc = "in the jail's guard room, z <= 3246" })
-        end
-        local function jail_out(tag)
-            t.exec(tag .. ".jailDoorOut", t.player.pass_door, { closed = "elfdoor", open = "elfdooropen",
-                at = { 3128, 3246, 0 }, near = { 3128, 3246 }, far = { 3128, 3248 },
-                far_ok = function(tile) return tile.z >= 3247 end, far_desc = "outside the jail, z >= 3247" })
-        end
-
-        -- ------------------------------------------------------- Hassan: accept
-        -- hassan.rs2:2-10, quest_prince.spawn's own row (3302,3163,0). The
-        -- start: Lumbridge (fixture 3206,3233) -> the open courtyard north of
-        -- the palace, round by the north (the toll gate is not the only way:
-        -- see the header).
-        t.exec("goto-palaceCourtyard", t.player.goto_tile, 3290, 3182, 0)
-        palace_in("talkToHassan", nil)
+        -- [292..304] Hassan.
+        t.ticklog.mark("leg.hassan")
+        t.exec("goto-palace", t.player.goto_tile, 3293, 3168, 0)
+        -- Pressed for the first time in this world, so only the closed leaf is known to the client.
+        t.exec("hassan.doorIn", t.player.pass_door, { closed = "bankdoor_l", at = { 3293, 3167, 0 },
+            near = { 3293, 3168 }, far = { 3293, 3165 },
+            far_ok = function(tile) return tile.z <= 3166 end, far_desc = "in Hassan's hall" })
         t.exec("hassan.talk", t.player.talk_to, "hassan", 1)
-        t.exec("hassan.accept", t.chat.play, {
-            "npc:Greetings I am Hassan",
-            "choose:Can I help you? You must need some help here in the desert.",
-            "player:Can I help you? You must need some help here in the desert.",
-            "npc:I need the services of someone",
-        })
-        t.expect("quest.stage.started", t.quest.expect_stage("started"))
+        t.check("hassan.head", t.chat.expect_head("hassan"))
+        t.exec("hassan.hello", t.chat.play, { "npc:Greetings! I am Hassan, Chancellor to the Emir of Al Kharid." })
+        menu("hassan.menu", "Is there anything I can help you with?|It's just too hot here. How can you stand it?|"
+            .. "Do you mind if I just kill your warriors?|I'd better be off.", "Is there anything I can help you with?")
+        t.exec("hassan.issue", t.chat.play, { "player:Is there anything I can help you with?",
+            "npc:Well... we do currently have a very urgent issue we need to resolve, and I suppose you look like someone who knows how to get a job done. Are you definitely interested in helping?" })
+        local _, title = t.chat.options_title()
+        t.check("hassan.confirm_title", title == "Start the Prince Ali Rescue quest?", tostring(title))
+        menu("hassan.confirm", "Yes.|No.", "Yes.")
+        t.expect("hassan.not_started_yet", t.quest.expect_stage("not_started"))
+        t.exec("hassan.ofcourse", t.chat.play, { "player:Of course." })
+        t.exec("hassan.accepted", t.chat.expect_text, "You'll find our Spymaster, Osman, just outside the palace. Go to him and tell him I sent you. He will fill you in on the details of our problem.")
+        t.expect("hassan.started", t.quest.expect_stage("started"))
+        t.expect("hassan.started_line", t.msg.expect("You've started a new quest: "))
+        t.exec("hassan.end", t.chat.play, { "npc:You'll find our Spymaster, Osman", "player:Alright, I'll get to it.", "end" })
 
-        -- ------------------------------------------------------- Osman: instructions
-        -- osman.rs2's [label,osman_talk] (reached now through contact_osman.rs2's
-        -- own hand-back), contact_osman_multi's spawn (m51_49.spawn, 3286,3180,0),
-        -- in the open courtyard north of the palace.
-        palace_out("talkToOsman")
-        t.exec("talkToOsman.toCourtyard", t.player.walk_to, 3288, 3181)
+        -- [313..342] Osman; the stage goes out before "Sounds like I should...".
+        t.ticklog.mark("leg.osman")
+        door("hassan.doorOut", "bankdoor_l", "openbankdoor_l", { 3293, 3167, 0 }, { 3293, 3166 }, { 3293, 3168 })
+        t.exec("goto-osman", t.player.walk_to, 3290, 3179)
         t.exec("osman.talk", t.player.talk_to, "osman", 1)
-        t.exec("osman.instructions", t.chat.play, {
-            "player:The chancellor trusts me",
-            "npc:Our prince is captive by the Lady Keli",
-            "choose:What is the first thing I must do?",
-            "player:What is the first thing I must do?",
-            "npc:guarded by some stupid guards",
-            "npc:tie her up. One coil of rope",
-            "player:How good must the disguise be?",
-            "npc:fool the guards at a distance",
-            "npc:Get a blonde wig, too",
-            "npc:My daughter and top spy, Leela",
-            "npc:near Draynor Village",
-            "choose:What is the second thing you need?",
-            "player:What is the second thing you need?",
-            "npc:We need the key, or we need a copy made",
-            "npc:convince Lady Keli to show it to you",
-            "npc:Bring the imprint to me, with a bar of bronze",
-            "choose:Okay, I better go find some things.",
-            "player:Okay, I had better go find some things.",
-            "npc:May good luck travel with you",
+        t.exec("osman.briefing", t.chat.play, {
+            "player:Osman? I was told by the Chancellor to come and speak to you. Apparently you have an issue that I can help with.",
+            "npc:That would be an apt description. However, I find you to be an interesting choice by the Chancellor. Why has he chosen to trust you with this task over one of our own?",
+            "player:Er... I just asked if he needed help and he said yes.",
+            "npc:That man is far too trusting at a time when we must take extra care. However, if he has made his decision, I will not question it. Still, you should know that I will be keeping a close eye on you.",
+            "player:Fair enough. So what is this issue?",
+            "npc:Prince Ali, heir to the Emir of Al Kharid, has been taken. My spies have already discovered where he is being held, but we need someone to make the rescue.",
+            "player:Well I'm sure I can manage that. How do I go about rescuing him?",
+            "npc:The Prince has been taken by a group of bandits led by the self-proclaimed 'Lady' Keli. They are holding him in the abandoned jail just east of Draynor Village.",
+            "npc:According to our information, Keli is the only one able to freely move around the area. For you to get the Prince out, you will need to disguise him as her. She will of course need dealing with first.",
+            "player:Why can't I just go in and kill her and her bandits?",
+            "npc:And endanger the life of the Prince in the process? No. There will be no unnecessary risks. We need to do this with as little bloodshed as possible.",
+            "player:You make a fair point. Do you know what Keli looks like?",
+            "npc:She has blonde hair and wears pink clothes. My daughter, Leela, one of my spies, is currently in Draynor Village keeping an eye on the jail. I'm sure she can help you with the specifics.",
+            "npc:Before you go, there is one more thing. You'll need a key to get the Prince out of his cell. Keli has the only one. You could steal it, but that seems like a risk we should avoid.",
+            "player:But if she has the only copy, and I can't just steal it, how do I get the key?",
+            "npc:If you bring me an imprint of the key along with a bronze bar, I can show you how to make a copy. You should be able to make an imprint of the key using some soft clay.",
         })
-        t.expect("quest.stage.spoken_osman", t.quest.expect_stage("spoken_osman"))
+        t.expect("osman.still_started", t.quest.expect_stage("started"))
+        t.exec("osman.keli_key", t.chat.play, { "npc:Of course, you'll need to find a way to get Keli to show you the key without causing suspicion. I'm sure Leela can help you with that." })
+        t.expect("osman.spoken", t.quest.expect_stage("spoken_osman"))
+        t.exec("osman.end", t.chat.play, { "player:Sounds like I should head on over to Draynor Village and see Leela then.",
+            "npc:Indeed. Do you have any further questions before you go?" })
+        menu("osman.menu", "Do you know why they've taken the Prince?|Where abouts in Draynor is Leela?|No. I think I know everything I need to.")
+        -- [341] the recorder walked off.
+        t.exec("osman.walkAway", t.player.walk_to, 3286, 3182)
 
-        -- ------------------------------------------------------- Ned: the wig
-        -- ned.rs2:20-43/64-74/138-158, areas/world/osrs243/m48_50.spawn.
-        -- Al Kharid's courtyard -> the street outside Ned's door (reach.py
-        -- 3290,3182 -> 3102,3258: REACH closed-doors 438 at margin 80), then
-        -- in by his door.
-        t.exec("goto-nedsDoor", t.player.goto_tile, 3102, 3258, 0)
-        t.exec("talkToNed.doorIn", t.player.pass_door, { closed = "poordoor", open = "poordooropen",
-            at = { 3101, 3258, 0 }, near = { 3102, 3258 }, far = { 3100, 3258 },
-            far_ok = function(tile) return tile.x <= 3101 end, far_desc = "in Ned's house, x <= 3101" })
+        -- [351..369] Ned: the shop looked at, then the wig asked for with two balls of wool.
+        t.ticklog.mark("leg.ned")
+        t.exec("goto-ned", t.player.goto_tile, 3102, 3258, 0)
+        t.player.inv_op("ball_of_wool", 5)
+        t.ticks(2)
+        holds("ned.woolDropped", { ball_of_wool = 2 })
+        door("ned.doorIn", "poordoor", "poordooropen", { 3101, 3258, 0 }, { 3102, 3258 }, { 3100, 3258 })
         t.exec("ned.talk", t.player.talk_to, "ned", 1)
-        t.exec("ned.wig", t.chat.play, {
-            "npc:me friends call me Ned",
-            "choose:Ned, could you make other things from wool?",
-            "player:Ned, could you make other things from wool?",
-            "npc:Aye, that I can.",
-            "choose:How about some sort of wig?",
-            "player:How about some sort of wig?",
-            "npc:Give me 3 balls of wool",
-            "choose:I have that now. Please, make me a wig.",
-            "player:I have that now. Please, make me a wig.",
-            "mesbox:You hand Ned 3 balls of wool",
-            "mesbox:Ned gives you a pretty good wig",
-            "npc:There you go, that should fool anyone",
-        })
-        local wig_have_result = t.inv.await("plainwig", 1, 10)
-        t.check("ned.wig.have", wig_have_result == "ok",
-            "inv.await(plainwig,1) after Ned -> " .. tostring(wig_have_result))
-        t.check("ned.wig.woolGone", t.inv.expect_absent("ball_of_wool"))
+        t.exec("ned.hello", t.chat.play, { "npc:Why, hello there, lad. Me friends call me Ned. I was a man of the sea, but it's past me now. Could I be making or selling you some rope?" })
+        local NED = "Could you make other things apart from rope?|Yes, I would like some rope.|No thanks, Ned. I don't need any."
+        local OTHER = "Could you knit me a sweater?|How about some sort of wig?|Could you repair the arrow holes in the back of my shirt?|Actually, I don't need anything."
+        menu("ned.menu", NED, "Could you make other things apart from rope?")
+        t.exec("ned.other", t.chat.play, { "player:Could you make other things apart from rope?", "npc:I'm sure I can. What are you thinking of?" })
+        menu("ned.otherMenu", OTHER, "How about some sort of wig?")
+        t.exec("ned.wigNoWool", t.chat.play, { "player:How about some sort of wig?",
+            "npc:Well... that's an interesting thought. Yes, I think I could do something. Give me three balls of wool and I might be able to do it.",
+            "player:Great, I will get some. I think a wig would be useful.", "end" })
 
-        -- Dye it blonde: quest_prince.rs2's [opheldu,plainwig] fires on
-        -- last_useitem=yellowdye -- plainwig is the armed half.
-        t.exec("wig.dye", t.player.use_item_on_item, "plainwig", "yellowdye")
-        local dyed_result = t.inv.await("blondwig", 1, 10)
-        t.check("wig.dyed", dyed_result == "ok",
-            "inv.await(blondwig,1) after dyeing -> " .. tostring(dyed_result))
-        t.check("wig.dye.dyeGone", t.inv.expect_absent("yellowdye"))
+        -- [398..416] back with the third ball.
+        door("ned.doorOut", "poordoor", "poordooropen", { 3101, 3258, 0 }, { 3101, 3258 }, { 3102, 3258 })
+        t.exec("ned.takeWool", t.player.click_obj, "ball_of_wool")
+        t.inv.await("ball_of_wool", 3, 10)
+        door("ned.doorIn2", "poordoor", "poordooropen", { 3101, 3258, 0 }, { 3102, 3258 }, { 3100, 3258 })
+        t.exec("ned.talk2", t.player.talk_to, "ned", 1)
+        t.exec("ned.hello2", t.chat.play, { "npc:Hello again, lad. Something I can help you with? Want to buy some rope perhaps?",
+            "choose:Could you make other things apart from rope?", "player:Could you make other things apart from rope?",
+            "npc:I'm sure I can. What are you thinking of?", "choose:How about some sort of wig?",
+            "player:How about some sort of wig?", "npc:Give me three balls of wool" })
+        menu("ned.wigMenu", "I have them here. Please make me a wig.|Actually, I don't need one right now.", "I have them here. Please make me a wig.")
+        t.exec("ned.make", t.chat.play, { "player:I have them here. Please make me a wig.", "npc:Okay, I'll have a go." })
+        t.exec("ned.wigBox", t.chat.expect_text, "Ned gives you a pretty good wig.")
+        holds("ned.wig", { plainwig = 1, ball_of_wool = 0 })
+        t.exec("ned.end", t.chat.play, { "*",
+            "npc:Here you go. How's that for a quick effort? Not bad I think!",
+            "player:Thanks Ned. There's more to you than meets the eye.", "end" })
+        door("ned.doorOut2", "poordoor", "poordooropen", { 3101, 3258, 0 }, { 3101, 3258 }, { 3102, 3258 })
 
-        -- ------------------------------------------------------- Aggie: the paste
-        -- aggie.rs2's princequest-gated 5th option, areas/world/osrs243/m48_50.spawn.
-        -- Out of Ned's door, 13 tiles west along the street, in by Aggie's door.
-        t.exec("talkToAggie.nedDoorOut", t.player.pass_door, { closed = "poordoor", open = "poordooropen",
-            at = { 3101, 3258, 0 }, near = { 3101, 3258 }, far = { 3103, 3258 },
-            far_ok = function(tile) return tile.x >= 3102 end, far_desc = "outside Ned's house, x >= 3102" })
-        t.exec("talkToAggie.toDoor", t.player.walk_route, { { 3095, 3260 }, { 3089, 3258 } }, { level = 0 })
-        t.exec("talkToAggie.doorIn", t.player.pass_door, { closed = "poordoor", open = "poordooropen",
-            at = { 3088, 3258, 0 }, near = { 3089, 3258 }, far = { 3087, 3258 },
-            far_ok = function(tile) return tile.x <= 3088 end, far_desc = "in Aggie's house, x <= 3088" })
+        -- [418] the dye on the wig.
+        t.exec("wig.dye", t.player.use_item_on_item, "yellowdye", "plainwig")
+        t.inv.await("blondwig", 1, 5)
+        holds("wig.dyed", { blondwig = 1, plainwig = 0, yellowdye = 0 })
+
+        -- [459..472] Aggie.
+        t.ticklog.mark("leg.aggie")
+        t.exec("goto-aggie", t.player.goto_tile, 3089, 3258, 0)
+        door("aggie.doorIn", "poordoor", "poordooropen", { 3088, 3258, 0 }, { 3089, 3258 }, { 3087, 3258 })
         t.exec("aggie.talk", t.player.talk_to, "aggie", 1)
-        t.exec("aggie.paste", t.chat.play, {
-            "npc:What can I help you with?",
-            "choose:Could you think of a way to make skin paste?",
-            "player:Could you think of a way to make skin paste?",
-            "npc:I see you already have the ingredients",
-            "choose:Yes please. Mix me some skin paste.",
-            "player:Yes please. Mix me some skin paste.",
-            "npc:That should be simple",
-            "mesbox:You hand the ash, flour, water and redberries",
-            "npc:Tourniquet, Fenderbaum",
-            "mesbox:Aggie hands you the skin paste",
-            "npc:There you go dearie",
-        })
-        local paste_result = t.inv.await("skinpaste", 1, 10)
-        t.check("aggie.paste.have", paste_result == "ok",
-            "inv.await(skinpaste,1) after Aggie -> " .. tostring(paste_result))
-        t.exec("talkToKeli.aggieDoorOut", t.player.pass_door, { closed = "poordoor", open = "poordooropen",
-            at = { 3088, 3258, 0 }, near = { 3088, 3258 }, far = { 3090, 3258 },
-            far_ok = function(tile) return tile.x >= 3089 end, far_desc = "outside Aggie's house, x >= 3089" })
+        t.exec("aggie.hello", t.chat.play, { "npc:What can I help you with?" })
+        menu("aggie.menu", "Cool, do you turn people into frogs?|What could you make for me?|Can you make skin paste?|You mad old witch, you can't help me.|I'm okay, thanks.", "Can you make skin paste?")
+        t.exec("aggie.paste", t.chat.play, { "player:Can you make skin paste?",
+            "npc:Yes, I can. I see you already have the ingredients - the water, flour, ashes and redberries. Would you like me to mix some for you now?" })
+        menu("aggie.confirm", "Yes please. Mix me some skin paste.|No thank you. I don't need any skin paste right now.", "Yes please. Mix me some skin paste.")
+        t.exec("aggie.mix", t.chat.play, { "player:Yes please. Mix me some skin paste.",
+            "npc:That should be simple. Hand the things to Aggie then." })
+        t.exec("aggie.handBox", t.chat.expect_text, "You hand the ash, flour, water and redberries to Aggie. She tips the ingredients into a cauldron and mutters some words.")
+        t.exec("aggie.handBox.click", t.chat.play, { "*" })
+        t.exec("aggie.words", t.chat.expect_text, "Tourniquet, Fenderbaum, Tottenham, Marshmallow, Marblearch.")
+        holds("aggie.not_taken_yet", { skinpaste = 0, ashes = 1, redberries = 1, pot_flour = 1, bucket_water = 1 })
+        t.exec("aggie.chant", t.chat.play, { "npc:Tourniquet, Fenderbaum" })
+        t.exec("aggie.box", t.chat.expect_text, "Aggie hands you the skin paste.")
+        holds("aggie.paste_made", { skinpaste = 1, ashes = 0, redberries = 0, pot_flour = 0, bucket_water = 0 })
+        t.exec("aggie.end", t.chat.play, { "*",
+            "npc:There you go dearie. That will make you look good at the Varrock dances.", "end" })
+        door("aggie.doorOut", "poordoor", "poordooropen", { 3088, 3258, 0 }, { 3088, 3258 }, { 3089, 3258 })
 
-        -- ------------------------------------------------------- Lady Keli: key print
-        -- lady_keli.rs2, quest_prince.spawn's own row (3128,3244,0), in the
-        -- jail's guard room behind elfdoor 3128,3246. The softclay-gated
-        -- "touch the key" option only appears while %princequest =
-        -- ^prince_spoken_osman exactly, which still holds. Aggie's door ->
-        -- the street outside the jail door (reach.py 3090,3258 -> 3128,3247
-        -- REACH closed-doors).
-        t.exec("goto-jailDoor", t.player.goto_tile, 3128, 3247, 0)
-        vitals()
-        jail_in("talkToKeli")
-        vitals()
+        -- [500..515] Keli, the rumours and the training first.
+        t.ticklog.mark("leg.keli")
+        t.exec("goto-jail", t.player.goto_tile, 3128, 3247, 0)
+        jail("keli.doorIn", true)
         t.exec("keli.talk", t.player.talk_to, "lady_keli", 1)
-        t.exec("keli.keyprint", t.chat.play, {
-            "player:Are you the famous Lady Keli",
-            "npc:I am Keli, you have heard of me",
-            "choose:Heard of you? You are famous in RuneScape!",
-            "player:The great Lady Keli, of course I have heard of you",
-            "npc:That's very kind of you to say",
-            "choose:What is your latest plan then?",
-            "player:What is your latest plan then?",
-            "npc:I can tell you I have a valuable prisoner",
-            "npc:I can expect a high reward",
-            "choose:Can you be sure they will not try to get him out?",
-            "player:Can you be sure they will not try",
-            "npc:There is no way to release him",
-            "npc:There is not another key",
-            "choose:Could I see the key please?",
-            "player:Could I see the key please?",
-            "npc:As you put it that way",
-            "mesbox:Keli shows you a small key",
-            "choose:Could I touch the key for a moment?",
-            "player:Could I touch the key a moment please?",
-            "npc:Only for a moment then.",
-            "mesbox:You put a piece of your soft clay",
-            "player:Thank you so much, you are too kind",
-            "npc:You are welcome, run along now",
-        })
-        local keyprint_result = t.inv.await("keyprint", 1, 10)
-        t.check("keli.keyprint.have", keyprint_result == "ok",
-            "inv.await(keyprint,1) after Keli -> " .. tostring(keyprint_result))
-        t.check("keli.keyprint.clayGone", t.inv.expect_absent("softclay"))
-        vitals()
-        jail_out("makeKey")
-        margin_row("makeKey.jailMargin", "first jail visit (Lady Keli)")
+        t.exec("keli.hello", t.chat.play, { "player:Are you the famous Lady Keli? Leader of the toughest gang of bandits around?",
+            "npc:Yes, I am Keli. You've heard of me then?" })
+        menu("keli.menu", "Heard of you? You're famous in Gielinor!|I've heard rumours that you kill people.|No, I've never really heard of you.", "I've heard rumours that you kill people.")
+        t.exec("keli.rumours", t.chat.play, { "player:I've heard rumours that you kill people.",
+            "npc:There's always someone ready to spread rumours. I hear all sort of ridiculous things these days." })
+        local PLAN = "What's your latest plan then?|You must have trained a lot for this work.|I shouldn't disturb someone as tough as you."
+        menu("keli.rumoursMenu", PLAN, "You must have trained a lot for this work.")
+        t.exec("keli.trained", t.chat.play, { "player:You must have trained a lot for this work.",
+            "npc:I have used a sword since I was a girl. My first kill was before I was even six years old." })
+        menu("keli.trainedMenu", "What's your latest plan then?|I shouldn't disturb someone as tough as you.", "I shouldn't disturb someone as tough as you.")
+        t.exec("keli.goodbye", t.chat.play, { "player:I shouldn't disturb someone as tough as you.", "npc:Yes, I am very busy. Goodbye.", "end" })
 
-        -- ------------------------------------------------------- Furnace: forge the key
-        -- smelting.rs2's [oplocu,_smithing_furnace] -> [label,use_furnace] case
-        -- keyprint -> quest_prince.rs2's [label,prince_make_key] -- the wiki's
-        -- 14 Jan 2026 change (player smelts it at any furnace, no longer handed
-        -- to Osman). Quest Helper's makeKey furnace is Lumbridge's
-        -- fai_falador_furnace (3227,3256; the map's copy sits at 3226,3256).
-        -- The goto lands on the open ground west of its smithy (no door: the
-        -- west side is open), and the use walks in.
-        t.exec("goto-lumbridgeSmithy", t.player.goto_tile, 3223, 3254, 0)
-        local furnace_target = t.player.by_symbol("loc", "fai_falador_furnace")
-        t.exec("furnace.smelt", t.player.use_on, "keyprint", furnace_target, { at = LUMBRIDGE_FURNACE })
-        local key_result = t.inv.await("princeskey", 1, 10)
-        t.check("furnace.smelt.key", key_result == "ok",
-            "inv.await(princeskey,1) after smelting -> " .. tostring(key_result))
-        t.check("furnace.smelt.printGone", t.inv.expect_absent("keyprint"))
-        t.check("furnace.smelt.barGone", t.inv.expect_absent("bronze_bar"))
+        -- [518..556] again, to the imprint.
+        eat()
+        t.exec("keli.talk2", t.player.talk_to, "lady_keli", 1)
+        t.exec("keli.famous", t.chat.play, { "player:Are you the famous Lady Keli?", "npc:Yes, I am Keli.",
+            "choose:Heard of you? You're famous in Gielinor!", "player:Heard of you? You're famous in Gielinor!",
+            "npc:That's very kind of you to say. Reputations are not easily earned. I have managed to succeed where many fail." })
+        menu("keli.famousMenu", PLAN, "What's your latest plan then?")
+        t.exec("keli.plan", t.chat.play, { "player:What's your latest plan then?", "npc:Why do you want to know?",
+            "player:Well I was actually hoping to join your group.",
+            "npc:Join us? Interesting... I suppose you do look the type.",
+            "npc:You'll of course need to properly prove yourself before we let you join us. However, what I can tell you is that we currently have a very valuable prisoner. If all goes well, he will make us very rich." })
+        menu("keli.prisonerMenu", "Ah, I see. You must have been very skillful.|How do you know someone won't try to free him?|Well good luck with it.", "Ah, I see. You must have been very skillful.")
+        t.exec("keli.skillful", t.chat.play, { "player:Ah, I see. You must have been very skillful.",
+            "npc:To catch him? Oh yes. We had to grab him without his bodyguards noticing. It was a stroke of genius. Mostly my doing, of course." })
+        menu("keli.skillfulMenu", "How do you know someone won't try to free him?|Well good luck with it.", "How do you know someone won't try to free him?")
+        t.exec("keli.key", t.chat.play, { "player:How do you know someone won't try to free him?",
+            "npc:There is no way to release him. The only key to his cell is on a chain around my neck, and the locksmith who made it died very suddenly.",
+            "npc:There isn't another key like this in the world." })
+        menu("keli.keyMenu", "Could I see the key please?|That is a good way to keep secrets.|Well I'll be off. Good luck.", "Could I see the key please?")
+        t.exec("keli.see", t.chat.play, { "player:Could I see the key please?", "npc:Why?",
+            "player:It will be something I can tell my grandchildren, when you are even more famous than you are now.",
+            "npc:Well I suppose there's no harm in letting you see it. After all, you have no hope of stealing it." })
+        t.exec("keli.keyBox", t.chat.expect_text, "Keli shows you a small key on a strong looking chain.")
+        t.exec("keli.keyBox.click", t.chat.play, { "*" })
+        menu("keli.touchMenu", "Could I touch the key for a moment please?|Thank you. I'd better go now.", "Could I touch the key for a moment please?")
+        t.exec("keli.touch", t.chat.play, { "player:Could I touch the key for a moment please?", "npc:Well... only for a moment then." })
+        t.exec("keli.printBox", t.chat.expect_text, "As you touch the key, you take an imprint of it using your soft clay.")
+        holds("keli.print", { keyprint = 1, softclay = 0 })
+        t.exec("keli.end", t.chat.play, { "*", "player:Thank you so much! You are too kind.",
+            "npc:You are welcome, but run along now. I will need some time to consider your request to join us.", "end" })
+        jail("keli.doorOut", false)
 
-        -- ------------------------------------------------------- Leela: prep finished
-        -- leela.rs2's [label,leela_help] -- all four items held while
-        -- %princequest = ^prince_spoken_osman advances it to prep_finished
-        -- in the same click, areas/world/osrs243/m48_50.spawn (3113,3263,0),
-        -- open ground east of Draynor (reach.py 3223,3254 -> 3113,3264 REACH
-        -- closed-doors 120).
-        t.exec("goto-leela", t.player.goto_tile, 3113, 3264, 0)
+        -- [618..623] the furnace: the question, then the key a tick after the sequence.
+        t.ticklog.mark("leg.furnace")
+        t.exec("goto-furnace", t.player.goto_tile, 3223, 3254, 0)
+        local _, xp = t.skill.snapshot()
+        t.exec("furnace.use", t.player.use_on, "keyprint", t.player.by_symbol("loc", "fai_falador_furnace"), { at = FURNACE })
+        t.await({ level = function() return t.chat.kind() == "options" end, note = "the furnace's question" }, 10)
+        local _, ask = t.chat.options_title()
+        t.check("furnace.title", ask == "Create a key using the key print?", tostring(ask))
+        menu("furnace.menu", "Yes|No", "Yes")
+        t.inv.await("princeskey", 1, 10)
+        holds("furnace.key", { princeskey = 1, keyprint = 0, bronze_bar = 0 })
+        t.expect("furnace.crafting", t.skill.expect_gain("crafting", 2, xp))
+
+        -- [638..644] Leela, with everything: stage 30 on "Good work.".
+        t.ticklog.mark("leg.leela")
+        t.exec("goto-leela", t.player.goto_tile, 3112, 3259, 0)
         t.exec("leela.talk", t.player.talk_to, "leela", 1)
-        t.exec("leela.prep", t.chat.play, {
-            "npc:Good, you have all the basic equipment",
-        })
-        t.expect("quest.stage.prep_finished", t.quest.expect_stage("prep_finished"))
+        t.exec("leela.hello", t.chat.play, { "player:You must be Leela. Your father sent me to help rescue Prince Ali.",
+            "npc:Yes, he sent word ahead that you'd be coming. Are you aware of the plan?",
+            "player:Yes. In fact, I already have everything we need." })
+        t.exec("leela.good", t.chat.expect_text, "Good work. Now, before breaking the Prince out, you'll need to find a way to deal with his personal guard. He's talkative, so try to find a weakness. Remember, we don't want any unneeded violence.")
+        t.expect("leela.prep_finished", t.quest.expect_stage("prep_finished"))
+        t.exec("leela.end", t.chat.play, { "npc:Good work.", "player:Alright. I'll go have a chat to this guard.", "end" })
 
-        -- ------------------------------------------------------- Joe: three beers
-        -- joe.rs2's [label,joe_distract]/[label,joe_beer], quest_prince.spawn
-        -- (3123,3245,0), in the jail's guard room. Leela -> the jail door is
-        -- open street (reach.py 3113,3264 -> 3128,3247 REACH closed-doors).
-        t.exec("goto-jailDoorAgain", t.player.goto_tile, 3128, 3247, 0)
-        vitals()
-        jail_in("talkToJoe")
-        vitals()
+        -- [667..707] Joe: his life, his boyhood, his wages, three beers.
+        t.ticklog.mark("leg.joe")
+        t.exec("goto-jail2", t.player.goto_tile, 3128, 3247, 0)
+        jail("joe.doorIn", true)
         t.exec("joe.talk", t.player.talk_to, "joe", 1)
-        t.exec("joe.beer", t.chat.play, {
-            "choose:I have some beer here, fancy one?",
-            "player:I have some beer here, fancy one?",
-            "npc:that would be lovely",
-            "player:it must be tough being here without a drink",
-            "mesbox:You hand a beer to the guard",
-            "npc:That was perfect",
-            "player:How are you? Still ok?",
-            "player:Would you care for another",
-            "npc:I better not",
-            "player:Here, just keep these for later",
-            "mesbox:You hand two more beers",
-            "npc:Franksh, that wash just what I need",
-            "mesbox:The guard is drunk",
-        })
-        t.expect("quest.stage.guard_drunk", t.quest.expect_stage("guard_drunk"))
-        t.check("joe.beer.beersGone", t.inv.expect_absent("beer"))
-        vitals()
+        t.exec("joe.hello", t.chat.play, { "player:Hi there.", "npc:What do you want?" })
+        local JOE = "I have some beer here. Fancy one?|Tell me about the life of a guard.|What did you want to be when you were a boy?|I'd better go."
+        menu("joe.menu", JOE, "Tell me about the life of a guard.")
+        t.exec("joe.life", t.chat.play, { "player:Tell me about the life of a guard.",
+            "npc:Well, the hours are good, but most of those hours are a drag.",
+            "npc:Sometimes I wonder if I should have spent more time learning when I was a young boy. Maybe I wouldn't be here now, scared of Keli." })
+        menu("joe.lifeMenu", "What did you want to be when you were a boy?|I'd better go.", "What did you want to be when you were a boy?")
+        t.exec("joe.boy", t.chat.play, { "player:What did you want to be when you were a boy?",
+            "npc:Well, I loved to sit by the lake, with my toes in the water. I'd shoot the fish with my bow and arrow.",
+            "player:That's a strange hobby for a boy.", "npc:It kept us from goblin hunting, which was what most boys did.",
+            "npc:Hang on... Why do you ask? What do you want?" })
+        menu("joe.boyMenu", "Hey, chill out. I won't cause you trouble.|Tell me about the life of a guard.|I'd better go.", "Hey, chill out. I won't cause you trouble.")
+        t.exec("joe.chill", t.chat.play, { "player:Hey, chill out. I won't cause you trouble.",
+            "npc:Sorry, it's hard to relax when I'm on duty. Stress of the job, and all.", "player:So why do you do it?",
+            "npc:There's good money in it, and some of the shouting I rather like.", "npc:RESISTANCE IS USELESS!" })
+        menu("joe.chillMenu", "So what do you buy with your great wages?|Tell me about the life of a guard.|Would you be interested in making a little more money?|I'd better go.", "So what do you buy with your great wages?")
+        t.exec("joe.wages", t.chat.play, { "player:So what do you buy with your great wages?",
+            "npc:Really, after working here, there's only time for a drink or three. All us guards go to the same pub and drink ourselves stupid.",
+            "npc:It's what I enjoy these days. I can't resist the sight of a really cold beer." })
+        menu("joe.wagesMenu", JOE, "I have some beer here. Fancy one?")
+        t.exec("joe.offer", t.chat.play, { "player:I have some beer here. Fancy one?",
+            "npc:Ah, that would be lovely. Only one though, just to wet my throat.",
+            "player:Of course. It must be tough being here without a drink." })
+        t.exec("joe.oneBox", t.chat.expect_text, "You hand a beer to the guard. He drinks it in seconds.")
+        t.expect("joe.one_beer", t.quest.expect_stage("one_beer"))
+        holds("joe.one_gone", { beer = 2 })
+        t.exec("joe.more", t.chat.play, { "*",
+            "npc:That was perfect! I can't thank you enough.", "player:Would you care for another beer, my friend?",
+            "npc:I'd better not. I don't want to be drunk on duty.",
+            "player:Here, just keep these for later. I hate to see a thirsty guard." })
+        t.exec("joe.twoBox", t.chat.expect_text, "You hand two more beers to the guard. He takes a sip of one, and then he quickly drinks them both.")
+        t.expect("joe.drunk", t.quest.expect_stage("guard_drunk"))
+        holds("joe.two_gone", { beer = 0 })
+        t.exec("joe.end", t.chat.play, { "*",
+            "npc:Franksh! That wash jusht what I need to shtay on guard. No more beersh, I don't want to get drunk.", "end" })
 
-        -- ------------------------------------------------------- Tie up Lady Keli
-        -- quest_prince.rs2's [opnpcu,lady_keli] -- rope on Keli, npc_del's her.
-        -- Same guard room as Joe: the use walks to her.
-        local keli_tie_target = t.player.by_symbol("npc", "lady_keli")
-        t.exec("keli.tie", t.player.use_on, "rope", keli_tie_target)
-        -- The mesbox SUSPENDS the [opnpcu,lady_keli] branch (trap 22) --
-        -- npc_del and the princequest write both sit AFTER it, so it must
-        -- be dismissed with a real continue, not just closed.
-        t.exec("keli.tie.dismiss", t.chat.play, { "mesbox:You overpower Keli, tie her up" })
-        t.ticks(1)
-        t.check("keli.tie.ropeGone", t.inv.expect_absent("rope"))
-        t.expect("quest.stage.tied_keli", t.quest.expect_stage("tied_keli"))
-        vitals()
+        -- [712..719] the rope: a box with nothing to click while the screen goes black, the stage and
+        -- the rope three ticks on, the same box with its continue on the fourth.
+        t.ticklog.mark("leg.rope")
+        eat()
+        t.exec("rope.use", t.player.use_on, "rope", t.player.by_symbol("npc", "lady_keli"))
+        t.await({ level = function() return t.quest.expect_stage("tied_keli") == "ok" end, note = "the stage under the black screen" }, 15)
+        t.expect("rope.tied", t.quest.expect_stage("tied_keli"))
+        t.ticks(2)
+        t.exec("rope.box", t.chat.play, { "mesbox:You overpower Keli, tie her up, and put her in a cupboard.", "end" })
+        holds("rope.gone", { rope = 0 })
 
-        -- ------------------------------------------------------- Unlock the jail door
-        -- quest_prince.rs2's [oplocu,alidoor]:
-        --   if (last_useitem ! princeskey | coordz(coord) <= coordz(loc_coord)) { refuse }
-        -- REFUSES when the player's z is <= the door's own z (loc_coord,
-        -- 3123,3243,0 -- OSRS-Content maps/m48_50.jl2:1458), so the key
-        -- must be used from the GUARD-ROOM side (z > 3243), never from the
-        -- prince's side. Also requires the quest past guard_drunk
-        -- (tied_keli=50 is) and Lady Keli gone (npc_del'd above). On success
-        -- it prints "You unlock the door." and p_teleports the player onto
-        -- the door's own tile, the cell side of its north wall
-        -- (~prince_walk_alidoor(false)).
-        t.exec("useKeyOnDoor.toDoor", t.player.walk_to, 3123, 3244)
-        local alidoor_target = t.player.by_symbol("loc", "alidoor")
-        t.exec("prince.unlock", t.player.use_on, "princeskey", alidoor_target)
-        local unlock_msg_result = t.msg.expect("You unlock the door.")
-        t.check("prince.unlock.msg", unlock_msg_result == "ok",
-            "msg.expect(You unlock the door.) -> " .. tostring(unlock_msg_result))
-        local cell_r, cell_tile = t.world.tile()
-        t.check("prince.unlock.inCell", cell_r == "ok" and cell_tile.z <= 3243 and cell_tile.level == 0,
-            string.format("after the unlock at %s,%s,%s (want the cell, z <= 3243, level 0)",
-                tostring(cell_tile and cell_tile.x), tostring(cell_tile and cell_tile.z),
-                tostring(cell_tile and cell_tile.level)))
-        vitals()
+        -- [720..725] the cell door by hand, the key in the pack: walked through, never left open.
+        t.ticklog.mark("leg.cell")
+        t.exec("cell.door", t.player.cross_gate, { loc = "alidoor", at = { 3123, 3243, 0 }, near = { 3123, 3244 },
+            far_ok = function(tile) return tile.x == 3123 and tile.z == 3243 end, far_desc = "in the cell, 3123,3243" })
+        holds("cell.key_kept", { princeskey = 1 })
 
-        -- ------------------------------------------------------- Free the prince
+        -- [726..737] the prince: the same frame; the key stays.
+        t.ticklog.mark("leg.prince")
         t.exec("prince.talk", t.player.talk_to, "prince_ali_prison", 1)
-        t.exec("prince.rescue", t.chat.play, {
-            "player:Prince, I come to rescue you",
-            "npc:That is very very kind of you",
-            "player:With a disguise. I have removed the Lady Keli",
-            "player:Take this disguise, and this key",
-            "mesbox:You hand over the disguise and key",
-            "npc:Thank you my friend, I must leave you now",
-            "player:Go to Leela, she is close to here",
-            "mesbox:The prince has escaped, well done",
-        })
-        t.expect("quest.stage.saved", t.quest.expect_stage("saved"))
+        t.exec("prince.pages", t.chat.play, { "player:Prince Ali? I'm here to rescue you.",
+            "npc:Oh thank goodness! What's your plan?",
+            "player:Take this disguise. You can use it to get past the guards outside.",
+            "npc:Thank you, my friend. I must leave you now, but my father will pay you well for this." })
+        t.expect("prince.not_saved_yet", t.quest.expect_stage("tied_keli"))
+        t.await({ level = function() return t.quest.expect_stage("saved") == "ok" end, note = "the stage under the black screen" }, 15)
+        t.expect("prince.saved", t.quest.expect_stage("saved"))
+        t.ticks(2)
+        t.exec("prince.box", t.chat.play, { "mesbox:Prince Ali puts on the disguise and uses it to escape.", "end" })
+        holds("prince.disguise", { blondwig = 0, pink_skirt = 0, skinpaste = 0, princeskey = 1 })
 
-        -- ------------------------------------------------------- Hand in to Hassan
-        -- Out of the cell by the prison gate ([oploc1,alidoor] from z <= 3243
-        -- walks the player through onto 3123,3244: ~prince_walk_alidoor(true)),
-        -- out of the jail, and back to the palace by its courtyard.
-        t.exec("returnToHassan.cellOut", t.player.cross_gate, { loc = "alidoor", at = { 3123, 3243, 0 },
-            near = { 3123, 3243 }, far_ok = function(tile) return tile.z >= 3244 end,
-            far_desc = "in the guard room, z >= 3244" })
-        vitals()
-        t.exec("returnToHassan.toJailDoor", t.player.walk_to, 3128, 3246)
-        vitals()
-        jail_out("returnToHassan")
-        margin_row("returnToHassan.jailMargin", "second jail visit (Joe, Lady Keli, the cell)")
-
-        local reward_coins_before_result, reward_coins_before = t.inv.count("coins")
-
-        t.exec("goto-palaceCourtyardReturn", t.player.goto_tile, 3290, 3182, 0)
-        palace_in("returnToHassan", "openbankdoor_l")
-        t.exec("hassan.return.talk", t.player.talk_to, "hassan", 1)
-        t.exec("hassan.return.reward", t.chat.play, {
-            "npc:You have the eternal gratitude of the Emir",
-        })
-        t.ticks(3) -- queue(prince_complete) is queued behind this page, not synchronous
-
+        -- [748..755] Hassan: everything on the click of his page. The recorder left by glory; the way
+        -- out by hand is unrecorded.
+        t.exec("cell.out", t.player.cross_gate, { loc = "alidoor", at = { 3123, 3243, 0 }, near = { 3123, 3243 },
+            far_ok = function(tile) return tile.z >= 3244 end, far_desc = "in the guard room, z >= 3244" })
+        t.player.walk_to(3127, 3245)
+        jail("jail.doorOut", false)
+        t.check("jail.margin", (count("lobster") or 0) >= 1, "lobsters left " .. tostring(count("lobster")) .. " of 6")
+        t.ticklog.mark("leg.reward")
+        t.exec("goto-palace2", t.player.goto_tile, 3293, 3168, 0)
+        door("reward.doorIn", "bankdoor_l", "openbankdoor_l", { 3293, 3167, 0 }, { 3293, 3168 }, { 3293, 3165 })
+        local coins = count("coins")
+        local _, xp2 = t.skill.snapshot()
+        t.exec("reward.talk", t.player.talk_to, "hassan", 1)
+        t.exec("reward.page", t.chat.expect_text, "Prince Ali is home safe. You have the eternal gratitude of the Emir for rescuing his son. Please, take this payment as a thank you.")
+        t.expect("reward.not_complete_yet", t.quest.expect_stage("saved"))
+        t.exec("reward.click", t.chat.play, { "npc:Prince Ali is home safe." })
+        t.ticks(2)
+        local rows = {}
+        for i = 1, 7 do
+            local r, text = t.ui.text("questscroll:quest_reward" .. i)
+            rows[i] = r == "ok" and text or ("<" .. tostring(r) .. ">")
+        end
+        local got = table.concat(rows, "|")
+        -- [752] sent the quest points, the coins and the gate; the two xp rows came with 3 November 2026.
+        t.check("reward.scroll_rows", got == "3 Quest Points|500 Smithing XP|500 Crafting XP|700 Coins|Free use of the|Al Kharid Toll Gate|", got)
         t.quest.expect_complete()
-
-        local reward_coins_after_result, reward_coins_after = t.inv.count("coins")
-        t.check("reward.coins", reward_coins_before_result == "ok" and reward_coins_after_result == "ok"
-            and reward_coins_after == reward_coins_before + 700,
-            string.format("coins %s -> %s (want +700), reads %s/%s",
-                tostring(reward_coins_before), tostring(reward_coins_after),
-                tostring(reward_coins_before_result), tostring(reward_coins_after_result)))
+        holds("reward.items", { coins = (coins or 0) + 700, princeskey = 0 })
+        t.expect("reward.smithing", t.skill.expect_gain("smithing", 500, xp2))
+        t.expect("reward.crafting", t.skill.expect_gain("crafting", 500, xp2))
 
         t.finish(0)
     end,

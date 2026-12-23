@@ -6,6 +6,9 @@
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
+> **2026-12-23:** the quest was rebuilt from RSProx index 4437. What it does now, and what is still open, is
+> `docs/rsprox-analysis/quests/elemental_workshop_ii.md`; the status and the findings below describe the port it replaced.
+
 Status: `audit-pending` — the cache-native quest row, permanent primary and
 machinery state, entrance clue chain, elemental-metal supply, repair scripts,
 priming state machine, extractor, workbench completion, dynamic journal, cheat

@@ -1,5 +1,8 @@
 # Shield of Arrav (blackarmgang / phoenixgang) -- content parity note
 
+> Superseded 2026-12-23: the quest is rebuilt from RSProx index 4384 and 4385
+> (docs/rsprox-analysis/quests/shield_of_arrav.md). What follows describes the 2004 port.
+
 Status: `verified` -- LostCity source (`quest_blackarmgang`) and the OSRS wiki
 agree on every leg checked here; no OSRS-era divergence found. This is a short
 note, not a full modernization audit (see `QUEST_MODERNIZATION_PLAN.md` for

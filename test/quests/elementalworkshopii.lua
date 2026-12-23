@@ -1,609 +1,658 @@
--- Elemental Workshop II (quest_elementalworkshop2). Authored b72 from Quest Helper's
--- helpers/quests/elementalworkshopii (ElementalWorkshopII.java) and the content scripts
--- OSRS-Content/osrs-content/scripts/quests/quest_elementalworkshopii/osrs243/*.rs2;
--- driven end to end after the b72 content fix (the boiler's hide-key varbit, the six deep
--- workshop climbs, the crane claw on the placed crane, the jig cart's spawn). The junction box is
--- the cache's own pipe screen (interface 262), wired end by end and read off the screen, and the
--- cogs and pipe sit in crates drawn per player when the book is taken (b72 junction-box pass).
+-- Elemental Workshop II, as RSProx index 4437 plays it (bracketed ticks are its), start to completion:
+--   [117..194]   a Digsite scroll, the Exam Centre's bookcase, the book, the slip of paper
+--   [202..227]   a Camelot tablet, the quest journal
+--   [242..285]   the odd wall, both books dropped, the machinery's key, the hatch
+--   [285..338]   the two schematics, the crane tried with its claw broken
+--   [373..558]   two rocks, two bars, the claw at the workbench
+--   [564..629]   the crates by the stairs, the mind room's chair with nothing under the gun
+--   [641..895]   the claw fitted, the junction box, every crate, the pipe, the cogs one of them wrong
+--   [909..1176]  the bar through the crane, the press, the tank and the wind tunnel
+--   [1184..1239] the Mind Door, the bar filled in the chair
+--   [1245..1365] the bench refused without the book, back for it, the helmet
+-- docs/rsprox-analysis/quests/elemental_workshop_ii.md has the tables;
+-- _elementalworkshopii_branches.lua has every state and wrong order this one does not take.
 --
--- Stage var: varbit_elemental_quest_2_main, constants from elementalworkshopii.constant.
---
--- Door rule (b72 brief). Every crossing is pressed, nothing is goto'd into or out of a closed space:
---   * The Exam Centre sits behind the Varrock members' gate fai_varrock_member_gater 3312,3332
---     and its own door qip_digsite_poshdoor 3352,3337 -- both pressed (deserttreasure.lua's route).
---   * Exam Centre -> Seers' Village is a real Camelot Teleport cast from the spellbook; the landing
---     2757,3478 -> 2709,3494 is open overland.
---   * The battered key: the bookcase in the house south of the workshop (quest_elemental_workshop.rs2
---     loss-recovery branch, varb2057 = 1 from ::complete), through the house's door kr_poordoor.
---   * The odd wall 2709,3495 (elem1_walk_wall) and the spiral stairs (to 2716,9888).
---   * Inside: the hatch (elem2_stairs_door) and the priming room's stairs elem2_stairs1, the gantry
---     stairs onto the catwalk, the stairwell to the mind corridor and elem2_stairs2 back, and the
---     Mind Door (elem2_door_mind) -- every one climbed or pressed (elem2_travel.rs2 for the climbs).
---
--- Setup: Elemental Workshop I complete (the bookcase refuses without varb2067, elem2_intro.rs2:15-18);
--- Quest Helper's kit (pickaxe, hammer, 8 coal); the requirement levels (Magic 20, Smithing 30 --
--- dbrow quest_elementalworkshop2; Mining 20, elem2_gather.rs2:19). Magic is staged to 45 for the
--- one Camelot Teleport; the extractor hat drains 20 of it (elem2_helm.rs2, needs >= 20 current).
--- The two level-35 earth elementals are fought for real: a rune scimitar, 8 lobsters and 60
--- Attack/Strength/Defence/Hitpoints are a margin staging as in elemental_workshop.lua -- no EW2
--- script or dialogue reads a combat stat (grep elem2_*.rs2: only magic/smithing/mining are read).
+-- What the recorder had from index 4436: the first quest, its key and slashed book, a hammer and a
+-- pickaxe. The rune scimitar, the lobsters and the combat levels are margin for the two level-35
+-- elementals.
 return {
     id = "elementalworkshopii",
     fixture = "fresh_lumbridge.ini",
     setup = {
-        "::clearinv", -- the fixture's fourteen tutorial slots
-        "::complete quest_elementalworkshop1", -- the prerequisite (elem2_intro.rs2:15 reads varb2067)
-        "::give hammer 1", -- Quest Helper kit: smiths the claw and the helmet
-        "::give bronze_pickaxe 1", -- Quest Helper kit: mines the elemental rock
-        "::give coal 8", -- Quest Helper kit: four per elemental bar, two bars (quest_elemental_workshop.rs2:287)
-        "::give airrune 5", -- one Camelot Teleport, Exam Centre -> Seers' Village
-        "::give lawrune 1",
-        "::give rune_scimitar 1", -- margin gear for the two level-35 earth elementals (elemental_workshop.lua)
-        "::give lobster 8", -- food for the two earth elemental fights (margin rows)
-        "::setlevel magic 45", -- Camelot Teleport (level 45); the quest's own floor is 20
-        "::setlevel smithing 30", -- the quest's requirement (elem2_repair.rs2 claw, elem2_helm.rs2 helmet)
-        "::setlevel mining 20", -- elem2_gather.rs2:19's own floor
-        "::setlevel attack 60", -- margin staging for the elemental fights; no EW2 script reads it
+        "::clearinv",
+        "::complete quest_elementalworkshop1",
+        "::give elemental_workshop_key 1",
+        "::give elemental_workshop_shield_book_slashed 1",
+        "::give hammer 1",
+        "::give bronze_pickaxe 1",
+        "::give coal 8", -- four a bar, two bars
+        "::give teleportscroll_digsite 2",
+        "::give poh_tablet_camelotteleport 2",
+        "::give rune_scimitar 1",
+        "::give lobster 6",
+        "::setlevel magic 24", -- the recorder's: 24 -> 4 in the chair [1214]
+        "::setlevel smithing 33",
+        "::setlevel mining 20",
+        "::setlevel attack 60",
         "::setlevel strength 60",
         "::setlevel defence 60",
         "::setlevel hitpoints 60",
     },
 
     run = function(t)
-        local bind_result, bind_detail = t.quest.bind({
+        t.quest.bind({
             varp = "varbit_elemental_quest_2_main",
-            constants = {
-                not_started = 0,
-                book_taken = 1,
-                scroll_revealed = 2,
-                machinery_learned = 3,
-                key_found = 4,
-                hatch_opened = 5,
-                schematics_taken = 6,
-                claw_made = 7,
-                crane_repaired = 8,
-                workshop_repaired = 9,
-                mind_bar_made = 10,
-                complete = 11,
-            },
+            constants = { not_started = 0, book_taken = 1, book_read = 2, note_read = 3, key_found = 4,
+                hatch_opened = 5, entered = 6, primed_bar_taken = 7, mind_door_opened = 8,
+                primed_bar_placed = 9, mind_bar_made = 10, complete = 11 },
             row = "quest_elementalworkshop2",
             display = "Elemental Workshop II",
             points = 1,
         })
-        t.step("quest.bind", bind_result == "ok" and "PASS" or "FAIL", bind_detail)
         t.ticks(3)
+        t.ticklog.start()
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
-        t.exec("ew1Complete", t.var.await_server, "varbit_elemental_workshop_finished", 1, 10)
 
-        -- Exam Centre: on foot through the Varrock members' gate, then the Exam Centre door.
-        t.exec("goto-searchBookcase.memberGate", t.player.goto_tile, 3310, 3332, 0)
-        t.exec("searchBookcase.memberGateIn", t.player.pass_door, { closed = "fai_varrock_member_gater",
-            open = "fai_varrock_member_gater_open", at = { 3312, 3332, 0 }, near = { 3311, 3332 }, far = { 3313, 3332 } })
-        t.exec("goto-searchBookcase", t.player.goto_tile, 3352, 3340, 0)
-        t.exec("searchBookcase.examDoorIn", t.player.pass_door, { closed = "qip_digsite_poshdoor",
-            open = "qip_digsite_poshdoor_open", at = { 3352, 3337, 0 }, near = { 3352, 3338 }, far = { 3352, 3336 } })
-
-        -- Search the marked bookcase (elem2_intro.rs2:15-44) from the open tile beside it
-        -- (the bookcase is 3366,3335; reach.py REACH 3365,3336 from inside the door).
-        t.exec("walk-searchBookcase", t.player.walk_to, 3365, 3336, 60)
-        t.exec("searchBookcase", t.player.click_loc, "elemental_workshop_2_bookcase", 1)
-        t.exec("searchBookcase.dismiss", t.chat.drain, {})
-        local book_result, book_detail = t.inv.await("elemental_workshop_helm_book", 1, 10)
-        t.check("gotBeatenBook", book_result == "ok",
-            "inv.await(elemental_workshop_helm_book,1) -> " .. tostring(book_result) .. " " .. tostring(book_detail))
-        t.ticks(2)
-        t.expect("quest.stage.book_taken", t.quest.expect_stage("book_taken"))
-
-        -- Read the beaten book (opheld1, elem2_intro.rs2:46-56): the scroll falls out.
-        t.exec("readBook", t.player.inv_op, "elemental_workshop_helm_book", 1)
-        t.exec("readBook.dismiss", t.chat.drain, {})
-        local scroll_result, scroll_detail = t.inv.await("elemental_workshop_2_note", 1, 10)
-        t.check("gotScroll", scroll_result == "ok",
-            "inv.await(elemental_workshop_2_note,1) -> " .. tostring(scroll_result) .. " " .. tostring(scroll_detail))
-        t.ticks(2)
-        t.expect("quest.stage.scroll_revealed", t.quest.expect_stage("scroll_revealed"))
-
-        -- Read the scroll (opheld1, elem2_intro.rs2:69-75): the machinery in the workshop's north room.
-        t.exec("readScroll", t.player.inv_op, "elemental_workshop_2_note", 1)
-        t.exec("readScroll.dismiss", t.chat.drain, {})
-        t.ticks(2)
-        t.expect("quest.stage.machinery_learned", t.quest.expect_stage("machinery_learned"))
-
-        -- Out of the Exam Centre by its door, then Camelot Teleport to Seers' Village.
-        t.exec("enterWorkshop.examDoorOut", t.player.pass_door, { closed = "qip_digsite_poshdoor",
-            open = "qip_digsite_poshdoor_open", at = { 3352, 3337, 0 }, near = { 3352, 3336 }, far = { 3352, 3339 } })
-        t.player.teleport_cast("camelot_teleport", { 2757, 3478, 0 }, { name = "enterWorkshop.camelotTeleport",
-            runes = { { "airrune", 5 }, { "lawrune", 1 } }, where = "Camelot, tele_coord 0_43_54_5_22" })
-
-        -- The battered key (Quest Helper batteredKey): the bookcase in the house south of the
-        -- workshop, through the house's door (kr_poordoor 2713,3483).
-        t.exec("goto-getBatteredKey", t.player.goto_tile, 2713, 3485, 0)
-        t.exec("getBatteredKey.doorIn", t.player.pass_door, { closed = "kr_poordoor", open = "kr_poordooropen",
-            at = { 2713, 3483, 0 }, near = { 2713, 3483 }, far = { 2713, 3481 } })
-        t.exec("walk-getBatteredKey", t.player.walk_to, 2715, 3481, 60)
-        t.exec("getSlashedBook", t.player.click_loc, "elemental_workshop_bookcase", 1)
-        local slashed_result, slashed_detail = t.inv.await("elemental_workshop_shield_book_slashed", 1, 10)
-        t.check("gotSlashedBook", slashed_result == "ok",
-            "inv.await(elemental_workshop_shield_book_slashed,1) -> " .. tostring(slashed_result) .. " "
-                .. tostring(slashed_detail) .. " (quest_elemental_workshop.rs2:29-37)")
-        t.exec("getBatteredKey", t.player.click_loc, "elemental_workshop_bookcase", 1)
-        local bkey_result, bkey_detail = t.inv.await("elemental_workshop_key", 1, 10)
-        t.check("gotBatteredKey", bkey_result == "ok",
-            "inv.await(elemental_workshop_key,1) -> " .. tostring(bkey_result) .. " " .. tostring(bkey_detail)
-                .. " (quest_elemental_workshop.rs2:38-46)")
-        t.exec("getBatteredKey.doorOut", t.player.pass_door, { closed = "kr_poordoor", open = "kr_poordooropen",
-            at = { 2713, 3483, 0 }, near = { 2713, 3482 }, far = { 2713, 3485 } })
-
-        -- The odd wall (oploc1, quest_elemental_workshop.rs2:203-250): the battered key lets the
-        -- player through into the stairwell (2709-2711,3496-3498). North on foot from the house door
-        -- (reach.py REACH closed-doors len=17, elemental_workshop.lua).
-        t.exec("walk-enterWorkshop", t.player.walk_to, 2709, 3494, 60)
-        t.exec("enterWorkshop.oddWall", t.player.cross_gate, { loc = "elemental_workshop_oddwall_l", at = { 2709, 3495, 0 },
-            near = { 2709, 3494 },
-            far_ok = function(tile) return tile.z >= 3496 and tile.z <= 3498 and tile.x >= 2709 and tile.x <= 2711 end,
-            far_desc = "in the stairwell north of the odd wall (2709-2711,3496-3498)" })
-
-        -- Enter the elemental workshop: the spiral stairs (rs2:252-254) land 2716,9888.
-        t.exec("enterWorkshop", t.player.climb, { loc = "elemental_workshop_spiralstairstop", op = 1,
-            op_name = "Climb-down", at = { 2710, 3497, 0 }, dest = { 2716, 9888, 0 } })
-        t.ticks(3)
-
-
-        -- Search the machinery in the north room (Quest Helper searchMachinery:
-        -- ELEMENTAL_WORKSHOP_2_BOILER_MULTI, placed 2715,9902, length 2). Reading the scroll set
-        -- varb2640, so its leaf is elemental_workshop_2_boiler_for_key with op1 Search
-        -- (elem2_intro.rs2 [opheld1,elemental_workshop_2_note]).
-        t.exec("hideKey.var", t.var.await_server, "varbit_elemental_quest_2_hide_key", 1, 10)
-        t.exec("walk-searchMachinery", t.player.walk_to, 2716, 9901, 60)
-        t.exec("searchMachinery", t.player.click_loc, "elemental_workshop_2_boiler_multi", 1)
-        t.exec("searchMachinery.dismiss", t.chat.drain, {})
-        local key_result, key_detail = t.inv.await("elemental_workshop_2_key", 1, 10)
-        t.check("gotSmallKey", key_result == "ok",
-            "inv.await(elemental_workshop_2_key,1) -> " .. tostring(key_result) .. " " .. tostring(key_detail))
-        t.ticks(2)
-        t.expect("quest.stage.key_found", t.quest.expect_stage("key_found"))
-
-        -- Unlock the hatch in the middle room (oplocu, elem2_intro.rs2 [oplocu,elem2_stairs_door_close]).
-        t.exec("walk-openHatch", t.player.walk_to, 2719, 9892, 60)
-        local hatch_target, hatch_target_result, hatch_target_name = t.player.by_symbol("loc", "elem2_stairs_door")
-        t.check("foundHatch", hatch_target ~= nil,
-            "by_symbol(loc, elem2_stairs_door) -> " .. tostring(hatch_target_result) .. " " .. tostring(hatch_target_name))
-        t.exec("openHatch", t.player.use_on, "elemental_workshop_2_key", hatch_target)
-        t.exec("openHatch.dismiss", t.chat.drain, {})
-        t.exec("openHatch.var", t.var.await_server, "varbit_elemental_quest_2_hatch", 1, 10)
-        t.expect("quest.stage.hatch_opened", t.quest.expect_stage("hatch_opened"))
-
-        -- Down the hatch (elem2_travel.rs2: lands at the east foot of elem2_stairs1, 1955,5154,2).
-        local function hatch_down(name)
-            t.exec("walk-" .. name, t.player.walk_to, 2719, 9892, 60)
-            t.exec(name, t.player.climb, { loc = "elem2_stairs_door", op = 1, op_name = "Climb-down",
-                at = { 2719, 9890, 0 }, dest = { 1955, 5154, 2 } })
-            t.ticks(3)
+        -- The lower workshop is the player's own copy of square 30_80, its levels 2 and 3 on 0 and 1:
+        -- every tile below is written as the template's.
+        local function tc(x, z)
+            local r, tl = t.world.tile()
+            if r ~= "ok" or tl.x < 6400 then return x, z end
+            return tl.x - tl.x % 64 + (x - 1920), tl.z - tl.z % 64 + (z - 5120)
         end
-        local function stairs_up(name)
-            t.exec("walk-" .. name, t.player.walk_to, 1955, 5155, 60)
-            t.exec(name, t.player.climb, { loc = "elem2_stairs1", op = 1, op_name = "Climb-up",
-                at = { 1953, 5154, 2 }, dest = { 2721, 9890, 0 } })
-            t.ticks(3)
+        local function here()
+            local r, tl = t.world.tile()
+            local _, level = t.world.level()
+            if r ~= "ok" then return "?" end
+            if tl.x >= 6400 then return (1920 + tl.x % 64) .. "," .. (5120 + tl.z % 64) .. "," .. level end
+            return tl.x .. "," .. tl.z .. "," .. level
         end
-        hatch_down("enterHatch")
-
-        -- The schematic crate south of the stairs (elem2_repair.rs2 [oploc1,elem2_maintenance_book_crate]).
-        t.exec("walk-takeSchematics", t.player.walk_to, 1952, 5149, 60)
-        t.exec("takeSchematics", t.player.click_loc, "elem2_maintenance_book_crate", 1)
-        t.exec("takeSchematics.dismiss", t.chat.drain, {})
-        local sch_result, sch_detail = t.inv.await("elemental_workshop_claw_book", 1, 10)
-        t.check("gotCraneSchematic", sch_result == "ok",
-            "inv.await(elemental_workshop_claw_book,1) -> " .. tostring(sch_result) .. " " .. tostring(sch_detail))
-        t.ticks(2)
-        t.expect("quest.stage.schematics_taken", t.quest.expect_stage("schematics_taken"))
-
-        stairs_up("goUpHatch")
-
-        -- Two elemental ores from the west room (elem2_gather.rs2 [opnpc1,..._rock]): each awakens a
-        -- level-35 earth elemental, fought down; its ore is a private drop (elemental_drops.rs2).
-        local EAT = { eat = { item = "lobster", below = 35 } }
-        local lowest = nil
-        local function note_low(detail)
-            local low = tonumber(string.match(tostring(detail), "lowest hp (%d+)/") or "")
-            if low ~= nil and (lowest == nil or low < lowest) then
-                lowest = low
+        local function stand(name, want, ticks)
+            t.await({ level = function() return here() == want end, note = name }, ticks or 12)
+            t.check(name, here() == want, "at " .. here() .. ", want " .. want)
+        end
+        local function walk(x, z)
+            local a, b = tc(x, z)
+            t.exec("walk-" .. x .. "," .. z, t.player.walk_to, a, b, 60)
+        end
+        local function count(item)
+            local r, n = t.inv.count(item)
+            return r == "ok" and n or nil
+        end
+        local function held(name, item, n)
+            t.await({ level = function() return count(item) == n end, note = item }, 10)
+            t.check(name, count(item) == n, item .. " " .. tostring(count(item)) .. " (want " .. n .. ")")
+        end
+        local function server(v)
+            local r, n = t.var.server("varbit_elemental_quest_2_" .. v)
+            return r == "ok" and n or nil
+        end
+        -- "jig_state 1 fire_pos 0 ..." all at once.
+        local function state(name, want, ticks)
+            local function read()
+                local got, ok = {}, true
+                for v, n in want:gmatch("(%S+) (%-?%d+)") do
+                    got[#got + 1] = v .. " " .. tostring(server(v))
+                    if server(v) ~= tonumber(n) then ok = false end
+                end
+                return ok, table.concat(got, " ")
             end
+            t.await({ level = function() return (read()) end, note = name }, ticks or 12)
+            local ok, got = read()
+            t.check(name, ok, got .. " (want " .. want .. ")")
         end
+        local function stage(name) t.expect("quest.stage." .. name, t.quest.expect_stage(name)) end
+        local function line(name, text)
+            t.await({ level = function() return t.msg.expect(text) == "ok" end, note = text }, 12)
+            t.expect(name, t.msg.expect(text))
+        end
+        local function page(name, ...)
+            local list = { ... }
+            list[#list + 1] = "end"
+            t.await({ level = function() return t.chat.kind() ~= "none" end, note = name }, 14)
+            t.exec(name, t.chat.play, list)
+        end
+        -- One op on a loc, graded by what comes next.
+        local function op(loc)
+            t.ticklog.mark(loc)
+            t.drive.op(t.player.by_symbol("loc", loc), 1)
+        end
+        local function use(item, kind, target)
+            t.ticklog.mark("use." .. target)
+            t.player.use_on(item, t.player.by_symbol(kind, target))
+        end
+        local function loc_at(name, loc, x, z)
+            local a, b = tc(x, z)
+            local function there()
+                local r, _, copies = t.world.loc_copies(loc, 40)
+                if r ~= "ok" then return false end
+                for _, c in ipairs(copies) do
+                    if c.x == a and c.z == b then return true end
+                end
+                return false
+            end
+            t.await({ level = there, note = loc }, 10)
+            t.check(name, there(), loc .. " at " .. x .. "," .. z)
+        end
+
         t.exec("equipScimitar", t.player.equip, "rune_scimitar")
-        local function get_ore(n)
-            local sfx = n == 1 and "" or ("-" .. n)
-            t.exec("walk-mineRock" .. sfx, t.player.walk_to, 2703, 9893, 60)
-            t.exec("mineRock" .. sfx, t.player.talk_to, "elem1_qip_earth_elemental_rock_version_rock", 1)
-            t.exec("mineRock" .. sfx .. ".dismiss", t.chat.drain, {})
-            t.settle()
-            t.exec("killRock" .. sfx .. ".present", t.npc.await_present, "elem1_qip_earth_elemental_rock_version", 10, 10)
-            local _, attack_detail = t.exec("killRock" .. sfx, t.player.attack, "elem1_qip_earth_elemental_rock_version", 2, 20, EAT)
-            note_low(attack_detail)
-            local _, kill_detail = t.exec("killRock" .. sfx .. ".dead", t.npc.await_dead_engaged, 120, 10, EAT)
-            note_low(kill_detail)
-            local food_result, food_left = t.inv.count("lobster")
-            t.check("killRock" .. sfx .. ".margin", lowest ~= nil and lowest >= 15 and food_result == "ok" and food_left >= 1,
-                "earth elemental (level 35): lowest hp so far " .. tostring(lowest) .. "/60, lobsters left "
-                    .. tostring(food_left) .. " of 8 staged (margin: lowest hp >= 15, a quarter of 60, AND food left)")
-            t.settle()
-            t.ticks(3)
-            local ore_take_result, ore_take_detail = t.player.click_obj("elemental_workshop_ore", 3)
-            t.note("pickUpOre" .. sfx .. ": click_obj -> " .. tostring(ore_take_result) .. " " .. tostring(ore_take_detail))
-            local ore_result, ore_detail = t.inv.await("elemental_workshop_ore", n, 10)
-            t.check("pickUpOre" .. sfx, ore_result == "ok",
-                "inv.await(elemental_workshop_ore," .. n .. ") -> " .. tostring(ore_result) .. " " .. tostring(ore_detail))
+
+        -- [117..194]
+        t.ticklog.mark("leg.exam_centre")
+        t.exec("digsite.scroll", t.player.inv_op, "teleportscroll_digsite", 1)
+        t.ticks(8)
+        local function exam_centre(sfx)
+            t.exec("goto-exam" .. sfx, t.player.goto_tile, 3355, 3345, 0)
+            t.exec("exam.door" .. sfx, t.player.pass_door, { closed = "qip_digsite_poshdoor",
+                open = "qip_digsite_poshdoor_open", at = { 3357, 3344, 0 }, near = { 3356, 3344 }, far = { 3358, 3344 } })
+            t.exec("walk-bookcase" .. sfx, t.player.walk_to, 3366, 3336, 60)
         end
-        get_ore(1)
-        get_ore(2)
+        exam_centre("")
+        op("elemental_workshop_2_bookcase")
+        t.await({ level = function() return t.chat.kind() == "options" end, note = "the start" }, 12)
+        t.exec("start.no", t.chat.play, { "options", "choose:No.", "end" })
+        stage("not_started")
+        op("elemental_workshop_2_bookcase")
+        t.await({ level = function() return t.chat.kind() == "options" end, note = "the start" }, 12)
+        t.exec("start.yes", t.chat.play, { "options", "choose:Yes.", "objbox:You find an old-looking book.", "end" })
+        line("start.line", "You've started a new quest: ")
+        stage("book_taken")
+        held("book", "elemental_workshop_helm_book", 1)
+        t.exec("book.read", t.player.inv_op, "elemental_workshop_helm_book", 1)
+        line("book.read.line", "The book has two parts; an introduction and an instruction section.")
+        t.await({ level = function() return t.chat.kind() ~= "none" end, note = "the bookmark" }, 6)
+        t.exec("book.slip", t.chat.play, {
+            "objbox:You find a slip of paper that has been used for a bookmark. You put it in your pack to study later.", "end" })
+        stage("book_read")
+        line("book.flip.line", "You flip the book open to the introduction and start reading.")
+        t.exec("book.open", t.ui.await_open, "book", 5)
+        t.expect("book.title", t.ui.expect_text("book:title", "Book of the Elemental Helm", 3))
+        t.expect("book.row", t.ui.expect_text("book:page_left_text_1", "This is the second book in a", 3))
+        t.exec("book.pages", t.ui.read_book, 10)
+        t.exec("note.read", t.player.inv_op, "elemental_workshop_2_note", 1)
+        t.exec("note.open", t.ui.await_open, "messagescroll_handwriting", 5)
+        local rows = {}
+        for i = 2, 9 do
+            local _, text = t.ui.text("messagescroll_handwriting:messagescroll" .. i .. "_hw")
+            rows[#rows + 1] = tostring(text)
+        end
+        t.check("note.rows", table.concat(rows, "|") == "Down|2 N|2 E|2 N|2 E|10 N|4 W|Pipe 3.", table.concat(rows, "|"))
+        t.ui.close_modal()
+        stage("note_read")
+        state("note.var", "hide_key 1")
 
-        -- Smelt both in the south room's furnace (~elem1_furnace: one ore + four coal, lit and pumped
-        -- by EW1's completion).
-        t.exec("walk-forgeBars", t.player.walk_to, 2724, 9875, 60)
-        local furnace_target = t.player.by_symbol("loc", "elemental_workshop_furnace")
-        t.exec("forgeBars", t.player.use_on, "elemental_workshop_ore", furnace_target)
-        t.inv.await("elemental_workshop_bar", 1, 12)
-        t.exec("forgeBars-2", t.player.use_on, "elemental_workshop_ore", furnace_target)
-        local bars_result, bars_detail = t.inv.await("elemental_workshop_bar", 2, 12)
-        t.check("gotTwoBars", bars_result == "ok",
-            "inv.await(elemental_workshop_bar,2) -> " .. tostring(bars_result) .. " " .. tostring(bars_detail))
-
-        -- The crane claw at the workbench (elem2_helm.rs2 [oplocu,elemental_workshop_workbench] ->
-        -- ~elem2_make_claw while the crane is broken and the crane schematic is held).
-        t.exec("walk-makeClaw", t.player.walk_to, 2716, 9888, 60)
-        local workbench_target = t.player.by_symbol("loc", "elemental_workshop_workbench")
-        t.exec("makeClaw", t.player.use_on, "elemental_workshop_bar", workbench_target)
-        t.exec("makeClaw.dismiss", t.chat.drain, {})
-        local claw_result, claw_detail = t.inv.await("elem_broken_finger", 1, 10)
-        t.check("gotClaw", claw_result == "ok",
-            "inv.await(elem_broken_finger,1) -> " .. tostring(claw_result) .. " " .. tostring(claw_detail))
+        -- [202..227]
+        t.ticklog.mark("leg.seers")
         t.ticks(2)
-        t.expect("quest.stage.claw_made", t.quest.expect_stage("claw_made"))
-
-        hatch_down("enterHatch-2")
-
-        -- Lower the crane (south-west lever) and fit the claw from across the rail (elem2_repair.rs2
-        -- [aplocu,elem2_crane_lava_down_broken]).
-        t.exec("walk-lowerClaw", t.player.walk_to, 1953, 5149, 60)
-        t.exec("lowerClaw", t.player.click_loc, "elem2_fire_lever_2", 1)
-        t.exec("lowerClaw.var", t.var.await_server, "varbit_elemental_quest_2_fire_pos", 1, 10)
-        t.exec("walk-repairClaw", t.player.walk_to, 1954, 5148, 60)
-        local crane_target, crane_target_result, crane_target_name = t.player.by_symbol("loc", "elem2_crane_lava_down_broken")
-        t.check("foundCrane", crane_target ~= nil,
-            "by_symbol(loc, elem2_crane_lava_down_broken) -> " .. tostring(crane_target_result) .. " " .. tostring(crane_target_name))
-        t.exec("repairClaw", t.player.use_on, "elem_broken_finger", crane_target)
-        t.exec("repairClaw.dismiss", t.chat.drain, {})
-        t.exec("repairClaw.var", t.var.await_server, "varbit_elemental_quest_2_fire_state", 1, 10)
-        t.expect("quest.stage.crane_repaired", t.quest.expect_stage("crane_repaired"))
-
-        -- The catwalk: the gantry stairs 1949,5149 up (elem2_travel.rs2: 1948,5149,3).
-        t.exec("walk-climbStairs", t.player.walk_to, 1950, 5149, 60)
-        t.exec("climbStairs", t.player.climb, { loc = "elem_gantry_stairs", op = 1, op_name = "Climb-up",
-            at = { 1949, 5149, 2 }, dest = { 1948, 5149, 3 } })
-        t.ticks(2)
-
-        -- The junction box (elem2_repair.rs2 [oploc1,elem2_press_junction_box]) opens the cache's pipe
-        -- screen, interface 262 elem_magicpress_pipes. It is an IF1 screen (every component if3=no),
-        -- so each "Attach/Detach Pipe" press is op 0 (trap 33, as Tower of Life's cage). Six pipe ends:
-        -- a b c along the top (inletam/bm/cm), 1 2 3 along the bottom (inlet1m/2m/3m). Click one end
-        -- and then another to lay a spare pipe between them; click an end a pipe is on to take it off.
-        -- A laid pipe is one of the screen's fifteen connection<x>_<y>_l layers, which the server
-        -- shows with if_sethide -- the state is read off the screen (t.ui.shown), never off a varbit.
-        -- The answer (wiki Elemental_Workshop_II oldid 15271178 "Making repairs": top-right to
-        -- top-middle, bottom-right to top-left, bottom-middle to bottom-left; Quest Helper
-        -- ConnectPipes.java draws inletBM-inletCM, inletAM-inlet3M, inlet1M-inlet2M) is c-b, 3-a, 2-1.
-        t.exec("walk-openJunctionBox", t.player.walk_to, 1942, 5153, 60)
-        t.exec("openJunctionBox", t.player.click_loc, "elem2_press_junction_box", 1)
-        t.exec("openJunctionBox.screen", t.ui.await_open, "elem_magicpress_pipes", 10)
-        local PIPE_END = { a = "inletam", b = "inletbm", c = "inletcm", ["1"] = "inlet1m", ["2"] = "inlet2m",
-            ["3"] = "inlet3m" }
-        local PIPE_PAIRS = { "a_b", "a_c", "a_1", "a_2", "a_3", "b_c", "b_1", "b_2", "b_3", "c_1", "c_2", "c_3",
-            "1_2", "1_3", "2_3" }
-        local function pipes_on_screen()
-            local shown = {}
-            for _, pair in ipairs(PIPE_PAIRS) do
-                local r, on = t.ui.shown("elem_magicpress_pipes:connection" .. pair .. "_l")
-                if r == "ok" and on then
-                    shown[#shown + 1] = pair
-                end
-            end
-            table.sort(shown)
-            return table.concat(shown, ",")
+        t.exec("tablet.break", t.player.inv_op, "poh_tablet_camelotteleport", 1)
+        t.ticks(8)
+        local function journal(name, ...)
+            local r, j = t.ui.journal_open("Elemental Workshop II")
+            local text = table.concat((r == "ok" and j and j.lines) or {}, " "):gsub("<[^>]*>", ""):gsub("%s+", " ")
+            if r == "ok" then t.ui.journal_close() end
+            local ok = r == "ok"
+            for _, want in ipairs({ ... }) do ok = ok and text:find(want, 1, true) ~= nil end
+            t.check(name, ok, tostring(r) .. " " .. text)
         end
-        local function expect_pipes(name, want)
-            local seen = pipes_on_screen()
-            for _ = 1, 8 do
-                if seen == want then
-                    break
-                end
-                t.ticks(1)
-                seen = pipes_on_screen()
-            end
-            t.check(name, seen == want, "pipes on screen {" .. seen .. "}, want {" .. want .. "}")
+        journal("journal.note_read", "I have found a book at the Dig Site. The book tells of a way to make elemental items even more powerful than before. The note found with the book has a strange code written on it; I wonder what it means.")
+
+        -- [242..285]
+        local function into_workshop(sfx)
+            t.exec("goto-wall" .. sfx, t.player.goto_tile, 2709, 3493, 0)
+            t.exec("wall" .. sfx, t.player.cross_gate, { loc = "elemental_workshop_oddwall_l", at = { 2709, 3495, 0 },
+                near = { 2709, 3494 },
+                far_ok = function(tile) return tile.z >= 3496 and tile.z <= 3498 and tile.x >= 2709 and tile.x <= 2711 end,
+                far_desc = "in the stairwell north of the odd wall" })
+            t.exec("stairs" .. sfx, t.player.climb, { loc = "elemental_workshop_spiralstairstop", op = 1,
+                op_name = "Climb-down", at = { 2710, 3497, 0 }, dest = { 2716, 9888, 0 } })
+            -- The first quest's page, here because its own stairs were never climbed in this save.
+            t.ticks(2)
+            t.chat.drain({})
         end
-        local function pipe_end(name, e)
-            local w = nil
-            for _ = 1, 15 do
-                local r, id = t.ui.widget("elem_magicpress_pipes:" .. PIPE_END[e])
-                if r == "ok" and id then
-                    w = id
-                    break
-                end
-                t.ticks(1)
-            end
-            -- t.ui.invoke is hollow (trap 12): the press is graded by the pipes the screen then shows.
-            local press_result = w and t.ui.invoke(w, 0) or "no_widget"
-            t.check(name, press_result == "ok", "Attach/Detach Pipe on end " .. e .. " (elem_magicpress_pipes:"
-                .. PIPE_END[e] .. ", op 0) -> " .. tostring(press_result))
+        into_workshop("")
+        t.ticklog.mark("leg.key")
+        walk(2719, 9899)
+        t.exec("drop.helm_book", t.player.drop, "elemental_workshop_helm_book")
+        walk(2721, 9903)
+        t.exec("drop.slashed_book", t.player.drop, "elemental_workshop_shield_book_slashed")
+        walk(2717, 9905)
+        op("elemental_workshop_2_boiler_multi")
+        page("key", "objbox:You find a key hidden in the third pipe.")
+        stage("key_found")
+        held("key.held", "elemental_workshop_2_key", 1)
+        walk(2719, 9893)
+        op("elem2_stairs_door")
+        page("hatch", "objbox:The key fits the lock in the hatch perfectly.")
+        stage("hatch_opened")
+        state("hatch.var", "hatch 1")
+        held("hatch.key", "elemental_workshop_2_key", 0)
+
+        local function down_hatch(name)
+            walk(2719, 9892)
+            op("elem2_stairs_door")
+            stand(name, "1955,5155,0")
+            line(name .. ".line", "You climb down the stairs.")
+        end
+        local function up_stairs(name)
+            walk(1955, 5155)
+            op("elem2_stairs1")
+            stand(name, "2720,9892,0")
+            line(name .. ".line", "You climb up the stairs.")
+        end
+        t.ticklog.mark("leg.first_visit")
+        down_hatch("down")
+        stage("entered")
+        loc_at("down.crane", "elem2_crane_track_up_broken", 1952, 5143)
+
+        -- [290..303]
+        walk(1953, 5150)
+        op("elem2_maintenance_book_crate")
+        page("schematic.crane", "options", "choose:Crane schematic",
+            "objbox:You take a copy of the schematic drawing.")
+        op("elem2_maintenance_book_crate")
+        page("schematic.lever", "options", "choose:Lever schematic",
+            "objbox:You take a copy of the schematic drawing.")
+        held("schematic.crane.held", "elemental_workshop_claw_book", 1)
+        held("schematic.lever.held", "elemental_workshop_lever_book", 1)
+
+        -- [306..333]: up and down, over the lava and back, with nothing to hold.
+        local function arm(name, loc, want, crane)
+            op(loc)
+            state(name, want)
+            loc_at(name .. ".crane", crane, 1952, 5143)
             t.ticks(1)
         end
-        local function expect_closed(name, why)
-            local close_result = t.ui.await_close("elem_magicpress_pipes", 10)
-            t.check(name, close_result == "ok", "elem_magicpress_pipes unmounted (" .. why .. ") -> "
-                .. tostring(close_result))
-        end
-        expect_pipes("openJunctionBox.noPipes", "")
-        -- A wrong pipe first: a-b goes on, then clicking a takes it off again.
-        pipe_end("connectPipes.wrongA", "a")
-        pipe_end("connectPipes.wrongB", "b")
-        expect_pipes("connectPipes.wrongLaid", "a_b")
-        pipe_end("connectPipes.wrongDetach", "a")
-        expect_pipes("connectPipes.wrongRemoved", "")
-        -- The answer, in the wiki's order.
-        pipe_end("connectPipes.topRight", "c")
-        pipe_end("connectPipes.topMiddle", "b")
-        expect_pipes("connectPipes.firstPipe", "b_c")
-        pipe_end("connectPipes.bottomRight", "3")
-        pipe_end("connectPipes.topLeft", "a")
-        expect_pipes("connectPipes.secondPipe", "a_3,b_c")
-        pipe_end("connectPipes.bottomMiddle", "2")
-        pipe_end("connectPipes.bottomLeft", "1")
-        -- The third pipe closes the box (Transcript:Elemental_Workshop_II oldid 15340241,
-        -- "Connecting the junction box pipes").
-        expect_closed("connectPipes.closed", "the third pipe's if_close")
-        t.exec("connectPipes", t.chat.play, { "player:I hope I got that right." })
-        -- Reopened, the box shows the three pipes as they were left.
-        t.exec("connectPipes.reopen", t.player.click_loc, "elem2_press_junction_box", 1)
-        t.exec("connectPipes.reopenScreen", t.ui.await_open, "elem_magicpress_pipes", 10)
-        expect_pipes("connectPipes.wired", "1_2,a_3,b_c")
-        -- The screen's close icon is an IF1 buttontype=3, which op 0 does not close (trap 33): Escape.
-        t.key("escape")
-        expect_closed("connectPipes.closedAgain", "Escape")
+        walk(1953, 5149)
+        arm("arm.down", "elem2_fire_lever_2", "fire_pos 1", "elem2_crane_track_down_broken")
+        arm("arm.up", "elem2_fire_lever_2", "fire_pos 0", "elem2_crane_track_up_broken")
+        arm("arm.over_lava", "elem2_fire_lever_1", "fire_pos 2", "elem2_crane_lava_up_broken")
+        arm("arm.back", "elem2_fire_lever_1", "fire_pos 0", "elem2_crane_track_up_broken")
+        up_stairs("up")
 
-        -- The parts (wiki Elemental_Workshop_II oldid 15271178 "Making repairs": "The small cog, medium
-        -- cog, large cog and piece of pipe are located randomly in crates for each player"; upstairs
-        -- the crate south-east above the old crane and the one north-west of the junction box, the rest
-        -- on the floor below). Which crate holds which part is drawn when the book is taken, so every
-        -- quest crate is searched in turn and each answer read off the page: "You find a small cog." /
-        -- "a medium-sized cog." / "a big cog." / "a pipe.", or "It's empty." (Transcript oldid
-        -- 15340241 "Searching crates"), until all four parts are held.
+        -- [373..535]
+        t.ticklog.mark("leg.ore")
+        local eat = { eat = { item = "lobster", below = 30 } }
+        for n = 1, 2 do
+            local s = "." .. n
+            t.exec("walk-rock" .. s, t.player.walk_to, 2704, 9893, 60)
+            t.exec("rock" .. s, t.player.press, "elem1_qip_earth_elemental_rock_version_rock", 1, 20)
+            t.exec("rock.woken" .. s, t.npc.await_present, "elem1_qip_earth_elemental_rock_version", 10, 10)
+            t.exec("rock.attack" .. s, t.player.attack, "elem1_qip_earth_elemental_rock_version", 2, 20, eat)
+            t.exec("rock.kill" .. s, t.npc.await_dead_engaged, 120, 40, eat)
+            t.ticks(6)
+            t.player.click_obj("elemental_workshop_ore", 3)
+            held("ore" .. s, "elemental_workshop_ore", n)
+        end
+        t.exec("walk-furnace", t.player.walk_to, 2724, 9875, 60)
+        for n = 1, 2 do
+            t.exec("smelt." .. n, t.player.use_on, "elemental_workshop_ore", t.player.by_symbol("loc", "elemental_workshop_furnace"))
+            held("bar." .. n, "elemental_workshop_bar", n)
+        end
+
+        -- [547..558]: two bars, so the bench asks how many.
+        t.ticklog.mark("leg.claw")
+        walk(2718, 9888)
+        local _, xp = t.skill.snapshot()
+        op("elemental_workshop_workbench")
+        t.exec("claw.menu", t.ui.await_open, "skillmulti", 8)
+        t.exec("claw.one", t.ui.make, "a", 1)
+        line("claw.line", "Following the instructions from the schematic, you make an elemental claw.")
+        held("claw.held", "elem_broken_finger", 1)
+        held("claw.bar", "elemental_workshop_bar", 1)
+        t.expect("claw.xp", t.skill.expect_gain("smithing", 20, xp))
+        stage("entered")
+
+        -- [564..582]
+        t.ticklog.mark("leg.mind_early")
+        down_hatch("down.2")
+        -- Which crate holds which part is the player's roll; the recorder's was 1.
         local PARTS = {
             { obj = "elem2_smallgear", line = "You find a small cog." },
             { obj = "elem2_medgear", line = "You find a medium-sized cog." },
             { obj = "elem2_biggear", line = "You find a big cog." },
             { obj = "elem2_spare_pipe", line = "You find a pipe." },
         }
-        local held = 0
-        local function search_crate(box, wx, wz)
-            if held >= #PARTS then
-                return
+        local CRATE = { { 7, 6, 5, 8 }, { 3, 5, 4, 6 }, { 2, 1, 3, 4 }, { 1, 8, 7, 2 }, { 6, 8, 7, 1 }, { 5, 4, 6, 7 }, { 4, 3, 2, 5 } }
+        local roll = server("box_state")
+        t.check("crates.roll", roll ~= nil and roll >= 1 and roll <= 7, "box_state " .. tostring(roll))
+        local function crate(n, x, z)
+            walk(x, z)
+            local part = nil
+            for i, c in ipairs(CRATE[roll]) do
+                if c == n then part = PARTS[i] end
             end
-            local name = "getCogsAndPipe-" .. box
-            t.exec("walk-" .. name, t.player.walk_to, wx, wz, 60)
-            t.exec(name .. ".search", t.player.click_loc, "elemental_workshop_2_" .. box, 1)
-            local text_result, text = t.chat.text()
-            text = tostring(text)
-            t.exec(name .. ".dismiss", t.chat.drain, {})
-            local found = nil
-            for _, part in ipairs(PARTS) do
-                if string.find(text, part.line, 1, true) then
-                    found = part
-                end
+            if part and count(part.obj) == 1 then part = nil end
+            op("elemental_workshop_2_box_" .. n)
+            line("crate." .. n, part and part.line or "It's empty.")
+            if part then held("crate." .. n .. ".held", part.obj, 1) end
+            t.ticks(1)
+        end
+        local function plain(loc, x, z)
+            walk(x, z)
+            op(loc)
+            line("plain." .. loc .. "." .. x .. "," .. z, "You search the crate but find nothing.")
+            t.ticks(1)
+        end
+        plain("elem_crate_1", 1952, 5153)
+        crate(3, 1951, 5155)
+        plain("elem_crate_2", 1947, 5158)
+        crate(8, 1948, 5160)
+
+        -- [582..629]: the chair with nothing under the gun.
+        local function to_mind(name)
+            walk(1950, 5158)
+            op("elem2_stairs_door_open_no_hatch")
+            stand(name, "1947,5159,0")
+            line(name .. ".line", "You climb down the stairs.")
+        end
+        local function mind_door(name)
+            walk(1951, 5150)
+            op("elem2_door_mind")
+            loc_at(name, "elem2_door_mind_open", 1951, 5150)
+            loc_at(name .. ".left", "elem2_door_mindl_open", 1951, 5149)
+        end
+        local function from_mind(name)
+            walk(1950, 5150)
+            walk(1947, 5159)
+            op("elem2_stairs2")
+            stand(name, "1950,5158,0")
+            line(name .. ".line", "You climb up the stairs.")
+        end
+        local CHAIR_CAM = { { op = "moveto", height = 500 }, { op = "lookat", height = 300 }, { op = "reset" } }
+        to_mind("mind")
+        mind_door("mind.door")
+        stage("entered")
+        walk(1960, 5150)
+        local _, hp = t.skill.read("hitpoints")
+        local mark = t.cutscene.mark()
+        op("elem_extractor_hat")
+        t.exec("chair.empty.camera", t.cutscene.await, "chair.empty", { since = mark, quiet = 30, timeout = 40, expect = CHAIR_CAM })
+        stand("chair.empty.out", "1961,5150,0")
+        t.ticks(2)
+        local _, hp2 = t.skill.read("hitpoints")
+        t.check("chair.empty.hurt", type(hp) == "table" and type(hp2) == "table" and hp.level - hp2.level >= 1 and hp.level - hp2.level <= 2,
+            "hitpoints " .. tostring(hp and hp.level) .. " -> " .. tostring(hp2 and hp2.level))
+        loc_at("chair.empty.hat", "elem_extractor_hat", 1962, 5150)
+        from_mind("mind.up")
+
+        -- [641..654]
+        t.ticklog.mark("leg.repairs")
+        walk(1953, 5149)
+        arm("claw.arm_down", "elem2_fire_lever_2", "fire_pos 1", "elem2_crane_track_down_broken")
+        use("elem_broken_finger", "loc", "elem2_crane_track_down_broken")
+        page("claw.fit", "objbox:You replace the broken claw.")
+        state("claw.fit.var", "fire_state 1 fire_pos 1")
+        loc_at("claw.fit.crane", "elem2_crane_track_down_empty", 1952, 5143)
+        held("claw.fit.gone", "elem_broken_finger", 0)
+
+        -- [656..682]
+        local function gantry_up(name)
+            walk(1950, 5149)
+            op("elem_gantry_stairs")
+            stand(name, "1948,5149,1")
+        end
+        local function gantry_down(name)
+            walk(1948, 5149)
+            op("elem_gantry_stairs_top")
+            stand(name, "1950,5149,0")
+        end
+        gantry_up("gantry.up")
+        walk(1943, 5152)
+        op("elem2_press_junction_box")
+        t.exec("box.open", t.ui.await_open, "elem_magicpress_pipes", 8)
+        t.ui.close_modal()
+        t.ticks(1)
+        op("elem2_press_junction_box")
+        t.exec("box.open.2", t.ui.await_open, "elem_magicpress_pipes", 8)
+        local function pipe_end(e)
+            local r, id = t.ui.widget("elem_magicpress_pipes:inlet" .. e)
+            if r == "ok" then t.ui.invoke(id, 0) end
+            t.ticks(1)
+        end
+        local function laid(name, layer)
+            local r, on = t.ui.shown("elem_magicpress_pipes:connection" .. layer .. "_l")
+            t.check(name, r == "ok" and on, layer .. " shown " .. tostring(on))
+        end
+        pipe_end("3m")
+        pipe_end("am")
+        laid("box.a3", "a_3")
+        state("box.a3.var", "earth_pipe_1_state 5")
+        pipe_end("bm")
+        pipe_end("cm")
+        laid("box.bc", "b_c")
+        state("box.bc.var", "earth_pipe_2_state 6")
+        pipe_end("2m")
+        pipe_end("1m")
+        state("box.12.var", "earth_pipe_3_state 13 earth_pipe_state_all 3429")
+        page("box.right", "player:I hope I got that right.")
+
+        -- [683..788]
+        plain("elem_crate_1", 1942, 5152)
+        plain("elem_crate_2", 1941, 5154)
+        crate(6, 1941, 5157)
+        plain("elem_crate_1", 1962, 5163)
+        crate(7, 1957, 5142)
+        plain("elem_crate_3", 1952, 5141)
+        plain("elem_crate_2", 1944, 5148)
+        gantry_down("gantry.down")
+        plain("elem_crate_2", 1949, 5148)
+        crate(1, 1950, 5148)
+        plain("elem_crate_3", 1948, 5152)
+        crate(2, 1950, 5160)
+        plain("elem_crate_2", 1948, 5160)
+        plain("elem_crate_3", 1959, 5152)
+        crate(5, 1960, 5150)
+        crate(4, 1959, 5150)
+        for _, part in ipairs(PARTS) do held("parts." .. part.obj, part.obj, 1) end
+
+        -- [794..819]
+        gantry_up("gantry.up.2")
+        walk(1953, 5167)
+        use("elem2_spare_pipe", "loc", "elemental_piping_blue_broken_multi")
+        page("pipe", "objbox:You replace the section of broken pipe.")
+        state("pipe.var", "water_state 1")
+        held("pipe.gone", "elem2_spare_pipe", 0)
+        gantry_down("gantry.down.2")
+
+        -- [872..895]: the medium cog on the right-hand pin first, the big one refused below.
+        walk(1959, 5155)
+        use("elem2_medgear", "loc", "elem2_wind_pin_left_multi")
+        page("cog.medium_right", "objbox:You put the medium-sized cog onto the shaft.")
+        state("cog.medium_right.var", "air_cog3 2")
+        stand("cog.medium_right.stand", "1958,5156,0")
+        use("elem2_smallgear", "loc", "elem2_wind_pin_high_multi")
+        page("cog.small", "objbox:You put the small cog onto the shaft.")
+        state("cog.small.var", "air_cog1 1")
+        stand("cog.small.stand", "1958,5157,0")
+        use("elem2_biggear", "loc", "elem2_wind_pin_low_multi")
+        page("cog.big_low", "objbox:The big cog won't fit here.")
+        state("cog.big_low.var", "air_cog2 0")
+        op("elem2_wind_pin_left_multi")
+        page("cog.take", "objbox:You take the medium-sized cog.")
+        state("cog.take.var", "air_cog3 0")
+        held("cog.take.held", "elem2_medgear", 1)
+        use("elem2_biggear", "loc", "elem2_wind_pin_left_multi")
+        page("cog.big", "objbox:You put the big cog onto the shaft.")
+        use("elem2_medgear", "loc", "elem2_wind_pin_low_multi")
+        page("cog.medium", "objbox:You put the medium-sized cog onto the shaft.")
+        state("cogs.var", "air_cog1 1 air_cog2 2 air_cog3 3 air_cogs 57")
+        stage("entered")
+
+        -- [909..981]
+        t.ticklog.mark("leg.crane")
+        walk(1954, 5148)
+        use("elemental_workshop_bar", "loc", "elem2_crane_track_down_empty")
+        line("crane.unreachable", "I can't reach that!")
+        walk(1953, 5149)
+        arm("crane.up", "elem2_fire_lever_2", "fire_pos 0", "elem2_crane_track_up_empty")
+        use("elemental_workshop_bar", "npc", "elem2_cart_npc")
+        state("cart.loaded", "jig_state 1")
+        held("cart.loaded.bar", "elemental_workshop_bar", 0)
+        arm("crane.down", "elem2_fire_lever_2", "fire_pos 1 jig_state 1", "elem2_crane_track_down_empty")
+        arm("crane.lift", "elem2_fire_lever_2", "fire_pos 0 fire_state 2 jig_state 0", "elem2_crane_track_up_cool_bar")
+        arm("crane.over_lava", "elem2_fire_lever_1", "fire_pos 2 fire_state 2", "elem2_crane_lava_up_cool_bar")
+        arm("crane.dip", "elem2_fire_lever_2", "fire_pos 3 fire_state 3", "elem2_crane_lava_down_hot_bar")
+        arm("crane.out", "elem2_fire_lever_2", "fire_pos 2 fire_state 3", "elem2_crane_lava_up_hot_bar")
+        arm("crane.back", "elem2_fire_lever_1", "fire_pos 0 fire_state 3", "elem2_crane_track_up_hot_bar")
+        arm("crane.down_hot", "elem2_fire_lever_2", "fire_pos 1 fire_state 3", "elem2_crane_track_down_hot_bar")
+        arm("crane.drop", "elem2_fire_lever_2", "fire_pos 0 fire_state 1 jig_state 2", "elem2_crane_track_up_empty")
+
+        local function cart_to(name, pos, x, z)
+            walk(1953, 5150)
+            op("elem2_lever_3way")
+            state(name, "jig_pos " .. pos)
+            local a, b = tc(x, z)
+            local function there()
+                local r, n = t.npc.nearest("elem2_cart_npc", 40)
+                return r == "ok" and n ~= nil and n.x == a and n.z == b
             end
-            if found then
-                local inv_result, inv_detail = t.inv.await(found.obj, 1, 10)
-                t.check(name, inv_result == "ok", "'" .. text .. "' -> inv.await(" .. found.obj .. ",1) "
-                    .. tostring(inv_result) .. " " .. tostring(inv_detail))
-                if inv_result == "ok" then
-                    held = held + 1
-                end
-            else
-                t.check(name, text_result == "ok" and string.find(text, "It's empty.", 1, true) ~= nil,
-                    "chat.text -> " .. tostring(text_result) .. " '" .. text .. "' (want a part or It's empty.)")
-            end
+            t.await({ level = there, note = name }, 24)
+            t.check(name .. ".cart", there(), "the cart at " .. x .. "," .. z)
         end
-        search_crate("box_6", 1942, 5158)
-        search_crate("box_7", 1957, 5142)
 
-        -- Down by the second gantry stairs (1958,5159; elem2_travel.rs2: 1957,5159,2).
-        t.exec("walk-climbDownStairs", t.player.walk_to, 1959, 5159, 80)
-        t.exec("climbDownStairs", t.player.climb, { loc = "elem_gantry_stairs_top", op = 1, op_name = "Climb-down",
-            at = { 1958, 5159, 3 }, dest = { 1957, 5159, 2 } })
-        t.ticks(2)
-        -- The six crates below, nearest first from the stairs (reach.py REACH from 1957,5159,2 to each
-        -- standing tile).
-        search_crate("box_8", 1948, 5160)
-        search_crate("box_2", 1950, 5160)
-        search_crate("box_3", 1951, 5155)
-        search_crate("box_1", 1951, 5149)
-        search_crate("box_4", 1958, 5149)
-        search_crate("box_5", 1959, 5151)
-        local parts_seen = {}
-        for _, part in ipairs(PARTS) do
-            local count_result, count = t.inv.count(part.obj)
-            parts_seen[#parts_seen + 1] = part.obj .. "=" .. tostring(count_result == "ok" and count or count_result)
-        end
-        t.check("getCogsAndPipe", held == #PARTS, "parts held " .. held .. "/4: " .. table.concat(parts_seen, " "))
-
-        -- Back up to mend the broken pipe at the catwalk's north end (elem2_repair.rs2
-        -- [oplocu,elemental_piping_blue_broken], the varb2650 = 0 leaf of the placed multiloc).
-        t.exec("walk-climbStairs-2", t.player.walk_to, 1957, 5159, 60)
-        t.exec("climbStairs-2", t.player.climb, { loc = "elem_gantry_stairs", op = 1, op_name = "Climb-up",
-            at = { 1958, 5159, 2 }, dest = { 1959, 5159, 3 } })
-        t.ticks(2)
-        t.exec("walk-repairPipe", t.player.walk_to, 1953, 5167, 80)
-        local pipe_target, pipe_target_result, pipe_target_name = t.player.by_symbol("loc", "elemental_piping_blue_broken_multi")
-        t.check("foundBrokenPipe", pipe_target ~= nil,
-            "by_symbol(loc, elemental_piping_blue_broken_multi) -> " .. tostring(pipe_target_result) .. " " .. tostring(pipe_target_name))
-        t.exec("repairPipe", t.player.use_on, "elem2_spare_pipe", pipe_target)
-        t.exec("repairPipe.dismiss", t.chat.drain, {})
-        t.exec("repairPipe.var", t.var.await_server, "varbit_elemental_quest_2_water_state", 1, 10)
-
-        t.exec("walk-climbDownStairs-2", t.player.walk_to, 1948, 5149, 80)
-        t.exec("climbDownStairs-2", t.player.climb, { loc = "elem_gantry_stairs_top", op = 1, op_name = "Climb-down",
-            at = { 1949, 5149, 3 }, dest = { 1950, 5149, 2 } })
-        t.ticks(2)
-
-        -- The cogs on the wind tunnel's pins (elem2_repair.rs2 [oplocu,elem2_wind_pin_*]): small upper
-        -- left, medium lower left, large right (wiki quick guide "Pipes and cogs").
-        t.exec("walk-placeSmallCog", t.player.walk_to, 1958, 5157, 60)
-        local pin_high = t.player.by_symbol("loc", "elem2_wind_pin_high_multi")
-        local pin_low = t.player.by_symbol("loc", "elem2_wind_pin_low_multi")
-        local pin_left = t.player.by_symbol("loc", "elem2_wind_pin_left_multi")
-        t.exec("placeSmallCog", t.player.use_on, "elem2_smallgear", pin_high)
-        t.exec("placeSmallCog.dismiss", t.chat.drain, {})
-        t.exec("placeSmallCog.var", t.var.await_server, "varbit_elemental_quest_2_air_cog1", 1, 10)
-        t.exec("placeMediumCog", t.player.use_on, "elem2_medgear", pin_low)
-        t.exec("placeMediumCog.dismiss", t.chat.drain, {})
-        t.exec("placeMediumCog.var", t.var.await_server, "varbit_elemental_quest_2_air_cog2", 2, 10)
-        t.exec("placeLargeCog", t.player.use_on, "elem2_biggear", pin_left)
-        t.exec("placeLargeCog.dismiss", t.chat.drain, {})
-        t.exec("placeLargeCog.var", t.var.await_server, "varbit_elemental_quest_2_air_cog3", 3, 10)
-        t.ticks(2)
-        t.expect("quest.stage.workshop_repaired", t.quest.expect_stage("workshop_repaired"))
-
-        -- Priming a bar (elem2_priming.rs2): every lever, valve and corkscrew pressed in Quest
-        -- Helper's priming order, each graded on the varbit it moves.
-        local function press(name, loc, wx, wz, var, value)
-            t.exec("walk-" .. name, t.player.walk_to, wx, wz, 60)
-            t.exec(name, t.player.click_loc, loc, 1)
-            t.exec(name .. ".var", t.var.await_server, var, value, 10)
-        end
-        local JIG_STATE = "varbit_elemental_quest_2_jig_state"
-        local JIG_POS = "varbit_elemental_quest_2_jig_pos"
-        local FIRE_POS = "varbit_elemental_quest_2_fire_pos"
-        local FIRE_STATE = "varbit_elemental_quest_2_fire_state"
-        local DOOR = "varbit_elemental_quest_2_water_door"
-        t.exec("walk-placeBar", t.player.walk_to, 1954, 5148, 60)
-        local cart_target, cart_target_result, cart_target_name = t.player.by_symbol("npc", "elem2_cart_npc")
-        t.check("foundCart", cart_target ~= nil,
-            "by_symbol(npc, elem2_cart_npc) -> " .. tostring(cart_target_result) .. " " .. tostring(cart_target_name))
-        t.exec("placeBar", t.player.use_on, "elemental_workshop_bar", cart_target)
-        t.exec("placeBar.dismiss", t.chat.drain, {})
-        t.exec("placeBar.var", t.var.await_server, JIG_STATE, 1, 10)
-        press("lowerCraneOntoBar", "elem2_fire_lever_2", 1953, 5149, FIRE_POS, 1)
-        press("raiseCraneWithBar", "elem2_fire_lever_2", 1953, 5149, FIRE_STATE, 2)
-        press("rotateCraneToLava", "elem2_fire_lever_1", 1955, 5149, FIRE_POS, 2)
-        press("lowerBarIntoLava", "elem2_fire_lever_2", 1953, 5149, FIRE_POS, 3)
-        press("raiseBarOutOfLava", "elem2_fire_lever_2", 1953, 5149, FIRE_STATE, 3)
-        press("rotateCraneFromLava", "elem2_fire_lever_1", 1955, 5149, FIRE_POS, 0)
-        press("lowerCraneWithBar", "elem2_fire_lever_2", 1953, 5149, FIRE_POS, 1)
-        press("raiseCraneFromBar", "elem2_fire_lever_2", 1953, 5149, JIG_STATE, 2)
-        press("pullLeverToMoveToPress", "elem2_lever_3way", 1953, 5150, JIG_POS, 1)
-        press("lowerPress", "elem2_earth_lever_1", 1950, 5154, JIG_STATE, 3)
-        press("pullLeverToMoveToTank", "elem2_lever_3way", 1953, 5150, JIG_POS, 2)
-        press("pullLeverToOpenTankDoor", "elem2_water_lever", 1953, 5160, DOOR, 1)
-        press("turnCorkscrew", "elem2_corkscrew", 1955, 5160, DOOR, 2)
-        press("turnCorkscrewAgain", "elem2_corkscrew", 1955, 5160, DOOR, 4)
-        press("pullLeverToCloseTankDoor", "elem2_water_lever", 1953, 5160, DOOR, 3)
-        -- The tank's valves (elem2_priming.rs2 [proc,elem2_tank_settle]): north-west inlet, north-east
-        -- outlet, plain toggles over a real water level; each turn is a mesbox. Wiki "The water tank":
-        -- "Make sure the eastern valve is closed ... If it does not [cool], the eastern valve is open."
-        -- Quest Helper's turnEastValve row (hot bar in, inlet open) is that recovery branch, so the run
-        -- takes it on purpose: the outlet is opened first, the inlet then runs straight through (the bar
-        -- stays hot, the tank stays empty), and shutting the outlet fills the tank and quenches the bar.
-        -- turnEastValveAgain (cool bar in, door shut, outlet shut) then drains it, turnWestValveAgain
-        -- shuts the inlet, and only an empty tank with the inlet shut lets the door open again.
-        local VALVE_IN = "varbit_elemental_quest_2_water_valve_1"
-        local VALVE_OUT = "varbit_elemental_quest_2_water_valve_2"
-        local WATER = "varbit_elemental_quest_2_water_level"
-        local function turn_valve(name, loc, wx, wz, var, value)
-            t.exec("walk-" .. name, t.player.walk_to, wx, wz, 60)
-            t.exec(name, t.player.click_loc, loc, 1)
-            t.exec(name .. ".dismiss", t.chat.drain, {})
-            t.exec(name .. ".var", t.var.await_server, var, value, 10)
-        end
-        turn_valve("outletLeftOpen", "elem2_valve_2", 1957, 5160, VALVE_OUT, 1)
-        turn_valve("turnWestValve", "elem2_valve_1", 1949, 5160, VALVE_IN, 1)
-        t.exec("turnWestValve.throughOutlet", t.var.await_server, WATER, 0, 5)
-        t.exec("turnWestValve.barStillHot", t.var.await_server, DOOR, 3, 5)
-        turn_valve("turnEastValve", "elem2_valve_2", 1957, 5160, VALVE_OUT, 0)
-        t.exec("turnEastValve.tankFull", t.var.await_server, WATER, 1, 5)
-        t.exec("turnEastValve.barCooled", t.var.await_server, JIG_STATE, 4, 5)
-        t.exec("turnEastValve.door", t.var.await_server, DOOR, 6, 5)
-        turn_valve("turnEastValveAgain", "elem2_valve_2", 1957, 5160, VALVE_OUT, 1)
-        t.exec("turnEastValveAgain.drained", t.var.await_server, WATER, 0, 5)
-        turn_valve("turnWestValveAgain", "elem2_valve_1", 1949, 5160, VALVE_IN, 0)
-        t.exec("turnWestValveAgain.tankEmpty", t.var.await_server, WATER, 0, 5)
-        press("pullLeverToOpenTankDoorAgain", "elem2_water_lever", 1953, 5160, DOOR, 7)
-        press("turnCorkscrewToRetrieve", "elem2_corkscrew", 1955, 5160, DOOR, 8)
-        press("turnCorkscrewToRetrieveAgain", "elem2_corkscrew", 1955, 5160, DOOR, 1)
-        press("pullLeverToCloseTankDoorAgain", "elem2_water_lever", 1953, 5160, DOOR, 0)
-        press("pullLeverToMoveToFan", "elem2_lever_3way", 1953, 5150, JIG_POS, 3)
-        press("pullFanLever", "elem2_air_lever", 1958, 5154, "varbit_elemental_quest_2_air_fan_state", 1)
-        press("pullFanLeverAgain", "elem2_air_lever", 1958, 5154, JIG_STATE, 5)
-        press("pullLeverToMoveToLava", "elem2_lever_3way", 1953, 5150, JIG_POS, 0)
-        t.exec("walk-pickUpBar", t.player.walk_to, 1954, 5148, 60)
-        t.exec("pickUpBar", t.player.talk_to, "elem2_cart_npc", 1)
-        t.exec("pickUpBar.dismiss", t.chat.drain, {})
-        local primed_result, primed_detail = t.inv.await("elem_primed_bar", 1, 10)
-        t.check("gotPrimedBar", primed_result == "ok",
-            "inv.await(elem_primed_bar,1) -> " .. tostring(primed_result) .. " " .. tostring(primed_detail))
-
-        -- Down the stairwell to the mind corridor (elem2_travel.rs2: 1948,5158,0), through the Mind Door.
-        t.exec("walk-goDownToBasement", t.player.walk_to, 1948, 5157, 60)
-        t.exec("goDownToBasement", t.player.climb, { loc = "elem2_stairs_door_open_no_hatch", op = 1,
-            op_name = "Climb-down", at = { 1948, 5158, 2 }, dest = { 1948, 5158, 0 } })
+        -- [983..1016]: the schematics are read while the cart rolls.
+        t.ticklog.mark("leg.press")
+        walk(1953, 5150)
+        op("elem2_lever_3way")
+        state("cart.press", "jig_pos 1")
         t.ticks(3)
-        t.exec("useBarOnGun.mindDoorIn", t.player.pass_door, { closed = "elem2_door_mind", open = "elem2_door_mind_open",
-            at = { 1952, 5150, 0 }, near = { 1951, 5150 }, far = { 1953, 5150 } })
+        t.exec("lever_book", t.player.inv_op, "elemental_workshop_lever_book", 1)
+        t.exec("lever_book.open", t.ui.await_open, "elem2_maintenance_scroll", 5)
+        t.ui.close_modal()
+        t.exec("claw_book", t.player.inv_op, "elemental_workshop_claw_book", 1)
+        page("claw_book.box", "mesbox:The schematic drawing details the construction and maintenance of a mechanical arm. One of the sections you notice is an explanation of how to make an elemental claw.")
+        t.ticks(12)
+        walk(1951, 5152)
+        op("elem2_earth_lever_1")
+        page("press", "mesbox:You pull the lever and the press responds. The hardy comes down, hitting the elemental bar. The bar has been flattened.")
+        state("press.var", "jig_state 3 earth_fixed 1")
 
-        -- The extractor (elem2_helm.rs2): load the gun, sit in the hat, take the mind bar.
-        t.exec("walk-useBarOnGun", t.player.walk_to, 1961, 5148, 60)
-        local gun_target, gun_target_result, gun_target_name = t.player.by_symbol("loc", "elem_extractor_gun")
-        t.check("foundGun", gun_target ~= nil,
-            "by_symbol(loc, elem_extractor_gun) -> " .. tostring(gun_target_result) .. " " .. tostring(gun_target_name))
-        t.exec("useBarOnGun", t.player.use_on, "elem_primed_bar", gun_target)
-        t.exec("useBarOnGun.dismiss", t.chat.drain, {})
-        t.exec("useBarOnGun.var", t.var.await_server, "varbit_elemental_quest_2_mind_jig", 1, 10)
-        t.exec("walk-operateHat", t.player.walk_to, 1961, 5150, 60)
-        t.exec("operateHat", t.player.click_loc, "elem_extractor_hat", 1)
-        t.exec("operateHat.dismiss", t.chat.drain, {})
-        t.exec("operateHat.var", t.var.await_server, "varbit_elemental_quest_2_mind_jig", 2, 10)
-        t.exec("walk-takeMindBar", t.player.walk_to, 1961, 5148, 60)
-        t.exec("takeMindBar", t.player.click_loc, "elem_extractor_gun", 1)
-        t.exec("takeMindBar.dismiss", t.chat.drain, {})
-        local mind_result, mind_detail = t.inv.await("elem_mind_bar", 1, 10)
-        t.check("gotMindBar", mind_result == "ok",
-            "inv.await(elem_mind_bar,1) -> " .. tostring(mind_result) .. " " .. tostring(mind_detail))
+        -- [1022..1112]
+        t.ticklog.mark("leg.tank")
+        cart_to("cart.tank", 2, 1953, 5162)
+        local function tank(name, loc, x, want, door)
+            walk(x, 5160)
+            op(loc)
+            state(name, want)
+            loc_at(name .. ".door", door, 1953, 5162)
+        end
+        tank("tank.open", "elem2_water_lever", 1953, "water_door 1", "elemental_waterdoor_open_retracted_none")
+        tank("tank.out", "elem2_corkscrew", 1955, "water_door 2", "elemental_waterdoor_open_extended_none")
+        t.ticks(1)
+        tank("tank.in", "elem2_corkscrew", 1955, "water_door 4 jig_state 6", "elemental_waterdoor_open_retracted_hotbar")
+        tank("tank.shut", "elem2_water_lever", 1953, "water_door 3", "elemental_waterdoor_closed_retracted_hotbar")
+        walk(1949, 5160)
+        op("elem2_valve_1")
+        page("valve.in", "mesbox:You open the valve.")
+        state("valve.in.var", "water_valve_1 1 water_level 1 water_door 6")
+        loc_at("valve.in.water", "elem_watertank_water_full", 1951, 5164)
+        loc_at("valve.in.door", "elemental_waterdoor_closed_retracted_coldbar", 1953, 5162)
+        walk(1957, 5160)
+        op("elem2_valve_2")
+        page("valve.out", "mesbox:You open the valve.")
+        state("valve.out.var", "water_valve_2 1 water_level 1")
+        loc_at("valve.out.water", "elem_watertank_water", 1951, 5164)
+        walk(1949, 5160)
+        op("elem2_valve_1")
+        page("valve.in_shut", "mesbox:You close the valve.")
+        state("valve.in_shut.var", "water_valve_1 0 water_level 0")
+        tank("tank.open.2", "elem2_water_lever", 1953, "water_door 7", "elemental_waterdoor_open_retracted_coldbar")
+        tank("tank.out.2", "elem2_corkscrew", 1955, "water_door 8", "elemental_waterdoor_open_extended_coldbar")
+        t.ticks(1)
+        tank("tank.in.2", "elem2_corkscrew", 1955, "water_door 1 jig_state 4", "elemental_waterdoor_open_retracted_none")
+        tank("tank.shut.2", "elem2_water_lever", 1953, "water_door 0", "elemental_waterdoor_closed_retracted_none")
+
+        -- [1121..1176]
+        t.ticklog.mark("leg.tunnel")
+        cart_to("cart.tunnel", 3, 1961, 5155)
+        walk(1958, 5154)
+        op("elem2_air_lever")
+        page("fan.on", "mesbox:The fan starts to blow.", "mesbox:The machine starts rumbling.")
+        state("fan.on.var", "air_state 1 air_fan_state 1 jig_state 5")
+        op("elem2_air_lever")
+        page("fan.off", "mesbox:The machine grinds to a standstill.")
+        state("fan.off.var", "air_state 0 air_fan_state 0 jig_state 5")
+        cart_to("cart.home", 0, 1954, 5147)
+        walk(1954, 5148)
+        t.player.talk_to("elem2_cart_npc", 1)
+        page("primed", "objbox:You take the primed bar.")
+        stage("primed_bar_taken")
+        held("primed.held", "elem_primed_bar", 1)
+
+        -- [1184..1239]
+        t.ticklog.mark("leg.mind")
+        to_mind("mind.2")
+        mind_door("mind.door.2")
+        stage("mind_door_opened")
+        walk(1961, 5148)
+        use("elem_primed_bar", "loc", "elem_extractor_gun")
+        page("gun", "objbox:You place the primed bar under the device.")
+        stage("primed_bar_placed")
+        state("gun.var", "mind_jig 1")
+        local _, before = t.skill.read("magic")
+        mark = t.cutscene.mark()
+        op("elem_extractor_hat")
+        t.exec("chair.camera", t.cutscene.await, "chair", { since = mark, quiet = 30, timeout = 40, expect = CHAIR_CAM })
+        line("chair.line", "You feel magically weakened.")
+        stage("mind_bar_made")
+        state("chair.var", "mind_jig 2")
+        local _, after = t.skill.read("magic")
+        t.check("chair.magic", type(before) == "table" and type(after) == "table" and before.level - after.level == 20,
+            "magic " .. tostring(before and before.level) .. " -> " .. tostring(after and after.level))
+        stand("chair.out", "1961,5150,0")
+        op("elem_extractor_gun")
+        page("mind_bar", "objbox:You take the elemental mind bar.")
+        held("mind_bar.held", "elem_mind_bar", 1)
+        state("mind_bar.var", "mind_jig 0")
+        from_mind("mind.up.2")
+        up_stairs("up.2")
+
+        -- [1245..1323]: the book is on the floor upstairs, long gone.
+        t.ticklog.mark("leg.book_again")
+        walk(2718, 9888)
+        op("elemental_workshop_workbench")
+        page("bench.no_book", "mesbox:This workbench is too complicated. You need instructions to follow.")
+        held("bench.no_book.bar", "elem_mind_bar", 1)
+        t.exec("digsite.scroll.2", t.player.inv_op, "teleportscroll_digsite", 1)
+        t.ticks(8)
+        exam_centre(".2")
+        op("elemental_workshop_2_bookcase")
+        page("book.again", "objbox:You find an old-looking book.")
+        held("book.again.held", "elemental_workshop_helm_book", 1)
+        t.exec("book.again.read", t.player.inv_op, "elemental_workshop_helm_book", 1)
+        t.exec("book.again.open", t.ui.await_open, "book", 5)
+        t.exec("book.again.pages", t.ui.read_book, 10)
+        stage("mind_bar_made")
         t.ticks(2)
-        t.expect("quest.stage.mind_bar_made", t.quest.expect_stage("mind_bar_made"))
+        t.exec("tablet.break.2", t.player.inv_op, "poh_tablet_camelotteleport", 1)
+        t.ticks(8)
+        into_workshop(".2")
 
-        -- Back out: the Mind Door, elem2_stairs2 (1948,5157,2), the hatch stairs (2721,9890,0).
-        t.exec("goUpFromBasement.mindDoorOut", t.player.pass_door, { closed = "elem2_door_mind", open = "elem2_door_mind_open",
-            at = { 1952, 5150, 0 }, near = { 1953, 5150 }, far = { 1950, 5150 } })
-        t.exec("walk-goUpFromBasement", t.player.walk_to, 1948, 5158, 60)
-        t.exec("goUpFromBasement", t.player.climb, { loc = "elem2_stairs2", op = 1, op_name = "Climb-up",
-            at = { 1948, 5159, 0 }, dest = { 1948, 5157, 2 } })
-        t.ticks(3)
-        stairs_up("goUpHatch-2")
-
-        -- The mind helmet at the workbench with the beaten book held (elem2_helm.rs2 -> ~elem2_finish).
-        t.exec("walk-makeMindHelmet", t.player.walk_to, 2716, 9888, 60)
-        local reward_snapshot_result, reward_before = t.skill.snapshot()
-        t.step("reward.snapshot", reward_snapshot_result == "ok" and "PASS" or "FAIL",
-            "skill.snapshot before the helmet -> " .. tostring(reward_snapshot_result))
-        local bench = t.player.by_symbol("loc", "elemental_workshop_workbench")
-        t.exec("makeMindHelmet", t.player.use_on, "elem_mind_bar", bench)
-        t.exec("makeMindHelmet.dismiss", t.chat.drain, {})
-        local helm_result, helm_detail = t.inv.await("elem_mind_helm", 1, 10)
-        t.check("gotMindHelmet", helm_result == "ok",
-            "inv.await(elem_mind_helm,1) -> " .. tostring(helm_result) .. " " .. tostring(helm_detail))
-        t.ticks(3)
+        -- [1359..1379]
+        t.ticklog.mark("leg.helmet")
+        _, xp = t.skill.snapshot()
+        op("elemental_workshop_workbench")
+        line("helmet.line", "Following the instructions in the book, you make a mind helmet.")
+        line("helmet.diary", "Well done! You have completed a medium task in the Kandarin area.")
+        line("helmet.done", "Congratulations, you've completed a quest: ")
+        t.exec("scroll.open", t.ui.await_open, "questscroll", 10)
+        local got = {}
+        for i = 1, 5 do
+            local _, text = t.ui.text("questscroll:quest_reward" .. i)
+            got[#got + 1] = tostring(text)
+        end
+        t.check("scroll.rows", table.concat(got, "|") ==
+            "1 Quest Point|7,500 Crafting XP|7,500 Smithing XP|Ability to make Mind|Equipment", table.concat(got, "|"))
         t.expect("quest.complete", t.quest.expect_complete())
-        if reward_snapshot_result == "ok" then
-            t.check("reward.smithing", t.skill.expect_gain("smithing", 7500, reward_before))
-            t.check("reward.crafting", t.skill.expect_gain("crafting", 7500, reward_before))
-        end
+        t.ticks(3)
+        t.chat.drain({})
+        held("helmet.held", "elem_mind_helm", 1)
+        held("helmet.book", "elemental_workshop_helm_book", 1)
+        held("helmet.note", "elemental_workshop_2_note", 0)
+        held("helmet.claw_book", "elemental_workshop_claw_book", 0)
+        held("helmet.lever_book", "elemental_workshop_lever_book", 1)
+        t.expect("reward.smithing", t.skill.expect_gain("smithing", 7530, xp))
+        t.expect("reward.crafting", t.skill.expect_gain("crafting", 7500, xp))
+        journal("journal.complete", "I have found a book at the Dig Site.", "QUEST COMPLETE!")
     end,
 }

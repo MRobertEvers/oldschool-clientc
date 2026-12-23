@@ -24,8 +24,10 @@ local function knight_var(t)
     return v or -1
 end
 
+-- His lines only: the tick log carries every npc's speech, the sheep of the map included.
 local function says_since(t, since)
-    local _, rows = t.ticklog.rows({ kind = "npc_say", since = since })
+    local _, rows = t.ticklog.rows({ kind = "npc_say", since = since,
+        type = t.player.by_symbol("npc", KNIGHT).id })
     return #(rows or {})
 end
 
@@ -75,6 +77,7 @@ return {
         "::give rune_scimitar 1",
         "::give amulet_of_glory_3 1",
         "::give elemental_shield 1",
+        "::setvar varbit_elemental_workshop_finished 1", -- worn only after the quest
         "::wield rune_scimitar",
         "::wield amulet_of_glory_3",
         "::wield elemental_shield",

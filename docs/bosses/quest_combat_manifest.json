@@ -331,6 +331,7 @@
         "witchfountain"
       ],
       "trigger_handlers": [
+        "oploc1:witchsheddoor",
         "oplocu:witchsheddoor",
         "opobj3:ball",
         "ai_queue3:shapeshifterglob",
@@ -344,7 +345,7 @@
         "quest-combat-contract:witches-experiment"
       ],
       "known_gaps": [
-        "The shed's live 'someone is inside' admission refusal is not implemented.",
+        "The shed's 'someone is inside' refusal (ball_shed_occupied) has no two-player test.",
         "The shed-specific Dwarf multicannon restriction awaits the shared cannon placement gate.",
         "A real-client concurrent-player, flee, death, and relog smoke is still pending."
       ]
@@ -4257,9 +4258,9 @@
         "soulbane_hope_monst3: Hopeless creature (npc 1072) version 1 \"Level 40\" (ids 1072-1074): 25 hitpoints, 38/36/39 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
         "soulbane_hope_monst2: Hopeless creature (npc 1073) version 1 \"Level 40\" (ids 1072-1074): 25 hitpoints, 38/36/39 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
         "soulbane_hope_monst1: Hopeless creature (npc 1074) version 1 \"Level 40\" (ids 1072-1074): 25 hitpoints, 38/36/39 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
-        "soulbane_final_tolna1: Tolna (npc 1075): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, slash, attack speed 'Varies' (the cache record's attackrate kept), aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
-        "soulbane_final_tolna2: Tolna (npc 1076): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, slash, attack speed 'Varies' (the cache record's attackrate kept), aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
-        "soulbane_final_tolna3: Tolna (npc 1077): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, slash, attack speed 'Varies' (the cache record's attackrate kept), aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)"
+        "soulbane_final_tolna1: Tolna (npc 1075): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, ranged only: a spit every 6 ticks, max hit 1, aggressive (quests/quest_soulsbane/osrs243/soulsbane.npc, soulsbane_tolna.rs2; RSProx index 4430)",
+        "soulbane_final_tolna2: Tolna (npc 1076): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, slash every 8 ticks, max hit 5 from ~npc_melee_maxhit, aggressive (quests/quest_soulsbane/osrs243/soulsbane.npc, soulsbane_tolna.rs2; RSProx index 4430)",
+        "soulbane_final_tolna3: Tolna (npc 1077): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, stab every tick, max hit 5 from ~npc_melee_maxhit, poison 5; a spit out of reach, aggressive (quests/quest_soulsbane/osrs243/soulsbane.npc, soulsbane_tolna.rs2; RSProx index 4430)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -4267,7 +4268,7 @@
       "loot_contract": "",
       "test_ids": [],
       "known_gaps": [
-        "Tolna and the Hopeless creatures (oldids 15199356, 15362688): the pages list Slash/Stab AND Ranged; only the melee swing is modelled (the Hopeless creature's ranged max hit is '?'), and Tolna's attack speed 'Varies' keeps each form's cache attackrate (6 / 8 / 20)."
+        "Tolna and the Hopeless creatures (oldids 15199356, 15362688): the pages list Slash/Stab AND Ranged; both are modelled from RSProx index 4430 (docs/rsprox-analysis/quests/soulsbane.md). The south head's ranged attack is the wiki's only: 4430 never shows it."
       ]
     },
     {

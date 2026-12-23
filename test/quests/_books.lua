@@ -17,6 +17,7 @@ return {
         "::give misc_ghrimbook 1",
         "::give upass_journal 1",
         "::give elemental_workshop_shield_book 1",
+        "::setvar varbit_elemental_workshop_book 1", -- its first reading asks to start the quest
     },
 
     run = function(t)

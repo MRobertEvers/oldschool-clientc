@@ -463,16 +463,13 @@ return {
             palisade_in(t, "spinWheel.palisadeIn")
             walk(t, "walk-spinWheel", 2352, 3796, 40)
             local wheel = t.player.by_symbol("loc", "iznot_spinning_wheel")
-            for i = 1, 8 do
-                t.ticks(4)
-                if i > 1 then t.player.walk_to(2350 + (i % 2) * 2, 3796, 10); t.ticks(3) end  -- a step away so the next click has a walk flag to settle on
-                t.exec("spinRope" .. i, t.player.use_on, "yak_hair", wheel)
-                local mr = t.ui.await_open("skillmulti", 10)
-                local cr, cell = t.ui.widget("skillmulti:a")
-                t.check("spinRope" .. i .. ".menu", mr == "ok" and cr == "ok", "skillmulti menu=" .. tostring(mr) .. " cell=" .. tostring(cr))
-                t.ui.invoke(cell, 1)
-                t.exec("spinRope" .. i .. ".got", t.inv.await, "rope", i, 20)
-            end
+            -- one press spins every hair held (RSProx: test/quests/_sheep_branches.lua)
+            t.exec("spinRope", t.player.use_on, "yak_hair", wheel)
+            local mr = t.ui.await_open("skillmulti", 10)
+            local cr, cell = t.ui.widget("skillmulti:a")
+            t.check("spinRope.menu", mr == "ok" and cr == "ok", "skillmulti menu=" .. tostring(mr) .. " cell=" .. tostring(cr))
+            t.ui.invoke(cell, 1)
+            t.exec("spinRope.got", t.inv.await, "rope", 8, 60)
             t.ticks(2)
 
             -- bring the rope to Mawnis (stage 100 -> 110)

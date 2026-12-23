@@ -1,76 +1,103 @@
--- Tribal Totem: Kangai Mau (Brimhaven) -> GPDT depot label swap -> Wizard Cromperty teleport ->
--- KURT combination door -> trapped stairs -> chest -> hand-in. Rows named after the guide steps
--- (tools/quest_gate/ladder.py totem). Adapted from the parity3c scratch driver.
---
--- Travel (owner rule 2026-10-03, every closed space crossed by its own click; first goto included):
---   * Lumbridge -> Brimhaven: seaman_lorris at Port Sarim (30 coins, sailors.rs2 karamja_sailor_pay ->
---     ~quick_sail onto the Musa Point quay 2956,3146,0, RSProx index 4378), the Karamja members' gate membergatel 2816,3182 (reach.py:
---     Musa Point -> Brimhaven NEEDS-DOOR), then the Shrimp and Parrot (poshdooropen 2794,3180, the map's
---     open leaf) to Kangai Mau at 2791,3182.
---   * Brimhaven -> Ardougne: captain_barnaby_karamja (2773,3229) has an Ardougne op in the cache but NO
---     script in the content (no [opnpc3,captain_barnaby_karamja]), so the way back is the Musa Point
---     customs_officer (customs_officer.rs2 customs_pay, 30 coins -> Port Sarim's quay 3029,3217,0),
---     and the Taverley members' gate membergater 2933,3320 (the only walk to Ardougne),
---     then overland to the GPDT crates.
---   * Cromperty's room is walled (castledoubledoorr 2678,3324): pass_door in, and out when the fall
---     through the trapped stairs sends the player back to him (the sewer ladder_from_cellar 2632,9694
---     -> 2632,3295); the mansion's front door tribaltotemdoor 2635,3321 is locked from the street, so
---     the second teleport is the only way back in. Out of the mansion: chest room, pocket doors, the
---     stairs down, the combodoor, the front door, the yard gate metalgateclosedl 2635,3307.
---   * Ardougne -> Brimhaven: captain_barnaby 2679,3275 (ardougne_east_thin.rs2, 30 coins -> deck
---     2775,3234,1), the gangplank, then on foot to Kangai Mau through the open restaurant doorway.
--- Setup gives 90 coins: three 30-coin fares.
+-- Tribal Totem as RSProx index 4458 plays it (rev 241.1, world 495):
+-- docs/rsprox-analysis/quests/tribal_totem.md. Bracketed ticks are the recording's.
+--   [89..127]    the Ardougne tablet, Captain Barnaby's Brimhaven op, the gangplank
+--   [175..216]   Kangai Mau: the start, "Bah, you no good.", the journal
+--   [220..345]   the depot: an employee, both crates, the label on the wrong crate
+--   [369..477]   the yard gate, Horacio twice, the locked front door
+--   [589..736]   Cromperty before the delivery (into the depot), the label swapped
+--   [749..805]   a second label, the employees, the journal
+--   [849..879]   the guide book; [909..963] Cromperty: no, then yes
+--   [967..1088]  the combination door, wrong three times, then K U R T; out by the front
+--   [1145..1243] the trapped stairs and the sewer
+--   [1275..1375] the stairs investigated, the chest, the way out
+--   [1416..1502] Barnaby, the hand-in, the journal
+-- Every other branch is test/quests/_totem_branches.lua.
 return {
     id = "totem",
     fixture = "fresh_lumbridge.ini",
     setup = {
         "::clearinv",
-        "::setlevel thieving 30",
-        "::give coins 90", -- three 30-coin boat fares: Port Sarim -> Karamja, Brimhaven -> Ardougne, Ardougne -> Brimhaven
+        "::setlevel thieving 37",             -- the recorder's
+        "::setlevel hitpoints 29",            -- [0]; the fall takes 5
+        -- A guard dog in Handelmort's garden bites anyone up to combat 88 ([433]), which shuts Horacio's chat.
+        "::setlevel attack 99",
+        "::setlevel strength 99",
+        "::setlevel defence 99",
+        "::give coins 60",                    -- Barnaby twice
+        "::give poh_tablet_ardougneteleport 2", -- [89], [220]
+        "::setvar varp_runemysteries 6",      -- the recorder had finished it: Cromperty's second page
+        "::setvar varp_elenaquest 29",        -- and Plague City
     },
 
     run = function(t)
         local function stage(want, label)
             local r, v = t.var.server("varp_totemquest")
-            t.check(label, r == "ok" and v == want, "%varp_totemquest = " .. tostring(v) .. ", want " .. want)
+            t.check(label, r == "ok" and v == want, "varp_totemquest = " .. tostring(v) .. ", want " .. want)
         end
-        local function bits(want_bit0, want_bit1, label)
-            local r, v = t.var.server("varp_torirs_handelmort_traps_disabled")
-            local b0 = (v or 0) % 2
-            local b1 = math.floor((v or 0) / 2) % 2
-            t.check(label, r == "ok" and b0 == want_bit0 and b1 == want_bit1,
-                "handelmort_traps_disabled = " .. tostring(v) .. " (bit0 " .. b0 .. ", bit1 " .. b1 .. ")")
+        local function count(item)
+            local r, n = t.inv.count(item)
+            return r == "ok" and n or 0
         end
-        local names = { "a", "b", "c", "d" }
-        local function tile_text(r, tt)
-            if r ~= "ok" or type(tt) ~= "table" then
-                return tostring(r) .. " " .. tostring(tt)
+        local function held(name, item, want)
+            t.check(name, count(item) == want, item .. " = " .. count(item) .. ", want " .. want)
+        end
+        local function at(name, x, z, level, slack)
+            slack = slack or 0
+            local last = "?"
+            local r = t.await({
+                level = function()
+                    local tr, tt = t.world.tile()
+                    last = tr == "ok" and (tt.x .. "," .. tt.z .. "," .. tt.level) or tostring(tr)
+                    return tr == "ok" and tt.level == level and math.abs(tt.x - x) <= slack and math.abs(tt.z - z) <= slack
+                end,
+                note = name,
+            }, 12)
+            t.check(name, r == "ok", "at " .. last .. ", want " .. x .. "," .. z .. "," .. level .. " +-" .. slack)
+        end
+        -- the line is in the chat log, now or within a few ticks
+        local function line(name, text)
+            local r, d
+            for _ = 1, 8 do
+                r, d = t.msg.expect(text)
+                if r == "ok" then break end
+                t.ticks(1)
             end
-            return tostring(tt.x) .. "," .. tostring(tt.z) .. "," .. tostring(tt.level)
+            t.check(name, r == "ok", text .. " -> " .. tostring(r) .. " " .. tostring(d))
         end
-        local function walk(name, x, z, ticks)
-            t.exec(name, t.player.walk_to, x, z, ticks or 40)
+        local function journal(name, want)
+            local r, j = t.ui.journal_open("Tribal Totem")
+            local lines = (r == "ok" and j and j.lines) or {}
+            if r == "ok" then t.ui.journal_close() end
+            local got = table.concat(lines, "/")
+            t.check(name, r == "ok" and got == table.concat(want, "/"), tostring(r) .. " " .. got)
         end
-        -- A paid sailing: talk, the fare's own chat, the arrival mesbox after p_delay(2) + telejump.
-        local function sail_wait(name)
-            local r, d = t.await({
-                level = function() return t.chat.kind() == "mesbox" end,
-                note = name .. ": the arrival mesbox after p_delay(2) + telejump",
-            }, 15)
-            t.step(name .. ".sail", r == "ok" and "PASS" or "FAIL",
-                "await(chat.kind() == mesbox) -> " .. tostring(r) .. " " .. tostring(d))
+        local function talk(name, npc, pages)
+            t.exec(name .. ".talk", t.player.talk_to, npc, 1)
+            t.exec(name, t.chat.play, pages)
         end
-        local function deck_check(name, x, z, coins_before)
-            local dr, deck = t.world.tile()
-            local cr, coins = t.inv.count("coins")
-            t.check(name, dr == "ok" and deck.level == 1 and math.abs(deck.x - x) <= 2 and math.abs(deck.z - z) <= 2
-                    and cr == "ok" and coins_before - coins == 30,
-                "tile " .. tile_text(dr, deck) .. " (want the deck " .. x .. "," .. z .. ",1), coins " .. tostring(coins_before)
-                    .. " -> " .. tostring(coins) .. " (want -30)")
+        local function crate(name, loc, pages)
+            t.exec(name .. ".investigate", t.player.click_loc, loc, 2)
+            t.exec(name, t.chat.play, pages)
         end
-        local function coins_now()
-            local _, c = t.inv.count("coins")
-            return c
+        local function barnaby(name)
+            t.exec(name .. ".goto", t.player.goto_tile, 2678, 3275, 0)
+            local before = count("coins")
+            t.exec(name .. ".op", t.player.talk_to, "captain_barnaby", 3)
+            line(name .. ".paid", "You pay Captain Barnaby 30 coins.")
+            at(name .. ".deck", 2775, 3233, 1)
+            line(name .. ".sails", "You board the ship and sail to Brimhaven.")
+            held(name .. ".fare", "coins", before - 30)
+            t.ticks(3)
+            t.exec(name .. ".gangplank", t.player.climb, { loc = "ardougneshipplank_off", op_name = "Cross",
+                at = { 2774, 3234, 1 }, dest = { 2772, 3234, 0 }, slack = 0 })
+        end
+        local function restaurant(name)
+            t.exec(name .. ".doorway", t.player.goto_tile, 2794, 3179, 0)
+            t.exec(name .. ".in", t.player.walk_to, 2794, 3182, 20)
+        end
+        local function tablet(name)
+            t.exec(name .. ".break", t.player.inv_op, "poh_tablet_ardougneteleport", 1)
+            at(name .. ".landed", 2661, 3302, 0, 1)
         end
 
         t.quest.bind({
@@ -81,293 +108,363 @@ return {
             points = 1,
         })
         t.ticks(3)
+        t.ticklog.start()
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
 
-        -- 1.1 talkToKangaiMau: Port Sarim -> Musa Point -> the Karamja members' gate -> the restaurant
-        t.exec("goto-seaman", t.player.goto_tile, 3028, 3221, 0)
-        local coins0 = coins_now()
-        t.exec("talkToSeaman", t.player.talk_to, "seaman_lorris", 1)
-        t.exec("talkToSeaman-dialog", t.chat.play, {
-            "npc:Do you want to go on a trip to Karamja?",
-            "npc:The trip will cost you 30 coins.",
-            "options",
-            "choose:Yes please.",
-            "player:Yes please.",
-        })
-        -- ~quick_sail_musa_point (RSProx index 4378 [92..100]): both lines on the paying tick, the
-        -- teleport five ticks later onto the Musa Point quay 2956,3146,0, no arrival mesbox, no deck.
-        t.expect("seaman.paidMessage", t.msg.expect("You pay the boarding charge of 30 coins."))
-        t.expect("seaman.boardsMessage", t.msg.expect("You board the ship and sail to Musa Point."))
-        do
-            local r, d = t.await({
-                level = function()
-                    local tr, tt = t.world.tile()
-                    return tr == "ok" and tt.x == 2956 and tt.z == 3146
-                end,
-                note = "seaman: the teleport onto the Musa Point quay after the fade",
-            }, 12)
-            t.step("seaman.sail", r == "ok" and "PASS" or "FAIL",
-                "await(on the quay) -> " .. tostring(r) .. " " .. tostring(d))
-            local qr, quay = t.world.tile()
-            local coins = coins_now()
-            t.check("seaman.onQuayAtMusaPoint", qr == "ok" and quay.level == 0 and quay.x == 2956 and quay.z == 3146
-                    and coins ~= nil and coins0 - coins == 30,
-                "tile " .. tile_text(qr, quay) .. " (want the quay 2956,3146,0), coins " .. tostring(coins0)
-                    .. " -> " .. tostring(coins) .. " (want -30)")
-        end
-        t.exec("goto-karamjaGate", t.player.goto_tile, 2818, 3182, 0)
-        t.exec("karamjaGate", t.player.cross_gate, { loc = "membergatel", at = { 2816, 3182, 0 },
-            near = { 2817, 3182 }, far_ok = function(tile) return tile.x <= 2815 end,
-            far_desc = "west of the gate on the Brimhaven side, x <= 2815" })
-        -- The Shrimp and Parrot: its doorway poshdooropen 2794,3180 is placed open by the map (the
-        -- restaurant is z >= 3181); Kangai Mau stands at 2791,3182 inside.
-        local function restaurant_in(name)
-            walk(name .. ".atDoorway", 2794, 3179, 60)
-            local orr, od = t.world.loc_near("poshdooropen", 3)
-            t.check(name .. ".doorStandsOpen", orr == "ok" and od.tile_x == 2794 and od.tile_z == 3180 and od.level == 0,
-                "poshdooropen -> " .. (orr == "ok" and (od.tile_x .. "," .. od.tile_z .. "," .. od.level) or tostring(orr)))
-            walk(name .. ".through", 2794, 3182, 20)
-            local r, tt = t.world.tile()
-            t.check(name .. ".inside", r == "ok" and tt.z >= 3181 and tt.level == 0, "at " .. tile_text(r, tt) .. " (want inside, z >= 3181)")
-        end
-        local function restaurant_out(name)
-            walk(name .. ".atDoorway", 2794, 3182, 20)
-            walk(name .. ".through", 2794, 3179, 20)
-            local r, tt = t.world.tile()
-            t.check(name .. ".outside", r == "ok" and tt.z <= 3179 and tt.level == 0, "at " .. tile_text(r, tt) .. " (want street, z <= 3179)")
-        end
-        restaurant_in("talkToKangaiMau.restaurantIn")
-        t.exec("talkToKangaiMau", t.player.talk_to, "kangai_mau", 1)
-        t.exec("talkToKangaiMau-dialog", t.chat.play, {
-            "npc:Hello. I Kangai Mau",
-            "choose:I'm in search of adventure!",
-            "player:I'm in search of adventure!",
-            "npc:Adventure is something",
-            "npc:I need someone to go on a mission",
+        -- [89..127]
+        t.ticklog.mark("leg.start")
+        tablet("tablet1")
+        barnaby("barnaby1")
+
+        -- [175..216]
+        restaurant("restaurant1")
+        talk("kangai.start", "kangai_mau", {
+            "npc:Hello. I Kangai Mau of the Rantuki tribe.",
+            "options", "choose:And what are you doing in Brimhaven?",
+            "player:And what are you doing in Brimhaven?",
+            "npc:I looking for someone brave to go on important mission for me. Someone skilled in thievery and sneaking about. I am told I can find such people in Brimhaven.",
+            "player:Tell me of this mission.",
+            "npc:I need someone to go on a mission to the city of Ardougne. There you will find the house of Lord Handelmort. In his house he has our tribal totem.",
             "npc:We need it back.",
-            "choose:Ok, I will get it back.",
+            "player:Why does he have it?",
+            "npc:Lord Handelmort is an Ardougnese explorer which means he think he have the right to come to my tribal home, steal our stuff and put in his private museum.",
+            "options", "choose:Yes.",
             "player:Ok, I will get it back.",
-            "npc:Best of luck",
+            "npc:Best of luck with that adventurer.",
+            "player:How can I find Handelmort's house? Ardougne is a big place...",
+            "npc:I don't know Ardougne. You tell me.",
+            "end",
         })
+        line("kangai.start.line", "You've started a new quest")
         t.expect("quest.stage.started", t.quest.expect_stage("started"))
-
-        -- 1.2 investigateCrate: back out of the restaurant, Captain Barnaby's boat (Brimhaven -> Ardougne,
-        -- 30 coins, Talk-to dialogue), the gangplank down to the jetty, overland to the GPDT crates
-        restaurant_out("investigateCrate.restaurantOut")
-        t.exec("goto-barnabyKaramja", t.player.goto_tile, 2772, 3229, 0)
-        local coins1 = coins_now()
-        t.exec("talkToBarnabyKaramja", t.player.talk_to, "captain_barnaby_karamja", 1)
-        t.exec("talkToBarnabyKaramja.d1", t.chat.drain, { stop_at = "options" })
-        t.exec("talkToBarnabyKaramja.c1", t.chat.choose, "I'd like to go to Ardougne.")
-        t.exec("talkToBarnabyKaramja.d2", t.chat.drain, {})
-        -- The sail line goes out with the move, three ticks after the pay (RSProx
-        -- index 4464 [3109] -> [3112]).
-        t.ticks(4)
-        t.expect("barnabyKaramja.sailMessage", t.msg.expect("You board the ship and sail to Ardougne."))
-        deck_check("barnabyKaramja.onDeckAtArdougne", 2683, 3263, coins1)
-        t.exec("ardougne.disembark", t.player.climb, { loc = "brimhavenshipplank_off", op_name = "Cross",
-            at = { 2683, 3264, 1 }, dest = { 2683, 3266, 0 }, slack = 2 })
-        t.exec("goto-investigateCrate", t.player.goto_tile, 2649, 3271, 0)
-        t.exec("investigateCrate", t.player.click_loc, "horncrate", 2)
-        t.exec("investigateCrate.text", t.chat.expect_text, "There is a label on this crate")
-        t.exec("investigateCrate.drain", t.chat.drain, {})
-        t.exec("investigateCrate.label", t.inv.await, "tribal_totem_label", 1, 6)
-
-        -- 1.3 useLabel
-        local crate = t.player.by_symbol("loc", "teleportcrate")
-        t.exec("useLabel", t.player.use_on, "tribal_totem_label", crate)
-        t.exec("useLabel.drain", t.chat.drain, {})
-        t.ticks(2)
-        stage(2, "quest.stage.crate_marked")
-        t.exec("useLabel.consumed", t.inv.expect_absent, "tribal_totem_label")
-
-        -- 1.4 talkToEmployee
-        t.exec("talkToEmployee", t.player.talk_to, "rpdt_employee", 1)
-        t.exec("talkToEmployee-dialog", t.chat.play, {
-            "npc:Welcome to RPDT!",
-            "options",
-            "choose:So, when are you going to deliver this crate?",
-            "player:So, when are you going to deliver this crate?",
-            "npc:Well... I guess we could do it now...",
+        talk("kangai.nototem", "kangai_mau", {
+            "npc:Have you got our totem back?",
+            "player:No, it's not that easy.",
+            "npc:Bah, you no good.",
+            "end",
         })
-        stage(3, "quest.stage.crate_delivered")
+        local AGREED = "I agreed to help Kangai Mau on Brimhaven recover the tribal"
+        local STOLEN = "totem stolen from his village by Lord Handelmort."
+        journal("journal.stage1", { AGREED, STOLEN,
+            "I need to get into Lord Handelmort's Mansion in Ardougne." })
 
-        -- 1.5 talkToCromperty
-        -- His room (x 2679-2686, z 3318-3327) is walled; its double door castledoubledoorr/l is on the
-        -- west wall (2678,3324 / 2678,3325): open space outside, the door by its own click.
+        -- [220..345]
+        t.ticklog.mark("leg.depot")
+        tablet("tablet2")
+        t.exec("goto-depot", t.player.goto_tile, 2649, 3271, 0)
+        talk("employee.welcome", "rpdt_employee", { "npc:Welcome to GPDT!", "player:Thank you very much.", "end" })
+        t.exec("goto-crates", t.player.goto_tile, 2649, 3271, 0)
+        local SAYS = "mesbox:There is a label on this crate. It says;"
+        local CLERK = "mesbox:Senior Patents Clerk, Chamber of Invention, The Wizards' Tower, Misthalin. The crate is securely fastened shut and ready for delivery."
+        local MANSION = "mesbox:To Lord Handelmort, Handelmort Mansion, Ardougne."
+        crate("crate.clerk", "teleportcrate", { SAYS, CLERK, "end" })
+        -- the label is in the pack while the box is still up [326]
+        local function take_label(name)
+            t.exec(name .. ".investigate", t.player.click_loc, "horncrate", 2)
+            t.exec(name .. ".text", t.chat.expect_text, "You carefully peel it off and take it.")
+            held(name .. ".onTheBox", "tribal_totem_label", 1)
+            t.exec(name .. ".close", t.chat.play, { "mesbox:There is a label on this crate. It says:", "end" })
+        end
+        take_label("label1")
+        t.player.use_on("tribal_totem_label", t.player.by_symbol("loc", "horncrate")) -- [335]
+        line("label1.onHornCrate.line", "Nothing interesting happens.")
+
+        -- [369..424]
+        t.ticklog.mark("leg.mansionfront")
+        t.exec("goto-yardGate", t.player.goto_tile, 2635, 3306, 0)
+        t.exec("yardGate.in", t.player.pass_door, { closed = "metalgateclosedl", open = "metalgateopenl",
+            at = { 2635, 3307, 0 }, near = { 2635, 3306 }, far = { 2635, 3308 } })
+        local FINE = "npc:It's a fine day to be out in the garden isn't it?"
+        talk("horacio.nice", "horacio", { FINE,
+            "options", "choose:Yes, it's very nice.", "player:Yes, it's very nice.",
+            "npc:Days like these make me glad to be alive!", "end" })
+        talk("horacio.clue", "horacio", { FINE,
+            "options", "choose:So... who are you?", "player:So... who are you?",
+            "npc:My name is Horacio Dobson. I'm the gardener to Lord Handelmort. Take a look around this beautiful garden, all of this is my handiwork.",
+            "options", "choose:So... do you garden round the back too?", "player:So... do you garden round the back too?",
+            "npc:That I do!",
+            "player:Doesn't all of the security around the house get in your way then?",
+            "npc:Ah, I'm used to all that. I have my keys, the guard dogs know me, and I know the combination to the door lock. It's rather easy, it's his middle name.",
+            "player:Whose middle name?",
+            "npc:Hum. I probably shouldn't have said that. Forget I mentioned it.", "end" })
+        t.exec("frontDoor.goto", t.player.walk_to, 2635, 3319, 30)
+        t.exec("frontDoor.locked", t.player.click_loc, "tribaltotemdoor", 1)
+        line("frontDoor.locked.line", "This door is securely locked.")
+        t.exec("frontDoor.back", t.player.walk_to, 2635, 3308, 30)
+        t.exec("yardGate.out", t.player.pass_door, { closed = "metalgateclosedl", open = "metalgateopenl",
+            at = { 2635, 3307, 0 }, near = { 2635, 3308 }, far = { 2635, 3306 } })
+
+        -- [589..699] every option but the leaving one, then into the depot: the crate is still there
+        t.ticklog.mark("leg.cromperty1")
         local function cromperty_in(name)
+            t.exec(name .. ".goto", t.player.goto_tile, 2677, 3324, 0)
             t.exec(name, t.player.pass_door, { closed = "castledoubledoorr", open = "opencastledoubledoorr",
                 at = { 2678, 3324, 0 }, near = { 2677, 3324 }, far = { 2680, 3324 } })
         end
-        local function cromperty_out(name)
-            t.exec(name, t.player.pass_door, { closed = "castledoubledoorr", open = "opencastledoubledoorr",
-                at = { 2678, 3324, 0 }, near = { 2680, 3324 }, far = { 2677, 3324 } })
+        local HELLO = "npc:Hello there. My name is Cromperty. I am a wizard, and an inventor."
+        local SEDRIDOR = "npc:My good friend Sedridor has told me about you."
+        local BLOCK = { "player:So what have you invented?",
+            "npc:Ah! My latest invention is my patent pending teleportation block! It emits a low level magical signal, that will allow me to locate it anywhere in the world, and teleport anything",
+            "npc:directly to it! I hope to revolutionise the entire teleportation system! Don't you think I'm great? Uh, I mean it's great?",
+            "options" }
+        local BLOCKS = { "player:So where is the other block?",
+            "npc:Well... Hmm. I would guess somewhere between here and the Wizards' Tower in Misthalin. All I know is that it hasn't got there yet as the wizards there would have contacted me.",
+            "npc:I'm using the GPDT for delivery. They assured me it would be delivered promptly.",
+            "options" }
+        local ASK = { "player:Can I be teleported please?",
+            "npc:By all means! I'm afraid I can't give you any specifics as to where you will come out however. Presumably wherever the other block is located.",
+            "options" }
+        local GO = { "choose:Yes, that sounds good. Teleport me!", "player:Yes, that sounds good. Teleport me!", "npc:Okey dokey! Ready?" }
+        local function pages(...)
+            local out = {}
+            for _, part in ipairs({ ... }) do
+                if type(part) == "table" then
+                    for _, p in ipairs(part) do out[#out + 1] = p end
+                else
+                    out[#out + 1] = part
+                end
+            end
+            return out
         end
-        local function cromperty_teleport(name, first)
-            t.exec(name, t.player.talk_to, "ardounge_wizard", 1)
-            t.exec(name .. ".d1", t.chat.drain, { stop_at = "options" })
-            t.exec(name .. ".c1", t.chat.choose, "So what have you invented?")
-            t.exec(name .. ".d2", t.chat.drain, { stop_at = "options" })
-            t.exec(name .. ".c2", t.chat.choose, "Can I be teleported please?")
-            t.exec(name .. ".d3", t.chat.drain, { stop_at = "options" })
-            t.exec(name .. ".c3", t.chat.choose, "Yes, that sounds good. Teleport me!")
-            t.exec(name .. ".d4", t.chat.drain, {})
-            t.ticks(8)
-            local tr, tile = t.world.tile()
-            t.check(name .. ".landed", tr == "ok" and tile.x == 2638 and tile.z == 3321 and tile.level == 0,
-                "tile " .. tile_text(tr, tile))
-        end
-        t.exec("goto-talkToCromperty", t.player.goto_tile, 2677, 3324, 0)
-        cromperty_in("talkToCromperty.doorIn")
-        cromperty_teleport("talkToCromperty")
-        stage(4, "quest.stage.teleported")
+        local WIZ = "ardounge_wizard"
+        local TWOJOBS = { "choose:Two jobs? That's got to be tough.", "player:Two jobs? That's got to be tough.",
+            "npc:Not when you combine them it isn't! I invent MAGIC things!", "options" }
+        cromperty_in("cromperty1.door")
+        talk("cromperty.gpdt", WIZ, pages(HELLO, SEDRIDOR, "options", TWOJOBS, "choose:So what have you invented?", BLOCK,
+            "choose:So where is the other block?", BLOCKS, "choose:Who are the GPDT?", "player:Who are the GPDT?",
+            "npc:The Gielinor Parcel Delivery Team. They come very highly recommended. Their motto is: 'We aim to deliver your stuff at some point after you have paid us!'", "end"))
+        talk("cromperty.clever", WIZ, pages(HELLO, SEDRIDOR, "options", "choose:So what have you invented?", BLOCK,
+            "choose:Well done, that's very clever.", "player:Well done, that's very clever.",
+            "npc:Yes it is isn't it? Forgive me for feeling a little smug, this is a major breakthrough in the field of teleportation!", "end"))
+        talk("cromperty.depot", WIZ, pages(HELLO, SEDRIDOR, "options", TWOJOBS, "choose:So what have you invented?", BLOCK,
+            "choose:So where is the other block?", BLOCKS, "choose:Can I be teleported please?", ASK, GO))
+        at("cromperty.depot.landed", 2649, 3271, 0)
+        stage(1, "cromperty.depot.stage")
 
-        -- 1.6 enterPassword / 1.7 solvePassword (KURT: K=10 right, U=6 left, R=9 left, T=7 left)
-        local function entrance_door(name)
+        -- [728..736] the swap: nothing moves until the box's click
+        t.ticklog.mark("leg.label")
+        t.exec("label1.swap", t.player.use_on, "tribal_totem_label", t.player.by_symbol("loc", "teleportcrate"))
+        t.exec("label1.swap.text", t.chat.expect_text, "You carefully place the delivery address label over the existing label, covering it completely.")
+        stage(1, "label1.swap.stageOnTheBox")
+        held("label1.swap.stillHeld", "tribal_totem_label", 1)
+        t.exec("label1.swap.pages", t.chat.play, {
+            "mesbox:You carefully place the delivery address label over the existing label, covering it completely.",
+            "player:Now I just need someone to deliver it for me.", "end" })
+        stage(2, "quest.stage.crate_marked")
+        held("label1.swap.gone", "tribal_totem_label", 0)
+        local PACKAGE = "I found a package due for delivery to Lord Handelmort at the"
+        local DEPOT = "G.P.D.T. depot, and swapped the label for the Wizard"
+        local BLOCKROW = "Cromperty's experimental teleport block."
+        journal("journal.stage2", { AGREED, STOLEN, PACKAGE, DEPOT, BLOCKROW,
+            "I should get the G.P.D.T. men to deliver the crate now." })
+        crate("crate.mansion", "teleportcrate", { SAYS, MANSION, "end" })
+        -- [756..770] a second label comes off, and will not go on
+        take_label("label2")
+        t.exec("label2.swap", t.player.use_on, "tribal_totem_label", t.player.by_symbol("loc", "teleportcrate"))
+        line("label2.swap.line", "You have already replaced the delivery address label.")
+        held("label2.stillHeld", "tribal_totem_label", 1)
+
+        -- [771..805]
+        talk("employee.interesting", "rpdt_employee", { "npc:Welcome to GPDT!",
+            "options", "choose:Thank you, it's interesting in here.", "player:Thank you, it's interesting in here.",
+            "npc:We're the premier delivery service in ALL of Gielinor!", "end" })
+        stage(2, "employee.interesting.stage")
+        talk("employee.deliver", "rpdt_employee", { "npc:Welcome to GPDT!",
+            "options", "choose:So, when are you going to deliver this crate?", "player:So, when are you going to deliver this crate?",
+            "npc:Well... I guess we could do it now...", "end" })
+        stage(3, "quest.stage.crate_delivered")
+        journal("journal.stage3", { AGREED, STOLEN, PACKAGE, DEPOT, BLOCKROW,
+            "I got the G.P.D.T. men to deliver the teleport block.",
+            "I should get Wizard Cromperty to teleport me inside now." })
+        talk("employee.after", "rpdt_employee", { "npc:Welcome to GPDT!", "player:Thank you very much.", "end" })
+
+        -- [849..879] the estate agent's guide book, which names Lord Francis Kurt Handelmort
+        t.ticklog.mark("leg.book")
+        t.exec("book.goto", t.player.goto_tile, 2639, 3295, 0)
+        t.exec("book.take", t.player.click_obj, "ardougne_book", 3)
+        t.exec("book.held", t.inv.await, "ardougne_book", 1, 12)
+        t.exec("book.read", t.player.inv_op, "ardougne_book", 1)
+        t.exec("book.pages", t.ui.read_book, 10)
+
+        -- [909..963]
+        t.ticklog.mark("leg.cromperty2")
+        cromperty_in("cromperty2.door")
+        talk("cromperty.no", WIZ, pages(HELLO, SEDRIDOR, "options", "choose:So what have you invented?", BLOCK,
+            "choose:Can I be teleported please?", ASK, "choose:That sounds dangerous. Leave me here.",
+            "player:That sounds dangerous. Leave me here.", "npc:As you wish.", "end"))
+        local function into_mansion(name)
+            talk(name, WIZ, pages(HELLO, SEDRIDOR, "options", "choose:So what have you invented?", BLOCK,
+                "choose:Can I be teleported please?", ASK, GO))
+            at(name .. ".landed", 2638, 3321, 0)
+        end
+        into_mansion("cromperty.mansion")
+        stage(4, "quest.stage.teleported")
+        crate("crate.inMansion", "teleportcrate", { SAYS, MANSION, "end" })
+
+        -- [998..1074]
+        t.ticklog.mark("leg.lock")
+        local function hall_door(name)
             t.exec(name, t.player.pass_door, { closed = "poshdoor", open = "poshdooropen",
                 at = { 2636, 3323, 0 }, near = { 2637, 3323 }, far = { 2635, 3323 } })
         end
-        entrance_door("enterPassword.entranceDoor")
-        t.exec("enterPassword", t.player.click_loc, "combodoor", 1)
-        t.exec("enterPassword.await", t.ui.await_open, "tribal_door")
+        local wheels = { "a", "b", "c", "d" }
+        -- the server's own wheel, 1..26 = A..Z; the letter is drawn by the client's script
+        local function wheel(name, i, want)
+            local r, v = t.var.server("varbit_totemquest_combodoor_code" .. i)
+            t.check(name, r == "ok" and v == want, "wheel " .. i .. " = " .. tostring(v) .. ", want " .. want)
+        end
+        local function lock(name)
+            t.exec(name, t.player.click_loc, "combodoor", 1)
+            t.exec(name .. ".open", t.ui.await_open, "tribal_door")
+            for i = 1, 4 do
+                wheel(name .. "." .. wheels[i] .. "_isA", i, 1)
+            end
+        end
+        local function press(com, n)
+            local _, w = t.ui.widget("tribal_door:" .. com)
+            for _ = 1, n or 1 do
+                t.ui.invoke(w, 1)
+                t.ticks(1)
+            end
+        end
+        local function solved(want, name)
+            local r, v = t.var.server("varp_torirs_handelmort_traps_disabled")
+            t.check(name, r == "ok" and v % 2 == want, "traps = " .. tostring(v) .. ", want bit 0 = " .. want)
+        end
+        hall_door("hallDoor")
+        lock("lock.close")
+        press("close")
+        solved(0, "lock.close.unsolved")
+        lock("lock.wrong")
+        press("tribalenter")
+        line("lock.wrong.line", "This combination is incorrect.")
+        solved(0, "lock.wrong.unsolved")
+        lock("lock.wrongC")
+        press("tribalc_right")
+        wheel("lock.wrongC.isB", 3, 2)
+        press("tribalenter")
+        solved(0, "lock.wrongC.unsolved")
+        lock("lock.kurt") -- the third wheel is back on A [1054]
+        press("tribala_right", 10)
+        press("tribalb_left", 6)
+        press("tribalc_left", 9)
+        press("tribald_left", 7)
         for i = 1, 4 do
-            t.exec("enterPassword.start." .. names[i], t.ui.expect_text, "tribal_door:tribal" .. names[i], "A")
+            wheel("lock.kurt." .. wheels[i], i, string.byte("KURT", i) - 64)
         end
-        local _, enter = t.ui.widget("tribal_door:tribalenter")
-        t.ui.invoke(enter, 1)
-        t.exec("solvePassword.wrong.msg", t.msg.await, "This combination is incorrect.")
-        bits(0, 0, "solvePassword.wrong.bit0_clear")
-        t.exec("solvePassword.reopen", t.player.click_loc, "combodoor", 1)
-        t.exec("solvePassword.reopen.await", t.ui.await_open, "tribal_door")
-        for i = 1, 4 do
-            local target = string.byte("KURT", i) - string.byte("A")
-            local _, w = t.ui.widget("tribal_door:tribal" .. names[i] .. "_right")
-            for _ = 1, target do t.ui.invoke(w, 1); t.ticks(1) end
-        end
-        t.exec("solvePassword.k", t.ui.expect_text, "tribal_door:tribala", "K")
-        t.exec("solvePassword.u", t.ui.expect_text, "tribal_door:tribalb", "U")
-        t.exec("solvePassword.r", t.ui.expect_text, "tribal_door:tribalc", "R")
-        t.exec("solvePassword.t", t.ui.expect_text, "tribal_door:tribald", "T")
-        local _, enter2 = t.ui.widget("tribal_door:tribalenter")
-        t.ui.invoke(enter2, 1)
-        t.exec("solvePassword.right.msg", t.msg.await, "The combination seems correct!")
-        bits(1, 0, "solvePassword.right.bit0_set")
-        t.exec("solvePassword.walk", t.player.click_loc, "combodoor", 1)
-        t.ticks(4)
-        local _, kt = t.world.tile()
-        t.check("solvePassword.inside", kt and kt.x <= 2633 and kt.level == 0, "tile " .. tostring(kt and (kt.x .. "," .. kt.z)))
+        press("tribalenter")
+        line("lock.kurt.line", "The combination seems correct!")
+        solved(1, "lock.kurt.solved")
 
-        -- 1.8 climbStairs: the trap first, then investigate (op 2), then climb
-        t.exec("goto-climbStairs", t.player.goto_tile, 2631, 3325, 0)
-        t.exec("climbStairs.trap", t.player.click_loc, "totemtrapstairs", 1)
-        t.exec("climbStairs.trap.click", t.msg.await, "you hear a click")
-        t.exec("climbStairs.trap.fall", t.msg.await, "You have fallen through a trap!")
-        t.ticks(6)
-        local _, ft = t.world.tile()
-        t.check("climbStairs.trap.landed", ft and ft.x == 2640 and ft.z == 9719 and ft.level == 0,
-            "tile " .. tostring(ft and (ft.x .. "," .. ft.z .. "," .. ft.level)))
-        -- The pit is the Ardougne sewer (2640,9719): on foot to ladder_from_cellar 2632,9694 (42 tiles,
-        -- reach.py REACH), up to 2632,3295, overland to Cromperty's door; the mansion's front door is
-        -- locked from the street, so he teleports the player in a second time (rpdt_teleport repeats).
-        t.exec("climbStairs.sewerLadder", t.player.climb, { loc = "ladder_from_cellar", op = 1, op_name = "Climb-up",
-            at = { 2632, 9694, 0 }, src = { 2632, 9695 }, dest = { 2632, 3295, 0 }, slack = 1 })
-        t.ticks(2)
-        t.exec("goto-talkToCromperty2", t.player.goto_tile, 2677, 3324, 0)
-        cromperty_in("talkToCromperty2.doorIn")
-        cromperty_teleport("talkToCromperty2")
-        entrance_door("climbStairs.entranceDoor2")
-        t.exec("climbStairs.combodoor2", t.player.click_loc, "combodoor", 1)
-        t.ticks(4)
-        local _, kt3 = t.world.tile()
-        t.check("climbStairs.inside2", kt3 and kt3.x <= 2633 and kt3.level == 0, "tile " .. tostring(kt3 and (kt3.x .. "," .. kt3.z)))
-        t.exec("climbStairs.investigate", t.player.click_loc, "totemtrapstairs", 2)
-        t.exec("climbStairs.investigate.text", t.chat.expect_text, "Your trained senses as a thief")
-        t.exec("climbStairs.investigate.drain", t.chat.drain, {})
-        bits(1, 1, "climbStairs.bit1_set")
-        t.exec("climbStairs.climb", t.player.click_loc, "totemtrapstairs", 1)
-        t.exec("climbStairs.climb.msg", t.msg.await, "You climb up the stairs.")
+        -- [1077..1088] through and back, then out at the front, which locks behind
+        t.ticklog.mark("leg.doors")
+        local function combo(name, x)
+            t.exec(name, t.player.cross_gate, { loc = "combodoor", at = { 2634, 3323, 0 },
+                near = { x == 2633 and 2634 or 2633, 3323 }, far_ok = function(tile) return tile.x == x end,
+                far_desc = "x = " .. x })
+            at(name .. ".crossed", x, 3323, 0)
+            t.ticks(3)
+        end
+        combo("comboDoor.in", 2633)
+        combo("comboDoor.out", 2634)
+        t.exec("frontDoor.out", t.player.click_loc, "tribaltotemdoor", 1)
+        at("frontDoor.out.crossed", 2635, 3321, 0)
         t.ticks(3)
-        local _, ut = t.world.tile()
-        t.check("climbStairs.landed", ut and ut.x == 2631 and ut.z == 3321 and ut.level == 1,
-            "tile " .. tostring(ut and (ut.x .. "," .. ut.z .. "," .. ut.level)))
-
-        -- 1.9 searchChest
-        -- Upstairs: the landing pocket (2631-2633, z 3320-3323) is walled; poshdoor 2632,3319 opens on
-        -- the hall, and the chest room (z >= 3320) behind poshdoor 2638,3319.
-        local function pocket_out(name)
-            t.exec(name, t.player.pass_door, { closed = "poshdoor", open = "poshdooropen",
-                at = { 2632, 3319, 1 }, near = { 2632, 3320 }, far = { 2632, 3318 } })
-        end
-        local function pocket_in(name)
-            t.exec(name, t.player.pass_door, { closed = "poshdoor", open = "poshdooropen",
-                at = { 2632, 3319, 1 }, near = { 2632, 3318 }, far = { 2632, 3320 } })
-        end
-        local function chest_in(name)
-            t.exec(name, t.player.pass_door, { closed = "poshdoor", open = "poshdooropen",
-                at = { 2638, 3319, 1 }, near = { 2638, 3318 }, far = { 2638, 3320 } })
-        end
-        local function chest_out(name)
-            t.exec(name, t.player.pass_door, { closed = "poshdoor", open = "poshdooropen",
-                at = { 2638, 3319, 1 }, near = { 2638, 3320 }, far = { 2638, 3318 } })
-        end
-        pocket_out("searchChest.pocketOut")
-        chest_in("searchChest.chestIn")
-        t.exec("searchChest.open", t.player.click_loc, "totemshutchest", 1)
-        t.exec("searchChest.open.msg", t.msg.await, "You open the chest.", 15)
-        t.exec("searchChest", t.player.click_loc, "totemopenchest", 1)
-        t.exec("searchChest.text", t.chat.expect_text, "Inside the chest you find the tribal totem.")
-        t.exec("searchChest.drain", t.chat.drain, {})
-        t.exec("searchChest.totem", t.inv.await, "tribal_totem", 1, 6)
-
-        -- 1.10 talkToKangaiMauAgain
-        -- Out of the chest room and the pocket, down the stairs, through the combodoor, out the front
-        -- door and the yard gate, then Captain Barnaby's boat back to Brimhaven.
-        chest_out("talkToKangaiMauAgain.chestOut")
-        pocket_in("talkToKangaiMauAgain.pocketIn")
-        t.exec("talkToKangaiMauAgain.stairsDown", t.player.climb, { loc = "stairstop", op = 1, op_name = "Climb-down",
-            at = { 2631, 3322, 1 }, dest = { 2632, 3321, 0 }, slack = 1 })
-        t.ticks(2)
-        -- From the west side the combodoor (solved) only steps onto its own tile (totem_walk_door with
-        -- entering=false): the walk off it is the player's.
-        t.exec("talkToKangaiMauAgain.combodoorOut", t.player.click_loc, "combodoor", 1)
-        t.ticks(3)
-        walk("talkToKangaiMauAgain.combodoorOut.walk", 2635, 3323, 20)
-        local _, ct = t.world.tile()
-        t.check("talkToKangaiMauAgain.inHall", ct and ct.x >= 2635 and ct.level == 0, "tile " .. tostring(ct and (ct.x .. "," .. ct.z)))
-        t.exec("talkToKangaiMauAgain.frontDoorOut", t.player.click_loc, "tribaltotemdoor", 1, { at = { 2635, 3321 } })
-        t.ticks(3)
-        walk("talkToKangaiMauAgain.frontDoorOut.walk", 2635, 3319, 20)
-        local _, yt = t.world.tile()
-        t.check("talkToKangaiMauAgain.inYard", yt and yt.z <= 3320 and yt.level == 0, "tile " .. tostring(yt and (yt.x .. "," .. yt.z)))
-        t.exec("talkToKangaiMauAgain.yardGateOut", t.player.pass_door, { closed = "metalgateclosedl", open = "metalgateopenl",
+        t.exec("frontDoor.relocked", t.player.click_loc, "tribaltotemdoor", 1)
+        at("frontDoor.relocked.stillOut", 2635, 3321, 0)
+        t.exec("frontDoor.leave", t.player.walk_to, 2635, 3308, 30)
+        t.exec("yardGate.out2", t.player.pass_door, { closed = "metalgateclosedl", open = "metalgateopenl",
             at = { 2635, 3307, 0 }, near = { 2635, 3308 }, far = { 2635, 3306 } })
-        t.exec("goto-captainBarnaby", t.player.goto_tile, 2678, 3275, 0)
-        local coins2 = coins_now()
-        t.exec("talkToBarnaby", t.player.talk_to, "captain_barnaby", 1)
-        t.exec("talkToBarnaby-dialog", t.chat.play, {
-            "npc:Do you want to go on a trip to Brimhaven?",
-            "npc:The trip will cost you 30 coins.",
-            "options",
-            "choose:Yes please.",
-            "player:Yes please.",
-        })
-        t.expect("barnaby.paidMessage", t.msg.expect("pay the 30 coins and board the ship"))
-        sail_wait("barnaby")
-        t.exec("barnaby.arrive", t.chat.play, { "mesbox:The ship arrives at Brimhaven." })
-        deck_check("barnaby.onDeckAtBrimhaven", 2775, 3234, coins2)
-        t.exec("brimhaven.disembark", t.player.climb, { loc = "ardougneshipplank_off", op_name = "Cross",
-            at = { 2774, 3234, 1 }, dest = { 2772, 3234, 0 }, slack = 2 })
-        t.exec("goto-restaurant", t.player.goto_tile, 2801, 3180, 0)
-        restaurant_in("talkToKangaiMauAgain.restaurantIn")
+
+        -- [1145..1243]
+        t.ticklog.mark("leg.trap")
+        cromperty_in("cromperty3.door")
+        into_mansion("cromperty.again")
+        stage(4, "cromperty.again.stage")
+        hall_door("hallDoor2")
+        combo("comboDoor.in2", 2633)
+        t.exec("trap.goto", t.player.walk_to, 2631, 3325, 20)
+        local _, hp0 = t.skill.read("hitpoints")
+        t.exec("trap.climb", t.player.click_loc, "totemtrapstairs", 1)
+        line("trap.click", "As you climb the stairs you hear a click...")
+        at("trap.fell", 2640, 9719, 0)
+        line("trap.line", "You have fallen through a trap!")
+        t.ticks(4)
+        local _, hp1 = t.skill.read("hitpoints")
+        local before, after = hp0 and (hp0.level or hp0.current), hp1 and (hp1.level or hp1.current)
+        t.check("trap.hit", before and after and before - after == math.floor(before / 5),
+            "hitpoints " .. tostring(before) .. " -> " .. tostring(after))
+        t.exec("sewer.goto", t.player.goto_tile, 2631, 9694, 0)
+        t.exec("sewer.ladder", t.player.climb, { loc = "ladder_from_cellar", op = 1, op_name = "Climb-up",
+            at = { 2632, 9694, 0 }, src = { 2631, 9694 }, dest = { 2631, 3294, 0 }, slack = 0 })
+
+        -- [1275..1375]
+        t.ticklog.mark("leg.totem")
+        cromperty_in("cromperty4.door")
+        into_mansion("cromperty.third")
+        hall_door("hallDoor3")
+        combo("comboDoor.in3", 2633)
+        t.exec("stairs.investigate", t.player.click_loc, "totemtrapstairs", 2)
+        t.exec("stairs.investigate.pages", t.chat.play, {
+            "mesbox:Your trained senses as a thief enable you to see that there is a trap in these stairs. You make a note of its location for future reference when using these stairs.",
+            "end" })
+        t.exec("stairs.climb", t.player.click_loc, "totemtrapstairs", 1)
+        at("stairs.climb.landed", 2632, 3321, 1)
+        line("stairs.climb.line", "You climb up the stairs.")
+        local function upstairs_door(name, x, near_z, far_z)
+            t.exec(name, t.player.pass_door, { closed = "poshdoor", open = "poshdooropen",
+                at = { x, 3319, 1 }, near = { x, near_z }, far = { x, far_z } })
+        end
+        upstairs_door("landing.out", 2632, 3320, 3318)
+        upstairs_door("chestRoom.in", 2638, 3318, 3320)
+        t.exec("chest.goto", t.player.walk_to, 2638, 3323, 20)
+        t.exec("chest.open", t.player.click_loc, "totemshutchest", 1)
+        line("chest.open.line", "You open the chest.")
+        t.ticks(3)
+        t.exec("chest.search", t.player.click_loc, "totemopenchest", 1)
+        t.exec("chest.search.pages", t.chat.play, { "objbox:Inside the chest you find the tribal totem.", "end" })
+        held("chest.totem", "tribal_totem", 1)
+        local MEN = "I got the G.P.D.T. men to deliver the teleport block to Lord"
+        local INSIDE = "Handelmort and teleported myself inside."
+        journal("journal.stage4.totem", { AGREED, STOLEN, PACKAGE, DEPOT, BLOCKROW, MEN, INSIDE,
+            "I should take the tribal totem back to Kangai Mau in Brimhaven",
+            "and claim my reward for helping his tribe." })
+        upstairs_door("chestRoom.out", 2638, 3320, 3318)
+        upstairs_door("landing.in", 2632, 3318, 3320)
+        t.exec("stairs.goto", t.player.walk_to, 2632, 3321, 10)
+        t.exec("stairs.down", t.player.click_loc, "stairstop", 1)
+        at("stairs.down.landed", 2631, 3325, 0)
+        t.exec("comboDoor.out2.goto", t.player.walk_to, 2633, 3323, 10)
+        combo("comboDoor.out2", 2634)
+        t.exec("frontDoor.out2", t.player.click_loc, "tribaltotemdoor", 1)
+        at("frontDoor.out2.crossed", 2635, 3321, 0)
+        t.exec("frontDoor.leave2", t.player.walk_to, 2635, 3308, 30)
+        t.exec("yardGate.out3", t.player.pass_door, { closed = "metalgateclosedl", open = "metalgateopenl",
+            at = { 2635, 3307, 0 }, near = { 2635, 3308 }, far = { 2635, 3306 } })
+
+        -- [1416..1502]
+        t.ticklog.mark("leg.reward")
+        barnaby("barnaby2")
+        restaurant("restaurant2")
         local _, snap = t.skill.snapshot()
-        t.exec("talkToKangaiMauAgain", t.player.talk_to, "kangai_mau", 1)
-        t.exec("talkToKangaiMauAgain-dialog", t.chat.drain, {})
+        t.exec("kangai.totem.talk", t.player.talk_to, "kangai_mau", 1)
+        t.exec("kangai.totem", t.chat.play, {
+            "npc:Have you got our totem back?",
+            "player:Yes I have.",
+            "npc:You have??? Many thanks brave adventurer! Here, have some freshly cooked Karamjan fish, caught specially by my tribe.",
+            "mesbox:You hand over the Tribal Totem.",
+        })
         t.ticks(2)
-        t.exec("reward.totem_gone", t.inv.expect_absent, "tribal_totem")
-        t.exec("reward.swordfish", t.inv.await, "swordfish", 5, 6)
+        held("reward.totem_gone", "tribal_totem", 0)
+        held("reward.swordfish", "swordfish", 5)
         t.exec("reward.thieving_xp", t.skill.expect_gain, "thieving", 1775, snap)
         stage(5, "quest.stage.complete")
         t.quest.expect_complete()
+        talk("kangai.after", "kangai_mau", { "npc:Many greetings esteemed thief.", "player:Hey.", "end" })
+        journal("journal.complete", { AGREED, STOLEN, PACKAGE, DEPOT, BLOCKROW, MEN, INSIDE,
+            "After bypassing the traps and security inside the mansion I",
+            "was able to reclaim the totem, and take it back to Kangai Mau,",
+            "who rewarded me for all of my help.", "", "QUEST COMPLETE!" })
         t.finish(0)
     end,
 }

@@ -1,92 +1,36 @@
--- Witch's House, driven for real end to end: talk to the Boy in Taverley,
--- find the door key under the pot, cross the basement shock gate wearing
--- gloves, fetch the magnet from the basement cupboard, fit it to the mouse
--- to unlock the back door, read the witch's diary (keeps the door unlocked),
--- search the garden fountain for the shed key, use it on the shed (spawns
--- the four-form shapeshifter experiment), fight all four forms for real,
--- pick up the ball and hand it back to the Boy.
+-- Witch's House, driven as RSProx index 4377 plays it (2026-10-25, rev 241):
+-- the Boy refused once and then taken up; the front door without its key; the
+-- key; the mouse lured before there is a magnet for it; the diary at stage 1;
+-- the upstairs wardrobes and the spare key; the gramophone, drawers and piano;
+-- the gate bare-handed; the boxes; the gate gloved; the cupboard, twice; the
+-- mouse and the magnet; the diary again; the garden; the fountain, twice; the
+-- shed by its key; the ball under the experiment's eye; the four forms; the
+-- ball; the Boy. Pages the recording lacks are test/quests/_ball_branches.lua's.
+-- docs/rsprox-analysis/quests/witchs_house.md has the audit.
 --
--- Read against OSRS-Content/osrs-content/scripts/quests/quest_ball/osrs243/
--- (quest_ball_locs.rs2, nora_t_hagg.rs2, witches_diary.rs2) and
--- scripts/areas/area_taverly/osrs243/boy.rs2, cross-checked against
--- Quest Helper's WitchsHouse.java (quest-helper/.../helpers/quests/
--- witchshouse/WitchsHouse.java) for every WorldPoint and op string.
+-- `setup` gives what the recorder brought (cheese, food, armour, a weapon) and
+-- the leather gloves the boxes gave him: they give a pair once in 27 searches,
+-- so the test searches the boxes and does not wait for one. The combat levels
+-- are staged after the Boy's warning page, which a player under level 35 gets.
 --
--- Prerequisites cheated in setup (trap 16 -- gear/tools are a prerequisite,
--- never this quest's own deliverable): combat levels for the four
--- full-health shapeshifter forms (levels 19/30/42/53, witches_house.npc),
--- a rune loadout, food and cheese ("multiple if you mess up", Quest Helper's
--- own note). leather_gloves is marked canBeObtainedDuringQuest() by Quest
--- Helper ("search the nearby boxes until you get a pair"), but this content
--- pack implements NO box-search trigger for them anywhere in
--- quest_ball_locs.rs2 or the m45_54 area spawn table (grepped; the only
--- leather_gloves ground spawns in the whole pack are in unrelated map
--- squares m50_52/m26_48/m30_147/m23_55/m48_54/m49_49) -- there is nothing to
--- click here, so they are given directly, same idiom as Heroes' Quest's
--- non-canBeObtainedDuringQuest bring-alongs (hero.lua).
---
--- Every other mid-quest item (door key, magnet, diary, shed key, ball) is
--- the quest's own deliverable and is driven for real below, never ::given.
---
--- Door rule (docs/QUEST_ORCHESTRATOR.md standing rules; owner ruling 2026-10-05:
--- the first goto obeys it too). Every closed space is entered and left by its own
--- loc, on every visit:
---   * Taverley is behind the members' wall (reach.py 3206,3233 -> 2928,3456:
---     every walk opens membergater 2935,3450). The run leaves Lumbridge by a REAL
---     Falador Teleport (teleport_cast), travels overland to the open ground east
---     of the east gate and crosses membergater by its press (cross_gate).
---   * The witch's house: the front door witchhousedoor 2900,3473, the back door
---     witchbackdoor 2901,3465 and the shed door witchsheddoor 2934,3463 are all
---     ~ball_walk_door p_teleport walk-throughs (quest_ball_locs.rs2) that leave no
---     opened loc, so each is a cross_gate (the shed's way IN is the guide's own
---     "use the key on the door", a graded use_on). The two interior doors
---     grim_witch_house_door 2902,3474 (middle room | ladder room) and 2902,3467
---     (middle room | south room) are plain doors.loc doors (open leaf
---     grim_witch_house_door_open): pass_door both ways.
---   * The basement: grim_witch_ladder_down 2907,3476 / grim_witch_ladder_up
---     2907,9876 (maplink_0_45_54_26_20_down / maplink_0_45_154_26_20_up: 2906,3476
---     <-> 2906,9876, same level in the dungeon frame) by climb; the shock gate
---     shockgater 2902,9873 (door_selfstage: its open leaf is the same symbol one
---     tile east) by pass_door both ways.
---   * The garden is one closed component (comp.py: 101 tiles, exits the back
---     door and the shed door only). It is WALKED round its perimeter by
---     walk_route (the witch, nora_t_hagg.rs2, patrols a sealed hedge strip
---     z 3462-3464 and catches a player within 3 tiles with line of sight;
---     the lanes z=3460 and z=3466 have a hedge between them and her), never
---     goto'd across.
--- No goto lands on a loc: the pot, the fountain and the ladders are pressed
--- from the open tile beside them.
---
--- Staged levels (BRIEF "New since b63-b66" (c)): Magic 37 (the Falador
--- Teleport) and the combat stats lift the combat level; no dialogue on this
--- route reads it (boy.rs2 has no ~player_combat_level branch; nora_t_hagg says
--- nothing; the shed fight is not dialogue), so the staged player sees the only
--- branch there is.
+-- Doors: every closed space is entered and left by its own loc. The front,
+-- garden and shed doors and the basement gate are walked through and leave no
+-- open leaf (cross_gate); the interior doors swing (pass_door).
 
 return {
     id = "ball",
     fixture = "fresh_lumbridge.ini",
     setup = {
-        "::clearinv", -- the fixture's fourteen tutorial slots
-        "::give cheese 3", -- "Cheese (multiple if you mess up)" -- Quest Helper's own note
-        "::give leather_gloves 1", -- see header: no box-search trigger exists in this content pack
+        "::clearinv",
+        "::give cheese 3",
+        "::give leather_gloves 1",
         "::give rune_scimitar 1",
-        "::give adamant_platebody 1", -- rune_platebody refuses Wear without Dragon Slayer (levelrequire.rs2:179-182) -- a prerequisite this quest does not grant, so a body armour with no such gate is given instead (99 defence carries the fight either way)
+        "::give adamant_platebody 1", -- rune_platebody needs Dragon Slayer
         "::give rune_platelegs 1",
         "::give rune_full_helm 1",
         "::give rune_kiteshield 1",
-        "::give shark 4", -- food, same idiom as hero.lua/mortton.lua/rovingelves.lua
-        -- Combat levels: prerequisite for the four full-health shapeshifter
-        -- forms (witches_house.npc: glob atk18/def19, spider atk28/def29,
-        -- bear atk38/def39, wolf atk48/def49hp51) -- same idiom hero.lua
-        -- uses for its own level-111-class fight.
-        "::setlevel attack 99",
-        "::setlevel strength 99",
-        "::setlevel defence 99",
-        "::setlevel hitpoints 99",
-        -- The trip out of Lumbridge is a real Falador Teleport (magic_spells.dbrow
-        -- [magic_spell_teleport_falador]: level 37, waterrune 1 + airrune 3 + lawrune 1,
-        -- tele_coord 0_46_52_21_50 = 2965,3378).
+        "::give shark 4",
+        -- The trip out of Lumbridge is a real Falador Teleport.
         "::setlevel magic 37",
         "::give waterrune 1",
         "::give airrune 3",
@@ -94,6 +38,7 @@ return {
     },
 
     run = function(t)
+        t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
             varp = "varp_ballquest",
             constants = {
@@ -134,7 +79,7 @@ return {
             return "unknown"
         end
 
-        -- The witch's house doors (all ~ball_walk_door walk-throughs, cross_gate).
+        -- The witch's house doors (all walk-throughs, cross_gate).
         local function front_door_in(name)
             t.exec(name, t.player.cross_gate, { loc = "witchhousedoor", at = { 2900, 3473, 0 },
                 near = { 2900, 3473 }, far_ok = function(tile) return tile.x >= 2901 end,
@@ -166,13 +111,28 @@ return {
                 at = { d[1], d[2], 0 }, near = { d[1], near_z }, far = { d[1], far_z } })
         end
 
+        local function level(skill)
+            local _, r = t.skill.read(skill)
+            return type(r) == "table" and r.level or nil
+        end
+        -- Press a loc and read the server's line for it.
+        local function press(name, loc, op, line)
+            t.exec(name .. ".press", t.player.click_loc, loc, op)
+            t.exec(name, t.msg.expect, line)
+        end
+        local function read_diary(name)
+            t.exec(name, t.player.inv_op, "witches_diary", 1)
+            t.exec(name .. ".book", t.ui.read_book, 30)
+            t.ticks(2)
+        end
+
         -- ---- The garden: sneak past the witch (nora_t_hagg.rs2) ----
         -- She patrols z=3463 between x 2904 and 2930 (witches_house.npc patrol1-6)
         -- inside a sealed hedge strip, about a tile a tick, and every tick
         -- huntall(npc_coord, 3) catches a player within 3 tiles in line of sight
         -- unless a hedge shields him: north of her, a `hedge`/`hedgecorner` on
         -- the tile south of him; south of her, a `hedge` on the tile north of him
-        -- (dz = 0 is never caught). Caught = teleported out to 2929,3456 with the
+        -- (on her own row, plain sight is enough). Caught = teleported out to 2929,3456 with the
         -- shed key and the ball deleted and the shed relocked. The hedge rows
         -- have GAPS (locs_near.py, m45_54.jl2): z=3461 holds `hedge` only at x
         -- 2900 2903 2907-2909 2915-2917 2923-2925 2929-2931; z=3465 holds
@@ -195,7 +155,10 @@ return {
         end
         local function exposed(x, z)
             local dz = z - WITCH_Z
-            if dz == 0 or dz > 3 or dz < -3 then
+            if dz == 0 then
+                return x >= 2904 and x <= 2931 -- her own row, between the end hedges
+            end
+            if dz > 3 or dz < -3 then
                 return false
             end
             if x <= WITCH_MIN_X - 4 or x >= WITCH_MAX_X + 4 then
@@ -332,15 +295,6 @@ return {
             end
         end
 
-        -- Wear the rune loadout and the gloves now -- the gloves matter at
-        -- the shock gate below, the armour/weapon at the shed fight later.
-        t.exec("wearGloves", t.player.equip, "leather_gloves")
-        t.exec("wearWeapon", t.player.equip, "rune_scimitar")
-        t.exec("wearBody", t.player.equip, "adamant_platebody")
-        t.exec("wearLegs", t.player.equip, "rune_platelegs")
-        t.exec("wearHelm", t.player.equip, "rune_full_helm")
-        t.exec("wearShield", t.player.equip, "rune_kiteshield")
-
         -- ---- Lumbridge -> Taverley: Falador Teleport, then the members' east gate ----
         t.player.teleport_cast("falador_teleport", { 2965, 3378, 0 }, { name = "talkToBoy.faladorTeleport",
             runes = { { "waterrune", 1 }, { "airrune", 3 }, { "lawrune", 1 } },
@@ -354,256 +308,233 @@ return {
             near = { 2936, 3450 }, far_ok = function(tile) return tile.x <= 2935 end,
             far_desc = "inside Taverley, x <= 2935" })
 
-        -- ---- Start the quest: talk to the Boy in Taverley ----
-        -- Inside Taverley, open ground (reach.py 2934,3450 -> 2928,3456 REACH len 12).
+        -- ---- The Boy [69..90] ----
         t.exec("goto-talkToBoy", t.player.goto_tile, 2928, 3456, 0)
+        t.exec("boyRefused", t.player.talk_to, "ballboy", 1)
+        t.exec("boyRefused-dialog", t.chat.play, {
+            "player:Hello young man.",
+            "mesbox:The boy sobs.",
+            "choose:Well if you're not going to answer, I'll go.",
+            "player:Well if you're not going to answer, I'll go.",
+            "mesbox:The boy sniffs slightly.",
+        })
+        t.expect("boyRefused.stage", t.quest.expect_stage("not_started"))
         t.exec("talkToBoy", t.player.talk_to, "ballboy", 1)
         t.exec("talkToBoy-dialog", t.chat.play, {
             "player:Hello young man.",
             "mesbox:The boy sobs.",
             "choose:What's the matter?",
             "player:What's the matter?",
-            "npc:I've kicked my ball over that hedge, into that garden!",
-            "choose:Ok, I'll see what I can do.",
+            "npc:I've kicked my ball over that hedge, into that garden! The old lady who lives there is scary... She's locked the ball in her wooden shed! Can you get my ball back for me please?",
+            "mesbox:Before starting this quest, be aware that your combat level is lower than the recommended level of 35.",
+            "choose:Yes.",
             "player:Ok, I'll see what I can do.",
-            "npc:Thanks",
+            "npc:Thanks, mister!",
         })
-        t.ticks(2) -- trap 25: the branch's own varp write is not readable in the tick it was clicked
+        t.ticks(2)
+        t.exec("talkToBoy.line", t.msg.expect, "You've started a new quest: ")
         t.expect("quest.stage.started", t.quest.expect_stage("started"))
 
-        -- ---- Get the house key from under the pot ----
-        -- witchpot 2900,3474 is solid: stand on the open tile west of the front
-        -- door (reach.py 2928,3456 -> 2899,3473 REACH len 48, open Taverley) and
-        -- press the pot from there.
-        t.exec("goto-getKey", t.player.goto_tile, 2899, 3473, 0)
-        -- The front door first, without the key: locked from outside.
-        local locked_result, locked_detail = t.player.click_loc("witchhousedoor", 1)
-        t.note("front door without the key: click_loc -> " .. tostring(locked_result) .. " " .. tostring(locked_detail))
-        local locked_line, locked_line_detail = t.msg.expect("The door is locked.")
-        local still_out = tile_now()
-        t.check("getKey.doorLocked", locked_line == "ok" and still_out ~= nil and still_out.x <= 2900,
-            tostring(locked_line) .. " " .. tostring(locked_line_detail) .. "; still at " .. tile_text(still_out)
-                .. " outside (no witches_doorkey in the pack)")
-        t.exec("getKey", t.player.click_loc, "witchpot", 1)
-        -- trap 22: ~mesbox suspends the branch -- inv_add runs only once the
-        -- page is dismissed. Dismiss before reading the count.
-        t.exec("getKey-dismiss", t.chat.continue_, true)
-        -- trap 24: a click/dismiss's own ok is the server's SENTENCE, not
-        -- the container update -- poll, never a bare count on the next line.
-        t.exec("keyFound.await", t.inv.await, "witches_doorkey", 1, 10)
+        -- The fight's levels, staged now that the warning page has been read.
+        for _, skill in ipairs({ "attack", "strength", "defence", "hitpoints" }) do
+            t.cheat("setlevel " .. skill .. " 99")
+        end
+        t.ticks(2)
+        t.exec("wearWeapon", t.player.equip, "rune_scimitar")
+        t.exec("wearBody", t.player.equip, "adamant_platebody")
+        t.exec("wearLegs", t.player.equip, "rune_platelegs")
+        t.exec("wearHelm", t.player.equip, "rune_full_helm")
+        t.exec("wearShield", t.player.equip, "rune_kiteshield")
 
-        -- ---- Enter the house, through the ladder room door, down the ladder ----
-        -- [oploc1,witchhousedoor] wants the key from OUTSIDE (quest_ball_locs.rs2,
-        -- $entering; wiki: "the front door of the house - it is locked"): the
-        -- door opens only because the key is in the pack, and keeps it.
-        local key_at_door = count("witches_doorkey")
+        -- ---- The front door and its key [112..135]; locked, 3229 [954] ----
+        t.exec("goto-getKey", t.player.goto_tile, 2899, 3473, 0)
+        press("getKey.doorLocked", "witchhousedoor", 1, "This door is locked.")
+        local still_out = tile_now()
+        t.check("getKey.stillOutside", still_out ~= nil and still_out.x <= 2900, "at " .. tile_text(still_out))
+        t.exec("getKey", t.player.click_loc, "witchpot", 1)
+        t.exec("getKey-box", t.chat.play, { "objbox:You find a key hidden under the flower pot." })
+        t.exec("keyFound.await", t.inv.await, "witches_doorkey", 1, 10)
+        press("getKey.again", "witchpot", 1, "You already have the key, and there's nothing else interesting here.")
         front_door_in("enterHouse")
-        local key_inside = count("witches_doorkey")
-        t.check("enterHouse.key", key_at_door == 1 and key_inside == 1,
-            "witches_doorkey " .. tostring(key_at_door) .. " at the door -> " .. tostring(key_inside)
-                .. " inside (the key opens the door from outside and is not consumed)")
+        t.check("enterHouse.key", count("witches_doorkey") == 1, "the key is kept: " .. tostring(count("witches_doorkey")))
+
+        -- ---- The porch: the mouse, before the magnet [139..149] ----
+        interior_door("lure1.southRoomDoorIn", "south", 3468, 3467)
+        local mousehole = t.player.by_symbol("loc", "witchmousehole")
+        t.exec("lure1", t.player.use_on, "cheese", mousehole)
+        t.exec("lure1-box", t.chat.play, { "mesbox:A mouse runs out of the hole." })
+        t.check("lure1.cheese", count("cheese") == 2, "cheese 3 -> " .. tostring(count("cheese")))
+        interior_door("lure1.southRoomDoorOut", "south", 3467, 3468)
+
+        -- ---- The diary at stage 1 [160..171]: nothing is written ----
+        t.note("click_obj witches_diary -> " .. tostring(t.player.click_obj("witches_diary", 3)))
+        t.exec("pickupDiary.await", t.inv.await, "witches_diary", 1, 10)
+        read_diary("readDiary1")
+        t.expect("readDiary1.stage", t.quest.expect_stage("started"))
+
+        -- ---- Upstairs [171..216] ----
+        t.exec("upstairs", t.player.climb, { loc = "grim_witch_house_spookystairs", op = 1, op_name = "Walk-up",
+            at = { 2906, 3469, 0 }, src = { 2906, 3468 }, dest = { 2906, 3472, 1 } })
+        t.exec("wardrobe.open", t.player.click_loc, "grim_witch_house_spookywardrobe", 1)
+        t.ticks(1)
+        press("wardrobe.search", "grim_witch_house_spookywardrobe_open", 2, "The wardrobe is empty.")
+        press("wardrobe.shut", "grim_witch_house_spookywardrobe_open", 3, "You shut the wardrobe.")
+        t.note("click_obj witches_doorkey -> " .. tostring(t.player.click_obj("witches_doorkey", 3)))
+        t.exec("spareKey.await", t.inv.await, "witches_doorkey", 2, 10)
+        t.exec("downstairs", t.player.climb, { loc = "grim_witch_house_spookystairstop", op = 1, op_name = "Walk-down",
+            at = { 2906, 3470, 1 }, src = { 2906, 3472 }, dest = { 2906, 3468, 0 } })
+
+        -- ---- The middle room [220..248] ----
+        press("gramophone", "grim_grammaphone", 1, "The gramophone doesn't have a record on it.")
+        t.exec("drawers.open", t.player.click_loc, "grim_witch_house_drawers", 1)
+        t.ticks(1)
+        press("drawers.search", "grim_witch_house_drawers_open", 2, "The drawers are empty.")
+        press("drawers.shut", "grim_witch_house_drawers_open", 3, "You shut the drawers.")
+
+        -- ---- The basement [250..342] ----
         interior_door("goDownstairs.ladderRoomDoorIn", "ladder", 3474, 3475)
-        -- grim_witch_ladder_down (grim_witchhouse.rs2, seam matthew-mbp-m4-b67-seam1):
-        -- while Grim Tales is unstarted it falls through to ~climb_ladder(-1), which
-        -- asks maplink_0_45_54_26_20_down first (2906,3476 -> 2906,9876).
         t.exec("goDownstairs", t.player.climb, { loc = "grim_witch_ladder_down", op = 1, op_name = "Climb-down",
             at = { 2907, 3476, 0 }, src = { 2906, 3476 }, dest = { 2906, 9876, 0 } })
-
-        -- ---- Cross the basement shock gate wearing the gloves ----
-        -- shockgater 2902,9873 (east edge of its tile): ball_irongate_open shocks a
-        -- bare-handed player, else ~door_selfstage_open swings it -- the open leaf
-        -- is the same symbol one tile east (2903,9873), standing 500 ticks.
-        local _, hp_before_gate = t.skill.read("hitpoints")
-        t.exec("enterGate", t.player.pass_door, { closed = "shockgater", open = "shockgater",
-            at = { 2902, 9873, 0 }, near = { 2903, 9873 }, far = { 2901, 9873 } })
-        local _, hp_after_gate = t.skill.read("hitpoints")
-        local hp_b = type(hp_before_gate) == "table" and hp_before_gate.level or nil
-        local hp_a = type(hp_after_gate) == "table" and hp_after_gate.level or nil
-        t.check("enterGate.no_shock", hp_b ~= nil and hp_a ~= nil and hp_a == hp_b,
-            "hitpoints " .. tostring(hp_b) .. " -> " .. tostring(hp_a)
-                .. " (gloves worn -- ball_irongate_open should take the ~door_selfstage_open arm, not the shock)")
-
-        -- ---- Open the cupboard, search it for the magnet ----
-        t.exec("openCupboardAndLoot", t.player.click_loc, "magnetcbshut", 1)
-        t.ticks(1) -- trap 8: let the loc_change land before the second click sees the new form
-        t.exec("openCupboardAndLoot2", t.player.click_loc, "magnetcbopen", 1)
-        t.exec("openCupboardAndLoot2-dismiss", t.chat.continue_, true) -- trap 22
-        t.exec("magnetFound.await", t.inv.await, "magnet", 1, 10) -- trap 24
+        press("piano", "grim_grandpiano", 1, "You decide not to attract the attention of the witch by playing on the piano.")
+        local hp_before = level("hitpoints")
+        press("gateBare", "shockgater", 1, "As your hands touch the gate you feel a shock.")
+        t.ticks(2)
+        local hp_after = level("hitpoints")
+        t.check("gateBare.shock", hp_before == 99 and hp_after == 80,
+            "hitpoints " .. tostring(hp_before) .. " -> " .. tostring(hp_after) .. " (3229 [2505]: 19 of 99)")
+        -- Eight searches: each answers with one of the six recorded lines.
+        local BOXES = { "You search the boxes but find nothing.", "You find an old cabbage in the bottom of one of the boxes!",
+            "You find a sewing needle in the bottom of one of the boxes!", "You find some sewing thread in the bottom of one of the boxes!",
+            "You find a pair of leather gloves in the bottom of one of the boxes!",
+            "You find a pair of leather boots in the bottom of one of the boxes!" }
+        local boxes = 0
+        for _ = 1, 8 do
+            t.player.click_loc("grim_basement_crate_many", 1)
+            for _, line in ipairs(BOXES) do
+                if t.msg.expect(line) == "ok" then
+                    boxes = boxes + 1
+                    break
+                end
+            end
+            t.ticks(1)
+        end
+        t.check("boxes", boxes == 8, boxes .. " of 8 searches answered with a recorded line")
+        t.exec("wearGloves", t.player.equip, "leather_gloves")
+        t.exec("enterGate", t.player.cross_gate, { loc = "shockgater", at = { 2902, 9873, 0 },
+            near = { 2903, 9873 }, far_ok = function(tile) return tile.x <= 2902 end, far_desc = "past the gate, x <= 2902" })
+        t.check("enterGate.noShock", level("hitpoints") == hp_after, "hitpoints " .. tostring(level("hitpoints")))
+        press("musicStand", "grim_music_stand_multi", 1, "You can't see anything of interest on the stand.")
+        t.exec("cupboard", t.player.click_loc, "magnetcbshut", 1)
+        t.exec("cupboard-box", t.chat.play, { "objbox:You find a magnet in the cupboard." })
+        t.exec("magnetFound.await", t.inv.await, "magnet", 1, 10)
         t.expect("quest.stage.found_magnet", t.quest.expect_stage("found_magnet"))
-
-        -- ---- Back through the gate, up the ladder ----
-        t.exec("goBackUpstairs.gateOut", t.player.pass_door, { closed = "shockgater", open = "shockgater",
-            at = { 2902, 9873, 0 }, near = { 2902, 9873 }, far = { 2904, 9874 } })
-        -- grim_witch_ladder_up falls through to ~climb_ladder(1) while Grim Tales is
-        -- unstarted: maplink_0_45_154_26_20_up lands 2906,3476, the ladder room.
+        press("cupboard.again", "magnetcbopen", 1, "You don't find anything else that you need.")
+        t.exec("goBackUpstairs.gateOut", t.player.cross_gate, { loc = "shockgatel", at = { 2902, 9874, 0 },
+            near = { 2902, 9874 }, far_ok = function(tile) return tile.x >= 2903 end, far_desc = "out of the gate, x >= 2903" })
         t.exec("goBackUpstairs", t.player.climb, { loc = "grim_witch_ladder_up", op = 1, op_name = "Climb-up",
             at = { 2907, 9876, 0 }, src = { 2906, 9876 }, dest = { 2906, 3476, 0 } })
 
-        -- ---- Through the ladder room door and the south room door ----
-        interior_door("useCheeseOnHole.ladderRoomDoorOut", "ladder", 3475, 3474)
-        interior_door("useCheeseOnHole.southRoomDoorIn", "south", 3468, 3467)
-
-        -- ---- Cheese the mouse hole, fit the magnet to the mouse ----
-        local cheese_before = count("cheese")
-        local mousehole = t.player.by_symbol("loc", "witchmousehole")
-        t.exec("useCheeseOnHole", t.player.use_on, "cheese", mousehole)
-        t.exec("useCheeseOnHole-dismiss", t.chat.continue_, true) -- trap 22
-        local cheese_after = count("cheese")
-        t.check("useCheeseOnHole.cheese", cheese_before ~= nil and cheese_after ~= nil
-            and cheese_after == cheese_before - 1,
-            "cheese " .. tostring(cheese_before) .. " -> " .. tostring(cheese_after)
-                .. " ([oplocu,witchmousehole] -> @ball_cheese: inv_del cheese 1, npc_add witchrat)")
-        -- trap 12: npc.await_present is hollow (ok, no detail) -- call it
-        -- directly and read the pool back with npc.nearest for the row.
-        local ratout_result = t.npc.await_present("witchrat", 5, 10)
-        local rat_result, witchrat_row = t.npc.nearest("witchrat", 5)
-        t.check("ratOut", ratout_result == "ok" and rat_result == "ok",
-            "npc.await_present -> " .. tostring(ratout_result) .. "; npc.nearest(witchrat) -> " .. tostring(rat_result)
-                .. (type(witchrat_row) == "table" and (" at " .. tostring(witchrat_row.x) .. "," .. tostring(witchrat_row.z)) or ""))
-        local witchrat = t.player.by_symbol("npc", "witchrat")
-        local magnet_before = count("magnet")
-        t.exec("fitMagnetToMouse", t.player.use_on, "magnet", witchrat)
-        t.ticks(2) -- trap 25
-        local magnet_after = count("magnet")
-        t.check("fitMagnetToMouse.magnet", magnet_before == 1 and magnet_after == 0,
-            "magnet " .. tostring(magnet_before) .. " -> " .. tostring(magnet_after)
-                .. " ([opnpcu,witchrat]: inv_del magnet 1)")
+        -- ---- The mouse and the magnet [379..421] ----
+        interior_door("lure2.ladderRoomDoorOut", "ladder", 3475, 3474)
+        interior_door("lure2.southRoomDoorIn", "south", 3468, 3467)
+        t.exec("lure2", t.player.use_on, "cheese", mousehole)
+        t.exec("lure2-box", t.chat.play, { "mesbox:A mouse runs out of the hole." })
+        t.exec("fitMagnetToMouse", t.player.use_on, "magnet", t.player.by_symbol("npc", "witchrat"))
+        t.exec("fitMagnetToMouse-box", t.chat.play, { "mesbox:You attach the magnet to the mouse's harness. The mouse finishes the cheese and runs back into its hole. You hear some odd noises from inside the walls. There is a strange whirring noise from above the door frame." })
+        t.ticks(2)
+        t.check("fitMagnetToMouse.magnet", count("magnet") == 0, "magnet 1 -> " .. tostring(count("magnet")))
         t.expect("quest.stage.unlocked_mousedoor", t.quest.expect_stage("unlocked_mousedoor"))
-
-        -- ---- Pick up and read the witch's diary (keeps the door unlocked
-        -- if read while at exactly ball_unlocked_mousedoor) ----
-        -- trap 12/section 8: click_obj is hollow (ok, nil detail) -- grade the
-        -- row on the backpack count landing.
-        local pickup_diary_result = t.player.click_obj("witches_diary", 3)
-        t.note("click_obj witches_diary -> " .. tostring(pickup_diary_result))
-        t.exec("pickupDiary.await", t.inv.await, "witches_diary", 1, 10) -- trap 24
-        t.exec("readDiary", t.player.inv_op, "witches_diary", 1)
-        t.exec("readDiary-book", t.ui.read_book, 30)
-        t.ticks(2) -- trap 25
+        read_diary("readDiary2")
         t.expect("quest.stage.read_diary_after_door", t.quest.expect_stage("read_diary_after_door"))
 
-        -- ---- Out the back door, round the garden to the fountain ----
-        -- The press lands on 2901,3465 (exposed), so it waits for a window that
-        -- also covers the walk on to 2901,3463 (dz = 0, never caught).
+        -- ---- The garden to the fountain [423..507] ----
+        -- The press lands on 2901,3465, so it waits for a window that also
+        -- covers the walk on to 2901,3463.
         await_window("searchFountain.backDoorOut", { { 2901, 3465 }, { 2901, 3464 }, { 2901, 3463 } }, 6, 160)
         back_door_out("searchFountain.backDoorOut")
-        -- The garden perimeter (comp.py: one component, 101 tiles): down the west
-        -- lane, east along z=3460, up x=2933, west along z=3466 and into the
-        -- fountain's corner (z >= 3467: out of her reach).
         t.exec("searchFountain.toLane", t.player.walk_route, { { 2901, 3463 } })
         sneak("searchFountain.garden", { { 2901, 3460 }, { 2933, 3460 }, { 2933, 3466 }, { 2912, 3466 },
             { 2912, 3467 }, { 2911, 3467 }, { 2911, 3470 } })
-        -- witchfountain 2909,3470 is a 2x2 (2909-2910,3470-3471): checked from 2911,3470.
         t.exec("searchFountain", t.player.click_loc, "witchfountain", 2)
-        t.exec("searchFountain-dismiss", t.chat.continue_, true) -- trap 22
-        t.exec("searchFountain.await", t.inv.await, "witches_shedkey", 1, 10) -- trap 24
+        t.exec("searchFountain-box", t.chat.play, { "objbox:You search for the secret compartment mentioned in the diary. Inside it you find a small key. You take the key." })
+        t.exec("searchFountain.await", t.inv.await, "witches_shedkey", 1, 10)
+        t.exec("searchFountain.again", t.player.click_loc, "witchfountain", 2)
+        t.exec("searchFountain.again-box", t.chat.play, { "objbox:You already have the key that was in the secret compartment in this fountain." })
+        t.check("searchFountain.oneKey", count("witches_shedkey") == 1, "witches_shedkey " .. tostring(count("witches_shedkey")))
 
-        -- ---- Back round to the shed, use the shed key on its door ----
+        -- ---- The shed [513..541] ----
         sneak("enterShed.garden", { { 2911, 3467 }, { 2912, 3467 }, { 2912, 3466 }, { 2933, 3466 }, { 2933, 3463 } })
-        local key_on_arrival = count("witches_shedkey")
-        t.check("enterShed.keyKept", key_on_arrival == 1,
-            "witches_shedkey " .. tostring(key_on_arrival) .. " at the shed door (nora_t_hagg.rs2 deletes it if she sees you)")
-        -- [oplocu,witchsheddoor] from the garden side (not on the door's column):
-        -- unlocks the shed (varp6660), spawns the experiment and p_teleports the
-        -- player onto the door tile, inside. The key is not consumed; the use's
-        -- effect is the landing inside and the experiment standing there.
-        local shed_door = t.player.by_symbol("loc", "witchsheddoor")
-        local key_before = count("witches_shedkey")
-        -- A pushed crossing: the use can answer `timeout settle_after_click` though
-        -- it landed (b67 probe run 4), so the row is graded on the landing.
-        local use_result, use_detail = t.player.use_on("witches_shedkey", shed_door)
-        local in_shed = tile_now()
-        t.check("enterShed", in_shed ~= nil and in_shed.level == 0 and in_shed.x >= 2934
-            and in_shed.z >= 3459 and in_shed.z <= 3466,
-            "use witches_shedkey on witchsheddoor -> " .. tostring(use_result) .. " " .. tostring(use_detail)
-                .. "; landed " .. tile_text(in_shed) .. " (shed interior x >= 2934), shed key "
-                .. tostring(key_before) .. " -> " .. tostring(count("witches_shedkey")) .. " (not consumed)")
+        t.check("enterShed.keyKept", count("witches_shedkey") == 1,
+            "witches_shedkey " .. tostring(count("witches_shedkey")) .. " at the shed door (the witch takes it if she sees you)")
+        t.exec("enterShed", t.player.cross_gate, { loc = "witchsheddoor", at = { 2934, 3463, 0 },
+            near = { 2933, 3463 }, far_ok = function(tile) return tile.x >= 2934 end, far_desc = "in the shed, x >= 2934" })
         local glob_result = t.npc.await_present("shapeshifterglob", 6, 6)
-        t.check("enterShed.experiment", glob_result == "ok",
-            "npc.await_present(shapeshifterglob) -> " .. tostring(glob_result) .. " (~ball_experiment_spawn)")
-        -- entering the shed does not itself change ballquest -- it stays at
-        -- read_diary_after_door until the experiment is defeated.
+        t.check("enterShed.experiment", glob_result == "ok", "shapeshifterglob -> " .. tostring(glob_result))
+        -- The ball under its eye [537..541]: 1 + 5% off three stats, then the hit.
+        t.exec("glare.stand", t.player.walk_to, 2935, 3459)
+        local before = { level("attack"), level("defence"), level("strength"), level("hitpoints") }
+        t.note("click_obj ball -> " .. tostring(t.player.click_obj("ball", 3)))
+        t.exec("glare", t.msg.expect, "The shapeshifter glares at you. You feel slightly weakened.")
+        t.ticks(1)
+        local after = { level("attack"), level("defence"), level("strength"), level("hitpoints") }
+        -- (4 where the minute's stat regeneration lands on the same tick)
+        local function drained(i)
+            local d = before[i] - after[i]
+            return d == 5 or d == 4
+        end
+        t.check("glare.drain", drained(1) and drained(2) and drained(3) and after[4] < before[4] and count("ball") == 0,
+            "attack/defence/strength/hitpoints " .. table.concat(before, "/") .. " -> " .. table.concat(after, "/"))
         t.expect("quest.stage.read_diary_after_door.still", t.quest.expect_stage("read_diary_after_door"))
 
-        -- ---- Fight all four forms of the shapeshifter (one live uid that
-        -- changetypes through glob -> spider -> bear -> wolf on each kill,
-        -- quest_ball_locs.rs2's [ai_queue3,...] chain). Real combat blocks:
-        -- witches_house.npc (hp 21/31/41/51, max hits 2/3/4/5); all four in
-        -- docs/bosses/quest_combat_manifest.json. ----
+        -- ---- The four forms [543..904] ----
+        -- Each form is a new npc. The last one's attack still holds the player for
+        -- eight ticks (single-way), so a press on the next is refused at first
+        -- ([580..581], [637], [718..719]) and lands once they are over.
         local EAT = { item = "shark", below = 50 }
-        local food_before = count("shark")
-        local _, attack_detail = t.exec("killWitchsExperiment", t.player.attack, "shapeshifterglob", 2, 10, { eat = EAT })
-        local _, dead_detail = t.exec("killWitchsExperiment.dead", t.npc.await_dead_engaged, 240, 12, { eat = EAT })
-        dead_detail = tostring(dead_detail)
-        -- Each form, read from the kill wait's own changetype chain and the
-        -- server's transformation line for it.
         local FORMS = {
-            { "killWitchsExperiment.form1", "Witch's experiment (npc", "the glob (level 19)", nil },
-            { "killWitchsExperiment.form2", "(second form)", "the spider (level 30)", "The shapeshifter turns into a spider!" },
-            { "killWitchsExperiment.form3", "(third form)", "the bear (level 42)", "The shapeshifter turns into a bear!" },
-            { "killWitchsExperiment.form4", "(fourth form)", "the wolf (level 53)", "The shapeshifter turns into a wolf!" },
+            { sym = "shapeshifterglob" },
+            { sym = "shapeshifterspider", lines = { "The shapeshifters' body begins to deform!", "The shapeshifter turns into a spider!" } },
+            { sym = "shapeshifterbear", lines = { "The shapeshifters' body begins to twist!", "The shapeshifter turns into a bear!" } },
+            { sym = "shapeshifterwolf", lines = { "The shapeshifters' body pulses!", "The shapeshifter turns into a wolf!" } },
         }
-        for _, f in ipairs(FORMS) do
-            local held = dead_detail:find(f[2], 1, true) ~= nil
-            local line_result, line_detail = "ok", "(the first form needs no line)"
-            if f[4] then
-                line_result, line_detail = t.msg.expect(f[4])
+        for i, form in ipairs(FORMS) do
+            local name = "form" .. i
+            if form.lines then
+                local here = t.npc.await_present(form.sym, 8, 120)
+                local r1 = t.msg.expect(form.lines[1])
+                local r2 = t.msg.expect(form.lines[2])
+                t.check(name .. ".comes", here == "ok" and r1 == "ok" and r2 == "ok",
+                    form.sym .. " " .. tostring(here) .. ", lines " .. tostring(r1) .. " " .. tostring(r2))
+                t.ticks(8)
             end
-            t.check(f[1], held and line_result == "ok",
-                f[3] .. ": the kill wait " .. (held and "held it" or "never held it") .. " (" .. f[2] .. "); "
-                    .. tostring(line_result) .. " " .. tostring(line_detail))
+            t.exec(name .. ".attack", t.player.attack, form.sym, 2, 10, { eat = EAT })
+            if i == #FORMS then
+                t.exec(name .. ".dead", t.npc.await_dead_engaged, 240, 12, { eat = EAT })
+            end
         end
-        t.exec("killWitchsExperiment.finalLine", t.msg.expect, "You finally kill the shapeshifter once and for all.")
-        -- Margin (BRIEF: lowest hp at least a quarter of the maximum AND food left).
-        -- The lowest hp the eaters read over the press and the whole four-form wait
-        -- bounds every form's own lowest.
-        local low_press = tonumber(tostring(attack_detail):match("lowest hp (%d+)/"))
-        local low_wait = tonumber(dead_detail:match("lowest hp (%d+)/"))
-        local lowest = low_wait
-        if low_press and (lowest == nil or low_press < lowest) then
-            lowest = low_press
-        end
-        local _, hp_now = t.skill.read("hitpoints")
-        local max_hp = type(hp_now) == "table" and hp_now.base_level or nil
-        local food_after = count("shark")
-        t.check("killWitchsExperiment.margin", lowest ~= nil and max_hp ~= nil and food_after ~= nil
-            and lowest * 4 >= max_hp and food_after >= 1,
-            "all four forms: lowest hp " .. tostring(lowest) .. "/" .. tostring(max_hp)
-                .. " (press " .. tostring(low_press) .. ", wait " .. tostring(low_wait) .. "), sharks "
-                .. tostring(food_before) .. " -> " .. tostring(food_after)
-                .. " (margin: lowest hp >= a quarter of max AND at least one shark left)")
+        t.exec("experiment.finalLine", t.msg.expect, "You finally kill the shapeshifter once and for all.")
         t.expect("quest.stage.defeated_experiment", t.quest.expect_stage("defeated_experiment"))
 
-        -- ---- Pick up the ball off the crate ----
-        local pickup_ball_result = t.player.click_obj("ball", 3) -- trap 12: click_obj is hollow
-        t.note("click_obj ball -> " .. tostring(pickup_ball_result))
-        t.exec("pickupBall.await", t.inv.await, "ball", 1, 10) -- trap 24
+        -- ---- The crate and the ball [906..915] ----
+        press("crate", "crate", 1, "You search the crate but find nothing.")
+        t.note("click_obj ball -> " .. tostring(t.player.click_obj("ball", 3)))
+        t.exec("pickupBall.await", t.inv.await, "ball", 1, 10)
 
-        -- ---- Leave the shed, back round the garden, through the house ----
+        -- ---- Out again [918..1024] ----
         t.exec("returnToBoy.shedDoorOut", t.player.cross_gate, { loc = "witchsheddoor", at = { 2934, 3463, 0 },
             near = { 2934, 3463 }, far_ok = function(tile) return tile.x <= 2933 end,
             far_desc = "in the garden, x <= 2933" })
         sneak("returnToBoy.garden", { { 2933, 3460 }, { 2901, 3460 }, { 2901, 3463 } })
-        local ball_in_garden = count("ball")
-        t.check("returnToBoy.ballKept", ball_in_garden == 1,
-            "ball " .. tostring(ball_in_garden) .. " after the garden (nora_t_hagg.rs2 deletes it if she sees you)")
-        -- From 2901,3463 (dz = 0) the press walks two exposed tiles and waits on
-        -- the door: one window covers it.
+        t.check("returnToBoy.ballKept", count("ball") == 1, "ball " .. tostring(count("ball")) .. " after the garden")
         await_window("returnToBoy.backDoorIn", { { 2901, 3464 }, { 2901, 3465 }, { 2901, 3465 }, { 2901, 3465 } }, 3, 160)
         back_door_in("returnToBoy.backDoorIn")
         interior_door("returnToBoy.southRoomDoorOut", "south", 3467, 3468)
         front_door_out("returnToBoy.frontDoorOut")
 
-        -- ---- Return the ball to the Boy ----
-        -- Open Taverley from the front door to his spawn (reach.py 2899,3473 ->
-        -- 2928,3456 REACH).
+        -- ---- The Boy [1049..1055] ----
         t.exec("goto-returnToBoy", t.player.goto_tile, 2928, 3456, 0)
-        local snapshot_result, snapshot = t.skill.snapshot()
-        t.note("skill.snapshot -> " .. tostring(snapshot_result))
-        local ball_before = count("ball")
-        -- The Boy is an ordinary wandering npc: walk to his LIVE tile each
-        -- attempt (never a goto onto it), then talk until the press opens his
-        -- dialogue. Attempts are notes; the outcome is the one check.
+        local _, snapshot = t.skill.snapshot()
+        -- He wanders: walk to his live tile until the press opens his page.
         local returnToBoy_result, returnToBoy_detail
         for attempt = 1, 6 do
             local boy_result, boy_row = t.npc.nearest("ballboy", 20)
@@ -620,23 +551,19 @@ return {
             end
             t.note("returnToBoy attempt " .. attempt .. ": talk_to -> " .. tostring(returnToBoy_result) .. " " .. tostring(returnToBoy_detail))
         end
-        t.check("returnToBoy", returnToBoy_result == "ok"
-            and not tostring(returnToBoy_detail):find("no dialogue"),
+        t.check("returnToBoy", returnToBoy_result == "ok" and not tostring(returnToBoy_detail):find("no dialogue"),
             tostring(returnToBoy_result) .. " " .. tostring(returnToBoy_detail))
         t.exec("returnToBoy-dialog", t.chat.play, {
-            "player:Hi, I have got your ball back.",
+            "player:Hi, I have got your ball back. It was MUCH harder than I thought it would be.",
             "mesbox:You give the ball back.",
             "npc:Thank you so much!",
         })
-        t.ticks(3) -- section 8: completion is asynchronous, the queued ball_quest_complete lands behind the dialogue
+        t.ticks(2)
 
         t.quest.expect_complete()
         t.exec("reward.hitpoints_xp", t.skill.expect_gain, "hitpoints", 6325, snapshot)
-        local ball_after = count("ball")
-        t.check("reward.ballHandedOver", ball_before == 1 and ball_after == 0,
-            "ball " .. tostring(ball_before) .. " -> " .. tostring(ball_after) .. " (boy.rs2: inv_del ball 1)")
+        t.check("reward.ballHandedOver", count("ball") == 0, "ball " .. tostring(count("ball")))
 
         t.finish(0)
-        return
     end,
 }

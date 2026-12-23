@@ -117,6 +117,16 @@ return {
         worn_op(t, "glory.alkharid", "wornitems:slot2", 5)
         landing(t, "glory.alkharid", { 3293, 3163, 0, 0 },
             "<col=7f007f>Your amulet has one charge left.</col>", "amulet_of_glory_1")
+
+        -- The backpack's submenu: 4380 [283] -> [286], one click to Al Kharid.
+        t.player.goto_tile(3206, 3233, 0)
+        t.cheat("clearinv")
+        t.cheat("give amulet_of_glory_4 1")
+        t.ticks(2)
+        t.ticklog.mark("glory.submenu")
+        t.exec("glory.submenu.op", t.player.inv_op, "amulet_of_glory_4", 4, { subop = 4 })
+        landing(t, "glory.submenu", { 3293, 3163, 0, 0 },
+            "<col=7f007f>Your amulet has three charges left.</col>", "amulet_of_glory_3")
         t.finish(0)
     end,
 }

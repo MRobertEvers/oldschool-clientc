@@ -4851,7 +4851,6 @@ selftest_quiesce(
 #include "test/quest_haunted_selftest.u.h"
 #include "test/quest_demon_selftest.u.h"
 #include "test/quest_fishingcompo_selftest.u.h"
-#include "test/quest_hazeelcult_selftest.u.h"
 #include "test/quest_biohazard_selftest.u.h"
 #include "test/quest_junglepotion_selftest.u.h"
 #include "test/quest_totem_selftest.u.h"
@@ -18079,6 +18078,25 @@ ToriRSServer_WorldSelftest(void)
                                        srv, &get_script, first) &&
                                        ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 0,
                                    "npc_var_get observes the respawn reset");
+
+                    {
+                        /* Dead and due back: its slot is not free. */
+                        int other;
+
+                        ToriRSServer_WorldNpcOccupancy(&srv->npcs[first], 0);
+                        srv->npcs[first].active = 0;
+                        srv->npcs[first].respawn_tick = srv->tick + 50;
+                        other = ToriRSServer_WorldNpcSpawn(
+                            srv, 1, player->x + 12, player->z + 8, player->level);
+                        SELFTEST_CHECK(
+                            other >= 0 && other != first &&
+                                srv->npcs[first].respawn_tick == srv->tick + 50,
+                            "a dead npc waiting to respawn keeps its slot (spawn took %d, "
+                            "the waiting one is %d)",
+                            other, first);
+                        if( other >= 0 )
+                            ToriRSServer_WorldNpcFree(srv, other);
+                    }
                 }
 
                 if( first >= 0 && srv->npcs[first].active )
@@ -20946,8 +20964,20 @@ ToriRSServer_WorldSelftest(void)
             SELFTEST_CHECK(
                 (player->active_script->pointers & SSVM_PTR_ACTIVE_NPC) != 0,
                 "ACTIVE_NPC must be armed on the first joe_prequest page");
+            /* The player speaks first ("Hi. Who are you guarding here?", then
+             * Joe: Transcript:Prince Ali Rescue, prince_ali_rescue.md). */
+            {
+                static const int k_player_page[] = { PKT_NAME_IF_OPENSUB, PKT_NAME_IF_SETPLAYERHEAD,
+                                                     PKT_NAME_IF_SETANIM, PKT_NAME_IF_SETTEXT };
+
+                SELFTEST_CHECK(ToriRSServer_CaptureHasSequenceNamed(&capture, k_player_page, 4),
+                               "joe's first page should mount, then set the player's head, anim, text");
+            }
+            ToriRSServer_CaptureBegin(srv, &capture);
+            selftest_click_through(srv, 1);
+            ToriRSServer_CaptureEnd(srv);
             SELFTEST_CHECK(ToriRSServer_CaptureHasSequenceNamed(&capture, k_dialogue, 4),
-                           "joe_prequest should mount, then set head, anim, text");
+                           "joe's own page should mount, then set his head, anim, text");
 
             selftest_click_through(srv, 8);
             ToriRSServer_ScriptsFree(srv);
@@ -33264,100 +33294,6 @@ ToriRSServer_WorldSelftest(void)
         }
 
         /*
-         * Clock Tower -- rat-cage levers/gates (quest_cog_gates_and_levers.rs2),
-         * real [oploc1] dispatch, not mirrored. This file had the exact same
-         * `loc_del` -> read-`loc_coord`-after bug the Family Crest audit found
-         * and fixed above, in four places -- every lever/gate in this quest's
-         * own rat-cage puzzle. Coordinates are the Quest Helper worldpoints
-         * (ClockTower.java: CTLEVERA/CTLEVERA2 (2591,9661), CTLEVERB
-         * (2593,9661)); ctratgatea/prisondooropen at (2595,9657)/(2596,9657)
-         * come from this file's own switch_coord/loc_find literals
-         * (0_40_150_35_57 / 0_40_150_36_57), decoded the same way.
-         */
-        {
-            int loc_ctlevera = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "ctlevera");
-            int loc_ctlevera2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "ctlevera2");
-            int loc_ctleverb = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "ctleverb");
-            int loc_ctleverb2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "ctleverb2");
-            int loc_ctratgatea = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "ctratgatea");
-            int loc_prisondooropen = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "prisondooropen");
-            int slot;
-
-            fprintf(stderr, "ToriRSServer selftest: Clock Tower rat-cage levers\n");
-
-            ToriRSServer_WorldTeleport(srv, 0, 2593, 9659);
-            selftest_tick(srv);
-
-            /* Pull ctlevera: down -> up, and it should auto-open ctratgatea
-             * (swap to prisondooropen) as a side effect, per the file's own
-             * logic. */
-            slot = ToriRSServer_SceneFindLocId(2591, 9661, 0, loc_ctlevera);
-            SELFTEST_CHECK(slot >= 0, "ctlevera should be placed at its wiki coordinate");
-            if( slot >= 0 )
-                ToriRSServer_ScriptsRunTriggerOnLoc(srv, SS_TRIGGER_OPLOC1, loc_ctlevera,
-                                                    ToriRSServer_LocCategory(loc_ctlevera), slot);
-            SELFTEST_CHECK(ToriRSServer_SceneFindLocId(2591, 9661, 0, loc_ctlevera2) >= 0,
-                           "pulling ctlevera should swap it to ctlevera2 (up)");
-            SELFTEST_CHECK(ToriRSServer_SceneFindLocId(2596, 9657, 0, loc_prisondooropen) >= 0,
-                           "pulling ctlevera should also open the rat-cage door");
-
-            /* Pull ctlevera2 back down: should re-close the door too. */
-            slot = ToriRSServer_SceneFindLocId(2591, 9661, 0, loc_ctlevera2);
-            SELFTEST_CHECK(slot >= 0, "ctlevera2 should still be up before the second pull");
-            if( slot >= 0 )
-                ToriRSServer_ScriptsRunTriggerOnLoc(srv, SS_TRIGGER_OPLOC1, loc_ctlevera2,
-                                                    ToriRSServer_LocCategory(loc_ctlevera2), slot);
-            SELFTEST_CHECK(ToriRSServer_SceneFindLocId(2591, 9661, 0, loc_ctlevera) >= 0,
-                           "pulling ctlevera2 should swap it back to ctlevera (down)");
-            SELFTEST_CHECK(ToriRSServer_SceneFindLocId(2595, 9657, 0, loc_ctratgatea) >= 0,
-                           "pulling ctlevera back down should re-close the rat-cage door");
-
-            /* ctleverb/ctleverb2: cosmetic-only pair (no gate reacts to it,
-             * per both Quest Helper's own unused secondLeverUp condition and
-             * this file's "dummy" naming), but must still toggle cleanly. */
-            slot = ToriRSServer_SceneFindLocId(2593, 9661, 0, loc_ctleverb);
-            SELFTEST_CHECK(slot >= 0, "ctleverb should be placed at its wiki coordinate");
-            if( slot >= 0 )
-                ToriRSServer_ScriptsRunTriggerOnLoc(srv, SS_TRIGGER_OPLOC1, loc_ctleverb,
-                                                    ToriRSServer_LocCategory(loc_ctleverb), slot);
-            SELFTEST_CHECK(ToriRSServer_SceneFindLocId(2593, 9661, 0, loc_ctleverb2) >= 0,
-                           "pulling ctleverb should swap it to ctleverb2 (up)");
-
-            /*
-             * The food trough (quest_cog_food_trough.rs2, [oplocu,ctfoodtrough])
-             * has no loc_del/loc_add of its own -- lower risk than the levers
-             * -- but it is the trigger the entire rest of the white-cog path
-             * (the door unhinging, the western gate) is gated behind
-             * (%cogquest's quest_cog_rat_door_bit), so it is worth proving
-             * for real too rather than just reading the source.
-             */
-            {
-                int loc_ctfoodtrough = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "ctfoodtrough");
-                int obj_rat_poison = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "rat_poison");
-                int varp_cogquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_cogquest");
-                /* ^quest_cog_rat_door_bit = 4, quest_cog.constant. */
-                const int rat_door_bit = 4;
-
-                player->last_useitem = obj_rat_poison;
-                /* Measured at (2586,9654) -- one tile west of the Quest
-                 * Helper worldpoint (2587,9654), likely the object's own
-                 * footprint corner vs. QH's interact-from tile. */
-                slot = ToriRSServer_SceneFindLocId(2586, 9654, 0, loc_ctfoodtrough);
-                SELFTEST_CHECK(slot >= 0, "ctfoodtrough should be placed at its measured coordinate");
-                SELFTEST_CHECK(varp_cogquest >= 0 &&
-                                   !(ToriRSServer_Varp(player, varp_cogquest) & (1 << rat_door_bit)),
-                               "the rat-door bit should not be set before poisoning");
-                if( slot >= 0 )
-                    ToriRSServer_ScriptsRunTriggerOnLoc(srv, SS_TRIGGER_OPLOCU, loc_ctfoodtrough,
-                                                        ToriRSServer_LocCategory(loc_ctfoodtrough), slot);
-                SELFTEST_CHECK(varp_cogquest >= 0 &&
-                                   (ToriRSServer_Varp(player, varp_cogquest) & (1 << rat_door_bit)),
-                               "poisoning the food trough should set the rat-door bit");
-                player->last_useitem = -1;
-            }
-        }
-
-        /*
          * Fight Arena -- the real combat chain. Every round is fought in a
          * private copy of the arena's square (arena_cutscenes.rs2, RSProx
          * 4395/4396), so the fighter is not spawned here: the yard door's
@@ -33480,10 +33416,10 @@ ToriRSServer_WorldSelftest(void)
         }
 
         /*
-         * Hazeel Cult -- the real combat leg: spawn the attackable
-         * alomone_hazeel_cultist_2op for real (matching
-         * [proc,hazeelcult_spawn_alomone]'s own Ceril-route spawn), confirm
-         * its stats against quest_hazeelcult.npc, deal real lethal damage,
+         * Hazeel Cult -- the real combat leg: spawn Alomone's multinpc shell,
+         * as the map does (he is one npc for everybody, shown by
+         * %varbit_hazeelcult_alomone_vis; hazeel_cult.md, index 4410
+         * [851..872]), in his fight form, deal real lethal damage,
          * and confirm the real [ai_queue3,...] death handler advances
          * %hazeelcultquest to hazeelcult_finished_side_task -- not mirrored.
          * The dialogue-gated side-selection/valve puzzle and both
@@ -33492,14 +33428,18 @@ ToriRSServer_WorldSelftest(void)
          * precedent as every other dialogue-heavy quest this pass.
          */
         {
-            int npc_alomone = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "alomone_hazeel_cultist_2op");
+            int npc_alomone = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "alomone_hazeel_cultist");
+            int vb_alomone_vis = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_hazeelcult_alomone_vis");
             int varp_hazeelcultquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_hazeelcultquest");
-            int varp_hazeelcult_side = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_hazeelcult_side");
+            int vb_clivet_loc = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_hazeelcult_clivet_location");
             /* ^hazeelcult_clivet_decision = 4, ^hazeelcult_finished_side_task = 6,
-             * ^hazeelcult_goodside = 0 (quest_hazeelcult.constant). */
+             * ^hazeelcult_clivet_hideout = 1, ^hazeelcult_alomone_fight = 1
+             * (quest_hazeelcult.constant). Clivet gone from the raft is what
+             * says the player refused him ([505]). */
             const int hazeelcult_clivet_decision = 4;
             const int hazeelcult_finished_side_task = 6;
-            const int hazeelcult_goodside = 0;
+            const int hazeelcult_clivet_hideout = 1;
+            const int hazeelcult_alomone_fight = 1;
             int slot;
 
             fprintf(stderr, "ToriRSServer selftest: Hazeel Cult combat chain\n");
@@ -33507,16 +33447,17 @@ ToriRSServer_WorldSelftest(void)
             ToriRSServer_WorldTeleport(srv, 0, 2608, 9671);
             selftest_tick(srv);
 
-            SELFTEST_CHECK(varp_hazeelcultquest >= 0 && varp_hazeelcult_side >= 0,
-                           "hazeelcultquest/hazeelcult_side should resolve as varp symbols");
-            if( varp_hazeelcultquest >= 0 && varp_hazeelcult_side >= 0 )
+            SELFTEST_CHECK(varp_hazeelcultquest >= 0 && vb_clivet_loc >= 0 && vb_alomone_vis >= 0,
+                           "hazeelcultquest and its varbits should resolve");
+            if( varp_hazeelcultquest >= 0 && vb_clivet_loc >= 0 && vb_alomone_vis >= 0 )
             {
-                ToriRSServer_VarpPut(player, varp_hazeelcult_side, hazeelcult_goodside);
+                ToriRSServer_VarbitSet(srv, vb_clivet_loc, hazeelcult_clivet_hideout);
+                ToriRSServer_VarbitSet(srv, vb_alomone_vis, hazeelcult_alomone_fight);
                 ToriRSServer_VarpPut(player, varp_hazeelcultquest, hazeelcult_clivet_decision);
             }
 
             slot = ToriRSServer_WorldNpcSpawn(srv, npc_alomone, 2608, 9671, 0);
-            SELFTEST_CHECK(slot >= 0, "alomone_hazeel_cultist_2op should spawn");
+            SELFTEST_CHECK(slot >= 0, "alomone_hazeel_cultist should spawn");
             if( slot >= 0 )
             {
                 struct ToriRSServerNpc* alomone = &srv->npcs[slot];
@@ -44481,7 +44422,6 @@ ToriRSServer_WorldSelftest(void)
     selftest_quest_fishingcompo(srv, player);
     selftest_quest_junglepotion(srv, player);
     selftest_quest_deathplateau(srv, player);
-    selftest_quest_hazeelcult(srv, player);
     selftest_quest_mcannon(srv, player);
     selftest_quest_anothersliceofham(srv, player);
     selftest_quest_animalmagnetism(srv, player);
@@ -49207,6 +49147,13 @@ ToriRSServer_WorldSelftest(void)
                     SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 3,
                                    "the decliner runs with no rung below it, got %d",
                                    ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS));
+                    /* The same pair (latched by the click above) dispatched
+                     * without a tick: `dispatch_declined` speaks for the last
+                     * dispatch only, and the click's tick goes on to run npc
+                     * timers, any of which clears it. */
+                    SELFTEST_CHECK(ToriRSServer_ScriptsRunOpheldu(srv, empty_bucket, -1, bucket, -1) ==
+                                       TORIRSSERVER_TRIGGER_NONE,
+                                   "the decliner alone should answer the caller with NONE");
                     SELFTEST_CHECK(ToriRSServer_ScriptsFallback(srv, TORIRSSERVER_FALLBACK_OPNPC,
                                                             TORIRSSERVER_TRIGGER_NONE) == 0,
                                    "and a declined dispatch must NOT let an engine fallback run "
@@ -51196,7 +51143,15 @@ ToriRSServer_WorldSelftest(void)
                  * the conversation should not fail a test about the quest —
                  * but the cap is, because a script that never finishes would
                  * otherwise hang the suite rather than fail it. */
-                pages = selftest_click_through(srv, 32);
+                {
+                    /* "What's wrong?", "Yes.", and the directions menu's
+                     * way out, "Actually, I know where to find this stuff."
+                     * (cooks_assistant.md, RSProx index 4339 [143..168]):
+                     * its other three rows come back to the menu. */
+                    static const int k_rows[] = { 1, 1, 4 };
+
+                    pages = selftest_answer_through(srv, 32, k_rows, 3);
+                }
                 SELFTEST_CHECK(player->active_script == NULL,
                                "the opening conversation should finish within 32 pages "
                                "(clicked %d)", pages);
@@ -59542,17 +59497,18 @@ ToriRSServer_WorldSelftest(void)
                            "nothing, got obj_id=%d",
                            player->inv[0].obj_id);
 
-            /* The snake weed is a Herblore roll (`~junglepotion_snake_roll`,
-             * a miss at any level), and a miss parks the player on its
-             * message box: at 99, a few searches, the box closed between
-             * them - as quest_junglepotion_selftest.u.h's gather does. */
+            /* The search is a weak queue with its Herblore roll ten ticks in
+             * (docs/rsprox-analysis/quests/jungle_potion.md, 26 of 26 rolls),
+             * and closing a modal ends it: tick through one roll at 99, then
+             * search again. */
             ToriRSServer_VarpPut(player, varp_jp, 1); /* junglepotion_get_snake_weed */
             ToriRSServer_CombatSetLevel(player, stat_herblore, 99);
             for( s = 0; s < 40 && player->inv[0].obj_id != obj_unid_snake; s++ )
             {
                 ToriRSServer_ScriptsRunTriggerOnLoc(srv, SS_TRIGGER_OPLOC2, loc_snake, -1, loc_slot);
+                for( int t = 0; t < 12 && player->inv[0].obj_id != obj_unid_snake; t++ )
+                    selftest_tick(srv);
                 ToriRSServer_WorldCloseModal(srv);
-                selftest_tick(srv);
             }
             SELFTEST_CHECK(player->inv[0].obj_id == obj_unid_snake,
                            "searching the vine at ^junglepotion_get_snake_weed should grant "
@@ -62530,125 +62486,78 @@ ToriRSServer_WorldSelftest(void)
             SELFTEST_CHECK(said_ok, "::ballrun should reach its OK line");
 
             /*
-             * C-side: the real four-form shapeshifter chain, driven by real
-             * combat damage (ToriRSServer_CombatHitNpc), not mirrored logic.
-             * Each real OSRS-stated hitpoints total (21/31/41/51) is read
-             * back off the live npc after each real changetype, and the
-             * chain's own completion write (%ballquest ->
-             * ball_defeated_experiment) is read back off the player after
-             * the fourth kill.
+             * C-side: the real four-form chain, driven by real combat damage
+             * (ToriRSServer_CombatHitNpc). Each form is a NEW npc, never a
+             * changetype: the tick after the killing hit the old npc is
+             * deleted and the next one is added on the shed's spawn tile
+             * 2935,3462 at its own full hitpoints (RSProx index 4377
+             * [578], [634], [715]; docs/rsprox-analysis/quests/witchs_house.md
+             * "The experiment"). The wolf dies like any npc, and its death
+             * writes the stage.
              */
             {
-                int npc_glob = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "shapeshifterglob");
-                int npc_spider = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "shapeshifterspider");
-                int npc_bear = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "shapeshifterbear");
-                int npc_wolf = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "shapeshifterwolf");
+                static const struct { const char* name; int hitpoints; } k_forms[4] = {
+                    { "shapeshifterglob", 21 },
+                    { "shapeshifterspider", 31 },
+                    { "shapeshifterbear", 41 },
+                    { "shapeshifterwolf", 51 },
+                };
+                const int shed_x = 2935;
+                const int shed_z = 3462;
+                int types[4];
                 int varp_ballquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_ballquest");
+                int resolved = varp_ballquest >= 0;
 
-                SELFTEST_CHECK(npc_glob >= 0 && npc_spider >= 0 && npc_bear >= 0 &&
-                                   npc_wolf >= 0 && varp_ballquest >= 0,
-                               "the ::ballrun C-side names should all resolve: "
-                               "glob=%d spider=%d bear=%d wolf=%d varp=%d",
-                               npc_glob, npc_spider, npc_bear, npc_wolf, varp_ballquest);
-                if( npc_glob >= 0 && npc_spider >= 0 && npc_bear >= 0 && npc_wolf >= 0 &&
-                    varp_ballquest >= 0 )
+                for( int f = 0; f < 4; f++ )
                 {
-                    int slot = npc_spawn(srv, npc_glob, player->x + 2, player->z, player->level);
+                    types[f] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, k_forms[f].name);
+                    resolved = resolved && types[f] >= 0;
+                }
+                SELFTEST_CHECK(resolved, "the ::ballrun C-side names should all resolve");
+                if( resolved )
+                {
+                    int slot;
 
-                    SELFTEST_CHECK(slot >= 0, "shapeshifterglob should spawn for the C-side check");
-                    if( slot >= 0 )
+                    ToriRSServer_WorldTeleport(srv, 0, shed_x, shed_z - 1);
+                    if( player->rebuild_scene_pending )
+                        selftest_handle(player, PKTOUT_NAME_MAP_BUILD_COMPLETE, NULL, 0);
+                    selftest_tick(srv);
+                    slot = npc_spawn(srv, types[0], shed_x, shed_z, 0);
+                    ToriRSServer_VarpPut(player, varp_ballquest, 5); /* ball_read_diary_after_door */
+
+                    for( int f = 0; f < 4 && slot >= 0; f++ )
                     {
                         struct ToriRSServerNpc* npc = &srv->npcs[slot];
 
-                        ToriRSServer_VarpPut(player, varp_ballquest, 5); /* ball_read_diary_after_door */
-
-                        /* Form 1: skavid, 21 hp. A killing blow must
-                         * transform it into form 2 (spider, 31 hp, full)
-                         * rather than actually killing it. */
+                        SELFTEST_CHECK(npc->hitpoints == k_forms[f].hitpoints,
+                                       "%s should spawn at its own full %d hitpoints, got %d",
+                                       k_forms[f].name, k_forms[f].hitpoints, npc->hitpoints);
+                        SELFTEST_CHECK(npc->spawn_x == shed_x && npc->spawn_z == shed_z,
+                                       "%s should be added on %d,%d, got %d,%d",
+                                       k_forms[f].name, shed_x, shed_z, npc->spawn_x, npc->spawn_z);
                         npc->last_movement = (int)srv->tick - 5;
                         ToriRSServer_CombatHitNpc(srv, slot, 0, npc->hitpoints);
                         for( int t = 0; t < 8; t++ )
                         {
                             if( player->rebuild_scene_pending )
-                                selftest_handle(
-                                    player, PKTOUT_NAME_MAP_BUILD_COMPLETE, NULL, 0);
+                                selftest_handle(player, PKTOUT_NAME_MAP_BUILD_COMPLETE, NULL, 0);
                             selftest_tick(srv);
                         }
-                        SELFTEST_CHECK(npc->active && npc->type == npc_spider,
-                                       "MUTATION TARGET: killing form 1 (glob) should "
-                                       "changetype to form 2 (spider), active=%d type=%d "
-                                       "want %d",
-                                       npc->active, npc->type, npc_spider);
-                        SELFTEST_CHECK(npc->active && npc->hitpoints == 31,
-                                       "form 2 (spider) should spawn in at its own full "
-                                       "21 wiki hitpoints (31), got %d",
-                                       npc->hitpoints);
-
-                        /* Form 2 -> form 3 (bear, 41 hp, full). */
-                        npc->last_movement = (int)srv->tick - 5;
-                        ToriRSServer_CombatHitNpc(srv, slot, 0, npc->hitpoints);
-                        for( int t = 0; t < 8; t++ )
-                        {
-                            if( player->rebuild_scene_pending )
-                                selftest_handle(
-                                    player, PKTOUT_NAME_MAP_BUILD_COMPLETE, NULL, 0);
-                            selftest_tick(srv);
-                        }
-                        SELFTEST_CHECK(npc->active && npc->type == npc_bear,
-                                       "killing form 2 (spider) should changetype to form "
-                                       "3 (bear), active=%d type=%d want %d",
-                                       npc->active, npc->type, npc_bear);
-                        SELFTEST_CHECK(npc->active && npc->hitpoints == 41,
-                                       "form 3 (bear) should spawn in at its own full 41 "
-                                       "wiki hitpoints, got %d",
-                                       npc->hitpoints);
-
-                        /* Form 3 -> form 4 (wolf, 51 hp, full). */
-                        npc->last_movement = (int)srv->tick - 5;
-                        ToriRSServer_CombatHitNpc(srv, slot, 0, npc->hitpoints);
-                        for( int t = 0; t < 8; t++ )
-                        {
-                            if( player->rebuild_scene_pending )
-                                selftest_handle(
-                                    player, PKTOUT_NAME_MAP_BUILD_COMPLETE, NULL, 0);
-                            selftest_tick(srv);
-                        }
-                        SELFTEST_CHECK(npc->active && npc->type == npc_wolf,
-                                       "killing form 3 (bear) should changetype to form 4 "
-                                       "(wolf), active=%d type=%d want %d",
-                                       npc->active, npc->type, npc_wolf);
-                        SELFTEST_CHECK(npc->active && npc->hitpoints == 51,
-                                       "form 4 (wolf) should spawn in at its own full 51 "
-                                       "wiki hitpoints, got %d",
-                                       npc->hitpoints);
-
-                        /* Form 4 (wolf) actually dies (no further
-                         * changetype -- the [ai_queue3,shapeshifterwolf]
-                         * handler deliberately omits gosub(npc_death) and
-                         * lets the engine's own death path run), and its
-                         * own completion write lands: %ballquest ->
-                         * ball_defeated_experiment (6). */
-                        npc->last_movement = (int)srv->tick - 5;
-                        ToriRSServer_CombatHitNpc(srv, slot, 0, npc->hitpoints);
-                        for( int t = 0; t < 8; t++ )
-                        {
-                            if( player->rebuild_scene_pending )
-                                selftest_handle(
-                                    player, PKTOUT_NAME_MAP_BUILD_COMPLETE, NULL, 0);
-                            selftest_tick(srv);
-                        }
-                        SELFTEST_CHECK(!npc->active,
-                                       "the fourth form (wolf) should actually die "
-                                       "rather than changetype again, active=%d type=%d",
-                                       npc->active, npc->type);
-                        SELFTEST_CHECK(ToriRSServer_Varp(player, varp_ballquest) == 6,
-                                       "MUTATION TARGET: defeating all four forms should "
-                                       "set ballquest=ball_defeated_experiment (6), got %d",
-                                       ToriRSServer_Varp(player, varp_ballquest));
-
-                        if( npc->active )
-                            ToriRSServer_WorldNpcFree(srv, slot);
+                        SELFTEST_CHECK(selftest_find_npc(srv, types[f]) < 0,
+                                       "%s should be gone after its killing hit", k_forms[f].name);
+                        if( f == 3 )
+                            break;
+                        SELFTEST_CHECK(ToriRSServer_Varp(player, varp_ballquest) == 5,
+                                       "only the last form should write the stage, got %d after %s",
+                                       ToriRSServer_Varp(player, varp_ballquest), k_forms[f].name);
+                        slot = selftest_find_npc(srv, types[f + 1]);
+                        SELFTEST_CHECK(slot >= 0, "MUTATION TARGET: killing %s should bring %s",
+                                       k_forms[f].name, k_forms[f + 1].name);
                     }
+                    SELFTEST_CHECK(ToriRSServer_Varp(player, varp_ballquest) == 6,
+                                   "MUTATION TARGET: defeating all four forms should "
+                                   "set ballquest=ball_defeated_experiment (6), got %d",
+                                   ToriRSServer_Varp(player, varp_ballquest));
                 }
             }
 

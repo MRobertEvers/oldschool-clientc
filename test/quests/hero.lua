@@ -20,7 +20,7 @@
 --   * the Phoenix hideout: fai_varrock_poor_door 3241,3382 (the WEST room
 --     holds the ladder; the north door 3246,3386 leads to the other room),
 --     fai_varrock_ladder_deep 3244,3383 down (maplink src 3243,3383) and
---     phoenixladder up (src 3243,9783 -> 3244,3382), the door again out;
+--     phoenixladder up (src 3243,9783 -> 3243,3383), the door again out;
 --   * Karamja is an island: seaman_lorris's paid fade crossing onto the
 --     Musa Point quay (sailors.rs2 karamja_sailor_pay, 30 coins, RSProx
 --     index 4378), the Karamja members' gate (membergatel 2816,3182, gates.rs2
@@ -377,7 +377,7 @@ return {
             climb(pfx .. ".ladderDown", "fai_varrock_ladder_deep", 3244, 3383, 3243, 3383, 3243, 9783)
         end
         local function phoenix_out(pfx)
-            climb(pfx .. ".ladderUp", "phoenixladder", 3244, 9783, 3243, 9783, 3244, 3382)
+            climb(pfx .. ".ladderUp", "phoenixladder", 3244, 9783, 3243, 9783, 3243, 3383)
             pass_door(pfx .. ".houseDoorOut", "fai_varrock_poor_door", "fai_varrock_poor_door_open", 3241, 3382, 3242, 3382, 3241, 3385,
                 function(tt) return tt.level == 0 and tt.x <= 3241 end, "back in the street, x <= 3241")
         end
@@ -452,7 +452,7 @@ return {
         phoenix_in("enterPhoenixBase")
         t.exec("talkToStraven-1", t.player.talk_to, "straven")
         t.exec("talkToStraven-1-dialog", t.chat.play, {
-            "npc:Greetings fellow gang member.",
+            "npc:Greetings, fellow gang member.",
             "choose:How would I go about getting a Master Thief armband?",
             "player:How would I go about getting a Master Thief armband?",
             "npc:Ooh... tricky stuff.",
@@ -725,7 +725,7 @@ return {
         phoenix_in("enterPhoenixBaseAgain")
         t.exec("talkToStraven-2", t.player.talk_to, "straven")
         t.exec("talkToStraven-2-dialog", t.chat.play, {
-            "npc:Greetings fellow gang member.",
+            "npc:Greetings, fellow gang member.",
             "player:I have retrieved a candlestick!",
             "npc:Hmmm. Not bad, not bad.",
             "mesbox:You hand Straven the candlestick.",

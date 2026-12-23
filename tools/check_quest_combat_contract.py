@@ -42,9 +42,8 @@ DELRITH = src("quests/quest_demon/delrith.rs2")
 DELRITH_NPC = src("quests/quest_demon/quest_demon.npc")
 DELRITH_VARP = src("quests/quest_demon/quest_demon.varp")
 ARIS = src("areas/area_varrock/aris.rs2")
-WITCH_SCRIPT = src("quests/quest_ball/quest_ball_locs.rs2")
+WITCH_SCRIPT = src("quests/quest_ball/ball_experiment.rs2")
 WITCH_NPC = src("quests/quest_ball/witches_house.npc")
-WITCH_VARP = src("quests/quest_ball/quest_ball.varp")
 ARENA = src("quests/quest_arena/arena_cutscenes.rs2")
 ARENA_LOCS = src("quests/quest_arena/arena_locs.rs2")
 ARENA_NPC = src("quests/quest_arena/quest_arena.npc")
@@ -55,8 +54,6 @@ ARENA_SAMMY = src("quests/quest_arena/sammy_servil.rs2")
 HAZEEL_ALOMONE = src("quests/quest_hazeelcult/alomone.rs2")
 HAZEEL_LOCS = src("quests/quest_hazeelcult/quest_hazeelcult_locs.rs2")
 HAZEEL_CLIVET = src("quests/quest_hazeelcult/clivet.rs2")
-HAZEEL_CERIL = src("quests/quest_hazeelcult/ceril_carnillean.rs2")
-HAZEEL_CLAUS = src("quests/quest_hazeelcult/claus_the_chef.rs2")
 HAZEEL_NPC = src("quests/quest_hazeelcult/quest_hazeelcult.npc")
 SOTN = src("quests/quest_secretsofthenorth/secretsofthenorth.rs2")
 GRAND_DEMON = src("quests/quest_grandtree/grandtree_black_demon.rs2")
@@ -175,6 +172,7 @@ ELEM1_CORE = src("quests/quest_elemental_workshop/quest_elemental_workshop.rs2")
 ELEM1_BOOK = src("quests/quest_elemental_workshop/elemental_workshop_shield_book.rs2")
 ELEM1_DROPS = src("quests/quest_elemental_workshop/elemental_drops.rs2")
 ELEM1_NPC = src("quests/quest_elemental_workshop/quest_elemental_workshop.npc")
+ELEM1_ROCK = src("quests/quest_elemental_workshop/elemental_rock.rs2")
 ELEM_GATHER = src("quests/quest_elementalworkshopii/elem2_gather.rs2")
 ELEM2_HELM = src("quests/quest_elementalworkshopii/elem2_helm.rs2")
 ELEM2_REPAIR = src("quests/quest_elementalworkshopii/elem2_repair.rs2")
@@ -894,34 +892,28 @@ def check_owned_npc_runtime() -> None:
 
 
 def check_witches_experiment() -> None:
+    # RSProx index 4377 [578], [634], [715]: each form is deleted and the next is
+    # a new npc on the shed's spawn tile, never a changetype.
     script = WITCH_SCRIPT.read_text()
     require_text(
         script,
         (
             "[proc,ball_experiment_spawn]",
-            "npc_setowner;",
             "[proc,ball_experiment_reset]",
             "[ai_queue3,shapeshifterglob]",
-            "npc_changetype(shapeshifterspider, 500);",
+            "~ball_experiment_next(shapeshifterspider, insect_attack, $hero);",
             "[ai_queue3,shapeshifterspider]",
-            "npc_changetype(shapeshifterbear, 500);",
+            "~ball_experiment_next(shapeshifterbear, bear_attack, $hero);",
             "[ai_queue3,shapeshifterbear]",
-            "npc_changetype(shapeshifterwolf, 500);",
+            "~ball_experiment_next(shapeshifterwolf, wolfcry_1, $hero);",
             "[ai_queue3,shapeshifterwolf]",
-            "@defeat_witches_experiment;",
+            "npc_add(^ball_experiment_spawn_coord, $form, ^ball_experiment_stay);",
             "%varp_ballquest = ^ball_defeated_experiment;",
-            "%varp_torirs_ball_shed_unlocked = 1;",
         ),
         "Witch's experiment",
     )
-    require(script.count("npc_statheal(hitpoints, 0, 100);") == 6,
-            "Witch's experiment: each intermediate/no-hero path must refill HP")
-    require("npc_add(^ball_experiment_spawn_coord, shapeshifterspider" not in script,
-            "Witch's experiment: spider must transform, not respawn")
-    require("npc_add(^ball_experiment_spawn_coord, shapeshifterbear" not in script,
-            "Witch's experiment: bear must transform, not respawn")
-    require("npc_add(^ball_experiment_spawn_coord, shapeshifterwolf" not in script,
-            "Witch's experiment: wolf must transform, not respawn")
+    require("npc_changetype(" not in script,
+            "Witch's experiment: a form must be a new npc, not a changetype")
 
     npc = _config(WITCH_NPC)
     for form, hp, attack, defence, strength, damage_type in (
@@ -945,8 +937,6 @@ def check_witches_experiment() -> None:
         )
     require(_blocks_stating(npc, ("shapeshifterglob", "shapeshifterspider", "shapeshifterbear", "shapeshifterwolf"), "param=death_drop,null") == 4,
             "Witch's experiment: all four forms must suppress ordinary drops")
-    require_text(_config(WITCH_VARP), ("[varp_torirs_ball_shed_unlocked]", "scope=temp"),
-                 "Witch's House shed lock state")
 
 
 def check_fight_arena() -> None:
@@ -1070,33 +1060,28 @@ def check_fight_arena() -> None:
 
 
 def check_hazeel_cult() -> None:
-    alomone = HAZEEL_ALOMONE.read_text()
+    # RSProx index 4410: Alomone, Clivet and the household are the map's own spawns, shown
+    # and hidden by their varbits; nobody is added per player.
     require_text(
-        alomone,
+        HAZEEL_ALOMONE.read_text(),
         (
-            "[zone,0_40_151_48_0]",
-            "[zone,0_40_151_48_8]",
-            "[proc,hazeelcult_spawn_alomone]",
-            "npc_add(^hazeelcult_alomone_coord, alomone_hazeel_cultist_2op, 32000);",
-            "npc_add(^hazeelcult_alomone_coord, alomone_hazeel_cultist_1op, 32000);",
+            "[opnpc1,alomone_hazeel_cultist]",
             "[proc,hazeelcult_alomone_talk]",
-            "[ai_queue3,alomone_hazeel_cultist_2op]",
+            "[label,alomone_attacks]",
+            "[ai_queue3,alomone_hazeel_cultist]",
             "obj_add(npc_coord, bones, 1, ^lootdrop_duration);",
             "%varp_hazeelcultquest = ^hazeelcult_finished_side_task;",
-            "npc_add(0_40_151_47_5, hazeel, 100);",
+            "%varbit_hazeelcult_alomone_vis = ^hazeelcult_alomone_dead;",
         ),
         "Hazeel Cult Alomone",
     )
-    require(alomone.count("npc_setowner;") == 3,
-            "Hazeel Cult: both Alomone route variants and ritual Hazeel must be owner-private")
-    require("obj_add(npc_coord, carnillean_armour" not in alomone,
+    require("obj_add(npc_coord, carnillean_armour" not in HAZEEL_ALOMONE.read_text(),
             "Hazeel Cult: pre-2023 Alomone armour drop restored")
-
-    npc = _config(HAZEEL_NPC)
     require_text(
-        npc,
+        _config(HAZEEL_NPC),
         (
-            "[alomone_hazeel_cultist_2op]",
+            "[alomone_hazeel_cultist]",
+            "multivarbit=varbit_hazeelcult_alomone_vis",
             "hitpoints=25",
             "attack=10",
             "strength=10",
@@ -1107,51 +1092,13 @@ def check_hazeel_cult() -> None:
         ),
         "Hazeel Cult Alomone NPC",
     )
-
-    locs = HAZEEL_LOCS.read_text()
     require_text(
-        locs,
-        (
-            "[oploc1,hazeelsewerraft]",
-            "~hazeelcult_spawn_alomone;",
-            "[oploc1,hazeel_chest_closed]",
-            "Get away from that chest!",
-            "~obj_gettotal(carnillean_armour) > 0",
-            "inv_freespace(inv) < 1",
-            "~hazeelcult_try_give(carnillean_armour, 1)",
-            "[oploc1,carnilleanopenchest]",
-            "~hazeelcult_try_give(hazeel_scroll, 1)",
-        ),
+        HAZEEL_LOCS.read_text(),
+        ("[oploc1,hazeelsewerraft]", "[oploc1,hazeel_chest_closed]"),
         "Hazeel Cult route locs",
     )
     require_text(
-        HAZEEL_CLAUS.read_text(),
-        ("[oplocu,carnilleanrange]", "inv_del(inv, poison, 1);"),
-        "Hazeel Cult poison range",
-    )
-
-    clivet = HAZEEL_CLIVET.read_text()
-    require_text(
-        clivet,
-        (
-            "[zone,0_40_151_0_16]",
-            "[proc,hazeelcult_spawn_clivet]",
-            "npc_add(^hazeelcult_clivet_coord, clivet_hazeel_cultist, 32000);",
-            "npc_find(^hazeelcult_clivet_coord, clivet_hazeel_cultist_vis, 12, 0)",
-            "npc_setowner;",
-            "[proc,hazeelcult_clivet_talk]",
-        ),
-        "Hazeel Cult Clivet lifecycle",
-    )
-    require_text(
-        HAZEEL_CERIL.read_text(),
-        (
-            "[proc,hazeelcult_spawn_mansion_actors]",
-            "npc_add(^hazeelcult_ceril_coord, sir_ceril_carnillean, 32000);",
-            "npc_add(^hazeelcult_guard_coord, guard_carnillean, 32000);",
-            "npc_add(^hazeelcult_jones_coord, butler_jones_hazeel_cultist, 32000);",
-        ),
-        "Hazeel Cult mansion actor lifecycle",
+        HAZEEL_CLIVET.read_text(), ("[proc,hazeelcult_clivet_talk]",), "Hazeel Cult Clivet"
     )
     require_text(
         SOTN.read_text(),
@@ -2069,27 +2016,29 @@ def check_elemental_workshops() -> None:
             "[elem1_qip_earth_elemental_rock_version]", "hitpoints=35",
             "attack=20", "strength=35", "defence=35", "magic=10",
             "ranged=30", "param=attackrate,6",
-            "param=death_drop,elem1_qip_rockremains",
+            "param=death_drop,swamprocks1",
         ),
         "Elemental Workshop mined Earth elemental config",
     )
 
-    gather = ELEM_GATHER.read_text()
+    # RSProx index 4436: the mined rock itself turns into the elemental, on its own tile.
     require_text(
-        gather,
+        ELEM1_ROCK.read_text(),
         (
-            "[opnpc1,elem1_qip_earth_elemental_rock_version_rock]",
-            "stat(mining) < 20", "~pickaxe_checker;",
-            "npc_add(npc_coord, elem1_qip_earth_elemental_rock_version, 500);",
-            "npc_setowner;", "~npc_retaliate(0);",
+            "stat(mining) < 20", "~pickaxe_checker",
+            "npc_changetype(elem1_qip_earth_elemental_rock_version, ^elem1_awake_ticks);",
+        ),
+        "Elemental Workshop rock activation",
+    )
+    require_text(
+        ELEM_GATHER.read_text(),
+        (
             "[oplocu,elemental_workshop_furnace_out]",
             "[oplocu,elemental_workshop_furnace_lit]",
             "~elem1_furnace(last_useitem);",
         ),
-        "Elemental Workshop rock activation and shared furnace",
+        "Elemental Workshop shared furnace",
     )
-    require(gather.count("npc_setowner;") == 1,
-            "Elemental Workshop: mined elemental must have one owner assignment")
 
     drops = ELEM1_DROPS.read_text()
     ore_drop = drops.split("[ai_queue3,elem1_qip_earth_elemental_rock_version]", 1)[1]
@@ -2097,7 +2046,7 @@ def check_elemental_workshops() -> None:
     require_text(
         ore_drop,
         (
-            "npc_findhero = ^false", "obj_add_private(npc_coord, elem1_qip_rockremains, 1",
+            "npc_findhero = ^false", "obj_add_private(npc_coord, swamprocks1, 1",
             "obj_add_private(npc_coord, elemental_workshop_ore, 1",
         ),
         "Elemental Workshop guaranteed private ore drop",
@@ -2122,11 +2071,11 @@ def check_elemental_workshops() -> None:
         core,
         (
             "[oploc1,elemental_workshop_bookcase]",
-            "[oploc1,elemental_workshop_valve_1_red]",
-            "coordx(loc_coord) > 2719", "%varbit_elemental_workshop_gate2 =",
+            "[oploc1,elemental_workshop_valve_1]",
+            "%varbit_elemental_workshop_gate2 =",
             "[oploc1,elemental_workshop_water_lever]",
             "%varbit_elemental_workshop_gate1 = 1 & %varbit_elemental_workshop_gate2 = 1",
-            "[oploc1,elemental_workshop_bellows_noanim]",
+            "[oploc1,elemental_workshop_bellows_multiloc]",
             "stat(crafting) < 20", "inv_del(inv, thread, 1);",
             "inv_del(inv, leather, 1);", "[oploc1,elemental_workshop_air_lever]",
             "[oploc1,elemental_workshop_box_1]",
@@ -2148,7 +2097,8 @@ def check_elemental_workshops() -> None:
         (
             "[oploc1,elem_extractor_hat]", "stat(magic) < 20",
             "stat_sub(magic, 20, 0);", "[oplocu,elemental_workshop_workbench]",
-            "~elem1_make_shield;", "inv_add(inv, elem_mind_helm, 1);",
+            "~elem1_make_shield;", "inv_add(inv, elem_broken_finger, 1);",
+            "inv_add(inv, elem_mind_helm, 1);",
             "inv_add(inv, elemental_mind_shield, 1);", "~elem2_finish;",
         ),
         "Elemental Workshop II extractor and equipment selection",
@@ -2156,7 +2106,7 @@ def check_elemental_workshops() -> None:
     require_text(
         ELEM2_REPAIR.read_text(),
         (
-            "[oploc1,elem2_maintenance_book_crate]", "[proc,elem2_make_claw]",
+            "[oploc1,elem2_maintenance_book_crate]", "[aplocu,elem2_crane_track_down_broken]",
             "[oploc1,elem2_press_junction_box]", "[oplocu,elemental_piping_blue_broken]",
             "[oplocu,elem2_wind_pin_high]", "[oplocu,elem2_wind_pin_low]",
             "[oplocu,elem2_wind_pin_left]",
@@ -2176,8 +2126,8 @@ def check_elemental_workshops() -> None:
     )
     require_text(
         ELEM2_SHARED.read_text(),
-        ("stat_advance(smithing, ^elem2_reward_smithing_xp);",
-         "stat_advance(crafting, ^elem2_reward_crafting_xp);",
+        ("stat_advance(smithing, ^elem2_reward_xp);",
+         "stat_advance(crafting, ^elem2_reward_xp);",
          "~quest_complete_rewards(quest_elementalworkshop2", "elem_mind_helm"),
         "Elemental Workshop II reward",
     )
@@ -5252,17 +5202,17 @@ def check_between_a_rock() -> None:
     scorpion = _npc_block(_config(SCORPION_STATS_NPC), "scorpion")
     require("hitpoints=17" in scorpion, "Between a Rock...: the level-14 scorpion lost its block")
     realm = BETWEENAROCK_REALM.read_text()
-    needles = ["[proc,dwarfrock_spawn_avatar]", "npc_add(0_37_77_7_25, $dwarfrock_avatar, 1000);",
+    needles = ["[proc,dwarfrock_spawn_avatar]", "[label,dwarfrock_avatar_death]",
                "[label,dwarfrock_avatar_attack]\n~npc_retaliate(0);\n@player_combat_start;",
                "%varbit_dwarfrock_quest = ^dwarfrock_avatar_defeated;"]
     for colour in ("", "_green", "_yellow"):
         # Every [ai_opplayer2] opens with ~npc_swing_check (single-way combat).
         swing = "\nif (~npc_swing_check = false) {\n    return;\n}\n"
         needles.append(f"[ai_opplayer2,dwarf_rock_avatar_archer{colour}]{swing}~npc_rangeattack;")
-        needles.append(f"[ai_opplayer2,dwarf_rock_avatar_mage{colour}]{swing}~npc_generic_magicattack;")
+        needles.append(f"[ai_opplayer2,dwarf_rock_avatar_mage{colour}]")
         for kind in ("warrior", "archer", "mage"):
             needles.append(f"[opnpc2,dwarf_rock_avatar_{kind}{colour}] @dwarfrock_avatar_attack;")
-            needles.append(f"[ai_queue3,dwarf_rock_avatar_{kind}{colour}] ~dwarfrock_avatar_death;")
+            needles.append(f"[ai_queue3,dwarf_rock_avatar_{kind}{colour}] @dwarfrock_avatar_death;")
     require_text(realm, tuple(needles), "Between a Rock... Avatar fight")
     require("[ai_opplayer2,dwarf_rock_avatar_warrior" not in realm,
             "Between a Rock...: the Avatar of Strength is Crush, it stays on the melee default")
@@ -5417,11 +5367,11 @@ TEST_FOUGHT_NPC_BLOCKS: tuple[tuple[str, str, str, int, int, tuple[str, ...]], .
     ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_hope_monst1", 15362688, 25,
      ("attack=38", "strength=36", "defence=39", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
     ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_final_tolna1", 15199356, 37,
-     ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
+     ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^ranged_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
     ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_final_tolna2", 15199356, 37,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
     ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_final_tolna3", 15199356, 37,
-     ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
+     ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^stab_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
     ("Troll Stronghold", "quests/quest_troll/quest_troll.npc", "troll_prison_guard1_awake", 15326896, 90,
      ("attack=40", "strength=90", "defence=25", "magic=0", "ranged=0", "param=damagetype,^crush_style", "param=attackrate,6", "!huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,20", "param=strengthbonus,20", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,10", "param=magicdefence,200", "param=rangedefence,200")),
     ("Troll Stronghold", "quests/quest_troll/quest_troll.npc", "troll_prison_guard2_awake", 15326895, 90,

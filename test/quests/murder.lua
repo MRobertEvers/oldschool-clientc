@@ -1,23 +1,9 @@
--- Murder Mystery, end to end through the real client.
+-- Murder Mystery from the first visit to the scroll, as RSProx index 4441 plays it
+-- (docs/rsprox-analysis/quests/murder_mystery.md): Gossip and the ignored questions, the hall guard's
+-- confirm, the study, the thread proof handed in alone, the poison salesman, the proof, the case.
 --
--- %murdersus is rolled random 1-6 at accept time (murder_guard.rs2's own
--- `%murdersus = ~random_range(1, 6)`), and it CANNOT be read by this
--- driver: quest_murder.varp declares it with no `transmit=yes`, and
--- var.server (torirs_plugin_drive_state.c's DriveState_VarpServer) reads
--- `var_serv[]`, the client's cache of values the SERVER TRANSMITTED --
--- never populated for a varp the server never sends, so it reads 0 forever
--- (measured run 1: "murdersus -> ok 0" the tick right after murderquest
--- itself read "started").
---
--- Worked around, not blocked: the thread murder_inspect_window hands out
--- (quest_murder_window.rs2's own `~get_murder_thread` proc) is one of three
--- colours, and each colour narrows %murdersus to exactly TWO of the six
--- (green: Anna/David, red: Bob/Carol, blue: Elizabeth/Frank) -- read
--- straight off the real inventory after the window click. The fingerprint
--- comparison then lets content decide which of the two it is
--- (check_murderer_print keeps murderfingerprint1 and destroys the checked
--- print on a miss, swaps it for murderfingerprint on a match), and only the
--- MATCHED suspect is then taken through the poison chain.
+-- The culprit is the player's own roll, %murdersus 1..6 = Anna..Frank, sent on the tick of the stage
+-- (4441 [294], where it was 1). This test plays whichever it rolls; _murder_branches.lua plays all six.
 --
 -- THE ROUTE (fix_b59, owner rule 2026-10-03: no goto into or out of any
 -- closed space). Every room is entered and left on foot through its door
@@ -156,28 +142,20 @@ local in_south_bedroom = on(1, 2733, 2747, 3574, 3576)
 return {
     id = "murder",
     fixture = "fresh_lumbridge.ini",
-    max_frames = 120000,
+    max_frames = 160000,
     setup = {
         "::clearinv",
         "::give pot_empty 1",
-        -- Camelot Teleport (magic_spells.dbrow: level 45, 5 air + 1 law),
-        -- cast once from Lumbridge: the walk from the fixture's tile to
-        -- the mansion only goes through the Taverley members' gate
-        -- membergater 2933,3320 (reach.py, margin 160).
+        -- Camelot Teleport, cast once from Lumbridge (see THE ROUTE).
         "::setlevel magic 45",
         "::give airrune 5",
         "::give lawrune 1",
     },
 
     run = function(t)
-        -- Suspect data. npc/barrel/item/poison_loc symbols are quest_murder's
-        -- own triggers; barrel_level is the floor the barrel stands on
-        -- (maps/m42_55.jl2), proof is the line quest_murder_poisonproof.rs2's
-        -- murderer arm shows. room is the barrel room's door:
-        -- { door x, z, level, outside tile x,z, inside tile x,z, inside
-        --   predicate + text, way-back tile x,z, way-back predicate + text }.
-        -- talk is where the suspect stands (m42_55.spawn): "room" (their own
-        -- barrel room), "hall" (the level-0 central hall) or "garden".
+        -- room is the barrel room's door: { door x, z, level, outside tile x,z, inside tile x,z, inside
+        -- predicate + text, way-back tile x,z, way-back predicate + text }. talk is where the suspect
+        -- stands (m42_55.spawn): "room", "hall" (the level-0 central hall) or "garden".
         local SUS = {
             [1] = {
                 name = "anna", npc = "kr_anna_sinclair_multi",
@@ -247,14 +225,11 @@ return {
                 poison_loc = "murdersign", proof = "nobody's cleaned it recently",
             },
         }
-        -- get_murder_thread's own switch_int (quest_murder_window.rs2):
-        -- anna/david green, bob/carol red, elizabeth/frank blue. The
-        -- downstairs candidate is listed first, so it is compared first.
-        local THREAD_CANDIDATES = {
-            murderthreadg = { 1, 4 },
-            murderthreadr = { 2, 3 },
-            murderthreadb = { 5, 6 },
-        }
+        local NAME = { "Anna", "Bob", "Carol", "David", "Elizabeth", "Frank" }
+        local FATHER = { "her", "his", "her", "his", "her", "his" }
+        local PLACE = { "compost heap", "beehive", "drain", "spiders nest", "fountain", "Sinclair Crest" }
+        local THREAD = { "murderthreadg", "murderthreadr", "murderthreadr", "murderthreadg", "murderthreadb", "murderthreadb" }
+        local HERE = "player:I'm here to help the guards with their investigation."
 
         t.quest.bind({
             varp = "varp_murderquest",
@@ -262,6 +237,41 @@ return {
             display = "Murder Mystery",
             points = 3,
         })
+        t.ticklog.start()
+
+        local function talk(name, sym, pages)
+            t.exec(name .. ".talk", t.player.talk_to, sym, 1)
+            t.exec(name, t.chat.play, pages)
+        end
+        local function said(name, press, line)
+            press[1](press[2], press[3])
+            t.ticks(4)
+            local _, lines = t.chat.lines(0)
+            local hit = false
+            for i = math.max(1, #(lines or {}) - 5), #(lines or {}) do
+                local text = type(lines[i]) == "table" and lines[i].text or tostring(lines[i])
+                if text:find(line, 1, true) then hit = true end
+            end
+            t.check(name, hit, line)
+        end
+        local function journal(name, rows)
+            local r, j = t.ui.journal_open("Murder Mystery")
+            local lines = (r == "ok" and j and j.lines) or {}
+            if r == "ok" then t.ui.journal_close() end
+            local got = table.concat(lines, "/")
+            local want = table.concat(rows, "/")
+            t.check(name, r == "ok" and got:find(want, 1, true) ~= nil, tostring(r) .. " " .. got .. " (want " .. want .. ")")
+        end
+        local BEGAN = {
+            "Lord Sinclair, a prominent nobleman, had been horribly", "murdered at his mansion. The guards had been sent to",
+            "investigate his murder, but have been completely stuck.",
+        }
+        local function rows(...)
+            local all = {}
+            for _, l in ipairs(BEGAN) do all[#all + 1] = l end
+            for _, l in ipairs({ ... }) do all[#all + 1] = l end
+            return all
+        end
 
         -- ------------------------------------------------- route pieces
         local function grounds_in(tag)
@@ -357,182 +367,120 @@ return {
                 "in the level-0 corridor")
         end
 
-        -- --------------------------------------------------- accept
-        -- The first trip is a real teleport (owner ruling 2026-10-05: the
-        -- first goto obeys the door rule): from the Lumbridge fixture tile
-        -- every walk to Seers' opens membergater 2933,3320. Camelot
-        -- Teleport lands on open ground south of the castle (2757,3478);
-        -- from there the road north to the mansion gate is open overland
-        -- travel (reach.py 2757 3478 2741 3552: REACH closed-doors len=96
-        -- at margins 30/80/160).
+        -- --------------------------------------------------- the first visit [139..237]
         t.player.teleport_cast("camelot_teleport", { 2757, 3478, 0 }, { name = "camelotTeleport",
             runes = { { "airrune", 5 }, { "lawrune", 1 } }, where = "Camelot, tele_coord 0_43_54_5_22" })
+        t.exec("goto.road.gossip", t.player.goto_tile, 2741, 3552, 0)
+        talk("gossip.before", "gossipy_man", { "npc:There's some kind of commotion up at the Sinclair place I hear. Not surprising all things considered.", "end" })
         grounds_in("accept")
-        t.exec("talk.guard", t.player.talk_to, "murderguard", 1)
-        -- The accept branch falls straight through into murderguard_help's
-        -- own two pages after "Thanks a lot!" (murder_guard.rs2's
-        -- unconditional `@murderguard_help;` at the end of the $start=1 arm).
-        t.exec("accept.quest", t.chat.play, {
+        mansion_in("accept")
+        central_in("accept")
+        said("frank.before", { t.player.talk_to, "kr_frank_sinclair_multi", 1 }, "He is ignoring you.")
+        said("david.before", { t.player.talk_to, "kr_david_sinclair_multi", 1 }, "He is ignoring you.")
+
+        -- --------------------------------------------------- accept [288..296]
+        talk("accept.quest", "kr_murderguard_house_multi", {
             "player:What's going on here?",
             "npc:Oh, it's terrible! Lord Sinclair has been murdered",
             "npc:If you can help us we will be very grateful",
-            "options",
-            "choose:Sure, I'll help.",
-            "player:Sure, I'll help!",
-            "npc:Thanks a lot!",
-            "player:What should I be doing to help?",
-            "npc:Look around and investigate",
+            "options", "choose:Yes.",
+            "player:Sure, I'll help!", "npc:Thanks a lot!",
+            "player:What should I be doing to help?", "npc:Look around and investigate who might be responsible.", "end",
         })
-        t.exec("accept.close", t.chat.drain, { stop_at = "none" })
         t.expect("quest.stage.started", t.quest.expect_stage("started"))
+        local rr, roll = t.var.server("varp_murdersus")
+        t.check("roll.sent", rr == "ok" and type(roll) == "number" and roll >= 1 and roll <= 6,
+            "varp_murdersus -> " .. tostring(rr) .. " " .. tostring(roll) .. " (1..6, with the stage: 4441 [294])")
+        journal("journal.started", rows("One of the guards has asked me for my help in solving the",
+            "murder. I should examine the crime scene very closely for", "evidence, and interrogate everybody in the area carefully"))
 
-        -- --------------------------------------------------- thread evidence
-        -- The guide's window (2748,3577) is searched from OUTSIDE, on the
-        -- open strip east of the mansion (reach.py: 20 tiles from the guard
-        -- with every door shut).
-        walk_check(t, "window.walk", 2748, 3576,
-            function(tt) return tt.x >= 2748 and tt.z <= 3577 end, "outside the east wall, x >= 2748")
-        -- The window is the multiloc [murderwindow]; the op reaches
-        -- murder_inspect_window through run_loc_trigger_with_base (73a4251d0).
-        t.exec("window.inspect_click", t.player.click_loc, "kr_mansion_window_multi_01", 2)
-        -- murder_inspect_window (quest_murder_window.rs2:63-81) opens a mesbox
-        -- that SUSPENDS; only the resume runs the inv_add, so the chain is
-        -- walked to its end.
-        t.exec("window.mesbox", t.chat.drain, { stop_at = "none" })
+        -- --------------------------------------------------- the two in the hall [304..327], [493..495]
+        talk("frank.who", "kr_frank_sinclair_multi", { HERE, "npc:Good for you. Now what do you want?", "npc:...And can you spare me any money? I'm a little short...", "options",
+            "choose:Who do you think was responsible?", "player:Who do you think was responsible?", "npc:I don't know.", "npc:You don't know how long it takes an inheritance", "end" })
+        talk("frank.where", "kr_frank_sinclair_multi", { HERE, "npc:Good for you.", "npc:...And can you spare me", "options",
+            "choose:Where were you when the murder happened?", "player:Where were you when the murder happened?", "npc:I don't know, somewhere around here probably.", "npc:Could you spare me a few coins?", "end" })
+        talk("david.who", "kr_david_sinclair_multi", { HERE, "npc:And? Make this quick", "options", "choose:Who do you think was responsible?", "player:Who do you think was responsible?",
+            "npc:I don't really know or care.", "npc:There was a suspicious red headed man", "end" })
+        central_out("accept")
 
-        -- The grant lands a tick after the drain; which colour is the random
-        -- roll this step reads, so this is a bounded poll over the three.
-        local matched_thread = nil
-        local candidates = nil
-        local thread_reads_ok = true
-        local thread_tick = nil
-        for tick = 0, 8 do
-            for _, thread_sym in ipairs({ "murderthreadg", "murderthreadr", "murderthreadb" }) do
-                local r, c = t.inv.count(thread_sym)
-                if r ~= "ok" then
-                    thread_reads_ok = false
-                elseif c >= 1 and matched_thread == nil then
-                    matched_thread = thread_sym
-                    candidates = THREAD_CANDIDATES[thread_sym]
-                    thread_tick = tick
-                end
-            end
-            if matched_thread ~= nil then
-                break
-            end
-            t.ticks(1)
-        end
-        t.step("evidence.thread", (thread_reads_ok and candidates ~= nil) and "PASS" or "FAIL",
-            "thread colour -> " .. tostring(matched_thread) .. " after "
-                .. tostring(thread_tick) .. " tick(s), candidates -> "
-                .. (candidates and (SUS[candidates[1]].name .. "/" .. SUS[candidates[2]].name)
-                    or "none"))
-        t.shot("evidence.thread" .. (candidates and "" or "-FAIL"))
-        if not candidates then
-            t.blocked(
-                "murder_inspect_window (quest_murder_window.rs2:63-81) ran its " ..
-                "mesbox but granted no thread within 8 ticks of the chain ending: " ..
-                "none of murderthreadg/r/b turned up in the backpack. Without a " ..
-                "colour, %varp_murdersus (no transmit body) cannot be narrowed to a pair " ..
-                "from real state.")
-            return
-        end
-
-        -- ------------------------------------- the study: pot and dagger
-        mansion_in("study")
+        -- --------------------------------------------------- the study [554..587]
         pass_door(t, "antechamber.in", POSH, POSH_OPEN, 2745, 3575, 2744, 3575, 2746, 3575,
             in_antechamber, "in the antechamber x 2745-2747 z 3574-3576")
         pass_door(t, "study.in", POSH, POSH_OPEN, 2746, 3576, 2746, 3576, 2746, 3577,
             in_study, "in the study x 2746-2747 z 3577-3582")
-
-        -- The pungent pot (m42_55.spawn:47, 2747,3579): [opobj3,murderpot2]
-        -- adds it and opens a mesbox.
-        t.exec("pot.pickup", t.player.click_obj, "murderpot2")
-        t.exec("pot.close", t.chat.drain, { stop_at = "none" })
-        t.expect("pot.have", t.inv.await("murderpot2", 1, 6))
-
-        -- The PLAIN dagger (m42_55.spawn:46, 2746,3578): it takes the same
-        -- flour + flypaper trip every suspect's item takes below.
-        local weapon_result, weapon_row = t.world.obj_near("murderweapon", 6)
-        t.step("weapon.locate", weapon_result == "ok" and "PASS" or "FAIL",
-            "world.obj_near(murderweapon, 6) -> " .. tostring(weapon_result)
-                .. (type(weapon_row) == "table" and (" @" .. tostring(weapon_row.tile_x)
-                    .. "," .. tostring(weapon_row.tile_z) .. "," .. tostring(weapon_row.level)) or ""))
         t.exec("weapon.pickup", t.player.click_obj, "murderweapon")
-        t.exec("weapon.close", t.chat.drain, { stop_at = "none" })
-        t.expect("weapon.have_weapon", t.inv.await("murderweapon", 1, 6))
-
+        t.exec("weapon.box", t.chat.play, { "mesbox:This knife doesn't seem sturdy enough to have killed Lord Sinclair.", "end" })
+        pack_after(t, "weapon.have", "murderweapon", { { "murderweapon", 1 } })
+        said("weapon.again", { t.player.click_obj, "murderweapon" }, "I already have the murder weapon.")
+        t.exec("pot.pickup", t.player.click_obj, "murderpot2")
+        t.exec("pot.box", t.chat.play, { "mesbox:It seems like Lord Sinclair was drinking from this before he died.", "end" })
+        pack_after(t, "pot.have", "murderpot2", { { "murderpot2", 1 } })
+        said("bookcase", { t.player.click_loc, "kr_sin_bookcase4a", 1 }, "You search the books...")
+        t.exec("window.op", t.player.click_loc, "kr_mansion_window_multi_01", 2)
+        t.exec("window.box", t.chat.play, { "mesbox:Some thread seems to have been caught on a loose nail on the window.", "end" })
+        pack_after(t, "evidence.thread", THREAD[roll], { { THREAD[roll], 1 } })
+        t.shot("evidence.thread")
+        journal("journal.found", rows("One of the guards has asked me for my help in solving the",
+            "murder. I should examine the crime scene very closely for", "evidence, and interrogate everybody in the area carefully", "",
+            "I have found some coloured thread. It might be useful.", "I have taken the murder weapon. I think it might help me.",
+            "I have a strange smelling pot. It seems like a clue."))
         pass_door(t, "study.out", POSH, POSH_OPEN, 2746, 3576, 2746, 3577, 2746, 3575,
             in_antechamber, "back in the antechamber")
         pass_door(t, "antechamber.out", POSH, POSH_OPEN, 2745, 3575, 2745, 3575, 2743, 3575,
             in_hall, "back in the hall")
+
+        -- --------------------------------------------------- the thread alone [1556..1562]
+        central_in("thread")
+        talk("guard.how", "kr_murderguard_house_multi", { "options", "choose:How did Lord Sinclair die?", "player:How did Lord Sinclair die?", "npc:Well, it's all very mysterious.", "npc:The door was found locked", "end" })
+        talk("guard.thread", "kr_murderguard_house_multi", { "options", "choose:I know who did it!", "player:I know who did it!", "player:I have proof that it wasn't any of the servants!",
+            "mesbox:You show the guard the thread you found on the window.", "player:All the servants dress in black", "npc:That's some good work there.", "end" })
+        central_out("thread")
         mansion_out("study")
 
-        -- ------------------------------------------ the shed: flypaper
-        -- Three sheets: the dagger, and one per narrowed candidate. The sacks
-        -- have no "already have" guard.
+        -- --------------------------------------------------- the window from outside [663..667], the shed [1211..1238]
+        walk_check(t, "window.walk", 2748, 3576,
+            function(tt) return tt.x >= 2748 and tt.z <= 3577 end, "outside the east wall, x >= 2748")
+        t.exec("window.again.op", t.player.click_loc, "kr_mansion_window_multi_01", 2)
+        t.exec("window.again", t.chat.play, { "mesbox:Some thread seems", "mesbox:You have already taken the thread.", "end" })
         pass_door(t, "shed.in", POOR, POOR_OPEN, 2731, 3579, 2731, 3579, 2731, 3581,
             in_shed, "in the shed x 2731-2732 z 3580-3581")
         for i = 1, 3 do
             t.exec("sack.search." .. i, t.player.click_loc, "murdersacks", 2)
-            t.exec("sack.drain_to_options." .. i, t.chat.drain, { stop_at = "options" })
-            t.exec("sack.choose." .. i, t.chat.choose, "Yes, it might be useful.")
-            t.exec("sack.close." .. i, t.chat.drain, { stop_at = "none" })
+            t.exec("sack." .. i, t.chat.play, { "mesbox:There's some flypaper in there. Should I take it?", "options", "choose:Yes, it might be useful.",
+                "mesbox:You take a piece of fly paper. There is still plenty of fly paper left.", "end" })
         end
         t.expect("evidence.paper_count", t.inv.await("murderpaper", 3, 8))
-        local paper = 3
         pass_door(t, "shed.out", POOR, POOR_OPEN, 2731, 3579, 2731, 3580, 2731, 3577,
             west_yard, "in the west yard, z <= 3579")
 
-        -- ---------------------------------- the kitchen: the killer's print
+        -- --------------------------------------------------- flour and flypaper [1423..1435]
         mansion_in("kitchen")
         kitchen_in("weapon")
         take_flour("weapon")
-        -- quest_murder_prints.rs2 [opheldu,murderweapon] with pot_flour ->
-        -- flour_proofobj: dagger and flour out, murderweapondust and the
-        -- empty pot in.
         t.exec("weapon.flour", t.player.use_item_on_item, "pot_flour", "murderweapon")
         pack_after(t, "weapon.have_dust", "murderweapondust",
             { { "murderweapondust", 1 }, { "murderweapon", 0 }, { "pot_flour", 0 }, { "pot_empty", 1 } })
-        -- [opheldu,murderweapondust] with murderpaper -> create_flourprints:
-        -- dust and one sheet out, the dagger and murderfingerprint1 in.
         t.exec("weapon.fingerprint", t.player.use_item_on_item, "murderpaper", "murderweapondust")
-        paper = paper - 1
         pack_after(t, "evidence.fingerprint1", "murderfingerprint1",
-            { { "murderfingerprint1", 1 }, { "murderweapon", 1 }, { "murderweapondust", 0 }, { "murderpaper", paper } })
+            { { "murderfingerprint1", 1 }, { "murderweapon", 1 }, { "murderweapondust", 0 }, { "murderpaper", 2 } })
 
-        -- ---------------------------------- the suspects' prints
-        -- The downstairs candidate first. Each item: its own pot of flour
-        -- from the kitchen, its barrel (up the stairs for Carol, David,
-        -- Elizabeth and Frank), flour, flypaper, then its print used on
-        -- murderfingerprint1 ([opheldu,murderfingerprint1] ->
-        -- check_murderer_print). `where` is the space the player stands in:
-        -- "kitchen", "hall" (level-0 corridor / front room) or "up" (the
-        -- level-1 landing and corridors).
-        local matched = nil
+        -- --------------------------------------------------- the prints [1398..1650]: the other one whose
+        -- trousers match the thread first, then the culprit
         local where = "kitchen"
-        for _, sid in ipairs(candidates) do
+        local other = ({ 4, 3, 2, 1, 6, 5 })[roll]
+        local paper = 2
+        for _, sid in ipairs({ other, roll }) do
             local s = SUS[sid]
-            if where == "up" then
-                stairs_down(s.name)
-                where = "hall"
-            end
-            if where == "hall" then
-                kitchen_in(s.name)
-                where = "kitchen"
-            end
+            if where == "up" then stairs_down(s.name) where = "hall" end
+            if where == "hall" then kitchen_in(s.name) end
             take_flour(s.name)
             kitchen_out(s.name)
             where = "hall"
-            if s.barrel_level == 1 then
-                stairs_up(s.name)
-                where = "up"
-            end
+            if s.barrel_level == 1 then stairs_up(s.name) where = "up" end
             room_in(s, "barrel")
             t.exec("barrel.search." .. s.name, t.player.click_loc, s.barrel, 2)
-            t.exec("barrel.close." .. s.name, t.chat.drain, { stop_at = "none" })
+            t.exec("barrel." .. s.name, t.chat.play, { "mesbox:There's something shiny hidden at the bottom. You take " .. NAME[sid] .. "'s", "end" })
             t.expect("evidence.have_item." .. s.name, t.inv.await(s.item, 1, 6))
-
             t.exec("item.flour." .. s.name, t.player.use_item_on_item, "pot_flour", s.item)
             pack_after(t, "evidence.have_itemdust." .. s.name, s.itemdust,
                 { { s.itemdust, 1 }, { s.item, 0 }, { "pot_flour", 0 }, { "pot_empty", 1 } })
@@ -540,176 +488,110 @@ return {
             paper = paper - 1
             pack_after(t, "evidence.have_print." .. s.name, s.print,
                 { { s.print, 1 }, { s.item, 1 }, { s.itemdust, 0 }, { "murderpaper", paper } })
-
-            t.exec("fingerprint.compare." .. s.name, t.player.use_item_on_item, s.print, "murderfingerprint1")
-            t.exec("fingerprint.close." .. s.name, t.chat.drain, { stop_at = "none" })
-            local mr = t.inv.await("murderfingerprint", 1, 5)
-            local c1r, c1 = t.inv.count("murderfingerprint1")
-            local cpr, cp = t.inv.count(s.print)
-            if mr == "ok" then
-                -- A match swaps murderfingerprint1 for murderfingerprint and
-                -- keeps the checked print.
-                t.check("fingerprint.match." .. s.name, c1r == "ok" and c1 == 0 and cpr == "ok" and cp == 1,
-                    "murderfingerprint arrived; murderfingerprint1=" .. txt(c1) .. " (want 0), "
-                        .. s.print .. "=" .. txt(cp) .. " (want 1)")
-                matched = s
+            if sid == roll then
+                said("fingerprint.match", { t.player.use_item_on_item, s.print, "murderfingerprint1" }, "The finger prints are an exact match to " .. NAME[sid] .. "'s.")
+                pack_after(t, "evidence.fingerprint", "murderfingerprint", { { "murderfingerprint", 1 }, { "murderfingerprint1", 0 }, { s.print, 1 } })
+                t.shot("evidence.fingerprint_match")
             else
-                -- A miss destroys the checked print and keeps
-                -- murderfingerprint1: content cleared this suspect.
-                t.check("fingerprint.cleared." .. s.name, c1r == "ok" and c1 == 1 and cpr == "ok" and cp == 0,
-                    "no murderfingerprint within 5 ticks (" .. tostring(mr) .. "); murderfingerprint1="
-                        .. txt(c1) .. " (want 1), " .. s.print .. "=" .. txt(cp) .. " (want 0, destroyed)")
+                t.exec("fingerprint.compare", t.player.use_item_on_item, s.print, "murderfingerprint1")
+                t.exec("fingerprint.cleared", t.chat.play, { "mesbox:They don't seem to be the same. I guess that clears " .. NAME[sid] .. " of the crime. You destroy the useless fingerprint.", "end" })
+                t.ticks(1)
+                pack_after(t, "fingerprint.destroyed", "murderfingerprint1", { { "murderfingerprint1", 1 }, { s.print, 0 } })
             end
             room_out(s, "barrel")
-            if matched then
-                break
-            end
         end
-        t.step("evidence.fingerprint_match", matched and "PASS" or "FAIL",
-            "murderfingerprint -> " .. (matched and matched.name or "nil") .. " (of "
-                .. SUS[candidates[1]].name .. "/" .. SUS[candidates[2]].name
-                .. "; content's own match/mismatch decided it)")
-        t.shot("evidence.fingerprint_match" .. (matched and "" or "-FAIL"))
-        if not matched then
-            t.finish(1)
-            return
-        end
-        if where == "up" then
-            stairs_down("prints")
-        end
+        if where == "up" then stairs_down("prints") end
         mansion_out("prints")
 
-        -- --------------------------------------------------- gossip
-        -- gossipy_man stands on the road just outside the gate
-        -- (m42_55.spawn:33, 2742,3555).
+        -- --------------------------------------------------- Gossip, then the salesman [1761..1900]
         grounds_out("gossip")
-        t.exec("gossip.talk", t.player.talk_to, "gossipy_man", 1)
-        t.exec("gossip.drain_to_options", t.chat.drain, { stop_at = "options" })
-        t.exec("gossip.choose", t.chat.choose, "Who do you think was responsible?")
-        t.exec("gossip.close", t.chat.drain, { stop_at = "none" })
-        -- The gate stands open behind the player and gossipy_man wanders:
-        -- talk_to followed him back into the grounds (murder_b2/b4 runs:
-        -- the pub goto left from 2741,3558). Walk back out through the gate
-        -- before the goto whenever the talk ended inside.
+        talk("gossip", "gossipy_man", { "player:I'm investigating the murder up at the Sinclair place.", "npc:Murder is it? Well, I'm not really surprised...", "options",
+            "choose:Who do you think was responsible?", "player:Who do you think was responsible?", "npc:Well, I guess it could have been an intruder", "npc:Especially as I heard that the poison salesman", "end" })
+        -- He wanders into the grounds, and talk_to follows.
         local gr, gt = t.world.tile()
-        if gr == "ok" and in_grounds(gt) then
-            grounds_out("pub")
-        end
+        if gr == "ok" and in_grounds(gt) then grounds_out("pub") end
         walk_check(t, "road.beforePub", 2741, 3552, on_road, "on the road south of the gate, z <= 3555")
-
-        -- --------------------------------------------------- poison salesman
-        -- The Seers' pub's front double door stands open in the map: the
-        -- goto lands on the street outside, the open leaf is asserted, and
-        -- the player walks in.
         t.exec("goto.pub", t.player.goto_tile, 2693, 3484, 0)
         t.ticks(2)
-        local lr, ld = t.world.loc_near("kr_opendoubledoor_l", 8)
-        t.check("pub.doorStandsOpen",
-            lr == "ok" and ld.tile_x == 2694 and ld.tile_z == 3488 and ld.level == 0,
-            "kr_opendoubledoor_l -> " .. (lr == "ok" and (ld.tile_x .. "," .. ld.tile_z .. "," .. ld.level) or tostring(lr))
-                .. " (want the map's open leaf at 2694,3488,0: the doorway is open, walked through)")
         walk_check(t, "pub.in", 2693, 3490, function(tt) return tt.z >= 3488 end, "inside the pub, z >= 3488")
-        t.exec("salesman.talk", t.player.talk_to, "poison_salesman", 1)
-        t.exec("salesman.drain_to_options", t.chat.drain, { stop_at = "options" })
-        t.exec("salesman.choose", t.chat.choose, "Who did you sell Poison to at the house?")
-        t.exec("salesman.close", t.chat.drain, { stop_at = "none" })
-        -- The fourth option only shows with murderpot2 in the pack
-        -- (poison_salesman.rs2's inv_total(inv, murderpot2) > 0 arm).
-        t.exec("salesman.pot.talk", t.player.talk_to, "poison_salesman", 1)
-        t.exec("salesman.pot.drain_to_options", t.chat.drain, { stop_at = "options" })
-        t.exec("salesman.pot.choose", t.chat.choose, "I have this pot I found at the murder scene...")
-        t.exec("salesman.pot.close", t.chat.drain, { stop_at = "none" })
+        talk("salesman.who", "poison_salesman", { "player:I'm investigating the murder at the Sinclair house.", "npc:There was a murder at the Sinclair House???", "options",
+            "choose:Who did you sell Poison to at the house?", "player:Who did you sell Poison to at the house?", "npc:Well, Peter Potter's Patented", "npc:Anna, Bob, Carol, David, Elizabeth and Frank all bought a bottle!",
+            "npc:Maybe I can take your name", "player:Uh... no, it's ok.", "end" })
+        -- [1877], [1894]: no greeting the second time
+        talk("salesman.poison", "poison_salesman", { "options", "choose:Patented Multi Purpose Poison?", "player:Patented Multi Purpose Poison?", "npc:Aaaaah...", "npc:This exclusive concoction",
+            "npc:So incredibly versatile", "npc:all with our uniquely fragrant concoction", "mesbox:The salesman stops for breath.", "npc:I'd love to sell you some", "npc:Nine out of Ten poisoners",
+            "npc:Can I help you with anything else?", "npc:Perhaps I can take your name", "player:Uh... no, it's ok. Really.", "end" })
+        talk("salesman.pot", "poison_salesman", { "options", "choose:I have this pot I found at the murder scene...", "player:I have this pot I found at the murder scene...",
+            "mesbox:You show the poison salesman the pot you found at the murder scene with the unusual smell.", "npc:Hmmm... yes, that smells exactly like", "npc:'Not to be taken internally",
+            "player:Perhaps someone else put it in his wine?", "npc:Yes... I suppose that could have happened...", "end" })
         walk_check(t, "pub.out", 2693, 3485, function(tt) return tt.z <= 3487 end, "on the street, z <= 3487")
 
-        -- --------------------------------------------------- poison proof
-        -- Only the matched suspect: their option-4 arm moves
-        -- %murder_poisonproof_progress from spoken_salesman to
-        -- spoken_murderer, and only then does their own loc's murderer arm
-        -- write searched_loc and show the proof line. Anna and Carol and
-        -- Elizabeth are talked to in their own rooms (Carol's and
-        -- Elizabeth's up the stairs), David and Frank in the level-0
-        -- central hall, Bob in the garden. Every loc but David's spiders'
-        -- nest (level-1 south bedroom) is outside, in the grounds.
-        local s = matched
+        -- --------------------------------------------------- the culprit's poison and where it was not used [2199..2218]
+        local s = SUS[roll]
         grounds_in("poison")
         local upstairs = false
         if s.talk == "room" then
             mansion_in("poison")
-            if s.barrel_level == 1 then
-                stairs_up("poison")
-                upstairs = true
-            end
+            if s.barrel_level == 1 then stairs_up("poison") upstairs = true end
             room_in(s, "poison")
         elseif s.talk == "hall" then
             mansion_in("poison")
             central_in("poison")
         end
-        t.exec("suspect.talk." .. s.name, t.player.talk_to, s.npc, 1)
-        t.exec("suspect.drain_to_options." .. s.name, t.chat.drain, { stop_at = "options" })
-        t.exec("suspect.choose_poison." .. s.name, t.chat.choose, "Why'd you buy poison the other day?")
-        t.exec("suspect.close." .. s.name, t.chat.drain, { stop_at = "none" })
+        t.exec("suspect.talk", t.player.talk_to, s.npc, 1)
+        t.exec("suspect.drain_to_options", t.chat.drain, { stop_at = "options" })
+        t.exec("suspect.choose_poison", t.chat.choose, "Why'd you buy poison the other day?")
+        t.exec("suspect.close", t.chat.drain, { stop_at = "none" })
         if s.talk == "room" then
             room_out(s, "poison")
-            if upstairs then
-                stairs_down("poison")
-                upstairs = false
-            end
+            if upstairs then stairs_down("poison") end
             mansion_out("poison")
         elseif s.talk == "hall" then
             central_out("poison")
-            if s.poison_upstairs then
-                stairs_up("web")
-                bedroom_in("web")
-            else
-                mansion_out("poison")
-            end
+            if s.poison_upstairs then stairs_up("web") bedroom_in("web") else mansion_out("poison") end
         end
-        t.exec("poisonloc.search." .. s.name, t.player.click_loc, s.poison_loc, 2)
+        t.exec("poisonloc.search", t.player.click_loc, s.poison_loc, 2)
         if s.proof_pages then
-            t.exec("poisonloc.proof." .. s.name, t.chat.play, s.proof_pages)
+            t.exec("poisonloc.proof", t.chat.play, s.proof_pages)
         else
             local pr, pd = t.chat.expect_text(s.proof)
-            t.expect("poisonloc.proof." .. s.name, pr, "chat.expect_text(" .. s.proof .. ") -> " .. txt(pd))
+            t.expect("poisonloc.proof", pr, "chat.expect_text(" .. s.proof .. ") -> " .. txt(pd))
         end
-        t.exec("poisonloc.close." .. s.name, t.chat.drain, { stop_at = "none" })
-        if s.poison_upstairs then
-            bedroom_out("web")
-            stairs_down("web")
-            mansion_out("web")
+        t.exec("poisonloc.close", t.chat.drain, { stop_at = "none" })
+        journal("journal.proved", rows("One of the guards asked me for my help in solving the", "murder. After careful examination of the crime scene and",
+            "interrogating all suspects, I worked out who was guilty.", "I have indisputable evidence of who the murderer must be.", "I should take it to one of the Guards immediately."))
+        if s.poison_upstairs then bedroom_out("web") stairs_down("web") else mansion_in("handin") end
+
+        -- --------------------------------------------------- the case [2290..2308]
+        central_in("handin")
+        local _, xp_before = t.skill.snapshot()
+        local _, coins_before = t.inv.count("coins")
+        talk("guard.case", "kr_murderguard_house_multi", { "options", "choose:I know who did it!", "player:I know who did it!", "player:I have conclusive proof who the killer was.",
+            "npc:You do? That's excellent work. Let's hear it then.", "player:I don't think it was an intruder", "npc:Hmmm? Really? Why not?", "player:Nobody heard the guard dog barking",
+            "player:Nobody heard any signs of a struggle either.", "npc:Yes, that makes sense. But who did do it then?",
+            "mesbox:You prove to the guard the thread matches " .. NAME[roll] .. "'s clothes.", "npc:Yes, I'd have to agree with that... but we need more evidence!",
+            "mesbox:You prove to the guard " .. NAME[roll] .. " did not use poison on the " .. PLACE[roll] .. ".", "npc:Excellent work - have you considered a career as a detective?",
+            "mesbox:You match " .. NAME[roll] .. "'s finger prints with those on the dagger found in the body of Lord Sinclair.",
+            "npc:Yes. There's no doubt about it. It must have been " .. NAME[roll] .. " who killed " .. FATHER[roll] .. " father.",
+            "npc:We don't have many murders here in Gielinor, and I'm afraid", "npc:You have our gratitude", "mesbox:You hand over all the evidence.", "npc:Please accept this reward from the family!" })
+        t.ticks(2)
+        t.expect("scroll.title", t.ui.expect_text("questscroll:quest_title", "You have solved the Murder Mystery!", 5))
+        local got = ""
+        for i = 1, 4 do
+            local r, text = t.ui.text("questscroll:quest_reward" .. i)
+            if r == "ok" and text ~= "" then got = got .. text .. "|" end
         end
-
-        -- --------------------------------------------------- hand in
-        local xp_snapshot_result, xp_snapshot = t.skill.snapshot()
-        local coins_before_read, coins_before = t.inv.count("coins")
-        -- Walk up to the gate guard first: from the compost, the nearest
-        -- murderguard is the house guard above the hall (m42_55.spawn:41,
-        -- 2739,3579,1), and talk_to answered "I can't reach that!" on it
-        -- (murder_b2 run, 2026-10-04).
-        walk_check(t, "guard.walk", 2741, 3559, in_grounds, "in the grounds beside the gate guard 2741,3562")
-        t.exec("guard.talk", t.player.talk_to, "murderguard", 1)
-        t.exec("guard.drain_to_options", t.chat.drain, { stop_at = "options" })
-        -- Thread, prints and searched_loc all true -> murderguard_who's
-        -- first branch, murderguard_conclusive_proof, the only branch that
-        -- queues murder_quest_complete.
-        t.exec("guard.accuse", t.chat.choose, "I know who did it!")
-        t.exec("guard.conclusive_proof", t.chat.drain, { stop_at = "none" })
-
-        -- Completion is asynchronous behind queue(murder_quest_complete,0,0).
-        t.ticks(3)
+        t.check("scroll.rows", got == "3 Quest Points|1,406 Crafting XP|2,000 Coins|", got)
         t.quest.expect_complete()
-
-        -- The literal reward of murder_guard.rs2 [queue,murder_quest_complete]:
-        -- `stat_advance(crafting, 14062)` -> 1406 Crafting XP,
-        -- `inv_add(inv, coins, 2000)`.
-        t.note("skill.snapshot before the hand-in -> " .. tostring(xp_snapshot_result))
-        t.expect("reward.crafting_xp", t.skill.expect_gain("crafting", 1406, xp_snapshot))
-        local coins_after_read, coins_after = t.inv.count("coins")
-        local coins_ok = coins_after_read == "ok" and coins_before_read == "ok"
-        t.check("reward.coins",
-            coins_ok and (coins_after - coins_before) == 2000,
-            "coins before=" .. tostring(coins_before) .. " after=" .. tostring(coins_after)
-                .. " delta=" .. tostring(coins_ok and (coins_after - coins_before) or "n/a"))
-
+        t.expect("reward.crafting_xp", t.skill.expect_gain("crafting", 1406, xp_before))
+        local cr, coins_after = t.inv.count("coins")
+        t.check("reward.coins", cr == "ok" and coins_after - (coins_before or 0) == 2000, tostring(coins_before) .. " -> " .. tostring(coins_after))
+        local _, sus_after = t.var.server("varp_murdersus")
+        t.check("roll.cleared", sus_after == 0, "varp_murdersus -> " .. tostring(sus_after) .. " (4441 [2308]: 0)")
+        for _, sym in ipairs({ "murderweapon", "murderpot2", "murderfingerprint", THREAD[roll], s.item, s.print }) do
+            local r, c = t.inv.count(sym)
+            t.check("handed." .. sym, r == "ok" and c == 0, sym .. "=" .. tostring(c))
+        end
         t.finish(0)
     end,
 }

@@ -1,20 +1,27 @@
+-- Hazeel Cult, in the order RSProx index 4410 plays it: the start, the cave, Clivet's
+-- questions and the refusal, the raft tried with valve 3 alone, with 1-3, with 1-4 and
+-- with all five, Alomone, the chest, the hand-in, the cupboard and the arrest. Then the
+-- quest again from a reset, on the cult's side (the wiki's walkthrough).
+-- The write-up is docs/rsprox-analysis/quests/hazeel_cult.md; the other talks and the
+-- refusals are test/quests/_hazeelcult_branches.lua.
 return {
     id = "hazeelcult",
     fixture = "fresh_lumbridge.ini",
-    setup = { "::clearinv", "::setlevel attack 99", "::setlevel strength 99", "::setlevel defence 99", "::setlevel hitpoints 99",
-        "::give rune_scimitar 1", "::give adamant_platebody 1", "::give adamant_platelegs 1", "::give shark 10" },
+    max_frames = 240000,
+    -- Combat 9: below the quest's recommended 10, so its warning box comes up.
+    setup = { "::clearinv", "::setlevel attack 10", "::setlevel strength 10",
+        "::give steel_scimitar 1", "::give shark 10" },
     run = function(t)
         t.quest.bind({ varp = "varp_hazeelcultquest", constants = { not_started = 0, started = 2, spoken_clivet = 3, clivet_decision = 4,
             poured_poison = 5, finished_side_task = 6, given_armour_or_scroll = 7, complete = 9 }, display = "Hazeel Cult", points = 1 })
+        t.ticklog.start()
 
-        -- The Carnillean house (door rule). Ground floor, from reach.py / locs_near.py on the maps: the front door
-        -- poshdoor 2569,3273 (street z 3274 | hall z 3271-3272, x 2568-2569); the hall's west door poshdoor_reverse
-        -- 2567,3271 (east edge of 2567,3271) into Sir Ceril's room (x 2564-2567); the hall's east door
-        -- poshdoor_reverse 2570,3271 (west edge of 2570,3271) into the stairs/ladder room (x 2570-2571, z 3267-3271).
-        -- Every room change presses the door (or finds it standing open), in and out, named by the room it leaves.
+        -- The house. Its rooms on the ground floor: the hall (2568..2569, 3271..3272) behind the front door,
+        -- Ceril's to the west, the stairs and the kitchen ladder to the east. The staircase is worked from the hall.
         local FRONT = { closed = "poshdoor", open = "poshdooropen", at = { 2569, 3273, 0 } }
         local WEST = { closed = "poshdoor_reverse", open = "poshdooropen_reverse", at = { 2567, 3271, 0 } }
         local EAST = { closed = "poshdoor_reverse", open = "poshdooropen_reverse", at = { 2570, 3271, 0 } }
+        local UPDOOR = { closed = "poshdoor", open = "poshdooropen", at = { 2572, 3268, 1 } }
         local function door(name, base, near, far)
             t.exec(name, t.player.pass_door, { closed = base.closed, open = base.open, at = base.at, near = near, far = far })
         end
@@ -26,7 +33,6 @@ return {
             if tile.x <= 2567 then return "west" end
             return "east"
         end
-        -- Walk the door graph out - hall - west / east to the named room, one pressed door per edge.
         local function go_room(tag, want)
             local here = room()
             if here == want then return end
@@ -42,358 +48,370 @@ return {
             t.exec(tag .. ".goto-front", t.player.goto_tile, 2569, 3275, 0)
             go_room(tag, want or "west")
         end
-        local function leave_house(tag) go_room(tag, "out") end
-        -- The stairs carnillean_stairs 2568,3268 (forceapproach: north side only, pressed from the hall's
-        -- 2568-2569,3271). maplink rows maplink_0_40_51_8_7_up / _9_7_up land on 2568,3267,1 (the upstairs
-        -- landing), and carnillean_stairstop's maplink_1_40_51_8_3_down / _9_3_down from 2568-2569,3267,1 land
-        -- on 2568,3271,0 (maplink.dbrow:4085-4174; transports.tsv:661-664).
-        local function stairs_up(name)
-            go_room(name, "hall")
-            t.exec(name, t.player.climb, { loc = "carnillean_stairs", op = 1, op_name = "Climb-up",
-                at = { 2568, 3268, 0 }, src = { 2569, 3271 }, dest = { 2568, 3267, 1 } })
-            t.ticks(2)
+        local function stage(name, tag) t.expect("quest.stage." .. name .. (tag or ""), t.quest.expect_stage(name)) end
+        local function bit(name, want) t.expect(name .. "=" .. want, t.var.await_server("varbit_" .. name, want, 5)) end
+        local function at(name, x, z, level)
+            local r, tile = t.world.tile()
+            t.check(name, r == "ok" and tile and tile.x == x and tile.z == z and (level == nil or tile.level == level),
+                "tile " .. tostring(tile and tile.x) .. "," .. tostring(tile and tile.z) .. "," .. tostring(tile and tile.level))
         end
-        local function stairs_down(name)
-            t.exec(name, t.player.climb, { loc = "carnillean_stairstop", op = 1, op_name = "Climb-down",
-                at = { 2568, 3268, 1 }, src = { 2568, 3267 }, dest = { 2568, 3271, 0 } })
-            t.ticks(2)
+        -- chat.play, with "options:A|B" also reading the menu's rows, all of them and in order.
+        local function play(name, pages)
+            local part, menus = {}, 0
+            for _, page in ipairs(pages) do
+                local want = page:match("^options:(.*)$")
+                part[#part + 1] = want and "options" or page
+                if want then
+                    menus = menus + 1
+                    t.exec(name .. ".to-menu" .. menus, t.chat.play, part)
+                    local r, rows = t.chat.options()
+                    local got = {}
+                    for i, row in ipairs(r == "ok" and rows or {}) do got[i] = type(row) == "table" and (row.text or row.label) or tostring(row) end
+                    t.check(name .. ".menu" .. menus, table.concat(got, "|") == want, tostring(r) .. " " .. table.concat(got, "|"))
+                    part = {}
+                end
+            end
+            t.exec(name, t.chat.play, part)
         end
-        -- Upstairs: the landing corridor (x 2568-2571, z 3267-3268) and the east bedroom (x 2572-2573, z 3267-3270:
-        -- Ceril 2573,3268, Jones 2573,3269, the cupboard hazeelcbshut 2573,3267, the secret wall
-        -- carnilleanbookcase 2572,3270 north edge) behind poshdoor 2572,3268,1 (west edge); behind the wall the
-        -- passage 2572,3271 with ladder 2573,3271,1 to the chest room (laddertop 2573,3271,2, chest 2571,3269,2).
-        local UPDOOR = { closed = "poshdoor", open = "poshdooropen", at = { 2572, 3268, 1 } }
-        local function bedroom_in(name) door(name, UPDOOR, { 2571, 3268 }, { 2572, 3268 }) end
-        local function bedroom_out(name) door(name, UPDOOR, { 2572, 3268 }, { 2571, 3268 }) end
+        local function talk(name, sym, pages)
+            t.exec(name .. ".talk", t.player.talk_to, sym, 1)
+            play(name, pages)
+        end
+        local function cave_in(tag)
+            t.exec(tag .. ".goto-cave", t.player.goto_tile, 2587, 3238, 0)
+            t.exec(tag .. ".cave", t.player.click_loc, "hazeelcultcave", 1)
+            t.ticks(4)
+            at(tag .. ".cave.landing", 2570, 9682)
+        end
+        local function cave_out(tag)
+            t.exec(tag .. ".stairs", t.player.click_loc, "hazeelcultstairs", 1)
+            t.ticks(4)
+            at(tag .. ".stairs.landing", 2587, 3237)
+        end
+        local VALVE_AT = { { 2562, 3248 }, { 2572, 3262 }, { 2584, 3245 }, { 2597, 3262 }, { 2611, 3243 } }
+        local function valve(tag, n, from, to)
+            t.exec(tag .. ".goto-valve" .. n, t.player.goto_tile, VALVE_AT[n][1], VALVE_AT[n][2], 0)
+            t.exec(tag .. ".valve" .. n, t.player.click_loc, "sewervalve" .. n, 1)
+            play(tag .. ".valve" .. n .. ".dialog", { "options:Turn it to the " .. to .. ".|Do nothing.",
+                "choose:Turn it to the " .. to .. ".",
+                "mesbox:You turn the valve to the " .. to .. ". Beneath your feet you hear the sudden sound of rushing water.", "end" })
+        end
+        -- A ride: the line with nothing to click, black, the far end, the line again with its continue.
+        local function ride(tag, line, x, z)
+            t.exec(tag .. ".board", t.player.click_loc, "hazeelsewerraft", 1)
+            t.ticks(6)
+            play(tag .. ".line", { "mesbox:" .. line, "end" })
+            at(tag .. ".landing", x, z)
+        end
+        local function island(which)
+            return "The raft washes up the sewer and stops at the " .. which .. " island. You'll need to find the right combination of the five sewer valves above if you want to go further."
+        end
+        local HIDEOUT = "The raft washes up the sewer until it reaches the end of the passage."
+        local BACK = "The raft flows back to the cave entrance."
+        local START = { "player:Hello there.", "npc:Blooming, thieving cultists! Why don't they leave me alone? String them all up, that's what I say!",
+            "options:What's wrong?|You probably deserve it.|You seem uptight. I'll leave you alone.", "choose:What's wrong?", "player:What's wrong?",
+            "npc:It's those blooming cultists from the south! They keep breaking into my house!", "player:Have they taken much?",
+            "npc:Well... no. They stole a suit of armour when they first broke in months ago, but they've been back four more times since then and taken nothing.",
+            "player:I see. And you are?", "npc:You don't know me? Why, I am Sir Ceril Carnillean!", "player:Well I'm",
+            "npc:Interesting... I suppose the authorities haven't been much help so far.",
+            "mesbox:Before starting this quest, be aware that your combat level is lower than the recommended level of 10.",
+            "options:Yes.|No.", "choose:Yes.", "player:Yes, of course, I'd be happy to help.", "npc:That's very noble of you!",
+            "npc:Now, I caught a glimpse of the thieves leaving", "npc:What I do know is that they belong to some sort of cult.",
+            "player:How do you know that?", "npc:My old butler, Higson, once followed them there.", "player:That's awful!",
+            "npc:No, it's okay. Jones, a replacement from the Servants' Guild", "player:Right... I'll see if I can find this cave.", "end" }
+        local CLIVET = { "player:Hello there. Who are you?", "npc:You can call me Clivet. What do you want, adventurer?",
+            "player:Do you know the Carnilleans?", "npc:Carnilleans? Don't think I've ever heard of them.",
+            "player:Look, I know you're lying. I know all about your cult.", "npc:Is that so? In that case, I'd say you'd be wise to leave now.",
+            "player:Unfortunately, I have a job to do. I'm not leaving until it's done.", "npc:Ah, I see. That two-faced snob has made you fall for his propaganda, eh?",
+            "player:What's that supposed to mean?", "npc:The Carnillean home does not belong to them.", "npc:Many years ago, the Carnilleans led a rebellion",
+            "npc:The following morning, the Carnillean forefathers", "player:Right... And what happened to this Hazeel?",
+            "npc:The foolish Carnilleans believed him dead.", "npc:As they stormed his home, Lord Hazeel made preparations",
+            "player:What makes you think I care about the politics and histories of Ardougne?", "npc:I could kill you right now and be done with it",
+            "npc:Help us bring about the return of Lord Hazeel", "player:Hmm..." }
+        local function clivet_pages(tail)
+            local out = {}
+            for _, p in ipairs(CLIVET) do out[#out + 1] = p end
+            for _, p in ipairs(tail) do out[#out + 1] = p end
+            return out
+        end
+
         t.ticks(3)
-        t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
-        -- First placement: the only walk from the Lumbridge fixture to Ardougne goes through the members' gate
-        -- membergater 2933,3320 (reach.py 3206,3233 -> 2569,3274: NEEDS-DOOR via membergater@2933,3320; 3206,3233 ->
-        -- 2933,3318: REACH closed-doors len=388). Overland to its south side, the gate pressed (ikov.lua), overland
-        -- from its north side to the street outside the house (reach.py 2933,3322 -> 2569,3274 at 250: REACH len=842).
+        stage("not_started")
+        -- The members' gate is the only way on foot from the Lumbridge fixture.
         t.exec("goto-memberGate", t.player.goto_tile, 2933, 3318, 0)
         t.exec("startQuest.memberGate", t.player.cross_gate, { loc = "membergater", at = { 2933, 3320, 0 },
             near = { 2933, 3318 }, far_ok = function(tile) return tile.z >= 3320 and math.abs(tile.x - 2933) <= 2 end,
             far_desc = "north of the members' gate, z >= 3320", far = { 2933, 3322 } })
+
+        -- ---------------------------------------------- [273..315] the start
+        t.ticklog.mark("leg.start")
         enter_house("startQuest")
-        t.ticks(2)
-        t.exec("ceril.start", t.player.talk_to, "sir_ceril_carnillean", 1)
-        t.exec("ceril.start.dialog", t.chat.play, {
-            "player:Hello there.", "npc:Blooming, thieving", "options", "choose:What's wrong?", "player:What's wrong?",
-            "npc:It's those blooming cultists", "player:Have they taken much?", "npc:They first broke in", "player:And you are",
-            "npc:Why, I am Sir Ceril", "npc:Perhaps you would be able", "options", "choose:/^Yes, of course/", "player:Yes, of course",
-            "npc:That's very noble", "npc:They're some kind of crazy cult", "player:How do you know", "npc:My old butler", "player:That's awful", "npc:No, it's ok", "player:Ok. I'll see what I can do." })
-        t.ticks(2)
-        t.expect("quest.stage.started", t.quest.expect_stage("started"))
-        leave_house("caveTrip1")
-        t.exec("goto-cave", t.player.goto_tile, 2587, 3237, 0)
-        t.exec("cave.enter", t.player.click_loc, "hazeelcultcave", 1)
-        t.ticks(3)
-        local r, tile = t.world.tile()
-        local x, z = tile and tile.x, tile and tile.z
-        t.check("cave.inside", r == "ok" and z ~= nil and z > 9000, "tile " .. tostring(x) .. "," .. tostring(z))
-        t.exec("clivet.talk", t.player.talk_to, "clivet_hazeel_cultist", 1)
-        t.exec("clivet.talk.dialog", t.chat.play, {
-            "player:Do you know the Carnilleans", "npc:You mind your business", "player:Look, I KNOW", "npc:If you want to stay healthy",
-            "player:I have my orders", "npc:So... that two faced", "player:Sir Ceril Carnillean is a man", "npc:Is he now", "npc:And none of it",
-            "options", "choose:What do you mean?", "player:What do you mean?",
-            "npc:The Carnillean home", "npc:in this land", "npc:Hazeel and his", "npc:Zamorakians they", "npc:They have grown fat", "npc:about, and made",
-            "player:The politics", "npc:Well then friend", "npc:Join our cult", "options",
-            "choose:You're crazy, I'd never help you.", "player:You're crazy, I'd never help you.",
-            "npc:Then you are a fool", "mesbox:The man jumps onto the raft" })
-        t.ticks(3)
-        t.expect("quest.stage.clivet_decision", t.quest.expect_stage("clivet_decision"))
-        t.expect("side.goodside", t.var.await_server("varp_torirs_hazeelcult_side", 0, 5))
-        local nr = t.npc.nearest("clivet_hazeel_cultist", 8)
-        t.check("clivet.gone", nr ~= "ok", "npc.nearest clivet after decision = " .. tostring(nr))
-        -- valves: partial first (valve 1 right only -> first island), then the full solution
-        -- out of the cave by its own stairs (hazeelcultstairs -> 0_40_50_27_37 = 2587,3237), never a goto out
-        t.exec("stairs.out1", t.player.click_loc, "hazeelcultstairs", 1)
-        t.ticks(3)
-        t.exec("goto-valve1", t.player.goto_tile, 2562, 3249, 0)
-        t.exec("valve1.right", t.player.click_loc, "sewervalve1", 1)
-        t.exec("valve1.right.dialog", t.chat.play, { "options", "choose:Turn right.", "mesbox:You turn the large metal valve to the right" })
-        t.expect("valves.bit0", t.var.await_server("varp_torirs_hazeelcult_valves", 1, 5))
-        t.exec("goto-cave2", t.player.goto_tile, 2587, 3237, 0)
-        t.exec("cave.enter2", t.player.click_loc, "hazeelcultcave", 1)
-        t.ticks(3)
-        t.exec("raft.partial", t.player.click_loc, "hazeelsewerraft", 1)
-        t.exec("raft.partial.dialog", t.chat.play, { "mesbox:The raft washes up the sewer, and stops at the first island" })
-        t.ticks(2)
-        local r2, tile2 = t.world.tile()
-        t.check("raft.island1", r2 == "ok" and tile2 and tile2.x == 2578 and tile2.z == 9687, "tile " .. tostring(tile2 and tile2.x) .. "," .. tostring(tile2 and tile2.z))
-        -- the island raft carries the player back to the cave entrance
-        t.exec("raft.back", t.player.click_loc, "hazeelsewerraft", 1)
-        t.exec("raft.back.dialog", t.chat.play, { "mesbox:The raft flows with the current back" })
-        t.ticks(2)
-        local r3, tile3 = t.world.tile()
-        t.check("raft.at_cave", r3 == "ok" and tile3 and tile3.x == 2567 and tile3.z == 9680, "tile " .. tostring(tile3 and tile3.x) .. "," .. tostring(tile3 and tile3.z))
-        t.exec("stairs.up", t.player.click_loc, "hazeelcultstairs", 1)
-        t.ticks(3)
-        -- remaining valves: 2,4,5 right; 3 left (LostCity quest_hazeelcult.rs2 sewervalve3 op1 sets the bit? here left clears)
-        local valves = { { "sewervalve2", 2572, 3261, "Turn right." }, { "sewervalve3", 2585, 3247, "Turn left." },
-            { "sewervalve4", 2597, 3261, "Turn right." }, { "sewervalve5", 2611, 3244, "Turn right." } }
-        for _, v in ipairs(valves) do
-            t.exec("goto-" .. v[1], t.player.goto_tile, v[2], v[3], 0)
-            t.exec(v[1], t.player.click_loc, v[1], 1)
-            local dir = (v[4] == "Turn left.") and "left" or "right"
-            t.exec(v[1] .. ".dialog", t.chat.play, { "options", "choose:" .. v[4], "mesbox:You turn the large metal valve to the " .. dir })
-        end
-        t.expect("valves.mask", t.var.await_server("varp_torirs_hazeelcult_valves", 27, 5))
-        t.exec("goto-cave3", t.player.goto_tile, 2587, 3237, 0)
-        t.exec("cave.enter3", t.player.click_loc, "hazeelcultcave", 1)
-        t.ticks(3)
-        t.exec("raft.end", t.player.click_loc, "hazeelsewerraft", 1)
-        t.exec("raft.end.dialog", t.chat.play, { "mesbox:The raft washes up the sewer, past the islands" })
-        t.ticks(4)
-        t.exec("alomone.talk", t.player.talk_to, "alomone_hazeel_cultist_1op", 1)
-        t.exec("alomone.talk.dialog", t.chat.play, {
-            "npc:How did YOU get in here", "player:I've come for the Carnillean family armour", "npc:I thought I made it clear",
-            "player:So the butler's part", "npc:Well you won't live long" })
-        do local vr, v1, v2 = t.var.server("varbit_hazeelcult_alomone_vis"); t.check("alomone.vis_fight", true, "var.server hazeelcult_alomone_vis = " .. tostring(vr) .. " " .. tostring(v1) .. " " .. tostring(v2)) end
-        t.exec("equip.weapon", t.player.equip, "rune_scimitar")
-        t.exec("equip.body", t.player.equip, "adamant_platebody")
-        t.exec("equip.legs", t.player.equip, "adamant_platelegs")
-        local sharks_before = select(2, t.inv.count("shark"))
-        t.exec("alomone.attack", t.player.attack, "alomone_hazeel_cultist_2op", 2, 15, { eat = { item = "shark", below = 50 } })
-        local _, dead_detail = t.exec("alomone.dead", t.npc.await_dead_engaged, 60, 6, { eat = { item = "shark", below = 50 } })
+        talk("ceril.start", "sir_ceril_carnillean", START)
+        stage("started")
+        go_room("caveTrip1", "out")
+
+        -- ---------------------------------------------- [417..508] Clivet
+        t.ticklog.mark("leg.clivet")
+        cave_in("caveTrip1")
+        talk("clivet", "clivet_hazeel_cultist", clivet_pages({
+            "options:Before I decide, I have some questions for you.|Alright, I've made my decision.|I need some time to think on this.",
+            "choose:Before I decide, I have some questions for you.", "player:Before I decide, I have some questions for you.", "npc:Very well.",
+            "options:Tell me more about Hazeel.|Why did the Carnilleans rebel against Hazeel?|Why do you keep breaking into the Carnillean Mansion?|What can you tell me about the Mahjarrat?|Actually, I have no questions.",
+            "choose:Tell me more about Hazeel.", "player:Tell me more about Hazeel.", "npc:Lord Hazeel is one of the great Mahjarrat", "player:But he survived?", "npc:Of course! The Mahjarrat know magic",
+            "options:Why did the Carnilleans rebel against Hazeel?|Why do you keep breaking into the Carnillean Mansion?|What can you tell me about the Mahjarrat?|I have no more questions.",
+            "choose:Why did the Carnilleans rebel against Hazeel?", "player:Why did the Carnilleans rebel against Hazeel?", "npc:The Carnilleans served the pathetic Saradomin.", "player:Saradominist propaganda?", "npc:Yes! Something even more prevalent today.",
+            "options:Tell me more about Hazeel.|Why do you keep breaking into the Carnillean Mansion?|What can you tell me about the Mahjarrat?|I have no more questions.",
+            "choose:Why do you keep breaking into the Carnillean Mansion?", "player:Why do you keep breaking into the Carnillean Mansion?", "npc:There is something we need inside.",
+            "options:Tell me more about Hazeel.|Why did the Carnilleans rebel against Hazeel?|What can you tell me about the Mahjarrat?|I have no more questions.",
+            "choose:What can you tell me about the Mahjarrat?", "player:What can you tell me about the Mahjarrat?", "npc:Surely you have heard of the Mahjarrat?", "player:And Hazeel is one of them?", "npc:More than that!", "player:I see.",
+            "options:Tell me more about Hazeel.|Why did the Carnilleans rebel against Hazeel?|Why do you keep breaking into the Carnillean Mansion?|I have no more questions.",
+            "choose:I have no more questions.", "player:I have no more questions.", "npc:Then we have nothing more to discuss until you've made your choice.",
+            "options:Alright, I've made my decision.|I need some time to think on this.", "choose:Alright, I've made my decision.", "player:Alright, I've made my decision.", "npc:And?",
+            "options:I'll help you.|I won't help you.|Actually, I need more time to think on this.", "choose:I won't help you.", "player:I won't help you.",
+            "npc:Then you are a fool. Go back to your small-minded little life.", "player:You know I'm going to stop you, right?", "npc:You'll try, but you'll never find us." }))
+        t.ticks(6)
+        play("clivet.gone.line", { "mesbox:Clivet jumps onto the nearby raft and pushes off into the sewer system.", "end" })
+        stage("clivet_decision")
+        bit("hazeelcult_clivet_location", 1)
+        t.check("clivet.gone", t.npc.nearest("clivet_hazeel_cultist_vis", 8) ~= "ok", "no Clivet by the raft")
+
+        -- ---------------------------------------------- [516..806] the valves and the raft
+        t.ticklog.mark("leg.raft")
+        t.exec("raft.none.board", t.player.click_loc, "hazeelsewerraft", 1)
+        play("raft.none", { "mesbox:The current is flowing against the raft. It won't move.", "end" })
+        cave_out("caveTrip1")
+        valve("trip2", 3, "right", "left")
+        cave_in("caveTrip2")
+        t.exec("raft.three_only.board", t.player.click_loc, "hazeelsewerraft", 1)
+        play("raft.three_only", { "mesbox:The current is flowing against the raft. It won't move.", "end" })
+        cave_out("caveTrip2")
+        valve("trip3", 1, "left", "right")
+        valve("trip3", 2, "left", "right")
         do
-            local lowest = tonumber(tostring(dead_detail):match("lowest hp (%d+)/"))
-            local _, hitpoints = t.skill.read("hitpoints")
-            local max_hp = type(hitpoints) == "table" and hitpoints.base_level or nil
-            local food_result, food_left = t.inv.count("shark")
-            t.check("alomone.margin", lowest ~= nil and max_hp ~= nil and food_result == "ok" and lowest * 4 >= max_hp and food_left >= 1,
-                "lowest hp " .. tostring(lowest) .. "/" .. tostring(max_hp) .. ", sharks " .. tostring(sharks_before) .. " -> " .. tostring(food_left) .. " (margin: lowest hp >= a quarter of max AND a shark left)")
+            local r, j = t.ui.journal_open("Hazeel Cult")
+            local lines = (r == "ok" and j and j.lines) or {}
+            if r == "ok" then t.ui.journal_close() end
+            local want = { "I spoke to Ceril Carnillean at his home in southern East", "Ardougne. He told me that a group of Cultists broke into his",
+                "home and stole some Armour. He asked me to find the Cultists", "and recover the Stolen Armour.",
+                "I found the entrance to the Cultist Hideout in some Sewers", "south of East Ardougne, near the Clock Tower. There, I",
+                "encountered a Cultist named Clivet, but he escaped deeper", "into the Sewers when I confronted him. I'll need to find a way", "to follow him." }
+            t.check("journal.635", table.concat(lines, "/") == table.concat(want, "/"), tostring(r) .. " " .. table.concat(lines, "/"))
         end
-        t.ticks(3)
-        t.expect("quest.stage.finished_side_task", t.quest.expect_stage("finished_side_task"))
-        do local vr, v1, v2 = t.var.server("varbit_hazeelcult_alomone_vis"); t.check("alomone.vis_dead", true, "var.server hazeelcult_alomone_vis = " .. tostring(vr) .. " " .. tostring(v1) .. " " .. tostring(v2)) end
-        t.exec("bones.dropped", t.inv.await, "bones", 0, 1)
-        -- chest: armour (OSRS-era: moved from Alomone drop to the hideout chest, wiki oldid=15285220)
-        t.exec("goto-chest", t.player.goto_tile, 2610, 9675, 0)
+        cave_in("caveTrip3")
+        ride("raft.third", island("third"), 2599, 9712)
+        ride("raft.third.back", BACK, 2567, 9680)
+        cave_out("caveTrip3")
+        valve("trip4", 4, "left", "right")
+        cave_in("caveTrip4")
+        ride("raft.fourth", island("fourth"), 2616, 9725)
+        ride("raft.fourth.back", BACK, 2567, 9680)
+        cave_out("caveTrip4")
+        valve("trip5", 5, "left", "right")
+        t.expect("valves.all", t.var.await_server("varp_torirs_hazeelcult_valves", 31, 5))
+        cave_in("caveTrip5")
+        ride("raft.hideout", HIDEOUT, 2606, 9692)
+
+        -- ---------------------------------------------- [810..914] the hideout
+        t.ticklog.mark("leg.hideout")
+        talk("cultist", "hazeel_cultist", { "player:Hello.", "npc:You shouldn't be here. Leave now, before someone makes you.", "end" })
+        talk("cultist2", "hazeel_cultist_2", { "player:Hello.", "npc:You shouldn't be here. Leave now, before someone makes you.", "end" })
+        talk("clivet.hideout", "clivet_hazeel_cultist_hideout", { "npc:You! How did you get here? Leave at once, before we're forced to make you!", "end" })
+        t.exec("goto-chest", t.player.goto_tile, 2609, 9674, 0)
+        t.exec("chest.guarded.search", t.player.click_loc, "hazeel_chest_closed", 1)
+        play("chest.guarded", { "npc:Get away from that chest!", "end" })
+        t.exec("equip.weapon", t.player.equip, "steel_scimitar")
+        t.ticklog.mark("leg.alomone")
+        talk("alomone", "alomone_hazeel_cultist", { "npc:How did you get in here?",
+            "player:I've come for the Carnillean family armour. Hand it over, or face the consequences.",
+            "npc:I thought I made it clear to Jones that you could not be allowed to interfere with our mission. The incompetent fool must be going soft.",
+            "player:So the butler's part of your little cult? Why is it always the butler? I should have known...",
+            "npc:Well you won't live long enough to tell anyone! Die!", "end" })
+        bit("hazeelcult_alomone_met", 1)
+        bit("hazeelcult_alomone_vis", 1)
+        local eat = { item = "shark", below = 5 }
+        t.exec("alomone.attack", t.player.attack, "alomone_hazeel_cultist", 2, 15, { eat = eat })
+        t.exec("alomone.dead", t.npc.await_dead_engaged, 240, 6, { eat = eat })
+        t.ticks(4)
+        stage("finished_side_task")
+        bit("hazeelcult_alomone_vis", 2)
         t.exec("chest.search", t.player.click_loc, "hazeel_chest_closed", 1)
+        play("chest.armour", { "objbox:You find some armour in the chest.", "end" })
         t.exec("armour.received", t.inv.await, "carnillean_armour", 1, 6)
-        t.exec("raft.return", t.player.click_loc, "hazeelsewerraft", 1)
-        t.exec("raft.return.dialog", t.chat.play, { "mesbox:The raft flows with the current back" })
-        t.ticks(3)
-        t.exec("stairs.up2", t.player.click_loc, "hazeelcultstairs", 1)
-        t.ticks(3)
+        bit("hazeelcult_found_armour", 1)
+        -- Alomone is a map spawn, back after 50 ticks, and the cult's side below needs him. Waited out
+        -- here: a dead spawn whose npc slot is taken before it is due never returns (npc_spawn in
+        -- torirs_server_world.c skips the respawn check), and leaving the hideout takes it.
+        t.ticks(50)
+        ride("raft.return", BACK, 2567, 9680)
+        cave_out("caveTrip5")
+
+        -- ---------------------------------------------- [999..1044] the hand-in
+        t.ticklog.mark("leg.handin")
         enter_house("armour")
-        t.ticks(2)
-        t.exec("ceril.armour", t.player.talk_to, "sir_ceril_carnillean", 1)
-        t.exec("ceril.armour.dialog", t.chat.play, {
-            "player:Ceril. How are you?", "player:Look! I've recovered your armour!", "npc:Well done!", "npc:Before we send you on your way",
-            "player:I'd rather not", "npc:W-what? RIGHT!" })
-        t.ticks(2)
-        local st = t.quest.stage()
-        t.check("ceril.armour.stage", true, "stage after ground-floor hand-in talk = " .. tostring(st))
-        local sv = t.var.varp("varp_hazeelcult_secondary")
-        t.check("probe.secondary", true, "varp hazeelcult_secondary client read = " .. tostring(sv))
-        -- Upstairs: the hand-in only completes on level 1 (ceril_carnillean.rs2 ceril_give_armour, coordy != 0).
-        stairs_up("armourUp.stairs")
-        bedroom_in("armourUp.bedroomDoorIn")
-        local nr1, nrow1 = t.npc.nearest("sir_ceril_carnillean", 20)
-        t.check("upstairs.ceril", nr1 == "ok", "npc.nearest sir_ceril_carnillean from level 1 = " .. tostring(nr1) .. " " .. tostring(nrow1 and nrow1.x) .. "," .. tostring(nrow1 and nrow1.z))
-        local nr2, nrow2 = t.npc.nearest("butler_jones_hazeel_cultist", 20)
-        t.check("upstairs.jones", nr2 == "ok", "npc.nearest butler_jones from level 1 = " .. tostring(nr2) .. " " .. tostring(nrow2 and nrow2.x) .. "," .. tostring(nrow2 and nrow2.z))
-        t.exec("ceril.up", t.player.talk_to, "sir_ceril_carnillean", 1)
-        t.exec("ceril.up.dialog", t.chat.play, {
-            "player:Look! I've recovered your armour!", "npc:Well done!", "npc:Before we send you on your way",
-            "player:I'd rather not", "npc:W-what? RIGHT!", "npc:Jones! This commoner", "*", "npc:Humph. Quite right", "npc:Right. I have decided",
-            "npc:but I must also compensate", "mesbox:Sir Ceril gives you 5 gold", "npc:Now take it", "*", "mesbox:Jones smirks", "mesbox:You have... kind of... completed" })
-        t.ticks(2)
-        t.expect("quest.stage.given_armour_or_scroll", t.quest.expect_stage("given_armour_or_scroll"))
+        talk("ceril.armour", "sir_ceril_carnillean", { "npc:You're back. Have you had any luck yet?", "player:Look! I've recovered your armour!",
+            "npc:Well done! I must say I am very impressed! Come on, hand it over.", "objbox:You give the armour to Ceril.",
+            "npc:Before we send you on your way with your payment", "player:I'd rather not if it's all the same to you. Apparently Jones is in league with the cultists.",
+            "npc:What? Right! You! We're going to blooming well sort this out right now, once and for all!", "npc:Jones! This commoner says you had something to do with the cultists",
+            "npc:Nothing to do with me, sir. I am, as you know, a loyal servant.", "npc:Humph. Quite right too.", "npc:Right, I have made a decision.",
+            "npc:Now take this and leave! And don't darken my doorstep again!", "npc:Don't worry, sir, he won't be bothering us any more.",
+            "mesbox:Jones smirks at you. You are going to need more than words to prove his treachery.", "end" })
+        bit("hazeelcult_given_armour", 1)
+        stage("given_armour_or_scroll")
         t.exec("coins.5", t.inv.await, "coins", 5, 2)
-        -- cupboard (LostCity: Open on hazeelcbshut, then Search on hazeelcbopen)
-        local snap_r, snap = t.skill.snapshot()
-        t.exec("cupboard.open", t.player.click_loc, "hazeelcbshut", 1)
         t.ticks(2)
-        t.exec("cupboard.search", t.player.click_loc, "hazeelcbopen", 1)
-        t.exec("cupboard.dialog", t.chat.play, {
-            "mesbox:You search the cupboard thoroughly", "player:Ceril!", "npc:What do you want now", "player:Look what I've found",
-            "mesbox:You hand Ceril the bottle", "npc:I... I don't believe it", "npc:You called m'lud", "npc:JONES! Just WHAT",
-            "npc:P-p-poison", "npc:Yes, that's right", "npc:Rats eh?", "player:Then how about this?", "mesbox:You show Ceril the amulet",
-            "npc:Wh-what???", "npc:Jones! We trusted you", "npc:You senile old fool", "npc:To think we took you in", "npc:GUARD!",
-            "mesbox:A Guard rushes", "npc:Take him away", "npc:Don't think this is the last", "npc:Now now. Come along",
-            "npc:It looks like I am indebted", "player:No problem", "npc:But if it weren't for you", "npc:the very least",
-            "player:Thank you Lord Ceril", "npc:No, no, thank YOU" })
+        t.expect("scroll.kind_of", t.ui.expect_text("questscroll:quest_title", "You have... kind of... completed Hazeel Cult!", 5))
+        local _, close = t.ui.widget("questscroll:close_button")
+        t.check("scroll.kind_of.close", t.ui.invoke(close, 1) == "ok", "questscroll:close_button " .. tostring(close))
+        t.ticks(2)
+        talk("jones.after", "butler_jones_hazeel_cultist", { "npc:I believe you've been asked to leave, adventurer.", "player:You won't get away with this, Jones! I know who you really are!",
+            "npc:That's quite enough of that. All of us here are starting to tire of your theatrics.", "player:This isn't over! I will find proof!", "end" })
+        talk("ceril.after", "sir_ceril_carnillean", { "player:Hey! You owe me money.", "npc:I owe you nothing you scoundrel! Now get out or I'll have Jones throw you out!", "end" })
+
+        -- ---------------------------------------------- [1049..1100] the arrest
+        t.ticklog.mark("leg.arrest")
+        go_room("arrest", "hall")
+        t.exec("arrest.stairs", t.player.climb, { loc = "carnillean_stairs", op = 1, op_name = "Climb-up",
+            at = { 2568, 3268, 0 }, src = { 2569, 3271 }, dest = { 2569, 3267, 1 } })
+        t.ticks(2)
+        door("arrest.bedroomDoor", UPDOOR, { 2571, 3268 }, { 2573, 3268 })
+        local _, snap = t.skill.snapshot()
+        t.exec("cupboard.open", t.player.click_loc, "hazeelcbshut", 1)
         t.ticks(3)
-        t.expect("quest.stage.complete", t.quest.expect_stage("complete"))
+        t.exec("cupboard.search", t.player.click_loc, "hazeelcbopen", 1)
+        local since = t.cutscene.mark()
+        play("cupboard.found", { "objbox:You search the cupboard and find a bottle of poison along with a mysterious amulet.",
+            "player:And what do we have here...", "player:Ceril!" })
+        t.ticks(14)
+        play("arrest.pages", { "npc:What do you want now you scoundrel?", "player:Take a look at what I've found.", "npc:What's this... Poison?", "npc:Jones?",
+            "npc:Just for killing rats, sir.", "npc:Right... but this amulet... I recognise this! Those cultists wore amulets like this!",
+            "npc:Jones! We trusted you! We took you into our home!", "npc:You senile old fool... it was all too easy!", "npc:Guard!" })
+        t.ticks(3)
+        play("arrest.guard", { "npc:This man is one of those cultists! Take him away!", "npc:Don't think this is over, Ceril!" })
+        t.exec("arrest.cutscene", t.cutscene.await, "arrest", { since = since, quiet = 60, expect = {
+            { op = "moveto", height = 1400 }, { op = "lookat", height = 100 }, { op = "reset" } } })
+        bit("hazeelcult_jones_cutscene", 1)
+        bit("hazeelcult_jones_location", 1)
+        t.ticks(7)
+        at("arrest.return", 2566, 3269, 0)
+        t.check("jones.gone", t.npc.nearest("butler_jones_hazeel_cultist_op", 8) ~= "ok", "no Jones in the house")
+        play("ceril.indebted", { "npc:Well... It looks like I am indebted to you!", "player:No problem. We all make mistakes.",
+            "npc:But if it weren't for you... my whole family... we could have been...", "npc:I apologise for my harshness before.", "player:Thank you.",
+            "npc:No, no, thank you! Feel free to stop by anytime, adventurer!" })
+        t.ticks(3)
+        stage("complete")
         t.quest.expect_complete()
         t.exec("coins.2005", t.inv.await, "coins", 2005, 4)
         t.expect("thieving.xp", t.skill.expect_gain("thieving", 1500, snap))
-        -- Back down to the ground floor before the second playthrough.
-        bedroom_out("armourDown.bedroomDoorOut")
-        stairs_down("armourDown.stairs")
-        -- Second playthrough: the Hazeel (evil) side of Clivet's fork. The hazeelcultreset cheat only
-        -- rewinds the varps of the quest already finished above; every step below is driven for real.
-        t.check("h.reset", t.cheat("::hazeelcultreset") == "ok", "::hazeelcultreset issued after the Ceril branch completed")
+
+        -- ============================================== the cult's side
+        -- The reset cheat only rewinds the varps of the quest finished above; every step is driven.
+        t.ticklog.mark("leg.cult")
+        t.check("h.reset", t.cheat("::hazeelcultreset") == "ok", "::hazeelcultreset after the Carnillean side")
         t.ticks(3)
-        t.expect("quest.stage.not_started.hazeel", t.quest.expect_stage("not_started"))
-        do
+        stage("not_started", ".cult")
         go_room("h.start", "west")
-        t.ticks(2)
-        t.exec("h.ceril.start", t.player.talk_to, "sir_ceril_carnillean", 1)
-        t.exec("h.ceril.start.dialog", t.chat.play, {
-            "player:Hello there.", "npc:Blooming, thieving", "options", "choose:What's wrong?", "player:What's wrong?",
-            "npc:It's those blooming cultists", "player:Have they taken much?", "npc:They first broke in", "player:And you are",
-            "npc:Why, I am Sir Ceril", "npc:Perhaps you would be able", "options", "choose:/^Yes, of course/", "player:Yes, of course",
-            "npc:That's very noble", "npc:They're some kind of crazy cult", "player:How do you know", "npc:My old butler", "player:That's awful", "npc:No, it's ok", "player:Ok. I'll see what I can do." })
-        t.ticks(2)
-        t.expect("quest.stage.started.hazeel", t.quest.expect_stage("started"))
-        leave_house("h.caveTrip1")
-        t.exec("h.goto-cave", t.player.goto_tile, 2587, 3237, 0)
-        t.exec("h.cave.enter", t.player.click_loc, "hazeelcultcave", 1)
-        t.ticks(3)
-        t.exec("h.clivet.talk", t.player.talk_to, "clivet_hazeel_cultist", 1)
-        t.exec("h.clivet.talk.dialog", t.chat.play, {
-            "player:Do you know the Carnilleans", "npc:You mind your business", "player:Look, I KNOW", "npc:If you want to stay healthy",
-            "player:I have my orders", "npc:So... that two faced", "player:Sir Ceril Carnillean is a man", "npc:Is he now", "npc:And none of it",
-            "options", "choose:What do you mean?", "player:What do you mean?",
-            "npc:The Carnillean home", "npc:in this land", "npc:Hazeel and his", "npc:Zamorakians they", "npc:They have grown fat", "npc:about, and made",
-            "player:The politics", "npc:Well then friend", "npc:Join our cult", "options",
-            "choose:So what would I have to do?", "player:So what would I have to do?",
-            "npc:You must prove your loyalty", "npc:So what say you", "options", "choose:Ok, count me in.", "player:Ok, count me in.",
-            "npc:Excellent.", "npc:Here. Take this poison" })
-        t.ticks(3)
-        t.expect("quest.stage.clivet_decision.hazeel", t.quest.expect_stage("clivet_decision"))
-        t.expect("side.evilside", t.var.await_server("varp_torirs_hazeelcult_side", 1, 5))
-        t.exec("h.poison.have", t.inv.await, "poison", 1, 3)
-        t.exec("h.clivet.still_there", t.npc.await_present, "clivet_hazeel_cultist", 8, 3)
-        -- out of the cave by its stairs, back into the house, and down the kitchen ladder
-        t.exec("h.stairs.out1", t.player.click_loc, "hazeelcultstairs", 1)
-        t.ticks(3)
-        -- kitchen: carnillean_ladder_down 2570,3267 (east room) -> ^hazeelcult_basement_landing_coord
-        -- 0_39_151_48_31 = 2544,9695; carnillean_ladder_up 2544,9694 -> ^hazeelcult_kitchen_landing_coord
-        -- 0_40_51_11_3 = 2571,3267 (quest_hazeelcult.constant:44-51, quest_hazeelcult_locs.rs2:320-324)
-        enter_house("h.kitchen", "east")
+        talk("h.ceril.start", "sir_ceril_carnillean", START)
+        stage("started", ".cult")
+        go_room("h.trip1", "out")
+        cave_in("h.trip1")
+        talk("h.clivet", "clivet_hazeel_cultist", clivet_pages({ "options", "choose:Alright, I've made my decision.", "player:Alright, I've made my decision.", "npc:And?",
+            "options", "choose:I'll help you.", "player:I'll help you.", "npc:Good. Now, we are not the monsters", "player:Meaning?", "npc:You must prove your loyalty to our cause",
+            "options:Alright, how do I do it?|I need some time to think on this.", "choose:Alright, how do I do it?", "player:Alright, how do I do it?", "npc:I can already tell I was right about you.",
+            "npc:Here, take this poison", "objbox:Clivet gives you some poison.", "end" }))
+        stage("clivet_decision", ".cult")
+        bit("hazeelcult_clivet_location", 0)
+        t.exec("h.raft.refused.board", t.player.click_loc, "hazeelsewerraft", 1)
+        play("h.raft.refused", { "npc:Hey! I don't remember saying you could use that raft!", "end" })
+        cave_out("h.trip1")
+        enter_house("h.poison", "east")
         t.exec("h.ladder.down", t.player.climb, { loc = "carnillean_ladder_down", op = 1, op_name = "Climb-down",
             at = { 2570, 3267, 0 }, src = { 2570, 3268 }, dest = { 2544, 9695, 0 } })
         t.ticks(2)
-        local range = t.player.by_symbol("loc", "carnilleanrange")
-        t.check("h.range.found", range ~= nil, "carnilleanrange resolved")
-        t.exec("h.poison.pour", t.player.use_on, "poison", range)
-        t.exec("h.poison.pour.dialog", t.chat.play, { "mesbox:You pour the poison into the hot pot" })
-        t.ticks(2)
-        t.expect("quest.stage.poured_poison", t.quest.expect_stage("poured_poison"))
-        t.exec("h.poison.gone", t.inv.await, "poison", 0, 3)
-        t.exec("h.crate.search", t.player.click_loc, "carnilleancrate", 1)
-        t.exec("h.crate.dialog", t.chat.play, { "mesbox:You search the crate" })
-        t.exec("h.key.have", t.inv.await, "carnilleanchestkey", 1, 3)
+        t.exec("h.range.inspect", t.player.click_loc, "carnilleanrange", 1)
+        play("h.range.poison", { "mesbox:A pot of soup is bubbling away on the range.", "options:Yes.|No.", "choose:Yes.",
+            "objbox:You pour the poison into the pot and it dissolves into the soup.", "end" })
+        stage("poured_poison", ".cult")
+        bit("carnillean_dog_vis", 1)
         t.exec("h.ladder.up", t.player.climb, { loc = "carnillean_ladder_up", op = 1, op_name = "Climb-up",
-            at = { 2544, 9694, 0 }, src = { 2544, 9695 }, dest = { 2571, 3267, 0 } })
+            at = { 2544, 9694, 0 }, src = { 2544, 9695 }, dest = { 2570, 3268, 0 } })
         t.ticks(2)
-        go_room("h.poisonNews", "west")
+        go_room("h.trip2", "out")
+        cave_in("h.trip2")
+        talk("h.clivet.mark", "clivet_hazeel_cultist", { "player:I poisoned the food as requested, but it didn't quite go to plan.", "npc:Yes, we heard all about it", "player:So what now?",
+            "npc:I would like you to meet with our leader, Alomone.", "npc:However, be warned that reaching the hideout is impossible", "player:But how will I know how to set the valves?",
+            "npc:For that, you'll need this.", "objbox:Clivet gives you an amulet.", "npc:Going from left to right, turn each of the five sewer valves above", "end" })
+        bit("hazeelcult_given_amulet", 1)
+        cave_out("h.trip2")
+        valve("h", 1, "left", "right")
+        valve("h", 2, "left", "right")
+        valve("h", 3, "right", "left")
+        valve("h", 4, "left", "right")
+        valve("h", 5, "left", "right")
+        cave_in("h.trip3")
+        ride("h.raft.hideout", HIDEOUT, 2606, 9692)
+        t.exec("h.goto-alomone", t.player.goto_tile, 2607, 9678, 0)
+        talk("h.alomone", "alomone_hazeel_cultist", { "player:Hello there.", "npc:Well, well, well... we have a new recruit.", "player:That's right.", "npc:Well if all goes well",
+            "npc:Up to now, our attempts", "player:So you want me to find this scroll?", "npc:That is correct.", "player:You do?", "npc:Indeed. Their Butler Jones", "npc:Now, go with haste.", "end" })
+        stage("finished_side_task", ".cult")
+        bit("carnillean_dog_vis", 2)
+        ride("h.raft.return", BACK, 2567, 9680)
+        cave_out("h.trip3")
+        enter_house("h.scroll", "east")
+        t.exec("h.scroll.ladder.down", t.player.climb, { loc = "carnillean_ladder_down", op = 1, op_name = "Climb-down",
+            at = { 2570, 3267, 0 }, src = { 2570, 3268 }, dest = { 2544, 9695, 0 } })
         t.ticks(2)
-        t.exec("h.ceril.poison", t.player.talk_to, "sir_ceril_carnillean", 1)
-        t.exec("h.ceril.poison.dialog", t.chat.play, {
-            "player:Hello again.", "npc:Oh.. the inhumanity", "npc:thoughtless and careless", "player:Scruffy?", "npc:He's been with our family",
-            "player:Your DOG got poisoned", "player:That's not right.", "npc:I agree!", "player:Uh.... yeah" })
+        t.exec("h.crate", t.player.click_loc, "carnilleancrate", 1)
+        play("h.crate.key", { "objbox:You search the crate and find an old key hidden at the bottom.", "end" })
+        t.exec("h.scroll.ladder.up", t.player.climb, { loc = "carnillean_ladder_up", op = 1, op_name = "Climb-up",
+            at = { 2544, 9694, 0 }, src = { 2544, 9695 }, dest = { 2570, 3268, 0 } })
         t.ticks(2)
-        t.expect("quest.stage.poured_poison.ceril", t.quest.expect_stage("poured_poison"))
-        -- Clivet: mark of Hazeel
-        leave_house("h.caveTrip2")
-        t.exec("h.goto-cave2", t.player.goto_tile, 2587, 3237, 0)
-        t.exec("h.cave.enter2", t.player.click_loc, "hazeelcultcave", 1)
-        t.ticks(3)
-        t.exec("h.clivet.mark", t.player.talk_to, "clivet_hazeel_cultist", 1)
-        t.exec("h.clivet.mark.dialog", t.chat.play, {
-            "player:Hello.", "player:I poured the poison", "npc:Yes, we heard all about it", "player:Ok. So what's next?", "npc:Here. Wear this amulet",
-            "player:How does this amulet help", "npc:Hazeel in his wisdom", "npc:Each sewer valve", "npc:Starting from left to right", "npc:When you solve the sequence" })
-        t.exec("h.mark.have", t.inv.await, "mark_of_hazeel", 1, 3)
-        -- valves (mask 27)
-        t.exec("h.stairs.up", t.player.click_loc, "hazeelcultstairs", 1)
-        t.ticks(3)
-        local hvalves = { { "sewervalve1", 2562, 3249, "Turn right." }, { "sewervalve2", 2572, 3261, "Turn right." }, { "sewervalve3", 2585, 3247, "Turn left." },
-            { "sewervalve4", 2597, 3261, "Turn right." }, { "sewervalve5", 2611, 3244, "Turn right." } }
-        for _, v in ipairs(hvalves) do
-            t.exec("h.goto-" .. v[1], t.player.goto_tile, v[2], v[3], 0)
-            t.exec("h." .. v[1], t.player.click_loc, v[1], 1)
-            local dir = (v[4] == "Turn left.") and "left" or "right"
-            t.exec("h." .. v[1] .. ".dialog", t.chat.play, { "options", "choose:" .. v[4], "mesbox:You turn the large metal valve to the " .. dir })
-        end
-        t.expect("h.valves.mask", t.var.await_server("varp_torirs_hazeelcult_valves", 27, 5))
-        t.exec("h.goto-cave3", t.player.goto_tile, 2587, 3237, 0)
-        t.exec("h.cave.enter3", t.player.click_loc, "hazeelcultcave", 1)
-        t.ticks(3)
-        t.exec("h.raft.end", t.player.click_loc, "hazeelsewerraft", 1)
-        t.exec("h.raft.end.dialog", t.chat.play, { "mesbox:The raft washes up the sewer, past the islands" })
-        t.ticks(4)
-        t.exec("h.alomone.talk", t.player.talk_to, "alomone_hazeel_cultist_1op", 1)
-        t.exec("h.alomone.talk.dialog", t.chat.play, {
-            "player:Hi there.", "npc:Well well well", "npc:To accomplish this", "npc:Hazeel in his mighty cunning", "npc:The words to this powerful",
-            "npc:in their Butler Jones", "npc:Go back to the mansion" })
+        go_room("h.scroll", "hall")
+        t.exec("h.scroll.stairs", t.player.climb, { loc = "carnillean_stairs", op = 1, op_name = "Climb-up",
+            at = { 2568, 3268, 0 }, src = { 2569, 3271 }, dest = { 2569, 3267, 1 } })
         t.ticks(2)
-        t.expect("quest.stage.finished_side_task.hazeel", t.quest.expect_stage("finished_side_task"))
-        -- back by raft and the cave stairs, into the house: Jones stands in the hall (^hazeelcult_jones_coord 2568,3271)
-        t.exec("h.raft.return", t.player.click_loc, "hazeelsewerraft", 1)
-        t.exec("h.raft.return.dialog", t.chat.play, { "mesbox:The raft flows with the current back" })
+        door("h.scroll.bedroomDoor", UPDOOR, { 2571, 3268 }, { 2572, 3268 })
+        t.exec("h.wall.knock", t.player.click_loc, "carnilleanbookcase_knock", 1)
+        play("h.wall.push", { "mesbox:You knock on the wall. It sounds like there's a hollow space on the other side.", "options:Yes.|No.", "choose:Yes.", "end" })
         t.ticks(2)
-        t.exec("h.stairs.out2", t.player.click_loc, "hazeelcultstairs", 1)
-        t.ticks(3)
-        enter_house("h.jones", "hall")
-        t.ticks(2)
-        t.exec("h.jones.talk", t.player.talk_to, "butler_jones_hazeel_cultist", 1)
-        t.exec("h.jones.talk.dialog", t.chat.play, { "npc:Hello again friend", "player:", "npc:You don't have to pretend", "player:So do you have any idea", "npc:No idea I'm afraid", "player:And Sir Ceril", "npc:Ha!", "player:I'll keep on looking" })
-        t.ticks(2)
-        -- upstairs: the bedroom, the secret wall (Knock-at: ~check_axis carries the player across the north edge
-        -- of 2572,3270, quest_hazeelcult_locs.rs2:161-178), the ladder to level 2, the chest unlocked with the crate key
-        stairs_up("h.scroll.stairsUp")
-        bedroom_in("h.scroll.bedroomDoorIn")
-        t.exec("h.bookcase.knock", t.player.cross_trap, { loc = "carnilleanbookcase_knock", op = 1, op_name = "Knock-at",
-            at = { 2572, 3270, 1 }, src = { 2572, 3270 }, dest = { 2572, 3271 }, attempts = 1 })
-        t.ticks(2)
+        at("h.wall.through", 2572, 3271, 1)
         t.exec("h.ladder.f2", t.player.climb, { loc = "ladder", op = 1, op_name = "Climb-up",
             at = { 2573, 3271, 1 }, src = { 2572, 3271 }, dest = { 2572, 3271, 2 } })
         t.ticks(2)
-        local chest = t.player.by_symbol("loc", "carnilleanshutchest")
-        t.check("h.chest.found", chest ~= nil, "carnilleanshutchest resolved")
-        t.exec("h.chest.locked", t.player.click_loc, "carnilleanshutchest", 1)
-        t.exec("h.chest.unlock", t.player.use_on, "carnilleanchestkey", chest)
-        t.exec("h.chest.dialog", t.chat.play, { "mesbox:Inside the chest you find the Scroll of Hazeel" })
-        t.ticks(2)
-        t.expect("quest.stage.given_armour_or_scroll.hazeel", t.quest.expect_stage("given_armour_or_scroll"))
+        t.exec("h.chest", t.player.click_loc, "carnilleanshutchest", 1)
+        play("h.chest.scroll", { "objbox:You unlock the chest and find a scroll inside.", "end" })
+        stage("given_armour_or_scroll", ".cult")
         t.exec("h.scroll.have", t.inv.await, "hazeel_scroll", 1, 3)
-        -- down the ladder, back through the secret wall (south: p_teleport(loc_coord) 2572,3270), out of the
-        -- bedroom and down the stairs to Jones in the hall
-        t.exec("h.laddertop.f2", t.player.climb, { loc = "laddertop", op = 1, op_name = "Climb-down",
+        t.exec("h.laddertop", t.player.climb, { loc = "laddertop", op = 1, op_name = "Climb-down",
             at = { 2573, 3271, 2 }, src = { 2572, 3271 }, dest = { 2572, 3271, 1 } })
         t.ticks(2)
-        t.exec("h.bookcase.knockBack", t.player.cross_trap, { loc = "carnilleanbookcase_knock", op = 1, op_name = "Knock-at",
-            at = { 2572, 3270, 1 }, src = { 2572, 3271 }, dest = { 2572, 3270 }, attempts = 1 })
+        t.exec("h.wall.back", t.player.click_loc, "carnilleanbookcase_knock", 1)
         t.ticks(2)
-        bedroom_out("h.scroll.bedroomDoorOut")
-        stairs_down("h.scroll.stairsDown")
-        t.exec("h.jones.talk2", t.player.talk_to, "butler_jones_hazeel_cultist", 1)
-        t.exec("h.jones.talk2.dialog", t.chat.play, { "player:Hello Jones", "npc:Have you recovered", "player:I have it right here", "npc:Incredible", "npc:Quick, get it back" })
+        at("h.wall.out", 2572, 3270, 1)
+        door("h.scroll.bedroomDoorOut", UPDOOR, { 2572, 3268 }, { 2571, 3268 })
+        t.exec("h.scroll.stairsDown", t.player.climb, { loc = "carnillean_stairstop", op = 1, op_name = "Climb-down",
+            at = { 2568, 3268, 1 }, src = { 2568, 3267 }, dest = { 2568, 3271, 0 } })
         t.ticks(2)
-        -- back to Alomone by raft, the ritual
-        leave_house("h.caveTrip4")
-        t.exec("h.goto-cave4", t.player.goto_tile, 2587, 3237, 0)
-        t.exec("h.cave.enter4", t.player.click_loc, "hazeelcultcave", 1)
-        t.ticks(3)
-        t.exec("h.raft.end2", t.player.click_loc, "hazeelsewerraft", 1)
-        t.exec("h.raft.end2.dialog", t.chat.play, { "mesbox:The raft washes up the sewer, past the islands" })
-        t.ticks(10)
-        t.exec("h.goto-near-alomone", t.player.goto_tile, 2607, 9680, 0)
-        t.ticks(3)
-        local snap_r2, snap2 = t.skill.snapshot()
+        go_room("h.trip4", "out")
+        cave_in("h.trip4")
+        ride("h.raft.hideout2", HIDEOUT, 2606, 9692)
+        t.exec("h.goto-ritual", t.player.goto_tile, 2607, 9678, 0)
+        local _, snap2 = t.skill.snapshot()
         local _, coins_before = t.inv.count("coins")
-        t.exec("h.alomone.ritual", t.player.talk_to, "alomone_hazeel_cultist_1op", 1)
-        t.exec("h.alomone.ritual.dialog", t.chat.play, {
-            "player:Hi.", "npc:Have you brought me", "player:Yep. Got it", "npc:FINALLY", "mesbox:You hand Alomone", "npc:Yes... YES", "npc:Watch adventurer",
-            "npc:Lord Hazeel", "npc:Sentente", "mesbox:Alomone continues", "npc:Dintenta", "mesbox:As Alomone finishes" })
-        local rr, rd = t.await({ level = function() return t.chat.kind() ~= "none" end, note = "hazeel.reopen" }, 12)
-        t.step("h.hazeel.reopen", rr == "ok" and "PASS" or "FAIL", "await chat reopen after npc_add + p_delay(5) -> " .. tostring(rr) .. " " .. tostring(rd))
-        t.exec("h.alomone.ritual.dialog2", t.chat.play, {
-            "npc:My loyal followers", "npc:Soon this world",
-            "mesbox:Hazeel turns", "npc:Adventurer. I know", "npc:You may not be", "npc:Weak as I am", "npc:the riches", "player:I serve nobody", "npc:Your insolence", "npc:Although your true",
-            "mesbox:Hazeel gives you some coins", "npc:And now I must", "npc:to join my fellow", "mesbox:The cultists let out" })
+        local since2 = t.cutscene.mark()
+        talk("h.ritual", "alomone_hazeel_cultist", { "player:Hello, Alomone.", "npc:Have you brought the scroll of restoration?", "player:Yes, I have it right here.",
+            "npc:At long last!", "npc:Watch adventurer, and witness the glorious rebirth of Hazeel!" })
+        t.ticks(9)
+        play("h.ritual.words", { "npc:Sentente sillaberi junque dithmento!", "npc:Dintenta! Sententa! Retenta!" })
+        t.ticks(9)
+        play("h.ritual.hazeel", { "npc:My loyal followers, I have pride in you all.", "npc:Much time has passed", "npc:Adventurer, I know that your efforts were essential",
+            "npc:Now, I must leave you, loyal subjects", "npc:Rest assured, when my work is done, I will return to you." })
+        t.exec("h.ritual.cutscene", t.cutscene.await, "ritual", { since = since2, quiet = 60, expect = {
+            { op = "moveto", height = 900 }, { op = "lookat", height = 150 }, { op = "reset" } } })
         t.ticks(8)
-        t.expect("quest.stage.complete.hazeel", t.quest.expect_stage("complete"))
+        stage("complete", ".cult")
+        bit("hazeelcult_hazeel_cutscene", 1)
         t.exec("h.reward.coins", t.inv.await, "coins", coins_before + 2000, 4)
         t.expect("h.reward.thieving", t.skill.expect_gain("thieving", 1500, snap2))
-        end
         t.finish(0)
     end,
 }

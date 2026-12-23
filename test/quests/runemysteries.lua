@@ -1,28 +1,16 @@
--- Rune Mysteries -- driven from the quest's own scripts
--- (areas/lumbridge/scripts/duke_horacio.rs2, areas/wizard_tower/scripts/sedridor.rs2,
--- areas/varrock/scripts/aubury.rs2, quests/quest_runemysteries).
+-- Rune Mysteries as it was recorded (docs/rsprox-analysis/quests/rune_mysteries.md):
+-- RSProx index 4340 [13..335] (the Duke, Sedridor, the Varrock tablet) and 4341
+-- [36..135] (Aubury, the necklace of passage, Sedridor, the scroll and the menu
+-- under it). Every page is graded on its text. What the recorder did not choose is
+-- test/quests/_runemysteries_branches.lua.
 --
--- Door rule (docs/QUEST_ORCHESTRATOR.md, owner 2026-10-03; re-driven b65): a goto only hops
--- between open tiles outside. Every closed space is entered and left by its own door, stair
--- or ladder, on every visit (routes as b62 dragon.lua / b63 losttribe.lua / b64
--- entertheabyss.lua drive them):
---   * Lumbridge castle: the keep's front doorway is open map; the north spiral stairs
---     spiralstairsbottom_3 / spiralstairsmiddle 3204,3229 (+-1 level on the tile); the Duke's
---     room behind elfdoor 3207,3222,1 (room x >= 3208, maps/m50_50.jl2).
---   * Wizards' Tower: north door fai_wiztower_poor_door 3109,3167, the ladder room's door
---     fai_wiztower_poor_door 3107,3162, the ladder wizards_tower_laddertop 3104,3162 (maplink
---     src 3105,3162 -> 3104,9576, the basement is another map frame), Sedridor's room
---     (x 3096-3107 z 9566-9574) behind poordoor 3108,9570 (maps/m48_149.jl2); back up
---     wizards_tower_ladder 3103,9576.
---   * Aubury's rune shop: fai_varrock_poor_door 3253,3398 on its north wall (shop z >= 3399).
--- Overland hops (reach.py, doors closed, margins 30/80/160): castle courtyard 3222,3218 ->
--- tower island 3109,3169 REACH len=186; island -> Aubury's street 3253,3396 REACH len=441,
--- and back REACH len=441. The fixture's tile 3206,3233 walks to the stair foot 3205,3228
--- (REACH len=54), so the run has no starting goto at all.
+-- Doors (docs/QUEST_ORCHESTRATOR.md): every closed space is entered and left by its
+-- own door, stair or ladder. The hop from the castle to the tower island is overland.
 return {
     id = "runemysteries",
     fixture = "fresh_lumbridge.ini",
-    setup = {},
+    -- the recorder's own ways round: a Varrock tablet and a necklace of passage(4)
+    setup = { "::clearinv", "::give poh_tablet_varrockteleport 1", "::give necklace_of_passage_4 1" },
 
     run = function(t)
         t.quest.bind({
@@ -41,6 +29,19 @@ return {
             display = "Rune Mysteries",
             points = 1,
         })
+        t.ticks(3)
+        t.ticklog.start()
+
+        local function count(item)
+            local r, n = t.inv.count(item)
+            return r == "ok" and n or nil
+        end
+        local function bit(name, sym, want)
+            t.expect(name, t.var.expect("varbit_runemysteries_" .. sym, want))
+        end
+        local function held(name, item, want)
+            t.check(name, count(item) == want, item .. " " .. tostring(count(item)) .. " (want " .. want .. ")")
+        end
 
         -- ---------------------------------------------------------- crossings
         local function walk(name, points, level)
@@ -51,19 +52,20 @@ return {
                 near = { near_x, near_z }, far = { far_x, far_z }, far_ok = far_ok, far_desc = far_desc })
         end
 
-        -- Lumbridge castle: level 0 at the north stair foot <-> the Duke's room on level 1.
+        -- Lumbridge castle: the south stairs the recorder took ([13..58]) <-> the Duke's room.
         local function up_to_duke(tag)
             t.exec(tag .. ".stairsUp", t.player.climb, { loc = "spiralstairsbottom_3", op = 1, op_name = "Climb-up",
-                at = { 3204, 3229, 0 }, src = { 3205, 3228 }, dest = { 3205, 3228, 1 } })
+                at = { 3204, 3207, 0 }, src = { 3205, 3209 }, dest = { 3205, 3209, 1 }, slack = 0 })
+            walk(tag .. ".toDukeDoor", { { 3206, 3216 }, { 3207, 3221 } }, 1)
             door(tag .. ".dukeDoorIn", "elfdoor", "elfdooropen", 3207, 3222, 1, 3207, 3222, 3209, 3221,
                 function(tt) return tt.x >= 3208 and tt.level == 1 end, "in the Duke's room, x >= 3208")
         end
         local function down_from_duke(tag)
             door(tag .. ".dukeDoorOut", "elfdoor", "elfdooropen", 3207, 3222, 1, 3208, 3222, 3206, 3224,
                 function(tt) return tt.x <= 3207 and tt.level == 1 end, "out of the Duke's room, x <= 3207")
-            walk(tag .. ".toStairsTop", { { 3205, 3228 } }, 1)
+            walk(tag .. ".toStairsTop", { { 3206, 3216 }, { 3205, 3209 } }, 1)
             t.exec(tag .. ".stairsDown", t.player.climb, { loc = "spiralstairsmiddle", op = 3, op_name = "Climb-down",
-                at = { 3204, 3229, 1 }, dest = { 3205, 3228, 0 } })
+                at = { 3204, 3207, 1 }, dest = { 3206, 3208, 0 }, slack = 0 })
         end
 
         -- Wizards' Tower: the open island outside the north door (3109,3169) <-> Sedridor's room.
@@ -93,179 +95,179 @@ return {
             door(tag .. ".shopDoorIn", "fai_varrock_poor_door", "fai_varrock_poor_door_open", 3253, 3398, 0, 3253, 3397, 3253, 3400,
                 function(tt) return tt.z >= 3399 and tt.level == 0 end, "inside Aubury's shop, z >= 3399")
         end
-        local function out_of_aubury(tag)
-            door(tag .. ".shopDoorOut", "fai_varrock_poor_door", "fai_varrock_poor_door_open", 3253, 3398, 0, 3253, 3400, 3253, 3396,
-                function(tt) return tt.z <= 3397 and tt.level == 0 end, "on the street south of the shop, z <= 3397")
-        end
-
-        -- Start quest: talk to Duke Horacio. The fixture stands the player on open ground north of
-        -- the keep (3206,3233): walk in by the open front doorway to the north stair foot.
-        walk("toDuke.toStairs", { { 3211, 3231 }, { 3217, 3230 }, { 3220, 3226 }, { 3221, 3220 },
-            { 3215, 3219 }, { 3214, 3226 }, { 3207, 3227 }, { 3205, 3228 } })
+        -- ---------------------------------------------------------- Duke Horacio [13..58]
+        t.ticklog.mark("leg.duke")
+        t.exec("goto-hall", t.player.goto_tile, 3215, 3214, 0)
+        walk("toDuke.toStairs", { { 3208, 3211 }, { 3205, 3209 } })
         up_to_duke("toDuke")
         t.exec("talk-duke", t.player.talk_to, "duke_of_lumbridge")
-
-        -- Duke greeting + options
-        local drain1_result, drain1_detail = t.chat.drain({ stop_at = "options" })
-        t.check("drain-duke-greeting", drain1_result == "ok", drain1_detail)
-        t.exec("choose-quests-duke", t.chat.choose, "Have you any quests for me?")
-
-        -- Accept the quest: choose "Sure, no problem." -- duke_horacio.rs2
-        -- [label,duke_rune_mysteries_start] hands over the air talisman right
-        -- here (inv_add(inv, air_talisman, 1)) before %runemysteries even
-        -- moves to started, so it is already in the backpack by the time
-        -- drain3 below settles.
-        local drain2_result, drain2_detail = t.chat.drain({ stop_at = "options" })
-        t.check("drain-duke-offer", drain2_result == "ok", drain2_detail)
-        t.exec("choose-help", t.chat.choose, "Sure, no problem.")
-
-        -- Drain the acceptance dialogue
-        local drain3_result, drain3_detail = t.chat.drain({ stop_at = "none" })
-        t.check("drain-duke-accept", drain3_result == "ok", drain3_detail)
-
-        -- Verify the quest varp is in the right state -- the only stage
-        -- check needed here; quest.stage() alone (select(1,...) == "ok")
-        -- only proves the varp read succeeded and duplicates this row.
+        t.check("duke.head", t.chat.expect_head("duke_of_lumbridge"))
+        t.exec("duke.offer", t.chat.play, {
+            "npc:Greetings. Welcome to my castle.",
+            "options", "choose:Have you any quests for me?",
+            "player:Have you any quests for me?",
+            "npc:Well, I wouldn't describe it as a quest, but there is something I could use some help with.",
+            "player:What is it?",
+            "npc:We were recently sorting through some of the things stored down in the cellar, and we found this old talisman.",
+            "objbox:The Duke shows you a talisman.",
+            "npc:The Order of Wizards over at the Wizards' Tower have been on the hunt for magical artefacts recently. I wonder if this might be just the kind of thing they're after.",
+            "npc:Would you be willing to take it to them for me?",
+        })
+        t.check("duke.confirm", select(2, t.chat.options_title()) == "Start the Rune Mysteries quest?",
+            tostring(select(2, t.chat.options_title())))
+        t.exec("duke.yes", t.chat.play, { "options", "choose:Yes.", "player:Sure, no problem." })
+        t.expect("duke.started_line", t.msg.expect("You've started a new quest: "))
         t.exec("quest.stage.started", t.quest.expect_stage, "started")
-
-        -- Next: Go to Wizard Tower to get Air Talisman from Sedridor (head_wizard)
+        bit("duke.talisman_owed", "talisman", 0)
+        t.exec("duke.accept", t.chat.play, {
+            "npc:Thank you very much. You'll find the Wizards' Tower south west of here, across the bridge from Draynor Village. When you arrive, look for Sedridor. He is the Archmage of the wizards there.",
+            "objbox:The Duke hands you the talisman.", "end" })
+        bit("duke.talisman", "talisman", 1)
+        held("duke.held", "air_talisman", 1)
         down_from_duke("toSedridor")
-        walk("toSedridor.toCourtyard", { { 3207, 3227 }, { 3214, 3226 }, { 3215, 3219 }, { 3222, 3218 } })
-        -- overland: the castle courtyard -> the open island outside the tower's north door
+
+        -- ---------------------------------------------------------- Sedridor, the talisman [167..297]
+        t.ticklog.mark("leg.tower")
         t.exec("goto-wizard-tower", t.player.goto_tile, 3109, 3169, 0)
         down_to_sedridor("toSedridor")
+        t.ticklog.mark("leg.talisman")
         t.exec("talk-sedridor", t.player.talk_to, "head_wizard")
-
-        -- Drain the initial greeting and get options
-        local drain_sedridor_result, drain_sedridor_detail = t.chat.drain({ stop_at = "options" })
-        t.check("drain-sedridor-greeting", drain_sedridor_result == "ok", drain_sedridor_detail)
-
-        -- Choose "I'm looking for the head wizard."
-        t.exec("choose-head-wizard", t.chat.choose, "I'm looking for the head wizard.")
-
-        -- Continue the dialogue until we get options about the talisman
-        local drain_talisman_result, drain_talisman_detail = t.chat.drain({ stop_at = "options" })
-        t.check("drain-sedridor-talisman", drain_talisman_result == "ok", drain_talisman_detail)
-
-        -- Check we are carrying the air talisman the Duke gave us, with the
-        -- actual reading in the detail (not just a bare boolean) -- this is
-        -- what sedridor.rs2's [label,seridor_3] itself checks
-        -- (inv_total(inv, air_talisman) = 0) before it will accept the
-        -- talisman below.
-        local has_result, has_bool = t.inv.has("air_talisman")
-        local count_result, count_val = t.inv.count("air_talisman")
-        t.check("inv-has-talisman", has_result == "ok" and has_bool == true,
-            "inv.has(air_talisman) -> " .. tostring(has_result) .. " " .. tostring(has_bool)
-                .. " count=" .. tostring(count_val) .. "(" .. tostring(count_result) .. ")")
-
-        -- Choose to give the talisman (both options lead here eventually)
-        t.exec("choose-give-talisman", t.chat.choose, "Ok, here you are.")
-
-        -- Sedridor responds with excitement and gives us a package to deliver
-        local drain_package_result, drain_package_detail = t.chat.drain({ stop_at = "options" })
-        t.check("drain-sedridor-package", drain_package_result == "ok", drain_package_detail)
-
-        -- Accept to deliver the package
-        t.exec("choose-accept-package", t.chat.choose, "Yes, certainly.")
-
-        -- Drain the rest of the dialogue
-        local drain_package_delivery_result, drain_package_delivery_detail = t.chat.drain({ stop_at = "none" })
-        t.check("drain-package-delivery", drain_package_delivery_result == "ok", drain_package_delivery_detail)
-
-        -- Advance time to settle the dialogue
-        t.ticks(1)
-
-        -- Verify we have the package
+        t.exec("sedridor.greeting", t.chat.play, {
+            "npc:Welcome adventurer, to the world renowned Wizards' Tower, home to the Order of Wizards. We are the oldest and most prestigious group of wizards around. Now, how may I help you?",
+            "player:Are you Sedridor?",
+            "npc:Sedridor? What is it you want with him?",
+            "player:The Duke of Lumbridge sent me to find him. I have this talisman he found. He said Sedridor would be interested in it.",
+            "npc:Did he now? Well hand it over then, and we'll see what all the hubbub is about.",
+            "options", "choose:Okay, here you are.", "player:Okay, here you are.",
+        })
+        bit("sedridor.talisman_give", "talisman_give", 1)
+        t.exec("quest.stage.given-talisman", t.quest.expect_stage, "given_talisman")
+        held("sedridor.talisman_gone", "air_talisman", 0)
+        t.exec("sedridor.study", t.chat.play, {
+            "objbox:You hand the talisman to Sedridor.",
+            "npc:Hmm... Doesn't seem to be anything too special. Just a normal air talisman by the looks of things. Still, looks can be deceiving. Let me take a closer look...",
+            "objbox:Sedridor murmurs some sort of incantation and the talisman glows slightly.",
+            "npc:How interesting... It would appear I spoke too soon. There's more to this talisman than meets the eye. In fact, it may well be the last piece of the puzzle.",
+            "player:Puzzle?",
+            "npc:Indeed! The lost legacy of the first tower. This talisman may in fact be key to finding the forgotten essence mine!",
+            "player:First tower? Forgotten essence mine? What are you on about?",
+            "npc:Ah, my apologies, adventurer. Allow me to fill you in.",
+            "options", "choose:Actually, I'm not interested.", "player:Actually, I'm not interested.",
+            "npc:Oh... Well I guess the short of it is that this talisman could be key to helping us rediscover an important teleportation incantation.",
+            "npc:With it, we'll be able to access a hidden essence mine, our lost source of rune essence.",
+        })
+        bit("sedridor.backstory_before", "backstory", 0)
+        t.exec("sedridor.visit", t.chat.play, {
+            "npc:It is critical I share this discovery with my associate, Aubury, as soon as possible. He's not much of a wizard, but he's an expert on runecrafting, and his insight will be essential.",
+            "npc:Would you be willing to visit him for me? I would go myself, but I wish to study this talisman some more.",
+            "options", "choose:Yes, certainly.",
+        })
+        bit("sedridor.backstory", "backstory", 1)
+        t.exec("sedridor.yes", t.chat.play, { "player:Yes, certainly." })
         t.exec("quest.stage.received-package", t.quest.expect_stage, "received_package")
+        bit("sedridor.package_before", "package", 0)
+        t.exec("sedridor.package", t.chat.play, {
+            "npc:He runs a rune shop in the south east of Varrock. Please, take this package of research notes to him. If all goes well, the secrets of the essence mine may soon be ours once more!",
+            "objbox:Sedridor hands you a package.",
+            "npc:Best of luck, ",
+            "player:I don't remember telling you my name... How do you know it?",
+            "npc:Really now? I am the Archmage you know.", "end" })
+        bit("sedridor.package_bit", "package", 1)
+        bit("sedridor.knowname", "knowname", 1)
+        held("sedridor.package_held", "research_package", 1)
 
-        -- Now go to Varrock to find Aubury at the rune shop
-        up_from_sedridor("toAubury")
-        -- overland: the tower island -> the street south of Aubury's shop door
+        -- ---------------------------------------------------------- Aubury [331], 4341 [36..61]
+        t.ticklog.mark("leg.varrock")
+        t.exec("tablet.break", t.player.inv_op, "poh_tablet_varrockteleport", 2)
+        t.ticks(8)
+        local _, landed = t.world.tile()
+        t.check("tablet.landed", landed.z > 3415 and landed.z < 3435 and landed.x > 3205 and landed.x < 3220,
+            landed.x .. "," .. landed.z)
         t.exec("goto-aubury", t.player.goto_tile, 3253, 3396, 0)
         into_aubury("toAubury")
-
-        -- Find and talk to Aubury
+        t.ticklog.mark("leg.aubury")
         t.exec("talk-aubury", t.player.talk_to, "aubury")
-
-        -- Handle the dialogue with Aubury and give him the package
-        local drain_aubury_result, drain_aubury_detail = t.chat.drain({ stop_at = "options" })
-        t.check("drain-aubury-dialogue", drain_aubury_result == "ok", drain_aubury_detail)
-
-        -- Choose to give him the package
-        t.exec("choose-give-package", t.chat.choose, "I have been sent here with a package for you.")
-
-        -- Drain the rest of the dialogue
-        local drain_aubury_accept_result, drain_aubury_accept_detail = t.chat.drain({ stop_at = "none" })
-        t.check("drain-aubury-accept", drain_aubury_accept_result == "ok", drain_aubury_accept_detail)
-
-        -- Verify the quest stage changed to "given_package"
+        t.exec("aubury.package", t.chat.play, {
+            "npc:Do you want to buy some runes?",
+            "options", "choose:I've been sent here with a package for you.", "player:I've been sent here with a package for you.",
+            "npc:A package? From who?",
+            "player:From Sedridor at the Wizards' Tower.",
+            "npc:From Sedridor? But... surely, he can't have? Please, let me have it. It must be extremely important for him to have sent a stranger.",
+        })
         t.exec("quest.stage.given-package", t.quest.expect_stage, "given_package")
-
-        -- Talk to Aubury again to get the research notes back
-        t.exec("talk-aubury-notes", t.player.talk_to, "aubury")
-
-        -- Drain the dialogue where he gives us the notes
-        local drain_notes_result, drain_notes_detail = t.chat.drain({ stop_at = "none" })
-        t.check("drain-aubury-notes", drain_notes_result == "ok", drain_notes_detail)
-
-        -- Verify the quest stage changed to "received_notes"
+        held("aubury.package_gone", "research_package", 0)
+        t.exec("aubury.read", t.chat.play, {
+            "objbox:You hand the package to Aubury.",
+            "npc:Now, let's have a look...",
+            "objbox:Aubury goes through the package of research notes.",
+            "npc:This... this is incredible.",
+            "npc:My gratitude to you adventurer for bringing me these research notes. Thanks to you, I think we finally have it.",
+            "player:You mean the incantation?",
+            "npc:Well when we combine my own research with this latest discovery, I think we might just...",
+            "npc:No, no, I'm getting ahead of myself. The signs are promising, but let's not jump to any conclusions just yet.",
+        })
         t.exec("quest.stage.received-notes", t.quest.expect_stage, "received_notes")
+        bit("aubury.notes_before", "notes", 0)
+        t.exec("aubury.notes", t.chat.play, {
+            "npc:Here, take these notes back to Sedridor. They should hopefully give him everything he needs.",
+            "objbox:Aubury hands you some research notes.",
+            "npc:Before you leave, why not have a cup of tea?",
+            "options", "choose:I'd love a cup of tea.", "player:I'd love a cup of tea.", "end" })
+        t.expect("aubury.tea", t.msg.expect("Aubury hands you a cup of tea."))
+        bit("aubury.notes_bit", "notes", 1)
+        held("aubury.notes_held", "research_notes", 1)
 
-        -- Now return to Sedridor with the research notes
-        out_of_aubury("toSedridorFinal")
-        -- overland: Aubury's street -> the open island outside the tower's north door
-        t.exec("goto-sedridor-final", t.player.goto_tile, 3109, 3169, 0)
+        -- ---------------------------------------------------------- the notes, 4341 [90..135]
+        t.ticklog.mark("leg.passage")
+        t.exec("passage.rub", t.player.inv_op, "necklace_of_passage_4", 4, { subop = 1 })
+        t.expect("passage.line", t.msg.await("Your necklace of passage has three uses left.", 10))
+        t.ticks(2)
+        walk("toSedridorFinal.island", { { 3113, 3172 }, { 3109, 3169 } })
         down_to_sedridor("toSedridorFinal")
-        -- The talisman went to Sedridor at the first visit; the reward hands it back. Read the
-        -- count before the final talk so the reward row is a 0 -> 1 delta.
-        local pre_r, pre_n = t.inv.count("air_talisman")
-        t.check("reward.air_talisman.before", pre_r == "ok" and pre_n == 0,
-            "inv.count(air_talisman) before the notes -> " .. tostring(pre_r) .. " " .. tostring(pre_n) .. " (want 0)")
+        held("reward.air_talisman.before", "air_talisman", 0)
+        local _, xp = t.skill.snapshot()
+        t.ticklog.mark("leg.notes")
         t.exec("talk-sedridor-final", t.player.talk_to, "head_wizard")
-
-        -- Complete the quest dialogue -- sedridor.rs2 [label,head_wizard_notes]
-        -- ends "You hand the head wizard the research notes. He hands you
-        -- back the Air Talisman.", deletes research_notes, re-adds
-        -- air_talisman, and queues rune_mysteries_complete.
-        local drain_complete_result, drain_complete_detail = t.chat.drain({ stop_at = "none" })
-        t.check("drain-quest-completion", drain_complete_result == "ok", drain_complete_detail)
-
-        -- Completion is asynchronous: the queued completion (varp write,
-        -- quest_complete_rewards, reward scroll mount) lands a couple of
-        -- ticks after the mesbox that triggers it, not the instant the
-        -- drain call returns.
+        t.exec("notes.hand", t.chat.play, {
+            "npc:How goes your quest? Have you delivered my research to Aubury yet?",
+            "player:Yes, I have. He gave me some notes to give to you.",
+            "npc:Wonderful! Let's have a look then.",
+        })
+        bit("notes.given", "notes_given", 1)
+        held("notes.gone", "research_notes", 0)
+        t.exec("notes.read", t.chat.play, {
+            "objbox:You hand the notes to Sedridor.",
+            "npc:Alright, let's see what Aubury has for us...",
+            "npc:Yes, this is it! The lost incantation!",
+            "player:So you'll be able to access that essence mine now?",
+            "npc:That's right! Because of you, our order finally has a proper source of rune essence again! Thank you, friend.",
+            "npc:If you ever want to access the essence mine yourself, just let me know. It's the least I can do.",
+            "npc:I will also share the incantation with others, including Aubury. When I do, I'll let them know that you are to be given unlimited access to the mine.",
+            "npc:Oh, and you can have this air talisman back as well. I have no further need of it, and I'm sure you will find it useful.",
+            "npc:In case you didn't know, the talisman can be used to craft air runes. Just take it to the Air Altar south of Falador along with some rune essence.",
+            "npc:Don't worry if you can't find the altar. The talisman can guide you there. You may find talismans for other altars as well while adventuring. They'll let you craft other types of rune.",
+            "player:Great! Thanks!",
+        })
+        t.exec("quest.stage.not_yet", t.quest.expect_stage, "received_notes")
+        t.exec("notes.pleasure", t.chat.play, { "npc:My pleasure!" })
+        t.expect("complete.line", t.msg.expect("Congratulations, you've completed a quest: "))
         t.ticks(3)
 
-        -- What the reward scroll itself advertises, read BEFORE
-        -- quest.expect_complete() closes it -- quest_runemysteries.rs2's own
-        -- [queue,rune_mysteries_complete] documents both halves of the
-        -- reward: ~quest_complete_rewards(quest_runemysteries,
-        -- "500 Runecraft XP|An Air Talisman|Rune Essence Mine Access", air_talisman):
-        -- the scroll since 3 November 2026 (the wiki's reward scroll, uploaded
-        -- 2026-11-22). Assert those literal strings, not a number read back.
-        local rewards_result, rewards_detail = t.scroll.rewards()
-        local rewards_lines = (rewards_result == "ok" and type(rewards_detail) == "table"
-                and type(rewards_detail.lines) == "table")
-            and table.concat(rewards_detail.lines, " | ") or tostring(rewards_detail)
-        local has_essence_line = rewards_result == "ok"
-            and string.find(rewards_lines, "Rune Essence Mine Access", 1, true) ~= nil
-            and string.find(rewards_lines, "500 Runecraft XP", 1, true) ~= nil
-        local has_talisman_line = rewards_result == "ok"
-            and string.find(rewards_lines, "An Air Talisman", 1, true) ~= nil
-        t.check("reward.scroll_lines", has_essence_line and has_talisman_line,
-            "scroll.rewards -> " .. tostring(rewards_result) .. " lines=[" .. rewards_lines .. "]")
-
-        -- The committed state: varp at ^runemysteries_complete, the reward
-        -- scroll's title, +1 quest point, and the journal entry. Writes its
-        -- own four rows (quest.varp_complete, quest.scroll_title,
-        -- quest.points, quest.journal) and closes the reward scroll.
+        -- The recorded scroll ([130]) with the later game's xp line under the point.
+        local rr, rd = t.scroll.rewards()
+        local lines = (rr == "ok" and type(rd) == "table" and type(rd.lines) == "table")
+            and table.concat(rd.lines, "|") or tostring(rd)
+        t.check("reward.scroll_lines",
+            lines:find("1 Quest Point|500 Runecraft XP|An Air Talisman|Rune Essence Mine Access", 1, true) ~= nil,
+            tostring(rr) .. " " .. lines)
         t.quest.expect_complete()
 
-        -- The other half of the documented reward -- the Air talisman
-        -- sedridor.rs2 hands back in the same mesbox that queued
-        -- completion -- asserted as the literal item/count the quest
-        -- documents, not a value read back from the scroll.
+        -- [132]: the talk goes on as the scroll closes.
+        t.ticks(2)
+        t.exec("afterScroll", t.chat.play, {
+            "options", "choose:I'd better get going.", "player:I'd better get going.", "end" })
         t.exec("reward.air_talisman", t.inv.expect_has, "air_talisman", 1)
+        t.expect("reward.runecraft_xp", t.skill.expect_gain("runecraft", 500, xp))
 
         t.finish(0)
     end,

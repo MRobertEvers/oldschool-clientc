@@ -283,6 +283,23 @@ return {
         local ex, ez = copy_tile(3020, 5188)
         t.exec("leaveHopelessRoom", t.player.click_loc, "soul_bane_hwall_void_exit", 1, { at = { ex, ez } })
         scene("leaveHopelessRoom.scene", "varbit_soulbane_prog", 10, 160)
+        -- Rows of the tick log from this leg on, (docs/rsprox-analysis/quests/soulsbane.md section 14).
+        local _, leg_marks = t.ticklog.rows({ kind = "mark" })
+        local leg_serial = leg_marks[#leg_marks].serial
+        -- Each kind is read once, on a tick of its own: the driver has an
+        -- instruction budget per tick.
+        local read = {}
+        local function log(kind, keep)
+            if read[kind] == nil then
+                t.ticks(1)
+                local _, rows = t.ticklog.rows({ kind = kind, since = leg_serial })
+                read[kind] = rows or {}
+            end
+            local all = read[kind]
+            local out = {}
+            for _, r in ipairs(all) do if keep(r) then out[#out + 1] = r end end
+            return out
+        end
         t.expect("quest.stage.tolna_entered", t.quest.expect_stage("tolna_entered"))
         tile_in_square("leaveHopelessRoom.tile", 2971, 5212, 1)
         local heads = { "soulbane_final_tolna1", "soulbane_final_tolna2", "soulbane_final_tolna3" }
@@ -327,6 +344,90 @@ return {
             t.check("killHeads" .. h .. ".bit", bit == 1, heads[which] .. " dead bit " .. head_bits[which] .. "=" .. tostring(bit))
         end
         margin_row("killHeads.margin", tolna, "Tolna's three heads")
+        t.ticks(4)
+        -- The fight against 4430 [3353]..[3579], from the tick log.
+        do
+            local EAST, SOUTH, NORTH, HUMAN = 1075, 1076, 1077, 1057
+            local spawns = log("npc_spawn", function(r) return r.type == EAST end)
+            local start = spawns[#spawns].tick
+            local function on(kind, npc, c)
+                local ticks = {}
+                for _, r in ipairs(log(kind, function(r) return r.tick >= start and r.type == npc and (c == nil or (r.seq or r.spotanim) == c) end)) do
+                    ticks[#ticks + 1] = r.tick
+                end
+                return ticks
+            end
+            -- Every gap between two attacks; "6" when all are 6.
+            local function gaps(ticks)
+                local seen, out = {}, {}
+                for i = 2, #ticks do
+                    local g = ticks[i] - ticks[i - 1]
+                    if not seen[g] then seen[g] = true; out[#out + 1] = tostring(g) end
+                end
+                return table.concat(out, ",")
+            end
+            local px = {}
+            for _, r in ipairs(log("player_tile", function() return true end)) do px[r.tick] = r.x % 64 end
+            local swing, spit = 3829, 639
+            local east, north, south = on("npc_spotanim", EAST, spit), on("npc_anim", NORTH, swing), on("npc_anim", SOUTH, swing)
+            t.check("heads.east.spits", #east > 3 and gaps(east) == "6" and #on("npc_anim", EAST, swing) == 0,
+                #east .. " spits, gaps " .. gaps(east) .. " (4430: 6), swings " .. #on("npc_anim", EAST, swing) .. " (none)")
+            t.check("heads.north.swings", #north > 5 and gaps(north) == "1", #north .. " swings, gaps " .. gaps(north) .. " (4430: 1)")
+            t.check("heads.south.swings", #south > 1 and gaps(south) == "8", #south .. " swings, gaps " .. gaps(south) .. " (4430: 8)")
+            -- [3354], [3358], [3363]: the east head at once, the north one when
+            -- he is within 11 (npcs act before he moves), the south one never
+            -- opens with a spit; the north head's first swing 5 after its spit.
+            local nspit = on("npc_spotanim", NORTH, spit)
+            local first = nspit[1] or 0
+            local near, before = 39 - (px[first - 1] or 0), 39 - (px[first - 2] or 0)
+            t.check("heads.hunt", east[1] == start + 1 and near <= 11 and before > 11,
+                "east spat at +" .. tostring(east[1] - start) .. "; north at " .. near .. " tiles, quiet at " .. before)
+            t.check("heads.open", #nspit == 1 and north[1] == first + 5 and #on("npc_spotanim", SOUTH, spit) == 0,
+                "north spits " .. #nspit .. ", first swing +" .. tostring((north[1] or 0) - first) .. "; south spits " .. #on("npc_spotanim", SOUTH, spit))
+            -- [3354]'s spit never lands; fireblast_hit is the accurate ones'.
+            local slot = spawns[#spawns].slot
+            local early = log("hit_player", function(r) return r.npc_slot == slot and r.tick == start + 6 end)
+            local blasts = log("sound", function(r) return r.tick >= start and r.sound == 156 end)
+            t.check("heads.spit.first", #early == 0, "splats of the first spit " .. #early)
+            t.check("heads.spit.sound", #blasts < #east, #blasts .. " fireblast_hit for " .. (#east + #nspit) .. " spits (4430: 7 of 14)")
+            -- [3428], [3504]: neckdeath, its sound and the dead bit on one tick,
+            -- gone at +2. [3575]: the last fades, gone at +4 as Tolna wakes.
+            local plain, fades, detail = 0, 0, ""
+            local woke = on("npc_spawn", HUMAN)[1]
+            for _, n in ipairs({ EAST, SOUTH, NORTH }) do
+                local fade = on("npc_anim", n, 3834)[1]
+                local d = fade or on("npc_anim", n, 3833)[1] or 0
+                local free = on("npc_free", n)[1] or 0
+                local function heard(id) return #log("sound", function(r) return r.tick == d and r.sound == id end) end
+                if fade then
+                    if free == d + 4 and woke == d + 4 and heard(1773) == 1 and heard(1783) == 0 then fades = fades + 1 end
+                elseif free == d + 2 and heard(1783) == 1 then
+                    plain = plain + 1
+                end
+                detail = detail .. n .. (fade and " fades" or " dies") .. ", gone +" .. (free - d) .. "; "
+            end
+            -- snail_spit is the north head's accurate swings only (127 of 141),
+            -- bane_tolna_spit every one.
+            local hits = log("sound", function(r) return r.tick >= start and r.sound == 790 end)
+            local overs = log("sound", function(r) return r.tick >= start and r.sound == 1784 end)
+            t.check("heads.north.sounds", #hits < #north and #hits > 0 and #overs == #north,
+                #hits .. " snail_spit, " .. #overs .. " bane_tolna_spit for " .. #north .. " swings")
+            t.check("heads.deaths", plain == 2 and fades == 1, detail .. "Tolna wakes")
+            -- Only the north head poisons: once it is dead the poison only wears
+            -- off, a write every 30 ticks, with no write between putting it back.
+            local gone, last, rose = on("npc_anim", NORTH, 3833)[1] or on("npc_anim", NORTH, 3834)[1], nil, 0
+            for _, r in ipairs(log("varp", function(r) return r.label == "varp_poison" and r.tick > gone + 1 end)) do
+                if last and r.tick - last < 25 then rose = rose + 1 end
+                last = r.tick
+            end
+            t.check("heads.poison", rose == 0, "poison raised " .. rose .. " times after the north head's death")
+            -- [3338]..[3345]: the scene's walk, a tile a tick.
+            local fastest = 0
+            for tick = start - 25, start - 4 do
+                if px[tick] and px[tick - 1] then fastest = math.max(fastest, math.abs(px[tick] - px[tick - 1])) end
+            end
+            t.check("leaveHopelessRoom.walks", fastest == 1, "fastest step in the scene " .. fastest)
+        end
         t.expect("quest.stage.tolna_human", t.quest.expect_stage("tolna_human"))
         -- [3579] Tolna wakes; [3586]..[3597] the reunion, then the surface.
         t.exec("talkToTolna.present", t.npc.await_present, "soulbane_tolna", 30, 20)
@@ -352,6 +453,9 @@ return {
         t.exec("reward.defence", t.skill.expect_gain, "defence", 500, snap2)
         t.exec("reward.hitpoints", t.skill.expect_gain, "hitpoints", 500, snap2)
         t.quest.expect_complete()
+        -- [3619]: quest_complete_1.
+        read.jingle = nil
+        t.check("reward.jingle", #log("jingle", function(r) return r.jingle == 152 end) == 1, "jingle 152 (4430 [3619])")
         t.finish(0)
     end,
 }

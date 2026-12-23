@@ -361,7 +361,7 @@ return {
         -- manholeopen is forceapproach=23 (all.loc): the player climbs from its west side, and
         -- p_telejump(movecoord(coord, 0, 0, 6400)) lands him straight below that tile.
         t.exec("goDownManhole", t.player.cross_trap, { loc = "manholeopen", op_name = "Climb-down",
-            at = { 3237, 3458, 0 }, src = { 3236, 3458 }, dest = { 3236, 9858 } })
+            at = { 3237, 3458, 0 }, src = { 3236, 3458 }, dest = { 3237, 9858 } }) -- RSProx index 4375 [514]
 
         -- pickupSecondKey: north through the sewer to the key at the drain pipe.
         t.exec("pickupSecondKey.walk", t.player.walk_route, { { 3236, 9862 }, { 3231, 9865 }, { 3229, 9871 },

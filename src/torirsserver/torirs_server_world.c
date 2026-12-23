@@ -4710,6 +4710,13 @@ npc_spawn(
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
         if( npc->active || npc->pending_free )
             continue;
+        /* Dead and due back: `ToriRSServer_CombatRespawnTick` stands this same
+         * struct up again, so the slot is taken. Handing it out lost the npc for
+         * good when it was a map spawn: `g_static_realised` still says it stands,
+         * so `world_static_npcs_sync` never put it back (Hazeel Cult's Alomone,
+         * dead at 484 and due at 534, his slot taken at 518). */
+        if( npc->def && npc->respawn_tick >= 0 )
+            continue;
         /*
          * Unfile the previous occupant before taking its slot — torirs_server_zone.h
          * asks the pool allocators to do exactly this, and this is the pool

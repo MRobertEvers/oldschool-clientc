@@ -91,14 +91,6 @@ return {
                 "tile " .. tile_text(dr, deck) .. " (want the deck " .. x .. "," .. z .. ",1), coins "
                     .. tostring(coins_before) .. " -> " .. tostring(coins) .. " (want -30)")
         end
-        local function sail_wait(name)
-            local r, d = t.await({
-                level = function() return t.chat.kind() == "mesbox" end,
-                note = name .. ": the arrival mesbox after p_delay(2) + telejump",
-            }, 15)
-            t.step(name .. ".sail", r == "ok" and "PASS" or "FAIL",
-                "await(chat.kind() == mesbox) -> " .. tostring(r) .. " " .. tostring(d))
-        end
         -- The Port Sarim -> Musa Point passenger ship (~quick_sail, RSProx index 4378 [92..100]):
         -- both lines on the paying tick, the teleport five ticks later onto the quay at level 0,
         -- no arrival mesbox.
@@ -119,21 +111,20 @@ return {
                 "tile " .. tile_text(qr, quay) .. " (want the quay " .. x .. "," .. z .. ",0), coins "
                     .. tostring(coins_before) .. " -> " .. tostring(coins) .. " (want -30)")
         end
-        -- Ardougne -> Brimhaven: captain_barnaby (ardougne_east_thin.rs2, legends.lua).
+        -- Ardougne -> Brimhaven: captain_barnaby (captain_barnaby_ferry.rs2, RSProx index 4458 [255..257]).
         local function barnaby_to_brimhaven(name)
             t.exec("goto-" .. name .. ".barnaby", t.player.goto_tile, 2678, 3275, 0)
             local c0 = coins_now()
             t.exec(name .. ".barnaby", t.player.talk_to, "captain_barnaby", 1)
             t.exec(name .. ".barnaby-dialog", t.chat.play, {
-                "npc:Do you want to go on a trip to Brimhaven?",
-                "npc:The trip will cost you 30 coins.",
+                "npc:Hello there. Would you like to travel somewhere? I can take you to Rimmington or Brimhaven for 30 coins.",
                 "options",
-                "choose:Yes please.",
-                "player:Yes please.",
+                "choose:I'd like to go to Brimhaven.",
+                "player:I'd like to go to Brimhaven.",
             })
-            t.expect(name .. ".barnaby.paid", t.msg.expect("pay the 30 coins and board the ship"))
-            sail_wait(name .. ".barnaby")
-            t.exec(name .. ".barnaby.arrive", t.chat.play, { "mesbox:The ship arrives at Brimhaven." })
+            t.expect(name .. ".barnaby.paid", t.msg.expect("You pay Captain Barnaby 30 coins."))
+            t.ticks(5)
+            t.expect(name .. ".barnaby.sails", t.msg.expect("You board the ship and sail to Brimhaven."))
             deck_check(name .. ".barnaby.onDeck", 2775, 3234, c0)
             t.exec(name .. ".disembark", t.player.climb, { loc = "ardougneshipplank_off", op_name = "Cross",
                 at = { 2774, 3234, 1 }, dest = { 2772, 3234, 0 }, slack = 2 })

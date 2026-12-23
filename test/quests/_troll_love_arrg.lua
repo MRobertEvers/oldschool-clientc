@@ -32,6 +32,7 @@ return {
         "::setlevel prayer 99",
         "::give rune_scimitar 1",
         "::give elemental_shield 1",
+        "::setvar varbit_elemental_workshop_finished 1", -- worn only after the quest
         "::give amulet_of_glory_4 1",
         "::give leather_gloves 1",
         "::give dragon_scimitar 1",

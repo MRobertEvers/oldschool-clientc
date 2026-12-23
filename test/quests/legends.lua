@@ -25,27 +25,21 @@
 -- Setup's 120 coins pay four fares (legs 1, 4, 7, 9); 20 air and 4 of the 6 law runes pay four
 -- Camelot Teleports (legs 4, 7, 9, 10), the other 2 law runes are the marked wall's S-M-E-L-L.
 
--- A paid sailing Ardougne -> Brimhaven (ardougne_east_thin.rs2 captain_barnaby, as totem.lua), then the
+-- A paid sailing Ardougne -> Brimhaven (captain_barnaby_ferry.rs2, RSProx index 4458 [255..257]), then the
 -- gangplank ashore. No state is kept: every leg passes its own t.
 local function legends_barnaby_to_brimhaven(t, name)
     t.exec("goto-" .. name .. ".barnaby", t.player.goto_tile, 2678, 3275, 0)
     local _, coins_before = t.inv.count("coins")
     t.exec(name .. ".barnaby", t.player.talk_to, "captain_barnaby", 1)
     t.exec(name .. ".barnaby-dialog", t.chat.play, {
-        "npc:Do you want to go on a trip to Brimhaven?",
-        "npc:The trip will cost you 30 coins.",
+        "npc:Hello there. Would you like to travel somewhere? I can take you to Rimmington or Brimhaven for 30 coins.",
         "options",
-        "choose:Yes please.",
-        "player:Yes please.",
+        "choose:I'd like to go to Brimhaven.",
+        "player:I'd like to go to Brimhaven.",
     })
-    t.expect(name .. ".barnaby.paid", t.msg.expect("pay the 30 coins and board the ship"))
-    local r, d = t.await({
-        level = function() return t.chat.kind() == "mesbox" end,
-        note = name .. ": the arrival mesbox after p_delay(2) + telejump",
-    }, 15)
-    t.step(name .. ".barnaby.sail", r == "ok" and "PASS" or "FAIL",
-        "await(chat.kind() == mesbox) -> " .. tostring(r) .. " " .. tostring(d))
-    t.exec(name .. ".barnaby.arrive", t.chat.play, { "mesbox:The ship arrives at Brimhaven." })
+    t.expect(name .. ".barnaby.paid", t.msg.expect("You pay Captain Barnaby 30 coins."))
+    t.ticks(5)
+    t.expect(name .. ".barnaby.sails", t.msg.expect("You board the ship and sail to Brimhaven."))
     local dr, deck = t.world.tile()
     local _, coins_after = t.inv.count("coins")
     t.check(name .. ".barnaby.onDeck", dr == "ok" and deck.level == 1 and math.abs(deck.x - 2775) <= 2

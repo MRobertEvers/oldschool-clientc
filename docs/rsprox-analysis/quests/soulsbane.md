@@ -148,30 +148,19 @@ Bridge-room exit: fade, lock [3302] in a copy of 46_81 level 1 at (2971,5212,1);
 three heads; song 565 + jingle `a_monster_a_soul_s_bane` (184). Each Brana page is his
 overhead line and the page (shock1 ×4, neu1 after), the next a tick after the click; Tolna's
 voice in plain mesboxes; after "...tried so hard to find you!" the player walks to
-(2979,5212) under "Lies!" / "Ah, we have a visitor!", says "Your father isn't lying." aloud and
+(2979,5212) under "Lies!" / "Ah, we have a visitor!" (a tile a tick, [3338]..[3345]; ours ran it,
+and "Lies!" came a tick early: fixed 2026-12-23 with `p_runblock`), says "Your father isn't lying." aloud and
 on a page; "Hah!…" then the fight copy: stage 10, `final_seencut` 1, Brana behind at
 (2969,5210), multiway on. Fixed: "Sorry **but** your mother and I..." (no comma), "...tried
 so hard…" (the wiki dropped the dots), the pages' overheads, the walk, the room copy.
 
 ## 10. The heads, Tolna and the reunion ([3354]..[3597])
 
-Heads launch `soulbane_tolna_travel` (640) from their centre (endtime = 95 + 5×tiles: 175/16,
-150/11, 145/10), launch spotanim 639 h210, impact 641 + block seq on endtime,
-`sound_area creeper_spit` at the head, `fireblast_hit` at the target; melee `neckattack`
-adjacent; poison. They never move (config now `defaultmode=none`). Rates ([3354]..[3575], all
-three beside the player): the east head (tolna1) only spits, every 6 ticks, adjacent or not
-(17 spits); the south head (tolna2) swings every 8 (synth `bane_tolna_attack`); the north head
-(tolna3) swings EVERY tick, 140 in a row (`sound_area bane_tolna_spit` + synth `snail_spit`).
-Out of reach: tolna1 spat from 15 tiles at [3354], tolna3 once at [3358] and swung 5 ticks
-later. Poisoned at 5 on [3363], the first melee tick. Ours: `[ai_opplayer2]` per head in
-soulsbane_tolna.rs2 (spit when not orthogonally beside, the melee heads every 5 [unverified]),
-`moverestrict=nomove`, hunt/reach/leash 16, `poison_severity` 5 on tolna2/3 [fitted]; the
-scene's actor heads `npc_sethuntmode(-1)` (with hunt 16 they spat through the scene). Was: the
-cache rates 6/8/20, melee only, reach 1, walking to the player. The last head plays
-`neckdeathfade` + synth `bane_tolna_final_death`, stage 11 on its death; four ticks later
-Tolna (2984,5211) wakes (`wake_up`). His talk (moods: quiz1/neu1/quiz2/neu2, Brana's
-pages from afar) ends with stage 12, both pres varbits, "You've returned to the entrance.",
-the player at (3309,3452) with no fade, multiway off.
+The fight is section 14. All three heads dead, stage 11 goes out on the last one's death
+([3575]); four ticks later it is gone and Tolna (2984,5211) wakes (`wake_up`, [3579]). His talk
+(moods: quiz1/neu1/quiz2/neu2, Brana's pages from afar) ends with stage 12, both pres varbits,
+"You've returned to the entrance.", the player at (3309,3452) with no fade, multiway off
+([3598]).
 
 ## 11. The hand-in ([3609]..[3625])
 
@@ -193,10 +182,105 @@ the paragraphs stage 12 shows; their current lines and the completed journal are
 
 Sounds from the wire (`attack_sound`/`defend_sound`/`death_sound`; the generated block's
 `null`s deleted): unicorn 876/878/877, bear 297/299/298, rat –/705/704, goblin –/464/463,
-reaper 1778/1780/1779, creepers 381/383/382, hopeless –/494/493, heads 1782/1785/1783.
-Heads: `defaultmode=none`, `wanderrange=0` (4430: never a step).
+reaper 1778/1780/1779, creepers 381/383/382, hopeless –/494/493, heads 1782 (south) and 790 (north, accurate swings)/1785/1783 (1773 for the
+last to die). Heads: `defaultmode=none`, `wanderrange=0` (4430: never a step); the rest of their
+records is in section 14.
+
+## 14. The boss: Tolna's three heads ([3352]..[3579], audited 2026-12-23)
+
+4430 is the only session on the index (4,757 indexed) with npcs 1075..1077, and none has the
+Rag and Bone Man heads (16909..16911). Every count below is that one fight: Defence 1, Ranged 1,
+amulet of glory, rune scimitar, Kharedst's memoirs; Protect from Missiles [3362]..[3366], from
+Melee [3367]..[3582] except [3444], [3445], [3447]..[3450].
+
+The wiki has two ids the wrong way round: 1075 stands EAST (2986,5211), 1076 SOUTH (2983,5209),
+1077 NORTH (2983,5213). Its styles then agree with the cache's `param_26` (4 / 1 slash / 0 stab).
+
+**"Swings every tick" is an attack.** The north head's 141 `neckattack`s ([3363]..[3503]) line up
+with a splat on the player each, except the last (below). Splats expected from the swings and
+the spit landings equal the splats sent on 225 of 226 ticks.
+
+### Attacks
+
+| attack | recorded | ours before | ours now | verdict |
+|---|---|---|---|---|
+| **East: spit** | 13, every 6 ticks, 15 tiles off or beside; **no sequence**; launch 639 h210; 640 from the centre, 51 to 95+5×tiles, angle 16, progress 64, 210/124 | the same, but playing `neckattack` | no sequence | fixed |
+| spit landing | impact 641 + block seq on endtime; splat at +3 (105), +4 (145), +5 (150) = endtime / 30 | same | same | matched |
+| spit thrown at [3354], before the scene lets go ([3356]) | shown, never splats | splatted | `$lands = false` | fixed (one sample) |
+| `fireblast_hit` (156) at the player, delay endtime / 30 | with 7 of 14 spits, the only damaging one among them | every spit | on an accurate roll | fixed |
+| spit damage | 11 landings not prayed against: one 1, ten 0; 2 under Protect from Missiles: 0 | Ranged 1: max 1 | unchanged | matched, small sample (below) |
+| **North: swing** | 141, every tick; 1784 over it 141/141 | every tick | same | matched |
+| `snail_spit` (790) | 127 of 141 (90%); the 14 without all drew 0 | every swing | accurate swings only | fixed |
+| swing damage | not under Protect from Melee, n = 10: 0, 0, 0, 0, 2, 3, 3, 3, 3, 5; under it 130, all 0 | slash, max 5 | **stab**, max 5 | style fixed; max matched (n = 10) |
+| **North: spit** | one, [3358], at 10 tiles; no other to [3362]; swung at [3363] | a spit, then 5 | same | matched; the 5 is now measured, not a guess: a shorter delay spits again by [3362], a longer one misses the swing at [3363] |
+| **South: swing** | 27, every 8 ticks, synth 1782 27/27; 26 under Protect from Melee and 1 under Missiles, all 0 | every 8 | same | matched; **its damage is unrecorded** (max 5 is the wiki's and the formula's) |
+| **South: spit** | never: it took its target at [3358] and did nothing to [3362], 10..2 tiles off | spat at once, then every 5 | held until 8 ticks without reaching the player, then every 8 | the opening fixed; the later spit is *unverified* (the wiki gives it Ranged) |
+
+[3393]'s 1 was logged by `rsprox_player_hits.py` against the north head's swing. It is the spit of
+[3390]: none of the 130 swings got through the prayer.
+
+**Accuracy.** Read as accurate-hit sounds, the two sounds give both rates, and the formulas give
+the same from Defence 1 and +3: north 90% recorded, 91% computed (Attack 42); spits 50% recorded,
+53% computed for Ranged 1. The cache's `stat5` and the wiki say Ranged 20: that lands 84% (7 or
+fewer of 14: 0.4%) for up to 3, so `ranged=1` stays. Ours at Defence 1, three scratch fights:
+`snail_spit` 109 of 119 swings, `fireblast_hit` 15 of 37 spits, east max 1 (8 of 33), north 1..5.
+
+### Poison
+
+| R | ours before | ours now |
+|---|---|---|
+| "You have been poisoned!", varp 102 = 5 on the first swings ([3363]) | severity 5 on south and north | north only |
+| each time it wears to 4 the next tick puts it back to 5 ([3394], [3424], [3454], [3484]), with every swing prayed to 0: an ACCURATE swing poisons, not a damaging one | same (`~npc_poison_player` follows the roll) | same |
+| after the north head's death ([3504]) it only wears off, 4, 3, 2, through 8 south swings ([3515]..[3571]) | south re-poisoned | `poison_severity` off tolna2 |
+| 1 every 30 ticks, 7 splats | same | same |
+
+The east head's record never had a severity. Whether its spit poisons is not decidable: the
+north head was alive for every one of them.
+
+### Hunting, facing, npc info
+
+| R | ours before | ours now |
+|---|---|---|
+| east faces and spits a tick after the room's copy ([3354]), 15 tiles off | same | same (`huntrange` 16; recorded only as 15 or more) |
+| south and north first face him at [3358] (10 tiles; not at 12 the tick before), and in the scene at [3339] (11; not at 12 the tick before) | 16: all three attacked together | `huntrange` 11 |
+| in the scene the heads hold that face to the end ([3303] east, [3339] the others) and never attack | east faced, then reset a tick later; the others never | `playerface` on those ticks |
+| a face block again each tick the angle changes ([3359]..[3364]); the east head sends one only, the path being straight west of it | engine rule, same | same |
+| never a step; `neckparry` on the player's swing, his splat on the tick after; the north head never shows one, its own swing takes the tick | same | same |
+
+`npc_block_inventory.py --match soulbane_final_tolna`: kinds recorded and never sent 0.
+`rsprox_hit_causes.py`: no splat on either side without a cause, no heals.
+
+### Deaths
+
+Recorded order: east ([3428]), north ([3504]), south ([3575]); any order is allowed.
+
+| R | ours before | ours now |
+|---|---|---|
+| the tick after the killing splat: `neckdeath`, synth 1783, face reset, ops 0, **the dead bit** | the bit two ticks late, on the despawn | `death_delay=0`: the same tick |
+| gone 2 ticks on | same | same |
+| the last: `neckdeathfade` and synth 1773 only, with stage 11; no reset, no ops block; it goes on turning to the player ([3576]..[3578]) | `neckdeath` + 1783, then `neckdeathfade` + 1773 as it was deleted: the fade never showed | the fade and 1773 on the death tick |
+| gone 4 ticks on, the tick Tolna is added | gone at +2, Tolna at +5 | +4 and +4 |
+
+The engine's death step hides the menu and drops the face before the script runs, so for the last
+head ours sends both back in the same tick's block (ops 31, face player), where Jagex sends none.
+
+### Room, music, numbers
+
+- Multiway goes on at [3356], as the scene lets go, and off at [3598]. Our heads carry
+  `forcemulti`, so the fight is multi; the icon is in Open.
+- Song 147 and jingle 266 at [3353], song 565 at [3354]: matched. 565 again at [3429], 75 ticks on;
+  ours re-sends it after 77.
+- The completion jingle is 152 (`quest_complete_1`, [3619]); ours played 153. Fixed with a row in
+  `~quest_complete_jingle_recorded`.
+- `constant_provenance.py soulsbane.constant`: nothing SEASONAL (4430 is a normal world). The boss
+  has no constants there; its numbers are in soulsbane_tolna.rs2 with their ticks.
+
+Test: `heads.*`, `leaveHopelessRoom.walks` and `reward.jingle` in `test/quests/soulsbane.lua`, read
+from the tick log. Green under three names on private packs: qa 178/178, kx 175/175, zm 178/178.
 
 ## Verification
+
+The first port's run (2026-10-29); section 14 has the current one.
 
 Scriptrun (`torirsserver --scriptrun test/quests/soulsbane.lua --fixture fresh_lumbridge.ini`,
 private script and server packs): **138 of 139 rows**, stage 0 → 13 through every scene; the
@@ -226,14 +310,22 @@ Wire audit, our tick log against `rsprox_tells.py 4430 --from 931 --to 3625` by 
   | anger monsters, fear reapers | melee, max 5 | config melee (unchanged; matched) |
   | hopeless form changes (monst3→2→1) | `[transformation]` a tick after the killing hit, no seq ([2635]→[2636]); `lessdeath` only at the 5 real deaths | `death_anim,null` + `death_delay=0` on monst3/monst2 (was: `lessdeath` at every change, its 20000-cycle last frame outliving the change: forms 2 and 1 drew sunk out of sight) |
 
-- **The boss (Tolna's heads)**: a separate Opus audit (owner rule: Opus for boss fights only)
-  is running; its section goes below.
-- The last head plays its config `bane_tolna_death` as well as `bane_tolna_final_death`
-  (Jagex: only the latter).
+- **The boss, what 4430 cannot decide** (a second recording of the fight would): the south head's
+  damage unprayed, and whether it ever spits at a player who stays out of reach (ours: after 8
+  ticks); whether the east head's spit poisons; the maxima beyond n = 10 swings and 11 spits; that
+  whichever head dies last is the one that fades (recorded once, the south one).
+- **Engine: a dying npc's last swing.** On the tick of its killing splat the north head still swung
+  ([3503]: `neckattack`, 1784, the player's block) with no splat. Ours skips the turn of an npc at 0
+  hitpoints. One sample; other npcs' deaths in other sessions would settle it.
+- **Engine: area sounds out of range.** 4430 sends the first spit's `creeper_spit` (range 10) to a
+  player 15 tiles off ([3354]); ours does not send it. The range says it is not heard either way.
+- **The multiway icon in the copies.** 4605 is 0 in every copy from [938] to [3355]. Ours shows it in
+  all of them: a copy is multiway unless its square is in `maps/instance_singleway.csv`. Listing
+  47_81 and 48_81 would also make the rooms' fights single-way, which was not checked here; 46_81
+  cannot be listed, since the zone sync would then switch the icon off during this fight.
 - Engine: an inventory change made in the tick the inventory side panel is closed never
   reaches our client (the rage weapon at the fear lock); ours clears it three ticks early, on
   the fade.
-- The completion's jingle is the shared proc's 153; 4430 plays 152 (`quest_complete_1`).
 - Rat and goblin attack sounds: none heard in 4430.
 - Re-entry mid-quest (rope after stage 2), logout inside a copy, the false doors, the rope
   up, the small voids, Brana's own op, Launa at stages 2..11: *unverified* (no recording).

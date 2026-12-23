@@ -314,6 +314,8 @@ selftest_quest_cook(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
 
         inv_set(player, 0, bucket, 1);
         selftest_op_loc(srv, SS_TRIGGER_OPLOC1, fat_cow, -1, loc_slot);
+        /* The milk lands on O+2 (cooks_assistant.md, 3162 [11609..11611]). */
+        selftest_tick(srv);
         selftest_tick(srv);
         SELFTEST_CHECK(cook_selftest_inv_total(player, milk) == 1,
                        "canonical fat_cow Milk should grant bucket_milk, got %d",

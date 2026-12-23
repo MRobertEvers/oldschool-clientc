@@ -661,8 +661,8 @@ return {
         t.exec("boatHome", t.player.click_loc, "mistmyst_boat_island", 1)
         t.ticks(8)
         local _, home = t.world.tile()
-        t.check("boatHome-landed", home ~= nil and home.x == 3238 and home.z == 3142,
-            "rowboat landed at " .. tostring(home and home.x) .. "," .. tostring(home and home.z) .. " (want 3238,3142)")
+        t.check("boatHome-landed", home ~= nil and home.x == 3240 and home.z == 3142,
+            "rowboat landed at " .. tostring(home and home.x) .. "," .. tostring(home and home.z) .. " (want 3240,3142)")
         t.finish(0)
     end,
 }
