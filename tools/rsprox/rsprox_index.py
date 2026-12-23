@@ -46,6 +46,7 @@ import fcntl
 import gzip
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -301,6 +302,37 @@ def fetch_bin(session):
     return path
 
 
+# RSProx 1.0.8 renamed prots (upstream's "Prot standardization"). Every tool here, and every
+# transcript cached before it, uses the older headings, and a tool that looks for
+# "[player_info]" finds nothing without an error. So new transcripts are written with the old
+# names. Derived 2026-12-23 by transcribing 39 cached sessions of revisions 223..243 again.
+# loc_add_change_v4 was v2 in most of the old rev 242+ transcripts and v3 in a few.
+OLD_HEADINGS = {
+    "player_info_v2": "player_info", "sound_area_v2": "sound_area",
+    "map_projanim_v4": "map_projanim_v1", "map_projanim_v5": "map_projanim_v2",
+    "loc_add_change_v2": "loc_add_change_v1", "loc_add_change_v3": "loc_add_change_v2",
+    "loc_add_change_v4": "loc_add_change_v2",
+    "obj_add_v3": "obj_add", "obj_del_v3": "obj_del", "obj_count_v2": "obj_count",
+    "if_setevents": "if_setevents_v1", "cam_lookat": "cam_lookat_v1", "cam_moveto": "cam_moveto_v1",
+    "examine_loc": "oploc6", "examine_npc": "opnpc6", "examine_obj_v2": "opobj6",
+    "oploct_v2": "oploct", "oploct_v3": "oploct_v2", "opnpct_v2": "opnpct", "opobjt_v2": "opobjt",
+    "opobj3": "opobj3_v1", "update_stockmarket_slot": "update_stockmarket_slot_v1",
+    "update_tradingpost": "update_tradingpost_v1",
+    **{"%s%d" % (op, n): "%s%d_v1" % (op, n) for op in ("oploc", "opnpc") for n in range(1, 6)},
+}
+HEADING = re.compile(r"^(\s+\[)(%s)(\])" % "|".join(sorted(OLD_HEADINGS, key=len, reverse=True)), re.M)
+
+
+def old_headings(path):
+    """Rewrites a fresh transcript with the headings the tools read (OLD_HEADINGS)."""
+    with open(path, encoding="utf-8", errors="surrogateescape", newline="") as handle:
+        text = handle.read()
+    text = HEADING.sub(lambda m: m.group(1) + OLD_HEADINGS[m.group(2)] + m.group(3), text)
+    with open(path + ".tmp", "w", encoding="utf-8", errors="surrogateescape", newline="") as handle:
+        handle.write(text)
+    os.replace(path + ".tmp", path)
+
+
 def get(name, all_players, raw, bas, force, wire=False):
     index_id = resolve(name)
     session = call("/api/sessions/%d" % index_id)
@@ -332,6 +364,7 @@ def get(name, all_players, raw, bas, force, wire=False):
                 tail = handle.readlines()[-15:]
             sys.exit("transcribing session %d failed (exit %d), log %s:\n%s" % (
                 index_id, done.returncode, log, "".join(tail)))
+        old_headings(transcript)
     return transcript
 
 
