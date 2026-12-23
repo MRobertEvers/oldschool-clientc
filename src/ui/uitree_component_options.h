@@ -90,7 +90,18 @@ UITree_MenuTargetBase(
     struct UITree const* tree,
     int component);
 
-/** Does the node have an `option` or any op text? Two loads: the run's mask. */
+/**
+ * Does the node carry the text of a menu row: an op, or an `option` that makes
+ * one? Reads only the run's masks.
+ *
+ * `option` is two different fields. On an IF1 component it is the button's
+ * label, a row by itself. On an IF3 one it is the opbase, which only names the
+ * TARGET of an op row or of the target verb's: alone it makes no row (osclient
+ * 239 Statics.method5229). Jagex's buff bar relies on that. Its listeners are
+ * unseen texts the size of the canvas, each keeping its uses left in its
+ * opbase ("1", "<col=ff0000>0</col>") for a script to read back. An `option`
+ * with an option_action is a revconfig's own row on either kind.
+ */
 bool
 UITree_MenuHasOpText(
     struct UITree const* tree,

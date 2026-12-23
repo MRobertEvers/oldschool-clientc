@@ -13,6 +13,7 @@
 #include "test_harness.h"
 #include "ui/uitree_layout.h"
 #include "ui/uitree_minimenu.h"
+#include "ui/uitree_input.h"
 #include "world.h"
 #include "world/wev.h"
 #include "world_pickset.h"
@@ -131,6 +132,57 @@ test_dat1_continue_is_not_a_numbered_op(void)
     }
     TEST_ASSERT(found, "the RESUME_PAUSEBUTTON row was found");
     UITree_Free(tree);
+}
+
+/*
+ * buff_bar:buff_listeners: unseen IF3 texts over the whole canvas, each keeping
+ * a counter in its opbase. A right-click anywhere in a replay of index 4413
+ * opened "1 / 0 / Cancel" and had no "Walk here". The same text on an IF1
+ * component is a button's label, and an opbase beside a target verb is a spell.
+ */
+static void
+test_if3_opbase_alone_is_no_row(void)
+{
+    for( int kind = 0; kind < 3; kind++ )
+    {
+        bool const if3 = kind != 1;
+        bool const verb = kind == 2;
+        struct UITree* tree = UITree_New(4);
+        struct UITreeBehavior behavior = { 0 };
+        struct UITreeNodeSpec spec = { 0 };
+        struct RS_MinimenuBuildCtx ctx = { .tree = tree };
+        struct UIMinimenu menu;
+        int node;
+
+        spec.type = UIELEM_RS_TEXT;
+        spec.component_id = (651 << 16) | 44725;
+        spec.width = 200;
+        spec.height = 100;
+        spec.behavior = &behavior;
+        spec.u.rs_text.text = "";
+        UITree_StringSetC(&spec.menu_options.option, "<col=ff0000>0</col>");
+        if( verb )
+            UITree_StringSetC(&spec.menu_options.target_verb, "Cast");
+        node = UITree_Push(tree, -1, &spec);
+        TEST_ASSERT(node >= 0, "opbase fixture pushed");
+        UITree_CompSetIf3(tree, node, if3);
+        UITree_LayoutResolve(tree, 0, 0, 200, 100);
+        RS_Minimenu_Build(&ctx, 10, 10, &menu);
+
+        if( kind == 0 )
+        {
+            TEST_ASSERT(menu_index_of(&menu, "0</col>") < 0, "an IF3 opbase alone builds no row");
+            TEST_ASSERT(!UITree_MenuHasOpText(tree, node), "an IF3 opbase alone is no op text");
+            TEST_ASSERT(
+                UITree_ComponentIsPassThrough(tree, node, NULL),
+                "an IF3 text with only an opbase lets the click through to the world");
+        }
+        else if( kind == 1 )
+            TEST_ASSERT(menu_index_of(&menu, "0</col>") >= 0, "an IF1 option is still the button's row");
+        else
+            TEST_ASSERT(UITree_MenuHasOpText(tree, node), "an opbase beside a target verb is still a target");
+        UITree_Free(tree);
+    }
 }
 
 static void
@@ -2026,6 +2078,7 @@ main(void)
     test_hull_menu_mask_and_dedup();
     test_widget_target_priority_default();
     test_dat2_stacking_behaviour_is_not_boolean();
+    test_if3_opbase_alone_is_no_row();
     test_if3_continue_uses_resume();
     test_dat1_continue_is_not_a_numbered_op();
     test_if3_item_uses_only_scripted_ops();

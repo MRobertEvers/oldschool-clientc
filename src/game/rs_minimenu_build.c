@@ -1056,7 +1056,10 @@ add_component_rows(
             return menu->option_count - before;
     }
 
-    if( opts->option.len != 0 )
+    /* An IF1 button's `option` is its label. An IF3 component's is the opbase,
+     * which suffixes the op and target rows above and is no row of its own
+     * (see UITree_MenuHasOpText). */
+    if( opts->option.len != 0 && (!UITree_CompIf3(tree, node) || opts->option_action != 0) )
         label = opts->option.text;
     else if( UITree_CompButtonType(tree, node) == REVCONFIG_BUTTON_TYPE_CLOSE )
         label = "Close";

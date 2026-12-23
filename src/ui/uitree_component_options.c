@@ -474,15 +474,24 @@ UITree_MenuHasOpText(
     struct UITree const* tree,
     int component)
 {
+    uint32_t const op_bits = ((1u << MENU_TEXT_VERB) - 1u) & ~(1u << MENU_TEXT_OPTION);
     uint8_t const* run;
     uint16_t text_mask;
+    uint16_t action_mask;
     size_t len;
 
     run = menu_run(tree, component, &len);
     if( !run )
         return false;
     memcpy(&text_mask, run, 2);
-    return (text_mask & ((1u << MENU_TEXT_VERB) - 1u)) != 0;
+    if( text_mask & op_bits )
+        return true;
+    if( !(text_mask & (1u << MENU_TEXT_OPTION)) )
+        return false;
+    if( !UITree_CompIf3(tree, component) )
+        return true;
+    memcpy(&action_mask, run + 2, 2);
+    return (text_mask & (1u << MENU_TEXT_VERB)) != 0 || (action_mask & 1u) != 0;
 }
 
 int
