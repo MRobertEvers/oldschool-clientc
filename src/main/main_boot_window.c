@@ -482,17 +482,20 @@ MainBoot_Audio(struct MainHost* host)
      * sound card, or a headless CI box, keeps running silently rather than
      * refusing to start, which is the same courtesy the renderer gets.
      *
-     * A headless run (SDL's dummy video driver) runs with audio off: it
-     * never opens a device, so a harness that forgot SDL_AUDIODRIVER=dummy
-     * does not play the game through the speakers, and it does not pay to
-     * decode and mix into nothing. TORIRS_HEADLESS_AUDIO=1 opens the device
-     * anyway (a headless audio proof: TORIRS_SIM_SOUND, TORIRS_AUDIO_WAV). */
+     * A headless run (SDL's dummy video driver, or a window kept hidden by
+     * TORIRS_WINDOW_HIDDEN) runs with audio off: it never opens a device, so
+     * a harness that forgot SDL_AUDIODRIVER=dummy does not play the game
+     * through the speakers, and it does not pay to decode and mix into
+     * nothing. TORIRS_HEADLESS_AUDIO=1 opens the device anyway (a headless
+     * audio proof: TORIRS_SIM_SOUND, TORIRS_AUDIO_WAV). */
     host->audio = PlatformAudio_New();
     bool audio_off = false;
     {
         char const* video = getenv("SDL_VIDEODRIVER");
         char const* force = getenv("TORIRS_HEADLESS_AUDIO");
-        audio_off = (video && strcmp(video, "dummy") == 0) &&
+        char const* hidden = getenv("TORIRS_WINDOW_HIDDEN");
+        audio_off = ((video && strcmp(video, "dummy") == 0) ||
+                     (hidden && hidden[0] && hidden[0] != '0')) &&
                     !(force && strcmp(force, "1") == 0);
     }
     if( audio_off )
