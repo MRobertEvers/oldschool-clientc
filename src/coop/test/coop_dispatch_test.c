@@ -23,7 +23,7 @@ run(
     int urgent)
 {
     CoopDispatch_FromOwner(dispatch,
-        (struct CoopMsg){ .type = COOP_MSG_RUN, .id = id, .kind = kind, .arg = urgent, .parcel = number((uint32_t)id) });
+        (struct CoopMsg){ .type = COOP_MSG_RUN, .id = id, .kind = kind, .urgent = urgent, .parcel = number((uint32_t)id) });
 }
 
 static void

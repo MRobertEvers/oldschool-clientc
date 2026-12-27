@@ -9,6 +9,7 @@ enum
     SUM,
     PARTS,
     FAILS,
+    NEEDS,
     KINDS,
 };
 
@@ -61,10 +62,27 @@ fails_step(struct CoopSealed* self)
     return COOP_STEP_FAIL;
 }
 
+/* Cannot go on without key 7. */
+static enum CoopStep
+needs_step(struct CoopSealed* self)
+{
+    int* const asked = self->state;
+
+    if( !*asked )
+    {
+        *asked = 1;
+        CoopSealed_Ask(self, 7);
+        CoopSealed_Ask(self, 8);
+        return COOP_STEP_WAIT;
+    }
+    return self->answers[0].status == COOP_OK ? COOP_STEP_DONE : COOP_STEP_FAIL;
+}
+
 static struct CoopSealedKind const k_kinds[KINDS] = {
     [SUM] = { .name = "sum", .state_bytes = sizeof(struct SumState), .rounds_max = 1, .step = sum_step, .drop = sum_drop },
     [PARTS] = { .name = "parts", .state_bytes = sizeof(int), .step = parts_step },
     [FAILS] = { .name = "fails", .step = fails_step },
+    [NEEDS] = { .name = "needs", .state_bytes = sizeof(int), .rounds_max = 1, .step = needs_step },
 };
 
 static void
@@ -147,6 +165,22 @@ main(void)
     CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, 5));
     CHECK(CoopPort_Take(&loop.out, &msg) && msg.last && msg.status == COOP_FAILED && !msg.parcel, "a failure is said");
     control(&loop, COOP_MSG_CANCEL, 99);
+
+    /* What it waits for becomes urgent with it, and is said once more. */
+    start(&loop, 7, NEEDS, 0);
+    CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, 7));
+    CHECK(CoopPort_Take(&loop.out, &msg) && msg.arg == 2 && !msg.urgent, "asked for");
+    CoopParcel_Free(msg.parcel);
+    answer(&loop, 8, COOP_OK);
+    control(&loop, COOP_MSG_URGENT, 7);
+    CHECK(CoopPort_Take(&loop.out, &msg) && msg.type == COOP_MSG_ASK && msg.arg == 1 && msg.urgent &&
+              *COOP_PARCEL_READ_ROOT(msg.parcel, uint64_t) == 7,
+        "the one not here yet, urgently");
+    CoopParcel_Free(msg.parcel);
+    answer(&loop, 7, COOP_NOT_RESIDENT);
+    CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, 7));
+    CHECK(CoopPort_Take(&loop.out, &msg) && msg.last && msg.status == COOP_NOT_RESIDENT,
+        "a task that lacks what is not here has not failed");
 
     /* One left in the middle, one waiting. */
     CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, 3));

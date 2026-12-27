@@ -93,6 +93,14 @@ CoopLoop_Find(
     int owner,
     int id);
 
+/* The first key that `run` waits for from its `*at`-th ask on, and `*at` past
+ * it. 0: there is none. */
+int
+CoopLoop_NextMissing(
+    struct CoopRun const* run,
+    int* at,
+    uint64_t* key);
+
 /* One unit of `run`, which is ready. It may be gone when this returns. */
 void
 CoopLoop_Step(

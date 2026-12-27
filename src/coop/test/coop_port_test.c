@@ -16,7 +16,7 @@ main(void)
     /* It never empties while it moves 100,000 through. */
     for( int i = 0; i < 100000; i++ )
     {
-        CoopPort_Put(&port, (struct CoopMsg){ .type = COOP_MSG_FETCH, .arg = put++ });
+        CoopPort_Put(&port, (struct CoopMsg){ .type = COOP_MSG_FORGET, .arg = put++ });
         if( i % 1000 < 950 )
             wrong += !CoopPort_Take(&port, &msg) || msg.arg != taken++;
     }

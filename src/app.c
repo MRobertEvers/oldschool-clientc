@@ -2890,8 +2890,8 @@ App_Shutdown(struct App* app)
         if( st.worker > 0 || ToriTelemetry_Level(TORI_TELEM_SRC_TASKWORKER) > 0 )
             fprintf(stderr,
                 "coop: %d sealed task(s) here, %d on the worker, %d run again; %d urgent message(s); %d ask(s) for "
-                "%d key(s)\n",
-                st.here, st.worker, st.run_again, st.urgent_sent, st.asks, st.keys);
+                "%d key(s), %d archive(s) read\n",
+                st.here, st.worker, st.run_again, st.urgent_sent, st.asks, st.keys, st.reads);
     }
     CoopBridge_Free(app->coop);
     app->coop = NULL;

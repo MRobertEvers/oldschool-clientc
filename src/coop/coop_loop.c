@@ -109,8 +109,40 @@ show_answers(struct CoopRun* run)
     run->sealed.answer_count = run->pinned_count;
 }
 
+static void
+send_for(
+    struct CoopLoop* loop,
+    uint64_t const* keys,
+    int count,
+    int urgent)
+{
+    struct CoopLayout layout = { 0 };
+    CoopOffset const at = CoopLayout_Add(&layout, (size_t)count * sizeof(keys[0]));
+    struct CoopParcel* const parcel = CoopParcel_New(&layout);
+
+    CoopParcel_Write(parcel, at, keys, (size_t)count * sizeof(keys[0]));
+    CoopPort_Put(&loop->out,
+        (struct CoopMsg){ .type = COOP_MSG_ASK, .arg = count, .urgent = urgent, .parcel = parcel });
+}
+
+/* `run` is urgent now, and so is what it still waits for. */
+static void
+hurry(
+    struct CoopLoop* loop,
+    struct CoopRun* run)
+{
+    uint64_t keys[COOP_ASKS_MAX];
+    int count = 0;
+    int at = 0;
+
+    while( CoopLoop_NextMissing(run, &at, &keys[count]) )
+        count++;
+    if( count > 0 )
+        send_for(loop, keys, count, 1);
+}
+
 /* Everything the step named: pinned, and what nobody asked for yet sent for in
- * one message. The answers it had are let go after, so a key asked twice in a
+ * one message; an urgent run names what others asked for too. The answers it had are let go after, so a key asked twice in a
  * row is not fetched twice. */
 static void
 ask(
@@ -129,7 +161,7 @@ ask(
         int fetch;
 
         pinned[i] = CoopArchive_Pin(&loop->archive, sealed->asks[i], &fetch);
-        if( fetch )
+        if( fetch || (run->urgent && !pinned[i]->here) )
             missing[missing_count++] = sealed->asks[i];
     }
     let_go(loop, run);
@@ -154,14 +186,9 @@ ask(
     make_unready(loop, run);
     if( missing_count > 0 )
     {
-        struct CoopLayout layout = { 0 };
-        CoopOffset const at = CoopLayout_Add(&layout, (size_t)missing_count * sizeof(missing[0]));
-        struct CoopParcel* const keys = CoopParcel_New(&layout);
-
-        CoopParcel_Write(keys, at, missing, (size_t)missing_count * sizeof(missing[0]));
         loop->asks_sent++;
         loop->keys_asked += missing_count;
-        CoopPort_Put(&loop->out, (struct CoopMsg){ .type = COOP_MSG_ASK, .arg = missing_count, .parcel = keys });
+        send_for(loop, missing, missing_count, run->urgent);
     }
 }
 
@@ -182,7 +209,7 @@ start(
     run->id = msg->id;
     run->run = msg->run;
     run->kind = msg->kind;
-    run->urgent = msg->arg ? 1 : 0;
+    run->urgent = msg->urgent;
     run->in = msg->parcel;
     run->sealed.in = msg->parcel;
     if( loop->kinds[run->kind].state_bytes > 0u )
@@ -276,6 +303,7 @@ CoopLoop_Take(
         run->urgent = 1;
         if( ready )
             make_ready(loop, run);
+        hurry(loop, run);
     }
 }
 
@@ -315,6 +343,37 @@ CoopLoop_Find(
     return CoopIdMap_Get(&loop->runs, run_id(owner, id));
 }
 
+int
+CoopLoop_NextMissing(
+    struct CoopRun const* run,
+    int* at,
+    uint64_t* key)
+{
+    assert(run);
+    assert(at);
+    assert(key);
+    while( run->unanswered > 0 && *at < run->pinned_count )
+    {
+        struct CoopArchiveEntry const* const entry = run->pinned[(*at)++];
+
+        if( entry->here )
+            continue;
+        *key = entry->key;
+        return 1;
+    }
+    return 0;
+}
+
+/* A task that could not go on without bytes that are not here has not failed. */
+static enum CoopStatus
+failure(struct CoopSealed const* sealed)
+{
+    for( int i = 0; i < sealed->answer_count; i++ )
+        if( sealed->answers[i].status == COOP_NOT_RESIDENT )
+            return COOP_NOT_RESIDENT;
+    return COOP_FAILED;
+}
+
 void
 CoopLoop_Step(
     struct CoopLoop* loop,
@@ -340,7 +399,7 @@ CoopLoop_Step(
         .kind = run->kind,
         .part = run->parts,
         .last = step == COOP_STEP_DONE || step == COOP_STEP_FAIL,
-        .status = step == COOP_STEP_FAIL ? COOP_FAILED : COOP_OK,
+        .status = step == COOP_STEP_FAIL ? failure(sealed) : COOP_OK,
         .parcel = sealed->emit };
     sealed->emit = NULL;
     if( part.last || part.parcel )

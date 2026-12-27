@@ -9,7 +9,7 @@
  *
  *   owner's desk --RUN,URGENT,CANCEL--> dispatch --> a loop, here or carried
  *   a loop --PART--> dispatch --> the owner's desk
- *   a loop --ASK--> store --FETCH--> `fetches` ... CoopStore_Arrive --> loops
+ *   a loop --ASK--> store ... CoopStore_NextRead, CoopStore_Arrive --> loops
  *
  * Uses: carrier, desk, dispatch, loop, store, and what they use.
  */
@@ -52,8 +52,8 @@ CoopHub_AddDesk(
     struct CoopHub* hub,
     struct CoopDesk* desk);
 
-/* Move messages until there are none. FETCHes stay in `store.to_platform` for
- * the caller. Returns how many moved. */
+/* Move messages until there are none. What the store lacks is the caller's to
+ * read. Returns how many moved. */
 int
 CoopHub_Turn(struct CoopHub* hub);
 

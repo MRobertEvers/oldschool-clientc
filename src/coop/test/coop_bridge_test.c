@@ -10,6 +10,7 @@
  */
 #include "coop/bridge/coop_bridge.h"
 
+#include "coop/kinds/coop_sample_decode.h"
 #include "coop/kinds/coop_sound_render.h"
 #include "coop/test/coop_test.h"
 #include "platform/platform_worker_thread.h"
@@ -297,6 +298,141 @@ test_detach(void)
     }
 }
 
+/* ---- what the work reads ----------------------------------------------------- */
+
+struct Reader
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct CoopBridge* coop;
+    struct CoopJob job;
+    int now;
+    int samples[2];
+    int* parts;
+};
+
+static int
+reader_run(
+    struct ToriRS_Task* task,
+    struct ToriRS_IOBatch* io)
+{
+    struct Reader* const self = (struct Reader*)task;
+    struct CoopParcel* part;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    {
+        struct CoopSampleId ids[2] = { { 1, self->samples[0] }, { 1, self->samples[1] } };
+        struct CoopParcel* const in = CoopSampleDecode_In(&g_profile, 0, ids, 2);
+
+        if( self->now )
+            CoopJob_StartNow(self->coop, &self->task, &self->job, COOP_KIND_SAMPLE_DECODE, 0, in);
+        else
+            CoopJob_Start(self->coop, &self->task, &self->job, COOP_KIND_SAMPLE_DECODE, 0, in);
+    }
+    for( ;; )
+    {
+        COOP_AWAIT_PART(&self->pt, &self->job);
+        part = CoopJob_TakePart(&self->job);
+        if( !part )
+            break;
+        ++*self->parts;
+        CoopParcel_Free(part);
+    }
+    CHECK(CoopJob_Status(&self->job) == COOP_OK, "it ended well");
+    PT_END(&self->pt);
+}
+
+static void
+reader_free(struct ToriRS_Task* task)
+{
+    CoopJob_End(&((struct Reader*)task)->job);
+    ToriMem_Free(ToriMem_Assets(), task);
+}
+
+static struct ToriRS_TaskVTable k_reader = { .run = reader_run, .free = reader_free };
+
+static struct ToriRS_Task*
+add_reader(
+    struct Rig* rig,
+    int now,
+    int a,
+    int b,
+    int* parts)
+{
+    struct Reader* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
+
+    self->task.vtable = &k_reader;
+    strcpy(self->task.name, "Reader");
+    self->coop = rig->coop;
+    self->now = now;
+    self->samples[0] = a;
+    self->samples[1] = b;
+    self->parts = parts;
+    PT_INIT(&self->pt);
+    ToriRS_TaskQueue_Add(rig->parallel.queue, &self->task);
+    return &self->task;
+}
+
+/* Work somebody waits for is read and done in one pump of the drained queue;
+ * the rest reads in the time of the sliced one; one read serves both, and what
+ * a waiting task waits for is, in the end, a read. */
+static void
+test_reads(struct RSCache_Dat2Disk* disk)
+{
+    struct Rig rig;
+    struct ToriRS_Task* waiting;
+    char chain[512];
+    int parts[3] = { 0 };
+    int pumped = 0;
+    int frames = 0;
+
+    rig_open(&rig, 0);
+    PlatformX_IO_InitDat2Disk(rig.px, disk);
+    (void)add_reader(&rig, 0, 1, 2, &parts[0]);
+    (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
+    CHECK(parts[0] == 0 && rig.background.queue->head, "sliced: its reads wait for the sliced queue's time");
+    waiting = add_reader(&rig, 1, 2, 3, &parts[1]);
+    (void)ToriRS_TaskQueue_RunTask(rig.parallel.queue, rig.parallel.io, waiting);
+    CHECK(ToriRS_TaskChainFormat(waiting, chain, sizeof(chain)) == TORIRS_CHAIN_RUNNING && strstr(chain, "CoopRead"),
+        "it waits for the task that reads");
+    (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
+    CHECK(parts[1] == 2, "now: done in the pump it was started in");
+    while( parts[0] < 2 && frames++ < 1000 )
+        frame(&rig);
+    for( int i = 0; i < 4; i++ )
+        frame(&rig);
+    CHECK(parts[0] == 2, "and the other in its time");
+    CHECK(CoopBridge_Stats(rig.coop).reads == 3, "three effects between them, three reads");
+    CHECK(!rig.parallel.queue->head && !rig.background.queue->head, "nothing is left queued");
+    /* Freed with the reads of both queues still to be made. */
+    (void)add_reader(&rig, 0, 4, 5, &parts[2]);
+    (void)add_reader(&rig, 1, 6, 7, &parts[2]);
+    (void)TaskRunner_Step(&rig.parallel);
+    rig_close(&rig);
+}
+
+/* Where there is no worker thread and one queue, as a worker's own runner is. */
+static void
+test_alone(struct RSCache_Dat2Disk* disk)
+{
+    struct Rig rig;
+    int parts = 0;
+    int pumped = 0;
+
+    memset(&rig, 0, sizeof(rig));
+    rig.px = PlatformX_IO_New();
+    PlatformX_IO_InitDat2Disk(rig.px, disk);
+    runner_open(&rig, &rig.parallel, TASK_RUNNER_ROLE_PARALLEL);
+    rig.coop = CoopBridge_New(rig.parallel.queue, rig.parallel.queue, NULL);
+    (void)add_reader(&rig, 1, 1, 2, &parts);
+    (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
+    CHECK(parts == 2 && !rig.parallel.queue->head, "all of it on the one queue");
+    runner_close(&rig.parallel);
+    CoopBridge_Free(rig.coop);
+    PlatformX_IO_Free(rig.px);
+}
+
 int
 main(
     int argc,
@@ -324,6 +460,8 @@ main(
     test_await();
     test_finish_now();
     test_detach();
+    test_reads(disk);
+    test_alone(disk);
     RSCache_Dat2DiskArchiveFree(g_long);
     RSCache_Dat2DiskArchiveFree(g_short);
     RSCache_Dat2DiskFree(disk);

@@ -255,7 +255,7 @@ struct Sim
     int latency;
     int units;
     int lands;
-    struct CoopMsg fetches[256];
+    uint64_t fetches[256];
     int fetch_due[256];
     int fetch_count;
     struct Landed journal[2048];
@@ -424,7 +424,7 @@ answer(
 
     for( int i = 0; i < sim->fetch_count; i++ )
     {
-        uint64_t const key = sim->fetches[i].key;
+        uint64_t const key = sim->fetches[i];
 
         if( !all && sim->fetch_due[i]-- > 0 )
         {
@@ -443,14 +443,14 @@ answer(
 static int
 turn(struct Sim* sim)
 {
-    struct CoopMsg msg;
+    uint64_t key;
     int const moved = CoopHub_Turn(&sim->hub);
 
-    while( CoopPort_Take(&sim->hub.store.to_platform, &msg) )
+    while( CoopStore_NextRead(&sim->hub.store, 1, &key) || CoopStore_NextRead(&sim->hub.store, 0, &key) )
     {
         CHECK(sim->fetch_count < 256, "the platform's list is long enough");
         sim->fetch_due[sim->fetch_count] = sim->latency ? (int)draw(sim, (uint32_t)sim->latency) : 0;
-        sim->fetches[sim->fetch_count++] = msg;
+        sim->fetches[sim->fetch_count++] = key;
     }
     while( CoopDesk_NextWoken(&sim->desk) )
         ;

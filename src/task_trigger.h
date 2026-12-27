@@ -235,6 +235,15 @@ int
 ToriRS_Trigger_Primed(struct ToriRS_Trigger const* trigger);
 
 /*
+ * PASS IT ON: `owner` commits to firing the primed `trigger` in the place of
+ * whoever had. Nobody is woken: what its subscribers wait for is still coming.
+ */
+void
+ToriRS_Trigger_Pass(
+    struct ToriRS_Trigger* trigger,
+    struct ToriRS_TriggerOwner* owner);
+
+/*
  * FIRE: requires primed. Records FIRED, unprimes, and moves every subscriber
  * to ready (ToriRS_TaskWakes counts each). Never runs a subscriber: its own
  * queue runs it at that queue's next pass.

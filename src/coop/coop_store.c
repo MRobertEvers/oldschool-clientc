@@ -10,6 +10,11 @@ struct CoopAsked
     uint64_t key;
     /* The loops to answer, a bit each. */
     uint32_t loops;
+    int urgent;
+    /* In a list of `unread`. */
+    int unread;
+    struct CoopAsked* prev;
+    struct CoopAsked* next;
 };
 
 void
@@ -17,6 +22,41 @@ CoopStore_Init(struct CoopStore* store)
 {
     assert(store);
     memset(store, 0, sizeof(*store));
+}
+
+static void
+unread_add(
+    struct CoopStore* store,
+    struct CoopAsked* asked)
+{
+    struct CoopAskedList* const list = &store->unread[asked->urgent];
+
+    asked->unread = 1;
+    asked->next = NULL;
+    asked->prev = list->last;
+    if( list->last )
+        list->last->next = asked;
+    else
+        list->first = asked;
+    list->last = asked;
+}
+
+static void
+unread_remove(
+    struct CoopStore* store,
+    struct CoopAsked* asked)
+{
+    struct CoopAskedList* const list = &store->unread[asked->urgent];
+
+    asked->unread = 0;
+    if( asked->prev )
+        asked->prev->next = asked->next;
+    else
+        list->first = asked->next;
+    if( asked->next )
+        asked->next->prev = asked->prev;
+    else
+        list->last = asked->prev;
 }
 
 void
@@ -34,6 +74,7 @@ CoopStore_Ask(
     assert(ask.parcel);
     assert(ask.arg > 0);
     keys = COOP_PARCEL_READ_ROOT(ask.parcel, uint64_t);
+    store->asks += ask.arg;
     for( int i = 0; i < ask.arg; i++ )
     {
         struct CoopAsked* asked = CoopIdMap_Get(&store->asked, keys[i]);
@@ -43,12 +84,56 @@ CoopStore_Ask(
             asked = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*asked));
             assert(asked);
             asked->key = keys[i];
+            asked->urgent = ask.urgent;
             CoopIdMap_Put(&store->asked, keys[i], asked);
-            CoopPort_Put(&store->to_platform, (struct CoopMsg){ .type = COOP_MSG_FETCH, .key = keys[i] });
+            unread_add(store, asked);
+        }
+        else if( ask.urgent && !asked->urgent )
+        {
+            /* One being read already is only marked. */
+            int const unread = asked->unread;
+
+            if( unread )
+                unread_remove(store, asked);
+            asked->urgent = 1;
+            if( unread )
+                unread_add(store, asked);
         }
         asked->loops |= 1u << loop;
     }
     CoopParcel_Free(ask.parcel);
+}
+
+int
+CoopStore_Unread(
+    struct CoopStore const* store,
+    int urgent)
+{
+    int count = 0;
+
+    assert(store);
+    for( struct CoopAsked const* asked = store->unread[urgent ? 1 : 0].first; asked; asked = asked->next )
+        count++;
+    return count;
+}
+
+int
+CoopStore_NextRead(
+    struct CoopStore* store,
+    int urgent,
+    uint64_t* key)
+{
+    struct CoopAsked* asked;
+
+    assert(store);
+    assert(key);
+    asked = store->unread[urgent ? 1 : 0].first;
+    if( !asked )
+        return 0;
+    unread_remove(store, asked);
+    store->reads++;
+    *key = asked->key;
+    return 1;
 }
 
 void
@@ -65,6 +150,7 @@ CoopStore_Arrive(
     asked = CoopIdMap_Get(&store->asked, key);
     /* Only what was sent for arrives, and once. */
     assert(asked);
+    assert(!asked->unread);
     for( int loop = 0; loop < 32; loop++ )
     {
         if( !(asked->loops >> loop & 1u) )
@@ -107,5 +193,5 @@ CoopStore_Clear(struct CoopStore* store)
         ToriMem_Free(ToriMem_Assets(), asked);
     CoopIdMap_Clear(&store->asked);
     CoopPort_Clear(&store->to_loop);
-    CoopPort_Clear(&store->to_platform);
+    memset(store, 0, sizeof(*store));
 }

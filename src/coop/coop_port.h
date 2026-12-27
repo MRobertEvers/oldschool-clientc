@@ -15,7 +15,7 @@
 
 enum CoopMsgType
 {
-    /* To a loop: start a task (`kind`, `parcel` its input, `arg` 1: urgent). */
+    /* To a loop: start a task (`kind`, `parcel` its input, `urgent`). */
     COOP_MSG_RUN = 1,
     /* To a loop: somebody waits for this task now. Control only: it changes
      * the order of work, never what is done. */
@@ -26,13 +26,13 @@ enum CoopMsgType
     COOP_MSG_ANSWER,
     /* To a loop: the cache changed; the bytes it has are the old ones. */
     COOP_MSG_FORGET,
-    /* From a loop: the keys it lacks (`parcel`: `arg` uint64_t). */
+    /* From a loop: the keys it lacks (`parcel`: `arg` uint64_t), and whether
+     * somebody waits for them now (`urgent`). One it has asked for already is
+     * named again when it becomes urgent. */
     COOP_MSG_ASK,
     /* From a loop: part `part` of a task's result. `last`: there is no more,
      * and `status` is how the task ended. */
     COOP_MSG_PART,
-    /* To the platform: get the bytes of `key`. */
-    COOP_MSG_FETCH,
 };
 
 /* How a task, or a read, ended. */
@@ -42,6 +42,9 @@ enum CoopStatus
     /* A read: there is nothing under that key. */
     COOP_ABSENT,
     COOP_FAILED,
+    /* It is in the cache and not here, and nothing fetches it: a worker reads
+     * what the client has stored, and the client goes for the rest. */
+    COOP_NOT_RESIDENT,
     /* What waited for it closed. */
     COOP_CANCELLED,
 };
@@ -62,6 +65,8 @@ struct CoopMsg
     int32_t last;
     int32_t status;
     int32_t arg;
+    int32_t urgent;
+    int32_t reserved;
     uint64_t key;
     struct CoopParcel* parcel;
 };

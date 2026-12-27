@@ -317,7 +317,7 @@ start(
             .owner = desk->owner,
             .id = task->id,
             .kind = kind,
-            .arg = urgent,
+            .urgent = urgent,
             .parcel = in });
     return task;
 }
@@ -345,6 +345,7 @@ CoopDesk_Await(
     slot = await->count++;
     waiter->await = await;
     waiter->slot = slot;
+    await->slots[slot].id = waiter->task->id;
     await->slots[slot].status = COOP_OK;
     await->slots[slot].waiter = waiter;
     await->waiting++;

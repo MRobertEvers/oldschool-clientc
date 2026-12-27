@@ -42,6 +42,8 @@ struct CoopAwait
     int count;
     struct
     {
+        /* The task. */
+        int id;
         enum CoopStatus status;
         /* Its parts so far, in order. */
         struct CoopPort parts;

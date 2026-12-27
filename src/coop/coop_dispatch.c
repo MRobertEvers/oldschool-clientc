@@ -130,7 +130,7 @@ give(
             .run = job->run,
             .loop = loop,
             .kind = job->kind,
-            .arg = job->urgent,
+            .urgent = job->urgent,
             .parcel = CoopParcel_Hold(job->in) });
 }
 
@@ -201,7 +201,7 @@ CoopDispatch_FromOwner(
         job->owner = msg.owner;
         job->id = msg.id;
         job->kind = msg.kind;
-        job->urgent = msg.arg ? 1 : 0;
+        job->urgent = msg.urgent;
         job->loop = LOOP_NONE;
         job->in = msg.parcel;
         CoopIdMap_Put(&dispatch->jobs, job_id(job->owner, job->id), job);

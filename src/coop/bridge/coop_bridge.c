@@ -1,9 +1,8 @@
 #include "coop/bridge/coop_bridge.h"
 
-#include "cache/rscache_io.h"
+#include "coop/bridge/coop_fetch.h"
 #include "coop/coop_carrier_platform.h"
 #include "coop/coop_hub.h"
-#include "coop/kinds/coop_archive_bytes.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker_thread.h"
 
@@ -38,6 +37,10 @@ struct CoopBridge
     /* Who fires a job's wake. */
     struct ToriRS_TriggerOwner owner;
     struct CoopJob* jobs;
+    /* The tasks reading a key of the store, by key, and how many more are to
+     * name one. */
+    struct CoopIdMap reads;
+    int pulling;
     /* The queued task that steps the loop, and the one that lands. */
     struct ToriRS_Task* stepping;
     struct ToriRS_Task* landing;
@@ -49,19 +52,21 @@ struct BridgeTask
     struct ToriRS_Task task;
     struct pt pt;
     struct CoopBridge* bridge;
+    /* One that reads: its key, or 1 when it has yet to be given one. */
     uint64_t key;
+    int pull;
+    struct CoopFetchKey square;
 };
 
 static void
 turn(struct CoopBridge* bridge);
 
-static void
+static struct BridgeTask*
 add_task(
     struct CoopBridge* bridge,
     struct ToriRS_TaskQueue* queue,
     struct ToriRS_TaskVTable* vtable,
     char const* name,
-    uint64_t key,
     struct ToriRS_Task** place)
 {
     struct BridgeTask* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
@@ -70,18 +75,24 @@ add_task(
     self->task.vtable = vtable;
     strcpy(self->task.name, name);
     self->bridge = bridge;
-    self->key = key;
     PT_INIT(&self->pt);
     if( place )
         *place = &self->task;
     ToriRS_TaskQueue_Add(queue, &self->task);
+    return self;
 }
 
 static void
 bridge_task_free(struct ToriRS_Task* task)
 {
-    struct CoopBridge* const bridge = ((struct BridgeTask*)task)->bridge;
+    struct BridgeTask* const self = (struct BridgeTask*)task;
+    struct CoopBridge* const bridge = self->bridge;
 
+    /* A read dropped with its queue. */
+    if( self->pull )
+        bridge->pulling--;
+    if( self->key != 0u && CoopIdMap_Get(&bridge->reads, self->key) == self )
+        CoopIdMap_Remove(&bridge->reads, self->key);
     if( bridge->stepping == task )
         bridge->stepping = NULL;
     if( bridge->landing == task )
@@ -113,26 +124,125 @@ static struct ToriRS_TaskVTable k_step_vtable = { .run = step_run, .free = bridg
 
 /* ---- the store's reads ---------------------------------------------------- */
 
+/* The first read under way that `job`'s task waits for, or NULL: it waits for
+ * work, or for a worker's. */
+static struct BridgeTask*
+read_of(
+    struct CoopBridge const* bridge,
+    struct CoopJob const* job)
+{
+    struct CoopRun const* const run = CoopLoop_Find(&bridge->hub.here, OWNER_GAME, job->await.slots[0].id);
+    uint64_t key;
+    int at = 0;
+
+    while( run && CoopLoop_NextMissing(run, &at, &key) )
+    {
+        struct BridgeTask* const read = CoopIdMap_Get(&bridge->reads, key);
+
+        if( read )
+            return read;
+    }
+    return NULL;
+}
+
+/* Who will fire `job`'s wake: the task that reads what it waits for, so that
+ * the chain under a waiting task goes on to the read (task_trigger.h). */
+static struct ToriRS_TriggerOwner*
+owner_of_wake(
+    struct CoopBridge* bridge,
+    struct CoopJob const* job)
+{
+    struct BridgeTask* const read = read_of(bridge, job);
+
+    return read ? ToriRS_TaskOwner(&read->task) : &bridge->owner;
+}
+
+static struct CoopJob*
+job_of_wake(struct ToriRS_Trigger* wake)
+{
+    return (struct CoopJob*)((char*)wake - offsetof(struct CoopJob, wake));
+}
+
+/* `self` has its key's answer: the store's, and who still waits, for another
+ * key, waits for that one's read. */
+static void
+read_ended(
+    struct BridgeTask* self,
+    enum CoopStatus status,
+    struct CoopParcel* parcel)
+{
+    struct CoopBridge* const bridge = self->bridge;
+    struct ToriRS_Trigger* wake;
+
+    CoopIdMap_Remove(&bridge->reads, self->key);
+    CoopStore_Arrive(&bridge->hub.store, self->key, status, parcel);
+    turn(bridge);
+    while( (wake = self->task.owner.primed) && wake != &self->task.ended )
+        ToriRS_Trigger_Pass(wake, owner_of_wake(bridge, job_of_wake(wake)));
+}
+
 static int
-fetch_run(
+read_run(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
     struct BridgeTask* const self = (struct BridgeTask*)task;
-    struct RSCache_Dat2DiskArchive* archive;
+    enum CoopStatus status;
+    struct CoopParcel* parcel;
 
     PT_BEGIN(&self->pt);
-    RSCache_IO_Dat2MusicLoad(io, 0, CoopArchiveBytes_KeyTable(self->key), CoopArchiveBytes_KeyArchive(self->key));
+    if( self->pull )
+    {
+        self->pull = 0;
+        self->bridge->pulling--;
+        /* What it was for was wanted sooner, and is read by another. */
+        if( !CoopStore_NextRead(&self->bridge->hub.store, 0, &self->key) )
+            PT_EXIT(&self->pt);
+        CoopIdMap_Put(&self->bridge->reads, self->key, self);
+    }
+    if( CoopFetch_NeedsKey(self->key) )
+    {
+        CoopFetch_AskKey(io, self->key);
+        PT_YIELD(&self->pt);
+        status = CoopFetch_TakeKey(io, &self->square);
+        if( status != COOP_OK )
+        {
+            read_ended(self, status, NULL);
+            PT_EXIT(&self->pt);
+        }
+    }
+    CoopFetch_Ask(io, self->key, &self->square);
     PT_YIELD(&self->pt);
-    archive = RSCache_IO_Dat2MusicDecode(io, 0, CoopArchiveBytes_KeyTable(self->key));
-    CoopStore_Arrive(&self->bridge->hub.store, self->key, archive ? COOP_OK : COOP_ABSENT,
-        archive ? CoopArchiveBytes_New(archive) : NULL);
-    RSCache_Dat2DiskArchiveFree(archive);
-    turn(self->bridge);
+    parcel = CoopFetch_Take(io, self->key, &status);
+    read_ended(self, status, parcel);
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_fetch_vtable = { .run = fetch_run, .free = bridge_task_free };
+static struct ToriRS_TaskVTable k_read_vtable = { .run = read_run, .free = bridge_task_free };
+
+/* A task for each key nobody reads yet. They ask for theirs in one pass of
+ * their queue, so what was asked for in one turn goes to the executor
+ * together. One that nobody waits for names its key when it first runs: it may
+ * be wanted sooner by then. */
+static void
+start_reads(struct CoopBridge* bridge)
+{
+    struct CoopStore* const store = &bridge->hub.store;
+    uint64_t key;
+
+    while( CoopStore_NextRead(store, 1, &key) )
+    {
+        struct BridgeTask* const read = add_task(bridge, bridge->drained, &k_read_vtable, "CoopRead", NULL);
+
+        read->key = key;
+        CoopIdMap_Put(&bridge->reads, key, read);
+    }
+    for( int more = CoopStore_Unread(store, 0) - bridge->pulling; more > 0; more-- )
+    {
+        add_task(bridge, bridge->sliced, &k_read_vtable, "CoopRead", NULL)->pull = 1;
+        bridge->pulling++;
+    }
+}
 
 /* ---- landings -------------------------------------------------------------- */
 
@@ -166,7 +276,6 @@ turn(struct CoopBridge* bridge)
     struct CoopHub* const hub = &bridge->hub;
     struct CoopAwait* await;
     struct CoopRun* urgent;
-    struct CoopMsg fetch;
 
     for( ;; )
     {
@@ -177,8 +286,7 @@ turn(struct CoopBridge* bridge)
             break;
         CoopLoop_Step(&hub->here, urgent);
     }
-    while( CoopPort_Take(&hub->store.to_platform, &fetch) )
-        add_task(bridge, bridge->sliced, &k_fetch_vtable, "CoopFetch", fetch.key, NULL);
+    start_reads(bridge);
     while( (await = CoopDesk_NextWoken(&bridge->desk)) )
     {
         struct CoopJob* const job = (struct CoopJob*)((char*)await - offsetof(struct CoopJob, await));
@@ -186,12 +294,13 @@ turn(struct CoopBridge* bridge)
         if( ToriRS_Trigger_Primed(&job->wake) )
             ToriRS_Trigger_Fire(&job->wake);
     }
-    ToriPlatform_WorkerThread_SetHeld(
-        bridge->thread, TORIPLATFORM_WORKER_CHANNEL_COOP, hub->dispatch.loops[WORKER].held_bytes);
+    if( bridge->thread )
+        ToriPlatform_WorkerThread_SetHeld(
+            bridge->thread, TORIPLATFORM_WORKER_CHANNEL_COOP, hub->dispatch.loops[WORKER].held_bytes);
     if( !bridge->stepping && CoopLoop_Next(&hub->here, 0, 0) )
-        add_task(bridge, bridge->sliced, &k_step_vtable, "CoopStep", 0, &bridge->stepping);
+        add_task(bridge, bridge->sliced, &k_step_vtable, "CoopStep", &bridge->stepping);
     if( !bridge->landing && bridge->desk.pending_count > 0 )
-        add_task(bridge, bridge->main, &k_land_vtable, "CoopLand", 0, &bridge->landing);
+        add_task(bridge, bridge->main, &k_land_vtable, "CoopLand", &bridge->landing);
 }
 
 /* ---- the bridge ------------------------------------------------------------ */
@@ -207,11 +316,11 @@ CoopBridge_New(
     assert(bridge);
     assert(sliced);
     assert(drained);
-    assert(thread);
     bridge->sliced = sliced;
     bridge->drained = drained;
     bridge->thread = thread;
-    bridge->carrier = CoopCarrierPlatform_New(thread);
+    if( thread )
+        bridge->carrier = CoopCarrierPlatform_New(thread);
     CoopHub_Init(&bridge->hub, Coop_Kinds(), COOP_KIND_COUNT, ROOM_HERE, ARCHIVE_HERE, bridge->carrier);
     CoopDesk_Init(&bridge->desk, OWNER_GAME);
     CoopHub_AddDesk(&bridge->hub, &bridge->desk);
@@ -228,6 +337,7 @@ CoopBridge_Free(struct CoopBridge* bridge)
     CoopDesk_Clear(&bridge->desk);
     CoopHub_Clear(&bridge->hub);
     CoopCarrierPlatform_Free(bridge->carrier);
+    CoopIdMap_Clear(&bridge->reads);
     ToriRS_TriggerOwner_End(&bridge->owner, 0);
     ToriMem_Free(ToriMem_Assets(), bridge);
 }
@@ -241,6 +351,7 @@ CoopBridge_Pump(
     size_t room = 0u;
 
     assert(bridge);
+    assert(bridge->thread);
     dispatch = &bridge->hub.dispatch;
     if( worker_allowed && !bridge->hub.lost[WORKER] &&
         ToriPlatform_WorkerThread_Budget(bridge->thread)->workers > 0 )
@@ -266,11 +377,40 @@ CoopBridge_Stats(struct CoopBridge const* bridge)
         .worker = bridge->hub.dispatch.given_worker,
         .run_again = bridge->hub.dispatch.run_again,
         .urgent_sent = bridge->hub.dispatch.urgent_sent,
+        .reads = bridge->hub.store.reads,
         .asks = bridge->hub.here.asks_sent,
         .keys = bridge->hub.here.keys_asked };
 }
 
 /* ---- jobs ------------------------------------------------------------------ */
+
+static void
+job_start(
+    struct CoopBridge* bridge,
+    struct ToriRS_Task* task,
+    struct CoopJob* job,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in,
+    int urgent)
+{
+
+    assert(bridge);
+    assert(task);
+    assert(job);
+    assert(!job->bridge);
+    job->bridge = bridge;
+    job->task = task;
+    job->kind = kind;
+    job->share = share;
+    ToriRS_Trigger_Init(&job->wake, "sealed task's part");
+    job->next = bridge->jobs;
+    if( job->next )
+        job->next->prev = job;
+    bridge->jobs = job;
+    CoopDesk_Await(&bridge->desk, kind, share, in, COOP_SCOPE_ROOT, urgent, &job->await);
+    turn(bridge);
+}
 
 void
 CoopJob_Start(
@@ -281,25 +421,21 @@ CoopJob_Start(
     uint64_t share,
     struct CoopParcel* in)
 {
-    struct ToriRS_TaskQueue const* queue;
+    struct ToriRS_TaskQueue const* const queue = Task_QueueOf(task);
 
-    assert(bridge);
-    assert(task);
-    assert(job);
-    assert(!job->bridge);
-    queue = Task_QueueOf(task);
-    job->bridge = bridge;
-    job->task = task;
-    job->kind = kind;
-    job->share = share;
-    ToriRS_Trigger_Init(&job->wake, "sealed task's part");
-    job->next = bridge->jobs;
-    if( job->next )
-        job->next->prev = job;
-    bridge->jobs = job;
-    CoopDesk_Await(&bridge->desk, kind, share, in, COOP_SCOPE_ROOT, queue != bridge->sliced && queue != bridge->drained,
-        &job->await);
-    turn(bridge);
+    job_start(bridge, task, job, kind, share, in, queue != bridge->sliced && queue != bridge->drained);
+}
+
+void
+CoopJob_StartNow(
+    struct CoopBridge* bridge,
+    struct ToriRS_Task* task,
+    struct CoopJob* job,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in)
+{
+    job_start(bridge, task, job, kind, share, in, 1);
 }
 
 int
@@ -310,9 +446,18 @@ CoopJob_Ready(struct CoopJob* job)
     if( job->await.slots[0].parts.count > 0 || job->await.waiting == 0 )
         return 1;
     if( !ToriRS_Trigger_Primed(&job->wake) )
-        ToriRS_Trigger_Prime(&job->wake, &job->bridge->owner);
+        ToriRS_Trigger_Prime(&job->wake, owner_of_wake(job->bridge, job));
     ToriRS_TaskAskTrigger(job->task, TORIRS_TASK_WAIT_WORKER, &job->wake);
     return 0;
+}
+
+enum CoopStatus
+CoopJob_Status(struct CoopJob const* job)
+{
+    assert(job);
+    assert(job->bridge);
+    assert(job->await.waiting == 0);
+    return job->await.slots[0].status;
 }
 
 struct CoopParcel*

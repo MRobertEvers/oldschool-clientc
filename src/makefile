@@ -1162,7 +1162,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/torirs_spotanimtype_from_rscache.c \
 	engine/torirs_sound_from_rscache.c \
 	taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
-	$(COOP_SRCS) coop/bridge/coop_bridge.c $(PLATFORM_WORKER_SRCS) \
+	$(COOP_SRCS) coop/bridge/coop_bridge.c coop/bridge/coop_fetch.c $(PLATFORM_WORKER_SRCS) \
 	platform/platform_store_writes.c \
 	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c world/world_wire.c painters/painters_wire.c \
 	engine/torirs_idk_from_rscache.c \
@@ -7191,7 +7191,7 @@ check-coop-modules:
 COOP_SIM_SRCS = coop/test/coop_sim_test.c coop/test/coop_sim_carriers.c $(COOP_RUNTIME_SRCS) mem/torirs_mem.c
 COOP_SIM_CC = $(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG
 .PHONY: test-coop-sim test-coop-sim-asan test-coop-sim-tsan test-coop-kinds test-coop-kinds-asan test-coop-kinds-tsan \
-	test-coop-bridge
+	test-coop-bridge test-coop-fetch
 test-coop-sim: | $(OBJ_DIR)
 	$(COOP_SIM_CC) -o $(OBJ_DIR)/coop_sim_test $(COOP_SIM_SRCS) -lpthread
 	./$(OBJ_DIR)/coop_sim_test
@@ -7220,6 +7220,12 @@ test-coop-bridge: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/coop_bridge_test coop/test/coop_bridge_test.c \
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/coop_bridge_test $(COOP_ROOT)
+# What the store reads for a key, in every space of keys (COOP_ROOT holds
+# cache.osrs242, cache.rs254_zuk and cache.osrs184).
+test-coop-fetch: $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/coop_fetch_test coop/test/coop_fetch_test.c \
+		$(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/coop_fetch_test $(COOP_ROOT)
 test-coop-kinds-asan: $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
 	$(COOP_SIM_CC) -O1 -g -fsanitize=address -o $(OBJ_DIR)/coop_kinds_test_asan $(COOP_KINDS_SAN_SRCS) $(TASKWORKER_TEST_LIBS)
 	$(TASKWORKER_TSAN_ENV) ./$(OBJ_DIR)/coop_kinds_test_asan $(COOP_ROOT)

@@ -59,9 +59,9 @@ BOUND = {
     # The one that knows the client's task queues; nothing above includes it. Its
     # task tables, and what asyncio.h defines in every file, are not const.
     "bridge": (
-        ["bridge/coop_bridge"],
+        ["bridge/coop_bridge", "bridge/coop_fetch"],
         ["hub", "carrier_platform", "kinds"],
-        [MEM, "asyncio.h", "cache/rscache_io.h", "platform/platform_worker_thread.h"],
+        [MEM, "asyncio.h", "platform/platform_worker_thread.h"],
         SDK + ["Coop", "ToriRS_", "RSCache_", "ToriPlatform_WorkerThread_", "snprintf", "getenv"],
     ),
 }

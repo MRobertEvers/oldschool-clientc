@@ -107,6 +107,19 @@ owner_unlink(struct ToriRS_Trigger* trigger)
     trigger->owner = NULL;
 }
 
+static void
+owner_link(
+    struct ToriRS_Trigger* trigger,
+    struct ToriRS_TriggerOwner* owner)
+{
+    trigger->owner = owner;
+    trigger->owner_prev = NULL;
+    trigger->owner_next = owner->primed;
+    if( owner->primed )
+        owner->primed->owner_prev = trigger;
+    owner->primed = trigger;
+}
+
 /* Unprime `trigger` with `outcome` and wake every subscriber with `why`. */
 static void
 trigger_end(
@@ -186,12 +199,20 @@ ToriRS_Trigger_Prime(
      * again, and wait again. */
     if( trigger->owner )
         trigger_end(trigger, TORIRS_TRIGGER_ABANDONED, TORIRS_WAKE_ABANDONED);
-    trigger->owner = owner;
-    trigger->owner_prev = NULL;
-    trigger->owner_next = owner->primed;
-    if( owner->primed )
-        owner->primed->owner_prev = trigger;
-    owner->primed = trigger;
+    owner_link(trigger, owner);
+}
+
+void
+ToriRS_Trigger_Pass(
+    struct ToriRS_Trigger* trigger,
+    struct ToriRS_TriggerOwner* owner)
+{
+    assert(trigger);
+    assert(trigger->owner);
+    assert(owner);
+    assert(owner->kind != TORIRS_OWNER_NONE);
+    owner_unlink(trigger);
+    owner_link(trigger, owner);
 }
 
 int

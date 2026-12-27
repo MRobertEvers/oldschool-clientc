@@ -9,8 +9,10 @@
  *     (struct CoopJob, COOP_AWAIT_PART);
  *   - a sealed task that nobody waits for is started with CoopBridge_Detach,
  *     and its result is applied by a task on the main queue;
- *   - this thread's loop is stepped by a task on the sliced queue, and what the
- *     store asks for is read by tasks on it, in the time that queue is given.
+ *   - this thread's loop is stepped by a task on the sliced queue, in the time
+ *     that queue is given;
+ *   - what the store lacks is read by a task a key: of the drained queue where
+ *     somebody waits for it now, else of the sliced one.
  *
  * Game thread only.
  */
@@ -24,8 +26,9 @@ struct ToriPlatform_WorkerThread;
 
 /* `sliced`: the queue that is given time (the client's background queue).
  * `drained`: the one that is pumped until nothing on it can run; like the first,
- * a task on it can wait for work done in slices. `thread`: the platform's
- * worker. All borrowed; the queues are freed before the bridge, and
+ * a task on it can wait for work done in slices. They may be the same. `thread`:
+ * the platform's worker, or NULL: all the work is done here, and nothing has to
+ * be pumped. All borrowed; the queues are freed before the bridge, and
  * the thread after it. */
 struct CoopBridge*
 CoopBridge_New(
@@ -78,6 +81,18 @@ CoopJob_Start(
     uint64_t share,
     struct CoopParcel* in);
 
+/* The same, for work too small to be worth a slice, that whoever is loading
+ * something waits for: it runs at once whatever the queue, and its reads are
+ * the drained queue's. */
+void
+CoopJob_StartNow(
+    struct CoopBridge* bridge,
+    struct ToriRS_Task* task,
+    struct CoopJob* job,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in);
+
 /* 1: a part has come, or the end. 0: the task is to yield (COOP_AWAIT_PART). */
 int
 CoopJob_Ready(struct CoopJob* job);
@@ -85,6 +100,10 @@ CoopJob_Ready(struct CoopJob* job);
 /* The next part, the caller's; NULL: that was the last. */
 struct CoopParcel*
 CoopJob_TakePart(struct CoopJob* job);
+
+/* How it ended, once its last part was taken. */
+enum CoopStatus
+CoopJob_Status(struct CoopJob const* job);
 
 /* The awaiting task's free: what is still running is let go. Accepts a job
  * never started. */
@@ -139,6 +158,8 @@ struct CoopBridgeStats
     int urgent_sent;
     int asks;
     int keys;
+    /* The archives read for them all, the worker's tasks' too. */
+    int reads;
 };
 
 struct CoopBridgeStats

@@ -172,14 +172,14 @@ KindsRun_Step(struct KindsRun* run)
     uint64_t const end_us = TaskWorker_NowUs() + 2000u;
     struct CoopAwait* await;
     struct CoopRun* here;
-    struct CoopMsg fetch;
+    uint64_t key;
     int ended = 0;
 
     do
     {
         (void)CoopHub_Turn(&run->hub);
-        while( CoopPort_Take(&run->hub.store.to_platform, &fetch) )
-            answer(run, fetch.key);
+        while( CoopStore_NextRead(&run->hub.store, 1, &key) || CoopStore_NextRead(&run->hub.store, 0, &key) )
+            answer(run, key);
         while( (await = CoopDesk_NextWoken(&run->desk)) )
         {
             int const at = (int)(await - run->awaits);

@@ -2,9 +2,11 @@
 #define COOP_STORE_H
 
 /*
- * STORE: the book of who asked for what. One FETCH a key, however many loops
- * ask for it; its answer goes to each of them. The platform fetches; this does
- * not know how.
+ * STORE: the one asker for the cache's bytes. A key is read once however many
+ * loops ask for it, and its answer goes to each of them. What nobody has begun
+ * to read is in one of two lists, what somebody waits for now and the rest,
+ * and moves to the first when it becomes urgent. The platform reads; this does
+ * not know how. It keeps no bytes: each loop's archive does.
  *
  * Uses: idmap, port, parcel, mem.
  */
@@ -12,14 +14,25 @@
 #include "coop/coop_idmap.h"
 #include "coop/coop_port.h"
 
+struct CoopAsked;
+
+struct CoopAskedList
+{
+    struct CoopAsked* first;
+    struct CoopAsked* last;
+};
+
 struct CoopStore
 {
-    /* The keys being fetched. */
+    /* What was asked for and has not come. */
     struct CoopIdMap asked;
+    /* Of it, what nobody reads yet, the oldest first: [urgent]. */
+    struct CoopAskedList unread[2];
     /* ANSWERs. */
     struct CoopPort to_loop;
-    /* FETCHes. */
-    struct CoopPort to_platform;
+    /* How many keys were asked for, and how many of them were read. */
+    int asks;
+    int reads;
 };
 
 void
@@ -32,8 +45,21 @@ CoopStore_Ask(
     int loop,
     struct CoopMsg ask);
 
-/* What a FETCH got: from a disk, the network, or a game packet. Takes
- * `parcel`. */
+/* How many keys wait to be read, `urgent` or not. */
+int
+CoopStore_Unread(
+    struct CoopStore const* store,
+    int urgent);
+
+/* 1: `*key` is the caller's to read, and CoopStore_Arrive says how that went.
+ * 0: there is none. */
+int
+CoopStore_NextRead(
+    struct CoopStore* store,
+    int urgent,
+    uint64_t* key);
+
+/* What reading `key` gave. Takes `parcel`. */
 void
 CoopStore_Arrive(
     struct CoopStore* store,
