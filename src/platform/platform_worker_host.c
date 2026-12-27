@@ -29,12 +29,15 @@
 
 /* THE REGISTERED SUBSYSTEMS, in turn order: the IO subsystem first (its
  * commands are small and bounded, and what the game thread's next frames
- * may need), then the task subsystem (a slice per hosted worker half). */
+ * may need), then the coop runtime's sealed tasks, then the task subsystem (a
+ * slice per hosted worker half). */
 extern struct ToriPlatform_WorkerSubsystem const ToriPlatform_WorkerDecode_Subsystem;
+extern struct ToriPlatform_WorkerSubsystem const CoopWorker_Subsystem;
 extern struct ToriPlatform_WorkerSubsystem const TaskWorker_Subsystem;
 
 static struct ToriPlatform_WorkerSubsystem const* const k_subsystems[] = {
     &ToriPlatform_WorkerDecode_Subsystem,
+    &CoopWorker_Subsystem,
     &TaskWorker_Subsystem,
 };
 #define SUBSYSTEM_COUNT ((int)(sizeof(k_subsystems) / sizeof(k_subsystems[0])))
@@ -83,6 +86,7 @@ struct ToriPlatform_WorkerHost
 
 static struct ToriPlatform_WorkerSubsystem const* const k_routes[ROUTE_COUNT] = {
     &ToriPlatform_WorkerDecode_Subsystem,
+    &CoopWorker_Subsystem,
     &TaskWorker_Subsystem,
 #if TORIRS_CLIENT_MONITOR
     &k_monitor_route,
@@ -149,7 +153,7 @@ twin_last_take_reply(void* state)
     return k_subsystems[SUBSYSTEM_COUNT - 1]->take_reply(monitor->host->state[SUBSYSTEM_COUNT - 1]);
 }
 
-_Static_assert(SUBSYSTEM_COUNT == 2, "a twin for the first and one for the last subsystem");
+_Static_assert(SUBSYSTEM_COUNT == 3, "a twin for the first and the last subsystem; the middle one as it is");
 
 static struct ToriPlatform_WorkerSubsystem const k_twin_first = {
     .name = "monitor:first",
@@ -165,6 +169,7 @@ static struct ToriPlatform_WorkerSubsystem const k_twin_last = {
 };
 static struct ToriPlatform_WorkerSubsystem const* const k_monitored[SUBSYSTEM_COUNT] = {
     &k_twin_first,
+    &CoopWorker_Subsystem,
     &k_twin_last,
 };
 
@@ -270,6 +275,7 @@ ToriPlatform_WorkerHost_New(void)
     host->monitor.host = host;
     for( int i = 0; i < SUBSYSTEM_COUNT; i++ )
         host->monitored_state[i] = &host->monitor;
+    host->monitored_state[1] = host->state[1];
 #endif
     return host;
 }

@@ -33,6 +33,15 @@ struct CoopParcel
     uint32_t holders;
 };
 
+/* Something made of a parcel's bytes and of nothing else -- a table parsed from
+ * them -- that is kept beside them and freed with them. Empty: `value` NULL. */
+struct CoopKept
+{
+    void* value;
+    size_t bytes;
+    void (*free)(void* value);
+};
+
 /* Room in front of every parcel for whoever carries it to another thread to
  * write its own header, so that a parcel is carried without being copied. */
 #define COOP_PARCEL_HEADROOM 96u
@@ -48,7 +57,8 @@ CoopLayout_Add(
     struct CoopLayout* layout,
     size_t bytes);
 
-/* Not zeroed: what is not written holds whatever was there. */
+/* Not zeroed, but for the last piece's rounding: what is not written holds
+ * whatever was there. */
 struct CoopParcel*
 CoopParcel_New(struct CoopLayout const* layout);
 

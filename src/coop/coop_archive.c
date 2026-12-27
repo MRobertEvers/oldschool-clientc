@@ -18,7 +18,16 @@ CoopArchive_Init(
 static size_t
 entry_bytes(struct CoopArchiveEntry const* entry)
 {
-    return entry->parcel ? entry->parcel->size : 0u;
+    return entry->parcel ? entry->parcel->size + entry->kept.bytes : 0u;
+}
+
+static void
+free_entry(struct CoopArchiveEntry* entry)
+{
+    if( entry->kept.value )
+        entry->kept.free(entry->kept.value);
+    CoopParcel_Free(entry->parcel);
+    ToriMem_Free(ToriMem_Assets(), entry);
 }
 
 /* Leave the unpinned. */
@@ -46,8 +55,7 @@ drop(
     struct CoopArchiveEntry* entry)
 {
     CoopIdMap_Remove(&archive->entries, entry->key);
-    CoopParcel_Free(entry->parcel);
-    ToriMem_Free(ToriMem_Assets(), entry);
+    free_entry(entry);
 }
 
 struct CoopArchiveEntry*
@@ -111,6 +119,11 @@ retire(
     struct CoopArchive* archive,
     struct CoopArchiveEntry* entry)
 {
+    if( entry->forgotten )
+    {
+        free_entry(entry);
+        return;
+    }
     if( entry->status != COOP_OK || entry_bytes(entry) > archive->budget_bytes )
     {
         drop(archive, entry);
@@ -176,6 +189,38 @@ CoopArchive_Unpin(
 }
 
 void
+CoopArchive_Forget(struct CoopArchive* archive)
+{
+    struct CoopArchiveEntry* pinned = NULL;
+    struct CoopArchiveEntry* entry;
+    int at = 0;
+
+    assert(archive);
+    while( archive->oldest )
+    {
+        entry = archive->oldest;
+        unlink_unpinned(archive, entry);
+        drop(archive, entry);
+    }
+    /* A pinned one's links are free: they join the ones to take out. One still
+     * on its way will be the new bytes. */
+    while( (entry = CoopIdMap_Each(&archive->entries, &at)) )
+    {
+        if( !entry->here )
+            continue;
+        entry->next = pinned;
+        pinned = entry;
+    }
+    while( (entry = pinned) )
+    {
+        pinned = entry->next;
+        entry->next = NULL;
+        entry->forgotten = 1;
+        CoopIdMap_Remove(&archive->entries, entry->key);
+    }
+}
+
+void
 CoopArchive_Clear(struct CoopArchive* archive)
 {
     struct CoopArchiveEntry* entry;
@@ -183,10 +228,7 @@ CoopArchive_Clear(struct CoopArchive* archive)
 
     assert(archive);
     while( (entry = CoopIdMap_Each(&archive->entries, &at)) )
-    {
-        CoopParcel_Free(entry->parcel);
-        ToriMem_Free(ToriMem_Assets(), entry);
-    }
+        free_entry(entry);
     CoopIdMap_Clear(&archive->entries);
     archive->oldest = NULL;
     archive->newest = NULL;

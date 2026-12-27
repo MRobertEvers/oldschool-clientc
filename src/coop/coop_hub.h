@@ -31,6 +31,8 @@ struct CoopHub
     /* NULL: no workers. */
     struct CoopCarrier* carrier;
     int lost[COOP_LOOPS_MAX];
+    /* Something was sent to it: it has been started. */
+    int used[COOP_LOOPS_MAX];
 };
 
 /* `room_here`, `archive_here`: what the tasks on this thread may hold
@@ -60,6 +62,10 @@ void
 CoopHub_Step(
     struct CoopHub* hub,
     struct CoopRun* run);
+
+/* The cache changed: every loop forgets what it has of it. */
+void
+CoopHub_Forget(struct CoopHub* hub);
 
 void
 CoopHub_Clear(struct CoopHub* hub);

@@ -104,6 +104,7 @@ show_answers(struct CoopRun* run)
     {
         run->sealed.answers[i].status = (enum CoopStatus)run->pinned[i]->status;
         run->sealed.answers[i].parcel = run->pinned[i]->parcel;
+        run->sealed.answers[i].kept = &run->pinned[i]->kept;
     }
     run->sealed.answer_count = run->pinned_count;
 }
@@ -252,6 +253,11 @@ CoopLoop_Take(
         return;
     }
     assert(!msg.parcel);
+    if( msg.type == COOP_MSG_FORGET )
+    {
+        CoopArchive_Forget(&loop->archive);
+        return;
+    }
     run = CoopLoop_Find(loop, msg.owner, msg.id);
     /* It ended before this was read. */
     if( !run )

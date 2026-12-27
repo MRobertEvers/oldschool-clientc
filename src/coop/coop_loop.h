@@ -72,7 +72,7 @@ CoopLoop_Init(
     int kind_count,
     size_t archive_bytes);
 
-/* A RUN, URGENT, CANCEL or ANSWER. Takes its parcel. */
+/* A RUN, URGENT, CANCEL, ANSWER or FORGET. Takes its parcel. */
 void
 CoopLoop_Take(
     struct CoopLoop* loop,

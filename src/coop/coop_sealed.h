@@ -38,6 +38,10 @@ struct CoopAnswer
     enum CoopStatus status;
     /* Read-only. NULL unless COOP_OK. */
     struct CoopParcel const* parcel;
+    /* What a task before this one made of it, or left empty for this one to
+     * fill in: the same bytes make the same thing, so whether it was there
+     * changes nothing but the time. */
+    struct CoopKept* kept;
 };
 
 struct CoopSealed

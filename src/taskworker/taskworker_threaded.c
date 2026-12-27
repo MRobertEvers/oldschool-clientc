@@ -188,7 +188,8 @@ taskworker_threaded_admits(
     /* Admission, in total: a conversation that would take the halves the
      * worker already hosts past its heap is not given the thread. Nothing is
      * held for room. */
-    if( service->admitted_bytes + service->reserved_bytes + peak_bytes > service->budget.heap_bytes )
+    if( service->admitted_bytes + service->reserved_bytes + peak_bytes >
+        ToriPlatform_WorkerThread_Room(service_thread(service), TORIPLATFORM_WORKER_CHANNEL_TASKS) )
     {
         if( count_refusal )
             service->stats.refused_room++;
@@ -371,6 +372,8 @@ TaskWorker_ServicePump(
     assert(service);
     service->threads_allowed = threads_allowed;
     service->now_ms = now_ms;
+    ToriPlatform_WorkerThread_SetHeld(
+        service_thread(service), TORIPLATFORM_WORKER_CHANNEL_TASKS, service->admitted_bytes + service->reserved_bytes);
     if( !service->worker )
         return;
     /* The run became frame-locked (a party host locking): every client still
@@ -595,7 +598,8 @@ TaskWorker_Threaded_Readmit(
     c = service_conversation(service, client->conversation);
     assert(c);
     assert(service->admitted_bytes >= c->peak_bytes);
-    if( service->admitted_bytes - c->peak_bytes + service->reserved_bytes + peak_bytes > service->budget.heap_bytes )
+    if( service->admitted_bytes - c->peak_bytes + service->reserved_bytes + peak_bytes >
+        ToriPlatform_WorkerThread_Room(service_thread(service), TORIPLATFORM_WORKER_CHANNEL_TASKS) )
     {
         service->stats.refused_room++;
         return 0;

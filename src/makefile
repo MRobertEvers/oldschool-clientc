@@ -904,6 +904,15 @@ endif
 # the allocator: every binary that has a task queue links this list.
 TORIMEM_SRCS = mem/torirs_mem.c task_trigger.c
 
+# The coop runtime (src/coop; tools/coop_modules.py is its map), and what the
+# client and the worker add to it: the kinds of sealed task and the carrier
+# over the platform's worker thread. The bridge to the task queues is the
+# client's alone.
+COOP_RUNTIME_SRCS = coop/coop_parcel.c coop/coop_idmap.c coop/coop_port.c coop/coop_archive.c coop/coop_loop.c \
+	coop/coop_desk.c coop/coop_dispatch.c coop/coop_store.c coop/coop_hub.c
+COOP_SRCS = $(COOP_RUNTIME_SRCS) coop/coop_carrier_platform.c coop/kinds/coop_kinds.c coop/kinds/coop_archive_bytes.c \
+	coop/kinds/coop_sound_render.c coop/kinds/coop_sample_decode.c coop/kinds/coop_worldmap_decode.c
+
 PORCELAIN_SRCS = plugin/porcelain/porcelain.c plugin/porcelain/porcelain_helpers.c \
 		plugin/porcelain/porcelain_panel.c
 
@@ -1152,6 +1161,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/torirs_spotanimtype_from_rscache.c \
 	engine/torirs_sound_from_rscache.c \
 	taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
+	$(COOP_SRCS) \
 	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
 	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
 	taskworker/taskworker_worldmap_decode.c taskworker/taskworker_worldmap_decode_work.c taskworker/taskworker_worldmap_decode_threaded.c taskworker/taskworker_worldmap_decode_inline.c $(PLATFORM_WORKER_SRCS) \
@@ -1875,6 +1885,7 @@ ifeq ($(PLATFORM),web)
 # another stamp (a page loaded before a deploy starting a worker after it) is
 # refused: no worker, everything inline (platform_worker_web.js).
 WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SRC_DIR)/taskworker/*.h \
+	$(SRC_DIR)/coop/*.c $(SRC_DIR)/coop/*.h $(SRC_DIR)/coop/kinds/*.c $(SRC_DIR)/coop/kinds/*.h \
 	$(SRC_DIR)/engine/world_builder/*.c $(SRC_DIR)/engine/world_builder/*.h $(SRC_DIR)/world/*.c \
 	$(SRC_DIR)/engine/*.c $(SRC_DIR)/engine/*.h $(SRC_DIR)/engine/dat2/*.c $(SRC_DIR)/engine/dat2/*.h \
 	$(SRC_DIR)/world/*.h $(SRC_DIR)/world/map/*.c $(SRC_DIR)/world/map/*.h \
@@ -1901,6 +1912,7 @@ $(TARGET): $(WEB_WORKER_STAMP_JS)
 LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
 WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
+	$(COOP_SRCS) \
 	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
 	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
 	taskworker/taskworker_worldmap_decode.c taskworker/taskworker_worldmap_decode_work.c taskworker/taskworker_worldmap_decode_threaded.c taskworker/taskworker_worldmap_decode_inline.c engine/png_decode.c \
@@ -6874,6 +6886,7 @@ test-queue-contract: $(OBJ_DIR)
 # live. Needs ../cache.osrs242.
 COMMA := ,
 TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
+	$(COOP_SRCS) \
 	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
 	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
 	taskworker/taskworker_worldmap_decode.c taskworker/taskworker_worldmap_decode_work.c taskworker/taskworker_worldmap_decode_threaded.c taskworker/taskworker_worldmap_decode_inline.c engine/png_decode.c \
@@ -7180,11 +7193,9 @@ check-coop-modules:
 # A whole client in small over the coop runtime (coop/test/coop_sim_test.c):
 # schedules drawn from seeds, worker threads, workers killed in the middle of a
 # rebuild, and a threaded run replayed frame for frame on one thread.
-COOP_RUNTIME_SRCS = coop/coop_parcel.c coop/coop_idmap.c coop/coop_port.c coop/coop_archive.c coop/coop_loop.c \
-	coop/coop_desk.c coop/coop_dispatch.c coop/coop_store.c coop/coop_hub.c
 COOP_SIM_SRCS = coop/test/coop_sim_test.c coop/test/coop_sim_carriers.c $(COOP_RUNTIME_SRCS) mem/torirs_mem.c
 COOP_SIM_CC = $(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG
-.PHONY: test-coop-sim test-coop-sim-asan test-coop-sim-tsan
+.PHONY: test-coop-sim test-coop-sim-asan test-coop-sim-tsan test-coop-kinds test-coop-kinds-asan test-coop-kinds-tsan
 test-coop-sim: | $(OBJ_DIR)
 	$(COOP_SIM_CC) -o $(OBJ_DIR)/coop_sim_test $(COOP_SIM_SRCS) -lpthread
 	./$(OBJ_DIR)/coop_sim_test
@@ -7195,6 +7206,25 @@ test-coop-sim-asan: $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
 test-coop-sim-tsan: $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
 	$(COOP_SIM_CC) -O1 -g -fsanitize=thread -o $(OBJ_DIR)/coop_sim_test_tsan $(COOP_SIM_SRCS) -lpthread
 	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/coop_sim_test_tsan 40
+
+# The client's kinds of sealed task over a real cache, here and on the
+# platform's worker, killed and out of memory included. COOP_ROOT: the
+# directory that holds cache.osrs242.
+COOP_ROOT ?= ..
+COOP_KINDS_TEST_SRCS = $(filter-out taskworker/test/taskworker_test.c,$(TASKWORKER_TEST_SRCS)) \
+	coop/test/coop_kinds_test.c coop/test/coop_kinds_run.c
+COOP_KINDS_SAN_SRCS = $(COOP_KINDS_TEST_SRCS) $(RSCACHE_UNITY_SRC) -I$(REPO_ROOT)/3rd/bzip -I$(REPO_ROOT)/3rd/miniz \
+	-I$(REPO_ROOT)/3rd/xteas -w $(filter-out $(OBJ_DIR)/rscache_unity.o,$(TASKWORKER_TEST_OBJS))
+test-coop-kinds: $(TASKWORKER_TEST_OBJS) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/coop_kinds_test \
+		$(COOP_KINDS_TEST_SRCS) $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TEST_LIBS)
+	./$(OBJ_DIR)/coop_kinds_test $(COOP_ROOT) $(OBJ_DIR)/coop_kinds_set.bin
+test-coop-kinds-asan: $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
+	$(COOP_SIM_CC) -O1 -g -fsanitize=address -o $(OBJ_DIR)/coop_kinds_test_asan $(COOP_KINDS_SAN_SRCS) $(TASKWORKER_TEST_LIBS)
+	$(TASKWORKER_TSAN_ENV) ./$(OBJ_DIR)/coop_kinds_test_asan $(COOP_ROOT)
+test-coop-kinds-tsan: $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
+	$(COOP_SIM_CC) -O1 -g -fsanitize=thread -o $(OBJ_DIR)/coop_kinds_test_tsan $(COOP_KINDS_SAN_SRCS) $(TASKWORKER_TEST_LIBS)
+	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/coop_kinds_test_tsan $(COOP_ROOT)
 
 # The client's one telemetry module (src/telemetry/telemetry.h,
 # docs/TELEMETRY.md): every source documented, every alias named, no alias

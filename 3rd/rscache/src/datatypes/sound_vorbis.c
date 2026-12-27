@@ -1764,6 +1764,8 @@ struct RSCache_VorbisSampleDecode
     float* out;
     struct vorbis_stream stream;
     struct RSCache_AudioSample* sample;
+    /* Where the samples go: the sample's own, or the caller's (Into). */
+    int16_t* samples;
     bool finished;
     bool failed;
 };
@@ -1825,12 +1827,14 @@ RSCache_VorbisSampleDecodeNew(
     decode->cursor = 20;
     decode->packet_count = packet_count;
 
-    decode->sample = RSCache_AudioSampleNew(sample_rate, sample_count);
+    decode->sample = RSCACHE_CALLOC(1, sizeof(*decode->sample));
     if( !decode->sample )
     {
         RSCache_VorbisSampleDecodeFree(decode);
         return NULL;
     }
+    decode->sample->sample_rate = sample_rate;
+    decode->sample->sample_count = sample_count;
     decode->sample->loop_start = loop_start;
     decode->sample->loop_end = loop_end;
     decode->sample->loop = loop;
@@ -1860,6 +1864,24 @@ RSCache_VorbisSampleDecodeNew(
     return decode;
 }
 
+const struct RSCache_AudioSample*
+RSCache_VorbisSampleDecodeHead(const struct RSCache_VorbisSampleDecode* decode)
+{
+    assert(decode);
+    return decode->sample;
+}
+
+void
+RSCache_VorbisSampleDecodeInto(
+    struct RSCache_VorbisSampleDecode* decode,
+    int16_t* samples)
+{
+    assert(decode);
+    assert(samples);
+    assert(!decode->samples);
+    decode->samples = samples;
+}
+
 bool
 RSCache_VorbisSampleDecodeStep(
     struct RSCache_VorbisSampleDecode* decode,
@@ -1871,6 +1893,14 @@ RSCache_VorbisSampleDecodeStep(
     assert(frame_budget > 0);
     if( decode->finished )
         return true;
+    if( !decode->samples )
+    {
+        int const count = decode->sample->sample_count;
+
+        decode->sample->samples = RSCACHE_CALLOC((size_t)(count > 0 ? count : 1), sizeof(int16_t));
+        assert(decode->sample->samples);
+        decode->samples = decode->sample->samples;
+    }
 
     /* At least one packet a step, then packets until the budget is met. */
     while( decode->packet < decode->packet_count &&
@@ -1904,13 +1934,18 @@ RSCache_VorbisSampleDecodeStep(
                 value = 32767;
             if( value < -32768 )
                 value = -32768;
-            decode->sample->samples[decode->written++] = (int16_t)value;
+            decode->samples[decode->written++] = (int16_t)value;
         }
         /* A packet that produced nothing (the first) still counts as work. */
         produced_this_step += produced > 0 ? produced : 1;
     }
     if( decode->packet >= decode->packet_count )
+    {
         decode->finished = true;
+        /* A stream shorter than its header says ends in silence. */
+        memset(decode->samples + decode->written, 0,
+            (size_t)(decode->sample->sample_count - decode->written) * sizeof(*decode->samples));
+    }
     return decode->finished;
 
 fail:

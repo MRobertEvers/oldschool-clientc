@@ -24,6 +24,8 @@ enum CoopMsgType
     COOP_MSG_CANCEL,
     /* To a loop: the bytes of `key`, or `status` saying why there are none. */
     COOP_MSG_ANSWER,
+    /* To a loop: the cache changed; the bytes it has are the old ones. */
+    COOP_MSG_FORGET,
     /* From a loop: the keys it lacks (`parcel`: `arg` uint64_t). */
     COOP_MSG_ASK,
     /* From a loop: part `part` of a task's result. `last`: there is no more,

@@ -1,0 +1,280 @@
+/*
+ * The client's kinds of sealed task over real caches, on this thread and on the
+ * platform's worker: the same bytes, part for part, and again when the worker
+ * is killed half way, when it runs into its memory cap, and when it is taken
+ * away. That those bytes are the right ones is the loaders' tests' to say
+ * (test-sound-load, test-music-load, test-worldmap-load, test-dat1-sound-load).
+ *
+ *   coop_kinds_test <directory of cache.osrs242 and cache254.lostcity> [set.bin]
+ *
+ * `set.bin`: write the set for the browser's run (coop/test/coop_web_test.c).
+ *
+ *   make -C src test-coop-kinds [COOP_ROOT=<directory>]
+ */
+#include "coop/coop_carrier_platform.h"
+#include "coop/kinds/coop_archive_bytes.h"
+#include "coop/kinds/coop_kinds.h"
+#include "coop/kinds/coop_sample_decode.h"
+#include "coop/kinds/coop_sound_render.h"
+#include "coop/kinds/coop_worldmap_decode.h"
+#include "coop/test/coop_kinds_run.h"
+#include "coop/test/coop_test.h"
+#include "mem/torimem_rscache.h"
+#include "platform/platform_worker_thread.h"
+
+#include <assert.h>
+#include <string.h>
+#include <time.h>
+
+/* ---- the set, from real caches --------------------------------------------- */
+
+static struct RSCache_Dat2Disk*
+open_dat2(
+    char const* root,
+    char const* name,
+    char const* revision,
+    struct RSCache* profile)
+{
+    char path[1024];
+    struct RSCache_Dat2Disk* disk;
+
+    snprintf(path, sizeof(path), "%s/%s", root, name);
+    disk = RSCache_Dat2DiskNewFromDirectory(path);
+    if( !disk )
+    {
+        printf("%s is needed\n", path);
+        exit(2);
+    }
+    if( !RSCache_ProfileByName(revision, profile) )
+        abort();
+    RSCache_Dat2DiskSetProfile(disk, profile);
+    return disk;
+}
+
+/* `table`'s `id` with its file ids, or NULL when it is not in the cache. */
+static struct RSCache_Dat2DiskArchive*
+load(
+    struct RSCache_Dat2Disk* disk,
+    int table,
+    int id)
+{
+    struct RSCache_Dat2DiskArchive* const archive =
+        RSCache_Dat2DiskArchiveNewLoad(disk, RSCache_Dat2DiskTableId(disk, table), id);
+
+    if( archive && !RSCache_Dat2DiskArchiveInitMetadata(disk, archive) )
+    {
+        RSCache_Dat2DiskArchiveFree(archive);
+        return NULL;
+    }
+    return archive;
+}
+
+/* So that a task that asks for it is answered. */
+static void
+store(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    int table,
+    int id)
+{
+    struct RSCache_Dat2DiskArchive* const archive = load(disk, table, id);
+
+    if( !archive )
+        return;
+    assert(set->key_count < KINDS_STORE_MAX);
+    set->keys[set->key_count] = CoopArchiveBytes_Key(table, id);
+    set->bytes[set->key_count++] = CoopArchiveBytes_New(archive);
+    RSCache_Dat2DiskArchiveFree(archive);
+}
+
+static void
+add_sounds(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile)
+{
+    for( int id = 0; id < 12000; id += 151 )
+    {
+        struct RSCache_Dat2DiskArchive* const archive = load(disk, RSCACHE_DAT2_TABLE_SOUND_EFFECTS, id);
+        struct RSCache_SoundEffect* effect;
+        int delay;
+
+        if( !archive )
+            continue;
+        KindsSet_Add(set, COOP_KIND_SOUND_RENDER, CoopSoundRender_In(profile, archive->data, archive->data_size));
+        /* And as a dat1 bank's is given: trimmed, and encoded again. */
+        effect = id % 2 ? RSCache_SoundEffectNewDecode(profile, archive->data, archive->data_size) : NULL;
+        if( effect )
+        {
+            delay = RSCache_SoundEffectTrim(effect);
+            KindsSet_Add(set, COOP_KIND_SOUND_RENDER, CoopSoundRender_InTrimmed(profile, effect, delay));
+            RSCache_SoundEffectFree(effect);
+        }
+        RSCache_Dat2DiskArchiveFree(archive);
+    }
+}
+
+/* Lists as a song makes them: pitched samples, percussion, one that is not in
+ * the cache, one whose setup is not. */
+static void
+add_samples(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile)
+{
+    struct CoopSampleId samples[COOP_SAMPLES_MAX];
+
+    store(set, disk, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, 0);
+    for( int list = 0; list < 3; list++ )
+    {
+        for( int i = 0; i < COOP_SAMPLES_MAX; i++ )
+        {
+            samples[i].effect = i % 4 == 3;
+            samples[i].id = 1 + list * 40 + i;
+            store(set, disk, samples[i].effect ? RSCACHE_DAT2_TABLE_SOUND_EFFECTS : RSCACHE_DAT2_TABLE_MUSIC_SAMPLES,
+                samples[i].id);
+        }
+        samples[7] = (struct CoopSampleId){ .effect = list == 1, .id = 60000 };
+        KindsSet_Add(set, COOP_KIND_SAMPLE_DECODE,
+            CoopSampleDecode_In(profile, list == 2 ? 60001 : 0, samples, list == 0 ? COOP_SAMPLES_MAX : 9 + list));
+    }
+}
+
+static void
+add_worldmap(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile)
+{
+    store(set, disk, RSCACHE_DAT2_TABLE_WORLDMAP, 1);
+    store(set, disk, RSCACHE_DAT2_TABLE_WORLDMAP, 2);
+    KindsSet_Add(set, COOP_KIND_WORLDMAP_DECODE, CoopWorldMapDecode_In(profile, 1, 2));
+    /* One archive the table lacks, one that is not stored. */
+    KindsSet_Add(set, COOP_KIND_WORLDMAP_DECODE, CoopWorldMapDecode_In(profile, -1, 60000));
+}
+
+/* ---- the runs -------------------------------------------------------------- */
+
+static void
+nap(void)
+{
+    struct timespec const time = { 0, 200000 };
+
+    nanosleep(&time, NULL);
+}
+
+/* Run the whole set on the worker; `kill_at`: kill it once so many have ended
+ * (-1: never). 1: everything it gave is as `want` says. */
+static int
+same_on_worker(
+    struct KindsSet const* set,
+    int kill_at,
+    char const* what)
+{
+    struct ToriPlatform_WorkerThread* const thread = ToriPlatform_WorkerThread_New();
+    struct CoopCarrier* const carrier = CoopCarrierPlatform_New(thread);
+    struct KindsRun* const run = KindsRun_New(set, carrier);
+    int here;
+    int worker;
+    int again;
+    int ended;
+    int differ = 0;
+
+    while( (ended = KindsRun_Step(run)) < set->case_count )
+    {
+        if( kill_at >= 0 && ended >= kill_at )
+        {
+            ToriPlatform_WorkerThread_Kill(thread);
+            kill_at = -1;
+        }
+        nap();
+    }
+    for( int i = 0; i < set->case_count; i++ )
+    {
+        int parts;
+
+        if( KindsRun_Hash(run, i, &parts) == set->cases[i].want )
+            continue;
+        printf("   case %d (kind %d, %d part(s)) differs\n", i, set->cases[i].kind, parts);
+        differ++;
+    }
+    KindsRun_Counts(run, &here, &worker, &again);
+    printf("%s: %d on the worker, %d here, %d run again; %d of %d differ\n", what, worker, here, again, differ,
+        set->case_count);
+    CHECK(worker > 0, "the worker was used");
+    CHECK((again > 0) == (ToriPlatform_WorkerThread_Lost(thread) != 0), "what a lost worker had is run again");
+    KindsRun_Free(run);
+    CoopCarrierPlatform_Free(carrier);
+    ToriPlatform_WorkerThread_Free(thread);
+    return differ == 0;
+}
+
+int
+main(
+    int argc,
+    char** argv)
+{
+    char const* const root = argc > 1 ? argv[1] : "..";
+    static struct KindsSet set;
+    struct RSCache profile;
+    struct RSCache_Dat2Disk* disk;
+    struct KindsRun* run;
+    int parts = 0;
+
+    /* As the worker's module: what a kind allocates is counted by the cap. */
+    ToriMem_InstallRSCache();
+    disk = open_dat2(root, "cache.osrs242", "osrs242", &profile);
+    add_sounds(&set, disk, &profile);
+    add_samples(&set, disk, &profile);
+    add_worldmap(&set, disk, &profile);
+
+    run = KindsRun_New(&set, NULL);
+    while( KindsRun_Step(run) < set.case_count )
+        ;
+    for( int i = 0; i < set.case_count; i++ )
+    {
+        int of_case;
+
+        set.cases[i].want = KindsRun_Hash(run, i, &of_case);
+        parts += of_case;
+    }
+    KindsRun_Free(run);
+    printf("here: %d task(s), %d part(s)\n", set.case_count, parts);
+    CHECK(set.case_count > 100 && parts > set.case_count + 100, "the set is worth running");
+    if( argc > 2 )
+    {
+        size_t bytes;
+        void* const saved = KindsSet_Save(&set, &bytes);
+        FILE* const file = fopen(argv[2], "wb");
+
+        assert(file);
+        CHECK(fwrite(saved, 1, bytes, file) == bytes, "written");
+        fclose(file);
+        free(saved);
+        printf("wrote %zu bytes to %s\n", bytes, argv[2]);
+    }
+
+    CHECK(same_on_worker(&set, -1, "on the worker"), "the same on the worker");
+    CHECK(same_on_worker(&set, set.case_count / 2, "killed half way"), "the same after a kill");
+    CHECK(same_on_worker(&set, set.case_count - 3, "killed near the end"), "the same after a late kill");
+    KindsSet_Free(&set);
+    RSCache_Dat2DiskFree(disk);
+    CHECK(ToriMem_CapLive(ToriMem_WorkerCap()) == 0, "nothing the worker made is left");
+
+    /* Last: what the worker held when it ran into its cap stays taken. */
+    disk = open_dat2(root, "cache.osrs242", "osrs242", &profile);
+    add_worldmap(&set, disk, &profile);
+    run = KindsRun_New(&set, NULL);
+    while( KindsRun_Step(run) < set.case_count )
+        ;
+    for( int i = 0; i < set.case_count; i++ )
+        set.cases[i].want = KindsRun_Hash(run, i, &parts);
+    KindsRun_Free(run);
+    setenv("TORIRS_WORKER_CAP_MB", "1", 1);
+    CHECK(same_on_worker(&set, -1, "at a cap of 1 MB"), "the same after the worker ran out of memory");
+    CHECK(ToriMem_WorkerCap()->refused > 0, "it did run out");
+    KindsSet_Free(&set);
+    RSCache_Dat2DiskFree(disk);
+    printf("coop_kinds: %s\n", g_failures ? "FAILED" : "OK");
+    return g_failures ? 1 : 0;
+}

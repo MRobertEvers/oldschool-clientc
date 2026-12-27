@@ -28,8 +28,12 @@ struct CoopArchiveEntry
     int pins;
     /* Its answer has come. */
     int here;
+    /* No longer in the archive, only pinned (CoopArchive_Forget). */
+    int forgotten;
     int status;
     struct CoopParcel* parcel;
+    /* What a task that had it pinned made of it. */
+    struct CoopKept kept;
     struct CoopArchiveWait* waiting;
     /* Unpinned: among the unpinned, longest unused first. */
     struct CoopArchiveEntry* prev;
@@ -85,7 +89,12 @@ CoopArchive_Unpin(
     struct CoopArchive* archive,
     struct CoopArchiveEntry* entry);
 
-/* Everything, pinned or not. */
+/* The cache changed: nothing that is here is handed out again. What a task has
+ * pinned stays for it. */
+void
+CoopArchive_Forget(struct CoopArchive* archive);
+
+/* Everything. No task has anything pinned. */
 void
 CoopArchive_Clear(struct CoopArchive* archive);
 

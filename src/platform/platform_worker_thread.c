@@ -10,6 +10,7 @@
  */
 #include "platform/platform_worker_thread.h"
 
+#include "coop/kinds/coop_kinds.h"
 #include "mem/torirs_mem.h"
 #include "taskworker/taskworker.h"
 
@@ -34,6 +35,8 @@ struct ToriPlatform_WorkerThread
     /* ToriPlatform_WorkerThread_SetHeapLimit's; 0 = not set (a test's
      * thread, which takes the platform's answer). */
     size_t heap_limit;
+    /* By channel: ToriPlatform_WorkerThread_SetHeld. */
+    size_t held[TORIPLATFORM_WORKER_CHANNEL_COUNT];
     /* Died (or could not start): never started again this session. */
     int lost;
     int allowed;
@@ -156,6 +159,7 @@ ToriPlatform_WorkerThread_Worker(
         /* The statics a worker half reads are made here, on the game thread,
          * before the thread exists (taskworker.h). */
         TaskWorker_PrepareStatics();
+        Coop_KindsPrepare();
         thread->worker = Platform_Worker_Start(thread->budget.heap_bytes);
         if( !thread->worker )
         {
@@ -224,6 +228,31 @@ ToriPlatform_WorkerThread_Lost(struct ToriPlatform_WorkerThread const* thread)
 {
     assert(thread);
     return thread->lost;
+}
+
+void
+ToriPlatform_WorkerThread_SetHeld(
+    struct ToriPlatform_WorkerThread* thread,
+    int channel,
+    size_t bytes)
+{
+    assert(thread);
+    assert(channel >= 0);
+    assert(channel < TORIPLATFORM_WORKER_CHANNEL_COUNT);
+    thread->held[channel] = bytes;
+}
+
+size_t
+ToriPlatform_WorkerThread_Room(
+    struct ToriPlatform_WorkerThread* thread,
+    int channel)
+{
+    size_t const heap_bytes = ToriPlatform_WorkerThread_Budget(thread)->heap_bytes;
+    size_t held = 0u;
+
+    for( int c = 0; c < TORIPLATFORM_WORKER_CHANNEL_COUNT; c++ )
+        held += c == channel ? 0u : thread->held[c];
+    return held < heap_bytes ? heap_bytes - held : 0u;
 }
 
 void

@@ -58,6 +58,7 @@ to_loop(
         CoopParcel_Free(msg.parcel);
         msg.parcel = mine;
     }
+    hub->used[msg.loop] = 1;
     hub->carrier->send(hub->carrier, msg);
 }
 
@@ -157,6 +158,15 @@ CoopHub_Step(
     assert(hub);
     CoopLoop_Step(&hub->here, run);
     (void)CoopHub_Turn(hub);
+}
+
+void
+CoopHub_Forget(struct CoopHub* hub)
+{
+    assert(hub);
+    for( int i = 0; i < COOP_LOOPS_MAX; i++ )
+        if( i == 0 || hub->used[i] )
+            to_loop(hub, (struct CoopMsg){ .type = COOP_MSG_FORGET, .loop = i });
 }
 
 void

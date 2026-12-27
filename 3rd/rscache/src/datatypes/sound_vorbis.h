@@ -85,6 +85,18 @@ RSCache_VorbisSampleDecodeNew(
     const char* data,
     int data_size);
 
+/** What the header said: rates, sample count, loop. `samples` is NULL until
+ * the first step. */
+const struct RSCache_AudioSample*
+RSCache_VorbisSampleDecodeHead(const struct RSCache_VorbisSampleDecode* decode);
+
+/** Before the first step: decode into `samples`, room for the header's count,
+ * which stay the caller's. Take then answers a sample that holds none. */
+void
+RSCache_VorbisSampleDecodeInto(
+    struct RSCache_VorbisSampleDecode* decode,
+    int16_t* samples);
+
 bool
 RSCache_VorbisSampleDecodeStep(
     struct RSCache_VorbisSampleDecode* decode,

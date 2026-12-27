@@ -26,6 +26,8 @@
  *        task, pair or client in it (platform/platform_worker_decode.h). Sent
  *        ONLY by the game thread's IO executor (platform_x_io.c,
  *        platform_web_io.js).
+ *   TORIPLATFORM_WORKER_CHANNEL_COOP    the coop subsystem: sealed tasks. Sent
+ *        ONLY by the coop runtime's carrier (coop/coop_carrier_platform.h).
  *
  * What a sender posts is a wire block (struct TaskWorker_Wire; the header's
  * `channel` names the subsystem), MOVED into the platform's mailbox; nothing
@@ -49,6 +51,8 @@ enum ToriPlatform_WorkerChannel
      * MONITOR_OFF, STATS; platform_worker_host.h), no subsystem's. Sent only
      * while the Client Settings Status page is open (perf/client_monitor.c). */
     TORIPLATFORM_WORKER_CHANNEL_MONITOR = 2,
+    /* The coop runtime's: sealed tasks (coop/coop_carrier_platform.h). */
+    TORIPLATFORM_WORKER_CHANNEL_COOP = 3,
     TORIPLATFORM_WORKER_CHANNEL_COUNT
 };
 
@@ -116,6 +120,22 @@ ToriPlatform_WorkerThread_State(struct ToriPlatform_WorkerThread* thread);
 /* It died this session (no channel will get it again). */
 int
 ToriPlatform_WorkerThread_Lost(struct ToriPlatform_WorkerThread const* thread);
+
+/*
+ * What the subsystem on `channel` may hold in the worker's heap from now on,
+ * as its sender declares it; and the bytes of the budget the other channels
+ * have not declared. The senders admit by this, so that together they fit.
+ */
+void
+ToriPlatform_WorkerThread_SetHeld(
+    struct ToriPlatform_WorkerThread* thread,
+    int channel,
+    size_t bytes);
+
+size_t
+ToriPlatform_WorkerThread_Room(
+    struct ToriPlatform_WorkerThread* thread,
+    int channel);
 
 /* Test hook: the thread dies as a crash would (Platform_Worker_Kill). */
 void

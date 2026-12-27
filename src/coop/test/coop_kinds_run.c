@@ -1,0 +1,234 @@
+#include "coop/test/coop_kinds_run.h"
+
+#include "coop/coop_hub.h"
+#include "coop/kinds/coop_kinds.h"
+#include "mem/torirs_mem.h"
+#include "taskworker/taskworker.h"
+
+#include <assert.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* ---- the set -------------------------------------------------------------- */
+
+void
+KindsSet_Add(
+    struct KindsSet* set,
+    int kind,
+    struct CoopParcel* in)
+{
+    assert(set->case_count < KINDS_CASES_MAX);
+    set->cases[set->case_count].kind = kind;
+    set->cases[set->case_count++].in = in;
+}
+
+void
+KindsSet_Free(struct KindsSet* set)
+{
+    for( int i = 0; i < set->case_count; i++ )
+        CoopParcel_Free(set->cases[i].in);
+    for( int i = 0; i < set->key_count; i++ )
+        CoopParcel_Free(set->bytes[i]);
+    memset(set, 0, sizeof(*set));
+}
+
+/* A row of the file; its parcel's bytes, header and all, follow. */
+struct SavedRow
+{
+    uint64_t key;
+    /* -1: a key's bytes. */
+    int32_t kind;
+    uint32_t want;
+};
+
+void*
+KindsSet_Save(
+    struct KindsSet const* set,
+    size_t* bytes)
+{
+    char* saved = NULL;
+    size_t size = 0;
+
+    for( int i = 0; i < set->case_count + set->key_count; i++ )
+    {
+        int const is_key = i >= set->case_count;
+        int const at = is_key ? i - set->case_count : i;
+        struct CoopParcel const* const parcel = is_key ? set->bytes[at] : set->cases[at].in;
+        struct SavedRow row = { 0 };
+
+        row.kind = is_key ? -1 : set->cases[at].kind;
+        row.key = is_key ? set->keys[at] : 0;
+        row.want = is_key ? 0 : set->cases[at].want;
+        saved = realloc(saved, size + sizeof(row) + parcel->size);
+        assert(saved);
+        memcpy(saved + size, &row, sizeof(row));
+        memcpy(saved + size + sizeof(row), parcel, parcel->size);
+        size += sizeof(row) + parcel->size;
+    }
+    *bytes = size;
+    return saved;
+}
+
+void
+KindsSet_Load(
+    struct KindsSet* set,
+    void const* saved,
+    size_t bytes)
+{
+    char const* at = saved;
+    char const* const end = at + bytes;
+
+    memset(set, 0, sizeof(*set));
+    while( at < end )
+    {
+        struct SavedRow row;
+        struct CoopParcel head;
+        struct CoopLayout layout;
+        struct CoopParcel* parcel;
+
+        memcpy(&row, at, sizeof(row));
+        at += sizeof(row);
+        memcpy(&head, at, sizeof(head));
+        layout.size = head.size;
+        parcel = CoopParcel_New(&layout);
+        memcpy(parcel + 1, at + sizeof(head), head.size - sizeof(head));
+        at += head.size;
+        if( row.kind < 0 )
+        {
+            assert(set->key_count < KINDS_STORE_MAX);
+            set->keys[set->key_count] = row.key;
+            set->bytes[set->key_count++] = parcel;
+            continue;
+        }
+        KindsSet_Add(set, row.kind, parcel);
+        set->cases[set->case_count - 1].want = row.want;
+    }
+}
+
+/* ---- a run ---------------------------------------------------------------- */
+
+struct KindsRun
+{
+    struct KindsSet const* set;
+    struct CoopHub hub;
+    struct CoopDesk desk;
+    struct CoopAwait awaits[KINDS_CASES_MAX];
+    uint32_t hash[KINDS_CASES_MAX];
+    int parts[KINDS_CASES_MAX];
+};
+
+struct KindsRun*
+KindsRun_New(
+    struct KindsSet const* set,
+    struct CoopCarrier* carrier)
+{
+    struct KindsRun* const run = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*run));
+
+    assert(run);
+    run->set = set;
+    CoopHub_Init(&run->hub, Coop_Kinds(), COOP_KIND_COUNT, 8u << 20, 1u << 18, carrier);
+    CoopDesk_Init(&run->desk, 0);
+    CoopHub_AddDesk(&run->hub, &run->desk);
+    if( carrier )
+        CoopDispatch_SetRoom(&run->hub.dispatch, 1, 16u << 20);
+    for( int i = 0; i < set->case_count; i++ )
+    {
+        run->hash[i] = 2166136261u;
+        CoopDesk_Await(&run->desk, set->cases[i].kind, 0, CoopParcel_Copy(set->cases[i].in), COOP_SCOPE_ROOT, 0,
+            &run->awaits[i]);
+    }
+    return run;
+}
+
+static uint32_t
+add_part(
+    uint32_t hash,
+    struct CoopParcel const* part)
+{
+    unsigned char const* const bytes = (unsigned char const*)(part + 1);
+
+    for( size_t i = 0; i < part->size - sizeof(*part); i++ )
+        hash = (hash ^ bytes[i]) * 16777619u;
+    return hash;
+}
+
+static void
+answer(
+    struct KindsRun* run,
+    uint64_t key)
+{
+    for( int i = 0; i < run->set->key_count; i++ )
+        if( run->set->keys[i] == key )
+        {
+            CoopStore_Arrive(&run->hub.store, key, COOP_OK, CoopParcel_Copy(run->set->bytes[i]));
+            return;
+        }
+    CoopStore_Arrive(&run->hub.store, key, COOP_ABSENT, NULL);
+}
+
+int
+KindsRun_Step(struct KindsRun* run)
+{
+    uint64_t const end_us = TaskWorker_NowUs() + 2000u;
+    struct CoopAwait* await;
+    struct CoopRun* here;
+    struct CoopMsg fetch;
+    int ended = 0;
+
+    do
+    {
+        (void)CoopHub_Turn(&run->hub);
+        while( CoopPort_Take(&run->hub.store.to_platform, &fetch) )
+            answer(run, fetch.key);
+        while( (await = CoopDesk_NextWoken(&run->desk)) )
+        {
+            int const at = (int)(await - run->awaits);
+            struct CoopParcel* part;
+
+            while( (part = CoopAwait_TakePart(await, 0)) )
+            {
+                run->hash[at] = add_part(run->hash[at], part);
+                run->parts[at]++;
+                CoopParcel_Free(part);
+            }
+        }
+        here = CoopLoop_Next(&run->hub.here, 0, 0);
+        if( here )
+            CoopLoop_Step(&run->hub.here, here);
+    } while( here && TaskWorker_NowUs() < end_us );
+    for( int i = 0; i < run->set->case_count; i++ )
+        ended += run->awaits[i].waiting == 0;
+    return ended;
+}
+
+uint32_t
+KindsRun_Hash(
+    struct KindsRun const* run,
+    int at,
+    int* parts)
+{
+    *parts = run->parts[at];
+    return run->hash[at];
+}
+
+void
+KindsRun_Counts(
+    struct KindsRun const* run,
+    int* here,
+    int* worker,
+    int* again)
+{
+    *here = run->hub.dispatch.given_here;
+    *worker = run->hub.dispatch.given_worker;
+    *again = run->hub.dispatch.run_again;
+}
+
+void
+KindsRun_Free(struct KindsRun* run)
+{
+    for( int i = 0; i < run->set->case_count; i++ )
+        CoopDesk_LetGo(&run->desk, &run->awaits[i]);
+    CoopDesk_Clear(&run->desk);
+    CoopHub_Clear(&run->hub);
+    ToriMem_Free(ToriMem_Assets(), run);
+}

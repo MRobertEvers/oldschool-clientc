@@ -41,10 +41,26 @@ MODULES = {
 }
 # Modules that need libraries to run: the symbols they may reach.
 # name: (files, modules, other headers, symbol prefixes)
-BOUND = {}
+BOUND = {
+    "kinds": (
+        ["kinds/coop_kinds", "kinds/coop_archive_bytes", "kinds/coop_sound_render", "kinds/coop_sample_decode",
+         "kinds/coop_worldmap_decode"],
+        ["sealed"],
+        [MEM, "engine/png_decode.h", "taskworker/taskworker_profile.h"],
+        SDK + ["Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
+               "g_rscache", "PngDecode_"],
+    ),
+    "carrier_platform": (
+        ["coop_carrier_platform"],
+        ["carrier", "loop", "kinds"],
+        [MEM, "platform/platform_worker.h", "platform/platform_worker_thread.h", "taskworker/taskworker.h"],
+        SDK + ["CoopLoop_", "CoopPort_", "Coop_Kinds", "ToriPlatform_WorkerThread_", "TaskWorker_NowUs"],
+    ),
+}
+STATICS_EXEMPT = set()
 CC = os.environ.get("CC", "cc").split()
 FLAGS = ["-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-D_GNU_SOURCE"]
-LIBC_OK = re.compile(r"^_*(mem\w+|str\w+|assert\w*|abort|__assert\w*|__stack_chk\w*|bzero|\w+_chk|dyld_stub\w*|__chkstk\w*)$")
+LIBC_OK = re.compile(r"^_*(mem\w+|str\w+|assert\w*|abort|__assert\w*|__stack_chk\w*|bzero|\w+_chk|dyld_stub\w*|_*stderrp?|fprintf|__chkstk\w*)$")
 
 
 def closure(name):
@@ -126,7 +142,8 @@ def check(src, real, name, tmp):
         if built.stderr:
             faults.append(f"warnings: {built.stderr[-600:]}")
         objects.append(out)
-    faults += static_faults(objects)
+    if name not in STATICS_EXEMPT:
+        faults += static_faults(objects)
     if name in BOUND:
         return name, faults + symbol_faults(name, objects), "held to its symbols"
     test = f"{src}/coop/test/coop_{name}_test.c"

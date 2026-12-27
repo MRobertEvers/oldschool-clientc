@@ -3,12 +3,22 @@
 
 #include "coop/test/coop_test.h"
 
+static int g_kept_freed;
+
+static void
+free_kept(void* value)
+{
+    (void)value;
+    g_kept_freed++;
+}
+
 int
 main(void)
 {
     struct CoopArchive archive;
     struct CoopArchiveEntry* a;
     struct CoopArchiveEntry* b;
+    struct CoopArchiveEntry* entries[4];
     struct CoopArchiveWait first = { 0 };
     struct CoopArchiveWait second = { 0 };
     struct CoopArchiveWait* told;
@@ -55,6 +65,30 @@ main(void)
     CoopArchive_Unpin(&archive, a);
     (void)CoopArchive_Land(&archive, 5, COOP_OK, number(5));
     CHECK(archive.unpinned_bytes == one * 2, "an answer nobody waits for is kept as any other");
+    a = CoopArchive_Pin(&archive, 5, &fetch);
+    a->kept = (struct CoopKept){ &archive, one, free_kept };
+    CoopArchive_Unpin(&archive, a);
+    CHECK(archive.unpinned_bytes == one * 2 && archive.entries.count == 1, "what is kept with it counts");
+    a = CoopArchive_Pin(&archive, 5, &fetch);
+    CHECK(!fetch && a->kept.value == &archive && g_kept_freed == 0, "and is there for the next");
+    CoopArchive_Unpin(&archive, a);
+    CoopArchive_Clear(&archive);
+    CHECK(g_kept_freed == 1, "freed with the bytes");
+
+    CoopArchive_Init(&archive, one * 2);
+    for( uint64_t key = 1; key <= 3; key++ )
+        entries[key] = CoopArchive_Pin(&archive, key, &fetch);
+    (void)CoopArchive_Land(&archive, 1, COOP_OK, number(1));
+    (void)CoopArchive_Land(&archive, 2, COOP_OK, number(2));
+    CoopArchive_Unpin(&archive, entries[1]);
+    CoopArchive_Forget(&archive);
+    CHECK(archive.entries.count == 1 && archive.unpinned_bytes == 0, "forgotten: only the one on its way is left");
+    CHECK(number_of(entries[2]->parcel) == 2u, "a pinned one stays for who has it");
+    a = CoopArchive_Pin(&archive, 2, &fetch);
+    CHECK(fetch && a != entries[2], "and is fetched again for the next");
+    CoopArchive_Unpin(&archive, a);
+    CoopArchive_Unpin(&archive, entries[2]);
+    CoopArchive_Unpin(&archive, entries[3]);
     CoopArchive_Clear(&archive);
 
     CoopArchive_Init(&archive, 0);

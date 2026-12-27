@@ -44,6 +44,8 @@ CoopParcel_New(struct CoopLayout const* layout)
     assert(block);
     memset(block, 0, COOP_PARCEL_HEADROOM);
     parcel = (struct CoopParcel*)(block + COOP_PARCEL_HEADROOM);
+    /* The last piece's rounding is nobody's to write. */
+    memset((char*)parcel + size - 8u, 0, 8u);
     parcel->size = size;
     parcel->holders = 1u;
     return parcel;

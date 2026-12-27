@@ -14,6 +14,9 @@
  *                        TaskWorker_Subsystem). One of the things the worker
  *                        can run -- it does not start, stop or own the
  *                        thread, and an idle task subsystem leaves it up.
+ *   the coop subsystem   the coop runtime's sealed tasks: one CoopLoop over
+ *                        the client's kinds (coop/coop_carrier_platform.c,
+ *                        CoopWorker_Subsystem).
  *   the IO subsystem     the platform IO harness's own commands, the first
  *                        being "decompress this stored archive"
  *                        (platform/platform_worker_decode.c,
