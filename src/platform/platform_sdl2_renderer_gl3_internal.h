@@ -540,9 +540,8 @@ struct ToriPlatformSDL2_Renderer_GL3
     uint32_t osrs_face_key_capacity;
 
     GLuint atlas_texture;
-    /* Texture storage is allocated once; every later write is a dirty-rect
-     * glTexSubImage2D. See gl3_upload_atlas_texture. */
-    bool atlas_storage_ready;
+    /* The texture is allocated empty at init; every write is a dirty-rect
+     * glTexSubImage2D (gl3_upload_atlas_texture). */
     /* Tightly packed rows for that sub-upload — WebGL1 has no
      * GL_UNPACK_ROW_LENGTH, so a sub-rectangle cannot be read out of the wider
      * CPU atlas in place. Grown to the worst rectangle, never shrunk. */

@@ -76,6 +76,29 @@ rect_is_valid(
            w <= atlas->width - x && h <= atlas->height - y;
 }
 
+/* `into` grown to hold `rect` (an empty one is none). */
+static void
+rect_merge(
+    struct TRSPK_AtlasDirtyRect* into,
+    struct TRSPK_AtlasDirtyRect rect)
+{
+    uint32_t const right = into->x + into->w;
+    uint32_t const bottom = into->y + into->h;
+    uint32_t const rect_right = rect.x + rect.w;
+    uint32_t const rect_bottom = rect.y + rect.h;
+    if( into->w == 0u )
+    {
+        *into = rect;
+        return;
+    }
+    if( rect.x < into->x )
+        into->x = rect.x;
+    if( rect.y < into->y )
+        into->y = rect.y;
+    into->w = (rect_right > right ? rect_right : right) - into->x;
+    into->h = (rect_bottom > bottom ? rect_bottom : bottom) - into->y;
+}
+
 bool
 trspk_atlas_mark_dirty_rect(
     struct TRSPK_Atlas* atlas,
@@ -89,30 +112,23 @@ trspk_atlas_mark_dirty_rect(
         return false;
     }
 
-    if( !trspk_atlas_is_dirty(atlas) )
     {
-        atlas->dirty_rect.x = x;
-        atlas->dirty_rect.y = y;
-        atlas->dirty_rect.w = w;
-        atlas->dirty_rect.h = h;
-        trspk_flags_set(&atlas->flags, TRSPK_ATLAS_FLAG_DIRTY);
-        return true;
+        struct TRSPK_AtlasDirtyRect const rect = { x, y, w, h };
+        rect_merge(&atlas->dirty_rect, rect);
+        rect_merge(&atlas->written_rect, rect);
     }
-
-    uint32_t old_right  = atlas->dirty_rect.x + atlas->dirty_rect.w;
-    uint32_t old_bottom = atlas->dirty_rect.y + atlas->dirty_rect.h;
-    uint32_t right      = x + w;
-    uint32_t bottom     = y + h;
-    uint32_t merged_x   = x < atlas->dirty_rect.x ? x : atlas->dirty_rect.x;
-    uint32_t merged_y   = y < atlas->dirty_rect.y ? y : atlas->dirty_rect.y;
-    uint32_t merged_r   = right > old_right ? right : old_right;
-    uint32_t merged_b   = bottom > old_bottom ? bottom : old_bottom;
-
-    atlas->dirty_rect.x = merged_x;
-    atlas->dirty_rect.y = merged_y;
-    atlas->dirty_rect.w = merged_r - merged_x;
-    atlas->dirty_rect.h = merged_b - merged_y;
+    trspk_flags_set(&atlas->flags, TRSPK_ATLAS_FLAG_DIRTY);
     return true;
+}
+
+void
+trspk_atlas_texture_lost(struct TRSPK_Atlas* atlas)
+{
+    assert(atlas);
+    if( !atlas->pixels || atlas->written_rect.w == 0u )
+        return;
+    atlas->dirty_rect = atlas->written_rect;
+    trspk_flags_set(&atlas->flags, TRSPK_ATLAS_FLAG_DIRTY);
 }
 
 bool
@@ -251,6 +267,7 @@ trspk_atlas_init_grid(
     atlas->free_rects_count = 0;
     atlas->free_rects_cap   = 0;
     trspk_atlas_clear_dirty(atlas);
+    memset(&atlas->written_rect, 0, sizeof(atlas->written_rect));
     trspk_atlas_set_initialized(atlas);
     return true;
 }
@@ -432,6 +449,7 @@ trspk_atlas_init_binpack(
     atlas->free_rects_count = 1;
     atlas->free_rects_cap   = TRSPK_ATLAS_BINPACK_INIT_CAP;
     trspk_atlas_clear_dirty(atlas);
+    memset(&atlas->written_rect, 0, sizeof(atlas->written_rect));
     trspk_atlas_set_initialized(atlas);
     return true;
 }

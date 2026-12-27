@@ -745,7 +745,8 @@ es3_reserve_upload_stage(
  * The ES2 renderer has to pack those rows into a tight staging buffer first
  * -- a full copy of every dirty rectangle, every time one moves -- because
  * GL_UNPACK_ROW_LENGTH is GLES3 and above. The first upload allocates the
- * texture from the whole CPU atlas, with a sized internal format.
+ * texture empty, with a sized internal format, so what has not been written
+ * yet is never sent.
  *
  * And then the CPU atlas goes (trspk_atlas_release_pixels): every later tile
  * is written straight to the texture (es3_atlas_write). Kept, the two
@@ -790,14 +791,12 @@ es3_upload_atlas_texture(
             0,
             GL_RGBA,
             GL_UNSIGNED_BYTE,
-            atlas->pixels);
+            NULL);
         *allocated = true;
-        trspk_atlas_release_pixels(atlas);
-        return true;
     }
     if( !trspk_atlas_get_dirty_rect(atlas, &dirty) || dirty.w == 0u || dirty.h == 0u )
     {
-        trspk_atlas_clear_dirty(atlas);
+        trspk_atlas_release_pixels(atlas);
         return true;
     }
     /* The atlas stride is in bytes and always a whole number of RGBA texels
@@ -816,7 +815,7 @@ es3_upload_atlas_texture(
         GL_UNSIGNED_BYTE,
         atlas->pixels + (size_t)dirty.y * atlas->stride + (size_t)dirty.x * 4u);
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-    trspk_atlas_clear_dirty(atlas);
+    trspk_atlas_release_pixels(atlas);
     return true;
 }
 
@@ -3881,6 +3880,7 @@ es3_destroy_gl_resources(struct TRSPK_Renderer_ES3* renderer)
         glDeleteTextures(1, &renderer->atlas_texture);
     renderer->atlas_texture = 0u;
     renderer->atlas_texture_allocated = false;
+    trspk_atlas_texture_lost(&renderer->atlas);
 }
 
 void

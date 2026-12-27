@@ -689,7 +689,8 @@ es2_reserve_upload_stage(struct TRSPK_Renderer_ES2* renderer, size_t needed)
  * Only the merged dirty rectangle goes up, and the rows are packed into a
  * tight staging buffer first because GLES2 has no GL_UNPACK_ROW_LENGTH: a
  * sub-rectangle of a wider source cannot be handed to glTexSubImage2D in
- * place. The first upload allocates the texture from the whole CPU atlas.
+ * place. The first upload allocates the texture empty, so what has not been
+ * written yet is never sent.
  */
 static bool
 es2_upload_atlas_texture(
@@ -723,10 +724,8 @@ es2_upload_atlas_texture(
             0,
             GL_RGBA,
             GL_UNSIGNED_BYTE,
-            atlas->pixels);
+            NULL);
         *allocated = true;
-        trspk_atlas_clear_dirty(atlas);
-        return true;
     }
     if( !trspk_atlas_get_dirty_rect(atlas, &dirty) || dirty.w == 0u || dirty.h == 0u )
     {
@@ -2966,6 +2965,7 @@ es2_destroy_gl_resources(struct TRSPK_Renderer_ES2* renderer)
         glDeleteTextures(1, &renderer->atlas_texture);
     renderer->atlas_texture = 0u;
     renderer->atlas_texture_allocated = false;
+    trspk_atlas_texture_lost(&renderer->atlas);
 }
 
 void

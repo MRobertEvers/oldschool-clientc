@@ -7836,6 +7836,13 @@ test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_mode
 # buffers' frames in flight and their bound, held records, kept zones and
 # hides, a GPU loss, determinism, the largest window; and the scene's side
 # (toridraw_scene.c) fed to it.
+.PHONY: test-trspk-atlas
+test-trspk-atlas: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/trspk_atlas_test $(TORIMEM_SRCS) \
+		render/test/trspk_atlas_test.c $(TRSPK_UNITY_SRC) \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(LDFLAGS)
+	./$(OBJ_DIR)/trspk_atlas_test
+
 .PHONY: test-trspk-zone
 test-trspk-zone: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/trspk_zone_test $(TORIMEM_SRCS) \

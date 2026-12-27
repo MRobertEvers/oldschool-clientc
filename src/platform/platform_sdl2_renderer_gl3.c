@@ -528,6 +528,30 @@ gl3_destroy_gl_resources(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     renderer->frame_used_scale_fbo = false;
 }
 
+/* A texture just allocated reads as whatever was in its memory: zeroed on the
+ * GPU, as the atlas behind it is. */
+static void
+gl3_zero_texture(GLuint texture)
+{
+    GLint framebuffer = 0;
+    GLfloat color[4];
+    GLboolean const scissor = glIsEnabled(GL_SCISSOR_TEST);
+    GLuint target = 0u;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &framebuffer);
+    glGetFloatv(GL_COLOR_CLEAR_VALUE, color);
+    glGenFramebuffers(1, &target);
+    glBindFramebuffer(GL_FRAMEBUFFER, target);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+    glDisable(GL_SCISSOR_TEST);
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    if( scissor )
+        glEnable(GL_SCISSOR_TEST);
+    glClearColor(color[0], color[1], color[2], color[3]);
+    glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)framebuffer);
+    glDeleteFramebuffers(1, &target);
+}
+
 static void
 gl3_upload_sprite_atlas(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
@@ -577,11 +601,9 @@ gl3_upload_sprite_atlas(struct ToriPlatformSDL2_Renderer_GL3* renderer)
                 0,
                 GL_RGBA,
                 GL_UNSIGNED_BYTE,
-                renderer->sprite_atlas.pixels);
+                NULL);
+            gl3_zero_texture(renderer->sprite_atlas_texture);
             renderer->sprite_atlas_texture_allocated = true;
-            trspk_atlas_clear_dirty(&renderer->sprite_atlas);
-            glBindTexture(GL_TEXTURE_2D, 0);
-            return;
         }
         if( !trspk_atlas_get_dirty_rect(&renderer->sprite_atlas, &dirty) || dirty.w == 0u ||
             dirty.h == 0u )
@@ -3086,30 +3108,6 @@ gl3_upload_atlas_texture(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 
     glBindTexture(GL_TEXTURE_2D, renderer->atlas_texture);
 
-    if( !renderer->atlas_storage_ready )
-    {
-        /* Allocate the texture once. TORIRS_GL_TEX_RGBA is a sized internal
-         * format on Core Profile / Metal-backed GL and plain GL_RGBA on GLES2,
-         * where internalformat must equal format. */
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexImage2D(
-            GL_TEXTURE_2D,
-            0,
-            TORIRS_GL_TEX_RGBA,
-            (GLsizei)renderer->atlas.width,
-            (GLsizei)renderer->atlas.height,
-            0,
-            GL_RGBA,
-            GL_UNSIGNED_BYTE,
-            renderer->atlas.pixels);
-        renderer->atlas_storage_ready = true;
-        trspk_atlas_clear_dirty(&renderer->atlas);
-        return;
-    }
-
     need = (size_t)dirty.w * (size_t)dirty.h * 4u;
     if( need > renderer->atlas_stage_capacity )
     {
@@ -3638,14 +3636,7 @@ gl3_ev_tex_unload(
     if( !trspk_atlas_grid_tile_for_slot(&renderer->atlas, (uint32_t)slot, &tile) )
         return;
 
-    const size_t row_bytes = (size_t)tile.w * renderer->atlas.channels;
-    for( uint32_t row = 0; row < tile.h; row++ )
-    {
-        uint8_t* dst = renderer->atlas.pixels + (size_t)(tile.y + row) * renderer->atlas.stride +
-                       (size_t)tile.x * renderer->atlas.channels;
-        memset(dst, 0, row_bytes);
-    }
-    trspk_atlas_set_dirty(&renderer->atlas);
+    (void)trspk_atlas_clear_rect(&renderer->atlas, tile.x, tile.y, tile.w, tile.h);
     renderer->tex_resident[slot] = 0u;
     gl3_texture_slot_leave(renderer, slot);
     /* Keep the slot mapping so a re-load reuses the same tile; the encode
@@ -6503,7 +6494,8 @@ gl3_init(
         0,
         GL_RGBA,
         GL_UNSIGNED_BYTE,
-        gl3->atlas.pixels);
+        NULL);
+    gl3_zero_texture(gl3->atlas_texture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);

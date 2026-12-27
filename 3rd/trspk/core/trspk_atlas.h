@@ -101,6 +101,8 @@ struct TRSPK_Atlas
     uint32_t free_rects_cap;
 
     struct TRSPK_AtlasDirtyRect dirty_rect;
+    /* Bounds of every pixel ever written: the rest is still zero. */
+    struct TRSPK_AtlasDirtyRect written_rect;
 
     uint32_t flags;
 };
@@ -141,6 +143,7 @@ trspk_atlas_set_dirty(struct TRSPK_Atlas* atlas)
     atlas->dirty_rect.y = 0;
     atlas->dirty_rect.w = atlas->width;
     atlas->dirty_rect.h = atlas->height;
+    atlas->written_rect = atlas->dirty_rect;
     trspk_flags_set(&atlas->flags, TRSPK_ATLAS_FLAG_DIRTY);
 }
 
@@ -166,6 +169,14 @@ trspk_atlas_mark_dirty_rect(
     uint32_t y,
     uint32_t w,
     uint32_t h);
+
+/*
+ * The texture this atlas went to is gone: everything written since the atlas
+ * was made is dirty. (A new texture starts as zeros, as the atlas did, so the
+ * rest need not be sent.) Nothing without a CPU copy.
+ */
+void
+trspk_atlas_texture_lost(struct TRSPK_Atlas* atlas);
 
 /*
  * Copy the current merged dirty bounds into rect_out.

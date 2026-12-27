@@ -697,13 +697,38 @@ es2_reserve_upload_stage(struct TRSPK_Renderer_ES2* renderer, size_t needed)
     renderer->upload_stage_capacity = capacity;
 }
 
+/* A texture just allocated reads as whatever was in its memory (a browser
+ * zeroes it; GL does not): zeroed on the GPU, as the atlas behind it is. */
+static void
+es2_zero_texture(GLuint texture)
+{
+    GLint framebuffer = 0;
+    GLfloat color[4];
+    GLboolean const scissor = glIsEnabled(GL_SCISSOR_TEST);
+    GLuint target = 0u;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &framebuffer);
+    glGetFloatv(GL_COLOR_CLEAR_VALUE, color);
+    glGenFramebuffers(1, &target);
+    glBindFramebuffer(GL_FRAMEBUFFER, target);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+    glDisable(GL_SCISSOR_TEST);
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    if( scissor )
+        glEnable(GL_SCISSOR_TEST);
+    glClearColor(color[0], color[1], color[2], color[3]);
+    glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)framebuffer);
+    glDeleteFramebuffers(1, &target);
+}
+
 /*
  * Push the changed rectangle of a CPU atlas to its GL texture.
  *
  * Only the merged dirty rectangle goes up, and the rows are packed into a
  * tight staging buffer first because GLES2 has no GL_UNPACK_ROW_LENGTH: a
  * sub-rectangle of a wider source cannot be handed to glTexSubImage2D in
- * place. The first upload allocates the texture from the whole CPU atlas.
+ * place. The first upload allocates the texture empty, so what has not been
+ * written yet is never sent.
  */
 static bool
 es2_upload_atlas_texture(
@@ -737,10 +762,9 @@ es2_upload_atlas_texture(
             0,
             GL_RGBA,
             GL_UNSIGNED_BYTE,
-            atlas->pixels);
+            NULL);
+        es2_zero_texture(texture);
         *allocated = true;
-        trspk_atlas_clear_dirty(atlas);
-        return true;
     }
     if( !trspk_atlas_get_dirty_rect(atlas, &dirty) || dirty.w == 0u || dirty.h == 0u )
     {
@@ -2958,6 +2982,7 @@ es2_destroy_gl_resources(struct TRSPK_Renderer_ES2* renderer)
         glDeleteTextures(1, &renderer->atlas_texture);
     renderer->atlas_texture = 0u;
     renderer->atlas_texture_allocated = false;
+    trspk_atlas_texture_lost(&renderer->atlas);
 }
 
 void

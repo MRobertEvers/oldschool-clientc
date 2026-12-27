@@ -3459,6 +3459,7 @@ es3_ui_destroy_gl(struct TRSPK_Renderer_ES3* renderer)
     assert(renderer);
     es3_ui_delete_texture(renderer, &renderer->ui_sprite_atlas_texture);
     renderer->ui_sprite_atlas_allocated = false;
+    trspk_atlas_texture_lost(&renderer->ui_sprite_atlas);
     es3_ui_delete_texture(renderer, &renderer->white_texture);
     es3_ui_delete_texture(renderer, &renderer->ui_layer_texture);
     if( renderer->ui_layer_fbo )
