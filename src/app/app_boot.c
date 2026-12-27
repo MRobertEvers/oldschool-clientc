@@ -694,7 +694,7 @@ Task_AppBoot_Run(
      *
      * Its containers are gathered on every platform (the browser hands over
      * what its executor holds), then decompressed, split and built a bounded
-     * step at a time (CfgStore_StagedStep: at most 256 KB of output, 20,000
+     * step at a time (CfgStore_StagedStep: about 3 ms of decompression, 20,000
      * split entries or 2,000 records a step), with a frame drawn between
      * slices so the loading bar keeps moving. A frame-locked run (a test,
      * a replay) has no frame deadline and builds it in one go, so its boot

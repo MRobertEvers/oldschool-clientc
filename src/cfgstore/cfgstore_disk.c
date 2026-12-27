@@ -4,7 +4,6 @@
 
 #include <rscache.h>
 #include "archive.h"
-#include "3rd/bzip/bzip.h"
 #include "dat2disk.h"
 #include "datatypes/dat2_configs.h"
 #include "filelist.h"
@@ -407,18 +406,11 @@ struct CfgStore_Staged
     struct CfgStore_DiskInput in;
     int phase;
     int at;
-    /* container `at`, when it is a bzip2 one being streamed */
-    struct bzip_stream* stream;
-    int written;
+    /* container `at`, while it is being decompressed */
+    struct RSCache_Unpack* unpack;
     struct RSCache_FileListSplit split;
     struct CfgStore_Builder* builder;
 };
-
-static uint32_t
-staged_be32(const uint8_t* p)
-{
-    return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | (uint32_t)p[3];
-}
 
 struct CfgStore_Staged*
 CfgStore_StagedNew(
@@ -438,60 +430,25 @@ CfgStore_StagedNew(
     return s;
 }
 
-/* Begin container `at`'s decompress: a bzip2 container (every config group
- * the store reads) is streamed; anything else is small and done whole. */
-static void
-staged_decompress_begin(struct CfgStore_Staged* s)
-{
-    struct input_owned* own = (struct input_owned*)s->in.owned;
-    const struct CfgStore_Container* c = &s->containers->items[s->at];
-
-    if( c->size >= 9 && c->bytes[0] == 1 )
-    {
-        uint32_t const clen = staged_be32(c->bytes + 1);
-        uint32_t const ulen = staged_be32(c->bytes + 5);
-        assert(9u + clen <= (uint32_t)c->size);
-        own->raw[s->at] = RSCACHE_MALLOC(ulen ? (size_t)ulen : 1u);
-        assert(own->raw[s->at]);
-        own->raw_size[s->at] = (int)ulen;
-        s->stream = bzip_stream_open((const int8_t*)(c->bytes + 9), (int)clen);
-        assert(s->stream && "cfgstore: a bzip2 container did not open");
-        s->written = 0;
-        return;
-    }
-    input_decompress_whole(own, c, s->at);
-}
-
 /* A piece of container `at`'s decompress. 1 when it is whole. */
 static int
 staged_decompress_step(struct CfgStore_Staged* s)
 {
     struct input_owned* own = (struct input_owned*)s->in.owned;
-    int room;
-    int n;
+    enum RSCache_UnpackStatus status;
 
-    if( !s->stream )
-        return 1;
-    room = own->raw_size[s->at] - s->written;
-    if( room > CFGSTORE_STAGED_RAW_BYTES )
-        room = CFGSTORE_STAGED_RAW_BYTES;
-    if( room > 0 )
+    if( !s->unpack )
     {
-        n = bzip_stream_read(s->stream, (int8_t*)own->raw[s->at] + s->written, room);
-        assert(n >= 0 && "cfgstore: a bzip2 container is corrupt");
-        s->written += n;
-        if( n > 0 && s->written < own->raw_size[s->at] )
-            return 0;
+        const struct CfgStore_Container* c = &s->containers->items[s->at];
+        s->unpack = RSCache_UnpackBegin(c->bytes, (size_t)c->size, NULL);
     }
-    /* Full, or the stream ended: it must have ended exactly at the stated size. */
-    {
-        int8_t probe;
-        n = bzip_stream_read(s->stream, &probe, 1);
-        assert(n == 0 && "cfgstore: a bzip2 container is longer than it says");
-        assert(s->written == own->raw_size[s->at] && "cfgstore: a bzip2 container is shorter than it says");
-    }
-    bzip_stream_close(s->stream);
-    s->stream = NULL;
+    status = RSCache_UnpackStep(s->unpack, CFGSTORE_STAGED_UNPACK_WORK);
+    assert(status != RSCACHE_UNPACK_FAIL && "cfgstore: a container did not decompress");
+    if( status != RSCACHE_UNPACK_DONE )
+        return 0;
+    own->raw[s->at] = (char*)RSCache_UnpackTake(s->unpack, &own->raw_size[s->at]);
+    RSCache_UnpackFree(s->unpack);
+    s->unpack = NULL;
     return 1;
 }
 
@@ -504,8 +461,6 @@ CfgStore_StagedStep(struct CfgStore_Staged* s)
     own = (struct input_owned*)s->in.owned;
     if( s->phase == STAGED_DECOMPRESS )
     {
-        if( !s->stream && !own->raw[s->at] )
-            staged_decompress_begin(s);
         if( !staged_decompress_step(s) )
             return 0;
         {
@@ -577,8 +532,7 @@ CfgStore_StagedFree(struct CfgStore_Staged* s)
 {
     if( !s )
         return;
-    if( s->stream )
-        bzip_stream_close(s->stream);
+    RSCache_UnpackFree(s->unpack);
     if( s->phase == STAGED_SPLIT )
         RSCache_FileListSplitAbandon(&s->split);
     assert(!s->builder && "cfgstore: a staged build given up mid-build");

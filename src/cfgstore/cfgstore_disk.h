@@ -109,14 +109,14 @@ CfgStore_DiskInputFree(struct CfgStore_DiskInput* in);
 
 /*
  * The whole road from containers to a store, one bounded step at a time: each
- * container's decompress (at most CFGSTORE_STAGED_RAW_BYTES of output a step),
+ * container's decompress (CFGSTORE_STAGED_UNPACK_WORK a step, rscache's unpack.h),
  * its split (at most CFGSTORE_STAGED_SPLIT_ENTRIES entries a step), then the
  * build (CfgStore_BuilderStep, CFGSTORE_STAGED_RECORDS records a step). The
  * containers and `profile` must outlive the staged build; Finish frees
  * everything it made and hands back the store, byte for byte the one
  * CfgStore_Build makes from CfgStore_DiskInputFromContainers' input.
  */
-#define CFGSTORE_STAGED_RAW_BYTES (256 * 1024)
+#define CFGSTORE_STAGED_UNPACK_WORK 3000000u
 #define CFGSTORE_STAGED_SPLIT_ENTRIES 20000
 #define CFGSTORE_STAGED_RECORDS 2000
 

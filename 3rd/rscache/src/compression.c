@@ -53,58 +53,52 @@ detect_compression_format(
     return COMPRESSION_FORMAT_UNKNOWN;
 }
 
-static inline size_t
-decompress_gzip_with_miniz(
-    const uint8_t* compressed_data,
+bool
+RSCache_CompressionDeflateSpan(
+    const uint8_t* data,
     size_t size,
-    uint8_t* decompressed_data,
-    size_t uncompressed_length)
+    size_t* out_begin,
+    size_t* out_size,
+    bool* out_is_zlib)
 {
-    uint8_t flags = compressed_data[3];
+    compression_format_t const format = detect_compression_format(data, size);
     size_t header_size = 10;
+    uint8_t flags;
 
+    *out_is_zlib = format == COMPRESSION_FORMAT_ZLIB;
+    *out_begin = 0;
+    *out_size = size;
+    if( format == COMPRESSION_FORMAT_ZLIB )
+        return true;
+    if( format == COMPRESSION_FORMAT_UNKNOWN || size < header_size )
+        return false;
+
+    flags = data[3];
     if( flags & 0x04 )
     {
         if( size < header_size + 2 )
-            return 0;
-        uint16_t extra_len = *(uint16_t*)(compressed_data + header_size);
-        header_size += 2 + extra_len;
+            return false;
+        header_size += 2u + ((size_t)data[header_size] | (size_t)data[header_size + 1] << 8);
     }
-
     if( flags & 0x08 )
     {
-        while( header_size < size && compressed_data[header_size] != 0 )
+        while( header_size < size && data[header_size] != 0 )
             header_size++;
         header_size++;
     }
-
     if( flags & 0x10 )
     {
-        while( header_size < size && compressed_data[header_size] != 0 )
+        while( header_size < size && data[header_size] != 0 )
             header_size++;
         header_size++;
     }
-
     if( flags & 0x02 )
         header_size += 2;
-
     if( size < header_size + 8 )
-        return 0;
-
-    size_t deflate_size = size - header_size - 8;
-    const uint8_t* deflate_data = compressed_data + header_size;
-
-    size_t decompressed_size = tinfl_decompress_mem_to_mem(
-        decompressed_data,
-        uncompressed_length,
-        deflate_data,
-        deflate_size,
-        TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF);
-
-    if( decompressed_size == TINFL_DECOMPRESS_MEM_TO_MEM_FAILED )
-        return 0;
-
-    return decompressed_size;
+        return false;
+    *out_begin = header_size;
+    *out_size = size - header_size - 8;
+    return true;
 }
 
 uint32_t
@@ -123,47 +117,23 @@ RSCache_CompressionGzipDecompress(
     int compressed_length,
     int flags)
 {
-    z_stream strm;
-    compression_format_t format =
-        detect_compression_format(compressed_data, (size_t)compressed_length);
-    if( format == COMPRESSION_FORMAT_UNKNOWN )
-        return 0;
+    size_t begin;
+    size_t size;
+    size_t made;
+    bool is_zlib;
+    int inflate_flags = TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF;
 
-    if( format == COMPRESSION_FORMAT_GZIP )
+    if( !RSCache_CompressionDeflateSpan(compressed_data, (size_t)compressed_length, &begin, &size, &is_zlib) )
+        return 0;
+    if( is_zlib )
+        inflate_flags |= TINFL_FLAG_PARSE_ZLIB_HEADER | TINFL_FLAG_COMPUTE_ADLER32;
+    else if( (flags & RSCACHE_GZIP_NO_FOOTER) == 0 )
     {
-        if( (flags & RSCACHE_GZIP_NO_FOOTER) == 0 )
-        {
-            int uncompressed_length = (int)gzip_footer_isize(compressed_data + compressed_length - 4);
-            assert(out_length >= uncompressed_length);
-        }
-
-        return (uint32_t)decompress_gzip_with_miniz(
-            compressed_data, (size_t)compressed_length, out, (size_t)out_length);
+        int uncompressed_length = (int)gzip_footer_isize(compressed_data + compressed_length - 4);
+        assert(out_length >= uncompressed_length);
     }
-
-    strm.zalloc = Z_NULL;
-    strm.zfree = Z_NULL;
-    strm.opaque = Z_NULL;
-    strm.avail_in = (uInt)compressed_length;
-    strm.next_in = (Bytef*)compressed_data;
-    strm.avail_out = (uInt)out_length;
-    strm.next_out = (Bytef*)out;
-
-    int ret = inflateInit2(&strm, 15);
-    if( ret != Z_OK )
-        return 0;
-
-    ret = inflate(&strm, Z_FINISH);
-    if( ret != Z_STREAM_END )
-    {
-        inflateEnd(&strm);
-        return 0;
-    }
-
-    int decompressed_size = (int)strm.total_out;
-    inflateEnd(&strm);
-
-    return (uint32_t)decompressed_size;
+    made = tinfl_decompress_mem_to_mem(out, (size_t)out_length, compressed_data + begin, size, inflate_flags);
+    return made == TINFL_DECOMPRESS_MEM_TO_MEM_FAILED ? 0u : (uint32_t)made;
 }
 
 uint32_t
@@ -173,17 +143,22 @@ RSCache_CompressionBzipDecompress(
     uint8_t* compressed_data,
     int compressed_length)
 {
-    /* 0 means "failed", matching the gzip path above. A corrupt bzip container
-     * used to take the process down inside bzip_decompress; it now reports and
-     * returns, so a bad group is a failed read the caller can recover from. */
+    struct bzip_stream* stream;
+    uint64_t work = UINT64_MAX;
+    size_t made;
+    int result;
+
     if( out_length < 0 || compressed_length < 0 )
         return 0;
     assert(out);
     assert(compressed_data);
-    if( bzip_decompress(
-            (int8_t*)out, out_length, (int8_t*)compressed_data, compressed_length, 0) !=
-        RETVAL_OK )
+    stream = bzip_stream_open(compressed_data, (size_t)compressed_length);
+    result = bzip_stream_step(stream, out, (size_t)out_length, &work, &made);
+    bzip_stream_close(stream);
+    /* FULL is a stream longer than its caller was told. */
+    if( result != BZIP_STREAM_END )
         return 0;
+    memset(out + made, 0, (size_t)out_length - made);
     return (uint32_t)out_length;
 }
 

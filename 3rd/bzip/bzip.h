@@ -1,19 +1,11 @@
 #ifndef _H_BZIP
 #define _H_BZIP
 
-#include <limits.h>
-#include <setjmp.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef NXDK
-#include <fileapi.h>
-#elif defined(_WIN32)
-#include <io.h>
-#else
-#include <unistd.h>
-#endif
 
 /*
  * Every heap allocation bzip makes goes through one replaceable allocator.
@@ -60,62 +52,34 @@ bzip_set_allocator(const struct BZip_Allocator* allocator);
 #define RETVAL_OUT_OF_MEMORY (-6)
 #define RETVAL_OBSOLETE_INPUT (-7)
 
-/* Other housekeeping constants */
-#define IOBUF_SIZE 4096
-
-/* This is what we know about each huffman coding group */
-struct group_data {
-    /* We have an extra slot at the end of limit[] for a sentinal value. */
-    uint32_t limit[MAX_HUFCODE_BITS + 1], base[MAX_HUFCODE_BITS],
-        permute[MAX_SYMBOLS];
-
-    uint32_t minLen, maxLen;
-};
-
-/* Structure holding all the housekeeping data, including IO buffers and
-   memory that persists between calls to bunzip */
-typedef struct {
-    /* State for interrupting output loop */
-    int writeCopies, writePos, writeRunCountdown, writeCount, writeCurrent;
-
-    /* I/O tracking data (file handles, buffers, positions, etc.) */
-    int in_fd, out_fd, inbufCount, inbufPos;
-    uint8_t *inbuf;
-    uint32_t inbufBitCount, inbufBits;
-
-    /* The CRC values stored in the block header and calculated from the data */
-    uint32_t crc32Table[256], headerCRC, totalCRC, writeCRC;
-
-    /* Intermediate buffer and its size (in bytes) */
-    uint32_t *dbuf, dbufSize;
-
-    /* These things are a bit too big to go on the stack */
-    uint8_t selectors[32768];             /* nSelectors=15 bits */
-    struct group_data groups[MAX_GROUPS]; /* huffman coding tables */
-
-    /* For I/O error handling */
-    jmp_buf jmpbuf;
-} bunzip_data;
-
-extern const char BZIP_HEADER[];
-extern const char *bunzip_errors[];
-
-/* Returns RETVAL_OK, or a negative RETVAL_* on a corrupt or over-long stream.
- * Never exits: corrupt container bytes are recoverable data to the caller.
- * `file_capacity` bounds every write into `file_data`. */
-int bzip_decompress(int8_t *file_data, int file_capacity, int8_t *archive_data,
-                    int archive_size, int offset);
-
-/* The same decode a piece at a time, so a caller can bound how much work one
- * call does (a boot step under the loading bar). `archive_data` is a cache
- * bzip2 payload without its "BZh1" magic, as bzip_decompress takes it; it is
- * copied. bzip_stream_read writes at most `capacity` bytes and returns how
- * many (> 0), 0 at the end of the stream, or a negative RETVAL_* on corrupt
- * input. Open returns NULL on bad input or no memory. Close accepts NULL. */
+/*
+ * A cache's bzip2 payload -- a bzip2 stream of 100,000-byte blocks without its
+ * "BZh1" -- decoded as far at a time as the caller likes. A step stops inside a
+ * block: in its symbols, in its inverse transform, in its output.
+ *
+ * `payload` is not copied: it stays until the close. A stream is about 480 KB
+ * whatever its size, asserted, not refused. Close accepts NULL.
+ */
 struct bzip_stream;
-struct bzip_stream *bzip_stream_open(const int8_t *archive_data, int archive_size);
-int bzip_stream_read(struct bzip_stream *s, int8_t *out, int capacity);
+
+/* What bzip_stream_step returns, besides a RETVAL_* for a corrupt stream. */
+#define BZIP_STREAM_MORE 0 /* the work is used up */
+#define BZIP_STREAM_FULL 1 /* there is another byte, and no room for it */
+#define BZIP_STREAM_END 2
+
+struct bzip_stream *bzip_stream_open(const uint8_t *payload, size_t size);
+
+/* Decode into `out` until `*work` is used up, `capacity` bytes are written or the
+ * stream ends. `*work` is what the step may cost, about a nanosecond a unit on an
+ * Apple M4 (10 for a byte of output); what it cost is taken off. A step
+ * goes over it by a block's tables at most. */
+int bzip_stream_step(struct bzip_stream *s, uint8_t *out, size_t capacity,
+                     uint64_t *work, size_t *written);
+
 void bzip_stream_close(struct bzip_stream *s);
+
+/* What a stream allocates. */
+size_t bzip_stream_bytes(void);
 
 /* --- compression (bzip_encode.c) --- */
 

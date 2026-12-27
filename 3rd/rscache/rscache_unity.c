@@ -11,6 +11,7 @@
 #include "src/compression.c"
 #include "src/rsbuffer.c"
 #include "src/archive.c"
+#include "src/unpack.c"
 #include "src/reference_table.c"
 #include "src/xtea_config.c"
 #include "src/dat2disk.c"

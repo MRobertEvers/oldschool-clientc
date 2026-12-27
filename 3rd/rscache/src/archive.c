@@ -5,6 +5,7 @@
 #include "compression.h"
 #include "dat2disk.h"
 #include "rsbuffer.h"
+#include "unpack.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -101,20 +102,6 @@ RSCache_ArchiveRawValidate(
     return true;
 }
 
-/** Optional container trailer: revision after the compressed payload (RuneLite
- *  Container.decompress). Prefer 4 bytes when enough remain (OSRS 235+), else 2. */
-static void
-archive_read_container_revision(
-    struct RSCache_Buffer* buffer,
-    struct RSCache_Dat2DiskArchive* archive)
-{
-    uint32_t remaining = RSCache_BufferRemaining(buffer);
-    if( remaining >= 4u )
-        archive->revision = RSCache_BufferG4_1234(buffer);
-    else if( remaining >= 2u )
-        archive->revision = (int)RSCache_BufferG2_12(buffer);
-}
-
 /* Java int arithmetic: the hash wraps. Done in uint32_t, where wrapping is
  * defined, and cast back to the two's-complement int. */
 static int
@@ -153,6 +140,25 @@ RSCache_ArchiveNameHashDat(const char* name)
     return hash_rolling_polynomial_uppercase(name);
 }
 
+/* Run `unpack`, which it frees, and give `archive` the result. False: `archive`
+ * is as it was. */
+static bool
+archive_unpack(
+    struct RSCache_Dat2DiskArchive* archive,
+    struct RSCache_Unpack* unpack)
+{
+    bool const is_done = RSCache_UnpackStep(unpack, RSCACHE_UNPACK_ALL) == RSCACHE_UNPACK_DONE;
+
+    if( is_done )
+    {
+        (void)RSCache_UnpackRevision(unpack, &archive->revision);
+        RSCACHE_FREE(archive->data);
+        archive->data = (char*)RSCache_UnpackTake(unpack, &archive->data_size);
+    }
+    RSCache_UnpackFree(unpack);
+    return is_done;
+}
+
 bool
 RSCache_ArchiveDecryptDecompress(
     struct RSCache_Dat2DiskArchive* archive,
@@ -160,138 +166,8 @@ RSCache_ArchiveDecryptDecompress(
 {
     assert(archive);
 
-    struct RSCache_Buffer buffer = {
-        .data = (uint8_t*)archive->data,
-        .position = 0,
-        .size = (uint32_t)archive->data_size,
-    };
-
-    int compression = g1(&buffer);
-    int size = g4_1234(&buffer);
-    /* An all-zero key is no key: a server sends one for a square whose locs
-     * are not encrypted, and the client decrypts only behind a key with a
-     * non-zero word (rev-239 deob class532). */
-    if( xtea_key_nullable && compression != NON_OSRS_PACKED_ARCHIVE_FORMAT &&
-        (xtea_key_nullable[0] | xtea_key_nullable[1] | xtea_key_nullable[2] |
-         xtea_key_nullable[3]) != 0 )
-        xteas_decrypt(archive->data + buffer.position, size + 4, (int32_t*)xtea_key_nullable);
-
-    int bytes_read;
-
-    switch( compression )
-    {
-    case NON_OSRS_PACKED_ARCHIVE_FORMAT:
-    case 0:
-    {
-        char* data = RSCACHE_MALLOC((size_t)size);
-        if( !data )
-            return false;
-
-        bytes_read = gdata(&buffer, data, size, size);
-        if( bytes_read < size )
-        {
-            RSCACHE_FREE(data);
-            return false;
-        }
-
-        archive_read_container_revision(&buffer, archive);
-        RSCACHE_FREE(archive->data);
-        archive->data = data;
-        archive->data_size = bytes_read;
-        break;
-    }
-    case 1:
-    {
-        int uncompressed_length = g4_1234(&buffer);
-        /* Bytes, not a contract: a wrong key decrypts the length to noise. */
-        if( uncompressed_length < 0 )
-            return false;
-
-        char* compressed_data = RSCACHE_MALLOC((size_t)size);
-        if( !compressed_data )
-            return false;
-
-        bytes_read = gdata(&buffer, compressed_data, size, size);
-        if( bytes_read < size )
-        {
-            RSCACHE_FREE(compressed_data);
-            return false;
-        }
-
-        char* decompressed_data = RSCACHE_MALLOC((size_t)uncompressed_length);
-        if( !decompressed_data )
-        {
-            RSCACHE_FREE(compressed_data);
-            return false;
-        }
-
-        /* A failed decompress leaves decompressed_data uninitialised, so it
-         * must not be published. This used to be unreachable because the bzip
-         * decoder exited the process instead of returning; it now reports and
-         * fails, which is what lets a caller treat a corrupt group as a bad
-         * read and refetch it. */
-        if( RSCache_CompressionBzipDecompress(
-                (uint8_t*)decompressed_data,
-                uncompressed_length,
-                (uint8_t*)compressed_data,
-                size) == 0 )
-        {
-            RSCACHE_FREE(decompressed_data);
-            RSCACHE_FREE(compressed_data);
-            return false;
-        }
-
-        archive_read_container_revision(&buffer, archive);
-
-        RSCACHE_FREE(archive->data);
-        archive->data = decompressed_data;
-        archive->data_size = uncompressed_length;
-        RSCACHE_FREE(compressed_data);
-        break;
-    }
-    case 2:
-    {
-        int uncompressed_length = g4_1234(&buffer) & 0xFFFFFFFF;
-        if( uncompressed_length < 0 )
-            return false;
-        uint8_t* compressed_data = RSCACHE_MALLOC((size_t)size);
-        assert(compressed_data);
-
-        bytes_read = gdata(&buffer, (char*)compressed_data, size, size);
-        if( bytes_read < size )
-        {
-            RSCACHE_FREE(compressed_data);
-            return false;
-        }
-
-        char* decompressed_data = RSCACHE_MALLOC((size_t)uncompressed_length);
-        assert(decompressed_data);
-
-        /* Same contract as the bzip branch above: 0 means the buffer was not
-         * filled and must not be published as archive data. */
-        if( RSCache_CompressionGzipDecompress(
-                (uint8_t*)decompressed_data, uncompressed_length, compressed_data, size, 0) == 0 )
-        {
-            RSCACHE_FREE(decompressed_data);
-            RSCACHE_FREE(compressed_data);
-            return false;
-        }
-
-        archive_read_container_revision(&buffer, archive);
-
-        RSCACHE_FREE(archive->data);
-        archive->data = decompressed_data;
-        archive->data_size = uncompressed_length;
-        RSCACHE_FREE(compressed_data);
-        break;
-    }
-    default:
-        RSCACHE_LOG("Unknown compression method: %d\n", compression);
-        assert("Unknown compression method" && 0);
-        return false;
-    }
-
-    return true;
+    return archive_unpack(
+        archive, RSCache_UnpackBegin((const uint8_t*)archive->data, (size_t)archive->data_size, xtea_key_nullable));
 }
 
 uint32_t
@@ -422,81 +298,8 @@ RSCache_ArchiveDecompressDat(
     switch( format )
     {
     case RSCACHE_ARCHIVE_FORMAT_DAT:
-    {
-        /* Dat1 model/anim archives are whole-file gzip. Prefer the gzip ISIZE
-         * footer (mod 2^32) so archives larger than the old 64 KiB scratch
-         * buffer still decompress. When the footer is missing or unusable,
-         * fall back to a growing scratch allocation. */
-        uint32_t expect = 0;
-        if( archive->data_size >= 8 )
-            expect = RSCache_CompressionGzipUncompressedSize(
-                (uint8_t*)archive->data, archive->data_size);
-
-        /*
-         * The footer is a CLAIM, and the LostCity server's is false: its
-         * packer stamps every on-demand container with ISIZE = 16 MiB
-         * (0x01000000) whatever the payload -- a 107-byte model archive that
-         * inflates to 175 bytes carries it too. Trusting it meant a 16 MiB
-         * malloc per archive, and the shrink below only hides that where the
-         * allocator commits lazily. On wasm the heap grows to fit the malloc
-         * and never shrinks, so the browser boot climbed past a gigabyte on
-         * ~20 tiny models before the title screen.
-         *
-         * Deflate cannot expand a stream beyond 1032:1, so any footer claiming
-         * more than that of this container is not a size, and the growing
-         * scratch below (64 KiB, doubling) is the right allocation for it.
-         */
-        if( expect > 0 && (uint64_t)expect > (uint64_t)archive->data_size * 1032u )
-            expect = 0;
-
-        uint32_t capacity = expect > 0 ? expect : 65536u;
-        uint8_t* out = NULL;
-        uint32_t uncompressed_length = 0;
-        for( ;; )
-        {
-            RSCACHE_FREE(out);
-            out = RSCACHE_MALLOC(capacity ? capacity : 1);
-            if( !out )
-                return false;
-            uncompressed_length = RSCache_CompressionGzipDecompress(
-                out,
-                (int)capacity,
-                (uint8_t*)archive->data,
-                archive->data_size,
-                RSCACHE_GZIP_NO_FOOTER);
-            if( uncompressed_length > 0 )
-                break;
-            if( capacity >= (1u << 26) )
-            {
-                RSCACHE_FREE(out);
-                return false;
-            }
-            capacity *= 2;
-        }
-
-        /* `capacity` was an ESTIMATE -- the gzip ISIZE footer, which is only
-         * meaningful when the payload really is gzip. The archive keeps `out`
-         * for as long as the caller holds it, so an estimate that overshot is
-         * not a transient cost: it is retained slack, sitting in the heap at
-         * whatever the footer happened to say. On the LostCity on-demand path
-         * that was one live 16 MB block against archives of a few KB, and it
-         * was the single largest site in the boot profile.
-         *
-         * Shrinking is the whole fix. It cannot move the data (realloc only
-         * shrinks in place or copies down), and the caller reads data_size,
-         * never capacity, so nothing above here can tell the difference. */
-        if( uncompressed_length < capacity )
-        {
-            uint8_t* shrunk = RSCACHE_REALLOC(out, uncompressed_length ? uncompressed_length : 1);
-            assert(shrunk);
-            out = shrunk;
-        }
-
-        RSCACHE_FREE(archive->data);
-        archive->data = out;
-        archive->data_size = (int)uncompressed_length;
-        return true;
-    }
+        return archive_unpack(
+            archive, RSCache_UnpackBeginDat((const uint8_t*)archive->data, (size_t)archive->data_size));
     case RSCACHE_ARCHIVE_FORMAT_DAT_MULTIFILE:
         return true;
     default:

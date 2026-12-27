@@ -87,103 +87,194 @@ bzip_set_allocator(const struct BZip_Allocator* allocator)
     g_bzip_allocator = *allocator;
 }
 
-const char BZIP_HEADER[] = {'B', 'Z', 'h', '1'};
+/* What the reports of a failed decode say, by -RETVAL_*. */
+static const char *const bunzip_errors[] = {NULL,
+                                            NULL,
+                                            "Not bzip data",
+                                            "Unexpected input EOF",
+                                            "Unexpected output EOF",
+                                            "Data error",
+                                            "Out of memory",
+                                            "Obsolete (pre 0.9.5) bzip format not supported."};
 
-const char *bunzip_errors[] = {NULL,
-                         "Bad file checksum",
-                         "Not bzip data",
-                         "Unexpected input EOF",
-                         "Unexpected output EOF",
-                         "Data error",
-                         "Out of memory",
-                         "Obsolete (pre 0.9.5) bzip format not supported."};
+/* A cache's payloads are blocks of 100,000: their "BZh1" is left out. */
+#define BLOCK_SIZE 100000u
+/* Codes this long and shorter are read with one look into a table. */
+#define FAST_BITS 10
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
+#define LITTLE_ENDIAN_WORDS 0
+#else
+#define LITTLE_ENDIAN_WORDS 1
+#endif
+#define MAX_SELECTORS 32768 /* 15 bits of them */
 
-/* Return the next nnn bits of input.  All reads from the compressed input
-   are done through this function.  All reads are big endian */
-static uint32_t get_bits(bunzip_data *bd, uint8_t bits_wanted) {
-    uint32_t bits = 0;
+/* What a byte costs in each stage, in nanoseconds on an Apple M4: only their
+ * proportions matter (bzip_stream_step's `work`). */
+#define COST_HUFFMAN 5u
+#define COST_SORT 2u
+#define COST_OUTPUT 4u
+/* A block's tables, whatever is in the block. */
+#define COST_TABLES 20000u
 
-    /* If we need to get more data from the byte buffer, do so.  (Loop getting
-       one byte at a time to enforce endianness and avoid unaligned access.) */
-    while (bd->inbufBitCount < bits_wanted) {
-        /* If we need to read more data from file into byte buffer, do so */
-        if (bd->inbufPos == bd->inbufCount) {
-            #ifdef NXDK
-            if (!ReadFile((HANDLE)bd->in_fd, bd->inbuf, IOBUF_SIZE, (LPDWORD)&bd->inbufCount, NULL) || bd->inbufCount == 0) {
-            #elif defined(_WIN32)
-            if ((bd->inbufCount = _read(bd->in_fd, bd->inbuf, IOBUF_SIZE)) <= 0) {
-            #else
-            if ((bd->inbufCount = read(bd->in_fd, bd->inbuf, IOBUF_SIZE)) <= 0) {
-            #endif
-                longjmp(bd->jmpbuf, RETVAL_UNEXPECTED_INPUT_EOF);
-            }
+/* This is what we know about each huffman coding group */
+struct group_data {
+    /* The first code that is longer than this many bits, among codes cut to
+     * this many bits; and what to take from a code to get its symbol's place
+     * in permute[]. */
+    uint32_t end[MAX_HUFCODE_BITS + 1], base[MAX_HUFCODE_BITS + 1];
+    uint16_t permute[MAX_SYMBOLS];
+    /* By the next FAST_BITS bits: symbol << 5 | code length, or 0: the code is
+     * longer than that, or is none. */
+    uint16_t fast[1 << FAST_BITS];
+    uint32_t minLen, maxLen;
+};
 
-            bd->inbufPos = 0;
-        }
+enum bunzip_stage {
+    STAGE_BLOCK,   /* a block's header is next */
+    STAGE_HUFFMAN, /* its symbols, into dbuf */
+    STAGE_SORT,    /* dbuf becomes the inverse transform's chain */
+    STAGE_OUTPUT,  /* the chain followed, the first run length coding undone */
+    STAGE_END,
+};
 
-        /* Avoid 32-bit overflow (dump bit buffer to top of output) */
-        if (bd->inbufBitCount >= 24) {
-            /* inbufBitCount is 24..31 here: 1 << 31 in int is undefined. */
-            bits = bd->inbufBits & ((1u << bd->inbufBitCount) - 1u);
-            bits_wanted -= bd->inbufBitCount;
-            bits <<= bits_wanted;
-            bd->inbufBitCount = 0;
-        }
+struct bzip_stream {
+    enum bunzip_stage stage;
+    /* STAGE_END: RETVAL_OK, or what was wrong. */
+    int result;
 
-        /* Grab next 8 bits of input from buffer. */
-        bd->inbufBits = (bd->inbufBits << 8) | bd->inbuf[bd->inbufPos++];
-        bd->inbufBitCount += 8;
+    /* The input, not owned. Bits are taken from the top of `bits`, of which
+     * `bitCount` are there; past the end it is zeros, and `missing` counts them. */
+    const uint8_t *in, *inEnd;
+    uint32_t bits, bitCount, missing;
+
+    uint32_t dbufCount, origPtr;
+    /* STAGE_HUFFMAN: symbols left of the group's 50, and the run being read. */
+    uint32_t symTotal, symbolsLeft, selector, nSelectors, runPos, runLength;
+    /* STAGE_SORT: the next entry. */
+    uint32_t sorted;
+    /* STAGE_OUTPUT: the chain's place, entries left, the last byte, how many of
+     * it in a row (the fifth is a count of more), and copies still to write. */
+    uint32_t writePos, writeCount;
+    uint32_t last, repeats, copies;
+    uint32_t headerCRC, writeCRC;
+
+    uint32_t byteCount[256];
+    uint8_t symToByte[256], mtf[256];
+    uint32_t crc32Table[256];
+    struct group_data groups[MAX_GROUPS];
+    uint8_t selectors[MAX_SELECTORS];
+    uint32_t dbuf[BLOCK_SIZE];
+};
+
+/* At least 24 bits are in `bits` after this. */
+#define FILL_BITS(in, inEnd, bits, bitCount, missing)                          \
+    do {                                                                       \
+        if ((inEnd) - (in) >= 4) {                                             \
+            (bits) |= ((uint32_t)(in)[0] << 24 | (uint32_t)(in)[1] << 16 |     \
+                       (uint32_t)(in)[2] << 8 | (uint32_t)(in)[3]) >>          \
+                      (bitCount);                                              \
+            (in) += (31 - (bitCount)) >> 3;                                    \
+            (bitCount) |= 24;                                                  \
+        } else {                                                               \
+            while ((bitCount) <= 24) {                                         \
+                if ((in) < (inEnd)) {                                          \
+                    (bits) |= (uint32_t) * (in)++ << (24 - (bitCount));        \
+                } else {                                                       \
+                    (missing) += 8;                                            \
+                }                                                              \
+                (bitCount) += 8;                                               \
+            }                                                                  \
+        }                                                                      \
+    } while (0)
+
+/* The next `wanted` bits, 1 to 24 of them. */
+static uint32_t get_bits(struct bzip_stream *s, uint32_t wanted) {
+    uint32_t value;
+
+    if (s->bitCount < wanted) {
+        FILL_BITS(s->in, s->inEnd, s->bits, s->bitCount, s->missing);
     }
-
-    /* Calculate result */
-    bd->inbufBitCount -= bits_wanted;
-    bits |= (bd->inbufBits >> bd->inbufBitCount) & ((1 << bits_wanted) - 1);
-
-    return bits;
+    value = s->bits >> (32 - wanted);
+    s->bits <<= wanted;
+    s->bitCount -= wanted;
+    return value;
 }
 
-/* Unpacks the next block and sets up for the inverse burrows-wheeler step. */
-static int get_next_block(bunzip_data *bd) {
-    struct group_data *hufGroup;
-    uint32_t dbufCount, nextSym, dbufSize, groupCount, *base, *limit, selector,
-        i, j, k, t, runPos, symCount, symTotal, nSelectors, byteCount[256];
-    uint8_t uc, symToByte[256], mtfSymbol[256], *selectors;
-    uint32_t *dbuf, origPtr;
+/* Bits were taken that the input does not have. */
+static int past_end(const struct bzip_stream *s) {
+    return s->missing > s->bitCount;
+}
 
-    dbuf = bd->dbuf;
-    dbufSize = bd->dbufSize;
-    selectors = bd->selectors;
+/* The decoding tables of a group, from the length of each symbol's code. */
+static void make_group(struct group_data *group, const uint8_t *length, uint32_t symCount) {
+    uint32_t count[MAX_HUFCODE_BITS + 1] = {0}, begin[MAX_HUFCODE_BITS + 1];
+    uint32_t minLen = length[0], maxLen = length[0], at = 0, code = 0, taken = 0, filled = 0;
 
-    /* Reset longjmp I/O error handling */
-    i = setjmp(bd->jmpbuf);
+    for (uint32_t i = 0; i < symCount; i++) {
+        count[length[i]]++;
+        if (length[i] > maxLen) {
+            maxLen = length[i];
+        }
+        if (length[i] < minLen) {
+            minLen = length[i];
+        }
+    }
+    group->minLen = minLen;
+    group->maxLen = maxLen;
 
-    if (i) {
-        return i;
+    for (uint32_t bits = minLen; bits <= maxLen; bits++) {
+        begin[bits] = at;
+        at += count[bits];
+    }
+    for (uint32_t i = 0; i < symCount; i++) {
+        group->permute[begin[length[i]]++] = (uint16_t)i;
     }
 
-    /* Read in header signature and CRC, then validate signature.
-       (last block signature means CRC is for whole file, return now) */
-    i = get_bits(bd, 24);
-    j = get_bits(bd, 24);
+    /* Codes of one length are consecutive, and each length's begin where the
+     * shorter ones, made as long, end. */
+    memset(group->fast, 0, sizeof(group->fast));
+    for (uint32_t bits = minLen; bits <= maxLen; bits++) {
+        group->base[bits] = code - taken;
+        code += count[bits];
+        taken += count[bits];
+        group->end[bits] = code;
+        for (; bits <= FAST_BITS && filled < 1u << FAST_BITS && filled >> (FAST_BITS - bits) < code; filled++) {
+            uint32_t const place = (filled >> (FAST_BITS - bits)) - group->base[bits];
+            if (place < MAX_SYMBOLS) {
+                group->fast[filled] = (uint16_t)(group->permute[place] << 5 | bits);
+            }
+        }
+        code <<= 1;
+    }
+}
 
-    bd->headerCRC = get_bits(bd, 32);
+/* STAGE_BLOCK: the next block's header and tables. */
+static int read_block_header(struct bzip_stream *s) {
+    uint32_t signature[2], groupCount, used;
+    uint8_t order[MAX_GROUPS];
 
-    if ((i == 0x177245) && (j == 0x385090)) {
+    signature[0] = get_bits(s, 24);
+    signature[1] = get_bits(s, 24);
+    s->headerCRC = get_bits(s, 16) << 16;
+    s->headerCRC |= get_bits(s, 16);
+    if (past_end(s)) {
+        return RETVAL_UNEXPECTED_INPUT_EOF;
+    }
+    if (signature[0] == 0x177245 && signature[1] == 0x385090) {
         return RETVAL_LAST_BLOCK;
     }
-
-    if ((i != 0x314159) || (j != 0x265359)) {
+    if (signature[0] != 0x314159 || signature[1] != 0x265359) {
         return RETVAL_NOT_BZIP_DATA;
     }
 
     /* We can add support for blockRandomised if anybody complains.  There was
        some code for this in busybox 1.0.0-pre3, but nobody ever noticed that
        it didn't actually work. */
-    if (get_bits(bd, 1)) {
+    if (get_bits(s, 1)) {
         return RETVAL_OBSOLETE_INPUT;
     }
-
-    if ((origPtr = get_bits(bd, 24)) > dbufSize) {
+    s->origPtr = get_bits(s, 24);
+    if (s->origPtr > BLOCK_SIZE) {
         return RETVAL_DATA_ERROR;
     }
 
@@ -192,701 +283,412 @@ static int get_next_block(bunzip_data *bd) {
        symbols to deal with, and writes a sparse bitfield indicating which
        values were present.  We make a translation table to convert the symbols
        back to the corresponding bytes. */
-    t = get_bits(bd, 16);
-    symTotal = 0;
-
-    for (i = 0; i < 16; i++) {
-        if (t & (1 << (15 - i))) {
-            k = get_bits(bd, 16);
-
-            for (j = 0; j < 16; j++) {
-                if (k & (1 << (15 - j))) {
-                    symToByte[symTotal++] = (16 * i) + j;
+    used = get_bits(s, 16);
+    s->symTotal = 0;
+    for (uint32_t i = 0; i < 16; i++) {
+        if (used & (1u << (15 - i))) {
+            uint32_t const row = get_bits(s, 16);
+            for (uint32_t j = 0; j < 16; j++) {
+                if (row & (1u << (15 - j))) {
+                    s->symToByte[s->symTotal++] = (uint8_t)(16 * i + j);
                 }
             }
         }
     }
 
-    /* How many different huffman coding groups does this block use? */
-    groupCount = get_bits(bd, 3);
-
+    groupCount = get_bits(s, 3);
     if (groupCount < 2 || groupCount > MAX_GROUPS) {
         return RETVAL_DATA_ERROR;
     }
 
-    /* nSelectors: Every GROUP_SIZE many symbols we select a new huffman coding
-       group.  Read in the group selector list, which is stored as MTF encoded
-       bit runs.  (MTF=Move To Front, as each value is used it's moved to the
-       start of the list.) */
-    if (!(nSelectors = get_bits(bd, 15))) {
+    /* Every GROUP_SIZE many symbols we select a new huffman coding group.  The
+       selectors are stored as MTF encoded bit runs.  (MTF=Move To Front, as
+       each value is used it's moved to the start of the list.) */
+    s->nSelectors = get_bits(s, 15);
+    if (!s->nSelectors) {
         return RETVAL_DATA_ERROR;
     }
-
-    for (i = 0; i < groupCount; i++) {
-        mtfSymbol[i] = i;
+    for (uint32_t i = 0; i < groupCount; i++) {
+        order[i] = (uint8_t)i;
     }
+    for (uint32_t i = 0; i < s->nSelectors; i++) {
+        uint32_t j = 0;
+        uint8_t selected;
 
-    for (i = 0; i < nSelectors; i++) {
-        /* Get next value */
-        for (j = 0; get_bits(bd, 1); j++) {
-            if (j >= groupCount) {
+        while (get_bits(s, 1)) {
+            if (++j >= groupCount) {
                 return RETVAL_DATA_ERROR;
             }
         }
-
-        /* Decode MTF to get the next selector */
-        uc = mtfSymbol[j];
-
+        selected = order[j];
         for (; j; j--) {
-            mtfSymbol[j] = mtfSymbol[j - 1];
+            order[j] = order[j - 1];
         }
-
-        mtfSymbol[0] = selectors[i] = uc;
+        order[0] = s->selectors[i] = selected;
     }
 
-    /* Read the huffman coding tables for each group, which code for symTotal
-       literal symbols, plus two run symbols (RUNA, RUNB) */
-    symCount = symTotal + 2;
+    /* The length of the code of each literal symbol and of RUNA and RUNB, in
+       each group: the first, and then each one's difference from the last. */
+    for (uint32_t j = 0; j < groupCount; j++) {
+        uint8_t length[MAX_SYMBOLS];
+        uint32_t bits = get_bits(s, 5);
 
-    for (j = 0; j < groupCount; j++) {
-        uint8_t length[MAX_SYMBOLS], temp[MAX_HUFCODE_BITS + 1];
-        uint32_t minLen, maxLen, pp;
-
-        /* Read huffman code lengths for each symbol.  They're stored in
-           a way similar to mtf; record a starting value for the first symbol,
-           and an offset from the previous value for everys symbol after that.
-           (Subtracting 1 before the loop and then adding it back at the end is
-           an optimization that makes the test inside the loop simpler: symbol
-           length 0 becomes negative, so an unsigned inequality catches it.) */
-        t = get_bits(bd, 5) - 1;
-
-        for (i = 0; i < symCount; i++) {
+        for (uint32_t i = 0; i < s->symTotal + 2; i++) {
             for (;;) {
-                if (((unsigned)t) > (MAX_HUFCODE_BITS - 1)) {
+                if (bits - 1 > MAX_HUFCODE_BITS - 1) {
                     return RETVAL_DATA_ERROR;
                 }
-
-                /* If first bit is 0, stop.  Else second bit indicates whether
-                   to increment or decrement the value.  Optimization: grab 2
-                   bits and unget the second if the first was 0. */
-                k = get_bits(bd, 2);
-
-                if (k < 2) {
-                    bd->inbufBitCount++;
+                if (!get_bits(s, 1)) {
                     break;
                 }
-
-                /* Add one if second bit 1, else subtract 1.  Avoids if/else */
-                t += (((k + 1) & 2) - 1);
+                bits += get_bits(s, 1) ? UINT32_MAX : 1u;
             }
-
-            /* Correct for the initial -1, to get the final symbol length */
-            length[i] = t + 1;
+            length[i] = (uint8_t)bits;
         }
-
-        /* Find largest and smallest lengths in this group */
-        minLen = maxLen = length[0];
-
-        for (i = 1; i < symCount; i++) {
-            if (length[i] > maxLen)
-                maxLen = length[i];
-            else if (length[i] < minLen)
-                minLen = length[i];
-        }
-
-        /* Calculate permute[], base[], and limit[] tables from length[].
-         *
-         * permute[] is the lookup table for converting huffman coded symbols
-         * into decoded symbols.  base[] is the amount to subtract from the
-         * value of a huffman symbol of a given length when using permute[].
-         *
-         * limit[] indicates the largest numerical value a symbol with a given
-         * number of bits can have.  This is how the huffman codes can vary in
-         * length: each code with a value>limit[length] needs another bit.
-         */
-        hufGroup = bd->groups + j;
-        hufGroup->minLen = minLen;
-        hufGroup->maxLen = maxLen;
-
-        /* Note that minLen can't be smaller than 1, so we adjust the base
-           and limit array pointers so we're not always wasting the first
-           entry.  We do this again when using them (during symbol decoding).*/
-        base = hufGroup->base;
-        limit = hufGroup->limit;
-
-        /* Calculate permute[].  Concurently, initialize temp[] and limit[]. */
-        pp = 0;
-
-        for (i = minLen; i <= maxLen; i++) {
-            temp[i] = limit[i] = 0;
-
-            for (t = 0; t < symCount; t++) {
-                if (length[t] == i) {
-                    hufGroup->permute[pp++] = t;
-                }
-            }
-        }
-
-        /* Count symbols coded for at each bit length */
-        for (i = 0; i < symCount; i++) {
-            temp[length[i]]++;
-        }
-
-        /* Calculate limit[] (the largest symbol-coding value at each bit
-         * length, which is (previous limit<<1)+symbols at this level), and
-         * base[] (number of symbols to ignore at each bit length, which is
-         * limit minus the cumulative count of symbols coded for already). */
-        pp = t = 0;
-
-        for (i = minLen; i < maxLen; i++) {
-            pp += temp[i];
-            /* We read the largest possible symbol size and then unget bits
-               after determining how many we need, and those extra bits could
-               be set to anything.  (They're noise from future symbols.)  At
-               each level we're really only interested in the first few bits,
-               so here we set all the trailing to-be-ignored bits to 1 so they
-               don't affect the value>limit[length] comparison. */
-            limit[i] = (pp << (maxLen - i)) - 1;
-            pp <<= 1;
-            base[i + 1] = pp - (t += temp[i]);
-        }
-
-        limit[maxLen + 1] = INT_MAX; /* Sentinal value for reading next sym. */
-        limit[maxLen] = pp + temp[maxLen] - 1;
-        base[minLen] = 0;
+        make_group(&s->groups[j], length, s->symTotal + 2);
+    }
+    if (past_end(s)) {
+        return RETVAL_UNEXPECTED_INPUT_EOF;
     }
 
-    /* We've finished reading and digesting the block header.  Now read this
-       block's huffman coded symbols from the file and undo the huffman coding
-       and run length encoding, saving the result into dbuf[dbufCount++]=uc */
-
-    /* Initialize symbol occurrence counters and symbol Move To Front table */
-    for (i = 0; i < 256; i++) {
-        byteCount[i] = 0;
-        mtfSymbol[i] = (uint8_t)i;
+    for (uint32_t i = 0; i < 256; i++) {
+        s->byteCount[i] = 0;
+        s->mtf[i] = (uint8_t)i;
     }
+    s->runPos = s->runLength = s->dbufCount = s->symbolsLeft = s->selector = 0;
+    return RETVAL_OK;
+}
 
-    /* Loop through compressed symbols. */
-    runPos = dbufCount = symCount = selector = 0;
+/* STAGE_HUFFMAN: symbols into dbuf until the block's end or about `most` more
+ * bytes are there. RETVAL_OK: go on; RETVAL_LAST_BLOCK: the block is read. */
+static int read_symbols(struct bzip_stream *s, uint32_t most) {
+    uint32_t *const dbuf = s->dbuf;
+    uint32_t *const byteCount = s->byteCount;
+    uint8_t *const mtf = s->mtf;
+    const uint8_t *const symToByte = s->symToByte;
+    const uint8_t *in = s->in, *const inEnd = s->inEnd;
+    uint32_t bits = s->bits, bitCount = s->bitCount, missing = s->missing;
+    uint32_t count = s->dbufCount, left = s->symbolsLeft, selector = s->selector;
+    uint32_t runPos = s->runPos, runLength = s->runLength;
+    uint32_t const symTotal = s->symTotal;
+    uint32_t const stop = most < BLOCK_SIZE - count ? count + most : BLOCK_SIZE + 1;
+    const struct group_data *group = selector ? &s->groups[s->selectors[selector - 1]] : NULL;
+    int result = RETVAL_DATA_ERROR;
 
     for (;;) {
-        /* Determine which huffman coding group to use. */
-        if (!(symCount--)) {
-            symCount = GROUP_SIZE - 1;
+        uint32_t symbol, length, i, entry;
+        uint8_t moved;
 
-            if (selector >= nSelectors) {
-                return RETVAL_DATA_ERROR;
+        if (!left) {
+            if (count >= stop) {
+                result = RETVAL_OK;
+                break;
             }
-
-            hufGroup = bd->groups + selectors[selector++];
-            base = hufGroup->base;
-            limit = hufGroup->limit;
-        }
-
-        /* Read next huffman-coded symbol. */
-        /* Note: It is far cheaper to read maxLen bits and back up than it is
-           to read minLen bits and then an additional bit at a time, testing
-           as we go.  Because there is a trailing last block (with file CRC),
-           there is no danger of the overread causing an unexpected EOF for a
-           valid compressed file.  As a further optimization, we do the read
-           inline (falling back to a call to get_bits if the buffer runs
-           dry).  The following (up to got_huff_bits:) is equivalent to
-           j=get_bits(bd,hufGroup->maxLen);
-         */
-        while (bd->inbufBitCount < hufGroup->maxLen) {
-            if (bd->inbufPos == bd->inbufCount) {
-                j = get_bits(bd, (uint8_t)hufGroup->maxLen);
-                goto got_huff_bits;
+            if (selector >= s->nSelectors) {
+                break;
             }
-
-            bd->inbufBits = (bd->inbufBits << 8) | bd->inbuf[bd->inbufPos++];
-            bd->inbufBitCount += 8;
-        };
-
-        bd->inbufBitCount -= hufGroup->maxLen;
-
-        j = (bd->inbufBits >> bd->inbufBitCount) &
-            ((1 << hufGroup->maxLen) - 1);
-    got_huff_bits:
-        /* Figure how how many bits are in next symbol and unget extras */
-        i = hufGroup->minLen;
-
-        while (j > limit[i]) {
-            ++i;
+            group = &s->groups[s->selectors[selector++]];
+            left = GROUP_SIZE;
         }
+        left--;
 
-        bd->inbufBitCount += (hufGroup->maxLen - i);
-
-        /* Huffman decode value to get nextSym (with bounds checking) */
-        if ((i > hufGroup->maxLen) ||
-            (((unsigned)(j = (j >> (hufGroup->maxLen - i)) - base[i])) >=
-             MAX_SYMBOLS)) {
-            return RETVAL_DATA_ERROR;
+        if (bitCount < MAX_HUFCODE_BITS) {
+            FILL_BITS(in, inEnd, bits, bitCount, missing);
         }
+        entry = group->fast[bits >> (32 - FAST_BITS)];
+        if (entry) {
+            length = entry & 31;
+            symbol = entry >> 5;
+        } else {
+            length = group->minLen;
+            while (length <= group->maxLen && bits >> (32 - length) >= group->end[length]) {
+                length++;
+            }
+            if (length > group->maxLen) {
+                break;
+            }
+            symbol = (bits >> (32 - length)) - group->base[length];
+            if (symbol >= MAX_SYMBOLS) {
+                break;
+            }
+            symbol = group->permute[symbol];
+        }
+        bits <<= length;
+        bitCount -= length;
 
-        nextSym = hufGroup->permute[j];
-
-        /* We have now decoded the symbol, which indicates either a new literal
-           byte, or a repeated run of the most recent literal byte.  First,
-           check if nextSym indicates a repeated run, and if so loop collecting
-           how many times to repeat the last literal. */
-        if (((unsigned)nextSym) <= SYMBOL_RUNB) { /* RUNA or RUNB */
-            /* If this is the start of a new run, zero out counter */
+        /* RUNA and RUNB are the digits, 1 and 2, of how often the last
+           literal is repeated. */
+        if (symbol <= SYMBOL_RUNB) {
             if (!runPos) {
                 runPos = 1;
-                t = 0;
+                runLength = 0;
             }
-
-            /* Neat trick that saves 1 symbol: instead of or-ing 0 or 1 at
-               each bit position, add 1 or 2 instead.  For example,
-               1011 is 1<<0 + 1<<1 + 2<<2.  1010 is 2<<0 + 2<<1 + 1<<2.
-               You can make any bit pattern that way using 1 less symbol than
-               the basic or 0/1 method (except all bits 0, which would use no
-               symbols, but a run of length 0 doesn't mean anything in this
-               context).  Thus space is saved. */
-            t += (runPos << nextSym); /* +runPos if RUNA; +2*runPos if RUNB */
+            runLength += runPos << symbol;
             runPos <<= 1;
             continue;
         }
-
-        /* When we hit the first non-run symbol after a run, we now know
-           how many times to repeat the last literal, so append that many
-           copies to our buffer of decoded symbols (dbuf) now.  (The last
-           literal used is the one at the head of the mtfSymbol array.) */
         if (runPos) {
+            uint8_t const byte = symToByte[mtf[0]];
+
             runPos = 0;
-
-            if (dbufCount + t >= dbufSize) {
-                return RETVAL_DATA_ERROR;
+            if (runLength >= BLOCK_SIZE - count) {
+                break;
             }
-
-            uc = symToByte[mtfSymbol[0]];
-            byteCount[uc] += t;
-
-            while (t--) {
-                dbuf[dbufCount++] = uc;
+            byteCount[byte] += runLength;
+            for (; runLength; runLength--) {
+                dbuf[count++] = byte;
             }
         }
-
-        /* Is this the terminating symbol? */
-        if (nextSym > symTotal) {
+        if (symbol > symTotal) {
+            result = missing > bitCount ? RETVAL_UNEXPECTED_INPUT_EOF : RETVAL_LAST_BLOCK;
+            break;
+        }
+        if (count >= BLOCK_SIZE) {
             break;
         }
 
-        /* At this point, nextSym indicates a new literal character.  Subtract
-           one to get the position in the MTF array at which this literal is
-           currently to be found.  (Note that the result can't be -1 or 0,
-           because 0 and 1 are RUNA and RUNB.  But another instance of the
-           first symbol in the mtf array, position 0, would have been handled
-           as part of a run above.  Therefore 1 unused mtf position minus
-           2 non-literal nextSym values equals -1.) */
-        if (dbufCount >= dbufSize) {
+        /* A literal, by its place in the list of the recently used: place 0
+           would have been a run, so there is one symbol fewer than places. */
+        i = symbol - 1;
+        moved = mtf[i];
+        if (LITTLE_ENDIAN_WORDS && i < 8) {
+            /* Eight places at once: most moves are this short, and a loop over
+               them ends where no processor foresees it. */
+            uint64_t list;
+            uint64_t const kept = ~(uint64_t)0 << 7 * (i + 1) << (i + 1);
+
+            memcpy(&list, mtf, sizeof(list));
+            list = (list & kept) | (list << 8 & ~kept) | moved;
+            memcpy(mtf, &list, sizeof(list));
+        } else {
+            memmove(mtf + 1, mtf, i);
+            mtf[0] = moved;
+        }
+        moved = symToByte[moved];
+        byteCount[moved]++;
+        dbuf[count++] = moved;
+    }
+
+    s->in = in;
+    s->bits = bits;
+    s->bitCount = bitCount;
+    s->missing = missing;
+    s->dbufCount = count;
+    s->symbolsLeft = left;
+    s->selector = selector;
+    s->runPos = runPos;
+    s->runLength = runLength;
+    return result;
+}
+
+/* Between STAGE_HUFFMAN and STAGE_SORT: where each byte's entries begin. */
+static void begin_sort(struct bzip_stream *s) {
+    uint32_t at = 0;
+
+    for (uint32_t i = 0; i < 256; i++) {
+        uint32_t const next = at + s->byteCount[i];
+        s->byteCount[i] = at;
+        at = next;
+    }
+    s->sorted = 0;
+}
+
+/* STAGE_SORT: what order dbuf would be in if we sorted it, for `count` more
+ * entries. See http://dogma.net/markn/articles/bwt/bwt.htm */
+static void sort_entries(struct bzip_stream *s, uint32_t count) {
+    uint32_t *const dbuf = s->dbuf;
+    uint32_t *const byteCount = s->byteCount;
+    uint32_t i = s->sorted;
+    uint32_t const end = i + count;
+
+    for (; i < end; i++) {
+        dbuf[byteCount[(uint8_t)dbuf[i]]++] |= i << 8;
+    }
+    s->sorted = end;
+}
+
+/* Between STAGE_SORT and STAGE_OUTPUT. The entry the chain starts at is the
+ * block's last byte: only its place is used. */
+static int begin_output(struct bzip_stream *s) {
+    if (s->dbufCount) {
+        if (s->origPtr >= s->dbufCount) {
             return RETVAL_DATA_ERROR;
         }
-
-        i = nextSym - 1;
-        uc = mtfSymbol[i];
-
-        /* Adjust the MTF array.  Since we typically expect to move only a
-         * small number of symbols, and are bound by 256 in any case, using
-         * memmove here would typically be bigger and slower due to function
-         * call overhead and other assorted setup costs. */
-        do {
-            mtfSymbol[i] = mtfSymbol[i - 1];
-        } while (--i);
-
-        mtfSymbol[0] = uc;
-        uc = symToByte[uc];
-
-        /* We have our literal byte.  Save it into dbuf. */
-        byteCount[uc]++;
-        dbuf[dbufCount++] = (uint32_t)uc;
+        s->writePos = s->dbuf[s->origPtr] >> 8;
     }
-
-    /* At this point, we've read all the huffman-coded symbols (and repeated
-   runs) for this block from the input stream, and decoded them into the
-       intermediate buffer.  There are dbufCount many decoded bytes in dbuf[].
-       Now undo the Burrows-Wheeler transform on dbuf.
-       See http://dogma.net/markn/articles/bwt/bwt.htm
-     */
-
-    /* Turn byteCount into cumulative occurrence counts of 0 to n-1. */
-    j = 0;
-
-    for (i = 0; i < 256; i++) {
-        k = j + byteCount[i];
-        byteCount[i] = j;
-        j = k;
-    }
-
-    /* Figure out what order dbuf would be in if we sorted it. */
-    for (i = 0; i < dbufCount; i++) {
-        uc = (uint8_t)(dbuf[i] & 0xff);
-        dbuf[byteCount[uc]] |= (i << 8);
-        byteCount[uc]++;
-    }
-
-    /* Decode first byte by hand to initialize "previous" byte.  Note that it
-       doesn't get output, and if the first three characters are identical
-       it doesn't qualify as a run (hence writeRunCountdown=5). */
-    if (dbufCount) {
-        if (origPtr >= dbufCount) {
-            return RETVAL_DATA_ERROR;
-        }
-
-        bd->writePos = dbuf[origPtr];
-        bd->writeCurrent = (uint8_t)(bd->writePos & 0xff);
-        bd->writePos >>= 8;
-        bd->writeRunCountdown = 5;
-    }
-
-    bd->writeCount = dbufCount;
-
+    s->writeCount = s->dbufCount;
+    s->last = s->repeats = s->copies = 0;
+    s->writeCRC = 0xffffffffu;
     return RETVAL_OK;
 }
 
-/* Undo burrows-wheeler transform on intermediate buffer to produce output.
-   If start_bunzip was initialized with out_fd=-1, then up to len bytes of
-   data are written to outbuf.  Return value is number of bytes written or
-   error (all errors are negative numbers).  If out_fd!=-1, outbuf and len
-   are ignored, data is written to out_fd and return is RETVAL_OK or error.
-*/
+/* STAGE_OUTPUT: follow the chain for at most `most` entries, or until the
+ * block's end, or until a byte is due and `out` is at `outEnd`. */
+static uint8_t *write_output(struct bzip_stream *s, uint8_t *out, uint8_t *outEnd, uint32_t most) {
+    const uint32_t *const dbuf = s->dbuf;
+    const uint32_t *const table = s->crc32Table;
+    uint32_t pos = s->writePos, crc = s->writeCRC, last = s->last, repeats = s->repeats;
+    uint32_t left = most < s->writeCount ? most : s->writeCount;
+    uint32_t const begun = left;
 
-static int read_bunzip(bunzip_data *bd, int8_t *outbuf, int len) {
-    const uint32_t *dbuf;
-    int pos, current, previous, gotcount;
+    for (;;) {
+        uint32_t run;
 
-    /* If last read was short due to end of file, return last block now */
-    if (bd->writeCount < 0) {
-        return bd->writeCount;
-    }
-
-    gotcount = 0;
-    dbuf = bd->dbuf;
-    pos = bd->writePos;
-    current = bd->writeCurrent;
-
-    /* We will always have pending decoded data to write into the output
-       buffer unless this is the very first call (in which case we haven't
-       huffman-decoded a block into the intermediate buffer yet). */
-
-    if (bd->writeCopies) {
-        /* Inside the loop, writeCopies means extra copies (beyond 1) */
-        --bd->writeCopies;
-
-        /* Loop outputting bytes */
-        for (;;) {
-            /* If the output buffer is full, snapshot state and return */
-            if (gotcount >= len) {
-                bd->writePos = pos;
-                bd->writeCurrent = current;
-                bd->writeCopies++;
-                return len;
-            }
-
-            /* Write next byte into output buffer, updating CRC */
-            outbuf[gotcount++] = current;
-
-            bd->writeCRC = (((bd->writeCRC) << 8) ^
-                            bd->crc32Table[((bd->writeCRC) >> 24) ^ current]);
-
-            /* Loop now if we're outputting multiple copies of this byte */
-            if (bd->writeCopies) {
-                --bd->writeCopies;
-                continue;
-            }
-        decode_next_byte:
-            if (!bd->writeCount--) {
-                break;
-            }
-
-            /* Follow sequence vector to undo Burrows-Wheeler transform */
-            previous = current;
-            pos = dbuf[pos];
-            current = pos & 0xff;
-            pos >>= 8;
-
-            /* After 3 consecutive copies of the same byte, the 4th is a repeat
-               count.  We count down from 4 instead
-             * of counting up because testing for non-zero is faster */
-            if (--bd->writeRunCountdown) {
-                if (current != previous) {
-                    bd->writeRunCountdown = 4;
-                }
-            } else {
-                /* We have a repeated run, this byte indicates the count */
-                bd->writeCopies = current;
-                current = previous;
-                bd->writeRunCountdown = 5;
-
-                /* Sometimes there are just 3 bytes (run length 0) */
-                if (!bd->writeCopies) {
-                    goto decode_next_byte;
-                }
-
-                /* Subtract the 1 copy we'd output anyway to get extras */
-                --bd->writeCopies;
-            }
+        while (s->copies && out < outEnd) {
+            *out++ = (uint8_t)last;
+            crc = (crc << 8) ^ table[(crc >> 24) ^ last];
+            s->copies--;
+        }
+        if (s->copies || !left || (out == outEnd && repeats != 4)) {
+            break;
         }
 
-        /* Decompression of this block completed successfully */
-        bd->writeCRC = ~bd->writeCRC;
+        /* Every entry but a count gives one byte, so this many need no test. */
+        run = (uint32_t)(outEnd - out) < left ? (uint32_t)(outEnd - out) : left;
+        left -= run;
+        while (run && repeats != 4) {
+            uint32_t const entry = dbuf[pos];
+            uint32_t const byte = entry & 0xff;
 
-        bd->totalCRC =
-            ((bd->totalCRC << 1) | (bd->totalCRC >> 31)) ^ bd->writeCRC;
+            pos = entry >> 8;
+            repeats = byte == last && repeats ? repeats + 1 : 1;
+            last = byte;
+            *out++ = (uint8_t)byte;
+            crc = (crc << 8) ^ table[(crc >> 24) ^ byte];
+            run--;
+        }
+        left += run;
+        if (repeats == 4 && left) {
+            uint32_t const entry = dbuf[pos];
 
-        /* If this block had a CRC error, force file level CRC error. */
-        if (bd->writeCRC != bd->headerCRC) {
-            bd->totalCRC = bd->headerCRC + 1;
-            return RETVAL_LAST_BLOCK;
+            pos = entry >> 8;
+            s->copies = entry & 0xff;
+            repeats = 0;
+            left--;
         }
     }
 
-    /* Refill the intermediate buffer by huffman-decoding next block of input */
-    /* (previous is just a convenient unused temp variable here) */
-    previous = get_next_block(bd);
-
-    if (previous) {
-        bd->writeCount = previous;
-        return (previous != RETVAL_LAST_BLOCK) ? previous : gotcount;
-    }
-
-    bd->writeCRC = 0xffffffffUL;
-    pos = bd->writePos;
-    current = bd->writeCurrent;
-
-    goto decode_next_byte;
+    s->writeCount -= begun - left;
+    s->writePos = pos;
+    s->writeCRC = crc;
+    s->last = last;
+    s->repeats = repeats;
+    return out;
 }
 
-/* Allocate the structure, read file header.  If in_fd==-1, inbuf must contain
-   a complete bunzip file (len bytes long).  If in_fd!=-1, inbuf and len are
-   ignored, and data is read from file handle into temporary buffer. */
-static int start_bunzip(bunzip_data **bdp, int in_fd, uint8_t *inbuf, int len) {
-    bunzip_data *bd;
-    uint32_t i, j, c;
-    const uint32_t BZh0 = (((uint32_t)'B') << 24) + (((uint32_t)'Z') << 16) +
-                          (((uint32_t)'h') << 8) + (uint32_t)'0';
-
-    /* Figure out how much data to allocate */
-    i = sizeof(bunzip_data);
-
-    if (in_fd != -1) {
-        i += IOBUF_SIZE;
+static void end_stream(struct bzip_stream *s, int result) {
+    s->stage = STAGE_END;
+    s->result = result;
+    if (result != RETVAL_OK) {
+        fprintf(stderr, "bzip error: %s\n", bunzip_errors[-result]);
     }
-
-    /* Allocate bunzip_data.  Most fields initialize to zero. */
-    if (!(bd = *bdp = BZIP_MALLOC(i))) {
-        return RETVAL_OUT_OF_MEMORY;
-    }
-
-    memset(bd, 0, sizeof(bunzip_data));
-
-    /* Setup input buffer */
-
-    if (-1 == (bd->in_fd = in_fd)) {
-        bd->inbuf = inbuf;
-        bd->inbufCount = len;
-    } else {
-        bd->inbuf = (uint8_t *)(bd + 1);
-    }
-
-    /* Init the CRC32 table (big endian) */
-    for (i = 0; i < 256; i++) {
-        c = i << 24;
-
-        for (j = 8; j; j--) {
-            c = c & 0x80000000 ? (c << 1) ^ 0x04c11db7 : (c << 1);
-        }
-
-        bd->crc32Table[i] = c;
-    }
-
-    /* Setup for I/O error handling via longjmp */
-    i = setjmp(bd->jmpbuf);
-
-    if (i) {
-        return i;
-    }
-
-    /* Ensure that file starts with "BZh['1'-'9']." */
-    i = get_bits(bd, 32);
-
-    if (((uint32_t)(i - BZh0 - 1)) >= 9) {
-        return RETVAL_NOT_BZIP_DATA;
-    }
-
-    /* Fourth byte (ascii '1'-'9'), indicates block size in units of 100k of
-       uncompressed data.  Allocate intermediate buffer for block. */
-    bd->dbufSize = 100000 * (i - BZh0);
-
-    if (!(bd->dbuf = BZIP_MALLOC(bd->dbufSize * sizeof(uint32_t)))) {
-        return RETVAL_OUT_OF_MEMORY;
-    }
-
-    return RETVAL_OK;
 }
 
-static void bzip_report(int retval) {
-    fprintf(stderr, "bzip error: %s\n", bunzip_errors[-retval]);
+size_t bzip_stream_bytes(void) {
+    return sizeof(struct bzip_stream);
 }
 
-/* Decompress into a buffer of known capacity.
- *
- * Returns RETVAL_OK, or a negative RETVAL_* the caller is expected to handle.
- * It reports the reason on stderr but never exits: callers decode bytes that
- * can be corrupt (a torn cache write, a truncated download), and a corrupt
- * container has to be recoverable data rather than a dead process -- the JS5
- * incremental cache repairs exactly this by refetching the group.
- *
- * `file_capacity` bounds every write. bzip2 streams state their own output
- * length only per block, so without it a stream that inflates past the
- * container's declared size walks off the end of the caller's buffer.
- */
-/* A cache bzip2 payload decoded a piece at a time (bzip.h, bzip_stream_*).
- * read_bunzip is already resumable -- bzip_decompress below calls it 4 KB at
- * a time -- so a stream is that loop with the caller deciding when to stop. */
-struct bzip_stream {
-    bunzip_data *bd;
-    uint8_t *headered;
-    int ended;
-};
-
-struct bzip_stream *bzip_stream_open(const int8_t *archive_data, int archive_size) {
+struct bzip_stream *bzip_stream_open(const uint8_t *payload, size_t size) {
     struct bzip_stream *s;
-    int retval;
 
-    if (!archive_data || archive_size < 0) {
-        return NULL;
-    }
-    s = BZIP_CALLOC(1, sizeof(*s));
-    if (!s) {
-        return NULL;
-    }
-    s->headered = BZIP_MALLOC((size_t)archive_size + 4);
-    if (!s->headered) {
-        BZIP_FREE(s);
-        return NULL;
-    }
-    memcpy(s->headered, BZIP_HEADER, 4);
-    memcpy(s->headered + 4, archive_data, (size_t)archive_size);
-    retval = start_bunzip(&s->bd, -1, s->headered, archive_size + 4);
-    if (retval < 0) {
-        bzip_report(retval);
-        bzip_stream_close(s);
-        return NULL;
+    assert(payload);
+    s = BZIP_MALLOC(sizeof(*s));
+    assert(s);
+    /* Not dbuf: a block writes an entry before it reads it. */
+    memset(s, 0, offsetof(struct bzip_stream, dbuf));
+    s->stage = STAGE_BLOCK;
+    s->in = payload;
+    s->inEnd = payload + size;
+    for (uint32_t i = 0; i < 256; i++) {
+        uint32_t crc = i << 24;
+        for (int bit = 0; bit < 8; bit++) {
+            crc = crc & 0x80000000u ? (crc << 1) ^ 0x04c11db7u : crc << 1;
+        }
+        s->crc32Table[i] = crc;
     }
     return s;
-}
-
-int bzip_stream_read(struct bzip_stream *s, int8_t *out, int capacity) {
-    int retval;
-
-    if (!s || !out || capacity <= 0) {
-        return RETVAL_DATA_ERROR;
-    }
-    if (s->ended) {
-        return 0;
-    }
-    retval = read_bunzip(s->bd, out, capacity);
-    /* The end shows up two ways, both benign (see bzip_decompress): the
-     * final block's marker, or a call that found it before writing a byte. */
-    if (retval == RETVAL_LAST_BLOCK || retval == 0) {
-        s->ended = 1;
-        return 0;
-    }
-    if (retval < 0) {
-        bzip_report(retval);
-    }
-    return retval;
 }
 
 void bzip_stream_close(struct bzip_stream *s) {
     if (!s) {
         return;
     }
-    if (s->bd) {
-        BZIP_FREE(s->bd->dbuf);
-        BZIP_FREE(s->bd);
-    }
-    BZIP_FREE(s->headered);
     BZIP_FREE(s);
 }
 
-int bzip_decompress(int8_t *file_data, int file_capacity, int8_t *archive_data,
-                    int archive_size, int offset) {
-    if (!file_data || !archive_data || file_capacity < 0 || archive_size < 0) {
-        return RETVAL_DATA_ERROR;
-    }
+/* How many bytes of a stage `*work` allows, at least one. */
+static uint32_t allowed(uint64_t work, uint32_t cost) {
+    uint64_t const bytes = work / cost;
+    return bytes > UINT32_MAX ? UINT32_MAX : bytes ? (uint32_t)bytes : 1u;
+}
 
-    uint8_t *headered = BZIP_MALLOC((size_t)archive_size + 4);
-    if (!headered) {
-        return RETVAL_OUT_OF_MEMORY;
-    }
-    memcpy(headered, BZIP_HEADER, 4);
-    memcpy(headered + 4, archive_data + offset, (size_t)archive_size);
+int bzip_stream_step(struct bzip_stream *s, uint8_t *out, size_t capacity, uint64_t *work, size_t *written) {
+    uint8_t *at = out;
+    int result;
 
-    bunzip_data *bd = NULL;
-    int retval;
+    assert(s);
+    assert(out || capacity == 0);
+    assert(work);
+    assert(written);
+    *written = 0;
+    while (s->stage != STAGE_END) {
+        uint64_t cost;
 
-    if ((retval = start_bunzip(&bd, -1, headered, archive_size + 4)) < 0) {
-        BZIP_FREE(headered);
-        /* start_bunzip publishes *bdp before it can fail on anything but the
-         * allocation itself, so bd is NULL only in the out-of-memory case. */
-        if (bd) {
-            BZIP_FREE(bd->dbuf);
-            BZIP_FREE(bd);
+        if (!*work) {
+            *written = (size_t)(at - out);
+            return BZIP_STREAM_MORE;
         }
-        bzip_report(retval);
-        return retval;
-    }
-
-    int write_offset = 0;
-
-    while (1) {
-        int remaining = file_capacity - write_offset;
-        int chunk = remaining < IOBUF_SIZE ? remaining : IOBUF_SIZE;
-
-        if (chunk <= 0) {
-            /* Output is full, which is the normal end for a container whose
-             * declared size is exact. One more byte separates that from a
-             * stream claiming to be longer than declared.
-             *
-             * read_bunzip signals the end two different ways and both are
-             * benign here: RETVAL_LAST_BLOCK once writeCount has gone
-             * negative, or a gotcount of 0 when this call is the one that
-             * discovers the final block. Only a positive count means bytes
-             * were still coming. */
-            int8_t overflow_probe;
-            retval = read_bunzip(bd, &overflow_probe, 1);
-            if (retval > 0) {
-                retval = RETVAL_DATA_ERROR;
-            } else if (retval == RETVAL_LAST_BLOCK || retval == 0) {
-                retval = RETVAL_OK;
+        if (s->stage == STAGE_BLOCK) {
+            result = read_block_header(s);
+            if (result == RETVAL_OK) {
+                s->stage = STAGE_HUFFMAN;
+            } else {
+                end_stream(s, result == RETVAL_LAST_BLOCK ? RETVAL_OK : result);
             }
-            break;
+            cost = COST_TABLES;
+        } else if (s->stage == STAGE_HUFFMAN) {
+            uint32_t const before = s->dbufCount;
+            result = read_symbols(s, allowed(*work, COST_HUFFMAN));
+            cost = (uint64_t)(s->dbufCount - before) * COST_HUFFMAN;
+            if (result == RETVAL_LAST_BLOCK) {
+                begin_sort(s);
+                s->stage = STAGE_SORT;
+            } else if (result != RETVAL_OK) {
+                end_stream(s, result);
+            }
+        } else if (s->stage == STAGE_SORT) {
+            uint32_t const left = s->dbufCount - s->sorted;
+            uint32_t const most = allowed(*work, COST_SORT);
+            uint32_t const count = most < left ? most : left;
+            sort_entries(s, count);
+            cost = (uint64_t)count * COST_SORT;
+            if (s->sorted == s->dbufCount) {
+                result = begin_output(s);
+                s->stage = STAGE_OUTPUT;
+                if (result != RETVAL_OK) {
+                    end_stream(s, result);
+                }
+            }
+        } else {
+            uint8_t *const before = at;
+            at = write_output(s, at, out + capacity, allowed(*work, COST_OUTPUT));
+            cost = (uint64_t)(at - before) * COST_OUTPUT;
+            if (!s->writeCount && !s->copies) {
+                /* A block whose checksum is not its header's ends the stream,
+                 * without an error: what it gave stands. */
+                s->stage = STAGE_BLOCK;
+                if (~s->writeCRC != s->headerCRC) {
+                    end_stream(s, RETVAL_OK);
+                }
+            } else if (at == out + capacity && (s->copies || s->repeats != 4)) {
+                /* (After four of a byte comes a count, which may be 0.) */
+                *work -= cost < *work ? cost : *work;
+                *written = capacity;
+                return BZIP_STREAM_FULL;
+            }
         }
-
-        retval = read_bunzip(bd, file_data + write_offset, chunk);
-
-        /* finished */
-        if (retval == RETVAL_LAST_BLOCK) {
-            retval = RETVAL_OK;
-            break;
-        }
-
-        /* error */
-        if (retval < 0) {
-            break;
-        }
-
-        write_offset += chunk;
+        *work -= cost < *work ? cost : *work;
     }
-
-    BZIP_FREE(bd->dbuf);
-    BZIP_FREE(bd);
-    BZIP_FREE(headered);
-    if (retval < 0) {
-        bzip_report(retval);
-    }
-    return retval;
+    *written = (size_t)(at - out);
+    return s->result == RETVAL_OK ? BZIP_STREAM_END : s->result;
 }

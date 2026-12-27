@@ -21,6 +21,7 @@
 #include "checksum.h"
 #include "compression.h"
 #include "archive.h"
+#include "unpack.h"
 #include "reference_table.h"
 #include "xtea_config.h"
 #include "dat2disk.h"

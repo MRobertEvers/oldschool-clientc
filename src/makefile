@@ -4075,6 +4075,26 @@ test-cfgstore: $(OBJ_DIR) $(CFGSTORE_LIBS)
 		$(CFGSTORE_SRCS) cfgstore/test/cfgstore_test.c $(CFGSTORE_LIBS) $(LDFLAGS)
 	./$(OBJ_DIR)/cfgstore_test$(PLATFORM_EXE_SUFFIX) $(CFGSTORE_CACHE)
 
+# The stepped unpacker (rscache's unpack.h): containers made there, then every group
+# of the caches named, each split over UNPACK_PARTS processes.
+#   make -C src test-unpack [WRW_ROOT=<dir of the caches>] [UNPACK_CACHES="cache.osrs243"]
+UNPACK_CACHES ?= cache.osrs243
+UNPACK_PARTS ?= 8
+.PHONY: test-unpack
+test-unpack: $(OBJ_DIR) $(CFGSTORE_LIBS)
+	$(CC) $(CFLAGS) -I$(RSCACHE_DIR)/test -o $(OBJ_DIR)/unpack_test$(PLATFORM_EXE_SUFFIX) \
+		$(RSCACHE_DIR)/test/test_unpack.c $(CFGSTORE_LIBS) $(LDFLAGS)
+	./$(OBJ_DIR)/unpack_test$(PLATFORM_EXE_SUFFIX) 2> $(OBJ_DIR)/unpack_test.err
+	@for cache in $(UNPACK_CACHES); do \
+		pids=""; part=0; \
+		while [ $$part -lt $(UNPACK_PARTS) ]; do \
+			./$(OBJ_DIR)/unpack_test$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT)/$$cache $$part $(UNPACK_PARTS) \
+				2>> $(OBJ_DIR)/unpack_test.err & \
+			pids="$$pids $$!"; part=$$((part + 1)); \
+		done; \
+		for pid in $$pids; do wait $$pid || exit 1; done; \
+	done
+
 # The boot's gather of the store's containers (engine/dat2/
 # task_dat2_cfgstore_gather.c): it waits for reads the producer holds back (a
 # JS5 server not up yet) and then hands over the same containers; with no
