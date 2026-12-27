@@ -59,6 +59,9 @@ struct Dat2BuildCache
      *  game/rs_client_trigger.h for what names them. */
     int* clientscript_names;
     int clientscript_name_count;
+    /** Bytes to runnable script, in this cache's dialect (cs2_script_decode.h).
+     *  Made by the first script decoded: a cache without CS2 never has one. */
+    struct CS2ScriptDecoder* script_decoder;
     size_t map_buffer_bytes;
 
     /*

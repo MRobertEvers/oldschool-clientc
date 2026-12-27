@@ -1,5 +1,6 @@
 #include "mem/torirs_mem.h"
 #include "mem/torimem_rscache.h"
+#include "engine/cs2_script_decode.h"
 #include "engine/dat2/dat2_buildcache.h"
 
 #include "engine/dat2/dat2_tasks.h"
@@ -456,6 +457,8 @@ dat2_buildcache_free(struct Dat2BuildCache* dat2_buildcache)
         Dat2Resident_Free(dat2_buildcache->resident[table_id]);
         dat2_buildcache->resident[table_id] = NULL;
     }
+    CS2ScriptDecoder_Free(dat2_buildcache->script_decoder);
+    dat2_buildcache->script_decoder = NULL;
     ToriMem_Free(ToriMem_Assets(), dat2_buildcache->resident_refresh_ids);
     dat2_buildcache->resident_refresh_ids = NULL;
 

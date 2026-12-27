@@ -51,45 +51,54 @@ clientscript_operand_uses_int8(int opcode)
            opcode == RSCACHE_CS2_OP_POP_LONG_DISCARD || opcode == RSCACHE_CS2_OP_PUSH_NULL;
 }
 
-static bool
+enum RSCache_ClientScriptOperand
+RSCache_ClientScriptOperandOf(int opcode)
+{
+    if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_LONG )
+        return RSCACHE_CLIENTSCRIPT_OPERAND_INT64;
+    if( clientscript_operand_uses_int8(opcode) )
+        return RSCACHE_CLIENTSCRIPT_OPERAND_INT8;
+    switch( rscache_cs2_opcode_operand_kind(opcode) )
+    {
+    case RSCACHE_CS2_OPERAND_STRING:
+        return RSCACHE_CLIENTSCRIPT_OPERAND_STRING;
+    case RSCACHE_CS2_OPERAND_INT8:
+        return RSCACHE_CLIENTSCRIPT_OPERAND_INT8;
+    case RSCACHE_CS2_OPERAND_NONE:
+        return RSCACHE_CLIENTSCRIPT_OPERAND_NONE;
+    case RSCACHE_CS2_OPERAND_INT32:
+        break;
+    }
+    /* Long-stack ops 51/52/66-73 are INT32 in the operand-kind table. */
+    return RSCACHE_CLIENTSCRIPT_OPERAND_INT32;
+}
+
+static void
 clientscript_operand_get(
     struct RSCache_Buffer* body,
     int opcode,
     int op_index,
     struct RSCache_CS2_Script* script)
 {
-    if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_LONG )
+    /* The arrays are zeroed: an operand that is not an int leaves its int 0. */
+    switch( RSCache_ClientScriptOperandOf(opcode) )
     {
+    case RSCACHE_CLIENTSCRIPT_OPERAND_INT64:
         script->long_operands[op_index] = RSCache_BufferG8_12345678(body);
-        script->int_operands[op_index] = 0;
-        return true;
-    }
-
-    if( clientscript_operand_uses_int8(opcode) )
-    {
-        script->int_operands[op_index] = (int)RSCache_BufferG1s(body);
-        return true;
-    }
-
-    switch( rscache_cs2_opcode_operand_kind(opcode) )
-    {
-    case RSCACHE_CS2_OPERAND_STRING:
+        break;
+    case RSCACHE_CLIENTSCRIPT_OPERAND_STRING:
         script->string_operands[op_index] = RSCache_BufferGjstr(body);
-        script->int_operands[op_index] = 0;
         break;
-    case RSCACHE_CS2_OPERAND_INT8:
+    case RSCACHE_CLIENTSCRIPT_OPERAND_INT8:
         script->int_operands[op_index] = (int)RSCache_BufferG1s(body);
         break;
-    case RSCACHE_CS2_OPERAND_NONE:
-        script->int_operands[op_index] = 0;
-        break;
-    case RSCACHE_CS2_OPERAND_INT32:
-    default:
-        /* Long-stack ops 51/52/66-73 are INT32 in the operand-kind table. */
+    case RSCACHE_CLIENTSCRIPT_OPERAND_INT32:
         script->int_operands[op_index] = RSCache_BufferG4_1234(body);
         break;
+    case RSCACHE_CLIENTSCRIPT_OPERAND_NONE:
+    case RSCACHE_CLIENTSCRIPT_OPERAND_COUNT:
+        break;
     }
-    return true;
 }
 
 static bool
@@ -109,8 +118,7 @@ clientscript_body_get(
     {
         int opcode = (int)RSCache_BufferG2_12(&body);
         script->opcodes[op] = (uint16_t)opcode;
-        if( !clientscript_operand_get(&body, opcode, op, script) )
-            return false;
+        clientscript_operand_get(&body, opcode, op, script);
         op++;
     }
 
@@ -226,32 +234,24 @@ clientscript_operand_put(
     int op_index,
     const struct RSCache_CS2_Script* script)
 {
-    if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_LONG )
+    switch( RSCache_ClientScriptOperandOf(opcode) )
     {
-        int64_t value = script->long_operands ? script->long_operands[op_index] : 0;
-        p8_12345678(body, value);
-        return;
-    }
-    if( clientscript_operand_uses_int8(opcode) )
-    {
-        p1s(body, script->int_operands[op_index]);
-        return;
-    }
-    switch( rscache_cs2_opcode_operand_kind(opcode) )
-    {
-    case RSCACHE_CS2_OPERAND_STRING:
+    case RSCACHE_CLIENTSCRIPT_OPERAND_INT64:
+        p8_12345678(body, script->long_operands ? script->long_operands[op_index] : 0);
+        break;
+    case RSCACHE_CLIENTSCRIPT_OPERAND_STRING:
         pjstr(
             body,
             script->string_operands[op_index] ? script->string_operands[op_index] : "");
         break;
-    case RSCACHE_CS2_OPERAND_INT8:
+    case RSCACHE_CLIENTSCRIPT_OPERAND_INT8:
         p1s(body, script->int_operands[op_index]);
         break;
-    case RSCACHE_CS2_OPERAND_NONE:
-        break;
-    case RSCACHE_CS2_OPERAND_INT32:
-    default:
+    case RSCACHE_CLIENTSCRIPT_OPERAND_INT32:
         p4_1234(body, script->int_operands[op_index]);
+        break;
+    case RSCACHE_CLIENTSCRIPT_OPERAND_NONE:
+    case RSCACHE_CLIENTSCRIPT_OPERAND_COUNT:
         break;
     }
 }

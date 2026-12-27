@@ -47,6 +47,22 @@ struct RSCache_ClientScriptCounts
     int switch_table_count;
 };
 
+/** How an instruction's operand is stored in a v1 or v2 body. */
+enum RSCache_ClientScriptOperand
+{
+    RSCACHE_CLIENTSCRIPT_OPERAND_NONE = 0,
+    RSCACHE_CLIENTSCRIPT_OPERAND_INT8,
+    RSCACHE_CLIENTSCRIPT_OPERAND_INT32,
+    RSCACHE_CLIENTSCRIPT_OPERAND_INT64,
+    RSCACHE_CLIENTSCRIPT_OPERAND_STRING,
+    RSCACHE_CLIENTSCRIPT_OPERAND_COUNT,
+};
+
+/** The operand of wire id `opcode`: the one rule every reader and writer of a
+ *  v1 or v2 body goes by. (The launch container has its own.) */
+enum RSCache_ClientScriptOperand
+RSCache_ClientScriptOperandOf(int opcode);
+
 struct RSCache_ClientScriptForm
 {
     const char* name;

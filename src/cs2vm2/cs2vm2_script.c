@@ -118,6 +118,12 @@ CS2VM2_ScriptFree(struct CS2VM2_Script* script)
     CS2VM2_CalleeScriptRetired(script);
     /* First, while the constant strings its debug canary re-hashes exist. */
     CS2VM2_JitFree(script);
+    if( script->block )
+    {
+        ToriMem_Free(ToriMem_Script(), script->block);
+        memset(script, 0, sizeof(*script));
+        return;
+    }
     if( script->switch_tables )
     {
         for( int i = 0; i < script->switch_table_count; i++ )

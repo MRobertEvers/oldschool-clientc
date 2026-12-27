@@ -219,34 +219,19 @@ RSCache_IO_ClientScriptLoad(
         io, slot_id, 0, RSCACHE_DAT2_TABLE_CLIENTSCRIPT, script_id, TORIRS_IO_CACHE_DAT2);
 }
 
-/**
- * Trailer form. Legacy (clientscript_v1, 14-byte footer) is tried first because
- * every cache here decodes that way, then modern (clientscript_v2, 18 bytes,
- * the long-locals/args fields) as a fallback. Not the other way round, and not
- * `RSCache_ClientScriptProfileForm` alone: preferring modern on cache.osrs239
- * (revision >= 237, so the slot says modern) made script 8489 decode into a different opcode stream that reached
- * an opcode the VM has no signature for. The decode is a validating *try* —
- * op_count must match and the body must consume exactly up to the trailer — so
- * ordering only decides which family gets first refusal, never whether a
- * mismatch is caught.
- *
- * The fallback is what matters: on cache.osrs239 scripts 392, 714 and 1707 (the
- * world map onload and its helpers) only decode as modern. Without it they load
- * as nothing and their panels render as empty widgets, with no error near them.
- *
- * Third and last, the launch container (clientscript_launch_v1): every script
- * of cache.osrs1 is refused by both of the above and taken by it.
- */
-static inline struct RSCache_ClientScript*
-RSCache_IO_ClientScriptDecode(
+/** The script's archive, taken out of the slot, or NULL when the cache has no
+ *  such script. The caller owns it (task_dat2_clientscript_load.c decodes it). */
+static inline struct RSCache_Dat2DiskArchive*
+RSCache_IO_ClientScriptTake(
     struct ToriRS_IOBatch* io,
     int slot_id,
     int script_id)
 {
+    struct RSCache_Dat2DiskArchive* archive;
+    struct ToriRS_IOItem* item;
+
     assert(io);
-    struct RSCache_ClientScript* script = NULL;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
+    item = ToriRS_IO_TaskSlot(io, slot_id);
     assert(item->kind == TORIRS_IOK_CACHE);
     assert(item->u.cache.table_id == RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
     assert(item->u.cache.archive_id == script_id);
@@ -255,29 +240,13 @@ RSCache_IO_ClientScriptDecode(
     archive = item->data;
     item->data = NULL;
     item->data_size = 0;
-    if( item->error_code != 0 || !archive )
+    if( item->error_code != 0 && archive )
     {
-        ToriRS_IO_ClearItem(item);
-        return NULL;
+        RSCache_Dat2DiskArchiveFree(archive);
+        archive = NULL;
     }
     ToriRS_IO_ClearItem(item);
-
-    /* Every attempt but the last is quiet: on a modern cache every
-     * modern-trailer script refuses the clientscript_v1 try and loads on the
-     * next, so reporting it named scripts that were about to decode fine. The
-     * launch container (clientscript_launch_v1, OldSchool revision 1: a 12-byte
-     * trailer, no switch tables) is tried last; v1 and v2 both refuse all of its
-     * scripts, and its own try validates the whole body, so it cannot take a
-     * later script. The last try stays loud -- if all three refuse, the script
-     * really is undecodable and that is worth a line. */
-    script = RSCache_ClientScriptNewFromArchive(archive, script_id, &clientscript_v1, true);
-    if( !script )
-        script = RSCache_ClientScriptNewFromArchive(archive, script_id, &clientscript_v2, true);
-    if( !script )
-        script = RSCache_ClientScriptNewFromArchive(
-            archive, script_id, &clientscript_launch_v1, false);
-    RSCache_Dat2DiskArchiveFree(archive);
-    return script;
+    return archive;
 }
 
 /** Queue a CONFIGS-table jagfile archive (RSCACHE_DAT1_CONFIG_* archive id). */

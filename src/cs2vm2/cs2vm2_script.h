@@ -42,6 +42,11 @@ struct CS2VM2_UndefinedWire
 struct CS2VM2_Script
 {
     int script_id;
+    /* The one allocation every array below lies in, up to prepared_ops, for a
+     * script decoded from the cache (engine/cs2_script_decode.h): freed whole.
+     * string_operands then point at their constants' text. NULL for a script
+     * whose arrays are allocations of their own (built in memory, a copy). */
+    void* block;
     /* The era this script's bytes came from (cs2vm2_dialect.h). Its opcodes
      * were translated from that era's wire ids to canonical instructions when
      * it was loaded; the dialect stays so a print can name the wire id. NULL

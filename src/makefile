@@ -1143,7 +1143,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	game/rs_worldmap_render.c \
 	cs2vm2/cs2_opcode_meta.c engine/cache_provider.c engine/cache_provider_audio.c engine/cache_provider_obj_index.c engine/proctex/proctex_generator.c engine/cs2vm2_script_from_rscache.c \
 	engine/cache_mounts.c \
-	engine/cs2_opcode_dialect.c \
+	engine/cs2_opcode_dialect.c engine/cs2_script_decode.c \
 	engine/torirs_lru.c \
 	engine/torirs_model_inst_cache.c \
 	engine/torirs_types.c engine/torirs_model_from_rscache.c \
@@ -4354,6 +4354,19 @@ test-cs2-jit-strings: $(OBJ_DIR) $(ASAN_DYLD_SHIM)
 	$(PLUGIN_TEST_ENV) ./$(OBJ_DIR)/cs2_jit_strings_test$(PLATFORM_EXE_SUFFIX) > $(OBJ_DIR)/cs2_jit_strings_test.log 2>&1 \
 		|| (grep -E "FAIL|Assert|assert" $(OBJ_DIR)/cs2_jit_strings_test.log | head -40; tail -3 $(OBJ_DIR)/cs2_jit_strings_test.log; exit 1)
 	@tail -1 $(OBJ_DIR)/cs2_jit_strings_test.log
+
+# The one-step client script decoder (engine/cs2_script_decode.h) against the
+# cache library's, over every script of the caches on this machine, and over
+# corrupted ones. Linked with what it may depend on and nothing else, so a
+# reach into the engine is an unresolved symbol. Run it under ENABLE_ASAN=1 too.
+.PHONY: test-cs2-script-decode
+test-cs2-script-decode: $(OBJ_DIR) $(ASAN_DYLD_SHIM) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_script_decode_test$(PLATFORM_EXE_SUFFIX) \
+		engine/test/cs2_script_decode_test.c engine/cs2_script_decode.c engine/cs2vm2_script_from_rscache.c \
+		$(CS2_JIT_TEST_SRCS) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(CS2_JIT_TEST_LDFLAGS)
+	$(PLUGIN_TEST_ENV) ./$(OBJ_DIR)/cs2_script_decode_test$(PLATFORM_EXE_SUFFIX) $(REPO_ROOT)
 
 # The CS2 jit's platform cache, host and platform side (docs/archive/2026-11/CS2_JIT.md
 # section 6). test-cs2-jit-cache: the pack state machine with in-memory packs,
