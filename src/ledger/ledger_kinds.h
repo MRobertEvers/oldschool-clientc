@@ -18,6 +18,7 @@ enum LedgerKindId
     LEDGER_BODY,      /* an npc's or a player's model put together: 1 */
     LEDGER_SOUND,     /* a step of an effect's render: 1 */
     LEDGER_SAMPLE,    /* a step of a sample's decode: 1 */
+    LEDGER_DECODE,    /* a step of a model's, a sprite's or a sequence's decode: 1 */
     LEDGER_CONFIG,    /* a step of a config group's split: 1 */
     LEDGER_READ,      /* cache reads answered on this thread: 1 */
     /* The picture's own: the static world to the GPU. */
@@ -52,6 +53,7 @@ LedgerKindId_Name(int kind)
         [LEDGER_BIND] = "bind",
         [LEDGER_SOUND] = "sound",
         [LEDGER_SAMPLE] = "sample",
+        [LEDGER_DECODE] = "decode",
         [LEDGER_CONFIG] = "config",
         [LEDGER_READ] = "read",
         [LEDGER_UPLOAD] = "upload",

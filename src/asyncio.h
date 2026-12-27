@@ -690,6 +690,21 @@ ToriRS_SliceRefuses(
     return slice->spent;
 }
 
+/** The same for a task that has units of several kinds ready and goes on to
+ *  the next when one is refused: with a ledger, a no is that kind's alone and
+ *  is not kept. */
+static inline int
+ToriRS_SliceRefusesKind(
+    struct ToriRS_Slice* slice,
+    int kind,
+    uint32_t amount)
+{
+    int const refused = ToriRS_SliceRefuses(slice, kind, amount);
+    if( slice->ledger )
+        slice->refused = 0;
+    return refused;
+}
+
 /** ToriRS_SliceRefuses for a small unit of no kind of its own. */
 static inline int
 ToriRS_SliceSpent(struct ToriRS_Slice* slice)

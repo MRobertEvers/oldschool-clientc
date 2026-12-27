@@ -102,20 +102,54 @@ bridge_task_free(struct ToriRS_Task* task)
 
 /* ---- the loop's time ------------------------------------------------------ */
 
+/* What a unit of each kind is to the frame's ledger (ledger/ledger_kinds.h): a
+ * sound may be decoded before the picture, the world map waits for it. */
+static int const k_ledger_kinds[COOP_KIND_COUNT] = {
+    [COOP_KIND_SOUND_RENDER] = LEDGER_SOUND,
+    [COOP_KIND_SAMPLE_DECODE] = LEDGER_SAMPLE,
+    [COOP_KIND_WORLDMAP_DECODE] = LEDGER_MAP,
+    [COOP_KIND_MODEL_DECODE] = LEDGER_DECODE,
+    [COOP_KIND_SPRITE_DECODE] = LEDGER_DECODE,
+    [COOP_KIND_SEQUENCE_DECODE] = LEDGER_DECODE,
+};
+_Static_assert(COOP_KIND_COUNT == 6, "a new kind has a row in k_ledger_kinds");
+
+/* Units of whatever is ready here, each asked for: a kind the frame has no
+ * room for is passed over, and those behind it go on. 1: something is left. */
+static int
+step_what_fits(
+    struct CoopBridge* bridge,
+    struct ToriRS_Slice* slice)
+{
+    struct CoopLoop* const here = &bridge->hub.here;
+    uint32_t skip = 0u;
+    struct CoopRun* run;
+
+    while( (run = CoopLoop_Next(here, 0, skip)) )
+    {
+        if( ToriRS_SliceRefusesKind(slice, k_ledger_kinds[run->kind], 1) )
+        {
+            skip |= 1u << run->kind;
+            continue;
+        }
+        CoopLoop_Step(here, run);
+        turn(bridge);
+    }
+    return skip != 0u;
+}
+
 static int
 step_run(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
     struct BridgeTask* const self = (struct BridgeTask*)task;
-    struct CoopRun* run;
 
     PT_BEGIN(&self->pt);
-    while( (run = CoopLoop_Next(&self->bridge->hub.here, 0, 0)) )
+    while( step_what_fits(self->bridge, &io->slice) )
     {
-        CoopLoop_Step(&self->bridge->hub.here, run);
-        turn(self->bridge);
-        TASK_YIELD_IF_SPENT(&self->task, &self->pt, io);
+        self->task.spent = 1;
+        PT_YIELD(&self->pt);
     }
     PT_END(&self->pt);
 }

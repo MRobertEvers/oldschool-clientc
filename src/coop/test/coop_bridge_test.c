@@ -3,8 +3,9 @@
  * awaits one is unsliced where it is needed now and sliced elsewhere; detached
  * results land on the main queue in the order they were started, a newer one
  * for a target replacing the older; work on the worker comes back when the
- * worker may not be used, or when somebody cannot wait. The work is real sound
- * renders of cache.osrs242.
+ * worker may not be used, or when somebody cannot wait; each unit is asked of
+ * the frame's ledger, where there is one. The work is real sound renders of
+ * cache.osrs242.
  *
  *   make -C src test-coop-bridge [COOP_ROOT=<directory>]
  */
@@ -433,6 +434,38 @@ test_alone(struct RSCache_Dat2Disk* disk)
     PlatformX_IO_Free(rig.px);
 }
 
+/* ---- the frame's ledger ----------------------------------------------------- */
+
+/* A render the ledger has no room for waits, without holding the frame, and is
+ * let through when it has waited its frames. */
+static void
+test_ledger(void)
+{
+    struct Rig rig;
+    struct Ledger ledger;
+    int frames = 0;
+
+    rig_open(&rig, 0);
+    Ledger_Init(&ledger, now_us, NULL);
+    ledger.kind[LEDGER_SOUND].us_per_amount = 1000000.0f;
+    detach(&rig, g_short, 1, 10);
+    while( rig.landed_count == 0 && frames < 1000 )
+    {
+        uint64_t const start = now_us(NULL);
+
+        Ledger_Open(&ledger, start, 16667);
+        Ledger_Drawn(&ledger, start + 16667);
+        rig.background.ledger = &ledger;
+        frame(&rig);
+        rig.background.ledger = NULL;
+        frames++;
+    }
+    CHECK(rig.landed_count == 1, "it lands");
+    CHECK(frames > 4 && frames < 100, "after it was passed over, and not for long");
+    CHECK(!rig.background.queue->head, "nothing is left queued");
+    rig_close(&rig);
+}
+
 int
 main(
     int argc,
@@ -462,6 +495,7 @@ main(
     test_detach();
     test_reads(disk);
     test_alone(disk);
+    test_ledger();
     RSCache_Dat2DiskArchiveFree(g_long);
     RSCache_Dat2DiskArchiveFree(g_short);
     RSCache_Dat2DiskFree(disk);
