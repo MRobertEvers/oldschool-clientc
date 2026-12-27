@@ -14,12 +14,10 @@ import sys
 
 READ = re.compile(r"\b(ToriRS_IO_QueueCache\w*|RSCache_IO_\w+Load)\s*\(|\bDAT2_GROUP_AWAIT\s*\(")
 
-RECORD = "a config record: 1-4 us to decode, less than a task costs, out of a group kept split on this thread"
+RECORD = "config records: 1-4 us each, out of a group that is kept here as the executor read it, not copied (locs: 5 MB)"
 GATHER = "many archives in one answer, at boot, for a table that stays"
 TABLE = "a reference table: read once a session"
 WORLD = "the world load's path (its gather, here and on the worker)"
-INPUT = "its archives are the input of a sealed task, which should ask for them itself"
-NEXT = "not converted yet"
 # What the listed files read, and why it is not the store that reads it.
 ROWS = {
     "coop/bridge/coop_fetch.c": "the store's reads",
@@ -35,10 +33,8 @@ ROWS = {
     "engine/dat2/task_dat2_model_facts.c": TABLE,
     "engine/dat2/task_dat2_sprite_load.c": TABLE,
     "engine/dat2/task_dat2_component_pack_load.c": TABLE,
-    "engine/dat2/task_dat2_music_load.c": INPUT,
-    "engine/dat2/task_dat2_sound_load.c": INPUT,
     "engine/dat2/task_dat2_title_panel_load.c": TABLE,
-    "engine/dat2/task_dat2_worldmap_load.c": NEXT,
+    "engine/dat2/task_dat2_worldmap_load.c": TABLE,
     "engine/dat2/task_dat2_sequence_load.c": RECORD,
     "engine/dat2/task_dat2_dbindex_load.c": RECORD,
     "engine/dat2/task_dat2_dbrow_load.c": RECORD,
@@ -90,8 +86,7 @@ def main():
     for path in sorted(set(ROWS) - set(found)):
         print(f"{path}: has a row and reads nothing")
         faults += 1
-    waiting = sum(1 for path in ROWS if ROWS[path] == NEXT)
-    print(f"{len(found)} file(s) read the cache, {waiting} of them {NEXT}; total {faults}")
+    print(f"{len(found)} file(s) read the cache around the store; total {faults}")
     return 1 if faults else 0
 
 

@@ -456,7 +456,6 @@ run_load(
     provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetProfile(provider, &profile);
     CacheProvider_SetAssetQueue(provider, parallel.queue);
-    CacheProvider_SetComputeQueue(provider, background.queue);
     worker = ToriPlatform_WorkerThread_New();
     coop = CoopBridge_New(background.queue, parallel.queue, worker);
     CacheProvider_SetCoop(provider, coop);
@@ -555,7 +554,8 @@ run_load(
         LONGEST_DECODE_STEP_US / 1000.0);
 #endif
     CHECK(CoopBridge_Stats(coop).worker == threads_used, "%d task(s) on the worker", CoopBridge_Stats(coop).worker);
-    CHECK(CoopBridge_Stats(coop).here == !threads_used, "%d task(s) here", CoopBridge_Stats(coop).here);
+    /* And the read of the areas' archive, always here. */
+    CHECK(CoopBridge_Stats(coop).here == 1 + !threads_used, "%d task(s) here", CoopBridge_Stats(coop).here);
     /* What is left to the game thread is the two reads and the copies. */
     CHECK(!threads_used || decode_us < 6000, "the game thread spent %.3f ms on a worker's decode",
         (double)decode_us / 1000.0);

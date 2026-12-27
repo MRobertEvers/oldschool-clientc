@@ -1,16 +1,16 @@
 /*
- * A song's loader reads on the asset queue and decodes on the compute queue.
+ * A song's loader waits on the asset queue, and what it loads is decoded in the
+ * background queue's time.
  *
  * task_dat2_music_load.c: the song, instrument and sample tasks run on the
  * provider's asset queue (the App's parallel queue, drained every frame) and
- * only READ there; the track's unpack and the sample decode -- milliseconds
+ * only wait there; the track's unpack and the sample decode -- milliseconds
  * of CPU each, which in wasm aborted a strict session at login as a parallel
  * task computing, and then was one 15-16 ms step of the background job -- are
- * jobs on the provider's compute queue (the App's background queue, given
- * time and time-sliced), cut into bounded steps. Against a real cache this
+ * sealed tasks, cut into bounded steps. Against a real cache this
  * checks:
  *
- *   - the unpack and the decode are on the compute queue, never on the asset
+ *   - the unpack and the decode are on the background queue, never on the asset
  *     queue;
  *   - they stop when their slice is spent (several slices);
  *   - the song is installed only after the decode has ended, with every sample
@@ -287,10 +287,9 @@ run_song(
     int decode_seen_frames = 0;
     int installed_with = -1;
     int decode_on_asset_queue = 0;
-    int unpack_seen_frames = 0;
     int steps = 0;
 
-    printf("TEST: %s song %d (%s clock, %s): reads on the asset queue, the decode on the compute queue\n",
+    printf("TEST: %s song %d (%s clock, %s): reads on the asset queue, the decode on the background queue\n",
         cache_name, song_id, timed ? "real" : "fake", threads ? "worker thread allowed" : "inline");
     snprintf(path, sizeof(path), "%s/%s", root, cache_name);
     disk = RSCache_Dat2DiskNewFromDirectory(path);
@@ -308,7 +307,7 @@ run_song(
 
     runner_init(&parallel, px, TASK_RUNNER_ROLE_PARALLEL);
     runner_init(&background, px, TASK_RUNNER_ROLE_BACKGROUND);
-    /* The App's compute queue is its deferred queue: what is on it is
+    /* The App's background queue is its deferred queue: what is on it is
      * detached, and only a detached client may get the worker thread. */
     ToriRS_TaskQueue_SetDeferred(background.queue);
     if( timed )
@@ -329,7 +328,6 @@ run_song(
     CacheProvider_SetAssetQueue(provider, parallel.queue);
     /* One runner: a load joins its compute half there (task_trigger.h). */
     ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(parallel.queue));
-    CacheProvider_SetComputeQueue(provider, background.queue);
     worker = ToriPlatform_WorkerThread_New();
     coop = CoopBridge_New(background.queue, parallel.queue, worker);
     CacheProvider_SetCoop(provider, coop);
@@ -340,17 +338,14 @@ run_song(
     CHECK(requested == song_id, "the request is for song %d", requested);
     ToriRS_TaskQueue_Add(parallel.queue, CreateTask_MusicLoad(provider, &player, song_id, (int)source));
 
-    /* Frames: the asset queue drained, then the compute queue given a slice,
+    /* Frames: the asset queue drained, then the background queue given a slice,
      * as App_RunOnce does (the floor slice). */
     while( (parallel.queue->head || background.queue->head) && frames < 100000 )
     {
         CoopBridge_Pump(coop, threads);
         (void)TaskRunner_PumpToStandstill(&parallel, 1 << 20, &steps);
-        if( queue_has(parallel.queue, "CoopStep") ||
-            queue_has(parallel.queue, "Dat2MusicUnpack") )
+        if( queue_has(parallel.queue, "CoopStep") )
             decode_on_asset_queue = 1;
-        if( queue_has(background.queue, "Dat2MusicUnpack") )
-            unpack_seen_frames++;
         if( queue_has(background.queue, "CoopStep") )
         {
             decode_seen_frames++;
@@ -371,9 +366,8 @@ run_song(
 
     CHECK(!parallel.queue->head && !background.queue->head, "work left after %d frames", frames);
     CHECK(!decode_on_asset_queue, "the unpack or the decode ran on the asset queue");
-    CHECK(unpack_seen_frames >= 1, "the track was not unpacked on the compute queue");
     CHECK(threads || decode_seen_frames > 1,
-        "the decode was on the compute queue for %d frame(s), not sliced across several",
+        "the decode was on the background queue for %d frame(s), not sliced across several",
         decode_seen_frames);
     CHECK(installed_with == player.bank.sample_count, "the song was installed with %d of its %d samples", installed_with,
         player.bank.sample_count);
@@ -384,8 +378,7 @@ run_song(
     g_opens_thread = CoopBridge_Stats(coop).worker;
     printf("   bank: %d sample(s), fnv1a %08x; tasks on the thread %d\n", g_bank_samples, g_bank_hash, g_opens_thread);
     CHECK(player.retained_count > 0, "the installed song holds no instrument");
-    printf("   %d frame(s); the unpack on the compute queue across %d, the decode across %d\n",
-        frames, unpack_seen_frames, decode_seen_frames);
+    printf("   %d frame(s); sealed work on the background queue across %d\n", frames, decode_seen_frames);
     if( timed )
     {
         printf("   longest background step %.3f ms (%s), longest unit %.3f ms (%s); longest read step on the "

@@ -197,7 +197,6 @@ lane_open_cache(
     CacheProvider_SetAssetQueue(lane->provider, lane->parallel.queue);
     /* One runner: a load joins its compute half there (task_trigger.h). */
     ToriRS_TaskQueue_SetTriggers(lane->background.queue, ToriRS_TaskQueue_Triggers(lane->parallel.queue));
-    CacheProvider_SetComputeQueue(lane->provider, lane->background.queue);
     /* As App_Init has it: sealed tasks in the background queue's time, or on
      * the platform's worker. */
     lane->worker = ToriPlatform_WorkerThread_New();

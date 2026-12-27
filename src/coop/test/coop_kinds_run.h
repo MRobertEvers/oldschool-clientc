@@ -15,7 +15,7 @@
 #include <stdint.h>
 
 #define KINDS_CASES_MAX 512
-#define KINDS_STORE_MAX 256
+#define KINDS_STORE_MAX 512
 
 struct KindsCase
 {

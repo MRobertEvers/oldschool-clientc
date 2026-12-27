@@ -1700,12 +1700,9 @@ Task_Spawn(
 }
 
 /**
- * Task_Spawn onto a queue the CALLER names: a loader's DETACHED HEAVY HALF.
- * A table load runs on the parallel queue, pumped without a clock; the work
- * it has to compute once its reads are in -- a music unpack or decode, a
- * rev-727 sample decode, the world map's decode, a sound render's client --
- * goes to the deferred queue (CacheProvider::compute_queue), time-sliced, and
- * the loader joins it. A main-queue task waiting on such a load has the half
+ * Task_Spawn onto a queue the CALLER names: a DETACHED HEAVY HALF on the
+ * deferred queue, time-sliced, of a task on the parallel queue, which is pumped
+ * without a clock and joins it. A main-queue task waiting on such a load has the half
  * finished in place (App_TaskNeededNowFinish). Anything else spawns with
  * Task_Spawn, where its parent is.
  */

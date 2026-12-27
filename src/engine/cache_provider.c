@@ -4543,16 +4543,6 @@ CacheProvider_AssetLoadQueue(struct CacheProvider* provider)
 }
 
 void
-CacheProvider_SetComputeQueue(
-    struct CacheProvider* provider,
-    struct ToriRS_TaskQueue* queue)
-{
-    assert(provider);
-    assert(queue);
-    provider->compute_queue = queue;
-}
-
-void
 CacheProvider_SetCoop(
     struct CacheProvider* provider,
     struct CoopBridge* coop)

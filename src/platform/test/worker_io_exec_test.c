@@ -356,7 +356,6 @@ side_init(
     CacheProvider_SetAssetQueue(s->provider, s->queue);
     s->coop = CoopBridge_New(s->queue, s->queue, NULL);
     CacheProvider_SetCoop(s->provider, s->coop);
-    CacheProvider_SetComputeQueue(s->provider, s->queue);
     CacheProvider_SetProfile(s->provider, profile);
     /* One runner: the table's awaiters park in the queue's trigger state. */
     s->assets = Assets_New(ToriRS_TaskQueue_Triggers(s->queue));

@@ -193,7 +193,6 @@ main(
     CacheProvider_SetAssetQueue(provider, queue);
     struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
     CacheProvider_SetCoop(provider, coop);
-    CacheProvider_SetComputeQueue(provider, queue);
     CacheProvider_SetProfile(provider, &profile);
     PlatformX_IO_InitDat2Disk(px, disk);
     /* The reference tables a map load awaits, as the client attaches them

@@ -1700,8 +1700,8 @@ App_Init(
         app->provider = CacheMounts_OpenDat2BuildCache(&app->cache_mounts);
     /* The assets table's loads go on the parallel queue (asset_queue, read
      * only through CacheProvider_AssetLoadQueue); what a loader then has to
-     * compute goes on the background queue (compute_queue). A loader's own
-     * siblings go where the loader is (Task_Spawn). */
+     * compute is a sealed task (`coop`). A loader's own siblings go where the
+     * loader is (Task_Spawn). */
     /* What the provider keeps between builds is the revision's (RevConfig
      * [memory] cache_*); the insert ceilings stay off on the game thread. */
     {
@@ -1722,7 +1722,6 @@ App_Init(
         app->provider->texture_anim_off = app->lowmem.texture_anim_off;
     }
     CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
-    CacheProvider_SetComputeQueue(app->provider, app->background_runner.queue);
     app_workers_init(app, cfg);
     App_AssetsInit(app);
     App_PendingInit(app);

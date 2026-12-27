@@ -2,6 +2,7 @@
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/store_read.h"
 #include "engine/torirs_types.h"
 #include "engine/torirs_worldmap_from_rscache.h"
 #include "coop/bridge/coop_bridge.h"
@@ -83,7 +84,7 @@ struct Task_Dat2WorldMapAreasLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
-    struct RSCache_Dat2DiskArchive* details;
+    struct StoreRead details;
 };
 
 /* Every file of "details", decoded into the areas half and put on the
@@ -91,15 +92,17 @@ struct Task_Dat2WorldMapAreasLoad
  * object is never replaced, because the world map's view state points into
  * it. Inline: a few hundred microseconds against the osrs242 cache. */
 static void
-task_dat2_worldmap_areas_publish(struct Task_Dat2WorldMapAreasLoad* task)
+task_dat2_worldmap_areas_publish(
+    struct Task_Dat2WorldMapAreasLoad* task,
+    struct RSCache_Dat2DiskArchive const* details)
 {
     struct RSCache_FileList* files;
     struct RSCache_WorldMapArea* entries;
     struct ToriRS_WorldMapAreas* areas;
     int count = 0;
 
-    files = RSCache_FileListNewFromDecode(task->details->data, task->details->data_size, task->details->file_count);
-    if( !files || files->file_count <= 0 || !task->details->file_ids )
+    files = RSCache_FileListNewFromDecode(details->data, details->data_size, details->file_count);
+    if( !files || files->file_count <= 0 || !details->file_ids )
     {
         TORIRS_ERR("worldmap: failed to split the details archive\n");
         RSCache_FileListFree(files);
@@ -109,7 +112,7 @@ task_dat2_worldmap_areas_publish(struct Task_Dat2WorldMapAreasLoad* task)
     assert(entries);
     for( int i = 0; i < files->file_count; i++ )
     {
-        int file_id = task->details->file_ids[i];
+        int file_id = details->file_ids[i];
 
         if( !RSCache_WorldMapAreaDecodeInplace(&entries[count], file_id, files->files[i], files->file_sizes[i]) )
         {
@@ -147,6 +150,7 @@ Task_Dat2WorldMapAreasLoad_Run(
 {
     struct Task_Dat2WorldMapAreasLoad* task = (struct Task_Dat2WorldMapAreasLoad*)task_base;
     struct RSCache_ReferenceTable* table = NULL;
+    struct RSCache_Dat2DiskArchive const* details;
     int details_archive_id = -1;
 
     PT_BEGIN(&task->pt);
@@ -184,21 +188,14 @@ Task_Dat2WorldMapAreasLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    RSCache_IO_Dat2WorldMapArchiveLoad(io, 0, details_archive_id);
-    PT_YIELD(&task->pt);
-
-    task->details = RSCache_IO_Dat2WorldMapArchiveDecode(io, 0);
-    if( !task->details )
-    {
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->details,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP, details_archive_id));
+    details = StoreRead_Dat2(&task->details);
+    if( details )
+        task_dat2_worldmap_areas_publish(task, details);
+    else
         TORIRS_ERR("worldmap: failed to load the \"details\" archive\n");
-        PT_EXIT(&task->pt);
-    }
-    if( !task->details->file_ids || task->details->file_count <= 0 )
-    {
-        TORIRS_ERR("worldmap: the \"details\" archive lists no files\n");
-        PT_EXIT(&task->pt);
-    }
-    task_dat2_worldmap_areas_publish(task);
+    StoreRead_End(&task->details);
 
     PT_END(&task->pt);
 }
@@ -206,9 +203,6 @@ Task_Dat2WorldMapAreasLoad_Run(
 static void
 Task_Dat2WorldMapAreasLoad_Free(struct ToriRS_Task* task_base)
 {
-    struct Task_Dat2WorldMapAreasLoad* task = (struct Task_Dat2WorldMapAreasLoad*)task_base;
-
-    RSCache_Dat2DiskArchiveFree(task->details);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

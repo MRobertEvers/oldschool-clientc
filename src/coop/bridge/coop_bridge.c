@@ -116,8 +116,9 @@ static int const k_ledger_kinds[COOP_KIND_COUNT] = {
     [COOP_KIND_FONT_DECODE] = LEDGER_DECODE,
     [COOP_KIND_TEXTURE_DECODE] = LEDGER_DECODE,
     [COOP_KIND_WORLDMAP_REGION] = LEDGER_REGION,
+    [COOP_KIND_SONG_UNPACK] = LEDGER_MUSIC,
 };
-_Static_assert(COOP_KIND_COUNT == 10, "a new kind has a row in k_ledger_kinds");
+_Static_assert(COOP_KIND_COUNT == 11, "a new kind has a row in k_ledger_kinds");
 
 /* Units of whatever is ready here, each asked for: a kind the frame has no
  * room for is passed over, and those behind it go on. 1: something is left. */

@@ -3,10 +3,10 @@
 #include "mem/torirs_mem.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/store_read.h"
 #include "engine/torirs_sound_from_rscache.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "coop/bridge/coop_bridge.h"
 #include "coop/kinds/coop_sample_decode.h"
 #include "coop/kinds/coop_sound_render.h"
@@ -47,9 +47,11 @@
  * (coop/kinds/coop_sound_render.h) that this load awaits: sliced on this
  * thread or done on the worker, and unsliced here when a main-queue task runs
  * the load. An audio deadline finishes one on the spot
- * (CacheProvider_SoundRenderFinish). The record is read in the background
- * queue's time too (Task_Dat2SoundRead): a modern group carries its recorded
- * sample along, and a handful of them are milliseconds to decompress.
+ * (CacheProvider_SoundRenderFinish), which is why this load reads the record and
+ * the render does not ask for it: a render that waits for bytes cannot be
+ * finished. The frame's budget for reads bounds what a burst of them costs: a
+ * modern group carries its recorded sample along, and a handful of them are
+ * milliseconds to decompress.
  *
  * A rev-727 recorded sample's Vorbis decode is a sealed task as well
  * (coop/kinds/coop_sample_decode.h).
@@ -61,17 +63,14 @@ struct Task_Dat2SoundLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int sound_id;
-    /* The read's join; whether it found the effect's group, and in it a record
-     * to render. */
-    int reading;
-    int found;
+    struct StoreRead read;
     int record_size;
     struct CoopJob job;
 };
 
 /* Start the render of the synth record in `archive`, for `task` to await: the
- * whole of it, or file 0 of a two-file one. */
-static void
+ * whole of it, or file 0 of a two-file one. 0: there is no record. */
+static int
 start_render(
     struct Task_Dat2SoundLoad* task,
     struct RSCache_Dat2DiskArchive const* archive)
@@ -93,60 +92,7 @@ start_render(
             CoopSoundRender_Share(task->sound_id),
             CoopSoundRender_In(CacheProvider_Profile(provider), record, task->record_size));
     RSCache_FileListFree(group);
-}
-
-/* The read of an effect's group. It starts the render too, so that both have
- * the same slice of the queue it is on. Its load awaits it. */
-struct Task_Dat2SoundRead
-{
-    struct ToriRS_Task task;
-    struct pt pt;
-    struct Task_Dat2SoundLoad* load;
-};
-
-static int
-Task_Dat2SoundRead_Run(
-    struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
-{
-    struct Task_Dat2SoundRead* task = (struct Task_Dat2SoundRead*)task_base;
-    struct RSCache_Dat2DiskArchive* archive;
-
-    PT_BEGIN(&task->pt);
-    RSCache_IO_Dat2SoundLoad(io, 0, task->load->sound_id);
-    PT_YIELD(&task->pt);
-    archive = RSCache_IO_Dat2SoundDecode(io, 0);
-    if( archive )
-    {
-        task->load->found = 1;
-        start_render(task->load, archive);
-        RSCache_Dat2DiskArchiveFree(archive);
-    }
-    PT_END(&task->pt);
-}
-
-static void
-Task_Dat2SoundRead_Free(struct ToriRS_Task* task_base)
-{
-    ToriMem_Free(ToriMem_Assets(), task_base);
-}
-
-static struct ToriRS_TaskVTable Task_Dat2SoundRead_VTable = {
-    .run = Task_Dat2SoundRead_Run,
-    .free = Task_Dat2SoundRead_Free,
-};
-
-static struct ToriRS_Task*
-create_read(struct Task_Dat2SoundLoad* load)
-{
-    struct Task_Dat2SoundRead* const task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
-
-    assert(task);
-    task->task.vtable = &Task_Dat2SoundRead_VTable;
-    strcpy(task->task.name, "Dat2SoundRead");
-    task->load = load;
-    PT_INIT(&task->pt);
-    return &task->task;
+    return task->record_size > 0;
 }
 
 /* Keep what the render gave, or say why there is nothing. Takes `part`. */
@@ -219,26 +165,25 @@ Task_Dat2SoundLoad_Run(
     struct ToriRS_IOBatch* io)
 {
     struct Task_Dat2SoundLoad* task = (struct Task_Dat2SoundLoad*)task_base;
+    struct RSCache_Dat2DiskArchive const* archive;
+    int started;
 
     PT_BEGIN(&task->pt);
 
-    if( Task_QueueOf(&task->task) && Task_QueueOf(&task->task) == task->bc->base.asset_queue )
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SOUND_EFFECTS, task->sound_id));
+    archive = StoreRead_Dat2(&task->read);
+    if( archive )
     {
-        /* A table load, on the queue that is pumped without a clock. */
-        assert(task->bc->base.compute_queue);
-        Task_SpawnOn(&task->task, task->bc->base.compute_queue, create_read(task), &task->reading);
-        TASK_AWAIT_JOIN(&task->task, &task->pt, task->reading);
-    }
-    else
-        TASK_AWAITEX(&task->task, &task->pt, io, create_read(task));
-    if( task->found )
-    {
-        if( task->record_size <= 0 )
+        started = start_render(task, archive);
+        StoreRead_End(&task->read);
+        if( !started )
             PT_EXIT(&task->pt);
         COOP_AWAIT_PART(&task->pt, &task->job);
         install_render(task, CoopJob_TakePart(&task->job));
         PT_EXIT(&task->pt);
     }
+    StoreRead_End(&task->read);
 
     if( task->sound_id < RS2012_SAMPLE_ID_MIN )
     {

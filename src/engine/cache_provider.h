@@ -361,25 +361,8 @@ struct CacheProvider
      */
     struct Assets* assets;
 
-    /**
-     * Where a loader puts the work it has to COMPUTE once its reads are in,
-     * when that is more than a frame's worth: the background queue (App's
-     * `background_runner`), which is given time and time-sliced, where the
-     * asset queue is drained. The frame contract's split: reads on the asset
-     * queue, CPU-heavy decoding here. A loader that hands work here joins it
-     * like any fan-out (Task_SpawnOn / a join), and asserts this is set. The loaders that do: music (task_dat2_music_load.c,
-     * the track's unpack and the sample decode), dat2 and dat1 sound effects
-     * (task_dat2_sound_load.c, the render's detached client and a rev-727 sample's Vorbis
-     * decode; task_dat1_sound_load.c, the render) and the world map
-     * (task_dat2_worldmap_load.c, the decode). (The dat1 ComponentPack's
-     * jagfile decode is not here: the boot's preload does it,
-     * task_dat1_preload.c.) NULL until named.
-     */
-    struct ToriRS_TaskQueue* compute_queue;
-
-    /** Where the loaders start sealed tasks -- a sound's render, a song's
-     *  samples, the world map -- and await them (coop/bridge/coop_bridge.h).
-     *  Borrowed; NULL until named. */
+    /** Where the loaders start sealed tasks, their decodes and their reads, and
+     *  await them (coop/bridge/coop_bridge.h). Borrowed; NULL until named. */
     struct CoopBridge* coop;
 
     /**
@@ -550,12 +533,6 @@ CacheProvider_SetAssetQueue(
  *  named (CacheProvider_SetAssetQueue). */
 struct ToriRS_TaskQueue*
 CacheProvider_AssetLoadQueue(struct CacheProvider* provider);
-
-/** Name the queue loaders hand their decoding to. See `compute_queue`. */
-void
-CacheProvider_SetComputeQueue(
-    struct CacheProvider* provider,
-    struct ToriRS_TaskQueue* queue);
 
 /** Name where loaders start sealed tasks. See `coop`. */
 void

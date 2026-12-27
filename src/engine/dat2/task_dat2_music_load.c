@@ -7,9 +7,10 @@
 #include "engine/torirs_sound_from_rscache.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "coop/bridge/coop_bridge.h"
 #include "coop/kinds/coop_sample_decode.h"
+#include "coop/kinds/coop_song_unpack.h"
+#include "engine/store_read.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -66,8 +67,7 @@
  *
  *  - the track's unpack (RSCache_MusicSongNewDecode): up to 2.9 ms of CPU for
  *    the largest osrs239 track natively, several times that in wasm. It is a
- *    job on the provider's compute queue (the background queue: given time),
- *    MUSIC_UNPACK_UNITS units a step, which the song joins;
+ *    sealed task (coop/kinds/coop_song_unpack.h) that reads the track itself;
  *  - decoding the samples: a Vorbis sample is up to 8 ms of CPU natively, a
  *    rendered percussion effect up to 0.7 ms (one whole sample was a 15-16 ms
  *    step in wasm, which aborted a strict web session at login). It is a
@@ -78,90 +78,6 @@
  *
  * A patch (0.01 ms) is decoded where it is read.
  */
-
-/* How much of the work one step of the unpack does (see above). */
-#define MUSIC_UNPACK_UNITS 16384
-
-/* --- the track's unpack: one job on the background queue ---------------- */
-
-/*
- * The track archive the song read, unpacked MUSIC_UNPACK_UNITS units a step
- * (RSCache_MusicSongDecodeStep), stopping between steps when the background
- * queue's slice is spent. It OWNS the archive (the song hands it over) and
- * writes its one result, the unpacked song, into the song's field as it ends:
- * the song is parked on the join that counts this job until then, and the
- * background queue is freed before the asset queue at shutdown, so the field
- * outlives it as the join itself does.
- */
-struct Task_Dat2MusicUnpack
-{
-    struct ToriRS_Task task;
-    struct pt pt;
-    int song_id;
-    struct RSCache_Dat2DiskArchive* archive;
-    struct RSCache_MusicSongDecode* decode;
-    struct RSCache_MusicSong** out;
-};
-
-static int
-Task_Dat2MusicUnpack_Run(
-    struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
-{
-    struct Task_Dat2MusicUnpack* task = (struct Task_Dat2MusicUnpack*)task_base;
-
-    PT_BEGIN(&task->pt);
-
-    task->decode = RSCache_MusicSongDecodeNew(task->archive->data, task->archive->data_size);
-    if( task->decode )
-    {
-        do
-            TASK_YIELD_BEFORE(&task->task, &task->pt, io, LEDGER_MUSIC, 1);
-        while( !RSCache_MusicSongDecodeStep(task->decode, MUSIC_UNPACK_UNITS) );
-        *task->out = RSCache_MusicSongDecodeTake(task->decode);
-    }
-    if( !*task->out )
-        TORIRS_LOG("music: song %d did not unpack\n", task->song_id);
-
-    PT_END(&task->pt);
-}
-
-static void
-Task_Dat2MusicUnpack_Free(struct ToriRS_Task* task_base)
-{
-    struct Task_Dat2MusicUnpack* task = (struct Task_Dat2MusicUnpack*)task_base;
-
-    RSCache_MusicSongDecodeFree(task->decode);
-    RSCache_Dat2DiskArchiveFree(task->archive);
-    ToriMem_Free(ToriMem_Assets(), task);
-}
-
-static struct ToriRS_TaskVTable Task_Dat2MusicUnpack_VTable = {
-    .run = Task_Dat2MusicUnpack_Run,
-    .free = Task_Dat2MusicUnpack_Free,
-};
-
-static struct ToriRS_Task*
-create_unpack(
-    int song_id,
-    struct RSCache_Dat2DiskArchive* archive,
-    struct RSCache_MusicSong** out)
-{
-    struct Task_Dat2MusicUnpack* task;
-
-    assert(archive);
-    assert(out);
-    assert(!*out);
-    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
-    assert(task);
-    task->task.vtable = &Task_Dat2MusicUnpack_VTable;
-    strcpy(task->task.name, "Dat2MusicUnpack");
-    task->song_id = song_id;
-    task->archive = archive;
-    task->out = out;
-    PT_INIT(&task->pt);
-    return &task->task;
-}
 
 /* --- one instrument ------------------------------------------------------ */
 
@@ -177,6 +93,7 @@ struct Task_Dat2MusicPatchLoad
     int patch_index;
     int patch_id;
     struct RSCache_MusicPatch* patch;
+    struct StoreRead read;
     /** The patch was already in the bank; we neither own nor install it. A
      *  later song can still play notes the earlier one never touched, which
      *  is why a resident patch is walked again rather than skipped. */
@@ -191,7 +108,7 @@ Task_Dat2MusicPatchLoad_Run(
     struct ToriRS_IOBatch* io)
 {
     struct Task_Dat2MusicPatchLoad* task = (struct Task_Dat2MusicPatchLoad*)task_base;
-    struct RSCache_Dat2DiskArchive* archive;
+    struct RSCache_Dat2DiskArchive const* archive;
     struct ToriRS_SoundBankPatch* slot;
 
     PT_BEGIN(&task->pt);
@@ -204,14 +121,12 @@ Task_Dat2MusicPatchLoad_Run(
     }
     else
     {
-        RSCache_IO_Dat2MusicLoad(io, 0, RSCACHE_DAT2_TABLE_MUSIC_PATCHES, task->patch_id);
-        PT_YIELD(&task->pt);
-        archive = RSCache_IO_Dat2MusicDecode(io, 0, RSCACHE_DAT2_TABLE_MUSIC_PATCHES);
+        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_PATCHES, task->patch_id));
+        archive = StoreRead_Dat2(&task->read);
         if( archive )
-        {
             task->patch = RSCache_MusicPatchNewDecode(archive->data, archive->data_size);
-            RSCache_Dat2DiskArchiveFree(archive);
-        }
+        StoreRead_End(&task->read);
         if( !task->patch )
         {
             /* A song naming a patch this cache does not carry is ordinary;
@@ -309,8 +224,7 @@ struct Task_Dat2MusicLoad
 
     /** Instruments still loading. */
     int pending;
-    /** The unpack job on the compute queue: 1 while it runs. */
-    int unpacking;
+    struct CoopJob unpack;
 
     /** The samples the song plays that the bank did not hold, and a job for
      *  every COOP_SAMPLES_MAX of them; `job_at` is the one being awaited. */
@@ -422,28 +336,20 @@ Task_Dat2MusicLoad_Run(
     struct ToriRS_IOBatch* io)
 {
     struct Task_Dat2MusicLoad* task = (struct Task_Dat2MusicLoad*)task_base;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
+    struct CoopParcel* part;
 
     PT_BEGIN(&task->pt);
 
     /* 1. the track itself. */
-    RSCache_IO_Dat2MusicLoad(io, 0, task->song_table, task->song_id);
-    PT_YIELD(&task->pt);
-    archive = RSCache_IO_Dat2MusicDecode(io, 0, task->song_table);
-    if( !archive )
-    {
-        task->failed = true;
-        goto done;
-    }
-    /* Unpacked on the compute queue, in steps (the note at the top of this
-     * file); the job takes the archive and writes the song here. */
-    assert(task->bc->base.compute_queue);
-    /* The heavy half, detached on the deferred queue (Task_SpawnOn). */
-    Task_SpawnOn(
-        &task->task, task->bc->base.compute_queue, create_unpack(task->song_id, archive, &task->song),
-        &task->unpacking);
-    archive = NULL;
-    TASK_AWAIT_JOIN(&task->task, &task->pt, task->unpacking);
+    CoopJob_Start(task->bc->base.coop, &task->task, &task->unpack, COOP_KIND_SONG_UNPACK, 0,
+        CoopSongUnpack_In(task->song_table, task->song_id));
+    COOP_AWAIT_PART(&task->pt, &task->unpack);
+    part = CoopJob_TakePart(&task->unpack);
+    if( part )
+        task->song = CoopSongUnpack_Open(part);
+    else
+        TORIRS_LOG("music: song %d did not load\n", task->song_id);
+    CoopParcel_Free(part);
     if( !task->song )
     {
         task->failed = true;
@@ -473,8 +379,6 @@ Task_Dat2MusicLoad_Run(
     start_decodes(task);
     for( task->job_at = 0; task->job_at < task->job_count; )
     {
-        struct CoopParcel* part;
-
         COOP_AWAIT_PART(&task->pt, &task->jobs[task->job_at]);
         part = CoopJob_TakePart(&task->jobs[task->job_at]);
         if( part )
@@ -552,6 +456,7 @@ Task_Dat2MusicLoad_Free(struct ToriRS_Task* task_base)
 
     /* A task killed mid-load still owns the song it decoded, and lets go of
      * what is still decoding. Its instruments own nothing of ours. */
+    CoopJob_End(&task->unpack);
     for( int i = 0; i < task->job_count; i++ )
         CoopJob_End(&task->jobs[i]);
     ToriMem_Free(ToriMem_Assets(), task->jobs);

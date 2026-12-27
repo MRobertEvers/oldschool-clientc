@@ -205,7 +205,6 @@ runner_new(
     runner->bc = dat2_buildcache_new();
     pub->provider = dat2_buildcache_as_provider(runner->bc);
     CacheProvider_SetAssetQueue(pub->provider, pub->queue);
-    CacheProvider_SetComputeQueue(pub->provider, pub->queue);
     runner->coop = CoopBridge_New(pub->queue, pub->queue, NULL);
     CacheProvider_SetCoop(pub->provider, runner->coop);
     CacheProvider_SetProfile(pub->provider, &runner->profile);

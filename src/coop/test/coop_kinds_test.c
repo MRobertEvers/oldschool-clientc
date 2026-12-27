@@ -19,6 +19,7 @@
 #include "coop/kinds/coop_model_decode.h"
 #include "coop/kinds/coop_sample_decode.h"
 #include "coop/kinds/coop_sequence_decode.h"
+#include "coop/kinds/coop_song_unpack.h"
 #include "coop/kinds/coop_sound_render.h"
 #include "coop/kinds/coop_sprite_decode.h"
 #include "coop/kinds/coop_texture_decode.h"
@@ -147,6 +148,20 @@ add_samples(
         samples[7] = (struct CoopSampleId){ .effect = list == 1, .id = 60000 };
         KindsSet_Add(set, COOP_KIND_SAMPLE_DECODE,
             CoopSampleDecode_In(profile, list == 2 ? 60001 : 0, samples, list == 0 ? COOP_SAMPLES_MAX : 9 + list));
+    }
+}
+
+static void
+add_songs(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk)
+{
+    static int const songs[] = { 0, 76, 735, 60000 };
+
+    for( size_t i = 0; i < sizeof(songs) / sizeof(songs[0]); i++ )
+    {
+        store(set, disk, RSCACHE_DAT2_TABLE_MUSIC_TRACKS, songs[i]);
+        KindsSet_Add(set, COOP_KIND_SONG_UNPACK, CoopSongUnpack_In(RSCACHE_DAT2_TABLE_MUSIC_TRACKS, songs[i]));
     }
 }
 
@@ -415,6 +430,7 @@ main(
     disk = open_dat2(root, "cache.osrs242", "osrs242", &profile);
     add_sounds(&set, disk, &profile);
     add_samples(&set, disk, &profile);
+    add_songs(&set, disk);
     add_worldmap(&set, disk, &profile);
     add_models(&set, disk, &profile);
     add_sprites(&set, disk, &profile);

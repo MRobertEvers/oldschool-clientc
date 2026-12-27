@@ -72,9 +72,9 @@ test_host_request(
     return 0;
 }
 
-/* The asset queue drained, then the compute queue run, until neither moves:
- * a loader that hands work to CacheProvider::compute_queue joins it, as
- * App_RunOnce drains the one and gives the other its slice. */
+/* The asset queue drained, then the background queue run, until neither moves:
+ * a loader may wait for sealed work that is done in its time, as App_RunOnce
+ * drains the one and gives the other its slice. */
 static void
 drain_both(
     struct TaskRunner* runner,
@@ -149,7 +149,6 @@ main(
     CacheProvider_SetCoop(provider, CoopBridge_New(background.queue, runner.queue, NULL));
     /* One runner: a load joins its compute half there. */
     ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(runner.queue));
-    CacheProvider_SetComputeQueue(provider, background.queue);
     /* Every load goes through an assets table, as the client's does. */
     struct Assets* assets = Assets_New(ToriRS_TaskQueue_Triggers(runner.queue));
     AssetCache_RegisterLoaders(assets, provider);

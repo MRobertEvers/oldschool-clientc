@@ -2979,7 +2979,6 @@ main(
     h.bc = dat2_buildcache_new();
     h.provider = dat2_buildcache_as_provider(h.bc);
     CacheProvider_SetAssetQueue(h.provider, h.queue);
-    CacheProvider_SetComputeQueue(h.provider, h.queue);
     /* Every load goes through the assets table since 517a5a5a9 (Task_WorldLoad
      * awaits each square's terrain and scenery there): attach one, as the
      * client does (App_AssetsInit). Without it the world load read a NULL
