@@ -235,9 +235,13 @@ App_SavePending(struct App* app)
     App_RunBackground(app, 0);
 }
 
-/* One 20ms client tick: clock, widget timers, animation loads + advance. */
+/*
+ * A tick's first half, which runs whatever the packets are doing: the cycle
+ * clock, the logout being waited for, the title screen, the reboot countdown and
+ * the plugins' tick. Returns 1 for a redraw.
+ */
 int
-app_logic_tick(struct App* app)
+app_tick_clock(struct App* app)
 {
     int redraw = 0;
 
@@ -288,25 +292,27 @@ app_logic_tick(struct App* app)
     PluginHost_LogicTick(app->plugins, (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
 
     app_rebuild_mark(app, "tick_pre");
-    if( app_pump_net_packets(app) )
-        redraw = 1;
-    app_rebuild_mark(app, "tick_pump");
+    return redraw;
+}
 
-    /* No widget hook may observe a half-applied packet/interface transaction.
-     * The next logic tick resumes the serial runner; the shell keeps presenting
-     * the preceding committed framebuffer in the meantime. */
-    {
-        struct SettleGateInput settle;
+void
+app_tick_hooks_held(struct App* app)
+{
+    assert(app);
+    s_ticks_hooks_held++;
+    app_tick_note_main_queue(app);
+}
 
-        app_settle_gate_input(app, &settle);
-        if( SettleGate_PacketTransactionOpen(&settle) )
-        {
-            s_ticks_hooks_held++;
-            app_tick_note_main_queue(app);
-            return redraw;
-        }
-    }
+/*
+ * A tick's second half, over a tree no packet has half changed: the watches, the
+ * widget timers, the animations. Returns 1 for a redraw.
+ */
+int
+app_tick_hooks(struct App* app)
+{
+    int redraw = 0;
 
+    assert(app);
     /* And open this tick's release of the widget icons a clientscript asked
      * for: the settle it ran in drains the same queue, so a tick is the
      * frame boundary between the script and its loads. */

@@ -519,7 +519,7 @@ app_ground_items_settings_moved(struct App* app)
  * The script (7226 in this cache) reads its tile from `_6950` and either
  * rebuilds the coord-anchored overlay listing what is lying there or destroys
  * it, so the client's whole job is to set the active tile and fire -- exactly
- * like the three tile refreshers beside it in app_logic_tick.
+ * like the three tile refreshers beside it in app_tick_hooks.
  */
 void
 app_ground_items_tick(struct App* app)

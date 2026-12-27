@@ -424,7 +424,7 @@ struct App_ZoneBase
 struct AppTriggers
 {
     /* The logic cycle (App_ContinuationCycle), advanced at the top of every logic
-     * tick (app_logic_tick): what PT_CONTINUATION_AWAIT_CYCLE parks on. */
+     * tick (app_turn_tick): what PT_CONTINUATION_AWAIT_CYCLE parks on. */
     struct ToriRS_Clock cycle;
     /* "The boot has built the tree": primed by the boot task (app_open_tree)
      * for as long as the client phase is BOOTING, fired when it settles. An
@@ -575,7 +575,7 @@ struct App
      *      (RENDER). A withheld frame still runs its logic ticks, whatever
      *      kind of task the parked head is: nothing on the main queue pauses
      *      them (each holds its hooks back while the queue has work,
-     *      app_logic_tick). A
+     *      app_turn_tick). A
      *      task on the parallel queue, or a job
      *      on the background queue, never withholds a frame however long it
      *      waits. Every reason App_RunOnce returns no commit is named and
@@ -708,7 +708,7 @@ struct App
      * external IO, or on parallel work that could not move, or the pump held
      * it behind the boot. Its partially-applied tree is not eligible for
      * frame publication: the frame is withheld, and the logic tick's hooks
-     * are held back (app_logic_tick), until the drain empties it. It never
+     * are held back (app_turn_tick), until the drain empties it. It never
      * pauses the logic ticks themselves, whatever kind of task the head is
      * -- a packet, a mount, the boot or a client script -- and whatever is
      * queued behind it: the cycle clock, the movers and the packet pump keep
@@ -1576,7 +1576,7 @@ struct App
      *
      * A pushed script repaints from client state that LATER packets of the same
      * tick are about to change, and this pipeline applies one packet at a time
-     * with a frame rendered between them (see `app_logic_tick`). Running the
+     * with a frame rendered between them (see `app_turn_tick`). Running the
      * script where it arrives therefore paints a half-applied tick and shows it:
      * the price checker's `ge_pricechecker_prices` lands before the
      * UPDATE_INV_PARTIAL that removes the item, so the removed item stays drawn

@@ -2011,7 +2011,7 @@ app_plugin_panel_save(struct App* app, int plugin)
     }
 
     /* The prefs write is the existing settle-delayed task, driven off the
-     * host's dirty flag by app_logic_tick -- nothing to do here but leave it
+     * host's dirty flag by app_tick_hooks -- nothing to do here but leave it
      * dirty, which ConfigSet already did. */
     PluginHost_Reload(app->plugins, plugin);
 }

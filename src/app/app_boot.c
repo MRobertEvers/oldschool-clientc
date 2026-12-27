@@ -1889,7 +1889,7 @@ Task_OpenSubRefresh_Run(
      *
      * Parked on the boot's trigger, which the boot primes for exactly as
      * long as the phase is BOOTING (app_open_tree) and fires when it settles:
-     * not a poll, and not a bare PT_YIELD loop, which spun app_logic_tick's
+     * not a poll, and not a bare PT_YIELD loop, which spun a tick's
      * exec drain at 100% CPU while whatever was booting waited for the frame
      * loop's turn -- measured on every Display-panel layout switch, back when
      * the boot ran on the parallel queue. */

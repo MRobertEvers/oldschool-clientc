@@ -47,12 +47,6 @@
 #define APP_SETTING_CLEAR_TILE_MARKERS "clear_tile_markers"
 #define APP_SETTING_CLEAR_NPC_TAGS "clear_npc_tags"
 
-/* Private to this unit, declared up front so definition order is free. */
-static void
-app_frame_latch_note(
-    struct App* app,
-    char const* reason);
-
 /* Did the last App_RunOnce leave async work queued?
  *
  * The frame loop asks so it can decline to sleep. See app.h for why the frame
@@ -903,7 +897,7 @@ app_frame_latch_on(void)
     return enabled;
 }
 
-static void
+void
 app_frame_latch_note(
     struct App* app,
     char const* reason)
@@ -1972,7 +1966,7 @@ App_RunOnce(
 }
 
 /* A phase ends the frame: App_RunOnce returns `why`'s withheld result. */
-static int
+int
 app_frame_stop(
     struct App* app,
     struct AppFrame* f,
@@ -2233,97 +2227,6 @@ app_frame_boot_gate(
 }
 
 /*
- * A logout inside this frame's ticks: the frame ends holding the last one.
- * Returns 1 to go on; 0 when the frame ends (f->result).
- */
-static int
-app_frame_logout_gate(
-    struct App* app,
-    struct AppFrame* f)
-{
-    assert(app);
-    assert(f);
-
-    /* A logout inside one of those ticks took the gameframe down with it: the
-     * tree below is empty and the bake that replaces it has asked for the last
-     * frame to stand. Leave before the interaction pass rebuilds an emit list
-     * from nothing -- this is the frame that would otherwise draw the boot bar
-     * the hold exists to avoid, the early-out above catching only the frames
-     * after it. @see App_BootHoldsLastFrame. */
-    if( App_BootHoldsLastFrame(app) )
-    {
-        /* The frame still TOOK this input: the click it carried is the one
-         * that logged out. Leaving it unconsumed would hold it over (a press
-         * still held survives a BOOTING frame by design) and replay it on the
-         * login form that is about to appear. */
-        ToriRS_InputClaimsTakeFrame(&app->input_claims);
-        return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_LOGOUT_HOLD);
-    }
-    return 1;
-}
-
-/*
- * The packet pump at frame rate, the script settle it owes, and the first
- * gate: no input runs against a tree a fenced script has not settled.
- * Returns 1 to go on; 0 when the frame ends (f->result).
- */
-static int
-app_frame_settle_before_input(
-    struct App* app,
-    struct AppFrame* f)
-{
-    assert(app);
-    assert(f);
-
-    /* Resume a parked packet pipeline at frame rate, not tick rate. A packet
-     * task that yielded for an asynchronous cache read (the norm on web past
-     * READY) has its response delivered by the platform pump at the top of
-     * the very next frame; leaving the resume to the next 20ms logic tick
-     * held the visual latch a full tick per read, and a hitsplat whose
-     * sprite+sound chain was several reads deep froze the world for that
-     * many ticks — every server cycle, in combat. When nothing is parked
-     * and no new packet is queued, this does not run. Newly received packets
-     * must also enter this pipeline: a paused client has no next logic tick to
-     * start it, so publish-only server responses otherwise wait forever. This
-     * drains the existing serial protocol queue without advancing simulation. */
-    struct SettleGateInput settle;
-
-    app_settle_gate_input(app, &settle);
-    if( SettleGate_PacketPumpWanted(&settle) )
-    {
-        char const* site = App_QueueSiteEnter("the packet pump");
-        if( app_pump_net_packets(app) )
-            RedrawRequest_Raise(&app->redraw_request);
-        App_QueueSiteLeave(site);
-    }
-    app_rebuild_mark(app, "pump");
-
-    /* Timer hooks, packet-fence RUNCLIENTSCRIPTs, and other tick work enqueue
-     * CS2 before interaction.  Settle them now so hit testing sees one coherent
-     * tree. */
-    if( app->packet_runner.frame_settle_pending )
-    {
-        /* Not finished: a head (a packet, a mount) is parked. The main queue's
-         * latch is set, so the gate below withholds the frame and names it
-         * (packet_runner_had_work). */
-        if( app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
-            assert(TaskRunner_HadWork(&app->packet_runner));
-    }
-
-    /* A server-pushed script is held until its tick fence so it observes all
-     * state packets from that tick.  Its accompanying IF_SETHIDE/IF_SETTEXT
-     * packets may already have mutated the live tree; retain the prior frame
-     * until the script has actually been dispatched and settled. */
-    app_settle_gate_input(app, &settle);
-    if( !SettleGate_FrameSettled(&settle) )
-    {
-        app_frame_latch_note(app, SettleGate_ReasonName(SettleGate_FrameUnsettledReason(&settle)));
-        return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_GATE);
-    }
-    return 1;
-}
-
-/*
  * Reconcile the plugin layout with the settled tree (App_PluginLayoutTick),
  * and close any minimenu whose rows that reconciliation took away: the
  * current view's, then -- under the runner camera split -- `other`'s, leaving
@@ -2469,31 +2372,20 @@ app_frame_settle_after_input(
     assert(app);
     assert(f);
 
-    if( f->ran_cs2 )
+    if( !f->ran_cs2 )
+        return 1;
+    /* A hook dispatched by the input passes is only raised. Its script applies
+     * before this frame's layout and emit -- the reference runs it on the spot --
+     * or a dragged thumb would move while its caps and the scroll layer stayed a
+     * frame behind. Twice: a press on a scrollbar's track stages a drag pickup
+     * (cc_dragpickup), taken in this same frame so that the thumb jumps under
+     * the cursor now, and the pickup's own hook can raise more. */
+    for( int pass = 0; pass < 2; pass++ )
     {
-        /* DispatchHook only enqueues. Settle so UI scripts (esp. on_drag →
-         * scrollbar_vertical_drag's if_setscrollpos / cap cc_setposition) apply
-         * before this frame's layout+emit. Reference runs ScriptEvents
-         * synchronously while dragging; without this the middle thumb moves via
-         * drag_visual while caps and the scroll layer stay a frame (or forever
-         * under a busy queue) behind. */
-        {
-            enum TaskRunnerStat stat;
-
-            stat = app_settle_cs2_frame(app);
-            if( stat != TASK_RUNNER_IDLE )
-            {
-                return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
-            }
-            /* Press-time track onclick → cc_dragpickup stages pending during
-             * the drain above. Consume it in the same frame so the thumb jumps
-             * under the cursor now and keeps following it while held. */
+        if( app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
+            return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
+        if( pass == 0 )
             app_frame_drag_pickup(app, f->input);
-            /* cc_dragpickup's hook can itself raise resize/trigger/transmit
-             * work.  It belongs to the same click transaction. */
-            if( app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
-                return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
-        }
     }
     return 1;
 }
@@ -2613,17 +2505,7 @@ app_run_once_body(
     if( !app_frame_boot_gate(app, &f) )
         return f.result;
 
-    /* A head parked on the main queue -- on a browser/cache read, or on
-     * parallel work that cannot move yet -- does not stop this frame here,
-     * whatever kind of task it is (a packet, a mount, a client script): the
-     * logic ticks below run under it (app_logic_tick holds its own hooks
-     * back while the packet transaction is open), and the frame's settle and
-     * the gate after them withhold the frame, so no input runs against the
-     * partially-applied tree and no emit list is rebuilt from it. */
-    app_frame_logic(app, &f);
-    if( !app_frame_logout_gate(app, &f) )
-        return f.result;
-    if( !app_frame_settle_before_input(app, &f) )
+    if( !app_frame_turn(app, &f) )
         return f.result;
     /* Reconcile the gameframe only after the pre-interaction CS2 transaction
      * is complete. Applying it at the head of App_RunOnce made every later

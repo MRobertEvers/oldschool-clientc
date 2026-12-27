@@ -5,8 +5,8 @@
  * One inbound packet = one Task. Enqueued FIFO on app->packet_runner (the
  * serial game-action pipeline), so packets execute in wire order across IO
  * yields, and any follow-on task a packet enqueues (interface slot mount,
- * world rebuild) runs before the next packet is popped — the pump in
- * app_logic_tick only pops a new packet when the queue is idle.
+ * world rebuild) runs before the next packet: app_pump_net_packets pops one
+ * only when the queue is empty.
  *
  * Simple state mutations run synchronously through App_GameProto_Exec (the
  * model, RS_ServerState_Apply, then the App's presentation; the unit tests

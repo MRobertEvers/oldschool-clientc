@@ -1044,7 +1044,7 @@ app_if_player_model_poll(struct App* app)
  * an appearance change rebuilds the composite, and a fresh composite is
  * registered in its rest pose, so a widget running its own frame clock would
  * restart from 0 and show that rest pose. Here the very next statement in
- * app_logic_tick — UITreeAnim_Advance — poses the new model at the entity's
+ * app_tick_hooks — UITreeAnim_Advance — poses the new model at the entity's
  * current frame, in the same tick, before anything draws it.
  *
  * Runs each tick (not each redraw): the oscillation has to keep going on a

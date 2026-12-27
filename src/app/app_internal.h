@@ -3039,10 +3039,17 @@ App_TexturePublishPending(
 
 
 /* ---- app_tick.c ---- */
-/* Its own wasm function: one logic tick (the packet pump, the scripts it
- * runs), ~38 KB that binaryen folds into App_RunOnce otherwise. */
-APP_WASM_OWN_FUNCTION(app_logic_tick) int
-app_logic_tick(struct App* app);
+/* Their own wasm functions: the two halves of a logic tick (app/app_turn.c),
+ * which binaryen folds into App_RunOnce otherwise. */
+APP_WASM_OWN_FUNCTION(app_tick_clock) int
+app_tick_clock(struct App* app);
+
+APP_WASM_OWN_FUNCTION(app_tick_hooks) int
+app_tick_hooks(struct App* app);
+
+/* This tick's hooks do not run: its packets left the tree half changed. */
+void
+app_tick_hooks_held(struct App* app);
 
 /* The tick's music step: a request the player holds is installed by a
  * continuation that awaits it (Task_MusicInstallContinuation), a newer song cancelling

@@ -10,7 +10,7 @@
  * return value in f->result (app_frame_withheld names the reason); the rest
  * return nothing.
  *
- * Private to the frame's translation units: app_frame.c, app_frame_logic.c,
+ * Private to the frame's translation units: app_frame.c, app_turn.c,
  * app_frame_click.c, app_frame_intents.c, app_frame_keys.c and
  * app_frame_publish.c.
  */
@@ -65,9 +65,21 @@ app_frame_reconcile(
     struct App_WorldView* other,
     struct App_WorldView* back);
 
-/* app_frame_logic.c */
+/* Say, under TORIRS_FRAME_LATCH=1, what is holding the frame; NULL: nothing. */
 void
-app_frame_logic(
+app_frame_latch_note(
+    struct App* app,
+    char const* reason);
+/* End the frame here: sets f->result and returns 0. */
+int
+app_frame_stop(
+    struct App* app,
+    struct AppFrame* f,
+    enum SettleGateWithhold why);
+
+/* app_turn.c */
+int
+app_frame_turn(
     struct App* app,
     struct AppFrame* f);
 

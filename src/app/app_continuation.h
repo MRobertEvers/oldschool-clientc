@@ -149,7 +149,7 @@ App_ContinuationLate(
 struct ToriRS_Clock*
 App_CycleClock(struct App* app);
 
-/** The logic tick began (app_logic_tick, the one place): advance the clock to
+/** The logic tick began (app_tick_clock, the one place): advance the clock to
  *  App_ContinuationCycle, waking every task due by now. */
 void
 App_CycleClockTick(struct App* app);

@@ -22,7 +22,7 @@
  *     -- a packet, an interface mount, the boot or a client script, whatever
  *     is queued behind it -- withholds the frame (the main queue's latch) and,
  *     while the packet transaction is open, holds back the logic tick's hooks
- *     (app_logic_tick); the ticks themselves run under it. What the head is
+ *     (app_turn_tick); the ticks themselves run under it. What the head is
  *     is not asked.
  *   - The PACKET TRANSACTION is open (SettleGate_PacketTransactionOpen): the
  *     main queue was left with work, a server tick is open, or a script is

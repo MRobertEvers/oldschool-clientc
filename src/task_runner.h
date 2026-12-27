@@ -482,7 +482,7 @@ ToriRS_TaskJob_Done(struct ToriRS_TaskJob const* job)
  *
  * What a task is does not matter once it is posted: a parked head -- packet,
  * mount or boot -- withholds the frame and holds back the logic
- * tick's hooks (app_logic_tick) while it waits, and never pauses the logic
+ * tick's hooks (app_turn_tick) while it waits, and never pauses the logic
  * ticks themselves.
  */
 static inline void

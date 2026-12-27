@@ -1094,7 +1094,7 @@ struct RS_CS2Host
      * updated (`ReceivePlayerPositions` and `Client::GlMovePlayers`), and the
      * minimap flag moving (`Client::SetPlayerDestination`). It sets the ACTIVE
      * PLAYER and, for the two tile-context ones, the ACTIVE TILE first; see
-     * app_logic_tick, which is the half of this that lives on the App.
+     * app_tick_hooks, which is the half of this that lives on the App.
      *
      * Their `[clientscript]` siblings -- 5198, 5204 and 5210 -- are the
      * settings-panel APPLY forms of the same three rows: they restate the

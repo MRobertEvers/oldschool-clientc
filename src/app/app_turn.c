@@ -1,6 +1,20 @@
 /*
- * The frame's logic phase (app_run_once_body, app/app_frame.c): the fixed
- * 50 Hz ticks paid out of the frame's elapsed time, and the world's frame.
+ * ONE TURN OF THE GAME: the packets, the ticks and the scripts, in their one
+ * order (app_frame_turn). A frame takes a turn, then its input, then draws.
+ *
+ *     for each 20 ms tick owed:
+ *         the clock                what runs whatever the packets do
+ *         the packets              up to the server tick's end, or a wait
+ *         the hooks                if no packet is half applied
+ *         the settle               the scripts all of that raised
+ *     the world, at frame rate
+ *     the packets                  what came since, not left to the next tick
+ *     the settle
+ *
+ * A head parked on the main queue -- on a read, or on parallel work that cannot
+ * move yet -- does not stop the turn, whatever kind of task it is: the ticks run
+ * under it with their hooks held back, and the gate at the end withholds the
+ * frame, so no input runs against a tree that is half changed.
  *
  * One translation unit of the App layer; see app/app_frame_phases.h.
  */
@@ -121,7 +135,7 @@ app_frame_view_clocks(struct App* app)
      * The touch marker, advanced ONCE per rendered frame by the time that
      * really elapsed -- not by the 20 ms simulation cycle above.
      *
-     * It used to ride app_logic_tick, and that is why it "often doesn't
+     * It used to ride the logic tick, and that is why it "often doesn't
      * render at all". That loop runs `ticks` times per frame, and `ticks`
      * is whatever the accumulator paid out: 0 on a frame shorter than a
      * cycle, and a whole handful on a slow one. So on a phone drawing ~9
@@ -157,109 +171,86 @@ app_frame_view_clocks(struct App* app)
 }
 
 /*
- * Run the cycles paid out: each one's logic tick (app_logic_tick), then the
- * client scripts it owes, settled before the next tick may cross its fence.
- * Returns the cycles that ran.
+ * Take the packets that are here and run them, in wire order, each with what it
+ * waits for and what it raises (app_pump_net_packets says when it stops).
+ * Returns 1 when none is left half applied.
  */
 static int
-app_frame_run_ticks(
-    struct App* app,
-    int ticks)
+app_turn_packets(struct App* app)
 {
-    assert(app);
-    if( ticks > 0 )
-    {
-        for( int t = 0; t < ticks; t++ )
-        {
-            /* A logic tick is the packet pump's turn (app_tick.c): it
-             * never steps the background queue. */
-            char const* site = App_QueueSiteEnter("a logic tick");
-            if( app_logic_tick(app) )
-                RedrawRequest_Raise(&app->redraw_request);
-            App_QueueSiteLeave(site);
-            app_rebuild_mark(app, "tick");
+    struct SettleGateInput settle;
 
-            /* A catch-up pass can process several server ticks in one
-             * App_RunOnce.  Settle tick N's client scripts before tick
-             * N+1 is allowed to apply, or the fence would be semantically
-             * crossed even though the packet runner stopped at it. */
-            if( app->packet_runner.frame_settle_pending )
-            {
-                if( app_frame_settle_and_layout(app, "tick_cs2run") != TASK_RUNNER_IDLE )
-                {
-                    /* A parked head (a packet, a mount) does not stop the
-                     * catch-up: the settle stays owed, the main queue's
-                     * latch holds the next tick's hooks back
-                     * (app_logic_tick), and that tick's pump and settle
-                     * resume it. No later tick crosses the fence: its
-                     * packets queue behind. */
-                    continue;
-                }
-                app_rebuild_mark(app, "tick_layout");
-            }
-        }
-        /* Every tick paid out has run: nothing on the main queue stops
-         * the catch-up part way, so nothing is handed back to the
-         * accumulator. */
-    }
-    else
-        ticks = 0;
-    return ticks;
+    if( app_pump_net_packets(app) )
+        RedrawRequest_Raise(&app->redraw_request);
+    app_settle_gate_input(app, &settle);
+    return !SettleGate_PacketTransactionOpen(&settle);
 }
 
 /*
- * The logic ticks: the 20 ms accumulator's payout, the frame-rate clocks of
- * the touch marker and the menu afterimage, each tick with the script settle
- * it owes before the next crosses its fence, the parallel pump after them and
- * the world's frame.
+ * Run the scripts that have been raised, and what they raise, to a fixed point.
+ * One that cannot finish -- a packet or a mount ahead of them waits -- stays owed
+ * (frame_settle_pending): the main queue's latch holds the next tick's hooks
+ * back, and that tick's packets and settle go on with it. No later server tick
+ * is crossed: its packets queue behind.
  */
-void
-app_frame_logic(
+static void
+app_turn_settle(
     struct App* app,
-    struct AppFrame* f)
+    char const* mark)
 {
-    assert(app);
-    assert(f);
-    uint64_t const now_ms = f->now_ms;
+    if( !app->packet_runner.frame_settle_pending )
+        return;
+    if( app_frame_settle_and_layout(app, mark) != TASK_RUNNER_IDLE )
+        assert(TaskRunner_HadWork(&app->packet_runner));
+    else if( mark )
+        app_rebuild_mark(app, "tick_layout");
+}
 
-    app_rebuild_mark(app, "pre");
-    /* Async completions: world load finish, texture publish, deferred seq
-     * binds, and any queued tree refresh (relayout + redraw). */
-    app_async_polls(app);
-    app_rebuild_mark(app, "async_polls");
+/* One 20 ms tick. Settled before the next: a catch-up runs several server ticks
+ * in one frame, and tick N's scripts must not see tick N+1's packets. */
+static void
+app_turn_tick(struct App* app)
+{
+    /* The packets' turn as far as the queues go: nothing in it steps the
+     * background queue. */
+    char const* const site = App_QueueSiteEnter("a logic tick");
+    int open;
 
-    /* Logic ticks at 20ms with bounded catch-up after a stall
-     * (FrameClockStep_Pay starts the clock on the first frame). */
+    if( app_tick_clock(app) )
+        RedrawRequest_Raise(&app->redraw_request);
+    open = !app_turn_packets(app);
+    app_rebuild_mark(app, "tick_pump");
+    if( open )
+        app_tick_hooks_held(app);
+    else if( app_tick_hooks(app) )
+        RedrawRequest_Raise(&app->redraw_request);
+    App_QueueSiteLeave(site);
+    app_rebuild_mark(app, "tick");
+    app_turn_settle(app, "tick_cs2run");
+}
+
+/* The ticks this frame owes, and the world's own frame after them. */
+static void
+app_turn_ticks(
+    struct App* app,
+    uint64_t now_ms)
+{
     uint64_t const t_logic = FrameStats_Now();
-    int ticks = app_frame_pay_ticks(app, now_ms);
+    int const ticks = app_frame_pay_ticks(app, now_ms);
 
+    assert(ticks >= 0);
     app_frame_view_clocks(app);
-
-    ticks = app_frame_run_ticks(app, ticks);
+    for( int t = 0; t < ticks; t++ )
+        app_turn_tick(app);
     /* The cycles that ran, not the ones paid: the game clock's CYCLES source
-     * and a frame-locked world tick off this count, so a cycle the fence owed
-     * to the next frame is counted when it runs there. */
+     * and a frame-locked world tick off this count. */
     GameClock_NoteCyclesRun(app->game_clock, ticks);
-
-    /* The movers interpolate the same elapsed time the tick accumulator
-     * was just given -- already clamped, and measured off the same clock.
-     * They read the fraction where the logic reads whole cycles, which is
-     * the only difference between the two that should exist. */
     /*
-     * The parallel queue, drained after this frame's logic ticks (the
-     * frame contract's pump guarantee). The pump at the top of the frame
-     * (App_PumpAsync) ran before them; the steps of the parallel queue
-     * inside them -- the main queue's drain while its head is joined on
-     * it (App_DrainMain, from the packet pump and each tick's script
-     * settle), which stops once the head moves, not at a standstill --
-     * can leave a task
-     * that could run (a loader whose desktop read Process answered, a
-     * continuation a packet added with its asset resident), and it
-     * waited for the next frame's pump while this frame was published
-     * without it. Here, ahead of the world's cycle, it applies in the
-     * order it would have at the next frame's top: before the world
-     * frame drains what it removed. A script it queues is settled below
-     * (frame_settle_pending), before anything is published.
+     * The parallel queue, drained after this frame's ticks (the frame
+     * contract's pump guarantee): the pump at the top of the frame ran before
+     * them, and what a tick left able to run (a loader whose read was answered,
+     * a continuation a packet added with its asset resident) would wait for the
+     * next frame's. Ahead of the world's frame, which drains what it removed.
      */
     if( ticks > 0 )
     {
@@ -268,8 +259,97 @@ app_frame_logic(
 
         (void)app_pump_parallel(app, 0, &steps, &moved);
     }
+    /* The movers interpolate the same elapsed time the tick accumulator was
+     * just given -- already clamped, and measured off the same clock. They read
+     * the fraction where the logic reads whole cycles. */
     app_world_frame(
         app, ticks, (float)FrameClockStep_FrameMs(&app->frame_clock.step) / (float)APP_LOGIC_TICK_MS);
     FrameStats_Span(FRAME_STATS_LOGIC, t_logic);
     app_rebuild_mark(app, "logic");
+}
+
+/*
+ * A logout inside this frame's ticks took the gameframe down with it: the tree is
+ * empty and the bake that replaces it has asked for the last frame to stand.
+ * Returns 1 to go on; 0 when the frame ends here. @see App_BootHoldsLastFrame.
+ */
+static int
+app_turn_logout_gate(
+    struct App* app,
+    struct AppFrame* f)
+{
+    if( !App_BootHoldsLastFrame(app) )
+        return 1;
+    /* The frame still TOOK this input: the click it carried is the one that
+     * logged out. Leaving it unconsumed would hold it over (a press still held
+     * survives a BOOTING frame by design) and replay it on the login form that
+     * is about to appear. */
+    ToriRS_InputClaimsTakeFrame(&app->input_claims);
+    return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_LOGOUT_HOLD);
+}
+
+/*
+ * The packets at frame rate, not tick rate. One that waited for a read (the norm
+ * on the web) has its answer at the top of the very next frame; left to the next
+ * tick, each read would hold the picture 20 ms, and a hitsplat whose sprite and
+ * sound are several reads deep would freeze the world for as many ticks. A
+ * packet that has just come enters here too: a paused client has no next tick.
+ */
+static void
+app_turn_late_packets(struct App* app)
+{
+    struct SettleGateInput settle;
+
+    app_settle_gate_input(app, &settle);
+    if( SettleGate_PacketPumpWanted(&settle) )
+    {
+        char const* const site = App_QueueSiteEnter("the packet pump");
+
+        (void)app_turn_packets(app);
+        App_QueueSiteLeave(site);
+    }
+    app_rebuild_mark(app, "pump");
+    app_turn_settle(app, NULL);
+}
+
+/*
+ * The first gate: a server's script is held until its tick is whole, and the
+ * packets beside it may already have changed the tree. No input runs, and no
+ * frame is drawn, until it has run. Returns 1 to go on; 0 when the frame ends.
+ */
+static int
+app_turn_gate(
+    struct App* app,
+    struct AppFrame* f)
+{
+    struct SettleGateInput settle;
+
+    app_settle_gate_input(app, &settle);
+    if( SettleGate_FrameSettled(&settle) )
+        return 1;
+    app_frame_latch_note(app, SettleGate_ReasonName(SettleGate_FrameUnsettledReason(&settle)));
+    return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_GATE);
+}
+
+/* The turn (this file's head). Returns 1 to go on to the frame's input; 0 when
+ * the frame ends here (f->result). */
+int
+app_frame_turn(
+    struct App* app,
+    struct AppFrame* f)
+{
+    assert(app);
+    assert(f);
+
+    app_rebuild_mark(app, "pre");
+    /* Async completions: world load finish, texture publish, deferred seq
+     * binds, and any queued tree refresh (relayout + redraw). */
+    app_async_polls(app);
+    app_rebuild_mark(app, "async_polls");
+
+    app_turn_ticks(app, f->now_ms);
+    if( !app_turn_logout_gate(app, f) )
+        return 0;
+    app_turn_late_packets(app);
+    return app_turn_gate(app, f);
 }

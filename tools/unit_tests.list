@@ -114,6 +114,7 @@ test-cs2-math
 test-cs2-nowait needs=cache.osrs242
 test-cs2-opcode-groups
 test-cs2-options
+test-cs2-outbox
 test-cs2-resume-countdialog
 test-cs2-sailing-settings
 test-cs2-script-hooks
@@ -124,6 +125,7 @@ test-cs2-text-align
 test-cs2-text-template
 test-cs2-transmit-pump needs=cache.osrs242
 test-cs2-triggerop
+test-cs2-two-clients
 test-cs2-vm-pool
 test-cs2-worldentity-limit
 test-damage-region

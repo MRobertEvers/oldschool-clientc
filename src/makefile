@@ -997,7 +997,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_frame_click.c \
 	app/app_frame_intents.c \
 	app/app_frame_keys.c \
-	app/app_frame_logic.c \
+	app/app_turn.c \
 	app/app_frame_publish.c \
 	app/app_host_request.c \
 	app/app_hotkeys.c \

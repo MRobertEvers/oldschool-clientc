@@ -26,7 +26,7 @@ import sys
 SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
 VM = sorted(glob.glob(os.path.join(SRC, "cs2vm2", "*.[ch]")) + glob.glob(os.path.join(SRC, "cs2vm2", "*.inc")))
 PATH = [os.path.join(SRC, "game", name) for name in (
-    "cs2_call.c", "cs2_call.h", "cs2_transmit.c", "cs2_transmit.h", "rs_cs2_dispatch.c", "rs_cs2_dispatch.h",
+    "cs2_call.c", "cs2_call.h", "cs2_transmit.c", "cs2_transmit.h", "cs2_outbox.c", "cs2_outbox.h", "cs2_records.c", "cs2_records.h", "rs_cs2_dispatch.c", "rs_cs2_dispatch.h",
     "rs_cs2_host.c", "rs_cs2_host.h", "rs_cs2_client_ops.c", "rs_cs2_social_ops.c", "rs_cs2_market_ops.c")]
 
 NOT_READY = re.compile(r"\bCS2VM_EXECNO_YIELD\b|\bCS2VM2_THREAD_YIELDED\b|\bCS2VM2_ThreadResume\b")
