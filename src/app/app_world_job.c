@@ -3873,6 +3873,11 @@ app_slice_init(struct App* app)
     Ledger_Init(&app->ledger, app_slice_clock, NULL);
     for( int k = LEDGER_FIRST_LATE; k < LEDGER_KIND_COUNT; k++ )
         app->ledger.kind[k].late = true;
+    /* The few whose first unit is a large one: a guess on the safe side, for
+     * the first world a client builds beside a drawn one. */
+    app->ledger.kind[LEDGER_SCENE].first_us = 5000;
+    app->ledger.kind[LEDGER_SCAN].first_us = 3000;
+    app->ledger.kind[LEDGER_FACES].first_us = 3000;
     app->ledger.clock_step_us = Ledger_MeasureClockStep(&app->ledger);
     /* What a frame may send the GPU, as a rate: 16 MB of a 60 Hz frame. A
      * phone's bus is shared with everything else it draws. */

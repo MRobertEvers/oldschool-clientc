@@ -71,7 +71,8 @@ enum
     LEDGER_KINDS_MAX = 24,
     LEDGER_STARVE_FRAMES = 8,
     LEDGER_CLOCK_EVERY_US = 250,
-    /* What a kind's first unit is taken to cost. */
+    /* What a kind's first unit is taken to cost, unless its owner knows better
+     * (LedgerKind::first_us). */
     LEDGER_FIRST_US = 500,
     LEDGER_FLOOR_DIV = 8,
     /* Squeezed frames in a row after which the floor is at its largest: three
@@ -94,6 +95,7 @@ struct LedgerKind
     float us_per_amount;
     float sum_us;
     float sum_amount;
+    uint32_t first_us;
     /* Counted: the amount a frame, and how far past it work already begun may
      * run (Ledger_AskOn). */
     uint32_t counted_amount;
@@ -182,7 +184,10 @@ Ledger_Init(
     l->run_kind = LEDGER_NO_KIND;
     l->only = LEDGER_NO_KIND;
     for( int k = 0; k < LEDGER_KINDS_MAX; k++ )
+    {
         l->kind[k].counted_amount = LEDGER_NO_LIMIT;
+        l->kind[k].first_us = LEDGER_FIRST_US;
+    }
 }
 
 /* The clock's step: 1 us natively, 5 or 100 in Chrome, 1000 in WebKit. Spins
@@ -236,7 +241,7 @@ ledger_cost(
 {
     float const us = kind->us_per_amount * (float)amount;
     if( kind->us_per_amount <= 0.0f )
-        return LEDGER_FIRST_US;
+        return kind->first_us;
     /* Past any frame: a cost, not an overflow. */
     return us > 1e9f ? 1000000000u : (uint32_t)(us + 0.5f);
 }

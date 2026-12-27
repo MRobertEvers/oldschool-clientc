@@ -175,6 +175,7 @@ App_NpcBodyContinuation(
     assert(task);
     task->task.vtable = &Task_NpcBodyContinuation_VTable;
     strncpy(task->task.name, "NpcBodyContinuation", sizeof(task->task.name) - 1);
+    task->task.turn_kind = LEDGER_BODY;
     task->app = app;
     task->server_slot = npc->server_slot;
     task->spawn_serial = npc->spawn_serial;

@@ -1600,9 +1600,112 @@ test_background_units_are_metered(void)
 }
 #endif
 
+/* `units` units of `kind`, `unit_us` each, every one asked for; or, `whole`, a
+ * step that is one such unit, asked for by the runner. */
+struct Asked
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct FakeClock* clock;
+    int kind;
+    int whole;
+    uint64_t unit_us;
+    int units;
+    int* done;
+};
+
+static int
+Asked_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+{
+    struct Asked* self = (struct Asked*)base;
+    PT_BEGIN(&self->pt);
+    if( self->whole )
+        PT_YIELD(&self->pt); /* its first step: what it waits for */
+    for( ; self->units > 0; self->units-- )
+    {
+        if( !self->whole )
+            PT_TASK_YIELD_BEFORE(self->kind, 1);
+        self->clock->now_us += self->unit_us;
+        (*self->done)++;
+    }
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_asked_vtable = { .run = Asked_Run, .free = task_free_libc };
+
+static void
+add_asked(struct TaskRunner* runner, struct FakeClock* clock, int kind, int whole, uint64_t unit_us, int units, int* done)
+{
+    struct Asked* t = calloc(1, sizeof(*t));
+    assert(t);
+    t->task.vtable = &k_asked_vtable;
+    strcpy(t->task.name, "asked");
+    t->task.turn_asked = whole ? 1 : 0;
+    t->task.turn_kind = (uint8_t)kind;
+    t->clock = clock;
+    t->kind = kind;
+    t->whole = whole;
+    t->unit_us = unit_us;
+    t->units = units;
+    t->done = done;
+    PT_INIT(&t->pt);
+    ToriRS_TaskQueue_Add(runner->queue, &t->task);
+}
+
+/* A pump that is the frame ledger's: a task whose unit does not fit stops
+ * before it and those behind it go on, and steps the runner asks for wait
+ * their turn over frames instead of all being run in one. */
+static void
+test_a_pump_that_is_the_ledgers(void)
+{
+    struct TaskRunner runner;
+    struct PlatformX_IO px = { 0 };
+    struct FakeClock clock = { .now_us = 1000000 };
+    struct Ledger ledger;
+    int large = 0;
+    int small = 0;
+    int whole = 0;
+    int frames = 0;
+    uint64_t longest = 0;
+
+    printf("TEST: a pump that is the frame ledger's\n");
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_BACKGROUND);
+    Ledger_Init(&ledger, fake_now, &clock);
+    ledger.kind[LEDGER_BUILD].us_per_amount = 30000.0f;
+    add_asked(&runner, &clock, LEDGER_BUILD, 0, 30000, 1, &large);
+    add_asked(&runner, &clock, LEDGER_FEED, 0, 100, 5, &small);
+    for( int i = 0; i < 100; i++ )
+        add_asked(&runner, &clock, LEDGER_BIND, 1, 1000, 1, &whole);
+    while( runner.queue->head && frames < 100 )
+    {
+        uint64_t const start = clock.now_us;
+        Ledger_Open(&ledger, start, 16667);
+        Ledger_Drawn(&ledger, start + 16667);
+        runner.ledger = &ledger;
+        (void)TaskRunner_RunUntil(&runner, UINT64_MAX);
+        runner.ledger = NULL;
+        if( frames == 0 )
+        {
+            CHECK(large == 0);
+            CHECK(small == 5);
+        }
+        if( large == 0 && clock.now_us - start > longest )
+            longest = clock.now_us - start;
+        if( clock.now_us < start + 16667 )
+            clock.now_us = start + 16667;
+        frames++;
+    }
+    CHECK(large == 1); /* let through, when it had waited long enough */
+    CHECK(whole == 100);
+    CHECK(longest <= 16667);
+    CHECK(frames >= 7 && frames < 40);
+    runner_free(&runner);
+}
+
 int
 main(void)
 {
+    test_a_pump_that_is_the_ledgers();
     test_render_ends_the_main_queues_pass();
     test_render_is_owed_until_a_frame_is_shown();
     test_render_and_spent_elsewhere_trip_the_assert();

@@ -850,6 +850,18 @@ TaskRunner_Step(struct TaskRunner* runner)
                 continue;
         }
 
+        /* Its step is a unit of its own, and there is no room for it: the
+         * next pump's, and that is its turn of this one. (Its first step asks
+         * for what it waits on, which is free.) */
+        if( timed && runner->io->slice.ledger && task->turn_asked && task->turn != 0 &&
+            !Ledger_Ask(runner->io->slice.ledger, task->turn_kind, 1, 0) )
+        {
+            task->turn = runner->pump;
+            task->spent_pump = runner->pump;
+            passed_spent = 1;
+            continue;
+        }
+
         runner->tasks_run++;
         row = TaskRunnerTelemetry_Run(&runner->telemetry, task);
         runs++;

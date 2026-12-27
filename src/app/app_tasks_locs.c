@@ -850,6 +850,8 @@ loc_seq_bind_continuation(
         assert(task);
         task->task.vtable = &Task_LocSeqBindContinuation_VTable;
         strncpy(task->task.name, "LocSeqBindContinuation", sizeof(task->task.name) - 1);
+        /* A rebuild leaves fifty of these, each a walk of the scene's locs. */
+        task->task.turn_kind = LEDGER_BIND;
         PT_INIT(&task->pt);
         task->app = app;
         task->seq_id = missing[i];

@@ -224,6 +224,9 @@ App_ContinuationDetach(
     }
     RS_Continuation_List(app->pending, task, cont, kind, key, view, scene_serial, App_ContinuationCycle(app));
     cont->prof_listed_frame = (uint32_t)FrameClockSerial_RunOnce(&app->frame_clock.serial);
+    /* What it does once its asset is here is one unit of the frame's sliced
+     * work: small, unless its starter has said what (turn_kind). */
+    task->turn_asked = 1;
     App_TaskDetach(app, task);
 }
 

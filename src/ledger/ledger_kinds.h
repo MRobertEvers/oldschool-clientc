@@ -14,7 +14,8 @@ enum LedgerKindId
 {
     /* Small work that something is about to be heard or seen for. These alone
      * may run before the picture; every kind from LEDGER_UPLOAD on is late. */
-    LEDGER_SMALL = 0, /* a task's step whose kind is not said: 1 */
+    LEDGER_SMALL = 0, /* a continuation applied, and any unit of no kind of its own: 1 */
+    LEDGER_BODY,      /* an npc's or a player's model put together: 1 */
     LEDGER_SOUND,     /* a step of an effect's render: 1 */
     LEDGER_SAMPLE,    /* a step of a sample's decode: 1 */
     LEDGER_CONFIG,    /* a step of a config group's split: 1 */
@@ -30,6 +31,7 @@ enum LedgerKindId
     LEDGER_SCENE, /* a step of the reply's scene half: its KB */
     LEDGER_BUILD, /* a unit of the build on this thread: 1 */
     LEDGER_FEED,  /* zone records handed to the renderer */
+    LEDGER_BIND,  /* a sequence given to the locs that play it: 1 */
     /* The rest. */
     LEDGER_MAP,   /* a step of the world map's decode: 1 */
     LEDGER_MUSIC, /* a step of a song's unpacking: 1 */
@@ -45,12 +47,26 @@ static inline char const*
 LedgerKindId_Name(int kind)
 {
     static char const* const names[LEDGER_KIND_COUNT] = {
-        [LEDGER_SMALL] = "small",   [LEDGER_SOUND] = "sound",   [LEDGER_SAMPLE] = "sample",
-        [LEDGER_CONFIG] = "config", [LEDGER_READ] = "read",     [LEDGER_UPLOAD] = "upload",
-        [LEDGER_BUFFER] = "buffer", [LEDGER_BAKE] = "bake",     [LEDGER_SCAN] = "scan",
-        [LEDGER_FACES] = "faces",   [LEDGER_PART] = "part",     [LEDGER_SCENE] = "scene",
-        [LEDGER_BUILD] = "build",   [LEDGER_FEED] = "feed",     [LEDGER_MAP] = "map",
-        [LEDGER_MUSIC] = "music",   [LEDGER_JIT] = "jit",       [LEDGER_RETIRE] = "retire",
+        [LEDGER_SMALL] = "small",
+        [LEDGER_BODY] = "body",
+        [LEDGER_BIND] = "bind",
+        [LEDGER_SOUND] = "sound",
+        [LEDGER_SAMPLE] = "sample",
+        [LEDGER_CONFIG] = "config",
+        [LEDGER_READ] = "read",
+        [LEDGER_UPLOAD] = "upload",
+        [LEDGER_BUFFER] = "buffer",
+        [LEDGER_BAKE] = "bake",
+        [LEDGER_SCAN] = "scan",
+        [LEDGER_FACES] = "faces",
+        [LEDGER_PART] = "part",
+        [LEDGER_SCENE] = "scene",
+        [LEDGER_BUILD] = "build",
+        [LEDGER_FEED] = "feed",
+        [LEDGER_MAP] = "map",
+        [LEDGER_MUSIC] = "music",
+        [LEDGER_JIT] = "jit",
+        [LEDGER_RETIRE] = "retire",
         [LEDGER_FREE] = "free",
     };
     return kind >= 0 && kind < LEDGER_KIND_COUNT ? names[kind] : "none";
