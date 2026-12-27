@@ -594,6 +594,23 @@ ToriMem_PageFree(
 size_t
 ToriMem_PagePoolBytes(void);
 
+/*
+ * A HANDOVER BLOCK: `bytes` that one thread makes and another frees (a wire to
+ * a worker, a parcel). NET's, whose blocks any thread may free. One over 1 MB,
+ * up to a 4 MB part with its headers, is a page of one size, so the same bytes
+ * serve part after part instead of fragmenting the heap. The free is told the
+ * size the block was made with: its owner keeps it in the block's own header.
+ * Not zeroed.
+ */
+void*
+ToriMem_HandoverAlloc(size_t bytes);
+
+/** NULL is accepted. */
+void
+ToriMem_HandoverFree(
+    void* block,
+    size_t bytes);
+
 /** Give every free page the pool holds back to malloc now (ToriMem_RendererEnd
  *  does). Pages still taken are untouched. */
 void

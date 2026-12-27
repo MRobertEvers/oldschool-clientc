@@ -7167,6 +7167,35 @@ check-world-deps: test-world-module
 		&& echo "check-world-deps: PASS (src/world links alone, reaches no painter, scene, builder or App, and takes no callback)" \
 		|| (python3 $(REPO_ROOT)/tools/world_deps_audit.py . && echo "check-world-deps: FAIL" && exit 1)
 
+# The coop runtime (src/coop): the module map (tools/coop_modules.py) and its
+# proof -- each module includes only what it declares, its test links with that
+# and src/mem alone, and it holds no mutable static -- and that the proof can
+# fail: a throwaway copy is broken three ways and each must be caught.
+.PHONY: check-coop-modules
+check-coop-modules:
+	@python3 $(REPO_ROOT)/tools/coop_modules.py . --self-test
+	@python3 $(REPO_ROOT)/tools/coop_modules.py . \
+		&& echo "check-coop-modules: PASS" || (echo "check-coop-modules: FAIL" && exit 1)
+
+# A whole client in small over the coop runtime (coop/test/coop_sim_test.c):
+# schedules drawn from seeds, worker threads, workers killed in the middle of a
+# rebuild, and a threaded run replayed frame for frame on one thread.
+COOP_RUNTIME_SRCS = coop/coop_parcel.c coop/coop_idmap.c coop/coop_port.c coop/coop_archive.c coop/coop_loop.c \
+	coop/coop_desk.c coop/coop_dispatch.c coop/coop_store.c coop/coop_hub.c
+COOP_SIM_SRCS = coop/test/coop_sim_test.c coop/test/coop_sim_carriers.c $(COOP_RUNTIME_SRCS) mem/torirs_mem.c
+COOP_SIM_CC = $(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG
+.PHONY: test-coop-sim test-coop-sim-asan test-coop-sim-tsan
+test-coop-sim: | $(OBJ_DIR)
+	$(COOP_SIM_CC) -o $(OBJ_DIR)/coop_sim_test $(COOP_SIM_SRCS) -lpthread
+	./$(OBJ_DIR)/coop_sim_test
+test-coop-sim-asan: $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
+	$(COOP_SIM_CC) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
+		-o $(OBJ_DIR)/coop_sim_test_asan $(COOP_SIM_SRCS) -lpthread
+	$(TASKWORKER_TSAN_ENV) ./$(OBJ_DIR)/coop_sim_test_asan 100
+test-coop-sim-tsan: $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
+	$(COOP_SIM_CC) -O1 -g -fsanitize=thread -o $(OBJ_DIR)/coop_sim_test_tsan $(COOP_SIM_SRCS) -lpthread
+	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/coop_sim_test_tsan 40
+
 # The client's one telemetry module (src/telemetry/telemetry.h,
 # docs/TELEMETRY.md): every source documented, every alias named, no alias
 # read with getenv outside the module, no ported line printed around it, the

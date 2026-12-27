@@ -1,0 +1,51 @@
+/* The map against a plain array, through growth, collisions and removals. */
+#include "coop/coop_idmap.h"
+
+#include "coop/test/coop_test.h"
+
+#define IDS 4000
+
+static int g_values[IDS];
+static int g_there[IDS];
+
+/* Ids that share their low bits, as packed ids do. */
+static uint64_t
+id_of(int i)
+{
+    return i % 2 ? (uint64_t)i << 40 : (uint64_t)i * 4096u;
+}
+
+int
+main(void)
+{
+    struct CoopIdMap map = { 0 };
+    uint32_t random = 1;
+    int wrong = 0;
+    int seen = 0;
+    int there = 0;
+    int at = 0;
+
+    CHECK(CoopIdMap_Get(&map, 7) == NULL, "empty");
+    for( int step = 0; step < 100000; step++ )
+    {
+        int const i = (int)((random = random * 1664525u + 1013904223u) >> 8) % IDS;
+
+        if( g_there[i] )
+            CoopIdMap_Remove(&map, id_of(i));
+        else
+            CoopIdMap_Put(&map, id_of(i), &g_values[i]);
+        g_there[i] = !g_there[i];
+        if( step % 1000 != 0 )
+            continue;
+        for( int k = 0; k < IDS; k++ )
+            wrong += CoopIdMap_Get(&map, id_of(k)) != (g_there[k] ? &g_values[k] : NULL);
+    }
+    CHECK(wrong == 0, "every lookup is what was put and not removed");
+    for( int k = 0; k < IDS; k++ )
+        there += g_there[k];
+    while( CoopIdMap_Each(&map, &at) )
+        seen++;
+    CHECK(seen == there && map.count == there, "each value once");
+    CoopIdMap_Clear(&map);
+    return test_end("coop_idmap");
+}

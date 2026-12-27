@@ -1,0 +1,195 @@
+/* Where work goes, what a worker is given, and what happens when it dies. */
+#include "coop/coop_dispatch.h"
+
+#include "coop/test/coop_test.h"
+
+enum
+{
+    SMALL,
+    BIG,
+    KINDS,
+};
+
+static struct CoopSealedKind const k_kinds[KINDS] = {
+    [SMALL] = { .name = "small", .peak_bytes = 10 },
+    [BIG] = { .name = "big", .peak_bytes = 100 },
+};
+
+static void
+run(
+    struct CoopDispatch* dispatch,
+    int id,
+    int kind,
+    int urgent)
+{
+    CoopDispatch_FromOwner(dispatch,
+        (struct CoopMsg){ .type = COOP_MSG_RUN, .id = id, .kind = kind, .arg = urgent, .parcel = number((uint32_t)id) });
+}
+
+static void
+part(
+    struct CoopDispatch* dispatch,
+    int loop,
+    int id,
+    int run_number,
+    int part_number,
+    int last)
+{
+    CoopDispatch_FromLoop(dispatch, loop,
+        (struct CoopMsg){ .type = COOP_MSG_PART,
+            .id = id,
+            .run = run_number,
+            .part = part_number,
+            .last = last,
+            .parcel = number(0) });
+}
+
+/* Assign, then say what was sent: `*loop_of` by id for a RUN, and how many
+ * other messages. */
+static int
+sent(
+    struct CoopDispatch* dispatch,
+    int* loop_of)
+{
+    struct CoopMsg msg;
+    int others = 0;
+
+    CoopDispatch_Assign(dispatch);
+    while( CoopPort_Take(&dispatch->to_loop, &msg) )
+    {
+        if( msg.type == COOP_MSG_RUN )
+        {
+            CHECK(number_of(msg.parcel) == (uint32_t)msg.id, "its own input");
+            loop_of[msg.id] = msg.loop;
+        }
+        else
+            others++;
+        CoopParcel_Free(msg.parcel);
+    }
+    return others;
+}
+
+static int
+passed_on(struct CoopDispatch* dispatch)
+{
+    struct CoopMsg msg;
+    int count = 0;
+
+    while( CoopPort_Take(&dispatch->to_owner, &msg) )
+    {
+        count++;
+        CoopParcel_Free(msg.parcel);
+    }
+    return count;
+}
+
+static void
+test_where(void)
+{
+    struct CoopDispatch dispatch;
+    int loop_of[16] = { 0 };
+
+    for( int i = 0; i < 16; i++ )
+        loop_of[i] = -1;
+    CoopDispatch_Init(&dispatch, k_kinds, KINDS, 115);
+    run(&dispatch, 1, BIG, 0);
+    run(&dispatch, 2, SMALL, 0);
+    run(&dispatch, 3, SMALL, 1);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[1] == 0 && loop_of[2] == -1, "no worker: here, while there is room");
+    CHECK(loop_of[3] == 0, "what is waited for is let in");
+    part(&dispatch, 0, 1, 1, 0, 1);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[2] == 0, "and the rest as room comes");
+
+    CoopDispatch_SetRoom(&dispatch, 1, 105);
+    CoopDispatch_SetRoom(&dispatch, 2, 50);
+    run(&dispatch, 4, SMALL, 0);
+    run(&dispatch, 5, SMALL, 0);
+    run(&dispatch, 6, SMALL, 1);
+    run(&dispatch, 7, BIG, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[4] == 1 && loop_of[5] == 2, "the least loaded worker");
+    CHECK(loop_of[6] == 0, "what is waited for stays here");
+    CHECK(loop_of[7] == -1, "a big one waits for a worker that could hold it");
+    part(&dispatch, 1, 4, 1, 0, 1);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[7] == 1, "and gets it");
+    run(&dispatch, 8, BIG, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[8] == -1, "the next big one waits");
+    CoopDispatch_SetRoom(&dispatch, 1, 60);
+    part(&dispatch, 0, 2, 1, 0, 1);
+    part(&dispatch, 0, 3, 1, 0, 1);
+    part(&dispatch, 0, 6, 1, 0, 1);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[8] == 0, "until no worker could ever hold it: here");
+    CoopDispatch_Clear(&dispatch);
+}
+
+static void
+test_control(void)
+{
+    struct CoopDispatch dispatch;
+    int loop_of[16] = { 0 };
+
+    CoopDispatch_Init(&dispatch, k_kinds, KINDS, 1000);
+    CoopDispatch_SetRoom(&dispatch, 1, 1000);
+    run(&dispatch, 1, SMALL, 0);
+    run(&dispatch, 2, SMALL, 0);
+    (void)sent(&dispatch, loop_of);
+    CoopDispatch_FromOwner(&dispatch, (struct CoopMsg){ .type = COOP_MSG_URGENT, .id = 1 });
+    CoopDispatch_FromOwner(&dispatch, (struct CoopMsg){ .type = COOP_MSG_URGENT, .id = 1 });
+    CHECK(sent(&dispatch, loop_of) == 1 && dispatch.urgent_sent == 1, "urgent is passed on once");
+    CoopDispatch_FromOwner(&dispatch, (struct CoopMsg){ .type = COOP_MSG_CANCEL, .id = 1 });
+    CHECK(sent(&dispatch, loop_of) == 1, "a cancel reaches the worker");
+    part(&dispatch, 1, 1, 1, 0, 1);
+    CHECK(passed_on(&dispatch) == 0, "its late result does not reach the owner");
+    CoopDispatch_BringHere(&dispatch, 0, 2);
+    CHECK(sent(&dispatch, loop_of) == 1 && loop_of[2] == 0, "brought here: stopped there, started here");
+    part(&dispatch, 1, 2, 1, 0, 1);
+    CHECK(passed_on(&dispatch) == 0, "the worker's own answer is an earlier run's");
+    part(&dispatch, 0, 2, 2, 0, 1);
+    CHECK(passed_on(&dispatch) == 1 && dispatch.jobs.count == 0, "this one's is it");
+    CoopDispatch_Clear(&dispatch);
+}
+
+static void
+test_loss(void)
+{
+    struct CoopDispatch dispatch;
+    int loop_of[16] = { 0 };
+
+    CoopDispatch_Init(&dispatch, k_kinds, KINDS, 1000);
+    CoopDispatch_SetRoom(&dispatch, 1, 1000);
+    CoopDispatch_SetRoom(&dispatch, 2, 1000);
+    run(&dispatch, 1, SMALL, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[1] == 1, "on a worker");
+    part(&dispatch, 1, 1, 1, 0, 0);
+    part(&dispatch, 1, 1, 1, 1, 0);
+    CHECK(passed_on(&dispatch) == 2, "two parts came");
+    CoopDispatch_Lost(&dispatch, 1);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[1] == 0 && dispatch.run_again == 1, "its worker died: again, here");
+    part(&dispatch, 0, 1, 2, 0, 0);
+    part(&dispatch, 0, 1, 2, 1, 0);
+    CHECK(passed_on(&dispatch) == 0, "the parts that came are not passed on twice");
+    part(&dispatch, 0, 1, 2, 2, 1);
+    CHECK(passed_on(&dispatch) == 1, "the last is");
+    run(&dispatch, 2, SMALL, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[2] == 2, "the dead one gets nothing more");
+    CoopDispatch_Withdraw(&dispatch, 2);
+    CHECK(sent(&dispatch, loop_of) == 1 && loop_of[2] == 0, "one taken away is told to stop");
+    CoopDispatch_Clear(&dispatch);
+}
+
+int
+main(void)
+{
+    test_where();
+    test_control();
+    test_loss();
+    return test_end("coop_dispatch");
+}

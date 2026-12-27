@@ -1873,6 +1873,37 @@ ToriMem_PageFree(
     spin_unlock(&s_page_lock);
 }
 
+#define HANDOVER_PAGE_BYTES ((size_t)4 * 1024 * 1024 + (size_t)64 * 1024)
+#define HANDOVER_PAGE_FROM ((size_t)1024 * 1024)
+
+static int
+handover_paged(size_t bytes)
+{
+    return bytes > HANDOVER_PAGE_FROM && bytes <= HANDOVER_PAGE_BYTES;
+}
+
+void*
+ToriMem_HandoverAlloc(size_t bytes)
+{
+    assert(bytes > 0u);
+    if( handover_paged(bytes) )
+        return ToriMem_PageAlloc(ToriMem_Net(), HANDOVER_PAGE_BYTES);
+    return ToriMem_Alloc(ToriMem_Net(), bytes);
+}
+
+void
+ToriMem_HandoverFree(
+    void* block,
+    size_t bytes)
+{
+    if( !block )
+        return;
+    if( handover_paged(bytes) )
+        ToriMem_PageFree(ToriMem_Net(), block);
+    else
+        ToriMem_Free(ToriMem_Net(), block);
+}
+
 size_t
 ToriMem_PagePoolBytes(void)
 {
