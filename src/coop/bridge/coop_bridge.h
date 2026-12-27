@@ -1,0 +1,147 @@
+#ifndef COOP_BRIDGE_H
+#define COOP_BRIDGE_H
+
+/*
+ * BRIDGE between the coop runtime and the client's task queues, for as long as
+ * the client's own work is asyncio tasks. It is the one place the two meet:
+ *
+ *   - a task on a queue starts a sealed task and parks until it gives a part
+ *     (struct CoopJob, COOP_AWAIT_PART);
+ *   - a sealed task that nobody waits for is started with CoopBridge_Detach,
+ *     and its result is applied by a task on the main queue;
+ *   - this thread's loop is stepped by a task on the sliced queue, and what the
+ *     store asks for is read by tasks on it, in the time that queue is given.
+ *
+ * Game thread only.
+ */
+
+#include "asyncio.h"
+#include "coop/coop_desk.h"
+#include "coop/kinds/coop_kinds.h"
+
+struct CoopBridge;
+struct ToriPlatform_WorkerThread;
+
+/* `sliced`: the queue that is given time (the client's background queue).
+ * `drained`: the one that is pumped until nothing on it can run; like the first,
+ * a task on it can wait for work done in slices. `thread`: the platform's
+ * worker. All borrowed; the queues are freed before the bridge, and
+ * the thread after it. */
+struct CoopBridge*
+CoopBridge_New(
+    struct ToriRS_TaskQueue* sliced,
+    struct ToriRS_TaskQueue* drained,
+    struct ToriPlatform_WorkerThread* thread);
+
+/* Accepts NULL. */
+void
+CoopBridge_Free(struct CoopBridge* bridge);
+
+/* Take what the worker sent. Every pump; `worker_allowed` 0 (a frame-locked
+ * run) stops what the worker has and runs it here. */
+void
+CoopBridge_Pump(
+    struct CoopBridge* bridge,
+    int worker_allowed);
+
+/* The cache changed under the client: bytes read before this are not used for
+ * work started after it. */
+void
+CoopBridge_CacheChanged(struct CoopBridge* bridge);
+
+/* ---- awaiting ------------------------------------------------------------- */
+
+/* A sealed task that a queued task awaits: storage of the awaiting task,
+ * zeroed before its start. */
+struct CoopJob
+{
+    struct CoopBridge* bridge;
+    struct ToriRS_Task* task;
+    enum CoopKind kind;
+    uint64_t share;
+    struct CoopAwait await;
+    struct ToriRS_Trigger wake;
+    struct CoopJob* prev;
+    struct CoopJob* next;
+};
+
+/* Start `kind` from `in` (taken) for `task`, the one running. `share`, not 0,
+ * names the work: the same work under way is joined. On the main queue, or by
+ * hand on no queue, it is needed now and runs here unsliced; from any other
+ * queue it is sliced, or the worker's. */
+void
+CoopJob_Start(
+    struct CoopBridge* bridge,
+    struct ToriRS_Task* task,
+    struct CoopJob* job,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in);
+
+/* 1: a part has come, or the end. 0: the task is to yield (COOP_AWAIT_PART). */
+int
+CoopJob_Ready(struct CoopJob* job);
+
+/* The next part, the caller's; NULL: that was the last. */
+struct CoopParcel*
+CoopJob_TakePart(struct CoopJob* job);
+
+/* The awaiting task's free: what is still running is let go. Accepts a job
+ * never started. */
+void
+CoopJob_End(struct CoopJob* job);
+
+/* Park the protothread until `job` has a part or has ended. */
+#define COOP_AWAIT_PART(pt, job)                                                                   \
+    while( !CoopJob_Ready(job) )                                                                   \
+    PT_YIELD(pt)
+
+/* A deadline: the work `share` of `kind` to its end now, on this thread, and
+ * the tasks that await it run. 0: no such work is under way, or it waits for
+ * bytes. */
+int
+CoopBridge_FinishNow(
+    struct CoopBridge* bridge,
+    enum CoopKind kind,
+    uint64_t share);
+
+/* ---- detaching ------------------------------------------------------------ */
+
+/* Who applies the results of detached work: `land` runs in a task on `main`,
+ * in the order the work was started. It borrows the landing. */
+void
+CoopBridge_SetLanding(
+    struct CoopBridge* bridge,
+    struct ToriRS_TaskQueue* main,
+    void (*land)(
+        void* user,
+        struct CoopLanding const* landing),
+    void* user);
+
+/* CoopDesk_Detach. */
+void
+CoopBridge_Detach(
+    struct CoopBridge* bridge,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in,
+    int scope,
+    uint64_t target,
+    int what,
+    int arg);
+
+/* What the session did, for its exit report. */
+struct CoopBridgeStats
+{
+    int here;
+    int worker;
+    int run_again;
+    int urgent_sent;
+    int asks;
+    int keys;
+};
+
+struct CoopBridgeStats
+CoopBridge_Stats(struct CoopBridge const* bridge);
+
+#endif

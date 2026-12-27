@@ -56,8 +56,16 @@ BOUND = {
         [MEM, "platform/platform_worker.h", "platform/platform_worker_thread.h", "taskworker/taskworker.h"],
         SDK + ["CoopLoop_", "CoopPort_", "Coop_Kinds", "ToriPlatform_WorkerThread_", "TaskWorker_NowUs"],
     ),
+    # The one that knows the client's task queues; nothing above includes it. Its
+    # task tables, and what asyncio.h defines in every file, are not const.
+    "bridge": (
+        ["bridge/coop_bridge"],
+        ["hub", "carrier_platform", "kinds"],
+        [MEM, "asyncio.h", "cache/rscache_io.h", "platform/platform_worker_thread.h"],
+        SDK + ["Coop", "ToriRS_", "RSCache_", "ToriPlatform_WorkerThread_", "snprintf", "getenv"],
+    ),
 }
-STATICS_EXEMPT = set()
+STATICS_EXEMPT = {"bridge"}
 CC = os.environ.get("CC", "cc").split()
 FLAGS = ["-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-D_GNU_SOURCE"]
 LIBC_OK = re.compile(r"^_*(mem\w+|str\w+|assert\w*|abort|__assert\w*|__stack_chk\w*|bzero|\w+_chk|dyld_stub\w*|_*stderrp?|fprintf|__chkstk\w*)$")
@@ -209,7 +217,7 @@ def main():
         return 1 if self_test(src) else 0
     total = 0
     known = {f"{file}{suffix}" for name in [*MODULES, *BOUND] for file in files_of(name) for suffix in (".c", ".h")}
-    for folder in ("", "kinds/"):
+    for folder in ("", "kinds/", "bridge/"):
         for file in sorted(os.listdir(f"{src}/coop/{folder}")):
             if file.endswith((".c", ".h")) and folder + file not in known:
                 print(f"coop/{folder}{file} belongs to no module")
