@@ -1,0 +1,837 @@
+/*
+ * Does a world rebuild cost a frame? The world stream (the module itself) over
+ * a made-up machine: a display, a game that takes part of every frame, makers
+ * here or on a worker, and a GPU. Every frame's own work is drawn from the seed
+ * alone, so "the same frames without the rebuild" is that work and nothing
+ * else.
+ *
+ *   worldstream_sim gate [seeds]     exits 1 if any frame is over that would not
+ *                                    have been (not 8x above 60 Hz: hopeless())
+ *   worldstream_sim all [seeds]      the tables of build/coop_design_private/
+ *                                    notes/31: scenarios, parts, ahead,
+ *                                    packets, starved, halved, makers
+ *
+ * OVER: the frame's own work ended in time, and the rebuild's after the next
+ * frame was due. MISSED: refreshes that showed no new picture, more than
+ * without; a late frame starts at once (measured in Chrome and WebKit,
+ * main/main_slice.c).
+ *
+ * WHERE THE COSTS COME FROM (1x: an M4, notes 21, 22, 23 and 03 there):
+ *   a window       72 MB for the GPU in 169 zones, the largest 4.5; dense 142,
+ *                  sparse 20; read onto elements: 11 MB of parcels, 4 us a KB
+ *   region         7 ms to make; 5 ms to read in, with what the commit needed
+ *   zone           0.11 to 1.1 ms to make
+ *   bake           9 ns a vertex of 16 bytes; upload 0.47 ms a MB
+ *   free           0.12 ms a zone, 1 ms a region
+ *   frame          0.6 ms; every 600 ms a server tick of 1 to 12 ms more
+ * Assumed: the shape of every distribution, 40 us a GPU buffer, 40 us a held
+ * packet, 30 to 100 ms of reading before a region can be made, a GPU that takes
+ * 4 MB a ms, and that one unit in a hundred takes three to six times as long.
+ * A machine 4x or 8x slower is slower at all of it but the reading.
+ */
+#include "worldstream/test/fake_client.h"
+
+#include <math.h>
+
+enum
+{
+    FRAMES_MAX = 40000,
+    JOBS_MAX = 400,
+    RUNS_MAX = 4000,
+};
+
+enum Scenario
+{
+    TELEPORT,
+    WALK_8,
+    WALK_32,
+    CHASED, /* a teleport, and two walks while it still streams */
+    DENSE,
+    SPARSE,
+    LOST, /* the GPU, half way */
+    SCENARIOS
+};
+
+static char const* const g_scenario[SCENARIOS] = {
+    "teleport", "walk 8", "walk 32", "chased", "dense", "sparse", "GPU lost",
+};
+
+struct Setup
+{
+    double hz;
+    double slow;
+    bool worker;
+    enum Scenario scenario;
+    uint32_t part_bytes;
+    uint64_t ahead_bytes;
+    int making_max;
+    int held_packets; /* -1: 0 to 200 */
+    bool packets_in_commit;
+    /* Every frame's own work is as long as the frame. */
+    bool full;
+    double maker_step_us;
+    bool bakes;
+    double gpu_share;
+};
+
+struct Totals
+{
+    int runs;
+    long frames;
+    long over;
+    long missed;
+    long late_own; /* late by their own work */
+    double longest_ms;
+    int longest_unit; /* the command that ended the furthest over */
+    double walkable[RUNS_MAX];
+    double near[RUNS_MAX];
+    double whole[RUNS_MAX];
+    double parts;
+    double held_mb;
+    double gpu_mb;
+    long over_by[WORLD_STREAM_COMMAND_COUNT + 2];
+    long commands;
+};
+
+struct Job
+{
+    WorldStreamId id;
+    bool region;
+    double left_us; /* of work */
+    double ready_us;
+};
+
+struct Sim
+{
+    struct FakeClient client;
+    struct Ledger ledger;
+    struct Setup setup;
+    double now_us;
+    uint64_t rng;     /* the rebuild's */
+    uint64_t rng_own; /* the frames' own */
+    struct Job job[JOBS_MAX];
+    int jobs;
+    double worker_free_us;
+    double gpu_free_us;
+    double begun_us;
+    double unit_us; /* what the last unit took */
+};
+
+static struct Sim g_sim;
+
+static double
+rnd01(uint64_t* rng)
+{
+    *rng ^= *rng << 13;
+    *rng ^= *rng >> 7;
+    *rng ^= *rng << 17;
+    return (double)(*rng >> 11) / 9007199254740992.0;
+}
+
+static double
+lognormal(
+    uint64_t* rng,
+    double median,
+    double spread)
+{
+    double const u = rnd01(rng) + 1e-12;
+    double const v = rnd01(rng);
+    return median * exp(spread * sqrt(-2 * log(u)) * cos(6.283185307 * v));
+}
+
+static uint64_t
+sim_clock(void* ud)
+{
+    return (uint64_t)((struct Sim*)ud)->now_us;
+}
+
+/* A unit of work of `us` on the fast machine runs here. */
+static void
+work(
+    struct Sim* sim,
+    double us)
+{
+    double j = lognormal(&sim->rng, 1, 0.25);
+    if( rnd01(&sim->rng) < 0.01 )
+        j *= 3 + 3 * rnd01(&sim->rng);
+    sim->unit_us = us * j * sim->setup.slow;
+    sim->now_us += sim->unit_us;
+}
+
+/* ---- the world ---------------------------------------------------------------- */
+
+static double
+zone_bytes(
+    struct Sim const* sim,
+    uint32_t map)
+{
+    double const median = sim->setup.scenario == DENSE    ? 560e3
+                          : sim->setup.scenario == SPARSE ? 70e3
+                                                          : 250e3;
+    uint64_t rng = (uint64_t)map * 0x9e3779b97f4a7c15ull | 1;
+    double bytes;
+    (void)rnd01(&rng);
+    bytes = lognormal(&rng, median, 1.05);
+    return bytes > 4.5e6 ? 4.5e6 : bytes < 4e3 ? 4e3 : bytes;
+}
+
+static void
+fill_zone(
+    struct Sim* sim,
+    struct FakeZone* zone)
+{
+    uint32_t bytes = (uint32_t)zone_bytes(sim, zone->map);
+    uint32_t const units = 1 + (uint32_t)(bytes * 0.15 / 1024);
+
+    zone->parts = 0;
+    while( bytes > 0 )
+    {
+        uint32_t const most = sim->setup.part_bytes;
+        uint32_t const part = bytes < most ? bytes : most;
+        assert(zone->parts < FAKE_PARTS);
+        zone->part[zone->parts++] = (struct WorldStreamPart){ part, part / 16 };
+        bytes -= part;
+    }
+    fake_zone_made(&sim->client, zone, units);
+}
+
+/* ---- makers -------------------------------------------------------------------- */
+
+static void
+job_add(
+    struct Sim* sim,
+    struct WorldStreamCommand const* cmd)
+{
+    bool const region = cmd->type == WORLD_STREAM_MAKE_REGION;
+    double const us =
+        region ? 7000
+               : 110 + 1000 * zone_bytes(sim, fake_zone(&sim->client, cmd->id)->map) / 4.5e6;
+    struct Job* job = &sim->job[sim->jobs++];
+    double from = sim->now_us;
+
+    assert(sim->jobs <= JOBS_MAX);
+    *job = (struct Job){ .id = cmd->id, .region = region, .left_us = us };
+    if( region )
+        from += 30000 + 70000 * rnd01(&sim->rng);
+    if( sim->setup.worker )
+    {
+        /* One worker, one at a time, a message there and one back. */
+        double const start = from > sim->worker_free_us ? from : sim->worker_free_us;
+        sim->worker_free_us = start + us * sim->setup.slow * lognormal(&sim->rng, 1, 0.25);
+        job->ready_us = sim->worker_free_us + 300 +
+                        (rnd01(&sim->rng) < 0.1 ? 20000 * rnd01(&sim->rng) : 0);
+    }
+    else
+        job->ready_us = from;
+}
+
+static void
+job_drop(
+    struct Sim* sim,
+    WorldStreamId id)
+{
+    for( int i = 0; i < sim->jobs; i++ )
+        if( sim->job[i].id == id )
+        {
+            sim->job[i] = sim->job[--sim->jobs];
+            return;
+        }
+}
+
+static void
+job_done(
+    struct Sim* sim,
+    int i)
+{
+    struct Job const job = sim->job[i];
+    /* In order, as they were asked for. */
+    memmove(&sim->job[i], &sim->job[i + 1], (size_t)(--sim->jobs - i) * sizeof(sim->job[0]));
+    if( job.region )
+        fake_region_made(&sim->client, fake_region(&sim->client, job.id), 16000);
+    else
+        fill_zone(sim, fake_zone(&sim->client, job.id));
+}
+
+/* What the worker has sent back is taken up at the start of a frame. */
+static void
+worker_answers(struct Sim* sim)
+{
+    for( int i = 0; i < sim->jobs; )
+        if( sim->job[i].ready_us <= sim->now_us )
+            job_done(sim, i);
+        else
+            i++;
+}
+
+/* A step of the first maker here that can go on. */
+static bool
+maker_step(struct Sim* sim)
+{
+    for( int i = 0; !sim->setup.worker && i < sim->jobs; i++ )
+    {
+        struct Job* job = &sim->job[i];
+        double const step =
+            job->left_us < sim->setup.maker_step_us ? job->left_us : sim->setup.maker_step_us;
+        if( job->ready_us > sim->now_us )
+            continue;
+        if( !Ledger_AskUpTo(&sim->ledger, LEDGER_BUILD, 1, 1, 0) )
+            return false;
+        work(sim, step);
+        job->left_us -= step;
+        if( job->left_us <= 0 )
+            job_done(sim, i);
+        return true;
+    }
+    return false;
+}
+
+/* ---- commands -------------------------------------------------------------------- */
+
+static void
+perform(
+    struct Sim* sim,
+    struct WorldStreamCommand const* cmd)
+{
+    uint32_t const packets = sim->client.held;
+    double const n = cmd->amount;
+    double us = 10;
+
+    switch( cmd->type )
+    {
+    case WORLD_STREAM_LAND_REGION:
+        us = 3 + 0.31 * n;
+        break;
+    case WORLD_STREAM_FREE_REGION:
+        us = 3 + 0.0625 * n;
+        break;
+    case WORLD_STREAM_COMMIT:
+        us = 60;
+        break;
+    case WORLD_STREAM_PACKETS:
+        us = 40 * n;
+        break;
+    case WORLD_STREAM_LAND:
+        us = 3 + 4 * n;
+        break;
+    case WORLD_STREAM_BAKE:
+        us = 2 + 0.009 * n;
+        break;
+    case WORLD_STREAM_BUFFER:
+        us = 40;
+        break;
+    case WORLD_STREAM_SEND:
+        us = 20 + 0.46 * cmd->gpu_bytes / 1024;
+        break;
+    case WORLD_STREAM_SHOW:
+        us = 5 + n;
+        break;
+    case WORLD_STREAM_FREE:
+        us = 3 + 1.8 * n;
+        break;
+    default:
+        break;
+    }
+    work(sim, us);
+    fake_perform(&sim->client, cmd);
+    if( cmd->type == WORLD_STREAM_MAKE_REGION || cmd->type == WORLD_STREAM_MAKE )
+        job_add(sim, cmd);
+    if( cmd->type == WORLD_STREAM_CANCEL_REGION || cmd->type == WORLD_STREAM_CANCEL )
+        job_drop(sim, cmd->id);
+    if( cmd->type == WORLD_STREAM_SEND )
+    {
+        double const from = sim->now_us > sim->gpu_free_us ? sim->now_us : sim->gpu_free_us;
+        sim->gpu_free_us = from + cmd->gpu_bytes / 4194.0 * sim->setup.slow;
+        fake_part_up(&sim->client, fake_zone(&sim->client, cmd->id));
+    }
+    if( cmd->type == WORLD_STREAM_COMMIT && sim->setup.packets_in_commit && packets > 0 )
+    {
+        double const before = sim->unit_us;
+        work(sim, 40.0 * packets);
+        sim->unit_us += before;
+        sim->client.held = 0;
+        WorldStream_Held(sim->client.ws, 0);
+    }
+}
+
+/* ---- a run ------------------------------------------------------------------------ */
+
+static double
+own_work_us(
+    struct Sim* sim,
+    int frame,
+    int first_tick)
+{
+    double const period = 1e6 / sim->setup.hz;
+    int const tick_every = (int)(600000 / period);
+    double us = lognormal(&sim->rng_own, 600, 0.3) * sim->setup.slow;
+    double const tick = 1000 + 11000 * rnd01(&sim->rng_own);
+
+    if( sim->setup.full )
+        return period * (0.99 + 0.08 * rnd01(&sim->rng_own));
+    if( (frame + first_tick) % tick_every == 0 )
+        us += tick * sim->setup.slow;
+    return us;
+}
+
+static void
+want(
+    struct Sim* sim,
+    int32_t x,
+    int32_t z)
+{
+    struct WorldStreamWindow const window = { x, z, 13 };
+    fake_want(&sim->client, window, 0);
+    WorldStream_PlayerAt(sim->client.ws, x + 6, z + 6);
+}
+
+/* Refreshes that showed no new picture, for pictures done at these times. */
+struct Display
+{
+    long last;
+    long missed;
+};
+
+static void
+display(
+    struct Display* d,
+    double done_us,
+    double period)
+{
+    long const at = (long)ceil(done_us / period);
+    if( at > d->last + 1 )
+        d->missed += at - d->last - 1;
+    if( at > d->last )
+        d->last = at;
+}
+
+static void
+run(
+    struct Setup setup,
+    uint64_t seed,
+    struct Totals* t)
+{
+    struct Sim* sim = &g_sim;
+    struct FakeClient* c = &sim->client;
+    double const period = 1e6 / setup.hz;
+    struct WorldStreamLimits const limits = {
+        .side_max = 13,
+        .making_max = setup.making_max,
+        .ahead_bytes = setup.ahead_bytes,
+        .zone_bytes_guess = 400000,
+        .free_after_frames = 3,
+        .sends = true,
+        .bakes = setup.bakes,
+    };
+    struct Display with = { 0, 0 };
+    struct Display without = { 0, 0 };
+    double walkable = 0;
+    double near = 0;
+    double whole = 0;
+    double bare_us; /* the same frames alone: when the next one starts */
+    bool lost = false;
+    int asked = 0;
+    int first_tick;
+    int frames = 0;
+    int32_t const x = 400 + (int32_t)(seed % 1000);
+
+    memset(sim, 0, offsetof(struct Sim, job));
+    sim->jobs = 0;
+    sim->worker_free_us = 0;
+    sim->gpu_free_us = 0;
+    sim->setup = setup;
+    fake_open(c, limits);
+    sim->rng = seed * 0x9e3779b97f4a7c15ull + 77;
+    sim->rng_own = seed * 0xd1342543de82ef95ull + 5;
+    sim->now_us = period;
+    Ledger_Init(&sim->ledger, sim_clock, sim);
+    /* A quarter of what the GPU takes, and no more than a browser is given. */
+    sim->ledger.gpu_bytes_per_ms = (uint32_t)(4194304.0 / setup.slow * setup.gpu_share);
+    if( sim->ledger.gpu_bytes_per_ms > 960000 )
+        sim->ledger.gpu_bytes_per_ms = 960000;
+    for( int k = LEDGER_FIRST_LATE; k < LEDGER_KIND_COUNT; k++ )
+        sim->ledger.kind[k].late = true;
+    first_tick = (int)(rnd01(&sim->rng_own) * 600000 / period);
+
+    /* A world to walk from, and a ledger that has seen one. */
+    want(sim, x, 100);
+    for( int f = 0; f < FRAMES_MAX && !(WorldStream_Idle(c->ws) && WorldStream_Whole(c->ws)); f++ )
+    {
+        struct WorldStreamCommand cmd;
+        double const begin = sim->now_us;
+        c->frame++;
+        Ledger_Open(&sim->ledger, (uint64_t)begin, (uint32_t)period);
+        sim->now_us += 600 * setup.slow;
+        Ledger_Drawn(&sim->ledger, (uint64_t)(begin + period));
+        WorldStream_Frame(c->ws);
+        worker_answers(sim);
+        do
+            while( WorldStream_Next(c->ws, &sim->ledger, &cmd) )
+                perform(sim, &cmd);
+        while( maker_step(sim) );
+        Ledger_Done(&sim->ledger);
+        if( sim->now_us < begin + period )
+            sim->now_us = begin + period;
+    }
+    sim->now_us = ceil(sim->now_us / period + 5) * period;
+    bare_us = sim->now_us;
+    with.last = without.last = (long)(sim->now_us / period + 0.5);
+    memset(c->commands, 0, sizeof(c->commands));
+
+    sim->begun_us = sim->now_us;
+    c->held = setup.held_packets >= 0 ? (uint32_t)setup.held_packets
+                                      : (uint32_t)(200 * rnd01(&sim->rng));
+    WorldStream_Held(c->ws, c->held);
+    for( ; frames < FRAMES_MAX; frames++ )
+    {
+        struct WorldStreamCommand cmd;
+        double const start = sim->now_us;
+        double const own = own_work_us(sim, frames, first_tick);
+        double const due = (floor(start / period + 1e-6) + 1) * period;
+        double const wait = sim->gpu_free_us > start ? sim->gpu_free_us - start : 0;
+        double drawn;
+        int last_unit = WORLD_STREAM_COMMAND_COUNT + 1; /* the wait for the GPU */
+
+        if( asked == 0 || (setup.scenario == CHASED && asked < 3 &&
+                              sim->now_us > sim->begun_us + asked * 150000.0) )
+        {
+            int32_t const step = setup.scenario == WALK_8                  ? 1
+                                 : setup.scenario == WALK_32 || asked > 0 ? 4
+                                                                          : 300;
+            want(sim, c->now < 0 ? x : c->region[c->now].window.base_x + step + (asked > 0), 100);
+            asked++;
+        }
+        if( setup.scenario == LOST && !lost && c->now >= 0 && c->region[c->now].id == c->want_id &&
+            WorldStream_Stats(c->ws).shown > 80 )
+        {
+            fake_lost(c);
+            lost = true;
+        }
+        c->frame++;
+        Ledger_Open(&sim->ledger, (uint64_t)start, (uint32_t)period);
+        sim->now_us += own + wait;
+        drawn = sim->now_us;
+        display(&with, drawn, period);
+        Ledger_Drawn(&sim->ledger, (uint64_t)due);
+        WorldStream_Frame(c->ws);
+        worker_answers(sim);
+        for( ;; )
+        {
+            double const before = sim->now_us;
+            if( WorldStream_Next(c->ws, &sim->ledger, &cmd) )
+                perform(sim, &cmd);
+            else if( !maker_step(sim) )
+                break;
+            else
+                cmd.type = WORLD_STREAM_COMMAND_COUNT;
+            t->commands++;
+            if( before <= due && sim->now_us > due )
+                last_unit = (int)cmd.type;
+        }
+        Ledger_Done(&sim->ledger);
+        fake_check_shown(c);
+
+        /* The same frame alone. */
+        t->late_own += own > period;
+        if( start + own <= due && sim->now_us > due )
+        {
+            t->over++;
+            t->over_by[last_unit]++;
+            if( (sim->now_us - due) / 1000 > t->longest_ms )
+            {
+                t->longest_ms = (sim->now_us - due) / 1000;
+                t->longest_unit = last_unit;
+            }
+        }
+        display(&without, bare_us + own, period);
+        bare_us = bare_us + own > (floor(bare_us / period + 1e-6) + 1) * period
+                      ? bare_us + own
+                      : (floor(bare_us / period + 1e-6) + 1) * period;
+        if( sim->now_us < due )
+            sim->now_us = due;
+        if( asked < (setup.scenario == CHASED ? 3 : 1) )
+            continue;
+        if( !walkable && WorldStream_Walkable(c->ws) )
+            walkable = sim->now_us - sim->begun_us;
+        if( !near && walkable && WorldStream_Near(c->ws) )
+            near = sim->now_us - sim->begun_us;
+        if( !whole && WorldStream_Whole(c->ws) )
+            whole = sim->now_us - sim->begun_us;
+        if( whole && walkable && WorldStream_Idle(c->ws) )
+            break;
+    }
+    if( frames < FRAMES_MAX )
+        fake_check_whole(c);
+    else
+        FAKE_CHECK(c, false, "it never ends: %s", g_scenario[setup.scenario]);
+    assert(t->runs < RUNS_MAX);
+    t->walkable[t->runs] = walkable / 1000;
+    t->near[t->runs] = near / 1000;
+    t->whole[t->runs] = whole / 1000;
+    t->runs++;
+    t->frames += frames;
+    t->missed += with.missed - without.missed;
+    t->parts += c->commands[WORLD_STREAM_SEND];
+    t->held_mb += (double)WorldStream_Stats(c->ws).held_bytes_max / 1e6;
+    if( (double)c->buffer_bytes_max / 1e6 > t->gpu_mb )
+        t->gpu_mb = (double)c->buffer_bytes_max / 1e6;
+    if( c->failures )
+    {
+        printf("a rule was broken: seed %llu\n", (unsigned long long)seed);
+        exit(1);
+    }
+    fake_close(c);
+}
+
+/* ---- tables ----------------------------------------------------------------------- */
+
+static int
+compare(
+    void const* a,
+    void const* b)
+{
+    double const x = *(double const*)a;
+    double const y = *(double const*)b;
+    return x < y ? -1 : x > y;
+}
+
+static double
+quantile(
+    double* v,
+    int n,
+    double q)
+{
+    qsort(v, (size_t)n, sizeof(*v), compare);
+    return v[(int)((n - 1) * q)];
+}
+
+static struct Setup
+setup_of(
+    double hz,
+    double slow,
+    bool worker,
+    enum Scenario scenario)
+{
+    return (struct Setup){
+        .hz = hz,
+        .slow = slow,
+        .worker = worker,
+        .scenario = scenario,
+        .part_bytes = 128u * 1024u,
+        .ahead_bytes = 16u << 20,
+        .making_max = 36,
+        .held_packets = -1,
+        .maker_step_us = 100,
+        .bakes = true,
+        .gpu_share = 0.25,
+    };
+}
+
+static char const*
+unit_name(int unit)
+{
+    return unit == WORLD_STREAM_COMMAND_COUNT       ? "maker"
+           : unit == WORLD_STREAM_COMMAND_COUNT + 1 ? "GPU wait"
+                                                    : WorldStream_CommandName(unit);
+}
+
+static struct Totals*
+runs(
+    struct Setup setup,
+    int seeds)
+{
+    static struct Totals t;
+    memset(&t, 0, sizeof(t));
+    for( int s = 1; s <= seeds; s++ )
+        run(setup, (uint64_t)s, &t);
+    return &t;
+}
+
+static void
+print(struct Totals* t)
+{
+    printf("over %4ld of %7ld  missed %+5ld  late alone %6ld  ms: walkable %4.0f (%4.0f)  near %4.0f "
+           "(%4.0f)  whole %5.0f (%5.0f)  parts %4.0f  held %3.0f MB  GPU %3.0f MB",
+        t->over, t->frames, t->missed, t->late_own, quantile(t->walkable, t->runs, 0.5),
+        quantile(t->walkable, t->runs, 0.95), quantile(t->near, t->runs, 0.5),
+        quantile(t->near, t->runs, 0.95), quantile(t->whole, t->runs, 0.5),
+        quantile(t->whole, t->runs, 0.95), t->parts / t->runs, t->held_mb / t->runs, t->gpu_mb);
+    for( int k = 0; k < WORLD_STREAM_COMMAND_COUNT + 2; k++ )
+        if( t->over_by[k] )
+            printf("  %s:%ld", unit_name(k), t->over_by[k]);
+    if( t->over )
+        printf("  (worst %.1f ms, %s)", t->longest_ms, unit_name(t->longest_unit));
+    printf("\n");
+}
+
+static double const g_hz[] = { 60, 120, 144 };
+static double const g_slow[] = { 1, 4, 8 };
+
+/* Its own work alone fills the most of these frames: 4.8 ms of 8.3 or 6.9, and
+ * the call that makes a GPU buffer is 0.3 more. */
+static bool
+hopeless(
+    double hz,
+    double slow)
+{
+    return slow > 4 && hz > 60;
+}
+
+static long
+scenarios(
+    int seeds,
+    bool say)
+{
+    long over = 0;
+    for( int w = 0; w < 2; w++ )
+        for( int h = 0; h < 3; h++ )
+            for( int m = 0; m < 3; m++ )
+                for( int s = 0; s < SCENARIOS; s++ )
+                {
+                    struct Totals* t;
+                    if( !say && hopeless(g_hz[h], g_slow[m]) )
+                        continue;
+                    t = runs(setup_of(g_hz[h], g_slow[m], w, s), seeds);
+                    over += hopeless(g_hz[h], g_slow[m]) ? 0 : t->over;
+                    if( !say && t->over == 0 )
+                        continue;
+                    printf("%-6s %3.0f Hz %1.0fx %-9s ", w ? "worker" : "inline", g_hz[h],
+                        g_slow[m], g_scenario[s]);
+                    print(t);
+                }
+    return over;
+}
+
+static void
+parts(int seeds)
+{
+    uint32_t const kb[] = { 64, 128, 256, 512, 1024 };
+    printf("\nPART SIZE (worker, dense, no bake: the call alone)\n");
+    for( int h = 0; h < 3; h++ )
+        for( int m = 0; m < 3; m++ )
+            for( int k = 0; k < 5; k++ )
+            {
+                struct Setup s = setup_of(g_hz[h], g_slow[m], true, TELEPORT);
+                s.part_bytes = kb[k] * 1024;
+                printf("%3.0f Hz %1.0fx %4u KB ", g_hz[h], g_slow[m], kb[k]);
+                print(runs(s, seeds));
+            }
+}
+
+static void
+ahead(int seeds)
+{
+    int const mb[] = { 0, 4, 8, 16, 32, 64 };
+    int const making[] = { 4, 9, 18, 36, 80 };
+    printf("\nAHEAD (teleport, 60 Hz)\n");
+    for( int w = 0; w < 2; w++ )
+        for( int m = 0; m < 3; m++ )
+        {
+            for( int k = 0; k < 6; k++ )
+            {
+                struct Setup s = setup_of(60, g_slow[m], w, TELEPORT);
+                s.ahead_bytes = (uint64_t)mb[k] << 20;
+                printf("%-6s %1.0fx %2d MB, 36 making ", w ? "worker" : "inline", g_slow[m], mb[k]);
+                print(runs(s, seeds));
+            }
+            for( int k = 0; k < 5; k++ )
+            {
+                struct Setup s = setup_of(60, g_slow[m], w, TELEPORT);
+                s.making_max = making[k];
+                printf("%-6s %1.0fx 16 MB, %2d making ", w ? "worker" : "inline", g_slow[m],
+                    making[k]);
+                print(runs(s, seeds));
+            }
+        }
+}
+
+static void
+packets(int seeds)
+{
+    int const held[] = { 0, 20, 50, 100, 200 };
+    printf("\nHELD PACKETS (teleport, worker), in the commit or after it\n");
+    for( int in = 0; in < 2; in++ )
+        for( int m = 0; m < 3; m++ )
+            for( int k = 0; k < 5; k++ )
+            {
+                struct Setup s = setup_of(60, g_slow[m], true, TELEPORT);
+                s.held_packets = held[k];
+                s.packets_in_commit = in;
+                printf("%-6s %1.0fx %3d ", in ? "inside" : "after", g_slow[m], held[k]);
+                print(runs(s, seeds));
+            }
+}
+
+static void
+starved(int seeds)
+{
+    printf("\nNOTHING LEFT in any frame (own work 99 to 107 %% of it)\n");
+    for( int w = 0; w < 2; w++ )
+        for( int h = 0; h < 3; h++ )
+            for( int m = 0; m < 3; m++ )
+            {
+                struct Setup s = setup_of(g_hz[h], g_slow[m], w, TELEPORT);
+                s.full = true;
+                printf("%-6s %3.0f Hz %1.0fx ", w ? "worker" : "inline", g_hz[h], g_slow[m]);
+                print(runs(s, seeds));
+            }
+}
+
+/* What such a machine is better given: every second refresh. */
+static void
+halved(int seeds)
+{
+    printf("\nEIGHT TIMES SLOWER, at the display's rate and at half of it (teleport)\n");
+    for( int w = 0; w < 2; w++ )
+        for( int h = 1; h < 3; h++ )
+            for( int half = 0; half < 2; half++ )
+            {
+                double const hz = half ? g_hz[h] / 2 : g_hz[h];
+                printf("%-6s %3.0f Hz ", w ? "worker" : "inline", hz);
+                print(runs(setup_of(hz, 8, w, TELEPORT), seeds));
+            }
+}
+
+static void
+makers(int seeds)
+{
+    double const step[] = { 50, 100, 250, 500, 1000 };
+    printf("\nA MAKER'S STEP, on this thread (teleport), us on the 1x machine\n");
+    for( int h = 0; h < 3; h++ )
+        for( int m = 0; m < 3; m++ )
+            for( int k = 0; k < 5; k++ )
+            {
+                struct Setup s = setup_of(g_hz[h], g_slow[m], false, TELEPORT);
+                s.maker_step_us = step[k];
+                printf("%3.0f Hz %1.0fx %4.0f us ", g_hz[h], g_slow[m], step[k]);
+                print(runs(s, seeds));
+            }
+}
+
+int
+main(
+    int argc,
+    char** argv)
+{
+    char const* const what = argc > 1 ? argv[1] : "gate";
+    int const seeds = argc > 2 ? atoi(argv[2]) : 20;
+    bool const all = strcmp(what, "all") == 0;
+    long over = 0;
+
+    assert(seeds > 0 && seeds <= RUNS_MAX);
+    if( all || strcmp(what, "gate") == 0 || strcmp(what, "scenarios") == 0 )
+        over = scenarios(seeds, strcmp(what, "gate") != 0);
+    if( all || strcmp(what, "parts") == 0 )
+        parts(seeds);
+    if( all || strcmp(what, "ahead") == 0 )
+        ahead(seeds);
+    if( all || strcmp(what, "packets") == 0 )
+        packets(seeds);
+    if( all || strcmp(what, "starved") == 0 )
+        starved(seeds);
+    if( all || strcmp(what, "halved") == 0 )
+        halved(seeds);
+    if( all || strcmp(what, "makers") == 0 )
+        makers(seeds);
+    printf("worldstream_sim %s: %d seeds, %ld frames over the period\n", what, seeds, over);
+    return strcmp(what, "gate") == 0 && over > 0;
+}

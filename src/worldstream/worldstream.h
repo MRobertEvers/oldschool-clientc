@@ -81,12 +81,17 @@
 /* The largest window, in zones along an edge. */
 #define WORLD_STREAM_SIDE_MAX 32
 
-/* The largest unit of each sort: a caller that reports a larger part, or asks
- * for one, trips an assert. */
+/* The largest unit of each sort: a caller that reports a larger part trips an
+ * assert. A part of 128 KB is the largest that still fits eight times over in
+ * what a frame has left on a machine four times slower at 144 Hz, or eight times
+ * at 60 (test/worldstream_sim.c parts): 256 KB is a little sooner whole on a
+ * fast one, and takes much longer there. */
 #ifndef WORLD_STREAM_PART_BYTES
-#define WORLD_STREAM_PART_BYTES (256u * 1024u)
+#define WORLD_STREAM_PART_BYTES (128u * 1024u)
 #endif
+#ifndef WORLD_STREAM_PART_VERTICES
 #define WORLD_STREAM_PART_VERTICES 65536u
+#endif
 #define WORLD_STREAM_LAND_UNITS 64u
 #define WORLD_STREAM_REGION_UNITS 1024u
 #define WORLD_STREAM_BAKE_VERTICES 8192u

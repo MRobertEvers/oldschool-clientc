@@ -7298,6 +7298,40 @@ check-ledger-module: $(OBJ_DIR)
 		&& echo "check-ledger-module: PASS (src/ledger builds and links alone and holds no state)" \
 		|| (echo "check-ledger-module: FAIL (the module has data of its own)" && exit 1)
 
+# The world stream (src/worldstream): its rules over random events; the module
+# copied out with the ledger alone, so that what it includes and links is libc
+# and those two; and a rebuild on made-up machines, which may cost no frame.
+# SEEDS: of the random test, and of each machine and scenario in the simulation.
+WORLDSTREAM_ALONE = $(OBJ_DIR)/worldstream_alone
+WORLDSTREAM_CC = $(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG
+# The simulation tries larger parts than the module takes.
+WORLDSTREAM_SIM_SRCS = -DWORLD_STREAM_PART_BYTES=1048576u worldstream/test/worldstream_sim.c worldstream/worldstream.c
+.PHONY: test-worldstream test-worldstream-asan check-worldstream-module test-worldstream-sim worldstream-sim
+test-worldstream: $(OBJ_DIR)
+	$(WORLDSTREAM_CC) -o $(OBJ_DIR)/worldstream_test worldstream/test/worldstream_test.c worldstream/worldstream.c
+	./$(OBJ_DIR)/worldstream_test $(or $(SEEDS),2000)
+test-worldstream-asan: $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
+	$(WORLDSTREAM_CC) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
+		-o $(OBJ_DIR)/worldstream_test_asan worldstream/test/worldstream_test.c worldstream/worldstream.c
+	$(TASKWORKER_TSAN_ENV) ./$(OBJ_DIR)/worldstream_test_asan $(or $(SEEDS),300)
+check-worldstream-module: $(OBJ_DIR)
+	@rm -rf $(WORLDSTREAM_ALONE) && mkdir -p $(WORLDSTREAM_ALONE) && cp -R ledger worldstream $(WORLDSTREAM_ALONE)/
+	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I$(WORLDSTREAM_ALONE) -c \
+		-o $(WORLDSTREAM_ALONE)/worldstream.o $(WORLDSTREAM_ALONE)/worldstream/worldstream.c
+	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I$(WORLDSTREAM_ALONE) -o $(WORLDSTREAM_ALONE)/worldstream_test \
+		$(WORLDSTREAM_ALONE)/worldstream/test/worldstream_test.c $(WORLDSTREAM_ALONE)/worldstream.o
+	./$(WORLDSTREAM_ALONE)/worldstream_test 300
+	@! nm $(WORLDSTREAM_ALONE)/worldstream.o | grep -E ' [BbDdCS] ' \
+		&& ! nm -u $(WORLDSTREAM_ALONE)/worldstream.o | grep -vE '^ *U? *_*(assert|mem|stack_chk|qsort)' | grep . \
+		&& echo "check-worldstream-module: PASS (builds and links with the ledger alone, holds no state, calls only assert, memcpy, memset and qsort)" \
+		|| (echo "check-worldstream-module: FAIL (data of its own, or a call it may not make)" && exit 1)
+test-worldstream-sim: $(OBJ_DIR)
+	$(WORLDSTREAM_CC) -o $(OBJ_DIR)/worldstream_sim $(WORLDSTREAM_SIM_SRCS) -lm
+	./$(OBJ_DIR)/worldstream_sim gate $(or $(SEEDS),20)
+worldstream-sim: $(OBJ_DIR)
+	$(WORLDSTREAM_CC) -o $(OBJ_DIR)/worldstream_sim $(WORLDSTREAM_SIM_SRCS) -lm
+	./$(OBJ_DIR)/worldstream_sim all $(or $(SEEDS),20)
+
 # The ledger on made-up frames, beside what it replaced (ledger_sim.c).
 .PHONY: ledger-sim
 ledger-sim: $(OBJ_DIR)

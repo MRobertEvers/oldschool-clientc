@@ -491,12 +491,12 @@ test_work_that_can_be_cut(void)
     CHECK(done * 40 > PERIOD / 2, "most of the frame is used: %u", done);
     CHECK(clock.us < begin + PERIOD, "and it ends in time");
     CHECK(last < 16, "the units get smaller towards its end: %u", last);
-    /* Any one unit that takes four times as long still ends in it. */
+    /* Any one unit that takes several times as long still ends in it. */
     for( int odd = 0; odd < 12; odd++ )
     {
         begin = clock.us;
-        (void)cut_frame(&l, &clock, 1000, 40, odd, 4, &last);
-        CHECK(clock.us <= begin + PERIOD, "unit %d four times as long: %d us over", odd,
+        (void)cut_frame(&l, &clock, 1000, 40, odd, 6, &last);
+        CHECK(clock.us <= begin + PERIOD, "unit %d six times as long: %d us over", odd,
             (int)(clock.us - begin - PERIOD));
     }
     /* No room: an on-time frame gives nothing, a late one the floor. */
@@ -543,6 +543,14 @@ test_cut_work_counted_and_by_bytes(void)
     CHECK(Ledger_AskUpTo(&l, LEDGER_UPLOAD, 1, 1, 900000) == 1, "a frame's bytes");
     CHECK(Ledger_AskUpTo(&l, LEDGER_UPLOAD, 1, 1, 900000) == 0, "and no more");
     CHECK(Ledger_AskUpTo(&l, LEDGER_LAND, 1, 5, 0) == 1, "of a kind that never ran, the least");
+    Ledger_Done(&l);
+    /* 60 KB a ms: what is sent late in a frame would not be taken in time. */
+    clock.us += PERIOD;
+    Ledger_Open(&l, clock.us, PERIOD);
+    Ledger_Drawn(&l, clock.us + PERIOD);
+    CHECK(Ledger_AskUpTo(&l, LEDGER_UPLOAD, 1, 1, 300000) == 1, "5 ms of the GPU's time");
+    clock.us += 10000;
+    CHECK(Ledger_AskUpTo(&l, LEDGER_UPLOAD, 1, 1, 420000) == 0, "7 ms with 6.7 left");
     Ledger_Done(&l);
     Ledger_SetCounted(&l, true);
     l.kind[LEDGER_LAND].counted_amount = 100;
