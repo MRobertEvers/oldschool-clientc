@@ -42,11 +42,13 @@ CoopFetch_Ask(
     uint64_t key,
     struct CoopFetchKey const* square);
 
-/* The answer, the caller's, or NULL and why. */
+/* The answer, the caller's, or NULL and why. `lend`: it stays on this thread,
+ * and may hold what the executor read as it is. */
 struct CoopParcel*
 CoopFetch_Take(
     struct ToriRS_IOBatch* io,
     uint64_t key,
+    int lend,
     enum CoopStatus* status);
 
 #endif

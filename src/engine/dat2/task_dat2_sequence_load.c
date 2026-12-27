@@ -100,7 +100,7 @@ Task_Dat2SequenceLoad_Run(
      * same group pays the split once instead of once per id -- which for the
      * OSRS layout (every sequence in one group) was a malloc per sequence in
      * the cache, per lookup. */
-    DAT2_GROUP_AWAIT(&self->pt, io, 0, ((struct Dat2BuildCache*)self->provider)->group_cache, self->group_table,
+    DAT2_GROUP_AWAIT(&self->task, &self->pt, io, (struct Dat2BuildCache*)self->provider, self->group_table,
         self->group_id, self->group);
     if( !start_decode(self) )
     {

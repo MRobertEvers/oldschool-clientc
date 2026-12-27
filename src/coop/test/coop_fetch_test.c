@@ -53,7 +53,8 @@ same(
     }
     CoopFetch_Ask(lane->io, key, &square);
     process(lane);
-    parcel = CoopFetch_Take(lane->io, key, &status);
+    /* Every other one is lent, not copied. */
+    parcel = CoopFetch_Take(lane->io, key, (int)(key & 1u), &status);
     if( CoopFetch_NeedsKey(key) && square.known )
         ToriRS_IO_QueueCacheKeyed(lane->io, 0, 0, CoopArchiveBytes_KeyTable(key), CoopArchiveBytes_KeyArchive(key),
             TORIRS_IO_CACHE_DAT2, square.words);

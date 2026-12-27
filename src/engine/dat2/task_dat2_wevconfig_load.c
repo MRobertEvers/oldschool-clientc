@@ -4,6 +4,7 @@
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "world/wev.h"
 
 #include "asyncio.h"
@@ -38,6 +39,7 @@ struct Task_Dat2WevConfigLoad
     struct WevConfigTable* table;
     /* The configs reference table's load, while this waits on it. */
     int ref_join;
+    struct StoreRead read;
 };
 
 static int
@@ -79,10 +81,9 @@ Task_Dat2WevConfigLoad_Run(
             RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY) )
         PT_EXIT(&task->pt);
 
-    RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY);
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
     {
         /* Listed but unreadable. The table stays empty and WORLDENTITY_INFO

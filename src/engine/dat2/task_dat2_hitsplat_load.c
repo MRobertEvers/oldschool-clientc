@@ -3,6 +3,7 @@
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "game/rs_hitsplat.h"
 #include "world/entity_pathing.h"
 
@@ -37,6 +38,7 @@ struct Task_Dat2HitsplatLoad
     struct RS_Hitsplats* hitsplats;
     /* Siblings still running from the fan-out below. */
     int pending;
+    struct StoreRead read;
 };
 
 static int
@@ -58,10 +60,9 @@ Task_Dat2HitsplatLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_HITSPLAT);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_HITSPLAT);
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_HITSPLAT));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
     {
         /* Pre-OldSchool caches keep hitmarks in a named sprite archive instead,

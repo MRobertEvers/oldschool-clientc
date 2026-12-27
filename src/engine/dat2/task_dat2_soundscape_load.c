@@ -3,6 +3,7 @@
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "game/rs_soundscape.h"
 
 #include "asyncio.h"
@@ -37,6 +38,7 @@ struct Task_Dat2SoundscapeLoad
     /* Must outlive the PT_YIELD in the preload walk below. */
     int preload_index;
     int preload_sub;
+    struct StoreRead read;
 };
 
 /** Copy one decoded record into the game-side mirror, applying the caps. */
@@ -83,10 +85,9 @@ Task_Dat2SoundscapeLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE);
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
         PT_EXIT(&task->pt); /* pre-231 cache: absent is normal */
 

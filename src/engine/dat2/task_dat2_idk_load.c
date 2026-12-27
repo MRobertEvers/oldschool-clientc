@@ -2,6 +2,7 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "engine/torirs_idk_from_rscache.h"
 
 #include "asyncio.h"
@@ -19,6 +20,7 @@ struct Task_Dat2IdkLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int idk_id;
+    struct StoreRead read;
 };
 
 static int
@@ -37,10 +39,9 @@ Task_Dat2IdkLoad_Run(
      * load entirely instead of re-decompressing it per id. */
     if( !task->bc->identkits_whole && !dat2_buildcache_identkit_get(task->bc, task->idk_id) )
     {
-        RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT);
-        PT_YIELD(&task->pt);
-
-        archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT);
+        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT));
+        archive = StoreRead_KeepDat2(&task->read);
         if( !archive )
         {
             TORIRS_ERR("Failed to decode dat2 identkit config group for idk %d\n", task->idk_id);
@@ -128,6 +129,7 @@ struct Task_Dat2IdkTableLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
 };
 
 static int
@@ -142,10 +144,9 @@ Task_Dat2IdkTableLoad_Run(
 
     if( !task->bc->identkits_whole )
     {
-        RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT);
-        PT_YIELD(&task->pt);
-
-        archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT);
+        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT));
+        archive = StoreRead_KeepDat2(&task->read);
         if( !archive )
         {
             TORIRS_ERR("Failed to decode dat2 identkit config group for the kit table\n");

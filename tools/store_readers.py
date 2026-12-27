@@ -12,11 +12,10 @@ import os
 import re
 import sys
 
-READ = re.compile(r"\b(ToriRS_IO_QueueCache\w*|RSCache_IO_\w+Load)\s*\(|\bDAT2_GROUP_AWAIT\s*\(")
+READ = re.compile(r"\b(ToriRS_IO_QueueCache\w*|RSCache_IO_\w+Load)\s*\(")
 
-RECORD = "config records: 1-4 us each, out of a group that is kept here as the executor read it, not copied (locs: 5 MB)"
 GATHER = "many archives in one answer, at boot, for a table that stays"
-TABLE = "a reference table: read once a session"
+TABLE = "a reference table, read once a session, or a prefetch of what it lists"
 WORLD = "the world load's path (its gather, here and on the worker)"
 # What the listed files read, and why it is not the store that reads it.
 ROWS = {
@@ -25,44 +24,20 @@ ROWS = {
     "engine/dat2/task_dat2_cfgstore_gather.c": GATHER,
     "engine/dat2/task_dat2_resident_load.c": GATHER,
     "engine/dat2/task_dat2_preload.c": "boot: puts groups in the platform's own store and takes no bytes",
-    "engine/dat2/task_dat2_config_warm.c": "boot: the config groups, split and kept on this thread",
-    "engine/dat2/task_dat2_group_touch.c": RECORD,
+    "engine/dat2/task_dat2_config_warm.c": "boot: config groups the executor may decompress on the worker thread, behind the loading bar",
     "engine/dat2/task_dat2_map_load.c": WORLD,
     "engine/dat2/task_dat2_ref_table_load.c": TABLE,
+    "engine/dat2/task_dat2_varbit_load.c": TABLE,
+    "engine/dat2/task_dat2_varp_load.c": TABLE,
     "engine/dat2/task_dat2_clientscript_table_load.c": TABLE,
     "engine/dat2/task_dat2_model_facts.c": TABLE,
     "engine/dat2/task_dat2_sprite_load.c": TABLE,
     "engine/dat2/task_dat2_component_pack_load.c": TABLE,
     "engine/dat2/task_dat2_title_panel_load.c": TABLE,
     "engine/dat2/task_dat2_worldmap_load.c": TABLE,
-    "engine/dat2/task_dat2_sequence_load.c": RECORD,
-    "engine/dat2/task_dat2_dbindex_load.c": RECORD,
-    "engine/dat2/task_dat2_dbrow_load.c": RECORD,
-    "engine/dat2/task_dat2_dbtable_load.c": RECORD,
-    "engine/dat2/task_dat2_defaults_sprite_load.c": RECORD,
-    "engine/dat2/task_dat2_enum_load.c": RECORD,
-    "engine/dat2/task_dat2_flotype_load.c": RECORD,
-    "engine/dat2/task_dat2_grouptype_load.c": RECORD,
-    "engine/dat2/task_dat2_healthbar_load.c": RECORD,
-    "engine/dat2/task_dat2_hitsplat_load.c": RECORD,
-    "engine/dat2/task_dat2_idk_load.c": RECORD,
-    "engine/dat2/task_dat2_invtype_load.c": RECORD,
-    "engine/dat2/task_dat2_loc_load.c": RECORD,
-    "engine/dat2/task_dat2_mapelement_load.c": RECORD,
-    "engine/dat2/task_dat2_npc_load.c": RECORD,
-    "engine/dat2/task_dat2_obj_load.c": RECORD,
-    "engine/dat2/task_dat2_param_load.c": RECORD,
-    "engine/dat2/task_dat2_soundscape_load.c": RECORD,
-    "engine/dat2/task_dat2_spotanim_load.c": RECORD,
-    "engine/dat2/task_dat2_struct_load.c": RECORD,
-    "engine/dat2/task_dat2_underlay_load.c": RECORD,
-    "engine/dat2/task_dat2_varbit_load.c": RECORD,
-    "engine/dat2/task_dat2_varclantype_load.c": RECORD,
-    "engine/dat2/task_dat2_varp_load.c": RECORD,
-    "engine/dat2/task_dat2_wevconfig_load.c": RECORD,
 }
 # The declarations themselves.
-DECLARE = {"asyncio.h", "cache/rscache_io.h", "engine/dat2/dat2_group_await.h"}
+DECLARE = {"asyncio.h", "cache/rscache_io.h"}
 
 
 def main():

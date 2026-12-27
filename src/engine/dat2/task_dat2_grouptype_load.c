@@ -3,6 +3,7 @@
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 
 #include "asyncio.h"
 #include "cache/rscache_io.h"
@@ -133,6 +134,7 @@ struct Task_Dat2GroupTypeLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
 };
 
 static int
@@ -147,10 +149,9 @@ Task_Dat2GroupTypeLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_GROUP);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_GROUP);
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_GROUP));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
         PT_EXIT(&task->pt);
 

@@ -37,7 +37,7 @@ Task_Dat2MapElementLoad_Run(
     PT_BEGIN(&task->pt);
 
     DAT2_GROUP_AWAIT(
-        &task->pt, io, 0, task->bc->group_cache, RSCACHE_DAT2_TABLE_CONFIGS,
+        &task->task, &task->pt, io, task->bc, RSCACHE_DAT2_TABLE_CONFIGS,
         RSCACHE_DAT2_CONFIG_KIND_AREA, task->group);
 
     if( !task->group )

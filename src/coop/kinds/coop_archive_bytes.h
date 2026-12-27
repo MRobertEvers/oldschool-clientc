@@ -110,7 +110,10 @@ struct CoopArchiveBytes
     int32_t revision;
     /* COOP_OK, or why there is nothing. */
     int32_t status;
-    int32_t reserved;
+    /* 1: the archive itself is what the parcel is lent, and `data` and
+     * `file_ids` are nothing: CoopArchiveBytes_Data and _Archive read both
+     * kinds. */
+    int32_t is_lent;
 };
 
 /* The answer that is `archive`, which stays the caller's. */
@@ -120,32 +123,25 @@ CoopArchiveBytes_New(struct RSCache_Dat2DiskArchive const* archive);
 struct CoopParcel*
 CoopArchiveBytes_NewDat1(struct RSCache_Dat1DiskArchive const* archive);
 
+/* The same without a copy: it takes `archive`, and stays on this thread. */
+struct CoopParcel*
+CoopArchiveBytes_Lend(struct RSCache_Dat2DiskArchive* archive);
+
+struct CoopParcel*
+CoopArchiveBytes_LendDat1(struct RSCache_Dat1DiskArchive* archive);
+
 /* An answer that has no bytes. */
 struct CoopParcel*
 CoopArchiveBytes_NewNothing(enum CoopStatus status);
 
 /* The bytes, for a decoder that takes a `char*` and only reads. */
-static inline char*
-CoopArchiveBytes_Data(struct CoopParcel const* answer)
-{
-    return (char*)COOP_PARCEL_READ_AT(answer, COOP_PARCEL_READ_ROOT(answer, struct CoopArchiveBytes)->data, char);
-}
+char*
+CoopArchiveBytes_Data(struct CoopParcel const* answer);
 
 /* `answer` as the archive a decoder takes, which only reads it: it borrows. */
-static inline struct RSCache_Dat2DiskArchive
+struct RSCache_Dat2DiskArchive
 CoopArchiveBytes_Archive(
     struct CoopParcel const* answer,
-    uint64_t key)
-{
-    struct CoopArchiveBytes const* const head = COOP_PARCEL_READ_ROOT(answer, struct CoopArchiveBytes);
-
-    return (struct RSCache_Dat2DiskArchive){ .data = CoopArchiveBytes_Data(answer),
-        .data_size = head->size,
-        .archive_id = CoopArchiveBytes_KeyArchive(key),
-        .table_id = CoopArchiveBytes_KeyTable(key),
-        .revision = head->revision,
-        .file_count = head->file_count,
-        .file_ids = head->file_ids ? (int*)COOP_PARCEL_READ_AT(answer, head->file_ids, int) : NULL };
-}
+    uint64_t key);
 
 #endif

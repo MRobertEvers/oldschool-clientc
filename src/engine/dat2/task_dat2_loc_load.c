@@ -4,6 +4,7 @@
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_await.h"
+#include "engine/store_read.h"
 #include "engine/torirs_location_from_rscache.h"
 
 #include "asyncio.h"
@@ -26,6 +27,7 @@ struct Task_Dat2LocLoad
     struct Dat2Group const* group;
     int group_table;
     int group_id;
+    struct StoreRead read;
 };
 
 static int
@@ -86,10 +88,10 @@ Task_Dat2LocLoad_Run(
         TASK_YIELD_BEFORE(&task->task, &task->pt, io, LEDGER_CONFIG, 1);
         if( !Dat2GroupCache_Splitting(task->bc->group_cache, task->group_table, task->group_id) )
         {
-            ToriRS_IO_QueueCache(io, 0, 0, task->group_table, task->group_id, TORIRS_IO_CACHE_DAT2);
-            PT_YIELD(&task->pt);
+            STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+                CoopArchiveBytes_Key(task->group_table, task->group_id));
             {
-                struct RSCache_Dat2DiskArchive* archive = Dat2Group_TakeArchive(io, 0);
+                struct RSCache_Dat2DiskArchive* archive = StoreRead_KeepDat2(&task->read);
 
                 if( !archive )
                     break;

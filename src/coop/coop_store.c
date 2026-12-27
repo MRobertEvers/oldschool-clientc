@@ -136,6 +136,19 @@ CoopStore_NextRead(
     return 1;
 }
 
+int
+CoopStore_OnlyHere(
+    struct CoopStore const* store,
+    uint64_t key)
+{
+    struct CoopAsked const* asked;
+
+    assert(store);
+    asked = CoopIdMap_Get(&store->asked, key);
+    assert(asked);
+    return asked->loops == 1u;
+}
+
 void
 CoopStore_Arrive(
     struct CoopStore* store,

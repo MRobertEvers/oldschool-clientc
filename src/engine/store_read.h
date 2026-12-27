@@ -43,6 +43,12 @@ CreateTask_StoreRead(
 struct RSCache_Dat2DiskArchive*
 StoreRead_Dat2(struct StoreRead* read);
 
+/* The same as an archive of the caller's (RSCache_Dat2DiskArchiveFree), which it
+ * may keep and share (RSCache_Dat2DiskArchiveRetain) but not write: `read` ends.
+ * What the executor read is not copied. */
+struct RSCache_Dat2DiskArchive*
+StoreRead_KeepDat2(struct StoreRead* read);
+
 /* The archive as the named files in it (a "jagfile"), the caller's; NULL as
  * above, or it is none. */
 struct RSCache_FileListDat*

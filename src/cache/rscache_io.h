@@ -141,88 +141,6 @@ RSCache_IO_Dat1MapSceneryDecode(
     return locs;
 }
 
-/*
- * Load a record group by table and group id, rather than by config kind.
- *
- * The RS2 (643) branch promotes loc, npc, obj, seq and spotanim out of the config table
- * into their own tables, sharded into groups — so a record is addressed by
- * (table, id >> shift) with the record at file (id & mask). See
- * RSCache_RecordAddressFor, which supplies all three. OSRS keeps them as one config
- * group, which is the `group_shift == 0` case and still goes through
- * RSCache_IO_Dat2ConfigGroupLoad.
- */
-static inline void
-RSCache_IO_Dat2RecordGroupLoad(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int table_id,
-    int group_id)
-{
-    assert(io);
-    assert(ToriRS_IO_TaskSlot(io, slot_id)->kind == TORIRS_IOK_NONE);
-    ToriRS_IO_QueueCache(io, slot_id, 0, table_id, group_id, TORIRS_IO_CACHE_DAT2);
-}
-
-static inline struct RSCache_Dat2DiskArchive*
-RSCache_IO_Dat2RecordGroupDecode(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int table_id)
-{
-    assert(io);
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
-    assert(item->kind == TORIRS_IOK_CACHE);
-    assert(item->u.cache.table_id == table_id);
-    (void)table_id; /* assert-only: the OPT=1 lane compiles with -DNDEBUG */
-
-    struct RSCache_Dat2DiskArchive* archive = item->data;
-    item->data = NULL;
-    item->data_size = 0;
-    ToriRS_IO_ClearItem(item);
-    return archive;
-}
-
-static inline void
-RSCache_IO_Dat2ConfigGroupLoad(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int config_kind)
-{
-    assert(io);
-    assert(ToriRS_IO_TaskSlot(io, slot_id)->kind == TORIRS_IOK_NONE);
-    ToriRS_IO_QueueCache(
-        io, slot_id, 0, RSCACHE_DAT2_TABLE_CONFIGS, config_kind, TORIRS_IO_CACHE_DAT2);
-}
-
-static inline struct RSCache_Dat2DiskArchive*
-RSCache_IO_Dat2ConfigGroupDecode(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int expected_config_kind)
-{
-    assert(io);
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
-    assert(item->kind == TORIRS_IOK_CACHE);
-    assert(item->u.cache.table_id == RSCACHE_DAT2_TABLE_CONFIGS);
-    assert(item->u.cache.archive_id == expected_config_kind);
-    (void)expected_config_kind; /* assert-only: the OPT=1 lane compiles with -DNDEBUG */
-    assert(item->u.cache.flags == TORIRS_IO_CACHE_DAT2);
-
-    archive = item->data;
-    item->data = NULL;
-    item->data_size = 0;
-    ToriRS_IO_ClearItem(item);
-
-    /* Archive absent from this cache (e.g. a live server references an id our
-     * local dat2 does not carry): the disk layer logged the miss and left data
-     * NULL. Fail gracefully — callers already handle a NULL decode — rather than
-     * assert and abort the client. */
-    if( archive == NULL )
-        return NULL;
-    return archive;
-}
-
 static inline void
 RSCache_IO_Dat2ReferenceTableLoad(
     struct ToriRS_IOBatch* io,
@@ -273,44 +191,6 @@ RSCache_IO_Dat2MapArchiveDecode(
     struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
     assert(item->kind == TORIRS_IOK_CACHE);
     assert(item->u.cache.table_id == RSCACHE_DAT2_TABLE_MAPS);
-    assert(item->u.cache.flags == TORIRS_IO_CACHE_DAT2);
-
-    archive = item->data;
-    if( !archive )
-    {
-        ToriRS_IO_ClearItem(item);
-        return NULL;
-    }
-    item->data = NULL;
-    item->data_size = 0;
-    ToriRS_IO_ClearItem(item);
-    return archive;
-}
-
-/* DBTABLEINDEX (cache table 21): one archive per table id, each holding the
- * table's index files (master + one per column). */
-static inline void
-RSCache_IO_Dat2DbTableIndexLoad(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int table_id)
-{
-    assert(io);
-    assert(ToriRS_IO_TaskSlot(io, slot_id)->kind == TORIRS_IOK_NONE);
-    ToriRS_IO_QueueCache(
-        io, slot_id, 0, RSCACHE_DAT2_TABLE_DBTABLE_INDEX, table_id, TORIRS_IO_CACHE_DAT2);
-}
-
-static inline struct RSCache_Dat2DiskArchive*
-RSCache_IO_Dat2DbTableIndexDecode(
-    struct ToriRS_IOBatch* io,
-    int slot_id)
-{
-    assert(io);
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
-    assert(item->kind == TORIRS_IOK_CACHE);
-    assert(item->u.cache.table_id == RSCACHE_DAT2_TABLE_DBTABLE_INDEX);
     assert(item->u.cache.flags == TORIRS_IO_CACHE_DAT2);
 
     archive = item->data;

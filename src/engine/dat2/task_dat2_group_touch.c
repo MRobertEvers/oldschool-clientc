@@ -3,6 +3,7 @@
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 
 #include "asyncio.h"
 #include "cache/rscache_io.h"
@@ -28,6 +29,7 @@ struct Task_Dat2GroupTouch
     struct Dat2BuildCache* bc;
     int table_id;
     int group_id;
+    struct StoreRead read;
 };
 
 static int
@@ -40,14 +42,13 @@ Task_Dat2GroupTouch_Run(
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat2RecordGroupLoad(io, 0, task->table_id, task->group_id);
-    PT_YIELD(&task->pt);
-
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(task->table_id, task->group_id));
     /* A group the cache does not hold decodes to NULL, which is not an error
      * here: the reference table listed it and the server has no reply for
      * "no such group", so the producer answered with nothing. Nothing to keep
      * either way. */
-    archive = RSCache_IO_Dat2RecordGroupDecode(io, 0, task->table_id);
+    archive = StoreRead_KeepDat2(&task->read);
     if( archive )
         RSCache_Dat2DiskArchiveFree(archive);
 

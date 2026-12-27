@@ -46,7 +46,7 @@ Task_Dat2StructLoad_Run(
         task->group_id = RSCACHE_DAT2_CONFIG_KIND_STRUCT;
 
     DAT2_GROUP_AWAIT(
-        &task->pt, io, 0, task->bc->group_cache, RSCACHE_DAT2_TABLE_CONFIGS,
+        &task->task, &task->pt, io, task->bc, RSCACHE_DAT2_TABLE_CONFIGS,
         task->group_id, task->group);
 
     if( !task->group )

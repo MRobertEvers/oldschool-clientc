@@ -2,6 +2,7 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "engine/torirs_flotype_from_rscache.h"
 
 #include "asyncio.h"
@@ -19,6 +20,7 @@ struct Task_Dat2UnderlayLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int underlay_id;
+    struct StoreRead read;
 };
 
 static int
@@ -37,10 +39,9 @@ Task_Dat2UnderlayLoad_Run(
      * load entirely instead of re-decompressing it per id. */
     if( !dat2_buildcache_underlay_get(task->bc, task->underlay_id) )
     {
-        RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_UNDERLAY);
-        PT_YIELD(&task->pt);
-
-        archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_UNDERLAY);
+        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_UNDERLAY));
+        archive = StoreRead_KeepDat2(&task->read);
         if( !archive )
         {
             TORIRS_ERR("Failed to decode dat2 underlay config group for underlay %d\n",

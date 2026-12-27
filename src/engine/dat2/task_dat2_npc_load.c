@@ -2,6 +2,7 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "engine/torirs_npctype_from_rscache.h"
 
 #include "asyncio.h"
@@ -34,6 +35,7 @@ struct Task_Dat2NpcLoad
      * convert, which deep-copies every array and string it keeps, so nothing
      * outlives us by pointing into this. */
     struct RSCache_Dat2ConfigNpc* npc;
+    struct StoreRead read;
 };
 
 static void
@@ -108,11 +110,7 @@ Task_Dat2NpcLoad_Run(
      * by the task that had just filled it.
      */
     DAT2_GROUP_AWAIT(
-        &task->pt,
-        io,
-        0,
-        task->bc->group_cache,
-        task->group_table,
+        &task->task, &task->pt, io, task->bc, task->group_table,
         task->group_id,
         task->group);
 
@@ -152,9 +150,9 @@ Task_Dat2NpcLoad_Run(
     /* RS2: resolve BasType idle/walk into the npc anim fields before convert. */
     if( task->bas_type_id >= 0 && !dat2_buildcache_bas_get(task->bc, task->bas_type_id) )
     {
-        RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_BAS);
-        PT_YIELD(&task->pt);
-        archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_BAS);
+        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_BAS));
+        archive = StoreRead_KeepDat2(&task->read);
         if( !archive )
         {
             TORIRS_ERR("Failed to decode dat2 bas group for npc %d bas %d\n",

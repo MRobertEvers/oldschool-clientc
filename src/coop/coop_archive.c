@@ -18,7 +18,9 @@ CoopArchive_Init(
 static size_t
 entry_bytes(struct CoopArchiveEntry const* entry)
 {
-    return entry->parcel ? entry->parcel->size + entry->kept.bytes : 0u;
+    if( !entry->parcel )
+        return 0u;
+    return entry->parcel->size + (size_t)entry->parcel->lent.bytes + entry->kept.bytes;
 }
 
 static void

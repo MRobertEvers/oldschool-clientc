@@ -48,7 +48,24 @@ CoopParcel_New(struct CoopLayout const* layout)
     memset((char*)parcel + size - 8u, 0, 8u);
     parcel->size = size;
     parcel->holders = 1u;
+    parcel->lent = (struct CoopLent){ 0 };
     return parcel;
+}
+
+void
+CoopParcel_Lend(
+    struct CoopParcel* parcel,
+    void* memory,
+    size_t bytes,
+    void (*free)(void* memory))
+{
+    assert(parcel);
+    assert(memory);
+    assert(free);
+    assert(!parcel->lent.free);
+    parcel->lent.memory = memory;
+    parcel->lent.free = free;
+    parcel->lent.bytes = bytes;
 }
 
 void
@@ -78,6 +95,7 @@ CoopParcel_Copy(struct CoopParcel const* parcel)
     struct CoopParcel* copy;
 
     assert(parcel);
+    assert(!parcel->lent.free);
     layout.size = parcel->size;
     copy = CoopParcel_New(&layout);
     memcpy(copy + 1, parcel + 1, parcel->size - sizeof(*parcel));
@@ -101,6 +119,8 @@ CoopParcel_Free(struct CoopParcel* parcel)
     assert(parcel->holders > 0u);
     if( --parcel->holders > 0u )
         return;
+    if( parcel->lent.free )
+        parcel->lent.free(parcel->lent.memory);
     ToriMem_HandoverFree((char*)parcel - COOP_PARCEL_HEADROOM, (size_t)COOP_PARCEL_HEADROOM + parcel->size);
 }
 
@@ -112,6 +132,7 @@ CoopParcel_ToBlock(
     assert(parcel);
     assert(bytes);
     assert(parcel->holders == 1u);
+    assert(!parcel->lent.free);
     *bytes = (size_t)COOP_PARCEL_HEADROOM + parcel->size;
     return (char*)parcel - COOP_PARCEL_HEADROOM;
 }

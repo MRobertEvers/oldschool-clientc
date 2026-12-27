@@ -3,6 +3,7 @@
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "varp/varp_manager.h"
 
 #include "asyncio.h"
@@ -57,6 +58,7 @@ struct Task_Dat2VarpLoad
     int type_count;
     int type_capacity;
     int decoded;
+    struct StoreRead read;
 };
 
 /* Room for one more record. */
@@ -209,10 +211,9 @@ Task_Dat2VarpLoad_Run(
         for( task->group_index = 0; task->group_index < task->ref->id_count;
              task->group_index++ )
         {
-            RSCache_IO_Dat2RecordGroupLoad(
-                io, 0, task->addr.table, task->ref->ids[task->group_index]);
-            PT_YIELD(&task->pt);
-            archive = RSCache_IO_Dat2RecordGroupDecode(io, 0, task->addr.table);
+            STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+                CoopArchiveBytes_Key(task->addr.table, task->ref->ids[task->group_index]));
+            archive = StoreRead_KeepDat2(&task->read);
             if( !archive )
                 continue;
             filelist = RSCache_FileListNewFromDecode(
@@ -233,10 +234,9 @@ Task_Dat2VarpLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER);
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
     {
         /* Not every cache carries the group. Leaving the table NULL keeps the

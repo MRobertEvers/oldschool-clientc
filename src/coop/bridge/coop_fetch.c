@@ -66,9 +66,11 @@ struct CoopParcel*
 CoopFetch_Take(
     struct ToriRS_IOBatch* io,
     uint64_t key,
+    int lend,
     enum CoopStatus* status)
 {
     enum CoopArchiveSpace const space = CoopArchiveBytes_KeySpace(key);
+    int const dat2 = space == COOP_ARCHIVE_DAT2 || space == COOP_ARCHIVE_DAT2_KEYED;
     struct ToriRS_IOItem* item;
     struct CoopParcel* answer = NULL;
     void* archive;
@@ -88,15 +90,13 @@ CoopFetch_Take(
     item->data = NULL;
     item->data_size = 0;
     ToriRS_IO_ClearItem(item);
-    if( space == COOP_ARCHIVE_DAT2 || space == COOP_ARCHIVE_DAT2_KEYED )
-    {
-        if( *status == COOP_OK )
-            answer = CoopArchiveBytes_New(archive);
-        RSCache_Dat2DiskArchiveFree(archive);
-        return answer;
-    }
+    if( *status == COOP_OK && lend )
+        return dat2 ? CoopArchiveBytes_Lend(archive) : CoopArchiveBytes_LendDat1(archive);
     if( *status == COOP_OK )
-        answer = CoopArchiveBytes_NewDat1(archive);
-    RSCache_Dat1DiskArchiveFree(archive);
+        answer = dat2 ? CoopArchiveBytes_New(archive) : CoopArchiveBytes_NewDat1(archive);
+    if( dat2 )
+        RSCache_Dat2DiskArchiveFree(archive);
+    else
+        RSCache_Dat1DiskArchiveFree(archive);
     return answer;
 }

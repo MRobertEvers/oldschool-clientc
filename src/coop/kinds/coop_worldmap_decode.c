@@ -50,6 +50,25 @@ next_file(struct CoopWorldMapDecodeState* state)
     return ++state->file < state->files->file_count ? COOP_STEP_MORE : next_archive(state);
 }
 
+static int
+archive_id(
+    struct CoopSealed const* self,
+    struct CoopWorldMapDecodeState const* state)
+{
+    struct CoopWorldMapDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldMapDecodeIn);
+
+    return state->archive == COMPOSITE ? in->composite_archive : in->texture_archive;
+}
+
+static struct RSCache_Dat2DiskArchive
+archive_in_hand(
+    struct CoopSealed const* self,
+    struct CoopWorldMapDecodeState const* state)
+{
+    return CoopArchiveBytes_Archive(
+        self->answers[0].parcel, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP, archive_id(self, state)));
+}
+
 /* An archive that is absent, lists no files or does not split has none: its
  * half of the map is empty, and the other half still shows. */
 static enum CoopStep
@@ -58,8 +77,8 @@ open_archive(
     struct CoopWorldMapDecodeState* state)
 {
     struct CoopWorldMapDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldMapDecodeIn);
-    int const id = state->archive == COMPOSITE ? in->composite_archive : in->texture_archive;
-    struct CoopArchiveBytes const* bytes;
+    int const id = archive_id(self, state);
+    struct RSCache_Dat2DiskArchive archive;
 
     if( id < 0 )
         return next_archive(state);
@@ -72,10 +91,9 @@ open_archive(
     }
     if( self->answers[0].status != COOP_OK )
         return next_archive(state);
-    bytes = COOP_PARCEL_READ_ROOT(self->answers[0].parcel, struct CoopArchiveBytes);
-    if( bytes->size > 0 && bytes->file_count > 0 && bytes->file_ids != 0u )
-        state->files = RSCache_FileListNewFromDecode(
-            CoopArchiveBytes_Data(self->answers[0].parcel), bytes->size, bytes->file_count);
+    archive = archive_in_hand(self, state);
+    if( archive.data_size > 0 && archive.file_count > 0 && archive.file_ids )
+        state->files = RSCache_FileListNewFromDecode(archive.data, archive.data_size, archive.file_count);
     state->file = 0;
     return state->files && state->files->file_count > 0 ? COOP_STEP_MORE : next_archive(state);
 }
@@ -86,11 +104,8 @@ head_of(
     struct CoopSealed const* self,
     struct CoopWorldMapDecodeState const* state)
 {
-    struct CoopParcel const* const answer = self->answers[0].parcel;
-
     return (struct CoopWorldMapDecodeOut){
-        .area_id = COOP_PARCEL_READ_AT(
-            answer, COOP_PARCEL_READ_ROOT(answer, struct CoopArchiveBytes)->file_ids, int32_t)[state->file],
+        .area_id = archive_in_hand(self, state).file_ids[state->file],
         .overview = state->archive == TEXTURE,
         .file_count = state->files->file_count,
         .file = state->file,

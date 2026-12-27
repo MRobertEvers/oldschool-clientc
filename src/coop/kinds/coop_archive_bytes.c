@@ -59,3 +59,87 @@ CoopArchiveBytes_NewNothing(enum CoopStatus status)
     COOP_PARCEL_ROOT(answer, struct CoopArchiveBytes)->status = (int32_t)status;
     return answer;
 }
+
+static struct CoopParcel*
+new_lent(
+    struct CoopArchiveBytes head,
+    void* archive,
+    void (*free)(void* archive))
+{
+    struct CoopLayout layout = { 0 };
+    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
+    struct CoopParcel* const answer = CoopParcel_New(&layout);
+
+    head.is_lent = 1;
+    CoopParcel_Write(answer, at, &head, sizeof(head));
+    CoopParcel_Lend(answer, archive, (size_t)head.size + (size_t)head.file_count * sizeof(int32_t), free);
+    return answer;
+}
+
+static void
+free_dat2(void* archive)
+{
+    RSCache_Dat2DiskArchiveFree(archive);
+}
+
+static void
+free_dat1(void* archive)
+{
+    RSCache_Dat1DiskArchiveFree(archive);
+}
+
+struct CoopParcel*
+CoopArchiveBytes_Lend(struct RSCache_Dat2DiskArchive* archive)
+{
+    assert(archive);
+    return new_lent((struct CoopArchiveBytes){ .size = archive->data_size,
+                        .file_count = archive->file_count > 0 ? archive->file_count : 0,
+                        .format = RSCACHE_ARCHIVE_FORMAT_DAT2,
+                        .revision = archive->revision },
+        archive, free_dat2);
+}
+
+struct CoopParcel*
+CoopArchiveBytes_LendDat1(struct RSCache_Dat1DiskArchive* archive)
+{
+    assert(archive);
+    return new_lent((struct CoopArchiveBytes){ .size = archive->data_size,
+                        .file_count = archive->file_count > 0 ? archive->file_count : 0,
+                        .format = (int32_t)archive->format,
+                        .revision = archive->revision },
+        archive, free_dat1);
+}
+
+/* ---- reading one ------------------------------------------------------------- */
+
+char*
+CoopArchiveBytes_Data(struct CoopParcel const* answer)
+{
+    struct CoopArchiveBytes const* const head = COOP_PARCEL_READ_ROOT(answer, struct CoopArchiveBytes);
+
+    if( !head->is_lent )
+        return (char*)COOP_PARCEL_READ_AT(answer, head->data, char);
+    if( head->format == RSCACHE_ARCHIVE_FORMAT_DAT2 )
+        return ((struct RSCache_Dat2DiskArchive const*)answer->lent.memory)->data;
+    return ((struct RSCache_Dat1DiskArchive const*)answer->lent.memory)->data;
+}
+
+struct RSCache_Dat2DiskArchive
+CoopArchiveBytes_Archive(
+    struct CoopParcel const* answer,
+    uint64_t key)
+{
+    struct CoopArchiveBytes const* const head = COOP_PARCEL_READ_ROOT(answer, struct CoopArchiveBytes);
+    struct RSCache_Dat2DiskArchive archive = { .data = CoopArchiveBytes_Data(answer),
+        .data_size = head->size,
+        .archive_id = CoopArchiveBytes_KeyArchive(key),
+        .table_id = CoopArchiveBytes_KeyTable(key),
+        .revision = head->revision,
+        .file_count = head->file_count };
+
+    if( head->is_lent )
+        archive.file_ids = ((struct RSCache_Dat2DiskArchive const*)answer->lent.memory)->file_ids;
+    else if( head->file_ids )
+        archive.file_ids = (int*)COOP_PARCEL_READ_AT(answer, head->file_ids, int);
+    return archive;
+}

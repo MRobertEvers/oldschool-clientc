@@ -73,7 +73,7 @@ Task_Dat2DefaultsSpriteLoad_Run(
     PT_BEGIN(&task->pt);
 
     DAT2_GROUP_AWAIT(
-        &task->pt, io, 0, task->bc->group_cache, RSCACHE_DAT2_TABLE_DEFAULTS,
+        &task->task, &task->pt, io, task->bc, RSCACHE_DAT2_TABLE_DEFAULTS,
         RSCACHE_DAT2_DEFAULTS_GROUP_RECORD, task->group);
 
     if( !task->group )

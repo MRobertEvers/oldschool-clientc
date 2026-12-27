@@ -2,6 +2,7 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "engine/torirs_flotype_from_rscache.h"
 
 #include "asyncio.h"
@@ -19,6 +20,7 @@ struct Task_Dat2FlotypeLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int flo_id;
+    struct StoreRead read;
 };
 
 static int
@@ -37,10 +39,9 @@ Task_Dat2FlotypeLoad_Run(
      * load entirely instead of re-decompressing it per id. */
     if( !dat2_buildcache_overlay_get(task->bc, task->flo_id) )
     {
-        RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_OVERLAY);
-        PT_YIELD(&task->pt);
-
-        archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_OVERLAY);
+        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OVERLAY));
+        archive = StoreRead_KeepDat2(&task->read);
         if( !archive )
         {
             TORIRS_ERR("Failed to decode dat2 overlay config group for flo %d\n", task->flo_id);

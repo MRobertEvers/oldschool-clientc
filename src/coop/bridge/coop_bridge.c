@@ -253,7 +253,8 @@ read_run(
     }
     CoopFetch_Ask(io, self->key, &self->square);
     PT_YIELD(&self->pt);
-    parcel = CoopFetch_Take(io, self->key, &status);
+    parcel = CoopFetch_Take(
+        io, self->key, CoopStore_OnlyHere(&self->bridge->hub.store, self->key), &status);
     read_ended(self, status, parcel);
     PT_END(&self->pt);
 }

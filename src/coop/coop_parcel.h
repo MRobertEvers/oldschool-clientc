@@ -16,7 +16,7 @@
  *
  * One thread holds a parcel at a time. On that thread it may have several
  * holders (CoopParcel_Hold); only one with a single holder may cross to
- * another thread.
+ * another thread, and only one that nothing is lent to.
  *
  * Uses: mem.
  */
@@ -26,11 +26,31 @@
 
 typedef uint32_t CoopOffset;
 
+/* Memory outside a parcel that is part of what it says, and goes when it does:
+ * it is lent, not copied in. A parcel with some stays on its thread. The same
+ * size on every machine, as the parcel's own header is. */
+struct CoopLent
+{
+    union
+    {
+        void* memory;
+        uint64_t memory_space;
+    };
+    union
+    {
+        /* NULL: nothing is lent. */
+        void (*free)(void* memory);
+        uint64_t free_space;
+    };
+    uint64_t bytes;
+};
+
 struct CoopParcel
 {
-    /* In all, this header included. */
+    /* In all, this header included, what is lent not. */
     uint32_t size;
     uint32_t holders;
+    struct CoopLent lent;
 };
 
 /* Something made of a parcel's bytes and of nothing else -- a table parsed from
@@ -70,7 +90,15 @@ CoopParcel_Write(
     void const* from,
     size_t bytes);
 
-/* A copy with one holder. */
+/* `memory`, of `bytes`, is freed with `parcel`. */
+void
+CoopParcel_Lend(
+    struct CoopParcel* parcel,
+    void* memory,
+    size_t bytes,
+    void (*free)(void* memory));
+
+/* A copy with one holder, of one that nothing is lent to. */
 struct CoopParcel*
 CoopParcel_Copy(struct CoopParcel const* parcel);
 

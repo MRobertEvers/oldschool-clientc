@@ -59,6 +59,13 @@ CoopStore_NextRead(
     int urgent,
     uint64_t* key);
 
+/* 1: this thread's loop alone asked for `key`, so its answer may be lent
+ * memory. */
+int
+CoopStore_OnlyHere(
+    struct CoopStore const* store,
+    uint64_t key);
+
 /* What reading `key` gave. Takes `parcel`. */
 void
 CoopStore_Arrive(

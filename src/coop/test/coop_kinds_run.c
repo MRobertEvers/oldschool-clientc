@@ -1,8 +1,10 @@
 #include "coop/test/coop_kinds_run.h"
 
 #include "coop/coop_hub.h"
+#include "coop/kinds/coop_archive_bytes.h"
 #include "coop/kinds/coop_kinds.h"
 #include "mem/torirs_mem.h"
+#include "rscache_alloc.h"
 #include "taskworker/taskworker.h"
 
 #include <assert.h>
@@ -110,6 +112,8 @@ KindsSet_Load(
 struct KindsRun
 {
     struct KindsSet const* set;
+    /* An answer is lent, as the game's own thread is given it. */
+    int lends;
     struct CoopHub hub;
     struct CoopDesk desk;
     struct CoopAwait awaits[KINDS_CASES_MAX];
@@ -126,6 +130,7 @@ KindsRun_New(
 
     assert(run);
     run->set = set;
+    run->lends = !carrier;
     CoopHub_Init(&run->hub, Coop_Kinds(), COOP_KIND_COUNT, 8u << 20, 1u << 18, carrier);
     CoopDesk_Init(&run->desk, 0);
     CoopHub_AddDesk(&run->hub, &run->desk);
@@ -152,6 +157,44 @@ add_part(
     return hash;
 }
 
+/* A part that is an archive, as it is read: a lent one is not in the parcel. */
+static uint32_t
+add_archive(
+    uint32_t hash,
+    struct CoopParcel const* part)
+{
+    struct RSCache_Dat2DiskArchive const archive = CoopArchiveBytes_Archive(part, 0u);
+
+    for( int i = 0; i < archive.data_size; i++ )
+        hash = (hash ^ (unsigned char)archive.data[i]) * 16777619u;
+    for( int i = 0; archive.file_ids && i < archive.file_count; i++ )
+        hash = (hash ^ (uint32_t)archive.file_ids[i]) * 16777619u;
+    return (hash ^ (uint32_t)archive.revision) * 16777619u;
+}
+
+/* The bytes as an archive of its own, lent. */
+static struct CoopParcel*
+new_lent(
+    struct CoopParcel const* bytes,
+    uint64_t key)
+{
+    struct RSCache_Dat2DiskArchive const from = CoopArchiveBytes_Archive(bytes, key);
+    struct RSCache_Dat2DiskArchive* const archive = RSCACHE_MALLOC(sizeof(*archive));
+
+    assert(archive);
+    *archive = from;
+    archive->data = RSCACHE_MALLOC((size_t)from.data_size + 1u);
+    assert(archive->data);
+    memcpy(archive->data, from.data, (size_t)from.data_size);
+    if( from.file_ids )
+    {
+        archive->file_ids = RSCACHE_MALLOC((size_t)from.file_count * sizeof(int));
+        assert(archive->file_ids);
+        memcpy(archive->file_ids, from.file_ids, (size_t)from.file_count * sizeof(int));
+    }
+    return CoopArchiveBytes_Lend(archive);
+}
+
 static void
 answer(
     struct KindsRun* run,
@@ -160,7 +203,8 @@ answer(
     for( int i = 0; i < run->set->key_count; i++ )
         if( run->set->keys[i] == key )
         {
-            CoopStore_Arrive(&run->hub.store, key, COOP_OK, CoopParcel_Copy(run->set->bytes[i]));
+            CoopStore_Arrive(&run->hub.store, key, COOP_OK,
+                run->lends ? new_lent(run->set->bytes[i], key) : CoopParcel_Copy(run->set->bytes[i]));
             return;
         }
     CoopStore_Arrive(&run->hub.store, key, COOP_ABSENT, NULL);
@@ -187,7 +231,8 @@ KindsRun_Step(struct KindsRun* run)
 
             while( (part = CoopAwait_TakePart(await, 0)) )
             {
-                run->hash[at] = add_part(run->hash[at], part);
+                run->hash[at] = run->set->cases[at].kind == COOP_KIND_ARCHIVE_READ ? add_archive(run->hash[at], part)
+                                                                                : add_part(run->hash[at], part);
                 run->parts[at]++;
                 CoopParcel_Free(part);
             }

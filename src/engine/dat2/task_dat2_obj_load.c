@@ -82,8 +82,7 @@ Task_Dat2ObjLoad_Run(
     /* One record, not the group's 30,891 — see the note in task_dat2_loc_load.c.
      * The group stays split in the LRU, so the next id is an array index. */
     DAT2_GROUP_AWAIT(
-        &task->pt, io, 0, task->bc->group_cache,
-        RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
+        &task->task, &task->pt, io, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
 
     if( !task->group )
     {
@@ -207,8 +206,7 @@ Task_Dat2ObjLoadAll_Run(
     PT_BEGIN(&task->pt);
 
     DAT2_GROUP_AWAIT(
-        &task->pt, cache_io, 0, task->bc->group_cache,
-        RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
+        &task->task, &task->pt, cache_io, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
 
     if( !task->group )
     {

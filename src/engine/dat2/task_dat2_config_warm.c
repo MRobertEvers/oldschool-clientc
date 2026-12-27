@@ -48,6 +48,18 @@ struct Task_Dat2ConfigWarm
     struct Dat2Group const* split;
 };
 
+static struct RSCache_Dat2DiskArchive*
+take_archive(struct ToriRS_IOBatch* io)
+{
+    struct ToriRS_IOItem* const item = ToriRS_IO_TaskSlot(io, 0);
+    struct RSCache_Dat2DiskArchive* const archive = item->data;
+
+    item->data = NULL;
+    item->data_size = 0;
+    ToriRS_IO_ClearItem(item);
+    return archive;
+}
+
 static int
 Task_Dat2ConfigWarm_Run(
     struct ToriRS_Task* task_base,
@@ -68,7 +80,7 @@ Task_Dat2ConfigWarm_Run(
             ToriRS_IO_TaskSlot(io, 0)->u.cache.off_thread_ok = 1;
             PT_YIELD(&self->pt);
             {
-                struct RSCache_Dat2DiskArchive* archive = Dat2Group_TakeArchive(io, 0);
+                struct RSCache_Dat2DiskArchive* archive = take_archive(io);
 
                 /* Not to be had (the store cannot serve it now): the login's
                  * own load reads it. */

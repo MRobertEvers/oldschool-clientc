@@ -2,6 +2,7 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "engine/torirs_db.h"
 
 #include "asyncio.h"
@@ -23,6 +24,7 @@ struct Task_Dat2DbTableIndexLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int table_id;
+    struct StoreRead read;
 };
 
 static void
@@ -55,10 +57,9 @@ Task_Dat2DbTableIndexLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    RSCache_IO_Dat2DbTableIndexLoad(io, 0, task->table_id);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2DbTableIndexDecode(io, 0);
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_DBTABLE_INDEX, task->table_id));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive || !archive->file_ids || archive->file_count <= 0 )
     {
         /* No index for this table — cache an empty bundle. */

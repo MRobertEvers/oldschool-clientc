@@ -3,6 +3,7 @@
 #include "coop/bridge/coop_bridge.h"
 #include "coop/kinds/coop_archive_read.h"
 #include "engine/cache_provider.h"
+#include "mem/torimem_rscache.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -94,6 +95,36 @@ StoreRead_Dat2(struct StoreRead* read)
         return NULL;
     read->dat2 = CoopArchiveBytes_Archive(read->answer, read->key);
     return &read->dat2;
+}
+
+struct RSCache_Dat2DiskArchive*
+StoreRead_KeepDat2(struct StoreRead* read)
+{
+    struct RSCache_Dat2DiskArchive const* const borrowed = StoreRead_Dat2(read);
+    struct RSCache_Dat2DiskArchive* kept = NULL;
+
+    if( borrowed && read->answer->lent.free )
+    {
+        kept = read->answer->lent.memory;
+        RSCache_Dat2DiskArchiveRetain(kept);
+    }
+    else if( borrowed )
+    {
+        kept = RSCACHE_CALLOC(1, sizeof(*kept));
+        assert(kept);
+        *kept = *borrowed;
+        kept->data = RSCACHE_MALLOC((size_t)borrowed->data_size + 1u);
+        assert(kept->data);
+        memcpy(kept->data, borrowed->data, (size_t)borrowed->data_size);
+        if( borrowed->file_ids )
+        {
+            kept->file_ids = RSCACHE_MALLOC((size_t)borrowed->file_count * sizeof(int));
+            assert(kept->file_ids);
+            memcpy(kept->file_ids, borrowed->file_ids, (size_t)borrowed->file_count * sizeof(int));
+        }
+    }
+    StoreRead_End(read);
+    return kept;
 }
 
 struct RSCache_FileListDat*
