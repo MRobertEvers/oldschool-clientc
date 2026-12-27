@@ -359,6 +359,8 @@ struct WorldBuildZones
     int placement_cap;
     int size;   /* zones a side */
     int* order; /* every zone, nearest the centre first */
+    int finished; /* order[0 .. finished) are final */
+    int taken;    /* of them, WorldBuilder_TakeFinishedZone has given */
     /* Placements by zone: members[member_first[z] .. member_first[z + 1]). */
     int* members;
     int* member_first;
@@ -1017,6 +1019,24 @@ WorldBuilder_BuildStep(
     void* userdata);
 
 /** A stepped build is in flight on this builder. */
+/** The next zone a stepped build has finished and nobody has taken: its index
+ *  (x + z * zones a side) in the window, nearest the centre first; -1 none. Its
+ *  elements are final. Ask after each step until -1: the lists go when the
+ *  build moves past its zones. */
+int
+WorldBuilder_TakeFinishedZone(struct WorldBuilder* builder);
+
+/** A finished zone's static elements in the order they were made -- its locs,
+ *  then its terrain by level, z, x. Returns how many; writes at most `cap`.
+ *  `animated`: how many more play a sequence, bound or still to come. */
+int
+WorldBuilder_ZoneElements(
+    struct WorldBuilder* builder,
+    int zone,
+    int* out,
+    int cap,
+    int* animated);
+
 int
 WorldBuilder_BuildActive(const struct WorldBuilder* builder);
 

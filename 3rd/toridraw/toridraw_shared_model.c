@@ -1077,6 +1077,37 @@ ToriDraw_SharedFacesRelease(struct ToriDraw_SharedFaces* faces)
 
 /* ---- scene parts (toridraw_wire.h) ------------------------------------------ */
 
+void
+ToriDraw_ModelLentFacesTemplate(
+    struct ToriDraw_ModelLentFaces const* lent,
+    struct ToriDraw_Model* view)
+{
+    struct ToriDraw_SharedFaces const* faces;
+
+    assert(lent);
+    assert(lent->faces);
+    assert(view);
+    faces = lent->faces;
+    if( faces->has_template )
+        *view = faces->template_model;
+    else
+        memset(view, 0, sizeof(*view));
+    view->arrays_block = NULL;
+    view->cold = NULL;
+    view->face_count = faces->face_count;
+    view->textured_face_count = faces->textured_face_count;
+    view->vertices_x = faces->template_vertices_x;
+    view->vertices_y = faces->template_vertices_y;
+    view->vertices_z = faces->template_vertices_z;
+    view->face_infos = faces->template_face_infos;
+    view->face_colors_a = NULL;
+    view->face_colors_b = NULL;
+    view->face_colors_c = NULL;
+#define TORIDRAW_SHARED_FACES_VIEW(field) view->field = faces->field;
+    TORIDRAW_SHARED_FACE_FIELDS(TORIDRAW_SHARED_FACES_VIEW)
+#undef TORIDRAW_SHARED_FACES_VIEW
+}
+
 int64_t
 ToriDraw_ModelLentFacesKey(struct ToriDraw_ModelLentFaces const* lent)
 {

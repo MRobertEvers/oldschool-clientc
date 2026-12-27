@@ -1804,6 +1804,7 @@ world_builder_end_finish(struct WorldBuilder* builder)
         sharelight_map_free(builder->sharelight_map);
         builder->sharelight_map = NULL;
     }
+    world_zones_release(&builder->zones);
     /* The terrain build maps die here in the game. EDIT (keep_build_maps)
      * keeps them for the session: a tile edit re-blends, relights and
      * remeshes from them instead of baking the window again. */

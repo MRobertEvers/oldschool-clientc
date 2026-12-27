@@ -6951,6 +6951,14 @@ WRW_CANON_BIN = $(OBJ_DIR)/wrmem_canon$(PLATFORM_EXE_SUFFIX)
 WRW_HASHES = taskworker/test/world_build_hashes_osrs242.txt
 $(WRW_CANON_BIN): taskworker/test/wrmem_canon.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ taskworker/test/wrmem_canon.c $(OBJS_NO_MAIN) $(LDFLAGS)
+# A finished zone as two blocks of bytes (engine/world_builder/zone_geometry.h),
+# read back and compared with the scene, over the same scenes. The client does
+# not link zone_geometry.c yet.
+.PHONY: test-zone-geometry
+test-zone-geometry: $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/zone_geometry_test$(PLATFORM_EXE_SUFFIX) \
+		engine/world_builder/test/zone_geometry_test.c engine/world_builder/zone_geometry.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/zone_geometry_test$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT)
 .PHONY: test-world-build-hash test-world-build-hash-update
 test-world-build-hash: $(WRW_TEST_BIN) $(WRW_CANON_BIN)
 	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES)

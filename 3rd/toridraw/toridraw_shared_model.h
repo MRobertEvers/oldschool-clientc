@@ -258,6 +258,15 @@ struct ToriDraw_ModelLentFaces;
 int64_t
 ToriDraw_ModelLentFacesKey(struct ToriDraw_ModelLentFaces const* lent);
 
+/* A read view of the set `lent` borrows from: its thirteen face arrays, and
+ * the clone template's rest vertices and face types where it has one (NULL
+ * where not). No colours: those are each placement's. Good while the set
+ * lives. */
+void
+ToriDraw_ModelLentFacesTemplate(
+    struct ToriDraw_ModelLentFaces const* lent,
+    struct ToriDraw_Model* view);
+
 /* Write the face set `lent` borrows, and its clone template. */
 void
 ToriDraw_WireSharedFacesPut(

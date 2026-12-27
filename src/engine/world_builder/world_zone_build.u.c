@@ -389,13 +389,13 @@ world_build_lighting_step(
         if( !empty )
             world_zone_finish(builder, cur, zone);
         world_zone_final_note(builder, zone, z->size);
+        z->finished = cur->at;
         if( !empty )
             break;
     }
     if( cur->at < z->size * z->size )
         return 0;
     cur->stage = WORLD_LIGHT_DONE;
-    world_zones_release(z);
     if( wb_timing_on() )
         TORI_TELEM_LINE(
             REBUILD_TIMING,
@@ -417,6 +417,68 @@ world_build_lighting(struct WorldBuilder* builder)
     while( !world_build_lighting_step(builder, &cur) )
     {
     }
+}
+
+int
+WorldBuilder_TakeFinishedZone(struct WorldBuilder* builder)
+{
+    struct WorldBuildZones* z;
+
+    assert(builder);
+    z = &builder->zones;
+    return z->taken < z->finished ? z->order[z->taken++] : -1;
+}
+
+int
+WorldBuilder_ZoneElements(
+    struct WorldBuilder* builder,
+    int zone,
+    int* out,
+    int cap,
+    int* animated)
+{
+    struct WorldBuildZones const* z;
+    struct World* world;
+    int n = 0;
+
+    assert(builder);
+    assert(out || cap == 0);
+    assert(animated);
+    *animated = 0;
+    z = &builder->zones;
+    world = builder->world;
+    assert(z->order);
+    assert(zone >= 0);
+    assert(zone < z->size * z->size);
+    for( int m = z->member_first[zone]; m < z->member_first[zone + 1]; m++ )
+    {
+        struct WorldBuildPlacement const* p = &z->placements[z->members[m]];
+
+        if( p->seq_id >= 0 && p->binds_seq )
+        {
+            (*animated)++;
+            continue;
+        }
+        if( n < cap )
+            out[n] = p->element_id;
+        n++;
+    }
+    for( int level = 0; level < WORLD_MAP_TERRAIN_LEVELS; level++ )
+        for( int tz = (zone / z->size) * 8; tz < (zone / z->size) * 8 + 8; tz++ )
+            for( int tx = (zone % z->size) * 8; tx < (zone % z->size) * 8 + 8; tx++ )
+            {
+                int id;
+
+                if( tx >= world->_scene_size || tz >= world->_scene_size )
+                    continue;
+                id = World_TerrainElementAt(world, tx, tz, level);
+                if( id < 0 )
+                    continue;
+                if( n < cap )
+                    out[n] = id;
+                n++;
+            }
+    return n;
 }
 
 #endif
