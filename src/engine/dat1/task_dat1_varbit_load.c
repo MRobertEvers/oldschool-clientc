@@ -50,20 +50,12 @@ Task_Dat1VarbitLoad_Run(
 
     PT_BEGIN(&task->pt);
 
+    TASK_AWAITEX_IF(
+        &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(task->bc) )
     {
-        struct RSCache_FileListDat* loaded = NULL;
-
-        RSCache_IO_Dat1ConfigJagfileLoad(io, 0);
-        PT_YIELD(&task->pt);
-
-        loaded = RSCache_IO_Dat1ConfigJagfileDecode(io, 0);
-        if( !loaded )
-        {
-            TORIRS_ERR("varbit: failed to decode the dat1 config jagfile\n");
-            PT_EXIT(&task->pt);
-        }
-        dat1_buildcache_set_config_jagfile(task->bc, loaded);
+        TORIRS_ERR("varbit: failed to decode the dat1 config jagfile\n");
+        PT_EXIT(&task->pt);
     }
 
     config_jagfile = dat1_buildcache_get_config_jagfile(task->bc);

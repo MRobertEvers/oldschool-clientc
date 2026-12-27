@@ -103,7 +103,8 @@ bridge_task_free(struct ToriRS_Task* task)
 /* ---- the loop's time ------------------------------------------------------ */
 
 /* What a unit of each kind is to the frame's ledger (ledger/ledger_kinds.h): a
- * sound may be decoded before the picture, the world map waits for it. */
+ * sound may be decoded before the picture, the world map waits for it. An
+ * archive's read has no unit of its own: whoever awaits it had it stepped. */
 static int const k_ledger_kinds[COOP_KIND_COUNT] = {
     [COOP_KIND_SOUND_RENDER] = LEDGER_SOUND,
     [COOP_KIND_SAMPLE_DECODE] = LEDGER_SAMPLE,
@@ -111,8 +112,9 @@ static int const k_ledger_kinds[COOP_KIND_COUNT] = {
     [COOP_KIND_MODEL_DECODE] = LEDGER_DECODE,
     [COOP_KIND_SPRITE_DECODE] = LEDGER_DECODE,
     [COOP_KIND_SEQUENCE_DECODE] = LEDGER_DECODE,
+    [COOP_KIND_ARCHIVE_READ] = LEDGER_DECODE,
 };
-_Static_assert(COOP_KIND_COUNT == 6, "a new kind has a row in k_ledger_kinds");
+_Static_assert(COOP_KIND_COUNT == 7, "a new kind has a row in k_ledger_kinds");
 
 /* Units of whatever is ready here, each asked for: a kind the frame has no
  * room for is passed over, and those behind it go on. 1: something is left. */

@@ -42,51 +42,6 @@ RSCache_IO_ProfileHasDat2Table(
 }
 
 static inline void
-RSCache_IO_Dat1ModelLoad(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int model_id)
-{
-    assert(io);
-    assert(ToriRS_IO_TaskSlot(io, slot_id)->kind == TORIRS_IOK_NONE);
-    ToriRS_IO_QueueCache(
-        io, slot_id, 0, RSCACHE_DAT1_DISK_TABLE_MODELS, model_id, TORIRS_IO_CACHE_DAT1);
-}
-
-/* The model, or NULL: the cache has none, or it does not decode. */
-static inline struct RSCache_Model*
-RSCache_IO_Dat1ModelDecode(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    const struct RSCache* profile)
-{
-    assert(io);
-    assert(profile);
-    struct RSCache_Model* model = NULL;
-    struct RSCache_Dat1DiskArchive* archive = NULL;
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
-    assert(item->kind == TORIRS_IOK_CACHE);
-    assert(item->u.cache.table_id == RSCACHE_DAT1_DISK_TABLE_MODELS);
-    assert(item->u.cache.flags == TORIRS_IO_CACHE_DAT1);
-
-    archive = item->data;
-    item->data = NULL;
-    item->data_size = 0;
-    ToriRS_IO_ClearItem(item);
-
-    /* Archive absent from this cache (e.g. a live server references an id our
-     * local dat2 does not carry): the disk layer logged the miss and left data
-     * NULL. Fail gracefully — callers already handle a NULL decode — rather than
-     * assert and abort the client. */
-    if( archive == NULL )
-        return NULL;
-
-    model = RSCache_ModelNewDecodeProfile(profile, (uint8_t*)archive->data, archive->data_size);
-    RSCache_Dat1DiskArchiveFree(archive);
-    return model;
-}
-
-static inline void
 RSCache_IO_Dat2ComponentPackLoad(
     struct ToriRS_IOBatch* io,
     int slot_id,
@@ -183,69 +138,6 @@ RSCache_IO_ClientScriptTake(
     }
     ToriRS_IO_ClearItem(item);
     return archive;
-}
-
-/** Queue a CONFIGS-table jagfile archive (RSCACHE_DAT1_CONFIG_* archive id). */
-static inline void
-RSCache_IO_Dat1JagfileLoad(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int jag_archive_id)
-{
-    assert(io);
-    assert(ToriRS_IO_TaskSlot(io, slot_id)->kind == TORIRS_IOK_NONE);
-    ToriRS_IO_QueueCache(
-        io, slot_id, 0, RSCACHE_DAT1_DISK_TABLE_CONFIGS, jag_archive_id, TORIRS_IO_CACHE_DAT1);
-}
-
-/*
- * The read jagfile archive itself, still compressed, taken out of the slot:
- * for a loader that hands the decompress to its provider's compute queue
- * (CacheProvider::compute_queue) instead of doing it in the step that read it.
- * NULL when the archive is absent from this cache. The caller owns it
- * (RSCache_Dat1DiskArchiveFree).
- */
-static inline struct RSCache_Dat1DiskArchive*
-RSCache_IO_Dat1JagfileTake(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int expected_archive_id)
-{
-    assert(io);
-    struct RSCache_Dat1DiskArchive* archive = NULL;
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
-    assert(item->kind == TORIRS_IOK_CACHE);
-    assert(item->u.cache.table_id == RSCACHE_DAT1_DISK_TABLE_CONFIGS);
-    assert(item->u.cache.archive_id == expected_archive_id);
-    (void)expected_archive_id; /* assert-only: the OPT=1 lane compiles with -DNDEBUG */
-    assert(item->u.cache.flags == TORIRS_IO_CACHE_DAT1);
-
-    archive = item->data;
-    item->data = NULL;
-    item->data_size = 0;
-    ToriRS_IO_ClearItem(item);
-    return archive;
-}
-
-static inline struct RSCache_FileListDat*
-RSCache_IO_Dat1JagfileDecode(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int expected_archive_id)
-{
-    struct RSCache_FileListDat* filelist = NULL;
-    struct RSCache_Dat1DiskArchive* archive = RSCache_IO_Dat1JagfileTake(io, slot_id, expected_archive_id);
-
-    /* Archive absent from this cache (e.g. a live server references an id our
-     * local dat2 does not carry): the disk layer logged the miss and left data
-     * NULL. Fail gracefully — callers already handle a NULL decode — rather than
-     * assert and abort the client. */
-    if( archive == NULL )
-        return NULL;
-
-    filelist = RSCache_FileListDatNewFromDecode(archive->data, archive->data_size);
-    RSCache_Dat1DiskArchiveFree(archive);
-    return filelist;
 }
 
 /*
@@ -346,64 +238,6 @@ RSCache_IO_Dat1MapSceneryDecode(
     locs = RSCache_MapLocsNewDecode(archive->data, archive->data_size);
     RSCache_Dat1DiskArchiveFree(archive);
     return locs;
-}
-
-/** Queue an ANIMATIONS-table archive (one AnimBaseFrames set). */
-static inline void
-RSCache_IO_Dat1AnimBaseFramesLoad(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int animbaseframes_id)
-{
-    assert(io);
-    assert(ToriRS_IO_TaskSlot(io, slot_id)->kind == TORIRS_IOK_NONE);
-    ToriRS_IO_QueueCache(
-        io,
-        slot_id,
-        0,
-        RSCACHE_DAT1_DISK_TABLE_ANIMATIONS,
-        animbaseframes_id,
-        TORIRS_IO_CACHE_DAT1);
-}
-
-static inline struct RSCache_Dat1AnimBaseFrames*
-RSCache_IO_Dat1AnimBaseFramesDecode(
-    struct ToriRS_IOBatch* io,
-    int slot_id)
-{
-    assert(io);
-    struct RSCache_Dat1AnimBaseFrames* abf = NULL;
-    struct RSCache_Dat1DiskArchive* archive = NULL;
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
-    assert(item->kind == TORIRS_IOK_CACHE);
-    assert(item->u.cache.table_id == RSCACHE_DAT1_DISK_TABLE_ANIMATIONS);
-
-    archive = item->data;
-    item->data = NULL;
-    item->data_size = 0;
-    ToriRS_IO_ClearItem(item);
-    if( !archive )
-        return NULL;
-
-    abf = RSCache_Dat1AnimBaseFramesNewDecode(archive->data, archive->data_size);
-    RSCache_Dat1DiskArchiveFree(archive);
-    return abf;
-}
-
-static inline void
-RSCache_IO_Dat1ConfigJagfileLoad(
-    struct ToriRS_IOBatch* io,
-    int slot_id)
-{
-    RSCache_IO_Dat1JagfileLoad(io, slot_id, RSCACHE_DAT1_CONFIG_CONFIGS);
-}
-
-static inline struct RSCache_FileListDat*
-RSCache_IO_Dat1ConfigJagfileDecode(
-    struct ToriRS_IOBatch* io,
-    int slot_id)
-{
-    return RSCache_IO_Dat1JagfileDecode(io, slot_id, RSCACHE_DAT1_CONFIG_CONFIGS);
 }
 
 /*

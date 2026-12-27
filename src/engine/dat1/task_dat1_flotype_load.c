@@ -100,21 +100,12 @@ Task_Dat1FlotypeLoad_Run(
 
     PT_BEGIN(&task->pt);
 
+    TASK_AWAITEX_IF(
+        &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(task->bc) )
     {
-        struct RSCache_FileListDat* config_jagfile = NULL;
-
-        RSCache_IO_Dat1ConfigJagfileLoad(io, 0);
-        PT_YIELD(&task->pt);
-
-        config_jagfile = RSCache_IO_Dat1ConfigJagfileDecode(io, 0);
-        if( !config_jagfile )
-        {
-            TORIRS_ERR("Failed to decode dat1 config jagfile for flo %d\n", task->flo_id);
-            PT_EXIT(&task->pt);
-        }
-
-        dat1_buildcache_set_config_jagfile(task->bc, config_jagfile);
+        TORIRS_ERR("Failed to decode dat1 config jagfile for flo %d\n", task->flo_id);
+        PT_EXIT(&task->pt);
     }
 
     task_dat1_flotype_decode_all(task);

@@ -4,6 +4,7 @@
 #include "engine/dat1/dat1_tasks.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
+#include "engine/store_read.h"
 #include "engine/toridraw_animation_from_rscache.h"
 
 #include "asyncio.h"
@@ -46,6 +47,7 @@ struct Task_Dat1SequenceLoad
 
     /* Protothread cursor: locals do not survive the archive-load yields. */
     int pending_archive_id;
+    struct StoreRead read;
 };
 
 /* Register the assembled animation, or an empty sentinel when the sequence
@@ -201,43 +203,24 @@ Task_Dat1SequenceLoad_Run(
 
     PT_BEGIN(&self->pt);
 
+    TASK_AWAITEX_IF(
+        &self->task, &self->pt, io, CreateTask_Dat1JagfileLoad(self->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(self->bc) )
     {
-        struct RSCache_FileListDat* config_jagfile = NULL;
-
-        RSCache_IO_Dat1ConfigJagfileLoad(io, 0);
-        PT_YIELD(&self->pt);
-
-        config_jagfile = RSCache_IO_Dat1ConfigJagfileDecode(io, 0);
-        if( !config_jagfile )
-        {
-            TORIRS_ERR("Failed to decode dat1 config jagfile for seq %d\n", self->seq_id);
-            seq_register_result(self, NULL);
-            PT_EXIT(&self->pt);
-        }
-
-        dat1_buildcache_set_config_jagfile(self->bc, config_jagfile);
+        TORIRS_ERR("Failed to decode dat1 config jagfile for seq %d\n", self->seq_id);
+        seq_register_result(self, NULL);
+        PT_EXIT(&self->pt);
     }
 
     /* Version list: "anim_index" maps global frame ids to ANIMATIONS
      * archives; without it no frame can be resolved. */
+    TASK_AWAITEX_IF(
+        &self->task, &self->pt, io, CreateTask_Dat1JagfileLoad(self->bc, RSCACHE_DAT1_CONFIG_VERSION_LIST));
     if( !dat1_buildcache_get_versionlist_jagfile(self->bc) )
     {
-        struct RSCache_FileListDat* versionlist_jagfile = NULL;
-
-        RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_VERSION_LIST);
-        PT_YIELD(&self->pt);
-
-        versionlist_jagfile =
-            RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_VERSION_LIST);
-        if( !versionlist_jagfile )
-        {
-            TORIRS_ERR("Failed to decode dat1 version list for seq %d\n", self->seq_id);
-            seq_register_result(self, NULL);
-            PT_EXIT(&self->pt);
-        }
-
-        dat1_buildcache_set_versionlist_jagfile(self->bc, versionlist_jagfile);
+        TORIRS_ERR("Failed to decode dat1 version list for seq %d\n", self->seq_id);
+        seq_register_result(self, NULL);
+        PT_EXIT(&self->pt);
     }
 
     /* Frame archives, one await each. seq_next_missing_archive re-derives
@@ -249,11 +232,13 @@ Task_Dat1SequenceLoad_Run(
         if( self->pending_archive_id < 0 )
             break;
 
-        RSCache_IO_Dat1AnimBaseFramesLoad(io, 0, self->pending_archive_id);
-        PT_YIELD(&self->pt);
-
+        STORE_READ(&self->task, &self->pt, io, &self->bc->base, &self->read,
+            CoopArchiveBytes_SpaceKey(
+                COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, self->pending_archive_id));
         {
-            struct RSCache_Dat1AnimBaseFrames* abf = RSCache_IO_Dat1AnimBaseFramesDecode(io, 0);
+            struct RSCache_Dat1AnimBaseFrames* const abf = StoreRead_AnimBaseFrames(&self->read);
+
+            StoreRead_End(&self->read);
             if( !abf )
             {
                 TORIRS_ERR("Failed to load dat1 anim archive %d for seq %d\n",

@@ -13,6 +13,7 @@
  */
 #include "coop/coop_carrier_platform.h"
 #include "coop/kinds/coop_archive_bytes.h"
+#include "coop/kinds/coop_archive_read.h"
 #include "coop/kinds/coop_kinds.h"
 #include "coop/kinds/coop_model_decode.h"
 #include "coop/kinds/coop_sample_decode.h"
@@ -257,6 +258,21 @@ add_sequences(
     RSCache_Dat2DiskArchiveFree(group);
 }
 
+/* What the set's store holds, twice over, and one that it does not. */
+static void
+add_archive_reads(struct KindsSet* set)
+{
+    uint64_t keys[COOP_ASKS_MAX];
+
+    for( int first = 0; first + 8 <= set->key_count; first += 40 )
+    {
+        memcpy(keys, &set->keys[first], 8 * sizeof(keys[0]));
+        keys[8] = CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MODELS, 900000);
+        KindsSet_Add(set, COOP_KIND_ARCHIVE_READ, CoopArchiveRead_In(keys, 9));
+        KindsSet_Add(set, COOP_KIND_ARCHIVE_READ, CoopArchiveRead_In(keys, 1));
+    }
+}
+
 /* ---- the runs -------------------------------------------------------------- */
 
 static void
@@ -334,6 +350,7 @@ main(
     add_models(&set, disk, &profile);
     add_sprites(&set, disk, &profile);
     add_sequences(&set, disk, &profile);
+    add_archive_reads(&set);
 
     run = KindsRun_New(&set, NULL);
     while( KindsRun_Step(run) < set.case_count )

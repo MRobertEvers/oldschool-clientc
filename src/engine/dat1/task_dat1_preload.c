@@ -36,6 +36,7 @@
 #include "mem/torirs_mem.h"
 
 #include "engine/dat1/dat1_buildcache.h"
+#include "engine/store_read.h"
 #include "game/rs_login_replies.h"
 #include "game/rs_preload.h"
 #include "ui/ifstore.h"
@@ -224,25 +225,6 @@ ondemand_pass_for(char const* archive)
     return DAT1_ONDEMAND_PASS_NONE;
 }
 
-/* A prefetch wants the bytes cached, not decoded: take the arrived archive
- * off the slot and free it. The fetch itself is what warmed the on-demand
- * source's write-back cache. */
-static void
-io_slot_discard(struct ToriRS_IOBatch* io)
-{
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
-    struct RSCache_Dat1DiskArchive* archive;
-
-    assert(io);
-    assert(item->kind == TORIRS_IOK_CACHE);
-    archive = item->data;
-    item->data = NULL;
-    item->data_size = 0;
-    ToriRS_IO_ClearItem(item);
-    if( archive )
-        RSCache_Dat1DiskArchiveFree(archive);
-}
-
 struct Task_Dat1Preload
 {
     struct ToriRS_Task task;
@@ -278,6 +260,9 @@ struct Task_Dat1Preload
     int total;
     int done;
     int shown_percent;
+    /** What is being read. */
+    uint64_t key;
+    struct StoreRead read;
     /** The composed "words - N%" caption. It must outlive the frame it is
      *  drawn on, and a task local does not -- this buffer lives exactly as
      *  long as the render request that points at it. */
@@ -393,10 +378,11 @@ Task_Dat1Preload_Run(
                     task->step->percent,
                     task->caption);
 
-            RSCache_IO_Dat1JagfileLoad(io, 0, task->slot->archive);
-            PT_YIELD(&task->pt);
-
-            jagfile = RSCache_IO_Dat1JagfileDecode(io, 0, task->slot->archive);
+            STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+                CoopArchiveBytes_SpaceKey(
+                    COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, task->slot->archive));
+            jagfile = StoreRead_Jagfile(&task->read);
+            StoreRead_End(&task->read);
             if( !jagfile )
             {
                 /* A cache that does not carry this archive. Not fatal here:
@@ -497,7 +483,8 @@ Task_Dat1Preload_Run(
             {
                 if( task->i >= task->vl->anim_version_count )
                     break;
-                RSCache_IO_Dat1AnimBaseFramesLoad(io, 0, task->i);
+                task->key =
+                    CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, task->i);
             }
             else if( task->pass == DAT1_ONDEMAND_PASS_MODELS )
             {
@@ -505,7 +492,7 @@ Task_Dat1Preload_Run(
                     break;
                 if( !(task->vl->model_index[task->i] & 0x1) )
                     continue;
-                RSCache_IO_Dat1ModelLoad(io, 0, task->i);
+                task->key = CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_MODELS, task->i);
             }
             else
             {
@@ -518,14 +505,15 @@ Task_Dat1Preload_Run(
                     break;
                 RSCache_MapSquareCoord(
                     &coord, task->vl->map_squares->squares[task->i / 2].map_id);
-                if( (task->i & 1) == 0 )
-                    RSCache_IO_Dat1MapTerrainLoad(io, 0, coord.map_x, coord.map_z);
-                else
-                    RSCache_IO_Dat1MapSceneryLoad(io, 0, coord.map_x, coord.map_z);
+                task->key = CoopArchiveBytes_SpaceKey(
+                    (task->i & 1) == 0 ? COOP_ARCHIVE_DAT1_TERRAIN : COOP_ARCHIVE_DAT1_SCENERY,
+                    RSCACHE_DAT1_DISK_TABLE_MAPS, RSCache_MapSquareId(coord.map_x, coord.map_z));
             }
 
-            PT_YIELD(&task->pt);
-            io_slot_discard(io);
+            /* The read is what puts it in the platform's own store: the bytes
+             * are for whoever loads it later. */
+            STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read, task->key);
+            StoreRead_End(&task->read);
             task->done++;
 
             /* The reference names the pass once and then counts it up on

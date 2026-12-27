@@ -218,22 +218,13 @@ Task_Dat1TextureLoad_Run(
 
     PT_BEGIN(&task->pt);
 
+    TASK_AWAITEX_IF(
+        &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_TEXTURES));
     if( !dat1_buildcache_get_textures_jagfile(task->bc) )
     {
-        struct RSCache_FileListDat* jagfile = NULL;
-
-        RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_TEXTURES);
-        PT_YIELD(&task->pt);
-
-        jagfile = RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_TEXTURES);
-        if( !jagfile )
-        {
-            TORIRS_ERR("Failed to decode dat1 textures jagfile for texture %d\n",
-                task->texture_id);
-            PT_EXIT(&task->pt);
-        }
-
-        dat1_buildcache_set_textures_jagfile(task->bc, jagfile);
+        TORIRS_ERR("Failed to decode dat1 textures jagfile for texture %d\n",
+            task->texture_id);
+        PT_EXIT(&task->pt);
     }
 
     /* Low memory: the preload normally did this already; a cache whose

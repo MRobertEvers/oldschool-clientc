@@ -184,7 +184,17 @@ subsystem_take_reply(void* state)
 {
     struct CoopMsg msg;
 
-    return CoopPort_Take(&((struct CoopLoop*)state)->out, &msg) ? wrap(msg) : NULL;
+    if( !CoopPort_Take(&((struct CoopLoop*)state)->out, &msg) )
+        return NULL;
+    /* What this loop still holds, its archive for one, is copied. */
+    if( msg.parcel && msg.parcel->holders > 1u )
+    {
+        struct CoopParcel* const mine = CoopParcel_Copy(msg.parcel);
+
+        CoopParcel_Free(msg.parcel);
+        msg.parcel = mine;
+    }
+    return wrap(msg);
 }
 
 struct ToriPlatform_WorkerSubsystem const CoopWorker_Subsystem = {

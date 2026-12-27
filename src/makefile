@@ -924,7 +924,8 @@ COOP_KINDS_ENGINE_SRCS = engine/torirs_types.c engine/torirs_component_hook.c en
 	$(REPO_ROOT)/3rd/toridraw/toridraw_animation.c $(REPO_ROOT)/3rd/toridraw/toridraw_alloc.c
 COOP_SRCS = $(COOP_RUNTIME_SRCS) coop/coop_carrier_platform.c coop/kinds/coop_kinds.c coop/kinds/coop_archive_bytes.c \
 	coop/kinds/coop_sound_render.c coop/kinds/coop_sample_decode.c coop/kinds/coop_worldmap_decode.c \
-	coop/kinds/coop_model_decode.c coop/kinds/coop_sprite_decode.c coop/kinds/coop_sequence_decode.c
+	coop/kinds/coop_model_decode.c coop/kinds/coop_sprite_decode.c coop/kinds/coop_sequence_decode.c \
+	coop/kinds/coop_archive_read.c
 
 PORCELAIN_SRCS = plugin/porcelain/porcelain.c plugin/porcelain/porcelain_helpers.c \
 		plugin/porcelain/porcelain_panel.c
@@ -1190,7 +1191,8 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/boot_bar.c \
 	engine/dat2/task_dat2_title_panel_load.c \
 	engine/uitree_from_component.c engine/texture_palette_bake.c \
-	engine/dat1/dat1_buildcache.c ui/ifstore.c engine/task_model_load.c \
+	engine/dat1/dat1_buildcache.c ui/ifstore.c engine/task_model_load.c engine/store_read.c \
+	engine/dat1/task_dat1_jagfile_load.c \
 	engine/dat1/task_dat1_component_pack_load.c engine/dat1/task_dat1_clientscript_load.c \
 	engine/dat1/task_dat1_obj_load.c engine/dat1/task_dat1_npc_load.c \
 	engine/dat1/task_dat1_spotanim_load.c engine/dat1/task_dat1_sound_load.c \

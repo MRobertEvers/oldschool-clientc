@@ -63,39 +63,23 @@ Task_Dat1SpriteLoadFromSource_Run(
 
     if( task->from_title_archive )
     {
+        TASK_AWAITEX_IF(
+            &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS));
         if( !dat1_buildcache_get_title_fonts_jagfile(task->bc) )
         {
-            struct RSCache_FileListDat* title_jagfile = NULL;
-
-            RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS);
-            PT_YIELD(&task->pt);
-
-            title_jagfile =
-                RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS);
-            if( !title_jagfile )
-            {
-                TORIRS_ERR("Failed to decode dat1 title jagfile for sprite %s\n", task->name);
-                PT_EXIT(&task->pt);
-            }
-
-            dat1_buildcache_set_title_fonts_jagfile(task->bc, title_jagfile);
+            TORIRS_ERR("Failed to decode dat1 title jagfile for sprite %s\n", task->name);
+            PT_EXIT(&task->pt);
         }
     }
-    else if( !dat1_buildcache_get_media_2d_graphics_jagfile(task->bc) )
+    else
     {
-        struct RSCache_FileListDat* media_jagfile = NULL;
-
-        RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_MEDIA_2D);
-        PT_YIELD(&task->pt);
-
-        media_jagfile = RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_MEDIA_2D);
-        if( !media_jagfile )
+        TASK_AWAITEX_IF(
+            &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_MEDIA_2D));
+        if( !dat1_buildcache_get_media_2d_graphics_jagfile(task->bc) )
         {
             TORIRS_ERR("Failed to decode dat1 media jagfile for sprite %s\n", task->name);
             PT_EXIT(&task->pt);
         }
-
-        dat1_buildcache_set_media_2d_graphics_jagfile(task->bc, media_jagfile);
     }
 
     if( strcmp(task->format, TORIRS_TITLE_PANEL_FORMAT) == 0 )

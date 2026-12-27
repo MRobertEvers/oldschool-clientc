@@ -9,6 +9,16 @@
  * jagfile rather than one file per id; the per-record shape is the same.
  */
 struct VarPManager;
+struct Dat1BuildCache;
+
+/** Make `archive` (RSCACHE_DAT1_CONFIG_*: the title's, the records', the 2D
+ *  media's, the version list's, the textures' or the sounds') resident in `bc`.
+ *  NULL: it is. It may not be after the task: the cache has none. */
+struct ToriRS_Task*
+CreateTask_Dat1JagfileLoad(
+    struct Dat1BuildCache* bc,
+    int archive);
+
 struct ToriRS_Task*
 CreateTask_Dat1VarbitLoad(
     struct CacheProvider* provider,

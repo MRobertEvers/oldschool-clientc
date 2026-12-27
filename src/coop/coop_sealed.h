@@ -54,7 +54,8 @@ struct CoopSealed
     int answer_count;
     uint64_t asks[COOP_ASKS_MAX];
     int ask_count;
-    /* Set by a step: one part of the result, taken when the step returns. */
+    /* Set by a step: one part of the result, taken when the step returns. It may
+     * be an answer, held once more (CoopParcel_Hold). */
     struct CoopParcel* emit;
 };
 

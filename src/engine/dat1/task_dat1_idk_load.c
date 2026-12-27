@@ -32,21 +32,12 @@ Task_Dat1IdkLoad_Run(
 
     PT_BEGIN(&task->pt);
 
+    TASK_AWAITEX_IF(
+        &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(task->bc) )
     {
-        struct RSCache_FileListDat* config_jagfile = NULL;
-
-        RSCache_IO_Dat1ConfigJagfileLoad(io, 0);
-        PT_YIELD(&task->pt);
-
-        config_jagfile = RSCache_IO_Dat1ConfigJagfileDecode(io, 0);
-        if( !config_jagfile )
-        {
-            TORIRS_ERR("Failed to decode dat1 config jagfile for idk %d\n", task->idk_id);
-            PT_EXIT(&task->pt);
-        }
-
-        dat1_buildcache_set_config_jagfile(task->bc, config_jagfile);
+        TORIRS_ERR("Failed to decode dat1 config jagfile for idk %d\n", task->idk_id);
+        PT_EXIT(&task->pt);
     }
 
     if( task->bc->idk_hmap->size == 0 )
@@ -146,21 +137,12 @@ Task_Dat1IdkTableLoad_Run(
 
     PT_BEGIN(&task->pt);
 
+    TASK_AWAITEX_IF(
+        &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(task->bc) )
     {
-        struct RSCache_FileListDat* config_jagfile = NULL;
-
-        RSCache_IO_Dat1ConfigJagfileLoad(io, 0);
-        PT_YIELD(&task->pt);
-
-        config_jagfile = RSCache_IO_Dat1ConfigJagfileDecode(io, 0);
-        if( !config_jagfile )
-        {
-            TORIRS_ERR("Failed to decode dat1 config jagfile for the kit table\n");
-            PT_EXIT(&task->pt);
-        }
-
-        dat1_buildcache_set_config_jagfile(task->bc, config_jagfile);
+        TORIRS_ERR("Failed to decode dat1 config jagfile for the kit table\n");
+        PT_EXIT(&task->pt);
     }
 
     if( task->bc->idk_hmap->size == 0 )

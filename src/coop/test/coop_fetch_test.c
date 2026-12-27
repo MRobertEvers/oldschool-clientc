@@ -150,9 +150,9 @@ test_dat1(char const* root)
     lane_open(&lane);
     PlatformX_IO_InitDat1Disk(lane.px, disk);
     for( int table = RSCACHE_DAT1_DISK_TABLE_CONFIGS; table <= RSCACHE_DAT1_DISK_TABLE_ANIMATIONS; table++ )
-        for( int archive = 1; archive < 60; archive++ )
+        for( int archive = 1; archive < 4000; archive++ )
             read += same(&lane, CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1, table, archive));
-    CHECK(read > 100, "files of dat1 tables");
+    CHECK(read > 4000, "every file of the dat1 tables");
     CHECK(same(&lane, CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1_TERRAIN, RSCACHE_DAT1_DISK_TABLE_MAPS, square)) == 1,
         "a square's terrain");
     CHECK(same(&lane, CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1_SCENERY, RSCACHE_DAT1_DISK_TABLE_MAPS, square)) == 1,

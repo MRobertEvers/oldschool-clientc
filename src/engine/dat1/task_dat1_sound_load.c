@@ -83,18 +83,10 @@ Task_Dat1SoundLoad_Run(
 
     if( !dat1_buildcache_get_sound_bank(task->bc) )
     {
-        struct RSCache_FileListDat* jagfile = NULL;
-
-        RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_SOUND_EFFECTS);
-        PT_YIELD(&task->pt);
-
-        jagfile = RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_SOUND_EFFECTS);
-        if( !jagfile )
-        {
-            TORIRS_LOG("dat1 sound: sound-effects jagfile did not decode\n");
+        TASK_AWAITEX_IF(
+            &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_SOUND_EFFECTS));
+        if( !task->bc->sounds_jagfile )
             PT_EXIT(&task->pt);
-        }
-        dat1_buildcache_set_sounds_jagfile(task->bc, jagfile);
     }
 
     bank = dat1_buildcache_get_sound_bank(task->bc);

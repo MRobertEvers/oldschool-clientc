@@ -1,0 +1,59 @@
+#ifndef ENGINE_STORE_READ_H
+#define ENGINE_STORE_READ_H
+
+/*
+ * STORE READ: how a load that does its decode on this thread gets its bytes.
+ * One archive, asked of the store by a task the loader awaits:
+ *
+ *     STORE_READ(&task->task, &task->pt, io, provider, &task->read,
+ *         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, group));
+ *     archive = StoreRead_Dat2(&task->read);
+ *     if( archive ) ...decode, which only reads it...
+ *     StoreRead_End(&task->read);
+ *
+ * `read` is the loader's own storage. A read of a cache that may not be fetched
+ * from here (a worker's) is counted on the loader as any such read is.
+ */
+
+#include "asyncio.h"
+#include "coop/kinds/coop_archive_bytes.h"
+
+struct CacheProvider;
+
+struct StoreRead
+{
+    uint64_t key;
+    struct CoopParcel* answer;
+    /* `answer` as the library's archive, which borrows it. */
+    struct RSCache_Dat2DiskArchive dat2;
+};
+
+/* A suspension point. `read` holds the answer, or that there is none, when the
+ * task goes on. */
+#define STORE_READ(task, pt, io, provider, read, key)                                              \
+    TASK_AWAITEX(task, pt, io, CreateTask_StoreRead(provider, key, read))
+
+struct ToriRS_Task*
+CreateTask_StoreRead(
+    struct CacheProvider* provider,
+    uint64_t key,
+    struct StoreRead* read);
+
+/* What came, until StoreRead_End; NULL: the cache has no such archive. */
+struct RSCache_Dat2DiskArchive*
+StoreRead_Dat2(struct StoreRead* read);
+
+/* The archive as the named files in it (a "jagfile"), the caller's; NULL as
+ * above, or it is none. */
+struct RSCache_FileListDat*
+StoreRead_Jagfile(struct StoreRead const* read);
+
+/* The archive as a set of dat1 animation frames, the caller's; NULL as above. */
+struct RSCache_Dat1AnimBaseFrames*
+StoreRead_AnimBaseFrames(struct StoreRead const* read);
+
+/* Accepts one that holds nothing. */
+void
+StoreRead_End(struct StoreRead* read);
+
+#endif

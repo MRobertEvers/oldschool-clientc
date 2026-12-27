@@ -8,6 +8,7 @@ new_answer(
     int size,
     int const* file_ids,
     int file_count,
+    int revision,
     enum RSCache_ArchiveFormat format)
 {
     struct CoopLayout layout = { 0 };
@@ -20,6 +21,7 @@ new_answer(
     head.size = size;
     head.file_count = file_count > 0 ? file_count : 0;
     head.format = format;
+    head.revision = revision;
     head.data = CoopLayout_Add(&layout, (size_t)head.size);
     if( file_ids && head.file_count > 0 )
         head.file_ids = CoopLayout_Add(&layout, (size_t)head.file_count * sizeof(int32_t));
@@ -36,12 +38,24 @@ CoopArchiveBytes_New(struct RSCache_Dat2DiskArchive const* archive)
 {
     assert(archive);
     return new_answer(
-        archive->data, archive->data_size, archive->file_ids, archive->file_count, RSCACHE_ARCHIVE_FORMAT_DAT2);
+        archive->data, archive->data_size, archive->file_ids, archive->file_count, archive->revision,
+        RSCACHE_ARCHIVE_FORMAT_DAT2);
 }
 
 struct CoopParcel*
 CoopArchiveBytes_NewDat1(struct RSCache_Dat1DiskArchive const* archive)
 {
     assert(archive);
-    return new_answer(archive->data, archive->data_size, NULL, archive->file_count, archive->format);
+    return new_answer(
+        archive->data, archive->data_size, NULL, archive->file_count, archive->revision, archive->format);
+}
+
+struct CoopParcel*
+CoopArchiveBytes_NewNothing(enum CoopStatus status)
+{
+    struct CoopParcel* const answer = new_answer("", 0, NULL, 0, 0, RSCACHE_ARCHIVE_FORMAT_DAT2);
+
+    assert(status != COOP_OK);
+    COOP_PARCEL_ROOT(answer, struct CoopArchiveBytes)->status = (int32_t)status;
+    return answer;
 }

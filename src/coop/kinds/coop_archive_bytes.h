@@ -7,6 +7,7 @@
  */
 
 #include "coop/coop_parcel.h"
+#include "coop/coop_port.h"
 
 #include <rscache.h>
 
@@ -105,6 +106,10 @@ struct CoopArchiveBytes
     CoopOffset data;
     /* int32_t each; 0: the archive lists none. */
     CoopOffset file_ids;
+    /* The group's, as its table lists it. */
+    int32_t revision;
+    /* COOP_OK, or why there is nothing. */
+    int32_t status;
     int32_t reserved;
 };
 
@@ -114,6 +119,10 @@ CoopArchiveBytes_New(struct RSCache_Dat2DiskArchive const* archive);
 
 struct CoopParcel*
 CoopArchiveBytes_NewDat1(struct RSCache_Dat1DiskArchive const* archive);
+
+/* An answer that has no bytes. */
+struct CoopParcel*
+CoopArchiveBytes_NewNothing(enum CoopStatus status);
 
 /* The bytes, for a decoder that takes a `char*` and only reads. */
 static inline char*
@@ -134,6 +143,7 @@ CoopArchiveBytes_Archive(
         .data_size = head->size,
         .archive_id = CoopArchiveBytes_KeyArchive(key),
         .table_id = CoopArchiveBytes_KeyTable(key),
+        .revision = head->revision,
         .file_count = head->file_count,
         .file_ids = head->file_ids ? (int*)COOP_PARCEL_READ_AT(answer, head->file_ids, int) : NULL };
 }

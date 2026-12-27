@@ -34,21 +34,12 @@ Task_Dat1FontLoadByName_Run(
 
     PT_BEGIN(&task->pt);
 
+    TASK_AWAITEX_IF(
+        &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS));
     if( !dat1_buildcache_get_title_fonts_jagfile(task->bc) )
     {
-        struct RSCache_FileListDat* title_jagfile = NULL;
-
-        RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS);
-        PT_YIELD(&task->pt);
-
-        title_jagfile = RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS);
-        if( !title_jagfile )
-        {
-            TORIRS_ERR("Failed to decode dat1 title jagfile for font %s\n", task->font_name);
-            PT_EXIT(&task->pt);
-        }
-
-        dat1_buildcache_set_title_fonts_jagfile(task->bc, title_jagfile);
+        TORIRS_ERR("Failed to decode dat1 title jagfile for font %s\n", task->font_name);
+        PT_EXIT(&task->pt);
     }
 
     font = ToriRS_FontFromDat1Jagfile(
