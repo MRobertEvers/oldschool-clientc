@@ -217,7 +217,6 @@ WorldStream_Init(
     assert(limits);
     assert(limits->side_max > 0);
     assert(limits->side_max <= WORLD_STREAM_SIDE_MAX);
-    assert(limits->making_max > 0);
     assert(limits->zone_bytes_guess > 0);
     assert(limits->sends || !limits->bakes);
     memset(ws, 0, WorldStream_Bytes(limits));
@@ -1195,8 +1194,6 @@ room_ahead(struct WorldStream const* ws)
 {
     uint64_t ahead;
 
-    if( ws->in_state[ZONE_MAKING] >= ws->limits.making_max )
-        return false;
     if( ws->in_state[ZONE_MAKING] + ws->in_state[ZONE_LANDING] + ws->in_state[ZONE_SENDING] == 0 )
         return true;
     ahead = zone_guess(ws) * (uint64_t)(ws->in_state[ZONE_MAKING] + 1);

@@ -413,7 +413,6 @@ fake_make(
     zone->making = true;
     c->makers++;
     c->zones++;
-    FAKE_CHECK(c, c->makers <= c->limits.making_max + 1, "%d makers", c->makers);
 }
 
 static void

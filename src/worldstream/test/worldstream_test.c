@@ -61,7 +61,6 @@ limits_of(int side)
 {
     return (struct WorldStreamLimits){
         .side_max = side,
-        .making_max = 36,
         .ahead_bytes = 8u << 20,
         .zone_bytes_guess = 400000,
         .free_after_frames = 3,
@@ -767,7 +766,6 @@ test_any_order_of_events(uint64_t seed)
     limits.sends = seed % 5 != 0;
     limits.bakes = limits.sends && seed % 2 == 0;
     limits.ahead_bytes = seed % 3 == 0 ? 0 : 1u << (18 + seed % 7);
-    limits.making_max = 1 + (int)(seed % 11) * 4;
     limits.free_after_frames = (uint32_t)(seed % 4);
     rig = rig_open(limits, seed % 7 == 0);
     memset(tries, 0, sizeof(tries));

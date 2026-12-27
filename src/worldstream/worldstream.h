@@ -207,10 +207,10 @@ struct WorldStreamLimits
 {
     /* Zones along the edge of the largest window there will be. */
     int side_max;
-    /* Zones being made at once: the jobs the caller has. */
-    int making_max;
     /* Bytes made or being made and not shown yet: the GPU parts' bytes. One
-     * zone is always allowed. */
+     * zone is always allowed. This alone bounds how many are made at once, as
+     * the ledger alone bounds how much is done: the caller has a job for each
+     * zone of a window. */
     uint64_t ahead_bytes;
     /* What a zone being made is counted as, until some have come. */
     uint32_t zone_bytes_guess;

@@ -68,7 +68,6 @@ struct Setup
     enum Scenario scenario;
     uint32_t part_bytes;
     uint64_t ahead_bytes;
-    int making_max;
     int held_packets; /* -1: 0 to 200 */
     bool packets_in_commit;
     /* Every frame's own work is as long as the frame. */
@@ -419,7 +418,6 @@ run(
     double const period = 1e6 / setup.hz;
     struct WorldStreamLimits const limits = {
         .side_max = 13,
-        .making_max = setup.making_max,
         .ahead_bytes = setup.ahead_bytes,
         .zone_bytes_guess = 400000,
         .free_after_frames = 3,
@@ -622,7 +620,6 @@ setup_of(
         .scenario = scenario,
         .part_bytes = 128u * 1024u,
         .ahead_bytes = 8u << 20,
-        .making_max = 36,
         .held_packets = -1,
         .maker_step_us = 100,
         .bakes = true,
@@ -733,7 +730,6 @@ static void
 ahead(int seeds)
 {
     int const mb[] = { 0, 4, 8, 16, 32, 64 };
-    int const making[] = { 4, 9, 18, 36, 80 };
     printf("\nAHEAD (teleport, 60 Hz)\n");
     for( int w = 0; w < 2; w++ )
         for( int m = 0; m < 3; m++ )
@@ -742,15 +738,7 @@ ahead(int seeds)
             {
                 struct Setup s = setup_of(60, g_slow[m], w, TELEPORT);
                 s.ahead_bytes = (uint64_t)mb[k] << 20;
-                printf("%-6s %1.0fx %2d MB, 36 making ", w ? "worker" : "inline", g_slow[m], mb[k]);
-                print(runs(s, seeds));
-            }
-            for( int k = 0; k < 5; k++ )
-            {
-                struct Setup s = setup_of(60, g_slow[m], w, TELEPORT);
-                s.making_max = making[k];
-                printf("%-6s %1.0fx 16 MB, %2d making ", w ? "worker" : "inline", g_slow[m],
-                    making[k]);
+                printf("%-6s %1.0fx %2d MB ", w ? "worker" : "inline", g_slow[m], mb[k]);
                 print(runs(s, seeds));
             }
         }
