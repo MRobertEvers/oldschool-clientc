@@ -1,6 +1,6 @@
 /*
  * The bake scheduler (3rd/trspk/core/trspk_bake.h) beside its zones (those
- * are test-trspk-zone's): the after-frame budget, the frame-locked rule, a
+ * are test-trspk-zone's): the frame's ledger, the frame-locked rule, a
  * frame the renderer did not step, the retained group's page pool, and the
  * stage decision's pure rules. A fake back end: a clock the bakes advance,
  * buffers that are only numbered. No GL.

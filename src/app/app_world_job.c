@@ -104,9 +104,8 @@ static int g_app_commit_this_frame;
  * What still ends a wait is a matter of correctness, not time
  * (app_world_job_swap_now): the window full or the local player walked off
  * the drawn scene (the old scene cannot show what comes; the pump waits until
- * the swap), a newer REBUILD
- * superseding the job (App_WorldJobSupersede), and the rebuild rig's framed
- * window. A worker lost mid-job restarts it inline (app_world_job_advance);
+ * the swap), a newer REBUILD superseding the job (App_WorldJobSupersede), and
+ * the rebuild rig's framed window. A worker lost mid-job restarts it inline (app_world_job_advance);
  * a zone the GPU refuses is baked again by the renderer.
  *
  * DETERMINISTIC MODE (App_FrameLocked) has no deadline either (the owner,
@@ -224,7 +223,7 @@ App_QueueSiteLeave(char const* previous)
  * TORIRS_QUEUE_CONTRACT_TRACE: what one background job was given while it
  * was pending, reported when it commits -- the check that a rebuild in
  * progress still lets frames through (frames, committed), and
- * that the job gets both its floor (every App_RunOnce) and the loop's slack.
+ * that the job is given time both before the picture and after it.
  * Process-wide like the trace; a client has one world job at a time.
  */
 static struct
@@ -2359,9 +2358,9 @@ app_world_job_stage_free(struct App* app)
 }
 
 /*
- * The old scene a commit swapped out, freed after the commit frame: its
- * builder at the next frame's floor, its World at the one after (builder
- * before world: the builder references the world it built). Measured 0.4-0.7
+ * The old scene a commit swapped out, freed after the commit frame, once the
+ * frame's ledger has room (LEDGER_RETIRE): its builder, its World in a later
+ * frame (builder before world: the builder references the world it built). Measured 0.4-0.7
  * ms of the commit frame unthrottled, 5-14 ms at 6x CPU throttle
  * (stage_free). Nothing references either after the swap; a new job frees
  * them at once before it can make a stage of its own (app_world_retired_free).
@@ -3746,9 +3745,9 @@ app_background_step_report(struct App* app)
             (double)reported_us / 1000.0,
             name[0] ? name : "(unnamed)");
     }
-    /* A step runs until its slice is over -- the floor's, or the loop's whole
-     * slack -- so its length is the slice's. The UNIT is what can overrun a
-     * slice: the work between two asks (TaskRunnerProf::unit_limit_us). */
+    /* A step runs for as long as its units are granted, so its length is the
+     * frame's room. The UNIT is what can overrun it: the work between two
+     * asks (TaskRunnerProf::unit_limit_us). */
     unit_us = TaskProf_LongestUnitUs(&app->background_runner);
     if( unit_us > reported_unit_us )
     {

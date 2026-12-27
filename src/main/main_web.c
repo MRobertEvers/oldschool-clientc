@@ -269,7 +269,7 @@ static int web_hidden_restarts;
  * is a new loop id, so the old callback returns at once if the tab comes back
  * before the timer) and schedules the timer's. From then on each frame runs
  * App_RunOnce whole -- the logic ticks and their packets on the main queue,
- * the parallel queue drained, the background floor -- and is not drawn
+ * the parallel queue drained, the sliced work -- and is not drawn
  * (main_hidden_skip_draw). The browser clamps a hidden tab's timers (about
  * 1 Hz), which still outpaces the 600 ms server tick's needs, and the
  * between-frames pump keeps taking reads as they land. When the tab is shown

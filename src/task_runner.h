@@ -1434,9 +1434,9 @@ TaskRunner_HasLanded(struct TaskRunner const* runner)
  * a pump is a pump of its own, so each gets that one step whatever the
  * clock says), and every other task is passed over as if it waited. For the
  * web's between-frames pump (App_PumpAsync): a deferred task whose own read
- * came in between two animation frames takes it up then, inside the
- * frame's ledger, instead of waiting for the next
- * frame's floor. One pass, never a drain.
+ * came in between two animation frames takes it up then, as the frame's
+ * ledger allows, instead of waiting for the next frame. One pass, never a
+ * drain.
  */
 static inline enum TaskRunnerStat
 TaskRunner_StepLanded(

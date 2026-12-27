@@ -1614,7 +1614,7 @@ test_world_builder_stepped(void)
                  * build's zones (the static world's events are queued past
                  * the cap, and a kept zone's entries live until here). */
                 ToriDraw_SceneFrameEnd(scene);
-                /* The host's reap (app_run_background_floor): the worlds these
+                /* The host's reap (app_slice_early): the worlds these
                  * builds replaced in place have no model left to free. */
                 if( scene->graveyard_count == 0 )
                     World_ArenasReap();
@@ -2068,7 +2068,7 @@ test_world_builder_hot_swap(void)
         if( staged )
             ToriDraw_SceneSetStageSupported(scene, false);
         /* The swap buries the old scene's models; the client frees them over
-         * the next frames (app_run_background_floor), this test at once. */
+         * the next frames (app_slice_early), this test at once. */
         TEST_ASSERT(scene->graveyard_count > 0, "the swap defers the old scene's model frees");
         while( ToriDraw_SceneGraveyardDrain(scene, 4096) > 0 )
             ;
@@ -2096,7 +2096,7 @@ test_world_builder_hot_swap(void)
 
         WorldBuilder_Free(stage);
         World_Free(stage_world);
-        /* The host's reap (app_run_background_floor), the graveyard drained:
+        /* The host's reap (app_slice_early), the graveyard drained:
          * the old world's arena goes back to the pool for the next stage. */
         TEST_ASSERT(scene->graveyard_count == 0, "the graveyard is drained before the reap");
         TEST_ASSERT(World_ArenasReap() >= 1, "the swapped-out world's arena was retired");

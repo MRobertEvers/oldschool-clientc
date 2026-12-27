@@ -3280,8 +3280,7 @@ App_WorldJobBuiltScene(struct App const* app);
 /** Must the open rebuild window end now: at its bound (struct
  *  AppRebuildWindow), or the local player has walked off the old scene?
  *  Then the pump pops nothing until the job has committed; a frame-locked
- *  run's job is finished at the next poll, a real-time one's floor slice
- *  boosted (app_world_job.c). */
+ *  run's job is finished at the next poll (app_world_job.c). */
 int
 App_WorldWindowFull(struct App const* app);
 

@@ -2758,7 +2758,7 @@ WorldBuilder_HotSwap(
      * animated loc's ANIM_LOAD after the zones).
      */
     /* The old scene's ~18k models are freed over the next frames
-     * (ToriDraw_SceneGraveyardDrain, app_run_background_floor): both scenes
+     * (ToriDraw_SceneGraveyardDrain, app_slice_graveyard): both scenes
      * are resident during a background rebuild anyway, and the free was ~2.6 ms
      * of the swap's frame. */
     ToriDraw_SceneClearPoolDeferFree(live->scene, live->static_pool);

@@ -7820,7 +7820,7 @@ test-trspk-modelarena-index: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/t
 	./$(OBJ_DIR)/trspk_modelarena_index_test
 
 # The bake scheduler (3rd/trspk/core/trspk_bake.h) beside its zones, against a
-# fake back end: the after-frame budget, the frame-locked rule, a withheld
+# fake back end: the frame's ledger, the frame-locked rule, a withheld
 # frame, the retained group's page pool, the stage decision's rules.
 # test-trspk-modelarena-index links the same toridraw
 # objects: the trspk unity's bake module talks to the scene (ToriDraw_Scene*),
