@@ -274,6 +274,9 @@ struct PlatformX_IO
     int held_head;
     int held_count;
     int held_cap;
+    /* Of the held reads, those read and not yet unpacked, the oldest first. */
+    struct PlatformXIOUnpacking* unpacking;
+    int unpacking_count;
     struct PlatformIOBudgetStats budget_stats;
 };
 
@@ -288,6 +291,28 @@ struct PlatformXIOHeld
     uint32_t since_window;
 };
 
+/* How many archives may be read ahead of their unpacking: a large one does not
+ * keep the small ones behind it waiting. */
+#define BUDGET_UNPACKING_MAX 4
+/* What the ledger is asked for at once, in rscache's work. */
+#define BUDGET_UNPACK_WORK 250000u
+
+/* A held read whose bytes are here. */
+struct PlatformXIOUnpacking
+{
+    struct PlatformXIOHeld held;
+    int table_id;
+    int archive_id;
+    /* The stored container, which `unpack` reads. Both NULL: the same archive is
+     * being unpacked before this one, and this one is given that. */
+    struct RSCache_Dat2DiskArchive* raw;
+    struct RSCache_Unpack* unpack;
+    /* As first told, less what was asked for. */
+    uint64_t work_left;
+};
+
+static void
+budget_unpacking_free(struct PlatformX_IO* px);
 static void
 budget_service(struct PlatformX_IO* px);
 static void
@@ -619,6 +644,7 @@ PlatformX_IO_Free(struct PlatformX_IO* px)
 #endif
     ToriMem_Free(ToriMem_Net(), px->pending);
     ToriMem_Free(ToriMem_Net(), px->held);
+    budget_unpacking_free(px);
     for( int i = 0; i < DAT2_ARCHIVE_CACHE_SLOTS; i++ )
         RSCache_Dat2DiskArchiveFree(px->archive_cache[i].archive);
     ToriMem_Free(ToriMem_Net(), px->config_dir);
@@ -2521,6 +2547,32 @@ PlatformX_IO_WorkerDecodeStats(
 }
 #endif
 
+/* Every read of a dat2 group comes through here: its trace line, and 1 for one that
+ * a test wants to fail (TORIRS_IO_FAIL). */
+static int
+dat2_read_refused(
+    int logical_table,
+    int table_id,
+    int archive_id)
+{
+    static int trace_enabled = -1;
+
+#if !defined(NDEBUG)
+    if( io_fail_wanted(logical_table, archive_id) )
+    {
+        TORIRS_LOG("io_fail: table=%d archive=%d failed on purpose (TORIRS_IO_FAIL)\n", logical_table, archive_id);
+        return 1;
+    }
+#else
+    (void)logical_table;
+#endif
+    if( trace_enabled < 0 )
+        trace_enabled = ToriTelemetry_DebugEnv("TORIRS_IO_TRACE") != NULL;
+    if( trace_enabled )
+        TORIRS_LOG("io_trace: dat2 table=%d archive=%d\n", table_id, archive_id);
+    return 0;
+}
+
 static int
 load_cache_item_dat2(
     struct PlatformX_IO* px,
@@ -2542,20 +2594,10 @@ load_cache_item_dat2(
         return -1;
     }
 
-#if !defined(NDEBUG)
-    if( io_fail_wanted(logical_table, archive_id) )
+    if( dat2_read_refused(logical_table, table_id, archive_id) )
     {
-        TORIRS_LOG("io_fail: table=%d archive=%d failed on purpose (TORIRS_IO_FAIL)\n", logical_table, archive_id);
         item->error_code = -1;
         return -1;
-    }
-#endif
-    {
-        static int trace_enabled = -1;
-        if( trace_enabled < 0 )
-            trace_enabled = ToriTelemetry_DebugEnv("TORIRS_IO_TRACE") != NULL;
-        if( trace_enabled )
-            TORIRS_LOG("io_trace: dat2 table=%d archive=%d\n", table_id, archive_id);
     }
 
     {
@@ -3558,8 +3600,25 @@ budget_hold(
     slot->since_window = px->budget_window;
     px->held_count++;
     px->budget_stats.held_total++;
-    px->budget_stats.held_now = px->held_count;
+    px->budget_stats.held_now = PlatformX_IO_BudgetHeld(px);
     item->pending++;
+}
+
+/* `held` is answered: it waits no more. */
+static void
+budget_release(
+    struct PlatformX_IO* px,
+    struct PlatformXIOHeld const* held)
+{
+    uint64_t const waited = budget_now(px) - held->since_us;
+    uint32_t const windows = px->budget_window - held->since_window;
+
+    assert(held->item->pending > 0);
+    held->item->pending--;
+    if( waited > px->budget_stats.wait_us_max )
+        px->budget_stats.wait_us_max = waited;
+    if( windows > px->budget_stats.wait_windows_max )
+        px->budget_stats.wait_windows_max = windows;
 }
 
 /*
@@ -3580,9 +3639,6 @@ budget_answer(
     struct ToriRS_IOBatch* io)
 {
     struct ToriRS_IOItem* item = held->item;
-    uint64_t const now = budget_now(px);
-    uint64_t const waited = now - held->since_us;
-    uint32_t const windows = px->budget_window - held->since_window;
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
     struct ToriRS_IOBatch* const was = px->current_io;
 
@@ -3594,17 +3650,190 @@ budget_answer(
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
     px->current_io = was;
 #endif
-    assert(item->pending > 0);
-    item->pending--;
-    if( waited > px->budget_stats.wait_us_max )
-        px->budget_stats.wait_us_max = waited;
-    if( windows > px->budget_stats.wait_windows_max )
-        px->budget_stats.wait_windows_max = windows;
+    budget_release(px, held);
+}
+
+/* ---- held reads, unpacked in steps ------------------------------------------ */
+
+static void
+budget_unpacking_free(struct PlatformX_IO* px)
+{
+    for( int i = 0; i < px->unpacking_count; i++ )
+    {
+        RSCache_UnpackFree(px->unpacking[i].unpack);
+        RSCache_Dat2DiskArchiveFree(px->unpacking[i].raw);
+    }
+    ToriMem_Free(ToriMem_Net(), px->unpacking);
+}
+
+/* Does this thread unpack what `held` reads? Not when it is here already, when
+ * the worker thread takes it, or when it is no group of a dat2 table. */
+static int
+budget_unpacks_here(
+    struct PlatformX_IO* px,
+    struct PlatformXIOHeld const* held)
+{
+    struct ToriRS_IOItem const* const item = held->item;
+    int table_id;
+
+    if( item->kind != TORIRS_IOK_CACHE || cache_item_is_dat1(item) || !px->dat2_disk )
+        return 0;
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    if( held->io && ToriPlatform_WorkerDecode_Could(px->worker_decode, held->io, item) )
+        return 0;
+#endif
+    table_id = dat2_resolve_table(px, item->u.cache.table_id);
+    return table_id != RSCACHE_DAT2_DISK_TABLE_ABSENT && !dat2_archive_cache_get(px, table_id, item->u.cache.archive_id);
+}
+
+/* The row that unpacks what the `at`-th waits for: itself, or the one it follows. */
+static int
+budget_unpacking_first(
+    struct PlatformX_IO const* px,
+    int at)
+{
+    for( int i = 0; i < at; i++ )
+        if( px->unpacking[i].table_id == px->unpacking[at].table_id &&
+            px->unpacking[i].archive_id == px->unpacking[at].archive_id )
+            return i;
+    return at;
+}
+
+/* `held`, out of the ring: answered, or read and put with those to unpack. 1: it
+ * is answered. */
+static int
+budget_open(
+    struct PlatformX_IO* px,
+    struct PlatformXIOHeld const* held)
+{
+    struct ToriRS_IOItem const* const item = held->item;
+    struct PlatformXIOUnpacking* row;
+
+    if( !budget_unpacks_here(px, held) )
+    {
+        budget_answer(px, held, held->io);
+        return 1;
+    }
+    if( !px->unpacking )
+        px->unpacking = ToriMem_Calloc(ToriMem_Net(), BUDGET_UNPACKING_MAX, sizeof(*px->unpacking));
+    assert(px->unpacking);
+    assert(px->unpacking_count < BUDGET_UNPACKING_MAX);
+    row = &px->unpacking[px->unpacking_count];
+    *row = (struct PlatformXIOUnpacking){ .held = *held,
+        .table_id = dat2_resolve_table(px, item->u.cache.table_id),
+        .archive_id = item->u.cache.archive_id };
+    if( budget_unpacking_first(px, px->unpacking_count) != px->unpacking_count )
+    {
+        px->unpacking_count++;
+        return 0;
+    }
+    if( !dat2_read_refused(item->u.cache.table_id, row->table_id, row->archive_id) )
+        row->raw = RSCache_Dat2DiskArchiveNewLoadRaw(px->dat2_disk, row->table_id, row->archive_id);
+    if( !row->raw )
+    {
+        if( item->u.cache.keyed )
+            (void)map_key_refused(px, held->item, row->table_id, row->archive_id);
+        else
+            held->item->error_code = -1;
+        budget_release(px, held);
+        return 1;
+    }
+    {
+        uint32_t const* const key = item->u.cache.keyed ? (uint32_t const*)item->u.cache.key : NULL;
+        uint8_t const* const container = (uint8_t const*)row->raw->data;
+        row->work_left = RSCache_UnpackWork(container, (size_t)row->raw->data_size, key);
+        row->unpack = RSCache_UnpackBegin(container, (size_t)row->raw->data_size, key);
+    }
+    px->unpacking_count++;
+    return 0;
+}
+
+/* `row` is unpacked, or cannot be: its item's answer. */
+static void
+budget_unpacked(
+    struct PlatformX_IO* px,
+    struct PlatformXIOUnpacking* row,
+    int is_sound)
+{
+    struct ToriRS_IOItem* const item = row->held.item;
+    struct RSCache_Dat2DiskArchive* const archive = row->raw;
+
+    if( is_sound )
+    {
+        RSCACHE_FREE(archive->data);
+        archive->data = (char*)RSCache_UnpackTake(row->unpack, &archive->data_size);
+        archive->table_id = row->table_id;
+        archive->archive_id = row->archive_id;
+        archive->file_count = 0;
+    }
+    RSCache_UnpackFree(row->unpack);
+    if( is_sound )
+        (void)dat2_answer_archive(px, item, archive, row->table_id, row->archive_id);
+    else
+    {
+        RSCache_Dat2DiskArchiveFree(archive);
+        if( item->u.cache.keyed )
+            (void)map_key_refused(px, item, row->table_id, row->archive_id);
+        else
+            item->error_code = -1;
+    }
+    budget_release(px, &row->held);
+}
+
+/* A step of the `at`-th being unpacked, or all of it. 1: it is answered, and gone
+ * from the list. */
+static int
+budget_unpack_step(
+    struct PlatformX_IO* px,
+    int at,
+    uint64_t work)
+{
+    struct PlatformXIOUnpacking row = px->unpacking[at];
+
+    if( row.unpack )
+    {
+        uint64_t const lf_t0 = LongFrame_Now();
+        enum RSCache_UnpackStatus const status = RSCache_UnpackStep(row.unpack, work);
+
+        LongFrame_Archive(0, lf_t0);
+        if( status == RSCACHE_UNPACK_MORE )
+        {
+            px->unpacking[at].work_left -= work < row.work_left ? work : row.work_left;
+            return 0;
+        }
+        px->unpacking_count--;
+        memmove(&px->unpacking[at], &px->unpacking[at + 1], (size_t)(px->unpacking_count - at) * sizeof(row));
+        budget_unpacked(px, &row, status == RSCACHE_UNPACK_DONE);
+        return 1;
+    }
+    /* What it followed is done: from the LRU, or refused as that was. */
+    px->unpacking_count--;
+    memmove(&px->unpacking[at], &px->unpacking[at + 1], (size_t)(px->unpacking_count - at) * sizeof(row));
+    budget_answer(px, &row.held, NULL);
+    return 1;
+}
+
+/* The oldest being unpacked, a step or all of it (`unbounded`). -1: the ledger
+ * has no room for a step. Else how many are answered. */
+static int
+budget_unpack_oldest(
+    struct PlatformX_IO* px,
+    int unbounded)
+{
+    uint64_t const left = px->unpacking[0].work_left;
+    uint64_t const work = unbounded                   ? RSCACHE_UNPACK_ALL
+                          : left < BUDGET_UNPACK_WORK ? RSCACHE_UNPACK_STEP_MIN + left
+                                                      : BUDGET_UNPACK_WORK;
+
+    if( !unbounded && !Ledger_Ask(px->ledger, LEDGER_UNPACK, (uint32_t)(work / 1000u) + 1u, 0) )
+        return -1;
+    return budget_unpack_step(px, 0, work);
 }
 
 /*
  * Answer the held reads from the oldest: all of them (`unbounded`), or while
- * the frame's ledger lets the next one start. Returns how many it answered.
+ * the frame's ledger lets the next one start. A read is asked for as a read
+ * and its unpacking by its size, a step at a time. Returns how many it answered.
  */
 static int
 budget_serve_held(
@@ -3615,21 +3844,30 @@ budget_serve_held(
     uint64_t now;
     int served = 0;
 
-    while( px->held_count > 0 )
+    for( ;; )
     {
-        struct PlatformXIOHeld const held = px->held[px->held_head];
+        int unpacked = -1;
 
-        if( !unbounded && !Ledger_Ask(px->ledger, LEDGER_READ, 1, 0) )
+        if( px->unpacking_count > 0 )
+            unpacked = budget_unpack_oldest(px, unbounded);
+        if( unpacked > 0 )
+            served += unpacked;
+        if( px->held_count > 0 && px->unpacking_count < BUDGET_UNPACKING_MAX &&
+            (unbounded || Ledger_Ask(px->ledger, LEDGER_READ, 1, 0)) )
+        {
+            struct PlatformXIOHeld const held = px->held[px->held_head];
+
+            px->held_head = (px->held_head + 1) % px->held_cap;
+            px->held_count--;
+            served += budget_open(px, &held);
+        }
+        else if( unpacked < 0 )
             break;
-        px->held_head = (px->held_head + 1) % px->held_cap;
-        px->held_count--;
-        budget_answer(px, &held, held.io);
-        served++;
     }
     now = budget_now(px);
     if( unbounded )
         px->budget_stats.flushed += (uint64_t)served;
-    px->budget_stats.held_now = px->held_count;
+    px->budget_stats.held_now = PlatformX_IO_BudgetHeld(px);
     budget_note_call(px, served, now - t0);
     return served;
 }
@@ -3661,7 +3899,7 @@ budget_note_exit(struct PlatformX_IO* px)
 static void
 budget_service(struct PlatformX_IO* px)
 {
-    if( px->held_count == 0 )
+    if( PlatformX_IO_BudgetHeld(px) == 0 )
         return;
     /* No budget: nothing is held any more, so what was is answered. */
     if( px->budget_scope == PLATFORM_IO_SCOPE_FLUSH || !px->ledger )
@@ -3716,6 +3954,26 @@ PlatformX_IO_Expedite(
 {
     assert(px);
     assert(item);
+    for( int i = 0; i < px->unpacking_count; i++ )
+    {
+        uint64_t t0;
+        int first;
+
+        if( px->unpacking[i].held.item != item )
+            continue;
+        t0 = budget_now(px);
+        first = budget_unpacking_first(px, i);
+        if( first != i )
+        {
+            (void)budget_unpack_step(px, first, RSCACHE_UNPACK_ALL);
+            i--;
+        }
+        (void)budget_unpack_step(px, i, RSCACHE_UNPACK_ALL);
+        px->budget_stats.expedited++;
+        px->budget_stats.held_now = PlatformX_IO_BudgetHeld(px);
+        budget_note_call(px, 1, budget_now(px) - t0);
+        return 1;
+    }
     for( int i = 0; i < px->held_count; i++ )
     {
         int const at = (px->held_head + i) % px->held_cap;
@@ -3733,7 +3991,7 @@ PlatformX_IO_Expedite(
         t0 = budget_now(px);
         budget_answer(px, &held, NULL);
         px->budget_stats.expedited++;
-        px->budget_stats.held_now = px->held_count;
+        px->budget_stats.held_now = PlatformX_IO_BudgetHeld(px);
         budget_note_call(px, 1, budget_now(px) - t0);
         return 1;
     }
@@ -3744,7 +4002,7 @@ int
 PlatformX_IO_BudgetHeld(struct PlatformX_IO const* px)
 {
     assert(px);
-    return px->held_count;
+    return px->held_count + px->unpacking_count;
 }
 
 void

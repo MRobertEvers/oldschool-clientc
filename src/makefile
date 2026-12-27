@@ -2535,7 +2535,7 @@ test-platform-io-budget: $(OBJ_DIR) $(ASAN_DYLD_SHIM) $(OBJ_DIR)/rscache_unity.o
 		platform/test/platform_x_io_budget_test.c platform/platform_map_keys.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
-	./$(OBJ_DIR)/platform_x_io_budget_test$(PLATFORM_EXE_SUFFIX) $(DAT1_CACHE) \
+	./$(OBJ_DIR)/platform_x_io_budget_test$(PLATFORM_EXE_SUFFIX) $(DAT1_CACHE) "$(DAT2_CACHE)" "$(DAT2_REV)" \
 		> $(OBJ_DIR)/platform_x_io_budget_test.log 2>&1 \
 		|| (grep -E "FAIL|Assert|assert" $(OBJ_DIR)/platform_x_io_budget_test.log | head -40; \
 			tail -3 $(OBJ_DIR)/platform_x_io_budget_test.log; exit 1)

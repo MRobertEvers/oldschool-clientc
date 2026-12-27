@@ -4,7 +4,7 @@
  * dat1 cache, on a clock the test drives (PlatformX_IO_SetBudgetClock), so
  * what "a read costs" is the test's to say and every run answers the same.
  *
- *   platform_x_io_budget_test <dat1 cache dir>
+ *   platform_x_io_budget_test <dat1 cache dir> [<dat2 cache dir> <its revision>]
  *
  * A BUDGETED Process answers only what the frame's ledger has room for and holds
  * the rest pending, oldest first; the held reads
@@ -14,6 +14,10 @@
  * Process answers as asked with reads held; an expedite answers one held read
  * now, keeping the order of the rest; FLUSH answers everything; without a
  * ledger nothing is held.
+ *
+ * Of a dat2 cache: a large group is unpacked over many windows while the small
+ * ones behind it are answered, two reads of one group unpack it once, and what comes
+ * of it is what a plain read gives, however it was finished.
  */
 
 #include "asyncio.h"
@@ -367,6 +371,144 @@ check_hold_filter(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_PLAIN);
 }
 
+/* ---- a dat2 cache: reads unpacked in steps ---------------------------------- */
+
+enum
+{
+    /* The locs' config group: 2.5 MB of bzip2. Then small groups. */
+    LARGE_TABLE = RSCACHE_DAT2_TABLE_CONFIGS,
+    LARGE_GROUP = 6,
+    SMALL_TABLE = RSCACHE_DAT2_TABLE_MODELS,
+    GROUPS = 8,
+};
+
+static struct ToriRS_IOItem g_dat2[GROUPS];
+
+static void
+ask_dat2(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOBatch* io)
+{
+    for( int i = 0; i < GROUPS; i++ )
+    {
+        struct ToriRS_IOItem* const item = &g_dat2[i];
+        int const is_large = i < 2;
+
+        RSCache_Dat2DiskArchiveFree(item->data);
+        memset(item, 0, sizeof(*item));
+        item->kind = TORIRS_IOK_CACHE;
+        item->u.cache.table_id = is_large ? LARGE_TABLE : SMALL_TABLE;
+        item->u.cache.archive_id = is_large ? LARGE_GROUP : i;
+        push_active(io, item);
+    }
+    (void)PlatformX_IO_Process(px, io);
+}
+
+static void
+check_dat2_answers(
+    struct RSCache_Dat2Disk* disk,
+    char const* how)
+{
+    for( int i = 0; i < GROUPS; i++ )
+    {
+        struct RSCache_Dat2DiskArchive const* const got = g_dat2[i].data;
+        struct RSCache_Dat2DiskArchive* const plain =
+            RSCache_Dat2DiskArchiveNewLoad(
+                disk, RSCache_Dat2DiskTableId(disk, (enum RSCache_Dat2Table)g_dat2[i].u.cache.table_id),
+                g_dat2[i].u.cache.archive_id);
+        int same;
+
+        assert(plain);
+        CHECK(RSCache_Dat2DiskArchiveInitMetadata(disk, plain), "%s: group %d has no metadata", how, i);
+        same = got && g_dat2[i].pending == 0 && got->data_size == plain->data_size &&
+               memcmp(got->data, plain->data, (size_t)got->data_size) == 0 && got->file_count == plain->file_count &&
+               got->revision == plain->revision && got->archive_id == plain->archive_id;
+        CHECK(same, "%s: read %d is not the plain read", how, i);
+        RSCache_Dat2DiskArchiveFree(plain);
+    }
+}
+
+/* A frame with room for one read and one step. */
+static void
+one_step_window(struct PlatformX_IO* px)
+{
+    Ledger_SetCounted(&g_ledger, true);
+    g_ledger.kind[LEDGER_READ].counted_amount = LEDGER_NO_LIMIT;
+    g_ledger.kind[LEDGER_UNPACK].counted_amount = 1;
+    Ledger_Open(&g_ledger, g_now, 16667);
+    Ledger_Drawn(&g_ledger, 0);
+    PlatformX_IO_BudgetWindow(px, &g_ledger);
+}
+
+static void
+check_unpacking(
+    char const* directory,
+    char const* revision)
+{
+    struct RSCache profile;
+    struct RSCache_Dat2Disk* const disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(directory);
+    struct RSCache_Dat2Disk* const plain = RSCache_Dat2DiskNewReadOnlyFromDirectory(directory);
+    struct ToriRS_IOBatch* const io = ToriRS_IOBatch_New();
+
+    printf("budget: a large group is unpacked in steps\n");
+    assert(disk);
+    assert(plain);
+    if( !RSCache_ProfileByName(revision, &profile) )
+    {
+        CHECK(0, "no revision %s", revision);
+        return;
+    }
+    RSCache_Dat2DiskSetProfile(disk, &profile);
+    RSCache_Dat2DiskSetProfile(plain, &profile);
+    for( int how = 0; how < 3; how++ )
+    {
+        struct PlatformX_IO* const px = PlatformX_IO_New();
+        int windows = 1;
+        int small_done_at = 0;
+
+        PlatformX_IO_InitDat2Disk(px, disk);
+        PlatformX_IO_SetBudgetClock(px, test_clock, NULL);
+        one_step_window(px);
+        (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
+        ask_dat2(px, io);
+        CHECK(g_dat2[0].pending == 1 && g_dat2[1].pending == 1, "a step answered a group of megabytes");
+        if( how == 0 )
+        {
+            while( PlatformX_IO_BudgetHeld(px) > 0 && windows < 1000 )
+            {
+                one_step_window(px);
+                PlatformX_IO_Pump(px);
+                windows++;
+                if( !small_done_at && g_dat2[2].pending == 0 )
+                    small_done_at = windows;
+            }
+            CHECK(windows > 40, "2.5 MB in %d steps", windows);
+            CHECK(PlatformX_IO_BudgetHeld(px) == 0, "%d held after %d windows", PlatformX_IO_BudgetHeld(px), windows);
+            check_dat2_answers(plain, "in steps");
+        }
+        else if( how == 1 )
+        {
+            /* The second read of the large group is waited for: both are answered. */
+            CHECK(PlatformX_IO_Expedite(px, &g_dat2[1]) == 1, "the follower was not found");
+            CHECK(g_dat2[1].pending == 0 && g_dat2[0].pending == 0, "an expedited follower left its group half unpacked");
+            (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
+            PlatformX_IO_Pump(px);
+            check_dat2_answers(plain, "expedited");
+        }
+        else
+        {
+            /* The executor goes away with a group half unpacked. */
+            (void)PlatformX_IO_BudgetHeld(px);
+        }
+        PlatformX_IO_Free(px);
+    }
+    for( int i = 0; i < GROUPS; i++ )
+        RSCache_Dat2DiskArchiveFree(g_dat2[i].data);
+    ToriRS_IOBatch_Free(io);
+    RSCache_Dat2DiskFree(plain);
+    RSCache_Dat2DiskFree(disk);
+}
+
 int
 main(
     int argc,
@@ -397,6 +539,8 @@ main(
     check_walk_charged(px, io);
     check_no_budget(px, io);
     check_hold_filter(px, io);
+    if( argc > 3 && argv[2][0] )
+        check_unpacking(argv[2], argv[3]);
     (void)g_tick;
 
     for( int i = 0; i < READS; i++ )

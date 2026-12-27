@@ -20,7 +20,8 @@ enum LedgerKindId
     LEDGER_SAMPLE,    /* a step of a sample's decode: 1 */
     LEDGER_DECODE,    /* a step of a model's, a sprite's or a sequence's decode: 1 */
     LEDGER_CONFIG,    /* a step of a config group's split: 1 */
-    LEDGER_READ,      /* cache reads answered on this thread: 1 */
+    LEDGER_READ,      /* a cache read answered on this thread, less its unpacking: 1 */
+    LEDGER_UNPACK,    /* a step of an archive's unpacking: thousands of rscache's units of work */
     /* The picture's own: the static world to the GPU. */
     LEDGER_UPLOAD, /* a piece sent to the GPU: KB, and 64 for the call */
     LEDGER_BUFFER, /* a GPU buffer made: 1 (a browser waits for its GPU process) */
@@ -57,6 +58,7 @@ LedgerKindId_Name(int kind)
         [LEDGER_DECODE] = "decode",
         [LEDGER_CONFIG] = "config",
         [LEDGER_READ] = "read",
+        [LEDGER_UNPACK] = "unpack",
         [LEDGER_UPLOAD] = "upload",
         [LEDGER_BUFFER] = "buffer",
         [LEDGER_BAKE] = "bake",

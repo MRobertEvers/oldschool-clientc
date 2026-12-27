@@ -10,8 +10,8 @@
  * parallel queue. Answered as asked, that pass is one executor call that
  * reads and decompresses every one of them on the game thread: 10-40 ms in
  * the REBUILD's own frame (logs/taskq/frame1_io/NOTES.md). So those answers are
- * asked of the frame's ledger one by one (ledger/ledger.h, LEDGER_READ), in the
- * order the reads were asked, and every read something on the main queue is
+ * asked of the frame's ledger one by one (ledger/ledger.h), in the order the
+ * reads were asked, and every read something on the main queue is
  * waiting on is left alone.
  *
  * Platform_IO_BudgetWindow hands the executor the ledger, at the top of each
@@ -27,6 +27,11 @@
  *             queue's drain's passes of it: a cache read joins the tail of
  *             the held list, and the held list is answered from its head
  *             while the ledger lets the next one start.
+ *
+ * READ, THEN UNPACK: a held dat2 read is let in as a read (LEDGER_READ: the disk's
+ * part), and what it read is unpacked in steps, each let in by its size
+ * (LEDGER_UNPACK). A few are read ahead of their unpacking, so a group of megabytes
+ * takes its frames and the small ones behind it do not wait for it.
  *
  * WHAT A READ IS CHARGED: the executor's own time answering, and the walk of
  * the queue to its next call in one pump -- the steps of the tasks whose reads
