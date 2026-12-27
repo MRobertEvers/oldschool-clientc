@@ -443,6 +443,116 @@ test_the_clocks_step(void)
     CHECK(Ledger_MeasureClockStep(&l) == 1, "a clock that stands still");
 }
 
+/* A frame of work that can be cut, each unit `cost` us an amount; what the
+ * k-th unit costs besides is `odd` times as much. Returns the amount done. */
+static uint32_t
+cut_frame(
+    struct Ledger* l,
+    struct Clock* clock,
+    uint32_t own_us,
+    uint32_t cost,
+    int odd_unit,
+    uint32_t odd,
+    uint32_t* last)
+{
+    uint64_t const begin = clock->us;
+    uint32_t done = 0;
+    uint32_t n;
+    int unit = 0;
+
+    Ledger_Open(l, begin, PERIOD);
+    clock->us += own_us;
+    Ledger_Drawn(l, begin + PERIOD);
+    while( (n = Ledger_AskUpTo(l, LEDGER_LAND, 2, 64, 0)) )
+    {
+        CHECK(n >= 2 && n <= 64, "between least and most: %u", n);
+        clock->us += (uint64_t)n * cost * (unit++ == odd_unit ? odd : 1u);
+        done += n;
+        *last = n;
+    }
+    Ledger_Done(l);
+    return done;
+}
+
+static void
+test_work_that_can_be_cut(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    uint32_t last = 0;
+    uint32_t done;
+    uint64_t begin;
+
+    start(&l, &clock, 1);
+    for( int i = 0; i < 200; i++ )
+        (void)cut_frame(&l, &clock, 1000, 40, -1, 1, &last);
+    begin = clock.us;
+    done = cut_frame(&l, &clock, 1000, 40, -1, 1, &last);
+    CHECK(done * 40 > PERIOD / 2, "most of the frame is used: %u", done);
+    CHECK(clock.us < begin + PERIOD, "and it ends in time");
+    CHECK(last < 16, "the units get smaller towards its end: %u", last);
+    /* Any one unit that takes four times as long still ends in it. */
+    for( int odd = 0; odd < 12; odd++ )
+    {
+        begin = clock.us;
+        (void)cut_frame(&l, &clock, 1000, 40, odd, 4, &last);
+        CHECK(clock.us <= begin + PERIOD, "unit %d four times as long: %d us over", odd,
+            (int)(clock.us - begin - PERIOD));
+    }
+    /* No room: an on-time frame gives nothing, a late one the floor. */
+    begin = clock.us;
+    done = cut_frame(&l, &clock, PERIOD - 700, 40, -1, 1, &last);
+    CHECK(done == 0, "no floor when it would make the frame late: %u", done);
+    done = cut_frame(&l, &clock, PERIOD + 700, 40, -1, 1, &last);
+    CHECK(done > 0 && done * 40 <= PERIOD, "the floor in a frame that is late anyway: %u", done);
+}
+
+static void
+test_cut_work_is_starved_no_longer_than_it_says(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    uint32_t last = 0;
+    int frames = 0;
+
+    start(&l, &clock, 1);
+    for( int i = 0; i < 50; i++ )
+        (void)cut_frame(&l, &clock, 1000, 40, -1, 1, &last);
+    while( cut_frame(&l, &clock, PERIOD - 500, 40, -1, 1, &last) == 0 && frames < 100 )
+        frames++;
+    CHECK(frames == LEDGER_STARVE_LONG, "in a frame on time after %d", frames);
+    CHECK(last == 2, "its least: %u", last);
+    /* A unit larger than any floor: in a late frame, sooner. */
+    l.kind[LEDGER_LAND].us_per_amount = 5000.0f;
+    frames = 0;
+    while( cut_frame(&l, &clock, PERIOD + 500, 5000, -1, 1, &last) == 0 && frames < 100 )
+        frames++;
+    CHECK(frames == LEDGER_STARVE_FRAMES, "in a late one after %d", frames);
+}
+
+static void
+test_cut_work_counted_and_by_bytes(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+
+    start(&l, &clock, 1);
+    l.gpu_bytes_per_ms = 60000;
+    Ledger_Open(&l, clock.us, PERIOD);
+    Ledger_Drawn(&l, clock.us + PERIOD);
+    CHECK(Ledger_AskUpTo(&l, LEDGER_UPLOAD, 1, 1, 900000) == 1, "a frame's bytes");
+    CHECK(Ledger_AskUpTo(&l, LEDGER_UPLOAD, 1, 1, 900000) == 0, "and no more");
+    CHECK(Ledger_AskUpTo(&l, LEDGER_LAND, 1, 5, 0) == 1, "of a kind that never ran, the least");
+    Ledger_Done(&l);
+    Ledger_SetCounted(&l, true);
+    l.kind[LEDGER_LAND].counted_amount = 100;
+    Ledger_Open(&l, clock.us, PERIOD);
+    Ledger_Drawn(&l, 0);
+    CHECK(Ledger_AskUpTo(&l, LEDGER_LAND, 1, 64, 0) == 64, "counted: the most");
+    CHECK(Ledger_AskUpTo(&l, LEDGER_LAND, 1, 64, 0) == 64, "while any is left");
+    CHECK(Ledger_AskUpTo(&l, LEDGER_LAND, 1, 64, 0) == 0, "then nothing");
+}
+
 int
 main(void)
 {
@@ -462,6 +572,9 @@ main(void)
     test_few_clock_reads();
     test_counted();
     test_the_clocks_step();
+    test_work_that_can_be_cut();
+    test_cut_work_is_starved_no_longer_than_it_says();
+    test_cut_work_counted_and_by_bytes();
     printf("ledger_test: %d checks, %d failures\n", checks, failures);
     return failures != 0;
 }

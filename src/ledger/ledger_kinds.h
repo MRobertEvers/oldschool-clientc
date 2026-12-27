@@ -34,6 +34,14 @@ enum LedgerKindId
     LEDGER_BUILD, /* a unit of the build on this thread: 1 */
     LEDGER_FEED,  /* zone records handed to the renderer */
     LEDGER_BIND,  /* a sequence given to the locs that play it: 1 */
+    /* The world stream's own (worldstream/worldstream.h), with UPLOAD, BUFFER,
+     * BAKE and FREE. */
+    LEDGER_START,   /* a maker started or let go: 1 */
+    LEDGER_PLACE,   /* the made region read into the next world: its units */
+    LEDGER_COMMIT,  /* the next world made the world: 1 */
+    LEDGER_PACKETS, /* packets held for it, run: packets */
+    LEDGER_LAND,    /* a zone read onto its elements: its units (KB) */
+    LEDGER_SHOW,    /* zones whose version changes in the picture: zones */
     /* The rest. */
     LEDGER_MAP,   /* a step of the world map's decode: 1 */
     LEDGER_REGION, /* a region of it decoded: 1 */
@@ -68,6 +76,12 @@ LedgerKindId_Name(int kind)
         [LEDGER_SCENE] = "scene",
         [LEDGER_BUILD] = "build",
         [LEDGER_FEED] = "feed",
+        [LEDGER_START] = "start",
+        [LEDGER_PLACE] = "place",
+        [LEDGER_COMMIT] = "commit",
+        [LEDGER_PACKETS] = "packets",
+        [LEDGER_LAND] = "land",
+        [LEDGER_SHOW] = "show",
         [LEDGER_MAP] = "map",
         [LEDGER_REGION] = "region",
         [LEDGER_MUSIC] = "music",

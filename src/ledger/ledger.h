@@ -51,6 +51,15 @@
  * GPU BYTES are a second price: a rate a second, so a frame of a 144 Hz
  * display is given as many fewer as it is shorter.
  *
+ * WORK THAT CAN BE CUT asks for as much as there is room for (Ledger_AskUpTo),
+ * and is held to more: it may not be why a frame is late. A unit in a hundred
+ * takes several times what it was learned to, so one starts only when
+ * LEDGER_SURE times its cost ends before the next frame is due: units get
+ * smaller towards the end of a frame. The floor is given only by a frame that
+ * is late by its own work. A kind that got nothing for LEDGER_STARVE_FRAMES
+ * frames is let through, in its least amount, in the next such frame, and after
+ * LEDGER_STARVE_LONG in whatever frame it is.
+ *
  * COUNTED (Ledger_SetCounted): no clock is read and nothing is learned. A
  * kind runs while its amount this frame is under LedgerKind::counted_amount.
  * For runs whose frames are not the wall clock's (tests, frame-locked runs):
@@ -68,8 +77,10 @@
 
 enum
 {
-    LEDGER_KINDS_MAX = 24,
+    LEDGER_KINDS_MAX = 32,
     LEDGER_STARVE_FRAMES = 8,
+    LEDGER_STARVE_LONG = 24,
+    LEDGER_SURE = 4,
     LEDGER_CLOCK_EVERY_US = 250,
     /* What a kind's first unit is taken to cost, unless its owner knows better
      * (LedgerKind::first_us). */
@@ -144,6 +155,10 @@ struct Ledger
     uint64_t start_us;
     uint64_t drawn_us;
     uint64_t deadline_us;
+    /* When the next frame is due, and whether this one's own work was over
+     * later than that (or nothing on the screen is to be kept smooth). */
+    uint64_t next_us;
+    bool spent;
     /* The last read of the clock, and what was promised since. */
     uint64_t clock_us;
     uint32_t promised_us;
@@ -384,6 +399,8 @@ Ledger_Drawn(
     l->frame.own_us = (uint32_t)(l->clock_us - l->start_us) - l->frame.sliced_us;
     if( l->frame.own_us < LEDGER_PAUSE_US )
         l->own_us = ledger_learned(l->own_us, (float)l->frame.own_us);
+    l->next_us = next_frame_us;
+    l->spent = l->clock_us >= next_frame_us || l->holding;
     l->deadline_us = next_frame_us > l->reserve_us ? next_frame_us - l->reserve_us : 0;
     floor_us = Ledger_FloorUs(l);
     floor_end = l->clock_us + (floor_us > l->frame.sliced_us ? floor_us - l->frame.sliced_us : 0u);
@@ -522,6 +539,89 @@ Ledger_AskOn(
     uint32_t gpu_bytes)
 {
     return ledger_ask(l, kind, amount, gpu_bytes, true);
+}
+
+/* What of `kind`, by its learned cost, ends surely in time: 0 to `most`. */
+static inline uint32_t
+ledger_room(
+    struct Ledger const* l,
+    struct LedgerKind const* kind,
+    uint32_t least,
+    uint32_t most)
+{
+    uint64_t const at = l->clock_us + l->promised_us;
+    uint64_t left;
+    double amount;
+
+    if( !l->drawn )
+        return ledger_fits_early(l, ledger_cost(kind, least)) ? least : 0u;
+    if( l->spent )
+        left = l->deadline_us > at ? l->deadline_us - at : 0u;
+    else
+    {
+        uint64_t const sure = l->next_us > at ? (l->next_us - at) / LEDGER_SURE : 0u;
+        uint64_t const end = l->next_us > l->reserve_us ? l->next_us - l->reserve_us : 0u;
+        left = end > at ? end - at : 0u;
+        left = sure < left ? sure : left;
+    }
+    /* Never ran: its least, to learn from. */
+    if( kind->us_per_amount <= 0.0f )
+        return kind->first_us <= left ? least : 0u;
+    amount = (double)left / (double)kind->us_per_amount;
+    return amount >= (double)most ? most : (uint32_t)amount;
+}
+
+/* How much of `kind`, `least` to `most`, may run now, sending `gpu_bytes`; 0:
+ * nothing (WORK THAT CAN BE CUT, above). The answer is to be used at once.
+ * `least` == `most`: a unit that cannot be cut, held to the same. */
+static inline uint32_t
+Ledger_AskUpTo(
+    struct Ledger* l,
+    int k,
+    uint32_t least,
+    uint32_t most,
+    uint32_t gpu_bytes)
+{
+    struct LedgerKind* kind;
+    uint32_t amount;
+    int fits;
+
+    assert(l);
+    assert(k >= 0 && k < LEDGER_KINDS_MAX);
+    assert(least > 0);
+    assert(most >= least);
+    kind = &l->kind[k];
+    kind->wanted = true;
+    if( l->counted )
+        return ledger_ask_counted(l, kind, most, false) ? most : 0u;
+    if( l->run_kind != k || l->run_forced ||
+        l->promised_us + ledger_cost(kind, least) >= LEDGER_CLOCK_EVERY_US )
+        ledger_settle(l);
+    amount = 0u;
+    fits = (l->drawn || !kind->late) && (l->only == LEDGER_NO_KIND || (k == l->only && !kind->ran)) &&
+           (gpu_bytes == 0 || l->frame.gpu_bytes == 0 ||
+            (uint64_t)l->frame.gpu_bytes + gpu_bytes <= Ledger_GpuBytesPerFrame(l));
+    if( fits )
+        amount = ledger_room(l, kind, least, most);
+    if( fits && amount < least && l->drawn && !l->forced &&
+        kind->idle_frames >= (l->spent ? LEDGER_STARVE_FRAMES : LEDGER_STARVE_LONG) )
+    {
+        amount = least;
+        l->forced = true;
+        l->run_forced = true;
+    }
+    if( amount < least )
+    {
+        l->frame.refused++;
+        return 0u;
+    }
+    l->run_kind = k;
+    l->run_amount += amount;
+    l->promised_us += ledger_cost(kind, amount);
+    l->frame.gpu_bytes += gpu_bytes;
+    kind->used_amount += amount;
+    kind->ran = true;
+    return amount;
 }
 
 /* The caller stops asking for now: what it runs next is not the last unit's. */
