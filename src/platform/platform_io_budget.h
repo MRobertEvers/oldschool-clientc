@@ -30,8 +30,9 @@
  *
  * READ, THEN UNPACK: a held dat2 read is let in as a read (LEDGER_READ: the disk's
  * part), and what it read is unpacked in steps, each let in by its size
- * (LEDGER_UNPACK). A few are read ahead of their unpacking, so a group of megabytes
- * takes its frames and the small ones behind it do not wait for it.
+ * (LEDGER_UNPACK). A few are read ahead of their unpacking, and the steps go in turn
+ * to the oldest and to the one with the least left: a group of megabytes takes its
+ * frames, the small ones behind it do not wait for it, nor can they hold it up.
  *
  * WHAT A READ IS CHARGED: the executor's own time answering, and the walk of
  * the queue to its next call in one pump -- the steps of the tasks whose reads

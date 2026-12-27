@@ -277,6 +277,8 @@ struct PlatformX_IO
     /* Of the held reads, those read and not yet unpacked, the oldest first. */
     struct PlatformXIOUnpacking* unpacking;
     int unpacking_count;
+    /* The next step is the oldest's, whatever is smaller. */
+    int unpacking_oldest_next;
     struct PlatformIOBudgetStats budget_stats;
 };
 
@@ -301,8 +303,8 @@ struct PlatformXIOUnpacking
     struct PlatformXIOHeld held;
     int table_id;
     int archive_id;
-    /* The stored container, which `unpack` reads. Both NULL: the same archive is
-     * being unpacked before this one, and this one is given that. */
+    /* The stored container, which `unpack` reads. Both NULL: a row before this one
+     * unpacks the same archive, and this read is answered with it. */
     struct RSCache_Dat2DiskArchive* raw;
     struct RSCache_Unpack* unpack;
     /* As first told, less what was asked for. */
@@ -3790,60 +3792,96 @@ budget_unpacked(
     budget_release(px, &row->held);
 }
 
-/* A step of the `at`-th being unpacked, or all of it. 1: it is answered, and gone
- * from the list. */
+/* Row `at` out of the list, the order of the rest kept. */
+static struct PlatformXIOUnpacking
+budget_unpacking_take(
+    struct PlatformX_IO* px,
+    int at)
+{
+    struct PlatformXIOUnpacking const row = px->unpacking[at];
+
+    px->unpacking_count--;
+    memmove(&px->unpacking[at], &px->unpacking[at + 1], (size_t)(px->unpacking_count - at) * sizeof(row));
+    return row;
+}
+
+/* A step of row `at`, which unpacks for itself, or all of it. Returns how many reads
+ * are answered: 0, or it and those that follow it. */
 static int
 budget_unpack_step(
     struct PlatformX_IO* px,
     int at,
     uint64_t work)
 {
+    uint64_t const lf_t0 = LongFrame_Now();
     struct PlatformXIOUnpacking row = px->unpacking[at];
+    enum RSCache_UnpackStatus status;
+    int answered = 1;
 
-    if( row.unpack )
+    assert(row.unpack);
+    status = RSCache_UnpackStep(row.unpack, work);
+    LongFrame_Archive(0, lf_t0);
+    if( status == RSCACHE_UNPACK_MORE )
     {
-        uint64_t const lf_t0 = LongFrame_Now();
-        enum RSCache_UnpackStatus const status = RSCache_UnpackStep(row.unpack, work);
-
-        LongFrame_Archive(0, lf_t0);
-        if( status == RSCACHE_UNPACK_MORE )
-        {
-            px->unpacking[at].work_left -= work < row.work_left ? work : row.work_left;
-            return 0;
-        }
-        px->unpacking_count--;
-        memmove(&px->unpacking[at], &px->unpacking[at + 1], (size_t)(px->unpacking_count - at) * sizeof(row));
-        budget_unpacked(px, &row, status == RSCACHE_UNPACK_DONE);
-        return 1;
+        px->unpacking[at].work_left -= work < row.work_left ? work : row.work_left;
+        return 0;
     }
-    /* What it followed is done: from the LRU, or refused as that was. */
-    px->unpacking_count--;
-    memmove(&px->unpacking[at], &px->unpacking[at + 1], (size_t)(px->unpacking_count - at) * sizeof(row));
-    budget_answer(px, &row.held, NULL);
-    return 1;
+    (void)budget_unpacking_take(px, at);
+    budget_unpacked(px, &row, status == RSCACHE_UNPACK_DONE);
+    /* From the LRU, or refused as this one was. */
+    for( int i = at; i < px->unpacking_count; )
+        if( px->unpacking[i].table_id == row.table_id && px->unpacking[i].archive_id == row.archive_id )
+        {
+            struct PlatformXIOUnpacking const follower = budget_unpacking_take(px, i);
+            budget_answer(px, &follower.held, NULL);
+            answered++;
+        }
+        else
+            i++;
+    return answered;
 }
 
-/* The oldest being unpacked, a step or all of it (`unbounded`). -1: the ledger
- * has no room for a step. Else how many are answered. */
+/* Whose step is next: the one with the least left, so that a small group does not
+ * wait for a large one; and every other time the oldest, so that small ones, however
+ * many come, do not keep a large one from its end. */
 static int
-budget_unpack_oldest(
+budget_unpacking_next(struct PlatformX_IO const* px)
+{
+    int next = 0;
+
+    if( px->unpacking_oldest_next )
+        return 0;
+    for( int i = 1; i < px->unpacking_count; i++ )
+        /* (One that follows another has nothing to do itself.) */
+        if( budget_unpacking_first(px, i) == i && px->unpacking[i].work_left < px->unpacking[next].work_left )
+            next = i;
+    return next;
+}
+
+/* The next of those being unpacked, a step or all of it (`unbounded`). -1: the
+ * ledger has no room for a step. Else how many are answered. */
+static int
+budget_unpack_some(
     struct PlatformX_IO* px,
     int unbounded)
 {
-    uint64_t const left = px->unpacking[0].work_left;
+    int const at = budget_unpacking_next(px);
+    uint64_t const left = px->unpacking[at].work_left;
     uint64_t const work = unbounded                     ? RSCACHE_UNPACK_ALL
                           : left < RSCACHE_UNPACK_SLICE ? RSCACHE_UNPACK_STEP_MIN + left
                                                         : RSCACHE_UNPACK_SLICE;
 
     if( !unbounded && !Ledger_Ask(px->ledger, LEDGER_UNPACK, (uint32_t)(work / 1000u) + 1u, 0) )
         return -1;
-    return budget_unpack_step(px, 0, work);
+    px->unpacking_oldest_next = !px->unpacking_oldest_next;
+    return budget_unpack_step(px, at, work);
 }
 
 /*
  * Answer the held reads from the oldest: all of them (`unbounded`), or while
  * the frame's ledger lets the next one start. A read is asked for as a read
- * and its unpacking by its size, a step at a time. Returns how many it answered.
+ * and its unpacking by its size, a step at a time; small groups are unpacked past a
+ * large one. Returns how many it answered.
  */
 static int
 budget_serve_held(
@@ -3859,7 +3897,7 @@ budget_serve_held(
         int unpacked = -1;
 
         if( px->unpacking_count > 0 )
-            unpacked = budget_unpack_oldest(px, unbounded);
+            unpacked = budget_unpack_some(px, unbounded);
         if( unpacked > 0 )
             served += unpacked;
         if( px->held_count > 0 && px->unpacking_count < BUDGET_UNPACKING_MAX &&
@@ -3967,18 +4005,11 @@ PlatformX_IO_Expedite(
     for( int i = 0; i < px->unpacking_count; i++ )
     {
         uint64_t t0;
-        int first;
 
         if( px->unpacking[i].held.item != item )
             continue;
         t0 = budget_now(px);
-        first = budget_unpacking_first(px, i);
-        if( first != i )
-        {
-            (void)budget_unpack_step(px, first, RSCACHE_UNPACK_ALL);
-            i--;
-        }
-        (void)budget_unpack_step(px, i, RSCACHE_UNPACK_ALL);
+        (void)budget_unpack_step(px, budget_unpacking_first(px, i), RSCACHE_UNPACK_ALL);
         budget_trace(px, item, "waited for", budget_trace_us() ? t0 : 0);
         px->budget_stats.expedited++;
         px->budget_stats.held_now = PlatformX_IO_BudgetHeld(px);

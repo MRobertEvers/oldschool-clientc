@@ -17,6 +17,10 @@
  * proportions mean anything on another machine. RSCache_UnpackWork tells the
  * whole of it before anything is done.
  *
+ * A bzip2 block whose checksum is wrong ends the stream there without an error, and a
+ * stream that makes less than its container says is accepted, with zeros for the
+ * rest: both have always been read so. One that makes more is refused.
+ *
  * It keeps no state of its own, so any number run at once and on any thread.
  */
 

@@ -15,8 +15,9 @@
  * now, keeping the order of the rest; FLUSH answers everything; without a
  * ledger nothing is held.
  *
- * Of a dat2 cache: a large group is unpacked over many windows while the small
- * ones behind it are answered, two reads of one group unpack it once, and what comes
+ * Of a dat2 cache: a large group is unpacked over many windows, the small ones
+ * behind it are answered within a few of them, and small ones that keep coming do
+ * not hold it up; two reads of one group unpack it once, and what comes
  * of it is what a plain read gives, however it was finished.
  */
 
@@ -385,23 +386,45 @@ enum
 static struct ToriRS_IOItem g_dat2[GROUPS];
 
 static void
+push_dat2(
+    struct ToriRS_IOBatch* io,
+    int i,
+    int table,
+    int group)
+{
+    struct ToriRS_IOItem* const item = &g_dat2[i];
+
+    RSCache_Dat2DiskArchiveFree(item->data);
+    memset(item, 0, sizeof(*item));
+    item->kind = TORIRS_IOK_CACHE;
+    item->u.cache.table_id = table;
+    item->u.cache.archive_id = group;
+    push_active(io, item);
+}
+
+/* The large group twice, then small ones. */
+static void
 ask_dat2(
     struct PlatformX_IO* px,
     struct ToriRS_IOBatch* io)
 {
     for( int i = 0; i < GROUPS; i++ )
-    {
-        struct ToriRS_IOItem* const item = &g_dat2[i];
-        int const is_large = i < 2;
-
-        RSCache_Dat2DiskArchiveFree(item->data);
-        memset(item, 0, sizeof(*item));
-        item->kind = TORIRS_IOK_CACHE;
-        item->u.cache.table_id = is_large ? LARGE_TABLE : SMALL_TABLE;
-        item->u.cache.archive_id = is_large ? LARGE_GROUP : i;
-        push_active(io, item);
-    }
+        push_dat2(io, i, i < 2 ? LARGE_TABLE : SMALL_TABLE, i < 2 ? LARGE_GROUP : i);
     (void)PlatformX_IO_Process(px, io);
+}
+
+/* How many steps the large group is told to be. */
+static int
+large_steps(struct RSCache_Dat2Disk* disk)
+{
+    struct RSCache_Dat2DiskArchive* const raw = RSCache_Dat2DiskArchiveNewLoadRaw(
+        disk, RSCache_Dat2DiskTableId(disk, (enum RSCache_Dat2Table)LARGE_TABLE), LARGE_GROUP);
+    uint64_t work;
+
+    assert(raw);
+    work = RSCache_UnpackWork((uint8_t const*)raw->data, (size_t)raw->data_size, NULL);
+    RSCache_Dat2DiskArchiveFree(raw);
+    return (int)(work / RSCACHE_UNPACK_SLICE) + 1;
 }
 
 static void
@@ -460,11 +483,12 @@ check_unpacking(
     }
     RSCache_Dat2DiskSetProfile(disk, &profile);
     RSCache_Dat2DiskSetProfile(plain, &profile);
-    for( int how = 0; how < 3; how++ )
+    for( int how = 0; how < 4; how++ )
     {
         struct PlatformX_IO* const px = PlatformX_IO_New();
         int windows = 1;
         int small_done_at = 0;
+        int const steps = large_steps(plain);
 
         PlatformX_IO_InitDat2Disk(px, disk);
         PlatformX_IO_SetBudgetClock(px, test_clock, NULL);
@@ -479,10 +503,23 @@ check_unpacking(
                 one_step_window(px);
                 PlatformX_IO_Pump(px);
                 windows++;
-                if( !small_done_at && g_dat2[2].pending == 0 )
-                    small_done_at = windows;
+                if( !small_done_at )
+                {
+                    int waiting = 0;
+                    for( int i = 2; i < GROUPS; i++ )
+                        waiting += g_dat2[i].pending != 0;
+                    if( waiting == 0 )
+                    {
+                        small_done_at = windows;
+                        CHECK(g_dat2[0].pending == 1, "the small groups waited for the large one");
+                    }
+                }
             }
-            CHECK(windows > 40, "2.5 MB in %d steps", windows);
+            CHECK(steps > 40, "the large group is %d steps", steps);
+            /* A step each, every other one the large group's. */
+            CHECK(small_done_at > 0 && small_done_at <= 2 * (GROUPS - 2) + 2, "the %d small groups took %d windows",
+                GROUPS - 2, small_done_at);
+            CHECK(windows <= steps + GROUPS + 2, "%d windows for %d steps and the small groups", windows, steps);
             CHECK(PlatformX_IO_BudgetHeld(px) == 0, "%d held after %d windows", PlatformX_IO_BudgetHeld(px), windows);
             check_dat2_answers(plain, "in steps");
         }
@@ -494,6 +531,32 @@ check_unpacking(
             (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
             PlatformX_IO_Pump(px);
             check_dat2_answers(plain, "expedited");
+        }
+        else if( how == 2 )
+        {
+            int group = 100;
+            int answered = 0;
+
+            /* A small group more for every one answered, for as long as it takes. */
+            while( g_dat2[0].pending && windows < 4 * steps )
+            {
+                one_step_window(px);
+                for( int i = 2; i < GROUPS; i++ )
+                    if( g_dat2[i].pending == 0 )
+                    {
+                        answered++;
+                        push_dat2(io, i, SMALL_TABLE, group++);
+                    }
+                (void)PlatformX_IO_Process(px, io);
+                windows++;
+            }
+            CHECK(g_dat2[0].pending == 0 && g_dat2[1].pending == 0, "small groups held the large one up for %d windows",
+                windows);
+            CHECK(windows <= 2 * steps + 4, "%d windows for %d steps, small groups coming", windows, steps);
+            CHECK(answered >= windows / 2 - 4, "%d small groups answered in %d windows", answered, windows);
+            (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
+            PlatformX_IO_Pump(px);
+            check_dat2_answers(plain, "small ones coming");
         }
         else
         {
