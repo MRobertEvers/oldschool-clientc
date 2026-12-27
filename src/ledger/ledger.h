@@ -576,8 +576,13 @@ ledger_room(
     if( !l->drawn )
         return ledger_fits_early(l, ledger_cost(kind, least)) ? least : 0u;
     if( l->spent )
-        /* The next frame begins at once, and would wait for the GPU. */
-        left = l->deadline_us > at && gpu_bytes == 0 ? l->deadline_us - at : 0u;
+    {
+        /* The next frame begins at once: the floor is the GPU's time too. */
+        if( gpu_bytes > 0 &&
+            ledger_gpu_after(l, at + ledger_cost(kind, least), gpu_bytes) > l->deadline_us )
+            return 0u;
+        left = l->deadline_us > at ? l->deadline_us - at : 0u;
+    }
     else
     {
         /* One that cannot be cut has nothing smaller to try. */

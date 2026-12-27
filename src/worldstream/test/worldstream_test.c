@@ -534,6 +534,26 @@ test_nearest_first(void)
         rig->now_us += 10000;
         rig_makers(rig);
     }
+    /* The player goes elsewhere: so does what is made next. */
+    WorldStream_PlayerAt(c->ws, 61, 52);
+    made = 0;
+    c->frame++;
+    rig->now_us += 100000;
+    Ledger_Open(&rig->ledger, (uint64_t)rig->now_us, PERIOD_US);
+    Ledger_Drawn(&rig->ledger, (uint64_t)rig->now_us + PERIOD_US);
+    WorldStream_Frame(c->ws);
+    while( WorldStream_Next(c->ws, &rig->ledger, &cmd) )
+    {
+        fake_perform(c, &cmd);
+        if( cmd.type == WORLD_STREAM_SEND )
+            fake_part_up(c, fake_zone(c, cmd.id));
+        if( cmd.type == WORLD_STREAM_MAKE && made++ == 0 )
+            CHECK(abs(cmd.zone_x - 61) <= 1 && abs(cmd.zone_z - 52) <= 1,
+                "the next zone is near where the player is now: %d,%d", cmd.zone_x, cmd.zone_z);
+        rig->now_us += 100;
+    }
+    Ledger_Done(&rig->ledger);
+    CHECK(made > 0, "one is made");
     rig_leave(rig);
     rig_close(rig);
 }
@@ -584,15 +604,95 @@ test_failures(void)
         for( int i = 0; i < FAKE_REGIONS; i++ )
             if( c->region[i].id && c->region[i].making )
             {
-                WorldStreamId const id = c->region[i].id;
-                c->region[i].id = 0;
-                WorldStream_RegionFailed(c->ws, id);
+                fake_region_failed(c, &c->region[i]);
                 tries++;
             }
     }
     CHECK(tries == WORLD_STREAM_TRIES, "a region is tried %d times", tries);
     CHECK(WorldStream_Whole(c->ws), "and the window before it stays");
-    c->want_id = c->region[c->now].id;
+    fake_check_whole(c);
+    rig_leave(rig);
+    rig_close(rig);
+}
+
+/* The last window's makers are let go when the next one's region is made, and
+ * the zones both have go on. */
+static void
+test_a_window_takes_over(void)
+{
+    struct Rig* rig = rig_open(limits_of(13), false);
+    struct FakeClient* c = &rig->client;
+    int making;
+
+    fake_want(c, window_at(50, 50, 13), 0);
+    WorldStream_PlayerAt(c->ws, 52, 56);
+    while( c->makers < 20 )
+    {
+        (void)rig_frame(rig, 1000, INT32_MAX, 0);
+        for( int i = 0; i < FAKE_REGIONS; i++ )
+            if( c->region[i].id && c->region[i].making )
+                fake_region_made(c, &c->region[i], 5000);
+    }
+    fake_want(c, window_at(54, 50, 13), 0);
+    (void)rig_frame(rig, 1000, INT32_MAX, 0);
+    CHECK(c->commands[WORLD_STREAM_CANCEL] == 0, "nothing is let go before the region is made");
+    making = c->makers;
+    memset(c->commands, 0, sizeof(c->commands));
+    for( int i = 0; i < FAKE_REGIONS; i++ )
+        if( c->region[i].id && c->region[i].making )
+            fake_region_made(c, &c->region[i], 5000);
+    (void)rig_frame(rig, 1000, 2, 0);
+    CHECK(c->commands[WORLD_STREAM_CANCEL] == 2, "then at once, what it has no use for");
+    (void)rig_frame(rig, 1000, INT32_MAX, 0);
+    CHECK(c->commands[WORLD_STREAM_CANCEL] < making, "and no more: %d of %d",
+        c->commands[WORLD_STREAM_CANCEL], making);
+    (void)rig_settle(rig);
+    fake_check_whole(c);
+    rig_leave(rig);
+    rig_close(rig);
+}
+
+/* A zone begun for a window that is given up, on its edge: the window that
+ * stays needs it with its neighbours. */
+static void
+test_a_window_given_up_leaves_no_edges(void)
+{
+    struct Rig* rig = rig_open(limits_of(9), false);
+    struct FakeClient* c = &rig->client;
+    int edges = 0;
+
+    fake_want(c, window_at(50, 50, 9), 0);
+    WorldStream_PlayerAt(c->ws, 54, 54);
+    while( c->now < 0 )
+    {
+        (void)rig_frame(rig, 1000, INT32_MAX, 0);
+        for( int i = 0; i < FAKE_REGIONS; i++ )
+            if( c->region[i].id && c->region[i].making )
+                fake_region_made(c, &c->region[i], 100);
+    }
+    fake_want(c, window_at(54, 50, 9), 0);
+    for( int f = 0; f < 6; f++ )
+    {
+        (void)rig_frame(rig, 1000, INT32_MAX, 0);
+        /* No room to read the region in: its zones are begun all the same. */
+        rig->ledger.kind[LEDGER_PLACE].us_per_amount = 1e6f;
+        for( int i = 0; i < FAKE_REGIONS; i++ )
+            if( c->region[i].id && c->region[i].making )
+                fake_region_made(c, &c->region[i], 100);
+    }
+    for( int i = 0; i < FAKE_ZONES; i++ )
+        edges += c->zone[i].id && c->zone[i].x == 54 && c->zone[i].z > 50 && c->zone[i].z < 58;
+    CHECK(edges > 0, "some are begun as the next window's edge");
+    fake_want(c, window_at(500, 50, 9), 0);
+    for( int f = 0; f < 100 && !WorldStream_Failed(c->ws); f++ )
+    {
+        (void)rig_frame(rig, 1000, INT32_MAX, 0);
+        for( int i = 0; i < FAKE_REGIONS; i++ )
+            if( c->region[i].id && c->region[i].making )
+                fake_region_failed(c, &c->region[i]);
+    }
+    rig->ledger.kind[LEDGER_PLACE].us_per_amount = 0;
+    (void)rig_settle(rig);
     fake_check_whole(c);
     rig_leave(rig);
     rig_close(rig);
@@ -636,7 +736,12 @@ random_event(
     }
     for( int i = 0; i < FAKE_REGIONS; i++ )
         if( c->region[i].id && c->region[i].making && rnd(rig, 3) == 0 )
-            fake_region_made(c, &c->region[i], rnd(rig, 3000));
+        {
+            if( rnd(rig, 4) == 0 )
+                fake_region_failed(c, &c->region[i]);
+            else
+                fake_region_made(c, &c->region[i], rnd(rig, 3000));
+        }
     for( int i = 0; i < FAKE_ZONES; i++ )
     {
         struct FakeZone* zone = &c->zone[i];
@@ -704,6 +809,8 @@ main(
     test_nearest_first();
     test_a_caller_may_stop_anywhere();
     test_failures();
+    test_a_window_takes_over();
+    test_a_window_given_up_leaves_no_edges();
     for( int s = 1; s <= seeds && failures < 10; s++ )
         test_any_order_of_events((uint64_t)s);
     printf("worldstream_test: %d checks, %d failures, %d seeds, %d of them ended whole\n", checks,

@@ -96,7 +96,7 @@
 #define WORLD_STREAM_REGION_UNITS 1024u
 #define WORLD_STREAM_BAKE_VERTICES 8192u
 #define WORLD_STREAM_FREE_UNITS 256u
-#define WORLD_STREAM_PACKETS_MOST 64u
+#define WORLD_STREAM_PACKETS_MOST 16u
 /* And the smallest one worth a call, where that much is left. */
 #define WORLD_STREAM_LAND_LEAST 2u
 #define WORLD_STREAM_REGION_LEAST 32u

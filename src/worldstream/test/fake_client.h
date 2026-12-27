@@ -309,6 +309,15 @@ fake_commit(
         c->region[c->now].used = false;
     next->used = true;
     c->now = (int)(next - c->region);
+    /* What the server changed is not carried. */
+    for( int i = 0; i < side * side; i++ )
+    {
+        int32_t const x = next->window.base_x + i % side;
+        int32_t const z = next->window.base_z + i / side;
+        WorldStreamId const coming = WorldStream_Coming(c->ws, x, z);
+        WorldStreamId const id = coming ? coming : WorldStream_Shown(c->ws, x, z);
+        FAKE_CHECK(c, fake_zone(c, id)->id != id || !fake_zone(c, id)->changed, "a changed zone");
+    }
 }
 
 static void
@@ -540,6 +549,23 @@ fake_region_made(
             WorldStream_Carried(c->ws, w->base_x + i % w->side, w->base_z + i / w->side);
         struct FakeZone const* zone = id ? fake_zone(c, id) : NULL;
         FAKE_CHECK(c, !zone || zone->id != id || (same[i] && !zone->changed), "it may be carried");
+    }
+}
+
+static void
+fake_region_failed(
+    struct FakeClient* c,
+    struct FakeRegion* region)
+{
+    WorldStreamId const id = region->id;
+    region->id = 0;
+    WorldStream_RegionFailed(c->ws, id);
+    /* Given up: what there is stays, and what was held for it is thrown away. */
+    if( id == c->want_id && WorldStream_Failed(c->ws) )
+    {
+        c->want_id = c->now < 0 ? 0 : c->region[c->now].id;
+        c->held = 0;
+        WorldStream_Held(c->ws, 0);
     }
 }
 

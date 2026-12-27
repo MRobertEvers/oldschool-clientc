@@ -439,3 +439,8 @@ check-quest-verbs
 check-coop-modules
 # The frame ledger alone: its test, and that it builds and links without the rest.
 check-ledger-module
+# The world stream (src/worldstream): alone with the ledger, its rules over random
+# events, and a rebuild on made-up machines (no refresh missed).
+check-worldstream-module
+test-worldstream
+test-worldstream-sim
