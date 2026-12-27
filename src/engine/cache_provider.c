@@ -1,12 +1,12 @@
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
-
-#include "asyncio.h"
 #include "cfgstore/cfgstore.h"
+#include "modelfacts/modelfacts.h"
+#include "asyncio.h"
+
 #include "cs2vm2/cs2vm2_script.h"
 #include "engine/torirs_db.h"
 #include "engine/torirs_worldmap_from_rscache.h"
-#include "mem/torirs_mem.h"
-#include "modelfacts/modelfacts.h"
 
 #include <assert.h>
 #include <rscache.h>

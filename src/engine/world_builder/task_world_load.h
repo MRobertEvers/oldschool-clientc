@@ -103,6 +103,9 @@ CreateTask_WorldGather(
  *   textures_listed  set by the owner: textures are not loaded but listed
  *                    (every face texture, no SD gate) -- the build is told
  *                    them by the thread whose scene draws them.
+ *   models_listed    set by the owner: models are not loaded but listed. Its
+ *                    build takes them late (WorldBuilder_BuildModelsLate) and
+ *                    it loads them, and their textures, as the build asks.
  *   not_resident     the keys whose loads ended ASSET_OUTCOME_NOT_RESIDENT,
  *                    each once: the persisted store lacks them and nothing
  *                    was fetched. The owner warms the store and gathers again.
@@ -117,11 +120,12 @@ CreateTask_WorldGather(
  *
  * Written once, as the gather ends (done = 1); the arrays are ToriMem_Assets
  * blocks the owner frees with WorldLoadGatherOut_Reset, which keeps
- * textures_listed.
+ * textures_listed and models_listed.
  */
 struct WorldLoadGatherOut
 {
     int textures_listed;
+    int models_listed;
     int done;
     struct AssetKey* not_resident;
     int not_resident_count;

@@ -21,6 +21,15 @@
  * with is the one the world rebuild ships.
  *
  *   late_models_test <directory holding cache.osrs242> <parts prefix|-> [zone_x,zone_z ...]
+ *
+ * MEMORY, one scene a process, its models really loaded from the cache:
+ *
+ *   late_models_test <directory> memory <all|keep|drop> zone_x,zone_z
+ *
+ * `all`: gathered whole, then built. `keep`: each zone's loaded when it is
+ * asked for. `drop`: the same, and the source models dropped again after each
+ * zone. Prints what was live, over the moment before the load began, at its
+ * most and at the end.
  */
 #include "asyncio.h"
 #include "engine/asset_cache_loaders.h"
@@ -652,6 +661,121 @@ scene_check(
     free(all.at);
 }
 
+/* ---- memory ------------------------------------------------------------------------ */
+
+#if defined(__APPLE__)
+#include <malloc/malloc.h>
+#endif
+
+static size_t
+live_bytes(void)
+{
+#if defined(__APPLE__)
+    malloc_statistics_t st;
+
+    malloc_zone_statistics(NULL, &st);
+    return st.size_in_use;
+#else
+    return 0;
+#endif
+}
+
+static void
+memory_run(
+    char const* mode,
+    int zone_x,
+    int zone_z,
+    struct ToriRS_TaskQueue* queue,
+    struct ToriRS_IOBatch* io,
+    struct PlatformX_IO* px,
+    struct CacheProvider* provider)
+{
+    static int ids[MODEL_IDS];
+    struct Window const w = window_centre(zone_x, zone_z);
+    struct WorldAssetSource const source = { &k_gate, &g_gate };
+    struct TaskRunner runner = { .queue = queue, .io = io, .px = px, .parallel = 1 };
+    int const all = strcmp(mode, "all") == 0;
+    int const drop = strcmp(mode, "drop") == 0;
+    struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
+    struct World* world = World_New();
+    struct VarPManager varp;
+    struct WorldBuilder* builder;
+    struct WorldLoadGatherOut out;
+    size_t const base = live_bytes();
+    size_t gathered;
+    size_t most = 0;
+    size_t end;
+    int loaded = 0;
+    int rounds = 0;
+    int done = 0;
+
+    memset(&out, 0, sizeof(out));
+    out.textures_listed = 1;
+    out.models_listed = !all;
+    run_task(
+        queue,
+        io,
+        px,
+        CreateTask_WorldGatherFor(
+            provider, queue, w.chunks, w.chunk_count, zone_x, zone_z, 104, NULL, NULL, &out));
+    WorldLoadGatherOut_Reset(&out);
+    gathered = live_bytes() - base;
+    VarPManager_Init(&varp);
+    builder = WorldBuilder_NewWithSource(world, &source, scene, &varp);
+    WorldBuilder_SetSceneView(builder, TASKWORKER_WORLD_REBUILD_VIEW);
+    ToriDraw_SceneSetDeferredPool(scene, builder->static_pool);
+    g_gate.open = 1;
+    WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
+    if( !all )
+        WorldBuilder_BuildModelsLate(builder);
+    while( !done )
+    {
+        int n = all ? 0 : WorldBuilder_RegionWants(builder, ids, MODEL_IDS);
+        size_t now;
+
+        if( n == 0 && !all )
+            n = WorldBuilder_NextZoneWants(builder, 0, ids, MODEL_IDS);
+        for( int i = 0; i < n; i++ )
+        {
+            struct ToriRS_Task* task = CreateTask_Dat2ModelLoad(provider, ids[i]);
+
+            if( task )
+                ToriRS_TaskQueue_Add(queue, task);
+        }
+        if( n > 0 )
+        {
+            rounds++;
+            loaded += n;
+            while( TaskRunner_Step(&runner) != TASK_RUNNER_IDLE )
+            {
+            }
+        }
+        now = live_bytes() - base;
+        most = now > most ? now : most;
+        done = WorldBuilder_BuildStep(builder, spent_always, NULL);
+        now = live_bytes() - base;
+        most = now > most ? now : most;
+        if( drop && !done )
+            CacheProvider_DropBuildOnlyModels(provider);
+    }
+    CacheProvider_DropBuildOnlyModels(provider);
+    end = live_bytes() - base;
+    printf(
+        "memory %s %d,%d: gathered %.1f MB, most %.1f MB, end %.1f MB, over the end %.1f MB | %d "
+        "models in %d "
+        "rounds | %d facts\n",
+        mode,
+        zone_x,
+        zone_z,
+        gathered / 1048576.0,
+        most / 1048576.0,
+        end / 1048576.0,
+        (most - end) / 1048576.0,
+        loaded,
+        rounds,
+        g_gate.facts ? g_gate.facts->known_count : 0);
+}
+
 int
 main(
     int argc,
@@ -678,7 +802,7 @@ main(
             argv[0]);
         return 2;
     }
-    if( argc > 3 )
+    if( argc > 3 && strcmp(argv[2], "memory") != 0 )
         for( scene_count = 0; scene_count + 3 < argc && scene_count < 12; scene_count++ )
             if( sscanf(
                     argv[scene_count + 3],
@@ -710,6 +834,16 @@ main(
     PlatformX_IO_InitDat2Disk(px, disk);
     ToriDraw_Init();
     g_gate.provider = WorldAssets_FromProvider(provider);
+    if( argc == 5 && strcmp(argv[2], "memory") == 0 )
+    {
+        int zone_x;
+        int zone_z;
+
+        if( sscanf(argv[4], "%d,%d", &zone_x, &zone_z) != 2 )
+            return 2;
+        memory_run(argv[3], zone_x, zone_z, queue, io, px, provider);
+        return 0;
+    }
     for( int s = 0; s < scene_count + (argc > 3 ? 0 : 2); s++ )
     {
         struct Window const w = s < scene_count    ? window_centre(scenes[s * 2], scenes[s * 2 + 1])

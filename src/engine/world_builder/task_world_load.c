@@ -374,9 +374,11 @@ WorldLoadGatherOut_Reset(struct WorldLoadGatherOut* out)
     ToriMem_Free(ToriMem_Assets(), out->locs);
     {
         int const textures_listed = out->textures_listed;
+        int const models_listed = out->models_listed;
 
         memset(out, 0, sizeof(*out));
         out->textures_listed = textures_listed;
+        out->models_listed = models_listed;
     }
 }
 
@@ -715,7 +717,8 @@ Task_WorldLoad_Run(
      * finish, App_WorldViewLoadFinish). `seqs` is still collected, for the
      * count below.
      */
-    world_load_ask(self, &self->models, ASSET_KIND_MODEL, 0);
+    if( !(self->out && self->out->models_listed) )
+        world_load_ask(self, &self->models, ASSET_KIND_MODEL, 0);
     PT_WORLD_LOAD_WAIT();
     world_load_note_outcomes(self);
     /* The face-texture walk below reads every face of every model just
