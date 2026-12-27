@@ -21,12 +21,14 @@
 #include "coop/kinds/coop_sequence_decode.h"
 #include "coop/kinds/coop_sound_render.h"
 #include "coop/kinds/coop_sprite_decode.h"
+#include "coop/kinds/coop_texture_decode.h"
 #include "coop/kinds/coop_worldmap_decode.h"
 #include "coop/test/coop_kinds_run.h"
 #include "coop/test/coop_test.h"
 #include "mem/torimem_rscache.h"
 #include "platform/platform_worker_thread.h"
 
+#include "datatypes/dat2_texture.h"
 #include "filelist.h"
 
 #include <assert.h>
@@ -275,6 +277,33 @@ add_fonts(
     }
 }
 
+static void
+add_textures(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile)
+{
+    struct RSCache_Dat2DiskArchive* const group = load(disk, RSCACHE_DAT2_TABLE_TEXTURES, 0);
+    struct RSCache_FileList* files;
+
+    assert(group);
+    files = RSCache_FileListNewFromDecode(group->data, group->data_size, group->file_count);
+    assert(files);
+    for( int i = 0; i < files->file_count; i += 11 )
+    {
+        struct RSCache_Dat2Texture* const def =
+            RSCache_Dat2TextureNewDecodeProfile(profile, files->files[i], files->file_sizes[i]);
+
+        assert(def);
+        for( int layer = 0; layer < def->sprite_ids_count; layer++ )
+            store(set, disk, RSCACHE_DAT2_TABLE_SPRITES, def->sprite_ids[layer]);
+        KindsSet_Add(set, COOP_KIND_TEXTURE_DECODE, CoopTextureDecode_In(profile, def, i % 2 ? 64 : 128));
+        RSCache_Dat2TextureFree(def);
+    }
+    RSCache_FileListFree(files);
+    RSCache_Dat2DiskArchiveFree(group);
+}
+
 /* What the set's store holds, twice over, and one that it does not. */
 static void
 add_archive_reads(struct KindsSet* set)
@@ -368,6 +397,7 @@ main(
     add_sprites(&set, disk, &profile);
     add_sequences(&set, disk, &profile);
     add_fonts(&set, disk, &profile);
+    add_textures(&set, disk, &profile);
     add_archive_reads(&set);
 
     run = KindsRun_New(&set, NULL);
