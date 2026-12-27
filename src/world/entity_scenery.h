@@ -12,7 +12,7 @@
  * record (WorldEntity_SceneryDebug, 80 bytes at 32-bit) and the build fills it
  * (a vertex-extent scan per placement). Debug is explicitly enabled and free
  * when off (owner, 2026-12-03): on in a debug build, off in an OPT=1 one unless
- * the make line says -DTORIRS_LOC_PROVENANCE=1. Off, the field does not exist
+ * the make line says LOC_PROVENANCE=1. Off, the field does not exist
  * and TORIRS_LOC_DEBUG has nothing to show (WorldEntity_SceneryDebugEnabled is
  * false). The footprint the geometry was placed over is not debug -- the frame
  * and the tools read it -- and lives on the entity (draw_size_x/z).

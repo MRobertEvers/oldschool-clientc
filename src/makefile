@@ -756,6 +756,14 @@ ifneq ($(LONG_FRAME),)
 CFLAGS += -DTORIRS_LONG_FRAME=$(LONG_FRAME)
 endif
 
+# The scenery record's debug fields (world/entity_scenery.h), stated for every
+# object of an optimized build: a test compiled with asserts on against them
+# (-UNDEBUG) would otherwise have a larger record than they have.
+ifneq ($(OPT_RELEASE_CFLAGS),)
+LOC_PROVENANCE  ?= 0
+CFLAGS          += -DTORIRS_LOC_PROVENANCE=$(LOC_PROVENANCE)
+endif
+
 # Empty unless OPT=1; see the definition above. Every compile that feeds the
 # final link gets these, because a partly-LTO link is a silently partly-
 # optimized one -- GCC accepts the mixture and just leaves the plain objects
