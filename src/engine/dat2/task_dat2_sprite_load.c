@@ -1,8 +1,9 @@
+#include "coop/bridge/coop_bridge.h"
+#include "coop/kinds/coop_sprite_decode.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
-#include "engine/torirs_sprite_from_rscache.h"
 
 #include "asyncio.h"
 #include "cache/rscache_io.h"
@@ -14,9 +15,9 @@
 #include "log/torirs_log.h"
 
 /*
- * An empty read, judged: absent, or failed.
+ * A sprite that did not come, judged: absent, or failed.
  *
- * The two look the same from here -- no archive -- and mean opposite things.
+ * The two look the same from here -- no sprite -- and mean opposite things.
  * An id the sprites table does not list will never arrive, and is recorded so
  * nothing asks again; an id it DOES list came back empty because the read
  * failed (a dropped JS5 socket, a browser storage error), and recording that
@@ -25,7 +26,7 @@
  * will have one.
  */
 static void
-dat2_sprite_read_empty(
+dat2_sprite_judge_absent(
     struct Dat2BuildCache* bc,
     int sprite_id)
 {
@@ -46,46 +47,46 @@ struct Task_Dat2SpriteLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int sprite_id;
+    struct CoopJob job;
 };
 
+/* The sprite, decoded by a sealed task (coop/kinds/coop_sprite_decode.h). */
 static int
 Task_Dat2SpriteLoad_Run(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
     struct Task_Dat2SpriteLoad* task = (struct Task_Dat2SpriteLoad*)task_base;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_Sprite* sprite = NULL;
+    struct CacheProvider* const provider = &task->bc->base;
+    struct CoopParcel* part;
 
     PT_BEGIN(&task->pt);
-
-    RSCache_IO_Dat2SpriteLoad(io, 0, task->sprite_id);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2SpriteDecode(io, 0);
-    if( !archive )
+    CoopJob_StartNow(provider->coop, &task->task, &task->job, COOP_KIND_SPRITE_DECODE, (uint64_t)task->sprite_id + 1u,
+        CoopSpriteDecode_In(CacheProvider_Profile(provider), task->sprite_id));
+    COOP_AWAIT_PART(&task->pt, &task->job);
+    part = CoopJob_TakePart(&task->job);
+    if( part )
     {
-        TORIRS_ERR("Failed to decode dat2 sprite archive %d\n", task->sprite_id);
-        dat2_sprite_read_empty(task->bc, task->sprite_id);
+        /* Two loads of one sprite share the decode; the first added it. */
+        if( !CacheProvider_SpriteHas(provider, task->sprite_id) )
+            CacheProvider_SpriteAdd(provider, task->sprite_id, CoopSpriteDecode_Open(part));
+        CoopParcel_Free(part);
         PT_EXIT(&task->pt);
     }
-
-    sprite = ToriRS_SpriteFromDat2Archive(
-        archive, task->sprite_id, CacheProvider_Profile(&task->bc->base));
-    if( !sprite )
+    if( CoopJob_Status(&task->job) == COOP_NOT_RESIDENT )
     {
-        TORIRS_ERR("Failed to convert dat2 sprite %d\n", task->sprite_id);
+        ToriRS_IO_NotResident(io);
         PT_EXIT(&task->pt);
     }
-
-    CacheProvider_SpriteAdd(&task->bc->base, task->sprite_id, sprite);
-
+    TORIRS_ERR("Failed to decode dat2 sprite archive %d\n", task->sprite_id);
+    dat2_sprite_judge_absent(task->bc, task->sprite_id);
     PT_END(&task->pt);
 }
 
 static void
 Task_Dat2SpriteLoad_Free(struct ToriRS_Task* task_base)
 {
+    CoopJob_End(&((struct Task_Dat2SpriteLoad*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
@@ -156,8 +157,6 @@ Task_Dat2SpriteLoadByName_Run(
 {
     struct Task_Dat2SpriteLoadByName* task = (struct Task_Dat2SpriteLoadByName*)task_base;
     struct RSCache_ReferenceTable* table = NULL;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_Sprite* sprite = NULL;
 
     PT_BEGIN(&task->pt);
 
@@ -199,28 +198,8 @@ Task_Dat2SpriteLoadByName_Run(
 
     CacheProvider_SpriteNameMapPut(&task->bc->base, task->archive_name, task->sprite_id);
 
-    if( !CacheProvider_SpriteHas(&task->bc->base, task->sprite_id) )
-    {
-        RSCache_IO_Dat2SpriteLoad(io, 0, task->sprite_id);
-        PT_YIELD(&task->pt);
-
-        archive = RSCache_IO_Dat2SpriteDecode(io, 0);
-        if( !archive )
-        {
-            TORIRS_ERR("Failed to decode dat2 sprite archive %d\n", task->sprite_id);
-            PT_EXIT(&task->pt);
-        }
-
-        sprite = ToriRS_SpriteFromDat2Archive(
-        archive, task->sprite_id, CacheProvider_Profile(&task->bc->base));
-        if( !sprite )
-        {
-            TORIRS_ERR("Failed to convert dat2 sprite %d\n", task->sprite_id);
-            PT_EXIT(&task->pt);
-        }
-
-        CacheProvider_SpriteAdd(&task->bc->base, task->sprite_id, sprite);
-    }
+    TASK_AWAITEX_IF(
+        &task->task, &task->pt, io, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
 
     PT_END(&task->pt);
 }

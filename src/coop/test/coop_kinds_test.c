@@ -17,6 +17,7 @@
 #include "coop/kinds/coop_model_decode.h"
 #include "coop/kinds/coop_sample_decode.h"
 #include "coop/kinds/coop_sound_render.h"
+#include "coop/kinds/coop_sprite_decode.h"
 #include "coop/kinds/coop_worldmap_decode.h"
 #include "coop/test/coop_kinds_run.h"
 #include "coop/test/coop_test.h"
@@ -186,6 +187,20 @@ add_models(
     KindsSet_Add(set, COOP_KIND_MODEL_DECODE, CoopModelDecode_In(profile, 900000));
 }
 
+static void
+add_sprites(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile)
+{
+    for( int id = 0; id < 7000; id += 251 )
+    {
+        store(set, disk, RSCACHE_DAT2_TABLE_SPRITES, id);
+        KindsSet_Add(set, COOP_KIND_SPRITE_DECODE, CoopSpriteDecode_In(profile, id));
+    }
+    KindsSet_Add(set, COOP_KIND_SPRITE_DECODE, CoopSpriteDecode_In(profile, 900000));
+}
+
 /* ---- the runs -------------------------------------------------------------- */
 
 static void
@@ -261,6 +276,7 @@ main(
     add_samples(&set, disk, &profile);
     add_worldmap(&set, disk, &profile);
     add_models(&set, disk, &profile);
+    add_sprites(&set, disk, &profile);
 
     run = KindsRun_New(&set, NULL);
     while( KindsRun_Step(run) < set.case_count )

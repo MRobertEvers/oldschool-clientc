@@ -45,11 +45,12 @@ MODULES = {
 BOUND = {
     "kinds": (
         ["kinds/coop_kinds", "kinds/coop_archive_bytes", "kinds/coop_sound_render", "kinds/coop_sample_decode",
-         "kinds/coop_worldmap_decode", "kinds/coop_model_decode"],
+         "kinds/coop_worldmap_decode", "kinds/coop_model_decode", "kinds/coop_sprite_decode"],
         ["sealed"],
-        [MEM, "engine/png_decode.h", "engine/torirs_model_from_rscache.h", "engine/torirs_types.h",
+        [MEM, "engine/png_decode.h", "engine/torirs_model_from_rscache.h", "engine/torirs_sprite_from_rscache.h",
+         "engine/torirs_types.h",
          "taskworker/taskworker_profile.h"],
-        SDK + ["CoopModelDecode_", "ToriRS_Model", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
+        SDK + ["CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "ToriRS_Sprite", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
                "g_rscache", "PngDecode_"],
     ),
     "carrier_platform": (

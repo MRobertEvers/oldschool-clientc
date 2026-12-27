@@ -911,10 +911,11 @@ TORIMEM_SRCS = mem/torirs_mem.c task_trigger.c
 COOP_RUNTIME_SRCS = coop/coop_parcel.c coop/coop_flat.c coop/coop_idmap.c coop/coop_port.c coop/coop_archive.c coop/coop_loop.c \
 	coop/coop_desk.c coop/coop_dispatch.c coop/coop_store.c coop/coop_hub.c
 # The engine's own formats that a kind makes.
-COOP_KINDS_ENGINE_SRCS = engine/torirs_types.c engine/torirs_component_hook.c engine/torirs_model_from_rscache.c
+COOP_KINDS_ENGINE_SRCS = engine/torirs_types.c engine/torirs_component_hook.c engine/torirs_model_from_rscache.c \
+	engine/torirs_sprite_from_rscache.c
 COOP_SRCS = $(COOP_RUNTIME_SRCS) coop/coop_carrier_platform.c coop/kinds/coop_kinds.c coop/kinds/coop_archive_bytes.c \
 	coop/kinds/coop_sound_render.c coop/kinds/coop_sample_decode.c coop/kinds/coop_worldmap_decode.c \
-	coop/kinds/coop_model_decode.c
+	coop/kinds/coop_model_decode.c coop/kinds/coop_sprite_decode.c
 
 PORCELAIN_SRCS = plugin/porcelain/porcelain.c plugin/porcelain/porcelain_helpers.c \
 		plugin/porcelain/porcelain_panel.c

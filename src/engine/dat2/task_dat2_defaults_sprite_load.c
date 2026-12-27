@@ -4,7 +4,6 @@
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_await.h"
-#include "engine/torirs_sprite_from_rscache.h"
 
 #include "asyncio.h"
 #include "cache/rscache_io.h"
@@ -68,8 +67,6 @@ Task_Dat2DefaultsSpriteLoad_Run(
     struct ToriRS_IOBatch* io)
 {
     struct Task_Dat2DefaultsSpriteLoad* task = (struct Task_Dat2DefaultsSpriteLoad*)task_base;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_Sprite* sprite = NULL;
     struct RSCache_Dat2Defaults defaults;
     int pos;
 
@@ -117,30 +114,8 @@ Task_Dat2DefaultsSpriteLoad_Run(
 
     CacheProvider_SpriteNameMapPut(&task->bc->base, task->name, task->sprite_id);
 
-    if( !CacheProvider_SpriteHas(&task->bc->base, task->sprite_id) )
-    {
-        RSCache_IO_Dat2SpriteLoad(io, 0, task->sprite_id);
-        PT_YIELD(&task->pt);
-
-        archive = RSCache_IO_Dat2SpriteDecode(io, 0);
-        if( !archive )
-        {
-            TORIRS_ERR("defaults: failed to decode sprite archive %d for slot %d\n",
-                       task->sprite_id, task->slot);
-            PT_EXIT(&task->pt);
-        }
-
-        sprite = ToriRS_SpriteFromDat2Archive(
-            archive, task->sprite_id, CacheProvider_Profile(&task->bc->base));
-        if( !sprite )
-        {
-            TORIRS_ERR("defaults: failed to convert sprite %d for slot %d\n", task->sprite_id,
-                       task->slot);
-            PT_EXIT(&task->pt);
-        }
-
-        CacheProvider_SpriteAdd(&task->bc->base, task->sprite_id, sprite);
-    }
+    TASK_AWAITEX_IF(
+        &task->task, &task->pt, io, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
 
     PT_END(&task->pt);
 }

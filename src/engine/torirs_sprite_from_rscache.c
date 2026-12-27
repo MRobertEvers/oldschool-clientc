@@ -49,6 +49,22 @@ sprite_frame_from_dat2_sprite(
 }
 
 struct ToriRS_Sprite*
+ToriRS_SpriteNew(
+    int sprite_id,
+    int frame_count)
+{
+    struct ToriRS_Sprite* const sprite = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*sprite));
+
+    assert(sprite);
+    assert(frame_count > 0);
+    sprite->frames = ToriMem_Calloc(ToriMem_Assets(), (size_t)frame_count, sizeof(*sprite->frames));
+    assert(sprite->frames);
+    sprite->frame_count = frame_count;
+    snprintf(sprite->name, sizeof(sprite->name), "spr:%d", sprite_id);
+    return sprite;
+}
+
+struct ToriRS_Sprite*
 ToriRS_SpriteFromDat2Pack(
     struct RSCache_Dat2SpritePack* pack,
     int sprite_id)
@@ -61,14 +77,7 @@ ToriRS_SpriteFromDat2Pack(
     if( pack->count <= 0 )
         return NULL;
 
-    sprite = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*sprite));
-    assert(sprite);
-
-    sprite->frames = ToriMem_Calloc(ToriMem_Assets(), (size_t)pack->count, sizeof(*sprite->frames));
-    assert(sprite->frames);
-    sprite->frame_count = pack->count;
-    snprintf(sprite->name, sizeof(sprite->name), "spr:%d", sprite_id);
-
+    sprite = ToriRS_SpriteNew(sprite_id, pack->count);
     loaded = 0;
     for( i = 0; i < pack->count; i++ )
     {

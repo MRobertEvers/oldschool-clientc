@@ -6,6 +6,12 @@ struct RSCache_Dat2DiskArchive;
 struct RSCache_Dat2SpritePack;
 struct ToriRS_Sprite;
 
+/** Sprite archive `sprite_id` with `frame_count` frames of nothing. */
+struct ToriRS_Sprite*
+ToriRS_SpriteNew(
+    int sprite_id,
+    int frame_count);
+
 /** Takes ownership of archive (frees it). `profile` selects the era-gated decode
  *  rules (the OldSchool 232+ opaque-index override); NULL keeps the older ones. */
 struct ToriRS_Sprite*
