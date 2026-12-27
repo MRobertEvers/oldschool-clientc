@@ -1,0 +1,536 @@
+#ifndef LEDGER_H
+#define LEDGER_H
+
+/*
+ * THE FRAME LEDGER: how much of a frame the work nobody waits for may take.
+ *
+ * A frame has work it must do (its packets, scripts and logic, then its
+ * picture) and work that may be spread over frames: a world being built,
+ * zones baked and sent to the GPU, sounds decoded, cache reads answered, old
+ * models freed. The ledger is the one place that says whether a unit of the
+ * second sort may start now. Nothing else holds a budget of its own.
+ *
+ * HOW A FRAME USES IT
+ *
+ *     Ledger_Open(l, start, period);     the frame begins
+ *     ... the frame's work; small sliced work may ask already ...
+ *     Ledger_Drawn(l, next_frame);       the picture is made
+ *     while( there is work )
+ *         if( !Ledger_Ask(l, kind, amount, gpu_bytes) )
+ *             break;                     not this kind any more this frame
+ *         else do that unit;
+ *     Ledger_Done(l);                    whoever asked stops asking
+ *
+ * A unit says its KIND and its AMOUNT before it runs (ledger_kinds.h). Its
+ * cost is the kind's learned microseconds per amount times the amount, and it
+ * starts only when that fits before the deadline. The caller never times
+ * anything: a run of asks for one kind is measured between the ledger's own
+ * reads of the clock, one every LEDGER_CLOCK_EVERY_US of promised work.
+ *
+ * A REFUSAL IS THE KIND'S, not the frame's: the caller goes on to the next
+ * kind, whose units may be smaller. A kind refused for LEDGER_STARVE_FRAMES
+ * frames is the first to be asked in the next (Ledger_Starved), and if even
+ * then its unit fits nowhere, one such unit a frame is let through.
+ *
+ * THE DEADLINE is when the next frame is due less a RESERVE for what the
+ * browser, the driver and the timer take. ONE FLOOR: a frame that has nothing
+ * left still gives the sliced work period / LEDGER_FLOOR_DIV in all, whoever
+ * asks, and up to three times that while frame after frame has only the floor
+ * to give. Before the picture the sliced work has at most the floor, and half
+ * of it when the frame is not expected to have room.
+ *
+ * A frame that ran late does not have the rest of the next refresh to fill:
+ * both Chrome and WebKit start it as soon as the page is free (measured,
+ * docs/FRAME_PACING.md), so a late frame gives the floor like any other.
+ *
+ * GPU BYTES are a second price: a rate a second, so a frame of a 144 Hz
+ * display is given as many fewer as it is shorter.
+ *
+ * COUNTED (Ledger_SetCounted): no clock is read and nothing is learned. A
+ * kind runs while its amount this frame is under LedgerKind::counted_amount.
+ * For runs whose frames are not the wall clock's (tests, frame-locked runs):
+ * the same units run in the same frames on every machine.
+ *
+ * Depends on libc alone, keeps no state of its own, and is header-only, as
+ * the task runner that asks it is. One thread. `make -C src
+ * check-ledger-module` compiles it alone and runs its test.
+ */
+
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <string.h>
+
+enum
+{
+    LEDGER_KINDS_MAX = 24,
+    LEDGER_STARVE_FRAMES = 8,
+    LEDGER_CLOCK_EVERY_US = 250,
+    /* What a kind's first unit is taken to cost. */
+    LEDGER_FIRST_US = 500,
+    LEDGER_FLOOR_DIV = 8,
+    /* Squeezed frames in a row after which the floor is at its largest: three
+     * times its size (1 + LEDGER_SQUEEZED_MAX / 32). */
+    LEDGER_SQUEEZED_MAX = 64,
+    /* A reading shorter than this many steps of the clock is mostly rounding:
+     * it is added up with the next ones before anything is learned from it. */
+    LEDGER_CLOCK_STEPS = 8,
+    /* Longer than this between two frames is a pause (a hidden tab, a dragged
+     * window), not a frame: nothing is learned from it. */
+    LEDGER_PAUSE_US = 250000,
+};
+
+#define LEDGER_NO_LIMIT UINT32_MAX
+#define LEDGER_NO_KIND (-1)
+
+struct LedgerKind
+{
+    /* The learned cost: 19 of 20 readings are under it. 0: never ran. */
+    float us_per_amount;
+    float sum_us;
+    float sum_amount;
+    /* Counted: the amount a frame, and how far past it work already begun may
+     * run (Ledger_AskOn). */
+    uint32_t counted_amount;
+    uint32_t counted_over;
+    /* This frame. */
+    uint32_t used_amount;
+    /* Frames in a row it asked and nothing of it ran. */
+    uint16_t idle_frames;
+    /* Never before the picture. */
+    bool late;
+    bool wanted;
+    bool ran;
+};
+
+/* What a frame's sliced work came to: for the caller's traces. */
+struct LedgerFrame
+{
+    uint32_t sliced_us; /* in units, before and after the picture */
+    uint32_t own_us;    /* the frame's own work, up to Ledger_Drawn */
+    uint32_t gpu_bytes;
+    uint32_t refused;
+    bool squeezed; /* only the floor was left */
+};
+
+struct Ledger
+{
+    struct LedgerKind kind[LEDGER_KINDS_MAX];
+    uint64_t (*now_us)(void* ud);
+    void* now_ud;
+    bool counted;
+    /* The frame has nothing on the screen to keep smooth (the loading box):
+     * the floor is half the period. */
+    bool holding;
+    /* The frame starts are a display's, so one that comes a period late is a
+     * refresh lost. */
+    bool display_paced;
+    uint32_t clock_step_us;
+    uint32_t reserve_min_us;
+    uint32_t gpu_bytes_per_ms;
+
+    uint32_t period_us;
+    uint32_t reserve_us;
+    /* The frame's own work, learned as a kind's cost is. */
+    float own_us;
+
+    uint64_t start_us;
+    uint64_t drawn_us;
+    uint64_t deadline_us;
+    /* The last read of the clock, and what was promised since. */
+    uint64_t clock_us;
+    uint32_t promised_us;
+    /* The units running since clock_us. */
+    int run_kind;
+    uint32_t run_amount;
+    /* The deadline was the next frame's, not the floor's, and what ran ended
+     * inside it: if the next frame is late, it was not our work. */
+    bool kept;
+    bool drawn;
+    bool left_over;
+    bool forced;
+    uint32_t squeezed_frames;
+    struct LedgerFrame frame;
+    struct LedgerFrame last;
+};
+
+/* `now_us`: the clock everything here is in, microseconds. */
+static inline void
+Ledger_Init(
+    struct Ledger* l,
+    uint64_t (*now_us)(void* ud),
+    void* now_ud)
+{
+    assert(l);
+    assert(now_us);
+    memset(l, 0, sizeof(*l));
+    l->now_us = now_us;
+    l->now_ud = now_ud;
+    l->clock_step_us = 1;
+    l->reserve_min_us = 1000;
+    l->reserve_us = 1000;
+    l->gpu_bytes_per_ms = 480000;
+    l->run_kind = LEDGER_NO_KIND;
+    for( int k = 0; k < LEDGER_KINDS_MAX; k++ )
+        l->kind[k].counted_amount = LEDGER_NO_LIMIT;
+}
+
+/* The clock's step: 1 us natively, 5 or 100 in Chrome, 1000 in WebKit. Spins
+ * for a few of them. A clock that stands still (a test's) has a step of 1. */
+static inline uint32_t
+Ledger_MeasureClockStep(struct Ledger const* l)
+{
+    uint64_t least = UINT64_MAX;
+    uint64_t last;
+    int changes = 0;
+
+    assert(l);
+    last = l->now_us(l->now_ud);
+    for( int i = 0; i < 2000000 && changes < 5; i++ )
+    {
+        uint64_t const now = l->now_us(l->now_ud);
+        if( now == last )
+            continue;
+        if( now - last < least )
+            least = now - last;
+        last = now;
+        changes++;
+    }
+    return changes < 5 ? 1u : (uint32_t)least;
+}
+
+static inline void
+Ledger_SetCounted(
+    struct Ledger* l,
+    bool counted)
+{
+    assert(l);
+    l->counted = counted;
+}
+
+/* Settles where one reading in twenty is above it. */
+static inline float
+ledger_learned(
+    float estimate,
+    float reading)
+{
+    if( estimate <= 0.0f )
+        return reading * 1.5f;
+    return estimate * (reading > estimate ? 1.095f : 0.995f);
+}
+
+static inline uint32_t
+ledger_cost(
+    struct LedgerKind const* kind,
+    uint32_t amount)
+{
+    float const us = kind->us_per_amount * (float)amount;
+    if( kind->us_per_amount <= 0.0f )
+        return LEDGER_FIRST_US;
+    /* Past any frame: a cost, not an overflow. */
+    return us > 1e9f ? 1000000000u : (uint32_t)(us + 0.5f);
+}
+
+/* Read the clock: what ran since the last read is charged to its kind. */
+static inline void
+ledger_settle(struct Ledger* l)
+{
+    uint64_t const now = l->now_us(l->now_ud);
+    if( l->run_amount > 0 )
+    {
+        struct LedgerKind* kind = &l->kind[l->run_kind];
+        uint32_t const us = now > l->clock_us ? (uint32_t)(now - l->clock_us) : 0u;
+        l->frame.sliced_us += us;
+        if( l->drawn && now > l->deadline_us )
+            l->kept = false;
+        kind->sum_us += (float)us;
+        kind->sum_amount += (float)l->run_amount;
+        if( kind->sum_us >= (float)(LEDGER_CLOCK_STEPS * l->clock_step_us) )
+        {
+            kind->us_per_amount =
+                ledger_learned(kind->us_per_amount, kind->sum_us / kind->sum_amount);
+            kind->sum_us = 0.0f;
+            kind->sum_amount = 0.0f;
+        }
+    }
+    l->run_amount = 0;
+    l->promised_us = 0;
+    l->clock_us = now;
+}
+
+/* What the browser and the driver take after us cannot be read, only its
+ * effect: the last frame kept its deadline and this one came a refresh late. */
+static inline void
+ledger_learn_reserve(
+    struct Ledger* l,
+    uint64_t interval_us)
+{
+    if( !l->display_paced || !l->kept || interval_us > LEDGER_PAUSE_US )
+        return;
+    if( interval_us > l->period_us + l->period_us / 2 )
+        l->reserve_us += l->period_us / 16;
+    else if( l->reserve_us > l->reserve_min_us )
+        l->reserve_us -= l->period_us / 2048;
+    if( l->reserve_us > l->period_us / 3 )
+        l->reserve_us = l->period_us / 3;
+    if( l->reserve_us < l->reserve_min_us )
+        l->reserve_us = l->reserve_min_us;
+}
+
+/* A frame begins at `start_us`; frames are `period_us` apart. */
+static inline void
+Ledger_Open(
+    struct Ledger* l,
+    uint64_t start_us,
+    uint32_t period_us)
+{
+    assert(l);
+    assert(period_us > 0);
+    if( l->period_us == period_us && start_us > l->start_us )
+        ledger_learn_reserve(l, start_us - l->start_us);
+    l->last = l->frame;
+    memset(&l->frame, 0, sizeof(l->frame));
+    l->left_over = false;
+    for( int k = 0; k < LEDGER_KINDS_MAX; k++ )
+    {
+        struct LedgerKind* kind = &l->kind[k];
+        l->left_over = l->left_over || kind->wanted;
+        if( !kind->wanted || kind->ran )
+            kind->idle_frames = 0;
+        else if( kind->idle_frames < UINT16_MAX )
+            kind->idle_frames++;
+        kind->wanted = false;
+        kind->ran = false;
+        kind->used_amount = 0;
+    }
+    l->period_us = period_us;
+    l->start_us = start_us;
+    l->drawn_us = 0;
+    l->deadline_us = start_us + period_us - l->reserve_us;
+    l->clock_us = start_us;
+    l->promised_us = 0;
+    l->run_kind = LEDGER_NO_KIND;
+    l->run_amount = 0;
+    l->drawn = false;
+    l->kept = false;
+    l->forced = false;
+}
+
+static inline uint32_t
+Ledger_FloorUs(struct Ledger const* l)
+{
+    uint32_t floor_us;
+    assert(l);
+    if( l->holding )
+        return l->period_us / 2;
+    floor_us = l->period_us / LEDGER_FLOOR_DIV;
+    return floor_us + floor_us * l->squeezed_frames / 32u;
+}
+
+/* The frame's own work is done and its picture made: the rest is the sliced
+ * work's, until `next_frame_us`, when the next frame is due (0: at once, there
+ * is nothing but the floor). */
+static inline void
+Ledger_Drawn(
+    struct Ledger* l,
+    uint64_t next_frame_us)
+{
+    uint32_t const left_before = l->left_over;
+    uint64_t floor_end;
+    uint32_t floor_us;
+
+    assert(l);
+    assert(l->period_us > 0);
+    l->drawn = true;
+    if( l->counted )
+        return;
+    ledger_settle(l);
+    l->run_kind = LEDGER_NO_KIND;
+    l->drawn_us = l->clock_us;
+    l->frame.own_us = (uint32_t)(l->clock_us - l->start_us) - l->frame.sliced_us;
+    if( l->frame.own_us < LEDGER_PAUSE_US )
+        l->own_us = ledger_learned(l->own_us, (float)l->frame.own_us);
+    l->deadline_us = next_frame_us > l->reserve_us ? next_frame_us - l->reserve_us : 0;
+    floor_us = Ledger_FloorUs(l);
+    floor_end = l->clock_us + (floor_us > l->frame.sliced_us ? floor_us - l->frame.sliced_us : 0u);
+    l->kept = l->deadline_us >= floor_end;
+    l->frame.squeezed = !l->kept;
+    if( l->kept )
+        l->squeezed_frames = 0;
+    else
+    {
+        l->deadline_us = floor_end;
+        if( !left_before )
+            l->squeezed_frames = 0;
+        else if( l->squeezed_frames < LEDGER_SQUEEZED_MAX )
+            l->squeezed_frames++;
+    }
+}
+
+/* Before the picture: the floor, or half of it when the frame's own work is
+ * expected to reach its end. */
+static inline bool
+ledger_fits_early(
+    struct Ledger const* l,
+    uint32_t cost)
+{
+    uint64_t const at = l->clock_us + l->promised_us + cost;
+    uint32_t const sliced = l->frame.sliced_us + l->promised_us + cost;
+    uint32_t const own_so_far = (uint32_t)(l->clock_us - l->start_us) - l->frame.sliced_us;
+    uint32_t const own = (uint32_t)l->own_us;
+    uint32_t const own_left = own > own_so_far ? own - own_so_far : 0u;
+    uint32_t const floor_us = l->period_us / LEDGER_FLOOR_DIV;
+    return sliced <= (at + own_left <= l->deadline_us ? floor_us : floor_us / 2u);
+}
+
+static inline bool
+ledger_fits(
+    struct Ledger const* l,
+    uint32_t cost)
+{
+    if( !l->drawn )
+        return ledger_fits_early(l, cost);
+    return l->clock_us + l->promised_us + cost <= l->deadline_us;
+}
+
+static inline uint32_t
+Ledger_GpuBytesPerFrame(struct Ledger const* l)
+{
+    assert(l);
+    return (uint32_t)((uint64_t)l->gpu_bytes_per_ms * l->period_us / 1000u);
+}
+
+static inline bool
+ledger_ask_counted(
+    struct Ledger* l,
+    struct LedgerKind* kind,
+    uint32_t amount,
+    bool begun)
+{
+    uint64_t const limit = (uint64_t)kind->counted_amount + (begun ? kind->counted_over : 0u);
+    if( kind->counted_amount != LEDGER_NO_LIMIT && kind->used_amount >= limit )
+    {
+        l->frame.refused++;
+        return false;
+    }
+    kind->used_amount += amount;
+    kind->ran = true;
+    return true;
+}
+
+static inline bool
+ledger_ask(
+    struct Ledger* l,
+    int k,
+    uint32_t amount,
+    uint32_t gpu_bytes,
+    bool begun)
+{
+    struct LedgerKind* kind;
+    uint32_t cost;
+
+    assert(l);
+    assert(k >= 0 && k < LEDGER_KINDS_MAX);
+    assert(amount > 0);
+    kind = &l->kind[k];
+    kind->wanted = true;
+    if( l->counted )
+        return ledger_ask_counted(l, kind, amount, begun);
+    cost = ledger_cost(kind, amount);
+    if( l->run_kind != k || l->promised_us + cost >= LEDGER_CLOCK_EVERY_US )
+        ledger_settle(l);
+    if( (!l->drawn && kind->late) ||
+        /* A piece larger than a frame's bytes still goes, alone. */
+        (gpu_bytes > 0 && l->frame.gpu_bytes > 0 &&
+         (uint64_t)l->frame.gpu_bytes + gpu_bytes > Ledger_GpuBytesPerFrame(l)) )
+    {
+        l->frame.refused++;
+        return false;
+    }
+    if( !ledger_fits(l, cost) )
+    {
+        if( !l->drawn || l->forced || kind->idle_frames < LEDGER_STARVE_FRAMES )
+        {
+            l->frame.refused++;
+            return false;
+        }
+        l->forced = true;
+    }
+    l->run_kind = k;
+    l->run_amount += amount;
+    l->promised_us += cost;
+    l->frame.gpu_bytes += gpu_bytes;
+    kind->used_amount += amount;
+    kind->ran = true;
+    return true;
+}
+
+/* May the next unit of `kind`, `amount` large and sending `gpu_bytes`, start
+ * now? A yes is to be used at once. */
+static inline bool
+Ledger_Ask(
+    struct Ledger* l,
+    int kind,
+    uint32_t amount,
+    uint32_t gpu_bytes)
+{
+    return ledger_ask(l, kind, amount, gpu_bytes, false);
+}
+
+/* The same for the next unit of something already begun, which in counted mode
+ * may run LedgerKind::counted_over past the frame's amount. */
+static inline bool
+Ledger_AskOn(
+    struct Ledger* l,
+    int kind,
+    uint32_t amount,
+    uint32_t gpu_bytes)
+{
+    return ledger_ask(l, kind, amount, gpu_bytes, true);
+}
+
+/* The caller stops asking for now: what it runs next is not the last unit's. */
+static inline void
+Ledger_Done(struct Ledger* l)
+{
+    assert(l);
+    if( l->counted || l->run_kind == LEDGER_NO_KIND )
+        return;
+    if( l->run_amount > 0 )
+        ledger_settle(l);
+    l->run_kind = LEDGER_NO_KIND;
+}
+
+/* Is there no time left for anything? For a caller about to begin a pass;
+ * a unit asks for itself. */
+static inline bool
+Ledger_Over(struct Ledger* l)
+{
+    assert(l);
+    if( l->counted )
+        return false;
+    ledger_settle(l);
+    return !ledger_fits(l, 1u);
+}
+
+/* The kind to ask first: refused the longest, for LEDGER_STARVE_FRAMES frames
+ * or more, and not yet run in this one. LEDGER_NO_KIND: none. */
+static inline int
+Ledger_Starved(struct Ledger const* l)
+{
+    int starved = LEDGER_NO_KIND;
+    assert(l);
+    if( l->counted )
+        return LEDGER_NO_KIND;
+    for( int k = 0; k < LEDGER_KINDS_MAX; k++ )
+    {
+        struct LedgerKind const* kind = &l->kind[k];
+        if( kind->ran || kind->idle_frames < LEDGER_STARVE_FRAMES )
+            continue;
+        if( starved == LEDGER_NO_KIND || kind->idle_frames > l->kind[starved].idle_frames )
+            starved = k;
+    }
+    return starved;
+}
+
+#endif

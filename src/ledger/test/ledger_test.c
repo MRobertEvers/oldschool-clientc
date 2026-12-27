@@ -1,0 +1,429 @@
+/*
+ * The frame ledger alone (ledger.h), on a clock the test moves: links with
+ * nothing but libc.
+ */
+#include "ledger/ledger.h"
+#include "ledger/ledger_kinds.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define CHECK(cond, ...)                                                                           \
+    do                                                                                             \
+    {                                                                                              \
+        checks++;                                                                                  \
+        if( !(cond) )                                                                              \
+        {                                                                                          \
+            failures++;                                                                            \
+            printf("FAIL %s:%d: ", __FILE__, __LINE__);                                            \
+            printf(__VA_ARGS__);                                                                   \
+            printf("\n");                                                                          \
+        }                                                                                          \
+    } while( 0 )
+
+static int checks;
+static int failures;
+
+struct Clock
+{
+    uint64_t us;
+    uint64_t step;
+    int reads;
+};
+
+static uint64_t
+clock_now(void* ud)
+{
+    struct Clock* clock = ud;
+    clock->reads++;
+    return clock->us / clock->step * clock->step;
+}
+
+enum
+{
+    PERIOD = 16667,
+};
+
+static void
+start(
+    struct Ledger* l,
+    struct Clock* clock,
+    uint64_t step)
+{
+    clock->us = 1000000;
+    clock->step = step;
+    clock->reads = 0;
+    Ledger_Init(l, clock_now, clock);
+}
+
+/* One frame: `own_us` of its own work, then units of `kind` until refused.
+ * How many ran. */
+static int
+frame(
+    struct Ledger* l,
+    struct Clock* clock,
+    uint32_t own_us,
+    int kind,
+    uint32_t amount,
+    uint32_t unit_us)
+{
+    uint64_t const begin = clock->us;
+    int units = 0;
+    Ledger_Open(l, begin, PERIOD);
+    clock->us += own_us;
+    Ledger_Drawn(l, begin + PERIOD);
+    while( units < 10000 && Ledger_Ask(l, kind, amount, 0) )
+    {
+        clock->us += unit_us;
+        units++;
+    }
+    Ledger_Done(l);
+    if( clock->us < begin + PERIOD )
+        clock->us = begin + PERIOD;
+    return units;
+}
+
+static void
+test_fills_a_frame_and_no_more(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    int units = 0;
+    uint64_t end = 0;
+
+    start(&l, &clock, 1);
+    for( int f = 0; f < 60; f++ )
+        units = frame(&l, &clock, 3000, LEDGER_BAKE, 100, 200);
+    /* 16,667 less 1,000 kept back less 3,000 of its own: 12,667 at 200. */
+    CHECK(units >= 58 && units <= 63, "a frame is filled: %d units", units);
+    Ledger_Open(&l, clock.us, PERIOD);
+    clock.us += 3000;
+    Ledger_Drawn(&l, clock.us - 3000 + PERIOD);
+    while( Ledger_Ask(&l, LEDGER_BAKE, 100, 0) )
+        clock.us += 200;
+    end = clock.us - l.start_us;
+    CHECK(end <= PERIOD - 1000 + 20, "and ends at its deadline: %llu", (unsigned long long)end);
+    CHECK(!l.frame.squeezed, "it was not squeezed");
+}
+
+static void
+test_cost_is_by_amount(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+
+    start(&l, &clock, 1);
+    for( int f = 0; f < 200; f++ )
+        frame(&l, &clock, 1000, LEDGER_UPLOAD, 256, 512);
+    CHECK(
+        l.kind[LEDGER_UPLOAD].us_per_amount > 1.9f && l.kind[LEDGER_UPLOAD].us_per_amount < 2.4f,
+        "2 us a KB: %f",
+        (double)l.kind[LEDGER_UPLOAD].us_per_amount);
+    Ledger_Open(&l, clock.us, PERIOD);
+    clock.us += 14000;
+    Ledger_Drawn(&l, l.start_us + PERIOD);
+    /* 1,667 us are left before the deadline (the floor, 2,083, reaches 16,083). */
+    CHECK(!Ledger_Ask(&l, LEDGER_UPLOAD, 2000, 0), "4 ms do not fit");
+    CHECK(Ledger_Ask(&l, LEDGER_UPLOAD, 256, 0), "half a ms does");
+}
+
+static void
+test_a_refusal_is_the_kinds(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+
+    start(&l, &clock, 1);
+    for( int f = 0; f < 60; f++ )
+    {
+        frame(&l, &clock, 1000, LEDGER_BUILD, 1, 6000);
+        frame(&l, &clock, 1000, LEDGER_FREE, 64, 50);
+    }
+    Ledger_Open(&l, clock.us, PERIOD);
+    clock.us += 12000;
+    Ledger_Drawn(&l, l.start_us + PERIOD);
+    CHECK(!Ledger_Ask(&l, LEDGER_BUILD, 1, 0), "a 6 ms unit does not fit");
+    CHECK(Ledger_Ask(&l, LEDGER_FREE, 64, 0), "the next kind's does");
+}
+
+static void
+test_one_floor(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    uint64_t drawn;
+    uint32_t const floor_us = PERIOD / LEDGER_FLOOR_DIV;
+
+    start(&l, &clock, 1);
+    for( int f = 0; f < 60; f++ )
+    {
+        frame(&l, &clock, 1000, LEDGER_BAKE, 100, 100);
+        frame(&l, &clock, 1000, LEDGER_FREE, 64, 100);
+    }
+    /* A frame that is over already: two kinds share one floor. */
+    Ledger_Open(&l, clock.us, PERIOD);
+    clock.us += 30000;
+    Ledger_Drawn(&l, l.start_us + PERIOD);
+    CHECK(l.frame.squeezed, "nothing was left");
+    drawn = clock.us;
+    for( int i = 0; i < 9 && Ledger_Ask(&l, LEDGER_BAKE, 100, 0); i++ )
+        clock.us += 100;
+    while( Ledger_Ask(&l, LEDGER_FREE, 64, 0) )
+        clock.us += 100;
+    CHECK(
+        clock.us - drawn <= floor_us + 20,
+        "one floor in all: %llu",
+        (unsigned long long)(clock.us - drawn));
+    CHECK(
+        clock.us - drawn >= floor_us - 220,
+        "all of it: %llu",
+        (unsigned long long)(clock.us - drawn));
+}
+
+static void
+test_the_floor_grows_while_squeezed(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    int first;
+    int last = 0;
+
+    start(&l, &clock, 1);
+    for( int f = 0; f < 60; f++ )
+        frame(&l, &clock, 1000, LEDGER_BAKE, 100, 100);
+    first = frame(&l, &clock, 30000, LEDGER_BAKE, 100, 100);
+    for( int f = 0; f < 80; f++ )
+        last = frame(&l, &clock, 30000, LEDGER_BAKE, 100, 100);
+    CHECK(first >= 18 && first <= 21, "one floor at first: %d", first);
+    CHECK(last >= 56 && last <= 63, "three times it in the end: %d", last);
+    frame(&l, &clock, 1000, LEDGER_BAKE, 100, 100);
+    CHECK(l.squeezed_frames == 0, "a frame with room ends it");
+}
+
+static void
+test_holding_gives_half_the_period(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    int units;
+
+    start(&l, &clock, 1);
+    for( int f = 0; f < 60; f++ )
+        frame(&l, &clock, 1000, LEDGER_BAKE, 100, 100);
+    l.holding = true;
+    units = frame(&l, &clock, 30000, LEDGER_BAKE, 100, 100);
+    CHECK(units >= 80 && units <= 84, "behind the loading box: %d", units);
+}
+
+static void
+test_starved_is_first_then_forced(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    int waited = 0;
+
+    start(&l, &clock, 1);
+    frame(&l, &clock, 1000, LEDGER_BUILD, 1, 40000);
+    /* 40 ms a unit: it fits in no frame. */
+    for( ;; waited++ )
+    {
+        bool ran;
+        Ledger_Open(&l, clock.us, PERIOD);
+        clock.us += 1000;
+        Ledger_Drawn(&l, l.start_us + PERIOD);
+        if( waited == LEDGER_STARVE_FRAMES )
+            CHECK(Ledger_Starved(&l) == LEDGER_BUILD, "it is asked first: %d", Ledger_Starved(&l));
+        else
+            CHECK(Ledger_Starved(&l) == LEDGER_NO_KIND, "not yet, frame %d", waited);
+        ran = Ledger_Ask(&l, LEDGER_BUILD, 1, 0);
+        if( ran )
+        {
+            clock.us += 40000;
+            CHECK(!Ledger_Ask(&l, LEDGER_BUILD, 1, 0), "one a frame");
+        }
+        Ledger_Done(&l);
+        clock.us += PERIOD;
+        if( ran || waited > 20 )
+            break;
+    }
+    CHECK(waited == LEDGER_STARVE_FRAMES, "let through after %d frames", waited);
+}
+
+static void
+test_before_the_picture(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    int units;
+
+    start(&l, &clock, 1);
+    l.kind[LEDGER_BAKE].late = true;
+    for( int f = 0; f < 200; f++ )
+        frame(&l, &clock, 4000, LEDGER_SOUND, 1, 100);
+    Ledger_Open(&l, clock.us, PERIOD);
+    CHECK(!Ledger_Ask(&l, LEDGER_BAKE, 100, 0), "the bake waits for the picture");
+    for( units = 0; Ledger_Ask(&l, LEDGER_SOUND, 1, 0); units++ )
+        clock.us += 100;
+    CHECK(units >= 18 && units <= 21, "a sound does not, up to a floor: %d", units);
+    Ledger_Done(&l);
+    clock.us += 4000;
+    Ledger_Drawn(&l, l.start_us + PERIOD);
+    CHECK(
+        l.frame.own_us >= 4000 && l.frame.own_us < 4100, "own work without it: %u", l.frame.own_us);
+
+    /* A frame whose own work is expected to fill it: half a floor. */
+    for( int f = 0; f < 400; f++ )
+        frame(&l, &clock, 16000, LEDGER_SOUND, 1, 100);
+    Ledger_Open(&l, clock.us, PERIOD);
+    for( units = 0; Ledger_Ask(&l, LEDGER_SOUND, 1, 0); units++ )
+        clock.us += 100;
+    CHECK(units >= 8 && units <= 11, "half a floor: %d", units);
+}
+
+static void
+test_gpu_bytes(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    uint32_t sent = 0;
+
+    start(&l, &clock, 1);
+    CHECK(
+        (l.period_us = PERIOD, Ledger_GpuBytesPerFrame(&l)) == 8000160u,
+        "480 MB a second at 60 Hz");
+    CHECK((l.period_us = 6944, Ledger_GpuBytesPerFrame(&l)) == 3333120u, "and at 144");
+    Ledger_Open(&l, clock.us, 6944);
+    Ledger_Drawn(&l, l.start_us + 6944);
+    while( Ledger_Ask(&l, LEDGER_UPLOAD, 256, 262144) )
+    {
+        sent += 262144;
+        clock.us += 10;
+    }
+    CHECK(
+        sent <= 3333120u && sent > 3333120u - 262144u, "pieces up to the frame's bytes: %u", sent);
+    CHECK(Ledger_Ask(&l, LEDGER_BAKE, 1, 0), "work with no bytes goes on");
+    Ledger_Open(&l, clock.us, 6944);
+    Ledger_Drawn(&l, l.start_us + 6944);
+    CHECK(Ledger_Ask(&l, LEDGER_UPLOAD, 9000, 9000000), "one piece larger than that goes alone");
+    CHECK(!Ledger_Ask(&l, LEDGER_UPLOAD, 1, 1024), "and nothing after it");
+}
+
+static void
+test_the_reserve_is_learned(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    uint32_t top;
+
+    start(&l, &clock, 1);
+    l.display_paced = true;
+    for( int f = 0; f < 4; f++ )
+    {
+        frame(&l, &clock, 1000, LEDGER_BAKE, 100, 100);
+        clock.us += PERIOD; /* the next refresh was missed although we kept to our part */
+    }
+    top = l.reserve_us;
+    CHECK(top > 3000 && top <= PERIOD / 3, "more is kept back: %u", top);
+    for( int f = 0; f < 2000; f++ )
+        frame(&l, &clock, 1000, LEDGER_BAKE, 100, 100);
+    CHECK(l.reserve_us == l.reserve_min_us, "and given back: %u", l.reserve_us);
+    /* A frame of our own that ran over teaches nothing, nor does a pause. */
+    frame(&l, &clock, 40000, LEDGER_BAKE, 100, 100);
+    frame(&l, &clock, 1000, LEDGER_BAKE, 100, 100);
+    clock.us += 3000000;
+    frame(&l, &clock, 1000, LEDGER_BAKE, 100, 100);
+    CHECK(l.reserve_us == l.reserve_min_us, "nothing learned: %u", l.reserve_us);
+}
+
+static void
+test_a_coarse_clock(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    float us;
+
+    start(&l, &clock, 1000);
+    l.clock_step_us = 1000;
+    for( int f = 0; f < 400; f++ )
+        frame(&l, &clock, 1000, LEDGER_BAKE, 100, 130);
+    us = l.kind[LEDGER_BAKE].us_per_amount;
+    CHECK(us > 1.2f && us < 1.9f, "1.3 us a vertex on a 1 ms clock: %f", (double)us);
+}
+
+static void
+test_few_clock_reads(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    int units = 0;
+
+    start(&l, &clock, 1);
+    for( int f = 0; f < 200; f++ )
+        frame(&l, &clock, 1000, LEDGER_FEED, 1, 1);
+    clock.reads = 0;
+    units = frame(&l, &clock, 1000, LEDGER_FEED, 1, 1);
+    CHECK(units > 3000, "small units: %d", units);
+    CHECK(clock.reads < units / 100, "are not each timed: %d reads", clock.reads);
+}
+
+static void
+test_counted(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    uint32_t used = 0;
+    int runs = 0;
+
+    start(&l, &clock, 1);
+    Ledger_SetCounted(&l, true);
+    l.kind[LEDGER_BAKE].counted_amount = 1000;
+    l.kind[LEDGER_BAKE].counted_over = 500;
+    clock.reads = 0;
+    for( int f = 0; f < 2; f++ )
+    {
+        Ledger_Open(&l, 5, PERIOD);
+        CHECK(Ledger_Ask(&l, LEDGER_FREE, 1000000, 0), "a kind with no count is not limited");
+        Ledger_Drawn(&l, 0);
+        for( used = 0; Ledger_Ask(&l, LEDGER_BAKE, 300, 0); used += 300 )
+            ;
+        CHECK(used == 1200, "a unit starts while any of the amount is left: %u", used);
+        for( ; Ledger_AskOn(&l, LEDGER_BAKE, 100, 1u << 30); used += 100 )
+            runs++;
+        CHECK(used == 1500, "one already begun may run over: %u", used);
+        Ledger_Done(&l);
+    }
+    CHECK(runs == 6, "the same every frame: %d", runs);
+    CHECK(clock.reads == 0, "no clock is read: %d", clock.reads);
+    CHECK(Ledger_Starved(&l) == LEDGER_NO_KIND, "and nothing is starved");
+}
+
+static void
+test_the_clocks_step(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+
+    start(&l, &clock, 1);
+    CHECK(Ledger_MeasureClockStep(&l) == 1, "a clock that stands still");
+}
+
+int
+main(void)
+{
+    test_fills_a_frame_and_no_more();
+    test_cost_is_by_amount();
+    test_a_refusal_is_the_kinds();
+    test_one_floor();
+    test_the_floor_grows_while_squeezed();
+    test_holding_gives_half_the_period();
+    test_starved_is_first_then_forced();
+    test_before_the_picture();
+    test_gpu_bytes();
+    test_the_reserve_is_learned();
+    test_a_coarse_clock();
+    test_few_clock_reads();
+    test_counted();
+    test_the_clocks_step();
+    printf("ledger_test: %d checks, %d failures\n", checks, failures);
+    return failures != 0;
+}

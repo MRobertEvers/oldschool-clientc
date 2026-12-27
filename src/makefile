@@ -7251,6 +7251,33 @@ test-coop-kinds-tsan: $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TSAN_SHIM) | $(OBJ_DI
 	$(COOP_SIM_CC) -O1 -g -fsanitize=thread -o $(OBJ_DIR)/coop_kinds_test_tsan $(COOP_KINDS_SAN_SRCS) $(TASKWORKER_TEST_LIBS)
 	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/coop_kinds_test_tsan $(COOP_ROOT)
 
+# The frame ledger (src/ledger): its test on a clock of its own, and the module
+# copied out by itself, so that what it includes and links is libc and itself.
+LEDGER_ALONE = $(OBJ_DIR)/ledger_alone
+.PHONY: test-ledger
+test-ledger: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/ledger_test$(PLATFORM_EXE_SUFFIX) \
+		ledger/test/ledger_test.c
+	./$(OBJ_DIR)/ledger_test$(PLATFORM_EXE_SUFFIX)
+
+.PHONY: check-ledger-module
+check-ledger-module: $(OBJ_DIR)
+	@rm -rf $(LEDGER_ALONE) && mkdir -p $(LEDGER_ALONE) && cp -R ledger $(LEDGER_ALONE)/
+	$(CC) -std=c11 -Wall -Wextra -Werror -I$(LEDGER_ALONE) -o $(LEDGER_ALONE)/ledger_test \
+		$(LEDGER_ALONE)/ledger/test/ledger_test.c
+	./$(LEDGER_ALONE)/ledger_test
+	@printf '#include "ledger/ledger.h"\n#include "ledger/ledger_kinds.h"\n' > $(LEDGER_ALONE)/alone.c
+	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I$(LEDGER_ALONE) -c -o $(LEDGER_ALONE)/alone.o $(LEDGER_ALONE)/alone.c
+	@! nm $(LEDGER_ALONE)/alone.o | grep -E ' [BbDdCSs] ' \
+		&& echo "check-ledger-module: PASS (src/ledger builds and links alone and holds no state)" \
+		|| (echo "check-ledger-module: FAIL (the module has data of its own)" && exit 1)
+
+# The ledger on made-up frames, beside what it replaced (ledger_sim.c).
+.PHONY: ledger-sim
+ledger-sim: $(OBJ_DIR)
+	$(CC) -std=c11 -O2 -Wall -Wextra -I. -o $(OBJ_DIR)/ledger_sim$(PLATFORM_EXE_SUFFIX) ledger/test/ledger_sim.c -lm
+	./$(OBJ_DIR)/ledger_sim$(PLATFORM_EXE_SUFFIX)
+
 # The client's one telemetry module (src/telemetry/telemetry.h,
 # docs/TELEMETRY.md): every source documented, every alias named, no alias
 # read with getenv outside the module, no ported line printed around it, the
