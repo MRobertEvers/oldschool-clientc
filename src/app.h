@@ -737,6 +737,8 @@ struct App
         /* App_FrameOpen was called for the App_RunOnce to come: the host
          * gives the sliced work the rest of the frame itself. */
         int frame_open;
+        /* The frame's first App_RunSliced has not run. */
+        int rest_once;
     } slice;
     /** Where a task opens a worker conversation (taskworker/taskworker.h):
      *  named on the three runners' batches, pumped every App_PumpAsync. A

@@ -82,8 +82,6 @@ app_world_retired_free(void);
 /* Models freed a unit: one of 512 (~0.07 ms when it was measured) was 1.3 ms
  * on WebGL2 (2026-12-14, models with lent faces). */
 #define APP_GRAVEYARD_MODELS 64
-/* What a frame spends freeing them. */
-#define APP_GRAVEYARD_SLICE_US 500u
 
 /* The frame's packet pump committed a world job: the sliced work leaves the
  * graveyard (and the retired scene) to the next frames, whose own work is
@@ -3785,23 +3783,23 @@ app_slice_reap(struct App* app)
         World_ArenasReap();
 }
 
-/* What a swap left behind, a piece a frame, not in the swap's own frame. */
+/* What a swap left behind, last of all and not in the swap's own frame: the
+ * old world a half a frame, then its models. */
 static void
 app_slice_graveyard(struct App* app)
 {
     int const commit_frame = g_app_commit_this_frame;
-    uint64_t until;
 
     g_app_commit_this_frame = 0;
     if( commit_frame )
         return;
-    app_world_retired_step();
+    if( (g_retired.builder || g_retired.world) && Ledger_Ask(&app->ledger, LEDGER_RETIRE, 1, 0) )
+        app_world_retired_step();
     app_slice_reap(app);
-    if( !app->scene || app->scene->graveyard_count == 0 )
-        return;
-    until = PlatformWindow_TicksUs() + APP_GRAVEYARD_SLICE_US;
-    while( ToriDraw_SceneGraveyardDrain(app->scene, APP_GRAVEYARD_MODELS) > 0 && PlatformWindow_TicksUs() < until )
-        ;
+    while( app->scene && app->scene->graveyard_count > 0 &&
+           Ledger_Ask(&app->ledger, LEDGER_FREE, APP_GRAVEYARD_MODELS, 0) )
+        ToriDraw_SceneGraveyardDrain(app->scene, APP_GRAVEYARD_MODELS);
+    Ledger_Done(&app->ledger);
 }
 
 void
@@ -3821,8 +3819,8 @@ app_slice_early(struct App* app)
         app_slice_background(app, 1);
         return;
     }
-    app_slice_graveyard(app);
     app_slice_background(app, 1);
+    app->slice.rest_once = 1;
 }
 
 void
@@ -3832,6 +3830,9 @@ App_RunSliced(struct App* app)
     if( App_FrameLocked(app) )
         return;
     app_slice_background(app, 0);
+    if( app->slice.rest_once )
+        app_slice_graveyard(app);
+    app->slice.rest_once = 0;
 }
 
 /* Nothing on the screen to keep smooth: the boot, a world that is not there
