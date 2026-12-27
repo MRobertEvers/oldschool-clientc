@@ -6877,8 +6877,9 @@ test-task-order: $(OBJ_DIR)
 
 # The sibling join: a fan-out on the parallel asset queue goes out in one pass
 # and its parent resumes when every loader has ENDED, refused ones included.
+# Asserts live.
 test-task-join: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/task_join_test $(TORIMEM_SRCS) game/test/task_join_test.c -lm
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_join_test $(TORIMEM_SRCS) game/test/task_join_test.c -lm
 	./$(OBJ_DIR)/task_join_test
 
 # Task_Spawn: an awaited child goes where its parent's children go (main ->

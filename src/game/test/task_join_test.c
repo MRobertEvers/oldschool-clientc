@@ -10,7 +10,7 @@
  *      exactly like one that landed. This is the case the residency wait
  *      got wrong: it spent a 600-pass budget, two passes a frame, on one
  *      texture id the loader had refused -- six seconds per rebuild.
- *   3. A NULL handed to AddParallelPoolSubTask (the "already resident" answer every
+ *   3. A NULL handed to Task_Spawn (the "already resident" answer every
  *      CreateTask_*Load gives) is not counted, so a fan-out with nothing to
  *      load joins at once.
  */
@@ -111,7 +111,6 @@ struct Parent
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct ToriRS_TaskQueue* queue;
     int fanout;
     int fail_every;
     int pending;
@@ -131,8 +130,8 @@ Parent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     self->resumes++;
     PT_BEGIN(&self->pt);
     for( int i = 0; i < self->fanout; i++ )
-        ToriRS_TaskQueue_AddParallelPoolSubTask(
-            self->queue,
+        Task_Spawn(
+            &self->task,
             new_loader(
                 &self->landed,
                 &self->refused,
@@ -140,7 +139,7 @@ Parent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
                 self->pass_clock),
             &self->pending);
     if( self->add_null )
-        TEST_CHECK(ToriRS_TaskQueue_AddParallelPoolSubTask(self->queue, NULL, &self->pending) == 0);
+        TEST_CHECK(Task_Spawn(&self->task, NULL, &self->pending) == 0);
     PT_TASK_JOIN(pending);
     self->joined_in_pass = *self->pass_clock;
     PT_END(&self->pt);
@@ -149,12 +148,11 @@ Parent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 static struct ToriRS_TaskVTable k_parent_vtable = { .run = Parent_Run, .free = test_task_free_libc };
 
 static struct Parent*
-new_parent(struct ToriRS_TaskQueue* queue, int fanout, int fail_every, int* pass_clock)
+new_parent(int fanout, int fail_every, int* pass_clock)
 {
     struct Parent* t = calloc(1, sizeof(*t));
     t->task.vtable = &k_parent_vtable;
     strcpy(t->task.name, "parent");
-    t->queue = queue;
     t->fanout = fanout;
     t->fail_every = fail_every;
     t->pass_clock = pass_clock;
@@ -177,7 +175,7 @@ test_fanout_joins_when_every_sibling_ends(void)
 
     /* 200 siblings, every fourth refusing: far past the slot table's opening
      * size, so the fan-out also exercises its growth. */
-    parent = new_parent(runner.queue, 200, 4, &pass_clock);
+    parent = new_parent(200, 4, &pass_clock);
     ToriRS_TaskQueue_Add(runner.queue, &parent->task);
 
     /* Pass 1: the parent fans out and parks; every sibling runs and yields
@@ -229,7 +227,7 @@ test_refusals_do_not_stall_the_join(void)
 
     /* Every sibling refuses. A residency wait would never end; a join ends
      * when they do, in exactly as many passes as a landing set takes. */
-    parent = new_parent(runner.queue, 8, 1, &pass_clock);
+    parent = new_parent(8, 1, &pass_clock);
     ToriRS_TaskQueue_Add(runner.queue, &parent->task);
 
     while( TaskRunner_Step(&runner) != TASK_RUNNER_IDLE )
@@ -260,11 +258,11 @@ test_nothing_to_load_joins_at_once(void)
     runner.px = &px;
     runner.parallel = 1;
 
-    parent = new_parent(runner.queue, 0, 0, &pass_clock);
+    parent = new_parent(0, 0, &pass_clock);
     parent->add_null = 1;
     ToriRS_TaskQueue_Add(runner.queue, &parent->task);
 
-    /* Every record already resident: AddParallelPoolSubTask counted nothing, and the join
+    /* Every record already resident: Task_Spawn counted nothing, and the join
      * falls straight through in the pass the parent first ran. */
     TEST_CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_IDLE);
     TEST_CHECK(runner.queue->head == NULL);

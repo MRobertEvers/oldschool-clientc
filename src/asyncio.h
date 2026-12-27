@@ -1723,8 +1723,8 @@ Task_SpawnOn(
  * Queue `task` as one of a fan-out that `join` counts, on `queue`, with no
  * parent task: what a non-task owner of a count uses (a job's root,
  * ToriRS_TaskJob_Start), and the tests of the queue itself. A task awaiting
- * its own children uses Task_Spawn. `task` may be NULL (not counted), as
- * there. Returns how many tasks were queued (0 or 1).
+ * its own children uses Task_Spawn. `task` is one: a load that may have
+ * nothing to do is the caller's to test, or Task_Spawn's. Returns 1.
  */
 static inline int
 ToriRS_TaskQueue_AddParallelPoolSubTask(
