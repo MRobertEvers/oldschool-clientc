@@ -6,6 +6,7 @@
 
 #include "app.h"
 #include "app/app_checkpoint.h"
+#include "game/cs2_call.h"
 #include "engine/asset_requests.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
@@ -207,8 +208,8 @@ ReplayCheckpoint_CanTake(
         reason = "a server tick is half applied";
     else if( RS_ClientScriptQueue_Count(&app->pending_clientscripts) > 0 )
         reason = "a RUNCLIENTSCRIPT is held for the tick fence";
-    else if( app->host.has_pending )
-        reason = "a clientscript is yielded on a host request";
+    else if( RS_CS2_RaisedCount(&app->host) > 0 )
+        reason = "a clientscript is waiting for its turn";
     else if( app->host.script_callback_running )
         reason = "a clientscript callback is running";
     else if( app->cs1_host.has_pending || app->cs1_host.has_awaited || RS_CS1Host_EvalInflight(&app->cs1_host) )

@@ -34,12 +34,12 @@
  *
  *   MAIN (app->packet_runner)  strict FIFO (`parallel` 0): EVERY root of
  *       work the client must finish before it draws or goes on starts here
- *       -- a packet, the boot, an input hook, a timer fire, a transmit
- *       handler, any client script (TaskRunner_Post) -- and only its head
+ *       -- a packet, the boot, a follow-up (TaskRunner_Post) -- and only its head
  *       runs. The server chose the order of VARP, PLAYER_INFO, VARP and the
  *       client applies it even when the middle one waits on a model
- *       (game/test/task_order_test.c); a script raised behind a packet runs
- *       after it, whatever it waits on. It is drained (the App's one drain,
+ *       (game/test/task_order_test.c). A client script is no task: it is a
+ *       call that has its turn between two of them (game/cs2_call.h), so one
+ *       raised behind a packet runs after it, whatever it waits on. It is drained (the App's one drain,
  *       App_DrainMain) until a task asks for a frame (RENDER), its head
  *       waits, or it is empty -- the boot runs here for that reason. The only
  *       queue on which a task may ask for a frame.
@@ -75,13 +75,17 @@ struct TaskRunner
     Platform_IO* px;
     /** May the walk pass over a parked task and run the ones behind it? */
     int parallel;
-    /* The MAIN queue's alone: a client script has been posted on it (or the
+    /* The MAIN queue's alone: a client script has been raised (or the
      * transmit handlers pumped, RS_CS2_PumpTransmits) and the tree must not
      * be published until the script settle has reached its fixed point --
      * the main queue drained, the transmits pumped, the layout resolved, no
      * follow-up posted (app_settle_cs2_frame clears it there). A packet, the
      * boot or a follow-up posted with TaskRunner_Post does not arm it. */
     int frame_settle_pending;
+    /** How many tasks have been posted (TaskRunner_Post): the number of the
+     *  last one. A client script raised now runs after it and before the
+     *  next (game/cs2_call.h). */
+    uint64_t posted;
     /** The owner's latch: the work it last settled on this queue did not reach
      * a fixed point, and part of it is still parked (TaskRunner_SetHadWork).
      * The runner itself never sets or reads it; the queue's owner does, after
@@ -204,13 +208,6 @@ enum TaskRunnerStat
      *  BACKGROUND queue's alone (and a role-less test runner's): it is the
      *  only queue that is time-sliced. */
     TASK_RUNNER_SPENT,
-    /** The MAIN queue's paced pass reached its deadline and stopped BETWEEN
-     *  tasks, ready work still queued. (Its one caller was the paced
-     *  catch-up of the packets a background rebuild held; nothing is held
-     *  now and no drain is given a deadline.) Not a slice: no task stopped
-     *  for it, and none could (ToriRS_Slice::sliced). The owner treats it
-     *  as it treats a parked head: not settled, resume on a later turn. */
-    TASK_RUNNER_PACED,
 };
 
 /* ---- the frame contract's run-time checks (TORIRS_QUEUE_CONTRACT_*) ----
@@ -475,25 +472,18 @@ ToriRS_TaskJob_Done(struct ToriRS_TaskJob const* job)
 /*
  * Post `task` at the tail of the MAIN queue: a root of work the client
  * finishes before it draws or goes on -- a packet, the boot, a follow-up a
- * packet queues behind itself, a client script (game/rs_cs2_dispatch.c posts
- * every script through here, and arms frame_settle_pending besides).
+ * packet queues behind itself.
  *
  * The queue is a strict FIFO and only its head runs, so a posted task waits
- * for every task posted before it to END, whatever that one waits on. That
- * is the reference's rule for client scripts -- one at a time, to their end,
- * in the order they were raised -- and the server's for packets. A burst of
- * keys typed in one frame posts one onKey script per key, the first of which
- * stops for the chat line's procs the first time anything is typed: the next
- * one starts from what it wrote, not from the empty line (G1).
+ * for every task posted before it to END, whatever that one waits on: the
+ * server's order for packets.
  *
  * Asserted onto a FIFO: on an overlapping queue nothing would keep the order.
  *
  * What a task is does not matter once it is posted: a parked head -- packet,
- * mount, boot or script -- withholds the frame and holds back the logic
+ * mount or boot -- withholds the frame and holds back the logic
  * tick's hooks (app_logic_tick) while it waits, and never pauses the logic
- * ticks themselves. A timer pass that runs while a fire it posted earlier is
- * still queued posts no second fire for that component
- * (RS_CS2_DispatchTimer).
+ * ticks themselves.
  */
 static inline void
 TaskRunner_Post(
@@ -503,7 +493,27 @@ TaskRunner_Post(
     assert(runner);
     assert(task);
     assert(!runner->parallel);
+    task->number = ++runner->posted;
     ToriRS_TaskQueue_Add(runner->queue, task);
+}
+
+/** The number of the last task posted (0: none yet). */
+static inline uint64_t
+TaskRunner_Posted(struct TaskRunner const* runner)
+{
+    assert(runner);
+    return runner->posted;
+}
+
+/** The number of the task whose turn it is, or past every number there will be
+ *  when the queue is empty: what was raised before it (raised at a number
+ *  below) may run now. */
+static inline uint64_t
+TaskRunner_HeadNumber(struct TaskRunner const* runner)
+{
+    assert(runner);
+    assert(!runner->parallel);
+    return runner->queue->head ? runner->queue->head->number : UINT64_MAX;
 }
 
 /* Has a task on this queue asked for a frame that has not been shown yet?
@@ -739,9 +749,10 @@ task_runner_check_park(
  * other queue it is a contract violation (asyncio.h): reported, asserted,
  * and run past as a plain yield.
  *
- * With a deadline (TaskRunner_StepUntil) the strict FIFO keeps its old rule:
- * the head always runs, and the clock is read before every task after it. An
- * overlapping queue keeps the pump guarantee instead: a task that has not
+ * The strict FIFO's pass is one task: its head.
+ *
+ * With a deadline (TaskRunner_StepUntil: the background queue's alone) the
+ * pump guarantee is kept: a task that has not
  * had its turn this pump runs whatever the clock says, and runs with grace
  * (ToriRS_Slice::grace) so its first PT_TASK_YIELD_IF_SPENT lets one unit of
  * work through; only tasks that HAVE had their turn are passed over once
@@ -812,29 +823,7 @@ TaskRunner_Step(struct TaskRunner* runner)
             break;
         }
         had_turn = task->turn == runner->pump;
-        if( timed && !runner->parallel )
-        {
-            /* The clock, read here between tasks: on the main queue this
-             * deadline paces the pump and is never a slice a task sees
-             * (ToriRS_Slice::sliced), so it is not asked through the
-             * task-facing check. */
-            if( runs > 0 && TaskRunner_Now(runner) >= runner->io->slice.deadline_us )
-            {
-                spent = 1;
-                break;
-            }
-            /* A pass with a deadline also stops at a batch the deadline
-             * could not pay for: the reads it has queued go out in
-             * Process, after the walk and past any clock check, and a
-             * desktop executor answers them all there and then -- a
-             * region's thousand-model fan-out queued in under a
-             * millisecond took 11 ms to answer (rev 242, ~11 us a read).
-             * Not SPENT: the time is not up, so the caller may give the
-             * queue another pass, which lands this batch first. */
-            if( runs > 0 && runner->io->active_count >= TASK_RUNNER_SLICE_READS_MAX )
-                break;
-        }
-        else if( timed && had_turn )
+        if( timed && had_turn )
         {
             /* Overlapping and timed: only a task that has had its turn
              * this pump is passed over, for the slice or for the batch;
@@ -863,6 +852,11 @@ TaskRunner_Step(struct TaskRunner* runner)
         {
             /* Freed; the successor taken before it ran stands. */
             ran = 1;
+            /* Strict FIFO: one task a pass. What it raised behind itself -- the
+             * main queue's client scripts (RS_CS2_RunRaised) -- runs before
+             * the task that was posted after it. */
+            if( !runner->parallel )
+                break;
             continue;
         }
 
@@ -932,10 +926,9 @@ TaskRunner_Step(struct TaskRunner* runner)
         return TASK_RUNNER_IDLE;
     if( spent )
     {
-        /* SPENT is the background queue's alone; the main queue's deadline
-         * is a pace. The parallel queue is never given one (StepUntil). */
-        assert(runner->role != TASK_RUNNER_ROLE_PARALLEL);
-        return runner->role == TASK_RUNNER_ROLE_MAIN ? TASK_RUNNER_PACED : TASK_RUNNER_SPENT;
+        /* The background queue's alone (TaskRunner_StepUntil). */
+        assert(runner->role == TASK_RUNNER_ROLE_BACKGROUND || runner->role == TASK_RUNNER_ROLE_NONE);
+        return TASK_RUNNER_SPENT;
     }
     if( ran )
         return TASK_RUNNER_PROGRESSED;
@@ -964,8 +957,6 @@ TaskRunner_StatName(enum TaskRunnerStat stat)
         return "waiting";
     if( stat == TASK_RUNNER_RENDER )
         return "render";
-    if( stat == TASK_RUNNER_PACED )
-        return "paced";
     return "spent";
 }
 
@@ -1242,12 +1233,14 @@ TaskRunner_StepUntil(
     assert(runner);
     assert(runner->io);
     assert(deadline_us == 0 || runner->io->slice.now_us);
-    /* The parallel queue is drained, never given a deadline (app.h). */
-    if( deadline_us != 0 && runner->role == TASK_RUNNER_ROLE_PARALLEL )
+    /* The main and the parallel queue are drained, never given a deadline (app.h). */
+    if( deadline_us != 0 && (runner->role == TASK_RUNNER_ROLE_PARALLEL || runner->role == TASK_RUNNER_ROLE_MAIN) )
     {
-        TaskRunner_ContractBreach("the parallel queue was given a deadline (it is drained, never sliced)");
+        TaskRunner_ContractBreach("a queue that is drained was given a deadline: only the background queue is sliced");
         assert(runner->role != TASK_RUNNER_ROLE_PARALLEL);
+        assert(runner->role != TASK_RUNNER_ROLE_MAIN);
     }
+    assert(deadline_us == 0 || runner->parallel);
     lone = deadline_us != 0 && !runner->in_pump;
     if( lone )
         TaskRunner_PumpBegin(runner);
@@ -1572,50 +1565,6 @@ TaskRunner_SettleFrame(struct TaskRunner* runner)
         progressed |= runner->progressed;
         if( stat != TASK_RUNNER_PROGRESSED )
             break;
-    }
-    runner->progressed = progressed;
-    return stat;
-}
-
-/*
- * TaskRunner_SettleFrame with a deadline on the queue's clock (0: none, an
- * ordinary settle). When the deadline passes with ready work still queued it
- * returns TASK_RUNNER_PACED on the main queue (TASK_RUNNER_SPENT on a
- * role-less test runner), which every caller of a settle already treats as
- * "not settled, resume on a later turn" -- the answer a parked read gives.
- * The clock is read between tasks, never inside one -- a task on the main
- * queue that asks whether the slice is over is told no (ToriRS_Slice::
- * sliced) -- and a pass always runs at least one task, so a settle given an
- * expired deadline still moves.
- *
- * Used on the MAIN queue only, through its drain (App_DrainMain), and today
- * with no deadline: its one deadline was the paced catch-up of the packets a
- * background rebuild held, which went with the hold. The parallel queue is
- * never given a deadline (app.h, the frame contract).
- */
-static inline enum TaskRunnerStat
-TaskRunner_SettleFrameUntil(
-    struct TaskRunner* runner,
-    uint64_t deadline_us)
-{
-    enum TaskRunnerStat stat;
-    int progressed = 0;
-
-    assert(runner);
-    if( deadline_us == 0 )
-        return TaskRunner_SettleFrame(runner);
-    assert(!runner->parallel);
-    for( ;; )
-    {
-        stat = TaskRunner_StepUntil(runner, deadline_us);
-        progressed |= runner->progressed;
-        if( stat != TASK_RUNNER_PROGRESSED )
-            break;
-        if( TaskRunner_Now(runner) >= deadline_us )
-        {
-            stat = runner->role == TASK_RUNNER_ROLE_MAIN ? TASK_RUNNER_PACED : TASK_RUNNER_SPENT;
-            break;
-        }
     }
     runner->progressed = progressed;
     return stat;

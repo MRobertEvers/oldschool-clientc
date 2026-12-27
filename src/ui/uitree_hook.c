@@ -578,7 +578,7 @@ hooks_rewrite(
 }
 
 /* Positional, so the tail does not go missing — it arrives as "". See the same
- * warning in task_cs2_run.c for what that looks like from the outside
+ * warning in game/cs2_call.c for what that looks like from the outside
  * (clientscript 149's fifth op label silently stopped existing). Once per
  * script id: a grid's repaint hook is re-registered per cell per transmit. */
 static void

@@ -207,14 +207,11 @@ App_MainQueueWaitsOnWork(const struct App* app)
 }
 
 /*
- * A READY head on the main queue with a script settle owed: the frame's
- * settle (App_PumpAsync runs it whenever one is owed) will run it without a
- * logic cycle -- a client script, or what was posted ahead of one, the
- * paced catch-up's deadline stopped. Before the scripts moved onto the main
- * queue such a script was a ready task on the parallel queue, which
- * App_ClientBusy counted; this keeps that. A ready head with no settle owed
- * is a packet the next logic cycle's pump runs (not counted: a held clock
- * would hold it forever), and a head parked on game time is not work.
+ * Work the frame's settle will do without a logic cycle (App_PumpAsync runs it
+ * whenever one is owed): a raised client script, or a ready head. A ready head
+ * with no settle owed is a packet the next logic cycle's pump runs (not
+ * counted: a held clock would hold it forever), and a head parked on game time
+ * is not work.
  */
 static int
 app_main_head_ready_for_settle(const struct App* app)
@@ -222,8 +219,12 @@ app_main_head_ready_for_settle(const struct App* app)
     struct ToriRS_Task const* head;
 
     assert(app);
+    if( !app->packet_runner.frame_settle_pending )
+        return 0;
     head = app->packet_runner.queue->head;
-    return head && app->packet_runner.frame_settle_pending && !head->parked && !head->io.pending;
+    if( !head )
+        return RS_CS2_RaisedCount(&app->host) > 0;
+    return !head->parked && !head->io.pending;
 }
 
 int
@@ -1280,15 +1281,51 @@ app_pump_parallel(
 static int g_drain_main_depth;
 #endif
 
+/*
+ * One step of the main queue: the client scripts raised before the head was
+ * posted (RS_CS2_RunRaised), each a call run to its end, then the head. A task
+ * ends and what it raised runs before the task posted behind it, so scripts
+ * and packets keep the one order they were raised in.
+ */
+enum TaskRunnerStat
+App_MainStep(struct App* app)
+{
+    struct TaskRunner* main_queue;
+    enum TaskRunnerStat stat;
+    int scripts;
+
+    assert(app);
+    main_queue = &app->packet_runner;
+    scripts = RS_CS2_RunRaised(&app->host, TaskRunner_HeadNumber(main_queue));
+    stat = TaskRunner_Step(main_queue);
+    if( scripts > 0 )
+        main_queue->progressed = 1;
+    if( stat == TASK_RUNNER_IDLE && RS_CS2_RaisedCount(&app->host) > 0 )
+        return TASK_RUNNER_PROGRESSED;
+    return stat;
+}
+
+/* The main queue until its head waits, asks for a frame, or it is empty. */
 static enum TaskRunnerStat
-app_drain_main_body(
-    struct App* app,
-    uint64_t deadline_us);
+app_main_settle(struct App* app)
+{
+    enum TaskRunnerStat stat;
+    int progressed = 0;
+
+    do
+    {
+        stat = App_MainStep(app);
+        progressed |= app->packet_runner.progressed;
+    } while( stat == TASK_RUNNER_PROGRESSED );
+    app->packet_runner.progressed = progressed;
+    return stat;
+}
+
+static enum TaskRunnerStat
+app_drain_main_body(struct App* app);
 
 enum TaskRunnerStat
-App_DrainMain(
-    struct App* app,
-    uint64_t deadline_us)
+App_DrainMain(struct App* app)
 {
     enum TaskRunnerStat stat;
 
@@ -1300,7 +1337,7 @@ App_DrainMain(
     assert(g_drain_main_depth == 0);
     g_drain_main_depth++;
 #endif
-    stat = app_drain_main_body(app, deadline_us);
+    stat = app_drain_main_body(app);
 #ifndef NDEBUG
     g_drain_main_depth--;
 #endif
@@ -1308,9 +1345,7 @@ App_DrainMain(
 }
 
 static enum TaskRunnerStat
-app_drain_main_body(
-    struct App* app,
-    uint64_t deadline_us)
+app_drain_main_body(struct App* app)
 {
     enum TaskRunnerStat stat;
     int moved = 0;
@@ -1328,7 +1363,7 @@ app_drain_main_body(
     }
     for( ;; )
     {
-        stat = TaskRunner_SettleFrameUntil(&app->packet_runner, deadline_us);
+        stat = app_main_settle(app);
         if( app->packet_runner.progressed )
         {
             moved = 1;
@@ -1410,7 +1445,7 @@ app_pump_boot_main(
     long const passes_before = app->packet_runner.passes + app->frame_runner.passes;
     long passes;
 
-    stat = App_DrainMain(app, 0);
+    stat = App_DrainMain(app);
     passes = app->packet_runner.passes + app->frame_runner.passes - passes_before;
     BootPumpStats_NoteBootSteps(&app->pump_stats, (int)passes);
     *steps += (int)passes;
@@ -1765,10 +1800,9 @@ App_PumpAsync(
         BootPumpStats_SetPending(&app->pump_stats);
     if( settling_cs2 && settle != TASK_RUNNER_IDLE )
     {
-        /* A settle the paced catch-up stopped (PACED) waits for the next
-         * frame's budget like a parked head waits for its read: pending,
-         * not runnable -- the loop must not spin frames to hurry it. */
-        if( settle == TASK_RUNNER_WAITING || settle == TASK_RUNNER_PACED )
+        /* A parked head waits for its read: pending, not runnable -- the loop
+         * must not spin frames to hurry it. */
+        if( settle == TASK_RUNNER_WAITING )
             BootPumpStats_SetPending(&app->pump_stats);
         else
             BootPumpStats_SetRunnable(&app->pump_stats);
@@ -2257,12 +2291,11 @@ app_frame_settle_before_input(
 
     /* Timer hooks, packet-fence RUNCLIENTSCRIPTs, and other tick work enqueue
      * CS2 before interaction.  Settle them now so hit testing sees one coherent
-     * tree rather than the intermediate state of a yielding script. */
+     * tree. */
     if( app->packet_runner.frame_settle_pending )
     {
-        /* Not finished: a head (a packet, a mount, a script) is parked, or
-         * the paced catch-up stopped the drain. The main queue's latch is
-         * set, so the gate below withholds the frame and names it
+        /* Not finished: a head (a packet, a mount) is parked. The main queue's
+         * latch is set, so the gate below withholds the frame and names it
          * (packet_runner_had_work). */
         if( app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
             assert(TaskRunner_HadWork(&app->packet_runner));

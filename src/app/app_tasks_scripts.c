@@ -22,8 +22,7 @@
  * call into this family is declared in this family's own section of
  * app/app_tasks.h.
  *
- * Which operations are visual and which required is ONE table, next to the
- * yield plans in game/task_cs2_run.c. The three visual ones that have their
+ * A script waits for none of them (game/cs2_call.h). The three that have their
  * task here (the model, npc head and icon forms are app/app_if_models.c's and
  * app/app_tasks_ground.c's):
  *
@@ -482,7 +481,6 @@ app_tasks_scripts_bind_host(struct App* app)
     app->host.pack_models_continuation = app_cs2_pack_models_continuation;
     app->host.widget_visual_cancel = app_cs2_widget_visual_cancel;
     app->host.worldmap_continuation = app_cs2_worldmap_continuation;
-    app->host.assets = app->assets;
 }
 
 /* ---- Task_WorldMapContinuation ------------------------------------------- */

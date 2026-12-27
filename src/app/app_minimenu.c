@@ -967,9 +967,9 @@ app_minimenu_apply_modes(
 }
 
 /*
- * Run a client op: record what it is about, then queue its script.
+ * Run a client op: record what it is about, then raise its script.
  *
- * NOT a begin/run/clear bracket. RS_CS2_RunScript queues a task; the script
+ * NOT a begin/run/clear bracket. RS_CS2_RunScript raises it; the script
  * runs during the frame's settle, well below this call, so clearing on the way
  * out would land before it ever started and every context op would read -1 --
  * which is exactly what the first version of this did.

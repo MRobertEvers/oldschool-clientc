@@ -89,7 +89,6 @@ test-cs2-array-fill
 test-cs2-array-find
 test-cs2-array-mutate
 test-cs2-array-sequence
-test-cs2-await-record
 test-cs2-callee
 test-cs2-children-findnextid
 test-cs2-client-parity-ops
@@ -98,6 +97,7 @@ test-cs2-dialect
 test-cs2-discard
 test-cs2-frame-settle
 test-cs2-highlight
+test-cs2-host-answer
 test-cs2-host-request-kinds
 test-cs2-host-request-producers
 test-cs2-invother
@@ -126,7 +126,6 @@ test-cs2-transmit-pump needs=cache.osrs242
 test-cs2-triggerop
 test-cs2-vm-pool
 test-cs2-worldentity-limit
-test-cs2-yield-restore
 test-damage-region
 test-dat1-sound-load
 test-db

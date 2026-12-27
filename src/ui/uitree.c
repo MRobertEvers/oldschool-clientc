@@ -2668,7 +2668,7 @@ UITree_CheckpointGeometryEqual(
 }
 
 /* A tree root that is an interface group's pack root a script loaded and
- * nothing has opened: task_cs2_run's speculative bake (or a root the
+ * nothing has opened: a group an op mounted inline (or a root the
  * spillover sweep hid), which sits at the root list with mount_hidden. */
 static bool
 uitree_root_is_unopened_group(

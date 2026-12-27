@@ -551,6 +551,10 @@ struct ToriRS_Task
     void const* telem_rows;
     int telem_row;
 
+    /* Its number among the tasks posted on its queue (TaskRunner_Post); 0 for
+     * one added another way. */
+    uint64_t number;
+
     /* The pump (TaskRunner::pump) in which this task last had a turn. The
      * runner stamps it before each run, so "every task gets a turn each
      * pump" can be kept -- a timed walk passes over only the tasks that
@@ -617,13 +621,8 @@ struct ToriRS_Slice
      * pass it gives a deadline (TaskRunner_StepUntil), and by nothing else.
      *
      * Only the background queue is given a slice (the frame contract, app.h).
-     * The main queue's passes can carry a deadline too -- the paced catch-up
-     * after a background rebuild's commit -- but that deadline paces the
-     * PUMP, between tasks; it is not a slice a task may stop for. So on any
-     * queue but the background queue the answer a task gets to "is the slice
-     * over?" is always no: a blocking REBUILD's inline gather, which asks,
-     * runs on through the paced window instead of stopping the main queue
-     * with a SPENT it may not return.
+     * On any other the answer a task gets to "is the slice over?" is always
+     * no: a blocking REBUILD's inline gather, which asks, runs on.
      */
     int sliced;
     /**

@@ -9,8 +9,7 @@
  *      clock says -- with a slice shorter than one step, every task is still
  *      stepped once, and does at least one unit of its work -- and then
  *      keeps stepping until every task is done or the slice is up. The
- *      strict FIFO (the main queue's paced settle) keeps the old rule: the
- *      head always runs, the clock is read before each task after it.
+ *      strict FIFO has no deadline: a pass of it is one task.
  *   2. A task that yields-if-spent stops for the slice and is NOT run again
  *      within it: RunUntil does not treat SPENT as progress -- but the task
  *      behind it still gets its turn in the same pump.
@@ -338,25 +337,6 @@ test_every_task_gets_a_turn_whatever_the_slice(void)
         TaskRunner_RunUntil(&runner, clock.now_us + 10000);
     printf("ok - a longer slice runs on until every task is done (IDLE) or the slice is up (SPENT)\n");
     runner_free(&runner);
-
-    /* The strict FIFO keeps its rule, as the main queue's paced settle uses
-     * it: 2.5 ms of 1 ms tasks runs three, a late caller still moves one. */
-    runner_init(&runner, &px, &clock);
-    runner.parallel = 0;
-    ran = 0;
-    for( int i = 0; i < 10; i++ )
-        ToriRS_TaskQueue_Add(runner.queue, new_burst(&clock, 1000, &ran));
-    TEST_CHECK(TaskRunner_StepUntil(&runner, clock.now_us + 2500) == TASK_RUNNER_SPENT);
-    TEST_CHECK(ran == 3);
-    TEST_CHECK(px.process_calls >= 1);
-    TEST_CHECK(runner.io->slice.deadline_us == 0);
-    TEST_CHECK(TaskRunner_StepUntil(&runner, clock.now_us) == TASK_RUNNER_SPENT);
-    TEST_CHECK(ran == 4);
-    while( runner.queue->head )
-        TaskRunner_StepUntil(&runner, clock.now_us + 2500);
-    TEST_CHECK(ran == 10);
-    printf("ok - the strict FIFO's timed pass still stops after 3 of 10 and moves one when late\n");
-    runner_free(&runner);
 }
 
 /* 2. */
@@ -421,8 +401,7 @@ test_a_drained_pass_never_reads_the_clock(void)
     int ran = 0;
 
     /* The same task on a queue given a clock but stepped plainly, as the
-     * packet queue and the frame queue are outside a paced catch-up (and on
-     * one with no clock at all). */
+     * packet queue and the frame queue are (and on one with no clock at all). */
     runner_init(&runner, &px, &clock);
     task = new_long(&clock, 1000, 7);
     ToriRS_TaskQueue_Add(runner.queue, &task->task);
@@ -451,6 +430,9 @@ test_a_drained_pass_never_reads_the_clock(void)
         TEST_CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_PROGRESSED);
         TEST_CHECK(ran == 0);
         /* The head ends, and only then does the one behind it run. */
+        TEST_CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_PROGRESSED);
+        TEST_CHECK(landed == 1);
+        TEST_CHECK(ran == 0);
         TEST_CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_IDLE);
         TEST_CHECK(landed == 1);
         TEST_CHECK(ran == 1);
@@ -671,37 +653,25 @@ test_a_cancelled_parent_detaches_its_loaders(void)
 
 /* 8. */
 static void
-test_a_settle_with_a_deadline_stops_between_tasks_and_resumes(void)
+test_a_settle_runs_a_fifo_to_its_end_without_a_clock(void)
 {
     struct TaskRunner runner;
     struct PlatformX_IO px = { 0 };
     struct FakeClock clock = { 0 };
     int ran = 0;
 
-    /* The main queue's paced settle (app_net.c): a strict FIFO. */
     runner_init(&runner, &px, &clock);
     runner.parallel = 0;
     for( int i = 0; i < 10; i++ )
         TaskRunner_Post(&runner, new_burst(&clock, 1000, &ran));
-
-    /* 2.5 ms of 1 ms tasks: three run, and the settle says it is not done
-     * the way a parked read would -- not IDLE, so its caller keeps the frame. */
-    TEST_CHECK(TaskRunner_SettleFrameUntil(&runner, clock.now_us + 2500) == TASK_RUNNER_SPENT);
-    TEST_CHECK(ran == 3);
-    TEST_CHECK(runner.queue->head != NULL);
-    TEST_CHECK(runner.io->slice.deadline_us == 0);
-
-    /* A deadline already past still moves the queue by one task. */
-    TEST_CHECK(TaskRunner_SettleFrameUntil(&runner, clock.now_us) == TASK_RUNNER_SPENT);
-    TEST_CHECK(ran == 4);
-
-    /* No deadline is an ordinary settle: to the end, never reading the clock. */
-    clock.reads = 0;
-    TEST_CHECK(TaskRunner_SettleFrameUntil(&runner, 0) == TASK_RUNNER_IDLE);
+    /* One pass is one task. */
+    TEST_CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_PROGRESSED);
+    TEST_CHECK(ran == 1);
+    TEST_CHECK(TaskRunner_SettleFrame(&runner) == TASK_RUNNER_IDLE);
     TEST_CHECK(ran == 10);
     TEST_CHECK(clock.reads == 0);
     TEST_CHECK(runner.queue->head == NULL);
-    printf("ok - a settle given 2.5 ms runs 3 of 10 tasks and reports SPENT; without a deadline it finishes\n");
+    printf("ok - a FIFO runs one task a pass, and a settle runs it to its end\n");
     runner_free(&runner);
 }
 
@@ -714,7 +684,7 @@ main(void)
     test_a_joined_fanout_completes_across_slices();
     test_a_sliced_pass_caps_the_batch_it_queues();
     test_a_cancelled_parent_detaches_its_loaders();
-    test_a_settle_with_a_deadline_stops_between_tasks_and_resumes();
+    test_a_settle_runs_a_fifo_to_its_end_without_a_clock();
     printf("task-budget: all tests passed\n");
     return 0;
 }

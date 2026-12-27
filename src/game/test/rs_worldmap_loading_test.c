@@ -21,10 +21,10 @@
  *   - areas in, composite not: the area ops answer the truth, ISLOADED 1,
  *     the two element ops answer "not loaded", the script runs to its end (no
  *     yield), and the host asks for the map (worldmap_continuation);
- *   - no areas at all: the ops answer "no map" and still do not yield;
+ *   - no areas at all: the ops answer "no map";
  *   - the composite filled in place: the next op applies it on the spot
  *     (ISLOADED 1, the icons listed) and asks for nothing;
- *   - a host without the hook (the tools) still waits for the map: it yields;
+ *   - a host without the hook (the tools) answers as while the map is loading;
  *   - the loading percent and the cycle's redraw on its change;
  *   - the loading bar's primitives (RS_WorldMapSurface_LoadingBar).
  *
@@ -232,7 +232,7 @@ op_ints(
     struct CS2VM2 vm;
     struct CS2VM2_Script script;
     int result = run_op(host, &vm, &script, op, args, arg_count);
-    bool ok = result != CS2VM_EXECNO_YIELD && result != CS2VM_EXECNO_ERROR;
+    bool ok = result != CS2VM_EXECNO_ERROR;
 
     for( int i = 0; ok && i < out_count; i++ )
         ok = CS2VM2_PopInt(CS2VM2_ThreadMain(&vm), &out[i]) == CS2VM_EXECNO_OK;
@@ -278,7 +278,7 @@ op_mapname(
     struct CS2VM2_Str* s = NULL;
     int result = run_op(host, &vm, &script, CS2_OP_WORLDMAP_GETMAPNAME, &map_id, 1);
 
-    CHECK(result != CS2VM_EXECNO_YIELD && result != CS2VM_EXECNO_ERROR, "GETMAPNAME did not run to its end");
+    CHECK(result != CS2VM_EXECNO_ERROR, "GETMAPNAME did not run to its end");
     out[0] = '\0';
     if( CS2VM2_PopStr(CS2VM2_ThreadMain(&vm), &s) == CS2VM_EXECNO_OK )
         snprintf(out, out_size, "%s", CS2VM2_StrText(s));
@@ -354,19 +354,16 @@ test_no_areas_no_wait(void)
 }
 
 static void
-test_hookless_host_waits(void)
+test_hookless_host_answers_as_loading(void)
 {
     struct Fixture fx;
-    struct CS2VM2 vm;
-    struct CS2VM2_Script script;
-    int result;
 
-    printf("TEST: a host without the hook (the tools) still waits for the whole map\n");
+    printf("TEST: a host without the hook (the tools) answers as while the map is loading\n");
     fixture_init(&fx, false);
     (void)publish_areas(&fx);
-    result = run_op(fx.host, &vm, &script, CS2_OP_WORLDMAP_ISLOADED, NULL, 0);
-    CHECK(result == CS2VM_EXECNO_YIELD, "the hook-less host did not yield (%d)", result);
-    CS2VM2_Free(&vm);
+    g_asked = 0;
+    CHECK(op_int0(fx.host, CS2_OP_WORLDMAP_ISLOADED) == 1, "the areas are in, and ISLOADED did not say so");
+    CHECK(g_asked == 0, "a host without the hook asked for the map");
     fixture_free(&fx);
 }
 
@@ -426,7 +423,7 @@ main(void)
 {
     test_areas_in_composite_not();
     test_no_areas_no_wait();
-    test_hookless_host_waits();
+    test_hookless_host_answers_as_loading();
     test_load_percent_and_redraw();
     test_loading_bar_primitives();
     if( g_failures )

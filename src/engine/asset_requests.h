@@ -137,9 +137,8 @@ enum AssetConfigType
      * rev 242), which a deferred pass's idle rounds are bounded against. */
     ASSET_CONFIG_IDK_TABLE = 5,
 
-    /* What a client script reads the value of and waits for
-     * (game/task_cs2_run.c, the yield table; the loaders are
-     * app/app_tasks_scripts.c's). A range of their own, from 16. */
+    /* The records client scripts, packets and plugins read. A range of their
+     * own, from 16. */
     ASSET_CONFIG_SCRIPTS_FIRST = 16,
     ASSET_CONFIG_SCRIPT = ASSET_CONFIG_SCRIPTS_FIRST, /* a client script */
     ASSET_CONFIG_ENUM,

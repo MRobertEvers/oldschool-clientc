@@ -724,7 +724,7 @@ app_pump_net_packets(struct App* app)
              * packet's work. (App_WorldLoadFinish's loc re-place is not part
              * of it: each re-placed loc is a continuation,
              * app/app_tasks_locs.c.) */
-            stat = App_DrainMain(app, 0);
+            stat = App_DrainMain(app);
             if( slow_ms > 0 && last_exec_packet_type >= 0 )
             {
                 uint64_t dt = PlatformWindow_TicksUs() - t0;

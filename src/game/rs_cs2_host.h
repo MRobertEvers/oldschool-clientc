@@ -4,7 +4,7 @@
 #include "cs2vm2/cs2vm2_host.h"
 #include "game/cs2_text_template.h"
 #include "game/rs_clan.h"
-#include "game/rs_cs2_task_pool.h"
+#include "game/cs2_raised.h"
 #include "game/rs_group_store.h"
 #include "game/rs_clientop.h"
 #include "game/rs_friends_chat.h"
@@ -674,8 +674,7 @@ struct RS_CS2TriggerOp
  *
  * Queued rather than played inline for the same reason as the other host
  * requests: this is reached from inside a running CS2 script, which has no
- * business touching the audio queue mid-execution -- and a script that yields
- * and rolls back should not have already made a noise.
+ * business touching the audio queue mid-execution.
  */
 struct RS_CS2Sound
 {
@@ -766,32 +765,10 @@ struct RS_CS2TriggerOpLocal
  * a sizeof(dest) memcpy, so the two cannot differ. */
 #define RS_CS2_HOST_TRANSMIT_INT_ARG_MAX CS2VM_SETON_INT_ARG_MAX
 
-struct RS_CS2InvTransmitHook
-{
-    int component_id;
-    struct UITreeNodeRef ref;
-    int script_id;
-    int int_args[RS_CS2_HOST_TRANSMIT_INT_ARG_MAX];
-    int int_arg_count;
-    /** String args by arg position (see CS2VM_HostRequest str_arg_mask docs).
-     *  Replayed into the hook script's string locals on dispatch. */
-    uint64_t str_arg_mask;
-    int str_arg_count;
-    char str_args[CS2VM_SETON_STR_ARG_MAX][CS2VM_SETON_STR_ARG_LEN];
-    /** The host's interned list (RS_CS2Host::trigger_lists): sorted, no
-     *  duplicates, borrowed. NULL with trigger_count 0 = any change. */
-    int const* trigger_ids;
-    int trigger_count;
-    /** inv_change_serial this hook last fired for (0 = never fired). Hooks fire
-     *  once when first dispatched visible, then only when the serial advances
-     *  (TS parity: node.lastChangedInvCount vs cycles.changedInvCount). */
-    uint32_t last_seen_serial;
-    /** A matching container changed while this hook was hidden. An unhide pass
-     *  resumes only hooks carrying this bit, not every globally stale hook. */
-    uint8_t pending_unhide;
-};
-
-struct RS_CS2VarTransmitHook
+/* A component's transmit listener: the script to run when one of the ids in its
+ * list changes. One shape for the three channels that have lists: inventories,
+ * varps, skills. */
+struct RS_CS2TransmitHook
 {
     int component_id;
     struct UITreeNodeRef ref;
@@ -806,35 +783,11 @@ struct RS_CS2VarTransmitHook
      *  duplicates, borrowed. NULL with trigger_count 0 = any change. */
     int const* trigger_ids;
     int trigger_count;
-    /** var_change_serial this hook last fired for (0 = never fired). */
+    /** The channel's change count when this listener last looked (0 = never):
+     *  the reference's per-component lastChanged count. */
     uint32_t last_seen_serial;
-    /** A matching varp changed while this hook was hidden. */
-    uint8_t pending_unhide;
-};
-
-/*
- * Stat-transmit hooks are the third channel of the same reactive loop as inv
- * and var, and the struct is deliberately the same shape as the other two: a
- * component, a script, its captured args, the stat ids that trigger it, and the
- * serial it last fired for.
- */
-struct RS_CS2StatTransmitHook
-{
-    int component_id;
-    struct UITreeNodeRef ref;
-    int script_id;
-    int int_args[RS_CS2_HOST_TRANSMIT_INT_ARG_MAX];
-    int int_arg_count;
-    uint64_t str_arg_mask;
-    int str_arg_count;
-    char str_args[CS2VM_SETON_STR_ARG_MAX][CS2VM_SETON_STR_ARG_LEN];
-    /** The host's interned list (RS_CS2Host::trigger_lists): sorted, no
-     *  duplicates, borrowed. NULL with trigger_count 0 = any change. */
-    int const* trigger_ids;
-    int trigger_count;
-    /** stat_change_serial this hook last fired for (0 = never fired). */
-    uint32_t last_seen_serial;
-    /** A matching skill changed while this hook was hidden. */
+    /** A change in its list came while it was hidden. The pass after an unhide
+     *  runs only the listeners carrying this. */
     uint8_t pending_unhide;
 };
 
@@ -945,19 +898,13 @@ struct RS_CS2HostTables
 
 struct RS_CS2Host
 {
-    /** Finished script-run, timer and yield-wait task objects, kept for the
-     *  next script (game/rs_cs2_task_pool.h). */
-    struct RS_CS2TaskPool run_task_pool;
-    struct RS_CS2TaskPool timer_task_pool;
-    struct RS_CS2TaskPool wait_task_pool;
-    /** The late-bound onTimer fires (RS_CS2_DispatchTimer) posted on the
-     *  main queue that have not started running: at most one per component,
-     *  so a timer pass behind a long-parked head adds nothing for a component
-     *  whose last fire is still waiting (game/rs_cs2_dispatch.c). */
-    struct Task_CS2TimerFire* timer_fires_pending;
-    /** The MAIN queue (borrowed: the App's packet_runner): every client
-     *  script, hook, timer fire and transmit handler is posted on it
-     *  (game/rs_cs2_dispatch.c), so no caller names a queue. */
+    /** The scripts raised and not yet run (game/cs2_call.h). */
+    struct RS_CS2Raised raised;
+    /** A script is on the stack: another may only be raised. */
+    bool script_running;
+    /** The MAIN queue (borrowed: the App's packet_runner): a raised script takes
+     *  its place among the tasks posted there, and a settle is owed from then
+     *  on (frame_settle_pending). */
     struct TaskRunner* main_queue;
     struct UITree* tree;
     struct CacheProvider* provider;
@@ -1034,14 +981,14 @@ struct RS_CS2Host
     void (*if_written)(void* user, enum RS_CS2IfWrite what, int com_id, int value, char const* text);
     void* if_written_user;
     /** Synchronous named callback. Stack access is scoped to this invocation;
-     * it must neither yield nor recursively execute the VM. Optional. */
+     * it must not run the VM. Optional. */
     void (*script_callback)(void* user, struct CS2VM2_Thread*, char const* name);
     void* script_callback_user;
     bool script_callback_running;
     /** The GE item search (OC_FIND with the tradeable filter), offered to the
      *  plugins before the cache scan: up to `cap` ids written to `out` and
      *  their count, or -1 to scan as usual (RuneLite's GrandExchangeSearched).
-     *  Synchronous: it must neither yield nor run the VM. Optional. */
+     *  Synchronous: it must not run the VM. Optional. */
     int (*item_search)(void* user, char const* query, bool tradeable_only, int* out, int cap);
     void* item_search_user;
 
@@ -1091,12 +1038,10 @@ struct RS_CS2Host
      * hand it to the app to load and bind LATER, and let the script go on.
      *
      * The reference never waits here -- IfType.getModel resolves on every
-     * draw and draws nothing until the model exists -- and neither should a
-     * script: a yield here held the frame for the model's round trip, and on
-     * a browser cache every dialogue's first chathead paid it. The app keeps
+     * draw and draws nothing until the model exists. The app keeps
      * the request (App_SetInterfaceModel / App_SetInterfaceNpcHead) and its
      * per-frame poll binds the scene model when it has been composited.
-     * Optional: with either NULL the host yields the script as before.
+     * Optional: with either NULL the widget is left as it was.
      */
     void (*widget_model_continuation)(void* user, int component_id, int model_id);
     void (*widget_npc_head_continuation)(void* user, int component_id, int npc_id);
@@ -1115,17 +1060,15 @@ struct RS_CS2Host
      * The same bargain for an obj ICON a script set on a GRAPHIC cell.
      *
      * An icon is a 2D bake of the obj's inventory model, so a cell whose obj
-     * is not resident used to yield the script until the objtype, the model
-     * and its textures had all been read. One cell is one round trip, and a
-     * panel is a column of them: the skill guide's Attack/Weapons tab sets 82
-     * of them in one script, which read 70 model groups and rastered 82 icons
-     * inside a single frame. Nothing on screen needs the icon to be there for
+     * is not resident has nothing to draw yet. A panel is a column of them: the
+     * skill guide's Attack/Weapons tab sets 82 in one script, 70 model groups
+     * and 82 rasters. Nothing on screen needs the icon to be there for
      * the row to be right -- the level and the text are already set -- and the
      * reference builds the item sprite lazily and draws nothing until it can.
      *
      * The app keeps the request and its per-tick reconcile (a bounded batch,
      * the same machine the inventory's icons use) bakes and binds the icons as
-     * they land. Optional: with NULL the host yields the script as before.
+     * they land. Optional: with NULL the icon is built from what is here.
      */
     void (*widget_obj_icon_continuation)(
         void* user,
@@ -1133,18 +1076,18 @@ struct RS_CS2Host
         int obj_id,
         int count);
     /*
-     * The rest of what a script only PUTS ON SCREEN (game/task_cs2_run.c, the
-     * yield table's VISUAL rows), by the same bargain: the operation writes
+     * The rest of what a script only PUTS ON SCREEN, by the same bargain: the
+     * operation writes
      * what it can onto the widget now and returns, and the app adds one
      * continuation that waits for the asset and binds it
-     * (app/app_tasks_scripts.c). Optional, each: with NULL the host yields the
-     * script as before (a host with no app: the tests, the tools).
+     * (app/app_tasks_scripts.c). Optional, each: a host with no app (the tests,
+     * the tools) shows what is resident and nothing else.
      *
      *   widget_loc_model_continuation: cc_setlocmodel / if_setlocmodel whose loc
      *     config or models are not resident.
      *   widget_obj_model_continuation: cc_setobject on a MODEL widget whose obj model
      *     is not resident (an icon cell is widget_obj_icon_continuation's).
-     *   pack_models_continuation: a pack the script's COMPONENT yield baked; its
+     *   pack_models_continuation: a pack an op of the script baked; its
      *     models (and the npc configs and player kit its widgets name) load
      *     and bind after the bake instead of before it.
      *   widget_visual_cancel: a newer set on this widget's model: drop the
@@ -1167,8 +1110,7 @@ struct RS_CS2Host
      * the assets table, detached, and applies it to the element if the
      * element is still there (RS_WorldMap_ApplyComposite, a redraw). The op
      * answers what the reference answers while its map is loading
-     * (RS_WorldMapState). Optional: with NULL the host yields the script for
-     * the whole map, as before (a host with no app: the tests, the tools).
+     * (RS_WorldMapState). Optional.
      */
     void (*worldmap_continuation)(void* user);
     /*
@@ -1180,13 +1122,6 @@ struct RS_CS2Host
      * once anything else uploads that font.
      */
     void (*font_fill_continuation)(void* user, int font_id);
-    /*
-     * The assets table (engine/asset_requests.h) a script's REQUIRED reads
-     * wait through: one load in flight per asset, shared with every other
-     * waiter, its failures and back-off remembered. NULL (a host with no app)
-     * waits on the provider's own load task instead.
-     */
-    struct Assets* assets;
     /**
      * One player's queued ROUTE, for ACTIVEPLAYER_GETROUTELENGTH and
      * ACTIVEPLAYER_GETROUTECOORD.
@@ -1226,9 +1161,6 @@ struct RS_CS2Host
         int index,
         struct RS_CS2GroundObj* out);
     void* world_user;
-
-    bool has_pending;
-    struct CS2VM_HostRequest pending;
 
     struct VarCManager* varcs; /* client-variable store; may be NULL */
     struct LootStore* loot;   /* client-native loot tracker; may be NULL */
@@ -1407,7 +1339,7 @@ struct RS_CS2Host
     /** The clientscript whose CS2VM2_ThreadRun is on the stack right now, or
      *  -1 between runs. Read only by the TORIRS_DUMP_SETPOS trace, so a
      *  position write can name the script that made it instead of leaving the
-     *  reader to infer it. Written by Task_CS2Run around the VM call. */
+     *  reader to infer it. Written around the VM call (game/cs2_call.c). */
     int trace_script_id;
     /** Cache id of settings_client_mode (pack name script_3998). Dialect/cache
      *  surface for observing the dropdown's mode arg on SETWINDOWMODE. */
@@ -1764,17 +1696,16 @@ struct RS_CS2Host
      * ceiling, leaving the hooks-full drop path unchanged.
      *
      * Index, never hold a pointer across an acquire: a grow moves the base.
-     * The dispatch protothreads already re-derive from hook_index on every
-     * iteration, which is what makes that safe across their yields. */
-    struct RS_CS2InvTransmitHook* inv_transmit_hooks;
+     * A pass reads the table afresh at every step (game/cs2_transmit.c). */
+    struct RS_CS2TransmitHook* inv_transmit_hooks;
     int inv_transmit_hook_count;
     int inv_transmit_hook_cap;
 
-    struct RS_CS2VarTransmitHook* var_transmit_hooks;
+    struct RS_CS2TransmitHook* var_transmit_hooks;
     int var_transmit_hook_count;
     int var_transmit_hook_cap;
 
-    struct RS_CS2StatTransmitHook* stat_transmit_hooks;
+    struct RS_CS2TransmitHook* stat_transmit_hooks;
     int stat_transmit_hook_count;
     int stat_transmit_hook_cap;
 

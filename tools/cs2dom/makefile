@@ -34,28 +34,23 @@ test: test-aot roundtrip-if
 
 # ---- the JavaScript-native CS2 back end ---------------------------------
 #
-# Three generated tables, all derived from sources that already exist rather
-# than restated by hand: what can park (the C client's own yield planner), what
+# Two generated tables, both derived from sources that already exist rather
+# than restated by hand: what
 # the host must answer (the decompiler's command table), and the syntax trees
 # the emitter lowers (`cs2 --emit ast-json`). `generated-check` is the CI gate
 # that says one of those sources moved and the table did not follow.
 
-PARK_TABLE := src/generated/cs2_host_park.js
+PARK_TABLE := src/cs2_host_park.js
 HOST_SURFACE := src/generated/cs2_host_surface.js
 HOST_REQUEST_KINDS := $(REPO_ROOT)/src/cs2vm2/cs2vm2_host_request_kinds.def
-PARK_SOURCES := $(REPO_ROOT)/src/game/task_cs2_run.c $(HOST_REQUEST_KINDS)
 SURFACE_SOURCES := $(RSCACHE)/src/cs2/cs2_command.gen.h $(RSCACHE)/src/cs2/cs2_types.h
-
-$(PARK_TABLE): scripts/gen_host_park.py $(PARK_SOURCES)
-	$(PYTHON) scripts/gen_host_park.py
 
 $(HOST_SURFACE): scripts/gen_host_surface.py $(PARK_TABLE) $(SURFACE_SOURCES)
 	$(PYTHON) scripts/gen_host_surface.py
 
-generated: $(PARK_TABLE) $(HOST_SURFACE)
+generated: $(HOST_SURFACE)
 
-generated-check: $(PARK_TABLE) $(HOST_SURFACE)
-	$(PYTHON) scripts/gen_host_park.py --check
+generated-check: $(HOST_SURFACE)
 	$(PYTHON) scripts/gen_host_surface.py --check
 
 # The dev server. The preview is the official client compiled to WebAssembly,

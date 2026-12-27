@@ -21,11 +21,6 @@
 #define CS2VM_SCRIPT_ARG_KEY_PRESSED -2147483639
 #define CS2VM_SCRIPT_ARG_OP_SUBINDEX -2147483638
 
-/* On CS2VM_EXECNO_YIELD the opcode has put back what it took off the stacks
- * (struct CS2VM2_Took, below) and the loop steps the pc back, so RunScript can
- * be re-entered after external host work. The host must not have changed
- * anything else: no frame pushed or popped, no frame contents written. */
-#define CS2VM_EXECNO_YIELD -2
 #define CS2VM_EXECNO_ERROR -1
 #define CS2VM_EXECNO_OK 0
 #define CS2VM_EXECNO_DONE 1
@@ -190,33 +185,6 @@ struct CS2VM2_Array
 #define CS2VM2_CHILDREN_ITER_MAX 256
 
 /*
- * WHAT A YIELD PUTS BACK. An instruction that yields runs again on resume, so
- * it has to leave the stacks as it found them, and that is the instruction's
- * own job: whoever pops and then answers "not ready" puts back what it took.
- *
- * Nothing is saved for an instruction that does not yield. An implementation
- * that can reach the host counts its pops in a local of this type
- * (CS2VM2_TakeInt and friends in place of CS2VM2_PopInt) and hands the count
- * to the ask; on "not ready" the tops move back by the count
- * (CS2VM2_YieldRestore). A pop does not erase, so the values are still there.
- * A host function that pops for itself before it can know (the db commands)
- * does the same with its own count before it returns the yield.
- *
- * A debug build stops at a yield that left a stack top (or the active or dot
- * component) anywhere but where the instruction started. A release build does
- * not check. The frame stack is not covered: a yielding op must not push or
- * pop a frame (the CS2VM_EXECNO_YIELD contract above), which a debug build
- * also checks.
- */
-struct CS2VM2_Took
-{
-    int ints;
-    int strs;
-    int longs;
-};
-#define CS2VM2_TOOK_NOTHING { 0, 0, 0 }
-
-/*
  * One. Concurrency in this VM is one script per *block*, not one per thread
  * slot.
  *
@@ -300,38 +268,6 @@ struct CS2VM2_Thread
      * rig compare it. */
     uint64_t cycles_run;
 
-    /* Tracks cooperative yields (halts) for the current opcode site; error if > 1. */
-    int yield_halt_frame_sp;
-    int yield_halt_script_id;
-    int yield_halt_pc;
-    int yield_halt_count;
-    /* Which RESOURCE the halt count is counting yields for. An opcode may need
-     * two different loads -- DB_GETFIELD wants the row and then its table
-     * index -- and those are progress, not a spin. See CS2VM2_CheckYieldHalt. */
-    enum CS2VM_HostRequestKind yield_halt_awaited_kind;
-    int yield_halt_awaited_id;
-    int yield_halt_awaited_id2;
-
-    /* What the host's yield on this thread waits for (CS2VM2_AwaitNote, on
-     * the yield path only). The loop files it with the yield's site in
-     * yield_halt_* and sets it back to none (CS2VM_HOST_REQUEST_COUNT); the
-     * filed copy is the await record CS2VM2_AwaitSpent reads. Per thread, not
-     * per host: several Task_CS2Run instances can be parked at once on the
-     * one shared game host. */
-    enum CS2VM_HostRequestKind awaited_kind;
-    int awaited_id;
-    int awaited_id2;
-
-    /* Debug builds only: the stacks, frame depth and component ids as the
-     * current instruction found them. CS2VM2_Ask asserts its count accounts
-     * for every pop since, and a yield must find them all back here. */
-    int instr_ints_stack_top;
-    int instr_strs_stack_top;
-    int instr_longs_stack_top;
-    int instr_frame_sp;
-    int instr_active_component_id;
-    int instr_dot_component_id;
-
     int children_iter_indices[CS2VM2_CHILDREN_ITER_MAX];
     int children_iter_count;
     int children_iter_index;
@@ -393,7 +329,6 @@ struct CS2VM2
 enum CS2VM2_ThreadStatus
 {
     CS2VM2_THREAD_DONE,    /* script finished (maps EXECNO_DONE/OK) */
-    CS2VM2_THREAD_YIELDED, /* host work pending (maps EXECNO_YIELD) */
     CS2VM2_THREAD_ERROR,   /* runtime error (maps EXECNO_ERROR/other) */
 };
 
@@ -542,43 +477,6 @@ CS2VM2_BindHost(
     void* user,
     CS2VM2_HostExec_Fn host_exec);
 
-/*
- * THE AWAIT RECORD, read by a handler that finds a resource missing.
- *
- * True when the instruction asking now is the retry of this thread's last
- * yield and that yield waited for exactly (kind, id, id2): the load was tried,
- * so a resource still missing is genuinely absent and the handler completes
- * with a default instead of yielding again (which CS2VM2_CheckYieldHalt would
- * stop as a spin). False everywhere else -- for a later instruction, and for a
- * later run of the same instruction once its retry has completed, so a
- * resource evicted later is awaited again; and for a request asked with no
- * script running (a test calling the host directly is no instruction's retry).
- *
- * A yield is something an instruction does, and a resumed thread runs the
- * instruction that yielded first, so "is this the retry" is a question about
- * where the thread is, which the loop already records: the yield-halt record
- * (the site of the last yield, and what it waited for). The host writes what
- * it waits for only on its yield path (CS2VM2_AwaitNote); the loop files it with
- * the site when the yield returns and retires the record when the retried
- * instruction completes, once per resumed run. A request that neither yields
- * nor is that retry writes nothing.
- */
-bool
-CS2VM2_AwaitSpent(
-    struct CS2VM2_Thread const* thread,
-    enum CS2VM_HostRequestKind kind,
-    int id,
-    int id2);
-
-/* Say what the coming yield waits for (the host's yield path, before it
- * answers CS2VM_EXECNO_YIELD): the loop files it with the yield's site. */
-void
-CS2VM2_AwaitNote(
-    struct CS2VM2_Thread* thread,
-    enum CS2VM_HostRequestKind kind,
-    int id,
-    int id2);
-
 void
 CS2VM2_Run(struct CS2VM2* vm);
 
@@ -625,55 +523,6 @@ int
 CS2VM2_PopStr(
     struct CS2VM2_Thread* thread,
     struct CS2VM2_Str** operand);
-
-/*
- * The pops of an implementation that may yield (struct CS2VM2_Took): each
- * counts itself, so the yield can put it back. A pop that failed took nothing.
- */
-static inline int
-CS2VM2_TakeInt(
-    struct CS2VM2_Thread* thread,
-    struct CS2VM2_Took* took,
-    int* operand)
-{
-    int const result = CS2VM2_PopInt(thread, operand);
-    took->ints += result == CS2VM_EXECNO_OK;
-    return result;
-}
-
-static inline int
-CS2VM2_TakeLong(
-    struct CS2VM2_Thread* thread,
-    struct CS2VM2_Took* took,
-    int64_t* operand)
-{
-    int const result = CS2VM2_PopLong(thread, operand);
-    took->longs += result == CS2VM_EXECNO_OK;
-    return result;
-}
-
-static inline int
-CS2VM2_TakeStr(
-    struct CS2VM2_Thread* thread,
-    struct CS2VM2_Took* took,
-    struct CS2VM2_Str** operand)
-{
-    int const result = CS2VM2_PopStr(thread, operand);
-    took->strs += result == CS2VM_EXECNO_OK;
-    return result;
-}
-
-/* Put back what `took` counts, before answering CS2VM_EXECNO_YIELD. The
- * values are still on the stacks: nothing may have been pushed since. */
-static inline void
-CS2VM2_YieldRestore(
-    struct CS2VM2_Thread* thread,
-    struct CS2VM2_Took took)
-{
-    thread->ints_stack_top += took.ints;
-    thread->strs_stack_top += took.strs;
-    thread->longs_stack_top += took.longs;
-}
 
 /*
  * Push a string the thread's pool allocated (CS2VM2_StrDup / _StrFmt / _StrAlloc
@@ -774,9 +623,6 @@ CS2VM2_RunScript(struct CS2VM2_Thread* thread);
 void
 CS2VM2_ResetRuntime(struct CS2VM2_Thread* thread);
 
-void
-CS2VM2_ClearYieldHalt(struct CS2VM2_Thread* thread);
-
 /**
  * A new int array holding a copy of `values[0..count)`, for a host op that
  * answers with an array (ENUM_GETINPUTS). Push it with CS2VM2_PushArray. NULL
@@ -829,11 +675,7 @@ CS2VM2_ThreadStart(
     struct CS2VM2_Thread* thread,
     struct CS2VM2_Script* script);
 
-enum CS2VM2_ThreadStatus
-CS2VM2_ThreadResume(
-    struct CS2VM2_Thread* thread,
-    struct CS2VM2_ThreadError* err_out);
-
+/** Run the started script to its end. */
 enum CS2VM2_ThreadStatus
 CS2VM2_ThreadRun(
     struct CS2VM2_Thread* thread,

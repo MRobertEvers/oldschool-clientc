@@ -24,19 +24,12 @@
 /*
  * The subject, carried by its script.
  *
- * RS_CS2_RunScript does not run a script -- it queues one, because a script
- * may have to be read off disk first. So writing the active-subject register
- * beside the queue call is writing it for whichever npc happens to be last:
- * one region load queues twenty-six copies of the global npc-add script, they
- * all run during the same settle, and every one of them sees npc twenty-six.
- * Measured before the fix: all twenty-six npcs shared one overlay pair,
- * indices 0 and 1.
- *
- * So the write is the script's own: the script task carries a copy of its
- * subject and writes the register at its first step
- * (RS_CS2_RunScriptAsSubject, Task_CS2Run_SetSubject). It was a one-shot task
- * of its own queued in front of the script, which no cancel or query could
- * find and which relied on the queue's order to stay in front.
+ * RS_CS2_RunScript does not run a script -- it raises one, to run in its turn.
+ * So writing the active-subject register beside the call is writing it for
+ * whichever npc happens to be last: one region load raises twenty-six copies of
+ * the global npc-add script, and every one of them would see npc twenty-six.
+ * The raised script carries a copy of its subject instead, and the register is
+ * written when it starts (RS_CS2_RunScriptAsSubject).
  */
 
 /* Private to this unit, declared up front so definition order is free. */

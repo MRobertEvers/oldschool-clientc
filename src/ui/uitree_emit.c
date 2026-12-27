@@ -3304,7 +3304,7 @@ emit_walk_node(
     /* Sweep 0 draws the container's own children, sweep 1 the InterfaceParent
      * mounts — reference widgets-gl renders mounted interface roots LAST, on top
      * of the container's own children. Mounts are ordinary children here
-     * (task_cs2_run reparents the pack root under the container) and
+     * (the mount reparents the pack root under the container) and
      * link_under_parent appends, so without this they only stay on top until the
      * container gains another child. */
     int const has_mounts = UITree_ContainerHasMounts(tree, UITree_CompComponentId(tree, c));

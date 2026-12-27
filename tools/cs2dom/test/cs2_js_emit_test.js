@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 
 import { emitScript, scriptFunctionName, Cs2EmitError } from '../src/cs2_js_emit.js';
 import { HOST_SURFACE } from '../src/generated/cs2_host_surface.js';
-import { PARK_CLASS_BY_OPCODE, HOST_PARK } from '../src/generated/cs2_host_park.js';
+import { PARK_CLASS_BY_OPCODE, HOST_PARK } from '../src/cs2_host_park.js';
 import * as K from '../src/cs2_intrinsics.js';
 
 const tests = [];

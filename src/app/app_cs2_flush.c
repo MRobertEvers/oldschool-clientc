@@ -37,25 +37,11 @@ app_dispatch_clientscript(
      * reads a tick only once the scripts the tick sent have run, as a
      * scriptrun bot -- whose scripts run inline on the packet -- does. Under
      * plugins=none there is no driver and no ring, so nothing to count in. */
-    if( !app->drive_events )
-    {
-        RS_CS2_RunScriptLong(
-            &app->host,
-            request->script_id,
-            request->intv,
-            request->argc,
-            request->str_mask,
-            strp,
-            str_count,
-            request->long_mask,
-            request->longv);
-        return;
-    }
-    app->drive_events->cs2_pending_cycle =
-        (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial);
-    RS_CS2_RunScriptJoined(
+    if( app->drive_events )
+        app->drive_events->cs2_pending_cycle = (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial);
+    RS_CS2_RunScriptLong(
         &app->host,
-        &app->drive_events->cs2_pending,
+        app->drive_events ? &app->drive_events->cs2_pending : NULL,
         request->script_id,
         request->intv,
         request->argc,
@@ -802,18 +788,16 @@ app_settle_cs2_frame(struct App* app)
 #define APP_SETTLE_ROUNDS_WARN 64
 #define APP_SETTLE_ROUNDS_MAX 256
 
-/* The round's number and the first tasks it left on the main queue: a loop
- * shows as the same names over and over. */
+/* The round's number and the first scripts it raised: a loop shows as the same
+ * ones over and over. */
 static void
 app_settle_round_report(
     struct App const* app,
     int round)
 {
-    struct ToriRS_Task const* task = app->packet_runner.queue->head;
-
-    TORIRS_ERR("cs2 settle: round %d has posted more scripts:", round);
-    for( int i = 0; task && i < 4; i++, task = task->next )
-        TORIRS_ERR(" %s", task->name);
+    TORIRS_ERR("cs2 settle: round %d has raised more scripts:", round);
+    for( int i = 0; i < RS_CS2_RaisedCount(&app->host) && i < 4; i++ )
+        TORIRS_ERR(" %s:%d", RS_CS2_RaisedName(&app->host, i), RS_CS2_RaisedScript(&app->host, i));
     TORIRS_ERR("\n");
 }
 
@@ -824,7 +808,7 @@ app_settle_cs2_frame_body(
 {
     for( int round = 1;; round++ )
     {
-        enum TaskRunnerStat stat = App_DrainMain(app, 0);
+        enum TaskRunnerStat stat = App_DrainMain(app);
 
         *moved |= app->packet_runner.progressed;
         if( stat != TASK_RUNNER_IDLE )
@@ -842,7 +826,7 @@ app_settle_cs2_frame_body(
             app_settle_round_report(app, round);
         if( round >= APP_SETTLE_ROUNDS_MAX )
         {
-            TORIRS_ERR("cs2 settle: %d rounds and still posting: the scripts above post each other\n", round);
+            TORIRS_ERR("cs2 settle: %d rounds and still raising: the scripts above raise each other\n", round);
             abort();
         }
     }

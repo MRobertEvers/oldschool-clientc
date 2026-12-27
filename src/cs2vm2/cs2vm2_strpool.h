@@ -59,7 +59,7 @@ struct CS2VM2_StrPool
 };
 
 /* Prepare a pool whose memory is uninitialised (does not read the old state, so
- * it is safe on a freshly malloc'd VM — see the comment on Task_CS2Run.vm). */
+ * it is safe on a freshly malloc'd VM). */
 void
 CS2VM2_StrPool_Init(struct CS2VM2_StrPool* pool);
 

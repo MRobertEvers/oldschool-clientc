@@ -68,7 +68,7 @@ CreateTask_GroupMount(
 
 /*
  * Put interface group `group` into the host's tree NOW, for a client script's
- * op that names one of its components (never a wait: task_cs2_run.c).
+ * op that names one of its components (never a wait: game/cs2_call.h).
  *
  * The reference has no mount: the first time any component of a group is
  * named, class340.method7901 decodes the whole group synchronously from the

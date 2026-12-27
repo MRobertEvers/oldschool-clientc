@@ -344,7 +344,7 @@ App_BootWait(struct App* app)
         enum TaskRunnerStat deferred_stat = TASK_RUNNER_IDLE;
         BootPumpStats_NoteBootSteps(&app->pump_stats, 2);
         parallel_stat = TaskRunner_Step(&app->frame_runner);
-        main_stat = TaskRunner_Step(&app->packet_runner);
+        main_stat = App_MainStep(app);
         /* The deferred queue: a local world load gathers there and is built
          * where the frame would build it (app_world_local_load_poll), and the
          * boot's detached work (continuations, saves) runs there. With no
@@ -1185,8 +1185,7 @@ Task_AppBoot_Run(
             if( ToriRSPreviewState_OutcomeStatMask(&app->boot.preview) & ((uint32_t)1u << stat_id) )
                 stat_ids[stat_count++] = stat_id;
         }
-        PT_TASK_AWAITSELF_IF(
-            CreateTask_CS2StatTransmitDispatchSet(&app->host, stat_ids, stat_count));
+        RS_CS2_TransmitPass(&app->host, RS_CS2_TRANSMIT_STAT, 0, stat_ids, stat_count);
         UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
     }
     TORIRS_LOG(
@@ -1899,7 +1898,7 @@ Task_OpenSubRefresh_Run(
     if( self->move_from_uid >= 0 )
     {
         app_move_sub_relink(app, self);
-        PT_TASK_AWAITSELF_IF(CreateTask_CS2SubChangeDispatch(&app->host));
+        RS_CS2_CallSubChangeHooks(&app->host);
     }
     else if( self->interface_id > 0 )
     {
@@ -1953,7 +1952,7 @@ Task_OpenSubRefresh_Run(
          * strip or whatever replaced it. Opening the bank hid the tabs and
          * closing it left them hidden, so the sidebar came back blank.
          */
-        PT_TASK_AWAITSELF_IF(CreateTask_CS2SubChangeDispatch(&app->host));
+        RS_CS2_CallSubChangeHooks(&app->host);
     }
     App_RefreshAfterTreeMutation(app);
     /* DRIVE_STAMP: sub_mounted -- a=target_uid b=interface_id c=type.

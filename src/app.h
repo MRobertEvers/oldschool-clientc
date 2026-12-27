@@ -575,8 +575,7 @@ struct App
      *      (RENDER). A withheld frame still runs its logic ticks, whatever
      *      kind of task the parked head is: nothing on the main queue pauses
      *      them (each holds its hooks back while the queue has work,
-     *      app_logic_tick), and a timer fire is not posted again while the
-     *      component's last one is still queued (RS_CS2_DispatchTimer). A
+     *      app_logic_tick). A
      *      task on the parallel queue, or a job
      *      on the background queue, never withholds a frame however long it
      *      waits. Every reason App_RunOnce returns no commit is named and
@@ -585,10 +584,10 @@ struct App
      *   2. THE MAIN QUEUE (packet_runner) is the main thread: strict FIFO,
      *      only its head runs. EVERYTHING the client must finish before it
      *      draws or goes on starts here (TaskRunner_Post): a packet, the
-     *      boot, a follow-up a packet queues, and every client script, hook,
-     *      timer fire and transmit handler (game/rs_cs2_dispatch.c posts them,
-     *      no caller names a queue) -- so a script raised behind a packet
-     *      that waits on a read waits behind it. Every phase that needs that
+     *      boot, a follow-up a packet queues. A client script (a hook, a
+     *      timer fire, a transmit handler) is a call that has its turn there
+     *      (game/cs2_call.h): one raised behind a packet that waits on a read
+     *      waits behind it. Every phase that needs that
      *      work done drains it through ONE function, App_DrainMain (the
      *      packet pump, which alone decides when to pop the next packet; the
      *      script settle, which then pumps transmits, resolves layout and
@@ -663,8 +662,7 @@ struct App
      *      background queue is time-sliced: on any other queue a task that
      *      asks whether the slice is over is told no (ToriRS_Slice::sliced,
      *      set in one place, TaskRunner_StepUntil), so no task there can
-     *      stop for a slice, and the main queue's paced pass stops between
-     *      tasks and says so as PACED, never SPENT.
+     *      stop for a slice.
      *   7. BETWEEN FRAMES a native loop waits by what is queued
      *      (ToriRS_Pacer_LoopWait, pacer.h): it never sleeps through work
      *      that can run now (a parked task a fire made ready included), and
@@ -696,8 +694,8 @@ struct App
      */
     struct TaskRunner frame_runner;
     /** The packet queue (the MAIN queue): per-packet exec tasks, interface
-     * slot mounts, the boot, and every client script, hook, timer fire and
-     * transmit handler (host.main_queue points here). Own queue + io slots,
+     * slot mounts and the boot. The client scripts have their turn between
+     * them (App_MainStep; host.main_queue points here). Own queue + io slots,
      * SHARED px with `frame_runner`. Head-only execution makes it a strict
      * FIFO — packet application order and script order are preserved across
      * IO yields, and a mount or script posted by a packet runs before the
@@ -714,9 +712,7 @@ struct App
      * pauses the logic ticks themselves, whatever kind of task the head is
      * -- a packet, a mount, the boot or a client script -- and whatever is
      * queued behind it: the cycle clock, the movers and the packet pump keep
-     * their 50 Hz under a parked head. A timer pass that does run while a
-     * fire it posted is still queued posts no second fire for that
-     * component (RS_CS2_DispatchTimer). */
+     * their 50 Hz under a parked head. */
     struct TaskRunner packet_runner;
     /**
      * The background queue, the DEFERRED queue (ToriRS_TaskQueue::deferred):
@@ -3975,8 +3971,8 @@ App_QueueContractTraceLine(
  * THE MAIN QUEUE'S DRAIN -- the one way it is run (the packet pump, the
  * script settle, the boot; the cs2 harness): step it until it is empty
  * (IDLE), its head asks for a frame (RENDER, or a frame it asked for is still
- * owed), its head waits on its own read (WAITING), or `deadline_us` passes
- * (PACED; 0 is none). While its head is parked on awaited work -- a join, a
+ * owed), or its head waits on its own read (WAITING). The client scripts run
+ * here too, each in its turn among the tasks (App_MainStep). While its head is parked on awaited work -- a join, a
  * count, a trigger the parallel queue's loads fire -- the parallel queue is
  * stepped a pass at a time so that work can land, and the main queue again,
  * for as long as a pass moves anything. Pops no packet (when to pop one is
@@ -3985,9 +3981,12 @@ App_QueueContractTraceLine(
  * says whether either queue ran anything.
  */
 enum TaskRunnerStat
-App_DrainMain(
-    struct App* app,
-    uint64_t deadline_us);
+App_DrainMain(struct App* app);
+
+/** One step of it: the client scripts raised ahead of the head, then the head.
+ *  For a harness that steps the queues itself (App_BootWait). */
+enum TaskRunnerStat
+App_MainStep(struct App* app);
 
 /**
  * One pump: the main queue while the client boots, a pending client

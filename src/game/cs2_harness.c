@@ -360,12 +360,8 @@ CS2Harness_Run(
             str_mask,
             item->str_arg_count > 0 ? str_args : NULL,
             item->str_arg_count);
-        /* RS_CS2_RunScript queues rather than runs: a script has to be read
-         * out of the cache first, and the whole client is protothreaded around
-         * that IO. Ending the capture straight after the call therefore records
-         * nothing at all — which is exactly what the first run of this harness
-         * produced, 46 artifacts with zero instructions each. Drain the main
-         * queue so the script has actually executed before the trace is taken. */
+        /* RS_CS2_RunScript raises the script, which runs in its turn: drain the
+         * main queue so that it has run before the trace is taken. */
         drain(drain_user);
         int steps = CS2VM2_TraceCaptureEnd();
 

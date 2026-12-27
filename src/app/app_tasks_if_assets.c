@@ -1034,7 +1034,7 @@ app_sprite_fill_continuation(
  * A node that names a font which is not resident keeps the font's id (a scene
  * font id IS the cache font id) and draws nothing for its text until the
  * scene has that font: cc_settextfont and a group a script mounted inline
- * never wait for one (task_cs2_run.c). This task waits instead: the load is
+ * never wait for one (game/cs2_call.h). This task waits instead: the load is
  * the assets table's (ASSET_CONFIG_FONT: the metrics and their glyph
  * sprites), then UITreeSceneBridge_EnsureFont uploads it and every node that
  * names it draws. One per font. A load that came back without it ends it --

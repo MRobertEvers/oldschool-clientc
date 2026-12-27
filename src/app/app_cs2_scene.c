@@ -203,10 +203,10 @@ app_cs2_set_active_player(
 }
 
 /*
- * Queue `script_id` to run ABOUT tile `coord`: the tile (`_6950`) travels
+ * Raise `script_id` to run ABOUT tile `coord`: the tile (`_6950`) travels
  * with the script and is set when it runs (RS_CS2_RunScriptAsSubject), not
- * when it is queued. The scripts run later, in queue order, so setting the
- * live register before each queue let every run of one pass read the LAST
+ * when it is raised. The scripts run later, in their order, so setting the
+ * live register before each raise let every run of one pass read the LAST
  * tile set: the ground-items labels of two new piles built against an old
  * tile and never appeared (taskq rebuild3, scripts 7226/7227).
  */

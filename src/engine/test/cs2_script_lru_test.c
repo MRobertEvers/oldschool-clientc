@@ -89,7 +89,8 @@ static struct CacheProviderVTable g_vtable = {
 /* The host: the first gosub parks the thread ("not ready"); later ones push
  * the callee from the provider. */
 static struct CacheProvider* g_provider;
-static int g_park;
+/* Set: the next gosub asks for ten other scripts before it answers. */
+static int g_flood;
 
 static int
 test_host_exec(
@@ -99,11 +100,9 @@ test_host_exec(
     struct CS2VM2_Script* callee;
 
     assert(request->kind == CS2VM_HOST_REQUEST_GOSUB_WITH_PARAMS);
-    if( g_park )
-    {
-        g_park = 0;
-        return CS2VM_EXECNO_YIELD;
-    }
+    for( int id = 2000; g_flood && id < 2010; id++ )
+        (void)CacheProvider_ClientScriptGet(g_provider, id);
+    g_flood = 0;
     callee = CacheProvider_ClientScriptGet(g_provider, request->u.GOSUB_WITH_PARAMS.script_id);
     assert(callee);
     return CS2VM2_PushCallScript(thread, callee);
@@ -175,17 +174,13 @@ main(void)
 
         CS2VM2_BindHost(vm, NULL, test_host_exec);
         CS2VM2_ThreadStart(t, caller);
-        g_park = 1;
+        g_flood = 1;
         status = CS2VM2_ThreadRun(t, &err);
-        CHECK(status == CS2VM2_THREAD_YIELDED, "the caller is parked mid-script");
-        for( int id = 2000; id < 2010; id++ )
-            (void)CacheProvider_ClientScriptGet(provider, id);
+        CHECK(status == CS2VM2_THREAD_DONE, "it runs on after ten scripts were decoded under it");
         CHECK(CacheProvider_ClientScriptPeek(provider, SCRIPT_CALLER) == caller,
-            "the parked caller is still kept, at the same address");
-        CHECK(CacheProvider_ClientScriptCount(provider) == 2 && CacheProvider_ClientScriptPeek(provider, 2009),
-            "the pinned caller and the newest fill the bound; the others went around it");
-        status = CS2VM2_ThreadResume(t, &err);
-        CHECK(status == CS2VM2_THREAD_DONE, "it resumes and finishes through its callee");
+            "the running caller was kept, at the same address");
+        CHECK(CacheProvider_ClientScriptCount(provider) == 2 && !CacheProvider_ClientScriptPeek(provider, 2009),
+            "it and its callee fill the bound; the ten went around it");
         CS2VM2_Release(vm);
         (void)CacheProvider_ClientScriptGet(provider, 3000);
         CHECK(CacheProvider_ClientScriptPeek(provider, SCRIPT_CALLER) == NULL,

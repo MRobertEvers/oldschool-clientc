@@ -4,8 +4,7 @@
 /*
  * A cache table held in memory whole, as its raw containers.
  *
- * WHY. A client script never waits on an asset (task_cs2_run.c, the yield
- * table): what it calls and what it reaches into must be answerable while it
+ * WHY. A client script never waits on an asset (game/cs2_call.h): what it calls and what it reaches into must be answerable while it
  * runs. The reference keeps two archives resident from its loading screen for
  * exactly that -- the clientscripts and the interfaces, loaded before it says
  * "Loaded interfaces" (deob Statics.java 38779-38783) -- and decodes a script

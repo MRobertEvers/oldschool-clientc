@@ -594,7 +594,7 @@ app_xpdrop_debug_tick(struct App* app)
     char line[768];
     int n = 0;
     int32_t listener_idx = UITree_FindByComponentId(app->tree, APP_XPDROP_COM(2));
-    struct RS_CS2StatTransmitHook const* hook = NULL;
+    struct RS_CS2TransmitHook const* hook = NULL;
 
     if( listener_idx < 0 )
         return; /* panel not mounted — nothing to say */

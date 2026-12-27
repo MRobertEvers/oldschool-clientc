@@ -11,11 +11,9 @@
  *      trips the runner's assert. SPENT anywhere but the background queue
  *      trips it too.
  *   1b. ONLY THE BACKGROUND QUEUE IS SLICED. A task that asks whether the
- *      slice is over is told no on the main queue, even inside a paced pass
- *      whose deadline is long gone (a blocking REBUILD's inline gather), and
- *      runs on; the paced pass itself stops between tasks and says PACED,
- *      never SPENT. Only the background queue's task stops. A deadline
- *      handed to the parallel queue trips the check.
+ *      slice is over is told no on the main queue (a blocking REBUILD's
+ *      inline gather) and runs on. Only the background queue's task stops. A
+ *      deadline handed to the main or the parallel queue trips the check.
  *   2. THE PARALLEL PUMP DRAINS. One pump (TaskRunner_PumpToStandstill)
  *      never returns while a task that is neither done nor parked (on its
  *      read, a trigger, a count, a cycle) remains -- however many plain
@@ -404,6 +402,9 @@ test_render_ends_the_main_queues_pass(void)
     CHECK(strcmp(runner.render.caption, "asking") == 0);
     /* The frame is shown before anything behind the asker runs. */
     CHECK(ended == 0);
+    /* One task a pass: the asker ends, then the one behind it. */
+    CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_PROGRESSED);
+    CHECK(ended == 0);
     CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_IDLE);
     CHECK(ended == 1);
     runner_free(&runner);
@@ -476,6 +477,18 @@ spent_on_parallel(void)
     (void)TaskRunner_StepUntil(&runner, clock.now_us + 1);
 }
 
+static void
+deadline_on_main(void)
+{
+    struct TaskRunner runner;
+    struct PlatformX_IO px = { 0 };
+    struct FakeClock clock = { 0 };
+
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_MAIN);
+    ToriRS_TaskQueue_Add(runner.queue, new_slicer(&clock));
+    (void)TaskRunner_StepUntil(&runner, clock.now_us + 1);
+}
+
 /* A task that stops itself for a slice on the main queue, by hand (what the
  * macro can no longer do there): the result check still catches it. */
 struct HandSpent
@@ -521,6 +534,7 @@ test_render_and_spent_elsewhere_trip_the_assert(void)
     CHECK(dies_by_abort(render_on_parallel));
     CHECK(dies_by_abort(render_on_background));
     CHECK(dies_by_abort(spent_on_parallel));
+    CHECK(dies_by_abort(deadline_on_main));
     CHECK(dies_by_abort(spent_on_main));
 }
 
@@ -548,25 +562,28 @@ test_only_the_background_queue_is_sliced(void)
     slice.sliced = 1;
     CHECK(ToriRS_SliceSpent(&slice) == 1);
 
-    /* The main queue in a paced pass whose deadline is already gone: the
-     * head (a gather asking between its stages) runs all six units and
-     * ends in one step; it never returns SPENT. */
+    /* The main queue: the head (a gather asking between its stages) runs all six
+     * units and ends in one step; it never returns SPENT. */
     clock.now_us = 0;
     runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_MAIN);
     units = new_units(&clock, 6, &ended);
     ToriRS_TaskQueue_Add(runner.queue, &units->task);
-    CHECK(TaskRunner_StepUntil(&runner, clock.now_us + 1) == TASK_RUNNER_IDLE);
+    CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_IDLE);
     CHECK(ended == 1);
     CHECK(clock.now_us == 6000);
-    /* The pace still stops the pass BETWEEN tasks, and calls it PACED: two
-     * tasks of three units, an expired deadline, one runs. */
+    /* One task a pass, numbered as posted: what was raised between two of them
+     * has its turn between them (TaskRunner_HeadNumber). */
     ended = 0;
     TaskRunner_Post(&runner, &new_units(&clock, 3, &ended)->task);
+    CHECK(TaskRunner_Posted(&runner) == 1);
     TaskRunner_Post(&runner, &new_units(&clock, 3, &ended)->task);
-    CHECK(TaskRunner_SettleFrameUntil(&runner, clock.now_us + 1) == TASK_RUNNER_PACED);
+    CHECK(TaskRunner_HeadNumber(&runner) == 1);
+    CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_PROGRESSED);
     CHECK(ended == 1);
-    CHECK(TaskRunner_SettleFrameUntil(&runner, 0) == TASK_RUNNER_IDLE);
+    CHECK(TaskRunner_HeadNumber(&runner) == 2);
+    CHECK(TaskRunner_SettleFrame(&runner) == TASK_RUNNER_IDLE);
     CHECK(ended == 2);
+    CHECK(TaskRunner_HeadNumber(&runner) == UINT64_MAX);
     runner_free(&runner);
 
     /* The parallel queue: drained, no deadline, and the same task runs to

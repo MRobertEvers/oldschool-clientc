@@ -60,8 +60,6 @@
 #include "cs2vm2/cs2vm2_script.h"
 #include "cs2vm2/cs2_opcode.h"
 #include "3rd/rscache/src/datatypes/clientscript.h"
-#include "engine/asset_load_task.h"
-#include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/uitree_anim.h"
 #include "engine/torirs_component_from_rscache.h"
@@ -78,7 +76,8 @@
 #include "game/rs_cs2_dispatch.h"
 #include "cfgstore/test/cfgstore_test_store.h"
 #include "game/rs_cs2_host.h"
-#include "game/task_cs2_run.h"
+#include "game/cs2_call.h"
+#include "game/cs2_transmit.h"
 #include "inv/inv_manager.h"
 #include "task_runner.h"
 #include "ui/uitree.h"
@@ -120,81 +119,7 @@ struct Fixture
     struct InvManager invs;
     struct RS_CS2Host host;
     struct TaskRunner runner;
-    /* What a script that stops for a load needs of its host, as the App
-     * gives it: the assets table (its config loader queues the cache's own
-     * load) and the parallel queue the script's wait task and that load go
-     * on. A case steps the queue by hand (fixture_step_assets). */
-    struct Assets* assets;
-    struct ToriRS_TaskQueue* asset_queue;
 };
-
-/* No value op waits any more (the CS2 config store answers them), so the
- * cases that need a callback stopped mid-run stop it the one way left: a
- * model set on a host with no continuation hook (this one has none), which
- * waits for the model (task_cs2_run.c, the VISUAL fallback). The test ends
- * the model's load by hand. */
-static bool
-fixture_config_resident(
-    void* data,
-    struct AssetKey key)
-{
-    (void)data;
-    assert(key.kind == ASSET_KIND_MODEL);
-    return false;
-}
-
-static enum AssetStart
-fixture_config_start(
-    void* data,
-    struct Assets* assets,
-    struct AssetKey key)
-{
-    (void)data;
-    (void)assets;
-    (void)key;
-    return ASSET_START_LOADING;
-}
-
-/* The model a stopped callback waits on ends its load without arriving: the
- * set leaves the widget as it was and the script goes on. */
-static void
-fixture_end_model_load(
-    struct Fixture* fx,
-    int model_id)
-{
-    Assets_Finished(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, model_id, 0), false);
-}
-
-/* A script run by hand, as the main queue's head would run it: a task learns
- * its queue when it is added (ToriRS_Task::queue), so one run outside any
- * queue is given the main queue's, which is how Task_Spawn finds where its
- * wait task goes (the main queue's children queue: the parallel queue). */
-static void
-run_as_main_queue_task(
-    struct ToriRS_Task* task,
-    struct ToriRS_TaskQueue* main_queue)
-{
-    assert(task);
-    assert(main_queue);
-    task->queue = main_queue;
-}
-
-/* One pass of the parallel queue by hand: every task that is not parked. */
-static void
-fixture_step_assets(
-    struct Fixture* fx,
-    struct ToriRS_IOBatch* io)
-{
-    struct ToriRS_Task* task = fx->asset_queue->head;
-
-    while( task )
-    {
-        struct ToriRS_Task* next = task->next;
-        if( !task->parked )
-            (void)ToriRS_TaskQueue_RunTask(fx->asset_queue, io, task);
-        task = next;
-    }
-}
 
 static void
 fixture_init(struct Fixture* fx)
@@ -212,32 +137,15 @@ fixture_init(struct Fixture* fx)
     RS_CS2Host_Init(&fx->host, fx->tree, provider, &fx->invs, NULL, NULL, NULL);
     RS_CS2Host_MakeTables(&fx->host);
 
-    /* The pump posts on the host's main queue and reads nothing else of it —
-     * it enqueues dispatch tasks, it does not run them. Leaving io/px NULL
-     * keeps this test off the platform layer entirely; TaskRunner_Step is
-     * never called. */
+    /* A raised script takes its place among the main queue's tasks; there are
+     * none here, and leaving io/px NULL keeps this test off the platform. */
     fx->runner.queue = ToriRS_TaskQueue_New();
     fx->host.main_queue = &fx->runner;
-
-    struct AssetLoader loader = { .start = fixture_config_start,
-                                  .resident = fixture_config_resident, .data = fx };
-    fx->asset_queue = ToriRS_TaskQueue_New();
-    CacheProvider_SetAssetQueue(provider, fx->asset_queue);
-    /* As App_Init: the main queue's awaited children go on the parallel queue. */
-    /* One runner, one trigger state. */
-    ToriRS_TaskQueue_SetTriggers(fx->runner.queue, ToriRS_TaskQueue_Triggers(fx->asset_queue));
-    ToriRS_TaskQueue_SetChildren(fx->runner.queue, fx->asset_queue);
-    fx->assets = Assets_New(ToriRS_TaskQueue_Triggers(fx->asset_queue));
-    Assets_SetLoader(fx->assets, ASSET_KIND_MODEL, &loader);
-    fx->host.assets = fx->assets;
 }
 
 static void
 fixture_free(struct Fixture* fx)
 {
-    Assets_Close(fx->assets);
-    ToriRS_TaskQueue_Free(fx->asset_queue);
-    Assets_Free(fx->assets);
     ToriRS_TaskQueue_Free(fx->runner.queue);
     RS_CS2Host_Free(&fx->host);
     InvManager_Free(&fx->invs);
@@ -245,37 +153,22 @@ fixture_free(struct Fixture* fx)
     dat2_buildcache_free(fx->bc);
 }
 
-/* Drop everything the pump queued, so the next case starts from an empty
- * queue and its own count is meaningful. */
+/* Drop everything the pump raised, so the next case's count is its own. */
 static void
-fixture_drain_queue(struct Fixture* fx)
+fixture_drop_raised(struct Fixture* fx)
 {
-    ToriRS_TaskQueue_Free(fx->runner.queue);
-    fx->runner.queue = ToriRS_TaskQueue_New();
+    RS_CS2_RaisedFree(&fx->host);
 }
 
 static int
-queued_count(struct Fixture const* fx)
-{
-    struct ToriRS_Task const* t;
-    int n = 0;
-    for( t = fx->runner.queue->head; t; t = t->next )
-        n++;
-    return n;
-}
-
-static int
-queued_named_count(
+raised_named_count(
     struct Fixture const* fx,
     char const* name)
 {
-    struct ToriRS_Task const* t;
     int n = 0;
-    for( t = fx->runner.queue->head; t; t = t->next )
-    {
-        if( strcmp(t->name, name) == 0 )
-            n++;
-    }
+
+    for( int i = 0; i < RS_CS2_RaisedCount(&fx->host); i++ )
+        n += strcmp(RS_CS2_RaisedName(&fx->host, i), name) == 0;
     return n;
 }
 
@@ -322,7 +215,7 @@ test_quiet_tick(void)
 
     CHECK(RS_CS2_TransmitsPending(&fx.host) == 0, "a quiet host reports no pending transmits");
     RS_CS2_PumpTransmits(&fx.host);
-    CHECK(queued_count(&fx) == 0, "and the pump queues no tasks, got %d", queued_count(&fx));
+    CHECK(RS_CS2_RaisedCount(&fx.host) == 0, "and the pump queues no tasks, got %d", RS_CS2_RaisedCount(&fx.host));
 
     fixture_free(&fx);
 }
@@ -639,6 +532,14 @@ static struct FlagCase const g_flag_cases[] = {
 static void
 test_each_flag_alone(void)
 {
+    static enum UITreeHookKind const unlisted[] = {
+        UITREE_HOOK_ON_MISC_TRANSMIT,          UITREE_HOOK_ON_FRIEND_TRANSMIT,
+        UITREE_HOOK_ON_CHAT_TRANSMIT,          UITREE_HOOK_ON_CLAN_TRANSMIT,
+        UITREE_HOOK_ON_STOCK_TRANSMIT,         UITREE_HOOK_ON_ACTIVE_OFFERS_TRANSMIT,
+        UITREE_HOOK_ON_CLAN_SETTINGS_TRANSMIT, UITREE_HOOK_ON_CLAN_CHANNEL_TRANSMIT,
+    };
+    struct UITreeNodeSpec spec = { .type = UIELEM_RS_LAYER, .component_id = 0x150000 };
+    int32_t node;
     size_t i;
 
     printf("pump: each dirty flag, set ALONE, opens the guard and is consumed\n");
@@ -649,8 +550,12 @@ test_each_flag_alone(void)
         struct Fixture fx;
 
         fixture_init(&fx);
+        /* One widget that listens on every channel without a list: each of
+         * those flags raises its hook, and only its hook. */
+        node = UITree_Push(fx.tree, -1, &spec);
+        for( size_t h = 0; h < sizeof(unlisted) / sizeof(unlisted[0]); h++ )
+            UITree_HookWriteAt(fx.tree, node, unlisted[h], 900 + (int)h, NULL, 0, 0, NULL, 0);
         host_quiesce(&fx.host);
-        fixture_drain_queue(&fx);
 
         c->set(&fx.host);
 
@@ -672,11 +577,11 @@ test_each_flag_alone(void)
             "%s alone leaves the host quiet afterwards",
             c->name);
         CHECK(
-            queued_count(&fx) == (i == 0 ? 3 : 1),
+            RS_CS2_RaisedCount(&fx.host) == (i == 0 ? 3 : 1),
             "%s alone queues only its dispatch%s, got %d",
             c->name,
             i == 0 ? "es (inv + var + stat on unhide)" : "",
-            queued_count(&fx));
+            RS_CS2_RaisedCount(&fx.host));
 
         fixture_free(&fx);
     }
@@ -687,13 +592,12 @@ test_widgets_loaded_queues_stat_unhide(void)
 {
     struct Fixture fx;
     struct UITreeNodeSpec spec = { 0 };
-    struct ToriRS_IOBatch* io;
     int32_t listener;
 
     printf("pump: reopening the XP tracker resumes a stat update received while hidden\n");
     fixture_init(&fx);
     host_quiesce(&fx.host);
-    fixture_drain_queue(&fx);
+    fixture_drop_raised(&fx);
 
     spec.type = UIELEM_RS_LAYER;
     spec.component_id = (728 << 16) | 3;
@@ -713,11 +617,7 @@ test_widgets_loaded_queues_stat_unhide(void)
 
     RS_CS2Host_NotifyStatChanged(&fx.host, 0);
     RS_CS2_PumpTransmits(&fx.host);
-    io = ToriRS_IOBatch_New();
-    CHECK(
-        ToriRS_TaskQueue_Run(fx.runner.queue, io) == TORIRS_ASYNCIO_STAT_DONE,
-        "the hidden stat dispatch drains without running its clientscript");
-    ToriRS_IOBatch_Free(io);
+    CHECK(RS_CS2_RunRaised(&fx.host, UINT64_MAX) == 1, "the stat pass runs and finds its listener hidden");
     CHECK(
         fx.host.stat_transmit_hooks[0].pending_unhide == 1,
         "the hidden skill update remains pending");
@@ -727,7 +627,7 @@ test_widgets_loaded_queues_stat_unhide(void)
     RS_CS2_PumpTransmits(&fx.host);
 
     CHECK(
-        queued_named_count(&fx, "CS2StatTransmitUnhideDispatch") == 1,
+        raised_named_count(&fx, "CS2StatTransmitUnhidePass") == 1,
         "widgets-loaded queues the stat unhide dispatch");
     fixture_free(&fx);
 }
@@ -746,7 +646,7 @@ test_stat_notify_reaches_a_dispatch(void)
 
     fixture_init(&fx);
     host_quiesce(&fx.host);
-    fixture_drain_queue(&fx);
+    fixture_drop_raised(&fx);
 
     /* Driven through the notify the packet layer actually calls
      * (rs_gameproto_exec.c calls this on every valid UPDATE_STAT) rather than
@@ -762,20 +662,20 @@ test_stat_notify_reaches_a_dispatch(void)
 
     RS_CS2_PumpTransmits(&fx.host);
 
-    CHECK(queued_count(&fx) == 1, "the pump queues one dispatch, got %d tasks", queued_count(&fx));
+    CHECK(RS_CS2_RaisedCount(&fx.host) == 1, "the pump queues one dispatch, got %d tasks", RS_CS2_RaisedCount(&fx.host));
     CHECK(
-        queued_named_count(&fx, "CS2StatTransmitDispatch") == 1,
+        raised_named_count(&fx, "CS2StatTransmitPass") == 1,
         "the queued task is the stat dispatch");
     CHECK(
-        queued_named_count(&fx, "CS2VarTransmitDispatch") == 0,
+        raised_named_count(&fx, "CS2VarTransmitPass") == 0,
         "a stat-only XP update does not fan out through every var hook");
     CHECK(fx.host.stat_transmit_dirty == 0, "and consumes the flag rather than accumulating it");
 
     /* A second, immediately following quiet tick must not re-dispatch: that is
      * what tells the two halves (guard key, clear-down entry) apart. */
-    fixture_drain_queue(&fx);
+    fixture_drop_raised(&fx);
     RS_CS2_PumpTransmits(&fx.host);
-    CHECK(queued_count(&fx) == 0, "the next quiet tick queues nothing, got %d", queued_count(&fx));
+    CHECK(RS_CS2_RaisedCount(&fx.host) == 0, "the next quiet tick queues nothing, got %d", RS_CS2_RaisedCount(&fx.host));
 
     fixture_free(&fx);
 }
@@ -997,7 +897,7 @@ static void
 test_var_trigger_ids_are_not_reinterpreted_as_varbits(void)
 {
     static int const triggers[1] = { 1055 };
-    struct RS_CS2VarTransmitHook hook;
+    struct RS_CS2TransmitHook hook;
     int changed = 1105;
 
     printf("pump: var trigger ids remain varps when their number also names a varbit\n");
@@ -1016,7 +916,7 @@ test_var_trigger_ids_are_not_reinterpreted_as_varbits(void)
 }
 
 /* The var-transmit hook registered by IF_SETONVARTRANSMIT for `component_id`. */
-static struct RS_CS2VarTransmitHook const*
+static struct RS_CS2TransmitHook const*
 register_var_hook(
     struct Fixture* fx,
     struct CS2VM2_Thread* thread,
@@ -1052,8 +952,8 @@ test_long_trigger_list_is_kept_whole(void)
     int triggers[COUNT];
     int changed;
     int lists_before;
-    struct RS_CS2VarTransmitHook const* hook;
-    struct RS_CS2VarTransmitHook const* twin;
+    struct RS_CS2TransmitHook const* hook;
+    struct RS_CS2TransmitHook const* twin;
 
     printf("pump: a var-transmit trigger list longer than 32 is kept whole\n");
     fixture_init(&fx);
@@ -1154,7 +1054,7 @@ test_listener_reads_the_changes_since_its_own_look(void)
         "containers go by the same rule: another container is not this listener's");
 }
 
-/* Execute a real cooperative CS2 task after queue-time identity changes. */
+/* A script called now, and one raised whose widget's identity changes before its turn. */
 static void
 test_queued_callback_identity(void)
 {
@@ -1171,19 +1071,17 @@ test_queued_callback_identity(void)
     struct CS2VM2_Script script = {.script_id=99999, .op_count=3, .opcodes=opcodes,
         .int_operands=operands, .string_operands=strings, .int_stack_depth=1};
     CS2VM2_ScriptPrepare(&script); /* what a loader does */
-    struct ToriRS_Task* live = CreateTask_CS2RunScript(&fx.host, &script, id, id, NULL, 0);
-    live->vtable->run(live, NULL);
+    struct RS_CS2Call call = RS_CS2_CallMake(script.script_id, id);
+    call.script = &script;
+    RS_CS2_Call(&fx.host, &call);
     CHECK(UITree_CompColour(fx.tree, source) == 0x123456, "live CS2 callback writes native color");
-    live->vtable->free(live);
-    CS2VM2_ScriptPrepare(&script); /* what a loader does */
-    struct ToriRS_Task* queued = CreateTask_CS2RunScript(&fx.host, &script, id, id, NULL, 0);
+    RS_CS2_Raise(&fx.host, &call, NULL);
     UITree_CcDelete(fx.tree, source);
     fx.tree->next_dynamic_uid = (uint16_t)(id & 0xffff);
     int replacement = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
     CHECK(UITree_CompComponentId(fx.tree, replacement) == id, "callback fixture reuses native ID");
-    queued->vtable->run(queued, NULL);
-    CHECK(UITree_CompColour(fx.tree, replacement) == 0, "queued CS2 callback cannot write recycled native ID");
-    queued->vtable->free(queued);
+    CHECK(RS_CS2_RunRaised(&fx.host, UINT64_MAX) == 1, "the raised callback has its turn");
+    CHECK(UITree_CompColour(fx.tree, replacement) == 0, "raised CS2 callback cannot write recycled native ID");
     uint16_t global_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
                             CS2_OP_IF_SETCOLOUR, CS2_OP_RETURN};
     int global_operands[] = {0xabcdef, id, 0, 0};
@@ -1192,11 +1090,11 @@ test_queued_callback_identity(void)
         .opcodes=global_ops, .int_operands=global_operands,
         .string_operands=global_strings, .int_stack_depth=2};
     CS2VM2_ScriptPrepare(&global_script); /* what a loader does */
-    struct ToriRS_Task* global = CreateTask_CS2RunScript(&fx.host, &global_script, -1, -1, NULL, 0);
-    global->vtable->run(global, NULL);
+    call = RS_CS2_CallMake(global_script.script_id, -1);
+    call.script = &global_script;
+    RS_CS2_Call(&fx.host, &call);
     CHECK(UITree_CompColour(fx.tree, replacement) == 0xabcdef,
           "unbound native script can explicitly address current component");
-    global->vtable->free(global);
     fixture_free(&fx);
 }
 
@@ -1235,48 +1133,34 @@ test_transmit_registry_identity(void)
     REGISTER(STAT);
     UITree_HookWriteAt(fx.tree, source, UITREE_HOOK_ON_MISC_TRANSMIT,
                   script.script_id, NULL, 0, 0, NULL, 0);
-    UITree_HookWriteAt(fx.tree, source, UITREE_HOOK_ON_SUB_CHANGE,
-                  script.script_id, NULL, 0, 0, NULL, 0);
-    struct ToriRS_Task* snapshots[] = {CreateTask_CS2SubChangeDispatch(&fx.host),
-                                      CreateTask_CS2MiscTransmitDispatch(&fx.host)};
+    UITree_ApplyRuntimeHook(fx.tree, id, UITREE_HOOK_ON_SUB_CHANGE, script.script_id, NULL, 0, 0, NULL, 0);
+    RS_CS2_CallSubChangeHooks(&fx.host);
+    CHECK(UITree_CompColour(fx.tree, source) == 0x654321, "a live widget's onSubChange runs");
+    RS_CS2_RaiseTreeHooks(&fx.host, UITREE_HOOK_ON_MISC_TRANSMIT, 1);
+    CHECK(RS_CS2_RaisedCount(&fx.host) == 1, "the misc listener is raised");
     UITree_CcDelete(fx.tree, source);
     fx.tree->next_dynamic_uid = (uint16_t)(id & 0xffff);
     int replacement = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
-    for( int i = 0; i < 2; ++i )
-    {
-        UITree_SetColourAt(fx.tree, replacement, 0);
-        io->task = snapshots[i];
-        CHECK(task_run(snapshots[i], io) == PT_ENDED, "stale snapshot dispatch %d drains", i);
-        CHECK(UITree_CompColour(fx.tree, replacement) == 0, "snapshot callback %d cannot reach replacement", i);
-        task_free(snapshots[i]);
-    }
-    struct ToriRS_Task* tasks[] = {
-        CreateTask_CS2InvTransmitDispatch(&fx.host, -1),
-        CreateTask_CS2VarTransmitDispatch(&fx.host, -1),
-        CreateTask_CS2StatTransmitDispatchSet(&fx.host, NULL, 0)
-    };
+    CHECK(RS_CS2_RunRaised(&fx.host, UINT64_MAX) == 1, "and has its turn");
+    CHECK(UITree_CompColour(fx.tree, replacement) == 0, "it cannot reach the widget that took its id");
+    RS_CS2_CallSubChangeHooks(&fx.host);
+    CHECK(UITree_CompColour(fx.tree, replacement) == 0, "nor can the dead widget's onSubChange");
+    static enum RS_CS2TransmitChannel const channels[] = { RS_CS2_TRANSMIT_INV, RS_CS2_TRANSMIT_VAR,
+                                                           RS_CS2_TRANSMIT_STAT };
     for( int i = 0; i < 3; ++i )
     {
-        io->task = tasks[i];
-        CHECK(task_run(tasks[i], io) == PT_ENDED, "stale registry dispatch %d drains", i);
+        RS_CS2_TransmitPass(&fx.host, channels[i], 0, NULL, 0);
         CHECK(UITree_CompColour(fx.tree, replacement) == 0, "registry callback %d cannot reach replacement", i);
-        task_free(tasks[i]);
     }
     REGISTER(INV);
     REGISTER(VAR);
     REGISTER(STAT);
-    tasks[0] = CreateTask_CS2InvTransmitDispatch(&fx.host, -1);
-    tasks[1] = CreateTask_CS2VarTransmitDispatch(&fx.host, -1);
-    tasks[2] = CreateTask_CS2StatTransmitDispatchSet(&fx.host, NULL, 0);
     for( int i = 0; i < 3; ++i )
     {
         UITree_SetColourAt(fx.tree, replacement, 0);
-        io->task = tasks[i];
-        CHECK(task_run(tasks[i], io) == PT_ENDED, "new registry dispatch %d drains", i);
+        RS_CS2_TransmitPass(&fx.host, channels[i], 0, NULL, 0);
         CHECK(UITree_CompColour(fx.tree, replacement) == 0x654321,
               "new registration %d gets initial update after ID reuse", i);
-        task_free(tasks[i]);
     }
     memset(&request, 0, sizeof(request));
     request.kind = CS2VM_HOST_REQUEST_CC_COPY;
@@ -1286,20 +1170,14 @@ test_transmit_registry_identity(void)
     CHECK(RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_OK, "native CC_COPY clones listener component");
     int copy = UITree_FindChildBySubid(fx.tree, parent, spec.component_id, 2);
     CHECK(copy >= 0, "copied listener exists");
-    tasks[0] = CreateTask_CS2InvTransmitDispatch(&fx.host, -1);
-    tasks[1] = CreateTask_CS2VarTransmitDispatch(&fx.host, -1);
-    tasks[2] = CreateTask_CS2StatTransmitDispatchSet(&fx.host, NULL, 0);
     for( int i = 0; i < 3; ++i )
     {
         UITree_SetColourAt(fx.tree, copy, 0);
-        io->task = tasks[i];
-        CHECK(task_run(tasks[i], io) == PT_ENDED, "copied registry dispatch %d drains", i);
+        RS_CS2_TransmitPass(&fx.host, channels[i], 0, NULL, 0);
         CHECK(UITree_CompColour(fx.tree, copy) == 0x654321,
               "copied native listener %d receives its initial update", i);
-        task_free(tasks[i]);
     }
 #undef REGISTER
-    ToriRS_IOBatch_Free(io);
     CS2VM2_Release(vm);
     fixture_free(&fx);
 }
@@ -1402,60 +1280,6 @@ test_if_triggerop_resolves_child(void)
 }
 
 static void
-test_callback_context_across_asset_yield(void)
-{
-    for( int dot = 0; dot <= 1; ++dot )
-    for( int stale = 0; stale <= 1; ++stale )
-    {
-        struct Fixture fx;
-        fixture_init(&fx);
-        struct UITreeNodeSpec spec = {.type=UIELEM_RS_LAYER, .component_id=0x190000};
-        int parent = UITree_Push(fx.tree, -1, &spec);
-        int active_node = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
-        int dot_node = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 1);
-        int child = dot ? dot_node : active_node;
-        int id = UITree_CompComponentId(fx.tree, child);
-        uint16_t ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_SETMODEL,
-                         CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_PUSH_CONSTANT_INT,
-                         CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN};
-        int operands[] = {99996, 0x190000, 0, 0x234567, 0, 0x345678, 1, 0};
-        char* strings[] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
-        struct CS2VM2_Script script = {.script_id=99995, .op_count=8, .opcodes=ops,
-            .int_operands=operands, .string_operands=strings, .int_stack_depth=4};
-        CS2VM2_ScriptPrepare(&script); /* what a loader does */
-        struct ToriRS_Task* callback = CreateTask_CS2RunScript(&fx.host, &script,
-            UITree_CompComponentId(fx.tree, active_node), UITree_CompComponentId(fx.tree, dot_node), NULL, 0);
-        struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
-        io->task = callback;
-        run_as_main_queue_task(callback, fx.runner.queue);
-        CHECK(task_run(callback, io) == PT_YIELDED, "native callback yields for a missing model (no hook)");
-        CHECK(io->active_count == 0, "the callback reads nothing itself");
-        /* Its wait task asks the table. */
-        fixture_step_assets(&fx, io);
-        CHECK(Assets_JoinCount(fx.assets, ASSET_KIND_MODEL) == 1, "the model read is counted on the table");
-        if( stale )
-        {
-            UITree_CcDelete(fx.tree, child);
-            fx.tree->next_dynamic_uid = (uint16_t)(id & 0xffff);
-            child = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, dot);
-        }
-        /* The model's load ends and the wait task the callback joined ends. */
-        fixture_end_model_load(&fx, 99996);
-        fixture_step_assets(&fx, io);
-        CHECK(!fx.asset_queue->head, "the wait task has ended");
-        io->task = callback;
-        CHECK(task_run(callback, io) == PT_ENDED, "native callback resumes past the ended model load");
-        CHECK(UITree_CompColour(fx.tree, child) == (stale ? 0 : dot ? 0x345678 : 0x234567),
-              "resumed callback respects widget incarnation dot=%d stale=%d", dot, stale);
-        CHECK(UITree_CompColour(fx.tree, dot ? active_node : dot_node) == (dot ? 0x234567 : 0x345678),
-              "stale context does not cancel independent live context dot=%d stale=%d", dot, stale);
-        task_free(callback);
-        ToriRS_IOBatch_Free(io);
-        fixture_free(&fx);
-    }
-}
-
-static void
 register_test_transmit(struct CS2VM2_Thread* thread, int channel, int id, int script_id)
 {
     struct CS2VM_HostRequest req = {0};
@@ -1472,12 +1296,110 @@ register_test_transmit(struct CS2VM2_Thread* thread, int channel, int id, int sc
     CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "register listener channel=%d", channel);
 }
 
-static struct ToriRS_Task*
-test_transmit_task(struct RS_CS2Host* host, int channel)
+/* A listener's script that registers another one while the pass is on it: the
+ * named-callback op reaches this, and it does what cc_setonvartransmit does. */
+struct RegisterDuringPass
 {
-    if( channel == 0 ) return CreateTask_CS2InvTransmitDispatch(host, -1);
-    if( channel == 1 ) return CreateTask_CS2VarTransmitDispatch(host, -1);
-    return CreateTask_CS2StatTransmitDispatchSet(host, NULL, 0);
+    struct RS_CS2Host* host;
+    int channel;
+    int component_id;
+};
+
+static void
+register_during_pass(
+    void* user,
+    struct CS2VM2_Thread* running,
+    char const* name)
+{
+    struct RegisterDuringPass const* r = user;
+    struct CS2VM2* vm = CS2VM2_Acquire();
+
+    (void)running;
+    (void)name;
+    CS2VM2_BindHost(vm, r->host, RS_CS2Host_Exec);
+    register_test_transmit(CS2VM2_ThreadMain(vm), r->channel, r->component_id, 99993);
+    CS2VM2_Release(vm);
+}
+
+/* An onSubChange script that deletes the widget the next one was noted on, and
+ * whose id a new widget takes. */
+struct DeleteDuringPass
+{
+    struct UITree* tree;
+    int parent;
+    int doomed;
+    int replacement;
+};
+
+static void
+delete_during_pass(
+    void* user,
+    struct CS2VM2_Thread* running,
+    char const* name)
+{
+    struct DeleteDuringPass* d = user;
+    int const id = UITree_CompComponentId(d->tree, d->doomed);
+
+    (void)running;
+    (void)name;
+    UITree_CcDelete(d->tree, d->doomed);
+    d->tree->next_dynamic_uid = (uint16_t)(id & 0xffff);
+    d->replacement = UITree_CcCreate(d->tree, d->parent, UITree_CompComponentId(d->tree, d->parent), 3, 1);
+    CHECK(UITree_CompComponentId(d->tree, d->replacement) == id, "the id is taken by a new widget");
+}
+
+static void
+cache_script(
+    struct Fixture* fx,
+    int script_id,
+    uint16_t* ops,
+    int* operands,
+    char** strings,
+    int op_count)
+{
+    struct CS2VM2_Script script = {.script_id=script_id, .op_count=op_count, .opcodes=ops,
+        .int_operands=operands, .string_operands=strings, .int_stack_depth=1, .str_stack_depth=1};
+    struct CS2VM2_Script* cached = ToriMem_Alloc(ToriMem_Script(), sizeof(*cached));
+
+    assert(cached);
+    CS2VM2_ScriptInit(cached);
+    CHECK(CS2VM2_ScriptCopy(&script, cached), "script %d is cached", script_id);
+    CacheProvider_ClientScriptAdd(fx->host.provider, script_id, cached);
+}
+
+static void
+test_sub_change_hook_deletes_the_next_ones_widget(void)
+{
+    uint16_t call_ops[] = {CS2_OP_PUSH_CONSTANT_STRING, CS2_OP_RUNELITE_CALLBACK, CS2_OP_RETURN};
+    int call_args[] = {0, 0, 0};
+    char call_name[] = "delete";
+    char* call_strings[] = {call_name, NULL, NULL};
+    uint16_t paint_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN};
+    int paint_args[] = {0x56789a, 0, 0};
+    char* paint_strings[] = {NULL, NULL, NULL};
+    struct UITreeNodeSpec spec = {.type=UIELEM_RS_LAYER, .component_id=0x1c0000};
+    struct DeleteDuringPass during = {0};
+    struct Fixture fx;
+    int first;
+
+    printf("sub-change: a hook's script deletes the widget the next hook was on\n");
+    fixture_init(&fx);
+    cache_script(&fx, 99991, call_ops, call_args, call_strings, 3);
+    cache_script(&fx, 99993, paint_ops, paint_args, paint_strings, 3);
+    during.tree = fx.tree;
+    during.parent = UITree_Push(fx.tree, -1, &spec);
+    first = UITree_CcCreate(fx.tree, during.parent, spec.component_id, 3, 0);
+    during.doomed = UITree_CcCreate(fx.tree, during.parent, spec.component_id, 3, 1);
+    UITree_ApplyRuntimeHook(fx.tree, UITree_CompComponentId(fx.tree, first), UITREE_HOOK_ON_SUB_CHANGE,
+        99991, NULL, 0, 0, NULL, 0);
+    UITree_ApplyRuntimeHook(fx.tree, UITree_CompComponentId(fx.tree, during.doomed),
+        UITREE_HOOK_ON_SUB_CHANGE, 99993, NULL, 0, 0, NULL, 0);
+    fx.host.script_callback = delete_during_pass;
+    fx.host.script_callback_user = &during;
+    RS_CS2_CallSubChangeHooks(&fx.host);
+    CHECK(during.replacement > 0 && UITree_CompColour(fx.tree, during.replacement) == 0,
+          "the dead widget's onSubChange did not reach the one that took its id");
+    fixture_free(&fx);
 }
 
 static void
@@ -1492,20 +1414,20 @@ test_registry_compaction_during_callback(void)
         int nodes[4];
         for( int i = 0; i < 4; ++i )
             nodes[i] = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, i);
-        uint16_t wait_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_SETMODEL,
-                               CS2_OP_RETURN};
-        int wait_args[] = {99992, 0x1a0000, 0, 0};
-        char* wait_strings[] = {NULL, NULL, NULL, NULL};
-        struct CS2VM2_Script wait_script = {.script_id=99991, .op_count=4,
-            .opcodes=wait_ops, .int_operands=wait_args, .string_operands=wait_strings,
-            .int_stack_depth=4};
+        uint16_t register_ops[] = {CS2_OP_PUSH_CONSTANT_STRING, CS2_OP_RUNELITE_CALLBACK, CS2_OP_RETURN};
+        int register_args[] = {0, 0, 0};
+        char register_name[] = "register";
+        char* register_strings[] = {register_name, NULL, NULL};
+        struct CS2VM2_Script register_script = {.script_id=99991, .op_count=3,
+            .opcodes=register_ops, .int_operands=register_args, .string_operands=register_strings,
+            .str_stack_depth=1};
         uint16_t paint_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN};
         int paint_args[] = {0x56789a, 0, 0};
         char* paint_strings[] = {NULL, NULL, NULL};
         struct CS2VM2_Script paint_script = {.script_id=99993, .op_count=3,
             .opcodes=paint_ops, .int_operands=paint_args, .string_operands=paint_strings,
             .int_stack_depth=1};
-        struct CS2VM2_Script* sources[] = {&wait_script, &paint_script};
+        struct CS2VM2_Script* sources[] = {&register_script, &paint_script};
         for( int i = 0; i < 2; ++i )
         {
             struct CS2VM2_Script* cached = ToriMem_Alloc(ToriMem_Script(), sizeof(*cached));
@@ -1520,35 +1442,21 @@ test_registry_compaction_during_callback(void)
             register_test_transmit(thread, channel, UITree_CompComponentId(fx.tree, nodes[i]),
                                    i == 1 ? 99991 : 99993);
         UITree_CcDelete(fx.tree, nodes[0]);
-        struct ToriRS_Task* dispatch = test_transmit_task(&fx.host, channel);
-        struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
-        io->task = dispatch;
-        run_as_main_queue_task(dispatch, fx.runner.queue);
-        CHECK(task_run(dispatch, io) == PT_YIELDED, "dispatch pauses in native callback channel=%d", channel);
-        fixture_step_assets(&fx, io);
-        CHECK(Assets_JoinCount(fx.assets, ASSET_KIND_MODEL) == 1,
-              "the model read is counted on the table channel=%d", channel);
-        /* Adding D compacts the dead first entry. A and B move, while the
-         * dispatcher is suspended inside A's resource load. */
-        register_test_transmit(thread, channel, UITree_CompComponentId(fx.tree, nodes[3]), 99993);
-        fixture_end_model_load(&fx, 99992);
-        fixture_step_assets(&fx, io);
-        CHECK(!fx.asset_queue->head, "the wait task has ended channel=%d", channel);
-        io->task = dispatch;
-        CHECK(task_run(dispatch, io) == PT_ENDED, "dispatch finishes after compaction channel=%d", channel);
+        /* Adding D compacts the dead first entry: A and B move while the pass
+         * is inside A's script. */
+        struct RegisterDuringPass during = { &fx.host, channel, UITree_CompComponentId(fx.tree, nodes[3]) };
+        fx.host.script_callback = register_during_pass;
+        fx.host.script_callback_user = &during;
+        RS_CS2_TransmitPass(&fx.host, (enum RS_CS2TransmitChannel)channel, 0, NULL, 0);
+        fx.host.script_callback = NULL;
         CHECK(UITree_CompColour(fx.tree, nodes[2]) == 0x56789a,
               "compaction cannot skip original listener channel=%d", channel);
         CHECK(UITree_CompColour(fx.tree, nodes[3]) == 0,
               "new listener waits for next dispatch channel=%d", channel);
-        task_free(dispatch);
-        dispatch = test_transmit_task(&fx.host, channel);
-        io->task = dispatch;
-        CHECK(task_run(dispatch, io) == PT_ENDED, "next dispatch drains channel=%d", channel);
+        RS_CS2_TransmitPass(&fx.host, (enum RS_CS2TransmitChannel)channel, 0, NULL, 0);
         CHECK(UITree_CompColour(fx.tree, nodes[3]) == 0x56789a,
               "new listener gets its initial update channel=%d", channel);
-        task_free(dispatch);
         CS2VM2_Release(vm);
-        ToriRS_IOBatch_Free(io);
         fixture_free(&fx);
     }
 }
@@ -1865,8 +1773,8 @@ main(void)
     test_queued_callback_identity();
     test_queued_widget_operations();
     test_if_triggerop_resolves_child();
-    test_callback_context_across_asset_yield();
     test_registry_compaction_during_callback();
+    test_sub_change_hook_deletes_the_next_ones_widget();
     test_hidden_focus_does_not_receive_keys();
     test_widget_animation_instances();
     test_cache_model_animation_variants();

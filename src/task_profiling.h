@@ -30,8 +30,7 @@
  * 8.3 ms bank-open frame on the NUC (Chrome sampler, 2026-11-25), 3% of it.
  *
  * NOT HERE. A clock read a decision rests on: a pass's deadline
- * (TaskRunner_StepUntil, TaskRunner_SettleFrameUntil), the slice's "is it
- * over?" (ToriRS_SliceSpent), the paced catch-up. Those run in every build.
+ * (TaskRunner_StepUntil), the slice's "is it over?" (ToriRS_SliceSpent). Those run in every build.
  *
  * THE SWITCH. `TASK_PROFILING` (make: `TASK_PROFILING=1`, which adds
  * -DTASK_PROFILING=1 to every unit, its own object-directory suffix

@@ -2,7 +2,7 @@
 #include <inttypes.h>
 #include "mem/torirs_mem.h"
 /*
- * CS1 evaluation task. Mirrors task_cs2_run: drive the VM, and when a host op
+ * CS1 evaluation task: drive the VM, and when a host op
  * yields for a cache load, plan the yield in a flat switch and service it with
  * a linear chain of awaits (protothreads cannot nest switch). CS1 scripts are
  * short and stateless, so "resume" is simply re-running the component once the

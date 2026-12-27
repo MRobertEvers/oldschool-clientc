@@ -8,7 +8,7 @@
 #include "engine/task_obj_model_load.h"
 #include "engine/uitree_scene_bridge.h"
 #include "game/rs_cs2_host.h"
-#include "game/task_cs2_run.h"
+#include "game/cs2_call.h"
 #include "inv/inv_manager.h"
 #include "ui/uitree_layout.h"
 
@@ -40,7 +40,6 @@ struct Task_UITreeBuild
     struct UITreeBuilder* builder;
     struct UIBuilderManifest manifest;
     int i;
-    int script_id;
     int seed_obj_ids[UITREE_BUILD_SEED_OBJ_MAX];
     int seed_obj_count;
 };
@@ -180,41 +179,24 @@ Task_UITreeBuild_Run(
         for( self->i = 0; self->i < self->builder->onload_count; self->i++ )
         {
             struct UIBuilderOnLoadEntry const* hook = &self->builder->onloads[self->i];
-            int const* args;
-            int arg_count;
+            struct RS_CS2Call call;
+            char const* strs[UITREE_BUILDER_ONLOAD_STR_MAX];
 
-            self->script_id = hook->script_id;
-            if( self->script_id <= 0 )
+            if( hook->script_id <= 0 )
                 continue;
-
-            /* on_load.argv[0] is the script id; remaining entries are frame locals. */
+            for( int si = 0; si < UITREE_BUILDER_ONLOAD_STR_MAX; si++ )
+                strs[si] = hook->strv[si];
+            call = RS_CS2_CallMake(hook->script_id, hook->component_id);
+            /* argv[0] is the script id (always an int): the arguments follow. */
             if( hook->argc > 1 )
             {
-                args = hook->argv + 1;
-                arg_count = hook->argc - 1;
+                call.ints = hook->argv + 1;
+                call.count = hook->argc - 1;
             }
-            else
-            {
-                args = NULL;
-                arg_count = 0;
-            }
-
-            {
-                /* argv[0] is the script id (always int) — args drop it, shift mask. */
-                char const* strp[UITREE_BUILDER_ONLOAD_STR_MAX];
-                for( int si = 0; si < UITREE_BUILDER_ONLOAD_STR_MAX; si++ )
-                    strp[si] = hook->strv[si];
-                PT_TASK_AWAITSELF_IF(CreateTask_CS2RunMixed(
-                    self->builder->host,
-                    self->script_id,
-                    hook->component_id,
-                    hook->component_id,
-                    args,
-                    arg_count,
-                    hook->str_mask >> 1,
-                    strp,
-                    hook->str_argc));
-            }
+            call.str_mask = hook->str_mask >> 1;
+            call.strs = strs;
+            call.str_count = hook->str_argc;
+            RS_CS2_Call(self->builder->host, &call);
         }
 
         /* 4b. Relayout before the transmit dispatch, not after. The on_load
@@ -227,8 +209,8 @@ Task_UITreeBuild_Run(
         /* 5. Dispatch initial inv- and var-transmit hooks registered by on_load.
          * The var ones paint the stat/quest/settings panels: without them those
          * tabs mount blank until something happens to change a varp. */
-        PT_TASK_AWAITSELF_IF(CreateTask_CS2InvTransmitDispatch(self->builder->host, -1));
-        PT_TASK_AWAITSELF_IF(CreateTask_CS2VarTransmitDispatch(self->builder->host, -1));
+        RS_CS2_TransmitPass(self->builder->host, RS_CS2_TRANSMIT_INV, 0, NULL, 0);
+        RS_CS2_TransmitPass(self->builder->host, RS_CS2_TRANSMIT_VAR, 0, NULL, 0);
     }
 
     /* 6. Player-preview components idle with the player readyanim, not whatever

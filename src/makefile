@@ -1233,7 +1233,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/toridraw_sprite_from_torirs.c \
 	engine/toridraw_font_from_torirs.c \
 	engine/toridraw_model_from_torirs.c \
-	game/rs_cs2_host.c game/cs2_text_template.c game/rs_cs2_client_ops.c game/rs_cs2_social_ops.c game/rs_cs2_market_ops.c game/rs_clan.c game/rs_group_store.c game/rs_friends_chat.c game/task_cs2_run.c game/rs_cs2_dispatch.c game/cs2_harness.c game/content_test.c game/content_test_sailing.c game/rs_minimenu_build.c \
+	game/rs_cs2_host.c game/cs2_text_template.c game/rs_cs2_client_ops.c game/rs_cs2_social_ops.c game/rs_cs2_market_ops.c game/rs_clan.c game/rs_group_store.c game/rs_friends_chat.c game/cs2_call.c game/cs2_transmit.c game/rs_cs2_dispatch.c game/cs2_harness.c game/content_test.c game/content_test_sailing.c game/rs_minimenu_build.c \
 	game/rs_minimenu_world.c \
 	game/task_gameproto_exec.c game/task_exec_entity_info.c game/task_entity_assets.c game/rs_entity_sync.c game/rs_audio.c \
 	game/rs_entity_apply.c game/rs_loc_tasks.c \
@@ -2857,25 +2857,12 @@ test-cs2-discard: $(OBJ_DIR) $(OBJS_NO_MAIN)
 		cs2vm2/test/discard_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_discard_ops_test
 
-# What a yield puts back (cs2vm2.h, struct CS2VM2_Took): the instruction's own
-# pops, a host's own pops, and the debug-build stop when neither did. Run it
-# with OPT=0 for the last arm; a release build has no check to test.
-.PHONY: test-cs2-yield-restore
-test-cs2-yield-restore: $(OBJ_DIR) $(OBJS_NO_MAIN)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_yield_restore_test \
-		cs2vm2/test/yield_restore_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
-	./$(OBJ_DIR)/cs2_yield_restore_test
-
-# The await record (cs2vm2.h, CS2VM2_AwaitSpent): a load that failed is not
-# awaited again forever, a resource evicted later is awaited again, and the
-# record is the loop's yield-halt record -- nothing written for a request that
-# neither yields nor is the retry. Own .PHONY line for the same reason as the
-# targets above it.
-.PHONY: test-cs2-await-record
-test-cs2-await-record: $(OBJ_DIR) $(OBJS_NO_MAIN)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_await_record_test \
-		cs2vm2/test/await_record_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
-	./$(OBJ_DIR)/cs2_await_record_test
+# What an instruction hands its host and what it does with the answer.
+.PHONY: test-cs2-host-answer
+test-cs2-host-answer: $(OBJ_DIR) $(OBJS_NO_MAIN)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_host_answer_test \
+		cs2vm2/test/host_answer_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/cs2_host_answer_test
 
 # Remembered gosub callees (cs2vm2/cs2vm2_callee.h): asked once per site,
 # pushed without the host after that, stale once any script is freed. Own
@@ -2886,9 +2873,8 @@ test-cs2-callee: $(OBJ_DIR) $(OBJS_NO_MAIN)
 		cs2vm2/test/callee_memory_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_callee_memory_test
 
-# A client script never waits on an asset (task_cs2_run.c, k_task_cs2_may_wait):
-# the inline group mount, the late sprite and font, a gosub to an absent script,
-# and the debug build's assert for a plan outside the allowlist.
+# A client script never waits on an asset (game/cs2_call.h): the inline group
+# mount, the late sprite and font, a gosub to an absent script, the value ops.
 .PHONY: test-cs2-nowait
 test-cs2-nowait: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/cs2_nowait_test$(PLATFORM_EXE_SUFFIX) \
@@ -7133,21 +7119,9 @@ check-test-builds:
 	python3 -I $(REPO_ROOT)/tools/test_build/sweep.py --src $(SRC_DIR) \
 		--objbase $(TEST_BUILD_OBJ_BASE) --jobs 4
 
-# The CS2 interpreter saves nothing for a yield: an opcode that can yield
-# counts what it pops (CS2VM2_Take*) and asks the host only through
-# CS2VM2_Ask, which puts the count back when the host is not ready
-# (cs2vm2/cs2vm2.h, struct CS2VM2_Took). This reads cs2vm2.c for the ways that
-# goes wrong: a call to host_exec outside CS2VM2_Ask, an ask with no count in
-# scope, a pop behind a count's back, and a helper that starts its own count
-# instead of taking its caller's.
-.PHONY: check-cs2-yield
-check-cs2-yield:
-	@python3 $(REPO_ROOT)/tools/cs2_yield_audit.py
-
-# A client script never waits on an asset (task_cs2_run.c, k_task_cs2_may_wait):
-# the yield plans that can still park one, and the host ops that yield for a
-# load, against the allowlist that only shrinks. A debug build's assert reads
-# the same list at run time.
+# A client script never waits (game/cs2_call.h): the host's answers have no
+# "not ready", the script path makes no task and asks the assets table for
+# nothing itself, and the VM asks its host in one place.
 .PHONY: check-cs2-asset-waits
 check-cs2-asset-waits:
 	@python3 $(REPO_ROOT)/tools/cs2_asset_waits_audit.py

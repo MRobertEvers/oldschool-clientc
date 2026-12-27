@@ -302,7 +302,7 @@ would be authoring something the format does not have.
 | `src/js_to_cs2.js` | JavaScript → CS2 source, a stated subset that refuses by name |
 | `src/verify.js` | handing generated CS2 to the real compiler before it is written |
 | `src/generated/cs2_host_surface.js` | the host method signatures, from the decompiler's command table |
-| `src/generated/cs2_host_park.js` | which opcodes can park, from the client's own yield planner |
+| `src/cs2_host_park.js` | which opcodes can park in this runtime (kept by hand) |
 | `src/tsx_import.js` | cache interface ⇄ editable TSX |
 | `src/if_record.js` | byte-identical `.if` read and write |
 | `src/expr.js` | symbolic expressions; the operator helpers |

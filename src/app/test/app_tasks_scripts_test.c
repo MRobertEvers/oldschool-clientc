@@ -54,7 +54,7 @@
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_script.h"
 #include "mem/torirs_mem.h"
-#include "game/task_cs2_run.h"
+#include "game/cs2_call.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/torirs_types.h"
@@ -650,7 +650,7 @@ test_dialog_abort_runs_on_the_packet_queue(void)
     struct RS_ServerState state;
     struct RevPacket packet;
 
-    printf("TEST: onDialogAbort listeners run on the packet queue, after the held scripts (U9)\n");
+    printf("TEST: onDialogAbort listeners are raised by the packet, after the held scripts (U9)\n");
     fixture_init(&fx);
 
     idx = UITree_FindByComponentId(fx.app->tree, WIDGET);
@@ -679,9 +679,10 @@ test_dialog_abort_runs_on_the_packet_queue(void)
 
     CHECK(queued_all(fx.app) == 0,
         "a listener went to the parallel queue, where later packets overtake it");
-    CHECK(queued(fx.app->packet_runner.queue) == 2,
-        "the packet queue holds %d tasks, not the held script and the listener",
-        queued(fx.app->packet_runner.queue));
+    CHECK(queued(fx.app->packet_runner.queue) == 0, "a script was put on the packet queue as a task");
+    CHECK(RS_CS2_RaisedCount(&fx.app->host) == 2 && RS_CS2_RaisedScript(&fx.app->host, 0) == 4321 &&
+              RS_CS2_RaisedScript(&fx.app->host, 1) == 1234,
+        "%d scripts are raised, not the held one and then the listener", RS_CS2_RaisedCount(&fx.app->host));
     CHECK(RS_ClientScriptQueue_Count(&fx.app->pending_clientscripts) == 0,
         "the script held before the abort was not released ahead of it");
     fixture_free(&fx);
@@ -931,119 +932,55 @@ test_a_cold_obj_model_keeps_the_scripts_pose(void)
     fixture_free(&fx);
 }
 
-/* ---- a script that goes away mid-read is forgotten by the table ---------- */
+/* ---- a widget that goes before its script's turn ------------------------- */
 
-/* No value op waits any more (the CS2 config store answers them), and a
- * script's callee is prepared from the resident archive, so the one wait a
- * script can still make is a VISUAL op's on a host with no continuation hook
- * (task_cs2_run.c): a model set here, on the fixture's MODEL widget, with a
- * model that is not resident. */
-#define MISSING_MODEL 99996
-
+/* The widget a script was raised for is deleted, and its id taken by a new one,
+ * before the script's turn: the script does not run, and the new widget is not
+ * written. One raised for a widget that is still there runs. */
 static void
-test_a_script_gone_mid_read_is_forgotten(void)
+test_a_script_whose_widget_went_does_not_run(void)
 {
+    uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN };
+    int operands[] = { 0x234567, 0, 0 };
+    char* strings[] = { NULL, NULL, NULL };
+    struct CS2VM2_Script script = { .script_id = 99997, .op_count = 3, .opcodes = ops,
+                                    .int_operands = operands, .string_operands = strings,
+                                    .int_stack_depth = 4 };
+    struct RS_CS2Call call;
     struct Fixture fx;
-    struct AssetKey missing = AssetKey_Make(ASSET_KIND_MODEL, MISSING_MODEL, 0);
-    struct ToriRS_Task* task;
     int32_t root;
-    int32_t child;
-    int child_id;
+    int32_t gone;
+    int32_t kept;
+    int gone_id;
+    int counted = 0;
 
-    printf("TEST: a script that goes away while it waits on a read leaves its wait counting into nothing\n");
+    printf("TEST: a script whose widget went before its turn does not run\n");
+    fixture_init(&fx);
+    root = UITree_FindByComponentId(fx.app->tree, GROUP << 16);
+    gone = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 0);
+    kept = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 1);
+    CHECK(gone >= 0 && kept >= 0, "no dynamic children");
+    gone_id = UITree_CompComponentId(fx.app->tree, gone);
+    CS2VM2_ScriptPrepare(&script); /* what a loader does */
+    call = RS_CS2_CallMake(script.script_id, gone_id);
+    call.script = &script;
+    RS_CS2_Raise(&fx.app->host, &call, &counted);
+    call.component_id = call.dot_component_id = UITree_CompComponentId(fx.app->tree, kept);
+    RS_CS2_Raise(&fx.app->host, &call, &counted);
+    CHECK(counted == 2, "a raised script is counted until it has ended (%d)", counted);
 
-    /* Freed mid-wait: a model the cache has not given it yet. */
-    {
-        uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_SETMODEL, CS2_OP_RETURN };
-        int operands[] = { MISSING_MODEL, WIDGET, 0, 0 };
-        char* strings[] = { NULL, NULL, NULL, NULL };
-        struct CS2VM2_Script script = { .script_id = 99995, .op_count = 4, .opcodes = ops,
-                                        .int_operands = operands, .string_operands = strings,
-                                        .int_stack_depth = 4 };
+    UITree_CcDelete(fx.app->tree, gone);
+    fx.app->tree->next_dynamic_uid = (uint16_t)(gone_id & 0xffff);
+    gone = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 0);
+    CHECK(UITree_CompComponentId(fx.app->tree, gone) == gone_id, "the id was not reused");
 
-        fixture_init(&fx);
-        fx.app->host.assets = fx.app->assets;
-        CS2VM2_ScriptPrepare(&script); /* what a loader does */
-        task = CreateTask_CS2RunScript(&fx.app->host, &script, -1, -1, NULL, 0);
-        fx.io->task = task;
-        run_as_main_queue_task(task, fx.app->packet_runner.queue);
-        CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its model");
-        /* Its wait task is queued beside it; that task asks the table. */
-        CHECK(fx.app->frame_runner.queue->head && !fx.app->frame_runner.queue->head->next,
-            "the script did not queue one wait task");
-        fixture_step_frame_queue(&fx);
-        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) == 1,
-            "the wait task's read is not counted on the table (%d)",
-            Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL));
-        task_free(task);
-        CHECK(fx.app->frame_runner.queue->head && !fx.app->frame_runner.queue->head->join,
-            "the wait task still counts into the freed script");
-        /* The load's end: the wait task ends on its own, counting into
-         * nothing. */
-        Assets_Finished(fx.app->assets, missing, false);
-        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) == 0,
-            "the table still counts the ended load");
-        fixture_step_frame_queue(&fx);
-        CHECK(!fx.app->frame_runner.queue->head, "the wait task did not end with its load");
-        fixture_free(&fx);
-    }
-
-    /* Its active component deleted (and its id taken by a new one) while it
-     * waits on its model through the table: when the read ends the script
-     * carries on, its writes through the stale context go nowhere, its live
-     * dot context is still written, and the table counts nothing. */
-    {
-        uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_SETMODEL,
-                           CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_PUSH_CONSTANT_INT,
-                           CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN };
-        int operands[] = { MISSING_MODEL, WIDGET, 0, 0x234567, 0, 0x345678, 1, 0 };
-        char* strings[] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
-        struct CS2VM2_Script script = { .script_id = 99997, .op_count = 8, .opcodes = ops,
-                                        .int_operands = operands, .string_operands = strings,
-                                        .int_stack_depth = 4 };
-        int32_t dot;
-        int dot_id;
-
-        fixture_init(&fx);
-        fx.app->host.assets = fx.app->assets;
-        root = UITree_FindByComponentId(fx.app->tree, GROUP << 16);
-        child = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 0);
-        dot = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 1);
-        CHECK(child >= 0 && dot >= 0, "no dynamic children");
-        child_id = UITree_CompComponentId(fx.app->tree, child);
-        dot_id = UITree_CompComponentId(fx.app->tree, dot);
-        CS2VM2_ScriptPrepare(&script); /* what a loader does */
-        task = CreateTask_CS2RunScript(&fx.app->host, &script, child_id, dot_id, NULL, 0);
-        fx.io->task = task;
-        run_as_main_queue_task(task, fx.app->packet_runner.queue);
-        CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its model");
-        fixture_step_frame_queue(&fx);
-        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) == 1,
-            "the model read is not counted on the table (%d)",
-            Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL));
-        UITree_CcDelete(fx.app->tree, child);
-        fx.app->tree->next_dynamic_uid = (uint16_t)(child_id & 0xffff);
-        child = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 0);
-        CHECK(UITree_CompComponentId(fx.app->tree, child) == child_id, "the id was not reused");
-        /* The read ends without the model: the set leaves the widget. */
-        Assets_Finished(fx.app->assets, missing, false);
-        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) == 0,
-            "the ended read is still counted");
-        /* The wait task ends, which is what the script is joined on. */
-        fixture_step_frame_queue(&fx);
-        CHECK(!fx.app->frame_runner.queue->head, "the wait task did not end with its load");
-        ToriRS_IOBatch_Reset(fx.io);
-        fx.io->task = task;
-        CHECK(task_run(task, fx.io) == PT_ENDED, "the script did not carry on past its model");
-        CHECK(UITree_CompColour(fx.app->tree, child) == 0,
-            "a write through the stale context reached the component that took its id");
-        CHECK(UITree_CompColour(fx.app->tree, dot) == 0x345678,
-            "the stale context cancelled the live dot context");
-        task_free(task);
-        fixture_free(&fx);
-    }
+    CHECK(RS_CS2_RunRaised(&fx.app->host, UINT64_MAX) == 2, "two scripts had their turn");
+    CHECK(counted == 0, "scripts that have ended are still counted (%d)", counted);
+    CHECK(UITree_CompColour(fx.app->tree, gone) == 0,
+        "the script wrote the widget that took its own widget's id");
+    CHECK(UITree_CompColour(fx.app->tree, kept) == 0x234567, "the script whose widget is there did not run");
+    fixture_free(&fx);
 }
-
 
 /* ---- G1: a typed burst's scripts run one at a time, in order ------------- */
 
@@ -1093,166 +1030,120 @@ main_pass(
 static void
 test_a_typed_burst_keeps_every_key(void)
 {
-    /* chatdefault_onkey's shape (clientscript 73): read the line, wait for
-     * something, write the line plus the key. What is waited for is not
-     * resident the first time anything is typed, so the first key's script
-     * waits for it with the line it read already on its stack. (It was a
-     * proc the line's script calls, then an enum; neither waits any more,
-     * so it is a model set on this host, which has no continuation hook.) */
+    /* chatdefault_onkey's shape (clientscript 73): read the line, add the key,
+     * write it back. Each key of a burst raises one, and each is given the key
+     * as an argument that names the event -- the event of when it was raised. */
     static char const keys[] = "abcd";
-    uint16_t ops[] = { CS2_OP_PUSH_VARC_STRING, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
-                       CS2_OP_IF_SETMODEL, CS2_OP_PUSH_CONSTANT_STRING, CS2_OP_JOIN_STRING,
+    uint16_t ops[] = { CS2_OP_PUSH_VARC_STRING, CS2_OP_PUSH_INT_LOCAL, CS2_OP_APPEND_CHAR,
                        CS2_OP_POP_VARC_STRING, CS2_OP_RETURN };
-    enum { G1_OPS = 8 };
-    struct AssetKey missing = AssetKey_Make(ASSET_KIND_MODEL, LINE_CALLEE, 0);
+    int operands[] = { LINE_VARC, 0, 0, LINE_VARC, 0 };
+    char* strings[] = { NULL, NULL, NULL, NULL, NULL };
+    struct CS2VM2_Script script = { .script_id = 99981, .op_count = 5, .opcodes = ops,
+                                    .int_operands = operands, .string_operands = strings,
+                                    .int_argument_count = 1, .local_int_count = 1,
+                                    .int_stack_depth = 4, .str_stack_depth = 2 };
+    int const key_argument = CS2VM_SCRIPT_ARG_KEY_PRESSED;
+    struct RS_CS2Call call = RS_CS2_CallMake(script.script_id, -1);
     struct VarCManager varcs;
     struct Fixture fx;
-    char key_text[sizeof(keys)][2];
-    int operands[sizeof(keys)][G1_OPS];
-    char* strings[sizeof(keys)][G1_OPS];
-    struct CS2VM2_Script scripts[sizeof(keys)];
-    int passes = 0;
 
     printf("TEST: a burst of keys typed in one frame keeps every key (G1)\n");
     fixture_init(&fx);
-    fx.app->host.assets = fx.app->assets;
-    /* A resident model is bound through the bridge into a scene. */
-    fx.app->scene = ToriDraw_SceneNew(
-        TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER,
-        TORIDRAW_SCRATCH_BUFFER_VERYHIGH_16K);
-    if( !fx.app->scene )
-        abort();
-    UITreeSceneBridge_Init(&fx.app->bridge, fx.app->scene, fx.app->provider);
-    RS_CS2Host_SetBridge(&fx.app->host, &fx.app->bridge);
     VarCManager_Init(&varcs);
     fx.app->host.varcs = &varcs;
-
-    for( int k = 0; k < (int)sizeof(keys) - 1; k++ )
+    CS2VM2_ScriptPrepare(&script); /* what a loader does */
+    call.script = &script;
+    call.ints = &key_argument;
+    call.count = 1;
+    for( int k = 0; keys[k]; k++ )
     {
-        struct ToriRS_Task* task;
-
-        key_text[k][0] = keys[k];
-        key_text[k][1] = '\0';
-        int const line_operands[G1_OPS] = { LINE_VARC, LINE_CALLEE, WIDGET, 0, 0, 2, LINE_VARC, 0 };
-        memcpy(operands[k], line_operands, sizeof(line_operands));
-        for( int i = 0; i < G1_OPS; i++ )
-            strings[k][i] = NULL;
-        strings[k][4] = key_text[k];
-        memset(&scripts[k], 0, sizeof(scripts[k]));
-        scripts[k].script_id = 99981 + k;
-        scripts[k].op_count = G1_OPS;
-        scripts[k].opcodes = ops;
-        scripts[k].int_operands = operands[k];
-        scripts[k].string_operands = strings[k];
-        scripts[k].int_stack_depth = 4;
-        scripts[k].str_stack_depth = 2;
-        CS2VM2_ScriptPrepare(&scripts[k]); /* what a loader does */
-        task = CreateTask_CS2RunScript(&fx.app->host, &scripts[k], -1, -1, NULL, 0);
-        /* How the key broadcast posts each one (RS_CS2_DispatchHook): at the
-         * tail of the main queue, a FIFO whose head alone runs. */
-        TaskRunner_Post(&fx.app->packet_runner, task);
+        RS_CS2_SetEventKey(&fx.app->host, 0, keys[k]);
+        RS_CS2_Raise(&fx.app->host, &call, NULL);
     }
-
-    /* The main queue's drain (App_DrainMain): the first script stops for the
-     * proc, and with the head parked the parallel queue gets a pass, which
-     * starts the proc's load. */
-    (void)main_pass(fx.app->packet_runner.queue, fx.io);
-    (void)parallel_pass(fx.app->frame_runner.queue, fx.io);
-    CHECK(fx.app->packet_runner.queue->head && fx.app->packet_runner.queue->head->parked,
-        "the first key's script waits for the record at the head (%s)",
-        fx.app->packet_runner.queue->head ? ToriRS_TaskWaitName(fx.app->packet_runner.queue->head->park.kind) : "-");
-    CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) >= 1, "nothing waits on the record");
-
-    /* The model lands: every later key's script finds it resident. */
-    CacheProvider_ModelAdd(fx.app->provider, LINE_CALLEE, one_triangle());
-    Assets_Finished(fx.app->assets, missing, true);
-
-    while( fx.app->packet_runner.queue->head && passes++ < 32 )
-    {
-        (void)main_pass(fx.app->packet_runner.queue, fx.io);
-        (void)parallel_pass(fx.app->frame_runner.queue, fx.io);
-    }
-
-    CHECK(!fx.app->packet_runner.queue->head, "scripts left after %d passes", passes);
+    CHECK(VarCManager_GetString(&varcs, LINE_VARC)[0] == '\0', "a raised script ran before its turn");
+    CHECK(RS_CS2_RunRaised(&fx.app->host, UINT64_MAX) == 4, "four scripts had their turn");
     CHECK(strcmp(VarCManager_GetString(&varcs, LINE_VARC), "abcd") == 0,
-        "the typed line is \"%s\", not \"abcd\": a later key's script ran while an earlier one "
-        "waited and wrote over it",
-        VarCManager_GetString(&varcs, LINE_VARC));
+        "the typed line is \"%s\", not \"abcd\"", VarCManager_GetString(&varcs, LINE_VARC));
     fx.app->host.varcs = NULL;
     VarCManager_Free(&varcs);
-    UITreeSceneBridge_Free(&fx.app->bridge);
-    ToriDraw_SceneFree(fx.app->scene);
-    fx.app->scene = NULL;
     fixture_free(&fx);
 }
 
 /*
- * ONE PENDING TIMER FIRE PER COMPONENT. The logic ticks run under a parked
- * main-queue head, so a timer pass can find a component's last late-bound fire
- * (RS_CS2_DispatchTimer) still queued and not started: it posts no second one.
- * Another component's fire is posted; once the pending fire has started, the
- * component's next fire is posted again; a fire freed without running (the
- * queue torn down) leaves the list.
+ * A TIMER FIRE RAISED BEHIND OTHER SCRIPTS RUNS THE HOOK THE WIDGET HOLDS WHEN
+ * ITS TURN COMES (RS_CS2_RaiseTimer): one of those scripts may replace it. A
+ * hook cleared meanwhile, or a widget gone, fires nothing.
  */
+#define TIMER_VARC 337
+
 static void
-test_a_timer_fire_is_pending_once(void)
+timer_script_add(
+    struct Fixture* fx,
+    int script_id,
+    char* says)
+{
+    uint16_t ops[] = { CS2_OP_PUSH_VARC_STRING, CS2_OP_PUSH_CONSTANT_STRING, CS2_OP_JOIN_STRING,
+                       CS2_OP_POP_VARC_STRING, CS2_OP_RETURN };
+    int operands[] = { TIMER_VARC, 0, 2, TIMER_VARC, 0 };
+    char* strings[] = { NULL, says, NULL, NULL, NULL };
+    struct CS2VM2_Script script = { .script_id = script_id, .op_count = 5, .opcodes = ops,
+                                    .int_operands = operands, .string_operands = strings,
+                                    .str_stack_depth = 2 };
+    struct CS2VM2_Script* cached = ToriMem_Alloc(ToriMem_Script(), sizeof(*cached));
+
+    assert(cached);
+    CS2VM2_ScriptInit(cached);
+    CHECK(CS2VM2_ScriptCopy(&script, cached), "script %d is cached", script_id);
+    CacheProvider_ClientScriptAdd(fx->app->provider, script_id, cached);
+}
+
+static void
+test_a_timer_fire_runs_the_hook_it_finds(void)
 {
     struct Fixture fx;
-    uint64_t posted0;
-    uint64_t coalesced0;
-    uint64_t posted;
-    uint64_t coalesced;
+    struct VarCManager varcs;
+    char old_hook[] = "old";
+    char new_hook[] = "new";
     int32_t widget;
     int32_t root;
 
-    printf("TEST: a component's timer fire is not posted again while its last one is pending\n");
+    printf("TEST: a timer fire raised behind other scripts runs the hook the widget holds in its turn\n");
     fixture_init(&fx);
+    VarCManager_Init(&varcs);
+    fx.app->host.varcs = &varcs;
+    timer_script_add(&fx, 99971, old_hook);
+    timer_script_add(&fx, 99972, new_hook);
     widget = UITree_FindByComponentId(fx.app->tree, WIDGET);
     root = UITree_FindByComponentId(fx.app->tree, GROUP << 16);
     CHECK(widget >= 0 && root >= 0, "the fixture's two nodes");
-    RS_CS2_TimerFireCounts(&posted0, &coalesced0);
 
-    RS_CS2_DispatchTimer(&fx.app->host, widget);
-    RS_CS2_DispatchTimer(&fx.app->host, widget);
-    RS_CS2_DispatchTimer(&fx.app->host, widget);
-    CHECK(queued(fx.app->packet_runner.queue) == 1, "three passes, one pending fire (queued %d)",
-        queued(fx.app->packet_runner.queue));
-    RS_CS2_DispatchTimer(&fx.app->host, root);
-    CHECK(queued(fx.app->packet_runner.queue) == 2, "another component's fire is posted");
-    RS_CS2_TimerFireCounts(&posted, &coalesced);
-    CHECK(posted - posted0 == 2 && coalesced - coalesced0 == 2, "posted %llu, not posted %llu",
-        (unsigned long long)(posted - posted0), (unsigned long long)(coalesced - coalesced0));
-
-    /* The widget's fire starts (it is the head; with no hook set it fires
-     * nothing and ends): the next pass posts the widget's next fire. */
-    CHECK(main_pass(fx.app->packet_runner.queue, fx.io) == 1, "the head ran");
-    CHECK(queued(fx.app->packet_runner.queue) == 1, "the widget's fire ended");
-    RS_CS2_DispatchTimer(&fx.app->host, widget);
-    RS_CS2_DispatchTimer(&fx.app->host, root);
-    CHECK(queued(fx.app->packet_runner.queue) == 2, "the widget's next fire is posted, the root's is still pending");
-    CHECK(fx.app->host.timer_fires_pending != NULL, "two fires pending");
-
-    /* Torn down unrun: each leaves the pending list on its way out. */
-    while( fx.app->packet_runner.queue->head )
-        ToriRS_TaskQueue_Remove(fx.app->packet_runner.queue, fx.app->packet_runner.queue->head);
-    CHECK(fx.app->host.timer_fires_pending == NULL, "a fire freed unrun leaves the pending list");
+    UITree_HookWriteAt(fx.app->tree, widget, UITREE_HOOK_ON_TIMER, 99971, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(fx.app->tree, root, UITREE_HOOK_ON_TIMER, 99971, NULL, 0, 0, NULL, 0);
+    RS_CS2_RaiseTimer(&fx.app->host, widget);
+    RS_CS2_RaiseTimer(&fx.app->host, root);
+    UITree_HookWriteAt(fx.app->tree, widget, UITREE_HOOK_ON_TIMER, 99972, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(fx.app->tree, root, UITREE_HOOK_ON_TIMER, -1, NULL, 0, 0, NULL, 0);
+    CHECK(RS_CS2_RunRaised(&fx.app->host, UINT64_MAX) == 2, "two fires had their turn");
+    CHECK(strcmp(VarCManager_GetString(&varcs, TIMER_VARC), "new") == 0,
+        "the fires ran \"%s\", not the one hook that was there", VarCManager_GetString(&varcs, TIMER_VARC));
+    fx.app->host.varcs = NULL;
+    VarCManager_Free(&varcs);
     fixture_free(&fx);
 }
 
 /*
- * A DRAG-COMPLETE HOOK IS POSTED ON THE MAIN QUEUE AND RUNS TO ITS END THERE.
- * A widget dropped on a widget armed as a drag target: the intent dispatch
- * posts the source's onDragComplete on the main queue, like every client
- * script, and the drop's IF_BUTTOND in a task behind it -- the reference's
+ * A DRAG-COMPLETE HOOK HAS ITS TURN BEFORE THE DROP'S PACKET. A widget dropped
+ * on a widget armed as a drag target: the intent dispatch raises the source's
+ * onDragComplete, and posts the drop's IF_BUTTOND in a task behind it -- the reference's
  * order (deob 242 Statics.java 36333-36336: the script, then the packet).
- * Nothing runs during the dispatch (no private queue runs it there), and the
- * main queue's drain runs the script to its last op and then the packet.
+ * Nothing runs during the dispatch, and the main queue's drain runs the script
+ * and then the packet.
  */
 #define DROP_VARC 336
 #define DROP_SCRIPT 99970
 
 static void
-test_a_drag_complete_hook_runs_on_the_main_queue(void)
+test_a_drag_complete_hook_runs_before_its_packet(void)
 {
     uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_STRING, CS2_OP_POP_VARC_STRING, CS2_OP_RETURN };
     int operands[] = { 0, DROP_VARC, 0 };
@@ -1271,7 +1162,7 @@ test_a_drag_complete_hook_runs_on_the_main_queue(void)
     int32_t root;
     int passes = 0;
 
-    printf("TEST: a drag-complete hook is posted on the main queue and runs to its end there\n");
+    printf("TEST: a drag-complete hook runs before the drop's packet\n");
     fixture_init(&fx);
     VarCManager_Init(&varcs);
     fx.app->host.varcs = &varcs;
@@ -1310,25 +1201,21 @@ test_a_drag_complete_hook_runs_on_the_main_queue(void)
     CHECK(VarCManager_GetString(&varcs, DROP_VARC)[0] == '\0',
         "the drop script ran during the dispatch (\"%s\"), not on the main queue",
         VarCManager_GetString(&varcs, DROP_VARC));
-    CHECK(queued(fx.app->packet_runner.queue) == 2, "the main queue holds %d tasks, not the script "
-        "and the packet", queued(fx.app->packet_runner.queue));
+    CHECK(RS_CS2_RaisedCount(&fx.app->host) == 1 && RS_CS2_RaisedScript(&fx.app->host, 0) == DROP_SCRIPT,
+        "the drop script is not the one raised");
     head = fx.app->packet_runner.queue->head;
-    CHECK(head && strcmp(head->name, "CS2Run") == 0, "the main queue's head is %s, not the script",
-        head ? head->name : "-");
-    CHECK(head && head->next && strcmp(head->next->name, "ButtonDSend") == 0,
-        "behind the script is %s, not the drop's packet", head && head->next ? head->next->name : "-");
+    CHECK(queued(fx.app->packet_runner.queue) == 1 && head && strcmp(head->name, "ButtonDSend") == 0,
+        "the main queue's head is %s, not the drop's packet", head ? head->name : "-");
     CHECK(fx.app->packet_runner.frame_settle_pending, "the frame owes no settle for the script");
     CHECK(f.ran_cs2, "the frame was not told a script was dispatched");
 
-    /* The main queue's drain (App_DrainMain): the head alone runs. Its first
-     * pass is the script's, to its end, with the packet still behind it. */
-    CHECK(main_pass(fx.app->packet_runner.queue, fx.io) == 1, "the head did not run");
+    /* One step of the drain (App_MainStep): what was raised before the head was
+     * posted, then the head. */
+    CHECK(RS_CS2_RunRaised(&fx.app->host, TaskRunner_HeadNumber(&fx.app->packet_runner)) == 1,
+        "the script did not have its turn before the packet");
     CHECK(strcmp(VarCManager_GetString(&varcs, DROP_VARC), "dropped") == 0,
-        "the drop script did not reach its end in its pass (\"%s\")",
-        VarCManager_GetString(&varcs, DROP_VARC));
-    head = fx.app->packet_runner.queue->head;
-    CHECK(head && strcmp(head->name, "ButtonDSend") == 0, "after the script the head is %s, not "
-        "the drop's packet", head ? head->name : "-");
+        "the drop script did not reach its end (\"%s\")", VarCManager_GetString(&varcs, DROP_VARC));
+    CHECK(fx.app->packet_runner.queue->head == head, "the packet went before the script");
     while( fx.app->packet_runner.queue->head && passes++ < 8 )
     {
         (void)main_pass(fx.app->packet_runner.queue, fx.io);
@@ -1350,8 +1237,8 @@ main(void)
     g_store = CfgStoreTest_BuildFromCache();
     if( !g_store )
         printf("note: no cache for the config store (CFGSTORE_CACHE): the cases whose ops read a value are skipped\n");
-    test_a_drag_complete_hook_runs_on_the_main_queue();
-    test_a_timer_fire_is_pending_once();
+    test_a_drag_complete_hook_runs_before_its_packet();
+    test_a_timer_fire_runs_the_hook_it_finds();
     test_a_newer_set_cancels_a_loc_model();
     test_a_server_set_cancels_a_loc_model();
     test_a_server_player_model_cancels_script_models();
@@ -1359,7 +1246,7 @@ main(void)
     test_a_closed_group_drops_the_loc_model();
     test_a_pack_hands_its_models_to_one_task();
     test_dialog_abort_runs_on_the_packet_queue();
-    test_a_script_gone_mid_read_is_forgotten();
+    test_a_script_whose_widget_went_does_not_run();
     test_a_clear_outlives_an_obj_model();
     test_a_cold_obj_model_keeps_the_scripts_pose();
     test_a_typed_burst_keeps_every_key();

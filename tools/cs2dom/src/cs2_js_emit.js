@@ -24,7 +24,7 @@
  * has not mutated anything, exactly as the C host must not.
  *
  * The retry test costs one comparison, and only the 174 opcodes the C client's
- * own yield planner can park on carry it (see generated/cs2_host_park.js).
+ * own runtime can park on carry it (see cs2_host_park.js).
  * The other ~460 host operations are plain calls.
  *
  * ------------------------------------------------------------------
@@ -38,7 +38,7 @@
  * sides are already 32-bit values.
  */
 
-import { PARK_CLASS_BY_OPCODE } from './generated/cs2_host_park.js';
+import { PARK_CLASS_BY_OPCODE } from './cs2_host_park.js';
 
 export const CS2_JS_EMIT_SCHEMA = 'cs2dom-js-emit/1';
 const AST_SCHEMA = 'rscache-cs2-ast/1';

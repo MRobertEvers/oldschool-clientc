@@ -187,8 +187,7 @@ app_frame_run_ticks(
             {
                 if( app_frame_settle_and_layout(app, "tick_cs2run") != TASK_RUNNER_IDLE )
                 {
-                    /* A parked head (a packet, a mount, a script) or the
-                     * paced catch-up's deadline does not stop the
+                    /* A parked head (a packet, a mount) does not stop the
                      * catch-up: the settle stays owed, the main queue's
                      * latch holds the next tick's hooks back
                      * (app_logic_tick), and that tick's pump and settle

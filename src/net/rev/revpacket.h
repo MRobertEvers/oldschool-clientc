@@ -1635,8 +1635,7 @@ pkt_runclientscript_set_str(
  * Two conventions meet at this call and they are not the same one. Here, an
  * argument's string belongs to the argument's own index `i` -- the index
  * `str_mask` bit `i` names. `RS_CS2_RunScript` takes the CS2 hook path's
- * convention instead: string 0 first, because `task_cs2_run.c` walks the
- * arguments with a separate running string counter and reads `str_args[str_i]`.
+ * convention instead: string 0 first (struct RS_CS2Call).
  *
  * Passing argument-indexed strings bound string N of the *packet* to string
  * local N of the *clientscript*, so a payload whose only string is the last

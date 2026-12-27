@@ -1,24 +1,16 @@
 /*
- * What a yield puts back (cs2vm2.h, struct CS2VM2_Took).
+ * What an instruction hands its host and what it does with the answer.
  *
- * Nothing is saved before an instruction runs. An implementation that pops and
- * is then told "not ready" puts back what it took, so the instruction runs
- * again on resume from the stacks it started with. The VM pops every request's
- * arguments (CS2VM2_Take*) and CS2VM2_Ask puts them back; no host pops.
+ * The VM pops a request's arguments and asks once (CS2VM2_Ask). The host answers
+ * by pushing what the instruction leaves, or with an error, which ends the
+ * script where it stands.
  *
- *   1. INV_GETOBJ pops (inv, slot) and asks. The host says "not ready" once.
- *      Both ints must be back on the stack, the pc on the instruction, and the
- *      second run must answer as if the first never happened.
- *   2. DB_GETFIELD the same, with three: (row, dbcolumn, index). It used to be
- *      the one request whose host popped its own arguments and put them back
- *      itself; it is asked like the rest now, and its arguments arrive in the
- *      request on both runs.
- *   2b. DB_FIND with a string value: the type tag names the stack the value is
- *      popped from, and the string goes back on the string stack.
- *   3. A host that pops and yields WITHOUT putting back -- which no host may
- *      do, the arguments are the VM's -- stops a debug build (the run aborts).
- *      A release build does not check, so that arm is only compiled with
- *      asserts on.
+ *   1. INV_GETOBJ (inv, slot): both arrive, and the answer stands where they did.
+ *   2. DB_GETFIELD (row, dbcolumn, index): the same with three.
+ *   3. DB_FIND with a string value: the type tag names the stack it is popped
+ *      from.
+ *   4. A host that answers with an error: the script ends there, and the thread
+ *      says which instruction it was.
  */
 
 #include "cs2vm2/cs2_opcode.h"
@@ -27,16 +19,10 @@
 #include "cs2vm2/cs2vm2_script.h"
 
 #include <assert.h>
-#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#if !defined(_WIN32)
-#include <sys/wait.h>
-#include <unistd.h>
-#endif
 
 static int g_fail = 0;
 
@@ -53,15 +39,9 @@ static int g_fail = 0;
         }                                                                                          \
     } while( 0 )
 
-enum HostMode
-{
-    HOST_YIELDS_ONCE,       /* not ready the first time, touching nothing */
-    HOST_POPS_AND_DOES_NOT, /* pops one value off the stack and yields: the defect */
-};
-
 struct Host
 {
-    enum HostMode mode;
+    int refuses;
     int calls;
     int seen[3];
     char seen_str[16];
@@ -75,19 +55,12 @@ host_exec(
     struct Host* host = (struct Host*)CS2VM_USER(thread);
 
     host->calls++;
-    if( host->mode == HOST_POPS_AND_DOES_NOT )
-    {
-        int discard;
-        if( CS2VM2_PopInt(thread, &discard) != CS2VM_EXECNO_OK )
-            return CS2VM_EXECNO_ERROR;
-        return CS2VM_EXECNO_YIELD;
-    }
+    if( host->refuses )
+        return CS2VM_EXECNO_ERROR;
     if( request->kind == CS2VM_HOST_REQUEST_INV_GETOBJ )
     {
         host->seen[0] = request->u.INV_GETOBJ.inv_id;
         host->seen[1] = request->u.INV_GETOBJ.slot;
-        if( host->calls == 1 )
-            return CS2VM_EXECNO_YIELD;
         return CS2VM2_PushInt(thread, 4151);
     }
     if( request->kind == CS2VM_HOST_REQUEST_DB_GETFIELD )
@@ -95,8 +68,6 @@ host_exec(
         host->seen[0] = request->u.DB_GETFIELD.row_id;
         host->seen[1] = request->u.DB_GETFIELD.column;
         host->seen[2] = request->u.DB_GETFIELD.index;
-        if( host->calls == 1 )
-            return CS2VM_EXECNO_YIELD;
         return CS2VM2_PushInt(thread, 55);
     }
     if( request->kind == CS2VM_HOST_REQUEST_DB_FIND )
@@ -108,8 +79,6 @@ host_exec(
             sizeof(host->seen_str),
             "%s",
             request->u.DB_FIND.value_str ? CS2VM2_StrText(request->u.DB_FIND.value_str) : "(null)");
-        if( host->calls == 1 )
-            return CS2VM_EXECNO_YIELD;
         return CS2VM2_PushInt(thread, 1);
     }
     return CS2VM_EXECNO_ERROR;
@@ -147,8 +116,7 @@ build(
 }
 
 static void
-run_yield_then_answer(
-    enum HostMode mode,
+test_ints(
     int opcode,
     int const* args,
     int arg_count,
@@ -165,25 +133,16 @@ run_yield_then_answer(
     printf("TEST: %s\n", label);
     memset(&host, 0, sizeof(host));
     memset(&error, 0, sizeof(error));
-    host.mode = mode;
     build(&script, opcodes, operands, opcode, args, arg_count);
     CS2VM2_Init(&vm);
     CS2VM2_BindHost(&vm, &host, host_exec);
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(&vm);
     CHECK_INT(CS2VM2_ThreadStart(thread, &script), CS2VM_EXECNO_OK, "start");
 
-    CHECK_INT((int)CS2VM2_ThreadRun(thread, &error), (int)CS2VM2_THREAD_YIELDED, "first run yields");
+    CHECK_INT((int)CS2VM2_ThreadRun(thread, &error), (int)CS2VM2_THREAD_DONE, "the script ends");
     CHECK_INT(host.calls, 1, "the host was asked once");
-    CHECK_INT(thread->ints_stack_top, 1 + arg_count, "every argument is back on the stack");
-    CHECK_INT(thread->ints_stack[0], -99, "the sentinel under them is untouched");
     for( int i = 0; i < arg_count; i++ )
-        CHECK_INT(thread->ints_stack[1 + i], args[i], "an argument is where it was");
-    CHECK_INT(CS2VM_FRAME(thread)->pc, 1 + arg_count, "the pc is back on the instruction");
-
-    CHECK_INT((int)CS2VM2_ThreadResume(thread, &error), (int)CS2VM2_THREAD_DONE, "resume finishes");
-    CHECK_INT(host.calls, 2, "the instruction ran again");
-    for( int i = 0; i < arg_count; i++ )
-        CHECK_INT(host.seen[i], args[i], "the second run saw the same argument");
+        CHECK_INT(host.seen[i], args[i], "an argument arrived");
     CHECK_INT(thread->ints_stack_top, 2, "the arguments are gone and the answer is pushed");
     CHECK_INT(thread->ints_stack[1], answer, "the answer");
     CHECK_INT(thread->ints_stack[0], -99, "the sentinel is still under it");
@@ -199,7 +158,7 @@ run_yield_then_answer(
 /* [push -99, push dbcolumn, push "abc", push 2, DB_FIND, RETURN]: the value is
  * on the string stack because the tag says 2. */
 static void
-test_db_find_string_value_goes_back(void)
+test_db_find_string_value(void)
 {
     struct CS2VM2 vm;
     struct CS2VM2_Script script;
@@ -211,10 +170,9 @@ test_db_find_string_value_goes_back(void)
     char abc[] = "abc";
     int n = 0;
 
-    printf("TEST: DB_FIND pops its value from the stack the tag names and puts it back\n");
+    printf("TEST: DB_FIND pops its value from the stack the tag names\n");
     memset(&host, 0, sizeof(host));
     memset(&error, 0, sizeof(error));
-    host.mode = HOST_YIELDS_ONCE;
     CS2VM2_ScriptInit(&script);
     script.script_id = 777999;
     operands[n] = -99;
@@ -240,16 +198,9 @@ test_db_find_string_value_goes_back(void)
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(&vm);
     CHECK_INT(CS2VM2_ThreadStart(thread, &script), CS2VM_EXECNO_OK, "start");
 
-    CHECK_INT((int)CS2VM2_ThreadRun(thread, &error), (int)CS2VM2_THREAD_YIELDED, "first run yields");
-    CHECK_INT(thread->ints_stack_top, 3, "the sentinel, the column and the tag are back");
-    CHECK_INT(thread->ints_stack[2], 2, "the tag is on top");
-    CHECK_INT(thread->strs_stack_top, 1, "the string value is back on the string stack");
-    CHECK_INT(
-        strcmp(CS2VM2_StrText(thread->strs_stack[0]), "abc"), 0, "and it is the same string");
-
-    CHECK_INT((int)CS2VM2_ThreadResume(thread, &error), (int)CS2VM2_THREAD_DONE, "resume finishes");
-    CHECK_INT(host.calls, 2, "the instruction ran again");
-    CHECK_INT(host.seen[0], 0x00A6200, "the retry saw the column");
+    CHECK_INT((int)CS2VM2_ThreadRun(thread, &error), (int)CS2VM2_THREAD_DONE, "the script ends");
+    CHECK_INT(host.calls, 1, "the host was asked once");
+    CHECK_INT(host.seen[0], 0x00A6200, "the column arrived");
     CHECK_INT(host.seen[1], 2, "and the tag");
     CHECK_INT(strcmp(host.seen_str, "abc"), 0, "and the string value");
     CHECK_INT(thread->ints_stack_top, 2, "the sentinel and the answer");
@@ -262,49 +213,35 @@ test_db_find_string_value_goes_back(void)
     CS2VM2_ScriptFree(&script);
 }
 
-#if !defined(NDEBUG) && !defined(_WIN32)
-/* The defect, in a child process: a debug build must not survive it. */
 static void
-test_a_yield_that_did_not_restore_stops_a_debug_build(void)
+test_an_error_ends_the_script(void)
 {
     int const args[3] = { 11, 22, 33 };
-    pid_t child;
-    int status = 0;
+    struct CS2VM2 vm;
+    struct CS2VM2_Script script;
+    struct CS2VM2_ThreadError error;
+    struct Host host;
+    uint16_t opcodes[8];
+    int operands[8];
 
-    printf("TEST: a host that pops and yields stops a debug build\n");
-    fflush(stdout);
-    child = fork();
-    if( child == 0 )
-    {
-        struct CS2VM2 vm;
-        struct CS2VM2_Script script;
-        struct CS2VM2_ThreadError error;
-        struct Host host;
-        uint16_t opcodes[8];
-        int operands[8];
-
-        /* The abort's own message is expected; keep it out of the test log. */
-        (void)freopen("/dev/null", "w", stderr);
-        memset(&host, 0, sizeof(host));
-        memset(&error, 0, sizeof(error));
-        host.mode = HOST_POPS_AND_DOES_NOT;
-        build(&script, opcodes, operands, CS2_OP_DB_GETFIELD, args, 3);
-        CS2VM2_Init(&vm);
-        CS2VM2_BindHost(&vm, &host, host_exec);
-        struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(&vm);
-        CS2VM2_ThreadStart(thread, &script);
-        (void)CS2VM2_ThreadRun(thread, &error);
-        _exit(0); /* reached only if nothing stopped it */
-    }
-    if( child < 0 || waitpid(child, &status, 0) != child )
-    {
-        printf("  FAIL: could not run the child\n");
-        g_fail++;
-        return;
-    }
-    CHECK_INT(WIFSIGNALED(status) ? WTERMSIG(status) : 0, SIGABRT, "the run aborted");
+    printf("TEST: a host that answers with an error ends the script there\n");
+    memset(&host, 0, sizeof(host));
+    memset(&error, 0, sizeof(error));
+    host.refuses = 1;
+    build(&script, opcodes, operands, CS2_OP_DB_GETFIELD, args, 3);
+    CS2VM2_Init(&vm);
+    CS2VM2_BindHost(&vm, &host, host_exec);
+    CS2VM2_ThreadStart(CS2VM2_ThreadMain(&vm), &script);
+    CHECK_INT((int)CS2VM2_ThreadRun(CS2VM2_ThreadMain(&vm), &error), (int)CS2VM2_THREAD_ERROR, "the script fails");
+    CHECK_INT(host.calls, 1, "the host was asked once");
+    CHECK_INT(error.opcode, CS2_OP_DB_GETFIELD, "the instruction is named");
+    CHECK_INT(error.pc, 4, "and where it stands");
+    CHECK_INT(error.script_id, script.script_id, "and its script");
+    CS2VM2_Free(&vm);
+    script.opcodes = NULL;
+    script.int_operands = NULL;
+    CS2VM2_ScriptFree(&script);
 }
-#endif
 
 int
 main(void)
@@ -312,32 +249,16 @@ main(void)
     int const inv_args[2] = { 95, 3 };
     int const db_args[3] = { 4001, 7, 0 };
 
-    run_yield_then_answer(
-        HOST_YIELDS_ONCE,
-        CS2_OP_INV_GETOBJ,
-        inv_args,
-        2,
-        4151,
-        "an instruction that popped two ints and was told not-ready puts them back");
-    run_yield_then_answer(
-        HOST_YIELDS_ONCE,
-        CS2_OP_DB_GETFIELD,
-        db_args,
-        3,
-        55,
-        "DB_GETFIELD's three arguments, popped by the VM, are back after a not-ready");
-    test_db_find_string_value_goes_back();
-#if !defined(NDEBUG) && !defined(_WIN32)
-    test_a_yield_that_did_not_restore_stops_a_debug_build();
-#else
-    printf("SKIP: the debug-build stop (this build has no asserts, or no fork)\n");
-#endif
+    test_ints(CS2_OP_INV_GETOBJ, inv_args, 2, 4151, "INV_GETOBJ hands over two ints and leaves one");
+    test_ints(CS2_OP_DB_GETFIELD, db_args, 3, 55, "DB_GETFIELD hands over three and leaves one");
+    test_db_find_string_value();
+    test_an_error_ends_the_script();
 
     if( g_fail )
     {
-        printf("yield restore test: %d FAILED\n", g_fail);
+        printf("host answer test: %d FAILED\n", g_fail);
         return 1;
     }
-    printf("yield restore test: all passed\n");
+    printf("host answer test: all passed\n");
     return 0;
 }

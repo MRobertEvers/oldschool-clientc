@@ -11,7 +11,7 @@
  *     is its own task, a resident body none; each part loads once however
  *     many fetches name it; a logout's cancel ends it.
  *   - A client trigger's subject is the script's own data
- *     (Task_CS2Run_SetSubject): each queued script writes ITS subject to the
+ *     (RS_CS2Call::subject): each raised script finds ITS subject in the
  *     client-op register at its first step, in place of the one-shot
  *     Task_ClientTriggerSubject queued in front of it.
  *   - The npc multi-resolve reads each rung's config through the assets table
@@ -43,7 +43,7 @@
 #include "engine/player_appearance.h"
 #include "engine/uitree_scene_bridge.h"
 #include "game/rs_clientop.h"
-#include "game/task_cs2_run.h"
+#include "game/cs2_call.h"
 #include "game/rs_worldmap_render.h"
 #include "game/task_entity_assets.h"
 #include "mem/torirs_mem.h"
@@ -413,20 +413,20 @@ test_script_carries_its_subject(void)
     struct RS_CS2Host host;
     struct CacheProvider provider;
     struct CacheProviderVTable vtable;
-    struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct TaskRunner main_queue;
+    struct RS_CS2Call call = RS_CS2_CallMake(0, -1);
     struct RS_ClientOpContext first;
     struct RS_ClientOpContext second;
-    struct ToriRS_Task* one;
-    struct ToriRS_Task* two;
 
-    printf("TEST: each queued trigger script writes its own subject at its first step\n");
+    printf("TEST: each raised trigger script has its own subject when it runs\n");
+    memset(&main_queue, 0, sizeof(main_queue));
     memset(&host, 0, sizeof(host));
     memset(&provider, 0, sizeof(provider));
     memset(&vtable, 0, sizeof(vtable));
     provider.vtable = &vtable;
     CacheProvider_InitEngineCaches(&provider);
     host.provider = &provider;
+    host.main_queue = &main_queue;
     /* A script host always has a tree (RS_CS2Host_Init asserts it); these
      * scripts name no widget, so an empty one. */
     host.tree = UITree_New(16);
@@ -439,21 +439,20 @@ test_script_carries_its_subject(void)
     second.kind = RS_CLIENTOP_NPC;
     second.uid = 26;
 
-    /* Script id 0: the script itself ends at once, after the subject. */
-    one = CreateTask_CS2RunMixed(&host, 0, -1, -1, NULL, 0, 0, NULL, 0);
-    two = CreateTask_CS2RunMixed(&host, 0, -1, -1, NULL, 0, 0, NULL, 0);
-    Task_CS2Run_SetSubject(one, &first);
-    Task_CS2Run_SetSubject(two, &second);
-    ToriRS_TaskQueue_Add(queue, one);
-    ToriRS_TaskQueue_Add(queue, two);
-    TEST_ASSERT(host.tables->clientop.active[RS_CLIENTOP_NPC].uid == -1, "queueing writes nothing");
-    (void)ToriRS_TaskQueue_RunTask(queue, io, one);
+    /* Script id 0: no script to run, once the subject is set. The second was
+     * raised after a task was posted, so the first has its turn alone. */
+    call.subject = &first;
+    RS_CS2_Raise(&host, &call, NULL);
+    main_queue.posted++;
+    call.subject = &second;
+    RS_CS2_Raise(&host, &call, NULL);
+    TEST_ASSERT(host.tables->clientop.active[RS_CLIENTOP_NPC].uid == -1, "raising writes nothing");
+    first.uid = 99;
+    TEST_ASSERT(RS_CS2_RunRaised(&host, 1) == 1, "one was raised before task 1");
     TEST_ASSERT(host.tables->clientop.active[RS_CLIENTOP_NPC].uid == 11, "the first script sees npc 11");
-    (void)ToriRS_TaskQueue_RunTask(queue, io, two);
+    TEST_ASSERT(RS_CS2_RunRaised(&host, UINT64_MAX) == 1, "the other after it");
     TEST_ASSERT(host.tables->clientop.active[RS_CLIENTOP_NPC].uid == 26, "the second sees npc 26");
 
-    ToriRS_TaskQueue_Free(queue);
-    ToriRS_IOBatch_Free(io);
     RS_CS2Host_Free(&host);
     UITree_Free(host.tree);
     CacheProvider_FreeEngineCaches(&provider);

@@ -11,7 +11,7 @@
 #include "engine/uitree_from_component.h"
 #include "engine/uitree_scene_bridge.h"
 #include "game/rs_cs2_host.h"
-#include "game/task_cs2_run.h"
+#include "game/cs2_call.h"
 #include "inv/inv_manager.h"
 #include "task_group_mount.h"
 #include "ui/uitree.h"
@@ -47,17 +47,6 @@ struct InterfaceOpenOnLoad
     char strv[TORIRS_COMPONENT_HOOK_STR_MAX][TORIRS_COMPONENT_HOOK_STR_LEN];
 };
 
-struct InterfaceOpenRuntimeHook
-{
-    int component_id;
-    int script_id;
-    int argc;
-    int argv[UITREE_HOOK_ARG_MAX];
-    uint64_t str_mask;
-    int str_argc;
-    char strv[UITREE_HOOK_STR_ARG_MAX][UITREE_HOOK_STR_ARG_LEN];
-};
-
 struct Task_InterfaceOpen
 {
     struct ToriRS_Task task;
@@ -75,18 +64,13 @@ struct Task_InterfaceOpen
 
     /*
      * Grown on demand rather than sized for the worst interface in the cache.
-     * Inline, these two were `onloads[256]` + `runtime_hooks[512]` of ~600-byte
-     * entries — 460 KB of the task's 556 KB, on every mount, when the gameframe
-     * collects six onloads and no runtime hooks. Thirty-eight of these tasks
-     * were live at peak: 21 MB. Push/At below; nothing indexes them directly.
+     * The gameframe collects six; an inline table of 256 was most of the task,
+     * and thirty-eight of these tasks were live at peak. Push/At below; nothing
+     * indexes them directly.
      */
     struct InterfaceOpenOnLoad* onloads;
     int onload_count;
     int onload_cap;
-
-    struct InterfaceOpenRuntimeHook* runtime_hooks;
-    int runtime_hook_count;
-    int runtime_hook_cap;
 
     /* The server's stored IF_SETTEXT / IF_SETHIDE / IF_SETCOLOUR values
      * (InterfaceOpen_SetStores), applied to the group's fresh nodes before
@@ -96,7 +80,6 @@ struct Task_InterfaceOpen
     struct UIIfIntStore const* colours;
 
     int i;
-    int script_id;
     /* The group's Task_GroupMount, queued beside this one: 1 until it ends. */
     int join;
     /* The group was in the tree before this open asked for it (a script, or
@@ -161,10 +144,8 @@ upload_model_nodes(
 }
 
 /*
- * The two collected lists. `Push` returns the new entry to fill (NULL if the
- * cap or the allocator says no); `At` is the checked read — the loops that
- * replay these run across protothread yields, so an index that has drifted past
- * the count is a real failure mode rather than a theoretical one.
+ * The collected list. `Push` returns the new entry to fill (NULL at the cap);
+ * `At` is the checked read.
  */
 static struct InterfaceOpenOnLoad*
 Task_InterfaceOpen_PushOnLoad(struct Task_InterfaceOpen* self)
@@ -195,37 +176,6 @@ Task_InterfaceOpen_OnLoadAt(
     assert(index >= 0);
     assert(index < self->onload_count && "onload index out of range");
     return &self->onloads[index];
-}
-
-static struct InterfaceOpenRuntimeHook*
-Task_InterfaceOpen_PushRuntimeHook(struct Task_InterfaceOpen* self)
-{
-    assert(self);
-    if( self->runtime_hook_count >= self->runtime_hook_cap )
-    {
-        int cap = self->runtime_hook_cap ? self->runtime_hook_cap * 2 : 8;
-        struct InterfaceOpenRuntimeHook* grown;
-        if( cap > INTERFACE_OPEN_RUNTIME_HOOK_MAX )
-            cap = INTERFACE_OPEN_RUNTIME_HOOK_MAX;
-        if( self->runtime_hook_count >= cap )
-            return NULL;
-        grown = (struct InterfaceOpenRuntimeHook*)ToriMem_Realloc(
-            ToriRS_TaskMem(&self->task), self->runtime_hooks, (size_t)cap * sizeof(*grown));
-        self->runtime_hooks = grown;
-        self->runtime_hook_cap = cap;
-    }
-    return &self->runtime_hooks[self->runtime_hook_count++];
-}
-
-static struct InterfaceOpenRuntimeHook const*
-Task_InterfaceOpen_RuntimeHookAt(
-    struct Task_InterfaceOpen const* self,
-    int index)
-{
-    assert(self);
-    assert(index >= 0);
-    assert(index < self->runtime_hook_count && "runtime hook index out of range");
-    return &self->runtime_hooks[index];
 }
 
 static void
@@ -694,67 +644,6 @@ mount_pack_under_target(struct Task_InterfaceOpen* self)
     InterfaceOpen_MountGroupUnder(self->tree, self->target_uid, self->interface_id, self->mount_type);
 }
 
-static void
-collect_sub_change_hooks(struct Task_InterfaceOpen* self)
-{
-    struct UITreeNodeSet const* set;
-    int si;
-    self->runtime_hook_count = 0;
-    set = &self->tree->sub_change_hooks;
-    for( si = 0; si < set->count; si++ )
-    {
-        int32_t i = set->slots[si];
-        int c;
-        struct UITreeRuntimeScriptHook view;
-        struct UITreeRuntimeScriptHook const* slot = &view;
-        struct InterfaceOpenRuntimeHook* dst;
-        assert(i >= 0);
-        assert((uint32_t)i < self->tree->component_count);
-        c = i;
-        if( UITree_CompFreed(self->tree, c) )
-            continue;
-        view = UITree_Hook(self->tree, c, UITREE_HOOK_ON_SUB_CHANGE);
-        if( slot->script_id <= 0 )
-            continue;
-        if( torirs_env_onsubchange_debug() )
-            TORIRS_LOG("onsubchange-collect: sub-iface=%d component 0x%08x (%d|%d) script=%d\n",
-                self->interface_id,
-                (unsigned)UITree_CompComponentId(self->tree, c),
-                (UITree_CompComponentId(self->tree, c) >> 16) & 0xffff,
-                UITree_CompComponentId(self->tree, c) & 0xffff,
-                slot->script_id);
-        dst = Task_InterfaceOpen_PushRuntimeHook(self);
-        if( !dst )
-        {
-            TORIRS_LOG("InterfaceOpen: runtime-hook list full at %d\n",
-                    self->runtime_hook_count);
-            break;
-        }
-        dst->component_id = UITree_CompComponentId(self->tree, c);
-        dst->script_id = slot->script_id;
-        dst->argc = slot->argc;
-        if( dst->argc > 32 )
-            dst->argc = 32;
-        if( dst->argc > 0 )
-            (void)UITree_HookArgsCopy(slot, dst->argv, dst->argc);
-        dst->str_mask = slot->str_mask;
-        dst->str_argc = slot->str_argc > UITREE_HOOK_STR_ARG_MAX ? UITREE_HOOK_STR_ARG_MAX
-                                                                 : slot->str_argc;
-        /* The hook's strings are a view into the tree's run arena, while
-         * `dst->strv` is a flat snapshot this task carries across its yields.
-         * Copy string by string.
-         *
-         * The memset is not tidiness: `runtime_hook_count` resets to 0 on every
-         * collect, so a slot reused by a later pass would otherwise still hold
-         * the previous hook's strings past `str_argc`, and step 8 hands all
-         * UITREE_HOOK_STR_ARG_MAX of them to the script. */
-        memset(dst->strv, 0, sizeof(dst->strv));
-        for( int sj = 0; sj < dst->str_argc; sj++ )
-            snprintf(
-                dst->strv[sj], UITREE_HOOK_STR_ARG_LEN, "%s", UITree_HookStr(slot, sj));
-    }
-}
-
 static int
 Task_InterfaceOpen_Run(
     struct ToriRS_Task* base,
@@ -890,40 +779,24 @@ Task_InterfaceOpen_Run(
     for( self->i = 0; self->i < self->onload_count; self->i++ )
     {
         struct InterfaceOpenOnLoad const* hook = Task_InterfaceOpen_OnLoadAt(self, self->i);
-        int const* args;
-        int arg_count;
+        struct RS_CS2Call call;
+        char const* strs[TORIRS_COMPONENT_HOOK_STR_MAX];
 
-        self->script_id = hook->script_id;
-        if( self->script_id <= 0 )
+        if( hook->script_id <= 0 )
             continue;
-
+        for( int si = 0; si < TORIRS_COMPONENT_HOOK_STR_MAX; si++ )
+            strs[si] = hook->strv[si];
+        call = RS_CS2_CallMake(hook->script_id, hook->component_id);
+        /* argv[0] is the script id (always an int): the arguments follow. */
         if( hook->argc > 1 )
         {
-            args = hook->argv + 1;
-            arg_count = hook->argc - 1;
+            call.ints = hook->argv + 1;
+            call.count = hook->argc - 1;
         }
-        else
-        {
-            args = NULL;
-            arg_count = 0;
-        }
-
-        {
-            /* argv[0] is the script id (always int) — args drop it, shift mask. */
-            char const* strp[TORIRS_COMPONENT_HOOK_STR_MAX];
-            for( int si = 0; si < TORIRS_COMPONENT_HOOK_STR_MAX; si++ )
-                strp[si] = hook->strv[si];
-            PT_TASK_AWAITSELF_IF(CreateTask_CS2RunMixed(
-                self->host,
-                self->script_id,
-                hook->component_id,
-                hook->component_id,
-                args,
-                arg_count,
-                hook->str_mask >> 1,
-                strp,
-                hook->str_argc));
-        }
+        call.str_mask = hook->str_mask >> 1;
+        call.strs = strs;
+        call.str_count = hook->str_argc;
+        RS_CS2_Call(self->host, &call);
     }
 
     /* 7. Re-layout after onLoad. */
@@ -942,25 +815,7 @@ Task_InterfaceOpen_Run(
      * write the mounted host origin back as a child-local offset. */
     if( self->target_uid >= 0 )
     {
-        collect_sub_change_hooks(self);
-        for( self->i = 0; self->i < self->runtime_hook_count; self->i++ )
-        {
-            struct InterfaceOpenRuntimeHook const* hook =
-                Task_InterfaceOpen_RuntimeHookAt(self, self->i);
-            char const* strp[UITREE_HOOK_STR_ARG_MAX];
-            for( int si = 0; si < UITREE_HOOK_STR_ARG_MAX; si++ )
-                strp[si] = hook->strv[si];
-            PT_TASK_AWAITSELF_IF(CreateTask_CS2RunMixed(
-                self->host,
-                hook->script_id,
-                hook->component_id,
-                hook->component_id,
-                hook->argc > 0 ? hook->argv : NULL,
-                hook->argc,
-                hook->str_mask,
-                strp,
-                hook->str_argc));
-        }
+        RS_CS2_CallSubChangeHooks(self->host);
         layout_tree(self);
     }
 
@@ -1010,7 +865,6 @@ Task_InterfaceOpen_Free(struct ToriRS_Task* base)
         Task_DropSpawned(&self->task, &self->join);
     /* Both lists are the task's own scratch (ToriRS_TaskMem). */
     ToriMem_Free(base->mem, self->onloads);
-    ToriMem_Free(base->mem, self->runtime_hooks);
     ToriMem_Free(ToriMem_Ui(), base);
 }
 

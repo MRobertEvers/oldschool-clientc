@@ -121,8 +121,7 @@ enum SettleGateWithhold
     SETTLE_GATE_WITHHOLD_LOGOUT_HOLD,
     /** A script settle at the interaction (after the gate passed, so the
      *  main queue held only what the interaction posted) did not finish: a
-     *  hook it raised waits on its read, or the paced catch-up's deadline
-     *  stopped it. A settle ahead of the gate that did not finish is the
+     *  mount it posted waits on its read. A settle ahead of the gate that did not finish is the
      *  gate's (SETTLE_GATE_WITHHOLD_GATE, reason packet_runner_had_work),
      *  whatever kind of task the parked head is; the logic ticks have run in
      *  that frame either way. */

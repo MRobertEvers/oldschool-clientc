@@ -430,13 +430,7 @@ struct ToriRS_ScriptApi
      * script's int arguments and strings its string arguments, each in order;
      * more of either than the script declares is INVALID_ARGUMENT.
      *
-     * A synchronous run cannot wait for the cache. When the script, or
-     * anything it reaches (a gosub, an enum, a db row, ...), is not resident
-     * the run is abandoned at that opcode, the load is queued, and the answer
-     * is PENDING: ask again on a later frame. A load that ran and found
-     * nothing answers that lookup's miss on the next run, as Task_CS2Run's own
-     * resume does. NATIVE_BLOCKED for a script that awaits something only an
-     * interface mount can supply (a component pack, a model to bake); FAILED
+     * A script never waits, so the answer is always this call's: FAILED
      * for a script error; BUDGET_EXCEEDED when it left more on a stack than a
      * ToriRS_ScriptResult holds; UNAVAILABLE on a client with no CS2 VM.
      * RUNELITE_CALLBACK opcodes inside the run raise no plugin callback.

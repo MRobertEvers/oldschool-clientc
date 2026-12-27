@@ -4,8 +4,6 @@
  *
  *   - the first gosub at a pc asks the host; the next push the same callee
  *     without asking;
- *   - a callee that is not resident yields, remembers nothing, and is asked
- *     for again on resume, exactly as before;
  *   - freeing ANY script makes every remembered callee stale, so a freed
  *     callee is never pushed: the host's new answer is;
  *   - preparing the caller again (a test that changed an opcode) forgets.
@@ -77,11 +75,9 @@ destroy(struct CS2VM2_Script* script)
     ToriMem_Free(ToriMem_Script(), script);
 }
 
-/* The host: answers GOSUB_WITH_PARAMS with g_callee, or "not ready" while
- * g_yields is positive. Counts every ask. */
+/* The host: answers GOSUB_WITH_PARAMS with g_callee. Counts every ask. */
 static struct CS2VM2_Script* g_callee;
 static int g_asks;
-static int g_yields;
 
 static int
 test_host_exec(struct CS2VM2_Thread* thread, struct CS2VM_HostRequest* request)
@@ -93,29 +89,19 @@ test_host_exec(struct CS2VM2_Thread* thread, struct CS2VM_HostRequest* request)
         return CS2VM_EXECNO_ERROR;
     }
     g_asks++;
-    if( g_yields > 0 )
-    {
-        g_yields--;
-        return CS2VM_EXECNO_YIELD;
-    }
     assert(g_callee);
     return CS2VM2_PushCallScript(thread, g_callee);
 }
 
-/* Run `caller` to completion on `vm` (resuming after any yield) and answer
- * what it left on top of the int stack. */
+/* Run `caller` on `vm` and answer what it left on top of the int stack. */
 static int
 run(struct CS2VM2* vm, struct CS2VM2_Script* caller)
 {
     struct CS2VM2_Thread* t = CS2VM2_ThreadMain(vm);
     struct CS2VM2_ThreadError err = { 0 };
-    enum CS2VM2_ThreadStatus status;
 
     CS2VM2_ThreadStart(t, caller);
-    status = CS2VM2_ThreadRun(t, &err);
-    while( status == CS2VM2_THREAD_YIELDED )
-        status = CS2VM2_ThreadResume(t, &err);
-    if( status != CS2VM2_THREAD_DONE )
+    if( CS2VM2_ThreadRun(t, &err) != CS2VM2_THREAD_DONE )
         return -1000;
     return t->ints_stack_top > 0 ? t->ints_stack[t->ints_stack_top - 1] : -1;
 }
@@ -152,13 +138,12 @@ main(void)
     CHECK(caller->callees != NULL, "a script with a gosub gets a callee table at load");
     CHECK(added->callees == NULL, "a script without one gets none");
 
-    /* Not resident: the gosub yields, remembers nothing, asks again. */
+    /* The first gosub at a pc asks. */
     g_callee = added;
     g_asks = 0;
-    g_yields = 1;
-    CHECK(run(&vm, caller) == 15, "a callee that yields first: the run completes");
-    CHECK(g_asks == 2, "the yield and the retry both asked the host");
-    CHECK(CS2VM2_CalleeRemembered(caller, 2) == added, "the callee the retry pushed is remembered");
+    CHECK(run(&vm, caller) == 15, "first run: the callee's answer");
+    CHECK(g_asks == 1, "the gosub asked the host once");
+    CHECK(CS2VM2_CalleeRemembered(caller, 2) == added, "and the callee it pushed is remembered");
 
     /* Remembered: no ask. */
     g_asks = 0;

@@ -2815,45 +2815,6 @@ app_plugin_tick(void* user)
     return (int)app->server_tick.serial;
 }
 
-/* What a plugin-run script's yield waits for, answered against the memo. */
-enum AppPluginScriptAwait
-{
-    APP_PLUGIN_SCRIPT_RESUME,
-    APP_PLUGIN_SCRIPT_PENDING,
-    APP_PLUGIN_SCRIPT_BLOCKED,
-};
-
-static enum AppPluginScriptAwait
-app_plugin_script_await(struct App* app, struct CS2VM_HostRequest const* request)
-{
-    struct CS2RunAwait await;
-
-    assert(app);
-    assert(request);
-    if( !CS2Run_RequestAwait(&app->host, request, &await) )
-        return APP_PLUGIN_SCRIPT_BLOCKED;
-    for( int i = 0; i < await.count; i++ )
-    {
-        struct AssetKey const key = await.keys[i];
-        int const kind = APP_PLUGIN_LOAD_PLAN + key.kind * APP_PLUGIN_LOAD_PLAN + key.variant;
-        struct AppPluginLoadMemo* memo = app_plugin_load_find(app, kind, key.id);
-
-        assert(key.variant >= 0);
-        assert(key.variant < APP_PLUGIN_LOAD_PLAN);
-        if( memo && memo->join > 0 )
-            return APP_PLUGIN_SCRIPT_PENDING;
-        /* A load of this record has already ENDED and the host still yields
-         * on it: there is no such record, and the resume answers the miss. */
-        if( memo )
-            continue;
-        /* Through the assets table, as a script task's own wait: one load in
-         * flight per asset whoever wants it. */
-        if( app_plugin_load_await(app, kind, key) )
-            return APP_PLUGIN_SCRIPT_PENDING;
-    }
-    return APP_PLUGIN_SCRIPT_RESUME;
-}
-
 static int
 app_plugin_script_results(struct CS2VM2_Thread* thread, struct ToriRS_ScriptResult* out)
 {
@@ -2879,20 +2840,12 @@ app_plugin_script_results(struct CS2VM2_Thread* thread, struct ToriRS_ScriptResu
 }
 
 /*
- * One clientscript, run to completion inside the caller's frame, on the
- * client's own host (RS_CS2Host_Exec) and a VM of its own from the pool --
- * Task_CS2Run's start and resume loop without the waiting.
+ * One clientscript, run to its end inside the caller's frame, on the client's
+ * own host (RS_CS2Host_Exec) and a VM of its own, for the values it returns.
  *
- * "Idle" is what the host can see: no script's ThreadRun on the stack
- * (trace_script_id, which Task_CS2Run sets around every call), no named
- * callback in progress, no yield half taken. A script parked on a load is
- * not running and holds its own VM, so it does not count.
- *
- * Every yield is answered here and never awaited: a load is queued and the
- * run abandoned (PENDING), a load that already ran is resumed into its miss,
- * and a request only Task_CS2Run's resume can satisfy is NATIVE_BLOCKED.
- * The named-callback hook is detached for the run, so a RUNELITE_CALLBACK
- * opcode in it does not re-enter the plugin dispatch that called us.
+ * Refused while a script or a named callback is on the stack. The
+ * named-callback hook is detached for the run, so a RUNELITE_CALLBACK opcode in
+ * it does not re-enter the plugin dispatch that called us.
  */
 static int
 app_plugin_script_run(
@@ -2911,6 +2864,7 @@ app_plugin_script_run(
     int (*saved_item_search)(void* user, char const* query, bool tradeable_only, int* out, int cap);
     int ints = 0;
     int strings = 0;
+    struct CS2VM2_ThreadError err = { 0 };
     int result = TORIRS_CONTRACT_FAILED;
 
     assert(app);
@@ -2921,7 +2875,7 @@ app_plugin_script_run(
     if( App_UiLogic(app) != APP_UI_LOGIC_CS2 || !app->provider )
         return TORIRS_CONTRACT_UNAVAILABLE;
     host = &app->host;
-    if( host->trace_script_id >= 0 || host->script_callback_running || host->has_pending )
+    if( host->script_running || host->script_callback_running )
         return TORIRS_CONTRACT_WRONG_CONTEXT;
 
     /* Prepared now from the resident archive when it is not kept: NULL is a
@@ -2965,49 +2919,16 @@ app_plugin_script_run(
      * callback, and the search it reaches is the client's. */
     saved_item_search = host->item_search;
     host->item_search = NULL;
-    for( int resumes = 0;; resumes++ )
-    {
-        struct CS2VM2_ThreadError err = { 0 };
-        enum CS2VM2_ThreadStatus status;
-        enum AppPluginScriptAwait await;
-        struct CS2VM_HostRequest request;
-
-        /* A request whose yield never marks its await spent would resume into
-         * the same yield for ever; Task_CS2Run would spin on it as well, but
-         * across frames. Here it is one call, so it is bounded. */
-        if( resumes > 256 )
-        {
-            CS2VM2_ResetRuntime(thread);
-            result = TORIRS_CONTRACT_FAILED;
-            break;
-        }
-        host->trace_script_id = script_id;
-        status = CS2VM2_ThreadRun(thread, &err);
-        host->trace_script_id = -1;
-        if( status == CS2VM2_THREAD_DONE )
-        {
-            result = app_plugin_script_results(thread, out);
-            break;
-        }
-        if( status != CS2VM2_THREAD_YIELDED || !host->has_pending )
-        {
-            TORIRS_ERR("plugin scripts.run: script %d failed at opcode %d pc %d (in script %d)\n",
-                script_id, CS2VM2_DialectWireOf(NULL, thread->last_error_opcode), thread->last_error_pc,
-                thread->last_error_script_id);
-            host->has_pending = false;
-            CS2VM2_ResetRuntime(thread);
-            result = TORIRS_CONTRACT_FAILED;
-            break;
-        }
-        request = host->pending;
-        host->has_pending = false;
-        await = app_plugin_script_await(app, &request);
-        if( await == APP_PLUGIN_SCRIPT_RESUME )
-            continue;
-        CS2VM2_ResetRuntime(thread);
-        result = await == APP_PLUGIN_SCRIPT_PENDING ? TORIRS_CONTRACT_PENDING : TORIRS_CONTRACT_NATIVE_BLOCKED;
-        break;
-    }
+    host->script_running = true;
+    host->trace_script_id = script_id;
+    if( CS2VM2_ThreadRun(thread, &err) == CS2VM2_THREAD_DONE )
+        result = app_plugin_script_results(thread, out);
+    else
+        TORIRS_ERR("plugin scripts.run: script %d failed at opcode %d pc %d (in script %d)\n",
+            script_id, CS2VM2_DialectWireOf(NULL, thread->last_error_opcode), thread->last_error_pc,
+            thread->last_error_script_id);
+    host->trace_script_id = -1;
+    host->script_running = false;
     host->script_callback = saved_callback;
     host->item_search = saved_item_search;
     CS2VM2_Release(vm);
@@ -7546,7 +7467,7 @@ app_widget_listener(struct App* app, struct UITree const* tree, int c, struct Pl
     {
         for( int i = 0; i < app->host.inv_transmit_hook_count; i++ )
         {
-            struct RS_CS2InvTransmitHook const* h = &app->host.inv_transmit_hooks[i];
+            struct RS_CS2TransmitHook const* h = &app->host.inv_transmit_hooks[i];
             if( h->component_id == UITree_CompComponentId(tree, c) && h->script_id > 0 )
                 return app_widget_transmit_listener(h->component_id, h->script_id, h->int_args, h->int_arg_count,
                                                     h->str_arg_mask, h->str_arg_count, h->str_args, r);
@@ -7556,7 +7477,7 @@ app_widget_listener(struct App* app, struct UITree const* tree, int c, struct Pl
     {
         for( int i = 0; i < app->host.var_transmit_hook_count; i++ )
         {
-            struct RS_CS2VarTransmitHook const* h = &app->host.var_transmit_hooks[i];
+            struct RS_CS2TransmitHook const* h = &app->host.var_transmit_hooks[i];
             if( h->component_id == UITree_CompComponentId(tree, c) && h->script_id > 0 )
                 return app_widget_transmit_listener(h->component_id, h->script_id, h->int_args, h->int_arg_count,
                                                     h->str_arg_mask, h->str_arg_count, h->str_args, r);

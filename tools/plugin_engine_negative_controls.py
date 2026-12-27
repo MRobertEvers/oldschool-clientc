@@ -167,27 +167,22 @@ def run_cs2_controls(src, out, make_args, selected):
     link = next(shlex.split(line) for line in recipe.splitlines()
                 if "game/test/rs_cs2_transmit_pump_test.c " in line and " -o " in line)
     compile_commands = {}
-    snapshot = "this same pass. */\n        if( UITree_ResolveRef(self->host->tree, hook->ref) < 0 )"
-    registry = ("if( UITree_ResolveRef(self->host->tree, hook->ref) < 0 )\n"
-                "        {\n            hook->last_seen_serial = self->host->inv_change_serial;")
     controls = {
-        "resume_context": ("if( self->has_resume_context )", "if( false )",
-                           "resumed callback respects widget incarnation dot=0 stale=1"),
-        "dispatch_compaction": (
-            "if( hint < count && task_cs2_refs_equal(ref, task_cs2_hook_ref(hooks, stride, hint)) )",
-            "if( hint < count )", "compaction cannot skip original listener channel=0"),
-        "queued_origin": ("(!self->started &&", "(false &&",
-                          "queued CS2 callback cannot write recycled native ID"),
-        "snapshot_identity": (snapshot, snapshot.replace(
-            "UITree_ResolveRef(self->host->tree, hook->ref)",
-            "UITree_FindByComponentId(self->host->tree, hook->component_id)"),
-            "snapshot callback 0 cannot reach replacement"),
-        "registry_identity": (registry, registry.replace(
-            "UITree_ResolveRef(self->host->tree, hook->ref)",
-            "UITree_FindByComponentId(self->host->tree, hook->component_id)"),
+        "pass_compaction": ("game/cs2_transmit.c",
+            "if( hint < table->count && transmit_same_node(ref, table->hooks[hint].ref) )", "if( hint < table->count )",
+            "compaction cannot skip original listener channel=0"),
+        "raised_origin": ("game/cs2_call.c",
+            "if( cs2_component_gone(host, b) )", "if( false )",
+            "raised CS2 callback cannot write recycled native ID"),
+        "sub_change_identity": ("game/cs2_transmit.c",
+            "if( UITree_ResolveRef(tree, noted[i].ref) >= 0 )",
+            "if( UITree_FindByComponentId(tree, noted[i].component_id) >= 0 )",
+            "the dead widget's onSubChange did not reach the one that took its id"),
+        "registry_identity": ("game/cs2_transmit.c",
+            "if( UITree_ResolveRef(host->tree, hook->ref) < 0 )",
+            "if( UITree_FindByComponentId(host->tree, hook->component_id) < 0 )",
             "registry callback 0 cannot reach replacement"),
     }
-    controls = {name: ("game/task_cs2_run.c", *control) for name, control in controls.items()}
     controls.update({
         "widget_pose": ("engine/uitree_anim.c", "if( !cache ) return source;", "if( true ) return source;",
                         "model widgets own independent animation poses"),

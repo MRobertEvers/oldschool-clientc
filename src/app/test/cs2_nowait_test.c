@@ -1,6 +1,6 @@
 /*
- * A client script never waits on an asset (task_cs2_run.c, the yield table):
- * the ops converted by the owner's decisions of 2026-12-01, each driven
+ * A client script never waits on an asset (game/cs2_call.h): the ops that
+ * meet one that is not resident, each driven
  * through the real host (RS_CS2Host_Exec) on a stack App whose provider has a
  * test ComponentPackDecode and whose assets table has fake loaders the test
  * answers by hand.
@@ -8,11 +8,10 @@
  * Pins:
  *   - INLINE MOUNT: an op that names a component of a group that is not in
  *     the tree (IF_FIND, a setter) decodes the group from resident interface
- *     data and bakes it then and there: it never yields, finds the component
+ *     data and bakes it then and there: it finds the component
  *     at once, and the bake is hidden (no one opened it). A group the cache
- *     does not have is "not found", also without a yield. The pose an
- *     IF_SETMODELANGLE writes on an unopened group lands on the baked node
- *     (moved here from test-cs2-transmit-pump, where it yielded to mount).
+ *     does not have is "not found". The pose an
+ *     IF_SETMODELANGLE writes on an unopened group lands on the baked node.
  *   - LATE SPRITE: IF_SETGRAPHIC with a sprite that is not resident does not
  *     yield: the node is bound to a scene id at once, one fill task is
  *     pending, and the sprite fills that id when it lands.
@@ -24,11 +23,7 @@
  *   - VALUE OPS: enum, struct, obj, npc, inv, map element, db and paragraph
  *     reads answer from the CS2 config store built from cache.osrs242
  *     (CFGSTORE_CACHE=<dat2 dir>, default ../cache.osrs242; skipped when
- *     absent) and never yield.
- *   - THE ASSERT: CS2Run_AssertMayWait aborts for any request that would
- *     park (a gosub, a sprite, a group, a value read that yielded with no
- *     plan, a VISUAL op on a host with its hook), in a forked child, and
- *     returns only for a VISUAL op on a host without the hook.
+ *     absent).
  *
  *   make -C src test-cs2-nowait
  */
@@ -44,18 +39,14 @@
 #include "engine/uitree_builder/task_group_mount.h"
 #include "engine/uitree_scene_bridge.h"
 #include "game/rs_cs2_host.h"
-#include "game/task_cs2_run.h"
 #include "mem/torirs_mem.h"
 #include "toridraw_scene.h"
 #include "ui/uitree.h"
 
 #include <assert.h>
-#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/wait.h>
-#include <unistd.h>
 
 static int g_failures;
 
@@ -237,7 +228,6 @@ fixture_init(struct Fixture* fx)
     RS_CS2Host_MakeTables(&fx->app.host);
     fx->app.host.bridge = &fx->app.bridge;
     fx->app.host.world_user = &fx->app;
-    fx->app.host.assets = fx->app.assets;
     App_IfAssetsBindBridge(&fx->app);
     fx->io = ToriRS_IOBatch_New();
     CS2VM2_Init(&fx->vm);
@@ -316,8 +306,7 @@ test_inline_mount(void)
     request.kind = CS2VM_HOST_REQUEST_IF_FIND;
     request.u.IF_FIND.component_id = (GROUP << 16) | MODEL_CHILD;
     request.u.IF_FIND.dot_operand = 0;
-    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "IF_FIND does not yield");
-    TEST_ASSERT(!fx.app.host.has_pending, "and parks no request");
+    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "IF_FIND answers at once");
     TEST_ASSERT(top_int(fx.thread) == 1, "it finds the component at once");
     TEST_ASSERT(g_pack_decodes == 1, "the group was decoded once, synchronously");
     root = UITree_FindByComponentId(fx.app.tree, GROUP << 16);
@@ -328,8 +317,7 @@ test_inline_mount(void)
     TEST_ASSERT(g_pack_decodes == 1, "without decoding the group again");
 
     request.u.IF_FIND.component_id = (ABSENT_GROUP << 16) | 1;
-    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "a group the cache lacks does not yield");
-    TEST_ASSERT(!fx.app.host.has_pending, "and parks nothing");
+    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "a group the cache lacks answers at once");
     TEST_ASSERT(top_int(fx.thread) == 0, "its component is not found");
     TEST_ASSERT(UITree_FindByComponentId(fx.app.tree, ABSENT_GROUP << 16) < 0, "and nothing is baked");
     fixture_free(&fx);
@@ -397,8 +385,7 @@ test_late_sprite(void)
     request.kind = CS2VM_HOST_REQUEST_IF_SETGRAPHIC;
     request.u.IF_SETGRAPHIC.component_id = (GROUP << 16) | GRAPHIC_CHILD;
     request.u.IF_SETGRAPHIC.graphic_id = 88;
-    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "IF_SETGRAPHIC does not yield");
-    TEST_ASSERT(!fx.app.host.has_pending, "and parks no request");
+    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "IF_SETGRAPHIC answers at once");
     scene_id = UITreeSceneBridge_EnsureSprite(&fx.app.bridge, 88);
     TEST_ASSERT(scene_id > 0, "the sprite is bound to a scene id at once");
     TEST_ASSERT(idx >= 0 && UITree_CompRsGraphic(fx.app.tree, idx)->scene_id == scene_id,
@@ -432,13 +419,12 @@ test_late_font(void)
     request.kind = CS2VM_HOST_REQUEST_IF_SETTEXTFONT;
     request.u.IF_SETTEXTFONT.component_id = (GROUP << 16) | TEXT_CHILD;
     request.u.IF_SETTEXTFONT.font_id = 495;
-    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "IF_SETTEXTFONT does not yield");
-    TEST_ASSERT(!fx.app.host.has_pending, "and parks no request");
+    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "IF_SETTEXTFONT answers at once");
     idx = UITree_FindByComponentId(fx.app.tree, (GROUP << 16) | TEXT_CHILD);
     TEST_ASSERT(idx >= 0 && UITree_CompRsText(fx.app.tree, idx)->font_id == 495, "the node names the font now");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 495, ASSET_CONFIG_FONT) == 1, "one load of the font");
-    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "a second set does not yield either");
+    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "a second set answers too");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 495, ASSET_CONFIG_FONT) == 1, "and asks for nothing more");
     Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_CONFIG, 495, ASSET_CONFIG_FONT), false);
@@ -461,48 +447,7 @@ test_gosub_absent_is_an_error(void)
     request.kind = CS2VM_HOST_REQUEST_GOSUB_WITH_PARAMS;
     request.u.GOSUB_WITH_PARAMS.script_id = 4242;
     TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_ERROR, "the gosub errors");
-    TEST_ASSERT(!fx.app.host.has_pending, "and parks no request");
     fixture_free(&fx);
-}
-
-/* ---- the assert --------------------------------------------------------------- */
-
-static void
-noop_worldmap_continuation(void* user)
-{
-    (void)user;
-}
-
-/* Runs CS2Run_AssertMayWait on `request` in a child, with or without a world
- * map continuation hook on the host; true when it aborted. */
-static bool
-assert_aborts_hooked(
-    struct CS2VM_HostRequest const* request,
-    bool worldmap_hook)
-{
-    pid_t pid;
-    int status = 0;
-
-    fflush(stdout);
-    pid = fork();
-    assert(pid >= 0);
-    if( pid == 0 )
-    {
-        struct Fixture fx;
-        fixture_init(&fx);
-        if( worldmap_hook )
-            fx.app.host.worldmap_continuation = noop_worldmap_continuation;
-        CS2Run_AssertMayWait(&fx.app.host, request, 7001, NULL);
-        _exit(0);
-    }
-    (void)waitpid(pid, &status, 0);
-    return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT;
-}
-
-static bool
-assert_aborts(struct CS2VM_HostRequest const* request)
-{
-    return assert_aborts_hooked(request, false);
 }
 
 /* ---- value ops: the config store ------------------------------------------- */
@@ -523,12 +468,12 @@ noop_obj_model_continuation(
 }
 
 static int
-exec_no_yield(
+exec_ok(
     struct Fixture* fx,
     struct CS2VM_HostRequest* request)
 {
     int const rc = RS_CS2Host_Exec(fx->thread, request);
-    return rc == CS2VM_EXECNO_OK && !fx->app.host.has_pending;
+    return rc == CS2VM_EXECNO_OK;
 }
 
 static void
@@ -552,7 +497,7 @@ test_value_ops(void)
     memset(&request, 0, sizeof(request));
     request.kind = CS2VM_HOST_REQUEST_OC_NAME;
     request.u.OC_NAME.item_id = 995;
-    TEST_ASSERT(exec_no_yield(&fx, &request), "oc_name answers at once");
+    TEST_ASSERT(exec_ok(&fx, &request), "oc_name answers at once");
     name = CS2VM2_StrCStr(fx.thread->strs_stack[fx.thread->strs_stack_top - 1]);
     TEST_ASSERT(strcmp(name, "Coins") == 0, "oc_name(995) is Coins");
 
@@ -560,7 +505,7 @@ test_value_ops(void)
     request.kind = CS2VM_HOST_REQUEST_OC_COST;
     request.u.OC_COST.item_id = 996; /* a note: its cost is its link's */
     request.u.OC_COST.field = CS2VM_OC_INT_COST;
-    TEST_ASSERT(exec_no_yield(&fx, &request), "oc_cost answers at once");
+    TEST_ASSERT(exec_ok(&fx, &request), "oc_cost answers at once");
     TEST_ASSERT(top_int(fx.thread) == CfgStore_ObjCost(store, 996), "oc_cost is the store's");
 
     memset(&request, 0, sizeof(request));
@@ -569,31 +514,31 @@ test_value_ops(void)
     request.u.ENUM.output_type = 'i';
     request.u.ENUM.enum_id = 999999;
     request.u.ENUM.key = 1;
-    TEST_ASSERT(exec_no_yield(&fx, &request), "an enum the cache does not have answers at once");
+    TEST_ASSERT(exec_ok(&fx, &request), "an enum the cache does not have answers at once");
     TEST_ASSERT(top_int(fx.thread) == 0, "and answers 0");
 
     memset(&request, 0, sizeof(request));
     request.kind = CS2VM_HOST_REQUEST_STRUCT_PARAM;
     request.u.STRUCT_PARAM.struct_id = -1;
     request.u.STRUCT_PARAM.param_id = 1275;
-    TEST_ASSERT(exec_no_yield(&fx, &request), "struct_param on no struct answers the ParamType default at once");
+    TEST_ASSERT(exec_ok(&fx, &request), "struct_param on no struct answers the ParamType default at once");
 
     memset(&request, 0, sizeof(request));
     request.kind = CS2VM_HOST_REQUEST_NC_NAME;
     request.u.NC_NAME.npc_id = 0;
-    TEST_ASSERT(exec_no_yield(&fx, &request), "nc_name answers at once");
+    TEST_ASSERT(exec_ok(&fx, &request), "nc_name answers at once");
 
     memset(&request, 0, sizeof(request));
     request.kind = CS2VM_HOST_REQUEST_INV_SIZE;
     request.u.INV_SIZE.inv_id = 93;
-    TEST_ASSERT(exec_no_yield(&fx, &request), "inv_size answers at once");
+    TEST_ASSERT(exec_ok(&fx, &request), "inv_size answers at once");
     TEST_ASSERT(top_int(fx.thread) == CfgStore_InvSize(store, 93), "inv_size is the store's");
 
     memset(&request, 0, sizeof(request));
     request.kind = CS2VM_HOST_REQUEST_DB_GETROWTABLE;
     request.u.DB_GETROWTABLE.opcode = CS2_OP_DB_GETROWTABLE;
     request.u.DB_GETROWTABLE.row_id = 0;
-    TEST_ASSERT(exec_no_yield(&fx, &request), "db_getrowtable answers at once");
+    TEST_ASSERT(exec_ok(&fx, &request), "db_getrowtable answers at once");
     TEST_ASSERT(top_int(fx.thread) == CfgStore_DbRowTable(store, 0), "db_getrowtable is the store's");
 
     /* DB_FIND on a whole-tuple column (field nibble 0) searches field 0 only,
@@ -611,10 +556,10 @@ test_value_ops(void)
         request.u.DB_FIND.column = column;
         request.u.DB_FIND.value_int = 32000;
         request.u.DB_FIND.type_tag = 0;
-        TEST_ASSERT(exec_no_yield(&fx, &request), "db_find answers at once");
+        TEST_ASSERT(exec_ok(&fx, &request), "db_find answers at once");
         TEST_ASSERT(top_int(fx.thread) == 0, "a whole-tuple db_find finds no row for a value only field 1 holds");
         request.u.DB_FIND.column = column | 2;
-        TEST_ASSERT(exec_no_yield(&fx, &request), "db_find on field 1 answers at once");
+        TEST_ASSERT(exec_ok(&fx, &request), "db_find on field 1 answers at once");
         TEST_ASSERT(top_int(fx.thread) == CfgStore_DbFindInt(store, column | 2, 32000, &rows),
             "and finds field 1's rows");
     }
@@ -629,11 +574,11 @@ test_value_ops(void)
     request.u.OC_FIND.query = CS2VM2_StrDup(fx.thread, "(");
     request.u.OC_FIND.ge_tradeable_only = 1;
     fx.app.host.client.world_flags = 1;
-    TEST_ASSERT(exec_no_yield(&fx, &request), "oc_find answers at once");
+    TEST_ASSERT(exec_ok(&fx, &request), "oc_find answers at once");
     TEST_ASSERT(top_int(fx.thread) == -1, "on a members world \"(\" names more than 250 buyable objs: -1");
     fx.app.host.client.world_flags = 0;
     request.u.OC_FIND.query = CS2VM2_StrDup(fx.thread, "(");
-    TEST_ASSERT(exec_no_yield(&fx, &request), "oc_find on a free world answers at once");
+    TEST_ASSERT(exec_ok(&fx, &request), "oc_find on a free world answers at once");
     printf("  free world: %d\n", top_int(fx.thread));
     TEST_ASSERT(top_int(fx.thread) > 0 && top_int(fx.thread) <= 250,
         "on a free world the members objs are skipped before the cap: a count, not -1");
@@ -656,7 +601,7 @@ test_value_ops(void)
         request.u.IF_SETOBJECT.component_id = (GROUP << 16) | MODEL_CHILD;
         request.u.IF_SETOBJECT.obj_id = obj;
         request.u.IF_SETOBJECT.count = 1;
-        TEST_ASSERT(obj >= 0 && exec_no_yield(&fx, &request), "if_setobject on a MODEL widget answers at once");
+        TEST_ASSERT(obj >= 0 && exec_ok(&fx, &request), "if_setobject on a MODEL widget answers at once");
         if( obj >= 0 )
         {
             int32_t const idx = UITree_FindByComponentId(fx.app.tree, (GROUP << 16) | MODEL_CHILD);
@@ -675,7 +620,7 @@ test_value_ops(void)
     request.u.PARAHEIGHT.font_id = 495;
     request.u.PARAHEIGHT.max_width = 100;
     request.u.PARAHEIGHT.text = CS2VM2_StrDup(fx.thread, "measured with no font loaded");
-    TEST_ASSERT(exec_no_yield(&fx, &request), "paraheight with no font and no resident metrics answers at once");
+    TEST_ASSERT(exec_ok(&fx, &request), "paraheight with no font and no resident metrics answers at once");
 
     fx.provider.cfgstore = store; /* freed with the provider */
     fixture_free(&fx);
@@ -713,41 +658,6 @@ test_text_template(void)
     fixture_free(&fx);
 }
 
-static void
-test_the_assert(void)
-{
-    struct CS2VM_HostRequest request;
-
-    printf("TEST: a debug build aborts a script that would park on any plan\n");
-    memset(&request, 0, sizeof(request));
-    request.kind = CS2VM_HOST_REQUEST_GOSUB_WITH_PARAMS;
-    request.u.GOSUB_WITH_PARAMS.script_id = 4242;
-    TEST_ASSERT(assert_aborts(&request), "a gosub parked for its script aborts");
-    memset(&request, 0, sizeof(request));
-    request.kind = CS2VM_HOST_REQUEST_IF_SETGRAPHIC;
-    request.u.IF_SETGRAPHIC.component_id = GROUP << 16;
-    request.u.IF_SETGRAPHIC.graphic_id = 88;
-    TEST_ASSERT(assert_aborts(&request), "a set graphic parked for its sprite aborts");
-    memset(&request, 0, sizeof(request));
-    request.kind = CS2VM_HOST_REQUEST_IF_FIND;
-    request.u.IF_FIND.component_id = (GROUP << 16) | 1;
-    TEST_ASSERT(assert_aborts(&request), "a find parked for its group aborts");
-    memset(&request, 0, sizeof(request));
-    request.kind = CS2VM_HOST_REQUEST_ENUM;
-    request.u.ENUM.enum_id = 12;
-    TEST_ASSERT(assert_aborts(&request), "an enum read never parks: one that yielded, with no plan, aborts");
-    memset(&request, 0, sizeof(request));
-    request.kind = CS2VM_HOST_REQUEST_DB_GETFIELD;
-    request.u.DB_GETFIELD.row_id = 7;
-    TEST_ASSERT(assert_aborts(&request), "a db read never parks: one that yielded aborts");
-    memset(&request, 0, sizeof(request));
-    request.kind = CS2VM_HOST_REQUEST_WORLDMAP_JUMPTOPLAYER;
-    TEST_ASSERT(!assert_aborts_hooked(&request, false),
-        "a world map op parked on a host with no continuation hook (a test, a tool) passes");
-    TEST_ASSERT(assert_aborts_hooked(&request, true),
-        "a world map op parked on a host that has the hook aborts: with it the op never waits");
-}
-
 int
 main(void)
 {
@@ -758,7 +668,6 @@ main(void)
     test_gosub_absent_is_an_error();
     test_value_ops();
     test_text_template();
-    test_the_assert();
     if( g_failures )
     {
         printf("cs2_nowait_test: %d FAILED\n", g_failures);

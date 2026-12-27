@@ -5,6 +5,7 @@
 #include "torirs_env.h"
 #include "torirs_viewport_letterbox.h"
 
+#include "game/cs2_call.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_dispatch.h"
 #include "game/rs_loot_store.h"
@@ -219,59 +220,6 @@ rs_cs2_target_mask(
     return node >= 0 ? (int)UITree_CompTargetMask(rs_cs2_tree(host), node) : 0;
 }
 
-static int
-rs_cs2_yield(
-    struct RS_CS2Host* host,
-    struct CS2VM_HostRequest const* request)
-{
-    assert(host);
-    assert(request);
-    host->pending = *request;
-    host->has_pending = true;
-    return CS2VM_EXECNO_YIELD;
-}
-
-/**
- * One opcode, one yield. `rs_cs2_yield_load` parks a request for the task layer
- * and says what this VM thread is waiting for (CS2VM2_AwaitNote);
- * `rs_cs2_await_spent` tells the handler on the retry that this exact wait
- * already happened, so a resource that is still missing is genuinely absent
- * and the handler must complete with a default rather than yield again. The
- * record itself is the VM's (CS2VM2_AwaitSpent, cs2vm2.h): written on the
- * yield, retired when the retried instruction completes.
- *
- * The record must be per thread. The host is shared by every queued
- * Task_CS2Run, so a host-global record is overwritten or cleared whenever a
- * different script executes while this one is parked on IO.
- *
- * `id2` carries the second resource of a two-resource request (obj + param
- * type, struct + param type); pass -1 when there is only one.
- */
-static bool
-rs_cs2_await_spent(
-    struct CS2VM2_Thread* thread,
-    enum CS2VM_HostRequestKind kind,
-    int id,
-    int id2)
-{
-    return CS2VM2_AwaitSpent(thread, kind, id, id2);
-}
-
-static int
-rs_cs2_yield_load(
-    struct RS_CS2Host* host,
-    struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* request,
-    int id,
-    int id2)
-{
-    assert(host);
-    assert(thread);
-    assert(request);
-    CS2VM2_AwaitNote(thread, request->kind, id, id2);
-    return rs_cs2_yield(host, request);
-}
-
 /**
  * Mount the target's interface group NOW when it is not in the tree: decoded
  * from resident interface data and baked inline (GroupMount_Inline), as the
@@ -311,8 +259,7 @@ rs_cs2_sprite_ready(
     if( graphic_id < 0 || graphic_id >= 1000000 )
         return true;
     /* Bound is ready: the bridge fills the scene id when the sprite lands and
-     * asks again while it has not, so a script that sets the graphic every
-     * run need not yield a load every run (UITreeSceneBridge_BindSprite). */
+     * asks again while it has not (UITreeSceneBridge_BindSprite). */
     assert(host->bridge);
     if( UITreeSceneBridge_SpriteBound(host->bridge, graphic_id) )
         return true;
@@ -417,8 +364,8 @@ rs_cs2_npc_multi_resolve(
 }
 
 /* True when the selected npctype is resident and every non-negative chathead
- * model id is resident. Empty/missing heads count as ready so we do not yield
- * forever — EnsureNpcHead still returns -1 and the widget stays unchanged. */
+ * model id is resident. Empty/missing heads count as ready: EnsureNpcHead
+ * returns -1 and the widget stays unchanged. */
 static bool
 rs_cs2_npc_head_ready(
     struct RS_CS2Host* host,
@@ -2533,9 +2480,7 @@ void
 RS_CS2Host_Free(struct RS_CS2Host* host)
 {
     assert(host);
-    RS_CS2TaskPool_Free(&host->run_task_pool);
-    RS_CS2TaskPool_Free(&host->timer_task_pool);
-    RS_CS2TaskPool_Free(&host->wait_task_pool);
+    RS_CS2_RaisedFree(host);
     RS_CS2ClientState_Free(&host->client);
     RS_ClanStore_Free(&host->clan);
     RS_GroupStore_Free(&host->groups);
@@ -3059,18 +3004,11 @@ exec_worldmap(
      * the World Map continuation loads it, detached, and applies it to the
      * map element when it lands (RS_CS2Host.worldmap_continuation). Until
      * then the ops that need it answer as the reference's do while its loader
-     * is under 100 (RS_WorldMapState). A host without the hook (the tests,
-     * the tools) waits for the whole map as before; if it is still missing
-     * on the retry, this cache has no world map and every getter answers
-     * "nothing".
+     * is under 100 (RS_WorldMapState); a host without the hook keeps
+     * answering so.
      */
-    if( !RS_WorldMap_ApplyComposite(map) )
-    {
-        if( host->worldmap_continuation )
-            host->worldmap_continuation(host->world_user);
-        else if( !rs_cs2_await_spent(thread, exact_request->kind, -1, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, -1, -1);
-    }
+    if( !RS_WorldMap_ApplyComposite(map) && host->worldmap_continuation )
+        host->worldmap_continuation(host->world_user);
 
     switch( opcode )
     {
@@ -4536,8 +4474,7 @@ exec_cc_getcomponentparam(
  * IF_PARAM (2703): the same table, for a component named by
  * argument, with the caller's own answer for a miss.
  *
- * Unlike CC_PARAM this never consults the ParamType's default and
- * so never yields: the script supplied the value it wants back, which is the
+ * Unlike CC_PARAM this never consults the ParamType's default: the script supplied the value it wants back, which is the
  * whole point of the third argument. `value` carries it.
  */
 static int
@@ -4750,7 +4687,7 @@ exec_oc_unplaceholder(
 }
 
 /* OC_OP/OC_IOP: ground/inventory right-click action string at a menu slot
- * (op_index 0..4). Real data, following the exact OC_NAME yield-on-miss shape. */
+ * (op_index 0..4), from the config store as OC_NAME is. */
 static int
 exec_oc_op(
     struct RS_CS2Host* host,
@@ -5463,7 +5400,7 @@ exec_set_object(
     uint64_t const drop_revision = CacheProvider_AssetDropRevision(provider);
     /* The icon needs the objtype, its count variant, the inventory model and
      * that model's textures. Task_ObjModelLoad fetches all of them, so ask it
-     * once whether anything is missing rather than yielding per piece. */
+     * once whether anything is missing. */
     bool const ready = !ObjModelLoad_NeedsWork(provider, obj_id, count);
     if( !ready )
     {
@@ -5475,8 +5412,7 @@ exec_set_object(
          *
          * A MODEL widget draws the obj in 3D: the set poses it now
          * (rs_cs2_pose_obj_model) and its task binds the model once it is
-         * here (widget_obj_model_continuation, just below). A host with neither hook
-         * yields as before.
+         * here (widget_obj_model_continuation, just below).
          */
         int32_t const pending_idx =
             UITree_FindByComponentId(tree, component_id);
@@ -5489,8 +5425,7 @@ exec_set_object(
             host->widget_obj_icon_continuation(host->world_user, component_id, obj_id, count);
             return CS2VM_EXECNO_OK;
         }
-        /* A MODEL widget's model is visual too (task_cs2_run.c, the yield
-         * table): the obj is on the node now, its model draws nothing until
+        /* A MODEL widget's model is visual too: the obj is on the node now, its model draws nothing until
          * it is here, and the app binds it when it is
          * (RS_CS2Host_SetObjectModelLanded). Its pose is not visual -- the
          * reference writes it in the opcode, and the script's next
@@ -5505,12 +5440,8 @@ exec_set_object(
             host->widget_obj_model_continuation(host->world_user, component_id, obj_id, count, num_mode);
             return CS2VM_EXECNO_OK;
         }
-        /* A host without the hooks (a test, a tool) waits for the obj's
-         * model, as every set did before the continuations. */
-        if( !rs_cs2_await_spent(thread, exact_request->kind, obj_id, count) )
-            return rs_cs2_yield_load(host, thread, exact_request, obj_id, count);
-        /* Still incomplete after the load — a texture that failed, say. Build
-         * the icon from what did arrive; the raster skips missing faces. */
+        /* A host without the hooks (a test, a tool): the icon is built from
+         * what is here; the raster skips missing faces. */
     }
 
     int const icon = rs_cs2_set_object_resident(host, component_id, obj_id, count, num_mode);
@@ -6212,9 +6143,6 @@ exec_children_find(
  * null, which is a string param with no entry and no default. An entry whose
  * component is gone is dropped. Survivors keep their order; the cursor is left
  * where it was.
- *
- * The ParamType is loaded BEFORE the list is touched: a yield replays the
- * opcode, and a replay over a half-filtered list would filter it twice.
  */
 static int
 exec_if_query_refine(
@@ -6392,9 +6320,7 @@ exec_widget_set_model(
             host->widget_model_continuation(host->world_user, component_id, model_id);
             return CS2VM_EXECNO_OK;
         }
-        if( !rs_cs2_await_spent(vm, exact_request->kind, model_id, -1) )
-            return rs_cs2_yield_load(host, vm, exact_request, model_id, -1);
-        /* Model still missing after its load: leave the widget as it was. */
+        /* A host without the hook leaves the widget as it was. */
         return CS2VM_EXECNO_OK;
     }
     {
@@ -6433,9 +6359,7 @@ exec_widget_set_model_kind(
             host->widget_model_continuation(host->world_user, component_id, model_id);
             return CS2VM_EXECNO_OK;
         }
-        if( !rs_cs2_await_spent(vm, exact_request->kind, model_id, -1) )
-            return rs_cs2_yield_load(host, vm, exact_request, model_id, -1);
-        /* Model still missing after its load: leave the widget as it was. */
+        /* A host without the hook leaves the widget as it was. */
         return CS2VM_EXECNO_OK;
     }
     if( model_kind == CS2VM_MODEL_KIND_PLAIN )
@@ -6449,7 +6373,7 @@ exec_widget_set_model_kind(
     {
         if( !rs_cs2_loc_model_ready(host, model_id) )
         {
-            /* Visual (task_cs2_run.c, the yield table): the widget's model is
+            /* The widget's model is
              * now the loc's, which draws nothing until its config and models
              * are here -- the reference's IfType.getModel answers null and
              * the draw skips it -- and the app binds it when they are. */
@@ -6459,8 +6383,6 @@ exec_widget_set_model_kind(
                 host->widget_loc_model_continuation(host->world_user, component_id, model_id);
                 return CS2VM_EXECNO_OK;
             }
-            if( !rs_cs2_await_spent(vm, exact_request->kind, model_id, -1) )
-                return rs_cs2_yield_load(host, vm, exact_request, model_id, -1);
             return CS2VM_EXECNO_OK;
         }
         (void)rs_cs2_apply_model(
@@ -6469,7 +6391,6 @@ exec_widget_set_model_kind(
     }
     /* NPC head (kind 2): model_id is the npc id. Composite the chathead
      * (reference IfType.getModel type 2 / NpcType.getHead / deob method3601).
-     * Yield until npctype + head models are resident (IF1 Task_AppIfHead parity);
      * EnsureNpcHead returns -1 (widget unchanged) if composition still fails. */
     else if(
         model_kind == CS2VM_MODEL_KIND_NPC_HEAD && model_id >= 0 )
@@ -6483,10 +6404,6 @@ exec_widget_set_model_kind(
                 host->widget_npc_head_continuation(host->world_user, component_id, model_id);
                 return CS2VM_EXECNO_OK;
             }
-            if( !rs_cs2_await_spent(vm, exact_request->kind, model_id, -1) )
-                return rs_cs2_yield_load(
-                    host, vm, exact_request, model_id, -1);
-            /* Npctype/heads still missing after load: leave the widget as it was. */
             return CS2VM_EXECNO_OK;
         }
         {
@@ -6753,7 +6670,7 @@ rs_cs2_compact_inv_transmit_hooks(struct RS_CS2Host* host, struct UITree* tree)
     host->inv_transmit_hook_count = w;
 }
 
-static struct RS_CS2InvTransmitHook*
+static struct RS_CS2TransmitHook*
 rs_cs2_acquire_inv_transmit_hook(
     struct RS_CS2Host* host,
     struct UITree* tree,
@@ -6764,7 +6681,7 @@ rs_cs2_acquire_inv_transmit_hook(
     int i;
     struct UITreeNodeRef ref = UITree_RefAt(tree,
         UITree_FindByComponentId(tree, component_id));
-    struct RS_CS2InvTransmitHook* hook;
+    struct RS_CS2TransmitHook* hook;
 
     for( i = 0; i < host->inv_transmit_hook_count; i++ )
     {
@@ -6833,7 +6750,7 @@ rs_cs2_compact_var_transmit_hooks(struct RS_CS2Host* host, struct UITree* tree)
     host->var_transmit_hook_count = w;
 }
 
-static struct RS_CS2VarTransmitHook*
+static struct RS_CS2TransmitHook*
 rs_cs2_acquire_var_transmit_hook(
     struct RS_CS2Host* host,
     struct UITree* tree,
@@ -6844,7 +6761,7 @@ rs_cs2_acquire_var_transmit_hook(
     int i;
     struct UITreeNodeRef ref = UITree_RefAt(tree,
         UITree_FindByComponentId(tree, component_id));
-    struct RS_CS2VarTransmitHook* hook;
+    struct RS_CS2TransmitHook* hook;
 
     for( i = 0; i < host->var_transmit_hook_count; i++ )
     {
@@ -7158,7 +7075,7 @@ rs_cs2_hook_set_triggers(
 }
 
 /* Defined below, beside the var and inv twins it is a copy of. */
-static struct RS_CS2StatTransmitHook*
+static struct RS_CS2TransmitHook*
 rs_cs2_acquire_stat_transmit_hook(
     struct RS_CS2Host* host,
     struct UITree* tree,
@@ -7232,7 +7149,7 @@ RS_CS2_RegisterCacheTransmitHooks(
 
         if( k_channels[i].channel == 0 )
         {
-            struct RS_CS2VarTransmitHook* hook = rs_cs2_acquire_var_transmit_hook(host, tree, src->id, 1);
+            struct RS_CS2TransmitHook* hook = rs_cs2_acquire_var_transmit_hook(host, tree, src->id, 1);
             if( !hook )
                 continue;
             component_id = &hook->component_id;
@@ -7252,7 +7169,7 @@ RS_CS2_RegisterCacheTransmitHooks(
         }
         else if( k_channels[i].channel == 1 )
         {
-            struct RS_CS2InvTransmitHook* hook = rs_cs2_acquire_inv_transmit_hook(host, tree, src->id, 1);
+            struct RS_CS2TransmitHook* hook = rs_cs2_acquire_inv_transmit_hook(host, tree, src->id, 1);
             if( !hook )
                 continue;
             component_id = &hook->component_id;
@@ -7272,7 +7189,7 @@ RS_CS2_RegisterCacheTransmitHooks(
         }
         else
         {
-            struct RS_CS2StatTransmitHook* hook = rs_cs2_acquire_stat_transmit_hook(host, tree, src->id, 1);
+            struct RS_CS2TransmitHook* hook = rs_cs2_acquire_stat_transmit_hook(host, tree, src->id, 1);
             if( !hook )
                 continue;
             component_id = &hook->component_id;
@@ -7318,7 +7235,7 @@ exec_set_on_inv_transmit(
     int str_arg_count,
     struct CS2VM2_Str* const str_args[CS2VM_SETON_STR_ARG_MAX])
 {
-    struct RS_CS2InvTransmitHook* hook;
+    struct RS_CS2TransmitHook* hook;
     assert(host);
     hook = rs_cs2_acquire_inv_transmit_hook(host, host->tree, component_id, script_id > 0);
     if( !hook )
@@ -7389,7 +7306,7 @@ rs_cs2_compact_stat_transmit_hooks(struct RS_CS2Host* host, struct UITree* tree)
     host->stat_transmit_hook_count = w;
 }
 
-static struct RS_CS2StatTransmitHook*
+static struct RS_CS2TransmitHook*
 rs_cs2_acquire_stat_transmit_hook(
     struct RS_CS2Host* host,
     struct UITree* tree,
@@ -7400,7 +7317,7 @@ rs_cs2_acquire_stat_transmit_hook(
     int i;
     struct UITreeNodeRef ref = UITree_RefAt(tree,
         UITree_FindByComponentId(tree, component_id));
-    struct RS_CS2StatTransmitHook* hook;
+    struct RS_CS2TransmitHook* hook;
 
     for( i = 0; i < host->stat_transmit_hook_count; i++ )
     {
@@ -7476,9 +7393,9 @@ rs_cs2_copy_transmit_hooks(struct RS_CS2Host* host, int source_id, int target_id
         break; \
     } \
 } while( 0 )
-    COPY_TRANSMIT(inv, RS_CS2InvTransmitHook);
-    COPY_TRANSMIT(var, RS_CS2VarTransmitHook);
-    COPY_TRANSMIT(stat, RS_CS2StatTransmitHook);
+    COPY_TRANSMIT(inv, RS_CS2TransmitHook);
+    COPY_TRANSMIT(var, RS_CS2TransmitHook);
+    COPY_TRANSMIT(stat, RS_CS2TransmitHook);
 #undef COPY_TRANSMIT
     return true;
 }
@@ -7743,7 +7660,7 @@ exec_set_on_stat_transmit(
     int str_arg_count,
     struct CS2VM2_Str* const str_args[CS2VM_SETON_STR_ARG_MAX])
 {
-    struct RS_CS2StatTransmitHook* hook;
+    struct RS_CS2TransmitHook* hook;
 
     assert(host);
     hook = rs_cs2_acquire_stat_transmit_hook(host, host->tree, component_id, script_id > 0);
@@ -7780,7 +7697,7 @@ exec_set_on_var_transmit(
     int str_arg_count,
     struct CS2VM2_Str* const str_args[CS2VM_SETON_STR_ARG_MAX])
 {
-    struct RS_CS2VarTransmitHook* hook;
+    struct RS_CS2TransmitHook* hook;
     assert(host);
     /* TORIRS_VAR_HOOK_DEBUG=1: what the VM actually asked for. A hook that is
      * never registered and a hook that is registered and then reclaimed look
@@ -7847,7 +7764,7 @@ exec_set_on_cc_transmit(
 
     if( kind == CS2VM_HOST_REQUEST_CC_SETONINVTRANSMIT )
     {
-        struct RS_CS2InvTransmitHook* hook;
+        struct RS_CS2TransmitHook* hook;
         hook = rs_cs2_acquire_inv_transmit_hook(host, host->tree, component_id, script_id > 0);
         if( !hook )
         {
@@ -7881,7 +7798,7 @@ exec_set_on_cc_transmit(
 
     if( kind == CS2VM_HOST_REQUEST_CC_SETONVARTRANSMIT )
     {
-        struct RS_CS2VarTransmitHook* hook;
+        struct RS_CS2TransmitHook* hook;
         hook = rs_cs2_acquire_var_transmit_hook(host, host->tree, component_id, script_id > 0);
         if( !hook )
             return CS2VM_EXECNO_OK;
@@ -7905,7 +7822,7 @@ exec_set_on_cc_transmit(
 
     if( kind == CS2VM_HOST_REQUEST_CC_SETONSTATTRANSMIT )
     {
-        struct RS_CS2StatTransmitHook* hook;
+        struct RS_CS2TransmitHook* hook;
         hook = rs_cs2_acquire_stat_transmit_hook(host, host->tree, component_id, script_id > 0);
         if( !hook )
             return CS2VM_EXECNO_OK;
@@ -10438,9 +10355,7 @@ exec_widget_drag_pickup(
  * (CS2VM2_Ask) arrives here and is answered by the switch below, one case per
  * request kind. The kinds are numbered densely (cs2vm2_host.h), so the switch
  * is one bounds check and one indirect jump through one table. Nothing is
- * done around it: the profiling counters are the VM's (CS2VM2_Ask), and the
- * await record is written only on a yield (rs_cs2_yield_load) and retired by
- * the VM's loop (CS2VM2_AwaitSpent).
+ * done around it: the profiling counters are the VM's (CS2VM2_Ask).
  */
 int
 RS_CS2Host_Exec(
@@ -13330,7 +13245,7 @@ RS_CS2Host_Exec(
 #define RS_CS2_HOST_CKPT_WORLD_FIELDS(F) F(local_coord) F(local_pid) F(dest_coord) F(hover_coord)
 
 #define RS_CS2_HOST_CKPT_LIVE_FIELDS(F)                                                            \
-    F(run_task_pool) F(timer_task_pool) F(wait_task_pool) F(timer_fires_pending) F(trigger_lists)  \
+    F(raised) F(script_running) F(trigger_lists)                                                    \
     F(tree)F(provider) F(invs) F(varps) F(stats) F(social) F(chat) F(chat_filter_mode) F(bridge)  \
     F(events_override_for_component) F(events_user) F(if_written) F(if_written_user)               \
     F(script_callback) F(script_callback_user) F(script_callback_running) F(loc_at_coord)          \
@@ -13340,13 +13255,13 @@ RS_CS2Host_Exec(
     F(widget_obj_icon_continuation) F(widget_loc_model_continuation)                               \
     F(widget_obj_model_continuation) F(pack_models_continuation) F(widget_visual_cancel)           \
     F(worldmap_continuation)                                                                       \
-    F(assets) F(player_route) F(objs_on_coord) F(world_user) F(varcs) F(loot) F(worldmap) F(viewport_w)      \
+    F(player_route) F(objs_on_coord) F(world_user) F(varcs) F(loot) F(worldmap) F(viewport_w)      \
     F(viewport_h) F(battery_percent) F(battery_charging) F(network_kind) F(renderer_active)        \
     F(renderer_available) F(renderer_refused) F(renderer_default) F(renderer_launch_flagged) F(renderer_picked) F(renderer_page_request) \
     F(safe_area_px) F(safe_area_window_w) F(safe_area_window_h) F(mouse_x) F(mouse_y)              \
     F(event_mouse_x) F(event_mouse_y) F(event_drag_target_id) F(event_drag_target_child_index)     \
     F(event_key_typed) F(event_key_pressed) F(event_op_index) F(event_op_subindex)                 \
-    F(osrs_key_held) F(osrs_key_pressed) F(trace_script_id) F(has_pending) F(pending)              \
+    F(osrs_key_held) F(osrs_key_pressed) F(trace_script_id)                                        \
     F(client.last_input_ms) F(client.now_ms)
 
 /* The hook tables are copied to their count, not their capacity (a table of
@@ -13419,16 +13334,14 @@ RS_CS2Host_CheckpointTake(struct RS_CS2Host const* host)
     struct RS_CS2Host* cp;
 
     assert(host);
-    /* A host request in flight belongs to a script that is not finished
-     * (ReplayCheckpoint_CanTake refuses that moment). */
-    assert(!host->has_pending);
+    /* ReplayCheckpoint_CanTake refuses a moment with a script unfinished. */
+    assert(!host->script_running);
+    assert(host->raised.count == 0);
     cp = ToriMem_Memdup(ToriMem_Script(), host, sizeof(*cp));
     assert(cp);
     rs_cs2_host_ckpt_dup_deep(cp, host);
-    /* The pools hold the live host's finished tasks, not the copy's. */
-    memset(&cp->run_task_pool, 0, sizeof(cp->run_task_pool));
-    memset(&cp->timer_task_pool, 0, sizeof(cp->timer_task_pool));
-    memset(&cp->wait_task_pool, 0, sizeof(cp->wait_task_pool));
+    /* Empty by now (asserted above); the block of bytes is the live host's. */
+    memset(&cp->raised, 0, sizeof(cp->raised));
     /* The live host owns the trigger lists; the copy's hooks borrow them,
      * which is safe because a list is never freed before RS_CS2Host_Free. */
     memset(&cp->trigger_lists, 0, sizeof(cp->trigger_lists));
@@ -13444,7 +13357,7 @@ RS_CS2Host_CheckpointRestore(
 
     assert(host);
     assert(cp);
-    assert(!host->has_pending);
+    assert(!host->script_running);
     live = ToriMem_Memdup(ToriMem_Script(), host, sizeof(*live));
     assert(live);
     rs_cs2_host_ckpt_free_deep(host);
@@ -13512,9 +13425,9 @@ rs_cs2_host_ckpt_ref_eq(
                 return 0;                                                                          \
         return 1;                                                                                  \
     }
-RS_CS2_HOST_CKPT_HOOK_EQ(rs_cs2_host_ckpt_inv_hook_eq, struct RS_CS2InvTransmitHook)
-RS_CS2_HOST_CKPT_HOOK_EQ(rs_cs2_host_ckpt_var_hook_eq, struct RS_CS2VarTransmitHook)
-RS_CS2_HOST_CKPT_HOOK_EQ(rs_cs2_host_ckpt_stat_hook_eq, struct RS_CS2StatTransmitHook)
+RS_CS2_HOST_CKPT_HOOK_EQ(rs_cs2_host_ckpt_inv_hook_eq, struct RS_CS2TransmitHook)
+RS_CS2_HOST_CKPT_HOOK_EQ(rs_cs2_host_ckpt_var_hook_eq, struct RS_CS2TransmitHook)
+RS_CS2_HOST_CKPT_HOOK_EQ(rs_cs2_host_ckpt_stat_hook_eq, struct RS_CS2TransmitHook)
 #undef RS_CS2_HOST_CKPT_HOOK_EQ
 
 int
@@ -13597,8 +13510,8 @@ RS_CS2Host_CheckpointEqual(
     {
         if( !rs_cs2_host_ckpt_var_hook_eq(&a->var_transmit_hooks[i], &b->var_transmit_hooks[i]) )
         {
-            struct RS_CS2VarTransmitHook const* ha = &a->var_transmit_hooks[i];
-            struct RS_CS2VarTransmitHook const* hb = &b->var_transmit_hooks[i];
+            struct RS_CS2TransmitHook const* ha = &a->var_transmit_hooks[i];
+            struct RS_CS2TransmitHook const* hb = &b->var_transmit_hooks[i];
 
             for( int k = 0; k < ha->int_arg_count && k < hb->int_arg_count; k++ )
                 if( ha->int_args[k] != hb->int_args[k] )
@@ -13629,9 +13542,9 @@ RS_CS2Host_CheckpointEqual(
                 while( first < sizeof(*ha) && pa[first] == pb[first] )
                     first++;
                 Ckpt_Why(why, why_cap, "var_transmit_hooks[%d] first byte %zu of %zu (ref at %zu, str_args at %zu, "
-                         "triggers at %zu)", i, first, sizeof(*ha), offsetof(struct RS_CS2VarTransmitHook, ref),
-                         offsetof(struct RS_CS2VarTransmitHook, str_args),
-                         offsetof(struct RS_CS2VarTransmitHook, trigger_ids));
+                         "triggers at %zu)", i, first, sizeof(*ha), offsetof(struct RS_CS2TransmitHook, ref),
+                         offsetof(struct RS_CS2TransmitHook, str_args),
+                         offsetof(struct RS_CS2TransmitHook, trigger_ids));
             }
             if( ha->ref.tree_instance != hb->ref.tree_instance )
             {

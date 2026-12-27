@@ -503,12 +503,8 @@ does not natively. Two things this forced:
   with the same frame and boot times (2026-10-14). mimalloc had replaced
   dlmalloc after a boot ran past 2 GB, but that boot was churning on the bug
   below and on an archive decoded hundreds of times, both since fixed.
-- `struct Task_CS2Run` used to embed its ~2.9 MB VM. A *queued* task has not
-  started and has nothing for a VM to hold, which is invisible when the
-  pipeline drains inside a frame and fatal when it does not: a boot that queues
-  a thousand hook scripts behind network reads ran a 250 MB native footprint
-  past a 4 GB heap. The VM is now allocated on the task's first run (which also
-  dropped the native peak, 230 MB -> 190 MB on an osrs230 boot).
+- A client script holds no VM until it runs: a raised one is a few hundred
+  bytes in the host's list (`src/game/cs2_raised.h`).
 
 ### Measuring it
 

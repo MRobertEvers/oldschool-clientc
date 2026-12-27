@@ -25,7 +25,7 @@ MainSim_HarnessDrain(void* user)
 {
     struct App* app = (struct App*)user;
     assert(app);
-    (void)App_DrainMain(app, 0);
+    (void)App_DrainMain(app);
 }
 
 

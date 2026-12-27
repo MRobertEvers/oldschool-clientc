@@ -88,8 +88,8 @@ struct RS_ClientOpContext
      * read it.
      *
      * A client op's script does not run where it is dispatched: RS_CS2_RunScript
-     * queues a task and the runner executes it during the frame's settle, some
-     * way below the click. So the context cannot be scoped by a
+     * raises it and it runs during the frame's settle, some way below the
+     * click. So the context cannot be scoped by a
      * begin/run/clear bracket around the call -- the clear would land before
      * the script ever started, and every context op would read -1.
      *
@@ -97,8 +97,8 @@ struct RS_ClientOpContext
      * that the ROOT frame of the running script is this id. That is exact for
      * this family, because a client op's script is only ever run as a client
      * op -- clientscript 4762 ("Mark tile") and 6688 ("Tag") are named by
-     * nothing else in the cache -- and it survives yields, nesting and the
-     * task queue without either side having to know about them.
+     * nothing else in the cache -- and it survives nesting and the wait
+     * for its turn without either side having to know about them.
      */
     int script_id;
     /**
