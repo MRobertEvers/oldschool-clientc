@@ -1481,18 +1481,3 @@ struct TaskWorker_Type const TaskWorker_Threaded_WorldRebuild_Type = {
     .create = TaskWorker_WorldRebuild_Create,
     .prepare = TaskWorker_WorldRebuild_Prepare,
 };
-
-/*
- * TaskWorker_Inline_WorldRebuild: the world job's own sliced build on the game
- * thread (v3's background build: the gather and the staged, sliced build of
- * app/app_world_job.c, TaskWorker_Inline_WorldRebuild_*: the gather and the
- * build's begin this half calls, taskworker_world_rebuild_work.c), which the
- * world job runs itself when TaskWorker_ClientChoose says INLINE, or a
- * threaded conversation ends LOST or is refused at its readmission. It needs
- * the App, so it is not opened through TaskWorker_Inline_Open: the row only
- * names it.
- */
-struct TaskWorker_InlineType const TaskWorker_Inline_WorldRebuild_Type = {
-    .name = "TaskWorker_Inline_WorldRebuild",
-    .create = NULL,
-};

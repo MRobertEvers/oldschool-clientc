@@ -14,6 +14,7 @@
 #include "app/app_internal.h"
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
+#include "coop/bridge/coop_bridge.h"
 #include "taskworker/taskworker.h"
 #include "app/app_frame_phases.h"
 #include "platform/platform_web_telemetry.h"
@@ -1692,6 +1693,8 @@ App_PumpAsync(
         TaskWorker_ServicePump(app->workers, App_WorkerThreadAllowed(app), PlatformWindow_Ticks64()); /* wall-clock: the worker service pump's deadline */
     if( app->worker_thread )
         ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, App_WorkerThreadAllowed(app));
+    if( app->coop )
+        CoopBridge_Pump(app->coop, App_WorkerThreadAllowed(app));
     main_passes_before = app->packet_runner.passes;
     background_passes_before = app->background_runner.passes;
     booting_before = RS_ClientPhase_Booting(&app->phase);

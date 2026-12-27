@@ -1160,11 +1160,8 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/torirs_objtype_from_rscache.c engine/torirs_npctype_from_rscache.c \
 	engine/torirs_spotanimtype_from_rscache.c \
 	engine/torirs_sound_from_rscache.c \
-	taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
-	$(COOP_SRCS) coop/bridge/coop_bridge.c \
-	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
-	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
-	taskworker/taskworker_worldmap_decode.c taskworker/taskworker_worldmap_decode_work.c taskworker/taskworker_worldmap_decode_threaded.c taskworker/taskworker_worldmap_decode_inline.c $(PLATFORM_WORKER_SRCS) \
+	taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
+	$(COOP_SRCS) coop/bridge/coop_bridge.c $(PLATFORM_WORKER_SRCS) \
 	platform/platform_store_writes.c \
 	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c world/world_wire.c painters/painters_wire.c \
 	engine/torirs_idk_from_rscache.c \
@@ -1911,11 +1908,8 @@ $(WEB_WORKER_STAMP_JS): | $(OBJ_DIR)
 $(TARGET): $(WEB_WORKER_STAMP_JS)
 LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
-WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
-	$(COOP_SRCS) \
-	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
-	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
-	taskworker/taskworker_worldmap_decode.c taskworker/taskworker_worldmap_decode_work.c taskworker/taskworker_worldmap_decode_threaded.c taskworker/taskworker_worldmap_decode_inline.c engine/png_decode.c \
+WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
+	$(COOP_SRCS) engine/png_decode.c \
 	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c \
 	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
@@ -1975,25 +1969,25 @@ WEB_WORKER_LDFLAGS += -O3 -g0 --emit-symbol-map
 else
 WEB_WORKER_LDFLAGS += -Og -sASSERTIONS=1
 endif
-# The browser test's page module (taskworker/test/taskworker_web_test.c;
-# web/test/taskworker_browser.html, tools/web/taskworker_browser_test.mjs):
-# the game thread's end of the contract and platform_worker_web.js, beside
-# the worker module above. Not part of `all`.
-WEB_WORKER_TEST_TARGET = $(dir $(TARGET))taskworker_web_test.js
-.PHONY: web-taskworker-test
-web-taskworker-test: $(WEB_WORKER_TARGET) $(WEB_WORKER_TEST_TARGET)
-	@cp $(SRC_DIR)/web/torirs_worker.js $(SRC_DIR)/web/test/taskworker_browser.html $(dir $(TARGET))
-$(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c platform/platform_worker_none.c,$(WEB_WORKER_SRCS)) \
-		taskworker/test/taskworker_web_test.c $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) $(SRC_DIR)/platform/platform_worker_web.js \
-		$(SRC_DIR)/platform/platform_web_worker_io.js \
+# The sealed tasks' browser test (coop/test/coop_web_test.c is its page's
+# module; web/test/coop_browser.html, tools/web/coop_browser_test.mjs): the
+# runtime's page end and platform_worker_web.js, beside the worker module above.
+# Not part of `all`.
+WEB_COOP_TEST_TARGET = $(dir $(TARGET))coop_web_test.js
+WEB_COOP_TEST_SRCS = $(filter-out taskworker/taskworker_worker_main.c platform/platform_worker_none.c,$(WEB_WORKER_SRCS)) \
+	coop/test/coop_web_test.c coop/test/coop_kinds_run.c
+.PHONY: web-coop-test
+web-coop-test: $(WEB_WORKER_TARGET) $(WEB_COOP_TEST_TARGET)
+	@cp $(SRC_DIR)/web/torirs_worker.js $(SRC_DIR)/web/test/coop_browser.html $(dir $(TARGET))
+$(WEB_COOP_TEST_TARGET): $(WEB_COOP_TEST_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) \
+		$(SRC_DIR)/platform/platform_worker_web.js $(SRC_DIR)/platform/platform_web_worker_io.js \
 		$(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(filter-out -flto -flto=thin -flto=auto -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ \
-		$(filter-out taskworker/taskworker_worker_main.c platform/platform_worker_none.c,$(WEB_WORKER_SRCS)) taskworker/test/taskworker_web_test.c \
-		$(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
-		-sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
+		$(WEB_COOP_TEST_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc \
+		-sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
 		-sEXPORTED_RUNTIME_METHODS='["HEAPU8","UTF8ToString"]' \
-		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireNewUninit","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+		-sEXPORTED_FUNCTIONS='["_main","_cwt_load","_cwt_begin","_cwt_step","_cwt_kill","_cwt_end","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireNewUninit","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
 		--js-library $(SRC_DIR)/platform/platform_worker_web.js \
 		--js-library $(SRC_DIR)/platform/platform_web_worker_io.js --pre-js $(WEB_WORKER_STAMP_JS)
 
@@ -6885,11 +6879,8 @@ test-queue-contract: $(OBJ_DIR)
 # time-sharing. Links the contract, the sound pair and rscache only. Asserts
 # live. Needs ../cache.osrs242.
 COMMA := ,
-TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
-	$(COOP_SRCS) \
-	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
-	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
-	taskworker/taskworker_worldmap_decode.c taskworker/taskworker_worldmap_decode_work.c taskworker/taskworker_worldmap_decode_threaded.c taskworker/taskworker_worldmap_decode_inline.c engine/png_decode.c \
+TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
+	$(COOP_SRCS) engine/png_decode.c \
 	taskworker/taskworker_world_rebuild_absent.c \
 	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \

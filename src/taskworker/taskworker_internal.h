@@ -17,9 +17,6 @@
  *   taskworker_test_serial.c      the serialized TEST placement: a worker half
  *                                 run on the game thread with serialized
  *                                 replies, and a test restart's replay
- *   taskworker_inline.c           TaskWorker_Inline: the inline rows' table,
- *                                 the runner of a pair's direct task, the
- *                                 inline memo
  *   taskworker_client.c           the client's front: the one choice
  *                                 (TaskWorker_ClientChoose), the await, the
  *                                 close, whichever implementation
@@ -165,14 +162,6 @@ struct TaskWorker_Service
     int test;
     /* The serialized test placement's store and memo. */
     struct TaskWorker_Program* inline_program;
-    /* TaskWorker_Inline's memo (TaskWorker_Inline_Keep). */
-    struct
-    {
-        uint32_t key;
-        void* value;
-        void (*free_value)(void*);
-    } inline_kept[TASKWORKER_PROGRAM_KEPT_MAX];
-    int inline_kept_count;
     /* The worker thread (platform_worker_thread.h), this service its TASKS
      * channel's sender: the App's (TaskWorker_ServiceUseThread), or one of
      * its own made at the first need (`owns_thread`). `worker` is the
@@ -282,19 +271,6 @@ taskworker_threaded_step(
 
 void
 taskworker_threaded_close(struct TaskWorker_Client* client);
-
-/* The inline side (taskworker_inline.c). */
-int
-taskworker_inline_step(
-    struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io,
-    struct TaskWorker_Client* client);
-
-void
-taskworker_inline_close(struct TaskWorker_Client* client);
-
-void
-taskworker_inline_memo_free(struct TaskWorker_Service* service);
 
 /* Park `task` on the client's wake, primed by `owner` if it is not. */
 void

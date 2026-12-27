@@ -33,6 +33,7 @@
 #include "engine/cs2_opcode_dialect.h"
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
+#include "coop/bridge/coop_bridge.h"
 #include "taskworker/taskworker.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
@@ -361,6 +362,8 @@ app_workers_init(
     app->frame_runner.io->workers = app->workers;
     app->packet_runner.io->workers = app->workers;
     app->background_runner.io->workers = app->workers;
+    app->coop = CoopBridge_New(app->background_runner.queue, app->frame_runner.queue, app->worker_thread);
+    CacheProvider_SetCoop(app->provider, app->coop);
 }
 
 /*
@@ -2876,6 +2879,18 @@ App_Shutdown(struct App* app)
              ToriTelemetry_Level(TORI_TELEM_SRC_TASKWORKER) > 0) )
             TaskWorker_ServicePrintStats(app->workers);
     }
+    if( TORI_TELEM_ON(TASKWORKER) )
+    {
+        struct CoopBridgeStats const st = CoopBridge_Stats(app->coop);
+
+        if( st.worker > 0 || ToriTelemetry_Level(TORI_TELEM_SRC_TASKWORKER) > 0 )
+            fprintf(stderr,
+                "coop: %d sealed task(s) here, %d on the worker, %d run again; %d urgent message(s); %d ask(s) for "
+                "%d key(s)\n",
+                st.here, st.worker, st.run_again, st.urgent_sent, st.asks, st.keys);
+    }
+    CoopBridge_Free(app->coop);
+    app->coop = NULL;
     TaskWorker_ServiceFree(app->workers);
     app->workers = NULL;
     ToriPlatform_WorkerThread_Free(app->worker_thread);

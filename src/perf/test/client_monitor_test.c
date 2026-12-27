@@ -118,7 +118,7 @@ static int g_worker_posted[64];
 static int g_worker_posted_count;
 static struct ToriPlatform_WorkerMonitorStats g_worker_answers[8];
 static int g_worker_answer_count;
-static struct TaskWorker_Stats g_tasks;
+static struct ClientMonitorWorkerTasks g_tasks;
 
 static int
 fake_worker_state(void* user)
@@ -150,7 +150,7 @@ fake_worker_take(void* user, struct ToriPlatform_WorkerMonitorStats* out)
 }
 
 static bool
-fake_worker_tasks(void* user, struct TaskWorker_Stats* out)
+fake_worker_tasks(void* user, struct ClientMonitorWorkerTasks* out)
 {
     (void)user;
     *out = g_tasks;
@@ -462,8 +462,8 @@ test_worker(void)
     a.cpu_us += 50000;
     a.store_reads += 20;
     g_worker_answers[g_worker_answer_count++] = a;
-    g_tasks.opens_thread = 41;
-    g_tasks.opens_inline = 2;
+    g_tasks.on_worker = 41;
+    g_tasks.here = 2;
     sample(&m);
     CHECK(m.worker_state == TORIRS_MONITOR_WORKER_RUNNING && m.worker_jobs == 2, "state %d jobs %d", m.worker_state, m.worker_jobs);
     CHECK(m.worker_busy_state == TORIRS_MONITOR_KNOWN && m.worker_busy_permille == 200, "busy %u", m.worker_busy_permille);

@@ -85,7 +85,15 @@ struct ClientMonitorHostSample
     int audio_stolen_voices;
 };
 
-struct TaskWorker_Stats;
+/** Work that may leave the game thread, since the session began. */
+struct ClientMonitorWorkerTasks
+{
+    int on_worker;
+    int here;
+    int run_again;
+    int workers_lost;
+};
+
 struct ToriPlatform_WorkerDecodeStats;
 struct ToriPlatform_WorkerMonitorStats;
 
@@ -109,10 +117,11 @@ struct ClientMonitorHostOps
     bool (*worker_take)(
         void* user,
         struct ToriPlatform_WorkerMonitorStats* out);
-    /** The TaskWorker service's counters; false with no service. */
+    /** The sealed tasks' and the world rebuild's counts; false before there
+     *  are any. */
     bool (*worker_tasks)(
         void* user,
-        struct TaskWorker_Stats* out);
+        struct ClientMonitorWorkerTasks* out);
     /** The IO executor's worker channel's counters; false with none. */
     bool (*worker_decode)(
         void* user,

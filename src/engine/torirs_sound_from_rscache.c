@@ -1,8 +1,8 @@
 #include "mem/torimem_rscache.h"
 #include "mem/torirs_mem.h"
 #include "engine/torirs_sound_from_rscache.h"
-#include "taskworker/taskworker_sound_render.h"
-#include "taskworker/taskworker_sample_decode.h"
+#include "coop/kinds/coop_sample_decode.h"
+#include "coop/kinds/coop_sound_render.h"
 #include <assert.h>
 
 #include <stdlib.h>
@@ -85,28 +85,78 @@ ToriRS_SoundFromRSCacheSample(
     return sound;
 }
 
-struct ToriRS_Sound*
-ToriRS_SoundFromWorkerSample(
+/* A sound whose samples stay where they are in `*part`, which it owns from
+ * here. One that somebody else holds too is copied first. */
+static struct ToriRS_Sound*
+sound_in_part(
     int sound_id,
-    struct TaskWorker_SampleDecodeResult* pcm)
+    struct CoopParcel** part)
 {
+    struct ToriRS_Sound* sound = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*sound));
+
+    assert(sound);
+    if( (*part)->holders > 1u )
+    {
+        struct CoopParcel* const mine = CoopParcel_Copy(*part);
+
+        CoopParcel_Free(*part);
+        *part = mine;
+    }
+    sound->id = sound_id;
+    sound->channels = 1;
+    sound->block = CoopParcel_ToBlock(*part, &sound->block_bytes);
+    return sound;
+}
+
+struct ToriRS_Sound*
+ToriRS_SoundFromRenderPart(
+    int sound_id,
+    struct CoopParcel* part)
+{
+    struct CoopSoundRenderOut const* head;
     struct ToriRS_Sound* sound;
 
-    assert(pcm);
-    if( !pcm->samples || pcm->head.sample_count <= 0 || pcm->head.sample_rate <= 0 )
+    assert(part);
+    if( COOP_PARCEL_READ_ROOT(part, struct CoopSoundRenderOut)->result != COOP_SOUND_RENDERED )
+    {
+        CoopParcel_Free(part);
         return NULL;
-    sound = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*sound));
-    assert(sound);
-    sound->id = sound_id;
-    sound->pcm16 = pcm->samples;
-    pcm->samples = NULL;
-    sound->sample_count = pcm->head.sample_count;
-    sound->sample_rate = pcm->head.sample_rate;
-    sound->channels = 1;
-    sound->loop_start = pcm->head.loop ? pcm->head.loop_start : -1;
-    sound->loop_end = pcm->head.loop ? pcm->head.loop_end : -1;
-    sound->ping_pong = pcm->head.loop != 0;
-    sound->queue_delay = 0;
+    }
+    sound = sound_in_part(sound_id, &part);
+    head = COOP_PARCEL_READ_ROOT(part, struct CoopSoundRenderOut);
+    if( head->sample_count > 0 )
+        sound->pcm = COOP_PARCEL_AT(part, head->samples, uint8_t);
+    sound->sample_count = head->sample_count;
+    sound->sample_rate = head->sample_rate;
+    sound->loop_start = head->loop_start;
+    sound->loop_end = head->loop_end;
+    sound->queue_delay = head->queue_delay;
+    return sound;
+}
+
+struct ToriRS_Sound*
+ToriRS_SoundFromSamplePart(
+    int sound_id,
+    struct CoopParcel* part)
+{
+    struct CoopSampleDecodeOut const* head;
+    struct ToriRS_Sound* sound;
+
+    assert(part);
+    head = COOP_PARCEL_READ_ROOT(part, struct CoopSampleDecodeOut);
+    if( head->sample_count <= 0 || head->sample_rate <= 0 )
+    {
+        CoopParcel_Free(part);
+        return NULL;
+    }
+    sound = sound_in_part(sound_id, &part);
+    head = COOP_PARCEL_READ_ROOT(part, struct CoopSampleDecodeOut);
+    sound->pcm16 = COOP_PARCEL_AT(part, head->samples, int16_t);
+    sound->sample_count = head->sample_count;
+    sound->sample_rate = head->sample_rate;
+    sound->loop_start = head->loop ? head->loop_start : -1;
+    sound->loop_end = head->loop ? head->loop_end : -1;
+    sound->ping_pong = head->loop != 0;
     return sound;
 }
 
@@ -146,26 +196,4 @@ ToriRS_SoundExpandLoops(
     if( out_sample_count )
         *out_sample_count = pcm.sample_count;
     return ToriMem_TakeFromRSCache(ToriMem_Assets(), pcm.samples, (size_t)pcm.sample_count);
-}
-
-struct ToriRS_Sound*
-ToriRS_SoundFromWorkerPcm(
-    int sound_id,
-    struct TaskWorker_SoundRenderPcmView const* view)
-{
-    struct RSCache_SoundPcm pcm;
-
-    assert(view);
-    memset(&pcm, 0, sizeof(pcm));
-    pcm.sample_count = view->head.sample_count;
-    pcm.sample_rate = view->head.sample_rate;
-    pcm.loop_start = view->head.loop_start;
-    pcm.loop_end = view->head.loop_end;
-    if( pcm.sample_count > 0 )
-    {
-        pcm.samples = RSCACHE_MALLOC((size_t)pcm.sample_count);
-        assert(pcm.samples);
-        memcpy(pcm.samples, view->samples, (size_t)pcm.sample_count);
-    }
-    return ToriRS_SoundFromRSCachePcm(sound_id, &pcm, view->head.queue_delay);
 }

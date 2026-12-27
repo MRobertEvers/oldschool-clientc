@@ -1,21 +1,15 @@
 #!/usr/bin/env node
 /*
- * Run the worker contract's browser test (web/test/taskworker_browser.html)
- * in headless Google Chrome, over the DevTools protocol, and print what the
- * page found.
+ * Run the sealed tasks' browser test (web/test/coop_browser.html) in headless
+ * Google Chrome, over the DevTools protocol, and print what the page found.
  *
- *   node tools/web/taskworker_browser_test.mjs <dir> [out.json]
+ *   node tools/web/coop_browser_test.mjs <dir> [out.json]
  *
- * <dir> holds the page, taskworker_web_test.js/.wasm, torirs_worker.js,
- * torirs_worker_module.js/.wasm and seed/ (tools/web/taskworker_seed.py):
- * `make -C src PLATFORM=web OPT=1 PLATFORM_TARGET=<dir>/torirs.js
- * web-taskworker-test` puts the first five there. Served with COOP/COEP, so
- * the page is cross-origin isolated and may ask
- * performance.measureUserAgentSpecificMemory for its workers' memory.
- *
- * Two runs: with Workers (the detached clients go to the worker), and with
- * ?noworker=1 (the budget answers no: everything inline). Exit 1 when either
- * run's checks fail.
+ * <dir> holds the page, coop_web_test.js/.wasm, torirs_worker.js,
+ * torirs_worker_module.js/.wasm and coop_kinds_set.bin, which make
+ * test-coop-kinds writes: `make -C src PLATFORM=web OPT=1
+ * PLATFORM_TARGET=<dir>/torirs.js web-coop-test` puts the others there.
+ * Exit 1 when a check fails.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -110,36 +104,29 @@ async function runPage(c, url) {
   return result;
 }
 
-function check(name, result, wantThread) {
+function check(result, names) {
+  if (result.error) { return [result.error]; }
   const fails = [];
-  if (result.error) { fails.push(result.error); return fails; }
-  for (const e of result.effects) {
-    if (!e.attached.done || !e.detached.done) { fails.push(`effect ${e.id} not done`); }
-    if (!e.same) { fails.push(`effect ${e.id}: attached and detached replies differ`); }
-    if (e.attached.placement !== 'serial') { fails.push(`effect ${e.id}: attached open was ${e.attached.placement}`); }
-    const want = wantThread ? 'thread' : 'serial';
-    if (e.detached.placement !== want) { fails.push(`effect ${e.id}: detached open was ${e.detached.placement}, not ${want}`); }
-    if (e.attached.status !== 1) { fails.push(`effect ${e.id}: status ${e.attached.status}`); }
-  }
-  if (result.missing.status !== 4) { fails.push(`the unstored effect answered ${result.missing.status}, not MISSING (4)`); }
-  if (wantThread) {
-    if (!result.killed || result.killed.status !== 1 || result.killed.restarts !== 1) {
-      fails.push('the client whose worker was killed did not finish inline');
+  for (const name of names) {
+    const run = result.runs.find((r) => r.name === name);
+    if (!run) { fails.push(`${name}: did not run`); continue; }
+    if (name === 'page') {
+      if (run.here !== run.tasks || run.worker !== 0) { fails.push('page: not all here'); }
+      continue;
     }
-    if (!result.afterKill || result.afterKill.placement !== 'serial') { fails.push('a thread was used after the loss'); }
-    if (!result.stats || result.stats.lost !== 1) { fails.push('no loss counted'); }
-  } else if (result.stats.opens_thread !== 0) {
-    fails.push('a thread was opened with Workers taken away');
+    if (run.differ !== 0) { fails.push(`${name}: ${run.differ} of ${run.tasks} tasks gave other bytes than the page's`); }
+    if (run.worker === 0) { fails.push(`${name}: nothing was given to the worker`); }
+    if ((name === 'worker') !== (run.again === 0)) { fails.push(`${name}: ${run.again} run again`); }
   }
-  return fails.map((f) => `${name}: ${f}`);
+  return fails;
 }
 
 const chromePort = await freePort();
 const httpPort = await freePort();
 const server = await serve(httpPort);
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'twtest-chrome-'));
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'coop-chrome-'));
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${chromePort}`, `--user-data-dir=${profile}`,
-  '--no-first-run', '--no-default-browser-check', '--enable-blink-features=ForceEagerMeasureMemory', 'about:blank'],
+  '--no-first-run', '--no-default-browser-check', '--mute-audio', 'about:blank'],
   { stdio: ['ignore', 'ignore', 'pipe'] });
 let failures = [];
 const report = {};
@@ -150,27 +137,11 @@ try {
   await c.send('Page.enable');
   const version = await (await fetch(`http://127.0.0.1:${chromePort}/json/version`)).json();
   report.browser = version.Browser;
-  report.withWorker = await runPage(c, `http://127.0.0.1:${httpPort}/taskworker_browser.html`);
-  failures = failures.concat(check('with a worker', report.withWorker, true));
-  report.noWorker = await runPage(c, `http://127.0.0.1:${httpPort}/taskworker_browser.html?noworker=1`);
-  failures = failures.concat(check('no worker', report.noWorker, false));
-  /* A worker module from another build: refused, everything inline. */
-  report.stale = await runPage(c, `http://127.0.0.1:${httpPort}/taskworker_browser.html?stale=1`);
-  if (report.stale.error) { failures.push('stale: ' + report.stale.error); }
-  else {
-    for (const e of report.stale.effects) {
-      if (!e.same || !e.detached.done) { failures.push(`stale: effect ${e.id} not answered the same`); }
-    }
-    if (report.stale.stats.lost !== 1) { failures.push(`stale: the refused worker was not lost (${report.stale.stats.lost})`); }
-    if (report.stale.stats.replies_thread !== 0) { failures.push('stale: a refused worker answered'); }
-  }
-  /* The same bytes across the two runs, and so across a worker, the page
-   * and no worker at all. */
-  for (let i = 0; i < (report.withWorker.effects || []).length; i++) {
-    const a = report.withWorker.effects[i];
-    const b = report.noWorker.effects && report.noWorker.effects[i];
-    if (!b || a.attached.hash !== b.detached.hash) { failures.push(`effect ${a.id}: the no-worker run's bytes differ`); }
-  }
+  const url = `http://127.0.0.1:${httpPort}/coop_browser.html`;
+  report.withWorker = await runPage(c, url);
+  failures = failures.concat(check(report.withWorker, ['page', 'worker', 'killed', 'stale']));
+  report.noWorker = await runPage(c, url + '?noworker=1');
+  failures = failures.concat(check(report.noWorker, ['page']));
   c.close();
 } catch (err) {
   failures.push(String(err && err.stack || err));
@@ -182,5 +153,5 @@ report.failures = failures;
 const text = JSON.stringify(report, null, 1);
 if (outPath) { fs.writeFileSync(outPath, text + '\n'); }
 console.log(text);
-console.log(failures.length ? `taskworker browser test: ${failures.length} failure(s)` : 'taskworker browser test: OK');
+console.log(failures.length ? `coop browser test: ${failures.length} failure(s)` : 'coop browser test: OK');
 process.exitCode = failures.length ? 1 : 0;

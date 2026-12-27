@@ -354,15 +354,15 @@ sample_worker(struct ToriRS_ClientMonitor* out)
     }
 
     {
-        struct TaskWorker_Stats tasks;
+        struct ClientMonitorWorkerTasks tasks;
         memset(&tasks, 0, sizeof(tasks));
         if( g_monitor.ops->worker_tasks(g_monitor.user, &tasks) )
         {
             out->worker_tasks_state = TORIRS_MONITOR_KNOWN;
-            out->worker_opens_thread = tasks.opens_thread;
-            out->worker_opens_inline = tasks.opens_inline;
-            out->worker_restarts = tasks.restarts + tasks.locked_restarts;
-            out->worker_lost = tasks.lost;
+            out->worker_opens_thread = tasks.on_worker;
+            out->worker_opens_inline = tasks.here;
+            out->worker_restarts = tasks.run_again;
+            out->worker_lost = tasks.workers_lost;
         }
         else
             out->worker_tasks_state = TORIRS_MONITOR_ABSENT;

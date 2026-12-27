@@ -26,36 +26,22 @@ ToriRS_SoundFromRSCache(
     int sound_id,
     struct RSCache_SoundEffect* effect);
 
-/**
- * How much of a sound effect's render one step of a background job does
- * (RSCache_SoundRenderStep's budget, in samples of work): a fraction of a
- * millisecond of processor time natively, whatever the effect.
- */
-#define TORIRS_SOUND_RENDER_STEP_SAMPLES 4096
+struct CoopParcel;
 
-struct TaskWorker_SoundRenderPcmView;
-struct TaskWorker_SampleDecodeResult;
-
-/**
- * The sound a TaskWorker_SampleDecode conversation assembled (taskworker/
- * taskworker_sample_decode.h): ToriRS_SoundFromRSCacheSample's sound, taking
- * `pcm->samples` (already the Assets group's). NULL for a sample with no
- * samples or rate, which `pcm` keeps.
- */
+/** The sound that a part of a sound render carries (coop/kinds/
+ *  coop_sound_render.h). Takes `part`: the samples stay in it. NULL: nothing to
+ *  hear. */
 struct ToriRS_Sound*
-ToriRS_SoundFromWorkerSample(
+ToriRS_SoundFromRenderPart(
     int sound_id,
-    struct TaskWorker_SampleDecodeResult* pcm);
+    struct CoopParcel* part);
 
-/**
- * The sound a TaskWorker_SoundRender reply carries (taskworker/
- * taskworker_sound_render.h): the samples are copied out of the reply, which
- * stays the client's.
- */
+/** The sound that a part of a sample decode carries (coop/kinds/
+ *  coop_sample_decode.h): as ToriRS_SoundFromRSCacheSample's. Takes `part`. NULL for a sample with no samples or rate. */
 struct ToriRS_Sound*
-ToriRS_SoundFromWorkerPcm(
+ToriRS_SoundFromSamplePart(
     int sound_id,
-    struct TaskWorker_SoundRenderPcmView const* pcm);
+    struct CoopParcel* part);
 
 /**
  * ToriRS_SoundFromRSCache's last half, for a render made in steps: the sound

@@ -1,35 +1,25 @@
 /*
  * The world map loads in two halves (struct ToriRS_WorldMapAreas): the areas
- * inline (the boot's load), then the composite -- read and decoded by a
- * worker pair (taskworker/taskworker_worldmap_decode.h) whose client is on the
- * compute queue -- filled into the same areas in place.
+ * inline (the boot's load), then the composite -- decoded by a sealed task
+ * (coop/kinds/coop_worldmap_decode.h) -- filled into the same areas in place.
  *
  * task_dat2_worldmap_load.c: the map editor's Square map (and the game's
  * world map, through the assets table) loads table 19 with ONE task on the
  * provider's asset queue -- the App's parallel queue, which is drained every
  * frame and pays its processor time out of that frame. Decoding every map
  * area, its icons and its overview PNG is 8.8-8.9 ms of processor time in one
- * step against the osrs242 cache, which the frame contract's compute check
- * names and which aborted the map editor under TORIRS_QUEUE_CONTRACT_STRICT=1
- * the moment its Square map panel opened. Against the real caches (osrs242
- * and osrs243), inline (no thread may be used), with the worker thread
- * allowed, with a store that holds nothing, and in a session given no worker,
- * this checks:
+ * step against the osrs242 cache, which aborted the map editor the moment its
+ * Square map panel opened. Against the real caches (osrs242 and osrs243), with
+ * no thread allowed, with the worker thread allowed, and in a session given
+ * none, this checks:
  *
- *   - the decode's client is a task on the compute queue, never on the asset
- *     queue, and the load reads nothing there itself;
- *   - it stops when its slice is spent (it runs across several slices);
+ *   - the decode runs in the background queue's time, never on the asset
+ *     queue, and stops when its slice is spent (it runs across several);
  *   - THE LONGEST STEP: with a real clock and every background slice already
  *     over when it is given, each background step is one bounded unit of
- *     work, its inline half's included (the overview PNGs decode in steps);
- *   - with the thread allowed the detached client converses on the thread
- *     (TaskWorker_Threaded_WorldMapDecode) and the game thread only copies the
- *     parts in; with nothing stored the half says MISSING and the client
- *     reads both archives and opens again on the thread;
- *   - with no thread (frame-locked, or no worker given) the direct decode
- *     (TaskWorker_Inline_WorldMapDecode) answers MISSING, the client reads
- *     both archives and opens it again with them, and NOTHING is serialized:
- *     no block is made, no serialized placement opened;
+ *     work (the overview PNGs decode in steps);
+ *   - with the thread allowed the decode is the worker's and the game thread
+ *     only reads the archives and copies the pictures out;
  *   - the areas half alone: published, cheap, with no composite data and the
  *     map not "loaded";
  *   - the provider holds the world map afterwards, every area of it, with the
@@ -53,7 +43,8 @@
 #include "engine/torirs_types.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
-#include "taskworker/taskworker.h"
+#include "coop/bridge/coop_bridge.h"
+#include "platform/platform_worker_thread.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -231,7 +222,7 @@ hash_areas(struct ToriRS_WorldMapAreas const* areas)
 
 /*
  * TODAY'S DECODE, in one call per file: what Dat2WorldMapDecode did on the
- * game thread before it was a worker pair (every "compositemap" file through
+ * game thread before it was cut into steps (every "compositemap" file through
  * the rscache decode, every "compositetexture" PNG through PngDecode_Steps,
  * opaque), straight from the disk, and hashed over the same areas in the same
  * order as hash_areas.
@@ -382,23 +373,16 @@ reference_hash(
 
 enum WorldMapRun
 {
-    /* No thread may be used (a frame-locked run): TaskWorker_Inline, the
-     * direct decode in the client's steps. */
+    /* No thread may be used (a frame-locked run). */
     RUN_INLINE = 0,
-    /* A worker thread is allowed: the detached client's half runs there. */
+    /* The worker thread is allowed. */
     RUN_THREAD,
-    /* A thread is allowed and the store holds nothing: the half answers
-     * MISSING, the client reads both archives (as the load did) and opens
-     * again on the thread with their bytes. */
-    RUN_MISSING,
-    /* A thread is allowed and the platform gives no worker (TORIRS_WORKERS=0):
-     * TaskWorker_Inline, as RUN_INLINE. */
+    /* It is allowed and the platform gives none (TORIRS_WORKERS=0). */
     RUN_NO_WORKER,
     RUN_COUNT,
 };
 
-static char const* const g_run_names[] = { "inline", "worker thread allowed", "the store holds nothing",
-    "no worker given" };
+static char const* const g_run_names[] = { "inline", "worker thread allowed", "no worker given" };
 
 static uint32_t g_hash[RUN_COUNT];
 static int g_have[RUN_COUNT];
@@ -419,15 +403,12 @@ run_load(
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct ToriRS_TriggerState triggers;
-    struct TaskWorker_Service* workers;
-    struct TaskWorker_StoreConfig store;
+    struct ToriPlatform_WorkerThread* worker;
+    struct CoopBridge* coop;
     struct ToriRS_WorldMapAreas* areas;
     struct ToriRS_WorldMapArea const* first_area;
-    struct TaskWorker_Stats const* stats;
-    uint64_t pump_ms = 1000;
     int const threads = run != RUN_INLINE;
-    uint64_t blocks_before;
-    uint64_t blocks_made;
+    int const threads_used = run == RUN_THREAD;
     int frames = 0;
     int steps = 0;
     int decode_on_asset_queue = 0;
@@ -441,8 +422,8 @@ run_load(
     uint32_t hash;
     uint32_t ref;
 
-    printf("TEST: %s world map (%s): the areas inline, then the composite: a worker pair whose client is on the "
-           "compute queue, filled into the same areas\n",
+    printf("TEST: %s world map (%s): the areas inline, then the composite: a sealed task the load "
+           "awaits, filled into the same areas\n",
         cache_name, g_run_names[run]);
     snprintf(path, sizeof(path), "%s/%s", root, cache_name);
     disk = RSCache_Dat2DiskNewFromDirectory(path);
@@ -471,21 +452,14 @@ run_load(
     ToriRS_TaskQueue_SetDeferred(background.queue);
     if( run == RUN_NO_WORKER )
         setenv("TORIRS_WORKERS", "0", 1);
-    memset(&store, 0, sizeof(store));
-    if( run != RUN_MISSING )
-    {
-        store.epoch = RSCACHE_EPOCH_DAT2;
-        snprintf(store.dir, sizeof(store.dir), "%s", path);
-    }
-    workers = TaskWorker_ServiceNew(&store);
-    parallel.io->workers = workers;
-    background.io->workers = workers;
-    TaskWorker_ServicePump(workers, threads, pump_ms);
     bc = dat2_buildcache_new();
     provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetProfile(provider, &profile);
     CacheProvider_SetAssetQueue(provider, parallel.queue);
     CacheProvider_SetComputeQueue(provider, background.queue);
+    worker = ToriPlatform_WorkerThread_New();
+    coop = CoopBridge_New(background.queue, parallel.queue, worker);
+    CacheProvider_SetCoop(provider, coop);
 
     /* ---- the areas half: what the boot loads (app_boot.c) ---- */
     ToriRS_TaskQueue_Add(parallel.queue, CreateTask_WorldMapAreasLoad(provider));
@@ -512,7 +486,6 @@ run_load(
      * assets table's loader puts it (app_assets.c): the asset queue. */
     parallel.prof.longest_step_us = 0;
     parallel.prof.longest_step_name[0] = '\0';
-    blocks_before = TaskWorker_Threaded_BlocksMade();
     ToriRS_TaskQueue_Add(parallel.queue, CreateTask_WorldMapLoad(provider));
 
     /* Frames: the replies landed, the asset queue drained, then the compute
@@ -521,19 +494,18 @@ run_load(
      * its inline half's included). */
     while( (parallel.queue->head || background.queue->head) && frames < 100000 )
     {
-        TaskWorker_ServicePump(workers, threads, ++pump_ms);
+        CoopBridge_Pump(coop, threads);
         (void)TaskRunner_PumpToStandstill(&parallel, 1 << 20, &steps);
-        if( queue_has(parallel.queue, "Dat2WorldMapDecode") )
+        if( queue_has(parallel.queue, "CoopStep") )
             decode_on_asset_queue = 1;
-        if( queue_has(background.queue, "Dat2WorldMapDecode") )
+        if( queue_has(background.queue, "CoopStep") )
         {
             decode_seen_frames++;
-            /* Not filled until its last step: the map is not loaded while
-             * the decode runs, and the bar is short of full. */
-            CHECK(!CacheProvider_WorldMapGet(provider), "the map was reported loaded mid-decode");
-            CHECK(CacheProvider_WorldMapCompositePercent(provider) >= 0 &&
-                      CacheProvider_WorldMapCompositePercent(provider) < 100,
-                "the loading bar read %d mid-decode", CacheProvider_WorldMapCompositePercent(provider));
+            /* The bar is short of full until the map is, and the two change
+             * in one step. */
+            CHECK((CacheProvider_WorldMapCompositePercent(provider) == 100) == (CacheProvider_WorldMapGet(provider) != NULL),
+                "the loading bar read %d and the map is %s", CacheProvider_WorldMapCompositePercent(provider),
+                CacheProvider_WorldMapGet(provider) ? "loaded" : "not loaded");
         }
         {
             uint64_t const t0 = cpu_now(NULL);
@@ -549,18 +521,13 @@ run_load(
         frames++;
     }
 
-    stats = TaskWorker_ServiceStats(workers);
-    blocks_made = TaskWorker_Threaded_BlocksMade() - blocks_before;
     count_composite(CacheProvider_WorldMapAreasGet(provider), &regions, &icons, &textured);
     hash = hash_areas(CacheProvider_WorldMapAreasGet(provider));
     ref = reference_hash(disk, &profile, CacheProvider_WorldMapAreasGet(provider), &ref_overviews);
-    printf("   composite: %d frame(s); the client on the compute queue across %d; regions/icons/overviews on "
+    printf("   composite: %d frame(s); the decode in the compute queue's time across %d; regions/icons/overviews on "
            "%d/%d/%d area(s)\n",
         frames, decode_seen_frames, regions, icons, textured);
-    printf("   conversations: opens %d inline, %d thread, %d serialized; replies on the thread %d (dropped %d); "
-           "restarts %d; blocks made %llu\n",
-        stats->opens_inline, stats->opens_thread, stats->opens_serial, stats->replies_thread, stats->replies_dropped,
-        stats->restarts, (unsigned long long)blocks_made);
+    printf("   sealed tasks: %d here, %d on the worker\n", CoopBridge_Stats(coop).here, CoopBridge_Stats(coop).worker);
     printf("   the game thread's processor time on the compute queue, across its steps: %.3f ms\n",
         (double)decode_us / 1000.0);
     printf("   longest read step on the parallel queue %.3f ms (%s); longest background step %.3f ms (%s)\n",
@@ -576,7 +543,7 @@ run_load(
     for( struct ToriRS_Task const* t = background.queue->head; t; t = t->next )
         printf("   left on the compute queue: %s\n", t->name);
     CHECK(!decode_on_asset_queue, "the decode ran on the asset queue");
-    CHECK(decode_seen_frames > 1,
+    CHECK(threads_used || decode_seen_frames > 1,
         "the decode was on the compute queue for %d frame(s), not sliced across several",
         decode_seen_frames);
     CHECK(parallel.prof.longest_step_us < LONGEST_READ_STEP_US,
@@ -587,34 +554,11 @@ run_load(
         "a background step took %.3f ms (bound %.3f ms)", (double)background.prof.longest_step_us / 1000.0,
         LONGEST_DECODE_STEP_US / 1000.0);
 #endif
-    if( run == RUN_THREAD || run == RUN_MISSING )
-    {
-        /* The MISSING run opens twice: the store missed, then with the bytes. */
-        CHECK(stats->opens_thread == (run == RUN_MISSING ? 2 : 1) && stats->opens_inline == 0 &&
-                  stats->opens_serial == 0,
-            "the detached client did not converse on the thread (opens %d inline, %d thread, %d serialized)",
-            stats->opens_inline, stats->opens_thread, stats->opens_serial);
-        CHECK(stats->replies_dropped == 0 && stats->restarts == 0 && stats->lost == 0,
-            "the thread conversation dropped %d, restarted %d, lost %d", stats->replies_dropped, stats->restarts,
-            stats->lost);
-        /* Its whole decode is the thread's: the game thread only copies the
-         * parts in. */
-        CHECK(run != RUN_THREAD || decode_us < 4000, "the game thread spent %.3f ms on a thread's decode",
-            (double)decode_us / 1000.0);
-    }
-    else
-    {
-        /* The direct decode has no store: it asks for the archives (MISSING),
-         * and the client opens it again with them. Nothing serialized. */
-        CHECK(stats->opens_thread == 0 && stats->opens_serial == 0 && stats->opens_inline == 2,
-            "opens %d inline, %d thread, %d serialized", stats->opens_inline, stats->opens_thread,
-            stats->opens_serial);
-        CHECK(stats->sends_thread == 0 && stats->sends_serial == 0, "%d thread and %d serialized sends",
-            stats->sends_thread, stats->sends_serial);
-        CHECK(blocks_made == 0, "%llu block(s) made with no thread", (unsigned long long)blocks_made);
-        CHECK(TaskWorker_ServiceInlineProgramMade(workers) == 0, "the serialized placement's program was made");
-        CHECK(run != RUN_NO_WORKER || stats->no_worker == 1, "no_worker %d", stats->no_worker);
-    }
+    CHECK(CoopBridge_Stats(coop).worker == threads_used, "%d task(s) on the worker", CoopBridge_Stats(coop).worker);
+    CHECK(CoopBridge_Stats(coop).here == !threads_used, "%d task(s) here", CoopBridge_Stats(coop).here);
+    /* What is left to the game thread is the two reads and the copies. */
+    CHECK(!threads_used || decode_us < 6000, "the game thread spent %.3f ms on a worker's decode",
+        (double)decode_us / 1000.0);
     /* Filled in place: the same object, the same records. */
     CHECK(CacheProvider_WorldMapGet(provider) == areas, "the composite replaced the areas object");
     CHECK(areas && first_area == &areas->areas[0], "an area record moved");
@@ -632,7 +576,8 @@ run_load(
     dat2_buildcache_free(bc);
     runner_free(&parallel);
     runner_free(&background);
-    TaskWorker_ServiceFree(workers);
+    CoopBridge_Free(coop);
+    ToriPlatform_WorkerThread_Free(worker);
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);
     if( run == RUN_NO_WORKER )
@@ -658,9 +603,6 @@ main(
         /* The same bytes in every run: threaded == inline. */
         CHECK(!g_have[RUN_THREAD] || !g_have[RUN_INLINE] || g_hash[RUN_THREAD] == g_hash[RUN_INLINE],
             "%s: the thread's areas %08x are not inline's %08x", caches[c][0], g_hash[RUN_THREAD],
-            g_hash[RUN_INLINE]);
-        CHECK(!g_have[RUN_MISSING] || !g_have[RUN_INLINE] || g_hash[RUN_MISSING] == g_hash[RUN_INLINE],
-            "%s: after a store miss the areas %08x are not inline's %08x", caches[c][0], g_hash[RUN_MISSING],
             g_hash[RUN_INLINE]);
         CHECK(!g_have[RUN_NO_WORKER] || !g_have[RUN_INLINE] || g_hash[RUN_NO_WORKER] == g_hash[RUN_INLINE],
             "%s: with no worker the areas %08x are not inline's %08x", caches[c][0], g_hash[RUN_NO_WORKER],

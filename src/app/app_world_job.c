@@ -2167,9 +2167,7 @@ TaskWorker_Threaded_WorldRebuild_Create(
  * crosses as bytes. app_world_rebuild_threaded chooses, once, at the start;
  * a threaded conversation that loses its thread is abandoned and the rebuild
  * starts again inline (app_world_job_advance), as does one refused at its
- * scene's size on GATHERED (TaskWorker_Threaded_Readmit). This is the world
- * rebuild's inline type row (TaskWorker_Inline_WorldRebuild_Type, create
- * NULL: the job runs it itself, it needs the App). The worker half run on
+ * scene's size on GATHERED (TaskWorker_Threaded_Readmit). The worker half run on
  * this thread is a TEST placement only (world_rebuild_worker_test); a real
  * session opens TaskWorker_Threaded_Open only when TaskWorker_ClientChoose
  * says THREADED.

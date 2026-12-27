@@ -132,8 +132,6 @@ TaskWorker_ClientStep(
     assert(io);
     assert(client);
     assert(client->out);
-    if( client->impl == TASKWORKER_IMPL_INLINE )
-        return taskworker_inline_step(task, io, client);
     return taskworker_threaded_step(task, io, client);
 }
 
@@ -168,7 +166,6 @@ TaskWorker_ClientTakeReply(
     assert(op);
     assert(size);
     assert(client->replied);
-    assert(client->impl != TASKWORKER_IMPL_INLINE);
     *op = client->reply_op;
     reply = client->reply;
     client->reply = NULL;
@@ -182,9 +179,6 @@ TaskWorker_ClientClose(struct TaskWorker_Client* client)
     /* null-sentinel: a teardown, like free(NULL) */
     if( !client || client->impl == TASKWORKER_IMPL_NONE )
         return;
-    if( client->impl == TASKWORKER_IMPL_INLINE )
-        taskworker_inline_close(client);
-    else
-        taskworker_threaded_close(client);
+    taskworker_threaded_close(client);
     memset(client, 0, sizeof(*client));
 }

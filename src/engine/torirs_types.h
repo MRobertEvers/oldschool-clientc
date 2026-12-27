@@ -1077,6 +1077,10 @@ struct ToriRS_Sound
     int loop_end;
     bool ping_pong;
     int queue_delay;
+    /* The block `pcm` or `pcm16` is in (ToriMem_HandoverAlloc) and its bytes;
+     * NULL: each is an allocation of its own. */
+    void* block;
+    size_t block_bytes;
 };
 
 #define TORIRS_SPRITE_REF_MAX 128

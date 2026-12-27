@@ -31,8 +31,3 @@ struct TaskWorker_Type const TaskWorker_Threaded_WorldRebuild_Type = {
     .create = TaskWorker_WorldRebuildAbsent_Create,
     .prepare = NULL,
 };
-
-struct TaskWorker_InlineType const TaskWorker_Inline_WorldRebuild_Type = {
-    .name = "TaskWorker_Inline_WorldRebuild (not linked)",
-    .create = NULL,
-};

@@ -72,7 +72,6 @@ TaskWorker_ServiceFree(struct TaskWorker_Service* service)
     if( service->owns_thread )
         ToriPlatform_WorkerThread_Free(service->thread);
     TaskWorker_ProgramFree(service->inline_program);
-    taskworker_inline_memo_free(service);
     ToriRS_TriggerOwner_End(&service->thread_owner, 0);
     ToriRS_TriggerOwner_End(&service->store_owner, 0);
     ToriMem_Free(ToriMem_Assets(), service->conversations);
@@ -94,10 +93,10 @@ TaskWorker_ServicePrintStats(struct TaskWorker_Service const* service)
     assert(service);
     st = &service->stats;
     fprintf(stderr,
-        "taskworker: opens %d thread %d inline %d serial; asks %d thread %d inline %d serial; replies %d "
+        "taskworker: opens %d thread %d serial; asks %d thread %d serial; replies %d "
         "(dropped %d); threads lost %d (locked %d); restarts %d; refused for room %d; lost %d; workers "
         "started %d%s; blocks %llu\n",
-        st->opens_thread, st->opens_inline, st->opens_serial, st->sends_thread, st->asks_inline, st->sends_serial,
+        st->opens_thread, st->opens_serial, st->sends_thread, st->sends_serial,
         st->replies_thread, st->replies_dropped, st->threads_lost, st->locked_restarts, st->restarts,
         st->refused_room, st->lost, st->workers_started, st->no_worker ? " (none given)" : "",
         (unsigned long long)TaskWorker_Threaded_BlocksMade());

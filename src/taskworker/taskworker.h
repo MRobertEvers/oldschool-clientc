@@ -2,40 +2,24 @@
 #define TASKWORKER_TASKWORKER_H
 
 /*
- * WORK THAT MAY RUN ON A WORKER THREAD: the Task_X / TaskWorker_X pair, and
- * its TWO IMPLEMENTATIONS.
+ * WORK THAT MAY RUN ON A WORKER THREAD, the older way: a CONVERSATION between a
+ * task on the game thread and a worker half. One job is still written so, the
+ * world rebuild; every other one is a sealed task (src/coop).
  *
- * A job that may leave the game thread has a CLIENT -- an ordinary task (a
- * loader, a continuation) that may touch the provider, the world, the App and
- * the network -- and talks to the job only through its pair's awaited
- * functions, TaskWorker_X_Client*: open, ask (one at a time), await the answer
- * (TASKWORKER_CLIENT_AWAIT), read it, install it, close. Behind those
- * functions the job is done by one of two implementations, chosen ONCE, at the
- * open, by TaskWorker_ClientChoose, and nowhere else:
+ * A job that may leave the game thread has a CLIENT -- an ordinary task that may
+ * touch the provider, the world, the App and the network -- and talks to the
+ * job through its pair's awaited functions, TaskWorker_X_Client*: open, ask (one
+ * at a time), await the answer (TASKWORKER_CLIENT_AWAIT), read it, install it,
+ * close. TaskWorker_ClientChoose decides ONCE, at the open, and nowhere else,
+ * who does the job:
  *
- *   TaskWorker_Threaded_X  the job on a WORKER THREAD: a worker half
- *                          (TaskWorker_Threaded_X_*) hosted by a worker
- *                          program on a native thread or in a Web Worker,
- *                          spoken to in serialized blocks; it reads the
- *                          PERSISTED store (the cache as written to disk or to
- *                          the browser's database; never the network). The
- *                          client copies each reply into its own memory.
- *   TaskWorker_Inline_X    the job's DIRECT CODE on the game thread
- *                          (TaskWorker_Inline_X_*): a plain task the client's
- *                          await runs as its child, time-sliced by the
- *                          client's own queue (its batch's slice when it is
- *                          detached, run straight through when something
- *                          awaits it) -- as the job ran before it was a pair.
- *                          No serialization, no worker half, no block: its
- *                          inputs are the client's (what the game thread read
- *                          with its own IO), its result stays in its own
- *                          struct and the client reads it there.
- *
- * Both call the SAME work functions (the decode, the render, the build); the
- * threaded half adds only its store reads and the serialization. A pair
- * registers both, one row each (TaskWorker_Threaded_<Camel>_Type and
- * TaskWorker_Inline_<Camel>_Type, below): the client links the table of
- * inline rows, so a pair with one implementation does not link.
+ *   THREADED  a worker half (TaskWorker_Threaded_X_*) hosted by a worker
+ *             program on a native thread or in a Web Worker, spoken to in
+ *             serialized blocks; it reads the PERSISTED store (the cache as
+ *             written to disk or to the browser's database; never the
+ *             network). The client copies each reply into its own memory.
+ *   INLINE    the client's own direct code on the game thread: no
+ *             conversation is opened.
  *
  * THE CHOICE (TaskWorker_ClientChoose; TaskWorker_ClientWouldThread asks it
  * without starting anything):
@@ -60,9 +44,8 @@
  * (TaskWorker_ClientGoInline) -- ENDS: its await returns at once with the
  * reply op TASKWORKER_REPLY_LOST and no bytes, and the thread's reply, if one
  * comes, is dropped. The pair's facade says what LOST means to its clients
- * (the audio pairs: "do it here", the client reads the input itself and asks
- * again, which goes to TaskWorker_Inline). Nothing runs a worker half on the
- * game thread in a real session.
+ * (the world rebuild builds here). Nothing runs a worker half on the game
+ * thread in a real session.
  *
  * A TEST SERVICE (TaskWorker_ServiceNewTest) adds a third placement for the
  * contract tests: TASKWORKER_IMPL_TEST_SERIAL, a worker half run on the game
@@ -72,30 +55,15 @@
  * declaration says (TaskWorker_Restart). A real service cannot reach it.
  *
  * THE PLACEMENT IS FIXED AT THE OPEN. A task never moves between queues.
- * Something that needs the same work NOW (an audio deadline:
- * CacheProvider_SoundRenderFinish) finishes an inline job under way; it never
- * waits on a thread. One message out per client: a send while one is out
+ * Something that needs the same work NOW never waits on a thread. One message
+ * out per client: a send while one is out
  * asserts. A client that is freed or cancelled closes its conversation
  * (TaskWorker_ClientClose, in its deallocator).
  *
- * WRITING A PAIR touches its own files and one line of taskworker_kinds.h:
- *   - taskworker_<pair>.h / .c: the facade, TaskWorker_X_Client*: it asks
- *     TaskWorker_ClientChoose and opens TaskWorker_Inline_Open or
- *     TaskWorker_Threaded_Open; each ask goes to the one it opened; typed
- *     readers read the answer from either;
- *   - taskworker_<pair>_work.c: the work both implementations call;
- *   - taskworker_<pair>_threaded.c: the worker half, a task whose struct
- *     starts with `struct TaskWorker_Half half;`, made from its start bytes by
- *     its row's `create`, written with TASKWORKER_AWAIT_MESSAGE,
- *     TaskWorker_Reply, TASKWORKER_STORE_READ and PT_TASK_YIELD_IF_SPENT --
- *     and nothing that parks (no trigger, count or cycle: a worker thread has
- *     no trigger layer), and no game IO item;
- *   - taskworker_<pair>_inline.c: the direct code, a task whose struct starts
- *     with `struct TaskWorker_InlineTask head;`, made by its row's `create`
- *     from the facade's start struct (borrowed, not serialized), written with
- *     TASKWORKER_INLINE_AWAIT_ASK, TaskWorker_Inline_Answer and
- *     TASK_YIELD_IF_SPENT, and nothing that parks or queues IO (the client
- *     reads; the job computes).
+ * A WORKER HALF is a task whose struct starts with `struct TaskWorker_Half
+ * half;`, made from its start bytes by its row's `create`, written with
+ * TASKWORKER_AWAIT_MESSAGE, TaskWorker_Reply, TASKWORKER_STORE_READ and
+ * PT_TASK_YIELD_IF_SPENT -- and nothing that parks, and no game IO item.
  *
  * The machinery's files: taskworker_internal.h lists them. The tests are
  * taskworker/test/taskworker_test.c (make test-taskworker).
@@ -131,7 +99,7 @@ struct TaskWorker_Inbox;
  *                         serialized test placement makes one per send). A
  *                         half cannot carry state from one message to the
  *                         next, so a restart gives the fresh half the message
- *                         out and nothing else. The sound render is one.
+ *                         out and nothing else.
  *   TASKWORKER_STATEFUL   one half answers the whole conversation and may
  *                         keep state between messages. A test service's
  *                         client keeps every message it sent since the open,
@@ -183,29 +151,6 @@ struct TaskWorker_Type
 /* The threaded row for `kind` (asserts it is one). */
 struct TaskWorker_Type const*
 TaskWorker_TypeOf(int kind);
-
-struct TaskWorker_InlineTask;
-
-/*
- * TaskWorker_Inline's row, one per pair (TaskWorker_Inline_<Camel>_Type,
- * defined in the pair's _inline.c): the direct code. Linked into the client
- * and the tests (taskworker_inline.c's table names every kind's), not into a
- * worker module.
- */
-struct TaskWorker_InlineType
-{
-    char const* name;
-    /* Make the direct task from the facade's start struct (borrowed; a plain
-     * struct of the pair's, which may hold pointers: it never crosses a
-     * thread). NULL for a pair whose client runs its direct code itself
-     * rather than through TaskWorker_Inline_Open (the world rebuild: the
-     * world job's own sliced build); the row then only names it. */
-    struct TaskWorker_InlineTask* (*create)(void const* start);
-};
-
-/* The inline row for `kind` (asserts it is one). */
-struct TaskWorker_InlineType const*
-TaskWorker_Inline_TypeOf(int kind);
 
 /* ---- TaskWorker_Threaded's blocks: every message, reply and start --------- */
 
@@ -475,18 +420,6 @@ void
 TaskWorker_StoreRelease(struct TaskWorker_Inbox* inbox);
 
 /*
- * One stored container read NOW, outside any half: a copy in the Assets group
- * (the caller frees it) and its size, or NULL when it is not stored or the
- * store cannot answer at once (the browser's database answers later: NULL).
- */
-void*
-TaskWorker_ProgramReadNow(
-    struct TaskWorker_Program* program,
-    int table,
-    int archive,
-    int* size);
-
-/*
  * The decoded reference table of on-disk `table`, as this program last kept
  * it (TaskWorker_ProgramKeepRefTable), or NULL. A program decodes a table
  * once; the halves it hosts share it read-only, and it is kept until the
@@ -623,7 +556,7 @@ enum TaskWorker_Impl
     TASKWORKER_IMPL_NONE = 0,
     /* TaskWorker_Threaded: a worker half on a worker thread. */
     TASKWORKER_IMPL_THREADED,
-    /* TaskWorker_Inline: the pair's direct code on the game thread. */
+    /* The client's own direct code on the game thread. */
     TASKWORKER_IMPL_INLINE,
     /* A TEST service's: a worker half on the game thread, serialized. */
     TASKWORKER_IMPL_TEST_SERIAL,
@@ -694,10 +627,6 @@ struct TaskWorker_Client
     int log_ops[TASKWORKER_REPLAY_MESSAGES_MAX];
     int log_reply_ops[TASKWORKER_REPLAY_MESSAGES_MAX];
     void* log_messages[TASKWORKER_REPLAY_MESSAGES_MAX];
-
-    /* ---- TaskWorker_Inline ---- */
-    /* The direct task (the pair's TaskWorker_Inline_X), run by the await. */
-    struct TaskWorker_InlineTask* inline_task;
 };
 
 /*
@@ -707,7 +636,7 @@ struct TaskWorker_Client
  * follows cannot fail), TASKWORKER_IMPL_INLINE, or in a test service
  * TASKWORKER_IMPL_TEST_SERIAL where a real one says INLINE. `peak_bytes`: what
  * admission must hold for it (0: the threaded row's peak_bytes). The facade
- * opens what it says, at once (TaskWorker_Inline_Open or
+ * opens what it says, at once (its own code or
  * TaskWorker_Threaded_Open), with no yield between.
  */
 int
@@ -800,8 +729,7 @@ TaskWorker_ClientStep(
 
 /* The answer's op (either implementation; TASKWORKER_REPLY_LOST for a thread
  * lost) and, THREADED or test, its bytes (borrowed until the next send or the
- * close; NULL for an empty reply and always for INLINE, whose result is in its
- * task). Asserts one has landed. */
+ * close; NULL for an empty reply). Asserts one has landed. */
 void const*
 TaskWorker_ClientReply(
     struct TaskWorker_Client const* client,
@@ -841,7 +769,7 @@ TaskWorker_ClientOpened(struct TaskWorker_Client const* client);
 /*
  * End the conversation, whatever state it is in: a client's deallocator calls
  * this (a closed or never-opened client is accepted). A thread's reply still
- * on its way is dropped when it lands; an inline task is freed.
+ * on its way is dropped when it lands.
  */
 void
 TaskWorker_ClientClose(struct TaskWorker_Client* client);
@@ -875,7 +803,7 @@ TaskWorker_Threaded_Send(
 /*
  * Has a THREADED conversation no thread to send its next message to (its
  * worker died, the run locked, it ended LOST)? What a facade asks before an
- * ask, to go to TaskWorker_Inline instead (TaskWorker_Inline_Reopen). 0 for a
+ * ask, to do the work here instead. 0 for a
  * conversation that would restart serialized, and for any other
  * implementation.
  */
@@ -888,8 +816,7 @@ TaskWorker_Threaded_Gone(struct TaskWorker_Client* client);
  * first answer (the world rebuild, on GATHERED: TaskWorker_WorldRebuild_PeakBytes)
  * lowers or raises it. 1 when it fits beside the other open conversations
  * (or the conversation is not on a thread); 0 when it does not: nothing
- * changes, and the client should end the conversation and do the work with
- * its TaskWorker_Inline.
+ * changes, and the client should end the conversation and do the work here.
  */
 int
 TaskWorker_Threaded_Readmit(
@@ -902,101 +829,15 @@ TaskWorker_Threaded_Start(
     struct TaskWorker_Client const* client,
     int* size);
 
-/* ---- TaskWorker_Inline: the client's side and the direct task's ------------- */
-
-/*
- * The head of every TaskWorker_Inline task (the pair's direct code). The
- * facade sets the task's inputs in its own struct and asks
- * (TaskWorker_Inline_Ask); the task answers with a status
- * (TaskWorker_Inline_Answer) and keeps its result in its own struct, where
- * the facade's readers read it.
- */
-struct TaskWorker_InlineTask
-{
-    struct ToriRS_Task task;
-    /* The service of the client that opened it (its inline memo). */
-    struct TaskWorker_Service* service;
-    /* An ask in hand, and its op. */
-    int asked;
-    int op;
-    /* Answered: `status` is the pair's. */
-    int answered;
-    int status;
-};
-
-/* Open what TaskWorker_ClientChoose just said INLINE for: the inline row's
- * `create` from `start` (borrowed). Never yields. */
-void
-TaskWorker_Inline_Open(
-    struct ToriRS_IOBatch* io,
-    struct TaskWorker_Client* client,
-    int kind,
-    void const* start);
-
-/* A THREADED conversation whose thread is gone (TaskWorker_Threaded_Gone)
- * goes inline: it is closed, and `client` opened as TaskWorker_Inline_Open
- * would from `start`. */
-void
-TaskWorker_Inline_Reopen(
-    struct ToriRS_IOBatch* io,
-    struct TaskWorker_Client* client,
-    void const* start);
-
-/* The direct task (asserts the client is INLINE). */
-struct TaskWorker_InlineTask*
-TaskWorker_Inline_Task(struct TaskWorker_Client const* client);
-
-/* Ask the direct task `op`, its inputs already set. Asserts nothing is out. */
-void
-TaskWorker_Inline_Ask(
-    struct TaskWorker_Client* client,
-    int op);
-
-/* In the direct task: wait for the next ask. A suspension point with no park
- * (the await sees `answered` and does not run it until the next ask). */
-#define TASKWORKER_INLINE_AWAIT_ASK(pt, head)                                                      \
-    do                                                                                             \
-    {                                                                                              \
-        while( !(head)->asked )                                                                    \
-            PT_YIELD(pt);                                                                          \
-    } while( 0 )
-
-/* In the direct task: answer the ask in hand with `status`. Once per ask. */
-void
-TaskWorker_Inline_Answer(
-    struct TaskWorker_InlineTask* head,
-    int status);
-
-/*
- * Something the direct code decodes once per session and its tasks share
- * read-only (the Vorbis setup), by a key the pair chooses: the game thread's
- * counterpart of TaskWorker_ProgramKept, kept by the service until it is
- * freed or the cache's generation changes (TaskWorker_ServiceCacheGeneration).
- */
-void*
-TaskWorker_Inline_Kept(
-    struct TaskWorker_Service* service,
-    uint32_t key);
-
-/* Keep `value` (taken) under `key`, which must not be kept yet. */
-void
-TaskWorker_Inline_Keep(
-    struct TaskWorker_Service* service,
-    uint32_t key,
-    void* value,
-    void (*free_value)(void*));
-
 /* ---- the service: the game thread's end ------------------------------------- */
 
 struct TaskWorker_Stats
 {
-    /* Conversations opened, by implementation. */
+    /* Conversations opened. */
     int opens_thread;
-    int opens_inline;
     int opens_serial;
-    /* Asks: to a thread, to an inline task, to a serialized half. */
+    /* Asks: to a thread, to a serialized half. */
     int sends_thread;
-    int asks_inline;
     int sends_serial;
     int replies_thread;
     int replies_dropped;
@@ -1072,8 +913,7 @@ void
 TaskWorker_ServiceKillWorker(struct TaskWorker_Service* service);
 
 /* The game thread's program: the persisted store as the game thread reads it
- * and a memo -- the serialized test placement's, and an audio deadline's
- * read-now (TaskWorker_SoundRender_RenderNow). Made when first asked. */
+ * and a memo -- the serialized test placement's. Made when first asked. */
 struct TaskWorker_Program*
 TaskWorker_ServiceInlineProgram(struct TaskWorker_Service* service);
 

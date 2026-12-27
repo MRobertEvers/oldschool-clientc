@@ -118,9 +118,9 @@ enum ToriRS_ParkOn
  *   TRIGGER  any other trigger (PT_TASK_AWAIT_TRIGGER): the trigger's name
  *            says which.
  *   WORKER   the reply to a message it sent its worker (TASKWORKER_CLIENT_AWAIT,
- *            taskworker/taskworker.h): on a worker thread, or a persisted
- *            read its inline worker half is waiting for. The trigger's owner
- *            is the outside party ("worker thread", "store").
+ *            taskworker/taskworker.h), or a part of a sealed task
+ *            (COOP_AWAIT_PART, coop/bridge/coop_bridge.h). The trigger's owner
+ *            is the outside party ("worker thread", "store", "sealed task").
  */
 enum ToriRS_TaskWait
 {

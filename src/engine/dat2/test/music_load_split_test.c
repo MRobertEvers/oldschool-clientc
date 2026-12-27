@@ -30,7 +30,8 @@
  */
 
 #include "asyncio.h"
-#include "taskworker/taskworker.h"
+#include "coop/bridge/coop_bridge.h"
+#include "platform/platform_worker_thread.h"
 #include "audio/torirs_music.h"
 #include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
@@ -278,14 +279,13 @@ run_song(
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct ToriRS_MusicPlayer player;
-    struct TaskWorker_Service* workers;
-    struct TaskWorker_StoreConfig store;
-    uint64_t pump_ms = 1000;
+    struct ToriPlatform_WorkerThread* worker;
+    struct CoopBridge* coop;
     int requested = -1;
     enum ToriRS_MusicSource source = TORIRS_MUSIC_SOURCE_TRACK;
     int frames = 0;
     int decode_seen_frames = 0;
-    int installed_while_decoding = 0;
+    int installed_with = -1;
     int decode_on_asset_queue = 0;
     int unpack_seen_frames = 0;
     int steps = 0;
@@ -321,14 +321,6 @@ run_song(
          * any: nothing here is slower than this. */
         TaskProf_SetSlowTask(&parallel, UINT64_MAX / 2);
     }
-    /* The samples' decode is a worker pair: the store is the cache on disk. */
-    memset(&store, 0, sizeof(store));
-    store.epoch = RSCACHE_EPOCH_DAT2;
-    snprintf(store.dir, sizeof(store.dir), "%s", path);
-    workers = TaskWorker_ServiceNew(&store);
-    parallel.io->workers = workers;
-    background.io->workers = workers;
-    TaskWorker_ServicePump(workers, threads, pump_ms);
     bc = dat2_buildcache_new();
     provider = dat2_buildcache_as_provider(bc);
     /* As the game thread's owner does (cache_mounts.c). */
@@ -338,6 +330,9 @@ run_song(
     /* One runner: a load joins its compute half there (task_trigger.h). */
     ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(parallel.queue));
     CacheProvider_SetComputeQueue(provider, background.queue);
+    worker = ToriPlatform_WorkerThread_New();
+    coop = CoopBridge_New(background.queue, parallel.queue, worker);
+    CacheProvider_SetCoop(provider, coop);
 
     ToriRS_Music_Init(&player);
     ToriRS_Music_Request(&player, song_id, TORIRS_MUSIC_SOURCE_TRACK, true, 0, 0);
@@ -349,39 +344,45 @@ run_song(
      * as App_RunOnce does (the floor slice). */
     while( (parallel.queue->head || background.queue->head) && frames < 100000 )
     {
-        TaskWorker_ServicePump(workers, threads, ++pump_ms);
+        CoopBridge_Pump(coop, threads);
         (void)TaskRunner_PumpToStandstill(&parallel, 1 << 20, &steps);
-        if( queue_has(parallel.queue, "Dat2MusicSampleDecode") ||
+        if( queue_has(parallel.queue, "CoopStep") ||
             queue_has(parallel.queue, "Dat2MusicUnpack") )
             decode_on_asset_queue = 1;
         if( queue_has(background.queue, "Dat2MusicUnpack") )
             unpack_seen_frames++;
-        if( queue_has(background.queue, "Dat2MusicSampleDecode") )
+        if( queue_has(background.queue, "CoopStep") )
         {
             decode_seen_frames++;
-            if( player.current_song == song_id )
-                installed_while_decoding = 1;
         }
         if( timed )
             (void)TaskRunner_RunUntil(&background, real_now(NULL));
         else
             (void)TaskRunner_RunUntil(&background, g_now_us + 2000);
+        if( player.current_song == song_id && installed_with < 0 )
+            installed_with = player.bank.sample_count;
+        if( threads )
+        {
+            struct timespec const nap = { 0, 100000 };
+            nanosleep(&nap, NULL);
+        }
         frames++;
     }
 
     CHECK(!parallel.queue->head && !background.queue->head, "work left after %d frames", frames);
     CHECK(!decode_on_asset_queue, "the unpack or the decode ran on the asset queue");
     CHECK(unpack_seen_frames >= 1, "the track was not unpacked on the compute queue");
-    CHECK(decode_seen_frames > 1,
+    CHECK(threads || decode_seen_frames > 1,
         "the decode was on the compute queue for %d frame(s), not sliced across several",
         decode_seen_frames);
-    CHECK(!installed_while_decoding, "the song was installed while its samples were decoding");
+    CHECK(installed_with == player.bank.sample_count, "the song was installed with %d of its %d samples", installed_with,
+        player.bank.sample_count);
     CHECK(player.current_song == song_id, "the song was not installed (current %d)", player.current_song);
     CHECK(player.song != NULL, "the installed song has no track");
     CHECK(player.bank.sample_count > 0, "no sample was decoded");
     bank_hash(&player.bank);
-    g_opens_thread = TaskWorker_ServiceStats(workers)->opens_thread;
-    printf("   bank: %d sample(s), fnv1a %08x; thread opens %d\n", g_bank_samples, g_bank_hash, g_opens_thread);
+    g_opens_thread = CoopBridge_Stats(coop).worker;
+    printf("   bank: %d sample(s), fnv1a %08x; tasks on the thread %d\n", g_bank_samples, g_bank_hash, g_opens_thread);
     CHECK(player.retained_count > 0, "the installed song holds no instrument");
     printf("   %d frame(s); the unpack on the compute queue across %d, the decode across %d\n",
         frames, unpack_seen_frames, decode_seen_frames);
@@ -405,7 +406,8 @@ run_song(
     dat2_buildcache_free(bc);
     runner_free(&parallel);
     runner_free(&background);
-    TaskWorker_ServiceFree(workers);
+    CoopBridge_Free(coop);
+    ToriPlatform_WorkerThread_Free(worker);
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);
 }

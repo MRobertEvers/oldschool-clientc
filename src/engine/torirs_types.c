@@ -821,8 +821,13 @@ ToriRS_SoundFree(struct ToriRS_Sound* sound)
 {
     if( !sound )
         return;
-    ToriMem_Free(ToriMem_Assets(), sound->pcm);
-    ToriMem_Free(ToriMem_Assets(), sound->pcm16);
+    if( sound->block )
+        ToriMem_HandoverFree(sound->block, sound->block_bytes);
+    else
+    {
+        ToriMem_Free(ToriMem_Assets(), sound->pcm);
+        ToriMem_Free(ToriMem_Assets(), sound->pcm16);
+    }
     ToriMem_Free(ToriMem_Assets(), sound);
 }
 

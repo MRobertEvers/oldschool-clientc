@@ -36,7 +36,8 @@
 #include "platform/platform_audio_null.h"
 #include "platform/platform_x_io.h"
 #include "varp/varp_manager.h"
-#include "taskworker/taskworker.h"
+#include "coop/bridge/coop_bridge.h"
+#include "platform/platform_worker_thread.h"
 #include "task_runner.h"
 #include "engine/asset_load_task.h"
 #include "engine/asset_requests.h"
@@ -749,7 +750,8 @@ struct harness
     struct RSCache_Dat2Disk* dat2_disk;
     /* Where the sound loaders open their render conversations
      * (taskworker/taskworker.h): inline, the store this cache. */
-    struct TaskWorker_Service* workers;
+    struct ToriPlatform_WorkerThread* worker;
+    struct CoopBridge* coop;
 };
 
 static void
@@ -771,7 +773,8 @@ harness_free(struct harness* harness)
     if( harness->io )
         ToriRS_IOBatch_Free(harness->io);
     /* After the queues: their loaders closed their conversations. */
-    TaskWorker_ServiceFree(harness->workers);
+    CoopBridge_Free(harness->coop);
+    ToriPlatform_WorkerThread_Free(harness->worker);
     PlatformX_IO_Free(harness->px);
     if( harness->dat1_bc )
         dat1_buildcache_free(harness->dat1_bc);
@@ -885,16 +888,9 @@ harness_init(
     harness->runner.queue = harness->task_queue;
     harness->runner.io = harness->io;
     harness->runner.px = harness->px;
-    {
-        struct TaskWorker_StoreConfig store;
-
-        memset(&store, 0, sizeof(store));
-        store.epoch = dat1 ? RSCACHE_EPOCH_DAT1 : RSCACHE_EPOCH_DAT2;
-        snprintf(store.dir, sizeof(store.dir), "%s", cache_dir);
-        harness->workers = TaskWorker_ServiceNew(&store);
-        harness->io->workers = harness->workers;
-        harness->compute.io->workers = harness->workers;
-    }
+    harness->worker = ToriPlatform_WorkerThread_New();
+    harness->coop = CoopBridge_New(harness->compute.queue, harness->task_queue, harness->worker);
+    CacheProvider_SetCoop(harness->provider, harness->coop);
     {
         struct AssetLoader loader = { harness_sound_start, harness_sound_resident, harness };
         g_assets = Assets_New(ToriRS_TaskQueue_Triggers(harness->task_queue));

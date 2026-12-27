@@ -1,20 +1,16 @@
 /*
- * A sound effect's load is a table load on the asset (parallel) queue; it
- * hands its render to a detached client on the deferred queue
- * (Task_Dat2SoundRender, engine/dat2/task_dat2_sound_load.c) and joins it, so
- * the render runs where a detached client's placement puts it
- * (taskworker/taskworker.h): inline in the deferred queue's slices, or on a
+ * A sound effect's load is a table load on the asset (parallel) queue; the
+ * render of its record is a sealed task (coop/kinds/coop_sound_render.h) that
+ * the load awaits, done in slices of the background queue's time or on the
  * worker thread.
  *
  * Rendering an effect runs its FM program sample by sample: up to 7.9 ms of
  * processor time natively for one osrs242 effect (8787). Against the real
- * osrs242 cache, with the worker reading the stored effect itself, this
- * checks:
+ * osrs242 cache this checks:
  *
- *   - a load (on the asset queue, as the table starts it) with no worker
- *     thread has its render inline in the deferred queue's slices: a long
- *     effect stops when its slice is spent, over several frames, and the
- *     render never steps on the asset queue;
+ *   - with no worker thread the render takes the background queue's slices: a
+ *     long effect stops when its slice is spent, over several frames, and
+ *     never steps on the asset queue;
  *   - the sound is resident once the load ends, and it is the one-call
  *     render's sound, byte for byte (ToriRS_SoundFromRSCache on the same
  *     record);
@@ -27,11 +23,9 @@
  *     THIS build;
  *   - a render on a WORKER THREAD lands the same sound;
  *   - G3: a cold effect under catch-up frames is played, not lost to its
- *     render, whether the detached render is inline in slices or on a thread
- *     (at the audio tick's deadline CacheProvider_SoundRenderFinish finishes
- *     an inline render under way, or for one on a thread renders it now from
- *     the persisted store with the direct code; the thread's answer is then
- *     discarded);
+ *     render, in slices or on a thread: at the audio tick's deadline
+ *     CacheProvider_SoundRenderFinish runs it to its end, brought back from the
+ *     worker if it was there;
  *   - nothing is left on either queue.
  *
  *   make -C src test-sound-load
@@ -47,7 +41,8 @@
 #include "toridraw_scene.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
-#include "taskworker/taskworker.h"
+#include "coop/bridge/coop_bridge.h"
+#include "platform/platform_worker_thread.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -160,10 +155,10 @@ struct Lane
     struct CacheProvider* provider;
     struct TaskRunner parallel;
     struct TaskRunner background;
-    struct TaskWorker_Service* workers;
+    struct ToriPlatform_WorkerThread* worker;
+    struct CoopBridge* coop;
     /* May a detached load's render go to a worker thread? */
     int threads;
-    uint64_t now_ms;
 };
 
 static int
@@ -203,21 +198,12 @@ lane_open_cache(
     /* One runner: a load joins its compute half there (task_trigger.h). */
     ToriRS_TaskQueue_SetTriggers(lane->background.queue, ToriRS_TaskQueue_Triggers(lane->parallel.queue));
     CacheProvider_SetComputeQueue(lane->provider, lane->background.queue);
-    /* As App_Init has it: the background queue is the deferred one, and
-     * every batch names the worker service, whose store is this cache. */
-    {
-        struct TaskWorker_StoreConfig store;
-
-        memset(&store, 0, sizeof(store));
-        store.epoch = RSCACHE_EPOCH_DAT2;
-        snprintf(store.dir, sizeof(store.dir), "%s", path);
-        lane->workers = TaskWorker_ServiceNew(&store);
-    }
-    ToriRS_TaskQueue_SetDeferred(lane->background.queue);
-    lane->parallel.io->workers = lane->workers;
-    lane->background.io->workers = lane->workers;
-    lane->now_ms = 1000;
-    TaskWorker_ServicePump(lane->workers, lane->threads, lane->now_ms);
+    /* As App_Init has it: sealed tasks in the background queue's time, or on
+     * the platform's worker. */
+    lane->worker = ToriPlatform_WorkerThread_New();
+    lane->coop = CoopBridge_New(lane->background.queue, lane->parallel.queue, lane->worker);
+    CacheProvider_SetCoop(lane->provider, lane->coop);
+    CoopBridge_Pump(lane->coop, 0);
     return 1;
 }
 
@@ -236,7 +222,8 @@ lane_close(struct Lane* lane)
     dat2_buildcache_free(lane->bc);
     runner_free(&lane->parallel);
     runner_free(&lane->background);
-    TaskWorker_ServiceFree(lane->workers);
+    CoopBridge_Free(lane->coop);
+    ToriPlatform_WorkerThread_Free(lane->worker);
     PlatformX_IO_Free(lane->px);
     RSCache_Dat2DiskFree(lane->disk);
 }
@@ -250,9 +237,11 @@ frame(
 {
     int steps = 0;
 
-    TaskWorker_ServicePump(lane->workers, lane->threads, ++lane->now_ms);
+    CoopBridge_Pump(lane->coop, lane->threads);
     (void)TaskRunner_PumpToStandstill(&lane->parallel, 1 << 20, &steps);
     (void)TaskRunner_RunUntil(&lane->background, slice_end_us);
+    /* What the slice finished, its loads install now (app_deferred_floor_pass). */
+    (void)TaskRunner_PumpToStandstill(&lane->parallel, 1 << 20, &steps);
 }
 
 /* The one-call render of `id`'s record, as the asset queue used to make it. */
@@ -302,9 +291,8 @@ same_sound(
 }
 
 /* MODE A: the fake clock. A load of the long effect on the asset queue, as
- * the table starts it: its detached render client, with no worker thread,
- * renders inline in the deferred queue's slices, spread over frames, and
- * lands as the one-call render. With a worker thread: the same sound. */
+ * the table starts it: with no worker thread its render is spread over frames
+ * and lands as the one-call render. With a worker thread: the same sound. */
 static void
 test_a_detached_render_is_sliced(
     char const* root,
@@ -321,17 +309,17 @@ test_a_detached_render_is_sliced(
     if( !lane_open(&lane, root, fake_now) )
         return;
     lane.threads = threads;
-    TaskWorker_ServicePump(lane.workers, lane.threads, ++lane.now_ms);
+    CoopBridge_Pump(lane.coop, lane.threads);
     ToriRS_TaskQueue_Add(lane.parallel.queue, CreateTask_SoundLoad(lane.provider, LONG_EFFECT));
     while( (lane.parallel.queue->head || lane.background.queue->head) && frames < 100000 )
     {
         int steps = 0;
 
-        TaskWorker_ServicePump(lane.workers, lane.threads, ++lane.now_ms);
+        CoopBridge_Pump(lane.coop, lane.threads);
         (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
-        if( queue_has(lane.parallel.queue, "Dat2SoundRender") )
+        if( queue_has(lane.parallel.queue, "CoopStep") )
             render_on_asset_queue = 1;
-        if( queue_has(lane.background.queue, "Dat2SoundRender") )
+        if( queue_has(lane.background.queue, "CoopStep") )
             render_frames++;
         (void)TaskRunner_RunUntil(&lane.background, g_now_us + 2000);
         frames++;
@@ -345,7 +333,7 @@ test_a_detached_render_is_sliced(
         frames);
     CHECK(!render_on_asset_queue, "the render was on the asset queue");
     if( threads )
-        CHECK(TaskWorker_ServiceStats(lane.workers)->opens_thread == 1, "the render did not go to the thread");
+        CHECK(CoopBridge_Stats(lane.coop).worker == 1, "the render did not go to the thread");
     else
         CHECK(render_frames > 1, "the render was on the deferred queue for %d frame(s), not sliced",
             render_frames);
@@ -359,10 +347,9 @@ test_a_detached_render_is_sliced(
 }
 
 /* A rev-727 recorded effect (an id the effects table does not carry, on the
- * lane that imports index 14's samples and setup 16000): the load hands its
- * Vorbis decode to TaskWorker_SampleDecode's client on the deferred queue,
- * inline or on the worker thread; the sound is the one-call decode's, the
- * longest (15645, 4.4 MB) in parts. */
+ * lane that imports index 14's samples and setup 16000): its Vorbis
+ * decode is a sealed task, here or on the worker thread; the sound is the
+ * one-call decode's, the longest (15645) of 4.4 MB. */
 static void
 test_rev727_sample(
     char const* root,
@@ -386,7 +373,7 @@ test_rev727_sample(
         struct ToriRS_Sound const* got;
         int const t = RSCache_Dat2DiskTableId(lane.disk, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
 
-        TaskWorker_ServicePump(lane.workers, lane.threads, ++lane.now_ms);
+        CoopBridge_Pump(lane.coop, lane.threads);
         ToriRS_TaskQueue_Add(lane.parallel.queue, CreateTask_SoundLoad(lane.provider, ids[i]));
         while( (lane.parallel.queue->head || lane.background.queue->head) && frames < 100000 )
         {
@@ -421,7 +408,7 @@ test_rev727_sample(
         RSCache_Dat2DiskArchiveFree(a);
     }
     if( threads )
-        CHECK(TaskWorker_ServiceStats(lane.workers)->opens_thread >= 2, "the decodes did not go to the thread");
+        CHECK(CoopBridge_Stats(lane.coop).worker >= 2, "the decodes did not go to the thread");
     lane_close(&lane);
 }
 
@@ -542,7 +529,7 @@ cold_effect_under_frames(
     if( !lane_open(&lane, root, cpu_now) )
         return -1;
     lane.threads = threads;
-    TaskWorker_ServicePump(lane.workers, lane.threads, ++lane.now_ms);
+    CoopBridge_Pump(lane.coop, lane.threads);
     scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(scene);
     RS_Audio_Init(&audio);

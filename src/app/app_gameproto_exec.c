@@ -25,6 +25,7 @@
 #include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "app/app_gameproto_exec.h"
+#include "coop/bridge/coop_bridge.h"
 #include "torirs_env.h"
 
 #include "inv/inv_manager.h"
@@ -2128,6 +2129,7 @@ exec_control_cache_invalidate(
         evicted += done == CACHE_PROVIDER_INVALIDATE_EVICTED;
         deferred += done == CACHE_PROVIDER_INVALIDATE_DEFERRED;
     }
+    CoopBridge_CacheChanged(ctx->app->coop);
     /* The REBUILD the server owes after a square, loc-record or floor reload
      * names the zone the client already holds, and the same-zone early-out
      * (task_gameproto_exec.c, deob method3310) would skip it: force it, so the

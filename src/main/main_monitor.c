@@ -15,6 +15,7 @@
 #include "platform/platform_worker_thread.h"
 #include "plugin/torirs_plugin_api.h"
 #include "task_runner.h"
+#include "coop/bridge/coop_bridge.h"
 #include "taskworker/taskworker.h"
 
 static void
@@ -186,15 +187,22 @@ main_monitor_worker_take(
 static bool
 main_monitor_worker_tasks(
     void* user,
-    struct TaskWorker_Stats* out)
+    struct ClientMonitorWorkerTasks* out)
 {
     struct MainHost* host = user;
+    struct TaskWorker_Stats const* rebuild;
+    struct CoopBridgeStats sealed;
 
     assert(host);
     assert(out);
     if( !host->app.workers )
         return false;
-    *out = *TaskWorker_ServiceStats(host->app.workers);
+    rebuild = TaskWorker_ServiceStats(host->app.workers);
+    sealed = CoopBridge_Stats(host->app.coop);
+    out->on_worker = sealed.worker + rebuild->opens_thread;
+    out->here = sealed.here;
+    out->run_again = sealed.run_again + rebuild->restarts + rebuild->locked_restarts;
+    out->workers_lost = ToriPlatform_WorkerThread_Lost(host->app.worker_thread);
     return true;
 }
 

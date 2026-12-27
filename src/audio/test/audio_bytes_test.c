@@ -18,7 +18,7 @@
  * and paste the printed rows over k_pins. The table is the browser's; the
  * native build is held to it, never the other way round.
  *
- * Effects: rendered as TaskWorker_SoundRender renders them (file 0 of the
+ * Effects: rendered as the sound render does (coop/kinds) (file 0 of the
  * archive, decoded, trimmed, rendered). Songs: every patch sample the track
  * loads, Vorbis-decoded, as the music player loads them
  * (audio/tools/audio_songload.c); the MIDI synth after them is integer and

@@ -740,6 +740,10 @@ struct App
     /* The platform's worker thread (platform/platform_worker_thread.h): the
      * service above is its TASKS channel, the IO executor its IO channel. */
     struct ToriPlatform_WorkerThread* worker_thread;
+    /** Where the loaders start sealed tasks (coop/bridge/coop_bridge.h),
+     *  pumped every App_PumpAsync: the COOP channel of that thread, or time on
+     *  the background queue. */
+    struct CoopBridge* coop;
     /** The pending index: every live continuation (on background_runner), found by
      *  what it is for and cancelled by key or scope; it holds no data of its
      *  own (game/rs_pending.h; app/app_continuation.h). */

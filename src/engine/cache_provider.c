@@ -4550,6 +4550,16 @@ CacheProvider_SetComputeQueue(
     provider->compute_queue = queue;
 }
 
+void
+CacheProvider_SetCoop(
+    struct CacheProvider* provider,
+    struct CoopBridge* coop)
+{
+    assert(provider);
+    assert(coop);
+    provider->coop = coop;
+}
+
 bool
 CacheProvider_TextureHas(
     struct CacheProvider* provider,

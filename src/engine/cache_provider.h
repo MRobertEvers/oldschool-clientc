@@ -28,11 +28,7 @@ struct RSCache_Dat2ConfigDbTable;
 struct RSCache_WorldMapGeography;
 struct CS2JitCache;
 struct ToriRS_WorldMapRegionSource;
-struct TaskWorker_Service;
-
-/* The most sound renders in flight on the compute queue at once (one per
- * distinct sound being loaded). */
-#define CACHE_PROVIDER_SOUND_RENDERS_MAX 256
+struct CoopBridge;
 
 /* What a readiness check found missing (CacheProvider_SetMissSink). */
 enum CacheProviderMissKind
@@ -49,11 +45,10 @@ struct CacheProvider;
 
 /*
  * THE AUDIO LOADS, supplied by the provider's OWNER (CacheProvider_SetAudioLoads),
- * not named by the provider's vtable: today's sound and music loads are
- * clients of a worker conversation (taskworker/taskworker_sound_render.h,
- * taskworker_sample_decode.h), and a provider that named them could not be
- * built where there is no TaskWorker service -- in a worker program, whose
- * provider is a second instance of this one (logs/taskq/worker_loading_path).
+ * not named by the provider's vtable: they await sealed tasks (`coop`), and a
+ * provider that named them could not be built where there is no runtime to
+ * start one -- in a worker program, whose provider is a second instance of
+ * this one.
  * The game thread's owner (cache_mounts.c) installs its cache family's
  * (Dat2_AudioLoadsThreaded, Dat1_AudioLoadsThreaded). A provider given none
  * loads no audio: CreateTask_SoundLoad and CreateTask_MusicLoad answer NULL,
@@ -376,21 +371,10 @@ struct CacheProvider
      */
     struct ToriRS_TaskQueue* compute_queue;
 
-    /**
-     * The sound renders in flight, by sound id, each from its open to its end
-     * (CacheProvider_SoundRenderBegin / _End, from the dat1 and dat2 render
-     * clients): the client task and its TaskWorker_SoundRender conversation,
-     * which the owner of an effect's deadline finishes on the spot when it is
-     * an inline render under way (CacheProvider_SoundRenderFinish) rather than
-     * let our own scheduling lose the effect. Full is an assert.
-     */
-    struct
-    {
-        int sound_id;
-        struct ToriRS_Task* task;
-        struct TaskWorker_Client* client;
-    } sound_renders[CACHE_PROVIDER_SOUND_RENDERS_MAX];
-    int sound_render_count;
+    /** Where the loaders start sealed tasks -- a sound's render, a song's
+     *  samples, the world map -- and await them (coop/bridge/coop_bridge.h).
+     *  Borrowed; NULL until named. */
+    struct CoopBridge* coop;
 
     /**
      * Told of every archive a CACHE_INVALIDATE evicts (CacheProvider_SetArchiveInvalidateHook):
@@ -566,6 +550,12 @@ void
 CacheProvider_SetComputeQueue(
     struct CacheProvider* provider,
     struct ToriRS_TaskQueue* queue);
+
+/** Name where loaders start sealed tasks. See `coop`. */
+void
+CacheProvider_SetCoop(
+    struct CacheProvider* provider,
+    struct CoopBridge* coop);
 
 /** Record which cache this provider reads. Call once, before any load task runs. */
 void
@@ -1660,39 +1650,14 @@ CacheProvider_SoundHas(
 void
 CacheProvider_SoundsCleanup(struct CacheProvider* provider);
 
-/* The sound renders in flight (Begin / End / Finish) are the audio loads'
- * seam with the worker service: defined in engine/cache_provider_audio.c, so
- * the provider itself names no service. */
-
-/** The render client `task` opened `client`, the render of `sound_id`. */
-void
-CacheProvider_SoundRenderBegin(
-    struct CacheProvider* provider,
-    int sound_id,
-    struct ToriRS_Task* task,
-    struct TaskWorker_Client* client);
-
-/** `task` (a render client) has no render out any more, ended or freed.
- *  Accepts a task that never began one. */
-void
-CacheProvider_SoundRenderEnd(
-    struct CacheProvider* provider,
-    struct ToriRS_Task* task);
-
 /*
- * The sound `sound_id` is needed NOW (the audio tick, at the last tick an
- * effect may still be played) and its render is in flight. An INLINE render
- * under way (TaskWorker_Inline_SoundRender with its record in hand, its client
- * a task on a queue) is finished here: its client is run once outside any
- * slice, which renders to the end and installs -- a job with a deadline
- * finished by its owner (the frame contract, app.h), as the render job was
- * before it was a pair. A render on a worker thread is never waited for: the
- * sound is made here by the direct code from the persisted store when it
- * answers at once (a disk: TaskWorker_SoundRender_RenderNow), and the thread's
- * answer finds it resident. One that cannot be had now (an inline render still
- * waiting on its record's read; the browser's database) is dropped, as the
- * reference drops a clip it cannot have. True when the sound is resident
- * afterwards.
+ * The sound `sound_id` is needed NOW: the audio tick, at the last tick an
+ * effect may still be played. If its render is under way it is run to its end
+ * here -- brought back from the worker if that is where it was -- and its load
+ * installs it. One whose record is still being read is not: it is dropped, as
+ * the reference drops a clip it cannot have. True when the sound is resident
+ * afterwards. In cache_provider_audio.c, so that the provider itself names no
+ * runtime.
  */
 bool
 CacheProvider_SoundRenderFinish(
