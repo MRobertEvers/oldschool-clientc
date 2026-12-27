@@ -2284,61 +2284,49 @@ app_frame_eval_value_scripts(struct App* app)
 }
 
 /*
- * The frame's last pump of the parallel queue, alternating with the script
- * settle it owes until both stand still. Returns 1 to go on; 0 when the frame
- * ends (f->result).
+ * The end of the turn, before the gate: the scripts still owed and the value
+ * scripts, to a fixed point, then the parallel queue once. Returns 1 to go on; 0
+ * when the frame ends (f->result).
+ *
+ * The pump is last because every one of those can ask for a load, and a frame is
+ * published over a parallel queue at a standstill
+ * (TaskRunner_CheckPublishedAtStandstill). It can raise no script: a load that
+ * ends applies nothing by itself, what waited for it lands between turns.
  */
 static int
 app_frame_last_pump(
     struct App* app,
     struct AppFrame* f)
 {
+    int steps = 0;
+    int moved = 0;
+
     assert(app);
     assert(f);
 
-    /*
-     * THE FRAME'S LAST PUMP. Since the drain after the logic ticks, three
-     * things can still leave a parallel task ready: the publish-only packet
-     * pump above (its packets add tasks whose assets may be resident), its
-     * script settle, and the interaction settles (each drains the main
-     * queue, not the parallel queue to a standstill). Drained here, just before the
-     * gate, so every frame this path publishes is published over a parallel
-     * queue at a standstill (TaskRunner_CheckPublishedAtStandstill at the
-     * publish) instead of the task waiting for the next frame's top pump.
-     * What the drain applies can queue a client script (a loc it places
-     * fires its LOC_ADD trigger, app_tasks_locs.c) on the main queue, and
-     * that script's settle can step the queue and leave a task ready again,
-     * so the two alternate until the queue stands still with no settle owed.
-     */
     /* A tree rebuilt last frame took every scripted overlay with it, and the
      * sweep that found it raised the refire (app_entity_overlay_layout):
      * the ADD triggers it re-fires queue a subject task and a client script
-     * each, so they are fired here, ahead of the last pump and the gate, and
-     * settled into this frame -- not after the gate, where they were left
-     * for the next frame's pump. */
+     * each, so they are fired here and settled into this frame. */
     if( RS_ClientTriggerRefire_Take(&app->client_trigger_refire) )
         app_client_triggers_refire(app);
-    /* The heads the tree needs and that have no task are asked for here,
-     * ahead of the last pump, not by the bind after it (app_if_head_poll),
-     * whose task would be published ready. */
+    /* The heads the tree needs and that nothing is loading are asked for here,
+     * not by the bind after the pump (app_if_head_poll). */
     app_if_head_wants(app);
+    for( int rounds = 0;; rounds++ )
     {
-        int steps = 0;
-
-        for( int rounds = 0;; rounds++ )
-        {
-            int moved = 0;
-
-            if( rounds > APP_ASYNC_STEP_LIMIT )
-                app_pump_backstop("parallel (the frame's last pump)", rounds, 0);
-            (void)app_pump_parallel(app, 0, &steps, &moved);
-            if( !app->packet_runner.frame_settle_pending && !app_frame_eval_value_scripts(app) )
-                break;
-            if( app->packet_runner.frame_settle_pending &&
-                app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
-                return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
-        }
+        if( rounds > APP_ASYNC_STEP_LIMIT )
+            app_pump_backstop("value script", rounds, 0);
+        if( app->packet_runner.frame_settle_pending &&
+            app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
+            return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
+        /* An interface it mounted has value scripts of its own, and may have
+         * raised a load script. */
+        if( !app_frame_eval_value_scripts(app) )
+            break;
     }
+    (void)app_pump_parallel(app, 0, &steps, &moved);
+    assert(!app->packet_runner.frame_settle_pending && "a load raised a client script");
     return 1;
 }
 
