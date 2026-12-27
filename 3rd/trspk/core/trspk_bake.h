@@ -128,6 +128,13 @@ struct TRSPK_BakeCaps
     uint64_t gpu_world_cap_bytes;
     /* The zone scratch's vertex: the lane's world vertex. */
     enum TRSPK_VertexFormat zone_format;
+    /* A zone is sent in pieces of this many bytes, each asked for; 0: whole, in
+     * one zone_upload. Pieces are for a lane whose upload is a copy into
+     * another process's queue (WebGL). Under a driver on this thread the
+     * second write into a buffer waits for the first to have reached the GPU:
+     * Apple's GL, 540 ms of glBufferSubData a GB in pieces against 170 whole,
+     * single calls of 50 to 500 ms on a busy machine. */
+    uint32_t piece_bytes;
     /* The player's low memory mode (TORIRS_LOW_MEMORY): the zones' free list
      * keeps less (TRSPK_ZONE_FREE_KEEP_VERTICES_LOW). */
     bool low_memory;
@@ -231,8 +238,8 @@ struct TRSPK_BakeBackend
     uint32_t (*buffer_create)(void* ctx, uint32_t vertices, bool zone);
     void (*buffer_delete)(void* ctx, uint32_t buffer);
     /* THE ZONES (trspk_zone.h says what each must do): bake one record of a
-     * zone into the scratch, send a piece of the scratch into a zone's
-     * buffer, and --
+     * zone into the scratch, send a piece of the scratch (caps.piece_bytes) into
+     * a zone's buffer, and --
      * optional -- hear that a zone's records go and that a window was
      * presented or became whole. */
     void (*zone_bake)(
@@ -268,7 +275,7 @@ struct TRSPK_BakeBackend
  * page of vertices. A zone that ends within it is baked as it was when a zone
  * was never split. */
 #define TRSPK_BAKE_LOCKED_OVERRUN_VERTICES 65536u
-/* A zone is sent in pieces of this many bytes: about 0.1 ms each on a
+/* The browser lanes' TRSPK_BakeCaps::piece_bytes: about 0.1 ms each on a
  * desktop, and the largest zone (4.5 MB) no longer one call of 2 ms. */
 #define TRSPK_BAKE_PIECE_BYTES (256u * 1024u)
 

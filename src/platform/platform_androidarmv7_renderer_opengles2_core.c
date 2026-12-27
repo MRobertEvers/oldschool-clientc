@@ -1380,6 +1380,7 @@ es2_bake_report(
 
 #define ES2_ZONE_LANE "gles2"
 #define ES2_ZONE_DEVICE NULL
+#define ES2_ZONE_PIECE_BYTES 0u
 
 /* This lane has no black box: its events are WebGL1's; the rebuild log
  * (TORIRS_REBUILD_TIMING) says the same. */

@@ -1563,6 +1563,7 @@ es3_bake_prof_fences_delete(struct TRSPK_Renderer_ES3* renderer)
 #define ES3_ZONE_LANE "webgl2"
 #define ES3_ZONE_GPU_LAG TRSPK_BAKE_PROF_HOOK(es3_bake_gpu_lag)
 #define ES3_ZONE_DEVICE TRSPK_BAKE_PROF_HOOK(es3_bake_device)
+#define ES3_ZONE_PIECE_BYTES TRSPK_BAKE_PIECE_BYTES
 
 static void
 es3_zone_lane_event(

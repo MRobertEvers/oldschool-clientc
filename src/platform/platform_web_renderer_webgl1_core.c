@@ -1360,6 +1360,7 @@ es2_bake_device(void* ctx)
 
 #define ES2_ZONE_LANE "webgl1"
 #define ES2_ZONE_DEVICE TRSPK_BAKE_PROF_HOOK(es2_bake_device)
+#define ES2_ZONE_PIECE_BYTES TRSPK_BAKE_PIECE_BYTES
 
 static void
 es2_zone_lane_event(

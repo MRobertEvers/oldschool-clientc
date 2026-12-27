@@ -48,8 +48,8 @@
  *   window's, then the rest in arrival order -- as the frame's ledger allows
  *   (ledger/ledger.h), a RECORD at a time. One zone is under way at a time
  *   (TRSPK_ZoneTable::baking): its records go into the scratch one after
- *   another, then it takes a buffer and the scratch is sent into it in pieces
- *   of TRSPK_BAKE_PIECE_BYTES. Each of those is asked for, and a zone stopped
+ *   another, then it takes a buffer and the scratch is sent into it, in pieces
+ *   of the lane's size (TRSPK_BakeCaps::piece_bytes) or whole. Each of those is asked for, and a zone stopped
  *   part way keeps its scratch and its buffer and is carried on first the
  *   next frame; until its last piece is in it is QUEUED, held and never
  *   drawn. Frame locked, a zone starts whenever any of the frame's vertices

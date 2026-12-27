@@ -162,7 +162,10 @@ fake_zone_upload(
     CHECK(!f->buffer_deleted[buffer], "upload into a deleted buffer %u", buffer);
     CHECK(end <= f->buffer_vertices[buffer], "the zone fits its buffer");
     CHECK(first < end && end <= vbo->vertex_count, "a piece of the scratch");
-    CHECK((end - first) * f->bake.caps.vertex_bytes <= TRSPK_BAKE_PIECE_BYTES, "no larger than a piece");
+    if( f->bake.caps.piece_bytes )
+        CHECK((end - first) * f->bake.caps.vertex_bytes <= f->bake.caps.piece_bytes, "no larger than a piece");
+    else
+        CHECK(first == 0u && end == vbo->vertex_count, "whole");
     CHECK(first == 0u || first == f->buffer_sent[buffer], "the pieces come in order");
     if( f->refuse_uploads )
         return false;
@@ -266,6 +269,7 @@ fake_init(
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = stage_prebake;
     caps.vertex_bytes = 16u;
+    caps.piece_bytes = TRSPK_BAKE_PIECE_BYTES;
     caps.zone_format = TRSPK_VERTEX_FORMAT_ES3_OS241TFA;
     trspk_bake_init(&f->bake, &backend, caps);
 }
@@ -544,6 +548,29 @@ test_budget(void)
     (void)frame(&f, 0u);
     CHECK(zones_in(&f, TRSPK_ZONE_UPLOADED) >= 3, "cheaper zones, several a frame");
     stage_close(&f);
+    fake_free(&f);
+}
+
+/* A lane that takes no pieces: a zone larger than a frame's bytes goes in one
+ * upload, alone in its frame. */
+static void
+test_a_zone_goes_up_whole(void)
+{
+    struct Fake f;
+    printf("TEST: with no piece size a zone is sent in one upload\n");
+    fake_init(&f, true);
+    f.bake.caps.piece_bytes = 0u;
+    frame_locked(false);
+    f.sixteenths_us_per_vertex = 0u;
+    g_ledger.gpu_bytes_per_ms = 1024u * 1024u * 1000u / PERIOD_US;
+    send_zone(&f, 0, 0, 1u, 40, 2184u);
+    send_zone(&f, 1, 0, 1u, 40, 2184u);
+    trspk_zone_present(&f.bake, 0, 0, 1);
+    (void)frame(&f, 0u);
+    CHECK(f.uploads == 1 && f.pieces == 1, "the first (%d uploads, %d pieces)", f.uploads, f.pieces);
+    (void)frame(&f, 0u);
+    CHECK(f.uploads == 2 && f.pieces == 2, "then the second (%d uploads, %d pieces)", f.uploads, f.pieces);
+    frame_locked(true);
     fake_free(&f);
 }
 
@@ -2845,6 +2872,7 @@ main(void)
     test_class_sizes();
     test_table();
     test_budget();
+    test_a_zone_goes_up_whole();
     test_a_zone_goes_up_in_pieces();
     test_present_partial_not_prepared();
     test_drop_frames_in_flight();

@@ -13,6 +13,7 @@
  *                            take this renderer down), or nothing
  *   es2_bake_report          the bake profile's sink
  *   ES2_ZONE_DEVICE          the profile's optional device hook (NULL none)
+ *   ES2_ZONE_PIECE_BYTES     TRSPK_BakeCaps::piece_bytes
  *
  * What differs between the lanes is only that; the GL calls, the binding
  * table, the 16-byte vertex and its 64K pages are the ES2 core's
@@ -286,6 +287,7 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     /* Low memory too: the prebake keeps within gpu_world_cap_bytes (the low
      * cap there), zone by zone (trspk_bake.h THE STAGE). */
     caps.stage_prebake = true;
+    caps.piece_bytes = ES2_ZONE_PIECE_BYTES;
     caps.vertex_bytes = (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
     /* NO CPU COPY, on both paths: nothing reads a baked vertex back (the
      * scroll is the tile's, es2_shaders.h; the painter indexes a zone's

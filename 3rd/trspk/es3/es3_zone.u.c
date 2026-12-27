@@ -14,6 +14,7 @@
  *   es3_bake_report          the bake profile's sink
  *   ES3_ZONE_GPU_LAG, ES3_ZONE_DEVICE
  *                            the profile's optional hooks (NULL for none)
+ *   ES3_ZONE_PIECE_BYTES     TRSPK_BakeCaps::piece_bytes
  *
  * What differs between the lanes is only that; the GL calls, the binding
  * table and the vertex are the ES3 core's (es3_core.h).
@@ -321,6 +322,7 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     /* Low memory too: the prebake keeps within gpu_world_cap_bytes (the low
      * cap there), zone by zone (trspk_bake.h THE STAGE). */
     caps.stage_prebake = true;
+    caps.piece_bytes = ES3_ZONE_PIECE_BYTES;
     caps.vertex_bytes = renderer->vertex_size;
     caps.page_vertex_bytes = renderer->group_vertex_size;
     caps.layout = es3_bake_layout(renderer->vertex_format);

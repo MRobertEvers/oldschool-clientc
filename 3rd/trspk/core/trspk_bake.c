@@ -568,8 +568,8 @@ trspk_bake_zone_buffer(
     return table->sending ? TRSPK_BAKE_DONE : TRSPK_BAKE_REFUSED;
 }
 
-/* The scratch of the zone under way into its buffer, TRSPK_BAKE_PIECE_BYTES
- * at a time. Nobody draws the zone before its last piece is in, so a frame
+/* The scratch of the zone under way into its buffer, caps.piece_bytes at a
+ * time, or whole. Nobody draws the zone before its last piece is in, so a frame
  * between two pieces reads nothing that is written. */
 static enum trspk_bake_result
 trspk_bake_zone_send(
@@ -579,7 +579,7 @@ trspk_bake_zone_send(
     struct TRSPK_ZoneTable* table = bake->zones;
     struct TRSPK_VBO const* vbo = table->scratch;
     uint32_t const vertices = vbo->vertex_count;
-    uint32_t const piece = TRSPK_BAKE_PIECE_BYTES / bake->caps.vertex_bytes;
+    uint32_t const piece = bake->caps.piece_bytes ? bake->caps.piece_bytes / bake->caps.vertex_bytes : vertices;
     while( table->sent_vertices < vertices )
     {
         uint32_t const first = table->sent_vertices;

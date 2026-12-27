@@ -3973,9 +3973,9 @@ gl3_bake_zone_record(
     renderer->zone_record_bake(renderer, zone, record, vbo, triangles, vertex_base);
 }
 
-/* A piece of a zone's scratch into its buffer: a run a scratch page. The
- * buffer was never drawn from (a zone is
- * immutable), so nothing in flight reads what this writes. */
+/* A zone's scratch into its buffer, whole (caps.piece_bytes 0): a run a
+ * scratch page, all in this one call. The buffer was never drawn from (a zone
+ * is immutable), so nothing in flight reads what this writes. */
 static bool
 gl3_bake_zone_upload(
     void* ctx,
