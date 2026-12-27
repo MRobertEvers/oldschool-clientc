@@ -6941,6 +6941,22 @@ $(WRW_TEST_BIN): taskworker/test/world_rebuild_worker_test.c $(OBJS_NO_MAIN) | $
 test-world-rebuild-worker: $(WRW_TEST_BIN)
 	./$(WRW_TEST_BIN) ..
 
+# What the builder builds, as one hash a scene, for the twelve scenes above
+# against the committed ones (tools/world_build_hash.py). A change to the ORDER
+# the build works in must not move one. WRW_ROOT: the directory holding
+# cache.osrs242 (read only). -update rewrites the committed file, for a change
+# that is meant to change the scene.
+WRW_ROOT ?= ..
+WRW_CANON_BIN = $(OBJ_DIR)/wrmem_canon$(PLATFORM_EXE_SUFFIX)
+WRW_HASHES = taskworker/test/world_build_hashes_osrs242.txt
+$(WRW_CANON_BIN): taskworker/test/wrmem_canon.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ taskworker/test/wrmem_canon.c $(OBJS_NO_MAIN) $(LDFLAGS)
+.PHONY: test-world-build-hash test-world-build-hash-update
+test-world-build-hash: $(WRW_TEST_BIN) $(WRW_CANON_BIN)
+	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES)
+test-world-build-hash-update: $(WRW_TEST_BIN) $(WRW_CANON_BIN)
+	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES) --update
+
 # The same under ThreadSanitizer (the native thread placement): every source
 # and rscache compiled with -fsanitize=thread, no LTO. On macOS a sanitizer
 # binary needs the dyld shim (CLAUDE.md; a bare TSan binary segfaults before

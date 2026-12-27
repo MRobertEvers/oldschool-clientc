@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""What the world builder builds, as one hash a scene, against the committed ones.
+
+Runs world_rebuild_worker_test (twelve scenes, each built on this thread and on
+a worker thread, the two compared byte for byte), hashes each scene's parts with
+wrmem_canon -- every element's record and model bytes, then the scene half
+(heights, collision, minimap, scenery records, painter) -- and compares with
+the committed file. A change to the ORDER the build works in must not move one.
+
+    world_build_hash.py <objdir> <directory holding cache.osrs242> <hash file> [--update]
+
+The caches are only read. The parts are written under <objdir>/world_build_hash
+and overwritten by the next run. `make -C src test-world-build-hash` runs it.
+"""
+import os
+import re
+import subprocess
+import sys
+
+
+def main():
+    objdir, root, hash_file = sys.argv[1:4]
+    update = "--update" in sys.argv[4:]
+    out = os.path.join(objdir, "world_build_hash")
+    os.makedirs(os.path.join(out, "derived"), exist_ok=True)
+    env = dict(os.environ, TORIRS_DERIVED_DIR=os.path.join(out, "derived"), WRW_PARTS=os.path.join(out, "p"))
+    run = subprocess.run(
+        [os.path.join(objdir, "world_rebuild_worker_test"), root], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    log = run.stdout.decode("utf-8", "replace")
+    with open(os.path.join(out, "log"), "w") as f:
+        f.write(log)
+    if run.returncode != 0:
+        print("\n".join(log.splitlines()[-8:]))
+        print("world_build_hash: FAIL (world_rebuild_worker_test exited %d)" % run.returncode)
+        return 1
+    lines = []
+    for x, z in re.findall(r"^scene (\d+),(\d+):", log, re.M):
+        parts = os.path.join(out, "p_%s_%s.bin" % (x, z))
+        canon = subprocess.run([os.path.join(objdir, "wrmem_canon"), parts], stdout=subprocess.PIPE, check=True)
+        text = re.sub(r"canon parts=\d+ bytes=\d+ ", "", canon.stdout.decode()).strip()
+        lines.append("%s,%s %s" % (x, z, text))
+    if update:
+        with open(hash_file, "w") as f:
+            f.write("\n".join(lines) + "\n")
+        print("world_build_hash: wrote %d scenes to %s" % (len(lines), hash_file))
+        return 0
+    with open(hash_file) as f:
+        want = f.read().splitlines()
+    bad = 0
+    for i in range(max(len(want), len(lines))):
+        a = want[i] if i < len(want) else "(none)"
+        b = lines[i] if i < len(lines) else "(none)"
+        if a != b:
+            bad += 1
+            print("- %s\n+ %s" % (a, b))
+    print("world_build_hash: %s (%d of %d scenes as committed)" % ("FAIL" if bad else "PASS", len(want) - bad, len(want)))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
