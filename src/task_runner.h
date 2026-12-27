@@ -325,50 +325,23 @@ TaskRunner_CheckBackgroundEntry(
 
 /*
  * The between-frames pump's check (App_PumpAsync from_frame 0: the browser's
- * torirs_web_io_pump, the native loop's naps), on its way out: what it
- * stepped besides the parallel queue, counted by the main and background
- * queues' own pass counters (TaskRunner::passes) across the pump. It may step
- * the main queue (`main_allowed`) while the boot runs there, and after the
- * boot only through the script settle it ran because a settle was owed (the
- * main queue's drain: the scripts, and whatever was posted ahead of them);
- * it never pops a packet. It never pumps the background queue, which is
- * given its floor and its slack by the frame and the loop (the web's landed
- * step, App_PumpAsync, is counted out by its caller). `main_head`
- * names the main queue's head for the line (NULL: empty).
+ * torirs_web_io_pump, the native loop's naps), on its way out: how many passes
+ * of the background queue it ran (TaskRunner::passes). None: that queue is given
+ * its time by the frame's ledger (the web's landed step, which asks the ledger
+ * itself, is not counted).
  */
 static inline void
-TaskRunner_CheckBetweenFramesExit(
-    int main_allowed,
-    long main_passes,
-    long background_passes,
-    char const* main_head)
+TaskRunner_CheckBetweenFramesExit(long background_passes)
 {
     char line[192];
 
-    assert(main_passes >= 0);
     assert(background_passes >= 0);
-    if( background_passes > 0 )
-    {
-        snprintf(
-            line,
-            sizeof(line),
-            "the between-frames pump stepped the background queue (%ld passes)",
-            background_passes);
-        TaskRunner_ContractBreach(line);
-        assert(background_passes == 0);
-    }
-    if( !main_allowed && main_passes > 0 )
-    {
-        snprintf(
-            line,
-            sizeof(line),
-            "the between-frames pump stepped the main queue after the boot with no script settle "
-            "owed (%ld passes, head %s)",
-            main_passes,
-            main_head ? main_head : "-");
-        TaskRunner_ContractBreach(line);
-        assert(main_passes == 0);
-    }
+    if( background_passes == 0 )
+        return;
+    snprintf(
+        line, sizeof(line), "the between-frames pump stepped the background queue (%ld passes)", background_passes);
+    TaskRunner_ContractBreach(line);
+    assert(background_passes == 0);
 }
 
 /*

@@ -37,9 +37,8 @@
  *      not, and neither does a pass from the frame body.
  *   5. THE BETWEEN-FRAMES PUMP. Across a pump made between frames (the
  *      browser's torirs_web_io_pump), a pass of the background queue trips
- *      the check, and so does a pass of the main queue once the boot is
- *      over; the boot's own main-queue passes do not. The passes are the
- *      runners' own counters, read before and after a real pass.
+ *      the check. The passes are the runner's own counter, read before and
+ *      after a real pass.
  *
  * The death checks run in a forked child and pass when it dies by SIGABRT
  * (the assert), which is how the assert is proved to fire without changing
@@ -1002,13 +1001,7 @@ test_named_waits(void)
 static void
 between_frames_stepped_background(void)
 {
-    TaskRunner_CheckBetweenFramesExit(1, 0, 1, NULL);
-}
-
-static void
-between_frames_stepped_main_after_boot(void)
-{
-    TaskRunner_CheckBetweenFramesExit(0, 2, 0, "PacketExec");
+    TaskRunner_CheckBetweenFramesExit(1);
 }
 
 static void
@@ -1019,7 +1012,7 @@ test_the_between_frames_pump(void)
     int ended = 0;
     long before;
 
-    printf("TEST: the between-frames pump steps the main queue only for the boot, never the background\n");
+    printf("TEST: the between-frames pump never steps the background queue\n");
     /* The count the App reads is the runner's own: one pass is one. */
     runner_init(&runner, &px, NULL, TASK_RUNNER_ROLE_MAIN);
     ToriRS_TaskQueue_Add(runner.queue, new_yielder(0, &ended));
@@ -1033,11 +1026,8 @@ test_the_between_frames_pump(void)
     CHECK(runner.telemetry.by_task_count == 0);
     CHECK(runner.telemetry.pump_passes == 0 && runner.telemetry.batches == 0);
     runner_free(&runner);
-    /* Allowed: nothing stepped; the boot's own main-queue passes. */
-    TaskRunner_CheckBetweenFramesExit(0, 0, 0, NULL);
-    TaskRunner_CheckBetweenFramesExit(1, 5, 0, "AppBoot");
+    TaskRunner_CheckBetweenFramesExit(0);
     CHECK(dies_by_abort(between_frames_stepped_background));
-    CHECK(dies_by_abort(between_frames_stepped_main_after_boot));
 }
 
 /* --- the compute check reads a step's COST, not its wall time ----------------

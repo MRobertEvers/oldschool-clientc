@@ -224,11 +224,11 @@ int web_pump_armed;
  *
  * What it steps is App_PumpAsync's between-frames pump, and that is the
  * frame contract's (app.h): the parallel queue drained to a standstill, the
- * script settle when one is pending, and while the client boots the main
- * queue, which holds the boot -- unless the boot asked for a frame that has
- * not been shown yet, which it then waits for; then the deferred tasks whose
- * own reads landed take their step, as the frame's ledger allows
- * (app_deferred_step_landed). Never the packet
+ * continuations that waited for it, the main queue's head -- a packet, a mount,
+ * the boot -- unless it asked for a frame that has not been shown yet, which it
+ * then waits for; then the deferred tasks whose own reads landed take their
+ * step, as the frame's ledger allows (app_deferred_step_landed). Never the
+ * scripts' settle, which is the next turn's, never the packet
  * pump (no packet is popped here), never a deferred pump, never a frame
  * published: those are MainFrame_Step's.
  *

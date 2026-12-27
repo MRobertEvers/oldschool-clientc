@@ -2,6 +2,7 @@
  * ONE TURN OF THE GAME: the packets, the ticks and the scripts, in their one
  * order (app_frame_turn). A frame takes a turn, then its input, then draws.
  *
+ *     what the last turn left owed
  *     for each 20 ms tick owed:
  *         the clock                what runs whatever the packets do
  *         the packets              up to the server tick's end, or a wait
@@ -206,6 +207,21 @@ app_turn_settle(
         app_rebuild_mark(app, "tick_layout");
 }
 
+/*
+ * What the last turn left owed: scripts behind a head that had to wait
+ * (App_PumpAsync has resumed it if it could), and those a landing raised. Before
+ * anything of this turn, or its packets would run ahead of them.
+ */
+static void
+app_turn_finish_last(struct App* app)
+{
+    if( !app->packet_runner.frame_settle_pending )
+        return;
+    app_turn_settle(app, NULL);
+    if( !app->packet_runner.frame_settle_pending )
+        UITreeRefresh_Raise(&app->tree_refresh);
+}
+
 /* One 20 ms tick. Settled before the next: a catch-up runs several server ticks
  * in one frame, and tick N's scripts must not see tick N+1's packets. */
 static void
@@ -342,6 +358,7 @@ app_frame_turn(
     assert(f);
 
     app_rebuild_mark(app, "pre");
+    app_turn_finish_last(app);
     /* Async completions: world load finish, texture publish, deferred seq
      * binds, and any queued tree refresh (relayout + redraw). */
     app_async_polls(app);

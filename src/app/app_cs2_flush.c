@@ -131,8 +131,7 @@ app_cs2_enqueue_followups(struct App* app)
  * script posted behind a packet runs after that packet, so the settle also
  * finishes whatever was posted ahead of its scripts; it pops no packet (the
  * pump's rules for that stay in app_net.c). The parallel queue is stepped
- * only while the main queue's head is parked on it (the drain);
- * App_PumpAsync drains the rest after it. It never steps the background
+ * only while the main queue's head is parked on it (the drain). It never steps the background
  * queue (App_QueueSiteEnter).
  * `app->packet_runner.progressed` says whether any round ran anything. */
 static enum TaskRunnerStat
@@ -149,9 +148,8 @@ app_settle_cs2_frame(struct App* app)
 
     /* While the client boots -- a root remount (IF_OPENTOP) started by the
      * packet pump inside this very frame included -- the main queue is the
-     * boot's: App_PumpAsync drains it (app_pump_boot_main) at the top of the
-     * next frame and the packet pump holds behind it (its latch withholds
-     * this frame). The settle does not step it from here; it stays owed
+     * boot's: App_PumpAsync resumes it at the top of the next frame and the
+     * packet pump holds behind it (its latch withholds this frame). The settle does not step it from here; it stays owed
      * (frame_settle_pending) and runs, follow-ups and all, once the boot is
      * over. The scripts posted meanwhile wait behind the boot like anything
      * else on the main queue. */

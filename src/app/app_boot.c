@@ -1608,7 +1608,7 @@ app_open_tree(
     }
 
     /* On the main queue, as every root of work the frame waits for is. While
-     * the client boots App_PumpAsync drains it (app_pump_boot_main). */
+     * the client boots App_PumpAsync drains it. */
     TaskRunner_Post(&app->packet_runner, &task->task);
     /* The phase is BOOTING from here until a boot settles it, and this boot
      * commits to that: a mount queued behind it waits on the trigger. An

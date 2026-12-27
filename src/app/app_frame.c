@@ -278,10 +278,9 @@ static struct
     int pumps_waiting;
     int floor_pumps;
     /* The between-frames pumps' passes of the other two queues: the main
-     * queue's while the boot runs there (the one thing a between-frames pump
-     * may step besides the parallel queue), and the background queue's, which
-     * must stay 0 (app_between_frames_exit_check). */
-    long between_boot_passes;
+     * queue's head going on, and the background queue's, which must stay 0
+     * (TaskRunner_CheckBetweenFramesExit). */
+    long between_main_passes;
     long between_background_passes;
 } g_contract_tally;
 
@@ -485,11 +484,11 @@ App_QueueContractTraceLine(
         len += snprintf(
             out + len,
             (size_t)(out_size - len),
-            "; parallel pumps=%d (between frames %d: main passes %ld, all the boot's; background passes %ld) "
+            "; parallel pumps=%d (between frames %d: main passes %ld; background passes %ld) "
             "ended waiting=%d; background floor pumps=%d",
             g_contract_tally.pumps,
             g_contract_tally.pumps_between,
-            g_contract_tally.between_boot_passes,
+            g_contract_tally.between_main_passes,
             g_contract_tally.between_background_passes,
             g_contract_tally.pumps_waiting,
             g_contract_tally.floor_pumps);
@@ -1433,33 +1432,6 @@ app_drain_main_body(struct App* app)
     return stat;
 }
 
-/*
- * The MAIN queue while the client boots. The boot (app_open_tree) runs
- * there: before login there are no packets, and the main queue is the one
- * queue on which a task may ask for a frame. It is drained like every other
- * time (App_DrainMain): until a task asks for a frame (RENDER), its head
- * waits on a read, or it is empty, stepping the parallel queue while the
- * head is parked on its loads.
- */
-static enum TaskRunnerStat
-app_pump_boot_main(
-    struct App* app,
-    int* steps,
-    int* moved_out)
-{
-    enum TaskRunnerStat stat;
-    long const passes_before = app->packet_runner.passes + app->frame_runner.passes;
-    long passes;
-
-    stat = App_DrainMain(app);
-    passes = app->packet_runner.passes + app->frame_runner.passes - passes_before;
-    BootPumpStats_NoteBootSteps(&app->pump_stats, (int)passes);
-    *steps += (int)passes;
-    if( app->packet_runner.progressed || stat == TASK_RUNNER_RENDER )
-        *moved_out = 1;
-    return stat;
-}
-
 /* App_RunOnce is on the stack (a counter, not a flag: the hover frames are
  * sequential App_RunOnce calls, never nested ones, but a count cannot be
  * left wrong by either). */
@@ -1504,29 +1476,6 @@ app_between_frames_entry_check(struct App const* app)
     assert(!app->background_runner.in_pump);
 }
 
-/*
- * What a between-frames pump stepped besides the parallel queue
- * (TaskRunner_CheckBetweenFramesExit), and the trace's tally of it.
- */
-static void
-app_between_frames_exit_check(
-    struct App const* app,
-    int booting,
-    int main_allowed,
-    long main_passes,
-    long background_passes)
-{
-    assert(app);
-    g_contract_tally.between_background_passes += background_passes;
-    if( booting )
-        g_contract_tally.between_boot_passes += main_passes;
-    TaskRunner_CheckBetweenFramesExit(
-        main_allowed,
-        main_passes,
-        background_passes,
-        app->packet_runner.queue->head ? app->packet_runner.queue->head->name : NULL);
-}
-
 #if defined(TORIRS_PLATFORM_WEB)
 /*
  * THE WEB'S DEFERRED STEP BETWEEN FRAMES. The browser has no naps (the native
@@ -1536,21 +1485,17 @@ app_between_frames_exit_check(
  * after its drains) lets the deferred tasks whose reads have landed take their
  * step (TaskRunner_StepLanded), as the frame's ledger, still open, allows.
  * Their asset loads need none of this: those are the parallel queue's, which
- * this pump drains. Never inside a main drain or a settle. Returns the passes
- * it ran.
+ * this pump drains. Never inside a main drain or a settle.
  */
-static long
+static void
 app_deferred_step_landed(struct App* app)
 {
-    long const passes_before = app->background_runner.passes;
-
     assert(app);
     if( !TaskRunner_HasLanded(&app->background_runner) || Ledger_Over(&app->ledger) )
-        return 0;
+        return;
     app->background_runner.ledger = App_FrameLocked(app) ? NULL : &app->ledger;
     (void)TaskRunner_StepLanded(&app->background_runner, UINT64_MAX);
     app->background_runner.ledger = NULL;
-    return app->background_runner.passes - passes_before;
 }
 #endif
 
@@ -1635,189 +1580,129 @@ app_deferred_floor_pass_body(
     }
 }
 
+/* The worker thread's replies and the sealed tasks' answers, taken in one place:
+ * between frames as well as in them, as landed reads are. An App a test built by
+ * hand has none of these (App_Init makes them). */
+static void
+app_take_arrivals(struct App* app)
+{
+    bool const allowed = App_WorkerThreadAllowed(app);
+
+    if( app->workers )
+        TaskWorker_ServicePump(app->workers, allowed, PlatformWindow_Ticks64()); /* wall-clock: the worker service pump's deadline */
+    if( app->worker_thread )
+        ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, allowed);
+    if( app->coop )
+        CoopBridge_Pump(app->coop, allowed);
+}
+
 /*
- * One pump: the main queue while booting (its drain, App_DrainMain), a
- * client script's settle when one is owed (which drains the main queue too,
- * and may do so between frames: the scripts, and whatever was posted ahead
- * of them), then the parallel queue to a standstill. It never pops a packet.
- *
- * Extracted from App_RunOnce so it has two callers. The frame calls it once,
- * as it always has. The browser platform calls it again between frames, from
- * the executor's landed hook (torirs_web_io_pump, main.c), the moment a batch
- * of reads has been answered -- so a task whose answer arrived does not wait
- * for the next animation frame, or the next 4 ms setTimeout, to be resumed.
- * On a cold boot the difference is the whole of a serial chain's latency:
- * a CS2 script resolving its sprites one per yield paid a frame per sprite.
- * That extra pump is the frame contract's, not an exception to it: the
- * parallel queue is drained "whenever possible", and a landed batch is such a
- * moment (app.h).
- *
- * `from_frame` says which caller this is. Both step the same way and update
- * the same flags; only the per-frame accounting (boot frames, busy frames)
- * belongs to the frame, because a pump is not a frame -- and so does the
- * main queue's render request. A boot task that asked for a frame
- * (TASK_RUNNER_RENDER: "show a frame before I am resumed") is not resumed
- * until a frame has run since it asked: the main queue owes that frame
- * (TaskRunner_RenderOwed) until App_RunOnce has run one to its end, which is
- * where it says so (TaskRunner_RenderShown) -- the platform draws what
- * App_RunOnce leaves. A request made by the frame's own pump is paid by that
- * frame; one made between frames (the browser's torirs_web_io_pump, the
- * native loop's naps) is paid by the NEXT frame, whose pump therefore does
- * not resume the boot either, or the stage it asked to show would be stepped
- * past before it was drawn. The parallel queue is drained either way, so the
- * boot's loads keep landing; only the boot's own next step waits for the
- * frame it asked for.
- *
- * Safe to run outside a frame for the same reason a task may yield at any
- * pass: nothing a task does assumes it is inside App_RunOnce. The CS2 settle
- * does its layout resolve here when it reaches its fixed point, which is
- * what the frame would do at the same point; publication of the tree stays
- * with the frame, which sees the frame runner's had_work latch cleared and
- * refreshes.
- *
- * THE PARALLEL QUEUE HAS NO LIMIT HERE. The bound this replaced came in with
- * 8f3028ede (2026-07-22) under the note "once READY a small budget keeps
- * frame pacing", and had the relationship backwards: what it did was cap the
- * async pipeline at budget-times-framerate -- 32 x 50 = 1600 steps a second
- * once past boot -- while this client streams its entire world through that
- * pipeline, 516 containers on a cold rev-289 boot. Nor does a task's request
- * end it (only the main queue's tasks may ask for a frame), nor a clock (the
- * post-commit pace is the packet pump's, app_net.c), nor a settle that
- * finished its scripts with ordinary tasks still able to move. The step
- * limit is a runaway backstop that aborts; main() does not sleep while work
- * is queued (App_AsyncPending), so a pump that ends with reads out is
- * resumed at once.
+ * The main queue's head goes on if what it waited for is here: a packet, a
+ * mount, the boot. No packet is popped. A head that asked for a frame waits for
+ * it (App_DrainMain): it can run as soon as that frame has, so the loop does not
+ * sleep through it; one that waits on a read or a load only waits.
  */
-enum TaskRunnerStat
+static void
+app_resume_main(
+    struct App* app,
+    int* steps)
+{
+    long const passes_before = app->packet_runner.passes + app->frame_runner.passes;
+    char const* site;
+    enum TaskRunnerStat stat;
+    int passes;
+
+    if( !app->packet_runner.queue->head )
+        return;
+    site = App_QueueSiteEnter("the main queue's resume");
+    stat = App_DrainMain(app);
+    App_QueueSiteLeave(site);
+    passes = (int)(app->packet_runner.passes + app->frame_runner.passes - passes_before);
+    if( RS_ClientPhase_Booting(&app->phase) )
+        BootPumpStats_NoteBootSteps(&app->pump_stats, passes);
+    *steps += passes;
+    if( stat == TASK_RUNNER_RENDER )
+        BootPumpStats_SetRunnable(&app->pump_stats);
+    else if( stat != TASK_RUNNER_IDLE )
+        BootPumpStats_SetPending(&app->pump_stats);
+    if( app->packet_runner.progressed )
+        BootPumpStats_SetMoved(&app->pump_stats);
+}
+
+/*
+ * TAKE WHAT HAS COME, between two turns: the arrivals, the loads they ended (the
+ * parallel queue, to a standstill), the continuations that waited for those,
+ * and the main queue's head. The same for a packet, a mount and the boot, so the
+ * boot moves as fast as its answers come. It runs no tick, no script that was
+ * raised with nothing on the main queue, and pops no packet: those are the
+ * turn's (app/app_turn.c), which begins with what the last one left owed.
+ *
+ * Two callers. The frame, once, before its turn (`from_frame` 1); and between
+ * frames (0) the browser, from the executor's landed hook (torirs_web_io_pump),
+ * and the native loop's naps, so that a chain of reads does not cost a frame a
+ * link. A task that asked for a frame ("show a frame before I am resumed") is
+ * not resumed until App_RunOnce has run one since it asked, whoever calls. Only
+ * the per-frame counts (boot frames, busy frames) are the frame's alone.
+ *
+ * THE PARALLEL QUEUE HAS NO LIMIT HERE: not a count of steps a frame, which made
+ * the client's loading speed its frame rate, not a clock, not a task's request.
+ * The step limit is a runaway backstop that aborts.
+ */
+void
 App_PumpAsync(
     struct App* app,
     int from_frame)
 {
-    enum TaskRunnerStat result = TASK_RUNNER_IDLE;
-    long main_passes_before;
-    long background_passes_before;
-    int booting_before;
-    /* May a between-frames pump step the main queue: while the boot runs
-     * there, or through a script settle it owed (App_DrainMain). */
-    int main_allowed;
+    int const booting = RS_ClientPhase_Booting(&app->phase);
+    enum TaskRunnerStat stat;
+    long background_passes;
+    long main_passes;
+    int steps = 0;
+    int moved = 0;
 
     assert(app);
     if( !from_frame )
+    {
         app_between_frames_entry_check(app);
-    /* A pump between frames runs in the slack before the next one: a window
-     * of its own, so it may answer what the frame's budget left held. */
-    if( !from_frame )
+        /* A window of its own, so it may answer what the frame's left held. */
         app_io_window_open(app);
-    /* Replies from a worker thread land here, between frames as well as in
-     * them, as landed reads do; a frame-locked run never opens one. An App a
-     * test built by hand has no service (App_Init makes it). */
-    if( app->workers )
-        TaskWorker_ServicePump(app->workers, App_WorkerThreadAllowed(app), PlatformWindow_Ticks64()); /* wall-clock: the worker service pump's deadline */
-    if( app->worker_thread )
-        ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, App_WorkerThreadAllowed(app));
-    if( app->coop )
-        CoopBridge_Pump(app->coop, App_WorkerThreadAllowed(app));
-    main_passes_before = app->packet_runner.passes;
-    background_passes_before = app->background_runner.passes;
-    booting_before = RS_ClientPhase_Booting(&app->phase);
-    main_allowed = booting_before;
-    app->frame_runner.telemetry.in_pump = !from_frame;
-    int booting = RS_ClientPhase_Booting(&app->phase);
-    enum TaskRunnerStat stat = TASK_RUNNER_IDLE;
-    enum TaskRunnerStat settle = TASK_RUNNER_IDLE;
-    int steps = 0;
-    int moved = 0;
-    int settling_cs2;
-
-    /* Cleared here and set below, so it describes THIS frame. The caller
-     * uses it to decide whether to sleep: work still queued means the
-     * frame cap would be pacing the pipeline rather than the screen. */
-    BootPumpStats_PassBegin(&app->pump_stats);
-    if( !from_frame )
         g_contract_tally.pumps_between++;
+    }
+    app_take_arrivals(app);
+    background_passes = app->background_runner.passes;
+    main_passes = app->packet_runner.passes;
+    app->frame_runner.telemetry.in_pump = !from_frame;
+    /* What follows describes THIS pump: the loop asks it whether to sleep. */
+    BootPumpStats_PassBegin(&app->pump_stats);
     TaskProf_ComputeCheckOff(&app->frame_runner, booting);
-    if( booting && TaskRunner_RenderOwed(&app->packet_runner) )
-    {
-        /* The frame the boot asked for has not run yet: the boot waits
-         * for it; its loads are drained below. It can run as soon as
-         * that frame has (the next one, for a request made between
-         * frames), so the loop must not sleep through it. */
-        BootPumpStats_SetRunnable(&app->pump_stats);
-    }
-    else if( booting )
-    {
-        int main_moved = 0;
-        enum TaskRunnerStat main_stat = app_pump_boot_main(app, &steps, &main_moved);
-        /* The boot asking for a frame is the one result that can run on
-         * at once: the next frame is its. A boot that waits on a read, or
-         * is joined on the parallel queue's loads, only waits. */
-        if( main_stat == TASK_RUNNER_RENDER )
-            BootPumpStats_SetRunnable(&app->pump_stats);
-        else if( main_stat != TASK_RUNNER_IDLE )
-            BootPumpStats_SetPending(&app->pump_stats);
-        if( main_moved )
-            BootPumpStats_SetMoved(&app->pump_stats);
-    }
-    /* A script settle is owed on the main queue (a script posted, a
-     * transmit pumped, or an earlier settle left its head parked). */
-    settling_cs2 = !booting && app->packet_runner.frame_settle_pending;
-    main_allowed |= settling_cs2;
-
-    if( settling_cs2 )
-    {
-        settle = app_settle_cs2_frame(app);
-        if( app->packet_runner.progressed )
-            BootPumpStats_SetMoved(&app->pump_stats);
-    }
-    /* The settle steps the parallel queue only under a parked head; the
-     * rest is drained here, settle or not. */
     stat = app_pump_parallel(app, booting, &steps, &moved);
+    App_ContinuationsLand(app);
+    app_resume_main(app, &steps);
+    if( TaskRunner_HasReady(&app->frame_runner) )
+        stat = app_pump_parallel(app, booting, &steps, &moved);
     if( moved )
         BootPumpStats_SetMoved(&app->pump_stats);
-    /* A pump is not a frame; a boot frame counts. */
-    BootPumpStats_NoteFrame(&app->pump_stats, from_frame, booting, settling_cs2, steps, APP_ASYNC_STEP_LIMIT);
-
-    /* Anything left means the loop must not pace it with the frame cap
-     * (main.c, ToriRS_Pacer_LoopWait). The parallel pump ends only with
-     * every task done or parked (WAITING: on a read, a trigger, a count
-     * or a cycle), and a settle that did not finish ended the same way,
-     * so what they leave only waits: the loop waits for it in naps, never
-     * spinning on it. */
+    BootPumpStats_NoteFrame(
+        &app->pump_stats, from_frame, booting, app->packet_runner.frame_settle_pending, steps, APP_ASYNC_STEP_LIMIT);
+    /* The parallel pump ends only with every task done or parked, so what it
+     * leaves only waits: the loop waits for it in naps, never spinning on it. */
     if( stat != TASK_RUNNER_IDLE && (stat != TASK_RUNNER_WAITING || app_parallel_waits_on_work(app)) )
         BootPumpStats_SetPending(&app->pump_stats);
-    if( settling_cs2 && settle != TASK_RUNNER_IDLE )
-    {
-        /* A parked head waits for its read: pending, not runnable -- the loop
-         * must not spin frames to hurry it. */
-        if( settle == TASK_RUNNER_WAITING )
-            BootPumpStats_SetPending(&app->pump_stats);
-        else
-            BootPumpStats_SetRunnable(&app->pump_stats);
-    }
-    /* Tree-affecting async work (CS2 hooks/transmits) finished: refresh.
-     * (Not finished: the drain latched the main queue, and the settle
-     * stays owed.) */
-    if( settling_cs2 && settle == TASK_RUNNER_IDLE )
-        UITreeRefresh_Raise(&app->tree_refresh);
-    result = settling_cs2 ? settle : stat;
     app->frame_runner.telemetry.in_pump = 0;
+    if( from_frame )
+        return;
+    /* Scripts whose turn is the next frame's: that frame need not wait. */
+    if( !booting && app->packet_runner.frame_settle_pending && !app->packet_runner.queue->head )
+        BootPumpStats_SetRunnable(&app->pump_stats);
+    background_passes = app->background_runner.passes - background_passes;
+    g_contract_tally.between_main_passes += app->packet_runner.passes - main_passes;
 #if defined(TORIRS_PLATFORM_WEB)
-    /* After the drains: the deferred tasks whose own reads landed (above).
-     * Its passes are the between-frames pump's own, not a breach. */
-    if( !from_frame )
-        background_passes_before += app_deferred_step_landed(app);
+    /* Its passes are this pump's own, not a breach. */
+    (void)app_deferred_step_landed(app);
 #endif
-    if( !from_frame )
-    {
-        app_between_frames_exit_check(
-            app,
-            booting_before,
-            main_allowed,
-            app->packet_runner.passes - main_passes_before,
-            app->background_runner.passes - background_passes_before);
-        app_io_window_close(app, "between");
-    }
-    return result;
+    g_contract_tally.between_background_passes += background_passes;
+    TaskRunner_CheckBetweenFramesExit(background_passes);
+    app_io_window_close(app, "between");
 }
 
 /*
@@ -2167,7 +2052,6 @@ app_frame_pump_top(struct App* app)
 
     {
         uint64_t const t_pump = FrameStats_Now();
-        App_ContinuationsLand(app);
         App_PumpAsync(app, 1);
         /* A local load whose gather has ended on the background queue is
          * built and finished here, where the parallel pump used to finish

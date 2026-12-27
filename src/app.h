@@ -4025,14 +4025,13 @@ enum TaskRunnerStat
 App_MainStep(struct App* app);
 
 /**
- * One pump: the main queue while the client boots, a pending client
- * script's settle, then the parallel queue to a standstill -- every task
- * done or parked (on its read, a trigger, a count, a cycle). The frame's own
- * async stage, and also what the browser platform runs between frames when
- * reads land (see App_PumpAsync in app_frame.c). `from_frame` is 1 from
- * App_RunOnce and 0 from a platform pump.
+ * Take what has come, between two turns: the worker's answers, the parallel
+ * queue to a standstill -- every task done or parked (on its read, a trigger, a
+ * count, a cycle) -- the continuations that were waiting, and the main queue's
+ * head. No tick, no packet popped, no settle. `from_frame` is 1 from
+ * App_RunOnce, and 0 from the platform when reads land between frames.
  */
-enum TaskRunnerStat
+void
 App_PumpAsync(
     struct App* app,
     int from_frame);
