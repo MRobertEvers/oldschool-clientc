@@ -1018,7 +1018,6 @@ WorldBuilder_BuildStep(
     WorldBuildSpentFn spent,
     void* userdata);
 
-/** A stepped build is in flight on this builder. */
 /** The next zone a stepped build has finished and nobody has taken: its index
  *  (x + z * zones a side) in the window, nearest the centre first; -1 none. Its
  *  elements are final. Ask after each step until -1: the lists go when the
@@ -1037,6 +1036,7 @@ WorldBuilder_ZoneElements(
     int cap,
     int* animated);
 
+/** A stepped build is in flight on this builder. */
 int
 WorldBuilder_BuildActive(const struct WorldBuilder* builder);
 
