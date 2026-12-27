@@ -9,7 +9,7 @@
  * not have to be drawn. Occluders are built once at scene load (see
  * occluder_buildmap.h) and selected per frame for the current eye.
  *
- * See docs/OCCLUDER_SYSTEM.md.
+ * See docs/archive/2026-04/OCCLUDER_SYSTEM.md.
  */
 
 #include "painters.h"

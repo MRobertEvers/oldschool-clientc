@@ -13,7 +13,7 @@
  * latches an error instead of reading past the end.
  *
  * `g4_le` already carried the byte order in its name; that convention is now
- * the whole library's. See `docs/BUFFER_ACCESSOR_AUDIT.md`.
+ * the whole library's. See `docs/archive/2026-08/BUFFER_ACCESSOR_AUDIT.md`.
  */
 
 int

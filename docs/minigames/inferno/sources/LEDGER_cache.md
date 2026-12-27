@@ -80,7 +80,7 @@ python3 tools/waves_gate/cache_dump.py --game inferno \
    **Recorded, not selected:** a varbit's `basevar`. A shared carrier varp (the pet
    menagerie, the collection log, the combat-achievement bitfields) is not the Inferno's
    asset, and the four carriers that are the Inferno's are already selected by name.
-3. **By family.** These are the asset families `docs/INFERNO_SOUNDS.md` joins on one Jagex
+3. **By family.** These are the asset families `docs/archive/2026-08/INFERNO_SOUNDS.md` joins on one Jagex
    asset name on both sides (sections 5 and 6):
    - the sequences `lizard_cleric_*` and `dagannoth_water_creature_*`;
    - the sounds `lizard_cleric_*`, `firebat_*`, `lavabeast_*` and `magmaquiris_*`;
@@ -90,9 +90,9 @@ python3 tools/waves_gate/cache_dump.py --game inferno \
    No Fight Caves sequence family is included: the Inferno reuses the Fight Caves'
    sounds, not their animations.
 4. **By a document in the tree** (`doc:`):
-   - the sound ids `docs/INFERNO_SOUNDS.md` sections 2, 3, 5, 7 and 8 place in the Inferno
+   - the sound ids `docs/archive/2026-08/INFERNO_SOUNDS.md` sections 2, 3, 5, 7 and 8 place in the Inferno
      (155, 156, 163, 166, 408, 409, 410, 2294, 3528, and the cave block 2039-2046);
-   - spotanim 660, which `docs/BOSS_ASSETS.md:250` names as Jal-MejJak's projectile
+   - spotanim 660, which `docs/archive/2026-07/BOSS_ASSETS.md:250` names as Jal-MejJak's projectile
      (a Kronos id) although no script of ours names it.
 5. **By map.** These are every loc the map files above place in the selected area.
 6. **By reference.** A record is selected when a non-comment line of
@@ -135,7 +135,7 @@ python3 tools/waves_gate/cache_dump.py --game inferno \
 ## Negative results, kept
 
 - **No selected sequence carries a frame sound.** Across 96 sequences there is not one
-  `sound=` line. This agrees with `docs/INFERNO_SOUNDS.md` section 4, so no sound can be
+  `sound=` line. This agrees with `docs/archive/2026-08/INFERNO_SOUNDS.md` section 4, so no sound can be
   played twice.
 - **The map has no rocky-support locs.** `maps/m35_83.jl2` places no `inferno_safespot1..3`
   (30353-30355), and neither does any script or engine file.

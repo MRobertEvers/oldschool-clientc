@@ -1,6 +1,6 @@
 /*
  * The scene bridge registers the chrome at its rational scale (workbench step
- * 6.0b, the native half; docs/CHROME_SCALE.md).
+ * 6.0b, the native half; docs/archive/2026-11/CHROME_SCALE.md).
  *
  * The chrome model lays out at quarter scale q and the bake
  * (ui/torirs_chrome_bake.h) rasterises the faces and the skin at any q. This

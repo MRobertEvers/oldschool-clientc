@@ -1,4 +1,4 @@
--- quest-driver / yama_solver: YAMA, SOLO OR DUO, on t.* verbs (docs/minigames/yama/solver.md is
+-- quest-driver / yama_solver: YAMA, SOLO OR DUO, on t.* verbs (docs/archive/2026-11/minigames/yama/solver.md is
 -- the plan, docs/rsprox-analysis/yama/README.md the recorded mechanics). The tests
 -- test/bosses/yama_solver.lua (solo) and test/bosses/yama_duo.lua (party = 2) set the kit
 -- up and call QD.raid.yama_solve(t); every seat plays from its own client.

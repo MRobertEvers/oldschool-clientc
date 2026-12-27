@@ -5,7 +5,7 @@ windowing library, the tree's own software rasterizer, and the lane's own
 GLES2 renderer as an opt-in GPU path (`--gles2` / `--gles2-zbuffer`).
 
 For *how it works* — the threading, the surface lifecycle, the frame path, the
-NEON split — see **[`docs/android_architecture.md`](../docs/android_architecture.md)**.
+NEON split — see **[`docs/archive/2026-08/android_architecture.md`](../docs/archive/2026-08/android_architecture.md)**.
 This file is how to build it and run it.
 
 ---
@@ -259,7 +259,7 @@ the profile editor. OpenGL ES 2.0 core, no extensions; shaped after the Windows
 D3D9 renderer's retained model rather than either desktop GL renderer. The web
 lane's `--webgl1` runs the same core (`3rd/trspk/es2/`) through
 `src/platform/platform_web_renderer_webgl1*.c`. See
-[`docs/android_architecture.md`](../docs/android_architecture.md) §4.
+[`docs/archive/2026-08/android_architecture.md`](../docs/archive/2026-08/android_architecture.md) §4.
 
 `--opengl3` names the desktop GL 3.2 renderer and `--webgl1` is the browser's
 spelling for this same renderer on a WebGL1 context. Both are refused here and

@@ -11,7 +11,7 @@
  * because no client opcode exists for them. A cache loc record says what a door
  * looks like and nothing about which loc it opens into. Those reached the server
  * by being re-parsed out of text at every boot, which is the problem
- * `docs/CONTENT_ARCHITECTURE.md` §3.5 describes: two tools write a derived cache
+ * `docs/archive/2026-07/CONTENT_ARCHITECTURE.md` §3.5 describes: two tools write a derived cache
  * and they do not compose.
  *
  * `cachepack` writes a client cache and a *server pack*; the server reads both.

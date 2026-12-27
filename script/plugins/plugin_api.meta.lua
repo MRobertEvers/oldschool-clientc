@@ -1196,7 +1196,7 @@ inventory test pins its surface like any other module, but does not require it
 to be in the canonical module set a shipped plugin may use.
 
 The table is FLAT and is assembled from six files, one per owner
-(docs/ARCHITECT.md).  Names must not collide across those files; the ordering
+(docs/archive/2026-09/ARCHITECT.md).  Names must not collide across those files; the ordering
 of the groups below is the order they are registered in.
 
 Every verb answers (result, detail) with result in

@@ -614,7 +614,7 @@
      *
      * The native lane has this same list under another name -- its metadata
      * prime validates every table against this index before a task may ask for
-     * one (docs/JS5_INCREMENTAL_CACHE.md). That barrier is gone on this lane,
+     * one (docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md). That barrier is gone on this lane,
      * so the gate lives here or nowhere.
      *
      * Format: the master index is stored uncompressed, so its payload begins

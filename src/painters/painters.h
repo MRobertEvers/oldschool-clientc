@@ -187,7 +187,7 @@ enum PaintersSceneryFlags
     /**
      * Multi-tile loc that can host stacked scenery on its footprint. Undrawn
      * STACK_BASE elements block contained smaller locs (non-reference rule —
-     * see docs/painter_bucket_vs_world3d.md "Loc stacking").
+     * see docs/archive/2026-06/painter_bucket_vs_world3d.md "Loc stacking").
      */
     PNTR_SCENERY_STACK_BASE = 1 << 1,
     /**
@@ -212,7 +212,7 @@ struct NormalScenery
      * loc stops waiting on the ground of the tiles past the cut and emits
      * early. The ground beyond then paints over it - a strip of terrain lying
      * on top of a floor. The rs2012 QBD arena floor (12x18 and 20x7 pieces) is
-     * exactly that case; see docs/qbd_toridraw_streaks_debug.md.
+     * exactly that case; see docs/archive/2026-08/qbd_toridraw_streaks_debug.md.
      *
      * Full bytes land in what was padding, so the struct is the same size.
      */
@@ -971,7 +971,7 @@ painter_add_ground_decor_dynamic(
  *
  * Production obj stacks go through painter_add_normal_scenery_ex with
  * PNTR_SCENERY_RAISED when lifted onto a raiseobject loc — see
- * docs/painter_bucket_vs_world3d.md "Loc stacking". This API remains for the
+ * docs/archive/2026-06/painter_bucket_vs_world3d.md "Loc stacking". This API remains for the
  * painter fuzzer and for flat (height==0) piles; middle/top are unused.
  */
 int

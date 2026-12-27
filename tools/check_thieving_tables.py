@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hold the thieving chest and door tables to the pinned wiki.
 
-Plan: docs/NEAR_REALITY_CONTENT_QUEUE.md slice D11.
+Plan: docs/archive/2026-08/NEAR_REALITY_CONTENT_QUEUE.md slice D11.
 
 The other half of D11's data. `check_pickpocket_contract.py` and
 `check_stall_contract.py` between them found four stale experience awards in

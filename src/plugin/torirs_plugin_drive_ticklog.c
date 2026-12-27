@@ -1,7 +1,7 @@
 /*
  * quest-driver: the server's tick, and its tick log, read by a test.
  *
- * Owner: the raid seam (docs/RAID_ORCHESTRATOR.md section 4, rows
+ * Owner: the raid seam (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 4, rows
  * `player.step_tick` and `tick.log`). The Lua half is
  * script/plugins/quest_driver/ticklog.lua (t.ticklog.*), core.lua (t.tick)
  * and pointer.lua (t.player.step_tick).

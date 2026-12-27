@@ -10,7 +10,7 @@ ITERATION, in original release-date order. Your goal is that each audited
 quest is completable and wiki-accurate end to end, with proven tests.
 
 ## Before doing ANYTHING else, in this order
-1. Read `docs/QUEST_PORTING_FIELD_GUIDE.md` in full. It is the operating
+1. Read `docs/archive/2026-08/QUEST_PORTING_FIELD_GUIDE.md` in full. It is the operating
    manual for this task. Its rules override your instincts, especially:
    - the §1 build/test loop (never rebuild the whole tree; rebuild sscompile
      immediately before every content compile; absolute output paths;

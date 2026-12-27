@@ -1,4 +1,4 @@
-# The editor's vendored UI faces (docs/CHROME_SCALE.md "The UI faces"): Inter,
+# The editor's vendored UI faces (docs/archive/2026-11/CHROME_SCALE.md "The UI faces"): Inter,
 # JetBrains Mono and the Lucide icon subset under engine/fonts/vendor/, baked
 # into the client as TrueType bytes and drawn by ui/torirs_chrome_bake.c in
 # the chrome's UI font slots (TORIRS_CHROME_FONT_UI and its siblings), which

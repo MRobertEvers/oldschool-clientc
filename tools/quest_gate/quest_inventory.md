@@ -188,7 +188,7 @@ directories originate from LostCity's own reference `.rs2` source tree (the
 i.e. "does LostCity already have a script for this quest I can port the
 *shape* of, or does this have to be authored fresh from the OSRS wiki."
 It's grepped constantly (but never executed) throughout
-`docs/QUESTHELPER_CONTENT_PORT_QUEUE.md` as a first-checked source-ladder
+`docs/archive/2026-08/QUESTHELPER_CONTENT_PORT_QUEUE.md` as a first-checked source-ladder
 step ("grep-first per methodology: `lc_quests.txt` clean, no `X` hits
 anywhere in `scripts`" → author from the wiki with no LC scaffold to
 crib from). It has no bearing on which quests are complete, tested, or
@@ -256,7 +256,7 @@ quest's own `Allowed leftovers` list. The house *rules* for the convention
 — one named BMP per player-facing interaction, never a "highlight reel,"
 the player must be unkillable unless the step is a death test, BMPs live in
 the `OSRS-Content` submodule and must be committed+pushed before the parent
-gitlink moves — are in `docs/QUEST_PORTING_FIELD_GUIDE.md` §1 ("Named Gate
+gitlink moves — are in `docs/archive/2026-08/QUEST_PORTING_FIELD_GUIDE.md` §1 ("Named Gate
 D BMPs..." block) in the 3draster repo, and the audit loop that produces
 them end-to-end is `docs/archive/2026-08/QUEST_AUDIT_PROMPT.md`.
 
@@ -277,7 +277,7 @@ which do have `tools/content_selftest.py` / `tools/sailing_harness.py`) —
 each quest's BMP set is currently produced by an agent hand-running this
 recipe once per named scene during its audit pass, and the resulting
 `.bmp` files are committed under `selftest/osrs243/quests/quest_<name>/scenes/`
-alongside that quest's `INTERACTIONS.txt`. `docs/CONTENT_SELFTEST.md`
+alongside that quest's `INTERACTIONS.txt`. `docs/archive/2026-09/CONTENT_SELFTEST.md`
 describes the *sibling*, more mature pattern this should probably converge
 toward (a persistent client+embedded server on one controlled clock, driven
 over a shared mailbox with `state`/`step N`/`cheat TEXT`/`varbit NAME`/
@@ -314,7 +314,7 @@ one dispatcher for all ~190 quests' journals. Flow:
 3. **Reading "complete" from a client-driven test**: three levels of
    evidence, cheapest/least-visual to most:
    - **Server-authoritative**: read `%<varp>` directly (the shared mailbox's
-     `varbit NAME` command in `docs/CONTENT_SELFTEST.md`, or the
+     `varbit NAME` command in `docs/archive/2026-09/CONTENT_SELFTEST.md`, or the
      `--selftest` binary's own state dump) and compare to `^<abbr>_complete`
      — proves state, nothing about the client rendering it.
    - **Quest list**: the client-side quest-list clientscript (CS2 4024,
@@ -328,7 +328,7 @@ one dispatcher for all ~190 quests' journals. Flow:
      text for the `QUEST COMPLETE!` banner, or screenshot it — this is the
      only one of the three that also proves the dispatcher, the per-quest
      journal proc, and the render pipeline all agree, which is exactly the
-     property `docs/CONTENT_SELFTEST.md` insists on ("does not treat a
+     property `docs/archive/2026-09/CONTENT_SELFTEST.md` insists on ("does not treat a
      server varbit or the existence of a PNG as rendering proof" — check
      server and client state *separately*). The reward scroll
      (`questscroll.rs2`, interface 153, "You have completed <name>!") is an

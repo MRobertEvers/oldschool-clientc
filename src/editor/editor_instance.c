@@ -644,7 +644,7 @@ Editor_InstanceWhereText(
     else
         snprintf(out_stamp, EDITOR_INSTANCE_WHERE_MAX,
             "Nothing brings a player there yet: a script of yours p_telejumps in, or stamps a private copy of it "
-            "(docs/map_instances.md).");
+            "(docs/archive/2026-08/map_instances.md).");
 }
 
 void
@@ -731,7 +731,7 @@ Editor_InstanceTriggerText(
     /* An npc is added to a copy; the shared template takes a spawn row. */
     assert(!script->npc[0] || runtime);
     assert(!script->npc[0] || Editor_InstanceLocNameValid(script->npc));
-    /* map_instance_alloc takes at most 16 x 16 zones (docs/map_instances.md
+    /* map_instance_alloc takes at most 16 x 16 zones (docs/archive/2026-08/map_instances.md
      * section 3): two squares on each axis. */
     assert(!runtime || plan->w <= 2);
     assert(!runtime || plan->h <= 2);
@@ -761,7 +761,7 @@ Editor_InstanceTriggerText(
             "//              it is map_instance_coord($handle, dx, dz, level): dx, dz count tiles\n"
             "//              from the template's south-west corner %s.\n"
             "//   Edits      to the template show on the next entry, after Save and RUN.\n"
-            "//   Reference  general/osrs243/misc/map_instance_procs.rs2, docs/map_instances.md.\n",
+            "//   Reference  general/osrs243/misc/map_instance_procs.rs2, docs/archive/2026-08/map_instances.md.\n",
             script->spawns ? ",\n//              and its npcs (map_instance_spawnnpcs, below)" : "", base);
     else
         instance_emit(&text,

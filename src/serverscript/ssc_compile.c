@@ -584,7 +584,7 @@ resolve_variable(
  *
  * A 2004 varp is very often a rev-230 varbit *range*, so a verbatim port of a
  * reference script writes the container by name and destroys its neighbours
- * (docs/LOSTCITY_PORT_TRIAGE.md §7.5). Refusing the write is the only place that
+ * (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §7.5). Refusing the write is the only place that
  * class can be caught before it is state in a save file.
  *
  * Reads are a warning, not an error: reading a carrier gives the packed word,
@@ -1267,7 +1267,7 @@ parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
          * not exist, the client said "pack 7516 missing from cache; skipping
          * mount", and the panel simply was not on screen — with nothing
          * anywhere naming the mistake. That is what
-         * docs/LOSTCITY_PORT_TRIAGE.md §7.5 means by "the danger is the ones
+         * docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §7.5 means by "the danger is the ones
          * that resolve".
          *
          * A component argument — IF_OPENSUB's first, `toplevel_osrs_stretch:

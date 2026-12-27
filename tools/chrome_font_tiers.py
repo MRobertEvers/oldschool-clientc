@@ -18,12 +18,12 @@ mask pixel multiplied, every metric with it. This tool:
      pixel multiplication. A glyph that differs has a diagonal or a corner that
      doubling turns into a staircase or a blot, and is a candidate for a
      hand-tuned tier: that list is the hand-tuning queue, written into
-     docs/CHROME_SCALE.md between the generated markers. The scaler's output is
+     docs/archive/2026-11/CHROME_SCALE.md between the generated markers. The scaler's output is
      NOT baked -- it is a pointer to where a person should look. Nothing here
      draws a glyph by hand.
 
 Usage:
-  chrome_font_tiers.py                 rewrite the queue in docs/CHROME_SCALE.md
+  chrome_font_tiers.py                 rewrite the queue in docs/archive/2026-11/CHROME_SCALE.md
   chrome_font_tiers.py --check         write nothing; exit 1 when the bake is
                                        not its derived tiers or the queue in
                                        the doc is stale
@@ -49,7 +49,7 @@ from torirs_chrome_fonts import SOURCE_CODEPOINTS  # noqa: E402
 
 BAKE_C = REPO / "src/engine/torirs_debug_font_baked.c"
 METRICS_H = REPO / "src/ui/uitree_debug_font_metrics.h"
-DOC = REPO / "docs/CHROME_SCALE.md"
+DOC = REPO / "docs/archive/2026-11/CHROME_SCALE.md"
 BEGIN = "<!-- chrome_font_tiers.py: begin generated queue -->"
 END = "<!-- chrome_font_tiers.py: end generated queue -->"
 

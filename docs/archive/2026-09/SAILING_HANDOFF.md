@@ -12,9 +12,9 @@ re-proven on them.
   **`gameframe-2004-osrs239`**.
 - Requirement ledger: **`docs/archive/2026-09/sailing_validation/plan-audit.md`** — 47 Verified,
   4 Open, each row naming its evidence file, check name or image.
-- Plan with per-phase status: **`docs/SAILING_PLAN.md`**.
-- Research, with the launch-control mapping corrected: **`docs/SAILING.md`**.
-- Scenario coverage: **`docs/sailing_coverage.csv`** — 85 PASS, 1 UNTESTED
+- Plan with per-phase status: **`docs/archive/2026-08/SAILING_PLAN.md`**.
+- Research, with the launch-control mapping corrected: **`docs/archive/2026-08/SAILING.md`**.
+- Scenario coverage: **`docs/archive/2026-08/sailing_coverage.csv`** — 85 PASS, 1 UNTESTED
   by design (SAIL-24, hull-vs-hull collision, which the deob does not have
   either; the absence *is* the requirement).
 
@@ -229,7 +229,7 @@ cache, the deob or source — not from a summary.
     opcode 5.** 13674 = `chat_filter_private` = bits 13..15 of varp 1054; proc
     113 is `interface_162:0`'s `if_setonvartransmit` hook with var1054 first in
     its list, so the varp transmit *is* the repaint trigger. Varp 1054 must be
-    declared `transmit=yes`, `scope=temp`. (`docs/FRIENDS_PRIVATE_CHAT.md`
+    declared `transmit=yes`, `scope=temp`. (`docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md`
     §11.3–11.5.)
 11. **A targeted send carries the WIRE component identity and the published GPI
     player index**, never the runtime tree id — a `CC_CREATE` child's id
@@ -380,7 +380,7 @@ review items and collateral that are real, recorded, and not claimed as passing.
 
 ## Sources used
 
-Repository `docs/SAILING.md`, the real revision-239 cache, and:
+Repository `docs/archive/2026-08/SAILING.md`, the real revision-239 cache, and:
 
 - https://secure.runescape.com/m=news/prepare-for-sailing---launching-november-19th?oldschool=1
 - https://secure.runescape.com/m=news/sailing-is-out-today?oldschool=1

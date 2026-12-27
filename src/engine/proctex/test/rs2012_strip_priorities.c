@@ -13,7 +13,7 @@
  * as the neck sorting inside-out - near faces behind far ones - because the
  * priority bands, not depth, decide the order. Dropping them puts every face
  * back under the full depth sort, which is what a model authored against a
- * z-buffer expects. See docs/qbd_toridraw_streaks_debug.md.
+ * z-buffer expects. See docs/archive/2026-08/qbd_toridraw_streaks_debug.md.
  *
  * This rewrites the world's rs2012 OB3 assets in place rather than gating the
  * engine, so the property travels with the content that has it and OSRS models

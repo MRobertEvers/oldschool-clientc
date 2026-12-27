@@ -111,7 +111,7 @@ mergeInto(LibraryManager.library, {
         idleMs: 0, idleGaps: 0, maxIdleMs: 0,
         /* Derived records (DERIVED_READ / _WRITE, the CS2 jit pack): what
          * the host calls cost, measured around them. The browser half of
-         * the jit cache's IO cost (docs/CS2_JIT.md section 5). */
+         * the jit cache's IO cost (docs/archive/2026-11/CS2_JIT.md section 5). */
         derived: {
           reads: 0, readMs: 0, readBytes: 0, readMisses: 0,
           writes: 0, writeMs: 0, writeBytes: 0, writeFailures: 0,

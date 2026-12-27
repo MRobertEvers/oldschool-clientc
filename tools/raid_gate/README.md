@@ -1,6 +1,6 @@
 # tools/raid_gate
 
-Tools of the raid loop (`docs/RAID_ORCHESTRATOR.md`). The raid room tests are
+Tools of the raid loop (`docs/archive/2026-10/RAID_ORCHESTRATOR.md`). The raid room tests are
 quest-driver tests run by the quest gate's own scripts; this directory holds
 the thin layer that points those scripts at `test/raids/` instead of
 `test/quests/`, plus the raid lane's own checkers.

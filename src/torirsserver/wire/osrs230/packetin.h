@@ -21,7 +21,7 @@
  * the classic (lc254 / Kronos) bitstreams the client does decode, and
  * src/torirsserver encodes them to match. The pairing is self-consistent and
  * exercises every downstream system; it is NOT wire-compatible with a real
- * OldSchool 230 server. See docs/osrs230_mockserver.md.
+ * OldSchool 230 server. See docs/archive/2026-07/osrs230_mockserver.md.
  */
 
 #include "net/rev/pktnames.h"
@@ -63,7 +63,7 @@ static const struct Osrs230PacketInDef g_packet_in_definitions_osrs230[] = {
     { 53, PKTIN_LENGTH_VARU16, PKT_NAME_NONE },  /* IF_RESYNC */
     /* The IF_SET* family. Only 94 is a real RSProt opcode; 95-98 are assigned
      * here the same way the client->server table's are (see
-     * docs/osrs230_mockserver.md 3.5) — RSProt's encoder table is not
+     * docs/archive/2026-07/osrs230_mockserver.md 3.5) — RSProt's encoder table is not
      * vendored, the mock is the only producer, so what matters is that both
      * ends agree. All five carry a p4 combined uid where lc254 uses a p2 flat
      * component id, hence the osrs230_parse overrides. */
@@ -85,7 +85,7 @@ static const struct Osrs230PacketInDef g_packet_in_definitions_osrs230[] = {
      *
      * Assigned, not transcribed — opcode 3 is free in this table and staying
      * under 128 keeps the framer on its single-byte opcode path. Same doctrine
-     * as the IF_SET* family above (docs/osrs230_mockserver.md 3.5): the mock is
+     * as the IF_SET* family above (docs/archive/2026-07/osrs230_mockserver.md 3.5): the mock is
      * the only producer, so what matters is that the two ends agree.
      */
     { 3, 3, PKT_NAME_CHAT_FILTER_SETTINGS },
@@ -151,7 +151,7 @@ static const struct Osrs230PacketInDef g_packet_in_definitions_osrs230[] = {
      *
      * 41 / 106 / 38 are real rev-230 opcodes. The sub-packet opcodes below are
      * assigned here, the same way the IF_SET* family's are (see 3.5 of
-     * docs/osrs230_mockserver.md): RSProt's encoder table is not vendored, the
+     * docs/archive/2026-07/osrs230_mockserver.md): RSProt's encoder table is not vendored, the
      * mock is the only producer, so what matters is that both ends agree. The
      * numbers are free in this table and the payload layouts are lc254's, which
      * is what gameproto_parse.c's readers already decode.

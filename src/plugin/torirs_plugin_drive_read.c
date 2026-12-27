@@ -2,7 +2,7 @@
  * quest-driver: reading a component's bound identity, text and presented
  * state.
  *
- * Owner: verbs-read (docs/ARCHITECT.md). Nobody else defines a function in this
+ * Owner: verbs-read (docs/archive/2026-09/ARCHITECT.md). Nobody else defines a function in this
  * file, and this file defines no function declared under another owner's
  * block in src/plugin/torirs_plugin_drive.h.
  *

@@ -40,7 +40,7 @@
  *   with it      `spotanim_map` — the graphic stands on a TILE in world space
  *                and does not turn at all. This is what the scythe plays, and
  *                what Near-Reality plays; the copy and the tile are both chosen
- *                per direction. See docs/scythe_animation/README.md.
+ *                per direction. See docs/archive/2026-08/scythe_animation/README.md.
  *
  * Nothing here is scythe-specific below the defaults: any weapon, any attack
  * sequence, either kind of graphic.

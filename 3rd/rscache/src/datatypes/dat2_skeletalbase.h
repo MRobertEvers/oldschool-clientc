@@ -28,7 +28,7 @@
  *   - rotations/translations/scalings — the bind-pose defaults an animation
  *     curve set falls back to for any channel it does not drive.
  *
- * Maps to SkeletalBase / SkeletalBone in docs/skeletal/.
+ * Maps to SkeletalBase / SkeletalBone in docs/archive/2026-06/skeletal/.
  */
 
 typedef float RSCache_SkeletalMat4[16]; /* column-major */

@@ -94,7 +94,7 @@ ToriRSServer_MapInstanceSetChangeHook(ToriRSServerMapInstanceChangeHook hook);
  * instance (The Gauntlet's 7×7 of 16-tile rooms is 14×14 zones). Storage and
  * `map_instance_alloc` use this; the wire still only ever describes
  * SCENE_ZONES around the player. Raised from 13 when Gauntlet needed a full
- * 7×7 of 16-tile rooms (docs/GAUNTLET.md).
+ * 7×7 of 16-tile rooms (docs/archive/2026-08/GAUNTLET.md).
  */
 #define TORIRSSERVER_MAPINSTANCE_ZONES 16
 #define TORIRSSERVER_MAPINSTANCE_LEVELS 4

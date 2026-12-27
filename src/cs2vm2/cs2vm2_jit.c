@@ -1,7 +1,7 @@
 /*
  * The load-time jit: build, serialize, validate, copy and free a script's
  * overlay. Pure: no IO, no environment, no clock, no log (cs2vm2_jit.h).
- * Design and the frozen formats: docs/CS2_JIT.md.
+ * Design and the frozen formats: docs/archive/2026-11/CS2_JIT.md.
  */
 
 #include "cs2vm2_jit.h"
@@ -502,7 +502,7 @@ cs2vm2_jit_choose(
     }
     if( op == CS2_OP_PUSH_CONSTANT_STRING && script->string_operands && script->string_operands[pc] )
         return CS2_OP_PUSH_CONSTANT_STRING_PRESENT;
-#ifndef CS2VM2_JIT_NO_SINGLETONS /* a rig-only switch: docs/CS2_JIT.md section 7 step 2 */
+#ifndef CS2VM2_JIT_NO_SINGLETONS /* a rig-only switch: docs/archive/2026-11/CS2_JIT.md section 7 step 2 */
     if( cs2vm2_jit_ins_is(script, pc, CS2VM2_JIT_INS_L) )
         return CS2_OP_PUSH_INT_LOCAL_DECLARED;
     if( cs2vm2_jit_ins_is(script, pc, CS2VM2_JIT_INS_P) )
@@ -796,7 +796,7 @@ CS2VM2_JitFree(struct CS2VM2_Script* script)
     if( !script->jit )
         return;
     /* Constants are pushed by pointer: a write through one would have changed
-     * this script for every later run. Nothing may (docs/CS2_JIT.md 2.5). */
+     * this script for every later run. Nothing may (docs/archive/2026-11/CS2_JIT.md 2.5). */
     assert(cs2vm2_jit_strings_hash(script) == script->jit->strings_hash);
     ToriMem_Free(ToriMem_Script(), script->jit);
     script->jit = NULL;

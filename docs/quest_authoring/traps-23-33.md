@@ -118,7 +118,7 @@ collision.
 
 ### Decoding a wall's `rot`
 
-A WALL's `rot` names the EDGE of its own square it sits on (`docs/COLLISION_MAP.md` section 1,
+A WALL's `rot` names the EDGE of its own square it sits on (`docs/archive/2026-08/COLLISION_MAP.md` section 1,
 `collision_map.c` `collision_test_wall`): shape 0 (straight wall, and every door) `0`=west `1`=north
 `2`=east `3`=south edge, stamping the neighbour across that edge too; shape 2 (L-wall) is that edge
 plus the next one clockwise (`0`=west+north, `1`=north+east, `2`=east+south, `3`=south+west); shapes

@@ -5,7 +5,7 @@
  * the developer chrome, holding the frame time averaged over the last
  * FRAME_HISTORY_MEAN_FRAMES frames. A key bound to `debug_overlay` (CTRL held)
  * shows and hides it. The node that draws the developer chrome is declared by
- * the manifest (`type=debug_overlay`, docs/debug_overlay.md §2) and answered
+ * the manifest (`type=debug_overlay`, docs/archive/2026-08/debug_overlay.md §2) and answered
  * through UITREE_HOST_GET_DEBUG_OVERLAY.
  *
  * The panel is made by the first toggle of its key, so a boot that never

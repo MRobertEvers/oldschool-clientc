@@ -221,7 +221,7 @@ enum AppUiLogic
 
 struct AppConfig
 {
-    /* The host's game clock (clock/game_clock.h, docs/GAME_CLOCK.md): every
+    /* The host's game clock (clock/game_clock.h, docs/archive/2026-12/GAME_CLOCK.md): every
      * App reads game time from it. Required. */
     struct GameClock* game_clock;
     char const* cache_dir;
@@ -3064,7 +3064,7 @@ App_WevDeckLevel(
  * The live view whose STAGING rectangle contains the absolute tile, or 0.
  *
  * This is the deob's geometric membership rule from the wire's side
- * (docs/SAILING.md §5.1): a rider aboard a hull carries deck-instance
+ * (docs/archive/2026-08/SAILING.md §5.1): a rider aboard a hull carries deck-instance
  * coordinates — tiles inside the view's base rectangle, hundreds of squares
  * off the real map — and the entity-info executor calls this to rebase them
  * view-locally instead of producing a root-scene-local tile no uint8_t route

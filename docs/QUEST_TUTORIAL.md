@@ -737,7 +737,7 @@ counted from the template's south-west corner; `%varp_torirs_map_instance_handle
 is where the player's handle is kept; `~map_instance_release_here` frees the
 copy the player stands in (with its npcs); `npc_find(coord, <npc>, distance, 0)`
 makes the npc found the one the `npc_` commands that follow act on. Read
-`general/osrs243/misc/map_instance_procs.rs2` and `docs/map_instances.md`.
+`general/osrs243/misc/map_instance_procs.rs2` and `docs/archive/2026-08/map_instances.md`.
 
 ## 12. The boss
 

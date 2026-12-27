@@ -151,7 +151,7 @@ struct Builder_Services
      *  it opened. May be NULL. */
     int (*open_file)(void* user_data, const char* rel_path, int line);
 
-    /* The NPC editor's Movement and Spawns tabs (docs/NPC_EDITOR_DESIGN.md
+    /* The NPC editor's Movement and Spawns tabs (docs/archive/2026-11/NPC_EDITOR_DESIGN.md
      * 3.4-3.6). All may be NULL: the tabs then say what is missing. */
     /** `npc`'s movement statements as the session's documents hold them
      *  (unsaved edits included), and into `target` the file an edit would
@@ -242,7 +242,7 @@ Editor_ShellEditor_Register(struct EditorUi* ui);
 /* ---- what the tests read -------------------------------------------------- */
 
 /** The panel names Editor_UiFindPanel knows them by. The npc one is the
- *  NPC editor (docs/NPC_EDITOR_DESIGN.md): one tabbed window -- the View
+ *  NPC editor (docs/archive/2026-11/NPC_EDITOR_DESIGN.md): one tabbed window -- the View
  *  menu's "NPC editor", registered under the name the palette, the
  *  Encounters and Quest panels and the tests have always used. */
 #define BUILDER_PANEL_LOC "locbuilder"
@@ -303,7 +303,7 @@ Builder_RouteTilePoint(
     int* out_x,
     int* out_y);
 
-/* ---- the route in the World (docs/NPC_EDITOR_DESIGN.md 3.4) -----------------
+/* ---- the route in the World (docs/archive/2026-11/NPC_EDITOR_DESIGN.md 3.4) -----------------
  *
  * A route is laid where it will be walked: with the Movement tab's Add
  * waypoint or Move waypoint tool up, the World's left button belongs to the

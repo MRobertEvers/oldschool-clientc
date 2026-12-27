@@ -446,7 +446,7 @@ struct CacheProvider
     void* miss_sink_user;
 
     /**
-     * The CS2 load-time jit (docs/CS2_JIT.md 4.10), read by the load-site
+     * The CS2 load-time jit (docs/archive/2026-11/CS2_JIT.md 4.10), read by the load-site
      * dispatch CacheProvider_ClientScriptJit (engine/cs2_jit_cache.h) as each
      * clientscript is decoded. `cs2jit_enabled` 0 builds no overlay at all
      * (TORIRS_CS2_JIT=0); 1 (CacheProvider_InitEngineCaches' default) builds

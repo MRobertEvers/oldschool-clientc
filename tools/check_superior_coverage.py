@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Report which superior slayer monsters the tree can never spawn.
 
-Plan: docs/NEAR_REALITY_CONTENT_QUEUE.md slice D8.
+Plan: docs/archive/2026-08/NEAR_REALITY_CONTENT_QUEUE.md slice D8.
 
 `~slayer_superior_roll` fires on a slayer kill and asks
 `~slayer_superior_for_category(npc_category)` which superior to spawn. That proc

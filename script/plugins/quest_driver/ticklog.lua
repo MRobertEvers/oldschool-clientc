@@ -2,7 +2,7 @@
 -- animations, projectiles, hits, spawns, deaths, loc changes, tiles, the
 -- sounds, music and jingles sent to a player, a player's own animations and
 -- graphics, loc animations and npc overhead lines), read by a test to build its
--- tick ledger. Raid seam 1 (docs/RAID_ORCHESTRATOR.md
+-- tick ledger. Raid seam 1 (docs/archive/2026-10/RAID_ORCHESTRATOR.md
 -- sections 4 and 6). The namespace QD.ticklog is declared in core.lua.
 --
 -- The log is the SERVER's (src/torirsserver/torirs_server_ticklog.c): every

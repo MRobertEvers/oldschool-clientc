@@ -1,7 +1,7 @@
 -- quest-driver / quest: the one-call quest binding a generated test header
 -- uses to name its own progress varp, its stage constants, its scroll title
 -- and its point award, and to check all four at completion in one call.
--- Owner: 2a (docs/QUEST_SUITE_KIT.md phase 2). New for this pass -- there is
+-- Owner: 2a (docs/archive/2026-09/QUEST_SUITE_KIT.md phase 2). New for this pass -- there is
 -- no ARCHITECT.md ownership row for "quest" yet.
 --
 -- Only quest_driver/core.lua may declare a chunk-scope `local` -- every
@@ -313,7 +313,7 @@ end
 -- name `bound.constants` carries. A bare number is passed straight through
 -- (a test that already has the value, e.g. from another quest's constant,
 -- is not made to invent a name for it) -- the ARCHITECT.md naming rule this
--- would otherwise run into (docs/ARCHITECT.md S2, "no numeric id anywhere")
+-- would otherwise run into (docs/archive/2026-09/ARCHITECT.md S2, "no numeric id anywhere")
 -- is about INTERFACE/COMPONENT ids and op strings, not a quest's own stage
 -- number, which _conformance.lua's VARP_VALUE already treats the same way.
 function QD.quest._stage_value(bound, name_or_value)
@@ -584,7 +584,7 @@ function QD.quest.expect_complete()
     -- here and loses nothing.
     --
     -- ui.journal_open/close are verbs-ui/2e's, appended to ui.lua as its own
-    -- section (docs/QUEST_SUITE_KIT.md phase 2). If that section is ever not
+    -- section (docs/archive/2026-09/QUEST_SUITE_KIT.md phase 2). If that section is ever not
     -- there, this row says so with the fixed result word "unsupported"
     -- rather than being silently left out -- BLOCKED, not FAIL, because "the
     -- driver kit does not have this yet" is a different claim than "the

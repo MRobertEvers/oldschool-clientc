@@ -1,6 +1,6 @@
 # The raid loop's own files
 
-The raid loop (docs/RAID_ORCHESTRATOR.md) takes Theatre of Blood, Chambers of Xeric and
+The raid loop (docs/archive/2026-10/RAID_ORCHESTRATOR.md) takes Theatre of Blood, Chambers of Xeric and
 Tombs of Amascut from "implemented from tables" to "played for real, tick-measured,
 defensible". It runs apart from the quest loop (owner, 2026-10-02): no QUEUE.tsv rows, no
 claims, no docs/quest_authoring/ edits, nothing pushed to v3. Its work lives on one branch

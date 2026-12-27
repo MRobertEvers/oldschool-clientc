@@ -162,7 +162,7 @@ enum ToriRS_CmdType
      * LibToriRS_Input::gestures (struct LibToriRS_Gesture has the fields'
      * meanings and signs; enum LibToriRS_GesturePhase the phases;
      * LIBTORIRS_GESTURE_FLAG_* the flags). Canvas pixels. On the bus, so a
-     * touch session records and replays like a mouse one; docs/GESTURES.md
+     * touch session records and replays like a mouse one; docs/archive/2026-11/GESTURES.md
      * has the producers per platform and what each cannot report. */
     TORIRS_CMD_GESTURE_PAN = 112,   /* struct ToriRS_CmdGesturePan */
     TORIRS_CMD_GESTURE_PINCH = 113, /* struct ToriRS_CmdGesturePinch */

@@ -365,7 +365,7 @@ HEADER = """\
 # Every other disposition asserts it is NOT — so copying a deferred block in
 # without changing its row is a build failure, which is the whole point of the
 # file. See tools/port_config_diff.py's docstring for the disposition list and
-# docs/LOSTCITY_PORT_TRIAGE.md §17 for how each population was measured.
+# docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §17 for how each population was measured.
 """
 
 

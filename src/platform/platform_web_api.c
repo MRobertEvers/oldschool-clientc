@@ -608,7 +608,7 @@ ToriRS_WebApi_ArchiveDataSize(struct RSCache_Dat2DiskArchive const* archive)
  * not the address of a JS import. `user` is the IO handle.
  */
 /**
- * Print the CS2 jit cache's `cs2jit:` line now (docs/CS2_JIT.md section 5):
+ * Print the CS2 jit cache's `cs2jit:` line now (docs/archive/2026-11/CS2_JIT.md section 5):
  * the page or tools/web/browser_probe.py --log asks for it, since a tab has
  * no shutdown to print one at. Returns 0 when there is no cache (the jit or
  * its cache is off).

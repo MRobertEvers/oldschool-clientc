@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hold the mining ore table to the pinned wiki.
 
-Plan: docs/NEAR_REALITY_CONTENT_QUEUE.md slice D12.
+Plan: docs/archive/2026-08/NEAR_REALITY_CONTENT_QUEUE.md slice D12.
 
 Same lens as D11's four tables. `mine.dbrow` carries a level and an experience
 award per rock type; the wiki's ore table carries both.

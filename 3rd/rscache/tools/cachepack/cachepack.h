@@ -393,7 +393,7 @@ cp_type_by_name(const char* name);
  * gameval table said and `names/<ns>.pack` for what a human wrote — and the reason
  * was entirely the save path: `cp_names_save` wrote the first straight back out,
  * so an authored name merged into it would be spliced into a file the next unpack
- * regenerates. That hazard is gone (docs/CONTENT_PACK_PLAN.md §1): a pack save now
+ * regenerates. That hazard is gone (docs/archive/2026-07/CONTENT_PACK_PLAN.md §1): a pack save now
  * preserves comments and *merges*, so re-seeding a namespace from the cache cannot
  * take an authored line with it. Hence one array.
  *
@@ -586,7 +586,7 @@ cp_names_report_coverage(
  * Makes the cache self-describing: anything pointed at it alone recovers your
  * names without the content tree. Not a faithful round trip — names go out
  * normalised — and archive 14 is refused because it is nested. See the block
- * comment in cp_names.c, and docs/CONTENT_PACK_PLAN.md §5.5.
+ * comment in cp_names.c, and docs/archive/2026-07/CONTENT_PACK_PLAN.md §5.5.
  *
  * Off by default. Nothing outside cachepack reads this table, so emitting it can
  * neither help nor break a boot; it is for the tools and for anyone who is handed
@@ -773,7 +773,7 @@ struct CP_Ctx
      * `--cache`, so `unpack` can record *which* cache the tree was derived from.
      *
      * The tree is the source of truth and the cache it came from is archived
-     * unchanged (docs/CONTENT_PACK_PLAN.md §0), which only works if "derived
+     * unchanged (docs/archive/2026-07/CONTENT_PACK_PLAN.md §0), which only works if "derived
      * from which one" is answerable later without guessing. Empty for `pack`.
      */
     char cache_dir[1024];

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Control one warm sailing client. See docs/sailing_harness.md for the protocol."""
+"""Control one warm sailing client. See docs/archive/2026-09/sailing_harness.md for the protocol."""
 
 from __future__ import annotations
 

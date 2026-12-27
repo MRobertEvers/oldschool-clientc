@@ -3,7 +3,7 @@
 A headless, deterministic run of the TzKal-Zuk encounter against the in-process
 server, and a check that the floor stays under the fight.
 
-Written for [the Ancestral Glyph lava overdraw](../../docs/glyph_lava_overdraw.md)
+Written for [the Ancestral Glyph lava overdraw](../../docs/archive/2026-09/glyph_lava_overdraw.md)
 and kept because the defect class is wider than that one bug: anything that
 lets a tile's ground pass land after an element standing on that tile shows up
 here as a line of text, from a run that costs about ninety seconds.

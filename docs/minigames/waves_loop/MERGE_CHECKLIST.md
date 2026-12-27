@@ -2,7 +2,7 @@
 
 Every var id, alloc row or other numbered allocation the waves branch adds, so that
 whoever reaches `v3` second can see the collision before the pack does
-(`docs/WAVES_ORCHESTRATOR.md` section 10 lesson 11: names carry the id). One row per id.
+(`docs/archive/2026-10/WAVES_ORCHESTRATOR.md` section 10 lesson 11: names carry the id). One row per id.
 Check each id against `v3`'s `OSRS-Content/osrs-content/pack/varp.alloc` (and the
 matching alloc file for other kinds) and the raid branch's before merging; renumber
 the name and every reference together.

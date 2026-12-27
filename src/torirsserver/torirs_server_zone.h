@@ -27,7 +27,7 @@
  * which objs are on the floor, which npcs stand here) and this tick's *events*.
  * A client that has never been told about a zone is sent the state; a client
  * that already holds it is sent the events. That is the whole mechanism, and it
- * is what `docs/osrs230_mockserver.md` §6.1 step 3 asked for.
+ * is what `docs/archive/2026-07/osrs230_mockserver.md` §6.1 step 3 asked for.
  *
  * ── The ZoneMap owns loc mutations; the scene does not ───────────────
  *

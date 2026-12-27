@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check-game-clock: no game logic reads the wall clock (docs/GAME_CLOCK.md).
+"""check-game-clock: no game logic reads the wall clock (docs/archive/2026-12/GAME_CLOCK.md).
 
 Game time comes from the one game clock (src/clock/game_clock.{h,c}). A
 PlatformWindow_Ticks64() call is allowed without comment in the clock itself,

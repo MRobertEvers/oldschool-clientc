@@ -103,7 +103,7 @@ local DOCKS = {
 -- Pandemonium <-> Port Sarim legs are pryingtimes' measured route. The rest
 -- were charted on the cache's own sea: a breadth-first route over full ocean
 -- overlay tiles (configs 442..625, shape 0, no level-0 loc -- the boat map's
--- rule, docs/sailing_collision.md) kept three tiles clear (two in Musa
+-- rule, docs/archive/2026-09/sailing_collision.md) kept three tiles clear (two in Musa
 -- Point's cove), straightened into lines. Rimmington's plank stands at the
 -- west end of its pier and a rock lies at 2908,3216, so its berth is reached
 -- up the x 2900 lane.

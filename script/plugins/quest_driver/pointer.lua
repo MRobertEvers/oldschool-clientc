@@ -1,5 +1,5 @@
 -- quest-driver / pointer: the primary action.
--- Owner: verbs-pointer (docs/ARCHITECT.md).
+-- Owner: verbs-pointer (docs/archive/2026-09/ARCHITECT.md).
 --
 -- click_minimenu is what a quest test does for a living: project the target,
 -- move, let a frame RENDER, confirm the pickset holds it (else `covered`),
@@ -1312,7 +1312,7 @@ end
 -- right press, opening the menu synchronously; (5) find the row by (action,
 -- pick.kind, pick.id); (6) move to the row centre, left press.  `option` is
 -- a 1-based op slot number OR the string "examine".  Default deadline 4
--- (docs/QUEST_DRIVER_PLAN.md S5.2: one extra frame of CmdBus drain latency).
+-- (docs/archive/2026-09/QUEST_DRIVER_PLAN.md S5.2: one extra frame of CmdBus drain latency).
 -- `before_retry` (optional) is called before every RETRY press -- a new pose,
 -- and the pixel hunt at the end -- and never before the first.  A retry press
 -- cancels the menu the covered one left open, which is a click off a row and
@@ -3528,7 +3528,7 @@ end
 
 -- Shared completion predicate for a world click whose effect surfaces as a
 -- dialogue mounting, a dialogue page CHANGING, a chat line, or movement
--- settling: docs/QUEST_DRIVER_PLAN.md S5.3's "sub_mounted, or varp_changed,
+-- settling: docs/archive/2026-09/QUEST_DRIVER_PLAN.md S5.3's "sub_mounted, or varp_changed,
 -- or map_flag clear with nothing mounted" (talk_to's second branch is
 -- chat_message rather than varp_changed -- this function serves both callers
 -- with the narrower of the two), plus the fourth arm below.

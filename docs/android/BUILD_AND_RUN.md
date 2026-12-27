@@ -225,7 +225,7 @@ line. `manifests/manifest_osrs239_packed.ini` is `manifests/manifest_osrs239.ini
 `dir=cache.osrs239_packed`, so one build boots either a pristine dump or one
 built from content.
 
-Cache format background: [`docs/osrs_cache_format.md`](../osrs_cache_format.md).
+Cache format background: [`docs/archive/2025-05/osrs_cache_format.md`](../archive/2025-05/osrs_cache_format.md).
 
 ---
 
@@ -769,7 +769,7 @@ make -C src test-ToriRSServer            # builds server + scripts + bands, then
 src/build_opt/torirsserver --selftest
 ```
 
-Full protocol/architecture record: [`docs/osrs230_mockserver.md`](../osrs230_mockserver.md).
+Full protocol/architecture record: [`docs/archive/2026-07/osrs230_mockserver.md`](../archive/2026-07/osrs230_mockserver.md).
 
 ### 6.3 JS5 server
 
@@ -810,8 +810,8 @@ Note that `ToriRSServer` also answers JS5 **on its own game socket** — the cli
 picks with its first byte (`14` game, `15` JS5) — which is why
 [`run-runelite.sh`](../../run-runelite.sh) starts only one server.
 
-Detail: [`docs/JS5_SERVER.md`](../JS5_SERVER.md),
-[`docs/JS5_INCREMENTAL_CACHE.md`](../JS5_INCREMENTAL_CACHE.md),
+Detail: [`docs/archive/2026-08/JS5_SERVER.md`](../archive/2026-08/JS5_SERVER.md),
+[`docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md`](../archive/2026-08/JS5_INCREMENTAL_CACHE.md),
 [`src/js5/README.md`](../../src/js5/README.md).
 
 ### 6.4 io_server — the web build's cache backend
@@ -915,11 +915,11 @@ than gating every launch that recompiles a script.
 which packs the clientscript half. It exists because `::crystal_set` once failed on both sides
 at once — CS2 prefix-matched it as the local `cry` emote, and content had two
 global debugprocs with the same name. Incident:
-[`docs/CRYSTAL_SET_COMMAND.md`](../CRYSTAL_SET_COMMAND.md).
+[`docs/archive/2026-08/CRYSTAL_SET_COMMAND.md`](../archive/2026-08/CRYSTAL_SET_COMMAND.md).
 
-Architecture: [`docs/CONTENT_ARCHITECTURE.md`](../CONTENT_ARCHITECTURE.md),
-[`docs/CONTENT_PACK_PLAN.md`](../CONTENT_PACK_PLAN.md),
-[`docs/PORTING_GUIDE.md`](../PORTING_GUIDE.md).
+Architecture: [`docs/archive/2026-07/CONTENT_ARCHITECTURE.md`](../archive/2026-07/CONTENT_ARCHITECTURE.md),
+[`docs/archive/2026-07/CONTENT_PACK_PLAN.md`](../archive/2026-07/CONTENT_PACK_PLAN.md),
+[`docs/archive/2026-08/PORTING_GUIDE.md`](../archive/2026-08/PORTING_GUIDE.md).
 
 ---
 
@@ -930,10 +930,10 @@ and only one of them is a setting.
 
 **Documentation — read these first:**
 
-- [`docs/RSPROT_OSRS239_PORT.md`](../RSPROT_OSRS239_PORT.md) — what it takes
+- [`docs/archive/2026-08/RSPROT_OSRS239_PORT.md`](../archive/2026-08/RSPROT_OSRS239_PORT.md) — what it takes
   for an unmodified client to talk to this server. **§5** is the obstacle list,
   **§7** is the reproduction recipe.
-- [`docs/JS5_SERVER.md`](../JS5_SERVER.md) — the cache service the client
+- [`docs/archive/2026-08/JS5_SERVER.md`](../archive/2026-08/JS5_SERVER.md) — the cache service the client
   needs before it will start.
 - [`3rd/rsprot/README.md`](../../3rd/rsprot/README.md) — the C port of RSProt's wire
   layer.
@@ -1221,7 +1221,7 @@ python3 src/serverscript/gen_opcode_meta.py
 python3 torirsserver/gen_opcode_coverage.py --check     # from src/
 ```
 
-Detail: [`docs/serverscript.md`](../serverscript.md).
+Detail: [`docs/archive/2026-07/serverscript.md`](../archive/2026-07/serverscript.md).
 
 ### 9.3 Cache inspection and dump tools — `tools/`
 
@@ -1391,7 +1391,7 @@ about itself is the telemetry module's (`docs/TELEMETRY.md`).
 Always launch a long client run under `tools/perf/watchdog.sh` — a hung client
 and a dead process held open by the window system look identical from outside.
 
-Detail: [`docs/PERF_HARNESS.md`](../PERF_HARNESS.md).
+Detail: [`docs/archive/2026-08/PERF_HARNESS.md`](../archive/2026-08/PERF_HARNESS.md).
 
 ### Flamegraphs
 
@@ -1555,13 +1555,13 @@ PID, and only PIDs it wrote.
 - [`docs/web_build.md`](../web_build.md) — web build and runtime design
 - [`tools/toolchain/README.md`](../../tools/toolchain/README.md) — the pinned Windows
   toolchains
-- [`docs/PERF_HARNESS.md`](../PERF_HARNESS.md) — performance gate
+- [`docs/archive/2026-08/PERF_HARNESS.md`](../archive/2026-08/PERF_HARNESS.md) — performance gate
 
 ### Servers and protocol
 
-- [`docs/osrs230_mockserver.md`](../osrs230_mockserver.md) — the rev-230 server
-- [`docs/RSPROT_OSRS239_PORT.md`](../RSPROT_OSRS239_PORT.md) — the rev-239 wire
-- [`docs/JS5_SERVER.md`](../JS5_SERVER.md) · [`docs/JS5_INCREMENTAL_CACHE.md`](../JS5_INCREMENTAL_CACHE.md)
+- [`docs/archive/2026-07/osrs230_mockserver.md`](../archive/2026-07/osrs230_mockserver.md) — the rev-230 server
+- [`docs/archive/2026-08/RSPROT_OSRS239_PORT.md`](../archive/2026-08/RSPROT_OSRS239_PORT.md) — the rev-239 wire
+- [`docs/archive/2026-08/JS5_SERVER.md`](../archive/2026-08/JS5_SERVER.md) · [`docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md`](../archive/2026-08/JS5_INCREMENTAL_CACHE.md)
 - [`docs/archive/2026-07/MULTI_GENERATIONAL_PARITY.md`](../archive/2026-07/MULTI_GENERATIONAL_PARITY.md) — the
   net-stack seams
 - [`docs/archive/2026-02/ZONE_PROTOCOL_IMPLEMENTATION.md`](../archive/2026-02/ZONE_PROTOCOL_IMPLEMENTATION.md)
@@ -1569,23 +1569,23 @@ PID, and only PIDs it wrote.
 
 ### Content
 
-- [`docs/PORTING_GUIDE.md`](../PORTING_GUIDE.md) — **entry point** for the
+- [`docs/archive/2026-08/PORTING_GUIDE.md`](../archive/2026-08/PORTING_GUIDE.md) — **entry point** for the
   LostCity port
-- [`docs/CONTENT_ARCHITECTURE.md`](../CONTENT_ARCHITECTURE.md) ·
-  [`docs/CONTENT_PACK_PLAN.md`](../CONTENT_PACK_PLAN.md)
-- [`docs/serverscript.md`](../serverscript.md) — the RuneScript compiler and VM
-- [`docs/torirs_server_content.md`](../torirs_server_content.md)
+- [`docs/archive/2026-07/CONTENT_ARCHITECTURE.md`](../archive/2026-07/CONTENT_ARCHITECTURE.md) ·
+  [`docs/archive/2026-07/CONTENT_PACK_PLAN.md`](../archive/2026-07/CONTENT_PACK_PLAN.md)
+- [`docs/archive/2026-07/serverscript.md`](../archive/2026-07/serverscript.md) — the RuneScript compiler and VM
+- [`docs/archive/2026-07/torirs_server_content.md`](../archive/2026-07/torirs_server_content.md)
 - [`3rd/rscache/tools/cachepack/README.md`](../../3rd/rscache/tools/cachepack/README.md)
 
 ### Client internals
 
 - [`readme.md`](../../readme.md) — the engineering notebook (rendering, UI, cache
   notes)
-- [`docs/archive/2026-02/UI_SYSTEM.md`](../archive/2026-02/UI_SYSTEM.md) · [`docs/UI_RENDERER_ARCHITECTURE.md`](../UI_RENDERER_ARCHITECTURE.md) · [`docs/archive/2026-02/UI_QUICK_REFERENCE.md`](../archive/2026-02/UI_QUICK_REFERENCE.md)
-- [`docs/archive/2026-06/cs2vm.md`](../archive/2026-06/cs2vm.md) · [`docs/cs1vm.md`](../cs1vm.md)
-- [`docs/osrs_cache_format.md`](../osrs_cache_format.md)
-- [`docs/debug_overlay.md`](../debug_overlay.md)
+- [`docs/archive/2026-02/UI_SYSTEM.md`](../archive/2026-02/UI_SYSTEM.md) · [`docs/archive/2026-07/UI_RENDERER_ARCHITECTURE.md`](../archive/2026-07/UI_RENDERER_ARCHITECTURE.md) · [`docs/archive/2026-02/UI_QUICK_REFERENCE.md`](../archive/2026-02/UI_QUICK_REFERENCE.md)
+- [`docs/archive/2026-06/cs2vm.md`](../archive/2026-06/cs2vm.md) · [`docs/archive/2026-07/cs1vm.md`](../archive/2026-07/cs1vm.md)
+- [`docs/archive/2025-05/osrs_cache_format.md`](../archive/2025-05/osrs_cache_format.md)
+- [`docs/archive/2026-08/debug_overlay.md`](../archive/2026-08/debug_overlay.md)
 
 ### RuneLite
 
-- [`docs/RSPROT_OSRS239_PORT.md`](../RSPROT_OSRS239_PORT.md) §5 and §7
+- [`docs/archive/2026-08/RSPROT_OSRS239_PORT.md`](../archive/2026-08/RSPROT_OSRS239_PORT.md) §5 and §7

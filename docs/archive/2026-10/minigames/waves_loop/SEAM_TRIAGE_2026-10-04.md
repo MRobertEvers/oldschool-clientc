@@ -13,7 +13,7 @@ the quest loop's to rework (it has been told, with the rows): `troll` (row 31),
 Any OTHER quest that was green and turns red is still held and reported, as the card says.
 
 Sources: OSRS behaviour first. The wiki outranks the cache where they disagree; the 2004
-source is never cited (`docs/WAVES_ORCHESTRATOR.md` section 12). Every fixer measures
+source is never cited (`docs/archive/2026-10/WAVES_ORCHESTRATOR.md` section 12). Every fixer measures
 before and after with the tick log and quotes the rows.
 
 ## content: eat_delay_land

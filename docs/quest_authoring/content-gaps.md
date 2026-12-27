@@ -52,7 +52,7 @@ time.
 
 FIXED seam31 (both bullets; sources Quest Helper DragonSlayer.java, 2009scape
 GuildmasterDialogue.java / DSMagicDoorPlugin.java and the OSRS wiki brief
-`docs/quests/dragon_slayer_i.md` s5/s8 -- LostCity has neither):
+`docs/archive/2026-08/quests/dragon_slayer_i.md` s5/s8 -- LostCity has neither):
 
 - The Guildmaster at stage 1 asks "Have you gone to talk to Oziach yet?". From stage 2 until the
   quest is done he offers "What is this place?" / "About my quest to kill the dragon...". Drive it as

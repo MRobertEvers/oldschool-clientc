@@ -93,7 +93,7 @@ make -C src check-crystal-set-contract
 make -C src check-content-audits          # with the Agility and Wintertodt audits
 ```
 
-Full incident: [`../docs/CRYSTAL_SET_COMMAND.md`](../docs/CRYSTAL_SET_COMMAND.md).
+Full incident: [`CRYSTAL_SET_COMMAND.md`](../docs/archive/2026-08/CRYSTAL_SET_COMMAND.md).
 
 ### `gen_dbindex.py`
 

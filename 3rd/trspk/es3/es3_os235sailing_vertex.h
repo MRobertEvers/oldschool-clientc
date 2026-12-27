@@ -14,7 +14,7 @@
  * RSCache_Model.face_z_offsets, the rev-241 client's class174.field2408. The
  * client keys each corner at its camera depth less twice that byte, which is
  * how a decal authored on a floor, or a sword's shadow on the ground, wins the
- * surface it lies on instead of fighting it. See docs/toridraw_rszbuffer.md.
+ * surface it lies on instead of fighting it. See docs/archive/2026-10/toridraw_rszbuffer.md.
  *
  * The first 28 bytes are the GLES2 vertex byte for byte, so everything that
  * reads or patches those fields (the scroll bytes es3_refresh_anim_range

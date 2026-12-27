@@ -442,7 +442,7 @@ enum MapEditorWanderKind
     /** Where a pending move puts the spawn itself (its footprint). */
     MAP_EDITOR_WANDER_FOOTPRINT = 2,
     /** A patrol route's waypoint: one tile (x0, z0), `index` its 1-based
-     *  number (docs/NPC_EDITOR_DESIGN.md 3.4; editor_npc.h builds them). */
+     *  number (docs/archive/2026-11/NPC_EDITOR_DESIGN.md 3.4; editor_npc.h builds them). */
     MAP_EDITOR_WANDER_WAYPOINT = 3,
     /** A patrol leg: the ground line from tile (x0, z0) to tile (x1, z1),
      *  `index` the waypoint it leaves. The closing leg back to waypoint 1

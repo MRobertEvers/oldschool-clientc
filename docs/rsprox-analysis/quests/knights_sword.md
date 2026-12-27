@@ -37,7 +37,7 @@ Verification: `test/quests/squire.lua` now walks the recorder's own path (every 
 | 15 | Sir Vyvin | option "Can I just distract you for a minute?"; the long line `chatneu3` ([754], [774]) | "Can I distract you...", happy | text, mood |
 | 16 | cupboard open/shut | no message; anim `human_openchest`/`human_closechest` + synth `cupboard_open` 58 / `cupboard_close` 57 on the op tick (after `p_arrivedelay`), the loc a tick later (4370 [800..802]; 3224 [1971..1973], [2106..2107]); open reverts 299 ticks later (3224 [2107] -> [2406]) | "You open the cupboard." immediately, revert 500 | the recorded shape |
 | 17 | Thurgo movement | walks: 14 steps over 9 lives, 2998..3002 x 3142..3145 (4370, 3437, 3114) | `wanderrange=0`, `defaultmode=none` | `npc_movement/t/thurgo.move` authored, `moverestrict=indoors`, `quest_squire.npc` wander 5 |
-| 18 | mining (shared) | `mine_ore` 3600 on the success tick, nothing on a swing: 33/33 successes and 0/33 swings (index 3122), 4370 [1301..1308] | `mine_quick` every swing tick, `mine` on success | `mining.rs2`, docs/SKILLING_SOUNDS.md §4.1 |
+| 18 | mining (shared) | `mine_ore` 3600 on the success tick, nothing on a swing: 33/33 successes and 0/33 swings (index 3122), 4370 [1301..1308] | `mine_quick` every swing tick, `mine` on success | `mining.rs2`, docs/archive/2026-08/SKILLING_SOUNDS.md §4.1 |
 
 ## The cupboard's catch rule
 

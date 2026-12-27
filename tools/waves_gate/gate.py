@@ -17,7 +17,7 @@ if __name__ == "__main__":
     # The quest gate runs as a child so that wave coverage (the encounter spec
     # table against the tick ledger, tools/waves_gate/waves_coverage.py) can be
     # graded afterwards for every test id named on the command line; a FULL
-    # coverage is part of a unit's green (docs/WAVES_ORCHESTRATOR.md section 6).
+    # coverage is part of a unit's green (docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 6).
     code = suite.run_quest_gate("gate.py")
     ids = [a for a in sys.argv[1:] if not a.startswith("-")]
     if ids and code != 2 and "--probe" not in sys.argv and "--cutscene-as" not in sys.argv:

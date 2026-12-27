@@ -1,5 +1,5 @@
 -- quest-driver / combat: the two verbs a quest needs to win a fight.
--- Owner: Q3 (docs/QUEST_SUITE_KIT.md).  Added to DRIVE_SCRIPT_PARTS in
+-- Owner: Q3 (docs/archive/2026-09/QUEST_SUITE_KIT.md).  Added to DRIVE_SCRIPT_PARTS in
 -- src/plugin/torirs_plugin_drive.c; no chunk-scope local lives here (only
 -- core.lua may declare one), so every helper hangs off QD.
 --
@@ -2227,7 +2227,7 @@ end
 --
 -- WHY.  Every Inferno unit from the bat on outlasts one prayer potion, and
 -- the raid loop's authors ran out of prayer and food before they ran out of
--- npcs (docs/WAVES_ORCHESTRATOR.md section 10, lessons 7 and 15: "sip a
+-- npcs (docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 10, lessons 7 and 15: "sip a
 -- restore before prayer runs out and count the backpack's slots; re-attack
 -- after every eat").  Before this seam a test could only press one named
 -- item through t.player.inv_op, which picks no dose, reads no stat and lets

@@ -105,7 +105,7 @@
     },
     {
       "name": "Launch to_bin.js",
-      "program": "${workspaceFolder}/docs/to_bin.js",
+      "program": "${workspaceFolder}/docs/archive/2025-06/to_bin.js",
       "request": "launch",
       "cwd": "${workspaceFolder}/docs",
       "skipFiles": [

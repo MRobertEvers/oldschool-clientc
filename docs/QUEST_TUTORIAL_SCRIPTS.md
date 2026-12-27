@@ -356,7 +356,7 @@ if (stat($stat) > $level) {
 //              it is map_instance_coord($handle, dx, dz, level): dx, dz count tiles
 //              from the template's south-west corner 0_0_100_0_0.
 //   Edits      to the template show on the next entry, after Save and RUN.
-//   Reference  general/osrs243/misc/map_instance_procs.rs2, docs/map_instances.md.
+//   Reference  general/osrs243/misc/map_instance_procs.rs2, docs/archive/2026-08/map_instances.md.
 //
 // Edited for The Thistlewick Howl: the helper wrote ENTER as [oploc1,thistle_cellar_door];
 // the quest's own [oploc1,thistle_cellar_door] (quest_thistlewick.rs2) checks the stage and

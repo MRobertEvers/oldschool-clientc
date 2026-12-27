@@ -1594,7 +1594,7 @@ enum
  *                      overhead, little of it level -- the lever for "the
  *                      top-down view is too far out".
  *
- * @see docs/CAMERA_CONFIG.md.
+ * @see docs/archive/2026-09/CAMERA_CONFIG.md.
  *
  * NOTHING HERE IS A COMBINATION. Each key states exactly one number, and a key
  * a section does not spell is left to the profile's default -- never inferred

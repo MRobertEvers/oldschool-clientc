@@ -36,10 +36,10 @@
 
 ## 1. Why this is cheaper than it looks
 
-Charter ships have sat in `docs/MAPLINKS.md:498` since that document was written, parked
+Charter ships have sat in `docs/archive/2026-08/MAPLINKS.md:498` since that document was written, parked
 with fairy rings, spirit trees and gliders as *"every one needs a destination-picker
 interface this tree does not have yet."* That is no longer true for this one. Canoes
-landed and proved the shape (`docs/CANOES.md`), and unlike the other parked networks
+landed and proved the shape (`docs/archive/2026-08/CANOES.md`), and unlike the other parked networks
 **almost all of charter ships is already in `cache.osrs239`, unwired**:
 
 | piece | state |
@@ -305,7 +305,7 @@ already does:
 **`opnpc1` is already taken.** That quest file owns `[opnpc1,…]` for
 `sailing_transport_trader_stan`, `_base`, `_portsarim` and the whole `crew_man1` set, and
 a duplicate name-bound trigger is a hard `sscompile` error
-(`docs/SCRIPT_NAME_COLLISIONS.md`). `opnpc3`, `opnpc4` and `opnpc5` are free on all seven
+(`docs/archive/2026-08/SCRIPT_NAME_COLLISIONS.md`). `opnpc3`, `opnpc4` and `opnpc5` are free on all seven
 — grep-verified. **Take 3/4/5 and leave 1 alone**; hang the "Yes, I would like to charter
 a ship" chat branch off the quest file's existing `@eaa_crew_talk` instead of adding a
 second `opnpc1`.
@@ -351,7 +351,7 @@ row = (last_slot - 1) / 2   →   db_getrow(row)   →   dbrow id   →   destin
 
 **Do not use `if_addresumebutton` + `p_pausebutton` here.** `src/torirsserver/torirs_server_world.c:7164`
 returns early for `sub == 0` on a registered resume button, so the first row would be
-silently swallowed — the trap `docs/CANOES.md:213` records. Use
+silently swallowed — the trap `docs/archive/2026-08/CANOES.md:213` records. Use
 `if_setevents(<container>, 0, <max>, ^if_event_op1)` and read `last_slot` inside an
 `[if_button1,…]` trigger, as
 `CT/scripts/minigames/minigame_templetrek/osrs243/templetrek_rewards.rs2:283`
@@ -582,7 +582,7 @@ CT/scripts/transport_charter/osrs243/
 
 `transport_charter/` sits alongside `canoes/` as a top-level dir. **Adding a directory
 requires no build edits** — `sscompile`, `cachepack` and `ToriRSServer` all walk recursively
-and skip only a leading `.` (`docs/SUMMONING_PORT.md:240`). **No new id lane is needed**:
+and skip only a leading `.` (`docs/archive/2026-08/SUMMONING_PORT.md:240`). **No new id lane is needed**:
 every npc, interface, varbit and inv already exists in `pack/*.pack`.
 `tools/ss_allocate.py --tree` appends the dbtable/dbrow ids on every build.
 
@@ -648,7 +648,7 @@ confirm the jetty is built and walkable before promising the route.
 jetty footprint; charter out and back.
 
 **Phase 6 — registration.** Update this doc's status and its §10. A row in
-`docs/CONTENT_PORT_QUEUE.md`. Strike charter ships from `docs/MAPLINKS.md:498`.
+`docs/archive/2026-08/CONTENT_PORT_QUEUE.md`. Strike charter ships from `docs/archive/2026-08/MAPLINKS.md:498`.
 `tools/check_charter_contract.py` + a `.PHONY` target in `src/makefile`.
 
 ---
@@ -660,7 +660,7 @@ jetty footprint; charter out and back.
   modelled on the canoe section at ~line 25784, driving real packets: `OPNPC4` → menu →
   `IF_BUTTON1` → fare confirm → assert coins and arrival tile. Cover a refused quest gate
   and an insufficient-coins case.
-- **A mutation table**, as `docs/CANOES.md:336` requires: flip one `charter_fare` cost and
+- **A mutation table**, as `docs/archive/2026-08/CANOES.md:336` requires: flip one `charter_fare` cost and
   one `charter_port` arrival coord and record the exact `FAIL` line each produces. A test
   that cannot fail proves nothing.
 - **`tools/check_charter_contract.py`** — same shape as `tools/check_gauntlet_contract.py`:
@@ -669,7 +669,7 @@ jetty footprint; charter out and back.
   `charter_ships.tsv` (flagging, not silencing, the §6 tsv/wiki cost mismatches).
 - **By eye** via `run-live.sh` with `TORIRSSERVER_SAVES` set. A run that dies mid-voyage
   otherwise saves the player inside the cutscene and the next run reads as a hang — the
-  trap `docs/CANOES.md:370` records.
+  trap `docs/archive/2026-08/CANOES.md:370` records.
 - **Debugprocs** in `charter_cheat.rs2`: `::charter` (to the Port Sarim dock),
   `::charterport <id>`, `::charterfare <from> <to>`.
 

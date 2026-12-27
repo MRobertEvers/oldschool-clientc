@@ -1,15 +1,15 @@
 ---
 name: Raster variant catalogue
-overview: Inventory of all software rasterization implementations under `src/graphics/`, grouped into Flat, Gouraud, texture flat-shaded, and texture Gouraud-shaded, with a master reference table (including perspective vs affine, opaque vs transparent, and SIMD/scanline layers). Variant_ID column and markdown export live in docs/RASTER_VARIANT_CATALOGUE.md; follow-ups and todos stay in this plan — do not fork a second plan for the same workstream.
+overview: Inventory of all software rasterization implementations under `src/graphics/`, grouped into Flat, Gouraud, texture flat-shaded, and texture Gouraud-shaded, with a master reference table (including perspective vs affine, opaque vs transparent, and SIMD/scanline layers). Variant_ID column and markdown export live in docs/archive/2026-04/RASTER_VARIANT_CATALOGUE.md; follow-ups and todos stay in this plan — do not fork a second plan for the same workstream.
 todos:
   - id: variant-id-column
-    content: Variant_ID for every F/G/TF/TS row (grammar with legacy:/unused:/reference:) — shipped in docs/RASTER_VARIANT_CATALOGUE.md markdown table.
+    content: Variant_ID for every F/G/TF/TS row (grammar with legacy:/unused:/reference:) — shipped in docs/archive/2026-04/RASTER_VARIANT_CATALOGUE.md markdown table.
     status: completed
   - id: optional-docs-export
-    content: docs/RASTER_VARIANT_CATALOGUE.md — intro, master table + Variant_ID, link to this plan for SIMD / naming / migration.
+    content: docs/archive/2026-04/RASTER_VARIANT_CATALOGUE.md — intro, master table + Variant_ID, link to this plan for SIMD / naming / migration.
     status: completed
   - id: plan-master-variant-id
-    content: Optional — mirror Variant_ID column in the plan fixed-width master table below (canonical IDs remain in docs/RASTER_VARIANT_CATALOGUE.md).
+    content: Optional — mirror Variant_ID column in the plan fixed-width master table below (canonical IDs remain in docs/archive/2026-04/RASTER_VARIANT_CATALOGUE.md).
     status: completed
   - id: scalar-ts9-opaque-scanline
     content: Implement draw_texture_scanline_opaque_blend_ordered_sort_lerp8_v3 in texture_simd.scalar.u.c (parity with other ISAs; TS9 opaque gap).
@@ -27,7 +27,7 @@ isProject: false
 
 Primary include graph for the live client: [`src/graphics/dash.c`](src/graphics/dash.c) pulls in [`render_flat.u.c`](src/graphics/render_flat.u.c), [`render_gouraud.u.c`](src/graphics/render_gouraud.u.c), and [`render_texture.u.c`](src/graphics/render_texture.u.c) (which transitively includes affine routing via [`render_texture_affine.u.c`](src/graphics/render_texture_affine.u.c)).
 
-**Variant_ID column:** canonical table with a Variant_ID per row is [`docs/RASTER_VARIANT_CATALOGUE.md`](docs/RASTER_VARIANT_CATALOGUE.md) (markdown). The fixed-width table below matches rows/symbols/sources; add a Variant_ID column here only if you want one document without opening `docs/`.
+**Variant_ID column:** canonical table with a Variant_ID per row is [`docs/archive/2026-04/RASTER_VARIANT_CATALOGUE.md`](docs/archive/2026-04/RASTER_VARIANT_CATALOGUE.md) (markdown). The fixed-width table below matches rows/symbols/sources; add a Variant_ID column here only if you want one document without opening `docs/`.
 
 Below is a **single master table** (fixed-width inside a code block). Rows are **distinct implementation surfaces**: triangle-level `raster_*` entry points, important **ordered-triangle** siblings used internally, **face/near-clip** wrappers, **scanline** helpers, and **SIMD ISA backends** that re-implement the same symbols.
 
@@ -83,7 +83,7 @@ TS11 Texture Gouraud       perspective  full-triangle lerp8       raster_texshad
 - **Perspective "shaded" path today**: [`raster_texture_blend`](src/graphics/render_texture.u.c) always calls the **v3 sort.lerp8** symbols (TS1), not the older `texture.u.c` triangle rasterizers (TS11).
 - **SIMD**: G9 (Gouraud alpha span) and TS8-TS10 (texture inner loops) have explicit SIMD intrinsics -- see the SIMD Integration section below. All other variants rely on compiler auto-vectorization only.
 - **Scalar gap**: `draw_texture_scanline_opaque_blend_ordered_sort_lerp8_v3` (TS9 opaque perspective scanline) is **absent** from [`texture_simd.scalar.u.c`](src/graphics/texture_simd.scalar.u.c). Only the transparent variant is present. All SIMD ISA files (NEON, SSE2, SSE4.1, AVX2) provide both.
-- **Repo-only / not in `dash.c`**: F4, G8, G10-G13, standalone copies [`texture_opaque_blend_affine.c`](src/graphics/texture_opaque_blend_affine.c) / [`texture_transparent_blend_affine.c`](src/graphics/texture_transparent_blend_affine.c) (duplicate symbol names; not `#include`d anywhere), and [`docs/gouraud_raster.c`](docs/gouraud_raster.c) (standalone demo).
+- **Repo-only / not in `dash.c`**: F4, G8, G10-G13, standalone copies [`texture_opaque_blend_affine.c`](src/graphics/texture_opaque_blend_affine.c) / [`texture_transparent_blend_affine.c`](src/graphics/texture_transparent_blend_affine.c) (duplicate symbol names; not `#include`d anywhere), and [`docs/archive/2025-06/gouraud_raster.c`](docs/archive/2025-06/gouraud_raster.c) (standalone demo).
 
 The core catalogue narrative is documentation-only; execution tracks are listed in **todos** above and summarized under [Planned documentation follow-ups](#planned-documentation-follow-ups) / deferred work.
 
@@ -93,8 +93,8 @@ Keep all catalogue iteration in **this** plan file. Do not create a separate Cur
 
 ### Planned documentation follow-ups
 
-1. **Variant_ID column** — **Done** in [`docs/RASTER_VARIANT_CATALOGUE.md`](docs/RASTER_VARIANT_CATALOGUE.md): markdown table with one **Variant_ID** per row (or `/`-joined IDs when a row maps to multiple canonical IDs), grammar per [Proposed naming scheme](#proposed-naming-scheme). **Optional:** mirror the same column in the fixed-width table below (todo `plan-master-variant-id`).
-2. **`docs/` export** — **Done:** [`docs/RASTER_VARIANT_CATALOGUE.md`](docs/RASTER_VARIANT_CATALOGUE.md) links back here for SIMD integration, face/scanline/span naming, and proposed file organization / migration.
+1. **Variant_ID column** — **Done** in [`docs/archive/2026-04/RASTER_VARIANT_CATALOGUE.md`](docs/archive/2026-04/RASTER_VARIANT_CATALOGUE.md): markdown table with one **Variant_ID** per row (or `/`-joined IDs when a row maps to multiple canonical IDs), grammar per [Proposed naming scheme](#proposed-naming-scheme). **Optional:** mirror the same column in the fixed-width table below (todo `plan-master-variant-id`).
+2. **`docs/` export** — **Done:** [`docs/archive/2026-04/RASTER_VARIANT_CATALOGUE.md`](docs/archive/2026-04/RASTER_VARIANT_CATALOGUE.md) links back here for SIMD integration, face/scanline/span naming, and proposed file organization / migration.
 3. **Deferred execution tracks** (see YAML **todos**): scalar TS9 opaque perspective scanline in `texture_simd.scalar.u.c`; phased `raster/` directory migration; optional C symbol rename pass. Log notable progress in this section when you ship pieces.
 
 ---
@@ -652,7 +652,7 @@ src/graphics/
 This is a decompiled reconstruction of the original game's Gouraud rasterizer. The `.h` header has both declarations commented out; the include in `gouraud.screen.edge_s4.u.c` and `gouraud.screen.edge_s1.u.c` is also commented out. It is never compiled into the client.
 
 - Move to `reference/`. This makes the research/archaeology intent obvious.
-- The `docs/gouraud_raster.c` standalone demo belongs there too (already in `docs/`).
+- The `docs/archive/2025-06/gouraud_raster.c` standalone demo belongs there too (already in `docs/`).
 - The `gouraud_deob.h` can stay next to `gouraud_deob.c` inside `reference/`; no header guard change needed.
 
 **`gouraud_branching.c`, `gouraud_s1_branching.c`** (non-barycentric branching)

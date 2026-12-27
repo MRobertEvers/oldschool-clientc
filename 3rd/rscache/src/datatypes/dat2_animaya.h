@@ -5,7 +5,7 @@
 
 /**
  * A single keyframe control point for a Curve.
- * Maps to CurvePoint in docs/skeletal/Curve.ts.
+ * Maps to CurvePoint in docs/archive/2026-06/skeletal/Curve.ts.
  */
 struct RSCache_Dat2CurvePoint
 {
@@ -89,7 +89,7 @@ struct RSCache_Dat2GroupCurves
 
 /**
  * A fully decoded idx22 (Table_Animayas) SkeletalSeq animation.
- * Maps to SkeletalSeq in docs/skeletal/SkeletalSeq.ts.
+ * Maps to SkeletalSeq in docs/archive/2026-06/skeletal/SkeletalSeq.ts.
  *
  * After decode + load, bone_curves[b].curves[0..8] give the per-tick sampled
  * transform channels for bone b (NULL = use bind-pose default).

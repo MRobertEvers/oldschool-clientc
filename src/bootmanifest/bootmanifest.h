@@ -94,7 +94,7 @@
  *                 absent keeps the era's value (25 for LostCity, 32 for OSRS).
  *   [render:light]  Optional overrides for the two model-light regimes and the
  *                 two places xrsps diverges from Client-TS (see
- *                 docs/MODEL_LIGHTING.md). Absent keys keep the compiled-in /
+ *                 docs/archive/2026-08/MODEL_LIGHTING.md). Absent keys keep the compiled-in /
  *                 era-table defaults.
  *                 actor_ambient=<n>  actor_attenuation=<n>
  *                 actor_light=<x>,<y>,<z>

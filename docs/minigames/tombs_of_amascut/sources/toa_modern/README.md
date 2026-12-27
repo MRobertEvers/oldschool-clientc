@@ -8,4 +8,4 @@ Files copied (mechanics only; UI, config, overlay painting and test files droppe
 
 all main `*.java` (4).
 
-A client-side observer's constant is something the real server does (docs/RAID_ORCHESTRATOR.md section 3 step 4): rank above a wiki sentence, below a recording. Quote the constant and the file.
+A client-side observer's constant is something the real server does (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 3 step 4): rank above a wiki sentence, below a recording. Quote the constant and the file.

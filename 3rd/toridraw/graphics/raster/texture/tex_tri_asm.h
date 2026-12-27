@@ -40,7 +40,7 @@
  * it defines the pixels, and toridraw_textri_asm_test.c fails if this does not
  * reproduce it byte for byte over a replayed triangle set. "Close enough" is
  * not available here -- a textured triangle that lands one texel row off is
- * the streaking class of bug in docs/qbd_toridraw_streaks_debug.md, which does
+ * the streaking class of bug in docs/archive/2026-08/qbd_toridraw_streaks_debug.md, which does
  * not read as a wrong pixel so much as a wrong-looking rock.
  *
  * WHY BY HAND, WHEN THE SPAN IS ALREADY BY HAND

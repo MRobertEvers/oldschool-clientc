@@ -1989,7 +1989,7 @@ main(void)
             /*
              * ── The npc's combat sounds ─────────────────────────────────
              *
-             * `docs/DEATH_ATK_DEF_ANIMS.md` identifies a flinch and a death
+             * `docs/archive/2026-08/DEATH_ATK_DEF_ANIMS.md` identifies a flinch and a death
              * sound per npc; this is the half that proves one reaches a client.
              *
              * The ids are *set here* rather than taken from whichever npc the
@@ -2063,7 +2063,7 @@ main(void)
                  * Silence has to be reachable, or every assertion above is
                  * satisfied by a server that plays a noise unconditionally.
                  * -1 is the sentinel precisely because sound effect 0 is a real
-                 * clip (docs/WEAPON_FX.md 6.6), so this is the check that the
+                 * clip (docs/archive/2026-08/WEAPON_FX.md 6.6), so this is the check that the
                  * sentinel is honoured rather than compared as a number.
                  */
                 world->npcs[npc_slot].hitpoints = 10;
@@ -2239,7 +2239,7 @@ main(void)
     /*
      * ── Friends, ignore and private chat ──────────────────────────────
      *
-     * The routing proof for docs/FRIENDS_PRIVATE_CHAT.md §3 (the wire). Every
+     * The routing proof for docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §3 (the wire). Every
      * send below goes through the *client's* own net_out builder and every
      * assertion reads the *client's* own decoder, so what is being tested is
      * that the two halves agree — not that the server agrees with itself.
@@ -2413,7 +2413,7 @@ main(void)
 
         /* The rev-230/239 CHAT_FILTER_SETTINGS echo carries public and trade
          * only; the private mode travels as varbit 13674 (see
-         * docs/FRIENDS_PRIVATE_CHAT.md), so no private value is asserted here. */
+         * docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md), so no private value is asserted here. */
         check(peers[0].saw_filter_count > 0,
               "CHAT_SETMODE is echoed back as CHAT_FILTER_SETTINGS");
         check(peers[1].saw_friend_count > 0 && peers[1].saw_friend_name37 == alice37 &&

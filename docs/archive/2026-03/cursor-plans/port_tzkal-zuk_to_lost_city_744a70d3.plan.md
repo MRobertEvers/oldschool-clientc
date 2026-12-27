@@ -96,7 +96,7 @@ All new content under `content/scripts/areas/area_inferno/` (configs + scripts),
   - **Phases** (checked in Zuk's `ai_queue2` damage trigger): HP ≤ 480 → spawn Jad once at (2270,5347); HP ≤ 240 → spawn 4 Jal-MejJak healers once at the Kronos coords. Add-wave timer: Jal-Xil + Jal-Zek pair 60 ticks after glyph ready, then every ≥350 ticks, +175 after Jad spawns; paused while Zuk HP is 479–599.
   - **Jad AI**: 9-tick cycle; magic (self-gfx 447 + 448/449/450 projectile chain) or ranged (impact gfx 451) at distance, melee (7590) in range; max 113; at <50% HP spawn 3 Yt-HurKot healers (heal anim 2639, gfx 444).
   - **Healer AI**: heal Zuk 10–25 every ~5 ticks with projectile 660 until damaged by the player, then lava attack (anim 2868, proj 660, splash 659, 3-tick, max 10).
-  - Projectile timing: convert Kronos client-cycle params (delay/duration in 30ms cycles) to ticks using the `~npc_projectile`/`~coord_projectile` helpers and `docs/projectiles.md`.
+  - Projectile timing: convert Kronos client-cycle params (delay/duration in 30ms cycles) to ticks using the `~npc_projectile`/`~coord_projectile` helpers and `docs/archive/2026-06/projectiles.md`.
   - Cleanup: on Zuk death (anim 7562) or player death/logout, despawn all encounter NPCs.
 - Zuk keeps native 1200 HP (`hitpoints` packs as u16, cap 5000).
 

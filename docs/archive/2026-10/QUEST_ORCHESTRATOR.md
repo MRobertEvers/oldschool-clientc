@@ -185,7 +185,7 @@ and the next `claim.py pr-sync` on any machine releases whatever rows the batch 
 ## Changing the protocol or shared tooling
 
 **Protocol work is committed directly to `v3`** (owner, 2026-10-01), so both machines run
-one protocol. Protocol work is: this document, `docs/QUEST_SUITE_KIT.md`,
+one protocol. Protocol work is: this document, `docs/archive/2026-09/QUEST_SUITE_KIT.md`,
 `docs/quest_authoring/` (relay.md, INDEX.md and the topic files), `tools/quest_gate/*.py`
 (`claim.py`, `queue.py`, `run.py`, `gate.py`, `helper_coverage.py`, `lint_quest.py`,
 `new_quest.py`, `ladder.py`, ...) and `tools/quest_gate/*.workflow.js`.
@@ -366,7 +366,7 @@ never lose work like that.
 ## Raids are another orchestrator's
 
 Theatre of Blood, Chambers of Xeric and Tombs of Amascut belong to a separate raid
-orchestrator ([`RAID_ORCHESTRATOR.md`](../../RAID_ORCHESTRATOR.md)), which uses these same claim
+orchestrator ([`RAID_ORCHESTRATOR.md`](RAID_ORCHESTRATOR.md)), which uses these same claim
 and branch mechanics with a measured encounter spec in place of the quest guide. Its rows
 are tier 6 in `QUEUE.tsv`. **A quest orchestrator never claims a tier 6 row**, and the raid
 orchestrator never claims tiers 1-5; the shared file is what keeps the two exclusive.

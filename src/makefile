@@ -119,7 +119,7 @@ include $(SRC_DIR)/platform/platform.mk
 # Lane invariant assertions (`make lane-check`). Separate from platform.mk so
 # that file stays a pure set of declarations.
 include $(SRC_DIR)/platform/platform_check.mk
-# The editor's per-owner fragments (docs/MAPED_IMPLEMENTATION.md): each owner
+# The editor's per-owner fragments (docs/archive/2026-10/MAPED_IMPLEMENTATION.md): each owner
 # adds targets in src/maped/<owner>.mk, never here. Included this early, so a
 # fragment's RULE lines must not name $(OBJ_DIR) or other variables defined
 # below (they expand empty at read time); recipes may use anything. Sources a
@@ -175,7 +175,7 @@ endif
 # stages and TORIRS_CS2_PROFILE (src/cs2vm2/cs2vm2_profiling.h). Off by
 # default, where every one of them is an empty inline and the perf report says
 # "not compiled in". It changes CFLAGS for every unit, so it owns its object
-# directory suffix. docs/PERF_HARNESS.md "Build knobs".
+# directory suffix. docs/archive/2026-08/PERF_HARNESS.md "Build knobs".
 CS2VM2_PROFILING ?= 0
 CS2VM2_PROFILING_SUFFIX =
 ifeq ($(CS2VM2_PROFILING),1)
@@ -188,7 +188,7 @@ endif
 # for any of them (in the browser each read is a call to performance.now()).
 # The one-line default: set it to 1 here to measure every build. It changes
 # CFLAGS for every unit, so it owns its object directory suffix.
-# docs/PERF_HARNESS.md "Build knobs".
+# docs/archive/2026-08/PERF_HARNESS.md "Build knobs".
 TASK_PROFILING ?= 0
 TASK_PROFILING_SUFFIX =
 ifeq ($(TASK_PROFILING),1)
@@ -308,7 +308,7 @@ $(shell echo $(PLATFORM) > $(OBJ_DIR_STAMP))
 endif
 
 # What OPT=1 adds beyond -O3. These were not in this makefile: the XP profiling
-# build that produced docs/winxp_profiles/analysis.md carried them on the
+# build that produced docs/archive/2026-08/winxp_profiles/analysis.md carried them on the
 # command line, so the numbers on record describe flags no `make OPT=1` could
 # reproduce. Both belong in the release configuration itself.
 #
@@ -3718,7 +3718,7 @@ test-renderer-launch: $(OBJ_DIR)
 # frame-locked pay and the refund), the fps window and the idle timer. A
 # wrong accumulator runs the world faster or slower than the clock and says
 # nothing.
-# The game clock (docs/GAME_CLOCK.md): each source, speed moving WALL only, a
+# The game clock (docs/archive/2026-12/GAME_CLOCK.md): each source, speed moving WALL only, a
 # continuous switch of source or speed, the hold, k and the world's rules.
 .PHONY: test-game-clock
 test-game-clock: $(OBJ_DIR)
@@ -4314,7 +4314,7 @@ test-cs2-vm-pool: $(OBJ_DIR)
 		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_vm_pool_test
 
-# The CS2 load-time jit, VM side (docs/CS2_JIT.md section 6): the VM alone,
+# The CS2 load-time jit, VM side (docs/archive/2026-11/CS2_JIT.md section 6): the VM alone,
 # as test-cs2-vm-pool links it, plus the script and jit sources. Every case
 # runs a script twice, without and with an overlay, and compares all a run
 # shows. test-cs2-jit runs the four; test-cs2-jit-blob is the one to run
@@ -4355,7 +4355,7 @@ test-cs2-jit-strings: $(OBJ_DIR) $(ASAN_DYLD_SHIM)
 		|| (grep -E "FAIL|Assert|assert" $(OBJ_DIR)/cs2_jit_strings_test.log | head -40; tail -3 $(OBJ_DIR)/cs2_jit_strings_test.log; exit 1)
 	@tail -1 $(OBJ_DIR)/cs2_jit_strings_test.log
 
-# The CS2 jit's platform cache, host and platform side (docs/CS2_JIT.md
+# The CS2 jit's platform cache, host and platform side (docs/archive/2026-11/CS2_JIT.md
 # section 6). test-cs2-jit-cache: the pack state machine with in-memory packs,
 # no IO. test-platform-derived-io: the desktop executor's derived records on
 # a scratch directory under $(OBJ_DIR). test-cs2-jit-pack-tasks: both pack
@@ -4808,7 +4808,7 @@ $(OBJ_DIR)/lua_unity.o: $(SRC_DIR)/plugin/lua_unity.c | $(OBJ_DIR)
 $(OBJ_DIR)/torirs_plugin_lua.o: $(SRC_DIR)/plugin/torirs_plugin_lua.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -I$(LUA_DIR) -c $(SRC_DIR)/plugin/torirs_plugin_lua.c -o $@
 
-# The quest driver (docs/ARCHITECT.md): six test-only TUs that include BOTH
+# The quest driver (docs/archive/2026-09/ARCHITECT.md): six test-only TUs that include BOTH
 # app.h and lua.h. They are the deliberate exception to the comment above --
 # a driver verb is "ask the client something and tell Lua" and splitting each
 # one across a vtable would buy nothing but a second place to get it wrong.
@@ -5557,7 +5557,7 @@ test-game-events: $(OBJ_DIR) game/rs_game_events.c game/test/rs_game_events_test
 # Engine-agnostic by construction: libc plus rsprot's buffer and nothing else, so
 # it links into the standalone ToriRSServer server without dragging in SDL, the task
 # queue or the client's UI tree. Every target here links only the subsystem's
-# own sources. See docs/serverscript.md.
+# own sources. See docs/archive/2026-07/serverscript.md.
 #
 # The generated tables (ss_opcode.h, ss_trigger.h, ss_meta.gen.h) are checked
 # in. Regenerate them from the reference server with:
@@ -6534,7 +6534,7 @@ test-web-script-panel:
 	@if command -v node >/dev/null 2>&1; then node web/test/script_panel_wire_test.mjs; \
 	else echo "test-web-script-panel: SKIPPED: no node on PATH (the test is a Node script)"; fi
 
-# The CS2 jit pack in the browser (docs/CS2_JIT.md 4.6): the web IO
+# The CS2 jit pack in the browser (docs/archive/2026-11/CS2_JIT.md 4.6): the web IO
 # executor's DERIVED_READ / _WRITE kinds against a stub heap, and the derived
 # IndexedDB database and the host's readDerived / writeDerived against a fake
 # IndexedDB. Node only; part of test-web-channel.
@@ -7123,7 +7123,7 @@ check-telemetry:
 		&& echo "check-telemetry: PASS (one telemetry module, every source documented)" \
 		|| (python3 $(REPO_ROOT)/tools/telemetry_audit.py . && echo "check-telemetry: FAIL" && exit 1)
 
-# check-game-clock: no game logic reads the wall clock (docs/GAME_CLOCK.md):
+# check-game-clock: no game logic reads the wall clock (docs/archive/2026-12/GAME_CLOCK.md):
 # every PlatformWindow_Ticks64 read outside the clock, platform/, perf/,
 # telemetry/, main/main_pacing.c and tests says why it is not game time.
 .PHONY: check-game-clock
@@ -8059,7 +8059,7 @@ test-ui-slots: $(OBJ_DIR) $(OBJS)
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/rs_ui_slots_test $(DAT1_CACHE)
 
-# quest-driver events-core gate (docs/QUEST_DRIVER_PLAN.md 5.1): the drive
+# quest-driver events-core gate (docs/archive/2026-09/QUEST_DRIVER_PLAN.md 5.1): the drive
 # event ring's stamp order, a stale-cursor wraparound refusal, and the
 # chat_opened/slot_mounted stamps against a real dat1 cache.
 test-drive-event-ring: $(OBJ_DIR) $(OBJS)
@@ -8105,7 +8105,7 @@ test-revconfig: $(OBJ_DIR)
 
 # Standalone TCP mock server for the OSRS rev-230 protocol: login handshake,
 # on-login burst, and a 600 ms game tick driving movement, npcs, inventory and
-# equipment. Run: src/build/torirsserver [port]. See docs/osrs230_mockserver.md.
+# equipment. Run: src/build/torirsserver [port]. See docs/archive/2026-07/osrs230_mockserver.md.
 #
 # Everything but main(). Split out so the same server can be linked into a host
 # that has its own entry point â the in-process build (test-torirsserver-embed) is
@@ -8116,7 +8116,7 @@ test-revconfig: $(OBJ_DIR)
 # a duplicate symbol. The appearance encoder needs jbase37: a player's name goes
 # on the wire base-37 packed. MESSAGE_PRIVATE needs the chat Huffman in *both*
 # directions: the client's outbound builder packs it, so the server unpacks to
-# read the message and packs again to relay it (docs/FRIENDS_PRIVATE_CHAT.md
+# read the message and packs again to relay it (docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md
 # Â§3.4 â a plaintext override on the inbound side was rejected because it would
 # make the two halves of net_out.c/torirsserver disagree).
 # `torirs_server_host.c` sits here rather than in TORIRSSERVER_CORE_SRCS because
@@ -8181,7 +8181,7 @@ SCRIPTRUN_SHADOW_SRCS = scriptrun/scriptrun_model.c scriptrun/scriptrun_shadow.c
 #   src/build/js5_server --cache cache.osrs239 --revision 239
 #   tools/js5_probe.py --host 127.0.0.1 --rev 239 --archive 255 --group 255
 #
-# See docs/RSPROT_OSRS239_PORT.md.
+# See docs/archive/2026-08/RSPROT_OSRS239_PORT.md.
 # The two ws_ units are what lets a browser reach this server at all: an
 # emscripten client's connect() is a WebSocket, so the reactor sniffs the first
 # byte and speaks either raw JS5 or RFC 6455 on the same port.
@@ -8624,7 +8624,7 @@ TORIRSSERVER_TREE_REVCONFIG ?= $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/pack
 # where a world's script pack goes: its pack revconfig's `[sources] scripts`
 # says (WORLD_SCRIPTS_DIR, below).
 #
-# `pack/` is the one symbol file per namespace (docs/CONTENT_PACK_PLAN.md Â§3).
+# `pack/` is the one symbol file per namespace (docs/archive/2026-07/CONTENT_PACK_PLAN.md Â§3).
 # `names/` is the layer it replaced and may not exist; sscompile skips a missing
 # --pack directory with a warning rather than failing, so both layouts build.
 # This cross-boundary gate exists because ::crystal_set once failed on both
@@ -8633,7 +8633,7 @@ TORIRSSERVER_TREE_REVCONFIG ?= $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/pack
 # neither a server-only script rebuild nor a client-cache bake can ship half a
 # fix. The cache-independent command is ::~crystal_set; the server must remove
 # that marker before both debugproc and built-in dispatch. Full incident:
-# docs/CRYSTAL_SET_COMMAND.md.
+# docs/archive/2026-08/CRYSTAL_SET_COMMAND.md.
 check-crystal-set-contract:
 	@python3 $(REPO_ROOT)/tools/check_crystal_set_contract.py --self-test \
 		--content $(TORIRSSERVER_CONTENT_DIR)
@@ -8657,7 +8657,7 @@ check-wintertodt-rewards:
 # These three answered questions that are now closed: the Agility courses were
 # reconciled against their wiki lap totals, the Wintertodt reward table against
 # its published coefficients, and the ::~crystal_set client/server contract
-# after the incident in docs/CRYSTAL_SET_COMMAND.md. Each re-derives the same
+# after the incident in docs/archive/2026-08/CRYSTAL_SET_COMMAND.md. Each re-derives the same
 # verdict from content that no longer moves, so hanging them off
 # torirsserver-scripts meant every launch that touched a script re-proved three
 # settled facts. They run here, in test-content, and on demand:
@@ -8927,7 +8927,7 @@ check-loc-var-carriers:
 # `dropversion` tables must bind each npc to its own rather than to the first
 # one written. Reads the hand-kept wiki_*.rs2 tables (first written by
 # tools/wiki_droptable.py), and tests that tool's grouping. Hermetic and sub-second; see
-# docs/NPC_WIKI_DROPTABLES_PLAN.md Â§9.
+# docs/archive/2026-08/NPC_WIKI_DROPTABLES_PLAN.md Â§9.
 test-droptable-versions:
 	@cd $(REPO_ROOT) && python3 tools/test_droptable_versions.py
 
@@ -9721,7 +9721,7 @@ test-server-clean: torirsserver-scripts torirsserver-servpack
 	fi
 	@echo "test-server-clean: configs/, pack/ and clientscripts/ untouched"
 
-# The port's name-resolution gate (docs/LOSTCITY_PORT_TRIAGE.md Â§9 step 2).
+# The port's name-resolution gate (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md Â§9 step 2).
 #
 # Two bars the compilers and the validator cannot state:
 #

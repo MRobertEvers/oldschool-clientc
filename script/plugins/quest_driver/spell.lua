@@ -443,7 +443,7 @@ function QD.player.cast(spell, npc_symbol, ticks, attack_op, opts)
         return "refused", QD.player._death_text(QD._death)
     end
     -- The shared binary is rebuilt only by a closer; this file is read live
-    -- by every client that starts (docs/QUEST_SUITE_KIT.md working rules).
+    -- by every client that starts (docs/archive/2026-09/QUEST_SUITE_KIT.md working rules).
     if api_drive.spell_arm == nil then
         return "unsupported", label .. ": this binary predates api_drive.spell_arm"
             .. " (torirs_plugin_drive_pointer.c) -- rebuild it; no cast was attempted"

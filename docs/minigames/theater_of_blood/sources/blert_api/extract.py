@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Distil blert per-tick event streams into the measurement tables cited by
-docs/TOB_RESEARCH.md.
+docs/archive/2026-08/TOB_RESEARCH.md.
 
 Input:  a directory of raw streams named <uuid>_<stage>.json, as produced by
         harvest3.py (GET /api/v1/raids/tob/{uuid}/events?stage=N).

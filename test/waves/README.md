@@ -6,7 +6,7 @@ whole run is `<game>_full`), returning a table. The shape is a quest test's
 exactly -- `{ id, fixture, setup = {cheats}, run = function(t) ... end }` or a
 relay's `legs = {...}` (`test/quests/README.md`, `docs/QUEST_AUTHORING.md`) --
 because a wave test IS a quest-driver test with a tick ledger
-(`docs/WAVES_ORCHESTRATOR.md` section 6). The verbs are the driver's
+(`docs/archive/2026-10/WAVES_ORCHESTRATOR.md` section 6). The verbs are the driver's
 (`tools/quest_gate/verb_list.py`); the fight verbs are `t.prayer.*`,
 `t.ticklog.*`, `t.tick`, `t.npc.state / state_text / await_anim / await_face`,
 `t.world.spotanims / projectiles / hazard_at`, `t.player.step_tick` and the fast

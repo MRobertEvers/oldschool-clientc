@@ -232,7 +232,7 @@ enum ToriRSChromeFontSlot
     TORIRS_CHROME_FONT_BODY = 2,
     /*
      * The UI faces (2026-11-09): vendored outline fonts, not the game's
-     * bitmaps (src/engine/fonts/vendor/; docs/CHROME_SCALE.md "The UI
+     * bitmaps (src/engine/fonts/vendor/; docs/archive/2026-11/CHROME_SCALE.md "The UI
      * faces"). They have no baked tier: the drawer rasterises them at every
      * scale, whole ones included (torirs_chrome_bake.c), and their metrics
      * are arithmetic over src/ui/uitree_ui_font_metrics.h. Appended, so the

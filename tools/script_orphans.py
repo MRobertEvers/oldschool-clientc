@@ -10,7 +10,7 @@ This is the one silent-loss class `sscompile` cannot catch on its own, because a
 caller may live in any file and "declared but uncalled" is legal for a library
 proc. The other three are closed in the compiler:
 
-  duplicate script name       -> hard error (see docs/SCRIPT_NAME_COLLISIONS.md)
+  duplicate script name       -> hard error (see docs/archive/2026-08/SCRIPT_NAME_COLLISIONS.md)
   subject of the wrong kind   -> hard error, same file
   stacked headers over a body -> aliased, `alias_script` in ssc_compile.c
 

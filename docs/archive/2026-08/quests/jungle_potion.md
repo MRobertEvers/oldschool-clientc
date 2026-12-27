@@ -168,7 +168,7 @@ player queue with no receipt, incomplete cache-loc use, and an old queue entry
 whose “no gaps found” conclusion was based on route shape rather than behavior.
 
 The latest native implementation-path commit is `769a5d3` from 2026-08-12.
-`docs/QUESTHELPER_CONTENT_PORT_QUEUE.md` still labels this exact tree
+`docs/archive/2026-08/QUESTHELPER_CONTENT_PORT_QUEUE.md` still labels this exact tree
 “audited-ok” and says all 12 journal states and rewards match. That conclusion
 is contradicted by the current sources and pinned contract: at minimum it
 misses the harvest roll, cave-wall depletion, random herb-sale price, explicit

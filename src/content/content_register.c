@@ -94,7 +94,7 @@ static const struct ContentNamespace k_defaults[] = {
      *
      * The server's own `.dbtable`/`.dbrow` text is parsed by `torirs_server_db.c`
      * and never goes near the cache: `coord_pair_table` (259) and
-     * `combat_style_table` (260) exist only there. (docs/CONTENT_ARCHITECTURE.md
+     * `combat_style_table` (260) exist only there. (docs/archive/2026-07/CONTENT_ARCHITECTURE.md
      * §8.2(c): an allocator and this register once disagreed about these two
      * tables in silence.)
      */
@@ -127,7 +127,7 @@ static const struct ContentNamespace k_defaults[] = {
     { "struct",                CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
     /* One namespace, two destinations: server RS2 compiles to the engine's own
      * bytecode pack and never enters the cache; client CS2 goes into the script
-     * asset table and does. See docs/CONTENT_PACK_PLAN.md §6.2. */
+     * asset table and does. See docs/archive/2026-07/CONTENT_PACK_PLAN.md §6.2. */
     { "12_clientscripts",      CONTENT_NAMES_AUTHORED, 0,  -1,  12 },
     /* The wire fixes this one — UPDATE_STAT carries the index. */
     { "stat",                  CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },

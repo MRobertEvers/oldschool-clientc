@@ -758,7 +758,7 @@ Pet-incubator scenery (relevant if pets are in scope): 28336, 28359 (`Take-Egg`,
 - **All summoning content is present**: 84 pouch objs, 114+ scroll objs, ~120 familiar NPCs, 6 interfaces, models, seqs, spotanims.
 - Existing 3draster tooling (`find_named`, `find_anims`, `dump_stats`, `port_npc`, `cs2`, `audioprobe`) **already reads this cache** when pointed at it with `--rev 643`, but **four decoders are wrong at 530** (frame, sequence, component, obj). Two of those (frame, obj) are fixed by adding a `rev_dat2_rs530.c` profile; two need genuinely new codec versions.
 - `cachepack` **cannot** unpack it (OldSchool config-group layout only).
-- Existing docs explicitly exclude Summoning: `docs/PORTING_GUIDE.md:35` ("skip bots/holiday/Summoning/RS2-only") and `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65` ("Summoning is not in OSRS"). This port reverses both.
+- Existing docs explicitly exclude Summoning: `docs/archive/2026-08/PORTING_GUIDE.md:35` ("skip bots/holiday/Summoning/RS2-only") and `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65` ("Summoning is not in OSRS"). This port reverses both.
 
 ---
 
@@ -961,7 +961,7 @@ All ids below are **rev-530 ids** and collide with unrelated osrs239 records —
 12. **Sprites are unreachable by name.** No summoning sprite name hash matched; the tab icon / orb art can only be found by decoding components (blocked on risk 2) or by brute-forcing the hash space. GUESS.
 13. **Loc records at 530 are entirely unverified.** No tool dumps them (`find_named --type loc` returns nothing) and `dump_stats` covers only npc/obj. The summoning obelisk *loc* (as opposed to obj 14657) has not been located.
 14. **`ToriRS_Features_ForCache` maps rs2 → LostCity features** (`features.c:188-194`). Anything booting a 530 cache to compare behaviour gets 2004 pathing unless the manifest overrides `[features:boot] era=`.
-15. **Documented policy conflict.** `docs/PORTING_GUIDE.md:35` and `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65` both instruct agents to skip Summoning. Any loop-driven agent reading those files will refuse or de-prioritise this work until they are amended.
+15. **Documented policy conflict.** `docs/archive/2026-08/PORTING_GUIDE.md:35` and `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65` both instruct agents to skip Summoning. Any loop-driven agent reading those files will refuse or de-prioritise this work until they are amended.
 16. **`OSRS-Content/osrs-content/port/` is NOT a ported-content home** — it holds `names.map`, `configs.map`, `constants.map`, `vars.map`, `name_diff.signed`, i.e. cross-revision *mapping* tables. The "distinct folder clearly marked as ported" the goal asks for does not exist yet and has no precedent in this tree.
 
 Scratch artifacts (read-only inspection, outside both repos): `/private/tmp/claude-501/-Users-matthewevers-Documents-git-repos-3draster/24607df3-1c87-44c1-b268-71a42635e4ab/scratchpad/` — `rt530.py` (dat2 reference-table reader), `fl530.py` (filelist splitter), `npc530.csv`, `obj530.csv`, `obj_pouch.txt`.
@@ -1269,10 +1269,10 @@ All paths repo-relative to `/Users/matthewevers/Documents/git_repos/3draster`.
 
 **Summoning is on three explicit skip lists in this repo.** This task reverses a documented decision, so the plan must say so out loud:
 
-- `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65` — `| content/global/skill/summoning/**, Wolf Whistle | Summoning is not in OSRS |`
-- `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:68` — `| Evil Turnip / summoning-linked patches | Summoning ecosystem |`
-- `docs/SKILLS_CONTENT_PORT_QUEUE.md:101` — `| Summoning / Fist of Guthix / RS2-only | not in OSRS |`
-- `docs/PORTING_GUIDE.md:683` — §4.5 step 3 tells the agent loop to skip it.
+- `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65` — `| content/global/skill/summoning/**, Wolf Whistle | Summoning is not in OSRS |`
+- `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:68` — `| Evil Turnip / summoning-linked patches | Summoning ecosystem |`
+- `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:101` — `| Summoning / Fist of Guthix / RS2-only | not in OSRS |`
+- `docs/archive/2026-08/PORTING_GUIDE.md:683` — §4.5 step 3 tells the agent loop to skip it.
 
 Grep for `summon` across `src/`, `tools/`, `OSRS-Content/` returns **zero** implementation hits — only quest-script "summon an npc" uses (`aa_summon_guards`, `summonedimp`) and boss anim names. **ABSENT: no summoning skill, stat, pouch, familiar, obelisk, or interface anywhere in the tree.**
 
@@ -1325,7 +1325,7 @@ The 15 declared blocks: `varp`(90), `varbit`(95), `stat`(103), `param`(142), `hi
 
 ### "Server band"
 
-The **server band** is a per-record binary field block written by `cachepack pack` into `<src>/server/pack` — a dat2 with no reference table, one archive per record keyed `(config kind, record id)`, each archive carrying `'S' 'P' version kind crc32(payload)` (`docs/CONTENT_PACK_PLAN.md:574-587`).
+The **server band** is a per-record binary field block written by `cachepack pack` into `<src>/server/pack` — a dat2 with no reference table, one archive per record keyed `(config kind, record id)`, each archive carrying `'S' 'P' version kind crc32(payload)` (`docs/archive/2026-07/CONTENT_PACK_PLAN.md:574-587`).
 
 It carries *"the half of each record no client opcode can express"* (`content.ini:61-64`), declared by `fields/<type>.ini`. Example — `fields/loc.ini`:
 
@@ -1357,7 +1357,7 @@ ref    = loc
 | `framemaps/` | 11M | 2,674 `.base` | anim rigs | `cachepack unpack` | **Yes** — familiar rigs (rev-530 framemaps; see codec note §7) |
 | `interfaces/` | 9.4M | 968 pairs (`.if` + `.compack`) | `[com_<name>]` blocks, `if3=yes`, `type=`, `onload=i:2544,…`; `.compack` = `child=name` | `cachepack unpack` | **Yes** — summoning tab + creation/BoB/familiar panels |
 | `jingles/` | 2.3M | 315 `.jmid` | Jagex MIDI container | `cachepack unpack` | Only for a level-up jingle (already exists generically) |
-| `maps/` | 461M | 11,734 (`.jm2`, `.jl2`, `.filepack`, `.extra<N>.bin`) | `==== MAP ====` / `==== LOC ====` (cache) — README says NPC/OBJ too but spawns actually live in `.spawn` (see below) | `cachepack unpack` (first two sections only) | **Yes** — obelisk loc placements, Taverley/Pisc training-area edits. ⚠ `map` is `CP_ASSET_ENCRYPTED`; authoring maps means owning `xteas.json` (`docs/CONTENT_PACK_PLAN.md:754`) |
+| `maps/` | 461M | 11,734 (`.jm2`, `.jl2`, `.filepack`, `.extra<N>.bin`) | `==== MAP ====` / `==== LOC ====` (cache) — README says NPC/OBJ too but spawns actually live in `.spawn` (see below) | `cachepack unpack` (first two sections only) | **Yes** — obelisk loc placements, Taverley/Pisc training-area edits. ⚠ `map` is `CP_ASSET_ENCRYPTED`; authoring maps means owning `xteas.json` (`docs/archive/2026-07/CONTENT_PACK_PLAN.md:754`) |
 | `models/` | 327M | 8,199 loose + `idk/ loc/ npc/ obj/ spot/` subdirs, 61,615 total `.model` | cache-native OSRS v2/v3; named after the config that references them | `cachepack unpack` | **Yes, heavily** — every familiar, every pouch/scroll icon, obelisk |
 | `npc_combat/` | 64M | 16,292 `.combat` in a-z/0-5 shards | `key = value  // layer note`, `source = generated\|authored` | `tools/gen_npc_combat.py --write`; **the server does not read it** — it compiles to `scripts/npc/osrs243/npc_anims.generated.npc` (`tools/gen_npc_combat.py:23`) | **Yes** — one `.combat` per new familiar npc |
 | `pack/` | 3.4M | 39 files | see §5/§7 | mixed: cachepack, `ss_allocate.py`, humans | **Yes** — new `.client`/`.server` pairs, `.alloc` lines, `category.pack` names |
@@ -1567,7 +1567,7 @@ Output goes to `pack/<ns>.alloc`, **never** to `configs/osrs243/all.<ns>.compack
 SERVER_NAMESPACES = ('enum', 'struct', 'dbtable', 'dbrow', 'param', 'mesanim', 'inv', 'varp')
 ```
 
-**⚠ `npc`, `obj`, `loc`, `seq`, `spotanim`, `varbit`, `3_interfaces`, `7_models`, `8_sprites` are NOT swept.** There is **no allocator** for them. `docs/CONTENT_PACK_PLAN.md:447-452` §4.2 describes the intended path ("just a declared base per namespace … Allocate upward from it with `lc_pack_alloc`") but that is plan text, not shipped code for these namespaces.
+**⚠ `npc`, `obj`, `loc`, `seq`, `spotanim`, `varbit`, `3_interfaces`, `7_models`, `8_sprites` are NOT swept.** There is **no allocator** for them. `docs/archive/2026-07/CONTENT_PACK_PLAN.md:447-452` §4.2 describes the intended path ("just a declared base per namespace … Allocate upward from it with `lc_pack_alloc`") but that is plan text, not shipped code for these namespaces.
 
 ### The bases (`src/content/content_register.c:60-202`, column 5) vs. what the cache actually reaches
 
@@ -1635,7 +1635,7 @@ GUESS: `rs530` needs `FRAMEMAP_V3` (530 is exactly the threshold — verify whic
 
 ## RISKS / UNKNOWNS
 
-1. **Summoning is on three documented skip lists** (§0). The plan must explicitly override `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65,68`, `docs/SKILLS_CONTENT_PORT_QUEUE.md:101`, `docs/PORTING_GUIDE.md:683`, or those files' `--check` gates and the agent loops that read them will keep fighting it.
+1. **Summoning is on three documented skip lists** (§0). The plan must explicitly override `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65,68`, `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:101`, `docs/archive/2026-08/PORTING_GUIDE.md:683`, or those files' `--check` gates and the agent loops that read them will keep fighting it.
 
 2. **`stat` cannot be allocated.** `ids = protocol`, `TORIRSSERVER_STAT_COUNT = 23` in C, and the rev-239 client's own stat table has 23 entries. Summoning as skill 23 is not a content change. UNKNOWN: whether the rev-239 client tolerates an out-of-range `UPDATE_STAT` index, or whether Summoning must be faked on a varp + a client-side CS2 skill panel.
 
@@ -1871,7 +1871,7 @@ Model archive id 100000 > 65535: **safe**. Verified `header_size_for_archive` (`
 - **Configs**: the entity routing gate (`tools/cachepack/cp_pack.c:680-760`). A record reaches the client cache if: named in `pack/<ns>.client` **OR** already in the base cache **OR** `origin_rank == 0`. An **authored** (rank-1) record not in the base cache and not in `<ns>.client` falls to `!(origin_rank > 0 && !fields->records_client)` (`cp_pack.c:528`) → **excluded unless `fields/<type>.ini` says `records = client`**. Only npc, loc, enum, param, varp have membership files today; `obj`/`seq`/`spotanim`/`struct` have none.
 
 ### JS5
-`docs/JS5_SERVER.md` + `docs/JS5_INCREMENTAL_CACHE.md`: `js5_server` (`src/js5/`) opens whatever cache dir it is pointed at through rscache's read-only dat2 handle, validates every physical index/reference pair, and constructs `255/255`. New archives are served with **no extra wiring** — the client's sparse cache fills from the master index. The metadata-prime barrier runs **before `App_Init`**. So: bake to `cache.osrs239.baked`, point BOTH `js5_server --cache` and the world at it.
+`docs/archive/2026-08/JS5_SERVER.md` + `docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md`: `js5_server` (`src/js5/`) opens whatever cache dir it is pointed at through rscache's read-only dat2 handle, validates every physical index/reference pair, and constructs `255/255`. New archives are served with **no extra wiring** — the client's sparse cache fills from the master index. The metadata-prime barrier runs **before `App_Init`**. So: bake to `cache.osrs239.baked`, point BOTH `js5_server --cache` and the world at it.
 
 ---
 
@@ -1891,14 +1891,14 @@ models/torirs_extras/spirit_wolf.model
 
 ## 9. Governance finding
 
-`docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65` — the existing 2009scape→OSRS-Content port queue **explicitly skip-lists Summoning**:
+`docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65` — the existing 2009scape→OSRS-Content port queue **explicitly skip-lists Summoning**:
 ```
 | content/global/skill/summoning/**, Wolf Whistle | Summoning is not in OSRS |
 | Evil Turnip / summoning-linked patches          | Summoning ecosystem       |
 ```
 This task reverses a documented decision. The queue's methodology (§"Methodology (non-negotiable)") also states: *"No game-facing strings / ids / config constants in C"*, *"Resolve names through the pack — never copy 2009scape / rev-530 ids into osrs239 content"*, *"Interfaces: drive the rev-230 panel; do not invent IF1"*.
 
-Also relevant: `docs/PORTING_GUIDE.md` §1 (pipeline diagram, lines 47-64), §3.5 (`:485-495`, "new client-visible content"), §3.2 item 5 (*"cachepack does not look inside scripts at all"* — false for configs, true for `.rs2`).
+Also relevant: `docs/archive/2026-08/PORTING_GUIDE.md` §1 (pipeline diagram, lines 47-64), §3.5 (`:485-495`, "new client-visible content"), §3.2 item 5 (*"cachepack does not look inside scripts at all"* — false for configs, true for `.rs2`).
 
 ---
 
@@ -2143,7 +2143,7 @@ Name resolution: `ssc_compile.c:770-772` sets `base_hint = SSC_SYM_STAT` when th
 - `sscompile` has **no include/exclude flag** — `src/serverscript/ssc_main.c:50-72` accepts only `--src`, `--out`, `--pack`, `--constants`.
 - `collect_sources` (`ssc_compile.c:2866-2910`) recurses everything under `--src` taking every `*.rs2`; skips only names starting with `.`.
 - `walk_configs` (`torirs_server_content.c:2868-2890`) recurses everything under `scripts` by extension; skips only names starting with `.`.
-- So a new directory `OSRS-Content/osrs-content/server/scripts/ported_summoning/` is **picked up automatically with no opt-in**, and the only existing way to exclude it is a leading `.` in the directory name (a hack, and `docs/SKILLS_CONTENT_PORT_QUEUE.md:33-37` explicitly forbids `.skip`-style parking of content).
+- So a new directory `OSRS-Content/osrs-content/server/scripts/ported_summoning/` is **picked up automatically with no opt-in**, and the only existing way to exclude it is a leading `.` in the directory name (a hack, and `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:33-37` explicitly forbids `.skip`-style parking of content).
 
 GUESS: the three plausible flag designs are (a) a new `content.ini` key + a directory filter shared by `collect_sources` and `walk_configs` (touches two walkers in two binaries), (b) a varbit/varp guard at the top of every ported script + a `stat.pack` entry that is always present (cheap, but Summoning still appears in the skills tab), (c) an env var read at `ToriRSServer_BootLoad` gating a directory. None of these exist today.
 
@@ -2168,9 +2168,9 @@ GUESS: the three plausible flag designs are (a) a new `content.ini` key + a dire
 2. **`pack/stat.pack` is already inconsistent with the cache** (no `23=sailing`). Whether that gap is deliberate is not documented anywhere I found. Fixing it is a prerequisite and may itself break `[advancestat]`/skill-guide assumptions.
 3. **`TORIRSSERVER_STAT_COUNT` widening touches 50 sites**, including a `uint32_t` bitmask (`stat_dirty`, safe to 32) and stack VLAs (`int saved_level[TORIRSSERVER_STAT_COUNT]` x6 in `torirs_server_world.c` selftests). Also silently expands `stat_total` for every existing script.
 4. **No content feature-flag mechanism exists.** Building one means editing two independent tree walkers (`ssc_compile.c:collect_sources`, `torirs_server_content.c:walk_configs`) plus, probably, `content.ini` and `content_register.c`. There is currently no way for the client cache half to be flagged at all — a baked cache either has the Summoning enum rows or it doesn't.
-5. **Standing policy says no.** `docs/PORTING_GUIDE.md:35,683` and `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65,68` explicitly exclude Summoning; `docs/SKILLS_CONTENT_PORT_QUEUE.md:101` lists it as "not in OSRS". These must be amended or the port contradicts the repo's own port rules.
+5. **Standing policy says no.** `docs/archive/2026-08/PORTING_GUIDE.md:35,683` and `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65,68` explicitly exclude Summoning; `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:101` lists it as "not in OSRS". These must be amended or the port contradicts the repo's own port rules.
 6. **`[advancestat,summoning]` resolves unhinted** (`ssc_compile.c:2286-2296`). Safe today, becomes a silent mis-resolution the moment a Summoning obj/loc/npc named exactly `summoning` is imported.
-7. **CS2 recompile risk.** `script_1010.cs2` etc. carry literal `24`. This tree has an open CS2 round-trip failure list (`docs/CS2_REV239_ROUNDTRIP_FAILURES.tsv`, `CS2_REV239_ROUNDTRIP_QUEUE.md`) — UNKNOWN whether these specific scripts round-trip; if they don't, they can't be edited safely.
+7. **CS2 recompile risk.** `script_1010.cs2` etc. carry literal `24`. This tree has an open CS2 round-trip failure list (`docs/archive/2026-08/CS2_REV239_ROUNDTRIP_FAILURES.tsv`, `CS2_REV239_ROUNDTRIP_QUEUE.md`) — UNKNOWN whether these specific scripts round-trip; if they don't, they can't be edited safely.
 8. **Level-up UI and jingle are ABSENT for every existing skill** (interface 233 never mounted, `MIDI_JINGLE` 2064 unimplemented). Summoning would inherit that gap, not create it — but "the level-up card doesn't show" will be reported as a Summoning bug.
 9. **Summoning points are not a stat.** In RS2 they are a separate resource (varbit) with its own orb/HUD. Nothing in this recon covers where that would live; there is no per-player scalar slot for it outside varps (`TORIRSSERVER_VARP_COUNT` is already a boot-time hard check at `torirs_server_content.c:3191-3210`).
 10. **Working tree is live.** `src/torirsserver/torirs_server_world.c` and `torirs_server.h` shifted ~175 lines during this session (concurrent edits). Line numbers above are as-read; re-verify before patching.
@@ -2206,7 +2206,7 @@ cs2 codec / cs2 infer-arity
 
 ### Round-trip status — two different numbers, and the second one is the one that matters
 
-**(a) Fresh decompile→compile from the cache: 100%.** `docs/CS2_REV239_ROUNDTRIP_FAILURES.tsv` (3 lines total):
+**(a) Fresh decompile→compile from the cache: 100%.** `docs/archive/2026-08/CS2_REV239_ROUNDTRIP_FAILURES.tsv` (3 lines total):
 ```
 # round-trip: 9724/9725 decompiled, 9724 compiled, 9724 same-length, 9724 exact
 0  decompile  absent_cache_entry  script 0 is not in this cache
@@ -2355,7 +2355,7 @@ Hook-list ceilings are fine: `RS_CS2_HOST_TRANSMIT_TRIGGER_MAX 32` (`rs_cs2_host
 
 ## 4. The skill guide
 
-**Interface 214 = `skill_guide` (legacy), interface 860 = `skill_guide_v2` (the live one)** — `pack/3_interfaces.pack:215`, `:861`. 860 draws none of itself; everything is built by clientscript **1902** → `1903` → `1904` (`~script1911`, `if_callonresize`). Fully documented in **`docs/skill_guide.md`** (a case file) and **`docs/archive/2026-08/skill_guide_server_reqs.md`**.
+**Interface 214 = `skill_guide` (legacy), interface 860 = `skill_guide_v2` (the live one)** — `pack/3_interfaces.pack:215`, `:861`. 860 draws none of itself; everything is built by clientscript **1902** → `1903` → `1904` (`~script1911`, `if_callonresize`). Fully documented in **`docs/archive/2026-08/skill_guide.md`** (a case file) and **`docs/archive/2026-08/skill_guide_server_reqs.md`**.
 
 Server side already exists and is complete for 24 skills:
 - `OSRS-Content/osrs-content/scripts/interface_skill_guide/osrs243/skill_guide.rs2` — 24 `if_setevents(stats:<skill>, 0, 0, ^if_event_op2)` + 24 `[if_button2,stats:<skill>]` handlers + `[proc,skill_guide_open]` (`if_opensub` then `runclientscript*`, order load-bearing)
@@ -2370,7 +2370,7 @@ Server side already exists and is complete for 24 skills:
 
 Script 1904 reads them as `db_find(868352, %varcint1172, 0)` = `(212<<12)|(0<<4)`; `db_find_filter(868368,…)` = column 1; `db_getfield(…, 868384/868400, 0)` = columns 2/3. **Both `.skill` columns are keyed by the `enum_681` slot, not the stat id** (`skill_guide.constant` says so explicitly).
 
-### `docs/DBTABLES.md` and `EXCEPTIONS.md` H1 are STALE — dbrow/dbtable ARE packable
+### `docs/archive/2026-08/DBTABLES.md` and `EXCEPTIONS.md` H1 are STALE — dbrow/dbtable ARE packable
 
 `3rd/rscache/EXCEPTIONS.md:1902` H1 says "unpack-only", and `OSRS-Content/README.md` repeats it. The big comment at `3rd/rscache/tools/cachepack/config/cp_db.c:303-325` also still says "Both packers refuse". **The code disagrees:** `cp_pack_dbrow` (`cp_db.c:536`) and `cp_pack_dbtable` (`:579`) are wired in `cp_types.c:97-104`, call the validated `RSCache_Dat2ConfigDbRowEncode` / `…DbTableEncode`, and `parse_columns` (`:382`) reads the modern `columndef=`/`values=` spelling with `cp_unescape` + `split_escaped` — the comma-in-string problem the old comment cites was fixed.
 
@@ -2457,11 +2457,11 @@ Client C changes needed: **one line** (#14 is server-side; `RS_PLAYER_STATS_SKIL
 1. **The tree's `.cs2` sources are stale — 95 of 9368 do not compile back today**, including `script_1904.cs2` (the skill-guide layout builder, `unknown command '_1703'`). Fresh decompiles round-trip exactly, so a `cachepack unpack --assets=scripts` refresh is the fix — but that refresh **will overwrite the hand-authored comments in `script_73.cs2` and `script_7304.cs2`** and trip `check_crystal_set_contract.py` if the new decompile spells the aliases differently. Re-apply those comments or unpack selectively.
 2. **A failed CS2 compile at bake time is near-silent.** `cachepack` prints one stderr line and ships the base cache's bytes. Always run the standalone `cs2 compile` gate (step 2 above) and check `compiled N, failed 0`.
 3. **The RuneStar names dir is a hard, undeclared dependency.** Without `CACHEPACK_CS2_NAMES`, `^iftype_graphic` and friends do not resolve and *every* edited script silently reverts to base bytes. `src/makefile:1675` hard-codes `$(HOME)/Documents/git_repos/cs2/…`; it exists on this machine and nowhere else guaranteed. `stat-names.tsv` there stops at 22 — harmless (`stat_24` is legal), but it means the tree's decompiled sources will spell the new skill `stat_24`, not `summoning`.
-4. **`docs/DBTABLES.md`, `3rd/rscache/EXCEPTIONS.md` H1 and `OSRS-Content/README.md` all still claim dbrow/dbtable are unpack-only.** They are not (verified 16711/16711 + 246/246 exact this session). Planning around the stale claim would wrongly rule out the skill guide.
+4. **`docs/archive/2026-08/DBTABLES.md`, `3rd/rscache/EXCEPTIONS.md` H1 and `OSRS-Content/README.md` all still claim dbrow/dbtable are unpack-only.** They are not (verified 16711/16711 + 246/246 exact this session). Planning around the stale claim would wrongly rule out the skill guide.
 5. **No `dbindex` regenerator exists.** Adding a dbrow means hand-editing `dbindex/dbindex_<table>.dbi` `[master]` + `[column_N]` lines, in "binary order" per the file's own header. Get the order wrong and `db_find` silently misses the row. This is the single most fragile step.
 6. **`pack/dbrow.alloc` has `server_base = 0`**, so `validate_id_bases` (`torirs_server_pack.c:553`) skips dbrow entirely and allocation runs off the high-water mark — the exact pattern `DBTABLES.md` §3 says a future cache bump will collide with.
 7. **`enum_681`'s `!= null` loop terminator** is what makes total-level/total-XP auto-extend. If key 25 is added with `default=-1` intact, 1007/1008/1320 pick it up for free — but a **gap** in the key sequence (e.g. adding 26 without 25) truncates the loop and silently drops every later skill from Total Level.
-8. **Layout is hand-authored, not computed.** 190×261 with 3×8 cells and zero slack. A 4th column (x=190) needs the sidebar container widened; a 9th row needs `[universe]` ≥291 and `[total]` moved. Neither is inside interface 320's control — the sidebar geometry comes from the gameframe (interface 161 / `toplevel_osrs_stretch`). **Unverified: whether the rev-239 sidebar will render a taller/wider 320 without clipping.** `docs/gameframe_layout_resize.md` is the place to look.
+8. **Layout is hand-authored, not computed.** 190×261 with 3×8 cells and zero slack. A 4th column (x=190) needs the sidebar container widened; a 9th row needs `[universe]` ≥291 and `[total]` moved. Neither is inside interface 320's control — the sidebar geometry comes from the gameframe (interface 161 / `toplevel_osrs_stretch`). **Unverified: whether the rev-239 sidebar will render a taller/wider 320 without clipping.** `docs/archive/2026-08/gameframe_layout_resize.md` is the place to look.
 9. **Sailing (stat 23) is already wired end to end in the cache but ABSENT from `pack/stat.pack` and from `TORIRSSERVER_STAT_COUNT`.** Deciding whether Summoning takes id 23 (displacing sailing) or 24 (coexisting) is a fork with consequences for the wire, saves (`torirs_server_save.c`), and every `enum_681` key. GUESS: 24 is right — the cache's own `enum_681`/`enum_108`/`enum_255` already spend 23 on sailing, and reusing it would make the client draw a boat icon for Summoning.
 10. **No content-level feature-flag mechanism exists.** `src/features/` is a *rendering-era* table (`ToriRS_FeatureTable`, keyed off cache lineage), not a content toggle. The only real precedent for gating a skill is the cache's own `script_8950` → `script_607` → `%varbit18166` chain. GUESS: reuse that shape with a new varbit; it is the one the client already honours in the tab, the totals, and the F2P total.
 11. **`--binary` is passed to the bake** (`src/makefile:1691`), which moves non-config tables as raw container bytes. `OSRS-Content/README.md` describes `--binary` as an unreadable byte-exact mode; unverified whether `--assets --binary` together change which writer wins for `12_clientscripts`. Worth confirming an edited script actually lands before building on top of it — diff `cache.osrs239.baked` against `cache.osrs239` for archive 12/393.
@@ -2538,14 +2538,14 @@ How a flag would reach each consumer:
 **(b) ToriRSServer server** — **the manifest does not reach it.** `torirs_server_boot.c:98` builds the server's *own* copy: `features = *ToriRS_Features_ForCache(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, TORIRSSERVER_CACHE_REVISION)`, then applies exactly one env override (`TORIRSSERVER_GROUND_CLICK_NEAREST`, `:104-113`) and calls `ToriRSServer_SceneSetFeatures(&features)` (`:114`). Even under `transport=embed` the bridge passes **only `rev_name`** (`src/platform/net_transport_embed.c:50-54, 98`). No `setenv` anywhere in `src/` propagates client config to the server (`grep setenv src/` → only test harnesses). **So a server-side flag needs its own channel: a `TORIRSSERVER_*` env var, or content-tree data.**
 
 **(c) ServerScript `.rs2`** — **no build-time exclusion exists.** `SSC_CompileDir` → `collect_sources` (`src/serverscript/ssc_compile.c:2867-2911`) walks `--src` recursively and compiles **everything**; `ssc_main.c` (`:1-17`) exposes `--src / --out / --pack / --constants` and nothing else. Available in-language gates: a `^constant` in `server/scripts/**/*.constant` (compile-time value, runtime test — flip = `make -C src torirsserver-scripts`), or a `%varp` (runtime, per player; grammar keys `transmit`/`scope`/`clientcode` at `torirs_server_content.c:2136-2143`).
-  ⚠️ The one *mechanical* exclusion that exists — a leading `.` on a directory, skipped identically by `ssc_compile.c:2883`, `torirs_server_content.c:2881`, and `cp_walk.c:58` — is **explicitly forbidden**: `docs/PORTING_GUIDE.md:1205-1213` "Do not ever skip / silence / park another lane… Forbidden: `*.rs2.skip`, `dirname.skip`, moving trees aside", enforced by `.cursor/rules/no-park-sibling-content.mdc`. Do not build the Summoning gate on it.
+  ⚠️ The one *mechanical* exclusion that exists — a leading `.` on a directory, skipped identically by `ssc_compile.c:2883`, `torirs_server_content.c:2881`, and `cp_walk.c:58` — is **explicitly forbidden**: `docs/archive/2026-08/PORTING_GUIDE.md:1205-1213` "Do not ever skip / silence / park another lane… Forbidden: `*.rs2.skip`, `dirname.skip`, moving trees aside", enforced by `.cursor/rules/no-park-sibling-content.mdc`. Do not build the Summoning gate on it.
 
 **(d) CS2 clientscripts** — CS2 lives *inside the cache* (`OSRS-Content/osrs-content/scripts/*.cs2`, 9,725 files, packed to idx 12). It cannot read a C-side flag at all. Its only inputs are varps/varbits (server-transmitted) and whether the interface/component exists in the loaded cache. **A CS2 gate is necessarily a varbit or a varp.**
 
 **(e) cachepack** — a real, already-working content gate, in two layers:
   - **Per-type**: `fields/<type>.ini` `records = client|server` → `CP_Fields.records_client` (`cp_fields.c:297`, default **0 via `memset` at `cp_fields.c:222`**). `record_is_client()` (`cp_pack.c:524-530`) = `!(origin_rank > 0 && !records_client)`. **A new record authored under `scripts/` therefore does NOT reach the client cache unless the type opts in.** Only `dbrow/dbtable/enum/param` state a value today (all `= server`); `obj`, `npc`, `loc` state none → default server → **new Summoning pouches/scrolls would be silently server-only**.
   - **Per-entity**: `pack/<ns>.client` / `pack/<ns>.server`, parsed by `3rd/rscache/tools/cachepack/cp_membership.c`, routed by `cp_pack.c:690-760`. Exists for exactly 5 namespaces today: `enum, loc, npc, param, varp` (`ls OSRS-Content/osrs-content/pack/`). **ABSENT for `obj`, `seq`, `spotanim`, `struct`, `inv`, `varbit`, models, sprites, interfaces.**
-  - cachepack CLI (`3rd/rscache/tools/cachepack/main.c:16-90`) has `--types a,b` (config types) but **no subtree/lane exclusion**. And `cachepack does not look inside scripts at all` (`docs/PORTING_GUIDE.md` §3.2 item 5).
+  - cachepack CLI (`3rd/rscache/tools/cachepack/main.c:16-90`) has `--types a,b` (config types) but **no subtree/lane exclusion**. And `cachepack does not look inside scripts at all` (`docs/archive/2026-08/PORTING_GUIDE.md` §3.2 item 5).
 
 ---
 
@@ -2634,7 +2634,7 @@ CS2 can only see a varp/varbit or the absence of an interface. Reuse the §6c va
 
 ### 6f. Policy conflict you must resolve first
 
-`docs/PORTING_GUIDE.md:683` and `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65` **explicitly list Summoning on the skip list** ("Summoning is not in OSRS", "Evil Turnip / summoning-linked patches — Summoning ecosystem"), and `docs/SKILLS_CONTENT_PORT_QUEUE.md:101` marks it "not in OSRS". This port reverses standing project policy; those three lines must be edited in the same change or a future agent will re-delete the lane citing them.
+`docs/archive/2026-08/PORTING_GUIDE.md:683` and `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65` **explicitly list Summoning on the skip list** ("Summoning is not in OSRS", "Evil Turnip / summoning-linked patches — Summoning ecosystem"), and `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:101` marks it "not in OSRS". This port reverses standing project policy; those three lines must be edited in the same change or a future agent will re-delete the lane citing them.
 
 ---
 
@@ -2646,7 +2646,7 @@ CS2 can only see a varp/varbit or the absence of an interface. Reuse the §6c va
 4. **No manifest→server channel.** `[features:boot]` cannot reach ToriRSServer even under `transport=embed` (`net_transport_embed.c:98` passes only `rev_name`). Any design assuming one flag file drives both halves is wrong today; it needs either a new env var or a content-tree-read gate.
 5. **`ToriRS_Features_ForCache` ignores revision** (`features.c:190`). A "summoning cache" cannot be auto-detected by lineage — the era system genuinely cannot express this, which is the strongest argument for *not* putting the flag there.
 6. **Script id churn.** `sscompile` assigns ids in sorted path order (`ssc_compile.c:2925-2927`); adding `server/scripts/ported_2009scape/` shifts every id after it. Harmless *within* one build (nothing outside `script.dat` references server script ids) — but any stored/logged id is invalidated. Unverified whether anything persists one.
-7. **rev-530 → rev-239 id space.** `docs/PORTING_GUIDE.md:35` — "Never copy rev-530 ids". Every 2009scape pouch/familiar/scroll/interface id is meaningless here; all 107 summoning files' numeric constants must be re-derived or newly allocated. Volume: `2009scape/Server/src/main/content/global/skill/summoning/` = 107 files, ~50 familiar NPC classes.
+7. **rev-530 → rev-239 id space.** `docs/archive/2026-08/PORTING_GUIDE.md:35` — "Never copy rev-530 ids". Every 2009scape pouch/familiar/scroll/interface id is meaningless here; all 107 summoning files' numeric constants must be re-derived or newly allocated. Volume: `2009scape/Server/src/main/content/global/skill/summoning/` = 107 files, ~50 familiar NPC classes.
 8. **ABSENT: models/sprites/interfaces have no membership gate.** `pack/7_models.pack`, `pack/8_sprites.pack`, `pack/3_interfaces.pack` are `ids = cache, names = cache`; there is no `.client`/`.server` split for asset namespaces. Transcoded rev-530 models can only be gated by *not putting them in the tree*, i.e. by which cache you bake — reinforcing §6b as the primary gate.
 9. **The dot-prefix skip is a trap.** All three walkers honour it (`ssc_compile.c:2883`, `torirs_server_content.c:2881`, `cp_walk.c:58`), so it *works* — and `PORTING_GUIDE.md:1205-1213` forbids it by name with a Cursor rule attached. Expect an agent to reach for it; it must be called out in the plan.
 10. **GUESS: `content.ini` non-`[namespace:*]` sections.** `content_register.c:458` ignores them today, but `ToriRSServer_Pack`'s validator and cachepack's `cp_register.c` also read the file — unverified whether either is stricter about unknown sections.
@@ -2662,14 +2662,14 @@ CS2 can only see a varp/varbit or the absence of an interface. Reuse the §6c va
 | ServerScript compiler + VM | `src/serverscript/` |
 | Content tree (submodule) | `OSRS-Content/osrs-content/` |
 | Server content half | `OSRS-Content/osrs-content/server/{pack,scripts}/` |
-| Port operating guide | `docs/PORTING_GUIDE.md` |
+| Port operating guide | `docs/archive/2026-08/PORTING_GUIDE.md` |
 
 **Summoning in the target tree: ABSENT everywhere.** No `summon*` npc/obj/inv/interface record in `OSRS-Content/osrs-content/configs/osrs243/all.*.compack` beyond unrelated names (`synth_summon` dbrow 4546, `summon_spotanim` spotanim 480, `regicide_quest_kings_summons` obj 3206). No stat, no scripts, no varbits.
 
 **Summoning is on two written SKIP lists** — reversing an existing recorded decision, not filling a gap:
-- `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:71` — `| content/global/skill/summoning/**, Wolf Whistle | Summoning is not in OSRS |`, plus `| Evil Turnip / summoning-linked patches | Summoning ecosystem |`
-- `docs/SKILLS_CONTENT_PORT_QUEUE.md:101` — `| Summoning / Fist of Guthix / RS2-only | not in OSRS |`
-- `docs/PORTING_GUIDE.md:35,683` — "skip bots/holiday/Summoning/RS2-only"
+- `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:71` — `| content/global/skill/summoning/**, Wolf Whistle | Summoning is not in OSRS |`, plus `| Evil Turnip / summoning-linked patches | Summoning ecosystem |`
+- `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:101` — `| Summoning / Fist of Guthix / RS2-only | not in OSRS |`
+- `docs/archive/2026-08/PORTING_GUIDE.md:35,683` — "skip bots/holiday/Summoning/RS2-only"
 
 Both queue docs must be edited or the loop agents will keep skipping the slice.
 
@@ -2908,7 +2908,7 @@ Death credit is player-indexed: `ToriRSServerNpc.death_credit_players[TORIRSSERV
 - **`SS_OP_SET_SKILL_LEVEL 2106` unimplemented**; `[changestat] 165` never dispatched.
 - **No npc↔npc combat**. A combat familiar attacking an NPC on the player's behalf has no engine loop, no approach, no attack clock, no retaliation, no death credit. Either content drives it entirely (`ai_timer` + `npc_damage` + `npc_findallzone`, all implemented) or the engine grows a second combat pairing.
 - **`TORIRSSERVER_TIMER_MAX = 8` player timers** — a summoning port adding decay + special-restore competes with existing content.
-- **No content feature-flag mechanism at all.** `src/features/` is the *client-era* table (`ToriRS_FeatureTable`, pathing/painter/audio), not a content gate. `content.ini` has only `[namespace:*]`. `TORIRSSERVER_*` env vars are all debug/paths (`TORIRSSERVER_VERBOSE`, `TORIRSSERVER_CACHE`, `TORIRSSERVER_CONTENT`, `TORIRSSERVER_SCRIPTS`, `TORIRSSERVER_HOME`, `TORIRSSERVER_SAVES`, `TORIRSSERVER_STAFF_LEVEL`, `TORIRSSERVER_TRACE_*`, …). `sscompile` compiles every `*.rs2` under `--src` recursively with **no skip mechanism** (`ssc_compile.c:2896` is a bare extension test; `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:27-32` calls `.rs2.skip` renaming an abuse and forbids it). The flag has to be built: a `content.ini` section or a `--exclude`/`[feature:...]` gate in `sscompile` + a runtime gate in `torirs_server_boot.c`.
+- **No content feature-flag mechanism at all.** `src/features/` is the *client-era* table (`ToriRS_FeatureTable`, pathing/painter/audio), not a content gate. `content.ini` has only `[namespace:*]`. `TORIRSSERVER_*` env vars are all debug/paths (`TORIRSSERVER_VERBOSE`, `TORIRSSERVER_CACHE`, `TORIRSSERVER_CONTENT`, `TORIRSSERVER_SCRIPTS`, `TORIRSSERVER_HOME`, `TORIRSSERVER_SAVES`, `TORIRSSERVER_STAFF_LEVEL`, `TORIRSSERVER_TRACE_*`, …). `sscompile` compiles every `*.rs2` under `--src` recursively with **no skip mechanism** (`ssc_compile.c:2896` is a bare extension test; `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:27-32` calls `.rs2.skip` renaming an abuse and forbids it). The flag has to be built: a `content.ini` section or a `--exclude`/`[feature:...]` gate in `sscompile` + a runtime gate in `torirs_server_boot.c`.
 - **Missing ops likely wanted:** `NPC_SETHUNT 2534`, `NPC_INRANGE 2527`, `NPC_DESTINATION 2528`, `NPC_CHANGETYPE_KEEPALL 2506` (familiar morph), `HINT_NPC 2028` / `HINT_STOP 2030` (familiar hint arrow), `IF_SETTAB 2049` / `IF_SETTABACTIVE 2050` (summoning tab), `P_TRANSMOGRIFY 2092`, `INVOTHER_TRANSMIT 4332`.
 
 ---
@@ -2927,7 +2927,7 @@ Death credit is player-indexed: `ToriRSServerNpc.death_credit_players[TORIRSSERV
 7. rev-530 ids (varp 1160, varbits 4280-4282, ifaces 662/671, npc/obj ids) from 2009scape are a *behaviour* reference only — `PORTING_GUIDE.md` and both port queues forbid copying them into osrs239 content. Every id must be allocated fresh through `pack/*.alloc` + `tools/ss_allocate.py`.
 8. `ToriRSServer_ContainerScope` and the absent inv namespace are a known, documented blocker (`shop` is blocked on the same thing). Landing `fields/inv.ini` + `[namespace:inv]` is arguably a prerequisite slice of its own, not part of Summoning.
 9. "Distinct folder clearly marked as ported" has no precedent in the tree: the two `port`-named things are `osrs-content/port/` (id-mapping `.map` files from a cache diff, not scripts) and `docs/*_PORT_QUEUE.md`. `scripts/` is organised strictly by subject (`skill_*`, `quests/`, …). A `server/scripts/ported_summoning/` breaks that convention; `skill_summoning/` matches it but is not marked. Needs a decision.
-10. I did not audit: `torirs_server_zone.c` event buffering, `torirs_server_mapinstance.c` interaction with familiars, whether `TORIRSSERVER_PLAYER_MAX = 8` × 16 containers × a BoB row hits any static-size ceiling, or the RSProt/osrs239 codec path (`docs/RSPROT_OSRS239_PORT.md`).
+10. I did not audit: `torirs_server_zone.c` event buffering, `torirs_server_mapinstance.c` interaction with familiars, whether `TORIRSSERVER_PLAYER_MAX = 8` × 16 containers × a BoB row hits any static-size ceiling, or the RSProt/osrs239 codec path (`docs/archive/2026-08/RSPROT_OSRS239_PORT.md`).
 
 ===== RECON: rs-interfaces-ui =====
 # 3draster IF3 authoring path — recon
@@ -2980,7 +2980,7 @@ onload=i:82,i:-2147483645,i:10485781,...
 
 **Bake pipeline:** `make -C src torirsserver-cache` (`src/makefile:1676`) → `cachepack pack --src OSRS-Content/osrs-content --base cache.osrs239 --out cache.osrs239.baked --rev osrs239 --assets --binary --gamevals`. Client-visible edits (interfaces, CS2, sprites, configs) reach a running client **only** through this bake; pure server `.rs2` does not need it.
 
-## 2. Rules for rev-230/239 UI (`docs/UI_ERA_PORTING_GUIDE.md`, `docs/archive/2026-08/REV230_UI_OWNERSHIP.md`)
+## 2. Rules for rev-230/239 UI (`docs/archive/2026-07/UI_ERA_PORTING_GUIDE.md`, `docs/archive/2026-08/REV230_UI_OWNERSHIP.md`)
 
 **The triage question** (`REV230_UI_OWNERSHIP.md:29`): *who owns this pixel — the client, the clientscript, or the cache record?* Then check exactly one of them writes it. Three of four documented bugs had two writers or zero.
 
@@ -3153,7 +3153,7 @@ All paths repo-relative to `/Users/matthewevers/Documents/git_repos/3draster` un
 
 ---
 
-## 1. `docs/PORTING_GUIDE.md` (1,353 lines) — section-by-section
+## 1. `docs/archive/2026-08/PORTING_GUIDE.md` (1,353 lines) — section-by-section
 
 | § | lines | content |
 |---|---|---|
@@ -3201,7 +3201,7 @@ All paths repo-relative to `/Users/matthewevers/Documents/git_repos/3draster` un
 
 ---
 
-## 2. `docs/SCAPE2009_CONTENT_PORT_QUEUE.md` (486 lines) — exact amendments needed
+## 2. `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md` (486 lines) — exact amendments needed
 
 Structure: header (1–24) → shared-tree warning (26–37) → **Methodology (non-negotiable) 39–57** → **Skip list 59–71** → ownership vs Kronos (73–78) → Queue table (80–263, rows 0…35, ~150 slices, all `done`/`blocked`/`lc`/`skip`) → **Opcode gap log 265–282** → **Log 284–486**.
 
@@ -3221,17 +3221,17 @@ Structure: header (1–24) → shared-tree warning (26–37) → **Methodology (
 - **Taverley / Pikkupstix** — ABSENT from all four queue docs (`grep -ri pikkupstix docs/` → 0 hits). Pikkupstix lives only under `2009scape/.../region/asgarnia/taverley/`. There is **no Taverley area row** on the SCAPE2009 queue at all; the area would be a new slice.
 
 **Also carrying Summoning skips (must be amended in the same pass):**
-- `docs/PORTING_GUIDE.md:35` — *"skip bots/holiday/Summoning/RS2-only"*.
-- `docs/PORTING_GUIDE.md:683` — *"(bots, holiday events, Summoning, Fist of Guthix, …)"*.
-- `docs/SKILLS_CONTENT_PORT_QUEUE.md:101` — `| Summoning / Fist of Guthix / RS2-only | not in OSRS |`.
-- `docs/SKILLS_CONTENT_PORT_QUEUE.md:119–148` — Audit roster is 23 rows, "**Audit roster complete** (23/23)" at line 148 and 348. Summoning would be row **#24** and the roster's completeness claim breaks.
-- KRONOS and QUESTHELPER skip lists: **no** summoning entry (`docs/KRONOS_CONTENT_PORT_QUEUE.md:56–68`, `docs/QUESTHELPER_CONTENT_PORT_QUEUE.md:85–99`) — nothing to amend there.
+- `docs/archive/2026-08/PORTING_GUIDE.md:35` — *"skip bots/holiday/Summoning/RS2-only"*.
+- `docs/archive/2026-08/PORTING_GUIDE.md:683` — *"(bots, holiday events, Summoning, Fist of Guthix, …)"*.
+- `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:101` — `| Summoning / Fist of Guthix / RS2-only | not in OSRS |`.
+- `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:119–148` — Audit roster is 23 rows, "**Audit roster complete** (23/23)" at line 148 and 348. Summoning would be row **#24** and the roster's completeness claim breaks.
+- KRONOS and QUESTHELPER skip lists: **no** summoning entry (`docs/archive/2026-08/KRONOS_CONTENT_PORT_QUEUE.md:56–68`, `docs/archive/2026-08/QUESTHELPER_CONTENT_PORT_QUEUE.md:85–99`) — nothing to amend there.
 
 ---
 
 ## 3. Content-architecture rules a new skill must satisfy
 
-From `docs/CONTENT_ARCHITECTURE.md` (1,074 lines), `docs/CONTENT_PACK_PLAN.md` (899), `docs/archive/2026-08/PACK_ENTITY_SPLIT_PLAN.md` (1,203).
+From `docs/archive/2026-07/CONTENT_ARCHITECTURE.md` (1,074 lines), `docs/archive/2026-07/CONTENT_PACK_PLAN.md` (899), `docs/archive/2026-08/PACK_ENTITY_SPLIT_PLAN.md` (1,203).
 
 **Namespace / id rules**
 - Three axes, never collapsed (`CONTENT_ARCHITECTURE.md` §4, L268–283): **A** id authority, **B** name authority, **C** field scope.
@@ -3261,7 +3261,7 @@ From `docs/CONTENT_ARCHITECTURE.md` (1,074 lines), `docs/CONTENT_PACK_PLAN.md` (
 
 ---
 
-## 4. `docs/SKILLS_CONTENT_PORT_QUEUE.md` — state + effort template
+## 4. `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md` — state + effort template
 
 - **Audit loop: complete, 23/23** (L22–23, L148, L348). Sailing omitted, Summoning skip-listed (L101). Skills and their trees: `skill_combat/` (Attack/Str/Def/HP/Ranged), `skill_prayer/ skill_magic/ skill_runecraft/ skill_crafting/ skill_mining/ skill_smithing/ skill_fishing/ skill_cooking/ skill_firemaking/ skill_woodcutting/ skill_agility/ skill_herblore/ skill_thieving/ skill_fletching/ skill_slayer/ skill_farming/ skill_construction/ skill_hunter/`.
 - **Port loop: active.** Finish queue = 153 rows (L156–311). Selection is fixed (L46–52): lowest `#` pending, deps-first, mark `in_progress` immediately.
@@ -3367,10 +3367,10 @@ the applicable rules remain in `PORTING_GUIDE.md`, the queue documents, and
 ## 7. CHECKLIST the final plan must satisfy
 
 **Doc amendments (do these first — the plan is illegal under the current docs)**
-1. `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65` — remove/convert the `summoning/**`, Wolf Whistle skip row.
-2. `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:68` — remove/convert the Evil Turnip row.
-3. `docs/PORTING_GUIDE.md:35` and `:683` — drop "Summoning" from both skip clauses.
-4. `docs/SKILLS_CONTENT_PORT_QUEUE.md:101` — drop the Summoning skip row; decide whether a #24 Audit roster row is added (and correct the "23/23 complete" claims at L148/L348 if so).
+1. `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65` — remove/convert the `summoning/**`, Wolf Whistle skip row.
+2. `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:68` — remove/convert the Evil Turnip row.
+3. `docs/archive/2026-08/PORTING_GUIDE.md:35` and `:683` — drop "Summoning" from both skip clauses.
+4. `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:101` — drop the Summoning skip row; decide whether a #24 Audit roster row is added (and correct the "23/23 complete" claims at L148/L348 if so).
 5. Add new SCAPE2009 queue rows (`36…`) + an entry in that file's **Opcode gap log** (L265–282) for every new VM op, **before** any C is written.
 6. ~~Restore `CLAUDE.md`~~ — resolved by explicit user decision: do not restore it; remove stale
    citations instead.

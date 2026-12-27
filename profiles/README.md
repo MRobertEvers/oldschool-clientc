@@ -40,7 +40,7 @@ flag, or profile is completable without touching the shell scripts — see
 `./launch bench <profile>` times the `[bench:<name>]` scenes its world
 declares — one fixed camera over a fixed set of map squares, one offline
 client process each, per-window perf samples. `osrs239-bench` is the worked
-example, and `docs/PERF_HARNESS.md` covers the scene keys and how to read the
+example, and `docs/archive/2026-08/PERF_HARNESS.md` covers the scene keys and how to read the
 table.
 
 Two things make a bench profile different from a run profile, and both are the

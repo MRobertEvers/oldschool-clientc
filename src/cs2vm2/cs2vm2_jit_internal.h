@@ -3,7 +3,7 @@
 
 /*
  * VM-PRIVATE half of the load-time jit (cs2vm2_jit.h is the public half,
- * docs/CS2_JIT.md the design). Only cs2vm2.c, cs2vm2_jit.c and the VM's own
+ * docs/archive/2026-11/CS2_JIT.md the design). Only cs2vm2.c, cs2vm2_jit.c and the VM's own
  * tests include this file; a host holds a script, never a struct CS2VM2_Jit.
  *
  * Everything here is static or a type, so cs2vm2.c can read an overlay

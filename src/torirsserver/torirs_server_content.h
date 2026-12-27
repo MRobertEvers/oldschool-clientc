@@ -91,7 +91,7 @@ enum ToriRSServerPackKind
      * resolve against, so every weapon sound overlay fails the pack validator.
      * That is why no weapon in this tree states an attack sound, which is why
      * every weapon swings the `attack_sound_stanceN` default. See
-     * docs/WEAPON_FX.md §6.6.
+     * docs/archive/2026-08/WEAPON_FX.md §6.6.
      */
     TORIRSSERVER_PACK_SYNTH,
     /*
@@ -102,7 +102,7 @@ enum ToriRSServerPackKind
      * (rscache_nameids.h, tools/name_ids.py). They share `pack/<rev>/<ns>.pack`
      * with the cache's own names where the cache has any (dbtable, dbrow) and
      * own the file outright where it does not (enum, struct).
-     * See docs/CONTENT_PACK_PLAN.md §4.
+     * See docs/archive/2026-07/CONTENT_PACK_PLAN.md §4.
      *
      * `category` is the odd one and is here for the opposite reason: the id is the
      * cache's (an obj record's config opcode 94) and only the *name* is ours, so
@@ -675,9 +675,9 @@ struct ToriRSServerNpcDef
      * -1 and not 0, because sound effect 0 is a real clip and "states no sound"
      * has to be a value rather than an absence — a 0 default is exactly what
      * made every weapon in the game play the same sound on every swing
-     * (docs/WEAPON_FX.md 6.6). Most npcs are legitimately -1: no public source
+     * (docs/archive/2026-08/WEAPON_FX.md 6.6). Most npcs are legitimately -1: no public source
      * describes npc combat sound for a modern cache, so silence is the honest
-     * answer for the ~96% nothing covers (docs/NPC_SOUNDS_ANIMS.md).
+     * answer for the ~96% nothing covers (docs/archive/2026-08/NPC_SOUNDS_ANIMS.md).
      */
     int attack_sound;
     int defend_sound;
@@ -848,7 +848,7 @@ struct ToriRSServerVarpDef
      * `wholewrite=allow` — this varp may be written whole even though the cache
      * packs varbits into it.
      *
-     * The escape hatch for docs/LOSTCITY_PORT_TRIAGE.md §7.5's class, and it is
+     * The escape hatch for docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §7.5's class, and it is
      * declared in content because two readers need the same answer: sscompile
      * refuses the write without it, and `torirs_server_world.c` counts one at runtime
      * for the writers a compiler cannot see (a `::` cheat, C, a packet). See

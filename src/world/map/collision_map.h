@@ -76,7 +76,7 @@
 
 /* Size-2 / size-N edge composites (rsmod BLOCK_NORTH_AND_SOUTH_* family),
  * computed against this repo's 0x280000 FLOOR_BLOCKED base — not rsmod's
- * 0x240000. See docs/OSRS_PATHING_LOS.md §1.5. */
+ * 0x240000. See docs/archive/2026-08/OSRS_PATHING_LOS.md §1.5. */
 #define COLL_FLAG_BLOCK_NORTH_AND_SOUTH_EAST 0x28013E
 #define COLL_FLAG_BLOCK_NORTH_AND_SOUTH_WEST 0x2801E3
 #define COLL_FLAG_BLOCK_NORTH_EAST_AND_WEST 0x28018F
@@ -95,7 +95,7 @@
  * Server-runtime occupancy flags. Bits 24+ so COLL_FLAG_BOUNDS (0xffffff)
  * never swallows them, and so they stay clear of every cache-derived bit
  * (0..23). Numbering deliberately does NOT match rsmod: rsmod's NPC_OCC is
- * 0x80000, which is this client's ANTIMACRO bit. See docs/OSRS_PATHING_LOS.md.
+ * 0x80000, which is this client's ANTIMACRO bit. See docs/archive/2026-08/OSRS_PATHING_LOS.md.
  */
 #define COLL_FLAG_NPC_OCC 0x1000000
 #define COLL_FLAG_PLAYER_OCC 0x2000000
@@ -378,7 +378,7 @@ collision_map_try_route(
  * placed loc shape uses. The modern era fills CollisionApproach from this;
  * the legacy era keeps Client-TS's shape+1 packing under LEGACY_SHAPE.
  *
- * See docs/OSRS_PATHING_LOS.md §2.4.
+ * See docs/archive/2026-08/OSRS_PATHING_LOS.md §2.4.
  */
 enum CollisionExitStrategy
 {
@@ -862,7 +862,7 @@ collision_map_approached(
  * Live OSRS applies this to **player versus player only** (the 29 Aug 2019 LMS
  * update); PvM keeps the asymmetric single cast above, so this is not a drop-in
  * replacement for it. Stated as its own function because the symmetry, not the
- * ray, is what the era flag selects — see docs/OSRS_PATHING_LOS.md §2.2.
+ * ray, is what the era flag selects — see docs/archive/2026-08/OSRS_PATHING_LOS.md §2.2.
  */
 int
 collision_map_approached_symmetric(

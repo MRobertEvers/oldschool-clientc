@@ -1,7 +1,7 @@
 AS# Staged / batched software raster plan
 
 Target: the win32 (i686, Pentium 4, Windows XP) soft3d lane. Baseline profile
-(Very Sleepy, docs/winxp_profiles/):
+(Very Sleepy, docs/archive/2026-08/winxp_profiles/):
 
 ```
 15.2%  toridraw_textri_opaque_lerp8_v3_asm
@@ -62,7 +62,7 @@ asm kernels, and these arms must keep them):
 
 Follow the existing env-probe pattern (`getenv` once into a static, e.g.
 `soft3d_abl_nochrome`). Run all three arms on the pinned bench (osrs239
-Lumbridge steady state, docs/winxp_profiles/STEADY_STATE_TARGETS.md), same
+Lumbridge steady state, docs/archive/2026-08/winxp_profiles/STEADY_STATE_TARGETS.md), same
 binary, recording fps + CPU ms/frame like the damage-clear A/B note in
 platform_sdl2_renderer_soft3d.c.
 
@@ -214,9 +214,9 @@ share is proportionally larger here.
 1. `make -C src winxp OPT=1` (or build_winxp.ps1) → src/torirs.exe; copy to
    the box with the cache.
 2. Pinned bench: osrs239 Lumbridge steady state per
-   docs/winxp_profiles/STEADY_STATE_TARGETS.md.
+   docs/archive/2026-08/winxp_profiles/STEADY_STATE_TARGETS.md.
 3. Very Sleepy capture + the perf CSV; compare with
-   docs/winxp_profiles/compare_hotspots.py / compare_windows.py against
+   docs/archive/2026-08/winxp_profiles/compare_hotspots.py / compare_windows.py against
    baseline-winxp-soft3d-torirs-perf.csv.
 4. A/B inside one binary via env toggles wherever possible
    (TORIRS_DAMAGE_CLEAR_PLAIN precedent); record fps + CPU ms/frame per arm.

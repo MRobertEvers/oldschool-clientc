@@ -7,7 +7,7 @@
 # finding out of both files is an oversight, and the two now look different.
 #
 # symbol-or-prefix*	reason
-hw24_scarecrow_*	POH Construction furniture. `Dig-up` is the hotspot-removal flow, which docs/CONSTRUCTION_COMPLETION_PLAN.md owns; docs/WORLD_INTERACTIONS.md scopes POH out.
+hw24_scarecrow_*	POH Construction furniture. `Dig-up` is the hotspot-removal flow, which docs/archive/2026-08/CONSTRUCTION_COMPLETION_PLAN.md owns; docs/archive/2026-08/WORLD_INTERACTIONS.md scopes POH out.
 gub_wintumber_tree_standard	POH holiday furniture, same owner as the scarecrows above.
 toa_het_mirror_dirty	Tombs of Amascut. Raid puzzle state, owned by minigames/minigame_toa.
 raids_dogodile_meat_tree	Chambers of Xeric. Raid resource, owned by minigames/minigame_cox.
@@ -20,5 +20,5 @@ varlamore_alpaca_2	Varlamore. Same: no shearable product exists in this cache.
 mm_gorillastatue1	Not an altar. Monkey Madness quest flavour that happens to use the `Pray-at` verb; binding it to the prayer-altar handler would restore prayer at a statue that does not.
 civitas_bird_bath	Varlamore scenery. No published mechanic; a bird bath is not a water source.
 barbassault_natural_spring	Barbarian Assault. Minigame not ported.
-cauldron_generic_drink	The generic decorative cauldron, not Witch's Potion's (`hettycauldron`, which IS bound). docs/WORLD_INTERACTIONS.md S3.6: ordinary containers have no drink mechanic and a generic handler would be invented content.
+cauldron_generic_drink	The generic decorative cauldron, not Witch's Potion's (`hettycauldron`, which IS bound). docs/archive/2026-08/WORLD_INTERACTIONS.md S3.6: ordinary containers have no drink mechanic and a generic handler would be invented content.
 100_osman_fountain	Same class as the cauldron above: a decorative fountain with a water anim. No wiki-documented mechanic behind the verb.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hold the anvil table to the wiki's stated per-bar rule.
 
-Plan: docs/NEAR_REALITY_CONTENT_QUEUE.md slice D12.
+Plan: docs/archive/2026-08/NEAR_REALITY_CONTENT_QUEUE.md slice D12.
 
 The wiki states the rule outright rather than tabulating 159 items:
 

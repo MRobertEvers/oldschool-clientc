@@ -3,7 +3,7 @@
 Read this before citing Blert for the Inferno. Written 2026-10-03 from the code pinned beside
 it (see `README.md`): plugin `0efb39800b9e1f73e01c0116b962ccc93f0f8f6f`, blert
 `7c7750cf01b23e5d223623d7c34c5ef10ca327fd`, protos `450112dffc33e1e51b7ec201e1c8a45bf2f903c9`.
-Method: `docs/TOB_RESEARCH.md` "Provenance audit". Paths below are relative to
+Method: `docs/archive/2026-08/TOB_RESEARCH.md` "Provenance audit". Paths below are relative to
 `plugin/src/main/java/io/blert/` unless they start with `blert/` or `protos/`.
 
 Rules that follow from it:

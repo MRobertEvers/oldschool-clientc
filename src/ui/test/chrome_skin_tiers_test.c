@@ -104,7 +104,7 @@ test_classes(void)
     }
     CHECK(glyph + textured == TORIRS_CHROME_SKIN_SLOT_COUNT, "every slot has one class");
 
-    /* The design's two lists (docs/CHROME_SCALE.md), spot-checked at their
+    /* The design's two lists (docs/archive/2026-11/CHROME_SCALE.md), spot-checked at their
      * edges: a tool icon, the marks, the arrows and buttons are glyphs; the
      * bodies, frame, plates, track and grips, the wrench are textures. */
     CHECK(ToriRSChromeSkin_ClassOf(TORIRS_CHROME_SKIN_TOOL_RAISE) == ToriRSChromeSkin_CLASS_GLYPH,

@@ -1,6 +1,6 @@
 # Captured Krait model chains
 
-Real consecutive GPU model calls from OSRS239 on the XT1060, captured without a Z-buffer. See [the harness guide](../../docs/krait_renderer.md).
+Real consecutive GPU model calls from OSRS239 on the XT1060, captured without a Z-buffer. See [the harness guide](../../docs/archive/2026-09/krait_renderer.md).
 
 | Corpus | Model calls | Cycles/call | Instructions/call |
 |---|---:|---:|---:|

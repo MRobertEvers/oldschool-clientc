@@ -8,7 +8,7 @@
 
 /*
  * OSRS world entities (sailing boats) — the entity that carries a Worldview
- * around the map. See docs/SAILING.md §5 and docs/SAILING_PLAN.md C1.
+ * around the map. See docs/archive/2026-08/SAILING.md §5 and docs/archive/2026-08/SAILING_PLAN.md C1.
  *
  * struct WevConfig mirrors the deob's class387 (WorldEntityConfig, config
  * index archive 72); struct Wev mirrors class467 (WorldEntity): the wire id

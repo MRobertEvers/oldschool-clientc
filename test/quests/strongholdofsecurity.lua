@@ -24,7 +24,7 @@
 -- beside the floor's way down), each leaf's near/far tile from its wall edge
 -- in maps/*.jl2. The answer key is the wiki's table (Stronghold_of_Security,
 -- "Doors") with RSProx 4346's text over it
--- (docs/areas/stronghold/sources/rsprox_4346_overrides.tsv), keyed by question
+-- (docs/archive/2026-08/areas/stronghold/sources/rsprox_4346_overrides.tsv), keyed by question
 -- text, with the door's whole response to the right answer and to one wrong
 -- one: the run answers its first question wrong on purpose, and the door
 -- either lets it through or asks again (both recorded).

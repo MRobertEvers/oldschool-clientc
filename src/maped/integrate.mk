@@ -1,4 +1,4 @@
-# Phase 4 integration (docs/MAPED_IMPLEMENTATION.md section 1, integrate-4).
+# Phase 4 integration (docs/archive/2026-10/MAPED_IMPLEMENTATION.md section 1, integrate-4).
 #
 # Included from src/makefile right after platform_check.mk: recipes may use
 # OBJ_DIR and friends, rule lines may not.

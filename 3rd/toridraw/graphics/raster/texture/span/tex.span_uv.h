@@ -16,7 +16,7 @@
  * line between the exact uv at the block's two endpoints. Two things break
  * that fit when a face's texture plane passes close to the eye - which is what
  * the camera sitting inside a large model's bounding sphere does. See
- * docs/qbd_toridraw_streaks_debug.md.
+ * docs/archive/2026-08/qbd_toridraw_streaks_debug.md.
  *
  *   1. u/w and v/w grow without bound as w approaches 0. u is clamped into the
  *      texture so it survives, but v wraps, so its low bits - exactly the bits
@@ -31,7 +31,7 @@
  * The helpers below keep the endpoint quotients exact and say when the linear
  * fit is still meaningful. Blocks that fail are drawn a pixel at a time, which
  * is how the reference rasterizer draws every pixel
- * (docs/raster_scanlines_thedaneeffect.txt).
+ * (docs/archive/2025-05/raster_scanlines_thedaneeffect.txt).
  */
 
 /* Past this the float product's ulp exceeds one texel row, so the low bits that

@@ -1,6 +1,6 @@
 /*
  * test-cs2-jit-cache: the platform cache's state machine (engine/cs2_jit_cache.c)
- * with in-memory packs and no IO (docs/CS2_JIT.md section 6).
+ * with in-memory packs and no IO (docs/archive/2026-11/CS2_JIT.md section 6).
  *
  * Each "boot" is a fresh CS2JitCache and freshly decoded scripts, the way a
  * client session would have them; a pack a store produced is fed to the next

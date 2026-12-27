@@ -6,14 +6,14 @@
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
-> **What this is.** `docs/LOSTCITY_PORT_TRIAGE.md` §9 step 6 names the interface
+> **What this is.** `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md` §9 step 6 names the interface
 > queue as **questlist → chatmenu → levelup → the rest on demand**. This is the
 > §5.3 feature-checklist discovery pass for those three, done against the
 > decompiled CS2 in `OSRS-Content/osrs-content/scripts/` and the interface
 > layouts in `OSRS-Content/osrs-content/interfaces/`, cross-referenced
 > against `src/torirsserver/` and `src/game/` to say what ToriRSServer already does and
 > what it doesn't. It is a server-requirements spec, not an implementation —
-> per `docs/PORTING_GUIDE.md` §2, the write-up below is a starting point for
+> per `docs/archive/2026-08/PORTING_GUIDE.md` §2, the write-up below is a starting point for
 > whoever writes the content/engine change, not a substitute for grepping the
 > reference again at that time.
 >
@@ -132,7 +132,7 @@ table-driven `questlist_draw`. **Port the intent (recompute `%qp` on
 completion), not the shape**: sum dbtable 0 column 17 (`questpoints`, schema
 exists at `configs/osrs243/all.dbtable:28` but **no script anywhere reads it** — this
 is the natural source of truth) over completed quests, rather than copying
-LostCity's per-quest `if` chain. Per `docs/PORTING_GUIDE.md` §2.4 checklist
+LostCity's per-quest `if` chain. Per `docs/archive/2026-08/PORTING_GUIDE.md` §2.4 checklist
 item 3, `%qp`/`%varbit6347`/etc. belong in `.varp`/`.varbit` config plus a
 recompute proc in content — never as a literal in C.
 
@@ -235,7 +235,7 @@ traffic, not against reading that proc.
   ```
 - Buffer caps raised in step (`PKT_RUNCLIENTSCRIPT_STR_LEN` 512,
   `TASK_CS2_RUN_STR_ARG_LEN` 512 with a `_Static_assert` tying them together,
-  `task_cs2_run.c:60`) — documented at `docs/osrs230_mockserver.md` §3.11f.
+  `task_cs2_run.c:60`) — documented at `docs/archive/2026-07/osrs230_mockserver.md` §3.11f.
 - A live call site: `hans.rs2:17-36` (`[opnpc1,hans]`), and a selftest
   (`torirs_server_world.c:5609-5725`) that opens Hans's dialogue, resumes into
   `p_choice3`, captures the RUNCLIENTSCRIPT packet, sends `IF_BUTTON1` on
@@ -254,9 +254,9 @@ resume on the same packet, a later continue left `last_slot` at 0 and every
 
 ### 2.4 Loose ends
 
-- `docs/LOSTCITY_PORT_TRIAGE.md` still lists `~p_choice*`/string-arg
+- `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md` still lists `~p_choice*`/string-arg
   RUNCLIENTSCRIPT as blocked (§7.4 and its summary tables) — that predates
-  the landing recorded in `docs/osrs230_mockserver.md` §3.11f. **Trust the
+  the landing recorded in `docs/archive/2026-07/osrs230_mockserver.md` §3.11f. **Trust the
   mockserver doc over the triage doc on this specific point**; the triage's
   §9 step 6 ordering (questlist next) is still correct, it's just the §7.4
   blocker note that's stale.
@@ -268,7 +268,7 @@ resume on the same packet, a later continue left `last_slot` at 0 and every
   spacing was investigated and **did not reproduce**: `TORIRS_DUMP_BOUNDS=219`
   driving Hans's real `~p_choice3` (and, temporarily, `~p_choice2`/`~p_choice5`)
   matches script 58's pixel math exactly in every option count and both
-  transports. See `docs/REV230_UI_BLANK_PANELS.md` §5 for the full evidence
+  transports. See `docs/archive/2026-07/REV230_UI_BLANK_PANELS.md` §5 for the full evidence
   and what to gather if it recurs (exact NPC, whether the window was resized
   off the fixed 765x503 layout root).
 
@@ -279,7 +279,7 @@ named text component per option (`com_1..com_N`) and answers via
 `switch_component(last_com)`. rev-230 has one interface with client-built rows,
 so the per-component `if_settext`/`last_com` idiom becomes a single
 `runclientscript_ss` call plus a `last_slot` switch — exactly the rewrite in
-§2.2. This is the concrete instance of `docs/UI_ERA_PORTING_GUIDE.md` §2.4's
+§2.2. This is the concrete instance of `docs/archive/2026-07/UI_ERA_PORTING_GUIDE.md` §2.4's
 general rule that population moved from "the server paints" to "the panel
 paints itself."
 
@@ -301,7 +301,7 @@ model components already baked with `model=`/`modelzoom=`/`modelxan=`/`modelyan=
 **Nothing in the CS2 corpus opens this interface.** `grep -rlF "if_open"
 OSRS-Content/osrs-content/scripts` is 0 hits across all 9,725 files — at
 this era, opening an interface is never a clientscript's job (§2.4 of
-`docs/UI_ERA_PORTING_GUIDE.md`). Panel selection is by name match (panel name
+`docs/archive/2026-07/UI_ERA_PORTING_GUIDE.md`). Panel selection is by name match (panel name
 == skill name), so no index table is needed — just the string.
 
 ### 3.2 What ToriRSServer already does
@@ -320,7 +320,7 @@ reaches `@levelup` / the combat tab message from there — no named-proc hook.
 The hook stops at a chat string. Nothing calls `if_opensub` for 233, nothing
 sets `text1`/`text2`, nothing `cc_sethide`s a skill panel — confirmed,
 `grep -rln "levelup_display\|\b233\b" src/` is empty. This exact gap is named
-in the repo's own backlog: `docs/LOSTCITY_PORT_TRIAGE.md:446` — `levelup (19
+in the repo's own backlog: `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md:446` — `levelup (19
 .if) | 19 advancestat triggers | rebuild against 233 levelup_display, which
 osrs239 has`.
 
@@ -351,11 +351,11 @@ osrs239 consolidates LostCity's 19 separate interfaces into one
 (`levelup_display`, 233) with 25 named hidden sub-panels, so the port is not
 "one interface per skill" but "one shared interface, `cc_sethide`/equivalent
 by skill name." The trigger side (`[advancestat,<skill>]`, 19 of them) is the
-piece already flagged 94.7% ported in `docs/LOSTCITY_PORT_TRIAGE.md:317`
+piece already flagged 94.7% ported in `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md:317`
 (`levelup 18/19`); this doc is about the **interface** those triggers still
 need wired to, which is untouched.
 
-Per `docs/PORTING_GUIDE.md` §2.4: the skill→panel name, the title/body text,
+Per `docs/archive/2026-08/PORTING_GUIDE.md` §2.4: the skill→panel name, the title/body text,
 and which jingle plays are config-shaped and belong in a `.dbtable`/param
 overlay content-side (following the `levelup.dbtable` shape above), not as a
 switch statement in `torirs_server_combat.c`. The engine's job stays exactly what
@@ -370,6 +370,6 @@ open/populate belongs in the triggered content script.
   782 on the quest journal (named in §1.5).
 - `chatbox_multi_addoption`'s body — missing from this decompiled corpus (§2.1);
   re-decompile directly from the live cache before porting.
-- The "rest on demand" tail of the interface queue (`docs/LOSTCITY_PORT_TRIAGE.md`
+- The "rest on demand" tail of the interface queue (`docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md`
   §7.3) — deliberately not surveyed here; each gets this same treatment when
   its driving script is next.

@@ -1280,7 +1280,7 @@ static const int k_transcribed_osrs239[] = {
     PKT_NAME_SET_ACTIVE_WORLD,
     PKT_NAME_PACKET_GROUP_START,
 
-    /* Sailing (docs/SAILING_PLAN.md S2). Deliberately absent from revision
+    /* Sailing (docs/archive/2026-08/SAILING_PLAN.md S2). Deliberately absent from revision
      * 230's list: that prot table has no world-entity packet at all, so the
      * opcode lookup drops them there — the refusal the wire convention wants,
      * rather than a plausible frame at some other revision's opcode. */

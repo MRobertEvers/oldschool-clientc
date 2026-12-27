@@ -3585,7 +3585,7 @@ advance_player(struct ToriRSServer* srv)
             }
 
             /*
-             * The gunwale (docs/sailing_coverage.csv SAIL-45): a step that
+             * The gunwale (docs/archive/2026-08/sailing_coverage.csv SAIL-45): a step that
              * would leave the vessel deck the player stands on stops the
              * route here. The pool land around a deck is cache-open ground,
              * so collision alone lets a route march off the boat into
@@ -4731,7 +4731,7 @@ npc_spawn(
          * client's already-tracked entity for that slot, since nothing on the
          * wire lets a client tell "different npc now" from "same npc,
          * continuing" (confirmed against the real client's own NPC_INFO
-         * decoder — see docs/torirs_server_npc_slot_reap.md).
+         * decoder — see docs/archive/2026-08/torirs_server_npc_slot_reap.md).
          *
          * The loop's `npc->pending_free` check above is what actually closes
          * that: a slot freed via `ToriRSServer_WorldNpcFree` cannot reach this
@@ -4919,7 +4919,7 @@ npc_spawn(
 }
 
 /*
- * The despawn choke point. See docs/torirs_server_npc_slot_reap.md and the note
+ * The despawn choke point. See docs/archive/2026-08/torirs_server_npc_slot_reap.md and the note
  * ahead of the `pending_free` check in `npc_spawn` above for why this exists
  * rather than every despawn site just writing `npc->active = 0` itself.
  *
@@ -5672,7 +5672,7 @@ npc_player_melee_reached(
  * place in the whole reference engine — `Player.pathToPathingTarget`, for a
  * player using the "Follow" op on another player (OPPLAYER3/APPLAYER3) — and
  * nowhere in the npc mode machine. The follow *dance*
- * (docs/OSRS_PATHING_LOS.md section 5) is a player-on-player mechanic; an npc
+ * (docs/archive/2026-08/OSRS_PATHING_LOS.md section 5) is a player-on-player mechanic; an npc
  * follower simply walks at whoever it is following.
  *
  * This used to path to `player->follow_x/follow_z`, and that was stale twice
@@ -6341,7 +6341,7 @@ advance_npcs(struct ToriRSServer* srv)
          * NPC_INFO remove path — the same one a death uses — so the client
          * is told the way it is told about everything else, and the slot
          * cannot be reused before that telling has happened (see
-         * docs/torirs_server_npc_slot_reap.md).
+         * docs/archive/2026-08/torirs_server_npc_slot_reap.md).
          */
         if( npc->active && npc->despawn_tick >= 0 && srv->tick >= npc->despawn_tick )
         {
@@ -7298,7 +7298,7 @@ handle_move(
     }
 
     /*
-     * At the helm, a click is a STEERING order, not a walk (docs/SAILING.md
+     * At the helm, a click is a STEERING order, not a walk (docs/archive/2026-08/SAILING.md
      * §7 — the launch model's heading selector: the white arrow follows the
      * cursor and a click sets the boat's direction; the boat turns toward it
      * and translates only once the sails are set). Root clicks name ocean
@@ -9863,11 +9863,11 @@ ToriRSServer_VesselBerth(struct ToriRSServer* srv, int handle,
  * debugproc namespace and the C diagnostic ladder. Plain `::name` remains an
  * alias for clients whose cache has exact local-command matching.
  *
- * Full reason this boundary exists: docs/CRYSTAL_SET_COMMAND.md.
+ * Full reason this boundary exists: docs/archive/2026-08/CRYSTAL_SET_COMMAND.md.
  */
 /*
  * quest-driver: t.cheat, in-process. Owner: core-scheduler
- * (docs/ARCHITECT.md).
+ * (docs/archive/2026-09/ARCHITECT.md).
  *
  * handle_cheat below already computes exactly this at :7784 and only ever
  * reports it to stderr before throwing it away. A quest test has no packet to
@@ -12537,7 +12537,7 @@ ToriRSServer_RunCheatLadder(
     }
 
     /*
-     * The sailing debug trio (docs/SAILING_PLAN.md S2.5).
+     * The sailing debug trio (docs/archive/2026-08/SAILING_PLAN.md S2.5).
      *
      * These exist to be driven from `[net:boot] cheat=` on a cold login with
      * nothing else set up, so each one finds what it needs rather than being
@@ -12671,7 +12671,7 @@ ToriRSServer_RunCheatLadder(
          * 2,0,1 and the C4 group-1 flatten rules). Spawn-time because the
          * update records carry no flags — a hull's group cannot change after
          * the client hears the spawn. Exists so the group-1 overlap arm has
-         * a live fixture at all (docs/sailing_coverage.csv SAIL-32). */
+         * a live fixture at all (docs/archive/2026-08/sailing_coverage.csv SAIL-32). */
         int prio = 0;
         int handle;
         struct ToriRSServerVessel* vessel;
@@ -12775,7 +12775,7 @@ ToriRSServer_RunCheatLadder(
          * (config 3, 3x10) — the archive-72 records whose bounds match the
          * wiki's Raft/Skiff/Sloop deck sizes exactly, each with its own
          * minimap sprite (7288/7289/7290). Default is the skiff, the hull
-         * every capture in docs/sailing_coverage.csv already films.
+         * every capture in docs/archive/2026-08/sailing_coverage.csv already films.
          *
          * The long form `::vesselspawn <size_x> <size_z> <config> <src_x>
          * <src_z>` is kept for harnesses that need an arbitrary hull (the
@@ -13086,7 +13086,7 @@ ToriRSServer_RunCheatLadder(
          * `::helm` — take (or leave) the helm of the vessel under your feet.
          *
          * The launch model's "click the helm at the back of your boat →
-         * navigate" (docs/SAILING.md §7), as a command because the deck's
+         * navigate" (docs/archive/2026-08/SAILING.md §7), as a command because the deck's
          * helm LOC is not clickable yet (C5.2's non-terrain half). While
          * navigating, ground clicks steer (see handle_move) and the
          * sails/speed/reverse commands below are live.
@@ -13122,7 +13122,7 @@ ToriRSServer_RunCheatLadder(
 
     if( strncmp(text, "sails", 5) == 0 )
     {
-        /* `::sails` — the instant go/stop toggle (docs/SAILING.md §7). */
+        /* `::sails` — the instant go/stop toggle (docs/archive/2026-08/SAILING.md §7). */
         struct ToriRSServerVessel* vessel = player_helm_vessel(srv, player);
 
         if( !vessel )
@@ -13142,7 +13142,7 @@ ToriRSServer_RunCheatLadder(
     if( strncmp(text, "speedup", 7) == 0 || strncmp(text, "speeddown", 9) == 0 )
     {
         /* The speed stepper: 0.5 tiles/tick per notch, hull-capped at the
-         * tier ceiling (docs/SAILING.md §7). */
+         * tier ceiling (docs/archive/2026-08/SAILING.md §7). */
         struct ToriRSServerVessel* vessel = player_helm_vessel(srv, player);
         int up = text[5] == 'u';
 
@@ -13371,7 +13371,7 @@ cheat_dispatch(
      *
      * If ::crystal_set ever appears to Cry or stays silent, use
      * ::~crystal_set with a pristine cache; do not start debugging here:
-     * docs/CRYSTAL_SET_COMMAND.md records the client-local interception and the
+     * docs/archive/2026-08/CRYSTAL_SET_COMMAND.md records the client-local interception and the
      * exact packet boundary that proves whether this function ran.
      */
     result = (enum ToriRSServerTriggerResult)ToriRSServer_ScriptsRunDebugproc(srv, text);
@@ -13393,7 +13393,7 @@ cheat_dispatch(
 }
 
 /*
- * quest-driver: t.cheat, in-process. Owner: core-scheduler (docs/ARCHITECT.md).
+ * quest-driver: t.cheat, in-process. Owner: core-scheduler (docs/archive/2026-09/ARCHITECT.md).
  *
  * `ToriRSServer_RunDebugprocForTest` above is half of what a cheat is, and the
  * half a quest test needs least: the engine ladder is where `::give`,
@@ -15000,7 +15000,7 @@ handle_resume_objdialog(
 /* ------------------------------------------------------------------ */
 
 /*
- * The wire half of docs/FRIENDS_PRIVATE_CHAT.md. The *rules* are all in
+ * The wire half of docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md. The *rules* are all in
  * torirs_server_friends.c (the roster, `isVisibleTo`, the caps, the pm ids); nothing
  * below decides anything, it only reads packets and writes packets.
  *
@@ -16569,7 +16569,7 @@ ToriRSServer_WorldCarrierWritesReset(void)
 }
 
 /*
- * The runtime half of the carrier rule (docs/LOSTCITY_PORT_TRIAGE.md §7.5).
+ * The runtime half of the carrier rule (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §7.5).
  *
  * sscompile refuses `%carrier = value` in a script, which covers content. It
  * cannot cover the other three writers — a `::` cheat, C, and a packet handler —
@@ -16881,7 +16881,7 @@ ToriRSServer_WorldSetActive(
  * from the same between-tick pass of the host's connection loop, could still
  * be reused before any observer's PLAYER_INFO had a chance to report the old
  * occupant gone. The `pending_free` check below is what closes that: see
- * `ToriRSServer_WorldPlayerFree` and docs/torirs_server_npc_slot_reap.md, which is the
+ * `ToriRSServer_WorldPlayerFree` and docs/archive/2026-08/torirs_server_npc_slot_reap.md, which is the
  * npc-side writeup of the identical hazard.
  */
 static struct ToriRSServerPlayer*
@@ -17000,7 +17000,7 @@ ToriRSServer_WorldAddPlayer(
 }
 
 /*
- * The despawn choke point for players. See docs/torirs_server_npc_slot_reap.md and
+ * The despawn choke point for players. See docs/archive/2026-08/torirs_server_npc_slot_reap.md and
  * `ToriRSServer_WorldNpcFree`, whose comment this mirrors exactly — the only
  * difference is scale (one call site instead of five, `TORIRSSERVER_PLAYER_MAX`
  * instead of `TORIRSSERVER_NPC_MAX`).
@@ -17257,7 +17257,7 @@ ToriRSServer_WorldRemovePlayer(
                     {
                         /* The ordinary NPC_INFO remove — the same thing
                          * `npc_del` and a death do. See
-                         * docs/torirs_server_npc_slot_reap.md for why this queues
+                         * docs/archive/2026-08/torirs_server_npc_slot_reap.md for why this queues
                          * rather than clearing `active` directly. */
                         ToriRSServer_WorldNpcFree(srv, i);
                         cleared++;
@@ -17383,7 +17383,7 @@ ToriRSServer_WorldRemovePlayer(
      * straight back out to a new login before every observer's PLAYER_INFO has
      * reported this one gone would still read, to them, as the departed player
      * continuing. `ToriRSServer_WorldPlayerFree` is what closes that — see its
-     * own comment and docs/torirs_server_npc_slot_reap.md.
+     * own comment and docs/archive/2026-08/torirs_server_npc_slot_reap.md.
      */
     ToriRSServer_PlayerzonemapClear(player);
     ToriRSServer_WorldPlayerFree(srv, player->pid);
@@ -18143,7 +18143,7 @@ world_static_npcs_sync(struct ToriRSServer* srv)
      * incoming npcs below in the same pass — it no longer does, on purpose:
      * `ToriRSServer_WorldNpcFree` defers a slot's reuse eligibility until
      * `ToriRSServer_WorldNpcReap` runs at the end of the tick, after every
-     * player's NPC_INFO has already gone out (docs/torirs_server_npc_slot_reap.md).
+     * player's NPC_INFO has already gone out (docs/archive/2026-08/torirs_server_npc_slot_reap.md).
      * An incoming spawn below that would have landed on one of these exact
      * slots instead gets declined and picked up on the next rebuild pass —
      * a one-pass lag, not a capacity problem against a 4096-slot pool. Still
@@ -18242,7 +18242,7 @@ ToriRSServer_WorldBuildEntities(struct ToriRSServer* srv)
     /*
      * The npc roster comes from the content tree's `.spawn` files — 23,139 of
      * them, every static npc in OldSchool, sourced and checked against this
-     * cache by the since-retired tools/gen_spawns.py (docs/ITEM_AND_NPCS.md).
+     * cache by the since-retired tools/gen_spawns.py (docs/archive/2026-08/ITEM_AND_NPCS.md).
      *
      * This used to create all of them, and the comment that stood here defended
      * it: the client is told about npcs within 15 tiles, but the player can
@@ -21453,7 +21453,7 @@ ToriRSServer_WorldLocRevertQueue(
      * its own trail re-covers the tile, and the reference restarts the clock:
      * Zenyte's `BloodTrail.resetTimer()` sets `ticks = 30` again, which is what
      * produces the runs of 40, 50, 60, 90 and 110 ticks in the recorded raids
-     * (docs/TOB_RESEARCH.md M5). Queueing a second revert instead left the
+     * (docs/archive/2026-08/TOB_RESEARCH.md M5). Queueing a second revert instead left the
      * FIRST one standing, so a re-covered tile expired 30 ticks after it was
      * first painted however many times it was refreshed.
      *
@@ -21517,7 +21517,7 @@ ToriRSServer_WorldLocRevertQueue(
             continue;
         entry->active = 1;
         /* +1 for the same reason p_delay has one: the rest of this tick plus
-         * `duration` more (docs/osrs230_mockserver.md §3.10). */
+         * `duration` more (docs/archive/2026-07/osrs230_mockserver.md §3.10). */
         entry->delay = duration + 1;
         entry->loc_id = loc_id;
         entry->shape = shape;
@@ -21596,7 +21596,7 @@ ToriRSServer_WorldObjDelayedQueue(
             continue;
         entry->active = 1;
         /* +1 for the same reason a loc revert has one: the rest of this tick
-         * plus `delay` more (docs/osrs230_mockserver.md §3.10). */
+         * plus `delay` more (docs/archive/2026-07/osrs230_mockserver.md §3.10). */
         entry->delay = delay + 1;
         entry->duration = duration;
         entry->obj_id = obj_id;
@@ -21661,7 +21661,7 @@ phase_zones(struct ToriRSServer* srv)
  * before any encoding starts.
  */
 /*
- * Observation coordinates for every player (docs/SAILING_PLAN.md S2.4).
+ * Observation coordinates for every player (docs/archive/2026-08/SAILING_PLAN.md S2.4).
  *
  * `obs_*` is where a player is to be SEEN, which is not where they stand: a
  * player on a vessel deck stands in the map-instance pool, hundreds of squares
@@ -21677,7 +21677,7 @@ phase_zones(struct ToriRSServer* srv)
  */
 /*
  * One npc's projection, factored out because it is needed at two moments that
- * are not the same moment (docs/sailing_coverage.csv SAIL-50).
+ * are not the same moment (docs/archive/2026-08/sailing_coverage.csv SAIL-50).
  *
  * The per-tick sweep below is the one that matters for the wire. The other is
  * `npc_spawn`, which stands an npc on a tile no sweep has projected yet: an
@@ -21975,7 +21975,7 @@ ToriRSServer_WorldRefreshObservation(struct ToriRSServer* srv)
 
     /*
      * And the npcs, by the same rule and in the same pass
-     * (docs/sailing_coverage.csv SAIL-50).
+     * (docs/archive/2026-08/sailing_coverage.csv SAIL-50).
      *
      * Here rather than in the npc mover for the reason the player loop is here:
      * every observer's NPC_INFO this tick has to agree about where a deckhand
@@ -22067,7 +22067,7 @@ phase_info(struct ToriRSServer* srv)
  * unlock, but it does not say which map square plays which track -- that is
  * server data and no cache carries it. `torirs_server_music_regions.gen.h` is a join
  * of a community region table with the cache's own DBTable 44; see
- * the header's own banner for provenance and `docs/AUDIO_ACCURACY.md` §2.
+ * the header's own banner for provenance and `docs/archive/2026-08/AUDIO_ACCURACY.md` §2.
  *
  * A mapped square first unlocks its track if necessary, then starts it and
  * names it in the music tab. The unlock bit is a real varp bit the
@@ -23119,7 +23119,7 @@ phase_client_out(struct ToriRSServerPlayer* player)
          * Normal edge rebuilds carry no such ephemeral transition in this
          * server and retain their existing continuous-walk behavior.
          *
-         * A VESSEL DECK IS NOT THAT PATH (docs/sailing_coverage.csv SAIL-37).
+         * A VESSEL DECK IS NOT THAT PATH (docs/archive/2026-08/sailing_coverage.csv SAIL-37).
          * Boarding is a map-instance teleport like any other, so this barrier
          * used to arm on it — and `phase_players` skips every player holding
          * it, so a player who boarded took no step, ran no queue, resumed no
@@ -23179,7 +23179,7 @@ phase_client_out(struct ToriRSServerPlayer* player)
     }
 
     /*
-     * Sailing (docs/SAILING_PLAN.md S2). After the root selection because the
+     * Sailing (docs/archive/2026-08/SAILING_PLAN.md S2). After the root selection because the
      * update records address the ROOT view's entity list positionally, and
      * before PLAYER_INFO because a spawn here is what makes the boat's view
      * live — the deck rebuild it sandwiches would otherwise name a view the
@@ -23479,7 +23479,7 @@ phase_cleanup(struct ToriRSServer* srv)
 
     /* Every player's NPC_INFO for this tick is behind us (phase_clients_out
      * already ran) — slots freed this tick can now actually be reused. See
-     * docs/torirs_server_npc_slot_reap.md. */
+     * docs/archive/2026-08/torirs_server_npc_slot_reap.md. */
     ToriRSServer_WorldNpcReap(srv);
     /* Same reasoning, same timing, for pids — see ToriRSServer_WorldPlayerFree. */
     ToriRSServer_WorldPlayerReap(srv);
@@ -23626,7 +23626,7 @@ world_tick_body(struct ToriRSServer* srv)
     /* Vessels move after every actor has, and before the info streams, so the
      * tick a hull advances is the tick S2's WORLDENTITY_INFO will describe it
      * on — never a frame behind the players standing on it
-     * (docs/SAILING_PLAN.md S1). */
+     * (docs/archive/2026-08/SAILING_PLAN.md S1). */
     ToriRSServer_VesselTickAll(srv);
     /*
      * A hull the water refused parks silently, and the helmsman has just been

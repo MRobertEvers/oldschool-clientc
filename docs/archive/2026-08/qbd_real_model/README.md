@@ -25,7 +25,7 @@ model: 4816 vertices, 6863 faces, textured 6533, alpha 166
 greyscale masks drawn as if they were surfaces — which is the whole of the white
 and black appearance. Everything the earlier revision concluded from the
 opposite is void. See
-[`../qbd_port_compare/README.md`](../../../qbd_port_compare/README.md) for the
+[`../qbd_port_compare/README.md`](../qbd_port_compare/README.md) for the
 evidence, and for why the material-kernel route that was built to address this
 has since been removed.
 
@@ -77,7 +77,7 @@ the textures and the import model draws the right dragon. It is that 6,533 of it
 faces carry imported greyscale materials and the import's texture records carry no
 kernel flags, so every one of them draws through the stock opaque kernel with
 the mask as the surface. Diagnosis, pictures and the two raster bugs it turned
-up are in [`../qbd_port_compare/README.md`](../../../qbd_port_compare/README.md).
+up are in [`../qbd_port_compare/README.md`](../qbd_port_compare/README.md).
 
 **`rs2012_material_bake` skips `*_authored` models.** I added that skip
 (`parse_model_pack`) so the bake would tolerate authored rows in the pack. It

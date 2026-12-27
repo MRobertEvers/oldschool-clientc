@@ -1,6 +1,6 @@
 /*
  * test-platform-derived-io: the desktop executor's derived records
- * (asyncio.h TORIRS_IOK_DERIVED_READ / _WRITE; docs/CS2_JIT.md 4.5) against a
+ * (asyncio.h TORIRS_IOK_DERIVED_READ / _WRITE; docs/archive/2026-11/CS2_JIT.md 4.5) against a
  * real PlatformX_IO on a scratch directory.
  *
  *   platform_x_derived_io_test <scratch dir>     (emptied and recreated)

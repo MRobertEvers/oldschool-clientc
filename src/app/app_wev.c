@@ -591,7 +591,7 @@ App_WevDespawn(
  * Worldview registry's, and the interpolator is wev.c's. What stays is the
  * part that needs an App: which scene, which painter, which provider, and when.
  *
- * @see src/app.c, src/world/wev.h, docs/SAILING.md
+ * @see src/app.c, src/world/wev.h, docs/archive/2026-08/SAILING.md
  */
 
 /**
@@ -1503,7 +1503,7 @@ app_wev_register_deck_actors(
     if( view_id < 0 || view_id == WORLDVIEW_ROOT )
         return;
     /* C4: a flattened hull draws no actors at all — the deob short-circuits
-     * its whole population pass (docs/SAILING.md §5.3). */
+     * its whole population pass (docs/archive/2026-08/SAILING.md §5.3). */
     if( Wevs_IsLive(&app->wevs, view_id) && Wevs_Get(&app->wevs, view_id)->flattened )
         return;
     owner = app->world;

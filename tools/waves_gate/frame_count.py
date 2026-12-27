@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """frame_count -- dump the frames of a video section so a tick can be counted
-(docs/WAVES_ORCHESTRATOR.md section 9, after docs/RAID_ORCHESTRATOR.md section 3.1:
+(docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 9, after docs/archive/2026-10/RAID_ORCHESTRATOR.md section 3.1:
 anchor on the attack animation's first frame, count frames, not seconds; one game
 tick is 0.6 s; ten instances from two players, the distribution not a number).
 Copied from the raid loop's tools/raid_gate/frame_count.py at 94f55b306.

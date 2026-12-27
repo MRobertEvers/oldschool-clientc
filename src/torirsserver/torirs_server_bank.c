@@ -24,7 +24,7 @@
  * this small: the client already knows how to draw a bank, and it only needs to
  * be told what is in one.
  *
- * See docs/torirs_server_bank.md.
+ * See docs/archive/2026-07/torirs_server_bank.md.
  */
 #include "torirs_server_bank.h"
 #include "mem/torirs_mem.h"

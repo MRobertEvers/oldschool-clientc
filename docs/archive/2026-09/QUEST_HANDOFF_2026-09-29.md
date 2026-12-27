@@ -15,7 +15,7 @@ pushed after every pass.
 | 4 | 77 | 0 | -- | not started |
 | 5 | 10 | 0 | -- | unknown difficulty, not started |
 
-Tier 2's per-quest table is in `docs/QUEST_SUITE_KIT.md` Status and
+Tier 2's per-quest table is in `docs/archive/2026-09/QUEST_SUITE_KIT.md` Status and
 `build/close_tier2_table.tsv`. Every batch's contact sheet is linked in
 `test/quests/BATCHES.tsv` (sonnet-b27..b32 for tier 2).
 

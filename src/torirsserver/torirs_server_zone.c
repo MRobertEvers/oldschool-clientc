@@ -1669,7 +1669,7 @@ ToriRSServer_NpcViewDeltas(
     int dz = 0;
     /*
      * OBSERVED against OBSERVED, never one frame against the other
-     * (docs/sailing_coverage.csv SAIL-50).
+     * (docs/archive/2026-08/sailing_coverage.csv SAIL-50).
      *
      * This used to read raw x/z on both sides, and an npc standing on a vessel
      * deck stands in the map-instance pool — hundreds of squares off the real
@@ -1822,7 +1822,7 @@ ToriRSServer_PlayerzonemapPlayers(
 }
 
 /* ------------------------------------------------------------------ */
-/* Cross-frame candidates (docs/sailing_coverage.csv SAIL-50)          */
+/* Cross-frame candidates (docs/archive/2026-08/sailing_coverage.csv SAIL-50)          */
 /* ------------------------------------------------------------------ */
 
 

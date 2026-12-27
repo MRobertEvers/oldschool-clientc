@@ -36,7 +36,7 @@ app_settings_picker_commit(
  * The developer chrome instance (ui/dev_overlay.h) every developer panel is
  * built in: the frame-time panel (a side-app, app_tool_frame_time.c), the loc
  * editor, the map editor and the settings pickers. The node that draws it is
- * declared by the manifest (`type=debug_overlay`, docs/debug_overlay.md §2)
+ * declared by the manifest (`type=debug_overlay`, docs/archive/2026-08/debug_overlay.md §2)
  * and answered through UITREE_HOST_GET_DEBUG_OVERLAY.
  */
 

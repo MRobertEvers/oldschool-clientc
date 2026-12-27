@@ -1,9 +1,9 @@
 -- Hans, the Lumbridge castle greeter: talk to him, read his menu, pick the
 -- "I have come to kill everyone in this castle!" row, and watch him actually
--- flee and come back -- docs/QUEST_DRIVER_REMAINING.md phase D1. Hans has no
+-- flee and come back -- docs/archive/2026-09/QUEST_DRIVER_REMAINING.md phase D1. Hans has no
 -- Quest Helper guide, so this file has no scaffold to regenerate from
 -- (tools/quest_gate/new_quest.py); it is rewritten by hand onto the driver
--- kit instead (docs/QUEST_SUITE_KIT.md phase 3, worker 3d): t.exec for every
+-- kit instead (docs/archive/2026-09/QUEST_SUITE_KIT.md phase 3, worker 3d): t.exec for every
 -- click, npc.await_present/npc.await_gone (worker 2c) for the flee/return
 -- waits, and player.teleport to stand the player at a known tile rather than
 -- trusting the fixture's exact placement. No local helper function -- the
@@ -16,7 +16,7 @@
 -- route) are read at RUNTIME through the test-only
 -- `[debugproc,hans_test_constants]` (OSRS-Content/.../areas/lumbridge/
 -- scripts/hans_test_constants.rs2), never pinned as literals here -- the
--- rule this file exists to keep (docs/QUEST_DRIVER_PLAN.md phase-1 gate).
+-- rule this file exists to keep (docs/archive/2026-09/QUEST_DRIVER_PLAN.md phase-1 gate).
 --
 -- The server selftest (src/torirsserver/torirs_server_world_selftest.c,
 -- "hans selftest") checks three separable claims after the flee: he leaves,

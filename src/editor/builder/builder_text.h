@@ -4,7 +4,7 @@
 /**
  * Text plumbing the builders share: a growable buffer, and the one way a
  * builder changes a file -- a stroke of TEXT_SPLICE commands submitted to the
- * authority (docs/MAPED_IMPLEMENTATION.md section 2).
+ * authority (docs/archive/2026-10/MAPED_IMPLEMENTATION.md section 2).
  *
  * A builder never writes a file. A regeneration is the difference between
  * the document's current text and the newly emitted text, cut into splices

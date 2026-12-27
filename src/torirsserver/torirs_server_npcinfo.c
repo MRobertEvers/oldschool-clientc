@@ -85,7 +85,7 @@ read_combat_params(
  * Every param on every npc record, kept so `nc_param` can answer.
  *
  * `read_combat_params` above already walks this exact list and throws all but
- * fourteen keys away. That is the whole gap `docs/osrs230_mockserver.md` §3.13d
+ * fourteen keys away. That is the whole gap `docs/archive/2026-07/osrs230_mockserver.md` §3.13d
  * called "blocked on data": the data was being decoded and discarded one line
  * from here, and the type half it also wanted has been in the cache's param records
  * since cachepack first unpacked it.

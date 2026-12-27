@@ -904,7 +904,7 @@ bucket_paint_world(
      *
      * That is what the Inferno reported: shape-22 lava planes are ground decor
      * (@see painter_ground_decor_enabled), so the lava under the Ancestral
-     * Glyph drew over it while it walked. @see docs/glyph_lava_overdraw.md.
+     * Glyph drew over it while it walked. @see docs/archive/2026-09/glyph_lava_overdraw.md.
      *
      * A mask rather than a branch: this is read once per element per tile in
      * the drain's innermost loop, and `seam_relaxed` shares a cache line with

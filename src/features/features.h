@@ -29,7 +29,7 @@
  * server, not the cache. See src/revconfig/revconfig_profile.h.
  *
  * Interaction/routing was the first genuine two-model split (see
- * docs/PATHING_INTERACTION_PARITY.md); painter, lighting, and audio differences
+ * docs/archive/2026-07/PATHING_INTERACTION_PARITY.md); painter, lighting, and audio differences
  * live here as well. Other era-conditional behaviour should move here rather
  * than growing new `cache_revision >= N` tests at the call site.
  */
@@ -315,7 +315,7 @@ struct ToriRS_FeatureTable
     int npc_approach_uses_size;
     /**
      * How a mover standing INSIDE its pathing target's footprint gets out from
-     * under it. See docs/OSRS_PATHING_LOS.md §2.5.
+     * under it. See docs/archive/2026-08/OSRS_PATHING_LOS.md §2.5.
      *
      * 0 = one random cardinal tile, re-rolled every tick and not validated
      *     against collision — LostCity `PathingEntity.randomWalk`. In the
@@ -447,7 +447,7 @@ struct ToriRS_FeatureTable
      * 0 = asymmetric LoS (2004 / LostCity / live PvM): A can range B while B
      * cannot range back. 1 = modern symmetric LoS for *player-vs-player only*
      * (the 29 Aug 2019 LMS update): los(a→b) && los(b→a). PvM stays asymmetric
-     * either way. See docs/OSRS_PATHING_LOS.md.
+     * either way. See docs/archive/2026-08/OSRS_PATHING_LOS.md.
      */
     int los_symmetric_pvp;
     /**

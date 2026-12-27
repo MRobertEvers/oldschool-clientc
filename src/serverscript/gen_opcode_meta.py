@@ -835,7 +835,7 @@ EXTRA_OPCODES: dict[str, tuple[int, int, int, int, int]] = {
     # become a different type — which is exactly what LostCity's doors do, via
     # `loc_param(next_loc_stage)` and a second cache record per door. This
     # cache does not have that second record for 182 of its placed doors (see
-    # docs/DOORS_GATES_QUEUE.md), and OldSchool does not need one: since rev 228
+    # docs/archive/2026-08/DOORS_GATES_QUEUE.md), and OldSchool does not need one: since rev 228
     # the add packet carries an opFlags mask and a list of replacement labels,
     # and the 239 gamepack applies both per scene loc (deob class69/class108).
     # One record can therefore be "Open" on the tile the map put it on and
@@ -959,7 +959,7 @@ EXTRA_OPCODES: dict[str, tuple[int, int, int, int, int]] = {
 
     # vessel_spawn(config, size_x, size_z, coord, angle)(int)
     #
-    # The sailing hulls (docs/SAILING_PLAN.md S1). LostCity predates sailing by
+    # The sailing hulls (docs/archive/2026-08/SAILING_PLAN.md S1). LostCity predates sailing by
     # two decades, so like the map-instance band above these are engine-only
     # commands: the engine gets the mechanism (a hull that turns, moves and
     # collides against water), content keeps the decisions (which boat, where,

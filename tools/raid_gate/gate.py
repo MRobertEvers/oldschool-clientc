@@ -16,7 +16,7 @@ if __name__ == "__main__":
     # The quest gate runs as a child so that raid coverage (the encounter spec
     # table against the tick ledger, tools/raid_gate/raid_coverage.py) can be
     # graded afterwards for every test id named on the command line; a FULL
-    # coverage is part of a raid room's green (docs/RAID_ORCHESTRATOR.md 5).
+    # coverage is part of a raid room's green (docs/archive/2026-10/RAID_ORCHESTRATOR.md 5).
     code = suite.run_quest_gate("gate.py")
     # A name starting with `_` is not a room test (test/raids/README.md: the
     # three-client smoke `_party_smoke`): it has no encounter table to grade.

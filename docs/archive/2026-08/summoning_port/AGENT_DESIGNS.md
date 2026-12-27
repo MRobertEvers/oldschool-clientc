@@ -386,7 +386,7 @@ Unchanged from the existing path — **new archives need no JS5 wiring**.
    - CRC gotcha, `EXCEPTIONS.md` H4: the reference-table CRC covers the container **minus** the u16 version trailer. Get it wrong and the client rejects the archive. This is already right; don't re-derive it.
 2. `torirsserver-cache-check` asserts all 23 idx tables landed.
 3. **Point both the world and JS5 at the bake.** `js5_server --cache cache.osrs239.baked` and `[cache:boot] dir=cache.osrs239.baked`. This is the one-cache rule; `manifests/manifest_osrs239.ini` boots pristine `cache.osrs239` and will not see a single ported record — which is, usefully, the flag-off client for free.
-4. The client's metadata-prime barrier (`docs/JS5_INCREMENTAL_CACHE.md`, "Boot contract") validates `255/255` and every reference table **before `App_Init`**, then fills the sparse local cache on demand. A new archive is served like any other.
+4. The client's metadata-prime barrier (`docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md`, "Boot contract") validates `255/255` and every reference table **before `App_Init`**, then fills the sparse local cache on demand. A new archive is served like any other.
 5. Verify with `tools/js5_cache_verify.py` and `tools/js5_probe.py`.
 
 `--gamevals` skips archive 14 (`cp_names.c:1412` — nested interface+component, and that writer is flat), so ported interface component names never enter the baked cache's symbol table. Cosmetic; nothing at runtime reads gamevals.
@@ -1002,7 +1002,7 @@ Measured in `3rd/rscache/tools/cachepack/cp_merge.c:300-380`: **arity is observe
 
 ```ini
 ; OSRS-Content/osrs-content/scripts/skill_summoning/torirs_extras/summoning.enum
-; Policy: 2009scape Skills.java (SUMMONING) — remapped to stat 24, see docs/SUMMONING_PORT.md
+; Policy: 2009scape Skills.java (SUMMONING) — remapped to stat 24, see docs/archive/2026-08/SUMMONING_PORT.md
 [enum_681]
 val=25,24
 
@@ -1262,15 +1262,15 @@ Four files skip-list Summoning and must be amended in the same change, or the ag
 
 | file:line | text |
 |---|---|
-| `docs/PORTING_GUIDE.md:35` | *"Never copy rev-530 ids; skip bots/holiday/**Summoning**/RS2-only"* |
-| `docs/PORTING_GUIDE.md:683` | *"(bots, holiday events, **Summoning**, Fist of Guthix, …)"* |
-| `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65` | `| content/global/skill/summoning/**, Wolf Whistle | Summoning is not in OSRS |` |
-| `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:68` | `| Evil Turnip / summoning-linked patches | Summoning ecosystem |` |
-| `docs/SKILLS_CONTENT_PORT_QUEUE.md:101` | `| Summoning / Fist of Guthix / RS2-only | not in OSRS |` |
+| `docs/archive/2026-08/PORTING_GUIDE.md:35` | *"Never copy rev-530 ids; skip bots/holiday/**Summoning**/RS2-only"* |
+| `docs/archive/2026-08/PORTING_GUIDE.md:683` | *"(bots, holiday events, **Summoning**, Fist of Guthix, …)"* |
+| `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65` | `| content/global/skill/summoning/**, Wolf Whistle | Summoning is not in OSRS |` |
+| `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:68` | `| Evil Turnip / summoning-linked patches | Summoning ecosystem |` |
+| `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:101` | `| Summoning / Fist of Guthix / RS2-only | not in OSRS |` |
 
 Also: `SKILLS_CONTENT_PORT_QUEUE.md` claims *"Audit roster complete (23/23)"* at lines 148 and 348 — Summoning is row 24 and that claim breaks. The former `CLAUDE.md` question is settled: do not restore an agent-specific file; stale citations were deleted by explicit user direction.
 
-Add a `docs/SUMMONING_PORT.md` topic doc and a `port/summoning_530.map` ledger under `make -C src test-port`, per §7's "docs are part of done".
+Add a `docs/archive/2026-08/SUMMONING_PORT.md` topic doc and a `port/summoning_530.map` ledger under `make -C src test-port`, per §7's "docs are part of done".
 
 ---
 
@@ -1844,12 +1844,12 @@ Same shape for a loc, plus `pack/loc.client`.
 
 | # | file | edit |
 |---|---|---|
-| A1 | `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65` | delete the `summoning/**`, Wolf Whistle skip row → convert to owned rows `36a…` |
-| A2 | `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:68` | delete the Evil Turnip skip row (additive-only to the live `skill_farming/` tree) |
-| A3 | `docs/PORTING_GUIDE.md:35`, `:683` | drop "Summoning" from both skip clauses |
-| A4 | `docs/SKILLS_CONTENT_PORT_QUEUE.md:101`, `:148`, `:348` | drop the skip row; add audit row #24; correct the "23/23 complete" claims |
-| A5 | `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:265-282` | log **all four** new opcodes (11022–11024) + the `npc.alloc` base fix, **before any C is written** (§2.4/§4.5 step 4) |
-| A6 | `docs/SUMMONING_PORT.md` | new topic doc — "done" includes it (§7) |
+| A1 | `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65` | delete the `summoning/**`, Wolf Whistle skip row → convert to owned rows `36a…` |
+| A2 | `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:68` | delete the Evil Turnip skip row (additive-only to the live `skill_farming/` tree) |
+| A3 | `docs/archive/2026-08/PORTING_GUIDE.md:35`, `:683` | drop "Summoning" from both skip clauses |
+| A4 | `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:101`, `:148`, `:348` | drop the skip row; add audit row #24; correct the "23/23 complete" claims |
+| A5 | `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:265-282` | log **all four** new opcodes (11022–11024) + the `npc.alloc` base fix, **before any C is written** (§2.4/§4.5 step 4) |
+| A6 | `docs/archive/2026-08/SUMMONING_PORT.md` | new topic doc — "done" includes it (§7) |
 | A7 | obsolete `CLAUDE.md` citations | remove; explicit user decision says the agent-specific file is intentionally absent |
 
 ### Phase B — cache toolchain (nothing lands in the tree until this works)
@@ -2098,12 +2098,12 @@ Two checks, both permanent:
 
 | File:line **[verified]** | Current | Action |
 |---|---|---|
-| `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:65` | `\| content/global/skill/summoning/**, Wolf Whistle \| Summoning is not in OSRS \|` | Delete the skip row; replace with a pointer to the new queue doc. Wolf Whistle stays skipped for now (quest, out of scope) — state that explicitly rather than by omission. |
-| `docs/SCAPE2009_CONTENT_PORT_QUEUE.md:68` | `\| Evil Turnip / summoning-linked patches \| Summoning ecosystem \|` | Leave skipped in Phase 1-3; un-skip only when the Evil Turnip pouch lands. Note the blast radius: it touches the **live** `skill_farming/` tree (rows 1a-1g, all `done`) and must be additive. |
-| `docs/PORTING_GUIDE.md:35` | `…skip bots/holiday/Summoning/RS2-only` | Drop `Summoning`; add "Summoning is ported behind a flag — see `SUMMONING_PORT_QUEUE.md`". |
-| `docs/PORTING_GUIDE.md:683` | `(bots, holiday events, Summoning, Fist of Guthix, …)` | Same. |
-| `docs/SKILLS_CONTENT_PORT_QUEUE.md:101` | `\| Summoning / Fist of Guthix / RS2-only \| not in OSRS \|` | Split the row: Fist of Guthix stays, Summoning moves out. |
-| `docs/SKILLS_CONTENT_PORT_QUEUE.md:148, 348` | "Audit roster complete (23/23)" | Either add a #24 Summoning audit row and correct both counts, **or** state that Summoning is audited in its own queue and the 23/23 claim scopes to OSRS-native skills. Prefer the latter — less churn. |
+| `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:65` | `\| content/global/skill/summoning/**, Wolf Whistle \| Summoning is not in OSRS \|` | Delete the skip row; replace with a pointer to the new queue doc. Wolf Whistle stays skipped for now (quest, out of scope) — state that explicitly rather than by omission. |
+| `docs/archive/2026-08/SCAPE2009_CONTENT_PORT_QUEUE.md:68` | `\| Evil Turnip / summoning-linked patches \| Summoning ecosystem \|` | Leave skipped in Phase 1-3; un-skip only when the Evil Turnip pouch lands. Note the blast radius: it touches the **live** `skill_farming/` tree (rows 1a-1g, all `done`) and must be additive. |
+| `docs/archive/2026-08/PORTING_GUIDE.md:35` | `…skip bots/holiday/Summoning/RS2-only` | Drop `Summoning`; add "Summoning is ported behind a flag — see `SUMMONING_PORT_QUEUE.md`". |
+| `docs/archive/2026-08/PORTING_GUIDE.md:683` | `(bots, holiday events, Summoning, Fist of Guthix, …)` | Same. |
+| `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:101` | `\| Summoning / Fist of Guthix / RS2-only \| not in OSRS \|` | Split the row: Fist of Guthix stays, Summoning moves out. |
+| `docs/archive/2026-08/SKILLS_CONTENT_PORT_QUEUE.md:148, 348` | "Audit roster complete (23/23)" | Either add a #24 Summoning audit row and correct both counts, **or** state that Summoning is audited in its own queue and the 23/23 claim scopes to OSRS-native skills. Prefer the latter — less churn. |
 
 The former `CLAUDE.md` restoration proposal is rejected by explicit user direction. The correct
 governance fix is to remove its stale citations and keep binding rules in `PORTING_GUIDE.md`,
@@ -2124,8 +2124,8 @@ Not because Summoning is special, but because it is the first port that is **(a)
 
 - `OSRS-Content/README.md` — the `skill_summoning/torirs_extras/` directory and what it means; correct the two stale claims recon found (`pack/<type>.pack` as "the id authority, 40 of them"; `server/pack/*.pack` holding "skills and varp aliases").
 - `3rd/rscache/EXCEPTIONS.md` — **H1 is stale** (dbrow/dbtable are packable; verified 16711/16711 + 246/246 exact). Add an entry for the rev-530 profile and its codec deltas.
-- `docs/DBTABLES.md` — same H1 staleness.
-- A topic doc `docs/summoning.md` (case-file style, like `docs/skill_guide.md`) written *as part of done*, not after.
+- `docs/archive/2026-08/DBTABLES.md` — same H1 staleness.
+- A topic doc `docs/summoning.md` (case-file style, like `docs/archive/2026-08/skill_guide.md`) written *as part of done*, not after.
 
 ---
 

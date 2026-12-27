@@ -33,7 +33,7 @@ Platform selection, prerequisites, renderer flags, compatibility constraints,
 and known defects are centralized in
 [Platform quirks and contracts](docs/platform_quirks.md). Detailed active guides
 cover the [web build](docs/web_build.md), the
-[performance harness](docs/PERF_HARNESS.md), and the repository's
+[performance harness](docs/archive/2026-08/PERF_HARNESS.md), and the repository's
 [Windows toolchains](tools/toolchain/README.md).
 
 To make content with the map editor (ToriRSEd), start with
@@ -47,10 +47,10 @@ list line is swapped to it. The editor's state and open issues are in
 [docs/MAPED_STATUS.md](docs/MAPED_STATUS.md), its actions and keys in
 [docs/MAPED_HOTKEYS.md](docs/MAPED_HOTKEYS.md).
 
-Subsystem guides cover the [incremental JS5 client cache](docs/JS5_INCREMENTAL_CACHE.md),
-the [dedicated JS5 server](docs/JS5_SERVER.md), the
-[developer overlay and root UI layout](docs/debug_overlay.md), and
-[per-model depth testing](docs/toridraw_model_zbuffer.md) for models whose parts
+Subsystem guides cover the [incremental JS5 client cache](docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md),
+the [dedicated JS5 server](docs/archive/2026-08/JS5_SERVER.md), the
+[developer overlay and root UI layout](docs/archive/2026-08/debug_overlay.md), and
+[per-model depth testing](docs/archive/2026-08/toridraw_model_zbuffer.md) for models whose parts
 interpenetrate and cannot be resolved by face order alone.
 
 Finished plans, handoffs and replaced designs are in the
@@ -716,9 +716,9 @@ drain — that is the deadlock `TASK_RUNNER_BLOCKED` exists to prevent.
 | boot manifest | [`src/bootmanifest/`](src/bootmanifest/), [`manifests/`](manifests/) |
 
 Deeper guides: [WEB_SERVERS.md](docs/WEB_SERVERS.md),
-[JS5_INCREMENTAL_CACHE.md](docs/JS5_INCREMENTAL_CACHE.md),
-[JS5_SERVER.md](docs/JS5_SERVER.md),
-[WEB_CACHE_INDEXEDDB.md](docs/WEB_CACHE_INDEXEDDB.md),
+[JS5_INCREMENTAL_CACHE.md](docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md),
+[JS5_SERVER.md](docs/archive/2026-08/JS5_SERVER.md),
+[WEB_CACHE_INDEXEDDB.md](docs/archive/2026-08/WEB_CACHE_INDEXEDDB.md),
 [platform_quirks.md](docs/platform_quirks.md),
 [ui_click_system.md](docs/archive/2026-06/ui_click_system.md).
 
@@ -735,7 +735,7 @@ than any one of them being wrong.
 | `hidpi` | `[ui:boot]`, env `TORIRS_HIDPI` | `0`/`1` | Web: whether the drawable is device **pixels** (default off). Desktop: what HighDPI "automatic" means — `0` is window points, else device pixels |
 | HighDPI | device option 34, in-client | automatic / device pixels / window points | What 100% interface scaling is one pixel **of** |
 | Render resolution (the pixel limit) | device options 31/35, in-client | a resolution, or Match window | The largest buffer the game renders into: it caps what 100% interface scaling is, and the scale divides that |
-| Renderer | device option 36, in-client and saved; a renderer flag (`--opengl3[-zbuffer]`, `--d3d9[-zbuffer]`, `--gles2[-zbuffer]`, `--soft3d[-zbuffer|-rszbuffer]`, on the command line or in the manifest) always wins at launch | the renderers this build and window can start | Swapped live between two frames: the old renderer is freed, the window changes how it presents, the new one starts and is handed the scene again. The game, network and plugins keep running. Desktop SDL: Software / Software (depth buffer) / OpenGL / OpenGL (depth buffer). Windows XP: Software (GDI) / Software (depth buffer) / Direct3D 9 / Direct3D 9 (depth buffer). Every lane that offers Software offers Software (depth buffer), and on XRGB8888 lanes Software (OSRS z-buffer), the rev-241 client's own depth buffer (docs/toridraw_rszbuffer.md). Android and the browser keep the renderer they launched with. With no renderer flag, the saved pick is applied once preferences load. A pick that cannot start falls back and the page says so |
+| Renderer | device option 36, in-client and saved; a renderer flag (`--opengl3[-zbuffer]`, `--d3d9[-zbuffer]`, `--gles2[-zbuffer]`, `--soft3d[-zbuffer|-rszbuffer]`, on the command line or in the manifest) always wins at launch | the renderers this build and window can start | Swapped live between two frames: the old renderer is freed, the window changes how it presents, the new one starts and is handed the scene again. The game, network and plugins keep running. Desktop SDL: Software / Software (depth buffer) / OpenGL / OpenGL (depth buffer). Windows XP: Software (GDI) / Software (depth buffer) / Direct3D 9 / Direct3D 9 (depth buffer). Every lane that offers Software offers Software (depth buffer), and on XRGB8888 lanes Software (OSRS z-buffer), the rev-241 client's own depth buffer (docs/archive/2026-10/toridraw_rszbuffer.md). Android and the browser keep the renderer they launched with. With no renderer flag, the saved pick is applied once preferences load. A pick that cannot start falls back and the page says so |
 | Integer scaling | device option 30 = 1, in-client toggle beside interface scaling | on/off | Interface scaling rounded to whole multiples so every buffer pixel covers a whole number of window pixels |
 | Stretch mode | device option 30 = 0/2, in-client, shown only when it can matter | keep aspect / stretch to fill | Placing a buffer that is NOT the window's shape: a fixed frame, or a resizable one the window could not hold. A resizable buffer is otherwise the window's own shape and both modes draw the same picture |
 | `chrome_scale` | `[ui:boot]`, env `TORIRS_CHROME_SCALE` | `1..3` or a decimal (`1.5`, `1.25`), `dynamic`, unset | Device pixels per ToriRSChrome pixel, kept in quarters (`src/ui/torirs_chrome_scale_q.h`); the map editor's View > Chrome scale outranks the manifest |
@@ -1534,7 +1534,7 @@ resolved value in its boot line).
 
 This is the whole of "click across a river and walk up to the bank instead of
 doing nothing". Full pathing detail, including the op/interaction click's
-separate settings: [docs/OSRS_PATHING_LOS.md](docs/OSRS_PATHING_LOS.md).
+separate settings: [docs/archive/2026-08/OSRS_PATHING_LOS.md](docs/archive/2026-08/OSRS_PATHING_LOS.md).
 
 #### Worked example: the Inferno lava
 
@@ -1663,7 +1663,7 @@ Frame timing: each frame is shown for `frameLengths[frame]` client cycles at 50h
 ## Profiling
 
 The current counters, CSV format, work-versus-pacing boundary, and reproducible
-benchmarks are documented in [the performance harness](docs/PERF_HARNESS.md).
+benchmarks are documented in [the performance harness](docs/archive/2026-08/PERF_HARNESS.md).
 
 ### Profiling without sudo (macOS `sample`)
 
@@ -1707,7 +1707,7 @@ thread parked in `mach_msg2_trap`. Filter to the main thread
 ## UITree performance — what pegged the CPU on rev230
 
 > **2026-08-03 update:** for live frame-budget work see
-> [`docs/PERF_HARNESS.md`](docs/PERF_HARNESS.md). On `manifests/manifest_osrs230_embed.ini`
+> [`docs/archive/2026-08/PERF_HARNESS.md`](docs/archive/2026-08/PERF_HARNESS.md). On `manifests/manifest_osrs230_embed.ini`
 > with `-O0` + `TORIDRAW_OPT=1`, idle/ui frame p95 is ~8 ms (50 fps gate is
 > 20 ms). Soft3D remains the dominant stage; the numbers below are the
 > historical UITree-only story.
@@ -1790,7 +1790,7 @@ and **84% is inside `ToriDraw`** — the software renderer, which is where it
 belongs. `flamegraph_osrs230_before.svg` and `flamegraph_osrs230_after.svg` in
 the repo root are those two profiles. Re-measure with
 `./profile-mac.sh manifests/manifest_osrs243.ini` before citing these percentages —
-they are from an older tree; live numbers live in `docs/PERF_HARNESS.md`.
+they are from an older tree; live numbers live in `docs/archive/2026-08/PERF_HARNESS.md`.
 
 ### The rebuild burst — node size and the by-sub-id scan
 

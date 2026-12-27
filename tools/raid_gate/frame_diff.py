@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """frame_diff -- find the frames where a small region of a video changes, so a
-tick can be counted without reading frames by eye (docs/RAID_ORCHESTRATOR.md
+tick can be counted without reading frames by eye (docs/archive/2026-10/RAID_ORCHESTRATOR.md
 section 3.1; the first frame-count pilot of 2026-10-03 measured nothing because
 it tried to find a splat in whole frames).
 

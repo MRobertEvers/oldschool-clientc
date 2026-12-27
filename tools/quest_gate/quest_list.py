@@ -38,7 +38,7 @@ MAX_FRAMES_RE = re.compile(r"(?m)^[ \t]*max_frames\s*=\s*(\d+)\s*,")
 
 
 # A second suite run by the same tools (the raid room tests, test/raids/,
-# docs/RAID_ORCHESTRATOR.md section 6) must never be discovered by the quest
+# docs/archive/2026-10/RAID_ORCHESTRATOR.md section 6) must never be discovered by the quest
 # loop's `run.py --all`, `gate.py --all` or `make test-quests`, so it does not
 # live under test/quests/. tools/raid_gate/run.py and gate.py set these two
 # variables and exec the scripts here unchanged. Unset (or empty), nothing

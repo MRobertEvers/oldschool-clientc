@@ -5,7 +5,7 @@
  * (engine/torirs_debug_font_baked.c). The 2x and 3x tiers are DERIVED: the 1x
  * masks multiplied, every metric with them. That reads well except where it
  * does not -- a 1-pixel counter doubled is a 2-pixel blot (p12's a, e, s; the
- * queue is in docs/CHROME_SCALE.md) -- and the fix there is a hand-tuned tier:
+ * queue is in docs/archive/2026-11/CHROME_SCALE.md) -- and the fix there is a hand-tuned tier:
  * new pixel art at 2x or 3x, drawn by a person, kept beside the derived one.
  *
  * This is the hook for that. The metrics header carries, per face per tier,

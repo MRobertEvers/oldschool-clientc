@@ -9,7 +9,7 @@ lap total that course's own wiki page states.
 Why a total and not per obstacle: the per-obstacle split is already pinned by
 the scripts themselves, and the lap total is the number the wiki states in one
 place and a player can measure in one lap. Four of these courses were wrong by
-24-146 XP when this was written (docs/AGILITY_COMPLETION_PLAN.md §0.1), and
+24-146 XP when this was written (docs/archive/2026-08/AGILITY_COMPLETION_PLAN.md §0.1), and
 nothing in the tree would have noticed.
 
     tools/agility_xp_audit.py [--tree OSRS-Content/osrs-content]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hold the smelting table to the pinned wiki.
 
-Plan: docs/NEAR_REALITY_CONTENT_QUEUE.md slice D12.
+Plan: docs/archive/2026-08/NEAR_REALITY_CONTENT_QUEUE.md slice D12.
 
 The smelting table's row shape is unusual and cost me a wrong first parse: the
 LEVEL is the line BEFORE the bar's name, not after it, and the experience is

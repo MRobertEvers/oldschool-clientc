@@ -9,7 +9,7 @@ selftest_sailing(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
             "ToriRSServer selftest: two far-apart players each hold their own window\n");
     {
         /*
-         * The point of the per-player scene window (docs/SAILING_PLAN.md S0).
+         * The point of the per-player scene window (docs/archive/2026-08/SAILING_PLAN.md S0).
          * Before it the world had ONE 104x104 collision window: a second
          * player more than a scene away either stood on ground the server had
          * no collision for at all, or the window recentred on whoever acted
@@ -669,7 +669,7 @@ selftest_sailing(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                        "and the deck reservations went back to the pool");
 
         /*
-         * docs/SAILING_PLAN.md S2 — the wire.
+         * docs/archive/2026-08/SAILING_PLAN.md S2 — the wire.
          *
          * Same real ocean: the rows above proved the transform, these prove
          * the three packets that put it on a client, and the cross-world
@@ -1097,7 +1097,7 @@ selftest_sailing(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
 
             /*
              * The two notions of "aboard", and where they part company
-             * (docs/sailing_coverage.csv, area `aboard`).
+             * (docs/archive/2026-08/sailing_coverage.csv, area `aboard`).
              *
              * The server's notion is membership of the deck INSTANCE: a player
              * is on a hull when `ToriRSServer_VesselAtTile` answers for the
@@ -1385,7 +1385,7 @@ selftest_sailing(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                      * could not have offered the npc even at zero range. Both
                      * are checked here, and the second explicitly — a range
                      * fix alone would have looked right and shipped an empty
-                     * deck (docs/sailing_coverage.csv SAIL-50).
+                     * deck (docs/archive/2026-08/sailing_coverage.csv SAIL-50).
                      */
                     {
                         int chicken = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC,

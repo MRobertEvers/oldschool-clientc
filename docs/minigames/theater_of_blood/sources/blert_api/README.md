@@ -1,6 +1,6 @@
 # Blert HTTP API — harvested evidence
 
-Provenance for the measurements in [`docs/TOB_RESEARCH.md`](../../../TOB_RESEARCH.md).
+Provenance for the measurements in [`docs/archive/2026-08/TOB_RESEARCH.md`](../../../TOB_RESEARCH.md).
 Pulled 18 August 2026 from <https://blert.io>, which serves an unauthenticated JSON API
 alongside its website. Nothing here is authored by this project.
 

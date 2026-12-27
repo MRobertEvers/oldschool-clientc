@@ -14,13 +14,13 @@
 > ```
 > torirsserver: 3 friend/ignore cap(s) are not in any .constant — the lists are limited
 > only by this server's array sizes. Content owns these: see
-> docs/FRIENDS_PRIVATE_CHAT.md §2.3.
+> docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §2.3.
 > ```
 >
 > With the diff applied, **all five of those lines disappear** — that is the
 > cheapest check that it landed correctly, and §5 below is the full one.
 
-The engine side is `docs/FRIENDS_PRIVATE_CHAT.md`. This file is only the part a
+The engine side is `docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md`. This file is only the part a
 content author owns, and it is short on purpose: §1 says why.
 
 ---
@@ -68,7 +68,7 @@ does not have.
 // three dynamics per friend and two per ignore, off the client's *own* store,
 // which the server feeds with UPDATE_FRIENDLIST and UPDATE_IGNORELIST. So there
 // is no row the server can address and no if_settext it could usefully send --
-// see docs/FRIENDS_PRIVATE_CHAT.md §1.2.
+// see docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §1.2.
 //
 // Two things are the server's, and both are here:
 //

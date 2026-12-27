@@ -52,7 +52,7 @@
  *                       passwords hosts one itself, on 127.0.0.1:8092.
  *
  * The listening port also carries the editor's CONTROL LINK: a connection
- * whose first byte is 0xED (torirs_server_control.h, docs/MAPED_IMPLEMENTATION.md
+ * whose first byte is 0xED (torirs_server_control.h, docs/archive/2026-10/MAPED_IMPLEMENTATION.md
  * section 4) -- STATUS, RELOAD (scripts, server-pack groups, map squares,
  * spawns, and the client archives forwarded as CACHE_INVALIDATE), CHEAT,
  * SUBSCRIBE. Loopback only, or with the gate's ticket in its HELLO.
@@ -865,7 +865,7 @@ main(
          *
          * TORIRSSERVER_BIND asks. It exists because "the client and the server
          * are on the same machine" stopped being true: the Android lane
-         * (docs/android_architecture.md) runs the client on a phone, which
+         * (docs/archive/2026-08/android_architecture.md) runs the client on a phone, which
          * cannot reach another host's loopback by any means. Without this the
          * only ways to connect a real device were a USB port-forward or a TCP
          * relay -- both of which are workarounds for a one-line limitation.

@@ -3,7 +3,7 @@
 
 RuneLite cannot currently connect to this server -- its shipped client is
 revision 240 and the newest vendored protocol and archived cache are 239
-(docs/RSPROT_OSRS239_PORT.md §6) -- so "what would RuneLite make of this?"
+(docs/archive/2026-08/RSPROT_OSRS239_PORT.md §6) -- so "what would RuneLite make of this?"
 cannot be answered by asking RuneLite. This asks the next best authority: the
 RSProt tables the real client's protocol is generated from.
 

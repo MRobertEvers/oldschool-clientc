@@ -26,7 +26,7 @@
 > `clans_ranktitles` 695 (689, 699, 702, 705 are right).
 
 > Companion to `docs/archive/2026-08/friends_pm_chat_server_reqs.md`, same discovery pass —
-> the feature `docs/PORTING_GUIDE.md` §5.2 names as the direct follow-on:
+> the feature `docs/archive/2026-08/PORTING_GUIDE.md` §5.2 names as the direct follow-on:
 > *"Do friends/PM first; clan chat reuses its plumbing."* **Correction to
 > that section's framing**: LostCity has **no** Friends Chat / clan-chat
 > precedent at all (§5) — Friends Chat launched August 2008, after

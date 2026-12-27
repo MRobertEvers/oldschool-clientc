@@ -135,7 +135,7 @@ be isolated before a clean live acceptance can be recorded.
 ### Postmortem: why `::crystal_set` made the player Cry and never reached ToriRSServer
 
 > Permanent incident record and enforced invariants:
-> [`docs/CRYSTAL_SET_COMMAND.md`](docs/CRYSTAL_SET_COMMAND.md). The build now
+> [`docs/archive/2026-08/CRYSTAL_SET_COMMAND.md`](docs/archive/2026-08/CRYSTAL_SET_COMMAND.md). The build now
 > checks both the client fallthrough and the unique server command before
 > either client cache or server script artifacts can be produced.
 >

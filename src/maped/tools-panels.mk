@@ -1,4 +1,4 @@
-# Phase 3, owner `tools-panels` (docs/MAPED_IMPLEMENTATION.md section 1).
+# Phase 3, owner `tools-panels` (docs/archive/2026-10/MAPED_IMPLEMENTATION.md section 1).
 #
 # Included from src/makefile right after platform_check.mk, i.e. BEFORE
 # OBJ_DIR, CFLAGS, OBJS and the content paths are defined: rule lines here name

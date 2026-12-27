@@ -6,7 +6,7 @@ blocks. Library, plus a CLI for inspecting one cached page.
     tools/wiki_infobox.py "Goblin"
     tools/wiki_infobox.py "Black Knight" --raw hitpoints
 
-See docs/NPC_WIKI_STATS_PLAN.md §2. A page can hold more than one
+See docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md §2. A page can hold more than one
 `Infobox Monster` template (`{{Multi Infobox}}` wraps two on "Black Knight" —
 aggressive and passive forms are different combat records for the same
 creature) and each template can hold more than one version
@@ -237,7 +237,7 @@ def disambiguation_candidates(wikitext: str) -> list[str]:
     """Every article-namespace wikilink on a page with no `Infobox Monster` —
     the fan-out the retired `gen_npc_stats.py` used as a disambiguation
     fallback (`wiki_npc_join.py` reads every fetched page, candidates included; § "Fields
-    with no destination" in docs/NPC_WIKI_STATS_PLAN.md §2, extended in the
+    with no destination" in docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md §2, extended in the
     implementation to resolve names like "Soldier" or "Mummy" that the wiki
     only disambiguates). Order-preserved, deduplicated. Not filtered further
     here — the caller verifies a candidate by checking whether the npc id it

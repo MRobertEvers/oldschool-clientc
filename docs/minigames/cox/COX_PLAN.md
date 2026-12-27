@@ -1460,7 +1460,7 @@ yt-dlp --skip-download --write-auto-subs --sub-langs "en.*" --sub-format vtt \
 - [`minigame_gauntlet/`](../../../OSRS-Content/osrs-content/scripts/minigames/minigame_gauntlet/osrs243/) — the architectural precedent
 - [`minigame_inferno/`](../../../OSRS-Content/osrs-content/scripts/minigames/minigame_inferno/osrs243/) — tick-scripted multi-wave boss, ground effects
 - [`torirs_server_mapinstance.h`](../../../src/torirsserver/torirs_server_mapinstance.h) — instance limits and the rotation contract
-- [`docs/GAUNTLET.md`](../../GAUNTLET.md), [`docs/minigames/FIGHT_CAVES.md`](../FIGHT_CAVES.md)
+- [`docs/archive/2026-08/GAUNTLET.md`](../../archive/2026-08/GAUNTLET.md), [`docs/archive/2026-08/minigames/FIGHT_CAVES.md`](../../archive/2026-08/minigames/FIGHT_CAVES.md)
 
 ---
 
@@ -2237,7 +2237,7 @@ the player all render correctly; the monsters do not appear in any frame. That i
 the rev-239 wire, not CoX — `the osrs239-net profile (profiles/osrs239-net.ini)`'s own header lists
 `NPC_INFO` among the packets "whose layout moved" that the 239 client
 deliberately refuses rather than decoding with the 230 layout
-(docs/RSPROT_OSRS239_PORT.md §6). A rev-230 twin manifest against the same cache
+(docs/archive/2026-08/RSPROT_OSRS239_PORT.md §6). A rev-230 twin manifest against the same cache
 was tried and does not build a world at all. So the sheets are, for now, a
 geometry and camera check — real and useful, and honestly less than the name
 promises. Closing it is a 239 NPC_INFO port, tracked there rather than here.

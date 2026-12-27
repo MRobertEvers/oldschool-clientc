@@ -14,7 +14,7 @@
 #include <string.h>
 
 /* =========================================================================
- * CurveInterp — ported from docs/skeletal/CurveInterp.ts
+ * CurveInterp — ported from docs/archive/2026-06/skeletal/CurveInterp.ts
  * ========================================================================= */
 
 #define ULP 1.1920929e-7f

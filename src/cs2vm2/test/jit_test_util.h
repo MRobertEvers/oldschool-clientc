@@ -2,7 +2,7 @@
 #define CS2VM2_JIT_TEST_UTIL_H
 
 /*
- * Shared by the test-cs2-jit-* tests (docs/CS2_JIT.md section 6).
+ * Shared by the test-cs2-jit-* tests (docs/archive/2026-11/CS2_JIT.md section 6).
  *
  * A tiny assembler with labels, and the A/B the whole suite rests on: run a
  * script in a fresh VM WITHOUT an overlay, run it again in a fresh VM WITH

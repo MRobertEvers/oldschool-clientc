@@ -13,7 +13,7 @@
 * Only two functions remain, and neither of them names a component: the wear
  * gate went to content with TORIRSSERVER_FALLBACK_OPHELD (see torirs_server_equipment.c).
  *
- * See docs/torirs_server_player_systems.md §3.
+ * See docs/archive/2026-07/torirs_server_player_systems.md §3.
  */
 
 struct ToriRSServer;

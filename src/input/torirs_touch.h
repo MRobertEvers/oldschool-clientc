@@ -297,7 +297,7 @@ ToriRS_TouchSetOverlayTest(
  * it on while its panel is open, through the platform that owns the touch
  * (each backend's PlatformWindow wraps its ToriRS_Touch; the consumers add the
  * PlatformWindow_SetTouchGestureFrames call beside
- * PlatformWindow_SetTouchOverlayTest -- docs/GESTURES.md). Turning it off in
+ * PlatformWindow_SetTouchOverlayTest -- docs/archive/2026-11/GESTURES.md). Turning it off in
  * the middle of a gesture ends that gesture on the next event or tick.
  */
 void

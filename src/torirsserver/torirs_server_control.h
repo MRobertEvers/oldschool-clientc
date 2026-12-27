@@ -4,7 +4,7 @@
 /*
  * The game server's control link, and the live reload it carries.
  *
- * docs/MAPED_IMPLEMENTATION.md section 4 is the wire; docs/MAPED_DESIGN.html
+ * docs/archive/2026-10/MAPED_IMPLEMENTATION.md section 4 is the wire; docs/MAPED_DESIGN.html
  * #run is the behaviour. An editor (torirsmaped's LiveLink) connects to the
  * GAME port and says 0xED as its first byte -- 'G' is a WebSocket upgrade, 15
  * is JS5, the login opcodes are the game -- and from then on speaks frames

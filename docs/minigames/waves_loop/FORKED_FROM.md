@@ -1,6 +1,6 @@
 # What the waves loop copied from the raid branch
 
-`docs/WAVES_ORCHESTRATOR.md` section 2 allows one verbatim copy of the raid loop's
+`docs/archive/2026-10/WAVES_ORCHESTRATOR.md` section 2 allows one verbatim copy of the raid loop's
 tooling as a starting point. Every copy is listed here with the raid commit it came
 from. After the copy the file is the waves loop's own; later changes are reconciled
 by whichever branch reaches `v3` second. Nothing was cherry-picked or merged.
@@ -9,7 +9,7 @@ Raid branch: `origin/matthew-mbp-m4-raid-b1`. Its merge base with `v3` is `80b58
 
 | Date | Raid commit | Raid path | Waves path | Kind | Changed since the copy |
 |---|---|---|---|---|---|
-| 2026-10-03 | `94f55b306` | `docs/WAVES_ORCHESTRATOR.md` | `docs/WAVES_ORCHESTRATOR.md` | spec, in place | no |
+| 2026-10-03 | `94f55b306` | `docs/archive/2026-10/WAVES_ORCHESTRATOR.md` | `docs/archive/2026-10/WAVES_ORCHESTRATOR.md` | spec, in place | no |
 | 2026-10-03 | `94f55b306` | `tools/toa_fetch_wiki.py` | `tools/toa_fetch_wiki.py` | tool, in place (the pin guard: a different text lands as `.rev<revid>`); `v3` had not touched the file since the merge base | no |
 | 2026-10-03 | `94f55b306` | `tools/raid_gate/spec_check.py` | `tools/waves_gate/spec_check.py` | tool, renamed directory | yes: waves seam pass 1 `driver_port` (the closer's commit) |
 | 2026-10-03 | `94f55b306` | `tools/raid_gate/raid_coverage.py` | `tools/waves_gate/waves_coverage.py` | tool, renamed | yes: waves seam pass 1 `driver_port` (the closer's commit) |

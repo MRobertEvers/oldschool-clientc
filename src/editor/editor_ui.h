@@ -651,7 +651,7 @@ struct EditorUiAppServices
      *  measured. */
     uint64_t (*last_frame_us)(void* user_data);
 
-    /* The NPC editor's minimap and route legs (docs/NPC_EDITOR_DESIGN.md
+    /* The NPC editor's minimap and route legs (docs/archive/2026-11/NPC_EDITOR_DESIGN.md
      * 3.4): the loaded scene's collision, as the client built it. */
     /** The collision flags of ABSOLUTE tile (x, z) on `level`
      *  (world/map/collision_map.h COLL_FLAG_*), 1 when the tile

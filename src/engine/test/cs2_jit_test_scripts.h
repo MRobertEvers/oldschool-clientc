@@ -188,7 +188,7 @@ ct_wr64(
 }
 
 /* Recompute a pack's index checksum after a test edited its index (the
- * pack format's definition, docs/CS2_JIT.md 4.3). */
+ * pack format's definition, docs/archive/2026-11/CS2_JIT.md 4.3). */
 static inline void
 ct_pack_rechecksum(
     uint8_t* pack,

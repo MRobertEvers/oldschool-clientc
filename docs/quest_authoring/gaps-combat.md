@@ -782,7 +782,7 @@ lands through `~playerhit_n_melee`. A scratch fight at Defence 1 read one-tick h
 `26,26,16,16,24,24,...,27` (largest 27; the default roll could never pass 16). The committed Rum
 Deal fight on 99 Defence then ate all 10 sharks (`killSpirit.margin` lowest 44/99, sharks left 0,
 and `killSpider.margin` has none left): pray Protect from Melee for it (the test stages Prayer 47;
-the page and `docs/quests/rum_deal.md` section 4 say it negates the swing).
+the page and `docs/archive/2026-09/quests/rum_deal.md` section 4 say it negates the swing).
 
 **The other 29 test-fought npcs FIXED in matthew-mbp-m4-b68-seam1**, one quest-local block each
 (wiki oldid and the osrs243 `.npc` records line in the block's header; `tools/check_quest_combat_contract.py`

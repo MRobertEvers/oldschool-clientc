@@ -6,7 +6,7 @@
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
-> **EXECUTED.** Parts A–E were run. `docs/DBTABLES.md` is the deliverable and
+> **EXECUTED.** Parts A–E were run. `docs/archive/2026-08/DBTABLES.md` is the deliverable and
 > supersedes this file for anything factual; what stays here is the plan as
 > written plus, in each part, what actually happened where it differed.
 >
@@ -35,18 +35,18 @@
 1. Evidence-based friendly names for every cache dbtable that can be
    *identified* — in `OSRS-Content/osrs-content/configs/osrs243/all.dbtable.compack`,
    with the data files kept in agreement and the round-trip verified.
-2. `docs/DBTABLES.md` — the reference for what dbtables are, where they are
+2. `docs/archive/2026-08/DBTABLES.md` — the reference for what dbtables are, where they are
    used, how the two populations relate, and how server content consumes them.
    Outline in Part E; most of its raw material is gathered by Parts B–C.
 
 **Read first, in this order**
 
-- `docs/CONTENT_ARCHITECTURE.md` §8 — who owns a rule. The register/allocator
+- `docs/archive/2026-07/CONTENT_ARCHITECTURE.md` §8 — who owns a rule. The register/allocator
   disagreement pattern in §8.2(c) recurs *in this plan* (Part A).
 - The header of `configs/osrs243/all.dbtable.compack` — the two-populations rule and
   the id-collision constraint, already written down there.
 - The header of `configs/osrs243/all.varp.compack` §6.5 story (in
-  `docs/CONTENT_ARCHITECTURE.md`) — **a pack line is `names[id]`: an authored
+  `docs/archive/2026-07/CONTENT_ARCHITECTURE.md`) — **a pack line is `names[id]`: an authored
   name REPLACES the cache's, it does not alias it.** This is the single most
   important mechanic in the whole plan.
 - `3rd/rscache/EXCEPTIONS.md` and `3rd/rscache/tools/cachepack/README.md`
@@ -387,7 +387,7 @@ round-trip it. Not trivial enough to fold in here.
 
 ---
 
-## Part E — `docs/DBTABLES.md` outline
+## Part E — `docs/archive/2026-08/DBTABLES.md` outline
 
 Write it last, from what Parts B–D actually found. Sections:
 
@@ -431,7 +431,7 @@ D (investigation) → E (README). Each part ends with the suite green.
 
 Done means: Tier-1 tables renamed with provenance notes and a byte-verified
 round-trip; data files consistent; suite + boot green with one negative
-control exercised; `docs/DBTABLES.md` written with the full appendix table;
+control exercised; `docs/archive/2026-08/DBTABLES.md` written with the full appendix table;
 Part D's question answered in writing; a closing summary of
 verified / partial / blocked. If the cachepack round-trip in C.2 does not
 behave as expected, STOP the batch, do one table by hand, document the

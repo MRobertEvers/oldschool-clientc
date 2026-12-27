@@ -5,7 +5,7 @@ These instructions follow every instruction a loaded script can hold
 cache spells them and no dialect maps to them: they appear only in the array
 the interpreter's loop runs (CS2VM2_Script.run_ops), written by
 CS2VM2_ScriptPrepare (END_OF_SCRIPT, RUN_HANDLER) or by the load-time jit
-(the rest; docs/CS2_JIT.md). Each has one case in the loop
+(the rest; docs/archive/2026-11/CS2_JIT.md). Each has one case in the loop
 (cs2vm2_jit_cases.inc), checked by check_loop_arms.py.
 
 THE ORDER IS PART OF THE JIT BLOB FORMAT: a blob stores, per pc, the

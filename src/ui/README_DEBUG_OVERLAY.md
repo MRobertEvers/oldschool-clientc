@@ -161,7 +161,7 @@ resolves both baked fonts through the scene bridge itself and marks the node
 `always_dirty`, so §4.1 is only needed by a host that builds its tree by hand.
 Declared *after* the frame means painted after it, and the ordering survives
 everything the CS2 scripts do to the frame — see
-[`docs/debug_overlay.md`](../../docs/debug_overlay.md) §3 for why, and for the
+[`docs/archive/2026-08/debug_overlay.md`](../../docs/archive/2026-08/debug_overlay.md) §3 for why, and for the
 `TORIRS_DUMP_ROOTS` check. Every manifest with a root layout carries this block;
 what the client then puts in the model — a ten-frame frame-time average behind
 the `P` key — is `app_debug_overlay_*` in `src/app.c`, and §5 of that document.
@@ -541,7 +541,7 @@ boots in: `flat_controls` (plates, bare tabs with an accent line, a dark palette
 after the game's three, `TORIRS_CHROME_FONT_UI`, `_UI_SMALL`, `_UI_BOLD`, `_UI_MONO`
 and `_ICON`, named per role by `font_title`, `font_menu`, `font_small`, `font_code`
 and `font_icon`. The faces, their sizes, the bake and the theme's colour keys are
-in docs/CHROME_SCALE.md, "The UI faces"; `TORIRS_CHROME_THEME=osrs|flat|editor`
+in docs/archive/2026-11/CHROME_SCALE.md, "The UI faces"; `TORIRS_CHROME_THEME=osrs|flat|editor`
 picks one at boot (src/app/app_debug_ui.c). The tables below list the keys the
 first two themes had; the header (`struct ToriRSChromeTheme`) is the full list.
 
@@ -652,7 +652,7 @@ one control in its other state. So both are baked and
 one: the arts are 17 and 18 wide, `DBG_CHECK_SIZE` follows the style, and
 setting it dirties every panel the way `SetScale` does. Every other presentation
 of this chrome hears about it through `TORIRS_CHROME_CMD_CHECK_STYLE` -- see
-`docs/chrome_executors.md`, "Two checkboxes, and an option that picks one".
+`docs/archive/2026-08/chrome_executors.md`, "Two checkboxes, and an option that picks one".
 
 **The frame is the popout strip's own, and finding it needed a component dump.**
 An earlier bake used 5814–5822, a thin near-black nine-slice sitting beside the

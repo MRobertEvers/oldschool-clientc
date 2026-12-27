@@ -13,7 +13,7 @@ cache (the osrs243 `.obj`, `.loc` records; `pack/osrs243/category.pack`) is the 
 at this revision.
 
 Queue rows this closes: **#56–#62** in
-[`SKILLS_CONTENT_PORT_QUEUE.md`](../../SKILLS_CONTENT_PORT_QUEUE.md).
+[`SKILLS_CONTENT_PORT_QUEUE.md`](SKILLS_CONTENT_PORT_QUEUE.md).
 
 ## Implementation status (2026-08-16)
 
@@ -502,7 +502,7 @@ Missing the category — **dead Smelt clicks**:
 | [Smiths gloves (i)](https://oldschool.runescape.wiki/w/Smiths_gloves_(i)) | uniform + ice gloves | `smithing_uniform_gloves_ice` (27031) | lane |
 | [Ice gloves](https://oldschool.runescape.wiki/w/Ice_gloves) | BF / Foundry bar handling | `ice_gloves` (1580) | BF lane |
 | [Varrock armour](https://oldschool.runescape.wiki/w/Varrock_armour) 1–4 | 10 % double bar **at the Edgeville furnace only**; tiers cap at steel/mith/adam/all | `varrock_armour_easy…elite` (13104–13107) | **gap** S9 |
-| [Coal bag](https://oldschool.runescape.wiki/w/Coal_bag) | 27 coal (36 with cape), consumed after inventory coal | `coal_bag` (12019) | deferred — see [`MINING_COMPLETION_PLAN.md`](../../MINING_COMPLETION_PLAN.md) §6 |
+| [Coal bag](https://oldschool.runescape.wiki/w/Coal_bag) | 27 coal (36 with cape), consumed after inventory coal | `coal_bag` (12019) | deferred — see [`MINING_COMPLETION_PLAN.md`](MINING_COMPLETION_PLAN.md) §6 |
 | [Smithing catalyst](https://oldschool.runescape.wiki/w/Smithing_catalyst) | 2× XP, ½ coal | `smithing_catalyst` (27017) | lane (2022) |
 | [Ammo mould](https://oldschool.runescape.wiki/w/Ammo_mould) | 4 balls/bar | `ammo_mould` (4) | live |
 | [Double ammo mould](https://oldschool.runescape.wiki/w/Double_ammo_mould) | 8 balls / 2 bars | `double_ammo_mould` (27012) | lane |
@@ -615,7 +615,7 @@ The 8 kinds that share one shape (1 bar → N items, no extra input):
 gate; with no `quest_touristtrap/` in the tree, gate on the varp if one exists,
 otherwise ship ungated and record the debt in the row comment.
 
-Cross-lane: this **unblocks** [`FLETCHING_COMPLETION_PLAN.md`](../../FLETCHING_COMPLETION_PLAN.md)'s
+Cross-lane: this **unblocks** [`FLETCHING_COMPLETION_PLAN.md`](FLETCHING_COMPLETION_PLAN.md)'s
 crossbow chain, which currently has no way to obtain limbs or unfinished bolts.
 
 ### S4 — Single-item members products — queue #57
@@ -765,7 +765,7 @@ before the refactor.
 | [Shayzien armour](https://oldschool.runescape.wiki/w/Shayzien_armour) tiers 1–5, [Lovakite bar](https://oldschool.runescape.wiki/w/Lovakite_bar) | 2016 Kourend; objects exist (`shayzien_*`, `lovakite_bar`) but the Lovakite furnace and Shayzien are a whole-area lane | Kourend lane |
 | Crystal singing / [Song of the Elves](https://oldschool.runescape.wiki/w/Song_of_the_Elves) smithing | 2019 | Prifddinas lane |
 | [Barronite deposit](https://oldschool.runescape.wiki/w/Barronite_deposit) crushing, [Imcando hammer](https://oldschool.runescape.wiki/w/Imcando_hammer) acquisition | 2021 Camdozaal; partially present via `quest_defenderofvarrock` | Camdozaal lane (S9 only *consumes* the hammer) |
-| [Coal bag](https://oldschool.runescape.wiki/w/Coal_bag) | already deferred by [`MINING_COMPLETION_PLAN.md`](../../MINING_COMPLETION_PLAN.md) §6 | Mining lane |
+| [Coal bag](https://oldschool.runescape.wiki/w/Coal_bag) | already deferred by [`MINING_COMPLETION_PLAN.md`](MINING_COMPLETION_PLAN.md) §6 | Mining lane |
 | Torva restoration, spirit sigils, ancient wyvern shield, dragonfire ward | post-2009 boss chains | boss lanes |
 | Zalcano tephra refining | 2019 | Prifddinas lane |
 | [Blast Furnace](https://oldschool.runescape.wiki/w/Blast_Furnace) remainder (queue #62) | enter/machine/breakage all landed | SCAPE2009 §13c — closed |

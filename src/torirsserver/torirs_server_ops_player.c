@@ -6,7 +6,7 @@
  * opcode in turn and each returns 1 when it handled it.
  *
  * Two opcodes today, `p_oploc` and `p_opobj`, and the file exists rather than a
- * case in the big switch because `docs/serverscript.md` says new opcodes go in a
+ * case in the big switch because `docs/archive/2026-07/serverscript.md` says new opcodes go in a
  * domain file and because the rest of the `p_*` family — `p_opnpc`, `p_opheld`,
  * `p_opplayer` — belongs here beside them as each is written or corrected.
  *

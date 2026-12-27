@@ -2,7 +2,7 @@
 """Fail fast if the ::~crystal_set client/server contract regresses.
 
 The incident and its packet-level diagnosis live in
-docs/CRYSTAL_SET_COMMAND.md.  This checker deliberately spans both source
+docs/archive/2026-08/CRYSTAL_SET_COMMAND.md.  This checker deliberately spans both source
 trees because the original failure did too: revision-239 CS2 consumed the
 command as the local ``cry`` emote before CLIENT_CHEAT, while a second global
 ``[debugproc,crystal_set]`` made the eventual server result ambiguous.
@@ -41,7 +41,7 @@ RSPROT_TABLE = Path("3rd/rsprot/gen/osrs239_prot.h")
 # first, so the ordering check below still means what it did.
 WORLD = Path("src/torirsserver/torirs_server_world.c")
 WORLD_SELFTEST = Path("src/torirsserver/torirs_server_world_selftest.c")
-INCIDENT_DOC = Path("docs/CRYSTAL_SET_COMMAND.md")
+INCIDENT_DOC = Path("docs/archive/2026-08/CRYSTAL_SET_COMMAND.md")
 
 DEFAULT_CONTENT = Path("OSRS-Content/osrs-content")
 
@@ -198,7 +198,7 @@ def main() -> int:
         for error in errors:
             print(f"crystal-set contract: ERROR: {error}", file=sys.stderr)
         print(
-            "crystal-set contract: see docs/CRYSTAL_SET_COMMAND.md before changing this path",
+            "crystal-set contract: see docs/archive/2026-08/CRYSTAL_SET_COMMAND.md before changing this path",
             file=sys.stderr,
         )
         return 1

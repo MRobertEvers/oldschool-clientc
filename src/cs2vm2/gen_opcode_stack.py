@@ -337,7 +337,7 @@ MANUAL_STACK: dict[int, tuple[int, int, int, int]] = {
     #
     # The real fix is for this generator to read the proto pool instead of
     # guessing from names; that would re-shape several hundred opcodes at once
-    # and is deliberately NOT done here. See docs/FRIENDS_PRIVATE_CHAT.md §4.2.
+    # and is deliberately NOT done here. See docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §4.2.
     3601: (1, 0, 0, 2),  # FRIEND_GETNAME(index) -> username, previous username
     3604: (1, 1, 0, 0),  # FRIEND_SETRANK(username, rank)
     3605: (0, 1, 0, 0),  # FRIEND_ADD(username)

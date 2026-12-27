@@ -123,7 +123,7 @@ enum ToriRS_IOKind
     /*
      * A record DERIVED from the cache this executor serves -- something the
      * client computed from cache content and keeps so a later run can skip
-     * the work (today: the CS2 jit pack, docs/CS2_JIT.md section 4). The
+     * the work (today: the CS2 jit pack, docs/archive/2026-11/CS2_JIT.md section 4). The
      * executor scopes every name to the cache it was given in InitCacheId:
      * two caches never share a record, and a record never lands inside the
      * cache directory or the repository's tracked tree. `u.derived.name` is a

@@ -15,7 +15,7 @@
  * they go through the same parser as a tree's own file.
  *
  * Two tables already held most of the answer, which is what made this tractable
- * (docs/CONTENT_PACK_PLAN.md §5.2):
+ * (docs/archive/2026-07/CONTENT_PACK_PLAN.md §5.2):
  *
  *   the server column   `torirs_server_content.c`'s npc key ladder — hitpoints, attack,
  *                       strength, defence, magic, ranged, respawnrate, wanderrange,

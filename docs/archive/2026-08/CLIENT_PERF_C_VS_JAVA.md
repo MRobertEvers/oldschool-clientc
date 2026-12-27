@@ -23,7 +23,7 @@ the depth:
    Java client's scanline rasterizer.
 
 **Both optimisation levels are in scope.** `-O0` is what the C client's own
-harness gates on (`docs/PERF_HARNESS.md`: p95 < 20 ms at `-O0` with
+harness gates on (`docs/archive/2026-08/PERF_HARNESS.md`: p95 < 20 ms at `-O0` with
 `TORIDRAW_OPT=1`), and it is what a developer runs. `-O3` (`make OPT=1`) is what
 ships. The Java client is JIT-compiled and has no equivalent knob, so it is
 measured warm and compared against both.

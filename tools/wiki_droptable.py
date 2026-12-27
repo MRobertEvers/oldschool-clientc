@@ -12,7 +12,7 @@ against this tool's output.
     tools/wiki_droptable.py <gameval> [<gameval> ...]          (report only)
     tools/wiki_droptable.py --batch <file-of-gamevals> --write
 
-See docs/NPC_WIKI_DROPTABLES_PLAN.md §4. The page is joined by id, never by
+See docs/archive/2026-08/NPC_WIKI_DROPTABLES_PLAN.md §4. The page is joined by id, never by
 name (§1 of the plan): the npc's pin in pack/osrs243/npc.pack against the ids
 each cached page's infobox lists (tools/wiki_npc_join.py). The per-npc stats
 ledgers that once recorded that join were deleted on 2026-12-17.
@@ -355,7 +355,7 @@ def build_table(lines: list[dict], death_drop: dict | None = None) -> tuple[list
     # now the point: `npc_param` resolves per-npc at runtime, so the six TzHaar-
     # Xil share a label and each answers for itself.
     #
-    # See docs/NPC_WIKI_DROPTABLES_PLAN.md §7 and §9.
+    # See docs/archive/2026-08/NPC_WIKI_DROPTABLES_PLAN.md §7 and §9.
     out = [
         "if (npc_param(death_drop) ! null) {",
         "    obj_add(npc_coord, npc_param(death_drop), 1, ^lootdrop_duration);",

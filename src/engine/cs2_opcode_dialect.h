@@ -39,7 +39,7 @@
  * different command at 634 (the RS2_ section of cs2_opcode.h, mostly
  * stubbed signatures, RS2_CC_GETPARAM with real behaviour) are rows of the
  * RS2 table; CC_CREATE is CC_CREATE_V1 there.
- * The full list is docs/RS2_634_CLIENT_REFERENCES.md section 3.
+ * The full list is docs/archive/2026-07/RS2_634_CLIENT_REFERENCES.md section 3.
  */
 
 /** Pick the dialect for a cache profile: RS2 on dat2 -> RS2_634; OldSchool

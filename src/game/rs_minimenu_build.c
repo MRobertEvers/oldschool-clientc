@@ -334,7 +334,7 @@ add_inv_slot_select_row(
  * the paint script puts them. (It leaves a stray op4 "Read" on each backpack
  * *child*, which the real client hides behind the server's IF_SETEVENTS op
  * mask; reading the parent's ops instead of the child's is what keeps that row
- * out without needing the mask — docs/osrs230_mockserver.md §3.6.)
+ * out without needing the mask — docs/archive/2026-07/osrs230_mockserver.md §3.6.)
  */
 static int
 add_obj_cell_rows(

@@ -32,7 +32,7 @@ size-1 player pads 60 against a model reaching ~79, so a fifth of a tile of
 elbow does stand on the neighbouring square. Widening the span to cover it is
 not a fix -- the span is also what orders an entity against other entities, so
 inflating it makes an npc claim tiles nearer the camera than the projectile
-flying at it. @see docs/glyph_lava_overdraw.md. What this report is for is
+flying at it. @see docs/archive/2026-09/glyph_lava_overdraw.md. What this report is for is
 telling a span that is short by a FIFTH of a tile from one that is short by
 two tiles, because only the second can explain a floor plate across a boss.
 

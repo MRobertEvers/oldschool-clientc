@@ -52,7 +52,7 @@ static uint8_t g_bytes[64];
  * A round trip cannot catch a wrong version being selected — both versions are
  * two bytes and both round-trip perfectly through themselves. Only the byte
  * pattern distinguishes them, which is exactly the failure mode
- * docs/RSPROT_OSRS239_PORT.md describes: "a packet like that frames perfectly,
+ * docs/archive/2026-08/RSPROT_OSRS239_PORT.md describes: "a packet like that frames perfectly,
  * passes every length assert, and arrives as a different interface."
  */
 static void

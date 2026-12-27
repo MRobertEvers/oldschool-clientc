@@ -162,7 +162,7 @@ world_collision_del_loc(
  * Place-time LinkBelow shift matches ClientBuild.finishBuild (trueLevel--):
  * stamp FLOOR onto the playable collision level so wall dual-stamps that also
  * target that map stay mirrored. A post-hoc whole-word column overwrite would
- * split wall edges (docs/COLLISION_MAP.md).
+ * split wall edges (docs/archive/2026-08/COLLISION_MAP.md).
  */
 static void
 world_collision_apply_terrain(struct WorldBuilder* builder)

@@ -88,7 +88,7 @@ the merge checklist. Prove with seam pass 2's own scratch (`scratch` files of
 spell hits on its normal tick through an eat; the swing after an eat is 3 ticks late; an
 Attack pressed during a drink survives; `t.player.drink`'s `then_attack` still works.
 
-Evidence. `CONTENT_BUGS.md` ENG-4, ENG-16, ENG-17, ENG-18; `docs/WAVES_ORCHESTRATOR.md`
+Evidence. `CONTENT_BUGS.md` ENG-4, ENG-16, ENG-17, ENG-18; `docs/archive/2026-10/WAVES_ORCHESTRATOR.md`
 section 5 (the four engine findings) and section 10 lesson 14.
 
 ## engine: shared_combat_rules

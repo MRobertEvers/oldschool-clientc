@@ -18,7 +18,7 @@
 
 > **UPDATE 2026-08-02 (lane-blockers): half of blocker (a) is cleared, and the
 > half that is left is exactly blocker (b).** `container_for` is a registry —
-> see [`torirs_server_containers.md`](../../torirs_server_containers.md) — and it resolves as
+> see [`torirs_server_containers.md`](torirs_server_containers.md) — and it resolves as
 > `(srv, player, inv_id)`, branching on `owner_kind`, so `active_player` is out
 > of the resolve path and a WORLD table exists. That table is **empty by
 > construction**: `ToriRSServer_ContainerScope()` classifies everything as
@@ -51,7 +51,7 @@
 
 > Companion to `docs/archive/2026-08/questlist_chatmenu_levelup.md` and
 > `docs/archive/2026-08/friends_pm_chat_server_reqs.md`, same discovery pass
-> (`docs/PORTING_GUIDE.md` §5.3), for the interface `docs/PORTING_GUIDE.md`'s
+> (`docs/archive/2026-08/PORTING_GUIDE.md` §5.3), for the interface `docs/archive/2026-08/PORTING_GUIDE.md`'s
 > phase plan names right after drop tables: *"shops (wants the shop dbtable
 > pattern)."* There is no shop dbtable pattern in play here — see §4 — that
 > phrase turned out to describe a different, unrelated reward-shop family.
@@ -199,7 +199,7 @@ auto-repaint idiom. shopside does **not** follow that shape: bankside is
 
 **Buying (confirmed):** a plain `IF_BUTTON<n>` lands on `interface_300:16`
 with sub-id = slot. Op index alone is ambiguous in a way that's worse than
-bank's withdraw ladder (`docs/torirs_server_bank.md` §4): op1's *meaning itself*
+bank's withdraw ladder (`docs/archive/2026-07/torirs_server_bank.md` §4): op1's *meaning itself*
 depends on client state (`%varbit6348`), so the server must track the same
 quantity mode to interpret a click on op1/op6 correctly — it cannot infer
 "Buy 1" vs "Value" from the op index alone.
@@ -207,7 +207,7 @@ quantity mode to interpret a click on op1/op6 correctly — it cannot infer
 The custom "Buy X" round-trip (op9) — how a player sets a custom amount, how
 it threads back into `shop_main_init`'s `$int1`/`$int2` or `shop_main_update`'s
 `$obj3`/`$int4` — **is not shown in this corpus.** Bank's own custom
-withdraw uses `P_COUNTDIALOG` (opcode 128, `docs/torirs_server_bank.md` §5); it's a
+withdraw uses `P_COUNTDIALOG` (opcode 128, `docs/archive/2026-07/torirs_server_bank.md` §5); it's a
 reasonable but unconfirmed inference that shop reuses the same prompt.
 
 **Selling (not confirmed in this corpus):** no `.cs2` here shows a sell
@@ -233,14 +233,14 @@ bank tab, not a static dbtable the client reads once.**
   each `[name]/size=N` — matching LostCity's per-shop `.inv` model (§6)
   rather than one shared "shop stock" table.
 - The `omnishop_shop_data`/`omnishop_stock_data` dbtable
-  (`configs/osrs243/all.dbtable`, `docs/DBTABLES.md` rows 39-42) is **not** read by
+  (`configs/osrs243/all.dbtable`, `docs/archive/2026-08/DBTABLES.md` rows 39-42) is **not** read by
   any of `shopmain`'s CS2 — grepping `script_1074/1075/1076/2228/2229/2230/2231`
   for `db_getfield`/`db_find`/`oc_cost` returns nothing, and
-  `docs/DBTABLES.md`'s own interface-closure column lists `—` for it. The
+  `docs/archive/2026-08/DBTABLES.md`'s own interface-closure column lists `—` for it. The
   only CS2 consumers of "omnishop" (`script_7257`/`script_7258`, called from
   `script_3165`/`script_3166`) belong to separate point-currency reward-shop
   interfaces (Barbarian Assault-style, Bounty Hunter store, Giants'
-  Foundry) — **not** `shopmain`/`shopside`. Read `docs/PORTING_GUIDE.md`'s
+  Foundry) — **not** `shopmain`/`shopside`. Read `docs/archive/2026-08/PORTING_GUIDE.md`'s
   "wants the shop dbtable pattern" phrase as referring to that other family,
   not this one.
 

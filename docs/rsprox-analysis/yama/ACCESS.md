@@ -2,7 +2,7 @@
 
 Sources: RSProx index 4498 (first contract [297..404], "In any case" [7143..7155]), 3268
 [3995..4019], 798 [3384..3400], 3329 [1173..1190], 3371 [52]. A line or rate no recording
-reaches comes from `docs/minigames/yama/sources/` (Transcript_Yama, Yama, Dossier,
+reaches comes from `docs/archive/2026-11/minigames/yama/sources/` (Transcript_Yama, Yama, Dossier,
 Forgotten_lockbox) and is marked wiki below. Test: `test/bosses/yama_entry.lua`.
 
 | item | R | ours | verdict |

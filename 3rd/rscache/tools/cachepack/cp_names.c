@@ -1614,7 +1614,7 @@ cp_asset_name_find(
 /* ---- emitting the gamevals back ------------------------------------------ */
 
 /*
- * `docs/CONTENT_PACK_PLAN.md` §5.5 — write `pack/<rev>/<ns>.pack` back into the cache's
+ * `docs/archive/2026-07/CONTENT_PACK_PLAN.md` §5.5 — write `pack/<rev>/<ns>.pack` back into the cache's
  * own symbol table, so the cache is self-describing.
  *
  * Layer 0 came from here in the first place, and nothing stops the trip running

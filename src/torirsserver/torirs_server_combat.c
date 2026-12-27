@@ -1273,7 +1273,7 @@ ToriRSServer_CombatAddXp(
          *   - a boosted stat is left where the potion put it.
          * This used to snap anything below the base up to the base on every
          * xp drop, so a content drain -- Verzik's, Olm's, a Sourhog's -- was
-         * cancelled by the player's next hit (docs/RAID_ORCHESTRATOR.md
+         * cancelled by the player's next hit (docs/archive/2026-10/RAID_ORCHESTRATOR.md
          * section 4). Back down only when the base actually fell beneath it
          * (a negative grant, which LostCity refuses outright): a boost above a
          * base the player no longer has is power the experience no longer pays
@@ -4449,7 +4449,7 @@ ToriRSServer_CombatRespawnTick(struct ToriRSServer* srv)
         npc->active = 1;
         /* Should already be 0 by now — the death that set respawn_tick ran
          * its own tick's phase_cleanup reap strictly before any later tick's
-         * phase_world could reach here (see docs/torirs_server_npc_slot_reap.md).
+         * phase_world could reach here (see docs/archive/2026-08/torirs_server_npc_slot_reap.md).
          * Explicit anyway: a slot stuck at pending_free=1 would be silently
          * invisible to npc_spawn's scan forever. */
         npc->pending_free = 0;

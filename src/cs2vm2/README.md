@@ -7,7 +7,7 @@ CS2VM2 is a yield-capable Jagex CS2 bytecode interpreter aligned with
 **Lineage:** `tools/interfacex` → `v1/vm/cs2vmx` → `src/cs2vm2`
 
 The production C client's scheduler and atomic frame-publication contract are
-documented in [CS2 execution and frame settlement](../../docs/CS2_EXECUTION.md).
+documented in [CS2 execution and frame settlement](../../docs/archive/2026-08/CS2_EXECUTION.md).
 
 The interpreter executes VM opcodes (arithmetic, control flow, stack ops) directly.
 Anything that touches game state — inventory, vars, UI widgets, models, async loads —
@@ -103,7 +103,7 @@ load-time overlay (below), NULL when the script runs its `prepared_ops`.
 
 ## The load-time jit
 
-Design: [`docs/CS2_JIT.md`](../../docs/CS2_JIT.md). API: `cs2vm2_jit.h`.
+Design: [`docs/archive/2026-11/CS2_JIT.md`](../../docs/archive/2026-11/CS2_JIT.md). API: `cs2vm2_jit.h`.
 
 A script keeps its opcodes (canonical instructions, `enum CS2_Op`, translated
 once from its dialect's wire ids) and operands exactly as they were loaded (the

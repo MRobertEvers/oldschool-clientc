@@ -7,7 +7,7 @@
 ## Why this exists
 
 `pack/<rev>/11_musicjingles.pack` was `jingle_0` ... `jingle_314` — the id spelled
-back at itself. `docs/SKILLING_SOUNDS.md` §6 filed this as genuinely blocked,
+back at itself. `docs/archive/2026-08/SKILLING_SOUNDS.md` §6 filed this as genuinely blocked,
 for a reason `tools/gen_sound_names.py` did not have to deal with: JS5 index 11
 (music jingles), unlike index 6 (music tracks) or index 4 (sound effects),
 carries **no name hashes at all** in this cache's reference table (`flags & 1`

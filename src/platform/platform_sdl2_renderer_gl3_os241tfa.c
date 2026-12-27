@@ -15,7 +15,7 @@
  * (trspk_toridraw_face_needs_projector, trspk_os241_write_*_vertex,
  * trspk_os241_place_projector_run). Its own frame, dispatch and bake chain;
  * the chain's steps are the ones the os1 chain is made of
- * (platform_sdl2_renderer_gl3_internal.h). docs/toridraw_rszbuffer.md.
+ * (platform_sdl2_renderer_gl3_internal.h). docs/archive/2026-10/toridraw_rszbuffer.md.
  */
 
 #include "platform/platform_sdl2_renderer_gl3_internal.h"

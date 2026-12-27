@@ -1,7 +1,7 @@
 # fix.royaltrouble_sea_snake progress
 
 ## step 1 (research, done)
-- Sources: docs/quests/royal_trouble.md:19-20 (149, 100 hp, melee close / ranged far, poison 9, Slayer 40 to damage);
+- Sources: docs/archive/2026-10/quests/royal_trouble.md:19-20 (149, 100 hp, melee close / ranged far, poison 9, Slayer 40 to damage);
   OSRS wiki Giant_Sea_Snake (fetched 2026-10-02): hp100 att170 str90 def160 mag1 rng130, all bonuses 0, max hit 14,
   Crush+Ranged, speed 4, poison 9, size 5, 20% earth weakness, npc id 1101. Cache configs/all.npc stat1..5 = 170/160/90/100/130 agrees.
   Wiki Royal_Trouble: fight is in an instance; Protect from Melee up close, ranged from distance.

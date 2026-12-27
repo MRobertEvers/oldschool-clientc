@@ -570,7 +570,7 @@ decode_if3_hook(
  * client's draw path tiles on bit 0).
  *
  * Field-by-field diff and the source for each decision:
- * docs/RS2_634_CLIENT_REFERENCES.md section 2.
+ * docs/archive/2026-07/RS2_634_CLIENT_REFERENCES.md section 2.
  *
  * Everything the OldSchool layout lacks:
  *

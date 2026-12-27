@@ -613,7 +613,7 @@ app_boot_refuse(char const* message);
 uint32_t
 App_CS2ScriptLruBound(void);
 
-/* ---- the CS2 jit's platform cache (app.c; docs/CS2_JIT.md 4.1) ---- */
+/* ---- the CS2 jit's platform cache (app.c; docs/archive/2026-11/CS2_JIT.md 4.1) ---- */
 
 /** A loaded clientscript by id, for the jit pack's store (`user` is the
  *  CacheProvider). CS2JitScriptLookup's shape. */

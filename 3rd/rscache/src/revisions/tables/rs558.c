@@ -15,7 +15,7 @@
  * so it is a framemap_v3 build that is still a frame_v1 build. Do not copy
  * rs643's frame_v2 slot. frame_v2 begins at 610; naming it here would
  * consume a leading byte which is not present and shift every transform in the
- * archive — the trap that burned the rev-530 recon (docs/SUMMONING_PORT.md).
+ * archive — the trap that burned the rev-530 recon (docs/archive/2026-08/SUMMONING_PORT.md).
  * This table names frame_v1, as rs530's does.
  *
  * Every slot below was measured against this cache rather than assumed, using

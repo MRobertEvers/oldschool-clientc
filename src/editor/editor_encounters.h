@@ -287,7 +287,7 @@ Editor_EncountersTextWithout(
 /* ---- the Drops tab: an npc's death drops as the server's script states them --
  *
  * The tree has no drop-table document: an npc's drops are RuneScript, its
- * `[ai_queue3,<npc>]` death queue (docs/NPC_DROPTABLES_TODO.md; first
+ * `[ai_queue3,<npc>]` death queue (docs/archive/2026-08/NPC_DROPTABLES_TODO.md; first
  * written by tools/wiki_droptable.py or by hand, kept by hand), either inline
  * or through a `~proc` / `@label` it calls. The reader recognises the shape
  * that tool first wrote and every hand-ported table shares -- unconditional `obj_add(npc_coord, <obj>,
@@ -356,7 +356,7 @@ enum Editor_CombatTemplate
      *  (npc/osrs243/dark_wizard.rs2), read from the content tree. */
     EDITOR_COMBAT_CASTER,
     /** `~npc_rangeattack;` -- the generic, param-driven ranged swing
-     *  (npc_combat_ranged.rs2; docs/NPC_WIKI_STATS_PLAN.md 0.4). */
+     *  (npc_combat_ranged.rs2; docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md 0.4). */
     EDITOR_COMBAT_RANGER,
     /** The default swing, then `npc_statheal(hitpoints, 2, 0);`: a starting
      *  point that mends itself, for the step builder to shape. */

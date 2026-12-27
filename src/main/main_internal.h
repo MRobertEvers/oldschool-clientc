@@ -269,7 +269,7 @@ struct MainPacing
      * TORIRS_UNLOCKED and `[net:boot] clock=` where the transport is chosen. */
     int unlocked_opt;
     /* TORIRS_PACE_SPIN=1: burn the pacing wait instead of sleeping it. Profiling
-     * aid for isolating wake-up cost from render cost; see docs/PERF_HARNESS.md. */
+     * aid for isolating wake-up cost from render cost; see docs/archive/2026-08/PERF_HARNESS.md. */
     int pace_spin;
     /* How the frame is paced (--pacer / TORIRS_PACER, below). */
     struct ToriRS_Pacer frame_pacer;
@@ -526,7 +526,7 @@ struct MainHost
 {
     struct App app;
     struct AppConfig cfg;
-    /* THE game clock (clock/game_clock.h, docs/GAME_CLOCK.md): configured at
+    /* THE game clock (clock/game_clock.h, docs/archive/2026-12/GAME_CLOCK.md): configured at
      * boot (MainSim_BootClock), begun once a frame (frame_input), handed to
      * the App through cfg.game_clock. */
     struct GameClock clock;

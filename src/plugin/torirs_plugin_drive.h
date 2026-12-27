@@ -3,8 +3,8 @@
 
 /*
  * quest-driver: the engine seam the test-only `api.drive` Lua module is built
- * out of.  docs/QUEST_DRIVER_PLAN.md is authoritative on mechanism and
- * docs/ARCHITECT.md on who owns which file; this header is the contract the
+ * out of.  docs/archive/2026-09/QUEST_DRIVER_PLAN.md is authoritative on mechanism and
+ * docs/archive/2026-09/ARCHITECT.md on who owns which file; this header is the contract the
  * two halves meet at, and it is the ONE file every builder reads.
  *
  * Three rules hold everywhere below.
@@ -46,7 +46,7 @@ struct ToriRS_CmdBus;
 
 /*
  * The verb result set, fixed by the design doc.  Do not add a member without
- * changing docs/QUEST_DRIVER_DESIGN.md: a test reads these strings.
+ * changing docs/archive/2026-09/QUEST_DRIVER_DESIGN.md: a test reads these strings.
  */
 enum DriveResult
 {
@@ -998,7 +998,7 @@ enum DriveResult DrivePointer_ActionForSlot(
 
 /** The LOGGED bypass: fabricate a one-row menu and run the real dispatcher.
  *  It is never the default path. The ledger note the design doc requires
- *  (docs/QUEST_DRIVER_PLAN.md S5.3) is QD.note in pointer.lua's QD.drive.op
+ *  (docs/archive/2026-09/QUEST_DRIVER_PLAN.md S5.3) is QD.note in pointer.lua's QD.drive.op
  *  -- the quest ledger a gate actually reads -- not a TORIRS_REPORT here;
  *  a C caller wanting a stderr trace of its own should add one at its own
  *  call site (QD-16). */
@@ -1281,7 +1281,7 @@ struct DriveNpcRow
     int overhead_timer;
     /**
      * What the npc is DOING, for a raid test that reacts to the boss rather
-     * than to a timer (docs/RAID_ORCHESTRATOR.md section 4, `npc.state`).
+     * than to a timer (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 4, `npc.state`).
      *
      * `anim_id` / `anim_frame` are the primary (action) track as it is being
      * DRAWN -- -1 / 0 when no action seq plays (the idle and walk loops are
@@ -1663,7 +1663,7 @@ struct ToriRS_CmdBus* PluginDriveCore_CmdBus(void);
  * every pump, not just once on an event. content_test.c's
  * ContentTest_DrawRequested has no quest-mode equivalent of the mailbox's
  * `active && (capture_path[0] || click_phase >= 0 || hover_requested)`
- * forced-draw branch (docs/QUEST_DRIVER_REMAINING.md B0): quest mode never
+ * forced-draw branch (docs/archive/2026-09/QUEST_DRIVER_REMAINING.md B0): quest mode never
  * sets `active`, so that whole branch is dead there, and a world frame with
  * nothing else raising the redraw request (no animation, no camera drift) can go
  * an unbounded number of logic frames without ever rendering again --

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Derive Prifddinas' clan-crystal recolour table from the cache.
 
-Plan: docs/NEAR_REALITY_CONTENT_QUEUE.md slice C7.
+Plan: docs/archive/2026-08/NEAR_REALITY_CONTENT_QUEUE.md slice C7.
 
 Wearing a clan's crystal recolours crystal equipment into that clan's livery.
 The cache ships every variant as its own obj, named `<base>_<clan>`, so the

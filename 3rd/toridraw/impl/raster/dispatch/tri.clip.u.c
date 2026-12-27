@@ -33,7 +33,7 @@ static const int g_toridraw_triangle_reciprocol_shift = 16;
  *  for a z-buffered client (the rs2012 QBD) can carry priorities that were
  *  never used to order anything, and honouring them here overrides the depth
  *  sort with values that mean nothing - which looks like a model sorting
- *  inside-out. See docs/qbd_toridraw_streaks_debug.md. */
+ *  inside-out. See docs/archive/2026-08/qbd_toridraw_streaks_debug.md. */
 static int
 toridraw_ignore_priorities(void)
 {

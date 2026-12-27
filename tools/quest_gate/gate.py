@@ -78,7 +78,7 @@ suppressed, so a FAIL row always keeps its picture.
 MINIMUM SHAPE. The rules about row/PNG counts, `quest.*` rows,
 `quest.varp_complete`/BLOCKED, and "every non-setup row has a shot" describe
 the NEW scaffold (`t.quest.bind{...}`, `t.exec(...)`) from
-docs/QUEST_SUITE_KIT.md phase 2, which auto-shoots every row it writes
+docs/archive/2026-09/QUEST_SUITE_KIT.md phase 2, which auto-shoots every row it writes
 (core.lua's own `record_with_shot`) -- by construction, a well-formed
 t.exec/t.check row can never trip the shot rule, so a shotless non-setup row
 is a genuine capture failure, not a false positive waiting to happen. A

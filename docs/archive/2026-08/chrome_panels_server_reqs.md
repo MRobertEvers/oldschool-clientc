@@ -34,7 +34,7 @@
 >    either, so the button is dead in this cache's clientscripts and no server
 >    or engine change can make it fire.
 
-> Third round of the discovery pass (`docs/PORTING_GUIDE.md` §5.3), companion
+> Third round of the discovery pass (`docs/archive/2026-08/PORTING_GUIDE.md` §5.3), companion
 > to `docs/archive/2026-08/questlist_chatmenu_levelup.md`, `docs/archive/2026-08/shop_server_reqs.md`, and
 > `docs/archive/2026-08/friends_pm_chat_server_reqs.md`. Unlike the first two rounds, all
 > three interfaces here are **modern (2018+) OSRS client features with no
@@ -69,7 +69,7 @@ case `struct_3742`).
 **Exhaustive grep of every proc reachable from the onload finds nothing
 beyond `stat_xp`/`stat_base` (already-transmitted) and `clientclock`
 (client-native tick counter).** `STAT_BASE`/`STAT_XP` are landed
-(`docs/combat_hud.md` §2); `IF_SETONSTATTRANSMIT` dispatch is landed
+(`docs/archive/2026-07/combat_hud.md` §2); `IF_SETONSTATTRANSMIT` dispatch is landed
 (`src/game/rs_cs2_dispatch.c:228-241`, confirmed); `IF_SETONTIMER`/
 `CC_SETONTIMER` dispatch is landed (`src/app.c:3874-3898`, confirmed — fires
 once per client tick for every component with a timer hook).
@@ -210,7 +210,7 @@ writes a player's levels/xp into a separate SQL table (`hiscore`/
 `hiscore_large`) on every autosave, for an out-of-band website to query —
 **write-only, no read path anywhere in that checkout**, and structurally the
 same "separate service, not a RuneScript trigger" shape
-`docs/PORTING_GUIDE.md` §5.2 already names for LostCity's `FriendServer`. If
+`docs/archive/2026-08/PORTING_GUIDE.md` §5.2 already names for LostCity's `FriendServer`. If
 ToriRSServer ever wants real hiscore data, the LostCity-shaped move is a
 persistence-sync service, not content.
 
@@ -320,7 +320,7 @@ onload reads `%varbit9656` at mount (`script_3826` → 3827 → 3837/3840).
 | `.varp`/`.varbit` overlay for the view/ignore/value-mode toggles (`settings_varp_ehc_5`, `loottools_varp1`) | loot-tracker-specific, minor | **not declared** (`grep` confirms zero hits under `scripts/`) — same class as `bank_closing`/`shop_quantity` in `docs/archive/2026-08/shop_server_reqs.md` §5 |
 | CS2 opcodes 7613/7614/7616/7617/7621 | loot-tracker-specific, client-side | **not implemented** in this build's VM |
 | Re-decompile `script_7166`/`script_7133` | prerequisite to everything else here | **corpus gap**, confirmed missing |
-| NPC-death drop-roll mechanism | **pre-existing, already documented** — NOT loot-tracker-specific; the tracker has nothing to show without it, same as it has nothing to show without NPCs existing | **mostly landed** — `ToriRSServer_WorldNpcDied` (`torirs_server_world.c:3360-3382`, confirmed) runs `[ai_queue3,<npc>]` drop scripts with a `param=death_drop` fallback; 71/71 LostCity `drop tables/scripts` confirmed present, 69 compiling (97.2%, `docs/LOSTCITY_PORT_TRIAGE.md`), blocked on npc-category plumbing for the rest |
+| NPC-death drop-roll mechanism | **pre-existing, already documented** — NOT loot-tracker-specific; the tracker has nothing to show without it, same as it has nothing to show without NPCs existing | **mostly landed** — `ToriRSServer_WorldNpcDied` (`torirs_server_world.c:3360-3382`, confirmed) runs `[ai_queue3,<npc>]` drop scripts with a `param=death_drop` fallback; 71/71 LostCity `drop tables/scripts` confirmed present, 69 compiling (97.2%, `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md`), blocked on npc-category plumbing for the rest |
 
 ### 3.2 LostCity precedent
 
@@ -328,7 +328,7 @@ onload reads `%varbit9656` at mount (`script_3826` → 3827 → 3837/3840).
 feature postdates rev 254 by roughly fifteen years. LostCity's `drop
 tables/` (71 scripts, confirmed count) is a real, already-tracked dependency
 — but it's the drop tables' own dependency, already queued as the next
-content slice after shops per `docs/LOSTCITY_PORT_TRIAGE.md`, not something
+content slice after shops per `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md`, not something
 this feature adds.
 
 ---
@@ -675,7 +675,7 @@ Under Fixed the canvas used to stay at 765×503 while script 5355 still carved
 `strip_w` from it, so the launcher sat on the stone edge. The client now
 measures that right-docked full-height strip after layout and grows the fixed
 canvas to `765 + strip_w` (see `App_SyncFixedChromeInset` /
-`docs/gameframe_layout_resize.md` §8.3b). Collapsed strip → canvas 807×503;
+`docs/archive/2026-08/gameframe_layout_resize.md` §8.3b). Collapsed strip → canvas 807×503;
 panel open → 1077×503. Click centres move with the strip (right edge of the
 new canvas), not the old x≈744 on a 765 canvas.
 

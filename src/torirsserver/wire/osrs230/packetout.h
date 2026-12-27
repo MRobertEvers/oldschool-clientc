@@ -16,9 +16,9 @@
  * PAYLOAD LAYOUTS mostly follow the lc254 builders in net_out.c. The one
  * deliberate divergence: MOVE_GAMECLICK is a fixed 5-byte destination body
  * (rev 230/239), not the classic var-u8 waypoint packet. See
- * docs/OSRS_PATHING_LOS.md. `osrs230_packetout_size` is the mock's framing
+ * docs/archive/2026-08/OSRS_PATHING_LOS.md. `osrs230_packetout_size` is the mock's framing
  * table: >=0 fixed, -1 var-u8 (the builder writes the length byte itself).
- * See docs/osrs230_mockserver.md.
+ * See docs/archive/2026-07/osrs230_mockserver.md.
  */
 
 #include "net/rev/pktnames.h"

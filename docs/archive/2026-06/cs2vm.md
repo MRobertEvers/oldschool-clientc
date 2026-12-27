@@ -5,7 +5,7 @@
 `Opcodes.kt` and `Script.kt` from that project (766 opcodes generated into
 `src2/vm/cs2_opcode.h`).
 
-CS1 interface scripts (`cs1Scripts`) remain on [`cs1vm`](../../cs1vm.md).
+CS1 interface scripts (`cs1Scripts`) remain on [`cs1vm`](../2026-07/cs1vm.md).
 
 ## Cache requirement
 
@@ -120,5 +120,5 @@ inline).
 
 ## Related
 
-- [CS1 VM](../../cs1vm.md)
+- [CS1 VM](../2026-07/cs1vm.md)
 - [Equipment IF3 rendering](../2026-07/equipment_if3_rendering.md)

@@ -5,7 +5,7 @@ Pass: `matthew-mbp-m4-waves-b1-seam7`. Written by the waves orchestrator from te
 `build/author_state/matthew-mbp-m4-waves-b1-test1/`, rows TEST-1 to TEST-4 and the
 authors' content bugs in `docs/minigames/waves_loop/CONTENT_BUGS.md`). Four seams, one
 fixer at a time, in this order. The method is seam pass 5's ("How a content seam works
-here", `SEAM_TRIAGE_2026-10-04b.md`); the standing rules are `docs/WAVES_ORCHESTRATOR.md`
+here", `SEAM_TRIAGE_2026-10-04b.md`); the standing rules are `docs/archive/2026-10/WAVES_ORCHESTRATOR.md`
 section 12 (OSRS first, the wiki over the cache, never the 2004 source, prayer checked on
 the animation tick).
 

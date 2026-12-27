@@ -4,7 +4,7 @@
  *
  * The 1x bake (torirs_chrome_skin_baked.c) is the cache's art at its own size.
  * Drawing it at 2x or 3x needs art at 2x and 3x, and there are two kinds of
- * slot that must not be scaled the same way (docs/CHROME_SCALE.md):
+ * slot that must not be scaled the same way (docs/archive/2026-11/CHROME_SCALE.md):
  *
  *   GLYPH     a mark read by its shape: tool icons, the check and radio marks
  *             and their boxes, the scroll and tree arrows, Close / Popout /

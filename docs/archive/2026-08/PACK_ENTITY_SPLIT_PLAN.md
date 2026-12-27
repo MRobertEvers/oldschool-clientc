@@ -31,7 +31,7 @@
 > reproduced the old behaviour exactly, by design, and finding those was the
 > reason to do any of it.
 >
-> A deliberate successor to [`CONTENT_PACK_PLAN.md`](../../CONTENT_PACK_PLAN.md) —
+> A deliberate successor to [`CONTENT_PACK_PLAN.md`](../2026-07/CONTENT_PACK_PLAN.md) —
 > whose title is *"one pack file per namespace, two encoders"*, which is the
 > premise this changes. That doc's §0 still holds in full and nothing here
 > touches it; its §7 field register is this change's prerequisite, not its rival.
@@ -118,7 +118,7 @@ reason to declare arity, and §11 says what to do instead.
 before applying it**, reporting `LOADED` / `MISSING` / `STALE` each boot.
 `server/pack` is a generated dat2 (`main_file_cache.dat2` + `idx128/129/6/9`),
 gitignored, never edited. The remaining step —
-[`PORTING_GUIDE.md`](../../PORTING_GUIDE.md) §3.6 item 1 — is deleting the text parse
+[`PORTING_GUIDE.md`](PORTING_GUIDE.md) §3.6 item 1 — is deleting the text parse
 for band-carried fields now that boot proves the two identical.
 
 **That step was not taken, and §6 was wrong to want it first.** Measured while
@@ -252,7 +252,7 @@ One pair per namespace, beside the existing name table:
 ```
 
 They list **entity names, not ids** — the tree's standing rule is that no content
-file carries a bare id ([`LOSTCITY_PORT_TRIAGE.md`](../../LOSTCITY_PORT_TRIAGE.md) §13
+file carries a bare id ([`LOSTCITY_PORT_TRIAGE.md`](../2026-07/LOSTCITY_PORT_TRIAGE.md) §13
 bar 5), because an id has nothing to resolve and so cannot fail to resolve. The
 id comes from the shared name table, which is the point of the namespace staying
 shared.
@@ -518,7 +518,7 @@ all.
 This lands **after** the two lanes in flight (`lane-triggers`,
 `lane-droptables`), both of which write content and one of which owns
 `make -C src torirsserver-scripts`. It also wants
-[`PORTING_GUIDE.md`](../../PORTING_GUIDE.md) §3.6 item 1 finished first — deleting the
+[`PORTING_GUIDE.md`](PORTING_GUIDE.md) §3.6 item 1 finished first — deleting the
 text parse for band-carried fields — so that step 2b's verification has one
 source to check membership against rather than two.
 
@@ -733,7 +733,7 @@ Five things the seed makes visible that were not on disk before:
 4. **`dbrow` and `dbtable` get no pair, because the packer has no routing answer
    to record.** Their authored layer states `data=` and `column=`, keys
    `configs/osrs243/all.dbrow` never states, so the merge cannot observe their arity and
-   refuses them as duplicates *before any gate runs* (`docs/DBTABLES.md`). 65
+   refuses them as duplicates *before any gate runs* (`docs/archive/2026-08/DBTABLES.md`). 65
    dbrows and 10 dbtables are therefore routed by nothing at all today, which is
    precisely the population §5 expects the split to earn most on. They join when
    the arity hole is closed. The seeder reports this per type rather than
@@ -772,7 +772,7 @@ Five things the seed makes visible that were not on disk before:
 
 ### 8.7 Corrections to this document
 
-Re-measured, because [`PORTING_GUIDE.md`](../../PORTING_GUIDE.md) §7 says to:
+Re-measured, because [`PORTING_GUIDE.md`](PORTING_GUIDE.md) §7 says to:
 
 - §1 says npc has "9 native client fields, 13 param projections, 20 server-band
   opcodes". `fields/npc.ini` says **1 native (`category`), 12 param projections,

@@ -26,8 +26,8 @@ RS_Minimenu_AddWorldRows(
  * Exported (were static to this file) for the quest driver's
  * DrivePointer_ActionForSlot (src/plugin/torirs_plugin_drive_pointer.c),
  * which does the same `App_MinimenuRowFind`-style matching by ACTION ID,
- * never by row text (docs/QUEST_DRIVER_PLAN.md S5.2). Owner of this export:
- * verbs-pointer (docs/ARCHITECT.md).
+ * never by row text (docs/archive/2026-09/QUEST_DRIVER_PLAN.md S5.2). Owner of this export:
+ * verbs-pointer (docs/archive/2026-09/ARCHITECT.md).
  */
 int
 opnpc_action_for_slot(int slot);

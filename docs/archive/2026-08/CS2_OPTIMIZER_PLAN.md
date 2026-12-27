@@ -934,7 +934,7 @@ changes numbers everything else is measured against, so it goes first.
 ## 15. Windows XP profile-driven execution order (2026-08-22)
 
 > Superseded for implementation order by
-> [`CS2_OPTIMIZATION_TARGETS.md`](../../CS2_OPTIMIZATION_TARGETS.md). The target list
+> [`CS2_OPTIMIZATION_TARGETS.md`](CS2_OPTIMIZATION_TARGETS.md). The target list
 > incorporates the result that the incremental sequence below did not produce
 > enough improvement and uses a world-render-dominance budget.
 >
@@ -946,7 +946,7 @@ changes numbers everything else is measured against, so it goes first.
 > written but should not be used as a baseline.
 
 This section updates **priority**, not the architecture above. It is based on
-the symbol-bearing 32-bit SSE2/Soft3D capture in `docs/winxp_profiles/` and
+the symbol-bearing 32-bit SSE2/Soft3D capture in `docs/archive/2026-08/winxp_profiles/` and
 takes precedence over the older suggestion to begin with frame-memory work.
 
 ### 15.1 What the quiet profile says

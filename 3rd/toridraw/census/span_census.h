@@ -23,7 +23,7 @@
  *                             a binary file the span bench replays. This is
  *                             what makes a kernel A/B a measurement instead of
  *                             an argument: frame times on this suite vary ~2x
- *                             run to run (docs/PERF_HARNESS.md), which is an
+ *                             run to run (docs/archive/2026-08/PERF_HARNESS.md), which is an
  *                             order of magnitude wider than any span kernel's
  *                             whole contribution, so no number taken through a
  *                             live frame can score one.

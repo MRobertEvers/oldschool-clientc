@@ -3,7 +3,7 @@
 Same-frame A/B of `painter_paint_bucket` against `painter_paint_world3d` (the
 reference cascade), 2026-08-19, after the seam exception was narrowed to the
 lateral gate + ground-only release (`src/painters/painters_bucket.u.c`,
-`docs/painter_bucket_vs_world3d.md` "The seam exception"). Every frame here
+`docs/archive/2026-06/painter_bucket_vs_world3d.md` "The seam exception"). Every frame here
 was rendered twice in the SAME tick — world3d, then bucket — so a pixel diff is
 the painter alone; since every final sweep is 0 px, one frame per view is kept
 (the world3d one; the bucket frame is byte-identical).

@@ -5,7 +5,7 @@
 
 The editor server saves into its content tree and `make torirsserver-packs`
 writes its allocation ledgers and stamp into it, so the live session cannot point
-either at OSRS-Content (read only by rule, docs/MAPED_IMPLEMENTATION.md
+either at OSRS-Content (read only by rule, docs/archive/2026-10/MAPED_IMPLEMENTATION.md
 section 0). The mirror is real directories holding a symlink per file for the
 trees a build or a save writes into or resolves paths under, and a directory
 symlink for the large pure-asset trees nothing writes:

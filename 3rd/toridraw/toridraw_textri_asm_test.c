@@ -9,7 +9,7 @@
  *
  * BIT-EXACT, not close. A textured triangle that lands one texel row off does
  * not read as a wrong pixel; it reads as a wrong-looking rock, which is the
- * streaking class of bug in docs/qbd_toridraw_streaks_debug.md. Both sides run
+ * streaking class of bug in docs/archive/2026-08/qbd_toridraw_streaks_debug.md. Both sides run
  * the same integer arithmetic -- the asm kept `idivl` rather than taking a
  * reciprocal precisely so this comparison could stay exact -- so any difference
  * at all is a bug in the walk, not a rounding difference.

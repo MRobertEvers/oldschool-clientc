@@ -1304,7 +1304,7 @@ CS2VM2_PushStrFrameLocal(
     /* Push a copy, not the local's pointer. No opcode writes through a
      * popped string any more (UPPERCASE / LOWERCASE allocate their result, so
      * a constant can be pushed by pointer), which would let this push the
-     * pointer too; that is unmeasured and kept for later (docs/CS2_JIT.md
+     * pointer too; that is unmeasured and kept for later (docs/archive/2026-11/CS2_JIT.md
      * 2.7 item 3). */
     return CS2VM2_PushStr(vm, CS2VM2_StrDupLen(vm, value->text, value->len));
 }
@@ -16700,7 +16700,7 @@ CS2VM2_SetActiveAndDotComponentId(
     break
 
 /*
- * A fused group's guard and its common end (docs/CS2_JIT.md 2.3), from the
+ * A fused group's guard and its common end (docs/archive/2026-11/CS2_JIT.md 2.3), from the
  * shape table the builder and the validator use, so the numbers have one
  * source. The guard changes nothing when it fails: `goto stop` leaves pc at
  * the group's first instruction, which the general path then runs alone,
@@ -16941,7 +16941,7 @@ frame_moved:
          * baseline band. Reverted. The hot opcodes are all < 64, so GCC already
          * emits a jump table for that cluster and had already inlined the small
          * static handlers; there was no dispatch overhead left to remove. See
-         * "the fast path that changed nothing" in docs/CS2_OPTIMIZATION_TARGETS.md
+         * "the fast path that changed nothing" in docs/archive/2026-08/CS2_OPTIMIZATION_TARGETS.md
          * before rebuilding it. */
 
         /* Nothing is saved for a yield: an instruction that can yield puts

@@ -661,7 +661,7 @@ app_try_move_player(
  * RECT is rsmod ReachStrategy keyed off the **placed shape** via
  * collision_exit_strategy / collision_approach_from_shape (wall 0–3/9,
  * wall-decor 4–8, rectangle 10/11/22). The XRSPS clipType/action heuristic
- * that used to live here was deleted — see docs/OSRS_PATHING_LOS.md §1.1.
+ * that used to live here was deleted — see docs/archive/2026-08/OSRS_PATHING_LOS.md §1.1.
  */
 static struct CollisionApproach
 app_scenery_approach(

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Persistent real-client content acceptance runner. See docs/CONTENT_SELFTEST.md."""
+"""Persistent real-client content acceptance runner. See docs/archive/2026-09/CONTENT_SELFTEST.md."""
 import argparse
 import re
 import json

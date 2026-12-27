@@ -1,6 +1,6 @@
 # Curated worklist: cache-declared options with no binding.
 # Derived from `world_interaction_scan.py --coverage`, filtered per
-# docs/WORLD_INTERACTIONS.md S4 (the false-positive classes).  Status is NOT
+# docs/archive/2026-08/WORLD_INTERACTIONS.md S4 (the false-positive classes).  Status is NOT
 # stored here -- `--worklist` re-resolves every row against the script tree,
 # so a row cannot claim done while the binding is absent.
 #
@@ -138,7 +138,7 @@ dig_mud	loc	mdaughter_swampbubbles1	op1	Dig-up	-	Mud
 #   drink_from  100_osman_fountain / cauldron_generic_drink -- the Fountain page
 #     lists options as "None"; a container is USED on a fountain, and no
 #     "Drink-from" is documented for The Feud. Implementing one would invent
-#     mechanics. See docs/WORLD_INTERACTIONS.md §3.6.
+#     mechanics. See docs/archive/2026-08/WORLD_INTERACTIONS.md §3.6.
 #   altar       mm_gorillastatue1 "Gorilla Statue" -- a Monkey Madness prop
 #     whose Pray-at carries quest semantics that could not be verified; a
 #     generic prayer recharge there would be a guess, not a port.

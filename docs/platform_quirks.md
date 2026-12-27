@@ -13,7 +13,7 @@ but they are subordinate to this registry and must not redefine a platform
 contract:
 
 - [Web build and runtime](web_build.md)
-- [Performance harness](PERF_HARNESS.md)
+- [Performance harness](archive/2026-08/PERF_HARNESS.md)
 - [Repository Windows toolchains](../tools/toolchain/README.md)
 - [Current TRSPK layout](../3rd/trspk/README.md)
 
@@ -117,7 +117,7 @@ an earlier argv layer set.
 `--soft3d-rszbuffer` ("Software (OSRS z-buffer)",
 `TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF`, value 15, `RS_CS2_RENDERER_MAX` 15) is
 the rev-241 client's own `::zbuf 1` renderer
-([toridraw_rszbuffer.md](toridraw_rszbuffer.md)). It keeps the painter's world
+([toridraw_rszbuffer.md](archive/2026-10/toridraw_rszbuffer.md)). It keeps the painter's world
 (`TORIRS_WORLD_PAINTER`) and is offered only where the pixel format is
 XRGB8888 (`renderer_built`): the client's colour-key and blend masks assume
 that layout. A lane on another format refuses the flag at parse time.
@@ -315,7 +315,7 @@ that layout. A lane on another format refuses the flag at parse time.
   `make -C src test-chrome-browser-exec` and the Web DOM/layout tests. The
   internal BUFFER fallback is not accepted as verification of this
   browser-backed contract.
-- **Sources:** [`docs/chrome_executors.md`](chrome_executors.md),
+- **Sources:** [`docs/archive/2026-08/chrome_executors.md`](archive/2026-08/chrome_executors.md),
   [`src/ui/torirs_chrome_exec.h`](../src/ui/torirs_chrome_exec.h),
   [`src/ui/torirs_chrome_rail.h`](../src/ui/torirs_chrome_rail.h),
   [`src/platform/platform_macos_webview.m`](../src/platform/platform_macos_webview.m),
@@ -590,7 +590,7 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Sources:**
   [`3rd/rscache/src/datatypes/dat2_animaya.c`](../3rd/rscache/src/datatypes/dat2_animaya.c),
   [`3rd/rscache/test/test_animaya.c`](../3rd/rscache/test/test_animaya.c),
-  [`docs/skeletal/CurveInterp.ts`](skeletal/CurveInterp.ts)
+  [`docs/archive/2026-06/skeletal/CurveInterp.ts`](archive/2026-06/skeletal/CurveInterp.ts)
 
 ### WINDOWS-HOST-001 - Windows is not an SDL lane
 
@@ -956,7 +956,7 @@ that layout. A lane on another format refuses the flag at parse time.
   static-VB uploads were zero. The normal 765x503 painter-order U16 IBO was
   227.46 KiB per frame. Page-local draw boundaries use `BaseVertexIndex` within
   one persistent static VB; they are not separate vertex buffers.
-- **Sources:** [performance harness](PERF_HARNESS.md) (TORIRS_PERF's
+- **Sources:** [performance harness](archive/2026-08/PERF_HARNESS.md) (TORIRS_PERF's
   `src/perf/torirs_perf.{c,h}`, which took these numbers, removed 2026-12-03)
 
 ### WIN32-GDI-001 - Invalidations repaint the retained Soft3D frame
@@ -1720,7 +1720,7 @@ that layout. A lane on another format refuses the flag at parse time.
      `CHROME_EXEC_FORBID_LEGACY` names the deleted
      `ui/torirs_chrome_exec_android.c`. The WebView that used to be here was
      removed for the memory and thread cost measured in
-     `docs/android_architecture.md`.
+     `docs/archive/2026-08/android_architecture.md`.
   2. The rail's page allocation is **presenter-owned** --
      `app->plugin_rail_layout` is filled only by an executor that publishes
      `ToriRSChromeRailIntent` (`torirs_chrome_exec_web.c`,
@@ -1779,7 +1779,7 @@ that layout. A lane on another format refuses the flag at parse time.
   [`src/platform/platform_check.mk`](../src/platform/platform_check.mk),
   [`src/app.h`](../src/app.h),
   [`src/ui/torirs_chrome_panel_draw.h`](../src/ui/torirs_chrome_panel_draw.h),
-  [`docs/android_architecture.md`](android_architecture.md)
+  [`docs/archive/2026-08/android_architecture.md`](archive/2026-08/android_architecture.md)
 
 ### ANDROID-IO-001 - Plugins can come from io_server; they do not have to be pushed
 
@@ -2166,7 +2166,7 @@ For Windows, use the repository toolchain through the matching wrapper:
 For performance investigations use a sampling profiler (Very Sleepy on XP,
 ETW / WPA on modern Windows); `--uncapped` adds no artificial delay, and
 wall-clock effective fps is a separate quantity. See
-[the performance harness](PERF_HARNESS.md).
+[the performance harness](archive/2026-08/PERF_HARNESS.md).
 
 When adding an entry, use a stable platform-prefixed ID and include enough to
 prevent rediscovery:

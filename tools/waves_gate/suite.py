@@ -4,7 +4,7 @@
 Copied from the raid loop's tools/raid_gate/suite.py at 94f55b306
 (docs/minigames/waves_loop/FORKED_FROM.md) and changed to the waves layout.
 
-A wave test is a quest-driver test (docs/WAVES_ORCHESTRATOR.md section 6) run
+A wave test is a quest-driver test (docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 6) run
 by the quest gate's own run.py and gate.py, but it lives under test/waves/ so
 the quest loop -- `tools/quest_gate/run.py --all`, `gate.py --all`,
 `make test-quests` -- never discovers it (section 2: the waves loop is
@@ -34,7 +34,7 @@ QUEUE_TSV_PATH = os.path.join(QUEST_TESTS_DIR, "QUEUE.tsv")
 # (quest_list.suite_publish_subdir: inferno_nibblers -> inferno/nibblers).
 WAVES_PUBLISH_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", content_layout.EVIDENCE,
                                  "osrs243", "minigames")
-# The games a wave id may name (docs/WAVES_ORCHESTRATOR.md section 1).
+# The games a wave id may name (docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 1).
 GAMES = ("inferno", "colosseum")
 
 

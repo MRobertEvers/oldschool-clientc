@@ -1,7 +1,7 @@
 /*
  * quest-driver: the module, the scheduler and the verbs nobody else owns.
  *
- * Owner: core-scheduler (docs/ARCHITECT.md).
+ * Owner: core-scheduler (docs/archive/2026-09/ARCHITECT.md).
  *
  * What is HERE:
  *   - registration of the test-only `api.drive` module, gated on
@@ -707,7 +707,7 @@ DriveCore_Settled(struct App* app, int* out_settled)
 /* -------------------------------------------------------------- scheduler */
 
 /*
- * One coroutine per process (docs/QUEST_DRIVER_DESIGN.md). `g_await` is the
+ * One coroutine per process (docs/archive/2026-09/QUEST_DRIVER_DESIGN.md). `g_await` is the
  * ONE outstanding drive.await; the driver never has two, because the
  * sandbox's Lua has no way to start a second thread of its own.
  */
@@ -1080,7 +1080,7 @@ drive_await_settle(enum DriveResult result, char const* detail)
  * can be NULL, the server has no active player, and resuming the quest
  * coroutine here means every content symbol trampoline answers `not_found`
  * and every t.cheat answers `no_row` against a world that has not booted --
- * a test that "passed" having driven nothing (docs/ARCHITECT.md: "the
+ * a test that "passed" having driven nothing (docs/archive/2026-09/ARCHITECT.md: "the
  * embedded world does not tick until login completes"). */
 static int
 drive_world_ready(void)
@@ -1427,7 +1427,7 @@ lua_drive_await(struct lua_State* L)
     g_sched.await.event_kind = kind;
     /*
      * `deadline_ticks` is SERVER ticks -- that is the unit every verb's
-     * default deadline in docs/QUEST_DRIVER_PLAN.md is written in -- while
+     * default deadline in docs/archive/2026-09/QUEST_DRIVER_PLAN.md is written in -- while
      * `world->cycle` counts CLIENT logic cycles. They are not the same clock:
      * APP_SERVER_TICK_LOGIC_CYCLES of the second make one of the first, and
      * src/app.h calls that "the only ratio between the client's two clocks".
@@ -2150,7 +2150,7 @@ static int
 lua_drive_pump(struct lua_State* L)
 {
     /* Called once a frame from the driver plugin's own on_frame_start
-     * (docs/ARCHITECT.md A1: one pump, not two -- the ring is a cursor read,
+     * (docs/archive/2026-09/ARCHITECT.md A1: one pump, not two -- the ring is a cursor read,
      * so nothing stamped between pumps is ever lost). The first call once
      * the world is ready also starts the coroutine: a run with no
      * TORIRS_QUEST_SCRIPT still loads the driver plugin, so starting lazily

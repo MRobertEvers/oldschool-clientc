@@ -1,6 +1,6 @@
 /*
  * The platform cache of jitted scripts: the state machine behind the two pack
- * tasks (task_cs2_jit_pack.c). docs/CS2_JIT.md section 4; the header says
+ * tasks (task_cs2_jit_pack.c). docs/archive/2026-11/CS2_JIT.md section 4; the header says
  * what each call promises.
  *
  * Everything that reaches this file from storage -- the pack's header, its
@@ -179,7 +179,7 @@ cmp_int(
 
 /*
  * The index checksum: CS2VM2_JitHash64 seeded with the magic over the
- * header's first 24 bytes followed by the index (docs/CS2_JIT.md 4.3). The
+ * header's first 24 bytes followed by the index (docs/archive/2026-11/CS2_JIT.md 4.3). The
  * two are not adjacent in the pack, so they are hashed as one stream copied
  * out; the index is 24 bytes a script, a few hundred KB at the very most.
  */

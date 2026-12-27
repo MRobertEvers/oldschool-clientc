@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A stand-in game server for the editor's live link tests.
 
-Speaks the game server's control protocol (docs/MAPED_IMPLEMENTATION.md
+Speaks the game server's control protocol (docs/archive/2026-10/MAPED_IMPLEMENTATION.md
 section 4) on one TCP port and nothing else: the first byte of a connection
 must be 0xED, then little-endian frames [u32 type][u32 length][payload],
 strings u32 length + bytes.

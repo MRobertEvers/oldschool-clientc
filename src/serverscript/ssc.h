@@ -190,7 +190,7 @@ struct SSC_Symbol
  *
  * A varbit is a named bit range inside a varp, so `%carrier = value` does not
  * write a variable, it overwrites every variable that shares the container. That
- * is `docs/LOSTCITY_PORT_TRIAGE.md` §7.5's whole-varp-write class, and the reason
+ * is `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md` §7.5's whole-varp-write class, and the reason
  * it needs a compiler rule rather than a review habit is that nothing about it
  * fails: the name resolves, the opcode is legal, the write lands, and the damage
  * is to somebody else's state.
@@ -449,7 +449,7 @@ SSC_SymbolsLoadComponentDir(
  *     column declares varp/varbit/varn/vars to share one RuneScript name domain
  *     and `torirs_server_content.c` enforces it; the compiler never read the column,
  *     so `resolve_variable` silently tried VARP first. That precedence is what
- *     `docs/LOSTCITY_PORT_TRIAGE.md` §7.5 is about: a name that is both compiles
+ *     `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md` §7.5 is about: a name that is both compiles
  *     to the whole-varp write and clobbers every varbit packed into it. The cost
  *     of turning it on is zero today — no name is both — which is the only
  *     moment it is free.

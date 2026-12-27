@@ -63,7 +63,7 @@
  *
  * Either may answer any read "absent" and any write "failed". A derived
  * record is an optimisation: its consumer must run correctly without it
- * (docs/CS2_JIT.md 4.8).
+ * (docs/archive/2026-11/CS2_JIT.md 4.8).
  *
  * MAP KEYS (platform/platform_map_keys.h). Each executor owns the key store of
  * the cache it was given in InitCacheId (made only for a cache whose map locs

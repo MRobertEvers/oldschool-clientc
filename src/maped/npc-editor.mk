@@ -1,4 +1,4 @@
-# The NPC editor (docs/NPC_EDITOR_DESIGN.md).
+# The NPC editor (docs/archive/2026-11/NPC_EDITOR_DESIGN.md).
 #
 # Included from src/makefile right after platform_check.mk, i.e. BEFORE
 # OBJ_DIR, CFLAGS and the content paths are defined: rule lines here name no

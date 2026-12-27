@@ -1,4 +1,4 @@
--- Rum Deal, end to end through the real client -- docs/quests/rum_deal.md
+-- Rum Deal, end to end through the real client -- docs/archive/2026-09/quests/rum_deal.md
 -- (pinned brief) + Quest Helper's RumDeal.java/SlugSteps.java (steps.put
 -- 0-18 + the sub-helper's fish/deposit/lever ladder).
 --
@@ -21,7 +21,7 @@
 --      seam matthew-mbp-m4-b68-seam1 it swings the page's max hit 28
 --      (deal_combat.rs2 [ai_opplayer2,deal_evil_spirit],
 --      ^deal_evil_spirit_melee_maxhit). The fight is the wiki's: Protect
---      from Melee (Walkthrough "Evil spirits"; docs/quests/rum_deal.md
+--      from Melee (Walkthrough "Evil spirits"; docs/archive/2026-09/quests/rum_deal.md
 --      section 4) on the quest's own Prayer 47 requirement.
 --
 -- The two ladders use the default climb: the top-floor ladder
@@ -94,7 +94,7 @@ return {
         "::give dagger_wolfbane 1", -- Priest in Peril's own reward; Drezel's holy-barrier advice needs it held (mausoleum_drezel.rs2:29-34)
         -- getItemRequirements(): combatGear, dibber, rake, slayerGloves --
         -- all bring-along, none of them this quest's own gathered work
-        -- (docs/quests/rum_deal.md section 7: the basement cupboard that
+        -- (docs/archive/2026-09/quests/rum_deal.md section 7: the basement cupboard that
         -- would hand out the rake/dibber in real OldSchool is inert in
         -- this port, so there is no in-game source for them at all).
         "::give rake 1",

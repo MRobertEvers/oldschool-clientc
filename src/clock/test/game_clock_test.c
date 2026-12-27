@@ -1,5 +1,5 @@
 /*
- * The game clock (docs/GAME_CLOCK.md): each source, speed moving WALL only,
+ * The game clock (docs/archive/2026-12/GAME_CLOCK.md): each source, speed moving WALL only,
  * a switch of source or speed that is continuous, the hold, k, and the
  * world's rules.
  *

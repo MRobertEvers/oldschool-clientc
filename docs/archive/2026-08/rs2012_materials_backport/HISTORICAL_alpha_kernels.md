@@ -1,7 +1,7 @@
 # RS2012 blend-layer materials on an SD rasterizer
 
 *Was this folder's `README.md` until the porting rules took that name; see
-[`README.md`](../../../rs2012_materials_backport/README.md) for what the tool does today.*
+[`README.md`](README.md) for what the tool does today.*
 
 > **HISTORICAL — the renderer half of this is gone.** The three span kernels
 > this document describes (per-texel alpha, modulate by face colour, opaque
@@ -16,20 +16,20 @@
 > the part worth keeping, and it is why this folder was not deleted with the
 > kernels. The problem it describes — an import whose materials cannot be drawn as
 > surfaces — is still open. See
-> [`../qbd_port_compare/README.md`](../../../qbd_port_compare/README.md).
+> [`../qbd_port_compare/README.md`](../qbd_port_compare/README.md).
 
 How the imported RS727 materials that are **masks rather than diffuse maps** are
 made to render on ToriDraw, which is standard-detail only.
 
 Every mask under [`images/`](../../../rs2012_materials_backport/images/) is rendered straight out of the content
-tree by [`dump_materials.py`](../../../rs2012_materials_backport/dump_materials.py): the first row of each sheet is
+tree by [`dump_materials.py`](dump_materials.py): the first row of each sheet is
 what the cache packer consumes, and the rows below simulate what the raster
-makes of it for each face colour it is used with. [`masks.tsv`](../../../rs2012_materials_backport/masks.tsv) and
-[`bake_report.txt`](../../../rs2012_materials_backport/bake_report.txt) are the machine-readable forms.
+makes of it for each face colour it is used with. [`masks.tsv`](masks.tsv) and
+[`bake_report.txt`](bake_report.txt) are the machine-readable forms.
 
 Related: [`../../RS2012_BACKPORT.md`](../../RS2012_BACKPORT.md) §2 and §3 (which
 established that these materials existed and why they were being discarded),
-[`../qbd_toridraw_streaks_debug.md`](../../../qbd_toridraw_streaks_debug.md).
+[`../qbd_toridraw_streaks_debug.md`](../qbd_toridraw_streaks_debug.md).
 
 ---
 
@@ -237,14 +237,14 @@ One sheet per mask in [`images/`](../../../rs2012_materials_backport/images/): t
 composited over a surface), then what the modulate kernel makes of it for each
 face colour it is used with. The QBD's three:
 
-- [material 1218](../../../rs2012_materials_backport/images/material_1218.png) — crest fringe
-- [material 1554](../../../rs2012_materials_backport/images/material_1554.png) — neck blob
-- [material 2164](../../../rs2012_materials_backport/images/material_2164.png) — fur edge
+- [material 1218](images/material_1218.png) — crest fringe
+- [material 1554](images/material_1554.png) — neck blob
+- [material 2164](images/material_2164.png) — fur edge
 
-Full table in [`masks.tsv`](../../../rs2012_materials_backport/masks.tsv); regenerate everything with:
+Full table in [`masks.tsv`](masks.tsv); regenerate everything with:
 
 ```sh
 src/build_win64/rs2012_material_bake.exe --alpha-textures --alpha-report \
-    > docs/rs2012_materials_backport/bake_report.txt
-python docs/rs2012_materials_backport/dump_materials.py
+    > docs/archive/2026-08/rs2012_materials_backport/bake_report.txt
+python docs/archive/2026-08/rs2012_materials_backport/dump_materials.py
 ```

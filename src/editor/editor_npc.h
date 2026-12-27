@@ -2,7 +2,7 @@
 #define SRC_EDITOR_EDITOR_NPC_H
 
 /**
- * What an npc WILL do, from what its record STATES (docs/NPC_EDITOR_DESIGN.md
+ * What an npc WILL do, from what its record STATES (docs/archive/2026-11/NPC_EDITOR_DESIGN.md
  * section 1.1): the server's mode rule applied once, in one place, so the
  * NPC editor's header, the Spawns panel's preview, the encounter rings and
  * the World overlay never disagree about it.
@@ -225,7 +225,7 @@ struct Editor_Cmd;
 
 /**
  * The commands that make record `record`'s route `waypoints` (0..count-1)
- * in its block (docs/NPC_EDITOR_DESIGN.md 3.5 "Writes"): patrol1..N set
+ * in its block (docs/archive/2026-11/NPC_EDITOR_DESIGN.md 3.5 "Writes"): patrol1..N set
  * to the waypoints' spellings, patrolN+1.. (every row the record states
  * past the new count) removed, and `defaultmode` set to `patrol` -- or, with
  * no waypoints, every patrol row removed and `defaultmode` set to `mode`'s

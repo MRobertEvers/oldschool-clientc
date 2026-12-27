@@ -29,7 +29,7 @@ The gameplay contract comes from the Old School RuneScape Wiki:
 - [Portal of Death](https://oldschool.runescape.wiki/w/Portal_of_Death)
 
 The repository pins the main page at
-`docs/areas/stronghold/sources/Stronghold_of_Security.wiki`. It establishes:
+`docs/archive/2026-08/areas/stronghold/sources/Stronghold_of_Security.wiki`. It establishes:
 
 - four maze floors with a paired security gate between rooms;
 - a security question on the second gate, with a chance for the prompt to be

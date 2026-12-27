@@ -1,4 +1,4 @@
--- yama_solver: Yama, solo, a real kill with no cheats in the fight (docs/minigames/yama/solver.md),
+-- yama_solver: Yama, solo, a real kill with no cheats in the fight (docs/archive/2026-11/minigames/yama/solver.md),
 -- played by its solver (script/plugins/quest_driver/yama_solver.lua, QD.raid.yama_solve) in
 -- the solver's kit (the setup cheats build it, so the server must be staff: --dev).
 -- test/bosses/yama_duo.lua is the same with two seats.

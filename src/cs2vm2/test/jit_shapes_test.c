@@ -1,6 +1,6 @@
 /*
  * test-cs2-jit-shapes: every fused group, LD, PD and CSTR run against its
- * unfused run (docs/CS2_JIT.md section 6), branches taken and not taken with
+ * unfused run (docs/archive/2026-11/CS2_JIT.md section 6), branches taken and not taken with
  * offsets of both signs, a branch landing on every inner pc of each group of
  * three and four, a builder census over random scripts, and random scripts
  * run both ways.

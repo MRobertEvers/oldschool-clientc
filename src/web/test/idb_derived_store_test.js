@@ -1,6 +1,6 @@
 'use strict';
 /*
- * ToriRS_IDB's derived-record database (docs/CS2_JIT.md 4.6), and the two
+ * ToriRS_IDB's derived-record database (docs/archive/2026-11/CS2_JIT.md 4.6), and the two
  * host functions over it (torirs_hostio.js readDerived / writeDerived).
  *
  * Node only. The shipped torirs_idb.js and torirs_hostio.js are evaluated

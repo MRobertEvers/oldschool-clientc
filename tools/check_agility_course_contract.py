@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hold the rooftop courses to the experience the wiki publishes.
 
-Plan: docs/NEAR_REALITY_CONTENT_QUEUE.md slices D1/D3.
+Plan: docs/archive/2026-08/NEAR_REALITY_CONTENT_QUEUE.md slices D1/D3.
 
 All nine rooftop courses were already implemented in this tree. This checks the
 numbers rather than the presence: each course page publishes a per-obstacle

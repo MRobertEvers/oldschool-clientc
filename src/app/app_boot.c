@@ -1273,7 +1273,7 @@ Task_AppBoot_Run(
      * renders as chrome around nothing. Listing the mounts in the manifest
      * reproduces the burst without inventing a client-side default: the values
      * are whatever the era's server actually sends (for rev 634 they are read
-     * off Void's `openGamframe` — see docs/RS2_634_CLIENT_REFERENCES.md).
+     * off Void's `openGamframe` — see docs/archive/2026-07/RS2_634_CLIENT_REFERENCES.md).
      *
      * Skipped when networked: the server sends the real sequence, and mounting
      * on top of it would fight whatever it opens.

@@ -2,7 +2,7 @@
 
 What is on disk under `sources/` and how to read it. [`../SOURCES.md`](../SOURCES.md) is the dated fetch ledger (revisions, commits, dates, what could not be had); this file is the map. Companion: `docs/minigames/theater_of_blood/sources/README.md` (the worked example).
 
-Ranking (docs/RAID_ORCHESTRATOR.md section 2): first-party Jagex statement > the game's cache > code a competitive player relies on > a dataset built from recordings > a written guide > a video > a forum post. **Blert does not record ToA** (probe 2026-10-02: `GET /api/v1/challenges?type=3&limit=1` returns `[]`; the site's ToA page says "Coming Soon"), so there is no grade-B source for this raid. Grades are A (newspost or cache), C (plugin code agreeing with another source), D, E.
+Ranking (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 2): first-party Jagex statement > the game's cache > code a competitive player relies on > a dataset built from recordings > a written guide > a video > a forum post. **Blert does not record ToA** (probe 2026-10-02: `GET /api/v1/challenges?type=3&limit=1` returns `[]`; the site's ToA page says "Coming Soon"), so there is no grade-B source for this raid. Grades are A (newspost or cache), C (plugin code agreeing with another source), D, E.
 
 | Path | What | Rank |
 |---|---|---|
@@ -64,4 +64,4 @@ Downloaded 2026-10-02 with `yt-dlp --skip-download --write-auto-subs --sub-langs
 | Wardens (expert insanity) | Overspec | [ToA OSRS: Warden Insanity  Walkthrough Expert Mode](https://www.youtube.com/watch?v=6SUFLHhVNDs) `yt_6SUFLHhVNDs.md` | 2022-09-06 | 5:03 | 60 |  | none | 3:53 | 1:15, 1:59, 2:33, 3:20, 4:18 |
 | Wardens (expert insanity) | Shux | [ToA Warden insanity walkthrough / Tips and Tricks Expert Mode](https://www.youtube.com/watch?v=Pf7vN0O3nZ8) `yt_Pf7vN0O3nZ8.md` | 2022-09-13 | 5:28 | 60 |  | 0:00 Intro; 0:16 Mechanics; 1:23 Skulls; 3:22 Other tips; 5:09 Outro | 0:58 | 0:55, 1:27, 1:57, 2:45, 3:25 |
 
-Not fetched / not usable: `RmnvzxH9hX8` (red eye jedi, *the perfection of het guide osrs*, 4:48) -- YouTube serves no captions for it ("There are no subtitles for the requested languages"); `26NwLWGFsoY` (Pasta OS, 1:00 Het one-down), `3d8KW8IDcsI`, `3OLMQTjiKRA`, `-KQH-obYpy8` and the other sub-minute puzzle clips were not downloaded (no mechanics talk). No video was frame-counted in this pass; `videos.tsv` (docs/RAID_ORCHESTRATOR.md section 3.1) is for the spec workers.
+Not fetched / not usable: `RmnvzxH9hX8` (red eye jedi, *the perfection of het guide osrs*, 4:48) -- YouTube serves no captions for it ("There are no subtitles for the requested languages"); `26NwLWGFsoY` (Pasta OS, 1:00 Het one-down), `3d8KW8IDcsI`, `3OLMQTjiKRA`, `-KQH-obYpy8` and the other sub-minute puzzle clips were not downloaded (no mechanics talk). No video was frame-counted in this pass; `videos.tsv` (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 3.1) is for the spec workers.

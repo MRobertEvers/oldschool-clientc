@@ -1,7 +1,7 @@
 /*
  * quest-driver: projection, the pickset, the real minimenu click, movement and the camera.
  *
- * Owner: verbs-pointer (docs/ARCHITECT.md). Nobody else defines a function in this
+ * Owner: verbs-pointer (docs/archive/2026-09/ARCHITECT.md). Nobody else defines a function in this
  * file, and this file defines no function declared under another owner's
  * block in src/plugin/torirs_plugin_drive.h.
  *
@@ -366,7 +366,7 @@ drive_pointer_screen_position_loc(struct App* app, int id, int* out_x, int* out_
             continue;
         /* Footprint centroid, not a corner -- U3 is open on which screen
          * point a rotated multi-tile loc should give, and a centroid is the
-         * documented simplification (docs/QUEST_DRIVER_PLAN.md S7 U3). */
+         * documented simplification (docs/archive/2026-09/QUEST_DRIVER_PLAN.md S7 U3). */
         size_x = loc->size_x > 0 ? loc->size_x : 1;
         size_z = loc->size_z > 0 ? loc->size_z : 1;
         fine_x = loc->grid_position.x * 128 + size_x * 64;
@@ -474,7 +474,7 @@ drive_pointer_screen_position_obj(struct App* app, int id, int* out_x, int* out_
         if( same_level_exists && stack->grid_position.level != player_level )
             continue;
         /* stack->draw_position, never a tile centre -- the corrected reading
-         * in docs/QUEST_DRIVER_PLAN.md S0 ("pointer").
+         * in docs/archive/2026-09/QUEST_DRIVER_PLAN.md S0 ("pointer").
          *
          * And at the height the stack is DRAWN at, never the ground: a stack
          * on a raiseobject loc's tile (every blocking centrepiece -- a table,
@@ -552,7 +552,7 @@ drive_pointer_screen_position_player(struct App* app, int id, int* out_x, int* o
          * QD-17, not a new not_found. */
         found_any = 1;
         /* U2: hard-refuse an aboard target rather than project it through a
-         * world-entity view -- docs/QUEST_DRIVER_PLAN.md S7 U2 leaves this
+         * world-entity view -- docs/archive/2026-09/QUEST_DRIVER_PLAN.md S7 U2 leaves this
          * open, and a root-only reading is the documented choice here. */
         if( player->view_placement.view_id != 0 )
             continue;

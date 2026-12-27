@@ -199,7 +199,7 @@ static const char* const es3_world_fast_cutout_fragment_shader =
 
 /*
  * The WebGL 2 (Sailing OSRS) renderer's world vertex stage:
- * es3_world_vertex_shader, plus the rev-241 client's depth key (docs/toridraw_rszbuffer.md).
+ * es3_world_vertex_shader, plus the rev-241 client's depth key (docs/archive/2026-10/toridraw_rszbuffer.md).
  *
  * The client keys each corner at
  *

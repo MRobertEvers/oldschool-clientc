@@ -262,7 +262,7 @@ return {
             "logs count after showing Cedric the wood: " .. tostring(logs_after_count)
                 .. " (await " .. tostring(logs_wait_result) .. ")")
 
-        -- ---- Reward snapshot before the hand-in (H2, docs/QUEST_SUITE_KIT.md). ----
+        -- ---- Reward snapshot before the hand-in (H2, docs/archive/2026-09/QUEST_SUITE_KIT.md). ----
         local reward_snapshot_result, reward_before = t.skill.snapshot()
         t.step("reward.snapshot", reward_snapshot_result == "ok" and "PASS" or "FAIL",
             "skill.snapshot before the hand-in -> " .. tostring(reward_snapshot_result))

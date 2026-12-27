@@ -15,7 +15,7 @@ struct RSCache_ServerPack;
  * NOT a mock any more, whatever the filenames say. It is the server this
  * project runs, and the `ToriRSServer_` prefix is a misnomer twice over — it also
  * reads a rev-239 cache while speaking the rev-230 wire. Renaming is on the
- * roadmap (docs/osrs230_mockserver.md §6.1) and has not happened yet.
+ * roadmap (docs/archive/2026-07/osrs230_mockserver.md §6.1) and has not happened yet.
  *
  *   torirs_server_main.c       the listening socket and the 600 ms tick loop
  *   torirs_server_transport.c  where bytes come from — a socket, or an in-process queue
@@ -67,7 +67,7 @@ struct RSCache_ServerPack;
  * ground-obj "already told them" set, and every encoder. What is still shared:
  * the *scene origin* — one 104x104 build area for the whole world, so players
  * further apart than it can cover would fight over it (`ToriRSServer_SceneBuild` is
- * a singleton). See docs/osrs230_mockserver.md §6.1 step 3: zones are what
+ * a singleton). See docs/archive/2026-07/osrs230_mockserver.md §6.1 step 3: zones are what
  * removes that.
  *
  * ── Authority ────────────────────────────────────────────────────────
@@ -78,7 +78,7 @@ struct RSCache_ServerPack;
  * rather than its local-prediction ones.
  *
  * Wire encoding lives entirely in torirs_server_encode.c and goes through
- * rsprot's buffer (3rd/rsprot/src/rsprot_buf.h). See docs/osrs230_mockserver.md for the protocol notes, the
+ * rsprot's buffer (3rd/rsprot/src/rsprot_buf.h). See docs/archive/2026-07/osrs230_mockserver.md for the protocol notes, the
  * transport seam (§3.13b), the interaction model (§3.13c), the dispatch tables
  * and opcode gap report (§3.13d), and the roadmap (§6.1).
  */
@@ -264,7 +264,7 @@ enum
      * are free to be different sizes.
      *
      * 4096 is sized against TORIRSSERVER_STATIC_SPAWN_OUT below, not against the
-     * roster: the world roster is 23,139 spawns (docs/ITEM_AND_NPCS.md) and
+     * roster: the world roster is 23,139 spawns (docs/archive/2026-08/ITEM_AND_NPCS.md) and
      * what has to fit is the densest *window*, 2,250 spawns (Varrock, near
      * 3392,3328). The rest is headroom for everything content npc_adds.
      *
@@ -536,7 +536,7 @@ enum
      * client has no varp of that id and would be told about a variable it
      * cannot have.
      *
-     * Still a flat per-player array (docs/osrs230_mockserver.md §6.1 wants it
+     * Still a flat per-player array (docs/archive/2026-07/osrs230_mockserver.md §6.1 wants it
      * sparse); this makes it correct before it makes it small. */
     /*
      * How far the cache's own varps reach — 5725, meaning ids 0..5724.
@@ -632,7 +632,7 @@ enum
      */
     TORIRSSERVER_VARS_COUNT = 256,
     /* Ground items. The world roster is 2,256 obj spawns
-     * (docs/ITEM_AND_NPCS.md); a busy fight adds a handful per kill, and those
+     * (docs/archive/2026-08/ITEM_AND_NPCS.md); a busy fight adds a handful per kill, and those
      * expire.
      *
      * Unlike the npc pool this holds the *whole* roster rather than a window on
@@ -1726,7 +1726,7 @@ ToriRSServer_ObjCategoryMembers(int category);
  * record would cost 2 MB to say "none" 32,000 times.
  *
  * Two sources feed it and neither is sufficient alone — see
- * docs/torirs_server_content.md §5:
+ * docs/archive/2026-07/torirs_server_content.md §5:
  *
  *   - cache.osrs239's own params 434/436 and 435/437, read at decode time.
  *     Room for exactly two, and only trustworthy for a *combat* skill: the same
@@ -2906,7 +2906,7 @@ struct ToriRSServerNpc
      *  this tick has already reported it gone. `npc_spawn`'s free-slot scan
      *  treats this exactly like `active` — a slot cannot be handed to a new
      *  npc while a client might still resolve it as the old one. See
-     *  docs/torirs_server_npc_slot_reap.md. It is also why a script's READS
+     *  docs/archive/2026-08/torirs_server_npc_slot_reap.md. It is also why a script's READS
      *  of its bound npc (`npc_coord` ...) still answer after `npc_del` for
      *  the rest of the tick: the slot is still the removed npc's last state
      *  (`active_npc_readable`, torirs_server_scripts.c). */
@@ -2944,7 +2944,7 @@ struct ToriRSServerNpc
     int spawn_x, spawn_z, spawn_level;
     /*
      * Observation coordinates, exactly as `struct ToriRSServerPlayer` carries
-     * them and for exactly the same reason (docs/sailing_coverage.csv SAIL-50).
+     * them and for exactly the same reason (docs/archive/2026-08/sailing_coverage.csv SAIL-50).
      *
      * An npc standing on a vessel deck stands in the map-instance pool,
      * hundreds of squares off the real map. Before these existed
@@ -3856,11 +3856,11 @@ struct ToriRSServerNpc
      * Sound rides animation: an npc's flinch noise and its flinch animation are
      * one event, so they are one field pair set from one record and played on
      * one line. Stated in each npc's record (first identified by the retired
-     * gen_npc_combat.py; the method is docs/DEATH_ATK_DEF_ANIMS.md).
+     * gen_npc_combat.py; the method is docs/archive/2026-08/DEATH_ATK_DEF_ANIMS.md).
      *
      * -1 and not 0. Sound effect 0 is a real clip, so silence cannot be spelled
      * as zero — the mistake that made all 1,083 weapons play the same noise on
-     * every swing (docs/WEAPON_FX.md 6.6). Most npcs are legitimately -1: no
+     * every swing (docs/archive/2026-08/WEAPON_FX.md 6.6). Most npcs are legitimately -1: no
      * public source describes npc combat sound for a modern cache.
      */
     int attack_sound;
@@ -4176,7 +4176,7 @@ struct ToriRSServerPlayer
     int v5_last_level;
 
     /*
-     * WORLDENTITY_INFO_V7 (docs/SAILING_PLAN.md S2) — what this client holds.
+     * WORLDENTITY_INFO_V7 (docs/archive/2026-08/SAILING_PLAN.md S2) — what this client holds.
      *
      * The wire's update records are POSITIONAL: record `i` addresses entry `i`
      * of the client's own per-view list (rs_gameproto_exec.c
@@ -4215,7 +4215,7 @@ struct ToriRSServerPlayer
 
     /*
      * Observation coordinates: where this player is to be SEEN, which is not
-     * where they stand (docs/SAILING_PLAN.md S2.4).
+     * where they stand (docs/archive/2026-08/SAILING_PLAN.md S2.4).
      *
      * A player on a vessel deck stands in the map-instance pool, hundreds of
      * squares off the real map; the shore never sees them and they never see
@@ -4268,7 +4268,7 @@ struct ToriRSServerPlayer
      * becomes a STEERING order: handle_move quantizes the clicked tile's
      * bearing from the hull into the 16-point heading and hands it to the
      * vessel — the launch model's "white arrow toward the cursor, click to
-     * set the boat's direction" (docs/SAILING.md §7), reinterpreted server-
+     * set the boat's direction" (docs/archive/2026-08/SAILING.md §7), reinterpreted server-
      * side so the wire needs no new packet. Cleared by ::helm again, by
      * stepping/teleporting off the deck, and by the vessel being freed.
      */
@@ -4381,7 +4381,7 @@ struct ToriRSServerPlayer
      *  `ToriRSServer_WorldAddPlayer`'s free-slot scan treats this exactly like
      *  `active` — a pid cannot be handed to a new login while a client might
      *  still resolve it as the departed player. Same hazard, same fix, as
-     *  `ToriRSServerNpc.pending_free` — see docs/torirs_server_npc_slot_reap.md. */
+     *  `ToriRSServerNpc.pending_free` — see docs/archive/2026-08/torirs_server_npc_slot_reap.md. */
     uint8_t pending_free;
 
     /**
@@ -4936,7 +4936,7 @@ struct ToriRSServerPlayer
      * has to opt out. Ash on the pair: "p_teleport() — a command that
      * 'forcibly' moves the player and enables walk animations if the distance
      * is short ... p_telejump() is an alternative command that forcibly moves
-     * the player and never plays walk animations" (docs/ASH_MOVEMENT_CORPUS.md
+     * the player and never plays walk animations" (docs/archive/2026-08/ASH_MOVEMENT_CORPUS.md
      * §14). The reference reaches the same place from the other side:
      * `teleport()` raises `jump` only on a plane change, and
      * `validateDistanceWalked()` raises it when the tick moved more than two
@@ -5841,7 +5841,7 @@ ToriRSServer_PlayerHelper(struct ToriRSServerPlayer const* player)
  * own `field956` removal queue (Statics.method13029 in the rev-239 deob):
  * a despawn site doesn't free a slot directly, it emits a command here, and
  * a single reap call later in the tick is what actually acts on it. See
- * docs/torirs_server_npc_slot_reap.md.
+ * docs/archive/2026-08/torirs_server_npc_slot_reap.md.
  */
 struct ToriRSServerNpcFreeCmd
 {
@@ -6205,7 +6205,7 @@ struct ToriRSServer
      * the fixture's Lumbridge spawn would find no Mort'ton npc in the pool to
      * flag at all, and the four Afflicted types would walk back in aggressive
      * the moment the test arrived. That is a setup cheat that silently does
-     * nothing, which is the one bug docs/QUEST_SUITE_KIT.md's phase 1 exists
+     * nothing, which is the one bug docs/archive/2026-09/QUEST_SUITE_KIT.md's phase 1 exists
      * to kill. A type is a fact the window cannot retire.
      *
      * Read at the two decision points where an npc takes a player as a target
@@ -6607,7 +6607,7 @@ struct ToriRSServer
     int loot_credit_drop_count;
 
     /*
-     * Vessels — the sailing hulls and their deck instances (docs/SAILING_PLAN.md
+     * Vessels — the sailing hulls and their deck instances (docs/archive/2026-08/SAILING_PLAN.md
      * S1; torirs_server_vessel.c). Slot i holds handle i + 1; zero-init is an
      * empty pool. Ticked by the world's `vessels` phase, before player info.
      */
@@ -6883,7 +6883,7 @@ ToriRSServer_WorldSetVarpOn(
 /**
  * How many varbits are based on this varp — 0 means writing it whole is safe.
  *
- * The runtime half of docs/LOSTCITY_PORT_TRIAGE.md §7.5. sscompile refuses a
+ * The runtime half of docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §7.5. sscompile refuses a
  * whole-varp write to a carrier off the cache's varbit records; this is the same fact
  * read out of the cache, for the writers a compiler cannot see — a `::` cheat, a
  * packet handler, C. The two must agree, and they do because both read the
@@ -7141,7 +7141,7 @@ ToriRSServer_WorldAttachPlayer(
  * still clears immediately; what's deferred is the pid's eligibility for
  * `ToriRSServer_WorldAddPlayer`'s free-slot scan, until `ToriRSServer_WorldPlayerReap`
  * drains the queue — once per tick, after every observer's PLAYER_INFO for
- * this tick has already gone out. See docs/torirs_server_npc_slot_reap.md.
+ * this tick has already gone out. See docs/archive/2026-08/torirs_server_npc_slot_reap.md.
  */
 void
 ToriRSServer_WorldPlayerFree(
@@ -7335,7 +7335,7 @@ ToriRSServer_CoxSimRun(struct ToriRSServer* srv);
  * what an encounter did -- npc attack starts, projectiles, hits, spawns,
  * deaths, loc and ground changes, every tile a player or a moving npc stood
  * on, and every sound, music track and jingle the server sent a player -- for
- * the raid loop's tick ledger (docs/RAID_ORCHESTRATOR.md sections 4
+ * the raid loop's tick ledger (docs/archive/2026-10/RAID_ORCHESTRATOR.md sections 4
  * and 6). It is the event set tools/verify_tob_timings.py reads from Blert, so
  * a measured cadence here and a recorder's distribution compare directly.
  *
@@ -8082,7 +8082,7 @@ ToriRSServer_WorldMapTick(struct ToriRSServer* srv);
  * Walking, equipping and slot-dragging are all decided here rather than in the
  * client, so they can be exercised — and regressed — without a client at all.
  * That matters because the rev-230 gameframe cannot currently deliver an
- * inventory item op to a server (see docs/osrs230_mockserver.md), so this is
+ * inventory item op to a server (see docs/archive/2026-07/osrs230_mockserver.md), so this is
  * the only thing standing between "the equipment code is written" and "the
  * equipment code works". Returns the number of failures.
  */
@@ -8560,7 +8560,7 @@ ToriRSServer_WorldNpcSpawn(
  * (same-tick game logic — `npc_find`, `huntall`, `npc_hastarget` — must keep
  * seeing the npc as gone right away), but defers the slot's eligibility for
  * `npc_spawn`'s free-slot scan by queuing a free command instead of letting
- * it be reused same-tick. See docs/torirs_server_npc_slot_reap.md. Safe to call on
+ * it be reused same-tick. See docs/archive/2026-08/torirs_server_npc_slot_reap.md. Safe to call on
  * an already-inactive slot (no-op).
  */
 void
@@ -10135,7 +10135,7 @@ ToriRSServer_ScriptZoneLocHandle(
  * rather than a new mechanism — and `gen_opcode_coverage.py` globs these files, so
  * adding one cannot silently under-report coverage.
  *
- * The split is docs/osrs230_mockserver.md §6.1 step 2's remaining half. It is
+ * The split is docs/archive/2026-07/osrs230_mockserver.md §6.1 step 2's remaining half. It is
  * being done by *adding* domains rather than by moving the existing switch, so
  * every step stays verifiable against a green selftest.
  */
@@ -11001,7 +11001,7 @@ ToriRSServer_PacketGroupEnd(struct ToriRSServerPlayer* player);
 
 /*
  * Social. The five server->client packets of the friend / ignore / private-chat
- * feature; docs/FRIENDS_PRIVATE_CHAT.md §3.2 is the wire table and
+ * feature; docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §3.2 is the wire table and
  * src/torirsserver/torirs_server_friends.h is the service that decides what goes in them.
  *
  * These encoders decide nothing. In particular `world` below is already the
@@ -11402,7 +11402,7 @@ ToriRSServer_SendNpcInfo(struct ToriRSServerPlayer* player);
  * rather than restate it. It reads OBSERVATION coordinates, so a player on a
  * vessel deck answers yes to a shore player the hull has sailed alongside even
  * though their feet are hundreds of squares apart in the map-instance pool
- * (docs/SAILING_PLAN.md S2.4).
+ * (docs/archive/2026-08/SAILING_PLAN.md S2.4).
  */
 int
 ToriRSServer_PlayerObservable(
@@ -11429,7 +11429,7 @@ ToriRSServer_SendRebuildWorldEntity(
 
 /**
  * Recompute every player's observation coordinates for this tick
- * (docs/SAILING_PLAN.md S2.4).
+ * (docs/archive/2026-08/SAILING_PLAN.md S2.4).
  *
  * A player on a vessel deck stands in the map-instance pool; `obs_*` is that
  * tile projected through the vessel transform into root-world coordinates, and

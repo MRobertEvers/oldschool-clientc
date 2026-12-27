@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""spec_check -- validate an encounter spec table (docs/RAID_ORCHESTRATOR.md section 3).
+"""spec_check -- validate an encounter spec table (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 3).
 
     python3 tools/raid_gate/spec_check.py docs/minigames/theater_of_blood/encounters/maiden.tsv ...
     python3 tools/raid_gate/spec_check.py --all          # every encounters/*.tsv under docs/minigames/

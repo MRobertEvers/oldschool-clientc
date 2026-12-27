@@ -1,4 +1,4 @@
--- Spirits of the Elid (spiritsoftheelid) -- brief docs/quests/spirits_of_the_elid.md,
+-- Spirits of the Elid (spiritsoftheelid) -- brief docs/archive/2026-09/quests/spirits_of_the_elid.md,
 -- content quest_spiritsoftheelid (OSRS-Content/osrs-content/scripts/quests/osrs243/
 -- quest_spiritsoftheelid/). Progress varp %elidquest, constants from
 -- configs/quest_spiritsoftheelid.constant (0..60, ten steps.put plateaus + complete).

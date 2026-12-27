@@ -366,7 +366,7 @@ keep.
 This is the reference semantics the browser runtime must reproduce. It was
 traced through `src/ui/uitree*.c`, `src/game/rs_cs2_host.c`,
 `src/game/task_cs2_run.c`, `src/app.c`, and the two standing docs
-(`docs/UI_RENDERER_ARCHITECTURE.md`, `docs/CS2_EXECUTION.md`). The numbers
+(`docs/archive/2026-07/UI_RENDERER_ARCHITECTURE.md`, `docs/archive/2026-08/CS2_EXECUTION.md`). The numbers
 are measured, not estimated.
 
 ## 1. The tree is a flat arena, and identity is layered
@@ -425,7 +425,7 @@ drains. Inside a task:
 
 ## 3. The frame settles to a fixed point before anything is shown or clicked
 
-`docs/CS2_EXECUTION.md` is the contract:
+`docs/archive/2026-08/CS2_EXECUTION.md` is the contract:
 
 ```text
 enqueue CS2

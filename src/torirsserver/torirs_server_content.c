@@ -196,7 +196,7 @@ ToriRSServer_ContentSectionHeader(char* line)
  * had been checked against a cache and how.
  *
  * That hazard is fixed at the writer rather than worked around by the directory
- * layout (docs/CONTENT_PACK_PLAN.md §1): a pack save preserves comments and
+ * layout (docs/archive/2026-07/CONTENT_PACK_PLAN.md §1): a pack save preserves comments and
  * *merges*, so one file can hold the cache's names and this world's. Where the two
  * disagree about an id, the authored name is the line and the cache's is a
  * trailing note:
@@ -3093,7 +3093,7 @@ ToriRSServer_ContentReloadSpawnFiles(
  * opcode meta marks `runtime_typed`: the declared type of the param decides
  * whether the result lands on the VM's int stack or its string stack. Without
  * it the opcode cannot be implemented at all, only guessed at — which is why
- * `docs/osrs230_mockserver.md` §3.13d listed the whole family as blocked on
+ * `docs/archive/2026-07/osrs230_mockserver.md` §3.13d listed the whole family as blocked on
  * data rather than on effort.
  *
  * It also makes `configs/` stop being write-only. `CONTENT_ARCHITECTURE.md`

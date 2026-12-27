@@ -155,7 +155,7 @@ ToriDraw_ReadTanTable(int index)
  * atan2 is not bit-identical across platforms or versions, and uv generated
  * from it therefore is not either. This library has been bitten by exactly that
  * shape of bug before (see the p[256] Perlin note in
- * docs/rs2012_materials_backport/README.md §9: a bake that differed between
+ * docs/archive/2026-08/rs2012_materials_backport/README.md §9: a bake that differed between
  * machines and hid from a re-run). A table plus a float divide is reproducible
  * everywhere.
  *

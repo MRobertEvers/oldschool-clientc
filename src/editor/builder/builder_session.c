@@ -437,7 +437,7 @@ session_copy_record(
 /* ---- the NPC editor's Movement and Spawns tabs ---------------------------- */
 
 /** One npc record per window, opened on first use and kept while the editor
- *  asks about the same npc (docs/NPC_EDITOR_DESIGN.md 3.5). */
+ *  asks about the same npc (docs/archive/2026-11/NPC_EDITOR_DESIGN.md 3.5). */
 #define SESSION_NPCDOCS 4
 
 static struct

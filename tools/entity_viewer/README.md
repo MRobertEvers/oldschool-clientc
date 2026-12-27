@@ -491,7 +491,7 @@ sheets that most needed a check — does the arc still lie along the swing when 
 player is turned? — with nothing on them to check against.
 
 `tools/scythe_animation.sh` drives all of this: eight facings, sheets, CSVs and a
-falsifiable snap check, into `docs/scythe_animation/`. See that directory's
+falsifiable snap check, into `docs/archive/2026-08/scythe_animation/`. See that directory's
 README, which is also the worked example for the whole harness.
 
 Defaults are the scythe of vitur's, as `scythe_of_vitur.rs2` ships them. What it
@@ -528,7 +528,7 @@ graphic the measurements are taken in the player's local space and do not change
 with the facing; only the pictures do. With `--tile` they do change, because a
 tile graphic really is somewhere different relative to a player who has turned.
 
-`docs/scythe_animation/` is the worked example: the scythe's swing from eight
+`docs/archive/2026-08/scythe_animation/` is the worked example: the scythe's swing from eight
 facings, before and after, with the per-cycle sheets and the check that the
 diagonals snap where they should. `docs/archive/2026-08/scythe_of_vitur_charged/` is the earlier
 pass over the same weapon, kept because its measurements of the *attached* case
@@ -643,7 +643,7 @@ these creatures' death animation" is one keystroke per npc.
 `tools/gen_npc_combat.py` turned this catalog into content (per-npc attack /
 defend / death animations). It and `gen_npc_anims.py` are retired: those
 animations are now part of each npc's record in its home (docs/ORGANIZE.md).
-See `docs/DEATH_ATK_DEF_ANIMS.md`.
+See `docs/archive/2026-08/DEATH_ATK_DEF_ANIMS.md`.
 
 ## Nothing here converts cache data
 

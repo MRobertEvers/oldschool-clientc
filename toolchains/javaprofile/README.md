@@ -48,7 +48,7 @@ $fs.Position=0x3C; $pe=$br.ReadInt32(); $fs.Position=$pe+4
   assembly below is C1 output.
 * **Server** LostCity `Engine-TS` branch `289` with `engine.revision 289`,
   web 80, game 43594. The client hardcodes `127.0.0.1` for its code base, so the
-  XP box needs the port proxy described in `docs/2004Scape_Memory_Usage.md` §1.4.
+  XP box needs the port proxy described in `docs/archive/2026-08/2004Scape_Memory_Usage.md` §1.4.
 
 ---
 

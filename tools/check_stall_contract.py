@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hold the thieving stalls to the wiki, where the match is unambiguous.
 
-Plan: docs/NEAR_REALITY_CONTENT_QUEUE.md slice D11.
+Plan: docs/archive/2026-08/NEAR_REALITY_CONTENT_QUEUE.md slice D11.
 
 The wiki's Thievable stalls table has one row per stall INSTANCE, not per stall
 type: silver ore appears twice at level 50 with 205 and 80 experience, and

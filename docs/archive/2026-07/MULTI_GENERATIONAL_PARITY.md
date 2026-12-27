@@ -38,7 +38,7 @@ Derived-but-independent sub-axes that follow from these:
   A manifest can carry its layout inline under a `[revconfig:…]` section
   prefix, and one that declares no RevConfig at all still boots — the builder
   synthesises exactly that single mount. See
-  [`debug_overlay.md`](../../debug_overlay.md) §1–§3.
+  [`debug_overlay.md`](../2026-08/debug_overlay.md) §1–§3.
 
 A **generation profile** is a tuple: `(cache_kind, proto_rev, transport,
 ui_logic)`. Old gen = `(dat1, lc254, tcp+isaac, cs1)`.
@@ -320,7 +320,7 @@ No RSA/ISAAC state; `jag_checksum`, `uid`, seeds unused (NULL/zero in table).
   IF3 + CS2. But it goes through the same builder, with a one-record layout —
   a single `type=rs_iface` mount, synthesised for it if the manifest declares
   nothing. What dat1 adds is the rest of the records, not a different path.
-  See [`debug_overlay.md`](../../debug_overlay.md) §1–§2.
+  See [`debug_overlay.md`](../2026-08/debug_overlay.md) §1–§2.
 - **ClientCode (`rs_clientcode.c`) is old-gen-only.** Modern behaviors are CS2
   scripts + enums/structs/params. Gate `RS_ClientCode_Tick/Button` on the
   profile, not unconditionally.
@@ -642,7 +642,7 @@ ever matters.
 
 - **2026-08-04 — rev-239 (live OldSchool) protocol tables, login, and JS5;
   RuneLite reached this server.** Full write-up in
-  [`RSPROT_OSRS239_PORT.md`](../../RSPROT_OSRS239_PORT.md); the parts that belong to
+  [`RSPROT_OSRS239_PORT.md`](../2026-08/RSPROT_OSRS239_PORT.md); the parts that belong to
   this document's seams:
   - `GameProtoRevTable` gained **`opcode_smart2`**. Revision 239's server
     opcodes reach 148, and RSProt writes anything >= 0x80 as two stream-cipher

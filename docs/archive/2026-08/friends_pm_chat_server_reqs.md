@@ -1,7 +1,7 @@
 # Friends (429) and PM chat (163): what the server owes each
 
 > **DONE — this is the worked example for the series, and it is superseded by
-> [`FRIENDS_PRIVATE_CHAT.md`](../../FRIENDS_PRIVATE_CHAT.md) and
+> [`FRIENDS_PRIVATE_CHAT.md`](FRIENDS_PRIVATE_CHAT.md) and
 > [`FRIENDS_PRIVATE_CHAT_CONTENT.md`](FRIENDS_PRIVATE_CHAT_CONTENT.md).**
 > `ToriRSServer_Friends.{c,h}`, interfaces 429/432/163, packets 15/21/29/56, 18 CS2
 > host ops, and content under `scripts/interface_friends/osrs243/` with
@@ -14,7 +14,7 @@
 > (`docs/archive/2026-08/clan_chat_server_reqs.md`, still blocked).
 
 > Companion to `docs/archive/2026-08/questlist_chatmenu_levelup.md`, same discovery pass
-> (`docs/PORTING_GUIDE.md` §5.3) applied to the two interfaces §5.2 names as
+> (`docs/archive/2026-08/PORTING_GUIDE.md` §5.3) applied to the two interfaces §5.2 names as
 > the thing to do **before** clan chat: *"Do friends/PM first; clan chat
 > reuses its plumbing."* `OSRS-Content/osrs-content` is abbreviated
 > `content/` below.
@@ -109,14 +109,14 @@ Decoded from `3rd/rscache/src/cs2/cs2_command.gen.h`:
 | `friend_getname` / `friend_getworld` / `friend_getrank` | 3601/3602/3603 | `(index) -> ...` | not called directly in this corpus — presumed inside the missing `~friend_update` |
 | `chat_sendprivate` | 5009 | `(username, mes) -> ()` | `meslayer_enter` case 6 — the send |
 | `if_setonfriendtransmit` / `if_setonchattransmit` | 2420 / 2418 | clientscript listener | `script_123`, `script_925` |
-| `clan_*` | 3611-3627 | `clan_getchatusername(i)`, `clan_kickuser`, `clan_joinchat`, `clan_isfriend/isignore` | confirms `docs/PORTING_GUIDE.md` §5.2's claim exactly; not exercised by friends/PM |
+| `clan_*` | 3611-3627 | `clan_getchatusername(i)`, `clan_kickuser`, `clan_joinchat`, `clan_isfriend/isignore` | confirms `docs/archive/2026-08/PORTING_GUIDE.md` §5.2's claim exactly; not exercised by friends/PM |
 | `push_varclan(setting)` | 74 / 76 | var-push (same kind as `push_varc_int`) | not called anywhere in the friends/PM call graph — clan-chat-only, out of scope here |
 
 ---
 
 ## 3. Wire packets
 
-All four packets named in `docs/PORTING_GUIDE.md` §5.2 are confirmed by row
+All four packets named in `docs/archive/2026-08/PORTING_GUIDE.md` §5.2 are confirmed by row
 and by name (the file cites RSProt naming in its own header comment):
 
 | id | RSProt name | row | mapped to |
@@ -215,7 +215,7 @@ state, name codec) but dead weight for the CS2 target until (a)
 - **Visibility policy is one function**: `isVisibleTo(viewer, other)` — staff
   always visible; being on the target's ignore list hides you from them; the
   target's own private-chat mode gates who sees them online at all. This is
-  exactly `docs/PORTING_GUIDE.md` §2's "port the proc, not the field" — a
+  exactly `docs/archive/2026-08/PORTING_GUIDE.md` §2's "port the proc, not the field" — a
   policy, not a flag.
 - **Push model**: any state change for player X triggers
   `broadcastWorldToFollowers` — every player who has X as a friend gets a
@@ -227,7 +227,7 @@ state, name codec) but dead weight for the CS2 target until (a)
   — but also **not** LostCity's process/worker-thread split, since neither
   pressure it solves (keeping DB I/O and cross-world visibility off a tick
   loop, serving many world processes from one service) exists yet in ToriRSServer
-  (single active connection per `docs/PORTING_GUIDE.md` §6.1, no live
+  (single active connection per `docs/archive/2026-08/PORTING_GUIDE.md` §6.1, no live
   persistence per §2.5's note that `torirs_server_save.c` has no callers). What's
   worth porting now is the **data model and the policy shape** — a
   name→(world, friends, ignores, chat-mode) table, an `is_visible_to`
@@ -241,7 +241,7 @@ state, name codec) but dead weight for the CS2 target until (a)
 
 - Clan chat itself (`clan_*` 3611-3627, `push_varclan*`) — confirmed present
   and unused by friends/PM, explicitly the *next* interface per
-  `docs/PORTING_GUIDE.md` §5.2, reusing this doc's packet/service plumbing.
+  `docs/archive/2026-08/PORTING_GUIDE.md` §5.2, reusing this doc's packet/service plumbing.
 - `~friend_update`'s and `friend_op`'s exact row-layout bodies — missing from
   this decompiled corpus; re-decompile before implementing.
 - The legacy `lc254`/`rs_social.c` path's own correctness — out of scope,

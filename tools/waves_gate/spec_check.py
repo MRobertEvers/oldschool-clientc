@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """spec_check -- validate a wave minigame's encounter spec table
-(docs/WAVES_ORCHESTRATOR.md section 6; copied from the raid loop's
+(docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 6; copied from the raid loop's
 tools/raid_gate/spec_check.py at 94f55b306, docs/minigames/waves_loop/FORKED_FROM.md).
 
     python3 tools/waves_gate/spec_check.py docs/minigames/inferno/encounters/nibblers_and_pillars.tsv ...
@@ -15,7 +15,7 @@ A spec table is a TSV with exactly these columns:
 * spec_value: a number, a range `a-b`, a list `a,b,c`, or `?` (grade E only)
 * unit: ticks | cycles | hp | tiles | count | percent | permille | ratio | text
 * tags: one or more `[tag]` provenance tags ([jagex] [cache] [blert] [plugin] [wiki]
-  [guide] [video] [Mn], docs/WAVES_ORCHESTRATOR.md section 6; any [word] is accepted)
+  [guide] [video] [Mn], docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 6; any [word] is accepted)
 * grade: A-E per section 2; E requires an [Mn] tag; A requires [jagex] or [cache];
   B requires [blert]; D or better forbids `?`
 * source_ref: `<file>[:<line or anchor>][; ...]` where each <file> exists under

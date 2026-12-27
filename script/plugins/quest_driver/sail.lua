@@ -1,5 +1,5 @@
 -- quest-driver / sail: the verbs a quest needs to play a sea leg for real.
--- Owner: seam16 engine-sailing-for-quests (docs/QUEST_SUITE_KIT.md).  Added to
+-- Owner: seam16 engine-sailing-for-quests (docs/archive/2026-09/QUEST_SUITE_KIT.md).  Added to
 -- DRIVE_SCRIPT_PARTS in src/plugin/torirs_plugin_drive.c after combat.lua; no
 -- chunk-scope local lives here (only core.lua may declare one), so every
 -- helper hangs off QD.

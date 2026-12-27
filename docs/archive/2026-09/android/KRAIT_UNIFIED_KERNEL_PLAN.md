@@ -5,7 +5,7 @@ Target: Motorola XT1060, Qualcomm Krait 300 / msm8960dt, ARMv7-A,
         two CPU cores, Adreno 320, the existing GLES2 painter renderer.
 
 **Status: implementation and validation of this optimization pass are complete.
-See [KRAIT_RENDERER_RESULTS.md](../../../android/KRAIT_RENDERER_RESULTS.md) for the final combined
+See [KRAIT_RENDERER_RESULTS.md](KRAIT_RENDERER_RESULTS.md) for the final combined
 measurements and verification scope. The dated progress sections below retain
 intermediate findings, including rejected candidates. No scene-painter
 optimization, Z-buffer, or global material reordering was introduced.**
@@ -915,7 +915,7 @@ A plan, a harness, or one faster microbenchmark does not satisfy that endpoint.
 ## 14. Code map
 
 - [Model-chain harness and capture format](tools/perf/model_chain_replay.c)
-- [Harness commands and detailed measurement contract](docs/krait_renderer.md)
+- [Harness commands and detailed measurement contract](docs/archive/2026-09/krait_renderer.md)
 - [Captured data and baseline counts](benchmarks/krait_model_chains/README.md)
 - [Frame command translation](src/render/torirs_frame.c)
 - [GLES2 world model dispatch and submission](src/platform/platform_renderer_gles2_core.c)
@@ -1656,5 +1656,5 @@ tile DONE --> release dependent neighbours
 | Normal device build and cleanup | Normal APK installed; diagnostic symbols absent; original env/args verified; task server, tunnel, manifests and test save removed | Complete |
 
 Final verification scope and raw artifact links are in
-[KRAIT_RENDERER_RESULTS.md](../../../android/KRAIT_RENDERER_RESULTS.md). This does not assert a
+[KRAIT_RENDERER_RESULTS.md](KRAIT_RENDERER_RESULTS.md). This does not assert a
 universal optimum or exhaustive coverage of every possible game asset.

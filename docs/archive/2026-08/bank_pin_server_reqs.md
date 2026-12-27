@@ -51,7 +51,7 @@
 > what was measured, and what was deliberately not built (§8) — not what
 > somebody should do.
 
-Layered on the already-landed bank (`docs/torirs_server_bank.md`) — this doc covers
+Layered on the already-landed bank (`docs/archive/2026-07/torirs_server_bank.md`) — this doc covers
 only what the PIN itself adds.
 
 ---
@@ -338,6 +338,6 @@ the tree grows another one.
 Zero hits for "bankpin"/"bank pin" anywhere in the reference, content or engine.
 Rev 254 predates the feature. There is no `.rs2` proc to port for storage,
 compare or lockout — the same shape as clan chat
-(`docs/PORTING_GUIDE.md` §5.2, "greenfield on both sides"), except that here the
+(`docs/archive/2026-08/PORTING_GUIDE.md` §5.2, "greenfield on both sides"), except that here the
 client CS2 surface is already complete and only the server-facing content script
 and its state were missing.

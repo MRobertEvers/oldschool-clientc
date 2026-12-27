@@ -611,7 +611,7 @@ test_flagged_tile_survives_a_level_mask(void)
  * quadrant) before the queue drains and the next seed is taken. The box then
  * paints one corner at a time and the distance sequence restarts at ~2R three
  * times — a near tile of the first quadrant emitted ahead of a far tile of the
- * next. See docs/painter_bucket_vs_world3d.md, "Why the bulk push".
+ * next. See docs/archive/2026-06/painter_bucket_vs_world3d.md, "Why the bulk push".
  */
 static void
 test_bucket_emits_one_globally_distance_ordered_sweep(void)
@@ -666,7 +666,7 @@ test_bucket_emits_one_globally_distance_ordered_sweep(void)
 }
 
 /*
- * The QBD arena seam, docs/qbd_toridraw_streaks_debug.md "platform strip".
+ * The QBD arena seam, docs/archive/2026-08/qbd_toridraw_streaks_debug.md "platform strip".
  *
  * The arena floor is two 12x18 plane-0 locs that meet on one column, and the
  * camera can come to rest on that column. A tile with `sx == camera_sx` is

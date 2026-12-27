@@ -3,7 +3,7 @@
 
 A host operation *parks* when it needs something that is not loaded yet. The
 C VM expresses that by rolling the opcode back and re-executing it once the
-loader finishes (``docs/CS2_EXECUTION.md``); a JavaScript generator expresses
+loader finishes (``docs/archive/2026-08/CS2_EXECUTION.md``); a JavaScript generator expresses
 the same contract by suspending and retrying the call. Either way the question
 "can this operation park?" has exactly one answer, and it is already written
 down — in ``task_cs2_plan_yield``, whose ``default:`` arm aborts precisely

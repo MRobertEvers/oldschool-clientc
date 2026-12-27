@@ -1,6 +1,6 @@
 /*
  * test-cs2-jit-pack-tasks: the CS2 jit's platform cache end to end on the
- * desktop executor (docs/CS2_JIT.md section 6), the host-level path a client
+ * desktop executor (docs/archive/2026-11/CS2_JIT.md section 6), the host-level path a client
  * session takes:
  *
  *   boot      Task_CS2JitPackLoad on a parallel role-less runner, DERIVED_READ

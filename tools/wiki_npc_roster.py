@@ -5,7 +5,7 @@ wiki_npc_roster — which npcs actually stand in the rev-239 world and can fight
     tools/wiki_npc_roster.py --write     # OSRS-Content/osrs-content/wiki/npc_roster.csv
     tools/wiki_npc_roster.py             # same report, stdout only
 
-See docs/NPC_WIKI_STATS_PLAN.md §1. This is the roster the rest of the wiki
+See docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md §1. This is the roster the rest of the wiki
 pipeline (`wiki_fetch.py`, `wiki_infobox.py`, the retired `gen_npc_stats.py`) works from, so
 it is written to disk rather than recomputed by each of them: the join has to
 be the *same* 1,700 ids every time or the validation counts in the plan stop
@@ -14,7 +14,7 @@ meaning anything.
 ## What counts as "spawned"
 
 The first column of every `==== NPC ====` row in every `*.spawn` file the
-worlds' lists name — the files `docs/ITEM_AND_NPCS.md` describes. 5,941 distinct gameval symbols, last
+worlds' lists name — the files `docs/archive/2026-08/ITEM_AND_NPCS.md` describes. 5,941 distinct gameval symbols, last
 measured 2026-08-12.
 
 ## What counts as "attackable"

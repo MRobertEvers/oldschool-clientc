@@ -130,7 +130,7 @@ static struct ToriRS_FeatureTable const k_features_osrs = {
      * Stated deliberately, and it is the one slot in this table that is a
      * statement about the *content* rather than the gamepack: every Agility
      * number this tree is built against comes from the current wiki (see
-     * docs/AGILITY_COMPLETION_PLAN.md), and the graceful / stamina / ring of
+     * docs/archive/2026-08/AGILITY_COMPLETION_PLAN.md), and the graceful / stamina / ring of
      * endurance multipliers all modify this pair. A rev-230-exact boot that
      * wants the pre-rework arithmetic asks for it with
      * TORIRSSERVER_RUN_ENERGY=classic rather than by editing this line.

@@ -2,7 +2,7 @@
 #define CS2_JIT_CACHE_H
 
 /*
- * THE PLATFORM CACHE OF JITTED SCRIPTS (docs/CS2_JIT.md section 4).
+ * THE PLATFORM CACHE OF JITTED SCRIPTS (docs/archive/2026-11/CS2_JIT.md section 4).
  *
  * The VM builds a script's overlay in memory when the script loads
  * (cs2vm2/cs2vm2_jit.h). This module keeps those overlays between runs: one
@@ -100,7 +100,7 @@ enum CS2JitPackReject
 /*
  * Counted always (integer adds at script load and per store); the *_ns
  * fields only while timing is on (CS2JitCache_SetTiming, TORIRS_CS2_JIT_STATS=1).
- * docs/CS2_JIT.md section 5 says what each is for.
+ * docs/archive/2026-11/CS2_JIT.md section 5 says what each is for.
  */
 struct CS2JitCacheStats
 {
@@ -321,7 +321,7 @@ CS2JitCache_Stats(
     struct CS2JitCache const* cache,
     struct CS2JitCacheStats* out);
 
-/* Print one "cs2jit:" line (docs/CS2_JIT.md section 5) through TORIRS_REPORT. */
+/* Print one "cs2jit:" line (docs/archive/2026-11/CS2_JIT.md section 5) through TORIRS_REPORT. */
 void
 CS2JitCache_Report(
     struct CS2JitCache const* cache,
@@ -348,7 +348,7 @@ char const*
 CS2JitCache_PackRejectName(int reject);
 
 /*
- * THE LOAD-SITE DISPATCH (docs/CS2_JIT.md 4.1), called by the clientscript
+ * THE LOAD-SITE DISPATCH (docs/archive/2026-11/CS2_JIT.md 4.1), called by the clientscript
  * load task between CS2VM2_ScriptCopyFromRSCache and
  * CacheProvider_ClientScriptAdd:
  *

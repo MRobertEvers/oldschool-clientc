@@ -1,6 +1,6 @@
 -- Mountain Daughter, driven end to end against
 -- OSRS-Content/osrs-content/scripts/quests/quest_mountaindaughter/osrs243/.
--- docs/quests/mountain_daughter.md is the pinned brief (wiki oldids + the
+-- docs/archive/2026-09/quests/mountain_daughter.md is the pinned brief (wiki oldids + the
 -- port's own breakpoint derivation); this file follows its stage table.
 --
 -- Door rule (b60 re-drive, round 2 after content seam b60-seam1): every

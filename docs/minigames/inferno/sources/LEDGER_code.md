@@ -72,11 +72,11 @@ set timers are inside the Inferno plugin (kotori / OpenOSRS) and the two timer p
 ## 3. Reference servers (Kronos, LostCity): what the tree already took, ids and shapes only
 
 No server code was fetched. The Kronos tree the content was ported from is on the owner's disk at
-`/Users/matthewevers/Documents/git_repos/Kronos184-Fixed_2` (`docs/KRONOS_CONTENT_PORT_QUEUE.md` line 7 of the main
+`/Users/matthewevers/Documents/git_repos/Kronos184-Fixed_2` (`docs/archive/2026-08/KRONOS_CONTENT_PORT_QUEUE.md` line 7 of the main
 checkout names it: "behaviour / id reference ... When Kronos and the osrs239 cache disagree, the cache wins ... Kronos wins
-only for policy the cache does not state"); the Inferno path quoted by `docs/INFERNO_SOUNDS.md:78` is
+only for policy the cache does not state"); the Inferno path quoted by `docs/archive/2026-08/INFERNO_SOUNDS.md:78` is
 `Kronos-master/kronos-server/src/main/java/io/ruin/model/activities/inferno/` (`Inferno.java` and eleven monster classes) and
-`docs/BOSS_ASSETS.md:513` names `kronos-server/data/npcs/combat/<Name>.json` for stats. The shape reference for scripts is
+`docs/archive/2026-07/BOSS_ASSETS.md:513` names `kronos-server/data/npcs/combat/<Name>.json` for stats. The shape reference for scripts is
 `LostCity_Content2` `area_inferno` (named in the content file headers; LostCity itself stops at 2004 and has no Inferno,
 `inferno.npc:110-111`). **A server's balance number is not a source**; the tree's own comments already say so
 (`inferno.constant` "Where Kronos and the wiki differ, the wiki is what this tree follows").
@@ -110,7 +110,7 @@ configs/inferno.npc:125://   k   A Kronos source line plays it (`kronos-server/.
 configs/inferno.npc:172:// **The ids are Kronos's, not this cache's seq names.** Kronos states them per
 configs/inferno.npc:173:// npc in `kronos-server/data/npcs/combat/<Name>.json`
 configs/inferno.npc:182://   Jal-Xil / Jal-Zek `attack_animation` is the MELEE seq — Kronos names the
-configs/inferno.npc:187:// docs/BOSS_ASSETS.md agrees with Kronos on all six; the seq names do not.
+configs/inferno.npc:187:// docs/archive/2026-07/BOSS_ASSETS.md agrees with Kronos on all six; the seq names do not.
 configs/inferno.npc:193:// — not from the cache record, not from Kronos — so `general/osrs243/
 configs/inferno.npc:198://     further down said the rest "agree to the number" with Kronos, and they
 configs/inferno.npc:219:// against Kronos: **Jal-Xil is 125, not 130, and Jal-MejJak is 75, not 80.**
@@ -163,7 +163,7 @@ Read as a list of shapes and ids taken:
   the Zuk shot's `getDefendAnimation(), delay - 25` (inferno_zuk.rs2:459), loc 30356 / 30342 at (2267,5366)
   (inferno.varp:15, inferno_zuk.rs2:340).
 * **Numbers the tree took and later overrode from the wiki** (so they are NOT Kronos's any more; both the tree and
-  `docs/BOSS_ASSETS.md:513-531` say so): Jal-Xil hitpoints 125 (Kronos 130), Jal-MejJak 75 (Kronos 80), Zuk max hit 148
+  `docs/archive/2026-07/BOSS_ASSETS.md:513-531` say so): Jal-Xil hitpoints 125 (Kronos 130), Jal-MejJak 75 (Kronos 80), Zuk max hit 148
   (Kronos `max_damage` 251; the trainer's `magicMaxHit` is also 251, C072), Yt-HurKot heal 15-24 (the tree quotes a wiki
   note by Mod Ash; the trainer's code heals 0..19, C065).
 * **Constants the tree states that differ from the pinned code** (a comparison for the spec workers, not a verdict;

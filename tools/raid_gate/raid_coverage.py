@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """raid_coverage -- grade a raid room test's tick ledger against its encounter spec
-table (docs/RAID_ORCHESTRATOR.md sections 5 and 6).
+table (docs/archive/2026-10/RAID_ORCHESTRATOR.md sections 5 and 6).
 
     python3 tools/raid_gate/raid_coverage.py tob_maiden [tob_bloat ...] [--ledger PATH]
         [--mode entry|normal|hard|all] [--party N]

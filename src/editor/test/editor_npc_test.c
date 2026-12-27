@@ -4,7 +4,7 @@
  *   editor_npc_test
  *
  * Pure: no content tree, no chrome. The fixture is Hans's one block
- * (docs/NPC_EDITOR_DESIGN.md 1.1): wanderrange=5, facing=south,
+ * (docs/archive/2026-11/NPC_EDITOR_DESIGN.md 1.1): wanderrange=5, facing=south,
  * maxrange=50, defaultmode=patrol and his patrol rows.
  */
 

@@ -1,5 +1,5 @@
 -- quest-driver / world: naming a world target.
--- Owner: verbs-pointer (docs/ARCHITECT.md), built on verbs-ui's pool readers.
+-- Owner: verbs-pointer (docs/archive/2026-09/ARCHITECT.md), built on verbs-ui's pool readers.
 --
 -- A target is always a server content symbol, never an id and never a name a
 -- lane happens to spell.  npc.by_symbol matches npc_id OR base_npc_id so a
@@ -2109,7 +2109,7 @@ end
 
 -- world.spotanims / world.projectiles / world.hazard_at ----------------------
 --
--- SEAM client_npc_state_and_tile_hazards (raid seam1, docs/RAID_ORCHESTRATOR.md
+-- SEAM client_npc_state_and_tile_hazards (raid seam1, docs/archive/2026-10/RAID_ORCHESTRATOR.md
 -- section 4 row `world.hazard_at`): "step off the pool" needs the pool.  A
 -- raid hazard is a LOC (Verzik's pillars), a GROUND OBJ, a MAP GRAPHIC
 -- (`spotanim_map`: Xarpus acid, Maiden blood, Olm crystals) or the tile a
@@ -2222,7 +2222,7 @@ end
 -- world.los / npc.pack -------------------------------------------------------
 --
 -- SEAM los_and_pack (waves seam pass 2, docs/minigames/waves_loop/
--- SEAM_TRIAGE_2026-10-03b.md; docs/WAVES_ORCHESTRATOR.md section 5 rows
+-- SEAM_TRIAGE_2026-10-03b.md; docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 5 rows
 -- "line of sight" and "pack reads").  Both read the EMBEDDED SERVER, never
 -- the client: api_drive.server_los / server_npc_pack
 -- (src/plugin/torirs_plugin_drive_los.c) ask the server's own line routines

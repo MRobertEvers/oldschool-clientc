@@ -174,7 +174,7 @@ ToriRSServer_VarbitSlot(int varbit)
  * How many varbits are based on each varp — the *carrier* set, built once here
  * because it is the same table read backwards.
  *
- * Nothing needed it until the port did. `docs/LOSTCITY_PORT_TRIAGE.md` §7.5:
+ * Nothing needed it until the port did. `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md` §7.5:
  * a 2004 varp is very often a rev-230 varbit range, so a whole-varp write is a
  * write to somebody else's state, and it compiles, runs, transmits and corrupts.
  * sscompile refuses that write at compile time off the cache's varbit records; this is

@@ -11,7 +11,7 @@ willow run to the last log), smoke from 4400 / 4405 / 4500 / 4561, and the OSRS 
 page "Forester's Campfire" (modified 16 October 2026) for the burn table, the Check
 tiers and the spacing line. Before this, the campfire locs (49927..49932), the 34
 `forestry_campfire_burning_*` seqs and the smoke anims were all UNUSED in our tree;
-"bonfire" had been ruled out as RS3 (docs/NEAR_REALITY_CONTENT_QUEUE.md D13).
+"bonfire" had been ruled out as RS3 (docs/archive/2026-08/NEAR_REALITY_CONTENT_QUEUE.md D13).
 
 ## Actions in 4405 (campfire part) and verdicts
 

@@ -277,7 +277,7 @@
      * pixels wide: the smallest staged tier whose pixels cover the device
      * pixels it lands on (cssWidth times devicePixelRatio times the zoom) --
      * the nearest tier at or above the scale, as the native chrome picks
-     * (docs/CHROME_SCALE.md). 1 on the legacy page and on a host that staged
+     * (docs/archive/2026-11/CHROME_SCALE.md). 1 on the legacy page and on a host that staged
      * no tiers. */
     function skinTier(baseWidth, cssWidth) {
         if (legacy || state.skinTiers <= 1)
@@ -2622,7 +2622,7 @@
      * scale, where every art pixel is whole device pixels. At a fractional one
      * (DPR 1.5, or a 1.25x zoom) nearest-neighbour drops and doubles columns,
      * so the stylesheet lets the browser area-average under
-     * .tpc-dpr-fractional (docs/CHROME_SCALE.md). */
+     * .tpc-dpr-fractional (docs/archive/2026-11/CHROME_SCALE.md). */
     function updateDensityClass() {
         if (legacy || !document.documentElement)
             return;

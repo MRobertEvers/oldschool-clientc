@@ -1,7 +1,7 @@
 -- quest-driver / waves: enter a wave minigame at a wave the way the content's
 -- own debugproc builds it (`::inferno <wave>`; the Colosseum's equivalent),
 -- and read the wave number, the alive count, the pillars or modifiers, paused
--- or not (docs/WAVES_ORCHESTRATOR.md section 5, rows `wave.enter / wave.state`
+-- or not (docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 5, rows `wave.enter / wave.state`
 -- and `pause and logout`).  Waves seam pass 2 (wave_enter_state_pause,
 -- docs/archive/2026-10/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md).
 -- It stands where the raid branch's raid.lua stood (the raid loop's t.raid.*
@@ -68,11 +68,11 @@
 QD.wave.SERVER_TICKS_NOTE = "server tick"
 
 -- The games this file knows.  `colosseum` has no content on this branch
--- (docs/WAVES_ORCHESTRATOR.md section 1): every verb answers unsupported for
+-- (docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 1): every verb answers unsupported for
 -- it, naming that, and nothing is guessed.
 QD.wave.UNSUPPORTED = {
     colosseum = "the Fortis Colosseum has no content on this branch (no minigame_colosseum/; "
-        .. "docs/WAVES_ORCHESTRATOR.md section 1): nothing to enter or read",
+        .. "docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 1): nothing to enter or read",
 }
 
 QD.wave.INFERNO = {

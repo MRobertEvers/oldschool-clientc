@@ -33,7 +33,7 @@
     "coldwar"
    ],
    "summary": "Cold War: the Thing's Talk-to is op3 in all.npc (sheep_shearer_the_thing), but the content binds [opnpc1,sheep_shearer_the_thing] (Shear), so a player's Talk-to never reaches the quest's dialogue and helper_coverage grades talkToThing UNMATCHED. Bind the Talk-to op the npc really has (and keep Shear on its own op if the wiki lists one), and prove a Talk-to row reaches the coldwar dialogue and stage.",
-   "evidence": "build/seam_state/vm-b1-seam2/close.json open_issues ('the Thing's Talk-to is op3 in all.npc, but content binds [opnpc1,sheep_shearer_the_thing] (Shear)'); fix.coldwar_narrated_stages.json. Source: docs/quests/cold_war.md.",
+   "evidence": "build/seam_state/vm-b1-seam2/close.json open_issues ('the Thing's Talk-to is op3 in all.npc, but content binds [opnpc1,sheep_shearer_the_thing] (Shear)'); fix.coldwar_narrated_stages.json. Source: docs/archive/2026-08/quests/cold_war.md.",
    "files": [
     "OSRS-Content/osrs239-content/server/scripts/osrs243/quests/quest_coldwar/scripts/coldwar_lumbridge.rs2"
    ]

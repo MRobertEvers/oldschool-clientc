@@ -723,7 +723,7 @@ CS2VM2_StrFmt(
 
 /* A fresh, writable "" (distinct storage per call). No opcode writes through
  * a popped string -- UPPERCASE and LOWERCASE allocate their result, and a
- * script's constant strings are pushed by pointer (docs/CS2_JIT.md 2.5) --
+ * script's constant strings are pushed by pointer (docs/archive/2026-11/CS2_JIT.md 2.5) --
  * so a host must not either: a request's strings are read-only to it. */
 struct CS2VM2_Str*
 CS2VM2_StrEmpty(struct CS2VM2_Thread* thread);

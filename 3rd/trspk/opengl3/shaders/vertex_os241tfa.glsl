@@ -85,7 +85,7 @@ void main() {
     // does NDC z; the pass clears to 0 and tests GREATER, so window depth =
     // key / OSRS_KEY_MAX keeps the client's order and its tie rule. Corners
     // inside the pole get the client's negative key, below the clear, and
-    // are clipped. docs/toridraw_rszbuffer.md.
+    // are clipped. docs/archive/2026-10/toridraw_rszbuffer.md.
     if (ubo.uDepthBias > 1.5) {
         float osrs_depth = gl_Position.w - bias2;
         float scaled = (osrs_depth - 75.0) * 1.0100503;

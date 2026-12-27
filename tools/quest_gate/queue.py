@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Query and update test/quests/QUEUE.tsv -- the quest test work queue.
 
-Owner: 3b (docs/QUEST_SUITE_KIT.md phase 3), a sibling to `new_quest.py`
+Owner: 3b (docs/archive/2026-09/QUEST_SUITE_KIT.md phase 3), a sibling to `new_quest.py`
 (which reads QUEUE.tsv for helper_dir/helper_file/quest_dir) but with no
 import between the two -- this is the queue's own front door, plain stdlib,
 so a worker can run it without pulling in questhelper_extract or the

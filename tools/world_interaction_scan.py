@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find world interactions the cache offers that no script implements.
 
-See docs/WORLD_INTERACTIONS.md for the defect taxonomy, the false-positive
+See docs/archive/2026-08/WORLD_INTERACTIONS.md for the defect taxonomy, the false-positive
 classes this deliberately filters, and which of the three disagreeing
 authorities answers which question.
 
@@ -161,7 +161,7 @@ def coverage(cache, cats, live, out_json):
                              "bound": direct, "via_cat": via})
     nb = [r for r in rows if not r["bound"] and not r["via_cat"]]
     print(f"{len(rows)} (symbol,op) pairs; bound {len(rows)-len(nb)}, unbound {len(nb)}")
-    print("\nunbound by verb (top 40) -- filter per docs/WORLD_INTERACTIONS.md §4:")
+    print("\nunbound by verb (top 40) -- filter per docs/archive/2026-08/WORLD_INTERACTIONS.md §4:")
     for v, c in collections.Counter(r["verb"] for r in nb).most_common(40):
         print(f"  {c:6d}  {v}")
     if out_json:

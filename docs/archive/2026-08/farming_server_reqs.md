@@ -9,7 +9,7 @@
 > **BUILT — 2026-08-02, verified in the client:** `farming_tools` (125) and
 > `farming_tools_side` (126). `farming_view` (179) is **not** built and is
 > triaged at the bottom of this block. The case file is
-> [`farming_tools.md`](../../farming_tools.md). The discovery pass is kept below as
+> [`farming_tools.md`](farming_tools.md). The discovery pass is kept below as
 > written; what landed and what it got wrong come first.
 
 ## What landed
@@ -33,7 +33,7 @@ Permanent check: `ToriRSServer --selftest` section **"the tool leprechaun's stor
 one component, the varbit *split* (five rakes must pack as `rake=1
 extrarakes=2`, 300 buckets as `12/1/1`), Remove-All returning five rakes in
 five slots, a full store refusing, and a save/load round trip. Five mutations,
-five distinct failures — table in [`farming_tools.md`](../../farming_tools.md).
+five distinct failures — table in [`farming_tools.md`](farming_tools.md).
 
 ## What it cost
 
@@ -136,7 +136,7 @@ wrong.
 >
 > 6. **§2.2's "the caller is missing entirely from this corpus"** is a
 >    *decompiler* gap rather than a cache gap, the same way
->    `docs/skill_guide.md` §7 records for `script9176`. `farming_view` is still
+>    `docs/archive/2026-08/skill_guide.md` §7 records for `script9176`. `farming_view` is still
 >    unbuilt and the rest of §2 stands.
 >
 > 7. Line drift, for anyone following a citation: §1.4's
@@ -205,7 +205,7 @@ mode — same collision class as shop's `bank_closing` and slayer's `if1-6`.
 `~steelborder($int0, "Amazing Farming Equipment Store", 0)` is the same
 **generic** title-bar setter dozens of unrelated interfaces use, including
 shopmain itself — not evidence this is shop machinery. Corroborating this
-is the Tool Leprechaun: `docs/LOSTCITY_PORT_TRIAGE.md` independently names
+is the Tool Leprechaun: `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md` independently names
 the npc `farming_tools_leprechaun`, and the npc pack confirms three
 variants exist. The "Deposit inventory" button reuses `bankmain_depositall`
 — the bank's own deposit-all clientscript — reinforcing this is a

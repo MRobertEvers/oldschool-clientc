@@ -443,7 +443,7 @@ support is a **max hit of 2 rolled `0..2`, mean 1.0, the same for a big** — me
 **0.90 per bite** (sd 1 %, bracket 0.83–0.93) over 14 observed collapses in 145 recorded
 rooms, by counting the chewers and the tick a support stopped being chewed rather than
 reading a support's hitpoints, which no recorder carries. See
-[`NYLO_PILLARS.md`](../../NYLO_PILLARS.md), [`TOB_RESEARCH.md`](../../TOB_RESEARCH.md)
+[`NYLO_PILLARS.md`](../../archive/2026-08/NYLO_PILLARS.md), [`TOB_RESEARCH.md`](../../archive/2026-08/TOB_RESEARCH.md)
 M7 sixth pass, and
 [`tools/measure_tob_pillar_damage.py`](../../../tools/measure_tob_pillar_damage.py).
 

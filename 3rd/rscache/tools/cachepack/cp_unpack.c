@@ -597,7 +597,7 @@ write_meta(struct CP_Ctx* ctx)
      *
      * The export border is crossed exactly once and whatever the decoder does not
      * model is dropped there, so the pristine cache is archived and the tree is
-     * treated as derived (docs/CONTENT_PACK_PLAN.md §0). That only pays off if
+     * treated as derived (docs/archive/2026-07/CONTENT_PACK_PLAN.md §0). That only pays off if
      * "derived from which one" survives — a revision number does not distinguish
      * two builds of the same rev, and nothing else in the tree records it. The
      * checksum is over `main_file_cache.dat2` alone: the idx files are an index

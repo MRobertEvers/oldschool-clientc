@@ -3,7 +3,7 @@
 --
 -- Graded against the OSRS Wiki, not the content: every npc line, choice and
 -- box text checked below is a fragment of Transcript:Learning_the_Ropes
--- (pinned in docs/areas/tutorial/sources/), and the step order is the wiki's.
+-- (pinned in docs/archive/2026-08/areas/tutorial/sources/), and the step order is the wiki's.
 -- The step NUMBERS are Jagex's, read off RSProx (index 4289, a whole rev-241
 -- run, 2026-10-20; docs/rsprox-analysis/tutorial/README.md). Before that they
 -- were this port's own, held only to the three the cache fixes (200, 400, 671).

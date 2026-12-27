@@ -9,7 +9,7 @@ and the familiar page. Only 2 of the 78 familiars were bound at all.
 2009scape's `FamiliarNPCOptionPlugin` routes "interact" to the familiar's own
 dialogue after an ownership check, and three familiars (spirit kyatt, spirit
 graahk, lava titan) register one. See summoning_interact.rs2's header and
-docs/summoning_port/FAMILIAR_INTERACT.md for the full citation set.
+docs/archive/2026-08/summoning_port/FAMILIAR_INTERACT.md for the full citation set.
 
 What is proven live, through the real OPNPC1 packet and the server's ordinary
 trigger dispatch:

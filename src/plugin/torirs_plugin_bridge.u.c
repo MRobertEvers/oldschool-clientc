@@ -6185,7 +6185,7 @@ app_plugin_click_node(struct App* app, int32_t node, int op)
 #include "game/rs_minimenu_world.h"
 
 /*
- * The quest driver's engine seam (verbs-pointer, docs/ARCHITECT.md), which
+ * The quest driver's engine seam (verbs-pointer, docs/archive/2026-09/ARCHITECT.md), which
  * owns this trio of functions inside "the app_plugin_world_op case" of this
  * shared file (S1/S5). Deliberately NOT `static`: torirs_plugin_drive_pointer.c
  * is a separate translation unit outside the app/ layer and forward-declares
@@ -6204,7 +6204,7 @@ app_plugin_click_node(struct App* app, int32_t node, int op)
  * behind drive.op and is never the default path -- every call is reported.
  * Returns 0 when `element_id` does not resolve to a live entity of `kind`,
  * 1 once the dispatcher has run (which is "dispatched", not "succeeded" --
- * the same accepted reading docs/QUEST_DRIVER_PLAN.md S7 U5 gives inv_op).
+ * the same accepted reading docs/archive/2026-09/QUEST_DRIVER_PLAN.md S7 U5 gives inv_op).
  */
 int
 app_plugin_world_op(struct App* app, enum DrivePickKind kind, int element_id, int option)
@@ -6460,7 +6460,7 @@ app_plugin_inv_op(
 /*
  * player.walk_to's engine seam: app_try_move on an ABSOLUTE tile, converted
  * scene-local against the world's own base
- * (docs/QUEST_DRIVER_PLAN.md S5.2). A 0 return is a refusal with no route
+ * (docs/archive/2026-09/QUEST_DRIVER_PLAN.md S5.2). A 0 return is a refusal with no route
  * registered -- app_try_move's own contract, passed straight through.
  */
 int

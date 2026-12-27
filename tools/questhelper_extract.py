@@ -9,7 +9,7 @@ are the osrs239 cache's own names — lowercased they should resolve in
 the osrs243 world's id tables (`OSRS-Content/osrs-content/pack/osrs243/<type>.pack`).
 
 This tool is the lane's §4.1 "measure first" gate
-(`docs/QUESTHELPER_CONTENT_PORT_QUEUE.md`, `docs/PORTING_GUIDE.md` §4.6).
+(`docs/archive/2026-08/QUESTHELPER_CONTENT_PORT_QUEUE.md`, `docs/archive/2026-08/PORTING_GUIDE.md` §4.6).
 
 Usage
 -----

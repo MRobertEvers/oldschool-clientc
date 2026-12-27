@@ -1,5 +1,5 @@
 -- quest-driver / core: the shared namespace, the await wrapper, the step
--- recorder and the ledger.  Owner: core-scheduler (docs/ARCHITECT.md).
+-- recorder and the ledger.  Owner: core-scheduler (docs/archive/2026-09/ARCHITECT.md).
 --
 -- THIS FILE IS FIRST in the concatenation and it is the only one that may
 -- declare the shared locals.  Every other part adds to QD and declares
@@ -23,14 +23,14 @@ local QD = {
     npc = {},       -- verbs-ui
     world = {},     -- verbs-pointer (composed on verbs-ui's readers)
     drive = {},     -- verbs-pointer: the raw pointer verbs
-    quest = {},     -- quest.lua (docs/QUEST_SUITE_KIT.md phase 2, owner 2a):
+    quest = {},     -- quest.lua (docs/archive/2026-09/QUEST_SUITE_KIT.md phase 2, owner 2a):
                      -- bind/stage/expect_stage/expect_complete
     session = {},   -- session.lua (seam 18 D): logout/login/relog through
                      -- the client's own logout button and title screen
     prayer = {},    -- prayer.lua (raid seam 1): set/read a prayer by click
     raid = {},      -- raid.lua (raid seam 1): enter a raid room, read the raid
     wave = {},      -- waves.lua (waves seam pass 2): enter a wave minigame
-                     -- at a wave, read its state (docs/WAVES_ORCHESTRATOR.md
+                     -- at a wave, read its state (docs/archive/2026-10/WAVES_ORCHESTRATOR.md
                      -- section 5)
     ticklog = {},   -- ticklog.lua (raid seam 1): the server's per-tick event log
     party = {},     -- raid.lua (raid seam17): a party run's role, barrier and
@@ -540,7 +540,7 @@ function QD.expect(name, result, detail)
     return result, detail
 end
 
--- t.exec / t.check share one rule (docs/QUEST_SUITE_KIT.md phase 2 table): a
+-- t.exec / t.check share one rule (docs/archive/2026-09/QUEST_SUITE_KIT.md phase 2 table): a
 -- repeated `name` in the same run gets -2, -3, ... appended, so two calls
 -- that reuse a name (a "before"/"after" pair, a retried step) still write
 -- two distinguishable ledger rows and two distinguishable shot names instead
@@ -621,7 +621,7 @@ QD.exec = function(name, verb, ...)
     -- it) is named by this line and nothing else (seam31).
     QD.core_row_begin(name)
     local result, detail = verb(...)
-    -- Hollow rule (docs/QUEST_SUITE_KIT.md phase 2, README's hollow rule):
+    -- Hollow rule (docs/archive/2026-09/QUEST_SUITE_KIT.md phase 2, README's hollow rule):
     -- an `ok` verb answer with no detail behind it is graded FAIL `hollow`,
     -- not PASS -- t.exec cannot read a verb's own banner to know whether ITS
     -- particular nil is documented or not (there is no pcall here to probe
@@ -639,7 +639,7 @@ QD.exec = function(name, verb, ...)
     return result, detail
 end
 
--- Writes the fixed BLOCKED verdict (docs/QUEST_SUITE_KIT.md phase 1) as row
+-- Writes the fixed BLOCKED verdict (docs/archive/2026-09/QUEST_SUITE_KIT.md phase 1) as row
 -- "blocked", shoots it, and calls t.finish(0) -- which ENDS THE RUN: the
 -- BLOCKED row and its shot are written first, in that order, and the finish
 -- is terminal, so nothing the quest file writes after `t.blocked(...)` runs
@@ -765,7 +765,7 @@ function QD.until_tick(tick)
 end
 
 -- t.tick() -> (ok, tick): the SERVER's tick (raid seam 1,
--- docs/RAID_ORCHESTRATOR.md section 4), as the client was TOLD it: the tick of
+-- docs/archive/2026-10/RAID_ORCHESTRATOR.md section 4), as the client was TOLD it: the tick of
 -- the last boundary whose output reached this client (api_drive.server_tick,
 -- ToriRSServer_EmbedClientTick -- a member's TICK frame, the leader's and a
 -- solo run's own boundary). The client never reads its embedded server's

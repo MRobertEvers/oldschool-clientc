@@ -534,7 +534,7 @@ check it; a room to re-author must have its `<id>.author.json` / `.review.json` 
 - The nine stray files a seam1 fixer wrote into the main checkout (restore was denied).
 - The raid content worktree's old dirt under `selftest/osrs243/quests/quest_cook/play` and
   `quest_druid/play` (restore was refused; never staged).
-- Whether `docs/WAVES_ORCHESTRATOR.md` belongs on v3.
+- Whether `docs/archive/2026-10/WAVES_ORCHESTRATOR.md` belongs on v3.
 
 ## Relaunching a pass
 

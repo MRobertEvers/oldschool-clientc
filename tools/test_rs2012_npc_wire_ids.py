@@ -6,7 +6,7 @@ The world pins 11 RS2012 npcs, 25000..25010 (pack/torirs_extras/npc.pack),
 each with its client record in the world's own npc records. The eleventh,
 `rs2012_qbd_prioritized_authored` (25010, "QBD_Original_Unported"), is the A/B
 npc that carries the preserved original QBD models 110660/110661
-(docs/backporting_zbuffer_models.md): it is spawned by id to compare against
+(docs/archive/2026-08/backporting_zbuffer_models.md): it is spawned by id to compare against
 the ported default form, so no script names it, but it is a client record and
 its models are the world's.
 """

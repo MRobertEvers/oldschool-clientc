@@ -19,7 +19,7 @@ that mis-states a tick gets 40k views.
 the hard way: four passes of plugin, recorder and server reading treated the Nylocas
 pillar hitpoints as unknowable, while Jagex had published both ends of the curve in a
 patch note two weeks after launch (130 at five players, 330 solo — see
-[`NYLO_PILLARS.md`](../../NYLO_PILLARS.md) and `TOB_RESEARCH.md` M7). The same sweep then
+[`NYLO_PILLARS.md`](../../archive/2026-08/NYLO_PILLARS.md) and `TOB_RESEARCH.md` M7). The same sweep then
 confirmed the supply-chest point bands, the Bloat shadow delay and the boss HP curve. The
 posts are preserved on the wiki under `Update:` titles and are readable with
 `?action=raw`; the runescape.com originals return HTTP 403 to non-browser clients.

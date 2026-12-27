@@ -70,7 +70,7 @@ divides by z than under one that does not. Kernels: `prepared` (the default) and
 third of those: it is the rev-241 client's float projection, with no family
 vtable, and only the rszbuffered tables name it because their raster reads what
 it leaves in `TORIDRAW_SCENE_SCRATCH_RSZBUF`
-([docs/toridraw_rszbuffer.md](../../docs/toridraw_rszbuffer.md)).
+([docs/archive/2026-10/toridraw_rszbuffer.md](../../docs/archive/2026-10/toridraw_rszbuffer.md)).
 
 **Cull + sort** (`ToriDraw_FaceCullSortKernel`) produces the back-to-front order
 in `scene->tmp_face_order`. Kernels: `bucket` and `bitonic+radix`, which emit
@@ -203,10 +203,10 @@ tests was established that way.
 
 ## Catalog
 
-`docs/toridraw_kernel_catalog.md` is generated:
+`docs/archive/2026-08/toridraw_kernel_catalog.md` is generated:
 
 ```
-python3 tools/kernel_names.py --catalog docs/toridraw_kernel_catalog.md
+python3 tools/kernel_names.py --catalog docs/archive/2026-08/toridraw_kernel_catalog.md
 ```
 
 It is derived from the filenames rather than maintained beside them, which is

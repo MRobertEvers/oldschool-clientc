@@ -215,11 +215,11 @@ Held list and the 2026-10-02 additions are in `sources/README.md` sections 4 and
 
 ## 8. Reference servers (not fetched; already in the tree or the research log)
 
-Not authoritative; every use is cross-checked against cache or wiki (`docs/RAID_ORCHESTRATOR.md` section 3, step 5).
+Not authoritative; every use is cross-checked against cache or wiki (`docs/archive/2026-10/RAID_ORCHESTRATOR.md` section 3, step 5).
 
 | Server | Where | Used for |
 |---|---|---|
-| Zenyte (`com.zenyte.game.content.theatreofbloodv`-family package; 98 ToB files) | `/Users/matthewevers/Documents/git_repos/ZenyteLikeServer` (owner's tree, outside this worktree; quotes in `docs/TOB_RESEARCH.md`, mirrors Skryllzz/SSLCode, matthewl99/Server-RSPS, Rims-Naps/Zyrox-Server) | ids and shapes; its flat pillar damage and slope were wrong (TOB_RESEARCH M7, M-rows around line 926-1060) |
+| Zenyte (`com.zenyte.game.content.theatreofbloodv`-family package; 98 ToB files) | `/Users/matthewevers/Documents/git_repos/ZenyteLikeServer` (owner's tree, outside this worktree; quotes in `docs/archive/2026-08/TOB_RESEARCH.md`, mirrors Skryllzz/SSLCode, matthewl99/Server-RSPS, Rims-Naps/Zyrox-Server) | ids and shapes; its flat pillar damage and slope were wrong (TOB_RESEARCH M7, M-rows around line 926-1060) |
 | RSPS-NEAR-REALITY (`[nr]`) | `docs/minigames/cox/sources/nr`, `docs/minigames/tombs_of_amascut/sources` section 3; there is no `nr` copy for ToB | Zenyte-derived content; ToB coverage is not assessed here |
 | Kronos | mentioned in the research log only | none for ToB |
 No new server code was fetched in this pass.

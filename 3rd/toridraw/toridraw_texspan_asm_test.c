@@ -7,7 +7,7 @@
  * here the hand-written twin must reproduce it BYTE FOR BYTE, and must not
  * touch a pixel outside the span it was handed. Both halves matter: a texture
  * kernel that is merely close produces the streaking documented in
- * docs/qbd_toridraw_streaks_debug.md, which reads as a wrong-looking surface
+ * docs/archive/2026-08/qbd_toridraw_streaks_debug.md, which reads as a wrong-looking surface
  * rather than a wrong pixel, and a kernel that runs one pixel long corrupts a
  * neighbouring span that was already correct.
  *

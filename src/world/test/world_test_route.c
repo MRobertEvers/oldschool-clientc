@@ -576,7 +576,7 @@ test_try_route_op_rect(void)
 
 /*
  * Shape-keyed exitStrategy dispatch and the exact-tile / exclusive rules
- * ReachStrategy.reached encodes. See docs/OSRS_PATHING_LOS.md §2.4.
+ * ReachStrategy.reached encodes. See docs/archive/2026-08/OSRS_PATHING_LOS.md §2.4.
  */
 void
 test_try_route_op_exit_strategy(void)
@@ -750,7 +750,7 @@ test_try_route_op_exit_strategy(void)
 }
 
 /*
- * Walking out from under a large npc (docs/OSRS_PATHING_LOS.md §2.5).
+ * Walking out from under a large npc (docs/archive/2026-08/OSRS_PATHING_LOS.md §2.5).
  *
  * There is no exit routine to test — the behaviour is the exclusive rectangle
  * refusing every overlapping tile plus the ordinary flood — so what this pins
@@ -1391,7 +1391,7 @@ test_minusedlevel_entity_draw(void)
 }
 
 /* =========================================================================
- * Line of sight / naive path / occupancy — docs/OSRS_PATHING_LOS.md
+ * Line of sight / naive path / occupancy — docs/archive/2026-08/OSRS_PATHING_LOS.md
  * ========================================================================= */
 
 void
@@ -1810,7 +1810,7 @@ test_follow_dance_semantics(void)
 
 /*
  * Walk checks are destination-only; two-way blocking is a data invariant of
- * collision_map_add_wall. docs/COLLISION_MAP.md.
+ * collision_map_add_wall. docs/archive/2026-08/COLLISION_MAP.md.
  */
 void
 test_wall_edge_symmetry(void)

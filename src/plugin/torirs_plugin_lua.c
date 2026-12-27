@@ -639,7 +639,7 @@ PluginLua_AppendModule(struct lua_State* L, void* script, struct LuaFn const* fn
 
 /*
  * The quest driver's coroutine seam. Owner: core-scheduler
- * (docs/ARCHITECT.md). Nothing in an ordinary build can reach these -- the
+ * (docs/archive/2026-09/ARCHITECT.md). Nothing in an ordinary build can reach these -- the
  * driver is the only caller and it only registers under TORIRS_CONTENT_TEST.
  *
  * lua_State's LUA_EXTRASPACE (one pointer, 3rd/lua/luaconf.h) is what makes
@@ -828,7 +828,7 @@ PluginLua_ThreadResume(
         snprintf(error, (size_t)error_cap, "%s", message ? message : "error");
     }
     lua_pop(thread, 1);
-    /* Fault routing per docs/QUEST_DRIVER_PLAN.md 5.1: an erroring coroutine
+    /* Fault routing per docs/archive/2026-09/QUEST_DRIVER_PLAN.md 5.1: an erroring coroutine
      * disables the quest-driver plugin exactly the way any other handler
      * error would, through the SAME path lua_call_end already uses. */
     lua_script_fault(script, script->cur_api, "quest_script", error);

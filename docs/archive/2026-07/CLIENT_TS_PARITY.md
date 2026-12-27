@@ -2515,7 +2515,7 @@ built the missing vertical slice, end to end.
   resizev, resizeh)`, `ToriDraw_ModelOrient(m, angle/90)` for the `rotate90`s,
   then `LightModelActor(hnd, contrast, ambient)`. Spotanims share the actor
   regime with players/NPCs (base `850`, direction `-30,-50,-30`); see
-  [`MODEL_LIGHTING.md`](../../MODEL_LIGHTING.md). Passing the config offsets straight
+  [`MODEL_LIGHTING.md`](../2026-08/MODEL_LIGHTING.md). Passing the config offsets straight
   through matches how the reference adds `spot.ambient` / `spot.contrast` onto
   that base.
 - `app_world_spawn_spotanim_now` — build the model, create a scene element at
@@ -3921,7 +3921,7 @@ cache model 0 before whatever packet supplies their real model arrived.
    `calculateNormals(64, 850, -30, -50, -30, true)` — the **actor** regime,
    not the scene/widget `(64, 768, -50, -10, -50)`. That split is now first
    class: `ToriDraw_LightModelActor` / `ToriDraw_LightModelScene` (see
-   [`MODEL_LIGHTING.md`](../../MODEL_LIGHTING.md)). `PlayerModel_BuildFromAppearance`
+   [`MODEL_LIGHTING.md`](../2026-08/MODEL_LIGHTING.md)). `PlayerModel_BuildFromAppearance`
    lights with the actor regime, so the design preview no longer needs a
    separate relight pass.
 

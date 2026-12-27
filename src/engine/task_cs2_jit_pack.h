@@ -2,7 +2,7 @@
 #define TASK_CS2_JIT_PACK_H
 
 /*
- * The two tasks of the CS2 jit's platform cache (docs/CS2_JIT.md 4.1, 4.7):
+ * The two tasks of the CS2 jit's platform cache (docs/archive/2026-11/CS2_JIT.md 4.1, 4.7):
  * the boot read of the pack and the write-behind store. Both are ORDINARY
  * tasks -- never posted on the main queue (TaskRunner_Post) -- so neither
  * arms `frame_settle_pending`, and a pack read or write still on its way

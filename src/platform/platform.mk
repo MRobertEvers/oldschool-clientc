@@ -226,7 +226,7 @@ else ifeq ($(PLATFORM),win32)
   #                               took the scalar fallback -- on a lane where
   #                               the textured span is 79% of raster cycles and
   #                               ~50% of the frame. See the R1 target in
-  #                               docs/CS2_OPTIMIZATION_TARGETS.md.
+  #                               docs/archive/2026-08/CS2_OPTIMIZATION_TARGETS.md.
   #
   #                               -mfpmath=sse also drops x87's 80-bit
   #                               intermediates, so float results can differ in
@@ -299,7 +299,7 @@ else ifeq ($(PLATFORM),win64)
   # Modern Windows 10/11, x86_64. This deliberately shares the proven raw
   # Win32 + D3D9/GDI backends with XP; the platform difference is the
   # ABI/toolchain contract, plus the OSRS renderers, which run through shaders
-  # here and fixed function on XP (docs/toridraw_rszbuffer.md).
+  # here and fixed function on XP (docs/archive/2026-10/toridraw_rszbuffer.md).
   PLATFORM_CC       := $(if $(filter default,$(origin CC)),gcc,$(CC))
   PLATFORM_OBJ_BASE := build_win64
   # Keep the source artifact distinct from XP's tracked src/torirs.exe. The

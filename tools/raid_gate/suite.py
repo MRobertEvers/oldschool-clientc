@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The raid suite's location, shared by tools/raid_gate/run.py and gate.py.
 
-A raid room test is a quest-driver test (docs/RAID_ORCHESTRATOR.md section 6)
+A raid room test is a quest-driver test (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 6)
 run by the quest gate's own run.py and gate.py, but it lives under test/raids/
 so the quest loop -- `tools/quest_gate/run.py --all`, `gate.py --all`,
 `make test-quests` -- never discovers it (the owner's rule of 2026-10-02: the

@@ -84,7 +84,7 @@ again (5 skips in 26 rolls). Fitted on one account; label it so.
 
 The question text: 17 strings in the wiki's table differ from what Jagex sent
 ("huts", "varified", "managment", "WoW!", "provides you with a bond",
-"it is fake", ...). `docs/areas/stronghold/sources/rsprox_4346_overrides.tsv`
+"it is fake", ...). `docs/archive/2026-08/areas/stronghold/sources/rsprox_4346_overrides.tsv`
 carries the recorded strings with their ticks and the generator applies them.
 One recorded question is on no wiki revision: "Who is it okay to share my
 account with?" (`My friends.|Relatives.|Nobody.`, 4346 [1138]); only its right

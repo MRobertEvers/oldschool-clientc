@@ -39,8 +39,8 @@ An asset also counts as used when it is reached through other content:
 
 **Purpose** comes from these sources, and anything else is `unsourced`:
 - the cache's own bindings: an npc record's animations, a spotanim's or loc's `anim=`, a multiloc or multinpc table and the value that selects each child, a loc's `soundid=`, and the clientscript that reads a var;
-- `docs/INFERNO_SOUNDS.md`, with the layer of each sound;
-- `docs/BOSS_ASSETS.md`, whose spotanim and sequence rows are Kronos ids;
+- `docs/archive/2026-08/INFERNO_SOUNDS.md`, with the layer of each sound;
+- `docs/archive/2026-07/BOSS_ASSETS.md`, whose spotanim and sequence rows are Kronos ids;
 - the Kronos JSON ids quoted in `MI/configs/inferno.npc`;
 - the corpus pass's pins: `sources/CODE_CONSTANTS.md`, Blert `InfernoNpc.java`, the kotori/OpenOSRS Inferno plugin, inferno_scouter, inferno_2d_map, and triple_jad_sim's `RESEARCH.md`.
 
@@ -82,7 +82,7 @@ For sounds the status carries the provenance layer. A sound a source **states** 
   - The content follows Kronos `Jal-MejJak.json` (`MI/configs/inferno.npc:434`). The cache binds 2863 as npc 7708's `walkanim` (`sources/cache_npc.txt:561`).
   - The rig's own `dagannoth_water_creature_defend` 2869 is never played. This is a Kronos-against-cache conflict for a video to settle. (INF-AV-004)
 - **spotanim 130 `fireblast_travel`** (borrowed, contradicted) is Jal-MejJak's heal beam and lava ball, at `MI/scripts/inferno_adds.rs2:453,529`.
-  - `docs/BOSS_ASSETS.md:250` and the Kronos line quoted at `MI/scripts/inferno_adds.rs2:526` name spotanim 660.
+  - `docs/archive/2026-07/BOSS_ASSETS.md:250` and the Kronos line quoted at `MI/scripts/inferno_adds.rs2:526` name spotanim 660.
   - In this cache 660 is `wild_falloff_meteor_flying` (`sources/cache_spotanim.txt:75`), the flying half of the 659 `wild_falloff_meteor_blast` splash the same proc already plays.
   - The comment's reason for not porting it ("a rev-184 id") does not hold, because spotanim ids are stable. (INF-AV-005)
 
@@ -94,7 +94,7 @@ For each monster, the sequences on its rig that no live line or binding of ours 
 
 - **Jal-Nib, the pillars.**
   - `safe_spot_distructible_pillar_collapse` 7561 (22 frames, 2 ticks).
-    - `docs/BOSS_ASSETS.md:239` maps it to the Zuk seal's collapse in the LostCity port.
+    - `docs/archive/2026-07/BOSS_ASSETS.md:239` maps it to the Zuk seal's collapse in the LostCity port.
     - The pinned plugins pair the pillar with npc 7710, the dying pillar (`sources/inferno_scouter/src/main/java/com/infernoscouter/InfernoScouterPlugin.java:74`).
     - The content's pillar dies on `npc_param(death_anim)` of 7709, whose rig has none. (INF-AV-003)
 - **Jal-MejRah, Jal-Ak, Jal-ImKot, Jal-Xil, Jal-Zek.**
@@ -102,11 +102,11 @@ For each monster, the sequences on its rig that no live line or binding of ours 
   - `jalimkot_digdown` 7600 and `jalimkot_digup` 7601, and `jalakxil_resurrect` 7611, are played, but with no sound (section 3).
 - **JalTok-Jad, Yt-HurKot.**
   - Every rig sequence is played. The pet sequences `jaltokjad_walk_pet` 8857 and `jaltokjad_chathead_pet` 8858 belong to the JalRek-Jad pet (rewards).
-  - Yt-HurKot dies on `lizard_cleric_death` 2638 (Kronos `Yt-HurKot.json`, `MI/configs/inferno.npc:396`). Its last frame is 20,000 cycles long, so the sequence totals 669.67 game ticks (`sources/cache_seq.txt`). This is the quirk `docs/BOSS_ASSETS.md:234-237` records.
+  - Yt-HurKot dies on `lizard_cleric_death` 2638 (Kronos `Yt-HurKot.json`, `MI/configs/inferno.npc:396`). Its last frame is 20,000 cycles long, so the sequence totals 669.67 game ticks (`sources/cache_seq.txt`). This is the quirk `docs/archive/2026-07/BOSS_ASSETS.md:234-237` records.
 - **Jal-MejJak (Zuk's healers).**
-  - `dagannoth_water_creature_spring_up` 2864 is its spawn (`docs/BOSS_ASSETS.md:230`), and it is never played (INF-AV-006).
-  - `dagannoth_water_creature_defend` 2869 and `_death` 2866 are listed as unported (`docs/BOSS_ASSETS.md:231`).
-  - `dagannoth_water_creature_spine_travel` 2875 has no sourced purpose. It is the one sequence of the four-member sound join (`docs/INFERNO_SOUNDS.md:148`, with sound 1623).
+  - `dagannoth_water_creature_spring_up` 2864 is its spawn (`docs/archive/2026-07/BOSS_ASSETS.md:230`), and it is never played (INF-AV-006).
+  - `dagannoth_water_creature_defend` 2869 and `_death` 2866 are listed as unported (`docs/archive/2026-07/BOSS_ASSETS.md:231`).
+  - `dagannoth_water_creature_spine_travel` 2875 has no sourced purpose. It is the one sequence of the four-member sound join (`docs/archive/2026-08/INFERNO_SOUNDS.md:148`, with sound 1623).
 - **TzKal-Zuk.**
   - `zuk_spawn_no_rock` 13717 (70 frames, 7 ticks) is unknown_purpose. `MI/configs/inferno.constant:183-184` asserts it is "for re-fights" with no source.
   - `zuk_proj_short` 10106 is the `anim=` of spotanim 2382 (section 2), which is never spawned.
@@ -120,7 +120,7 @@ For each monster, the sequences on its rig that no live line or binding of ours 
 - `jalimkot_digdown` 7600 and `jalimkot_digup` 7601 (`MI/scripts/inferno_ai.rs2:226,229`).
 - `jalakxil_resurrect` 7611 (`MI/scripts/inferno_zek.rs2:134`).
 - Jal-MejJak's heal throw `dagannoth_water_creature_attack` 2868 (`MI/scripts/inferno_adds.rs2:468`). Its lava throw at :411 does play the attack sound.
-- `moving_safe_spot_death` 7569 (`MI/scripts/inferno_glyph.rs2:102`). The glyph's death is open in `docs/INFERNO_SOUNDS.md` section 11.
+- `moving_safe_spot_death` 7569 (`MI/scripts/inferno_glyph.rs2:102`). The glyph's death is open in `docs/archive/2026-08/INFERNO_SOUNDS.md` section 11.
 - JalTok-Jad's attacks on the Ancestral Glyph (`MI/scripts/inferno_jad.rs2:96,184,202`). These play neither the attack sound nor the impact sound. (INF-AV-007)
 
 ## 2. Graphics and projectiles never spawned (8 of 25)
@@ -135,7 +135,7 @@ For each monster, the sequences on its rig that no live line or binding of ours 
 - `tzhaar_heal` 444.
 - `wild_falloff_meteor_blast` 659.
 
-Each is sourced to a Kronos id in `docs/BOSS_ASSETS.md:251-256`. `fireblast_travel` 130 is the exception: it is unsourced and contradicted (section 0).
+Each is sourced to a Kronos id in `docs/archive/2026-07/BOSS_ASSETS.md:251-256`. `fireblast_travel` 130 is the exception: it is unsourced and contradicted (section 0).
 
 **Kronos-only (not quoted in the tree).** The blob and bat projectiles 1378-1382 are used under their cache names. Kronos fires 1380 `inferno_splitter_mage` for the blob's *ranged* attack and 1378 `inferno_splitter_range` for its *magic* (Kronos `JalAk.java:11-12`, outside the tree). The baby blobs and the bat agree with the names. See "What the spec pass must settle".
 
@@ -149,7 +149,7 @@ There are 37 sound rows. Of these:
 
 No sound is in-band. No test asserts a sound.
 
-| id | name | layer, `docs/INFERNO_SOUNDS.md` line | status | where it plays |
+| id | name | layer, `docs/archive/2026-08/INFERNO_SOUNDS.md` line | status | where it plays |
 |---|---|---|---|---|
 | 155 | fireblast_cast_and_fire | **w** Zuk attack (:234) | used | `attack_sound` of Zuk, `MI/scripts/inferno_zuk.rs2:442` |
 | 156 | fireblast_hit | **w** Jal-MejJak lava lands (:257); t Zuk shot lands (:255-256) | used | `MI/scripts/inferno_adds.rs2:541`, `MI/scripts/inferno_zuk.rs2:474,501` |
@@ -174,7 +174,7 @@ No sound is in-band. No test asserts a sound.
 | 2040-2044, 2046 | cave_bats, cave_bubbling_loop_1, cave_growl_1, cave_insects_1, cave_insects_2, cave_rumbling_2 | none: the cave block (:206) was considered for the cutscene and not chosen | unknown_purpose | none |
 | 4502, 4524 | lore_inferno_impact, lore_inferno | none: name match only | unknown_purpose | none |
 
-**Still silent, as `docs/INFERNO_SOUNDS.md` section 11 leaves them:**
+**Still silent, as `docs/archive/2026-08/INFERNO_SOUNDS.md` section 11 leaves them:**
 - Jal-Nib (deliberate);
 - the Ancestral Glyph's death;
 - Jal-MejJak's heal throw;
@@ -196,7 +196,7 @@ No sound is in-band. No test asserts a sound.
     - `state1` walls 30336-30338 are placed by the map;
     - `state2` 30339-30344 and `state3` 30345/30346 are added by the content;
     - the prison roof 30356 is placed. It is a multiloc on `varb5652` (0 is the roof, 1 is hidden), and the content writes it.
-  - One state1 piece, `inferno_collapsing_adjacent_corner_join_left_state1` 30335, is neither placed nor referenced: unknown_purpose. Kronos spawns its state2 twin 30342 directly (`docs/BOSS_ASSETS.md:264-266`).
+  - One state1 piece, `inferno_collapsing_adjacent_corner_join_left_state1` 30335, is neither placed nor referenced: unknown_purpose. Kronos spawns its state2 twin 30342 directly (`docs/archive/2026-07/BOSS_ASSETS.md:264-266`).
 - **The entrance (live map).**
   - `inferno_entrance` 30352 is placed twice: m38_80 61,4 and m38_79 56,51.
   - The 13 TzHaar and Mor Ul Rek floor, vent and gas locs around it are placed. The vent's `soundid` 2066 and the gas's `anim=gas` 523 come with them.
@@ -267,7 +267,7 @@ All 15 combat records the waves and the Zuk phase need are spawned. So are TzHaa
 ## What the spec pass must settle (unknown, conflicting or unsourced assets on a kill path)
 
 1. **The pillars.**
-   - Whether 7710 `inferno_safespot_dying` and seq 7561 are the pillar's death. The plugins say 7709/7710 are the pillar's two npcs; `docs/BOSS_ASSETS.md:239` says 7561 is the seal's.
+   - Whether 7710 `inferno_safespot_dying` and seq 7561 are the pillar's death. The plugins say 7709/7710 are the pillar's two npcs; `docs/archive/2026-07/BOSS_ASSETS.md:239` says 7561 is the seal's.
    - Whether the locs 30353-30355 must be placed for line of sight and walking to behave.
 
    Settle from a video frame of a collapse and the plugins' object list. (INF-AV-002, INF-AV-003)
@@ -283,7 +283,7 @@ All 15 combat records the waves and the Zuk phase need are spawned. So are TzHaa
 5. **`zuk_spawn_no_rock` 13717.** Is it a re-fight spawn, as `inferno.constant` asserts unsourced, or a Ket-Rak asset?
 6. **The bloblet graphics.** `inferno_babysplitter_mage_big/biggest` 1609/1610.
 7. **The second Jal-ImKot record 12594.** When does the game use it?
-8. **Every derived sound** (14 rows, layers t/f/d), and the open slots of `docs/INFERNO_SOUNDS.md` section 11.
+8. **Every derived sound** (14 rows, layers t/f/d), and the open slots of `docs/archive/2026-08/INFERNO_SOUNDS.md` section 11.
 9. **The entrance and TzHaar-Ket-Keh flow** (INF-AV-001, INF-AV-008):
    - who takes the fire cape;
    - what sets varb5646 to 2;
@@ -305,7 +305,7 @@ These rows are `unsourced` or rest on a reference outside the tree. A later pass
   - `TzKalZuk.java:28`: the heal beam 660.
 
   The corpus pass should pin them, or a wiki or video equivalent.
-- **The wiki pages under `sources/wiki/` were not searched for asset ids.** Monster pages rarely carry them. The `List of sound IDs` rows are already quoted in `docs/INFERNO_SOUNDS.md`.
+- **The wiki pages under `sources/wiki/` were not searched for asset ids.** Monster pages rarely carry them. The `List of sound IDs` rows are already quoted in `docs/archive/2026-08/INFERNO_SOUNDS.md`.
 
 ## Method notes and limits
 
@@ -317,7 +317,7 @@ These rows are `unsourced` or rest on a reference outside the tree. A later pass
   - npc 7709's model and size fields.
 - **What was inferred, not run:**
   - that the client cannot click a no-op multiloc child (from `tools/loc_var_audit.py`'s stated rule);
-  - that the engine plays `death_anim`/`defend_anim` itself (`docs/INFERNO_SOUNDS.md` section 9).
+  - that the engine plays `death_anim`/`defend_anim` itself (`docs/archive/2026-08/INFERNO_SOUNDS.md` section 9).
 
   No client or server was run for this inventory.
 - **The pet follower system and the POH were not audited** beyond the lines that name an Inferno symbol.

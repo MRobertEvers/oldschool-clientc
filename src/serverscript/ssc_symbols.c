@@ -696,7 +696,7 @@ SSC_SymbolsLoadConstants(
  * The filename table this replaced had `varp_mock.pack` hardcoded — the one place
  * in the compiler that knew a *specific tree's* filename. That is exactly the
  * coupling the register removes: a namespace is one file, `pack/<rev>/<ns>.pack`
- * (docs/CONTENT_PACK_PLAN.md §3), so there is nothing tree-specific left to list.
+ * (docs/archive/2026-07/CONTENT_PACK_PLAN.md §3), so there is nothing tree-specific left to list.
  */
 enum SSC_SymbolKind
 SSC_SymbolKindForNamespace(const char* ns)

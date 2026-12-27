@@ -19,7 +19,7 @@
  * forgetting one produced a symbol that resolved in one tool and not the other.
  *
  * Three axes, which an old split into a server folder collapsed into one
- * directory name (docs/CONTENT_ARCHITECTURE.md §4):
+ * directory name (docs/archive/2026-07/CONTENT_ARCHITECTURE.md §4):
  *
  *   ids    who may choose the number   cache | server | protocol
  *   names  where layer 0 comes from    cache | authored | derived | imported

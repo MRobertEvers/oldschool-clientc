@@ -8,7 +8,7 @@ export const meta = {
   ],
 }
 
-// The quest author loop -- docs/QUEST_SUITE_KIT.md's phase 5, as a Claude Code
+// The quest author loop -- docs/archive/2026-09/QUEST_SUITE_KIT.md's phase 5, as a Claude Code
 // Workflow script. The Workflow tool refuses a scriptPath outside its working
 // directory, so pass this file's CONTENT inline as `script`, with
 //   args: { tests: ["doric", "sheep"], owner: "sonnet-b2", author_model: "sonnet" }

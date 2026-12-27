@@ -241,7 +241,7 @@ struct WorldEntityFacet_ViewPlacement
      * a rider's deck tiles live hundreds of squares off the map, and the
      * uint8_t route arrays physically cannot carry them root-relative. The
      * deob stores aboard actors view-locally for the same reason
-     * (docs/SAILING.md §5.1: actors carry view-local fine coordinates).
+     * (docs/archive/2026-08/SAILING.md §5.1: actors carry view-local fine coordinates).
      */
     int16_t home_view;
     /**

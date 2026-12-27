@@ -4,7 +4,7 @@
 /*
  * THE LOAD-TIME JIT: the array the interpreter's loop runs for a script,
  * made when the script loads, with JIT-section instructions where it could
- * prove more than the plain array says. Design: docs/CS2_JIT.md.
+ * prove more than the plain array says. Design: docs/archive/2026-11/CS2_JIT.md.
  *
  * What it is, in one paragraph. A script keeps its opcodes (canonical
  * instructions, enum CS2_Op), operands, strings and switch tables exactly as
@@ -96,7 +96,7 @@
 /* The blob's first four bytes, 'C' 'J' 'I' 'T', read as a little-endian u32. */
 #define CS2VM2_JIT_BLOB_MAGIC 0x54494A43u
 
-/* The fixed header in front of a blob's per-pc bytes (layout in docs/CS2_JIT.md
+/* The fixed header in front of a blob's per-pc bytes (layout in docs/archive/2026-11/CS2_JIT.md
  * "Blob"). A blob is exactly CS2VM2_JIT_BLOB_HEADER_SIZE + op_count bytes. */
 #define CS2VM2_JIT_BLOB_HEADER_SIZE 48u
 
@@ -128,7 +128,7 @@ enum CS2VM2_JitBuildResult
 /* What CS2VM2_JitAttachBlob made of a blob. Everything but ATTACHED leaves
  * the script without an overlay and is, to the host, a cache miss: the host
  * builds one in memory instead and counts the reason. Checked in the order
- * docs/CS2_JIT.md "Validation" gives (TRUNCATED is tested twice: before the
+ * docs/archive/2026-11/CS2_JIT.md "Validation" gives (TRUNCATED is tested twice: before the
  * header is read and again once op_count is known); the first failing check
  * names the result. */
 enum CS2VM2_JitAttachResult
@@ -190,7 +190,7 @@ struct CS2VM2_JitInfo
 
 /*
  * The format's hash: 64 bits over `size` bytes, deterministic on every lane
- * (little-endian words, defined by docs/CS2_JIT.md "Hash"). Used for the
+ * (little-endian words, defined by docs/archive/2026-11/CS2_JIT.md "Hash"). Used for the
  * fingerprint, the blob checksum, and by the host for the pack index
  * checksum. Not cryptographic: it detects change, it does not resist an
  * adversary -- that is the structural check's job.
@@ -208,7 +208,7 @@ CS2VM2_JitHash64(
  * CS2VM2_Script except script_id, dialect and jit -- the counts, the
  * signature, opcodes, int operands, long operands (and whether there are
  * any), string operands (each one's presence, length and bytes), and every
- * switch table's cases -- in the order docs/CS2_JIT.md "Fingerprint" gives.
+ * switch table's cases -- in the order docs/archive/2026-11/CS2_JIT.md "Fingerprint" gives.
  * Two scripts with the same fingerprint run the same overlay.
  *
  * One linear pass over the script. Asserts `script`; an empty script
@@ -273,7 +273,7 @@ CS2VM2_JitSerialize(
  * the blob as soon as this returns.
  *
  * The checks, in order, are the enum above; the last of them re-proves every
- * byte against the script (docs/CS2_JIT.md "Validation"), which is what
+ * byte against the script (docs/archive/2026-11/CS2_JIT.md "Validation"), which is what
  * makes it impossible for any byte sequence to send the loop out of range. Cost: one pass over op_count, about what CS2VM2_JitBuild costs --
  * which is why the cache's worth has to be measured, not assumed.
  *
@@ -307,7 +307,7 @@ CS2VM2_JitCopy(
  * Debug builds also re-hash the script's constant strings here and assert
  * they still match what CS2VM2_JitBuild / AttachBlob saw: constants are
  * pushed by pointer, so a host or an opcode that wrote through one would have
- * changed the script for every later run (docs/CS2_JIT.md "Constant strings").
+ * changed the script for every later run (docs/archive/2026-11/CS2_JIT.md "Constant strings").
  */
 void
 CS2VM2_JitFree(struct CS2VM2_Script* script);

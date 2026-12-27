@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate and check revconfig role data from the content packs.
 
-Owner: core-revconfig (docs/ARCHITECT.md). Two jobs, one file, because they
+Owner: core-revconfig (docs/archive/2026-09/ARCHITECT.md). Two jobs, one file, because they
 must never disagree:
 
   --write   regenerate the [iface:] and [role:] sections for the content
@@ -291,7 +291,7 @@ def generate():
     lines.append(
         "; osrs-content/pack/<rev>/3_interfaces.pack (ids) and each interface's own .compack"
     )
-    lines.append("; (child indices) -- @see docs/QUEST_DRIVER_PLAN.md sections 1b-1f.")
+    lines.append("; (child indices) -- @see docs/archive/2026-09/QUEST_DRIVER_PLAN.md sections 1b-1f.")
     lines.append("")
 
     # --- 1b: new [iface:] sections ---

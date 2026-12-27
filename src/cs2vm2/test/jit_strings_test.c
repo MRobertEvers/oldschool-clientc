@@ -1,5 +1,5 @@
 /*
- * test-cs2-jit-strings: constant strings pushed by pointer (docs/CS2_JIT.md
+ * test-cs2-jit-strings: constant strings pushed by pointer (docs/archive/2026-11/CS2_JIT.md
  * 2.5). A constant goes through UPPERCASE and LOWERCASE in a loop and is
  * pushed again: the results are right, the script's string_operands are
  * byte-identical afterwards, and what PUSH_CONSTANT_STRING pushes IS the

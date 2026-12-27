@@ -77,7 +77,7 @@ Both clients, same XP box, same rev-289 LostCity world, both pinned at 50 fps.
 Everything here was measured on 2026-08-25 against `merge/v3-pr49`
 (v3 + PR #49 + the log-channel sweep), except where it says otherwise.
 
-**The headline finding reverses the previous plan.** `docs/2004Scape_Memory_Usage.md`
+**The headline finding reverses the previous plan.** `docs/archive/2026-08/2004Scape_Memory_Usage.md`
 §4.2 ranked "gate the chrome rasterisation on dirty state" as target 1, on the
 reasoning that we repaint ~120,000 pixels of sidebar and chatback that the Java
 client does not. That is true, and it is worth **4.3 points of one core** —
@@ -322,7 +322,7 @@ And two places **we** are already ahead, recorded so nobody spends a day on them
 1. **Do not build damage-based drawing first.** It is capped at 4.3 points, and
    the machinery is the most complex item on the list. It belongs after the
    raster work, and PR #49 is the right foundation for it when that time comes
-   (see `docs/2004Scape_Memory_Usage.md` §6 for the adopt-with-changes verdict
+   (see `docs/archive/2026-08/2004Scape_Memory_Usage.md` §6 for the adopt-with-changes verdict
    and the specific follow-ups).
 2. **Go at `r_model`.** It is 65.6 % of the frame and the gap is ~30 points;
    nothing else can close it. The census already says our spans are 7.24 px and

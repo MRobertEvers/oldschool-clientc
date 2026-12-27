@@ -5,7 +5,7 @@
 - `skin@2x/` and `skin@3x/` are the same slots at twice and three times the
   size, generated from `skin/`'s source bake by `tools/chrome_skin_tiers.py`
   (GLYPH slots through a mask and scale2x / scale3x, TEXTURED slots through
-  xBR; docs/CHROME_SCALE.md). A host that stages them beside `skin/` says
+  xBR; docs/archive/2026-11/CHROME_SCALE.md). A host that stages them beside `skin/` says
   `skinTiers: 3` in its theme and the runtime picks a tier by
   `devicePixelRatio`; `make -C src chrome-skin` fails when they are stale.
 - `font/` contains reproducibly converted cache Body, Menu, and Small fonts in

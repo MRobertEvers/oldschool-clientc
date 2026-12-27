@@ -8672,7 +8672,7 @@ exec_db(
  * game-facing strings, so they are content's, and inventing them in C is the
  * violation. The 2004 client did emit them; at rev 230 that surface belongs to
  * a content proc that does not exist yet. Recorded in
- * docs/FRIENDS_PRIVATE_CHAT.md, not worked around here.
+ * docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md, not worked around here.
  * ========================================================================= */
 
 static void

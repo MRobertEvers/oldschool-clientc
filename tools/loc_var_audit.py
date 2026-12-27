@@ -35,7 +35,7 @@ different and much larger job.
     tools/loc_var_audit.py --tree OSRS-Content/osrs-content
     tools/loc_var_audit.py --tree OSRS-Content/osrs-content --bucket op_bound_gap
     tools/loc_var_audit.py --tree OSRS-Content/osrs-content --var pest_lander_difficulty
-    tools/loc_var_audit.py --tree OSRS-Content/osrs-content --write-queue docs/LOC_VARS_QUEUE.md
+    tools/loc_var_audit.py --tree OSRS-Content/osrs-content --write-queue build/LOC_VARS_QUEUE.md
     tools/loc_var_audit.py --tree OSRS-Content/osrs-content --json /tmp/loc_vars.json
 
 Read-only. Nothing here writes to the content tree; `--write-queue` writes the

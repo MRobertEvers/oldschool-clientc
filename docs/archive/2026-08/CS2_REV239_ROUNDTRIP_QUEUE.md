@@ -254,7 +254,7 @@ because ~11 classes of defect were repaired. `instr/build.sh` then
   signature that only the tools know is a future divergence.
 - The C client has its own CS2 lessons already written down and they are worth
   reading before assuming a behaviour: `docs/archive/2026-06/cs2vm.md`,
-  `docs/runclientscript.md`. Several opcodes were implemented wrong once and the
+  `docs/archive/2026-08/runclientscript.md`. Several opcodes were implemented wrong once and the
   notes say how it was caught.
 - Prefer a generated table over a hand-edited one; if the generator cannot
   express something, extend the override tables rather than editing
@@ -552,7 +552,7 @@ pass, and the changes made from that evidence.
 ### 10.1 Complete current inventory
 
 The authoritative list is
-[`CS2_REV239_ROUNDTRIP_FAILURES.tsv`](../../CS2_REV239_ROUNDTRIP_FAILURES.tsv). It has
+[`CS2_REV239_ROUNDTRIP_FAILURES.tsv`](CS2_REV239_ROUNDTRIP_FAILURES.tsv). It has
 one row for every non-exact script, including a structural category and the
 first concrete bytecode difference. It is generated from the unsuppressed
 whole-corpus output and the two disassemblies, so neither IDs nor explanations
@@ -569,7 +569,7 @@ make -C 3rd/rscache tools
   --rev osrs239 > /tmp/cs2-rebuilt.dis
 python3 tools/perf/cs2_roundtrip_classify.py /tmp/cs2-roundtrip.log \
   /tmp/cs2-orig.dis /tmp/cs2-rebuilt.dis \
-  > docs/CS2_REV239_ROUNDTRIP_FAILURES.tsv
+  > docs/archive/2026-08/CS2_REV239_ROUNDTRIP_FAILURES.tsv
 ```
 
 Intermediate measurement on 2026-08-09 after the official-client and

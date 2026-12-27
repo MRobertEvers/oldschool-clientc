@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """waves_coverage -- grade a wave minigame test's tick ledger against its encounter
-spec table (docs/WAVES_ORCHESTRATOR.md section 6). Copied from the raid loop's
+spec table (docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 6). Copied from the raid loop's
 tools/raid_gate/raid_coverage.py at 94f55b306 (docs/minigames/waves_loop/FORKED_FROM.md)
 and changed to the waves layout.
 

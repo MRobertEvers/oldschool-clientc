@@ -2261,7 +2261,7 @@ name_known_fake(
     return strcmp(name, "chatplayer") == 0;
 }
 
-/* ---- the Movement tab over fake services (docs/NPC_EDITOR_DESIGN.md 3.5) --- */
+/* ---- the Movement tab over fake services (docs/archive/2026-11/NPC_EDITOR_DESIGN.md 3.5) --- */
 
 static struct Editor_NpcWaypoint g_fake_route[EDITOR_NPC_PATROL_MAX];
 static int g_fake_route_count;

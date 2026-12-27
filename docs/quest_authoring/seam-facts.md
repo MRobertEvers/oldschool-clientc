@@ -619,7 +619,7 @@ now aims at that height, so `click_obj` presses the item on the first pose (verb
 (the guard `guild_master.rs2` uses). `oracle.rs2:18` had the same bare write (LostCity too): FIXED
 in seam33 (Seam pass 33 (f)). `imbued_heart_ready_tick` and `hunter_falcon_expire` are `scope=temp`
 now (LostCity saves no map_clock stamp); the last perm stamp, `zq_rash_timer`, is FIXED in seam33
-too. Gujuo's blessing roll stays LostCity's: no source gives its odds (docs/quests/legends_quest.md).
+too. Gujuo's blessing roll stays LostCity's: no source gives its odds (docs/archive/2026-08/quests/legends_quest.md).
 
 (g) A `--script` run's rolls are seeded by the player NAME (`--name`). "Fails on name A, passes on
 name B" is a roll, not a tree regression; reproduce with the SAME `--name`. druidspirit's seam31
@@ -1127,7 +1127,7 @@ change; relay in `wip/bearyoursoul`.
 (d) (History: `tools/gen_spawns.py` is retired and the `.spawn` files are kept by hand; add a
 ground spawn to the square's `.spawn` file directly.) Then: a ground spawn a quest needed went into
 `tools/gen_spawns.py`: `OBJ_SPAWN_ADDITIONS` / `OBJ_SPAWN_EXCLUSIONS` / `OBJ_SPAWN_RELOCATIONS`.
-`m19_57.spawn` is generated from dennisdev/rs-map-viewer (recipe `docs/ITEM_AND_NPCS.md` s7);
+`m19_57.spawn` is generated from dennisdev/rs-map-viewer (recipe `docs/archive/2026-08/ITEM_AND_NPCS.md` s7);
 Getting Ahead's knife, bucket, dye exclusion and moved upstairs pot are now in those tables, and
 the regenerated file is `cmp`-identical to the committed one. Regenerate into a SCRATCH `--out` and
 copy only the square you changed: the script unlinks every `.spawn` first, and four other squares
@@ -1240,7 +1240,7 @@ a drifted name absent, check every `.spawn` under `scripts` (quest-local files t
 Traiborn, Hassan, Aris and Zembo stand in `quest_demon.spawn`, `quest_prince.spawn`,
 `tbwt_zembo.spawn`) and every `npc_add`, under the cache's name as well as the dump's. Npcs left
 out on purpose (quest-spawned by `npc_add`, Kourend favour-era, Sailing fauna, the reworked
-Sophanem) are listed in `docs/ITEM_AND_NPCS.md` section 3.
+Sophanem) are listed in `docs/archive/2026-08/ITEM_AND_NPCS.md` section 3.
 
 ## Seam pass matthew-mbp-m4-b51-seam2 (2026-10-02, batch matthew-mbp-m4-b51)
 
@@ -2023,7 +2023,7 @@ the shape anywhere else: `t.world.camera()` against `t.world.tile()`. Any conten
 `regicide_traps.rs2` + `skill_agility/osrs243/maplink_agility.dbrow`. Before, the pass was a
 tile-keyed `~maplink_agility` lookup with one row per trap direction, and four reverse rows had been
 dropped by `tools/maplink_import.py` (its 2-tile radius misses the far side of a 3-wide loc;
-docs/MAPLINKS_REJECTS.md:273-276; the importer is retired and the four rows are hand-added). Pressed from the
+docs/archive/2026-08/MAPLINKS_REJECTS.md:273-276; the importer is retired and the four rows are hand-added). Pressed from the
 east, the approach stood the player on the trap's middle tile and it printed `Nothing interesting
 happens.` It is now LostCity's handler (LostCity_Server `quest_regicide.rs2:31-134`): the pass is
 worked out from the trap's angle and the side the player stands on, a failed roll walks the player
@@ -2206,7 +2206,7 @@ Not changed.
 `dwarf_keldagrim_wide_stairs_upper` used to `p_teleport` to 2895,10210,0, inside the east stairs'
 own footprint and boxed by crates, so a walk off it timed out; both tests detoured by Varrock
 Teleport and the GE trapdoor. The two name bindings now call `~climb(1)` / `~climb(-1)`, which asks
-`maplink.dbrow` for the copy pressed (the rows the binding used to shadow; docs/MAPLINKS.md), so
+`maplink.dbrow` for the copy pressed (the rows the binding used to shadow; docs/archive/2026-08/MAPLINKS.md), so
 the player lands beside that staircase. Up: 2863,10209 -> 2862,10209,1; 2863,10188 -> 2862,10188,1;
 2894,10209 -> 2896,10209,1; 2894,10188 -> 2896,10188,1; 2930,10180 -> 2930,10179,1. Down lands on the
 far side: 2865,10209 / 2865,10188 / 2893,10209 / 2893,10188 / 2930,10182, level 0. All four
@@ -2623,7 +2623,7 @@ lift: `chat.play` up to `choose:Okay!`/`player:Okay!`, `chat.drain{max_pages=10}
 fade: no page shows for about 4 ticks), await the landing tile AND a mounted page, then
 `chat.play{"player:Ooooh... my head", "npc:Are you ok? You, errr"}` and drain. Proof
 `b67s1_rumdeal_lift` 29/0. Still the port's paraphrase: the pre-start talk, whose "take the cash"
-branch starts the quest (the transcript's ends the talk); parity work for docs/quests/rum_deal.md.
+branch starts the quest (the transcript's ends the talk); parity work for docs/archive/2026-09/quests/rum_deal.md.
 
 (c) **Braindeath Island's staircases have maplink rows** (braindeath_island_staircases_have_no_
 maplink_rows_and_climb_into_sealed_pockets). New `quest_rumdeal/osrs243/rumdeal_maplink.dbrow`, 28
@@ -2734,7 +2734,7 @@ weakening the npc.
 
 (d) **An `npc_add` duration shorter than the fight is a silent despawn, and `await_dead_engaged`
 grades it a kill by ABSENCE.** `elid_dungeon.rs2` npc_adds each Elid golem for 50 ticks (a port
-invention: docs/quests/spirits_of_the_elid.md section 4; the wiki names no timer). At the page's 80
+invention: docs/archive/2026-09/quests/spirits_of_the_elid.md section 4; the wiki names no timer). At the page's 80
 hitpoints the golem outlived it: `whiteGolem.dead` read `dead after 48 tick(s) ... last hp 29/30
 ... corroborated by ABSENCE`, and only the next quest row (`clearChannel.msg`, "disarm the spike
 trap") caught it. A kill wait that answers by ABSENCE with a high last bar is a despawn: read the

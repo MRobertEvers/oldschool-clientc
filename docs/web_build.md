@@ -64,7 +64,7 @@ JavaScript (`platform/platform_web_io.js`, linked as an emscripten JS library
 so that its functions are the definitions of the `PlatformWeb_IO_*` symbols).
 Decoding stays in C (`platform_web_api.c` over `3rd/rscache`): the executor
 fetches bytes, C turns them into archives. **[The browser's cache: IndexedDB
-behind a dat2 facade](WEB_CACHE_INDEXEDDB.md)** is that design's page.
+behind a dat2 facade](archive/2026-08/WEB_CACHE_INDEXEDDB.md)** is that design's page.
 
 A "wire" lane once existed beside it, in which the browser held no cache and
 every item crossed a socket to `io_server` as a `POST /io` batch. It needed a
@@ -399,7 +399,7 @@ there is no ASYNCIFY -- because C only ever asks whether an item is done.
 
 Where the bytes come from, per kind, is the table at the top of
 [WEB_SERVERS.md](WEB_SERVERS.md); the store and its producers are
-[WEB_CACHE_INDEXEDDB.md](WEB_CACHE_INDEXEDDB.md).
+[WEB_CACHE_INDEXEDDB.md](archive/2026-08/WEB_CACHE_INDEXEDDB.md).
 
 ### The rule every task can rely on
 
@@ -554,7 +554,7 @@ ws_port=80      ; browser: where / upgrades
 server on a non-default `WEB_PORT`), and `--connect` / `--port` still win over
 both. A manifest that sets neither keeps the tcp endpoint, which is right for a
 server answering both on one port — the [mock 230
-server](osrs230_mockserver.md#313-one-port-two-transports) sniffs the first byte
+server](archive/2026-07/osrs230_mockserver.md#313-one-port-two-transports) sniffs the first byte
 and takes either.
 
 So a browser run against either is one command:

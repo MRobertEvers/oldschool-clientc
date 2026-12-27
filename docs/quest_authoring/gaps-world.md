@@ -988,7 +988,7 @@ offer the lift both ways. The goto from the dock below is now a cheat: drive the
 *Origin: the matthew-mbp-m4-b51 round-2 sampler read rumdeal be4d36b9e row 6 `braindeath.goto1`, a
 goto from Port Phasmatys (3680,3536,0) to Captain Braindeath (2144,5109,1).*
 
-In the real game Pirate Pete knocks you out and rows you to the island (docs/quests/rum_deal.md
+In the real game Pirate Pete knocks you out and rows you to the island (docs/archive/2026-09/quests/rum_deal.md
 section 3, "Knocked out and rowed to Braindeath Island"); Quest Helper's `startOff` shows
 `talkToPete` until you are `onIsland` (RumDeal.java:91-92). The port's `[opnpc1,deal_pete]`
 (quests/quest_rumdeal/osrs243/deal_pete.rs2) only says "take a boat over" at the accept and "Take the

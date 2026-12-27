@@ -220,7 +220,7 @@ the recorded way.
 
 1. The tower's floor 2→3 ladder now lands on 2699,3404,3 ([198], [2139], 2 of 2), as
    recorded. The row is in `maplink_landings.dbrow`. `tools/maplink_import.py` now
-   drops a generated row on the same `(src, dir)` as an authored one (`docs/MAPLINKS.md`
+   drops a generated row on the same `(src, dir)` as an authored one (`docs/archive/2026-08/MAPLINKS.md`
    §4). Its `--check` was already failing on `maplink.dbrow` before this change, from
    unrelated drift. A scratch run of the patched importer drops exactly this row.
 2. The Abbot's join sets Jagex's `monastery_enter` (varbit 4907), and its base varp 190

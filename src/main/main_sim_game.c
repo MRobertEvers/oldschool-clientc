@@ -278,7 +278,7 @@ MainSim_OpNpc(struct MainHost* host)
  * Display panel's layout row — the case-12 arm that calls 3998 and so
  * the whole Fixed/Classic/Modern remount, from the content's own entry
  * point rather than from 3998 forced by hand. It only reaches 3998 in a
- * cache baked from the tree (docs/gameframe_layout_resize.md §8.3);
+ * cache baked from the tree (docs/archive/2026-08/gameframe_layout_resize.md §8.3);
  * pristine cache.osrs239 has the arm missing and nothing happens. */
 void
 MainSim_RunScript(struct MainHost* host)

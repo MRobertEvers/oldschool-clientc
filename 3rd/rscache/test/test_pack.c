@@ -1,7 +1,7 @@
 /*
  * `pack/<rev>/<ns>.pack` files: comments survive, writes merge, deletion is explicit.
  *
- * Under the one-file-per-namespace model (docs/CONTENT_PACK_PLAN.md §3) a pack
+ * Under the one-file-per-namespace model (docs/archive/2026-07/CONTENT_PACK_PLAN.md §3) a pack
  * file is hand-owned *and* machine-written, so every property this suite checks
  * is load-bearing rather than tidy:
  *

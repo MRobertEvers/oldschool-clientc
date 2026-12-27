@@ -7,7 +7,7 @@
 #   tools/rs2012_qbd_wake_frames.sh            # all 108 frames
 #   STRIDE=4 tools/rs2012_qbd_wake_frames.sh   # every 4th
 #
-# Output: docs/rs2012_qbd_wake/frame_000/{before,after}.png + frame.txt
+# Output: build/rs2012_qbd_wake/frame_000/{before,after}.png + frame.txt
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -17,7 +17,7 @@ MODELS="${MODELS:-OSRS-Content/osrs-content/models/torirs_extras}"
 AUTHORED="${AUTHORED:-docs/rs2012_qbd_priorities/run}"
 # The torirs_extras world's client cache: make -C src torirsserver-servcache-torirs_extras
 CACHE="${CACHE:-build/servcache/torirs_extras/client}"
-OUT="${OUT:-docs/rs2012_qbd_wake}"
+OUT="${OUT:-build/rs2012_qbd_wake}"
 SEQ="${SEQ:-rs2012_seq_16714}"
 STRIDE="${STRIDE:-1}"
 VIEW_ARGS="${VIEW_ARGS:---angles 3 --pitch 300 --tile 300 --yaw0 1300}"

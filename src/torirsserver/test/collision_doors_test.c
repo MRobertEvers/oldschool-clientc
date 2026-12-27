@@ -11,7 +11,7 @@
  * ── The invariants ───────────────────────────────────────────────────
  *
  * 1. **No orphan complementary wall bit.** A wall stamps two flags, one on each
- *    tile of its edge (docs/COLLISION_MAP.md §0). A tile carrying `WALL_WEST`
+ *    tile of its edge (docs/archive/2026-08/COLLISION_MAP.md §0). A tile carrying `WALL_WEST`
  *    whose western neighbour lacks `WALL_EAST` is a wall you can walk through
  *    one way and not the other, and the step check — destination-only, in every
  *    reference server — cannot see it.

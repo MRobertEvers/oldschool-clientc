@@ -307,7 +307,7 @@ read_requirements(
 /*
  * Every param on every obj record, kept so `oc_param` can answer.
  *
- * `docs/osrs230_mockserver.md` §3.13d listed `oc_param` as blocked on data
+ * `docs/archive/2026-07/osrs230_mockserver.md` §3.13d listed `oc_param` as blocked on data
  * rather than effort: the param's declared *type* decides whether the result
  * lands on the int stack or the string stack, "and no decoder here keeps a
  * general per-record param table to answer that from". This is that table. The

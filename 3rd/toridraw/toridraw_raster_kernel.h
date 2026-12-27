@@ -865,7 +865,7 @@ ToriDraw_KernelGetSoftwareZBufferedTranslucent(void);
  * tables, because the client draws the scene twice -- every model through the
  * OPAQUE table, then every model again, in the same order, through the
  * TRANSLUCENT one -- inside one ToriDraw_SceneZBufferBeginPass. XRGB8888 only.
- * See docs/toridraw_rszbuffer.md.
+ * See docs/archive/2026-10/toridraw_rszbuffer.md.
  */
 const struct ToriDraw_Kernel*
 ToriDraw_KernelGetSoftwareRsZBufferedOpaque(void);

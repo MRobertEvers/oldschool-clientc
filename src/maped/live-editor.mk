@@ -1,4 +1,4 @@
-# Phase 4, owner `live-editor` (docs/MAPED_IMPLEMENTATION.md section 1).
+# Phase 4, owner `live-editor` (docs/archive/2026-10/MAPED_IMPLEMENTATION.md section 1).
 #
 # Included from src/makefile right after platform_check.mk, i.e. BEFORE
 # OBJ_DIR, CFLAGS, OBJS and the content paths are defined: rule lines here name

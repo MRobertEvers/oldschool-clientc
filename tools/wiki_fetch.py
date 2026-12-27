@@ -6,7 +6,7 @@ wiki_fetch — pull OSRS Wiki monster pages for the npc_roster.csv roster.
     tools/wiki_fetch.py --fetch                 # pull, cache to disk
     tools/wiki_fetch.py                          # report what's cached, no network
 
-See docs/NPC_WIKI_STATS_PLAN.md §3. This does not crawl `Category:Monsters` —
+See docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md §3. This does not crawl `Category:Monsters` —
 that was the plan's original shape, but the roster (`npc_roster.csv`) already
 names exactly which npcs matter, at 553 distinct display names for 1,700 ids,
 so a targeted fetch by title is smaller and faster than a category walk plus
@@ -57,7 +57,7 @@ MANIFEST = os.path.join(CONTENT, "wiki", "manifest.tsv")
 DISAMBIG_TSV = os.path.join(CONTENT, "wiki", "disambig.tsv")
 
 API = "https://oldschool.runescape.wiki/api.php"
-UA = "3draster-npc-stats/1.0 (mrobertevers@gmail.com; docs/NPC_WIKI_STATS_PLAN.md)"
+UA = "3draster-npc-stats/1.0 (mrobertevers@gmail.com; docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md)"
 BATCH = 50
 
 # The roster's `display_name` is the cache's own npc name, and that is not

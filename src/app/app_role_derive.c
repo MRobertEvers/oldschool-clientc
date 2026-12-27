@@ -1,7 +1,7 @@
 /*
  * quest-driver: derived revconfig roles.
  *
- * Owner: core-revconfig (docs/ARCHITECT.md).
+ * Owner: core-revconfig (docs/archive/2026-09/ARCHITECT.md).
  *
  * A `derive=<fact>` role carries no match expression. The engine answers it at
  * the publication fence through UITreeRoleTable.fallback -- a hook that has
@@ -25,7 +25,7 @@
  *
  * Two more are documented here because they are the same design and will
  * land the same way, but are OUT OF SCOPE for this pass (the osrs239 dat2
- * lane, docs/QUEST_DRIVER_PLAN.md step 6) and deliberately answered "unknown"
+ * lane, docs/archive/2026-09/QUEST_DRIVER_PLAN.md step 6) and deliberately answered "unknown"
  * below -- a future rs289lc-lane pass (step 12) adds them:
  *
  *   chat_modal_host    app->slots.chat_com_id (dat1; the cache lane binds this
@@ -36,7 +36,7 @@
  *
  * The install point (App_RoleDeriveInstall, below) still needs a call from
  * app boot, after app->ui_roles is loaded (src/app.c, App_New) -- that file
- * is closed to this pass (docs/ARCHITECT.md); see the report this pass filed.
+ * is closed to this pass (docs/archive/2026-09/ARCHITECT.md); see the report this pass filed.
  */
 
 #include "app.h"
@@ -122,7 +122,7 @@ App_RoleDeriveFallback(void* user, char const* fact, int argument, int* out_comp
     }
 
     /* button_type(N) and chat_modal_host (dat1) are the rs289lc lane's
-     * derived facts (docs/ARCHITECT.md step 12, out of this pass's scope) --
+     * derived facts (docs/archive/2026-09/ARCHITECT.md step 12, out of this pass's scope) --
      * left unknown on purpose: `make -C src check-revconfig-roles` must fail
      * loudly if either name ever reaches an osrs239 ini before this function
      * answers for it. */

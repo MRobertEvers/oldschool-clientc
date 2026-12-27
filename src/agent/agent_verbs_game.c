@@ -6,7 +6,7 @@
  * of dialogue showing -- the npcs, and `chat`, which says a line.
  *
  * The tree has a driver that reads exactly these for quest tests
- * (src/plugin/torirs_plugin_drive*.c, docs/QUEST_DRIVER_DESIGN.md), but every
+ * (src/plugin/torirs_plugin_drive*.c, docs/archive/2026-09/QUEST_DRIVER_DESIGN.md), but every
  * one of its units compiles to nothing without the embedded server
  * (TORIRS_EMBED_SERVER, off in an ordinary client build), so its readers
  * cannot be called from here. What they read is not the server's, though: it

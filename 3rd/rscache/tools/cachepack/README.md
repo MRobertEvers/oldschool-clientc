@@ -33,7 +33,7 @@ It writes the record files and names each in the world's list (`pack/<dest>/<typ
 appends each record's pin to `pack/<dest>/<type>.pack`, and writes each asset under
 `<kind>/<dest>/` with its `id = name file("<dest>/name")` line in the world's index pack file.
 3rd/rscache/test/test_cachepack_import.sh holds it to that. The Summoning manifests
-(docs/summoning_port/) and the Ancient Curses one (docs/rs558_ancient_curses/) import into
+(docs/summoning_port/) and the Ancient Curses one (docs/archive/2026-08/rs558_ancient_curses/) import into
 `torirs_extras`.
 
 ### Summoning texture-only reapplication

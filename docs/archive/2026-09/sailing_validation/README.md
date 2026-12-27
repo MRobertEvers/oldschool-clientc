@@ -109,7 +109,7 @@ and it is the one the medians above should not be read from. Note that PID 65513
 (another session's canoe client, ~45% of one core) is present in both sets and
 in the 2026-09-06 baseline; it is a constant, not a variable.
 
-See also the [harness design and checkpoint scope](../../../sailing_harness.md). Cold
+See also the [harness design and checkpoint scope](../sailing_harness.md). Cold
 loading is measured separately and is **not** part of the 100 ms warm-command
 target: two fresh-session-directory cold starts on the idle machine took
 **2.48 s and 2.47 s** (first launch of a run, with a cold page cache, 2.70 s).
@@ -558,8 +558,8 @@ tool (31986) is recoverable through the native Tools button.
 
 ## Research and implementation boundaries
 
-The repository's [Sailing research](../../../SAILING.md),
-[collision design](../../../sailing_collision.md), and the revision-239 cache provide
+The repository's [Sailing research](../../2026-08/SAILING.md),
+[collision design](../sailing_collision.md), and the revision-239 cache provide
 the native interfaces, model/animation IDs, hull dimensions, facilities,
 requirements, capacities and crew stats. Research also used Jagex's
 [launch preparation article](https://secure.runescape.com/m=news/prepare-for-sailing---launching-november-19th?oldschool=1),

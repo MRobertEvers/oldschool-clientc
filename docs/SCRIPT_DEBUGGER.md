@@ -26,7 +26,7 @@ Status (2026-12-10):
 A **halt is a suspend**. The VM already stops a script in the middle and
 resumes it on a later tick (`p_delay`, `npc_delay`, `world_delay`). The same
 pc, stacks, locals and string pool are still there on resume
-(`docs/serverscript.md` § Suspension). A debugger halt is one more suspend
+(`docs/archive/2026-07/serverscript.md` § Suspension). A debugger halt is one more suspend
 status, `SSVM_DEBUG_HALTED`, with a different wake-up: the debugger's
 continue or step instead of a clock. Every C caller of a script already copes
 with a script that returns before it finishes (`run_or_park` answers "ran or

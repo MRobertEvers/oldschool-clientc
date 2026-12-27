@@ -9,7 +9,7 @@
 
 /*
  * World entities (sailing) — config decode, corner bake, target queue and the
- * class458 interpolator. See wev.h for the shapes and docs/SAILING.md §5.
+ * class458 interpolator. See wev.h for the shapes and docs/archive/2026-08/SAILING.md §5.
  */
 
 /* Index 0 is the TRUE box (deob class387.field4867, built with no

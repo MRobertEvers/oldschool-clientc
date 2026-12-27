@@ -44,7 +44,7 @@ hand; the batch's reviewer commits it.
    lane-quest-driver -> v3 (body: the per-quest FULL/GUIDE-GAP table, the
    engine/driver/content fixes since PR #94, every batch sheet link), merges
    with `--merge`, fast-forwards OSRS-Content main, updates
-   `docs/QUEST_SUITE_KIT.md` and the memory file.
+   `docs/archive/2026-09/QUEST_SUITE_KIT.md` and the memory file.
 4. If not green: seam pass `seam16` for driver/engine seams, parity `parity1m`
    for content, then `sonnet-b25`.
 

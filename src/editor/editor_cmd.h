@@ -29,7 +29,7 @@
  * ("loc:newbie_door1"), an interface ("if:bank"), a script text
  * ("rs2:edited/doors/my_door.rs2", "cs2:<name>") or the named areas
  * ("areas", editor_areas.h). The layout below is fixed
- * by docs/MAPED_IMPLEMENTATION.md section 2 and shared by every owner.
+ * by docs/archive/2026-10/MAPED_IMPLEMENTATION.md section 2 and shared by every owner.
  */
 
 #include "editor_types.h"

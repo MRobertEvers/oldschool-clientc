@@ -74,5 +74,5 @@ Find more with `search message_game "Attempting to join chat-channel"` (2,080 se
   `clansettings_full` / `clanchannel_full` / `clanchannel_delta` / `message_clanchannel(_system)`.
   No session opens the creation panel 705. See `docs/archive/2026-08/clan_chat_server_reqs.md`.
 - The settings, the prefix and the rejoin are saved (`[friendchat]`); ranks live with the
-  friend lists, which are still in-memory only (docs/FRIENDS_PRIVATE_CHAT.md §6).
+  friend lists, which are still in-memory only (docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §6).
 - Not yet driven in a live client.

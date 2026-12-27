@@ -211,7 +211,7 @@ validate_spawns(void)
          * one — in the Lumbridge Swamp beside the level-2 `giantspider1`, and
          * nothing says so. That is precisely what it was doing, four times over,
          * until spawns moved to a name-keyed file
-         * (docs/LOSTCITY_PORT_TRIAGE.md §10.2).
+         * (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §10.2).
          *
          * The signal is narrow on purpose. A prefix alone means nothing — plenty
          * of variants are legitimately used outside the area they are named for —
@@ -283,7 +283,7 @@ validate_spawns(void)
  *     for a worse one shows up as a number out of order rather than as silence.
  *
  * The numbers were transcribed from a Kronos dump once and are authored now;
- * docs/torirs_server_content.md §5 for why neither source is trusted alone.
+ * docs/archive/2026-07/torirs_server_content.md §5 for why neither source is trusted alone.
  */
 static void
 validate_requirements(void)
@@ -680,7 +680,7 @@ prune_doors(const char* content)
  * server names to the id it resolved to, so `cachepack unpack --compare` could
  * report the six changes that land on something content refers to rather than
  * the 1,877 that do not. Real value, for a problem this tree no longer has —
- * the client cache is pinned to one revision (docs/CONTENT_PACK_PLAN.md §0,
+ * the client cache is pinned to one revision (docs/archive/2026-07/CONTENT_PACK_PLAN.md §0,
  * decision 1), and a future release is absorbed by exporting it into a second
  * content tree and running `diff -r`, which is ordinary reviewable text and a
  * better artifact than a fingerprint file.

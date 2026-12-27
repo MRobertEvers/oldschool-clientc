@@ -5,7 +5,7 @@
  * plugins=none), appended by App_DriveEvent from the stamp sites marked
  * `DRIVE_STAMP:` across the tree (through APP_DRIVE_EVENT), read by cursor by
  * the driver's scheduler. See src/plugin/torirs_plugin_drive.h for the payload table and
- * docs/ARCHITECT.md for who owns what.
+ * docs/archive/2026-09/ARCHITECT.md for who owns what.
  *
  * Present in EVERY build, not just a content-test one. A stamp is a bounds
  * check and a struct store; making it conditional on a test being live would

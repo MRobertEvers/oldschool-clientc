@@ -2,7 +2,7 @@
 #define CLOCK_GAME_CLOCK_H
 
 /*
- * THE GAME CLOCK (docs/GAME_CLOCK.md): the one place the client decides what
+ * THE GAME CLOCK (docs/archive/2026-12/GAME_CLOCK.md): the one place the client decides what
  * time it is in the game.
  *
  * One `struct GameClock`, owned by the host (MainHost::clock) and configured

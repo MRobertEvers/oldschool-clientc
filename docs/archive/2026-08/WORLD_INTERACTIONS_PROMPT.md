@@ -15,12 +15,12 @@ ITERATION, in worklist order. A family is done when every one of its rows
 resolves to a live binding and a test you have proven can fail says so.
 
 ## Before doing ANYTHING else, in this order
-1. Read `docs/QUEST_PORTING_FIELD_GUIDE.md` in full. Its rules override your
+1. Read `docs/archive/2026-08/QUEST_PORTING_FIELD_GUIDE.md` in full. Its rules override your
    instincts, especially the §1 build/test loop (never rebuild the whole tree;
    rebuild sscompile immediately before every content compile; absolute output
    paths; confirm the "compiled N scripts" line), the §2 pre-compile grep
    sweep, and §7 verification discipline.
-2. Read `docs/WORLD_INTERACTIONS.md` — the defect taxonomy in §1, and §4 in
+2. Read `docs/archive/2026-08/WORLD_INTERACTIONS.md` — the defect taxonomy in §1, and §4 in
    full. §4 is the list of false-positive classes that have already cost
    verification rounds; re-deriving them is wasted work.
 3. Run `python3 tools/world_interaction_scan.py --worklist --todo` and take the

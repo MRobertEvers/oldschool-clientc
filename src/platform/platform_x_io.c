@@ -956,7 +956,7 @@ write_client_file_item(struct ToriRS_IOItem* item)
  * to the cache, never inside it, so nothing that reads, copies or checks a
  * cache directory ever sees one, and a pristine cache stays pristine. Every
  * failure is an answer (-1), never an abort: the bytes came from storage and
- * the consumer runs without them (docs/CS2_JIT.md 4.8).
+ * the consumer runs without them (docs/archive/2026-11/CS2_JIT.md 4.8).
  */
 
 static uint64_t

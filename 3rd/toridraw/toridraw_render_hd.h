@@ -141,7 +141,7 @@ struct ToriDraw_HDRenderStats
  * textured face the lighting pass has already overwritten colors_a/b/c with
  * plain lightness, and that lightness arrives at the kernel as the shade; using
  * it here as well counts it twice and collapses every lightness-0 face to black.
- * That exact bug is on record (docs/rs2012_materials_backport/
+ * That exact bug is on record (docs/archive/2026-08/rs2012_materials_backport/
  * HISTORICAL_alpha_kernels.md §2: material 2164 vanished). So the hsl16 is
  * rebuilt at the midpoint of the lightness range, where the palette gives the
  * pure hue, and only the chroma survives.

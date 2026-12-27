@@ -12,12 +12,12 @@
 > GE is 2007. Correctly last.
 
 > **UPDATE 2026-08-02 (lane-blockers): the container blocker is cleared.**
-> `container_for` is a registry ([`torirs_server_containers.md`](../../torirs_server_containers.md));
+> `container_for` is a registry ([`torirs_server_containers.md`](torirs_server_containers.md));
 > all the per-player GE containers resolve and transmit with no new C. Nothing
 > else in this doc changed — the matching engine still has no reference
 > anywhere, and `ge_pricechecker_prices` still needs 28 ints through
 > `runclientscript`, which is capped at 16 by the compiler and 20 by the client
-> wire parser (`docs/runclientscript.md` §8).
+> wire parser (`docs/archive/2026-08/runclientscript.md` §8).
 
 > **NOT BUILT — triaged 2026-08-02: BLOCKED, and correctly last.** It needs
 > everything shop needs (a world-scoped container registry, an inv field
@@ -222,13 +222,13 @@ didn't capture. **Flag as corpus gap — do not build against it.**
 | Per-player trade-history ledger, pushed via RUNCLIENTSCRIPT | §4 — no pull path exists for this screen | **not implemented** — no persistence, no plumbing |
 | Create-offer submit path | server must accept a plain click and read the already-visible new-offer vars | **not implemented**; exact client trigger partly unconfirmed |
 | Abort/Modify/Item-picker | same "op + component, server infers meaning" idiom as shop | **not implemented** |
-| `IF_SETONSTOCKTRANSMIT` real listener model | §7 | **client bug**, not server — flag alongside the XP-drops class (`docs/PORTING_GUIDE.md` §5.2) |
+| `IF_SETONSTOCKTRANSMIT` real listener model | §7 | **client bug**, not server — flag alongside the XP-drops class (`docs/archive/2026-08/PORTING_GUIDE.md` §5.2) |
 | `stockmarket_*` real host-op answers | §7 | **client gap** |
 | Guide-price table + update cadence (`ge_pricechecker`/`ge_pricelist`) | §5 | **pricechecker landed 2026-08-03** — worn-tab button opens `ge_pricechecker`+side; prices are **high alch** (`oc_cost * 60 / 100`), not GE history. `ge_pricelist` and real guide-price pipeline still not implemented. RUNCLIENTSCRIPT arity raised to 28 for script 785. |
 
 ## 9. LostCity precedent — confirmed absent, and why that's not a gap in the research
 
-Zero hits anywhere in `LostCity_Server` for "grand exchange," no `content/scripts/ge/` directory, nothing in the engine. **This is a hard chronological impossibility, not a missed grep**: LostCity's reference is rev 254 (September 2004); the real Grand Exchange launched 21 November 2007, over three years later. Every mechanic here — matching engine, 8-slot machine, collect box, trade history, and especially the 2023-era tax layer — has to be designed from the rev-230/239 client's own CS2 surface and cache layout. There is no `.rs2` proc to port, only client behavior to reverse and a server to write from scratch, per `docs/PORTING_GUIDE.md` §5.1's discovery procedure.
+Zero hits anywhere in `LostCity_Server` for "grand exchange," no `content/scripts/ge/` directory, nothing in the engine. **This is a hard chronological impossibility, not a missed grep**: LostCity's reference is rev 254 (September 2004); the real Grand Exchange launched 21 November 2007, over three years later. Every mechanic here — matching engine, 8-slot machine, collect box, trade history, and especially the 2023-era tax layer — has to be designed from the rev-230/239 client's own CS2 surface and cache layout. There is no `.rs2` proc to port, only client behavior to reverse and a server to write from scratch, per `docs/archive/2026-08/PORTING_GUIDE.md` §5.1's discovery procedure.
 
 ## 10. What this doc does not cover
 

@@ -103,11 +103,11 @@ ZUK-HEAL-FIRST (Jal-MejJak heals every 4 ticks starting 1 tick after spawn; meas
 `::god`: re-measure by fighting at the healer threshold), ZUK-MEJJAK-GAP (a provoked
 Jal-MejJak volleys at 4 then 5), INF-AV-004 (its flinch is its walk animation 2863; the
 rig's defend is 2869), INF-AV-005 (its heal beam and lava ball use the Fire Blast
-projectile 130 where `docs/BOSS_ASSETS.md` and the rig name 660), INF-AV-006 (no spawn
+projectile 130 where `docs/archive/2026-07/BOSS_ASSETS.md` and the rig name 660), INF-AV-006 (no spawn
 animation; 2864 is on its rig), RIG-9 (its death is a "go down" transition; the rig's death
 is 2866), the final-wave ranger's and mager's attack rows the tables grade, and every
 presentation row of `presentation_av.tsv` whose event is in this file (sequence, graphic,
-projectile and sound per event; `docs/INFERNO_SOUNDS.md`: a row the document DERIVES stays
+projectile and sound per event; `docs/archive/2026-08/INFERNO_SOUNDS.md`: a row the document DERIVES stays
 as it is, a row a source STATES is placed). Prove by fighting through the healer phase:
 the heals, the volley and every animation in the tick log, and a picture of each.
 

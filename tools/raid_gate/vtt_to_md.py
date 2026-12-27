@@ -10,7 +10,7 @@ that repeats the previous cue's tail, joins the rest into paragraphs of roughly
 the video at that second). Chapters from the info json, if the uploader set any,
 become the index. The header names the channel, title, upload date and length.
 
-A machine transcript is the lowest-ranked evidence (docs/RAID_ORCHESTRATOR.md
+A machine transcript is the lowest-ranked evidence (docs/archive/2026-10/RAID_ORCHESTRATOR.md
 section 2). Auto-captions mangle numbers and boss names; cross-check before use.
 """
 import json, re, sys

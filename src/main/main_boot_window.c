@@ -39,7 +39,7 @@ MainBoot_Window(struct MainHost* host)
          * posts WM_SETTEXT, and repaints the non-client title bar -- fifty
          * times a second, to show two numbers only a developer reads. It cost
          * measurable kernel time on the XP target (see
-         * docs/2004Scape_Memory_Usage.md), which is a strange price for a
+         * docs/archive/2026-08/2004Scape_Memory_Usage.md), which is a strange price for a
          * caption nobody was looking at.
          *
          * The hover/click ids belong in the developer overlay, which is where

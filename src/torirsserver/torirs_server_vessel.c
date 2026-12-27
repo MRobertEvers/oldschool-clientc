@@ -1,5 +1,5 @@
 /*
- * Vessels — spawn, steer, move (docs/SAILING_PLAN.md S1).
+ * Vessels — spawn, steer, move (docs/archive/2026-08/SAILING_PLAN.md S1).
  *
  * The mover here is the server half of OSRS sailing's world-entity model: the
  * deck is a stationary map instance, and what "moves" is a transform — a fine
@@ -46,7 +46,7 @@
 #include <string.h>
 
 /*
- * Monotonic hull identity, never recycled (docs/SAILING_PLAN.md S2.1).
+ * Monotonic hull identity, never recycled (docs/archive/2026-08/SAILING_PLAN.md S2.1).
  *
  * Process-wide rather than per-world for the same reason the map-instance pool
  * is: a serial only has to be unequal, and one counter cannot hand the same
@@ -585,7 +585,7 @@ ToriRSServer_VesselFree(
 
     /*
      * Nobody is left standing on a deck that is about to stop existing
-     * (docs/sailing_coverage.csv SAIL-54).
+     * (docs/archive/2026-08/sailing_coverage.csv SAIL-54).
      *
      * A deck tile is a pool square — hundreds of squares off the real map,
      * reachable by no route, and once the vessel is gone `obs_*` collapses back
@@ -1383,7 +1383,7 @@ ToriRSServer_VesselDeckTileToRoot(
 }
 
 /* ------------------------------------------------------------------ */
-/* Wire-facing lookups (docs/SAILING_PLAN.md S2)                       */
+/* Wire-facing lookups (docs/archive/2026-08/SAILING_PLAN.md S2)                       */
 /* ------------------------------------------------------------------ */
 
 struct ToriRSServerVessel*

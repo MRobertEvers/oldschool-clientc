@@ -52,7 +52,7 @@
  * filled and outlined, its maxrange leash a fainter outline only. */
 #define APP_EDITOR_WANDER_COLOR 0xFF50E070u
 #define APP_EDITOR_LEASH_COLOR 0xFF2C8C46u
-/* A patrol route (docs/NPC_EDITOR_DESIGN.md 3.4): waypoints and the walked
+/* A patrol route (docs/archive/2026-11/NPC_EDITOR_DESIGN.md 3.4): waypoints and the walked
  * legs in amber, the closing leg back to waypoint 1 dimmer, a leg the
  * server would teleport (another level, no path) in the footprint red; a
  * nomove npc's pin in orange. */

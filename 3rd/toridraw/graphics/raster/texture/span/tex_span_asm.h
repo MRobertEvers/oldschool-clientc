@@ -8,7 +8,7 @@
  * and toridraw_texspan_asm_test.c fails if these do not reproduce it byte for
  * byte on every span it replays. Nothing here is allowed to be "close enough" --
  * a texture span that differs by one texel row is the streaking class of bug
- * documented in docs/qbd_toridraw_streaks_debug.md, and it does not show up as
+ * documented in docs/archive/2026-08/qbd_toridraw_streaks_debug.md, and it does not show up as
  * a wrong pixel so much as a wrong-looking rock.
  *
  * WHY BY HAND

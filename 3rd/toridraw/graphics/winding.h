@@ -38,7 +38,7 @@
  * A bisect knob for the rs2012 QBD import -- if a ported model renders
  * inside-out (interior faces surviving, exterior culled), its faces are wound
  * against the engine convention and the repair belongs in the importer, not
- * here. See docs/qbd_toridraw_streaks_debug.md.
+ * here. See docs/archive/2026-08/qbd_toridraw_streaks_debug.md.
  *
  * COMPILE TIME, unlike the sort's kernel knobs next door. Those pick between
  * arms that must be told apart afterwards, so one binary and a variable is the

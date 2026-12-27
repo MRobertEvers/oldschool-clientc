@@ -451,7 +451,7 @@ App_LocalPlayerIdle(struct App* app, bool* out_idle)
  * pitch outside [128,383] or zoom outside [-1000,10000] refuses with no
  * state change -- see torirs_plugin_drive.h's DrivePointer_Camera banner.
  *
- * content_test.c is core-scheduler's file (docs/ARCHITECT.md); this group
+ * content_test.c is core-scheduler's file (docs/archive/2026-09/ARCHITECT.md); this group
  * could not switch its "camera" cheat over to calling this without touching
  * a file it does not own, so that follow-up is reported rather than done
  * here (see the BUILDER report).

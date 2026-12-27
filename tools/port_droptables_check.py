@@ -10,7 +10,7 @@ Four things go wrong here, all of them silently, and none of them is caught by
 
 1.  **A duplicate trigger binding.** Two files both declaring `[ai_queue3,goblin]`
     compile to two scripts, not one — measured, because the inherited claim was
-    that the compiler collapses them (docs/LOSTCITY_PORT_TRIAGE.md §16.11).
+    that the compiler collapses them (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §16.11).
     `SSVM_ProviderLoad` sorts by key, counts equal adjacent keys into
     `provider->duplicate_keys`, and **nothing in ToriRSServer ever reads that field**.
     `find_by_key` is a `bsearch`, so which of the two answers is whichever the

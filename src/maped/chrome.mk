@@ -1,4 +1,4 @@
-# Phase 2, owner `chrome` (docs/MAPED_IMPLEMENTATION.md section 1).
+# Phase 2, owner `chrome` (docs/archive/2026-10/MAPED_IMPLEMENTATION.md section 1).
 #
 # Included from src/makefile right after platform_check.mk, i.e. BEFORE
 # OBJ_DIR, CFLAGS and the content paths are defined: rule lines here name no
@@ -15,7 +15,7 @@
 # hand-tuning queue (tools/chrome_font_tiers.py), and FAILS when either differs
 # from what is committed; then runs the tier test. A clean tree passes. To
 # refresh after changing the 1x bake, the class table or a tool: run both
-# tools without --check and commit what they write (docs/CHROME_SCALE.md).
+# tools without --check and commit what they write (docs/archive/2026-11/CHROME_SCALE.md).
 # Review sheets land in $(OBJ_DIR)/tmp/chrome_skin/{tiers,font_tiers}.png.
 #
 # chrome-skin-rebake (needs the cache): re-runs the recipe recorded in the

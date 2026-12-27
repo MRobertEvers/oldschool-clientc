@@ -1,5 +1,5 @@
 /*
- * test-cs2-jit-blob: the format (docs/CS2_JIT.md "Hash", "Fingerprint",
+ * test-cs2-jit-blob: the format (docs/archive/2026-11/CS2_JIT.md "Hash", "Fingerprint",
  * "Blob", "Validation"). Golden values pin the hash and the fingerprint --
  * they were computed by an independent reference implementation of the doc's
  * definitions, and are never edited without a CS2VM2_JIT_FORMAT_VERSION bump.
@@ -38,7 +38,7 @@ static uint64_t const g_golden_hash[18] = {
     0xE3F8B2D323B4371EULL, /* 16 */
     0x96306C7D215449FCULL, /* 17 */
 };
-/* The fingerprint's stream, written out here from docs/CS2_JIT.md
+/* The fingerprint's stream, written out here from docs/archive/2026-11/CS2_JIT.md
  * "Fingerprint" and hashed with CS2VM2_JitHash64 (whose golden values are
  * above), so the fingerprint is pinned without pinning the canonical
  * numbering: a script's opcodes are canonical instructions, and
@@ -665,7 +665,7 @@ candidate_code(
     return (uint8_t)rnd();
 }
 
-/* The test's own statement of what is legal at a pc (docs/CS2_JIT.md
+/* The test's own statement of what is legal at a pc (docs/archive/2026-11/CS2_JIT.md
  * "Validation" step 11), to draw codes the validator must accept. */
 static bool
 fz_ins_is(

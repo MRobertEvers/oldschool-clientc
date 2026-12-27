@@ -6,7 +6,7 @@
 > and coloured all of them yellow, and the world could be hovered, clicked and
 > wheel-zoomed straight through an open interface.
 >
-> Sibling case file to [`REV230_UI_BLANK_PANELS.md`](../../REV230_UI_BLANK_PANELS.md),
+> Sibling case file to [`REV230_UI_BLANK_PANELS.md`](../2026-07/REV230_UI_BLANK_PANELS.md),
 > which is about panels that drew *nothing*. This one is about panels that drew
 > the wrong thing, and it has a different unifying cause.
 

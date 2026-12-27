@@ -46,7 +46,7 @@
  * measures its own runners (-DTASK_PROFILING=1 on its own unit) against the
  * client's objects.
  *
- * docs/PERF_HARNESS.md "Build knobs" documents the switch.
+ * docs/archive/2026-08/PERF_HARNESS.md "Build knobs" documents the switch.
  */
 
 #include <assert.h>

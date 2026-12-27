@@ -9,7 +9,7 @@
 > **BUILT — 2026-08-02, verified in the client:** `slayer_rewards` (426).
 > `slayer_rewards_task_list` (924) mounts and draws its chrome; its rows are
 > cut, for a reason that is not slayer's — see below. The case file is
-> [`slayer_rewards.md`](../../slayer_rewards.md). The discovery pass is kept below
+> [`slayer_rewards.md`](slayer_rewards.md). The discovery pass is kept below
 > as written; what landed and what it got wrong come first.
 
 ## What landed

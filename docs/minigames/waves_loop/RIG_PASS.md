@@ -9,7 +9,7 @@ Owner, 2026-10-03: "The corpus is unlikely to supply animations. You will have t
 tooling that finds animations that match the rigging of the walk and idle animations of
 the npc." A cache npc record names only its ready and walk animations. Every other
 animation the monster can play is built on the same skeleton (framemap) as those two, so
-the rig closes the candidate set. `docs/DEATH_ATK_DEF_ANIMS.md` explains the method and
+the rig closes the candidate set. `docs/archive/2026-08/DEATH_ATK_DEF_ANIMS.md` explains the method and
 `tools/gen_npc_combat.py` implemented it
 (retired 2026-12-15, commit 098a845bef; take it from git before that commit).
 

@@ -12,7 +12,7 @@ damage, the kill), `yama_hazards.rs2` (waves, streaks, flares, glyphs, the P3 cr
 [10755]; 8 kills, the rest deaths/leaves) is the primary source; every number below is from it unless
 marked. Grid Master sessions (index 798, 3268, 3322, 3329, 3368, 3371, 799, 787, 3267, rev 234/235):
 contract fights (798 [2315..], 3329, 3368, 3371), hits against prayer states 4498 never shows. Index
-2628 is not Yama. Wiki pages (`docs/minigames/yama/sources/`) only for what no recording shows, marked
+2628 is not Yama. Wiki pages (`docs/archive/2026-11/minigames/yama/sources/`) only for what no recording shows, marked
 *wiki*. All tiles below are template tiles of square 23_157 (x 1472..1535, z 10048..10111).
 
 **Tools** (`docs/rsprox-analysis/yama/tools/`): `ymparse.py` (transcript parser), `yama_tl.py` (timeline).
@@ -249,7 +249,7 @@ one call, `QD_ROOT.raid.yama_test({ fixture = "yama_kit.ini", party = 1|2, max_f
 with those three fields literal for run.py and the Scripts tab (prepare_scripts.py reads them by
 regex); the kit and the play are the driver part `script/plugins/quest_driver/yama_solver.lua`
 (`QD.raid.yama_test`, `QD.raid.yama_solve`), listed in `src/plugin/torirs_plugin_drive_parts.h`
-like `tob_relay.lua`. Plan: `docs/minigames/yama/solver.md`.
+like `tob_relay.lua`. Plan: `docs/archive/2026-11/minigames/yama/solver.md`.
 ```
 # scriptrun (two bots for the duo)
 TORIRSSERVER_SCRIPTS=<pack> TORIRSSERVER_PACK_DIR=<servpack> TORIRSSERVER_STAFF_LEVEL=2 \

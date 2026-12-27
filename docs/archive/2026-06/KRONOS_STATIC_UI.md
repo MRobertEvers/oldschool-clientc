@@ -21,7 +21,7 @@ Sources: `WidgetID.java`, `Constants.GAME_FIXED_SIZE`, `Client.getViewportWidget
 > `[proc,toplevel_resize]` (script 909) resizes exactly those two, keyed on
 > `enum_1130` entries 10551388/10551390. 161:12 is `helper_content`. Do not use
 > the numbers in this table when working on the CS2 gameframe; see
-> [`gameframe_layout_resize.md`](../../gameframe_layout_resize.md).
+> [`gameframe_layout_resize.md`](../2026-08/gameframe_layout_resize.md).
 
 ## Builtin regions → revconfig `type=`
 

@@ -27,7 +27,7 @@ NPC ids, models, sequences, spot animations, interfaces and client scripts.
 Where the Wiki gives only “common”, an image, or descriptive prose, the plan
 marks a measurement task instead of inventing a number.
 
-This document supersedes the completion claims in [`docs/GAUNTLET.md`](../GAUNTLET.md).
+This document supersedes the completion claims in [`docs/archive/2026-08/GAUNTLET.md`](../archive/2026-08/GAUNTLET.md).
 That file is useful historical context for the first vertical slice and outside
 crystal equipment; the baseline audit below records the gaps that this plan was
 written to close.
@@ -87,7 +87,7 @@ A Gauntlet implementation is complete only when all of these are true:
 Out of scope: reimplementing the outside-Prifddinas crystal singing economy,
 Ilfeen, the Blade of Saeldor or Bow of Faerdhinen. Those systems must accept
 the seeds awarded here, but their broader work remains owned by
-[`docs/GAUNTLET.md`](../GAUNTLET.md) and the crystal-equipment scripts.
+[`docs/archive/2026-08/GAUNTLET.md`](../archive/2026-08/GAUNTLET.md) and the crystal-equipment scripts.
 
 ---
 
@@ -835,7 +835,7 @@ boss-fight duration alone.
 - Add a Wiki snapshot header/revision note beside each table.
 - Add self-tests that currently fail for known recipe, drop, reward and damage
   mismatches. Preserve `gauntletrun`’s active-NPC regression.
-- Correct stale claims in `docs/GAUNTLET.md` or point it to this plan.
+- Correct stale claims in `docs/archive/2026-08/GAUNTLET.md` or point it to this plan.
 
 ### Slice 1 — lifecycle and lobby
 
@@ -885,7 +885,7 @@ boss-fight duration alone.
   simulations and fix lifecycle leaks.
 - Remove obsolete approximation constants/switches and replace misleading
   debug messages with test-only fixtures.
-- Update `docs/GAUNTLET.md` to describe shipped behaviour and leave no deferred
+- Update `docs/archive/2026-08/GAUNTLET.md` to describe shipped behaviour and leave no deferred
   item in this plan without an explicit owner.
 
 ---

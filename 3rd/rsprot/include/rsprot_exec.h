@@ -27,7 +27,7 @@
  * The same function encodes, decodes, describes itself and fills itself. So the
  * server's writer and the client's reader are literally one function and cannot
  * drift — which is the failure this exists to remove:
- * `docs/RSPROT_OSRS239_PORT.md` §5a records three of the first six
+ * `docs/archive/2026-08/RSPROT_OSRS239_PORT.md` §5a records three of the first six
  * hand-transcribed writers being wrong, caught only by someone checking bytes.
  *
  * The names say the bytes. Digits are the value's bytes in wire order, 1 = most

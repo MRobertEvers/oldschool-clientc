@@ -6,7 +6,7 @@
  *
  * Its own frame and dispatch: the world commands are this renderer's, the
  * rest go through gl3_dispatch. The bake is the os1 chain the painter and
- * the depth pass share. docs/toridraw_rszbuffer.md.
+ * the depth pass share. docs/archive/2026-10/toridraw_rszbuffer.md.
  */
 
 #include "platform/platform_sdl2_renderer_gl3_internal.h"

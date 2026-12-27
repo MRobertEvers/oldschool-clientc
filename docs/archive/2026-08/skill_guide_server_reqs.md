@@ -7,7 +7,7 @@
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
 > **BUILT — 2026-08-01, verified in the client.** The case file is
-> [`skill_guide.md`](../../skill_guide.md). This document is the discovery pass that
+> [`skill_guide.md`](skill_guide.md). This document is the discovery pass that
 > preceded the build; the record of what landed comes first, then the
 > corrections, then the original body kept as written. **Four of its
 > load-bearing claims were wrong**, and one of them — the engine blocker it
@@ -33,7 +33,7 @@ The permanent check is `ToriRSServer --selftest` section **"skill guide"**
 (`torirs_server_world.c:7225`), which sends a real `IF_BUTTON2` per cell and asserts
 mount-before-clientscript, the type string `"iiii"`, and 24 distinct skill
 indices. Three mutations were run against it and each produced a distinct
-failure — table in [`skill_guide.md`](../../skill_guide.md) §6.
+failure — table in [`skill_guide.md`](skill_guide.md) §6.
 
 ## What it cost
 
@@ -48,7 +48,7 @@ and the comment claiming otherwise was corrected rather than given a command.
 ## What was deliberately left
 
 - **The Overview tab.** Abort on the twelve missing CS2 opcodes is fixed
-  (remeasured 2026-08-03) — see `docs/skill_guide.md` §5. Overlap (211/215)
+  (remeasured 2026-08-03) — see `docs/archive/2026-08/skill_guide.md` §5. Overlap (211/215)
   and literal `<u=…>` (font markup) landed the same day; `^skill_guide_tab_default`
   is **0** again.
 - **`cc_callonresize` (1927).** Its row in `cs2_command.gen.h` claims one
@@ -100,7 +100,7 @@ and the comment claiming otherwise was corrected rather than given a command.
 >    document names.** It is twelve CS2 opcodes with no signature in the client
 >    VM (`211 212 213 215 4036 8003 8012 8018 8019 8022 8023 8024`), all of them
 >    inside `~script9176`'s subtree — the **Overview** tab. Everything else opens
->    and draws. See `docs/skill_guide.md` §5.
+>    and draws. See `docs/archive/2026-08/skill_guide.md` §5.
 >
 > 6. Minor: `%varcint1172` is a key of `enum_681`, not a stat id, and the
 >    quest-progress battery in §3 is not on the path this build exercises —
@@ -220,7 +220,7 @@ scrollbar — is client-only chrome with no server touch at all.
 ## 6. Cross-reference
 
 `grep -rniE "skill_guide|skillguide" src/torirsserver/ src/game/ docs/` — two
-hits, both in `docs/DBTABLES.md`'s generated schema listing, not a feature
+hits, both in `docs/archive/2026-08/DBTABLES.md`'s generated schema listing, not a feature
 doc. Zero implementation, zero design coverage — a clean unstarted slice,
 not a stale-doc situation.
 
@@ -230,7 +230,7 @@ not a stale-doc situation.
 hits, all trivial (one commented-out tutorial line referencing a feature
 that isn't implemented; two unrelated uses of "guide" as an ordinary word
 in item text). **2004 RuneScape did not ship a skill guide at all.** Same
-class as clan chat/stat orbs (`docs/PORTING_GUIDE.md` §5) — a modern feature
+class as clan chat/stat orbs (`docs/archive/2026-08/PORTING_GUIDE.md` §5) — a modern feature
 with no LostCity reference, not a content-porting slice.
 
 ## 8. Verdict

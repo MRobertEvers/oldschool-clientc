@@ -1,5 +1,5 @@
 /*
- * tools-panels (docs/MAPED_IMPLEMENTATION.md phase 3): the panel modules,
+ * tools-panels (docs/archive/2026-10/MAPED_IMPLEMENTATION.md phase 3): the panel modules,
  * headless, against the real chrome model and an embedded ToriRSMapEd.
  *
  *   ./editor_panels_test <tmp-content-dir>

@@ -132,7 +132,7 @@ frame_input(struct MainHost* host, struct MainFrame* f)
 
         /* An RSProx replay's speed, unlock and seek pace are its transport's:
          * followed before the clock decides the frame, so the source in force
-         * is decided once, by the clock (docs/GAME_CLOCK.md). */
+         * is decided once, by the clock (docs/archive/2026-12/GAME_CLOCK.md). */
         if( host->sock && host->rsprox_replay.path )
             MainReplay_Frame(host);
         /* A content test keeps its own virtual clock (GAME_CLOCK_VIRTUAL),

@@ -3852,7 +3852,7 @@ ticklog_input_end(
  * that it did. That is the whole of `trigger_decline`: the reference stops at the
  * first binding it finds, so a name-bound script that does not recognise its
  * partner consumes the interaction and the category binding that would have
- * answered never runs. See docs/USEON_DISPATCH_ENGINE_PLAN.md E1.
+ * answered never runs. See docs/archive/2026-08/USEON_DISPATCH_ENGINE_PLAN.md E1.
  */
 static int
 run_trigger_impl(
@@ -5471,7 +5471,7 @@ ToriRSServer_ScriptsReportScriptIdArgs(struct ToriRSServer* srv)
     if( bad )
         fprintf(stderr,
                 "torirsserver: %d script-id argument(s) point at the wrong kind of script — a "
-                "name that resolved to a content id, not a script (docs/serverscript.md, "
+                "name that resolved to a content id, not a script (docs/archive/2026-07/serverscript.md, "
                 "\"a queue/timer argument names a script\")\n",
                 bad);
     if( srv->verbose )
@@ -7846,7 +7846,7 @@ script_command(
      * walk animations if the distance is short, so it's good for doors like
      * that. | p_telejump() is an alternative command that forcibly moves the
      * player and never plays walk animations." — Ash, quoted in
-     * docs/ASH_MOVEMENT_CORPUS.md §14. The reference splits them at
+     * docs/archive/2026-08/ASH_MOVEMENT_CORPUS.md §14. The reference splits them at
      * `Player.teleJump` (teleport, then `jump = true`) versus
      * `PathingEntity.teleport` (jump only on a plane change).
      *
@@ -9873,7 +9873,7 @@ script_command(
          * "what did content just do" line goes.
          *
          * Implemented rather than left to the loud stub because it is in front
-         * of 73 LostCity files (docs/LOSTCITY_PORT_TRIAGE.md §10.5) and every
+         * of 73 LostCity files (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §10.5) and every
          * one of them is a quest that otherwise runs. A log line that goes
          * nowhere costs nothing; a quest that aborts on its last statement costs
          * the quest.
@@ -10340,7 +10340,7 @@ script_command(
             return 1;
         }
         /* The ordinary NPC_INFO remove path, exactly as a death does — see
-         * docs/torirs_server_npc_slot_reap.md for why this is a queued free rather
+         * docs/archive/2026-08/torirs_server_npc_slot_reap.md for why this is a queued free rather
          * than a direct `active = 0`. The binding is left alone, as
          * LostCity's NPC_DEL leaves `_activeNpc`: the reads after this
          * (`npc_coord` for the drop) go through `active_npc_readable`. */
@@ -15587,12 +15587,12 @@ script_command(
      * (`Math.floor(currentMs / 86400000)`), not a verified read of
      * NumberOps.ts's actual `runeday` epoch, which is not vendored in this
      * tree — stated rather than assumed, the same way abyssal_tentacle's gap
-     * is stated in docs/ITEM_CHARGES_PLAN.md rather than guessed at.
-     * `%current_runeday` (varbit 9535, docs/collection_log_server_reqs.md)
+     * is stated in docs/archive/2026-08/ITEM_CHARGES_PLAN.md rather than guessed at.
+     * `%current_runeday` (varbit 9535, docs/archive/2026-08/collection_log_server_reqs.md)
      * is the client's own day counter and is a *different* thing this does
      * not write — a display value, not this opcode's source of truth.
      *
-     * What matters for a daily-reset charge count (docs/ITEM_CHARGES_PLAN.md
+     * What matters for a daily-reset charge count (docs/archive/2026-08/ITEM_CHARGES_PLAN.md
      * §2c) is only that the value is monotonic and advances exactly once
      * every 24 hours in one consistent zone, which `floor(unix_seconds /
      * 86400)` in UTC already is — content compares `%last_reset_day !=
@@ -15958,7 +15958,7 @@ script_command(
     /* ---- vessels --------------------------------------------------- */
 
     /*
-     * The sailing hulls (docs/SAILING_PLAN.md S1), thin like the map-instance
+     * The sailing hulls (docs/archive/2026-08/SAILING_PLAN.md S1), thin like the map-instance
      * band above: pop the arguments, call the registry, push what it said.
      * Script arguments are DATA here — an out-of-range footprint or heading is
      * refused the way the registries refuse a dead handle, never handed to the

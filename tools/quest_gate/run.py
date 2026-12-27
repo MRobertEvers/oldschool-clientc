@@ -3,7 +3,7 @@
 
 One process per quest, never two quests in one process: a quest test leaves
 server saves, varps and a scene behind it, and the next quest starting from
-that would have unattributable failures (docs/QUEST_DRIVER_DESIGN.md).
+that would have unattributable failures (docs/archive/2026-09/QUEST_DRIVER_DESIGN.md).
 
 For each quest named test/quests/<quest>.lua (the shape is in
 test/quests/README.md: `{ id, fixture, setup = {cheats}, run = function(t)
@@ -41,7 +41,7 @@ under it directly.
 This script's own exit code answers one question only -- did every
 requested quest's client process actually run to completion with a ledger
 behind it? -- and says nothing about whether a quest PASSED. That verdict
-belongs to gate.py alone (docs/QUEST_DRIVER_DESIGN.md); test-quests runs
+belongs to gate.py alone (docs/archive/2026-09/QUEST_DRIVER_DESIGN.md); test-quests runs
 both in sequence.
 
 Usage:

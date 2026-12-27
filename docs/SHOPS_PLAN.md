@@ -239,7 +239,7 @@ this crawl missed, or an account-mode variant the classifier let through.
 
 **Reuse the cache name when one exists.** A name may appear once among a
 type's name tables (`pack/<world>/inv.pack`): one namespace per data type is the
-tree's rule ([`CONTENT_ARCHITECTURE.md`](CONTENT_ARCHITECTURE.md)).
+tree's rule ([`CONTENT_ARCHITECTURE.md`](archive/2026-07/CONTENT_ARCHITECTURE.md)).
 
 ### 2.4 Slot counts are a cache fact, and they are not all 40
 

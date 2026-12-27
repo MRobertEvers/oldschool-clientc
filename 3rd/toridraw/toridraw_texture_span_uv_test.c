@@ -1,7 +1,7 @@
 /*
  * Regression test for the perspective texture span uv mapping.
  *
- * Background: docs/qbd_toridraw_streaks_debug.md, hypothesis J. When a face's
+ * Background: docs/archive/2026-08/qbd_toridraw_streaks_debug.md, hypothesis J. When a face's
  * texture plane passes close to the eye - which is what the camera sitting
  * inside the Queen Black Dragon's bounding sphere does - the homogeneous
  * divisor `w` goes small and the uv quotients blow up. The span kernels walk 8
@@ -18,7 +18,7 @@
  * The test drives each perspective span kernel directly and compares the texel
  * every pixel actually sampled against an exact per-pixel divide - the mapping
  * the reference rasterizer uses for every pixel
- * (docs/raster_scanlines_thedaneeffect.txt).
+ * (docs/archive/2025-05/raster_scanlines_thedaneeffect.txt).
  *
  * The texture encodes its own coordinates and the shade is the identity
  * multiplier (256), so a framebuffer word decodes straight back to the (u, v)

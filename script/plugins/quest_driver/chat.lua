@@ -1,5 +1,5 @@
 -- quest-driver / chat: holding a conversation.
--- Owner: verbs-chat (docs/ARCHITECT.md).
+-- Owner: verbs-chat (docs/archive/2026-09/ARCHITECT.md).
 --
 -- Every click here drives the RESUME seam (D1).  A chatmenu row is
 -- cc_create'd text with no cache op and no button type, so a real click
@@ -27,7 +27,7 @@
 -- Private helpers hang off QD.chat as PLAIN FIELDS, never a top-level
 -- `local`: every one of these eight files is concatenated into ONE chunk
 -- before it compiles, so a `local` outside a function body is a register in
--- that single outer function, and only core.lua may spend one (docs/ARCHITECT.md
+-- that single outer function, and only core.lua may spend one (docs/archive/2026-09/ARCHITECT.md
 -- section 3, "Only core.lua declares chunk-scope locals").
 
 -- The interface symbols every dialogue-shaped page can mount as, and the
@@ -164,7 +164,7 @@ function QD.chat._await_first_page(entry)
         .. "with a page)"
 end
 
--- chat.continue_ -- see docs/QUEST_DRIVER_PLAN.md 5.4 for the five steps this
+-- chat.continue_ -- see docs/archive/2026-09/QUEST_DRIVER_PLAN.md 5.4 for the five steps this
 -- follows. The await releases on whichever comes first: the client's own ack
 -- of the click (resume_answered, scoped to the exact row -- D6), a fresh
 -- mount under chat_modal_host (a new page arrived), or the host closing.
@@ -985,7 +985,7 @@ end
 -- never calls `await`; it only reads chat.kind()/chat.text()/chat.options(),
 -- all synchronous.
 --
--- Entries (see docs/QUEST_SUITE_KIT.md's phase 2 table):
+-- Entries (see docs/archive/2026-09/QUEST_SUITE_KIT.md's phase 2 table):
 --   "npc:<substr>"     current page must be kind "npc", text contains
 --                       substr; then continue_.
 --   "player:<substr>"  same, kind "player".

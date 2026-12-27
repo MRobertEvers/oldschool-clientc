@@ -734,7 +734,7 @@ struct RS_CS2TriggerOpLocal
  * deposited, while the sidebar beside it (whose hooks are *inv* transmits, a
  * different table with room left) updated correctly.
  *
- * That is the exact failure class docs/REV230_UI_BLANK_PANELS.md §0 is about:
+ * That is the exact failure class docs/archive/2026-07/REV230_UI_BLANK_PANELS.md §0 is about:
  * the client silently dropped part of a script's data and let the script carry
  * on. Overflow now says so once per table as well (see the acquire functions),
  * because a cap that is reached quietly is a cap that gets diagnosed as a

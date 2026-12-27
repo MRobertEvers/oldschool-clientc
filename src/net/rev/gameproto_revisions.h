@@ -184,7 +184,7 @@ struct GameProtoRevTable
      * narrow does not fail — it truncates. An OSRS-era npc id of 3106 written
      * into an 11-bit field arrives as 1058, a perfectly valid *different* npc.
      * Stating the widths per revision is what keeps that drift visible; see
-     * docs/osrs230_mockserver.md. */
+     * docs/archive/2026-07/osrs230_mockserver.md. */
 
     /**
      * Bytes an interface component id occupies in a client->server packet.

@@ -179,7 +179,7 @@ animations, frame lengths, ids, placements) and it decides ids and frame counts 
 
 The audiovisual inventory built on the dumps is `docs/minigames/inferno/AV_INVENTORY.md` and `AV_INVENTORY.tsv` (386
 rows: each asset against where our content uses it). Negative results kept in the ledger: no selected sequence carries a
-frame sound (agrees with `docs/INFERNO_SOUNDS.md` section 4); the map places no rocky-support locs (30353-30355); no
+frame sound (agrees with `docs/archive/2026-08/INFERNO_SOUNDS.md` section 4); the map places no rocky-support locs (30353-30355); no
 interface exists for a wave counter, timer, entry warning or practice mode (`inferno_hp_hud` 596 only); no enum or
 jingle matches the name rule.
 
@@ -382,7 +382,7 @@ Every source no worker could get, and why. None is filled in from memory.
 | A Tokkul-by-wave table | no pinned wiki page or newspost states one; only the 16,440 maximum (doubled with the elite Karamja diary) in `docs/minigames/inferno/sources/wiki/wiki_Inferno.wikitext:298` |
 | Mod Ash tweets cited by the wiki (Jal-Zek revive 1/10, Yt-HurKot heal 15-24 per 4 ticks, Zuk single damage roll) and the "Cited tweets" of section 1 | not fetched; quoted second-hand from the wiki, archive urls on the pinned pages |
 | Combat Achievement task rows from the bucket | the tier pages are bucket-rendered and list no rows; the twelve task pages (monster = TzKal-Zuk) are pinned instead |
-| Fight Cave and TzHaar-Ket-Rak's Challenges wiki pages | outside the brief, not pinned (their newsposts are pinned); `docs/minigames/FIGHT_CAVES.md` exists |
+| Fight Cave and TzHaar-Ket-Rak's Challenges wiki pages | outside the brief, not pinned (their newsposts are pinned); `docs/archive/2026-08/minigames/FIGHT_CAVES.md` exists |
 | Any pinned wiki or newspost line for: the revived monster's first-attack delay, the shield's speed in tiles per tick, the spawn tile list, Zuk's first attack tick, the entry cutscene's camera and length, sound or graphic ids | no pinned source states them (LEDGER_wiki.md "Unavailable or not stated") |
 | Practice mode (a source for its rules) | no pinned wiki page or newspost states a practice mode's rules (the "Inferno practice" newspost search, 14 hits, pinned none that do); the content has a fee file only and the cache has no interface for it (LEDGER_cache.md "Negative results") |
 | Blert: Zuk shield, healer, pillar-damage, revive-target and projectile data | the recorder has no event for them (`docs/minigames/inferno/sources/blert/PROVENANCE.md` section 1) |
@@ -442,7 +442,7 @@ port and is not a source.
 
 ## 11. Units (proposed final cut)
 
-The cut follows `docs/WAVES_ORCHESTRATOR.md` section 7 and what the corpus actually covers. Source tags: **NP** newsposts,
+The cut follows `docs/archive/2026-10/WAVES_ORCHESTRATOR.md` section 7 and what the corpus actually covers. Source tags: **NP** newsposts,
 **cache** the dumps, **BL** Blert (observed events only), **code** plugins and simulators (`CODE_CONSTANTS.md` rows),
 **wiki**, **guides**. A unit whose best evidence is code + wiki cannot reach grade B: the unit's spec row says so.
 
@@ -466,7 +466,7 @@ The cut follows `docs/WAVES_ORCHESTRATOR.md` section 7 and what the corpus actua
 | `inferno_death_and_failure_reward` | Death in the Inferno (safe death per NP), the Tokkul for a failed run by wave, the 16,440 maximum and the elite-diary doubling. NP, wiki `wiki/wiki_Inferno.wikitext:298`; the by-wave table is unavailable (section 9) |
 | `inferno_completion_reward_and_pet` | The infernal cape, its repair cost (NP 2023-09-20), the Jal-Nib-Rek pet roll, cape exchange 1/100, Slayer 100,000 xp (NP 2017-08-03), the broadcast, the twelve Combat Achievements (ids 341-352). NP, wiki, guides; D27 |
 | `inferno_practice_mode` | The practice mode the content has a fee for. **No corpus source states its rules** (section 9); the unit is held until a source is found, or cut to a content-only check |
-| `inferno_presentation_av` | Each monster's spawn, attack and death sequences, graphics and projectiles, sounds, music, the wave-complete message, the entrance. cache dumps (`cache_seq.txt`, `cache_spotanim.txt`, `cache_sounds.txt`, `cache_music.txt`), `docs/minigames/inferno/AV_INVENTORY.tsv`, `docs/INFERNO_SOUNDS.md` (a reconstruction; the cache has no frame sound), `docs/BOSS_ASSETS.md`; the video frames are judged by crop, never by claim |
+| `inferno_presentation_av` | Each monster's spawn, attack and death sequences, graphics and projectiles, sounds, music, the wave-complete message, the entrance. cache dumps (`cache_seq.txt`, `cache_spotanim.txt`, `cache_sounds.txt`, `cache_music.txt`), `docs/minigames/inferno/AV_INVENTORY.tsv`, `docs/archive/2026-08/INFERNO_SOUNDS.md` (a reconstruction; the cache has no frame sound), `docs/archive/2026-07/BOSS_ASSETS.md`; the video frames are judged by crop, never by claim |
 
 Techniques (blob flick, off-tick ranger + mager, corner trapping, healer tagging, shield walk) are rows inside the unit that
 owns the monster, sourced from `docs/minigames/inferno/sources/wiki/TECHNIQUES.md`, not units of their own.

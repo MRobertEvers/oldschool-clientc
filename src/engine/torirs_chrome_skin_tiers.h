@@ -6,7 +6,7 @@
  * ToriRSChromeSkin_SpriteTier (ui/torirs_chrome_skin.h), which falls
  * back to 1x for a slot these tiers do not cover.
  *
- * Recipe (tools/chrome_skin_tiers.py; docs/CHROME_SCALE.md):
+ * Recipe (tools/chrome_skin_tiers.py; docs/archive/2026-11/CHROME_SCALE.md):
  *   - input: the 1x arrays of src/engine/torirs_chrome_skin_baked.c, alpha 0
  *     normalised to 0x00000000; the class of each slot from
  *     src/engine/torirs_chrome_skin_class.h.

@@ -581,7 +581,7 @@ source lines, with a quote. `W:` = `sources/wiki/wiki_<page>.wikitext`; `N:` =
 ## 11. Units
 
 The proposed final cut for the loop to measure. It starts from
-`docs/WAVES_ORCHESTRATOR.md` section 8 and keeps only what the corpus covers; the
+`docs/archive/2026-10/WAVES_ORCHESTRATOR.md` section 8 and keeps only what the corpus covers; the
 sources in each line are the ones that state something about the unit (A = a
 newspost, C = cache, BL = Blert, W = wiki, CODE = plugin or simulator, G = guides).
 A unit with no `BL` or `CODE` source is a wiki-and-cache unit and will carry more

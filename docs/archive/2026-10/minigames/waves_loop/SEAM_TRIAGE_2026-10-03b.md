@@ -1,7 +1,7 @@
 # Waves seam pass 2 triage (2026-10-03): the verbs a wave fight needs
 
 Pass: `matthew-mbp-m4-waves-b1-seam2`. Written by the waves orchestrator after seam
-pass 1 (the driver port) landed. `docs/WAVES_ORCHESTRATOR.md` section 5 lists thirteen
+pass 1 (the driver port) landed. `docs/archive/2026-10/WAVES_ORCHESTRATOR.md` section 5 lists thirteen
 driver rows; rows 1 to 7 came over in seam pass 1 (`docs/minigames/waves_loop/DRIVER_NOTES.md`
 has their shapes). This pass adds rows 8 to 13 for the Inferno. Four seams, four fixers,
 disjoint files. The engine findings (retaliation, the spell damage type, the eat delay)
@@ -76,7 +76,7 @@ only a cheat can reach is a content bug for the content seams.
 Prove: enter at wave 1, read state (three pillars alive, alive count matches the pool),
 kill nothing; enter at 3 with `opts.restart`; the pause path as far as the content goes.
 
-Evidence. `docs/WAVES_ORCHESTRATOR.md` section 5, rows "wave.enter / wave.state" and
+Evidence. `docs/archive/2026-10/WAVES_ORCHESTRATOR.md` section 5, rows "wave.enter / wave.state" and
 "pause and logout"; seam pass 1's report (`build/seam_state/matthew-mbp-m4-waves-b1-seam1/fix.driver_port.json`,
 open issue "QD.wave is empty and 'wave' is not in quest_driver.lua's PARTS").
 

@@ -1,5 +1,5 @@
 /*
- * The drive event ring (docs/QUEST_DRIVER_PLAN.md section 3, gate 5.1):
+ * The drive event ring (docs/archive/2026-09/QUEST_DRIVER_PLAN.md section 3, gate 5.1):
  * App_DriveEvent appends in stamp order, App_DriveEventsRead hands them back
  * in that same order by cursor, a cursor at the returned serial sees nothing
  * new, and a cursor older than the oldest surviving entry is refused rather
@@ -28,7 +28,7 @@
 #include <string.h>
 
 /*
- * dat1's multi2 chat interface (docs/QUEST_DRIVER_PLAN.md section 3: "static,
+ * dat1's multi2 chat interface (docs/archive/2026-09/QUEST_DRIVER_PLAN.md section 3: "static,
  * one interface per option count: multi2 id(2459)..."). ARCHITECT.md's
  * no-numeric-ids rule wants this resolved through a name, but this fixture
  * builds a bare dat1 App (App_Init straight onto a dat1 cache, no server

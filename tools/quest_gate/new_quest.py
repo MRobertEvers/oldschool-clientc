@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate a quest test skeleton from a Quest Helper guide.
 
-Owner: 3b (docs/QUEST_SUITE_KIT.md phase 3). Companion to `tools/
+Owner: 3b (docs/archive/2026-09/QUEST_SUITE_KIT.md phase 3). Companion to `tools/
 questhelper_extract.py` (imported, not copied -- this file reuses its
 gameval resolution, WorldPoint conversion and quest-dbrow guess) and to
 `tools/quest_gate/quest_inventory.tsv` (179 rows; the varp/const symbol
@@ -27,7 +27,7 @@ one file per match into `build/generated_quests/` (NOT `test/quests/` --
 these are unreviewed until a human moves one), printing a summary table.
 
 Design decisions a reader of the output should know about (see also the
-worker report this pass produced, docs/QUEST_DRIVER_REMAINING.md and this
+worker report this pass produced, docs/archive/2026-09/QUEST_DRIVER_REMAINING.md and this
 module's own inline comments):
 
   * The "one linear route" a ConditionalStep chain is walked to is: the
@@ -267,7 +267,7 @@ def load_inventory() -> list[dict]:
 
 
 def compute_tier(row: dict) -> int:
-    """The plan's tier rule (docs/QUEST_SUITE_KIT.md phase 3's QUEUE.tsv
+    """The plan's tier rule (docs/archive/2026-09/QUEST_SUITE_KIT.md phase 3's QUEUE.tsv
     bullet): 1 no fight/no cutscene/no leftover; 2 fight only; 3 cutscene
     signal; 4 any leftover_count>0; 5 unknown varp. The five clauses are not
     mutually exclusive (a quest can have both a boss fight AND a leftover
@@ -891,7 +891,7 @@ def reward_local(item_sym: str) -> str:
 def parse_quest_point_reward(text: str) -> int | None:
     """getQuestPointReward()'s own `new QuestPointReward(N)` -- the
     authoritative reward value, preferred over the `*_questpoints` constant
-    guess `generate()` used alone before this pass (docs/QUEST_SUITE_KIT.md
+    guess `generate()` used alone before this pass (docs/archive/2026-09/QUEST_SUITE_KIT.md
     H2)."""
     body = find_method_body(text, r"getQuestPointReward\s*\(\s*\)")
     if not body:
@@ -908,7 +908,7 @@ def parse_quest_point_reward(text: str) -> int | None:
 # test/quests/fixtures/fresh_lumbridge.ini's own [player] block, beside
 # Hans' patrol1 waypoint. Every generated route below is walked against
 # this as its starting position, so the FIRST emitted goto always leaves
-# this tile (docs/QUEST_SUITE_KIT.md's WorldPoint-goto pass, 2026-09-19).
+# this tile (docs/archive/2026-09/QUEST_SUITE_KIT.md's WorldPoint-goto pass, 2026-09-19).
 FIXTURE_START_TILE = (3206, 3233, 0)
 
 # A goto is forced before a WorldPoint-bearing step when it is more than
@@ -937,7 +937,7 @@ def _chebyshev(a: tuple[int, int], b: tuple[int, int]) -> int:
 # exactly that shape, no trailing direction field, 2026-09-19) -- and that is
 # what a goto should walk to. A row's coordinate is occasionally the encoded
 # `level_mx_mz_lx_lz` form questhelper_extract.worldpoint_to_coord itself
-# produces (docs/QUEST_SUITE_KIT.md's row-format note); coord_to_worldpoint
+# produces (docs/archive/2026-09/QUEST_SUITE_KIT.md's row-format note); coord_to_worldpoint
 # below is that function's inverse, tried first and falling back to the
 # plain `x z level` columns this tree actually uses everywhere observed.
 
@@ -984,7 +984,7 @@ def load_spawn_index(content: Path) -> dict[str, list[tuple[int, int, int]]]:
     EVERY .spawn file the world's spawn list names (the per-map-square
     dumps of areas/world and every other area's own .spawn files) --
     built once per process and cached at module scope, so `--all`'s ~180
-    quests share one parse (docs/QUEST_SUITE_KIT.md: '--all must not get
+    quests share one parse (docs/archive/2026-09/QUEST_SUITE_KIT.md: '--all must not get
     slower than ~2x')."""
     global _SPAWN_INDEX
     if _SPAWN_INDEX is not None:
@@ -1018,7 +1018,7 @@ def nearest_spawn_tile(
     file-order first row, deterministic run to run) among every spawn this
     content places under that exact symbol. tile is None, row_count is 0,
     when the symbol has no spawn row at all -- the caller keeps the
-    WorldPoint and marks it CHECK (docs/QUEST_SUITE_KIT.md)."""
+    WorldPoint and marks it CHECK (docs/archive/2026-09/QUEST_SUITE_KIT.md)."""
     candidates = load_spawn_index(content).get(symbol)
     if not candidates:
         return None, 0
@@ -1039,14 +1039,14 @@ class RoutePosition:
     inherits whatever position the last WorldPoint-bearing step left --
     it does not reset the tracker, and it never forces a goto on its own;
     it only ever gets a '-- CHECK position' comment, per
-    docs/QUEST_SUITE_KIT.md.
+    docs/archive/2026-09/QUEST_SUITE_KIT.md.
 
     For an npc-symbol-bearing step (NpcStep, MultiNpcStep, or any other
     step whose resolved gameval is an NpcID -- covers a use_on's npc
     target too, since that is the same NpcID gameval this tool already
     reads off the step) the goto is walked to THIS CONTENT'S OWN spawn
     tile for that symbol, not Quest Helper's WorldPoint -- the spawn always
-    wins when one exists (docs/QUEST_SUITE_KIT.md, the romeojuliet review:
+    wins when one exists (docs/archive/2026-09/QUEST_SUITE_KIT.md, the romeojuliet review:
     WorldPoints landed 76-78 tiles from where this pack actually spawns
     father_lawrence/apothecary). `spawn_hits`/`spawn_misses`/
     `spawn_miss_symbols` tally what the walk found, for the --all table and
@@ -1130,7 +1130,7 @@ class RoutePosition:
 
 # --------------------------------------------- chat.play from THIS content
 #
-# WHY (docs/QUEST_SUITE_KIT.md, 2026-09-19): the OLD behaviour below emitted
+# WHY (docs/archive/2026-09/QUEST_SUITE_KIT.md, 2026-09-19): the OLD behaviour below emitted
 # one `t.chat.play({"choose:<row>"})` call PER Quest Helper addDialogStep
 # line -- one call per CHOICE, never the npc/player/mesbox pages a real
 # conversation opens with. Every branch's FIRST page is whatever the .rs2
@@ -1149,7 +1149,7 @@ OPNPC1_RE = re.compile(r"^\[opnpc1,(\w+)\]", re.MULTILINE)
 # routinely does NOT -- `councillor_halgrive_vis` resolves to id 8765 (a
 # skin/visibility variant quest-helper's own NpcID constant names), but
 # `[opnpc1,councillor_halgrive]` (the base, id 1115) is the only handler
-# this content declares (docs/QUEST_SUITE_KIT.md: "the symbol may be the
+# this content declares (docs/archive/2026-09/QUEST_SUITE_KIT.md: "the symbol may be the
 # multinpc base or a _vis/_multi variant"). Stripped repeatedly, longest
 # suffix first, before falling back to a prefix scan the other way.
 NPC_SUFFIX_RE = re.compile(r"_(vis|multi\d*)$")
@@ -1184,7 +1184,7 @@ def find_opnpc1_handler(symbol: str, index: dict[str, Path]) -> tuple[str | None
     symbol with a trailing _vis/_multiN suffix stripped, repeatedly (the
     compack variant -> content's own base); (3) an index symbol that
     STARTS WITH the given one (the content's own base -> a _vis/_multi
-    variant quest-helper names instead, docs/QUEST_SUITE_KIT.md's own
+    variant quest-helper names instead, docs/archive/2026-09/QUEST_SUITE_KIT.md's own
     stated order)."""
     if symbol in index:
         return symbol, index[symbol]
@@ -1474,7 +1474,7 @@ class Rs2DialogueWalker:
     following the branch a player at `known_stage[0]` (a mutable one-item
     box so a later step for the SAME quest varp sees whatever this walk
     itself discovered) takes, and returns the `chat.play` entries a real
-    conversation opens with (docs/QUEST_SUITE_KIT.md, module banner
+    conversation opens with (docs/archive/2026-09/QUEST_SUITE_KIT.md, module banner
     above). `dialog_queue` is Quest Helper's own addDialogStep lines for
     THIS NpcStep, in order -- consumed (never more than once) only when a
     `p_choice*` row it names actually appears in the current fork; never
@@ -1794,7 +1794,7 @@ def build_chat_play_entries(
     """(entries, checks, found_handler, matched_symbol) -- `entries` is the
     exact list of `chat.play` strings this NpcStep's conversation opens
     with, `known_stage` mutated in place with whatever this walk itself
-    discovered about `tracked_varp` (docs/QUEST_SUITE_KIT.md: 'follow the
+    discovered about `tracked_varp` (docs/archive/2026-09/QUEST_SUITE_KIT.md: 'follow the
     branch a fresh player at the CURRENT stage takes')."""
     index = load_opnpc1_index(content)
     matched_symbol, path = find_opnpc1_handler(symbol, index)
@@ -1843,7 +1843,7 @@ def _emit_legacy_dialogue(lines: list[str], checks: list[str], var: str, name: s
     """The OLD one-t.exec-per-addDialogStep-line behaviour -- kept for
     ObjectStep/ItemStep (dialog steps this pass does not walk a handler
     for) and as an NpcStep fallback when no [opnpc1,...] handler resolves
-    at all (docs/QUEST_SUITE_KIT.md: 'Keep the old behaviour as a fallback
+    at all (docs/archive/2026-09/QUEST_SUITE_KIT.md: 'Keep the old behaviour as a fallback
     when no handler is found')."""
     for index, line in enumerate(dialog_lines, start=1):
         lines.append(
@@ -1896,7 +1896,7 @@ def format_step_call(
             # ONE chat.play call carries the whole conversation -- the
             # bug this pass exists to fix was one call PER addDialogStep
             # line, which skips every npc/player/mesbox page in between
-            # (docs/QUEST_SUITE_KIT.md).
+            # (docs/archive/2026-09/QUEST_SUITE_KIT.md).
             for msg in walk_checks:
                 lines.append(f"        -- CHECK {msg}")
             if matched_symbol != symbol:
@@ -2080,7 +2080,7 @@ def generate(
 
     # getQuestPointReward() is Quest Helper's own authoritative reward value
     # -- preferred over the `*_questpoints` constant guess (H2,
-    # docs/QUEST_SUITE_KIT.md: "Use QuestPointReward(N) ... instead of the
+    # docs/archive/2026-09/QUEST_SUITE_KIT.md: "Use QuestPointReward(N) ... instead of the
     # current guess when present").
     qp_reward = parse_quest_point_reward(text)
     if qp_reward is not None:
@@ -2099,7 +2099,7 @@ def generate(
     # (fresh_lumbridge.ini) carries fourteen occupied backpack slots --
     # build/quest_gate/closer_setup2 counted them -- and they block a
     # non-stackable requirement fitting in the backpack (H2,
-    # docs/QUEST_SUITE_KIT.md: sheep's REJECTED pass had to drop tutorial
+    # docs/archive/2026-09/QUEST_SUITE_KIT.md: sheep's REJECTED pass had to drop tutorial
     # items one by one by hand to fit 20 balls of wool). It is on the engine
     # cheat ladder (torirs_server_world.c) and proved by a live row of
     # test/quests/_cheats.lua ("cheats.clearinv"), so a generated file can be
@@ -2167,7 +2167,7 @@ def generate(
     boss_fight = inv_row.get("boss_fight") == "yes"
     boss_npcs = inv_row.get("boss_npcs", "")
 
-    # Reward checks (H2, docs/QUEST_SUITE_KIT.md): sheep's REJECTED pass
+    # Reward checks (H2, docs/archive/2026-09/QUEST_SUITE_KIT.md): sheep's REJECTED pass
     # never checked its own reward, so every generated file now snapshots
     # before the FINAL hand-in step and asserts the gain after
     # expect_complete(). Only meaningful when the route actually reaches
@@ -2187,7 +2187,7 @@ def generate(
     # ----------------------------------------------------------- emit Lua
     lines: list[str] = []
     lines.append(f"-- Generated by tools/quest_gate/new_quest.py from Quest Helper's")
-    lines.append(f"-- helpers/quests/{helper_name}/ -- docs/QUEST_SUITE_KIT.md phase 3.")
+    lines.append(f"-- helpers/quests/{helper_name}/ -- docs/archive/2026-09/QUEST_SUITE_KIT.md phase 3.")
     lines.append(f"-- UNREVIEWED: every '-- CHECK' marker below needs a human or a later")
     lines.append(f"-- phase to confirm against a live run before this counts as a passing")
     lines.append(f"-- quest test. Tier (quest_inventory.tsv): {inv_row.get('tier', '?')}.")
@@ -2319,7 +2319,7 @@ def generate(
     )
 
     # The last "step" route entry is the FINAL hand-in step -- reward_before
-    # is snapshotted right ahead of it (H2, docs/QUEST_SUITE_KIT.md). Only
+    # is snapshotted right ahead of it (H2, docs/archive/2026-09/QUEST_SUITE_KIT.md). Only
     # meaningful when the route actually reaches expect_complete()
     # (emit_rewards is already False for a boss_fight quest, which always
     # ends at a t.blocked() stub before or at this point -- see above).
@@ -2343,7 +2343,7 @@ def generate(
     # `::skipboss`, so that is the only part this replaces, and it is
     # replaced AT THE FIGHT STEP ITSELF (the first walked step whose own
     # npc gameval is in the manifest's boss_npcs), not at the end of the
-    # file: docs/QUEST_SUITE_KIT.md phase 3, module banner item 3.
+    # file: docs/archive/2026-09/QUEST_SUITE_KIT.md phase 3, module banner item 3.
     for route_idx, (kind, var) in enumerate(route):
         if fight_stub_emitted:
             # Past the fight -- still emitted, so a human/phase-4 pass sees
@@ -2381,7 +2381,7 @@ def generate(
         # Position BEFORE anything else this step emits -- a talk_to/click
         # against a target the player has not walked to yet is exactly the
         # screen_position/not_visible failure the pilot pass hit at its very
-        # first step (docs/QUEST_SUITE_KIT.md).
+        # first step (docs/archive/2026-09/QUEST_SUITE_KIT.md).
         pos_lines = route_pos.lines_for(var, info)
         if pos_lines:
             goto_count += sum(1 for pl in pos_lines if "t.player.goto_tile" in pl)
@@ -2397,7 +2397,7 @@ def generate(
             lines.append("")
             lines.append(
                 "        -- Reward snapshot before the FINAL hand-in step (H2, "
-                "docs/QUEST_SUITE_KIT.md) -- sheep's"
+                "docs/archive/2026-09/QUEST_SUITE_KIT.md) -- sheep's"
             )
             lines.append(
                 "        -- REJECTED pass never checked its own reward; reward.* below does."
@@ -2440,7 +2440,7 @@ def generate(
             lines.append("")
             lines.append(
                 "        -- Steps below are UNREACHABLE until ::skipboss lands "
-                "(docs/QUEST_SUITE_KIT.md phase 4) -- left commented for that phase to uncomment."
+                "(docs/archive/2026-09/QUEST_SUITE_KIT.md phase 4) -- left commented for that phase to uncomment."
             )
             fight_stub_emitted = True
             blocked_stubs += 1
@@ -2476,7 +2476,7 @@ def generate(
             lines.append("")
             lines.append(
                 "        -- Reward checks -- the quest's actual reward, not just its completion"
-                " (H2, docs/QUEST_SUITE_KIT.md)."
+                " (H2, docs/archive/2026-09/QUEST_SUITE_KIT.md)."
             )
             for skill, xp in exp_rewards:
                 lines.append(

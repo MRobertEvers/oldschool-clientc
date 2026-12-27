@@ -1102,7 +1102,7 @@ GAMES = {
             ("sound", 410, "INFERNO_SOUNDS.md s2/s8"), ("sound", 3528, "INFERNO_SOUNDS.md s2/s8"),
             ("sound", 2294, "INFERNO_SOUNDS.md s7"),
             # a source in the tree names it for the Inferno though no symbol of
-            # ours does: Kronos's Jal-MejJak projectile, docs/BOSS_ASSETS.md:250
+            # ours does: Kronos's Jal-MejJak projectile, docs/archive/2026-07/BOSS_ASSETS.md:250
             ("spotanim", 660, "BOSS_ASSETS.md:250 (Kronos id: healer beam)"),
         ] + [("sound", i, "INFERNO_SOUNDS.md s7 cave block") for i in range(2039, 2047)],
         # the map: the template square whole, and a box around each placement

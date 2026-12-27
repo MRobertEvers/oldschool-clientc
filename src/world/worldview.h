@@ -7,7 +7,7 @@ struct World;
 struct WorldBuilder;
 
 /*
- * Multi-world views for OSRS world entities (sailing) — see docs/SAILING.md §5.
+ * Multi-world views for OSRS world entities (sailing) — see docs/archive/2026-08/SAILING.md §5.
  *
  * A Worldview is one drawable map view: the root scene, or the small stationary
  * rectangle of map a boat's deck lives on (deob class100 + the class61

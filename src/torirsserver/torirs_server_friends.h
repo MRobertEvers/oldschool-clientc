@@ -13,7 +13,7 @@
  * of that machinery exists to survive a multi-process, multi-world 2004
  * deployment, and this server is one process and one world. So what is ported
  * is the reference's **message vocabulary and its rules**, as ordinary
- * in-process calls. See docs/FRIENDS_PRIVATE_CHAT.md §5 for the list of what is
+ * in-process calls. See docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §5 for the list of what is
  * deliberately left behind (the socket, the JSON framing, the thread, the
  * per-world player tables, the nine RELAY_* admin opcodes, the moderation
  * tables and the automated ban).
@@ -46,8 +46,8 @@
  * A restart loses every friend list, every ignore list and every chat mode.
  * There is no `ToriRSServer_FriendsSave`, no `ToriRSServer_FriendsLoad`, and no file
  * format — deliberately, and this paragraph is the loudness that decision was
- * required to come with (docs/FRIENDS_PRIVATE_CHAT.md §6, and
- * docs/osrs230_mockserver.md §3.15, which records what happens when intent is
+ * required to come with (docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §6, and
+ * docs/archive/2026-07/osrs230_mockserver.md §3.15, which records what happens when intent is
  * written down and later read as fact).
  *
  * The reasoning, in short, because a reader who does not know it will "fix"
@@ -134,7 +134,7 @@ enum ToriRSServerChatModePrivate
  * that is not there. That silence is the ported behaviour, so no caller of this
  * module may turn a non-OK result into a message to the player: inventing one
  * would be inventing a behaviour the reference does not have
- * (docs/FRIENDS_PRIVATE_CHAT.md §2.3). The one answer there is is Jagex's own,
+ * (docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §2.3). The one answer there is is Jagex's own,
  * recorded: a friend add of a name that names no player
  * (TORIRSSERVER_SOCIAL_INVALID_NAME) is told "Unable to add friend - unknown
  * player." (handle_social_list). The result exists so the *caller* knows

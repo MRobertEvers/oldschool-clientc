@@ -1,6 +1,6 @@
 -- The quest driver: one Lua coroutine per quest test, resumed from C.
 --
--- Owner: core-scheduler (docs/ARCHITECT.md).  This file is the manifest entry
+-- Owner: core-scheduler (docs/archive/2026-09/ARCHITECT.md).  This file is the manifest entry
 -- and is concatenated LAST, after quest_driver/{core,state,chat,read,pointer,
 -- world,ui}.lua -- it is the only file in the chunk with a top-level return.
 --
@@ -27,7 +27,7 @@ local plugin = {
 -- later. Counting them at on_start is what turns that into one line at boot.
 local PARTS = { "chat", "scroll", "levelup", "player", "var", "inv", "msg",
                 "ui", "npc", "world", "drive", "t",
-                -- the raid seam's parts (docs/RAID_ORCHESTRATOR.md section 4),
+                -- the raid seam's parts (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 4),
                 -- and QD.wave (waves.lua: t.wave.enter / state / await_wave /
                 -- await_clear / pause / resume, waves seam pass 2).
                 "prayer", "raid", "ticklog", "wave" }

@@ -1897,7 +1897,7 @@ App_RunOnce(
     result = app_run_once_body(app, now_ms, input);
     app_world_job_contract_frame(app, result);
     app_rebuild_mark(app, "body_rest");
-    /* The CS2 jit pack's write-behind (docs/CS2_JIT.md 4.1): an ordinary
+    /* The CS2 jit pack's write-behind (docs/archive/2026-11/CS2_JIT.md 4.1): an ordinary
      * background task when a store is due, so the floor below gives it its
      * first slice. Outside the body for the same reason as the floor. */
     app_cs2jit_frame(app);

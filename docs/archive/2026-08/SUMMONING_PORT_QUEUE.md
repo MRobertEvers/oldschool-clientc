@@ -3,17 +3,17 @@
 Agent-loop state for the **2009scape → OSRS-Content** port of **Summoning**, a rev-530 (Jan 2009)
 RS2 skill that OldSchool never had.
 
-**Plan and findings: [`SUMMONING_PORT.md`](../../SUMMONING_PORT.md).** Read it before taking a slice —
+**Plan and findings: [`SUMMONING_PORT.md`](SUMMONING_PORT.md).** Read it before taking a slice —
 especially §1 (the four premise-changing findings) and §11 (facts already confirmed; do not
 re-measure them). The raw agent research is in [`summoning_port/`](../../summoning_port/), and
 [`summoning_port/AGENT_REDTEAM.md`](summoning_port/AGENT_REDTEAM.md) is the tiebreaker whenever the
 design docs disagree.
 
-Parallel to [`SCAPE2009_CONTENT_PORT_QUEUE.md`](../../SCAPE2009_CONTENT_PORT_QUEUE.md) (which no longer
-skip-lists Summoning) and [`SKILLS_CONTENT_PORT_QUEUE.md`](../../SKILLS_CONTENT_PORT_QUEUE.md) (whose
+Parallel to [`SCAPE2009_CONTENT_PORT_QUEUE.md`](SCAPE2009_CONTENT_PORT_QUEUE.md) (which no longer
+skip-lists Summoning) and [`SKILLS_CONTENT_PORT_QUEUE.md`](SKILLS_CONTENT_PORT_QUEUE.md) (whose
 23/23 audit deliberately excludes it).
 
-Each tick ports **one** pending unblocked slice per [`PORTING_GUIDE.md`](../../PORTING_GUIDE.md) §4 and
+Each tick ports **one** pending unblocked slice per [`PORTING_GUIDE.md`](PORTING_GUIDE.md) §4 and
 §4.5. Status: `pending` | `in_progress` | `done` | `blocked`.
 
 ---
@@ -37,7 +37,7 @@ Each tick ports **one** pending unblocked slice per [`PORTING_GUIDE.md`](../../P
    add's extended/update flag and update-mask `0x1` to replace that definition in the same packet
    with a transformed unsigned 16-bit `p2Alt3` / `UShortLEAdd` value. Port the full roster; do not
    tier or budget around the direct initial-definition width. See
-   [`SUMMONING_PORT.md`](../../SUMMONING_PORT.md) §1 F3.
+   [`SUMMONING_PORT.md`](SUMMONING_PORT.md) §1 F3.
 
 ## Non-negotiables
 
@@ -194,7 +194,7 @@ New Server VM opcodes this port adds. Extra band, next free **11022** (`ss_opcod
 | 7f | Completion audit | 7 | **done** | Audit ledger accounts for all 176 review-only pet NPC rows, 175 pet item rows, and every deferred synth source. Clockwork cat and synth 188 are the only admitted closures; all others have explicit withheld/transcode/behaviour reasons. The stage-enforcement audit is 15/0. `test-summoning-phase7f` now rebuilds `ToriRSServer_Pack` before validation, avoiding stale-binary false errors; its full content check is 0 errors (warnings are pre-existing diagnostics). |
 
 Phases 5–7 (breadth, Beast of Burden, polish) are scoped in
-[`SUMMONING_PORT.md`](../../SUMMONING_PORT.md) §9. Phase 5 is complete: the preserved generated
+[`SUMMONING_PORT.md`](SUMMONING_PORT.md) §9. Phase 5 is complete: the preserved generated
 experiment remains review-only and is not accepted merely because its importer dry-run succeeds.
 Phases 6 and 7 are complete. The preserved broad roster remains review-only; future admissions require a new bounded slice and client proof.
 

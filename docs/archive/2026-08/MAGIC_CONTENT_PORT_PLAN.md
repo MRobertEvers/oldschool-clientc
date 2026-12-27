@@ -2,7 +2,7 @@
 
 Agent-loop state for **closing Magic** against the OSRS wiki, with LostCity /
 2009scape / Kronos as era-shaped refs. Parent queue:
-[`SKILLS_CONTENT_PORT_QUEUE.md`](../../SKILLS_CONTENT_PORT_QUEUE.md) rows **#30–36**.
+[`SKILLS_CONTENT_PORT_QUEUE.md`](SKILLS_CONTENT_PORT_QUEUE.md) rows **#30–36**.
 This file owns **ordered Magic-only slices** so a dedicated loop does not wait
 on unrelated Finish-queue rows (cannon, prayer, …).
 

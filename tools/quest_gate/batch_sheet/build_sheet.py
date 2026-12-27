@@ -11,7 +11,7 @@ flag existed). Thumb-sheet quality is unchanged. Lower it when a batch's
 sheets don't fit the artifact size limit (64 MB/version): each full sheet is
 already the bulk of a batch's bytes.
 
-Run book (docs/QUEST_SUITE_KIT.md, phase 5): after every batch,
+Run book (docs/archive/2026-09/QUEST_SUITE_KIT.md, phase 5): after every batch,
   .venv/bin/python tools/quest_gate/batch_sheet/build_sheet.py . build/batch_sheet/<batch> <ids...>
   .venv/bin/python tools/quest_gate/batch_sheet/render_page.py build/batch_sheet/<batch> <batch> "Quest Batch <batch>"
 then publish build/batch_sheet/<batch>/index.html with every *.webp there as

@@ -1,6 +1,6 @@
 # tools/waves_gate
 
-Tools of the waves loop (`docs/WAVES_ORCHESTRATOR.md`): the Inferno, then the
+Tools of the waves loop (`docs/archive/2026-10/WAVES_ORCHESTRATOR.md`): the Inferno, then the
 Fortis Colosseum. The wave tests are quest-driver tests run by the quest gate's
 own scripts; this directory holds the thin layer that points those scripts at
 `test/waves/` instead of `test/quests/`, plus the loop's own checkers. Each file

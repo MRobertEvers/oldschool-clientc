@@ -9,7 +9,7 @@ defect that a real run would not surface cleanly, or would surface as a
 confusing failure three steps downstream of where the actual mistake is:
 
   * a numeric interface/component id, or client op string, where a content
-    symbol belongs (docs/ARCHITECT.md S2: "No numeric interface or component
+    symbol belongs (docs/archive/2026-09/ARCHITECT.md S2: "No numeric interface or component
     ids and no client op strings" -- never in driver C, driver Lua or a
     test). `talk_to(123)` is the example the spec names: it happens to run
     (the driver's own symbol trampolines accept whatever Lua hands them),
@@ -82,7 +82,7 @@ that shape is gone from this tree.
 
 Symbol coverage is deliberately a named, closed list of call sites whose
 first argument (or, for `player.by_symbol`, second) IS a content symbol by
-that verb's own contract (docs/ARCHITECT.md's per-owner verb list) -- not a
+that verb's own contract (docs/archive/2026-09/ARCHITECT.md's per-owner verb list) -- not a
 blanket "every string literal must be a known symbol", which would flag
 skill names, chat text, row labels and shot names, none of which are
 content symbols at all. A quest file that never calls any of these verbs
@@ -971,7 +971,7 @@ def check_step_pass_literal(text):
     return findings
 
 
-# The three words the ledger's verdict column takes (docs/QUEST_SUITE_KIT.md,
+# The three words the ledger's verdict column takes (docs/archive/2026-09/QUEST_SUITE_KIT.md,
 # "Result vocabulary"). A verb's own result word -- "ok", "timeout",
 # "not_found", ... -- is NOT one of them: that belongs to t.expect, which
 # grades it into one of these.

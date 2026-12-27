@@ -4,7 +4,7 @@
  * Why it exists. A raid test is defensible only when the numbers it claims --
  * "Maiden attacks every 10 ticks", "the Xarpus spit resolved against the tile
  * the player stood on the tick before" -- are MEASURED on our server, the same
- * way Blert measures them on the live game (docs/RAID_ORCHESTRATOR.md sections
+ * way Blert measures them on the live game (docs/archive/2026-10/RAID_ORCHESTRATOR.md sections
  * 2, 4 and 6). The client cannot measure them: it sees animations a frame late
  * and has no idea which tick the server resolved a hit on. So the server
  * writes down what it did, on the tick it did it, and the quest driver reads

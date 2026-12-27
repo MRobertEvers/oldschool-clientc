@@ -23,7 +23,7 @@ struct RSCache_ServerPack;
  *     writing either as a whole varp silently destroys the other. Resolving
  *     them through the cache means the ranges cannot drift from the client's.
  *
- * See docs/torirs_server_bank.md.
+ * See docs/archive/2026-07/torirs_server_bank.md.
  */
 
 #include <stdint.h>
@@ -50,7 +50,7 @@ enum
      *  cache to ask, and NOT a ceiling — it was applied as an upper clamp
      *  until 2026-08-02, which silently cost every bank 190 slots. The
      *  allocation is a calloc; there is nothing for a ceiling to protect.
-     *  See docs/torirs_server_containers.md §5. */
+     *  See docs/archive/2026-08/torirs_server_containers.md §5. */
     TORIRSSERVER_BANK_SLOTS = 1220,
     /** Highest tab number (1..9). Each tab's size is a varbit the `bank_tabs`
      *  enum names; a tab the enum does not list has size 0. */

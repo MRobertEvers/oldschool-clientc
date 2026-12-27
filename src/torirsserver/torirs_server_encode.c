@@ -173,7 +173,7 @@ enum
     OP_AMBIENTSOUND_START = PKT_NAME_AMBIENTSOUND_START,
     OP_AMBIENTSOUND_STOP = PKT_NAME_AMBIENTSOUND_STOP,
     OP_TRIGGER_ONDIALOGABORT = PKT_NAME_TRIGGER_ONDIALOGABORT,
-    /* Sailing (docs/SAILING_PLAN.md S2). Revision 230 has no such packets at
+    /* Sailing (docs/archive/2026-08/SAILING_PLAN.md S2). Revision 230 has no such packets at
      * all, so `ToriRSServer_WireOpcode` answers -1 there and the send is
      * dropped — the refusal the wire convention wants. */
     OP_REBUILD_WORLDENTITY = PKT_NAME_REBUILD_WORLDENTITY,
@@ -2017,7 +2017,7 @@ ToriRSServer_SendWorldEntityInfo(struct ToriRSServerPlayer* player)
 
     /*
      * The deck maps, each inside a SET_ACTIVE_WORLD sandwich addressed to its
-     * own view (docs/SAILING_PLAN.md S2.3). After the info packet, never
+     * own view (docs/archive/2026-08/SAILING_PLAN.md S2.3). After the info packet, never
      * before it: the client asserts that the id names a live view, and the
      * spawn above is what makes it live.
      *
@@ -5209,7 +5209,7 @@ put_appearance(
      * pack (app.c: app_overlay_build_player_headicons plots every set bit,
      * stacked upward), which is the older shape. The mask is what goes on the
      * wire because the client is the only consumer; see
-     * docs/torirs_server_player_systems.md §4.
+     * docs/archive/2026-07/torirs_server_player_systems.md §4.
      *
      * Eight icons is all this shape can carry, so a caller holding a bit above
      * 7 loses it here. The only content that does is Ancient Curses
@@ -6332,7 +6332,7 @@ player_in_view(
     if( !other->world )
         return 0;
     /*
-     * Observation coordinates, not feet (docs/SAILING_PLAN.md S2.4). For
+     * Observation coordinates, not feet (docs/archive/2026-08/SAILING_PLAN.md S2.4). For
      * everyone not on a vessel deck `obs_*` IS x/z/level, so a world with no
      * vessels asks exactly the question this function always asked; for a deck
      * player it is their tile projected back into root-world coordinates,
@@ -7207,7 +7207,7 @@ ToriRSServer_SendPlayerInfo(struct ToriRSServerPlayer* player)
     nearby_count = ToriRSServer_PlayerzonemapPlayers(player, TORIRSSERVER_PLAYER_VIEW_TILES, nearby,
                                         TORIRSSERVER_PLAYER_MAX);
     /*
-     * Cross-world candidates (docs/SAILING_PLAN.md S2.4).
+     * Cross-world candidates (docs/archive/2026-08/SAILING_PLAN.md S2.4).
      *
      * The zonemap is keyed on where a player's FEET are, and a deck player's
      * feet are hundreds of squares away in the map-instance pool — so the
@@ -9312,7 +9312,7 @@ npc_info_encode(struct ToriRSServerPlayer* player)
 
             /*
              * `obs_jumped` joins `tele` here, and for the identical reason
-             * (docs/sailing_coverage.csv SAIL-50).
+             * (docs/archive/2026-08/sailing_coverage.csv SAIL-50).
              *
              * This section can only say STEP. A deck npc whose hull sailed or
              * turned has moved in root coordinates without taking one, so

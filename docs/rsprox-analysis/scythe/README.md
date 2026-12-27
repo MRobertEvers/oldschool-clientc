@@ -80,7 +80,7 @@ Every grid, including the swings that were set aside, is in [rsprox_scythe.out](
 
 - **The 2×2 exception.** It holds across 134 swings on three npc types in four sessions, one of them outside any instance (Slayer Tower). Projectiles aimed at a 2×2 land on sw+1, like `size / 2`, so the sweep does not use the projectile's centre. No mechanism explains it yet. The rule states it as measured.
 - **6×6 below the centre row.** No swing was recorded from rows 0–2 of a 6×6, so its north side rests on the 4×4 pattern.
-- **The ornaments' colours.** Every sweep the recording player made is red (the plain scythe). Other raiders sent dark red (1891–1894) and blue (1895–1898) sweeps, but the transcript's appearance blocks do not list equipment, so those colours can't be tied to the sanguine and holy scythes from this data. The mapping in the script still rests on the cache-id evidence in `docs/scythe_animation/README.md`.
+- **The ornaments' colours.** Every sweep the recording player made is red (the plain scythe). Other raiders sent dark red (1891–1894) and blue (1895–1898) sweeps, but the transcript's appearance blocks do not list equipment, so those colours can't be tied to the sanguine and holy scythes from this data. The mapping in the script still rests on the cache-id evidence in `docs/archive/2026-08/scythe_animation/README.md`.
 - **Attack speed.** Every recording is a Leagues V or Grid Master world. Consecutive swings are mostly 4 and 2 ticks apart, which are relic speeds, not the scythe's 5. Nothing here measures the base speed.
 
 ## Sources

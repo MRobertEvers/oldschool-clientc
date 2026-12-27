@@ -7,7 +7,7 @@ port_names_diff — the npc / loc / seq / spotanim name map for the LostCity por
     tools/port_names_diff.py --propose     # what the evidence rules would say
     tools/port_names_diff.py --write-map   # regenerate, preserving human columns
 
-docs/LOSTCITY_PORT_TRIAGE.md §9 step 3e. The reference's authored content names
+docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §9 step 3e. The reference's authored content names
 npc, loc, seq and spotanim records that this tree has no spelling for. Every one
 of those is a compile error the moment the script naming it is ported, which is
 the *good* case — bar 1 says an unresolved name must fail loudly, and the list is

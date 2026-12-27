@@ -1,7 +1,7 @@
 # Chambers of Xeric — per-room orchestrator brief
 
 One agent owns **one room**. Parallel agents must not edit each other's files.
-This is the CoX instance of [`docs/RAID_ORCHESTRATOR.md`](../../../../RAID_ORCHESTRATOR.md)
+This is the CoX instance of [`docs/archive/2026-10/RAID_ORCHESTRATOR.md`](../../RAID_ORCHESTRATOR.md)
 section 3 (spec) + section 6 (room test with tick ledger), proved through the
 AutomationRunner (`./launch run osrs239-scripts` / `tools/raid_gate/run.py`).
 

@@ -2,7 +2,7 @@
 """Regression gate for per-version drop tables and the death_drop statement.
 
 Two bugs this pins, both of which shipped and neither of which any existing
-check could see (docs/NPC_WIKI_DROPTABLES_PLAN.md section 9):
+check could see (docs/archive/2026-08/NPC_WIKI_DROPTABLES_PLAN.md section 9):
 
   1. `write_group` emitted `results[0]`'s table under one label and pointed
      every `[ai_queue3]` on the page at it, so 48 npcs across 11 groups were

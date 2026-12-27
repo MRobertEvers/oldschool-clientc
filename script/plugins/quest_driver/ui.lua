@@ -1,5 +1,5 @@
 -- quest-driver / ui: panels, tabs, npc and loc queries, keys and shots.
--- Owner: verbs-ui (docs/ARCHITECT.md).
+-- Owner: verbs-ui (docs/archive/2026-09/ARCHITECT.md).
 --
 -- Mount liveness is api.drive.group_present (UITree_GroupPresent): never
 -- interface_parents, which is CS2-only, and never modal_host_uid, which is
@@ -2747,7 +2747,7 @@ end
 
 -- npc.state / npc.await_anim ------------------------------------------------
 --
--- SEAM client_npc_state_and_tile_hazards (raid seam1, docs/RAID_ORCHESTRATOR.md
+-- SEAM client_npc_state_and_tile_hazards (raid seam1, docs/archive/2026-10/RAID_ORCHESTRATOR.md
 -- section 4 row `npc.state`): a raid tactic reacts to what the boss is DOING,
 -- and before this the pool row carried a tile, a health ratio and a hitsplat
 -- and nothing else.  The row now also carries (struct DriveNpcRow):

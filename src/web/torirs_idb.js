@@ -131,7 +131,7 @@
   /*
    * DERIVED RECORDS: what the client computed from a cache and keeps so a
    * later run can skip the work (asyncio.h TORIRS_IOK_DERIVED_*; today the
-   * CS2 jit pack, docs/CS2_JIT.md 4.6).
+   * CS2 jit pack, docs/archive/2026-11/CS2_JIT.md 4.6).
    *
    * In a database of their OWN, "<database name>-derived", not a fourth store
    * in this one. A new store means a version upgrade, and an upgrade waits

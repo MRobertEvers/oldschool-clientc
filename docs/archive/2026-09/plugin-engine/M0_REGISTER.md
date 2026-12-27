@@ -179,7 +179,7 @@ cache distinctions. Unselected preprocessor branches still need final review.
 
 ## Consumer checklist
 
-[`m0-consumers.json`](../../../plugin-engine/m0-consumers.json) records every discovered consumer,
+[`m0-consumers.json`](m0-consumers.json) records every discovered consumer,
 plugin definition, widget request and packet dispatcher case. Current discovery
 finds all 13 C products, Lua runtime, six product scripts, ten probes/demos and
 23 C test plugin definitions. It also includes disabled manifests, Lua metadata,

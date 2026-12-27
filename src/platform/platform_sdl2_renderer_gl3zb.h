@@ -136,7 +136,7 @@ GL3ZB_ResetFrame(struct ToriPlatformSDL2_Renderer_GL3* renderer);
  * buffer cleared to 0 and tested GL_GREATER, two-pass players and opcode-147
  * npcs, and the translucent pass in arrival order, writing depth. A parallel
  * camera has no depth in w; it runs the plain pass's mapping and test.
- * docs/toridraw_rszbuffer.md.
+ * docs/archive/2026-10/toridraw_rszbuffer.md.
  */
 
 /** BEGIN_3D: the pass's camera, its depth clear and its depth key. */

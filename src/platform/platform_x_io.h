@@ -110,7 +110,7 @@ PlatformX_IO_Free(struct PlatformX_IO* px);
 
 /**
  * What the executor did with derived records this session: the IO half of
- * the CS2 jit cache's cost (docs/CS2_JIT.md section 5). Counted always; the
+ * the CS2 jit cache's cost (docs/archive/2026-11/CS2_JIT.md section 5). Counted always; the
  * nanoseconds are two clock reads per derived item, and there are a handful
  * of those per session.
  */

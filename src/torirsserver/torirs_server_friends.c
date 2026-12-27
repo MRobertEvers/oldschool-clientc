@@ -250,7 +250,7 @@ caps_resolve(void)
         fprintf(stderr,
                 "torirsserver: %d friend/ignore cap(s) are not in any .constant — "
                 "the lists are limited only by this server's array sizes. "
-                "Content owns these: see docs/FRIENDS_PRIVATE_CHAT.md §2.3.\n",
+                "Content owns these: see docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §2.3.\n",
                 missing);
 }
 
@@ -336,7 +336,7 @@ ToriRSServer_FriendsLogin(
         announced = 1;
         fprintf(stderr,
                 "torirsserver: friend and ignore lists are in-memory only; a restart "
-                "loses them (docs/FRIENDS_PRIVATE_CHAT.md §6)\n");
+                "loses them (docs/archive/2026-08/FRIENDS_PRIVATE_CHAT.md §6)\n");
     }
     return 1;
 }

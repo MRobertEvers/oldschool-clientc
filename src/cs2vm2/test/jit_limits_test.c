@@ -1,6 +1,6 @@
 /*
  * test-cs2-jit-limits: the edges where a fused group must NOT run as a
- * group (docs/CS2_JIT.md 2.3, section 6): the int stack filled to just
+ * group (docs/archive/2026-11/CS2_JIT.md 2.3, section 6): the int stack filled to just
  * under, at and over what each shape needs; a full string stack for CSTR;
  * the cycle limit landing on every instruction inside a group; locals at
  * and around the declared count and CS2VM_MAX_LOCALS; a frame reused by a

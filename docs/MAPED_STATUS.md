@@ -1,6 +1,6 @@
 # ToriRSEd status (branch v3-maped, after phase 5)
 
-The design is `docs/MAPED_DESIGN.html`; `docs/MAPED_IMPLEMENTATION.md` is the
+The design is `docs/MAPED_DESIGN.html`; `docs/archive/2026-10/MAPED_IMPLEMENTATION.md` is the
 finished per-phase ownership brief of phases 0-4, kept as a record. This page
 says what is built against each design section, what is not, every open issue
 the phases left (with the file and line to start from), and how to run the
@@ -2001,7 +2001,7 @@ Open:
 
 The skin and the fonts baked at 1x, 2x and 3x, reproducibly (design section 2
 "R1 in full", section 16 step 6.0b). The whole of it is in
-docs/CHROME_SCALE.md; which tier the native draw path picks at which scale is
+docs/archive/2026-11/CHROME_SCALE.md; which tier the native draw path picks at which scale is
 the scale-core slice's.
 
 - **One class table** (src/engine/torirs_chrome_skin_class.h, read by the C and
@@ -2026,7 +2026,7 @@ the scale-core slice's.
   uitree_scene_bridge.c now picks its fonts through. **tools/chrome_font_tiers.py**
   checks every 2x and 3x font tier is the 1x masks multiplied and writes the
   hand-tuning queue (glyphs whose scale2x / scale3x form differs, 1-pixel
-  counters first: p12's a, e, s are there) into docs/CHROME_SCALE.md. No glyph
+  counters first: p12's a, e, s are there) into docs/archive/2026-11/CHROME_SCALE.md. No glyph
   is hand-drawn.
 - **make -C src chrome-skin** now runs both tools with --check and
   test-chrome-skin-tiers, needs no cache, and fails on a stale tier, PNG or
@@ -2335,8 +2335,8 @@ scale selection with the View rows, Dock and panel-only windows
 (scale-controls), the gesture frames and their producers (gesture-frames),
 and the gesture consumers. The parts above ("6.0b, part 2", "6.0b, part 3",
 "6.1, the consumers") are the slices' own notes; this section is what the
-merged tree is. The design is in [docs/CHROME_SCALE.md](CHROME_SCALE.md) (the
-scale, the tiers, the bake) and [docs/GESTURES.md](GESTURES.md) (the frames,
+merged tree is. The design is in [docs/archive/2026-11/CHROME_SCALE.md](archive/2026-11/CHROME_SCALE.md) (the
+scale, the tiers, the bake) and [docs/archive/2026-11/GESTURES.md](archive/2026-11/GESTURES.md) (the frames,
 the producers per platform, how the editor consumes them).
 
 What landed:
@@ -2571,7 +2571,7 @@ is a developer's override and is not floored, and a lane with no
 `TORIRSMAPED_STATE_DOCK_PANEL` carries the popped window's panel scroll
 (logical px) and its first list's first row, and `ui_dock_heard` applies
 them; a two-value dock from an older build moves nothing. (19)
-docs/CHROME_SCALE.md says the GLYPH tiers are derived (scale2x / scale3x of
+docs/archive/2026-11/CHROME_SCALE.md says the GLYPH tiers are derived (scale2x / scale3x of
 a two-ink quantisation, no outline, nothing hand-drawn) and lists the check
 and radio marks among the slots that flatten. It also documents the page
 zoom, the zoom-aware tier and `.tpc-dpr-fractional`. (20)
@@ -2610,7 +2610,7 @@ touchscreen pinch on hardware.
 ### Vector face (for the integrator)
 
 Text between the bitmap tiers is a synthesized vector face now, not the 1x
-cells scaled (docs/CHROME_SCALE.md, "The vector face"). The judges' winner,
+cells scaled (docs/archive/2026-11/CHROME_SCALE.md, "The vector face"). The judges' winner,
 depixelize, ships as `tools/chrome_font_vector.py`, with two of their defect
 notes fixed in it before the bake: Menu's x (an hourglass: now two crossing
 strokes with V notches) and Menu's / (bowed into an S: every staircase of two
@@ -3716,7 +3716,7 @@ Small 98 stems, Body 110, Menu 108), and
 `ToriRSChromeGlyphs_RasteriseVector` warps each glyph's flattened outline in
 x so every stem's left edge is a whole device pixel and its width
 max(1, round(q / 4 x width)), linear between the stems, ending at the
-advance (docs/CHROME_SCALE.md, "The vector face", horizontal hinting). The stem-darkening
+advance (docs/archive/2026-11/CHROME_SCALE.md, "The vector face", horizontal hinting). The stem-darkening
 gamma (1/1.45) became a light one (1/1.2) for the bowls and diagonals.
 Tests: test-chrome-widgets (1099) reads every stem of every Small, Body and
 Menu glyph at q 5, 6, 7, 9, 10, 11 back from the atlas -- its columns 255
@@ -4072,7 +4072,7 @@ What landed:
 - **Runtime map instance** (design: "when the lane's server reports the
   capability (FACT_HELLO bit)"). The server side exists: `ss_opcode.h`
   11009..11014, `map_instance_alloc/setchunk/build/coord/free/find`, reached
-  from content (docs/map_instances.md; `[debugproc,mapinstance]`). What does
+  from content (docs/archive/2026-08/map_instances.md; `[debugproc,mapinstance]`). What does
   not exist is the report: the live link's CTL_FACT_HELLO carries no
   capability word, so the editor server cannot learn it of the game server
   it attaches to. `TORIRSMAPED_CAP_MAP_INSTANCE` (256) is defined and set by
@@ -4189,7 +4189,7 @@ What landed:
   `Editor_EncounterNpcNames`.
 - **The stats ledger codec** (src/editor/editor_npcstats.{h,c}; history: the
   ledgers were deleted 2026-12-17 and Apply stats writes only the record):
-  `npc_stats/<shard>/<gameval>.stats` as docs/NPC_WIKI_STATS_PLAN.md section 4
+  `npc_stats/<shard>/<gameval>.stats` as docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md section 4
   and tools/gen_npc_stats.py (read_ledger, shard_of, write_ledger) define it,
   TEXT key `stats:<shard>/<gameval>` (`Editor_DocKeyValid` checks the shard
   is the name's; `Editor_HostDocPath` maps it). Parse -> emit byte-identical;
@@ -4236,7 +4236,7 @@ What landed:
   builder on the npc and adds the template as its `[ai_opplayer2]` trigger's
   RAW steps (server/scripts/edited/<npc>/scripts/<npc>.rs2, the builder's own
   file, written by its own commit). Drops tab: READ-ONLY rows -- the tree has
-  no drop-table document (docs/NPC_DROPTABLES_TODO.md: drops are the npc's
+  no drop-table document (docs/archive/2026-08/NPC_DROPTABLES_TODO.md: drops are the npc's
   `[ai_queue3,<npc>]` RuneScript); `Editor_DropsRead` reads the shape
   tools/wiki_droptable.py writes (Always lines, one `random(<den>)` and its
   cumulative `if ($dropint < k)` walk, the guarded `npc_param(death_drop)`),
@@ -6705,7 +6705,7 @@ levels 1 and 2 under the castle roof, drawn as markers over it.
 
 ## The NPC editor (2026-11-09)
 
-docs/NPC_EDITOR_DESIGN.md, built from its defect catalogue (D1-D14) and
+docs/archive/2026-11/NPC_EDITOR_DESIGN.md, built from its defect catalogue (D1-D14) and
 phases 1 and 2. The three builder windows (NPC builder, NPC outline,
 Dialogue) are one tabbed, dockable panel, module `npcbuilder`, titled
 "NPC editor", docked after Spawns in every workspace column
@@ -6794,7 +6794,7 @@ none of which a posed frame shows. What was done about them:
   it on a flat square that has nothing to see) and a Height hint; a record
   made by Copy to new that the client cannot draw yet is refused with the
   reason ("is new: RUN builds it, then it can be placed").
-- **The look** (docs/CHROME_SCALE.md "The UI faces"). Vendored faces under
+- **The look** (docs/archive/2026-11/CHROME_SCALE.md "The UI faces"). Vendored faces under
   `src/engine/fonts/vendor/` with their licences: Inter 4.1 (Regular,
   SemiBold), JetBrains Mono 2.304 and a 58-glyph subset of Lucide as
   `ToriRSIcons.ttf` (`tools/chrome_ui_fonts_vendor.py`,

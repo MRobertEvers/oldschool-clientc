@@ -1,4 +1,4 @@
-> **SUPERSEDED — read `docs/scythe_animation/README.md` instead.**
+> **SUPERSEDED — read `docs/archive/2026-08/scythe_animation/README.md` instead.**
 >
 > This page diagnosed the scythe's arc while it was played as a **player-
 > attached** graphic (`spotanim_pl`), and its recommendation — attach

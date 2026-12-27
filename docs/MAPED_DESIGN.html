@@ -538,7 +538,7 @@ giantspider1        3200  3238 0
 <p>The loader change is small: a leading <code>-</code> records a suppression keyed on (name, x, z, level), applied after every file is merged. The generator leaves the edited tree alone (it writes only its own directory). The editor shows a suppressed generated spawn as a greyed ghost with "restore".</p>
 
 <h3>Other placeable things</h3>
-<p>Map links (<code>docs/MAPLINKS.md</code>), music and ambient sound areas (<code>docs/audio/music_areas.tsv</code>), and zone trigger areas are authored text too. They are documents of the CFG kind with a tile or area geometry, drawn as overlays in the view, placed with the rectangle tool. They are in scope for the document model and out of scope for the first milestone.</p>
+<p>Map links (<code>docs/archive/2026-08/MAPLINKS.md</code>), music and ambient sound areas (<code>docs/audio/music_areas.tsv</code>), and zone trigger areas are authored text too. They are documents of the CFG kind with a tile or area geometry, drawn as overlays in the view, placed with the rectangle tool. They are in scope for the document model and out of scope for the first milestone.</p>
 
 <!-- ============================================================ -->
 <h2 id="locbuilder"><span class="num">11</span>Loc interaction builder (R10)</h2>
@@ -621,7 +621,7 @@ giantspider1        3200  3238 0
 
 <h3>CS2 runner</h3>
 <ul>
-  <li><strong>Run:</strong> pick a script, fill its arguments (ints, strings, component ids by picker), run against the mounted interface with <code>CreateTask_CS2RunMixed</code>. The VM drains to a fixed point before the tree is shown, as <code>docs/CS2_EXECUTION.md</code> requires.</li>
+  <li><strong>Run:</strong> pick a script, fill its arguments (ints, strings, component ids by picker), run against the mounted interface with <code>CreateTask_CS2RunMixed</code>. The VM drains to a fixed point before the tree is shown, as <code>docs/archive/2026-08/CS2_EXECUTION.md</code> requires.</li>
   <li><strong>Trace:</strong> the <code>TORIRS_CS2_TRACE</code> op trace goes to an output panel with the script, opcode and stack depth per line; a failure names the opcode the way the VM already logs it.</li>
   <li><strong>Watch:</strong> varc, varp and varbit values read live from <code>VarCManager</code> and <code>VarPManager</code>, with set controls, so a script's inputs can be staged.</li>
   <li><strong>Edit:</strong> a <code>.cs2</code> source in the <code>CODE</code> widget; <strong>Compile</strong> runs <code>3rd/rscache/tools/cs2 compile</code> on the file and reports every declined spelling, so nothing becomes a silent <code>.cs2b</code>. A compiled script can be hot-swapped into the client's script cache for the session (the mirror's own VM), which is enough to iterate without a cache pack; the pack happens on RUN.</li>
@@ -731,6 +731,6 @@ sequenceDiagram
   <li><strong>Mutation checks.</strong> Every check above that edits source to prove a test fails runs in a throwaway worktree, never in the shared tree (CLAUDE.md).</li>
 </ul>
 
-<p class="small">Survey sources: <code>src/editor/*.h</code>, <code>src/torirsmaped/torirs_maped.h</code>, <code>docs/archive/2026-08/MAP_EDITOR_PLAN.md</code>, <code>docs/chrome_executors.md</code>, <code>docs/serverpack.md</code>, <code>docs/WEB_SERVERS.md</code>, <code>docs/JS5_INCREMENTAL_CACHE.md</code>, <code>docs/CONTENT_PACK_PLAN.md</code>, <code>docs/archive/2026-08/PACK_ENTITY_SPLIT_PLAN.md</code>, <code>OSRS-Content/README.md</code>, <code>src/ui/uitree_debug_overlay.h</code>, <code>src/engine/torirs_chrome_skin_baked.h</code>, <code>src/world/world.h</code>, <code>src/engine/world_builder/</code>, <code>src/torirsserver/torirs_server_scripts.c</code>, <code>src/platform/platform_window.h</code>, <code>src/web/torirs_channel.js</code>, <code>src/cs2vm2/</code>, <code>src/varp/varp_manager.h</code>.</p>
+<p class="small">Survey sources: <code>src/editor/*.h</code>, <code>src/torirsmaped/torirs_maped.h</code>, <code>docs/archive/2026-08/MAP_EDITOR_PLAN.md</code>, <code>docs/archive/2026-08/chrome_executors.md</code>, <code>docs/serverpack.md</code>, <code>docs/WEB_SERVERS.md</code>, <code>docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md</code>, <code>docs/archive/2026-07/CONTENT_PACK_PLAN.md</code>, <code>docs/archive/2026-08/PACK_ENTITY_SPLIT_PLAN.md</code>, <code>OSRS-Content/README.md</code>, <code>src/ui/uitree_debug_overlay.h</code>, <code>src/engine/torirs_chrome_skin_baked.h</code>, <code>src/world/world.h</code>, <code>src/engine/world_builder/</code>, <code>src/torirsserver/torirs_server_scripts.c</code>, <code>src/platform/platform_window.h</code>, <code>src/web/torirs_channel.js</code>, <code>src/cs2vm2/</code>, <code>src/varp/varp_manager.h</code>.</p>
 </main>
 </div>

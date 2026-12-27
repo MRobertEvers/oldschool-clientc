@@ -4,7 +4,7 @@ One file per raid room (or per whole-raid relay): `test/raids/<raid>_<room>.lua`
 returning a table. The shape is a quest test's exactly -- `{ id, fixture,
 setup = {cheats}, run = function(t) ... end }` or a relay's `legs = {...}`
 (`test/quests/README.md`, `docs/QUEST_AUTHORING.md`) -- because a room test IS
-a quest-driver test with a tick ledger (`docs/RAID_ORCHESTRATOR.md` section 6).
+a quest-driver test with a tick ledger (`docs/archive/2026-10/RAID_ORCHESTRATOR.md` section 6).
 The verbs are the driver's (`tools/quest_gate/verb_list.py`); the raid verbs
 are `t.prayer.*`, `t.raid.*`, `t.ticklog.*` (`docs/minigames/raid_loop/`).
 

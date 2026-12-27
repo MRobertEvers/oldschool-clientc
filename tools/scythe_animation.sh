@@ -15,7 +15,7 @@
 #   tools/scythe_animation.sh sang  96 20 darkred   # the sanguine scythe
 #
 # Arguments, all positional and all required:
-#   <name>     subdirectory under docs/scythe_animation/
+#   <name>     subdirectory under build/scythe_animation/
 #   <height>   spotanim_map's third argument
 #   <delay>    spotanim_map's fourth argument, in client cycles
 #   <family>   `red` (478/506/1172/1231, the plain scythe's), `darkred`
@@ -24,7 +24,7 @@
 #              record's own recolour is the whole difference
 #
 # To measure the OLD player-attached arrangement for comparison, call ev_swing
-# directly without --tile; see docs/scythe_animation/README.md.
+# directly without --tile; see docs/archive/2026-08/scythe_animation/README.md.
 #
 # The eight facings are the four cardinals plus the four diagonals. The
 # diagonals are the interesting half: a player fighting anything bigger than
@@ -56,7 +56,7 @@ case $family in
     *) echo "family must be red, darkred or blue" >&2; exit 2 ;;
 esac
 
-out=docs/scythe_animation/$name
+out=build/scythe_animation/$name
 mkdir -p "$out"
 rm -f "$out"/*.bmp "$out"/*.csv "$out"/*.txt
 

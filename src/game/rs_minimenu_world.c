@@ -59,7 +59,7 @@ combat_colour_code(int viewer, int other)
  * a lookup so RS_Minimenu_CrossModeForAction (an exact-id switch) still matches
  * and the interact cross appears for ops in slots 1..4 (bug: NPC attack/talk
  * often lands on a non-zero slot → no red cross). */
-/* Exported in rs_minimenu_world.h (verbs-pointer, docs/ARCHITECT.md): the
+/* Exported in rs_minimenu_world.h (verbs-pointer, docs/archive/2026-09/ARCHITECT.md): the
  * quest driver's DrivePointer_ActionForSlot needs this exact table. */
 int
 opnpc_action_for_slot(int slot)

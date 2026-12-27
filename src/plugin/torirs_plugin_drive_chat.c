@@ -1,7 +1,7 @@
 /*
  * quest-driver: the dialogue seam: resume arming, pause-pending, modal close, meslayer mode.
  *
- * Owner: verbs-chat (docs/ARCHITECT.md). Nobody else defines a function in this
+ * Owner: verbs-chat (docs/archive/2026-09/ARCHITECT.md). Nobody else defines a function in this
  * file, and this file defines no function declared under another owner's
  * block in src/plugin/torirs_plugin_drive.h.
  *

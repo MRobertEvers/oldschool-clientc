@@ -15,7 +15,7 @@ the authority for names and for what is *expressible* at this revision;
 shape wherever it has one — and for half the slices below it does not.
 
 Queue items this closes: **#37–#40, #42** in
-[`SKILLS_CONTENT_PORT_QUEUE.md`](../../SKILLS_CONTENT_PORT_QUEUE.md). #41 (Guardians
+[`SKILLS_CONTENT_PORT_QUEUE.md`](SKILLS_CONTENT_PORT_QUEUE.md). #41 (Guardians
 of the Rift) is a minigame, not a skill slice, and is scoped out at §8.
 
 ---

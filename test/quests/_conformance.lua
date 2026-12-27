@@ -26,7 +26,7 @@
 -- row at a time) and tools/quest_gate/conformance.py reports every verb after
 -- it as "abort" rather than silently scoring them.
 --
--- Rules this file keeps (docs/ARCHITECT.md S2, test/quests/README.md):
+-- Rules this file keeps (docs/archive/2026-09/ARCHITECT.md S2, test/quests/README.md):
 --   * no numeric interface or component id, and no client op string: every
 --     target is a content symbol, every option is an op NUMBER;
 --   * no lane name anywhere;
@@ -172,7 +172,7 @@ local NOTE_PROBE = "CONFORMANCE_NOTE_PROBE"
 -- ToriRSServer_RunDebugprocForTest, so an engine-ladder cheat (::give,
 -- ::spawn, ::setlevel) answered no_row and did nothing, and using one here
 -- would have scored a t.cheat defect against whichever verb went without its
--- subject. Phase 1 (docs/QUEST_SUITE_KIT.md; commit "one cheat path for the
+-- subject. Phase 1 (docs/archive/2026-09/QUEST_SUITE_KIT.md; commit "one cheat path for the
 -- test client") closed that: DriveCore_Cheat now calls
 -- ToriRSServer_RunCheatForTest, which tries content FIRST and then the
 -- engine ladder, exactly as handle_cheat does for a logged-in player. So
@@ -3945,7 +3945,7 @@ return {
         -- and the last stage below puts the inventory tab back anyway).
         -- Three verbs: prayer.set, prayer.read, prayer.points (verb count +3,
         -- no seam row).  Raid seam 1, prayer_set_read
-        -- (docs/RAID_ORCHESTRATOR.md section 4 row 1); proved on a Lumbridge
+        -- (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 4 row 1); proved on a Lumbridge
         -- goblin in build/quest_gate/pr_seam_b (17/17).
         --
         -- ---------------------------------------------- the prayer verbs

@@ -1,5 +1,5 @@
 -- quest-driver / state: var, inv, skill and message reads.
--- Owner: core-state (docs/ARCHITECT.md).
+-- Owner: core-state (docs/archive/2026-09/ARCHITECT.md).
 --
 -- No revconfig role belongs in this file.  Every name here is a server
 -- content symbol resolved through api.drive.symbol, and every value is either

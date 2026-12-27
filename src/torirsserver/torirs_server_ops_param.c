@@ -85,7 +85,7 @@ ToriRSServer_PushTypedParam(
         }
         /* `defaultstr=` (311 declared) is still read by nothing, so an absent
          * string param reports "" where the reference reports the declared
-         * string — docs/osrs230_mockserver.md records the gap. */
+         * string — docs/archive/2026-07/osrs230_mockserver.md records the gap. */
         SSVM_PushStr(state, present ? sval : "");
         return;
     }

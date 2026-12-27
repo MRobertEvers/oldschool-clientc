@@ -156,7 +156,7 @@ int ContentTest_DrawRequested(struct App* app)
     { g_content_test.observe_drawn = 1; return 1; }
     {
         int forced = (g_content_test.active && (g_content_test.capture_path[0] || g_content_test.click_phase >= 0 || g_content_test.hover_requested)) || g_content_test.running;
-        /* Quest mode (docs/QUEST_DRIVER_REMAINING.md B0): PluginDrive_
+        /* Quest mode (docs/archive/2026-09/QUEST_DRIVER_REMAINING.md B0): PluginDrive_
          * QuestScriptPath() runs entirely below the `if( !active )` mailbox
          * block above (ContentTest_Begin returns before it), so `active` and
          * `running` are unconditionally 0 for the whole run and `forced`
@@ -694,7 +694,7 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
     if( PluginDrive_QuestScriptPath() )
     {
         /*
-         * Quest-script mode (docs/QUEST_DRIVER_PLAN.md 5.1 / ARCHITECT.md A1):
+         * Quest-script mode (docs/archive/2026-09/QUEST_DRIVER_PLAN.md 5.1 / ARCHITECT.md A1):
          * no mailbox. TORIRS_QUEST_SCRIPT drives itself through api.drive's
          * scheduler (torirs_plugin_drive.c), polled from the driver plugin's
          * own on_frame_start -- there is no `request` file to read and no

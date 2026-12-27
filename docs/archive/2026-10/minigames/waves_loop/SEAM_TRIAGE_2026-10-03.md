@@ -6,7 +6,7 @@ tick log, the gates need the conformance rows), so the port is done by one agent
 order and proved as a whole. Seam pass 2 adds what waves need beyond the raid loop's
 verbs and measures the four engine findings; it is not in this file.
 
-`docs/WAVES_ORCHESTRATOR.md` section 5 lists thirteen driver rows. The raid loop built
+`docs/archive/2026-10/WAVES_ORCHESTRATOR.md` section 5 lists thirteen driver rows. The raid loop built
 the first seven on `origin/matthew-mbp-m4-raid-b1`. Section 2 allows one verbatim copy
 of them: in place for driver and engine files, under our own name for tools, each copy
 recorded in `docs/minigames/waves_loop/FORKED_FROM.md` with the raid commit. Nothing
@@ -113,6 +113,6 @@ offered). Method, in this order:
    runs the make targets.
 
 Evidence. `git diff --stat 80b58e323 94f55b306 -- script/plugins src tools/quest_gate`
-(35 files, 4,794 insertions); `docs/WAVES_ORCHESTRATOR.md` section 5's table, rows 1 to
+(35 files, 4,794 insertions); `docs/archive/2026-10/WAVES_ORCHESTRATOR.md` section 5's table, rows 1 to
 7; on `v3`, `grep -n "prayer\|ticklog\|step_tick" tools/quest_gate/verb_list.py` finds
 no such verb.

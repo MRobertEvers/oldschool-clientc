@@ -219,7 +219,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--recon", type=Path, default=ROOT / "build/rs558-recon",
                     help="tree produced by `cachepack unpack --assets=sprites`")
-    ap.add_argument("--out", type=Path, default=ROOT / "docs/rs558_ancient_curses")
+    ap.add_argument("--out", type=Path, default=ROOT / "build/rs558_ancient_curses")
     args = ap.parse_args()
 
     sprites = args.recon / "sprites"

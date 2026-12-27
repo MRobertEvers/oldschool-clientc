@@ -5,7 +5,7 @@
  * The server's view of the field register: `fields/<type>.ini` in a content tree.
  *
  * Content is authored in its own schema, and the client's cache is a *projection*
- * of it (docs/CONTENT_PACK_PLAN.md §5). A record has fields the client reads, fields
+ * of it (docs/archive/2026-07/CONTENT_PACK_PLAN.md §5). A record has fields the client reads, fields
  * only the server reads, and fields that reach the client by being folded into its
  * param table; the register declares which is which, per field:
  *

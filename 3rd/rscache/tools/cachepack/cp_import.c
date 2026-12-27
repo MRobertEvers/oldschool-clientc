@@ -81,7 +81,7 @@ struct Import_Manifest
      * because `texture_map` below is loaded automatically for a legacy
      * manifest: silence selects the textured path rather than opting out of
      * it. Porting HD procedural materials that way makes models that are worse
-     * than untextured (see docs/summoning_port/TEXTURE_REVIEW.md — the whole
+     * than untextured (see docs/archive/2026-08/summoning_port/TEXTURE_REVIEW.md — the whole
      * Summoning port went invisible, then came back looking like rock), so a
      * cross-era manifest should state the mode it wants rather than inherit
      * this one.

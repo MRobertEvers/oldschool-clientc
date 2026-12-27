@@ -124,7 +124,7 @@ enum LibToriRS_MouseEventType
 
 /**
  * The three gesture frames (TORIRS_CMD_GESTURE_PAN / _PINCH / _TWIST), as the
- * consumers read them. docs/GESTURES.md has the producers per platform.
+ * consumers read them. docs/archive/2026-11/GESTURES.md has the producers per platform.
  */
 enum LibToriRS_GestureKind
 {

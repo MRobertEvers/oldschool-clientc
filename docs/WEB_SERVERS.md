@@ -255,7 +255,7 @@ Three details that are load-bearing:
   manifest someone is editing, that is a rounding error against re-reading it
   on every boot.
 
-The host's side of this is in [WEB_CACHE_INDEXEDDB.md](WEB_CACHE_INDEXEDDB.md).
+The host's side of this is in [WEB_CACHE_INDEXEDDB.md](archive/2026-08/WEB_CACHE_INDEXEDDB.md).
 
 ---
 
@@ -270,7 +270,7 @@ The osrs239 launch profile has no separate JS5 process: `torirsserver` serves
 JS5 on its game port, and the page's default JS5 port is that game port.
 `js5_server` is the standalone form of the same service -- a read-only
 revision-239 cache service. The protocol is documented in full in
-[JS5_SERVER.md](JS5_SERVER.md); what matters here is how it fits the browser.
+[JS5_SERVER.md](archive/2026-08/JS5_SERVER.md); what matters here is how it fits the browser.
 
 ### One port, two framings
 
@@ -662,7 +662,7 @@ items on the equipment layout, the bank, every other `[container.<inv>]`, the
 varps by name -- and edits it field by field (`POST .../set`, one `k`/`v` per
 edit). Where the account is, and how an edit lands, depends on whether the
 player is logged in, which io_server asks the game's control link
-(`src/websiteserver/website_ctl.c`, docs/MAPED_IMPLEMENTATION.md section 4; port
+(`src/websiteserver/website_ctl.c`, docs/archive/2026-10/MAPED_IMPLEMENTATION.md section 4; port
 `TORIRS_GAME_PORT`, default 43594):
 
 - **Offline**: the save `<saves>/<name>.ini` is the account. It is edited with

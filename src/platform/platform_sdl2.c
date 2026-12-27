@@ -3851,7 +3851,7 @@ PlatformWindow_SetWindowSize(
         return;
     /* NOT capped at the display: this one is a drag, and a headless layout
      * experiment drags to sizes the dummy driver's 1024x768 display does not
-     * hold (docs/gameframe_layout_resize.md). The client's own policy sizes --
+     * hold (docs/archive/2026-08/gameframe_layout_resize.md). The client's own policy sizes --
      * the fixed-mode snap, the resizable floor -- do not come through here;
      * they are capped where they arrive. @see PlatformWindow_SetGameAreaFloor,
      * PlatformWindow_SetCanvasFollowsWindow. */

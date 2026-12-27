@@ -1,7 +1,7 @@
 /*
  * The DB_* host commands — RuneScript's view of the server's db tables.
  *
- * First of the per-domain opcode files that docs/osrs230_mockserver.md §6.1
+ * First of the per-domain opcode files that docs/archive/2026-07/osrs230_mockserver.md §6.1
  * step 2 left undone. `ToriRSServer_ScriptCommand` in torirs_server_scripts.c offers each
  * domain the opcode in turn and each returns 1 when it handled it, which is the
  * same contract the VM already uses for the host callback as a whole — so the
@@ -16,7 +16,7 @@
  *     (table << 12) | (column << 4) | tuple_index
  *
  * `ssc_symbols.c` emits it and `DbOps.ts` unpacks it, and until now nothing in
- * this repo had read the second half — docs/serverscript.md recorded the packing
+ * this repo had read the second half — docs/archive/2026-07/serverscript.md recorded the packing
  * as *unverified*. It is verified now, against the reference's own unpack:
  * table is `>> 12 & 0xffff`, column `>> 4 & 0x7f`, tuple index `& 0xf`.
  *

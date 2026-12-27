@@ -1,7 +1,7 @@
 'use strict';
 /*
  * The web IO executor's derived-record kinds (asyncio.h TORIRS_IOK_DERIVED_READ
- * / _WRITE; docs/CS2_JIT.md 4.6), evaluated as shipped under node against a
+ * / _WRITE; docs/archive/2026-11/CS2_JIT.md 4.6), evaluated as shipped under node against a
  * stub wasm heap and a stub host.
  *
  *   - the IOA4 layout is read (the two derived-name slots), and an IOA3

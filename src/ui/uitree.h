@@ -1342,7 +1342,7 @@ struct UITreeHotkey
  * `pos[slot]` is the index into `slots[]`, or -1 when absent. `pos` is allocated
  * lazily on first insert and must be regrown whenever component_capacity grows.
  * Written only at the centralized mutation seams (Push, reclaim, SetBehavior,
- * ApplyRuntimeHook, ApplyOpKey, FreeHooksAt) — see docs/UI_RENDERER_ARCHITECTURE.md §9.
+ * ApplyRuntimeHook, ApplyOpKey, FreeHooksAt) — see docs/archive/2026-07/UI_RENDERER_ARCHITECTURE.md §9.
  */
 struct UITreeNodeSet
 {

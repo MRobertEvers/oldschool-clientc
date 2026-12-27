@@ -5,7 +5,7 @@
  * repeats. Neither OSRS file calls the other.
  *
  * It draws the world the way the rev-241 client does under `::zbuf 1`
- * (docs/toridraw_rszbuffer.md), which the software renderer "Software (OSRS
+ * (docs/archive/2026-10/toridraw_rszbuffer.md), which the software renderer "Software (OSRS
  * z-buffer)" reproduces exactly. On the GPU the point is the depth buffer's
  * RESULT rather than the client's rasterizer, and the four things the plain
  * depth renderer lacks are what make OSRS content z-fight there:

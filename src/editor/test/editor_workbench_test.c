@@ -331,7 +331,7 @@ registry_digest(
  * boot line (2026-11-08: a label saying which lane every launch opens, and
  * the buttons renamed "Switch at relaunch" / "Lane from main") moved the 1x
  * and 2x registries (was 920953359u, 2007608999u); 3x and the scenes did
- * not move. The NPC editor (2026-11-09, docs/NPC_EDITOR_DESIGN.md: the
+ * not move. The NPC editor (2026-11-09, docs/archive/2026-11/NPC_EDITOR_DESIGN.md: the
  * three builder windows became one tabbed panel, docked after Spawns, and
  * the Spawns panel gained a Find box) moved the 1x registry (was
  * 38085939u), and the chrome's clip rule the same day (ec6f76523: an

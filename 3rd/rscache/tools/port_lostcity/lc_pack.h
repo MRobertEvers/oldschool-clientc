@@ -28,7 +28,7 @@
  * header lines to one `cachepack unpack`, and that header was the record of
  * which param-id claims had been checked against a cache and how.
  *
- * The split is gone (docs/CONTENT_PACK_PLAN.md §3) because the save path grew
+ * The split is gone (docs/archive/2026-07/CONTENT_PACK_PLAN.md §3) because the save path grew
  * the two properties that made it unnecessary:
  *
  *   comments are data     A load captures the header, the blank lines, the
@@ -424,7 +424,7 @@ lc_pack_alloc(
  *
  * For a namespace whose ids the *client's cache* fixes: a new record has to take
  * a number the frozen cache does not use, and `base` is that declared floor. With
- * the cache pinned (docs/CONTENT_PACK_PLAN.md §0, decision 1) the floor is a
+ * the cache pinned (docs/archive/2026-07/CONTENT_PACK_PLAN.md §0, decision 1) the floor is a
  * constant, so this needs no headroom check — just somewhere to start.
  */
 int

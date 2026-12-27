@@ -24,7 +24,7 @@ counts also rank the queue — a door at 34 map squares matters more than one
 at 1.
 
     tools/door_audit.py --tree OSRS-Content/osrs-content
-    tools/door_audit.py --tree OSRS-Content/osrs-content --write-queue docs/DOORS_GATES_QUEUE.md
+    tools/door_audit.py --tree OSRS-Content/osrs-content --write-queue build/DOORS_GATES_QUEUE.md
     tools/door_audit.py --tree OSRS-Content/osrs-content --suggest-pairs
 
 `--suggest-pairs` proposes an `open` partner for each uncovered Open/Close

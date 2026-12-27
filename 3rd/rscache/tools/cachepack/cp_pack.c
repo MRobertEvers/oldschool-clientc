@@ -191,7 +191,7 @@ struct CP_PackStats
  * respawn rate or hunt mode, because no client opcode exists for them. Until now
  * those reached the server by being re-parsed out of the `.npc` files under
  * the world's lists at every boot, which is the "two tools write a derived cache
- * and they do not compose" problem of `docs/CONTENT_ARCHITECTURE.md` §3.5.
+ * and they do not compose" problem of `docs/archive/2026-07/CONTENT_ARCHITECTURE.md` §3.5.
  *
  * So `pack` now emits both halves from the *same* merged record: the client band
  * into the target cache, and the server band into a second dat2 under the content

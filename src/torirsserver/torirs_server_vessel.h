@@ -2,7 +2,7 @@
 #define SRC_TORIRSSERVER_TORIRS_SERVER_VESSEL_H
 
 /*
- * Vessels — the server side of a sailable boat (docs/SAILING_PLAN.md S1).
+ * Vessels — the server side of a sailable boat (docs/archive/2026-08/SAILING_PLAN.md S1).
  *
  * A vessel is two things stitched together by a transform:
  *
@@ -14,7 +14,7 @@
  *      at a fine-unit position and a 2048-space angle. The hull is what turns,
  *      moves and collides; the deck never moves.
  *
- * Units, all inherited from the client engine (docs/SAILING.md §5.5):
+ * Units, all inherited from the client engine (docs/archive/2026-08/SAILING.md §5.5):
  *
  *   - fine coordinates: 128 units per tile (tile = fine >> 7)
  *   - angles: 2048 units per full turn (& 0x7FF)
@@ -285,7 +285,7 @@ struct ToriRSServerVessel
     int boost_duration;
     int armour;
     /**
-     * The launch-model controls (docs/SAILING.md §7, OSRS wiki "Sailing"):
+     * The launch-model controls (docs/archive/2026-08/SAILING.md §7, OSRS wiki "Sailing"):
      * `sails_set` is the instant go/stop gate — a HEADING command turns the
      * hull with sails down, but it only translates once the sails are set.
      * `reversing` nudges the hull BACKWARD at the base 0.5 tiles/tick and is

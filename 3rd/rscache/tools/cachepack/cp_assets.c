@@ -2156,7 +2156,7 @@ cp_assets_import(
 
 /*
  * The bar for the asset half of the tree, and it is not the same bar for every
- * table (docs/CONTENT_PACK_PLAN.md §0.2).
+ * table (docs/archive/2026-07/CONTENT_PACK_PLAN.md §0.2).
  *
  * **Whole-cache byte-identity is the wrong bar and is not used.** It is
  * unreachable for a reason that loses nothing: Jagex's packer does not write

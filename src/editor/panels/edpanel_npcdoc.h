@@ -2,7 +2,7 @@
 #define SRC_EDITOR_PANELS_EDPANEL_NPCDOC_H
 
 /**
- * One npc's record, as the NPC editor edits it (docs/NPC_EDITOR_DESIGN.md
+ * One npc's record, as the NPC editor edits it (docs/archive/2026-11/NPC_EDITOR_DESIGN.md
  * 3.5): its one block, "npc:<name>", in the one file the world's lists name
  * (the catalog says which; a save on a world whose lists name another
  * world's file gives the world a file of its own), resolved to one

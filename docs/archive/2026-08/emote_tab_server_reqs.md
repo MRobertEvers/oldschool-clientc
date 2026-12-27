@@ -124,7 +124,7 @@ succeeding.
   (`content/scripts/macro events/scripts/general/macro_event_mime.rs2:163-220`)
   calls `setbit(%emote_access, ^macro_mime_climb_rope)` etc. after the
   player completes each mime instruction.
-- Shared `[label,controls_emote](../../seq $anim)` does `p_finduid` busy-guard,
+- Shared `[label,controls_emote](../2026-06/seq $anim)` does `p_finduid` busy-guard,
   a Fishing Trawler swim-check, then the identical `p_stopaction;
   anim($anim, 20);` shape osrs239's port already uses
   (`emote_anim_delay = 20`, `emote.constant:66`).

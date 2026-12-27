@@ -108,7 +108,7 @@ OSRS_VERSIONS: dict[int, int] = {
 # The RS2 634 client's commands whose wire id names a different command (or a
 # command this VM does not implement for 634) than OldSchool's: wire id ->
 # canonical name. Their stack signatures are the 634 client's (opcode_docs.py;
-# docs/RS2_634_CLIENT_REFERENCES.md section 3.2); all but RS2_CC_GETPARAM are
+# docs/archive/2026-07/RS2_634_CLIENT_REFERENCES.md section 3.2); all but RS2_CC_GETPARAM are
 # balanced stubs whose results are 0 or "".
 RS2_634_COMMANDS: dict[int, str] = {
     202: "RS2_IF_REMOVEFROMGROUP",

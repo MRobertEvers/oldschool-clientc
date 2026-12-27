@@ -39,7 +39,7 @@ layers is what turns a guess into a finding.
                   animation set — stand, walk, run — and that is the closest
                   thing the rev-530 record has to "is the same creature". It is
                   the rig gate this tree already trusts over name matching
-                  (docs/DEATH_ATK_DEF_ANIMS.md, and the 35% of LostCity anim
+                  (docs/archive/2026-08/DEATH_ATK_DEF_ANIMS.md, and the 35% of LostCity anim
                   rows that fail it). Note that the familiars' own `anim_stand`
                   / `anim_walk` columns are -1 in a 530 dump — RS2 keeps those
                   in the bas type, not on the npc — so joining on frame
@@ -287,7 +287,7 @@ def audio_of(row: dict) -> tuple[int, int, int] | None:
     A triple containing 0 is not a sound: `NPC.getAudio` explicitly refuses
     `audio.id != 0` because effect 0 is a real clip and cannot double as "no
     sound" — the same distinction that costs this tree a bug whenever it is
-    forgotten (docs/WEAPON_FX.md 6.6). Several records carry all-zero arrays.
+    forgotten (docs/archive/2026-08/WEAPON_FX.md 6.6). Several records carry all-zero arrays.
     """
     raw = row.get("combat_audio")
     if not raw:

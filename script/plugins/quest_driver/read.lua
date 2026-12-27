@@ -1,5 +1,5 @@
 -- quest-driver / read: what the page SAYS and what it SHOWS.
--- Owner: verbs-read (docs/ARCHITECT.md).
+-- Owner: verbs-read (docs/archive/2026-09/ARCHITECT.md).
 --
 -- Text and presented-state reads go through api.drive.widget_text/
 -- widget_presented/widget_own_hidden (torirs_plugin_drive_read.c), which
@@ -26,7 +26,7 @@
 -- Private helpers hang off QD.read as PLAIN FIELDS, never a top-level
 -- `local`: every one of these eight files is concatenated into ONE chunk
 -- before it compiles, so a `local` outside a function body is a register in
--- that single outer function, and only core.lua may spend one (docs/ARCHITECT.md
+-- that single outer function, and only core.lua may spend one (docs/archive/2026-09/ARCHITECT.md
 -- section 3, "Only core.lua declares chunk-scope locals"). QD.read is not
 -- one of core.lua's declared public namespaces (this file's own verbs are
 -- QD.chat.*/QD.scroll.*/QD.levelup.*) -- it is a private table this file

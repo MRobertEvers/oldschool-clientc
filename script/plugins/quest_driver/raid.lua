@@ -1,6 +1,6 @@
 -- quest-driver / raid: enter a raid room as a player arrives in it (the room
 -- built by the raid's own debugproc), and read the raid's state back.
--- Raid seam 1 (docs/RAID_ORCHESTRATOR.md section 4, instance resume per room;
+-- Raid seam 1 (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 4, instance resume per room;
 -- build/seam_state/<pass>/triage.json key raid_room_entry_verbs).
 --
 --   t.raid.enter(raid, room, opts) -> ok refused timeout no_row unsupported

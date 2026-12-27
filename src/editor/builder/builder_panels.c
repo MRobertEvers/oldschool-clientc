@@ -62,7 +62,7 @@ enum
 #define BP_LINT_VISIBLE 6
 #define BP_NAME_CACHE 32
 
-/* The Movement tab (docs/NPC_EDITOR_DESIGN.md 3.4, 3.5): the minimap well's
+/* The Movement tab (docs/archive/2026-11/NPC_EDITOR_DESIGN.md 3.4, 3.5): the minimap well's
  * logical size, its zooms (px a tile), its hit keys (tiles from 1, then the
  * waypoints, then the spawns), the route list's rows. */
 #define BP_MV_W 256
@@ -212,7 +212,7 @@ struct builder_panel
     int sel_step;
     int sel_node;
 
-    /** The one window (docs/NPC_EDITOR_DESIGN.md 3.2): the header on every
+    /** The one window (docs/archive/2026-11/NPC_EDITOR_DESIGN.md 3.2): the header on every
      *  tab, then (npc) the Interactions and Dialogue tabs. The outline rows
      *  live in it, after their heading, re-made on every rebuild. */
     int p_main;
@@ -4350,7 +4350,7 @@ Builder_ShellPanelShell(struct EditorUi* ui)
     return self && self->has_shell ? &self->shell : NULL;
 }
 
-/* ---- the Movement and Spawns tabs (docs/NPC_EDITOR_DESIGN.md 3.4-3.6) ----- */
+/* ---- the Movement and Spawns tabs (docs/archive/2026-11/NPC_EDITOR_DESIGN.md 3.4-3.6) ----- */
 
 #include "world/map/collision_map.h"
 

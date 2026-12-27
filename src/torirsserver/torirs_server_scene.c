@@ -1419,7 +1419,7 @@ static void restamp_after_removal(const struct ToriRSServerSceneLoc* removed);
  * map square is read (LostCity GameMap.loadLocations `actualLevel`), and a
  * `loc_add` names that same level because it comes from a content coord. This
  * used to shift again here, which meant a runtime loc on a bridge deck asked
- * for collision level -1 and got none at all. See docs/COLLISION_MAP.md.
+ * for collision level -1 and got none at all. See docs/archive/2026-08/COLLISION_MAP.md.
  */
 static void
 apply_loc_collision(
@@ -1746,7 +1746,7 @@ record_loc(
  * Map overlay IDs are one-based; the cache's overlay records 441..624 are
  * the sea textures. The transparent middle record of each triplet is an
  * underlay companion, not proof of water. Partial shore tiles also refuse a
- * hull. See docs/sailing_collision.md for cache evidence and fixture coords.
+ * hull. See docs/archive/2026-09/sailing_collision.md for cache evidence and fixture coords.
  *
  * Two kinds of sea, because the walk rule differs (the boat rule does not):
  *
@@ -1823,7 +1823,7 @@ gather_terrain_square(
  * LINK_BELOW uses Client-TS / LostCity place-time trueLevel-- (stamp onto the
  * playable collision level). Loc collision does the same shift in
  * apply_loc_collision. A post-hoc whole-word column overwrite used to split
- * dual-tile wall stamps — docs/COLLISION_MAP.md.
+ * dual-tile wall stamps — docs/archive/2026-08/COLLISION_MAP.md.
  *
  * Roof bits stay on the raw cache level (LostCity changeRoofCollision).
  */

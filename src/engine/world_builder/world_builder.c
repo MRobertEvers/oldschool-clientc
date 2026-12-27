@@ -1593,7 +1593,7 @@ world_builder_end_collision(struct WorldBuilder* builder)
 {
     /* Terrain first (place-time LinkBelow shift for BLOCK flags), then End's
      * no-op bridge hook — loc collision already shifted at place time. Geometry
-     * push-down below is separate. See docs/COLLISION_MAP.md. */
+     * push-down below is separate. See docs/archive/2026-08/COLLISION_MAP.md. */
     world_collision_apply_terrain(builder);
     world_collision_apply_bridges(builder);
 }

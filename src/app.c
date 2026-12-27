@@ -137,7 +137,7 @@ App_WorkerThreadOffered(struct App* app)
 }
 
 /*
- * The CS2 load-time jit and its platform cache (docs/CS2_JIT.md 4.1, 4.11).
+ * The CS2 load-time jit and its platform cache (docs/archive/2026-11/CS2_JIT.md 4.1, 4.11).
  * After the cache profile, because the scripts' dialect is the profile's.
  * Knobs, read once here: TORIRS_CS2_JIT=0 (no overlays: today's VM),
  * TORIRS_CS2_JIT_CACHE=0 (overlays built in memory, no pack read or written),
@@ -244,7 +244,7 @@ app_cs2jit_frame(struct App* app)
  * app_prefs_flush is (the App's queues may hold tasks that will never
  * finish); the desktop answers a derived write inside Process. Not on the
  * web: its answers come after an await, and App_Shutdown is not where a tab
- * ends (docs/CS2_JIT.md 2.7 item 7). A store already in flight is left be.
+ * ends (docs/archive/2026-11/CS2_JIT.md 2.7 item 7). A store already in flight is left be.
  */
 static void
 app_cs2jit_flush(struct App* app)

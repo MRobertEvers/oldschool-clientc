@@ -579,7 +579,7 @@ RSCache_BufferPsmart1or2s_at(
  * The cache format only ever writes big-endian, so these had no reason to exist
  * here -- and `src/net/net_out.c` grew its own ten (`out_p1_alt1` ... `out_p8`)
  * because the game protocol needs them and this buffer is what the outbound
- * path carries. See `docs/BUFFER_ACCESSOR_AUDIT.md`. Named by their bytes, as
+ * path carries. See `docs/archive/2026-08/BUFFER_ACCESSOR_AUDIT.md`. Named by their bytes, as
  * "The names say the bytes" above describes.
  *
  * `static inline` rather than entries in rsbuffer.c: they are two lines each

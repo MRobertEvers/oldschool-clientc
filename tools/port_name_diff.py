@@ -7,7 +7,7 @@ port_name_diff — the display-name and definition diff for the LostCity port.
     tools/port_name_diff.py --write-signed    # re-baseline (a human decision)
     tools/port_name_diff.py --collisions      # what copying an id would land on
 
-Why this exists (docs/LOSTCITY_PORT_TRIAGE.md §4.1, bar 6). Name resolution
+Why this exists (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §4.1, bar 6). Name resolution
 answers "does something here have this spelling". It does not answer "is it the
 same thing", and nothing in this repo asked the second question until now. The
 worst case in the corpus passes every check that already exists:
@@ -314,7 +314,7 @@ def reference_index(ref):
 # ---------------------------------------------------------------- signing
 
 SIGNED_HEADER = """\
-# Display-name and definition sign-off — docs/LOSTCITY_PORT_TRIAGE.md §4.1, bar 6.
+# Display-name and definition sign-off — docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §4.1, bar 6.
 #
 # One line per name present in BOTH trees, as `namespace<TAB>name<TAB>verdict<TAB>signoff`.
 # `tools/port_name_diff.py --check` fails when a row has no line here, or when a

@@ -31,7 +31,7 @@ struct RSCache_Dat2ConfigEnum
      * The ScriptVarType characters opcodes 1 and 2 carry, or 0 when absent.
      *
      * **Promoted out of the lossy list on 2026-07-30**, for the reason
-     * `docs/CONTENT_PACK_PLAN.md` §10 gives: an opcode is modelled when a feature
+     * `docs/archive/2026-07/CONTENT_PACK_PLAN.md` §10 gives: an opcode is modelled when a feature
      * needs it, and authoring an enum needs both. A record built from a content
      * tree that omits them is one the client cannot interpret — the input type is
      * what says whether the key is an obj id or a component id, and nothing else

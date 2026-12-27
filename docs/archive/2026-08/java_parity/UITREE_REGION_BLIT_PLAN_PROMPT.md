@@ -22,7 +22,7 @@ Work in a new worktree off branch `merge/v3-pr49`
 (`.claude/worktrees/dirtyflag-analysis`, HEAD `037ced787`). Read these first,
 in this order:
 
-1. `docs/2004Scape_Memory_Usage.md` §6 — the PR #49 retain-gate verdict.
+1. `docs/archive/2026-08/2004Scape_Memory_Usage.md` §6 — the PR #49 retain-gate verdict.
 2. `src/ui/uitree_emit.h` — `UITreeEmitBuffer`, especially `volatile_refs`,
    `volatile_unrefreshable`, `host_input_dependencies`, `publication_seq`.
 3. `src/app.c`, `app_compute_damage` and `App::damage_valid` in `src/app.h` —

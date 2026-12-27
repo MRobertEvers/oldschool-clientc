@@ -7,7 +7,7 @@ Two independent checks, both static (no build, no run):
 
 1. ABI CHECK. Parse the `{"name", lua_fn}` registration arrays in
    src/plugin/torirs_plugin_drive*.c (six files, one per owner group -- see
-   docs/ARCHITECT.md section 3, "The Lua surface"). For each `lua_fn`, work
+   docs/archive/2026-09/ARCHITECT.md section 3, "The Lua surface"). For each `lua_fn`, work
    out from its own source:
      - the ARITY it reads: the highest Lua stack index touched by a
        `PluginDrive_Arg*`/`luaL_check*` call (REQUIRED -- missing raises) and
@@ -47,7 +47,7 @@ Two independent checks, both static (no build, no run):
    `APP_SERVER_TICK_LOGIC_CYCLES` appearing in the same statement. That is
    the exact confusion (client logic cycles, 20 ms, vs server ticks, 600 ms)
    that made every verb in this project look dead for two sessions -- see
-   docs/QUEST_DRIVER_REMAINING.md, "Known traps" (the tick unit). Comments
+   docs/archive/2026-09/QUEST_DRIVER_REMAINING.md, "Known traps" (the tick unit). Comments
    are stripped first (with their characters blanked, not removed, so line
    numbers stay right) so the bug's own explanatory comments -- which use
    both words on purpose -- cannot self-trigger the lint. The bug is fixed on

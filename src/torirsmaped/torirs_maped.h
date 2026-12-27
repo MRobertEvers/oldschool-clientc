@@ -122,7 +122,7 @@
  * jl2 text leaves that file alone, a load of a square with no `.jl2` answers
  * absent, and flattening either to "" would rewrite or invent files.
  *
- * PROTOCOL v2 (docs/MAPED_IMPLEMENTATION.md sections 2 and 3). Every v1
+ * PROTOCOL v2 (docs/archive/2026-10/MAPED_IMPLEMENTATION.md sections 2 and 3). Every v1
  * number above keeps its meaning; a v1 client (HELLO version 1) is answered
  * with the 12-byte v1 FACT_HELLO and only ever sees v1 frames — FACT_CMD in
  * the fixed 144-byte form (square TILE/LOC only), FACT_SAVED as square
@@ -364,7 +364,7 @@ enum ToriRSMapEdCapability
      *  this bit. */
     TORIRSMAPED_CAP_DOC_CREATE_STROKE = 128,
     /** The session's GAME server takes the map_instance_* script commands
-     *  (ss_opcode.h 11009..11014, docs/map_instances.md) and its content has
+     *  (ss_opcode.h 11009..11014, docs/archive/2026-08/map_instances.md) and its content has
      *  the procs over them, for an editor-made trigger to stamp a runtime
      *  instance with. The live link's CTL_FACT_HELLO (torirs_maped_live.h)
      *  carries no capability word, so this is STATED, not asked: set when the

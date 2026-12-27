@@ -166,12 +166,12 @@ TORIRS_ENV_DEBUG_KNOB(torirs_env_key_debug, "TORIRS_KEY_DEBUG")
 TORIRS_ENV_DEBUG_KNOB(torirs_env_overlay_debug, "TORIRS_OVERLAY_DEBUG")
 TORIRS_ENV_DEBUG_KNOB(torirs_env_overlay_script_debug, "TORIRS_OVERLAY_SCRIPT_DEBUG")
 
-/* The CS2 load-time jit (docs/CS2_JIT.md 4.11). TORIRS_CS2_JIT=0 builds no
+/* The CS2 load-time jit (docs/archive/2026-11/CS2_JIT.md 4.11). TORIRS_CS2_JIT=0 builds no
  * overlay at all, so one binary is both arms of an A/B. Read by the HOST,
  * once, where it decides whether a loaded script gets an overlay
  * (CacheProvider_SetCS2Jit); the VM reads no environment. */
 TORIRS_ENV_KNOB(torirs_env_cs2_jit, "TORIRS_CS2_JIT")
-/* Its platform cache (docs/CS2_JIT.md 4.11), read once at boot by the App
+/* Its platform cache (docs/archive/2026-11/CS2_JIT.md 4.11), read once at boot by the App
  * (app_cs2jit_init): TORIRS_CS2_JIT_CACHE=0 builds every overlay in memory
  * and neither reads nor writes the pack; TORIRS_CS2_JIT_STATS=1 turns the
  * cache's timers on and prints its `cs2jit:` line after each store and at

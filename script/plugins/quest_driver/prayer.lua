@@ -1,6 +1,6 @@
 -- quest-driver / prayer: activate or deactivate a prayer by the client's own
 -- prayer-book button, and read the active set back from the server's varbits.
--- Raid seam 1 (docs/RAID_ORCHESTRATOR.md section 4, prayer.set / prayer.read).
+-- Raid seam 1 (docs/archive/2026-10/RAID_ORCHESTRATOR.md section 4, prayer.set / prayer.read).
 -- The namespace QD.prayer is declared in core.lua; only core.lua declares
 -- chunk-scope locals, so every helper here hangs off QD.prayer.
 --
@@ -446,7 +446,7 @@ end
 
 -- ------------------------------------------------------------------------
 -- Presses on a named SERVER tick: set_on_tick, switch, flick
--- (waves seam pass 2, prayer_flick; docs/WAVES_ORCHESTRATOR.md section 5 row
+-- (waves seam pass 2, prayer_flick; docs/archive/2026-10/WAVES_ORCHESTRATOR.md section 5 row
 -- "prayer flick", docs/archive/2026-10/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md)
 -- ------------------------------------------------------------------------
 --
