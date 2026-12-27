@@ -1075,7 +1075,7 @@ App_TaskJobFinish(
     struct App* app,
     struct ToriRS_TaskJob* job);
 
-/* The frame's DEFERRED PASS (app_run_background_floor's slice, app_frame.c):
+/* The frame's DEFERRED PASS (app_world_job.c app_slice_background):
  * ONE pump of the deferred queue up to `deadline_us`; when every task in it
  * is parked with time left, the parallel queue is pumped for the loads they
  * asked for and the same pump goes on while the slice lasts -- so a
@@ -1140,11 +1140,20 @@ App_QueueSiteLeave(char const* previous);
 /* The site stepping a queue now, or NULL outside every one. */
 char const*
 App_QueueSiteNow(void);
-/* App_RunOnce's floor slice: App_RunBackground for a couple of ms, so every
- * platform loop moves the queue with no change of its own. In a frame-locked
- * run (App_FrameLocked) the slice never ends: see app_background_deadline. */
+/* The sliced work at the end of App_RunOnce, before the picture: the small
+ * kinds, as the frame's ledger allows; in a frame-locked run
+ * (App_FrameLocked) all of it, without limit (app_world_job.c). */
 void
-app_run_background_floor(struct App* app);
+app_slice_early(struct App* app);
+/* The frame's ledger, made with the queues (app_background_runner_init). */
+void
+app_slice_init(struct App* app);
+/* One pump of the background queue: the ledger's, or up to `deadline_us` in a
+ * frame-locked run (app_world_job.c). */
+void
+App_RunBackground(
+    struct App* app,
+    uint64_t deadline_us);
 
 /* The frame budget's hold filter (Platform_IO_SetHoldFilter; app_frame.c):
  * 0 for a SEQUENCE load's read, which is never held. */

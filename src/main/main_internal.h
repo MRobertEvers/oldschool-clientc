@@ -290,8 +290,13 @@ struct MainPacing
      * of its ends were raf callbacks: the first raf callback after a
      * timer-paced frame comes at the first vsync after an arbitrary start. */
     int prev_paced_mode;
-    /* The display's period, from raf-paced periods (pacer.h): what bounds the
-     * background queue's slack at the end of the frame. */
+    /* The refresh this frame is for, and the one the frame before was: what
+     * the animation frame says of itself (0: none, a timer's frame). A frame
+     * that starts late is still due at the refresh after its own. */
+    uint64_t refresh_us;
+    uint64_t prev_refresh_us;
+    /* The display's period, from raf-paced periods (pacer.h): how long the
+     * frame's ledger takes a frame to be. */
     struct ToriRS_DisplayPeriod display_period;
 #endif
 };
@@ -766,16 +771,22 @@ enum ToriRS_PacerKind
 MainPacing_KindSelected(struct MainHost* host);
 #if !defined(__EMSCRIPTEN__)
 void
-MainPacing_GiveBackgroundSlack(struct MainHost* host, uint64_t until_ms);
-#endif
-#if !defined(__EMSCRIPTEN__)
-void
 MainPacing_WaitNapping(struct MainHost* host, uint64_t wait_until_ms);
 #endif
 #if defined(TORIRS_PLATFORM_WEB)
 void
 MainPacing_WebPaceNextFrame(struct MainHost* host);
 #endif
+
+/* main/main_slice.c: the rest of the frame for the sliced work, from when the
+ * picture is out to `next_frame_us`, when the next is due (0: at once); and
+ * more of it, while the frame still waits. */
+void
+MainSlice_Run(
+    struct MainHost* host,
+    uint64_t next_frame_us);
+void
+MainSlice_More(struct MainHost* host);
 
 /* main/main_frame.c */
 int

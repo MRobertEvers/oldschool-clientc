@@ -144,6 +144,9 @@ struct TaskRunner
         void* ud,
         struct ToriRS_Task const* task);
     void* only_ud;
+    /** While set, a pass with a deadline is the frame ledger's
+     *  (ToriRS_Slice::ledger): each unit of a task on this queue asks it. */
+    struct Ledger* ledger;
     /** While set (the frame's deferred pass, app_deferred_floor_pass): a
      *  pump (TaskRunner_RunUntil) whose tasks are all parked, with time left
      *  in its slice, asks this to move what they wait on -- the parallel
@@ -730,6 +733,14 @@ task_runner_check_park(
     }
 }
 
+/* Between two tasks of a sliced pass: is there no time for another? */
+static inline int
+TaskRunner_SliceOver(struct TaskRunner* runner)
+{
+    struct ToriRS_Slice* slice = &runner->io->slice;
+    return slice->ledger ? Ledger_Over(slice->ledger) : ToriRS_SliceSpent(slice);
+}
+
 /*
  * One pass: land what has arrived, run every task that can run, send what
  * they asked for.
@@ -755,7 +766,9 @@ task_runner_check_park(
  * pump guarantee is kept: a task that has not
  * had its turn this pump runs whatever the clock says, and runs with grace
  * (ToriRS_Slice::grace) so its first PT_TASK_YIELD_IF_SPENT lets one unit of
- * work through; only tasks that HAVE had their turn are passed over once
+ * work through -- except in a pass that is the frame ledger's, where every
+ * unit is asked for and one that never fits is the ledger's to let through;
+ * only tasks that HAVE had their turn are passed over once
  * the slice is up, or once the pass has queued TASK_RUNNER_SLICE_READS_MAX
  * reads. A task that stops itself for the slice no longer ends the walk:
  * the tasks behind it still get their turn. A pass with no deadline, which
@@ -828,7 +841,7 @@ TaskRunner_Step(struct TaskRunner* runner)
             /* Overlapping and timed: only a task that has had its turn
              * this pump is passed over, for the slice or for the batch;
              * the walk goes on to the ones that have not. */
-            if( spent || ToriRS_SliceSpent(&runner->io->slice) )
+            if( spent || TaskRunner_SliceOver(runner) )
             {
                 spent = 1;
                 continue;
@@ -841,13 +854,16 @@ TaskRunner_Step(struct TaskRunner* runner)
         row = TaskRunnerTelemetry_Run(&runner->telemetry, task);
         runs++;
         task->turn = runner->pump;
-        runner->io->slice.grace = timed && runner->parallel && !had_turn;
+        runner->io->slice.grace = timed && runner->parallel && !had_turn && !runner->io->slice.ledger;
+        runner->io->slice.refused = 0;
         TaskProf_StepBegin(runner, &prof, task);
         LongFrame_TaskBegin(task->name);
         stat = ToriRS_TaskQueue_RunTask(runner->queue, runner->io, task);
         LongFrame_TaskEnd();
         TaskProf_StepEnd(runner, &prof);
         runner->io->slice.grace = 0;
+        if( runner->io->slice.ledger )
+            Ledger_Done(runner->io->slice.ledger);
         if( stat == TORIRS_ASYNCIO_STAT_DONE )
         {
             /* Freed; the successor taken before it ran stands. */
@@ -1252,7 +1268,10 @@ TaskRunner_StepUntil(
      * ToriRS_SliceSpent answers "not over" whatever the deadline. */
     runner->io->slice.sliced =
         runner->role == TASK_RUNNER_ROLE_BACKGROUND || runner->role == TASK_RUNNER_ROLE_NONE;
+    runner->io->slice.ledger = deadline_us != 0 && runner->io->slice.sliced ? runner->ledger : NULL;
     stat = TaskRunner_Step(runner);
+    runner->io->slice.ledger = NULL;
+    runner->io->slice.refused = 0;
     runner->io->slice.deadline_us = 0;
     runner->io->slice.spent = 0;
     runner->io->slice.grace = 0;
@@ -1301,7 +1320,7 @@ TaskRunner_RunUntil(
     {
         stat = TaskRunner_StepUntil(runner, deadline_us);
         if( deadline_us != 0 && (stat == TASK_RUNNER_PROGRESSED || stat == TASK_RUNNER_WAITING) &&
-            TaskRunner_Now(runner) >= deadline_us )
+            (runner->ledger ? Ledger_Over(runner->ledger) : TaskRunner_Now(runner) >= deadline_us) )
         {
             stat = stat == TASK_RUNNER_WAITING ? stat : TASK_RUNNER_SPENT;
             break;

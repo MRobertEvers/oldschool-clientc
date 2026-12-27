@@ -115,8 +115,9 @@ Task_Dat2MusicUnpack_Run(
     task->decode = RSCache_MusicSongDecodeNew(task->archive->data, task->archive->data_size);
     if( task->decode )
     {
-        while( !RSCache_MusicSongDecodeStep(task->decode, MUSIC_UNPACK_UNITS) )
-            TASK_YIELD_IF_SPENT(&task->task, &task->pt, io);
+        do
+            TASK_YIELD_BEFORE(&task->task, &task->pt, io, LEDGER_MUSIC, 1);
+        while( !RSCache_MusicSongDecodeStep(task->decode, MUSIC_UNPACK_UNITS) );
         *task->out = RSCache_MusicSongDecodeTake(task->decode);
     }
     if( !*task->out )

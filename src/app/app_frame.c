@@ -1936,9 +1936,13 @@ App_RunOnce(
      * App_Render adds its own. */
     static int report_armed = 0;
     uint64_t const t0 = FrameStats_Now();
+    int const alone = !app->slice.frame_open;
     int result;
     uint64_t const stats_t0 = TASK_PROFILING ? TaskRunner_Now(&app->background_runner) : 0;
 
+    if( alone )
+        App_FrameOpen(app, PlatformWindow_TicksUs(), APP_LOGIC_TICK_MS * 1000u, false);
+    app->slice.frame_open = 0;
     FrameStats_FrameEnd();
     if( t0 && !report_armed )
     {
@@ -1954,21 +1958,25 @@ App_RunOnce(
     app_world_job_contract_frame(app, result);
     app_rebuild_mark(app, "body_rest");
     /* The CS2 jit pack's write-behind (docs/archive/2026-11/CS2_JIT.md 4.1): an ordinary
-     * background task when a store is due, so the floor below gives it its
-     * first slice. Outside the body for the same reason as the floor. */
+     * background task when a store is due. Outside the body for the same
+     * reason as the sliced work below. */
     app_cs2jit_frame(app);
     /* Outside the body, so that none of its early returns (a latched frame,
-     * a boot) can starve the background queue: every platform loop gives it
-     * this floor, whatever else it does with its slack (App_RunBackground). */
+     * a boot) can starve the background queue. */
 #if defined(TORIRS_PLATFORM_WEB)
     {
         uint64_t const floor_t0 = TaskRunner_Now(&app->background_runner);
-        app_run_background_floor(app);
+        app_slice_early(app);
         app_deferred_share_after_floor(TaskRunner_Now(&app->background_runner) - floor_t0);
     }
 #else
-    app_run_background_floor(app);
+    app_slice_early(app);
 #endif
+    if( alone && !App_FrameLocked(app) )
+    {
+        Ledger_Drawn(&app->ledger, 0);
+        App_RunSliced(app);
+    }
     /* The frame a main-queue task asked for (RENDER) has run: what it
      * leaves is what the platform draws, and the task may be resumed. Held
      * or not (a boot that keeps its last frame, App_BootHoldsLastFrame):
@@ -1976,7 +1984,7 @@ App_RunOnce(
      * and a boot behind a held frame would otherwise never be resumed. */
     TaskRunner_RenderShown(&app->packet_runner);
     g_app_run_once_depth--;
-    app_rebuild_mark(app, "bg_floor");
+    app_rebuild_mark(app, "bg_early");
     app_io_window_close(app, "frame");
     FrameStats_Span(FRAME_STATS_FRAME, t0);
     app_taskq_stats_frame(app, TASK_PROFILING ? TaskRunner_Now(&app->background_runner) - stats_t0 : 0);
@@ -2503,7 +2511,8 @@ app_frame_last_pump(
  * also pumped near the top of every frame until every task is done or
  * parked (App_PumpAsync), after the logic ticks, and last before the gate.
  * The background queue gets
- * one pump after the body (app_run_background_floor). Every `return 0`
+ * one pump after the body (app_slice_early) and one after the picture
+ * (App_RunSliced). Every `return 0`
  * below names its reason (app_frame_withheld), and a reason that is not
  * the packet side's is a breach.
  */

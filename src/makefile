@@ -982,6 +982,7 @@ MAIN_SRCS = main.c \
 	main/main_sim_game.c \
 	main/main_sim_input.c \
 	main/main_sim_window.c \
+	main/main_slice.c \
 	main/main_teardown.c \
 	main/main_trace.c \
 	main/main_web.c

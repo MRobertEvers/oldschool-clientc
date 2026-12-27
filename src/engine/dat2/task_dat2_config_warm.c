@@ -60,6 +60,7 @@ Task_Dat2ConfigWarm_Run(
     self->split = Dat2GroupCache_Get(cache, self->table, self->group);
     while( !self->split )
     {
+        TASK_YIELD_BEFORE(&self->task, &self->pt, io, LEDGER_CONFIG, 1);
         if( !Dat2GroupCache_Splitting(cache, self->table, self->group) )
         {
             ToriRS_IO_QueueCache(io, 0, 0, self->table, self->group, TORIRS_IO_CACHE_DAT2);
@@ -82,7 +83,6 @@ Task_Dat2ConfigWarm_Run(
         if( !Dat2GroupCache_Splitting(cache, self->table, self->group) &&
             !Dat2GroupCache_Get(cache, self->table, self->group) )
             break;
-        TASK_YIELD_IF_SPENT(&self->task, &self->pt, io);
     }
     PT_END(&self->pt);
 }

@@ -113,10 +113,9 @@ Task_CS2JitPackStore_Run(
     self->complete = 0;
     while( !self->complete )
     {
+        PT_TASK_YIELD_BEFORE(LEDGER_JIT, CS2JIT_STORE_UNIT_SCRIPTS);
         self->complete =
             CS2JitCache_StoreUnit(self->cache, self->lookup, self->lookup_user, CS2JIT_STORE_UNIT_SCRIPTS);
-        if( !self->complete )
-            PT_TASK_YIELD_IF_SPENT();
     }
 
     /* The cache lends the finished pack until StoreDone, which is after this

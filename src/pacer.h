@@ -252,22 +252,21 @@ void ToriRS_Pacer_NoteFrame(struct ToriRS_Pacer* pacer, uint64_t now_us, uint64_
  *          (--uncapped, a replay, a content test), or work queued that can
  *          run now (the boot asked for its next frame): sleeping through it
  *          would pace the work instead of the screen.
- *   SLEEP  the ordinary wait: the background queue is given the slack before
- *          the deadline (App_RunBackground), then the loop sleeps out what
- *          is left.
+ *   SLEEP  the ordinary wait: the sliced work is given what is left before
+ *          the deadline (main/main_slice.c), then the loop sleeps out the
+ *          rest.
  *   NAP    work is queued that only WAITS -- a read the platform has not
  *          answered, a join on one, another queue's state -- or the main
  *          queue's head waits on a read (a packet). Nothing can move
  *          it but the answer, so going straight on would spin the parallel
  *          queue against reads still on the wire; sleeping out the whole wait
  *          would leave a landed answer untaken until the next frame. The
- *          background queue is given the slack, then the wait is slept in
+ *          sliced work is given what is left, then the wait is slept in
  *          naps of TORIRS_LOOP_NAP_MS with a pump between them (App_PumpAsync,
  *          what the browser's torirs_web_io_pump does when a batch lands),
  *          and the wait ends the moment a pump moves anything.
  *
- * Every frame, whichever it is, has already given the background queue its
- * floor slice inside App_RunOnce, so a mode with no wait still feeds it.
+ * A mode with no wait still feeds the sliced work: the ledger's floor.
  */
 enum ToriRS_LoopWait
 {
@@ -303,13 +302,14 @@ char const* ToriRS_Pacer_LoopWaitName(enum ToriRS_LoopWait wait);
 
 /*
  * THE DISPLAY'S PERIOD, where the platform paces the loop to it and does not
- * say what it is: the browser's requestAnimationFrame. The period between two
- * callbacks is one vsync (16.7 ms at 60 Hz, 8.3 ms at 120 Hz) or a whole
- * number of them when a frame overran, so the shortest period of a window of
- * frames is the display's own. A window rather than all time, so one flukey
- * pair of callbacks does not shrink the estimate for the rest of the session
- * and a display that changes rate (a laptop dropping to 60 Hz on battery) is
- * followed within a window. 0 until the first window has closed.
+ * say what it is: the browser's requestAnimationFrame. The gap between two
+ * callbacks is one refresh (16.7 ms at 60 Hz, 8.3 at 120), or several when a
+ * frame overran, or less than one: a frame that starts late starts at once,
+ * and the next is on time again. So neither the shortest gap nor the mean is
+ * the period; the gap a quarter of a window's are shorter than is, as long as
+ * a quarter of its frames took one refresh. A window rather than all time: a
+ * display that changes rate (a laptop dropping to 60 Hz on battery) is
+ * followed within one. 0 until the first window has closed.
  */
 enum
 {
@@ -322,27 +322,11 @@ enum
 struct ToriRS_DisplayPeriod
 {
     uint64_t estimate_us;
-    uint64_t window_min_us;
+    uint64_t window_us[TORIRS_DISPLAY_PERIOD_WINDOW];
     int window_count;
 };
 
 /* One period between two display-paced frame starts. */
 void ToriRS_DisplayPeriod_Note(struct ToriRS_DisplayPeriod* display, uint64_t period_us);
-
-/*
- * Where a loop the platform paces (the browser's) may give the background
- * queue its slack until, or 0 when there is no slack left this frame.
- *
- * The slack is what is left before the next frame is due: the draw period
- * from the frame's start, and, when the loop is paced to a display whose
- * period is known (`display_period_us` > 0), no later than that period's
- * start less a quarter of it -- the browser composites after the callback
- * returns, and a callback still running at the next vsync costs the next
- * frame (at 60 Hz a 20 ms draw period runs 3 ms past it, every frame). A frame
- * that has overrun has none: 0, and the background queue has had its floor in
- * App_RunOnce, which steps every task once whatever the clock says.
- */
-uint64_t ToriRS_Pacer_SlackEndUs(
-    uint64_t frame_start_us, uint64_t draw_period_us, uint64_t display_period_us, uint64_t now_us);
 
 #endif /* PACER_H */

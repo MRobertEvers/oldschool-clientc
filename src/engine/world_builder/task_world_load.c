@@ -548,7 +548,7 @@ Task_WorldLoad_Run(
     struct CacheProvider* p = self->provider;
 
     /* Every read this task wants is a sibling's, so its own slot goes unused;
-     * `io` is asked only whether the slice is over (PT_TASK_YIELD_IF_SPENT). */
+     * `io` is asked only whether the slice is over (PT_TASK_YIELD_BEFORE). */
     (void)io;
 
     /* Before PT_BEGIN, so it counts every resume rather than the first. */
@@ -641,11 +641,11 @@ Task_WorldLoad_Run(
      * used to be two stages -- floors, then locs -- which put a whole round
      * trip of the loc group behind the floor records for no dependency at all.
      */
-    world_load_scan_chunk_refs(self);
     /* The scan walks every tile of every square: the one stretch of this task
      * long enough to be worth stopping for on a queue that is given time. On
      * a drained queue this never yields. */
-    PT_TASK_YIELD_IF_SPENT();
+    PT_TASK_YIELD_BEFORE(LEDGER_SCAN, (uint32_t)(self->chunk_count > 0 ? self->chunk_count : 1));
+    world_load_scan_chunk_refs(self);
     world_load_ask(self, &self->underlays, ASSET_KIND_CONFIG, ASSET_CONFIG_UNDERLAY);
     world_load_ask(self, &self->overlays, ASSET_KIND_CONFIG, ASSET_CONFIG_FLOTYPE);
     world_load_ask(self, &self->locs, ASSET_KIND_CONFIG, ASSET_CONFIG_LOC);
@@ -723,7 +723,7 @@ Task_WorldLoad_Run(
     world_load_note_outcomes(self);
     /* The face-texture walk below reads every face of every model just
      * landed. */
-    PT_TASK_YIELD_IF_SPENT();
+    PT_TASK_YIELD_BEFORE(LEDGER_FACES, (uint32_t)(self->models.count > 0 ? self->models.count : 1));
 
     /* 4c. Textures referenced by the loaded loc models (face texture ids) and
      * by loc retextures — preload so scenery is textured at rebuild (v1

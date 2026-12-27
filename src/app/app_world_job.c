@@ -69,25 +69,23 @@ PlatformWindow_TicksUs(void);
 extern uint64_t
 PlatformWindow_ThreadCpuUs(void);
 
-/* The slice App_RunOnce always gives the background queue, so every platform
- * loop moves it with no change of its own. */
-#define APP_BACKGROUND_FLOOR_US 2000u
-
-/* The background unit limit (TaskRunnerProf::unit_limit_us) as a multiple of the
- * floor slice: a task may do at most this many floors' worth of processor
- * time between two asks of "is the slice over?", because that is how far it
- * can carry the floor's guaranteed step past its deadline. Two floors: 4 ms,
- * the parallel compute check's threshold, so neither queue may hide more than
- * a fifth of a 20 ms frame in one piece of work. */
-#define APP_BACKGROUND_UNIT_FACTOR 2u
+/* The background unit limit (TaskRunnerProf::unit_limit_us): the processor
+ * time a task may take between two asks of "may the next unit start?", which
+ * is how far it can carry a frame past its deadline. The parallel compute
+ * check's threshold, so neither queue may hide more than a fifth of a 20 ms
+ * frame in one piece of work. */
+#define APP_BACKGROUND_UNIT_LIMIT_US 4000u
 
 static void
 app_world_retired_free(void);
 
-/* What the floor spends freeing a swapped-out scene's models per frame. */
+/* Models freed a unit: one of 512 (~0.07 ms when it was measured) was 1.3 ms
+ * on WebGL2 (2026-12-14, models with lent faces). */
+#define APP_GRAVEYARD_MODELS 64
+/* What a frame spends freeing them. */
 #define APP_GRAVEYARD_SLICE_US 500u
 
-/* The frame's packet pump committed a world job: the floor leaves the
+/* The frame's packet pump committed a world job: the sliced work leaves the
  * graveyard (and the retired scene) to the next frames, whose own work is
  * the ordinary frame's. */
 static int g_app_commit_this_frame;
@@ -105,8 +103,7 @@ static int g_app_commit_this_frame;
  * What still ends a wait is a matter of correctness, not time
  * (app_world_job_swap_now): the window full or the local player walked off
  * the drawn scene (the old scene cannot show what comes; the pump waits until
- * the swap, and a full window's job is given APP_BACKGROUND_BOOST_US of every
- * frame's floor instead of APP_BACKGROUND_FLOOR_US), a newer REBUILD
+ * the swap), a newer REBUILD
  * superseding the job (App_WorldJobSupersede), and the rebuild rig's framed
  * window. A worker lost mid-job restarts it inline (app_world_job_advance);
  * a zone the GPU refuses is baked again by the renderer.
@@ -127,7 +124,6 @@ static int g_app_commit_this_frame;
  * platform answers later (a JS5 or on-demand miss, the browser) can move that
  * frame, and no deadline ever fixed one: a promotion does not wait on reads.
  */
-#define APP_BACKGROUND_BOOST_US 6000u
 
 /* The scene side a root rebuild builds (the packet task passes the same). */
 /* The REBUILD's scene: the revision's [memory] working_map. */
@@ -343,7 +339,7 @@ app_background_runner_init(struct App* app)
     TaskProf_SetCostClock(&app->frame_runner, PlatformWindow_ThreadCpuUs);
     /* And what a background unit costs, on the same clock. */
     TaskProf_SetCostClock(&app->background_runner, PlatformWindow_ThreadCpuUs);
-    TaskProf_SetUnitLimit(&app->background_runner, APP_BACKGROUND_UNIT_FACTOR * APP_BACKGROUND_FLOOR_US);
+    TaskProf_SetUnitLimit(&app->background_runner, APP_BACKGROUND_UNIT_LIMIT_US);
     WorldRebuildJob_Reset(&app->world_job);
     RebuildFrameStats_Reset(&app->rebuild_frames);
     /* TORIRS_REBUILD_TIMING: marks on every frame, so the frame a rebuild
@@ -351,6 +347,7 @@ app_background_runner_init(struct App* app)
     if( WorldBuilder_TimingOn() )
         RebuildFrameStats_Arm(&app->rebuild_frames);
     TaskRunner_SetClock(&app->background_runner, app_runner_clock, NULL);
+    app_slice_init(app);
     /* The packet queue and the frame queue read the same clock. */
     TaskRunner_SetClock(&app->frame_runner, app_runner_clock, NULL);
     TaskRunner_SetClock(&app->packet_runner, app_runner_clock, NULL);
@@ -1153,6 +1150,14 @@ static uint64_t
 app_wr_now_us(void)
 {
     return PlatformWindow_TicksUs();
+}
+
+/* The scene half's size: what its read is asked for by. */
+static uint32_t
+app_wr_scene_kb(struct TaskWorker_Threaded_WorldRebuild const* self)
+{
+    size_t const bytes = self->scene_size > 0 ? self->scene_size : (size_t)self->held_size;
+    return (uint32_t)(bytes >> 10) + 1u;
 }
 
 /* One point of the timeline (TORIRS_REBUILD_TIMING only), on the job's clock. */
@@ -1993,6 +1998,8 @@ TaskWorker_Threaded_WorldRebuild_Run(
                 assert(self->scene_bytes);
             }
             assert(self->scene_size + (size_t)self->held_size <= self->scene_capacity);
+            /* A copy is about an eighth of what reading as much costs. */
+            PT_TASK_YIELD_BEFORE(LEDGER_SCENE, (uint32_t)(self->held_size >> 13) + 1u);
             memcpy(self->scene_bytes + self->scene_size, self->held, (size_t)self->held_size);
             self->scene_size += (size_t)self->held_size;
             ToriDraw_WireIn(&self->in, self->scene_bytes, self->scene_size);
@@ -2008,7 +2015,10 @@ TaskWorker_Threaded_WorldRebuild_Run(
             self->elements_left = ToriDraw_WireGetI32(&self->in);
             while( self->elements_left > 0 )
             {
-                uint64_t const t0 = app_wr_now_us();
+                uint64_t t0;
+
+                PT_TASK_YIELD_BEFORE(LEDGER_PART, 1);
+                t0 = app_wr_now_us();
 
                 app_world_rebuild_read_element(self, &self->in);
                 self->elements_left--;
@@ -2017,28 +2027,27 @@ TaskWorker_Threaded_WorldRebuild_Run(
                 if( (self->elements_left & 1023) == 0 )
                     WorldRebuildJob_NoteBuildUnit(job);
                 self->read_busy_us += app_wr_now_us() - t0;
-                if( self->elements_left > 0 && ToriRS_SliceSpent(&io->slice) )
-                    PT_TASK_YIELD_IF_SPENT();
             }
             assert(self->in.at == self->in.size);
         }
         else
         {
-            /* The scene half, whole: its last part is in. Read in three steps
-             * with a yield between them where the slice is spent: the World,
-             * the painter, the hidden placements (one step was 6-8 ms of a
-             * frame unthrottled, 35-87 ms at 6x CPU throttle). */
+            /* The scene half, whole: its last part is in. Read in three steps,
+             * each asked for: the World, the painter, the hidden placements
+             * (one step was 6-8 ms of a frame unthrottled, 35-87 ms at 6x CPU
+             * throttle). */
             assert(self->part == self->built.part_count - 1);
             assert(self->built.scene_part_first <= self->part);
+            PT_TASK_YIELD_BEFORE(LEDGER_SCENE, app_wr_scene_kb(self));
             self->step_from_us = app_wr_now_us();
             World_WireSceneGet(&self->in, job->stage_world);
             app_world_rebuild_scene_read_fixup(self, job->stage_world);
             self->read_busy_us += app_wr_now_us() - self->step_from_us;
-            PT_TASK_YIELD_IF_SPENT();
+            PT_TASK_YIELD_BEFORE(LEDGER_SCENE, app_wr_scene_kb(self));
             self->step_from_us = app_wr_now_us();
             painter_wire_get(&self->in, job->stage_builder->paint->painter, app_world_rebuild_remap, self);
             self->read_busy_us += app_wr_now_us() - self->step_from_us;
-            PT_TASK_YIELD_IF_SPENT();
+            PT_TASK_YIELD_BEFORE(LEDGER_SCENE, app_wr_scene_kb(self));
             self->step_from_us = app_wr_now_us();
             WorldBuilder_WireHiddenGet(&self->in, job->stage_builder);
             assert(self->in.at == self->in.size);
@@ -2074,9 +2083,10 @@ TaskWorker_Threaded_WorldRebuild_Run(
          * (ToriDraw_SceneStageForget) and the adoption sends the window as a
          * build in place's. */
         app_wr_mark(self, "feed", -1);
+        do
+            PT_TASK_YIELD_BEFORE(LEDGER_FEED, APP_WORLD_STAGE_ADDS_PER_UNIT);
         while( ToriDraw_SceneStageOpen(app->scene) &&
-               !ToriDraw_SceneStageStep(app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) )
-            PT_TASK_YIELD_IF_SPENT();
+               !ToriDraw_SceneStageStep(app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) );
         app_wr_mark(self, "fed", -1);
         /* The task ends here. The wait for the renderer to have it baked
          * and uploaded is the SWAP's, not the job's (app_world_job_swap_now). */
@@ -2206,7 +2216,7 @@ app_world_stage_spent(void* userdata)
     struct AppWorldStageSlice* s = (struct AppWorldStageSlice*)userdata;
 
     WorldRebuildJob_NoteBuildUnit(&s->app->world_job);
-    return ToriRS_SliceSpent(s->slice) || app_world_stage_crowded(s->app);
+    return ToriRS_SliceRefuses(s->slice, LEDGER_BUILD, 1) || app_world_stage_crowded(s->app);
 }
 
 static int
@@ -2221,6 +2231,9 @@ TaskWorker_Inline_WorldRebuild_Run(
 
     for( ;; )
     {
+        /* Where BuildStep stopped for the slice, too: it stops for nothing
+         * else that comes back here. */
+        PT_TASK_YIELD_BEFORE(LEDGER_BUILD, 1);
         {
             struct AppWorldStageSlice slice = { self->app, &io->slice };
 
@@ -2251,9 +2264,6 @@ TaskWorker_Inline_WorldRebuild_Run(
             app_world_job_mark_crowded(self->app);
             break;
         }
-        /* BuildStep stopped for the slice (it stops for nothing else). */
-        assert(ToriRS_SliceSpent(&io->slice));
-        PT_TASK_YIELD_IF_SPENT();
     }
 
     /*
@@ -2275,9 +2285,10 @@ TaskWorker_Inline_WorldRebuild_Run(
         /* Open: a live renderer switch forgets the stage
          * (ToriDraw_SceneStageForget) and the adoption sends the window as a
          * build in place's. */
+        do
+            PT_TASK_YIELD_BEFORE(LEDGER_FEED, APP_WORLD_STAGE_ADDS_PER_UNIT);
         while( ToriDraw_SceneStageOpen(self->app->scene) &&
-               !ToriDraw_SceneStageStep(self->app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) )
-            PT_TASK_YIELD_IF_SPENT();
+               !ToriDraw_SceneStageStep(self->app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) );
         /* The task ends here. The wait for the renderer to have it baked
          * and uploaded is the SWAP's, not the job's (app_world_job_swap_now):
          * a task that waited would be stepped to no end by a finish
@@ -3682,6 +3693,7 @@ App_RunBackground(
         deadline_us = t0 + 1;
     job = &app->world_job;
     building = WorldRebuildJob_Pending(job) && WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_STAGE;
+    app->background_runner.ledger = App_FrameLocked(app) ? NULL : &app->ledger;
     (void)TaskRunner_RunUntil(&app->background_runner, deadline_us);
     /* A gather that ended in this slice hands the rest of it to the build. */
     if( WorldRebuildJob_Pending(job) && WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_GATHER &&
@@ -3691,6 +3703,7 @@ App_RunBackground(
         building = 1;
         (void)TaskRunner_RunUntil(&app->background_runner, deadline_us);
     }
+    app->background_runner.ledger = NULL;
     t1 = TaskRunner_Now(&app->background_runner);
     if( WorldRebuildJob_Pending(job) )
     {
@@ -3746,57 +3759,120 @@ app_background_step_report(struct App* app)
     }
 }
 
-/* The world job's window is full (the pump waits for it) and it is stepped
- * in real time: its floor is boosted (APP_BACKGROUND_BOOST_US). No clock
- * boosts it (NO DEADLINE). */
-static int
-app_world_job_boosted(struct App* app)
+/* The queue's pump for the frame, `before_picture` or after it. In a
+ * frame-locked run it has no limit (APP_BACKGROUND_DEADLINE_NEVER);
+ * otherwise the frame's ledger says what of it may run. */
+static void
+app_slice_background(
+    struct App* app,
+    int before_picture)
 {
-    struct WorldRebuildJob const* job = &app->world_job;
-
-    if( !WorldRebuildJob_Pending(job) || App_FrameLocked(app) || WorldRebuildJob_TasksDone(job) )
-        return 0;
-    return App_WorldWindowFull(app);
-}
-
-void
-app_run_background_floor(struct App* app)
-{
-    int const commit_frame = g_app_commit_this_frame && !App_FrameLocked(app);
-
-    assert(app);
-    g_app_commit_this_frame = 0;
-    /* The last commit's old scene, a piece a frame (not in the commit's
-     * frame: real time only, a frame-locked run's frees are counted). */
-    if( !commit_frame )
-        app_world_retired_step();
-    /* A retired world's arena ends once nothing of it can still be freed: the
-     * graveyard below holds its models until they are. */
-    if( World_ArenasRetired() > 0 && (!app->scene || app->scene->graveyard_count == 0) )
-        World_ArenasReap();
-    /* The models a swap buried (WorldBuilder_HotSwap): freed in chunks while
-     * the floor's slice lasts. A chunk is 64: one of 512 (~0.07 ms when it
-     * was measured) was 1.3 ms of the frame after a rebuild's commit on
-     * WebGL2 (2026-12-14, models with lent faces), past the slice it is
-     * checked against. */
-    if( app->scene && app->scene->graveyard_count > 0 && !commit_frame )
-    {
-        /* Deterministic mode frees the whole graveyard in the frame after
-         * the swap: which models are freed, and so which pool slots a later
-         * allocation reuses, must not be the wall clock's choice. */
-        int const all = App_FrameLocked(app);
-        uint64_t const until = PlatformWindow_TicksUs() + APP_GRAVEYARD_SLICE_US;
-        while( ToriDraw_SceneGraveyardDrain(app->scene, 64) > 0 && (all || PlatformWindow_TicksUs() < until) )
-            ;
-    }
     if( !app->background_runner.queue->head )
         return;
     app_contract_note_background_floor();
-    g_job_tally.in_floor = 1;
-    app_deferred_floor_pass(
-        app, app_background_deadline(app, app_world_job_boosted(app) ? APP_BACKGROUND_BOOST_US : APP_BACKGROUND_FLOOR_US));
+    g_job_tally.in_floor = before_picture;
+    app_deferred_floor_pass(app, APP_BACKGROUND_DEADLINE_NEVER);
     g_job_tally.in_floor = 0;
     app_background_step_report(app);
+}
+
+/* A retired world's arena ends once nothing of it can still be freed: the
+ * graveyard holds its models until they are. */
+static void
+app_slice_reap(struct App* app)
+{
+    if( World_ArenasRetired() > 0 && (!app->scene || app->scene->graveyard_count == 0) )
+        World_ArenasReap();
+}
+
+/* What a swap left behind, a piece a frame, not in the swap's own frame. */
+static void
+app_slice_graveyard(struct App* app)
+{
+    int const commit_frame = g_app_commit_this_frame;
+    uint64_t until;
+
+    g_app_commit_this_frame = 0;
+    if( commit_frame )
+        return;
+    app_world_retired_step();
+    app_slice_reap(app);
+    if( !app->scene || app->scene->graveyard_count == 0 )
+        return;
+    until = PlatformWindow_TicksUs() + APP_GRAVEYARD_SLICE_US;
+    while( ToriDraw_SceneGraveyardDrain(app->scene, APP_GRAVEYARD_MODELS) > 0 && PlatformWindow_TicksUs() < until )
+        ;
+}
+
+void
+app_slice_early(struct App* app)
+{
+    assert(app);
+    if( App_FrameLocked(app) )
+    {
+        /* Everything, here, and the old scene whole in the frame after the
+         * swap: which models are freed, and so which pool slots a later
+         * allocation reuses, must not be the wall clock's choice. */
+        g_app_commit_this_frame = 0;
+        app_world_retired_step();
+        app_slice_reap(app);
+        while( app->scene && app->scene->graveyard_count > 0 )
+            ToriDraw_SceneGraveyardDrain(app->scene, APP_GRAVEYARD_MODELS);
+        app_slice_background(app, 1);
+        return;
+    }
+    app_slice_graveyard(app);
+    app_slice_background(app, 1);
+}
+
+void
+App_RunSliced(struct App* app)
+{
+    assert(app);
+    if( App_FrameLocked(app) )
+        return;
+    app_slice_background(app, 0);
+}
+
+/* Nothing on the screen to keep smooth: the boot, a world that is not there
+ * yet. */
+static bool
+app_slice_holding(struct App* app)
+{
+    return !RS_ClientPhase_Ready(&app->phase) || WorldLoadState_Inflight(&app->world_load) ||
+           (app->scene && ToriDraw_SceneWorldPending(app->scene));
+}
+
+static uint64_t
+app_slice_clock(void* ud)
+{
+    (void)ud;
+    return PlatformWindow_TicksUs();
+}
+
+void
+app_slice_init(struct App* app)
+{
+    assert(app);
+    Ledger_Init(&app->ledger, app_slice_clock, NULL);
+    for( int k = LEDGER_FIRST_LATE; k < LEDGER_KIND_COUNT; k++ )
+        app->ledger.kind[k].late = true;
+    app->ledger.clock_step_us = Ledger_MeasureClockStep(&app->ledger);
+}
+
+void
+App_FrameOpen(
+    struct App* app,
+    uint64_t start_us,
+    uint32_t period_us,
+    bool display_paced)
+{
+    assert(app);
+    Ledger_SetCounted(&app->ledger, App_FrameLocked(app));
+    app->ledger.display_paced = display_paced;
+    app->ledger.holding = app_slice_holding(app);
+    Ledger_Open(&app->ledger, start_us, period_us);
+    app->slice.frame_open = 1;
 }
 
 /* --- TORIRS_WORLD_DIGEST: what a rebuild left, comparable across modes ----- */

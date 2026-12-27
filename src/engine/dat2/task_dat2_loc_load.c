@@ -83,6 +83,7 @@ Task_Dat2LocLoad_Run(
     task->group = Dat2GroupCache_Get(task->bc->group_cache, task->group_table, task->group_id);
     while( !task->group )
     {
+        TASK_YIELD_BEFORE(&task->task, &task->pt, io, LEDGER_CONFIG, 1);
         if( !Dat2GroupCache_Splitting(task->bc->group_cache, task->group_table, task->group_id) )
         {
             ToriRS_IO_QueueCache(io, 0, 0, task->group_table, task->group_id, TORIRS_IO_CACHE_DAT2);
@@ -102,7 +103,6 @@ Task_Dat2LocLoad_Run(
         if( !Dat2GroupCache_Splitting(task->bc->group_cache, task->group_table, task->group_id) &&
             !Dat2GroupCache_Get(task->bc->group_cache, task->group_table, task->group_id) )
             break;
-        TASK_YIELD_IF_SPENT(&task->task, &task->pt, io);
     }
 
     if( !task->group )

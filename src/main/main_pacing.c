@@ -108,24 +108,13 @@ MainPacing_KindSelected(struct MainHost* host)
 }
 
 #if !defined(__EMSCRIPTEN__)
-/* The background queue's slack: App_RunBackground up to `until_ms`. Costs
- * nothing when the queue is empty. */
-void
-MainPacing_GiveBackgroundSlack(struct MainHost* host, uint64_t until_ms)
+/* A time on the loop's millisecond clock, on the microsecond one. */
+static uint64_t
+pacing_us_of_ms(uint64_t at_ms)
 {
-    assert(host);
     uint64_t const now_ms = PlatformWindow_Ticks64();
-    uint64_t t0;
-
-    if( until_ms <= now_ms || !host->app.background_runner.queue->head )
-        return;
-    t0 = PlatformWindow_TicksUs();
-    App_RunBackground(&host->app, t0 + (until_ms - now_ms) * 1000u);
-    host->loop_trace.slack_calls++;
-    /* Read only for the queue_contract source's loop line: a clock read
-     * nothing else wants. */
-    if( TaskRunner_ContractTrace() )
-        host->loop_trace.slack_us += PlatformWindow_TicksUs() - t0;
+    uint64_t const now_us = PlatformWindow_TicksUs();
+    return at_ms > now_ms ? now_us + (at_ms - now_ms) * 1000u : now_us;
 }
 
 /*
@@ -134,8 +123,8 @@ MainPacing_GiveBackgroundSlack(struct MainHost* host, uint64_t until_ms)
  * another queue. Sleep it out TORIRS_LOOP_NAP_MS at a time, and between naps
  * pump the queues the way the browser does when a batch lands
  * (torirs_web_io_pump): App_PumpAsync takes up whatever answers arrived, and
- * the background queue is given what is left of the slack, since an answer
- * may be its. Back to the frames as soon as a pump runs anything, or nothing
+ * the sliced work goes on for as long as the frame's ledger still allows,
+ * since an answer may be its. Back to the frames as soon as a pump runs anything, or nothing
  * is left queued: the next frame publishes what it did. Never a spin -- every
  * turn of this loop sleeps -- and never a frame late on an answer by more
  * than a nap.
@@ -159,7 +148,7 @@ MainPacing_WaitNapping(struct MainHost* host, uint64_t wait_until_ms)
         PlatformWindow_SleepUntil(nap_until);
         host->loop_trace.naps++;
         (void)App_PumpAsync(&host->app, 0);
-        MainPacing_GiveBackgroundSlack(host, wait_until_ms);
+        MainSlice_More(host);
         if( App_AsyncMoved(&host->app) )
         {
             host->loop_trace.nap_pumps_moved++;
@@ -197,8 +186,8 @@ MainPacing_WaitNapping(struct MainHost* host, uint64_t wait_until_ms)
  * not wait in that state either (ToriRS_Pacer_LoopWait: work that can run
  * now -- no wait).
  *
- * Decided before the frame's background slack, which ends before the next
- * vsync only when the next frame is a raf one.
+ * Decided before the frame's sliced work, which has until the next refresh
+ * only when the next frame is a raf one.
  */
 static int
 web_boot_can_run_now(struct MainHost* host)
@@ -312,6 +301,48 @@ MainPacing_Init(struct MainHost* host)
         MainPacing_MindelMs());
 }
 
+#if defined(TORIRS_PLATFORM_WEB)
+/* The display's period: measured, or 60 Hz until the first frames have said. */
+static uint32_t
+web_display_period_us(struct MainHost const* host)
+{
+    uint64_t const measured = host->pacing.display_period.estimate_us;
+    return measured > 0 ? (uint32_t)measured : 16667u;
+}
+
+/* The time of the refresh this callback is for: requestAnimationFrame's own
+ * argument, which Emscripten does not pass on. */
+EM_JS(double, web_animation_frame_ms, (void), {
+    const at = document.timeline ? document.timeline.currentTime : null;
+    return typeof at === 'number' ? at : 0;
+});
+
+/* 0 when it is not to be believed: not a frame of the last few. */
+static uint64_t
+web_refresh_us(uint64_t frame_start_us)
+{
+    double const ms = web_animation_frame_ms();
+    uint64_t const at_us = ms > 0 ? (uint64_t)(ms * 1000.0) : 0u;
+    return at_us <= frame_start_us && at_us + 100000u > frame_start_us ? at_us : 0u;
+}
+
+/* When the frame after this one is due, as MainPacing_WebPaceNextFrame has just
+ * set it. */
+static uint64_t
+web_next_frame_us(
+    struct MainHost const* host,
+    struct MainFrame const* f)
+{
+    if( host->pacing.paced_mode == EM_TIMING_RAF )
+        return (host->pacing.refresh_us ? host->pacing.refresh_us : f->frame_start_us) + web_display_period_us(host);
+    if( host->pacing.paced_mode == EM_TIMING_SETIMMEDIATE )
+        return 0;
+    if( host->pacing.paced_value > 0 )
+        return f->frame_start_us + (uint64_t)host->pacing.paced_value * 1000u;
+    return f->frame_start_us + (uint64_t)ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer) * 1000u;
+}
+#endif
+
 void
 MainPacing_FrameBegin(struct MainHost* host, struct MainFrame* f)
 {
@@ -335,15 +366,33 @@ MainPacing_FrameBegin(struct MainHost* host, struct MainFrame* f)
     host->pacing.s_timing_frame_start_us = f->frame_start_us;
 #endif
 #if defined(TORIRS_PLATFORM_WEB)
-    /* The display's period: the gap between two frame starts whose both ends
+    /* The display's period: the gap between two refreshes whose both ends
      * were raf callbacks (a period is judged by the mode that scheduled this
      * callback, installed at the end of the previous frame by
      * MainPacing_WebPaceNextFrame). */
+    host->pacing.prev_refresh_us = host->pacing.refresh_us;
+    host->pacing.refresh_us =
+        host->pacing.paced_mode == EM_TIMING_RAF ? web_refresh_us(f->frame_start_us) : 0u;
     if( host->pacing.prev_frame_start_us != 0 && f->frame_start_us > host->pacing.prev_frame_start_us &&
         host->pacing.paced_mode == EM_TIMING_RAF && host->pacing.prev_paced_mode == EM_TIMING_RAF )
-        ToriRS_DisplayPeriod_Note(&host->pacing.display_period, f->frame_start_us - host->pacing.prev_frame_start_us);
+        ToriRS_DisplayPeriod_Note(
+            &host->pacing.display_period,
+            host->pacing.refresh_us > host->pacing.prev_refresh_us && host->pacing.prev_refresh_us > 0
+                ? host->pacing.refresh_us - host->pacing.prev_refresh_us
+                : f->frame_start_us - host->pacing.prev_frame_start_us);
+    {
+        bool const display_paced =
+            host->pacing.paced_mode == EM_TIMING_RAF && host->pacing.prev_paced_mode == EM_TIMING_RAF;
+        uint32_t const period_us = host->pacing.paced_mode == EM_TIMING_RAF
+                                       ? web_display_period_us(host)
+                                       : (uint32_t)ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer) * 1000u;
+        App_FrameOpen(&host->app, f->frame_start_us, period_us, display_paced);
+    }
     host->pacing.prev_paced_mode = host->pacing.paced_mode;
     host->pacing.prev_frame_start_us = f->frame_start_us;
+#else
+    App_FrameOpen(
+        &host->app, f->frame_start_us, (uint32_t)ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer) * 1000u, false);
 #endif
 }
 
@@ -379,9 +428,8 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
      * that only waits -- the wait slept in naps with a pump between them
      * (MainPacing_WaitNapping), ended the moment a pump moves anything.
      *
-     * The background queue's slack below is taken whenever the loop waits.
-     * A frame that does not wait gives it the floor slice alone
-     * (app_run_background_floor), which every App_RunOnce pays.
+     * The sliced work below has what is left before the wait ends; a frame
+     * that does not wait gives it the ledger's floor alone.
      */
     ContentTest_End(&host->app, host->sock);
     {
@@ -441,15 +489,11 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
                 ? ToriRS_Pacer_LockedDeadline(&host->pacing.frame_pacer, PlatformWindow_Ticks64())
                 : ToriRS_Pacer_WaitDeadline(&host->pacing.frame_pacer, f->frame_start_ms, PlatformWindow_Ticks64());
 
-        /* The slack before the deadline is the background queue's before it
-         * is the sleep's: work nothing in the frame waits on, run until the
-         * frame would have woken anyway (App_RunBackground; nothing queued
-         * costs nothing). Not in a frame-locked run: its
-         * floor already ran the queue to a standstill, and slack measured
-         * on the wall clock is the machine's to give. */
+        /* The time before the deadline is the sliced work's before it is
+         * the sleep's (not in a frame-locked run: MainSlice_Run). */
+        uint64_t const wait_until_us = pacing_us_of_ms(wait_until_ms);
         uint64_t const slack_begin_us = PlatformWindow_TicksUs();
-        if( !GameClock_FrameLocked(&host->clock) )
-            MainPacing_GiveBackgroundSlack(host, wait_until_ms);
+        MainSlice_Run(host, wait_until_us);
 
         if( host->pacing.pace_spin )
         {
@@ -467,42 +511,26 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
 
         {
             uint64_t const pace_end_us = PlatformWindow_TicksUs();
-            /* The pacer is told the slack, not the sleep: what the
-             * background queue was given was the frame's to give, and it
-             * stops at the deadline. Measured from after it, a frame whose
-             * slack the queue had used read as "did not fit", so 40 frames of
-             * a busy background queue (a world job's window) could drop a
-             * phone to 33 ms with frames that fit (Moto X, 2026-12-03: the
-             * threaded rebuild tripped it, the inline one did not). */
-            ToriRS_Pacer_NoteFrame(&host->pacing.frame_pacer, pace_end_us, pace_end_us - slack_begin_us);
+            /* The pacer is told the slack, not the sleep: what the sliced
+             * work was given was the frame's to give. Measured from after
+             * it, a frame whose slack that work had used read as "did not
+             * fit", so 40 frames of a world job's window could drop a phone
+             * to 33 ms with frames that fit (Moto X, 2026-12-03). What it ran
+             * past the deadline (the ledger's floor) was not slack. */
+            uint64_t const slack_end_us = pace_end_us < wait_until_us ? pace_end_us : wait_until_us;
+            ToriRS_Pacer_NoteFrame(
+                &host->pacing.frame_pacer, pace_end_us, slack_end_us > slack_begin_us ? slack_end_us - slack_begin_us : 0u);
         }
     }
+    else
+        MainSlice_Run(host, 0);
 #else
-    /* The browser has no wait to fill, so its slack is what is left after
-     * this frame's work before the next frame is due: the background queue's
-     * (App_RunBackground). Due is the draw period from the frame's start and,
-     * on requestAnimationFrame, no later than the display's next vsync less
-     * the compositor's share (ToriRS_Pacer_SlackEndUs) -- a 20 ms period on a
-     * 60 Hz display ran every callback 3 ms past its vsync while a background
-     * job had work, which costs the next frame, and the background queue
-     * never withholds one. A frame that has overrun has no slack and gives
-     * none: the floor in App_RunOnce has already stepped every background
-     * task once, whatever the clock said. */
-    {
-        uint64_t const period_us = (uint64_t)ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer) * 1000u;
-        uint64_t display_us;
-        uint64_t slack_end_us;
-
-        /* The next frame's timing first: the slack ends before the next
-         * vsync only when the next frame is a raf one. */
-        MainPacing_WebPaceNextFrame(host);
-        display_us = host->pacing.paced_mode == EM_TIMING_RAF ? host->pacing.display_period.estimate_us : 0;
-        slack_end_us =
-            period_us > 0 ? ToriRS_Pacer_SlackEndUs(f->frame_start_us, period_us, display_us, PlatformWindow_TicksUs()) : 0;
-        /* None in a frame-locked run, as on the native loop. */
-        if( slack_end_us && !GameClock_FrameLocked(&host->clock) )
-            App_RunBackground(&host->app, slack_end_us);
-    }
+    /* The browser has no wait to fill: the sliced work has what is left
+     * before the next frame is due. On requestAnimationFrame that is the
+     * display's next refresh, whatever the draw period; on a timer, the
+     * timer's. The next frame's timing first, since that is what says which. */
+    MainPacing_WebPaceNextFrame(host);
+    MainSlice_Run(host, web_next_frame_us(host, f));
 #endif
 }
 

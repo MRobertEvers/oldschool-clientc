@@ -509,29 +509,17 @@ ToriRS_Pacer_LoopWaitName(enum ToriRS_LoopWait wait)
 void
 ToriRS_DisplayPeriod_Note(struct ToriRS_DisplayPeriod* display, uint64_t period_us)
 {
+    int at;
+
     assert(display);
     if( period_us < TORIRS_DISPLAY_PERIOD_MIN_US )
         return;
-    if( display->window_count == 0 || period_us < display->window_min_us )
-        display->window_min_us = period_us;
+    /* Kept in order, shortest first. */
+    for( at = display->window_count; at > 0 && display->window_us[at - 1] > period_us; at-- )
+        display->window_us[at] = display->window_us[at - 1];
+    display->window_us[at] = period_us;
     if( ++display->window_count < TORIRS_DISPLAY_PERIOD_WINDOW )
         return;
-    display->estimate_us = display->window_min_us;
+    display->estimate_us = display->window_us[TORIRS_DISPLAY_PERIOD_WINDOW / 4];
     display->window_count = 0;
-    display->window_min_us = 0;
-}
-
-uint64_t
-ToriRS_Pacer_SlackEndUs(
-    uint64_t frame_start_us, uint64_t draw_period_us, uint64_t display_period_us, uint64_t now_us)
-{
-    uint64_t end = frame_start_us + draw_period_us;
-
-    if( display_period_us > 0 )
-    {
-        uint64_t const display_end = frame_start_us + display_period_us - display_period_us / 4;
-        if( display_end < end )
-            end = display_end;
-    }
-    return end > now_us ? end : 0;
 }

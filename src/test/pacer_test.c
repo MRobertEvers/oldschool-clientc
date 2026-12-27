@@ -280,12 +280,7 @@ test_loop_wait(void)
     TEST_ASSERT(strcmp(ToriRS_Pacer_LoopWaitName(TORIRS_LOOP_WAIT_NAP), "nap") == 0, "names");
 }
 
-/*
- * The browser lane's background slack (main.c, the frame loop's #else
- * branch): the display period is the shortest raf-paced period of a window,
- * and the slack ends at the earlier of the draw period and the display's
- * next vsync less a quarter -- or is 0 once the frame has overrun.
- */
+/* The browser lane's refresh, from the gaps between its frames. */
 static void
 test_display_period(void)
 {
@@ -304,27 +299,10 @@ test_display_period(void)
     for( int i = 0; i < TORIRS_DISPLAY_PERIOD_WINDOW; i++ )
         ToriRS_DisplayPeriod_Note(&display, 33333);
     TEST_ASSERT(display.estimate_us == 33333, "a display that changes rate is followed within a window");
-}
-
-static void
-test_slack_end(void)
-{
-    /* No display known: the draw period from the frame's start. */
-    TEST_ASSERT(
-        ToriRS_Pacer_SlackEndUs(1000000, 20000, 0, 1005000) == 1020000,
-        "with no display period the slack runs to the draw period");
-    /* 60 Hz: the vsync less a quarter, not the 20 ms draw period. */
-    TEST_ASSERT(
-        ToriRS_Pacer_SlackEndUs(1000000, 20000, 16667, 1005000) == 1000000 + 16667 - 16667 / 4,
-        "on a 60 Hz display the slack ends before the next vsync");
-    /* A display slower than the draw period does not stretch it. */
-    TEST_ASSERT(
-        ToriRS_Pacer_SlackEndUs(1000000, 20000, 33333, 1005000) == 1020000,
-        "a slow display never extends the slack past the draw period");
-    /* Overrun: no slack at all (the floor in App_RunOnce has stepped every
-     * background task already). */
-    TEST_ASSERT(ToriRS_Pacer_SlackEndUs(1000000, 20000, 16667, 1013000) == 0, "an overrun frame has no slack");
-    TEST_ASSERT(ToriRS_Pacer_SlackEndUs(1000000, 20000, 0, 1020000) == 0, "a frame at its period has no slack");
+    /* Every fifth frame starts late, so the gap after it is short. */
+    for( int i = 0; i < TORIRS_DISPLAY_PERIOD_WINDOW; i++ )
+        ToriRS_DisplayPeriod_Note(&display, i % 5 == 0 ? 22000 : i % 5 == 1 ? 11333 : 16667);
+    TEST_ASSERT(display.estimate_us == 16667, "a late frame's short successor is not the display's period");
 }
 
 /*
@@ -408,7 +386,6 @@ main(void)
     test_names();
     test_loop_wait();
     test_display_period();
-    test_slack_end();
     test_deadline_pacer();
     test_locked_deadline();
     test_gameshell_on_budget();

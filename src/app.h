@@ -633,15 +633,14 @@ struct App
      *      a TASK_PROFILING build).
      *   4. THE BACKGROUND QUEUE (background_runner) is the DEFERRED queue:
      *      detached work (App_TaskDetach) and CPU-heavy work, and it is
-     *      GIVEN TIME: a floor slice every App_RunOnce
-     *      (app_run_background_floor) plus whatever slack the platform loop
-     *      has before its next frame is due (App_RunBackground; in the
-     *      browser no later than the display's next vsync,
-     *      ToriRS_Pacer_SlackEndUs). Each pump steps every task that can run
-     *      ONCE whatever the clock says -- the queue always makes progress,
-     *      even on a frame that missed its deadline -- then keeps stepping
-     *      until every task is done or the slice is up; a long task checks
-     *      the clock itself (PT_TASK_YIELD_IF_SPENT). Neither the script
+     *      GIVEN TIME, by the frame's ledger (App::ledger): a pump at the
+     *      end of every App_RunOnce, in which only small work may run
+     *      (app_slice_early), and one once the picture is out, up to when the
+     *      next frame is due (App_RunSliced). Each pump steps every task
+     *      that can run at least once; a task asks the ledger before each
+     *      unit of its work (PT_TASK_YIELD_BEFORE), and one the frame has no
+     *      room for stops while those behind it go on. A frame with no room
+     *      at all still gives a floor, so the queue always makes progress. Neither the script
      *      settle nor the packet pump steps it; a job with a deadline is
      *      finished by its owner (App_WorldJobPoll), the one exception, and
      *      an explicit one.
@@ -720,14 +719,25 @@ struct App
      * (App_TaskDetach: continuations, sign-in, file saves, plugin reads) with
      * what it awaits by Task_Spawn or inline, the world job, and the
      * decode halves loaders hand it. Parallel, own queue + io, SHARED px.
-     * Given time rather than drained -- a floor slice every App_RunOnce, and
-     * whatever slack the platform loop has before its frame deadline
-     * (App_RunBackground) -- so neither the main queue's drain nor anything
+     * Given time rather than drained -- by the frame's ledger, in
+     * App_RunOnce and after the picture (App_RunSliced) -- so neither the
+     * main queue's drain nor anything
      * that calls it ever steps it. A job on it that must be done by a deadline is
      * finished by its owner (the world job, app_world_job.c). Nothing settles
      * a transaction on it, so its had_work latch is never set.
      */
     struct TaskRunner background_runner;
+    /** The frame's ledger (ledger/ledger.h): what of the work nobody waits
+     *  for may still run in this frame -- background_runner's units, the
+     *  cache reads the executor holds, the renderer's bake and uploads, a
+     *  swapped-out scene's frees. Opened by App_FrameOpen. */
+    struct Ledger ledger;
+    struct
+    {
+        /* App_FrameOpen was called for the App_RunOnce to come: the host
+         * gives the sliced work the rest of the frame itself. */
+        int frame_open;
+    } slice;
     /** Where a task opens a worker conversation (taskworker/taskworker.h):
      *  named on the three runners' batches, pumped every App_PumpAsync. A
      *  conversation goes to a worker thread only from a task on the
@@ -3312,21 +3322,34 @@ int
 App_WorldSettled(struct App const* app);
 
 /**
- * Give the background queue time until `deadline_us` (PlatformWindow_TicksUs
- * clock): one pump of it (TaskRunner_RunUntil), in which every task that can
- * run is stepped once even if the deadline has already passed, then more
- * while time remains. Called by App_RunOnce with a floor slice, and by a
- * platform loop with the slack before its frame deadline instead of sleeping
- * it. A frame-locked run (App_FrameLocked) gets no slack, and its floor has no
- * limit (app_background_deadline): how far the queue gets in a frame is then
- * the frame's, never the machine's. Never from inside the script settle, a logic tick or a task of another
- * queue (the frame contract, beside the runners above). Costs nothing when
- * the queue is empty.
+ * THE SLICED WORK OF A FRAME: what nobody waits for, as the frame's ledger
+ * allows it (App::ledger).
+ *
+ *     App_FrameOpen     the frame begins: when, how long frames are, whether
+ *                       their starts are a display's
+ *     App_RunOnce       ... its own work; the small kinds may run (a sound, a
+ *                       cache read, a continuation), at most a floor's worth
+ *     (the host draws and presents)
+ *     Ledger_Drawn      ... the rest of the frame is the sliced work's
+ *     App_RunSliced     the App's share: cache reads held, one pump of the
+ *                       background queue, a swapped-out scene's frees. May be
+ *                       called again before the next frame.
+ *
+ * A host that calls App_RunOnce alone gets all of it from there, a floor's
+ * worth. A frame-locked run (App_FrameLocked) does every bit of it inside
+ * App_RunOnce, by count and not by time, and App_RunSliced does nothing.
+ * Never from inside the script settle, a logic tick or a task of a queue (the
+ * frame contract, beside the runners above).
  */
 void
-App_RunBackground(
+App_FrameOpen(
     struct App* app,
-    uint64_t deadline_us);
+    uint64_t start_us,
+    uint32_t period_us,
+    bool display_paced);
+
+void
+App_RunSliced(struct App* app);
 
 /** Drain WorldEventKind_EntityRemoved into ToriDraw_SceneElementRemove.
  *  Required before a scene rebuild begins (ResetSceneAlloc asserts the queue

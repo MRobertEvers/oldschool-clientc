@@ -8,8 +8,8 @@
  *
  * THE QUEUE is the deferred queue, app->background_runner (App_TaskDetach).
  * A task is added there as an ordinary task, never render-blocking, so the
- * frame is not held for it; it runs in that queue's slice: once a frame
- * after the draw (app_run_background_floor), plus the loop's slack, every
+ * frame is not held for it; it runs in that queue's pumps: one before the
+ * picture (app_slice_early) and one after it (App_RunSliced), every
  * ready task stepped at least once (so a continuation whose asset landed is
  * applied in the frame it landed and drawn in the next). The loads it waits
  * on are the assets table's, on the parallel queue, pumped as always.

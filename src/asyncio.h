@@ -2,6 +2,8 @@
 #define ASYNCIO_H
 
 #define MINIPT_ENABLE_USER_PTR 1
+#include "ledger/ledger.h"
+#include "ledger/ledger_kinds.h"
 #include "mem/torirs_mem.h"
 #include <3rd/minipt.h>
 
@@ -626,6 +628,16 @@ struct ToriRS_Slice
      */
     int sliced;
     /**
+     * While set, the slice is the frame ledger's (ledger/ledger.h): "may the
+     * next unit start" is asked of it, unit by unit, with what the unit is
+     * (ToriRS_SliceRefuses), and neither the deadline above nor `grace`
+     * decides. The owner's, for a pass (TaskRunner::ledger).
+     */
+    struct Ledger* ledger;
+    /** The ledger refused the task now running its next unit: it stops, and
+     *  the tasks behind it, whose units may be smaller, still run. */
+    int refused;
+    /**
      * The unit meter of a sliced pass (TaskRunnerProf::unit_limit_us): a
      * slice can be overrun by as much work as a task does between two asks
      * of "is the slice over?". Measurement only (task_profiling.h).
@@ -633,11 +645,17 @@ struct ToriRS_Slice
     struct TaskSliceProf prof;
 };
 
-/** Is the slice over? Always no for a pass with no limit, without reading
- *  the clock; always no on a queue that is not time-sliced (`sliced`); and
- *  no for the first ask of a task's guaranteed turn. */
+/** Must the task stop before its next unit: `amount` of `kind`
+ *  (ledger/ledger_kinds.h)? Always no for a pass with no limit, without
+ *  reading a clock; always no on a queue that is not time-sliced (`sliced`).
+ *  Without a ledger it is the slice's deadline that says, and the first ask of
+ *  a task's guaranteed turn is always a no. Once it is yes it stays yes until
+ *  the task has stopped. */
 static inline int
-ToriRS_SliceSpent(struct ToriRS_Slice* slice)
+ToriRS_SliceRefuses(
+    struct ToriRS_Slice* slice,
+    int kind,
+    uint32_t amount)
 {
     assert(slice != NULL);
     if( slice->deadline_us == 0 )
@@ -645,6 +663,12 @@ ToriRS_SliceSpent(struct ToriRS_Slice* slice)
     if( !slice->sliced )
         return 0;
     TaskProf_SliceAsk(&slice->prof);
+    if( slice->ledger )
+    {
+        if( !slice->refused )
+            slice->refused = !Ledger_Ask(slice->ledger, kind, amount, 0);
+        return slice->refused;
+    }
     if( slice->grace )
     {
         slice->grace = 0;
@@ -657,6 +681,13 @@ ToriRS_SliceSpent(struct ToriRS_Slice* slice)
             slice->spent = 1;
     }
     return slice->spent;
+}
+
+/** ToriRS_SliceRefuses for a small unit of no kind of its own. */
+static inline int
+ToriRS_SliceSpent(struct ToriRS_Slice* slice)
+{
+    return ToriRS_SliceRefuses(slice, LEDGER_SMALL, 1);
 }
 
 /*
@@ -1034,9 +1065,18 @@ ToriRS_TaskAskCycle(
  * nobody steps the queue again within the same slice.
  */
 #define TASK_YIELD_IF_SPENT(task, pt, io_)                                                     \
+    TASK_YIELD_BEFORE(task, pt, io_, LEDGER_SMALL, 1)
+
+/*
+ * The same, saying what comes next: a unit of `kind_`, `amount_` large
+ * (ledger/ledger_kinds.h). Placed BEFORE every unit that costs something, the
+ * first one too: a step that begins with unasked work runs it in every frame,
+ * whatever the frame has left.
+ */
+#define TASK_YIELD_BEFORE(task, pt, io_, kind_, amount_)                                       \
     do                                                                                         \
     {                                                                                          \
-        if( ToriRS_SliceSpent(&(io_)->slice) )                                                 \
+        if( ToriRS_SliceRefuses(&(io_)->slice, (kind_), (amount_)) )                           \
         {                                                                                      \
             (task)->spent = 1;                                                                 \
             PT_YIELD(pt);                                                                      \
@@ -2007,6 +2047,8 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
  * suspension point when it yields -- see PT_TASK_AWAITSELF.
  */
 #define PT_TASK_YIELD_IF_SPENT() TASK_YIELD_IF_SPENT(&(self->task), &(self->pt), io)
+#define PT_TASK_YIELD_BEFORE(kind_, amount_)                                                   \
+    TASK_YIELD_BEFORE(&(self->task), &(self->pt), io, kind_, amount_)
 
 /**
  * Like PT_TASK_AWAITSELF, but skip when child_expr evaluates to NULL
