@@ -283,6 +283,48 @@ test_cycle_limit(void)
     }
 }
 
+/*
+ * A script whose outermost RETURN is exactly the last instruction the limit
+ * allows ran to its end: DONE, with every count its own. One instruction more
+ * and it is the limit's.
+ */
+static void
+test_cycle_limit_at_the_end(void)
+{
+    /* PUSH l0; PUSH 1; SUB; POP l0; PUSH l0; PUSH 0; BRANCH_NOT: 7 a round. */
+    int const round = 7;
+    for( int over = -1; over <= 1; over++ )
+    {
+        int const total = CS2VM_MAX_CYCLES + over;
+        struct jt_asm a;
+        struct jt_setup setup = { 0 };
+        char label[96];
+
+        setup.locals_count = 1;
+        setup.locals[0] = (total - 1) / round;
+        jt_asm_init(&a);
+        for( int i = 0; i < (total - 1) % round; i++ )
+            jt_op(&a, CS2_OP_BRANCH, 0);
+        jt_label(&a, LBL_LOOP);
+        jt_op(&a, CS2_OP_PUSH_INT_LOCAL, 0);
+        jt_op(&a, CS2_OP_PUSH_CONSTANT_INT, 1);
+        jt_op(&a, CS2_OP_SUB, 0);
+        jt_op(&a, CS2_OP_POP_INT_LOCAL, 0);
+        jt_op(&a, CS2_OP_PUSH_INT_LOCAL, 0);
+        jt_op(&a, CS2_OP_PUSH_CONSTANT_INT, 0);
+        jt_br(&a, CS2_OP_BRANCH_NOT, LBL_LOOP);
+        jt_op(&a, CS2_OP_RETURN, 0);
+        snprintf(label, sizeof(label), "a script of %d instructions", total);
+        jt_ab_asm(&a, 1, &setup, -1, label);
+        jt_check(
+            over <= 0 ? g_jt_plain.rc == CS2VM_EXECNO_DONE && g_jt_plain.cycles == (uint64_t)total &&
+                            g_jt_plain.last_error_script_id == 0
+                      : g_jt_plain.rc == CS2VM_EXECNO_ERROR,
+            "%s ends as it should (rc %d, %llu cycles)", label, g_jt_plain.rc,
+            (unsigned long long)g_jt_plain.cycles);
+    }
+}
+
 /* ---- locals ------------------------------------------------------------ */
 
 static void
@@ -555,6 +597,7 @@ main(void)
     printf("test-cs2-jit-limits\n");
     test_stack_edges();
     test_cycle_limit();
+    test_cycle_limit_at_the_end();
     test_locals();
     test_reused_frame();
     test_refusals();

@@ -16833,15 +16833,17 @@ cs2vm2_run_script_body(struct CS2VM2_Thread* vm)
     int opcode;
 
 frame_moved:
-    /* An instruction is about to begin, as at the loop's head: the cycle
-     * limit first. The registers hold nothing yet; memory is current. */
-    if( cycles >= CS2VM_MAX_CYCLES )
-        goto cycle_limit;
+    /* No frame left: the run is over, however many cycles it took. Asked
+     * before the limit, which names the script of the frame it stopped in. */
     if( vm->frame_sp <= 0 )
     {
         CS2VM2_COUNT_OPCODES(vm, cycles);
         return CS2VM_EXECNO_DONE;
     }
+    /* An instruction is about to begin, as at the loop's head: the cycle
+     * limit first. The registers hold nothing yet; memory is current. */
+    if( cycles >= CS2VM_MAX_CYCLES )
+        goto cycle_limit;
     frame = CS2VM_FRAME(vm);
     {
         struct CS2VM2_Script const* const script = frame->script;
