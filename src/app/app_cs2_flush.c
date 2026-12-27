@@ -793,12 +793,36 @@ app_settle_cs2_frame(struct App* app)
     return stat;
 }
 
+/*
+ * The most rounds one settle may take. A round is a drain, a layout and the
+ * follow-ups it posts; a script that posts itself again through a resize or a
+ * transmit never lets the loop end, and the client hangs with nothing on
+ * screen to say why. APP_SETTLE_ROUNDS_WARN is far past anything seen.
+ */
+#define APP_SETTLE_ROUNDS_WARN 64
+#define APP_SETTLE_ROUNDS_MAX 256
+
+/* The round's number and the first tasks it left on the main queue: a loop
+ * shows as the same names over and over. */
+static void
+app_settle_round_report(
+    struct App const* app,
+    int round)
+{
+    struct ToriRS_Task const* task = app->packet_runner.queue->head;
+
+    TORIRS_ERR("cs2 settle: round %d has posted more scripts:", round);
+    for( int i = 0; task && i < 4; i++, task = task->next )
+        TORIRS_ERR(" %s", task->name);
+    TORIRS_ERR("\n");
+}
+
 static enum TaskRunnerStat
 app_settle_cs2_frame_body(
     struct App* app,
     int* moved)
 {
-    for( ;; )
+    for( int round = 1;; round++ )
     {
         enum TaskRunnerStat stat = App_DrainMain(app, 0);
 
@@ -813,6 +837,13 @@ app_settle_cs2_frame_body(
         {
             app->packet_runner.frame_settle_pending = 0;
             return TASK_RUNNER_IDLE;
+        }
+        if( round >= APP_SETTLE_ROUNDS_WARN )
+            app_settle_round_report(app, round);
+        if( round >= APP_SETTLE_ROUNDS_MAX )
+        {
+            TORIRS_ERR("cs2 settle: %d rounds and still posting: the scripts above post each other\n", round);
+            abort();
         }
     }
 }
