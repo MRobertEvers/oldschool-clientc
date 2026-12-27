@@ -555,6 +555,36 @@ test_priming_again(void)
     CHECK(dies_by_abort(same_owner_twice));
 }
 
+static void
+test_passing_it_on(void)
+{
+    struct TaskRunner runner;
+    struct PlatformX_IO px = { 0 };
+    struct ToriRS_Trigger trigger = { 0 };
+    struct ToriRS_TriggerOwner first = { 0 };
+    struct ToriRS_TriggerOwner second = { 0 };
+    struct Sub sub;
+
+    printf("TEST: a primed trigger passed to another owner wakes nobody, and is that one's to fire\n");
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    ToriRS_Trigger_Init(&trigger, "the bytes");
+    ToriRS_TriggerOwner_Init(&first, TORIRS_OWNER_EXTERNAL, "the first read");
+    ToriRS_TriggerOwner_Init(&second, TORIRS_OWNER_EXTERNAL, "the second read");
+    ToriRS_Trigger_Prime(&trigger, &first);
+    sub_init(&sub, "waits for both", &trigger);
+    ToriRS_TaskQueue_Add(runner.queue, &sub.task);
+    CHECK(pump(&runner) == TASK_RUNNER_WAITING);
+    ToriRS_Trigger_Pass(&trigger, &second);
+    CHECK(sub.task.parked);
+    CHECK(trigger.owner == &second);
+    ToriRS_TriggerOwner_End(&first, 1);
+    CHECK(sub.task.parked);
+    ToriRS_Trigger_Fire(&trigger);
+    CHECK(pump(&runner) == TASK_RUNNER_IDLE);
+    CHECK(sub.woke == TORIRS_WAKE_FIRED);
+    runner_free(&runner);
+}
+
 /* --- 5. cancel while parked -------------------------------------------------- */
 
 enum
@@ -2020,6 +2050,7 @@ main(void)
     test_an_unprimed_trigger_cannot_be_awaited();
     test_the_owner_ending_abandons();
     test_priming_again();
+    test_passing_it_on();
     test_turns_and_cancel();
     test_loops_assert_with_the_chain();
     test_a_count_join();

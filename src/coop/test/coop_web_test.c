@@ -56,7 +56,8 @@ cwt_kill(void)
 
 /* What came of it. The page's own run says what the others must give; how many
  * of those are what the native run gave is told beside it (a Vorbis sample is
- * floating point, and may differ in its last bit). */
+ * floating point, and may differ in its last bit; a model or a sequence is laid
+ * out for this machine's pointers, and does). */
 EMSCRIPTEN_KEEPALIVE char const*
 cwt_end(int is_reference)
 {
