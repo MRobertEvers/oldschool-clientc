@@ -1333,7 +1333,7 @@ debug account before deployment.
 ### 10.3 Live-client acceptance still required
 
 A first destination-client visual pass is complete and recorded in
-`docs/rs2012_qbd_arena/README.md`. It proves the same-packet NPC replacement
+`docs/archive/2026-08/rs2012_qbd_arena/README.md`. It proves the same-packet NPC replacement
 installs type 25003 and the arena/platform/claw scene loads. A 1200×800 live
 capture shows the complete QBD head and both independent foreclaw location
 models simultaneously after the OB3 texture/UV/face-info fallback repair. This
@@ -1345,7 +1345,7 @@ real renderer overflow: sleeping QBD has 6,223 vertices/9,012 faces and exceeded
 the former 4,096 projection buffers and 2,000-face priority stride. Full-scene
 limits are now 8,192 vertices, 16,384 faces, with a 16,384 priority stride and a
 pre-projection bounds check. Captures are kept under
-`docs/rs2012_qbd_arena/images/`.
+`docs/archive/2026-08/rs2012_qbd_arena/images/`.
 
 The following is the remaining explicit manual/integration plan. These bullets
 are not claimed complete merely because the scripts compile or a static frame

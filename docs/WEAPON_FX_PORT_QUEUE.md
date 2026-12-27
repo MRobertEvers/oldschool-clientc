@@ -6,6 +6,10 @@
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 >
+> **2026-12-15:** `tools/port_weapon_fx.py` and `tools/port_weapon_defend.py`
+> were retired (`098a845be`); what they wrote is authored content, so edit the
+> records and scripts where a slice below names those generators.
+>
 > **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
 > `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
 > stats, anims, sounds and movement are its record's block (the file
@@ -1007,7 +1011,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
   marked files elsewhere mid-run.
 
 - **2026-08-13** — slice 12, first wave. Answering the "audit all objects"
-  request: `docs/OBJ_STATS_AUDIT.md` proves tradeable/members/alch/weapon
+  request: `docs/archive/2026-08/OBJ_STATS_AUDIT.md` proves tradeable/members/alch/weapon
   attack-speed/weapon combat-bonuses are already cache-native and wired —
   nothing to scrape there. Special attack *behaviour* was the one real gap
   (135 weapons in `special_attack.obj` had `specwep`/`sa_energy`; only the 10

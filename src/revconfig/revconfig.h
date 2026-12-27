@@ -663,14 +663,12 @@ struct RevConfigRoleItem
 
 /*
  * Cache sprite binding from a [sprite:name] revconfig INI section (*_cache.ini).
- * Loaded by Task_InstanceOnRCCacheSprite; registered in ui_sprite_lookup by name.
+ * Loaded by the UI builder (task_uibuilder_assets_load.c) under its name.
  * Referenced from UI components via RevConfigUIComponentItem.sprite.
  *
  * Dat1 decode uses index_filename, data_filename, and format (media jagfile).
- * Dat2 decode requires archive_id (sprites table). table/archive/container are
- * documentary in src2; see ToriAuxLibCache_SpriteNewFromDat1RevConfigItem /
- * ToriAuxLibCache_SpriteNewFromDat2Archive and dat1_buildcache_sprite_decode /
- * dat2_buildcache_sprite_decode_from_archive.
+ * Dat2 takes archive_id, or `table=sprites archive=<name>`, or the
+ * `table=defaults` / `table=binary` loads; see task_uibuilder_assets_load.c.
  */
 struct RevConfigCacheItem
 {
@@ -679,14 +677,15 @@ struct RevConfigCacheItem
 
     /*
      * INI: table=
-     * Cache table name (e.g. configs for Dat1, sprites for Dat2). Parsed and stored;
-     * not used by src2 decode (legacy IO loaders resolved table+archive to ids).
+     * Cache table name (e.g. configs for Dat1, sprites for Dat2). `defaults` and
+     * `binary` select those Dat2 loads (task_uibuilder_assets_load.c).
      */
     char table[64];
 
     /*
      * INI: archive=
-     * Dat1 jagfile archive within configs (typically media). Metadata only in src2.
+     * Dat1: jagfile archive within configs (typically media), descriptive only.
+     * Dat2 (no filename=): the sprite's archive name.
      */
     char archive[64];
 
@@ -702,7 +701,7 @@ struct RevConfigCacheItem
 
     /*
      * INI: container=
-     * Container type (typically jagfile); implies paired index + filename. Metadata only in src2.
+     * Container type (typically jagfile); implies paired index + filename. Descriptive only.
      */
     char container[64];
 
@@ -838,7 +837,8 @@ struct RevConfigUIComponentItem
 
     /*
      * INI: type=
-     * Widget kind; mapped by component_type_from_string() to StaticUIComponentType.
+     * Widget kind; mapped to enum UITreeComponentType by type_from_string()
+     * (engine/uitree_builder/uitree_builder_bake.c).
      * Builtin: compass, cross, entity_overlay, hovertext, minimenu, minimap,
      * world, sidebar, chat, chat_button, sprite, redstone_tab, tab_icon.
      * RS (static owner or RS-load trigger): rs_layer, rs_graphic, rs_text, rs_rect,

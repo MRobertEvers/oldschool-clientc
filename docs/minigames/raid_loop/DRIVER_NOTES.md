@@ -5520,6 +5520,10 @@ changed in this pass.
 
 ## The play library: `t.raid.play` (seam27)
 
+**Deleted 2026-10-09 (c1799b6a93):** `t.raid.play`, `raid_play*.lua` and the room tests built on
+them are gone; the ToB solvers are `tob_<room>.lua` and `tob2_<room>.lua`. The play-library
+notes from here on are kept as measurements of the fight, not as a current API.
+
 The owner, 2026-10-05: "the driver is not very fast or good. That is not going to work in
 normal mode. You will need to code up the agents a lot smarter using the actual
 strategies." Before this seam every room test carried its own fight loop, one action per
@@ -5542,7 +5546,7 @@ drinks, `prayer_at`, `hp_at`, `tile_at`, inputs per tick). The code is the banne
 
 It never reads the server's registers, `::tob*` readouts, the seed, or the tick log's
 hidden columns. The skills and every plan line, with sources, are in
-docs/minigames/raid_loop/PLAY_NOTES.md. The worked example is test/raids/_play_smoke.lua.
+docs/archive/2026-10/minigames/raid_loop/PLAY_NOTES.md. The worked example is test/raids/_play_smoke.lua.
 
 **Attack on cooldown.** A click only starts a fight; after that the weapon swings on its
 own. Press Attack only when not engaged (after a step), or when no swing was seen for

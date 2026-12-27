@@ -251,28 +251,9 @@ ToriDraw_ApplyLighting(
     int lightness;
     for( int i = 0; i < num_faces; i++ )
     {
-        // See modelData.light in rs-map-viewer.
-        // Then, hsl = -2 means to skip drawing the face.
-        // TODO: How to organize this?
-        // For textured models, -2 is used as a "skip face" color.
-
-        // TODO: How to organize this.
-        // See here
-        // /Users/matthewevers/Documents/git_repos/rs-map-viewer/src/rs/model/ModelData.ts
-        // .light
-
-        // and
-        // /Users/matthewevers/Documents/git_repos/rs-map-viewer/src/mapviewer/webgl/buffer/SceneBuffer.ts
-        // getModelFaces
-
-        // and
-        // /Users/matthewevers/Documents/git_repos/OS1/src/main/java/jagex3/dash3d/ModelUnlit.java
-        // .draw:1018
-
-        // and
-        // OS1
-        // 	public final ModelUnlit calculateNormals(int arg0, int arg1, int arg2, int arg3, int
-        // arg4) {
+        // hsl = -2 means skip drawing the face; textured models use it as the
+        // "skip face" colour. Compare rs-map-viewer ModelData.light and
+        // SceneBuffer getModelFaces, and OS1 ModelUnlit calculateNormals / draw.
 
         /* Packed and clamped: anything the cache stored outside 0..3 is a
          * 2 here, which hides the face exactly as the old catch-all did. */

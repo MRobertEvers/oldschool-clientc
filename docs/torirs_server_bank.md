@@ -9,6 +9,9 @@ make -C src torirsserver-bank && src/build/bank_torirsserver &
 src/torirs --manifest manifests/manifest_osrs230_bank.ini --user testc --pass test
 ```
 
+`manifests/manifest_osrs230_bank.ini` no longer exists, so the second line has no
+manifest to run; `make -C src test-torirsserver-bank` still runs the bank selftest.
+
 Then `::bank` in the chat box, or walk to a bank booth — the Lumbridge castle
 ones are two staircases up from the spawn tile.
 

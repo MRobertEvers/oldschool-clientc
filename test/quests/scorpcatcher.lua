@@ -5,7 +5,7 @@
 -- a use of the cage (opnpcu) -- Taverley Dungeon's secret room, the Edgeville
 -- Monastery's upper floor and the Barbarian Outpost's prison room.
 --
--- Door rule (docs/QUEST_ORCHESTRATOR.md standing rules, owner 2026-10-03 and
+-- Door rule (docs/QUEST_AUTHORING.md standing rules, owner 2026-10-03 and
 -- 2026-10-05): every goto departs from and lands on an open outside tile.
 -- Every door, ladder, gate and shortcut between is clicked on every visit,
 -- in and out:

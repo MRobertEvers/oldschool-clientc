@@ -235,7 +235,7 @@ Landed (see `docs/osrs230_mockserver.md`):
 - `p_countdialog_noprompt` — opcode 11004. `p_countdialog` writes the chatbox
   "Enter amount" prompt *and* parks the script; this is the park on its own, for
   a rev-230 interface that produces the number itself and answers with the CS2
-  `resume_countdialog`. See [`bank_pin_server_reqs.md`](bank_pin_server_reqs.md)
+  `resume_countdialog`. See [`bank_pin_server_reqs.md`](archive/2026-08/bank_pin_server_reqs.md)
   §4 — and note that the CS2 opcode on the other end of it (3104) had no handler
   at all until that feature needed one.
 - name-addressed `[if_button,<iface>:<com>]` dispatch for components above

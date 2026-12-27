@@ -10,7 +10,7 @@
 > headless client, end to end, with no cheat and no second process — §8.2b.
 >
 > **The content half is written up in
-> [`FRIENDS_PRIVATE_CHAT_CONTENT.md`](FRIENDS_PRIVATE_CHAT_CONTENT.md)** —
+> [`FRIENDS_PRIVATE_CHAT_CONTENT.md`](archive/2026-08/FRIENDS_PRIVATE_CHAT_CONTENT.md)** —
 > specified, compiled and run against a scratch copy of the content tree, and
 > still **not applied**, because `OSRS-Content/` belongs to another lane. That
 > file supersedes §2.3 here and corrects three things in it.
@@ -216,7 +216,7 @@ set a name before you can chat."`). So content's share is small but real:
 ### 2.3 The content diff — SPECIFIED HERE, NOT APPLIED
 
 > **Superseded 2026-08-01 by
-> [`FRIENDS_PRIVATE_CHAT_CONTENT.md`](FRIENDS_PRIVATE_CHAT_CONTENT.md).** That
+> [`FRIENDS_PRIVATE_CHAT_CONTENT.md`](archive/2026-08/FRIENDS_PRIVATE_CHAT_CONTENT.md).** That
 > file is the applyable diff: it has been compiled and run against a scratch
 > copy of the content tree, it corrects three things below, and it carries the
 > verification recipe and the opcode-surface shortfall list. Apply that one.
@@ -990,7 +990,7 @@ files, another lane's), and `torirs_server_scripts.c`'s trigger dispatch.
 
 ### Content
 
-`docs/FRIENDS_PRIVATE_CHAT_CONTENT.md` — four files, **specified and verified
+`docs/archive/2026-08/FRIENDS_PRIVATE_CHAT_CONTENT.md` — four files, **specified and verified
 against a scratch copy of the tree, not applied.** Its §6 is the list of what the
 opcode surface would have to grow for more of this to be content, which is the
 part worth reading even if the diff is applied unchanged. Re-verified
@@ -1540,7 +1540,7 @@ And on the server side, for symmetry: dropping `isVisibleTo` from
 Everything above is the rev-230 lane, where `CHAT_FILTER_SETTINGS` is three
 bytes and the private filter is one of them. **At revision 239 it is not.**
 This section is the rev-239 half, measured 2026-09-06; the evidence is
-`docs/sailing_validation/lifecycle-chat-results.json` and the
+`docs/archive/2026-09/sailing_validation/lifecycle-chat-results.json` and the
 `lifecycle-chat-fixed-*.png` captures beside it.
 
 ### 11.1 The packet has two bytes and never carried the private filter

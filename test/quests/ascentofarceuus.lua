@@ -1,7 +1,7 @@
 -- The Ascent of Arceuus. Guide: Quest Helper theascentofarceuus (24 steps, stage 0..13 -> 14).
 -- Prerequisites by cheat: X Marks the Spot, Client of Kourend, Hunter 12 (guide requirements).
 -- Combat kit (guide: "Combat gear"): a rune scimitar worn in setup, sharks after it.
--- Parity notes: docs/quests/ladders/ascentofarceuus.notes.md. The flow, pages and tiles
+-- Parity notes: docs/archive/2026-10/quests/ladders/ascentofarceuus.notes.md. The flow, pages and tiles
 -- follow RSProx index 4426 (docs/rsprox-analysis/quests/ascent_of_arceuus.md).
 return {
     id = "ascentofarceuus",

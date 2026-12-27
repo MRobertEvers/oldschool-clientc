@@ -38,7 +38,7 @@ Four repositories:
 | this repo (`3draster`) | the client, the server (`src/torirsserver/`, "ToriRSServer" — a misnomer, it is *the* server), ServerScript (`src/serverscript/`), cachepack (`3rd/rscache/tools/cachepack/`) |
 | `OSRS-Content/osrs-content` (submodule) | **the content tree** — the destination for all ported content |
 | `/Users/matthewevers/Documents/git_repos/LostCity_Server` | **the primary content reference.** `engine/` = Engine-TS (branch `254_zuk`), `content/` = the content tree (branch `254_inferno`). Rev **254** (Sept 2004), not 225 — the `_unpack/225` dir is decompiled reference data, not the tree itself |
-| `/Users/matthewevers/Documents/git_repos/2009scape` | **authentic mid-era (~Jan 2009 / rev 530) behaviour reference** (Java/Kotlin). Prefer over Kronos for anything that existed by 2009 (farming, hunter, construction, slayer, Pest Control, Barrows, mid-era quests). Never copy rev-530 ids; skip bots/holiday/RS2-only. **Summoning is no longer skipped** — it is a flagged port with its own queue: [`SUMMONING_PORT_QUEUE.md`](SUMMONING_PORT_QUEUE.md). Queue: [`SCAPE2009_CONTENT_PORT_QUEUE.md`](SCAPE2009_CONTENT_PORT_QUEUE.md) |
+| `/Users/matthewevers/Documents/git_repos/2009scape` | **authentic mid-era (~Jan 2009 / rev 530) behaviour reference** (Java/Kotlin). Prefer over Kronos for anything that existed by 2009 (farming, hunter, construction, slayer, Pest Control, Barrows, mid-era quests). Never copy rev-530 ids; skip bots/holiday/RS2-only. **Summoning is no longer skipped** — it is a flagged port with its own queue: [`SUMMONING_PORT_QUEUE.md`](archive/2026-08/SUMMONING_PORT_QUEUE.md). Queue: [`SCAPE2009_CONTENT_PORT_QUEUE.md`](SCAPE2009_CONTENT_PORT_QUEUE.md) |
 | `/Users/matthewevers/Documents/git_repos/Kronos184-Fixed_2` | **modern / post-2009 OSRS behaviour reference** (Java). Use when LostCity *and* 2009scape have no proc (Wintertodt, Motherlode, rooftops, Zulrah, …). Never copy rev-184 ids; skip custom private-server packs. Queue: [`KRONOS_CONTENT_PORT_QUEUE.md`](KRONOS_CONTENT_PORT_QUEUE.md). Wire/UI role still per [`UI_ERA_PORTING_GUIDE.md`](UI_ERA_PORTING_GUIDE.md) |
 | `/Users/matthewevers/Documents/git_repos/quest-helper` | **OSRS-era quest state machines / test guides** (RuneLite plugin). `helpers/quests/*/…` `steps.put(N, …)` is the quest varbit progression; gameval names resolve in the osrs239 pack with no remapping. Does **not** define dialogue/combat implementation. Queue: [`QUESTHELPER_CONTENT_PORT_QUEUE.md`](QUESTHELPER_CONTENT_PORT_QUEUE.md) |
 
@@ -773,7 +773,7 @@ content, not as engine — and **prefer 2009scape over Kronos** for this era
 3. Skip the custom / non-OSRS skip-list in
    [`SCAPE2009_CONTENT_PORT_QUEUE.md`](SCAPE2009_CONTENT_PORT_QUEUE.md)
    (bots, holiday events, Fist of Guthix, While Guthix Sleeps, …). **Summoning
-   is not on that skip-list any more** — see [`SUMMONING_PORT_QUEUE.md`](SUMMONING_PORT_QUEUE.md).
+   is not on that skip-list any more** — see [`SUMMONING_PORT_QUEUE.md`](archive/2026-08/SUMMONING_PORT_QUEUE.md).
 4. Same §4.1 order: measure opcode gaps → symbols → configs → scripts → verify.
    If a new Server VM opcode is required, add it to that queue's opcode-gap
    log, implement it, then land the content — never a one-off C hook that
@@ -956,22 +956,22 @@ absence). **They are server-requirements specs, not implementations** — per
 
 | doc | interfaces | verdict |
 |---|---|---|
-| [`questlist_chatmenu_levelup.md`](questlist_chatmenu_levelup.md) | questlist 399, chatmenu 219, levelup_display 233 | chatmenu **already landed**; questlist needs 7 undeclared varps; levelup popup never opens |
-| [`shop_server_reqs.md`](shop_server_reqs.md) | shopmain 300, shopside 301 | greenfield; stock is a **live container**, not a dbtable |
-| [`friends_pm_chat_server_reqs.md`](friends_pm_chat_server_reqs.md) | friends 429, pm_chat 163 | greenfield on the CS2 path; dead lc254-era client scaffolding exists to reconnect |
-| [`clan_chat_server_reqs.md`](clan_chat_server_reqs.md) | clans_sidepanel 701, clans_members 693 | greenfield, **larger than friends/PM** — see §5.2's correction |
-| [`emote_tab_server_reqs.md`](emote_tab_server_reqs.md) | emote 216 | **already landed + selftested**; only unlock-bit content is open |
-| [`skill_guide_server_reqs.md`](skill_guide_server_reqs.md) | skill_guide_v2 860 | mostly static dbtable; needs a query-state change for `db_find_filter_with_count` |
+| [`questlist_chatmenu_levelup.md`](archive/2026-08/questlist_chatmenu_levelup.md) | questlist 399, chatmenu 219, levelup_display 233 | chatmenu **already landed**; questlist needs 7 undeclared varps; levelup popup never opens |
+| [`shop_server_reqs.md`](archive/2026-08/shop_server_reqs.md) | shopmain 300, shopside 301 | greenfield; stock is a **live container**, not a dbtable |
+| [`friends_pm_chat_server_reqs.md`](archive/2026-08/friends_pm_chat_server_reqs.md) | friends 429, pm_chat 163 | greenfield on the CS2 path; dead lc254-era client scaffolding exists to reconnect |
+| [`clan_chat_server_reqs.md`](archive/2026-08/clan_chat_server_reqs.md) | clans_sidepanel 701, clans_members 693 | greenfield, **larger than friends/PM** — see §5.2's correction |
+| [`emote_tab_server_reqs.md`](archive/2026-08/emote_tab_server_reqs.md) | emote 216 | **already landed + selftested**; only unlock-bit content is open |
+| [`skill_guide_server_reqs.md`](archive/2026-08/skill_guide_server_reqs.md) | skill_guide_v2 860 | mostly static dbtable; needs a query-state change for `db_find_filter_with_count` |
 | [`collection_log_server_reqs.md`](collection_log_server_reqs.md) | collection 621, collection_overview 908 | **landed** (container registry + `interface_collection/`); per-table earn hooks / kill counts still open |
-| [`account_summary_server_reqs.md`](account_summary_server_reqs.md) | account_summary_sidepanel 712 | **landed** — all 8 click-layer ops + counter plumbing; selftested |
-| [`grand_exchange_server_reqs.md`](grand_exchange_server_reqs.md) | ge_offers 465 + family | **largest feature**: 3 data idioms + a world-wide matching engine |
+| [`account_summary_server_reqs.md`](archive/2026-08/account_summary_server_reqs.md) | account_summary_sidepanel 712 | **landed** — all 8 click-layer ops + counter plumbing; selftested |
+| [`grand_exchange_server_reqs.md`](archive/2026-08/grand_exchange_server_reqs.md) | ge_offers 465 + family | **largest feature**: 3 data idioms + a world-wide matching engine |
 | [`trading_server_reqs.md`](trading_server_reqs.md) | trademain 335, tradeside 336, tradeconfirm 334 | **most novel architecturally**: needs cross-player container read/write |
-| [`chrome_panels_server_reqs.md`](chrome_panels_server_reqs.md) | xptracker 729, hiscores 894, loottools 650 | xptracker needs ~nothing; hiscores is **out-of-band HTTP**, not a game packet |
+| [`chrome_panels_server_reqs.md`](archive/2026-08/chrome_panels_server_reqs.md) | xptracker 729, hiscores 894, loottools 650 | xptracker needs ~nothing; hiscores is **out-of-band HTTP**, not a game packet |
 | [`death_mechanics_server_reqs.md`](death_mechanics_server_reqs.md) | deathkeep 4, gravestone_generic 672, death_coffer 670 | preview + on-death + gravestone/coffer landed 2026-08-03 (high-alch fees) |
-| [`slayer_rewards_server_reqs.md`](slayer_rewards_server_reqs.md) | slayer_rewards 426, task_list 924 | greenfield; postdates LostCity |
-| [`farming_server_reqs.md`](farming_server_reqs.md) | farming_tools 125/126, farming_view 179 | greenfield; 107 tick-driven per-player patch records |
-| [`settings_panel_server_reqs.md`](settings_panel_server_reqs.md) | settings 134 | two real gameplay settings; the rest is chrome |
-| [`bank_pin_server_reqs.md`](bank_pin_server_reqs.md) | bankpin_keypad 213, bankpin_settings 14 | greenfield; PIN compare is server-side, reuses `P_COUNTDIALOG` |
+| [`slayer_rewards_server_reqs.md`](archive/2026-08/slayer_rewards_server_reqs.md) | slayer_rewards 426, task_list 924 | greenfield; postdates LostCity |
+| [`farming_server_reqs.md`](archive/2026-08/farming_server_reqs.md) | farming_tools 125/126, farming_view 179 | greenfield; 107 tick-driven per-player patch records |
+| [`settings_panel_server_reqs.md`](archive/2026-08/settings_panel_server_reqs.md) | settings 134 | two real gameplay settings; the rest is chrome |
+| [`bank_pin_server_reqs.md`](archive/2026-08/bank_pin_server_reqs.md) | bankpin_keypad 213, bankpin_settings 14 | greenfield; PIN compare is server-side, reuses `P_COUNTDIALOG` |
 | [`world_switcher_server_reqs.md`](world_switcher_server_reqs.md) | worldswitcher 69 | **not a game-world obligation** — login-server tier |
 
 Four findings from that pass generalise beyond any one interface, and are

@@ -1080,7 +1080,7 @@ toridraw_face_priorities_uniform(
  * and one store on the chain instead of two loads, two adds and a store --
  * and counts[] is recovered from the cursors after the loop. The flex bands
  * (10, 11), which also need the index within the band, take a subtract on
- * their rare branch. TORIDRAW_KERNEL_AB / g_toridraw_kernel_ab_arm=1 runs the
+ * their rare branch. g_toridraw_kernel_ab_arm=1 runs the
  * previous shape as the control arm.
  */
 static inline void

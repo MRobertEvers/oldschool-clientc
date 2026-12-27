@@ -2281,7 +2281,7 @@ main(void)
          * Not a number typed here: the check reads the `.constant` the engine
          * reads and asserts the service is using it. Skipped when the content
          * tree does not declare it, because this lane specified that file
-         * (docs/FRIENDS_PRIVATE_CHAT_CONTENT.md) but does not own the tree — and
+         * (docs/archive/2026-08/FRIENDS_PRIVATE_CHAT_CONTENT.md) but does not own the tree — and
          * a skip that says so is better than a check that quietly asserts the
          * fallback ceiling is 256.
          */
@@ -2500,7 +2500,7 @@ main(void)
          * logout line to bob.
          *
          * Skipped, loudly, when scripts are absent: this lane specified the
-         * content diff (docs/FRIENDS_PRIVATE_CHAT_CONTENT.md) but does not own
+         * content diff (docs/archive/2026-08/FRIENDS_PRIVATE_CHAT_CONTENT.md) but does not own
          * the content tree, so a tree without it must not fail here. Run with
          * TORIRSSERVER_CONTENT pointed at a tree that has it and the check is real.
          */

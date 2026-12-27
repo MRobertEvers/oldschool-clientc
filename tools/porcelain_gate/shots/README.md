@@ -716,7 +716,7 @@ The defect was in the **drive**, and it was two independent things at once:
   `cannon_low_amount`) has no default on purpose — the row exists so the number
   is the user's — so `threshold > 0` is false until something writes it. The
   job rows wrote 14175 and 14177 and stopped.
-  `docs/plugin-engine/PLUGIN_PORTS.md` had been saying the drive sets
+  `docs/archive/2026-09/plugin-engine/PLUGIN_PORTS.md` had been saying the drive sets
   `14175=1, 14176=10, 14177=1` the whole time; the shipped rows had two of the
   three. A drive and the prose about it disagreeing is worth a grep.
 - **A drop is not a crossing.** The only ammo change was loc op 3 "Empty",

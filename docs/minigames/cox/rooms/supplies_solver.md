@@ -1,6 +1,7 @@
 # CoX supplies: the solo prep plan the raid bot follows
 
-Plan only (phase 4); no solver code yet. Content facts and their sources are in
+The phase 4 plan; the solver is
+`script/plugins/quest_driver/cox2_supplies.lua`. Content facts and their sources are in
 [`supplies_spec.md`](supplies_spec.md). This file is how a strong solo human
 preps, turned into a RESOURCE-layer plan (`CONTENT_SOLVER_MANUAL.md` Part 2,
 Phase 6: "RESOURCE: stock / need / reserve of supplies across rooms") for

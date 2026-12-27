@@ -482,7 +482,7 @@ fake_obj_image(void* ctx, int obj_id, int count, int style)
 
 /* ---- the client's loot store ----------------------------------------------
  *
- * The plugin no longer reconstructs kills from despawns: it reads the store
+ * The plugin does not reconstruct kills from despawns: it reads the store
  * the game itself keeps (game/rs_loot_store.c), which is the same one the
  * cache's tracker reads. So the harness stands in for the STORE, and the
  * scenario below is the reference capture's own log.

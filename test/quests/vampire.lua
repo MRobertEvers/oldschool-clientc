@@ -3,7 +3,7 @@
 -- quests/quest_vampire/osrs243/, areas/draynor/osrs243/morgan.rs2,
 -- areas/varrock/osrs243/harlow.rs2, areas/varrock/osrs243/bartender.rs2,
 -- areas/draynor/osrs243/garlic_cupboard.rs2, doors/osrs243/doors.rs2).
--- Re-driven in b60 for the door rule (docs/QUEST_ORCHESTRATOR.md, owner
+-- Re-driven in b60 for the door rule (docs/QUEST_AUTHORING.md, owner
 -- 2026-10-03): no goto_tile lands in or leaves a closed space; every door
 -- and staircase on the route is pressed on every visit.
 --

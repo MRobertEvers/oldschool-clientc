@@ -8,8 +8,8 @@
  * revision generates (npc_info_osrs<N>.c), and this is the rest of the bit
  * stream, which every version reader (npc_info_v5.c, npc_info_v6.c) runs.
  *
- * Stateless, like the reader it was ported from
- * (src/net/rev/osrs241/osrs241_entity_info.c): positions are the list both
+ * Stateless, like the client reader it was ported from (the osrs241 entity-info
+ * reader, since removed): positions are the list both
  * ends rebuild during the packet, and the host applies the op list to its own.
  */
 #include "rsprot_info.h"

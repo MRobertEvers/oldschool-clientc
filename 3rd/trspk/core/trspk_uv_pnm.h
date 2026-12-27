@@ -40,19 +40,6 @@ uv_pnm_compute(
     float u3 = 0.0f;
     float v3 = 0.0f;
 
-    // Get vertex positions for UV coordinate computation
-    // float p_x = g_scene_model->model->vertices_x[tp_vertex];
-    // float p_y = g_scene_model->model->vertices_y[tp_vertex];
-    // float p_z = g_scene_model->model->vertices_z[tp_vertex];
-
-    // float m_x = g_scene_model->model->vertices_x[tm_vertex];
-    // float m_y = g_scene_model->model->vertices_y[tm_vertex];
-    // float m_z = g_scene_model->model->vertices_z[tm_vertex];
-
-    // float n_x = g_scene_model->model->vertices_x[tn_vertex];
-    // float n_y = g_scene_model->model->vertices_y[tn_vertex];
-    // float n_z = g_scene_model->model->vertices_z[tn_vertex];
-
     // Compute vectors for texture space
     float vU_x = m_x - p_x; // M vector (U direction)
     float vU_y = m_y - p_y;

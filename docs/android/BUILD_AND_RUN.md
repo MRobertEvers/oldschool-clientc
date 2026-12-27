@@ -5,15 +5,15 @@ to, the content pipeline that feeds them, and the tools around all of it — on
 every platform this repository supports.
 
 > **One build system.** The current client is built by
-> [`src/makefile`](src/makefile). The root [`CMakeLists.txt`](CMakeLists.txt) and
+> [`src/makefile`](../../src/makefile). The root [`CMakeLists.txt`](CMakeLists.txt) and
 > the `v0/` and `v1/` trees are **historical snapshots**, not alternate build
 > lanes — the root CMake project refuses to configure and says so. A few
 > tools still reference it; those are called out in
 > [Tools](#9-tools) as legacy.
 
 **Authoritative companions.** This page is the operating guide. Where a
-behaviour differs by host, [`docs/platform_quirks.md`](docs/platform_quirks.md)
-is the registry that owns it, and [`src/platform/platform.mk`](src/platform/platform.mk)
+behaviour differs by host, [`docs/platform_quirks.md`](../platform_quirks.md)
+is the registry that owns it, and [`src/platform/platform.mk`](../../src/platform/platform.mk)
 is the machine-readable source of truth for compilers, flags, sources and
 outputs.
 
@@ -136,7 +136,7 @@ Arch: `sudo pacman -S base-devel sdl2 pkgconf python git-lfs`
 
 The Linux lane links `-lGL` (macOS links the OpenGL framework instead); that is
 a declared contract, see `DESKTOP-LINK-001` in
-[`docs/platform_quirks.md`](docs/platform_quirks.md).
+[`docs/platform_quirks.md`](../platform_quirks.md).
 
 ### Windows (both lanes)
 
@@ -159,7 +159,7 @@ shell and the compiler archives contain no shell. Without one, make falls back
 to `cmd.exe` and the first recipe dies with `p was unexpected at this time`;
 the makefile catches this case and says so explicitly.
 
-Full detail: [`tools/toolchain/README.md`](tools/toolchain/README.md).
+Full detail: [`tools/toolchain/README.md`](../../tools/toolchain/README.md).
 
 ### Web
 
@@ -191,8 +191,8 @@ git submodule update --init --recursive
 
 | Submodule | Role |
 |---|---|
-| [`OSRS-Content/`](OSRS-Content/) | the server content tree (`osrs-content`) — RuneScript sources, configs, packs. **Required** for any live server run. |
-| [`Client-TS/`](Client-TS/) | LostCity's TypeScript client, kept as a parity oracle. Not built here. |
+| [`OSRS-Content/`](../../OSRS-Content/) | the server content tree (`osrs-content`) — RuneScript sources, configs, packs. **Required** for any live server run. |
+| [`Client-TS/`](../../Client-TS/) | LostCity's TypeScript client, kept as a parity oracle. Not built here. |
 
 A checkout without `OSRS-Content` has no scripts to compile, and a server
 without a compiled pack prints a banner and then does almost nothing.
@@ -225,7 +225,7 @@ line. `manifests/manifest_osrs239_packed.ini` is `manifests/manifest_osrs239.ini
 `dir=cache.osrs239_packed`, so one build boots either a pristine dump or one
 built from content.
 
-Cache format background: [`docs/osrs_cache_format.md`](docs/osrs_cache_format.md).
+Cache format background: [`docs/osrs_cache_format.md`](../osrs_cache_format.md).
 
 ---
 
@@ -235,7 +235,7 @@ Cache format background: [`docs/osrs_cache_format.md`](docs/osrs_cache_format.md
 
 **One variable, `PLATFORM`, selects the whole host** — compiler, windowing,
 audio, IO backend, object directory and link output. It is declared in
-[`src/platform/platform.mk`](src/platform/platform.mk); nothing above that file
+[`src/platform/platform.mk`](../../src/platform/platform.mk); nothing above that file
 tests `PLATFORM` itself.
 
 | Lane | Command | Output | Host services | Renderer |
@@ -261,7 +261,7 @@ make -C src PLATFORM=win64 lane-check
 > bare `make -C src` does build the client — verified. That assignment exists
 > because `platform_check.mk` is included before the build rules, and without it
 > GNU make would adopt that include's first target (`lane-check`) instead.
-> [`docs/platform_quirks.md`](docs/platform_quirks.md) still describes the
+> [`docs/platform_quirks.md`](../platform_quirks.md) still describes the
 > pre-fix behaviour; `make -C src all` is unambiguous either way.
 
 Android (`android/`) and iOS (`ios/`) directories exist but are **not** current
@@ -416,7 +416,7 @@ the harness fetches whatever manifest the command line names (and the RevConfig
 INIs it points at) from the server's `/boot/` route before `main()` runs, so one
 build opens any manifest and a new manifest needs no rebuild.
 
-Full design: [`docs/web_build.md`](docs/web_build.md).
+Full design: [`docs/web_build.md`](../web_build.md).
 
 ### 4.7 Build flavors
 
@@ -769,7 +769,7 @@ make -C src test-ToriRSServer            # builds server + scripts + bands, then
 src/build_opt/torirsserver --selftest
 ```
 
-Full protocol/architecture record: [`docs/osrs230_mockserver.md`](docs/osrs230_mockserver.md).
+Full protocol/architecture record: [`docs/osrs230_mockserver.md`](../osrs230_mockserver.md).
 
 ### 6.3 JS5 server
 
@@ -808,11 +808,11 @@ network exposure is expected and firewalled.
 
 Note that `ToriRSServer` also answers JS5 **on its own game socket** — the client
 picks with its first byte (`14` game, `15` JS5) — which is why
-[`run-osrs239.sh`](run-osrs239.sh) starts only one server.
+[`run-runelite.sh`](../../run-runelite.sh) starts only one server.
 
-Detail: [`docs/JS5_SERVER.md`](docs/JS5_SERVER.md),
-[`docs/JS5_INCREMENTAL_CACHE.md`](docs/JS5_INCREMENTAL_CACHE.md),
-[`src/js5/README.md`](src/js5/README.md).
+Detail: [`docs/JS5_SERVER.md`](../JS5_SERVER.md),
+[`docs/JS5_INCREMENTAL_CACHE.md`](../JS5_INCREMENTAL_CACHE.md),
+[`src/js5/README.md`](../../src/js5/README.md).
 
 ### 6.4 io_server — the web build's cache backend
 
@@ -915,11 +915,11 @@ than gating every launch that recompiles a script.
 which packs the clientscript half. It exists because `::crystal_set` once failed on both sides
 at once — CS2 prefix-matched it as the local `cry` emote, and content had two
 global debugprocs with the same name. Incident:
-[`docs/CRYSTAL_SET_COMMAND.md`](docs/CRYSTAL_SET_COMMAND.md).
+[`docs/CRYSTAL_SET_COMMAND.md`](../CRYSTAL_SET_COMMAND.md).
 
-Architecture: [`docs/CONTENT_ARCHITECTURE.md`](docs/CONTENT_ARCHITECTURE.md),
-[`docs/CONTENT_PACK_PLAN.md`](docs/CONTENT_PACK_PLAN.md),
-[`docs/PORTING_GUIDE.md`](docs/PORTING_GUIDE.md).
+Architecture: [`docs/CONTENT_ARCHITECTURE.md`](../CONTENT_ARCHITECTURE.md),
+[`docs/CONTENT_PACK_PLAN.md`](../CONTENT_PACK_PLAN.md),
+[`docs/PORTING_GUIDE.md`](../PORTING_GUIDE.md).
 
 ---
 
@@ -930,16 +930,12 @@ and only one of them is a setting.
 
 **Documentation — read these first:**
 
-- [`GPTSOL56_RUNELITE_INTEGRATION.md`](GPTSOL56_RUNELITE_INTEGRATION.md) — the
-  durable verification record for the RuneLite 1.12.33 / OSRS-239 deob against
-  `ToriRSServer`: the verification contract, the interface component map, and every
-  finding.
-- [`docs/RSPROT_OSRS239_PORT.md`](docs/RSPROT_OSRS239_PORT.md) — what it takes
+- [`docs/RSPROT_OSRS239_PORT.md`](../RSPROT_OSRS239_PORT.md) — what it takes
   for an unmodified client to talk to this server. **§5** is the obstacle list,
   **§7** is the reproduction recipe.
-- [`docs/JS5_SERVER.md`](docs/JS5_SERVER.md) — the cache service the client
+- [`docs/JS5_SERVER.md`](../JS5_SERVER.md) — the cache service the client
   needs before it will start.
-- [`3rd/rsprot/README.md`](3rd/rsprot/README.md) — the C port of RSProt's wire
+- [`3rd/rsprot/README.md`](../../3rd/rsprot/README.md) — the C port of RSProt's wire
   layer.
 
 ### What has to be up
@@ -956,20 +952,20 @@ on *"Connecting to server…"* forever:
 
 ### The scripted path
 
-[`run-osrs239.sh`](run-osrs239.sh) brings up all three, health-checks each one
+[`run-runelite.sh`](../../run-runelite.sh) brings up all three, health-checks each one
 before launching the client, and reclaims stale ports:
 
 ```sh
-./run-osrs239.sh                # server + jav_config + RuneLite
-./run-osrs239.sh --no-client    # just the services; launch RuneLite yourself
-./run-osrs239.sh --build        # rebuild server, scripts and the deob jar first
-./run-osrs239.sh --status       # what is up, what is not
-./run-osrs239.sh --stop         # stop whatever this script started
-./run-osrs239.sh --keep         # leave existing processes alone
+./run-runelite.sh                # server + jav_config + RuneLite
+./run-runelite.sh --no-client    # just the services; launch RuneLite yourself
+./run-runelite.sh --build        # rebuild server, scripts and the deob jar first
+./run-runelite.sh --status       # what is up, what is not
+./run-runelite.sh --stop         # stop whatever this script started
+./run-runelite.sh --keep         # leave existing processes alone
 ```
 
-Overridable: `GAME_PORT` (43594), `JAV_PORT` (8080), `TORIRSSERVER_JS5_CACHE`
-(`cache.osrs239`), `CACHEDIR` (`torirs239`), `DEOB_REPO`, `RUNDIR`.
+Overridable: `GAME_PORT` (43594), `JAV_PORT` (8080), `CACHEDIR` (`torirs239`),
+`DEOB_REPO`, `RUNDIR`; the script's header lists the rest.
 
 **One account per session.** There is no duplicate-login guard: two clients on
 one username both "log in", load the same save, and fight; the second one hangs.
@@ -995,7 +991,7 @@ python3 tools/runelite_patch.py --print-launch     # then run what it prints
 
 ### Three jar patches, not one
 
-[`tools/runelite_patch.py`](tools/runelite_patch.py) does all three. Each was
+[`tools/runelite_patch.py`](../../tools/runelite_patch.py) does all three. Each was
 found by running it, and each has a one-line fix:
 
 1. **The RSA modulus** in `injected-client-<version>.jar` — compiled into the
@@ -1020,14 +1016,14 @@ the older one.
 
 | Tool | What it does |
 |---|---|
-| [`tools/runelite_patch.py`](tools/runelite_patch.py) | the three jar patches above; `--locate-only`, `--print-launch` |
-| [`tools/torirs_javconfig.py`](tools/torirs_javconfig.py) | serves a `jav_config` pointing at your host/revision |
-| [`tools/runelite239_ctl.py`](tools/runelite239_ctl.py) | CLI for the instrumented client's JCTL channel (127.0.0.1:43601): screenshots, clicks, keys, `--events` stream |
-| [`tools/runelite_debug.py`](tools/runelite_debug.py) | debugging helpers against a running client |
-| [`tools/verify_runelite239_interfaces.py`](tools/verify_runelite239_interfaces.py) | the interface-parity contract gate |
-| [`tools/js5_probe.py`](tools/js5_probe.py) | ask *any* JS5 server for a group and print what came back — point it at both ends and a disagreement becomes a diff |
-| [`tools/tcp_proxy.py`](tools/tcp_proxy.py) | sit between client and server and record the wire |
-| [`runelite/`](runelite/) | RuneLite's Java cache library sources, kept as a decode reference |
+| [`tools/runelite_patch.py`](../../tools/runelite_patch.py) | the three jar patches above; `--locate-only`, `--print-launch` |
+| [`tools/torirs_javconfig.py`](../../tools/torirs_javconfig.py) | serves a `jav_config` pointing at your host/revision |
+| [`tools/runelite239_ctl.py`](../../tools/runelite239_ctl.py) | CLI for the instrumented client's JCTL channel (127.0.0.1:43601): screenshots, clicks, keys, `--events` stream |
+| [`tools/runelite_debug.py`](../../tools/runelite_debug.py) | debugging helpers against a running client |
+| [`tools/verify_runelite239_interfaces.py`](../../tools/verify_runelite239_interfaces.py) | the interface-parity contract gate |
+| [`tools/js5_probe.py`](../../tools/js5_probe.py) | ask *any* JS5 server for a group and print what came back — point it at both ends and a disagreement becomes a diff |
+| [`tools/tcp_proxy.py`](../../tools/tcp_proxy.py) | sit between client and server and record the wire |
+| [`runelite/`](../../runelite/) | RuneLite's Java cache library sources, kept as a decode reference |
 
 ```sh
 python3 tools/js5_probe.py --host oldschool1.runescape.com --rev 239 --archive 255 --group 255
@@ -1088,7 +1084,7 @@ name. `unpack` writes a raw dump to `scripts/_unpack/<rev>/` (untracked) and
 
 `verify` is the real gate: **byte-exact round-trip** is the validation, and the
 tool is a fixed point on `osrs230`. Layout and rationale:
-[`3rd/rscache/tools/cachepack/README.md`](3rd/rscache/tools/cachepack/README.md).
+[`3rd/rscache/tools/cachepack/README.md`](../../3rd/rscache/tools/cachepack/README.md).
 Read `3rd/rscache/EXCEPTIONS.md` before adding a write path.
 
 #### `cs2` — the CS2 decompiler/compiler
@@ -1186,9 +1182,9 @@ make -C 3rd/rscache/tools poser-gl
 
 `poser-gl` needs SDL2 (`sdl2-config`); the makefile refuses with a one-line
 message rather than a link error if it is missing. Detail:
-[`3rd/rscache/tools/poser-gl-c/README.md`](3rd/rscache/tools/poser-gl-c/README.md).
+[`3rd/rscache/tools/poser-gl-c/README.md`](../../3rd/rscache/tools/poser-gl-c/README.md).
 
-Also: [`3rd/rscache/tools/README.md`](3rd/rscache/tools/README.md).
+Also: [`3rd/rscache/tools/README.md`](../../3rd/rscache/tools/README.md).
 
 ### 9.2 The ServerScript (RuneScript / `.rs2`) compiler
 
@@ -1225,7 +1221,7 @@ python3 src/serverscript/gen_opcode_meta.py
 python3 torirsserver/gen_opcode_coverage.py --check     # from src/
 ```
 
-Detail: [`docs/serverscript.md`](docs/serverscript.md).
+Detail: [`docs/serverscript.md`](../serverscript.md).
 
 ### 9.3 Cache inspection and dump tools — `tools/`
 
@@ -1242,7 +1238,7 @@ Detail: [`docs/serverscript.md`](docs/serverscript.md).
 for a new cache tool.
 
 Everything that used to be listed here as ❌ broken now lives under
-[`tools/deprecated/`](tools/deprecated/README.md) — `interface161_test`,
+[`tools/deprecated/`](../../tools/deprecated/README.md) — `interface161_test`,
 `interfacex`, `gen_painters_cullmap`, `cs2_parity`, `dump_graphic`,
 `dump_interface_index`, `dump_map_index`, `match_dat2_interface`,
 `dump_map_locs`, `dump_loc_shapes`, `dump_font_metrics`, `async_cache`, and the
@@ -1295,7 +1291,7 @@ python3 3rd/rsprot/tools/rsprot_gen.py
 The cullmap generator (`gen_painters_cullmap/` + `batch_cullmaps.mjs`), the
 RevConfig UI INI generators (`gen_osrs_ui_ini.py`, `gen_kronos_ui_ini.py`,
 `gen_kronos_xteas.py`, `gen_osrs_ui_common.py`) and `gen_lua_api_ht.py` are
-retired — see [`tools/deprecated/`](tools/deprecated/README.md). They wrote into
+retired — see [`tools/deprecated/`](../../tools/deprecated/README.md). They wrote into
 the `configs/` and `lua_sidecar/` trees that moved to `v0/`.
 
 ### 9.5 Content porting and audit helpers — `tools/*.py`
@@ -1316,20 +1312,20 @@ All are `python3 tools/<name>.py`, run from the repository root.
 | `win_window_screenshot.py` | **Windows only** — capture a window to BMP via `PrintWindow` + GDI |
 
 `scan_loc_shapes.py` and `patch_interface_remaining.py` are retired — see
-[`tools/deprecated/`](tools/deprecated/README.md).
+[`tools/deprecated/`](../../tools/deprecated/README.md).
 
 ### 9.6 Release packaging
 
 There is no packaging script on the live build path. The PowerShell wrappers
-([`build_winxp.ps1`](build_winxp.ps1), [`build_windows.ps1`](build_windows.ps1))
+([`build_winxp.ps1`](../../build_winxp.ps1), [`build_windows.ps1`](../../build_windows.ps1))
 already produce a single self-contained `.exe` — that is the package.
 
 The old `tools/ci/` tree (`package_build.py` plus the LAN WinXP CI split under
 `build_host/`, `runner/`, `client/`) drove **CMake**, the retired build path, and
 packed `src/osrs/scripts` + `src/osrs/revconfig/configs`. The scripts moved to
-`v0/`; the revconfig INIs are now [`revconfig/`](revconfig/README.md) at the
+`v0/`; the revconfig INIs are now [`revconfig/`](../../revconfig/README.md) at the
 repository root. It is archived at
-[`tools/deprecated/ci/`](tools/deprecated/ci/README.md).
+[`tools/deprecated/ci/`](../../tools/deprecated/ci/README.md).
 
 ---
 
@@ -1395,7 +1391,7 @@ about itself is the telemetry module's (`docs/TELEMETRY.md`).
 Always launch a long client run under `tools/perf/watchdog.sh` — a hung client
 and a dead process held open by the window system look identical from outside.
 
-Detail: [`docs/PERF_HARNESS.md`](docs/PERF_HARNESS.md).
+Detail: [`docs/PERF_HARNESS.md`](../PERF_HARNESS.md).
 
 ### Flamegraphs
 
@@ -1427,7 +1423,7 @@ make -C src MEMTRACE=1 web-debug       # web-debug, not web — -O3 -g0 loses th
 make -C src io-server
 ```
 
-Detail: [`tools/memtrace/README.md`](tools/memtrace/README.md).
+Detail: [`tools/memtrace/README.md`](../../tools/memtrace/README.md).
 
 On macOS, use the repository's complete ASan flavor rather than adding
 `-fsanitize=address` by hand:
@@ -1460,13 +1456,13 @@ levels, observed face-depth range, and accepted/ordered face totals.
 
 | Command | Symptom | Cause |
 |---|---|---|
-| `make -C src io-server` | `Undefined symbols: _ToriRS_Features_ByName, referenced from _bm_set_kv in bootmanifest.o` | `IO_SERVER_SRCS` in [`src/makefile:573`](src/makefile#L573) lists `bootmanifest/bootmanifest.c` but not `features/features.c`, which it now calls. Pre-existing; unrelated to any working-tree change. **This blocks running the web build**, since the module cannot read a cache without it. |
+| `make -C src io-server` | `Undefined symbols: _ToriRS_Features_ByName, referenced from _bm_set_kv in bootmanifest.o` | `IO_SERVER_SRCS` in [`src/makefile:573`](../../src/makefile#L573) lists `bootmanifest/bootmanifest.c` but not `features/features.c`, which it now calls. Pre-existing; unrelated to any working-tree change. **This blocks running the web build**, since the module cannot read a cache without it. |
 | `tools/memtrace/sizes.c` | `#include "../../src2/platforms/torirs_memtrace.c"` | a scratch `sizeof` printer left pointing at the removed `src2/` tree. The tracer itself is live at `src/platform/torirs_memtrace.c` |
 
 The tool breaks previously listed here (`dump_graphic`, `dump_interface_index`,
 `dump_map_index`, `match_dat2_interface`, `interface161_test`, `interfacex`,
 `cs2_parity`, `gen_painters_cullmap`, `async_cache`) were moved to
-[`tools/deprecated/`](tools/deprecated/README.md) on 2026-08-09 rather than
+[`tools/deprecated/`](../../tools/deprecated/README.md) on 2026-08-09 rather than
 fixed. The `tools/README.md` memtrace quick start was corrected to
 `make -C src MEMTRACE=1`.
 
@@ -1509,7 +1505,7 @@ loads whatever `script.dat` was last compiled. Run `make -C src torirsserver-scr
 
 **The client sits on "Connecting to server…" forever.**
 One of the three RuneLite-side pieces is down and they are indistinguishable
-from the login screen. Use `./run-osrs239.sh --status`. If a second client is on
+from the login screen. Use `./run-runelite.sh --status`. If a second client is on
 the same username, that is the cause — there is no duplicate-login guard.
 
 **A vanilla client stalls after the first few groups.**
@@ -1538,7 +1534,7 @@ the real framebuffer.
 which is exactly why the parallel-session binaries are named `dev_torirsserver`,
 `alt_torirsserver` and `bank_torirsserver` rather than `ToriRSServer_Dev` and friends. A
 running dev server survives the usual cleanup; `ToriRSServer_Dev` would not have.
-`./run-osrs239.sh --stop` is the safer form for the RuneLite stack: it kills by
+`./run-runelite.sh --stop` is the safer form for the RuneLite stack: it kills by
 PID, and only PIDs it wrote.
 
 **Never `git stash` in this repository.** A no-op stash push turns a later
@@ -1550,48 +1546,46 @@ PID, and only PIDs it wrote.
 
 ### Build and platform
 
-- [`docs/platform_quirks.md`](docs/platform_quirks.md) — **the** registry of
+- [`docs/platform_quirks.md`](../platform_quirks.md) — **the** registry of
   per-host behaviour, contracts, limitations and open defects
-- [`src/platform/platform.mk`](src/platform/platform.mk) — machine-readable
+- [`src/platform/platform.mk`](../../src/platform/platform.mk) — machine-readable
   platform declarations
-- [`src/platform/platform_check.mk`](src/platform/platform_check.mk) — the lane
+- [`src/platform/platform_check.mk`](../../src/platform/platform_check.mk) — the lane
   invariants `lane-check` asserts
-- [`docs/web_build.md`](docs/web_build.md) — web build and runtime design
-- [`tools/toolchain/README.md`](tools/toolchain/README.md) — the pinned Windows
+- [`docs/web_build.md`](../web_build.md) — web build and runtime design
+- [`tools/toolchain/README.md`](../../tools/toolchain/README.md) — the pinned Windows
   toolchains
-- [`docs/PERF_HARNESS.md`](docs/PERF_HARNESS.md) — performance gate
+- [`docs/PERF_HARNESS.md`](../PERF_HARNESS.md) — performance gate
 
 ### Servers and protocol
 
-- [`docs/osrs230_mockserver.md`](docs/osrs230_mockserver.md) — the rev-230 server
-- [`docs/RSPROT_OSRS239_PORT.md`](docs/RSPROT_OSRS239_PORT.md) — the rev-239 wire
-- [`docs/JS5_SERVER.md`](docs/JS5_SERVER.md) · [`docs/JS5_INCREMENTAL_CACHE.md`](docs/JS5_INCREMENTAL_CACHE.md)
-- [`docs/MULTI_GENERATIONAL_PARITY.md`](docs/MULTI_GENERATIONAL_PARITY.md) — the
+- [`docs/osrs230_mockserver.md`](../osrs230_mockserver.md) — the rev-230 server
+- [`docs/RSPROT_OSRS239_PORT.md`](../RSPROT_OSRS239_PORT.md) — the rev-239 wire
+- [`docs/JS5_SERVER.md`](../JS5_SERVER.md) · [`docs/JS5_INCREMENTAL_CACHE.md`](../JS5_INCREMENTAL_CACHE.md)
+- [`docs/archive/2026-07/MULTI_GENERATIONAL_PARITY.md`](../archive/2026-07/MULTI_GENERATIONAL_PARITY.md) — the
   net-stack seams
-- [`docs/ZONE_PROTOCOL_IMPLEMENTATION.md`](docs/ZONE_PROTOCOL_IMPLEMENTATION.md)
-- [`3rd/rsprot/README.md`](3rd/rsprot/README.md)
+- [`docs/archive/2026-02/ZONE_PROTOCOL_IMPLEMENTATION.md`](../archive/2026-02/ZONE_PROTOCOL_IMPLEMENTATION.md)
+- [`3rd/rsprot/README.md`](../../3rd/rsprot/README.md)
 
 ### Content
 
-- [`docs/PORTING_GUIDE.md`](docs/PORTING_GUIDE.md) — **entry point** for the
+- [`docs/PORTING_GUIDE.md`](../PORTING_GUIDE.md) — **entry point** for the
   LostCity port
-- [`docs/CONTENT_ARCHITECTURE.md`](docs/CONTENT_ARCHITECTURE.md) ·
-  [`docs/CONTENT_PACK_PLAN.md`](docs/CONTENT_PACK_PLAN.md)
-- [`docs/serverscript.md`](docs/serverscript.md) — the RuneScript compiler and VM
-- [`docs/torirs_server_content.md`](docs/torirs_server_content.md)
-- [`3rd/rscache/tools/cachepack/README.md`](3rd/rscache/tools/cachepack/README.md)
+- [`docs/CONTENT_ARCHITECTURE.md`](../CONTENT_ARCHITECTURE.md) ·
+  [`docs/CONTENT_PACK_PLAN.md`](../CONTENT_PACK_PLAN.md)
+- [`docs/serverscript.md`](../serverscript.md) — the RuneScript compiler and VM
+- [`docs/torirs_server_content.md`](../torirs_server_content.md)
+- [`3rd/rscache/tools/cachepack/README.md`](../../3rd/rscache/tools/cachepack/README.md)
 
 ### Client internals
 
-- [`readme.md`](readme.md) — the engineering notebook (rendering, UI, cache
+- [`readme.md`](../../readme.md) — the engineering notebook (rendering, UI, cache
   notes)
-- [`docs/UI_SYSTEM.md`](docs/UI_SYSTEM.md) · [`docs/UI_RENDERER_ARCHITECTURE.md`](docs/UI_RENDERER_ARCHITECTURE.md) · [`docs/UI_QUICK_REFERENCE.md`](docs/UI_QUICK_REFERENCE.md)
-- [`docs/cs2vm.md`](docs/cs2vm.md) · [`docs/cs1vm.md`](docs/cs1vm.md)
-- [`docs/osrs_cache_format.md`](docs/osrs_cache_format.md)
-- [`docs/debug_overlay.md`](docs/debug_overlay.md)
-- [`CS2VM_Robustness.md`](CS2VM_Robustness.md)
+- [`docs/archive/2026-02/UI_SYSTEM.md`](../archive/2026-02/UI_SYSTEM.md) · [`docs/UI_RENDERER_ARCHITECTURE.md`](../UI_RENDERER_ARCHITECTURE.md) · [`docs/archive/2026-02/UI_QUICK_REFERENCE.md`](../archive/2026-02/UI_QUICK_REFERENCE.md)
+- [`docs/archive/2026-06/cs2vm.md`](../archive/2026-06/cs2vm.md) · [`docs/cs1vm.md`](../cs1vm.md)
+- [`docs/osrs_cache_format.md`](../osrs_cache_format.md)
+- [`docs/debug_overlay.md`](../debug_overlay.md)
 
 ### RuneLite
 
-- [`GPTSOL56_RUNELITE_INTEGRATION.md`](GPTSOL56_RUNELITE_INTEGRATION.md)
-- [`docs/RSPROT_OSRS239_PORT.md`](docs/RSPROT_OSRS239_PORT.md) §5 and §7
+- [`docs/RSPROT_OSRS239_PORT.md`](../RSPROT_OSRS239_PORT.md) §5 and §7

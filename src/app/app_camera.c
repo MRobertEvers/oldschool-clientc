@@ -1047,10 +1047,11 @@ app_world_camera_smooth_reset_end(struct App* app)
  * 256 and 320. A fixed 334-high viewport therefore leaves the distance alone,
  * and a resizable one (503 here) pulls the eye a full 25% further out.
  *
- * Missing this term is what docs/ORANGE_WEDGE.md 7(b) measured as "the C eye
- * sits ~15% too close" and left open. Distance is not just closeness: the eye is
- * `pivot - distance` along pitch/yaw, so a short distance lowers the eye by the
- * same fraction. That is the "camera is too low" symptom.
+ * Missing this term is what docs/ORANGE_WEDGE.md 7(b) (deleted, see git
+ * history) measured as "the C eye sits ~15% too close" and left open. Distance
+ * is not just closeness: the eye is `pivot - distance` along pitch/yaw, so a
+ * short distance lowers the eye by the same fraction. That is the "camera is
+ * too low" symptom.
  */
 static int
 app_world_cam_dist_zoom(struct App* app)

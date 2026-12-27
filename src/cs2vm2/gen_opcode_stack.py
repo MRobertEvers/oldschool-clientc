@@ -147,8 +147,8 @@ MANUAL_STACK: dict[int, tuple[int, int, int, int]] = {
     6901: (0, 0, 1, 0),
     106: (2, 0, 0, 0),  # CC_CREATE_CHILD
     107: (2, 0, 0, 0),  # CC_CREATE_SIBLING
-    # 202/203 used to be guessed here as CC_FINDROOT / CC_CHILDREN_FIND. They
-    # are the scripted-entity-overlay find pair; their signatures now come
+    # 202/203 are not CC_FINDROOT / CC_CHILDREN_FIND: they are the
+    # scripted-entity-overlay find pair, and their signatures come
     # from the stack doc comments on CS2_OP_IF_FIND_ENTITYOVERLAY / CC_FIND_ENTITYOVERLAY.
     204: (0, 0, 1, 0),  # CC_FIND_PARENT
     205: (0, 0, 1, 0),  # CC_FIND_LAYER() -> bool (activates the nearest static ancestor)
@@ -589,8 +589,7 @@ MANUAL_STACK: dict[int, tuple[int, int, int, int]] = {
 #  (b) rows where OUR value is the measured one and the vendored table is stale
 #      or era-wrong: 4201/4202 (rev239 pops obj + one-based op; deob
 #      method2965), 3800/3850 (no-arg in this cache,
-#      see MANUAL_STACK), 8000 (arrays are STRING-stack handles at rev 239 --
-#      docs/cs2-arrays-are-handles.md).
+#      see MANUAL_STACK), 8000 (arrays are STRING-stack handles at rev 239).
 #  (c) rows where the vendored table looks right and ours is a heuristic guess,
 #      but which nothing reachable exercises today: 202, 3129, 3140, 3656,
 #      4104, 4200, 4210, 6618..6696, 7506. Left as-is rather than flipped

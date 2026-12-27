@@ -155,7 +155,7 @@ selftest, which runs the whole loop at Falador and re-rakes at Catherby to pin
 the shared-transmit-varbit `inzone` guard.
 
 `interface_farming/` (the Tool Leprechaun store, interfaces 125/126) is **done
-and verified** — see [`farming_server_reqs.md`](farming_server_reqs.md) and
+and verified** — see [`farming_server_reqs.md`](archive/2026-08/farming_server_reqs.md) and
 [`farming_tools.md`](farming_tools.md).
 
 ### 0.1 XP scale already matches the wiki

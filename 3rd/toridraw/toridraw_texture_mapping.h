@@ -4,7 +4,7 @@
 /*
  * Prepared model-space mapping for texture render types 1-3 (cylinder, cube,
  * and sphere).  Raster-kernel callbacks receive a borrowed, read-only pointer
- * to one of these records when mapping_payload is TORIDRAW_RASTER_MAPPING_HD.
+ * to one of these records as ToriDraw_RasterTextureHD.mapping.hd_mapping.
  */
 struct ToriDraw_TexMapping
 {

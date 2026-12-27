@@ -34,17 +34,12 @@
  *     PluginDriveCore_SetCmdBus(bus), the same way it already hands
  *     PluginDriveCore_SetEmbed the embedded server) -- resolved, no longer a
  *     pending seam.
- *   - App_SetCameraPose and App_LocalPlayerIdle (plan S4) are verbs-ui's
- *     (src/app/app_plugin_api.c, closed to every other owner) and do not
- *     exist yet either, and neither is declared anywhere this file can reach
- *     (app.h is closed; they are not part of the shared drive contract).
- *     DrivePointer_Camera and DrivePointer_PlayerIdle therefore implement the
- *     same validation+write directly against struct App's own public fields
- *     (mirroring src/game/content_test.c:545-556 and
- *     src/app/app_plugin_api.c's App_LocalPlayerTiles idleness reading) --
- *     small, self-contained, and duplicated on purpose rather than blocked on
- *     a file this group does not own. Reported for a later dedupe once
- *     verbs-ui lands the shared helpers.
+ *   - App_SetCameraPose and App_LocalPlayerIdle (plan S4) are declared in
+ *     app.h (src/app/app_plugin_api.c), but DrivePointer_Camera and
+ *     DrivePointer_PlayerIdle still do the same validation+write directly
+ *     against struct App's own public fields (mirroring
+ *     src/game/content_test.c and App_LocalPlayerTiles' idleness reading).
+ *     The duplication has not been removed yet.
  */
 
 #include "plugin/torirs_drive_pick.h"
@@ -2358,8 +2353,8 @@ enum DriveResult
 DrivePointer_Camera(struct App* app, int yaw, int pitch, int zoom)
 {
     assert(app);
-    /* Mirrors src/game/content_test.c:545-556's validation+write -- see the
-     * file banner (App_SetCameraPose does not exist yet). */
+    /* Mirrors src/game/content_test.c's validation+write -- see the file
+     * banner. */
     if( pitch < 128 || pitch > 383 || zoom < -1000 || zoom > 10000 )
         return DRIVE_REFUSED;
     /* Render skip (app_render.c): the write below lands on world_camera at

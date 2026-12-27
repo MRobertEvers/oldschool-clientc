@@ -12,7 +12,7 @@ because a wave test IS a quest-driver test with a tick ledger
 `t.world.spotanims / projectiles / hazard_at`, `t.player.step_tick` and the fast
 press (`t.player.attack` / `t.player.cast` with `ticks <= 2`); their notes are
 `docs/minigames/waves_loop/DRIVER_NOTES.md`. `t.wave.*` (`enter`, `state`) is
-`script/plugins/quest_driver/waves.lua`, empty until waves seam pass 2.
+`script/plugins/quest_driver/waves.lua`.
 
 Written from the raid loop's `test/raids/README.md` at `94f55b306`
 (`docs/minigames/waves_loop/FORKED_FROM.md`).
@@ -28,10 +28,10 @@ gates. The waves loop is independent of the quest loop (section 2): no
 ## Running
 
 ```sh
-python3 tools/waves_gate/run.py inferno_nibblers --no-build --no-publish   # one unit
+python3 tools/waves_gate/run.py inferno_nibblers_and_pillars --no-build --no-publish   # one unit
 python3 tools/waves_gate/run.py --all --jobs 2 --no-build                  # every test/waves/*.lua
-python3 tools/waves_gate/gate.py inferno_nibblers                          # its gate + coverage
-python3 tools/quest_gate/lint_quest.py test/waves/inferno_nibblers.lua
+python3 tools/waves_gate/gate.py inferno_nibblers_and_pillars                          # its gate + coverage
+python3 tools/quest_gate/lint_quest.py test/waves/inferno_nibblers_and_pillars.lua
 ```
 
 The wrappers take `tools/quest_gate/run.py` / `gate.py`'s arguments unchanged

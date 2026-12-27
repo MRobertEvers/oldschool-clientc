@@ -7,7 +7,7 @@
 -- Rebuilt 2026-11-12 on RSProx index 4555..4559 (rev 242, the whole quest): every page,
 -- menu and stage below is the recording's (docs/rsprox-analysis/quests/dragon_slayer_i.md).
 --
--- Door rule (docs/QUEST_ORCHESTRATOR.md, owner 2026-10-03; re-driven b62): a goto only hops
+-- Door rule (docs/QUEST_AUTHORING.md, owner 2026-10-03; re-driven b62): a goto only hops
 -- between open tiles outside. Every closed space is entered and left by its own door, stair,
 -- ladder or gangplank, on every visit:
 --   * Champions' Guild: championdoor 3191,3363 (champions_guild.rs2, a walk-through door: in

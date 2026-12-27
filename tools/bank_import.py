@@ -15,8 +15,8 @@ bindings is by category: the reference names the booth.
 
 Names, not a category — and that was measured, not assumed
 ----------------------------------------------------------
-The obvious alternative is a category binding, the way
-`tools/ladder_import.py` handles the 1,445 climb records. It was tried against
+The obvious alternative is a category binding, the way the retired ladder
+importer (`ladder_import.py`) handled the 1,445 climb records. It was tried against
 this cache and it **over-reaches**, which is why this file emits names:
 
   cache category 684  63 members, 58 say "Bank".  The other five include

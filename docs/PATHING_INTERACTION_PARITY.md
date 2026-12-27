@@ -11,7 +11,7 @@ decision). §7.2 of this doc covers the server-side movement model.
 
 Scope: the **approach/route** decision only. The right-click menu build, the
 pick/hit-test, and the OP packet encodings are covered elsewhere
-(`docs/CLIENT_TS_PARITY.md` §5, §9). Ground clicks and minimap clicks are
+(`docs/archive/2026-07/CLIENT_TS_PARITY.md` §5, §9). Ground clicks and minimap clicks are
 included only where they share code with the interaction path.
 
 Sources read for this document:

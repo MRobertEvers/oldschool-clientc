@@ -13,7 +13,7 @@ diary, cultivation, and goutweed-exchange rewards are absent or broken.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies Gates A–D to both prerequisite quests, Sanfew, Eadgar,
 Burntmeat, Parroty Pete, Tegid, all sixteen primary values, Pete/item side
 state, every quest-item recipe and recovery path, Troll Stronghold traversal,

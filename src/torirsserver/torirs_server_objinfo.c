@@ -552,7 +552,7 @@ record(
      * bone in the cache" without listing all 38, and the combat tab's varbit
      * sync — which must NOT write it raw: the weapon_category varbit carries a
      * different id space (the 0..35 weapon type keying DBTable 78), reached
-     * via weapon_type_from_category(). Zero is the decoder's default *and* a
+     * via content's `~combat_weapon_type`. Zero is the decoder's default *and* a
      * legal id, so callers that need to tell "unset" from "category 0" treat 0
      * as unset — the same thing the text config does by omitting the key. */
     entry->category = obj->category;

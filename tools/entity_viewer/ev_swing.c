@@ -511,7 +511,7 @@ project_top_down(struct Vec3 v, int side, int zoom, int lift, int* out_x, int* o
  * assert, at facings the game actually produces.
  *
  * The rotation is `project_orthographic`'s own, verbatim
- * (v1/toridraw/graphics/projection.u.c): x' = x*cos + z*sin, z' = z*cos - x*sin.
+ * (3rd/toridraw/impl/projection/projection.scalar_reference.u.c): x' = x*cos + z*sin, z' = z*cos - x*sin.
  * Using the renderer's formula rather than a re-derived one is the point: a
  * marker drawn from a sign-flipped copy would land somewhere plausible and
  * wrong, which is the failure this whole harness exists to avoid.

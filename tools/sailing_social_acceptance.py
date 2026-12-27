@@ -600,7 +600,7 @@ def run_dock(session: Session, report: Report, captain_name: str) -> None:
                    and mask_after == mask_before) else "fail",
         f"peer role varbit sailing_sidepanel_player_role = {after['server']['role']} "
         "(the cache's passenger rung 3 -- see "
-        "docs/sailing_validation/social/roles-results.json), "
+        "docs/archive/2026-09/sailing_validation/social/roles-results.json), "
         f"ToriRSServer_VesselCanNavigate={after['permissions']['navigate']}, "
         f"vessel_stat 11 navigator mask {mask_before} -> {mask_after}",
         images=[deck_shot])
@@ -647,7 +647,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", type=Path, default=Path("/tmp/sailing-social-ocean"))
     parser.add_argument("--dock-session", type=Path, default=Path("/tmp/sailing-social-berth"))
-    parser.add_argument("--output", type=Path, default=ROOT / "docs/sailing_validation/social")
+    parser.add_argument("--output", type=Path, default=ROOT / "build/sailing_validation/social")
     parser.add_argument("--start", action="store_true")
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--binary", type=Path, default=ROOT / "src/torirs")

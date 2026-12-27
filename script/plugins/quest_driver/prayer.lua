@@ -447,7 +447,7 @@ end
 -- ------------------------------------------------------------------------
 -- Presses on a named SERVER tick: set_on_tick, switch, flick
 -- (waves seam pass 2, prayer_flick; docs/WAVES_ORCHESTRATOR.md section 5 row
--- "prayer flick", docs/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md)
+-- "prayer flick", docs/archive/2026-10/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md)
 -- ------------------------------------------------------------------------
 --
 --   t.prayer.set_on_tick(name, on, tick)  -> ok | timeout | refused | no_row

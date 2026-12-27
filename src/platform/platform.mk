@@ -220,7 +220,7 @@ else ifeq ($(PLATFORM),win32)
   #
   #                               This is load-bearing for speed, not just
   #                               codegen taste. The textured span in
-  #                               3rd/toridraw/.../span/tex.span.u.c selects
+  #                               3rd/toridraw/impl/raster/span/span.tex.dispatch.u.c selects
   #                               NEON/AVX2/SSE4.1/SSE2/scalar with #if at
   #                               compile time, and -march=i686 meant this lane
   #                               took the scalar fallback -- on a lane where
@@ -480,10 +480,9 @@ else ifeq ($(PLATFORM),web)
   # headers correctly do not, and an undeclared strdup compiles to a call
   # returning int — a truncated pointer, and a crash far from the call.
   #
-  # WEB_CACHE_CFLAGS is in BASE, not CFLAGS: TORIRS_WEB_CACHE_IDB changes what
-  # RSCache_Dat2Disk means to app.c AND how the vendored rscache unit is built,
-  # so a definition only the client saw would give the two halves different
-  # ideas of the same struct.
+  # WEB_CACHE_CFLAGS (empty on this lane today) is in BASE, not CFLAGS: a cache
+  # define must reach app.c AND the vendored rscache unit, or the two halves
+  # would get different ideas of the same struct.
   #
   # WEB_SIMD_CFLAGS is in BASE for toridraw's sake: the raster, projection,
   # facesort and blit kernels pick their ISA lane at compile time off
@@ -505,16 +504,16 @@ else ifeq ($(PLATFORM),web)
     WEB_SIMD_CFLAGS :=
   endif
   PLATFORM_BASE_CFLAGS := -DTORIRS_PLATFORM_WEB=1 -D_GNU_SOURCE $(WEB_CACHE_CFLAGS) $(WEB_SIMD_CFLAGS)
-  # --- The GPU variant is the GLES2 renderer, shared with Android ------------
+  # --- The GPU variant: the web's copy of the GLES2 renderer -----------------
   #
-  # WebGL1 IS OpenGL ES 2.0 with no extensions, which is exactly the ceiling
-  # platform_androidarmv7_renderer_opengles2_*.c was written to (see platform_androidarmv7_renderer_opengles2_core.h
-  # for what each GLES2 limit turned into). So the browser links the same four
-  # translation units the phone does, unchanged: the context comes from
+  # WebGL1 IS OpenGL ES 2.0 with no extensions.
+  # platform_web_renderer_webgl1_*.c is the web's own copy of the renderer
+  # written to that ceiling (the Android one is
+  # platform_androidarmv7_renderer_opengles2_*.c; see 3rd/trspk/es2/es2_core.h
+  # for what each GLES2 limit turned into). The context comes from
   # platform_gl_context_sdl.c through the neutral seam in platform_gl_context.h,
-  # and <GLES2/gl2.h> is emscripten's. There is no WebGL1-specific renderer any
-  # more -- there used to be a fork of the desktop GL renderer switched at 21
-  # places by TORIRS_GL_ES2, and it was slower than this one in every measured
+  # and <GLES2/gl2.h> is emscripten's. Do not fork the desktop GL renderer
+  # behind a TORIRS_GL_ES2 switch for this: that was slower in every measured
   # way (per-frame 32-bit index re-expression, a draw per model, no retained
   # scene pages) while costing every fix twice.
   #

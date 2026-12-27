@@ -392,9 +392,9 @@ state_message_friendchannel(
     RS_Chat_CrownImage(message->crown, &ignorable);
     if( ignorable && RS_Social_IsIgnored(state->social, message->sender) )
         return RS_SERVER_STATE_UNCHANGED;
-    /* The gate this used to lack (deob client.java class243.field2995,
-     * `!seen && field765 == 0`): on Tutorial Island no friend-channel line is
-     * shown, nor remembered as seen. */
+    /* The tutorial gate (deob client.java class243.field2995, `!seen &&
+     * field765 == 0`): on Tutorial Island no friend-channel line is shown, nor
+     * remembered as seen. */
     if( state_local_player_in_tutorial_area(state) )
         return RS_SERVER_STATE_UNCHANGED;
     RS_Social_MessageRemember(state->social, key);

@@ -2,7 +2,7 @@
 -- for the four coloured beads, climb back and hand them in.
 -- Guide: helpers/quests/impcatcher (collectBeads, moveToTower, climbUpF1, turnInQuest).
 --
--- Door rule (docs/QUEST_ORCHESTRATOR.md, owner 2026-10-03; first goto, owner 2026-10-05;
+-- Door rule (docs/QUEST_AUTHORING.md, owner 2026-10-03; first goto, owner 2026-10-05;
 -- re-driven b68): a goto only hops between open tiles outside. The Wizards' Tower is entered and
 -- left by its doors and stairs on every visit (routes as runemysteries.lua / demon.lua):
 --   * the north door fai_wiztower_poor_door 3109,3167 (island 3109,3169 <-> hall z <= 3166);

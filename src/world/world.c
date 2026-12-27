@@ -1783,23 +1783,22 @@ World_SpotanimSpawn(
      * a zero-delay graphic has no flight/park window to hide the unplayed
      * first frame behind.
      *
-     * World's bookkeeping used to disagree with what was already on screen:
-     * `active` stayed false and `active_cycle` stayed 0 until the *next*
-     * `World_CycleUpdateSpotanims` pass flipped them — one whole cycle after
-     * the graphic had already started playing. That is invisible today only
-     * because the one consumer of WorldEventKind_SpotanimStarted
+     * World's bookkeeping must agree with the screen: left to the *next*
+     * `World_CycleUpdateSpotanims` pass, `active` and `active_cycle` flip one
+     * whole cycle after the graphic has started playing. The event is not
+     * where that shows: the one consumer of WorldEventKind_SpotanimStarted
      * (App_WorldDrainEntityRemoved) is itself gated on `anim_external`, which
      * this path never sets — so the event this emits below is a no-op for it.
-     * What the stale flag actually broke is quieter: `active_cycle` is this
-     * spotanim's own lifetime clock (World_CycleUpdateSpotanims,
-     * `active_cycle >= lifetime` -> despawn), so starting it a cycle late in
-     * World's model meant the entity — and the scene element it owns — lived
-     * one cycle longer than the graphic it was timed against. Flipping
-     * `active` here, at the same instant the app
-     * layer starts drawing frame 0, is what makes "when World considers this
-     * graphic to have started" and "when the player can see it" the same
-     * question for BOTH delay classes, matching how a fresh NPC's primary
-     * animation is scored from the cycle it is *set*, not the cycle after.
+     * What a stale flag breaks is quieter: `active_cycle` is this spotanim's
+     * own lifetime clock (World_CycleUpdateSpotanims, `active_cycle >=
+     * lifetime` -> despawn), so starting it a cycle late in World's model
+     * means the entity — and the scene element it owns — lives one cycle
+     * longer than the graphic it was timed against. Flipping `active` here, at
+     * the same instant the app layer starts drawing frame 0, is what makes
+     * "when World considers this graphic to have started" and "when the player
+     * can see it" the same question for BOTH delay classes, matching how a
+     * fresh NPC's primary animation is scored from the cycle it is *set*, not
+     * the cycle after.
      */
     if( idle_delay <= 0 )
     {
@@ -5321,15 +5320,15 @@ World_NpcSetType(
     /*
      * A transmog does NOT touch the transient animation.
      *
-     * This used to clear `primary`, on a comment claiming that was reference
-     * ClientEntity behaviour. It is not: `Client.ts`'s CHANGETYPE branch writes
-     * type, size, turnspeed, the four walk anims and readyanim, and never goes
-     * near `primaryAnim` (the only paths that clear it are RESET_ANIMS, the
-     * ABORTANIM postanim rule, and the sequence running out). Clearing it here
-     * silently destroyed any one-shot that shared a tick with a retype — and
-     * since the wire writes the SEQUENCE block BEFORE the TRANSFORMATION block
-     * of the same packet, `npc_anim(X)` followed by `npc_changetype(Y)` was
-     * *guaranteed* to be that case, not merely at risk of it.
+     * Clearing `primary` here is not reference ClientEntity behaviour:
+     * `Client.ts`'s CHANGETYPE branch writes type, size, turnspeed, the four
+     * walk anims and readyanim, and never goes near `primaryAnim` (the only
+     * paths that clear it are RESET_ANIMS, the ABORTANIM postanim rule, and
+     * the sequence running out). Clearing it here would silently destroy any
+     * one-shot that shared a tick with a retype — and since the wire writes
+     * the SEQUENCE block BEFORE the TRANSFORMATION block of the same packet,
+     * `npc_anim(X)` followed by `npc_changetype(Y)` was *guaranteed* to be
+     * that case, not merely at risk of it.
      *
      * The visible bug was the Queen Black Dragon having no death: content plays
      * her 9-second return-to-sleep and retypes her to the sleeping form, and

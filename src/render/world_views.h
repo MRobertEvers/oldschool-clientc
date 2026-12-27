@@ -62,7 +62,7 @@ struct ToriRS_CmdBus;
  * PlayerClient view). Every reader and writer reaches these fields through a
  * view pointer -- struct WorldViews `frame`,
  * the view of the frame being built -- so a second view (a script's camera
- * beside the watcher's; docs/minigames/raid_loop/CAMERA_VIEW_TABLE.md names
+ * beside the watcher's; docs/archive/2026-10/minigames/raid_loop/CAMERA_VIEW_TABLE.md names
  * which view each site will take) is a choice made where a stage begins,
  * never a global. A NULL view is a contract violation.
  */

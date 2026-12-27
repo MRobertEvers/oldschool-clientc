@@ -36,7 +36,7 @@
         }                                                                                          \
     } while( 0 )
 
-/* manifests/manifest_osrs241_replay.ini's key: the login block needs one to
+/* manifests/manifest_osrs242_replay.ini's key: the login block needs one to
  * encrypt with, and nothing decrypts it. */
 static char const* const TEST_RSA_E = "10001";
 static char const* const TEST_RSA_N =

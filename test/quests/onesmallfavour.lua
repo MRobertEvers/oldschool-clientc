@@ -6,7 +6,7 @@
 -- fred_the_farmer.rs2, idesofmilk.rs2, horvik.rs2, apothecary.rs2,
 -- sanfew.rs2, gnome_glider.rs2).
 --
--- Travel (door rule, docs/QUEST_ORCHESTRATOR.md, owner 2026-10-03): a
+-- Travel (door rule, docs/QUEST_AUTHORING.md, owner 2026-10-03): a
 -- goto_tile departs from and lands on open ground only. Everything closed
 -- between is clicked, in and out, on every visit:
 --   * Karamja is an island: seaman_lorris's paid crossing (sailors.rs2

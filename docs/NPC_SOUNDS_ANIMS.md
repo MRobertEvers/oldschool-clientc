@@ -227,7 +227,8 @@ What exists, and is verified usable:
 
 ---
 
-> **Built.** `tools/gen_npc_combat.py` implements the pipeline sketched below and
+> **Built** (the generator was retired on 2026-12-15 (commit 098a845be): its output is authored content now).
+> `tools/gen_npc_combat.py` implemented the pipeline sketched below and
 > `docs/DEATH_ATK_DEF_ANIMS.md` is its documentation, with the measured results.
 > Two things changed once it was run against real data, and both are recorded
 > there rather than here: the rig gate turned out to apply to *authored* rows too

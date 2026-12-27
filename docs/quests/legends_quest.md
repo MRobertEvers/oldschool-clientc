@@ -17,7 +17,7 @@ four.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies Gates A-D to requirements, guild admission, map-making, jungle
 traversal, Gujuo ownership, both caves, every skill trial and puzzle, item
 lifecycle, all three Nezikchened fights, the Viyeldi choice, Yommi growth,

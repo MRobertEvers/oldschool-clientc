@@ -5,7 +5,7 @@ and an UNMARKED, un-baselined `::give` outside setup (check_mid_run_gives).
     python3 tools/quest_gate/lint_quest_mid_run_give_test.py
     python3 tools/quest_gate/lint_quest_mid_run_give_test.py --rule-off
 
-The owner's rule (docs/QUEST_ORCHESTRATOR.md): no `::give` of an item the guide
+The owner's rule (docs/QUEST_AUTHORING.md): no `::give` of an item the guide
 has the player obtain, and no `::give` after setup. `::bankgive` (cheat_bank.rs2)
 is refused by the driver only once t.quest.bind has run, so one written in run()
 before the bind reaches the server: the lint is its static twin.

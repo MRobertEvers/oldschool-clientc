@@ -5,7 +5,7 @@
 > settings. Its `ToriRS_PluginDef`, flat `ToriRS_PluginApi`, and subscription
 > examples describe the removed V1 API; new and maintained plugins use native
 > V2 modules and callbacks from
-> [GAMECHROME_PLUGINAPI_V2.md](GAMECHROME_PLUGINAPI_V2.md).
+> [GAMECHROME_PLUGINAPI_V2.md](../archive/2026-09/android/GAMECHROME_PLUGINAPI_V2.md).
 
 The **All Settings** panel (interface `134`, `settings`) has an **Activities**
 category, and until now not one row in it did anything. The rows are drawn --
@@ -489,7 +489,7 @@ There is no `HighlightManager`-shaped class for any of these features -- no
 `BlastFurnace` or `LootRestrict` symbol exists.
 
 So the reader is the cache after all for two of them, and the server for the
-rest. `docs/NXT_ACTIVITIES_BUCKET_C.md` is the full measurement.
+rest. `docs/archive/2026-08/NXT_ACTIVITIES_BUCKET_C.md` is the full measurement.
 
 | id | setting | who reads it | state |
 |---:|---------|--------------|-------|

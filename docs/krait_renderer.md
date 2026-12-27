@@ -5,12 +5,12 @@
 Actor RGB reversal and metadata word stores also default on for ARM32 NEON.
 `TORIRS_GLES2_ACTOR_WORDS=0` selects the prior direct encoder. Use
 `--target sub10-words` for the incremental comparison, or `sub10-words-aa`
-for its unchanged control. [Packing evidence and limitations](../benchmarks/krait_model_chains/ENCODER_WORD_STORES.md).
+for its unchanged control. [Packing evidence and limitations](archive/2026-09/benchmarks/krait_model_chains/ENCODER_WORD_STORES.md).
 
 The Krait ARM32 NEON build enables compact canvas width queries, direct packed
 untextured actor encoding, and stable UI retention during projected overlay
 motion by default. `TORIRS_UI_OVERLAY_RETAIN=0` restores full UI emission; see
-[P3 evidence](../benchmarks/krait_model_chains/P3_OVERLAY_RETENTION.md). `TORIRS_UI_CANVAS_COMPACT=0` and `TORIRS_GLES2_ACTOR_DIRECT=0`
+[P3 evidence](archive/2026-09/benchmarks/krait_model_chains/P3_OVERLAY_RETENTION.md). `TORIRS_UI_CANVAS_COMPACT=0` and `TORIRS_GLES2_ACTOR_DIRECT=0`
 independently restore their reference paths. Other architectures retain their
 previous defaults. The earlier direct ordering, cached acquisition, batched
 publication, four-key compaction, static lookup and pose/world-coordinate reuse
@@ -19,7 +19,7 @@ Retired experiments remain excluded. Production defaults do not change the
 historical diagnostic baselines: older targets explicitly disable the new
 bundle, while `sub10-*` targets set their full comparison matrix each frame.
 
-See [implementation progress](../benchmarks/krait_model_chains/SUB10_PROGRESS.md)
+See [implementation progress](archive/2026-09/benchmarks/krait_model_chains/SUB10_PROGRESS.md)
 and [the active plan](../KRAIT_SUB10_IMPLEMENTATION_PLAN.md). The target remains
 unachieved. `--target sub10` compares the new canvas/actor bundle with the
 already optimized renderer; `sub10-canvas` and `sub10-actor` isolate the two
@@ -47,7 +47,7 @@ The frame-time diagnostic (`--probe frame-times`, `TORIRS_FRAME_TIMES`,
 `tools/perf/gles2_frame_times.py`) was retired on 2026-12-03: it no longer
 compiled (DEFECTS.tsv ANDROID-DUALCORE-PIPELINE-PMU-INCLUDES-STALE). Measure
 frame time with simpleperf (`task-clock` on the frame thread). Its last results
-stay in [the live frame-time recheck](../benchmarks/krait_model_chains/FRAME_TIME_RECHECK.md).
+stay in [the live frame-time recheck](archive/2026-09/benchmarks/krait_model_chains/FRAME_TIME_RECHECK.md).
 
 ~~~sh
 make -f tools/perf/model_chain.mk -j3

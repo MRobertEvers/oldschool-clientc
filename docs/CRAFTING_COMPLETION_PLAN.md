@@ -22,7 +22,7 @@ Companion plans: [`FLETCHING_COMPLETION_PLAN.md`](FLETCHING_COMPLETION_PLAN.md)
 (shares the interface-270 make-menu and owns bolt tips / amethyst ammo),
 [`MINING_COMPLETION_PLAN.md`](MINING_COMPLETION_PLAN.md) (owns the gem/clay/
 silver/gold rocks that feed this skill),
-[`RUNECRAFT_COMPLETION_PLAN.md`](RUNECRAFT_COMPLETION_PLAN.md) (consumes the
+[`RUNECRAFT_COMPLETION_PLAN.md`](archive/2026-08/RUNECRAFT_COMPLETION_PLAN.md) (consumes the
 tiara this plan learns to cast).
 
 ---

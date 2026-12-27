@@ -32,7 +32,7 @@
 --   whistle out; king_arthur with the grail -> grail_quest_complete
 --   Rewards: 11000 Prayer XP, 15300 Defence XP, 2 quest points.
 --
--- THE WHOLE ROUTE IS WALKED (docs/QUEST_ORCHESTRATOR.md standing rule,
+-- THE WHOLE ROUTE IS WALKED (docs/QUEST_AUTHORING.md standing rule,
 -- owner 2026-10-03: a goto into or out of any closed space is a cheat).
 -- goto_tile is used only for overland hops between open tiles (reach.py,
 -- every door shut, recorded in build/orchestrator/fix_b61/grail.progress.md).

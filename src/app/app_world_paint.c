@@ -175,7 +175,7 @@ app_update_painter_cull(
      * field1755/field1765, the camera tile). Centring on the orbit anchor
      * instead put nine extra z rows behind the camera in the box and dropped
      * nine near ones, which is §9.7(b)'s share of the Inferno wedge
-     * (docs/ORANGE_WEDGE.md, promoted per §11.7).
+     * (docs/ORANGE_WEDGE.md, promoted per §11.7; deleted, see git history).
      * TORIRS_WEDGE_DRAWCENTER=orbit restores the old behaviour for A/B. */
     follow_cam = 0;
     {

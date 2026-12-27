@@ -861,7 +861,7 @@ def classify_mid_run_gives(text, test_id=None, baseline=None):
 
 
 def check_mid_run_gives(text, test_id=None, baseline=None):
-    """No item cheat after setup (docs/QUEST_ORCHESTRATOR.md, the owner's
+    """No item cheat after setup (docs/QUEST_AUTHORING.md, the owner's
     standing rules; trap 16). `setup = { ... }` states the world before
     run()'s first row; a `::give` written in run() hands the player an item
     in the middle of the quest, which is how a guide step that OBTAINS it

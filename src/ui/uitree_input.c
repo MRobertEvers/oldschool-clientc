@@ -649,9 +649,8 @@ collect_nodes_recursive(
             return;
     }
 
-    /* (The second availability test that used to stand here is gone: it asked
-     * the same pure question of the same (component, host) pair as the one
-     * above, which the sidebar gate cannot have changed.) */
+    /* No second availability test here: the sidebar gate cannot change what the
+     * one above answered for this (component, host) pair. */
     int bx = 0;
     int by = 0;
     int bw = 0;

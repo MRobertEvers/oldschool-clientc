@@ -10,7 +10,7 @@ The sound-effect namespace was `synth_0`, `synth_1`, ... — the id spelled back
 at itself. A namespace whose names carry no information is not a namespace, and
 it cost this project two concrete things:
 
-  - **The port's safety net.** `tools/port_weapon_fx.py` mediates every
+  - **The port's safety net.** `port_weapon_fx.py` (since retired) mediated every
     animation it carries from another server through a *name* that must resolve
     in this cache, because ids do not survive a tree change. Sounds had no names
     to mediate through, so weapon sound overlays were blocked outright

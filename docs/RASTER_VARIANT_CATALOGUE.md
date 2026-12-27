@@ -4,7 +4,7 @@ This document is the **standalone export** of the master variant table, includin
 
 **Canonical narrative** (SIMD chains, face/scanline/span naming, proposed file layout, migration notes) lives in the plan — do not duplicate it here unless you need an offline copy.
 
-- **Plan (SIMD, naming, migration):** [Raster variant catalogue](../.cursor/plans/raster_variant_catalogue_2aabb9e0.plan.md)
+- **Plan (SIMD, naming, migration):** [Raster variant catalogue](archive/2026-03/cursor-plans/raster_variant_catalogue_2aabb9e0.plan.md)
 
 > **The `gouraud` family is now `gouraudhsllightness`.** The name was always
 > describing what the kernel does *not* do: it interpolates the packed HSL16
@@ -563,5 +563,5 @@ RZ4  rszbuf.walk                                         The client's face order
 
 Keep the **plan** as the source of truth for SIMD detail, naming proposals, and directory migration. Update **this** file when the master table or Variant_ID conventions change.
 
-- **Directory migration progress:** [RASTER_DIRECTORY_MIGRATION.md](RASTER_DIRECTORY_MIGRATION.md)
-- **Optional C rename scope:** [RASTER_C_SYMBOL_RENAME_SCOPE.md](RASTER_C_SYMBOL_RENAME_SCOPE.md)
+- **Directory migration progress:** [RASTER_DIRECTORY_MIGRATION.md](archive/2026-04/RASTER_DIRECTORY_MIGRATION.md)
+- **Optional C rename scope:** [RASTER_C_SYMBOL_RENAME_SCOPE.md](archive/2026-04/RASTER_C_SYMBOL_RENAME_SCOPE.md)

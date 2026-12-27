@@ -1,5 +1,5 @@
 -- Enlightened Journey: Auguste's hot air balloon. Driven with real clicks from the Port Sarim
--- monk to the Taverley landing (docs/quests/ladders/enlightenedjourney.notes.md).
+-- monk to the Taverley landing (docs/archive/2026-10/quests/ladders/enlightenedjourney.notes.md).
 -- Setup stages the brought-along kit only: qp/stat requirements, the papyrus, ball of wool, candle
 -- and tinderbox the guide lists. Everything the guide has you gather is driven: sacks from Sarah,
 -- redberries from Wydin, dyes from Aggie, silk from the silk trader, potatoes by Fill on a sack,

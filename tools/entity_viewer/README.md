@@ -530,7 +530,7 @@ tile graphic really is somewhere different relative to a player who has turned.
 
 `docs/scythe_animation/` is the worked example: the scythe's swing from eight
 facings, before and after, with the per-cycle sheets and the check that the
-diagonals snap where they should. `docs/scythe_of_vitur_charged/` is the earlier
+diagonals snap where they should. `docs/archive/2026-08/scythe_of_vitur_charged/` is the earlier
 pass over the same weapon, kept because its measurements of the *attached* case
 still describe `pvm_dragon_halberd.rs2`.
 
@@ -641,18 +641,9 @@ these creatures' death animation" is one keystroke per npc.
 ## Configuring npcs from the catalog
 
 `tools/gen_npc_combat.py` turned this catalog into content (per-npc attack /
-defend / death animations); it is retired, and those animations are now part of each
-npc's record in its home (docs/ORGANIZE.md). See `docs/DEATH_ATK_DEF_ANIMS.md`.
-
-It reads `framemap_seqs.csv` and `npc_rigs.csv` by column name, so extending the
-catalog reaches it without any change there: adding skeletal rigs put 943 more
-sequences and 422 more npcs in front of it automatically.
-
-`gen_npc_anims.py` in this directory is the earlier, simpler generator and
-writes **the same file**. Two generators over one output path is a race — run
-each once in the wrong order and the tree keeps whichever finished last. Use
-`tools/gen_npc_combat.py`; this one is kept only because it is committed, and
-retiring it is a call for whoever owns the successor.
+defend / death animations). It and `gen_npc_anims.py` are retired: those
+animations are now part of each npc's record in its home (docs/ORGANIZE.md).
+See `docs/DEATH_ATK_DEF_ANIMS.md`.
 
 ## Nothing here converts cache data
 

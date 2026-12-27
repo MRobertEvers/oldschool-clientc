@@ -1,5 +1,8 @@
 # The Theatre of Blood room solvers, and the Normal trio relay: THE PLAN
 
+Since this plan: every room has a solver (`tob_<room>.lua`, and the v2 stack `tob2_<room>.lua`,
+TOB2_DESIGN.md).
+
 Status, 2026-10-09: plan. Written: the shared base module
 (`script/plugins/quest_driver/tob.lua`), a first Maiden draft
 (`tob_maiden.lua`, `test/raids/tob_maiden.lua`), the planner's

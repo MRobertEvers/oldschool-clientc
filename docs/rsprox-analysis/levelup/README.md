@@ -146,8 +146,9 @@ milestone (decided at the drop, so a second drop queued behind it cannot move
 it). The box queues `[queue,levelup_combat]` before it pauses when the drop
 raised combat; that entry waits out pending stat entries (`getqueue`) and runs
 one tick after it first could, which reproduces both recorded orders on our
-slot-ordered queue. Unlock levels: `levelup_unlocks.generated.dbrow`, written
-by `tools/gen_levelup_unlocks.py` from `configs/osrs243/all.dbrow`.
+slot-ordered queue. Unlock levels: the records in
+`OSRS-Content/osrs-content/scripts/levelup/osrs243/levelup_unlocks.dbrow`, first generated
+from the cache's dbrows (the generator was retired 2026-12-15).
 
 Test: `test/levelup/levelup.lua` (scriptrun, 16 of 16 rows). Wire, from its
 `TORIRS_SCRIPTRUN_WIRELOG`:

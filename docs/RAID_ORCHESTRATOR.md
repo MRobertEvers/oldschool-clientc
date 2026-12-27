@@ -5,13 +5,13 @@ machine or checkout, that takes the three raids from "implemented and selftested
 tables" to "played for real, tick-measured, and defensible". The quest orchestrators
 do not do raid work and the raid orchestrator does not do quest work; the two share
 one claim file so they can never take the same row (section 5). This document is the
-raid counterpart of [`QUEST_ORCHESTRATOR.md`](QUEST_ORCHESTRATOR.md): the same
+raid counterpart of [`QUEST_ORCHESTRATOR.md`](archive/2026-10/QUEST_ORCHESTRATOR.md): the same
 batch/branch/claim mechanics, the same closer and sampler roles, with the quest guide
 replaced by a measured encounter spec and the guide grader replaced by a tick ledger.
 
 Read, in this order, before the first launch:
 
-1. [`QUEST_ORCHESTRATOR.md`](QUEST_ORCHESTRATOR.md) in full. Claims on `v3`, work on
+1. [`QUEST_ORCHESTRATOR.md`](archive/2026-10/QUEST_ORCHESTRATOR.md) in full. Claims on `v3`, work on
    `<host>-b<N>` in both repos, content PR first then parent PR, merge commits, never
    wait on a lock, never stop a running pass, protocol work straight to `v3`.
 2. [`minigames/theater_of_blood/ENCOUNTER_TIMING.md`](minigames/theater_of_blood/ENCOUNTER_TIMING.md)
@@ -289,7 +289,8 @@ plan's open table has only rows that name the measurement that would close them.
 - Mutate only in a throwaway worktree (CLAUDE.md); a mutation check that edits the shared
   tree poisons every concurrent build.
 - Never regenerate a generated file over a hand edit; put the edit in the generator's
-  audited tables (`tools/gen_spawns.py`, `tools/gen_npc_stats.py`, `tools/gen_tob_nylo_waves.py`).
+  audited tables. (The spawn, npc-stat and nylo-wave generators were retired on 2026-12-15,
+  `098a845be`: their output is authored content now, so edit the content.)
 - Edit this document and the three plans only on fresh `origin/v3`, after reading their
   last three commits; commit protocol work to `v3` from a worktree under
   `build/orchestrator/worktrees/`.

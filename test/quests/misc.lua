@@ -50,7 +50,7 @@
 -- instead of two -- Astrid's Dance leg is never reached from this path and
 -- is not driven here.
 --
--- Content-parity fix 2026-09-23 (docs/QUEST_HELPER_COVERAGE_2026-09-23.md):
+-- Content-parity fix 2026-09-23 (docs/archive/2026-09/QUEST_HELPER_COVERAGE_2026-09-23.md):
 -- two things this port used to soft-skip are real now.
 --   (1) King Vargas's own [opnpc1] courting choice now sets %misc_affection
 --       = ^misc_affection_not_started (not step0), so brand_talk1 (the

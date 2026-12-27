@@ -32,8 +32,8 @@ Four things go wrong here, all of them silently, and none of them is caught by
     chicken silently keeps the old table and only its siblings get the new one.
 
 4.  **A bound table that forgets `npc_param(death_drop)`.** Binding
-    `[ai_queue3,<npc>]` at all *suppresses* the engine's death-drop fallback
-    (`ToriRSServer_WorldNpcDied`, TORIRSSERVER_FALLBACK_AI_QUEUE3). A table that does not
+    `[ai_queue3,<npc>]` at all *suppresses* the default death drop, content's
+    `[ai_queue3,_]` (skill_combat/npc_combat.rs2). A table that does not
     re-state the drop takes the bones away from an npc that had them, and the
     only symptom is loot that looks slightly thin. Either state it, or waive it in
     the file with `// no-death-drop: <reason>` on its own line — a waiver is a

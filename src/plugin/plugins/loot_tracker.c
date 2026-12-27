@@ -2742,10 +2742,8 @@ static void lt_detail_action(
  * a taller strip, a new band, a bigger number, a caption that flipped from
  * Ignore to Stop ignoring -- is a property of a row the page already has.
  *
- * What is NOT here is the bookkeeping that used to be: built_rows,
- * built_detail, built_detail_source_id, built_source_id[], built_source_items[]
- * and page_built existed to answer "does the host's copy still match mine",
- * which is the question the reconciler is.
+ * No "does the host's copy still match mine" bookkeeping is kept here: that is
+ * the question the reconciler answers.
  */
 static void
 lt_describe(struct ToriRS_PorcelainDescribe* describe, void* user)
@@ -3220,8 +3218,7 @@ lt_strip_click(
 }
 
 /** The detail block's two buttons, which are ops on the BAND they sit under.
- *  The `d_close` branch that used to be here is gone with the row that never
- *  existed: keys are declared once, in the description, so an action for a key
+ *  Keys are declared once, in the description, so an action for a key
  *  nobody described cannot arrive. */
 static void
 lt_detail_action(
@@ -3550,8 +3547,8 @@ lt_config_changed(
     }
     if( affects_picture )
         lt_revalue(rt);
-    /* Config is one of the layer's own inputs; saying so is the whole of the
-     * routing that used to be here. */
+    /* Config is one of the layer's own inputs; saying so is all the routing
+     * needed. */
     Porcelain_Note(g_porcelain, PORCELAIN_INPUT_CONFIG);
 }
 

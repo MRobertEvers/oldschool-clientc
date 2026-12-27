@@ -320,6 +320,7 @@ varbit table, the sync, the transmit path, the packs — is in place and tested;
 make -C src && make -C src ToriRSServer
 ./src/build/torirsserver 43595 &
 
+# manifest_osrs230.ini has been removed; use a current file in manifests/
 # stats tab (sidebar icon 2)
 SDL_VIDEODRIVER=dummy TORIRS_MAX_FRAMES=900 TORIRS_EXIT_BMP=/tmp/stats.bmp \
   TORIRS_SIM_CLICK_AT="600,534,187" \

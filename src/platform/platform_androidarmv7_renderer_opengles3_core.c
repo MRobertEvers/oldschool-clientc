@@ -2768,8 +2768,7 @@ es3_use_world_program(
 {
     const struct ES3Program* program;
     assert(renderer);
-    /* Always the fast pair on this renderer: the slow programs were the
-     * control arm of TORIRS_ES3_FAST_SHADER, which defaulted on everywhere.
+    /* Always the fast pair on this renderer.
      * @see the shader note in 3rd/trspk/es3/es3_shaders.h. */
     program = cutout ? &renderer->program_world_fast_cutout : &renderer->program_world_fast_plain;
     es3_use_program(renderer, program);

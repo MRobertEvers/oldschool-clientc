@@ -20,9 +20,8 @@
  *         buffer.pjstr(friend.notes)
  *     }
  *
- * The `is OnlineFriend` test becomes `world_id > 0`, which is what
- * src/net/rev/osrs239/osrs239_parse.c has always used to decide whether to read
- * the three extra fields. Same rule, now stated where the layout is.
+ * The `is OnlineFriend` test becomes `world_id > 0`: that decides whether to
+ * read the three extra fields. The rule is stated here, where the layout is.
  */
 
 void

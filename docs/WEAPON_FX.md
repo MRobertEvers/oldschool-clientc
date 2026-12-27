@@ -6,6 +6,9 @@
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
+> **2026-12-15:** `tools/port_weapon_fx.py` was retired (`098a845be`); what it
+> wrote is authored content, so a command below that runs it no longer exists.
+>
 > Written 2026-08-04, from measurement. Every number here comes from a command
 > that is printed beside it; re-run it rather than believing the prose
 > (PORTING_GUIDE §7). The port itself is

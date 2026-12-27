@@ -161,7 +161,7 @@ labels the relevant consecutive graphic IDs:
 
 The local revision-530 reconnaissance independently resolved spotanim `1314`
 to model `31388` and sequence `7663`; see
-[`docs/summoning_port/AGENT_RECON.md`](../summoning_port/AGENT_RECON.md).
+[`docs/archive/2026-08/summoning_port/AGENT_RECON.md`](../archive/2026-08/summoning_port/AGENT_RECON.md).
 The complete dependency closure for both `1314` and `1315` has now been
 transcoded and verified in the marked Summoning overlay.
 

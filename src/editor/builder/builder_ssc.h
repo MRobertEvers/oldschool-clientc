@@ -27,9 +27,9 @@
  *   BUILDER_SSC_DRY_RUN   sscompile --dry-run: which units are stale and
  *                         why; compiles nothing, so it reports no errors
  *
- * Native only: on the web and on Windows Builder_SscRun answers
- * BUILDER_SSC_UNSUPPORTED (the live editor's BuildRunner owns builds there,
- * MAPED_IMPLEMENTATION.md phase 4).
+ * Desktop only (Windows included): on the web Builder_SscRun answers
+ * BUILDER_SSC_UNSUPPORTED. Without a spawner (Builder_SscSetSpawner) it
+ * answers BUILDER_SSC_NOT_RUN.
  *
  * AS A BUILD JOB (workbench 6.6, design section 9: Check runs on the server
  * pump as a BUILD job with progress lines, so the window never waits).

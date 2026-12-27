@@ -1,7 +1,7 @@
 -- Desert Treasure I. Stage values: OSRS-Content/osrs-content/scripts/quests/quest_deserttreasure/osrs243/deserttreasure.constant
 -- Setup stages the prerequisites (quests, levels) and the brought-along kit; every diamond is obtained in play.
 --
--- Door rule (fix_b61 re-drive, docs/QUEST_ORCHESTRATOR.md standing rules, owner 2026-10-03): no goto_tile
+-- Door rule (fix_b61 re-drive, docs/QUEST_AUTHORING.md standing rules, owner 2026-10-03): no goto_tile
 -- departs from or lands in a closed space; every door, gate, ladder, trapdoor, well, gangplank and barrier
 -- between the player and the target is pressed, going in and coming out. Checked against the map with
 -- test/quests/orchestrator/matthew-mbp-m4/reports/sample_tools/{reach,comp,locs_near}.py (doors closed):

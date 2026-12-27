@@ -131,12 +131,12 @@ static enum ToriRS_CallbackResult plugin_v2_event(
 /*
  * Widget watches one plugin may hold.
  *
- * Sixty-four, and the consumer that sets it is a frame provider described to
- * Porcelain: the layer registers one watch per ELEMENT the description names,
- * and the desktop frame names thirty-three on a fixed toplevel -- seven
+ * Sixty-four was set by a frame provider described to Porcelain (removed in
+ * f41111f0cc): the layer registers one watch per ELEMENT a description names,
+ * and the desktop frame named thirty-three on a fixed toplevel -- seven
  * surfaces, the sidebar's fourteen mounts, the orb block's three children,
  * eight chat plates and the chat backing -- and thirty-seven on a resizable
- * one, where the lane's four chrome strips are asked about too.
+ * one, where the lane's four chrome strips were asked about too.
  *
  * At thirty-two the last few silently failed to register: widget_subscribe
  * answers BUDGET_EXCEEDED and a retained layer has no reason to look, so the

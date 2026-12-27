@@ -87,7 +87,6 @@ ToriDraw_TriangleGouraudImpl(
 
     if( alpha == 0xFF )
     {
-        // raster_gouraudhsllightness_screen_opaque_edge_sort_s4(
         TORIDRAW_GOURAUD_TRI_OPAQUE_S4(
             pixel_buffer,
             stride,
@@ -774,23 +773,6 @@ raster_face_gouraud_near_clipf(
     assert(clipped_count <= 4);
     if( clipped_count != 4 )
         return;
-
-    // static int colors[4] = { 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00 };
-
-    // for( int i = 0; i < screen_height; i++ )
-    // {
-    //     for( int j = 0; j < 4; j++ )
-    //     {
-    //         int x = g_toridraw_triangle_clip_x[j];
-
-    //         x += offset_x;
-
-    //         if( x > 0 && x < screen_width )
-    //         {
-    //             pixel_buffer[i * screen_width + ((int)x)] = colors[j];
-    //         }
-    //     }
-    // }
 
     xb = g_toridraw_triangle_clip_x[3];
     yb = g_toridraw_triangle_clip_y[3];

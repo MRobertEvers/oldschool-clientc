@@ -162,7 +162,7 @@ arrow `13` = 1.3, barbed bolts `95` = 9.5. That convention is correct; keep it.
 The **level-up dialogue** is a one-line `mes("You feel yourself getting
 stronger.")` for all 23 skills — interface 233 is never opened. That is a
 tree-wide gap with its own spec in
-[`questlist_chatmenu_levelup.md`](questlist_chatmenu_levelup.md) §3, out of this
+[`questlist_chatmenu_levelup.md`](archive/2026-08/questlist_chatmenu_levelup.md) §3, out of this
 lane, noted here so it isn't mistaken for a fletching bug.
 
 ### 0.3 Every item this plan needs is already named in the cache
@@ -677,7 +677,7 @@ asserting the table, not by calling the label.
 
 | what | why | where it goes |
 |---|---|---|
-| Level-up dialogue (interface 233, per-skill text, jingles) | tree-wide gap across all 23 skills | [`questlist_chatmenu_levelup.md`](questlist_chatmenu_levelup.md) §3 |
+| Level-up dialogue (interface 233, per-skill text, jingles) | tree-wide gap across all 23 skills | [`questlist_chatmenu_levelup.md`](archive/2026-08/questlist_chatmenu_levelup.md) §3 |
 | Converting Smithing / Crafting / `armourmaking_wizard` to `~skill_multi` | S2 makes them possible; converting them is its own lane | their own slices |
 | Enchanting tipped bolts (combat effects) | queue #22 | Magic lane |
 | Smithing's `*_unfeathered` bolt output | a coupling this plan flags, not fixes (§2.4) | `skill_smithing/` |

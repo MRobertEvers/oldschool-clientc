@@ -3483,8 +3483,7 @@ static int lua_porcelain_raise(lua_State* L)
     struct ToriRS_PorcelainDescribe* d = lua_porcelain_describe_object(L);
     struct PorcelainElement element = lua_porcelain_element_arg(L, 1);
     /* An absent second argument is kind NONE: "above everything this plugin
-     * owns", which is the form a frame provider wants and the only one it can
-     * state. @see ToriRS_PorcelainApi::raise */
+     * owns", the only way to state that. @see ToriRS_PorcelainApi::raise */
     struct PorcelainElement over = lua_isnoneornil(L, 2)
                                        ? (struct PorcelainElement){PORCELAIN_EL_NONE, 0, NULL}
                                        : lua_porcelain_element_arg(L, 2);
@@ -3963,7 +3962,7 @@ static int lua_porcelain_draw_context(lua_State* L)
     { lua_pushnil(L); return 1; }
     /* Five, and no `usable`: the field is gone from the struct rather than
      * left answering zero. porcelain.usable() is the verb for that question,
-     * and it is a frame provider's question. */
+     * which is a placement one. */
     lua_createtable(L, 0, 5);
     lua_push_rect(L, context.bounds); lua_setfield(L, -2, "bounds");
     lua_push_rect(L, context.clip); lua_setfield(L, -2, "clip");

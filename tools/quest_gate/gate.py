@@ -40,7 +40,7 @@ Red on, and only on, things that mean the test did not actually happen:
     checks out; one that does not check out is RED. A CHEAT or UNMATCHED guide step
     is RED with the step named -- the guide is the spec, and before this a
     test that ::goto'd past a gated door or ::gave an item the guide has you
-    gather passed every gate (docs/QUEST_HELPER_COVERAGE_2026-09-23.md).
+    gather passed every gate (docs/archive/2026-09/QUEST_HELPER_COVERAGE_2026-09-23.md).
     `--no-coverage` skips it, for the conformance/cheats harness files, which
     are not quests. A file with no QUEUE row or no guide (hans) is not graded;
   * (once a quest's source uses the scaffold that makes these meaningful --
@@ -82,10 +82,9 @@ docs/QUEST_SUITE_KIT.md phase 2, which auto-shoots every row it writes
 (core.lua's own `record_with_shot`) -- by construction, a well-formed
 t.exec/t.check row can never trip the shot rule, so a shotless non-setup row
 is a genuine capture failure, not a false positive waiting to happen. A
-quest file that does not yet call `t.quest.bind`/`t.exec` (the two real
-quests, cooks_assistant/hans, as of this pass -- hand-written against the
-OLDER t.step/t.expect idiom, which never auto-shoots) has nothing these
-rules describe, and enforcing them against that older idiom would flag
+quest file that does not call `t.quest.bind`/`t.exec` (one hand-written
+against the OLDER t.step/t.expect idiom, which never auto-shoots) has
+nothing these rules describe, and enforcing them against that older idiom would flag
 manually-written rows that were never wrong -- so each rule is gated on the
 quest's OWN source file already using the verb it is checking, read once
 per quest from test/quests/<quest>.lua (not from the ledger, which carries

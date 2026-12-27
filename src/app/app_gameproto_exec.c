@@ -417,12 +417,13 @@ zone_view_built(
  * the reference's scene build is synchronous inside its packet loop, so
  * there every zone update processes after the rebuild it follows (a boat's
  * zones behind its REBUILD_WORLDENTITY, the Inferno's flank walls two ticks
- * after REBUILD_REGION, docs/ORANGE_WEDGE.md §17). It is held for THAT view,
- * with the zone base, plane and view as of NOW -- a later header moves the
- * base, the tick fence resets the cursor -- and applies once the view is
- * built, in arrival order (App_ZoneHeldContinuation, app/app_tasks_locs.c). A
- * packet for a zone with packets still held for it is held behind them, so
- * arrival order holds within the zone; other zones are not held back.
+ * after REBUILD_REGION, docs/ORANGE_WEDGE.md §17, deleted, see git history).
+ * It is held for THAT view, with the zone base, plane and view as of NOW -- a
+ * later header moves the base, the tick fence resets the cursor -- and applies
+ * once the view is built, in arrival order (App_ZoneHeldContinuation,
+ * app/app_tasks_locs.c). A packet for a zone with packets still held for it is
+ * held behind them, so arrival order holds within the zone; other zones are
+ * not held back.
  */
 /* A projectile or a map graphic: what a rebuild's swap clears. */
 static int
@@ -4156,7 +4157,7 @@ App_GameProto_Exec(
     case PKT_NAME_MINIMAP_TOGGLE:
         exec_minimap_toggle(ctx, &packet->_minimap_toggle);
         break;
-    /* ---- the prots a replay used to drop ---- */
+    /* ---- prots a replay must handle too ---- */
     case PKT_NAME_SEND_PING:
         exec_send_ping(ctx, &packet->_send_ping);
         break;

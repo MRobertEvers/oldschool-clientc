@@ -2,20 +2,22 @@
 #define TRSPK_ES3_CORE_H
 
 /**
- * Shared surface between the WebGL2 renderer's translation units.
+ * Shared surface between the WebGL2 renderer's translation units. Each platform
+ * has its own copy of them: src/platform/platform_web_renderer_webgl2_*.c and
+ * platform_androidarmv7_renderer_opengles3_*.c.
  *
- *   platform_renderer_es3_core.c     the context, the programs, the
+ *   *_core.c                         the context, the programs, the
  *                                              world texture atlas, every
  *                                              retained CPU/GPU vertex buffer,
  *                                              the per-frame index stream and
  *                                              the command dispatch
- *   platform_renderer_es3_ui.c       the 2D stack: sprite atlas,
+ *   *_ui.c                           the 2D stack: sprite atlas,
  *                                              fonts, rects, lines, polygons,
  *                                              rotated-masked chrome, widget
  *                                              models, the boot bar
- *   platform_renderer_es3_painter.c  the painter's-algorithm world
+ *   *_painter.c                      the painter's-algorithm world
  *                                              ordering; no depth buffer
- *   platform_renderer_es3_zbuffer.c  the hardware depth ordering:
+ *   *_zbuffer.c                      the hardware depth ordering:
  *                                              a material pre-pass, array
  *                                              ranges for uniform poses, and
  *                                              a sorted blended pass
@@ -42,7 +44,7 @@
  *                           ended by crossing one. This is the big one: it
  *                           is what lets the painter path INDEX the retained
  *                           world instead of gathering it (see
- *                           platform_renderer_es3_painter.c) and what
+ *                           the *_painter.c files) and what
  *                           collapses a settled scene to a handful of draws.
  *   vertex array objects    one VAO per (layout, buffer) pair, built once and
  *                           bound by name. The ES2 renderer re-issues four
@@ -182,8 +184,8 @@ struct TRSPK_PoseKey;
 /* How often a rotmask slot re-hashes its source sprite for a content change:
  * every Nth frame, staggered per slot. A minimap refresh lands at most N
  * frames late, and the hash -- a full read of the sprite -- costs 1/N.
- * With TORIRS_ES3_ROTMASK_GEN (the default) the hash is only a debug
- * cross-check of the generation counter; see es3_ui_rotmask_upload_source. */
+ * The upload is keyed on the source generation, so the hash is only a debug
+ * cross-check of that counter; see es3_ui_rotmask_upload_source. */
 #define ES3_ROTMASK_HASH_PERIOD 8u
 #define ES3_UI_ATLAS_DIM 2048u
 #define ES3_UI_SPRITE_CAP 2048
@@ -191,7 +193,7 @@ struct TRSPK_PoseKey;
 #define ES3_UI_FONT_CAP 32
 #define ES3_UI_BATCH_MAX_VERTS 32768u
 /* The 2D stream's opening size; a frame's UI is many small flushes (or, with
- * TORIRS_ES3_UI_DEFER, one upload of the whole pass). */
+ * the deferred pass, one upload of the whole pass). */
 #define ES3_UI_STREAM_INIT_BYTES (256u * 1024u)
 /* The deferred 2D pass: opening sizes of the CPU vertex and record arrays. */
 #define ES3_UI_PASS_INIT_VERTICES 8192u
@@ -492,7 +494,7 @@ struct ES3UIRotmaskSlot
     uint32_t mask_hash;
     bool source_hash_valid;
     bool mask_hash_valid;
-    /* TORIRS_ES3_ROTMASK_GEN: the rotmask source generation
+    /* The rotmask source generation
      * (es3_rotmask_source_generation) each texture was uploaded at; 0 =
      * never. A slot re-uploads when the producer has bumped it since. */
     uint32_t source_generation;
@@ -507,7 +509,7 @@ struct ES3UIRotmaskSlot
 #define ES3_UI_RECORD_LAYOUT_WIDGET 2u
 
 /*
- * One deferred 2D draw (TORIRS_ES3_UI_DEFER). The pass appends every
+ * One deferred 2D draw. The pass appends every
  * vertex into one CPU array and records each batch as a RANGE of it plus the
  * state the draw needs; es3_ui_submit uploads the array once, binds the
  * attributes once, and issues glDrawArrays(first, count) per record. The
@@ -580,7 +582,7 @@ struct ES3ZBufferWorld;
  * the face sort. Everything in it is a pure function of the command, the
  * scene and the pass camera, and none of it touches GL, which is why it can
  * be computed somewhere other than the draw -- on the second core, one
- * command ahead (platform_renderer_es3_dualcore.c).
+ * command ahead (platform_androidarmv7_renderer_dualcore.c).
  */
 struct ES3ModelStage
 {
@@ -717,14 +719,6 @@ struct TRSPK_Renderer_ES3
      * and the debug-only glGetError checks. Read once at creation; the
      * getenv used to sit in the per-frame path. */
     bool debug;
-    /*
-     * The performance levers, each read once from the environment at
-     * creation (TRSPK_Renderer_ES3_New): NAME=0 selects the previous behaviour,
-     * anything else (or unset) the new one. They exist so the two arms can
-     * be A/B'd on the device with one binary; the control arms are not
-     * deprecated code, they are the reference the new arms are judged
-     * against.
-     */
 
     int width;
     int height;
@@ -848,9 +842,6 @@ struct TRSPK_Renderer_ES3
      * es3_sequence_issue.
      */
     GLuint vao_element_buffer[ES3_BINDING_COUNT];
-    /** TORIRS_ES3_TRIPLET_NEON: vst3q_u32 index triplets, four faces a step.
-     *  On unless the knob says 0, so the scalar loop stays A/B-able.
-     *  @see es3_painter_write_indices_ex. */
     /** TORIRS_ES3_DRAW_AUDIT: report any frame whose draw sequence lost an
      *  item or raised a GL error. Off by default; one line per bad frame. */
     bool draw_audit;
@@ -1069,7 +1060,7 @@ struct TRSPK_Renderer_ES3
     uint32_t ui_rotmask_capacity;
     struct ES3UIBatch ui_batch;
     /*
-     * The deferred 2D pass (TORIRS_ES3_UI_DEFER): every UI-layout vertex
+     * The deferred 2D pass: every UI-layout vertex
      * of the pass in one array, the few rotmask-layout vertices in a side
      * array, and the draw records over them. Sent and drawn by
      * es3_ui_submit; see struct ES3UIDrawRecord.
@@ -1087,8 +1078,7 @@ struct TRSPK_Renderer_ES3
      * Uniform values are PROGRAM object state (ES 2.0 §2.10.4): they survive
      * glUseProgram switches, so the matrix only needs re-sending when
      * projection_2d itself changes (es3_update_letterbox) or the program
-     * is re-created. Cleared there; the control arm ignores them and pushes
-     * per flush as before. */
+     * is re-created. Cleared there. */
     bool ui_projection_pushed;
     bool rotmask_projection_pushed;
     GLuint white_texture;

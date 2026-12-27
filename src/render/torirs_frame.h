@@ -383,7 +383,7 @@ ToriRS_SceneNextResourceCommand(
     struct ToriRS_RenderCommand* out);
 
 /*
- * Painter-command stepping (the v0 client's `cc` cap, docs/ORANGE_WEDGE.md).
+ * Painter-command stepping (the v0 client's `cc` cap).
  *
  * A limit >= 0 truncates the world pass after that many painter commands —
  * the painter's stream is back-to-front, so limit N shows exactly what the

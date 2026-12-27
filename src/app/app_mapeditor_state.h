@@ -445,7 +445,8 @@ struct MapEditorViewState
     uint32_t spawn_ticket;
     /** The Dock button closed this window: said once, then the loop ends. */
     int dock_exit_said;
-    /** Frames the TORIRS_EDITOR_VIEW_DRIVE script has seen. */
+    /** Frames view_drive (app_editor_view.c: TORIRS_EDITOR_RESIZE,
+     *  TORIRS_EDITOR_POPOUT) has seen. */
     int drive_frame;
     /** Spawn requests sent to a SPAWN_VIEW server. */
     int spawn_serial;

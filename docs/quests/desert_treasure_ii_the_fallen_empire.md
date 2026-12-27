@@ -21,7 +21,7 @@ handler.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies Gates A–D to requirements, discovery, all native state,
 Familiar Faces, the Ancient Guardian and war room, the four order-independent
 investigations, every route puzzle and encounter, the recurring pursuer,

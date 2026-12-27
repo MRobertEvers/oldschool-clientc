@@ -455,7 +455,7 @@ the cell carries. That mapping's ground truth is the fourth argument of each
 cell's onload in `interfaces/stats.if`, and the same numbers in the cache's
 `enum_681`. Nothing server-side parses an `.if`. Cache enums *are* loaded now
 (`configs/osrs243/all.enum` rank-0 in `torirs_server_content.c` — see
-`docs/account_summary_server_reqs.md` §1); the skill-guide selftest still leaves
+`docs/archive/2026-08/account_summary_server_reqs.md` §1); the skill-guide selftest still leaves
 the index↔name check to §4's screenshots rather than asserting it here.
 
 ---
@@ -468,7 +468,7 @@ the index↔name check to §4's screenshots rather than asserting it here.
 - **`configs/osrs243/all.enum` is loaded by the server (rank-0).** Authored
   `server/scripts/**/*.enum` still override on name. The claim that
   `torirs_server_content.c` walked `.enum` under `scripts` only is retired —
-  see `docs/account_summary_server_reqs.md` §1. `enum(int, stat, enum_681, $i)`
+  see `docs/archive/2026-08/account_summary_server_reqs.md` §1. `enum(int, stat, enum_681, $i)`
   is expressible; the skill guide still does not need it server-side.
 - **The server's copy of every cache dbtable is an empty shell.** The `.dbtable`
   parser reads `column=name,type…` and `data=column,value…` (the authored
@@ -476,7 +476,7 @@ the index↔name check to §4's screenshots rather than asserting it here.
   `columndef=N:name,type` / `values=N:0:v`. So `skill_guide_subsections` loads
   its *name and id* and zero columns, and its 196 rows carry no data. The
   skill guide does not care — the client reads those tables out of the cache —
-  but `docs/skill_guide_server_reqs.md`'s "already loading generically —
+  but `docs/archive/2026-08/skill_guide_server_reqs.md`'s "already loading generically —
   **landed**" was wrong about it, and any feature that wants a cache dbtable
   server-side will hit it.
 

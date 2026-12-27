@@ -594,21 +594,6 @@ ToriDraw_TriangleFaceTextureBlendTransparentNearClipImpl(
 
     static int colors[4] = { 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00 };
 
-    // for( int i = 0; i < screen_height; i++ )
-    // {
-    //     for( int j = 0; j < clipped_count; j++ )
-    //     {
-    //         int x = g_toridraw_triangle_clip_x[j];
-
-    //         x += offset_x;
-
-    //         if( x > 0 && x < screen_width )
-    //         {
-    //             pixel_buffer[i * screen_width + ((int)x)] = colors[j];
-    //         }
-    //     }
-    // }
-
     assert(clipped_count <= 4);
     if( clipped_count != 4 )
         return;
@@ -768,88 +753,6 @@ ToriDraw_TriangleFaceTextureBlendTransparentImpl(
     x3 += offset_x;
     y3 += offset_y;
 
-    // int orthographic_x0 = orthographic_vertices_x[face_indices_a[face]];
-    // int orthographic_x1 = orthographic_vertices_x[face_indices_b[face]];
-    // int orthographic_x2 = orthographic_vertices_x[face_indices_c[face]];
-    // int orthographic_y0 = orthographic_vertices_y[face_indices_a[face]];
-    // int orthographic_y1 = orthographic_vertices_y[face_indices_b[face]];
-    // int orthographic_y2 = orthographic_vertices_y[face_indices_c[face]];
-    // int orthographic_z0 = orthographic_vertices_z[face_indices_a[face]];
-    // int orthographic_z1 = orthographic_vertices_z[face_indices_b[face]];
-    // int orthographic_z2 = orthographic_vertices_z[face_indices_c[face]];
-
-    // raster_texture_affine_opaque_blend_branching_lerp8(
-    //     pixel_buffer,
-    //     stride,
-    //     screen_width,
-    //     screen_height,
-    //     camera_cot16,
-    //     x1,
-    //     x2,
-    //     x3,
-    //     y1,
-    //     y2,
-    //     y3,
-    //     orthographic_x0,
-    //     orthographic_x1,
-    //     orthographic_x2,
-    //     orthographic_y0,
-    //     orthographic_y1,
-    //     orthographic_y2,
-    //     orthographic_z0,
-    //     orthographic_z1,
-    //     orthographic_z2,
-    //     orthographic_uvorigin_x0,
-    //     orthographic_uend_x1,
-    //     orthographic_vend_x2,
-    //     orthographic_uvorigin_y0,
-    //     orthographic_uend_y1,
-    //     orthographic_vend_y2,
-    //     orthographic_uvorigin_z0,
-    //     orthographic_uend_z1,
-    //     orthographic_vend_z2,
-    //     shade_a,
-    //     shade_b,
-    //     shade_c,
-    //     texels,
-    //     texture_size);
-
-    //     return;
-
-    // assert(shade_a >= 0 && shade_a < 128);
-    // assert(shade_b >= 0 && shade_b < 128);
-    // assert(shade_c >= 0 && shade_c < 128);
-
-    // raster_texshadeblend_affine_texopaque_branching_lerp8(
-    //     pixel_buffer,
-    //     stride,
-    //     screen_width,
-    //     screen_height,
-    //     512,
-    //     x1,
-    //     x2,
-    //     x3,
-    //     y1,
-    //     y2,
-    //     y3,
-    //     // 80,80,80,
-    //     orthographic_uvorigin_x0,
-    //     orthographic_uend_x1,
-    //     orthographic_vend_x2,
-    //     orthographic_uvorigin_y0,
-    //     orthographic_uend_y1,
-    //     orthographic_vend_y2,
-    //     orthographic_uvorigin_z0,
-    //     orthographic_uend_z1,
-    //     orthographic_vend_z2,
-
-    //     shade_a,
-    //     shade_b,
-    //     shade_c,
-    //     texels,
-    //     texture_size);
-
-    // return;
     ToriDraw_TriangleTextureBlendTransparentImpl(
         pixel_buffer,
         stride,
@@ -1124,23 +1027,6 @@ ToriDraw_TriangleFaceTextureFlatTransparentNearClipImpl(
     assert(clipped_count <= 4);
     if( clipped_count != 4 )
         return;
-
-    // static int colors[4] = { 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00 };
-
-    // for( int i = 0; i < screen_height; i++ )
-    // {
-    //     for( int j = 0; j < 4; j++ )
-    //     {
-    //         int x = g_toridraw_triangle_clip_x[j];
-
-    //         x += offset_x;
-
-    //         if( x > 0 && x < screen_width )
-    //         {
-    //             pixel_buffer[i * screen_width + ((int)x)] = colors[j];
-    //         }
-    //     }
-    // }
 
     xb = g_toridraw_triangle_clip_x[3];
     yb = g_toridraw_triangle_clip_y[3];

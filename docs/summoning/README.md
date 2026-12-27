@@ -196,7 +196,7 @@ requesting its textures.
 ## Verification evidence
 
 Fresh client captures and their runtime logs are in
-[`screenshots/`](screenshots/README.md):
+[`screenshots/`](../archive/2026-08/summoning/screenshots/README.md):
 
 - `spirit_wolf_familiar_tab.png` — full Spirit wolf in the world and tab;
 - `terrorbird_world_and_familiar_tab.png` — full textured Spirit terrorbird in

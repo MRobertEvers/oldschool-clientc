@@ -16,16 +16,16 @@
  * load_spawn_config): `====` banners naming NPC or OBJ, rows `name x z level
  * [count]` in absolute world tiles, `//` comments. One addition, the
  * SUPPRESSION row (docs/MAPED_DESIGN.html #placement): a leading `-` names a
- * spawn some other file makes — the generated `areas/world` one — and the
- * loader removes it once every file is merged. That is how the editor deletes
- * a generated spawn without writing into a file whose next regeneration
- * would undo it.
+ * spawn some other file makes — the `areas/world` roster — and the loader
+ * removes it once every file is merged. That is how the editor deletes a
+ * roster spawn without writing into the roster file.
  *
  * The codec is LINE-preserving rather than record-normalising: every line
  * keeps its own bytes, so a file the editor parses and emits comes back byte
  * for byte (editor_spawn_test proves it over every generated file), and a
  * save touches exactly the rows that were edited. Rows the editor adds are
- * formatted the way tools/gen_spawns.py formats its own: `%-44s %5d %5d %d`.
+ * formatted in the roster files' columns: `%-44s %5d %5d %d` (an obj row adds
+ * ` %d` for its count).
  *
  * Malformed text is data: the parser reports the line. NULL arguments are
  * contract violations and assert.

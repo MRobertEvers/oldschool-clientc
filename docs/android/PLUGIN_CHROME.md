@@ -1,12 +1,16 @@
 # Plugin chrome
 
+> **2026-10-28 (`f41111f0c`):** the game-frame plugins and the frame-provider
+> API (`on_gameframe`, frame offers, the Gameframe setting) were removed. What
+> this page says about gameframes and frame providers describes removed code.
+
 Plugin chrome is retained UI around the game: the selected gameframe, live
 client surfaces, named controls, plugin panels, and overlays. The public model
 is deliberately small: plugins publish what they provide, the host selects and
 composes it, and executors receive only recorded mutations.
 
 For the detailed rationale, API shapes, and completed implementation record,
-see [GAMECHROME_PLUGINAPI_V2.md](GAMECHROME_PLUGINAPI_V2.md).
+see [GAMECHROME_PLUGINAPI_V2.md](../archive/2026-09/android/GAMECHROME_PLUGINAPI_V2.md).
 
 ## Mental model
 
@@ -242,4 +246,4 @@ The V1 flat API, manual subscription model, chrome claims, role operations,
 pseudo-slots, aliases, and adapter are removed. The supported plugin surface is
 the V2 catalogue, named UI, placement service, namespaced modules, and scoped
 builders described in
-[GAMECHROME_PLUGINAPI_V2.md](GAMECHROME_PLUGINAPI_V2.md).
+[GAMECHROME_PLUGINAPI_V2.md](../archive/2026-09/android/GAMECHROME_PLUGINAPI_V2.md).

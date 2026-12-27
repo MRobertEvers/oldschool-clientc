@@ -1199,7 +1199,7 @@ app_title_tick(struct App* app)
      * Any manifest whose revconfig predates [layout:title] is in that
      * position: it boots straight to the gameframe, so there is no screen to
      * show progress on -- but the credentials still have to reach the server,
-     * which is what App_Init used to do before the connect moved to submit.
+     * so this path submits for it (App_Init does not dial).
      */
     if( RS_TitleSession_TakeHeadlessLogin(
             &app->title_session, App_NetEnabled(app), app_title_phase(app)) )
@@ -1374,8 +1374,7 @@ app_title_tick(struct App* app)
         redraw = 1;
     }
 
-    /* The handshake finished: the server's IF_OPENTOP roots the gameframe,
-     * exactly as a networked boot used to do straight out of App_Init. */
+    /* The handshake finished: the server's IF_OPENTOP roots the gameframe. */
     if( RS_TitleSession_LoginSucceeded(app_title_phase(app), app_title_link_state(app)) )
     {
         ToriRS_BootTelemetry_Mark("login_ok");

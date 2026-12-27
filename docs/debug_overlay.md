@@ -135,6 +135,7 @@ slot it was declared in.
 ### 3.1 Checking it: `TORIRS_DUMP_ROOTS`
 
 ```sh
+# the manifest_osrs230*.ini files on this page have been removed; see manifests/
 SDL_VIDEODRIVER=dummy TORIRS_MAX_FRAMES=8 \
 TORIRS_EXIT_BMP=/tmp/out.bmp TORIRS_DUMP_ROOTS=1 \
   ./src/torirs.exe cache.osrs239 --manifest manifests/manifest_osrs230_dev.ini

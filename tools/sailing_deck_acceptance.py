@@ -98,7 +98,7 @@ def run(session: Session, output: Path) -> dict:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", type=Path, default=Path("/tmp/sailing-root-final"))
-    parser.add_argument("--output", type=Path, default=ROOT / "docs/sailing_validation")
+    parser.add_argument("--output", type=Path, default=ROOT / "build/sailing_validation")
     args = parser.parse_args()
     session = Session(args.session)
     with session.locked():

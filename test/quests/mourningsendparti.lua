@@ -146,7 +146,7 @@
 --       own header: "deferred, not a missed critical-path branch") -- left
 --       undriven, same as the previous author's revision.
 --
--- RE-DRIVE b59 (door rule, docs/QUEST_ORCHESTRATOR.md 2026-10-03): no goto_tile
+-- RE-DRIVE b59 (door rule, docs/QUEST_AUTHORING.md 2026-10-03): no goto_tile
 -- into or out of a closed space. Every crossing is pressed on foot, going in
 -- and coming out, on every visit: the members' gate west of Falador
 -- (membergatel 2934,3320: the only on-foot link between Lumbridge/Rimmington

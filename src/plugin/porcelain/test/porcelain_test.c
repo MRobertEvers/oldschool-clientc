@@ -1014,7 +1014,7 @@ test_config_list_refusal(void)
 /*
  * MUTATION: iterate porcelain->scratch_items backwards in porcelain_reconcile.
  * Red: the create/anchor order inverts, and a later item is no longer over an
- * earlier one -- the linear anchor chain both frame providers build by hand.
+ * earlier one -- a linear anchor chain.
  */
 static void
 chain_describe(struct ToriRS_PorcelainDescribe* describe, void* user)
@@ -1337,8 +1337,8 @@ test_visibility_and_enablement(void)
 }
 
 /*
- * `.image = NULL` on a Control or a Blocker is an invisible hit box. Both
- * frame providers compose a 1x1 transparent PNG to fake this today.
+ * `.image = NULL` on a Control or a Blocker is an invisible hit box, and
+ * needs no 1x1 transparent PNG to get one.
  *
  * And it takes its box through set_size, because it has no image handle to
  * carry one: the engine resolves the token before it reads the size, so the

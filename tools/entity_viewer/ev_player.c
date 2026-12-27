@@ -4,9 +4,9 @@
 #include "engine/torirs_model_from_rscache.h"
 #include "engine/torirs_types.h"
 
-/* The idk/obj/spotanim record loaders used to live here as statics. They moved
- * out when the obj and loc model builds needed the same two of them — see
- * ev_config.h for why a second copy of that layout branch would be silent. */
+/* The idk/obj/spotanim record loaders are shared with the obj and loc model
+ * builds — see ev_config.h for why a second copy of that layout branch would be
+ * silent. */
 #include "ev_config.h"
 
 #include "rscache.h"
@@ -348,7 +348,7 @@ ev_spotanim_model_id(
  * needs the inverse of the player's yaw, and that is any angle at all.
  *
  * The formula is `project_orthographic`'s
- * (v1/toridraw/graphics/projection.u.c): x' = x*cos + z*sin, z' = z*cos -
+ * (3rd/toridraw/impl/projection/projection.scalar_reference.u.c): x' = x*cos + z*sin, z' = z*cos -
  * x*sin, with toridraw's own 16.16 sin/cos tables rather than libm — so a mesh
  * turned here and a mesh turned by the renderer land on the same integers.
  */

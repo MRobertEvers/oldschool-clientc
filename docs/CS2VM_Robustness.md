@@ -719,7 +719,7 @@ because a db call's result shape "is a property of an operand".
 
 It is, and the operand is available. `RSCache_CS2_CompileOptions.db_columns` now
 carries the same provider the decompiler is given
-(`tools/common/cs2_db_columns.c`, so there is still one reading of what a column
+(`3rd/rscache/tools/common/cs2_db_columns.c`, so there is still one reading of what a column
 holds). `db_getfield` resolves the `dbcolumn` literal two instructions back and
 drops one value per field — four for a whole-tuple read, one for a single field.
 
@@ -867,7 +867,7 @@ re-measured rather than copied.
 
 ## Log
 
-**Research.** Read `docs/cs2vm.md`, `3rd/rscache/README.md` §CS2,
+**Research.** Read `docs/archive/2026-06/cs2vm.md`, `3rd/rscache/README.md` §CS2,
 `3rd/rscache/tools/README.md` §cs2, and `EXCEPTIONS.md` §G (G1–G10). Prior work
 is well recorded and the standing gaps are named: G2 (byte-exactness capped by
 `else`-collapse; source fixed point 99.2%), G3/G9 (hook descriptors, resolved),

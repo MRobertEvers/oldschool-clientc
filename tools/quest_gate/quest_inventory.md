@@ -62,7 +62,7 @@ explained in each row's `notes`).
   of 179 quests. Per its own doc comment in `arena_selftest.rs2` and others,
   this is the server-only "drive the whole quest through its varp ladder and
   assert state/rewards at each step" gate the audit loop
-  (`docs/QUEST_AUDIT_PROMPT.md`) requires before a quest can be marked
+  (`docs/archive/2026-08/QUEST_AUDIT_PROMPT.md`) requires before a quest can be marked
   `audited-clean`. It runs **inside `--selftest`**, not through the client.
 - **`bmp_count`/`bmp_numbered`/`journal_bmp_count`/`leftover_count`**: 93 of
   179 quests have at least one `[debugproc,<abbr>bmp_...]`. 6,807 such
@@ -258,7 +258,7 @@ the player must be unkillable unless the step is a death test, BMPs live in
 the `OSRS-Content` submodule and must be committed+pushed before the parent
 gitlink moves — are in `docs/QUEST_PORTING_FIELD_GUIDE.md` §1 ("Named Gate
 D BMPs..." block) in the 3draster repo, and the audit loop that produces
-them end-to-end is `docs/QUEST_AUDIT_PROMPT.md`.
+them end-to-end is `docs/archive/2026-08/QUEST_AUDIT_PROMPT.md`.
 
 Mechanically (`src/main.c`, `src/app/app_tick.c`): the **native client**
 (not the `--selftest` binary, which has no plugin/render host) is booted

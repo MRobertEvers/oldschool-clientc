@@ -1,5 +1,8 @@
 # Seam-pass facts (section 8)
 
+> **Relay files.** `test/quests/wip/<id>/` is removed when its quest goes green, so the
+> `wip/` files cited below may be gone from the tree; read them from git history.
+
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
 > record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
@@ -419,8 +422,9 @@ mes-only ops that must be followed quickly.
 `objbox:` entry); `t.player.drop` of a second copy of the same item nearby answers FAIL (the ground
 count does not rise) -- FIXED seam pass matthew-mbp-m4-b52-seam1 (a): drop grades on the backpack.
 
-(o) Spawn artefacts in a quest room are removed through `tools/gen_spawns.py` `OBJ_SPAWN_EXCLUSIONS`
-(symbol,x,z,plane) with a cited source, never by hand-editing a generated `.spawn`.
+(o) Spawn artefacts in a quest room: remove the row from the square's `.spawn` file, with a cited
+source. (History: this went through `tools/gen_spawns.py` `OBJ_SPAWN_EXCLUSIONS` until the
+generator was retired; the `.spawn` files are now kept by hand.)
 
 (p) `helper_coverage.py` has no `--ledger`; grading a scratch-named run needs its `ledger_path`
 pointed at it.
@@ -747,7 +751,7 @@ Row: `seam.transmog_draws_the_npc`.
 undrivable. A ship landing's source is LostCity's `~set_sail` destination; a `p_telejump` that skips
 a deck skips a guide step. zanaris, grail and hero (the committed ferry users) stay green. Recipe:
 docs/quests/ladders/deviousminds.notes.md. Desert Treasure's guide items are all obtainable in
-content (docs/quests/ladders/deserttreasure.notes.md); the Ardougne SILVER shop opening EMPTY in
+content (docs/archive/2026-09/quests/ladders/deserttreasure.notes.md); the Ardougne SILVER shop opening EMPTY in
 the client (a content-declared inv, `cell 3 of shopmain:items is not mounted`) is FIXED in seam35
 (Seam pass 35 (a)); the Entrana monk's weapon search is FIXED (Seam pass matthew-mbp-m4-b59-seam1 (j)).
 
@@ -1183,7 +1187,7 @@ at the jester chest (2407,3800).
 (b) A generated ladder binding that cannot reach an underground region is replaced, not
 overridden: the script compiler keeps ONE body per trigger, so a quest that takes over a trapdoor
 bound in `ladders_stairs/osrs243/climb_shared.rs2` deletes the generated line there and leaves an
-ownership comment (`tools/ladder_import.py`'s `read_other_rs2_triggers` will not re-emit it), as
+ownership comment (`tools/ladder_import.py` is retired, so nothing re-emits it), as
 the Sanguinesti rug trapdoor (ec0ea5f7ce) and now `burgh_inn_trapdoor_open` do. The underworld step
 is the reference trapdoor's: your own tile plus or minus 6400 along z
 (`~climb_ladder_to(movecoord(coord, 0, 0, 6400), false)`; `general_use/osrs243/trapdoors.rs2`).
@@ -1388,11 +1392,11 @@ through `useWandOnAltar`. Route rows: `test/quests/wip/whatliesbelow/relay.md`.
 (c) (The child-record spawn and the stage-8 gap below are superseded: FIXED b53-seam2, seam pass
 matthew-mbp-m4-b53-seam2 (b) -- the rows are the shells now.) The Ribbiting Tale's Marcellus and
 frogs (Locus Oasis) are placed by a quest-local
-`quest_ribbitingtale/osrs243/ribbitingtale.spawn`, not by `gen_spawns.py`. The xrsps dump has no
+`quest_ribbitingtale/osrs243/ribbitingtale.spawn`, not by `gen_spawns.py` (since retired). The xrsps dump has no
 npc anywhere near (x 1660-1720, z 2960-3010), so there was no dump row to correct. Rule: an npc the
 dump lacks ENTIRELY goes in a quest-local `<quest>.spawn` with cited tiles (idesofmilk,
-bearyoursoul, ribbitingtale); `NPC_SPAWN_ADDITIONS`/`NPC_SPAWN_ID_CORRECTIONS` are for world
-npcs whose dump row drifted. The rows name the op-carrying CHILD records, not the cache's multinpc
+bearyoursoul, ribbitingtale); world npcs whose dump row drifted are corrected in the
+world `.spawn` files (formerly `NPC_SPAWN_ADDITIONS`/`NPC_SPAWN_ID_CORRECTIONS`). The rows name the op-carrying CHILD records, not the cache's multinpc
 shells (13401-13405), because ribbitingtale.rs2 binds its ops on the children (Trap 19):
 `frog_quest_marcellus_normal` 1683,2973, `frog_quest_gary_unnamed` 1695,2996,
 `frog_quest_sue_unnamed` 1695,2995, `frog_quest_dave_named` 1697,2984, `frog_quest_jane_named`
@@ -2019,7 +2023,7 @@ the shape anywhere else: `t.world.camera()` against `t.world.tile()`. Any conten
 `regicide_traps.rs2` + `skill_agility/osrs243/maplink_agility.dbrow`. Before, the pass was a
 tile-keyed `~maplink_agility` lookup with one row per trap direction, and four reverse rows had been
 dropped by `tools/maplink_import.py` (its 2-tile radius misses the far side of a 3-wide loc;
-docs/MAPLINKS_REJECTS.md:273-276; a re-import must keep the four hand-added rows). Pressed from the
+docs/MAPLINKS_REJECTS.md:273-276; the importer is retired and the four rows are hand-added). Pressed from the
 east, the approach stood the player on the trap's middle tile and it printed `Nothing interesting
 happens.` It is now LostCity's handler (LostCity_Server `quest_regicide.rs2:31-134`): the pass is
 worked out from the trap's angle and the side the player stands on, a failed roll walks the player
@@ -2145,7 +2149,7 @@ When a seam raises an npc from 10 hp to its real hitpoints, check the test's `aw
 budget: the real zombie takes about 64 ticks, against the 60 the old test allowed.
 
 (d) **The region-music unlock wrote quest varps 1-27** -- FIXED (engine),
-`tools/gen_music_regions.py`, `torirs_server_music_regions.gen.h`, `torirs_server_world.c`
+`tools/gen_music_regions.py` (since retired), `torirs_server_music_regions.gen.h`, `torirs_server_world.c`
 `ToriRSServer_MusicEnterRegion`. DBTable 44's unlock pair is (music VARIABLE 1-27, bit), and the
 generator emitted the variable as a varp id. So walking into a mapped square OR'd a bit into a quest
 varp: Draynor Village (48,50, "Unknown Land" = variable 5 bit 5) turned `%varp_grail` spoken_crone
@@ -2405,7 +2409,7 @@ The rest were reopened with their gotos named.
 plague sample among its "Dropped" post-checks** -- comment only, `skill_magic/osrs243/spells/
 teleport.rs2` header. The pack is right: OSRS removed the rule on 25 July 2019 ("Teleporting with
 the plague sample and vials no longer breaks them.", wiki Biohazard oldid 15256425, Changes;
-`docs/quests/biohazard.md:58-64`, `:239`). LostCity (2004) still deletes it in `[proc,
+`docs/archive/2026-08/quests/biohazard.md:58-64`, `:239`). LostCity (2004) still deletes it in `[proc,
 p_telejump_safe]` (LC `teleport.rs2:72-75`). The header now says the check is absent on purpose; a
 future port pass must not restore it from LostCity. A test may still walk Ardougne -> Rimmington
 with the sample (legal under the door rule), but by choice, not because a teleport would break it.
@@ -2426,7 +2430,7 @@ here!` (transported back to Ardougne) / `No I've changed my mind.` (nothing). UN
 Ardougne tile, and that the trellis exits at every stage. A test grades the trellis climb with
 `dest={2570,3322,0}`; an Ardougne Teleport after it is optional. The general fact: a name binding
 `[oploc1,<loc>]` on a `ladders.loc` category member shadows the category's generic `~climb`;
-`ladder_import.py` keeps the record in its category, so `ladders.loc` need not change.
+The record stays in its category, so `ladders.loc` need not change.
 Proof: b64s1_ratc_leave 16/0 (trellis at stages 30 and 35, gates No then Yes); the committed test's
 copy with that one dest changed 254/0, gate green.
 

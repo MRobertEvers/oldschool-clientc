@@ -2,10 +2,8 @@
  * Face-indexed sparse projection must match dense project_vertices_array on the same
  * per-slot vertex sequence (slot f*3+s uses corner vertex_faces_{a,b,c}[f]).
  *
- * Build (from repo root):
- *   cc -std=c11 -O2 -I src/graphics -I src \
- *     scripts/benchmarks/test_sparse_projection.c src/graphics/shared_tables.c \
- *     -o build/test_sparse_projection -lm
+ * Does not build any more: the projection sources it #includes from src/graphics
+ * are gone from the tree (shared_tables.c is now 3rd/toridraw/graphics/).
  *
  * (This file #includes projection_zdiv_simd.u.c before projection16_simd.u.c,
  *  then projection_sparse.u.c — same rule as dash.c for 16-bit.)

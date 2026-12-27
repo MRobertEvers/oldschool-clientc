@@ -726,19 +726,19 @@
       "persistence": "review"
     },
     {
-      "path": "docs/PLUGIN_CHROME_PLAN.md",
+      "path": "docs/archive/2026-09/PLUGIN_CHROME_PLAN.md",
       "kind": "documentation",
       "disposition": "UPDATE_DOCUMENTATION",
       "persistence": "review"
     },
     {
-      "path": "docs/PLUGIN_ENGINE_IMPLEMENTATION_PLAN.md",
+      "path": "docs/archive/2026-09/PLUGIN_ENGINE_IMPLEMENTATION_PLAN.md",
       "kind": "documentation",
       "disposition": "UPDATE_DOCUMENTATION",
       "persistence": "review"
     },
     {
-      "path": "docs/SEMANTIC_UI_PLAN.md",
+      "path": "docs/archive/2026-08/SEMANTIC_UI_PLAN.md",
       "kind": "documentation",
       "disposition": "UPDATE_DOCUMENTATION",
       "persistence": "review"
@@ -762,7 +762,7 @@
       "persistence": "review"
     },
     {
-      "path": "docs/plugin-engine/M0_REGISTER.md",
+      "path": "docs/archive/2026-09/plugin-engine/M0_REGISTER.md",
       "kind": "documentation",
       "disposition": "UPDATE_DOCUMENTATION",
       "persistence": "review"

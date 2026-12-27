@@ -2692,7 +2692,7 @@ Measured against RuneStar/cs2 at 2a8b8fc after installing the official behavior:
 6,487 sources compare, 6,293 are identical and exactly 194 differ. `test_cs2`
 pins both figures: a 195th divergence still fails, while the known set remains
 visible on every run. The rev-239 whole-cache result and the complete residual
-inventory are recorded in `docs/CS2_REV239_ROUNDTRIP_QUEUE.md` §10.
+inventory are recorded in `docs/archive/2026-08/CS2_REV239_ROUNDTRIP_QUEUE.md` §10.
 
 ### G13. Rev-239 array slots and opcode 210 differ from the older source model *(Deviation)*
 
@@ -2726,7 +2726,7 @@ join segmentation, ignored operands, unused frame slots and non-canonical hook
 descriptor letters. After every present rev-239 script decompiled and compiled,
 those erased choices still left 1,052 byte differences. Their complete
 pre-metadata classification and official-client evidence are retained in
-`docs/CS2_REV239_ROUNDTRIP_QUEUE.md` §10.
+`docs/archive/2026-08/CS2_REV239_ROUNDTRIP_QUEUE.md` §10.
 
 CLI decompilation now opts into three comment metadata forms. Targeted frame and
 epilogue comments retain their otherwise-inexpressible fields. For any listing

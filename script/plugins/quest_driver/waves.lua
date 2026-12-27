@@ -3,7 +3,7 @@
 -- and read the wave number, the alive count, the pillars or modifiers, paused
 -- or not (docs/WAVES_ORCHESTRATOR.md section 5, rows `wave.enter / wave.state`
 -- and `pause and logout`).  Waves seam pass 2 (wave_enter_state_pause,
--- docs/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md).
+-- docs/archive/2026-10/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md).
 -- It stands where the raid branch's raid.lua stood (the raid loop's t.raid.*
 -- enters ToB/ToA/CoX rooms through debugprocs only that branch's content has,
 -- so it was not copied: docs/minigames/waves_loop/FORKED_FROM.md).

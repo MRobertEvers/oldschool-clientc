@@ -170,7 +170,7 @@ No driver verb works Trader Stan's charter map (`transport_charter/osrs243/chart
 `[label,charter_op]` opens `~charter_map_open`). Ethically Acquired Antiquities' guide step
 `talkToTraderStan` says "Charter at a cost of 3000 coins", but the wiki says the 3,000 coins are
 only one recommended way to get there and the player may reach Port Sarim by any route
-(`docs/quests/ethically_acquired_antiquities.md:50-52`). So `goto-stan` from the Fortis Cothon to
+(`docs/archive/2026-08/quests/ethically_acquired_antiquities.md:50-52`). So `goto-stan` from the Fortis Cothon to
 3039,3193 is plain travel, and the coins are not a bring-along to `::give`. If the voyage itself
 is the guide's step (the quest's state changes on arrival), a goto is not enough: report the
 missing verb as a gap.

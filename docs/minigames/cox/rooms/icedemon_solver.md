@@ -7,7 +7,7 @@
 > chopping early. Green on ice0, ice3, ice7 after the rebuild (49-54 kindling, two
 > braziers, the thaw 121-142 ticks after the first light).
 
-Room file to write after F3/F4: `script/plugins/quest_driver/cox2_icedemon.lua` (a
+Room file: `script/plugins/quest_driver/cox2_icedemon.lua` (a
 `QD.T2` room, `cox_icedemon`), test `test/raids/cox_icedemon.lua`, entered with
 `QD.raid.cox_test_enter("icedemon", n)` (`::coxtest 3 n`). Every number and tell:
 `icedemon_spec.md` (rows In). Method: `docs/CONTENT_SOLVER_MANUAL.md`.

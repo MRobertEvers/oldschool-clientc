@@ -560,18 +560,12 @@ ToriRSServer_OpsNpc(
  * zeros, and says so once per env — the stacks stay consistent and the gap
  * stays visible. That is the intended state, not a regression.
  *
- * `npc_walk` (108 uses / 45 files) and `npc_walktrigger` (9/2).
- *     The largest npc gap in the tree, and it is engine state rather than an
- *     opcode. NpcOps.ts:451 is `activeNpc.queueWaypoint(x, z)`: a *queue* the
- *     tick drains. `struct ToriRSServerNpc` has no destination and no waypoint
- *     queue; the only mover is `ToriRSServer_WorldNpcWalkTo`, which takes one
- *     step toward a target passed in by its caller and is called only from
- *     inside phase 4 (`advance_npcs`) and the combat tick. Landing it honestly
- *     means a waypoint queue on the npc plus a drain in `advance_npcs`, ahead
- *     of the mode machine and behind combat — engine work in torirs_server_world.c,
- *     which is not what an ops file is. Faking it as a teleport would make 45
- *     files *look* ported while every npc arrived instantly, which is worse
- *     than the stub because it is silent.
+ * ~~`npc_walk` (108 uses / 45 files)~~ — implemented in torirs_server_scripts.c
+ *     over `ToriRSServer_WorldNpcQueueWaypoint`, the reference's queued
+ *     waypoint (NpcOps.ts:451).
+ *
+ * `npc_walktrigger` (9/2) — the npc form of `walktrigger`, which is not
+ *     handled for an npc.
  *
  * ~~`npc_statheal` (16/10), `npc_statsub` (9/6), `npc_statadd` (1/1)~~ — **all
  * three are implemented**, in torirs_server_scripts.c beside `npc_stat`.
@@ -599,10 +593,11 @@ ToriRSServer_OpsNpc(
  *
  * `npc_heropoints` (13/13).
  *     NpcOps.ts:478 accumulates damage per attacking player into a table the
- *     drop code later reads. Neither exists: `SS_OP_NPC_FINDHERO` pushes the
- *     constant 1 because there is one player. Popping the damage and dropping
- *     it would be stack-correct and silent, which is exactly what the stub does
- *     out loud.
+ *     drop code later reads. No such table exists: `npc_findhero`
+ *     (torirs_server_scripts.c) ranks by who landed and who fought at the
+ *     killing blow, not by damage. Popping the damage and dropping it would
+ *     be stack-correct and silent, which is exactly what the stub does out
+ *     loud.
  *
  * `npc_sethunt` (1/1) — and **not** `npc_sethuntmode` (14/7), which landed in
  * torirs_server_scripts.c as the two-value reduction its own case documents.
@@ -610,9 +605,7 @@ ToriRSServer_OpsNpc(
  *     pass. `npc_hunt` / `npc_huntall` above are pure searches and now
  *     honour HuntVis (`checkvis`).
  *
- * `npc_arrivedelay` (2/2).
- *     Needs `lastMovement` compared against the current tick (NpcOps.ts:542) —
- *     a field written by the mover, in torirs_server_world.c. Two uses.
+ * ~~`npc_arrivedelay` (2/2)~~ — implemented in torirs_server_scripts.c.
  *
  * `npc_inrange` (2/1).
  *     `targetWithinMaxRange()` (Npc.ts:635) reads the npc's `target`,

@@ -1,12 +1,16 @@
 # Plugin contract, major 3: live widgets and native events
 
+> **2026-10-28 (`f41111f0c`):** the game-frame plugins and the frame-provider
+> API (`on_gameframe`, frame offers, the Gameframe setting) were removed. What
+> this page says about gameframes and frame providers describes removed code.
+
 This replaces the unshipped property-claim proposal following the user's explicit
 choice of the RuneLite model. There are no public claims, bundles, declaration
 transactions or conflict-suspension rules. The existing production host now exposes the major-3 aggregate in
 `src/plugin/torirs_plugin_api.h`. Its live-widget geometry/read/reset methods
-are wired through `torirs_plugin_contract.h` for C and Lua. Owned text, presentation hiding, semantic binding subscriptions and tree-publication subscriptions are also live. Interactive controls,
-native style/content setters, other widget events and actions remain to implement; the
-former frame/UI builders remain only for the product ports still in progress.
+are wired through `torirs_plugin_contract.h` for C and Lua. Owned text, presentation hiding, semantic binding subscriptions and tree-publication subscriptions are also live. Owned controls and images and native
+re-skin are live too, and the former execution builders have been removed. Sections
+below say what is still unfinished.
 
 ## Execution and lifecycle
 

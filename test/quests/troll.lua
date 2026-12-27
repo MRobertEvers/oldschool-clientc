@@ -43,7 +43,7 @@ return {
         t.ticks(3)
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
 
-        -- Door rule (docs/QUEST_ORCHESTRATOR.md; b69 re-drive): every goto leaves from and lands on open ground,
+        -- Door rule (docs/QUEST_AUTHORING.md; b69 re-drive): every goto leaves from and lands on open ground,
         -- and every closed space is entered and left by its own door, gate, stile, rock ridge, cave mouth or
         -- stair on every visit (static collision read with reach.py / comp.py, maps m44_55..m45_57, m44_157,
         -- m45_156). The route out of the prison at the end is the secret door (troll_stronghold_exit) and the

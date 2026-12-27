@@ -152,8 +152,7 @@ test_pathing_helpers(void)
     TEST_ASSERT(dvals[1] == 7 && dcycles[1] == 90, "hitmark slot1");
     /* Slot0 has expired by cycle 80, but slot1 is still live (cycle 90), so the
      * reference does NOT reuse slot0: its cursor sits one past the last live
-     * splat, which is slot2. This assertion used to expect slot0 — the old
-     * lowest-free-index behaviour — and is what caught the change. */
+     * splat, which is slot2 (a lowest-free-index rule would pick slot0). */
     ADD_HITMARK(80, 3, 99, 0, 4);
     TEST_ASSERT(dvals[2] == 99 && dtypes[2] == 3, "hitmark reuse follows the cursor, not index 0");
     ADD_HITMARK(85, 6, 300, 0, 4);

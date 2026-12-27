@@ -1683,7 +1683,7 @@ struct RS_CS2Host
      *  decodes them (Statics.method5659: (int)pow(2, arg/256 + 7), falling back
      *  to 256 when that is <= 0). They are the NEAR and FAR endpoints of a zoom
      *  interpolated over the world viewport HEIGHT in class159.method5357, not a
-     *  value/max pair — see docs/ORANGE_WEDGE.md 2.
+     *  value/max pair — see docs/ORANGE_WEDGE.md 2 (deleted, see git history).
      *
      *  This decoded pair is the ONLY thing the reference stores (client.field976
      *  / field801); GETFOV re-encodes it with Statics.method9013 rather than
@@ -1693,8 +1693,8 @@ struct RS_CS2Host
      *  divergence, and CLAMPFOV used to overwrite them, which made GETFOV report
      *  the clamp instead of the FOV.
      *
-     *  Read by the env-gated TORIRS_WEDGE_SCALE experiment in app.c and by
-     *  rs_cs2_viewport_effective_size. */
+     *  Read by the world projection scale (app/app_viewport.c, where
+     *  TORIRS_WEDGE_SCALE overrides it) and by rs_cs2_viewport_effective_size. */
     int viewport_zoom_near;
     int viewport_zoom_far;
 

@@ -8,7 +8,7 @@
 -- Travel notes kept from the first version (each checked against the map):
 --
 --   2. Every closed space is entered and left on foot (docs/
---      QUEST_ORCHESTRATOR.md standing rule, 2026-10-03; start-and-travel.md
+--      QUEST_AUTHORING.md standing rule, 2026-10-03; start-and-travel.md
 --      "The grader now catches the goto inside"). A goto departs only from
 --      an open street tile and lands only on one; the walls and doors below
 --      are read off the map squares (maps/m49_53.jl2, m50_53.jl2,

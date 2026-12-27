@@ -373,7 +373,7 @@ toridraw_face_sort_bitonic_radix_block8_k16_neon32(
  * faces' indices are adjacent int16, so twelve 32-bit loads carry all
  * twenty-four -- and the trip's load count falls from forty-eight to
  * thirty-six. It does not pay: in-launch, arms alternating every 300 frames
- * (`TORIDRAW_K16_IDX32`, kr17), the worker measured 6.07 ms/frame with the
+ * (a temporary `TORIDRAW_K16_IDX32` toggle, kr17), the worker measured 6.07 ms/frame with the
  * `ldrsh` shape against 6.22 with the pairs, four of seven pairs worse.
  *
  * The reason is the shape of the stall. Each gather is a chain

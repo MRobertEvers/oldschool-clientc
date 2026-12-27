@@ -201,10 +201,10 @@ struct RS_HighlightStyle
     /**
      * Fill alpha, 0..255, clamped by the opcode handler.
      *
-     * NOT a percent, which is what this was called here until the reference
-     * settled it -- `jag::math::Clamp(value, 0, 255)`. The call sites (30, 45,
-     * 50, 70, 100) are therefore quite transparent washes, and scaling them by
-     * 255/100 the way this used to made every one of them 2.55x too opaque.
+     * NOT a percent: the reference does `jag::math::Clamp(value, 0, 255)`. The
+     * call sites (30, 45, 50, 70, 100) are therefore quite transparent washes,
+     * and scaling them by 255/100 would make every one of them 2.55x too
+     * opaque.
      */
     int opacity;
     /** RS_HIGHLIGHT_FLAG_*. */

@@ -18,7 +18,7 @@ missing rewards. This is a skeletal compatibility port, not a modern quest.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies Gates A–D to the native state ladder, shared Catherby actors,
 form and audit persistence, mayor-election item lifecycle, Sailing ownership,
 current duck route, completion transaction, post-quest tools, journal, and

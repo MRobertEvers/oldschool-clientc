@@ -1,14 +1,14 @@
 /*
- * torirspack submit: the map editor's Submit build of a world's pair, one
- * program, called alike by the editor server (torirsmaped/torirs_maped_build.c)
- * and by `make maped-world-pair` (src/maped/live-editor.mk), so the two cannot
- * drift.
+ * torirspack submit: the map editor's Submit build of a world's pair. The
+ * editor's build service (`torirspack serve`, torirspack_gen.c, started by
+ * torirsmaped/torirs_maped_build_service.c) runs it in its own process; it is
+ * also a command.
  *
  *   torirspack submit --content <tree> --world <world> --pair-out <dir>
  *       [--pair-previous <dir>] --repo <repository root> --cache-base <dir>
  *       [--session <dir>] [--scripts <dir>] [--sscompile <exe>] [--python <exe>]
  *
- * Steps, each the line `make maped-world-pair` ran before:
+ * Steps:
  *   1. the world's scripts: sscompile of pack/<world>/script.packsources into
  *      --scripts (default <session>/scripts), against the revision's and the
  *      world roots' names;

@@ -1,5 +1,8 @@
 # Section 8 gaps: the world, locs, coordinates and clicks
 
+> **Relay files.** `test/quests/wip/<id>/` is removed when its quest goes green, so the
+> `wip/` files cited below may be gone from the tree; read them from git history.
+
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
 > record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
@@ -37,7 +40,9 @@ list before assuming a state maps to the number it looks like it should.
 
 ### Read `docs/quests/<quest>.md`; `content_bug` vs `blocked`
 
-Read `docs/quests/<quest>.md` before driving a quest cold. Nothing else here points at it, and for
+Read `docs/quests/<quest>.md` before driving a quest cold (when it is not there, the quest was
+rebuilt or its audit closed: read `docs/rsprox-analysis/quests/<quest>.md`, or the old audit through
+`docs/archive/README.md`). Nothing else here points at it, and for
 Current Affairs it already held the exact answer -- "Councillor Catherine has no world spawn and no
 script creates her, so the player stops immediately after accepting the quest" -- that otherwise
 costs a whole-tree grep plus a live probe to rediscover. It is also the line between the two

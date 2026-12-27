@@ -9,7 +9,10 @@ Server cheat map: `docs/QUEST_SERVER_CHEATS.md`.
 
 ## Status (2026-09-27)
 
-- **Several machines (2026-10-01): read `docs/QUEST_ORCHESTRATOR.md` first.** It covers
+- **The multi-machine quest loop is retired (2026-12-27).** Its document is archived at
+  `docs/archive/2026-10/QUEST_ORCHESTRATOR.md` and its workflow scripts are in `tools/deprecated/quest_loop/`;
+  the rules a test still has to keep are in `docs/QUEST_AUTHORING.md`, "The owner's standing
+  rules for a quest test". The archived document covers
   claims on `QUEUE.tsv` (`tools/quest_gate/claim.py batch/release`), the content lock
   (`test/quests/CONTENT_LOCK`: one parity or seam pass at a time across machines),
   fetch-before-push in every closer, the tracked relay record `test/quests/wip/<id>/`, and
@@ -298,8 +301,8 @@ word in this tree's Lua (3rd/lua/llex.c) and does not parse.
   client. A quest test that needs another plugin's behaviour is testing that
   plugin, and belongs in its own harness.
 - **Every step is resilient to pausing (owner, 2026-09-22).** Both loops are
-  now `tools/quest_gate/author_batch.workflow.js` and
-  `tools/quest_gate/seam_pass.workflow.js` (`haiku_loop`/`seam_fixer` are
+  now `tools/deprecated/quest_loop/author_batch.workflow.js` and
+  `tools/deprecated/quest_loop/seam_pass.workflow.js` (`haiku_loop`/`seam_fixer` are
   retired). Every worker persists its result under
   `build/author_state/<batch>/` or `build/seam_state/<pass>/` (a JSON per
   author, reviewer, fixer, queue write, sample, sheet, triage, close) and keeps a
@@ -316,7 +319,7 @@ word in this tree's Lua (3rd/lua/llex.c) and does not parse.
   the sampler pushes. The Sheet phase builds the contact sheet under the
   artifact limit; the orchestrator publishes it and adds the BATCHES.tsv row.
 - **Content parity comes first (owner, 2026-09-23).** Before a quest test is
-  authored, `tools/quest_gate/content_parity.workflow.js` (args {pass, quests,
+  authored, `tools/deprecated/quest_loop/content_parity.workflow.js` (args {pass, quests,
   context}; state under `build/parity_state/<pass>/`) runs one Sonnet agent per
   quest that makes the port's content match its source: if LostCity
   (`~/Documents/git_repos/LostCity_Content2`, `LostCity_Server`) has the quest,
@@ -341,10 +344,10 @@ word in this tree's Lua (3rd/lua/llex.c) and does not parse.
   plain travel only); `::give` of an item the guide has you obtain in game; a
   debugproc doing quest work; `::setvar` on a quest varp mid-run; a stage
   advanced by a narrating `mes()`. `tools/quest_gate/helper_coverage.py`
-  (when present) is the machine check; `docs/QUEST_HELPER_COVERAGE_2026-09-23.md`
+  (when present) is the machine check; `docs/archive/2026-09/QUEST_HELPER_COVERAGE_2026-09-23.md`
   is the audit that found the hole across all 39 tier 1 tests.
 - **Every batch ends with the seam pass.** After the sampler pushes, run
-  `tools/quest_gate/seam_pass.workflow.js` (content inline, args {pass, context}): an Opus
+  `tools/deprecated/quest_loop/seam_pass.workflow.js` (content inline, args {pass, context}): an Opus
   triage groups the blocked and content_bug rows by seam, one Opus agent fixes
   each DRIVER seam with a live reproduction and proof, and its closer adds the
   conformance rows, runs the gates, commits, pushes, and reopens the freed rows

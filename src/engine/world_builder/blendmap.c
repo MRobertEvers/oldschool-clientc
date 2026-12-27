@@ -135,19 +135,6 @@ blendmap_build(struct Blendmap* blendmap)
 
                     if( underlay_rgb > 0 )
                     {
-                        // struct FlotypeEntry* flotype_entry = NULL;
-                        // int search_id = underlay_id - 1;
-                        // flotype_entry = (struct FlotypeEntry*)dashmap_search(
-                        //     config_underlay_map, &search_id, DASHMAP_FIND);
-                        // assert(flotype_entry != NULL);
-
-                        // hsl = palette_rgb_to_hsl24(flotype_entry->flotype->rgb_color);
-
-                        // struct RSCacheDat2A_ConfigUnderlay* entry = (struct
-                        // CacheConfigUnderlay*)configmap_get(
-                        //     config_underlay_map, underlay_id - 1);
-                        // assert(entry != NULL);
-
                         hsl = palette_rgb_to_hsl24(underlay_rgb);
 
                         chroma[zi] += hsl.chroma;
@@ -167,19 +154,6 @@ blendmap_build(struct Blendmap* blendmap)
 
                     if( underlay_rgb > 0 )
                     {
-                        // struct FlotypeEntry* flotype_entry = NULL;
-                        // int search_id = underlay_id - 1;
-                        // flotype_entry = (struct FlotypeEntry*)dashmap_search(
-                        //     config_underlay_map, &search_id, DASHMAP_FIND);
-                        // assert(flotype_entry != NULL);
-
-                        // hsl = palette_rgb_to_hsl24(flotype_entry->flotype->rgb_color);
-
-                        // struct RSCacheDat2A_ConfigUnderlay* entry = (struct
-                        // CacheConfigUnderlay*)configmap_get(
-                        //     config_underlay_map, underlay_id - 1);
-                        // assert(entry != NULL);
-
                         hsl = palette_rgb_to_hsl24(underlay_rgb);
 
                         chroma[zi] -= hsl.chroma;

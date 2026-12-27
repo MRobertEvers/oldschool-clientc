@@ -389,8 +389,8 @@ World_UpdateMoverMovementAndAnimation(struct World_MoverInfo* info)
      * and only retirement. */
     if( x == dstX && z == dstZ )
     {
-        /* route_length is a uint8_t: decrementing it at 0 wraps to 255, and the
-         * `< 0` clamp this used to carry could never fire. Guard the decrement,
+        /* route_length is a uint8_t: decrementing it at 0 wraps to 255, and a
+         * `< 0` clamp after the decrement can never fire. Guard the decrement,
          * the way preanim_route_length below already does. */
         if( info->pathing->route_length > 0 )
             info->pathing->route_length--;
@@ -850,20 +850,21 @@ World_EmitAnimFrameSound(
  *         }
  *     }
  *
- * The two tracks used to have two implementations here and only the action one
- * was faithful. The secondary zeroed the accumulator on every frame advance
- * instead of subtracting the frame's duration, and the arithmetic of that is
- * not subtle: `cycle` is pre-incremented and the test is `cycle > duration`, so
- * carrying the remainder costs a 3-cycle frame three cycles in the steady state
- * and dropping it costs four. **Every idle and walk animation in the game ran a
- * third slow**, on a different clock from the action animation covering it, and
- * the error scaled with the frame duration -- a 1-cycle frame ran at half speed.
- * Xarpus is where it is loudest, because his 4-tick spit cadence cuts to the
- * idle twenty times a minute and it is never where the previous cut left it.
+ * Both tracks must go through this one implementation. A secondary track that
+ * zeroes the accumulator on every frame advance instead of subtracting the
+ * frame's duration is wrong, and the arithmetic of that is not subtle: `cycle`
+ * is pre-incremented and the test is `cycle > duration`, so carrying the
+ * remainder costs a 3-cycle frame three cycles in the steady state and
+ * dropping it costs four. **Every idle and walk animation in the game runs a
+ * third slow**, on a different clock from the action animation covering it,
+ * and the error scales with the frame duration -- a 1-cycle frame runs at half
+ * speed. Xarpus is where it is loudest, because his 4-tick spit cadence cuts
+ * to the idle twenty times a minute and it is never where the previous cut
+ * left it.
  *
- * It also used `if` rather than `while`, so a track could not advance more than
- * one frame per call however many cycles it was handed, and wrapped to frame 0
- * unconditionally rather than through `frameStep`/`maxLoops`.
+ * It must also use `while`, not `if` (or a track cannot advance more than one
+ * frame per call however many cycles it is handed), and wrap through
+ * `frameStep`/`maxLoops`, not to frame 0.
  */
 enum
 {

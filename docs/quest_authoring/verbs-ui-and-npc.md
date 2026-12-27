@@ -1,5 +1,8 @@
 # Verbs: `ui` and `npc` lookups (section 3)
 
+> **Relay files.** `test/quests/wip/<id>/` is removed when its quest goes green, so the
+> `wip/` files cited below may be gone from the tree; read them from git history.
+
 Section 3's `ui` / `npc` table (`ui.lua`). The kill waits of the same namespace are in
 `verbs-combat.md`; trap 33 covers IF1 buttons.
 

@@ -1,8 +1,8 @@
 # Sailing implementation plan
 
 Visual acceptance evidence is in
-[sailing_validation/README.md](sailing_validation/README.md). The
-[completion audit](sailing_validation/plan-audit.md) tracks every requirement
+[sailing_validation/README.md](archive/2026-09/sailing_validation/README.md). The
+[completion audit](archive/2026-09/sailing_validation/plan-audit.md) tracks every requirement
 against current source and executable evidence; historical PASS rows alone
 do not establish completion.
 
@@ -49,8 +49,8 @@ and are now **closed**: root rebuilt the shared pair at 09:35 on 2026-09-07 with
 both fixes, and re-ran twelve unit gates, the 563/0 sailing suite and all nine
 acceptance tools on it. Two residuals are recorded rather than hidden — no gate
 drives a reconnect, and no gate exercises the two server callers of
-`ToriRSServer_SceneOpNearestOpts`. See `docs/SAILING_HANDOFF.md` and
-`docs/sailing_validation/plan-audit.md`.
+`ToriRSServer_SceneOpNearestOpts`. See `docs/archive/2026-09/SAILING_HANDOFF.md` and
+`docs/archive/2026-09/sailing_validation/plan-audit.md`.
 
 ## Scope
 

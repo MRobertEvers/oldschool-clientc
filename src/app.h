@@ -899,12 +899,10 @@ struct App
      *    `UITreeEmitBuffer::volatile_refs` counts, for the same reason.
      *
      * Everything else in a retained frame is already on screen, so it does not
-     * need presenting. (It is still cleared and redrawn: the software renderer
-     * used to clip its clear and its draws to this box too, and no longer
-     * does.) Membership is decided
-     * by testing the pointers rather than by listing the kinds that set them,
-     * so a kind added later cannot quietly opt itself out. @see
-     * app_compute_damage.
+     * need presenting. (It is still cleared and redrawn: only the present is
+     * clipped to this box.) Membership is decided by testing the pointers
+     * rather than by listing the kinds that set them, so a kind added later
+     * cannot quietly opt itself out. @see app_compute_damage.
      *
      * The region carries the same damage twice, as a bounding box and as up
      * to four rectangles, because the two answers cost differently: the two

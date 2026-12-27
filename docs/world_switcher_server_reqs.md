@@ -1,5 +1,10 @@
 # World Switcher (interface 69): what this actually needs from a game-world server
 
+> **Rechecked 2026-12-27:** still not built. The statement below that the client's
+> worldlist ops are `known=0` and would abort is out of date: they now have
+> opcode entries in `src/cs2vm2/` and ops without a real handler run from their
+> stack signature. Line numbers below are of 2026-08-02.
+
 > **NOT BUILT — triaged 2026-08-02: OUT OF SCOPE, and there is nothing for the
 > server to owe.** This doc's own conclusion holds and is confirmed: ToriRSServer is
 > one world by construction (`torirs_server_embed.c:9-12`), no `WORLDLIST_JOIN`-shaped
@@ -12,7 +17,7 @@
 > in full" is 7 — the prose mentions the sound branch the quote omits.
 > Near-zero leverage: last, or never.
 
-> Companion to `docs/chrome_panels_server_reqs.md`'s hiscores section, same
+> Companion to `docs/archive/2026-08/chrome_panels_server_reqs.md`'s hiscores section, same
 > discovery pass. **Same shape of finding**: the CS2 client half is fully
 > present and traceable, but the actual mechanism is login-server-tier, not
 > a game-world packet — ToriRSServer is a single world and structurally cannot
@@ -76,7 +81,7 @@ confirmations this is login-server-tier, not game-world-tier:
 3. The worldlist tuple itself never carries a connectable address (host/IP/
    port) — just world number, flags, name, activity, players, string.
 
-This is exactly the hiscores pattern (`docs/chrome_panels_server_reqs.md`
+This is exactly the hiscores pattern (`docs/archive/2026-08/chrome_panels_server_reqs.md`
 §2): a feature whose CS2 half lives in the client cache but whose real
 mechanism is out-of-band relative to the game-world wire — hiscores via
 HTTP, world-switching via a login-server worldlist + a fresh socket.
@@ -94,7 +99,7 @@ the one `ToriRSServer` struct, never a list of worlds.
 | Favourite-world persistence (2 slots) | **Client-local concern, possibly nothing for ToriRSServer** | write side is a corpus gap; historically a client-side preference, not account state |
 | "Am I on world X" highlight (opcode 3318) | **Trivial** — answer with ToriRSServer's fixed world number, a constant | the one piece of this whole panel legitimately answerable by ToriRSServer |
 | Sort/filter | **No packet** — pure local logic once the host ops exist | operates entirely on the already-fetched cache |
-| Friends-list "world-hop" (adjacent) | **Same answer, already flagged** in `docs/friends_pm_chat_server_reqs.md` |
+| Friends-list "world-hop" (adjacent) | **Same answer, already flagged** in `docs/archive/2026-08/friends_pm_chat_server_reqs.md` |
 
 ## 3. Landed vs. gap
 
@@ -123,7 +128,7 @@ world node a connecting player routes to) — but that's for *routing a
 connection to the right running world process*, not for rendering a
 world-picker list. The closer precedent, if ToriRSServer ever becomes genuinely
 multi-world, is the `FriendServer` shape already scoped in
-`docs/friends_pm_chat_server_reqs.md` §6 (a service tracking which world
+`docs/archive/2026-08/friends_pm_chat_server_reqs.md` §6 (a service tracking which world
 each player is in, pushed to followers) — world-switching itself would
 still terminate at a login-server tier outside any individual world's
 engine, exactly as in real OSRS and in LostCity's own process split.

@@ -1,5 +1,10 @@
 # The OSRS rev-230 server
 
+> **Revision and manifests (2026-12-27).** The current revision is 243
+> (`manifests/manifest_osrs243*.ini`). The `manifests/manifest_osrs230*.ini`
+> files and `src/net/rev/osrs230/` that sections below name no longer exist
+> (the 230 wire tables are under `src/torirsserver/wire/osrs230/`).
+
 > **This is not a mock, whatever the filenames say.** It began as one and the
 > `ToriRSServer_` prefix stuck; it is now the server this project runs, and it is
 > being grown into a full one modelled on LostCity — content in content files,
@@ -1870,7 +1875,7 @@ CS2 opcode, so an interface already on screen can answer a parked script itself.
 The bank PIN keypad is the case that forced the split — `p_countdialog` there
 would open a prompt that echoes each digit as it is typed, over a screen whose
 whole purpose is that the digits are never typed. See
-[`bank_pin_server_reqs.md`](bank_pin_server_reqs.md) §4.
+[`bank_pin_server_reqs.md`](archive/2026-08/bank_pin_server_reqs.md) §4.
 
 `if_setevents` is the one that matters. Without it the cache still says a widget
 *has* an op — the client hovers it, highlights it, puts the verb in the menu —
@@ -2537,7 +2542,7 @@ Three of those were new wire: `IF_BUTTON1..10` (the *numbered* op on a plain
 IF3 widget — `IF_BUTTON` alone is the op-less click), `RUNCLIENTSCRIPT`
 inbound, and `CLICK_WORLD_MAP` outbound. Full write-up, including how each id
 was established from the decompiled clientscripts, in
-[`worldmap_and_gameframe_fixes.md`](worldmap_and_gameframe_fixes.md).
+[`worldmap_and_gameframe_fixes.md`](archive/2026-07/worldmap_and_gameframe_fixes.md).
 
 **Which component the orb is** was wrong for a long time, and the way it was
 wrong is worth keeping. It was 160:53, argued from OpenRune's rev-235 gameval

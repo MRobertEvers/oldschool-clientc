@@ -618,22 +618,9 @@ decode_tile(
     hsl16_t* face_colors_hsl_c = TILE_BLOCK_TAKE(hsl16_t, face_count);
 
     int* face_texture_ids = NULL;
-    // int* face_texture_u_a = NULL;
-    // int* face_texture_v_a = NULL;
-    // int* face_texture_u_b = NULL;
-    // int* face_texture_v_b = NULL;
-    // int* face_texture_u_c = NULL;
-    // int* face_texture_v_c = NULL;
     if( texture_id != -1 )
     {
         face_texture_ids = (int*)ToriMem_Alloc(ToriMem_Frame(), face_count * sizeof(int));
-
-        //     face_texture_u_a = (int*)malloc(face_count * sizeof(int));
-        //     face_texture_v_a = (int*)malloc(face_count * sizeof(int));
-        //     face_texture_u_b = (int*)malloc(face_count * sizeof(int));
-        //     face_texture_v_b = (int*)malloc(face_count * sizeof(int));
-        //     face_texture_u_c = (int*)malloc(face_count * sizeof(int));
-        //     face_texture_v_c = (int*)malloc(face_count * sizeof(int));
     }
 
     for( int i = 0; i < face_count; i++ )
@@ -708,27 +695,6 @@ decode_tile(
         }
         else
             valid_faces[i] = 1;
-
-        // int u0 = (vertex_x[a] - tile_x) / TILE_SIZE;
-        // int v0 = (vertex_z[a] - tile_z) / TILE_SIZE;
-
-        // int u1 = (vertex_x[b] - tile_x) / TILE_SIZE;
-        // int v1 = (vertex_z[b] - tile_z) / TILE_SIZE;
-
-        // int u2 = (vertex_x[c] - tile_x) / TILE_SIZE;
-        // int v2 = (vertex_z[c] - tile_z) / TILE_SIZE;
-
-        // if( texture_id != -1 )
-        // {
-        //     face_texture_u_a[i] = u0;
-        //     face_texture_v_a[i] = v0;
-
-        //     face_texture_u_b[i] = u1;
-        //     face_texture_v_b[i] = v1;
-
-        //     face_texture_u_c[i] = u2;
-        //     face_texture_v_c[i] = v2;
-        // }
     }
 
     struct ToriDraw_Model* td = TORIDRAW_CALLOC(1, sizeof(struct ToriDraw_Model));

@@ -1,6 +1,6 @@
 # Profiling the Java client on the Windows XP target
 
-Everything needed to reproduce the Java-side numbers in `docs/java_parity/`:
+Everything needed to reproduce the Java-side numbers in `docs/archive/2026-08/java_parity/`:
 frame rate, per-kernel draw census, per-kernel ablation, and raw JIT-compiled
 machine code.
 
@@ -186,7 +186,7 @@ Without hsdis these still work and need no plugin:
 * `-XX:+LogCompilation -XX:LogFile=<path>` — the same as XML.
 
 A copy of the dump this produced is committed at
-`docs/java_parity/data/java_jit_assembly.txt`.
+`docs/archive/2026-08/java_parity/data/java_jit_assembly.txt`.
 
 ---
 
@@ -216,7 +216,7 @@ CPU %.**
 
 ## 6. Reference results
 
-From `docs/java_parity/`, XP target, in-world, rev-289 world:
+From `docs/archive/2026-08/java_parity/`, XP target, in-world, rev-289 world:
 
 | | fps | CPU ms/frame | pixels/frame | raster ms/frame | ns/px |
 |---|---|---|---|---|---|

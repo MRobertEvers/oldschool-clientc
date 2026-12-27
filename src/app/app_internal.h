@@ -213,7 +213,7 @@ app_from_side_app_host(struct SideAppHost* host)
 #include <stdlib.h>
 #include <string.h>
 
-/* Includes that used to sit beside the definition that needed them. */
+/* Further includes for the definitions below. */
 #include "plugin/torirs_plugin_panel_route.h"
 #include "ui/uitree_inv_view.h"
 #include "ui/uitree_scroll.h"
@@ -2514,8 +2514,8 @@ app_overlay_build_npc_headicon(
     int prayer_scene,
     int prayer_group);
 
-/** The thickness the client's OWN overlay marks are drawn at: the constant
- *  app_overlay_push_segment used to hold. A caller with a thickness of its own
+/** The thickness the client's OWN overlay marks are drawn at: what a caller
+ *  gets when it states none. A caller with a thickness of its own
  *  -- a cache highlight group states one, and 0 there means no border at all --
  *  passes that instead. */
 #define APP_OVERLAY_SEGMENT_WIDTH 2

@@ -355,7 +355,7 @@ ToriRSServer_MapInstanceBuild(
  * and allocating another hands back the same handle at the same square, so
  * they cannot tell a client's scene apart from the one built on its grave.
  * `ToriRSServerPlayer::scene_instance_generation` records what a client was last
- * shown and a mismatch forces a rebuild (docs/ORANGE_WEDGE.md §18).
+ * shown and a mismatch forces a rebuild.
  */
 int
 ToriRSServer_MapInstanceGeneration(int handle);

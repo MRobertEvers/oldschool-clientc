@@ -2076,7 +2076,7 @@ The band has since taken three more: `runclientscript_ss` (11002) and
 `runclientscript*` (11003), both in [`runclientscript.md`](runclientscript.md),
 and `p_countdialog_noprompt` (11004) — the wait half of `p_countdialog` without
 its chatbox prompt, for interfaces that produce a number themselves
-([`bank_pin_server_reqs.md`](bank_pin_server_reqs.md) §4).
+([`bank_pin_server_reqs.md`](archive/2026-08/bank_pin_server_reqs.md) §4).
 
 `docs/UI_ERA_PORTING_GUIDE.md` is the companion to this: what changes across
 LostCity → Kronos → OpenRune, which reference answers which question, and the

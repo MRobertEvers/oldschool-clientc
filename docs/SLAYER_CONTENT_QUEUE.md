@@ -1,6 +1,6 @@
 # Slayer content queue — monsters, masters, equipment
 
-Companion to `docs/slayer_rewards.md` / `docs/slayer_rewards_server_reqs.md`
+Companion to `docs/slayer_rewards.md` / `docs/archive/2026-08/slayer_rewards_server_reqs.md`
 (the Rewards panel, 426/924, built 2026-08-02) and the plan this queue was
 generated for. Those docs cover the reward-points UI; this one covers the
 underlying skill — Slayer level gating, task assignment/membership across the
@@ -9,7 +9,7 @@ full roster, monster-specific protection gear, and the masters themselves.
 Status legend: **not started** · **membership: Turael-only** (assigns fine,
 kill does not count outside Turael's 24-task list) · **in progress** · **done**.
 Update the status column as rows land — do not let this file drift from the
-tree the way `docs/slayer_rewards_server_reqs.md` warns its own discovery pass did.
+tree the way `docs/archive/2026-08/slayer_rewards_server_reqs.md` warns its own discovery pass did.
 
 The task table below was first generated from the cache's own `slayer_task`
 rows. It is now kept by hand. The rows live in
@@ -314,6 +314,6 @@ roster has npcs in them: dark beast, smoke devil, pyrefiend, turoth/kurask.
 
 - Baseline / what already works: implementation plan §"Baseline", not repeated here.
 - Engine seams (`slayer_cap_finish_damage`, `[opnpc2,_]`): implementation plan §"Baseline".
-- Rewards panel (426/924, points, unlocks): `docs/slayer_rewards.md`, `docs/slayer_rewards_server_reqs.md`.
+- Rewards panel (426/924, points, unlocks): `docs/slayer_rewards.md`, `docs/archive/2026-08/slayer_rewards_server_reqs.md`.
 - Wiki drop-table pipeline: `docs/NPC_WIKI_DROPTABLES_PLAN.md`.
 - Wiki combat-stats pipeline + id-join rule: `docs/NPC_WIKI_STATS_PLAN.md` §2.

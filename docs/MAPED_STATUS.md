@@ -59,7 +59,7 @@ square in the brief), 1 `a0eeeb676`, 2 `ffdc6be36`, 3 `aa8798eae`, 4 `ceabbc9c2`
 brush footprint, spawn ghosts, History panel, slider skin).
 
 The plan for the editor as a game editor, measured against the editors
-people know, is docs/MAPED_ROADMAP.md.
+people know, is docs/archive/2026-11/MAPED_ROADMAP.md.
 
 ## Shops kept by hand; the live status follows the generation (2026-12-17)
 

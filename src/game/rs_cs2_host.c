@@ -2438,10 +2438,9 @@ RS_CS2_InputKey(
 
     /* Enter: submit, THEN release the caret -- the rev-239 input manager's own
      * order (class153, key 84: fire the submit hook, then method5041, which
-     * fires the focus-changed hook). The reverse order used to be required
-     * here, but only because the two slots were swapped: the lookup lived in the
-     * slot blur fires. `torirs_hiscores_from_text` is the submit handler and runs
-     * the lookup; `torirs_hiscores_input_guard` is the focus-changed one. */
+     * fires the focus-changed hook). `torirs_hiscores_from_text` is the submit
+     * handler and runs the lookup; `torirs_hiscores_input_guard` is the
+     * focus-changed one. */
     if( key_typed == TORIRS_OSRSKEY_ENTER )
     {
         rs_cs2_input_dispatch(host, com_id, UITREE_HOOK_ON_INPUT_SUBMIT);
@@ -6176,12 +6175,12 @@ exec_cc_find_relative(
  * the active or dot component -- rev-239 Statics 211 and 212 only call
  * method7242 and push the count; 213 is the one that targets (method2627).
  *
- * This used to make IF_QUERY's parent the active component. The cache's
- * ui_highlight scripts call `torirs_if_unused_ids(layer)` (an if_query on the
- * highlight layer) between creating a box and creating its outline with
- * cc_create_child, so the outline was built under the LAYER instead of under
- * the box: deleting the box left its outline drawn, and Tutorial Island's
- * flashing-tab outline stayed on every tab it had ever pointed at.
+ * Do not make IF_QUERY's parent the active component. The cache's ui_highlight
+ * scripts call `torirs_if_unused_ids(layer)` (an if_query on the highlight
+ * layer) between creating a box and creating its outline with cc_create_child,
+ * so the outline would be built under the LAYER instead of under the box:
+ * deleting the box leaves its outline drawn (Tutorial Island's flashing-tab
+ * outline stayed on every tab it had pointed at).
  */
 static int
 exec_children_find(
@@ -7722,12 +7721,10 @@ RS_CS2Host_ClearHooksForInterfaceGroup(
 /*
  * `if_setonstattransmit(script, args, component)` — the XP drops' listener.
  *
- * It used to be in the VM's discard group: parsed for its operands (which it has
- * to be, or the stack unwinds wrong) and then thrown away. The registry, the
- * `stat_change_serial` and `RS_CS2Host_NotifyStatChanged` all already existed —
- * UPDATE_STAT has been calling the notifier all along — so half the reactive
- * loop was built and the half that registers a listener was not. Nothing fires,
- * and there is no error: the XP drop panel simply never draws.
+ * This is the half of the reactive loop that registers a listener (UPDATE_STAT
+ * calls `RS_CS2Host_NotifyStatChanged`). Discarding the operands instead is
+ * silent: nothing fires, there is no error, and the XP drop panel simply never
+ * draws.
  *
  * The trigger list is the *stat ids* the hook cares about, the same way a var
  * hook lists varps. The XP drops list all 24, which is why they want a filter at
@@ -7822,8 +7819,8 @@ exec_set_on_var_transmit(
 
 /* CC-level transmit hooks: same registration as the IF-level ones, but the
  * component is the VM's active child and the CC opcodes provide the hook
- * arguments and triggers. Previously these opcodes were silently discarded, so
- * dynamically-built lists never refreshed on inv/var changes. */
+ * arguments and triggers. Discarding these opcodes is silent and leaves
+ * dynamically-built lists never refreshing on inv/var changes. */
 static int
 exec_set_on_cc_transmit(
     struct RS_CS2Host* host,
@@ -10906,11 +10903,9 @@ RS_CS2Host_Exec(
          * A varc write notifies nothing, and that is the reference's design
          * rather than a gap here.
          *
-         * This used to claim the manager fires `RS_CS2Host_NotifyVarChanged` on
-         * a real change. It does not — nothing calls
-         * `VarCManager_SetChangeCallback` outside its own unit test — and the
-         * claim is worth correcting rather than deleting, because it reads as a
-         * varc-driven transmit channel that a reader will then go looking for.
+         * The manager does not fire `RS_CS2Host_NotifyVarChanged`: nothing
+         * calls `VarCManager_SetChangeCallback` outside its own unit test, so
+         * do not go looking for a varc-driven transmit channel.
          *
          * There is no such channel at this revision. A rev-239 widget record
          * carries exactly three transmit hooks and three trigger arrays — varp,

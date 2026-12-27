@@ -18,8 +18,7 @@
  * beside the target, edge-on (the melee approach), is arriving, not a stall.
  * Absolute tiles in and out. The Skeletal Mystics' corner trap
  * (cox2_mystics.lua) asks it where a melee mystic closing on a tile is stopped
- * by an obstacle. (It used to steer the south-west tile onto (tx, tz), the
- * line content's old `npc_walk` took, which is not the pursuit's.)
+ * by an obstacle.
  *
  * "not_visible" when (x, z) is not on the map. A malformed call is a Lua
  * argument error.

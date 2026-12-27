@@ -62,7 +62,7 @@ experiments are documented in the plan. They are not enabled.
 
 ## Reproduction and evidence
 
-See [the detailed ASCII plan](KRAIT_UNIFIED_KERNEL_PLAN.md),
+See [the detailed ASCII plan](../archive/2026-09/android/KRAIT_UNIFIED_KERNEL_PLAN.md),
 [tooling instructions](docs/krait_renderer.md), and
 [raw measurements](benchmarks/krait_model_chains/experiments).
 

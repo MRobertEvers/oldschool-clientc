@@ -15,7 +15,7 @@ gates). The cache (the osrs243 `.obj`, `.loc`, `.npc`, `.spotanim`, `.seq` recor
 authority for **names** and for what is *expressible* at this revision.
 
 Companion docs:
-[`MAGIC_CONTENT_PORT_PLAN.md`](MAGIC_CONTENT_PORT_PLAN.md) (the M1–M10 port loop
+[`MAGIC_CONTENT_PORT_PLAN.md`](archive/2026-08/MAGIC_CONTENT_PORT_PLAN.md) (the M1–M10 port loop
 this supersedes for M7–M10) ·
 [`SKILLS_CONTENT_PORT_QUEUE.md`](SKILLS_CONTENT_PORT_QUEUE.md) rows **#30–36** ·
 [`PORTING_GUIDE.md`](PORTING_GUIDE.md) §2 / §4.1 / §4.7 / §7.

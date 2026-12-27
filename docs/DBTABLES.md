@@ -1,7 +1,7 @@
 # dbtables — the client database, and the two populations in it
 
 What a dbtable is, where the two populations come from, how each is named, and
-how server content reads one. Written from `docs/DBTABLE_NAMING_PLAN.md`'s
+how server content reads one. Written from `docs/archive/2026-08/DBTABLE_NAMING_PLAN.md`'s
 execution; every number below says where it was measured.
 
 The headline finding is at the top because it changes what the rest of the

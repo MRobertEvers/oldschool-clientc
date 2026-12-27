@@ -5,9 +5,9 @@
  * Why it is a program and not a make recipe: on Windows a Submit that changed
  * one script spent ~7 s in make itself (its parse, the tools' sub-make that
  * found them up to date, the shell lines) and ~1 s in each python start
- * (2026-12-13, package p6), against seconds of real work. Both callers, the
- * editor server and `make maped-world-pair`, run this, so the steps cannot
- * drift apart.
+ * (2026-12-13, package p6), against seconds of real work. It runs in the
+ * editor's build service (`torirspack serve`, torirspack_gen.c) and as
+ * `torirspack submit`.
  */
 #include "torirspack_submit.h"
 #include "torirspack_gen.h"
@@ -2469,7 +2469,7 @@ TorirsPack_Submit(
     submit_slashes(content);
     submit_slashes(repo);
     submit_slashes(cache_base);
-    /* The refusals `make maped-world-pair` made, in its words. A labelled
+    /* A labelled
      * revision (osrs243, osrs1) builds its own pair as a world does: the
      * pure client, its cache byte for byte (cp_client_crcs_check), and its
      * server half. A world is one meta.ini's [worlds] list names (never a

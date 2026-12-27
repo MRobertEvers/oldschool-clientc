@@ -11,7 +11,7 @@ debug-completable compatibility slice, not a modern miniquest.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies Gates A–D to the native state, Forthos Dungeon traversal,
 Brother Aimeri, all page-drop owners, tome lifecycle, shared Logosia dialogue,
 completion settlement, Lamp of knowledge, page-sale toggle, downstream Knight

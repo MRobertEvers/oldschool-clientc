@@ -8,7 +8,7 @@ contracts are absent or bypassed.
 
 Audited: 2026-08-16
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies that plan's Gates A–D to the complete quest, Bob's shared world
 presence, the Catspeak amulet(e) locator, both narrative cutscenes, Unferth's
 five chores, and every post-quest integration. It is an implementation

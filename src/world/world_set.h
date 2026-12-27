@@ -8,9 +8,8 @@
  *
  * A World that lives in a set reads it directly (World::set) for the two
  * questions that cross views: where an actor aboard a deck stands in the ROOT
- * frame, and what a view's staging base tile is. Both used to be callbacks
- * into the App, which answered them from exactly these three structures; the
- * App owns the set and keeps it pointing at them.
+ * frame, and what a view's staging base tile is. The App owns the set and
+ * keeps it pointing at them.
  *
  * Pure data and arithmetic: nothing here reaches a builder, a painter or the
  * App. The deck transform is world/wev_deck.c's.

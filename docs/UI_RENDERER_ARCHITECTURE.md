@@ -953,7 +953,7 @@ Run: `./torirs <cache_dir> <interface_id> [--bmp]`.
 | [src/ui/uitree_interact.c](src/ui/uitree_interact.c) | per-frame interaction → intents |
 | [src/ui/uitree_host.c](src/ui/uitree_host.c) | host gating callbacks for emit/input |
 | [src/engine/uitree_builder/task_interface_open.c](src/engine/uitree_builder/task_interface_open.c) | open/openSub pipeline |
-| [src/engine/uitree_builder/task_pack_assets_load.c](src/engine/uitree_builder/task_pack_assets_load.c) | pack asset prefetch |
+| [src/engine/uitree_builder/task_group_mount.c](src/engine/uitree_builder/task_group_mount.c) | a group's ComponentPack, the assets its bake reads, and the bake |
 | [src/engine/uitree_scene_bridge.c](src/engine/uitree_scene_bridge.c) | cache id → scene id, obj icons, player model, textures |
 | [src/engine/uitree_anim.c](src/engine/uitree_anim.c) | model widget sequence request + advance |
 | [src/game/rs_cs2_host.c](src/game/rs_cs2_host.c) | every CS2 host opcode |

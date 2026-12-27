@@ -2,7 +2,7 @@
  * quest-driver: an npc type's record and a sequence's length, read-only.
  *
  * Owner: the waves loop's seam `npc_record_reads`
- * (docs/minigames/waves_loop/SEAM_TRIAGE_2026-10-05.md, TEST-2 in
+ * (docs/archive/2026-10/minigames/waves_loop/SEAM_TRIAGE_2026-10-05.md, TEST-2 in
  * docs/minigames/waves_loop/CONTENT_BUGS.md). The Lua half is
  * script/plugins/quest_driver/world.lua (t.npc.record, t.npc.pose,
  * t.seq.length).

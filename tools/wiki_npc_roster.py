@@ -14,8 +14,7 @@ meaning anything.
 ## What counts as "spawned"
 
 The first column of every `==== NPC ====` row in every `*.spawn` file the
-worlds' lists name — the same files `tools/gen_spawns.py` writes and
-`docs/ITEM_AND_NPCS.md` describes. 5,941 distinct gameval symbols, last
+worlds' lists name — the files `docs/ITEM_AND_NPCS.md` describes. 5,941 distinct gameval symbols, last
 measured 2026-08-12.
 
 ## What counts as "attackable"

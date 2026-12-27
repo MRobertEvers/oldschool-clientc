@@ -2496,7 +2496,7 @@ end
 -- npc.record / npc.pose / seq.length ---------------------------------------
 --
 -- SEAM npc_record_reads (waves seam pass 7,
--- docs/minigames/waves_loop/SEAM_TRIAGE_2026-10-05.md; TEST-2 in
+-- docs/archive/2026-10/minigames/waves_loop/SEAM_TRIAGE_2026-10-05.md; TEST-2 in
 -- CONTENT_BUGS.md): a wave unit's spec table states an npc's levels,
 -- bonuses, model, ready and walk sequences, sounds and animation lengths,
 -- and no verb could read them.  These read what the running game holds

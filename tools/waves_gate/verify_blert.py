@@ -367,12 +367,13 @@ def observations_from_blert(doc: dict) -> list[dict]:
 
 
 def read_ticklog(path: str) -> list[dict]:
-    """TODO(waves driver seam, docs/minigames/waves_loop/DRIVER_NOTES.md): the waves tick
-    log's columns are not fixed. This reader accepts a TSV whose first line is a header
+    """TODO(waves driver seam, docs/minigames/waves_loop/DRIVER_NOTES.md): the driver's
+    ticklog.tsv has the header `ticklog-v1 serial tick kind a b c d e f label g`
+    (torirs_server_ticklog.c), whose a..g this reader does not map. This reader accepts a TSV whose first line is a header
     and whose rows carry at least `tick` and `kind`, with kind in {npc_spawn, npc_anim,
     npc_death} and the columns `npc` (npc type id), `slot` (the npc's index), `x`, `z`
-    (or `y`), `seq` (npc_anim), and optionally `wave`. Everything else is ignored. When
-    the driver seam fixes the real columns, change ONLY this function; the summaries take
+    (or `y`), `seq` (npc_anim), and optionally `wave`. Everything else is ignored. To
+    read the driver's columns, change ONLY this function; the summaries take
     the normalised observations it returns (see observations_from_blert).
 
     A tick log's tick is the server's; Blert's tick 0 is the `Wave: N` message. Until the

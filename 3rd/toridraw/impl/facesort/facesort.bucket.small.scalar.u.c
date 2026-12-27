@@ -462,8 +462,7 @@ bucket_sort_by_average_depth_small(
 
 /**
  * Small-scene twin of partition_and_accumulate_faces_by_priority(): the same
- * fold of the old parition_faces_by_priority_small() and the accumulation half
- * of sort_face_draw_order_small() into one traversal.
+ * single traversal, ahead of sort_face_draw_order_small().
  */
 static inline void
 partition_and_accumulate_faces_by_priority_small(

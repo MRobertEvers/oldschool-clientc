@@ -23,7 +23,7 @@
 > * **Report fps in every arm, for both clients.** An ablation on a client that
 >   is missing its frame cap absorbs the saving as frame time rather than CPU:
 >   removing Java's gouraud raster drops its pixels 41 % and its CPU by *zero*.
-> * `docs/java_parity/PLAN.md` §9–12 were written before this was known.
+> * `docs/archive/2026-08/java_parity/PLAN.md` §9–12 were written before this was known.
 
 
 
@@ -500,7 +500,7 @@ out the plugins.
 ## 6. PR #49 and damage-based drawing — verdict
 
 Measured 2026-08-25 on `merge/v3-pr49` (v3 + PR #49 + a log-channel sweep).
-The full profile comparison lives in `docs/java_parity/`; this section answers
+The full profile comparison lives in `docs/archive/2026-08/java_parity/`; this section answers
 the question PR #49 was evaluated for.
 
 ### 6.1 §4.2's ranking was wrong, and this is the correction
@@ -519,7 +519,7 @@ Where the frame actually goes: **`render` is 86.3 % of it, and `r_model` alone
 is 65.6 %.** The gap to the Java client is 3D model rasterisation, which they do
 too — with a 4-pixel-per-iteration span loop, out of the *Client* (C1) JIT, with
 array bounds checks and a safepoint poll still in the code. See
-`docs/java_parity/README.md` §3.
+`docs/archive/2026-08/java_parity/README.md` §3.
 
 Two §2.4 claims also need correcting:
 
@@ -633,7 +633,7 @@ does not move.
 ### 6.3 The revised order
 
 1. **`r_model`** — 65.6 % of the frame, and the only item that can close a
-   30-point gap. `docs/java_parity/README.md` §3.3 has the Java inner loop as an
+   30-point gap. `docs/archive/2026-08/java_parity/README.md` §3.3 has the Java inner loop as an
    existence proof of what is enough on this hardware.
 2. **Present only what changed** — most of the 1.73 s kernel delta.
 3. **Rule out the plugins** — 8 on the frame path, `app_run` at 8.2 %.

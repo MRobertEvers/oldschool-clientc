@@ -2,7 +2,7 @@
  * quest-driver: line of sight and the pack, read from the embedded server.
  *
  * Owner: the waves loop's seam `los_and_pack`
- * (docs/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md). The Lua half is
+ * (docs/archive/2026-10/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md). The Lua half is
  * script/plugins/quest_driver/world.lua (t.world.los, t.npc.pack); the
  * server half is src/torirsserver/torirs_server_los_query.c, which asks the
  * server's own line routines with the arguments its own callers pass.

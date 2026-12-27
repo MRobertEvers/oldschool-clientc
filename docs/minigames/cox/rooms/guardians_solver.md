@@ -2,7 +2,7 @@
 
 Target shape: `script/plugins/quest_driver/cox2_olm.lua` (a `QD.T2.register` room) and
 `test/raids/cox_guardians.lua`, entered with `::coxtest 1 <n>`. Spec: `guardians_spec.md`.
-No code this round.
+The solver is `script/plugins/quest_driver/cox2_guardians.lua`.
 
 ## The strategy a strong solo human plays
 

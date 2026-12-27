@@ -90,7 +90,7 @@ QUESTS_DIR = REPO / "test" / "quests"
 GEN_DIR = REPO / "build" / "generated_quests"
 QUEUE_TSV = REPO / "test" / "quests" / "QUEUE.tsv"
 # Same columns, same order as queue.py's QUEUE_COLUMNS (claimed_at/claim_prev:
-# tools/quest_gate/claim.py's cross-machine claims, docs/QUEST_ORCHESTRATOR.md).
+# tools/quest_gate/claim.py's cross-machine claims, docs/archive/2026-10/QUEST_ORCHESTRATOR.md).
 QUEUE_COLUMNS = ["quest_dir", "test_id", "helper_dir", "helper_file", "tier", "status", "owner", "last_failure",
                  "claimed_at", "claim_prev"]
 

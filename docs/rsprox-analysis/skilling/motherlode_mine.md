@@ -79,7 +79,7 @@ recorded world needed that many).
 | strut break | each strut on its own, 24..445 ticks after a fix (34 distinct intervals, 8 sessions on one world); the strut and its wheel on one tick, wheel at angle 2 broken / 0 fixed; the map ships them broken | uniform 20..450, world vars |
 | repair | 4666 [781..796]: L+1 face; from L+2 a roll every tick, `swan_hammer` d10 + `swan_repair_wall` d10 every 4 ticks; on the fix seq -1, strut + wheel, 1.5 x Smithing xp; no busy | same (Mod Ash's 12%..27% as stat_random 30..68) |
 | Percy | a line every 6 ticks while a wheel is jammed: one wheel "We got us a jammed wheel!" / "Ye'd better fix that wheel!" / "Git yer hammer an' fix that wheel!"; both, with `emote_angry`, "That water ain't flowing!" / "Both them wheels be jammed!" / "Git yer hammer an' fix them wheels!" (4666 [9..27], [756..780]); wanders 3755..3757 x 5665..5667 | same; `wanderrange=1`, his `[ai_timer]` is the mine's world tick |
-| dwarves | miner_4 / miner_10 (and 8, 9 seen briefly) swing `royal_dwarf_mining` every 3 ticks at a vein, seq -1 + "Pay-dirt!" the tick after a swing (809 of 3,994), next swing 2 ticks later; the other seven stand still at one tile each | same at the recorded posts (spawns relocated in `tools/gen_spawns.py` and `m58_88.spawn`); `defaultmode=none` |
+| dwarves | miner_4 / miner_10 (and 8, 9 seen briefly) swing `royal_dwarf_mining` every 3 ticks at a vein, seq -1 + "Pay-dirt!" the tick after a swing (809 of 3,994), next swing 2 ticks later; the other seven stand still at one tile each | same at the recorded posts (spawns relocated in `m58_88.spawn`); `defaultmode=none` |
 
 ## Rockfalls, the way in, crates, HUD
 

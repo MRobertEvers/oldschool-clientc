@@ -2101,9 +2101,8 @@ adapt_update_runenergy(MsgUpdateRunEnergy const* m, struct RevPacket* out)
      * a working decode -- the bytes are right, the packet frames, nothing
      * errors -- and pegs the run-energy orb at 100x.
      *
-     * Caught by src/net/rev/test/rsprot_bridge_test.c, which is the argument
-     * for that test existing: a codec can be byte-perfect and the ADAPTER still
-     * wrong, and only running both parsers over the same payload sees it.
+     * A codec can be byte-perfect and the ADAPTER still wrong: only running both
+     * parsers over the same payload showed this one.
      */
     out->_update_run_energy.run_energy = m->runenergy / 100;
     out->_update_run_energy.run_energy_raw = m->runenergy;

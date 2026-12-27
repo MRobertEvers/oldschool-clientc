@@ -19,6 +19,9 @@ dragon died by folding up like a man.
 
 This is the automated method that fixes it, and the record it leaves behind.
 
+`tools/gen_npc_combat.py` was retired on 2026-12-15 (commit 098a845be): its output is authored content now,
+so these commands no longer run.
+
     python3 tools/gen_npc_combat.py --validate    # measure every layer, write nothing
     python3 tools/gen_npc_combat.py --write       # write the ledger and the config
 

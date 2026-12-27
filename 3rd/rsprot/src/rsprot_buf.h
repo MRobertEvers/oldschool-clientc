@@ -337,9 +337,9 @@ rsprot_pboolean(
  * RSPROT_BUF_ERR_STRING if no terminator is found before wpos — the one case
  * where returning a plausible short string would be worse than nothing.
  *
- * Note these are the raw Cp1252 bytes. Use rsprot_cp1252_to_utf8() if the
- * consumer needs UTF-8; the two agree on ASCII and disagree on 0x80..0x9F,
- * which is where the game's typographic characters live.
+ * Note these are the raw Cp1252 bytes. A consumer that needs UTF-8 converts
+ * them itself; the two agree on ASCII and disagree on 0x80..0x9F, which is
+ * where the game's typographic characters live.
  */
 const char*
 rsprot_gjstr(

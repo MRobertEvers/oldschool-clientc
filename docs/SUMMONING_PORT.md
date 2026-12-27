@@ -39,9 +39,9 @@ scripts and measured round-trip failures. Their raw output is preserved:
 
 | document | what it is |
 |---|---|
-| [`summoning_port/AGENT_RECON.md`](summoning_port/AGENT_RECON.md) | 12 recon reports — 2009scape summoning logic and data, the rev-530 cache, the 530 client side; and on our side the content tree, cachepack, skills, CS2 toolchain, feature flags, ToriRSServer, IF3 authoring, port process |
-| [`summoning_port/AGENT_DESIGNS.md`](summoning_port/AGENT_DESIGNS.md) | 4 design docs — asset pipeline, skill/CS2, server/content, flag+risk |
-| [`summoning_port/AGENT_REDTEAM.md`](summoning_port/AGENT_REDTEAM.md) | adversarial review. **Read this before trusting anything in the designs** — it caught 8 factual errors and 8 unverified load-bearing claims |
+| [`summoning_port/AGENT_RECON.md`](archive/2026-08/summoning_port/AGENT_RECON.md) | 12 recon reports — 2009scape summoning logic and data, the rev-530 cache, the 530 client side; and on our side the content tree, cachepack, skills, CS2 toolchain, feature flags, ToriRSServer, IF3 authoring, port process |
+| [`summoning_port/AGENT_DESIGNS.md`](archive/2026-08/summoning_port/AGENT_DESIGNS.md) | 4 design docs — asset pipeline, skill/CS2, server/content, flag+risk |
+| [`summoning_port/AGENT_REDTEAM.md`](archive/2026-08/summoning_port/AGENT_REDTEAM.md) | adversarial review. **Read this before trusting anything in the designs** — it caught 8 factual errors and 8 unverified load-bearing claims |
 | [`summoning_port/pouches_530.json`](summoning_port/pouches_530.json) | the 82-entry `SummoningPouch` table, machine-extracted. The port manifest |
 
 **The designs contradict each other in places and the red-team doc is the tiebreaker.** Where this
@@ -266,7 +266,7 @@ deleting the port until that is fixed.
 - [x] **No `CLAUDE.md` prerequisite.** The user explicitly rejected restoring an agent-specific
       file. The four stale citations were deleted; binding process rules remain in
       `PORTING_GUIDE.md`, the queue documents and `.cursor/rules/no-park-sibling-content.mdc`.
-- [x] `docs/SUMMONING_PORT_QUEUE.md` — the per-slice loop doc, in the house queue format
+- [x] `docs/archive/2026-08/SUMMONING_PORT_QUEUE.md` — the per-slice loop doc, in the house queue format
 - [x] `port/summoning_530.map` ledger + `tools/port_summoning_ids.py --check`, wired into
       `make -C src test-port`
 - [x] **Byte-identity harness** — prove the flag-off bake is unchanged. (the overlay stager, since deleted; the isolation claim now rests on the torirs and osrs243 worlds simply not carrying the records)

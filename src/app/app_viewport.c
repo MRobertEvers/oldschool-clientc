@@ -33,7 +33,8 @@ app_draw_viewport_message(
  * It is computed from the viewport WIDGET's box (world_box_*), as
  * class159.method5357 is; world_views.emit_desc's own rect is already the
  * letterboxed one it settles on.
- * (docs/ORANGE_WEDGE.md §4/§11/§12, promoted to the default per §11.7).
+ * (docs/ORANGE_WEDGE.md §4/§11/§12, promoted to the default per §11.7; that
+ * doc is deleted, see git history).
  *
  * The reference client recomputes the world projection scale from the world
  * viewport HEIGHT on every layout (class159.method5357:

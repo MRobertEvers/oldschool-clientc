@@ -1,5 +1,8 @@
 # Definition of done: `gate.py` and `helper_coverage.py` (section 7)
 
+> **Relay files.** `test/quests/wip/<id>/` is removed when its quest goes green, so the
+> `wip/` files cited below may be gone from the tree; read them from git history.
+
 ## Section 7. Definition of done
 
 From `tools/quest_gate/gate.py`, current as of this writing -- re-read that file if this drifts. A

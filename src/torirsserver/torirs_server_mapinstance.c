@@ -138,9 +138,8 @@ ToriRSServer_MapInstanceVarsDigest(uint32_t hash, int handle)
  * allocating another gives back the SAME handle at the SAME square. A scene
  * identity built from (handle, square) therefore cannot distinguish "still the
  * instance you are standing in" from "a fresh one built on its grave", and the
- * second Inferno run played against the first run's crumbled arena
- * (docs/ORANGE_WEDGE.md §18). A global counter makes every build a distinct
- * scene.
+ * second Inferno run played against the first run's crumbled arena.
+ * A global counter makes every build a distinct scene.
  */
 static int g_instance_generation;
 

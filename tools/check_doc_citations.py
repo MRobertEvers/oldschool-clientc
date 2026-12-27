@@ -40,6 +40,7 @@ SKIP = (
     "test/quests/orchestrator/**",
     "tools/organize_data/**",
     "docs/handoff/**",
+    "docs/archive/**",
 )
 
 TEXT_EXT = {".c", ".h", ".py", ".sh", ".mk", ".md", ".ini", ".js", ".mjs", ".ts", ".tsx", ".lua", ".ps1",

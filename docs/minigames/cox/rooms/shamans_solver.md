@@ -2,8 +2,8 @@
 
 Plan for `script/plugins/quest_driver/cox2_shamans.lua` (a `QD.T2` room like
 `cox2_olm.lua`) and `test/raids/cox_shamans.lua`. Spec and content audit:
-`shamans_spec.md` (row ids S-* below). Written 2026-10-18; no solver code yet
-(the room entry `::coxtest 8 <n>` landed the same day).
+`shamans_spec.md` (row ids S-* below). Written 2026-10-18, before the code
+(the room entry `::coxtest 8 <n>` landed the same day); both files exist now.
 
 ## The strategy a strong solo human plays
 

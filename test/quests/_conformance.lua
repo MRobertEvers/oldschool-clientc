@@ -219,7 +219,7 @@ local TAB_AWAY_FROM_BACKPACK = "stats"
 -- it is still the engine's "Nothing interesting happens."
 local SEAM_OBJ_SYMBOL = "mindrune"
 local VARP_SYMBOL = "varp_tutorial"      -- the fixture pins it (perm scope)
-local VARP_VALUE = 1000             -- "tutorial finished" (docs/WORKTREE_SETUP.md)
+local VARP_VALUE = 1000             -- "tutorial finished" (docs/archive/2026-09/WORKTREE_SETUP.md)
 local VARBIT_SYMBOL = "varbit_troll_freed_eadgar"
 -- A varp this content pack allocates ABOVE the id the client's varp array can
 -- address (a server-only varp, 6262 when this was written, against a cache varp table

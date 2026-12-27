@@ -255,7 +255,7 @@ struct GameProtoRevTable
     int (*chat_says)(char const* text);
 
     /** Resolve the scene base from a REBUILD packet. NULL = the (zone-6)*8
-     * old-gen local-origin rule. Wired in Phase 2. */
+     * old-gen local-origin rule. */
     int (*scene_base)(struct RevPacket const* pkt, int* base_x, int* base_z);
 
     /** Outbound interaction serializer. NULL = net_out.c classic builders. */

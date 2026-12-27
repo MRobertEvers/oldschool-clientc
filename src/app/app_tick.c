@@ -440,9 +440,10 @@ app_logic_tick(struct App* app)
     /*
      * THE LISTENER IS THE PLAYER, NOT THE EYE.
      *
-     * This used to read `app->world_views.frame->world_camera_pos`, on the reasoning that the
-     * camera is what the stereo field is built around. The reference disagrees,
-     * and the difference is not cosmetic. Its queued-effect drain measures
+     * Do not read `app->world_views.frame->world_camera_pos` here, although
+     * the camera looks like what the stereo field is built around. The
+     * reference disagrees, and the difference is not cosmetic. Its
+     * queued-effect drain measures
      *
      *     var24 = abs(sound_x - method7247())      // client.field1052
      *     var25 = abs(sound_z - client.field872)
@@ -640,15 +641,16 @@ app_logic_tick(struct App* app)
          * published where the rest of the row is -- app_minimenu_entry_publish,
          * off the same scratch menu the hover line is composed from.
          *
-         * This used to walk `world_pickset` here and publish its nearest
-         * non-terrain hit. That made `_7100` and the four FIND ops answer about
-         * a DIFFERENT entry from the one `_7101` and `_7109` answer about, and
-         * the two disagree whenever the priority sort moves a row: measured on
-         * the Lumbridge fixture at 330,120 the hover line reads "Talk-to Romeo"
-         * while the pickset's first hit is loc 7143 "Fountain", so the cache's
-         * mouse-over highlighter outlined the fountain the pointer was not on.
-         * RS_ClientOpState already says why the pickset is the wrong source for
-         * an entry field; the subject is an entry field like the other three.
+         * Do not walk `world_pickset` here and publish its nearest non-terrain
+         * hit: `_7100` and the four FIND ops would answer about a DIFFERENT
+         * entry from the one `_7101` and `_7109` answer about whenever the
+         * priority sort moves a row. Measured on the Lumbridge fixture at
+         * 330,120: the hover line reads "Talk-to Romeo" while the pickset's
+         * first hit is loc 7143 "Fountain", so the cache's mouse-over
+         * highlighter outlined the fountain the pointer was not on.
+         * RS_ClientOpState already says why the pickset is the wrong source
+         * for an entry field; the subject is an entry field like the other
+         * three.
          *
          * `menu_open` stays here: it is a fact about the popup, not about a row.
          * Only a CS2 revision's MINIMENU_ISOPEN reads it (RS_CS2HostTables).
@@ -849,18 +851,18 @@ app_logic_tick(struct App* app)
              * dispatch changed something" therefore needs a signal covering
              * every input emit reads, not just the ones the appliers write.
              *
-             * That is not, as this comment previously claimed, a problem of
-             * unmarked writers: component writes outside ui/uitree.c come to 12
-             * lines in 5 files, and the ones on the host path already call
-             * `UITree_MarkNodeDirty` (rs_cs2_host.c:4789). The problem is that
-             * emit reads well beyond the component struct — 32 `UITree_Host(...)`
-             * calls in uitree_emit.c, plus inventory, hover, drag and varp state.
-             * A node's emitted output goes stale when an inventory changes behind
-             * it, with nothing written to the node at all, so no per-node dirty
-             * bit can gate this walk however faithfully it is maintained. What
-             * that needs is per-node dependency tracking (target 11), and a
-             * partial version returns a stale panel rather than a missed
-             * optimisation.
+             * Unmarked writers are not the problem: component writes outside
+             * ui/uitree.c come to 12 lines in 5 files, and the ones on the
+             * host path already call `UITree_MarkNodeDirty`
+             * (rs_cs2_host.c:4789). The problem is that emit reads well beyond
+             * the component struct — 32 `UITree_Host(...)` calls in
+             * uitree_emit.c, plus inventory, hover, drag and varp state. A
+             * node's emitted output goes stale when an inventory changes
+             * behind it, with nothing written to the node at all, so no
+             * per-node dirty bit can gate this walk however faithfully it is
+             * maintained. What that needs is per-node dependency tracking
+             * (target 11), and a partial version returns a stale panel rather
+             * than a missed optimisation.
              *
              * The compare-first appliers (ui/uitree.c) still pay for themselves
              * here by not doing the strdup/free round trip, but they cannot make

@@ -98,10 +98,10 @@ enum ToriRSServerPackKind
      * The server's own namespaces.
      *
      * Nothing in the cache names an enum, struct or dbtable the *server* defines,
-     * so their ids are allocated one past the largest id the cache's own group
-     * holds — `tools/ss_allocate.py`, LostCity's `pack.max++` rule. They share
-     * `pack/<rev>/<ns>.pack` with the cache's own names where the cache has any
-     * (dbtable, dbrow) and own the file outright where it does not (enum, struct).
+     * so our names carry no id in the table: the build numbers them
+     * (rscache_nameids.h, tools/name_ids.py). They share `pack/<rev>/<ns>.pack`
+     * with the cache's own names where the cache has any (dbtable, dbrow) and
+     * own the file outright where it does not (enum, struct).
      * See docs/CONTENT_PACK_PLAN.md §4.
      *
      * `category` is the odd one and is here for the opposite reason: the id is the
@@ -995,7 +995,7 @@ ToriRSServer_ContentEnum(const char* symbol);
  * An enum by the id the `enum` namespace gives its name, or NULL.
  *
  * This is the lookup RuneScript needs and the C consumers do not: a compiled
- * script carries the *number* tools/ss_allocate.py assigned, never the name. The
+ * script carries the *number* the build assigned, never the name. The
  * two lookups are the same table read two ways rather than two tables.
  */
 const struct ToriRSServerEnumDef*

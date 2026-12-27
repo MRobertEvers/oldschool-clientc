@@ -424,8 +424,8 @@ after waiting for the recorded rise instead of assuming it.
     at) and 8 (spent); 7 itself is unobserved.
 12. **`snakeboss_minion_dying` added on the death tick** is built (the hatch lands before
     the death's cleanup) but no test reaches it.
-13. `tools/zulrah_import_nr.py` (the Near-Reality import) still writes `zulrah_phase.dbrow`
-    from the old table; it should be deleted. `gen_dbrow.py` here is the generator.
+13. `tools/zulrah_import_nr.py` (the Near-Reality import) wrote `zulrah_phase.dbrow`
+    from the old table; it has been deleted. `gen_dbrow.py` here is the generator.
 14. Varps: the fight's new state reuses ledger-bound names already allocated to this
     content (`varp7599..7602_zulrah_pend_cloud0..3` hold the four landings,
     `varp7603..7606_zulrah_pend_orb0..3` the heading, the face-reset tick, the dive clock

@@ -2,7 +2,7 @@
 
 Target shape: `script/plugins/quest_driver/cox2_olm.lua` (a `QD.T2.register` room) and
 `test/raids/cox_mystics.lua`, entered with `::coxtest 9 <n>`. Spec: `mystics_spec.md`.
-No code this round.
+The solver is `script/plugins/quest_driver/cox2_mystics.lua`.
 
 ## The strategy a strong solo human plays
 

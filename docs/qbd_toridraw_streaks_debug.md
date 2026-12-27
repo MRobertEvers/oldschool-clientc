@@ -5,7 +5,7 @@ Running investigation notes from the 2026-08-10 soft3d debug session
 debug session id `ef81cb`).
 
 This is separate from the arena/content repair log in
-[`rs2012_qbd_arena/README.md`](rs2012_qbd_arena/README.md). That doc covers
+[`rs2012_qbd_arena/README.md`](archive/2026-08/rs2012_qbd_arena/README.md). That doc covers
 underlays, NPC wiring, and material porting. This one covers **live soft3d
 corruption** of the Queen Black Dragon and nearby geometry.
 

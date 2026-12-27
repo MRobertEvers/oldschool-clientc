@@ -11,7 +11,7 @@ A step-by-step plan for the content pipeline described in
 decisions that remove most of that document's machinery.
 
 > **This title is superseded in one respect, and the successor has landed.**
-> [`PACK_ENTITY_SPLIT_PLAN.md`](PACK_ENTITY_SPLIT_PLAN.md) put *two* pack files
+> [`PACK_ENTITY_SPLIT_PLAN.md`](archive/2026-08/PACK_ENTITY_SPLIT_PLAN.md) put *two* pack files
 > per namespace — a client membership list and a server one — so that **which
 > entities** go to a side is stated on disk rather than inferred from where a
 > block was authored. It is built: `pack/<ns>.{client,server}` exist for five

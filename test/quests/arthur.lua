@@ -13,7 +13,7 @@
 -- slots of tutorial kit that block a non-stackable requirement fitting in the backpack.
 -- Rewards from Quest Helper: 0 experience, 1 item, quest points 6 (QuestPointReward).
 --
--- Door rule (re-driven b61, docs/QUEST_ORCHESTRATOR.md standing rules): no goto_tile
+-- Door rule (re-driven b61, docs/QUEST_AUTHORING.md standing rules): no goto_tile
 -- enters or leaves a closed space. Every door, gate, stair and ladder is pressed on
 -- every visit through the driver's verbs (pass_door / cross_gate / climb), graded on
 -- the tiles; long trips are REAL teleports (teleport_cast: cast, exact runes, landing),

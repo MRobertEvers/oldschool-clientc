@@ -46,7 +46,7 @@
 -- Merlin's Crystal (%arthur) and the Phoenix side of Shield of Arrav
 -- (%phoenixgang) are FOUR OTHER quests achietties.rs2's own
 -- ~has_hero_quest_requirements gate demands before Heroes' Quest can even
--- be accepted (docs/quests/heroes_quest.md section 2). ::complete has no
+-- be accepted (docs/archive/2026-08/quests/heroes_quest.md section 2). ::complete has no
 -- arm for quest_lostcity/quest_merlinscrystal/quest_dragonslayer1 in this
 -- checkout's quest_cheat.rs2 (grepped -- Shield of Arrav's own arm
 -- (quest_shieldofarrav) only ever writes %blackarmgang, never %phoenixgang
@@ -164,7 +164,7 @@ return {
                 blackarm_obtained_armband = 13,
                 complete = 15,
             },
-            row = "quest_heroes", -- docs/quests/heroes_quest.md section 2: "Cache row | quest_heroes"
+            row = "quest_heroes", -- docs/archive/2026-08/quests/heroes_quest.md section 2: "Cache row | quest_heroes"
             display = "Heroes' Quest",
             points = 1,
         })

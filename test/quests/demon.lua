@@ -7,7 +7,7 @@
 -- Brought along (getItemRequirements): coins, 25 bones, combat stats. The bucket,
 -- the water and every key are obtained by playing the quest.
 --
--- Door rule (docs/QUEST_ORCHESTRATOR.md standing rules, owner 2026-10-03): no goto lands in or
+-- Door rule (docs/QUEST_AUTHORING.md standing rules, owner 2026-10-03): no goto lands in or
 -- leaves a closed space. Every room below is entered and left on foot through its door, every
 -- floor change is a click on its staircase or ladder (t.player.climb; the sewer, a level-0 map
 -- frame at z+6400, through t.player.cross_trap since climb refuses a same-level landing), and a

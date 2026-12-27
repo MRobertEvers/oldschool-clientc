@@ -4,7 +4,7 @@
 /*
  * UPDATE_FRIENDLIST -- server -> client. Friend list entries.
  *
- * HAND-WRITTEN, and this is the case docs/RSPROT_CODEC_GENERATOR_PLAN.md §4
+ * HAND-WRITTEN, and this is the case docs/archive/2026-08/RSPROT_CODEC_GENERATOR_PLAN.md §4
  * argued should never be generated.
  *
  * ## The discriminator Kotlin has and the wire does not

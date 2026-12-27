@@ -21,7 +21,7 @@ outline, not a modern or playable quest implementation.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies Gates A–D to the complete route, all native state and side-state,
 three Larry actors, shared Fred and dairy-cow operations, POH clockmaking,
 transformation lifecycle, reports, KGP Headquarters, combat, rewards,

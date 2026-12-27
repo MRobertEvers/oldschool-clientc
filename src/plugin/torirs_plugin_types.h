@@ -42,9 +42,9 @@
  * its own, which fit only by accident and would have started dropping rows,
  * silently, at the seventeenth flag.
  *
- * It costs nothing to raise: the slots come out of the shared
- * TORIRS_PLUGIN_WIN_WIDGETS_MAX pool, so this number bounds one plugin's
- * SHARE of it and never allocates anything on its own.
+ * This number sizes fixed arrays (panel_widgets[] and its companions in
+ * torirs_plugin_host.c, model_rows[] in plugin_panel.h), so raising it costs
+ * that memory.
  */
 #define TORIRS_PLUGIN_WIDGETS_MAX 48
 /** Bytes of a control id, terminator included. */

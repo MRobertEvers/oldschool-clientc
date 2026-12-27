@@ -1,5 +1,12 @@
 # Player Trading (`trademain` 335, `tradeside` 336, `tradeconfirm` 334): what the server owes
 
+> **Rechecked 2026-12-27:** trading itself is still not built (no script opens
+> these interfaces), but the cross-player blockers listed below have since been
+> worked on: the client sends `OPPLAYER*`, picks players in the minimenu and
+> dispatches `INVOTHER_*`, and the server has `FINDUID` / `P_FINDUID`,
+> a secondary active player and `INVOTHER_TRANSMIT`. Re-measure each blocker
+> before planning from the 2026-08-02 triage.
+
 > **Blockers A + B, 2026-08-02 — both cleared, and neither was ever this
 > feature's blocker.** A: `script1216`/`1217` (28 ints each) has a mechanism now
 > but not the capacity — three caps say 16 / 16 / 20 (`runclientscript.md` §8).
@@ -45,7 +52,7 @@
 > read-never-written accept delay and §3.1's "no value-mismatch mechanic" both
 > verified correct.
 
-> Same discovery pass as `docs/shop_server_reqs.md`. Unlike GE/collection
+> Same discovery pass as `docs/archive/2026-08/shop_server_reqs.md`. Unlike GE/collection
 > log, this is 2004-era core content — LostCity has a full, well-commented
 > reference (`content/scripts/interface_trade/`). **This is also the first
 > genuinely cross-player economic interaction traced in this series**, and

@@ -61,6 +61,33 @@ index is keyed by what you SEE, so a failure is one lookup away.
   - `gave_up` -- the batch report word for stopping without a verdict (runs spent, or the context
     was compacted); the next author resumes your file and notebook.
 
+## The owner's standing rules for a quest test
+
+Every Quest Helper step is driven by a real row, or the file stops at `t.blocked` with a
+`content_bug` naming the leg. All of these are rejected:
+
+- **The door rule: `goto_tile` into or out of a closed space.** A goto lands only on an open,
+  walkable tile OUTSIDE: every door (a plain one-click house door too, not only a locked or
+  quest-gated one), bar counter, stair, gate or puzzle between the player and the target is
+  clicked, on every visit, going in and coming out (owner, 2026-10-03) -- including the room a
+  setup cheat stands the player in and the run's first goto (owner, 2026-10-05: both are judged
+  from the fixture's tile). `helper_coverage` reads the map's walls for this (a walled room, a
+  sealed pocket, an only-way gate or crossing loc -- the Wilderness Ditch, the Shantay Pass -- on
+  any hop up to 1,200 tiles, the setup placement) but does not grade plain climbs, a room over 400
+  tiles entered past a door that is not the only way, or locs content adds at run time: judge
+  those gotos against the walls yourself with
+  `test/quests/orchestrator/matthew-mbp-m4/reports/sample_tools/reach.py` and `goto_table.py`,
+  which read the checkout they live in.
+- `::give` of an item the guide has you obtain.
+- A debugproc doing quest work.
+- `::setvar` on a quest var mid-run.
+- A narrating `mes()`.
+
+Render skip is on by default (`run.py` sets `TORIRS_RENDER_SKIP=1`). Pass `--no-publish` on every
+scratch run and gate run.
+
+These came from the quest loop's orchestrator document, archived with the loop on 2026-12-27.
+
 ## The file shape (section 1)
 
 ```lua

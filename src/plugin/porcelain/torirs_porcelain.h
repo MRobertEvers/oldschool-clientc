@@ -36,17 +36,12 @@ extern "C" {
 /*
  * Edits one description may state.
  *
- * Forty-eight, because the desktop frame provider is the consumer that sets
- * it and thirty-two was below its floor. One pass of gameframe-layout's
- * classic-fixed layout over an OldSchool toplevel states thirty-six: seven
+ * Forty-eight was set by the desktop frame provider (gameframe-layout, removed
+ * in f41111f0cc): thirty-two was below its floor. One pass of its
+ * classic-fixed layout over an OldSchool toplevel stated thirty-six: seven
  * surface moves, the sidebar's fourteen mounts, the orb block's three
- * children, four masks and re-skins, and the eight chat plates the 2004
- * dressing hides. The resizable layout adds the four chat-filter boxes.
- *
- * A frame provider cannot shrink its way under a ceiling the way an overlay
- * can -- every one of those edits is a surface the frame is responsible for
- * placing -- so the budget finding it hit was not a plugin asking for too
- * much. @see the gameframe-layout port report.
+ * children, four masks and re-skins, and eight chat plates. The resizable
+ * layout added the four chat-filter boxes.
  */
 #define PORCELAIN_EDITS_MAX 48
 #define PORCELAIN_WATCHES_MAX 48
@@ -125,7 +120,8 @@ extern "C" {
  * narrower ceiling the refusal lands on the describe that wrote it.
  */
 #define PORCELAIN_ROW_KEY_MAX TORIRS_PLUGIN_WIDGET_ID_MAX
-/** Frame offers one plugin may describe. gameframe-layout ships three. */
+/** Unused: the frame-offer verbs went with the gameframe plugins
+ *  (f41111f0cc). */
 #define PORCELAIN_FRAME_OFFERS_MAX 4
 /**
  * Sidebar tabs in the portable vocabulary.
@@ -488,13 +484,6 @@ bool Porcelain_Usable(struct Porcelain* porcelain, struct ToriRS_WidgetBounds* o
  * its contract, so the port that needs one knows where to read rather than
  * inventing a second shape for it.
  *
- * TODO(plan #api "Frames"): the SCROLLBAR element the gaps table proposes.
- *   frame_skin_scrollbar is a declared no-op and six shipped assets are dead
- *   because the chat and sidebar scrollbars are painted by the client's emit
- *   path rather than by widget nodes; the verb has no engine half to stand
- *   on until UITree_ScrollbarSkin exists. The rest of the Frames block is
- *   built -- @see the frames section above.
- *
  * TODO(plan #api "Panels"): what the row model still cannot express.
  *   A ROW cannot be scrolled to. The page's scroll is readable and writable
  *   (@see Porcelain_PanelScroll), but turning a key into a pixel offset needs
@@ -516,12 +505,6 @@ bool Porcelain_Usable(struct Porcelain* porcelain, struct ToriRS_WidgetBounds* o
  *   Porcelain_TextSize, Porcelain_SkillIcon, Porcelain_SkillCount,
  *   Porcelain_MenuSubjects, Porcelain_DerivedRect. Every one of them is a
  *   proposed verb whose engine half does not exist yet.
- *
- * TODO(plan #host "Facets in the adapter"): PorcelainElementState::facets is
- *   plumbed end to end and reads ZERO from every adapter today. Nothing here
- *   derives a facet: the derivation belongs to the lane adapter, keyed on a
- *   profile fact, and a lane-shaped branch in this library would be the
- *   defect the element table exists to prevent.
  */
 
 /* ------------------------------------------------------------------------ */

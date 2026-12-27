@@ -2,6 +2,8 @@
 
 Repo researched: /Users/matthewevers/Documents/git_repos/3draster-quest-driver
 (NOT /Users/matthewevers/Documents/git_repos/3draster — untouched.)
+That was the lane-quest-driver worktree, since merged into `v3` and retired; read
+its paths as paths in this checkout. Line numbers are of the time of research.
 
 ## A. Cheat dispatch path
 
@@ -454,7 +456,7 @@ the green `test/quests/hero.lua` rows `inSecretRoom`..`getCandlestick` (125/125 
 Sources: `quest_hero/osrs243/quest_hero.rs2` `[debugproc,hero_partner]`,
 `[debugproc,hero_partner_lure]`, `[debugproc,hero_partner_candlestick]`,
 `quest_blackarmgang/osrs243/quest_blackarmgang.rs2`
-`[debugproc,blackarmgang_partner]`; briefs `docs/quests/shield_of_arrav.md`.
+`[debugproc,blackarmgang_partner]`; briefs `docs/archive/2026-09/quests/shield_of_arrav.md`.
 The C selftest pins the Heroes' Quest door to the LostCity form (op1 from the
 north stays locked, `misc_key` via oplocu walks through).
 

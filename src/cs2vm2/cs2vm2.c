@@ -1,6 +1,6 @@
 /*
  * CS2VM2 — yield-capable ClientScript 2 bytecode interpreter.
- * Ported from v1/vm/cs2vmx (CS2VMX_*). Host ops go through CS2VM2_HostExec_Fn.
+ * Host ops go through CS2VM2_HostExec_Fn.
  */
 
 #include "cs2vm2.h"
@@ -7853,9 +7853,7 @@ CS2VM2_Op_EnumGetOutputCount(
  *
  * The find family's value is on the stack the type tag names (2: the string
  * stack, anything else the int stack); the tag is the script's literal, so
- * nothing about the pop waits on a table. The host used to pop these itself,
- * from when that was thought to depend on the table index (b2b3e8783b);
- * 7ef1ed7285 found the tag on the stack, and nothing was left of the reason.
+ * nothing about the pop waits on a table (7ef1ed7285).
  * Ints are named by the arm's own fields.
  */
 #define CS2VM_DB_FIND_ARGS(name)                                                                   \
@@ -14746,9 +14744,8 @@ CS2VM2_RunOp(
         return CS2VM2_Op_LocalNotification(vm, opcode);
     /*
      * SOUND_SYNTH / SOUND_SONG / SOUND_JINGLE are implemented above, next to
-     * the other host requests. The stubs that used to sit here discarded their
-     * arguments -- and SOUND_SONG discarded *one* when its arity is five,
-     * leaving four ints on the operand stack for whatever ran next.
+     * the other host requests. SOUND_SONG's arity is five: popping fewer leaves
+     * ints on the operand stack for whatever runs next.
      */
     case CS2_OP_IF_CLOSE:
     {
@@ -15716,7 +15713,7 @@ CS2VM2_RunOp(
         return CS2VM2_Ask(vm, &request, took);
     }
     /* CLIENTOP_* (6700..6709): enhanced client-side context-menu hooks. SET pops
-     * (slot, scriptId) + string label; DEL pops slot. Host-stubbed for now. */
+     * (slot, scriptId) + string label; DEL pops slot. */
     case CS2_OP_CLIENTOP_NPC_SET:
     case CS2_OP_CLIENTOP_LOC_SET:
     case CS2_OP_CLIENTOP_OBJ_SET:

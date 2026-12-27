@@ -59,7 +59,7 @@ it rests on. Two things are worth knowing before reading them:
   wrong before.
 
 Related: [`../../RS2012_BACKPORT.md`](../../RS2012_BACKPORT.md) (why the import
-exists), [`HISTORICAL_alpha_kernels.md`](HISTORICAL_alpha_kernels.md) (the
+exists), [`HISTORICAL_alpha_kernels.md`](../archive/2026-08/rs2012_materials_backport/HISTORICAL_alpha_kernels.md) (the
 removed renderer half, and the per-material mask analysis that is still valid),
 [`../../tools/rs2012_backport_audit/README.md`](../../tools/rs2012_backport_audit/README.md)
 (the animation-aware audit that runs over the output).

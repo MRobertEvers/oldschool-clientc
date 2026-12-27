@@ -508,10 +508,8 @@ struct ToriRS_Location
      * The record's params (config opcode 249), as CS2's `%s` reads them.
      *
      * The WHOLE table, unlike the handful of keys this client resolves into
-     * plain fields. That distinction used to be the rule here -- "the client is
-     * not a script host, and a param it does not know the meaning of is not
-     * data it can act on" -- and it stopped being true: the client IS a script
-     * host, and clientscript 5350 reads `param_2312` off whatever the pointer
+     * plain fields: the client IS a script host, and
+     * clientscript 5350 reads `param_2312` off whatever the pointer
      * is over to decide which highlight group it belongs in. A key the content
      * never sets costs nothing; only records that carry params allocate.
      */
@@ -563,9 +561,8 @@ struct ToriRS_Npctype
     /** Examine text (NpcType.desc, config opcode 3). Jagex's own dat2 records
      *  state none -- OldSchool retired the opcode in 2006 and sends npc examine
      *  from the server -- so on a pristine cache this stays empty and the
-     *  examine handler falls back to "It's a <name>.". The content pack authors
-     *  it into the npc archive under that same opcode; see
-     *  tools/import_examine.py. */
+     *  examine handler falls back to "It's a <name>.". The content pack
+     *  authors it into the npc archive under that same opcode. */
     char desc[TORIRS_DESC_MAX];
     char actions[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN];
     int combat_level;
@@ -576,8 +573,8 @@ struct ToriRS_Npctype
      *
      * -1 for a state with no sound. `sound_radius` is the distance in tiles
      * beyond which the npc is not heard; 0 means the record named no sounds.
-     * These were decoded and discarded until now, so npcs have never been
-     * audible moving.
+     * Carried into the plugin record (torirs_plugin_drive_record.c); nothing
+     * plays them, so npcs are silent when moving.
      */
     int sound_idle;
     int sound_crawl;
@@ -611,19 +608,17 @@ struct ToriRS_Npctype
     /*
      * Movement animation set (-1 = none).
      *
-     * The comment that used to sit here said "this rev's NPC config has no
-     * turnanim/runanim — turning falls back to walkanim". That is true of dat1
-     * and it quietly became the rule for dat2 as well, where the whole set
+     * dat1's NPC config has no turnanim/runanim (turning falls back to
+     * walkanim), but that is not the rule for dat2, where the whole set
      * exists: opcodes 15/16 are the turn-on-the-spot pair, 114/115 the run set
      * and 116/117 the crawl set, and `dat2_config_npc.c` has decoded all of
-     * them for as long as it has existed. They stopped here.
+     * them.
      *
-     * The cost was not theoretical. `World_UpdateMoverMovementAndAnimation`
-     * already picks `runanim` over `walkanim` at move_speed >= 8, and
-     * `World_EntityFace` already prefers `turnanim` — both have worked for
-     * players the whole time — so every one of the 347 npcs that states a run
-     * animation ran with its walking legs, and none of the 65 that state a turn
-     * animation ever turned on the spot.
+     * The set must be carried through: `World_UpdateMoverMovementAndAnimation`
+     * picks `runanim` over `walkanim` at move_speed >= 8 and
+     * `World_EntityFace` prefers `turnanim`. 347 npcs state a run animation
+     * and 65 a turn animation; dropped here, they run with walking legs and
+     * never turn on the spot.
      */
     int readyanim;
     int walkanim;
@@ -755,10 +750,8 @@ struct ToriRS_Npctype
      * The record's params (config opcode 249), as CS2's `%s` reads them.
      *
      * The WHOLE table, unlike the handful of keys this client resolves into
-     * plain fields. That distinction used to be the rule here -- "the client is
-     * not a script host, and a param it does not know the meaning of is not
-     * data it can act on" -- and it stopped being true: the client IS a script
-     * host, and clientscript 5350 reads `param_2312` off whatever the pointer
+     * plain fields: the client IS a script host, and
+     * clientscript 5350 reads `param_2312` off whatever the pointer
      * is over to decide which highlight group it belongs in. A key the content
      * never sets costs nothing; only records that carry params allocate.
      */

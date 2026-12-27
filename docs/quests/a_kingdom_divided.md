@@ -5,7 +5,7 @@ is represented by explicit soft-skips and the quest is not `verified-modern`.
 
 Audited: 2026-08-16
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies that plan's Gates A–D to one implementation unit. It is an audit
 and implementation specification, not evidence that the quest is complete.
 

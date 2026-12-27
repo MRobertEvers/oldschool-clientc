@@ -490,8 +490,9 @@ the default login camera looks past it.
 ## 7. Open / deliberately not done
 
 - The five River Dougne assistants have no entry in the generated world spawn
-  roster (`tools/gen_spawns.py` rewrites that directory wholesale from an
-  external dump that predates the April 2026 update), so they are spawned from
+  roster (it came from an
+  external dump that predates the April 2026 update; its generator
+  `tools/gen_spawns.py` was retired on 2026-12-15), so they are spawned from
   a hand-authored `canoes/osrs243/canoes.spawn` instead — the same escape hatch
   `areas/area_lumbridge/osrs243/lumbridge.spawn` already uses.
 - Axe success rates: the wiki publishes a per-axe/per-level probability curve

@@ -7,15 +7,10 @@
 # constant look like it was still correct, and cost hours of chasing a
 # non-existent bug in the debugproc dispatcher. Never suppress these commands.
 #
-# There used to be two staging steps: ss_allocate.py, which assigned ids to new
-# records (gone: a new record's name goes in pack/<rev>/<ns>.pack and the build
-# numbers it, tools/name_ids.py), and a staged COPY of the constant tree, so
-# that editing a .constant and forgetting to re-stage silently compiled the old
-# value. sscompile reads the tree's own constants directly now, so that trap
-# is gone with the step.
-#
-# The lane list is gone from the command line too: there are no lanes; a world
-# is a pack revconfig (pack/<world>/) and composes only what it lists.
+# There is no staging step: sscompile reads the tree's own constants directly,
+# a new record's name goes in pack/<rev>/<ns>.pack and the build numbers it
+# (tools/name_ids.py), and a world is a pack revconfig (pack/<world>/) that
+# composes only what it lists.
 #
 # Usage: tools/cox_verify.sh
 

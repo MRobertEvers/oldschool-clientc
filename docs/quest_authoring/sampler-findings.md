@@ -1,5 +1,8 @@
 # Sampler findings (section 8)
 
+> **Relay files.** `test/quests/wip/<id>/` is removed when its quest goes green, so the
+> `wip/` files cited below may be gone from the tree; read them from git history.
+
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
 > record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").

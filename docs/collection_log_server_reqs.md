@@ -102,7 +102,7 @@
 > `%collection_count_max` from the catalog enums, `~collection_earn` /
 > `::collect`, and a catalog-guarded hook on `~npc_default_death`. Character
 > Summary ops that open these panels are in `interface_summary/` — see
-> [`account_summary_server_reqs.md`](account_summary_server_reqs.md). Per-table
+> [`account_summary_server_reqs.md`](archive/2026-08/account_summary_server_reqs.md). Per-table
 > drop scripts and kill-count/PB scratch remain ongoing content.
 >
 > **Blockers A + B, 2026-08-02 — both cleared; A was needed after all.**
@@ -120,8 +120,8 @@
 > it, transmits as a whole-container UPDATE_INV_FULL because it is past 32
 > slots, and persists as `[container.620]`.
 
-> Companion to `docs/questlist_chatmenu_levelup.md` and
-> `docs/chrome_panels_server_reqs.md`, same discovery pass. The engine half of
+> Companion to `docs/archive/2026-08/questlist_chatmenu_levelup.md` and
+> `docs/archive/2026-08/chrome_panels_server_reqs.md`, same discovery pass. The engine half of
 > the "500-slot container" finding is done; the content half is
 > `interface_collection/`.
 
@@ -151,7 +151,7 @@ list/grid is **not** from that onload — it comes from 7798 →
 calls **`~collection_draw_log`** (`script_2732.cs2`).
 `collection_overview.if`'s onload (`script_7802`) is pure chrome (same
 drag-follow-toplevel/close-button pattern as the loot tracker's
-`script_7128`, `docs/chrome_panels_server_reqs.md` §3) and delegates to
+`script_7128`, `docs/archive/2026-08/chrome_panels_server_reqs.md` §3) and delegates to
 `script_7809`, which draws 5 subsection buttons, a "Collections Logged: N/M"
 bar, and a 12-slot "Latest Items" ring.
 
@@ -178,7 +178,7 @@ going in (a client-native store, or a bitset of varbits): confirmed zero
 **Container 620 is a real, named cache config**:
 `OSRS-Content/osrs-content/configs/osrs243/all.inv.compack:621` →
 `620=collection_transmit`; `configs/osrs243/all.inv:1863-1864` → `size=500`
-(confirmed). `docs/INVENTORIES.md:17` independently lists `620 | Collection
+(confirmed). `docs/archive/2026-07/INVENTORIES.md:17` independently lists `620 | Collection
 log` in the editor's mock inventory registry — three independent sources
 agree. It rides the exact same generic
 `inv_total`/`UPDATE_INV_FULL`/`UPDATE_INV_PARTIAL` machinery the bank
@@ -238,7 +238,7 @@ container is no longer novel engine surface — see
 - **Not new work**: per-source kill counts/PBs look collection-log-adjacent
   but are a pre-existing dependency this feature merely displays — the same
   relationship the loot tracker has to the NPC-death drop-roll mechanism
-  (`docs/chrome_panels_server_reqs.md` §3.1).
+  (`docs/archive/2026-08/chrome_panels_server_reqs.md` §3.1).
 
 ## 5. LostCity precedent — none, confirmed
 

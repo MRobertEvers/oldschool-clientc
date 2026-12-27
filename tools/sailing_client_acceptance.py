@@ -143,7 +143,7 @@ def run(session, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=Path("docs/sailing_validation/client"))
+    parser.add_argument("--output", type=Path, default=Path("build/sailing_validation/client"))
     args = parser.parse_args()
     session = Session(args.session)
     with session.locked():

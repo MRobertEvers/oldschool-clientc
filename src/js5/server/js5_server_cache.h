@@ -113,7 +113,8 @@ void
 Js5ServerBlobFree(struct Js5ServerBlob* blob);
 
 /*
- * Convenience helper used by tests and the legacy mock-game integration.
+ * Convenience helper used by tests and the game server's JS5 requests
+ * (torirs_server_session.c).
  * It allocates the complete 512-byte-block-framed wire response. The caller
  * owns `*out` on success.
  */

@@ -1,7 +1,8 @@
 /*
  * Score vertex-projection kernels against the shape of a real scene.
  *
- *   make -C src test-proj-bench
+ * No make target builds this today (there was a `test-proj-bench`); compile it
+ * by hand.
  *
  * WHY THE CALL AND NOT THE LOOP
  *

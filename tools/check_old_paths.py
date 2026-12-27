@@ -61,8 +61,6 @@ ALLOW = {
     "tools/test_scripts_move.py": "the move tool's test: old-layout fixtures are its input",
     "tools/organize_data/**": "organize's recorded answers and tables (data: rewritten by the move at apply)",
     "tools/perf/results/**": "recorded perf run logs (history)",
-    "test/quests/orchestrator/vm/backup/**": "recorded orchestrator backups and content patches (history)",
-    "test/quests/orchestrator/vm/seam/**": "recorded seam triage results (history)",
     "test/quests/orchestrator/matthew-mbp-m4/reports/sample_tools/**":
         "an archived report's helper scripts, written against an osrs239 tree (history)",
     "tools/zuk_glyph/world.ini": "a recorded boot manifest (data: the move rewrites its two lines at apply)",

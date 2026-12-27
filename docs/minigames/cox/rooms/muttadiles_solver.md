@@ -5,7 +5,7 @@ Target file: `script/plugins/quest_driver/cox2_muttadiles.lua`, a `QD.T2` room
 `test/raids/cox_muttadiles.lua`, entered with `::coxtest muttadiles <n>` (root,
 landed 2026-10-18: builds the n-th raid holding the room, clears the room
 before, stands me past the room's entry Passage). Spec and every number:
-`muttadiles_spec.md`. No solver code until this plan is read against it.
+`muttadiles_spec.md`. The solver is written: the target file above.
 
 ## What a strong solo human does (the strategy the bot plays)
 

@@ -1,6 +1,6 @@
 # ToB v2: threats over time, a plan over actions, outputs that take time
 
-Status: started 2026-10-12 on branch `tob2-v2`, in its own worktree, beside the
+Status: (the `tob2_*.lua` files are on v3 now) started 2026-10-12 on branch `tob2-v2`, in its own worktree, beside the
 v1 Hard Mode relay (which keeps working and keeps being improved). First room:
 Maiden, Hard Mode.
 

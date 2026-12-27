@@ -6,6 +6,7 @@ defensible". It runs apart from the quest loop (owner, 2026-10-02): no QUEUE.tsv
 claims, no docs/quest_authoring/ edits, nothing pushed to v3. Its work lives on one branch
 (`matthew-mbp-m4-raid-b1`, parent and OSRS-Content) in a git worktree under
 `build/orchestrator/worktrees/raid`, and reaches v3 by one PR when the owner asks.
+That branch was merged into v3 on 2026-10-08 (cc0a7cefa); the raid files are on v3 now.
 
 | Where | What |
 |---|---|

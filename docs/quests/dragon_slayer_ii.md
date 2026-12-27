@@ -12,7 +12,7 @@ and most rewards and permanent unlocks are absent or ungated.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies Gates A–D to requirements, native persistence, every preliminary
 investigation, the four dragon-key routes, Lithkren and the Ancient Cavern,
 shared monarch dialogue, fleet combat, Galvek, death/recovery, completion,

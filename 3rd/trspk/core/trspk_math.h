@@ -66,7 +66,7 @@ trspk_compute_view_matrix(
  * The GPU spelling of the rasterizer's projection.
  *
  * ToriDraw projects `screen = coord * scale / z` (see
- * 3rd/toridraw/graphics/projection.h): a plain integer multiplier recomputed
+ * 3rd/toridraw/impl/projection/projection.scalar_reference.h): a plain integer multiplier recomputed
  * per layout from the world viewport height, not an angle. So this takes that
  * same scale, and the matrix is the identity translation of the formula —
  * divide the screen offset by half the viewport to reach NDC:

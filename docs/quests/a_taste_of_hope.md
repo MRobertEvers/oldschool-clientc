@@ -8,7 +8,7 @@ quest system is absent or replaced by a state shortcut.
 
 Audited: 2026-08-16
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies that plan's Gates A–D to the full quest, both Myreque bases,
 shared Safalaan/Vertida ownership, the Serafina puzzle, both combat instances,
 the Ivandis flail, the reward items, and downstream Myreque quests. It is an

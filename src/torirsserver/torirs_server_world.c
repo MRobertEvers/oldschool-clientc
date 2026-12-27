@@ -2123,8 +2123,9 @@ interaction_engine_npc(
  * read the verb in C at all. A script cannot read a menu verb, so the grouping
  * moved to content as data derived from the cache and checked against it:
  * `tools/bank_import.py` writes the 78 records that say "Bank" as name bindings,
- * `tools/ladder_import.py` writes the 1,445 that say a climb verb as four
- * allocated categories plus 17 names. "Use-quickly" matched zero records in this
+ * `tools/ladder_import.py` (since retired; its output is in the content
+ * tree) wrote the 1,445 that say a climb verb as four allocated categories
+ * plus 17 names. "Use-quickly" matched zero records in this
  * cache and moved nowhere.
  *
  * They are gathered here because a *second* reader needs them —
@@ -2632,7 +2633,7 @@ interaction_try(
         }
 
         /* No claim is asked before the trigger: a Treasure Trails target's
-         * own handler opens with the clue check (tools/trail_claim_gates.py),
+         * own handler opens with the clue check (`~trail_npc_claim`),
          * so the clue's dialogue is that handler's run, not a script started
          * here ahead of it. */
         switch( kind )
@@ -8334,8 +8335,8 @@ handle_opobj(
  *   the player a plane. Content cannot read a menu verb, so each verb became
  *   the list of records carrying it, derived from the cache and checked against
  *   it on every `test-port`: `tools/bank_import.py` -> 78 name bindings in
- *   `interface_bank/osrs243/bank_booths.rs2`, `tools/ladder_import.py` -> four
- *   allocated categories over 1,428 records plus 17 names.
+ *   `interface_bank/osrs243/bank_booths.rs2`, `tools/ladder_import.py`
+ *   (since retired) -> four allocated categories over 1,428 records plus 17 names.
  *   "Use-quickly" matched **zero** records in this cache and moved nowhere.
  *
  * Two things went with it deliberately rather than being reproduced.
@@ -16313,12 +16314,9 @@ ToriRSServer_WorldNpcSlayerCredit(
 }
 
 /*
- * There is no player respawn function here any more.
- *
- * It used to teleport the player to `g_home_x`/`g_home_z`, heal them, clear the
- * prayers and say "You wake up in Lumbridge." — a respawn point, a restore
- * policy and a string, none of which are the engine's. All four are
- * `[queue,player_death]` in player/death.rs2 now, built out of `p_teleport`,
+ * There is no player respawn function here: a respawn point, a restore policy
+ * and a message are none of the engine's. They are
+ * `[queue,player_death]` in player/death.rs2, built out of `p_teleport`,
  * `stat_heal`, `healenergy` and `mes`, which are the same ops any content
  * author has.
  */
@@ -18244,7 +18242,7 @@ ToriRSServer_WorldBuildEntities(struct ToriRSServer* srv)
     /*
      * The npc roster comes from the content tree's `.spawn` files — 23,139 of
      * them, every static npc in OldSchool, sourced and checked against this
-     * cache by tools/gen_spawns.py (docs/ITEM_AND_NPCS.md).
+     * cache by the since-retired tools/gen_spawns.py (docs/ITEM_AND_NPCS.md).
      *
      * This used to create all of them, and the comment that stood here defended
      * it: the client is told about npcs within 15 tiles, but the player can
@@ -18908,11 +18906,10 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
     ToriRSServer_WorldSyncCombatVarbits(srv);
 
     /* Anything a script would want to say belongs in [login], which phase 7
-     * runs on the next tick. There was an empty `if( !srv->scripts_ok ) {}` here
-     * — the two login messages that used to be its no-content fallback moved to
-     * `player/messages.rs2` and left the branch behind. Deleted rather than
-     * refilled: with no pack, a login that greets you is the one thing that
-     * would make an otherwise dead server look alive. */
+     * runs on the next tick. The login messages are `player/messages.rs2`'s, and
+     * there is no no-pack fallback for them: with no pack, a login that greets
+     * you is the one thing that would make an otherwise dead server look
+     * alive. */
     player->login_pending = 1;
 
     /*
@@ -19997,13 +19994,9 @@ phase_npcs(struct ToriRSServer* srv)
             continue;
         }
         /* Resume before anything else: a delayed npc is busy, and starting a
-         * second script on it would interleave two sets of writes.
-         *
-         * There used to be a second `[ai_timer]` drain here as well
-         * (`ToriRSServer_ScriptsProcessNpcTimer`), reading a `ToriRSServerNpc.timer_script`
-         * that was written in exactly one place and only ever to -1 — so it could
-         * never run. The live drain is in `advance_npcs`, which resolves the
-         * trigger by npc type. */
+         * second script on it would interleave two sets of writes. The
+         * `[ai_timer]` drain is in `advance_npcs`, which resolves the trigger by
+         * npc type. */
         ToriRSServer_ScriptsResumeNpc(srv, slot);
         /* The turn's one validity question (`Npc.turn()` asks `isValid()`
          * once, after the resume): the combat swing below may move
@@ -22074,7 +22067,7 @@ phase_info(struct ToriRSServer* srv)
  * unlock, but it does not say which map square plays which track -- that is
  * server data and no cache carries it. `torirs_server_music_regions.gen.h` is a join
  * of a community region table with the cache's own DBTable 44; see
- * `tools/gen_music_regions.py` for provenance and `docs/AUDIO_ACCURACY.md` §2.
+ * the header's own banner for provenance and `docs/AUDIO_ACCURACY.md` §2.
  *
  * A mapped square first unlocks its track if necessary, then starts it and
  * names it in the music tab. The unlock bit is a real varp bit the
@@ -22256,7 +22249,7 @@ ToriRSServer_AmbientEnterRegion(
 
 /*
  * A music row's unlock flag is NOT (varp, bit). DBTable 44's `music:variable`
- * column (what tools/gen_music_regions.py dumps into the `varp` field) is a
+ * column (what the generated table carries in its `varp` field) is a
  * two-part key, (variable, bit), whose first half is an INDEX, 1..27, into the
  * 27 `musicmulti_N` words. The cache's own reader says so: clientscript 7305
  * (OSRS-Content scripts/torirs_music_varp_get.cs2) maps variable 1 to
@@ -23029,9 +23022,9 @@ phase_client_out(struct ToriRSServerPlayer* player)
      * the same handle at the same square, so the coordinates are identical.
      * Without this the second `::zuk` plays against the first run's arena:
      * server collision and client scenery both still carry the crumbled walls
-     * and the morphed-away roof, and the ledge behind them is exposed
-     * (docs/ORANGE_WEDGE.md §18). The generation is pool-wide and bumped by
-     * every build, so "same place, new map" is exactly what it detects.
+     * and the morphed-away roof, and the ledge behind them is exposed. The
+     * generation is pool-wide and bumped by every build, so "same place, new
+     * map" is exactly what it detects.
      *
      * This player's own scene window is rebuilt here too, not just the
      * client's: it is a copy of the same descriptors and is equally stale.

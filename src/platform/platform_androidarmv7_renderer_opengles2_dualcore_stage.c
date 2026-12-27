@@ -1,6 +1,6 @@
 /*
  * The dual-core lane's model stage. See the header for the contract; see
- * es2_draw_model (platform_renderer_es2_core.c) for the sequence this
+ * es2_draw_model (platform_androidarmv7_renderer_opengles2_core.c) for the sequence this
  * mirrors -- it is that function's first half, with the scene's bench
  * replaced by a scratch view's.
  */

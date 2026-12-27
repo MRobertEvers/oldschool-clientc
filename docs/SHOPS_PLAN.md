@@ -10,7 +10,7 @@
 > generated from the reviewed catalogue — and `--selftest` loads the content
 > tree with zero errors. See §8 for the exact list and what is still open.
 
-> Written 2026-08-13. Companion to [`shop_server_reqs.md`](shop_server_reqs.md),
+> Written 2026-08-13. Companion to [`shop_server_reqs.md`](archive/2026-08/shop_server_reqs.md),
 > which surveyed what `shopmain`/`shopside` (300/301) need from the server.
 > That survey is still correct about the interface; **§0 below re-measures its
 > blocker list, four of which have since cleared.** This document adds the two

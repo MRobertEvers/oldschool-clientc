@@ -6,11 +6,11 @@
  *
  * World times a track by its seq's frame lengths, loops, priority, replay
  * mode and move rules, and resolves an attached graphic (a spotanim) to the
- * seq it plays. It used to ask for each through a getter vtable into the
- * App's animation registry. Now the App copies each seq into this table when
- * it becomes resident (World_SeqTableSet), and answers each spotanim id World
- * asks about (World_SeqTableSpotanimPending -> World_SeqTableSetSpotanim),
- * before the cycle or the entity update that reads it. World reads only rows.
+ * seq it plays. World asks the App for none of this: the App copies each seq
+ * into this table when it becomes resident (World_SeqTableSet), and answers
+ * each spotanim id World asks about (World_SeqTableSpotanimPending ->
+ * World_SeqTableSetSpotanim), before the cycle or the entity update that reads
+ * it. World reads only rows.
  *
  * A seq with no row is "not loaded yet", and every reader answers the value
  * that makes the track wait instead of race: no frames, one cycle a frame,

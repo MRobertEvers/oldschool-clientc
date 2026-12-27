@@ -145,7 +145,7 @@ OSRS-Content/osrs-content/scripts/minigames/minigame_toa/osrs243/
                           provenance tag or an [Mn]
     toa.npc               overlay pinning moverestrict/huntmode for the raid npcs
     toa.varp              the party/instance registers this raid needs
-    toa_invocation.dbtable / .dbrow    generated from all.struct, never hand-edited
+    toa_invocation.dbtable / .dbrow    first generated from all.struct; authored content now
     toa_apmeken.dbtable  / .dbrow      the eight-wave baboon table
   scripts/
     toa.rs2               entry points, lobby, the obelisk and the party board
@@ -167,7 +167,7 @@ OSRS-Content/osrs-content/scripts/minigames/minigame_toa/osrs243/
 tools/
   toa_cache_dump.py       written; regenerates every sources/cache_*
   toa_fetch_wiki.py       written; re-pulls the pinned wiki pages and the CA list
-  gen_toa_invocations.py  to write: all.struct -> toa_invocation.dbrow
+  (gen_toa_invocations.py wrote toa_invocation.dbrow once; retired 2026-12-15)
 ```
 
 ## 2. Step 1 — instancing and room geometry
@@ -209,8 +209,8 @@ turn, and reports the instance count never exceeding the chosen budget.
 
 1. `tools/gen_toa_invocations.py` reads `all.struct`, selects the 46 structs with
    params 1159 and 1160, and writes `toa_invocation.dbrow`: index, struct id,
-   name, category, raid-level modifier, numeric argument, prerequisite. Committed
-   output; regenerate, never hand-edit. Skip the two Leagues rows (category 15).
+   name, category, raid-level modifier, numeric argument, prerequisite. (The
+   generator was retired 2026-12-15; `toa_invocation.dbrow` is edited by hand.) Skip the two Leagues rows (category 15).
 2. Party state: the 46 invocation bits, four path levels, the raid level. The
    cache names the client half already — `toa_client_raid_level` **14380**,
    `toa_client_crondis/scabaras/het/apmeken_level` **14376–14379**,

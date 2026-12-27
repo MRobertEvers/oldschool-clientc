@@ -2221,8 +2221,7 @@ porcelain_apply_geometry(struct Porcelain* porcelain, struct PorcelainAppliedIte
          * widget_set_image, which resolves the token before it looks at the
          * size), so routing its box through set_image wrote the picture and
          * the SIZE in one refused call: every blocker the layer has ever
-         * described stayed 0x0, drew nothing and hit nothing, and the two
-         * frame providers ship a 1x1 transparent PNG to get a box at all.
+         * described stayed 0x0, drew nothing and hit nothing.
          * The testbed answered OK to a zero handle, which is why the suite
          * never saw it.
          */
@@ -2580,8 +2579,7 @@ porcelain_apply_properties(struct Porcelain* porcelain, struct PorcelainAppliedI
         if( wanted->has_image )
             image = Porcelain_Image(porcelain, wanted->image.text, &state);
         /* A NULL image is an invisible control that still exists and still
-         * hits, which is what the frame providers fake with a composed 1x1
-         * transparent PNG today. The write itself belongs to the geometry
+         * hits. The write itself belongs to the geometry
          * pass, which knows the box. */
         applied->image_ref = image;
         applied->image_state = state;

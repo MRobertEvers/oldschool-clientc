@@ -191,7 +191,7 @@ GAMERECONNECT. `<n>` is not a login response code — the whole set is in
 `src/net/rev/osrs239/loginblock.h` and 195/209/239/16 are none of them. It is a
 byte of ISAAC keystream, which is why the same failure reports a different
 number every time and reads as flaky. Diagnosis and fix:
-`docs/sailing_validation/lifecycle-reconnect-results.json`. **The defect
+`docs/archive/2026-09/sailing_validation/lifecycle-reconnect-results.json`. **The defect
 (LIFE-1) is fixed as of the 09:35 shared pair `5e34b81f` / `6a0e7f04`** — five
 consecutive aboard logout cycles reconnect cleanly with no rejection line
 (`/tmp/sailing-fin3-life/client.log`). A rejection line in a log from an earlier

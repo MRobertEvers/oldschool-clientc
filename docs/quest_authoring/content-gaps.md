@@ -1,5 +1,8 @@
 # Content gaps reviewers named (section 8)
 
+> **Relay files.** `test/quests/wip/<id>/` is removed when its quest goes green, so the
+> `wip/` files cited below may be gone from the tree; read them from git history.
+
 Declare a content gap with a `-- GUIDE-GAP:` marker citing the `.rs2` line (trap 32); never drive
 around one.
 
@@ -154,7 +157,7 @@ Nothing in the content pack hands out `willow_branch`. A grep finds it only in t
 harvest gives branches. So QH's "Get 12 willow branches" (`talkToAugusteWithBranches`) has no
 source to drive. A `::give willow_branch 12` grades as a cheat. The file must stop at `t.blocked`
 with a `content_bug` that names the missing source. The ladder notes say the same thing
-(`docs/quests/ladders/enlightenedjourney.notes.md:15`).
+(`docs/archive/2026-10/quests/ladders/enlightenedjourney.notes.md:15`).
 
 The quest's other hand-ins, the potato sacks, red and yellow dye, silk and the bowl, were
 `::give`n too. Each is the same finding: the guide has you obtain them. Silk has a source in the

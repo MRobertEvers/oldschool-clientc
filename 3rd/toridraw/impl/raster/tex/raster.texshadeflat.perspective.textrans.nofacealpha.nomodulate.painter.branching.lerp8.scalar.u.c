@@ -37,7 +37,6 @@ raster_texshadeflat_persp_textrans_branching_lerp8_ordered(
         return;
 
     // These two vectors now point in the direction or U or V.
-    // TODO: Need to make sure this is the right order.
     // Compute the partial derivatives of the uv coordinates with respect to the x and y coordinates
     // of the screen.
 

@@ -2408,7 +2408,7 @@ Open:
 ## 2026-10-07 content_bugs: the server pack stopped building (membership gate)
 
 - **FIXED (OSRS-Content d9f053ee42).** `make -C src torirsserver-servpack` failed rc 2 with "Membership: 22 record(s) state a
-  server field pack/<ns>.server does not claim" (docs/PACK_ENTITY_SPLIT_PLAN.md §2 cell (a)), and every client printed
+  server field pack/<ns>.server does not claim" (docs/archive/2026-08/PACK_ENTITY_SPLIT_PLAN.md §2 cell (a)), and every client printed
   "server band is STALE". Listed with `cachepack pack --server-only --warn -1` against a scratch output dir:
   - 8 locs: the Elid golem and mirror doors (doors.loc), jatoba_tree (jatoba.loc).
   - 14 npcs: eyeglo_fluffie_evil_1..6, olaf2_ulfric, slice_sigmund_* x5, shayzienquest_puzzle_piece,

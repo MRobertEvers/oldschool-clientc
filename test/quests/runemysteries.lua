@@ -4,7 +4,7 @@
 -- under it). Every page is graded on its text. What the recorder did not choose is
 -- test/quests/_runemysteries_branches.lua.
 --
--- Doors (docs/QUEST_ORCHESTRATOR.md): every closed space is entered and left by its
+-- Doors (docs/QUEST_AUTHORING.md): every closed space is entered and left by its
 -- own door, stair or ladder. The hop from the castle to the tower island is overland.
 return {
     id = "runemysteries",

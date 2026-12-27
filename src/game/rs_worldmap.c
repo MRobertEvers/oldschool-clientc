@@ -711,9 +711,8 @@ RS_WorldMap_SourcePosition(
     assert(state);
     if( !state->current_area )
         return false;
-    /* An off-surface centre used to answer the raw DISPLAY position here, on
-     * the stated grounds that the reference did. It does not: Statics 6615
-     * pushes -1, -1 whenever method13046 has no coord. */
+    /* An off-surface centre has no answer (not the raw DISPLAY position):
+     * Statics 6615 pushes -1, -1 whenever method13046 has no coord. */
     return ToriRS_WorldMapArea_Coord(
         state->current_area, state->display_x, state->display_y, &plane, out_x, out_y);
 }

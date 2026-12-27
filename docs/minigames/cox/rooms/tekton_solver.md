@@ -1,6 +1,6 @@
 # The solo Tekton solver: the plan (2026-10-18)
 
-To be `script/plugins/quest_driver/cox2_tekton.lua`, a `QD.T2` room
+The solver is `script/plugins/quest_driver/cox2_tekton.lua`, a `QD.T2` room
 (`cox_tekton`) on the v2 stack (PREDICT + STRATEGY here; `aplan`, EXECUTE,
 MONITOR and the resource layer shared), and `test/raids/cox_tekton.lua` entered
 with `::coxtest 0 <n>`. Mechanics, ids and every number: [`tekton_spec.md`](tekton_spec.md)

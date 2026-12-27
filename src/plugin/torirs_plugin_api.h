@@ -2087,12 +2087,10 @@ enum PorcelainPlacementKind
      * before the layer existed should still cost none through it. Corner and
      * offsets are read exactly as INSIDE reads them.
      *
-     * THE 13.5 ms FIGURE THIS USED TO QUOTE DOES NOT REPRODUCE, and it should
-     * stop being quoted. It is in uitree_frame.c, where it is attributed --
-     * correctly -- to the FIRST anchor implementation, the one that was
-     * O(records x nodes) and allocated eight times a call. That was replaced
-     * by UITreeAnchorPlan plus a per-call pass that allocates nothing, and
-     * with it the price of one anchor.
+     * DO NOT QUOTE THE 13.5 ms FIGURE IN uitree_frame.c FOR AN ANCHOR. It
+     * belongs to the FIRST anchor implementation, which was O(records x nodes)
+     * and allocated eight times a call. That was replaced by UITreeAnchorPlan
+     * plus a per-call pass that allocates nothing.
      *
      * MEASURED, on the classic548 gate lane with the shipped screenshot
      * camera in a corner, same binary, `--uncapped` so wall clock is frame
@@ -2181,8 +2179,8 @@ struct PorcelainItem
     /** Stable identity. A key not re-described is removed. */
     char const* key;
     /** Asset name or derived key. NULL means "exists, draws nothing" -- on a
-     *  Control and a Blocker that is an invisible hit box, which is what the
-     *  two frame providers ship a 1x1 transparent PNG to fake today. */
+     *  Control and a Blocker that is an invisible hit box, so no 1x1
+     *  transparent PNG is needed for one. */
     char const* image;
     struct PorcelainPlacement place;
     /** 0 = natural (the target's size). MANDATORY on Text: no verb measures a
@@ -2218,8 +2216,7 @@ struct PorcelainItem
  * the obvious way -- `item.opacity = alpha` with alpha counting down --
  * SNAPS BACK TO FULLY PAINTED on the step that reaches zero, silently,
  * because the layer cannot tell that zero from the zero of a struct that
- * never mentioned opacity at all. xp-drop-orbs fences its fade at 1 with a
- * note rather than hit it.
+ * never mentioned opacity at all. A fade stops at 1 rather than hit it.
  *
  * So: zero is unset, invisible has a name of its own, and a described opacity
  * that FALLS to zero from something else is reported rather than silently
@@ -2457,8 +2454,8 @@ enum PorcelainSettingFlags
  *
  * Nothing read it. Every caller of this verb is an overlay clamping a drawing
  * to the pass it was handed, and the usable canvas is a PLACEMENT area -- the
- * frame root less a docked lane strip -- which is a frame provider's
- * question, asked with Porcelain_Usable. Deriving it here charged that
+ * frame root less a docked lane strip -- which is a placement question,
+ * asked with Porcelain_Usable. Deriving it here charged that
  * question to every caller of a verb they took for `bounds`: subtracting a
  * strip means asking whether there IS one, which means four lane-chrome
  * watches this caller never mentioned, on a lane that mostly has none.
@@ -2708,9 +2705,8 @@ typedef bool (*PorcelainParseFn)(
 /*
  * The describe builder. Handed to the describe function and legal only inside
  * it; every verb on it asserts that. Items are applied in DESCRIPTION ORDER
- * and a later item is over an earlier one by default -- which is the linear
- * anchor chain both frame providers build by hand today and the sketch's
- * "OVER or BEHIND one element" could not state.
+ * and a later item is over an earlier one by default -- which is a linear
+ * anchor chain that a single "OVER or BEHIND one element" could not state.
  */
 struct ToriRS_PorcelainDescribe
 {
@@ -2766,7 +2762,7 @@ struct ToriRS_PorcelainDescribe
      * providers each wrote it by hand.
      *
      * `over` of kind NONE means "above everything this plugin owns", which is
-     * the frame provider's actual sentence and the only one it can say: a
+     * a sentence with no other spelling: a
      * depth target is an ELEMENT and an owned control is not in the element
      * vocabulary, so "over the last piece of my chrome" is otherwise
      * unstateable. Any other `over` is an ordinary element, and -- as with an
@@ -2853,8 +2849,8 @@ struct ToriRS_PorcelainApi
      *  an unflushed epoch flushes it first and records a budget finding. */
     void (*commit)(struct ToriRS_Api* api);
     /** Drop every claim this plugin holds, at the fence, before arbitration
-     *  runs again. A frame provider whose offer is released calls this, or a
-     *  provider switch hands the outgoing provider all eight surfaces. */
+     *  runs again. A plugin that gives up what it claimed calls this, or the
+     *  claims outlive it. */
     void (*relinquish)(struct Porcelain* porcelain);
 
     /* ----------------------------------------------- elements and counting */

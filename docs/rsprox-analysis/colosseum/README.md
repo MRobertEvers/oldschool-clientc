@@ -2,7 +2,7 @@
 
 The Colosseum built from Jagex's own packets. Every rule below cites the sessions, the
 tick, the tool and the count behind it. It supersedes the wiki/Blert-graded rows of
-`docs/minigames/colosseum/COLOSSEUM_PLAN.md` wherever both speak (RSProx is
+`docs/archive/2026-10/minigames/colosseum/COLOSSEUM_PLAN.md` wherever both speak (RSProx is
 authoritative; the plan's `Mn` open rows are closed here where a recording shows them).
 
 ## Corpus

@@ -30,7 +30,7 @@ alwaysApply: true
 ## Required
 
 - Stay on **your** room branch; edit only the ownership table row in
-  `docs/minigames/cox/ROOM_AGENT.md`
+  `docs/archive/2026-10/minigames/cox/ROOM_AGENT.md`
 - Shared file edits: take the named flock (`/tmp/cox_config.lock`,
   `/tmp/cox_puzzles.lock`, `/tmp/cox_minions.lock`, …), touch only your
   symbols, release
@@ -39,5 +39,5 @@ alwaysApply: true
   deleting their tree
 - If a sibling file is broken: **report it**, do not rewrite or park it
 
-See `docs/minigames/cox/ROOM_AGENT.md` § Standing rules and
-`docs/minigames/cox/agent_briefs/AGENTS.md`.
+See `docs/archive/2026-10/minigames/cox/ROOM_AGENT.md` § Standing rules and
+`docs/archive/2026-10/minigames/cox/agent_briefs/AGENTS.md`.

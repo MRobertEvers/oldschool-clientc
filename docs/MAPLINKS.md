@@ -409,6 +409,10 @@ pre-rework 16671/16673 there and this cache does not place them.
 
 ## 4. What `tools/maplink_import.py` generates
 
+> The importers named on this page (`tools/maplink_import.py`, `tools/ladder_import.py`)
+> were retired on 2026-12-15 (commit 098a845be): its output is authored content now.
+> Edit the records; the commands below no longer run.
+
 ```
 python3 tools/maplink_import.py [--content <dir>] [--data <dir>]
                                  [--near-miss] [--check] [--report]

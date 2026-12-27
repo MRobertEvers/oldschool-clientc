@@ -133,12 +133,9 @@ UITree_MeasureRightChromeStripWidth(struct UITree const* tree)
  * area a plugin frame was handed, under that frame's own right-hand furniture.
  *
  * Nobody notices this natively because APP_CANVAS_MIN_W is that same 765: the
- * canvas floor already holds the block. A plugin frame that declares
- * TORIRS_FRAME_CANVAS_WINDOW replaces that floor with its OWN minimum, and a
- * frame written for a phone declares a smaller one -- legitimately, for its
- * own furniture, which is all a frame offer can speak for. It does not replace
- * the lane's toplevel; it arranges over it. So the lane's floor still applies,
- * and this is where it is read: not from a constant (the mobile toplevel is
+ * canvas floor already holds the block. Nothing in the client calls this now:
+ * the plugin frames that could declare a smaller floor were removed
+ * (f41111f0cc). Where it is asked, the floor is read not from a constant (the mobile toplevel is
  * fluid and must stay able to lay out at phone widths) but from the lane's own
  * layout, at the one moment it states the number -- when the block it lays in
  * the carved area comes out WIDER than the carved area.

@@ -6,7 +6,7 @@ must not author a quest another machine is authoring. v3 carries the claim
 ledger: a claim is a QUEUE.tsv row with status `claimed` and owner
 `<batch>@<host>`. Everything else a batch produces -- content, fixes, tests,
 evidence, docs -- lives on the batch branch `<batch>` (the same name in both
-repos) and reaches v3 through one PR per batch (docs/QUEST_ORCHESTRATOR.md).
+repos) and reaches v3 through one PR per batch (docs/archive/2026-10/QUEST_ORCHESTRATOR.md).
 This tool is the only writer of the ledger and of test/quests/CONTENT_LOCK
 (the lock is kept for the older serialised-content model; a batch branch
 does not take it).

@@ -2758,7 +2758,7 @@ bool UITree_WidgetRemove(struct UITree*, struct UITreeNodeRef, uint64_t owner);
  * position/size edits, latest serial winning. Bit 1 position, bit 2 size. */
 int UITree_WidgetPositionOverride(struct UITree const*, int32_t, struct UITreeElemPosition*);
 /* The same, read through ONE owner's retained edits only. What a question
- * about a particular plugin's moves -- did the frame provider place this
+ * about a particular plugin's moves -- did this plugin place this
  * widget? -- asks, so another plugin's nudge is never mistaken for its own. */
 int UITree_WidgetPositionOverrideByOwner(struct UITree const*, int32_t, uint64_t owner,
                                          struct UITreeElemPosition*);
@@ -3545,7 +3545,7 @@ UITree_ComponentOrAncestorHidden(
     struct UITree const* tree,
     int component_id);
 
-/** Display/input hide check, also including plugin-frame suppression. */
+/** Display/input hide check, also including the plugin layer's own hiding. */
 int
 UITree_ComponentOrAncestorDisplayHidden(
     struct UITree const* tree,
@@ -3556,7 +3556,7 @@ UITree_ComponentOrAncestorDisplayHidden(
  *
  * Input gestures keep node indices while they are active, and a revconfig
  * builtin may have no component id at all.  Those callers must still observe
- * plugin-frame suppression as a true display:none subtree rather than
+ * a plugin's hide as a true display:none subtree rather than
  * continuing a press/drag against an element which is no longer painted.
  */
 int

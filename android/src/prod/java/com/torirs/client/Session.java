@@ -22,7 +22,7 @@ import java.security.GeneralSecurityException;
  *      carries, as the __Secure-iap cookie; the refresh token is traded for a
  *      new pair whenever the session is close to running out, and each trade
  *      starts its 30 days again.
- *   2. The torirs gate (io_server --gate, src/ioserver/io_gate.c) behind it.
+ *   2. The torirs gate (website_server --gate, src/websiteserver/website_gate.c) behind it.
  *      Its web login's name and password (POST /device/token) give the same:
  *      a REFRESH TOKEN good for 30 days and a torirs_gate TICKET good for a
  *      day, which io_server checks on every route and torirsserver on the

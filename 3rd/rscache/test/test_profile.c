@@ -305,7 +305,7 @@ test_rs2_config_codec_boundaries(void)
         !(RSCache_Dat2ConfigObjFlags(&rs634) & RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670));
     RSCACHE_CHECK(RSCache_ProfileRev(&rs727)->seq.seq == &seq_rs2_v2);
     /* rs727's spotanim layout is its revision table's misc.spotanim slot
-     * (spotanim_rs2_v1), pinned in test/test_spotanim_forms.c. */
+     * (spotanim_rs2_v1), pinned in test/test_misc_fixes.c. */
     RSCACHE_CHECK(RSCache_ProfileRev(&rs727)->seq.bas == &bas_rs2_v2);
     RSCACHE_CHECK(RSCache_ProfileRev(&rs727)->obj.obj == &obj_rs2_v3);
 }

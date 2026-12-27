@@ -1,6 +1,6 @@
 # Tightrope — solver plan (2026-10-18)
 
-Room file to write after F3/F4: `script/plugins/quest_driver/cox2_tightrope.lua` (a
+Room file: `script/plugins/quest_driver/cox2_tightrope.lua` (a
 `QD.T2` room, `cox_tightrope`), test `test/raids/cox_tightrope.lua`, entered with
 `QD.raid.cox_test_enter("tightrope", n)` (`::coxtest 4 n`). Every number and tell:
 `tightrope_spec.md` (rows Tn). Method: `docs/CONTENT_SOLVER_MANUAL.md`.

@@ -9,10 +9,9 @@
  * Compile rscache_unity.c once to link the implementation.
  */
 
-/* `enum RSCache_Game` and `struct RSCache` now live in rscache_profile.h, which
- * is included below. The struct used to be declared here with two fields and no
- * users; it is now the cache-identity value every revision-sensitive codec takes.
- * See rscache_profile.h for what it carries and why. */
+/* `enum RSCache_Game` and `struct RSCache` live in rscache_profile.h, which is
+ * included below. The struct is the cache-identity value every revision-sensitive
+ * codec takes; see rscache_profile.h for what it carries and why. */
 
 // Unity
 // clang-format off

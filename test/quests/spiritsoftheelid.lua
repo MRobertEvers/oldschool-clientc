@@ -37,7 +37,7 @@
 -- ItemRequirement tooltips ("obtainable during quest east/south of the cave
 -- entrance"), never ::give (trap (c)/rule 16).
 --
--- Door rule (b60 re-drive, docs/QUEST_ORCHESTRATOR.md standing rules,
+-- Door rule (b60 re-drive, docs/QUEST_AUTHORING.md standing rules,
 -- owner 2026-10-03): no goto lands in or leaves a closed space.
 --   * Lumbridge -> Nardah crosses the Shantay Pass, the only way into the
 --     Kharidian Desert on foot (reach.py 3304,3125 -> 3304,3108 UNREACHABLE

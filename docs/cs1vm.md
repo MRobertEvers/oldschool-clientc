@@ -2,7 +2,7 @@
 
 `src2/vm/cs1vm.c` evaluates **CS1** scripts embedded in dat1 interface components
 (`cs1Scripts`). These drive button active state, toggle/select behavior, and
-visibility comparators. CS2 dat2 clientscripts use [`cs2vm`](cs2vm.md).
+visibility comparators. CS2 dat2 clientscripts use [`cs2vm`](archive/2026-06/cs2vm.md).
 
 Reference implementation: `Client-TS/src/client/Client.ts` `getIfVar`.
 
@@ -90,5 +90,5 @@ Inline dat1 behavior scripts are classified as CS1 or CS2-kind for cache tagging
 
 ## Related
 
-- [CS2 VM](cs2vm.md) — dat2 clientscript interpreter
-- [Equipment IF3 rendering](equipment_if3_rendering.md) — CS1/CS2 scope boundary
+- [CS2 VM](archive/2026-06/cs2vm.md) — dat2 clientscript interpreter
+- [Equipment IF3 rendering](archive/2026-07/equipment_if3_rendering.md) — CS1/CS2 scope boundary

@@ -61,12 +61,11 @@ World_TestPainter(struct World* world)
 }
 
 /*
- * Seq rows for a test, written as the functions of seq id they used to be
- * (the getter vtable World had before its seq table): World_TestSeqFill
- * evaluates each one for every id in World_TestSeqIds and copies the answers
- * in as rows. A NULL function answers what an absent getter did: no frames,
- * one cycle a frame, no step, 99 loops, priority 5, replay mode -1, move
- * rules -1, no stretch.
+ * Seq rows for a test, written as one function of seq id per fact:
+ * World_TestSeqFill evaluates each one for every id in World_TestSeqIds and
+ * copies the answers in as rows. A NULL function answers: no frames, one cycle
+ * a frame, no step, 99 loops, priority 5, replay mode -1, move rules -1, no
+ * stretch.
  */
 struct World_TestSeqFns
 {

@@ -367,11 +367,11 @@ ToriRS_NpctypeFromRSCacheDat2(
     npctype->crawlanim_l =
         src->crawl_rotate_left_animation > 0 ? src->crawl_rotate_left_animation : -1;
     /* They do carry it: opcode 103, decoded as `rotation_speed`, defaulted to 32
-     * by the decoder itself — this line used to say dat2 had no such field and
-     * pinned 32, which silently overrode every record that states one. `0` means
-     * "never turns", and it is how a loc-like npc keeps a fixed facing: the
-     * Inferno's Ancestral Glyph states 0 so it slides along its row still facing
-     * the arena, and with 32 forced it swung to face east and west as it walked. */
+     * by the decoder itself. Do not pin 32 here: that silently overrides every
+     * record that states one. `0` means "never turns", and it is how a
+     * loc-like npc keeps a fixed facing: the Inferno's Ancestral Glyph states
+     * 0 so it slides along its row still facing the arena, and with 32 forced
+     * it swung to face east and west as it walked. */
     npctype->turn_speed = src->rotation_speed;
     /* Opcode 109; decoded as `rotation_flag = false`, default true. */
     npctype->no_rotation_flag = !src->rotation_flag;
@@ -418,10 +418,9 @@ ToriRS_NpctypeFromRSCacheDat2(
      *
      * The keys the client itself acts on are resolved here into plain fields,
      * and the whole table is carried alongside for the SCRIPTS -- `nc_param`
-     * reads it by key. It used to be only the former, on the reasoning that
-     * "the client is not a script host"; it is one, and clientscript 5350 sorts
-     * hovered npcs into highlight groups by `param_2312`. A key the content
-     * never sets simply leaves its field at 0.
+     * reads it by key: the client is a script host, and clientscript 5350
+     * sorts hovered npcs into highlight groups by `param_2312`. A key the
+     * content never sets simply leaves its field at 0.
      */
     for( int i = 0; i < src->params.count; i++ )
     {

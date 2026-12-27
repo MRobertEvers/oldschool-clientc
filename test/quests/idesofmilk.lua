@@ -67,7 +67,7 @@ return {
         end
 
         -- Crossings: every gate and door between the player and a target is
-        -- clicked (docs/QUEST_ORCHESTRATOR.md door rule).
+        -- clicked (docs/QUEST_AUTHORING.md door rule).
         local function field_in(tag)
             t.exec("goto-" .. tag .. ".fieldGate", t.player.goto_tile, 3251, 3266, 0)
             t.exec(tag .. ".fieldGateIn", t.player.cross_gate, { loc = "fencegate_l", open = "openfencegate_l",

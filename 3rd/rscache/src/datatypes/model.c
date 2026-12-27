@@ -593,10 +593,6 @@ RSCache_ModelNewMerge(
         memset(texture_render_types, 0, textured_face_count * sizeof(unsigned char));
     }
 
-    // model->vertex_count = vertex_count;
-    // model->face_count = face_count;
-    // model->textured_face_count = textured_face_count;
-
     model->texture_render_types = texture_render_types;
 
     model->vertices_x = vertices_x;

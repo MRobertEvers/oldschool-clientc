@@ -88,3 +88,11 @@ or `build_windows.ps1`, which already emit a self-contained `.exe`.
 |---|---|
 | `gen_kronos_xteas.py` | `build/dump_map_index` |
 | `scan_loc_shapes.py` | `build/dump_loc_shapes` |
+
+## The quest loop — retired 2026-12-27
+
+`quest_loop/` holds the workflow scripts of the multi-machine quest loop: content parity,
+seam passes and author batches (`content_parity`, `seam_pass`, `author_batch`, and the older
+`haiku_loop`, `seam_fixer`, `skipboss`). Quests are rebuilt from recordings instead. The loop's
+document is [archived](../../docs/archive/2026-10/QUEST_ORCHESTRATOR.md). Its shared tools
+(`tools/quest_gate/claim.py`, `queue.py`, `run.py`, `gate.py`, `lint_quest.py`) stay where they are.

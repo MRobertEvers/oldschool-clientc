@@ -381,7 +381,8 @@ scenery_footprint_contains(
  * centre (class112.java:1030-1058). This is the whole of the reference's
  * loc-vs-loc ordering — there is no containment rule and no static/dynamic
  * distinction; an earlier containment heuristic here inverted the order
- * around every multi-tile loc (docs/ORANGE_WEDGE.md §24-25).
+ * around every multi-tile loc (§24-25 of docs/ORANGE_WEDGE.md,
+ * deleted 2026-08-09; in git history).
  */
 static inline int
 scenery_far_corner_dist(

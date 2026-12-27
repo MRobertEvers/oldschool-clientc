@@ -21,7 +21,7 @@ histograms in
 
 Related: [`rs2012_materials_backport/README.md`](rs2012_materials_backport/README.md)
 (what the backport does *instead* of all this),
-[`rs2012_materials_backport/HISTORICAL_alpha_kernels.md`](rs2012_materials_backport/HISTORICAL_alpha_kernels.md)
+[`rs2012_materials_backport/HISTORICAL_alpha_kernels.md`](archive/2026-08/rs2012_materials_backport/HISTORICAL_alpha_kernels.md)
 (a previous attempt at two of these kernels, since removed),
 [`RASTER_VARIANT_CATALOGUE.md`](RASTER_VARIANT_CATALOGUE.md) (the naming grammar).
 

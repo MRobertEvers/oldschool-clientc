@@ -126,12 +126,19 @@ that layout. A lane on another format refuses the flag at parse time.
 
 - **Status:** Contract
 - **Applies to:** Android `--gles2` / `--gles3`, Web `--webgl1` / `--webgl2`
+- **Since 2026-09-20** (`55e8f98e95`, `6f5dcd14fa`) each lane has its own copy
+  of the renderer source files (`platform_androidarmv7_renderer_opengles2_*.c`
+  and `_opengles3_*.c`, `platform_web_renderer_webgl1_*.c` and `_webgl2_*.c`);
+  what the two lanes of a family share is `3rd/trspk/es2/` and `3rd/trspk/es3/`,
+  and a fix in a renderer file has to be made in both copies. Where the text
+  below says the two lanes link one core, or that a lane renderer is only
+  delegations, it describes the arrangement before that split.
 - **Behavior:** The OpenGL ES family is two CORES and four RENDERERS:
 
   | core | files | Android renderer | browser renderer |
   |---|---|---|---|
-  | OpenGL ES 2.0 | `platform_renderer_es2_{core,ui,painter,zbuffer}.c` | `platform_androidarmv7_renderer_opengles2.c` (`--gles2`) | `platform_web_renderer_webgl1.c` (`--webgl1`) |
-  | OpenGL ES 3.0 | `platform_renderer_es3_{core,ui,painter,zbuffer}.c` | `platform_androidarmv7_renderer_opengles3.c` (`--gles3`) | `platform_web_renderer_webgl2.c` (`--webgl2`) |
+  | OpenGL ES 2.0 | `3rd/trspk/es2/` + each lane's `*_{core,ui,painter,zbuffer}.c` | `platform_androidarmv7_renderer_opengles2.c` (`--gles2`) | `platform_web_renderer_webgl1.c` (`--webgl1`) |
+  | OpenGL ES 3.0 | `3rd/trspk/es3/` + each lane's `*_{core,ui,painter,zbuffer}.c` | `platform_androidarmv7_renderer_opengles3.c` (`--gles3`) | `platform_web_renderer_webgl2.c` (`--webgl2`) |
 
   A core makes the GL calls and knows nothing about the lane it is in: it has
   no `TORIRS_PLATFORM_WEB`, no `TORIRS_PLATFORM_ANDROID`, and it is told its
@@ -164,8 +171,8 @@ that layout. A lane on another format refuses the flag at parse time.
   `platform_androidarmv7_renderer_opengles3.c`; `PLATFORM=android` requires the mirror image.
   That is what keeps a phone's renderer out of a tab under the wrong name.
   Both lanes run `tools/webgl_lane_audit.py` over the cores.
-- **Sources:** [`src/platform/platform_renderer_es2.h`](../src/platform/platform_renderer_es2.h),
-  [`src/platform/platform_renderer_es3.h`](../src/platform/platform_renderer_es3.h),
+- **Sources:** [`3rd/trspk/es2/trspk_es2.h`](../3rd/trspk/es2/trspk_es2.h),
+  [`3rd/trspk/es3/trspk_es3.h`](../3rd/trspk/es3/trspk_es3.h),
   [`src/platform/platform_web_renderer_webgl1.h`](../src/platform/platform_web_renderer_webgl1.h),
   [`src/platform/platform_androidarmv7_renderer_opengles3.h`](../src/platform/platform_androidarmv7_renderer_opengles3.h),
   [`src/render/torirs_renderer_kind.h`](../src/render/torirs_renderer_kind.h),
@@ -761,7 +768,7 @@ that layout. A lane on another format refuses the flag at parse time.
   vs 48,862 — back faces and hidden faces never enter the stream) and no longer
   sorts them.
 - **Sources:**
-  [`src/platform/platform_renderer_es2_zbuffer.c`](../src/platform/platform_renderer_es2_zbuffer.c),
+  [`src/platform/platform_web_renderer_webgl1_zbuffer.c`](../src/platform/platform_web_renderer_webgl1_zbuffer.c),
   [`src/platform/platform_sdl2_renderer_gl3zb.c`](../src/platform/platform_sdl2_renderer_gl3zb.c)
 
 ### WINDOWS-D3D9-UPLOAD-001 - Retained resources upload only when dirty
@@ -1029,7 +1036,7 @@ that layout. A lane on another format refuses the flag at parse time.
   optimized plain/scaled/tiled and global-alpha paths with the prior clipped
   per-pixel reference, including clipping and opacity boundary cases.
 - **Sources:** [`3rd/toridraw/toridraw_2d.c`](../3rd/toridraw/toridraw_2d.c),
-  [`src/platform/platform_sdl2_renderer_soft3d.c`](../src/platform/platform_sdl2_renderer_soft3d.c),
+  [`src/platform/platform_renderer_soft3d.c`](../src/platform/platform_renderer_soft3d.c),
   [`test/toridraw_2d/toridraw_2d_blit_test.c`](../test/toridraw_2d/toridraw_2d_blit_test.c)
 
 ## Web (Emscripten and WebGL1)
@@ -1147,14 +1154,14 @@ that layout. A lane on another format refuses the flag at parse time.
 
   | | files | lanes |
   |---|---|---|
-  | ES 2.0 core | `platform_renderer_es2_{core,ui,painter,zbuffer}.c` | android (`--gles2`), web (`--webgl1`) |
+  | ES 2.0 | `platform_androidarmv7_renderer_opengles2*.c` (Android), `platform_web_renderer_webgl1*.c` (web), sharing `3rd/trspk/es2/` | android (`--gles2`), web (`--webgl1`) |
   | GL 3.2 | `platform_sdl2_renderer_gl3.c`, `platform_sdl2_renderer_gl3zb.c` | macos, linux |
 
-  The ES2 CORE is one set of sources linked by two lanes; each lane has its
-  own renderer file over it and its own name (GPU-FAMILY-001). WebGL1 is
+  Each lane has its own copy of the ES2 renderer files (GPU-FAMILY-001, since
+  2026-09-19) and its own renderer file over them and its own name (GPU-FAMILY-001). WebGL1 is
   OpenGL ES 2.0 with no extensions, which is exactly the ceiling that renderer
-  was written to (ANDROID-GLES2-001), so the browser compiles the four files
-  unchanged against emscripten's `<GLES2/gl2.h>` and reaches its context through
+  was written to (ANDROID-GLES2-001), so the browser's copy compiles
+  against emscripten's `<GLES2/gl2.h>` and reaches its context through
   the same `platform_gl_context.h` seam the phone does. The flag is spelled per
   lane -- `--webgl1` in the browser, `--gles2` on Android -- and each build
   refuses the other's spelling by name rather than aliasing it, so a manifest
@@ -1177,11 +1184,12 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Verification:** `grep -c TORIRS_GL_ES2` over `src/` is zero outside
   `platform_check.mk`, which forbids it. `make lane-check PLATFORM=web` requires
   `TORIRS_HAVE_GLES2=1` and forbids `TORIRS_HAVE_GL3`, `TORIRS_GL_ES2` and the
-  fork's `webgl1_index16` object. No file under `src/platform/` is named
-  `*webgl1*`.
+  fork's `webgl1_index16` object. (The `platform_web_renderer_webgl1*.c`
+  files under `src/platform/` are the web's copy of the ES2 renderer, not that
+  fork.)
 - **Sources:** [`src/platform/platform.mk`](../src/platform/platform.mk),
   [`src/platform/platform_check.mk`](../src/platform/platform_check.mk),
-  [`src/platform/platform_renderer_es2.h`](../src/platform/platform_renderer_es2.h)
+  [`3rd/trspk/es2/trspk_es2.h`](../3rd/trspk/es2/trspk_es2.h)
 
 ### WEB-GL2-000 - The browser has a second, modern GPU renderer
 
@@ -1193,11 +1201,11 @@ that layout. A lane on another format refuses the flag at parse time.
 
   | | core | lane file | context | flags |
   |---|---|---|---|---|
-  | WebGL1 | `platform_renderer_es2_*.c` | `platform_web_renderer_webgl1.c` | WebGL1 (OpenGL ES 2.0) | `--webgl1`, `--webgl1-zbuffer` |
-  | WebGL2 | `platform_renderer_es3_*.c` | `platform_web_renderer_webgl2.c` | WebGL2 (OpenGL ES 3.0) | `--webgl2`, `--webgl2-zbuffer` |
+  | WebGL1 | `platform_web_renderer_webgl1_*.c` + `3rd/trspk/es2/` | `platform_web_renderer_webgl1.c` | WebGL1 (OpenGL ES 2.0) | `--webgl1`, `--webgl1-zbuffer` |
+  | WebGL2 | `platform_web_renderer_webgl2_*.c` + `3rd/trspk/es3/` | `platform_web_renderer_webgl2.c` | WebGL2 (OpenGL ES 3.0) | `--webgl2`, `--webgl2-zbuffer` |
 
-  Each core is shared with an Android renderer of the same generation
-  (GPU-FAMILY-001); the lane file is what makes it the browser's.
+  The `3rd/trspk` toolkit is shared with the Android renderer of the same
+  generation (GPU-FAMILY-001); the renderer files are the browser's own.
 
   Both are in the module and either can be running: Client Settings switches
   renderer between two frames (device option `RS_CS2_DEVICEOPTION_RENDERER`),
@@ -1274,9 +1282,9 @@ that layout. A lane on another format refuses the flag at parse time.
   behind it a 4 x 65,536-vertex GPU ring, its CPU staging buffer, and a 64-bit
   serial per batch entry. A claim that this renderer collapses the world to one
   draw would be wrong, and the census is what says so.
-- **Sources:** [`src/platform/platform_renderer_es3.h`](../src/platform/platform_renderer_es3.h),
-  [`src/platform/platform_renderer_es3_core.h`](../src/platform/platform_renderer_es3_core.h),
-  [`src/platform/platform_renderer_es3_painter.c`](../src/platform/platform_renderer_es3_painter.c),
+- **Sources:** [`3rd/trspk/es3/trspk_es3.h`](../3rd/trspk/es3/trspk_es3.h),
+  [`3rd/trspk/es3/es3_core.h`](../3rd/trspk/es3/es3_core.h),
+  [`src/platform/platform_web_renderer_webgl2_painter.c`](../src/platform/platform_web_renderer_webgl2_painter.c),
   [`src/platform/platform_gl_context.h`](../src/platform/platform_gl_context.h),
   [`src/platform/platform.mk`](../src/platform/platform.mk),
   [`src/platform/platform_check.mk`](../src/platform/platform_check.mk),
@@ -1317,7 +1325,7 @@ that layout. A lane on another format refuses the flag at parse time.
   and no `glGetError` runs per frame, because in a browser it is a synchronous
   round trip to the GPU process.
 - **Sources:** [`src/platform/platform.mk`](../src/platform/platform.mk),
-  [`src/platform/platform_renderer_es2_core.h`](../src/platform/platform_renderer_es2_core.h),
+  [`3rd/trspk/es2/es2_core.h`](../3rd/trspk/es2/es2_core.h),
   [`src/platform/platform_sdl2.c`](../src/platform/platform_sdl2.c),
   [`src/platform/platform_gl_context_sdl.c`](../src/platform/platform_gl_context_sdl.c)
 
@@ -1327,8 +1335,8 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Applies to:** Android `--gles2` / `--gles2-zbuffer`; Web `--webgl1` /
   `--webgl1-zbuffer` (WEB-GL1-000)
 - **Behavior:** The GPU path on both lanes is
-  `platform_renderer_es2_{core,ui,painter,zbuffer}.c` -- OpenGL ES 2.0
-  core and nothing else. It is not a build of the GL3 renderer, and it replaced
+  the GLES2 renderer (each lane's `*_{core,ui,painter,zbuffer}.c` copy,
+  GPU-FAMILY-001) -- OpenGL ES 2.0 core and nothing else. It is not a build of the GL3 renderer, and it replaced
   the WebGL1 fork of that renderer on both hosts. Its retained model is
   the D3D9 renderer's (WINDOWS-D3D9-CORE-001 / -ZBUFFER-001 / -UPLOAD-001 /
   -2D-001), because that is the model that already answers a 2013 phone's
@@ -1368,7 +1376,7 @@ that layout. A lane on another format refuses the flag at parse time.
   over the four `.c` files is zero; `TORIRS_PERF=1` on the device reports
   `gl_draw_calls` in the tens for a settled scene under `--gles2-zbuffer` and
   `gl_static_vbo_upload_bytes` at zero once the scene is built.
-- **Sources:** [`src/platform/platform_renderer_es2_core.h`](../src/platform/platform_renderer_es2_core.h),
+- **Sources:** [`3rd/trspk/es2/es2_core.h`](../3rd/trspk/es2/es2_core.h),
   [`src/platform/platform.mk`](../src/platform/platform.mk),
   [`src/platform/platform_check.mk`](../src/platform/platform_check.mk),
   [`3rd/trspk/gles2/gles2_os1_vertex.h`](../3rd/trspk/gles2/gles2_os1_vertex.h)
@@ -1439,7 +1447,7 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Cause or reason:** The enable-once attribute scheme (2ad46de3b, 2026-09-01)
   put the world's texinfo, the UI's sampler select and the rotated-mask
   program's `a_mask_texcoord` on ONE attribute index (the static assert in
-  `platform_renderer_es2_core.c`). `gles2_bind_rotmask_stream` kept its
+  `platform_androidarmv7_renderer_opengles2_core.c`). `gles2_bind_rotmask_stream` kept its
   older line that switched "the unused texinfo array" off for this draw, and
   re-enabled the mask uv only when arriving from the UI layout. Arriving from
   the world layout -- every frame on the phone, the minimap being the first 2D
@@ -1517,7 +1525,7 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Sources:**
   [`src/platform/platform_androidarmv7_renderer_opengles2_dualcore.c`](../src/platform/platform_androidarmv7_renderer_opengles2_dualcore.c),
   [`src/platform/platform_androidarmv7_renderer_opengles2_dualcore_stage.c`](../src/platform/platform_androidarmv7_renderer_opengles2_dualcore_stage.c),
-  [`src/platform/platform_renderer_es2_core.h`](../src/platform/platform_renderer_es2_core.h)
+  [`3rd/trspk/es2/es2_core.h`](../3rd/trspk/es2/es2_core.h)
   (`GLES2ModelStageSource`),
   [`3rd/toridraw/toridraw.c`](../3rd/toridraw/toridraw.c) (scratch views),
   [`src/render/torirs_frame.c`](../src/render/torirs_frame.c)
@@ -1643,7 +1651,7 @@ that layout. A lane on another format refuses the flag at parse time.
   (`ToriRS_GLES2_SetInterfaceScaleMode`). Android's software present stores it
   in `PlatformWindow_SetInterfaceScaleMode` and its blit samples nearest
   regardless, so a scaled software frame on this lane cannot be smoothed.
-- **Sources:** [`src/platform/platform_renderer_es2_core.c`](../src/platform/platform_renderer_es2_core.c),
+- **Sources:** [`src/platform/platform_androidarmv7_renderer_opengles2_core.c`](../src/platform/platform_androidarmv7_renderer_opengles2_core.c),
   [`src/platform/platform_android.c`](../src/platform/platform_android.c),
   [`src/game/rs_cs2_host.c`](../src/game/rs_cs2_host.c)
 
@@ -1691,7 +1699,11 @@ that layout. A lane on another format refuses the flag at parse time.
 
 ### ANDROID-CHROME-001 - There is no chrome executor, so a plugin has no launcher
 
-- **Status:** Open gap
+- **Status:** Resolved 2026-10-28 (`f41111f0cc`): the app's native edge tab
+  (`android/src/main/java/com/torirs/client/PluginTabView.java`) toggles the
+  in-canvas plugin window with `TORIRS_CMD_PLUGIN_CHROME_TOGGLE`. The same
+  commit removed the pop-out nav column and the gameframe plugins (the Stone
+  Drawer included) that the text below, the record of the gap, refers to.
 - **Applies to:** Android (and any other lane whose chrome falls back to
   BUFFER, but on desktop the pop-out column covers for it)
 - **Behavior:** a screen-space plugin overlay draws on the phone -- the
@@ -1719,7 +1731,7 @@ that layout. A lane on another format refuses the flag at parse time.
      mobile toplevel mounts 728 hidden, and a hidden column hands its
      destinations back to the rail by design
      (`revconfig/osrs239/client_revconfig_osrs239.ini`,
-     `src/plugin/torirs_plugin_popout_nav.u.c`). That is why Linux -- BUFFER
+     `torirs_plugin_popout_nav.u.c`, since removed). That is why Linux -- BUFFER
      chrome too -- is fine and the phone is not: on desktop the column is
      visible and does the job.
   4. The third launcher is a profile-authored component carrying
@@ -1767,7 +1779,6 @@ that layout. A lane on another format refuses the flag at parse time.
   [`src/platform/platform_check.mk`](../src/platform/platform_check.mk),
   [`src/app.h`](../src/app.h),
   [`src/ui/torirs_chrome_panel_draw.h`](../src/ui/torirs_chrome_panel_draw.h),
-  [`src/plugin/torirs_plugin_popout_nav.u.c`](../src/plugin/torirs_plugin_popout_nav.u.c),
   [`docs/android_architecture.md`](android_architecture.md)
 
 ### ANDROID-IO-001 - Plugins can come from io_server; they do not have to be pushed
@@ -1811,7 +1822,7 @@ that layout. A lane on another format refuses the flag at parse time.
   an integer recomputed per layout from the world viewport height
   (`class159.method5357`). The GPU backends must build their projection matrix
   from that same scale, resolved through
-  [`3rd/toridraw/graphics/projection.h`](../3rd/toridraw/graphics/projection.h)
+  [`3rd/toridraw/impl/projection/projection.scalar_reference.h`](../3rd/toridraw/impl/projection/projection.scalar_reference.h)
   so the rasterizer and the GPU cannot disagree about what the camera asked for.
   `trspk_compute_pass_matrices` takes the camera's `projection_mode`, `projection_scale`,
   `fov_rpi2048` and `parallel_zoom16` and does that resolution.
@@ -1858,7 +1869,7 @@ that layout. A lane on another format refuses the flag at parse time.
   allocation and one 64 MB static vertex upload; window 1 (steady) carries
   neither, and 120 frames produce 120 index uploads.
 - **Sources:** [`src/platform/platform_sdl2_renderer_gl3.c`](../src/platform/platform_sdl2_renderer_gl3.c),
-  [`src/platform/platform_renderer_es2_core.c`](../src/platform/platform_renderer_es2_core.c)
+  [`src/platform/platform_web_renderer_webgl1_core.c`](../src/platform/platform_web_renderer_webgl1_core.c)
 
 ### WEB-GL1-002 - 16-bit indices used to cost a draw call per visible model
 
@@ -1889,9 +1900,8 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Verification:** `TORIRS_GLES2_DEBUG=1` prints the census every 300 frames
   (`gles2 draws/frame: world N ...`); `TORIRS_PERF=1` reports
   `gl_draw_calls`. Both should read in the tens for a settled scene.
-- **Sources:** [`src/platform/platform_renderer_es2_core.h`](../src/platform/platform_renderer_es2_core.h),
-  [`src/platform/platform_renderer_es2_painter.c`](../src/platform/platform_renderer_es2_painter.c),
-  [`3rd/trspk/core/trspk_batch16.h`](../3rd/trspk/core/trspk_batch16.h)
+- **Sources:** [`3rd/trspk/es2/es2_core.h`](../3rd/trspk/es2/es2_core.h),
+  [`src/platform/platform_web_renderer_webgl1_painter.c`](../src/platform/platform_web_renderer_webgl1_painter.c)
 
 ### GPU-CAPTURE-001 - The generic BMP dump is a Soft3D image
 

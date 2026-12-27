@@ -861,25 +861,14 @@ tool_port_commit_dat2(
 
         int dest_npc_id = plan->npc.source_id;
         tool_id_map_lookup(&plan->model_map, -1, &dest_npc_id); /* no-op guard */
-        /* NPC id lives in seq_map? No — use a dedicated lookup. Stored as first
-         * related or we keep source_id remapped via a synthetic entry. */
         dest_npc_id = plan->npc.source_id;
         for( int i = 0; i < plan->seq_map.count; i++ )
         {
-            /* placeholder — npc dest id is plan->npc.source_id remapped via
-             * allocating into npc map; we store it in bas_map unused slot? 
-             * Better: look for warning. Actually port_npc stores dest npc in
-             * related_seq_ids[-1] hack — instead use chathead_map with key -1.
-             * Simplest: dest npc id equals source if free else remapped; store
-             * in plan by convention as model_map entry with source -npc?
-             * We'll pass dest via plan->npc.source_id already remapped by caller.
-             */
+            /* Does nothing: the destination id arrives in plan->npc.source_id. */
             break;
         }
-        /* Caller sets plan->npc.source_id to the DESTINATION id before commit
-         * when remapped; keep original in model_map? port_npc will set
-         * plan->related_seq_count field... Actually port_npc keeps dest npc id
-         * in plan by rewriting source_id. Document that. */
+        /* The caller rewrites plan->npc.source_id to the DESTINATION id before
+         * commit when it remaps the npc. */
 
         struct RSCache_Dat2ConfigNpc* npc = tool_neutral_npc_to_dat2(
             &remapped, &dst->profile, emit_bas, bas_dest, &plan->warnings, &plan->warning_count);

@@ -8,7 +8,7 @@ WHY. gate.py checks a ledger's shape and every author/reviewer card checks a
 test against its own .rs2. Neither compares the test to the guide, so a port
 that narrates a leg in a mes() (Mourning's End II's Temple of Light), or a
 test that ::goto's past a gated door or ::gives an item the guide has you
-gather, passed review (docs/QUEST_HELPER_COVERAGE_2026-09-23.md). This tool
+gather, passed review (docs/archive/2026-09/QUEST_HELPER_COVERAGE_2026-09-23.md). This tool
 is the machine version of that audit.
 
 WHAT IT READS.

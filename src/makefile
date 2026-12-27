@@ -622,7 +622,7 @@ RSCACHE_CFLAGS = -std=c11 $(O_LEVEL) $(BUILD_DIAGNOSTIC_CFLAGS) -MMD -MP \
 # Two TUs, not one, and the split is load-bearing -- see the header comment in
 # rsprot_packets_unity.c. rsprot_unity.o is the self-contained library;
 # rsprot_packets_unity.o is the codec set, which only links where an executor
-# (src/net/exec/pkt_exec.c) is also linked.
+# (3rd/rsprot/src/rsprot_exec.c, built as pkt_exec.o) is also linked.
 # Factored out because three rules need it: the two rsprot unity TUs (via
 # RSPROT_CFLAGS) and pkt_exec.o, which builds under the main CFLAGS -- it is
 # this project's source -- but has to find rsprot_exec.h and rsprot_buf.h.
@@ -4666,7 +4666,7 @@ rs2012-model-view: $(OBJ_DIR) $(RS2012_MODEL_TOOL_DEPS)
 
 # Prints decoded per-bone transform values for every frame of a QBD sequence,
 # straight out of the shipped cache â no rendering. For finding which specific
-# keyframes of a sequence decode to garbage (see docs/rs2012_qbd_wakeup).
+# keyframes of a sequence decode to garbage (see docs/archive/2026-08/rs2012_qbd_wakeup).
 rs2012-wake-dump: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs2012_wake_dump \
@@ -8425,8 +8425,6 @@ test-torirsserver-mapspawns: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 #
 #   src/build/torirsmaped [port] [--content-dir <dir>] [--repo-root <dir>]
 #
-# POSIX only for now (the client's tcp binding is likewise); the browser
-# lane's WebSocket front door is future work.
 # The two ws_ units are what lets a BROWSER reach this daemon at all: an
 # emscripten client's connect() is a WebSocket, so the reactor sniffs the
 # first byte and speaks either raw frames or RFC 6455 on the same port.

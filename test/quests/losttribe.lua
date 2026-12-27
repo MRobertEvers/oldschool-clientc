@@ -2,7 +2,7 @@
 -- playthrough: docs/rsprox-analysis/quests/the_lost_tribe.md. The witness is a roll at the
 -- start; the test pins the recorded one (the Cook, 2) with ::losttribewitness.
 --
--- Door rule (docs/QUEST_ORCHESTRATOR.md, owner 2026-10-03; re-driven b63): a goto only hops
+-- Door rule (docs/QUEST_AUTHORING.md, owner 2026-10-03; re-driven b63): a goto only hops
 -- between open tiles outside. Every closed space is entered and left by its own door, stair,
 -- ladder, trapdoor or hole, on every visit:
 --   * Lumbridge castle: the keep's front doorway is open map (inaccastledoubledoor*open, no op);

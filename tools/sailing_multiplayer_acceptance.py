@@ -97,7 +97,7 @@ def run(session: Session, output: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", type=Path, default=Path("/tmp/sailing-multiplayer-live"))
-    parser.add_argument("--output", type=Path, default=ROOT / "docs/sailing_validation/multiplayer")
+    parser.add_argument("--output", type=Path, default=ROOT / "build/sailing_validation/multiplayer")
     parser.add_argument("--start", action="store_true")
     parser.add_argument("--headless", action="store_true")
     args = parser.parse_args()

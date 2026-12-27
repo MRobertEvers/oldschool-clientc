@@ -18,7 +18,7 @@ operation is unhandled.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies that plan's Gates A–D to requirements, acceptance, dock and
 battle-map transport, rope swings, sabotage, repairs, lockers, plunder,
 cannon operation, death/logout/leave cleanup, completion, rewards, Mos

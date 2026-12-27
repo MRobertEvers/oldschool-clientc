@@ -92,16 +92,11 @@ static const struct ContentNamespace k_defaults[] = {
      * (docs/PACK_REVCONFIG.md "How unpinned names get ids"); a server-only
      * table's columns compile to a server handle ("32-bit ids on the server").
      *
-     * This row once carried an `ids = cache` marking, with the note "neither has an encoder, so
-     * authored content cannot create one either way". Both halves are stale. The
-     * encoders exist (`RSCache_Dat2ConfigDbTableEncode`, held to byte-identity
-     * against every record in the cache; `CP_TYPE_NO_ENCODER` is not set on either
-     * type), and a cache encoder was never what a server table needed anyway —
-     * `torirs_server_db.c` parses the server's own `.dbtable`/`.dbrow` text and never goes
-     * near the cache, which is how `coord_pair_table` (259) and `combat_style_table`
-     * (260) came to exist. `ss_allocate.py` had both in DEFAULT_SERVER_NAMESPACES the
-     * whole time, so the allocation worked and the two authorities disagreed in
-     * silence — docs/CONTENT_ARCHITECTURE.md §8.2(c), the third occurrence.
+     * The server's own `.dbtable`/`.dbrow` text is parsed by `torirs_server_db.c`
+     * and never goes near the cache: `coord_pair_table` (259) and
+     * `combat_style_table` (260) exist only there. (docs/CONTENT_ARCHITECTURE.md
+     * §8.2(c): an allocator and this register once disagreed about these two
+     * tables in silence.)
      */
     { "dbrow",                 CONTENT_NAMES_CACHE,    0,   9,  -1 },
     { "dbtable",               CONTENT_NAMES_CACHE,    0,  10,  -1 },
@@ -119,16 +114,12 @@ static const struct ContentNamespace k_defaults[] = {
      * Three record types state a category and nothing names them: obj at config
      * opcode 94, npc at 18, loc at 61.
      *
-     * The base was 0 — "do not allocate" — until 2026-08-02, and this is the one
-     * namespace where both authorities coexist: an id below 8192 is the cache's
-     * and the crawl READS it, an id at or above is one this tree allocated
-     * because no cache record states the concept. Doors forced it: the reference
-     * binds `[oploc1,_door_closed]` and **none of this cache's 776 door records
-     * carries a category at all**, so there was nothing to read.
-     *
-     * 8192 is above every category id the three types state here — npc 2504,
-     * obj 2506, loc 2474, measured. `content.ini`'s own block carries the
-     * argument; this is the number, in the same table as every other base.
+     * Both authorities coexist in this namespace: an id the configs state is the
+     * cache's and is READ from them, and this tree names its own where no cache
+     * record states the concept. Doors forced it: the reference binds
+     * `[oploc1,_door_closed]` and **none of this cache's 776 door records carries
+     * a category at all**, so there was nothing to read. (The cache's own ids,
+     * measured, stay below 8192: npc 2504, obj 2506, loc 2474.)
      */
     { "category",              CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
     /* ---- ours to number --------------------------------------------- */
@@ -142,43 +133,18 @@ static const struct ContentNamespace k_defaults[] = {
     { "stat",                  CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
     /* ---- the four that answer to `%name` ---------------------------- */
     /*
-     * 5705, and this read 8000 — the third of the "already allocated" exceptions
-     * the header describes beside `param`'s 2634, and the one where the round
-     * number was not merely cosmetic but out of bounds.
-     *
-     * Two independent facts fix it at `TORIRSSERVER_VARP_CACHE_MAX`:
-     *
-     *   - nineteen server varps already sit at 5705..5723 (`%com_*`, the combat
-     *     stat block `[proc,player_combat_stat]` computes, plus `%damagestyle`,
-     *     `%prayer_drain_*`, `%newplayer_seeded`). They were allocated off the
-     *     high-water mark, which is what docs/CONTENT_ARCHITECTURE.md §8.5 records
-     *     as the correct result. A floor of 8000 says those nineteen are not ours.
-     *   - `TORIRSSERVER_VARP_COUNT` is `TORIRSSERVER_VARP_CACHE_MAX + 512` = 6217, so a varp
-     *     allocated *at* 8000 is past the end of `ToriRSServerPlayer.varps` and
-     *     `ToriRSServer_WorldSetVarp`'s bounds check drops the write and returns —
-     *     §8.3's named failure mode, silently, on the first server varp allocated
-     *     after the floor started being honoured.
-     *
-     * It was never honoured before: `tools/ss_allocate.py`'s `declared_base()` read
-     * only `content.ini`, which states no `base =` key for anything, so every floor
-     * in this table was advisory and the high-water mark did all the work. Making
-     * the allocator read this table is what turned an inert number into a live one,
-     * and this row is what that surfaced.
-     *
-     * 5725, not 5705, and the twenty ids between are the reason. A varp namespace
-     * is not bounded by the varp group: the cache's *varbits* name varp ids too,
-     * and this cache carries varbits based as high as 5724 while its varp group
-     * stops at 5704. Records the group has no file for are still spoken for.
-     *
-     * So `%com_attackanim`..`%mock_mapzone_log` were handed 5705..5724 — every one
-     * of them on top of somebody's packed bits, in a region cachepack's varp dump
-     * (`scripts/_unpack/<rev>/all.varp`) cannot show because it is the varp group alone. Both directions
-     * corrupt: `~player_combat_stat` writing a whole 32-bit stat destroys fifteen
-     * varbits under `%com_slashattack`, and their owner writes the stat back. It
-     * surfaced as the whole-varp complaints out of `torirs_server_world.c`, which read
-     * as content writing the wrong thing when content was writing the wrong *id*.
-     * The twenty moved to 6280..6299; `validate_id_bases` now takes the varbit
-     * basevars into account so a cache that reaches further says so at boot.
+     * A varp namespace is not bounded by the varp group: the cache's *varbits*
+     * name varp ids too, and this cache has carried varbits based as high as 5724
+     * while its varp group stopped at 5704. Records the group has no file for are
+     * still spoken for. Server varps once allocated at 5705..5724 sat on top of
+     * those packed bits, in a region cachepack's varp dump cannot show because it
+     * is the varp group alone. Both directions corrupt: `~player_combat_stat`
+     * writing a whole 32-bit stat destroys fifteen varbits under
+     * `%com_slashattack`, and their owner writes the stat back. It surfaced as
+     * the whole-varp complaints out of `torirs_server_world.c`, which read as
+     * content writing the wrong thing when content was writing the wrong *id*.
+     * `torirs_server_varbit.c` says at boot when a cache's varbits reach past
+     * TORIRSSERVER_VARP_CACHE_MAX.
      */
     { "varp",                  CONTENT_NAMES_CACHE,    1,   3,  -1 },
     { "varbit",                CONTENT_NAMES_CACHE,    1,   4,  -1 },
@@ -511,7 +477,7 @@ ContentRegister_Load(
         /* `ids` was here. It is accepted and ignored: the key still appears in
          * content.ini and an unknown key is silently skipped by the loop below,
          * so those lines are inert rather than an error until they are deleted.
-         * See docs/PACK_ENTITY_SPLIT_PLAN.md §5 for why the axis went. */
+         * See docs/archive/2026-08/PACK_ENTITY_SPLIT_PLAN.md §5 for why the axis went. */
         if( strcmp(element._keyval.name, "names") == 0 )
             current->names = parse_names(element._keyval.value, current->names);
         else if( strcmp(element._keyval.name, "vardomain") == 0 )
@@ -523,7 +489,7 @@ ContentRegister_Load(
         else if( strcmp(element._keyval.name, "gameval") == 0 )
             current->gameval_archive =
                 strcmp(element._keyval.value, "none") == 0 ? -1 : atoi(element._keyval.value);
-        /* `base` was the floor tools/ss_allocate.py numbered a namespace from.
+        /* `base` was a floor the removed tools/ss_allocate.py numbered from.
          * Ids of ours come from each world's id table now (pack/<world>/<ns>.pack:
          * a pinned line is a client id, a bare name is numbered from 0x01000000
          * in line order), so a tree that still states a floor is stale: the

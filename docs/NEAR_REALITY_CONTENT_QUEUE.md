@@ -20,7 +20,7 @@ Companion documents — read them, do not restate them:
 - [`PORTING_GUIDE.md`](PORTING_GUIDE.md) §4 (slice workflow), §4.3 (definition of
   done), §4.3a (boss triggers), §7 (guardrails).
 - [`CONTENT_ARCHITECTURE.md`](CONTENT_ARCHITECTURE.md) (which pack owns what).
-- [`minigames/cox/COX_NEARREALITY_PORT_PLAN.md`](minigames/cox/COX_NEARREALITY_PORT_PLAN.md)
+- [`minigames/cox/COX_NEARREALITY_PORT_PLAN.md`](archive/2026-08/minigames/cox/COX_NEARREALITY_PORT_PLAN.md)
   §0 — the precedence ladder and the four standing traps. **They apply verbatim
   to every slice in this document.** They are reproduced in §0.2 below because
   this queue will be picked up cold.
@@ -302,7 +302,7 @@ Status: `pending` | `in_progress` | `done` | `blocked` | `deferred`.
 
 | # | Slice | NR | Ours | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| C1 | **Chambers of Xeric — completion** | 24346 | 6498 | in progress elsewhere | already has [`COX_NEARREALITY_PORT_PLAN.md`](minigames/cox/COX_NEARREALITY_PORT_PLAN.md); this queue defers to it and tracks it here |
+| C1 | **Chambers of Xeric — completion** | 24346 | 6498 | in progress elsewhere | already has [`COX_NEARREALITY_PORT_PLAN.md`](archive/2026-08/minigames/cox/COX_NEARREALITY_PORT_PLAN.md); this queue defers to it and tracks it here |
 | C2 | **Tombs of Amascut — completion** | 18484 | 8846 | **done** | All eight rooms, the Wardens, invocations, paths, points, rewards and CAs are in, with 54 runtime checks. The one NR feature it lacked — the retrieval chest — turned out to be shared with a dozen other bosses and became C20. |
 | C3 | **Gauntlet — parity sweep** | 5976 | 4413 | **done** | Swept NR's 68 classes against our triggers: every resource node, recipe, potion, demi-boss and Hunllef mechanic was already bound. The one genuine gap was `GauntletStatistics` — the scoreboard's world-shared half — now in `%vars`. |
 | C4 | **Pest Control — completion** | 2956 | 1786 | **done** | The activity bar replaces the pre-2007 damage threshold; barricade/gate repair, the wiki reward table, the 4000 cap and elite void all landed. |

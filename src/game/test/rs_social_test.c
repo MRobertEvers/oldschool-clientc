@@ -124,7 +124,7 @@ test_store(void)
 
     /* The panel is handed the name as it was given, not title-cased: the
      * rev-239 client shows a Username unchanged (deob class7.method35), so a
-     * wire "iGud PK" is "iGud PK", never "IGud PK". This used to pin "Bob". */
+     * wire "iGud PK" is "iGud PK", never "IGud PK". */
     RS_Social_FriendName(&social, 0, name, (int)sizeof(name));
     CHECK(strcmp(name, "bob") == 0, "the panel is handed the name as stored, got \"%s\"", name);
     RS_Social_AddFriend(&social, "iGud PK", 1);
@@ -147,9 +147,9 @@ test_store(void)
     CHECK(RS_Social_DelFriend(&social, "nobody") == 0, "deleting a stranger changes nothing");
 
     /* J4: the ignore count is -1 until the friend server has loaded (deob
-     * 3621: method1217, status 2, or -1). This test used to pin "never
-     * negative", which is what let script 681 add an ignore and script 129
-     * draw an empty list before the server had answered. */
+     * 3621: method1217, status 2, or -1). Not "never negative": that lets
+     * script 681 add an ignore and script 129 draw an empty list before the
+     * server had answered. */
     social.server_status = RS_SOCIAL_SERVER_LOADING;
     CHECK(RS_Social_IgnoreCount(&social) == -1, "the ignore count is -1 while loading, got %d",
         RS_Social_IgnoreCount(&social));
@@ -715,7 +715,7 @@ test_host_ops(void)
      * UPDATE_FRIENDLIST / UPDATE_IGNORELIST does (index 236 [24673]: the add,
      * the answer at [24675]). A script that reads the list straight after
      * asking sees it unchanged. Deletes are local and sent (method1233,
-     * method1171). This block used to pin a local add.
+     * method1171).
      */
     {
         struct RS_CS2SocialSend send;

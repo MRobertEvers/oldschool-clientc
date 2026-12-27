@@ -1,6 +1,6 @@
 # The solo Vanguards solver: plan
 
-File to come: `script/plugins/quest_driver/cox2_vanguards.lua`, a `QD.T2` room
+File: `script/plugins/quest_driver/cox2_vanguards.lua`, a `QD.T2` room
 (`cox_vanguards`) on the v2 stack, like `cox2_olm.lua`; test
 `test/raids/cox_vanguards.lua`, entered with `::coxtest 11 <n>` (the player
 stands past the previous room's exit Passage and walks in). Mechanics and every

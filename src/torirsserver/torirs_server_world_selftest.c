@@ -1967,8 +1967,8 @@ selftest_replay_obj_adds(
 /*
  * docs/SAILING_PLAN.md S2.1.
  *
- * Transcribed from the committed client decoder
- * (`src/net/rev/osrs239/osrs239_parse.c`), deliberately NOT from the encoder
+ * Transcribed from the client's decoder (now
+ * `3rd/rsprot/streams/worldentity_info.c`), deliberately NOT from the encoder
  * beside it: a test written off the encoder's own source restates the encoder
  * and passes on any layout at all, including the one the client cannot read.
  * Every alt transform here is the reader that inverts the writer the encoder
@@ -16300,7 +16300,7 @@ ToriRSServer_WorldSelftest(void)
         int old_varp1681_expected;
 
         /* The generated table carries the musicmulti VARP id the variable maps
-         * to (tools/gen_music_regions.py), so variable 18 reads as 1681. */
+         * to, so variable 18 reads as 1681. */
         SELFTEST_CHECK(track != NULL && track->song == 556 && track->varp == 1681 && track->bit == 8,
                        "region 14642 should be song 556 with unlock varp 1681 (variable 18) bit 8");
         SELFTEST_CHECK(ToriRSServer_MusicVariableVarp(1) == 20 &&
@@ -19756,7 +19756,7 @@ ToriRSServer_WorldSelftest(void)
          * [proc,interact_npc_claim] run before the op, whose answer C read --
          * and released any claim that parked, so a clue's dialogue never
          * showed. Now [opnpc1,hans] opens with `~trail_npc_claim`, written into
-         * every target's handler by tools/trail_claim_gates.py, the way
+         * every target's handler, the way
          * LostCity's content does it.
          *
          * Three halves, each able to go red alone: Hans's own body does not run
@@ -23802,8 +23802,8 @@ ToriRSServer_WorldSelftest(void)
              * `sheep_table` and its four rows are the first records ported into
              * the five namespaces whose ids are *ours*, and what is worth pinning
              * is the whole allocation chain rather than any one number:
-             * `tools/ss_allocate.py` gave the table an id off layer 0's
-             * high-water mark, `pack/osrs243/dbtable.pack` records it,
+             * `pack/osrs243/dbtable.pack` names the table with no id, the
+             * build numbers it (tools/name_ids.py states the rule),
              * `torirs_server_db.c` looks it up by that id, and the row's `npc` and
              * `namedobj` columns hold ids it resolved through the *packs* — not
              * ids copied from the reference, where the same names are npc 1379
@@ -30970,7 +30970,8 @@ ToriRSServer_WorldSelftest(void)
      * The other two are `op2=Top-floor` / `op2=Bottom-floor`, the option that
      * skips the landing entirely. Nothing in the reference names it (LostCity's
      * `loc_1738`/`loc_1740` carry one climb verb each — the op is later than
-     * 2004), `tools/ladder_import.py` reads a direction out of a verb and put
+     * 2004), `tools/ladder_import.py` (since retired) read a
+     * direction out of a verb and put
      * these records in `climb_up`/`climb_down` on the strength of op1, and the
      * category binds ops 1-2 to the same ±1 — so "Top-floor" moved the player
      * one floor, to the landing they had just asked to skip.
@@ -35581,8 +35582,9 @@ ToriRSServer_WorldSelftest(void)
          * The first reconstructs the RAID LEVEL CEILING out of the generated
          * table -- one invocation from each of the four exclusive categories
          * plus every non-exclusive toggle -- and requires it to be 600. That
-         * table is not authored: `tools/gen_toa_invocations.py` reads the
-         * cache's own structs for it, and the whole difficulty system hangs off
+         * table is not authored: it was generated from the cache's own structs
+         * (by the since-retired tools/gen_toa_invocations.py),
+         * and the whole difficulty system hangs off
          * param 1159 meaning what this tree thinks it means. If a later cache
          * moves those params, every raid silently becomes the wrong difficulty
          * and this is the only thing that would say so.
@@ -35783,7 +35785,7 @@ ToriRSServer_WorldSelftest(void)
          *
          * This is the stanza that would have caught what shipped: the Maiden
          * room contained TWO Maidens and a 2x5 grid of Verzik's blood nylocas,
-         * because `tools/gen_spawns.py` had imported the external dump's rows
+         * because the since-retired `tools/gen_spawns.py` had imported the external dump's rows
          * for those squares and `map_instance_from_square` copies a square's
          * spawns into the instance. Every other ToB check reads tables, and a
          * table cannot see the map underneath the room.
@@ -37620,7 +37622,7 @@ ToriRSServer_WorldSelftest(void)
          * Expected periods are written here as literals rather than read from
          * `tob.constant`, deliberately. A test that reads the same constant the
          * implementation reads cannot fail: it would agree with any value. These
-         * numbers come from the recordings (docs/.../THEATRE_OF_BLOOD_PLAN.md
+         * numbers come from the recordings (docs/minigames/theater_of_blood/THEATRE_OF_BLOOD_PLAN.md
          * §23) and are the independent half of the comparison.
          */
         {
@@ -39140,16 +39142,11 @@ ToriRSServer_WorldSelftest(void)
          * dialogue parks the script on `p_pausebutton` until somebody clicks
          * continue and this harness has nobody to do that.
          *
-         * This used to be KNOWN FAILING for a scene reason - the build
-         * standing when the search ran carried 1331 locs and had lost the
-         * corridor half of the square, so `loc_find` could not see a skeleton
-         * that `record_loc_at` demonstrably recorded at (6435,109) level 1.
-         * The map-instance generation tracking fixed that: the window is
-         * rebuilt when the reservation under it changes, both builds carry the
-         * full 1664, and the skeleton answers on plane 1. What the FAIL then
-         * unmasked was `::toaloot` two sections up leaving all 28 inventory
-         * slots full, so the take died on "You don't have enough inventory
-         * space" - which is why that fixture now hands its loot back.
+         * The search needs the room's whole map square in the built scene (the
+         * window is rebuilt when the reservation under it changes, or `loc_find`
+         * cannot see the skeleton at (6435,109) level 1) and a free inventory
+         * slot: the take dies on "You don't have enough inventory space", which
+         * is why `::toaloot` two sections up hands its loot back.
          */
         {
             const int k_dawnbringer = 22516;
@@ -39202,8 +39199,7 @@ ToriRSServer_WorldSelftest(void)
          *
          * Run on SOTETSEG. He attacks every 5 ticks, reliably, from a fixed
          * tile, with no phase changes in the window - which makes him the
-         * cleanest possible instrument for a two-run comparison. (The Maiden
-         * would be the obvious choice and is the one that does not yet attack.)
+         * cleanest possible instrument for a two-run comparison.
          *
          * Two runs, one variable: the player leaves the boss's reach either the
          * tick BEFORE the attack resolves or the tick after. Everything else -
@@ -45696,7 +45692,7 @@ ToriRSServer_WorldSelftest(void)
          * Everything here is named, never numbered: the varps come out of the
          * symbol table and the interfaces out of the pack, so this test says
          * nothing about *which* ids the tree happened to allocate — which is
-         * the point, since two of them are allocated by tools/ss_allocate.py
+         * the point, since two of them are numbered by the build
          * and will move the moment the tree grows another varp.
          */
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());

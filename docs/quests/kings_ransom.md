@@ -14,7 +14,7 @@ does not exist as playable content.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies Gates A-D to native state ownership, the Sinclair investigation,
 Anna's trial, the Camelot ambush, prison escape, Keep Le Faye, Cromperty,
 Black Knights' Fortress, Arthur's rescue, completion settlement, Knight Waves,

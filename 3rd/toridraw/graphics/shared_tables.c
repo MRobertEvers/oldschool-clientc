@@ -188,10 +188,6 @@ pix3d_init_palette(
             int intG = (int)(g * 256.0);
             int intB = (int)(b * 256.0);
 
-            // int intR = 16 + (int)(r * 219.0 + 0.5);
-            // int intG = 16 + (int)(g * 219.0 + 0.5);
-            // int intB = 16 + (int)(b * 219.0 + 0.5);
-
             int rgb = (intR << 16) + (intG << 8) + intB;
             int rgbAdjusted = pix3d_set_gamma(rgb, random_brightness);
             /* The one HSL -> framebuffer conversion in the library. Every

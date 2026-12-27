@@ -23,7 +23,7 @@ Usage
     python3 tools/quest_gate/queue.py summary [--file PATH]
 
 Claims across machines go through tools/quest_gate/claim.py (fetch, claim,
-commit, push, retry on a rejected push); see docs/QUEST_ORCHESTRATOR.md.
+commit, push, retry on a rejected push); see docs/archive/2026-10/QUEST_ORCHESTRATOR.md.
 
 `--file` defaults to test/quests/QUEUE.tsv; pass a copy's path (`--file
 /tmp/queue_copy.tsv`) to exercise this tool without touching the real queue.
@@ -60,7 +60,7 @@ its reason.
 `summary`: counts per tier x status, todo/green/blocked/content_bug/claimed
 columns first (in that fixed order) then any other status seen appended,
 plus row and column totals; then one line per claimed row with its owner and
-the claim's age, marked STALE past 24 hours (docs/QUEST_ORCHESTRATOR.md:
+the claim's age, marked STALE past 24 hours (docs/archive/2026-10/QUEST_ORCHESTRATOR.md:
 a stale claim with no commits from its batch may be released by anyone).
 """
 
@@ -361,7 +361,7 @@ def cmd_summary(args: argparse.Namespace) -> int:
         for row in claimed:
             age = claim_age_hours(row)
             age_text = "age ?" if age is None else "%.1f h" % age
-            stale = "  STALE (> %d h: releasable by anyone, docs/QUEST_ORCHESTRATOR.md)" % STALE_CLAIM_HOURS \
+            stale = "  STALE (> %d h: releasable by anyone, docs/archive/2026-10/QUEST_ORCHESTRATOR.md)" % STALE_CLAIM_HOURS \
                 if age is not None and age > STALE_CLAIM_HOURS else ""
             print("  %-22s tier %-3s %-28s %s  %s%s" % (
                 row.get("test_id"), row.get("tier"), row.get("owner"), row.get("claimed_at"), age_text, stale))

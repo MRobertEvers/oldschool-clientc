@@ -3976,7 +3976,7 @@ td_scene_element_apply_animation(
         /* TORIRS_ANIM_DEBUG: one line per (element, frame) with the resulting
          * bounds cylinder, to catch a keyframe whose decoded transforms blow
          * the model's geometry out to a radius the camera/culling can't
-         * handle. See docs/rs2012_qbd_wakeup. */
+         * handle. See docs/archive/2026-08/rs2012_qbd_wakeup. */
         if( anim_debug && model->has_bounds_cylinder )
             fprintf(
                 stderr,

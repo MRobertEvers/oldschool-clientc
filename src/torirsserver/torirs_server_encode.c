@@ -1693,8 +1693,8 @@ wev_tracked_index(
 /*
  * WORLDENTITY_INFO_V7 (op 122), plus the deck rebuilds any spawn in it owes.
  *
- * Written as the exact inverse of the committed client decoder
- * (src/net/rev/osrs239/osrs239_parse.c) — the only statement of this layout
+ * Written as the exact inverse of the client's decoder
+ * (3rd/rsprot/streams/worldentity_info.c) — the only statement of this layout
  * that exists on both ends, since RSProt's generator excludes the info family.
  *
  * The records are POSITIONAL: record `i` addresses entry `i` of the client's
@@ -9750,9 +9750,9 @@ npc_info_encode(struct ToriRSServerPlayer* player)
         if( kept_count >= TORIRSSERVER_TRACKED_NPC_MAX )
             break;
 
-        /* Slot and type at the revision's own widths — 14 and 14 here; this
-         * comment used to say "11-bit type" while the line below wrote
-         * TORIRSSERVER_NPC_TYPE_BITS. Then 5-bit signed deltas from the local
+        /* Slot and type at the revision's own widths — 14 and 14 here
+         * (TORIRSSERVER_NPC_TYPE_BITS for the type). Then 5-bit signed deltas from
+         * the local
          * player and 1-bit "extended info follows". No jump bit — unlike the
          * player stream's new-entity record. */
         {

@@ -4,8 +4,10 @@
 /**
  * The two measurements that decide how narrow the canvas may get.
  *
- * Both are full passes over the component array, asked once a frame, and both
- * read nothing but the tree -- which is why they are here rather than on App.
+ * Both are full passes over the component array and both read nothing but the
+ * tree -- which is why they are here rather than on App. The client asks the
+ * strip once a frame; nothing in it asks the core since the plugin frames were
+ * removed (f41111f0cc).
  *
  * They answer different halves of the same question. The STRIP is furniture
  * carved out of the canvas edge: the resizable toplevels lay their children

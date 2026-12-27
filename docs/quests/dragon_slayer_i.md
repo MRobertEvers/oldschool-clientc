@@ -12,7 +12,7 @@ and several advertised unlocks are absent.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies Gates A–D to discovery, native persistence, every preparation
 branch, item ownership and recovery, the Lady Lumbridge, both Crandor routes,
 Elvarg, completion, rewards, shared NPCs, downstream consumers, migration,

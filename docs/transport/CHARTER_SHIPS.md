@@ -30,7 +30,7 @@
 > `charter`/`trader_stan` under `CT/scripts/` returns nothing.
 >
 > Wiki revisions should be pinned through the OSRS Wiki API before this doc is treated
-> as final, per `docs/quests/desert_treasure_i.md:27`.
+> as final, per `docs/archive/2026-08/quests/desert_treasure_i.md:27`.
 
 ---
 

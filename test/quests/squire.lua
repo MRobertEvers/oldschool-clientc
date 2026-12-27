@@ -15,7 +15,7 @@
 -- ::give's (Quest Helper's own getItemRequirements() -- a tool and two
 -- brought-along items, never the quest's own deliverable).
 --
--- Door rule (docs/QUEST_ORCHESTRATOR.md, owner 2026-10-03/05): every goto
+-- Door rule (docs/QUEST_AUTHORING.md, owner 2026-10-03/05): every goto
 -- departs from and lands on an open, walkable tile OUTSIDE; every door,
 -- ladder, stair and trapdoor between the player and a target is clicked,
 -- going in and coming out. The places, from the map squares (m46_52.jl2,

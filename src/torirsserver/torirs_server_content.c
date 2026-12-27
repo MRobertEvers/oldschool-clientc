@@ -184,7 +184,8 @@ ToriRSServer_ContentSectionHeader(char* line)
 /* ------------------------------------------------------------------ */
 
 /*
- * One file per namespace: `pack/<rev>/<ns>.pack`, `id=name` per line.
+ * One file per namespace: `pack/<rev>/<ns>.pack`, one `id=name` per line, or a
+ * bare `name` for a server-only record the build numbers.
  *
  * There used to be two — `pack/` for what the cache's gameval table said and
  * `names/` for what a human wrote — and the reason was never that a namespace has

@@ -1,18 +1,12 @@
 /*
  * The engine's published flag list, as a Porcelain page.
  *
- * What this plugin did by hand and no longer does: it declared its rows in
- * on_ui_build, and then kept them true from on_ui_action with a set_options
- * call that it had to follow with `if refused, invalidate the whole page`.
- * That refusal was not rare -- an INT flag whose stored value is not one of
- * the published choices carries a synthetic extra option, and picking away
- * from it REMOVES that option, so the common edit changed the option COUNT
- * and the host answered INVALID. One dropdown edit rebuilt the page.
- *
- * Under Porcelain there is one description and no publish path at all: the
- * stored value is an input, the reconciler diffs the rows it produces, and a
- * changed option list -- count included, now that host fix H3 has landed --
- * is one setter on the row that changed.
+ * There is one description and no publish path: the stored value is an input,
+ * the reconciler diffs the rows it produces, and a changed option list --
+ * count included (host fix H3) -- is one setter on the row that changed. The
+ * count changes on a common edit: an INT flag whose stored value is not one of
+ * the published choices carries a synthetic extra option, and picking away from
+ * it removes that option.
  */
 
 #include "plugin/porcelain/torirs_porcelain.h"

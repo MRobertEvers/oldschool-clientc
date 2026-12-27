@@ -21,8 +21,8 @@ struct TRSPK_Allocator
     void* (*realloc_fn)(void* ptr, size_t size, void* user);
     void (*free_fn)(void* ptr, void* user);
     void* user;
-    /* PAGES: the fixed-size blocks big storage is made of (TRSPK_PAGE_BYTES of
-     * a vertex format, TRSPK_TRI_PAGE_BYTES; core/trspk_vbo.h). A host whose
+    /* PAGES: the fixed-size blocks big storage is made of (TRSPK_PAGE_VERTICES
+     * of a vertex format, core/trspk_vbo.h; TRSPK_TRI_PAGE_BYTES). A host whose
      * heap cannot give memory back keeps the pages it is given back and hands
      * them out again: one page of a size fits wherever another did, so a build
      * of any size reuses the last build's memory exactly. Optional: NULL takes

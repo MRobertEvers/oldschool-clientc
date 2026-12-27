@@ -7,7 +7,7 @@
 > sides. Use `::~crystal_set` (and generally `::~name`) for server commands
 > against the pristine cache.
 
-> Written 2026-08-04. Companion to [`MULTI_GENERATIONAL_PARITY.md`](MULTI_GENERATIONAL_PARITY.md),
+> Written 2026-08-04. Companion to [`MULTI_GENERATIONAL_PARITY.md`](archive/2026-07/MULTI_GENERATIONAL_PARITY.md),
 > which owns the net-stack seams. This doc owns one question: **what does it
 > take for an unmodified OldSchool client to talk to this server**, and how far
 > along that is.
@@ -35,6 +35,10 @@ design — it does not yet replace or feed `torirs_server_wire.c` /
 as they exist today.
 
 ## 0. The one-paragraph state
+
+*(Dated record of 2026-08-04. Since then the server speaks the 239-and-later wire,
+and `3rd/rsprot` generates packet codecs and tables from `3rd/rsprot/spec/`: see
+`3rd/rsprot/README.md` for the present state.)*
 
 The revision-239 wire tables, the framing change they need, the login block and
 the JS5 (cache download) service are implemented and measured. A real RuneLite

@@ -414,8 +414,8 @@ w239_rebuild_region(
 /*
  * REBUILD_WORLDENTITY_V4 (op 109) and WORLDENTITY_INFO_V7 (op 122).
  *
- * These are the exact inverses of the committed client decoders
- * (src/net/rev/osrs239/osrs239_parse.c) rather than transcriptions of an
+ * These are the exact inverses of the client's decoders (3rd/rsprot,
+ * adapted in src/net/proto/proto_adapt.c) rather than transcriptions of an
  * RSProt encoder: RSProt's generator excludes the whole info family, so the
  * decoder is the only statement of the layout that exists on both ends.
  *

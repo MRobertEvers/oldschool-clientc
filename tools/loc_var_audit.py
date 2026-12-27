@@ -68,8 +68,9 @@ BINDING_RE = re.compile(
 # A RuneScript variable reference. `%name` is the whole syntax for both varps
 # and varbits — which of the two it resolves to is the compiler's business, and
 # for this audit's purpose (does anything touch it at all) the distinction does
-# not matter, because a name is either a varp or a varbit, never both:
-# validate_name_layers() refuses to start a tree where one is.
+# not matter, because a name is either a varp or a varbit, never both: the
+# content loader (validate_symbols, torirs_server_content.c) refuses a tree
+# where one is.
 VAR_RE = re.compile(r"%([a-zA-Z0-9_]+)")
 VAR_WRITE_RE = re.compile(r"%([a-zA-Z0-9_]+)\s*=(?!=)")
 # `varbit_1234` / `varp_1234` is what cachepack writes when the cache's gameval

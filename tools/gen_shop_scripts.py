@@ -18,10 +18,11 @@ A shop generates only when every one of these holds; anything else is
 skipped and counted in the report, never silently dropped or guessed:
 
   * not a duplicate of another catalogued table (`duplicate_of` empty)
-  * not a multi-table page's 2nd+/3rd+ section (`__N` in the shop key) —
-    those are conditional/account-mode sub-stocks (skillcape tiers, GIM
-    variants) whose inv binding needs the `section` field wired into
-    gen_shop_inv_map.py first; tracked, not yet done (docs/SHOPS_PLAN.md §7)
+  * an inv binding marked verified. A multi-table page's 2nd+/3rd+ section
+    (`__N` in the shop key: conditional/account-mode sub-stocks such as
+    skillcape tiers and GIM variants) has one only where
+    gen_shop_inv_map.py's skillcape-naming derivation matched it
+    (docs/SHOPS_PLAN.md §8)
   * all three price multipliers present (a coin shop, not a token shop)
   * every stock line resolved with no review flag
   * at least one owner npc gameval is spawned in this world, unless the shop

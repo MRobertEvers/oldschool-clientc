@@ -2,7 +2,7 @@
  * The compiler, end to end: .rs2 source -> bytecode -> reader -> VM.
  *
  * Every case writes real RuneScript to a temporary file, compiles it, loads the
- * result through the same container the mock server uses, and *runs* it. That
+ * result through the same container the server uses, and *runs* it. That
  * closes the loop — a compiler bug that produced structurally valid but
  * semantically wrong bytecode would pass a "does it compile" test and fail
  * here, which is the only failure mode worth worrying about.

@@ -46,11 +46,11 @@ Fixtures live in `test/quests/fixtures/*.ini` and are server saves.
 
 ## `QUEUE.tsv` -- which quest is whose
 
-`test/quests/QUEUE.tsv` is the work queue: 188 rows, one per test, tab
+`test/quests/QUEUE.tsv` is the work queue: one row per test, tab
 separated, with a header line. Columns, in order:
 
 `quest_dir` `test_id` `helper_dir` `helper_file` `tier` `status` `owner`
-`last_failure`
+`last_failure` `claimed_at` `claim_prev`
 
 - `quest_dir` is the OSRS-Content content directory (`quest_cook`);
   `test_id` is the file stem this row produces -- `test/quests/<test_id>.lua`
@@ -63,9 +63,10 @@ separated, with a header line. Columns, in order:
   which all share `recipefordisaster/` -- `quest_recipefordisaster`'s single
   row is replaced in place by `rfd_intro` plus its nine kitchen subquests.
 - `tier` is the difficulty tier from `quest_inventory.tsv` (5 = unknown).
-- `status` is one of `todo green blocked content_bug`, plus the
-  `claimed/<owner>` a `queue.py next --claim` writes, which is a hold and
-  not a verdict. `owner`/`last_failure` are free text.
+- `status` is one of `todo green blocked content_bug claimed`. `claimed` (with
+  `owner` set) is a hold and not a verdict; `claimed_at` and `claim_prev` carry
+  the claim so a release restores the row (`tools/quest_gate/claim.py`,
+  `docs/archive/2026-10/QUEST_ORCHESTRATOR.md`). `owner`/`last_failure` are free text.
 
 Read and write it with `tools/quest_gate/queue.py` (`next --tier N [--claim
 OWNER]`, `set <test_id> --status ...`, `show`, `summary`) -- every write is
@@ -105,7 +106,7 @@ make -C src check-quest-verbs        # just the drift check, no client
   the run where it stands. `tools/quest_gate/conformance.py` attributes the
   error to the first verb with no row, records it as `ERROR` with the message,
   and re-runs with that verb skipped -- so an unrunnable verb costs its own row
-  and nobody else's, and all 97 verbs are always scored.
+  and nobody else's, and every verb is always scored.
 - Three rows are re-graded outside the coroutine, because Lua cannot check
   them: `note` (its probe must appear in the row it folds into), `finish`
   (the ledger's `SUMMARY exit=0` and the process exit code) and `blocked`

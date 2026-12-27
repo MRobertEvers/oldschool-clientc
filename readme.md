@@ -4,7 +4,7 @@ Rewrite of the osrs renderer.
 
 ## Building
 
-> **[BUILD_AND_RUN.md](BUILD_AND_RUN.md)** is the full cross-platform build and
+> **[BUILD_AND_RUN.md](docs/android/BUILD_AND_RUN.md)** is the full cross-platform build and
 > run guide — every platform, the servers, the content pipeline, RuneLite, and
 > every tool in this repository, with commands. The summary below is the short
 > version.
@@ -25,7 +25,7 @@ On Windows, use `./build_windows.ps1 -Opt` for the modern x86_64 artifact or
 `./build_winxp.ps1` for the XP-compatible i686 artifact. The two wrappers
 differ on purpose: `build_windows.ps1` builds its debug lane when `-Opt` is
 omitted, whereas the XP lane defaults to release, because it is the lane the
-numbers in `docs/xpbench` are measured on and an OPT=0 artifact is not
+numbers in `docs/archive/2026-08/xpbench` are measured on and an OPT=0 artifact is not
 comparable to them. Pass `-DebugBuild` for the XP debug lane.
 
 Both compiler toolchains are pinned in this repository; see [Repository Windows toolchains](tools/toolchain/README.md).
@@ -52,6 +52,10 @@ the [dedicated JS5 server](docs/JS5_SERVER.md), the
 [developer overlay and root UI layout](docs/debug_overlay.md), and
 [per-model depth testing](docs/toridraw_model_zbuffer.md) for models whose parts
 interpenetrate and cannot be resolved by face order alone.
+
+Finished plans, handoffs and replaced designs are in the
+[documentation archive](docs/archive/README.md), by the month each was written, with the
+date it stopped being current and what replaced it.
 
 ### Content pipeline
 
@@ -80,20 +84,20 @@ reference-table index—is what makes every other table reachable at all.
 
 ### Booting a packed cache
 
-[`manifests/manifest_osrs239_packed.ini`](manifests/manifest_osrs239_packed.ini) is
-`manifests/manifest_osrs239.ini` with `dir=cache.osrs239_packed`, so the client boots the
-cache built from content rather than the pristine dump:
+[`manifests/manifest_osrs243_packed.ini`](manifests/manifest_osrs243_packed.ini) states
+`dir=../cache.osrs243_packed`, so the client boots the cache built from content
+rather than the pristine dump:
 
 ```sh
-src/torirs --manifest manifests/manifest_osrs239_packed.ini --offline
+src/torirs --manifest manifests/manifest_osrs243_packed.ini --offline
 ```
 
 On Windows, build either repository-owned lane with the wrapper described
 above, then run its staged artifact:
 
 ```powershell
-.\dist\win64\torirs.exe --manifest .\manifests/manifest_osrs239_packed.ini
-.\dist\win32\torirs.exe --manifest .\manifests/manifest_osrs239_packed.ini
+.\dist\win64\torirs.exe --manifest .\manifests/manifest_osrs243_packed.ini
+.\dist\win32\torirs.exe --manifest .\manifests/manifest_osrs243_packed.ini
 ```
 
 Two things a from-scratch cache needs that a `--base` bake inherits for free,
@@ -110,14 +114,14 @@ complete:
 
 ```
 TORIRS_MAX_FRAMES=150 TORIRS_EXIT_BMP=frame.bmp TORIRS_WORLD_MAP=50,50 \
-    src/torirs --manifest manifests/manifest_osrs239_packed.ini --offline
+    src/torirs --manifest manifests/manifest_osrs243_packed.ini --offline
 ```
 
 ## Architecture — as of 2026-08-20
 
 The whole client is a computation over a cache and a socket. It owns **no
 device, no disk, and no file handle**: it produces *queues*, and exactly one
-piece of code — the executor in [`src/main.c`](src/main.c) — carries those
+piece of code — the executor in [`src/main/main_frame.c`](src/main/main_frame.c) — carries those
 queues to a platform. Everything below is a consequence of that one rule, and
 every host (SDL2 desktop, Win32/D3D9, WinXP, Android/iOS, a browser tab, a
 headless test) is a different answer to "who drains the queues".
@@ -135,7 +139,7 @@ headless test) is a different answer to "who drains the queues".
    App_Render                    │                        │                        ▲
           │                      │                        │                        │
  ┌────────▼──────────────────────▼────────────────────────▼────────────────────────┴──────────────┐
- │                        the executor — frame_loop_step() in src/main.c                          │
+ │                     the executor — MainFrame_Step() in src/main/main_frame.c                   │
  └────────┬──────────────────────┬────────────────────────┬────────────────────────┬──────────────┘
           │                      │                        │                        │
    ToriRS_Frame            PlatformAudio            PlatformX_IO             NetTransport
@@ -160,10 +164,10 @@ here because it is the reason record/replay works at all — see
 
 ### The executor: one frame, in order
 
-[`frame_loop_step()`](src/main.c) is the entire host. Native spins it; the
-browser hands it to `requestAnimationFrame`; the loop's state is at file scope
-because `emscripten_set_main_loop` unwinds the C stack and anything `main` held
-as a local would be gone by the first tick.
+[`MainFrame_Step()`](src/main/main_frame.c) is the entire host. Native spins it;
+the browser hands it to `requestAnimationFrame`; the loop's state is a heap block
+(`struct MainHost`) because `emscripten_set_main_loop` unwinds the C stack and
+anything `main` held as a local would be gone by the first tick.
 
 The order inside one iteration is a contract, not a style choice:
 
@@ -281,9 +285,10 @@ as zones for the GPU renderers (`ZONE_BEGIN/END/DROP`, `BATCH3D_MODEL_ADD`,
 
 | backend | file | notes |
 |---|---|---|
-| Soft3D | `platform_sdl2_renderer_soft3d.c` | reference rasterizer; `App_Render` writes ARGB pixels, then `PlatformWindow_Present` |
+| Soft3D | `platform_renderer_soft3d.c` | reference rasterizer; `App_Render` writes ARGB pixels, then `PlatformWindow_Present` |
 | Desktop GL3 | `platform_sdl2_renderer_gl3.c` (+`gl3zb`) | `--opengl3` |
-| WebGL1 | `platform_sdl2_renderer_webgl1.c` (+`webgl1zb`) | same source family as GL3 under `TORIRS_GL_ES2`; needs the 16-bit index splitter |
+| WebGL1 | `platform_web_renderer_webgl1.c` (+`_zbuffer`) | the browser's OpenGL ES 2.0 renderer (core in `3rd/trspk/es2/`); `--webgl1` |
+| WebGL2 | `platform_web_renderer_webgl2.c` (+`_zbuffer`) | `--webgl2` |
 | D3D9 | `platform_win32_renderer_d3d9_*.c` | fixed-function, XP lane |
 | GDI | `platform_win32gdi.c` | blit-only fallback |
 
@@ -664,7 +669,7 @@ App_Init                                 Phase 1 task runtime + disk
         │
 App_OpenRootInterface(id)                async — enqueues the boot task and returns
         │
-while( frame_loop_step() ) …             App_IsBooting drives the boot bar until READY
+while( MainFrame_Step(host) ) …          App_IsBooting drives the boot bar until READY
 ```
 
 `App_BootWait` is the one place that steps **both** runners, because a task
@@ -697,7 +702,7 @@ drain — that is the deadlock `TASK_RUNNER_BLOCKED` exists to prevent.
 
 | layer | path |
 |---|---|
-| executor / frame loop | [`src/main.c`](src/main.c) |
+| executor / frame loop | [`src/main.c`](src/main.c) (entry), [`src/main/`](src/main/) |
 | client | [`src/app.c`](src/app.c), [`src/app.h`](src/app.h) |
 | async runtime | [`src/asyncio.h`](src/asyncio.h), [`src/task_runner.h`](src/task_runner.h) |
 | graphics queue | [`src/ui/uitree_emit.h`](src/ui/uitree_emit.h), [`src/render/`](src/render/), [`src/painters/`](src/painters/) |
@@ -715,7 +720,7 @@ Deeper guides: [WEB_SERVERS.md](docs/WEB_SERVERS.md),
 [JS5_SERVER.md](docs/JS5_SERVER.md),
 [WEB_CACHE_INDEXEDDB.md](docs/WEB_CACHE_INDEXEDDB.md),
 [platform_quirks.md](docs/platform_quirks.md),
-[ui_click_system.md](docs/ui_click_system.md).
+[ui_click_system.md](docs/archive/2026-06/ui_click_system.md).
 
 ## Display scaling (DPI)
 
@@ -1373,10 +1378,10 @@ same — *nothing happens* — and the cause can be at any of eight stages.
 |---|---|---|
 | 1 | Painter emits a terrain command per (tile, mesh level) | [painters_bucket.u.c](src/painters/painters_bucket.u.c) `bucket_emit_terrain` |
 | 2 | Frame resolves the command to a scene element and stamps `pick_terrain` + the tile coords | [torirs_frame.c](src/render/torirs_frame.c) `try_emit_world_draw_model` |
-| 3 | Renderer projects the mesh and hit-tests the cursor against it | [soft3d](src/platform/platform_sdl2_renderer_soft3d.c) / [gl3](src/platform/platform_sdl2_renderer_gl3.c) / [d3d9](src/platform/platform_win32_renderer_d3d9_core.c) → [toridraw_render.u.c](3rd/toridraw/toridraw_render.u.c) |
+| 3 | Renderer projects the mesh and hit-tests the cursor against it | [soft3d](src/platform/platform_renderer_soft3d.c) / [gl3](src/platform/platform_sdl2_renderer_gl3.c) / [d3d9](src/platform/platform_win32_renderer_d3d9_core.c) → [toridraw_render.u.c](3rd/toridraw/toridraw_render.u.c) |
 | 4 | Raw hits are classified into the pickset + hover tile | [torirs_pick.c](src/render/torirs_pick.c) `ToriRS_PickHitsClassify` |
 | 5 | Minimenu turns the pickset into rows; the terrain row becomes `Walk here` | [rs_minimenu_world.c](src/game/rs_minimenu_world.c) `RS_Minimenu_AddWorldRows` |
-| 6 | The default row runs → `MOVE_GAMECLICK` | [app.c](src/app.c) `app_try_move` |
+| 6 | The default row runs → `MOVE_GAMECLICK` | [app_world_click.c](src/app/app_world_click.c) `app_try_move` |
 | 7 | Server routes, queues waypoints, sends `SET_MAP_FLAG` | [torirs_server_world.c](src/torirsserver/torirs_server_world.c) `handle_move` → `ToriRSServer_WorldWalkTo` |
 | 8 | BFS + the unreachable fallback | [collision_map.c](src/world/map/collision_map.c) `collision_map_route_tiles` |
 
@@ -1610,7 +1615,7 @@ A UI container that clips its children (`RS_LAYER`, sidebar, chat, inv) restrict
 
 **This is deliberately different from the earlier torirs behavior**, which _compounded_ — it intersected every layer's box with the cumulative ancestor clip, cutting overflowing widgets (the visible symptom was a chat-dialogue chathead clipped even though the chatback is 479 wide). The rule is behaviour-preserving for the normal case (a child within its parent, `own ∩ surface == own ∩ parent`) and a layer's own box still bounds its children, so scroll viewports are unchanged; only genuine overflow now renders to the surface edge.
 
-The rule lives in **one** helper, `UITree_LayerChildClip` (`src/ui/uitree_scroll.c`), shared by all four tree walks — emit/render (`uitree_emit.c`), hit-test + menu-collect (`uitree_input.c`), hover (`uitree_hover.c`), and drag drop-target (`uitree.c`) — so drawn pixels, click areas, and hover areas agree by construction (implemented once, no drift). Full detail: [`src/ui/README.md` → Interface layer clipping](src/ui/README.md) and [docs/CLIENT_TS_PARITY.md §18](docs/CLIENT_TS_PARITY.md).
+The rule lives in **one** helper, `UITree_LayerChildClip` (`src/ui/uitree_scroll.c`), shared by all four tree walks — emit/render (`uitree_emit.c`), hit-test + menu-collect (`uitree_input.c`), hover (`uitree_hover.c`), and drag drop-target (`uitree.c`) — so drawn pixels, click areas, and hover areas agree by construction (implemented once, no drift). Full detail: [`src/ui/README.md` → Interface layer clipping](src/ui/README.md) and [docs/archive/2026-07/CLIENT_TS_PARITY.md §18](docs/archive/2026-07/CLIENT_TS_PARITY.md).
 
 ### Sequence from RuneLite
 
@@ -2173,8 +2178,8 @@ dat2 model task adapts a _copy_ — drop the field and everything silently
 un-scales again.
 
 Full write-ups: `3rd/rscache/EXCEPTIONS.md` B12 (scale) and B18 "The SD gate"
-(materials); `manifests/manifest_rs643.ini` carries the status and the debug tooling
-(`test_rs2_sweep <root> loc|model|spawns|materials`).
+(materials); the debug tooling is
+`test_rs2_sweep <root> loc|model|spawns|materials`.
 
 ## Server
 
@@ -2268,10 +2273,10 @@ lanes documented in
 Windows s4 performance (sorting triangle points before rendering) is slower with msvc. Faster with GCC. GCC is about the same on Linux.
 
 MSVC
-![msvc_release_s4_slower_than_deob](./res/perf/windows/win64_msvc_release_s4_slower.png.png)
+![msvc_release_s4_slower_than_deob](./res/perf/windows/win64_msvc_release_s4_slower.png)
 
 GCC with MingGW
-![mingw_release](./res/perf/windows/win64_mingw_s4_faster.png.png)
+![mingw_release](./res/perf/windows/win64_mingw_s4_faster.png)
 
 Thinkpad 14
 

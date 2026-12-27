@@ -1519,21 +1519,15 @@ main(void)
 
     /* ---- 258 / 263 / 264 / 266: the npc name rows ------------------------
      *
-     * Not tested here any more, because they are not drawn here any more.
+     * Not tested here: no builtin draws them. The cache draws them through the
+     * `_7200` family (game/rs_entity_overlay.h), and its clientscript 6698
+     * builds a text component in the row's own colour and font (495 normal /
+     * 496 bold). A builtin reading the same varbit and drawing too would double
+     * the name.
      *
-     * There used to be an `nxt-npc-names` builtin faking these four in the
-     * hitsplat font, because the cache draws them through the `_7200` family
-     * and this client implemented none of it. It does now
-     * (game/rs_entity_overlay.h), and the cache's own clientscript 6698 builds
-     * a real text component in the row's own colour and the row's own font
-     * (495 normal / 496 bold) -- which the faux-bold second pass could only
-     * approximate. The builtin is deleted rather than left switched off: two
-     * things reading one varbit and both drawing is a doubled name, not a
-     * fallback.
-     *
-     * What replaced these checks: ui/test/uitree_test_scripted_overlay.c pins
-     * that an overlay's children reach the screen, are hoisted under the
-     * panels and are clipped to the world.
+     * ui/test/uitree_test_scripted_overlay.c pins that an overlay's children
+     * reach the screen, are hoisted under the panels and are clipped to the
+     * world.
      */
 
     /* ---- 189: the bird nest notification ---------------------------------

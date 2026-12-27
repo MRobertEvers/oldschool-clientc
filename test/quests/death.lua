@@ -10,7 +10,7 @@
 -- Map sub-progress (%death_map bits 0-3): 1 saba, 2 tenzing, 3 smithy, 4 got_entrancecert,
 -- 5 given_cert, 6 given_supplies, 7 got_map, 8 scouted_area.
 --
--- Door rule (docs/QUEST_ORCHESTRATOR.md, b62 re-drive): every goto departs from and lands on open
+-- Door rule (docs/QUEST_AUTHORING.md, b62 re-drive): every goto departs from and lands on open
 -- ground outside; every closed space is entered and left by its own door, stair or stile, on every
 -- visit (static collision read with reach.py/comp.py, maps m44_55/m45_55/m44_56):
 --   * Burthorpe castle: the courtyard (x 2893-2904 z 3559-3566, the stone mechanism and the five

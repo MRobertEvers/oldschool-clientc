@@ -1,6 +1,8 @@
 # Chambers of Xeric — implementation plan
 
-Status: **assembled and ticking; not yet played.** §13 is the 2026-08-18 parity
+Status (later note): the rooms are played by solvers now (`cox2_<room>.lua`,
+`test/raids/cox_*.lua`; `COX_FINISH_PLAN.md`, `RAID_SOLO_RELAY.md`).
+Status of 2026-08-18: **assembled and ticking; not yet played.** §13 is the 2026-08-18 parity
 pass against Zenyte and Near-Reality — read it first, because it found that the
 raid was still stamping ONE room and that thirteen finished encounters had no
 way into a layout.
@@ -794,7 +796,7 @@ must be destroyed on exit and on death.
 ## 3. The Great Olm
 
 This is roughly half the project. Give it its own file
-(`docs/minigames/cox/COX_OLM.md`) once building starts.
+(`docs/minigames/cox/OLM_SPEC.md`) once building starts.
 
 **W** [Great Olm](https://oldschool.runescape.wiki/w/Great_Olm) ·
 **T** — 40+ chapters, [The Great Olm 1:49:02](https://www.youtube.com/watch?v=klhBxOH8reQ&t=6542) onward.

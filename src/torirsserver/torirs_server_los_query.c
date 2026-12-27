@@ -2,7 +2,7 @@
  * Line-of-sight and pack reads for the test driver.
  *
  * Owner: the waves loop's seam `los_and_pack`
- * (docs/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md). The driver half is
+ * (docs/archive/2026-10/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md). The driver half is
  * src/plugin/torirs_plugin_drive_los.c (api.drive.server_los /
  * server_npc_pack) and script/plugins/quest_driver/world.lua
  * (t.world.los, t.npc.pack).

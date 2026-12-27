@@ -67,8 +67,8 @@
  * ---- drawn as ONE composed image ----
  *
  * The whole list is rasterised into a single ARGB buffer and blitted into one
- * panel drawing well, which is xp-drop-orbs' and item-stats' pattern and is
- * here for their reason: api->draw_text is the client's chunky hitsplat face
+ * panel drawing well, which is item-stats' pattern and is
+ * here for its reason: api->draw_text is the client's chunky hitsplat face
  * with no way to measure a string, so a plugin that wants the game's own
  * caption face ships a baked atlas of it and sets text itself.
  *
@@ -78,12 +78,9 @@
  *
  * It is a PAGE and not an overlay, which is the one structural difference from
  * the reference. RuneLite's plugin is two halves -- a side panel and a set of
- * opt-in canvas info boxes -- and this client already has the second half:
- * `xp-drop-orbs` (XP Globes) draws the on-canvas progress orb and the floating
- * drop. Writing a second thing that paints xp over the viewport would give the
- * player two readouts of one number, drawn by two plugins, that disagree the
- * first time either is configured. So this one owns the panel and nothing on
- * the canvas, and the two compose rather than overlap.
+ * opt-in canvas info boxes. This one owns the panel and draws nothing on the
+ * canvas: a second thing painting xp over the viewport beside the cache's own
+ * xp drops would give the player two readouts of one number.
  *
  * ---- the arithmetic is XpStateSingle's, restated ----
  *

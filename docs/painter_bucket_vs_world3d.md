@@ -5,11 +5,10 @@ every visible terrain tile and world element in a square region around the camer
 renderer consumes that stream front-to-back, relying on back-to-front ordering to produce
 correct painter's-algorithm compositing.
 
-`painter_paint_world3d` (`src/osrs/painters_world3d.u.c`) is the reference implementation.
-`painter_paint_bucket` (`src/osrs/painters_bucket.u.c`) is a performance-oriented alternative
+`painter_paint_world3d` (`src/painters/painters_world3d.u.c`) is the reference implementation.
+`painter_paint_bucket` (`src/painters/painters_bucket.u.c`) is a performance-oriented alternative
 that uses a distance-bucket priority queue instead of a doubly-linked active list. The bucket
-version is selected in `src2/games/runescape.c` (`rs_phase_models`) and
-`src/tori_rs_frame.u.c`.
+version is selected in `src/app/app_world_paint.c`.
 
 ---
 
@@ -28,7 +27,7 @@ max_draw_z = min(painter->height, camera_sz + 25)
 
 Only tiles inside this rectangle are considered. The draw window is never larger than 51×51.
 
-### Tile step states (`TilePaintStep` in `src/osrs/painters_i.h`)
+### Tile step states (`TilePaintStep` in `src/painters/painters_i.h`)
 
 Every tile carries a `step` field that records how far through its draw sequence it has
 progressed:
@@ -79,7 +78,7 @@ other's test in `test-painters-terrain-levels`):
 Measured: pixel-identical to `painter_paint_world3d` in 64 ToB views (Maiden, Bloat,
 Nylocas, Sotetseg, Xarpus, Verzik; 8 yaws × 2 zooms where swept) and 16 QBD arena
 views, using `TORIRS_PAINTER_ALT=1` same-frame A/B — frames, cameras and the
-before/after defect shots are in [painter_sweeps/](painter_sweeps/README.md). The QBD arena itself no longer
+before/after defect shots are in [painter_sweeps/](archive/2026-08/painter_sweeps/README.md). The QBD arena itself no longer
 exercises the exception — its floor locs are now `63040` 13x18 `x[37,49]` and `63043`
 12x19 `x[49,60]`, overlapping on column 49, so the reference span exception covers the
 seam and even the plain gate emits no seam floor late. The exception remains for the
@@ -244,7 +243,7 @@ tile on top. This maintains the ground→scenery→surface ordering across bridg
   `draw_back` is still set. Tiles are pushed to the tail and popped from the head.
 
 The perimeter seed state is held in a `PainterSeedGen` local on the stack (shared
-implementation in `src/osrs/painters.c`, used by both painters).
+implementation in `src/painters/painters.c`, used by both painters).
 - `tiles_remaining` — count of tiles with `draw_back` still set.
 
 ### Per-frame setup
@@ -534,7 +533,7 @@ flowchart TD
 
 ## The Fix
 
-Three changes were made to `src/osrs/painters_bucket.u.c`:
+Three changes were made to `src/painters/painters_bucket.u.c`:
 
 ### 1. Perimeter re-seeding
 
@@ -606,7 +605,7 @@ simplicity and throughput over exact order parity.
 ## Differential Fuzzer
 
 `scripts/painter/c/fuzz_real.c` (built with `make fuzz_real` in `scripts/painter/c/`)
-compiles the actual `src/osrs/painters.c` and `src/graphics/shared_tables.c` against a
+compiles the actual `src/painters/painters.c` and `3rd/toridraw/graphics/shared_tables.c` against a
 thin harness that:
 
 1. For each seed, generates a random scene via the public painter API: scenery, walls, wall
@@ -671,7 +670,7 @@ world3d: 35913 ns/iter  |  bucket: 35959 ns/iter  |  ratio: 1.001  |  slower: 18
 
 Applied to both painters simultaneously:
 
-1. **Incremental seed generator** (`PainterSeedGen` in `src/osrs/painters.c`) — replaces the
+1. **Incremental seed generator** (`PainterSeedGen` in `src/painters/painters.c`) — replaces the
    materialized `seeds[]` array and the per-`(dx,dz)` `seed_seen` `memset` with a stateful
    generator that yields the next candidate on demand. Eliminates `O(2·L·(R+1)²)` full-buffer
    `memset` calls per paint call and drops the `seeds[]`/`seed_seen` heap allocations from

@@ -171,7 +171,7 @@ def run(session: Session, output: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", type=Path, default=Path("/tmp/sailing-collision-live"))
-    parser.add_argument("--output", type=Path, default=ROOT / "docs/sailing_validation")
+    parser.add_argument("--output", type=Path, default=ROOT / "build/sailing_validation")
     parser.add_argument("--start", action="store_true", help="Start/reuse a headless native client; never builds")
     # A worker cannot run the shared build or the shared script pack, so
     # --start has to be able to name a private client and an isolated pack;

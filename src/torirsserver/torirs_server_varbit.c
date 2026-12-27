@@ -326,12 +326,10 @@ ToriRSServer_VarbitLoad(struct RSCache_ServerPack* pack)
          * The cache's varps and the tree's must not overlap, and this is the
          * only place that can tell.
          *
-         * `tools/ss_allocate.py` hands out server varp ids from one past the
-         * largest the *content tree* knows about, which it reads from
-         * the cache's varp records — an export, and only as current as whenever it
-         * was taken. TORIRSSERVER_VARP_CACHE_MAX is the engine's copy of the same
-         * number. If the cache actually running carries varbits above that
-         * line, then every one of them shares a slot with a server varp, and
+         * TORIRSSERVER_VARP_CACHE_MAX is the engine's idea of the largest
+         * client-cache varp, and the server's own ids are kept above it. If the
+         * cache actually running carries varbits above that line, then every one of
+         * them shares a slot with a server varp, and
          * the two corrupt each other in both directions: `~player_combat_stat`
          * writing `%com_slashattack` looks like a whole-varp write over
          * somebody's packed bits, and the packed bits' owner overwrites the

@@ -1,13 +1,14 @@
 /*
  * The painter-command stepper: a side-app (sideapp/side_app.h).
  *
- * The v0 client's debug (docs/ORANGE_WEDGE.md): `paint_toggle` flips the cap
- * on the painter stream (unlimited <-> 0), `paint_more` / `paint_less` step
- * it +-1 and `paint_more_100` / `paint_less_100` +-100. The raster then draws
- * exactly the first N painter commands, which is how a draw-order artefact is
- * walked to the command that paints it. The cap itself is the renderer's
- * (ToriRS_Frame_PaintLimitGet / _Set, render/torirs_frame.c); this tool only
- * steers it, and owns the one value it keeps: the cap it last logged.
+ * The v0 client's debug (docs/ORANGE_WEDGE.md, deleted, see git history):
+ * `paint_toggle` flips the cap on the painter stream (unlimited <-> 0),
+ * `paint_more` / `paint_less` step it +-1 and `paint_more_100` /
+ * `paint_less_100` +-100. The raster then draws exactly the first N painter
+ * commands, which is how a draw-order artefact is walked to the command that
+ * paints it. The cap itself is the renderer's (ToriRS_Frame_PaintLimitGet /
+ * _Set, render/torirs_frame.c); this tool only steers it, and owns the one
+ * value it keeps: the cap it last logged.
  *
  * The steppers repeat while HELD, like the W/A/S/D camera keys and unlike the
  * one-shot debug keys: a scene is ~1700 commands, so finding the one that

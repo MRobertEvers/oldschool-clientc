@@ -1013,21 +1013,6 @@ ToriDraw_TriangleFaceTextureBlendAffineV3NearClipImpl(
 
     static int colors[4] = { 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00 };
 
-    // for( int i = 0; i < screen_height; i++ )
-    // {
-    //     for( int j = 0; j < clipped_count; j++ )
-    //     {
-    //         int x = g_toridraw_triangle_clip_x[j];
-
-    //         x += offset_x;
-
-    //         if( x > 0 && x < screen_width )
-    //         {
-    //             pixel_buffer[i * screen_width + ((int)x)] = colors[j];
-    //         }
-    //     }
-    // }
-
     assert(clipped_count <= 4);
     if( clipped_count != 4 )
         return;
@@ -1351,21 +1336,6 @@ ToriDraw_TriangleFaceTextureBlendAffineNearClipImpl(
         scanline);
 
     static int colors[4] = { 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00 };
-
-    // for( int i = 0; i < screen_height; i++ )
-    // {
-    //     for( int j = 0; j < clipped_count; j++ )
-    //     {
-    //         int x = g_toridraw_triangle_clip_x[j];
-
-    //         x += offset_x;
-
-    //         if( x > 0 && x < screen_width )
-    //         {
-    //             pixel_buffer[i * screen_width + ((int)x)] = colors[j];
-    //         }
-    //     }
-    // }
 
     assert(clipped_count <= 4);
     if( clipped_count != 4 )

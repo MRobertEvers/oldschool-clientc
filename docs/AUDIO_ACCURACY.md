@@ -346,7 +346,8 @@ Nothing in any cache has one, so it is built from two sources and committed:
 | [docs/audio/music_regions.tsv](audio/music_regions.tsv) | 440 region → track-name entries over 435 map squares (2016, OSRS 184) | Kronos's `MusicPlayer.java` |
 | [docs/audio/music_regions.tsv](audio/music_regions.tsv) (2026-08-13 addition) | 552 more region → track-name entries, sourced live against current content | OSRS Wiki Bucket API (`Module:Music map`'s data store — `action=bucket` against `oldschool.runescape.wiki`), exact GeoJSON polygons in world-tile coordinates, point-sampled per 64×64 square |
 
-`tools/gen_music_regions.py` joins them into
+`tools/gen_music_regions.py` (retired on 2026-12-15 (commit 098a845be): its output is authored content now)
+joined them into
 `src/torirsserver/torirs_server_music_regions.gen.h` — **988 map squares** with a song
 archive id and an unlock bit each (575 of the cache's 876 tracks now have at
 least one, up from 363). The join matches names case-insensitively against both
@@ -762,7 +763,7 @@ The data they produced is committed, and one of them has a permanent generator:
 |---|---|
 | `docs/audio/music_tracks_osrs239.tsv` | `dbdump --sweep 44 --tsv` |
 | `docs/audio/music_regions.tsv` | a parse of Kronos's `MusicPlayer.java` |
-| `src/torirsserver/torirs_server_music_regions.gen.h` | **`tools/gen_music_regions.py`** — rerun it when either TSV changes |
+| `src/torirsserver/torirs_server_music_regions.gen.h` | authored; its generator `tools/gen_music_regions.py` was retired 2026-12-15 (098a845be) |
 
 Tests that hold this work:
 

@@ -7084,7 +7084,7 @@ gl3_frame_begin(
     state->t_command = GL3_TICKS(gl3);
 }
 
-/* One command's share of the frame, under TORIRS_GL3_TIMING. */
+/* One command's share of the frame, under rebuild timing (dbg_timing). */
 void
 gl3_frame_command_timed(
     struct ToriPlatformSDL2_Renderer_GL3* gl3,

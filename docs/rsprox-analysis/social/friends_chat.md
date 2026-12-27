@@ -72,7 +72,7 @@ Find more with `search message_game "Attempting to join chat-channel"` (2,080 se
   used to be said aloud. Clan channels, settings, ranks, guest channels, creation (705) and the
   clan interfaces (690..706) remain greenfield. Recordings: 111, 4237 and 4257 carry
   `clansettings_full` / `clanchannel_full` / `clanchannel_delta` / `message_clanchannel(_system)`.
-  No session opens the creation panel 705. See `docs/clan_chat_server_reqs.md`.
+  No session opens the creation panel 705. See `docs/archive/2026-08/clan_chat_server_reqs.md`.
 - The settings, the prefix and the rejoin are saved (`[friendchat]`); ranks live with the
   friend lists, which are still in-memory only (docs/FRIENDS_PRIVATE_CHAT.md §6).
 - Not yet driven in a live client.

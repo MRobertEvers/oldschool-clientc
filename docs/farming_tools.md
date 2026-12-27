@@ -271,7 +271,7 @@ watering can's charge table (`enum_136`). **That limitation is retired** —
 `enum_getoutputcount(enum_2193)` is expressible. The constants remain until a
 follow-up rewrites those two tables to read the cache; the Character Summary /
 chrome popout path already consumes the loader
-(`docs/account_summary_server_reqs.md` §1).
+(`docs/archive/2026-08/account_summary_server_reqs.md` §1).
 
 ### 3.1 Why 118 trigger blocks
 
@@ -297,6 +297,9 @@ one.
 ## 4. Verified in the client
 
 Headless, embedded server, real clicks. BMPs read, not tree dumps.
+
+> The `manifest_osrs230*.ini` files named below have been removed; `manifests/` now
+> holds the osrs239, osrs242 and osrs243 ones.
 
 ```
 SDL_VIDEODRIVER=dummy TORIRSSERVER_SAVES=$S/saves \

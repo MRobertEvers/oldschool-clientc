@@ -15,7 +15,7 @@ Glod's mechanics, drops, recovery, and downstream unlocks incomplete.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies that plan's Gates A–D to every primary/support state, dialogue,
 skill check, puzzle, route transition, temporary form, encounter, item
 transaction, cutscene, reward, recovery path, journal/admin adapter, shared

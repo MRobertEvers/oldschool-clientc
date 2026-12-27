@@ -11,8 +11,8 @@
 > radios (numeric component names), Death NPC dialogue entry points (use
 > `::gravestone` / `::coffer` / `::deathoffice`).
 
-> Companion to `docs/questlist_chatmenu_levelup.md` and
-> `docs/shop_server_reqs.md`, same discovery pass.
+> Companion to `docs/archive/2026-08/questlist_chatmenu_levelup.md` and
+> `docs/archive/2026-08/shop_server_reqs.md`, same discovery pass.
 
 ## 0. Status at a glance
 
@@ -36,7 +36,7 @@
 **`inv_584`** (confirmed name `deathkeep_items`) holding the real objs, and
 **`inv_468`** (confirmed name `diango_hols_sack` — a coincidental name reuse,
 same class of finding as `bank_closing`/`shop_quantity`,
-`docs/shop_server_reqs.md` §1.1) holding a parallel array of placeholder
+`docs/archive/2026-08/shop_server_reqs.md` §1.1) holding a parallel array of placeholder
 objs used purely as **per-slot category tags**. A `switch_obj` on each tag
 routes the real item into one of 5 buckets: KEPT, GRAVESTONE (fee), coins,
 LOST/DROPPED, or DELETED.
@@ -48,7 +48,7 @@ client only formats and displays. Ironman fee-halving is a display-side
 clamp of an already-server-decided number, not a client computation. A PvP
 flag (arg 0) swaps "LOST to the player who kills you" vs "DROPPED near
 where you die" wording, and the ironman varbit (`%varbit1777`, already known
-undeclared per `docs/grand_exchange_server_reqs.md`) reroutes the whole
+undeclared per `docs/archive/2026-08/grand_exchange_server_reqs.md`) reroutes the whole
 gravestone bucket to ground-drop framing for Ultimate Ironman.
 
 ## 2. `gravestone_generic` (672) — the grave itself

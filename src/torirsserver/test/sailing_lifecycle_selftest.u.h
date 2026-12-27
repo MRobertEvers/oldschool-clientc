@@ -405,7 +405,7 @@ selftest_sailing_lifecycle(struct ToriRSServer* srv, struct ToriRSServerPlayer* 
                      * `ToriRSServer_WorldLoginFinish` — and with it the social
                      * dump — until MAP_BUILD_COMPLETE arrives from a client this
                      * fixture does not have. The native run in
-                     * `docs/sailing_validation/lifecycle-chat-results.json`
+                     * `docs/archive/2026-09/sailing_validation/lifecycle-chat-results.json`
                      * covers the deferred path end to end.
                      */
                     ToriRSServer_WorldSocialLogin(returning);

@@ -405,14 +405,11 @@ bucket_sort_by_average_depth(
 }
 
 /**
- * One traversal of the depth buckets that does everything the old
- * parition_faces_by_priority() + the accumulation half of
- * sort_face_draw_order() did between them: fills the per-priority face
- * buckets, sums the per-priority depths, and lays out the two flexible-priority
- * arrays. Both old loops visited the same faces in the same order and unpacked
- * the same priority nibble, so folding them is order-preserving; the running
- * index they each used (face_priority_bucket_counts[prio] and counts[prio])
- * was always the same number.
+ * One traversal of the depth buckets that fills the per-priority face buckets,
+ * sums the per-priority depths, and lays out the two flexible-priority arrays.
+ * sort_face_draw_order() is the emission half that follows. One walk is enough
+ * because both jobs visit the same faces in the same order, unpack the same
+ * priority nibble and share one running index per priority.
  */
 static inline void
 partition_and_accumulate_faces_by_priority(

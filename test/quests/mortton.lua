@@ -155,7 +155,7 @@ return {
 
         t.exec("quest.stage.mortton_not_started", t.quest.expect_stage, "mortton_not_started")
 
-        -- DOORS (docs/QUEST_ORCHESTRATOR.md standing rule, 2026-10-03): no goto lands in or leaves a
+        -- DOORS (docs/QUEST_AUTHORING.md standing rule, 2026-10-03): no goto lands in or leaves a
         -- closed space. Razmire's shop and Ulsquire's house are walled rooms, each with one
         -- `poordoor` (doors.loc: next_loc_stage poordooropen) -- maps/m54_51.jl2:
         --   Razmire  door 3488,3294 (north edge), street tile 3488,3294, room x 3487-3490 z 3295-3297

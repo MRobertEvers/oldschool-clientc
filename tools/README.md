@@ -21,20 +21,19 @@ Records malloc/calloc/realloc/free with call stacks to `memtrace.bin`, with a br
 ```bash
 make -C src MEMTRACE=1 web          # -> build-web/torirs.js
 python3 -m http.server -d build-web 8080
-# Open http://localhost:8080/ → click Memtrace
+# Open http://localhost:8080/ → click "heap profile"
 ```
 
 **Quick start (native):**
 
 ```bash
-make -C src MEMTRACE=1              # -> src/torirs
-TORIRS_MEMTRACE_OUT=tools/memtrace/bins/memtrace.bin src/torirs
+make -C src MEMTRACE=1              # -> src/torirs_mt
+TORIRS_MEMTRACE_OUT=tools/memtrace/bins/memtrace.bin src/torirs_mt
 python3 tools/memtrace/decode_memtrace.py tools/memtrace/bins/memtrace.bin
 # Load bins/decoded/events.jsonl in viewer.html
 ```
 
-> `memtrace/sizes.c` and a few paths in `memtrace/README.md` /
-> `memtrace/AI_ANALYSIS.md` still name `src2/`. The tracer itself is live at
+> `memtrace/sizes.c` still names `src2/`. The tracer itself is live at
 > [`src/platform/torirs_memtrace.c`](../src/platform/torirs_memtrace.c).
 
 ---

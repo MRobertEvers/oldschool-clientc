@@ -12,7 +12,7 @@
  * They stay RUNTIME-armed rather than compile-time gated, unlike the toridraw
  * NDJSON log next door: these sites are per-frame, per-command or per-model
  * rather than per-face, so an unarmed build pays one predicted branch, and the
- * recipes in docs/LARGE_LOCS_PAINTER.md and docs/java_parity/PLAN.md are
+ * recipes in docs/LARGE_LOCS_PAINTER.md and docs/archive/2026-08/java_parity/PLAN.md are
  * written against a stock binary -- a probe that needs a rebuild to answer a
  * question about the build you already have is a probe nobody reaches for.
  * Every accessor reads its variable once into a static; see the getenv

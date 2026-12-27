@@ -4,8 +4,8 @@
 /*
  * rsprot_exec — the vocabulary a packet codec speaks.
  *
- * **This header declares; it does not implement.** The implementation lives on
- * the server project side (`src/net/exec/pkt_exec.c`). That split is the point:
+ * **This header declares; it does not implement.** The implementation is
+ * `src/rsprot_exec.c`. The split that matters is between codec and caller:
  * `3rd/rsprot` states *what the bytes are* — one file per packet, every layout
  * version colocated — and the project that links it decides *what to do about
  * them*. A library that also owned the doing would have to know about game

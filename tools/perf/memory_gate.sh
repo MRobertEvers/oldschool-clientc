@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Measure the non-embedded server-mode client's real peak working set in both
-# renderer lanes and report against the budget. See docs/memory_budget/BASELINE.md.
+# renderer lanes and report against the budget.
 #
 #   tools/perf/memory_gate.sh [label]
 #

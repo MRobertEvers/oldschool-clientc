@@ -5,10 +5,10 @@ Source: https://github.com/Skretzo/shortest-path
 - Upstream commit: `afd9bd856d51b8d614e34414ee2747c96f48bdee` (branch `master`)
 - Fetched: 2026-10-06 (previously `8551e6016d`, 2026-08-12)
 - Files: `transports/*.tsv`, copied verbatim from
-  `src/main/resources/transports/` at the commit above. No content was edited;
-  `tools/maplink_import.py` is the only consumer and treats every row as an
-  unverified claim to be checked against `OSRS-Content/osrs-content` before
-  it can land in generated content.
+  `src/main/resources/transports/` at the commit above. No content was edited.
+  Their consumer, `tools/maplink_import.py`, was retired on 2026-12-15
+  (`098a845be`); treat every row as an unverified claim to be checked against
+  `OSRS-Content/osrs-content`.
 
 Re-vendor with:
 
@@ -25,8 +25,7 @@ for f in transports agility_shortcuts boats canoes charter_ships fairy_rings \
 done
 ```
 
-then update the commit hash above and re-run
-`python3 tools/maplink_import.py --check`.
+then update the commit hash above.
 
 The 2026-10-06 re-vendor was imported ADDITIVELY: the committed generated
 files had already drifted from a full regenerate (hand rows a full run would

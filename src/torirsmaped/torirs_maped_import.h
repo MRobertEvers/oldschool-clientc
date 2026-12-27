@@ -18,7 +18,7 @@
  *          Editor_CmdApply, the undo stack, FACT_CMD to every mirror). Nothing
  *          is written until Save; Undo takes the whole import back.
  *
- * DECISIONS (docs/MAPED_IMPORT.md says them to the user):
+ * DECISIONS:
  *
  *   Granularity. A rectangle is TILE-exact: every layer is stored per tile
  *   (.jm2 lines), per placement (.jl2 lines) or per row (.spawn), so cutting

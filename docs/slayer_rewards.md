@@ -156,7 +156,7 @@ gives **67 single-bit varbits, contiguous 0..66, no gaps and no foreign tenant**
 32 in `slayer_rewards_unlocks`, 32 in `slayer_rewards_unlocks1`, 3 in
 `slayer_rewards_unlocks2`. That matches dbtable 117 row for row.
 
-`docs/slayer_rewards_server_reqs.md` called this "a real collision, confirmed" —
+`docs/archive/2026-08/slayer_rewards_server_reqs.md` called this "a real collision, confirmed" —
 `slayer_unlock_storage` (varbit 12442) sharing bit 19 of `slayer_rewards_unlocks1`
 with the ownership bitfield. It is not a collision: bit 51 **is**
 `slayer_unlock_storage`, it is one of the 67, and it means exactly one thing. The

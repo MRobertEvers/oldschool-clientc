@@ -465,7 +465,7 @@ topic file with one line added here.
 - the chaos talisman lands on level 3 and the altar is not in the room; `click_loc chaos_altar` `covered ... menu has no row for it` (What Lies Below) -> seam-facts: Seam pass matthew-mbp-m4-b53-seam1 (b) (a ladder maze, climb three laddertops)
 - The Ribbiting Tale: no Marcellus/frogs at the Locus Oasis (FIXED b53-seam1, quest-local spawn); Dave/Jane only "Hello there!" at stage 8 (FIXED b53-seam2); the frogs always "Frog"/always named -> seam-facts: Seam pass matthew-mbp-m4-b53-seam2 (b)
 - `talk_to(<child symbol>)` stops finding a multinpc once its varbit picks another child -> verbs-pointer: `t.player.talk_to`
-- an npc the spawn dump lacks entirely: quest-local `<quest>.spawn` or `gen_spawns.py`? -> seam-facts: Seam pass matthew-mbp-m4-b53-seam1 (c); content-gaps: `no_row <npc>` for a world npc
+- an npc the spawn dump lacks entirely: quest-local `<quest>.spawn` or the world `.spawn` (once `gen_spawns.py`)? -> seam-facts: Seam pass matthew-mbp-m4-b53-seam1 (c); content-gaps: `no_row <npc>` for a world npc
 - Queen of Thieves: the tent doorway `piscquest_tentdoor` did nothing / "You should speak to Devan Rutter before going in there." (FIXED b53-seam1) -> seam-facts: Seam pass matthew-mbp-m4-b53-seam1 (d); the refusal text is unsourced port wording (searched) -> Seam pass matthew-mbp-m4-b53-seam2 (c)
 - a wiki `index.php?action=raw` fetch returns a Cloudflare challenge page -> seam-facts: Seam pass matthew-mbp-m4-b53-seam2 (d)
 - Contact!: Maisa sealed off by the chasm, `walk_to` stalls at 2263,4316 (FIXED b53-seam3: talk across it, `[apnpc1]`) -> seam-facts: Seam pass matthew-mbp-m4-b53-seam3 (a); a content reword turned a green test RED on a dropped period -> Seam pass matthew-mbp-m4-b53-seam3 (c)
@@ -604,7 +604,7 @@ topic file with one line added here.
 - "section 8's player.attack note" -> gaps-combat: `t.player.attack`'s settle; "Ernest the Chicken's maze" -> gaps-world: The `goto_tile` bypass (SUPERSEDED, seam-facts: Seam pass matthew-mbp-m4-b58-seam1 (c))
 - "a hunted press", "use_on's backpack tab press" -> traps-13-22: Trap 21; gaps-world: `t.player.use_on` waits
 - "the budget note" -> gaps-combat: A run has about
-- "rule (b)", owner rules (a)-(e) of 2026-09-23 -> `tools/quest_gate/author_batch.workflow.js`; here traps 16 and 32
+- "rule (b)", owner rules (a)-(e) of 2026-09-23 -> `tools/deprecated/quest_loop/author_batch.workflow.js`; here traps 16 and 32
 - "seam pass N (x)" -> seam-facts (passes 8, 16-18, 21-37); a seam number in a verb or trap dates that behaviour
 - samplers: b31, b32, b34, b35 -> sampler-findings; b12, b17 -> Trap 21; b13, b27 -> Trap 12; b16 -> gaps-world: `coordz`; b27, b28 -> Trap 32; b29 -> Trap 17; b33 -> Trap 4
 - `docs/QUEST_AUTHORING.md:161` (pre-split line: `goto_tile` is a `::goto`) -> verbs-pointer: `t.player.goto_tile`

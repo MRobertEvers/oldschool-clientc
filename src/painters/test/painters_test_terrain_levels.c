@@ -3,7 +3,7 @@
  * per-tile terrain-mesh set.
  *
  * Reference semantics (rev-239 class112 + Client-TS, verified side by side in
- * docs/ORANGE_WEDGE.md §14): FLOFLAG_VIS_BELOW lowers a tile's DRAW LEVEL to 0
+ * docs/ORANGE_WEDGE.md §14, in git history): FLOFLAG_VIS_BELOW lowers a tile's DRAW LEVEL to 0
  * — the reference's renderLevel (method4161), our visible_gte_level — and
  * nothing else. The mesh stays on its own level's tile and pops in its own
  * traversal slot, after the tile below fully retires. The level mask (roof
@@ -295,7 +295,7 @@ test_vis_below_reveals_the_tiles_ground_decor(void)
 }
 
 /*
- * The Inferno glyph-wall case, docs/ORANGE_WEDGE.md §24: a multi-tile loc
+ * The Inferno glyph-wall case, docs/ORANGE_WEDGE.md §24 (git history): a multi-tile loc
  * must NOT hold the static 1x1 locs on its own farther footprint tiles
  * hostage.
  *

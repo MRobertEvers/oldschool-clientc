@@ -6,7 +6,7 @@
 -- Brought along (guide getItemRequirements): a throwable weapon (rune darts), 20 limpwurts, a knife and a light
 -- source. Ice arrows, the boots, the lever and the key are all gathered.
 --
--- RE-DRIVE b63 (door rule, docs/QUEST_ORCHESTRATOR.md 2026-10-03). goto_tile is used only for plain travel
+-- RE-DRIVE b63 (door rule, docs/QUEST_AUTHORING.md 2026-10-03). goto_tile is used only for plain travel
 -- between open tiles: the first placement (Lumbridge -> the open ground south of the members' gate membergater
 -- 2933,3320, crossed by t.player.cross_gate; b68), the hop on to the street outside the Flying Horse Inn, the overland
 -- hop from Ardougne to the temple's entrance ladder, and Varrock (after a real Varrock Teleport) -> the street

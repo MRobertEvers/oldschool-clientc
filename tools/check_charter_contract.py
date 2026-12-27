@@ -5,8 +5,9 @@ Run by the torirsserver-scripts build. What it defends, in order of how badly ea
 would fail in the game rather than in the compiler:
 
   1. Every port row still agrees with the cache's own dbtable 206
-     (`chartering_destinations`) on id, display name and arrival tile. Those are
-     copied out of the cache by tools/gen_charter_tables.py, and a cache refresh
+     (`chartering_destinations`) on id, display name and arrival tile. Those were
+     first copied out of the cache by gen_charter_tables.py (retired; the rows
+     are authored now), and a cache refresh
      that moved a jetty would otherwise sail players into the sea.
 
   2. Every arrival tile lands inside its own port's `inzone` box, and no two

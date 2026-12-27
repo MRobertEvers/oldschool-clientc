@@ -551,7 +551,7 @@ enum
      *
      * 6400 since rev 241 (2026-10-20): that cache states varps to 5995 and
      * varbits on base varps to 5992, right through the 5725.. block this tree
-     * had allocated. The tree's varps moved to 6400.. (tools/alloc_rebase.py,
+     * had allocated. The tree's varps moved to 6400.. (map:
      * osrs-content/port/alloc_rebase_241.map), leaving room for the next
      * few revisions' varps before the same collision comes round again.
      */
@@ -581,7 +581,7 @@ enum
      *
      * Raised 2048 -> 3072 with rev 241: the tree's block moved to 6400..8235
      * and the then-lanes' own varps that 241 reached were re-minted from 9000
-     * (tools/alloc_rebase.py --lane-floor), clear of the main block's growth.
+     * (the since-removed tools/alloc_rebase.py), clear of the main block's growth.
      *
      * Raised 3072 -> 3200 when the world grave (player/osrs243/gravestone.varp,
      * 9472..9474) followed the Colosseum's 9454..9471 to the old ceiling.
@@ -5179,9 +5179,9 @@ struct ToriRSServerPlayer
      *  (`ToriRSServer_MapInstanceGeneration`); 0 = not in an instance. A mismatch
      *  against the instance the player is standing in means the scene it holds
      *  was assembled from a map that no longer exists, and only a fresh
-     *  REBUILD_REGION fixes it. See phase_client_out and
-     *  docs/ORANGE_WEDGE.md §18: the allocator reuses handle AND square, so
-     *  nothing else distinguishes a re-entry from staying put. */
+     *  REBUILD_REGION fixes it. See phase_client_out: the allocator reuses
+     *  handle AND square, so nothing else distinguishes a re-entry from
+     *  staying put. */
     int scene_instance_generation;
     /** Generation of the reservation this player's window was built from, 0
      *  when the window sits on ordinary map (`zone_centre_generation`, stamped
@@ -6018,7 +6018,7 @@ struct ToriRSServer
      *  Defaults to 1 (members) at construction — content ported from the
      *  reference is written for a members world, and `SS_OP_MAP_MEMBERS`
      *  used to be a hardcoded constant for exactly that reason. Set
-     *  `TORIRSSERVER_FREE_WORLD=1` to force it to 0 for free-world testing. */
+     *  `TORIRSSERVER_MEMBERS_WORLD=0` to force it to 0 for free-world testing. */
     int members_world;
 
     /**
@@ -6899,7 +6899,8 @@ ToriRSServer_VarbitCarrierBits(int varp);
  * namespace actually reaches: a varbit names a varp whether or not the group
  * carries a record for it, and this cache's varbits run twenty ids past the
  * group's end. Anything allocating server varps has to clear this or it lands
- * on packed bits — see `validate_id_bases` and TORIRSSERVER_VARP_CACHE_MAX.
+ * on packed bits — see TORIRSSERVER_VARP_CACHE_MAX and the boot warning in
+ * ToriRSServer_VarbitLoad.
  */
 int
 ToriRSServer_VarbitMaxBasevar(void);
@@ -11575,7 +11576,7 @@ ToriRSServer_SlotMapRelease(
 
 /*
  * Line-of-sight and pack reads for the test driver (torirs_server_los_query.c;
- * docs/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md "driver: los_and_pack").
+ * docs/archive/2026-10/minigames/waves_loop/SEAM_TRIAGE_2026-10-03b.md "driver: los_and_pack").
  *
  * READ-ONLY. Nothing here decides anything for the game: every answer is one
  * of the server's own routines (ToriRSServer_SceneLineOfSight / LineOfWalk /

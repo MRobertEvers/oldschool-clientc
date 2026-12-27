@@ -178,10 +178,6 @@ project_vertices_array_avx2(
         int z_final_scene = y_rotated * sin_camera_pitch + z_scene * cos_camera_pitch;
         z_final_scene >>= 16;
 
-        // assert(orthographic_vertices_x[i] == x_scene);
-        // assert(orthographic_vertices_y[i] == y_scene);
-        // assert(orthographic_vertices_z[i] == z_final_scene);
-
         orthographic_vertices_x[i] = x_scene;
         orthographic_vertices_y[i] = y_scene;
         orthographic_vertices_z[i] = z_final_scene;
@@ -376,10 +372,6 @@ project_vertices_array_noyaw_avx2(
         y_scene >>= 16;
         int z_final_scene = y_rotated * sin_camera_pitch + z_scene * cos_camera_pitch;
         z_final_scene >>= 16;
-
-        // assert(orthographic_vertices_x[i] == x_scene);
-        // assert(orthographic_vertices_y[i] == y_scene);
-        // assert(orthographic_vertices_z[i] == z_final_scene);
 
         orthographic_vertices_x[i] = x_scene;
         orthographic_vertices_y[i] = y_scene;

@@ -14,7 +14,7 @@ cutscenes, or post-quest unlocks.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies Gates A-D to prerequisites, Grubfoot and Zanik ownership,
 Dorgesh-Kaan travel, goblin transformation, temple infiltration, Zanik's
 escape, High Priest Bighead's questions, the six keys, Hemenster whitefish,

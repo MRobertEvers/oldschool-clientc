@@ -584,7 +584,7 @@ Open, in the order they block things:
    re-measure** — the surface renders Gielinor, its regions and its icons, and
    has for some time; this line was never re-checked after the map's own work
    landed. What was actually broken there is in
-   [`worldmap_and_gameframe_fixes.md`](worldmap_and_gameframe_fixes.md) §4, and
+   [`worldmap_and_gameframe_fixes.md`](archive/2026-07/worldmap_and_gameframe_fixes.md) §4, and
    it was not the surface. Struck rather than deleted because a stale open item
    is what someone reads *instead of* booting the client.
 3. **`test-ui-slots` and `test-db` fail**, and did before any of this — both
@@ -594,7 +594,7 @@ Open, in the order they block things:
    build breaks the link whenever a header it depends on changes. `rm` it. It is
    a build hazard, not a code one, but it looks like a code one.
 
-**Sibling case file.** [`REV230_UI_OWNERSHIP.md`](REV230_UI_OWNERSHIP.md) is the
+**Sibling case file.** [`REV230_UI_OWNERSHIP.md`](archive/2026-08/REV230_UI_OWNERSHIP.md) is the
 same exercise for four panels that drew the *wrong* thing rather than nothing —
 the chat input line, the "Use" selection outline, the bank's stack numbers, and
 input propagating through an open interface. Its unifying cause is different
@@ -702,7 +702,7 @@ failed to *link* (`_strtobase37` undefined) — `src/makefile` had
 ## 5b. Live choice verification pitfall + `chat_left` valign
 
 After the §5 layout fix and the §6b engine fixes in
-[`REV230_UI_OWNERSHIP.md`](REV230_UI_OWNERSHIP.md), live choice clicks can still
+[`REV230_UI_OWNERSHIP.md`](archive/2026-08/REV230_UI_OWNERSHIP.md), live choice clicks can still
 look dead if `run-live.sh` left a **stale** `ToriRSServer` on the port (it never
 replaces an existing listener). Kill `43595`, rebuild `ToriRSServer` + `torirs`,
 restart; `TORIRSSERVER_VERBOSE=1` should show `IF_BUTTON1 219:1 sub=N`.

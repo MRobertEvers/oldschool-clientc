@@ -94,7 +94,7 @@ executes a line, silently, because stdout is devnull.
 
 ## Acceptance
 
-Output in `docs/xpbench/`.
+Output in `docs/archive/2026-08/xpbench/`.
 
 1. **Concurrency** (`acceptance-1-concurrency.txt`) -- three agents enqueued
    within 7 s of each other; the box ran them at offsets 392-426, 428-460,

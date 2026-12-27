@@ -253,11 +253,12 @@ the app is uninstalled.
 The **software rasterizer is the default** and needs nothing from the device.
 
 The GPU path is the **GLES2 renderer**
-(`src/platform/platform_renderer_gles2_*.c`), opted into with `--gles2`
+(`src/platform/platform_androidarmv7_renderer_opengles2*.c`), opted into with `--gles2`
 (painter order) or `--gles2-zbuffer` (hardware depth) via `extra_args.txt` or
 the profile editor. OpenGL ES 2.0 core, no extensions; shaped after the Windows
 D3D9 renderer's retained model rather than either desktop GL renderer. The web
-lane links the same four files against WebGL1. See
+lane's `--webgl1` runs the same core (`3rd/trspk/es2/`) through
+`src/platform/platform_web_renderer_webgl1*.c`. See
 [`docs/android_architecture.md`](../docs/android_architecture.md) §4.
 
 `--opengl3` names the desktop GL 3.2 renderer and `--webgl1` is the browser's

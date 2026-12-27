@@ -319,7 +319,7 @@ target that floor is what costs the *Java* client 41 % of its frame (a 1 ms
 request charged ~16 ms, because nothing in that process holds the Windows timer
 period down and the wait rounds up to a 15.625 ms tick). We do not inherit the
 16 ms — `PlatformWin32Timing_SleepUntilMs` requests `timeBeginPeriod(1)` itself
-— but the floor is still a floor. See `docs/java_parity/README.md`.
+— but the floor is still a floor. See `docs/archive/2026-08/java_parity/README.md`.
 
 **The timer period is global and refcounted**, so this client running raises the
 resolution for every process on the box, the Java client included. Never
@@ -651,7 +651,7 @@ measurable and puts the same-frame reveal path at risk.
    on older flames). Keep watching under `world` scenario; live-chain work
    already landed for animated elements.
 5. Soft3D scanline micro-opts — **do not chase** without a new leaf. Kernels are
-   already `-O2` via `TORIDRAW_OPT`; see `docs/TORIDRAW_RASTER_OPTIMIZATIONS.md`.
+   already `-O2` via `TORIDRAW_OPT`; see `docs/archive/2026-07/TORIDRAW_RASTER_OPTIMIZATIONS.md`.
 6. Enum/param host-op hash indexes — dropped (never in profile).
 7. `cs2vm2_thread_init` — **not a frame-time target** on these numbers
    (`cs2_vm_init_ns` ≈ 6.9 ms total over 900 frames ≈ 7.7 µs/frame).

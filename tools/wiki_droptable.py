@@ -566,7 +566,7 @@ def existing_bindings() -> dict[str, list[str]]:
 # join as every other line, resolve_obj_name), so a hook lands on exactly the
 # npcs whose OWN drop version lists that item, and on no page that does not.
 # A rule whose proc or obj no longer exists fails the run before anything is
-# written (validate_quest_tertiary_hooks), the way gen_spawns.py fails on an
+# written (validate_quest_tertiary_hooks), the way the retired gen_spawns.py failed on an
 # override rule that cannot apply: a silently skipped rule would undo the fix.
 #
 # A table written before a rule was added gets the call by hand.

@@ -112,7 +112,7 @@ A watched run is not a test run, and it grades nothing:
 
 - It runs on the wall clock, and each account's random stream is seeded from its name, so
   its rows can differ from the kept ledger's (a combat room most of all).
-- A party test (`party = 3`: `_play_bloat`, the `*_normal` rooms) is played from the same tab:
+- A party test (`party = 3`) is played from the same tab:
   see "A party from the Scripts tab" below.
 - Anything you do with Interact on is real input to the run (and a ledger row); orbiting and
   zooming with Interact off changes nothing.
@@ -518,96 +518,9 @@ frame-granular driver spends more ticks. At k>1 a shot is of the frame's last cy
 `TORIRS_SHOT_FRAME=N` is frame N, which is cycle N x k. `QUEST_PARTY_NICE_SEAT=<n>` (run.py)
 starts member n at nice 19. `TORIRS_EMBED_PARTY_TRACE=1` is set by run.py.
 
-## The fight is the play library plus the room's plan (raid seam27)
+## The play library is gone (deleted 2026-10-09)
 
-The owner, 2026-10-05: "the driver is not very fast or good. That is not going to work in
-normal mode. You will need to code up the agents a lot smarter using the actual strategies."
-
-A room test's fight is ONE call:
-
-```lua
-local result, detail, rec = t.raid.play("tob_bloat", { mode = "entry" })
-t.check("bloat.fight", result == "ok", detail)
--- technique rows read `rec` (downs, flinches, prayer_at, inputs ...) and the tick log
-```
-
-`t.raid.play` (script/plugins/quest_driver/raid_play.lua; each room's plan in its own part,
-raid_play_tob_<room>.lua, since raid seam29) runs one loop every tick. It SEES what a player can see, the room's PLAN DECIDES the whole
-intent for the tick, and the loop SENDS it together. The plan is a table plus a decide
-function in the room's own part. The skills (attack on cooldown, pray by the telegraph, supplies,
-hazards, loadouts, roles) and every plan line have their sources in
-`docs/minigames/raid_loop/PLAY_NOTES.md`. The worked example is `_play_smoke.lua`: Entry
-Bloat, green on five names with tob_bloat.lua's technique rows copied unchanged, and the Normal
-trio measured with `--party 3`.
-
-**The reviewer rejects** a room test that:
-- writes its own fight loop instead of calling the library with the room's plan;
-- presses one action per tick where the plan sends several;
-- carries a threshold with no source (an `hp < 72`, a `leave_age = 38`). A number belongs in
-  the plan, with its source on the same line.
-
-A room the library does not play yet gets its plan and its decide function in its own part
-(raid_play_tob_<room>.lua, registered with `QD.raid._play_plan`), with
-the PLAY_NOTES.md rows to match. Its test is never a private loop. The kept room tests that
-predate this rule (tob_*.lua) are re-authored onto the library in the re-author pass.
-`t.raid.play` answers `unsupported` for a plan with no decide function (Maiden, Nylocas,
-Sotetseg, Xarpus and Verzik today: each part names the seam30 row that writes it).
-
-## The whole raid: `_play_entry` (raid seam35e)
-
-`test/raids/_play_entry.lua` plays the whole Theatre of Blood: Entry Mode, one raider, ONE
-raid's supplies. It enters as a player does: `t.player.goto_tile` to the notice board,
-`t.party.form("entry")`, then `t.party.ready()` at the door. It never calls `t.raid.enter`
-or a `::tob*` room cheat. The only readers are `t.raid.state` (`::tobstate`) and the tick log.
-Each room is its harness's pre-fight plus one `t.raid.play`. After each room the prayers go
-off and the player walks out through the room's own way out (the gate, the corridor, the
-supply chest after Bloat and Sotetseg, the passage). The Dawnbringer comes from the skeleton
-after Xarpus. The run ends with Verzik's trapdoor and the reward chest. Rows: per room,
-`<room>.complete_line` and `<room>.measure` (ticks, damage taken, supplies used); then
-`raid.reward_room`, `raid.complete`, `raid.supplies_left` and `raid.measure`. A death ends
-the run (`player.died`).
-
-```sh
-python3 tools/raid_gate/run.py _play_entry --no-publish          # one name, ~25 s on the virtual clock
-python3 tools/raid_gate/seed_survey.py _play_entry --names 3     # KEPT bar (5 later)
-```
-
-Kit, the drop rule, the measured table and the seven relay-only faults it found are in
-`docs/minigames/raid_loop/PLAY_NOTES.md` "The whole raid, Entry solo".
-
-## The whole raid, Normal trio: `_play_normal` (raid seam39), NOT KEPT
-
-`test/raids/_play_normal.lua` is `_play_entry` for three raiders in lockstep, Normal Mode. Run it
-with `--party 3`: it declares no `party` field (as `_play_verzik`), so `party_repeat.py` runs a
-copy that adds `party = 3,`. The lobby is `_party_smoke`'s phase B (`t.party.form("normal")`,
-`apply`, `accept`, `ready`, `follow_in`). Each room is barrier-synced: `<room>_arrived` (the
-leader reads `t.raid.state`), `<room>_entrance`, `<room>_started` (the starting seat answers the
-barrier's question, the others cross), then ONE `t.raid.play` per raider, then `<room>_done`.
-The leader walks every way out. NOTE (2026-10-12): the passage no longer carries anyone but the
-raider who walks into it (`tob_raid.rs2 ~tob_follow_room`, docs/minigames/theater_of_blood/
-ROOM_TRANSITIONS.md), so this test's members stay in the old room until it walks them out too. Every raider goes down Verzik's trapdoor.
-
-- **A seat is not a role.** `t.raid.play(plan, {role = n})` (raid_play.lua, seam39) plays the
-  plan's role n on whichever seat calls it. The relay's `ROLE_IN` gives each room its own map:
-  Maiden by seat (seat 1 tanks), Nylocas seat 1 ranger, 2 meleer, 3 mage, and Bloat's role 1
-  (the first walk) on seat 3. Without `role` the seat is the role, as before.
-- **The kit is one pack per seat.** It is the Maiden trio's worn ranged set plus each seat's
-  later switches, then the supplies (the kit comment cites every item). The Ayak and the
-  Sanguinesti staff are charged by their own Charge op in `run()`. The supplies go in with
-  `t.cheat` after the charge, because the Sanguinesti staff takes every blood rune in the pack.
-- **Between rooms the members eat up** (`top_up`). This content's `~tob_restore` heals only the
-  raider the room's watchdog runs for, the leader, so a member reaches Bloat on 34-57 hitpoints
-  with its run and special energy where Maiden left them.
-- Rows per room, every raider: `<room>.start`, `.top_up`, the pre-fight rows, `.fight`,
-  `.supplies`. The leader adds `.complete_line`, `.deathless` (read-only `::tobjail`) and
-  `.measure` (damage taken by pid). At the end: `raid.reward_room` and `raid.complete`,
-  `raid.deathless` and `raid.measure`.
-
-```sh
-python3 tools/raid_gate/run.py _play_normal --party 3 --no-publish --name <run>   # ~30-60 s
-python3 tools/raid_gate/seed_survey.py _play_normal --party 3 --names 3          # the KEPT bar
-python3 tools/raid_gate/party_repeat.py --script <copy with party = 3,> --name <run> --runs 2 --allow-red
-```
-
-State at seam39: 0 of 3 names; `party_repeat` AGREE. The first cause on every name is the
-supply budget. See `docs/minigames/raid_loop/PLAY_NOTES.md` "The whole raid, Normal trio".
+`t.raid.play`, `raid_play.lua`, the room plans and the `_play_*` harnesses were deleted on the
+owner's order (commit c1799b6a93). The Theatre rooms are played by the solver modules in
+`script/plugins/quest_driver/` (`tob.lua`, the shared loop, and `tob_<room>.lua`); the plan is
+`docs/minigames/theater_of_blood/ROOM_SOLVERS.md`.

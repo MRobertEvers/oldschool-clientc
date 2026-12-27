@@ -11,9 +11,8 @@
  * overlay item, with no way to measure a string. A page that wants the game's
  * OWN caption face, laid out in columns, therefore ships a baked atlas of that
  * face and sets the text itself, into a buffer it publishes as one image and
- * blits once. That is what xp-drop-orbs and item-stats each do, and this is
- * the third and fourth plugin to need it -- which is what makes it a kit
- * rather than a fourth copy.
+ * blits once. item-stats does this and other plugins need it too -- which is
+ * what makes it a kit rather than a copy each.
  *
  * It is deliberately NOT part of the public plugin API. Everything here is
  * arithmetic over a caller's own buffer plus `api->assets`, so it compiles

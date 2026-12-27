@@ -572,8 +572,8 @@ app_editor_world_from_server(
     return 1;
 }
 
-/** The rest of an editor boot, once its host answers: the session, its
- *  panel and the view (formerly the tail of App_Init's phase 5b). */
+/** The rest of an editor boot, once its host answers: the session, its panel
+ *  and the view. */
 static void
 app_editor_boot_finish(
     struct App* app,
@@ -2665,21 +2665,20 @@ App_Init(
         app->button_sink.resume_pausebutton = app_send_resume_pausebutton;
         app->button_sink.close_modal = app_send_close_modal;
         /*
-         * Dialling is NOT done here any more.
+         * Dialling is NOT done here.
          *
-         * It used to be: App_Init opened the socket with whatever credentials
-         * the command line carried, before a single frame had been drawn. That
-         * left no room for a login screen -- by the time anything could be
-         * shown, the handshake had already happened.
+         * Dialling in App_Init would open the socket before a single frame had been
+         * drawn, leaving no room for a login screen: by the time anything could be
+         * shown, the handshake would already have happened.
          *
-         * The connect now happens on submit (app_title_submit), which is the
+         * The connect happens on submit (app_title_submit), which is the
          * one path a clicked Login, a pressed Enter and an autologin all take.
          * A profile with no title screen still connects without one: see
          * app_title_tick's autologin branch.
          *
-         * Credentials are kept for that submit rather than passed here. The old
-         * "guest"/"" defaults are gone with the call: absent credentials now
-         * mean an interactive login form, which is the point.
+         * Credentials are kept for that submit rather than passed here, with no
+         * "guest" default: absent credentials mean an interactive login form, which
+         * is the point.
          */
         RS_TitleSession_SetCredentials(
             &app->title_session, cfg->net.connect_user, cfg->net.connect_pass);

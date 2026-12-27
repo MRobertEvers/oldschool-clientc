@@ -90,7 +90,7 @@ Cook's Assistant milk route could not be completed at all.
 - Wiki: [Dairy cow](https://oldschool.runescape.wiki/w/Dairy_cow),
   [Bucket of milk](https://oldschool.runescape.wiki/w/Bucket_of_milk)
 - Prior art: this exact defect is the P0 row in
-  `docs/quests/cooks_assistant.md:359`.
+  `docs/archive/2026-08/quests/cooks_assistant.md:359`.
 
 ### 2.2 Loom `Weave` binds the wrong op — **FIXED**
 

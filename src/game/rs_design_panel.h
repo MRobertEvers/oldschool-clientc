@@ -25,9 +25,9 @@
  * authority:
  *
  *   - it is derived from the same facts. The kit lists come from the cache's
- *     own idk table filtered exactly as `tools/gen_player_design.py` filters
- *     it (bodypart + notselectable), which is where the server's `design_kit`
- *     enum came from; the colour palettes are `k_recol1d`, which the CLIENT
+ *     own idk table filtered exactly as the server's `design_kit` enum was
+ *     (bodypart + notselectable; the enum is authored content); the colour
+ *     palettes are `k_recol1d`, which the CLIENT
  *     already owns and the server keeps a checked copy of
  *     (`tools/check_design_colours.py`);
  *   - it is self-correcting. PLAYER_INFO overwrites the appearance wholesale

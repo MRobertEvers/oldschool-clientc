@@ -12,7 +12,7 @@
 -- raised before the real start (the recorder was combat 28, and got no box).
 --
 -- Door rule: every trip crosses closed doors by its own press. Every walk below
--- was measured by reach.py (docs/QUEST_ORCHESTRATOR.md).
+-- was measured by reach.py (docs/QUEST_AUTHORING.md).
 
 local LORE = "npc:That used to be OUR stone circle. Unfortunately, many many years ago, dark wizards cast a wicked spell upon it so that they could corrupt its power for their own evil ends."
 local PURIFY = "npc:When they cursed the rocks for their rituals they made them useless to us and our magics. We require a brave adventurer to go on a quest for us to help purify the circle of Varrock."

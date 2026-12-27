@@ -2,7 +2,7 @@
 -- Coal and every ore are mined, sapphires bought, the bars smelted at Keldagrim's
 -- furnace (no ::give of ores or bars).
 --
--- Door rule (re-driven b62, docs/QUEST_ORCHESTRATOR.md standing rules): no goto_tile
+-- Door rule (re-driven b62, docs/QUEST_AUTHORING.md standing rules): no goto_tile
 -- enters or leaves a closed space. Keldagrim is a cave city: it is entered and left
 -- only by what a player uses, every time, and every door, stair, tunnel, boat and
 -- cart between the player and the target is pressed through the driver's verbs

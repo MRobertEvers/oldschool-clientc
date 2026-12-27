@@ -267,7 +267,7 @@ Zuk shield walk and set handling.
 
 There is no content. Before the loop's passes:
 
-1. **Plan** (`docs/minigames/colosseum/COLOSSEUM_PLAN.md`, one Opus agent after the
+1. **Plan** (`docs/archive/2026-10/minigames/colosseum/COLOSSEUM_PLAN.md`, one Opus agent after the
    inventory and the corpus exist): what the cache ships (npcs, locs, interfaces, vars,
    the arena's map square), the raid-wide systems, each wave unit, the open measurement
    table, and a build order. `THEATRE_OF_BLOOD_PLAN.md` is the shape.
@@ -346,8 +346,9 @@ wiki's `Update:` newsposts first (they are namespace 112: search with `srnamespa
 7. **The authors' own play fails first.** Prayer and food run out, attacks stop after an
    eat, a death is read as a kill, a footprint is guessed. Lesson 15 is the list to hand
    the authors on the first launch.
-8. **Generated files are changed in their generator** (`tools/wiki_droptable.py`,
-   `tools/gen_npc_combat.py`); a seam that hand-edits one is reverted.
+8. **Generated files are changed in their generator** (`tools/wiki_droptable.py`); a seam
+   that hand-edits one is reverted. (`tools/gen_npc_combat.py` was retired on 2026-12-15:
+   npc values are authored in each npc's record.)
 9. **Search discipline.** Never a recursive grep or find over the whole content tree
    (about 238,000 files; it has crashed a session): scope to one directory, `--include`,
    `head`; match whole symbols and numeric ids separately.

@@ -12,6 +12,7 @@
 > `pack/<world>/npc.packsources` names). Read a ledger below as that record. The wiki
 > title join they recorded is `tools/wiki_npc_join.py`: the npc's pinned id in
 > `pack/osrs243/npc.pack` against each cached page's infobox ids.
+> `tools/gen_npc_stats.py` and `tools/gen_npc_combat.py` were retired on 2026-12-15.
 
 A plan to take the npcs that actually stand in the rev-239 world, read what the
 OSRS Wiki says about each one, and write that down as content the server reads —

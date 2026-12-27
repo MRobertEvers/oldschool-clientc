@@ -31,7 +31,7 @@
 -- the dial is pointing"), now ONE local function `locate_bob` used at all
 -- three sites.
 --
--- RE-DRIVEN b58 (door rule, docs/QUEST_ORCHESTRATOR.md 2026-10-03): every
+-- RE-DRIVEN b58 (door rule, docs/QUEST_AUTHORING.md 2026-10-03): every
 -- goto now leaves from and lands on an open, unroofed street tile, and every
 -- door between is opened on foot in and out (`pass_door`); the search's moves
 -- are walks while Bob is on screen and waypoint-to-waypoint travel otherwise;
@@ -258,7 +258,7 @@ return {
         local qp_before_result, qp_before = t.var.varp("varp_qp")
 
         -- ---------------------------------------------------------------
-        -- Travel (docs/QUEST_ORCHESTRATOR.md standing rules, 2026-10-03):
+        -- Travel (docs/QUEST_AUTHORING.md standing rules, 2026-10-03):
         -- a goto_tile departs only from an open, unroofed street tile and
         -- lands only on one; every door between the player and a target is
         -- clicked on foot, going in AND coming out. Rooms on this route, all

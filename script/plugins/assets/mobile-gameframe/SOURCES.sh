@@ -70,9 +70,8 @@
 #
 # The chat_paper_*.png beside it are neither cut nor hand-drawn: they are that
 # sheet CUT UP, by tools/cut_chat_sheet_tiles.py, and that script is their
-# provenance the way this one is everything else's.
-#
-#   python3 tools/cut_chat_sheet_tiles.py
+# provenance the way this one is everything else's. It was removed with the
+# mobile gameframe plugin (f41111f0cc; DEPRECATED.txt); read it from git there.
 #
 # The sheet itself is no longer loaded at runtime -- it is the source the
 # pieces come from, and it stays here because a cut with no original is one
@@ -105,8 +104,8 @@
 # grain rather than a shape, so it tolerates blending and always finds three
 # disjoint low-blotch patches to cut from.
 #
-# Recutting them means re-checking MOBILE_PAPER_FRINGE_* in
-# src/plugin/plugins/mobile_gameframe.c, which the cutter can measure off its
+# Recutting them meant re-checking MOBILE_PAPER_FRINGE_* in the removed
+# plugin's mobile_gameframe.c, which the cutter can measure off its
 # own output: `--proof <dir>` composes sheets at four sizes and prints the
 # fringe it finds in each. It is the same 17/17/21/17 the single sheet had.
 # The variant COUNTS are printed too, on every run, whether or not `--proof`

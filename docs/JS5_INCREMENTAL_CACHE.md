@@ -2,8 +2,8 @@
 
 This file is the configuration and protocol-fidelity reference. The working
 document — current TODOs, procedures, measured discoveries and the decision log
-— is [`JS5_INCREMENTAL_CACHE.md`](../JS5_INCREMENTAL_CACHE.md) at the repository
-root.
+— is [`JS5_INCREMENTAL_CACHE_WORKLOG.md`](JS5_INCREMENTAL_CACHE_WORKLOG.md) beside this
+file.
 
 For the pinned RuneLite/GamePack source provenance and a source-to-C mapping,
 see [`src/js5/README.md`](../src/js5/README.md).

@@ -23,7 +23,7 @@
 -- crossing is its own graded row (hop): the stand tile before, the press,
 -- the mirror tile after.
 --
--- THE WHOLE MANOR IS WALKED (owner rule 2026-10-03, docs/QUEST_ORCHESTRATOR.md:
+-- THE WHOLE MANOR IS WALKED (owner rule 2026-10-03, docs/QUEST_AUTHORING.md:
 -- a goto into or out of any closed space is a cheat). goto_tile is used only
 -- for the overland hops in the open grounds: to Veronica, to the front gate,
 -- from the back door to the compost heap, to the fountain, back to the gate.

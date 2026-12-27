@@ -458,7 +458,7 @@ Interface **84**, reached from "View equipment stats" (387:1) on the worn tab.
 Nothing about it is client-side *except the figure* — 84:4 is a MODEL widget
 with `clientCode = 328`, which names the local player, and the client composites
 it from the appearance it already has. See
-[`equipment_if3_rendering.md`](equipment_if3_rendering.md#the-equipment-stats-figure-844-clientcode-328);
+[`equipment_if3_rendering.md`](archive/2026-07/equipment_if3_rendering.md#the-equipment-stats-figure-844-clientcode-328);
 it used to draw a frozen default avatar.
 
 Everything else on the screen is the server's. OldSchool's client draws eighteen

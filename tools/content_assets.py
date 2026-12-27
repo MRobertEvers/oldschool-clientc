@@ -144,7 +144,7 @@ TWO MODES.
   - The tree's own revision (`--own`, assumed when --rev is meta.ini's
     rev_name): only the asset folders and the asset packs'
     lines are written; the config records, meta.ini and the name tables
-    are the tree's and the cache upgrade's (tools/cache_upgrade.py). There
+    are the tree's own and this command does not touch them. There
     is no manifest: a file already in `<kind>/<rev>/` that the unpack
     would write differently is the tree's text (curated names) and is
     kept, and listed, unless `--force`. `--changed-from CACHE` (an older
@@ -1483,7 +1483,7 @@ def seed_names(names_dir, pack_dir):
     as `id=name` lines (with any hashname/hashcode field), its `file("...")`
     dropped, so the unpack names each group as that folder does and writes
     its files under the name, where this command finds them. The dedupe then
-    decides where they are stored. `cache_upgrade.py` gives the name merge's
+    decides where they are stored. A cache upgrade gives the name merge's
     folder; a re-unpack of a revision gives the revision's own."""
     if not os.path.isdir(names_dir):
         die("--names %s is not a directory" % names_dir)

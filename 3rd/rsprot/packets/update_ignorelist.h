@@ -5,7 +5,7 @@
  * UPDATE_IGNORELIST -- server -> client. Ignore list entries.
  *
  * HAND-WRITTEN, and the second of the two sealed-`when` packets
- * docs/RSPROT_CODEC_GENERATOR_PLAN.md §4 argued against generating.
+ * docs/archive/2026-08/RSPROT_CODEC_GENERATOR_PLAN.md §4 argued against generating.
  *
  * ## The tag exists; Kotlin just does not spell it as a field
  *

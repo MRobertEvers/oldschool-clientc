@@ -8,8 +8,8 @@
  * only resubmits a compact vertex stream. What is GL here:
  *
  *   - the vertex stream is one ring buffer (es3_ring_upload), appended at
- *     the head so no flush ever waits on the draw before it. With
- *     TORIRS_ES3_UI_DEFER (the default) a 2D pass is ONE append: every
+ *     the head so no flush ever waits on the draw before it. A 2D pass is
+ *     ONE append: every
  *     batch is recorded as a range of one CPU array and the whole pass is
  *     uploaded, bound and drawn by es3_ui_submit at the end -- see
  *     struct ES3UIDrawRecord and the submit for the GL argument;
@@ -186,7 +186,7 @@ es3_ui_batch_reset(struct TRSPK_Renderer_ES3* renderer)
     memset(&renderer->ui_batch.scissor, 0, sizeof(renderer->ui_batch.scissor));
 }
 
-/* ---- the deferred pass (TORIRS_ES3_UI_DEFER) ---------------------------------- */
+/* ---- the deferred pass ---------------------------------- */
 
 /* Room for `additional` UI vertices at the end of the pass array. */
 static void
@@ -249,9 +249,8 @@ es3_ui_pass_record_append(struct TRSPK_Renderer_ES3* renderer)
 /* The UI program with this frame's projection and the UI blend/depth state.
  * Idempotent through the core's state cache. The projection uniform is
  * program-object state in GL (ES 2.0 §2.10.4: glUniform writes into the
- * program, and the value survives glUseProgram away and back), so on the
- * deferred arm it is pushed only when projection_2d changed; the control arm
- * pushes it every time, as it always did. */
+ * program, and the value survives glUseProgram away and back), so it is
+ * pushed only when projection_2d changed. */
 static void
 es3_ui_apply_states(struct TRSPK_Renderer_ES3* renderer)
 {
@@ -1486,14 +1485,12 @@ es3_ui_rotmask_hash_due(
 }
 
 /*
- * Is a rotmask texture up to date? TORIRS_ES3_ROTMASK_GEN (the default):
- * the producer says when it rewrote the pixels (TRSPK_Renderer_ES3_RotmaskSourceChanged
+ * Is a rotmask texture up to date? The producer says when it rewrote the pixels (TRSPK_Renderer_ES3_RotmaskSourceChanged
  * from app_rebuild_world_map), so a texture uploaded at the current generation
  * is current, and a frame costs one integer compare instead of a walk over
  * the 512x512 bake. Under TORIRS_ES3_DEBUG the hash still runs on its old
  * schedule as a CROSS-CHECK: a hash that changes while the generation did not
  * names an in-place writer nobody told the renderer about, and is logged.
- * The control arm (=0) is the hash alone, as before.
  *
  * Returns true when the texture needs (re)uploading; `*out_hash` carries the
  * hash when one was computed (UINT32_MAX otherwise) so the upload can record

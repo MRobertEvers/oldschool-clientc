@@ -1,9 +1,9 @@
 -- Wanted! -- Temple Knights recruitment, Solus Dellagar hunt.
--- Guide: docs/quests/wanted.md (Quest Helper wanted/Wanted.java, steps.put
+-- Guide: docs/archive/2026-09/quests/wanted.md (Quest Helper wanted/Wanted.java, steps.put
 -- 0..10 -> complete 11). Content: OSRS-Content quest_wanted (wanted_tiffy_amik.rs2,
 -- wanted_commorb.rs2, wanted_daquarius.rs2, wanted_mage.rs2, wanted_hunt.rs2).
 --
--- Requirements (wiki infobox, docs/quests/wanted.md section 2): 32 quest
+-- Requirements (wiki infobox, docs/archive/2026-09/quests/wanted.md section 2): 32 quest
 -- points; Recruitment Drive, The Lost Tribe, Priest in Peril, Enter the
 -- Abyss all finished; the ability to defeat a level 32 Black Knight; 10,000
 -- coins (or components) for the Commorb; 20 un-noted essence. The Sir Amik
@@ -18,7 +18,7 @@
 -- rewards, so this is staging the quest's own genuine gate, not cheating
 -- Wanted!'s own work.
 --
--- Door rule (b67 re-drive; docs/QUEST_ORCHESTRATOR.md standing rules). Every goto departs from and
+-- Door rule (b67 re-drive; docs/QUEST_AUTHORING.md standing rules). Every goto departs from and
 -- lands on an open tile outside, checked with sample_tools/reach.py --root <worktree> (doors closed,
 -- margin 160; the notebook build/orchestrator/fix_b67/wanted.progress.md lists every leg):
 --   * no setup placement: `::wanted` stood the player on the solid tile 2997,3373 and only reset

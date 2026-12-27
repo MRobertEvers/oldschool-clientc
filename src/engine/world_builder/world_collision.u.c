@@ -207,12 +207,12 @@ world_collision_apply_terrain(struct WorldBuilder* builder)
 }
 
 /*
- * Formerly a whole-flag-word column overwrite (0←1, 1←2, 2←3). That matched
- * geometry pushDown's column shape but split dual-tile wall stamps whenever
- * only one side of an edge was LinkBelow — one-way walk-through. Loc and
- * terrain collision now use Client-TS / LostCity place-time level shift, so
- * this pass is intentionally a no-op. Kept so RebuildCenterzoneEnd's call
- * site stays stable.
+ * A no-op: do not overwrite whole flag words by column (0←1, 1←2, 2←3) here.
+ * That matches geometry pushDown's column shape but splits dual-tile wall
+ * stamps whenever only one side of an edge was LinkBelow — one-way
+ * walk-through. Loc and terrain collision use the Client-TS / LostCity
+ * place-time level shift instead. Kept so RebuildCenterzoneEnd's call site
+ * stays stable.
  */
 static void
 world_collision_apply_bridges(struct WorldBuilder* builder)

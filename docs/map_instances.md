@@ -194,6 +194,7 @@ source".
 ```
 make -C src EMBED_SERVER=1 torirs && make -C src torirsserver-scripts
 
+# manifest_osrs230_embed.ini has been removed; use a current file in manifests/
 # the whole-square copy
 SDL_VIDEODRIVER=dummy TORIRSSERVER_VERBOSE=1 TORIRS_MAX_FRAMES=1400 \
   TORIRS_EXIT_BMP=/tmp/inst.bmp TORIRS_NET_CHEAT="mapinstance" \

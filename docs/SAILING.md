@@ -1,7 +1,7 @@
 # Sailing — research notes
 
 Current implementation and visual evidence (2026-09-06):
-[validation report](sailing_validation/README.md), [fast harness](sailing_harness.md),
+[validation report](archive/2026-09/sailing_validation/README.md), [fast harness](sailing_harness.md),
 and [separate collision maps](sailing_collision.md). Earlier prototype values
 and stamped-water test results below are historical; use the current acceptance
 records when assessing the implementation.
@@ -427,7 +427,7 @@ is no persistent bake, a REBUILD needs no invalidation, and the deck's live
 geometry changes are visible in the flat silhouette on the next frame.
 
 That live rendering is one of two strategies behind `struct AppWevFlatOps`
-(`src/app/app_wev_flat.h`), chosen at init by `TORIRS_WEV_FLAT`:
+(`src/render/wev_flat.h`), chosen at init by `TORIRS_WEV_FLAT`:
 
 - `live` -- the deob path above (`app_wev_flat_live.c`).
 - `outline` (default, not the deob's) -- `app_wev_flat_outline.c` rasterises

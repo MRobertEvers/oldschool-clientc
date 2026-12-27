@@ -6100,11 +6100,11 @@ app_plugin_click_node(struct App* app, int32_t node, int op)
     pick.node_index = node;
     pick.node_incarnation = UITree_CompIncarnation(app->tree, node);
     /*
-     * The frame plugin's own suppression is not a fence. Cache/script hiding
+     * A plugin's own suppression is not a fence. Cache/script hiding
      * and any rebuild during menu interception remain hard lifetime fences.
      *
-     * A gameframe plugin hides what it is not showing -- the mobile drawer
-     * puts every sidebar panel away when it is shut -- and that flag is a
+     * A plugin hides what it is not showing -- the removed mobile gameframe's
+     * drawer put every sidebar panel away when shut -- and that flag is a
      * statement about PIXELS. This press is not a click on pixels: it names a
      * component and asks for its action, which is exactly what the orb, the
      * plugin's own tab stone and every other synthesised press mean. Leaving

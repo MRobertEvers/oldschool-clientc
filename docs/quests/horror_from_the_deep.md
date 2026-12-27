@@ -15,7 +15,7 @@ the current prayer-book system.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies that plan's Gates A-D to acceptance, the bridge and key arms,
 lighthouse instancing and stairs, optional books, lamp repair, strange-wall
 offerings, both encounters, death/logout recovery, completion settlement, the

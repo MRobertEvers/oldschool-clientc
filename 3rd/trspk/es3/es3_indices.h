@@ -21,8 +21,8 @@
  * degenerate triangle on the model's first vertex, so the run stays exactly
  * `count * 3` indices long and the caller's reservation is never wrong.
  *
- * This used to say "no SIMD arm: ... this lane is wasm", which stopped being
- * true when the ES 3.0 core became Android's --gles3. On armv7 it is the same
+ * It has a SIMD arm because the ES 3.0 core is not only wasm: it is also
+ * Android's --gles3. On armv7 it is the same
  * loop the ES2 packer needed NEON for -- "a measurable slice of a 2013
  * phone's frame" -- and it moves TWICE the bytes there, because a 32-bit
  * index is twelve bytes a face where the U16 window's is six. So it gets the

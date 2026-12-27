@@ -73,7 +73,7 @@ user stops the loop.
 `content/global/skill/summoning/**`, Wolf Whistle, Evil Turnip and the
 summoning-linked patches were skipped here as "not in OSRS". They are now an
 **explicitly flagged port** with their own queue —
-[`SUMMONING_PORT_QUEUE.md`](SUMMONING_PORT_QUEUE.md) — and must not be
+[`SUMMONING_PORT_QUEUE.md`](archive/2026-08/SUMMONING_PORT_QUEUE.md) — and must not be
 re-added here. Summoning content is gated behind a feature flag and lives in a
 the `torirs_extras` world's `summoning/` folders; it is not claimed to be authentic
 OldSchool content. Do not port summoning slices under *this* queue's loop.

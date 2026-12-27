@@ -310,7 +310,7 @@ App_BootTextOnly(struct App const* app)
 void
 app_async_polls(struct App* app)
 {
-    /* World-load completion is no longer polled here: Task_WorldLoad runs
+    /* World-load completion is not polled here: Task_WorldLoad runs
      * App_WorldLoadFinish itself at its synchronous tail (via on_done, or the
      * REBUILD_NORMAL path's inline call after it awaits the load). */
     app_assets_frame(app);

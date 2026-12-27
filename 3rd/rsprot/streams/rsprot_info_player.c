@@ -5,8 +5,8 @@
  * PlayerInfoClient.decodeBitCodes / getHighResolutionPlayerPosition /
  * getLowResolutionPlayerPosition, which have one shape at every revision this
  * library carries (a new revision that kept them needs only its spec). The port follows the reader this project
- * verified against recordings at 239 and 241
- * (src/net/rev/osrs241/osrs241_entity_info.c). The extended-info tail after
+ * verified against recordings at 239 and 241 (the osrs241 entity-info reader,
+ * since removed). The extended-info tail after
  * the sections is each version's (player_info_v<N>.c), and both write the op
  * list (rsprot_info.h).
  */

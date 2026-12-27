@@ -1,7 +1,7 @@
 -- Twilight's Promise. Relay file: one leg per author, legs table of
 -- docs/quest_authoring/relay.md. Scaffold of tools/quest_gate/new_quest.py replaced.
 -- Guide: Quest Helper helpers/quests/twilightspromise (ladder.py twilightspromise).
--- Parity notes: docs/quests/ladders/twilightspromise.notes.md.
+-- Parity notes: docs/archive/2026-10/quests/ladders/twilightspromise.notes.md.
 
 return {
     id = "twilightspromise",

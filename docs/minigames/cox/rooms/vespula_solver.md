@@ -1,6 +1,6 @@
 # Vespula — solver plan (2026-10-18)
 
-Room file to write after F3/F4: `script/plugins/quest_driver/cox2_vespula.lua`
+Room file: `script/plugins/quest_driver/cox2_vespula.lua`
 (a `QD.T2` room, `cox_vespula`), test `test/raids/cox_vespula.lua`. Every number and
 tell: `vespula_spec.md` (rows Vn). Method: `docs/CONTENT_SOLVER_MANUAL.md`.
 

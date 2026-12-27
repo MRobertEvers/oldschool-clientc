@@ -12,7 +12,7 @@ and another completed-quest count.
 
 Audited: 2026-08-17
 
-Governing plan: [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md). This
+Governing plan: [Quest modernization plan](../archive/2026-08/QUEST_MODERNIZATION_PLAN.md). This
 record applies that plan's Gates A–D to Jamila, every Maisa placement, the
 Necropolis and Ruins of Ullek, the Scabarite tomb, both boss encounters, Zahur
 and the Nardah shop, the Sophanem High Priest's three-quest dispatcher, Osman,

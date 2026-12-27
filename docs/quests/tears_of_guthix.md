@@ -7,7 +7,7 @@
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
 Pinned 2026-09-23 for the tearsofguthix content-parity pass
-(`docs/QUEST_HELPER_COVERAGE_2026-09-23.md`). Source: live
+(`docs/archive/2026-09/QUEST_HELPER_COVERAGE_2026-09-23.md`). Source: live
 https://oldschool.runescape.wiki/w/Tears_of_Guthix (Requirements,
 Walkthrough, Rewards sections), cross-checked against the Quest Helper guide
 (`quest-helper/.../tearsofguthix/TearsOfGuthix.java`).

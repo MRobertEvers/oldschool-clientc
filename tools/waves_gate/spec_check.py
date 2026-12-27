@@ -3,7 +3,7 @@
 (docs/WAVES_ORCHESTRATOR.md section 6; copied from the raid loop's
 tools/raid_gate/spec_check.py at 94f55b306, docs/minigames/waves_loop/FORKED_FROM.md).
 
-    python3 tools/waves_gate/spec_check.py docs/minigames/inferno/encounters/nibblers.tsv ...
+    python3 tools/waves_gate/spec_check.py docs/minigames/inferno/encounters/nibblers_and_pillars.tsv ...
     python3 tools/waves_gate/spec_check.py --all   # every encounters/*.tsv under
                                                    # docs/minigames/inferno/ and colosseum/
 

@@ -15,7 +15,7 @@ es2_painter_write_indices(uint16_t* indices, uint32_t address,
     uint32_t index = 0u;
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
     /*
-     * TORIRS_GLES2_TRIPLET_NEON: eight faces per step. The scalar loop below
+     * NEON (`use_neon`): eight faces per step. The scalar loop below
      * is the reference and the control arm; this produces byte-identical
      * indices. Per lane: in = face < limit (all-ones mask), vertex = address
      * + (face * 3 & in), step = in & 1, and vst3q_u16 interleaves the three

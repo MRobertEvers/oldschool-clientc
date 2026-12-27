@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Export RSProx recordings for the protocol diff (src/net/test/proto_diff.c).
+"""Export RSProx recordings for the protocol diff.
+
+The diff test itself (src/net/test/proto_diff.c, its ledger and the
+`test-proto-diff` target) was removed with the data-driven protocol module
+(c0ad3be34f); this only writes the corpus.
 
     tools/proto_diff_corpus.py --index ~/Documents/git_repos/rsprox-index \\
         --storage ~/rsprox-index-data --blobs /Volumes/MatthewLLM_Shared/rsprox_index_blobs \\
         --out build/proto_diff_corpus [--per-revision 40] [--revisions 239 241]
 
 Writes <revision>_<session>.bin, newest sessions first, skipping a blob the
-store cannot read. Then:
+store cannot read.
 
-    make -C src test-proto-diff CORPUS="$(ls build/proto_diff_corpus/*.bin)"
-
-The recordings are Jagex's traffic and are not committed; this is how the
-corpus the ledger (src/net/test/proto_diff_expected.txt) was measured on is
-rebuilt.
+The recordings are Jagex's traffic and are not committed.
 """
 import argparse
 import os

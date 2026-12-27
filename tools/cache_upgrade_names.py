@@ -47,8 +47,8 @@ The RENAME TABLE (`<tree>/port/renames.compack`, docs/PACK_REVCONFIG.md
 "Names, not ids, on disk") is written from these logs: a player save names
 its objs, invs, varps, varbits and dbrows, and a record that kept its id and
 changed its name is found under the old name through `<type> <old>=<new>`.
-tools/cache_upgrade.py merges each upgrade's pairs into it
-(`renames_merge`); for an upgrade already run, from its log:
+`renames_merge` merges each upgrade's pairs into it (the upgrade tool that
+called it, cache_upgrade.py, is retired); for an upgrade's log:
 
     tools/cache_upgrade_names.py --renames --tree X \
         --log X/port/cache_upgrade_names_243.tsv [--write]

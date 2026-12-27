@@ -2,14 +2,13 @@
  * The HIGHLIGHT_* family (7000..7044), driven through the real VM dispatch
  * against a recording host.
  *
- * This client draws no highlight overlay, so every one of these opcodes is a
- * host-side no-op — which is exactly why the family needs pinning. A no-op that
- * is *dispatched* pops the right arguments and leaves the stack where the
- * script expects it; a no-op that falls through to CS2VM2_Op_StackMetaStub does
- * the same arithmetic from the generated table but never reaches the host, and
- * announces itself as a faked result. Half of this family used to do the
- * latter: opening the settings panel ran HIGHLIGHT_TILE_SETUP (clientscript
- * 4763) and HIGHLIGHT_TILE_CLEAR (5198) straight into the stub.
+ * The recording host here only records, which pins the dispatch itself. An
+ * opcode that is *dispatched* pops the right arguments, leaves the stack where
+ * the script expects it and reaches the host; one that falls through to
+ * CS2VM2_Op_StackMetaStub does the same arithmetic from the generated table but
+ * never reaches the host, so nothing is stored to draw. Opening the settings
+ * panel runs HIGHLIGHT_TILE_SETUP (clientscript 4763) and HIGHLIGHT_TILE_CLEAR
+ * (5198).
  *
  * So the test is "the host was reached, with these arguments, and the stack is
  * this deep afterwards", for all 45 opcodes. The arities below are written out

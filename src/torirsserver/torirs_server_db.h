@@ -16,7 +16,7 @@ struct RSCache_ServerPack;
  * it.
  *
  * Not to be confused with the *cache's* db tables, which the cache's dbtable records
- * holds and rev 230's CS2 reads through its own DB_* opcodes (docs/cs2vm.md).
+ * holds and rev 230's CS2 reads through its own DB_* opcodes (docs/archive/2026-06/cs2vm.md).
  * Those belong to the client. These belong to the server, and their ids are
  * allocated above the cache's high-water mark so the two populations cannot
  * collide — see pack/dbtable.pack.

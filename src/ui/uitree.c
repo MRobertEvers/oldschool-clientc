@@ -8785,8 +8785,8 @@ UITree_ComponentOrAncestorHidden(
     struct UITree const* tree,
     int component_id)
 {
-    /* Cache/script activity remains live beneath a plugin frame so native CS2
-     * state is current the instant the effective frame layer is released. */
+    /* Cache/script activity remains live beneath a plugin's hide so native CS2
+     * state is current the instant the plugin releases it. */
     return uitree_node_or_ancestor_hidden(
         tree, UITree_FindByComponentId(tree, component_id), 0, 0);
 }
