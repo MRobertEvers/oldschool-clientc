@@ -29,6 +29,7 @@ ToriDraw_AnimationSetSeqMeta(
 {
     assert(anim);
     assert(meta);
+    assert(!anim->one_block);
 
     TORIDRAW_FREE(anim->walkmerge);
     anim->walkmerge = NULL;
@@ -177,6 +178,11 @@ ToriDraw_AnimationFree(struct ToriDraw_Animation* anim)
 {
     if( !anim )
         return;
+    if( anim->one_block )
+    {
+        TORIDRAW_FREE(anim);
+        return;
+    }
 
     ToriDraw_AnimbaseFree(anim->base);
 

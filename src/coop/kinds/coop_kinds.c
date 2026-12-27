@@ -2,6 +2,7 @@
 
 #include "coop/kinds/coop_model_decode.h"
 #include "coop/kinds/coop_sample_decode.h"
+#include "coop/kinds/coop_sequence_decode.h"
 #include "coop/kinds/coop_sound_render.h"
 #include "coop/kinds/coop_sprite_decode.h"
 #include "coop/kinds/coop_worldmap_decode.h"
@@ -12,6 +13,7 @@ static struct CoopSealedKind const k_kinds[COOP_KIND_COUNT] = {
     [COOP_KIND_WORLDMAP_DECODE] = COOP_WORLDMAP_DECODE_KIND,
     [COOP_KIND_MODEL_DECODE] = COOP_MODEL_DECODE_KIND,
     [COOP_KIND_SPRITE_DECODE] = COOP_SPRITE_DECODE_KIND,
+    [COOP_KIND_SEQUENCE_DECODE] = COOP_SEQUENCE_DECODE_KIND,
 };
 
 struct CoopSealedKind const*

@@ -16,7 +16,7 @@ static uint32_t
 aligned(size_t bytes)
 {
     assert(bytes < (size_t)1 << 31);
-    return ((uint32_t)bytes + 7u) & ~7u;
+    return ((uint32_t)bytes + 15u) & ~15u;
 }
 
 void*
@@ -42,6 +42,7 @@ CoopFlat_Put(
         return (void*)from;
     }
     memcpy(flat->body + at, from, bytes);
+    memset(flat->body + at + bytes, 0, aligned(bytes) - bytes);
     memcpy(place, &offset, sizeof(offset));
     flat->pointers[flat->pointer_count++] = (CoopOffset)((char*)place - flat->body);
     return flat->body + at;
@@ -76,26 +77,33 @@ CoopFlat_New(
         .bytes = aligned(bytes),
         .pointers = COOP_PARCEL_AT(parcel, head.pointers, CoopOffset) };
     memcpy(flat.body, root, bytes);
+    memset(flat.body + bytes, 0, aligned(bytes) - bytes);
     put(&flat, flat.body, root);
     assert(flat.bytes == head.bytes);
     assert(flat.pointer_count == head.pointer_count);
     return parcel;
 }
 
+size_t
+CoopFlat_Bytes(struct CoopParcel const* parcel)
+{
+    assert(parcel);
+    return COOP_PARCEL_READ_ROOT(parcel, struct FlatHead)->bytes;
+}
+
 void*
 CoopFlat_Open(
     struct CoopParcel const* parcel,
-    struct ToriMem_Group* group)
+    void* memory)
 {
     struct FlatHead const* head;
     CoopOffset const* pointers;
-    char* block;
+    char* const block = memory;
 
     assert(parcel);
+    assert(memory);
     head = COOP_PARCEL_READ_ROOT(parcel, struct FlatHead);
     pointers = COOP_PARCEL_READ_AT(parcel, head->pointers, CoopOffset);
-    block = ToriMem_Alloc(group, head->bytes);
-    assert(block);
     memcpy(block, COOP_PARCEL_READ_AT(parcel, head->body, char), head->bytes);
     for( int i = 0; i < head->pointer_count; i++ )
     {

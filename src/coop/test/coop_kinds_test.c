@@ -16,6 +16,7 @@
 #include "coop/kinds/coop_kinds.h"
 #include "coop/kinds/coop_model_decode.h"
 #include "coop/kinds/coop_sample_decode.h"
+#include "coop/kinds/coop_sequence_decode.h"
 #include "coop/kinds/coop_sound_render.h"
 #include "coop/kinds/coop_sprite_decode.h"
 #include "coop/kinds/coop_worldmap_decode.h"
@@ -23,6 +24,8 @@
 #include "coop/test/coop_test.h"
 #include "mem/torimem_rscache.h"
 #include "platform/platform_worker_thread.h"
+
+#include "filelist.h"
 
 #include <assert.h>
 #include <string.h>
@@ -201,6 +204,59 @@ add_sprites(
     KindsSet_Add(set, COOP_KIND_SPRITE_DECODE, CoopSpriteDecode_In(profile, 900000));
 }
 
+/* Classic and skeletal ones, over what each reads. */
+static void
+add_sequences(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile)
+{
+    static int const ids[] = { 808, 819, 7, 1500, 4230, 9029, 10170, 11430, 11900, 12200 };
+    struct RSCache_Dat2DiskArchive* const group =
+        load(disk, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE);
+    struct RSCache_FileList* files;
+
+    assert(group);
+    files = RSCache_FileListNewFromDecode(group->data, group->data_size, group->file_count);
+    assert(files);
+    for( size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); i++ )
+    {
+        int at = 0;
+        struct CoopSealed sealed = { 0 };
+        struct CoopSequenceDecodeState state = { 0 };
+        struct CoopParcel* in;
+
+        while( at < group->file_count && group->file_ids[at] != ids[i] )
+            at++;
+        if( at == group->file_count )
+            continue;
+        in = CoopSequenceDecode_In(profile, ids[i], files->files[at], files->file_sizes[at]);
+        /* What it asks for is stored as it asks for it. */
+        sealed.in = in;
+        sealed.state = &state;
+        while( CoopSequenceDecode_Step(&sealed) == COOP_STEP_WAIT )
+        {
+            sealed.answer_count = sealed.ask_count;
+            for( int ask = 0; ask < sealed.ask_count; ask++ )
+            {
+                int row = 0;
+
+                store(set, disk, CoopArchiveBytes_KeyTable(sealed.asks[ask]), CoopArchiveBytes_KeyArchive(sealed.asks[ask]));
+                while( row < set->key_count && set->keys[row] != sealed.asks[ask] )
+                    row++;
+                sealed.answers[ask].status = row < set->key_count ? COOP_OK : COOP_ABSENT;
+                sealed.answers[ask].parcel = row < set->key_count ? set->bytes[row] : NULL;
+            }
+            sealed.ask_count = 0;
+        }
+        CoopParcel_Free(sealed.emit);
+        CoopSequenceDecode_Drop(&state);
+        KindsSet_Add(set, COOP_KIND_SEQUENCE_DECODE, in);
+    }
+    RSCache_FileListFree(files);
+    RSCache_Dat2DiskArchiveFree(group);
+}
+
 /* ---- the runs -------------------------------------------------------------- */
 
 static void
@@ -277,6 +333,7 @@ main(
     add_worldmap(&set, disk, &profile);
     add_models(&set, disk, &profile);
     add_sprites(&set, disk, &profile);
+    add_sequences(&set, disk, &profile);
 
     run = KindsRun_New(&set, NULL);
     while( KindsRun_Step(run) < set.case_count )

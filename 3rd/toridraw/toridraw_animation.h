@@ -63,6 +63,8 @@ struct ToriDraw_AnimFrameSoundMap
 
 struct ToriDraw_Animation
 {
+    /* It and everything it points to are one allocation, at its start. */
+    bool one_block;
     struct ToriDraw_AnimBase* base;
     struct ToriDraw_AnimFrame* frames;
     int frame_count;

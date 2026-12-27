@@ -124,6 +124,11 @@ CoopBridge_FinishNow(
     enum CoopKind kind,
     uint64_t share);
 
+/* Is `task` one that reads for sealed tasks? The tasks that wait for it are
+ * parked on the triggers it has primed. */
+int
+CoopBridge_IsRead(struct ToriRS_Task const* task);
+
 /* ---- detaching ------------------------------------------------------------ */
 
 /* Who applies the results of detached work: `land` runs in a task on `main`,

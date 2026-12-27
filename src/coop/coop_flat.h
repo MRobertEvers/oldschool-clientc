@@ -3,8 +3,8 @@
 
 /*
  * FLAT: a structure with pointers in it, as one parcel. A sealed task makes the
- * structure its own way and flattens it; the owner opens it, into one block of
- * its own memory that one free releases.
+ * structure its own way and flattens it; the owner opens it in one block of its
+ * own memory, which one free releases. Every piece is 16-aligned in it.
  *
  *   static void
  *   put_model(struct CoopFlat* flat, void* to, void const* from)
@@ -14,13 +14,13 @@
  *       CoopFlat_Put(flat, &model->x, made->x, count * sizeof(*made->x));
  *   }
  *   parcel = CoopFlat_New(put_model, made, sizeof(*made));
- *   model = CoopFlat_Open(parcel, group);
+ *   memory = malloc(CoopFlat_Bytes(parcel));
+ *   model = CoopFlat_Open(parcel, memory);
  *
- * Uses: parcel, mem.
+ * Uses: parcel.
  */
 
 #include "coop/coop_parcel.h"
-#include "mem/torirs_mem.h"
 
 struct CoopFlat
 {
@@ -53,10 +53,15 @@ CoopFlat_New(
     void const* root,
     size_t bytes);
 
-/* The root, at the start of one block of `group` with everything it points to. */
+/* The memory it opens into, which its owner allocates. */
+size_t
+CoopFlat_Bytes(struct CoopParcel const* parcel);
+
+/* The structure, at the start of `memory`, with everything it points to behind
+ * it. Returns `memory`. */
 void*
 CoopFlat_Open(
     struct CoopParcel const* parcel,
-    struct ToriMem_Group* group);
+    void* memory);
 
 #endif

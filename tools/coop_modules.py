@@ -28,7 +28,7 @@ SDK = ["ToriMem_", "CoopParcel_", "CoopLayout_"]
 # name: (files, modules it may use, other headers it may include)
 MODULES = {
     "parcel": (["coop_parcel"], [], [MEM]),
-    "flat": (["coop_flat"], ["parcel"], [MEM]),
+    "flat": (["coop_flat"], ["parcel"], []),
     "idmap": (["coop_idmap"], [], [MEM]),
     "port": (["coop_port"], ["parcel"], [MEM]),
     "archive": (["coop_archive"], ["idmap", "port"], [MEM]),
@@ -45,12 +45,16 @@ MODULES = {
 BOUND = {
     "kinds": (
         ["kinds/coop_kinds", "kinds/coop_archive_bytes", "kinds/coop_sound_render", "kinds/coop_sample_decode",
-         "kinds/coop_worldmap_decode", "kinds/coop_model_decode", "kinds/coop_sprite_decode"],
-        ["sealed"],
-        [MEM, "engine/png_decode.h", "engine/torirs_model_from_rscache.h", "engine/torirs_sprite_from_rscache.h",
+         "kinds/coop_worldmap_decode", "kinds/coop_model_decode", "kinds/coop_sprite_decode",
+         "kinds/coop_sequence_decode"],
+        ["sealed", "flat"],
+        [MEM, "mem/torimem_toridraw.h", "toridraw_animation.h", "engine/toridraw_animation_from_rscache.h", "filelist.h",
+         "datatypes/dat2_animaya.h", "datatypes/dat2_config_sequence.h", "datatypes/dat2_frame.h",
+         "datatypes/dat2_framemap.h", "datatypes/dat2_skeletalbase.h", "engine/png_decode.h", "engine/torirs_model_from_rscache.h", "engine/torirs_sprite_from_rscache.h",
          "engine/torirs_types.h",
          "taskworker/taskworker_profile.h"],
-        SDK + ["CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "ToriRS_Sprite", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
+        SDK + ["CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_SkeletalAnim",
+               "g_toridraw_allocator", "ToriRS_Sprite", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
                "g_rscache", "PngDecode_"],
     ),
     "carrier_platform": (
@@ -113,7 +117,7 @@ def include_faults(src, name):
 
 def compile_object(src, real, path, out):
     includes = [f"-I{src}"] + ([f"-I{real}"] if real != src else [])
-    includes += [f"-I{real}/..", f"-I{real}/../3rd/rscache/include", f"-I{real}/../3rd/rscache/src"]
+    includes += [f"-I{real}/..", f"-I{real}/../3rd/rscache/include", f"-I{real}/../3rd/rscache/src", f"-I{real}/../3rd/toridraw"]
     return subprocess.run([*CC, *FLAGS, *includes, "-c", path, "-o", out], capture_output=True, text=True)
 
 

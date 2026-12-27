@@ -220,6 +220,13 @@ read_run(
 
 static struct ToriRS_TaskVTable k_read_vtable = { .run = read_run, .free = bridge_task_free };
 
+int
+CoopBridge_IsRead(struct ToriRS_Task const* task)
+{
+    assert(task);
+    return task->vtable == &k_read_vtable;
+}
+
 /* A task for each key nobody reads yet. They ask for theirs in one pass of
  * their queue, so what was asked for in one turn goes to the executor
  * together. One that nobody waits for names its key when it first runs: it may

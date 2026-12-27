@@ -1024,6 +1024,14 @@ app_io_budget_us(struct App const* app)
     return (uint64_t)APP_IO_BUDGET_US_DEFAULT;
 }
 
+static int
+loads_a_sequence(struct ToriRS_Task const* task)
+{
+    struct AssetLoadTask const* const load = AssetLoadTask_Of(task);
+
+    return load && load->key.kind == ASSET_KIND_SEQUENCE;
+}
+
 /*
  * Which reads the frame budget may hold (Platform_IO_SetHoldFilter, set in
  * App_Init): every cache read but a SEQUENCE load's. A sequence is not only
@@ -1041,13 +1049,23 @@ app_io_may_hold(
     struct ToriRS_IOItem const* item)
 {
     struct ToriRS_Task const* task;
-    struct AssetLoadTask const* load;
+    int waiting = 0;
 
     (void)ud;
     assert(item);
     task = (struct ToriRS_Task const*)((char const*)item - offsetof(struct ToriRS_Task, io));
-    load = AssetLoadTask_Of(task);
-    return !load || load->key.kind != ASSET_KIND_SEQUENCE;
+    if( !CoopBridge_IsRead(task) )
+        return !loads_a_sequence(task);
+    /* The store's read is for the loads that wait on it. One of several that a
+     * decode needs may have none: it waits on another of them. */
+    for( struct ToriRS_Trigger const* wake = task->owner.primed; wake; wake = wake->owner_next )
+        for( struct ToriRS_Task const* waiter = wake->subs; waiter; waiter = waiter->park_next )
+        {
+            if( loads_a_sequence(waiter) )
+                return 0;
+            waiting = 1;
+        }
+    return waiting;
 }
 
 static void

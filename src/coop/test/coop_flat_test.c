@@ -2,6 +2,7 @@
 #include "coop/coop_flat.h"
 
 #include "coop/test/coop_test.h"
+#include "mem/torirs_mem.h"
 
 #include <string.h>
 
@@ -48,8 +49,8 @@ main(void)
     struct Table const made = { "abcd", 3, rows, words, NULL };
     struct CoopParcel* const parcel = CoopFlat_New(put_table, &made, sizeof(made));
     struct CoopParcel* const moved = CoopParcel_Copy(parcel);
-    struct Table* first = CoopFlat_Open(moved, ToriMem_Assets());
-    struct Table* const second = CoopFlat_Open(moved, ToriMem_Assets());
+    struct Table* first = CoopFlat_Open(moved, ToriMem_Alloc(ToriMem_Assets(), CoopFlat_Bytes(moved)));
+    struct Table* const second = CoopFlat_Open(moved, ToriMem_Alloc(ToriMem_Assets(), CoopFlat_Bytes(moved)));
 
     CoopParcel_Free(parcel);
     CoopParcel_Free(moved);
