@@ -7,7 +7,7 @@
  *
  * D1: a dialogue row's real action is RESUME_PAUSEBUTTON with action_index
  * -1, never a numbered IF_BUTTON, so every continue and every option choice
- * drives app->host.resume_pausebutton_component_id.
+ * raises RS_CS2_OUT_RESUME_PAUSEBUTTON.
  * D6: pause_pending is compared BY COMPONENT ID -- every sub-interface mount
  * calls UITree_SetPausePending(tree, -1) unconditionally, so presence alone
  * says nothing.
@@ -84,7 +84,7 @@ DriveChat_Resume(struct App* app, int component_id)
     if( app->tree && UITree_PausePendingActive(app->tree) )
         return DRIVE_REFUSED;
 
-    app->host.resume_pausebutton_component_id = component_id;
+    RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_RESUME_PAUSEBUTTON, &component_id);
     return DRIVE_OK;
 }
 
@@ -105,12 +105,10 @@ enum DriveResult
 DriveChat_CloseModal(struct App* app)
 {
     assert(app);
-    /* Idempotent by construction: setting an already-set flag changes
-     * nothing, and app_cs2_flush_notifications drains it the same tick
-     * (src/app/app_cs2_flush.c:142-165), which is also what aborts any
-     * outstanding COUNTDIALOG/NAMEDIALOG wait server-side
-     * (ToriRSServer_WorldCloseModalEx). */
-    app->host.close_modal_requested = true;
+    /* Delivered in the next frame (app_cs2_deliver_outbox); the server's
+     * CLOSE_MODAL is also what aborts an outstanding COUNTDIALOG or NAMEDIALOG
+     * wait there (ToriRSServer_WorldCloseModalEx). */
+    RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_CLOSE_MODAL, NULL);
     return DRIVE_OK;
 }
 

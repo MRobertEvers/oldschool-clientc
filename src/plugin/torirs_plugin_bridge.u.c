@@ -2932,6 +2932,7 @@ app_plugin_script_run(
     host->script_callback = saved_callback;
     host->item_search = saved_item_search;
     CS2VM2_Release(vm);
+    RS_CS2_ScriptEnd(host);
     return result;
 }
 

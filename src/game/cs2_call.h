@@ -13,7 +13,6 @@
  * (RS_CS2_Raise), and so does everyone who is inside a packet or an input pass.
  */
 
-#include "game/cs2_raised.h"
 #include "game/cs2_transmit.h"
 
 #include <stdint.h>
@@ -66,6 +65,22 @@ RS_CS2_Call(
     struct RS_CS2Host* host,
     struct RS_CS2Call const* call);
 
+/** Pick operation `op_index` of node `node`: run its on-op script and tell the
+ *  server (deob Statics.method3476). From inside a script (cc_triggerop) it is
+ *  done when that script ends, after the ops picked before it. */
+void
+RS_CS2_PickOp(
+    struct RS_CS2Host* host,
+    int32_t node,
+    int op_index);
+
+/** What a script leaves for its end, in the reference's order (deob
+ *  Statics.method4464's finally): the ops it picked, in their order, then the
+ *  close it asked for. RS_CS2_Call does it; whoever runs a script on a VM of
+ *  its own calls this when the script is over. */
+void
+RS_CS2_ScriptEnd(struct RS_CS2Host* host);
+
 /** Run it later, in its turn: what the call points at is copied, with the
  *  host's event (key, mouse, op, drag target) as it is now. `join` (may be NULL)
  *  is counted up here and down when the script has ended. */
@@ -92,11 +107,10 @@ RS_CS2_RaiseTransmit(
     int const* ids,
     int id_count);
 
-/** Run, in order, everything raised before the main queue's task number
- *  `before` was posted (TaskRunner_HeadNumber), what those raise included.
- *  Returns how many ran. */
+/** Run the oldest one, if it was raised before the main queue's task number
+ *  `before` was posted (TaskRunner_HeadNumber). Says whether it did. */
 int
-RS_CS2_RunRaised(
+RS_CS2_RunNextRaised(
     struct RS_CS2Host* host,
     uint64_t before);
 
@@ -117,9 +131,5 @@ char const*
 RS_CS2_RaisedName(
     struct RS_CS2Host const* host,
     int index);
-
-/** Drop everything raised and free the list. */
-void
-RS_CS2_RaisedFree(struct RS_CS2Host* host);
 
 #endif

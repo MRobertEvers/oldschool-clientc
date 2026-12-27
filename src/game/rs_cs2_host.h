@@ -4,7 +4,8 @@
 #include "cs2vm2/cs2vm2_host.h"
 #include "game/cs2_text_template.h"
 #include "game/rs_clan.h"
-#include "game/cs2_raised.h"
+#include "game/cs2_outbox.h"
+#include "game/cs2_records.h"
 #include "game/rs_group_store.h"
 #include "game/rs_clientop.h"
 #include "game/rs_friends_chat.h"
@@ -32,71 +33,6 @@ struct RS_Social;
 struct RS_Chat;
 struct LootStore;
 struct ToriRS_Component;
-
-/*
- * Outbound social requests a CS2 script made.
- *
- * The friends panel's buttons are pure CS2: "Add Friend" runs the cache's own
- * onop, which opens a name prompt, and Enter runs clientscript 681, which calls
- * friend_add / ignore_del / chat_setfilter / chat_sendprivate. Each of those
- * has to reach the server, and this host has no network pointer — so the
- * request is parked here and the App drains it on the next tick, which is the
- * shape `logout_requested` and `close_modal_requested` already use. Unlike
- * those two these carry arguments, and more than one can arrive in a tick
- * (script 681 sends a CHAT_SETMODE and a private message in a single run), so
- * it is a small queue rather than a flag.
- */
-enum RS_CS2SocialSendKind
-{
-    RS_CS2_SOCIAL_SEND_NONE = 0,
-    RS_CS2_SOCIAL_SEND_FRIEND_ADD,
-    RS_CS2_SOCIAL_SEND_FRIEND_DEL,
-    RS_CS2_SOCIAL_SEND_IGNORE_ADD,
-    RS_CS2_SOCIAL_SEND_IGNORE_DEL,
-    RS_CS2_SOCIAL_SEND_CHAT_SETMODE,
-    RS_CS2_SOCIAL_SEND_MESSAGE_PRIVATE,
-    RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC,
-    RS_CS2_SOCIAL_SEND_CHEAT,
-    /** RESUME_COUNTDIALOG (3104) — not social, and neither is CHEAT above.
-     *  What this queue actually is, and has been since CHEAT joined it, is
-     *  "outbound packets a CS2 script asked for": the one thing they share is
-     *  that the CS2 host has no socket. The number rides in `text` because
-     *  that is the form the opcode pops it in. */
-    RS_CS2_SOCIAL_SEND_RESUME_COUNTDIALOG,
-    /* The other dialog resumes (3105, 3106, 3114, 3115): `text`, `text`,
-     * `long_value` and `values[0]` (the obj). */
-    RS_CS2_SOCIAL_SEND_RESUME_NAMEDIALOG,
-    RS_CS2_SOCIAL_SEND_RESUME_STRINGDIALOG,
-    RS_CS2_SOCIAL_SEND_RESUME_COUNTDIALOG_LONG,
-    RS_CS2_SOCIAL_SEND_RESUME_OBJDIALOG,
-    /* opplayer (3107): values[0] the op, values[1] the player's slot. */
-    RS_CS2_SOCIAL_SEND_OPPLAYER,
-    /* bug_report (3116): `text` the description, `text2` the instructions,
-     * values[0] the template. */
-    RS_CS2_SOCIAL_SEND_BUG_REPORT,
-    /* chat_sendabusereport (5002): `name`, values[0] the wire rule (rule - 1),
-     * values[1] the mute flag. */
-    RS_CS2_SOCIAL_SEND_ABUSE_REPORT,
-    /* Friends chat and clans (36xx / 38xx). `name` the player, values[0] the
-     * clan index, values[1] the member slot, values[2] the muted flag or the
-     * friends-chat rank. */
-    RS_CS2_SOCIAL_SEND_FRIENDCHAT_JOIN,
-    RS_CS2_SOCIAL_SEND_FRIENDCHAT_LEAVE,
-    RS_CS2_SOCIAL_SEND_FRIENDCHAT_KICK,
-    RS_CS2_SOCIAL_SEND_FRIENDCHAT_SETRANK,
-    RS_CS2_SOCIAL_SEND_CLAN_KICKUSER,
-    RS_CS2_SOCIAL_SEND_CLAN_ADDBANNED,
-    RS_CS2_SOCIAL_SEND_CLAN_SETMUTED,
-    /* A clan delta was missing its base: values[0] the clan index. */
-    RS_CS2_SOCIAL_SEND_CLANCHANNEL_FULL_REQUEST,
-    RS_CS2_SOCIAL_SEND_CLANSETTINGS_FULL_REQUEST,
-};
-
-#define RS_CS2_HOST_SOCIAL_SEND_MAX 8
-
-#define RS_CS2_HOST_SOCIAL_NAME_LEN 32
-/* A bug report's two fields are each accepted up to 500 characters. */
-#define RS_CS2_HOST_SOCIAL_TEXT_LEN 501
 
 #define RS_CS2_STOCKMARKET_SLOTS 8
 
@@ -141,39 +77,10 @@ struct RS_CS2TradingPost
     int64_t clock_offset_ms;
 };
 
-/* Pending IF_CALLONRESIZE requests. 16 is well past what this cache asks for —
- * the seventeen call sites are all one-per-script and the longest chain a
- * listener starts is two deep — and the queue reports an overflow rather than
- * dropping quietly, because a panel that never ran its own builder is a blank
- * panel with no other symptom. */
-#define RS_CS2_HOST_CALL_ON_RESIZE_MAX 16
-
-/* Pending CC_TRIGGEROP requests. Same shape and reasoning as
- * RS_CS2_HOST_CALL_ON_RESIZE_MAX above — one queued pair per call site. */
-#define RS_CS2_HOST_TRIGGER_OP_MAX 16
-
-/* Pending IF_SCRIPT_TRIGGER → IF_BUTTON1 sends. One click synthesizes one
- * packet; 16 matches the other deferred queues. */
-#define RS_CS2_HOST_TRIGGEROPLOCAL_MAX 16
-
-/*
- * Pending sound requests from scripts.
- *
- * Deeper than the other deferred queues because sound is bulk: a single tab
- * switch can fire several interaction sounds, and one bake of a busy interface
- * more. Dropping a UI click sound is not fatal, but the whole point of the
- * queue is that the common case never reaches the limit.
- */
-#define RS_CS2_HOST_SOUND_MAX 64
-
 /** Settings-panel row uses buffered for the App between two frames. A person
  *  cannot click eight rows in one frame; the depth is for a frame that stalls,
  *  not for a burst. */
 #define RS_CS2_HOST_SETTINGS_ACTIONS_MAX 8
-
-/** What a settings mirror entry writes (`settings_mirror_kind`). */
-#define RS_CS2_SETTINGS_MIRROR_VARBIT 0
-#define RS_CS2_SETTINGS_MIRROR_VARP 1
 
 /** Colour rows the panel is expected to hold at once. The rev-239 cache's read
  *  hub (script_4181) switches on 49 setting ids across every category; this is
@@ -509,26 +416,6 @@ struct RS_CS2AudioSettings
     int area_sounds;
 };
 
-struct RS_CS2SocialSend
-{
-    int kind; /* enum RS_CS2SocialSendKind */
-    /** Target player: the four list ops and MESSAGE_PRIVATE. */
-    char name[RS_CS2_HOST_SOCIAL_NAME_LEN];
-    /** Message body: MESSAGE_PRIVATE, MESSAGE_PUBLIC and CHEAT. */
-    char text[RS_CS2_HOST_SOCIAL_TEXT_LEN];
-    /** public / private / trade: CHAT_SETMODE only. */
-    int modes[3];
-    /** Packed colour/effect the line is spoken in: MESSAGE_PUBLIC only. High
-     *  byte colour, low byte effect. */
-    int colour_effect;
-    /** A second text: BUG_REPORT's instructions. */
-    char text2[RS_CS2_HOST_SOCIAL_TEXT_LEN];
-    /** Per-kind integer arguments; see enum RS_CS2SocialSendKind. */
-    int values[4];
-    /** RESUME_COUNTDIALOG_LONG's amount. */
-    int64_t long_value;
-};
-
 /* The draw-player-names mask (SETDRAWPLAYERNAMES_*, 3120..3124). */
 #define RS_CS2_DRAW_NAMES_FRIENDS 1
 #define RS_CS2_DRAW_NAMES_CLAN 2
@@ -660,64 +547,12 @@ RS_CS2ClientState_Init(struct RS_CS2ClientState* state);
 void
 RS_CS2ClientState_Free(struct RS_CS2ClientState* state);
 
-/** A CC_TRIGGEROP request: which component's on_op to run, and the op index
- *  to report to it as event_opindex. */
-struct RS_CS2TriggerOp
-{
-    int component_id;
-    struct UITreeNodeRef ref;
-    int op_index;
-};
-
-/**
- * A sound a script asked for, waiting for the App to play it.
- *
- * Queued rather than played inline for the same reason as the other host
- * requests: this is reached from inside a running CS2 script, which has no
- * business touching the audio queue mid-execution.
- */
-struct RS_CS2Sound
-{
-    /** enum RS_CS2SoundKind. */
-    int kind;
-    int id;
-    int secondary_id;
-    int loops;
-    /** Client cycles, as the scripts carry them; converted where it is played. */
-    int delay;
-    int fade_out_delay;
-    int fade_out_speed;
-    int fade_in_delay;
-    int fade_in_speed;
-};
-
-enum RS_CS2SoundKind
-{
-    RS_CS2_SOUND_SYNTH = 0,
-    RS_CS2_SOUND_SONG,
-    RS_CS2_SOUND_JINGLE,
-    RS_CS2_SOUND_SONG_WITHSECONDARY,
-};
-
 /** Which server-settable field a script wrote (RS_CS2Host.if_written). */
 enum RS_CS2IfWrite
 {
     RS_CS2_IF_WRITE_HIDE = 0,
     RS_CS2_IF_WRITE_TEXT,
     RS_CS2_IF_WRITE_COLOUR,
-};
-
-/** Deferred native IF_SCRIPT_TRIGGER; own strings after the VM returns. */
-struct RS_CS2TriggerOpLocal
-{
-    int component_id;
-    struct UITreeNodeRef ref;
-    int sub;
-    int crc;
-    int child;
-    char signature[17];
-    int values[16];
-    char strings[16][256];
 };
 
 /*
@@ -899,7 +734,19 @@ struct RS_CS2HostTables
 struct RS_CS2Host
 {
     /** The scripts raised and not yet run (game/cs2_call.h). */
-    struct RS_CS2Raised raised;
+    struct RS_CS2Records raised;
+    /** What the scripts ask of everyone outside the interface, in the order
+     *  they asked (game/cs2_outbox.h). */
+    struct RS_CS2Records outbox;
+    /** The widgets whose on-resize listener IF_CALLONRESIZE asked for
+     *  (struct UITreeNodeRef): raised once the layout is made
+     *  (RS_CS2_RaiseResizes), as the reference queues them behind its scripts. */
+    struct RS_CS2Records resizes;
+    /** The ops the running script picked, for its end (RS_CS2_ScriptEnd). */
+    struct RS_CS2Records picked_ops;
+    int picked_ops_depth;
+    /** IF_CLOSE (3103): the running script asked to close the modals. */
+    bool close_at_end;
     /** A script is on the stack: another may only be raised. */
     bool script_running;
     /** The MAIN queue (borrowed: the App's packet_runner): a raised script takes
@@ -1313,8 +1160,7 @@ struct RS_CS2Host
     int world_entity_draw_limit;
     /** Window mode (enum CS2VM_WindowMode), backing GET/SETWINDOWMODE and their
      *  `default` siblings. `window_mode_dirty` is raised by a SET and drained by
-     *  the App, which owns the canvas and the SDL window — same shape as
-     *  `close_modal_requested`. The default pair is what the client would come
+     *  the App, which owns the canvas and the SDL window. The default pair is what the client would come
      *  up in next boot; nothing persists it yet. */
     int window_mode;
     int default_window_mode;
@@ -1429,11 +1275,6 @@ struct RS_CS2Host
      * hub announces itself by writing 9657 as its first statement, so nothing
      * here has to carry a list of hub script ids to keep in step with the cache.
      */
-    /** RS_CS2_SETTINGS_MIRROR_VARBIT or _VARP, per entry. */
-    int settings_mirror_kind[RS_CS2_HOST_SETTINGS_ACTIONS_MAX];
-    int settings_mirror_id[RS_CS2_HOST_SETTINGS_ACTIONS_MAX];
-    int settings_mirror_value[RS_CS2_HOST_SETTINGS_ACTIONS_MAX];
-    int settings_mirror_count;
     /** The apply hub's own script id, learned from the frame that wrote 9657.
      *  -1 before the panel has ever applied anything. */
     int settings_mirror_root_script;
@@ -1535,20 +1376,6 @@ struct RS_CS2Host
      *  render path consuming it yet. */
     int minimap_zoom;
 
-    /** Set by LOGOUT (5630) — the modern logout button's script. Drained by the
-     *  App's tick, which defers it one more step onto App::session_end so
-     *  the request lands behind the packets this tick has already queued. The
-     *  session then ends when the server answers it, not here. */
-    bool logout_requested;
-
-    /** Set by MOBILE_KEYBOARDSHOW / SHOWSTRING / SHOWINTEGER (6520/6522/6523) and
-     *  MOBILE_KEYBOARDHIDE (6521): 1 = show, -1 = hide, 0 = nothing pending.
-     *  Drained by the App's tick into the chat line's focus, which is what
-     *  raises and lowers the platform's soft keyboard (app_wants_text_input).
-     *  The mobile scripts own the toggle's state (%varcint1226); the host
-     *  only does what the last request said. */
-    int keyboard_request;
-
     /**
      * What the device is doing, for MOBILE_BATTERYLEVEL / BATTERYCHARGING /
      * WIFIAVAILABLE.
@@ -1591,16 +1418,6 @@ struct RS_CS2Host
      * the boot cannot undo it, and it is not reported as picked, which would
      * clear the page's failure note. It stands until the player picks. */
     int renderer_page_request;
-
-    /** Set by IF_CLOSE (3103) — an interface's close button. Drained by the
-     *  App's tick, which sends CLOSE_MODAL; the server is what actually
-     *  unmounts, so nothing here touches the tree. */
-    bool close_modal_requested;
-
-    /** Set by IF_RESUME_PAUSEBUTTON / CC_RESUME_PAUSEBUTTON. Packed component
-     *  uid to send as RESUME_PAUSEBUTTON, or -1 when none is pending. Drained
-     *  by the App through button_sink.resume_pausebutton. */
-    int resume_pausebutton_component_id;
 
     /** VIEWPORT_SETZOOM/GETZOOM (6201/6204) = reference client.field780 and
      *  field747: the NEAR and FAR endpoints of the FOLLOW CAMERA'S ORBIT
@@ -1862,58 +1679,6 @@ struct RS_CS2Host
     int db_find_count;
     int db_find_cursor;
 
-    /** Outbound social requests queued this tick; drained by
-     *  RS_CS2Host_TakeSocialSend. Overflow drops the newest and says so once —
-     *  silently losing a friend add would look exactly like a server bug.
-     *
-     *  Not one of the CS2-only `tables`: a CS2 script is not the only
-     *  pusher. The agent's `chat` verb and the plugin drive's say and
-     *  friend_add queue here on any revision, and app_cs2_flush.c turns each
-     *  into a packet under CS1 as well. */
-    struct RS_CS2SocialSend social_send[RS_CS2_HOST_SOCIAL_SEND_MAX];
-    int social_send_count;
-    int social_send_head;
-
-    /** Components whose on-resize listener IF_CALLONRESIZE asked to run,
-     *  drained by the App's tick through RS_CS2Host_TakeCallOnResize.
-     *
-     *  Queued rather than run in place because the request is handled from
-     *  inside a running CS2 script and this host has no task runner to nest a
-     *  second one on — the same arrangement `close_modal_requested` and
-     *  `social_send` use. In this cache the call is the *last* statement of
-     *  every site that makes it (script1911's window setup, script1906's tab
-     *  click), so deferring reorders nothing observable; a site that needed the
-     *  listener to have finished before the next statement would need a real
-     *  nested run, and would be a finding rather than a tweak.
-     *
-     *  A listener may queue another, so the drain loops. */
-    struct UITreeNodeRef call_on_resize[RS_CS2_HOST_CALL_ON_RESIZE_MAX];
-    int call_on_resize_count;
-    int call_on_resize_head;
-
-    /** (component, op index) pairs CC_TRIGGEROP asked to run, drained by the
-     *  App's tick through RS_CS2Host_TakeTriggerOp. Queued for the same
-     *  reason as call_on_resize: reached from inside a running CS2 script,
-     *  and this host has no task runner to nest a second one on. */
-    struct RS_CS2TriggerOp trigger_op[RS_CS2_HOST_TRIGGER_OP_MAX];
-    int trigger_op_count;
-    int trigger_op_head;
-
-    /** Sounds SOUND_SYNTH/SONG/JINGLE asked for, drained by the App's tick
-     *  through RS_CS2Host_TakeSound. */
-    struct RS_CS2Sound sound[RS_CS2_HOST_SOUND_MAX];
-    int sound_count;
-    int sound_head;
-
-    /** (component, sub) pairs IF_SCRIPT_TRIGGER asked to send as IF_BUTTON1,
-     *  drained by the App's tick through RS_CS2Host_TakeTriggerOpLocal. */
-    /* RS_CS2_HOST_TRIGGEROPLOCAL_MAX entries (4.2 KB each, 67 KB), made by
-     * the first if_scripttrigger a script raises: a client that never raises
-     * one -- every CS1 revision -- never holds the ring. */
-    struct RS_CS2TriggerOpLocal* triggeroplocal;
-    int triggeroplocal_count;
-    int triggeroplocal_head;
-
     /** The CS2-only tables (struct RS_CS2HostTables); NULL until
      *  RS_CS2Host_MakeTables, and for the whole run under a CS1 revision. */
     struct RS_CS2HostTables* tables;
@@ -2040,12 +1805,6 @@ RS_CS2Host_VarClanType(
     struct RS_CS2Host const* host,
     int var_id);
 
-/** Queue one outbound request for the App to send (see RS_CS2SocialSend). */
-void
-RS_CS2Host_SendPush(
-    struct RS_CS2Host* host,
-    struct RS_CS2SocialSend const* send);
-
 /** The client-state commands (rs_cs2_client_ops.c), given their popped
  *  signature arguments. */
 int
@@ -2069,26 +1828,6 @@ RS_CS2Host_ChatAdd(
     char const* sender,
     char const* text);
 
-/** Pop the oldest queued outbound social request, FIFO. Returns false when the
- *  queue is empty. The App drains this once per tick and turns each entry into
- *  a packet; nothing else may consume it. */
-bool
-RS_CS2Host_TakeSocialSend(
-    struct RS_CS2Host* host,
-    struct RS_CS2SocialSend* out);
-
-/** Pop the oldest component id queued by IF_CALLONRESIZE, FIFO. Returns false
- *  when the queue is empty. The App drains this once per tick and runs each
- *  component's on-resize listener; nothing else may consume it. */
-bool
-RS_CS2Host_TakeCallOnResize(
-    struct RS_CS2Host* host,
-    int* out_component_id);
-
-/** Pop the oldest queued CC_TRIGGEROP request, FIFO. Returns false when the
- *  queue is empty. The App drains this once per tick and runs each
- *  component's on_op listener with event_opindex set to op_index; nothing
- *  else may consume it. */
 /**
  * Pop the oldest All Settings row use, FIFO. False when the queue is empty.
  *
@@ -2101,20 +1840,6 @@ bool
 RS_CS2Host_TakeSettingsAction(
     struct RS_CS2Host* host,
     int* out_setting_id,
-    int* out_value);
-
-/**
- * Pop the oldest settings var write waiting to be mirrored to the server:
- * its kind (RS_CS2_SETTINGS_MIRROR_VARBIT / _VARP), id and value.
- *
- * FIFO, and false when the queue is empty. See `settings_mirror_kind` for why
- * a client-side settings write has to reach the server at all.
- */
-bool
-RS_CS2Host_TakeSettingsMirror(
-    struct RS_CS2Host* host,
-    int* out_kind,
-    int* out_id,
     int* out_value);
 
 /**
@@ -2215,12 +1940,6 @@ RS_CS2Host_SettingsNumberVarp(
  */
 void
 RS_CS2Host_OverlayReap(struct RS_CS2Host* host, int index);
-
-/** Pop the oldest queued script sound. False when the queue is empty. */
-bool
-RS_CS2Host_TakeSound(
-    struct RS_CS2Host* host,
-    struct RS_CS2Sound* out);
 
 /** Take the latest audio settings after a CS2 SET option. Coalesces slider
  *  drags to one snapshot per app tick. */
@@ -2364,19 +2083,6 @@ RS_CS2Host_RendererRequest(struct RS_CS2Host const* host);
 int
 RS_CS2Host_UiScaleMode(
     struct RS_CS2Host const* host);
-
-bool
-RS_CS2Host_TakeTriggerOp(
-    struct RS_CS2Host* host,
-    struct RS_CS2TriggerOp* out);
-
-/** Pop the oldest queued IF_SCRIPT_TRIGGER request, FIFO. Returns false when
- *  the queue is empty. The App drains this once per tick and sends
- *  IF_BUTTON1(component, sub); nothing else may consume it. */
-bool
-RS_CS2Host_TakeTriggerOpLocal(
-    struct RS_CS2Host* host,
-    struct RS_CS2TriggerOpLocal* out);
 
 /**
  * A script-side varp/varbit write: the optimistic value, plus a var-transmit

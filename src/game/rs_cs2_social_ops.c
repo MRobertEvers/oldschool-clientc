@@ -58,7 +58,7 @@ send_named(
     send.values[0] = value0;
     send.values[1] = value1;
     send.values[2] = value2;
-    RS_CS2Host_SendPush(host, &send);
+    RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
 }
 
 /* A friends-chat member index: the client checks only `i < count`, so a

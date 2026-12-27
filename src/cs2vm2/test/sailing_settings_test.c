@@ -4,6 +4,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_worldmap.h"
 #include "game/sailing_settings.h"
+#include "game/test/cs2_outbox_take.h"
 #include "engine/cache_provider.h"
 #include "inv/inv_manager.h"
 #include "ui/uitree.h"
@@ -12,6 +13,24 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* The oldest settings write in the outbox, which holds nothing else here. */
+static bool
+take_settings_write(
+    struct RS_CS2Host* host,
+    int* kind,
+    int* id,
+    int* value)
+{
+    struct RS_CS2SettingsVar setting;
+
+    if( !Cs2Outbox_TestTake(&host->outbox, RS_CS2_OUT_SETTINGS_VAR, &setting, sizeof(setting)) )
+        return false;
+    *kind = setting.kind;
+    *id = setting.id;
+    *value = setting.value;
+    return true;
+}
 
 static void write_setting(struct RS_CS2Host* host, int script_id, int bit, int value)
 {
@@ -165,32 +184,32 @@ int main(void)
     for( int choice=0; choice<=2; ++choice )
     {
         write_setting(host,SAILING_CARGO_PRIVACY_SCRIPT,SAILING_CARGO_PRIVACY_VARBIT,choice);
-        assert(RS_CS2Host_TakeSettingsMirror(host,&kind,&bit,&value));
+        assert(take_settings_write(host,&kind,&bit,&value));
         assert(bit==SAILING_CARGO_PRIVACY_VARBIT);
         assert(value==choice);
         assert(VarPManager_GetVarbit(&varps,bit)==choice);
-        assert(!RS_CS2Host_TakeSettingsMirror(host,&kind,&bit,&value));
+        assert(!take_settings_write(host,&kind,&bit,&value));
     }
     write_setting(host,SAILING_CARGO_PRIVACY_SCRIPT,SAILING_CARGO_PRIVACY_VARBIT,3);
-    assert(!RS_CS2Host_TakeSettingsMirror(host,&kind,&bit,&value));
+    assert(!take_settings_write(host,&kind,&bit,&value));
     write_setting(host,9997,SAILING_CARGO_PRIVACY_VARBIT,1);
     write_setting(host,SAILING_CARGO_PRIVACY_SCRIPT,1,1);
-    assert(!RS_CS2Host_TakeSettingsMirror(host,&kind,&bit,&value));
+    assert(!take_settings_write(host,&kind,&bit,&value));
     write_setting(host,SAILING_CARGO_PRIVACY_SCRIPT,SAILING_CARGO_PRIVACY_VARBIT,0);
     write_setting(host,SAILING_CARGO_PRIVACY_SCRIPT,SAILING_CARGO_PRIVACY_VARBIT,2);
-    assert(RS_CS2Host_TakeSettingsMirror(host,&kind,&bit,&value));
+    assert(take_settings_write(host,&kind,&bit,&value));
     assert(value==2);
-    assert(!RS_CS2Host_TakeSettingsMirror(host,&kind,&bit,&value));
+    assert(!take_settings_write(host,&kind,&bit,&value));
     host->varbit_settings_last_changed=9657;
     host->script_settings_client_apply=3967;
     apply_dropdown(host,SAILING_CARGO_PRIVACY_SETTING,1);
     assert(VarPManager_GetVarbit(&varps,SAILING_CARGO_PRIVACY_VARBIT)==1);
-    assert(RS_CS2Host_TakeSettingsMirror(host,&kind,&bit,&value));
+    assert(take_settings_write(host,&kind,&bit,&value));
     assert(bit==SAILING_CARGO_PRIVACY_VARBIT);
     assert(value==1);
     apply_dropdown(host,471,2);
     apply_dropdown(host,SAILING_CARGO_PRIVACY_SETTING,3);
-    assert(!RS_CS2Host_TakeSettingsMirror(host,&kind,&bit,&value));
+    assert(!take_settings_write(host,&kind,&bit,&value));
     assert(VarPManager_GetVarbit(&varps,SAILING_CARGO_PRIVACY_VARBIT)==1);
     assert(!SailingCargoPrivacy_Valid(-1));
     assert(!SailingCargoPrivacy_Valid(3));
@@ -212,7 +231,7 @@ int main(void)
         {
             int const start = (choice + 1) % 3;
             RS_CS2Host_ScriptWriteVarbit(host, SAILING_CARGO_PRIVACY_VARBIT, start);
-            while( RS_CS2Host_TakeSettingsMirror(host, &kind, &bit, &value) )
+            while( take_settings_write(host, &kind, &bit, &value) )
                 ;
             assert(VarPManager_GetVarbit(&varps, SAILING_CARGO_PRIVACY_VARBIT) == start);
 
@@ -221,10 +240,10 @@ int main(void)
             dropdown_entry_op(host, PRIVACY_LABEL_COMPONENT, locals, labels[choice]);
 
             assert(VarPManager_GetVarbit(&varps, SAILING_CARGO_PRIVACY_VARBIT) == choice);
-            assert(RS_CS2Host_TakeSettingsMirror(host, &kind, &bit, &value));
+            assert(take_settings_write(host, &kind, &bit, &value));
             assert(bit == SAILING_CARGO_PRIVACY_VARBIT);
             assert(value == choice);
-            assert(!RS_CS2Host_TakeSettingsMirror(host, &kind, &bit, &value));
+            assert(!take_settings_write(host, &kind, &bit, &value));
             /* The label really was applied, so the seam is a real text write. */
             {
                 int32_t idx = UITree_FindByComponentId(tree, PRIVACY_LABEL_COMPONENT);
@@ -237,27 +256,27 @@ int main(void)
         /* Negative rows: every one of these is some OTHER settings row running
          * the same shared entry script, and none of them may touch19614. */
         RS_CS2Host_ScriptWriteVarbit(host, SAILING_CARGO_PRIVACY_VARBIT, 1);
-        while( RS_CS2Host_TakeSettingsMirror(host, &kind, &bit, &value) )
+        while( take_settings_write(host, &kind, &bit, &value) )
             ;
 
         /* Not the cargo row: another setting id, another struct. */
         dropdown_entry_locals(locals, SAILING_CARGO_PRIVACY_DROPDOWN_KIND, 2, 471, 1, 6373);
         dropdown_entry_op(host, PRIVACY_LABEL_COMPONENT, locals, "Something else");
-        assert(!RS_CS2Host_TakeSettingsMirror(host, &kind, &bit, &value));
+        assert(!take_settings_write(host, &kind, &bit, &value));
         assert(VarPManager_GetVarbit(&varps, SAILING_CARGO_PRIVACY_VARBIT) == 1);
 
         /* The cargo row id with a different struct is still not the cargo row. */
         dropdown_entry_locals(locals, SAILING_CARGO_PRIVACY_DROPDOWN_KIND, 2,
             SAILING_CARGO_PRIVACY_SETTING, 1, 6373);
         dropdown_entry_op(host, PRIVACY_LABEL_COMPONENT, locals, "Wrong struct");
-        assert(!RS_CS2Host_TakeSettingsMirror(host, &kind, &bit, &value));
+        assert(!take_settings_write(host, &kind, &bit, &value));
         assert(VarPManager_GetVarbit(&varps, SAILING_CARGO_PRIVACY_VARBIT) == 1);
 
         /* A keybind entry, not a dropdown one. */
         dropdown_entry_locals(locals, 1, 2, SAILING_CARGO_PRIVACY_SETTING, 1,
             SAILING_CARGO_PRIVACY_STRUCT);
         dropdown_entry_op(host, PRIVACY_LABEL_COMPONENT, locals, "Keybind");
-        assert(!RS_CS2Host_TakeSettingsMirror(host, &kind, &bit, &value));
+        assert(!take_settings_write(host, &kind, &bit, &value));
         assert(VarPManager_GetVarbit(&varps, SAILING_CARGO_PRIVACY_VARBIT) == 1);
 
         /* $int12 == 0 is the client-applied branch: it calls3967, whose hub
@@ -265,25 +284,26 @@ int main(void)
         dropdown_entry_locals(locals, SAILING_CARGO_PRIVACY_DROPDOWN_KIND, 2,
             SAILING_CARGO_PRIVACY_SETTING, 0, SAILING_CARGO_PRIVACY_STRUCT);
         dropdown_entry_op(host, PRIVACY_LABEL_COMPONENT, locals, "Hub applies");
-        assert(!RS_CS2Host_TakeSettingsMirror(host, &kind, &bit, &value));
+        assert(!take_settings_write(host, &kind, &bit, &value));
         assert(VarPManager_GetVarbit(&varps, SAILING_CARGO_PRIVACY_VARBIT) == 1);
 
         /* Out-of-range choice on the right row: refused, varbit untouched. */
         dropdown_entry_locals(locals, SAILING_CARGO_PRIVACY_DROPDOWN_KIND, 3,
             SAILING_CARGO_PRIVACY_SETTING, 1, SAILING_CARGO_PRIVACY_STRUCT);
         dropdown_entry_op(host, PRIVACY_LABEL_COMPONENT, locals, "Out of range");
-        assert(!RS_CS2Host_TakeSettingsMirror(host, &kind, &bit, &value));
+        assert(!take_settings_write(host, &kind, &bit, &value));
         assert(VarPManager_GetVarbit(&varps, SAILING_CARGO_PRIVACY_VARBIT) == 1);
 
         /* A CC_SETTEXT that lands on no component is not an applied choice. */
         dropdown_entry_locals(locals, SAILING_CARGO_PRIVACY_DROPDOWN_KIND, 0,
             SAILING_CARGO_PRIVACY_SETTING, 1, SAILING_CARGO_PRIVACY_STRUCT);
         dropdown_entry_op(host, PRIVACY_LABEL_COMPONENT + 4096, locals, "No such node");
-        assert(!RS_CS2Host_TakeSettingsMirror(host, &kind, &bit, &value));
+        assert(!take_settings_write(host, &kind, &bit, &value));
         assert(VarPManager_GetVarbit(&varps, SAILING_CARGO_PRIVACY_VARBIT) == 1);
     }
 
     RS_WorldMap_Free(host->worldmap);
+    RS_CS2Records_Free(&host->outbox);
     InvManager_Free(&invs);
     VarPManager_Free(&varps);
     UITree_Free(tree);

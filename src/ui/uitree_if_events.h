@@ -149,6 +149,18 @@ UIIfEventTable_Effective(
     struct UIIfEventTable const* table,
     struct UITree const* tree,
     int com_id);
+
+/** The same for a widget described rather than looked up, which may be gone:
+ *  where a button packet addresses it (UIIfEventTable_ButtonTarget) and its
+ *  decoded click mask. */
+unsigned
+UIIfEventTable_EffectiveOf(
+    struct UIIfEventTable const* table,
+    int com_id,
+    int target,
+    int sub,
+    unsigned click_mask);
+
 /* --- session checkpoint (replay/replay_checkpoint.h) ---------------------
  * Copy `src` into `dst`, which owns nothing, and compare two copies. */
 void

@@ -10,6 +10,7 @@
 #include "painters/painters.h"
 #include "content_test_sailing.h"
 #include "plugin/torirs_plugin_host.h"
+#include "game/cs2_call.h"
 #include "game/rs_cs2_dispatch.h"
 #include <assert.h>
 #include <stdio.h>
@@ -827,18 +828,11 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
             else if( sscanf(g_content_test.command, "button %511s %d %d", name, &sub, &op) == 3 )
             {
                 int idx = widget(app, name, sub);
-                if( idx < 0 || app->host.trigger_op_count >= RS_CS2_HOST_TRIGGER_OP_MAX )
-                    error("button missing or queue full");
+                if( idx < 0 )
+                    error("button missing");
                 else
                 {
-                    int slot = (app->host.trigger_op_head + app->host.trigger_op_count++) % RS_CS2_HOST_TRIGGER_OP_MAX;
-                    /* Field by field: `ref` sits between the two ints, so a
-                     * positional {component_id, op} puts the op index inside
-                     * the ref and leaves op_index 0. @see rs_cs2_trigger_op_push. */
-                    app->host.trigger_op[slot].component_id =
-                        UITree_CompComponentId(app->tree, idx);
-                    app->host.trigger_op[slot].ref = UITree_RefAt(app->tree, idx);
-                    app->host.trigger_op[slot].op_index = op;
+                    RS_CS2_PickOp(&app->host, idx, op);
                     app->packet_runner.frame_settle_pending = 1;
                     RedrawRequest_Raise(&app->redraw_request);
                     g_content_test.publish_pending = 1;
@@ -848,10 +842,10 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
             {
                 int idx = widget(app, name, -1);
                 if( idx < 0 ) error("resume widget missing");
-                else { app->host.resume_pausebutton_component_id = UITree_CompComponentId(app->tree, idx); app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
+                else { RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_RESUME_PAUSEBUTTON, &(int){ UITree_CompComponentId(app->tree, idx) }); app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
             }
             else if( !strcmp(g_content_test.command, "close") )
-            { app->host.close_modal_requested = true; app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
+            { RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_CLOSE_MODAL, NULL); app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
             else if( !strncmp(g_content_test.command, "text ", 5) )
             {
                 const unsigned char* text=(const unsigned char*)g_content_test.command+5;

@@ -1924,7 +1924,7 @@ exec_clan_request_full(
     memset(&send, 0, sizeof(send));
     send.kind = kind;
     send.values[0] = clan_type;
-    RS_CS2Host_SendPush(host, &send);
+    RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
 }
 
 static void

@@ -156,6 +156,28 @@ RS_CS2_DispatchHook(
     RS_CS2_Raise(host, &call, NULL);
 }
 
+int
+RS_CS2_RaiseResizes(struct RS_CS2Host* host)
+{
+    int raised = 0;
+
+    assert(host);
+    assert(host->tree);
+    while( host->resizes.count > 0 )
+    {
+        int32_t const node =
+            UITree_ResolveRef(host->tree, *(struct UITreeNodeRef const*)RS_CS2Records_Head(&host->resizes));
+
+        RS_CS2Records_Drop(&host->resizes);
+        if( node < 0 )
+            continue;
+        RS_CS2_DispatchNodeHook(
+            host, UITree_CompComponentId(host->tree, node), host->tree, node, UITREE_HOOK_ON_RESIZE);
+        raised++;
+    }
+    return raised;
+}
+
 static struct RS_CS2Call
 rs_cs2_script_call(
     int script_id,

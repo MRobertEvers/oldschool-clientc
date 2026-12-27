@@ -742,8 +742,8 @@ enum DriveResult DriveChat_Resume(struct App* app, int component_id);
  *  mount calls UITree_SetPausePending(tree, -1) unconditionally). */
 enum DriveResult DriveChat_PausePending(struct App* app, int* out_component_id);
 
-/** app->host.close_modal_requested.  Idempotent: already-clear answers
- *  DRIVE_OK immediately rather than hanging. */
+/** Raises RS_CS2_OUT_CLOSE_MODAL.  With no modal open it still answers
+ *  DRIVE_OK. */
 enum DriveResult DriveChat_CloseModal(struct App* app);
 
 /** The meslayer mode VarC.  Without it, digits typed for a count prompt go
@@ -1123,8 +1123,8 @@ enum DriveResult DriveUi_Component(
     struct App* app, char const* symbol, int sub, int* out_component_id);
 
 /** app_plugin_if_click (D2): one path that splits IF1 button types and IF3
- *  numbered ops.  NOT app->host.trigger_op, which is the CS2 host's ring and
- *  has no IF1 counterpart. */
+ *  numbered ops.  NOT RS_CS2_PickOp, which is the CS2 half and has no IF1
+ *  counterpart. */
 enum DriveResult DriveUi_IfClick(struct App* app, int64_t widget, int op);
 
 /** app_plugin_tab_select, which branches CS2 vs dat1 internally -- so no lane

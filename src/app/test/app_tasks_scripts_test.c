@@ -54,6 +54,7 @@
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_script.h"
 #include "mem/torirs_mem.h"
+#include "game/test/cs2_run_raised.h"
 #include "game/cs2_call.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
@@ -974,11 +975,77 @@ test_a_script_whose_widget_went_does_not_run(void)
     gone = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 0);
     CHECK(UITree_CompComponentId(fx.app->tree, gone) == gone_id, "the id was not reused");
 
-    CHECK(RS_CS2_RunRaised(&fx.app->host, UINT64_MAX) == 2, "two scripts had their turn");
+    CHECK(Cs2_TestRunRaised(&fx.app->host, UINT64_MAX) == 2, "two scripts had their turn");
     CHECK(counted == 0, "scripts that have ended are still counted (%d)", counted);
     CHECK(UITree_CompColour(fx.app->tree, gone) == 0,
         "the script wrote the widget that took its own widget's id");
     CHECK(UITree_CompColour(fx.app->tree, kept) == 0x234567, "the script whose widget is there did not run");
+    fixture_free(&fx);
+}
+
+/* ---- what a script asks for is done before the next one runs -------------- */
+
+#define MODAL_GROUP (GROUP + 1)
+#define MODAL_WIDGET ((MODAL_GROUP << 16) | 1)
+
+static void
+count_close(void* user)
+{
+    (*(int*)user)++;
+}
+
+/* Two keys' worth of the same Escape: the layout's script closes the modals, and
+ * the modal's own X would close them again. The reference unmounts at the first
+ * script's end (deob Statics.method9167), so the second finds no widget: one
+ * close reaches the server. */
+static void
+test_a_close_is_done_before_the_next_script(void)
+{
+    uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_SETCOLOUR,
+                       CS2_OP_IF_CLOSE, CS2_OP_RETURN };
+    int operands[] = { 0x345678, WIDGET, 0, 0, 0 };
+    char* strings[] = { NULL, NULL, NULL, NULL, NULL };
+    uint16_t close_ops[] = { CS2_OP_IF_CLOSE, CS2_OP_RETURN };
+    int close_operands[] = { 0, 0 };
+    char* close_strings[] = { NULL, NULL };
+    struct CS2VM2_Script again = { .script_id = 99996, .op_count = 5, .opcodes = ops,
+                                   .int_operands = operands, .string_operands = strings,
+                                   .int_stack_depth = 4 };
+    struct CS2VM2_Script first = { .script_id = 99995, .op_count = 2, .opcodes = close_ops,
+                                   .int_operands = close_operands, .string_operands = close_strings };
+    struct UITreeNodeSpec spec = { .type = UIELEM_RS_LAYER, .component_id = MODAL_GROUP << 16 };
+    struct RS_CS2Call call;
+    struct Fixture fx;
+    int32_t modal;
+    int closes = 0;
+
+    printf("TEST: a script after another's if_close finds the interface gone\n");
+    fixture_init(&fx);
+    RS_ClientPhase_BakeSettled(&fx.app->phase);
+    fx.app->button_sink.close_modal = count_close;
+    fx.app->button_sink.user = &closes;
+    modal = UITree_Push(fx.app->tree, UITree_FindByComponentId(fx.app->tree, GROUP << 16), &spec);
+    spec.component_id = MODAL_WIDGET;
+    CHECK(UITree_Push(fx.app->tree, modal, &spec) >= 0, "no widget in the modal");
+    UITree_InterfaceParentSet(fx.app->tree, GROUP << 16, MODAL_GROUP, 0);
+    CS2VM2_ScriptPrepare(&again); /* what a loader does */
+    CS2VM2_ScriptPrepare(&first);
+
+    call = RS_CS2_CallMake(first.script_id, GROUP << 16);
+    call.script = &first;
+    RS_CS2_Raise(&fx.app->host, &call, NULL);
+    call = RS_CS2_CallMake(again.script_id, MODAL_WIDGET);
+    call.script = &again;
+    RS_CS2_Raise(&fx.app->host, &call, NULL);
+    /* The scripts' half of App_MainStep. */
+    while( RS_CS2_RunNextRaised(&fx.app->host, UINT64_MAX) )
+        (void)app_cs2_deliver_outbox(fx.app);
+
+    CHECK(RS_CS2_RaisedCount(&fx.app->host) == 0, "the scripts had no turn");
+    CHECK(closes == 1, "the server was told to close %d times", closes);
+    CHECK(UITree_FindByComponentId(fx.app->tree, MODAL_WIDGET) < 0, "the modal is still mounted");
+    CHECK(UITree_CompColour(fx.app->tree, UITree_FindByComponentId(fx.app->tree, WIDGET)) == 0,
+        "the closed interface's script ran");
     fixture_free(&fx);
 }
 
@@ -1061,7 +1128,7 @@ test_a_typed_burst_keeps_every_key(void)
         RS_CS2_Raise(&fx.app->host, &call, NULL);
     }
     CHECK(VarCManager_GetString(&varcs, LINE_VARC)[0] == '\0', "a raised script ran before its turn");
-    CHECK(RS_CS2_RunRaised(&fx.app->host, UINT64_MAX) == 4, "four scripts had their turn");
+    CHECK(Cs2_TestRunRaised(&fx.app->host, UINT64_MAX) == 4, "four scripts had their turn");
     CHECK(strcmp(VarCManager_GetString(&varcs, LINE_VARC), "abcd") == 0,
         "the typed line is \"%s\", not \"abcd\"", VarCManager_GetString(&varcs, LINE_VARC));
     fx.app->host.varcs = NULL;
@@ -1123,7 +1190,7 @@ test_a_timer_fire_runs_the_hook_it_finds(void)
     RS_CS2_RaiseTimer(&fx.app->host, root);
     UITree_HookWriteAt(fx.app->tree, widget, UITREE_HOOK_ON_TIMER, 99972, NULL, 0, 0, NULL, 0);
     UITree_HookWriteAt(fx.app->tree, root, UITREE_HOOK_ON_TIMER, -1, NULL, 0, 0, NULL, 0);
-    CHECK(RS_CS2_RunRaised(&fx.app->host, UINT64_MAX) == 2, "two fires had their turn");
+    CHECK(Cs2_TestRunRaised(&fx.app->host, UINT64_MAX) == 2, "two fires had their turn");
     CHECK(strcmp(VarCManager_GetString(&varcs, TIMER_VARC), "new") == 0,
         "the fires ran \"%s\", not the one hook that was there", VarCManager_GetString(&varcs, TIMER_VARC));
     fx.app->host.varcs = NULL;
@@ -1211,7 +1278,7 @@ test_a_drag_complete_hook_runs_before_its_packet(void)
 
     /* One step of the drain (App_MainStep): what was raised before the head was
      * posted, then the head. */
-    CHECK(RS_CS2_RunRaised(&fx.app->host, TaskRunner_HeadNumber(&fx.app->packet_runner)) == 1,
+    CHECK(Cs2_TestRunRaised(&fx.app->host, TaskRunner_HeadNumber(&fx.app->packet_runner)) == 1,
         "the script did not have its turn before the packet");
     CHECK(strcmp(VarCManager_GetString(&varcs, DROP_VARC), "dropped") == 0,
         "the drop script did not reach its end (\"%s\")", VarCManager_GetString(&varcs, DROP_VARC));
@@ -1247,6 +1314,7 @@ main(void)
     test_a_pack_hands_its_models_to_one_task();
     test_dialog_abort_runs_on_the_packet_queue();
     test_a_script_whose_widget_went_does_not_run();
+    test_a_close_is_done_before_the_next_script();
     test_a_clear_outlives_an_obj_model();
     test_a_cold_obj_model_keeps_the_scripts_pose();
     test_a_typed_burst_keeps_every_key();

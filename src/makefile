@@ -988,6 +988,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_chrome.c \
 	app/app_client_trigger.c \
 	app/app_cs2_flush.c \
+	app/app_cs2_outbox.c \
 	app/app_cs2_scene.c \
 	app/app_debug_ui.c \
 	app/app_design_predict.c \
@@ -1233,7 +1234,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/toridraw_sprite_from_torirs.c \
 	engine/toridraw_font_from_torirs.c \
 	engine/toridraw_model_from_torirs.c \
-	game/rs_cs2_host.c game/cs2_text_template.c game/rs_cs2_client_ops.c game/rs_cs2_social_ops.c game/rs_cs2_market_ops.c game/rs_clan.c game/rs_group_store.c game/rs_friends_chat.c game/cs2_call.c game/cs2_transmit.c game/rs_cs2_dispatch.c game/cs2_harness.c game/content_test.c game/content_test_sailing.c game/rs_minimenu_build.c \
+	game/rs_cs2_host.c game/cs2_text_template.c game/rs_cs2_client_ops.c game/rs_cs2_social_ops.c game/rs_cs2_market_ops.c game/rs_clan.c game/rs_group_store.c game/rs_friends_chat.c game/cs2_call.c game/cs2_records.c game/cs2_outbox.c game/cs2_transmit.c game/rs_cs2_dispatch.c game/cs2_harness.c game/content_test.c game/content_test_sailing.c game/rs_minimenu_build.c \
 	game/rs_minimenu_world.c \
 	game/task_gameproto_exec.c game/task_exec_entity_info.c game/task_entity_assets.c game/rs_entity_sync.c game/rs_audio.c \
 	game/rs_entity_apply.c game/rs_loc_tasks.c \
@@ -3009,6 +3010,7 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-clientscript-queue
 	$(MAKE) test-rs-server-tick
 	$(MAKE) test-settle-gate
+	$(MAKE) test-cs2-outbox
 	$(MAKE) test-rs-rebuild-region
 	$(MAKE) test-rs-scene-frame
 	$(MAKE) test-rs-npc-update-origin
@@ -3196,6 +3198,14 @@ test-rs-server-tick: $(OBJ_DIR)
 # transaction is open, when the frame resumes the packet pipeline, and when the
 # world is settled. A gate that says settled early publishes half a
 # transaction; one that never does freezes the picture.
+# What the client scripts ask of everyone outside the interface, one list in the
+# order they asked (game/cs2_outbox.h).
+.PHONY: test-cs2-outbox
+test-cs2-outbox: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/cs2_outbox_test$(PLATFORM_EXE_SUFFIX) \
+		game/test/cs2_outbox_test.c game/cs2_outbox.c game/cs2_records.c mem/torirs_mem.c $(LDFLAGS)
+	./$(OBJ_DIR)/cs2_outbox_test$(PLATFORM_EXE_SUFFIX)
+
 .PHONY: test-settle-gate
 test-settle-gate: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/settle_gate_test$(PLATFORM_EXE_SUFFIX) \

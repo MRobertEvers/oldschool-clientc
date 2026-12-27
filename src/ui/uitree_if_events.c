@@ -168,6 +168,27 @@ UIIfEventTable_ButtonTarget(
 }
 
 unsigned
+UIIfEventTable_EffectiveOf(
+    struct UIIfEventTable const* table,
+    int com_id,
+    int target,
+    int sub,
+    unsigned click_mask)
+{
+    unsigned events;
+
+    assert(table);
+    /* An override whose value is zero is meaningful: it disables
+     * cache-authored ops and must not be confused with an absent entry, which
+     * is why this is the presence lookup and not the value one. */
+    if( UIIfEventTable_Lookup(table, com_id, -1, &events) )
+        return events;
+    if( target != com_id && UIIfEventTable_Lookup(table, target, sub, &events) )
+        return events;
+    return click_mask;
+}
+
+unsigned
 UIIfEventTable_Effective(
     struct UIIfEventTable const* table,
     struct UITree const* tree,
@@ -175,26 +196,14 @@ UIIfEventTable_Effective(
 {
     int target;
     int sub;
-    unsigned events;
-    int32_t idx;
+    int32_t node;
 
     assert(table);
     assert(tree);
-
-    /* An override whose value is zero is meaningful: it disables
-     * cache-authored ops and must not be confused with an absent entry, which
-     * is why this is the presence lookup and not the value one. */
-    if( UIIfEventTable_Lookup(table, com_id, -1, &events) )
-        return events;
-
     UIIfEventTable_ButtonTarget(tree, com_id, &target, &sub);
-    if( target != com_id && UIIfEventTable_Lookup(table, target, sub, &events) )
-        return events;
-
-    idx = UITree_FindByComponentId(tree, com_id);
-    if( idx >= 0 )
-        return (unsigned)UITree_CompClickMask(tree, idx);
-    return 0;
+    node = UITree_FindByComponentId(tree, com_id);
+    return UIIfEventTable_EffectiveOf(
+        table, com_id, target, sub, node >= 0 ? (unsigned)UITree_CompClickMask(tree, node) : 0);
 }
 
 /* --- session checkpoint (replay/replay_checkpoint.h) --------------------- */

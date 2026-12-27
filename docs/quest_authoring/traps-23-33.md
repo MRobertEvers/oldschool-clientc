@@ -334,8 +334,7 @@ ordinary IF1 button (Mourning's End Part I's fractionalising still: tar, pressur
 on `op=0`). A `buttontype=3` (`REVCONFIG_BUTTON_TYPE_CLOSE`) icon is the exception `op=0` does NOT
 cover: its `if_click` answers `ok` every time and the interface never unmounts.
 
-Close it with `t.key("escape")` (`src/app/app_hotkeys.c`:119 sets `app->host.close_modal_requested`,
-the same flag `t.shop.close` uses) and grade the row on `t.ui.await_close`. `t.ui.invoke` is hollow
+Close it with `t.key("escape")` (the client's own close, as `t.shop.close` asks for) and grade the row on `t.ui.await_close`. `t.ui.invoke` is hollow
 either way (trap 12): read the varp/varbit or the interface's presence back. Regicide uses the same
 still. An IF1 cache interface with no onop and no varptriggers (`rd_combolock`,
 `dwarf_rock_schematics_control`, `grim_piano`) sends every press to `[if_button,<if>:<com>]` and the

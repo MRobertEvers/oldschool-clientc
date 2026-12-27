@@ -42,6 +42,7 @@
 #include "engine/cache_provider.h"
 #include "engine/player_appearance.h"
 #include "engine/uitree_scene_bridge.h"
+#include "game/test/cs2_run_raised.h"
 #include "game/rs_clientop.h"
 #include "game/cs2_call.h"
 #include "game/rs_worldmap_render.h"
@@ -448,9 +449,9 @@ test_script_carries_its_subject(void)
     RS_CS2_Raise(&host, &call, NULL);
     TEST_ASSERT(host.tables->clientop.active[RS_CLIENTOP_NPC].uid == -1, "raising writes nothing");
     first.uid = 99;
-    TEST_ASSERT(RS_CS2_RunRaised(&host, 1) == 1, "one was raised before task 1");
+    TEST_ASSERT(Cs2_TestRunRaised(&host, 1) == 1, "one was raised before task 1");
     TEST_ASSERT(host.tables->clientop.active[RS_CLIENTOP_NPC].uid == 11, "the first script sees npc 11");
-    TEST_ASSERT(RS_CS2_RunRaised(&host, UINT64_MAX) == 1, "the other after it");
+    TEST_ASSERT(Cs2_TestRunRaised(&host, UINT64_MAX) == 1, "the other after it");
     TEST_ASSERT(host.tables->clientop.active[RS_CLIENTOP_NPC].uid == 26, "the second sees npc 26");
 
     RS_CS2Host_Free(&host);

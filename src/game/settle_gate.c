@@ -15,9 +15,8 @@ SettleGate_FrameSettled(struct SettleGateInput const* in)
 {
     assert(in);
     return !in->frame_settle_pending && !in->packet_runner_had_work &&
-           !in->server_tick_open && in->clientscripts_held == 0 && in->triggeroplocal_count == 0 &&
-           !in->close_modal_requested && in->resume_pausebutton_component_id == -1 &&
-           in->social_send_count == 0;
+           !in->server_tick_open && in->clientscripts_held == 0 &&
+           in->script_requests == 0;
 }
 
 enum SettleGateReason

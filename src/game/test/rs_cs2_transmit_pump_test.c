@@ -73,11 +73,13 @@
 #include "toridraw_animation.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "cfgstore/test/cfgstore_test_store.h"
+#include "game/test/cs2_run_raised.h"
 #include "game/rs_cs2_dispatch.h"
 #include "cfgstore/test/cfgstore_test_store.h"
 #include "game/rs_cs2_host.h"
 #include "game/cs2_call.h"
 #include "game/cs2_transmit.h"
+#include "game/test/cs2_outbox_take.h"
 #include "inv/inv_manager.h"
 #include "task_runner.h"
 #include "ui/uitree.h"
@@ -157,7 +159,10 @@ fixture_free(struct Fixture* fx)
 static void
 fixture_drop_raised(struct Fixture* fx)
 {
-    RS_CS2_RaisedFree(&fx->host);
+    RS_CS2Records_Free(&fx->host.raised);
+    RS_CS2Records_Free(&fx->host.outbox);
+    RS_CS2Records_Free(&fx->host.resizes);
+    RS_CS2Records_Free(&fx->host.picked_ops);
 }
 
 static int
@@ -617,7 +622,7 @@ test_widgets_loaded_queues_stat_unhide(void)
 
     RS_CS2Host_NotifyStatChanged(&fx.host, 0);
     RS_CS2_PumpTransmits(&fx.host);
-    CHECK(RS_CS2_RunRaised(&fx.host, UINT64_MAX) == 1, "the stat pass runs and finds its listener hidden");
+    CHECK(Cs2_TestRunRaised(&fx.host, UINT64_MAX) == 1, "the stat pass runs and finds its listener hidden");
     CHECK(
         fx.host.stat_transmit_hooks[0].pending_unhide == 1,
         "the hidden skill update remains pending");
@@ -1080,7 +1085,7 @@ test_queued_callback_identity(void)
     fx.tree->next_dynamic_uid = (uint16_t)(id & 0xffff);
     int replacement = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
     CHECK(UITree_CompComponentId(fx.tree, replacement) == id, "callback fixture reuses native ID");
-    CHECK(RS_CS2_RunRaised(&fx.host, UINT64_MAX) == 1, "the raised callback has its turn");
+    CHECK(Cs2_TestRunRaised(&fx.host, UINT64_MAX) == 1, "the raised callback has its turn");
     CHECK(UITree_CompColour(fx.tree, replacement) == 0, "raised CS2 callback cannot write recycled native ID");
     uint16_t global_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
                             CS2_OP_IF_SETCOLOUR, CS2_OP_RETURN};
@@ -1141,7 +1146,7 @@ test_transmit_registry_identity(void)
     UITree_CcDelete(fx.tree, source);
     fx.tree->next_dynamic_uid = (uint16_t)(id & 0xffff);
     int replacement = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
-    CHECK(RS_CS2_RunRaised(&fx.host, UINT64_MAX) == 1, "and has its turn");
+    CHECK(Cs2_TestRunRaised(&fx.host, UINT64_MAX) == 1, "and has its turn");
     CHECK(UITree_CompColour(fx.tree, replacement) == 0, "it cannot reach the widget that took its id");
     RS_CS2_CallSubChangeHooks(&fx.host);
     CHECK(UITree_CompColour(fx.tree, replacement) == 0, "nor can the dead widget's onSubChange");
@@ -1182,6 +1187,9 @@ test_transmit_registry_identity(void)
     fixture_free(&fx);
 }
 
+/* What a script asks of a widget that dies before it is done: a resize finds
+ * the widget gone, and so does an op; a script trigger was the server's from the
+ * moment it was raised, as in the reference, and still goes. */
 static void
 test_queued_widget_operations(void)
 {
@@ -1197,47 +1205,50 @@ test_queued_widget_operations(void)
     for( int stale = 0; stale <= 1; ++stale )
     {
         struct CS2VM_HostRequest req = {.kind=CS2VM_HOST_REQUEST_IF_CALLONRESIZE};
+        struct CS2VM2_Str* no_args = CS2VM2_StrEmpty(thread);
+        struct RS_CS2ScriptTrigger trigger;
+        struct RS_CS2WidgetOp op;
+
+        fx.host.script_running = true;
         req.u.IF_CALLONRESIZE.component_id = id;
-        CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "queue native resize");
+        CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "ask for a resize");
         req.kind = CS2VM_HOST_REQUEST_CC_TRIGGEROP;
         req.u.CC_TRIGGEROP.component_id = id;
         req.u.CC_TRIGGEROP.op_index = 3;
-        CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "queue native operation");
+        CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "pick an op");
+        memset(&req, 0, sizeof(req));
         req.kind = CS2VM_HOST_REQUEST_IF_SCRIPT_TRIGGER;
         req.u.IF_SCRIPT_TRIGGER.component_id = spec.component_id;
-        req.u.IF_SCRIPT_TRIGGER.sub = 0;
-        CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "queue native child operation");
+        req.u.IF_SCRIPT_TRIGGER.signature = no_args;
+        CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "raise a script trigger");
+        CHECK(fx.host.outbox.count == 1, "the op waits for the script's end");
         if( stale )
         {
             UITree_CcDelete(fx.tree, child);
             fx.tree->next_dynamic_uid = (uint16_t)(id & 0xffff);
             child = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
         }
-        int resized = -1;
-        struct RS_CS2TriggerOp op = {0};
-        struct RS_CS2TriggerOpLocal local = {0};
-        CHECK(RS_CS2Host_TakeCallOnResize(&fx.host, &resized) == !stale,
-              "queued resize respects incarnation stale=%d", stale);
-        CHECK(RS_CS2Host_TakeTriggerOp(&fx.host, &op) == !stale,
-              "queued operation respects incarnation stale=%d", stale);
-        CHECK(RS_CS2Host_TakeTriggerOpLocal(&fx.host, &local) == !stale,
-              "queued child operation respects incarnation stale=%d", stale);
+        fx.host.script_running = false;
+        RS_CS2_ScriptEnd(&fx.host);
+        CHECK(fx.host.resizes.count == 1, "the resize waits for the layout");
+        CHECK(RS_CS2_RaiseResizes(&fx.host) == !stale, "it is for the widget it was asked for, stale=%d", stale);
+        CHECK(Cs2Outbox_TestTake(&fx.host.outbox, RS_CS2_OUT_SCRIPT_TRIGGER, &trigger, sizeof(trigger)),
+              "the trigger first, stale=%d", stale);
+        CHECK(trigger.component_id == spec.component_id && trigger.child == 0, "with what it was raised with");
+        CHECK(Cs2Outbox_TestTake(&fx.host.outbox, RS_CS2_OUT_WIDGET_OP, &op, sizeof(op)) == !stale,
+              "the op last, unless its widget is gone, stale=%d", stale);
         if( !stale )
-            CHECK(resized == id && op.component_id == id && op.op_index == 3 &&
-                  local.component_id == spec.component_id && local.sub == 0,
-                  "valid operations keep their native payloads");
+            CHECK(op.component_id == id && op.target == spec.component_id && op.sub == 0 && op.op_index == 3,
+                  "addressed as a menu row's packet is");
+        CHECK(fx.host.outbox.count == 0, "and nothing else");
     }
     CS2VM2_Release(vm);
     fixture_free(&fx);
 }
 
 /* IF_TRIGGEROP (2928): (component, comsubid, op) resolves to the component or
- * its dynamic child (deob method7204) and queues that node's op for the drain,
- * as CC_TRIGGEROP does; a miss is the script's error (the deob throws), never
- * a silent no-op. It was a stack stub that popped its ints and did nothing,
- * which is what left a framed interface's Escape (torirs_esc_triggerop:
- * if_triggerop(event_com, event_comsubid, 1)) and All Settings' search keys
- * dead. */
+ * its dynamic child (deob method7204) and picks that node's op, as CC_TRIGGEROP
+ * does; a miss is the script's error (the deob throws), never a silent no-op. */
 static void
 test_if_triggerop_resolves_child(void)
 {
@@ -1252,28 +1263,28 @@ test_if_triggerop_resolves_child(void)
     CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
     struct CS2VM_HostRequest req = {.kind=CS2VM_HOST_REQUEST_IF_TRIGGEROP};
-    struct RS_CS2TriggerOp op = {0};
+    struct RS_CS2WidgetOp op = {0};
 
     req.u.IF_TRIGGEROP.component_id = spec.component_id;
     req.u.IF_TRIGGEROP.sub_id = 3;
     req.u.IF_TRIGGEROP.op_index = 1;
     CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "if_triggerop on (parent, 3) is accepted");
-    CHECK(RS_CS2Host_TakeTriggerOp(&fx.host, &op), "if_triggerop on a child queues an op");
+    CHECK(Cs2Outbox_TestTake(&fx.host.outbox, RS_CS2_OUT_WIDGET_OP, &op, sizeof(op)), "a child's op is picked");
     CHECK(op.component_id == child_id && op.op_index == 1,
-          "the queued op is the CHILD's (0x%08x op %d; want 0x%08x op 1)", op.component_id, op.op_index, child_id);
+          "it is the CHILD's (0x%08x op %d; want 0x%08x op 1)", op.component_id, op.op_index, child_id);
 
     req.u.IF_TRIGGEROP.sub_id = -1;
     req.u.IF_TRIGGEROP.op_index = 2;
     CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "if_triggerop on (component, -1) is accepted");
-    CHECK(RS_CS2Host_TakeTriggerOp(&fx.host, &op), "if_triggerop on a component queues an op");
-    CHECK(op.component_id == spec.component_id && op.op_index == 2, "the queued op is the component's own");
+    CHECK(Cs2Outbox_TestTake(&fx.host.outbox, RS_CS2_OUT_WIDGET_OP, &op, sizeof(op)), "a component's op is picked");
+    CHECK(op.component_id == spec.component_id && op.op_index == 2, "it is the component's own");
 
     req.u.IF_TRIGGEROP.sub_id = 7;
     CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_ERROR, "a comsubid with no child fails the script");
     req.u.IF_TRIGGEROP.component_id = 0x1b0000;
     req.u.IF_TRIGGEROP.sub_id = -1;
     CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_ERROR, "a component that is not open fails the script");
-    CHECK(!RS_CS2Host_TakeTriggerOp(&fx.host, &op), "a refused if_triggerop queues nothing");
+    CHECK(fx.host.outbox.count == 0 && fx.host.picked_ops.count == 0, "a refused if_triggerop leaves nothing");
 
     CS2VM2_Release(vm);
     fixture_free(&fx);
@@ -1365,6 +1376,77 @@ cache_script(
     CS2VM2_ScriptInit(cached);
     CHECK(CS2VM2_ScriptCopy(&script, cached), "script %d is cached", script_id);
     CacheProvider_ClientScriptAdd(fx->host.provider, script_id, cached);
+}
+
+/* One line an outbox: "resume 5" "op 3" "close". */
+static void
+outbox_text(
+    struct RS_CS2Records const* outbox,
+    char* out,
+    size_t cap)
+{
+    size_t at = 0;
+
+    out[0] = '\0';
+    for( int i = 0; i < outbox->count; i++ )
+    {
+        struct RS_CS2Out const* record = (struct RS_CS2Out const*)RS_CS2Records_At(outbox, i);
+        void const* payload = RS_CS2_OutPayload(record, (enum RS_CS2OutKind)record->kind);
+
+        if( record->kind == RS_CS2_OUT_RESUME_PAUSEBUTTON )
+            at += (size_t)snprintf(out + at, cap - at, "resume %d, ", *(int const*)payload);
+        else if( record->kind == RS_CS2_OUT_WIDGET_OP )
+            at += (size_t)snprintf(
+                out + at, cap - at, "op %d, ", ((struct RS_CS2WidgetOp const*)payload)->op_index);
+        else
+            at += (size_t)snprintf(
+                out + at, cap - at, "%s, ", RS_CS2_OutKindName((enum RS_CS2OutKind)record->kind));
+    }
+}
+
+/* deob Statics.method4464's finally and method3476: the packets a script sends
+ * itself, then its picked ops -- each op's own script before that op's packet,
+ * and a nested script's end takes the ops still waiting -- then one close, which
+ * a script that starts in between forgets. */
+static void
+test_script_end_order(void)
+{
+    uint16_t main_ops[] = {CS2_OP_IF_CLOSE, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_TRIGGEROP,
+        CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_TRIGGEROP, CS2_OP_PUSH_CONSTANT_INT,
+        CS2_OP_IF_RESUME_PAUSEBUTTON, CS2_OP_IF_CLOSE, CS2_OP_RETURN};
+    int main_args[] = {0, 3, 0, 4, 0, 1, 0, 0, 0};
+    char* main_strings[9] = {NULL};
+    uint16_t op_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_RESUME_PAUSEBUTTON, CS2_OP_RETURN};
+    int op_args[] = {2, 0, 0};
+    char* op_strings[3] = {NULL};
+    struct UITreeNodeSpec spec = {.type=UIELEM_RS_LAYER, .component_id=0x1d0000};
+    struct RS_CS2Call call;
+    struct Fixture fx;
+    char got[256];
+    int child;
+    int id;
+
+    printf("script end: the script's own packets, its picked ops, one close\n");
+    fixture_init(&fx);
+    cache_script(&fx, 99981, main_ops, main_args, main_strings, 9);
+    cache_script(&fx, 99982, op_ops, op_args, op_strings, 3);
+    child = UITree_CcCreate(fx.tree, UITree_Push(fx.tree, -1, &spec), spec.component_id, 3, 0);
+    id = UITree_CompComponentId(fx.tree, child);
+
+    call = RS_CS2_CallMake(99981, id);
+    RS_CS2_Call(&fx.host, &call);
+    outbox_text(&fx.host.outbox, got, sizeof(got));
+    CHECK(strcmp(got, "resume 1, op 3, op 4, close_modal, ") == 0, "without an on-op script: %s", got);
+    RS_CS2Records_Clear(&fx.host.outbox);
+
+    UITree_ApplyRuntimeHook(fx.tree, id, UITREE_HOOK_ON_OP, 99982, NULL, 0, 0, NULL, 0);
+    fx.host.event_op_index = 9;
+    RS_CS2_Call(&fx.host, &call);
+    outbox_text(&fx.host.outbox, got, sizeof(got));
+    CHECK(strcmp(got, "resume 1, resume 2, resume 2, op 4, op 3, ") == 0, "with one: %s", got);
+    CHECK(fx.host.event_op_index == 9, "the host's own event is as it was");
+    CHECK(fx.host.raised.count == 0, "nothing was put off to another turn");
+    fixture_free(&fx);
 }
 
 static void
@@ -1773,6 +1855,7 @@ main(void)
     test_queued_callback_identity();
     test_queued_widget_operations();
     test_if_triggerop_resolves_child();
+    test_script_end_order();
     test_registry_compaction_during_callback();
     test_sub_change_hook_deletes_the_next_ones_widget();
     test_hidden_focus_does_not_receive_keys();

@@ -991,10 +991,7 @@ app_settle_gate_input(
     out->packet_runner_had_work = TaskRunner_HadWork(&app->packet_runner);
     out->server_tick_open = RS_ServerTick_IsOpen(&app->server_tick);
     out->clientscripts_held = RS_ClientScriptQueue_Count(&app->pending_clientscripts);
-    out->triggeroplocal_count = app->host.triggeroplocal_count;
-    out->close_modal_requested = app->host.close_modal_requested;
-    out->resume_pausebutton_component_id = app->host.resume_pausebutton_component_id;
-    out->social_send_count = app->host.social_send_count;
+    out->script_requests = RS_CS2_OutPending(&app->host.outbox);
     out->packets_queued = app->net && app->net->packets_head;
     out->world_job_pending = App_WorldJobPending(app);
     out->world_load_inflight = WorldLoadState_Inflight(&app->world_load);

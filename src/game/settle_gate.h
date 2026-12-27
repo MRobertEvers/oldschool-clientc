@@ -56,12 +56,9 @@ struct SettleGateInput
     bool server_tick_open;
     /** RUNCLIENTSCRIPTs held for the tick fence. */
     int clientscripts_held;
-    /** The CS2 host's undrained requests to the App. */
-    int triggeroplocal_count;
-    bool close_modal_requested;
-    /** -1 when no pause-button resume is waiting. */
-    int resume_pausebutton_component_id;
-    int social_send_count;
+    /** What the client scripts asked for and has not been done
+     *  (RS_CS2_OutPending). */
+    int script_requests;
     /** A received packet is queued and not yet popped. */
     bool packets_queued;
     /** A background world job is gathering, staging or committing. */

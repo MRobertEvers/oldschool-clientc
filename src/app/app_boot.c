@@ -1828,6 +1828,19 @@ app_slot_reclaim(
     UITree_InterfaceParentClear(app->tree, target_uid);
 }
 
+/* Unmount what is at `target_uid` and tell the tree a sub-interface went away,
+ * as the mount path does (task_interface_open step 8): the gameframe's
+ * `on_sub_change` is what decides whether the sidebar shows the tab strip or
+ * whatever replaced it. */
+static void
+app_slot_unmount(
+    struct App* app,
+    int target_uid)
+{
+    app_slot_reclaim(app, target_uid);
+    RS_CS2_CallSubChangeHooks(&app->host);
+}
+
 /* The moved group is still where the move found it, and the destination
  * exists. */
 static int
@@ -1942,17 +1955,7 @@ Task_OpenSubRefresh_Run(
          * ever un-hides a slot, so after one close every later mount into it
          * laid out and never drew. The mount task asserts interface_id>0, so
          * a close never routes through it. */
-        app_slot_reclaim(app, self->target_uid);
-        /*
-         * Then tell the tree a sub-interface went away.
-         *
-         * The mount path runs these hooks (task_interface_open step 8) and this
-         * one did not, which is asymmetric and was wrong: the gameframe's
-         * `on_sub_change` is what decides whether the sidebar shows the tab
-         * strip or whatever replaced it. Opening the bank hid the tabs and
-         * closing it left them hidden, so the sidebar came back blank.
-         */
-        RS_CS2_CallSubChangeHooks(&app->host);
+        app_slot_unmount(app, self->target_uid);
     }
     App_RefreshAfterTreeMutation(app);
     /* DRIVE_STAMP: sub_mounted -- a=target_uid b=interface_id c=type.
@@ -1992,7 +1995,8 @@ static struct ToriRS_TaskVTable Task_OpenSubRefresh_VTable = {
 static int
 app_queued_slot_group(
     struct App const* app,
-    int target_uid)
+    int target_uid,
+    int* out_queued)
 {
     struct ToriRS_Task const* task;
     int group = 0;
@@ -2020,6 +2024,7 @@ app_queued_slot_group(
             queued = 1;
         }
     }
+    *out_queued = queued;
     if( queued || !app->tree )
         return group;
     idx = UITree_InterfaceParentFind(app->tree, target_uid);
@@ -2055,7 +2060,8 @@ app_close_slot(
     int target_uid,
     int incoming_group)
 {
-    int group = app_queued_slot_group(app, target_uid);
+    int queued;
+    int group = app_queued_slot_group(app, target_uid, &queued);
     struct RS_ServerState state;
     int unloaded;
 
@@ -2219,6 +2225,28 @@ App_CloseSubInterface(
 }
 
 void
+App_CloseModalSub(
+    struct App* app,
+    int target_uid)
+{
+    int queued;
+
+    assert(app);
+    assert(app->tree);
+    (void)app_queued_slot_group(app, target_uid, &queued);
+    if( queued || RS_ClientPhase_Booting(&app->phase) )
+    {
+        App_CloseSubInterface(app, target_uid);
+        return;
+    }
+    (void)app_take_detached(app, target_uid);
+    app_close_slot(app, target_uid, 0);
+    UITree_SetPausePending(app->tree, -1);
+    app_slot_unmount(app, target_uid);
+    App_RefreshAfterTreeMutation(app);
+}
+
+void
 App_KeptMountsClear(struct App* app)
 {
     assert(app);
@@ -2289,6 +2317,7 @@ App_MoveSubInterface(
     int idx;
     int group_id;
     int type;
+    int queued;
 
     assert(app);
     assert(app->tree);
@@ -2313,7 +2342,7 @@ App_MoveSubInterface(
             app_open_sub(app, dest_uid, kept.group_id, kept.type);
             app_reopen_detached_under(app, kept.group_id);
         }
-        else if( app_queued_slot_group(app, dest_uid) > 0 )
+        else if( app_queued_slot_group(app, dest_uid, &queued) > 0 )
             app_close_sub(app, dest_uid);
         return;
     }

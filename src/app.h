@@ -2121,8 +2121,7 @@ App_PluginLayoutTick(struct App* app);
  * The App deliberately does not act on it: fixed vs resizable is a statement
  * about the *window*, and the App has no platform. The shell drains this and
  * decides — which for this client is "stop tracking the window and go back to
- * the fixed canvas", or "start tracking it". Same split as
- * RS_CS2Host.close_modal_requested.
+ * the fixed canvas", or "start tracking it".
  */
 /**
  * Drain a plugin's request to show or hide the on-screen keyboard.
@@ -2537,6 +2536,15 @@ App_OpenSubInterface(
 /** IF_CLOSESUB: unmount whatever is mounted at a component slot. */
 void
 App_CloseSubInterface(
+    struct App* app,
+    int target_uid);
+
+/** One of the modals a script's if_close closes (deob Statics.method9167):
+ *  unmounted before the next script runs, unlike IF_CLOSESUB, which takes its
+ *  turn among the packets. Behind a mount already queued for the slot it takes
+ *  that turn too. */
+void
+App_CloseModalSub(
     struct App* app,
     int target_uid);
 

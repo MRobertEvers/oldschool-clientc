@@ -79,6 +79,11 @@ RS_CS2_RunScriptLong(
     uint64_t long_mask,
     int64_t const* long_args);
 
+/** Raise the on-resize listeners the scripts asked for (if_callonresize), in
+ *  the order they asked. Returns how many. The caller has made the layout. */
+int
+RS_CS2_RaiseResizes(struct RS_CS2Host* host);
+
 /** Raise the listeners of everything reported changed since the last time
  *  (game/cs2_transmit.h) and owe a settle. Free when nothing was. */
 void

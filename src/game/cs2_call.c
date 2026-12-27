@@ -5,6 +5,8 @@
 #include "cs2vm2/cs2vm2_host.h"
 #include "cs2vm2/cs2vm2_script.h"
 #include "engine/cache_provider.h"
+#include "game/cs2_outbox.h"
+#include "game/cs2_records.h"
 #include "game/rs_cs2_host.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -12,6 +14,7 @@
 #include "task_runner.h"
 #include "telemetry/telemetry.h"
 #include "ui/uitree.h"
+#include "ui/uitree_if_events.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -438,6 +441,9 @@ cs2_run(
     cs2_dump_script_once(host->provider);
 
     host->script_running = true;
+    /* The reference's too: an op's script forgets the close asked for by the
+     * script that picked the op. */
+    host->close_at_end = false;
     vm = CS2VM2_Acquire();
     CS2VM2_BindHost(vm, host, RS_CS2Host_Exec);
     thread = CS2VM2_ThreadMain(vm);
@@ -456,6 +462,7 @@ cs2_run(
     cs2_thread_run(host, thread, script->script_id, component_id);
     CS2VM2_Release(vm);
     host->script_running = false;
+    RS_CS2_ScriptEnd(host);
 }
 
 struct RS_CS2Call
@@ -483,6 +490,115 @@ RS_CS2_Call(
     cs2_run(host, &b);
 }
 
+/* Run node `node`'s hook of that kind now, if it has one. */
+static void
+cs2_call_hook(
+    struct RS_CS2Host* host,
+    int32_t node,
+    enum UITreeHookKind kind)
+{
+    struct UITreeRuntimeScriptHook const hook = UITree_Hook(host->tree, node, kind);
+    struct RS_CS2Call call = RS_CS2_CallMake(hook.script_id, UITree_CompComponentId(host->tree, node));
+    char const* strs[RS_CS2_CALL_STRS_MAX];
+    int ints[UITREE_HOOK_ARG_MAX];
+
+    if( call.component_id < 0 || call.script_id <= 0 )
+        return;
+    UITree_HookStrArgv(&hook, strs, RS_CS2_CALL_STRS_MAX);
+    call.count = UITree_HookArgsCopy(&hook, ints, UITREE_HOOK_ARG_MAX);
+    call.ints = ints;
+    call.str_mask = hook.str_mask;
+    call.strs = strs;
+    call.str_count = hook.str_argc;
+    RS_CS2_Call(host, &call);
+}
+
+/* ---- the end of a script ------------------------------------------------- */
+
+/* Each level is an op whose own script picked an op. The reference has no limit
+ * and dies of it. */
+#define CS2_PICKED_OPS_DEEPEST 64
+
+struct CS2PickedOp
+{
+    struct UITreeNodeRef widget;
+    int obj_id;
+    int op_index;
+};
+
+void
+RS_CS2_PickOp(
+    struct RS_CS2Host* host,
+    int32_t node,
+    int op_index)
+{
+    struct CS2PickedOp* op;
+
+    assert(host);
+    assert(host->tree);
+    assert(node >= 0);
+    op = (struct CS2PickedOp*)RS_CS2Records_Push(&host->picked_ops, sizeof(*op));
+    op->widget = UITree_RefAt(host->tree, node);
+    op->obj_id = UITree_CompItemId(host->tree, node);
+    op->op_index = op_index;
+    if( !host->script_running )
+        RS_CS2_ScriptEnd(host);
+}
+
+/* deob Statics.method3476: the widget's on-op script to its end, then the
+ * packet. What the packet says of the widget is read first: the script may
+ * delete it, and the reference still holds the object. */
+static void
+cs2_run_picked_op(
+    struct RS_CS2Host* host,
+    struct CS2PickedOp const* op)
+{
+    int32_t const node = UITree_ResolveRef(host->tree, op->widget);
+    int const op_index = host->event_op_index;
+    int const op_subindex = host->event_op_subindex;
+    struct RS_CS2WidgetOp out;
+
+    if( node < 0 )
+        return;
+    memset(&out, 0, sizeof(out));
+    out.component_id = UITree_CompComponentId(host->tree, node);
+    UIIfEventTable_ButtonTarget(host->tree, out.component_id, &out.target, &out.sub);
+    out.obj_id = op->obj_id;
+    out.click_mask = (unsigned)UITree_CompClickMask(host->tree, node);
+    out.op_index = op->op_index;
+
+    host->event_op_index = op->op_index;
+    host->event_op_subindex = 0;
+    cs2_call_hook(host, node, UITREE_HOOK_ON_OP);
+    host->event_op_index = op_index;
+    host->event_op_subindex = op_subindex;
+
+    if( op->op_index >= 1 && op->op_index <= 10 )
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_WIDGET_OP, &out);
+}
+
+void
+RS_CS2_ScriptEnd(struct RS_CS2Host* host)
+{
+    assert(host);
+    assert(!host->script_running);
+    assert(host->picked_ops_depth < CS2_PICKED_OPS_DEEPEST);
+    host->picked_ops_depth++;
+    while( host->picked_ops.count > 0 )
+    {
+        struct CS2PickedOp const op = *(struct CS2PickedOp const*)RS_CS2Records_Head(&host->picked_ops);
+
+        RS_CS2Records_Drop(&host->picked_ops);
+        cs2_run_picked_op(host, &op);
+    }
+    if( host->close_at_end )
+    {
+        host->close_at_end = false;
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_CLOSE_MODAL, NULL);
+    }
+    host->picked_ops_depth--;
+}
+
 /* ---- raised --------------------------------------------------------------- */
 
 enum CS2RaisedKind
@@ -496,7 +612,6 @@ enum CS2RaisedKind
  * the ints, the string lengths and the strings with their NULs. */
 struct CS2Record
 {
-    uint32_t bytes;
     uint8_t kind;
     uint8_t has_subject;
     uint8_t unhidden_only;
@@ -510,42 +625,18 @@ struct CS2Record
     int id_count; /* TRANSMIT: that many ints */
 };
 
-static size_t
-cs2_align8(size_t n)
-{
-    return (n + 7u) & ~(size_t)7u;
-}
-
 static struct CS2Record*
 cs2_raised_push(
     struct RS_CS2Host* host,
     enum CS2RaisedKind kind,
     size_t extra)
 {
-    struct RS_CS2Raised* r = &host->raised;
-    size_t const need = cs2_align8(sizeof(struct CS2Record) + extra);
     struct CS2Record* rec;
 
     assert(host->main_queue);
-    assert(need <= UINT32_MAX);
-    if( r->count == 0 )
-        r->head = r->tail = 0;
-    if( r->tail + need > r->cap )
-    {
-        size_t cap = r->cap ? r->cap * 2 : 16 * 1024;
-        while( cap < r->tail + need )
-            cap *= 2;
-        r->bytes = ToriMem_Realloc(ToriMem_Script(), r->bytes, cap);
-        assert(r->bytes);
-        r->cap = cap;
-    }
-    rec = (struct CS2Record*)(void*)(r->bytes + r->tail);
-    memset(rec, 0, sizeof(*rec));
-    rec->bytes = (uint32_t)need;
+    rec = (struct CS2Record*)RS_CS2Records_Push(&host->raised, sizeof(*rec) + extra);
     rec->kind = (uint8_t)kind;
     rec->after = TaskRunner_Posted(host->main_queue);
-    r->tail += need;
-    r->count++;
     host->main_queue->frame_settle_pending = 1;
     return rec;
 }
@@ -661,25 +752,10 @@ cs2_run_raised_timer(
     struct UITreeNodeRef ref)
 {
     int32_t const node = UITree_ResolveRef(host->tree, ref);
-    struct UITreeRuntimeScriptHook hook;
-    char const* strs[RS_CS2_CALL_STRS_MAX];
-    int ints[UITREE_HOOK_ARG_MAX];
-    struct RS_CS2Call call;
 
-    if( node < 0 )
-        return;
-    hook = UITree_Hook(host->tree, node, UITREE_HOOK_ON_TIMER);
-    call = RS_CS2_CallMake(hook.script_id, UITree_CompComponentId(host->tree, node));
     /* Cleared since the pass: the reference would not have fired it either. */
-    if( call.component_id < 0 || call.script_id <= 0 )
-        return;
-    UITree_HookStrArgv(&hook, strs, RS_CS2_CALL_STRS_MAX);
-    call.count = UITree_HookArgsCopy(&hook, ints, UITREE_HOOK_ARG_MAX);
-    call.ints = ints;
-    call.str_mask = hook.str_mask;
-    call.strs = strs;
-    call.str_count = hook.str_argc;
-    RS_CS2_Call(host, &call);
+    if( node >= 0 )
+        cs2_call_hook(host, node, UITREE_HOOK_ON_TIMER);
 }
 
 static void
@@ -709,38 +785,32 @@ cs2_record_name(struct CS2Record const* rec)
 }
 
 int
-RS_CS2_RunRaised(
+RS_CS2_RunNextRaised(
     struct RS_CS2Host* host,
     uint64_t before)
 {
-    struct RS_CS2Raised* r;
-    int ran = 0;
+    struct CS2Record* rec;
+    int* join;
 
     assert(host);
-    r = &host->raised;
-    while( r->count > 0 )
-    {
-        struct CS2Record* rec = (struct CS2Record*)(void*)(r->bytes + r->head);
-        uint32_t const bytes = rec->bytes;
-        int* const join = rec->join;
-
-        if( rec->after >= before )
-            break;
-        LongFrame_TaskBegin(cs2_record_name(rec));
-        if( rec->kind == CS2_RAISED_TIMER )
-            cs2_run_raised_timer(host, rec->timer);
-        else if( rec->kind == CS2_RAISED_TRANSMIT )
-            cs2_run_raised_transmit(host, rec);
-        else
-            cs2_run_raised_call(host, rec);
-        LongFrame_TaskEnd();
-        r->head += bytes;
-        r->count--;
-        if( join )
-            (*join)--;
-        ran++;
-    }
-    return ran;
+    if( host->raised.count == 0 )
+        return 0;
+    rec = (struct CS2Record*)RS_CS2Records_Head(&host->raised);
+    if( rec->after >= before )
+        return 0;
+    join = rec->join;
+    LongFrame_TaskBegin(cs2_record_name(rec));
+    if( rec->kind == CS2_RAISED_TIMER )
+        cs2_run_raised_timer(host, rec->timer);
+    else if( rec->kind == CS2_RAISED_TRANSMIT )
+        cs2_run_raised_transmit(host, rec);
+    else
+        cs2_run_raised_call(host, rec);
+    LongFrame_TaskEnd();
+    RS_CS2Records_Drop(&host->raised);
+    if( join )
+        (*join)--;
+    return 1;
 }
 
 int
@@ -755,20 +825,8 @@ cs2_raised_at(
     struct RS_CS2Host const* host,
     int index)
 {
-    struct CS2Record const* rec;
-    size_t at;
-
     assert(host);
-    assert(index >= 0);
-    assert(index < host->raised.count);
-    at = host->raised.head;
-    for( ;; index-- )
-    {
-        rec = (struct CS2Record const*)(void const*)(host->raised.bytes + at);
-        if( index == 0 )
-            return rec;
-        at += rec->bytes;
-    }
+    return (struct CS2Record const*)RS_CS2Records_At(&host->raised, index);
 }
 
 int
@@ -787,12 +845,4 @@ RS_CS2_RaisedName(
     int index)
 {
     return cs2_record_name(cs2_raised_at(host, index));
-}
-
-void
-RS_CS2_RaisedFree(struct RS_CS2Host* host)
-{
-    assert(host);
-    ToriMem_Free(ToriMem_Script(), host->raised.bytes);
-    memset(&host->raised, 0, sizeof(host->raised));
 }

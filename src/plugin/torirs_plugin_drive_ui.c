@@ -13,7 +13,7 @@
  * modal_host_uid names (D3's objection is to using interface_parents to find
  * a mount by NAME, which it cannot do; keyed by the uid we already hold, it
  * is exactly what the table is for).
- * D2: ui.invoke is app_plugin_if_click, not app->host.trigger_op.
+ * D2: ui.invoke is app_plugin_if_click, not RS_CS2_PickOp.
  * This group also owns App_SetCameraPose, App_LocalPlayerIdle and the mount
  * liveness helper in src/app/app_plugin_api.c, which verbs-pointer calls.
  *

@@ -41,6 +41,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_social.h"
 #include "game/rs_ui_slots.h"
+#include "game/test/cs2_outbox_take.h"
 #include "inv/inv_manager.h"
 #include "ui/uitree.h"
 
@@ -729,7 +730,7 @@ test_host_ops(void)
         CS2VM2_PopInt(t, &iv);
         CHECK(iv == 1, "so friend_count straight after still reads 1, got %d", iv);
         CHECK(host.friend_transmit_dirty == 0, "nor flags a repaint");
-        CHECK(RS_CS2Host_TakeSocialSend(&host, &send), "it queues a packet for the server");
+        CHECK(Cs2Outbox_TestTakeSend(&host.outbox, &send), "it queues a packet for the server");
         CHECK(
             send.kind == RS_CS2_SOCIAL_SEND_FRIEND_ADD && strcmp(send.name, "carol") == 0,
             "naming the player asked for, got kind=%d \"%s\"",
@@ -738,7 +739,7 @@ test_host_ops(void)
 
         call_social(t, CS2_OP_IGNORE_ADD, 0, name);
         CHECK(!RS_Social_IsIgnored(&social, "carol"), "ignore_add does not write the local store either");
-        CHECK(RS_CS2Host_TakeSocialSend(&host, &send) && send.kind == RS_CS2_SOCIAL_SEND_IGNORE_ADD,
+        CHECK(Cs2Outbox_TestTakeSend(&host.outbox, &send) && send.kind == RS_CS2_SOCIAL_SEND_IGNORE_ADD,
             "and queues IGNORELIST_ADD");
         CHECK(RS_Chat_TypeCount(&chat, 30) == lines, "a request that is sent prints nothing");
 
@@ -750,24 +751,24 @@ test_host_ops(void)
 
             call_social(t, CS2_OP_FRIEND_ADD, 0, bob);
             line = RS_Chat_NodeByTypeAndLine(&chat, 30, 0);
-            CHECK(!RS_CS2Host_TakeSocialSend(&host, &send), "a friend already listed is not sent");
+            CHECK(!Cs2Outbox_TestTakeSend(&host.outbox, &send), "a friend already listed is not sent");
             CHECK(line && strcmp(line->text, "Bob is already on your friend list") == 0,
                 "and says so, got \"%s\"", line ? line->text : "(none)");
             call_social(t, CS2_OP_IGNORE_ADD, 0, bob);
             line = RS_Chat_NodeByTypeAndLine(&chat, 30, 0);
-            CHECK(!RS_CS2Host_TakeSocialSend(&host, &send), "an ignore of a friend is not sent");
+            CHECK(!Cs2Outbox_TestTakeSend(&host.outbox, &send), "an ignore of a friend is not sent");
             CHECK(line && strcmp(line->text, "Please remove Bob from your friend list first") == 0,
                 "and says so, got \"%s\"", line ? line->text : "(none)");
 
             snprintf(host.local_player_name, sizeof(host.local_player_name), "%s", "My\xa0" "Name");
             call_social(t, CS2_OP_FRIEND_ADD, 0, me);
             line = RS_Chat_NodeByTypeAndLine(&chat, 30, 0);
-            CHECK(!RS_CS2Host_TakeSocialSend(&host, &send), "the local player is not sent");
+            CHECK(!Cs2Outbox_TestTakeSend(&host.outbox, &send), "the local player is not sent");
             CHECK(line && strcmp(line->text, "You can't add yourself to your own friend list") == 0,
                 "got \"%s\"", line ? line->text : "(none)");
             call_social(t, CS2_OP_IGNORE_ADD, 0, me);
             line = RS_Chat_NodeByTypeAndLine(&chat, 30, 0);
-            CHECK(!RS_CS2Host_TakeSocialSend(&host, &send), "nor as an ignore");
+            CHECK(!Cs2Outbox_TestTakeSend(&host.outbox, &send), "nor as an ignore");
             CHECK(line && strcmp(line->text, "You can't add yourself to your own ignore list") == 0,
                 "got \"%s\"", line ? line->text : "(none)");
             host.local_player_name[0] = '\0';
@@ -778,12 +779,12 @@ test_host_ops(void)
 
                 call_social(t, CS2_OP_FRIEND_ADD, 0, eve);
                 line = RS_Chat_NodeByTypeAndLine(&chat, 30, 0);
-                CHECK(!RS_CS2Host_TakeSocialSend(&host, &send), "an ignored player is not befriended");
+                CHECK(!Cs2Outbox_TestTakeSend(&host.outbox, &send), "an ignored player is not befriended");
                 CHECK(line && strcmp(line->text, "Please remove Eve from your ignore list first") == 0,
                     "got \"%s\"", line ? line->text : "(none)");
                 call_social(t, CS2_OP_IGNORE_ADD, 0, eve);
                 line = RS_Chat_NodeByTypeAndLine(&chat, 30, 0);
-                CHECK(!RS_CS2Host_TakeSocialSend(&host, &send), "nor ignored twice");
+                CHECK(!Cs2Outbox_TestTakeSend(&host.outbox, &send), "nor ignored twice");
                 CHECK(line && strcmp(line->text, "Eve is already on your ignore list") == 0,
                     "got \"%s\"", line ? line->text : "(none)");
             }
@@ -818,23 +819,23 @@ test_host_ops(void)
             host.member = 0;
             call_social(t, CS2_OP_FRIEND_ADD, 0, dave);
             line = RS_Chat_NodeByTypeAndLine(&chat, 30, 0);
-            CHECK(!RS_CS2Host_TakeSocialSend(&host, &send), "a free account's 201st friend is not sent");
+            CHECK(!Cs2Outbox_TestTakeSend(&host.outbox, &send), "a free account's 201st friend is not sent");
             CHECK(line && strcmp(line->text,
                                  "Your friend list is full. Max of 200 for free users, and 400 for members") == 0,
                 "and the list is full, got \"%s\"", line ? line->text : "(none)");
             call_social(t, CS2_OP_IGNORE_ADD, 0, dave);
             line = RS_Chat_NodeByTypeAndLine(&chat, 30, 0);
-            CHECK(!RS_CS2Host_TakeSocialSend(&host, &send), "nor its 101st ignore");
+            CHECK(!Cs2Outbox_TestTakeSend(&host.outbox, &send), "nor its 101st ignore");
             CHECK(line && strcmp(line->text,
                                  "Your ignore list is full. Max of 100 for free users, and 400 for members") == 0,
                 "got \"%s\"", line ? line->text : "(none)");
 
             host.member = 1;
             call_social(t, CS2_OP_FRIEND_ADD, 0, dave);
-            CHECK(RS_CS2Host_TakeSocialSend(&host, &send) && send.kind == RS_CS2_SOCIAL_SEND_FRIEND_ADD,
+            CHECK(Cs2Outbox_TestTakeSend(&host.outbox, &send) && send.kind == RS_CS2_SOCIAL_SEND_FRIEND_ADD,
                 "a member's 201st friend is asked for");
             call_social(t, CS2_OP_IGNORE_ADD, 0, dave);
-            CHECK(RS_CS2Host_TakeSocialSend(&host, &send) && send.kind == RS_CS2_SOCIAL_SEND_IGNORE_ADD,
+            CHECK(Cs2Outbox_TestTakeSend(&host.outbox, &send) && send.kind == RS_CS2_SOCIAL_SEND_IGNORE_ADD,
                 "and its 101st ignore");
             CHECK(!RS_Social_FriendListFull(&social, 1) && !RS_Social_IgnoreListFull(&social, 1),
                 "a member's lists are not full below 400");
@@ -857,9 +858,9 @@ test_host_ops(void)
         RS_Social_AddFriend(&social, "carol", 0);
         call_social(t, CS2_OP_FRIEND_DEL, 0, name);
         CHECK(!RS_Social_IsFriend(&social, "carol"), "friend_del drops her locally");
-        CHECK(RS_CS2Host_TakeSocialSend(&host, &send), "and queues the delete");
+        CHECK(Cs2Outbox_TestTakeSend(&host.outbox, &send), "and queues the delete");
         CHECK(send.kind == RS_CS2_SOCIAL_SEND_FRIEND_DEL, "as a delete, got kind=%d", send.kind);
-        CHECK(!RS_CS2Host_TakeSocialSend(&host, &send), "the queue drains empty");
+        CHECK(!Cs2Outbox_TestTakeSend(&host.outbox, &send), "the queue drains empty");
     }
 
     /* Both history forms have fixed generated stack contracts.  The basic
@@ -909,7 +910,7 @@ test_host_ops(void)
         req.u.CHAT_SENDPRIVATE.text = CS2VM2_StrDup(t, body);
         RS_CS2Host_Exec(t, &req);
 
-        CHECK(RS_CS2Host_TakeSocialSend(&host, &send), "chat_sendprivate queues a message");
+        CHECK(Cs2Outbox_TestTakeSend(&host.outbox, &send), "chat_sendprivate queues a message");
         CHECK(
             send.kind == RS_CS2_SOCIAL_SEND_MESSAGE_PRIVATE,
             "as a private message, got kind=%d",
@@ -932,7 +933,7 @@ test_host_ops(void)
         req.u.DOCHEAT.text = CS2VM2_StrDup(t, cheat);
         RS_CS2Host_Exec(t, &req);
 
-        CHECK(RS_CS2Host_TakeSocialSend(&host, &send), "docheat queues a cheat send");
+        CHECK(Cs2Outbox_TestTakeSend(&host.outbox, &send), "docheat queues a cheat send");
         CHECK(send.kind == RS_CS2_SOCIAL_SEND_CHEAT, "as a cheat, got kind=%d", send.kind);
         CHECK(strcmp(send.text, "tele 0,50,50") == 0, "carrying the text, got \"%s\"", send.text);
     }

@@ -32,6 +32,7 @@
 #include "engine/dat2/dat2_buildcache.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
+#include "game/test/cs2_outbox_take.h"
 #include "game/rs_social.h"
 #include "inv/inv_manager.h"
 #include "ui/uitree.h"
@@ -562,17 +563,17 @@ test_real_host(void)
         run_real(&r, &vm, CS2_OP_CHAT_SENDPUBLIC_V1, 0, 0, "red:wave:hi all");
         t = CS2VM2_ThreadMain(&vm);
         CHECK(t->strs_stack_top == 0 && t->ints_stack_top == 0, "chat_sendpublic V1 pops one string only");
-        CHECK(RS_CS2Host_TakeSocialSend(&r.host, &send) && send.kind == RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC &&
+        CHECK(Cs2Outbox_TestTakeSend(&r.host.outbox, &send) && send.kind == RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC &&
                   strcmp(send.text, "red:wave:hi all") == 0 && send.colour_effect == 0,
               "queues a public message, the prefixes left in the text (got kind %d \"%s\")", send.kind,
               send.text);
         CS2VM2_Free(&vm);
 
         run_real(&r, &vm, CS2_OP_CHAT_SENDPUBLIC_V1, 0, 0, "::tele 3222 3222");
-        CHECK(RS_CS2Host_TakeSocialSend(&r.host, &send) && send.kind == RS_CS2_SOCIAL_SEND_CHEAT &&
+        CHECK(Cs2Outbox_TestTakeSend(&r.host.outbox, &send) && send.kind == RS_CS2_SOCIAL_SEND_CHEAT &&
                   strcmp(send.text, "tele 3222 3222") == 0,
               "a \"::\" line is a cheat, the \"::\" stripped (got kind %d \"%s\")", send.kind, send.text);
-        CHECK(!RS_CS2Host_TakeSocialSend(&r.host, &send), "and nothing else is queued");
+        CHECK(!Cs2Outbox_TestTakeSend(&r.host.outbox, &send), "and nothing else is queued");
         CS2VM2_Free(&vm);
     }
 }

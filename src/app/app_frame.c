@@ -1283,7 +1283,8 @@ static int g_drain_main_depth;
 
 /*
  * One step of the main queue: the client scripts raised before the head was
- * posted (RS_CS2_RunRaised), each a call run to its end, then the head. A task
+ * posted (RS_CS2_RunNextRaised), each a call run to its end and what it asked
+ * for done (app_cs2_deliver_outbox), then the head. A task
  * ends and what it raised runs before the task posted behind it, so scripts
  * and packets keep the one order they were raised in.
  */
@@ -1292,13 +1293,19 @@ App_MainStep(struct App* app)
 {
     struct TaskRunner* main_queue;
     enum TaskRunnerStat stat;
-    int scripts;
+    uint64_t head;
+    int ran = 0;
 
     assert(app);
     main_queue = &app->packet_runner;
-    scripts = RS_CS2_RunRaised(&app->host, TaskRunner_HeadNumber(main_queue));
+    head = TaskRunner_HeadNumber(main_queue);
+    while( RS_CS2_RunNextRaised(&app->host, head) )
+    {
+        (void)app_cs2_deliver_outbox(app);
+        ran = 1;
+    }
     stat = TaskRunner_Step(main_queue);
-    if( scripts > 0 )
+    if( ran )
         main_queue->progressed = 1;
     if( stat == TASK_RUNNER_IDLE && RS_CS2_RaisedCount(&app->host) > 0 )
         return TASK_RUNNER_PROGRESSED;
@@ -2102,7 +2109,9 @@ app_frame_begin(
         app_plugin_geometry_settle(app);
     app_frame_settings_actions(app);
 
-    app_cs2_flush_settings_mirrors(app);
+    /* Not left to the tick: a test clock may be paused, and what a plugin or the
+     * settings panel asked just now is still due. */
+    (void)app_cs2_deliver_outbox(app);
 
     /* The side-apps' first key readers (the map editor's hotkeys), before
      * every other: a chord one claims (Ctrl+S) must be withheld from the

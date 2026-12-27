@@ -239,7 +239,7 @@ enum TorirsControlType
      * rows from that click; it takes the client's write instead, and lets it
      * through only for a var an All Settings row writes, with a value that row
      * writes (content's settings_player_vars.enum, generated from the cache's
-     * apply hubs). The client's queue: rs_cs2_host.h `settings_mirror_id`.
+     * apply hubs). The client's queue: game/cs2_outbox.h RS_CS2_OUT_SETTINGS_VAR.
      */
     TORIRS_CONTROL_SETTINGS_VAR = 11,
 

@@ -34,7 +34,6 @@ quiet(void)
     struct SettleGateInput in;
 
     memset(&in, 0, sizeof(in));
-    in.resume_pausebutton_component_id = -1;
     return in;
 }
 
@@ -64,14 +63,8 @@ test_each_frame_condition_holds_the_frame(void)
     CHECK(!SettleGate_FrameSettled(&in), "server tick open");
     in = quiet(), in.clientscripts_held = 1;
     CHECK(!SettleGate_FrameSettled(&in), "held clientscript");
-    in = quiet(), in.triggeroplocal_count = 1;
-    CHECK(!SettleGate_FrameSettled(&in), "triggeroplocal");
-    in = quiet(), in.close_modal_requested = true;
-    CHECK(!SettleGate_FrameSettled(&in), "close modal");
-    in = quiet(), in.resume_pausebutton_component_id = 0;
-    CHECK(!SettleGate_FrameSettled(&in), "pause-button resume of component 0");
-    in = quiet(), in.social_send_count = 1;
-    CHECK(!SettleGate_FrameSettled(&in), "social send");
+    in = quiet(), in.script_requests = 1;
+    CHECK(!SettleGate_FrameSettled(&in), "a script's request to the App");
 }
 
 static void
@@ -106,7 +99,7 @@ test_reason_order_and_names(void)
     CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_PENDING_CLIENTSCRIPTS, "scripts last");
 
     in = quiet();
-    in.social_send_count = 2;
+    in.script_requests = 2;
     CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_PENDING_CLIENTSCRIPTS,
           "an undrained host request reads as pending clientscripts");
 
@@ -135,8 +128,7 @@ test_packet_transaction_and_pump(void)
 
     in = quiet(), in.frame_settle_pending = true;
     CHECK(!SettleGate_PacketTransactionOpen(&in), "a script settle owed, not yet tried, is not the packet transaction");
-    in = quiet(), in.triggeroplocal_count = 1, in.close_modal_requested = true, in.social_send_count = 1;
-    in.resume_pausebutton_component_id = 7;
+    in = quiet(), in.script_requests = 4;
     CHECK(!SettleGate_PacketTransactionOpen(&in), "host requests are not the packet transaction");
 
     in = quiet(), in.packets_queued = true;

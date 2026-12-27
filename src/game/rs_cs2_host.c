@@ -932,9 +932,6 @@ RS_CS2Host_Init(
     /* Start at the low end of the documented 2..8 range; a settings panel or the
      * server can drive it. Real default is TBD once minimap zoom is rendered. */
     host->minimap_zoom = 2;
-    host->logout_requested = false;
-    host->close_modal_requested = false;
-    host->resume_pausebutton_component_id = -1;
     /* Orbit-distance zoom endpoints (reference client.field780/field747, set at
      * client.java:4264). These are read by the follow camera every cycle, so the
      * defaults have to be the reference's, not the old GETZOOM placeholders —
@@ -995,7 +992,6 @@ RS_CS2Host_Init(
     /* -1, not 0: script 0 is a real id, so zero would mirror every varbit write
      * made by whatever script happens to be id 0 before the panel is ever used. */
     host->settings_mirror_root_script = -1;
-    host->settings_mirror_count = 0;
     /* settings_colour_input_click (the swatch's op) and settings_get_colour
      * (the read hub whose varp read names a row's varp). */
     host->script_settings_colour_click = cs2_host_ref(refs, "script", "settings_colour_click");
@@ -1249,11 +1245,6 @@ RS_CS2Host_ChatAdd(
     host->chat_transmit_dirty = 1;
 }
 
-static void
-rs_cs2_social_send_push(
-    struct RS_CS2Host* host,
-    struct RS_CS2SocialSend const* send);
-
 /*
  * Whether the GE price commands answer on the long stack. The rev-241 client
  * gates 3905, 3908 and 3925 on `client.field981 >= 10`, which it reads from
@@ -1282,161 +1273,6 @@ RS_CS2Host_VarClanType(
     if( var_id < 0 || var_id >= types->count )
         return -1;
     return types->base_type[var_id];
-}
-
-void
-RS_CS2Host_SendPush(
-    struct RS_CS2Host* host,
-    struct RS_CS2SocialSend const* send)
-{
-    rs_cs2_social_send_push(host, send);
-}
-
-/* Queue an outbound social request for the App to turn into a packet. */
-static void
-rs_cs2_social_send_push(
-    struct RS_CS2Host* host,
-    struct RS_CS2SocialSend const* send)
-{
-    int slot;
-
-    assert(host);
-    assert(send);
-    if( host->social_send_count >= RS_CS2_HOST_SOCIAL_SEND_MAX )
-    {
-        /* Dropping the newest keeps the earlier requests of the same tick,
-         * which is the order the script issued them in. Say so: a friend add
-         * that silently never reached the server reads as a server bug. */
-        TORIRS_LOG("cs2: social send queue full (%d), dropped kind=%d\n",
-            RS_CS2_HOST_SOCIAL_SEND_MAX,
-            send->kind);
-        return;
-    }
-    slot = (host->social_send_head + host->social_send_count) % RS_CS2_HOST_SOCIAL_SEND_MAX;
-    host->social_send[slot] = *send;
-    host->social_send_count++;
-}
-
-bool
-RS_CS2Host_TakeSocialSend(
-    struct RS_CS2Host* host,
-    struct RS_CS2SocialSend* out)
-{
-    assert(host);
-    if( host->social_send_count <= 0 )
-        return false;
-    assert(out);
-    *out = host->social_send[host->social_send_head];
-    host->social_send_head = (host->social_send_head + 1) % RS_CS2_HOST_SOCIAL_SEND_MAX;
-    host->social_send_count--;
-    return true;
-}
-
-/* Queue a component whose on-resize listener the App should run this tick. */
-static void
-rs_cs2_call_on_resize_push(
-    struct RS_CS2Host* host,
-    int component_id)
-{
-    int slot;
-
-    assert(host);
-    if( host->call_on_resize_count >= RS_CS2_HOST_CALL_ON_RESIZE_MAX )
-    {
-        /* A dropped one is a panel that never builds itself, and a blank panel
-         * has no other symptom — so it says so rather than reading as a missing
-         * packet. */
-        TORIRS_LOG("cs2: if_callonresize queue full (%d), dropped component 0x%08x\n",
-            RS_CS2_HOST_CALL_ON_RESIZE_MAX,
-            (unsigned)component_id);
-        return;
-    }
-    slot = (host->call_on_resize_head + host->call_on_resize_count) %
-           RS_CS2_HOST_CALL_ON_RESIZE_MAX;
-    host->call_on_resize[slot] = UITree_RefAt(host->tree,
-        UITree_FindByComponentId(rs_cs2_tree(host), component_id));
-    host->call_on_resize_count++;
-}
-
-bool
-RS_CS2Host_TakeCallOnResize(struct RS_CS2Host* host, int* out_component_id)
-{
-    assert(host && out_component_id);
-    while( host->call_on_resize_count > 0 )
-    {
-        struct UITreeNodeRef ref = host->call_on_resize[host->call_on_resize_head];
-        host->call_on_resize_head = (host->call_on_resize_head + 1) % RS_CS2_HOST_CALL_ON_RESIZE_MAX;
-        host->call_on_resize_count--;
-        int32_t node = UITree_ResolveRef(host->tree, ref);
-        if( node < 0 ) continue;
-        *out_component_id = UITree_CompComponentId(host->tree, node);
-        return true;
-    }
-    return false;
-}
-
-/* Queue a (component, op index) pair CC_TRIGGEROP asked the App to run. */
-static void
-rs_cs2_trigger_op_push(
-    struct RS_CS2Host* host,
-    int component_id,
-    int op_index)
-{
-    int slot;
-
-    assert(host);
-    if( host->trigger_op_count >= RS_CS2_HOST_TRIGGER_OP_MAX )
-    {
-        TORIRS_LOG("cs2: cc_triggerop queue full (%d), dropped component 0x%08x op %d\n",
-            RS_CS2_HOST_TRIGGER_OP_MAX,
-            (unsigned)component_id,
-            op_index);
-        return;
-    }
-    slot = (host->trigger_op_head + host->trigger_op_count) % RS_CS2_HOST_TRIGGER_OP_MAX;
-    host->trigger_op[slot].component_id = component_id;
-    host->trigger_op[slot].ref = UITree_RefAt(host->tree,
-        UITree_FindByComponentId(rs_cs2_tree(host), component_id));
-    host->trigger_op[slot].op_index = op_index;
-    host->trigger_op_count++;
-}
-
-/* Queue a sound one of the four SOUND_* opcodes asked the App to play. */
-static void
-rs_cs2_sound_push(
-    struct RS_CS2Host* host,
-    int kind,
-    int id,
-    int secondary_id,
-    int loops,
-    int delay,
-    int fade_out_delay,
-    int fade_out_speed,
-    int fade_in_delay,
-    int fade_in_speed)
-{
-    int slot;
-
-    assert(host);
-    if( host->sound_count >= RS_CS2_HOST_SOUND_MAX )
-    {
-        TORIRS_LOG("cs2: sound queue full (%d), dropped kind %d id %d\n",
-            RS_CS2_HOST_SOUND_MAX,
-            kind,
-            id);
-        return;
-    }
-    slot = (host->sound_head + host->sound_count) % RS_CS2_HOST_SOUND_MAX;
-    host->sound[slot].kind = kind;
-    host->sound[slot].id = id;
-    host->sound[slot].secondary_id = secondary_id;
-    host->sound[slot].loops = loops;
-    host->sound[slot].delay = delay;
-    host->sound[slot].fade_out_delay = fade_out_delay;
-    host->sound[slot].fade_out_speed = fade_out_speed;
-    host->sound[slot].fade_in_delay = fade_in_delay;
-    host->sound[slot].fade_in_speed = fade_in_speed;
-    host->sound_count++;
 }
 
 bool
@@ -1683,21 +1519,6 @@ RS_CS2Host_TakeSettingsNumberRequest(
     assert(out);
     *out = host->settings_number_request;
     host->settings_number_pending = false;
-    return true;
-}
-
-bool
-RS_CS2Host_TakeSound(
-    struct RS_CS2Host* host,
-    struct RS_CS2Sound* out)
-{
-    assert(host);
-    if( host->sound_count <= 0 )
-        return false;
-    assert(out);
-    *out = host->sound[host->sound_head];
-    host->sound_head = (host->sound_head + 1) % RS_CS2_HOST_SOUND_MAX;
-    host->sound_count--;
     return true;
 }
 
@@ -2167,86 +1988,44 @@ RS_CS2Host_SyncAudioVarp(
     host->audio_settings_dirty = true;
 }
 
-bool
-RS_CS2Host_TakeTriggerOp(struct RS_CS2Host* host, struct RS_CS2TriggerOp* out)
-{
-    assert(host && out);
-    while( host->trigger_op_count > 0 )
-    {
-        struct RS_CS2TriggerOp next = host->trigger_op[host->trigger_op_head];
-        host->trigger_op_head = (host->trigger_op_head + 1) % RS_CS2_HOST_TRIGGER_OP_MAX;
-        host->trigger_op_count--;
-        if( UITree_ResolveRef(host->tree, next.ref) < 0 ) continue;
-        *out = next;
-        return true;
-    }
-    return false;
-}
-
+/* if_scripttrigger (2929), deob Statics.method1005: what it says of the widget
+ * is read here, and a widget that is not there is the script's error. */
 static int
-rs_cs2_triggeroplocal_push(struct RS_CS2Host* host,
-    const struct CS2VM_HostRequest_IF_SCRIPT_TRIGGER* request)
+rs_cs2_script_trigger(
+    struct RS_CS2Host* host,
+    struct CS2VM_HostRequest_IF_SCRIPT_TRIGGER const* request)
 {
+    struct RS_CS2ScriptTrigger trigger;
+    char const* strings[RS_CS2_SCRIPT_TRIGGER_ARGS_MAX] = { 0 };
+    int32_t node;
+
     assert(host);
     assert(request);
-    if( host->triggeroplocal_count >= RS_CS2_HOST_TRIGGEROPLOCAL_MAX )
+    if( request->count < 0 || request->count > RS_CS2_SCRIPT_TRIGGER_ARGS_MAX )
         return CS2VM_EXECNO_ERROR;
-    if( request->count < 0 || request->count > 16 ) return CS2VM_EXECNO_ERROR;
-    for( int i=0; i<request->count; ++i )
-        if( request->signature->text[i] != 'i' &&
-            (!request->strings[i] || request->strings[i]->len >= 256) )
+    node = UITree_FindByComponentId(rs_cs2_tree(host), request->component_id);
+    if( node >= 0 && request->child != -1 )
+        node = UITree_FindDynamicChildBySubid(host->tree, node, request->child);
+    if( node < 0 )
+        return CS2VM_EXECNO_ERROR;
+    memset(&trigger, 0, sizeof(trigger));
+    trigger.component_id = request->component_id;
+    trigger.child = request->child;
+    trigger.sub = request->sub;
+    trigger.crc = request->crc;
+    trigger.obj_id = UITree_CompItemId(host->tree, node);
+    for( int i = 0; i < request->count; i++ )
+    {
+        trigger.signature[i] = request->signature->text[i];
+        trigger.values[i] = request->values[i];
+        if( trigger.signature[i] == 'i' )
+            continue;
+        if( !request->strings[i] || request->strings[i]->len >= 256 )
             return CS2VM_EXECNO_ERROR;
-    if( !host->triggeroplocal )
-    {
-        host->triggeroplocal = ToriMem_Calloc(
-            ToriMem_Script(), RS_CS2_HOST_TRIGGEROPLOCAL_MAX, sizeof(*host->triggeroplocal));
-        assert(host->triggeroplocal);
+        strings[i] = request->strings[i]->text;
     }
-    int slot=(host->triggeroplocal_head+host->triggeroplocal_count) % RS_CS2_HOST_TRIGGEROPLOCAL_MAX;
-    struct RS_CS2TriggerOpLocal* out=&host->triggeroplocal[slot];
-    memset(out,0,sizeof(*out));
-    out->component_id=request->component_id;
-    out->sub=request->sub;
-    out->child=request->child;
-    out->crc=request->crc;
-    for( int i=0; i<request->count; ++i )
-    {
-        out->signature[i]=request->signature->text[i];
-        out->values[i]=request->values[i];
-        if( request->signature->text[i] != 'i' )
-            snprintf(out->strings[i],sizeof(out->strings[i]),"%s",request->strings[i]->text);
-    }
-    {
-        int32_t target = UITree_FindByComponentId(rs_cs2_tree(host), request->component_id);
-        if( target >= 0 && request->sub >= 0 )
-        {
-            int32_t child = UITree_FindDynamicChildBySubid(host->tree, target, request->sub);
-            if( child >= 0 )
-                target = child;
-        }
-        /* The node the op was raised on, by incarnation: a later remount
-         * must not deliver the op to whatever recycled the slot. */
-        out->ref = UITree_RefAt(host->tree, target);
-    }
-    host->triggeroplocal_count++;
+    RS_CS2_OutPushScriptTrigger(&host->outbox, &trigger, strings);
     return CS2VM_EXECNO_OK;
-}
-
-bool
-RS_CS2Host_TakeTriggerOpLocal(struct RS_CS2Host* host, struct RS_CS2TriggerOpLocal* out)
-{
-    assert(host);
-    assert(out);
-    while( host->triggeroplocal_count > 0 )
-    {
-        struct RS_CS2TriggerOpLocal next = host->triggeroplocal[host->triggeroplocal_head];
-        host->triggeroplocal_head = (host->triggeroplocal_head + 1) % RS_CS2_HOST_TRIGGEROPLOCAL_MAX;
-        host->triggeroplocal_count--;
-        if( UITree_ResolveRef(host->tree, next.ref) < 0 ) continue;
-        *out = next;
-        return true;
-    }
-    return false;
 }
 
 /* =========================================================================
@@ -2480,16 +2259,15 @@ void
 RS_CS2Host_Free(struct RS_CS2Host* host)
 {
     assert(host);
-    RS_CS2_RaisedFree(host);
+    RS_CS2Records_Free(&host->raised);
     RS_CS2ClientState_Free(&host->client);
     RS_ClanStore_Free(&host->clan);
     RS_GroupStore_Free(&host->groups);
     ToriMem_Free(ToriMem_Script(), host->trading_post.offers);
     memset(&host->trading_post, 0, sizeof(host->trading_post));
-    ToriMem_Free(ToriMem_Script(), host->triggeroplocal);
-    host->triggeroplocal = NULL;
-    host->triggeroplocal_count = 0;
-    host->triggeroplocal_head = 0;
+    RS_CS2Records_Free(&host->outbox);
+    RS_CS2Records_Free(&host->picked_ops);
+    RS_CS2Records_Free(&host->resizes);
     CS2TextTemplate_BufFree(&host->text_template);
     RS_WorldMap_Free(host->worldmap);
     host->worldmap = NULL;
@@ -4004,7 +3782,7 @@ rs_cs2_root_script_id(struct CS2VM2_Thread* vm)
  * Every row the panel applies itself writes account state the server keeps
  * (a varbit on an ordinary server varp, or a whole varp), so without this the
  * row reads whatever the server last set and is undone at the next login. See
- * `settings_mirror_kind` in the header for what Jagex sends instead and why
+ * `settings_mirror_root_script` in the header for what Jagex sends instead and why
  * this is a control frame.
  *
  * The hub identifies itself: `%varbit9657 = <setting id>` is the first
@@ -4065,74 +3843,10 @@ RS_CS2Host_QueueSettingsMirror(
     int id,
     int value)
 {
-    int slot;
+    struct RS_CS2SettingsVar const setting = { .kind = kind, .id = id, .value = value };
 
     assert(host);
-    assert(kind == RS_CS2_SETTINGS_MIRROR_VARBIT || kind == RS_CS2_SETTINGS_MIRROR_VARP);
-    assert(id >= 0);
-
-    /*
-     * Coalesce on the var, rather than appending.
-     *
-     * A row toggled twice before the queue drains is one value to send, not
-     * two, and the LAST one is the answer -- the opposite of the settings
-     * ACTION queue beside this, where two presses of a button row are two
-     * events and collapsing them would lose one.
-     */
-    for( slot = 0; slot < host->settings_mirror_count; slot++ )
-    {
-        if( host->settings_mirror_kind[slot] == kind && host->settings_mirror_id[slot] == id )
-        {
-            host->settings_mirror_value[slot] = value;
-            return;
-        }
-    }
-
-    if( host->settings_mirror_count >= RS_CS2_HOST_SETTINGS_ACTIONS_MAX )
-    {
-        /* Drop the oldest, as the action queue does. A dropped mirror is one
-         * setting the server keeps its old value for, which the next write of
-         * that row corrects; blocking the queue would strand every later one. */
-        for( int i = 1; i < host->settings_mirror_count; i++ )
-        {
-            host->settings_mirror_kind[i - 1] = host->settings_mirror_kind[i];
-            host->settings_mirror_id[i - 1] = host->settings_mirror_id[i];
-            host->settings_mirror_value[i - 1] = host->settings_mirror_value[i];
-        }
-        host->settings_mirror_count--;
-    }
-    slot = host->settings_mirror_count++;
-    host->settings_mirror_kind[slot] = kind;
-    host->settings_mirror_id[slot] = id;
-    host->settings_mirror_value[slot] = value;
-}
-
-bool
-RS_CS2Host_TakeSettingsMirror(
-    struct RS_CS2Host* host,
-    int* out_kind,
-    int* out_id,
-    int* out_value)
-{
-    assert(host);
-    assert(out_kind);
-    assert(out_id);
-    assert(out_value);
-
-    if( host->settings_mirror_count <= 0 )
-        return false;
-
-    *out_kind = host->settings_mirror_kind[0];
-    *out_id = host->settings_mirror_id[0];
-    *out_value = host->settings_mirror_value[0];
-    host->settings_mirror_count--;
-    for( int i = 0; i < host->settings_mirror_count; i++ )
-    {
-        host->settings_mirror_kind[i] = host->settings_mirror_kind[i + 1];
-        host->settings_mirror_id[i] = host->settings_mirror_id[i + 1];
-        host->settings_mirror_value[i] = host->settings_mirror_value[i + 1];
-    }
-    return true;
+    RS_CS2_OutPushSettingsVar(&host->outbox, &setting);
 }
 
 /*
@@ -8604,7 +8318,7 @@ social_queue(
     send.kind = (int)kind;
     if( name )
         snprintf(send.name, sizeof(send.name), "%s", name);
-    rs_cs2_social_send_push(host, &send);
+    RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
 }
 
 /* =========================================================================
@@ -9383,7 +9097,7 @@ exec_chat(
         send.modes[0] = public_mode;
         send.modes[1] = private_mode;
         send.modes[2] = trade_mode;
-        rs_cs2_social_send_push(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         RS_CS2Host_NotifyFriendChanged(host);
         return CS2VM_EXECNO_OK;
     }
@@ -9400,7 +9114,7 @@ exec_chat(
         send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PRIVATE;
         snprintf(send.name, sizeof(send.name), "%s", request_name);
         snprintf(send.text, sizeof(send.text), "%s", text);
-        rs_cs2_social_send_push(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
     }
 
@@ -9428,7 +9142,7 @@ exec_chat(
             send.colour_effect = 0;
             snprintf(send.text, sizeof(send.text), "%s", text);
         }
-        rs_cs2_social_send_push(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
     }
 
@@ -9447,7 +9161,7 @@ exec_chat(
         send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC;
         send.colour_effect = colour_effect;
         snprintf(send.text, sizeof(send.text), "%s", text);
-        rs_cs2_social_send_push(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
     }
 
@@ -9461,7 +9175,7 @@ exec_chat(
         memset(&send, 0, sizeof(send));
         send.kind = RS_CS2_SOCIAL_SEND_CHEAT;
         snprintf(send.text, sizeof(send.text), "%s", text);
-        rs_cs2_social_send_push(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
     }
 
@@ -10505,7 +10219,10 @@ RS_CS2Host_Exec(
         return exec_local_notification(vm, request->u.opname.opcode)
 #define RS_CS2_RESUME_PAUSE_CASE(opname)                                        \
     case CS2VM_HOST_REQUEST_##opname:                                           \
-        host->resume_pausebutton_component_id = request->u.opname.component_id; \
+        RS_CS2_OutPush(                                                         \
+            &host->outbox,                                                      \
+            RS_CS2_OUT_RESUME_PAUSEBUTTON,                                      \
+            &request->u.opname.component_id);                                   \
         return CS2VM_EXECNO_OK
 #define RS_CS2_VIEWPORT_CASE(opname)                                            \
     case CS2VM_HOST_REQUEST_##opname:                                           \
@@ -10635,17 +10352,20 @@ RS_CS2Host_Exec(
         return exec_widget_clear_ops(host, request->u.opname.component_id)
 #define RS_CS2_SOUND_CASE(opname, sound_kind)                                   \
     case CS2VM_HOST_REQUEST_##opname:                                           \
-        rs_cs2_sound_push(                                                      \
-            host,                                                              \
-            sound_kind,                                                        \
-            request->u.opname.id,                                              \
-            request->u.opname.secondary_id,                                    \
-            request->u.opname.loops,                                           \
-            request->u.opname.delay,                                           \
-            request->u.opname.fade_out_delay,                                  \
-            request->u.opname.fade_out_speed,                                  \
-            request->u.opname.fade_in_delay,                                   \
-            request->u.opname.fade_in_speed);                                  \
+        RS_CS2_OutPush(                                                         \
+            &host->outbox,                                                      \
+            RS_CS2_OUT_SOUND,                                                   \
+            &(struct RS_CS2Sound){                                              \
+                .kind = sound_kind,                                             \
+                .id = request->u.opname.id,                                     \
+                .secondary_id = request->u.opname.secondary_id,                 \
+                .loops = request->u.opname.loops,                               \
+                .delay = request->u.opname.delay,                               \
+                .fade_out_delay = request->u.opname.fade_out_delay,             \
+                .fade_out_speed = request->u.opname.fade_out_speed,             \
+                .fade_in_delay = request->u.opname.fade_in_delay,               \
+                .fade_in_speed = request->u.opname.fade_in_speed,               \
+            });                                                                 \
         return CS2VM_EXECNO_OK
 #define RS_CS2_IF_TRANSMIT_CASE(opname, helper)                                \
     case CS2VM_HOST_REQUEST_##opname:                                          \
@@ -11589,12 +11309,13 @@ RS_CS2Host_Exec(
             host, vm, request->u.CC_GETOPBASE.component_id);
 
     case CS2VM_HOST_REQUEST_CC_TRIGGEROP:
-        /* Queued for the same reason as IF_CALLONRESIZE above. */
-        rs_cs2_trigger_op_push(
-            host,
-            request->u.CC_TRIGGEROP.component_id,
-            request->u.CC_TRIGGEROP.op_index);
+    {
+        int32_t const node = UITree_FindByComponentId(tree, request->u.CC_TRIGGEROP.component_id);
+        if( node < 0 )
+            return CS2VM_EXECNO_ERROR;
+        RS_CS2_PickOp(host, node, request->u.CC_TRIGGEROP.op_index);
         return CS2VM_EXECNO_OK;
+    }
 
     /* The key input mode (deob Statics.java 3136..3140): which op-key
      * components may answer a key (interact_op_keys). */
@@ -11629,19 +11350,13 @@ RS_CS2Host_Exec(
     {
         /* The deob resolves (component, comsubid) with method7204 -- the
          * component for -1, its dynamic child `comsubid` otherwise -- and a
-         * miss is the script's RuntimeException, not a silent no-op. The
-         * queued id is the resolved node's own, so the drain
-         * (app_cs2_enqueue_followups) runs THAT node's on_op and puts its
-         * (container, sub) on the wire as a menu row's IF_BUTTON would. */
+         * miss is the script's RuntimeException, not a silent no-op. */
         int32_t node = UITree_FindByComponentId(tree, request->u.IF_TRIGGEROP.component_id);
         if( node >= 0 && request->u.IF_TRIGGEROP.sub_id != -1 )
             node = UITree_FindDynamicChildBySubid(tree, node, request->u.IF_TRIGGEROP.sub_id);
         if( node < 0 )
             return CS2VM_EXECNO_ERROR;
-        rs_cs2_trigger_op_push(
-            host,
-            UITree_CompComponentId(tree, node),
-            request->u.IF_TRIGGEROP.op_index);
+        RS_CS2_PickOp(host, node, request->u.IF_TRIGGEROP.op_index);
         return CS2VM_EXECNO_OK;
     }
 
@@ -12040,20 +11755,22 @@ RS_CS2Host_Exec(
             host, vm, request->u.IF_GETOPBASE.component_id);
 
     case CS2VM_HOST_REQUEST_IF_CALLONRESIZE:
-        /* Queued, not run: this is reached from inside a running CS2 script and
-         * the host has no runner to nest a second one on. See the queue's
-         * comment in rs_cs2_host.h for why deferring is safe for every call
-         * site in this cache. */
-        rs_cs2_call_on_resize_push(host, request->u.IF_CALLONRESIZE.component_id);
+    {
+        int32_t const node = UITree_FindByComponentId(tree, request->u.IF_CALLONRESIZE.component_id);
+        if( node >= 0 )
+            *(struct UITreeNodeRef*)RS_CS2Records_Push(&host->resizes, sizeof(struct UITreeNodeRef)) =
+                UITree_RefAt(tree, node);
         return CS2VM_EXECNO_OK;
+    }
 
     case CS2VM_HOST_REQUEST_IF_SCRIPT_TRIGGER:
-        return rs_cs2_triggeroplocal_push(host, &request->u.IF_SCRIPT_TRIGGER);
+        return rs_cs2_script_trigger(host, &request->u.IF_SCRIPT_TRIGGER);
 
         RS_CS2_CHAT_CASE(MES);
 
     case CS2VM_HOST_REQUEST_IF_CLOSE:
-        host->close_modal_requested = true;
+        /* At the script's end, as the reference's flag (deob class42.field266). */
+        host->close_at_end = true;
         return CS2VM_EXECNO_OK;
 
     case CS2VM_HOST_REQUEST_RESUME_COUNTDIALOG:
@@ -12068,7 +11785,7 @@ RS_CS2Host_Exec(
         send.kind = RS_CS2_SOCIAL_SEND_RESUME_COUNTDIALOG;
         snprintf(
             send.text, sizeof(send.text), "%s", request->u.RESUME_COUNTDIALOG.text->text);
-        rs_cs2_social_send_push(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
     }
 
@@ -12510,27 +12227,27 @@ RS_CS2Host_Exec(
         return CS2VM2_PushInt(vm, host->cam_follow_height);
 
     case CS2VM_HOST_REQUEST_LOGOUT:
-        host->logout_requested = true;
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_LOGOUT, NULL);
         return CS2VM_EXECNO_OK;
 
     case CS2VM_HOST_REQUEST_MOBILE_KEYBOARDSHOW:
-        host->keyboard_request = 1;
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_KEYBOARD, &(int){ 1 });
         return CS2VM_EXECNO_OK;
 
     case CS2VM_HOST_REQUEST_MOBILE_KEYBOARDSHOWSTRING:
         (void)request->u.MOBILE_KEYBOARDSHOWSTRING.text;
         (void)request->u.MOBILE_KEYBOARDSHOWSTRING.limit;
-        host->keyboard_request = 1;
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_KEYBOARD, &(int){ 1 });
         return CS2VM_EXECNO_OK;
 
     case CS2VM_HOST_REQUEST_MOBILE_KEYBOARDSHOWINTEGER:
         (void)request->u.MOBILE_KEYBOARDSHOWINTEGER.text;
         (void)request->u.MOBILE_KEYBOARDSHOWINTEGER.limit;
-        host->keyboard_request = 1;
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_KEYBOARD, &(int){ 1 });
         return CS2VM_EXECNO_OK;
 
     case CS2VM_HOST_REQUEST_MOBILE_KEYBOARDHIDE:
-        host->keyboard_request = -1;
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_KEYBOARD, &(int){ 0 });
         return CS2VM_EXECNO_OK;
 
     case CS2VM_HOST_REQUEST_MOBILE_BATTERYLEVEL:
@@ -13213,7 +12930,6 @@ RS_CS2Host_Exec(
     F(client_layout_mode) F(client_layout_dirty) F(script_settings_client_mode) \
     F(script_settings_client_apply) F(varbit_settings_last_changed) \
     F(settings_action_id) F(settings_action_value) F(settings_action_count) \
-    F(settings_mirror_kind) F(settings_mirror_id) F(settings_mirror_value) F(settings_mirror_count) \
     F(settings_mirror_root_script) F(settings_colour_setting) F(settings_colour_varp) \
     F(settings_colour_count) F(script_settings_colour_click) F(script_settings_colour_get) \
     F(settings_colour_request) F(settings_colour_pending) F(settings_number_setting) \
@@ -13221,8 +12937,7 @@ RS_CS2Host_Exec(
     F(script_settings_number_get) F(settings_number_request) F(settings_number_pending) \
     F(varbit_ground_items_enabled) F(varbit_ground_items_modifier_key) F(cam_follow_height) \
     F(top_interface_id) F(volume_music) F(volume_sounds) F(volume_area_sounds) F(game_options) \
-    F(device_options) F(audio_settings_dirty) F(minimap_zoom) F(logout_requested) \
-    F(keyboard_request) F(close_modal_requested) F(resume_pausebutton_component_id) \
+    F(device_options) F(audio_settings_dirty) F(minimap_zoom) \
     F(viewport_zoom) F(viewport_zoom_max) F(viewport_zoom_near) F(viewport_zoom_far) \
     F(viewport_fov_min) F(viewport_fov_max_clamp) F(viewport_aspect_min) F(viewport_aspect_max) \
     F(client_scale_dirty) F(cam_yaw) F(cam_angle_x) F(cam_angle_y) F(cam_angle_forced) \
@@ -13235,9 +12950,7 @@ RS_CS2Host_Exec(
     F(var_changed_ids) F(var_changed_count) F(var_changed_all) F(var_change_serial) \
     F(inv_change_serial) F(stat_change_serial) F(var_changed_ring) F(inv_changed_ring)        \
     F(item_search_count) F(item_search_index) \
-    F(db_find_count) F(db_find_cursor) F(social_send) F(social_send_count) F(social_send_head) \
-    F(call_on_resize_count) F(call_on_resize_head) F(trigger_op_count) F(trigger_op_head) F(sound) \
-    F(sound_count) F(sound_head) F(triggeroplocal_count) F(triggeroplocal_head)
+    F(db_find_count) F(db_find_cursor)
 
 /* The world's, mirrored into the host every tick for the scripts that read
  * it: restored with the rest (a script run before the next mirror reads the
@@ -13245,7 +12958,7 @@ RS_CS2Host_Exec(
 #define RS_CS2_HOST_CKPT_WORLD_FIELDS(F) F(local_coord) F(local_pid) F(dest_coord) F(hover_coord)
 
 #define RS_CS2_HOST_CKPT_LIVE_FIELDS(F)                                                            \
-    F(raised) F(script_running) F(trigger_lists)                                                    \
+    F(raised) F(resizes) F(picked_ops) F(picked_ops_depth) F(close_at_end) F(script_running) F(trigger_lists)                                           \
     F(tree)F(provider) F(invs) F(varps) F(stats) F(social) F(chat) F(chat_filter_mode) F(bridge)  \
     F(events_override_for_component) F(events_user) F(if_written) F(if_written_user)               \
     F(script_callback) F(script_callback_user) F(script_callback_running) F(loc_at_coord)          \
@@ -13298,9 +13011,7 @@ rs_cs2_host_ckpt_dup_deep(
     dst->db_find_rows = Ckpt_Dup(g, src->db_find_rows, (size_t)src->db_find_count * sizeof(int));
     /* NULL for a CS1 revision's host, which Ckpt_Dup keeps NULL. */
     dst->tables = Ckpt_Dup(g, src->tables, sizeof(*src->tables));
-    /* NULL until the first if_scripttrigger made the ring. */
-    dst->triggeroplocal = Ckpt_Dup(
-        g, src->triggeroplocal, (size_t)RS_CS2_HOST_TRIGGEROPLOCAL_MAX * sizeof(src->triggeroplocal[0]));
+    dst->outbox = RS_CS2Records_Copy(&src->outbox);
 }
 
 static void
@@ -13317,7 +13028,7 @@ rs_cs2_host_ckpt_free_deep(struct RS_CS2Host* host)
     ToriMem_Free(g, host->item_search_results);
     ToriMem_Free(g, host->db_find_rows);
     ToriMem_Free(g, host->tables);
-    ToriMem_Free(g, host->triggeroplocal);
+    RS_CS2Records_Free(&host->outbox);
     host->trading_post.offers = NULL;
     host->inv_transmit_hooks = NULL;
     host->var_transmit_hooks = NULL;
@@ -13325,7 +13036,6 @@ rs_cs2_host_ckpt_free_deep(struct RS_CS2Host* host)
     host->item_search_results = NULL;
     host->db_find_rows = NULL;
     host->tables = NULL;
-    host->triggeroplocal = NULL;
 }
 
 struct RS_CS2Host*
@@ -13337,11 +13047,16 @@ RS_CS2Host_CheckpointTake(struct RS_CS2Host const* host)
     /* ReplayCheckpoint_CanTake refuses a moment with a script unfinished. */
     assert(!host->script_running);
     assert(host->raised.count == 0);
+    assert(host->picked_ops.count == 0);
+    assert(host->resizes.count == 0);
+    assert(!host->close_at_end);
     cp = ToriMem_Memdup(ToriMem_Script(), host, sizeof(*cp));
     assert(cp);
     rs_cs2_host_ckpt_dup_deep(cp, host);
-    /* Empty by now (asserted above); the block of bytes is the live host's. */
+    /* Empty by now (asserted above); the blocks are the live host's. */
     memset(&cp->raised, 0, sizeof(cp->raised));
+    memset(&cp->picked_ops, 0, sizeof(cp->picked_ops));
+    memset(&cp->resizes, 0, sizeof(cp->resizes));
     /* The live host owns the trigger lists; the copy's hooks borrow them,
      * which is safe because a list is never freed before RS_CS2Host_Free. */
     memset(&cp->trigger_lists, 0, sizeof(cp->trigger_lists));
@@ -13389,8 +13104,7 @@ RS_CS2Host_CheckpointBytes(struct RS_CS2Host const* cp)
            (size_t)cp->var_transmit_hook_count * sizeof(cp->var_transmit_hooks[0]) +
            (size_t)cp->stat_transmit_hook_count * sizeof(cp->stat_transmit_hooks[0]) +
            (size_t)cp->item_search_cap * sizeof(int) + (size_t)cp->db_find_count * sizeof(int) +
-           (cp->tables ? sizeof(*cp->tables) : 0) +
-           (cp->triggeroplocal ? (size_t)RS_CS2_HOST_TRIGGEROPLOCAL_MAX * sizeof(cp->triggeroplocal[0]) : 0);
+           (cp->tables ? sizeof(*cp->tables) : 0) + cp->outbox.cap;
 }
 
 /* A node ref names the same node in two runs when its index does: the
@@ -13595,43 +13309,12 @@ RS_CS2Host_CheckpointEqual(
             Ckpt_Why(why, why_cap, "db_find_rows[%d]", i);
             return 0;
         }
-    for( int i = 0; i < RS_CS2_HOST_CALL_ON_RESIZE_MAX; i++ )
-        if( !rs_cs2_host_ckpt_ref_eq(a->call_on_resize[i], b->call_on_resize[i]) )
-        {
-            Ckpt_Why(why, why_cap, "call_on_resize[%d]", i);
-            return 0;
-        }
-    CKPT_EQ_INT(a, b, call_on_resize_count, why, why_cap);
-    CKPT_EQ_INT(a, b, call_on_resize_head, why, why_cap);
-    for( int i = 0; i < RS_CS2_HOST_TRIGGER_OP_MAX; i++ )
-        if( a->trigger_op[i].component_id != b->trigger_op[i].component_id ||
-            a->trigger_op[i].op_index != b->trigger_op[i].op_index ||
-            !rs_cs2_host_ckpt_ref_eq(a->trigger_op[i].ref, b->trigger_op[i].ref) )
-        {
-            Ckpt_Why(why, why_cap, "trigger_op[%d]", i);
-            return 0;
-        }
-    CKPT_EQ_INT(a, b, trigger_op_count, why, why_cap);
-    CKPT_EQ_INT(a, b, trigger_op_head, why, why_cap);
-    if( !a->triggeroplocal != !b->triggeroplocal )
+    /* Only settings writes a session cannot carry yet are here at a checkpoint
+     * (ReplayCheckpoint_CanTake), and those name no widget. */
+    if( !RS_CS2Records_Equal(&a->outbox, &b->outbox) )
     {
-        Ckpt_Why(why, why_cap, "triggeroplocal (made in one, not the other)");
+        Ckpt_Why(why, why_cap, "outbox (%d records, %d)", a->outbox.count, b->outbox.count);
         return 0;
     }
-    for( int i = 0; a->triggeroplocal && i < RS_CS2_HOST_TRIGGEROPLOCAL_MAX; i++ )
-    {
-        struct RS_CS2TriggerOpLocal const* ta = &a->triggeroplocal[i];
-        struct RS_CS2TriggerOpLocal const* tb = &b->triggeroplocal[i];
-
-        if( ta->component_id != tb->component_id || !rs_cs2_host_ckpt_ref_eq(ta->ref, tb->ref) ||
-            ta->sub != tb->sub || ta->crc != tb->crc || ta->child != tb->child ||
-            strcmp(ta->signature, tb->signature) != 0 || memcmp(ta->values, tb->values, sizeof(ta->values)) != 0 )
-        {
-            Ckpt_Why(why, why_cap, "triggeroplocal[%d]", i);
-            return 0;
-        }
-    }
-    CKPT_EQ_INT(a, b, triggeroplocal_count, why, why_cap);
-    CKPT_EQ_INT(a, b, triggeroplocal_head, why, why_cap);
     return 1;
 }

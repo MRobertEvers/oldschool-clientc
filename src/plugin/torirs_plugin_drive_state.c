@@ -706,7 +706,7 @@ lua_drive_say(struct lua_State* L)
     send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC;
     send.colour_effect = 0;
     snprintf(send.text, sizeof(send.text), "%s", text);
-    RS_CS2Host_SendPush(&app->host, &send);
+    RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_SEND, &send);
     lua_pushstring(L, "ok");
     lua_pushstring(L, "said");
     return 2;
@@ -741,7 +741,7 @@ lua_drive_friend_add(struct lua_State* L)
     memset(&send, 0, sizeof(send));
     send.kind = RS_CS2_SOCIAL_SEND_FRIEND_ADD;
     snprintf(send.name, sizeof(send.name), "%s", name);
-    RS_CS2Host_SendPush(&app->host, &send);
+    RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_SEND, &send);
     lua_pushstring(L, "ok");
     lua_pushstring(L, "friendlist_add queued");
     return 2;

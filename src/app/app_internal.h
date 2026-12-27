@@ -1025,17 +1025,19 @@ App_SendControl(
     uint8_t const* payload,
     int len);
 
-/* ---- app_cs2_flush.c ---- */
+/* ---- app_cs2_outbox.c ---- */
+/* Do what the client scripts asked of the server, the mixer and the window
+ * (RS_CS2Host.outbox), in the order they asked. A settings write waits there
+ * for a session that can carry it. Returns 1 when a script or a widget may have
+ * more to do. */
 int
-app_cs2_flush_settings_mirrors(struct App* app);
+app_cs2_deliver_outbox(struct App* app);
 
-int
-app_cs2_flush_notifications(struct App* app);
+/* Give the mixer the volumes the scripts last set, when they set any. */
+void
+app_apply_audio_settings(struct App* app);
 
-int
-app_cs2_flush_triggeroplocal(struct App* app);
-
-/* A widget op picked without a menu (cc_triggerop / if_triggerop / an op key):
+/* A widget op picked with an op key:
  * the second half of the deob's method3476, after the on_op listener --
  * IF_BUTTON (IF_BUTTONX with the cell's obj) on the component's (container,
  * sub), when the server armed that op. Returns 1 when a packet was sent. */
@@ -1045,6 +1047,7 @@ app_cs2_send_widget_op(
     int component_id,
     int op_index);
 
+/* ---- app_cs2_flush.c ---- */
 int
 app_cs2_enqueue_followups(struct App* app);
 

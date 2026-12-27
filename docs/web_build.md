@@ -504,7 +504,7 @@ does not natively. Two things this forced:
   dlmalloc after a boot ran past 2 GB, but that boot was churning on the bug
   below and on an archive decoded hundreds of times, both since fixed.
 - A client script holds no VM until it runs: a raised one is a few hundred
-  bytes in the host's list (`src/game/cs2_raised.h`).
+  bytes in the host's list (`src/game/cs2_records.h`).
 
 ### Measuring it
 

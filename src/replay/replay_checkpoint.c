@@ -214,8 +214,7 @@ ReplayCheckpoint_CanTake(
         reason = "a clientscript callback is running";
     else if( app->cs1_host.has_pending || app->cs1_host.has_awaited || RS_CS1Host_EvalInflight(&app->cs1_host) )
         reason = "a CS1 evaluation is in flight";
-    else if( app->host.triggeroplocal_count > 0 || app->host.close_modal_requested ||
-             app->host.resume_pausebutton_component_id != -1 || app->host.social_send_count > 0 )
+    else if( RS_CS2_OutPending(&app->host.outbox) > 0 || app->host.resizes.count > 0 )
         reason = "a clientscript's request to the App is not drained";
     if( why )
         *why = reason;

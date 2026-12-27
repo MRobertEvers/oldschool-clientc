@@ -853,7 +853,7 @@ TaskRunner_Step(struct TaskRunner* runner)
             /* Freed; the successor taken before it ran stands. */
             ran = 1;
             /* Strict FIFO: one task a pass. What it raised behind itself -- the
-             * main queue's client scripts (RS_CS2_RunRaised) -- runs before
+             * main queue's client scripts (RS_CS2_RunNextRaised) -- runs before
              * the task that was posted after it. */
             if( !runner->parallel )
                 break;

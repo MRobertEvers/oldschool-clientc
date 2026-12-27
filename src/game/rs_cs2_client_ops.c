@@ -118,7 +118,7 @@ queue_text(
     memset(&send, 0, sizeof(send));
     send.kind = kind;
     snprintf(send.text, sizeof(send.text), "%s", text ? text : "");
-    RS_CS2Host_SendPush(host, &send);
+    RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
 }
 
 /* Push a group variable by the base type packed in `var` (deob method10660). */
@@ -260,7 +260,7 @@ RS_CS2Host_ExecClientOp(
         memset(&send, 0, sizeof(send));
         send.kind = RS_CS2_SOCIAL_SEND_RESUME_COUNTDIALOG_LONG;
         send.long_value = parse_decimal_long(strs[0]);
-        RS_CS2Host_SendPush(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
     }
     case CS2_OP_RESUME_OBJDIALOG:
@@ -269,7 +269,7 @@ RS_CS2Host_ExecClientOp(
         memset(&send, 0, sizeof(send));
         send.kind = RS_CS2_SOCIAL_SEND_RESUME_OBJDIALOG;
         send.values[0] = ints[0];
-        RS_CS2Host_SendPush(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
     }
 
@@ -298,7 +298,7 @@ RS_CS2Host_ExecClientOp(
         send.kind = RS_CS2_SOCIAL_SEND_OPPLAYER;
         send.values[0] = op;
         send.values[1] = slot;
-        RS_CS2Host_SendPush(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
     }
 
@@ -325,7 +325,7 @@ RS_CS2Host_ExecClientOp(
         send.values[0] = ints[0];
         snprintf(send.text, sizeof(send.text), "%s", description);
         snprintf(send.text2, sizeof(send.text2), "%s", instructions);
-        RS_CS2Host_SendPush(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
     }
 
@@ -338,7 +338,7 @@ RS_CS2Host_ExecClientOp(
         snprintf(send.name, sizeof(send.name), "%s", strs[0] ? strs[0] : "");
         send.values[0] = ints[0] - 1;
         send.values[1] = ints[1];
-        RS_CS2Host_SendPush(host, &send);
+        RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
     }
 

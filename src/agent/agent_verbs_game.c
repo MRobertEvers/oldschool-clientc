@@ -367,20 +367,10 @@ verb_chat(struct AgentCtx* ctx)
             agent_screen_name(RS_ClientPhase_Screen(&app->phase)));
         return AGENT_VERB_DONE;
     }
-    if( host->social_send_count >= RS_CS2_HOST_SOCIAL_SEND_MAX )
-    {
-        Agent_ReplyError(ctx, "the client already has %d requests queued for the server this frame: wait a frame and "
-                              "say it again",
-            host->social_send_count);
-        return AGENT_VERB_DONE;
-    }
-    /* Through the host's own push: the queue is a ring (social_send_head),
-     * and an entry written at [count] went to a slot the drain does not read
-     * next -- the first line was said, every later one was lost. */
     memset(&send, 0, sizeof(send));
     send.kind = cheat ? RS_CS2_SOCIAL_SEND_CHEAT : RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC;
     snprintf(send.text, sizeof(send.text), "%s", text);
-    RS_CS2Host_SendPush(host, &send);
+    RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
 
     out = Agent_ReplyBegin(ctx);
     AgentJsonW_KStr(out, "sent", cheat ? "cheat" : "public");

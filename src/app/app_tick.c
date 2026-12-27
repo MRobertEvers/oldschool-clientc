@@ -773,7 +773,7 @@ app_logic_tick(struct App* app)
 
     RS_CS2Host_Tick(&app->host);
 
-    app_cs2_flush_notifications(app);
+    (void)app_cs2_deliver_outbox(app);
 
     /* clientCode-populated components (friends rows, list sizes, design
      * preview) refresh from live state each tick (reference clientComponent
@@ -902,37 +902,7 @@ app_logic_tick(struct App* app)
     if( app_xpdrop_debug() )
         app_xpdrop_debug_tick(app);
 
-    /* Interface 116's four audio sliders arrive as CS2 option writes. The host
-     * coalesces drag events; apply the latest complete snapshot here so VM
-     * rollback cannot leak an audio side effect and the App remains the sole
-     * owner of audio_out. Percentages are rounded onto the mixer's 0..255
-     * domain, then master is multiplied into each bus by RS_Audio. */
-    {
-        struct RS_CS2AudioSettings settings;
-        if( RS_CS2Host_TakeAudioSettings(&app->host, &settings) )
-        {
-            int master = (settings.master * TORIRS_AUDIO_VOLUME_MAX + 50) / 100;
-            int music = (settings.music * TORIRS_AUDIO_VOLUME_MAX + 50) / 100;
-            int sounds = (settings.sounds * TORIRS_AUDIO_VOLUME_MAX + 50) / 100;
-            int area = (settings.area_sounds * TORIRS_AUDIO_VOLUME_MAX + 50) / 100;
-
-            if( ToriTelemetry_DebugEnv("TORIRS_AUDIO_TRACE") || ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") )
-                TORIRS_LOG(
-                    "audio settings: master %d%%, music %d%%, effects %d%%, area %d%% "
-                    "-> buses %d/%d/%d\n",
-                    settings.master,
-                    settings.music,
-                    settings.sounds,
-                    settings.area_sounds,
-                    music * master / TORIRS_AUDIO_VOLUME_MAX,
-                    sounds * master / TORIRS_AUDIO_VOLUME_MAX,
-                    area * master / TORIRS_AUDIO_VOLUME_MAX);
-            RS_Audio_SetMasterVolume(&app->audio, master, &app->audio_out);
-            RS_Audio_SetBusVolume(&app->audio, TORIRS_AUDIO_BUS_MUSIC, music, &app->audio_out);
-            RS_Audio_SetBusVolume(&app->audio, TORIRS_AUDIO_BUS_EFFECTS, sounds, &app->audio_out);
-            RS_Audio_SetBusVolume(&app->audio, TORIRS_AUDIO_BUS_AREA, area, &app->audio_out);
-        }
-    }
+    app_apply_audio_settings(app);
 
     /*
      * Mirror the option store to disk once the player has stopped moving it.
@@ -986,55 +956,10 @@ app_logic_tick(struct App* app)
         }
     }
 
-    /*
-     * Sounds CS2 asked for this tick.
-     *
-     * Drained here rather than played from inside the VM so a script that
-     * yields and rolls back has not already made a noise, and so the audio
-     * queue is only touched from the App's own tick. Fades arrive in client
-     * cycles and are converted here, the same 20ms/cycle the MIDI_* packet
-     * readers use -- both paths reach the same music player, so a track a
-     * script starts and one the server starts must behave identically.
-     */
-    {
-        struct RS_CS2Sound sound;
-        int guard = 0;
-
-        while( guard++ < RS_CS2_HOST_SOUND_MAX * 2 && RS_CS2Host_TakeSound(&app->host, &sound) )
-        {
-            switch( sound.kind )
-            {
-            case RS_CS2_SOUND_SYNTH:
-                RS_Audio_Synth(&app->audio, sound.id, sound.loops, sound.delay);
-                break;
-            case RS_CS2_SOUND_SONG:
-                App_PlaySong(
-                    app, sound.id, true, sound.fade_out_speed * 20, sound.fade_in_speed * 20);
-                break;
-            case RS_CS2_SOUND_JINGLE:
-                App_PlayJingle(app, sound.id, sound.delay * 20);
-                break;
-            case RS_CS2_SOUND_SONG_WITHSECONDARY:
-                App_PlaySongWithSecondary(
-                    app,
-                    sound.id,
-                    sound.secondary_id,
-                    sound.fade_out_speed * 20,
-                    sound.fade_in_speed * 20);
-                break;
-            default:
-                break;
-            }
-        }
-    }
-
-    /* if_callonresize / cc_triggerop requests are part of the CS2 visual
-     * transaction that raised them.  Queue them here on ordinary ticks; the
-     * pre-emit settle loop below repeats this pump to a fixed point. */
+    /* What this tick's scripts have left so far; the settle before the frame is
+     * drawn does it to a fixed point. */
     if( app_cs2_enqueue_followups(app) )
         redraw = 1;
-
-    app_cs2_flush_triggeroplocal(app);
 
     /* CS1 (IF1) value scripts drive active state and %N text. The reference
      * re-evaluates them at draw time; here a task does it once per tick so the
