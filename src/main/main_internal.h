@@ -972,6 +972,9 @@ MainPacing_Init(struct MainHost* host);
 void
 MainBoot_Net(struct MainHost* host);
 
+void
+MainBoot_ScriptSeed(struct MainHost* host);
+
 /* main/main_monitor.c: the client monitor's host half, installed once at
  * boot (perf/client_monitor.h). Empty without the monitor. */
 #if TORIRS_CLIENT_MONITOR

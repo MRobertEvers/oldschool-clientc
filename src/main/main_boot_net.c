@@ -1,4 +1,7 @@
 #include "main/main_internal.h"
+#include "cs2vm2/cs2vm2_runtime.h"
+
+#include <time.h>
 
 /*
  * A world pair's server half, for a client booted on its client half.
@@ -204,3 +207,26 @@ MainBoot_Net(struct MainHost* host)
         }
 }
 
+/*
+ * What the scripts' random numbers start from (the bank PIN's keypad is dealt
+ * with them): new every launch. A run that has to repeat keeps the runtime's own
+ * seed: a frame-locked one, a recording's replay, a command recording and its
+ * replay. After MainBoot_Net, which is the last to lock the clock.
+ */
+void
+MainBoot_ScriptSeed(struct MainHost* host)
+{
+    struct timespec now;
+    uint64_t seed;
+
+    assert(host);
+    assert(host->app.host.vms);
+    if( GameClock_FrameLocked(&host->clock) || host->rsprox_replay.path || host->cmd_replay ||
+        getenv("TORIRS_CMD_RECORD") )
+        return;
+    /* Spread: java.util.Random's first numbers are near each other for seeds
+     * that are, and two clients may be started together. */
+    clock_gettime(CLOCK_REALTIME, &now);
+    seed = ((uint64_t)now.tv_sec * 1000000000ull + (uint64_t)now.tv_nsec) * 0x9E3779B97F4A7C15ull;
+    CS2VM2_RandomSeed(&host->app.host.vms->random, (int64_t)(seed >> 16));
+}
