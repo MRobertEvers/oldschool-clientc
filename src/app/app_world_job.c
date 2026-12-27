@@ -4147,6 +4147,9 @@ App_WorldBuildCachesCleanup(struct App* app)
      * keeps no pointer into a source model (each placement converted its
      * own), so what only the build read goes. */
     CacheProvider_DropBuildOnlyModels(app->provider);
+    /* What the build learned of the cache's models, kept for the next run. */
+    if( CacheProvider_ModelFactsUnkept(app->provider) )
+        App_TaskDetach(app, CreateTask_Dat2ModelFacts(app->provider));
     /* Low memory (Client.mapBuild 5961): `if ((getModelUse(i) & 0x79) == 0)
      * Model.unload(i)` -- every model no item or tutorial-island use keeps. */
     if( app->lowmem.unload_models )

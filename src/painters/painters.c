@@ -2024,31 +2024,6 @@ painter_add_wall_decor(
     return element;
 }
 
-void
-painter_set_model_height(
-    struct Painter* painter,
-    int element,
-    int model_height)
-{
-    struct PaintersElement* e;
-
-    assert(painter);
-    assert(element >= 0);
-    assert(element < painter->element_count);
-    if( model_height < 0 )
-        model_height = 0;
-    if( model_height > UINT16_MAX )
-        model_height = UINT16_MAX;
-    e = &painter->elements[element];
-    if( e->kind == PNTRELEM_WALL_DECOR )
-        e->_wall_decor.model_height = (uint16_t)model_height;
-    else
-    {
-        assert(e->kind == PNTRELEM_SCENERY);
-        e->_scenery.model_height = (uint16_t)model_height;
-    }
-}
-
 int
 painter_add_ground_decor(
     struct Painter* painter,

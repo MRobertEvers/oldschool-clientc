@@ -234,7 +234,18 @@ ToriDraw_LitColoursIsInterned(struct ToriDraw_ModelHandle hnd);
 void
 ToriDraw_SharedFacesRelease(struct ToriDraw_SharedFaces* faces);
 
-/** Live entries, for the world-build census. */
+/** Whether an Acquire of `key` would be answered, taking nothing. */
+bool
+ToriDraw_SharedModelStoreHas(
+    const struct ToriDraw_SharedModelStore* store,
+    int64_t key);
+
+/** Whether a Clone of `key` would be. */
+bool
+ToriDraw_SharedFacesStoreHasTemplate(
+    struct ToriDraw_SharedFacesStore* store,
+    int64_t key);
+
 /** Live entries, for the world-build census. */
 int
 ToriDraw_SharedModelStoreCount(const struct ToriDraw_SharedModelStore* store);

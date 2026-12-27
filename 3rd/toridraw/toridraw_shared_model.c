@@ -88,6 +88,20 @@ ToriDraw_SharedModelStoreAcquire(
     return hnd;
 }
 
+bool
+ToriDraw_SharedModelStoreHas(
+    const struct ToriDraw_SharedModelStore* store,
+    int64_t key)
+{
+    struct ToriDraw_SharedModel const* entry;
+
+    assert(store);
+    for( entry = store->buckets[shared_model_bucket(key)]; entry; entry = entry->next )
+        if( entry->key == key )
+            return true;
+    return false;
+}
+
 struct ToriDraw_ModelHandle
 ToriDraw_SharedModelStorePublish(
     struct ToriDraw_SharedModelStore* store,
@@ -322,6 +336,18 @@ shared_faces_find(struct ToriDraw_SharedFacesStore* store, int64_t key)
             return faces;
     }
     return NULL;
+}
+
+bool
+ToriDraw_SharedFacesStoreHasTemplate(
+    struct ToriDraw_SharedFacesStore* store,
+    int64_t key)
+{
+    struct ToriDraw_SharedFaces const* faces;
+
+    assert(store);
+    faces = shared_faces_find(store, key);
+    return faces && faces->has_template;
 }
 
 /* ---- lit colours ---------------------------------------------------------- */

@@ -296,12 +296,11 @@ struct WorldBuildTerrainMesh
 
 struct WorldBuildLighting
 {
-    /* enum in world_zone_build.u.c: the zone lists, the zones, done. */
+    /* enum in world_zone_build.u.c: the zones, done. */
     int stage;
     /* The next zone in WorldBuildZones::order. */
     int at;
     /* TORIRS_REBUILD_TIMING's zones line. */
-    double t_lists;
     double t_model;
     double t_merge;
     double t_apply;
@@ -321,10 +320,10 @@ struct WorldBuildPlacement
     int32_t config_id;       /* what its transforms resolved to: whose model it is */
     int32_t seq_id;          /* the sequence it plays, -1 none */
     int32_t light;           /* its SharelightMap entry, -1: lit when its model is built */
-    int32_t painter_element; /* the painter entry its model's height goes to, -1 */
     int16_t zone;            /* the zone it is finished with: its position's */
     int16_t x;               /* the tile it is anchored on */
     int16_t z;
+    uint16_t height; /* what its place was given; its model's, when made */
     uint8_t level;
     uint8_t shape;
     uint8_t rotation;
@@ -339,15 +338,16 @@ struct WorldBuildPlacement
     uint8_t gathered;   /* its merges are made */
 };
 
-/** The last answer of scenery_model_available, for one map square's slice of
- *  locs (cleared at the start of each: world_builder_square_scenery_step). */
+/** The last answer of scenery_model_ask, for one map square's slice of locs
+ *  (cleared at the start of each: world_builder_square_scenery_step). */
 struct WorldBuildModelAsk
 {
     int asked;
     int config_id;
     int shape;
-    int missing;
-    int available;
+    int missing;   /* a model of it cannot be had */
+    int available; /* it draws something */
+    int height;    /* as it will stand: resized and offset, 0 or more */
 };
 
 /** The build's placements, in placement order, and by zone once the zones'
@@ -372,11 +372,19 @@ struct WorldBuildZones
      * by loc id, as a square lists them. Good for one zone's unit. */
     struct ToriRS_Location* config;
     int config_id;
+    /* WorldBuilder_NextZoneWants: the ids of one answer, id + 1 (0: free). */
+    int32_t* wanted;
+    /* Models a build that loads them late never got: their locs have a place
+     * and draw nothing. */
+    int models_missing;
 };
 
-/** TORIRS_ZONE_FINAL_CHECK (world_zone_final.u.c): each finished zone's sum. */
+/** TORIRS_ZONE_FINAL_CHECK (world_zone_final.u.c): each finished zone's sum,
+ *  and the region's. */
 struct WorldBuildZoneFinal
 {
+    uint64_t region;
+    int region_noted;
     int size;
     uint64_t* sums;
     uint8_t* finished;
@@ -410,6 +418,9 @@ enum WorldBuildStage
     WORLD_BUILD_STAGE_END_CONTOUR,
     WORLD_BUILD_STAGE_END_PASSES,
     WORLD_BUILD_STAGE_END_TERRAIN_MESH,
+    /* THE REGION IS COMPLETE after this one: heights, collision, records,
+     * labels, minimap, area sounds, painter lists. No model has been read. */
+    WORLD_BUILD_STAGE_END_REGION,
     /* The locs' models, contour and light, a zone a unit, nearest first
      * (world_zone_build.u.c). */
     WORLD_BUILD_STAGE_END_LIGHTING,
@@ -444,6 +455,8 @@ struct WorldBuilderBuild
     int reset_done;
     /* This build opened the scene batch and has not closed it. */
     int batch_open;
+    /* WorldBuilder_BuildModelsLate. */
+    int models_late;
 
     struct WorldBuildSquareScenery square_scenery;
     struct WorldBuildContour contour;
@@ -1017,6 +1030,54 @@ WorldBuilder_BuildStep(
     struct WorldBuilder* builder,
     WorldBuildSpentFn spent,
     void* userdata);
+
+/**
+ * MODELS THAT COME LATE. Every record a build reads is resident before it
+ * begins -- except, after this call, the locs' models. The build then says
+ * which it needs and stops before it needs them, and whoever steps it brings
+ * them; it loads nothing itself.
+ *
+ *   WorldBuilder_BuildBegin*(...); WorldBuilder_BuildModelsLate(builder);
+ *   do
+ *       load what WorldBuilder_RegionWants, then _NextZoneWants, answer;
+ *   while( !WorldBuilder_BuildStep(...) );
+ *
+ * A model asked for and still not resident at the next step cannot be had:
+ * the build goes on without it. One the region did not know gives its loc no
+ * place, as an absent model always has; one it knew (ModelFacts) leaves a loc
+ * in its place that draws nothing.
+ */
+void
+WorldBuilder_BuildModelsLate(struct WorldBuilder* builder);
+
+/** The models whose facts the region needs and nobody has yet (all of the
+ *  window's at once, each id once), where the build stands before it places its
+ *  locs; 0 anywhere else, and 0 when every fact is known. Returns how many;
+ *  writes at most `cap`. To give one: have it resident at the next step, which
+ *  takes the facts of them all (it need not stay), or tell its facts
+ *  (WorldAssets_ModelFacts). */
+int
+WorldBuilder_RegionWants(
+    struct WorldBuilder* builder,
+    int* ids,
+    int cap);
+
+/** The models not resident that finishing a zone needs -- its own locs' and
+ *  those its light reaches -- each id once. `ahead` 0 is the zone the next step
+ *  finishes, 1 the one after, so that several can be asked for in one round;
+ *  -1 when there is none that far, or the region is not complete yet. Returns
+ *  how many; writes at most `cap`. */
+int
+WorldBuilder_NextZoneWants(
+    struct WorldBuilder* builder,
+    int ahead,
+    int* ids,
+    int cap);
+
+/** Whether the build under way has completed its region: nothing it does from
+ *  here writes the World or the painter (TORIRS_ZONE_FINAL_CHECK proves it). */
+int
+WorldBuilder_RegionComplete(struct WorldBuilder const* builder);
 
 /** The next zone a stepped build has finished and nobody has taken: its index
  *  (x + z * zones a side) in the window, nearest the centre first; -1 none. Its

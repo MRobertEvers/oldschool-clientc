@@ -44,6 +44,7 @@ enum CacheProviderMissKind
 };
 
 struct CfgStore;
+struct ModelFacts;
 struct CacheProvider;
 
 /*
@@ -291,6 +292,13 @@ struct CacheProvider
      * cache with no client scripts (dat1).
      */
     struct CfgStore* cfgstore;
+    /* What a world build knows of models it need not hold
+     * (modelfacts/modelfacts.h). NULL: nothing yet. One block, ours. */
+    struct ModelFacts* model_facts;
+    /* Their record's name ("" until the cache has said which models it has)
+     * and how many of them it holds (task_dat2_model_facts.c). */
+    char model_facts_name[64];
+    int model_facts_kept;
     /** Every world map area, loaded as one object (cache table 19) in two
      *  halves (struct ToriRS_WorldMapAreas). NULL until the areas load, and on
      *  caches that have no world map at all. */
@@ -600,6 +608,19 @@ CacheProvider_HasCfgStore(const struct CacheProvider* provider)
     assert(provider);
     return provider->cfgstore != NULL;
 }
+
+/** Where the models' facts are kept: a build reads them and adds to them. */
+static inline struct ModelFacts**
+CacheProvider_ModelFacts(struct CacheProvider* provider)
+{
+    assert(provider);
+    return &provider->model_facts;
+}
+
+/** Whether facts were learned that no record holds, and there is one to hold
+ *  them. */
+bool
+CacheProvider_ModelFactsUnkept(struct CacheProvider const* provider);
 
 /** Hand the provider the store the boot built; the provider frees it. Once. */
 void

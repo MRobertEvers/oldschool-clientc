@@ -24,6 +24,12 @@ CreateTask_Dat2ClientScriptTableLoad(struct CacheProvider* provider);
 struct ToriRS_Task*
 CreateTask_Dat2ResidentLoad(struct CacheProvider* provider);
 
+/* What is known of the cache's models (modelfacts/modelfacts.h), between runs:
+ * reads what an earlier one kept, once, then keeps what has been learned
+ * since. Detached; nothing waits for it. */
+struct ToriRS_Task*
+CreateTask_Dat2ModelFacts(struct CacheProvider* provider);
+
 /* The containers the CS2 config store is built from (cfgstore/cfgstore.h):
  * the config groups it reads and the db table index, gathered into `out`
  * (CfgStore_ContainersInit'd here; the caller frees it after the build). */

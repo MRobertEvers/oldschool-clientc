@@ -19,6 +19,10 @@
  * Every read answers NULL for "not resident here": the build treats it as the
  * provider's NULL always was (a square with no terrain, a loc not placed).
  * A record a read returns is the backing's, valid until the build ends.
+ *
+ * `model_facts` is not a read: it is where the backing keeps what it knows of
+ * models it need not hold (modelfacts/modelfacts.h). The build reads it and
+ * tells it every model it meets.
  */
 
 #include <stdbool.h>
@@ -30,6 +34,7 @@ struct ToriRS_MapLocs;
 struct ToriRS_Flotype;
 struct ToriRS_Texture;
 struct ToriRS_Model;
+struct ModelFacts;
 
 struct WorldAssetSourceOps
 {
@@ -41,6 +46,7 @@ struct WorldAssetSourceOps
     struct ToriRS_Texture* (*texture)(void* ud, int texture_id);
     bool (*texture_is_sd)(void* ud, int texture_id);
     struct ToriRS_Model* (*model)(void* ud, int model_id);
+    struct ModelFacts** (*model_facts)(void* ud);
     struct RSCache const* (*profile)(void* ud);
 };
 
@@ -121,6 +127,12 @@ WorldAssets_Model(
     int model_id)
 {
     return src->ops->model(src->ud, model_id);
+}
+
+static inline struct ModelFacts**
+WorldAssets_ModelFacts(struct WorldAssetSource const* src)
+{
+    return src->ops->model_facts(src->ud);
 }
 
 static inline struct RSCache const*

@@ -1305,6 +1305,11 @@ Task_AppBoot_Run(
 
     app_sync_textures(app);
 
+    /* What earlier runs learned of the models, before a world asks. Nothing
+     * waits for it: what is not known yet is learned from the models. */
+    if( app->cfg.cache_kind != APP_CACHE_DAT1 && !app->provider->model_facts_name[0] )
+        App_TaskDetach(app, CreateTask_Dat2ModelFacts(app->provider));
+
     /* No viewport component in the opened interface -> no map at all. Trees
      * that grow one later (a mounted interface) load lazily in App_RunOnce.
      * When networked, the server's REBUILD_NORMAL is the sole world-load driver

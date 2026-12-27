@@ -2,7 +2,12 @@
 #define WORLD_ZONE_FINAL_U_C
 
 /*
- * TORIRS_ZONE_FINAL_CHECK=1: a zone the build has finished is FINAL. Every
+ * TORIRS_ZONE_FINAL_CHECK=1: what the build has finished is FINAL.
+ *
+ * THE REGION -- everything of the World and the painter that a scene part
+ * carries (World_WireScenePut, painter_wire_put, the hidden locs) -- is summed
+ * when it is complete, before any zone's models, and again when the build is
+ * over. And every ZONE: every
  * element of it -- its record and its model's bytes, as they would be written
  * to a scene part -- is summed when the zone is finished and again when the
  * build is over; a zone that moved in between aborts the process and is
@@ -10,7 +15,9 @@
  * on. It costs about as much as writing the scene twice.
  */
 
+#include "painters/painters.h"
 #include "toridraw_wire.h"
+#include "world/world_wire.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -117,6 +124,44 @@ world_zone_final_note(
     f->sums[zone] = world_zone_final_sum(builder, zone, &elements);
 }
 
+/* The region as a scene part would carry it. */
+static uint64_t
+world_region_final_sum(struct WorldBuilder* builder)
+{
+    struct World* world = builder->world;
+    bool const was_complete = world->load_complete;
+    struct ToriDraw_WireOut out;
+    uint8_t* bytes;
+    uint64_t h;
+
+    /* The writer takes a finished World; what it writes is, all but this. */
+    world->load_complete = true;
+    ToriDraw_WireOutCount(&out);
+    World_WireScenePut(&out, world);
+    painter_wire_put(&out, builder->paint->painter);
+    bytes = ToriMem_Alloc(ToriMem_Scene(), out.at);
+    assert(bytes);
+    ToriDraw_WireOutInto(&out, bytes, out.at);
+    World_WireScenePut(&out, world);
+    painter_wire_put(&out, builder->paint->painter);
+    world->load_complete = was_complete;
+    h = world_zone_final_mix(1469598103934665603ull, bytes, out.at);
+    h = world_zone_final_mix(
+        h, builder->hidden_locs, (size_t)builder->hidden_loc_count * sizeof(*builder->hidden_locs));
+    ToriMem_Free(ToriMem_Scene(), bytes);
+    return h;
+}
+
+static void
+world_region_final_note(struct WorldBuilder* builder)
+{
+    if( !WB_ENV_ZONE_FINAL_CHECK() )
+        return;
+    world_zone_final_release(&builder->zone_final);
+    builder->zone_final.region = world_region_final_sum(builder);
+    builder->zone_final.region_noted = 1;
+}
+
 /* The build is over: every zone was finished, and is what it was then. */
 static void
 world_zone_final_check(struct WorldBuilder* builder)
@@ -126,6 +171,11 @@ world_zone_final_check(struct WorldBuilder* builder)
 
     if( !f->sums )
         return;
+    if( !f->region_noted || f->region != world_region_final_sum(builder) )
+    {
+        fprintf(stderr, "world_zone_final: the region was changed after it was complete\n");
+        abort();
+    }
     for( int zone = 0; zone < f->size * f->size; zone++ )
     {
         int elements;
@@ -147,7 +197,8 @@ world_zone_final_check(struct WorldBuilder* builder)
     }
     fprintf(
         stderr,
-        "world_zone_final: %d zones, %d elements, none changed after its zone was finished\n",
+        "world_zone_final: the region and %d zones, %d elements, none changed after its zone was "
+        "finished\n",
         f->size * f->size,
         elements_all);
     world_zone_final_release(f);

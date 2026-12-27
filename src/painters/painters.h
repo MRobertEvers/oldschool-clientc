@@ -930,18 +930,6 @@ painter_add_wall_decor(
     int through_wall_flags,
     int model_height);
 
-/** The height of a static normal-scenery or wall-decor entry (what its add
- *  took as `model_height`), told once its model exists: a build places its
- *  locs before it makes their models. `element` is what the add returned.
- *  Only inside the build that added it, before anything is painted or
- *  journalled from the static set: the add has moved static_generation, and
- *  this does not move it again. */
-void
-painter_set_model_height(
-    struct Painter* painter,
-    int element,
-    int model_height);
-
 int
 painter_add_ground_decor(
     struct Painter* painter, //

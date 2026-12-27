@@ -9,7 +9,11 @@ the committed file. A change to the ORDER the build works in must not move one.
 Every build also runs with TORIRS_ZONE_FINAL_CHECK: a zone the build has
 finished may not change before the build is over (world_zone_final.u.c).
 
-    world_build_hash.py <objdir> <directory holding cache.osrs242> <hash file> [--update]
+    world_build_hash.py <objdir> <directory holding cache.osrs242> <hash file> [--update | --late]
+
+--late: late_models_test instead, which builds each scene again with its models
+brought late and compares the bytes itself; the build it compares with is hashed
+here. `make -C src test-late-models` runs it.
 
 The caches are only read. The parts are written under <objdir>/world_build_hash
 and overwritten by the next run. `make -C src test-world-build-hash` runs it.
@@ -23,23 +27,26 @@ import sys
 def main():
     objdir, root, hash_file = sys.argv[1:4]
     update = "--update" in sys.argv[4:]
+    late = "--late" in sys.argv[4:]
+    test = "late_models_test" if late else "world_rebuild_worker_test"
     out = os.path.join(objdir, "world_build_hash")
     os.makedirs(os.path.join(out, "derived"), exist_ok=True)
     env = dict(os.environ, TORIRS_DERIVED_DIR=os.path.join(out, "derived"), WRW_PARTS=os.path.join(out, "p"),
                TORIRS_ZONE_FINAL_CHECK="1")
     run = subprocess.run(
-        [os.path.join(objdir, "world_rebuild_worker_test"), root], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        [os.path.join(objdir, test), root] + ([os.path.join(out, "p")] if late else []), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     log = run.stdout.decode("utf-8", "replace")
     with open(os.path.join(out, "log"), "w") as f:
         f.write(log)
     if run.returncode != 0:
         print("\n".join(log.splitlines()[-8:]))
-        print("world_build_hash: FAIL (world_rebuild_worker_test exited %d)" % run.returncode)
+        print("world_build_hash: FAIL (%s exited %d)" % (test, run.returncode))
         return 1
     checked = log.count("none changed after its zone was finished")
     scenes = len(re.findall(r"^scene \d", log, re.M))
-    if checked < 2 * scenes:
-        print("world_build_hash: FAIL (%d of %d builds checked their finished zones)" % (checked, 2 * scenes))
+    builds = scenes * (6 if late else 2)
+    if checked < builds:
+        print("world_build_hash: FAIL (%d of %d builds checked their finished zones)" % (checked, builds))
         return 1
     lines = []
     for x, z in re.findall(r"^scene (\d+),(\d+):", log, re.M):

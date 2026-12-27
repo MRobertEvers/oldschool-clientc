@@ -1,11 +1,12 @@
-#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
-#include "cfgstore/cfgstore.h"
-#include "asyncio.h"
 
+#include "asyncio.h"
+#include "cfgstore/cfgstore.h"
 #include "cs2vm2/cs2vm2_script.h"
 #include "engine/torirs_db.h"
 #include "engine/torirs_worldmap_from_rscache.h"
+#include "mem/torirs_mem.h"
+#include "modelfacts/modelfacts.h"
 
 #include <assert.h>
 #include <rscache.h>
@@ -526,6 +527,9 @@ CacheProvider_FreeEngineCaches(struct CacheProvider* provider)
     assert(provider);
     CfgStore_Free(provider->cfgstore);
     provider->cfgstore = NULL;
+    /* One block and no pointer in it: freed as one (ModelFacts_Free). */
+    ToriMem_Free(ToriMem_Assets(), provider->model_facts);
+    provider->model_facts = NULL;
     /* A gather still parked on the re-prime wakes before the trigger's
      * storage goes. */
     ToriRS_Trigger_Retire(&provider->maps_reprime);
@@ -727,6 +731,14 @@ cache_provider_model_find(
     if( entry )
         entry->last_used = ++provider->derived_clock;
     return entry;
+}
+
+bool
+CacheProvider_ModelFactsUnkept(struct CacheProvider const* provider)
+{
+    assert(provider);
+    return provider->model_facts_name[0] && provider->model_facts &&
+           provider->model_facts->known_count > provider->model_facts_kept;
 }
 
 struct ToriRS_Model*

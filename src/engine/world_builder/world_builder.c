@@ -1,34 +1,35 @@
-#include "telemetry/telemetry.h"
 #include "world_builder.h"
-#include "world/worldview.h"
-#include "engine/world_builder/scenery_element.h"
-#include "mem/torirs_mem.h"
-#include "toridraw_element_id.h"
 
 #include "blendmap.h"
-#include "world/map/collision_map.h"
 #include "contour_ground_queue.u.c"
 #include "decor_buildmap.h"
-#include "painters/painters.h"
-#include "painters/scene_occluders.h"
+#include "engine/toridraw_model_from_torirs.h"
+#include "engine/world_builder/scenery_element.h"
 #include "flag_map.h"
-#include "world/map/heightmap.h"
 #include "lightmap.h"
-#include "world/map/minimap.h"
+#include "mem/torirs_mem.h"
+#include "modelfacts/modelfacts.h"
 #include "occluder_buildmap.h"
 #include "overlaymap.h"
+#include "painters/painters.h"
+#include "painters/scene_occluders.h"
 #include "shademap.h"
 #include "sharelight_map.h"
+#include "telemetry/telemetry.h"
 #include "terrain_shapemap.h"
+#include "toridraw_element_id.h"
 #include "toridraw_model.h"
 #include "toridraw_scene.h"
 #include "toridraw_shared_model.h"
 #include "toridraw_wire.h"
-#include "engine/toridraw_model_from_torirs.h"
-#include <rscache.h>
+#include "world/map/collision_map.h"
+#include "world/map/heightmap.h"
+#include "world/map/minimap.h"
+#include "world/worldview.h"
 
 #include <assert.h>
 #include <limits.h>
+#include <rscache.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -338,6 +339,27 @@ WorldBuilder_LowmemLevelBuilt(struct WorldBuilder const* builder)
 #include "edit/world_edit_hooks.h"
 
 // clang-format off
+/* Whether the build stands where its locs' placing begins. */
+static int
+world_builder_before_scenery(struct WorldBuilderBuild const* b)
+{
+    return b->stage == WORLD_BUILD_STAGE_SCENERY && b->stage_unit == 0;
+}
+
+/* The window a stepped build walks, below; the zones ask it too. */
+static void
+world_builder_build_square(
+    struct WorldBuilder const* builder,
+    int index,
+    int* mapx,
+    int* mapz);
+
+static bool
+scene_in_bounds(
+    struct WorldBuilder* builder,
+    int scene_x,
+    int scene_z);
+
 #include "world_zone_facts.u.c"
 #include "world_terrain.u.c"
 #include "world_collision.u.c"
@@ -1735,11 +1757,11 @@ world_builder_end_passes(struct WorldBuilder* builder)
         painter_mark_static_count(builder->paint->painter);
 }
 
-/* After the mesh and the lighting: drop dead terrain levels from the painter,
- * push the bridge minimap down, merge the occluders, free the build maps the
- * game does not keep. */
+/* After the terrain mesh: drop dead terrain levels from the painter, push the
+ * bridge minimap down, merge the occluders. The region is complete: from here
+ * on the build writes only what the zones draw. */
 static void
-world_builder_end_finish(struct WorldBuilder* builder)
+world_builder_end_region(struct WorldBuilder* builder)
 {
     struct World* world = builder->world;
     int scene_size = world->_scene_size;
@@ -1798,12 +1820,23 @@ world_builder_end_finish(struct WorldBuilder* builder)
         occluder_buildmap_free(builder->occluder_buildmap);
         builder->occluder_buildmap = NULL;
     }
+    world_zones_list(builder);
+    world_region_final_note(builder);
+}
 
+/* After the zones: free the build maps the game does not keep. */
+static void
+world_builder_end_finish(struct WorldBuilder* builder)
+{
     if( builder->sharelight_map )
     {
         sharelight_map_free(builder->sharelight_map);
         builder->sharelight_map = NULL;
     }
+    if( builder->zones.models_missing > 0 )
+        TORIRS_LOG(
+            "world_builder: %d locs stand without the model they were to get\n",
+            builder->zones.models_missing);
     world_zones_release(&builder->zones);
     /* The terrain build maps die here in the game. EDIT (keep_build_maps)
      * keeps them for the session: a tile edit re-blends, relights and
@@ -1921,6 +1954,8 @@ WorldBuilder_RebuildCenterzoneEnd(struct WorldBuilder* builder)
     double te_mid = wb_timing_on() ? wb_now_ms() : 0.0;
     world_build_scene_terrain(builder);
     double te_terrain_mesh = wb_timing_on() ? wb_now_ms() : 0.0;
+    world_builder_end_region(builder);
+    double te_region = wb_timing_on() ? wb_now_ms() : 0.0;
     world_build_lighting(builder);
     double te_lighting = wb_timing_on() ? wb_now_ms() : 0.0;
     world_builder_end_finish(builder);
@@ -1933,8 +1968,8 @@ WorldBuilder_RebuildCenterzoneEnd(struct WorldBuilder* builder)
         te_contour - te_collision,
         te_mid - te_contour,
         te_terrain_mesh - te_mid,
-        te_lighting - te_terrain_mesh,
-        te1 - te_lighting);
+        te_lighting - te_region,
+        te1 - te_lighting + te_region - te_terrain_mesh);
 }
 
 void
@@ -2099,19 +2134,8 @@ WorldBuilder_RebuildChunklist(
 #define WORLD_SCENERY_LOCS_PER_UNIT 768
 
 static char const* const k_world_build_stage_names[WORLD_BUILD_STAGE_DONE] = {
-    "reset",
-    "reset_pool",
-    "reset_maps",
-    "terrain",
-    "scenery",
-    "collision",
-    "contour",
-    "passes",
-    "terrain_mesh",
-    "lighting",
-    "finish",
-    "report",
-    "batch_end",
+    "reset",  "reset_pool",   "reset_maps", "terrain",  "scenery", "collision", "contour",
+    "passes", "terrain_mesh", "region",     "lighting", "finish",  "report",    "batch_end",
 };
 
 /* TORIRS_REBUILD_TIMING=2 (the rebuild_timing source's level): one line per
@@ -2211,6 +2235,30 @@ world_builder_build_enter(
     }
 }
 
+/* Square `index` of a window that lists squares (not an instance's zones). */
+static void
+world_builder_build_square(
+    struct WorldBuilder const* builder,
+    int index,
+    int* mapx,
+    int* mapz)
+{
+    struct WorldBuilderBuild const* b = &builder->build;
+    struct World const* world = builder->world;
+    int span_z;
+
+    if( b->kind == WORLD_BUILD_CHUNKLIST )
+    {
+        *mapx = b->chunks_xz[index * 2];
+        *mapz = b->chunks_xz[index * 2 + 1];
+        return;
+    }
+    /* RebuildCenterzone's loops: x outer, z inner. */
+    span_z = world->_chunk_ne_z - world->_chunk_sw_z + 1;
+    *mapx = world->_chunk_sw_x + index / span_z;
+    *mapz = world->_chunk_sw_z + index % span_z;
+}
+
 /* The square or zone at the cursor, terrain or scenery. */
 static void
 world_builder_build_window_unit(
@@ -2218,7 +2266,6 @@ world_builder_build_window_unit(
     int scenery)
 {
     struct WorldBuilderBuild* b = &builder->build;
-    struct World* world = builder->world;
     int mapx;
     int mapz;
 
@@ -2241,18 +2288,7 @@ world_builder_build_window_unit(
         return;
     }
 
-    if( b->kind == WORLD_BUILD_CHUNKLIST )
-    {
-        mapx = b->chunks_xz[b->index * 2];
-        mapz = b->chunks_xz[b->index * 2 + 1];
-    }
-    else
-    {
-        /* RebuildCenterzone's loops: x outer, z inner. */
-        int span_z = world->_chunk_ne_z - world->_chunk_sw_z + 1;
-        mapx = world->_chunk_sw_x + b->index / span_z;
-        mapz = world->_chunk_sw_z + b->index % span_z;
-    }
+    world_builder_build_square(builder, b->index, &mapx, &mapz);
     if( !scenery )
     {
         WorldBuilder_RebuildCenterzoneChunkTerrain(builder, mapx, mapz);
@@ -2285,7 +2321,7 @@ world_builder_build_report(struct WorldBuilder* builder)
         ms[WORLD_BUILD_STAGE_END_PASSES],
         ms[WORLD_BUILD_STAGE_END_TERRAIN_MESH],
         ms[WORLD_BUILD_STAGE_END_LIGHTING],
-        ms[WORLD_BUILD_STAGE_END_FINISH]);
+        ms[WORLD_BUILD_STAGE_END_REGION] + ms[WORLD_BUILD_STAGE_END_FINISH]);
 }
 
 /* The batch this stepped build opened, closed, and the process told. */
@@ -2346,6 +2382,10 @@ world_builder_build_unit(struct WorldBuilder* builder)
     case WORLD_BUILD_STAGE_SCENERY:
     {
         enum WorldBuildStage stage = b->stage;
+
+        /* The facts of what was brought for the region, before it may go. */
+        if( b->models_late && stage == WORLD_BUILD_STAGE_SCENERY && b->stage_unit == 1 )
+            world_region_take_facts(builder);
         world_builder_build_window_unit(builder, stage == WORLD_BUILD_STAGE_SCENERY);
         if( b->index >= b->count )
             world_builder_build_enter(builder, (enum WorldBuildStage)(stage + 1));
@@ -2369,7 +2409,12 @@ world_builder_build_unit(struct WorldBuilder* builder)
 
     case WORLD_BUILD_STAGE_END_TERRAIN_MESH:
         if( world_build_scene_terrain_step(builder, &b->terrain_mesh) )
-            world_builder_build_enter(builder, WORLD_BUILD_STAGE_END_LIGHTING);
+            world_builder_build_enter(builder, WORLD_BUILD_STAGE_END_REGION);
+        return;
+
+    case WORLD_BUILD_STAGE_END_REGION:
+        world_builder_end_region(builder);
+        world_builder_build_enter(builder, WORLD_BUILD_STAGE_END_LIGHTING);
         return;
 
     case WORLD_BUILD_STAGE_END_LIGHTING:
@@ -2571,7 +2616,30 @@ WorldBuilder_BuildStep(
         }
         if( spent && spent(userdata) )
             return 0;
+        /* Where models may be asked for: before the locs are placed, and
+         * before each zone. */
+        if( b->models_late &&
+            (world_builder_before_scenery(b) || b->stage == WORLD_BUILD_STAGE_END_LIGHTING) )
+            return 0;
     }
+}
+
+void
+WorldBuilder_BuildModelsLate(struct WorldBuilder* builder)
+{
+    assert(builder);
+    assert(builder->build.active);
+    assert(!builder->build.reset_done);
+    /* EDIT makes a model as it places its loc. */
+    assert(!builder->edit);
+    builder->build.models_late = 1;
+}
+
+int
+WorldBuilder_RegionComplete(struct WorldBuilder const* builder)
+{
+    assert(builder);
+    return builder->build.active && builder->build.stage >= WORLD_BUILD_STAGE_END_LIGHTING;
 }
 
 int

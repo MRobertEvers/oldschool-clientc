@@ -1141,7 +1141,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	game/rs_game_events.c \
 	game/rs_worldmap.c \
 	game/rs_worldmap_render.c \
-	cs2vm2/cs2_opcode_meta.c engine/cache_provider.c engine/cache_provider_audio.c engine/cache_provider_obj_index.c engine/proctex/proctex_generator.c engine/cs2vm2_script_from_rscache.c \
+	cs2vm2/cs2_opcode_meta.c engine/cache_provider.c engine/cache_provider_audio.c engine/cache_provider_obj_index.c modelfacts/modelfacts.c engine/proctex/proctex_generator.c engine/cs2vm2_script_from_rscache.c \
 	engine/cache_mounts.c \
 	engine/cs2_opcode_dialect.c engine/cs2_script_decode.c \
 	engine/torirs_lru.c \
@@ -1191,7 +1191,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/dat2/task_dat2_texture_load.c \
 	engine/dat2/task_dat2_preload.c engine/dat2/task_dat2_group_touch.c engine/dat2/dat2_resident.c \
 	engine/dat2/task_dat2_resident_load.c \
-	engine/dat2/task_dat2_cfgstore_gather.c \
+	engine/dat2/task_dat2_cfgstore_gather.c engine/dat2/task_dat2_model_facts.c \
 	engine/dat1/task_dat1_preload.c \
 	engine/dat2/task_dat2_sprite_load.c engine/dat2/task_dat2_font_load.c \
 	engine/dat2/task_dat2_defaults_sprite_load.c \
@@ -6941,6 +6941,15 @@ $(WRW_TEST_BIN): taskworker/test/world_rebuild_worker_test.c $(OBJS_NO_MAIN) | $
 test-world-rebuild-worker: $(WRW_TEST_BIN)
 	./$(WRW_TEST_BIN) ..
 
+# ModelFacts alone (modelfacts/modelfacts.h): its test links it and ToriMem,
+# and its sources may include nothing else of src/.
+.PHONY: test-modelfacts
+test-modelfacts: | $(OBJ_DIR)
+	@! grep -hE '^#include "' modelfacts/*.[ch] | grep -vE '"(modelfacts|mem)/' || { echo "test-modelfacts: FAIL (an include it does not declare)"; exit 1; }
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/modelfacts_test$(PLATFORM_EXE_SUFFIX) \
+		modelfacts/test/modelfacts_test.c modelfacts/modelfacts.c $(TORIMEM_SRCS) -lm
+	./$(OBJ_DIR)/modelfacts_test$(PLATFORM_EXE_SUFFIX)
+
 # What the builder builds, as one hash a scene, for the twelve scenes above
 # against the committed ones (tools/world_build_hash.py). A change to the ORDER
 # the build works in must not move one. WRW_ROOT: the directory holding
@@ -6959,6 +6968,15 @@ test-zone-geometry: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/zone_geometry_test$(PLATFORM_EXE_SUFFIX) \
 		engine/world_builder/test/zone_geometry_test.c engine/world_builder/zone_geometry.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/zone_geometry_test$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT)
+# The same scenes with their models brought late, a zone at a time and in any
+# order (engine/world_builder/test/late_models_test.c), compared byte for byte
+# with the build that had them all, whose own hashes must be the committed ones.
+LATE_MODELS_TEST_BIN = $(OBJ_DIR)/late_models_test$(PLATFORM_EXE_SUFFIX)
+$(LATE_MODELS_TEST_BIN): engine/world_builder/test/late_models_test.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ engine/world_builder/test/late_models_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+.PHONY: test-late-models
+test-late-models: $(LATE_MODELS_TEST_BIN) $(WRW_CANON_BIN)
+	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES) --late
 .PHONY: test-world-build-hash test-world-build-hash-update
 test-world-build-hash: $(WRW_TEST_BIN) $(WRW_CANON_BIN)
 	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES)

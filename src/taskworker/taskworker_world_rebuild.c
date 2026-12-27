@@ -523,6 +523,12 @@ wras_model(
     return CacheProvider_ModelGet(wr_provider(ud), model_id);
 }
 
+static struct ModelFacts**
+wras_model_facts(void* ud)
+{
+    return CacheProvider_ModelFacts(wr_provider(ud));
+}
+
 static struct RSCache const*
 wras_profile(void* ud)
 {
@@ -538,6 +544,7 @@ static struct WorldAssetSourceOps const k_world_rebuild_assets = {
     .texture = wras_texture,
     .texture_is_sd = wras_texture_is_sd,
     .model = wras_model,
+    .model_facts = wras_model_facts,
     .profile = wras_profile,
 };
 

@@ -585,22 +585,20 @@ scenery_placement_push(struct WorldBuilder* builder)
     p = &z->placements[z->placement_count++];
     memset(p, 0, sizeof(*p));
     p->light = -1;
-    p->painter_element = -1;
     return p;
 }
 
-/* A placement's painter entry, which takes its model's height: noted while
- * the model waits. */
-static void
-scenery_painter_entry(
+/* How high the loc just placed stands: its model's bounds, or what was asked
+ * of the model it will have. */
+static int
+scenery_height(
     struct WorldBuilder* builder,
-    int element_id,
-    int painter_element)
+    int element_id)
 {
-    struct WorldBuildPlacement* p = scenery_placement(builder, element_id);
+    struct WorldBuildPlacement const* p = scenery_placement(builder, element_id);
 
-    if( p && !p->modelled )
-        p->painter_element = painter_element;
+    return p && !p->modelled ? p->height
+                             : ToriDraw_SceneElementOcclusionHeight(builder->scene, element_id);
 }
 
 static void
@@ -1037,14 +1035,45 @@ scenery_loc_model_ids(
     return models_count;
 }
 
-/*
- * Whether `scenery_build_loc_model` would make a model: its shape exists, its
- * models are resident and hold a face. All a placement needs to know of its
- * model to take its place (WorldBuildPlacement); the build is refused for the
- * same reasons and no other.
- */
+/* What is known of a model: from the source's table, or read off the model if it
+ * is resident, and told to the table. False: neither. */
 static bool
-scenery_model_available(
+scenery_model_facts(
+    struct WorldBuilder* builder,
+    int model_id,
+    struct ModelFacts_Model* out)
+{
+    struct ModelFacts** facts = WorldAssets_ModelFacts(&builder->assets);
+    struct ToriRS_Model const* model;
+    int min_y = 0;
+
+    *out = ModelFacts_Get(*facts, model_id);
+    if( out->flags )
+        return true;
+    model = WorldAssets_Model(&builder->assets, model_id);
+    if( !model )
+        return false;
+    if( model->vertex_count > 0 )
+        min_y = model->vertices_y[0];
+    for( int v = 1; v < model->vertex_count; v++ )
+        min_y = model->vertices_y[v] < min_y ? model->vertices_y[v] : min_y;
+    ModelFacts_Set(facts, model_id, model->vertex_count > 0, model->face_count > 0, min_y);
+    *out = ModelFacts_Get(*facts, model_id);
+    return true;
+}
+
+/*
+ * All a placement needs to know of its model to take its place
+ * (WorldBuildPlacement): whether `scenery_build_loc_model` would make one -- its
+ * shape exists, its models can be had and hold a face -- and how high it will
+ * stand, after the loc's resize and offset (apply_transforms).
+ *
+ * Models that all came before the build are had when they are resident. Models
+ * that come late are had when their facts are known: whoever steps the build
+ * was asked for the others (WorldBuilder_RegionWants) and had none to give.
+ */
+static struct WorldBuildModelAsk const*
+scenery_model_ask(
     struct WorldBuilder* builder,
     struct ToriRS_Location* config_loc,
     int shape_select)
@@ -1052,8 +1081,8 @@ scenery_model_available(
     struct WorldBuildModelAsk* ask = &builder->model_ask;
     int model_ids[10] = { 0 };
     int models_count;
-    int vertices = 0;
-    int faces = 0;
+    uint8_t flags = 0;
+    int min_y = 0;
 
     /* A square lists its locs by id: the one just asked about is the likely
      * one, and nothing it reads changes while a square is placed. */
@@ -1064,24 +1093,54 @@ scenery_model_available(
         ask->config_id = config_loc->id;
         ask->shape = shape_select;
         models_count = scenery_loc_model_ids(builder, config_loc, shape_select, model_ids);
-        for( int i = 0; i < models_count && !ask->missing; i++ )
+        for( int i = 0; i < models_count; i++ )
         {
-            struct ToriRS_Model const* rs_model = WorldAssets_Model(&builder->assets, model_ids[i]);
+            struct ModelFacts_Model model;
 
-            if( !rs_model )
+            if( !scenery_model_facts(builder, model_ids[i], &model) ||
+                (!builder->build.models_late &&
+                 !WorldAssets_Model(&builder->assets, model_ids[i])) )
             {
                 ask->missing = 1;
                 break;
             }
-            vertices += rs_model->vertex_count;
-            faces += rs_model->face_count;
+            if( (model.flags & MODELFACTS_VERTICES) &&
+                (!(flags & MODELFACTS_VERTICES) || model.min_y < min_y) )
+                min_y = model.min_y;
+            flags |= model.flags;
         }
-        ask->available = !ask->missing && vertices > 0 && faces > 0;
+        ask->available =
+            !ask->missing && (flags & MODELFACTS_VERTICES) && (flags & MODELFACTS_FACES);
+        /* Least y to least y: a resize never turns a model over. */
+        assert(config_loc->resize_height >= 0);
+        min_y = (vertexint_t)(min_y * config_loc->resize_height / 128);
+        min_y = (vertexint_t)(min_y + config_loc->offset_y);
+        ask->height = min_y < 0 ? -min_y : 0;
     }
     /* Said to the zone reuse rules (world_zone_facts.u.c) at every placement. */
     if( ask->missing )
         builder->zone_facts_missing_hit = 1;
-    return ask->available;
+    return ask;
+}
+
+/* The shape whose models a loc placed at `map_shape` draws: every wall
+ * decoration is the inside one turned and moved, a diagonal centrepiece the
+ * straight one turned. */
+static int
+scenery_model_shape(int map_shape)
+{
+    switch( map_shape )
+    {
+    case RSCACHE_LOC_SHAPE_WALL_DECOR_OUTSIDE:
+    case RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_OUTSIDE:
+    case RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_INSIDE:
+    case RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_DOUBLE:
+        return RSCACHE_LOC_SHAPE_WALL_DECOR_INSIDE;
+    case RSCACHE_LOC_SHAPE_SCENERY_DIAGONAL:
+        return RSCACHE_LOC_SHAPE_SCENERY;
+    default:
+        return map_shape;
+    }
 }
 
 static struct ToriDraw_Model*
@@ -1638,57 +1697,49 @@ scenery_place_element(
     return element_id;
 }
 
-/* Put a placed loc's model on its element, and its height on the tiles it
- * raises objects from. */
+/* Put a placed loc's model on its element. */
 static void
 scenery_mount_model(
     struct WorldBuilder* builder,
-    struct ToriRS_Location* config_loc,
     int element_id,
-    struct ToriDraw_ModelHandle hnd,
+    struct ToriDraw_ModelHandle hnd)
+{
+    /* `hnd` came from whichever store served this placement, or from
+     * ToriDraw_ModelHandleOwned when none did -- so the type it carries was
+     * never a claim this function made up. */
+    ToriDraw_SceneElementSetModel(builder->scene, element_id, hnd);
+#if TORIRS_LOC_PROVENANCE
+    scenery_debug_note_model(builder, element_id, ToriDraw_ModelRead(hnd));
+#endif
+}
+
+/* LocType.raiseobject: the loc's height on every tile of its footprint, so
+ * that later zone OBJ_ADD stacks can sit on the table (Client-TS objRaise).
+ * Only shapes that Client-TS places via addScenery / setSprite contribute --
+ * walls, wall decor and ground decor never feed setObj, so stamping them lifts
+ * items at full wall height over empty dirt. */
+static void
+scenery_raise_tiles(
+    struct WorldBuilder* builder,
+    struct ToriRS_Location const* config_loc,
     int shape_select,
     int scene_x,
     int scene_z,
     int level,
     int size_x,
-    int size_z)
+    int size_z,
+    int height)
 {
-    struct World* world = builder->world;
-
-    /* `hnd` came from whichever store served this placement, or from
-     * ToriDraw_ModelHandleOwned when none did -- so the type it carries was
-     * never a claim this function made up. */
-    ToriDraw_SceneElementSetModel(builder->scene, element_id, hnd);
-
-    /* LocType.raiseobject: stamp model minY (max of -vy) onto every tile of the
-     * sprite footprint so later zone OBJ_ADD stacks can sit on the table
-     * (Client-TS objRaise). Only shapes that Client-TS places via addScenery /
-     * setSprite contribute — walls, wall-decor, and ground decor never feed
-     * setObj, so stamping them lifts items at full wall height over empty dirt. */
-    if( config_loc->raiseobject == 1 &&
-        (shape_select == RSCACHE_LOC_SHAPE_WALL_DIAGONAL ||
-         shape_select == RSCACHE_LOC_SHAPE_SCENERY ||
-         shape_select == RSCACHE_LOC_SHAPE_SCENERY_DIAGONAL ||
-         (shape_select >= RSCACHE_LOC_SHAPE_ROOF_SLOPED &&
-          shape_select <= RSCACHE_LOC_SHAPE_ROOF_SLOPED_OVERHANG_HARD_OUTER_CORNER)) )
-    {
-        const struct ToriDraw_Model* m = ToriDraw_ModelRead(hnd);
-        int raise = 0;
-        for( int v = 0; v < m->vertex_count; v++ )
-        {
-            int h = -(int)m->vertices_y[v];
-            if( h > raise )
-                raise = h;
-        }
-        for( int dx = 0; dx < size_x; dx++ )
-        {
-            for( int dz = 0; dz < size_z; dz++ )
-                World_ObjRaiseSetMax(world, scene_x + dx, scene_z + dz, level, raise);
-        }
-    }
-#if TORIRS_LOC_PROVENANCE
-    scenery_debug_note_model(builder, element_id, ToriDraw_ModelRead(hnd));
-#endif
+    if( config_loc->raiseobject != 1 ||
+        !(shape_select == RSCACHE_LOC_SHAPE_WALL_DIAGONAL ||
+          shape_select == RSCACHE_LOC_SHAPE_SCENERY ||
+          shape_select == RSCACHE_LOC_SHAPE_SCENERY_DIAGONAL ||
+          (shape_select >= RSCACHE_LOC_SHAPE_ROOF_SLOPED &&
+           shape_select <= RSCACHE_LOC_SHAPE_ROOF_SLOPED_OVERHANG_HARD_OUTER_CORNER)) )
+        return;
+    for( int dx = 0; dx < size_x; dx++ )
+        for( int dz = 0; dz < size_z; dz++ )
+            World_ObjRaiseSetMax(builder->world, scene_x + dx, scene_z + dz, level, height);
 }
 
 /* Place a loc at a shape and rotation. Returns its element, or -1 when it
@@ -1710,13 +1761,16 @@ scenery_load_model(
     int const level = map_tile->chunk_pos_level;
     struct ToriDraw_ModelHandle hnd = { 0 };
     int element_id;
+    int height = 0;
 
     if( waits )
     {
         /* Taken here, for the placement: it cannot leak into the next loc. */
         builder->scenery_deferred_angle = 0;
-        if( !scenery_model_available(builder, config_loc, shape_select) )
+        assert(shape_select == scenery_model_shape(map_tile->shape_select));
+        if( !scenery_model_ask(builder, config_loc, shape_select)->available )
             return -1;
+        height = builder->model_ask.height;
     }
     else
     {
@@ -1744,21 +1798,13 @@ scenery_load_model(
         p->deferred_angle = (uint8_t)deferred_angle;
         p->size_x = (uint8_t)size_x;
         p->size_z = (uint8_t)size_z;
+        p->height = (uint16_t)height;
         p->modelled = !waits;
     }
     if( !waits )
     {
-        scenery_mount_model(
-            builder,
-            config_loc,
-            element_id,
-            hnd,
-            shape_select,
-            scene_x,
-            scene_z,
-            level,
-            size_x,
-            size_z);
+        scenery_mount_model(builder, element_id, hnd);
+        height = ToriDraw_SceneElementOcclusionHeight(builder->scene, element_id);
         if( config_loc->contour_ground_type != 0 )
             contour_ground_q_push(
                 &builder->contour_ground_queue,
@@ -1770,6 +1816,9 @@ scenery_load_model(
                 size_z,
                 level);
     }
+
+    scenery_raise_tiles(
+        builder, config_loc, shape_select, scene_x, scene_z, level, size_x, size_z, height);
 
     /* EDIT ties the element to the placement being captured. */
     if( builder->edit )
@@ -2458,19 +2507,16 @@ scenery_add_wall_decor_inside(
     scenery_element_position_init(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, 1, 1, yaw);
     scenery_load_animation(builder, element_id, config_loc->seq_id);
-    scenery_painter_entry(
-        builder,
+    painter_add_wall_decor(
+        builder->paint->painter,
+        scene_x,
+        scene_z,
+        map_loc->chunk_pos_level,
         element_id,
-        painter_add_wall_decor(
-            builder->paint->painter,
-            scene_x,
-            scene_z,
-            map_loc->chunk_pos_level,
-            element_id,
-            WALL_A,
-            ROTATION_WALL_TYPE[orientation],
-            0,
-            ToriDraw_SceneElementOcclusionHeight(builder->scene, element_id)));
+        WALL_A,
+        ROTATION_WALL_TYPE[orientation],
+        0,
+        scenery_height(builder, element_id));
 
     scenery_decor_add_element(
         builder,
@@ -2515,19 +2561,16 @@ scenery_add_wall_decor_outside(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, 1, 1, yaw);
     scenery_load_animation(builder, element_id, config_loc->seq_id);
 
-    scenery_painter_entry(
-        builder,
+    painter_add_wall_decor(
+        builder->paint->painter,
+        scene_x,
+        scene_z,
+        map_loc->chunk_pos_level,
         element_id,
-        painter_add_wall_decor(
-            builder->paint->painter,
-            scene_x,
-            scene_z,
-            map_loc->chunk_pos_level,
-            element_id,
-            WALL_A,
-            ROTATION_WALL_TYPE[orientation],
-            0,
-            ToriDraw_SceneElementOcclusionHeight(builder->scene, element_id)));
+        WALL_A,
+        ROTATION_WALL_TYPE[orientation],
+        0,
+        scenery_height(builder, element_id));
 
     scenery_decor_add_element(
         builder,
@@ -2572,19 +2615,16 @@ scenery_add_wall_decor_diagonal_outside(
     scenery_element_position_init(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, 1, 1, yaw);
     scenery_load_animation(builder, element_id, config_loc->seq_id);
-    scenery_painter_entry(
-        builder,
+    painter_add_wall_decor(
+        builder->paint->painter,
+        scene_x,
+        scene_z,
+        map_loc->chunk_pos_level,
         element_id,
-        painter_add_wall_decor(
-            builder->paint->painter,
-            scene_x,
-            scene_z,
-            map_loc->chunk_pos_level,
-            element_id,
-            WALL_A,
-            ROTATION_WALL_CORNER_TYPE[orientation],
-            THROUGHWALL,
-            ToriDraw_SceneElementOcclusionHeight(builder->scene, element_id)));
+        WALL_A,
+        ROTATION_WALL_CORNER_TYPE[orientation],
+        THROUGHWALL,
+        scenery_height(builder, element_id));
 
     scenery_decor_add_element(
         builder,
@@ -2630,19 +2670,16 @@ scenery_add_wall_decor_diagonal_inside(
     scenery_element_position_init(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, 1, 1, yaw);
     scenery_load_animation(builder, element_id, config_loc->seq_id);
-    scenery_painter_entry(
-        builder,
+    painter_add_wall_decor(
+        builder->paint->painter,
+        scene_x,
+        scene_z,
+        map_loc->chunk_pos_level,
         element_id,
-        painter_add_wall_decor(
-            builder->paint->painter,
-            scene_x,
-            scene_z,
-            map_loc->chunk_pos_level,
-            element_id,
-            WALL_A,
-            ROTATION_WALL_CORNER_TYPE[orientation],
-            THROUGHWALL,
-            ToriDraw_SceneElementOcclusionHeight(builder->scene, element_id)));
+        WALL_A,
+        ROTATION_WALL_CORNER_TYPE[orientation],
+        THROUGHWALL,
+        scenery_height(builder, element_id));
 
     scenery_decor_add_element(
         builder,
@@ -2712,33 +2749,27 @@ scenery_add_wall_decor_diagonal_double(
     scenery_load_animation(builder, outside_element_id, config_loc->seq_id);
     scenery_load_animation(builder, inside_element_id, config_loc->seq_id);
 
-    scenery_painter_entry(
-        builder,
+    painter_add_wall_decor(
+        builder->paint->painter,
+        scene_x,
+        scene_z,
+        map_loc->chunk_pos_level,
         outside_element_id,
-        painter_add_wall_decor(
-            builder->paint->painter,
-            scene_x,
-            scene_z,
-            map_loc->chunk_pos_level,
-            outside_element_id,
-            WALL_A,
-            ROTATION_WALL_CORNER_TYPE[outside_orientation],
-            THROUGHWALL,
-            ToriDraw_SceneElementOcclusionHeight(builder->scene, outside_element_id)));
+        WALL_A,
+        ROTATION_WALL_CORNER_TYPE[outside_orientation],
+        THROUGHWALL,
+        scenery_height(builder, outside_element_id));
 
-    scenery_painter_entry(
-        builder,
+    painter_add_wall_decor(
+        builder->paint->painter,
+        scene_x,
+        scene_z,
+        map_loc->chunk_pos_level,
         inside_element_id,
-        painter_add_wall_decor(
-            builder->paint->painter,
-            scene_x,
-            scene_z,
-            map_loc->chunk_pos_level,
-            inside_element_id,
-            WALL_B,
-            ROTATION_WALL_CORNER_TYPE[inside_orientation],
-            THROUGHWALL,
-            ToriDraw_SceneElementOcclusionHeight(builder->scene, inside_element_id)));
+        WALL_B,
+        ROTATION_WALL_CORNER_TYPE[inside_orientation],
+        THROUGHWALL,
+        scenery_height(builder, inside_element_id));
 
     scenery_decor_add_element(
         builder,
@@ -2785,18 +2816,15 @@ scenery_add_wall_diagonal(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, 1, 1, yaw);
     scenery_load_animation(builder, element_id, config_loc->seq_id);
 
-    scenery_painter_entry(
-        builder,
+    painter_add_normal_scenery(
+        builder->paint->painter,
+        scene_x,
+        scene_z,
+        map_loc->chunk_pos_level,
         element_id,
-        painter_add_normal_scenery(
-            builder->paint->painter,
-            scene_x,
-            scene_z,
-            map_loc->chunk_pos_level,
-            element_id,
-            1,
-            1,
-            ToriDraw_SceneElementOcclusionHeight(builder->scene, element_id)));
+        1,
+        1,
+        scenery_height(builder, element_id));
 
     scenery_decor_set_wall_offset(
         builder,
@@ -2867,19 +2895,16 @@ scenery_add_normal(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, size_x, size_z, yaw);
     scenery_load_animation(builder, element_id, config_loc->seq_id);
 
-    scenery_painter_entry(
-        builder,
+    painter_add_normal_scenery_ex(
+        builder->paint->painter,
+        scene_x,
+        scene_z,
+        map_loc->chunk_pos_level,
         element_id,
-        painter_add_normal_scenery_ex(
-            builder->paint->painter,
-            scene_x,
-            scene_z,
-            map_loc->chunk_pos_level,
-            element_id,
-            size_x,
-            size_z,
-            ToriDraw_SceneElementOcclusionHeight(builder->scene, element_id),
-            (size_x * size_z > 1) ? (uint8_t)PNTR_SCENERY_STACK_BASE : 0));
+        size_x,
+        size_z,
+        scenery_height(builder, element_id),
+        (size_x * size_z > 1) ? (uint8_t)PNTR_SCENERY_STACK_BASE : 0);
     int shade = size_x * size_z * 11;
     if( shade > 30 )
         shade = 30;
@@ -2916,18 +2941,15 @@ scenery_add_roof(
 
     scenery_element_position_init(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, 1, 1, 0);
-    scenery_painter_entry(
-        builder,
+    painter_add_normal_scenery(
+        builder->paint->painter,
+        scene_x,
+        scene_z,
+        map_loc->chunk_pos_level,
         element_id,
-        painter_add_normal_scenery(
-            builder->paint->painter,
-            scene_x,
-            scene_z,
-            map_loc->chunk_pos_level,
-            element_id,
-            1,
-            1,
-            ToriDraw_SceneElementOcclusionHeight(builder->scene, element_id)));
+        1,
+        1,
+        scenery_height(builder, element_id));
 
     /* Roof occluder marks: shapes 12..17 except 13 (ROOF_DIAGONAL_WITH_ROOFEDGE
      * / ROOF_SLOPED_OUTER_CORNER), only above level 0. Gate on the shape
