@@ -17,9 +17,11 @@
  *         Ledger_Done(ledger);
  *
  * Every command has been asked of the frame's ledger (ledger/ledger.h) before
- * it is given; the caller asks nothing. When the call returns, the last
- * command is taken as done. There is no "part done" event: only what comes
- * back later is one -- a region or zone made, a part the GPU has.
+ * it is given; the caller asks nothing. The command given
+ * counts as done from there on: a caller may stop asking whenever it likes, and
+ * an event about it may come before the next call. There is no "part done"
+ * event: only what comes back later is one -- a region or zone made, a part
+ * the GPU has.
  *
  * WHO MAKES a region or a zone, a worker or steps on this thread between
  * frames, is not known here and does not matter: MAKE starts it, an event says
@@ -33,6 +35,11 @@
  * a slow machine is given small pieces, not none. A GPU PART cannot be cut (a
  * buffer is written once: a second write waits for the GPU), so its size is
  * the zone maker's to choose, and WORLD_STREAM_PART_BYTES is the most.
+ *
+ * THE PACKETS that came for the window after its rebuild began are the
+ * caller's to hold and to run in order, but they are as many as they are: they
+ * are not part of COMMIT but follow it, cut like any other work
+ * (WORLD_STREAM_PACKETS), and what comes meanwhile waits behind them.
  *
  * WHAT A PLACE SHOWS is WorldStream_Shown's answer and no one else's: the
  * version that is up, whole; until then the one before it, if that was built
@@ -50,6 +57,8 @@
  * SUPERSEDED. A window wanted while the last one still streams takes over when
  * its region is made: what both have is carried in whatever state it is in,
  * the rest is let go. Zones the new window will not have are no longer begun.
+ * Zones are begun as soon as the region is made, and landed once it is
+ * committed.
  *
  * MEMORY. What is made or being made and not shown yet is bounded by its bytes
  * (WorldStreamLimits::ahead_bytes), besides the zones that wait for a seam.
@@ -74,12 +83,15 @@
 
 /* The largest unit of each sort: a caller that reports a larger part, or asks
  * for one, trips an assert. */
+#ifndef WORLD_STREAM_PART_BYTES
 #define WORLD_STREAM_PART_BYTES (256u * 1024u)
+#endif
 #define WORLD_STREAM_PART_VERTICES 65536u
 #define WORLD_STREAM_LAND_UNITS 64u
 #define WORLD_STREAM_REGION_UNITS 1024u
 #define WORLD_STREAM_BAKE_VERTICES 8192u
 #define WORLD_STREAM_FREE_UNITS 256u
+#define WORLD_STREAM_PACKETS_MOST 64u
 /* And the smallest one worth a call, where that much is left. */
 #define WORLD_STREAM_LAND_LEAST 2u
 #define WORLD_STREAM_REGION_LEAST 32u
@@ -102,10 +114,14 @@ enum WorldStreamCommandType
      * next world, beside the one in use; and everything proportional to the
      * window that the commit needs. */
     WORLD_STREAM_LAND_REGION,
-    /* The next world is the world. Pointers are swapped and the held packets
-     * go: nothing in it follows the size of the window. */
+    /* The next world is the world. Pointers are swapped: nothing in it follows
+     * the size of the window, or how much was held for it. */
     WORLD_STREAM_COMMIT,
-    /* Units [from, from + amount) of a region nothing uses any more. */
+    /* The first `amount` of the held packets run. None are asked for while
+     * another window is wanted: they are for that one. */
+    WORLD_STREAM_PACKETS,
+    /* Units [from, from + amount) of a region nothing uses any more: no zone
+     * is being made of it either. */
     WORLD_STREAM_FREE_REGION,
 
     /* ---- a zone ---- */
@@ -115,7 +131,8 @@ enum WorldStreamCommandType
     /* Units [from, from + amount) of `total` read onto its elements. */
     WORLD_STREAM_LAND,
     /* Vertices [from, from + amount) of part `part` made from its models: the
-     * records that begin there. Only with WorldStreamLimits::bakes. */
+     * records that begin there. Only with WorldStreamLimits::bakes; one part at
+     * a time, to its SEND, so one scratch is enough. */
     WORLD_STREAM_BAKE,
     /* A GPU buffer of `gpu_bytes` for part `part`, new or a spare one. */
     WORLD_STREAM_BUFFER,
@@ -264,6 +281,13 @@ WorldStream_RegionFailed(
     struct WorldStream* ws,
     WorldStreamId region);
 
+/* So many packets are held in all: said whenever that grows, and when they are
+ * thrown away. What PACKETS took is taken off here. */
+void
+WorldStream_Held(
+    struct WorldStream* ws,
+    uint32_t packets);
+
 /* `units` to read; `parts` stay where they are until the zone is freed (they
  * are sent again after a GPU loss). A zone of nothing has 0 and 0. */
 void
@@ -347,6 +371,15 @@ WorldStream_Carried(
 /* The region in use. */
 WorldStreamId
 WorldStream_Region(struct WorldStream const* ws);
+
+/* The game is up to date with the wanted window: committed, no packet held. */
+bool
+WorldStream_Walkable(struct WorldStream const* ws);
+
+/* The region wanted last ended without WORLD_STREAM_TRIES times: the window
+ * before it stays, until another is wanted. */
+bool
+WorldStream_Failed(struct WorldStream const* ws);
 
 /* The nine zones round the player show something: a picture may be drawn. */
 bool

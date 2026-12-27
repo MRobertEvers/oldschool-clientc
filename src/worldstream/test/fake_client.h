@@ -1,0 +1,691 @@
+#ifndef WORLDSTREAM_FAKE_CLIENT_H
+#define WORLDSTREAM_FAKE_CLIENT_H
+
+/*
+ * A client in small for the world stream: it performs every command on tables
+ * of its own, checks that it could, and keeps the accounts. What it does not
+ * know from the commands it does not ask the module, so the two can disagree.
+ *
+ * The test drives it with events in any order; the simulation gives its
+ * commands a cost.
+ */
+#include "ledger/ledger_kinds.h"
+#include "worldstream/worldstream.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define FAKE_PARTS 96
+#define FAKE_PLACES (WORLD_STREAM_SIDE_MAX * WORLD_STREAM_SIDE_MAX)
+#define FAKE_ZONES (FAKE_PLACES * 4)
+#define FAKE_REGIONS 8
+
+#define FAKE_CHECK(c, cond, ...)                                                                   \
+    do                                                                                             \
+    {                                                                                              \
+        (c)->checks++;                                                                             \
+        if( !(cond) )                                                                              \
+        {                                                                                          \
+            if( (c)->failures++ < 20 )                                                             \
+            {                                                                                      \
+                printf("FAIL %s:%d: ", __FILE__, __LINE__);                                        \
+                printf(__VA_ARGS__);                                                               \
+                printf("\n");                                                                      \
+            }                                                                                      \
+        }                                                                                          \
+    } while( 0 )
+
+struct FakeZone
+{
+    WorldStreamId id; /* 0: none */
+    int32_t x;
+    int32_t z;
+    /* What it was made from: the map there, the sides it lacks, and when. */
+    uint32_t map;
+    int sides;
+    uint32_t begun;
+    WorldStreamId region;
+    bool making;
+    bool made;
+    bool changed;
+    bool shown;
+    uint32_t shown_until;
+    uint32_t units;
+    uint32_t landed;
+    uint32_t freed;
+    int parts;
+    int buffers;
+    int sent;
+    int up;
+    uint32_t baked;
+    double ready_us;
+    double up_us;
+    struct WorldStreamPart part[FAKE_PARTS];
+};
+
+struct FakeRegion
+{
+    WorldStreamId id;
+    struct WorldStreamWindow window;
+    /* Which map: the world, or an instance. */
+    uint32_t map;
+    bool making;
+    bool made;
+    bool used;
+    uint32_t units;
+    uint32_t landed;
+    uint32_t freed;
+    double ready_us;
+    /* By place: the last change the server asked to be made again. */
+    uint32_t changed[FAKE_PLACES];
+};
+
+struct FakeClient
+{
+    struct WorldStream* ws;
+    struct WorldStreamLimits limits;
+    struct FakeZone zone[FAKE_ZONES];
+    struct FakeRegion region[FAKE_REGIONS];
+    int now; /* the region in use, -1 */
+    /* By place of its window: what is drawn. */
+    WorldStreamId shown[FAKE_PLACES];
+    bool seam[FAKE_PLACES]; /* an old edge stood here at the commit */
+    bool bare[FAKE_PLACES]; /* nothing stood here at the commit */
+    bool seams_off;         /* a GPU loss: no older version is left */
+    uint32_t want_map;
+    WorldStreamId want_id;
+    uint32_t held;
+    uint32_t seq;
+    uint32_t frame;
+    /* The part that is in the scratch. */
+    WorldStreamId baking;
+    /* Accounts. */
+    int makers;
+    int zones;
+    int buffers;
+    uint64_t buffer_bytes;
+    uint64_t buffer_bytes_max;
+    int commands[WORLD_STREAM_COMMAND_COUNT];
+    uint32_t largest[WORLD_STREAM_COMMAND_COUNT];
+    uint64_t hash;
+    int checks;
+    int failures;
+};
+
+static uint32_t
+fake_mix(uint64_t v)
+{
+    v ^= v >> 33;
+    v *= 0xff51afd7ed558ccdull;
+    v ^= v >> 33;
+    v *= 0xc4ceb9fe1a85ec53ull;
+    v ^= v >> 33;
+    return (uint32_t)v;
+}
+
+/* What is at a zone of a map. */
+static uint32_t
+fake_map_at(
+    uint32_t map,
+    int32_t x,
+    int32_t z)
+{
+    return fake_mix((uint64_t)map << 48 ^ (uint64_t)(uint32_t)x << 24 ^ (uint32_t)z);
+}
+
+static int
+fake_sides(
+    struct WorldStreamWindow const* w,
+    int32_t x,
+    int32_t z)
+{
+    return (x == w->base_x) | (x == w->base_x + w->side - 1) << 1 | (z == w->base_z) << 2 |
+           (z == w->base_z + w->side - 1) << 3;
+}
+
+static int
+fake_place(
+    struct WorldStreamWindow const* w,
+    int32_t x,
+    int32_t z)
+{
+    int32_t const dx = x - w->base_x;
+    int32_t const dz = z - w->base_z;
+    return dx < 0 || dz < 0 || dx >= w->side || dz >= w->side ? -1 : dx + dz * w->side;
+}
+
+static struct FakeZone*
+fake_zone(
+    struct FakeClient* c,
+    WorldStreamId id)
+{
+    return &c->zone[WorldStream_Slot(id)];
+}
+
+static struct FakeRegion*
+fake_region(
+    struct FakeClient* c,
+    WorldStreamId id)
+{
+    return &c->region[WorldStream_Slot(id) - (WorldStream_Slots(c->ws) - FAKE_REGIONS)];
+}
+
+static void
+fake_open(
+    struct FakeClient* c,
+    struct WorldStreamLimits limits)
+{
+    void* const memory = malloc(WorldStream_Bytes(&limits));
+    assert(memory);
+    memset(c, 0, sizeof(*c));
+    memset(memory, 0xa5, WorldStream_Bytes(&limits));
+    c->limits = limits;
+    c->now = -1;
+    c->ws = WorldStream_Init(memory, &limits);
+}
+
+static void
+fake_close(struct FakeClient* c)
+{
+    free(c->ws);
+    c->ws = NULL;
+}
+
+static void
+fake_want(
+    struct FakeClient* c,
+    struct WorldStreamWindow window,
+    uint32_t map)
+{
+    c->want_map = map;
+    c->want_id = WorldStream_Want(c->ws, window);
+}
+
+/* ---- commands --------------------------------------------------------------- */
+
+static void
+fake_buffer_free(
+    struct FakeClient* c,
+    struct FakeZone* zone)
+{
+    for( int i = 0; i < zone->buffers; i++ )
+        c->buffer_bytes -= zone->part[i].bytes;
+    c->buffers -= zone->buffers;
+    zone->buffers = 0;
+}
+
+static void
+fake_show(
+    struct FakeClient* c,
+    struct WorldStreamCommand const* cmd)
+{
+    struct WorldStreamWindow const* w = &c->region[c->now].window;
+
+    FAKE_CHECK(c, c->now >= 0, "shown in no window");
+    FAKE_CHECK(c, cmd->show_count > 0 && (int)cmd->amount == cmd->show_count, "each is asked for");
+    for( int i = 0; i < cmd->show_count; i++ )
+    {
+        struct FakeZone* zone = fake_zone(c, cmd->shows[i].zone);
+        int const place = fake_place(w, zone->x, zone->z);
+
+        FAKE_CHECK(c, zone->id == cmd->shows[i].zone, "it is there");
+        FAKE_CHECK(c, place >= 0, "in the window");
+        FAKE_CHECK(c, !zone->shown, "shown once");
+        FAKE_CHECK(c, zone->made && zone->landed == zone->units, "landed");
+        FAKE_CHECK(c, !c->limits.sends || zone->up == zone->parts, "up, all of it");
+        FAKE_CHECK(c, c->shown[place] == cmd->shows[i].instead_of, "in place of what is shown");
+        if( cmd->shows[i].instead_of )
+        {
+            struct FakeZone* old = fake_zone(c, cmd->shows[i].instead_of);
+            FAKE_CHECK(c, old->id == cmd->shows[i].instead_of && old->shown, "the old one is");
+            old->shown = false;
+            old->shown_until = c->frame;
+        }
+        zone->shown = true;
+        c->shown[place] = zone->id;
+    }
+    /* SEAMS: the old edges go together, and what is new beside them with them. */
+    if( !c->seams_off )
+    {
+        int stays = 0;
+        int gone = 0;
+        for( int p = 0; p < w->side * w->side; p++ )
+        {
+            struct FakeZone const* zone = c->shown[p] ? fake_zone(c, c->shown[p]) : NULL;
+            bool const old = zone && (zone->sides & ~fake_sides(w, zone->x, zone->z));
+            if( c->seam[p] && old )
+                stays++;
+            if( c->seam[p] && !old )
+                gone++;
+        }
+        FAKE_CHECK(c, stays == 0 || gone == 0, "%d old edges stay and %d are gone", stays, gone);
+        for( int p = 0; stays > 0 && p < w->side * w->side; p++ )
+            for( int b = 0; c->bare[p] && c->shown[p] && b < 9; b++ )
+            {
+                int const x = p % w->side + b % 3 - 1;
+                int const z = p / w->side + b / 3 - 1;
+                if( x >= 0 && z >= 0 && x < w->side && z < w->side )
+                    FAKE_CHECK(c, !c->seam[x + z * w->side], "a new zone beside an old edge");
+            }
+    }
+}
+
+static void
+fake_commit(
+    struct FakeClient* c,
+    struct WorldStreamCommand const* cmd)
+{
+    static WorldStreamId shown[FAKE_PLACES];
+    struct FakeRegion* next = fake_region(c, cmd->id);
+    int const side = next->window.side;
+
+    FAKE_CHECK(c, next->id == cmd->id && next->made, "the region is made");
+    FAKE_CHECK(c, next->landed == next->units, "and landed");
+    FAKE_CHECK(c, cmd->id == c->want_id, "it is the one wanted");
+    FAKE_CHECK(c, cmd->amount == 1, "one unit whatever the window");
+    memset(shown, 0, sizeof(shown));
+    for( int i = 0; c->now >= 0 && i < c->region[c->now].window.side * c->region[c->now].window.side;
+         i++ )
+    {
+        struct FakeZone* zone = c->shown[i] ? fake_zone(c, c->shown[i]) : NULL;
+        int const to = zone ? fake_place(&next->window, zone->x, zone->z) : -1;
+        if( zone && to < 0 )
+        {
+            zone->shown = false;
+            zone->shown_until = c->frame;
+        }
+        else if( zone )
+            shown[to] = zone->id;
+    }
+    memcpy(c->shown, shown, sizeof(shown));
+    c->seams_off = false;
+    for( int i = 0; i < side * side; i++ )
+    {
+        struct FakeZone const* zone = c->shown[i] ? fake_zone(c, c->shown[i]) : NULL;
+        c->seam[i] = zone && (zone->sides & ~fake_sides(&next->window, zone->x, zone->z));
+        c->bare[i] = !zone;
+    }
+    if( c->now >= 0 )
+        c->region[c->now].used = false;
+    next->used = true;
+    c->now = (int)(next - c->region);
+}
+
+static void
+fake_free(
+    struct FakeClient* c,
+    struct WorldStreamCommand const* cmd)
+{
+    struct FakeZone* zone = fake_zone(c, cmd->id);
+
+    FAKE_CHECK(c, zone->id == cmd->id && zone->made, "it is there");
+    FAKE_CHECK(c, !zone->shown, "no picture has it");
+    FAKE_CHECK(
+        c,
+        zone->shown_until == 0 || c->frame > zone->shown_until + c->limits.free_after_frames,
+        "nor the GPU: shown until %u, freed in %u", zone->shown_until, c->frame);
+    FAKE_CHECK(c, cmd->from == zone->freed, "from where it was left");
+    zone->freed += cmd->amount;
+    FAKE_CHECK(c, cmd->last == (zone->freed == (zone->units ? zone->units : 1)), "the last says so");
+    if( !cmd->last )
+        return;
+    fake_buffer_free(c, zone);
+    if( c->baking == zone->id )
+        c->baking = 0;
+    c->zones--;
+    memset(zone, 0, sizeof(*zone));
+}
+
+static void
+fake_send(
+    struct FakeClient* c,
+    struct WorldStreamCommand const* cmd)
+{
+    struct FakeZone* zone = fake_zone(c, cmd->id);
+
+    FAKE_CHECK(c, zone->id == cmd->id && zone->made, "it is there");
+    FAKE_CHECK(c, zone->landed == zone->units, "landed");
+    FAKE_CHECK(c, cmd->part == zone->sent && cmd->part < zone->parts, "the next part");
+    if( c->baking && c->baking != zone->id )
+    {
+        /* Let go in the middle, or still wanted? */
+        struct FakeZone const* other = fake_zone(c, c->baking);
+        FAKE_CHECK(c, other->id != c->baking ||
+                          WorldStream_Coming(c->ws, other->x, other->z) != other->id,
+            "one part at a time");
+    }
+    c->baking = zone->id;
+    if( cmd->type == WORLD_STREAM_BAKE )
+    {
+        FAKE_CHECK(c, cmd->from == zone->baked, "from where it was left");
+        zone->baked += cmd->amount;
+        FAKE_CHECK(c, cmd->last == (zone->baked == zone->part[cmd->part].vertices), "the last");
+        return;
+    }
+    if( c->limits.bakes )
+        FAKE_CHECK(c, zone->baked == zone->part[cmd->part].vertices, "baked");
+    if( cmd->type == WORLD_STREAM_BUFFER )
+    {
+        FAKE_CHECK(c, zone->buffers == zone->sent, "a buffer for a part");
+        zone->buffers++;
+        c->buffers++;
+        c->buffer_bytes += zone->part[cmd->part].bytes;
+        if( c->buffer_bytes > c->buffer_bytes_max )
+            c->buffer_bytes_max = c->buffer_bytes;
+        return;
+    }
+    FAKE_CHECK(c, zone->buffers == zone->sent + 1, "into its own buffer");
+    FAKE_CHECK(c, cmd->gpu_bytes == zone->part[cmd->part].bytes, "whole");
+    zone->sent++;
+    zone->baked = 0;
+    c->baking = 0;
+}
+
+static void
+fake_make(
+    struct FakeClient* c,
+    struct WorldStreamCommand const* cmd)
+{
+    struct FakeZone* zone = fake_zone(c, cmd->id);
+    struct FakeRegion const* region = fake_region(c, cmd->region);
+
+    FAKE_CHECK(c, !zone->id || (zone->made && zone->units == 0 && zone->parts == 0),
+        "the slot is free");
+    memset(zone, 0, sizeof(*zone));
+    FAKE_CHECK(c, region->id == cmd->region && region->made, "of a region that is made");
+    FAKE_CHECK(c, fake_place(&region->window, cmd->zone_x, cmd->zone_z) >= 0, "and in it");
+    zone->id = cmd->id;
+    zone->x = cmd->zone_x;
+    zone->z = cmd->zone_z;
+    zone->map = fake_map_at(region->map, zone->x, zone->z);
+    zone->sides = fake_sides(&region->window, zone->x, zone->z);
+    zone->region = cmd->region;
+    zone->begun = ++c->seq;
+    zone->making = true;
+    c->makers++;
+    c->zones++;
+    FAKE_CHECK(c, c->makers <= c->limits.making_max + 1, "%d makers", c->makers);
+}
+
+static void
+fake_perform(
+    struct FakeClient* c,
+    struct WorldStreamCommand const* cmd)
+{
+    struct FakeZone* zone;
+    struct FakeRegion* region;
+    uint32_t const most[WORLD_STREAM_COMMAND_COUNT] = {
+        [WORLD_STREAM_LAND] = WORLD_STREAM_LAND_UNITS,
+        [WORLD_STREAM_LAND_REGION] = WORLD_STREAM_REGION_UNITS,
+        [WORLD_STREAM_FREE_REGION] = WORLD_STREAM_REGION_UNITS,
+        [WORLD_STREAM_BAKE] = WORLD_STREAM_BAKE_VERTICES,
+        [WORLD_STREAM_FREE] = WORLD_STREAM_FREE_UNITS,
+        [WORLD_STREAM_PACKETS] = WORLD_STREAM_PACKETS_MOST,
+        [WORLD_STREAM_SEND] = WORLD_STREAM_PART_BYTES / 1024u + 64u,
+        [WORLD_STREAM_SHOW] = FAKE_PLACES,
+    };
+
+    c->commands[cmd->type]++;
+    if( cmd->amount > c->largest[cmd->type] )
+        c->largest[cmd->type] = cmd->amount;
+    FAKE_CHECK(c, cmd->amount > 0, "something");
+    FAKE_CHECK(c, cmd->amount <= (most[cmd->type] ? most[cmd->type] : 1), "a bounded unit: %s of %u",
+        WorldStream_CommandName(cmd->type), cmd->amount);
+    c->hash = (c->hash ^ (uint64_t)cmd->type << 56 ^ (uint64_t)cmd->id << 24 ^ cmd->amount ^
+               (uint64_t)cmd->from << 12) *
+              0x100000001b3ull;
+    switch( cmd->type )
+    {
+    case WORLD_STREAM_MAKE_REGION:
+        region = fake_region(c, cmd->id);
+        FAKE_CHECK(c, !region->id, "the slot is free");
+        FAKE_CHECK(c, cmd->id == c->want_id, "the one wanted");
+        memset(region, 0, sizeof(*region));
+        region->id = cmd->id;
+        region->window = cmd->window;
+        region->map = c->want_map;
+        region->making = true;
+        break;
+    case WORLD_STREAM_CANCEL_REGION:
+        region = fake_region(c, cmd->id);
+        FAKE_CHECK(c, region->id == cmd->id && region->making, "it is being made");
+        region->id = 0;
+        break;
+    case WORLD_STREAM_LAND_REGION:
+        region = fake_region(c, cmd->id);
+        FAKE_CHECK(c, region->id == cmd->id && region->made, "it is made");
+        FAKE_CHECK(c, cmd->from == region->landed, "from where it was left");
+        region->landed += cmd->amount;
+        FAKE_CHECK(c, cmd->last == (region->landed == region->units), "the last says so");
+        break;
+    case WORLD_STREAM_FREE_REGION:
+        region = fake_region(c, cmd->id);
+        FAKE_CHECK(c, region->id == cmd->id && region->made && !region->used, "nobody uses it");
+        for( int i = 0; i < FAKE_ZONES; i++ )
+            FAKE_CHECK(c, !c->zone[i].making || c->zone[i].region != cmd->id, "nor a maker");
+        FAKE_CHECK(c, cmd->from == region->freed, "from where it was left");
+        region->freed += cmd->amount;
+        if( cmd->last )
+            region->id = 0;
+        break;
+    case WORLD_STREAM_COMMIT:
+        fake_commit(c, cmd);
+        break;
+    case WORLD_STREAM_PACKETS:
+        FAKE_CHECK(c, cmd->amount <= c->held && c->now >= 0, "they are held");
+        c->held -= cmd->amount;
+        FAKE_CHECK(c, cmd->last == (c->held == 0), "the last says so");
+        break;
+    case WORLD_STREAM_MAKE:
+        fake_make(c, cmd);
+        break;
+    case WORLD_STREAM_CANCEL:
+        zone = fake_zone(c, cmd->id);
+        FAKE_CHECK(c, zone->id == cmd->id && zone->making, "it is being made");
+        c->makers--;
+        c->zones--;
+        memset(zone, 0, sizeof(*zone));
+        break;
+    case WORLD_STREAM_LAND:
+        zone = fake_zone(c, cmd->id);
+        FAKE_CHECK(c, zone->id == cmd->id && zone->made, "it is made");
+        FAKE_CHECK(c, cmd->from == zone->landed && cmd->total == zone->units, "where it was left");
+        FAKE_CHECK(c, c->now >= 0 && fake_place(&c->region[c->now].window, zone->x, zone->z) >= 0,
+            "into the world in use");
+        zone->landed += cmd->amount;
+        FAKE_CHECK(c, cmd->last == (zone->landed == zone->units), "the last says so");
+        break;
+    case WORLD_STREAM_BAKE:
+    case WORLD_STREAM_BUFFER:
+    case WORLD_STREAM_SEND:
+        fake_send(c, cmd);
+        break;
+    case WORLD_STREAM_SHOW:
+        fake_show(c, cmd);
+        break;
+    case WORLD_STREAM_FREE:
+        fake_free(c, cmd);
+        break;
+    case WORLD_STREAM_COMMAND_COUNT:
+        break;
+    }
+}
+
+/* ---- events ---------------------------------------------------------------- */
+
+static void
+fake_region_made(
+    struct FakeClient* c,
+    struct FakeRegion* region,
+    uint32_t units)
+{
+    static uint8_t same[FAKE_PLACES];
+    struct FakeRegion const* now = c->now < 0 ? NULL : &c->region[c->now];
+    struct WorldStreamWindow const* w = &region->window;
+
+    for( int i = 0; i < w->side * w->side; i++ )
+    {
+        int32_t const x = w->base_x + i % w->side;
+        int32_t const z = w->base_z + i / w->side;
+        same[i] = now && fake_place(&now->window, x, z) >= 0 &&
+                  fake_map_at(now->map, x, z) == fake_map_at(region->map, x, z);
+    }
+    region->making = false;
+    region->made = true;
+    region->units = units;
+    WorldStream_RegionMade(c->ws, region->id, units, same);
+    for( int i = 0; region->id == c->want_id && i < w->side * w->side; i++ )
+    {
+        WorldStreamId const id =
+            WorldStream_Carried(c->ws, w->base_x + i % w->side, w->base_z + i / w->side);
+        struct FakeZone const* zone = id ? fake_zone(c, id) : NULL;
+        FAKE_CHECK(c, !zone || zone->id != id || (same[i] && !zone->changed), "it may be carried");
+    }
+}
+
+static void
+fake_zone_made(
+    struct FakeClient* c,
+    struct FakeZone* zone,
+    uint32_t units)
+{
+    zone->making = false;
+    zone->made = true;
+    zone->units = units;
+    c->makers--;
+    if( units == 0 && zone->parts == 0 )
+    {
+        /* Nothing to free: it leaves without a word when it goes. Its slot
+         * reads as free as soon as the module has another in it. */
+        c->zones--;
+    }
+    WorldStream_ZoneMade(c->ws, zone->id, units, zone->part, zone->parts);
+}
+
+static void
+fake_zone_failed(
+    struct FakeClient* c,
+    struct FakeZone* zone,
+    int tries)
+{
+    WorldStreamId const id = zone->id;
+    c->makers--;
+    c->zones--;
+    zone->making = false;
+    if( tries < WORLD_STREAM_TRIES )
+        zone->id = 0;
+    else
+        zone->made = true; /* taken for an empty one */
+    WorldStream_ZoneFailed(c->ws, id);
+}
+
+static void
+fake_part_up(
+    struct FakeClient* c,
+    struct FakeZone* zone)
+{
+    WorldStream_PartUp(c->ws, zone->id, zone->up);
+    zone->up++;
+}
+
+static void
+fake_lost(struct FakeClient* c)
+{
+    WorldStream_GpuLost(c->ws);
+    c->baking = 0;
+    c->seams_off = true;
+    for( int i = 0; i < FAKE_PLACES; i++ )
+        c->shown[i] = 0;
+    for( int i = 0; i < FAKE_ZONES; i++ )
+    {
+        struct FakeZone* zone = &c->zone[i];
+        if( !zone->id )
+            continue;
+        fake_buffer_free(c, zone);
+        zone->sent = 0;
+        zone->up = 0;
+        zone->baked = 0;
+        /* No buffer is left for a frame to be behind with. */
+        zone->shown_until = 0;
+        zone->shown = false;
+    }
+}
+
+static void
+fake_changed(
+    struct FakeClient* c,
+    int32_t x,
+    int32_t z,
+    bool again)
+{
+    if( c->now >= 0 && fake_place(&c->region[c->now].window, x, z) >= 0 )
+    {
+        WorldStreamId const coming = WorldStream_Coming(c->ws, x, z);
+        WorldStreamId const id = coming ? coming : WorldStream_Shown(c->ws, x, z);
+        c->seq++;
+        if( again )
+            c->region[c->now].changed[fake_place(&c->region[c->now].window, x, z)] = c->seq;
+        if( id && fake_zone(c, id)->id == id )
+            fake_zone(c, id)->changed = true;
+    }
+    WorldStream_ZoneChanged(c->ws, x, z, again);
+}
+
+/* ---- what must hold --------------------------------------------------------- */
+
+/* The one decision agrees with the pictures the commands made. */
+static void
+fake_check_shown(struct FakeClient* c)
+{
+    struct WorldStreamWindow const* w = c->now < 0 ? NULL : &c->region[c->now].window;
+    for( int i = 0; w && i < w->side * w->side; i++ )
+    {
+        WorldStreamId const id =
+            WorldStream_Shown(c->ws, w->base_x + i % w->side, w->base_z + i / w->side);
+        FAKE_CHECK(c, id == c->shown[i], "place %d shows %u, not %u", i, id, c->shown[i]);
+        if( id )
+            FAKE_CHECK(c, !c->limits.sends || fake_zone(c, id)->up == fake_zone(c, id)->parts,
+                "only what is up is shown");
+    }
+}
+
+/* All has come: each place shows what a build of this window would give. */
+static void
+fake_check_whole(struct FakeClient* c)
+{
+    struct FakeRegion const* region = &c->region[c->now];
+    struct WorldStreamWindow const* w = &region->window;
+
+    FAKE_CHECK(c, c->now >= 0 && region->id == c->want_id, "the window wanted last");
+    for( int i = 0; i < w->side * w->side; i++ )
+    {
+        int32_t const x = w->base_x + i % w->side;
+        int32_t const z = w->base_z + i / w->side;
+        struct FakeZone const* zone = c->shown[i] ? fake_zone(c, c->shown[i]) : NULL;
+
+        FAKE_CHECK(c, zone && zone->shown, "place %d is shown", i);
+        if( !zone )
+            continue;
+        FAKE_CHECK(c, zone->x == x && zone->z == z, "the zone that belongs there");
+        FAKE_CHECK(c, zone->map == fake_map_at(region->map, x, z), "of this map");
+        FAKE_CHECK(c, !(zone->sides & ~fake_sides(w, x, z)), "that meets its neighbours");
+        FAKE_CHECK(c, zone->begun > region->changed[i], "made after it was changed");
+    }
+}
+
+static void
+fake_check_nothing_left(struct FakeClient* c)
+{
+    struct WorldStreamStats const stats = WorldStream_Stats(c->ws);
+    int regions = 0;
+    for( int i = 0; i < FAKE_REGIONS; i++ )
+        regions += c->region[i].id != 0;
+    FAKE_CHECK(c, WorldStream_Idle(c->ws), "idle");
+    FAKE_CHECK(c, c->makers == 0, "%d makers left", c->makers);
+    FAKE_CHECK(c, c->zones == 0, "%d zones left", c->zones);
+    FAKE_CHECK(c, c->buffers == 0 && c->buffer_bytes == 0, "%d buffers left", c->buffers);
+    FAKE_CHECK(c, regions == 0, "%d regions left", regions);
+    FAKE_CHECK(c, stats.held_bytes == 0, "%llu bytes held", (unsigned long long)stats.held_bytes);
+}
+
+#endif
