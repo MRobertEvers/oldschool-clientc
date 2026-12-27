@@ -38,6 +38,7 @@
  */
 
 #include "engine/world_builder/scenery_element.h"
+#include "app/app_frame_phases.h"
 #include "app/app_internal.h"
 #include "telemetry/telemetry.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
@@ -3829,6 +3830,13 @@ App_RunSliced(struct App* app)
     assert(app);
     if( App_FrameLocked(app) )
         return;
+    /* Reads the executor holds: the ledger's again, now the picture is out. */
+    if( Platform_IO_BudgetHeld(app->frame_runner.px) > 0 )
+    {
+        int steps = 0;
+        int moved = 0;
+        (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
+    }
     app_slice_background(app, 0);
     if( app->slice.rest_once )
         app_slice_graveyard(app);

@@ -252,18 +252,15 @@ struct PlatformX_IO
      * persisted file (empty: the cache has no derived directory). */
     struct ToriPlatform_MapKeys* map_keys;
     char map_keys_path[TORIRS_IOITEM_MAX_PATH * 4];
-    /* THE FRAME BUDGET (platform/platform_io_budget.h): the open window's
-     * budget (0: none), what BUDGETED answers have spent of it, who is asking
-     * (enum Platform_IO_Scope), and the reads held, oldest first, in a ring. */
-    uint64_t budget_us;
-    uint64_t budget_spent_us;
-    /* Held reads the window's budget answered: its first is always. */
-    int budget_window_served;
+    /* THE FRAME BUDGET (platform/platform_io_budget.h): the frame's ledger,
+     * the owner's (NULL: none, nothing is held), who is asking (enum
+     * Platform_IO_Scope), and the reads held, oldest first, in a ring. */
+    struct Ledger* ledger;
     /* When the last BUDGETED call of the window returned (0: none since the
-     * window or the scope changed): the walk from there to the next one is
-     * charged to the budget (budget_charge_walk). */
+     * window or the scope changed): the walk from there to the next one, for
+     * the counts (budget_note_walk). The ledger charges it by itself. */
     uint64_t budget_last_exit_us;
-    /* The budget's clock (PlatformX_IO_SetBudgetClock): the window's, by
+    /* The clock of the counts (PlatformX_IO_SetBudgetClock): the window's, by
      * default; a test's own counter. */
     uint64_t (*budget_clock)(void* ud);
     void* budget_clock_ud;
@@ -294,7 +291,7 @@ struct PlatformXIOHeld
 static void
 budget_service(struct PlatformX_IO* px);
 static void
-budget_charge_walk(struct PlatformX_IO* px);
+budget_note_walk(struct PlatformX_IO* px);
 static void
 budget_note_exit(struct PlatformX_IO* px);
 
@@ -3375,11 +3372,10 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
         PlatformXIO_Js5Pump(px, PlatformWindow_Ticks64());
     io_defer_service(px);
 #endif
-    budget_charge_walk(px);
+    budget_note_walk(px);
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
-    /* The worker thread's answers: between the walk's charge and the exit
-     * note, so the decompressions it did are not charged to the window as
-     * this thread's time (only the copy-in is spent here). */
+    /* The worker thread's answers: between the walk's note and the exit's, so
+     * the decompressions it did are not counted as this thread's time. */
     worker_decode_service(px);
 #endif
     budget_service(px);
@@ -3608,8 +3604,7 @@ budget_answer(
 
 /*
  * Answer the held reads from the oldest: all of them (`unbounded`), or while
- * the window's budget lasts -- always the first, so every window moves the
- * list. Returns how many it answered.
+ * the frame's ledger lets the next one start. Returns how many it answered.
  */
 static int
 budget_serve_held(
@@ -3617,27 +3612,22 @@ budget_serve_held(
     int unbounded)
 {
     uint64_t const t0 = budget_now(px);
-    uint64_t now = t0;
+    uint64_t now;
     int served = 0;
 
     while( px->held_count > 0 )
     {
         struct PlatformXIOHeld const held = px->held[px->held_head];
 
-        /* Past the budget, unless this window has answered nothing yet. */
-        if( !unbounded && px->budget_window_served > 0 && px->budget_spent_us + (now - t0) >= px->budget_us )
+        if( !unbounded && !Ledger_Ask(px->ledger, LEDGER_READ, 1, 0) )
             break;
         px->held_head = (px->held_head + 1) % px->held_cap;
         px->held_count--;
         budget_answer(px, &held, held.io);
         served++;
-        if( !unbounded )
-            px->budget_window_served++;
-        now = budget_now(px);
     }
-    if( !unbounded )
-        px->budget_spent_us += now - t0;
-    else
+    now = budget_now(px);
+    if( unbounded )
         px->budget_stats.flushed += (uint64_t)served;
     px->budget_stats.held_now = px->held_count;
     budget_note_call(px, served, now - t0);
@@ -3645,16 +3635,15 @@ budget_serve_held(
 }
 
 /* Entering a call: in the BUDGETED scope, the walk since the last BUDGETED
- * call of this window returned is charged to the window. */
+ * call of this window returned, counted. */
 static void
-budget_charge_walk(struct PlatformX_IO* px)
+budget_note_walk(struct PlatformX_IO* px)
 {
     uint64_t walk;
 
-    if( px->budget_scope != PLATFORM_IO_SCOPE_BUDGETED || px->budget_us == 0 || px->budget_last_exit_us == 0 )
+    if( px->budget_scope != PLATFORM_IO_SCOPE_BUDGETED || !px->ledger || px->budget_last_exit_us == 0 )
         return;
     walk = budget_now(px) - px->budget_last_exit_us;
-    px->budget_spent_us += walk;
     px->budget_stats.walk_us += walk;
     px->budget_last_exit_us = 0;
 }
@@ -3664,7 +3653,7 @@ static void
 budget_note_exit(struct PlatformX_IO* px)
 {
     px->budget_last_exit_us =
-        px->budget_scope == PLATFORM_IO_SCOPE_BUDGETED && px->budget_us > 0 ? budget_now(px) : 0;
+        px->budget_scope == PLATFORM_IO_SCOPE_BUDGETED && px->ledger ? budget_now(px) : 0;
 }
 
 /* What the held list gets from a Pump or the end of a Process in the
@@ -3675,7 +3664,7 @@ budget_service(struct PlatformX_IO* px)
     if( px->held_count == 0 )
         return;
     /* No budget: nothing is held any more, so what was is answered. */
-    if( px->budget_scope == PLATFORM_IO_SCOPE_FLUSH || px->budget_us == 0 )
+    if( px->budget_scope == PLATFORM_IO_SCOPE_FLUSH || !px->ledger )
         (void)budget_serve_held(px, 1);
     else if( px->budget_scope == PLATFORM_IO_SCOPE_BUDGETED )
         (void)budget_serve_held(px, 0);
@@ -3684,15 +3673,13 @@ budget_service(struct PlatformX_IO* px)
 void
 PlatformX_IO_BudgetWindow(
     struct PlatformX_IO* px,
-    uint64_t budget_us)
+    struct Ledger* ledger)
 {
     struct PlatformIOBudgetStats* s;
 
     assert(px);
     s = &px->budget_stats;
-    px->budget_us = budget_us;
-    px->budget_spent_us = 0;
-    px->budget_window_served = 0;
+    px->ledger = ledger;
     px->budget_last_exit_us = 0;
     px->budget_window++;
     s->windows++;
@@ -3783,14 +3770,14 @@ PlatformX_IO_Process(
     px->current_io = io;
 #endif
     /* BUDGETED with a budget: every disk cache read joins the held list's
-     * tail, and the list is answered from its head below while the window
-     * lasts, so the order reads are answered in is the order they were
+     * tail, and the list is answered from its head below while the ledger
+     * allows, so the order reads are answered in is the order they were
      * asked in. */
-    int const hold = px->budget_scope == PLATFORM_IO_SCOPE_BUDGETED && px->budget_us > 0;
+    int const hold = px->budget_scope == PLATFORM_IO_SCOPE_BUDGETED && px->ledger != NULL;
     uint64_t t0;
     int answered = 0;
 
-    budget_charge_walk(px);
+    budget_note_walk(px);
     t0 = budget_now(px);
     for( int i = 0; i < io->active_count; i++ )
     {
@@ -3869,7 +3856,7 @@ PlatformX_IO_Process(
 
     ToriRS_IOBatch_Reset(io);
     budget_note_call(px, answered, budget_now(px) - t0);
-    /* What was just held, and what was held before, while the window lasts
+    /* What was just held, and what was held before, while the ledger allows
      * (BUDGETED); everything (FLUSH, or no budget any more). */
     budget_service(px);
     budget_note_exit(px);

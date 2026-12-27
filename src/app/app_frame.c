@@ -975,53 +975,37 @@ app_pump_backstop(
 }
 
 /*
- * THE EXECUTOR'S FRAME BUDGET (platform/platform_io_budget.h): how much of a
- * frame the executor may spend answering cache reads for the parallel
- * queue's pumps -- the loads a REBUILD's gather fans out, which answered as
- * asked were one 10-40 ms executor call in the REBUILD's own frame
- * (logs/taskq/frame1_io/NOTES.md). A window opens at the top of every frame
- * (App_RunOnce) and of every pump between frames (App_PumpAsync from_frame
- * 0); the parallel pumps ask in the BUDGETED scope (app_pump_parallel), and
- * so do the main queue's drain's passes of it (app_step_parallel_budgeted),
- * after answering at once every held read its parked head waits on
- * (app_io_expedite_head); an owner finishing work in place asks in the FLUSH
- * scope (app_deferred_finish); every other pass of every queue is PLAIN.
+ * The ledger the executor asks before it answers a cache read for the parallel
+ * queue's pumps (platform/platform_io_budget.h) -- the loads a REBUILD's gather
+ * fans out. It is given at the top of every frame (App_RunOnce) and of every
+ * pump between frames (App_PumpAsync from_frame 0); the parallel pumps ask in
+ * the BUDGETED scope (app_pump_parallel), and so do the main queue's drain's
+ * passes of it (app_step_parallel_budgeted), after answering at once every held
+ * read its parked head waits on (app_io_expedite_head); an owner finishing work
+ * in place asks in the FLUSH scope (app_deferred_finish); every other pass of
+ * every queue is PLAIN. The browser's executor holds nothing and only counts
+ * (platform/platform_web_io.h).
  *
- * The budget is the executor's time a window, plus the walks between its
- * calls in one pump: on the desktop it bounds the reads and decompressions
- * Process and Pump do; the browser's executor holds nothing and only counts
- * (platform/platform_web_io.h). No budget (0)
- * before the gameframe (the boot and the title), in a frame-locked run
- * (what is answered when must not be the wall clock's choice) unless
- * TORIRS_IO_BUDGET_US names one, or with TORIRS_IO_BUDGET_US=0.
+ * None before the gameframe (the boot and the title), in a frame-locked run
+ * (what is answered when must not be the wall clock's choice), or with
+ * TORIRS_IO_BUDGET=0.
  */
-#define APP_IO_BUDGET_US_DEFAULT 3000u
-
-static uint64_t
-app_io_budget_us(struct App const* app)
+static struct Ledger*
+app_io_ledger(struct App* app)
 {
-    static long env = -2;
+    static int off = -1;
 
     assert(app);
-    if( env == -2 )
+    if( off < 0 )
     {
-        char const* value = getenv("TORIRS_IO_BUDGET_US");
-        env = value && value[0] ? strtol(value, NULL, 0) : -1;
-        if( env < -1 )
-            env = -1;
+        char const* value = getenv("TORIRS_IO_BUDGET");
+        off = value && value[0] == '0';
     }
     /* From the gameframe on (a login's interface build included): the boot
      * and the title stream their whole world through the main queue. */
-    if( RS_ClientPhase_Screen(&app->phase) != APP_SCREEN_GAME )
-        return 0;
-    /* Set explicitly, it holds in a frame-locked run too: a proof run that
-     * wants the budget exercised (what is answered when is then the wall
-     * clock's, so such a run is not one to compare byte for byte). */
-    if( env >= 0 )
-        return (uint64_t)env;
-    if( App_FrameLocked(app) )
-        return 0;
-    return (uint64_t)APP_IO_BUDGET_US_DEFAULT;
+    if( off || RS_ClientPhase_Screen(&app->phase) != APP_SCREEN_GAME || App_FrameLocked(app) )
+        return NULL;
+    return &app->ledger;
 }
 
 static int
@@ -1073,7 +1057,7 @@ app_io_window_open(struct App* app)
 {
     assert(app);
     assert(app->frame_runner.px);
-    Platform_IO_BudgetWindow(app->frame_runner.px, app_io_budget_us(app));
+    Platform_IO_BudgetWindow(app->frame_runner.px, app_io_ledger(app));
 }
 
 static void
@@ -1184,6 +1168,7 @@ app_step_parallel_budgeted(struct App* app)
         (void)Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_FLUSH);
     (void)TaskRunner_Step(&app->frame_runner);
     (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
+    Ledger_Done(&app->ledger);
 }
 
 /*
@@ -1239,6 +1224,7 @@ app_pump_parallel(
         (void)Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_FLUSH);
     stat = TaskRunner_PumpToStandstill(&app->frame_runner, APP_ASYNC_STEP_LIMIT, &steps);
     (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
+    Ledger_Done(&app->ledger);
     App_QueueSiteLeave(site);
     if( stat == TASK_RUNNER_PROGRESSED )
         app_pump_backstop("parallel", steps, booting);

@@ -231,12 +231,12 @@ PlatformX_IO_SetFrameSource(
 
 /* ---- the frame budget (platform/platform_io_budget.h) ---- */
 
-/** Open a window of `budget_us` of executor time for BUDGETED answers (0: no
- *  budget, nothing is held). The last window's counts are dropped. */
+/** The frame's ledger, asked before each BUDGETED answer from here on (NULL:
+ *  no budget, nothing is held). Starts the counts over. */
 void
 PlatformX_IO_BudgetWindow(
     struct PlatformX_IO* px,
-    uint64_t budget_us);
+    struct Ledger* ledger);
 
 /** Who is asking from here on (enum Platform_IO_Scope); returns the scope it
  *  replaces, for the caller to put back. */
@@ -251,7 +251,7 @@ PlatformX_IO_Expedite(
     struct PlatformX_IO* px,
     struct ToriRS_IOItem* item);
 
-/** The clock the budget reads, in microseconds (a test's; the window's by
+/** The clock the counts are in, microseconds (a test's; the window's by
  *  default). */
 void
 PlatformX_IO_SetBudgetClock(

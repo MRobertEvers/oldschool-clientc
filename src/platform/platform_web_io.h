@@ -139,7 +139,7 @@ PlatformWeb_IO_Pump(struct PlatformWeb_IO* px);
 /* ---- the frame budget (platform/platform_io_budget.h) ----
  *
  * The same calls as the desktop's, and the browser's executor keeps the
- * window and the scope, but it HOLDS NOTHING: its reads are answered after an
+ * scope, but it HOLDS NOTHING, so it asks the ledger for nothing: its reads are answered after an
  * await, and the game-thread work it does for them -- the decompressions in
  * the promise continuations and in Process's synchronous answers -- was
  * measured at <= 1.6 ms a window across a rebuild (logs/taskq/frame1_io/
@@ -148,7 +148,7 @@ PlatformWeb_IO_Pump(struct PlatformWeb_IO* px);
 void
 PlatformWeb_IO_BudgetWindow(
     struct PlatformWeb_IO* px,
-    double budget_us);
+    struct Ledger* ledger);
 
 int
 PlatformWeb_IO_BudgetScope(

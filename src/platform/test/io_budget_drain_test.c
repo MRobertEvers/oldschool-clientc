@@ -252,6 +252,19 @@ drain(
     return rounds;
 }
 
+/* A frame with room for `us` of sliced work. */
+static struct Ledger g_ledger;
+
+static void
+window(
+    struct PlatformX_IO* px,
+    uint32_t us)
+{
+    Ledger_Open(&g_ledger, test_clock(NULL), us * LEDGER_FLOOR_DIV);
+    Ledger_Drawn(&g_ledger, 0);
+    PlatformX_IO_BudgetWindow(px, &g_ledger);
+}
+
 int
 main(
     int argc,
@@ -278,6 +291,7 @@ main(
     }
     PlatformX_IO_InitDat1Disk(px, dat1);
     PlatformX_IO_SetBudgetClock(px, test_clock, NULL);
+    Ledger_Init(&g_ledger, test_clock, NULL);
     runner_init(&main_queue, px, 0, TASK_RUNNER_ROLE_NONE);
     runner_init(&parallel, px, 1, TASK_RUNNER_ROLE_NONE);
     runner_init(&deferred, px, 1, TASK_RUNNER_ROLE_NONE);
@@ -292,7 +306,7 @@ main(
 
     /* The REBUILD's frame: the gather fans out, the parallel pump answers
      * one window's worth. */
-    PlatformX_IO_BudgetWindow(px, 1000);
+    window(px, 1000);
     gather = calloc(1, sizeof(*gather));
     assert(gather);
     gather->task.vtable = &k_gather_vtable;
@@ -333,7 +347,7 @@ main(
     for( int w = 0; w < 100 && !g_gather_ended; w++ )
     {
         int const scope = PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
-        PlatformX_IO_BudgetWindow(px, 1000);
+        window(px, 1000);
         (void)TaskRunner_PumpToStandstill(&parallel, 1000, &steps);
         (void)PlatformX_IO_BudgetScope(px, scope);
         (void)TaskRunner_Step(&deferred);

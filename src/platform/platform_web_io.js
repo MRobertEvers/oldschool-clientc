@@ -120,7 +120,7 @@ mergeInto(LibraryManager.library, {
       /* The frame budget (platform/platform_io_budget.h): the open window,
        * the scope, the held list, and what the window decoded. */
       this.budget = {
-        us: 0, spentUs: 0, scope: 0, window: 0, held: [],
+        scope: 0, window: 0, held: [],
         stats: {
           windows: 0, heldTotal: 0, expedited: 0, flushed: 0, waitUsMax: 0, waitWindowsMax: 0,
           calls: 0, items: 0, us: 0, callUsMax: 0, callItemsMax: 0, plainItems: 0, plainUs: 0, walkUs: 0,
@@ -150,10 +150,8 @@ mergeInto(LibraryManager.library, {
 
     /* A new budget window (PlatformWeb_IO_BudgetWindow): the last one's
      * counts are dropped. */
-    budgetWindow: function (budgetUs) {
+    budgetWindow: function () {
       const b = this.budget;
-      b.us = budgetUs;
-      b.spentUs = 0;
       b.window++;
       b.stats.windows++;
       b.stats.calls = 0;
@@ -169,7 +167,6 @@ mergeInto(LibraryManager.library, {
     /* One decode on the game thread, `us` long: counted into the window. */
     budgetNote: function (us) {
       const s = this.budget.stats;
-      this.budget.spentUs += us;
       s.calls++;
       s.items++;
       s.us += us;
@@ -1796,8 +1793,8 @@ mergeInto(LibraryManager.library, {
    * thread in the window; what it holds is in TORIRS_WEB_IO.budget.
    */
   PlatformWeb_IO_BudgetWindow__deps: ['$TORIRS_WEB_IO'],
-  PlatformWeb_IO_BudgetWindow: function (px, budgetUs) {
-    TORIRS_WEB_IO.budgetWindow(budgetUs);
+  PlatformWeb_IO_BudgetWindow: function (px, ledger) {
+    TORIRS_WEB_IO.budgetWindow();
   },
 
   PlatformWeb_IO_BudgetScope__deps: ['$TORIRS_WEB_IO'],

@@ -6,14 +6,14 @@
  *
  *   platform_x_io_budget_test <dat1 cache dir>
  *
- * A BUDGETED Process answers only what one window pays for and holds the rest
- * pending, oldest first; every window answers at least one; the held reads
+ * A BUDGETED Process answers only what the frame's ledger has room for and holds
+ * the rest pending, oldest first; the held reads
  * are answered in the order they were asked, each within the starvation bound
  * (held behind k others: within k + 1 windows), however many new reads join
  * behind them; the walk between two calls of one pump is charged; a PLAIN
  * Process answers as asked with reads held; an expedite answers one held read
- * now, keeping the order of the rest; FLUSH answers everything; budget 0
- * holds nothing.
+ * now, keeping the order of the rest; FLUSH answers everything; without a
+ * ledger nothing is held.
  */
 
 #include "asyncio.h"
@@ -41,8 +41,9 @@ static int g_ok;
         }                                                                                          \
     } while( 0 )
 
-/* Every read of the clock is 100 us later: a read costs about that, and a
- * window of 1,000 us pays for a handful. */
+/* Every read of the clock is 100 us later, so holding a read costs that and
+ * answering one a few times it: a
+ * window of 6,000 us pays for a handful of the forty. */
 static uint64_t g_now = 1000;
 static uint64_t g_tick = 100;
 
@@ -55,6 +56,31 @@ test_clock(void* ud)
 }
 
 #define READS 40
+
+/* A frame with room for `us` of sliced work. */
+static struct Ledger g_ledger;
+
+static void
+timed_window(
+    struct PlatformX_IO* px,
+    uint32_t us)
+{
+    Ledger_SetCounted(&g_ledger, false);
+    Ledger_Open(&g_ledger, g_now, us * LEDGER_FLOOR_DIV);
+    Ledger_Drawn(&g_ledger, 0);
+    PlatformX_IO_BudgetWindow(px, &g_ledger);
+}
+
+/* A frame with room for one read. */
+static void
+one_read_window(struct PlatformX_IO* px)
+{
+    Ledger_SetCounted(&g_ledger, true);
+    g_ledger.kind[LEDGER_READ].counted_amount = 1;
+    Ledger_Open(&g_ledger, g_now, 16667);
+    Ledger_Drawn(&g_ledger, 0);
+    PlatformX_IO_BudgetWindow(px, &g_ledger);
+}
 
 static struct ToriRS_IOItem g_items[READS];
 /* The order reads were answered in: g_answered[n] is the index of the n-th. */
@@ -133,13 +159,13 @@ check_budgeted(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
 
     printf("budget: BUDGETED holds what a window cannot pay for\n");
     forget();
-    PlatformX_IO_BudgetWindow(px, 1000);
+    timed_window(px, 6000);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
     ask(px, io, 0, READS);
     first_window = answered_in(0, READS);
     note_answers(0, READS);
     CHECK(first_window >= 1, "the first window answered %d", first_window);
-    CHECK(first_window < READS / 2, "one window of 1,000 us answered %d of %d 100-us reads", first_window, READS);
+    CHECK(first_window < READS / 2, "one window of 6,000 us answered %d of %d 100-us reads", first_window, READS);
     CHECK(PlatformX_IO_BudgetHeld(px) == READS - first_window, "held %d", PlatformX_IO_BudgetHeld(px));
     for( int i = first_window; i < READS; i++ )
         CHECK(g_items[i].pending == 1, "read %d pending %d", i, g_items[i].pending);
@@ -152,7 +178,7 @@ check_budgeted(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     while( PlatformX_IO_BudgetHeld(px) > 0 && windows < 100 )
     {
         int const held_before = PlatformX_IO_BudgetHeld(px);
-        PlatformX_IO_BudgetWindow(px, 1000);
+        timed_window(px, 6000);
         PlatformX_IO_Pump(px);
         windows++;
         CHECK(PlatformX_IO_BudgetHeld(px) < held_before, "window %d answered nothing", windows);
@@ -167,23 +193,23 @@ check_budgeted(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_PLAIN);
 }
 
-/* Every window answers its first read, however small the budget. */
+/* A window with room for one read answers one, and the next one the next. */
 static void
 check_one_per_window(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
 {
-    printf("budget: every window answers at least one\n");
+    printf("budget: a window answers what it has room for\n");
     forget();
-    PlatformX_IO_BudgetWindow(px, 1);
+    one_read_window(px);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
     ask(px, io, 0, 4);
-    CHECK(answered_in(0, 4) == 1, "a 1-us window answered %d", answered_in(0, 4));
+    CHECK(answered_in(0, 4) == 1, "a one-read window answered %d", answered_in(0, 4));
     /* More passes inside the SAME window answer nothing more. */
     PlatformX_IO_Pump(px);
     PlatformX_IO_Pump(px);
     CHECK(answered_in(0, 4) == 1, "passes in a spent window answered %d", answered_in(0, 4));
     for( int w = 0; w < 3; w++ )
     {
-        PlatformX_IO_BudgetWindow(px, 1);
+        one_read_window(px);
         PlatformX_IO_Pump(px);
         CHECK(answered_in(0, 4) == 2 + w, "window %d: %d answered", w + 2, answered_in(0, 4));
     }
@@ -201,7 +227,7 @@ check_no_starvation(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     printf("budget: a steady stream of new reads does not starve the held ones\n");
     forget();
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
-    PlatformX_IO_BudgetWindow(px, 1);
+    one_read_window(px);
     ask(px, io, 0, 10);
     asked = 10;
     /* Each window answers one and two new ones join: the list grows, and the
@@ -209,7 +235,7 @@ check_no_starvation(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     while( g_items[9].pending && windows < 40 )
     {
         windows++;
-        PlatformX_IO_BudgetWindow(px, 1);
+        one_read_window(px);
         if( asked + 2 <= READS )
         {
             ask(px, io, asked, 2);
@@ -240,7 +266,7 @@ check_plain_and_expedite(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
 
     printf("budget: PLAIN answers as asked; an expedite jumps the list\n");
     forget();
-    PlatformX_IO_BudgetWindow(px, 1);
+    one_read_window(px);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
     ask(px, io, 0, 8);
     held = PlatformX_IO_BudgetHeld(px);
@@ -263,7 +289,7 @@ check_plain_and_expedite(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
         (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
         for( int k = 0; k < 6; k++ )
         {
-            PlatformX_IO_BudgetWindow(px, 1);
+            one_read_window(px);
             PlatformX_IO_Pump(px);
             CHECK(g_items[order[k]].pending == 0, "window %d did not answer read %d", k, order[k]);
             if( k + 1 < 6 )
@@ -281,13 +307,13 @@ check_walk_charged(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
 
     printf("budget: the walk between two calls is charged\n");
     forget();
-    PlatformX_IO_BudgetWindow(px, 2000);
+    timed_window(px, 2000);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
     PlatformX_IO_Pump(px);
     /* A 5 ms walk: the tasks whose reads landed, stepping. */
     g_now += 5000;
     ask(px, io, 0, 6);
-    CHECK(answered_in(0, 6) == 1, "after a 5 ms walk a 2 ms window answered %d (its first only)", answered_in(0, 6));
+    CHECK(answered_in(0, 6) == 0, "after a 5 ms walk a 2 ms window answered %d", answered_in(0, 6));
     PlatformX_IO_BudgetStats(px, &s);
     CHECK(s.walk_us >= 5000, "walk_us %llu", (unsigned long long)s.walk_us);
     /* A scope change ends the pump: what runs after it is not charged. */
@@ -297,17 +323,17 @@ check_walk_charged(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_PLAIN);
 }
 
-/* Budget 0 holds nothing, in any scope. */
+/* Without a ledger nothing is held, in any scope. */
 static void
 check_no_budget(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
 {
-    printf("budget: budget 0 holds nothing\n");
+    printf("budget: with no ledger nothing is held\n");
     forget();
-    PlatformX_IO_BudgetWindow(px, 0);
+    PlatformX_IO_BudgetWindow(px, NULL);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
     ask(px, io, 0, READS);
-    CHECK(answered_in(0, READS) == READS, "budget 0 answered %d of %d", answered_in(0, READS), READS);
-    CHECK(PlatformX_IO_BudgetHeld(px) == 0, "budget 0 held %d", PlatformX_IO_BudgetHeld(px));
+    CHECK(answered_in(0, READS) == READS, "with no ledger %d of %d answered", answered_in(0, READS), READS);
+    CHECK(PlatformX_IO_BudgetHeld(px) == 0, "with no ledger %d held", PlatformX_IO_BudgetHeld(px));
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_PLAIN);
 }
 
@@ -329,7 +355,7 @@ check_hold_filter(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     printf("budget: a read the owner's filter refuses is never held\n");
     forget();
     PlatformX_IO_SetHoldFilter(px, odd_may_not_wait, NULL);
-    PlatformX_IO_BudgetWindow(px, 1);
+    one_read_window(px);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
     ask(px, io, 0, 8); /* models 1..8: 1, 3, 5, 7 refused */
     for( int i = 0; i < 8; i += 2 )
@@ -361,6 +387,7 @@ main(
     }
     PlatformX_IO_InitDat1Disk(px, dat1);
     PlatformX_IO_SetBudgetClock(px, test_clock, NULL);
+    Ledger_Init(&g_ledger, test_clock, NULL);
     io = ToriRS_IOBatch_New();
 
     check_budgeted(px, io);
