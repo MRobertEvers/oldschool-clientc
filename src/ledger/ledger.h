@@ -46,7 +46,7 @@
  *
  * A frame that ran late does not have the rest of the next refresh to fill:
  * both Chrome and WebKit start it as soon as the page is free (measured,
- * docs/FRAME_PACING.md), so a late frame gives the floor like any other.
+ * main/main_slice.c), so a late frame gives the floor like any other.
  *
  * GPU BYTES are a second price: a rate a second, so a frame of a 144 Hz
  * display is given as many fewer as it is shorter.

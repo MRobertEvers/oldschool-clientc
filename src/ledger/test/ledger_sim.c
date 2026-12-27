@@ -18,7 +18,7 @@
  *
  * THE DISPLAY: a frame that ends late starts the next one at once, and that one
  * still makes its own refresh if it is done in time (measured in Chrome and
- * WebKit, docs/FRAME_PACING.md). "missed" counts refreshes that showed no new
+ * WebKit, main/main_slice.c). "missed" counts refreshes that showed no new
  * picture. A native device has no display to miss: "late" is time past the
  * 20 ms frame.
  */

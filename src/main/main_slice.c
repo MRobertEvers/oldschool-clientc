@@ -8,11 +8,13 @@
  *
  * THE BROWSER: in a message posted at the end of the animation frame, not in
  * the frame's callback. The browser composites when the callback returns, so
- * work done inside it holds the picture back by as long as it takes (12 ms of
- * it: the picture 12 ms later), while a posted message runs after the picture
- * has gone (measured in Chrome, docs/FRAME_PACING.md). A message that runs over
- * delays the next frame's start by as much and no more: neither Chrome nor
- * WebKit waits for another refresh.
+ * work done inside it holds the picture back by as long as it takes: Chrome
+ * 159 at 60 Hz showed a frame 1.5 ms after its refresh whatever a posted
+ * message did next, and 13.6 ms after it with 11.7 ms of work in the callback.
+ * A message that runs over delays the next frame's start by as much and no
+ * more. Neither Chrome (0.06 ms) nor WebKit 26 (0.12 ms) waits for another
+ * refresh to start a late frame, so there is no "rest of the next refresh" to
+ * fill, and a small overrun costs no picture.
  *
  * A FRAME-LOCKED RUN has no sliced step: its sliced work is counted and done
  * inside the frame (app_slice_early).
