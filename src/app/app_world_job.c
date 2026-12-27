@@ -78,6 +78,8 @@ PlatformWindow_ThreadCpuUs(void);
 #define APP_BACKGROUND_UNIT_LIMIT_US 4000u
 
 static void
+app_slice_report(struct App const* app);
+static void
 app_world_retired_free(void);
 
 /* Models freed a unit: one of 512 (~0.07 ms when it was measured) was 1.3 ms
@@ -3113,6 +3115,7 @@ app_world_job_commit(struct App* app)
         g_job_done_seen_us = 0;
         g_job_prepared_seen_us = 0;
     }
+    app_slice_report(app);
     if( WorldBuilder_TimingOn() )
         TORI_TELEM_LINE(REBUILD_TIMING, 
             "world_job: commit zone=%d,%d wall=%.1fms gather=%.1fms slices=%d slice_sum=%.1fms "
@@ -3871,6 +3874,33 @@ app_slice_init(struct App* app)
     for( int k = LEDGER_FIRST_LATE; k < LEDGER_KIND_COUNT; k++ )
         app->ledger.kind[k].late = true;
     app->ledger.clock_step_us = Ledger_MeasureClockStep(&app->ledger);
+    /* What a frame may send the GPU, as a rate: 16 MB of a 60 Hz frame. A
+     * phone's bus is shared with everything else it draws. */
+#if defined(TORIRS_PLATFORM_ANDROID) || defined(__ANDROID__)
+    app->ledger.gpu_bytes_per_ms = 480000;
+#else
+    app->ledger.gpu_bytes_per_ms = 960000;
+#endif
+}
+
+/* TORIRS_REBUILD_TIMING: what the ledger has learned by a commit, a kind's
+ * cost and the frames it has been waiting. */
+static void
+app_slice_report(struct App const* app)
+{
+    struct Ledger const* l = &app->ledger;
+    char line[512];
+    int n;
+
+    if( !WorldBuilder_TimingOn() )
+        return;
+    n = snprintf(line, sizeof(line), "period=%u reserve=%u own=%.0f squeezed=%u step=%u", l->period_us, l->reserve_us,
+        (double)l->own_us, l->squeezed_frames, l->clock_step_us);
+    for( int k = 0; k < LEDGER_KIND_COUNT && n < (int)sizeof(line); k++ )
+        if( l->kind[k].us_per_amount > 0.0f )
+            n += snprintf(line + n, sizeof(line) - (size_t)n, " %s=%.4g/%u", LedgerKindId_Name(k),
+                (double)l->kind[k].us_per_amount, (unsigned)l->kind[k].idle_frames);
+    TORI_TELEM_LINE(REBUILD_TIMING, "ledger: %s\n", line);
 }
 
 void

@@ -185,9 +185,8 @@
  *                      at most each). Called for the pieces of a zone in
  *                      order, once its last record is baked, over one frame
  *                      or several; the last ends at the scratch's
- *                      vertex_count, where a lane does what it does once a
- *                      zone (the error check; D3D9's copy of the scratch
- *                      triangles' draw configs). False when the GPU refused:
+ *                      vertex_count, where D3D9 copies the scratch
+ *                      triangles' draw configs beside it. False when the GPU refused:
  *                      the module keeps the baked scratch and sends it again
  *                      from its start on a later frame.
  *        zone_dropped  optional: zone `zone`'s records are about to go (a

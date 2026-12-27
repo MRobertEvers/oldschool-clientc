@@ -30,7 +30,12 @@
  * A REFUSAL IS THE KIND'S, not the frame's: the caller goes on to the next
  * kind, whose units may be smaller. A kind refused for LEDGER_STARVE_FRAMES
  * frames is the first to be asked in the next (Ledger_Starved), and if even
- * then its unit fits nowhere, one such unit a frame is let through.
+ * then its unit fits nowhere, one such unit a frame is let through, and its
+ * estimate falls quickly if it was wrong.
+ *
+ * AN AMOUNT IS WHAT THE COST FOLLOWS. A unit with a cost of its own besides (a
+ * call that waits for another process) says so in its amount, or the small
+ * ones teach a rate that keeps the large ones out.
  *
  * THE DEADLINE is when the next frame is due less a RESERVE for what the
  * browser, the driver and the timer take. ONE FLOOR: a frame that has nothing
@@ -145,6 +150,8 @@ struct Ledger
     /* The units running since clock_us. */
     int run_kind;
     uint32_t run_amount;
+    /* It was let through though it did not fit. */
+    bool run_forced;
     /* The deadline was the next frame's, not the floor's, and what ran ended
      * inside it: if the next frame is late, it was not our work. */
     bool kept;
@@ -234,6 +241,33 @@ ledger_cost(
     return us > 1e9f ? 1000000000u : (uint32_t)(us + 0.5f);
 }
 
+/* `us` of `amount` ran: what it teaches. */
+static inline void
+ledger_learn(
+    struct Ledger const* l,
+    struct LedgerKind* kind,
+    uint32_t us,
+    uint32_t amount)
+{
+    float const shortest = (float)(LEDGER_CLOCK_STEPS * l->clock_step_us);
+    float reading;
+
+    kind->sum_us += (float)us;
+    kind->sum_amount += (float)amount;
+    if( kind->sum_us < shortest && !l->run_forced )
+        return;
+    reading = (kind->sum_us > shortest ? kind->sum_us : shortest) / kind->sum_amount;
+    /* Let through against its estimate, and cheaper than that: the estimate
+     * is what keeps it out, so it falls by halves. It would have few other
+     * readings to fall by. */
+    if( l->run_forced && reading < kind->us_per_amount )
+        kind->us_per_amount = (kind->us_per_amount + reading) / 2.0f;
+    else if( kind->sum_us >= shortest )
+        kind->us_per_amount = ledger_learned(kind->us_per_amount, reading);
+    kind->sum_us = 0.0f;
+    kind->sum_amount = 0.0f;
+}
+
 /* Read the clock: what ran since the last read is charged to its kind. */
 static inline void
 ledger_settle(struct Ledger* l)
@@ -241,22 +275,14 @@ ledger_settle(struct Ledger* l)
     uint64_t const now = l->now_us(l->now_ud);
     if( l->run_amount > 0 )
     {
-        struct LedgerKind* kind = &l->kind[l->run_kind];
         uint32_t const us = now > l->clock_us ? (uint32_t)(now - l->clock_us) : 0u;
         l->frame.sliced_us += us;
         if( l->drawn && now > l->deadline_us )
             l->kept = false;
-        kind->sum_us += (float)us;
-        kind->sum_amount += (float)l->run_amount;
-        if( kind->sum_us >= (float)(LEDGER_CLOCK_STEPS * l->clock_step_us) )
-        {
-            kind->us_per_amount =
-                ledger_learned(kind->us_per_amount, kind->sum_us / kind->sum_amount);
-            kind->sum_us = 0.0f;
-            kind->sum_amount = 0.0f;
-        }
+        ledger_learn(l, &l->kind[l->run_kind], us, l->run_amount);
     }
     l->run_amount = 0;
+    l->run_forced = false;
     l->promised_us = 0;
     l->clock_us = now;
 }
@@ -440,7 +466,7 @@ ledger_ask(
     if( l->counted )
         return ledger_ask_counted(l, kind, amount, begun);
     cost = ledger_cost(kind, amount);
-    if( l->run_kind != k || l->promised_us + cost >= LEDGER_CLOCK_EVERY_US )
+    if( l->run_kind != k || l->run_forced || l->promised_us + cost >= LEDGER_CLOCK_EVERY_US )
         ledger_settle(l);
     if( (!l->drawn && kind->late) || (l->only != LEDGER_NO_KIND && (k != l->only || kind->ran)) ||
         /* A piece larger than a frame's bytes still goes, alone. */
@@ -458,6 +484,7 @@ ledger_ask(
             return false;
         }
         l->forced = true;
+        l->run_forced = true;
     }
     l->run_kind = k;
     l->run_amount += amount;

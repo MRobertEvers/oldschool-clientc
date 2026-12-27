@@ -20,8 +20,8 @@ enum LedgerKindId
     LEDGER_CONFIG,    /* a step of a config group's split: 1 */
     LEDGER_READ,      /* cache reads answered on this thread: 1 */
     /* The picture's own: the static world to the GPU. */
-    LEDGER_UPLOAD, /* bytes into a GPU buffer: KB */
-    LEDGER_BUFFER, /* a GPU buffer made: KB */
+    LEDGER_UPLOAD, /* a piece sent to the GPU: KB, and 64 for the call */
+    LEDGER_BUFFER, /* a GPU buffer made: 1 (a browser waits for its GPU process) */
     LEDGER_BAKE,   /* the static world baked: vertices */
     /* The next world. */
     LEDGER_SCAN,  /* map squares walked for what they name */

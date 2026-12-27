@@ -249,6 +249,24 @@ test_starved_is_first_then_forced(void)
     CHECK(waited == LEDGER_STARVE_FRAMES, "let through after %d frames", waited);
 }
 
+/* One reading far too high keeps a kind out; let through, it is back within a
+ * few of those. */
+static void
+test_a_wrong_estimate_is_forgotten(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    int frames = 0;
+
+    start(&l, &clock, 1);
+    for( int f = 0; f < 60; f++ )
+        frame(&l, &clock, 1000, LEDGER_UPLOAD, 256, 200);
+    l.kind[LEDGER_UPLOAD].us_per_amount = 400.0f; /* 100 ms a piece */
+    while( frame(&l, &clock, 1000, LEDGER_UPLOAD, 256, 200) < 10 && frames < 1000 )
+        frames++;
+    CHECK(frames < 60, "back in after %d frames", frames);
+}
+
 static void
 test_only(void)
 {
@@ -263,7 +281,8 @@ test_only(void)
     CHECK(Ledger_Ask(&l, LEDGER_PART, 1, 0), "the starved one runs");
     CHECK(!Ledger_Ask(&l, LEDGER_PART, 1, 0), "once");
     Ledger_Only(&l, LEDGER_NO_KIND);
-    CHECK(Ledger_Ask(&l, LEDGER_BAKE, 1, 0) && Ledger_Ask(&l, LEDGER_PART, 1, 0), "then all as ever");
+    CHECK(
+        Ledger_Ask(&l, LEDGER_BAKE, 1, 0) && Ledger_Ask(&l, LEDGER_PART, 1, 0), "then all as ever");
 }
 
 static void
@@ -434,6 +453,7 @@ main(void)
     test_the_floor_grows_while_squeezed();
     test_holding_gives_half_the_period();
     test_starved_is_first_then_forced();
+    test_a_wrong_estimate_is_forgotten();
     test_only();
     test_before_the_picture();
     test_gpu_bytes();

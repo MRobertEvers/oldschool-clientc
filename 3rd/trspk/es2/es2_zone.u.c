@@ -134,8 +134,9 @@ es2_bake_zone_record(
 }
 
 /* A piece of a zone's scratch into its buffer: vertex i at byte i * 16, a
- * glBufferSubData a scratch page (es2_buffer_sub_vbo). The error check is the
- * last piece's: in a browser it waits for the GPU process. The scratch kept every record inside one ES2_VBO_PAGE page, so
+ * glBufferSubData a scratch page (es2_buffer_sub_vbo). No error check: the
+ * buffer was made and checked, and in a browser a check waits for the GPU
+ * process to have done everything before it. The scratch kept every record inside one ES2_VBO_PAGE page, so
  * the buffer's pages are what a draw addresses with U16 indices. Nothing
  * without a context: the module asks again on a later frame. */
 static bool
@@ -152,7 +153,7 @@ es2_bake_zone_upload(
     assert(vbo->stride == sizeof(struct TRSPK_VertexGLES2V16));
     es2_bind_array_buffer(renderer, (GLuint)buffer);
     es2_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, 0u, first, end);
-    return end < vbo->vertex_count || es2_check_error("zone upload");
+    return true;
 }
 
 static void

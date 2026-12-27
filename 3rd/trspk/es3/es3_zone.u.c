@@ -167,8 +167,9 @@ es3_bake_zone_record(
 
 /* A piece of a zone's scratch into its buffer: a run a scratch page
  * (es3_buffer_sub_vbo). Nothing without a context: the module asks again on a
- * later frame. The error check waits for the GPU process in a browser, so it
- * is the last piece's. */
+ * later frame. No error check: the buffer was made and checked
+ * (es3_bake_buffer_create), and in a browser a check waits for the GPU process
+ * to have done everything before it. */
 static bool
 es3_bake_zone_upload(
     void* ctx,
@@ -182,7 +183,7 @@ es3_bake_zone_upload(
         return false;
     es3_bind_array_buffer(renderer, (GLuint)buffer);
     es3_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, first, end, 0u);
-    return end < vbo->vertex_count || es3_check_error("zone upload");
+    return true;
 }
 
 static void

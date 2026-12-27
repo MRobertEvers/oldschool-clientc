@@ -561,8 +561,7 @@ trspk_bake_zone_buffer(
 {
     struct TRSPK_ZoneTable* table = bake->zones;
     uint32_t const vertices = trspk_zone_class_vertices(table->scratch->vertex_count);
-    uint32_t const kb = (uint32_t)((uint64_t)vertices * bake->caps.vertex_bytes / 1024u) + 1u;
-    if( !trspk_zone_buffer_free(bake, vertices) && !Ledger_Ask(ledger, LEDGER_BUFFER, kb, 0u) )
+    if( !trspk_zone_buffer_free(bake, vertices) && !Ledger_Ask(ledger, LEDGER_BUFFER, 1u, 0u) )
         return TRSPK_BAKE_NOT_NOW;
     table->sending = trspk_zone_buffer_take(bake, vertices, &table->sending_vertices);
     table->sent_vertices = 0u;
@@ -587,7 +586,7 @@ trspk_bake_zone_send(
         uint32_t const end = vertices - first > piece ? first + piece : vertices;
         uint32_t const bytes = (end - first) * bake->caps.vertex_bytes;
         bool ok;
-        if( !Ledger_Ask(ledger, LEDGER_UPLOAD, bytes / 1024u + 1u, bytes) )
+        if( !Ledger_Ask(ledger, LEDGER_UPLOAD, bytes / 1024u + 64u, bytes) )
             return TRSPK_BAKE_NOT_NOW;
         TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_UP_ZONE, end == vertices ? 1u : 0u, bytes,
             ok = bake->backend.zone_upload(bake->backend.ctx, table->sending, vbo, first, end));
