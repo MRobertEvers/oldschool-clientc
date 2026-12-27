@@ -287,7 +287,12 @@ MainWeb_VisibilityChanged(
     (void)event_type;
     (void)user;
     assert(event);
-    if( !web_pump_armed || !event->hidden || host->pacing.paced_mode != EM_TIMING_RAF )
+    if( !web_pump_armed || !event->hidden )
+        return EM_FALSE;
+    /* A closing tab is hidden first, and this is the last call it is sure to
+     * make: a setting changed in the last half second is written now. */
+    App_SavePending(&host->app);
+    if( host->pacing.paced_mode != EM_TIMING_RAF )
         return EM_FALSE;
     host->pacing.paced_mode = EM_TIMING_SETTIMEOUT;
     host->pacing.paced_value = 50;

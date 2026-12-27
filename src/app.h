@@ -3942,6 +3942,13 @@ App_TaskDetachSave(
     struct App* app,
     struct ToriRS_Task* task);
 
+/** Queue every settings change that waits for its settle delay (the player's
+ *  and the plugins') as a save now, and start the writes: for a moment after
+ *  which there may be no other -- a browser tab being hidden or closed.
+ *  Between frames only (App_RunBackground's rule). */
+void
+App_SavePending(struct App* app);
+
 /** WHAT IS PARKED ON WHAT: one stderr line per task on any of the three
  *  queues that waits -- on its read, a trigger, a count or a cycle -- with
  *  its chain down to what it bottoms out in (ToriRS_TaskChainFormat).

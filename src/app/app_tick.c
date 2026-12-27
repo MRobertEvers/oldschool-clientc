@@ -221,6 +221,25 @@ app_tick_trace(void)
         s_main_queue_longest);
 }
 
+void
+App_SavePending(struct App* app)
+{
+    assert(app);
+    if( RS_Prefs_File(&app->prefs) &&
+        RS_SaveDebounce_Take(&app->prefs_save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
+        App_TaskDetachSave(app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
+    if( app->plugins && PluginBootConfig_PrefsPath(&app->plugin_boot) &&
+        RS_SaveDebounce_Take(&app->plugin_prefs_save, PluginHost_ConfigDirty(app->plugins)) )
+    {
+        PluginHost_ConfigClearDirty(app->plugins);
+        App_TaskDetachSave(
+            app, CreateTask_PluginSave(app->plugins, PluginBootConfig_PrefsPath(&app->plugin_boot)));
+    }
+    /* A slice that is already over: every ready task is stepped once, which is
+     * what hands these writes to the platform. */
+    App_RunBackground(app, 0);
+}
+
 /* One 20ms client tick: clock, widget timers, animation loads + advance. */
 int
 app_logic_tick(struct App* app)
