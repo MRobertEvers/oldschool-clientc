@@ -4,6 +4,7 @@
 #include "cs2vm2_str.h"
 
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stddef.h>
 
 /*
@@ -56,6 +57,10 @@ struct CS2VM2_StrPool
     int alloc_count;
     int block_count;
     int reset_count;
+
+    /* TORIRS_CS2_STRPOOL_DEBUG=1: one line per reset with what the finished
+     * script spent, to spot a script whose string churn is out of hand. */
+    bool report;
 };
 
 /* Prepare a pool whose memory is uninitialised (does not read the old state, so

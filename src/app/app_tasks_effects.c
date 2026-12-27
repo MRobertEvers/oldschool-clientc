@@ -255,7 +255,7 @@ app_curve_table_fill(
     assert(script);
     if( !app->curve_vm )
     {
-        app->curve_vm = CS2VM2_Acquire();
+        app->curve_vm = CS2VM2_Acquire(app->host.vms);
         assert(app->curve_vm);
         CS2VM2_BindHost(app->curve_vm, app, app_curve_host_exec);
     }

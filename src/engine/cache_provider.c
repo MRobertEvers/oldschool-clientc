@@ -4,6 +4,7 @@
 #include "modelfacts/modelfacts.h"
 #include "asyncio.h"
 
+#include "cs2vm2/cs2vm2_runtime.h"
 #include "cs2vm2/cs2vm2_script.h"
 #include "engine/torirs_db.h"
 #include "engine/torirs_worldmap_from_rscache.h"
@@ -3108,7 +3109,7 @@ cache_provider_script_slot_free(
 #endif
     /* Everything the prepared form owns: arrays, jit overlay, callee table
      * (and every remembered callee anywhere goes stale with it). */
-    CS2VM2_ScriptFree(slot->script);
+    CS2VM2_ScriptRetire(provider->clientscript_vms, slot->script);
     ToriMem_Free(ToriMem_Script(), slot->script);
     ToriMem_Free(ToriMem_Assets(), slot);
 }
@@ -3123,17 +3124,18 @@ cache_provider_script_slot_free(
 static void
 cache_provider_scripts_trim(struct CacheProvider* provider)
 {
-    static uint32_t s_stamp;
     struct TorirsLruNode* node;
     uint32_t stamp;
 
     if( provider->clientscript_bound == 0 ||
         provider->clientscript_lru.size <= provider->clientscript_bound )
         return;
-    stamp = ++s_stamp;
+    /* 0 is what a script no trim has marked carries. */
+    stamp = ++provider->clientscript_stamp;
     if( stamp == 0 )
-        stamp = ++s_stamp;
-    CS2VM2_ScriptsInUseMark(stamp);
+        stamp = ++provider->clientscript_stamp;
+    if( provider->clientscript_vms )
+        CS2VM2_ScriptsInUseMark(provider->clientscript_vms, stamp);
     node = provider->clientscript_lru.tail;
     while( node && provider->clientscript_lru.size > provider->clientscript_bound )
     {

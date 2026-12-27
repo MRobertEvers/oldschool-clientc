@@ -28,6 +28,10 @@ static int g_fail = 0;
         }                                                                                          \
     } while( 0 )
 
+/* The random numbers go on from one case to the next, each of which runs on a VM
+ * of its own. */
+static struct CS2VM2_Random g_random;
+
 /* Build and run: [PUSH_CONSTANT_INT arg0..argN-1, op, RETURN]; return stack top. */
 static int
 run_op(
@@ -37,6 +41,7 @@ run_op(
 {
     struct CS2VM2 vm;
     CS2VM2_Init(&vm);
+    vm.rt->random = g_random;
 
     struct CS2VM2_Script script;
     CS2VM2_ScriptInit(&script);
@@ -59,6 +64,7 @@ run_op(
     CS2VM2_ScriptPrepare(&script); /* what a loader does */
     CS2VM2_PushCallScript(t, &script);
     CS2VM2_RunScript(t);
+    g_random = vm.rt->random;
 
     int result = 0;
     CS2VM2_PopInt(t, &result);
@@ -99,6 +105,7 @@ run_op_path(
     int result;
 
     CS2VM2_Init(&vm);
+    vm.rt->random = g_random;
     CS2VM2_ScriptInit(&script);
     script.script_id = 9999;
     script.op_count = op_count;
@@ -117,10 +124,11 @@ run_op_path(
     CS2VM2_ScriptPrepare(&script); /* what a loader does */
     CS2VM2_PushCallScript(t, &script);
     if( traced )
-        CS2VM2_TraceCaptureBegin(records, 16);
+        CS2VM2_TraceCaptureBegin(vm.rt, records, 16);
     result = CS2VM2_RunScript(t);
+    g_random = vm.rt->random;
     if( traced )
-        (void)CS2VM2_TraceCaptureEnd();
+        (void)CS2VM2_TraceCaptureEnd(vm.rt);
 
     *out_depth = t->ints_stack_top;
     *out_top = t->ints_stack_top > 0 ? t->ints_stack[t->ints_stack_top - 1] : 0;
@@ -260,6 +268,7 @@ op1_with_sentinel(
     const int op_count = 4;
 
     CS2VM2_Init(&vm);
+    vm.rt->random = g_random;
     CS2VM2_ScriptInit(&script);
     script.script_id = 9998;
     script.op_count = op_count;
@@ -278,6 +287,7 @@ op1_with_sentinel(
     CS2VM2_ScriptPrepare(&script); /* what a loader does */
     CS2VM2_PushCallScript(t, &script);
     CS2VM2_RunScript(t);
+    g_random = vm.rt->random;
 
     *out_result = 0;
     *out_below = 0;

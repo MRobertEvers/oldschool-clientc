@@ -184,6 +184,9 @@ struct jt_setup
     int strs_prefill;  /* strings pushed before the frame ("s<i>") */
     int locals_count;  /* int locals set through CS2VM2_SetIntCurrentFrameLocal */
     int locals[16];
+    /* The run is traced into here, `capture_cap` instructions of it. */
+    struct CS2VM2_TraceRecord* capture;
+    int capture_cap;
 };
 
 #define JT_OBS_STRS 64
@@ -233,6 +236,8 @@ jt_run(
         setup = &none;
     memset(out, 0, sizeof(*out));
     CS2VM2_Init(&g_jt_vm);
+    if( setup->capture )
+        CS2VM2_TraceCaptureBegin(g_jt_vm.rt, setup->capture, setup->capture_cap);
     struct CS2VM2_Thread* t = CS2VM2_ThreadMain(&g_jt_vm);
     for( int i = 0; i < setup->ints_prefill; i++ )
         t->ints_stack[t->ints_stack_top++] = 1000 + i;

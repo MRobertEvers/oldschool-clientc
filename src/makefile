@@ -1137,7 +1137,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	input/torirs_touch.c input/torirs_gesture.c \
 	input/torirs_input_claims.c input/torirs_world_tap.c input/torirs_frame_modifiers.c \
 	$(BMP_DIR)/bmp.c \
-	cs2vm2/cs2vm2.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c cs2vm2/cs2vm2_trigger_args.c \
+	cs2vm2/cs2vm2.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c cs2vm2/cs2vm2_profiling.c cs2vm2/cs2vm2_trigger_args.c \
 	cs2vm2/cs2vm2_strpool.c \
 	cs1vm/cs1vm.c cs1vm/cs1vm_script.c \
 	game/rs_player_stats.c game/rs_cs1_host.c game/task_cs1_run.c \
@@ -4017,7 +4017,7 @@ test-cache-provider-invalidate: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
 		engine/torirs_npctype_from_rscache.c engine/torirs_worldmap_from_rscache.c \
 		engine/dat2/dat2_group_cache.c engine/torirs_db.c engine/torirs_component_hook.c \
-		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c \
+		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c cs2vm2/cs2vm2_profiling.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(OBJ_DIR)/hmap.o $(LDFLAGS)
 	./$(OBJ_DIR)/cache_provider_invalidate_test$(PLATFORM_EXE_SUFFIX)
@@ -4035,7 +4035,7 @@ test-cache-provider-obj-index: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_u
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
 		engine/torirs_npctype_from_rscache.c engine/torirs_worldmap_from_rscache.c \
 		engine/dat2/dat2_group_cache.c engine/torirs_db.c engine/torirs_component_hook.c \
-		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c \
+		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c cs2vm2/cs2vm2_profiling.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(OBJ_DIR)/hmap.o $(LDFLAGS)
 	./$(OBJ_DIR)/obj_index_memo_test$(PLATFORM_EXE_SUFFIX)
@@ -4079,7 +4079,7 @@ bench-cfgstore: $(OBJ_DIR) $(CFGSTORE_LIBS) $(OBJ_DIR)/hmap.o
 		engine/torirs_worldmap_from_rscache.c engine/torirs_objtype_from_rscache.c \
 		engine/torirs_enum_from_rscache.c engine/torirs_struct_from_rscache.c \
 		engine/torirs_paramtype_from_rscache.c engine/dat2/dat2_group_cache.c engine/torirs_db.c \
-		engine/torirs_component_hook.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c \
+		engine/torirs_component_hook.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c \
 		cs2vm2/cs2vm2_profiling.c $(CFGSTORE_LIBS) $(OBJ_DIR)/hmap.o $(LDFLAGS)
 	./$(OBJ_DIR)/cfgstore_bench$(PLATFORM_EXE_SUFFIX) $(CFGSTORE_CACHE) $(CFGSTORE_TRACE)
 
@@ -4261,7 +4261,7 @@ test-cs2-host-request-producers: $(OBJ_DIR) $(ASAN_DYLD_SHIM)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_host_request_producers_test $(TORIMEM_SRCS) \
 		cs2vm2/test/host_request_producers_test.c \
 		cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c cs2vm2/cs2_opcode_meta.c \
-		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
+		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
 	$(PLUGIN_TEST_ENV) ./$(OBJ_DIR)/cs2_host_request_producers_test
 
 .PHONY: test-cs2-array-fill
@@ -4269,7 +4269,7 @@ test-cs2-array-fill: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_array_fill_test $(TORIMEM_SRCS) \
 		cs2vm2/test/array_fill_test.c \
 		cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c cs2vm2/cs2_opcode_meta.c \
-		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
+		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_array_fill_test
 
 .PHONY: test-cs2-worldentity-limit
@@ -4305,7 +4305,7 @@ test-cs2-array-bounds: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_array_bounds_test $(TORIMEM_SRCS) \
 		cs2vm2/test/array_bounds_test.c \
 		cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c cs2vm2/cs2_opcode_meta.c \
-		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
+		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_array_bounds_test
 
 .PHONY: test-cs2-vm-pool
@@ -4313,8 +4313,20 @@ test-cs2-vm-pool: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_vm_pool_test $(TORIMEM_SRCS) \
 		cs2vm2/test/vm_pool_test.c \
 		cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c cs2vm2/cs2_opcode_meta.c \
-		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
+		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_vm_pool_test
+
+# Two clients on two threads, each on its own runtime (cs2vm2/cs2vm2_runtime.h):
+# what each answers beside the other is what it answers alone. The VM alone, no
+# host; `-tsan` runs it under ThreadSanitizer.
+CS2_VM_ALONE_SRCS := $(TORIMEM_SRCS) cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c cs2vm2/cs2_opcode_meta.c \
+	cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c \
+	cs2vm2/cs2vm2_profiling.c
+.PHONY: test-cs2-two-clients
+test-cs2-two-clients: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/cs2_two_clients_test \
+		cs2vm2/test/two_clients_test.c $(CS2_VM_ALONE_SRCS) $(LDFLAGS) -lpthread
+	./$(OBJ_DIR)/cs2_two_clients_test
 
 # The CS2 load-time jit, VM side (docs/archive/2026-11/CS2_JIT.md section 6): the VM alone,
 # as test-cs2-vm-pool links it, plus the script and jit sources. Every case
@@ -4322,7 +4334,7 @@ test-cs2-vm-pool: $(OBJ_DIR)
 # shows. test-cs2-jit runs the four; test-cs2-jit-blob is the one to run
 # under ENABLE_ASAN=1 too (it fuzzes the validator).
 CS2_JIT_TEST_SRCS = $(TORIMEM_SRCS) cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c \
-	cs2vm2/cs2_opcode_meta.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c
+	cs2vm2/cs2_opcode_meta.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c cs2vm2/cs2vm2_profiling.c
 # Not $(LDFLAGS): the VM needs no SDL, and an ASan binary that loads SDL2 on
 # macOS stops in SDL's library initializer behind a modal error dialog.
 CS2_JIT_TEST_LDFLAGS = $(filter -fsanitize=%,$(LDFLAGS)) -lm
@@ -6997,6 +7009,14 @@ test-taskworker-tsan: $(OBJ_DIR) $(TASKWORKER_TSAN_SHIM)
 		$(RSCACHE_UNITY_SRC) -I$(REPO_ROOT)/3rd/bzip -I$(REPO_ROOT)/3rd/miniz -I$(REPO_ROOT)/3rd/xteas -w \
 		$(filter-out $(OBJ_DIR)/rscache_unity.o,$(TASKWORKER_TEST_OBJS)) -lm -lpthread
 	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 ./$(OBJ_DIR)/taskworker_test_tsan ..
+
+# test-cs2-two-clients under ThreadSanitizer.
+.PHONY: test-cs2-two-clients-tsan
+test-cs2-two-clients-tsan: $(OBJ_DIR) $(TASKWORKER_TSAN_SHIM)
+	$(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG -O1 -g -fsanitize=thread \
+		-o $(OBJ_DIR)/cs2_two_clients_test_tsan cs2vm2/test/two_clients_test.c $(CS2_VM_ALONE_SRCS) -lm -lpthread
+	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 \
+		./$(OBJ_DIR)/cs2_two_clients_test_tsan
 
 # test-worker-io-exec as wasm under node (PLATFORM=web): the same C answers
 # through platform_web_worker_io.c/.js and their pool, the store a page reader

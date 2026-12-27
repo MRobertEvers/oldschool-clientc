@@ -1679,7 +1679,7 @@ void app_script_callback(void* user,struct CS2VM2_Thread* thread,char const* nam
 }
 
 /*
- * The script hooks (CS2VM2_SetScriptHook): ScriptPreFired / ScriptPostFired
+ * The script hooks (cs2vm2/cs2vm2_runtime.h): ScriptPreFired / ScriptPostFired
  * for the ids the plugins watch. Two views of the event's values, both "index
  * 0 is the last": the top of the VM's stacks (an invoked script's arguments
  * before its frame takes them, every POST's return values), or the entry
@@ -1793,8 +1793,10 @@ app_script_hook(
 static bool
 app_plugin_script_watch(void* user, int script_id, bool on)
 {
-    (void)user;
-    return CS2VM2_ScriptWatch(script_id, on);
+    struct App* app = (struct App*)user;
+
+    assert(app);
+    return CS2VM2_ScriptWatch(app->host.vms, script_id, on);
 }
 
 /*
@@ -2893,7 +2895,7 @@ app_plugin_script_run(
     if( ints > script->int_argument_count || strings > script->string_argument_count )
         return TORIRS_CONTRACT_INVALID_ARGUMENT;
 
-    vm = CS2VM2_Acquire();
+    vm = CS2VM2_Acquire(host->vms);
     assert(vm);
     CS2VM2_BindHost(vm, host, RS_CS2Host_Exec);
     thread = CS2VM2_ThreadMain(vm);
@@ -9302,6 +9304,14 @@ app_plugin_menu_build(struct App* app, struct UIMinimenu* menu, int hover_pass)
         UIMinimenu_SortPriorityActions(menu);
 }
 
+void
+app_plugin_script_hook_install(struct App* app)
+{
+    assert(app);
+    app->host.vms->script_hook = app_script_hook;
+    app->host.vms->script_hook_user = app;
+}
+
 struct ToriRS_PluginEngine
 app_plugin_engine(struct App* app)
 {
@@ -9369,9 +9379,6 @@ app_plugin_engine(struct App* app)
     engine.varp_values = app_plugin_varp_values;
     engine.script_run = app_plugin_script_run;
     engine.script_watch = app_plugin_script_watch;
-    /* One hook for every VM thread; it answers nothing until a plugin
-     * watches a script. Cleared by App_Free with the host. */
-    CS2VM2_SetScriptHook(app_script_hook, app);
     engine.inv_slot = app_plugin_inv_slot;
     engine.inv_size = app_plugin_inv_size;
     engine.container_slot = app_plugin_container_slot;

@@ -1,6 +1,7 @@
 #ifndef RS_CS2_HOST_H
 #define RS_CS2_HOST_H
 
+#include "cs2vm2/cs2vm2_random.h"
 #include "cs2vm2/cs2vm2_host.h"
 #include "game/cs2_text_template.h"
 #include "game/rs_clan.h"
@@ -733,6 +734,15 @@ struct RS_CS2HostTables
 
 struct RS_CS2Host
 {
+    /** What this client's VMs run on: its identity, its random numbers, its
+     *  watched scripts (cs2vm2/cs2vm2_runtime.h). The host's own. */
+    struct CS2VM2_Runtime* vms;
+    /** A checkpoint's: where the random numbers were. */
+    struct CS2VM2_Random checkpoint_random;
+    /** Scripts that lost string arguments to RS_CS2_CALL_STRS_MAX, each said
+     *  once (game/cs2_call.c). */
+    int said_lost_strings[16];
+    int said_lost_strings_count;
     /** The scripts raised and not yet run (game/cs2_call.h). */
     struct RS_CS2Records raised;
     /** What the scripts ask of everyone outside the interface, in the order

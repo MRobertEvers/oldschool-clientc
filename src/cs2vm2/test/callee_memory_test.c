@@ -4,8 +4,8 @@
  *
  *   - the first gosub at a pc asks the host; the next push the same callee
  *     without asking;
- *   - freeing ANY script makes every remembered callee stale, so a freed
- *     callee is never pushed: the host's new answer is;
+ *   - freeing a remembered script makes every remembered callee stale, so a
+ *     freed callee is never pushed: the host's new answer is;
  *   - preparing the caller again (a test that changed an opcode) forgets.
  *
  *   make -C src test-cs2-callee
@@ -69,9 +69,9 @@ assemble(int script_id, int int_args, struct Ins const* ins, int n)
 }
 
 static void
-destroy(struct CS2VM2_Script* script)
+destroy(struct CS2VM2_Runtime* rt, struct CS2VM2_Script* script)
 {
-    CS2VM2_ScriptFree(script);
+    CS2VM2_ScriptRetire(rt, script);
     ToriMem_Free(ToriMem_Script(), script);
 }
 
@@ -143,7 +143,7 @@ main(void)
     g_asks = 0;
     CHECK(run(&vm, caller) == 15, "first run: the callee's answer");
     CHECK(g_asks == 1, "the gosub asked the host once");
-    CHECK(CS2VM2_CalleeRemembered(caller, 2) == added, "and the callee it pushed is remembered");
+    CHECK(CS2VM2_CalleeRemembered(vm.rt, caller, 2) == added, "and the callee it pushed is remembered");
 
     /* Remembered: no ask. */
     g_asks = 0;
@@ -151,20 +151,15 @@ main(void)
     CHECK(run(&vm, caller) == 15, "third run: same answer");
     CHECK(g_asks == 0, "a remembered callee is pushed without asking the host");
 
-    /* Any script freed: every table is stale. */
-    {
-        struct CS2VM2_Script* other = assemble(400, 0, add_ins, 1);
-        destroy(other);
-    }
-    CHECK(CS2VM2_CalleeRemembered(caller, 2) == NULL, "freeing any script: remembered callees read stale");
-    g_asks = 0;
-    CHECK(run(&vm, caller) == 15, "after a free: same answer");
-    CHECK(g_asks == 1, "after a free: the gosub asks once again");
+    /* A script nobody remembers is freed: nothing is forgotten. */
+    destroy(vm.rt, assemble(400, 0, add_ins, 1));
+    CHECK(CS2VM2_CalleeRemembered(vm.rt, caller, 2) == added, "freeing a script nobody remembers forgets nothing");
 
     /* The callee itself freed and its id reloaded as another script: the
      * freed one is never pushed. */
     struct CS2VM2_Script* multiplied = assemble(300, 2, mul_ins, 3);
-    destroy(added);
+    destroy(vm.rt, added);
+    CHECK(CS2VM2_CalleeRemembered(vm.rt, caller, 2) == NULL, "freeing a remembered one: every table reads stale");
     g_callee = multiplied;
     g_asks = 0;
     CHECK(run(&vm, caller) == 56, "callee freed and reloaded: the new script runs");
@@ -174,13 +169,13 @@ main(void)
 
     /* Preparing the caller again forgets. */
     CS2VM2_ScriptPrepare(caller);
-    CHECK(CS2VM2_CalleeRemembered(caller, 2) == NULL, "prepared again: forgotten");
+    CHECK(CS2VM2_CalleeRemembered(vm.rt, caller, 2) == NULL, "prepared again: forgotten");
     g_asks = 0;
     CHECK(run(&vm, caller) == 56 && g_asks == 1, "prepared again: asks once");
 
     CS2VM2_Free(&vm);
-    destroy(caller);
-    destroy(multiplied);
+    destroy(NULL, caller);
+    destroy(NULL, multiplied);
 
     if( g_fail )
         printf("callee memory: %d FAILED\n", g_fail);

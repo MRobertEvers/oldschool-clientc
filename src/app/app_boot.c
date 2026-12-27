@@ -938,7 +938,7 @@ Task_AppBoot_Run(
      * so RS_Prefs_CaptureFromHost writes nothing back). A manifest or command
      * line mode below still wins.
      */
-    if( !RS_BootState_ConfigReady(&app->boot) && CS2VM2_OnMobile() )
+    if( !RS_BootState_ConfigReady(&app->boot) && app->host.vms->on_mobile )
         app->host.default_window_mode = CS2VM_WINDOW_MODE_RESIZABLE;
     /*
      * And a phone's default frame cap, seeded only when nothing has chosen.
@@ -950,7 +950,7 @@ Task_AppBoot_Run(
      * RS_Prefs_CaptureFromHost all see one value.
      * @see RS_CS2_MOBILE_DEFAULT_FPS_CAP.
      */
-    if( !RS_BootState_ConfigReady(&app->boot) && CS2VM2_OnMobile() &&
+    if( !RS_BootState_ConfigReady(&app->boot) && app->host.vms->on_mobile &&
         RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_FPS_CAP) <= 0 )
     {
         RS_CS2Host_SetOption(
@@ -1456,7 +1456,7 @@ app_open_tree(
     memset(&app->open_stats, 0, sizeof(app->open_stats));
 
     if( ToriTelemetry_DebugEnv("TORIRS_CS2_TRACE") )
-        g_cs2_trace_mode = 2;
+        app->host.vms->trace_mode = 2;
 
     /* Display Fixed/Classic/Modern remount: drop the live gameframe before the
      * new root bakes. Without this, InterfaceOpen would add 548/164 beside the

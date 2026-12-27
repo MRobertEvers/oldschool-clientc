@@ -26,97 +26,15 @@
 
 #define CS2VM2_DEBUG_OPS 0
 
-int g_cs2_trace_mode = 0;
-
-/* See CS2VM2_SetClientIdentity. 10 / not-mobile is what this client always
- * answered before the value was configurable. */
-static int g_cs2_clienttype = 10;
-static int g_cs2_on_mobile = 0;
-
-void
-CS2VM2_SetClientIdentity(
-    int clienttype,
-    int on_mobile)
-{
-    g_cs2_clienttype = clienttype;
-    g_cs2_on_mobile = on_mobile ? 1 : 0;
-}
-
-int
-CS2VM2_ClientType(void)
-{
-    return g_cs2_clienttype;
-}
-
-int
-CS2VM2_OnMobile(void)
-{
-    return g_cs2_on_mobile;
-}
-
-/* See CS2VM2_SetScriptHook. `g_cs2_watch_count` is the one load every hook
- * point pays; the per-id counts are only read when it is non-zero. */
-static CS2VM2_ScriptHook_Fn g_cs2_script_hook;
-static void* g_cs2_script_hook_user;
-static int g_cs2_watch_count;
-/* Per-id watch counts: made by the first watch, freed when the last one goes
- * (a process with no plugin watching a script carries none of it). NULL
- * exactly when g_cs2_watch_count is 0. */
-static uint8_t* g_cs2_watch;
-
-void
-CS2VM2_SetScriptHook(
-    CS2VM2_ScriptHook_Fn fn,
-    void* user)
-{
-    g_cs2_script_hook = fn;
-    g_cs2_script_hook_user = user;
-}
-
-bool
-CS2VM2_ScriptWatch(
-    int script_id,
-    bool on)
-{
-    if( script_id < 0 || script_id >= CS2VM2_SCRIPT_WATCH_MAX )
-        return false;
-    if( on )
-    {
-        if( !g_cs2_watch )
-        {
-            g_cs2_watch = ToriMem_Calloc(ToriMem_Script(), CS2VM2_SCRIPT_WATCH_MAX, sizeof(*g_cs2_watch));
-            assert(g_cs2_watch);
-        }
-        assert(g_cs2_watch[script_id] < UINT8_MAX);
-        if( g_cs2_watch[script_id]++ == 0 )
-            g_cs2_watch_count++;
-        return true;
-    }
-    if( !g_cs2_watch || g_cs2_watch[script_id] == 0 )
-        return true;
-    if( --g_cs2_watch[script_id] == 0 )
-        g_cs2_watch_count--;
-    if( g_cs2_watch_count == 0 )
-    {
-        ToriMem_Free(ToriMem_Script(), g_cs2_watch);
-        g_cs2_watch = NULL;
-    }
-    return true;
-}
-
-int
-CS2VM2_ScriptWatchCount(void)
-{
-    return g_cs2_watch_count;
-}
-
 static inline bool
-cs2vm2_script_watched(struct CS2VM2_Script const* script)
+cs2vm2_script_watched(
+    struct CS2VM2_Runtime const* rt,
+    struct CS2VM2_Script const* script)
 {
-    if( g_cs2_watch_count == 0 || !g_cs2_script_hook )
+    if( rt->watch_count == 0 || !rt->script_hook )
         return false;
     return script->script_id >= 0 && script->script_id < CS2VM2_SCRIPT_WATCH_MAX &&
-           g_cs2_watch[script->script_id] != 0;
+           rt->watch[script->script_id] != 0;
 }
 
 /* PRE for the frame on top of `vm`. The bases are taken AFTER the hook: an
@@ -129,8 +47,8 @@ cs2vm2_script_pre(
 {
     struct CS2VM2_Frame* frame = CS2VM_FRAME(vm);
     frame->hooked = 1;
-    g_cs2_script_hook(
-        g_cs2_script_hook_user,
+    vm->rt->script_hook(
+        vm->rt->script_hook_user,
         vm,
         frame->script->script_id,
         CS2VM2_SCRIPT_HOOK_PRE,
@@ -138,7 +56,6 @@ cs2vm2_script_pre(
         frame->script->int_argument_count,
         frame->script->string_argument_count);
 }
-char g_cs2_trace_extra[512];
 
 /* A hook signature's long-argument type: '\u00cf' in the client's Cp1252. */
 #define CS2VM2_SIGNATURE_LONG 0xCF
@@ -154,10 +71,7 @@ char g_cs2_trace_extra[512];
  * (script 2621 sorting the standard spellbook, ~70) without re-mallocing, and
  * costs the same 1.51 MB that a single thread used to reserve unconditionally.
  */
-#define CS2VM2_FRAME_POOL_MAX CS2VM_MAX_FRAMES
-
-static struct CS2VM2_Frame* g_frame_pool[CS2VM2_FRAME_POOL_MAX];
-static int g_frame_pool_count;
+_Static_assert(CS2VM2_FRAME_POOL_MAX == CS2VM_MAX_FRAMES, "one full stack's worth");
 
 /*
  * The length a locals buffer grows to in order to cover `need` slots.
@@ -420,12 +334,10 @@ cs2vm2_frame_clear(struct CS2VM2_Frame* frame)
  * prefix of a garbage pointer.
  */
 static struct CS2VM2_Frame*
-cs2vm2_frame_acquire(void)
+cs2vm2_frame_acquire(struct CS2VM2_Runtime* rt)
 {
-    if( g_frame_pool_count > 0 )
-    {
-        return g_frame_pool[--g_frame_pool_count];
-    }
+    if( rt->frame_pool_count > 0 )
+        return rt->frame_pool[--rt->frame_pool_count];
 
     struct CS2VM2_Frame* frame =
         (struct CS2VM2_Frame*)ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*frame));
@@ -446,11 +358,13 @@ cs2vm2_frame_destroy(struct CS2VM2_Frame* frame)
 }
 
 static void
-cs2vm2_frame_release(struct CS2VM2_Frame* frame)
+cs2vm2_frame_release(
+    struct CS2VM2_Runtime* rt,
+    struct CS2VM2_Frame* frame)
 {
     assert(frame);
-    if( g_frame_pool_count < CS2VM2_FRAME_POOL_MAX )
-        g_frame_pool[g_frame_pool_count++] = frame;
+    if( rt->frame_pool_count < CS2VM2_FRAME_POOL_MAX )
+        rt->frame_pool[rt->frame_pool_count++] = frame;
     else
         cs2vm2_frame_destroy(frame);
 }
@@ -470,7 +384,7 @@ cs2vm2_thread_frame_grow(
     assert(depth < CS2VM_MAX_FRAMES);
 
     while( thread->frames_live <= depth )
-        thread->frames[thread->frames_live++] = cs2vm2_frame_acquire();
+        thread->frames[thread->frames_live++] = cs2vm2_frame_acquire(thread->rt);
     return thread->frames[depth];
 }
 
@@ -480,29 +394,8 @@ cs2vm2_thread_frames_release(struct CS2VM2_Thread* thread)
 {
     assert(thread);
     for( int i = 0; i < thread->frames_live; i++ )
-        cs2vm2_frame_release(thread->frames[i]);
+        cs2vm2_frame_release(thread->rt, thread->frames[i]);
     thread->frames_live = 0;
-}
-
-static void
-CS2VM2_ClearTraceExtra(void)
-{
-    g_cs2_trace_extra[0] = '\0';
-}
-
-void
-CS2VM2_SetTraceExtra(
-    char const* fmt,
-    ...)
-{
-    assert(fmt);
-    if( !g_cs2_trace_mode )
-        return;
-
-    va_list ap;
-    va_start(ap, fmt);
-    vsnprintf(g_cs2_trace_extra, sizeof(g_cs2_trace_extra), fmt, ap);
-    va_end(ap);
 }
 
 /* The only call to the host. It answers now: with a value, with nothing to
@@ -682,39 +575,15 @@ CS2VM2_IsTargetingOpcode(int opcode)
     }
 }
 
-static struct CS2VM2_TraceRecord* g_cs2_trace_capture = NULL;
-static int g_cs2_trace_capacity = 0;
-static int g_cs2_trace_count = 0;
-
-void
-CS2VM2_TraceCaptureBegin(
-    struct CS2VM2_TraceRecord* out,
-    int capacity)
-{
-    g_cs2_trace_capture = out;
-    g_cs2_trace_capacity = out ? capacity : 0;
-    g_cs2_trace_count = 0;
-}
-
-int
-CS2VM2_TraceCaptureEnd(void)
-{
-    int count = g_cs2_trace_count;
-    g_cs2_trace_capture = NULL;
-    g_cs2_trace_capacity = 0;
-    g_cs2_trace_count = 0;
-    return count;
-}
-
 /* True when either trace consumer is armed. Kept as a macro so the interpreter
  * loop can test it without a call — see the call site in
  * `cs2vm2_run_script_body`. Deliberately looser than the tests inside
  * `CS2VM2_TraceOpcode`: this only has to be conservative, and the function
  * re-checks each consumer properly. */
-#define CS2VM2_TRACE_ARMED() (g_cs2_trace_capture != NULL || g_cs2_trace_mode != 0)
+#define CS2VM2_TRACE_ARMED(rt) ((rt)->trace_capture != NULL || (rt)->trace_mode != 0)
 
 /* Never call this directly from the interpreter loop; go through
- * CS2VM2_TRACE_ARMED() so an untraced run pays nothing. */
+ * CS2VM2_TRACE_ARMED so an untraced run pays nothing. */
 static void
 CS2VM2_TraceOpcode(
     struct CS2VM2_Thread* vm,
@@ -724,9 +593,11 @@ CS2VM2_TraceOpcode(
     int operand,
     int result)
 {
-    if( g_cs2_trace_capture && g_cs2_trace_count < g_cs2_trace_capacity )
+    struct CS2VM2_Runtime* const rt = vm->rt;
+
+    if( rt->trace_capture && rt->trace_count < rt->trace_capacity )
     {
-        struct CS2VM2_TraceRecord* record = &g_cs2_trace_capture[g_cs2_trace_count++];
+        struct CS2VM2_TraceRecord* record = &rt->trace_capture[rt->trace_count++];
         record->script_id = frame->script ? frame->script->script_id : -1;
         record->pc = op_pc;
         record->opcode = opcode;
@@ -736,7 +607,7 @@ CS2VM2_TraceOpcode(
         record->top_int = vm->ints_stack_top > 0 ? vm->ints_stack[vm->ints_stack_top - 1] : 0;
     }
 
-    if( !g_cs2_trace_mode )
+    if( !rt->trace_mode )
         return;
     /* TORIRS_CS2_TRACE_SCRIPT=<id>: trace ONE script. A whole-VM trace costs
      * enough wall clock that a headless run's scripted commands land before
@@ -753,7 +624,7 @@ CS2VM2_TraceOpcode(
             return;
     }
 #if !CS2VM2_DEBUG_OPS
-    if( g_cs2_trace_mode == 1 && !CS2VM2_IsTargetingOpcode(opcode) && result == CS2VM_EXECNO_OK )
+    if( rt->trace_mode == 1 && !CS2VM2_IsTargetingOpcode(opcode) && result == CS2VM_EXECNO_OK )
         return;
 #endif
 
@@ -769,10 +640,8 @@ CS2VM2_TraceOpcode(
         vm->strs_stack_top,
         (unsigned)vm->active_component_id,
         (unsigned)vm->dot_component_id);
-    if( g_cs2_trace_extra[0] != '\0' )
-        TORIRS_LOG(" %s", g_cs2_trace_extra);
     /* TEMP DEBUG: top-of-stack values for parity diffing (mode 2 only). */
-    if( g_cs2_trace_mode == 2 )
+    if( rt->trace_mode == 2 )
     {
         if( vm->ints_stack_top > 0 )
             TORIRS_LOG(" itop=%d", vm->ints_stack[vm->ints_stack_top - 1]);
@@ -785,7 +654,6 @@ CS2VM2_TraceOpcode(
     if( result != CS2VM_EXECNO_OK )
         TORIRS_ERR(" result=error");
     TORIRS_LOG("\n");
-    CS2VM2_ClearTraceExtra();
 }
 
 void
@@ -1939,7 +1807,7 @@ CS2VM2_Op_GosubWithParams(
     /* The callee this gosub pushed before, if no script has been freed since
      * (cs2vm2_callee.h): pushed here, without a trip to the host. The
      * instruction is at pc - 1 (the loop moved the pc past it). */
-    struct CS2VM2_Script* const known = CS2VM2_CalleeRemembered(caller->script, caller->pc - 1);
+    struct CS2VM2_Script* const known = CS2VM2_CalleeRemembered(vm->rt, caller->script, caller->pc - 1);
     int result;
     if( known )
         result = CS2VM2_PushCallScript(vm, known);
@@ -1956,7 +1824,7 @@ CS2VM2_Op_GosubWithParams(
         /* A host that answered by pushing the callee: that is the answer
          * for this instruction from now on. */
         if( result == CS2VM_EXECNO_OK && vm->frame_sp == caller_sp + 1 )
-            CS2VM2_CalleeRemember(caller->script, caller->pc - 1, CS2VM_FRAME(vm)->script);
+            CS2VM2_CalleeRemember(vm->rt, caller->script, caller->pc - 1, CS2VM_FRAME(vm)->script);
     }
     if( result != CS2VM_EXECNO_OK )
         return result;
@@ -1968,7 +1836,7 @@ CS2VM2_Op_GosubWithParams(
 
     /* ScriptPreFired for an invoked script sees its arguments where the
      * caller pushed them, so it fires before they move into the locals. */
-    bool const hooked = cs2vm2_script_watched(callee->script);
+    bool const hooked = cs2vm2_script_watched(vm->rt, callee->script);
     if( hooked )
         cs2vm2_script_pre(vm, 1);
 
@@ -7690,7 +7558,7 @@ CS2VM2_Op_OnMobile(
     assert(frame);
     (void)operand;
 
-    return CS2VM2_PushInt(vm, g_cs2_on_mobile);
+    return CS2VM2_PushInt(vm, vm->rt->on_mobile);
 }
 
 /* Rev 634 opcode 6910: push Class24.anInt359 (signed 24-bit login / packet-54
@@ -7921,7 +7789,7 @@ CS2VM2_Op_ClientType(
     assert(frame);
     (void)operand;
 
-    return CS2VM2_PushInt(vm, g_cs2_clienttype);
+    return CS2VM2_PushInt(vm, vm->rt->client_type);
 }
 
 int
@@ -9065,38 +8933,6 @@ cs2vm2_base_type_is_string(
     return 1;
 }
 
-/* java.util.Random, exactly: array_randomise must shuffle the way the client
- * does for the same seeds, since a script may rely on the order being stable. */
-struct cs2vm2_java_random
-{
-    uint64_t seed;
-};
-
-static int32_t
-cs2vm2_java_random_next(
-    struct cs2vm2_java_random* rng,
-    int bits)
-{
-    rng->seed = (rng->seed * 0x5DEECE66DULL + 0xBULL) & ((1ULL << 48) - 1);
-    return (int32_t)(int64_t)(rng->seed >> (48 - bits));
-}
-
-static int32_t
-cs2vm2_java_random_next_int(
-    struct cs2vm2_java_random* rng,
-    int32_t bound)
-{
-    if( (bound & -bound) == bound )
-        return (int32_t)(((int64_t)bound * (int64_t)cs2vm2_java_random_next(rng, 31)) >> 31);
-    int32_t bits, value;
-    do
-    {
-        bits = cs2vm2_java_random_next(rng, 31);
-        value = bits % bound;
-    } while( bits - value + (bound - 1) < 0 );
-    return value;
-}
-
 /*
  * Opcode 8001 — ARRAY_RANDOMISE(intarray, seed1, seed2).
  * class696.method14888: `new Random((long)seed1 << 32 | seed2)` (both seeds 0
@@ -9119,14 +8955,16 @@ CS2VM2_Op_ArrayRandomise(struct CS2VM2_Thread* vm)
         return CS2VM_EXECNO_OK;
     if( seed1 == 0 && seed2 == 0 )
     {
-        seed1 = rand();
-        seed2 = rand();
+        seed1 = CS2VM2_RandomNext(&vm->rt->random, 32);
+        seed2 = CS2VM2_RandomNext(&vm->rt->random, 32);
     }
     int64_t const seed = ((int64_t)seed1 << 32) | (int64_t)seed2;
-    struct cs2vm2_java_random rng = { ((uint64_t)seed ^ 0x5DEECE66DULL) & ((1ULL << 48) - 1) };
+    struct CS2VM2_Random rng;
+
+    CS2VM2_RandomSeed(&rng, seed);
     for( int i = array->size - 1; i > 0; i-- )
     {
-        int const j = cs2vm2_java_random_next_int(&rng, i + 1);
+        int const j = CS2VM2_RandomNextInt(&rng, i + 1);
         if( i != j )
             cs2vm2_array_swap_cells(array, i, j);
     }
@@ -9699,7 +9537,7 @@ CS2VM2_Op_Random(
     if( max <= 0 )
         return CS2VM2_PushInt(vm, 0);
 
-    return CS2VM2_PushInt(vm, (int)(rand() % (unsigned)max));
+    return CS2VM2_PushInt(vm, CS2VM2_RandomNextInt(&vm->rt->random, max));
 }
 
 int
@@ -9717,10 +9555,13 @@ CS2VM2_Op_RandomInc(
     if( CS2VM2_PopInt(vm, &max) != CS2VM_EXECNO_OK )
         return CS2VM_EXECNO_ERROR;
 
+    /* One more than the largest int is no bound at all: any int above -1. */
     if( max < 0 )
         return CS2VM2_PushInt(vm, 0);
+    if( max == INT32_MAX )
+        return CS2VM2_PushInt(vm, CS2VM2_RandomNext(&vm->rt->random, 31));
 
-    return CS2VM2_PushInt(vm, (int)(rand() % ((unsigned)(max + 1))));
+    return CS2VM2_PushInt(vm, CS2VM2_RandomNextInt(&vm->rt->random, max + 1));
 }
 
 int
@@ -12453,7 +12294,7 @@ CS2VM2_Op_Return(
     (void)vm;
     assert(vm);
     assert(frame);
-    if( !frame->hooked || !g_cs2_script_hook )
+    if( !frame->hooked || !vm->rt->script_hook )
         return CS2VM2_PopFrame(vm);
     /* ScriptPostFired: the frame is gone, what it returned is on top. */
     {
@@ -12462,8 +12303,8 @@ CS2VM2_Op_Return(
         int const ints = vm->ints_stack_top - frame->hook_int_base;
         int const strings = vm->strs_stack_top - frame->hook_str_base;
         int const result = CS2VM2_PopFrame(vm);
-        g_cs2_script_hook(
-            g_cs2_script_hook_user,
+        vm->rt->script_hook(
+            vm->rt->script_hook_user,
             vm,
             script_id,
             CS2VM2_SCRIPT_HOOK_POST,
@@ -16397,10 +16238,11 @@ cs2vm2_run_script_body(struct CS2VM2_Thread* vm)
 
     /* ScriptPreFired for a top-level script: its arguments are in its locals
      * and its first opcode has not run. */
-    if( g_cs2_watch_count != 0 && vm->frame_sp == 1 )
+    struct CS2VM2_Runtime const* const rt = vm->rt;
+    if( rt->watch_count != 0 && vm->frame_sp == 1 )
     {
         struct CS2VM2_Frame* entry = CS2VM_FRAME(vm);
-        if( entry->pc == 0 && !entry->hooked && cs2vm2_script_watched(entry->script) )
+        if( entry->pc == 0 && !entry->hooked && cs2vm2_script_watched(rt, entry->script) )
         {
             cs2vm2_script_pre(vm, 0);
             entry->hook_int_base = vm->ints_stack_top;
@@ -16414,7 +16256,7 @@ cs2vm2_run_script_body(struct CS2VM2_Thread* vm)
      * observed run gives every instruction to its handler, where the trace
      * and the profile see it. Read again after each handler, the only thing
      * that could have changed it. */
-    int observed = CS2VM2_ProfObserved() || CS2VM2_TRACE_ARMED();
+    int observed = CS2VM2_ProfObserved() || CS2VM2_TRACE_ARMED(rt);
 
     /*
      * ONE LOOP. Every instruction of the run is dispatched here, on its
@@ -16559,7 +16401,7 @@ frame_moved:
          * before rebuilding it. */
 
         result = CS2VM2_RUN_GENERAL_OP(vm, frame, opcode, operand, str_operand_str);
-        observed = CS2VM2_ProfObserved() || CS2VM2_TRACE_ARMED();
+        observed = CS2VM2_ProfObserved() || CS2VM2_TRACE_ARMED(rt);
 
         /*
          * Gated inline: this was the only unconditional call left in the
@@ -16580,7 +16422,7 @@ frame_moved:
          * `CS2VM2_DebugPrintOpCode` above needs no such gate — its body is
          * entirely `#if CS2VM2_DEBUG_OPS`, so it compiles to nothing here.
          */
-        if( CS2VM2_TRACE_ARMED() )
+        if( CS2VM2_TRACE_ARMED(rt) )
             CS2VM2_TraceOpcode(vm, frame, op_pc, opcode, operand, result);
 
         if( result != CS2VM_EXECNO_OK )
@@ -17421,6 +17263,7 @@ cs2vm2_thread_init_common(
     struct CS2VM2* vm)
 {
     thread->vm = vm;
+    thread->rt = vm->rt;
 
     thread->frames_live = 0;
 
@@ -17475,21 +17318,29 @@ cs2vm2_thread_init(
     cs2vm2_thread_init_common(thread, vm);
 }
 
-void
-CS2VM2_Init(struct CS2VM2* vm)
+static void
+cs2vm2_init_cold(
+    struct CS2VM2* vm,
+    struct CS2VM2_Runtime* rt)
 {
-    assert(vm);
     vm->thread_count = CS2VM2_MAX_THREADS;
     vm->host_exec = NULL;
     vm->user = NULL;
+    vm->rt = rt;
+    vm->owns_rt = false;
     vm->live_prev = NULL;
     vm->live_next = NULL;
     vm->live = false;
     for( int i = 0; i < CS2VM2_MAX_THREADS; i++ )
         cs2vm2_thread_init(&vm->threads[i], vm);
-    /* A build without CS2VM2_PROFILING says once that TORIRS_CS2_PROFILE has
-     * nothing to report. */
-    CS2VM2_ProfNotice();
+}
+
+void
+CS2VM2_Init(struct CS2VM2* vm)
+{
+    assert(vm);
+    cs2vm2_init_cold(vm, CS2VM2_RuntimeNew());
+    vm->owns_rt = true;
 }
 
 /*
@@ -17502,7 +17353,7 @@ CS2VM2_Init(struct CS2VM2* vm)
  * while the table this skips is the whole 128.
  *
  * Only CS2VM2_Acquire may use this, and only on a pool hit; a fresh malloc'd
- * block has an indeterminate array table and must go through CS2VM2_Init.
+ * block has an indeterminate array table and must go through cs2vm2_init_cold.
  */
 static void
 cs2vm2_init_warm(struct CS2VM2* vm)
@@ -17567,76 +17418,98 @@ void
 CS2VM2_Free(struct CS2VM2* vm)
 {
     cs2vm2_cleanup(vm, false);
+    if( vm->owns_rt )
+        CS2VM2_RuntimeFree(vm->rt);
+    vm->owns_rt = false;
+    vm->rt = NULL;
 }
 
 /* --- VM block pool ------------------------------------------------------- */
-/* Scripts nest (a script awaits a load and another starts), so this is a small
- * free list rather than a singleton. The cap bounds what the pool retains when
- * a burst of nesting unwinds; past it, blocks go back to the allocator. */
-#define CS2VM2_POOL_MAX 16
 
-static struct CS2VM2* g_vm_pool[CS2VM2_POOL_MAX];
-static int g_vm_pool_count;
+static void
+cs2vm2_live_link(struct CS2VM2* vm)
+{
+    assert(!vm->live);
+    vm->live_prev = NULL;
+    vm->live_next = vm->rt->live;
+    if( vm->live_next )
+        vm->live_next->live_prev = vm;
+    vm->rt->live = vm;
+    vm->live = true;
+}
+
+static void
+cs2vm2_live_unlink(struct CS2VM2* vm)
+{
+    assert(vm->live);
+    if( vm->live_prev )
+        vm->live_prev->live_next = vm->live_next;
+    else
+        vm->rt->live = vm->live_next;
+    if( vm->live_next )
+        vm->live_next->live_prev = vm->live_prev;
+    vm->live_prev = NULL;
+    vm->live_next = NULL;
+    vm->live = false;
+}
 
 struct CS2VM2*
-CS2VM2_Acquire(void)
+CS2VM2_Acquire(struct CS2VM2_Runtime* rt)
 {
     struct CS2VM2* vm;
-    bool warm;
 
-    if( g_vm_pool_count > 0 )
+    assert(rt);
+    if( rt->vm_pool_count > 0 )
     {
-        vm = g_vm_pool[--g_vm_pool_count];
-        warm = true;
+        vm = rt->vm_pool[--rt->vm_pool_count];
+        cs2vm2_init_warm(vm);
     }
     else
     {
         vm = (struct CS2VM2*)ToriMem_Alloc(ToriMem_Script(), sizeof(*vm));
-        warm = false;
+        assert(vm);
+        cs2vm2_init_cold(vm, rt);
     }
-    assert(vm);
-    if( warm )
-        cs2vm2_init_warm(vm);
-    else
-        CS2VM2_Init(vm);
     /* On the live list until Release: a script cache asks it what is on a
      * call stack before it evicts (CS2VM2_ScriptsInUseMark). */
-    CS2VM2_LiveLink(vm);
+    cs2vm2_live_link(vm);
     return vm;
 }
 
 void
 CS2VM2_Release(struct CS2VM2* vm)
 {
+    struct CS2VM2_Runtime* rt;
+    bool pooled;
+
     if( !vm )
         return;
-
-    bool const pooled = g_vm_pool_count < CS2VM2_POOL_MAX;
-
-    CS2VM2_LiveUnlink(vm);
-
+    rt = vm->rt;
+    /* Past the cap -- a burst of nesting unwinding -- blocks go back. */
+    pooled = rt->vm_pool_count < CS2VM2_POOL_MAX;
+    cs2vm2_live_unlink(vm);
     cs2vm2_cleanup(vm, pooled);
-
     if( pooled )
-        g_vm_pool[g_vm_pool_count++] = vm;
+        rt->vm_pool[rt->vm_pool_count++] = vm;
     else
         ToriMem_Free(ToriMem_Script(), vm);
 }
 
 void
-CS2VM2_PoolDrain(void)
+CS2VM2_PoolDrain(struct CS2VM2_Runtime* rt)
 {
-    while( g_vm_pool_count > 0 )
+    assert(rt);
+    while( rt->vm_pool_count > 0 )
     {
-        struct CS2VM2* vm = g_vm_pool[--g_vm_pool_count];
+        struct CS2VM2* vm = rt->vm_pool[--rt->vm_pool_count];
         /* Release parks warm blocks with one regular string allocation. */
         CS2VM2_Free(vm);
         ToriMem_Free(ToriMem_Script(), vm);
     }
     /* Parked VMs hold no frames (Release empties them), so the free list is all
      * that is left to give back. */
-    while( g_frame_pool_count > 0 )
-        cs2vm2_frame_destroy(g_frame_pool[--g_frame_pool_count]);
+    while( rt->frame_pool_count > 0 )
+        cs2vm2_frame_destroy(rt->frame_pool[--rt->frame_pool_count]);
 }
 
 void

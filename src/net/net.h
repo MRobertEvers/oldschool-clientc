@@ -143,7 +143,7 @@ struct ToriRS_Network
      *  header's clientType / platformType (rsprot LoginClientType /
      *  LoginPlatformType: 7 = enhanced android, 10 = enhanced linux;
      *  platform 2 = android, 0 = default). The app sets them from the same
-     *  resolved identity the cache scripts are told (CS2VM2_SetClientIdentity),
+     *  resolved identity the cache scripts are told (CS2VM2_Runtime),
      *  so the server and the scripts agree on which gameframe this is. */
     int client_type;
     /** The low-memory mode, as the login block states it ([lowmem]

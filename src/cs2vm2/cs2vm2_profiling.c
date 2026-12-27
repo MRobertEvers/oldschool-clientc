@@ -285,10 +285,6 @@ CS2VM2_ProfEntryEnd(struct CS2VM2_ProfEntry* entry)
 void
 CS2VM2_ProfNotice(void)
 {
-    static int said = 0;
-    if( said )
-        return;
-    said = 1;
     if( TORI_TELEM_ON(CS2_PROFILE) )
         TORIRS_LOG("cs2: TORIRS_CS2_PROFILE: script profile and opcode histogram " CS2VM2_PROFILING_NOT_COMPILED_IN "\n");
 }

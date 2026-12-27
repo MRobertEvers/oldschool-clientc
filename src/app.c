@@ -2004,6 +2004,7 @@ App_Init(
      * Freed by RS_CS2Host_Free. */
     if( App_UiLogic(app) == APP_UI_LOGIC_CS2 )
         RS_CS2Host_MakeTables(&app->host);
+    app_plugin_script_hook_install(app);
     /* Every client script is posted on the main queue (rs_cs2_dispatch.c). */
     app->host.main_queue = &app->packet_runner;
     app->host.loot = &app->loot;
@@ -2158,7 +2159,8 @@ App_Init(
                 clienttype = atoi(env_clienttype);
             if( env_on_mobile && env_on_mobile[0] )
                 on_mobile = atoi(env_on_mobile) != 0;
-            CS2VM2_SetClientIdentity(clienttype, on_mobile);
+            app->host.vms->client_type = clienttype;
+            app->host.vms->on_mobile = on_mobile;
             TORIRS_REPORT(
                 "app: clientscript identity: clienttype %d, on_mobile %d\n", clienttype, on_mobile);
             /*
@@ -2775,8 +2777,6 @@ App_Shutdown(struct App* app)
      * config store, and both are torn down below. */
     PluginHost_Free(app->plugins);
     app->plugins = NULL;
-    /* The script hook app_plugin_engine installed names this app. */
-    CS2VM2_SetScriptHook(NULL, NULL);
     if( app->map_editor )
     {
         struct Editor* const session = app->map_editor->session;
@@ -2803,6 +2803,9 @@ App_Shutdown(struct App* app)
     RS_WorldMapRender_Free(RS_WorldMapSurface_TakeRender(&app->worldmap));
     /* Before the host, which points at it. */
     RS_Chat_Free(&app->chat);
+    /* The scripted-projectile curves' VM runs on the host's runtime. */
+    CS2VM2_Release(app->curve_vm);
+    app->curve_vm = NULL;
     RS_CS2Host_Free(&app->host);
     painter_buffer_free(app->painter_buffer);
     app->painter_buffer = NULL;
@@ -2921,14 +2924,9 @@ App_Shutdown(struct App* app)
     App_PendingFree(app);
     App_AssetsFree(app);
     RS_ClientScriptQueue_Free(&app->pending_clientscripts);
-    /* The scripted-projectile curve VM, before the pool is drained. */
-    if( app->curve_vm )
-        CS2VM2_Release(app->curve_vm);
     World_CurveTablesFree(&app->curve_tables);
     ToriMem_Free(ToriMem_Scene(), app->wev_actor_footprints);
-    /* After the queues: freeing a task releases its VM back into the pool. */
-    CS2VM2_PoolDrain();
-    /* Also after the queues. A parked entity-info task borrows the scratch and
+    /* After the queues. A parked entity-info task borrows the scratch and
      * hands it back from its _Free, so releasing it any earlier would leave that
      * _Free freeing a pointer this call already returned to the allocator. */
     Task_EntityInfoScratchFree(app);

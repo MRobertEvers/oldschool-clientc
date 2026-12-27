@@ -37,17 +37,7 @@ CS2VM2_StrPool_Init(struct CS2VM2_StrPool* pool)
 {
     assert(pool);
     memset(pool, 0, sizeof(*pool));
-}
-
-/* TORIRS_CS2_STRPOOL_DEBUG=1: one line per reset with what the finished script
- * spent, to spot a script whose string churn is out of hand. */
-static int
-strpool_debug(void)
-{
-    static int cached = -1;
-    if( cached < 0 )
-        cached = ToriTelemetry_DebugEnv("TORIRS_CS2_STRPOOL_DEBUG") ? 1 : 0;
-    return cached;
+    pool->report = ToriTelemetry_DebugEnv("TORIRS_CS2_STRPOOL_DEBUG") != NULL;
 }
 
 void
@@ -55,7 +45,7 @@ CS2VM2_StrPool_Reset(struct CS2VM2_StrPool* pool)
 {
     assert(pool);
 
-    if( strpool_debug() && pool->alloc_count > 0 )
+    if( pool->report && pool->alloc_count > 0 )
         TORIRS_LOG("CS2 strpool reset: %d strings, %zu bytes in %d block(s) (peak %zu)\n",
             pool->alloc_count,
             pool->bytes_used,

@@ -164,9 +164,10 @@ main(void)
     CHECK(ToriMem_Script()->live_bytes == baseline, "ToriMem_Script back where it started");
 
     printf("a script on a live VM's call stack is never evicted\n");
+    provider->clientscript_vms = CS2VM2_RuntimeNew(); /* what its host does */
     CacheProvider_SetClientScriptBound(provider, 2);
     {
-        struct CS2VM2* vm = CS2VM2_Acquire();
+        struct CS2VM2* vm = CS2VM2_Acquire(provider->clientscript_vms);
         struct CS2VM2_Thread* t = CS2VM2_ThreadMain(vm);
         struct CS2VM2_ThreadError err = { 0 };
         struct CS2VM2_Script* caller = CacheProvider_ClientScriptGet(provider, SCRIPT_CALLER);
@@ -189,7 +190,8 @@ main(void)
     }
 
     CacheProvider_ClientScriptsCleanup(provider);
-    CS2VM2_PoolDrain();
+    CS2VM2_RuntimeFree(provider->clientscript_vms);
+    provider->clientscript_vms = NULL;
     CHECK(ToriMem_Script()->live_bytes == baseline, "and again once the VM is gone");
 
     CacheProvider_FreeEngineCaches(provider);

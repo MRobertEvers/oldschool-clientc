@@ -69,22 +69,23 @@ cs2_event_of(struct RS_CS2Host const* host)
  * label: every argument after it arrives as "". Said once a script, and only
  * when something is lost (a caller may fill unused slots with ""). */
 static void
-cs2_say_lost_strings(struct RS_CS2Call const* call)
+cs2_say_lost_strings(
+    struct RS_CS2Host* host,
+    struct RS_CS2Call const* call)
 {
-    static int warned[16];
-    static int warned_count;
+    int const room = (int)(sizeof(host->said_lost_strings) / sizeof(host->said_lost_strings[0]));
     int lost = 0;
 
     for( int i = RS_CS2_CALL_STRS_MAX; i < call->str_count; i++ )
         if( call->strs[i] && call->strs[i][0] != '\0' )
             lost = 1;
-    for( int i = 0; i < warned_count; i++ )
-        if( warned[i] == call->script_id )
+    for( int i = 0; i < host->said_lost_strings_count; i++ )
+        if( host->said_lost_strings[i] == call->script_id )
             return;
     if( !lost )
         return;
-    if( warned_count < (int)(sizeof(warned) / sizeof(warned[0])) )
-        warned[warned_count++] = call->script_id;
+    if( host->said_lost_strings_count < room )
+        host->said_lost_strings[host->said_lost_strings_count++] = call->script_id;
     TORIRS_LOG(
         "cs2: clientscript %d passed %d string arguments; only the first %d are kept and the rest "
         "arrive as \"\" (RS_CS2_CALL_STRS_MAX)\n",
@@ -141,7 +142,7 @@ cs2_bind(
         b.call.count = RS_CS2_CALL_ARGS_MAX;
     if( b.call.str_count > RS_CS2_CALL_STRS_MAX )
     {
-        cs2_say_lost_strings(call);
+        cs2_say_lost_strings(host, call);
         b.call.str_count = RS_CS2_CALL_STRS_MAX;
     }
     if( b.call.dot_component_id < 0 )
@@ -444,7 +445,7 @@ cs2_run(
     /* The reference's too: an op's script forgets the close asked for by the
      * script that picked the op. */
     host->close_at_end = false;
-    vm = CS2VM2_Acquire();
+    vm = CS2VM2_Acquire(host->vms);
     CS2VM2_BindHost(vm, host, RS_CS2Host_Exec);
     thread = CS2VM2_ThreadMain(vm);
     CS2VM2_ThreadSetCanvas(

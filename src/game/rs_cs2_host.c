@@ -885,6 +885,8 @@ RS_CS2Host_Init(
     assert(invs);
     host->tree = tree;
     host->provider = provider;
+    host->vms = CS2VM2_RuntimeNew();
+    provider->clientscript_vms = host->vms;
     host->invs = invs;
     host->varps = varps;
     host->varcs = varcs;
@@ -2259,6 +2261,10 @@ void
 RS_CS2Host_Free(struct RS_CS2Host* host)
 {
     assert(host);
+    if( host->provider )
+        host->provider->clientscript_vms = NULL;
+    CS2VM2_RuntimeFree(host->vms);
+    host->vms = NULL;
     RS_CS2Records_Free(&host->raised);
     RS_CS2ClientState_Free(&host->client);
     RS_ClanStore_Free(&host->clan);
@@ -12958,7 +12964,7 @@ RS_CS2Host_Exec(
 #define RS_CS2_HOST_CKPT_WORLD_FIELDS(F) F(local_coord) F(local_pid) F(dest_coord) F(hover_coord)
 
 #define RS_CS2_HOST_CKPT_LIVE_FIELDS(F)                                                            \
-    F(raised) F(resizes) F(picked_ops) F(picked_ops_depth) F(close_at_end) F(script_running) F(trigger_lists)                                           \
+    F(vms) F(said_lost_strings) F(said_lost_strings_count) F(raised) F(resizes) F(picked_ops) F(picked_ops_depth) F(close_at_end) F(script_running) F(trigger_lists)                                           \
     F(tree)F(provider) F(invs) F(varps) F(stats) F(social) F(chat) F(chat_filter_mode) F(bridge)  \
     F(events_override_for_component) F(events_user) F(if_written) F(if_written_user)               \
     F(script_callback) F(script_callback_user) F(script_callback_running) F(loc_at_coord)          \
@@ -13057,6 +13063,7 @@ RS_CS2Host_CheckpointTake(struct RS_CS2Host const* host)
     memset(&cp->raised, 0, sizeof(cp->raised));
     memset(&cp->picked_ops, 0, sizeof(cp->picked_ops));
     memset(&cp->resizes, 0, sizeof(cp->resizes));
+    cp->checkpoint_random = host->vms->random;
     /* The live host owns the trigger lists; the copy's hooks borrow them,
      * which is safe because a list is never freed before RS_CS2Host_Free. */
     memset(&cp->trigger_lists, 0, sizeof(cp->trigger_lists));
@@ -13081,6 +13088,7 @@ RS_CS2Host_CheckpointRestore(
 #define RS_CS2_HOST_CKPT_KEEP(f) memcpy(&host->f, &live->f, sizeof(host->f));
     RS_CS2_HOST_CKPT_LIVE_FIELDS(RS_CS2_HOST_CKPT_KEEP)
 #undef RS_CS2_HOST_CKPT_KEEP
+    host->vms->random = cp->checkpoint_random;
     ToriMem_Free(ToriMem_Script(), live);
 }
 

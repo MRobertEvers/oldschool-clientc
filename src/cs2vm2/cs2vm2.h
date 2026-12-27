@@ -1,6 +1,7 @@
 #ifndef CS2VM2_H
 #define CS2VM2_H
 
+#include "cs2vm2_runtime.h"
 #include "cs2_opcode.h"
 #include "cs2vm2_host.h"
 #include "cs2vm2_script.h"
@@ -214,6 +215,7 @@ struct CS2VM2_Array
 struct CS2VM2_Thread
 {
     struct CS2VM2* vm;
+    struct CS2VM2_Runtime* rt; /* the VM's */
 
     /*
      * Call stack, grown on demand. Held inline, this was 128 x 12,352 bytes =
@@ -319,8 +321,10 @@ struct CS2VM2
     CS2VM2_HostExec_Fn host_exec;
     void* user;
 
-    /* The live-VM list (CS2VM2_LiveLink, cs2vm2_script.h): what a script
-     * cache asks before it evicts. */
+    struct CS2VM2_Runtime* rt;
+    /* CS2VM2_Init made it, for this VM alone. */
+    bool owns_rt;
+    /* The runtime's list of acquired VMs. */
     struct CS2VM2* live_prev;
     struct CS2VM2* live_next;
     bool live;
@@ -339,110 +343,7 @@ struct CS2VM2_ThreadError
     int script_id;
 };
 
-/* Trace controls (0=off, 1=targeting ops, 2=all). */
-extern int g_cs2_trace_mode;
-
-/*
- * What the client SAYS it is, to the scripts: the CLIENTTYPE and ON_MOBILE
- * opcodes push these. One fact about the process (a client is one kind of
- * client), set once at boot from the manifest / revconfig / platform default
- * (app.c) and read by every VM thread. Defaults to the desktop enhanced
- * client (10, not mobile) until set.
- */
-void
-CS2VM2_SetClientIdentity(int clienttype, int on_mobile);
-int
-CS2VM2_ClientType(void);
-int
-CS2VM2_OnMobile(void);
-
-/*
- * Script hooks: RuneLite's ScriptPreFired / ScriptPostFired, for the script
- * ids someone WATCHES. Process-wide like the client identity above (the app
- * installs one hook; every VM thread is the client's), and free for an id
- * nobody watches: entry, gosub and return test one global count and, only
- * when it is non-zero, one bit.
- *
- *   PRE   a top-level script, before its first opcode (its arguments are in
- *         its locals; `invoked` 0), or a gosub callee once it is pushed and
- *         BEFORE its arguments leave the caller's stacks (`invoked` 1: the
- *         arguments are the top of the int/string stacks, the last one on
- *         top -- where RuneLite's getIntStack() finds them).
- *   POST  the watched script's RETURN, after its frame is popped: the values
- *         it returned are the top of the stacks (above the bases its frame
- *         recorded at PRE).
- *
- * The hook runs synchronously inside the VM: it may read and write those
- * stack slots / locals and nothing else of the thread. A script that is
- * abandoned or errors never posts. Ids are 0..CS2VM2_SCRIPT_WATCH_MAX-1.
- */
-#define CS2VM2_SCRIPT_WATCH_MAX 65536
-enum CS2VM2_ScriptHookPhase
-{
-    CS2VM2_SCRIPT_HOOK_PRE = 0,
-    CS2VM2_SCRIPT_HOOK_POST = 1,
-};
-/* `int_count` / `string_count`: how many values the event exposes -- the
- * script's declared arguments at PRE (in its locals when not `invoked`, on
- * top of the stacks when it is), the values above its bases at POST. */
-typedef void (*CS2VM2_ScriptHook_Fn)(
-    void* user,
-    struct CS2VM2_Thread* thread,
-    int script_id,
-    enum CS2VM2_ScriptHookPhase phase,
-    int invoked,
-    int int_count,
-    int string_count);
-/** Install (or with NULL clear) the one hook. */
-void
-CS2VM2_SetScriptHook(CS2VM2_ScriptHook_Fn fn, void* user);
-/** Watch / unwatch one id. False for an id out of range. Counted per id: two
- *  watches need two unwatches. */
-bool
-CS2VM2_ScriptWatch(int script_id, bool on);
-/** How many ids are watched now (0 = every hook point is one load and a
- *  branch). */
-int
-CS2VM2_ScriptWatchCount(void);
-extern char g_cs2_trace_extra[512];
-
-/**
- * One executed instruction, for comparing this VM against another.
- *
- * The stderr trace above is for reading; this is for diffing. The fields are
- * the ones the official client's interpreter can also be made to report
- * (Deobfuscator/instr/src/CS2Trace.java) and the ones tools/cs2_parity's
- * artifact schema already names, so a record here lines up with a record there
- * without either side being reinterpreted.
- *
- * State is sampled *after* the instruction runs, which is what makes a
- * divergence point at the instruction that caused it rather than the one after.
- */
-struct CS2VM2_TraceRecord
-{
-    int script_id;
-    int pc;
-    int opcode;
-    int operand;
-    int ints_top;
-    int strs_top;
-    int top_int;
-};
-
-/**
- * Record the next `capacity` instructions into `out`.
- *
- * Independent of `g_cs2_trace_mode`: capturing is for a harness, printing is
- * for a person, and a harness that had to turn on the stderr trace to collect
- * anything would drown in it. Passing NULL stops capture.
- */
-void
-CS2VM2_TraceCaptureBegin(struct CS2VM2_TraceRecord* out, int capacity);
-
-/** How many records were written; capture stops. */
-int
-CS2VM2_TraceCaptureEnd(void);
-
+/** A VM alone, on a runtime of its own (vm->rt): what a test runs. */
 void
 CS2VM2_Init(struct CS2VM2* vm);
 
@@ -463,13 +364,14 @@ CS2VM2_Free(struct CS2VM2* vm);
  * cs2vm2_init_warm. Overflow and Drain fully release the parked blocks and the
  * pooled call frames — call Drain at shutdown or when trimming. */
 struct CS2VM2*
-CS2VM2_Acquire(void);
+CS2VM2_Acquire(struct CS2VM2_Runtime* rt);
 
 void
 CS2VM2_Release(struct CS2VM2* vm);
 
+/** Give back the blocks parked in `rt`. */
 void
-CS2VM2_PoolDrain(void);
+CS2VM2_PoolDrain(struct CS2VM2_Runtime* rt);
 
 void
 CS2VM2_BindHost(
@@ -490,11 +392,6 @@ CS2VM2_SetTargetComponentId(
     struct CS2VM2_Thread* thread,
     int operand,
     int component_id);
-
-void
-CS2VM2_SetTraceExtra(
-    char const* fmt,
-    ...);
 
 void
 CS2VM2_ResetChildrenIter(struct CS2VM2_Thread* thread);

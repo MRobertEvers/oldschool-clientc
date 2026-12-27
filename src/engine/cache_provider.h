@@ -176,6 +176,12 @@ struct CacheProvider
      *  written everywhere the map's objtype pointers are. */
     struct CacheProvider_ObjIndex objtype_index;
 
+    /** The VMs that run these scripts (borrowed from their host, which sets it
+     *  and clears it): asked what is on a call stack before a script is
+     *  evicted, told when one is freed. NULL when nothing runs them. */
+    struct CS2VM2_Runtime* clientscript_vms;
+    /** The stamp of the last trim that asked. */
+    uint32_t clientscript_stamp;
     /** Recent answers of CacheProvider_ClientScriptGet, in front of the LRU:
      *  a script calls other scripts by id thousands of times in one
      *  interface build (10,000 on a bank open) and they are the same hundred

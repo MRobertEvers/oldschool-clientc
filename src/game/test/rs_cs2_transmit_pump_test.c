@@ -967,7 +967,7 @@ test_long_trigger_list_is_kept_whole(void)
     UITree_Push(fx.tree, -1, &spec);
     spec.component_id = 0x0190001;
     UITree_Push(fx.tree, -1, &spec);
-    struct CS2VM2* vm = CS2VM2_Acquire();
+    struct CS2VM2* vm = CS2VM2_Acquire(fx.host.vms);
     CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
 
@@ -1122,7 +1122,7 @@ test_transmit_registry_identity(void)
     CS2VM2_ScriptInit(cached);
     CHECK(CS2VM2_ScriptCopy(&script, cached), "cache callback bytecode");
     CacheProvider_ClientScriptAdd(fx.host.provider, script.script_id, cached);
-    struct CS2VM2* vm = CS2VM2_Acquire();
+    struct CS2VM2* vm = CS2VM2_Acquire(fx.host.vms);
     CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
     struct CS2VM_HostRequest request;
@@ -1199,7 +1199,7 @@ test_queued_widget_operations(void)
     int parent = UITree_Push(fx.tree, -1, &spec);
     int child = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
     int id = UITree_CompComponentId(fx.tree, child);
-    struct CS2VM2* vm = CS2VM2_Acquire();
+    struct CS2VM2* vm = CS2VM2_Acquire(fx.host.vms);
     CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
     for( int stale = 0; stale <= 1; ++stale )
@@ -1259,7 +1259,7 @@ test_if_triggerop_resolves_child(void)
     /* A graphic (type 5) at comsubid 3, as steelborder_228's close X is. */
     int child = UITree_CcCreate(fx.tree, parent, spec.component_id, 5, 3);
     int child_id = UITree_CompComponentId(fx.tree, child);
-    struct CS2VM2* vm = CS2VM2_Acquire();
+    struct CS2VM2* vm = CS2VM2_Acquire(fx.host.vms);
     CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
     struct CS2VM_HostRequest req = {.kind=CS2VM_HOST_REQUEST_IF_TRIGGEROP};
@@ -1323,7 +1323,7 @@ register_during_pass(
     char const* name)
 {
     struct RegisterDuringPass const* r = user;
-    struct CS2VM2* vm = CS2VM2_Acquire();
+    struct CS2VM2* vm = CS2VM2_Acquire(r->host->vms);
 
     (void)running;
     (void)name;
@@ -1517,7 +1517,7 @@ test_registry_compaction_during_callback(void)
             CHECK(CS2VM2_ScriptCopy(sources[i], cached), "copy callback fixture");
             CacheProvider_ClientScriptAdd(fx.host.provider, cached->script_id, cached);
         }
-        struct CS2VM2* vm = CS2VM2_Acquire();
+        struct CS2VM2* vm = CS2VM2_Acquire(fx.host.vms);
         CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
         struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
         for( int i = 0; i < 3; ++i )
@@ -1664,7 +1664,7 @@ test_widget_animation_instances(void)
     uint32_t dirty = fx.tree->dirty_gen;
     UITree_ApplyModelAnim(fx.tree, 0x1c0000, 202);
     CHECK(fx.tree->dirty_gen == dirty, "restating animation is a quiet native no-op");
-    struct CS2VM2* vm = CS2VM2_Acquire();
+    struct CS2VM2* vm = CS2VM2_Acquire(fx.host.vms);
     CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
     struct CS2VM_HostRequest repeat = {.kind=CS2VM_HOST_REQUEST_CC_SETMODELANIM};
     repeat.u.CC_SETMODELANIM.component_id = 0x1c0000;

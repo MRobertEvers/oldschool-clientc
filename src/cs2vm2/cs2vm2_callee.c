@@ -6,8 +6,6 @@
 
 #include <string.h>
 
-uint32_t g_cs2vm2_script_epoch;
-
 static bool
 callee_script_has_gosub(struct CS2VM2_Script const* script)
 {
@@ -41,15 +39,16 @@ CS2VM2_CalleePrepare(struct CS2VM2_Script* script)
     }
     else
         memset(script->callees, 0, (size_t)script->op_count * sizeof(*script->callees));
-    script->callees_epoch = g_cs2vm2_script_epoch;
 }
 
 void
 CS2VM2_CalleeRemember(
+    struct CS2VM2_Runtime const* rt,
     struct CS2VM2_Script* script,
     int pc,
     struct CS2VM2_Script* callee)
 {
+    assert(rt);
     assert(script);
     assert(script->callees);
     assert(callee);
@@ -57,19 +56,11 @@ CS2VM2_CalleeRemember(
     assert(pc < script->op_count);
     assert(script->opcodes[pc] == CS2_OP_GOSUB_WITH_PARAMS);
     /* Written under an older epoch: every entry may name a freed script. */
-    if( script->callees_epoch != g_cs2vm2_script_epoch )
+    if( script->callees_epoch != rt->script_epoch )
     {
         memset(script->callees, 0, (size_t)script->op_count * sizeof(*script->callees));
-        script->callees_epoch = g_cs2vm2_script_epoch;
+        script->callees_epoch = rt->script_epoch;
     }
     script->callees[pc] = callee;
-}
-
-void
-CS2VM2_CalleeScriptRetired(struct CS2VM2_Script* script)
-{
-    assert(script);
-    ToriMem_Free(ToriMem_Script(), script->callees);
-    script->callees = NULL;
-    g_cs2vm2_script_epoch++;
+    callee->remembered = true;
 }

@@ -374,7 +374,7 @@ MainReplay_Open(struct MainHost* host)
      * scripts are told they are that client. A phone's server opens the
      * mobile toplevel (601), and run as the desktop client its scripts lay
      * the chatbox out as the desktop's and the plugin rail stands up beside
-     * it (CS2VM2_OnMobile); a desktop recording watched on a phone is the
+     * it (CS2VM2_Runtime.on_mobile); a desktop recording watched on a phone is the
      * same mismatch the other way round. TORIRS_CLIENTTYPE /
      * TORIRS_ON_MOBILE still outrank it. */
     host->cfg.clienttype = host->rsprox_replay.rec.client_type;

@@ -351,7 +351,7 @@ CS2Harness_Run(
             str_args[s] = item->str_args[s];
         }
 
-        CS2VM2_TraceCaptureBegin(s_trace, HARNESS_TRACE_MAX);
+        CS2VM2_TraceCaptureBegin(host->vms, s_trace, HARNESS_TRACE_MAX);
         RS_CS2_RunScript(
             host,
             item->script_id,
@@ -363,7 +363,7 @@ CS2Harness_Run(
         /* RS_CS2_RunScript raises the script, which runs in its turn: drain the
          * main queue so that it has run before the trace is taken. */
         drain(drain_user);
-        int steps = CS2VM2_TraceCaptureEnd();
+        int steps = CS2VM2_TraceCaptureEnd(host->vms);
 
         harness_write(out_dir, item, 0, steps);
 

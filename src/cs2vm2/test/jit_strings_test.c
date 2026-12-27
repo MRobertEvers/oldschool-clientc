@@ -100,9 +100,8 @@ test_pointer(void)
     jt_check(o.str_top_ptr == s.string_constants[0], "CSTR pushes the script's own pointer");
 
     struct CS2VM2_TraceRecord records[8];
-    CS2VM2_TraceCaptureBegin(records, 8);
-    jt_run(&s, NULL, &o);
-    (void)CS2VM2_TraceCaptureEnd();
+    struct jt_setup const traced = { .capture = records, .capture_cap = 8 };
+    jt_run(&s, &traced, &o);
     jt_check(o.str_top_ptr == s.string_constants[0] && !strcmp(o.strs[0], "by pointer"),
         "an observed (traced) run, which never enters the hot loop, pushes it too");
     CS2VM2_ScriptFree(&s);

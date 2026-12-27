@@ -2759,6 +2759,11 @@ app_plugin_widget_items_pump(struct App* app);
 struct ToriRS_PluginEngine
 app_plugin_engine(struct App* app);
 
+/* Let the plugins hear the scripts they watch: once the CS2 host is made, and
+ * before a plugin starts. */
+void
+app_plugin_script_hook_install(struct App* app);
+
 
 /* ---- app_plugin_object.c ---- */
 void

@@ -1,5 +1,5 @@
 /*
- * The script hooks (CS2VM2_SetScriptHook / CS2VM2_ScriptWatch): RuneLite's
+ * The script hooks (CS2VM2_Runtime.script_hook / CS2VM2_ScriptWatch): RuneLite's
  * ScriptPreFired / ScriptPostFired for the ids someone watches, driven
  * through the real VM with hand-assembled scripts. A top-level script fires
  * PRE before its first opcode (arguments in its locals); a gosub callee fires
@@ -104,6 +104,9 @@ hook(void* user, struct CS2VM2_Thread* thread, int script_id, enum CS2VM2_Script
         thread->ints_stack[thread->ints_stack_top - 1] = 99;
 }
 
+/* What the watches are on: it outlives the VM of a run. */
+static struct CS2VM2_Runtime* g_rt;
+
 /* 100(): gosub 200(7, 8) and return what it returned.
  * 200(a, b): return a + b. */
 static int
@@ -119,23 +122,22 @@ run_caller(int* out_top)
         { CS2_OP_PUSH_INT_LOCAL, 1 },
         { CS2_OP_ADD, 0 },
     };
-    struct CS2VM2 vm;
+    struct CS2VM2* const vm = CS2VM2_Acquire(g_rt);
     struct CS2VM2_Script caller, callee;
     int rc;
 
-    CS2VM2_Init(&vm);
-    CS2VM2_BindHost(&vm, NULL, test_host_exec);
+    CS2VM2_BindHost(vm, NULL, test_host_exec);
     assemble(&caller, 100, 0, caller_ins, 3);
     assemble(&callee, 200, 2, callee_ins, 3);
     g_callee = &callee;
     {
-        struct CS2VM2_Thread* t = CS2VM2_ThreadMain(&vm);
+        struct CS2VM2_Thread* t = CS2VM2_ThreadMain(vm);
         CS2VM2_ScriptPrepare(&caller); /* what a loader does */
         CS2VM2_ThreadStart(t, &caller);
         rc = CS2VM2_RunScript(t);
         *out_top = t->ints_stack_top > 0 ? t->ints_stack[t->ints_stack_top - 1] : -1;
     }
-    CS2VM2_Free(&vm);
+    CS2VM2_Release(vm);
     disassemble(&caller);
     disassemble(&callee);
     g_callee = NULL;
@@ -147,37 +149,38 @@ main(void)
 {
     int top = 0;
     printf("script hooks\n");
-    CS2VM2_SetScriptHook(hook, NULL);
+    g_rt = CS2VM2_RuntimeNew();
+    g_rt->script_hook = hook;
 
     g_trace[0] = 0;
     CHECK(run_caller(&top) == CS2VM_EXECNO_DONE && top == 15, "nothing watched: the script runs as it is");
     CHECK(g_trace[0] == 0, "nothing watched: no hook fires");
 
-    CHECK(CS2VM2_ScriptWatch(200, true), "watch the callee");
-    CHECK(!CS2VM2_ScriptWatch(70000, true), "an id past the table is refused");
-    CHECK(CS2VM2_ScriptWatchCount() == 1, "one id watched");
+    CHECK(CS2VM2_ScriptWatch(g_rt, 200, true), "watch the callee");
+    CHECK(!CS2VM2_ScriptWatch(g_rt, 70000, true), "an id past the table is refused");
+    CHECK(g_rt->watch_count == 1, "one id watched");
     g_trace[0] = 0;
     CHECK(run_caller(&top) == CS2VM_EXECNO_DONE, "the watched run completes");
     CHECK(strcmp(g_trace, "pre200i:2:8 post200i:1:87 ") == 0,
           "PRE sees the args on the stack (last on top), POST the returned value");
     CHECK(top == 99, "PRE's rewrite reached the callee (7+80) and POST's rewrite reached the caller");
 
-    CHECK(CS2VM2_ScriptWatch(100, true), "watch the top-level script too");
+    CHECK(CS2VM2_ScriptWatch(g_rt, 100, true), "watch the top-level script too");
     g_trace[0] = 0;
     (void)run_caller(&top);
     CHECK(strcmp(g_trace, "pre100:0:-1 pre200i:2:8 post200i:1:87 post100:1:99 ") == 0,
           "a top-level script fires PRE before its first opcode and POST at its RETURN");
 
-    CHECK(CS2VM2_ScriptWatch(200, false) && CS2VM2_ScriptWatch(100, false), "unwatch both");
-    CHECK(CS2VM2_ScriptWatchCount() == 0, "nothing watched again");
+    CHECK(CS2VM2_ScriptWatch(g_rt, 200, false) && CS2VM2_ScriptWatch(g_rt, 100, false), "unwatch both");
+    CHECK(g_rt->watch_count == 0, "nothing watched again");
     g_trace[0] = 0;
     (void)run_caller(&top);
     CHECK(g_trace[0] == 0 && top == 15, "unwatched: silent and unchanged");
 
-    CHECK(CS2VM2_ScriptWatch(200, true) && CS2VM2_ScriptWatch(200, true), "two watches of one id");
-    CHECK(CS2VM2_ScriptWatch(200, false) && CS2VM2_ScriptWatchCount() == 1, "one unwatch leaves it watched");
-    CHECK(CS2VM2_ScriptWatch(200, false) && CS2VM2_ScriptWatchCount() == 0, "the second releases it");
-    CS2VM2_SetScriptHook(NULL, NULL);
+    CHECK(CS2VM2_ScriptWatch(g_rt, 200, true) && CS2VM2_ScriptWatch(g_rt, 200, true), "two watches of one id");
+    CHECK(CS2VM2_ScriptWatch(g_rt, 200, false) && g_rt->watch_count == 1, "one unwatch leaves it watched");
+    CHECK(CS2VM2_ScriptWatch(g_rt, 200, false) && g_rt->watch_count == 0, "the second releases it");
+    CS2VM2_RuntimeFree(g_rt);
 
     printf("%s (%d failures)\n", g_fail ? "FAILED" : "passed", g_fail);
     return g_fail ? 1 : 0;

@@ -310,7 +310,7 @@ App_ClientScaleSettings(
      * so there is nothing for a stretch mode to decide: integer whole-multiples
      * of a 2.56 scale showed the frame at 2x, 78% of an iPhone with a black
      * band all round, and stretch could only distort a rounding pixel. */
-    if( CS2VM2_OnMobile() )
+    if( app->host.vms->on_mobile )
         out->fit = CLIENT_SCALE_FIT_KEEP_ASPECT;
     out->max_pixel_width = RS_CS2Host_GetOption(
         &app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MAX_PIXEL_WIDTH);
@@ -438,8 +438,6 @@ app_mobile_fit_floor(
     assert(layout);
     assert(floor_w > 0);
     assert(floor_h > 0);
-    if( !CS2VM2_OnMobile() )
-        return;
     /* The floor carries the chrome strip the canvas carves out on top of the
      * frame's own 765 (App_CanvasFloorWidth); the frame needs its columns
      * beside that strip, not including it. */
@@ -503,13 +501,14 @@ App_ApplyWindowLayout(
         window_w,
         window_h,
         &app->client_scale.layout);
-    app_mobile_fit_floor(
-        &settings,
-        App_CanvasFloorWidth(app),
-        App_CanvasFloorHeight(app),
-        window_w,
-        window_h,
-        &app->client_scale.layout);
+    if( app->host.vms->on_mobile )
+        app_mobile_fit_floor(
+            &settings,
+            App_CanvasFloorWidth(app),
+            App_CanvasFloorHeight(app),
+            window_w,
+            window_h,
+            &app->client_scale.layout);
     if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
         TORIRS_REPORT(
             "resize: chose %d%% hidpi %d density %d limit %dx%d; window %dx%d -> buffer %dx%d at "
