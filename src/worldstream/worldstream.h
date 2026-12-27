@@ -1,0 +1,377 @@
+#ifndef WORLDSTREAM_H
+#define WORLDSTREAM_H
+
+/*
+ * THE WORLD STREAM: what is done next for a world rebuild, and nothing else.
+ *
+ * The static world comes in by ZONES of 8 x 8 tiles; a WINDOW is a square of
+ * them. A rebuild first makes the window's REGION (everything the game reads
+ * of it), commits it, and then streams in the zones the last window did not
+ * have. This module holds what state each of those is in and says what to do
+ * next. It does nothing itself: COMMANDS out, EVENTS in.
+ *
+ *     each frame, once the picture is out:
+ *         WorldStream_Frame(ws);
+ *         while( WorldStream_Next(ws, ledger, &command) )
+ *             perform(&command);              at once, and wholly
+ *         Ledger_Done(ledger);
+ *
+ * Every command has been asked of the frame's ledger (ledger/ledger.h) before
+ * it is given; the caller asks nothing. When the call returns, the last
+ * command is taken as done. There is no "part done" event: only what comes
+ * back later is one -- a region or zone made, a part the GPU has.
+ *
+ * WHO MAKES a region or a zone, a worker or steps on this thread between
+ * frames, is not known here and does not matter: MAKE starts it, an event says
+ * it has come. The steps of a maker on this thread are asked of the same
+ * ledger by whoever runs them, after this module's commands.
+ *
+ * UNITS. Work that can be cut anywhere has a size in units the caller names,
+ * of about equal cost (KB of the parcel, places of the region). The module
+ * cuts it: a command says [from, from + amount), as much as the frame has room
+ * for by what a unit has cost so far, and never more than a constant below. So
+ * a slow machine is given small pieces, not none. A GPU PART cannot be cut (a
+ * buffer is written once: a second write waits for the GPU), so its size is
+ * the zone maker's to choose, and WORLD_STREAM_PART_BYTES is the most.
+ *
+ * WHAT A PLACE SHOWS is WorldStream_Shown's answer and no one else's: the
+ * version that is up, whole; until then the one before it, if that was built
+ * with the same neighbours or still waits for its ring (SEAMS); else nothing.
+ *
+ * CARRIED. A zone both windows have goes on as it is, whatever state it is in,
+ * without one command, if its map is the same (the caller's word, `same`) and
+ * it was not built at a window's edge it is no longer at.
+ *
+ * SEAMS. A zone at a window's edge is built without the neighbours beyond, so
+ * its ground, blend and light stop short there. Once it is inside, its old
+ * version does not meet a new one beside it: all such zones of a window, and
+ * the zones beside them that show nothing, are shown in one SHOW.
+ *
+ * SUPERSEDED. A window wanted while the last one still streams takes over when
+ * its region is made: what both have is carried in whatever state it is in,
+ * the rest is let go. Zones the new window will not have are no longer begun.
+ *
+ * MEMORY. What is made or being made and not shown yet is bounded by its bytes
+ * (WorldStreamLimits::ahead_bytes), besides the zones that wait for a seam.
+ *
+ * Uses src/ledger and the C library. No clock, no allocation, no statics: the
+ * state is one block of the caller's (WorldStream_Bytes). One thread.
+ * `make -C src check-worldstream-module`; the simulation is
+ * worldstream/test/worldstream_sim.c.
+ */
+
+#include "ledger/ledger.h"
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/* No zone, no region. */
+#define WORLD_STREAM_NONE 0u
+
+/* The largest window, in zones along an edge. */
+#define WORLD_STREAM_SIDE_MAX 32
+
+/* The largest unit of each sort: a caller that reports a larger part, or asks
+ * for one, trips an assert. */
+#define WORLD_STREAM_PART_BYTES (256u * 1024u)
+#define WORLD_STREAM_PART_VERTICES 65536u
+#define WORLD_STREAM_LAND_UNITS 64u
+#define WORLD_STREAM_REGION_UNITS 1024u
+#define WORLD_STREAM_BAKE_VERTICES 8192u
+#define WORLD_STREAM_FREE_UNITS 256u
+/* And the smallest one worth a call, where that much is left. */
+#define WORLD_STREAM_LAND_LEAST 2u
+#define WORLD_STREAM_REGION_LEAST 32u
+#define WORLD_STREAM_BAKE_LEAST 256u
+#define WORLD_STREAM_FREE_LEAST 8u
+
+/* A maker that ends without a result is started again, this often in all; then
+ * the zone is taken for an empty one. */
+#define WORLD_STREAM_TRIES 3
+
+enum WorldStreamCommandType
+{
+    /* ---- the region ---- */
+
+    /* Start making the region of `window`. */
+    WORLD_STREAM_MAKE_REGION,
+    /* Let that go: no event for it after this. */
+    WORLD_STREAM_CANCEL_REGION,
+    /* Units [from, from + amount) of `total`: the made region read into the
+     * next world, beside the one in use; and everything proportional to the
+     * window that the commit needs. */
+    WORLD_STREAM_LAND_REGION,
+    /* The next world is the world. Pointers are swapped and the held packets
+     * go: nothing in it follows the size of the window. */
+    WORLD_STREAM_COMMIT,
+    /* Units [from, from + amount) of a region nothing uses any more. */
+    WORLD_STREAM_FREE_REGION,
+
+    /* ---- a zone ---- */
+
+    WORLD_STREAM_MAKE,
+    WORLD_STREAM_CANCEL,
+    /* Units [from, from + amount) of `total` read onto its elements. */
+    WORLD_STREAM_LAND,
+    /* Vertices [from, from + amount) of part `part` made from its models: the
+     * records that begin there. Only with WorldStreamLimits::bakes. */
+    WORLD_STREAM_BAKE,
+    /* A GPU buffer of `gpu_bytes` for part `part`, new or a spare one. */
+    WORLD_STREAM_BUFFER,
+    /* Part `part` written into it, whole, once. PartUp says when it is there
+     * (it may say so before the next call). */
+    WORLD_STREAM_SEND,
+    /* `shows[0 .. show_count)`, all in this picture or none: each now drawn,
+     * and what stood in its place not. Constant work a zone: a zone's frees
+     * come as FREE. */
+    WORLD_STREAM_SHOW,
+    /* Units [from, from + amount) of `total` of a zone no picture uses, its
+     * buffers with the last (`last`): after that its id is dead. */
+    WORLD_STREAM_FREE,
+
+    WORLD_STREAM_COMMAND_COUNT
+};
+
+/* A zone's version, or a region. Never the same twice in a session's length;
+ * WorldStream_Slot(id) is small, for the caller's own tables. */
+typedef uint32_t WorldStreamId;
+
+struct WorldStreamWindow
+{
+    /* Its south-west zone (world tile >> 3), and zones along an edge. */
+    int32_t base_x;
+    int32_t base_z;
+    int32_t side;
+};
+
+struct WorldStreamShow
+{
+    WorldStreamId zone;
+    /* Drawn there until now, or WORLD_STREAM_NONE. */
+    WorldStreamId instead_of;
+};
+
+struct WorldStreamCommand
+{
+    enum WorldStreamCommandType type;
+    /* What the ledger was asked: enum LedgerKindId, and the amount of it. */
+    int kind;
+    uint32_t amount;
+    uint32_t gpu_bytes;
+    /* The region's id, or the zone's with where it is. */
+    WorldStreamId id;
+    int32_t zone_x;
+    int32_t zone_z;
+    struct WorldStreamWindow window; /* MAKE_REGION, MAKE: of its region */
+    WorldStreamId region;            /* MAKE: the region it is a zone of */
+    int part;
+    uint32_t from;
+    uint32_t total;
+    /* The last unit of its sort for this id. */
+    bool last;
+    struct WorldStreamShow const* shows;
+    int show_count;
+};
+
+/* What a zone sends to the GPU, a buffer each. */
+struct WorldStreamPart
+{
+    uint32_t bytes;
+    uint32_t vertices;
+};
+
+struct WorldStreamLimits
+{
+    /* Zones along the edge of the largest window there will be. */
+    int side_max;
+    /* Zones being made at once: the jobs the caller has. */
+    int making_max;
+    /* Bytes made or being made and not shown yet: the GPU parts' bytes. One
+     * zone is always allowed. */
+    uint64_t ahead_bytes;
+    /* What a zone being made is counted as, until some have come. */
+    uint32_t zone_bytes_guess;
+    /* Frames after the last picture that used a zone before it is freed: the
+     * frames a GPU may be behind. */
+    uint32_t free_after_frames;
+    /* The renderer has its own copy of the zones (a GPU). Without it a landed
+     * zone is up. */
+    bool sends;
+    /* The parts' vertices are made here from the models, before they are sent. */
+    bool bakes;
+};
+
+struct WorldStreamStats
+{
+    int zones;
+    int carried; /* of the committed window, without a command */
+    int made;    /* begun for it */
+    int older;   /* places that showed an older version at the commit */
+    int seams;   /* of them, those shown together */
+    int shown;
+    uint64_t held_bytes; /* made and not shown, now, and the most */
+    uint64_t held_bytes_max;
+};
+
+struct WorldStream;
+
+/* ---- the state ------------------------------------------------------------- */
+
+size_t
+WorldStream_Bytes(struct WorldStreamLimits const* limits);
+
+/* In `memory`, WorldStream_Bytes of it, aligned for any type. Freeing it is
+ * the end: after WorldStream_Leave and once WorldStream_Idle, nothing is held. */
+struct WorldStream*
+WorldStream_Init(
+    void* memory,
+    struct WorldStreamLimits const* limits);
+
+/* ---- commands --------------------------------------------------------------- */
+
+/* A frame begins. */
+void
+WorldStream_Frame(struct WorldStream* ws);
+
+/* The next thing to do that the frame has room for. */
+bool
+WorldStream_Next(
+    struct WorldStream* ws,
+    struct Ledger* ledger,
+    struct WorldStreamCommand* out);
+
+/* ---- events ---------------------------------------------------------------- */
+
+/* The game wants this window from now on. Returns its region's id. */
+WorldStreamId
+WorldStream_Want(
+    struct WorldStream* ws,
+    struct WorldStreamWindow window);
+
+/* `units` to read. `same`, by place of the window (x + z * side), 1: its map,
+ * locs and settings are those of the window before it (the one wanted last
+ * that committed); NULL: none is. Read here, not kept. */
+void
+WorldStream_RegionMade(
+    struct WorldStream* ws,
+    WorldStreamId region,
+    uint32_t units,
+    uint8_t const* same);
+
+void
+WorldStream_RegionFailed(
+    struct WorldStream* ws,
+    WorldStreamId region);
+
+/* `units` to read; `parts` stay where they are until the zone is freed (they
+ * are sent again after a GPU loss). A zone of nothing has 0 and 0. */
+void
+WorldStream_ZoneMade(
+    struct WorldStream* ws,
+    WorldStreamId zone,
+    uint32_t units,
+    struct WorldStreamPart const* parts,
+    int part_count);
+
+void
+WorldStream_ZoneFailed(
+    struct WorldStream* ws,
+    WorldStreamId zone);
+
+/* The renderer has part `part`: they come up in the order they were sent. */
+void
+WorldStream_PartUp(
+    struct WorldStream* ws,
+    WorldStreamId zone,
+    int part);
+
+/* In zones (world tile >> 3). */
+void
+WorldStream_PlayerAt(
+    struct WorldStream* ws,
+    int32_t zone_x,
+    int32_t zone_z);
+
+/* Which way the camera looks, any length; 0, 0: not said. What is behind it
+ * comes after what is in front, but for the zones round the player. */
+void
+WorldStream_Facing(
+    struct WorldStream* ws,
+    int32_t dx,
+    int32_t dz);
+
+/* The server changed something in it: this version is not carried into another
+ * window. `again`: and it is made again for this one. */
+void
+WorldStream_ZoneChanged(
+    struct WorldStream* ws,
+    int32_t zone_x,
+    int32_t zone_z,
+    bool again);
+
+/* Every buffer is gone: what had been sent is sent again, nearest first, and
+ * shows nothing until it is up. */
+void
+WorldStream_GpuLost(struct WorldStream* ws);
+
+/* No world is wanted: everything is let go, by commands. */
+void
+WorldStream_Leave(struct WorldStream* ws);
+
+/* ---- answers --------------------------------------------------------------- */
+
+/* THE ONE DECISION: the version drawn at this zone of the world, or
+ * WORLD_STREAM_NONE (the owner: black for now). */
+WorldStreamId
+WorldStream_Shown(
+    struct WorldStream const* ws,
+    int32_t zone_x,
+    int32_t zone_z);
+
+/* The version that will be there when all has come. */
+WorldStreamId
+WorldStream_Coming(
+    struct WorldStream const* ws,
+    int32_t zone_x,
+    int32_t zone_z);
+
+/* Of the window whose region is made and not committed yet: what a place of it
+ * has been given already (a carried zone), for LAND_REGION and COMMIT. */
+WorldStreamId
+WorldStream_Carried(
+    struct WorldStream const* ws,
+    int32_t zone_x,
+    int32_t zone_z);
+
+/* The region in use. */
+WorldStreamId
+WorldStream_Region(struct WorldStream const* ws);
+
+/* The nine zones round the player show something: a picture may be drawn. */
+bool
+WorldStream_Near(struct WorldStream const* ws);
+
+/* The wanted window is committed and every zone of it shown. */
+bool
+WorldStream_Whole(struct WorldStream const* ws);
+
+/* Whole (or nothing wanted), and nothing left to free: no command will come
+ * without an event. One comparison, for the frames when no world streams. */
+bool
+WorldStream_Idle(struct WorldStream const* ws);
+
+/* Below WorldStream_Slots: an index for a table beside this one. */
+int
+WorldStream_Slot(WorldStreamId id);
+
+int
+WorldStream_Slots(struct WorldStream const* ws);
+
+struct WorldStreamStats
+WorldStream_Stats(struct WorldStream const* ws);
+
+char const*
+WorldStream_CommandName(enum WorldStreamCommandType type);
+
+#endif
