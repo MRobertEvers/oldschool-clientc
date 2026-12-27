@@ -294,8 +294,6 @@ struct PlatformXIOHeld
 /* How many archives may be read ahead of their unpacking: a large one does not
  * keep the small ones behind it waiting. */
 #define BUDGET_UNPACKING_MAX 4
-/* What the ledger is asked for at once, in rscache's work. */
-#define BUDGET_UNPACK_WORK 250000u
 
 /* A held read whose bytes are here. */
 struct PlatformXIOUnpacking
@@ -3833,9 +3831,9 @@ budget_unpack_oldest(
     int unbounded)
 {
     uint64_t const left = px->unpacking[0].work_left;
-    uint64_t const work = unbounded                   ? RSCACHE_UNPACK_ALL
-                          : left < BUDGET_UNPACK_WORK ? RSCACHE_UNPACK_STEP_MIN + left
-                                                      : BUDGET_UNPACK_WORK;
+    uint64_t const work = unbounded                     ? RSCACHE_UNPACK_ALL
+                          : left < RSCACHE_UNPACK_SLICE ? RSCACHE_UNPACK_STEP_MIN + left
+                                                        : RSCACHE_UNPACK_SLICE;
 
     if( !unbounded && !Ledger_Ask(px->ledger, LEDGER_UNPACK, (uint32_t)(work / 1000u) + 1u, 0) )
         return -1;

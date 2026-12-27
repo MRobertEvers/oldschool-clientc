@@ -38,6 +38,8 @@ enum RSCache_UnpackStatus
  * (about 20,000) are how far one goes past its work. */
 #define RSCACHE_UNPACK_STEP_MIN 4096u
 #define RSCACHE_UNPACK_ALL UINT64_MAX
+/* A step that keeps every phase under half a millisecond there. */
+#define RSCACHE_UNPACK_SLICE 160000u
 
 /* What unpacking the dat2 container costs, from its head. 0: it has no sound
  * one. `xtea_key`: four words, or NULL for none. */

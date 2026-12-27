@@ -319,8 +319,7 @@ test_cache(
                 continue;
             container = (const uint8_t*)raw->data;
             whole = unpack(RSCache_UnpackBegin(container, (size_t)raw->data_size, NULL), RSCACHE_UNPACK_ALL);
-            /* A quarter of a millisecond a step, and any. */
-            stepped = unpack(RSCache_UnpackBegin(container, (size_t)raw->data_size, NULL), 250000u);
+            stepped = unpack(RSCache_UnpackBegin(container, (size_t)raw->data_size, NULL), RSCACHE_UNPACK_SLICE);
             random = unpack(RSCache_UnpackBegin(container, (size_t)raw->data_size, NULL), 0);
             if( !same(&whole, &stepped) || !same(&whole, &random) )
                 printf("   table %d group %d\n", table, id);
@@ -337,7 +336,7 @@ test_cache(
         }
     }
     RSCache_Dat2DiskFree(disk);
-    printf("   part %d of %d: %d groups, %d refused; longest step of 250000: stored %.2f bzip2 %.2f gzip %.2f ms\n",
+    printf("   part %d of %d: %d groups, %d refused; longest step: stored %.2f bzip2 %.2f gzip %.2f ms\n",
            part, parts, groups, refused, (double)longest[0] / 1e6, (double)longest[1] / 1e6, (double)longest[2] / 1e6);
     RSCACHE_CHECK(groups > 0);
     return 0;
