@@ -1389,11 +1389,6 @@ scenery_acquire_model(
             config_loc->contour_ground_type != 0);
         if( hnd.kind != TORIDRAWMK_NONE )
         {
-            /* The build this replaced ended with a wants report off its final
-             * face_textures; the registry outlives any one model, so the clone
-             * reports in its place -- the same rule the whole-model cache hit
-             * below follows. */
-            world_builder_note_texture_wants(builder, ToriDraw_ModelRead(hnd));
             builder->scenery_deferred_angle = 0;
             builder->stats.share_clone++;
         }
@@ -1407,7 +1402,8 @@ scenery_acquire_model(
          * predicate and the shape helpers disagree about this loc. */
         assert(builder->scenery_deferred_angle == 0);
         /* The wants registry outlives any one model; re-report from the copy
-         * exactly as a fresh build reports from its final face_textures. */
+         * or the clone exactly as a fresh build reports from its final
+         * face_textures. */
         world_builder_note_texture_wants(builder, ToriDraw_ModelRead(hnd));
     }
     else

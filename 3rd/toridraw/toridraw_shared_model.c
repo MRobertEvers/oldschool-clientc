@@ -408,21 +408,32 @@ lit_colours_new(
     return lc;
 }
 
-/* FNV-1a over the face count and the three arrays. */
-static uint32_t
+/* The face count and the three arrays, eight bytes at a time: every lit
+ * placement of a build is hashed once, a few hundred bytes each. A bucket and
+ * a first test only -- lit_colours_same decides. */
+static uint64_t
 lit_colours_hash_part(
-    uint32_t h,
+    uint64_t h,
     hsl16_t const* a,
     int face_count)
 {
     unsigned char const* p = (unsigned char const*)a;
     size_t const n = (size_t)face_count * sizeof(hsl16_t);
     size_t i;
+    uint64_t w;
 
-    for( i = 0; i < n; i++ )
+    for( i = 0; i + sizeof(w) <= n; i += sizeof(w) )
     {
-        h ^= p[i];
-        h *= 16777619u;
+        memcpy(&w, p + i, sizeof(w));
+        h = (h ^ w) * 0x9e3779b97f4a7c15ull;
+        h ^= h >> 32;
+    }
+    if( i < n )
+    {
+        w = 0;
+        memcpy(&w, p + i, n - i);
+        h = (h ^ w) * 0x9e3779b97f4a7c15ull;
+        h ^= h >> 32;
     }
     return h;
 }
@@ -434,11 +445,11 @@ lit_colours_hash(
     hsl16_t const* c,
     int face_count)
 {
-    uint32_t h = (2166136261u ^ (uint32_t)face_count) * 16777619u;
+    uint64_t h = 0xcbf29ce484222325ull ^ (uint64_t)(uint32_t)face_count;
 
     h = lit_colours_hash_part(h, a, face_count);
     h = lit_colours_hash_part(h, b, face_count);
-    return lit_colours_hash_part(h, c, face_count);
+    return (uint32_t)lit_colours_hash_part(h, c, face_count);
 }
 
 static bool
