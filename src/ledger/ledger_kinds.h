@@ -35,6 +35,7 @@ enum LedgerKindId
     LEDGER_BIND,  /* a sequence given to the locs that play it: 1 */
     /* The rest. */
     LEDGER_MAP,   /* a step of the world map's decode: 1 */
+    LEDGER_REGION, /* a region of it decoded: 1 */
     LEDGER_MUSIC, /* a step of a song's unpacking: 1 */
     LEDGER_JIT,   /* scripts written into the script store */
     LEDGER_RETIRE, /* half of a swapped-out world freed: 1 */
@@ -66,6 +67,7 @@ LedgerKindId_Name(int kind)
         [LEDGER_BUILD] = "build",
         [LEDGER_FEED] = "feed",
         [LEDGER_MAP] = "map",
+        [LEDGER_REGION] = "region",
         [LEDGER_MUSIC] = "music",
         [LEDGER_JIT] = "jit",
         [LEDGER_RETIRE] = "retire",

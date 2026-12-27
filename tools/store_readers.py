@@ -38,7 +38,6 @@ ROWS = {
     "engine/dat2/task_dat2_music_load.c": INPUT,
     "engine/dat2/task_dat2_sound_load.c": INPUT,
     "engine/dat2/task_dat2_title_panel_load.c": TABLE,
-    "engine/dat2/task_dat2_worldmap_geography_load.c": NEXT,
     "engine/dat2/task_dat2_worldmap_load.c": NEXT,
     "engine/dat2/task_dat2_sequence_load.c": RECORD,
     "engine/dat2/task_dat2_dbindex_load.c": RECORD,

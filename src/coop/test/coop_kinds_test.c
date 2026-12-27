@@ -23,6 +23,7 @@
 #include "coop/kinds/coop_sprite_decode.h"
 #include "coop/kinds/coop_texture_decode.h"
 #include "coop/kinds/coop_worldmap_decode.h"
+#include "coop/kinds/coop_worldmap_region.h"
 #include "coop/test/coop_kinds_run.h"
 #include "coop/test/coop_test.h"
 #include "mem/torimem_rscache.h"
@@ -304,6 +305,28 @@ add_textures(
     RSCache_Dat2DiskArchiveFree(group);
 }
 
+/* Regions of the main map, each a headerless file that is the whole of it, and
+ * one that the cache does not have. */
+static void
+add_worldmap_regions(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile)
+{
+    for( int x = 48; x < 52; x++ )
+        for( int y = 48; y < 52; y += 3 )
+        {
+            struct CoopWorldMapSource const source = {
+                .group = x << 8 | y, .headerless = 1, .planes = 4, .region_x = x, .region_y = y };
+
+            store(set, disk, RSCACHE_DAT2_TABLE_WORLDMAP_GEOGRAPHY, source.group);
+            store(set, disk, RSCACHE_DAT2_TABLE_WORLDMAP_GROUND, source.group);
+            KindsSet_Add(set, COOP_KIND_WORLDMAP_REGION, CoopWorldMapRegion_In(profile, 0, &source, 1));
+        }
+    KindsSet_Add(set, COOP_KIND_WORLDMAP_REGION,
+        CoopWorldMapRegion_In(profile, 0, &(struct CoopWorldMapSource){ .group = 7, .headerless = 1, .planes = 1 }, 1));
+}
+
 /* What the set's store holds, twice over, and one that it does not. */
 static void
 add_archive_reads(struct KindsSet* set)
@@ -398,6 +421,7 @@ main(
     add_sequences(&set, disk, &profile);
     add_fonts(&set, disk, &profile);
     add_textures(&set, disk, &profile);
+    add_worldmap_regions(&set, disk, &profile);
     add_archive_reads(&set);
 
     run = KindsRun_New(&set, NULL);

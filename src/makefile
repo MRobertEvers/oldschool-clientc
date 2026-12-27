@@ -926,7 +926,8 @@ COOP_KINDS_ENGINE_SRCS = engine/torirs_types.c engine/torirs_component_hook.c en
 COOP_SRCS = $(COOP_RUNTIME_SRCS) coop/coop_carrier_platform.c coop/kinds/coop_kinds.c coop/kinds/coop_archive_bytes.c \
 	coop/kinds/coop_sound_render.c coop/kinds/coop_sample_decode.c coop/kinds/coop_worldmap_decode.c \
 	coop/kinds/coop_model_decode.c coop/kinds/coop_sprite_decode.c coop/kinds/coop_sequence_decode.c \
-	coop/kinds/coop_archive_read.c coop/kinds/coop_font_decode.c coop/kinds/coop_texture_decode.c
+	coop/kinds/coop_archive_read.c coop/kinds/coop_font_decode.c coop/kinds/coop_texture_decode.c \
+	coop/kinds/coop_worldmap_region.c
 
 PORCELAIN_SRCS = plugin/porcelain/porcelain.c plugin/porcelain/porcelain_helpers.c \
 		plugin/porcelain/porcelain_panel.c
