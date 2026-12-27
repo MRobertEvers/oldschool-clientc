@@ -1423,7 +1423,7 @@ TaskRunner_HasLanded(struct TaskRunner const* runner)
  * clock says), and every other task is passed over as if it waited. For the
  * web's between-frames pump (App_PumpAsync): a deferred task whose own read
  * came in between two animation frames takes it up then, inside the
- * deferred queue's share of the frame, instead of waiting for the next
+ * frame's ledger, instead of waiting for the next
  * frame's floor. One pass, never a drain.
  */
 static inline enum TaskRunnerStat
