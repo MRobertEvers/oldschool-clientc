@@ -373,12 +373,14 @@ test-tracker-render
 test-trackers
 test-tree-refresh
 test-trig-tables-share
+test-trspk-atlas
 test-trspk-bake
 test-trspk-bake-profile
 test-trspk-color-simd
 test-trspk-modelarena-index
 test-trspk-order-sort
 test-trspk-swizzle-simd
+test-trspk-zone
 test-ui-slots
 test-uitree
 test-uitree-builder
@@ -435,3 +437,5 @@ check-quest-verbs
 # The coop runtime's module map (tools/coop_modules.py): includes, linking alone,
 # no mutable statics, and that the check itself can fail. Under five seconds.
 check-coop-modules
+# The frame ledger alone: its test, and that it builds and links without the rest.
+check-ledger-module

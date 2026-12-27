@@ -44,20 +44,20 @@ slice_run(
     struct MainHost* host,
     uint64_t next_frame_us)
 {
-    struct App* app = &host->app;
+    struct Ledger* const ledger = &host->app.ledger;
     int starved;
 
-    Ledger_Drawn(&app->ledger, next_frame_us);
-    starved = Ledger_Starved(&app->ledger);
+    Ledger_Drawn(ledger, next_frame_us);
+    starved = Ledger_Starved(ledger);
     if( starved != LEDGER_NO_KIND )
     {
-        Ledger_Only(&app->ledger, starved);
+        Ledger_Only(ledger, starved);
         slice_ask(host);
-        Ledger_Only(&app->ledger, LEDGER_NO_KIND);
+        Ledger_Only(ledger, LEDGER_NO_KIND);
     }
     slice_ask(host);
     host->loop_trace.slack_calls++;
-    host->loop_trace.slack_us += app->ledger.frame.sliced_us;
+    host->loop_trace.slack_us += ledger->frame.sliced_us;
 }
 
 void
