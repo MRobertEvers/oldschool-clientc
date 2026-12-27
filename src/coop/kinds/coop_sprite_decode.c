@@ -34,36 +34,41 @@ pixel_bytes(struct ToriRS_SpriteFrame const* frame)
     return (size_t)frame->width * (size_t)frame->height * sizeof(*frame->pixels_argb);
 }
 
+/* The pixels are written where they go. NULL: no frame has any. */
 static struct CoopParcel*
 new_part(
-    struct ToriRS_Sprite const* sprite,
+    struct RSCache_Dat2SpritePack const* pack,
     int sprite_id)
 {
     struct CoopLayout layout = { 0 };
-    struct CoopSpriteDecodeOut head = { .sprite_id = sprite_id, .count = sprite->frame_count };
+    struct CoopSpriteDecodeOut head = { .sprite_id = sprite_id, .count = pack->count };
     CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
-    struct CoopLayout pixels;
-    struct CoopParcel* part;
+    struct CoopSpriteFrame* const frames =
+        ToriMem_Calloc(ToriMem_Assets(), (size_t)pack->count + 1u, sizeof(*frames));
+    struct CoopParcel* part = NULL;
+    int with_pixels = 0;
 
-    head.frames = CoopLayout_Add(&layout, (size_t)head.count * sizeof(struct CoopSpriteFrame));
-    pixels = layout;
-    for( int i = 0; i < head.count; i++ )
-        if( sprite->frames[i].pixels_argb )
-            (void)CoopLayout_Add(&layout, pixel_bytes(&sprite->frames[i]));
-    part = CoopParcel_New(&layout);
-    CoopParcel_Write(part, at, &head, sizeof(head));
+    assert(frames);
+    head.frames = CoopLayout_Add(&layout, (size_t)head.count * sizeof(*frames));
     for( int i = 0; i < head.count; i++ )
     {
-        struct CoopSpriteFrame* const out = COOP_PARCEL_AT(part, head.frames, struct CoopSpriteFrame) + i;
-
-        memset(out, 0, sizeof(*out));
-        memcpy(&out->frame, &sprite->frames[i], sizeof(out->frame));
-        out->frame.pixels_argb = NULL;
-        if( !sprite->frames[i].pixels_argb )
+        if( !RSCache_Dat2SpriteHasPixels(&pack->sprites[i], pack->palette_length) )
             continue;
-        out->pixels = CoopLayout_Add(&pixels, pixel_bytes(&out->frame));
-        CoopParcel_Write(part, out->pixels, sprite->frames[i].pixels_argb, pixel_bytes(&out->frame));
+        ToriRS_SpriteFrameFromDat2(&frames[i].frame, &pack->sprites[i]);
+        frames[i].pixels = CoopLayout_Add(&layout, pixel_bytes(&frames[i].frame));
+        with_pixels++;
     }
+    if( with_pixels > 0 )
+    {
+        part = CoopParcel_New(&layout);
+        CoopParcel_Write(part, at, &head, sizeof(head));
+        CoopParcel_Write(part, head.frames, frames, (size_t)head.count * sizeof(*frames));
+    }
+    for( int i = 0; part && i < head.count; i++ )
+        if( frames[i].pixels )
+            RSCache_Dat2SpriteWritePixels(
+                &pack->sprites[i], pack->palette, COOP_PARCEL_AT(part, frames[i].pixels, int));
+    ToriMem_Free(ToriMem_Assets(), frames);
     return part;
 }
 
@@ -95,7 +100,6 @@ CoopSpriteDecode_Step(struct CoopSealed* self)
     struct CoopSpriteDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSpriteDecodeIn);
     struct CoopSpriteDecodeState* const state = self->state;
     struct RSCache_Dat2SpritePack* pack;
-    struct ToriRS_Sprite* sprite;
     struct RSCache profile;
 
     if( !state->asked )
@@ -113,11 +117,7 @@ CoopSpriteDecode_Step(struct CoopSealed* self)
         RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     if( !pack )
         return COOP_STEP_FAIL;
-    sprite = ToriRS_SpriteFromDat2Pack(pack, in->sprite_id);
+    self->emit = new_part(pack, in->sprite_id);
     RSCache_Dat2SpritePackFree(pack);
-    if( !sprite )
-        return COOP_STEP_FAIL;
-    self->emit = new_part(sprite, in->sprite_id);
-    ToriRS_SpriteFree(sprite);
-    return COOP_STEP_DONE;
+    return self->emit ? COOP_STEP_DONE : COOP_STEP_FAIL;
 }

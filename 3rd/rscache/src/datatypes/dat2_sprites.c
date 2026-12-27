@@ -98,6 +98,49 @@ RSCache_Dat2SpritePackFree(struct RSCache_Dat2SpritePack* pack)
     RSCACHE_FREE(pack);
 }
 
+bool
+RSCache_Dat2SpriteHasPixels(
+    struct RSCache_Dat2Sprite const* sprite,
+    int palette_length)
+{
+    int count;
+
+    assert(sprite);
+    /* Pixel buffers are always crop-sized (normalize expands crop to memory size). */
+    count = sprite->crop_width * sprite->crop_height;
+    if( count <= 0 )
+        return false;
+    assert(sprite->palette_pixels);
+    assert(sprite->pixel_alphas);
+    /* G1: an index past the palette is malformed data, not a colour. */
+    for( int i = 0; i < count; i++ )
+        if( (sprite->palette_pixels[i] & 0xFF) >= palette_length )
+            return false;
+    return true;
+}
+
+void
+RSCache_Dat2SpriteWritePixels(
+    struct RSCache_Dat2Sprite const* sprite,
+    int const* palette,
+    int* pixels)
+{
+    int count;
+
+    assert(sprite);
+    assert(palette);
+    assert(pixels);
+    count = sprite->crop_width * sprite->crop_height;
+    for( int i = 0; i < count; i++ )
+    {
+        int const index = sprite->palette_pixels[i] & 0xFF;
+        uint8_t const alpha = sprite->pixel_alphas[i];
+
+        /* Palette index 0 is always transparent. */
+        pixels[i] = index == 0 || alpha == 0 ? 0 : (int)((uint32_t)alpha << 24 | (uint32_t)palette[index]);
+    }
+}
+
 int*
 RSCache_Dat2SpriteGetPixels(
     struct RSCache_Dat2Sprite* sprite,
@@ -106,46 +149,15 @@ RSCache_Dat2SpriteGetPixels(
     int brightness)
 {
     int* pixels;
-    int pixel_count;
-    int pixel_index;
 
     assert(sprite);
     assert(palette);
     (void)brightness;
-
-    /* Pixel buffers are always crop-sized (normalize expands crop to memory size). */
-    pixel_count = sprite->crop_width * sprite->crop_height;
-    if( pixel_count <= 0 )
+    if( !RSCache_Dat2SpriteHasPixels(sprite, palette_length) )
         return NULL;
-    assert(sprite->palette_pixels);
-    assert(sprite->pixel_alphas);
-
-    /* G1: an index past the palette is malformed data, not a colour. */
-    for( pixel_index = 0; pixel_index < pixel_count; pixel_index++ )
-    {
-        if( (sprite->palette_pixels[pixel_index] & 0xFF) >= palette_length )
-            return NULL;
-    }
-
-    pixels = RSCACHE_CALLOC((size_t)pixel_count, sizeof(int));
+    pixels = RSCACHE_CALLOC((size_t)sprite->crop_width * (size_t)sprite->crop_height, sizeof(int));
     assert(pixels);
-
-    for( pixel_index = 0; pixel_index < pixel_count; pixel_index++ )
-    {
-        int palette_index = sprite->palette_pixels[pixel_index] & 0xFF;
-        uint8_t alpha;
-
-        /* Palette index 0 is always transparent. */
-        if( palette_index == 0 )
-            continue;
-
-        alpha = sprite->pixel_alphas[pixel_index];
-        if( alpha == 0 )
-            continue;
-
-        pixels[pixel_index] = (int)((uint32_t)alpha << 24 | (uint32_t)palette[palette_index]);
-    }
-
+    RSCache_Dat2SpriteWritePixels(sprite, palette, pixels);
     return pixels;
 }
 

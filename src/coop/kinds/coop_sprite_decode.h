@@ -56,12 +56,12 @@ struct CoopSpriteDecodeState
     int asked;
 };
 
-/* Its peak: the largest sprite of rev 242 is 3 MB of pixels, which are held as
- * decoded and as a part, over the indexed ones. */
+/* Its peak: the largest sprite of rev 242 is 3 MB of pixels, made over 2 MB of
+ * indexed ones and the archive. */
 #define COOP_SPRITE_DECODE_KIND                                                                    \
     {                                                                                              \
         .name = "sprite decode", .state_bytes = sizeof(struct CoopSpriteDecodeState),              \
-        .peak_bytes = 10u * 1024u * 1024u, .rounds_max = 1, .step = CoopSpriteDecode_Step          \
+        .peak_bytes = 7u * 1024u * 1024u, .rounds_max = 1, .step = CoopSpriteDecode_Step          \
     }
 
 #endif

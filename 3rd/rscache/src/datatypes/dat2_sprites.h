@@ -1,6 +1,7 @@
 #ifndef RSCACHE_DATATYPES_DAT2_SPRITES_H
 #define RSCACHE_DATATYPES_DAT2_SPRITES_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #define FLAG_VERTICAL 1
@@ -167,6 +168,22 @@ RSCache_Dat2SpriteGetPixels(
     int* palette,
     int palette_length,
     int brightness);
+
+/**
+ * The same in two parts, for a caller with memory of its own. HasPixels is
+ * false where GetPixels is NULL; WritePixels fills crop_width * crop_height of
+ * a sprite that has them.
+ */
+bool
+RSCache_Dat2SpriteHasPixels(
+    struct RSCache_Dat2Sprite const* sprite,
+    int palette_length);
+
+void
+RSCache_Dat2SpriteWritePixels(
+    struct RSCache_Dat2Sprite const* sprite,
+    int const* palette,
+    int* pixels);
 
 /** Release what RSCache_Dat2SpriteGetPixels returned. NULL is a no-op. */
 void

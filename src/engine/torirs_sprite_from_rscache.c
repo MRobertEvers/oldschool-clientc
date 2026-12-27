@@ -11,41 +11,27 @@
 #include <string.h>
 #include "log/torirs_log.h"
 
-static struct ToriRS_SpriteFrame
-sprite_frame_from_dat2_sprite(
-    struct RSCache_Dat2SpritePack const* pack,
-    int frame_index)
+void
+ToriRS_SpriteFrameFromDat2(
+    struct ToriRS_SpriteFrame* frame,
+    struct RSCache_Dat2Sprite const* def)
 {
-    struct ToriRS_SpriteFrame frame;
-    struct RSCache_Dat2Sprite* def;
-    int* px;
-
-    memset(&frame, 0, sizeof(frame));
-    assert(pack);
-    assert(frame_index >= 0 && frame_index < pack->count);
-
-    def = &pack->sprites[frame_index];
-    px = RSCache_Dat2SpriteGetPixels(def, pack->palette, pack->palette_length, 0);
-    if( !px )
-        return frame;
-
-    /* The decoder's pixels become the cache's (RSCache -> ASSET). */
-    frame.pixels_argb = (uint32_t*)ToriMem_TakeFromRSCache(
-        ToriMem_Assets(), px, (size_t)def->crop_width * (size_t)def->crop_height * sizeof(int));
+    assert(frame);
+    assert(def);
+    memset(frame, 0, sizeof(*frame));
     /* dat2 pixels arrive as (alpha << 24) | palette colour, the per-pixel
      * alpha table applied. @see ToriDraw_Sprite::alpha_channel. */
-    frame.alpha_channel = 1;
-    frame.width = def->crop_width > 0 ? def->crop_width : def->width;
-    frame.height = def->crop_height > 0 ? def->crop_height : def->height;
-    frame.crop_x = def->offset_x;
-    frame.crop_y = def->offset_y;
-    frame.crop_width = frame.width;
-    frame.crop_height = frame.height;
-    frame.trim_x = def->trim_x;
-    frame.trim_width = def->trim_width;
-    frame.trim_y = def->trim_y;
-    frame.trim_height = def->trim_height;
-    return frame;
+    frame->alpha_channel = 1;
+    frame->width = def->crop_width;
+    frame->height = def->crop_height;
+    frame->crop_x = def->offset_x;
+    frame->crop_y = def->offset_y;
+    frame->crop_width = frame->width;
+    frame->crop_height = frame->height;
+    frame->trim_x = def->trim_x;
+    frame->trim_width = def->trim_width;
+    frame->trim_y = def->trim_y;
+    frame->trim_height = def->trim_height;
 }
 
 struct ToriRS_Sprite*
@@ -81,9 +67,18 @@ ToriRS_SpriteFromDat2Pack(
     loaded = 0;
     for( i = 0; i < pack->count; i++ )
     {
-        sprite->frames[i] = sprite_frame_from_dat2_sprite(pack, i);
-        if( sprite->frames[i].pixels_argb )
-            loaded++;
+        struct RSCache_Dat2Sprite const* const def = &pack->sprites[i];
+        int* pixels;
+
+        if( !RSCache_Dat2SpriteHasPixels(def, pack->palette_length) )
+            continue;
+        pixels = ToriMem_Calloc(
+            ToriMem_Assets(), (size_t)def->crop_width * (size_t)def->crop_height, sizeof(*pixels));
+        assert(pixels);
+        RSCache_Dat2SpriteWritePixels(def, pack->palette, pixels);
+        ToriRS_SpriteFrameFromDat2(&sprite->frames[i], def);
+        sprite->frames[i].pixels_argb = (uint32_t*)pixels;
+        loaded++;
     }
 
     if( loaded <= 0 )

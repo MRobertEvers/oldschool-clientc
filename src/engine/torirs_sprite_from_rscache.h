@@ -3,8 +3,10 @@
 
 struct RSCache;
 struct RSCache_Dat2DiskArchive;
+struct RSCache_Dat2Sprite;
 struct RSCache_Dat2SpritePack;
 struct ToriRS_Sprite;
+struct ToriRS_SpriteFrame;
 
 /** Sprite archive `sprite_id` with `frame_count` frames of nothing. */
 struct ToriRS_Sprite*
@@ -25,6 +27,12 @@ struct ToriRS_Sprite*
 ToriRS_SpriteFromDat2Pack(
     struct RSCache_Dat2SpritePack* pack,
     int sprite_id);
+
+/** What `def` says of `frame`, whose pixels are the caller's to put. */
+void
+ToriRS_SpriteFrameFromDat2(
+    struct ToriRS_SpriteFrame* frame,
+    struct RSCache_Dat2Sprite const* def);
 
 struct RSCache_FileListDat;
 
