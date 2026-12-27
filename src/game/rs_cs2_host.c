@@ -4829,7 +4829,7 @@ exec_set_graphic(
     {
         /* Not resident: a sprite only puts something on screen, so the op
          * never waits for one. The node is bound to a scene id now and drawn
-         * without the picture until Task_SpriteFillContinuation fills that id
+         * without the picture until SpriteFillContinuation fills that id
          * (UITreeSceneBridge_BindSprite) -- a few frames late on a slow read,
          * as the reference's draw skips a graphic that has not arrived. An id
          * the table does not list binds to -1, which clears it. */
@@ -4863,7 +4863,7 @@ exec_set_graphic(
  * setfeedbacksprite(sprite, fade) -- Jagex Minimenu::SetFeedbackSprite (desktop
  * 216; Android 241 FUN_0068fa50). Bound the way cc_setgraphic binds a graphic:
  * never a wait; a sprite that is not resident is drawn once
- * Task_SpriteFillContinuation fills the bound scene id.
+ * SpriteFillContinuation fills the bound scene id.
  */
 static int
 exec_set_feedback_sprite(

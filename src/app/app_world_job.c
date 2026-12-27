@@ -3188,9 +3188,8 @@ app_world_job_commit(struct App* app)
     app_rebuild_rig_ended(app, 1);
     /* What the window held for the new scene applies now, in arrival order,
      * before the pump pops the next packet (they waited on the view's built
-     * trigger, which the end above fired): the owner stepping continuations
-     * of its own from inside the packet pump. */
-    app_background_entry_check(app, 1);
+     * trigger, which the end above fired). The one landing inside a turn: the
+     * packets it applies are this turn's own. */
     App_ZoneHeldFinishRoot(app);
     app_world_job_repeat_requested(app);
 }
@@ -3803,6 +3802,21 @@ app_slice_graveyard(struct App* app)
     Ledger_Done(&app->ledger);
 }
 
+/* The landings, the queue, and the landings again: what the queue finished may
+ * be what one waited for. A frame-locked run leaves nothing. */
+static void
+app_slice_queues(
+    struct App* app,
+    int before_picture)
+{
+    do
+    {
+        App_ContinuationsLand(app);
+        app_slice_background(app, before_picture);
+        App_ContinuationsLand(app);
+    } while( App_FrameLocked(app) && TaskRunner_HasReady(&app->background_runner) );
+}
+
 void
 app_slice_early(struct App* app)
 {
@@ -3818,10 +3832,8 @@ app_slice_early(struct App* app)
         app_slice_reap(app);
         while( app->scene && app->scene->graveyard_count > 0 )
             ToriDraw_SceneGraveyardDrain(app->scene, APP_GRAVEYARD_MODELS);
-        app_slice_background(app, 1);
-        return;
     }
-    app_slice_background(app, 1);
+    app_slice_queues(app, 1);
 }
 
 void
@@ -3837,7 +3849,7 @@ App_RunSliced(struct App* app)
         int moved = 0;
         (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
     }
-    app_slice_background(app, 0);
+    app_slice_queues(app, 0);
     app_slice_graveyard(app);
 }
 
@@ -3845,7 +3857,8 @@ bool
 App_SlicedWaits(struct App const* app)
 {
     assert(app);
-    return app->background_runner.queue->head || Platform_IO_BudgetHeld(app->frame_runner.px) > 0 ||
+    return app->background_runner.queue->head || RS_Pending_Working(app->pending) ||
+           Platform_IO_BudgetHeld(app->frame_runner.px) > 0 ||
            g_retired.builder || g_retired.world || (app->scene && app->scene->graveyard_count > 0);
 }
 

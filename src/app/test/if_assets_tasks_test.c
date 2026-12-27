@@ -21,7 +21,7 @@
  *     adds none, a failed load ends it and is remembered, a cancel ends it.
  *   - Sprites (moved from engine/test/cache_trim_test.c with the bridge's
  *     own pending list): a node bound to a sprite that is not resident gets a
- *     scene id at once and one fill task (Task_SpriteFillContinuation) listed in the
+ *     scene id at once and one fill task (SpriteFillContinuation) listed in the
  *     pending index; the sprite loads once through the assets table, is asked
  *     for again only after the SPRITE back-off, fills the reserved id when it
  *     lands; an id the sprites table does not list is never bound, and a
@@ -33,6 +33,7 @@
  */
 #include "app.h"
 #include "app/app_internal.h"
+#include "app/test/test_continuations.h"
 #include "asyncio.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
@@ -176,7 +177,10 @@ pump(struct Fixture* fx)
 {
     for( int pass = 0; pass < 8; pass++ )
     {
-        struct ToriRS_Task* task = fx->app.frame_runner.queue->head;
+        struct ToriRS_Task* task;
+
+        TestContinuations_BetweenTurns(fx->app.pending);
+        task = fx->app.frame_runner.queue->head;
         while( task )
         {
             struct ToriRS_Task* next = task->next;
@@ -191,7 +195,7 @@ pump(struct Fixture* fx)
 static int
 queued(struct Fixture const* fx)
 {
-    int n = 0;
+    int n = RS_Pending_Listed(fx->app.pending);
     for( struct ToriRS_Task* t = fx->app.frame_runner.queue->head; t; t = t->next )
         n++;
     return n;
@@ -1068,54 +1072,21 @@ test_npc_head_custom_loads_its_models(void)
 
 /* ---- a close the frame notices after its last pump ---------------------- */
 
-/* Runs `body` in a forked child: 1 when it died by SIGABRT (an assert). */
-static int
-dies_by_abort(void (*body)(void))
-{
-    pid_t pid;
-    int status = 0;
-
-    fflush(stdout);
-    fflush(stderr);
-    pid = fork();
-    assert(pid >= 0);
-    if( pid == 0 )
-    {
-        body();
-        _exit(0);
-    }
-    (void)waitpid(pid, &status, 0);
-    return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT;
-}
-
-static struct Fixture g_close_fx;
-
-static void
-publish_the_game_frame(void)
-{
-    TaskRunner_CheckPublishedAtStandstill(&g_close_fx.app.frame_runner, "the game frame");
-}
-
 /*
- * The frame's rebind of interface heads (app_if_head_poll) runs after the
- * frame's last pump and before the publish check (app/app_frame.c). It is
- * where a close that no later set noticed is first seen: app_if_forget_closed
- * drops the head and cancels its task, and the cancel wakes the task if it
- * is parked on its load. At the publish it is ready, having had its turn in
- * the frame's pump -- and all it will do is exit. Publishing over it is not a
- * frame published over late work (strict mode aborted here).
+ * A close that no later set noticed is first seen by the frame's rebind of
+ * interface heads (app_if_head_poll): it forgets the head, and what loads it
+ * ends at the next landing without waiting for the load.
  */
 static void
-test_a_close_seen_after_the_last_pump_publishes(void)
+test_a_close_seen_by_the_rebind(void)
 {
+    struct Fixture fx;
     struct ToriRS_Npctype* npc;
-    struct ToriRS_Task* task;
     int const com = 0x00e70001;
 
-    printf("TEST: a head whose interface closed, cancelled by the rebind after the frame's last pump, "
-           "does not trip the publish check\n");
-    fixture_init(&g_close_fx);
-    g_close_fx.app.tree = UITree_New(2);
+    printf("TEST: a head whose interface closed is dropped by the rebind, load and all\n");
+    fixture_init(&fx);
+    fx.app.tree = UITree_New(2);
     npc = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*npc));
     assert(npc);
     npc->transform_varbit = -1;
@@ -1124,31 +1095,23 @@ test_a_close_seen_after_the_last_pump_publishes(void)
     npc->heads = ToriMem_Alloc(ToriMem_Assets(), sizeof(*npc->heads));
     assert(npc->heads);
     npc->heads[0] = 70;
-    CacheProvider_NpctypeAdd(&g_close_fx.provider, 500, npc);
+    CacheProvider_NpctypeAdd(&fx.provider, 500, npc);
 
-    App_SetInterfaceNpcHead(&g_close_fx.app, com, 500);
-    pump(&g_close_fx);
+    App_SetInterfaceNpcHead(&fx.app, com, 500);
+    pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 70, 0) == 1, "the head waits on its model");
-    task = g_close_fx.app.frame_runner.queue->head;
-    TEST_ASSERT(task && task->parked, "parked on the load");
-    /* The frame's pump stepped it (this fixture's pump does not stamp). */
-    if( task )
-        task->turn = 1;
-    TEST_ASSERT(!dies_by_abort(publish_the_game_frame), "a parked head is no breach");
+    TEST_ASSERT(RS_Pending_Listed(fx.app.pending) == 1, "in one row");
 
     /* The dialogue closes; no later set says so; the frame rebinds. */
-    UITree_ReclaimInterfaceGroup(g_close_fx.app.tree, com >> 16);
-    app_if_head_poll(&g_close_fx.app);
-    TEST_ASSERT(head_of(&g_close_fx, com) == NULL, "the rebind forgot the closed head");
-    TEST_ASSERT(task && !task->parked && task->woke == TORIRS_WAKE_CANCELLED, "and its cancel woke the task");
-    TEST_ASSERT(!dies_by_abort(publish_the_game_frame), "publishing over a task that will only exit is no breach");
-
-    /* The next frame's pump: it exits. */
-    pump(&g_close_fx);
-    TEST_ASSERT(g_close_fx.app.frame_runner.queue->head == NULL, "the cancelled head task ended");
-    UITree_Free(g_close_fx.app.tree);
-    g_close_fx.app.tree = NULL;
-    fixture_free(&g_close_fx);
+    UITree_ReclaimInterfaceGroup(fx.app.tree, com >> 16);
+    app_if_head_poll(&fx.app);
+    TEST_ASSERT(head_of(&fx, com) == NULL, "the rebind forgot the closed head");
+    TEST_ASSERT(RS_Pending_Next(fx.app.pending, NULL) == NULL, "and cancelled its row");
+    pump(&fx);
+    TEST_ASSERT(RS_Pending_Listed(fx.app.pending) == 0, "which ended with its load still out");
+    UITree_Free(fx.app.tree);
+    fx.app.tree = NULL;
+    fixture_free(&fx);
 }
 
 /* E12 HEAD_CUSTOM, an EMPTY model list (0x2 with a count of 0): the
@@ -1646,7 +1609,7 @@ main(void)
     test_player_headicon_lifts();
     test_healthbar_tops();
     test_npc_head_custom_loads_its_models();
-    test_a_close_seen_after_the_last_pump_publishes();
+    test_a_close_seen_by_the_rebind();
     test_npc_head_custom_empty_list_shows_nothing();
     test_active_head_follows_its_npc();
     test_head_bind_adds_no_task();

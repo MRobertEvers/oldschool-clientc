@@ -2862,6 +2862,8 @@ App_Shutdown(struct App* app)
     /* Before the queues: a queue frees its tasks without ending their joins,
      * and a loader freed with it must not end the table's either. */
     Assets_Close(app->assets);
+    /* While the queue of a task one waits for is still there. */
+    RS_Pending_FreeAll(app->pending);
     app_background_runner_free(app);
     ToriRS_TaskQueue_Free(app->packet_runner.queue);
     ToriRS_IOBatch_Free(app->packet_runner.io);

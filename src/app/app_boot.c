@@ -352,13 +352,16 @@ App_BootWait(struct App* app)
          * task is parked (on a trigger, a cycle or another queue) is done. */
         if( app->background_runner.queue->head )
             deferred_stat = TaskRunner_RunUntil(&app->background_runner, 0);
+        App_ContinuationsAsk(app);
+        App_ContinuationsLandAll(app);
         app_world_local_load_poll(app);
         app_title_swap_if_pending(app);
         if( RS_ClientPhase_Ready(&app->phase) )
             app_async_polls(app);
         if( parallel_stat == TASK_RUNNER_IDLE && main_stat == TASK_RUNNER_IDLE &&
             (deferred_stat == TASK_RUNNER_IDLE || deferred_stat == TASK_RUNNER_WAITING) &&
-            RS_ClientPhase_Ready(&app->phase) && !UITreeRefresh_Pending(&app->tree_refresh) &&
+            !RS_Pending_Working(app->pending) && RS_ClientPhase_Ready(&app->phase) &&
+            !UITreeRefresh_Pending(&app->tree_refresh) &&
             !WorldLoadState_Inflight(&app->world_load) )
             break;
     }

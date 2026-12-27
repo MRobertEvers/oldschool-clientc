@@ -111,9 +111,8 @@ app_detached_waits_on_work(const struct App* app)
  * PENDING: work the client is still doing that can change what is on screen
  * or what a test reads -- the frame-start pump's report (BootPumpStats: the
  * boot, a settle, the parallel queue's loads), a parallel task a wake readied
- * since, and DETACHED work on the deferred queue that is not waiting only on
- * game time (continuations moved there from the parallel queue, where the
- * pump's report used to see them). Not a job's work: App_WorldSettled
+ * since, DETACHED work on the deferred queue that is not waiting only on game
+ * time, and continuations of the same sort. Not a job's work: App_WorldSettled
  * answers for a rebuild, so a caller that waits on "pending" never starts
  * waiting on a sliced world job. Every caller wants this: content_test's
  * settled(), clock hold and observation gate, t.settle (DriveCore_Settled),
@@ -124,21 +123,22 @@ int
 App_AsyncPending(const struct App* app)
 {
     assert(app);
-    return BootPumpStats_Pending(&app->pump_stats) || app_woken_since_pump(app) || app_detached_waits_on_work(app);
+    return BootPumpStats_Pending(&app->pump_stats) || app_woken_since_pump(app) || app_detached_waits_on_work(app) ||
+           (app->pending && RS_Pending_Working(app->pending));
 }
 
 /*
  * Is a task left on the parallel queue waiting on WORK? Every task the pump
  * leaves is done or parked (TaskRunner_PumpToStandstill), and what it is
  * parked on says whether anything is loading: a read, a load or a join
- * counted on it, a trigger is; a CYCLE (PT_CONTINUATION_AWAIT_CYCLE: a timed loc
- * merge, an icon's back-off, the widget-icon release a tick after the
- * script asked) waits on game time, which only the logic tick moves.
+ * counted on it, a trigger is; a CYCLE waits on game time, which only the logic
+ * tick moves.
  *
- * App_AsyncPending reports work, not time: the content test's virtual clock
- * (content_test.c) advances only while nothing is pending, so a widget icon
- * parked for its release tick held that clock still across a settle frame
- * and the quest driver's first command reached the server a tick early.
+ * App_AsyncPending reports work, not time (nor does RS_Pending_Working): the
+ * content test's virtual clock (content_test.c) advances only while nothing is
+ * pending, so a widget icon waiting for its release tick held that clock still
+ * across a settle frame and the quest driver's first command reached the server
+ * a tick early.
  * What the frame contract and the settles wait for is not decided here.
  */
 int
@@ -226,7 +226,8 @@ App_ClientBusy(const struct App* app)
 {
     assert(app);
     return App_MainQueueWaitsOnWork(app) || app_main_head_ready_for_settle(app) ||
-           app_queue_busy(&app->frame_runner, 1) || app_queue_busy(&app->background_runner, 1);
+           app_queue_busy(&app->frame_runner, 1) || app_queue_busy(&app->background_runner, 1) ||
+           (app->pending && RS_Pending_Working(app->pending));
 }
 
 /* ...and could some of it run at once, without a read landing or another
@@ -403,7 +404,7 @@ app_taskq_stats_continuation(
         file,
         "C %u %s %u %u %u %u %u %u %u %u %u\n",
         (unsigned)cont->kind,
-        cont->task && cont->task->name[0] ? cont->task->name : "-",
+        cont->def ? cont->def->name : "-",
         (unsigned)cont->prof_listed_frame,
         (unsigned)FrameClockSerial_RunOnce(&app->frame_clock.serial),
         (unsigned)cont->cancelled,
@@ -1580,13 +1581,12 @@ app_deferred_pump_loads(void* ud)
  * -- here -- and those are table loads on the parallel queue, which the
  * frame has already pumped. So inside the one pump, when every deferred task
  * is parked and the slice has time left, the parallel queue is pumped for
- * those loads (TaskRunner::idle) and the pump goes on: a continuation whose
- * load landed has had its turn, so it is stepped again only while the slice
- * lasts -- in a frame-locked run, which has no deadline, always, so it lands
- * in the frame its assets land in. Past the deadline nothing on the deferred
- * queue is stepped again; the loads it asked for are pumped once more on the
- * way out (they are always pumped; the next frame's pump would run them
- * anyway) and their continuations get their step in the next frame's pass.
+ * those loads (TaskRunner::idle) and the pump goes on: a task whose load landed
+ * has had its turn, so it is stepped again only while the slice lasts -- in a
+ * frame-locked run, which has no deadline, always. Past the deadline nothing on
+ * the deferred queue is stepped again; the loads it asked for are pumped once
+ * more on the way out (they are always pumped; the next frame's pump would run
+ * them anyway).
  */
 static void
 app_deferred_floor_pass_body(
@@ -1929,6 +1929,7 @@ App_RunOnce(
      * background task when a store is due. Outside the body for the same
      * reason as the sliced work below. */
     app_cs2jit_frame(app);
+    App_ContinuationsAsk(app);
     /* Outside the body, so that none of its early returns (a latched frame,
      * a boot) can starve the background queue. */
     app_slice_early(app);
@@ -2166,6 +2167,7 @@ app_frame_pump_top(struct App* app)
 
     {
         uint64_t const t_pump = FrameStats_Now();
+        App_ContinuationsLand(app);
         App_PumpAsync(app, 1);
         /* A local load whose gather has ended on the background queue is
          * built and finished here, where the parallel pump used to finish
@@ -2462,18 +2464,16 @@ app_frame_last_pump(
  * boot, and every client script, hook, timer fire and transmit handler,
  * first in first out) HOLDS the frame: nothing is published until it is
  * drained and its script settle has reached its fixed point. The parallel
- * queue (app->frame_runner) does NOT: a task on it (a loader, a
- * continuation, app/app_continuation.h) is carried across frames and a
- * frame published over it is a correct frame. Every phase that must have
+ * queue (app->frame_runner) does NOT: a task on it (a loader) is carried across
+ * frames and a frame published over it is a correct frame, as it is over a
+ * continuation that has not landed (app/app_continuation.h). Every phase that must have
  * the main queue's work done drains it through one function (App_DrainMain:
  * the packet pump, each script settle, the boot), which steps the parallel
  * queue while the main queue's head is parked on it. The parallel queue is
  * also pumped near the top of every frame until every task is done or
  * parked (App_PumpAsync), after the logic ticks, and last before the gate.
- * The background queue gets
- * one pump after the body (app_slice_early) and one after the picture
- * (App_RunSliced). Every `return 0`
- * below names its reason (app_frame_withheld), and a reason that is not
+ * The background queue gets one pump after the body (app_slice_early) and one
+ * after the picture (App_RunSliced). Every `return 0` below names its reason (app_frame_withheld), and a reason that is not
  * the packet side's is a breach.
  */
 static int

@@ -974,7 +974,7 @@ struct RS_CS2Host
      * A font a node names that is not resident yet (cc_settextfont, or a
      * group mounted inline from a script's op): the node keeps the font's id
      * -- a scene font id IS the cache font id -- and draws its text once this
-     * continuation has the font and uploads it (Task_FontFillContinuation,
+     * continuation has the font and uploads it (FontFillContinuation,
      * app/app_tasks_if_assets.c). NULL on a host without one: the text draws
      * once anything else uploads that font.
      */

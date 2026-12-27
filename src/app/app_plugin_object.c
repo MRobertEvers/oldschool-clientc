@@ -78,7 +78,7 @@ app_plugin_object_sync(
          * an object whose model is still loading would queue a task every
          * frame, and the packet queue is serial. */
         obj->load_pending = 1;
-        struct Task_SpawnContinuation* task = app_spawn_continuation_new(app, APP_SPAWN_PLUGIN_OBJECT, 0, 0, 0);
+        struct SpawnContinuation* task = app_spawn_continuation_new(app, APP_SPAWN_PLUGIN_OBJECT, 0, 0, 0);
         task->plugin_object = handle;
         app_spawn_continuation(app, task);
         return;

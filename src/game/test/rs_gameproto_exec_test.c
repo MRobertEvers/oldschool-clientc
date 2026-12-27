@@ -10,6 +10,7 @@
 #include "mem/torirs_mem.h"
 #include "app.h"
 #include "app/app_internal.h"
+#include "app/test/test_continuations.h"
 #include "engine/uitree_builder/task_interface_open.h"
 #include "game/rs_chat.h"
 #include "game/rs_clientcode.h"
@@ -1882,10 +1883,10 @@ main(void)
         struct App* app = calloc(1, sizeof(*app));
         static struct World loc_world;
         static char loc_builder[1];
-        struct Task_LocChangeContinuation* change;
-        struct Task_LocChangeContinuation* newer;
-        struct Task_LocChangeContinuation* newest;
-        struct Task_LocChangeContinuation probe;
+        struct LocChangeContinuation* change;
+        struct LocChangeContinuation* newer;
+        struct LocChangeContinuation* newest;
+        struct LocChangeContinuation probe;
         int seq = -1;
         int carried;
 
@@ -1913,12 +1914,10 @@ main(void)
         App_WorldLocChange(app, 12, 34, 0, 32744 /* loc */, 22 /* grounddecor */, 0);
         App_WorldSceneryAnim(app, 12, 34, 0, 22, 8068 /* seq */);
         TEST_EXEC_ASSERT(app->packet_runner.queue->head == NULL, "nothing on the packet FIFO");
-        TEST_EXEC_ASSERT(app->frame_runner.queue->head != NULL, "the change is a continuation");
-        TEST_EXEC_ASSERT(
-            app->frame_runner.queue->head->next == NULL, "and the anim queued no task behind it");
+        TEST_EXEC_ASSERT(RS_Pending_Listed(app->pending) == 1, "the change is a continuation, the anim none");
         change = app_loc_change_pending(app, WORLDVIEW_ROOT, 12, 34, 0, 3);
         TEST_EXEC_ASSERT(
-            change == (struct Task_LocChangeContinuation*)app->frame_runner.queue->head,
+            change == RS_CONTINUATION_OF(struct LocChangeContinuation, TestContinuations_Newest(app->pending)),
             "the pending index finds it by view, tile, level and layer");
         TEST_EXEC_ASSERT(change->carry.unfound_set == 1, "nothing stood: the change keeps it");
         TEST_EXEC_ASSERT(change->carry.unfound_seq == 8068, "the sequence it keeps");
@@ -1936,8 +1935,8 @@ main(void)
         /* A second change for the tile replaces the first: one pending spawn
          * per tile and layer, overwritten. */
         App_WorldLocChange(app, 12, 34, 0, 32743, 22, 0);
-        newer = (struct Task_LocChangeContinuation*)app->frame_runner.queue->head->next;
-        TEST_EXEC_ASSERT(newer != NULL, "the second change is queued");
+        TEST_EXEC_ASSERT(RS_Pending_Listed(app->pending) == 2, "the second change is made");
+        newer = RS_CONTINUATION_OF(struct LocChangeContinuation, TestContinuations_Newest(app->pending));
         TEST_EXEC_ASSERT(change->cont.cancelled, "and the first is cancelled");
         TEST_EXEC_ASSERT(
             app_loc_change_pending(app, WORLDVIEW_ROOT, 12, 34, 0, 3) == newer,
@@ -2008,11 +2007,10 @@ main(void)
          * own now, with its World row made at the packet:
          * app/test/app_tasks_effects_test.c.) */
 
-        /* Freeing the queue with the changes unrun unlists every one of them
-         * from the pending index. */
         ToriRS_TaskQueue_Free(app->packet_runner.queue);
         ToriRS_TaskQueue_Free(app->frame_runner.queue);
-        TEST_EXEC_ASSERT(RS_Pending_Listed(app->pending) == 0, "freed unrun, every change unlisted");
+        RS_Pending_FreeAll(app->pending);
+        TEST_EXEC_ASSERT(RS_Pending_Listed(app->pending) == 0, "freed where they stand, every change");
         App_PendingFree(app);
         App_AssetsFree(app);
         exec_test_provider_free(app->provider);
@@ -2515,7 +2513,6 @@ main(void)
             Assets_SetLoader(app->assets, ASSET_KIND_IF_GROUP, &loader);
         }
         app->host.provider = provider;
-        app->host.assets = app->assets;
         CacheProvider_SetAssets(provider, app->assets);
         app->host.bridge = &app->bridge;
         CacheProvider_SetAssetQueue(provider, app->frame_runner.queue);
@@ -2726,7 +2723,7 @@ main(void)
         TEST_EXEC_ASSERT(RS_Pending_Find(app->pending, APP_CONTINUATION_IF_PLAYER_MODEL_BUILD, key) != NULL,
                          "the build is a pending continuation");
         TEST_EXEC_ASSERT(app->packet_runner.queue->head == NULL, "and nothing waits on the packet queue");
-        TEST_EXEC_ASSERT(app->frame_runner.queue->head != NULL, "it is on the parallel queue");
+        TEST_EXEC_ASSERT(app->frame_runner.queue->head == NULL, "nor on any other: it is no task");
         model->composition = ++app->if_models.composition_serial;
         App_IfPlayerModelBuildContinuation(app, model);
         TEST_EXEC_ASSERT(RS_Pending_Count(app->pending, APP_CONTINUATION_IF_PLAYER_MODEL_BUILD) == 1,

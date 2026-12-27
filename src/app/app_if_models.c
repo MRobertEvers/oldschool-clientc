@@ -2,7 +2,7 @@
  * Interface models: the chathead and model stores and their bind, and the
  * player-model compositions and the tasks that load them. The tasks that load
  * a chathead, an IF_SETMODEL or an IF_SETOBJECT are the interface-assets
- * family's (Task_IfModelContinuation, app/app_tasks_if_assets.c).
+ * family's (IfModelContinuation, app/app_tasks_if_assets.c).
  *
  * One translation unit of the App layer. Everything here may read and write
  * `struct App`; what crosses to another unit of the layer is declared in
@@ -16,7 +16,7 @@
 
 /* Interface chathead: the store remembers what the server told a MODEL
  * widget to show (reference IfType model1Type/model1Id), a continuation loads
- * and composites it (Task_IfModelContinuation), and app_if_head_poll binds the composite
+ * and composites it (IfModelContinuation), and app_if_head_poll binds the composite
  * onto the widget whenever the tree moves. What a head shows is
  * enum UIIfHeadKind (ui/uitree_if_models.h). */
 
@@ -415,7 +415,7 @@ Task_AppIfPlayerModel_Run(
      * this waits on the packet queue, in wire order. The idk CONFIGS only:
      * the default appearance's kit models (what CreateTask_PlayerAppearanceLoad
      * also fetched) are not what BODYTYPE draws, and what it draws is the
-     * build's (Task_IfPlayerModelBuildContinuation, a continuation). The
+     * build's (IfPlayerModelBuildContinuation, a continuation). The
      * table is ONE load (ASSET_CONFIG_IDK_TABLE, every kit from 0 up to the
      * first id the cache does not hold), not one awaited load per kit. */
     if( self->op == APP_IFPLAYER_BODYTYPE )
@@ -868,7 +868,7 @@ app_if_head_wants(struct App* app)
  * is mounted, then only re-applies when the tree generation changes
  * (remount/rebuild) -- mirroring the reference resolving getModel every draw.
  * Nothing here loads or composites anything new: a head is attempted once, by
- * its task (Task_IfModelContinuation, app/app_tasks_if_assets.c). A head that needs a
+ * its task (IfModelContinuation, app/app_tasks_if_assets.c). A head that needs a
  * want when the tree has moved -- left with no task (a logout cancelled it, a
  * checkpoint restored it), or an npc head whose varps now choose another npc
  * -- has it raised by app_if_head_wants, before the frame's last pump; this

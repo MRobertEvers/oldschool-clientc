@@ -1,6 +1,6 @@
 /*
  * The music install as a continuation that awaits (app/app_tick.c,
- * Task_MusicInstallContinuation), on an App with the parallel queue, the assets table,
+ * MusicInstallContinuation), on an App with the parallel queue, the assets table,
  * the pending index and a fake ASSET_KIND_MUSIC loader:
  *
  *   - a request the player holds is one task and one load, however many ticks
@@ -20,6 +20,7 @@
 
 #include "app.h"
 #include "app/app_internal.h"
+#include "app/test/test_continuations.h"
 #include "asyncio.h"
 #include "audio/torirs_music.h"
 #include "engine/asset_requests.h"
@@ -129,7 +130,10 @@ pump(struct Fixture* fx)
 {
     for( int pass = 0; pass < 8; pass++ )
     {
-        struct ToriRS_Task* task = fx->app.frame_runner.queue->head;
+        struct ToriRS_Task* task;
+
+        TestContinuations_BetweenTurns(fx->app.pending);
+        task = fx->app.frame_runner.queue->head;
         while( task )
         {
             struct ToriRS_Task* next = task->next;
@@ -144,7 +148,7 @@ pump(struct Fixture* fx)
 static int
 queued(struct Fixture const* fx)
 {
-    int n = 0;
+    int n = RS_Pending_Listed(fx->app.pending);
     for( struct ToriRS_Task* t = fx->app.frame_runner.queue->head; t; t = t->next )
         n++;
     return n;

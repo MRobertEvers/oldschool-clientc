@@ -588,14 +588,6 @@ TaskRunner_HasReady(struct TaskRunner const* runner)
  * path that cannot pump before its publish: the emit list is already built,
  * and a pump after it would change the scene the platform renders under it.
  * Such a task starts at the next frame's top pump and never holds a frame.
- *
- * A task a CANCEL woke is passed over too. The client still cancels after
- * that pump -- the frame's interface rebind (app_if_head_poll) cancels the
- * head task of an interface that closed -- and a cancel makes a parked task
- * ready (rs_pending.c), but all it will do is exit: nothing on the frame is
- * late. Any other wake there is still work left behind. (A pump to a
- * standstill runs a task it woke, so one still ready with this wake was woken
- * after the pump.)
  */
 static inline void
 TaskRunner_CheckPublishedAtStandstill(
@@ -608,7 +600,7 @@ TaskRunner_CheckPublishedAtStandstill(
     assert(parallel_queue->queue);
     assert(site);
     for( task = parallel_queue->queue->head; task; task = task->next )
-        if( !task->io.pending && !task->parked && task->turn != 0 && task->woke != TORIRS_WAKE_CANCELLED )
+        if( !task->io.pending && !task->parked && task->turn != 0 )
             break;
     if( task )
     {
@@ -682,7 +674,7 @@ TaskRunner_PumpBegin(struct TaskRunner* runner)
  *
  *   - Only deferred work waits on the CLOCK. A main- or parallel-queue task
  *     parked on a client cycle would hold what awaits it -- a packet, a
- *     frame -- on game time; a timed continuation is detached.
+ *     frame -- on game time.
  *   - A MAIN-queue task never parks on a trigger a DETACHED task owns: the
  *     packet queue would then wait on sliced work (one slice a frame), which
  *     the owner's rule forbids. (A count on a loader's decode half on the
@@ -848,18 +840,6 @@ TaskRunner_Step(struct TaskRunner* runner)
             }
             if( runner->io->active_count >= TASK_RUNNER_SLICE_READS_MAX )
                 continue;
-        }
-
-        /* Its step is a unit of its own, and there is no room for it: the
-         * next pump's, and that is its turn of this one. (Its first step asks
-         * for what it waits on, which is free.) */
-        if( timed && runner->io->slice.ledger && task->turn_asked && task->turn != 0 &&
-            !Ledger_Ask(runner->io->slice.ledger, task->turn_kind, 1, 0) )
-        {
-            task->turn = runner->pump;
-            task->spent_pump = runner->pump;
-            passed_spent = 1;
-            continue;
         }
 
         runner->tasks_run++;

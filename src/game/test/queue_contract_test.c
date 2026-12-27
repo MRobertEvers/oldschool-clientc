@@ -21,18 +21,16 @@
  *      pump ended before that is caught (TaskRunner_PumpEnd asserts).
  *   3. NO TASK IS LEFT WITHOUT ITS TURN. A background pump that leaves a
  *      task that could run unstepped is caught.
- *   5. THE WAITS. The set of things a task on the parallel queue may wait on
- *      is closed (task_trigger.h has the kinds; game/rs_continuation.h the
- *      macros): an asset, many assets, a join on tasks it fanned out, its
- *      turn behind an earlier task for the same key (that task's end), the
- *      rebuild of its view (the view's built trigger), a client cycle (a
- *      clock). Each PARKS the task with its kind recorded (a pump ends on it
- *      without a breach) and the task is not stepped again until what it
- *      parked on wakes it -- the count reaching 0, the trigger firing or
- *      being abandoned, the clock reaching its cycle -- and a cancel wakes it
- *      at once. There is no free-form state wait any more. The trigger
- *      layer's own pins (prime, fire, abandon, loops, cancel) are
- *      game/test/task_trigger_test.c.
+ *   5. THE WAITS. The set of things a task may wait on besides its read is
+ *      closed (task_trigger.h has the kinds): an asset, many assets, a join on
+ *      tasks it fanned out, a trigger, and, on the background queue, a client
+ *      cycle. Each PARKS the task with its kind recorded (a pump ends on it
+ *      without a breach) and the task is not stepped again until what it parked
+ *      on wakes it: the count reaching 0, the trigger firing or being
+ *      abandoned, the clock reaching its cycle. The trigger layer's own pins
+ *      (prime, fire, abandon, loops) are game/test/task_trigger_test.c; a
+ *      continuation is no task and waits in the want table
+ *      (game/test/rs_continuation_test.c).
  *   4. WHO STEPS THE BACKGROUND QUEUE. A background pass entered from inside
  *      the script settle, or from inside a task of another queue, trips the
  *      check; the job owner's finish (owner = 1) from the packet pump does
@@ -52,8 +50,6 @@
  */
 #include "asyncio.h"
 #include "engine/asset_requests.h"
-#include "game/rs_continuation.h"
-#include "game/rs_pending.h"
 #include "task_runner.h"
 
 #include <assert.h>
@@ -761,64 +757,45 @@ test_who_steps_the_background_queue(void)
 
 /* --- 5. the waits --------------------------------------------------------------- */
 
-enum
-{
-    KIND_WAITER = RS_PENDING_KINDS_TEST_FIRST,
-};
-
 enum WaitMode
 {
     W_ASSET = 0,
     W_ASSETS,
     W_JOIN,
-    W_TURN,
-    W_REBUILD,
+    W_TRIGGER,
     W_CYCLE,
     W_MODES,
 };
 
-static char const* const k_mode_names[W_MODES] = { "asset", "assets", "join", "turn", "rebuild", "cycle" };
+static char const* const k_mode_names[W_MODES] = { "asset", "assets", "join", "trigger", "cycle" };
 static int const k_mode_kinds[W_MODES] = {
-    TORIRS_TASK_WAIT_ASSET, TORIRS_TASK_WAIT_ASSET,   TORIRS_TASK_WAIT_JOIN,
-    TORIRS_TASK_WAIT_TURN,  TORIRS_TASK_WAIT_REBUILD, TORIRS_TASK_WAIT_CYCLE,
+    TORIRS_TASK_WAIT_ASSET,   TORIRS_TASK_WAIT_ASSET, TORIRS_TASK_WAIT_JOIN,
+    TORIRS_TASK_WAIT_TRIGGER, TORIRS_TASK_WAIT_CYCLE,
 };
 
 /* The world the waits look at: an assets table with a loader that answers
- * only when told, a pending index, a client clock, a view whose built
- * trigger a rebuild (an outside owner here) primes. */
+ * only when told, a client clock, a trigger an outside owner primes. */
 struct NamedFx
 {
     struct TaskRunner runner;
     struct PlatformX_IO px;
     struct Assets* assets;
-    struct RS_Pending* index;
     struct ToriRS_Clock clock;
-    int built;
-    struct ToriRS_Trigger view_built;
-    struct ToriRS_TriggerOwner rebuild;
-    struct ToriRS_TriggerOwner rebuild2;
-    /* What the earlier task for the waiter's key waits on before it ends. */
-    struct ToriRS_Trigger gate;
-    struct ToriRS_TriggerOwner gate_owner;
-};
-
-enum
-{
-    OUT_WAITING = 0,
-    OUT_RESUMED,
-    OUT_CANCELLED,
+    struct ToriRS_Trigger trigger;
+    struct ToriRS_TriggerOwner owner;
+    struct ToriRS_TriggerOwner owner2;
 };
 
 struct Waiter
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_Continuation cont;
     struct NamedFx* fx;
     int mode;
     int join;
+    enum AssetOutcome asset;
     uint32_t due;
-    int* outcome;
+    int* resumed;
     int runs;
 };
 
@@ -848,12 +825,6 @@ named_fake_resident(void* data, struct AssetKey key)
     return false;
 }
 
-static struct RS_PendingKey
-waiter_key(void)
-{
-    return RS_PendingKey_View(0, 3, 4, 0, 1, 1);
-}
-
 static int
 CycleSibling_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
@@ -876,12 +847,16 @@ Waiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     self->runs++;
     PT_BEGIN(&self->pt);
     if( self->mode == W_ASSET )
-        PT_CONTINUATION_AWAIT_ASSET(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 7, 0));
+    {
+        (void)Assets_AwaitOutcome(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 7, 0), &self->join, &self->asset);
+        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        CHECK(self->asset == ASSET_OUTCOME_LANDED);
+    }
     else if( self->mode == W_ASSETS )
     {
-        (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 8, 0), &self->cont.join);
-        (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 9, 0), &self->cont.join);
-        PT_CONTINUATION_AWAIT_ASSETS(fx->assets);
+        (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 8, 0), &self->join);
+        (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 9, 0), &self->join);
+        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
     }
     else if( self->mode == W_JOIN )
     {
@@ -893,78 +868,33 @@ Waiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
         sib->due = self->due;
         PT_INIT(&sib->pt);
         Task_Spawn(&self->task, &sib->task, &self->join);
-        PT_CONTINUATION_AWAIT_JOIN(join);
+        PT_TASK_JOIN(join);
     }
-    else if( self->mode == W_TURN )
-        PT_CONTINUATION_AWAIT_TURN(fx->index);
-    else if( self->mode == W_REBUILD )
-        PT_CONTINUATION_AWAIT_REBUILD(&fx->view_built, fx->built);
+    else if( self->mode == W_TRIGGER )
+        while( ToriRS_Trigger_Primed(&fx->trigger) )
+            PT_TASK_AWAIT_TRIGGER(&fx->trigger);
     else
-        PT_CONTINUATION_AWAIT_CYCLE(&fx->clock, self->due);
-    if( RS_Continuation_Cancelled(&self->cont) )
-    {
-        *self->outcome = OUT_CANCELLED;
-        PT_EXIT(&self->pt);
-    }
-    *self->outcome = OUT_RESUMED;
+        TASK_AWAIT_CYCLE(&self->task, &self->pt, &fx->clock, self->due);
+    *self->resumed = 1;
     PT_END(&self->pt);
 }
 
-static void
-Waiter_Free(struct ToriRS_Task* base)
-{
-    struct Waiter* self = (struct Waiter*)base;
-    RS_Continuation_Release(self->fx->index, self->fx->assets, &self->cont);
-    free(self);
-}
-
-static struct ToriRS_TaskVTable k_waiter_vtable = { .run = Waiter_Run, .free = Waiter_Free };
-
-/* The earlier task for the waiter's key (a turn waits for its end): it waits
- * on the fixture's gate, then ends. */
-struct Earlier
-{
-    struct ToriRS_Task task;
-    struct pt pt;
-    struct RS_Continuation cont;
-    struct NamedFx* fx;
-};
-
-static int
-Earlier_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
-{
-    struct Earlier* self = (struct Earlier*)base;
-    (void)io;
-    PT_BEGIN(&self->pt);
-    while( !self->cont.cancelled && ToriRS_Trigger_Primed(&self->fx->gate) )
-        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, &self->fx->gate);
-    PT_END(&self->pt);
-}
-
-static void
-Earlier_Free(struct ToriRS_Task* base)
-{
-    struct Earlier* self = (struct Earlier*)base;
-    RS_Continuation_Release(self->fx->index, self->fx->assets, &self->cont);
-    free(self);
-}
-
-static struct ToriRS_TaskVTable k_earlier_vtable = { .run = Earlier_Run, .free = Earlier_Free };
+static struct ToriRS_TaskVTable k_waiter_vtable = { .run = Waiter_Run, .free = task_free_libc };
 
 static struct Waiter*
-add_waiter(struct NamedFx* fx, int mode, uint32_t due, int* outcome)
+add_waiter(struct NamedFx* fx, int mode, uint32_t due, int* resumed)
 {
     struct Waiter* t = calloc(1, sizeof(*t));
     assert(t);
     t->task.vtable = &k_waiter_vtable;
-    snprintf(t->task.name, sizeof(t->task.name), "%sWaitContinuation", k_mode_names[mode]);
+    snprintf(t->task.name, sizeof(t->task.name), "%sWait", k_mode_names[mode]);
     t->fx = fx;
     t->mode = mode;
     t->due = due;
-    t->outcome = outcome;
-    *outcome = OUT_WAITING;
+    t->resumed = resumed;
+    *resumed = 0;
     PT_INIT(&t->pt);
-    RS_Continuation_Detach(fx->runner.queue, fx->index, &t->task, &t->cont, KIND_WAITER, waiter_key(), 0, 1, fx->clock.now);
+    ToriRS_TaskQueue_Add(fx->runner.queue, &t->task);
     return t;
 }
 
@@ -974,34 +904,27 @@ named_fx_init(struct NamedFx* fx)
     struct AssetLoader loader;
 
     memset(fx, 0, sizeof(*fx));
-    /* Continuations are detached work: the deferred (background) queue's.
-     * Only deferred work may wait on a client cycle (task_runner.h). */
+    /* Only deferred work may wait on a client cycle (task_runner.h). */
     runner_init(&fx->runner, &fx->px, NULL, TASK_RUNNER_ROLE_BACKGROUND);
     fx->assets = Assets_New(ToriRS_TaskQueue_Triggers(fx->runner.queue));
     loader.start = named_fake_start;
     loader.resident = named_fake_resident;
     loader.data = fx;
     Assets_SetLoader(fx->assets, ASSET_KIND_MODEL, &loader);
-    fx->index = RS_Pending_New();
     ToriRS_Clock_Init(&fx->clock, "the test clock", 100);
-    ToriRS_Trigger_Init(&fx->view_built, "view 0 built");
-    ToriRS_Trigger_Init(&fx->gate, "the earlier task's gate");
-    ToriRS_TriggerOwner_Init(&fx->rebuild, TORIRS_OWNER_EXTERNAL, "a rebuild");
-    ToriRS_TriggerOwner_Init(&fx->rebuild2, TORIRS_OWNER_EXTERNAL, "a second rebuild");
-    ToriRS_TriggerOwner_Init(&fx->gate_owner, TORIRS_OWNER_EXTERNAL, "the gate");
+    ToriRS_Trigger_Init(&fx->trigger, "view 0 built");
+    ToriRS_TriggerOwner_Init(&fx->owner, TORIRS_OWNER_EXTERNAL, "a rebuild");
+    ToriRS_TriggerOwner_Init(&fx->owner2, TORIRS_OWNER_EXTERNAL, "a second rebuild");
 }
 
 static void
 named_fx_free(struct NamedFx* fx)
 {
     CHECK(fx->runner.queue->head == NULL);
-    CHECK(RS_Pending_Listed(fx->index) == 0);
     runner_free(&fx->runner);
-    ToriRS_TriggerOwner_End(&fx->rebuild, 0);
-    ToriRS_TriggerOwner_End(&fx->rebuild2, 0);
-    ToriRS_TriggerOwner_End(&fx->gate_owner, 0);
+    ToriRS_TriggerOwner_End(&fx->owner, 0);
+    ToriRS_TriggerOwner_End(&fx->owner2, 0);
     ToriRS_Clock_Retire(&fx->clock);
-    RS_Pending_Free(fx->index);
     Assets_Free(fx->assets);
 }
 
@@ -1025,109 +948,53 @@ named_release(struct NamedFx* fx, int mode)
     }
     else if( mode == W_JOIN || mode == W_CYCLE )
         ToriRS_Clock_Advance(&fx->clock, 110);
-    else if( mode == W_TURN )
-        ToriRS_Trigger_Fire(&fx->gate);
     else
-    {
-        fx->built = 1;
-        ToriRS_Trigger_Fire(&fx->view_built);
-    }
-}
-
-/* What each mode's wait is behind, set up before the waiter. */
-static void
-named_arm(struct NamedFx* fx, int mode)
-{
-    if( mode == W_TURN )
-    {
-        struct Earlier* e = calloc(1, sizeof(*e));
-        assert(e);
-        e->task.vtable = &k_earlier_vtable;
-        strcpy(e->task.name, "EarlierContinuation");
-        e->fx = fx;
-        PT_INIT(&e->pt);
-        ToriRS_Trigger_Prime(&fx->gate, &fx->gate_owner);
-        RS_Continuation_Detach(fx->runner.queue, fx->index, &e->task, &e->cont, KIND_WAITER, waiter_key(), 0, 1, fx->clock.now);
-    }
-    else if( mode == W_REBUILD )
-    {
-        ToriRS_Trigger_Prime(&fx->view_built, &fx->rebuild);
-        fx->built = 0;
-    }
+        ToriRS_Trigger_Fire(&fx->trigger);
 }
 
 static void
-test_named_waits_resume_and_cancel(void)
+test_named_waits(void)
 {
-    printf("TEST: every wait parks with its kind, is not stepped until it is woken, resumes when what it "
-           "waits for comes, and ends on cancel\n");
+    printf("TEST: every wait parks with its kind, is not stepped until it is woken, and resumes when what it "
+           "waits for comes\n");
     for( int mode = 0; mode < W_MODES; mode++ )
     {
         struct NamedFx fx;
         struct Waiter* waiter;
-        int outcome;
+        int resumed;
         int runs;
 
-        /* Resumes when what it waits for comes. */
         named_fx_init(&fx);
-        named_arm(&fx, mode);
-        waiter = add_waiter(&fx, mode, 110, &outcome);
+        if( mode == W_TRIGGER )
+            ToriRS_Trigger_Prime(&fx.trigger, &fx.owner);
+        waiter = add_waiter(&fx, mode, 110, &resumed);
         CHECK(named_pump(&fx) == TASK_RUNNER_WAITING);
-        CHECK(outcome == OUT_WAITING);
+        CHECK(!resumed);
         CHECK(waiter->task.parked);
         CHECK(waiter->task.park.kind == k_mode_kinds[mode]);
         CHECK(!fx.runner.in_pump);
         /* Still parked a pump later, and not stepped: nothing woke it. */
         runs = waiter->runs;
         CHECK(named_pump(&fx) == TASK_RUNNER_WAITING);
-        CHECK(outcome == OUT_WAITING);
+        CHECK(!resumed);
         CHECK(waiter->runs == runs);
-        if( mode == W_REBUILD )
+        if( mode == W_TRIGGER )
         {
-            /* A second rebuild primes it while the first is pending: the
-             * older prime is abandoned, the waiter wakes, finds it primed
-             * again, and parks again. */
-            ToriRS_Trigger_Prime(&fx.view_built, &fx.rebuild2);
+            /* A second owner primes it while the first is pending: the older
+             * prime is abandoned, the waiter wakes, finds it primed again, and
+             * parks again. */
+            ToriRS_Trigger_Prime(&fx.trigger, &fx.owner2);
             CHECK(!waiter->task.parked);
             CHECK(waiter->task.woke == TORIRS_WAKE_ABANDONED);
             CHECK(named_pump(&fx) == TASK_RUNNER_WAITING);
             CHECK(waiter->task.parked);
-            CHECK(outcome == OUT_WAITING);
+            CHECK(!resumed);
         }
         named_release(&fx, mode);
         CHECK(named_pump(&fx) == TASK_RUNNER_IDLE);
-        if( outcome != OUT_RESUMED )
+        if( !resumed )
             fprintf(stderr, "FAIL: the %s wait did not resume\n", k_mode_names[mode]);
-        CHECK(outcome == OUT_RESUMED);
-        named_fx_free(&fx);
-
-        /* Ends at once on a cancel, what it waits for still to come. */
-        named_fx_init(&fx);
-        named_arm(&fx, mode);
-        waiter = add_waiter(&fx, mode, 110, &outcome);
-        CHECK(named_pump(&fx) == TASK_RUNNER_WAITING);
-        /* (The turn's earlier task shares the key, and is cancelled too.) */
-        CHECK(RS_Pending_CancelKey(fx.index, KIND_WAITER, waiter_key()) == (mode == W_TURN ? 2 : 1));
-        /* The cancel itself made it ready. */
-        CHECK(!waiter->task.parked);
-        CHECK(waiter->task.woke == TORIRS_WAKE_CANCELLED);
-        (void)named_pump(&fx);
-        if( outcome != OUT_CANCELLED )
-            fprintf(stderr, "FAIL: the %s wait did not end on its cancel\n", k_mode_names[mode]);
-        CHECK(outcome == OUT_CANCELLED);
-        /* A join's sibling outlives its cancelled parent and ends on its own. */
-        if( mode == W_JOIN )
-        {
-            CHECK(fx.runner.queue->head != NULL);
-            ToriRS_Clock_Advance(&fx.clock, 110);
-            CHECK(named_pump(&fx) == TASK_RUNNER_IDLE);
-        }
-        if( mode == W_ASSET || mode == W_ASSETS )
-        {
-            /* The loads it dropped still end in the table; nothing counts
-             * into the freed task. */
-            named_release(&fx, mode);
-        }
+        CHECK(resumed);
         named_fx_free(&fx);
     }
 }
@@ -1345,83 +1212,6 @@ test_a_frame_is_published_at_a_standstill(void)
     runner_free(&g_publish_runner);
 }
 
-/* --- a cancel made after the frame's last pump --------------------------------
- *
- * Between the last pump and the publish the client still cancels: the frame's
- * interface rebind (app_if_head_poll -> app_if_forget_closed ->
- * App_IfModelCancel, app/app_frame.c) cancels the head task of an interface
- * that closed. A cancel wakes a parked task (rs_pending.c cancel_one), so at
- * the publish that task is ready, with a turn behind it. All it will do is
- * exit: nothing a frame shows is late, and the publish check must not call it
- * a breach -- strict mode aborts on one. A task woken any other way there is
- * still one. */
-static struct NamedFx g_cancel_fx;
-
-static void
-publish_over_the_cancelled_waiter(void)
-{
-    TaskRunner_CheckPublishedAtStandstill(&g_cancel_fx.runner, "the test frame");
-}
-
-static void
-test_a_cancel_after_the_last_pump_is_not_a_breach(void)
-{
-    printf("TEST: a task cancelled after the frame's last pump does not trip the publish check; one "
-           "fired awake there does\n");
-    for( int mode = 0; mode < W_MODES; mode++ )
-    {
-        struct Waiter* waiter;
-        int outcome;
-
-        named_fx_init(&g_cancel_fx);
-        named_arm(&g_cancel_fx, mode);
-        waiter = add_waiter(&g_cancel_fx, mode, 110, &outcome);
-        CHECK(named_pump(&g_cancel_fx) == TASK_RUNNER_WAITING);
-        CHECK(waiter->task.parked);
-        CHECK(waiter->task.turn != 0);
-        (void)RS_Pending_CancelKey(g_cancel_fx.index, KIND_WAITER, waiter_key());
-        CHECK(!waiter->task.parked);
-        if( dies_by_abort(publish_over_the_cancelled_waiter) )
-            fprintf(stderr, "FAIL: the %s wait, cancelled after the last pump, tripped the publish\n",
-                    k_mode_names[mode]);
-        CHECK(!dies_by_abort(publish_over_the_cancelled_waiter));
-        /* The next frame's top pump: it exits. */
-        (void)named_pump(&g_cancel_fx);
-        CHECK(outcome == OUT_CANCELLED);
-        if( mode == W_JOIN )
-        {
-            ToriRS_Clock_Advance(&g_cancel_fx.clock, 110);
-            CHECK(named_pump(&g_cancel_fx) == TASK_RUNNER_IDLE);
-        }
-        if( mode == W_ASSET || mode == W_ASSETS )
-        {
-            named_release(&g_cancel_fx, mode);
-            (void)named_pump(&g_cancel_fx);
-        }
-        TaskRunner_CheckPublishedAtStandstill(&g_cancel_fx.runner, "the test frame");
-        named_fx_free(&g_cancel_fx);
-    }
-    /* Woken by what it waited for, after the last pump: that is a task the
-     * frame left behind, and still the breach. */
-    {
-        struct Waiter* waiter;
-        int outcome;
-
-        named_fx_init(&g_cancel_fx);
-        named_arm(&g_cancel_fx, W_TURN);
-        waiter = add_waiter(&g_cancel_fx, W_TURN, 110, &outcome);
-        CHECK(named_pump(&g_cancel_fx) == TASK_RUNNER_WAITING);
-        named_release(&g_cancel_fx, W_TURN);
-        /* The earlier task is ready now, and had its turn. */
-        CHECK(dies_by_abort(publish_over_the_cancelled_waiter));
-        CHECK(named_pump(&g_cancel_fx) == TASK_RUNNER_IDLE);
-        CHECK(outcome == OUT_RESUMED);
-        (void)waiter;
-        named_fx_free(&g_cancel_fx);
-    }
-}
-
-
 /* --- G2: a background unit over its limit is named ----------------------------
  *
  * A background step runs until its slice is over, so its LENGTH is the slice's;
@@ -1600,15 +1390,13 @@ test_background_units_are_metered(void)
 }
 #endif
 
-/* `units` units of `kind`, `unit_us` each, every one asked for; or, `whole`, a
- * step that is one such unit, asked for by the runner. */
+/* `units` units of `kind`, `unit_us` each, every one asked for. */
 struct Asked
 {
     struct ToriRS_Task task;
     struct pt pt;
     struct FakeClock* clock;
     int kind;
-    int whole;
     uint64_t unit_us;
     int units;
     int* done;
@@ -1619,12 +1407,9 @@ Asked_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Asked* self = (struct Asked*)base;
     PT_BEGIN(&self->pt);
-    if( self->whole )
-        PT_YIELD(&self->pt); /* its first step: what it waits for */
     for( ; self->units > 0; self->units-- )
     {
-        if( !self->whole )
-            PT_TASK_YIELD_BEFORE(self->kind, 1);
+        PT_TASK_YIELD_BEFORE(self->kind, 1);
         self->clock->now_us += self->unit_us;
         (*self->done)++;
     }
@@ -1634,17 +1419,14 @@ Asked_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 static struct ToriRS_TaskVTable k_asked_vtable = { .run = Asked_Run, .free = task_free_libc };
 
 static void
-add_asked(struct TaskRunner* runner, struct FakeClock* clock, int kind, int whole, uint64_t unit_us, int units, int* done)
+add_asked(struct TaskRunner* runner, struct FakeClock* clock, int kind, uint64_t unit_us, int units, int* done)
 {
     struct Asked* t = calloc(1, sizeof(*t));
     assert(t);
     t->task.vtable = &k_asked_vtable;
     strcpy(t->task.name, "asked");
-    t->task.turn_asked = whole ? 1 : 0;
-    t->task.turn_kind = (uint8_t)kind;
     t->clock = clock;
     t->kind = kind;
-    t->whole = whole;
     t->unit_us = unit_us;
     t->units = units;
     t->done = done;
@@ -1653,8 +1435,7 @@ add_asked(struct TaskRunner* runner, struct FakeClock* clock, int kind, int whol
 }
 
 /* A pump that is the frame ledger's: a task whose unit does not fit stops
- * before it and those behind it go on, and steps the runner asks for wait
- * their turn over frames instead of all being run in one. */
+ * before it and those behind it go on, over as many frames as they need. */
 static void
 test_a_pump_that_is_the_ledgers(void)
 {
@@ -1664,7 +1445,7 @@ test_a_pump_that_is_the_ledgers(void)
     struct Ledger ledger;
     int large = 0;
     int small = 0;
-    int whole = 0;
+    int many = 0;
     int frames = 0;
     uint64_t longest = 0;
 
@@ -1672,10 +1453,9 @@ test_a_pump_that_is_the_ledgers(void)
     runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_BACKGROUND);
     Ledger_Init(&ledger, fake_now, &clock);
     ledger.kind[LEDGER_BUILD].us_per_amount = 30000.0f;
-    add_asked(&runner, &clock, LEDGER_BUILD, 0, 30000, 1, &large);
-    add_asked(&runner, &clock, LEDGER_FEED, 0, 100, 5, &small);
-    for( int i = 0; i < 100; i++ )
-        add_asked(&runner, &clock, LEDGER_BIND, 1, 1000, 1, &whole);
+    add_asked(&runner, &clock, LEDGER_BUILD, 30000, 1, &large);
+    add_asked(&runner, &clock, LEDGER_FEED, 100, 5, &small);
+    add_asked(&runner, &clock, LEDGER_BIND, 1000, 100, &many);
     while( runner.queue->head && frames < 100 )
     {
         uint64_t const start = clock.now_us;
@@ -1696,7 +1476,7 @@ test_a_pump_that_is_the_ledgers(void)
         frames++;
     }
     CHECK(large == 1); /* let through, when it had waited long enough */
-    CHECK(whole == 100);
+    CHECK(many == 100);
     CHECK(longest <= 16667);
     CHECK(frames >= 7 && frames < 40);
     runner_free(&runner);
@@ -1714,7 +1494,7 @@ main(void)
     test_a_pump_ended_early_is_caught();
     test_a_task_without_its_turn_is_caught();
     test_who_steps_the_background_queue();
-    test_named_waits_resume_and_cancel();
+    test_named_waits();
     test_the_between_frames_pump();
 #if TASK_PROFILING
     test_the_compute_check_reads_the_cost_clock();
@@ -1722,7 +1502,6 @@ main(void)
     test_no_clock_is_read_without_task_profiling();
 #endif
     test_a_frame_is_published_at_a_standstill();
-    test_a_cancel_after_the_last_pump_is_not_a_breach();
 #if TASK_PROFILING
     test_a_background_unit_over_its_limit_is_named();
     test_background_units_are_metered();

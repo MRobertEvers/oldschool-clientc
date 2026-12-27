@@ -1,9 +1,5 @@
-/*
- * The headless client's parallel queue (scriptrun_tasks.h): a TaskRunner in
- * the parallel role, a pending index, an assets table whose loaders answer at
- * once, the cycle clock, and the bot's half of the loc tasks
- * (game/rs_loc_tasks.h).
- */
+/* The headless client's continuations, and the bot's half of the loc tasks
+ * (scriptrun_tasks.h). */
 #include "scriptrun/scriptrun_tasks.h"
 
 #include "asyncio.h"
@@ -11,9 +7,7 @@
 #include "game/rs_continuation.h"
 #include "game/rs_pending.h"
 #include "mem/torirs_mem.h"
-#include "platform/platform_x_io.h"
 #include "scriptrun/scriptrun_core.h"
-#include "task_runner.h"
 #include "task_trigger.h"
 #include "world/world.h"
 
@@ -26,14 +20,12 @@ enum
 {
     /* Assets a test said the cache cannot serve. */
     SCRIPTRUN_TASKS_FAILED_MAX = 64,
-    /* A runaway backstop on one pump, never reached by a real one. */
-    SCRIPTRUN_TASKS_PUMP_LIMIT = 1 << 20,
 };
 
 struct ScriptrunTasks
 {
     struct ScriptrunCore* core;
-    struct TaskRunner runner;
+    struct ToriRS_TriggerState triggers;
     struct RS_Pending* pending;
     struct Assets* assets;
     struct ToriRS_Clock clock;
@@ -78,7 +70,7 @@ asset_start(
     return ASSET_START_FAILED;
 }
 
-/* ---- the queue ------------------------------------------------------------ */
+/* ---- the table ------------------------------------------------------------ */
 
 struct ScriptrunTasks*
 ScriptrunTasks_New(struct ScriptrunCore* core)
@@ -90,25 +82,10 @@ ScriptrunTasks_New(struct ScriptrunCore* core)
     tasks = ToriMem_Calloc(ToriMem_ServerPlayers(), 1, sizeof(*tasks));
     assert(tasks);
     tasks->core = core;
-    tasks->runner.queue = ToriRS_TaskQueue_New();
-    assert(tasks->runner.queue);
-    tasks->runner.io = ToriRS_IOBatch_New();
-    assert(tasks->runner.io);
-    /* A bot's tasks never read (their assets are answered at once): the
-     * server's stand-in IO (scriptrun_stubs.c) aborts on a read. */
-    tasks->runner.px = PlatformX_IO_New();
-    assert(tasks->runner.px);
-    tasks->runner.parallel = 1;
-    /* Every task a bot runs is detached work -- continuations nothing
-     * awaits, some parked on the clock -- so its one queue is held to the
-     * deferred queue's rules (only deferred work waits on a cycle,
-     * task_runner_check_park); it is drained each tick all the same
-     * (ScriptrunTasks_Pump). Not marked deferred: a bot's work never goes to
-     * a worker thread. */
-    tasks->runner.role = TASK_RUNNER_ROLE_BACKGROUND;
+    ToriRS_TriggerState_Init(&tasks->triggers);
     tasks->pending = RS_Pending_New();
     assert(tasks->pending);
-    tasks->assets = Assets_New(ToriRS_TaskQueue_Triggers(tasks->runner.queue));
+    tasks->assets = Assets_New(&tasks->triggers);
     assert(tasks->assets);
     loader.start = asset_start;
     loader.resident = asset_resident;
@@ -124,12 +101,10 @@ ScriptrunTasks_Free(struct ScriptrunTasks* tasks)
 {
     if( !tasks )
         return;
-    /* As the real client closes down: the table ignores the joins the freed
-     * tasks drop, then the queue frees its tasks, each unlisting itself. */
+    /* As the real client closes down: the table ignores the joins the freed rows
+     * drop. */
     Assets_Close(tasks->assets);
-    ToriRS_TaskQueue_Free(tasks->runner.queue);
-    ToriRS_IOBatch_Free(tasks->runner.io);
-    PlatformX_IO_Free(tasks->runner.px);
+    RS_Pending_FreeAll(tasks->pending);
     RS_Pending_Free(tasks->pending);
     Assets_Free(tasks->assets);
     ToriRS_Clock_Retire(&tasks->clock);
@@ -139,15 +114,11 @@ ScriptrunTasks_Free(struct ScriptrunTasks* tasks)
 void
 ScriptrunTasks_Pump(struct ScriptrunTasks* tasks)
 {
-    int steps;
-    enum TaskRunnerStat stat;
-
     assert(tasks);
-    if( !tasks->runner.queue->head )
-        return;
-    stat = TaskRunner_PumpToStandstill(&tasks->runner, SCRIPTRUN_TASKS_PUMP_LIMIT, &steps);
-    assert(stat != TASK_RUNNER_PROGRESSED);
-    (void)stat;
+    /* Its assets are answered at once, so a pass takes every row to its end or
+     * to the clock; a landing can make one (a merge's restore). */
+    while( RS_Pending_Land(tasks->pending, NULL) > 0 )
+        ;
 }
 
 void
@@ -164,13 +135,12 @@ void
 ScriptrunTasks_AssertIdle(struct ScriptrunTasks const* tasks)
 {
     assert(tasks);
-    for( struct ToriRS_Task const* t = tasks->runner.queue->head; t; t = t->next )
+    for( struct RS_Continuation const* row = RS_Pending_Next(tasks->pending, NULL); row;
+         row = RS_Pending_Next(tasks->pending, row) )
     {
-        char chain[512];
-
-        if( ToriRS_TaskChainFormat(t, chain, sizeof(chain)) == TORIRS_CHAIN_CYCLE )
+        if( row->timed )
             continue;
-        fprintf(stderr, "scriptrun: a task the bot can never answer is left at tick end: %s\n", chain);
+        fprintf(stderr, "scriptrun: a %s the bot can never answer is left at tick end\n", row->def->name);
         abort();
     }
 }
@@ -222,10 +192,10 @@ loc_tick(void* ctx)
 }
 
 static void
-loc_detach(
+loc_start(
     void* ctx,
-    struct ToriRS_Task* task,
     struct RS_Continuation* cont,
+    struct RS_ContinuationDef const* def,
     int kind,
     struct RS_PendingKey key,
     int view)
@@ -234,8 +204,8 @@ loc_detach(
 
     assert(view >= 0);
     assert(view < SCRIPTRUN_TASK_VIEWS);
-    RS_Continuation_Detach(
-        tasks->runner.queue, tasks->pending, task, cont, kind, key, view,
+    RS_Continuation_Start(
+        tasks->pending, cont, def, kind, key, view,
         tasks->scene_serial[view], loc_cycle(ctx));
 }
 
@@ -377,7 +347,7 @@ loc_place(
 static struct RS_LocHostOps const k_loc_ops = {
     .cycle = loc_cycle,
     .tick = loc_tick,
-    .detach = loc_detach,
+    .start = loc_start,
     .release = loc_release,
     .changed = NULL,
     .view_gen = loc_view_gen,
@@ -403,7 +373,6 @@ ScriptrunTasks_LocHost(struct ScriptrunTasks* tasks)
     host.ctx = tasks;
     host.pending = tasks->pending;
     host.assets = tasks->assets;
-    host.queue = tasks->runner.queue;
     host.clock = &tasks->clock;
     return host;
 }

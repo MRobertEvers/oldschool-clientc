@@ -30,7 +30,7 @@
  *     it waits carries on when the read lands, its writes through that
  *     context going nowhere and its other, live context still written.
  *
- *   - The World Map continuation (Task_WorldMapContinuation): one per map
+ *   - The World Map continuation (WorldMapContinuation): one per map
  *     element however many ops ask; it applies the map to the element when
  *     it lands and redraws; an interface closed before it lands cancels it
  *     and nothing is applied, nothing left queued or listed; a map closed and
@@ -48,6 +48,7 @@
 #include "app/app_gameproto_exec.h"
 #include "app.h"
 #include "app/app_internal.h"
+#include "app/test/test_continuations.h"
 #include "app/app_frame_phases.h"
 #include "asyncio.h"
 #include "cs2vm2/cs2_opcode.h"
@@ -227,13 +228,13 @@ fixture_step_queue(
     }
 }
 
-/* One pass of the parallel queue, then the deferred queue, as a frame
- * steps them. */
+/* One pass of the parallel queue, then the deferred queue, then the landings. */
 static void
 fixture_step_frame_queue(struct Fixture* fx)
 {
     fixture_step_queue(fx, fx->app->frame_runner.queue);
     fixture_step_queue(fx, fx->app->background_runner.queue);
+    TestContinuations_BetweenTurns(fx->app->pending);
 }
 
 static void
@@ -266,11 +267,11 @@ queued(struct ToriRS_TaskQueue const* queue)
     return n;
 }
 
-/* The tasks on the parallel and the deferred queue together. */
+/* The continuations, and the tasks on the parallel and the deferred queue. */
 static int
 queued_all(struct App const* app)
 {
-    return queued(app->frame_runner.queue) + queued(app->background_runner.queue);
+    return RS_Pending_Listed(app->pending) + queued(app->frame_runner.queue) + queued(app->background_runner.queue);
 }
 
 /* Step every task on the parallel queue once, then every task on the

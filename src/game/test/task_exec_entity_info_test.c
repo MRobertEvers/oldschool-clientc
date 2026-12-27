@@ -15,6 +15,7 @@
 #include "engine/torirs_model_inst_cache.h"
 #include "game/rs_entity_sync.h"
 #include "game/task_exec_entity_info.h"
+#include "app/test/test_continuations.h"
 #include "game/task_entity_assets.h"
 #include "game/rs_hitsplat.h"
 #include "net/net.h"
@@ -633,7 +634,7 @@ test_multinpc_interface_head_loads_selected_child(void)
         VarPManager_SetVarpTypes(&app.varps, &varp_type, 1),
         "chathead fixture varps initialized");
     app.provider = &provider;
-    /* The parallel queue: the head's task (Task_IfModelContinuation) runs there, listed
+    /* The parallel queue: the head's task (IfModelContinuation) runs there, listed
      * in the pending index. */
     app.frame_runner.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(app.frame_runner.queue, &app.trigger_state);
@@ -665,9 +666,12 @@ test_multinpc_interface_head_loads_selected_child(void)
     CacheProvider_NpctypeAdd(&provider, 101, child);
 
     App_SetInterfaceNpcHead(&app, 0x12340056, 100);
-    TEST_ASSERT(
-        ToriRS_TaskQueue_Run(app.frame_runner.queue, io) == TORIRS_ASYNCIO_STAT_DONE,
-        "multiNpc chathead load task completes");
+    for( int turn = 0; turn < 8; turn++ )
+    {
+        TestContinuations_BetweenTurns(app.pending);
+        (void)ToriRS_TaskQueue_Run(app.frame_runner.queue, io);
+    }
+    TEST_ASSERT(RS_Pending_Listed(app.pending) == 0, "multiNpc chathead load completes");
     /* Both configs are resident, and the resolve reads each rung through
      * the assets table, which loads nothing that is here: the provider is
      * not asked for either. The walk through the shell is proven by the head

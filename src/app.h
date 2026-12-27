@@ -424,7 +424,7 @@ struct App_ZoneBase
 struct AppTriggers
 {
     /* The logic cycle (App_ContinuationCycle), advanced at the top of every logic
-     * tick (app_turn_tick): what PT_CONTINUATION_AWAIT_CYCLE parks on. */
+     * tick (app_turn_tick). */
     struct ToriRS_Clock cycle;
     /* "The boot has built the tree": primed by the boot task (app_open_tree)
      * for as long as the client phase is BOOTING, fired when it settles. An
@@ -609,8 +609,8 @@ struct App
      *        - its own READ (its item is on the wire; the platform answers);
      *        - a TRIGGER that is primed: some owner (a task, a job, or a party
      *          outside the client) has committed to firing it -- the end of
-     *          another task (a join's sibling, the earlier task for its key),
-     *          the rebuild of its view, the boot. An owner that ends without
+     *          another task (a join's sibling), the rebuild of its view, the
+     *          boot. An owner that ends without
      *          firing has it fired ABANDONED for it, so it always fires;
      *        - a COUNT (a join: its siblings, or the loads the assets table
      *          counts for it), made ready by the decrement that takes it to 0;
@@ -619,8 +619,7 @@ struct App
      *      A wait that would close a loop asserts when it is made, and a
      *      wait on an unprimed trigger asserts: a task that never ends is a
      *      crash, never a state (TORIRS_QUEUE_CONTRACT_TRACE prints what each
-     *      parked task waits on, down to what it bottoms out in). The macros
-     *      are game/rs_continuation.h. Nothing else ends a pump: no clock,
+     *      parked task waits on, down to what it bottoms out in). Nothing else ends a pump: no clock,
      *      no step count a frame reaches, no task's request. A parked task
      *      costs a pump nothing. It is pumped every App_RunOnce
      *      (App_PumpAsync), between frames on the web when a batch of reads
@@ -644,10 +643,11 @@ struct App
      *      settle nor the packet pump steps it; a job with a deadline is
      *      finished by its owner (App_WorldJobPoll), the one exception, and
      *      an explicit one.
-     *   5. A PACKET HANDLER DETACHES work that waits on an asset it does not
-     *      need in order to continue (App_ContinuationDetach -> App_TaskDetach,
-     *      onto the deferred queue; app/app_continuation.h), and puts work
-     *      too long for a frame there too (the REBUILD's world job). What a
+     *   5. A PACKET HANDLER LEAVES A CONTINUATION where its work waits on an
+     *      asset it does not need in order to continue (App_ContinuationStart;
+     *      app/app_continuation.h): a row of the want table, not a task, which
+     *      lands between two turns. Work too long for a frame it puts on the
+     *      deferred queue (the REBUILD's world job). What a
      *      detached task asks the assets table for is a table load on the
      *      parallel queue, always pumped (by the frame's pumps, and by the
      *      deferred pass for the loads its tasks asked for,
@@ -716,7 +716,7 @@ struct App
     /**
      * The background queue, the DEFERRED queue (ToriRS_TaskQueue::deferred):
      * work nothing in the frame waits on -- every detached task
-     * (App_TaskDetach: continuations, sign-in, file saves, plugin reads) with
+     * (App_TaskDetach: sign-in, file saves, plugin reads) with
      * what it awaits by Task_Spawn or inline, the world job, and the
      * decode halves loaders hand it. Parallel, own queue + io, SHARED px.
      * Given time rather than drained -- by the frame's ledger, in
@@ -728,7 +728,8 @@ struct App
      */
     struct TaskRunner background_runner;
     /** The frame's ledger (ledger/ledger.h): what of the work nobody waits
-     *  for may still run in this frame -- background_runner's units, the
+     *  for may still run in this frame -- the landings of continuations,
+     *  background_runner's units, the
      *  cache reads the executor holds, the renderer's bake and uploads, a
      *  swapped-out scene's frees. Opened by App_FrameOpen. */
     struct Ledger ledger;
@@ -752,12 +753,11 @@ struct App
      *  pumped every App_PumpAsync: the COOP channel of that thread, or time on
      *  the background queue. */
     struct CoopBridge* coop;
-    /** The pending index: every live continuation (on background_runner), found by
-     *  what it is for and cancelled by key or scope; it holds no data of its
-     *  own (game/rs_pending.h; app/app_continuation.h). */
+    /** The want table: every live continuation, found by what it is for and
+     *  cancelled by key or scope (game/rs_pending.h; app/app_continuation.h). */
     struct RS_Pending* pending;
-    /** The cycle clock and the boot's and the views' built triggers: what a
-     *  parked task waits on besides another task (app/app_continuation.h). */
+    /** The cycle clock and the boot's and the views' built triggers
+     *  (app/app_continuation.h). */
     struct AppTriggers triggers;
 
     /* Phase 2: asset pipeline. The disk (or the on-demand stream) and the
@@ -1063,8 +1063,8 @@ struct App
      * runs inside the settle, and the settle drains the parallel queue, so
      * an icon load made from one would be stepped by the very frame it was
      * meant to leave -- app/app_tasks_ground.c has the measurement and the
-     * bound. This is the tick counter and the release count those tasks
-     * read. NULL until the first request. */
+     * bound. This is the tick counter and the release count they read. NULL
+     * until the first request. */
     struct AppTasksGround* tasks_ground;
 
     /* Projectile hotkey latch: first press = src tile, second = dst + fire. */
@@ -1073,7 +1073,7 @@ struct App
      * one ends (applied, replaced, dropped). A loc change is a continuation
      * of app/app_tasks_locs.c, keyed per view, tile, level and layer; what
      * the quest driver reads as "a change the scene has not caught up with"
-     * is that task (App_DriveLocChangesPending), and its caches key on this.
+     * is that row (App_DriveLocChangesPending), and its caches key on this.
      */
     uint32_t loc_task_serial;
     /** The side-apps: the debug tools, their key bindings and their state
@@ -3229,7 +3229,7 @@ struct RS_Continuation;
 
 /**
  * A rebuild of view `view` begins: list `rebuild` (a header the rebuild owns,
- * not on any queue) in app->pending as RS_PENDING_KIND_REBUILD for the view,
+ * that nothing steps) in app->pending as RS_PENDING_KIND_REBUILD for the view,
  * and prime the view's built trigger with `owner` (the packet task a blocking
  * rebuild runs in, or the job): a continuation waits on that
  * (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT). The background world job, a blocking REBUILD
@@ -3332,8 +3332,8 @@ App_WorldSettled(struct App const* app);
  *                       cache read, a continuation), at most a floor's worth
  *     (the host draws and presents)
  *     Ledger_Drawn      ... the rest of the frame is the sliced work's
- *     App_RunSliced     the App's share: cache reads held, one pump of the
- *                       background queue, a swapped-out scene's frees. May be
+ *     App_RunSliced     the App's share: cache reads held, continuations, one
+ *                       pump of the background queue, a swapped-out scene's frees. May be
  *                       called again before the next frame.
  *
  * A host that calls App_RunOnce alone gets all of it from there, a floor's
@@ -3960,7 +3960,7 @@ App_MainQueueWaitsOnRead(const struct App* app);
 
 /**
  * DETACH `task`: start it and do not wait for it -- a file save, a sign-in,
- * a plugin read, a thumbnail's load, a continuation (App_ContinuationDetach).
+ * a plugin read, a thumbnail's load.
  * Nothing may await a detached task; it ends on its own. The one place such
  * a task is queued: the deferred (background) queue (app_continuation.c),
  * given its slice after the draw. No caller names a queue.

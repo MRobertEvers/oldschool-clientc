@@ -1,23 +1,19 @@
 /*
  * THE WORKED EXAMPLE of a continuation (game/rs_continuation.h): the shape
- * every family writes, on a parallel runner with a fake assets loader.
+ * every family writes, on a want table with a fake assets loader.
  *
- * Task_PaintTile is what a packet handler would add for "put model M on tile
- * T once M is here": it carries its own data (the model, a label, the view,
- * the scene serial and the arrival cycle in its header), and its run
- * function reads top to bottom -- await the model (and the next link of a
- * chain), exit if cancelled, wait its turn behind an earlier task for the
- * same tile, check the game still wants it (its scene, how late it is), and
- * apply. The game it applies to is a few counters here.
+ * PaintTileContinuation is what a packet handler would make for "put model M on
+ * tile T once M is here": it carries its own data (the model, a label, the view,
+ * the scene serial and the arrival cycle in its header), and its step reads top
+ * to bottom -- await the model (and the next link of a chain), exit if
+ * cancelled, wait its turn behind an earlier one for the same tile, check the
+ * game still wants it (its scene, how late it is), and apply. The game it
+ * applies to is a few counters here.
  *
- * Pins: it applies when the asset arrives and not before; a pending one is
- * found by kind and key while it lives and not after; a newer packet
- * cancelling it makes it exit at once, without waiting for the load it was
- * on; a cancelled scope makes every task in it exit; a scene that moved on
- * without a cancel and a task too late both exit at the body's check; a
- * failed load applies the "absent" policy; a chain awaits twice; an asset
- * already here applies on the first pass; two tasks for one key apply in
- * order even when the second's asset arrives first.
+ * Then what the table promises of the steps: nothing applies where it asks; the
+ * landings go in the order the rows were made; a row the frame has no room for
+ * keeps its place; and each of the other waits ends when it should and on a
+ * cancel.
  *
  * Run: make -C src test-continuation
  */
@@ -26,6 +22,7 @@
 #include "engine/asset_requests.h"
 #include "game/rs_continuation.h"
 #include "game/rs_pending.h"
+#include "ledger/ledger.h"
 #include "mem/torirs_mem.h"
 #include "task_runner.h"
 
@@ -147,15 +144,21 @@ logged(
     return at < ex->log_count && strcmp(ex->log[at], entry) == 0;
 }
 
-/* Step the parallel queue until nothing more can progress, as the frame
- * does. */
+/* Two turns with nothing between them: the rows ask, then land. */
 static void
 pump(struct Example* ex)
 {
-    for( int i = 0; i < 64; i++ )
-        if( TaskRunner_Step(&ex->runner) != TASK_RUNNER_PROGRESSED )
-            return;
-    assert(0 && "the queue never settled");
+    (void)RS_Pending_Ask(ex->index);
+    while( RS_Pending_Land(ex->index, NULL) > 0 )
+        ;
+}
+
+/* The tasks a row waits for. */
+static void
+run_tasks(struct Example* ex)
+{
+    while( TaskRunner_Step(&ex->runner) == TASK_RUNNER_PROGRESSED )
+        ;
 }
 
 static void
@@ -182,24 +185,22 @@ static void
 example_free(struct Example* ex)
 {
     TEST_ASSERT(ex->runner.queue->head == NULL, "every task ended");
-    TEST_ASSERT(RS_Pending_Listed(ex->index) == 0, "and unlisted itself");
+    TEST_ASSERT(RS_Pending_Listed(ex->index) == 0, "every row ended");
     ToriRS_TaskQueue_Free(ex->runner.queue);
     ToriRS_IOBatch_Free(ex->runner.io);
     RS_Pending_Free(ex->index);
     Assets_Free(ex->assets);
 }
 
-/* ---- THE TASK ------------------------------------------------------------ */
+/* ---- THE CONTINUATION ------------------------------------------------------ */
 
 enum
 {
     KIND_PAINT_TILE = RS_PENDING_KINDS_TEST_FIRST,
 };
 
-struct Task_PaintTile
+struct PaintTileContinuation
 {
-    struct ToriRS_Task task;
-    struct pt pt;
     struct RS_Continuation cont;
     struct Example* ex;
     /* Its own data, copied from the packet. */
@@ -213,15 +214,12 @@ struct Task_PaintTile
 };
 
 static int
-Task_PaintTile_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+PaintTileContinuation_Step(struct RS_Continuation* row)
 {
-    struct Task_PaintTile* self = (struct Task_PaintTile*)base;
+    struct PaintTileContinuation* self = RS_CONTINUATION_OF(struct PaintTileContinuation, row);
     struct Example* ex = self->ex;
-    (void)io;
 
-    PT_BEGIN(&self->pt);
+    PT_BEGIN(&self->cont.pt);
     /* 1. Wait for what it needs. */
     PT_CONTINUATION_AWAIT_ASSET(ex->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
     if( self->next_model_id >= 0 && RS_Continuation_AssetHere(&self->cont) )
@@ -231,49 +229,50 @@ Task_PaintTile_Run(
     if( RS_Continuation_Cancelled(&self->cont) )
     {
         note(ex, self->label, "cancelled");
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     }
-    /* An earlier task for this tile applies first. */
+    /* An earlier one for this tile applies first. */
     PT_CONTINUATION_AWAIT_TURN(ex->index);
     if( RS_Continuation_Cancelled(&self->cont) )
     {
         note(ex, self->label, "cancelled");
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     }
     /* 3. Does the game still want it? */
     if( ex->scene_serial[self->cont.view] != self->cont.scene_serial )
     {
         note(ex, self->label, "scene");
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     }
     if( self->late_limit && RS_Continuation_LateCycles(&self->cont, ex->now_cycle) > self->late_limit )
     {
         note(ex, self->label, "late");
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     }
     /* 4. Apply, reading the asset from the cache now. The policy for a
      * model that failed: the tile draws nothing. */
     if( !RS_Continuation_AssetHere(&self->cont) )
     {
         note(ex, self->label, "absent");
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     }
     assert(fake_resident(ex, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0)));
     note(ex, self->label, "applied");
-    PT_END(&self->pt);
+    PT_END(&self->cont.pt);
 }
 
 static void
-Task_PaintTile_Free(struct ToriRS_Task* base)
+PaintTileContinuation_Free(struct RS_Continuation* row)
 {
-    struct Task_PaintTile* self = (struct Task_PaintTile*)base;
+    struct PaintTileContinuation* self = RS_CONTINUATION_OF(struct PaintTileContinuation, row);
     RS_Continuation_Release(self->ex->index, self->ex->assets, &self->cont);
     free(self);
 }
 
-static struct ToriRS_TaskVTable Task_PaintTile_VTable = {
-    .run = Task_PaintTile_Run,
-    .free = Task_PaintTile_Free,
+static struct RS_ContinuationDef const k_PaintTileContinuation = {
+    .name = "PaintTileContinuation",
+    .step = PaintTileContinuation_Step,
+    .free = PaintTileContinuation_Free,
 };
 
 static struct RS_PendingKey
@@ -284,9 +283,9 @@ tile_key(
     return RS_PendingKey_View(view, x, 0, 0, 0, 1);
 }
 
-/* What the packet handler does: make the task with its own data and add it.
+/* What the packet handler does: make the row with its own data.
  * `supersede`: a newer packet for the tile replaces what is pending there. */
-static struct Task_PaintTile*
+static struct PaintTileContinuation*
 packet_paint_tile(
     struct Example* ex,
     char const* label,
@@ -295,23 +294,19 @@ packet_paint_tile(
     int model_id,
     bool supersede)
 {
-    struct Task_PaintTile* t = calloc(1, sizeof(*t));
+    struct PaintTileContinuation* t = calloc(1, sizeof(*t));
 
     assert(t);
-    t->task.vtable = &Task_PaintTile_VTable;
-    strcpy(t->task.name, "PaintTileContinuation");
-    PT_INIT(&t->pt);
     t->ex = ex;
     t->model_id = model_id;
     t->next_model_id = -1;
     snprintf(t->label, sizeof(t->label), "%s", label);
     if( supersede )
         (void)RS_Pending_CancelKey(ex->index, KIND_PAINT_TILE, tile_key(view, x));
-    RS_Continuation_Detach(
-        ex->runner.queue,
+    RS_Continuation_Start(
         ex->index,
-        &t->task,
         &t->cont,
+        &k_PaintTileContinuation,
         KIND_PAINT_TILE,
         tile_key(view, x),
         view,
@@ -326,7 +321,7 @@ static void
 test_applies_when_the_asset_arrives(void)
 {
     struct Example ex;
-    struct Task_PaintTile* t;
+    struct PaintTileContinuation* t;
 
     example_init(&ex);
     t = packet_paint_tile(&ex, "A", 0, 1, 100, false);
@@ -354,7 +349,7 @@ test_already_here_applies_at_once(void)
     ex.resident[ex.resident_count++] = 100;
     packet_paint_tile(&ex, "A", 0, 1, 100, false);
     pump(&ex);
-    TEST_ASSERT(logged(&ex, 0, "A:applied"), "a resident model applies on the first pass");
+    TEST_ASSERT(logged(&ex, 0, "A:applied"), "a resident model applies at the first landing");
     TEST_ASSERT(ex.started_count == 0, "with no load");
     example_free(&ex);
 }
@@ -395,7 +390,7 @@ test_a_cancelled_scope(void)
     pump(&ex);
     /* A rebuild of view 0's scene. */
     TEST_ASSERT(RS_Pending_Cancel(ex.index, RS_PendingScope_Scene(0, 5)) == 2,
-        "the rebuild cancels the two tasks of that scene");
+        "the rebuild cancels the two of that scene");
     pump(&ex);
     TEST_ASSERT(logged(&ex, 0, "C:cancelled") && logged(&ex, 1, "D:cancelled") && ex.log_count == 2,
         "both exit");
@@ -425,8 +420,8 @@ static void
 test_too_late(void)
 {
     struct Example ex;
-    struct Task_PaintTile* g;
-    struct Task_PaintTile* h;
+    struct PaintTileContinuation* g;
+    struct PaintTileContinuation* h;
 
     example_init(&ex);
     ex.now_cycle = 1000;
@@ -465,7 +460,7 @@ static void
 test_a_chain(void)
 {
     struct Example ex;
-    struct Task_PaintTile* t;
+    struct PaintTileContinuation* t;
 
     example_init(&ex);
     t = packet_paint_tile(&ex, "L", 0, 1, 100, false);
@@ -497,7 +492,7 @@ test_two_for_one_key_apply_in_order(void)
     arrive(&ex, 100, true);
     pump(&ex);
     TEST_ASSERT(logged(&ex, 0, "I:applied") && logged(&ex, 1, "J:applied") && ex.log_count == 2,
-        "the first applies, then the second, in the same pump");
+        "the first applies, then the second, at the same landing");
 
     /* A cancelled earlier one does not hold the later: M was made in the old
      * scene, N for the same tile in the rebuilt one, and the rebuild cancels
@@ -516,6 +511,336 @@ test_two_for_one_key_apply_in_order(void)
     example_free(&ex);
 }
 
+/* ---- the table's steps --------------------------------------------------- */
+
+static void
+test_nothing_applies_where_it_asks(void)
+{
+    struct Example ex;
+
+    example_init(&ex);
+    ex.resident[ex.resident_count++] = 100;
+    packet_paint_tile(&ex, "A", 0, 1, 100, false);
+    packet_paint_tile(&ex, "B", 0, 2, 101, false);
+    TEST_ASSERT(ex.started_count == 0, "making one asks for nothing");
+    TEST_ASSERT(RS_Pending_Ask(ex.index) == 2, "both ask when the turn is over");
+    TEST_ASSERT(ex.started_count == 1 && ex.started[0] == 101, "for what is not here");
+    TEST_ASSERT(ex.log_count == 0, "and what is here does not land yet");
+    TEST_ASSERT(RS_Pending_Ask(ex.index) == 0, "they ask once");
+    TEST_ASSERT(RS_Pending_Working(ex.index), "one is ready, one waits for a load");
+    TEST_ASSERT(RS_Pending_Land(ex.index, NULL) == 1 && logged(&ex, 0, "A:applied"), "it lands between turns");
+    arrive(&ex, 101, true);
+    TEST_ASSERT(ex.log_count == 1, "an arrival applies nothing by itself");
+    TEST_ASSERT(RS_Pending_Land(ex.index, NULL) == 1 && logged(&ex, 1, "B:applied"), "the next landing does");
+    TEST_ASSERT(!RS_Pending_Working(ex.index), "nothing is left to do");
+    example_free(&ex);
+}
+
+static void
+test_the_landings_go_in_start_order(void)
+{
+    struct Example ex;
+
+    example_init(&ex);
+    for( int i = 0; i < 4; i++ )
+    {
+        char label[8];
+        snprintf(label, sizeof(label), "%d", i);
+        packet_paint_tile(&ex, label, 0, i, 100 + i, false);
+    }
+    (void)RS_Pending_Ask(ex.index);
+    for( int i = 3; i >= 0; i-- )
+        arrive(&ex, 100 + i, true);
+    TEST_ASSERT(RS_Pending_Land(ex.index, NULL) == 4, "one landing takes all that is here");
+    TEST_ASSERT(logged(&ex, 0, "0:applied") && logged(&ex, 1, "1:applied") && logged(&ex, 2, "2:applied") &&
+                    logged(&ex, 3, "3:applied"),
+        "in the order they were made, not in the order their loads came");
+    example_free(&ex);
+}
+
+static uint64_t
+clock_of(void* ud)
+{
+    return *(uint64_t*)ud;
+}
+
+/* The ledger gives one of the two units a frame: the other keeps its place, and
+ * a cancelled one is never kept waiting. */
+static void
+test_a_row_the_frame_has_no_room_for(void)
+{
+    struct Example ex;
+    struct Ledger ledger;
+    uint64_t now = 1000;
+
+    example_init(&ex);
+    Ledger_Init(&ledger, clock_of, &now);
+    Ledger_SetCounted(&ledger, true);
+    ledger.kind[0].counted_amount = 1;
+    packet_paint_tile(&ex, "A", 0, 1, 100, false);
+    packet_paint_tile(&ex, "B", 0, 2, 100, false);
+    packet_paint_tile(&ex, "C", 1, 3, 100, false);
+    (void)RS_Pending_Ask(ex.index);
+    arrive(&ex, 100, true);
+    (void)RS_Pending_Cancel(ex.index, RS_PendingScope_View(1));
+    Ledger_Open(&ledger, now, 20000);
+    TEST_ASSERT(RS_Pending_Land(ex.index, &ledger) == 2, "one unit, and the cancelled one's end");
+    TEST_ASSERT(logged(&ex, 0, "A:applied") && logged(&ex, 1, "C:cancelled") && ex.log_count == 2, "the oldest first");
+    TEST_ASSERT(RS_Pending_Land(ex.index, &ledger) == 0, "the frame has given all it has");
+    now += 20000;
+    Ledger_Open(&ledger, now, 20000);
+    TEST_ASSERT(RS_Pending_Land(ex.index, &ledger) == 1 && logged(&ex, 2, "B:applied"), "the next frame's");
+    example_free(&ex);
+}
+
+/* ---- the other waits ----------------------------------------------------- */
+
+enum WaitMode
+{
+    WAIT_LANDING,
+    WAIT_TASK,
+    WAIT_REBUILD,
+    WAIT_CYCLE,
+};
+
+struct WaitContinuation
+{
+    struct RS_Continuation cont;
+    struct Example* ex;
+    enum WaitMode mode;
+    struct ToriRS_Trigger* built_trigger;
+    int const* built;
+    struct ToriRS_Clock const* clock;
+    struct ToriRS_Task* task;
+    int steps;
+};
+
+static int
+WaitContinuation_Step(struct RS_Continuation* row)
+{
+    struct WaitContinuation* self = RS_CONTINUATION_OF(struct WaitContinuation, row);
+
+    self->steps++;
+    PT_BEGIN(&self->cont.pt);
+    if( self->mode == WAIT_LANDING )
+        PT_CONTINUATION_AWAIT_LANDING();
+    else if( self->mode == WAIT_TASK )
+        PT_CONTINUATION_AWAIT_TASK(self->ex->assets, self->ex->runner.queue, self->task);
+    else if( self->mode == WAIT_REBUILD )
+        PT_CONTINUATION_AWAIT_REBUILD(self->built_trigger, *self->built != 0);
+    else
+        PT_CONTINUATION_AWAIT_CYCLE(self->clock, 110);
+    note(self->ex, "W", RS_Continuation_Cancelled(&self->cont) ? "cancelled" : "applied");
+    PT_END(&self->cont.pt);
+}
+
+static void
+WaitContinuation_Free(struct RS_Continuation* row)
+{
+    struct WaitContinuation* self = RS_CONTINUATION_OF(struct WaitContinuation, row);
+
+    RS_Continuation_Release(self->ex->index, self->ex->assets, &self->cont);
+    free(self);
+}
+
+static struct RS_ContinuationDef const k_WaitContinuation = {
+    .name = "WaitContinuation",
+    .step = WaitContinuation_Step,
+    .free = WaitContinuation_Free,
+};
+
+static struct WaitContinuation*
+start_wait(
+    struct Example* ex,
+    enum WaitMode mode)
+{
+    struct WaitContinuation* const t = calloc(1, sizeof(*t));
+
+    assert(t);
+    t->ex = ex;
+    t->mode = mode;
+    RS_Continuation_Start(ex->index, &t->cont, &k_WaitContinuation, KIND_PAINT_TILE, tile_key(0, 1), 0, 5, 0);
+    return t;
+}
+
+/* A task that ends when its trigger fires. */
+struct Task_Gate
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct ToriRS_Trigger* gate;
+};
+
+static int
+Task_Gate_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_Gate* self = (struct Task_Gate*)base;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    PT_TASK_AWAIT_TRIGGER(self->gate);
+    PT_END(&self->pt);
+}
+
+static void
+Task_Gate_Free(struct ToriRS_Task* base)
+{
+    free(base);
+}
+
+static struct ToriRS_TaskVTable Task_Gate_VTable = {
+    .run = Task_Gate_Run,
+    .free = Task_Gate_Free,
+};
+
+static struct ToriRS_Task*
+new_gate(struct ToriRS_Trigger* gate)
+{
+    struct Task_Gate* const t = calloc(1, sizeof(*t));
+
+    assert(t);
+    t->task.vtable = &Task_Gate_VTable;
+    strcpy(t->task.name, "Gate");
+    t->gate = gate;
+    PT_INIT(&t->pt);
+    return &t->task;
+}
+
+static void
+test_awaiting_a_landing(void)
+{
+    struct Example ex;
+
+    example_init(&ex);
+    start_wait(&ex, WAIT_LANDING);
+    (void)RS_Pending_Ask(ex.index);
+    TEST_ASSERT(ex.log_count == 0, "what waits for nothing else still does not apply where it asks");
+    (void)RS_Pending_Land(ex.index, NULL);
+    TEST_ASSERT(logged(&ex, 0, "W:applied"), "it lands");
+    example_free(&ex);
+}
+
+static void
+test_awaiting_a_task(void)
+{
+    struct Example ex;
+    struct ToriRS_Trigger gate = { 0 };
+    struct ToriRS_TriggerOwner owner = { 0 };
+
+    example_init(&ex);
+    ToriRS_Trigger_Init(&gate, "the task's load");
+    ToriRS_TriggerOwner_Init(&owner, TORIRS_OWNER_EXTERNAL, "the disk");
+    /* NULL: the load has nothing to do. */
+    start_wait(&ex, WAIT_TASK);
+    pump(&ex);
+    TEST_ASSERT(logged(&ex, 0, "W:applied"), "no task is no wait");
+
+    ToriRS_Trigger_Prime(&gate, &owner);
+    start_wait(&ex, WAIT_TASK)->task = new_gate(&gate);
+    pump(&ex);
+    run_tasks(&ex);
+    pump(&ex);
+    TEST_ASSERT(ex.log_count == 1, "the task runs, the row waits");
+    ToriRS_Trigger_Fire(&gate);
+    run_tasks(&ex);
+    pump(&ex);
+    TEST_ASSERT(logged(&ex, 1, "W:applied"), "it lands when the task has ended");
+
+    ToriRS_Trigger_Prime(&gate, &owner);
+    start_wait(&ex, WAIT_TASK)->task = new_gate(&gate);
+    pump(&ex);
+    run_tasks(&ex);
+    (void)RS_Pending_Cancel(ex.index, RS_PendingScope_All());
+    pump(&ex);
+    TEST_ASSERT(logged(&ex, 2, "W:cancelled") && ex.runner.queue->head, "a cancel ends the row, not the task");
+    ToriRS_Trigger_Fire(&gate);
+    run_tasks(&ex);
+
+    /* The table goes while one waits for a task. */
+    ToriRS_Trigger_Prime(&gate, &owner);
+    start_wait(&ex, WAIT_TASK)->task = new_gate(&gate);
+    pump(&ex);
+    RS_Pending_FreeAll(ex.index);
+    TEST_ASSERT(RS_Pending_Listed(ex.index) == 0, "freed where it stood");
+    run_tasks(&ex);
+    ToriRS_Trigger_Fire(&gate);
+    run_tasks(&ex);
+    example_free(&ex);
+    ToriRS_TriggerOwner_End(&owner, 0);
+}
+
+static void
+test_awaiting_a_rebuild(void)
+{
+    struct Example ex;
+    struct ToriRS_Trigger trigger = { 0 };
+    struct ToriRS_TriggerOwner first = { 0 };
+    struct ToriRS_TriggerOwner second = { 0 };
+    int built = 0;
+
+    example_init(&ex);
+    ToriRS_Trigger_Init(&trigger, "view 0 built");
+    ToriRS_TriggerOwner_Init(&first, TORIRS_OWNER_EXTERNAL, "a rebuild");
+    ToriRS_TriggerOwner_Init(&second, TORIRS_OWNER_JOB, "a second rebuild");
+    for( int cancel = 0; cancel < 2; cancel++ )
+    {
+        struct WaitContinuation* const w = start_wait(&ex, WAIT_REBUILD);
+
+        w->built_trigger = &trigger;
+        w->built = &built;
+        built = 0;
+        ToriRS_Trigger_Prime(&trigger, &first);
+        pump(&ex);
+        TEST_ASSERT(RS_Pending_Land(ex.index, NULL) == 0, "it did not move: a landing loop ends");
+        TEST_ASSERT(!RS_Pending_Working(ex.index), "a scene the server has yet to send is no work of ours");
+        ToriRS_Trigger_Prime(&trigger, &second);
+        pump(&ex);
+        TEST_ASSERT(ex.log_count == cancel, "a second rebuild takes over: it waits on");
+        TEST_ASSERT(RS_Pending_Working(ex.index), "for one that is under way: the loop goes on for it");
+        if( cancel )
+            (void)RS_Pending_Cancel(ex.index, RS_PendingScope_View(0));
+        built = 1;
+        ToriRS_Trigger_Fire(&trigger);
+        pump(&ex);
+        TEST_ASSERT(logged(&ex, cancel, cancel ? "W:cancelled" : "W:applied"), "built, or cancelled");
+    }
+    example_free(&ex);
+    ToriRS_TriggerOwner_End(&first, 0);
+    ToriRS_TriggerOwner_End(&second, 0);
+}
+
+static void
+test_awaiting_a_cycle(void)
+{
+    struct Example ex;
+    struct ToriRS_Clock clock = { 0 };
+    struct WaitContinuation* w;
+    int steps;
+
+    example_init(&ex);
+    ToriRS_Clock_Init(&clock, "the test cycle", 100);
+    w = start_wait(&ex, WAIT_CYCLE);
+    w->clock = &clock;
+    pump(&ex);
+    steps = w->steps;
+    ToriRS_Clock_Advance(&clock, 109);
+    pump(&ex);
+    TEST_ASSERT(w->steps == steps && ex.log_count == 0, "not stepped before its cycle");
+    ToriRS_Clock_Advance(&clock, 110);
+    pump(&ex);
+    TEST_ASSERT(logged(&ex, 0, "W:applied"), "lands once it has come");
+
+    ToriRS_Clock_Init(&clock, "the test cycle", 100);
+    start_wait(&ex, WAIT_CYCLE)->clock = &clock;
+    pump(&ex);
+    (void)RS_Pending_CancelKey(ex.index, KIND_PAINT_TILE, tile_key(0, 1));
+    pump(&ex);
+    TEST_ASSERT(logged(&ex, 1, "W:cancelled"), "a cancel does not wait for it");
+    example_free(&ex);
+}
+
 int
 main(void)
 {
@@ -529,6 +854,13 @@ main(void)
     test_a_failed_load();
     test_a_chain();
     test_two_for_one_key_apply_in_order();
+    test_nothing_applies_where_it_asks();
+    test_the_landings_go_in_start_order();
+    test_a_row_the_frame_has_no_room_for();
+    test_awaiting_a_landing();
+    test_awaiting_a_task();
+    test_awaiting_a_rebuild();
+    test_awaiting_a_cycle();
     if( g_failures )
     {
         printf("rs_continuation_test: %d FAILED\n", g_failures);

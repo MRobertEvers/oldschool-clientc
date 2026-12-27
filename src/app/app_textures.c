@@ -18,7 +18,7 @@
  * until they land). The ids come from model construction itself
  * (ToriDraw_ModelTextureWantsTake) — whatever built a model reported the
  * textures it needs — so this costs nothing per tick when no geometry was
- * built. Each one not loaded yet is one continuation (Task_TexturePublishContinuation)
+ * built. Each one not loaded yet is one continuation (TexturePublishContinuation)
  * that awaits it through the assets table (ASSET_KIND_TEXTURE) and publishes
  * it into the scene when it lands. An id that fails is remembered by the
  * table and never asked for again. */
@@ -44,7 +44,7 @@ app_tex_trace_frame(void)
 }
 /* #endregion */
 
-/* ---- Task_TexturePublishContinuation -------------------------------------- *
+/* ---- TexturePublishContinuation -------------------------------------- *
  *
  * One texture a built model wants and the provider does not hold yet: wait
  * for it, then publish it into the scene. Keyed on the texture id; the scene
@@ -58,46 +58,41 @@ enum
     APP_CONTINUATION_TEXTURE_PUBLISH = RS_PENDING_KINDS_ASSETS_FIRST + 0,
 };
 
-struct Task_TexturePublishContinuation
+struct TexturePublishContinuation
 {
-    struct ToriRS_Task task;
-    struct pt pt;
     struct RS_Continuation cont;
     struct App* app;
     int id;
 };
 
 static int
-Task_TexturePublishContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+TexturePublishContinuation_Step(struct RS_Continuation* row)
 {
-    struct Task_TexturePublishContinuation* self = (struct Task_TexturePublishContinuation*)base;
+    struct TexturePublishContinuation* self = RS_CONTINUATION_OF(struct TexturePublishContinuation, row);
     struct App* app = self->app;
     int id = self->id;
-    (void)io;
 
-    PT_BEGIN(&self->pt);
+    PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for it. */
     PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, id, 0));
 
     /* 2. Cancelled (a logout). */
     if( RS_Continuation_Cancelled(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
 
     /* 3. Still wanted: it came, and nothing published it meanwhile. */
     if( !RS_Continuation_AssetHere(&self->cont) )
     {
         if( app_tex_trace_enabled() )
             TORIRS_ERR("tex_trace: land id=%d -> MARKED FAILED (load ended without it)\n", id);
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     }
     if( UITreeSceneBridge_TextureResident(&app->bridge, id) )
     {
         if( app_tex_trace_enabled() )
             TORIRS_LOG("tex_trace: land id=%d -> dropped (resident)\n", id);
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     }
 
     /* 4. Apply. In the provider but not publishable (no texels, or past the
@@ -111,20 +106,21 @@ Task_TexturePublishContinuation_Run(
     else
         Assets_Fail(app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, id, 0));
 
-    PT_END(&self->pt);
+    PT_END(&self->cont.pt);
 }
 
 static void
-Task_TexturePublishContinuation_Free(struct ToriRS_Task* base)
+TexturePublishContinuation_Free(struct RS_Continuation* row)
 {
-    struct Task_TexturePublishContinuation* self = (struct Task_TexturePublishContinuation*)base;
+    struct TexturePublishContinuation* self = RS_CONTINUATION_OF(struct TexturePublishContinuation, row);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_TexturePublishContinuation_VTable = {
-    .run = Task_TexturePublishContinuation_Run,
-    .free = Task_TexturePublishContinuation_Free,
+static struct RS_ContinuationDef const k_TexturePublishContinuation = {
+    .name = "TexturePublishContinuation",
+    .step = TexturePublishContinuation_Step,
+    .free = TexturePublishContinuation_Free,
 };
 
 static void
@@ -132,16 +128,13 @@ app_texture_publish_continuation(
     struct App* app,
     int id)
 {
-    struct Task_TexturePublishContinuation* task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
+    struct TexturePublishContinuation* task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
 
     assert(task);
-    task->task.vtable = &Task_TexturePublishContinuation_VTable;
-    strncpy(task->task.name, "TexturePublishContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->id = id;
-    PT_INIT(&task->pt);
-    App_ContinuationDetach(
-        app, &task->task, &task->cont, APP_CONTINUATION_TEXTURE_PUBLISH, RS_PendingKey_Id(id, 0), -1);
+    App_ContinuationStart(
+        app, &task->cont, &k_TexturePublishContinuation, APP_CONTINUATION_TEXTURE_PUBLISH, RS_PendingKey_Id(id, 0), -1);
 }
 
 int

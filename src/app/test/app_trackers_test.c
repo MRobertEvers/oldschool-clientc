@@ -37,6 +37,7 @@
  */
 #include "app.h"
 #include "app/app_internal.h"
+#include "app/test/test_continuations.h"
 #include "asyncio.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
@@ -173,7 +174,10 @@ pump(struct Fixture* fx)
 {
     for( int pass = 0; pass < 8; pass++ )
     {
-        struct ToriRS_Task* task = fx->app.frame_runner.queue->head;
+        struct ToriRS_Task* task;
+
+        TestContinuations_BetweenTurns(fx->app.pending);
+        task = fx->app.frame_runner.queue->head;
         while( task )
         {
             struct ToriRS_Task* next = task->next;
@@ -187,7 +191,7 @@ pump(struct Fixture* fx)
 static int
 queued(struct Fixture const* fx)
 {
-    int n = 0;
+    int n = RS_Pending_Listed(fx->app.pending);
     for( struct ToriRS_Task* t = fx->app.frame_runner.queue->head; t; t = t->next )
         n++;
     return n;
@@ -322,7 +326,7 @@ test_kit_scan_reads_through_the_table(void)
  * would answer each load it asks for: a round is a pump of the queue, then
  * every load that pump asked for answered. How many rounds the scan takes is
  * how many idle rounds of the frame's deferred pass it costs when it runs
- * there (Task_ScriptPackModelsContinuation's player preview: the bank), and
+ * there (ScriptPackModelsContinuation's player preview: the bank), and
  * those are bounded (TaskRunner_RunUntil). */
 #define KIT_TABLE_SIZE 300
 

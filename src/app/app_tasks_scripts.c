@@ -10,13 +10,10 @@
  * them made from inside a script keeps the remedy the client has for it
  * (released a bounded number per logic tick), expressed as tasks.
  *
- * Each task here has the one shape (game/rs_continuation.h,
- * app/app_continuation.h): it embeds struct RS_Continuation, carries its
- * own data copied from the packet, is added with App_ContinuationDetach to the
- * parallel queue (app->frame_runner) as an ordinary task, and its run
- * function reads top to bottom -- await, cancelled?, still wanted?, apply --
- * with its policies as `if`s in that body and no `switch` in it. Its free
- * calls App_ContinuationRelease. Its kinds come from
+ * Each here has the one shape (game/rs_continuation.h, app/app_continuation.h):
+ * a row of the want table (app->pending) with its own data, copied from the
+ * packet, whose step reads top to bottom -- await, cancelled?, still wanted?,
+ * apply -- with its policies as `if`s in that body. Its kinds come from
  * RS_PENDING_KINDS_SCRIPTS_FIRST .. RS_PENDING_KINDS_SCRIPTS_LAST
  * (game/rs_pending.h), defined in this file; what other units of the layer
  * call into this family is declared in this family's own section of
@@ -26,20 +23,20 @@
  * task here (the model, npc head and icon forms are app/app_if_models.c's and
  * app/app_tasks_ground.c's):
  *
- *   Task_ScriptLocModelContinuation
+ *   ScriptLocModelContinuation
  *                          cc_setlocmodel: the loc's config, then each of
  *                          its models (a chain: the ids are in the config).
- *   Task_ScriptObjModelContinuation
+ *   ScriptObjModelContinuation
  *                          cc_setobject on a MODEL widget: the obj's model
  *                          composite, then the host's model half
  *                          (RS_CS2Host_SetObjectModelLanded; the set
  *                          already wrote the pose).
- *   Task_ScriptPackModelsContinuation
+ *   ScriptPackModelsContinuation
  *                          a pack a script's COMPONENT yield baked: the
  *                          models, npc configs and player kit its widgets
  *                          name, then the bind the bake did when they were
  *                          awaited before it.
- *   Task_WorldMapContinuation
+ *   WorldMapContinuation
  *                          any worldmap_* / mel_* op while the world map's
  *                          composite half is not resident: the map, then
  *                          the map element takes it (the op answered as
@@ -115,12 +112,10 @@ app_script_widget_live(
     return idx;
 }
 
-/* ---- Task_ScriptLocModelContinuation ------------------------------------- */
+/* ---- ScriptLocModelContinuation ------------------------------------- */
 
-struct Task_ScriptLocModelContinuation
+struct ScriptLocModelContinuation
 {
-    struct ToriRS_Task task;
-    struct pt pt;
     struct RS_Continuation cont;
     struct App* app;
     struct AppScriptWidget widget;
@@ -129,17 +124,14 @@ struct Task_ScriptLocModelContinuation
 };
 
 static int
-Task_ScriptLocModelContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+ScriptLocModelContinuation_Step(struct RS_Continuation* row)
 {
-    struct Task_ScriptLocModelContinuation* self = (struct Task_ScriptLocModelContinuation*)base;
+    struct ScriptLocModelContinuation* self = RS_CONTINUATION_OF(struct ScriptLocModelContinuation, row);
     struct App* app = self->app;
     int32_t idx;
     int scene_id;
 
-    (void)io;
-    PT_BEGIN(&self->pt);
+    PT_BEGIN(&self->cont.pt);
 
     /* The loc's config names its models; then each of them. */
     PT_CONTINUATION_AWAIT_ASSET(
@@ -161,33 +153,34 @@ Task_ScriptLocModelContinuation_Run(
 
     /* A newer set on the widget replaced this one. */
     if( RS_Continuation_Cancelled(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* Its interface closed, or the node went, while it loaded. */
     idx = app_script_widget_live(app, &self->widget);
     if( idx < 0 )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* What did arrive: a loc or a model that never loads leaves the widget
      * drawing nothing, which is what the set wrote. */
     scene_id = UITreeSceneBridge_EnsureLocModel(&app->bridge, self->loc_id);
     if( scene_id < 0 )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     (void)UITree_SetModelAt(app->tree, idx, scene_id);
     RedrawRequest_Raise(&app->redraw_request);
 
-    PT_END(&self->pt);
+    PT_END(&self->cont.pt);
 }
 
 static void
-Task_ScriptLocModelContinuation_Free(struct ToriRS_Task* base)
+ScriptLocModelContinuation_Free(struct RS_Continuation* row)
 {
-    struct Task_ScriptLocModelContinuation* self = (struct Task_ScriptLocModelContinuation*)base;
+    struct ScriptLocModelContinuation* self = RS_CONTINUATION_OF(struct ScriptLocModelContinuation, row);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_ScriptLocModelContinuation_VTable = {
-    .run = Task_ScriptLocModelContinuation_Run,
-    .free = Task_ScriptLocModelContinuation_Free,
+static struct RS_ContinuationDef const k_ScriptLocModelContinuation = {
+    .name = "ScriptLocModelContinuation",
+    .step = ScriptLocModelContinuation_Step,
+    .free = ScriptLocModelContinuation_Free,
 };
 
 void
@@ -197,34 +190,29 @@ app_cs2_widget_loc_model_continuation(
     int loc_id)
 {
     struct App* app = (struct App*)user;
-    struct Task_ScriptLocModelContinuation* task;
+    struct ScriptLocModelContinuation* task;
 
     assert(app);
     assert(loc_id >= 0);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_ScriptLocModelContinuation_VTable;
-    strncpy(task->task.name, "ScriptLocModelContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->widget = app_script_widget(app, component_id);
     task->loc_id = loc_id;
-    PT_INIT(&task->pt);
     RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_LOC_MODEL, app_script_widget_key(&task->widget));
-    App_ContinuationDetach(
+    App_ContinuationStart(
         app,
-        &task->task,
         &task->cont,
+        &k_ScriptLocModelContinuation,
         APP_CONTINUATION_SCRIPT_LOC_MODEL,
         app_script_widget_key(&task->widget),
         -1);
 }
 
-/* ---- Task_ScriptObjModelContinuation ------------------------------------- */
+/* ---- ScriptObjModelContinuation ------------------------------------- */
 
-struct Task_ScriptObjModelContinuation
+struct ScriptObjModelContinuation
 {
-    struct ToriRS_Task task;
-    struct pt pt;
     struct RS_Continuation cont;
     struct App* app;
     struct AppScriptWidget widget;
@@ -234,16 +222,13 @@ struct Task_ScriptObjModelContinuation
 };
 
 static int
-Task_ScriptObjModelContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+ScriptObjModelContinuation_Step(struct RS_Continuation* row)
 {
-    struct Task_ScriptObjModelContinuation* self = (struct Task_ScriptObjModelContinuation*)base;
+    struct ScriptObjModelContinuation* self = RS_CONTINUATION_OF(struct ScriptObjModelContinuation, row);
     struct App* app = self->app;
     int32_t idx;
 
-    (void)io;
-    PT_BEGIN(&self->pt);
+    PT_BEGIN(&self->cont.pt);
 
     /* The objtype, its count variant, its inventory model and that model's
      * textures: one composite entry (ObjModelLoad). */
@@ -251,17 +236,17 @@ Task_ScriptObjModelContinuation_Run(
         app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count));
 
     if( RS_Continuation_Cancelled(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     idx = app_script_widget_live(app, &self->widget);
     if( idx < 0 )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* A later set that made no task of its own -- a clear (`cc_setobject`
      * with -1), or an obj drawn at once from its icon -- wrote the node
      * without cancelling this one. The node holds what the latest set put
      * there; this task's obj is not it any more. */
     if( UITree_CompItemId(app->tree, idx) != self->obj_id ||
         UITree_CompItemCount(app->tree, idx) != self->count )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* Failed or not, finish as a script that waited would have: the model
      * from what arrived, else the obj's icon. Not the pose: the set wrote it,
      * and a cc_setmodelangle the script made after the set must stay. */
@@ -269,20 +254,21 @@ Task_ScriptObjModelContinuation_Run(
         &app->host, self->widget.component_id, self->obj_id, self->count, self->num_mode);
     RedrawRequest_Raise(&app->redraw_request);
 
-    PT_END(&self->pt);
+    PT_END(&self->cont.pt);
 }
 
 static void
-Task_ScriptObjModelContinuation_Free(struct ToriRS_Task* base)
+ScriptObjModelContinuation_Free(struct RS_Continuation* row)
 {
-    struct Task_ScriptObjModelContinuation* self = (struct Task_ScriptObjModelContinuation*)base;
+    struct ScriptObjModelContinuation* self = RS_CONTINUATION_OF(struct ScriptObjModelContinuation, row);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_ScriptObjModelContinuation_VTable = {
-    .run = Task_ScriptObjModelContinuation_Run,
-    .free = Task_ScriptObjModelContinuation_Free,
+static struct RS_ContinuationDef const k_ScriptObjModelContinuation = {
+    .name = "ScriptObjModelContinuation",
+    .step = ScriptObjModelContinuation_Step,
+    .free = ScriptObjModelContinuation_Free,
 };
 
 void
@@ -294,36 +280,31 @@ app_cs2_widget_obj_model_continuation(
     int num_mode)
 {
     struct App* app = (struct App*)user;
-    struct Task_ScriptObjModelContinuation* task;
+    struct ScriptObjModelContinuation* task;
 
     assert(app);
     assert(obj_id >= 0);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_ScriptObjModelContinuation_VTable;
-    strncpy(task->task.name, "ScriptObjModelContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->widget = app_script_widget(app, component_id);
     task->obj_id = obj_id;
     task->count = count;
     task->num_mode = num_mode;
-    PT_INIT(&task->pt);
     RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_OBJ_MODEL, app_script_widget_key(&task->widget));
-    App_ContinuationDetach(
+    App_ContinuationStart(
         app,
-        &task->task,
         &task->cont,
+        &k_ScriptObjModelContinuation,
         APP_CONTINUATION_SCRIPT_OBJ_MODEL,
         app_script_widget_key(&task->widget),
         -1);
 }
 
-/* ---- Task_ScriptPackModelsContinuation ----------------------------------- */
+/* ---- ScriptPackModelsContinuation ----------------------------------- */
 
-struct Task_ScriptPackModelsContinuation
+struct ScriptPackModelsContinuation
 {
-    struct ToriRS_Task task;
-    struct pt pt;
     struct RS_Continuation cont;
     struct App* app;
     int group;
@@ -335,7 +316,7 @@ struct Task_ScriptPackModelsContinuation
  * (what its bake did not wait for: Task_GroupMount waited for the sprites,
  * fonts and npc configs). */
 static void
-app_script_pack_models_want(struct Task_ScriptPackModelsContinuation* self)
+app_script_pack_models_want(struct ScriptPackModelsContinuation* self)
 {
     struct App* app = self->app;
     struct ToriRS_ComponentPack* pack;
@@ -374,7 +355,7 @@ app_script_pack_models_want(struct Task_ScriptPackModelsContinuation* self)
  * which is put in the scene now that it is here. Walks the tree's model
  * list, not the tree. */
 static void
-app_script_pack_models_bind(struct Task_ScriptPackModelsContinuation* self)
+app_script_pack_models_bind(struct ScriptPackModelsContinuation* self)
 {
     struct App* app = self->app;
     struct UITree* tree = app->tree;
@@ -405,43 +386,43 @@ app_script_pack_models_bind(struct Task_ScriptPackModelsContinuation* self)
 }
 
 static int
-Task_ScriptPackModelsContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+ScriptPackModelsContinuation_Step(struct RS_Continuation* row)
 {
-    struct Task_ScriptPackModelsContinuation* self = (struct Task_ScriptPackModelsContinuation*)base;
+    struct ScriptPackModelsContinuation* self = RS_CONTINUATION_OF(struct ScriptPackModelsContinuation, row);
     struct App* app = self->app;
 
-    PT_BEGIN(&self->pt);
+    PT_BEGIN(&self->cont.pt);
 
     /* Every model at once: independent records, one consumer. */
     app_script_pack_models_want(self);
     PT_CONTINUATION_AWAIT_ASSETS(app->assets);
     /* A player-design preview widget composes the default kit. */
     if( self->needs_player && !RS_Continuation_Cancelled(&self->cont) )
-        PT_TASK_AWAITSELF_IF(CreateTask_PlayerAppearanceLoad(app->provider));
+        PT_CONTINUATION_AWAIT_TASK(
+            app->assets, app->frame_runner.queue, CreateTask_PlayerAppearanceLoad(app->provider));
 
     /* A newer bake of the group replaced this one, or the group closed. */
     if( RS_Continuation_Cancelled(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     if( UITree_GroupCloseSerial(app->tree, self->group) != self->close_serial )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     app_script_pack_models_bind(self);
 
-    PT_END(&self->pt);
+    PT_END(&self->cont.pt);
 }
 
 static void
-Task_ScriptPackModelsContinuation_Free(struct ToriRS_Task* base)
+ScriptPackModelsContinuation_Free(struct RS_Continuation* row)
 {
-    struct Task_ScriptPackModelsContinuation* self = (struct Task_ScriptPackModelsContinuation*)base;
+    struct ScriptPackModelsContinuation* self = RS_CONTINUATION_OF(struct ScriptPackModelsContinuation, row);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_ScriptPackModelsContinuation_VTable = {
-    .run = Task_ScriptPackModelsContinuation_Run,
-    .free = Task_ScriptPackModelsContinuation_Free,
+static struct RS_ContinuationDef const k_ScriptPackModelsContinuation = {
+    .name = "ScriptPackModelsContinuation",
+    .step = ScriptPackModelsContinuation_Step,
+    .free = ScriptPackModelsContinuation_Free,
 };
 
 void
@@ -450,7 +431,7 @@ app_cs2_pack_models_continuation(
     int group_id)
 {
     struct App* app = (struct App*)user;
-    struct Task_ScriptPackModelsContinuation* task;
+    struct ScriptPackModelsContinuation* task;
     struct RS_PendingKey key;
 
     assert(app);
@@ -458,15 +439,12 @@ app_cs2_pack_models_continuation(
     assert(app->tree);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_ScriptPackModelsContinuation_VTable;
-    strncpy(task->task.name, "ScriptPackModelsContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->group = group_id;
     task->close_serial = UITree_GroupCloseSerial(app->tree, group_id);
-    PT_INIT(&task->pt);
     key = RS_PendingKey_Component(group_id << 16, task->close_serial);
     RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_PACK_MODELS, key);
-    App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_SCRIPT_PACK_MODELS, key, -1);
+    App_ContinuationStart(app, &task->cont, &k_ScriptPackModelsContinuation, APP_CONTINUATION_SCRIPT_PACK_MODELS, key, -1);
 }
 
 /* ---- the host's hooks ------------------------------------------------------ */
@@ -483,7 +461,7 @@ app_tasks_scripts_bind_host(struct App* app)
     app->host.worldmap_continuation = app_cs2_worldmap_continuation;
 }
 
-/* ---- Task_WorldMapContinuation ------------------------------------------- */
+/* ---- WorldMapContinuation ------------------------------------------- */
 
 /*
  * The world map's composite half (its surface, icons and overview: struct
@@ -557,25 +535,20 @@ app_worldmap_element_live(
     return idx >= 0 && UITree_CompType(app->tree, idx) == UIELEM_BUILTIN_WORLDMAP;
 }
 
-struct Task_WorldMapContinuation
+struct WorldMapContinuation
 {
-    struct ToriRS_Task task;
-    struct pt pt;
     struct RS_Continuation cont;
     struct App* app;
     struct AppScriptWidget element;
 };
 
 static int
-Task_WorldMapContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+WorldMapContinuation_Step(struct RS_Continuation* row)
 {
-    struct Task_WorldMapContinuation* self = (struct Task_WorldMapContinuation*)base;
+    struct WorldMapContinuation* self = RS_CONTINUATION_OF(struct WorldMapContinuation, row);
     struct App* app = self->app;
 
-    (void)io;
-    PT_BEGIN(&self->pt);
+    PT_BEGIN(&self->cont.pt);
 
     /* The whole map, id 0: its areas are the boot's, so this is the composite
      * half (task_dat2_worldmap_load.c). */
@@ -583,41 +556,42 @@ Task_WorldMapContinuation_Run(
 
     /* Its interface closed while it loaded (or a logout). */
     if( RS_Continuation_Cancelled(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* Closed some other way: the node went, or its group was taken down
      * with a parent's. */
     if( !app_worldmap_element_live(app, &self->element) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* A load that failed leaves the map loading, as the reference's stays
      * under 100 with nothing to show. */
     if( !RS_Continuation_AssetHere(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* Landed, so resident: the map takes it, and its next draw is the map. */
     if( !RS_WorldMap_ApplyComposite(app->host.worldmap) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     RedrawRequest_Raise(&app->redraw_request);
 
-    PT_END(&self->pt);
+    PT_END(&self->cont.pt);
 }
 
 static void
-Task_WorldMapContinuation_Free(struct ToriRS_Task* base)
+WorldMapContinuation_Free(struct RS_Continuation* row)
 {
-    struct Task_WorldMapContinuation* self = (struct Task_WorldMapContinuation*)base;
+    struct WorldMapContinuation* self = RS_CONTINUATION_OF(struct WorldMapContinuation, row);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_WorldMapContinuation_VTable = {
-    .run = Task_WorldMapContinuation_Run,
-    .free = Task_WorldMapContinuation_Free,
+static struct RS_ContinuationDef const k_WorldMapContinuation = {
+    .name = "WorldMapContinuation",
+    .step = WorldMapContinuation_Step,
+    .free = WorldMapContinuation_Free,
 };
 
 void
 app_cs2_worldmap_continuation(void* user)
 {
     struct App* app = (struct App*)user;
-    struct Task_WorldMapContinuation* task;
+    struct WorldMapContinuation* task;
     struct AppScriptWidget element;
     struct RS_PendingKey key;
 
@@ -630,12 +604,9 @@ app_cs2_worldmap_continuation(void* user)
         return;
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_WorldMapContinuation_VTable;
-    strncpy(task->task.name, "WorldMapContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->element = element;
-    PT_INIT(&task->pt);
-    App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_WORLDMAP, key, -1);
+    App_ContinuationStart(app, &task->cont, &k_WorldMapContinuation, APP_CONTINUATION_WORLDMAP, key, -1);
 }
 
 bool

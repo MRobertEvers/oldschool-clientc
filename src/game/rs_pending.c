@@ -1,6 +1,8 @@
 #include "game/rs_pending.h"
 
 #include "asyncio.h"
+#include "game/rs_continuation.h"
+#include "ledger/ledger.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -22,6 +24,8 @@ struct RS_Pending
     struct RS_Continuation* bucket[RS_PENDING_BUCKETS];
     int listed;
     uint32_t next_order;
+    /* A step is running: rows are freed by the pass alone. */
+    int stepping;
     struct RS_PendingStats stats;
 };
 
@@ -62,8 +66,6 @@ is_task_for(
     return task->kind == (uint16_t)kind && RS_PendingKey_Equal(task->key, key);
 }
 
-/* Cancel `t`: set its flag, and make it ready if it is parked, so it sees the
- * flag now rather than when what it waits on comes. */
 static void
 cancel_one(
     struct RS_Continuation* t,
@@ -72,8 +74,6 @@ cancel_one(
     t->cancelled = 1;
     if( TASK_PROFILING )
         t->prof_cancel_cause = (uint8_t)prof_cause;
-    if( t->task && t->task->parked )
-        ToriRS_TaskWake(t->task, TORIRS_WAKE_CANCELLED);
 }
 
 static void
@@ -99,7 +99,7 @@ RS_Pending_Free(struct RS_Pending* index)
 {
     if( !index )
         return;
-    assert(index->listed == 0 && "a parallel task outlived the index");
+    assert(index->listed == 0 && "a continuation outlived its table");
     ToriMem_Free(ToriMem_Process(), index);
 }
 
@@ -246,28 +246,6 @@ RS_Pending_EarlierPending(
     return false;
 }
 
-struct RS_Continuation*
-RS_Pending_EarlierTask(
-    struct RS_Pending const* index,
-    struct RS_Continuation const* task)
-{
-    struct RS_Continuation* latest = NULL;
-
-    assert(index);
-    assert(task);
-    assert(task->listed);
-    for( struct RS_Continuation* t = index->bucket[bucket_of(task->kind, task->key)]; t; t = t->bucket_next )
-    {
-        if( t == task || t->cancelled || !is_task_for(t, task->kind, task->key) )
-            continue;
-        if( !order_before(t->order, task->order) )
-            continue;
-        if( !latest || order_before(latest->order, t->order) )
-            latest = t;
-    }
-    return latest;
-}
-
 static bool
 in_scope(
     struct RS_Continuation const* t,
@@ -309,6 +287,153 @@ RS_Pending_Cancel(
     }
     index->stats.cancelled_by_scope[scope.kind] += (uint32_t)cancelled;
     return cancelled;
+}
+
+/* ---- the steps ------------------------------------------------------------- */
+
+static bool
+is_over(struct RS_Continuation const* row)
+{
+    if( row->cancelled )
+        return true;
+    if( row->join > 0 )
+        return false;
+    return !row->timed || ToriRS_CycleReached(row->clock->now, row->due);
+}
+
+/* -1: it ended; 1: it waits for something else than it did; 0: for its turn or
+ * its view's rebuild. */
+static int
+step_one(
+    struct RS_Pending* index,
+    struct RS_Continuation* row,
+    int asking)
+{
+    int ended;
+
+    row->fresh = 0;
+    row->asking = (uint8_t)asking;
+    row->blocked = 0;
+    row->timed = 0;
+    index->stepping++;
+    ended = row->def->step(row) >= PT_EXITED;
+    index->stepping--;
+    row->asking = 0;
+    return ended ? -1 : !row->blocked;
+}
+
+int
+RS_Pending_Ask(struct RS_Pending* index)
+{
+    struct RS_Continuation* next;
+    int asked = 0;
+
+    assert(index);
+    assert(!index->stepping);
+    for( struct RS_Continuation* row = index->head; row; row = next )
+    {
+        int moved;
+
+        next = row->next;
+        if( !row->def || !row->fresh )
+            continue;
+        moved = step_one(index, row, 1);
+        next = row->next;
+        if( moved < 0 )
+            row->def->free(row);
+        asked++;
+    }
+    return asked;
+}
+
+static int
+land(
+    struct RS_Pending* index,
+    struct Ledger* ledger,
+    int kind,
+    int view)
+{
+    struct RS_Continuation* next;
+    int moved = 0;
+
+    assert(index);
+    assert(!index->stepping);
+    for( struct RS_Continuation* row = index->head; row; row = next )
+    {
+        int step;
+
+        next = row->next;
+        if( !row->def || !is_over(row) || (kind != 0 && (row->kind != (uint16_t)kind || row->view != view)) )
+            continue;
+        if( ledger && !row->fresh && !row->cancelled && !Ledger_Ask(ledger, row->def->unit, 1, 0) )
+            continue;
+        step = step_one(index, row, 0);
+        next = row->next;
+        if( step < 0 )
+            row->def->free(row);
+        moved += step != 0;
+    }
+    if( ledger )
+        Ledger_Done(ledger);
+    return moved;
+}
+
+int
+RS_Pending_Land(
+    struct RS_Pending* index,
+    struct Ledger* ledger)
+{
+    return land(index, ledger, 0, 0);
+}
+
+int
+RS_Pending_LandKind(
+    struct RS_Pending* index,
+    int kind,
+    int view)
+{
+    check_kind(kind);
+    return land(index, NULL, kind, view);
+}
+
+bool
+RS_Pending_Working(struct RS_Pending const* index)
+{
+    assert(index);
+    for( struct RS_Continuation const* row = index->head; row; row = row->next )
+        if( row->def && row->blocked != RS_CONTINUATION_BLOCKED_OUTSIDE && (row->join > 0 || is_over(row)) )
+            return true;
+    return false;
+}
+
+void
+RS_Pending_FreeAll(struct RS_Pending* index)
+{
+    struct RS_Continuation* next;
+
+    assert(index);
+    assert(!index->stepping);
+    for( struct RS_Continuation* row = index->head; row; row = next )
+    {
+        next = row->next;
+        if( row->def )
+            row->def->free(row);
+    }
+}
+
+struct RS_Continuation*
+RS_Pending_Next(
+    struct RS_Pending const* index,
+    struct RS_Continuation const* row)
+{
+    struct RS_Continuation* next;
+
+    assert(index);
+    /* null-sentinel: no row: the first */
+    next = row ? row->next : index->head;
+    while( next && (!next->def || next->cancelled) )
+        next = next->next;
+    return next;
 }
 
 int

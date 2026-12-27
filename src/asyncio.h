@@ -568,13 +568,6 @@ struct ToriRS_Task
      * (TaskRunner_Step: a task that stops OF ITS OWN ACCORD -- the world
      * stage's "wait a frame" -- does not end the round for the rest). */
     uint32_t spent_pump;
-    /* On a queue whose pass is the frame ledger's (TaskRunner::ledger): its
-     * whole step is a unit of `turn_kind` (ledger/ledger_kinds.h), asked for
-     * before the task is run. For a task that does one thing once what it
-     * waited for is here (a continuation); a task that works in units asks for
-     * them itself. */
-    uint8_t turn_asked;
-    uint8_t turn_kind;
     /* A detached SAVE (App_TaskDetachSave): its owner finishes it at exit
      * (App_TaskDetachedFinish) rather than dropping it with the queue. */
     uint8_t finish_at_exit;

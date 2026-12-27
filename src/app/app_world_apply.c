@@ -114,8 +114,8 @@ App_WorldSceneryAnimAt(
     int start_cycle)
 {
     struct World* world = NULL;
-    struct Task_LocChangeContinuation* pending = NULL;
-    struct Task_LocChangeContinuation* landed = NULL;
+    struct LocChangeContinuation* pending = NULL;
+    struct LocChangeContinuation* landed = NULL;
     int const layer = World_LocShapeToLayer(loc_shape);
     int stood = 0;
 

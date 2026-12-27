@@ -33,6 +33,7 @@
 
 #include "app.h"
 #include "app/app_internal.h"
+#include "app/test/test_continuations.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "game/rs_gameproto_exec.h"
 #include "net/rev/revpacket.h"
@@ -130,8 +131,11 @@ static void
 pump(void)
 {
     for( int i = 0; i < 256; i++ )
+    {
+        TestContinuations_BetweenTurns(g_fx.app->pending);
         if( TaskRunner_Step(&g_fx.app->frame_runner) != TASK_RUNNER_PROGRESSED )
             return;
+    }
     assert(0 && "the parallel queue never settled");
 }
 
@@ -327,7 +331,7 @@ test_a_later_change_replaces_the_pending_one(void)
 {
     struct App* app = g_fx.app;
     struct World* world = app->world;
-    struct Task_LocChangeContinuation* add;
+    struct LocChangeContinuation* add;
     struct World_LocChange const* rec;
 
     printf("loc tasks: a delete replaces the add pending for its tile and layer\n");
@@ -577,8 +581,8 @@ test_a_rebuild_carries_a_pending_change_over(void)
     struct App* app = g_fx.app;
     struct World* world = app->world;
     struct World_LocChange const* rec;
-    struct Task_LocChangeContinuation* old;
-    struct Task_LocChangeContinuation* carried;
+    struct LocChangeContinuation* old;
+    struct LocChangeContinuation* carried;
     int const old_base_x = world->_base_tile_x;
 
     printf("loc tasks: a change loading across a rebuild lands in the new scene\n");

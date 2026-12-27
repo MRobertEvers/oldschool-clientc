@@ -24,6 +24,7 @@
 #include "app/app_gameproto_exec.h"
 #include "app.h"
 #include "app/app_internal.h"
+#include "app/test/test_continuations.h"
 #include "game/rs_gameproto_exec.h"
 #include "game/rs_server_state.h"
 #include "net/rev/revpacket.h"
@@ -196,8 +197,10 @@ pump(struct Fixture* fx)
     for( int pass = 0; pass < 16; pass++ )
     {
         int moved = 0;
-        struct ToriRS_Task* t = queue->head;
+        struct ToriRS_Task* t;
 
+        TestContinuations_BetweenTurns(fx->app->pending);
+        t = queue->head;
         while( t )
         {
             struct ToriRS_Task* next = t->next;
@@ -214,8 +217,9 @@ pump(struct Fixture* fx)
             t = next;
         }
         if( !moved )
-            return;
+            break;
     }
+    TestContinuations_BetweenTurns(fx->app->pending);
 }
 
 static int
@@ -389,7 +393,7 @@ test_projanim_and_map_anim_exist_at_once(void)
     pump(&fx);
     CHECK(count_active(&fx.root->entities.spotanim) == 0, "a failed map graphic is removed");
     CHECK(count_active(&fx.root->entities.projectile) == 1, "a failed projectile flies on");
-    CHECK(fx.app->frame_runner.queue->head == NULL, "both tasks ended");
+    CHECK(RS_Pending_Listed(fx.app->pending) == 0, "both ended");
 
     /* A logout cancels a pending graphic: it takes its row with it. */
     memset(&p, 0, sizeof(p));
@@ -650,7 +654,7 @@ test_resident_bodies_are_put_on_at_the_packet(void)
             &fx.root->entities.projectile, World_EntityPoolHead(&fx.root->entities.projectile));
         CHECK(proj->element_id >= 0, "with its body already");
     }
-    CHECK(fx.app->frame_runner.queue->head == NULL, "no task was made for either");
+    CHECK(RS_Pending_Listed(fx.app->pending) == 0, "none was made for either");
     CHECK(g_started_count == 0, "and nothing was loaded");
 
     /* Not resident: a task, as before. */
@@ -659,7 +663,7 @@ test_resident_bodies_are_put_on_at_the_packet(void)
     p._map_anim.pos = (1 << 4) | 2;
     p._map_anim.id = 96;
     exec(&fx, &p);
-    CHECK(fx.app->frame_runner.queue->head != NULL, "a missing graphic still gets its task");
+    CHECK(RS_Pending_Listed(fx.app->pending) > 0, "a missing graphic still gets one");
     CHECK(RS_Pending_Cancel(fx.app->pending, RS_PendingScope_All()) == 1, "cancelled");
     pump(&fx);
     fixture_free(&fx);

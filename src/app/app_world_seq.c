@@ -150,7 +150,7 @@ app_world_catch_up_object_seq(
 
 /* Try binding a loaded scene animation onto an element. Returns 1 when bound
  * OR permanently unbindable (failed/empty sentinel), 0 while still loading.
- * Task_SeqBindContinuation (app/app_tasks_entities.c) calls it when the sequence lands. */
+ * SeqBindContinuation (app/app_tasks_entities.c) calls it when the sequence lands. */
 int
 app_world_try_bind_seq(
     struct App* app,

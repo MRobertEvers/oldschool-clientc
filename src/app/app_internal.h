@@ -232,7 +232,7 @@ struct RS_ChatFilters;
 struct RS_MinimenuBuildCtx;
 struct RS_MinimenuSelection;
 struct RS_PreloadStep;
-struct Task_SpawnContinuation;
+struct SpawnContinuation;
 struct ToriDraw_Model;
 struct ToriRSChrome;
 struct ToriRSChromePrim;
@@ -523,17 +523,12 @@ enum AppSpawnKind
     APP_SPAWN_PLAYER = 0,
     APP_SPAWN_NPC,
     APP_SPAWN_OBJ,
-    APP_SPAWN_ENTITY_SPOTANIM,
     APP_SPAWN_PLUGIN_OBJECT,
 };
 
 
-struct Task_SpawnContinuation
+struct SpawnContinuation
 {
-    struct ToriRS_Task task;
-    struct pt pt;
-    /* Listed in app->pending while it is a continuation (app_spawn_continuation:
-     * every kind but APP_SPAWN_ENTITY_SPOTANIM, the assets table's loader). */
     struct RS_Continuation cont;
     struct App* app;
     /* The worldview cursor AS OF ENQUEUE (WorldviewRegistry_Active). Spawn tasks run
@@ -557,12 +552,6 @@ struct Task_SpawnContinuation
     int seq_id;
     int model_i;
     int spotanim_id;
-    /* APP_SPAWN_ENTITY_SPOTANIM: the body scene element of the player/npc the
-     * attached graphic belongs to (stable, scene-unique key to re-find the live
-     * entity when the async load lands). */
-    int entity_element_id;
-    /** The models and sequences this spawn awaits, fanned out and not yet ended. */
-    int pending;
     /* APP_SPAWN_PLUGIN_OBJECT: the plugin object handle whose assets this task
      * is waiting on. Not a pointer -- the record can be destroyed while the
      * task is parked, and the handle re-resolves to NULL rather than to freed
@@ -1078,9 +1067,7 @@ App_TaskJobFinish(
 /* The frame's DEFERRED PASS (app_world_job.c app_slice_background):
  * ONE pump of the deferred queue up to `deadline_us`; when every task in it
  * is parked with time left, the parallel queue is pumped for the loads they
- * asked for and the same pump goes on while the slice lasts -- so a
- * continuation whose assets are resident or land this frame is applied in
- * this frame's pass when the slice allows, and in a frame-locked run always. */
+ * asked for and the same pump goes on while the slice lasts. */
 void
 app_deferred_floor_pass(
     struct App* app,
@@ -1242,16 +1229,6 @@ app_rebuild_rig_ended(
     int committed);
 void
 app_rebuild_rig_tick(struct App* app);
-/* Run the deferred queue's tasks `only` accepts now, with no limit, the
- * parallel queue pumped for the loads they wait on, until none of them can
- * move (app_continuation.c). */
-void
-App_DeferredFinishWhere(
-    struct App* app,
-    int (*only)(
-        void* ud,
-        struct ToriRS_Task const* task),
-    void* ud);
 /* A background rebuild's swap: the zone packets its window held for the
  * root apply now, in arrival order, as a blocking rebuild applies them in
  * the pump (app_tasks_locs.c). */
@@ -1311,7 +1288,7 @@ app_rebuild_frames_note(
 /* The world a task that deferred its load may land in, or NULL when the
  * scene it was aimed at is gone: the view died, a rebuild replaced the scene,
  * or a rebuild is in progress (app_continuation.c, beside
- * App_ContinuationWorld, which is this on a task's header). The effect
+ * App_ContinuationWorld, which is this on a continuation's header). The effect
  * spawns use it directly. */
 struct World*
 app_deferred_land_world(
@@ -3033,14 +3010,14 @@ app_sync_textures(struct App* app);
 
 /** The textures models built since the last call want (at most 256): each
  *  already in the provider is published now, each not is one
- *  Task_TexturePublishContinuation, a failed or resident or pending one nothing. */
+ *  TexturePublishContinuation, a failed or resident or pending one nothing. */
 void
 App_TexturesWant(
     struct App* app,
     int const* ids,
     int id_count);
 
-/** Is a Task_TexturePublishContinuation pending for texture `id` (tests, the want). */
+/** Is a TexturePublishContinuation pending for texture `id` (tests, the want). */
 int
 App_TexturePublishPending(
     struct App const* app,
@@ -3061,7 +3038,7 @@ void
 app_tick_hooks_held(struct App* app);
 
 /* The tick's music step: a request the player holds is installed by a
- * continuation that awaits it (Task_MusicInstallContinuation), a newer song cancelling
+ * continuation that awaits it (MusicInstallContinuation), a newer song cancelling
  * the older task. */
 void
 app_music_tick(struct App* app);
@@ -3971,7 +3948,7 @@ app_seq_bind_pending_drop(
 
 
 /* ---- app_world_spawn.c ---- */
-struct Task_SpawnContinuation*
+struct SpawnContinuation*
 app_spawn_continuation_new(
     struct App* app,
     enum AppSpawnKind kind,
@@ -3979,13 +3956,12 @@ app_spawn_continuation_new(
     int tile_z,
     int level);
 
-/* Add a spawn made by app_spawn_continuation_new (any kind but
- * APP_SPAWN_ENTITY_SPOTANIM) to the parallel queue: what it waits for is only
+/* Start a spawn made by app_spawn_continuation_new: what it waits for is only
  * drawn, and nothing a packet or script reads waits behind it. */
 void
 app_spawn_continuation(
     struct App* app,
-    struct Task_SpawnContinuation* task);
+    struct SpawnContinuation* task);
 
 bool
 app_npc_wants_zbuffer(

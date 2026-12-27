@@ -1,7 +1,7 @@
 /*
- * The client's half of a continuation (app/app_continuation.h): the pending
- * index on struct App, adding a task to the parallel queue, its release, and
- * the checks its body makes.
+ * The client's half of a continuation (app/app_continuation.h): the want table
+ * on struct App, when it is asked and landed, and the checks a body makes. And
+ * the deferred queue: where a detached task goes, and what finishes one in place.
  *
  * One translation unit of the App layer. Everything here may read and write
  * `struct App`; what crosses to another unit of the layer is declared in
@@ -115,6 +115,8 @@ void
 App_PendingFree(struct App* app)
 {
     assert(app);
+    if( app->pending )
+        RS_Pending_FreeAll(app->pending);
     RS_Pending_Free(app->pending);
     app->pending = NULL;
     /* The queues are gone, and every task parked on these left them as it
@@ -204,10 +206,10 @@ App_ContinuationCycle(struct App const* app)
 }
 
 void
-App_ContinuationDetach(
+App_ContinuationStart(
     struct App* app,
-    struct ToriRS_Task* task,
     struct RS_Continuation* cont,
+    struct RS_ContinuationDef const* def,
     int kind,
     struct RS_PendingKey key,
     int view)
@@ -222,12 +224,66 @@ App_ContinuationDetach(
         if( world )
             scene_serial = world->load_seq;
     }
-    RS_Continuation_List(app->pending, task, cont, kind, key, view, scene_serial, App_ContinuationCycle(app));
+    RS_Continuation_Start(app->pending, cont, def, kind, key, view, scene_serial, App_ContinuationCycle(app));
     cont->prof_listed_frame = (uint32_t)FrameClockSerial_RunOnce(&app->frame_clock.serial);
-    /* What it does once its asset is here is one unit of the frame's sliced
-     * work: small, unless its starter has said what (turn_kind). */
-    task->turn_asked = 1;
-    App_TaskDetach(app, task);
+}
+
+/* The loads the rows asked for, to a standstill. 0: there were none. */
+static int
+pump_loads(struct App* app)
+{
+    int steps = 0;
+    int moved = 0;
+
+    if( !TaskRunner_HasReady(&app->frame_runner) )
+        return 0;
+    (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
+    return 1;
+}
+
+void
+App_ContinuationsAsk(struct App* app)
+{
+    assert(app);
+    assert(app->pending);
+    if( RS_Pending_Ask(app->pending) > 0 )
+        (void)pump_loads(app);
+}
+
+static void
+land(
+    struct App* app,
+    struct Ledger* ledger)
+{
+    assert(app->pending);
+    for( int rounds = 0; RS_Pending_Listed(app->pending) > 0; rounds++ )
+    {
+        int const moved = RS_Pending_Land(app->pending, ledger);
+
+        if( !pump_loads(app) && !moved )
+            break;
+        /* A runaway backstop, as the parallel pump's: never a bound real work
+         * reaches. */
+        if( rounds > APP_ASYNC_STEP_LIMIT )
+        {
+            TaskRunner_ContractBreach("a landing ran past APP_ASYNC_STEP_LIMIT rounds");
+            abort();
+        }
+    }
+}
+
+void
+App_ContinuationsLand(struct App* app)
+{
+    assert(app);
+    land(app, App_FrameLocked(app) ? NULL : &app->ledger);
+}
+
+void
+App_ContinuationsLandAll(struct App* app)
+{
+    assert(app);
+    land(app, NULL);
 }
 
 void
@@ -352,27 +408,6 @@ app_deferred_finish(
             break;
     }
     (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
-}
-
-void
-App_DeferredFinishWhere(
-    struct App* app,
-    int (*only)(
-        void* ud,
-        struct ToriRS_Task const* task),
-    void* ud)
-{
-    int left = 0;
-
-    assert(app);
-    assert(only);
-    for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
-        if( only(ud, t) )
-            left++;
-    /* Ends when a round moves neither queue: every task `only` accepts has
-     * ended, or what is left waits on what nothing here can answer. */
-    if( left > 0 )
-        app_deferred_finish(app, only, ud, &left);
 }
 
 void
@@ -630,41 +665,6 @@ app_view_rebuild_trace(
         n,
         n ? ":" : "",
         names);
-}
-
-void
-App_ContinuationRebuildTrace(
-    struct App* app,
-    struct RS_Continuation const* cont,
-    char const* what)
-{
-    struct Worldview const* wv;
-    struct ToriRS_Task const* task;
-    int live;
-
-    assert(app);
-    assert(cont);
-    assert(what);
-    if( !TaskRunner_ContractTrace() )
-        return;
-    task = cont->task;
-    live = cont->view >= 0 && WorldviewRegistry_IsLive(&app->worldviews, cont->view);
-    wv = live ? WorldviewRegistry_Get(&app->worldviews, cont->view) : NULL;
-    TORI_TELEM_LINE(QUEUE_CONTRACT,
-        "queue_contract: trace rebuild view %d: %s %s its scene's rebuild%s; made in scene %u, the view "
-        "holds scene %u%s%s\n",
-        cont->view,
-        task && task->name[0] ? task->name : "(unnamed)",
-        what,
-        task && what[0] == 'w'
-            ? (task->woke == TORIRS_WAKE_FIRED       ? " (fired: the commit)"
-                  : task->woke == TORIRS_WAKE_ABANDONED ? " (abandoned: its owner ended)"
-                                                        : " (cancelled or not parked)")
-            : "",
-        cont->scene_serial,
-        wv && wv->world ? wv->world->load_seq : 0u,
-        wv && wv->world && !wv->world->load_complete ? " (still loading)" : "",
-        cont->cancelled ? ", cancelled" : "");
 }
 
 void

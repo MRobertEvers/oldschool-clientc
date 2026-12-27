@@ -3,13 +3,13 @@
 
 /*
  * The families of CONTINUATIONS (app/app_continuation.h): one unit per
- * family, each the home of that family's tasks, already in src/makefile.
+ * family, each the home of that family's.
  *
  * App layer only: every unit under src/app/ (and src/app.c) may include this;
  * nothing outside the layer may. app/app_internal.h includes it.
  *
  * A family declares here, in its own section, what other units of the layer
- * call into it (the packet handlers that add its tasks, the queries a later
+ * call into it (what the packet handlers call, the queries a later
  * packet makes), defines its kinds in its own unit from its own range in
  * game/rs_pending.h, and edits no other family's section, unit or range.
  */
@@ -123,12 +123,12 @@ App_WorldModelProjectileSpawn(
 
 /* The loc change and the loc merge are the tasks both clients run
  * (game/rs_loc_tasks.h: struct RS_LocChange, struct RS_LocCarry, struct
- * Task_LocChangeContinuation); this family unit is this client's host for them. */
+ * LocChangeContinuation); this family unit is this client's host for them. */
 
 /* The change pending for view `view`'s tile, CACHE level and layer -- the
  * deob's pending spawn there (Statics.method5652) -- or NULL (also for a view
  * that is not live). */
-struct Task_LocChangeContinuation*
+struct LocChangeContinuation*
 app_loc_change_pending(
     struct App* app,
     int view,
@@ -141,7 +141,7 @@ app_loc_change_pending(
  * _Carried), under the names this layer reads them by. */
 static inline void
 app_loc_change_carry(
-    struct Task_LocChangeContinuation* pending,
+    struct LocChangeContinuation* pending,
     int seq_id,
     int stood)
 {
@@ -150,7 +150,7 @@ app_loc_change_carry(
 
 static inline void
 app_loc_change_take(
-    struct Task_LocChangeContinuation* landed,
+    struct LocChangeContinuation* landed,
     int seq_id)
 {
     RS_LocChange_Take(landed, seq_id);
@@ -158,7 +158,7 @@ app_loc_change_take(
 
 static inline int
 app_loc_change_carried(
-    struct Task_LocChangeContinuation const* task,
+    struct LocChangeContinuation const* task,
     int* out_seq_id)
 {
     return RS_LocChange_Carried(task, out_seq_id);
@@ -287,8 +287,7 @@ App_InvIconsContinuation(
     struct App* app,
     int container_id);
 
-/** Inventory icon tasks pending (they are on the parallel queue, so a
- *  checkpoint waits for them as for any task there). */
+/** Inventory icons still to land. */
 int
 App_InvIconsPending(struct App const* app);
 
@@ -298,7 +297,7 @@ void
 App_IfAssetsAfterRestore(struct App* app);
 
 /** Make this family the filler of the scene bridge's sprite reservations
- *  (UITreeSceneBridge_BindSprite): each is one Task_SpriteFillContinuation. After the
+ *  (UITreeSceneBridge_BindSprite): each is one SpriteFillContinuation. After the
  *  bridge and the pending index exist. */
 void
 App_IfAssetsBindBridge(struct App* app);
@@ -336,7 +335,7 @@ enum AppMountsContinuationKind
     APP_CONTINUATION_MOUNT_MODEL,
     APP_CONTINUATION_MOUNT_ACTIVE_MODEL,
     APP_CONTINUATION_MOUNT_AVATAR,
-    /* Task_SpawnContinuation's parallel kinds (app/app_world_spawn.c): a developer
+    /* SpawnContinuation's parallel kinds (app/app_world_spawn.c): a developer
      * spawn, RS_PendingKey_Id(its serial, 0) in its view; a plugin object's
      * model, RS_PendingKey_Id(its handle, 0). */
     APP_CONTINUATION_SPAWN,
@@ -414,7 +413,7 @@ app_cs2_widget_visual_cancel(
     int component_id);
 
 /* RS_CS2Host.worldmap_continuation: one World Map continuation for the tree's
- * world map element, unless one is pending for it (Task_WorldMapContinuation). */
+ * world map element, unless one is pending for it (WorldMapContinuation). */
 void
 app_cs2_worldmap_continuation(void* user);
 
@@ -441,7 +440,7 @@ enum AppScriptContinuationKind
      * group's root component. */
     APP_CONTINUATION_SCRIPT_PACK_MODELS,
     /* A world map op: the map's composite half. Keyed on the world map
-     * element (Task_WorldMapContinuation). */
+     * element (WorldMapContinuation). */
     APP_CONTINUATION_WORLDMAP,
 };
 

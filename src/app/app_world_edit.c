@@ -18,7 +18,7 @@ app_world_spawn_npc(
     int level,
     char const* args)
 {
-    struct Task_SpawnContinuation* task = app_spawn_continuation_new(app, APP_SPAWN_NPC, tile_x, tile_z, level);
+    struct SpawnContinuation* task = app_spawn_continuation_new(app, APP_SPAWN_NPC, tile_x, tile_z, level);
     task->npc_id =
         ToriRS_EnvNamedArgOrEnv(args, "id", "TORIRS_SPAWN_NPC", 3106 /* OSRS-era "Man" */);
     app_spawn_continuation(app, task);
@@ -35,7 +35,7 @@ app_world_spawn_obj(
     int level,
     char const* args)
 {
-    struct Task_SpawnContinuation* task = app_spawn_continuation_new(app, APP_SPAWN_OBJ, tile_x, tile_z, level);
+    struct SpawnContinuation* task = app_spawn_continuation_new(app, APP_SPAWN_OBJ, tile_x, tile_z, level);
     task->obj_id = ToriRS_EnvNamedArgOrEnv(
         args, "id", "TORIRS_SPAWN_OBJ", 1265 /* bronze pickaxe: named, with ground ops */);
     app_spawn_continuation(app, task);

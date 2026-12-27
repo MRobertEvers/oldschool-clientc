@@ -29,6 +29,7 @@
  */
 #include "app.h"
 #include "app/app_internal.h"
+#include "app/test/test_continuations.h"
 #include "asyncio.h"
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_host.h"
@@ -272,7 +273,10 @@ pump(struct Fixture* fx)
 {
     for( int pass = 0; pass < 8; pass++ )
     {
-        struct ToriRS_Task* task = fx->app.frame_runner.queue->head;
+        struct ToriRS_Task* task;
+
+        TestContinuations_BetweenTurns(fx->app.pending);
+        task = fx->app.frame_runner.queue->head;
         while( task )
         {
             struct ToriRS_Task* next = task->next;

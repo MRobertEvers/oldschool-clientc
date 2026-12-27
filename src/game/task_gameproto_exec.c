@@ -512,7 +512,7 @@ Task_GameProtoExec_Run(
          *
          * After the gather, not before it. The old scene is live for as long
          * as the assets take, and a loc change that was waiting on its model
-         * lands on the frame queue in that time (Task_SpawnContinuation_Run ->
+         * lands on the frame queue in that time (SpawnContinuation_Step ->
          * World_SceneryRemove). Drained before the await, those removals
          * reached the reset still queued: the build handed their element
          * ids to new scenery, the next tick's drain freed them, and the

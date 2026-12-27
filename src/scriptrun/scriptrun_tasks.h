@@ -2,21 +2,20 @@
 #define SRC_SCRIPTRUN_SCRIPTRUN_TASKS_H
 
 /*
- * THE HEADLESS CLIENT'S PARALLEL QUEUE: the real client's TaskRunner (in the
- * parallel role), pending index (game/rs_pending.h), assets table
- * (engine/asset_requests.h) and a cycle clock, one set per bot, running the
- * App-free tasks both clients share: the loc change and the loc merge
- * (game/rs_loc_tasks.h), whose host here is the bot's loc table, collision
- * map, zone records, varps and loc configs. The kinds that only draw are not
- * raised (the list is in scriptrun_zone.h).
+ * THE HEADLESS CLIENT'S CONTINUATIONS: a want table (game/rs_pending.h), an
+ * assets table (engine/asset_requests.h) and a cycle clock, one set per bot,
+ * for the App-free ones both clients share: the loc change and the loc merge
+ * (game/rs_loc_tasks.h), whose host here is the bot's loc table, collision map,
+ * zone records, varps and loc configs. The kinds that only draw are not raised
+ * (the list is in scriptrun_zone.h).
  *
- * Pumped until every task is done or parked after every packet and after the
- * clock moves at a server tick's start. Its assets are answered AT ONCE --
- * resident, unless ScriptrunTasks_FailAsset says the cache cannot serve one --
- * so a change applies in the pump after its packet. At a tick's end nothing
- * may be parked but a wait for a cycle (a merge's hide or restore): that is
- * asserted. Every view's scene is built at its packet, so nothing waits for a
- * rebuild; a view's scene serial drops a task made in its older scene.
+ * Landed after every packet and after the clock moves at a server tick's start.
+ * Its assets are answered AT ONCE -- resident, unless ScriptrunTasks_FailAsset
+ * says the cache cannot serve one -- so a change applies at the landing after
+ * its packet. At a tick's end nothing may be left but a wait for a cycle (a
+ * merge's hide or restore): that is asserted. Every view's scene is built at its
+ * packet, so nothing waits for a rebuild; a view's scene serial drops one made
+ * in its older scene.
  */
 
 #include "game/rs_loc_tasks.h"
@@ -35,11 +34,11 @@ enum
     SCRIPTRUN_TASK_VIEWS = 64,
 };
 
-/** A bot's queue, for `core` (which outlives it). */
+/** A bot's, for `core` (which outlives it). */
 struct ScriptrunTasks*
 ScriptrunTasks_New(struct ScriptrunCore* core);
 
-/** Frees every task still queued (a merge waiting). NULL is accepted. */
+/** What still waits (a merge) goes with it. NULL is accepted. */
 void
 ScriptrunTasks_Free(struct ScriptrunTasks* tasks);
 
@@ -47,17 +46,17 @@ ScriptrunTasks_Free(struct ScriptrunTasks* tasks);
 struct RS_LocHost
 ScriptrunTasks_LocHost(struct ScriptrunTasks* tasks);
 
-/** Pump until every task is done or parked. */
+/** Land every one whose wait is over. */
 void
 ScriptrunTasks_Pump(struct ScriptrunTasks* tasks);
 
-/** A server tick began: the clock reads `cycle`, then the queue is pumped. */
+/** A server tick began: the clock reads `cycle`, then what is due lands. */
 void
 ScriptrunTasks_BeginTick(
     struct ScriptrunTasks* tasks,
     uint32_t cycle);
 
-/** A server tick ended: every task left must be parked on the clock. */
+/** A server tick ended: every one left must wait for the clock. */
 void
 ScriptrunTasks_AssertIdle(struct ScriptrunTasks const* tasks);
 
@@ -67,7 +66,7 @@ ScriptrunTasks_SceneBuilt(
     struct ScriptrunTasks* tasks,
     int view);
 
-/** A logout: every pending task is cancelled. */
+/** A logout: every one is cancelled. */
 void
 ScriptrunTasks_CancelAll(struct ScriptrunTasks* tasks);
 

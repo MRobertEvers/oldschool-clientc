@@ -182,6 +182,7 @@ ReplayCheckpoint_CanTake(
     char const* reason = NULL;
 
     assert(app);
+    assert(app->pending);
     if( !app->tree || !RS_ClientPhase_Ready(&app->phase) )
         reason = "an interface tree is being built";
     else if( app->packet_runner.queue->head )
@@ -201,6 +202,14 @@ ReplayCheckpoint_CanTake(
         snprintf(deferred_why, sizeof(deferred_why), "a detached task is pending on the deferred queue (%.32s)",
                  replay_checkpoint_detached_pending(app)->name);
         reason = deferred_why;
+    }
+    else if( RS_Pending_Next(app->pending, NULL) )
+    {
+        static char row_why[96];
+
+        snprintf(row_why, sizeof(row_why), "a continuation has not landed (%.40s)",
+                 RS_Pending_Next(app->pending, NULL)->def->name);
+        reason = row_why;
     }
     else if( app->packet_runner.frame_settle_pending || TaskRunner_HadWork(&app->packet_runner) )
         reason = "the frame's clientscript transaction has not settled";

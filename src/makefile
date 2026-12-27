@@ -3255,8 +3255,8 @@ test-rs-interaction-mode: $(OBJ_DIR)
 		game/test/rs_interaction_mode_test.c game/rs_interaction_mode.c $(LDFLAGS)
 	./$(OBJ_DIR)/rs_interaction_mode_test$(PLATFORM_EXE_SUFFIX)
 
-# The pending index (game/rs_pending.h) over bare task headers: find the
-# newest pending task by kind and key, a key's generation, cancel by key and
+# The want table (game/rs_pending.h) over bare headers: find the
+# newest pending one by kind and key, a key's generation, cancel by key and
 # by every scope, "an earlier task for this key is pending", order across the
 # wrap, many tasks in one bucket.
 .PHONY: test-pending
@@ -3265,11 +3265,12 @@ test-pending: $(OBJ_DIR)
 		$(TORIMEM_SRCS) game/test/rs_pending_test.c game/rs_pending.c $(LDFLAGS)
 	./$(OBJ_DIR)/rs_pending_test$(PLATFORM_EXE_SUFFIX)
 
-# The shape of a continuation (game/rs_continuation.h), worked once: a task
-# on a parallel runner with a fake assets loader applies when its asset
+# The shape of a continuation (game/rs_continuation.h), worked once: one in a
+# want table with a fake assets loader applies when its asset
 # arrives, exits when a newer one cancelled it, when its scope was cancelled,
 # when its scene moved on and when too late, applies "absent" on a failed
-# load, follows a chain, and two tasks for one key apply in order.
+# load, follows a chain, and two for one key apply in order; when the rows ask
+# and land, in what order, and each of the other waits.
 .PHONY: test-continuation
 test-continuation: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_continuation_test$(PLATFORM_EXE_SUFFIX) \

@@ -30,6 +30,7 @@
  */
 #include "app.h"
 #include "app/app_internal.h"
+#include "app/test/test_continuations.h"
 #include "app/app_gameproto_exec.h"
 #include "asyncio.h"
 #include "engine/asset_requests.h"
@@ -208,7 +209,11 @@ pump_queue(
 static void
 pump(struct Fixture* fx)
 {
-    pump_queue(fx, fx->app.frame_runner.queue);
+    for( int turn = 0; turn < 8; turn++ )
+    {
+        TestContinuations_BetweenTurns(fx->app.pending);
+        pump_queue(fx, fx->app.frame_runner.queue);
+    }
 }
 
 static int
@@ -368,7 +373,7 @@ test_group_mount(void)
     TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_CONTINUATION_MOUNT_MODEL, node_key(&fx, a)) == NULL,
                 "closing the group cancels it");
     pump(&fx);
-    TEST_ASSERT(queued(fx.app.frame_runner.queue) == 0, "and it ended without its model");
+    TEST_ASSERT(RS_Pending_Listed(fx.app.pending) == 0, "and it ended without its model");
     fixture_free(&fx);
 }
 
@@ -394,7 +399,7 @@ test_replaced_node_binds_nothing(void)
     add_model(&fx, 80);
     Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_MODEL, 80, 0), true);
     pump(&fx);
-    TEST_ASSERT(queued(fx.app.frame_runner.queue) == 0, "the task ended");
+    TEST_ASSERT(RS_Pending_Listed(fx.app.pending) == 0, "it ended");
     TEST_ASSERT(UITree_ResolveRef(fx.app.tree, UITree_RefAt(fx.app.tree, a)) < 0 ||
                     UITree_CompRsModel(fx.app.tree, a)->gamecache_model_id == 81,
                 "and the new node keeps what it shows");
@@ -435,7 +440,7 @@ test_dat1_slot_mount(void)
     App_SlotVisualsCancel(&fx.app, owner);
     UITree_ClearChildren(fx.app.tree, owner);
     pump(&fx);
-    TEST_ASSERT(queued(fx.app.frame_runner.queue) == 0, "remounting the slot cancels them");
+    TEST_ASSERT(RS_Pending_Listed(fx.app.pending) == 0, "remounting the slot cancels them");
     fixture_free(&fx);
 }
 
@@ -458,7 +463,7 @@ test_root_build(void)
     later_packet_applies(&fx, 0x7f000003);
     App_MountsTreeCleared(&fx.app);
     pump(&fx);
-    TEST_ASSERT(queued(fx.app.frame_runner.queue) == 0, "the next root cancels them");
+    TEST_ASSERT(RS_Pending_Listed(fx.app.pending) == 0, "the next root cancels them");
     fixture_free(&fx);
 }
 
@@ -497,7 +502,7 @@ static void
 test_plugin_object_spawn(void)
 {
     struct Fixture fx;
-    struct Task_SpawnContinuation* task;
+    struct SpawnContinuation* task;
 
     printf("TEST: a plugin object's spawn is a continuation\n");
     fixture_init(&fx);
@@ -511,11 +516,11 @@ test_plugin_object_spawn(void)
     TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_CONTINUATION_SPAWN_PLUGIN_OBJECT, RS_PendingKey_Id(7, 0)) != NULL,
                 "listed under its handle");
     TEST_ASSERT(fx.app.packet_runner.queue->head == NULL, "not on the packet queue");
-    TEST_ASSERT(queued(fx.app.frame_runner.queue) == 1, "on the parallel queue");
+    TEST_ASSERT(queued(fx.app.frame_runner.queue) == 0, "nor on any other");
     /* A logout cancels it. */
     (void)RS_Pending_Cancel(fx.app.pending, RS_PendingScope_All());
     pump(&fx);
-    TEST_ASSERT(queued(fx.app.frame_runner.queue) == 0, "a logout's cancel ends it");
+    TEST_ASSERT(RS_Pending_Listed(fx.app.pending) == 0, "a logout's cancel ends it");
     fixture_free(&fx);
     free(fx.app.plugin_geometry);
 }
@@ -533,9 +538,9 @@ test_loose_head(void)
     TEST_ASSERT(App_IfModelLoosePending(&fx.app, UI_IFHEAD_MODEL, 120), "keyed on what it loads");
     TEST_ASSERT(fx.app.packet_runner.queue->head == NULL, "not on the packet queue");
     app_if_model_loose_continuation(&fx.app, UI_IFHEAD_MODEL, -1, 120);
-    TEST_ASSERT(queued(fx.app.frame_runner.queue) == 1, "asked again while on its way: one task");
+    TEST_ASSERT(RS_Pending_Listed(fx.app.pending) == 1, "asked again while on its way: one row");
     app_if_model_loose_continuation(&fx.app, UI_IFHEAD_OBJ, -1, 120);
-    TEST_ASSERT(queued(fx.app.frame_runner.queue) == 2, "another kind is another head");
+    TEST_ASSERT(RS_Pending_Listed(fx.app.pending) == 2, "another kind is another head");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 120, 0) == 1, "it asked for the model");
     TEST_ASSERT(loads_of(ASSET_KIND_OBJ_MODEL, 120, 1) == 1, "and the obj its chain");

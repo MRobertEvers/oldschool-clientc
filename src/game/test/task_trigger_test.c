@@ -17,16 +17,11 @@
  *   4. PRIMED AGAIN. A second owner priming a primed trigger abandons the
  *      older prime: its subscribers wake ABANDONED and wait again. The same
  *      owner priming twice aborts.
- *   5. CANCEL. Cancelling a parked task through the pending index wakes it.
  *   6. LOOPS. A wait that closes a loop -- two tasks, or three, each waiting
  *      on the next one's end -- aborts when it is made, with the chain.
- *   7. TURNS. Tasks for one key apply in the order they were added, through
- *      the earlier tasks' `ended` triggers, whatever order their own waits
- *      end in.
  *   8. COUNTS. A task joined on several siblings parks on the count and is
  *      made ready by the decrement that takes it to zero, not before.
- *   9. CYCLES. Tasks parked on a clock wake in due order as it advances, and
- *      a scope cancel wakes them early.
+ *   9. CYCLES. Tasks parked on a clock wake in due order as it advances.
  *  10. THE REBUILD. A view's built trigger, primed by a blocking rebuild's
  *      packet task (the owner is a task on the main queue, the build runs in
  *      it) or by a background job (the owner is the job, which ends at its
@@ -45,8 +40,6 @@
  */
 #include "asyncio.h"
 #include "engine/asset_requests.h"
-#include "game/rs_continuation.h"
-#include "game/rs_pending.h"
 #include "task_runner.h"
 #include "task_trigger.h"
 
@@ -585,134 +578,6 @@ test_passing_it_on(void)
     runner_free(&runner);
 }
 
-/* --- 5. cancel while parked -------------------------------------------------- */
-
-enum
-{
-    KIND_A = RS_PENDING_KINDS_TEST_FIRST,
-};
-
-struct Turn
-{
-    struct ToriRS_Task task;
-    struct pt pt;
-    struct RS_Continuation cont;
-    struct RS_Pending* index;
-    struct Assets* assets;
-    /* What it waits on before its turn (its own load, as it were). */
-    struct ToriRS_Trigger own;
-    struct ToriRS_TriggerOwner own_owner;
-    int id;
-    int* order;
-    int* order_len;
-    int cancelled_seen;
-};
-
-static int
-Turn_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
-{
-    struct Turn* self = (struct Turn*)base;
-    (void)io;
-    PT_BEGIN(&self->pt);
-    /* 1. Its own wait. */
-    while( !self->cont.cancelled && ToriRS_Trigger_Primed(&self->own) )
-        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_ASSET, &self->own);
-    /* Then its turn behind the earlier tasks for its key. */
-    PT_CONTINUATION_AWAIT_TURN(self->index);
-    if( RS_Continuation_Cancelled(&self->cont) )
-    {
-        self->cancelled_seen = 1;
-        PT_EXIT(&self->pt);
-    }
-    self->order[(*self->order_len)++] = self->id;
-    PT_END(&self->pt);
-}
-
-static void
-Turn_Free(struct ToriRS_Task* base)
-{
-    struct Turn* self = (struct Turn*)base;
-    RS_Continuation_Release(self->index, self->assets, &self->cont);
-    ToriRS_TriggerOwner_End(&self->own_owner, 0);
-}
-
-static struct ToriRS_TaskVTable k_turn_vtable = { .run = Turn_Run, .free = Turn_Free };
-
-static void
-turn_add(
-    struct Turn* t,
-    struct TaskRunner* runner,
-    struct RS_Pending* index,
-    struct Assets* assets,
-    int id,
-    int* order,
-    int* order_len)
-{
-    memset(t, 0, sizeof(*t));
-    t->task.vtable = &k_turn_vtable;
-    snprintf(t->task.name, sizeof(t->task.name), "Turn%dContinuation", id);
-    t->index = index;
-    t->assets = assets;
-    t->id = id;
-    t->order = order;
-    t->order_len = order_len;
-    ToriRS_Trigger_Init(&t->own, "its own load");
-    ToriRS_TriggerOwner_Init(&t->own_owner, TORIRS_OWNER_EXTERNAL, "its loader");
-    ToriRS_Trigger_Prime(&t->own, &t->own_owner);
-    PT_INIT(&t->pt);
-    RS_Continuation_Detach(runner->queue, index, &t->task, &t->cont, KIND_A, RS_PendingKey_Id(1, 0), -1, 0, 0);
-}
-
-static void
-test_turns_and_cancel(void)
-{
-    struct TaskRunner runner;
-    struct PlatformX_IO px = { 0 };
-    struct RS_Pending* index = RS_Pending_New();
-    struct Assets* assets = Assets_New(&g_triggers);
-    struct Turn turns[3];
-    int order[3];
-    int order_len = 0;
-
-    printf("TEST: tasks for one key apply in the order added, through the earlier tasks' ends; a cancel "
-           "wakes a parked task\n");
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
-    for( int i = 0; i < 3; i++ )
-        turn_add(&turns[i], &runner, index, assets, i, order, &order_len);
-    CHECK(pump(&runner) == TASK_RUNNER_WAITING);
-    /* Their own waits end last-first. */
-    ToriRS_Trigger_Fire(&turns[2].own);
-    CHECK(pump(&runner) == TASK_RUNNER_WAITING);
-    /* 2 waits its turn now: on 1's end. */
-    CHECK(turns[2].task.parked);
-    CHECK(turns[2].task.park.kind == TORIRS_TASK_WAIT_TURN);
-    CHECK(turns[2].task.park.trigger == ToriRS_TaskEnded(&turns[1].task));
-    CHECK(order_len == 0);
-    ToriRS_Trigger_Fire(&turns[1].own);
-    CHECK(pump(&runner) == TASK_RUNNER_WAITING);
-    CHECK(order_len == 0);
-    ToriRS_Trigger_Fire(&turns[0].own);
-    CHECK(pump(&runner) == TASK_RUNNER_IDLE);
-    CHECK(order_len == 3);
-    CHECK(order[0] == 0 && order[1] == 1 && order[2] == 2);
-
-    /* Cancel while parked: the cancel itself wakes it. */
-    order_len = 0;
-    turn_add(&turns[0], &runner, index, assets, 0, order, &order_len);
-    CHECK(pump(&runner) == TASK_RUNNER_WAITING);
-    CHECK(turns[0].task.parked);
-    CHECK(RS_Pending_CancelKey(index, KIND_A, RS_PendingKey_Id(1, 0)) == 1);
-    CHECK(!turns[0].task.parked);
-    CHECK(turns[0].task.woke == TORIRS_WAKE_CANCELLED);
-    CHECK(pump(&runner) == TASK_RUNNER_IDLE);
-    CHECK(turns[0].cancelled_seen);
-    CHECK(order_len == 0);
-    runner_free(&runner);
-    CHECK(RS_Pending_Listed(index) == 0);
-    RS_Pending_Free(index);
-    Assets_Free(assets);
-}
-
 /* --- 6. loops --------------------------------------------------------------- */
 
 /* Waits on the end of `other` (a join on one task). */
@@ -729,7 +594,7 @@ EndWaiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     struct EndWaiter* self = (struct EndWaiter*)base;
     (void)io;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TURN, ToriRS_TaskEnded(self->other));
+    TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(self->other));
     PT_END(&self->pt);
 }
 
@@ -926,15 +791,11 @@ struct Sleeper
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_Continuation cont;
     struct ToriRS_Clock* clock;
-    struct RS_Pending* index;
-    struct Assets* assets;
     uint32_t due;
     int id;
     int* order;
     int* order_len;
-    int cancelled_seen;
 };
 
 static int
@@ -943,12 +804,7 @@ Sleeper_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     struct Sleeper* self = (struct Sleeper*)base;
     (void)io;
     PT_BEGIN(&self->pt);
-    PT_CONTINUATION_AWAIT_CYCLE(self->clock, self->due);
-    if( RS_Continuation_Cancelled(&self->cont) )
-    {
-        self->cancelled_seen = 1;
-        PT_EXIT(&self->pt);
-    }
+    TASK_AWAIT_CYCLE(&self->task, &self->pt, self->clock, self->due);
     self->order[(*self->order_len)++] = self->id;
     PT_END(&self->pt);
 }
@@ -956,8 +812,7 @@ Sleeper_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 static void
 Sleeper_Free(struct ToriRS_Task* base)
 {
-    struct Sleeper* self = (struct Sleeper*)base;
-    RS_Continuation_Release(self->index, self->assets, &self->cont);
+    (void)base;
 }
 
 static struct ToriRS_TaskVTable k_sleeper_vtable = { .run = Sleeper_Run, .free = Sleeper_Free };
@@ -967,8 +822,6 @@ test_cycle_waits(void)
 {
     struct TaskRunner runner;
     struct PlatformX_IO px = { 0 };
-    struct RS_Pending* index = RS_Pending_New();
-    struct Assets* assets = Assets_New(&g_triggers);
     struct ToriRS_Clock clock = { 0 };
     struct Sleeper sleepers[4];
     /* Added out of due order; two share a cycle. */
@@ -976,9 +829,8 @@ test_cycle_waits(void)
     int order[4];
     int order_len = 0;
 
-    printf("TEST: cycle waits wake in due order as the clock advances, and on a scope cancel\n");
-    /* Continuations: detached work, on the deferred (background) queue --
-     * only deferred work waits on the clock (task_runner.h). */
+    printf("TEST: cycle waits wake in due order as the clock advances\n");
+    /* Only deferred work waits on the clock (task_runner.h). */
     runner_init(&runner, &px, TASK_RUNNER_ROLE_BACKGROUND);
     ToriRS_Clock_Init(&clock, "the test cycle", 0);
     for( int i = 0; i < 4; i++ )
@@ -986,16 +838,14 @@ test_cycle_waits(void)
         struct Sleeper* s = &sleepers[i];
         memset(s, 0, sizeof(*s));
         s->task.vtable = &k_sleeper_vtable;
-        snprintf(s->task.name, sizeof(s->task.name), "Sleeper%dContinuation", i);
+        snprintf(s->task.name, sizeof(s->task.name), "Sleeper%d", i);
         s->clock = &clock;
-        s->index = index;
-        s->assets = assets;
         s->due = due[i];
         s->id = i;
         s->order = order;
         s->order_len = &order_len;
         PT_INIT(&s->pt);
-        RS_Continuation_Detach(runner.queue, index, &s->task, &s->cont, KIND_A, RS_PendingKey_Id(i, 0), 7, 0, 0);
+        ToriRS_TaskQueue_Add(runner.queue, &s->task);
     }
     CHECK(pump(&runner) == TASK_RUNNER_WAITING);
     CHECK(ToriRS_Clock_Parked(&clock) == 4);
@@ -1010,15 +860,10 @@ test_cycle_waits(void)
     CHECK(pump(&runner) == TASK_RUNNER_WAITING);
     CHECK(order_len == 3);
     CHECK(order[0] == 1 && order[1] == 2 && order[2] == 3);
-    /* A scope cancel (every task of view 7) wakes the last one early. */
-    CHECK(RS_Pending_Cancel(index, RS_PendingScope_View(7)) == 1);
-    CHECK(ToriRS_Clock_Parked(&clock) == 0);
+    ToriRS_Clock_Advance(&clock, 30);
     CHECK(pump(&runner) == TASK_RUNNER_IDLE);
-    CHECK(sleepers[0].cancelled_seen);
-    CHECK(order_len == 3);
+    CHECK(order_len == 4);
     runner_free(&runner);
-    RS_Pending_Free(index);
-    Assets_Free(assets);
 }
 
 /* --- 10. the rebuild trigger, both modes ------------------------------------- */
@@ -1060,17 +905,12 @@ BlockingRebuild_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 
 static struct ToriRS_TaskVTable k_blocking_rebuild_vtable = { .run = BlockingRebuild_Run, .free = task_free_libc };
 
-/* A continuation waiting out the view's rebuild, as the ground and loc
- * tasks do. */
+/* A task waiting out the view's rebuild. */
 struct ViewWaiter
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_Continuation cont;
     struct ToriRS_Trigger* view_built;
-    int* built;
-    struct RS_Pending* index;
-    struct Assets* assets;
     int applied;
     int woke;
 };
@@ -1081,7 +921,8 @@ ViewWaiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     struct ViewWaiter* self = (struct ViewWaiter*)base;
     (void)io;
     PT_BEGIN(&self->pt);
-    PT_CONTINUATION_AWAIT_REBUILD(self->view_built, *self->built != 0);
+    while( ToriRS_Trigger_Primed(self->view_built) )
+        PT_TASK_AWAIT_TRIGGER(self->view_built);
     self->woke = self->task.woke;
     self->applied = 1;
     PT_END(&self->pt);
@@ -1090,8 +931,7 @@ ViewWaiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 static void
 ViewWaiter_Free(struct ToriRS_Task* base)
 {
-    struct ViewWaiter* self = (struct ViewWaiter*)base;
-    RS_Continuation_Release(self->index, self->assets, &self->cont);
+    (void)base;
 }
 
 static struct ToriRS_TaskVTable k_view_waiter_vtable = { .run = ViewWaiter_Run, .free = ViewWaiter_Free };
@@ -1100,20 +940,14 @@ static void
 view_waiter_add(
     struct ViewWaiter* w,
     struct TaskRunner* parallel,
-    struct RS_Pending* index,
-    struct Assets* assets,
-    struct ToriRS_Trigger* view_built,
-    int* built)
+    struct ToriRS_Trigger* view_built)
 {
     memset(w, 0, sizeof(*w));
     w->task.vtable = &k_view_waiter_vtable;
-    strcpy(w->task.name, "GroundModelContinuation");
+    strcpy(w->task.name, "ViewWaiter");
     w->view_built = view_built;
-    w->built = built;
-    w->index = index;
-    w->assets = assets;
     PT_INIT(&w->pt);
-    RS_Continuation_Detach(parallel->queue, index, &w->task, &w->cont, KIND_A, RS_PendingKey_Id(9, 0), 0, 0, 0);
+    ToriRS_TaskQueue_Add(parallel->queue, &w->task);
 }
 
 static void
@@ -1123,8 +957,6 @@ test_the_rebuild_trigger(void)
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct PlatformX_IO px = { 0 };
-    struct RS_Pending* index = RS_Pending_New();
-    struct Assets* assets = Assets_New(&g_triggers);
     struct ToriRS_Trigger view_built = { 0 };
     struct ToriRS_Trigger loads = { 0 };
     struct ToriRS_TriggerOwner loader = { 0 };
@@ -1158,10 +990,10 @@ test_the_rebuild_trigger(void)
         CHECK(TaskRunner_SettleFrame(&main_q) == TASK_RUNNER_WAITING);
         CHECK(TaskRunner_HeadParked(&main_q));
         built = 0;
-        view_waiter_add(&w, &parallel, index, assets, &view_built, &built);
+        view_waiter_add(&w, &parallel, &view_built);
         CHECK(pump(&parallel) == TASK_RUNNER_WAITING);
         CHECK(w.task.parked);
-        CHECK(w.task.park.kind == TORIRS_TASK_WAIT_REBUILD);
+        CHECK(w.task.park.kind == TORIRS_TASK_WAIT_TRIGGER);
         /* The chain runs from the waiter through the packet task to the
          * count it is joined on. */
         {
@@ -1189,7 +1021,7 @@ test_the_rebuild_trigger(void)
         struct ToriRS_TaskJob job = { 0 };
 
         ToriRS_Trigger_Prime(&view_built, ToriRS_TaskJobOwner(&job, "the world job"));
-        view_waiter_add(&w, &parallel, index, assets, &view_built, &built);
+        view_waiter_add(&w, &parallel, &view_built);
         CHECK(pump(&parallel) == TASK_RUNNER_WAITING);
         CHECK(w.task.parked);
         {
@@ -1206,7 +1038,7 @@ test_the_rebuild_trigger(void)
         /* A cancelled job: its end abandons, the waiter goes on against the
          * old scene. */
         ToriRS_Trigger_Prime(&view_built, ToriRS_TaskJobOwner(&job, "the world job"));
-        view_waiter_add(&w, &parallel, index, assets, &view_built, &built);
+        view_waiter_add(&w, &parallel, &view_built);
         CHECK(pump(&parallel) == TASK_RUNNER_WAITING);
         ToriRS_TaskJob_End(&job, 0);
         CHECK(pump(&parallel) == TASK_RUNNER_IDLE);
@@ -1218,9 +1050,6 @@ test_the_rebuild_trigger(void)
     runner_free(&parallel);
     runner_free(&background);
     ToriRS_TriggerOwner_End(&loader, 0);
-    CHECK(RS_Pending_Listed(index) == 0);
-    RS_Pending_Free(index);
-    Assets_Free(assets);
 }
 
 /* --- 11. a child's park is its parent's ------------------------------------- */
@@ -1728,7 +1557,7 @@ InlineLoopChild_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     ToriRS_TaskQueue_Add(self->queue, &self->q->task);
     if( self->q_first )
         PT_YIELD(&self->pt);
-    TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TURN, ToriRS_TaskEnded(&self->q->task));
+    TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(&self->q->task));
     ToriRS_Trigger_Fire(&self->held);
     PT_END(&self->pt);
 }
@@ -2051,7 +1880,6 @@ main(void)
     test_the_owner_ending_abandons();
     test_priming_again();
     test_passing_it_on();
-    test_turns_and_cancel();
     test_loops_assert_with_the_chain();
     test_a_count_join();
     test_cycle_waits();

@@ -119,6 +119,75 @@ app_worldmap_geography_load(
     return NULL;
 }
 
+/* A graphic: its type, which names a model and a sequence, then both at once.
+ * What draws it finds them resident. */
+struct Task_SpotanimLoad
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct App* app;
+    int spotanim_id;
+    int pending;
+};
+
+static int
+Task_SpotanimLoad_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_SpotanimLoad* self = (struct Task_SpotanimLoad*)base;
+    struct App* app = self->app;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    (void)Assets_Await(
+        app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->spotanim_id, ASSET_CONFIG_SPOTANIM), &self->pending);
+    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    {
+        struct ToriRS_Spotanimtype* const spot = CacheProvider_SpotanimtypeGet(app->provider, self->spotanim_id);
+
+        if( spot && spot->model > 0 )
+            (void)Assets_Await(app->assets, AssetKey_Make(ASSET_KIND_MODEL, spot->model, 0), &self->pending);
+        if( spot && spot->seq >= 0 )
+            (void)Assets_Await(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, spot->seq, 0), &self->pending);
+    }
+    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    RedrawRequest_Raise(&app->redraw_request);
+    PT_END(&self->pt);
+}
+
+static void
+Task_SpotanimLoad_Free(struct ToriRS_Task* base)
+{
+    struct Task_SpotanimLoad* self = (struct Task_SpotanimLoad*)base;
+
+    /* Freed while its parts load: the table stops counting them on it. */
+    if( self->pending > 0 )
+        Assets_Unjoin(self->app->assets, &self->pending);
+    ToriMem_Free(ToriMem_Process(), self);
+}
+
+static struct ToriRS_TaskVTable Task_SpotanimLoad_VTable = {
+    .run = Task_SpotanimLoad_Run,
+    .free = Task_SpotanimLoad_Free,
+};
+
+static struct ToriRS_Task*
+new_spotanim_load(
+    struct App* app,
+    int spotanim_id)
+{
+    struct Task_SpotanimLoad* const task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
+
+    assert(task);
+    task->task.vtable = &Task_SpotanimLoad_VTable;
+    strncpy(task->task.name, "SpotanimLoad", sizeof(task->task.name) - 1);
+    task->app = app;
+    task->spotanim_id = spotanim_id;
+    PT_INIT(&task->pt);
+    return &task->task;
+}
+
 static enum AssetStart
 asset_start_leaf(
     void* data,
@@ -139,10 +208,7 @@ asset_start_leaf(
     {
         /* The type, then its model and sequence together (each of those
          * through the table in turn). */
-        struct Task_SpawnContinuation* spawn = app_spawn_continuation_new(app, APP_SPAWN_ENTITY_SPOTANIM, 0, 0, 0);
-        spawn->spotanim_id = key.id;
-        spawn->entity_element_id = -1;
-        child = &spawn->task;
+        child = new_spotanim_load(app, key.id);
     }
     else
         assert(0 && "not a leaf kind");

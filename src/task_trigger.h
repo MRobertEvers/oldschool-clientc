@@ -89,8 +89,6 @@ enum ToriRS_TaskWake
     TORIRS_WAKE_COUNT,
     /* Its cycle came. */
     TORIRS_WAKE_CYCLE,
-    /* It was cancelled while it waited (the pending index's cancel). */
-    TORIRS_WAKE_CANCELLED,
 };
 
 /* What a parked task is parked on (ToriRS_ParkRequest::on). */
@@ -107,14 +105,9 @@ enum ToriRS_ParkOn
  * kind). Labels only -- what wakes it is `on` -- and a closed set:
  *
  *   ASSET    an asset load counted on the task's join (Assets_Await;
- *            PT_CONTINUATION_AWAIT_ASSET / _ASSETS, TASK_AWAIT_ASSETS).
- *   JOIN     tasks it fanned out (Task_Spawn,
- *            PT_TASK_JOIN; PT_CONTINUATION_AWAIT_JOIN when it can be cancelled).
- *   TURN     an earlier task for the same key ending (PT_CONTINUATION_AWAIT_TURN:
- *            that task's `ended` trigger).
- *   REBUILD  the rebuild of its view (PT_CONTINUATION_AWAIT_REBUILD: the view's
- *            built trigger, primed by the rebuild).
- *   CYCLE    a client cycle (PT_CONTINUATION_AWAIT_CYCLE).
+ *            TASK_AWAIT_ASSETS).
+ *   JOIN     tasks it fanned out (Task_Spawn, PT_TASK_JOIN).
+ *   CYCLE    a client cycle (TASK_AWAIT_CYCLE).
  *   TRIGGER  any other trigger (PT_TASK_AWAIT_TRIGGER): the trigger's name
  *            says which.
  *   WORKER   the reply to a message it sent its worker (TASKWORKER_CLIENT_AWAIT,
@@ -127,8 +120,6 @@ enum ToriRS_TaskWait
     TORIRS_TASK_WAIT_NONE = 0,
     TORIRS_TASK_WAIT_ASSET,
     TORIRS_TASK_WAIT_JOIN,
-    TORIRS_TASK_WAIT_TURN,
-    TORIRS_TASK_WAIT_REBUILD,
     TORIRS_TASK_WAIT_CYCLE,
     TORIRS_TASK_WAIT_TRIGGER,
     TORIRS_TASK_WAIT_WORKER,

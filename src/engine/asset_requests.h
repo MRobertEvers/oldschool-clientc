@@ -31,14 +31,14 @@
  *    ends, whether the asset is here (LANDED), the attempt failed (FAILED:
  *    Assets_State then says whether the table goes back for it), or the
  *    attempt was abandoned or replaced (DROPPED). Which queue the task is on
- *    is what makes the wait REQUIRED (the packet queue, a client script) or
- *    VISUAL (a continuation on the parallel queue, app/app_continuation.h);
- *    the call is the same.
+ *    is what makes the wait REQUIRED (the packet queue). A VISUAL one is a
+ *    continuation's (app/app_continuation.h), which is no task and counts on its
+ *    own header; the call is the same.
  *  - Assets_Want(key): start loading; nobody waits (a prefetch, or an owner
  *    that asks residency itself when it next looks).
  *
- * What happens when an asset arrives is written in the body of the task that
- * awaited it, never in a function the table calls: the ground-stack model,
+ * What happens when an asset arrives is written in the body of what awaited
+ * it, never in a function the table calls: the ground-stack model,
  * the npc body, the deferred sequence bind, the texture publish
  * (app/app_textures.c) and the music install (app/app_tick.c) are each a
  * continuation that awaits. (The callback waiter this replaced -- a landing
@@ -91,7 +91,7 @@ enum AssetKind
     ASSET_KIND_OBJ_MODEL,
     /* No entries and no loader: its row is the back-off an icon whose model
      * chain did not come waits out before asking again (an inventory slot's
-     * Task_InvIconContinuation, a widget icon's Task_WidgetIconContinuation). */
+     * InvIconContinuation, a widget icon's WidgetIconContinuation). */
     ASSET_KIND_INV_ICONS,
     /* An interface group's component pack. */
     ASSET_KIND_IF_GROUP,

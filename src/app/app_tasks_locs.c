@@ -3,20 +3,16 @@
  * PACKETS FOR UNBUILT VIEWS.
  *
  * The loc change and the merge write game state, so they are not this
- * client's alone: their run functions are game/rs_loc_tasks.c's, the one copy
- * both clients run on their own parallel queue (the headless client's is
- * scriptrun/scriptrun_tasks.c). This unit is this client's host for them
- * (loc_host: its queue, index, cache records, varps, views' scenes, and
- * loc_place, which also builds the scene element), and keeps the two tasks
- * that are this client's own: the zone packets held for an unbuilt view and
- * the loc sequence bind.
+ * client's alone: their steps are game/rs_loc_tasks.c's, the one copy both
+ * clients run (the headless client's half is scriptrun/scriptrun_tasks.c). This
+ * unit is this client's host for them (loc_host: its want table, cache records,
+ * varps, views' scenes, and loc_place, which also builds the scene element), and
+ * keeps the two that are this client's own: the zone packets held for an unbuilt
+ * view and the loc sequence bind.
  *
- * Four tasks, each the one shape (game/rs_continuation.h,
- * app/app_continuation.h): it embeds struct RS_Continuation, carries its own
- * data copied from the packet, is added with App_ContinuationDetach to the
- * parallel queue (app->frame_runner) as an ordinary task, and its run
- * function reads top to bottom -- await, cancelled?, still wanted?, apply --
- * with no `switch` in it. Its free calls App_ContinuationRelease.
+ * Four, each the one shape (game/rs_continuation.h, app/app_continuation.h): a
+ * row of the want table with its own data, copied from the packet, whose step
+ * reads top to bottom -- await, cancelled?, still wanted?, apply.
  *
  * TASK_LOCCHANGE (LOC_ADD_CHANGE / LOC_DEL, a varp re-place, the editor, the
  * re-place after a rebuild). ONE pending change per view, tile, level and
@@ -27,7 +23,7 @@
  * collision and the scene element together once the loc's config chain, its
  * models and its sequence are loaded (the reference's changeLocAvailable
  * gate, deob locChangeDoQueue) -- the timing a player observes. A delete
- * loads nothing and applies on the task's first pass.
+ * loads nothing and applies at the next landing.
  *
  * A LOC_ANIM for a tile with a change pending is a field on that change (the
  * deob's class69.field666): App_WorldSceneryAnim (app_world_apply.c) finds
@@ -257,9 +253,8 @@ loc_place(
 
 /* ---- the loc tasks' host (game/rs_loc_tasks.h) ------------------------------ */
 
-/* The change and the merge are the clients' shared tasks; this is this
- * client's half of them: its queue and index, its cache's records and its
- * varps, its views' scenes, and the place above. */
+/* The change and the merge are both clients'; this is this client's half of
+ * them: its want table, its cache's records and its varps, its views' scenes, and the place above. */
 
 static uint32_t
 loc_host_cycle(void* ctx)
@@ -274,15 +269,15 @@ loc_host_tick(void* ctx)
 }
 
 static void
-loc_host_detach(
+loc_host_start(
     void* ctx,
-    struct ToriRS_Task* task,
     struct RS_Continuation* cont,
+    struct RS_ContinuationDef const* def,
     int kind,
     struct RS_PendingKey key,
     int view)
 {
-    App_ContinuationDetach(ctx, task, cont, kind, key, view);
+    App_ContinuationStart(ctx, cont, def, kind, key, view);
 }
 
 static void
@@ -384,7 +379,7 @@ loc_host_place(
 static void
 loc_host_applied(
     void* ctx,
-    struct Task_LocChangeContinuation const* self,
+    struct LocChangeContinuation const* self,
     int carried,
     int carried_seq)
 {
@@ -412,7 +407,7 @@ loc_host_applied(
 static struct RS_LocHostOps const k_loc_host_ops = {
     .cycle = loc_host_cycle,
     .tick = loc_host_tick,
-    .detach = loc_host_detach,
+    .start = loc_host_start,
     .release = loc_host_release,
     .changed = loc_host_changed,
     .view_gen = loc_host_view_gen,
@@ -437,7 +432,6 @@ loc_host(struct App* app)
     host.ctx = app;
     host.pending = app->pending;
     host.assets = app->assets;
-    host.queue = app->frame_runner.queue;
     host.clock = App_CycleClock(app);
     return host;
 }
@@ -532,7 +526,7 @@ app_world_loc_refresh_ops(
     (void)RS_LocChangeContinuation(&host, view, &c, NULL, RS_ServerTick_Serial(&app->server_tick), 0);
 }
 
-struct Task_LocChangeContinuation*
+struct LocChangeContinuation*
 app_loc_change_pending(
     struct App* app,
     int view,
@@ -559,7 +553,7 @@ App_DriveLocChangesPending(
     int cap)
 {
     /* The root's pending changes: the driver's loc rows are the root's. */
-    static struct Task_LocChangeContinuation* tasks[WORLD_LOC_CHANGE_MAX];
+    static struct LocChangeContinuation* tasks[WORLD_LOC_CHANGE_MAX];
     struct World* world;
     int n;
     int kept = 0;
@@ -577,7 +571,7 @@ App_DriveLocChangesPending(
     assert(n <= WORLD_LOC_CHANGE_MAX);
     for( int i = 0; i < n; i++ )
     {
-        struct Task_LocChangeContinuation const* task = tasks[i];
+        struct LocChangeContinuation const* task = tasks[i];
         struct App_DriveLocChange* row;
 
         /* Made in another scene: the rebuild's finish carries it over as a
@@ -714,7 +708,7 @@ loc_changes_carry_over(
     /* Too big for a web build's 64 KB stack, and needed once per rebuild:
      * made here and freed before returning, not charged to every process. */
     struct World_LocChange* standing;
-    struct Task_LocChangeContinuation** older;
+    struct LocChangeContinuation** older;
     struct RS_LocHost const host = loc_host(app);
     struct World* world;
     unsigned const tick = RS_ServerTick_Serial(&app->server_tick);
@@ -753,7 +747,7 @@ loc_changes_carry_over(
     }
     for( int i = 0; i < kept; i++ )
     {
-        struct Task_LocChangeContinuation const* old = older[i];
+        struct LocChangeContinuation const* old = older[i];
         struct RS_LocChange c = old->change;
 
         c.x = old->abs_x - world->_base_tile_x;
@@ -761,7 +755,7 @@ loc_changes_carry_over(
         if( c.x < 0 || c.z < 0 || c.x >= world->_scene_size || c.z >= world->_scene_size )
             continue;
         {
-            struct Task_LocChangeContinuation* carried =
+            struct LocChangeContinuation* carried =
                 RS_LocChangeContinuation(&host, view, &c, &old->carry, old->tick, old->drive_row);
             carried->carried = 1;
         }
@@ -772,10 +766,8 @@ loc_changes_carry_over(
 }
 /* ---- TASK_LOCSEQBIND ------------------------------------------------------ */
 
-struct Task_LocSeqBindContinuation
+struct LocSeqBindContinuation
 {
-    struct ToriRS_Task task;
-    struct pt pt;
     struct RS_Continuation cont;
     struct App* app;
     int seq_id;
@@ -785,42 +777,40 @@ struct Task_LocSeqBindContinuation
 };
 
 static int
-Task_LocSeqBindContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io);
+LocSeqBindContinuation_Step(struct RS_Continuation* row);
 static void
-Task_LocSeqBindContinuation_Free(struct ToriRS_Task* base);
+LocSeqBindContinuation_Free(struct RS_Continuation* row);
 
-static struct ToriRS_TaskVTable Task_LocSeqBindContinuation_VTable = {
-    .run = Task_LocSeqBindContinuation_Run,
-    .free = Task_LocSeqBindContinuation_Free,
+static struct RS_ContinuationDef const k_LocSeqBindContinuation = {
+    .name = "LocSeqBindContinuation",
+    /* A rebuild leaves fifty of these, each a walk of the scene's locs. */
+    .unit = LEDGER_BIND,
+    .step = LocSeqBindContinuation_Step,
+    .free = LocSeqBindContinuation_Free,
 };
 
 static int
-Task_LocSeqBindContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+LocSeqBindContinuation_Step(struct RS_Continuation* row)
 {
-    struct Task_LocSeqBindContinuation* self = (struct Task_LocSeqBindContinuation*)base;
+    struct LocSeqBindContinuation* self = RS_CONTINUATION_OF(struct LocSeqBindContinuation, row);
     struct App* app = self->app;
 
-    (void)io;
-    PT_BEGIN(&self->pt);
+    PT_BEGIN(&self->cont.pt);
     PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
     if( RS_Continuation_Cancelled(&self->cont) || !RS_Continuation_AssetHere(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     if( !App_ContinuationWorld(app, &self->cont, "loc sequence") )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     if( WorldBuilder_BindLocSequence(
             WorldviewRegistry_Get(&app->worldviews, self->cont.view)->builder, self->seq_id, self->catch_up) > 0 )
         RedrawRequest_Raise(&app->redraw_request);
-    PT_END(&self->pt);
+    PT_END(&self->cont.pt);
 }
 
 static void
-Task_LocSeqBindContinuation_Free(struct ToriRS_Task* base)
+LocSeqBindContinuation_Free(struct RS_Continuation* row)
 {
-    struct Task_LocSeqBindContinuation* self = (struct Task_LocSeqBindContinuation*)base;
+    struct LocSeqBindContinuation* self = RS_CONTINUATION_OF(struct LocSeqBindContinuation, row);
 
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
@@ -842,21 +832,16 @@ loc_seq_bind_continuation(
     for( int i = 0; i < n; i++ )
     {
         struct RS_PendingKey const key = RS_PendingKey_Id(missing[i], loc_view_gen(app, view));
-        struct Task_LocSeqBindContinuation* task;
+        struct LocSeqBindContinuation* task;
 
         if( RS_Pending_Find(app->pending, APP_CONTINUATION_LOC_SEQ_BIND, key) )
             continue;
         task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
         assert(task);
-        task->task.vtable = &Task_LocSeqBindContinuation_VTable;
-        strncpy(task->task.name, "LocSeqBindContinuation", sizeof(task->task.name) - 1);
-        /* A rebuild leaves fifty of these, each a walk of the scene's locs. */
-        task->task.turn_kind = LEDGER_BIND;
-        PT_INIT(&task->pt);
         task->app = app;
         task->seq_id = missing[i];
         task->catch_up = view == WORLDVIEW_ROOT ? app->rebuild_window.commit_seq_lag : 0;
-        App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_LOC_SEQ_BIND, key, view);
+        App_ContinuationStart(app, &task->cont, &k_LocSeqBindContinuation, APP_CONTINUATION_LOC_SEQ_BIND, key, view);
     }
 }
 
@@ -913,10 +898,8 @@ App_WorldViewLoadFinish(
 
 /* ---- TASK_ZONEHELD -------------------------------------------------------- */
 
-struct Task_ZoneHeldContinuation
+struct ZoneHeldContinuation
 {
-    struct ToriRS_Task task;
-    struct pt pt;
     struct RS_Continuation cont;
     struct App* app;
     /* The packet, and where it applies as of its arrival. */
@@ -932,15 +915,14 @@ struct Task_ZoneHeldContinuation
 };
 
 static int
-Task_ZoneHeldContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io);
+ZoneHeldContinuation_Step(struct RS_Continuation* row);
 static void
-Task_ZoneHeldContinuation_Free(struct ToriRS_Task* base);
+ZoneHeldContinuation_Free(struct RS_Continuation* row);
 
-static struct ToriRS_TaskVTable Task_ZoneHeldContinuation_VTable = {
-    .run = Task_ZoneHeldContinuation_Run,
-    .free = Task_ZoneHeldContinuation_Free,
+static struct RS_ContinuationDef const k_ZoneHeldContinuation = {
+    .name = "ZoneHeldContinuation",
+    .step = ZoneHeldContinuation_Step,
+    .free = ZoneHeldContinuation_Free,
 };
 
 /* The held packet's view is gone (despawned, or its slot reused). */
@@ -964,15 +946,12 @@ zone_view_built(
 }
 
 static int
-Task_ZoneHeldContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+ZoneHeldContinuation_Step(struct RS_Continuation* row)
 {
-    struct Task_ZoneHeldContinuation* self = (struct Task_ZoneHeldContinuation*)base;
+    struct ZoneHeldContinuation* self = RS_CONTINUATION_OF(struct ZoneHeldContinuation, row);
     struct App* app = self->app;
 
-    (void)io;
-    PT_BEGIN(&self->pt);
+    PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for ITS view to be built -- the rebuild of its view, by name:
      * none under way and one done (or the view gone) -- and for the packets
@@ -983,7 +962,7 @@ Task_ZoneHeldContinuation_Run(
 
     /* 2, 3. Cancelled (a logout, a replay's reset), or its view is gone. */
     if( RS_Continuation_Cancelled(&self->cont) || zone_view_gone(app, &self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
 
     /* 4. Apply, under the cursor and zone base as of arrival. */
     {
@@ -1002,13 +981,13 @@ Task_ZoneHeldContinuation_Run(
         RedrawRequest_Raise(&app->redraw_request);
     }
 
-    PT_END(&self->pt);
+    PT_END(&self->cont.pt);
 }
 
 static void
-Task_ZoneHeldContinuation_Free(struct ToriRS_Task* base)
+ZoneHeldContinuation_Free(struct RS_Continuation* row)
 {
-    struct Task_ZoneHeldContinuation* self = (struct Task_ZoneHeldContinuation*)base;
+    struct ZoneHeldContinuation* self = RS_CONTINUATION_OF(struct ZoneHeldContinuation, row);
 
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
@@ -1024,7 +1003,7 @@ zone_held_continuation(
     int view,
     int aged)
 {
-    struct Task_ZoneHeldContinuation* task;
+    struct ZoneHeldContinuation* task;
 
     assert(app);
     assert(pkt);
@@ -1032,9 +1011,6 @@ zone_held_continuation(
     assert(WorldviewRegistry_IsLive(&app->worldviews, view));
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_ZoneHeldContinuation_VTable;
-    strncpy(task->task.name, "ZoneHeldContinuation", sizeof(task->task.name) - 1);
-    PT_INIT(&task->pt);
     task->app = app;
     task->pkt = *pkt;
     task->base_x = base_x;
@@ -1042,8 +1018,8 @@ zone_held_continuation(
     task->level = level;
     task->aged = aged;
     task->held_world_cycle = app->world ? app->world->cycle : 0;
-    App_ContinuationDetach(
-        app, &task->task, &task->cont, APP_CONTINUATION_ZONE_HELD, zone_key(app, view, base_x, base_z, level), view);
+    App_ContinuationStart(
+        app, &task->cont, &k_ZoneHeldContinuation, APP_CONTINUATION_ZONE_HELD, zone_key(app, view, base_x, base_z, level), view);
 }
 
 void
@@ -1081,27 +1057,16 @@ App_ZonePacketsHeld(
     return RS_Pending_CountScope(app->pending, APP_CONTINUATION_ZONE_HELD, RS_PendingScope_View(view)) > 0;
 }
 
-/* A root view's held zone packet (Task_ZoneHeldContinuation). */
-static int
-zone_held_root_task(
-    void* ud,
-    struct ToriRS_Task const* task)
-{
-    (void)ud;
-    return task->vtable == &Task_ZoneHeldContinuation_VTable &&
-           ((struct Task_ZoneHeldContinuation const*)task)->cont.view == WORLDVIEW_ROOT;
-}
-
 void
 App_ZoneHeldFinishRoot(struct App* app)
 {
     assert(app);
-    /* Continuations run on the deferred queue, after the draw. The window's
-     * backlog must not wait for that: a packet the pump pops after the swap
-     * for a zone with one still held would be held behind it (per-zone
-     * order) and apply a frame late, which a blocking rebuild never does
-     * (rig: a projectile landing a tick late in replay241). */
-    App_DeferredFinishWhere(app, zone_held_root_task, NULL);
+    /* The window's backlog does not wait for the next landing: a packet the pump
+     * pops after the swap for a zone with one still held would be held behind it
+     * (per-zone order) and apply a frame late, which a blocking rebuild never
+     * does. */
+    while( RS_Pending_LandKind(app->pending, APP_CONTINUATION_ZONE_HELD, WORLDVIEW_ROOT) > 0 )
+        ;
 }
 
 bool

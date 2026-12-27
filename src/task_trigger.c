@@ -25,10 +25,6 @@ ToriRS_TaskWaitName(int wait)
         return "asset";
     if( wait == TORIRS_TASK_WAIT_JOIN )
         return "join";
-    if( wait == TORIRS_TASK_WAIT_TURN )
-        return "turn";
-    if( wait == TORIRS_TASK_WAIT_REBUILD )
-        return "rebuild";
     if( wait == TORIRS_TASK_WAIT_CYCLE )
         return "cycle";
     if( wait == TORIRS_TASK_WAIT_TRIGGER )

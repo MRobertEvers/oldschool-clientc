@@ -79,7 +79,7 @@ CreateTask_GroupMount(
  *      (CacheProvider_ComponentPackRequire);
  *   2. the bake, at once, as Task_GroupMount's (hidden unless reparented,
  *      laid out). A sprite that is not resident is bound to a scene id that
- *      Task_SpriteFillContinuation fills when it lands
+ *      SpriteFillContinuation fills when it lands
  *      (UITreeSceneBridge_BindSprite); a font that is not resident keeps its
  *      id on the node and the host's font_fill_continuation uploads it;
  *   3. its models, and the npc configs its npc-head widgets name, by the

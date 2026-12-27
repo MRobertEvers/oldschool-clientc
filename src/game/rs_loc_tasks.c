@@ -1,7 +1,7 @@
 /*
  * The loc tasks both clients run (game/rs_loc_tasks.h): a loc change and a
  * loc merge, each the one shape of a continuation (game/rs_continuation.h)
- * -- it carries its own data, its run function reads top to bottom, await,
+ * -- it carries its own data, its step reads top to bottom, await,
  * cancelled?, still wanted?, apply, with no `switch` in it, and its free
  * makes the one release call.
  *
@@ -88,22 +88,21 @@ RS_LocChange_Fill(
 /* ---- TASK_LOCCHANGE ------------------------------------------------------- */
 
 static int
-Task_LocChangeContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io);
+LocChangeContinuation_Step(struct RS_Continuation* row);
 static void
-Task_LocChangeContinuation_Free(struct ToriRS_Task* base);
+LocChangeContinuation_Free(struct RS_Continuation* row);
 
-static struct ToriRS_TaskVTable Task_LocChangeContinuation_VTable = {
-    .run = Task_LocChangeContinuation_Run,
-    .free = Task_LocChangeContinuation_Free,
+static struct RS_ContinuationDef const k_LocChangeContinuation = {
+    .name = "LocChangeContinuation",
+    .step = LocChangeContinuation_Step,
+    .free = LocChangeContinuation_Free,
 };
 
 /* One link of the chain: the record `self->resolved_id` is here (or failed).
  * Note what the change's own record says, and step to the child the varps
  * pick. Returns false when the chain ends here. Not a protothread. */
 static bool
-loc_change_resolve_step(struct Task_LocChangeContinuation* self)
+loc_change_resolve_step(struct LocChangeContinuation* self)
 {
     struct RS_LocHost const* host = &self->host;
     struct ToriRS_Location* cfg = host->ops->location(host->ctx, self->resolved_id);
@@ -138,7 +137,7 @@ loc_change_resolve_step(struct Task_LocChangeContinuation* self)
  * one after another were a round trip each (an open-door variant is commonly
  * absent from the map build's preload). Not a protothread. */
 static void
-loc_change_want_models(struct Task_LocChangeContinuation* self)
+loc_change_want_models(struct LocChangeContinuation* self)
 {
     struct RS_LocHost const* host = &self->host;
     struct Assets* assets = host->assets;
@@ -172,18 +171,15 @@ loc_change_want_models(struct Task_LocChangeContinuation* self)
 }
 
 static int
-Task_LocChangeContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+LocChangeContinuation_Step(struct RS_Continuation* row)
 {
-    struct Task_LocChangeContinuation* self = (struct Task_LocChangeContinuation*)base;
+    struct LocChangeContinuation* self = RS_CONTINUATION_OF(struct LocChangeContinuation, row);
     struct RS_LocHost const* host = &self->host;
     struct World* world;
     int carried_seq = -1;
     int carried;
 
-    (void)io;
-    PT_BEGIN(&self->pt);
+    PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for what it places: the config chain, one record at a time
      * (each reveals the next), then the child's models and sequence. A
@@ -200,7 +196,7 @@ Task_LocChangeContinuation_Run(
                 host->assets,
                 AssetKey_Make(ASSET_KIND_CONFIG, self->resolved_id, ASSET_CONFIG_LOC));
             if( RS_Continuation_Cancelled(&self->cont) )
-                PT_EXIT(&self->pt);
+                PT_EXIT(&self->cont.pt);
             if( !loc_change_resolve_step(self) )
                 break;
         }
@@ -208,9 +204,12 @@ Task_LocChangeContinuation_Run(
         PT_CONTINUATION_AWAIT_ASSETS(host->assets);
     }
 
+    /* A delete has waited for nothing yet. */
+    PT_CONTINUATION_AWAIT_LANDING();
+
     /* 2. Replaced by a newer change for this key, or its scope went. */
     if( RS_Continuation_Cancelled(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
 
     /* 3. Still wanted? Its scene mid-rebuild is not an answer yet: the
      * rebuild of its view is waited out, by name, and its finish carries
@@ -220,7 +219,7 @@ Task_LocChangeContinuation_Run(
             host->ops->built_trigger(host->ctx, self->cont.view),
             !host->ops->scene_building(host->ctx, &self->cont));
     if( RS_Continuation_Cancelled(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* The models again, after the rebuild: a build lets the source models it
      * alone read go when it ends (CacheProvider_DropBuildOnlyModels), and
      * one of them may be this child's. Resident ones answer at once. */
@@ -229,11 +228,11 @@ Task_LocChangeContinuation_Run(
         loc_change_want_models(self);
         PT_CONTINUATION_AWAIT_ASSETS(host->assets);
         if( RS_Continuation_Cancelled(&self->cont) )
-            PT_EXIT(&self->pt);
+            PT_EXIT(&self->cont.pt);
     }
     world = host->ops->world(host->ctx, &self->cont, "loc change");
     if( !world )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* A loc whose own record the cache could not serve cannot be placed (the
      * builder resolves it from that record): the reference's gate would hold
      * it forever; it is dropped, said. */
@@ -242,7 +241,7 @@ Task_LocChangeContinuation_Run(
         TORIRS_LOG(
             "loc change: loc %d at %d,%d,l%d dropped, its config could not be loaded\n",
             self->change.loc_id, self->change.x, self->change.z, self->change.level);
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     }
 
     /* 4. Apply. */
@@ -252,13 +251,13 @@ Task_LocChangeContinuation_Run(
     if( host->ops->applied )
         host->ops->applied(host->ctx, self, carried, carried_seq);
 
-    PT_END(&self->pt);
+    PT_END(&self->cont.pt);
 }
 
 static void
-Task_LocChangeContinuation_Free(struct ToriRS_Task* base)
+LocChangeContinuation_Free(struct RS_Continuation* row)
 {
-    struct Task_LocChangeContinuation* self = (struct Task_LocChangeContinuation*)base;
+    struct LocChangeContinuation* self = RS_CONTINUATION_OF(struct LocChangeContinuation, row);
     struct RS_LocHost const host = self->host;
 
     host.ops->release(host.ctx, &self->cont);
@@ -266,7 +265,7 @@ Task_LocChangeContinuation_Free(struct ToriRS_Task* base)
     host_changed(&host);
 }
 
-struct Task_LocChangeContinuation*
+struct LocChangeContinuation*
 RS_LocChangeContinuation(
     struct RS_LocHost const* host,
     int view,
@@ -275,7 +274,7 @@ RS_LocChangeContinuation(
     unsigned tick,
     int drive_row)
 {
-    struct Task_LocChangeContinuation* task;
+    struct LocChangeContinuation* task;
     struct World const* world;
     struct RS_PendingKey key;
 
@@ -287,9 +286,6 @@ RS_LocChangeContinuation(
     (void)RS_LocTasks_CancelKey(host, key);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_LocChangeContinuation_VTable;
-    strncpy(task->task.name, "LocChangeContinuation", sizeof(task->task.name) - 1);
-    PT_INIT(&task->pt);
     task->host = *host;
     task->change = *c;
     task->abs_x = (world ? world->_base_tile_x : 0) + c->x;
@@ -301,25 +297,25 @@ RS_LocChangeContinuation(
     task->seq_id = -1;
     if( carry )
         task->carry = *carry;
-    host->ops->detach(host->ctx, &task->task, &task->cont, RS_CONTINUATION_LOC_CHANGE, key, view);
+    host->ops->start(host->ctx, &task->cont, &k_LocChangeContinuation, RS_CONTINUATION_LOC_CHANGE, key, view);
     host_changed(host);
     return task;
 }
 
-static struct Task_LocChangeContinuation*
+static struct LocChangeContinuation*
 loc_change_of(struct RS_Continuation* cont)
 {
-    struct Task_LocChangeContinuation* task;
+    struct LocChangeContinuation* task;
 
     /* null-sentinel: a pending miss is no task */
     if( !cont )
         return NULL;
-    task = (struct Task_LocChangeContinuation*)((char*)cont - offsetof(struct Task_LocChangeContinuation, cont));
-    assert(task->task.vtable == &Task_LocChangeContinuation_VTable);
+    task = RS_CONTINUATION_OF(struct LocChangeContinuation, cont);
+    assert(cont->def == &k_LocChangeContinuation);
     return task;
 }
 
-struct Task_LocChangeContinuation*
+struct LocChangeContinuation*
 RS_LocChange_Pending(
     struct RS_LocHost const* host,
     int view,
@@ -358,27 +354,19 @@ int
 RS_LocChange_OfView(
     struct RS_LocHost const* host,
     int view,
-    struct Task_LocChangeContinuation** out,
+    struct LocChangeContinuation** out,
     int cap)
 {
-    struct ToriRS_TaskQueue* queue;
     int n = 0;
 
     assert(host);
-    queue = host->queue;
-    if( !queue )
-        return 0;
-    for( struct ToriRS_Task* t = queue->head; t; t = t->next )
+    for( struct RS_Continuation* row = RS_Pending_Next(host->pending, NULL); row;
+         row = RS_Pending_Next(host->pending, row) )
     {
-        struct Task_LocChangeContinuation* task;
-
-        if( t->vtable != &Task_LocChangeContinuation_VTable )
-            continue;
-        task = (struct Task_LocChangeContinuation*)t;
-        if( task->cont.cancelled || task->cont.view != view )
+        if( row->kind != RS_CONTINUATION_LOC_CHANGE || row->view != view )
             continue;
         if( n < cap )
-            out[n] = task;
+            out[n] = loc_change_of(row);
         n++;
     }
     return n;
@@ -386,7 +374,7 @@ RS_LocChange_OfView(
 
 void
 RS_LocChange_Carry(
-    struct Task_LocChangeContinuation* pending,
+    struct LocChangeContinuation* pending,
     int seq_id,
     int stood)
 {
@@ -405,7 +393,7 @@ RS_LocChange_Carry(
 
 void
 RS_LocChange_Take(
-    struct Task_LocChangeContinuation* landed,
+    struct LocChangeContinuation* landed,
     int seq_id)
 {
     assert(landed);
@@ -416,7 +404,7 @@ RS_LocChange_Take(
 
 int
 RS_LocChange_Carried(
-    struct Task_LocChangeContinuation const* task,
+    struct LocChangeContinuation const* task,
     int* out_seq_id)
 {
     assert(task);
@@ -434,10 +422,8 @@ RS_LocChange_Carried(
 
 /* ---- TASK_LOCMERGE -------------------------------------------------------- */
 
-struct Task_LocMergeContinuation
+struct LocMergeContinuation
 {
-    struct ToriRS_Task task;
-    struct pt pt;
     struct RS_Continuation cont;
     struct RS_LocHost host;
     /* The tile and layer it hides (scene tile of its view, cache level). */
@@ -451,15 +437,14 @@ struct Task_LocMergeContinuation
 };
 
 static int
-Task_LocMergeContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io);
+LocMergeContinuation_Step(struct RS_Continuation* row);
 static void
-Task_LocMergeContinuation_Free(struct ToriRS_Task* base);
+LocMergeContinuation_Free(struct RS_Continuation* row);
 
-static struct ToriRS_TaskVTable Task_LocMergeContinuation_VTable = {
-    .run = Task_LocMergeContinuation_Run,
-    .free = Task_LocMergeContinuation_Free,
+static struct RS_ContinuationDef const k_LocMergeContinuation = {
+    .name = "LocMergeContinuation",
+    .step = LocMergeContinuation_Step,
+    .free = LocMergeContinuation_Free,
 };
 
 /* The record for the merge's key after its hide: what the key's FIRST change
@@ -467,7 +452,7 @@ static struct ToriRS_TaskVTable Task_LocMergeContinuation_VTable = {
 static bool
 loc_merge_restore_of(
     struct World const* world,
-    struct Task_LocMergeContinuation const* self,
+    struct LocMergeContinuation const* self,
     struct RS_LocChange* out)
 {
     static const char none[5][32] = { { 0 }, { 0 }, { 0 }, { 0 }, { 0 } };
@@ -489,26 +474,23 @@ loc_merge_restore_of(
 }
 
 static int
-Task_LocMergeContinuation_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+LocMergeContinuation_Step(struct RS_Continuation* row)
 {
     static const char none[5][32] = { { 0 }, { 0 }, { 0 }, { 0 }, { 0 } };
-    struct Task_LocMergeContinuation* self = (struct Task_LocMergeContinuation*)base;
+    struct LocMergeContinuation* self = RS_CONTINUATION_OF(struct LocMergeContinuation, row);
     struct RS_LocHost const* host = &self->host;
     struct World* world;
     struct RS_LocChange c;
 
-    (void)io;
-    PT_BEGIN(&self->pt);
+    PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for the hide's time (Client-TS locChangeCreate's t1+1). */
     PT_CONTINUATION_AWAIT_CYCLE(host->clock, self->hide_at);
     if( RS_Continuation_Cancelled(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     world = host->ops->world(host->ctx, &self->cont, "loc merge");
     if( !world )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* The hide: a delete, which loads nothing. Its record is a merge's. */
     RS_LocChange_Fill(&c, self->x, self->z, self->level, -1, self->shape, 0, 0x1f, none);
     host->ops->place(
@@ -519,22 +501,22 @@ Task_LocMergeContinuation_Run(
     /* 2. Wait for the restore's time (t2+1). */
     PT_CONTINUATION_AWAIT_CYCLE(host->clock, self->restore_at);
     if( RS_Continuation_Cancelled(&self->cont) )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     world = host->ops->world(host->ctx, &self->cont, "loc merge");
     if( !world )
-        PT_EXIT(&self->pt);
+        PT_EXIT(&self->cont.pt);
     /* The restore is a change like any other: it waits for the old loc's
      * models, and replaces this task as its key's pending entry. */
     if( loc_merge_restore_of(world, self, &c) )
         (void)RS_LocChangeContinuation(host, self->cont.view, &c, NULL, host->ops->tick(host->ctx), 0);
 
-    PT_END(&self->pt);
+    PT_END(&self->cont.pt);
 }
 
 static void
-Task_LocMergeContinuation_Free(struct ToriRS_Task* base)
+LocMergeContinuation_Free(struct RS_Continuation* row)
 {
-    struct Task_LocMergeContinuation* self = (struct Task_LocMergeContinuation*)base;
+    struct LocMergeContinuation* self = RS_CONTINUATION_OF(struct LocMergeContinuation, row);
     struct RS_LocHost const host = self->host;
 
     host.ops->release(host.ctx, &self->cont);
@@ -553,7 +535,7 @@ RS_LocMergeContinuation(
     int start_cycle,
     int end_cycle)
 {
-    struct Task_LocMergeContinuation* task;
+    struct LocMergeContinuation* task;
     struct RS_PendingKey key;
     uint32_t now;
 
@@ -564,9 +546,6 @@ RS_LocMergeContinuation(
     (void)RS_LocTasks_CancelKey(host, key);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_LocMergeContinuation_VTable;
-    strncpy(task->task.name, "LocMergeContinuation", sizeof(task->task.name) - 1);
-    PT_INIT(&task->pt);
     task->host = *host;
     task->x = scene_x;
     task->z = scene_z;
@@ -574,7 +553,7 @@ RS_LocMergeContinuation(
     task->shape = shape;
     task->hide_at = now + (uint32_t)start_cycle + 1u;
     task->restore_at = now + (uint32_t)end_cycle + 1u;
-    host->ops->detach(host->ctx, &task->task, &task->cont, RS_CONTINUATION_LOC_MERGE, key, view);
+    host->ops->start(host->ctx, &task->cont, &k_LocMergeContinuation, RS_CONTINUATION_LOC_MERGE, key, view);
     host_changed(host);
 }
 
