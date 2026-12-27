@@ -296,17 +296,51 @@ struct WorldBuildTerrainMesh
 
 struct WorldBuildLighting
 {
-    /* enum in world_sharelight.u.c: initial alloc, merge columns, last
-     * column, default light, done. */
+    /* enum in world_sharelight.u.c: the zone lists, the zones, done. */
     int stage;
-    int sx;
-    int scene_size;
-    int initial_cols;
+    /* The next zone in WorldBuildLitZones::order. */
+    int at;
     /* TORIRS_REBUILD_TIMING's lighting line. */
-    double t_alloc;
+    double t_lists;
     double t_merge;
     double t_apply;
-    double t_tail;
+};
+
+/** One placement the light pass lights (world_sharelight.u.c). */
+struct WorldBuildLitPlacement
+{
+    int32_t pool_index; /* its SharelightMap entry */
+    int zone;           /* the zone it is finished with: its position's */
+    int16_t x;          /* the tile it is anchored on */
+    int16_t z;
+    uint8_t level;
+    uint8_t shared;   /* sharelight, else default-lit */
+    uint8_t gathered; /* its merges are made */
+};
+
+/** The light pass's zones: what it finishes with each, and what reaches it.
+ *  Made at the pass's start, freed at its end (or with the build maps). */
+struct WorldBuildLitZones
+{
+    int size;   /* zones a side */
+    int* order; /* every zone, nearest the centre first */
+    struct WorldBuildLitPlacement* placements;
+    int placement_count;
+    /* Placements by zone: members[member_first[z] .. member_first[z + 1]). */
+    int* members;
+    int* member_first;
+    /* Sharelight placements by the zones their gather covers. */
+    int* reach;
+    int* reach_first;
+    uint8_t* gathered; /* zone: everything in its reach list is gathered */
+};
+
+/** TORIRS_ZONE_FINAL_CHECK (world_zone_final.u.c): each finished zone's sum. */
+struct WorldBuildZoneFinal
+{
+    int size;
+    uint64_t* sums;
+    uint8_t* finished;
 };
 
 /** The window a stepped build bakes (WorldBuilder_BuildBegin*). */
@@ -534,6 +568,8 @@ struct WorldBuilder
 
     struct WorldBuilderStats stats;
     struct WorldBuilderSlh slh;
+    struct WorldBuildLitZones lit_zones;
+    struct WorldBuildZoneFinal zone_final;
     /** The stepped build (WorldBuilder_BuildBegin*); idle when !build.active. */
     struct WorldBuilderBuild build;
 };

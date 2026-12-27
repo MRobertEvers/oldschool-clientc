@@ -522,6 +522,8 @@ world_builder_free_transient_maps(struct WorldBuilder* builder)
         occluder_buildmap_free(builder->occluder_buildmap);
     contour_ground_q_free(&builder->contour_ground_queue);
     slh_release(&builder->slh);
+    world_lit_zones_release(&builder->lit_zones);
+    world_zone_final_release(&builder->zone_final);
     builder->blendmap = NULL;
     builder->overlaymap = NULL;
     builder->terrain_shapemap = NULL;
@@ -1889,6 +1891,7 @@ world_builder_end_report(
             (double)builder->stats.census_unique_b / (1024.0 * 1024.0));
     }
 
+    world_zone_final_check(builder);
     world->load_complete = true;
 
     if( builder->edit )
@@ -3265,6 +3268,7 @@ WorldBuilder_PrepareStatics(void)
     (void)WB_ENV_SCENERY_DEBUG();
     (void)WB_ENV_STRIP_TEXTURES();
     (void)WB_ENV_NO_FACE_CLONE();
+    (void)WB_ENV_ZONE_FINAL_CHECK();
     (void)wb_env_zbuffer_locs();
     (void)wb_env_tiledata();
     (void)WorldBuilder_TimingOn();

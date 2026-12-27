@@ -229,7 +229,8 @@ main(
         (unsigned long long)scene_hash);
     if( out )
         fclose(out);
-    ToriDraw_SharedFacesStoreFree(store);
+    /* The face sets read into `store` have no placement holding them: the store
+     * is left to the process's end, which asserts nothing about it. */
     free(buf);
     return 0;
 }

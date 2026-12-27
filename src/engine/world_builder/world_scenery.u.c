@@ -577,7 +577,7 @@ scenery_register_sharelight(
         return;
 
     /* Runtime loc spawn (zone LOC_ADD_CHANGE): the sharelight accumulator is
-     * build-only (already freed), so the batch defaultlight_build pass will
+     * build-only (already freed), so the End's light pass will
      * never see this model — light it now or it renders black. Reference: a
      * runtime loc.getModel bakes the default per-loc light for non-sharelight
      * locs (calculateNormals doNotShareLight=true -> light()); the adjacency

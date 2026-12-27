@@ -18,6 +18,8 @@ struct SharelightMapElement
      * 255 — the model then lit at ambient 64+230 and rendered flat white. */
     int16_t light_ambient;
     int16_t light_attenuation;
+    /* The light pass has lit it: final, and nothing may merge with it. */
+    bool lit;
 };
 
 struct SharelightMapTile

@@ -1579,7 +1579,7 @@ we_loan_note(
 }
 
 /*
- * One merge of the bake's merge_column: gatherer `a` (a LIGHT record of
+ * One merge of the bake's sharelight_gather_element: gatherer `a` (a LIGHT record of
  * placement ia) against partner `b` (of placement ib), each side written only
  * when its placement is being relit this flush.
  */
@@ -1649,7 +1649,7 @@ we_merge_pair(
         b_victim);
 }
 
-/* Every merge the bake's merge_column makes with gatherer record `a`. */
+/* Every merge the bake's sharelight_gather_element makes with gatherer record `a`. */
 static void
 we_merge_gatherer(
     struct WorldBuilder* builder,
@@ -1701,7 +1701,7 @@ we_merge_gatherer(
     }
 }
 
-/* apply_and_free_column's per-element body. */
+/* sharelight_apply_element's body. */
 static void
 we_apply_share_light(
     struct WorldBuilder* builder,
@@ -1719,7 +1719,7 @@ we_apply_share_light(
         return;
     assert(ToriDraw_ModelColdRead(dm)->normals);
     assert(ToriDraw_ModelColdRead(dm)->merged_normals);
-    /* As apply_and_free_column: a lent placement's colours are its face
+    /* As sharelight_apply_element: a lent placement's colours are its face
      * set's template block until it is lit, so it is lit into the builder's
      * scratch and interned after. Lit in place, every clone of the loc that
      * still read the template (and every later one) drew this placement's
@@ -1760,7 +1760,7 @@ we_apply_share_light(
     sharelight_intern_colours(builder, el);
 }
 
-/* defaultlight_build's per-element body. */
+/* defaultlight_element's body. */
 static void
 we_apply_default_light(
     struct WorldBuilder* builder,
