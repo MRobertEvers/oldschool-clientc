@@ -5,6 +5,7 @@
  *
  * Run from src/: make test-uitree-builder-dat1 [DAT1_CACHE=../cache254]
  */
+#include "coop/bridge/coop_bridge.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/dat1/dat1_tasks.h"
@@ -145,6 +146,7 @@ main(
         CacheProvider_SetProfile(provider, &profile);
     }
     CacheProvider_SetAssetQueue(provider, runner.queue);
+    CacheProvider_SetCoop(provider, CoopBridge_New(background.queue, runner.queue, NULL));
     /* One runner: a load joins its compute half there. */
     ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(runner.queue));
     CacheProvider_SetComputeQueue(provider, background.queue);

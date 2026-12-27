@@ -569,6 +569,7 @@ ToriRS_ModelReleaseArrays(struct ToriRS_Model* model)
 {
     if( !model )
         return;
+    assert(!model->one_block);
 
     ToriMem_Free(ToriMem_Assets(), model->vertices_x);
     model->vertices_x = NULL;
@@ -663,7 +664,8 @@ ToriRS_ModelFree(struct ToriRS_Model* model)
     if( !model )
         return;
 
-    ToriRS_ModelReleaseArrays(model);
+    if( !model->one_block )
+        ToriRS_ModelReleaseArrays(model);
     ToriMem_Free(ToriMem_Assets(), model);
 }
 

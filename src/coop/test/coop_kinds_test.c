@@ -14,6 +14,7 @@
 #include "coop/coop_carrier_platform.h"
 #include "coop/kinds/coop_archive_bytes.h"
 #include "coop/kinds/coop_kinds.h"
+#include "coop/kinds/coop_model_decode.h"
 #include "coop/kinds/coop_sample_decode.h"
 #include "coop/kinds/coop_sound_render.h"
 #include "coop/kinds/coop_worldmap_decode.h"
@@ -153,6 +154,38 @@ add_worldmap(
     KindsSet_Add(set, COOP_KIND_WORLDMAP_DECODE, CoopWorldMapDecode_In(profile, -1, 60000));
 }
 
+/* Static, rigged and skinned ones, and one that is not in the cache. */
+static void
+add_models(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile)
+{
+    int skinned = 0;
+
+    for( int id = 57; id < 62000; id += 1207 )
+    {
+        store(set, disk, RSCACHE_DAT2_TABLE_MODELS, id);
+        KindsSet_Add(set, COOP_KIND_MODEL_DECODE, CoopModelDecode_In(profile, id));
+    }
+    for( int id = 40000; skinned < 3; id++ )
+    {
+        struct RSCache_Dat2DiskArchive* const archive = load(disk, RSCACHE_DAT2_TABLE_MODELS, id);
+        struct RSCache_Model* const model =
+            archive ? RSCache_ModelNewDecodeProfile(profile, (uint8_t*)archive->data, archive->data_size) : NULL;
+
+        if( model && model->animaya_vertex_count > 0 )
+        {
+            store(set, disk, RSCACHE_DAT2_TABLE_MODELS, id);
+            KindsSet_Add(set, COOP_KIND_MODEL_DECODE, CoopModelDecode_In(profile, id));
+            skinned++;
+        }
+        RSCache_ModelFree(model);
+        RSCache_Dat2DiskArchiveFree(archive);
+    }
+    KindsSet_Add(set, COOP_KIND_MODEL_DECODE, CoopModelDecode_In(profile, 900000));
+}
+
 /* ---- the runs -------------------------------------------------------------- */
 
 static void
@@ -227,6 +260,7 @@ main(
     add_sounds(&set, disk, &profile);
     add_samples(&set, disk, &profile);
     add_worldmap(&set, disk, &profile);
+    add_models(&set, disk, &profile);
 
     run = KindsRun_New(&set, NULL);
     while( KindsRun_Step(run) < set.case_count )

@@ -31,6 +31,7 @@
  * zone. Prints what was live, over the moment before the load began, at its
  * most and at the end.
  */
+#include "coop/bridge/coop_bridge.h"
 #include "asyncio.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
@@ -737,7 +738,7 @@ memory_run(
             n = WorldBuilder_NextZoneWants(builder, 0, ids, MODEL_IDS);
         for( int i = 0; i < n; i++ )
         {
-            struct ToriRS_Task* task = CreateTask_Dat2ModelLoad(provider, ids[i]);
+            struct ToriRS_Task* task = CreateTask_ModelLoad(provider, ids[i]);
 
             if( task )
                 ToriRS_TaskQueue_Add(queue, task);
@@ -826,6 +827,8 @@ main(
     bc = dat2_buildcache_new();
     provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
+    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
+    CacheProvider_SetCoop(provider, coop);
     assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
     Dat2BuildCache_AttachAssets(bc, assets);
     AssetCache_RegisterLoaders(assets, provider);

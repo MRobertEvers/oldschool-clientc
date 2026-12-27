@@ -3,6 +3,7 @@
 #include "engine/dat1/dat1_buildcache.h"
 
 #include "engine/dat1/dat1_tasks.h"
+#include "engine/task_model_load.h"
 #include "engine/torirs_sprite_from_rscache.h"
 #include "engine/torirs_types.h"
 #include "ui/ifstore.h"
@@ -196,7 +197,7 @@ Dat1_ModelUseFlags(
 }
 
 static struct CacheProviderVTable dat1_vtable = {
-    .Task_ModelLoad = CreateTask_Dat1ModelLoad,
+    .Task_ModelLoad = CreateTask_SealedModelLoad,
     .ModelUseFlags = Dat1_ModelUseFlags,
     .Task_ComponentPackLoad = CreateTask_Dat1ComponentPackLoad,
     .Task_ClientScriptLoad = CreateTask_Dat1ClientScriptLoad,

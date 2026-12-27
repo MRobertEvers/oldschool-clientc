@@ -20,6 +20,7 @@
  */
 #include "taskworker/taskworker_internal.h"
 
+#include "coop/bridge/coop_bridge.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
@@ -39,6 +40,8 @@ struct TaskWorker_RunnerOwn
     struct TaskWorker_Runner pub;
     struct Dat2BuildCache* bc;
     struct RSCache profile;
+    /* Where its loaders' sealed decodes run: this thread, off its one queue. */
+    struct CoopBridge* coop;
 };
 
 static uint64_t
@@ -145,6 +148,7 @@ runner_free(struct TaskWorker_Runner* pub)
      * program, natively a read is answered inside the pass). */
     Assets_Close(pub->assets);
     ToriRS_TaskQueue_Free(pub->queue);
+    CoopBridge_Free(runner->coop);
     ToriRS_IOBatch_Free(pub->io);
     Assets_Free(pub->assets);
     dat2_buildcache_free(runner->bc);
@@ -202,6 +206,8 @@ runner_new(
     pub->provider = dat2_buildcache_as_provider(runner->bc);
     CacheProvider_SetAssetQueue(pub->provider, pub->queue);
     CacheProvider_SetComputeQueue(pub->provider, pub->queue);
+    runner->coop = CoopBridge_New(pub->queue, pub->queue, NULL);
+    CacheProvider_SetCoop(pub->provider, runner->coop);
     CacheProvider_SetProfile(pub->provider, &runner->profile);
     CacheProvider_SetBudgets(pub->provider, &budgets);
     /* No audio loads (the audio pairs read the store themselves) and no

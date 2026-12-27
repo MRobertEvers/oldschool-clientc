@@ -32,6 +32,7 @@
  *   make -C src test-loc-seq-bind
  */
 
+#include "coop/bridge/coop_bridge.h"
 #include "asyncio.h"
 #include "engine/asset_requests.h"
 #include "engine/asset_cache_loaders.h"
@@ -190,6 +191,8 @@ main(
     struct PlatformX_IO* px = PlatformX_IO_New();
 
     CacheProvider_SetAssetQueue(provider, queue);
+    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
+    CacheProvider_SetCoop(provider, coop);
     CacheProvider_SetComputeQueue(provider, queue);
     CacheProvider_SetProfile(provider, &profile);
     PlatformX_IO_InitDat2Disk(px, disk);
@@ -278,6 +281,7 @@ main(
     RSCache_Dat2DiskFree(disk);
     Assets_Close(assets);
     ToriRS_TaskQueue_Free(queue);
+    CoopBridge_Free(coop);
     ToriRS_IOBatch_Free(io);
     Assets_Free(assets);
     dat2_buildcache_free(bc);

@@ -14,11 +14,6 @@ CreateTask_Dat1VarbitLoad(
     struct CacheProvider* provider,
     struct VarPManager* varps);
 
-struct ToriRS_Task*
-CreateTask_Dat1ModelLoad(
-    struct CacheProvider* provider,
-    int model_id);
-
 /* The provider's ComponentPackDecode (cache_provider.h): the conversion of
  * Task_Dat1ComponentPackLoad, on the calling thread. */
 struct ToriRS_ComponentPack*

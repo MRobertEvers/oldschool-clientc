@@ -33,6 +33,7 @@
  * code.
  */
 #include "asyncio.h"
+#include "coop/bridge/coop_bridge.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
@@ -334,6 +335,7 @@ driver_init(
 struct Side
 {
     struct ToriRS_TaskQueue* queue;
+    struct CoopBridge* coop;
     struct ToriRS_IOBatch* io;
     struct Dat2BuildCache* bc;
     struct CacheProvider* provider;
@@ -352,6 +354,8 @@ side_init(
     s->bc = dat2_buildcache_new();
     s->provider = dat2_buildcache_as_provider(s->bc);
     CacheProvider_SetAssetQueue(s->provider, s->queue);
+    s->coop = CoopBridge_New(s->queue, s->queue, NULL);
+    CacheProvider_SetCoop(s->provider, s->coop);
     CacheProvider_SetComputeQueue(s->provider, s->queue);
     CacheProvider_SetProfile(s->provider, profile);
     /* One runner: the table's awaiters park in the queue's trigger state. */
@@ -366,6 +370,7 @@ side_free(struct Side* s)
     assert(s->queue->head == NULL);
     Assets_Close(s->assets);
     ToriRS_TaskQueue_Free(s->queue);
+    CoopBridge_Free(s->coop);
     ToriRS_IOBatch_Free(s->io);
     Assets_Free(s->assets);
     dat2_buildcache_free(s->bc);

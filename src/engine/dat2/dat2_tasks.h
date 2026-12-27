@@ -7,11 +7,6 @@ struct Assets;
 struct Dat2BuildCache;
 
 struct ToriRS_Task*
-CreateTask_Dat2ModelLoad(
-    struct CacheProvider* provider,
-    int model_id);
-
-struct ToriRS_Task*
 CreateTask_Dat2ComponentPackLoad(
     struct CacheProvider* provider,
     int iface_id);

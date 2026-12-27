@@ -908,10 +908,13 @@ TORIMEM_SRCS = mem/torirs_mem.c task_trigger.c
 # client and the worker add to it: the kinds of sealed task and the carrier
 # over the platform's worker thread. The bridge to the task queues is the
 # client's alone.
-COOP_RUNTIME_SRCS = coop/coop_parcel.c coop/coop_idmap.c coop/coop_port.c coop/coop_archive.c coop/coop_loop.c \
+COOP_RUNTIME_SRCS = coop/coop_parcel.c coop/coop_flat.c coop/coop_idmap.c coop/coop_port.c coop/coop_archive.c coop/coop_loop.c \
 	coop/coop_desk.c coop/coop_dispatch.c coop/coop_store.c coop/coop_hub.c
+# The engine's own formats that a kind makes.
+COOP_KINDS_ENGINE_SRCS = engine/torirs_types.c engine/torirs_component_hook.c engine/torirs_model_from_rscache.c
 COOP_SRCS = $(COOP_RUNTIME_SRCS) coop/coop_carrier_platform.c coop/kinds/coop_kinds.c coop/kinds/coop_archive_bytes.c \
-	coop/kinds/coop_sound_render.c coop/kinds/coop_sample_decode.c coop/kinds/coop_worldmap_decode.c
+	coop/kinds/coop_sound_render.c coop/kinds/coop_sample_decode.c coop/kinds/coop_worldmap_decode.c \
+	coop/kinds/coop_model_decode.c
 
 PORCELAIN_SRCS = plugin/porcelain/porcelain.c plugin/porcelain/porcelain_helpers.c \
 		plugin/porcelain/porcelain_panel.c
@@ -1176,7 +1179,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/boot_bar.c \
 	engine/dat2/task_dat2_title_panel_load.c \
 	engine/uitree_from_component.c engine/texture_palette_bake.c \
-	engine/dat1/dat1_buildcache.c ui/ifstore.c engine/dat1/task_dat1_model_load.c \
+	engine/dat1/dat1_buildcache.c ui/ifstore.c engine/task_model_load.c \
 	engine/dat1/task_dat1_component_pack_load.c engine/dat1/task_dat1_clientscript_load.c \
 	engine/dat1/task_dat1_obj_load.c engine/dat1/task_dat1_npc_load.c \
 	engine/dat1/task_dat1_spotanim_load.c engine/dat1/task_dat1_sound_load.c \
@@ -1187,7 +1190,6 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/dat1/task_dat1_flotype_load.c engine/dat1/task_dat1_texture_load.c \
 	engine/dat1/task_dat1_sequence_load.c \
 	engine/dat2/dat2_buildcache.c engine/dat2/dat2_group_cache.c \
-	engine/dat2/task_dat2_model_load.c \
 	engine/dat2/task_dat2_component_pack_load.c engine/dat2/task_dat2_clientscript_load.c \
 	engine/cs2_jit_cache.c engine/task_cs2_jit_pack.c \
 	engine/dat2/task_dat2_clientscript_table_load.c \
@@ -6888,7 +6890,7 @@ test-queue-contract: $(OBJ_DIR)
 # live. Needs ../cache.osrs242.
 COMMA := ,
 TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
-	$(COOP_SRCS) engine/png_decode.c \
+	$(COOP_SRCS) $(COOP_KINDS_ENGINE_SRCS) engine/png_decode.c \
 	taskworker/taskworker_world_rebuild_absent.c \
 	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \

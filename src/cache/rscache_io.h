@@ -42,52 +42,6 @@ RSCache_IO_ProfileHasDat2Table(
 }
 
 static inline void
-RSCache_IO_Dat2ModelLoad(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int model_id)
-{
-    assert(io);
-    assert(ToriRS_IO_TaskSlot(io, slot_id)->kind == TORIRS_IOK_NONE);
-    ToriRS_IO_QueueCache(
-        io, slot_id, 0, RSCACHE_DAT2_TABLE_MODELS, model_id, TORIRS_IO_CACHE_DAT2);
-}
-
-/* Decoded with the profile's revision table (its model set): the profile of
- * the cache the model was read from. */
-static inline struct RSCache_Model*
-RSCache_IO_Dat2ModelDecode(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    const struct RSCache* profile)
-{
-    assert(io);
-    assert(profile);
-    struct RSCache_Model* model = NULL;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
-    assert(item->kind == TORIRS_IOK_CACHE);
-    assert(item->u.cache.table_id == RSCACHE_DAT2_TABLE_MODELS);
-    assert(item->u.cache.flags == TORIRS_IO_CACHE_DAT2);
-
-    archive = item->data;
-    item->data = NULL;
-    item->data_size = 0;
-    ToriRS_IO_ClearItem(item);
-
-    /* Archive absent from this cache (e.g. a live server references an id our
-     * local dat2 does not carry): the disk layer logged the miss and left data
-     * NULL. Fail gracefully — callers already handle a NULL decode — rather than
-     * assert and abort the client. */
-    if( archive == NULL )
-        return NULL;
-
-    model = RSCache_ModelNewDecodeProfile(profile, (uint8_t*)archive->data, archive->data_size);
-    RSCache_Dat2DiskArchiveFree(archive);
-    return model;
-}
-
-static inline void
 RSCache_IO_Dat1ModelLoad(
     struct ToriRS_IOBatch* io,
     int slot_id,
@@ -99,7 +53,7 @@ RSCache_IO_Dat1ModelLoad(
         io, slot_id, 0, RSCACHE_DAT1_DISK_TABLE_MODELS, model_id, TORIRS_IO_CACHE_DAT1);
 }
 
-/* As RSCache_IO_Dat2ModelDecode, for a dat1 cache's profile. */
+/* The model, or NULL: the cache has none, or it does not decode. */
 static inline struct RSCache_Model*
 RSCache_IO_Dat1ModelDecode(
     struct ToriRS_IOBatch* io,
@@ -130,24 +84,6 @@ RSCache_IO_Dat1ModelDecode(
     model = RSCache_ModelNewDecodeProfile(profile, (uint8_t*)archive->data, archive->data_size);
     RSCache_Dat1DiskArchiveFree(archive);
     return model;
-}
-
-static inline void
-RSCache_IO_ModelLoad(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int model_id)
-{
-    RSCache_IO_Dat2ModelLoad(io, slot_id, model_id);
-}
-
-static inline struct RSCache_Model*
-RSCache_IO_ModelDecode(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    const struct RSCache* profile)
-{
-    return RSCache_IO_Dat2ModelDecode(io, slot_id, profile);
 }
 
 static inline void

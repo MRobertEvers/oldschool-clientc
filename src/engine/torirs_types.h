@@ -77,6 +77,8 @@ struct ToriRS_Bones
 struct ToriRS_Model
 {
     uint8_t flags;
+    /* It and everything it points to are one allocation, at its start. */
+    bool one_block;
     int vertex_count;
     int face_count;
     gc_vertexint_t* vertices_x;

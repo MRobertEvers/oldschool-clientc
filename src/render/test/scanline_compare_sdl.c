@@ -67,6 +67,7 @@
  *   TORIRS_SCANLINE_SCAN=N       how many model ids to sweep (default 4000).
  */
 
+#include "coop/bridge/coop_bridge.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
@@ -339,7 +340,7 @@ scan_candidates(struct Viewer* viewer)
          id++ )
     {
         if( !CacheProvider_ModelHas(viewer->provider, id) )
-            run_task(viewer, CreateTask_Dat1ModelLoad(viewer->provider, id));
+            run_task(viewer, CreateTask_ModelLoad(viewer->provider, id));
 
         struct ToriRS_Model* model = CacheProvider_ModelGet(viewer->provider, id);
         if( !model || model->face_count <= 0 )
@@ -391,7 +392,7 @@ load_model(
     int model_id)
 {
     if( !CacheProvider_ModelHas(viewer->provider, model_id) )
-        run_task(viewer, CreateTask_Dat1ModelLoad(viewer->provider, model_id));
+        run_task(viewer, CreateTask_ModelLoad(viewer->provider, model_id));
 
     struct ToriRS_Model* src = CacheProvider_ModelGet(viewer->provider, model_id);
     if( !src )
@@ -1440,6 +1441,7 @@ main(
     viewer.buildcache = dat1_buildcache_new();
     viewer.provider = dat1_buildcache_as_provider(viewer.buildcache);
     CacheProvider_SetAssetQueue(viewer.provider, viewer.runner.queue);
+    CacheProvider_SetCoop(viewer.provider, CoopBridge_New(viewer.runner.queue, viewer.runner.queue, NULL));
     /* Every load goes through an assets table, as the client's does. */
     AssetCache_RegisterLoaders(Assets_New(ToriRS_TaskQueue_Triggers(viewer.runner.queue)), viewer.provider);
 

@@ -28,6 +28,7 @@ SDK = ["ToriMem_", "CoopParcel_", "CoopLayout_"]
 # name: (files, modules it may use, other headers it may include)
 MODULES = {
     "parcel": (["coop_parcel"], [], [MEM]),
+    "flat": (["coop_flat"], ["parcel"], [MEM]),
     "idmap": (["coop_idmap"], [], [MEM]),
     "port": (["coop_port"], ["parcel"], [MEM]),
     "archive": (["coop_archive"], ["idmap", "port"], [MEM]),
@@ -44,10 +45,11 @@ MODULES = {
 BOUND = {
     "kinds": (
         ["kinds/coop_kinds", "kinds/coop_archive_bytes", "kinds/coop_sound_render", "kinds/coop_sample_decode",
-         "kinds/coop_worldmap_decode"],
+         "kinds/coop_worldmap_decode", "kinds/coop_model_decode"],
         ["sealed"],
-        [MEM, "engine/png_decode.h", "taskworker/taskworker_profile.h"],
-        SDK + ["Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
+        [MEM, "engine/png_decode.h", "engine/torirs_model_from_rscache.h", "engine/torirs_types.h",
+         "taskworker/taskworker_profile.h"],
+        SDK + ["CoopModelDecode_", "ToriRS_Model", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
                "g_rscache", "PngDecode_"],
     ),
     "carrier_platform": (

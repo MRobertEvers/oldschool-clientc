@@ -17,6 +17,7 @@
  *
  *   zone_geometry_test <directory holding cache.osrs242> [zone_x,zone_z ...]
  */
+#include "coop/bridge/coop_bridge.h"
 #include "asyncio.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
@@ -568,6 +569,8 @@ main(
     bc = dat2_buildcache_new();
     provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
+    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
+    CacheProvider_SetCoop(provider, coop);
     assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
     Dat2BuildCache_AttachAssets(bc, assets);
     AssetCache_RegisterLoaders(assets, provider);

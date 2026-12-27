@@ -30,6 +30,7 @@
  *
  *   make -C src test-wev-rebuild    (runs from src/, cache at ../cache.osrs239)
  */
+#include "coop/bridge/coop_bridge.h"
 #include "app.h"
 #include "app/app_continuation.h"
 #include "asyncio.h"
@@ -782,6 +783,8 @@ test_raft_deck_rebuild(char const* cache_dir)
      * loads on this one queue; the reference tables a map load awaits are
      * that table's too, attached as App_AssetsInit attaches them. */
     CacheProvider_SetAssetQueue(provider, queue);
+    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
+    CacheProvider_SetCoop(provider, coop);
     assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
     Dat2BuildCache_AttachAssets(bc, assets);
     AssetCache_RegisterLoaders(assets, provider);
@@ -1064,6 +1067,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     RSCache_Dat2DiskFree(disk);
     Assets_Close(assets);
     ToriRS_TaskQueue_Free(queue);
+    CoopBridge_Free(coop);
     ToriRS_IOBatch_Free(io);
     Assets_Free(assets);
     dat2_buildcache_free(bc);

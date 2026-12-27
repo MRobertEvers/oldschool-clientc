@@ -4,6 +4,7 @@
 #include "engine/dat2/dat2_buildcache.h"
 
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/task_model_load.h"
 #include "engine/dat2/task_dat2_sequence_load.h"
 
 #include "datatypes/dat2_proctexture.h"
@@ -326,7 +327,7 @@ dat2_invalidate_archive(
 
 static struct CacheProviderVTable dat2_vtable = {
     .InvalidateArchive = dat2_invalidate_archive,
-    .Task_ModelLoad = CreateTask_Dat2ModelLoad,
+    .Task_ModelLoad = CreateTask_SealedModelLoad,
     .Task_ComponentPackLoad = CreateTask_Dat2ComponentPackLoad,
     .Task_ClientScriptLoad = CreateTask_Dat2ClientScriptLoad,
     .ClientScriptDecode = Dat2_ClientScriptDecodeResident,
