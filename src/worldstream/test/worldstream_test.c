@@ -175,7 +175,7 @@ fill_zone(struct FakeZone* zone)
         zone->part[zone->parts++] = (struct WorldStreamPart){ part, part / 16 };
         bytes -= part;
     }
-    return roll < 5 ? 0 : 1 + zone->map % 150;
+    return roll < 5 || roll == 50 ? 0 : 1 + zone->map % 150;
 }
 
 /* Every maker is done. */
@@ -214,6 +214,7 @@ rig_leave(struct Rig* rig)
         if( rig->client.now >= 0 && rig->client.shown[i] )
         {
             struct FakeZone* zone = fake_zone(&rig->client, rig->client.shown[i]);
+            fake_drawn_by_gpu(&rig->client, zone->id, false);
             zone->shown = false;
             zone->shown_until = rig->client.frame;
             rig->client.shown[i] = 0;

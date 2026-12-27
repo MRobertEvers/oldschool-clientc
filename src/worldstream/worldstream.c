@@ -147,6 +147,11 @@ struct WorldStream
     /* The wanted window's, till it is the window. */
     int next_carried;
     int next_made;
+    /* Bytes of the zones shown, of those shown before the last commit until the
+     * window is whole, and of those that go. */
+    uint64_t drawn;
+    uint64_t drawn_before;
+    uint64_t going;
     struct WorldStreamShow* shows;
     uint64_t* keys;
 };
@@ -444,6 +449,8 @@ zone_free(
     struct Zone* zone = &ws->zone[slot];
     assert(zone->refs == 0);
     assert(!zone->again);
+    if( zone->state == ZONE_GOING )
+        ws->going -= zone->bytes;
     zone->parts = NULL;
     zone_enter(ws, slot, ZONE_FREE);
     zone->next_free = (int16_t)ws->zone_free;
@@ -494,7 +501,10 @@ zone_goes(
     else if( zone_is_nothing(zone) )
         zone_free(ws, slot);
     else
+    {
         zone_enter(ws, slot, ZONE_GOING);
+        ws->going += zone->bytes;
+    }
 }
 
 static void
@@ -521,6 +531,7 @@ zone_unshown(
     int slot)
 {
     ws->zone[slot].free_from = ws->frame + ws->limits.free_after_frames + 1u;
+    ws->drawn -= ws->zone[slot].bytes;
     zone_unref(ws, slot);
 }
 
@@ -767,8 +778,8 @@ WorldStream_ZoneMade(
     for( int i = 0; i < part_count; i++ )
     {
         assert(parts[i].bytes > 0);
-        assert(parts[i].bytes <= WORLD_STREAM_PART_BYTES);
-        assert(parts[i].vertices <= WORLD_STREAM_PART_VERTICES);
+        assert(parts[i].bytes <= WORLD_STREAM_PART_BYTES || !ws->limits.sends);
+        assert(parts[i].vertices <= WORLD_STREAM_PART_VERTICES || !ws->limits.sends);
         bytes += parts[i].bytes;
     }
     assert(bytes <= UINT32_MAX);
@@ -793,8 +804,8 @@ WorldStream_ZoneMade(
     ws->stats.held_bytes += bytes;
     if( ws->stats.held_bytes > ws->stats.held_bytes_max )
         ws->stats.held_bytes_max = ws->stats.held_bytes;
-    if( zone_is_nothing(zone) )
-        zone_moves_on(ws, slot);
+    /* Nothing to read, or nothing at all. */
+    zone_moves_on(ws, slot);
 }
 
 void
@@ -908,6 +919,8 @@ WorldStream_GpuLost(struct WorldStream* ws)
     assert(ws);
     assert(ws->limits.sends);
     ws->sending = -1;
+    if( ws->drawn > ws->drawn_before )
+        ws->drawn_before = ws->drawn;
     for( int i = 0; ws->now.region >= 0 && i < places(&ws->now); i++ )
     {
         int const shown = ws->now.shown[i];
@@ -923,6 +936,7 @@ WorldStream_GpuLost(struct WorldStream* ws)
         ws->zone[shown].free_from = 0;
         ws->stats.shown--;
         ws->stats.held_bytes += ws->zone[shown].bytes;
+        ws->drawn -= ws->zone[shown].bytes;
         now_coming(ws, i, shown);
     }
     if( ws->stats.held_bytes > ws->stats.held_bytes_max )
@@ -1059,6 +1073,14 @@ give_cancel(
     return false;
 }
 
+/* The picture before the commit is over, if this one has all it will have. */
+static void
+picture_is_whole(struct WorldStream* ws)
+{
+    if( ws->coming == 0 )
+        ws->drawn_before = 0;
+}
+
 /* The next window becomes the window. */
 static void
 commit(struct WorldStream* ws)
@@ -1074,6 +1096,8 @@ commit(struct WorldStream* ws)
                                            .made = ws->next_made,
                                            .held_bytes = held,
                                            .held_bytes_max = held };
+    if( ws->drawn > ws->drawn_before )
+        ws->drawn_before = ws->drawn;
     for( int i = 0; i < next_places; i++ )
         next_shown[i] = -1;
     /* Each old version goes, or stays where the place is in both. */
@@ -1122,6 +1146,7 @@ commit(struct WorldStream* ws)
             ws->stats.seams += lacks(&ws->zone[shown], &ws->now.window);
         }
     }
+    picture_is_whole(ws);
     ws->show_check = true;
 }
 
@@ -1186,14 +1211,35 @@ zone_guess(struct WorldStream const* ws)
     return ws->seen > 0 ? ws->seen_bytes / ws->seen : ws->limits.zone_bytes_guess;
 }
 
+/* One zone more, and all there are take no more than MEMORY says. */
+static bool
+room_beside_the_old(struct WorldStream const* ws)
+{
+    uint64_t const picture = ws->drawn > ws->drawn_before ? ws->drawn : ws->drawn_before;
+    uint64_t const zones = ws->drawn + ws->stats.held_bytes + ws->going +
+                           zone_guess(ws) * (uint64_t)(ws->in_state[ZONE_MAKING] + 1);
+    return zones <= picture + ws->limits.ahead_bytes;
+}
+
+/* What no picture shows is in the way of the next zone. */
+static bool
+the_old_is_in_the_way(struct WorldStream const* ws)
+{
+    return ws->in_state[ZONE_GOING] > 0 && ws->in_state[ZONE_WANTED] > 0 &&
+           !room_beside_the_old(ws);
+}
+
 /* Is there room for one more zone that is not shown? Those that are up do not
  * count: they are shown with the next picture, or wait for a seam, which only
- * the zones still to come can meet. */
+ * the zones still to come can meet. So once nothing is left to free, these may
+ * take it over what MEMORY says. */
 static bool
 room_ahead(struct WorldStream const* ws)
 {
     uint64_t ahead;
 
+    if( ws->in_state[ZONE_GOING] > 0 && !room_beside_the_old(ws) )
+        return false;
     if( ws->in_state[ZONE_MAKING] + ws->in_state[ZONE_LANDING] + ws->in_state[ZONE_SENDING] == 0 )
         return true;
     ahead = zone_guess(ws) * (uint64_t)(ws->in_state[ZONE_MAKING] + 1);
@@ -1430,12 +1476,14 @@ give_show(
         now_coming(ws, place, -1);
         ws->now.shown[place] = (int16_t)slot;
         held_less(ws, &ws->zone[slot]);
+        ws->drawn += ws->zone[slot].bytes;
         /* Not zero: it has been shown. */
         ws->zone[slot].free_from = UINT32_MAX;
         if( before >= 0 )
             zone_unshown(ws, before);
     }
     ws->stats.shown += n;
+    picture_is_whole(ws);
     out->shows = ws->shows;
     out->show_count = n;
     return true;
@@ -1531,10 +1579,16 @@ WorldStream_Next(
         make_again(ws);
     /* What the picture waits for; what a maker is still busy with for nothing;
      * the world the game stands in; its zones: makers kept busy, then what they
-     * made; and last what is left behind. */
-    return give_show(ws, ledger, out) || give_cancel(ws, ledger, out) ||
-           give_region(ws, ledger, out) || give_make(ws, ledger, out) ||
-           give_work(ws, ledger, out) || give_free(ws, ledger, out);
+     * made; and last what is left behind -- but where that is in the way, before
+     * any zone but those the player stands among. */
+    if( give_show(ws, ledger, out) || give_cancel(ws, ledger, out) ||
+        give_region(ws, ledger, out) )
+        return true;
+    if( the_old_is_in_the_way(ws) &&
+        ((!WorldStream_Near(ws) && give_work(ws, ledger, out)) || give_free(ws, ledger, out)) )
+        return true;
+    return give_make(ws, ledger, out) || give_work(ws, ledger, out) ||
+           give_free(ws, ledger, out);
 }
 
 /* ---- answers --------------------------------------------------------------- */

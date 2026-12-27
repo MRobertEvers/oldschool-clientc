@@ -60,8 +60,17 @@
  * Zones are begun as soon as the region is made, and landed once it is
  * committed.
  *
- * MEMORY. What is made or being made and not shown yet is bounded by its bytes
- * (WorldStreamLimits::ahead_bytes), besides the zones that wait for a seam.
+ * MEMORY, of what the game has of a zone: its elements and models, counted by
+ * the bytes of its parts. Never two worlds: all the zones there are -- shown,
+ * made, being made, and shown no more but not freed -- take no more than one
+ * picture did (this window's, or the one before until this is whole) and
+ * WorldStreamLimits::ahead_bytes. So after a commit what no picture shows is
+ * freed before more is made, but for what fits and the zones round the player.
+ * A zone being made counts as the last ones came to on the average: what comes
+ * may be more. The zones that wait for a seam may go over it, once nothing is
+ * left to free.
+ *     GPU memory is the renderer's. It is told which window is live and keeps
+ * what it holds until it needs the room: FREE says nothing of a buffer.
  *
  * Uses src/ledger and the C library. No clock, no allocation, no statics: the
  * state is one block of the caller's (WorldStream_Bytes). One thread.
@@ -139,7 +148,8 @@ enum WorldStreamCommandType
      * records that begin there. Only with WorldStreamLimits::bakes; one part at
      * a time, to its SEND, so one scratch is enough. */
     WORLD_STREAM_BAKE,
-    /* A GPU buffer of `gpu_bytes` for part `part`, new or a spare one. */
+    /* A GPU buffer of `gpu_bytes` for part `part`: a new one, a spare one, or
+     * one of a zone that is live no more, as the renderer likes. */
     WORLD_STREAM_BUFFER,
     /* Part `part` written into it, whole, once. PartUp says when it is there
      * (it may say so before the next call). */
@@ -148,8 +158,9 @@ enum WorldStreamCommandType
      * and what stood in its place not. Constant work a zone: a zone's frees
      * come as FREE. */
     WORLD_STREAM_SHOW,
-    /* Units [from, from + amount) of `total` of a zone no picture uses, its
-     * buffers with the last (`last`): after that its id is dead. */
+    /* Units [from, from + amount) of `total` of what the game has of a zone no
+     * picture shows. With the last (`last`) its id is dead; the renderer may
+     * hold its buffers on. */
     WORLD_STREAM_FREE,
 
     WORLD_STREAM_COMMAND_COUNT
@@ -207,15 +218,16 @@ struct WorldStreamLimits
 {
     /* Zones along the edge of the largest window there will be. */
     int side_max;
-    /* Bytes made or being made and not shown yet: the GPU parts' bytes. One
-     * zone is always allowed. This alone bounds how many are made at once, as
+    /* Bytes made or being made and not shown yet, and how far all the zones
+     * there are may be over one picture (MEMORY). One zone is always allowed.
+     * This alone bounds how many are made at once, as
      * the ledger alone bounds how much is done: the caller has a job for each
      * zone of a window. */
     uint64_t ahead_bytes;
     /* What a zone being made is counted as, until some have come. */
     uint32_t zone_bytes_guess;
-    /* Frames after the last picture that used a zone before it is freed: the
-     * frames a GPU may be behind. */
+    /* Frames after the last picture that showed a zone before the game's part of
+     * it is freed: 0, unless a picture reads it after it is out. */
     uint32_t free_after_frames;
     /* The renderer has its own copy of the zones (a GPU). Without it a landed
      * zone is up. */
@@ -294,7 +306,8 @@ WorldStream_Held(
     uint32_t packets);
 
 /* `units` to read; `parts` stay where they are until the zone is freed (they
- * are sent again after a GPU loss). A zone of nothing has 0 and 0. */
+ * are sent again after a GPU loss). A zone of nothing has 0 and 0. Without a GPU
+ * (`sends` false) one part of any size says what the zone takes in memory. */
 void
 WorldStream_ZoneMade(
     struct WorldStream* ws,

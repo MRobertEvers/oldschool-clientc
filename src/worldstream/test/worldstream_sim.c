@@ -6,8 +6,9 @@
  * else.
  *
  *   worldstream_sim gate [seeds]     exits 1 if a refresh is missed that would not
- *                                    have been, or more than a frame in 20,000
- *                                    is over (not 8x above 60 Hz: hopeless()).
+ *                                    have been, more than a frame in 20,000 is
+ *                                    over (not 8x above 60 Hz: hopeless()), or
+ *                                    GPU or game are OVER_MB over one picture.
  *                                    With 150 seeds: no refresh, and 28 of 2.2
  *                                    million, by 2.1 ms at the most: a unit that
  *                                    took more than eight times what was learned
@@ -74,6 +75,7 @@ struct Setup
     bool full;
     double maker_step_us;
     bool bakes;
+    bool soft; /* no GPU: a landed zone is up */
     double gpu_share;
 };
 
@@ -91,7 +93,16 @@ struct Totals
     double whole[RUNS_MAX];
     double parts;
     double held_mb;
+    /* MB, a run's most, on the average: of one picture, on the GPU, and of what
+     * the game has of zones; and the furthest any run went over a picture. */
+    double picture_mb;
     double gpu_mb;
+    double game_mb;
+    double gpu_over;
+    double game_over;
+    /* Buffers made, and free ones taken. */
+    double made;
+    double reused;
     long over_by[WORLD_STREAM_COMMAND_COUNT + 2];
     long commands;
 };
@@ -320,7 +331,8 @@ perform(
         us = 2 + 0.009 * n;
         break;
     case WORLD_STREAM_BUFFER:
-        us = 40;
+        /* A free one costs its bookkeeping. */
+        us = 0;
         break;
     case WORLD_STREAM_SEND:
         us = 20 + 0.46 * cmd->gpu_bytes / 1024;
@@ -334,8 +346,16 @@ perform(
     default:
         break;
     }
-    work(sim, us);
-    fake_perform(&sim->client, cmd);
+    if( cmd->type == WORLD_STREAM_BUFFER )
+    {
+        fake_perform(&sim->client, cmd);
+        work(sim, sim->client.buffer_reused ? 5 : 40);
+    }
+    else
+    {
+        work(sim, us);
+        fake_perform(&sim->client, cmd);
+    }
     if( cmd->type == WORLD_STREAM_MAKE_REGION || cmd->type == WORLD_STREAM_MAKE )
         job_add(sim, cmd);
     if( cmd->type == WORLD_STREAM_CANCEL_REGION || cmd->type == WORLD_STREAM_CANCEL )
@@ -385,6 +405,8 @@ want(
     struct WorldStreamWindow const window = { x, z, 13 };
     fake_want(&sim->client, window, 0);
     WorldStream_PlayerAt(sim->client.ws, x + 6, z + 6);
+    sim->client.gpu.player_x = x + 6;
+    sim->client.gpu.player_z = z + 6;
 }
 
 /* Refreshes that showed no new picture, for pictures done at these times. */
@@ -420,9 +442,9 @@ run(
         .side_max = 13,
         .ahead_bytes = setup.ahead_bytes,
         .zone_bytes_guess = 400000,
-        .free_after_frames = 3,
-        .sends = true,
-        .bakes = setup.bakes,
+        .free_after_frames = 0,
+        .sends = !setup.soft,
+        .bakes = setup.bakes && !setup.soft,
     };
     struct Display with = { 0, 0 };
     struct Display without = { 0, 0 };
@@ -478,6 +500,12 @@ run(
     bare_us = sim->now_us;
     with.last = without.last = (long)(sim->now_us / period + 0.5);
     memset(c->commands, 0, sizeof(c->commands));
+    c->zone_bytes_max = c->zone_bytes;
+    c->picture_max = fake_drawn(c);
+    c->gpu.bytes_max = c->gpu.bytes;
+    c->gpu.picture_max = gpu_drawn(&c->gpu);
+    c->gpu.made = 0;
+    c->gpu.reused = 0;
 
     sim->begun_us = sim->now_us;
     c->held = setup.held_packets >= 0 ? (uint32_t)setup.held_packets
@@ -574,8 +602,17 @@ run(
     t->missed += with.missed - without.missed;
     t->parts += c->commands[WORLD_STREAM_SEND];
     t->held_mb += (double)WorldStream_Stats(c->ws).held_bytes_max / 1e6;
-    if( (double)c->buffer_bytes_max / 1e6 > t->gpu_mb )
-        t->gpu_mb = (double)c->buffer_bytes_max / 1e6;
+    if( fake_drawn(c) > c->picture_max )
+        c->picture_max = fake_drawn(c);
+    if( gpu_drawn(&c->gpu) > c->gpu.picture_max )
+        c->gpu.picture_max = gpu_drawn(&c->gpu);
+    t->picture_mb += (double)c->picture_max / 1e6;
+    t->gpu_mb += (double)c->gpu.bytes_max / 1e6;
+    t->game_mb += (double)c->zone_bytes_max / 1e6;
+    t->gpu_over = fmax(t->gpu_over, ((double)c->gpu.bytes_max - (double)c->gpu.picture_max) / 1e6);
+    t->game_over = fmax(t->game_over, ((double)c->zone_bytes_max - (double)c->picture_max) / 1e6);
+    t->made += c->gpu.made;
+    t->reused += c->gpu.reused;
     if( c->failures )
     {
         printf("a rule was broken: seed %llu\n", (unsigned long long)seed);
@@ -651,11 +688,14 @@ static void
 print(struct Totals* t)
 {
     printf("over %4ld of %7ld  missed %+5ld  late alone %6ld  ms: walkable %4.0f (%4.0f)  near %4.0f "
-           "(%4.0f)  whole %5.0f (%5.0f)  parts %4.0f  held %3.0f MB  GPU %3.0f MB",
+           "(%4.0f)  whole %5.0f (%5.0f)  parts %4.0f  picture %3.0f MB  GPU %3.0f "
+           "(%+3.0f)  game %3.0f (%+3.0f)  buffers %3.0f made %3.0f reused",
         t->over, t->frames, t->missed, t->late_own, quantile(t->walkable, t->runs, 0.5),
         quantile(t->walkable, t->runs, 0.95), quantile(t->near, t->runs, 0.5),
         quantile(t->near, t->runs, 0.95), quantile(t->whole, t->runs, 0.5),
-        quantile(t->whole, t->runs, 0.95), t->parts / t->runs, t->held_mb / t->runs, t->gpu_mb);
+        quantile(t->whole, t->runs, 0.95), t->parts / t->runs, t->picture_mb / t->runs,
+        t->gpu_mb / t->runs, t->gpu_over, t->game_mb / t->runs, t->game_over, t->made / t->runs,
+        t->reused / t->runs);
     for( int k = 0; k < WORLD_STREAM_COMMAND_COUNT + 2; k++ )
         if( t->over_by[k] )
             printf("  %s:%ld", unit_name(k), t->over_by[k]);
@@ -677,8 +717,14 @@ hopeless(
     return slow > 4 && hz > 60;
 }
 
+/* What there may be at most beside one picture: 8 MB ahead, what three frames
+ * in flight hold (up to 11 was seen), and zones larger than those before them
+ * let expect, or that wait for a seam (up to 10). Two windows would be 72. */
+#define OVER_MB 24.0
+
 static long g_frames;
 static long g_missed;
+static double g_over_mb;
 
 static long
 scenarios(
@@ -695,6 +741,7 @@ scenarios(
                     if( !say && hopeless(g_hz[h], g_slow[m]) )
                         continue;
                     t = runs(setup_of(g_hz[h], g_slow[m], w, s), seeds);
+                    g_over_mb = fmax(g_over_mb, fmax(t->gpu_over, t->game_over));
                     if( !hopeless(g_hz[h], g_slow[m]) )
                     {
                         over += t->over;
@@ -742,6 +789,25 @@ ahead(int seeds)
                 print(runs(s, seeds));
             }
         }
+}
+
+/* Never two worlds: the most a rebuild has, on the GPU and in the game, with a
+ * renderer that lets go of what is live no more only when it needs the room
+ * (fake_gpu.h), and without a GPU. */
+static void
+memory(int seeds)
+{
+    enum Scenario const which[] = { TELEPORT, WALK_8, WALK_32, CHASED, DENSE, LOST };
+    printf("\nMEMORY (worker, 60 Hz): the most, and the furthest over one picture\n");
+    for( int soft = 0; soft < 2; soft++ )
+        for( int m = 0; m < 3; m++ )
+            for( int k = 0; k < (soft ? 5 : 6); k++ )
+            {
+                struct Setup s = setup_of(60, g_slow[m], true, which[k]);
+                s.soft = soft;
+                printf("%-4s %1.0fx %-8s ", soft ? "soft" : "GPU", g_slow[m], g_scenario[which[k]]);
+                print(runs(s, seeds));
+            }
 }
 
 static void
@@ -824,6 +890,8 @@ main(
         parts(seeds);
     if( all || strcmp(what, "ahead") == 0 )
         ahead(seeds);
+    if( all || strcmp(what, "memory") == 0 )
+        memory(seeds);
     if( all || strcmp(what, "packets") == 0 )
         packets(seeds);
     if( all || strcmp(what, "starved") == 0 )
@@ -833,7 +901,9 @@ main(
     if( all || strcmp(what, "makers") == 0 )
         makers(seeds);
     if( g_frames )
-        printf("worldstream_sim %s: %d seeds, %ld of %ld frames over the period, %ld refreshes missed\n",
-            what, seeds, over, g_frames, g_missed);
-    return strcmp(what, "gate") == 0 && (g_missed > 0 || over * 20000 > g_frames);
+        printf("worldstream_sim %s: %d seeds, %ld of %ld frames over the period, %ld refreshes missed, %.0f MB "
+               "over one picture\n",
+            what, seeds, over, g_frames, g_missed, g_over_mb);
+    return strcmp(what, "gate") == 0 &&
+           (g_missed > 0 || over * 20000 > g_frames || g_over_mb > OVER_MB);
 }
