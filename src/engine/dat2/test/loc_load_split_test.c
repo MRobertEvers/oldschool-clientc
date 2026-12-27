@@ -23,6 +23,7 @@
  */
 #include "asyncio.h"
 #include "cache/rscache_io.h"
+#include "coop/bridge/coop_bridge.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_cache.h"
@@ -88,6 +89,7 @@ struct Lane
     struct RSCache_Dat2Disk* disk;
     struct PlatformX_IO* px;
     struct Dat2BuildCache* bc;
+    struct CoopBridge* coop;
     struct CacheProvider* provider;
     struct TaskRunner background;
 };
@@ -125,6 +127,8 @@ lane_open(
     lane->bc = dat2_buildcache_new();
     lane->provider = dat2_buildcache_as_provider(lane->bc);
     CacheProvider_SetProfile(lane->provider, &lane->profile);
+    lane->coop = CoopBridge_New(lane->background.queue, lane->background.queue, NULL);
+    CacheProvider_SetCoop(lane->provider, lane->coop);
     return 1;
 }
 
@@ -133,6 +137,7 @@ lane_close(struct Lane* lane)
 {
     dat2_buildcache_free(lane->bc);
     ToriRS_TaskQueue_Free(lane->background.queue);
+    CoopBridge_Free(lane->coop);
     ToriRS_IOBatch_Free(lane->background.io);
     PlatformX_IO_Free(lane->px);
     RSCache_Dat2DiskFree(lane->disk);

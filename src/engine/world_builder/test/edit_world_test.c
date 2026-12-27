@@ -51,6 +51,7 @@
 #include "editor/editor_ui.h"
 #include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanel_ops.h"
+#include "coop/bridge/coop_bridge.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
@@ -2979,6 +2980,7 @@ main(
     h.bc = dat2_buildcache_new();
     h.provider = dat2_buildcache_as_provider(h.bc);
     CacheProvider_SetAssetQueue(h.provider, h.queue);
+    CacheProvider_SetCoop(h.provider, CoopBridge_New(h.queue, h.queue, NULL));
     /* Every load goes through the assets table since 517a5a5a9 (Task_WorldLoad
      * awaits each square's terrain and scenery there): attach one, as the
      * client does (App_AssetsInit). Without it the world load read a NULL

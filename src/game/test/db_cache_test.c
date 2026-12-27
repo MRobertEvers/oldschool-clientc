@@ -14,11 +14,13 @@
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_host.h"
 #include "cs2vm2/cs2vm2_script.h"
+#include "coop/bridge/coop_bridge.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "game/rs_cs2_host.h"
 #include "inv/inv_manager.h"
 #include "platform/platform_x_io.h"
+#include "task_runner.h"
 #include "ui/uitree.h"
 
 #include <rscache.h>
@@ -51,10 +53,13 @@ run_task(
     struct PlatformX_IO* px,
     struct ToriRS_Task* task)
 {
+    struct TaskRunner runner = { .queue = queue, .io = io, .px = px, .parallel = 1 };
+
     assert(task);
     ToriRS_TaskQueue_Add(queue, task);
-    while( ToriRS_TaskQueue_Run(queue, io) == TORIRS_ASYNCIO_STAT_YIELD )
-        PlatformX_IO_Process(px, io);
+    while( TaskRunner_Step(&runner) != TASK_RUNNER_IDLE )
+    {
+    }
 }
 
 /* pack a dbcolumn operand the same way exec_db unpacks it */
@@ -131,6 +136,8 @@ main(void)
      * Without this the first load task (the table index) aborts before the
      * first CHECK, which is how this test had been failing. */
     CacheProvider_SetProfile(provider, &profile);
+    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
+    CacheProvider_SetCoop(provider, coop);
     /* The CS2 config store the DB_* ops read (CacheProvider_CfgStore), built
      * from this cache's config containers as the boot builds it
      * (app_boot.c), and owned by the provider from here. */
@@ -398,6 +405,7 @@ main(void)
     RSCache_Dat2DiskFree(disk);
     dat2_buildcache_free(bc);
     ToriRS_TaskQueue_Free(queue);
+    CoopBridge_Free(coop);
     ToriRS_IOBatch_Free(io);
 
     if( g_fail )
