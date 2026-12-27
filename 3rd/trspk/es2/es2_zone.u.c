@@ -133,9 +133,9 @@ es2_bake_zone_record(
     renderer->zone_record_bake(renderer, zone, record, vbo, triangles, vertex_base);
 }
 
-/* A zone's scratch into its buffer, whole, from offset 0: vertex i at byte
- * i * 16, a glBufferSubData a scratch page (es2_buffer_sub_vbo), all in this
- * one call. The scratch kept every record inside one ES2_VBO_PAGE page, so
+/* A piece of a zone's scratch into its buffer: vertex i at byte i * 16, a
+ * glBufferSubData a scratch page (es2_buffer_sub_vbo). The error check is the
+ * last piece's: in a browser it waits for the GPU process. The scratch kept every record inside one ES2_VBO_PAGE page, so
  * the buffer's pages are what a draw addresses with U16 indices. Nothing
  * without a context: the module asks again on a later frame. */
 static bool
@@ -143,15 +143,16 @@ es2_bake_zone_upload(
     void* ctx,
     uint32_t buffer,
     const struct TRSPK_VBO* vbo,
-    uint32_t vertices)
+    uint32_t first,
+    uint32_t end)
 {
     struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
     if( !renderer->gl_context )
         return false;
     assert(vbo->stride == sizeof(struct TRSPK_VertexGLES2V16));
     es2_bind_array_buffer(renderer, (GLuint)buffer);
-    es2_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, 0u, 0u, vertices);
-    return es2_check_error("zone upload");
+    es2_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, 0u, first, end);
+    return end < vbo->vertex_count || es2_check_error("zone upload");
 }
 
 static void
@@ -299,5 +300,5 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
      * zone-local in the 16-byte vertex, addressed a 64K page at a time, the
      * window presented the only swap. */
     caps.zone_format = TRSPK_VERTEX_FORMAT_GLES2_V16;
-    trspk_bake_init(&renderer->bake, &renderer->prep, &backend, caps);
+    trspk_bake_init(&renderer->bake, &backend, caps);
 }

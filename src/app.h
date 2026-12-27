@@ -737,8 +737,8 @@ struct App
         /* App_FrameOpen was called for the App_RunOnce to come: the host
          * gives the sliced work the rest of the frame itself. */
         int frame_open;
-        /* The frame's first App_RunSliced has not run. */
-        int rest_once;
+        /* The frame's packets swapped a rebuilt world in. */
+        int commit_frame;
     } slice;
     /** Where a task opens a worker conversation (taskworker/taskworker.h):
      *  named on the three runners' batches, pumped every App_PumpAsync. A
@@ -3352,6 +3352,10 @@ App_FrameOpen(
 
 void
 App_RunSliced(struct App* app);
+
+/** Has App_RunSliced anything to do? */
+bool
+App_SlicedWaits(struct App const* app);
 
 /** Drain WorldEventKind_EntityRemoved into ToriDraw_SceneElementRemove.
  *  Required before a scene rebuild begins (ResetSceneAlloc asserts the queue

@@ -2190,7 +2190,7 @@ es2_upload_geometry(struct TRSPK_Renderer_ES2* renderer)
     for( group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
         if( !es2_upload_group(renderer, &renderer->groups[group]) )
             return false;
-    /* The zones go up after the frame (trspk_bake_frame), never here. */
+    /* The zones go up after the frame (trspk_bake_step), never here. */
     return true;
 }
 
@@ -2480,9 +2480,6 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
     for( texture = 0; texture < TORIDRAW_TEXTURE_ID_CAPACITY; texture++ )
         renderer->tex_slot_of_id[texture] = -1;
     trspk_pose_table_init(&renderer->poses);
-    trspk_prep_budget_init(&renderer->prep,
-        torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
-        TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     {
         char const* low_memory = torirs_env_low_memory();
         /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
@@ -3133,13 +3130,6 @@ TRSPK_Renderer_ES2_SetClientScaling(
     assert(renderer);
     assert(settings);
     renderer->client_scale = *settings;
-}
-
-void
-TRSPK_Renderer_ES2_SetFrameElapsed(struct TRSPK_Renderer_ES2* renderer, uint64_t elapsed_us)
-{
-    assert(renderer);
-    renderer->prep.frame_elapsed_us = elapsed_us;
 }
 
 void

@@ -7,90 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* The host's frame (trspk_bake_host_frame_begin/_end): whether it is frame
- * locked, the scheduler that baked last, and whether it has stepped in this
- * host frame. One renderer draws at a time. */
-static bool g_trspk_bake_frame_locked;
+/* The scheduler of the renderer that drew last (trspk_bake_drawn), for the
+ * host's step. One renderer draws at a time. */
 static struct TRSPK_Bake* g_trspk_bake_active;
-static bool g_trspk_bake_stepped;
-
-/* The frame's budget: a deadline on the back end's clock, or -- frame locked
- * -- a count of vertices, so that nothing the scheduler decides reads a clock
- * and two runs bake, upload and draw the same records on the same frames.
- * Either way it is spent a RECORD at a time (THE CHUNKED BAKE). */
-struct trspk_bake_budget
-{
-    bool locked;
-    /* Frame locked: the vertices a frame takes. */
-    uint64_t limit;
-    /* Unlocked: the deadline, the last read of the clock, and the vertices
-     * baked since it (the time between reads is the rate's estimate). */
-    uint64_t deadline_us;
-    uint64_t clock_us;
-    uint64_t since_clock;
-    /* Vertices charged this frame: every record's count, hidden or not (a
-     * zone's whole count, as it was charged when it was baked whole). */
-    uint64_t charged;
-};
-
-/* Unlocked: now, as read every TRSPK_BAKE_CLOCK_VERTICES and estimated from
- * the measured rate between. */
-static uint64_t
-trspk_bake_budget_now(
-    struct TRSPK_Bake const* bake,
-    struct trspk_bake_budget* budget)
-{
-    if( budget->since_clock >= TRSPK_BAKE_CLOCK_VERTICES )
-    {
-        budget->clock_us = bake->backend.now_us(bake->backend.ctx);
-        budget->since_clock = 0u;
-    }
-    return budget->clock_us + bake->zones->us_per_kvertex * budget->since_clock / 1024u;
-}
-
-/* Whether a zone may START now. Frame locked: while any of the count is
- * left. Unlocked: the frame's first work always (on a frame with any budget
- * at all), then while the deadline is not reached. */
-static bool
-trspk_bake_may_start(
-    struct TRSPK_Bake const* bake,
-    struct trspk_bake_budget* budget)
-{
-    if( budget->locked )
-        return budget->charged < budget->limit;
-    if( budget->charged == 0u )
-        return true;
-    return trspk_bake_budget_now(bake, budget) < budget->deadline_us;
-}
-
-/* Whether a record of `vertices` of the zone under way may be baked now.
- * Frame locked: while the count and TRSPK_BAKE_LOCKED_OVERRUN_VERTICES past
- * it are not spent (the last record a frame takes runs over). Unlocked: the
- * frame's first record always -- the largest record (a page) is the most a
- * frame can be made to bake -- then only when its estimated time fits before
- * the deadline: an overrun there is real frame time. */
-static bool
-trspk_bake_may_record(
-    struct TRSPK_Bake const* bake,
-    struct trspk_bake_budget* budget,
-    uint32_t vertices)
-{
-    if( budget->locked )
-        return budget->charged < budget->limit + TRSPK_BAKE_LOCKED_OVERRUN_VERTICES;
-    if( budget->charged == 0u )
-        return true;
-    return trspk_bake_budget_now(bake, budget) + bake->zones->us_per_kvertex * vertices / 1024u <=
-           budget->deadline_us;
-}
-
-static void
-trspk_bake_charge(
-    struct trspk_bake_budget* budget,
-    uint32_t vertices)
-{
-    budget->charged += vertices;
-    budget->since_clock += vertices;
-}
 
 static struct ToriDraw_Scene*
 trspk_bake_scene(struct TRSPK_Bake const* bake)
@@ -259,7 +178,7 @@ trspk_bake_zones_lost(
      * rest (what the lane noted of its records is noted again as they are
      * baked again, as for every zone here). */
     if( table->baking != TRSPK_ZONE_CAP )
-        trspk_zone_bake_forget(table, table->baking);
+        trspk_zone_bake_forget(bake, table->baking);
     for( uint32_t i = 0u; i < table->free_count; i++ )
         if( delete_buffers )
             bake->backend.buffer_delete(bake->backend.ctx, table->free_buffers[i].buffer);
@@ -360,12 +279,10 @@ trspk_bake_pool_step(struct TRSPK_Bake* bake)
 void
 trspk_bake_init(
     struct TRSPK_Bake* bake,
-    struct TRSPK_PrepBudget* prep,
     const struct TRSPK_BakeBackend* backend,
     struct TRSPK_BakeCaps caps)
 {
     assert(bake);
-    assert(prep);
     assert(backend);
     assert(backend->now_us);
     assert(backend->scene);
@@ -377,7 +294,6 @@ trspk_bake_init(
     assert(backend->zone_upload);
     assert(caps.vertex_bytes > 0u);
     memset(bake, 0, sizeof(*bake));
-    bake->prep = prep;
     bake->backend = *backend;
     bake->caps = caps;
     bake->zones = trspk_zone_table_new(caps.zone_format);
@@ -558,7 +474,8 @@ trspk_bake_stage_capped(struct TRSPK_Bake const* bake)
         struct TRSPK_Zone const* zone = &table->zones[z];
         if( !zone->pending || zone->presented || zone->state != TRSPK_ZONE_QUEUED )
             continue;
-        if( trspk_bake_zone_prebake_fits(bake, zone) )
+        /* The one under way has its room: it may have its buffer already. */
+        if( z == table->baking || trspk_bake_zone_prebake_fits(bake, zone) )
             return false;
         any = true;
     }
@@ -601,11 +518,18 @@ trspk_bake_zone_start(
     trspk_vbo_reset(table->scratch);
 }
 
+/* What a step of the zone under way came to. */
+enum trspk_bake_result
+{
+    TRSPK_BAKE_DONE,
+    TRSPK_BAKE_NOT_NOW, /* the ledger's no: the next frame goes on from here */
+    TRSPK_BAKE_REFUSED, /* the GPU's */
+};
+
 /* The next record of the zone under way, into the scratch after the ones
  * before it (a record never crossing a page of the scratch); a hidden record
- * is not baked (its model may have gone with the change that hid it). The
- * vertices it is charged. */
-static uint32_t
+ * is not baked (its model may have gone with the change that hid it). */
+static void
 trspk_bake_zone_record(struct TRSPK_Bake* bake)
 {
     struct TRSPK_ZoneTable* table = bake->zones;
@@ -619,53 +543,82 @@ trspk_bake_zone_record(struct TRSPK_Bake* bake)
     if( record->hidden )
     {
         record->vertex_base = UINT32_MAX;
-        return record->vertex_count;
+        return;
     }
     base = trspk_vbo_place(vbo, vbo->vertex_count, record->vertex_count);
     trspk_triangles_ensure(&table->scratch_triangles, (base + record->vertex_count) / 3u + 1u);
     record->vertex_base = base;
     TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_BAKE, 1u, 0u,
         bake->backend.zone_bake(bake->backend.ctx, z, r, vbo, &table->scratch_triangles, base));
-    return record->vertex_count;
 }
 
-/* The zone under way, every record baked: the scratch sent, with one upload,
- * into a buffer of its own, and the zone drawable. False: the GPU refused a
- * buffer or the upload -- the zone stays under way, baked, and its upload is
- * asked again on a later frame. */
-static bool
-trspk_bake_zone_finish(struct TRSPK_Bake* bake)
+/* A buffer for the zone under way, every record of it baked. Making one is
+ * asked for; taking a free one costs nothing. */
+static enum trspk_bake_result
+trspk_bake_zone_buffer(
+    struct TRSPK_Bake* bake,
+    struct Ledger* ledger)
+{
+    struct TRSPK_ZoneTable* table = bake->zones;
+    uint32_t const vertices = trspk_zone_class_vertices(table->scratch->vertex_count);
+    uint32_t const kb = (uint32_t)((uint64_t)vertices * bake->caps.vertex_bytes / 1024u) + 1u;
+    if( !trspk_zone_buffer_free(bake, vertices) && !Ledger_Ask(ledger, LEDGER_BUFFER, kb, 0u) )
+        return TRSPK_BAKE_NOT_NOW;
+    table->sending = trspk_zone_buffer_take(bake, vertices, &table->sending_vertices);
+    table->sent_vertices = 0u;
+    return table->sending ? TRSPK_BAKE_DONE : TRSPK_BAKE_REFUSED;
+}
+
+/* The scratch of the zone under way into its buffer, TRSPK_BAKE_PIECE_BYTES
+ * at a time. Nobody draws the zone before its last piece is in, so a frame
+ * between two pieces reads nothing that is written. */
+static enum trspk_bake_result
+trspk_bake_zone_send(
+    struct TRSPK_Bake* bake,
+    struct Ledger* ledger)
+{
+    struct TRSPK_ZoneTable* table = bake->zones;
+    struct TRSPK_VBO const* vbo = table->scratch;
+    uint32_t const vertices = vbo->vertex_count;
+    uint32_t const piece = TRSPK_BAKE_PIECE_BYTES / bake->caps.vertex_bytes;
+    while( table->sent_vertices < vertices )
+    {
+        uint32_t const first = table->sent_vertices;
+        uint32_t const end = vertices - first > piece ? first + piece : vertices;
+        uint32_t const bytes = (end - first) * bake->caps.vertex_bytes;
+        bool ok;
+        if( !Ledger_Ask(ledger, LEDGER_UPLOAD, bytes / 1024u + 1u, bytes) )
+            return TRSPK_BAKE_NOT_NOW;
+        TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_UP_ZONE, end == vertices ? 1u : 0u, bytes,
+            ok = bake->backend.zone_upload(bake->backend.ctx, table->sending, vbo, first, end));
+        if( !ok )
+        {
+            trspk_zone_sending_forget(bake);
+            return TRSPK_BAKE_REFUSED;
+        }
+        table->sent_vertices = end;
+    }
+    return TRSPK_BAKE_DONE;
+}
+
+/* The zone under way is in its buffer, whole: drawable. */
+static void
+trspk_bake_zone_up(struct TRSPK_Bake* bake)
 {
     struct TRSPK_ZoneTable* table = bake->zones;
     uint32_t const z = table->baking;
     struct TRSPK_Zone* zone = &table->zones[z];
-    struct TRSPK_VBO* vbo = table->scratch;
-    uint32_t const vertices = vbo->vertex_count;
-    uint32_t buffer = 0u;
-    uint32_t buffer_vertices = 0u;
+    uint32_t const vertices = table->scratch->vertex_count;
     assert(zone->state == TRSPK_ZONE_QUEUED);
-    assert(table->baking_next == zone->record_count);
-    zone->wanted = false;
-    if( vertices > 0u )
-    {
-        bool ok;
-        buffer = trspk_zone_buffer_take(bake, trspk_zone_class_vertices(vertices), &buffer_vertices);
-        if( !buffer )
-            return false;
-        TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_UP_ZONE, 1u, (uint64_t)vertices * bake->caps.vertex_bytes,
-            ok = bake->backend.zone_upload(bake->backend.ctx, buffer, vbo, vertices));
-        if( !ok )
-        {
-            trspk_zone_buffer_release(bake, buffer, buffer_vertices, bake->frame_serial);
-            return false;
-        }
-    }
     /* With every record hidden there is nothing in it: drawable, with no
      * buffer. */
-    zone->buffer = buffer;
-    zone->buffer_vertices = buffer_vertices;
+    zone->buffer = table->sending;
+    zone->buffer_vertices = table->sending_vertices;
     zone->used_vertices = vertices;
     zone->state = TRSPK_ZONE_UPLOADED;
+    table->sending = 0u;
+    table->sending_vertices = 0u;
+    table->sent_vertices = 0u;
     trspk_zone_queue_remove(table, z);
     table->zones_baked++;
     if( table->baking_frame != bake->frame_serial )
@@ -689,42 +642,64 @@ trspk_bake_zone_finish(struct TRSPK_Bake* bake)
         }
         table->bytes_uploaded += bytes;
     }
-    return true;
 }
 
-/* THE CHUNKED BAKE: the zone under way, then the next ones, a record at a
- * time while the budget allows; a zone is sent when its last record is baked,
- * and one the budget stops part way is carried on, first, the next frame. */
+/* The zone under way's records into the scratch, one at a time. */
+static enum trspk_bake_result
+trspk_bake_zone_records(
+    struct TRSPK_Bake* bake,
+    struct Ledger* ledger)
+{
+    struct TRSPK_ZoneTable* table = bake->zones;
+    struct TRSPK_Zone const* zone = &table->zones[table->baking];
+    while( table->baking_next < zone->record_count )
+    {
+        uint32_t const vertices = table->records[zone->records[table->baking_next]].vertex_count;
+        /* Its first record starts the zone; the rest are of a zone begun. */
+        bool const may = table->baking_next == 0u ? Ledger_Ask(ledger, LEDGER_BAKE, vertices, 0u)
+                                                  : Ledger_AskOn(ledger, LEDGER_BAKE, vertices, 0u);
+        if( !may )
+            return TRSPK_BAKE_NOT_NOW;
+        trspk_bake_zone_record(bake);
+    }
+    return TRSPK_BAKE_DONE;
+}
+
+/* THE CHUNKED BAKE: the zone under way, then the next ones: a record at a
+ * time into the scratch, a buffer, the scratch sent in pieces. Each step is
+ * asked of the frame's ledger, and one it refuses is where the next frame
+ * goes on. A buffer or an upload the GPU refused is asked again then: the
+ * zone stays baked. */
 static void
 trspk_bake_zones(
     struct TRSPK_Bake* bake,
-    struct trspk_bake_budget* budget)
+    struct Ledger* ledger)
 {
     struct TRSPK_ZoneTable* table = bake->zones;
-    for( ;; )
+    enum trspk_bake_result result = TRSPK_BAKE_DONE;
+    while( result == TRSPK_BAKE_DONE )
     {
-        struct TRSPK_Zone const* zone;
         if( table->baking == TRSPK_ZONE_CAP )
         {
             uint32_t const next = trspk_bake_zone_next(bake);
-            if( next == TRSPK_ZONE_CAP || !trspk_bake_may_start(bake, budget) )
-                return;
+            if( next == TRSPK_ZONE_CAP )
+                break;
             trspk_bake_zone_start(bake, next);
         }
-        zone = &table->zones[table->baking];
-        while( table->baking_next < zone->record_count )
+        result = trspk_bake_zone_records(bake, ledger);
+        if( result == TRSPK_BAKE_DONE )
+            table->zones[table->baking].wanted = false;
+        if( result == TRSPK_BAKE_DONE && table->scratch->vertex_count > 0u )
         {
-            uint32_t const vertices = table->records[zone->records[table->baking_next]].vertex_count;
-            if( !trspk_bake_may_record(bake, budget, vertices) )
-                return;
-            trspk_bake_charge(budget, trspk_bake_zone_record(bake));
+            if( !table->sending )
+                result = trspk_bake_zone_buffer(bake, ledger);
+            if( result == TRSPK_BAKE_DONE )
+                result = trspk_bake_zone_send(bake, ledger);
         }
-        if( !trspk_bake_zone_finish(bake) )
-            return;
-        /* A buffer made and an upload: what they cost is read, not
-         * estimated. */
-        budget->since_clock = TRSPK_BAKE_CLOCK_VERTICES;
+        if( result == TRSPK_BAKE_DONE )
+            trspk_bake_zone_up(bake);
     }
+    Ledger_Done(ledger);
 }
 
 /* The pending window, to the job's swap: prepared once every zone of it is
@@ -799,9 +774,19 @@ trspk_bake_window_whole(
 }
 
 void
-trspk_bake_frame(
+trspk_bake_drawn(
     struct TRSPK_Bake* bake,
     uint64_t render_start_us)
+{
+    assert(bake);
+    g_trspk_bake_active = bake;
+    trspk_bake_prof_rendered(bake, render_start_us);
+}
+
+void
+trspk_bake_step(
+    struct TRSPK_Bake* bake,
+    struct Ledger* ledger)
 {
     struct TRSPK_ZoneTable* table;
     struct ToriDraw_Scene* scene;
@@ -809,12 +794,10 @@ trspk_bake_frame(
     bool sent;
     bool sent_here;
     assert(bake);
+    assert(ledger);
     table = bake->zones;
     scene = *bake->backend.scene;
-    g_trspk_bake_active = bake;
-    g_trspk_bake_stepped = true;
     bake->frame_serial++;
-    trspk_bake_prof_rendered(bake, render_start_us);
     stage_open = scene && ToriDraw_SceneStageOpen(scene);
     sent = stage_open && ToriDraw_SceneStageSent(scene);
     sent_here = sent && bake->stage_sent_frames++ > 0u;
@@ -828,45 +811,15 @@ trspk_bake_frame(
         (void)trspk_zone_drops_release(bake, TRSPK_ZONE_DROP_RECORDS);
     if( table->baking != TRSPK_ZONE_CAP || trspk_bake_zone_next(bake) != TRSPK_ZONE_CAP )
     {
-        struct trspk_bake_budget budget;
-        bool const window_whole = trspk_zone_window_whole(table);
-        uint64_t t0 = 0u;
-        memset(&budget, 0, sizeof(budget));
-        budget.locked = g_trspk_bake_frame_locked;
-        if( budget.locked )
-        {
-            /* A count of vertices, the in-place one while the presented
-             * window has holes: no clock is read. */
-            budget.limit = !window_whole || bake->replacing ? TRSPK_BAKE_LOCKED_INPLACE_VERTICES
-                                                            : TRSPK_BAKE_LOCKED_VERTICES;
-            trspk_bake_prof_budget(0u);
-        }
-        else
-        {
-            uint64_t const now_us = bake->backend.now_us(bake->backend.ctx);
-            uint64_t const render_us = now_us > render_start_us ? now_us - render_start_us : 0u;
-            uint64_t slice_us = trspk_prep_slice_us(bake->prep, render_us);
-            /* The presented window has holes: what it lacks is missing from
-             * the screen -- but not on the present's own step, whose frame
-             * carries the commit (a low-memory stage prepared part-baked
-             * baked 12-15 MB there: 17-20 ms commit frames, WebGL2,
-             * 2026-12-14). */
-            if( (!window_whole || bake->replacing) && slice_us < bake->prep->prep_inplace_us &&
-                bake->frame_serial != table->present_frame + 1u )
-                slice_us = bake->prep->prep_inplace_us;
-            budget.deadline_us = now_us + slice_us;
-            budget.clock_us = now_us;
-            t0 = now_us;
-            trspk_bake_prof_budget(slice_us);
-        }
-        trspk_bake_zones(bake, &budget);
-        if( !budget.locked && budget.charged >= 1024u )
-        {
-            /* The rate the estimates are made from: a running average over
-             * the last few frames' bakes (their uploads and buffers in it). */
-            uint64_t const sample = (bake->backend.now_us(bake->backend.ctx) - t0) * 1024u / budget.charged;
-            table->us_per_kvertex = table->us_per_kvertex ? (table->us_per_kvertex * 3u + sample) / 4u : sample;
-        }
+        /* Counted, a frame takes a page more while the presented window has
+         * holes. */
+        struct LedgerKind* kind = &ledger->kind[LEDGER_BAKE];
+        kind->counted_amount = !trspk_zone_window_whole(table) || bake->replacing
+                                   ? TRSPK_BAKE_LOCKED_INPLACE_VERTICES
+                                   : TRSPK_BAKE_LOCKED_VERTICES;
+        kind->counted_over = TRSPK_BAKE_LOCKED_OVERRUN_VERTICES;
+        trspk_bake_prof_budget(Ledger_LeftUs(ledger));
+        trspk_bake_zones(bake, ledger);
     }
     /* What a draw asked for and did not get this frame is asked again by the
      * next frame's draws. */
@@ -901,22 +854,22 @@ trspk_bake_frame(
 }
 
 void
-trspk_bake_host_frame_begin(bool frame_locked)
+trspk_bake_host_step(
+    struct Ledger* ledger,
+    bool can_upload)
 {
-    g_trspk_bake_frame_locked = frame_locked;
-    g_trspk_bake_stepped = false;
+    assert(ledger);
+    /* A frame that drew nothing (render skip, a held or hidden frame) still
+     * bakes: the bake is the host's step, not the draw's. */
+    if( g_trspk_bake_active && can_upload )
+        trspk_bake_step(g_trspk_bake_active, ledger);
 }
 
-void
-trspk_bake_host_frame_end(bool can_upload)
+bool
+trspk_bake_host_waits(void)
 {
-    struct TRSPK_Bake* bake = g_trspk_bake_active;
-    if( g_trspk_bake_stepped || !bake || !can_upload )
-        return;
-    /* A frame that drew nothing (render skip, a held or hidden frame) still
-     * bakes: the bake is the frame step's, not the draw's. Its budget starts
-     * now: no render was paid for. */
-    trspk_bake_frame(bake, g_trspk_bake_frame_locked ? 0u : bake->backend.now_us(bake->backend.ctx));
+    struct TRSPK_Bake const* bake = g_trspk_bake_active;
+    return bake && (bake->zones->baking != TRSPK_ZONE_CAP || trspk_bake_zone_next(bake) != TRSPK_ZONE_CAP);
 }
 
 #if TORIRS_BAKE_PROFILING

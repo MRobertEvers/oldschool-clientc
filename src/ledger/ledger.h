@@ -140,6 +140,8 @@ struct Ledger
     /* The last read of the clock, and what was promised since. */
     uint64_t clock_us;
     uint32_t promised_us;
+    /* While set (Ledger_Only), the one kind that may run, and one unit of it. */
+    int only;
     /* The units running since clock_us. */
     int run_kind;
     uint32_t run_amount;
@@ -171,6 +173,7 @@ Ledger_Init(
     l->reserve_us = 1000;
     l->gpu_bytes_per_ms = 480000;
     l->run_kind = LEDGER_NO_KIND;
+    l->only = LEDGER_NO_KIND;
     for( int k = 0; k < LEDGER_KINDS_MAX; k++ )
         l->kind[k].counted_amount = LEDGER_NO_LIMIT;
 }
@@ -439,7 +442,7 @@ ledger_ask(
     cost = ledger_cost(kind, amount);
     if( l->run_kind != k || l->promised_us + cost >= LEDGER_CLOCK_EVERY_US )
         ledger_settle(l);
-    if( (!l->drawn && kind->late) ||
+    if( (!l->drawn && kind->late) || (l->only != LEDGER_NO_KIND && (k != l->only || kind->ran)) ||
         /* A piece larger than a frame's bytes still goes, alone. */
         (gpu_bytes > 0 && l->frame.gpu_bytes > 0 &&
          (uint64_t)l->frame.gpu_bytes + gpu_bytes > Ledger_GpuBytesPerFrame(l)) )
@@ -511,6 +514,30 @@ Ledger_Over(struct Ledger* l)
         return false;
     ledger_settle(l);
     return !ledger_fits(l, 1u);
+}
+
+/* Until the deadline; 0 when it has passed, and in counted mode. */
+static inline uint32_t
+Ledger_LeftUs(struct Ledger const* l)
+{
+    uint64_t now;
+    assert(l);
+    if( l->counted )
+        return 0u;
+    now = l->now_us(l->now_ud);
+    return now < l->deadline_us ? (uint32_t)(l->deadline_us - now) : 0u;
+}
+
+/* Until called with LEDGER_NO_KIND: `kind` alone may run, and one unit of it.
+ * For a starved kind's turn before the others are asked in their order. */
+static inline void
+Ledger_Only(
+    struct Ledger* l,
+    int kind)
+{
+    assert(l);
+    assert(kind < LEDGER_KINDS_MAX);
+    l->only = kind;
 }
 
 /* The kind to ask first: refused the longest, for LEDGER_STARVE_FRAMES frames

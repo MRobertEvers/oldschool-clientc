@@ -125,8 +125,6 @@ gl3_present_frame(
                 gl3, p->app->world_views.frame->world_mouse_x, p->app->world_views.frame->world_mouse_y);
             pick_armed = 1;
         }
-        ToriPlatformSDL2_Renderer_GL3_SetFrameElapsed(
-            gl3, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
         if( p->world_osrs == MAIN_OS241TFA )
             ToriPlatformSDL2_Renderer_GL3_Os241TfaRenderFrame(gl3, &frame);
         else if( p->world_osrs == MAIN_OS235SAILING )

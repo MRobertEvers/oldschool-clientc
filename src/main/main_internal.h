@@ -252,10 +252,7 @@ struct MainHarness
  * the one place that knows which was brought up, and calling the right entry
  * point here is what keeps the test out of the renderers themselves.
  * @see MainRenderer_ActiveIsDepth. */
-/* The current frame's start: how much of the frame had gone before the
- * render, for the world-build prefill budget of the lanes that stage builds
- * (GL3, WebGL2, GLES3, WebGL1, GLES2, D3D9: each one's SetFrameElapsed) and
- * GL3's TORIRS_REBUILD_TIMING line. */
+/* The current frame's start, for GL3's TORIRS_REBUILD_TIMING line. */
 /* The frame's pacing and the bench knobs (--uncapped, --unlocked, --pacer,
  * TORIRS_PACE_SPIN) with the frame-start timestamps. */
 struct MainPacing

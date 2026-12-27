@@ -155,8 +155,6 @@ gles2_present_frame(
             pick_armed = 1;
         }
         /* The dual-core lane renders this same renderer: told once. */
-        ToriPlatformAndroid_Renderer_GLES2_SetFrameElapsed(
-            gles2, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
 #if defined(TORIRS_HAVE_GLES2_DUALCORE)
         if( host->renderer.gles2_dualcore_lane )
             ToriPlatformAndroid_Renderer_GLES2_DualCore_RenderFrame(host->renderer.gles2_dualcore_lane, &frame);

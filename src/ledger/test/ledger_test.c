@@ -250,6 +250,23 @@ test_starved_is_first_then_forced(void)
 }
 
 static void
+test_only(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+
+    start(&l, &clock, 1);
+    Ledger_Open(&l, clock.us, PERIOD);
+    Ledger_Drawn(&l, l.start_us + PERIOD);
+    Ledger_Only(&l, LEDGER_PART);
+    CHECK(!Ledger_Ask(&l, LEDGER_BAKE, 1, 0), "another kind waits");
+    CHECK(Ledger_Ask(&l, LEDGER_PART, 1, 0), "the starved one runs");
+    CHECK(!Ledger_Ask(&l, LEDGER_PART, 1, 0), "once");
+    Ledger_Only(&l, LEDGER_NO_KIND);
+    CHECK(Ledger_Ask(&l, LEDGER_BAKE, 1, 0) && Ledger_Ask(&l, LEDGER_PART, 1, 0), "then all as ever");
+}
+
+static void
 test_before_the_picture(void)
 {
     struct Ledger l;
@@ -417,6 +434,7 @@ main(void)
     test_the_floor_grows_while_squeezed();
     test_holding_gives_half_the_period();
     test_starved_is_first_then_forced();
+    test_only();
     test_before_the_picture();
     test_gpu_bytes();
     test_the_reserve_is_learned();

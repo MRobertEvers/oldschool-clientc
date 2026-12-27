@@ -6569,39 +6569,43 @@ d3d9_bake_zone_record(
         d3d9_zbuffer_zone_pose_baked(renderer, record, baking->model);
 }
 
-/* The scratch's [0, vertices) into the zone's buffer, from offset 0, one
- * copy a scratch page; and each triangle's draw config beside it, for the
- * draw ranges (a zone keeps no vertices on the CPU). False without a device
+/* The scratch's [first, end) into the zone's buffer, one copy a scratch page;
+ * and with the last piece each triangle's draw config beside it, for the draw
+ * ranges (a zone keeps no vertices on the CPU). False without a device
  * to send to: the zone is baked again on a later frame. */
 static bool
 d3d9_bake_zone_upload(
     void* ctx,
     uint32_t buffer,
     const struct TRSPK_VBO* vbo,
-    uint32_t vertices)
+    uint32_t first,
+    uint32_t end)
 {
     struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
     struct D3D9ZoneBuffer* zone_buffer = d3d9_zone_buffer(renderer, buffer);
     struct TRSPK_Triangles const* scratch_triangles = &renderer->bake.zones->scratch_triangles;
-    uint32_t const triangle_count = vertices / 3u;
+    uint32_t const triangle_count = end / 3u;
     size_t const stride = sizeof(struct TRSPK_VertexD3D9);
     uint8_t* locked = NULL;
     assert(vbo);
-    assert(vertices > 0u);
-    assert(vertices <= zone_buffer->vertices);
-    assert(vertices <= vbo->vertex_count);
+    assert(first < end);
+    assert(end <= zone_buffer->vertices);
+    assert(end <= vbo->vertex_count);
     if( !renderer->device || renderer->reset_pending || !zone_buffer->vbo )
         return false;
     if( FAILED(IDirect3DVertexBuffer9_Lock(
-            zone_buffer->vbo, 0u, (UINT)((uint64_t)vertices * stride), (void**)&locked, 0u)) )
+            zone_buffer->vbo, (UINT)((uint64_t)first * stride), (UINT)((uint64_t)(end - first) * stride),
+            (void**)&locked, 0u)) )
         return false;
-    for( uint32_t first = 0u; first < vertices; )
+    for( uint32_t at = first; at < end; )
     {
-        uint32_t const run = trspk_vbo_run(vbo, first, vertices);
-        memcpy(locked + (size_t)first * stride, trspk_vbo_span(vbo, first, run), (size_t)run * stride);
-        first += run;
+        uint32_t const run = trspk_vbo_run(vbo, at, end);
+        memcpy(locked + (size_t)(at - first) * stride, trspk_vbo_span(vbo, at, run), (size_t)run * stride);
+        at += run;
     }
     IDirect3DVertexBuffer9_Unlock(zone_buffer->vbo);
+    if( end < vbo->vertex_count )
+        return true;
     trspk_triangles_ensure(&zone_buffer->triangles, triangle_count);
     for( uint32_t first = 0u; first < triangle_count; )
     {
@@ -6614,7 +6618,7 @@ d3d9_bake_zone_upload(
             (size_t)run * sizeof(int));
         first += run;
     }
-    zone_buffer->used = vertices;
+    zone_buffer->used = end;
     return true;
 }
 
@@ -6672,7 +6676,7 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     caps.layout = "FVF XYZ DIFFUSE TEX1";
     caps.zone_format = TRSPK_VERTEX_FORMAT_D3D9;
     trspk_slots_init(&renderer->zone_buffers, sizeof(struct D3D9ZoneBuffer));
-    trspk_bake_init(&renderer->bake, &renderer->prep, &backend, caps);
+    trspk_bake_init(&renderer->bake, &backend, caps);
 }
 
 /*
@@ -6987,9 +6991,6 @@ ToriPlatformWin32_Renderer_D3D9_New(int width, int height)
         renderer->ui_fonts[texture].font_id = -1;
 
     trspk_pose_table_init(&renderer->poses);
-    trspk_prep_budget_init(&renderer->prep,
-        torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
-        TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     d3d9_bake_init(renderer);
     {
         /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
@@ -7642,13 +7643,6 @@ ToriPlatformWin32_Renderer_D3D9_DrawBootBar(
 }
 
 void
-ToriPlatformWin32_Renderer_D3D9_SetFrameElapsed(struct ToriPlatformWin32_Renderer_D3D9* renderer, uint64_t elapsed_us)
-{
-    assert(renderer);
-    renderer->prep.frame_elapsed_us = elapsed_us;
-}
-
-void
 ToriPlatformWin32_Renderer_D3D9_RenderFrame(struct ToriPlatformWin32_Renderer_D3D9* renderer, struct ToriRS_Frame* frame)
 {
     struct ToriRS_RenderCommand command;
@@ -7699,9 +7693,9 @@ d3d9_frame_finish(
         d3d9_end_2d(renderer, &end_command);
     }
     d3d9_end_frame_scene(renderer);
-    /* The frame is drawn: the bake scheduler's step (core/trspk_bake.h). A
-     * stage is prepared once every zone of it is baked AND on the GPU. */
-    trspk_bake_frame(&renderer->bake, render_start_us);
+    /* The frame is drawn: the zones' bake is the host's next step
+     * (trspk_bake_host_step). */
+    trspk_bake_drawn(&renderer->bake, render_start_us);
 }
 
 /*

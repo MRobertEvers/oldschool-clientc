@@ -14,7 +14,6 @@
 #include "core/trspk_triangles.c"
 #include "core/trspk_vbo.c"
 #include "core/trspk_vbochain16.c"
-#include "core/trspk_prep.c"
 #include "core/trspk_anim_track.c"
 #include "core/trspk_zone.c"
 #include "core/trspk_bake.c"

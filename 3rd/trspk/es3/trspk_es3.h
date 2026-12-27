@@ -197,12 +197,6 @@ TRSPK_Renderer_ES3_SetClientScaling(
 void
 TRSPK_Renderer_ES3_SetPick(struct TRSPK_Renderer_ES3* renderer, int mouse_x, int mouse_y);
 
-/** The host's work this frame before the render, in microseconds: the
- *  zones' after-frame bake takes what the frame has left of its budget after
- *  it (core/trspk_prep.h). Told once a frame, before RenderFrame. */
-void
-TRSPK_Renderer_ES3_SetFrameElapsed(struct TRSPK_Renderer_ES3* renderer, uint64_t elapsed_us);
-
 struct ToriRS_PickHits const*
 TRSPK_Renderer_ES3_PickHits(struct TRSPK_Renderer_ES3 const* renderer);
 

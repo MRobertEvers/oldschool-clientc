@@ -31,7 +31,6 @@
 #include "core/trspk_ibo.h"
 #include "core/trspk_modelarena.h"
 #include "core/trspk_pose.h"
-#include "core/trspk_prep.h"
 #include "core/trspk_triangles.h"
 #include "core/trspk_vbo.h"
 #include "opengl3/opengl3_2d_shaders.h"
@@ -583,9 +582,6 @@ struct ToriPlatformSDL2_Renderer_GL3
 
     struct TRSPK_PoseTable poses;
 
-    /* The after-frame bake's budget (core/trspk_prep.h): the host's work
-     * this frame (SetFrameElapsed) against the target. */
-    struct TRSPK_PrepBudget prep;
     /* When the zones are baked and sent, and when a record of one may be
      * drawn: the policy every retained renderer shares (core/trspk_bake.h);
      * this lane supplies the mechanism (gl3_bake_*). */

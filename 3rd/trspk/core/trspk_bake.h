@@ -38,12 +38,11 @@
  *   frames those are is a count of vertices, not the machine's speed, so the
  *   picture is the same every run too.
  *
- *   The after-frame bake has a real budget (trspk_prep.h): what the frame
- *   left of prep_target_us, never less than prep_floor_us (2 ms). While the
- *   presented window has holes -- a build in place, or a window presented
- *   before it was up -- what it lacks is missing from the screen, so it gets
- *   prep_inplace_us (10 ms) a frame, from the step after the present's
- *   (real time). A SENT stage waiting for its swap has the plain slice: the
+ *   The bake runs in the host's frame, once the picture is out, and every
+ *   part of it is asked of the frame's ledger first (src/ledger/ledger.h): a
+ *   record baked (LEDGER_BAKE, its vertices), a buffer made (LEDGER_BUFFER)
+ *   and a piece of a zone sent (LEDGER_UPLOAD, its KB and its GPU bytes). It is
+ *   not this module's to know how long a frame is. A stage waiting for its
  *   swap has no deadline, so a slow device takes more frames, not longer
  *   ones.
  *
@@ -88,16 +87,17 @@
  *   events      the zone commands (trspk_zone.h); a GPU loss,
  *               trspk_bake_gpu_reset
  *   draw        if( trspk_bake_hold(&bake, element, track, pose) ) draw nothing
- *   frame end   trspk_bake_frame(&bake, render_start_us) after the frame is
- *               drawn: bake, upload, prepared, the replace path's end, the
- *               stage's GPU figures, the pool's step, the profile's row
- *   host        trspk_bake_host_frame_begin/_end around the host's frame step:
- *               the frame-locked rule, and the bake of a frame that did not
- *               draw
+ *   frame end   trspk_bake_drawn(&bake, render_start_us) when the frame is
+ *               drawn: this is the renderer the host's step is for
+ *   host        trspk_bake_host_step(ledger, can_upload) once a frame, after
+ *               the draw, drawn or not: bake, upload, prepared, the replace
+ *               path's end, the stage's GPU figures, the pool's step
  */
 
-#include "trspk_prep.h"
 #include "trspk_zone.h"
+
+#include "ledger/ledger.h"
+#include "ledger/ledger_kinds.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -231,7 +231,8 @@ struct TRSPK_BakeBackend
     uint32_t (*buffer_create)(void* ctx, uint32_t vertices, bool zone);
     void (*buffer_delete)(void* ctx, uint32_t buffer);
     /* THE ZONES (trspk_zone.h says what each must do): bake one record of a
-     * zone into the scratch, send the scratch into a zone's buffer, and --
+     * zone into the scratch, send a piece of the scratch into a zone's
+     * buffer, and --
      * optional -- hear that a zone's records go and that a window was
      * presented or became whole. */
     void (*zone_bake)(
@@ -245,7 +246,8 @@ struct TRSPK_BakeBackend
         void* ctx,
         uint32_t buffer,
         const struct TRSPK_VBO* vbo,
-        uint32_t vertices);
+        uint32_t first,
+        uint32_t end);
     void (*zone_dropped)(void* ctx, uint32_t zone);
     void (*zone_window)(void* ctx, char const* what, const struct TRSPK_ZoneWindowStats* stats);
 };
@@ -266,13 +268,12 @@ struct TRSPK_BakeBackend
  * page of vertices. A zone that ends within it is baked as it was when a zone
  * was never split. */
 #define TRSPK_BAKE_LOCKED_OVERRUN_VERTICES 65536u
-/* Unlocked, the vertices baked between two reads of the clock; between
- * them the time is the measured rate's estimate. */
-#define TRSPK_BAKE_CLOCK_VERTICES 4096u
+/* A zone is sent in pieces of this many bytes: about 0.1 ms each on a
+ * desktop, and the largest zone (4.5 MB) no longer one call of 2 ms. */
+#define TRSPK_BAKE_PIECE_BYTES (256u * 1024u)
 
 struct TRSPK_Bake
 {
-    struct TRSPK_PrepBudget* prep;
     struct TRSPK_BakeBackend backend;
     struct TRSPK_BakeCaps caps;
     /* The replace path: the presented window is not drawn until it is whole. */
@@ -293,7 +294,6 @@ struct TRSPK_Bake
 void
 trspk_bake_init(
     struct TRSPK_Bake* bake,
-    struct TRSPK_PrepBudget* prep,
     const struct TRSPK_BakeBackend* backend,
     struct TRSPK_BakeCaps caps);
 
@@ -400,34 +400,41 @@ trspk_bake_hold(
     int anim_index,
     int pose_id);
 
-/* After the frame is drawn. `render_start_us`: the backend clock at the
- * render's start (the budget is what the frame left). */
+/* The frame is drawn: `bake` is the scheduler the host's step is for.
+ * `render_start_us`: the backend clock at the render's start, for the
+ * profile. */
 void
-trspk_bake_frame(
+trspk_bake_drawn(
     struct TRSPK_Bake* bake,
     uint64_t render_start_us);
 
+/* A frame's step of `bake`, as `ledger` allows. */
+void
+trspk_bake_step(
+    struct TRSPK_Bake* bake,
+    struct Ledger* ledger);
+
 /*
- * The host's frame, around everything the frame step does (main_frame.c's
- * draw phase):
+ * The host's step, once a frame after the draw, drawn or not (render skipped,
+ * held, hidden): trspk_bake_step for the renderer that drew last.
+ * `can_upload`: there is a surface.
  *
- *   begin   `frame_locked` (App_FrameLocked): the frames are not the wall
- *           clock's, so nothing the scheduler decides may read a clock: the
- *           bake takes TRSPK_BAKE_LOCKED_VERTICES a frame
- *           (TRSPK_BAKE_LOCKED_INPLACE_VERTICES while the presented window
- *           has holes), a record at a time, the last zone running over by
- *           at most TRSPK_BAKE_LOCKED_OVERRUN_VERTICES; a zone whose last
- *           record is baked is uploaded that frame; and two runs hold back,
- *           draw and pick the same records on the same frames.
- *   end     a frame that did not reach the renderer's after-frame step (render
- *           skipped, held, hidden) steps the scheduler that baked last, so a
- *           withheld frame still bakes. `can_upload`: there is a surface.
+ * A counted ledger (a frame-locked run: the frames are not the wall clock's)
+ * reads no clock: the bake takes TRSPK_BAKE_LOCKED_VERTICES a frame
+ * (TRSPK_BAKE_LOCKED_INPLACE_VERTICES while the presented window has holes), a
+ * record at a time, the last zone running over by at most
+ * TRSPK_BAKE_LOCKED_OVERRUN_VERTICES; a zone whose last record is baked is
+ * sent whole that frame; and two runs hold back, draw and pick the same
+ * records on the same frames.
  */
 void
-trspk_bake_host_frame_begin(bool frame_locked);
+trspk_bake_host_step(
+    struct Ledger* ledger,
+    bool can_upload);
 
-void
-trspk_bake_host_frame_end(bool can_upload);
+/* Has it a zone to bake or send? */
+bool
+trspk_bake_host_waits(void);
 
 /*
  * The heap margin a background stage leaves of a fixed heap budget (the web

@@ -84,7 +84,6 @@
 #include "core/trspk_ibo.h"
 #include "core/trspk_modelarena.h"
 #include "core/trspk_pose.h"
-#include "core/trspk_prep.h"
 #include "core/trspk_world_watch.h"
 #include "core/trspk_triangles.h"
 #include "core/trspk_vbo.h"
@@ -766,8 +765,6 @@ struct TRSPK_Renderer_ES2
     uint32_t ui_stat_upload_bytes;
     struct TRSPK_PoseTable poses;
 
-    /* The after-frame budget the bake scheduler spends (core/trspk_prep.h). */
-    struct TRSPK_PrepBudget prep;
     /* When the static world's zones are baked and sent, and when a record of
      * one may be drawn: the policy every retained renderer shares
      * (core/trspk_bake.h); this lane supplies the mechanism (es2_bake_*). */
@@ -957,8 +954,7 @@ struct ES2ModelPlacement
  *
  * is exactly TRSPK_Renderer_ES2_PainterRenderFrame, and the es2z_ spelling is
  * exactly TRSPK_Renderer_ES2_ZBufferRenderFrame. The last step is the bake
- * scheduler's after-frame step (trspk_bake_frame): after the frame, never
- * inside it.
+ * scheduler's word that the frame is drawn (trspk_bake_drawn).
  */
 bool
 es2p_render_frame_begin(struct TRSPK_Renderer_ES2* renderer);

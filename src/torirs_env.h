@@ -138,11 +138,6 @@ TORIRS_ENV_DEBUG_KNOB(torirs_env_trigger_debug, "TORIRS_TRIGGER_DEBUG")
  * of TORIRS_PKT_SLOW_MS, for the work a packet leaves behind it. Needs a
  * TASK_PROFILING=1 build (task_profiling.h); without one it says so once. */
 TORIRS_ENV_KNOB(torirs_env_task_slow_ms, "TORIRS_TASK_SLOW_MS")
-/* A retained renderer's world-build prefill: the frame work it fills up to,
- * and its largest slice, in microseconds (default 6000 and 4000). One pair
- * for every lane that prefills. */
-TORIRS_ENV_KNOB(torirs_env_prep_target_us, "TORIRS_PREP_TARGET_US")
-TORIRS_ENV_KNOB(torirs_env_prep_slice_us, "TORIRS_PREP_SLICE_US")
 
 /* The painter's knobs: these change what is drawn, not just what is logged. */
 TORIRS_ENV_KNOB(torirs_env_draw_distance, "TORIRS_DRAW_DISTANCE")

@@ -1156,9 +1156,9 @@ TRSPK_Renderer_ES3_PainterRenderFrame(
     es3p_render_frame_commands(renderer, frame);
     ToriRS_FrameEnd(frame);
     es3p_render_frame_end(renderer);
-    /* The frame is drawn: what is left of the zones' bake takes its slice
-     * now (core/trspk_bake.h). */
-    trspk_bake_frame(&renderer->bake, render_start_us);
+    /* The frame is drawn: the zones' bake is the host's next step
+     * (trspk_bake_host_step). */
+    trspk_bake_drawn(&renderer->bake, render_start_us);
 }
 
 

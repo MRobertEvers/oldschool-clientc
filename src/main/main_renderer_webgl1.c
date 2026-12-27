@@ -108,8 +108,6 @@ webgl1_present_frame(
                 webgl1, p->app->world_views.frame->world_mouse_x, p->app->world_views.frame->world_mouse_y);
             pick_armed = 1;
         }
-        ToriPlatformWeb_Renderer_WebGL1_SetFrameElapsed(
-            webgl1, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
         if( p->world_depth )
             ToriPlatformWeb_Renderer_WebGL1_ZBufferRenderFrame(webgl1, &frame);
         else

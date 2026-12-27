@@ -1223,7 +1223,7 @@ TRSPK_Renderer_ES3_Os241TfaRenderFrame(
         es3_scale_target_present(renderer);
     es3_frame_census_end(renderer);
     es3_frame_readback(renderer);
-    trspk_bake_frame(&renderer->bake, render_start_us);
+    trspk_bake_drawn(&renderer->bake, render_start_us);
 }
 
 /*

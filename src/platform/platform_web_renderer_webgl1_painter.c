@@ -678,7 +678,7 @@ es2p_end_3d(struct TRSPK_Renderer_ES2* renderer)
         goto done;
     }
     /* The static world is drawn from its zones' buffers, which the bake
-     * scheduler sent after an earlier frame (trspk_bake_frame). Arena poses
+     * scheduler sent after an earlier frame (trspk_bake_step). Arena poses
      * and actors are drawn from the frame stream. */
     es2_frame_stream_upload(renderer);
     TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es2p_sequence_draw(renderer));
@@ -1079,10 +1079,9 @@ void
 es2p_render_frame_prefill(struct TRSPK_Renderer_ES2* renderer, uint64_t render_start_us)
 {
     assert(renderer);
-    /* The frame is drawn: the bake scheduler's after-frame step takes its
-     * slice now -- the zones' bakes and uploads, a stage's prepared, the
-     * replace path's end (core/trspk_bake.h). */
-    trspk_bake_frame(&renderer->bake, render_start_us);
+    /* The frame is drawn: the zones' bake is the host's next step
+     * (trspk_bake_host_step). */
+    trspk_bake_drawn(&renderer->bake, render_start_us);
 }
 
 void

@@ -8,19 +8,14 @@
  * Nothing is baked on arrival:
  *
  *   ADD          is a zone's record (trspk_zone_add), baked with its zone
- *                after a frame by the bake scheduler (core/trspk_bake.h,
- *                gl3_bake_frame), never inside a draw: a draw of a record
+ *                after a frame by the bake scheduler (core/trspk_bake.h), never inside a draw: a draw of a record
  *                whose zone is not up yet draws nothing that frame
  *                (trspk_bake_hold).
  *   ANIM_LOAD    announces a track (core/trspk_anim_track.h); each pose is
  *                baked into the retained group on the first draw that asks
  *                for it (gl3_bake_track_pose_os1).
- *   the bake     runs at the end of RenderFrame, after the frame is drawn, in
- *                what is left of the frame's work budget (core/trspk_prep.h):
- *                up to prep_target_us (6 ms) of frame work, never more than
- *                prep_slice_us (4 ms), never less than prep_floor_us (2 ms),
- *                and prep_inplace_us (10 ms) while the presented window has
- *                holes.
+ *   the bake     runs in the host's frame, once the picture is out
+ *                (trspk_bake_host_step), as the frame's ledger allows.
  *
  * A background rebuild sends the next window's zones beside the drawn one
  * (ToriDraw_SceneStageStep, run by the world job); they are baked and
@@ -3987,15 +3982,16 @@ gl3_bake_zone_record(
     renderer->zone_record_bake(renderer, zone, record, vbo, triangles, vertex_base);
 }
 
-/* A zone's scratch into its buffer, whole, from offset 0: a run a scratch
- * page, all in this one call. The buffer was never drawn from (a zone is
+/* A piece of a zone's scratch into its buffer: a run a scratch page. The
+ * buffer was never drawn from (a zone is
  * immutable), so nothing in flight reads what this writes. */
 static bool
 gl3_bake_zone_upload(
     void* ctx,
     uint32_t buffer,
     const struct TRSPK_VBO* vbo,
-    uint32_t vertices)
+    uint32_t first,
+    uint32_t end)
 {
     struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
     struct GL3ZoneBuffer const* entry;
@@ -4005,14 +4001,14 @@ gl3_bake_zone_upload(
         return false;
     entry = (struct GL3ZoneBuffer const*)trspk_slots_get(&renderer->zone_buffers, buffer);
     assert(entry->vbo);
-    assert(vertices <= entry->vertices);
+    assert(end <= entry->vertices);
     assert(vbo->stride == renderer->vertex_size);
     while( glGetError() != GL_NO_ERROR )
         ; /* drain, so the check below is about this upload */
     glBindBuffer(GL_ARRAY_BUFFER, entry->vbo);
-    for( uint32_t from = 0u; from < vertices; )
+    for( uint32_t from = first; from < end; )
     {
-        uint32_t const run = trspk_vbo_run(vbo, from, vertices);
+        uint32_t const run = trspk_vbo_run(vbo, from, end);
         glBufferSubData(GL_ARRAY_BUFFER, (GLintptr)((size_t)from * vbo->stride), (GLsizeiptr)((size_t)run * vbo->stride),
             trspk_vbo_at(vbo, from));
         from += run;
@@ -4021,11 +4017,11 @@ gl3_bake_zone_upload(
     error = glGetError();
     if( error != GL_NO_ERROR )
     {
-        fprintf(stderr, "gl3_zone: upload of %u vertices refused: glGetError 0x%x\n", vertices, (unsigned)error);
+        fprintf(stderr, "gl3_zone: upload of %u vertices refused: glGetError 0x%x\n", end - first, (unsigned)error);
         return false;
     }
     if( renderer->dbg_timing.on )
-        renderer->dbg_timing.zone_upload_bytes += (uint64_t)vertices * vbo->stride;
+        renderer->dbg_timing.zone_upload_bytes += (uint64_t)(end - first) * vbo->stride;
     return true;
 }
 
@@ -4161,7 +4157,7 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
                       : "f32 attributes only, DYNAMIC (native GL)";
     caps.zone_format = renderer->vertex_format;
     trspk_slots_init(&renderer->zone_buffers, sizeof(struct GL3ZoneBuffer));
-    trspk_bake_init(&renderer->bake, &renderer->prep, &backend, caps);
+    trspk_bake_init(&renderer->bake, &backend, caps);
 }
 
 void
@@ -4171,7 +4167,7 @@ gl3_bake_frame(
 {
     uint64_t const freq = SDL_GetPerformanceFrequency();
     uint64_t const start = state->t_render_start;
-    trspk_bake_frame(&gl3->bake, start / freq * 1000000u + start % freq * 1000000u / freq);
+    trspk_bake_drawn(&gl3->bake, start / freq * 1000000u + start % freq * 1000000u / freq);
 }
 
 /* Entry `index` of a projector table, the table grown (zeroed) to hold it. */
@@ -6067,9 +6063,6 @@ gl3_renderer_new(
         g->reset_each_frame = true;
     }
 
-    trspk_prep_budget_init(&renderer->prep,
-        torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
-        TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     gl3_bake_init(renderer);
     /* A zone's records in the os1 vertex; Post-TFA OSRS names its own
      * (ToriPlatformSDL2_Renderer_GL3_NewOs241Tfa). */
@@ -6892,15 +6885,6 @@ ToriPlatformSDL2_Renderer_GL3_DrawBootBar(
 
     if( caption && caption[0] && caption_font_id >= 0 )
         gl3_draw_boot_caption(gl3, caption_font_id, caption);
-}
-
-void
-ToriPlatformSDL2_Renderer_GL3_SetFrameElapsed(
-    struct ToriPlatformSDL2_Renderer_GL3* gl3,
-    uint64_t elapsed_us)
-{
-    assert(gl3);
-    gl3->prep.frame_elapsed_us = elapsed_us;
 }
 
 /*

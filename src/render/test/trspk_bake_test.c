@@ -83,7 +83,6 @@ fake_report(
 
 struct Fake
 {
-    struct TRSPK_PrepBudget prep;
     struct TRSPK_Bake bake;
     struct ToriDraw_Scene* scene;
     uint64_t now;
@@ -171,12 +170,14 @@ fake_zone_upload(
     void* ctx,
     uint32_t buffer,
     const struct TRSPK_VBO* vbo,
-    uint32_t vertices)
+    uint32_t first,
+    uint32_t end)
 {
     (void)ctx;
     (void)buffer;
     (void)vbo;
-    (void)vertices;
+    (void)first;
+    (void)end;
     return true;
 }
 
@@ -191,6 +192,48 @@ fake_zone_window(
         ((struct Fake*)ctx)->wholes++;
 }
 
+/* The frame's ledger, on the fake's clock: counted when frames are locked. */
+#define PERIOD_US 16667u
+static struct Ledger g_ledger;
+
+static void
+frame_locked(bool locked)
+{
+    Ledger_SetCounted(&g_ledger, locked);
+}
+
+static void
+ledger_frame(
+    struct Fake* f,
+    uint64_t start_us)
+{
+    g_ledger.now_ud = f;
+    g_ledger.holding = trspk_bake_world_pending(&f->bake);
+    Ledger_Open(&g_ledger, start_us, PERIOD_US);
+    Ledger_Drawn(&g_ledger, start_us + PERIOD_US);
+}
+
+static void
+host_step(
+    struct Fake* f,
+    bool can_upload)
+{
+    g_ledger.now_ud = f;
+    Ledger_Open(&g_ledger, f->now, PERIOD_US);
+    Ledger_Drawn(&g_ledger, 0u);
+    trspk_bake_host_step(&g_ledger, can_upload);
+}
+
+static void
+bake_step(
+    struct Fake* f,
+    uint64_t start_us)
+{
+    ledger_frame(f, start_us);
+    trspk_bake_drawn(&f->bake, start_us);
+    trspk_bake_step(&f->bake, &g_ledger);
+}
+
 static void
 fake_init(
     struct Fake* f,
@@ -200,8 +243,8 @@ fake_init(
     struct TRSPK_BakeCaps caps;
     memset(f, 0, sizeof(*f));
     f->now = 1000000u;
+    Ledger_Init(&g_ledger, fake_now, f);
     f->us_per_vertex = 1u;
-    trspk_prep_budget_init(&f->prep, NULL, NULL, TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     f->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(f->scene);
     ToriDraw_SceneSetStageSupported(f->scene, true);
@@ -224,7 +267,7 @@ fake_init(
     caps.layout = "fake";
     caps.gpu_world_cap_bytes = gpu_world_cap_bytes;
     caps.zone_format = TRSPK_VERTEX_FORMAT_ES3_OS241TFA;
-    trspk_bake_init(&f->bake, &f->prep, &backend, caps);
+    trspk_bake_init(&f->bake, &backend, caps);
 }
 
 static void
@@ -287,7 +330,7 @@ frame(
         }
     }
     f->now += work_us;
-    trspk_bake_frame(&f->bake, start);
+    bake_step(f, start);
     f->now += 1000u; /* to the next frame */
     if( f->log_count < (int)(sizeof(f->log) / sizeof(f->log[0])) - 1 )
     {
@@ -299,55 +342,21 @@ frame(
 
 /* ---- the tests ------------------------------------------------------------ */
 
-/* The after-frame budget is the lane's (trspk_prep.h): a native lane keeps
- * 6/4 ms -- its frame's work is on screen as it is -- and WebGL2's rAF-paced
- * lane takes 12/10; TORIRS_PREP_TARGET_US / _SLICE_US override either. */
+/* A window presented before it is up, on frames that are over already: the
+ * loading box is all there is to see, so the bake has half of each (1 us a
+ * vertex, 16 zones of 900). */
 static void
-test_prep_budget_per_lane(void)
+test_window_with_holes_has_half_of_an_overrun_frame(void)
 {
-    struct TRSPK_PrepBudget prep;
-    printf("TEST: the after-frame budget is the lane's: 6/4 ms natively, 12/10 ms on WebGL2, the environment over both\n");
-    trspk_prep_budget_init(&prep, NULL, NULL, TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
-    CHECK(prep.prep_target_us == 6000u && prep.prep_slice_us == 4000u, "native %llu/%llu",
-        (unsigned long long)prep.prep_target_us, (unsigned long long)prep.prep_slice_us);
-    trspk_prep_budget_init(&prep, "", "", TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
-    CHECK(prep.prep_target_us == 6000u && prep.prep_slice_us == 4000u, "empty strings are the defaults");
-    trspk_prep_budget_init(&prep, NULL, NULL, TRSPK_PREP_TARGET_US_WEBGL2, TRSPK_PREP_SLICE_US_WEBGL2);
-    CHECK(prep.prep_target_us == 12000u && prep.prep_slice_us == 10000u, "WebGL2 %llu/%llu",
-        (unsigned long long)prep.prep_target_us, (unsigned long long)prep.prep_slice_us);
-    trspk_prep_budget_init(&prep, "7000", "3000", TRSPK_PREP_TARGET_US_WEBGL2, TRSPK_PREP_SLICE_US_WEBGL2);
-    CHECK(prep.prep_target_us == 7000u && prep.prep_slice_us == 3000u, "the environment %llu/%llu",
-        (unsigned long long)prep.prep_target_us, (unsigned long long)prep.prep_slice_us);
-}
-
-static void
-test_budget_never_collapses(void)
-{
-    struct TRSPK_PrepBudget prep;
     struct Fake f;
     int frames = 0;
-    printf("TEST: the budget never collapses on a heavy frame; a window with holes gets the in-place slice\n");
-    trspk_prep_budget_init(&prep, NULL, NULL, TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
-    prep.frame_elapsed_us = 50000u; /* a 50 ms frame */
-    CHECK(trspk_prep_slice_us(&prep, 20000u) == prep.prep_floor_us, "a heavy frame gets the floor: %llu",
-        (unsigned long long)trspk_prep_slice_us(&prep, 20000u));
-    CHECK(prep.prep_floor_us >= 2000u, "floor %llu", (unsigned long long)prep.prep_floor_us);
-    /* A light frame's slice is capped. (A sent stage has the plain slice
-     * however heavy the frame: the swap has no deadline to race.) */
-    prep.frame_elapsed_us = 1000u;
-    CHECK(trspk_prep_slice_us(&prep, 0u) == prep.prep_slice_us, "a light frame's slice is capped");
-    /* A window presented before it is up, on 50 ms frames: each frame bakes
-     * prep_inplace_us of it (1 us a vertex), not the floor -- from the step
-     * after the present's, which has the plain slice (it carries the
-     * commit). 16 zones of 900 vertices: whole in 3 frames (the floor, then
-     * 10 ms twice), 8 at the 2 ms floor. */
+    printf("TEST: a window with holes is baked at half a period a frame, however heavy the frame\n");
     fake_init(&f, 0u);
-    trspk_bake_host_frame_begin(false);
-    f.prep.frame_elapsed_us = 50000u;
+    frame_locked(false);
     window_in_place(&f, 0, 0, 4, 1u, 10, 30u);
     while( trspk_bake_world_pending(&f.bake) && frames < 100 )
     {
-        (void)frame(&f, 20000u);
+        (void)frame(&f, 70000u);
         frames++;
     }
     CHECK(frames <= 3, "a window with holes was whole in %d frames", frames);
@@ -368,7 +377,7 @@ run_locked_plan(
     memset(&position, 0, sizeof(position));
     fake_init(f, 0u);
     f->us_per_vertex = us_per_vertex;
-    trspk_bake_host_frame_begin(true);
+    frame_locked(true);
     window_in_place(f, 0, 0, 3, 1u, 40, 800u);
     for( int i = 0; i < 8; i++ )
         frames_out[i] = frame(f, 0u);
@@ -393,7 +402,7 @@ run_locked_plan(
         if( prepared < 0 && ToriDraw_SceneStagePrepared(f->scene) )
             prepared = i;
     }
-    trspk_bake_host_frame_begin(false);
+    frame_locked(false);
     return prepared;
 }
 
@@ -428,26 +437,26 @@ test_withheld_frame_bakes(void)
     uint32_t before;
     printf("TEST: a frame the renderer did not step (skipped, held) still bakes; a surfaceless one does not\n");
     fake_init(&f, 0u);
-    trspk_bake_host_frame_begin(true);
+    frame_locked(true);
     window_in_place(&f, 0, 0, 4, 1u, 40, 800u);
     (void)frame(&f, 0u); /* the renderer stepped once: it is the active one */
     before = f.bake.zones->queue_count;
     CHECK(before > 0u, "nothing left to bake");
-    trspk_bake_host_frame_begin(true);
-    trspk_bake_host_frame_end(false);
+    frame_locked(true);
+    host_step(&f, false);
     CHECK(f.bake.zones->queue_count == before, "a frame without a surface baked");
     for( int i = 0; i < 20 && f.bake.zones->queue_count > 0u; i++ )
     {
-        trspk_bake_host_frame_begin(true);
-        trspk_bake_host_frame_end(true);
+        frame_locked(true);
+        host_step(&f, true);
     }
     CHECK(f.bake.zones->queue_count == 0u, "%u left after twenty undrawn frames", f.bake.zones->queue_count);
     CHECK(f.wholes == 1, "whole said %d times", f.wholes);
-    trspk_bake_host_frame_begin(false);
+    frame_locked(false);
     fake_free(&f);
     /* Freed: no scheduler is stepped. */
-    trspk_bake_host_frame_begin(false);
-    trspk_bake_host_frame_end(true);
+    frame_locked(false);
+    host_step(&f, true);
 }
 
 static void
@@ -541,7 +550,7 @@ test_prebake_within_gpu_cap(void)
     printf("TEST: a stage's prebake keeps the zones' buffers within the GPU cap; the rest bakes after the present\n");
     /* Room for the drawn 2x2 window and two more zones. */
     fake_init(&f, 6u * zone_bytes);
-    trspk_bake_host_frame_begin(true);
+    frame_locked(true);
     window_in_place(&f, 0, 0, 2, 1u, 3, 30u);
     for( int i = 0; i < 4; i++ )
         (void)frame(&f, 0u);
@@ -578,12 +587,12 @@ test_prebake_within_gpu_cap(void)
             presented_up += table->zones[z].presented && table->zones[z].state == TRSPK_ZONE_UPLOADED ? 1 : 0;
         CHECK(presented_up == 4, "the window was not made whole after its present (%d up)", presented_up);
     }
-    trspk_bake_host_frame_begin(false);
+    frame_locked(false);
     fake_free(&f);
 
     /* No cap (GL3, D3D9): the stage prebakes whole. */
     fake_init(&f, 0u);
-    trspk_bake_host_frame_begin(true);
+    frame_locked(true);
     window_in_place(&f, 0, 0, 2, 1u, 3, 30u);
     {
         struct ToriDraw_ModelHandle model;
@@ -601,7 +610,7 @@ test_prebake_within_gpu_cap(void)
         (void)frame(&f, 0u);
     count_pending(&f, &up, &queued);
     CHECK(up == 2 && queued == 0, "without a cap the stage was not prebaked whole (up %d, queued %d)", up, queued);
-    trspk_bake_host_frame_begin(false);
+    frame_locked(false);
     fake_free(&f);
 }
 
@@ -631,7 +640,7 @@ test_stage_gpu_cap(void)
     CHECK(trspk_bake_gpu_cap_bytes(16u, true) == (TRSPK_BAKE_SCENE_PAGE_CAP + 16ull) * TRSPK_PAGE_VERTICES * 16u,
         "one scene and sixteen pages on a low-memory device");
     fake_init(&f, 0u);
-    trspk_bake_host_frame_begin(true);
+    frame_locked(true);
     window_in_place(&f, 0, 0, 2, 1u, 3, 30u);
     (void)frame(&f, 0u);
     ToriDraw_SceneStageGpu(f.scene, &in_use, &cap);
@@ -643,15 +652,14 @@ test_stage_gpu_cap(void)
     (void)frame(&f, 0u);
     ToriDraw_SceneStageGpu(f.scene, &in_use, &cap);
     CHECK(cap == 156ull << 20, "the lane's cap, whole: %llu", (unsigned long long)cap);
-    trspk_bake_host_frame_begin(false);
+    frame_locked(false);
     fake_free(&f);
 }
 
 int
 main(void)
 {
-    test_prep_budget_per_lane();
-    test_budget_never_collapses();
+    test_window_with_holes_has_half_of_an_overrun_frame();
     test_frame_locked_reads_no_clock();
     test_withheld_frame_bakes();
     test_pose_pages_never_written_in_flight();

@@ -165,22 +165,24 @@ es3_bake_zone_record(
     renderer->zone_record_bake(renderer, zone, record, vbo, triangles, vertex_base);
 }
 
-/* A zone's scratch into its buffer, whole, from offset 0: a run a scratch
- * page (es3_buffer_sub_vbo), all in this one call. Nothing without a
- * context: the module asks again on a later frame. */
+/* A piece of a zone's scratch into its buffer: a run a scratch page
+ * (es3_buffer_sub_vbo). Nothing without a context: the module asks again on a
+ * later frame. The error check waits for the GPU process in a browser, so it
+ * is the last piece's. */
 static bool
 es3_bake_zone_upload(
     void* ctx,
     uint32_t buffer,
     const struct TRSPK_VBO* vbo,
-    uint32_t vertices)
+    uint32_t first,
+    uint32_t end)
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
     if( !renderer->gl_context )
         return false;
     es3_bind_array_buffer(renderer, (GLuint)buffer);
-    es3_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, 0u, vertices, 0u);
-    return es3_check_error("zone upload");
+    es3_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, first, end, 0u);
+    return end < vbo->vertex_count || es3_check_error("zone upload");
 }
 
 static void
@@ -323,5 +325,5 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     caps.layout = es3_bake_layout(renderer->vertex_format);
     caps.zone_format = renderer->vertex_format;
     caps.low_memory = renderer->low_memory;
-    trspk_bake_init(&renderer->bake, &renderer->prep, &backend, caps);
+    trspk_bake_init(&renderer->bake, &backend, caps);
 }

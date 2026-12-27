@@ -19,9 +19,22 @@
  */
 #include "main/main_internal.h"
 
+#include "core/trspk_bake.h"
+
 #if defined(TORIRS_PLATFORM_WEB)
 #include <emscripten.h>
 #endif
+
+/* Everyone is asked, in this order: the renderer first, since one zone up is
+ * worth more than three half read, then the App's queues, then its frees. (What
+ * something is about to be heard or seen for had its turn before the picture:
+ * app_slice_early.) */
+static void
+slice_ask(struct MainHost* host)
+{
+    trspk_bake_host_step(&host->app.ledger, PlatformWindow_CanPresent(host->platform));
+    App_RunSliced(&host->app);
+}
 
 /* Slice until `next_frame_us`, when the next frame is due (0: at once). */
 static void
@@ -30,9 +43,17 @@ slice_run(
     uint64_t next_frame_us)
 {
     struct App* app = &host->app;
+    int starved;
 
     Ledger_Drawn(&app->ledger, next_frame_us);
-    App_RunSliced(app);
+    starved = Ledger_Starved(&app->ledger);
+    if( starved != LEDGER_NO_KIND )
+    {
+        Ledger_Only(&app->ledger, starved);
+        slice_ask(host);
+        Ledger_Only(&app->ledger, LEDGER_NO_KIND);
+    }
+    slice_ask(host);
     host->loop_trace.slack_calls++;
     host->loop_trace.slack_us += app->ledger.frame.sliced_us;
 }
@@ -81,7 +102,10 @@ MainSlice_Run(
         return;
 #if defined(TORIRS_PLATFORM_WEB)
     slice_next_frame_us = next_frame_us;
-    if( !slice_posted )
+    /* Nothing to do costs no message: the bookkeeping, here. */
+    if( !slice_posted && !trspk_bake_host_waits() && !App_SlicedWaits(&host->app) )
+        slice_run(host, next_frame_us);
+    else if( !slice_posted )
     {
         slice_posted = 1;
         slice_post_message();

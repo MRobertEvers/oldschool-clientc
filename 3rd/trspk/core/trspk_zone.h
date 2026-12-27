@@ -19,12 +19,12 @@
  * THE RULES
  *
  *   A zone is immutable. It is baked once, into a small CPU scratch block
- *   that is reused for the next zone, and sent with one upload into a GPU
+ *   that is reused for the next zone, and sent once, in pieces, into a GPU
  *   buffer of its own, which is never written again. "No write into a buffer
  *   a frame may be drawing from" (trspk_bake.h) is structural here: nothing
  *   is ever written into a buffer that has been drawn -- a zone's buffer is
  *   new, or a free one no frame in flight reads (THE BUFFERS), and the zone
- *   is drawn only once its one upload is done.
+ *   is drawn only once its last piece is in.
  *
  *   Vertices are ZONE-LOCAL: a record is baked at its position relative to
  *   its zone's origin (the zone's south-west corner), and placed at draw time
@@ -43,23 +43,20 @@
  *   no world is drawn and the app shows "Loading - please wait." until every
  *   zone of it is up (trspk_bake.h).
  *
- *   THE CHUNKED BAKE. The after-frame step (trspk_bake_frame) bakes QUEUED
+ *   THE CHUNKED BAKE. The host's step (trspk_bake_host_step) bakes QUEUED
  *   zones -- those this frame's draws were held on first, then the presented
- *   window's, then the rest in arrival order -- while the frame's budget
- *   lasts (trspk_prep.h, or a vertex count when frame locked), a RECORD at a
- *   time. One zone is under way at a time (TRSPK_ZoneTable::baking): its
- *   records go into the scratch one after another, and a zone the budget
- *   stops part way keeps its scratch and is carried on first the next frame.
- *   When its last record is baked the zone takes a buffer and is sent with
- *   ONE upload; until then it is QUEUED, held and never drawn. Frame locked,
- *   a zone starts whenever any of the count is left, and the frame's last
- *   zone runs over it by at most TRSPK_BAKE_LOCKED_OVERRUN_VERTICES (a zone
- *   that ends within that is baked as when a zone was never split; the rest
- *   of a longer one waits for the next frame): what is baked when is a
- *   function of the counts. Unlocked, the frame's first record is always
- *   baked, and each next one only when its time, estimated from the measured
- *   rate (the clock read every TRSPK_BAKE_CLOCK_VERTICES), fits before the
- *   deadline: one large zone no longer costs its whole bake in one frame. A
+ *   window's, then the rest in arrival order -- as the frame's ledger allows
+ *   (ledger/ledger.h), a RECORD at a time. One zone is under way at a time
+ *   (TRSPK_ZoneTable::baking): its records go into the scratch one after
+ *   another, then it takes a buffer and the scratch is sent into it in pieces
+ *   of TRSPK_BAKE_PIECE_BYTES. Each of those is asked for, and a zone stopped
+ *   part way keeps its scratch and its buffer and is carried on first the
+ *   next frame; until its last piece is in it is QUEUED, held and never
+ *   drawn. Frame locked, a zone starts whenever any of the frame's vertices
+ *   are left, and the frame's last zone runs over them by at most
+ *   TRSPK_BAKE_LOCKED_OVERRUN_VERTICES (a zone that ends within that is baked
+ *   as when a zone was never split; the rest of a longer one waits for the
+ *   next frame): what is baked when is a function of the counts. A
  *   bake under way is given up when its zone is dropped (the lane hears
  *   zone_dropped), kept (zone_dropped, then baked again from its first record
  *   against the new scene's ids) or lost to a GPU reset (baked again from
@@ -147,7 +144,7 @@
  *
  *   Frame locked (trspk_bake.h), what is baked when is a count of vertices:
  *   the same zones are held, baked, uploaded and drawn on the same frames on
- *   every run. Nothing here reads a clock but the unlocked budget.
+ *   every run. Nothing here reads a clock.
  *
  * HOW A LANE CONVERTS (what a lane implements; the rest is this module's,
  * trspk_bake.c's and trspk_zone_lane.h's). The ES3 twins (WebGL2, Android
@@ -183,13 +180,16 @@
  *                      place, in ZONE terms: binding = the zone's, base = the
  *                      record's vertex_base). ES2's 64K pages hold: the
  *                      module places each record whole inside one page.
- *        zone_upload   send the scratch's [0, vertices) into `buffer` at
- *                      offset 0 (the runs of trspk_vbo_run: a page at most
- *                      each), once, when the zone's last record is baked;
- *                      D3D9 copies the scratch triangles' draw configs
- *                      beside it here. False when the GPU refused: the
- *                      module keeps the baked scratch and asks again on a
- *                      later frame.
+ *        zone_upload   send the scratch's vertices [first, end) into `buffer`
+ *                      at the same place (the runs of trspk_vbo_run: a page
+ *                      at most each). Called for the pieces of a zone in
+ *                      order, once its last record is baked, over one frame
+ *                      or several; the last ends at the scratch's
+ *                      vertex_count, where a lane does what it does once a
+ *                      zone (the error check; D3D9's copy of the scratch
+ *                      triangles' draw configs). False when the GPU refused:
+ *                      the module keeps the baked scratch and sends it again
+ *                      from its start on a later frame.
  *        zone_dropped  optional: zone `zone`'s records are about to go (a
  *                      ZONE_DROP, a scene reset), to be baked again (a kept
  *                      zone's, trspk_zone_keep), or a bake of them part way
@@ -222,8 +222,8 @@
  *      world transform). One buffer per zone: a lane with a fixed binding
  *      table needs one binding per table slot (TRSPK_ZONE_CAP).
  *
- *   5. Frame. trspk_bake_frame after the frame: it bakes, uploads, reports
- *      prepared and ends the replace path. A GPU loss is trspk_bake_gpu_reset:
+ *   5. Frame. trspk_bake_drawn when the frame is drawn; the host's step after
+ *      it bakes, uploads, reports prepared and ends the replace path. A GPU loss is trspk_bake_gpu_reset:
  *      every zone is baked again from its records (a zone keeps no CPU copy).
  *
  * The scene groups elements by zone itself (toridraw_scene.c, td_zone_*) and
@@ -442,6 +442,11 @@ struct TRSPK_ZoneTable
     uint32_t baking;
     uint32_t baking_next;
     uint32_t baking_frame;
+    /* Its buffer once every record is baked (0: none yet), the vertices that
+     * was made for, and how many of the scratch's are in it. */
+    uint32_t sending;
+    uint32_t sending_vertices;
+    uint32_t sent_vertices;
     /* The presented window; size 0 none. */
     int window_x;
     int window_z;
@@ -470,9 +475,6 @@ struct TRSPK_ZoneTable
     /* The scratch one zone is baked into, reused (its pages stay). */
     struct TRSPK_VBO* scratch;
     struct TRSPK_Triangles scratch_triangles;
-    /* The unlocked budget's estimate: microseconds a 1,024 vertices of bake
-     * took, a running average (0: none measured yet). */
-    uint64_t us_per_kvertex;
     /* Counts, for the profile and the tests: zones baked, buffers made,
      * reused and deleted, bytes uploaded, and the most buffer vertices the
      * table ever held at once (its zones' and its free list's). */
@@ -667,6 +669,12 @@ trspk_zone_buffer_take(
     uint32_t vertices,
     uint32_t* out_vertices);
 
+/* Would trspk_zone_buffer_take find a free one? */
+bool
+trspk_zone_buffer_free(
+    struct TRSPK_Bake const* bake,
+    uint32_t vertices);
+
 /* A buffer no zone holds any more, written again from `ready_frame`: onto the
  * free list, which is held to its cap (the oldest deleted past its count or
  * bytes). */
@@ -693,8 +701,13 @@ trspk_zone_free_trim(
  * lane: backend.zone_dropped). */
 void
 trspk_zone_bake_forget(
-    struct TRSPK_ZoneTable* table,
+    struct TRSPK_Bake* bake,
     uint32_t zone);
+
+/* The buffer the zone under way is being sent into, if it is, back on the free
+ * list: the scratch is sent again from its start. */
+void
+trspk_zone_sending_forget(struct TRSPK_Bake* bake);
 
 /* A window's buffers and chunked bakes since the last window line, into
  * `stats`, and the mark moved to now. */

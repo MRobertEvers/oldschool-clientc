@@ -210,6 +210,36 @@ trspk_zone_class_up(
     return class_vertices;
 }
 
+/* A free buffer for `vertices` that no frame in flight reads: of its class,
+ * oldest first; failing that, of the next classes up, the smallest first
+ * (TRSPK_ZONE_CLASS_UP: the spare a reuse may carry is bounded). Its place on
+ * the list, or TRSPK_ZONE_FREE_MAX. */
+static uint32_t
+trspk_zone_free_find(
+    struct TRSPK_Bake const* bake,
+    uint32_t vertices)
+{
+    struct TRSPK_ZoneTable const* table = bake->zones;
+    assert(trspk_zone_class_vertices(vertices) == vertices);
+    for( uint32_t step = 0u; step <= TRSPK_ZONE_CLASS_UP; step++ )
+    {
+        uint32_t const want = trspk_zone_class_up(vertices, step);
+        for( uint32_t i = 0u; i < table->free_count; i++ )
+            if( table->free_buffers[i].vertices == want && trspk_zone_free_ready(bake, &table->free_buffers[i]) )
+                return i;
+    }
+    return TRSPK_ZONE_FREE_MAX;
+}
+
+bool
+trspk_zone_buffer_free(
+    struct TRSPK_Bake const* bake,
+    uint32_t vertices)
+{
+    assert(bake);
+    return trspk_zone_free_find(bake, vertices) < TRSPK_ZONE_FREE_MAX;
+}
+
 uint32_t
 trspk_zone_buffer_take(
     struct TRSPK_Bake* bake,
@@ -218,28 +248,17 @@ trspk_zone_buffer_take(
 {
     struct TRSPK_ZoneTable* table = bake->zones;
     uint64_t const cap_bytes = bake->caps.gpu_world_cap_bytes;
+    uint32_t const found = trspk_zone_free_find(bake, vertices);
     uint32_t buffer;
     assert(out_vertices);
-    assert(trspk_zone_class_vertices(vertices) == vertices);
-    /* A free buffer no frame in flight reads: of its class, oldest first;
-     * failing that, of the next classes up, the smallest first
-     * (TRSPK_ZONE_CLASS_UP: the spare a reuse may carry is bounded). */
-    for( uint32_t step = 0u; step <= TRSPK_ZONE_CLASS_UP; step++ )
+    if( found < TRSPK_ZONE_FREE_MAX )
     {
-        uint32_t const want = trspk_zone_class_up(vertices, step);
-        for( uint32_t i = 0u; i < table->free_count; i++ )
-        {
-            struct TRSPK_ZoneBuffer const* spare = &table->free_buffers[i];
-            if( spare->vertices != want || !trspk_zone_free_ready(bake, spare) )
-                continue;
-            *out_vertices = spare->vertices;
-            buffer = trspk_zone_free_take(table, i);
-            table->buffers_reused++;
-            if( step > 0u )
-                table->buffers_reused_up++;
-            table->taken_vertices += *out_vertices;
-            return buffer;
-        }
+        *out_vertices = table->free_buffers[found].vertices;
+        table->buffers_reused++;
+        if( *out_vertices > vertices )
+            table->buffers_reused_up++;
+        table->taken_vertices += *out_vertices;
+        return trspk_zone_free_take(table, found);
     }
     /* None fits: a new one. While the presented window has holes (a build
      * in place, a window presented before it was up: the replace path) free
@@ -347,13 +366,30 @@ trspk_zone_buffer_release(
 }
 
 void
+trspk_zone_sending_forget(struct TRSPK_Bake* bake)
+{
+    struct TRSPK_ZoneTable* table;
+    assert(bake);
+    table = bake->zones;
+    /* Never drawn from: another zone's at once. */
+    if( table->sending )
+        trspk_zone_buffer_release(bake, table->sending, table->sending_vertices, bake->frame_serial);
+    table->sending = 0u;
+    table->sending_vertices = 0u;
+    table->sent_vertices = 0u;
+}
+
+void
 trspk_zone_bake_forget(
-    struct TRSPK_ZoneTable* table,
+    struct TRSPK_Bake* bake,
     uint32_t zone)
 {
-    assert(table);
+    struct TRSPK_ZoneTable* table;
+    assert(bake);
+    table = bake->zones;
     if( table->baking != zone )
         return;
+    trspk_zone_sending_forget(bake);
     table->baking = TRSPK_ZONE_CAP;
     table->baking_next = 0u;
     table->bakes_abandoned++;
@@ -373,7 +409,7 @@ trspk_zone_release(
     if( bake->backend.zone_dropped )
         bake->backend.zone_dropped(bake->backend.ctx, z);
     /* A bake under way of it is given up: the scratch is the next zone's. */
-    trspk_zone_bake_forget(table, z);
+    trspk_zone_bake_forget(bake, z);
     for( uint32_t i = 0u; i < zone->record_count; i++ )
     {
         int const r = zone->records[i];
@@ -754,7 +790,7 @@ trspk_zone_keep(
          * from its first record, and what the lane keyed by its records goes. */
         if( bake->backend.zone_dropped )
             bake->backend.zone_dropped(bake->backend.ctx, z);
-        trspk_zone_bake_forget(table, z);
+        trspk_zone_bake_forget(bake, z);
         for( uint32_t r = 0u; r < zone->record_count; r++ )
             table->records[zone->records[r]].vertex_base = UINT32_MAX;
     }
@@ -962,7 +998,7 @@ trspk_zone_present(
     /* The free list's cap from what this window and the last took: the
      * drops that follow are kept to it (THE BUFFERS). */
     trspk_zone_free_cap_update(bake);
-    /* Not all up: the replace path until it is (trspk_bake_frame ends it). */
+    /* Not all up: the replace path until it is (the bake's step ends it). */
     trspk_bake_set_world_pending(bake, !table->window_whole);
     if( scene )
         ToriDraw_SceneWorldReplaceTaken(scene);

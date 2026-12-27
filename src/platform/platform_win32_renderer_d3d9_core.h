@@ -35,7 +35,6 @@
 #include "core/trspk_anim_track.h"
 #include "core/trspk_modelarena.h"
 #include "core/trspk_pose.h"
-#include "core/trspk_prep.h"
 #include "core/trspk_triangles.h"
 #include "core/trspk_vbo.h"
 #include "render/torirs_frame.h"
@@ -408,8 +407,6 @@ struct ToriPlatformWin32_Renderer_D3D9
     IDirect3DIndexBuffer9* ibo;
     uint32_t gpu_ibo_capacity;
     struct TRSPK_PoseTable poses;
-    /* The after-frame bake's budget (core/trspk_prep.h). */
-    struct TRSPK_PrepBudget prep;
     /* When the static world's zones are baked and sent, and when a draw of
      * one of their records may be drawn: the policy every retained renderer
      * shares (core/trspk_bake.h); this lane supplies the mechanism

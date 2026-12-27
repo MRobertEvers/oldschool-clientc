@@ -123,7 +123,6 @@
 #include "core/trspk_ibo.h"
 #include "core/trspk_modelarena.h"
 #include "core/trspk_pose.h"
-#include "core/trspk_prep.h"
 #include "core/trspk_triangles.h"
 #include "core/trspk_vbo.h"
 #include "core/trspk_world_watch.h"
@@ -980,12 +979,10 @@ struct TRSPK_Renderer_ES3
      * runtime locs off the zones); it is a retained model in
      * groups[TRSPK_VBO_GROUP_STATIC].
      *
-     * prep: the after-frame bake's budget (core/trspk_prep.h). bake: when the
-     * zones are baked and sent, and when a record of one may be drawn: the
-     * policy every retained renderer shares (core/trspk_bake.h); this lane
-     * supplies the mechanism (es3_bake_*).
+     * bake: when the zones are baked and sent, and when a record of one may
+     * be drawn: the policy every retained renderer shares
+     * (core/trspk_bake.h); this lane supplies the mechanism (es3_bake_*).
      */
-    struct TRSPK_PrepBudget prep;
     struct TRSPK_Bake bake;
 #if TORIRS_BAKE_PROFILING
     /* BAKE_PROFILING only: es3_bake_gpu_lag's fences, this context's; deleted
@@ -1238,7 +1235,7 @@ es3_face_first_vertex(
  *
  * is exactly TRSPK_Renderer_ES3_PainterRenderFrame, and the es3z_ spelling is
  * exactly TRSPK_Renderer_ES3_ZBufferRenderFrame. (es3p_render_frame_bake, the
- * after-frame trspk_bake_frame, is the Android painter's: the dual-core lane
+ * trspk_bake_drawn, is the Android painter's: the dual-core lane
  * is its only other caller.)
  */
 bool
@@ -1752,7 +1749,7 @@ es3_world_clear(
  * once, at its Init; hands ZONE_BEGIN / _END / _DROP / _KEEP /
  * WORLD_PRESENT to trspk_zone_command and BATCH3D_MODEL_ADD to
  * trspk_zone_add_batch (core/trspk_zone_lane.h); places a static draw with
- * es3_zone_place before its other paths; and calls trspk_bake_frame once the
+ * es3_zone_place before its other paths; and calls trspk_bake_drawn once the
  * frame is drawn. The bake, the upload into the zone's buffer, the hold and
  * the present are the shared module's; the back end both ES3 twins hand it
  * is es3/es3_zone.u.c.

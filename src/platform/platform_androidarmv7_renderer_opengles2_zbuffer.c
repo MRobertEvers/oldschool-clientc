@@ -1964,11 +1964,9 @@ void
 es2z_render_frame_prefill(struct TRSPK_Renderer_ES2* renderer, uint64_t render_start_us)
 {
     assert(renderer);
-    /* The frame is drawn: the bake scheduler's after-frame step takes its
-     * slice now -- the zones' bakes and uploads (each record classified as it
-     * is baked), a stage's prepared once its zones are all on the GPU, the
-     * replace path's end (core/trspk_bake.h). */
-    trspk_bake_frame(&renderer->bake, render_start_us);
+    /* The frame is drawn: the zones' bake is the host's next step
+     * (trspk_bake_host_step). */
+    trspk_bake_drawn(&renderer->bake, render_start_us);
 }
 
 void

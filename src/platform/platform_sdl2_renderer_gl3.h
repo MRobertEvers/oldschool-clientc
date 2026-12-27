@@ -133,13 +133,6 @@ ToriPlatformSDL2_Renderer_GL3_SetPick(struct ToriPlatformSDL2_Renderer_GL3* gl3,
 void
 ToriPlatformSDL2_Renderer_GL3_RenderFrame(struct ToriPlatformSDL2_Renderer_GL3* gl3, struct ToriRS_Frame* frame);
 
-/* The host's work so far this frame, before RenderFrame: the after-frame
- * bake of the zones fills what is left of its target (core/trspk_prep.h). */
-void
-ToriPlatformSDL2_Renderer_GL3_SetFrameElapsed(
-    struct ToriPlatformSDL2_Renderer_GL3* gl3,
-    uint64_t elapsed_us);
-
 /* TORIRS_REBUILD_TIMING: report the frame just rendered (see the .c). */
 void
 ToriPlatformSDL2_Renderer_GL3_TimingReport(

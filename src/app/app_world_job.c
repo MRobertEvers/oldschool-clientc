@@ -3220,7 +3220,7 @@ app_world_job_commit(struct App* app)
  * (Soft3D: ToriDraw_SceneStageSupported), a build in place (crowded, or
  * refused for memory) or a stage the renderer forgot has nothing to wait for.
  * A renderer that stages without prebaking (caps.stage_prebake false) says
- * "prepared" as soon as every zone has arrived (trspk_bake_frame).
+ * "prepared" as soon as every zone has arrived (trspk_bake_step).
  */
 
 static enum WorldRebuildSwap
@@ -3789,12 +3789,10 @@ app_slice_reap(struct App* app)
 static void
 app_slice_graveyard(struct App* app)
 {
-    int const commit_frame = g_app_commit_this_frame;
-
-    g_app_commit_this_frame = 0;
-    if( commit_frame )
+    if( app->slice.commit_frame )
         return;
-    if( (g_retired.builder || g_retired.world) && Ledger_Ask(&app->ledger, LEDGER_RETIRE, 1, 0) )
+    if( (g_retired.builder || g_retired.world) && !app->ledger.kind[LEDGER_RETIRE].ran &&
+        Ledger_Ask(&app->ledger, LEDGER_RETIRE, 1, 0) )
         app_world_retired_step();
     app_slice_reap(app);
     while( app->scene && app->scene->graveyard_count > 0 &&
@@ -3807,12 +3805,13 @@ void
 app_slice_early(struct App* app)
 {
     assert(app);
+    app->slice.commit_frame = g_app_commit_this_frame;
+    g_app_commit_this_frame = 0;
     if( App_FrameLocked(app) )
     {
         /* Everything, here, and the old scene whole in the frame after the
          * swap: which models are freed, and so which pool slots a later
          * allocation reuses, must not be the wall clock's choice. */
-        g_app_commit_this_frame = 0;
         app_world_retired_step();
         app_slice_reap(app);
         while( app->scene && app->scene->graveyard_count > 0 )
@@ -3821,7 +3820,6 @@ app_slice_early(struct App* app)
         return;
     }
     app_slice_background(app, 1);
-    app->slice.rest_once = 1;
 }
 
 void
@@ -3838,9 +3836,15 @@ App_RunSliced(struct App* app)
         (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
     }
     app_slice_background(app, 0);
-    if( app->slice.rest_once )
-        app_slice_graveyard(app);
-    app->slice.rest_once = 0;
+    app_slice_graveyard(app);
+}
+
+bool
+App_SlicedWaits(struct App const* app)
+{
+    assert(app);
+    return app->background_runner.queue->head || Platform_IO_BudgetHeld(app->frame_runner.px) > 0 ||
+           g_retired.builder || g_retired.world || (app->scene && app->scene->graveyard_count > 0);
 }
 
 /* Nothing on the screen to keep smooth: the boot, a world that is not there

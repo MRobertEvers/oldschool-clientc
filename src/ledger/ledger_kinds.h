@@ -21,7 +21,7 @@ enum LedgerKindId
     LEDGER_READ,      /* cache reads answered on this thread: 1 */
     /* The picture's own: the static world to the GPU. */
     LEDGER_UPLOAD, /* bytes into a GPU buffer: KB */
-    LEDGER_BUFFER, /* a GPU buffer made: 1 */
+    LEDGER_BUFFER, /* a GPU buffer made: KB */
     LEDGER_BAKE,   /* the static world baked: vertices */
     /* The next world. */
     LEDGER_SCAN,  /* map squares walked for what they name */

@@ -391,10 +391,6 @@ static void
 frame_draw(struct MainHost* host, struct MainFrame* f)
 {
     assert(host);
-    /* The retained renderer's bake is the frame step's: under the frame-locked
-     * rule when the frames are not the wall clock's, and stepped below on a
-     * frame its renderer did not reach (core/trspk_bake.h). */
-    trspk_bake_host_frame_begin(GameClock_FrameLocked(&host->clock) != 0);
     f->surfaceless = !PlatformWindow_CanPresent(host->platform);
     if( f->surfaceless )
         f->app_redraw = 0;
@@ -555,8 +551,11 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
     }
 
     MainCanvas_ViewSplitTrace(host);
-    /* A skipped, held or hidden frame bakes too. */
-    trspk_bake_host_frame_end(!f->surfaceless);
+    /* The static world's bake, on a skipped, held or hidden frame too. Here
+     * by count in a frame-locked run; otherwise the sliced step's
+     * (main/main_slice.c). */
+    if( GameClock_FrameLocked(&host->clock) )
+        trspk_bake_host_step(&host->app.ledger, !f->surfaceless);
     /* Here, after the present: a frame is never half drawn by one renderer
      * and finished by another, and the drawn frame has just emptied the scene
      * queue the new renderer's replay goes into. */

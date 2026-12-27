@@ -116,8 +116,6 @@ d3d9_present_frame(
             pick_armed = 1;
             FrameStats_Count(FRAME_STATS_CTR_PICK_FRAMES, 1);
         }
-        ToriPlatformWin32_Renderer_D3D9_SetFrameElapsed(
-            d3d9, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
         {
             uint64_t const t_rf = FrameStats_Now();
             if( p->world_osrs == MAIN_OS241TFA )

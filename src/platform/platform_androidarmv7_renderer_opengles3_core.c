@@ -3200,9 +3200,6 @@ es3_renderer_new(
     for( uint32_t tile = 0u; tile < ES3_ATLAS_SLOTS; tile++ )
         renderer->tile_anim[tile] = (uint16_t)(TRSPK_VERTEX_GLES2_ANIM_STILL | (TRSPK_VERTEX_GLES2_ANIM_STILL << 8));
     trspk_pose_table_init(&renderer->poses);
-    trspk_prep_budget_init(&renderer->prep,
-        torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
-        TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     {
         char const* low_memory = torirs_env_low_memory();
         /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
@@ -3956,15 +3953,6 @@ TRSPK_Renderer_ES3_SetPick(
     renderer->pick_mouse_x = mouse_x;
     renderer->pick_mouse_y = mouse_y;
     ToriRS_PickHitsReset(&renderer->pick_hits);
-}
-
-void
-TRSPK_Renderer_ES3_SetFrameElapsed(
-    struct TRSPK_Renderer_ES3* renderer,
-    uint64_t elapsed_us)
-{
-    assert(renderer);
-    renderer->prep.frame_elapsed_us = elapsed_us;
 }
 
 struct ToriRS_PickHits const*

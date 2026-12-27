@@ -163,8 +163,6 @@ gles3_present_frame(
                 gles3, p->app->world_views.frame->world_mouse_x, p->app->world_views.frame->world_mouse_y);
             pick_armed = 1;
         }
-        ToriPlatformAndroid_Renderer_GLES3_SetFrameElapsed(
-            gles3, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
         if( p->world_osrs == MAIN_OS241TFA )
             ToriPlatformAndroid_Renderer_GLES3_Os241TfaRenderFrame(gles3, &frame);
         else if( p->world_osrs == MAIN_OS235SAILING )
