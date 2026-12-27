@@ -3497,7 +3497,26 @@ budget_trace_us(void)
     return (uint64_t)trace;
 }
 
-/* LoadItem, and the trace line when it was slow. */
+/* `item` was answered, in one go from `t0` on (0: not traced): its trace line, when
+ * that was slow. */
+static void
+budget_trace(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem const* item,
+    char const* how,
+    uint64_t t0)
+{
+    if( t0 && budget_now(px) - t0 >= budget_trace_us() )
+        TORI_TELEM_LINE(IO_BUDGET,
+            "io_budget: slow read %s table=%d archive=%d kind=%d %.2fms\n",
+            how,
+            (int)item->u.cache.table_id,
+            (int)item->u.cache.archive_id,
+            (int)item->kind,
+            (double)(budget_now(px) - t0) / 1000.0);
+}
+
+/* LoadItem, traced. */
 static int
 budget_load(
     struct PlatformX_IO* px,
@@ -3507,14 +3526,7 @@ budget_load(
     uint64_t const t0 = budget_trace_us() ? budget_now(px) : 0;
     int const rc = PlatformX_IO_LoadItem(px, item);
 
-    if( t0 && budget_now(px) - t0 >= budget_trace_us() )
-        TORI_TELEM_LINE(IO_BUDGET,
-            "io_budget: slow read %s table=%d archive=%d kind=%d %.2fms\n",
-            how,
-            (int)item->u.cache.table_id,
-            (int)item->u.cache.archive_id,
-            (int)item->kind,
-            (double)(budget_now(px) - t0) / 1000.0);
+    budget_trace(px, item, how, t0);
     return rc;
 }
 
@@ -3969,6 +3981,7 @@ PlatformX_IO_Expedite(
             i--;
         }
         (void)budget_unpack_step(px, i, RSCACHE_UNPACK_ALL);
+        budget_trace(px, item, "waited for", budget_trace_us() ? t0 : 0);
         px->budget_stats.expedited++;
         px->budget_stats.held_now = PlatformX_IO_BudgetHeld(px);
         budget_note_call(px, 1, budget_now(px) - t0);
