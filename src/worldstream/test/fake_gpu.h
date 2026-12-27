@@ -12,9 +12,9 @@
  *                           version that is not live and the farthest from the
  *                           player, its buffers to the free ones; and again.
  *
- * Live: what is drawn, and the last version of each place of the window in use
- * and of the wanted one. A version another took the place of, or whose content
- * the server changed, goes before any that only left the window. What a frame
+ * Live: what is drawn, and what was sent or kept for the window in use or the
+ * wanted one. A version another took the place of, that was given up, or whose
+ * content the server changed, goes before any that only left the window. What a frame
  * in flight may read stays. The budget is one picture (this window's, or the
  * one before until this is whole) and `ahead` bytes.
  */
@@ -34,11 +34,17 @@ struct GpuZone
     uint32_t id; /* 0: none */
     int32_t x;
     int32_t z;
+    /* What it was made from, and of how many parts. */
+    uint32_t map;
+    int sides;
+    int parts;
     int buffers;
     uint32_t size[GPU_PARTS];
     uint32_t drawn_last; /* the last frame that did */
     bool drawn;
-    bool dead; /* replaced, or changed: never drawn again */
+    bool left; /* it was, and nobody's since: it may be found again */
+    bool changed; /* by the server: not to be found again once it is left */
+    bool dead;    /* replaced or given up: never drawn again */
     int next;
     int before;
 };
@@ -71,6 +77,7 @@ struct Gpu
     int made;
     int reused;
     int evicted;
+    int found;
 };
 
 /* The size a buffer of so many bytes is made in: four classes an octave. */
@@ -276,27 +283,58 @@ gpu_zone_begin(
     struct Gpu* g,
     uint32_t id,
     int32_t x,
-    int32_t z)
+    int32_t z,
+    uint32_t map,
+    int sides,
+    int parts)
 {
     int const i = g->spare_zone;
     struct GpuZone* zone = &g->zone[i];
 
     assert(i >= 0);
-    /* The last version of its place from here on. */
+    /* One that was there once was not what is there now. */
     for( int k = g->first; k >= 0; k = g->zone[k].next )
-        if( g->zone[k].x == x && g->zone[k].z == z )
+        if( g->zone[k].left && g->zone[k].x == x && g->zone[k].z == z )
             g->zone[k].dead = true;
     g->spare_zone = zone->next;
     memset(zone, 0, sizeof(*zone));
     zone->id = id;
     zone->x = x;
     zone->z = z;
+    zone->map = map;
+    zone->sides = sides;
+    zone->parts = parts;
     zone->before = -1;
     zone->next = g->first;
     if( g->first >= 0 )
         g->zone[g->first].before = i;
     g->first = i;
     return zone;
+}
+
+/* Is the version `id` is to be held already? It lacks no side but `sides`,
+ * was drawn, and is no window's now. Then it is `id` from here on. */
+static bool
+gpu_hold(
+    struct Gpu* g,
+    uint32_t id,
+    int32_t x,
+    int32_t z,
+    uint32_t map,
+    int sides)
+{
+    for( int i = g->first; i >= 0; i = g->zone[i].next )
+    {
+        struct GpuZone* zone = &g->zone[i];
+        if( zone->x != x || zone->z != z || zone->dead || !zone->left || zone->map != map ||
+            (zone->sides & ~sides) )
+            continue;
+        zone->id = id;
+        zone->left = false;
+        g->found++;
+        return true;
+    }
+    return false;
 }
 
 /* Every buffer is lost, or the session is over. */

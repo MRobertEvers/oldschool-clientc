@@ -443,6 +443,44 @@ test_carried_zones_cost_nothing(void)
     rig_close(rig);
 }
 
+/* To and fro between two windows: what left the first is still on the GPU, but
+ * for what was needed for the second. */
+static void
+test_walking_back(void)
+{
+    struct WorldStreamLimits limits = limits_of(13);
+    struct Rig* rig;
+    struct FakeClient* c;
+
+    /* Room for all of it. */
+    limits.ahead_bytes = 200u << 20;
+    rig = rig_open(limits, false);
+    c = &rig->client;
+    want_and_settle(rig, window_at(50, 50, 13), 0);
+    want_and_settle(rig, window_at(54, 50, 13), 0);
+    CHECK(c->gpu.found == 0, "nothing of the second window was there");
+    for( int i = 0; i < 6; i++ )
+    {
+        int const parts = c->commands[WORLD_STREAM_SEND];
+        c->gpu.found = 0;
+        want_and_settle(rig, window_at(i % 2 ? 54 : 50, 50, 13), 0);
+        CHECK(parts > 0 || i > 0, "the walk out was sent");
+        CHECK(c->gpu.found > 30, "%d zones are found again", c->gpu.found);
+        CHECK(WorldStream_Stats(c->ws).found == c->gpu.found, "and counted: %d",
+            WorldStream_Stats(c->ws).found);
+        CHECK(c->commands[WORLD_STREAM_MAKE] >= 52, "each is made for the game all the same: %d",
+            c->commands[WORLD_STREAM_MAKE]);
+    }
+    /* Changed since: not that one. */
+    fake_changed(c, 60, 55, false);
+    want_and_settle(rig, window_at(45, 50, 13), 0);
+    c->gpu.found = 0;
+    want_and_settle(rig, window_at(54, 50, 13), 0);
+    fake_check_whole(c);
+    rig_leave(rig);
+    rig_close(rig);
+}
+
 static void
 test_a_changed_zone(void)
 {
@@ -803,6 +841,7 @@ main(
     test_a_frame_is_filled_and_not_over();
     test_it_always_goes_on();
     test_carried_zones_cost_nothing();
+    test_walking_back();
     test_a_changed_zone();
     test_the_same_events_give_the_same_commands();
     test_nearest_first();

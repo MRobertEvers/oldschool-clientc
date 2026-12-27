@@ -65,7 +65,7 @@
  * made, being made, and shown no more but not freed -- take no more than one
  * picture did (this window's, or the one before until this is whole) and
  * WorldStreamLimits::ahead_bytes. So after a commit what no picture shows is
- * freed before more is made, but for what fits and the zones round the player.
+ * freed before more is made than fits beside it.
  * A zone being made counts as the last ones came to on the average: what comes
  * may be more. The zones that wait for a seam may go over it, once nothing is
  * left to free.
@@ -243,7 +243,9 @@ struct WorldStreamStats
     int made;    /* begun for it */
     int older;   /* places that showed an older version at the commit */
     int seams;   /* of them, those shown together */
+    int found;   /* those the renderer still held */
     int shown;
+    uint64_t shown_bytes;
     uint64_t held_bytes; /* made and not shown, now, and the most */
     uint64_t held_bytes_max;
 };
@@ -318,6 +320,16 @@ WorldStream_ZoneMade(
 
 void
 WorldStream_ZoneFailed(
+    struct WorldStream* ws,
+    WorldStreamId zone);
+
+/* The renderer has every part of this version already: it was live before, and
+ * nothing has needed its room since. Its map is the same, it lacks no neighbour
+ * its window has, and nothing in it was changed: the caller's word, as `same`
+ * is. Said once it is made and before a part of it is sent; then no BAKE,
+ * BUFFER or SEND comes for it, only what the game's side needs. */
+void
+WorldStream_PartsHeld(
     struct WorldStream* ws,
     WorldStreamId zone);
 

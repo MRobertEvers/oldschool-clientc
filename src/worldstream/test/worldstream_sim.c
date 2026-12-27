@@ -12,9 +12,10 @@
  *                                    With 150 seeds: no refresh, and 28 of 2.2
  *                                    million, by 2.1 ms at the most: a unit that
  *                                    took more than eight times what was learned
- *   worldstream_sim all [seeds]      the tables of build/coop_design_private/
- *                                    notes/31_world_stream_built.md: scenarios, parts, ahead,
- *                                    packets, starved, halved, makers
+ *   worldstream_sim all [seeds]      the tables of build/coop_design_private/notes/
+ *                                    31_world_stream_built.md: scenarios, parts,
+ *                                    ahead, memory, back, packets, starved,
+ *                                    halved, makers
  *
  * OVER: the frame's own work ended in time, and the rebuild's after the next
  * frame was due. MISSED: refreshes that showed no new picture, more than
@@ -54,11 +55,15 @@ enum Scenario
     DENSE,
     SPARSE,
     LOST, /* the GPU, half way */
-    SCENARIOS
+    SCENARIOS,
+    /* A walk, a second, and back: what is measured is the way back. */
+    BACK_8 = SCENARIOS,
+    BACK_32,
+    SCENARIOS_ALL
 };
 
-static char const* const g_scenario[SCENARIOS] = {
-    "teleport", "walk 8", "walk 32", "chased", "dense", "sparse", "GPU lost",
+static char const* const g_scenario[SCENARIOS_ALL] = {
+    "teleport", "walk 8", "walk 32", "chased", "dense", "sparse", "GPU lost", "back 8", "back 32",
 };
 
 struct Setup
@@ -75,6 +80,8 @@ struct Setup
     bool full;
     double maker_step_us;
     bool bakes;
+    uint64_t gpu_ahead; /* the renderer's budget over a picture; 0: ahead_bytes */
+    bool gpu_forgets;   /* it does not say what it holds still */
     bool soft; /* no GPU: a landed zone is up */
     double gpu_share;
 };
@@ -103,6 +110,8 @@ struct Totals
     /* Buffers made, and free ones taken. */
     double made;
     double reused;
+    double found; /* zones the renderer still held */
+    double made_zones;
     long over_by[WORLD_STREAM_COMMAND_COUNT + 2];
     long commands;
 };
@@ -429,6 +438,33 @@ display(
         d->last = at;
 }
 
+/* Frames until all of the wanted window is there. */
+static void
+settle(struct Sim* sim)
+{
+    struct FakeClient* c = &sim->client;
+    double const period = 1e6 / sim->setup.hz;
+
+    for( int f = 0; f < FRAMES_MAX && !(WorldStream_Idle(c->ws) && WorldStream_Whole(c->ws)); f++ )
+    {
+        struct WorldStreamCommand cmd;
+        double const begin = sim->now_us;
+        c->frame++;
+        Ledger_Open(&sim->ledger, (uint64_t)begin, (uint32_t)period);
+        sim->now_us += 600 * sim->setup.slow;
+        Ledger_Drawn(&sim->ledger, (uint64_t)(begin + period));
+        WorldStream_Frame(c->ws);
+        worker_answers(sim);
+        do
+            while( WorldStream_Next(c->ws, &sim->ledger, &cmd) )
+                perform(sim, &cmd);
+        while( maker_step(sim) );
+        Ledger_Done(&sim->ledger);
+        if( sim->now_us < begin + period )
+            sim->now_us = begin + period;
+    }
+}
+
 static void
 run(
     struct Setup setup,
@@ -464,6 +500,9 @@ run(
     sim->gpu_free_us = 0;
     sim->setup = setup;
     fake_open(c, limits);
+    if( setup.gpu_ahead )
+        c->gpu.ahead = setup.gpu_ahead;
+    c->gpu_forgets = setup.gpu_forgets;
     sim->rng = seed * 0x9e3779b97f4a7c15ull + 77;
     sim->rng_own = seed * 0xd1342543de82ef95ull + 5;
     sim->now_us = period;
@@ -478,23 +517,12 @@ run(
 
     /* A world to walk from, and a ledger that has seen one. */
     want(sim, x, 100);
-    for( int f = 0; f < FRAMES_MAX && !(WorldStream_Idle(c->ws) && WorldStream_Whole(c->ws)); f++ )
+    settle(sim);
+    if( setup.scenario == BACK_8 || setup.scenario == BACK_32 )
     {
-        struct WorldStreamCommand cmd;
-        double const begin = sim->now_us;
-        c->frame++;
-        Ledger_Open(&sim->ledger, (uint64_t)begin, (uint32_t)period);
-        sim->now_us += 600 * setup.slow;
-        Ledger_Drawn(&sim->ledger, (uint64_t)(begin + period));
-        WorldStream_Frame(c->ws);
-        worker_answers(sim);
-        do
-            while( WorldStream_Next(c->ws, &sim->ledger, &cmd) )
-                perform(sim, &cmd);
-        while( maker_step(sim) );
-        Ledger_Done(&sim->ledger);
-        if( sim->now_us < begin + period )
-            sim->now_us = begin + period;
+        int const step = setup.scenario == BACK_8 ? 1 : 4;
+        want(sim, x + step, 100);
+        settle(sim);
     }
     sim->now_us = ceil(sim->now_us / period + 5) * period;
     bare_us = sim->now_us;
@@ -506,6 +534,7 @@ run(
     c->gpu.picture_max = gpu_drawn(&c->gpu);
     c->gpu.made = 0;
     c->gpu.reused = 0;
+    c->gpu.found = 0;
 
     sim->begun_us = sim->now_us;
     c->held = setup.held_packets >= 0 ? (uint32_t)setup.held_packets
@@ -525,6 +554,8 @@ run(
                               sim->now_us > sim->begun_us + asked * 150000.0) )
         {
             int32_t const step = setup.scenario == WALK_8                  ? 1
+                                 : setup.scenario == BACK_8                ? -1
+                                 : setup.scenario == BACK_32               ? -4
                                  : setup.scenario == WALK_32 || asked > 0 ? 4
                                                                           : 300;
             want(sim, c->now < 0 ? x : c->region[c->now].window.base_x + step + (asked > 0), 100);
@@ -613,6 +644,8 @@ run(
     t->game_over = fmax(t->game_over, ((double)c->zone_bytes_max - (double)c->picture_max) / 1e6);
     t->made += c->gpu.made;
     t->reused += c->gpu.reused;
+    t->found += c->gpu.found;
+    t->made_zones += c->commands[WORLD_STREAM_MAKE];
     if( c->failures )
     {
         printf("a rule was broken: seed %llu\n", (unsigned long long)seed);
@@ -810,6 +843,28 @@ memory(int seeds)
             }
 }
 
+/* A walk back: how many zones are found again, by how much the renderer may keep. */
+static void
+back(int seeds)
+{
+    int const mb[] = { 8, 16, 32, 64 };
+    printf("\nWALKING BACK (worker, 60 Hz), by the renderer's budget over a picture\n");
+    for( int b = BACK_8; b <= BACK_32; b++ )
+        for( int m = 0; m < 3; m++ )
+            for( int k = -1; k < 4; k++ )
+            {
+                struct Setup s = setup_of(60, g_slow[m], true, b);
+                struct Totals* t;
+                s.gpu_forgets = k < 0;
+                s.gpu_ahead = k < 0 ? 0 : (uint64_t)mb[k] << 20;
+                t = runs(s, seeds);
+                printf("%1.0fx %-7s %2d MB%s found %2.0f of %2.0f ", g_slow[m], g_scenario[b],
+                    k < 0 ? 8 : mb[k], k < 0 ? ", not asked" : "           ", t->found / t->runs,
+                    t->made_zones / t->runs);
+                print(t);
+            }
+}
+
 static void
 packets(int seeds)
 {
@@ -892,6 +947,8 @@ main(
         ahead(seeds);
     if( all || strcmp(what, "memory") == 0 )
         memory(seeds);
+    if( all || strcmp(what, "back") == 0 )
+        back(seeds);
     if( all || strcmp(what, "packets") == 0 )
         packets(seeds);
     if( all || strcmp(what, "starved") == 0 )

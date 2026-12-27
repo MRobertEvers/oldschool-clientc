@@ -834,6 +834,30 @@ WorldStream_ZoneFailed(
 }
 
 void
+WorldStream_PartsHeld(
+    struct WorldStream* ws,
+    WorldStreamId id)
+{
+    struct Zone* zone;
+    int slot;
+
+    assert(ws);
+    assert(ws->limits.sends);
+    slot = zone_named(ws, id);
+    zone = &ws->zone[slot];
+    /* Of one that goes, or is up without parts: no matter. */
+    if( zone->state == ZONE_GOING || zone->state == ZONE_UP )
+        return;
+    assert(zone->state == ZONE_LANDING || zone->state == ZONE_SENDING);
+    assert(zone->sent == 0);
+    assert(ws->sending != slot);
+    zone->sent = zone->part_count;
+    zone->up = zone->part_count;
+    ws->stats.found++;
+    zone_moves_on(ws, slot);
+}
+
+void
 WorldStream_PartUp(
     struct WorldStream* ws,
     WorldStreamId id,
@@ -944,13 +968,13 @@ WorldStream_GpuLost(struct WorldStream* ws)
     for( int s = 0; s < ws->zones; s++ )
     {
         struct Zone* zone = &ws->zone[s];
-        if( zone->state != ZONE_SENDING && zone->state != ZONE_UP )
+        if( zone->state != ZONE_LANDING && zone->state != ZONE_SENDING && zone->state != ZONE_UP )
             continue;
         zone->sent = 0;
         zone->up = 0;
         zone->baked = 0;
         zone->buffered = false;
-        if( zone->part_count > 0 )
+        if( zone->part_count > 0 && zone->state != ZONE_LANDING )
             zone_enter(ws, s, ZONE_SENDING);
     }
     ws->show_check = true;
@@ -1219,14 +1243,6 @@ room_beside_the_old(struct WorldStream const* ws)
     uint64_t const zones = ws->drawn + ws->stats.held_bytes + ws->going +
                            zone_guess(ws) * (uint64_t)(ws->in_state[ZONE_MAKING] + 1);
     return zones <= picture + ws->limits.ahead_bytes;
-}
-
-/* What no picture shows is in the way of the next zone. */
-static bool
-the_old_is_in_the_way(struct WorldStream const* ws)
-{
-    return ws->in_state[ZONE_GOING] > 0 && ws->in_state[ZONE_WANTED] > 0 &&
-           !room_beside_the_old(ws);
 }
 
 /* Is there room for one more zone that is not shown? Those that are up do not
@@ -1579,16 +1595,11 @@ WorldStream_Next(
         make_again(ws);
     /* What the picture waits for; what a maker is still busy with for nothing;
      * the world the game stands in; its zones: makers kept busy, then what they
-     * made; and last what is left behind -- but where that is in the way, before
-     * any zone but those the player stands among. */
-    if( give_show(ws, ledger, out) || give_cancel(ws, ledger, out) ||
-        give_region(ws, ledger, out) )
-        return true;
-    if( the_old_is_in_the_way(ws) &&
-        ((!WorldStream_Near(ws) && give_work(ws, ledger, out)) || give_free(ws, ledger, out)) )
-        return true;
-    return give_make(ws, ledger, out) || give_work(ws, ledger, out) ||
-           give_free(ws, ledger, out);
+     * made; and last what is left behind (which makers may be waiting for:
+     * MEMORY). */
+    return give_show(ws, ledger, out) || give_cancel(ws, ledger, out) ||
+           give_region(ws, ledger, out) || give_make(ws, ledger, out) ||
+           give_work(ws, ledger, out) || give_free(ws, ledger, out);
 }
 
 /* ---- answers --------------------------------------------------------------- */
@@ -1703,8 +1714,11 @@ WorldStream_Slots(struct WorldStream const* ws)
 struct WorldStreamStats
 WorldStream_Stats(struct WorldStream const* ws)
 {
+    struct WorldStreamStats stats;
     assert(ws);
-    return ws->stats;
+    stats = ws->stats;
+    stats.shown_bytes = ws->drawn;
+    return stats;
 }
 
 char const*

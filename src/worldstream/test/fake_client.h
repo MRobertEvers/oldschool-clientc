@@ -104,6 +104,7 @@ struct FakeClient
     int makers;
     int zones;
     struct Gpu gpu;
+    bool gpu_forgets; /* it never says it holds one still */
     bool buffer_reused; /* the last BUFFER found a free one */
     /* What the game has of zones, in bytes of their parts, and the most. */
     uint64_t zone_bytes;
@@ -242,6 +243,8 @@ fake_drawn_by_gpu(
     if( !zone )
         return;
     zone->drawn = drawn;
+    zone->left = !drawn;
+    zone->dead |= !drawn && zone->changed;
     zone->drawn_last = c->frame;
 }
 
@@ -295,6 +298,8 @@ fake_show(
             old->shown = false;
             old->shown_until = c->frame;
             fake_drawn_by_gpu(c, old->id, false);
+            if( gpu_find(&c->gpu, old->id) )
+                gpu_find(&c->gpu, old->id)->dead = true;
         }
         zone->shown = true;
         fake_drawn_by_gpu(c, zone->id, true);
@@ -403,6 +408,13 @@ fake_free(
         zone->shown_until == 0 || c->frame > zone->shown_until + c->limits.free_after_frames,
         "nor the one before: shown until %u, freed in %u", zone->shown_until, c->frame);
     FAKE_CHECK(c, cmd->from == zone->freed, "from where it was left");
+    if( cmd->from == 0 )
+    {
+        /* Never shown: the renderer is told that it will not be (ZONE_DROP). */
+        struct GpuZone* gpu = gpu_find(&c->gpu, zone->id);
+        if( gpu && !gpu->left )
+            gpu->dead = true;
+    }
     zone->freed += cmd->amount;
     FAKE_CHECK(c, cmd->last == (zone->freed == (zone->units ? zone->units : 1)), "the last says so");
     if( !cmd->last )
@@ -449,9 +461,11 @@ fake_send(
         zone->buffers++;
         c->gpu.frame = c->frame;
         c->buffer_reused = gpu_buffer(&c->gpu,
-            zone->buffers == 1 ? gpu_zone_begin(&c->gpu, zone->id, zone->x, zone->z)
+            zone->buffers == 1 ? gpu_zone_begin(&c->gpu, zone->id, zone->x, zone->z,
+                                     zone->map, zone->sides, zone->parts)
                                : gpu_find(&c->gpu, zone->id),
             cmd->gpu_bytes);
+        gpu_find(&c->gpu, zone->id)->changed |= zone->changed;
         FAKE_CHECK(c, !c->gpu.wrong, "the GPU is over its budget with something it could let go");
         return;
     }
@@ -661,6 +675,15 @@ fake_zone_made(
         c->zones--;
     }
     WorldStream_ZoneMade(c->ws, zone->id, units, zone->part, zone->parts);
+    /* A part of it may be there and not written yet: then it is not held. */
+    if( c->limits.sends && zone->parts > 0 && !c->gpu_forgets &&
+        gpu_hold(&c->gpu, zone->id, zone->x, zone->z, zone->map, zone->sides) )
+    {
+        zone->buffers = zone->parts;
+        zone->sent = zone->parts;
+        zone->up = zone->parts;
+        WorldStream_PartsHeld(c->ws, zone->id);
+    }
 }
 
 static void
@@ -731,6 +754,8 @@ fake_changed(
             c->region[c->now].changed[fake_place(&c->region[c->now].window, x, z)] = c->seq;
         if( id && fake_zone(c, id)->id == id )
             fake_zone(c, id)->changed = true;
+        if( id && gpu_find(&c->gpu, id) )
+            gpu_find(&c->gpu, id)->changed = true;
     }
     WorldStream_ZoneChanged(c->ws, x, z, again);
 }
@@ -756,6 +781,7 @@ fake_check_shown(struct FakeClient* c)
                 "and the renderer has it");
         }
     }
+    FAKE_CHECK(c, WorldStream_Stats(c->ws).shown_bytes == fake_drawn(c), "as many bytes are shown");
     if( w && WorldStream_Stats(c->ws).shown == w->side * w->side )
     {
         c->picture_before = 0;
