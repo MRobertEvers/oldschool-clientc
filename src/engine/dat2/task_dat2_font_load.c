@@ -1,3 +1,5 @@
+#include "coop/bridge/coop_bridge.h"
+#include "coop/kinds/coop_font_decode.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
@@ -6,7 +8,6 @@
 #include "engine/torirs_font_from_rscache.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -18,67 +19,42 @@ struct Task_Dat2FontLoad
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct Dat2BuildCache* bc;
+    struct CacheProvider* provider;
     int font_id;
-    struct RSCache_Dat2DiskArchive* font_archive;
+    struct CoopJob job;
 };
 
+/* The font, decoded by a sealed task (coop/kinds/coop_font_decode.h). */
 static int
 Task_Dat2FontLoad_Run(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
     struct Task_Dat2FontLoad* task = (struct Task_Dat2FontLoad*)task_base;
-    struct RSCache_Dat2DiskArchive* sprite_archive = NULL;
-    struct ToriRS_Font* font = NULL;
+    struct CoopParcel* part;
 
     PT_BEGIN(&task->pt);
-
-    RSCache_IO_Dat2FontLoad(io, 0, task->font_id);
-    PT_YIELD(&task->pt);
-
-    task->font_archive = RSCache_IO_Dat2FontDecode(io, 0);
-    if( !task->font_archive )
+    CoopJob_StartNow(task->provider->coop, &task->task, &task->job, COOP_KIND_FONT_DECODE,
+        (uint64_t)task->font_id + 1u, CoopFontDecode_In(CacheProvider_Profile(task->provider), task->font_id));
+    COOP_AWAIT_PART(&task->pt, &task->job);
+    part = CoopJob_TakePart(&task->job);
+    if( part )
     {
-        TORIRS_ERR("Failed to decode dat2 font archive %d\n", task->font_id);
-        PT_EXIT(&task->pt);
+        if( !CacheProvider_FontHas(task->provider, task->font_id) )
+            CacheProvider_FontAdd(task->provider, task->font_id, CoopFontDecode_Open(part));
+        CoopParcel_Free(part);
     }
-
-    RSCache_IO_Dat2SpriteLoad(io, 0, task->font_id);
-    PT_YIELD(&task->pt);
-
-    sprite_archive = RSCache_IO_Dat2SpriteDecode(io, 0);
-    if( !sprite_archive )
-    {
-        TORIRS_ERR("Failed to decode dat2 sprite archive for font %d\n", task->font_id);
-        RSCache_Dat2DiskArchiveFree(task->font_archive);
-        task->font_archive = NULL;
-        PT_EXIT(&task->pt);
-    }
-
-    font = ToriRS_FontFromDat2Archives(
-        CacheProvider_Profile(&task->bc->base),
-        task->font_archive,
-        sprite_archive,
-        task->font_id);
-    task->font_archive = NULL;
-    if( !font )
-    {
-        TORIRS_ERR("Failed to convert dat2 font %d\n", task->font_id);
-        PT_EXIT(&task->pt);
-    }
-
-    CacheProvider_FontAdd(&task->bc->base, task->font_id, font);
-
+    else if( CoopJob_Status(&task->job) == COOP_NOT_RESIDENT )
+        ToriRS_IO_NotResident(io);
+    else
+        TORIRS_ERR("Failed to decode dat2 font %d\n", task->font_id);
     PT_END(&task->pt);
 }
 
 static void
 Task_Dat2FontLoad_Free(struct ToriRS_Task* task_base)
 {
-    struct Task_Dat2FontLoad* task = (struct Task_Dat2FontLoad*)task_base;
-    if( task->font_archive )
-        RSCache_Dat2DiskArchiveFree(task->font_archive);
+    CoopJob_End(&((struct Task_Dat2FontLoad*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
@@ -92,12 +68,10 @@ CreateTask_Dat2FontLoad(
     struct CacheProvider* provider,
     int font_id)
 {
-    struct Dat2BuildCache* dat2_buildcache;
     struct Task_Dat2FontLoad* task;
 
     assert(provider);
 
-    dat2_buildcache = (struct Dat2BuildCache*)provider;
     if( CacheProvider_FontHas(provider, font_id) )
         return NULL;
 
@@ -105,7 +79,7 @@ CreateTask_Dat2FontLoad(
     assert(task);
     task->task.vtable = &Task_Dat2FontLoad_VTable;
     strcpy(task->task.name, "Dat2FontLoad");
-    task->bc = dat2_buildcache;
+    task->provider = provider;
     task->font_id = font_id;
     PT_INIT(&task->pt);
     return &task->task;

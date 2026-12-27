@@ -315,53 +315,34 @@ ToriRS_FontDrawWidthsFromDat2Metrics(
 struct ToriRS_Font*
 ToriRS_FontFromDat2Archives(
     const struct RSCache* profile,
-    struct RSCache_Dat2DiskArchive* font_archive,
-    struct RSCache_Dat2DiskArchive* sprite_archive,
+    struct RSCache_Dat2DiskArchive const* font_archive,
+    struct RSCache_Dat2DiskArchive const* sprite_archive,
     int font_id)
 {
     struct RSCache_FileList* fl;
     struct RSCache_Dat2SpritePack* pack;
     struct ToriRS_Font* font;
     struct RSCache_Dat2FontMetrics metrics;
+    bool ok;
 
     assert(profile);
-
-    if( font_id < 0 )
-    {
-        if( font_archive )
-            RSCache_Dat2DiskArchiveFree(font_archive);
-        if( sprite_archive )
-            RSCache_Dat2DiskArchiveFree(sprite_archive);
-        return NULL;
-    }
     assert(font_archive);
     assert(sprite_archive);
+    assert(font_id >= 0);
 
     fl = RSCache_FileListNewFromDecode(
         font_archive->data, font_archive->data_size, font_archive->file_count);
-    RSCache_Dat2DiskArchiveFree(font_archive);
-    if( !fl || fl->file_count <= 0 || !fl->files[0] )
-    {
-        RSCache_Dat2DiskArchiveFree(sprite_archive);
-        RSCache_FileListFree(fl);
-        return NULL;
-    }
-
-    if( !RSCache_Dat2FontMetricsDecodeProfile(
-            profile, (uint8_t const*)fl->files[0], fl->file_sizes[0], &metrics) )
-    {
-        RSCache_Dat2DiskArchiveFree(sprite_archive);
-        RSCache_FileListFree(fl);
-        return NULL;
-    }
+    ok = fl && fl->file_count > 0 && fl->files[0] &&
+         RSCache_Dat2FontMetricsDecodeProfile(profile, (uint8_t const*)fl->files[0], fl->file_sizes[0], &metrics);
     RSCache_FileListFree(fl);
+    if( !ok )
+        return NULL;
 
     pack = RSCache_Dat2SpritePackNewDecodeProfile(
         profile,
         (unsigned char const*)sprite_archive->data,
         sprite_archive->data_size,
         RSCACHE_SPRITELOAD_FLAG_NONE);
-    RSCache_Dat2DiskArchiveFree(sprite_archive);
     if( !pack )
         return NULL;
 

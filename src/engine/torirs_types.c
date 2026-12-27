@@ -805,7 +805,7 @@ ToriRS_FontFree(struct ToriRS_Font* font)
 {
     if( !font )
         return;
-    for( int i = 0; i < TORIRS_FONT_GLYPH_COUNT; i++ )
+    for( int i = 0; !font->one_block && i < TORIRS_FONT_GLYPH_COUNT; i++ )
         ToriMem_Free(ToriMem_Assets(), font->glyph_alpha[i]);
     ToriMem_Free(ToriMem_Assets(), font);
 }

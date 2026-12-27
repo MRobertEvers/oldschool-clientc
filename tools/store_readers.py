@@ -36,7 +36,6 @@ ROWS = {
     "engine/dat2/task_dat2_sprite_load.c": TABLE,
     "engine/dat2/task_dat2_clientscript_load.c": NEXT,
     "engine/dat2/task_dat2_component_pack_load.c": NEXT,
-    "engine/dat2/task_dat2_font_load.c": NEXT,
     "engine/dat2/task_dat2_music_load.c": INPUT,
     "engine/dat2/task_dat2_sound_load.c": INPUT,
     "engine/dat2/task_dat2_texture_load.c": NEXT,

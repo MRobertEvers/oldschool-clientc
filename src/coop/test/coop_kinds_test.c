@@ -14,6 +14,7 @@
 #include "coop/coop_carrier_platform.h"
 #include "coop/kinds/coop_archive_bytes.h"
 #include "coop/kinds/coop_archive_read.h"
+#include "coop/kinds/coop_font_decode.h"
 #include "coop/kinds/coop_kinds.h"
 #include "coop/kinds/coop_model_decode.h"
 #include "coop/kinds/coop_sample_decode.h"
@@ -258,6 +259,22 @@ add_sequences(
     RSCache_Dat2DiskArchiveFree(group);
 }
 
+static void
+add_fonts(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile)
+{
+    static int const ids[] = { 494, 495, 496, 645, 900000 };
+
+    for( size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); i++ )
+    {
+        store(set, disk, RSCACHE_DAT2_TABLE_FONTS, ids[i]);
+        store(set, disk, RSCACHE_DAT2_TABLE_SPRITES, ids[i]);
+        KindsSet_Add(set, COOP_KIND_FONT_DECODE, CoopFontDecode_In(profile, ids[i]));
+    }
+}
+
 /* What the set's store holds, twice over, and one that it does not. */
 static void
 add_archive_reads(struct KindsSet* set)
@@ -350,6 +367,7 @@ main(
     add_models(&set, disk, &profile);
     add_sprites(&set, disk, &profile);
     add_sequences(&set, disk, &profile);
+    add_fonts(&set, disk, &profile);
     add_archive_reads(&set);
 
     run = KindsRun_New(&set, NULL);

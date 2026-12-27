@@ -1118,6 +1118,8 @@ struct ToriRS_Sprite
 
 struct ToriRS_Font
 {
+    /* It and its glyphs are one allocation, at its start. */
+    bool one_block;
     char name[16];
     uint8_t* glyph_alpha[TORIRS_FONT_GLYPH_COUNT];
     int glyph_width[TORIRS_FONT_GLYPH_COUNT];

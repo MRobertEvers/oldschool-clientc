@@ -761,42 +761,4 @@ RSCache_IO_Dat2SoundDecode(
     return archive;
 }
 
-static inline void
-RSCache_IO_Dat2FontLoad(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int font_id)
-{
-    assert(io);
-    assert(ToriRS_IO_TaskSlot(io, slot_id)->kind == TORIRS_IOK_NONE);
-    ToriRS_IO_QueueCache(
-        io, slot_id, 0, RSCACHE_DAT2_TABLE_FONTS, font_id, TORIRS_IO_CACHE_DAT2);
-}
-
-/** Takes ownership of the archive from the slot; converter frees it.
- *  Returns NULL when the platform failed to load the archive. */
-static inline struct RSCache_Dat2DiskArchive*
-RSCache_IO_Dat2FontDecode(
-    struct ToriRS_IOBatch* io,
-    int slot_id)
-{
-    assert(io);
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
-    assert(item->kind == TORIRS_IOK_CACHE);
-    assert(item->u.cache.table_id == RSCACHE_DAT2_TABLE_FONTS);
-    assert(item->u.cache.flags == TORIRS_IO_CACHE_DAT2);
-
-    archive = item->data;
-    item->data = NULL;
-    item->data_size = 0;
-    if( item->error_code != 0 || !archive )
-    {
-        ToriRS_IO_ClearItem(item);
-        return NULL;
-    }
-    ToriRS_IO_ClearItem(item);
-    return archive;
-}
-
 #endif
