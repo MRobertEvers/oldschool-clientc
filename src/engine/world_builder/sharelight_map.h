@@ -20,6 +20,8 @@ struct SharelightMapElement
     int16_t light_attenuation;
     /* The light pass has lit it: final, and nothing may merge with it. */
     bool lit;
+    /* Its WorldBuildPlacement. */
+    int32_t placement;
 };
 
 struct SharelightMapTile

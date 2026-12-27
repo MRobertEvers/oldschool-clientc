@@ -60,7 +60,7 @@ world_zone_final_sum(
         struct ToriDraw_SceneElement rec;
 
         if( !el || ToriDraw_SceneElementPool(scene, id) != builder->static_pool ||
-            world_lit_zone_of_position(&el->world_position, builder->zone_final.size) != zone )
+            world_zone_of_position(&el->world_position, builder->zone_final.size) != zone )
             continue;
         /* The record with no address in it (as wr_put_element). */
         memcpy(&rec, el, sizeof(rec));

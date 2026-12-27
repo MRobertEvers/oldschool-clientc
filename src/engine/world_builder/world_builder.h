@@ -296,36 +296,69 @@ struct WorldBuildTerrainMesh
 
 struct WorldBuildLighting
 {
-    /* enum in world_sharelight.u.c: the zone lists, the zones, done. */
+    /* enum in world_zone_build.u.c: the zone lists, the zones, done. */
     int stage;
-    /* The next zone in WorldBuildLitZones::order. */
+    /* The next zone in WorldBuildZones::order. */
     int at;
-    /* TORIRS_REBUILD_TIMING's lighting line. */
+    /* TORIRS_REBUILD_TIMING's zones line. */
     double t_lists;
+    double t_model;
     double t_merge;
     double t_apply;
 };
 
-/** One placement the light pass lights (world_sharelight.u.c). */
-struct WorldBuildLitPlacement
+/**
+ * One loc element of a build, from its placement to its zone's turn
+ * (world_zone_build.u.c). The scenery stage PLACES it -- element id, world
+ * record, painter entry, collision, shadow, light registration -- and its
+ * model is made, contoured, posed and lit when the zone it stands in is
+ * finished, or a neighbour's light needs it, whichever is first.
+ */
+struct WorldBuildPlacement
 {
-    int32_t pool_index; /* its SharelightMap entry */
-    int zone;           /* the zone it is finished with: its position's */
-    int16_t x;          /* the tile it is anchored on */
+    int32_t element_id;
+    int32_t loc_id;          /* the map's loc: whose config the contour pass reads */
+    int32_t config_id;       /* what its transforms resolved to: whose model it is */
+    int32_t seq_id;          /* the sequence it plays, -1 none */
+    int32_t light;           /* its SharelightMap entry, -1: lit when its model is built */
+    int32_t painter_element; /* the painter entry its model's height goes to, -1 */
+    int16_t zone;            /* the zone it is finished with: its position's */
+    int16_t x;               /* the tile it is anchored on */
     int16_t z;
     uint8_t level;
-    uint8_t shared;   /* sharelight, else default-lit */
-    uint8_t gathered; /* its merges are made */
+    uint8_t shape;
+    uint8_t rotation;
+    uint8_t deferred_angle;
+    uint8_t post_orient;
+    uint8_t size_x;
+    uint8_t size_z;
+    uint8_t positioned; /* its element was put on its tile (scenery_element_position_init) */
+    uint8_t binds_seq;  /* its shape binds its sequence (a roof's does not) */
+    uint8_t shared;     /* sharelight, else default-lit; read only with a light entry */
+    uint8_t modelled;   /* its model is made */
+    uint8_t gathered;   /* its merges are made */
 };
 
-/** The light pass's zones: what it finishes with each, and what reaches it.
- *  Made at the pass's start, freed at its end (or with the build maps). */
-struct WorldBuildLitZones
+/** The last answer of scenery_model_available, for one map square's slice of
+ *  locs (cleared at the start of each: world_builder_square_scenery_step). */
+struct WorldBuildModelAsk
 {
+    int asked;
+    int config_id;
+    int shape;
+    int missing;
+    int available;
+};
+
+/** The build's placements, in placement order, and by zone once the zones'
+ *  turn comes. Freed with the build maps. */
+struct WorldBuildZones
+{
+    struct WorldBuildPlacement* placements;
+    int placement_count;
+    int placement_cap;
     int size;   /* zones a side */
     int* order; /* every zone, nearest the centre first */
-    struct WorldBuildLitPlacement* placements;
-    int placement_count;
     /* Placements by zone: members[member_first[z] .. member_first[z + 1]). */
     int* members;
     int* member_first;
@@ -333,6 +366,10 @@ struct WorldBuildLitZones
     int* reach;
     int* reach_first;
     uint8_t* gathered; /* zone: everything in its reach list is gathered */
+    /* The config the zone's last model was made from: a zone's members come
+     * by loc id, as a square lists them. Good for one zone's unit. */
+    struct ToriRS_Location* config;
+    int config_id;
 };
 
 /** TORIRS_ZONE_FINAL_CHECK (world_zone_final.u.c): each finished zone's sum. */
@@ -366,9 +403,13 @@ enum WorldBuildStage
     WORLD_BUILD_STAGE_SCENERY,
     /* RebuildCenterzoneEnd, in pieces. */
     WORLD_BUILD_STAGE_END_COLLISION,
+    /* The EDIT layout's placements; a STATIC build's are contoured with
+     * their zone. */
     WORLD_BUILD_STAGE_END_CONTOUR,
     WORLD_BUILD_STAGE_END_PASSES,
     WORLD_BUILD_STAGE_END_TERRAIN_MESH,
+    /* The locs' models, contour and light, a zone a unit, nearest first
+     * (world_zone_build.u.c). */
     WORLD_BUILD_STAGE_END_LIGHTING,
     WORLD_BUILD_STAGE_END_FINISH,
     WORLD_BUILD_STAGE_END_REPORT,
@@ -568,7 +609,8 @@ struct WorldBuilder
 
     struct WorldBuilderStats stats;
     struct WorldBuilderSlh slh;
-    struct WorldBuildLitZones lit_zones;
+    struct WorldBuildZones zones;
+    struct WorldBuildModelAsk model_ask;
     struct WorldBuildZoneFinal zone_final;
     /** The stepped build (WorldBuilder_BuildBegin*); idle when !build.active. */
     struct WorldBuilderBuild build;

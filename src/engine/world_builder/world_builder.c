@@ -343,6 +343,7 @@ WorldBuilder_LowmemLevelBuilt(struct WorldBuilder const* builder)
 #include "world_collision.u.c"
 #include "world_scenery.u.c"
 #include "world_sharelight.u.c"
+#include "world_zone_build.u.c"
 #include "log/torirs_log.h"
 // clang-format on
 
@@ -522,8 +523,9 @@ world_builder_free_transient_maps(struct WorldBuilder* builder)
         occluder_buildmap_free(builder->occluder_buildmap);
     contour_ground_q_free(&builder->contour_ground_queue);
     slh_release(&builder->slh);
-    world_lit_zones_release(&builder->lit_zones);
+    world_zones_release(&builder->zones);
     world_zone_final_release(&builder->zone_final);
+    memset(&builder->model_ask, 0, sizeof(builder->model_ask));
     builder->blendmap = NULL;
     builder->overlaymap = NULL;
     builder->terrain_shapemap = NULL;
@@ -1070,6 +1072,7 @@ world_builder_square_scenery_step(
      * loc instance, so a square that renders bare terrain looks identical whether
      * the configs are missing, the morph resolved to nothing, or every instance
      * landed out of bounds. Count them apart. */
+    memset(&builder->model_ask, 0, sizeof(builder->model_ask));
     end = per_unit > map_locs->locs_count - cur->loc_index ? map_locs->locs_count
                                                             : cur->loc_index + per_unit;
     for( int i = cur->loc_index; i < end; i++ )
@@ -1222,6 +1225,7 @@ WorldBuilder_RebuildInstanceZoneScenery(
 
     if( !map_locs )
         return;
+    memset(&builder->model_ask, 0, sizeof(builder->model_ask));
 
     for( int i = 0; i < map_locs->locs_count; i++ )
     {

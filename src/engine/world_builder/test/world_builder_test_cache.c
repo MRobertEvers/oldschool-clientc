@@ -1201,18 +1201,22 @@ test_world_builder_bench(void)
 
     /* Lumbridge: map square (50,50); the player's tile centre is
      * (50*64+32) -> zone 404. Prefetch the full 3x3 the classic 104x104
-     * scene can touch. */
+     * scene can touch. WB_SQUARE=x,z: another square. */
+    int square_x = 50;
+    int square_z = 50;
+    if( getenv("WB_SQUARE") && sscanf(getenv("WB_SQUARE"), "%d,%d", &square_x, &square_z) != 2 )
+        abort();
     int chunks[18];
     int count = 0;
-    for( int mx = 49; mx <= 51; mx++ )
-        for( int mz = 49; mz <= 51; mz++ )
+    for( int mx = square_x - 1; mx <= square_x + 1; mx++ )
+        for( int mz = square_z - 1; mz <= square_z + 1; mz++ )
         {
             chunks[count * 2] = mx;
             chunks[count * 2 + 1] = mz;
             count++;
         }
-    int zone_x = (50 * 64 + 32) / 8;
-    int zone_z = (50 * 64 + 32) / 8;
+    int zone_x = (square_x * 64 + 32) / 8;
+    int zone_z = (square_z * 64 + 32) / 8;
 
     double t0 = bench_now_ms();
     run_task(
