@@ -4,6 +4,7 @@
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/store_read.h"
 #include "engine/torirs_component_from_rscache.h"
 
 #include <assert.h>
@@ -12,73 +13,36 @@
 #include <string.h>
 #include "log/torirs_log.h"
 
-struct Task_Dat2ComponentPackLoad
+/* The group in `archive`, which stays the caller's. NULL, with a line naming
+ * the group, when its bytes are none. The interfaces table's version is the
+ * cache revision the if1/if3 field layout is keyed on (see
+ * RSCACHE_DAT2_COMPONENT_INDEX_REVISION_237). */
+static struct ToriRS_ComponentPack*
+pack_from_archive(
+    struct Dat2BuildCache* bc,
+    int iface_id,
+    struct RSCache_Dat2DiskArchive* archive)
 {
-    struct ToriRS_Task task;
-    struct pt pt;
-    struct Dat2BuildCache* bc;
-    int iface_id;
-};
+    struct RSCache_ReferenceTable const* const listing =
+        dat2_buildcache_reference_table_get(bc, RSCACHE_DAT2_TABLE_INTERFACES);
+    struct RSCache_Dat2ComponentPack* rscache_pack;
+    struct ToriRS_ComponentPack* torirs_pack;
 
-static int
-Task_Dat2ComponentPackLoad_Run(
-    struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
-{
-    struct Task_Dat2ComponentPackLoad* task = (struct Task_Dat2ComponentPackLoad*)task_base;
-    struct RSCache_Dat2ComponentPack* rscache_pack = NULL;
-    struct ToriRS_ComponentPack* torirs_pack = NULL;
-    struct RSCache_ReferenceTable* table = NULL;
-
-    PT_BEGIN(&task->pt);
-
-    /* The interfaces table version is the cache revision the if1/if3 field
-     * layout is keyed on (see RSCACHE_DAT2_COMPONENT_INDEX_REVISION_237). */
-    if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_INTERFACES) )
-    {
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_INTERFACES);
-        PT_YIELD(&task->pt);
-
-        table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
-        if( !table )
-        {
-            TORIRS_ERR("Failed to load interfaces reference table\n");
-            PT_EXIT(&task->pt);
-        }
-        dat2_buildcache_reference_table_add(task->bc, RSCACHE_DAT2_TABLE_INTERFACES, table);
-    }
-
-    RSCache_IO_Dat2ComponentPackLoad(io, 0, task->iface_id);
-    PT_YIELD(&task->pt);
-
-    table = dat2_buildcache_reference_table_get(task->bc, RSCACHE_DAT2_TABLE_INTERFACES);
-    rscache_pack = RSCache_IO_Dat2ComponentPackDecode(
-        io,
-        0,
-        table ? table->version : RSCACHE_DAT2_COMPONENT_INDEX_REVISION_UNKNOWN,
-        CacheProvider_Profile(&task->bc->base));
+    assert(listing);
+    rscache_pack = RSCache_Dat2ComponentPackNewFromArchive(
+        archive, iface_id, RSCache_Dat2ComponentDecodeRevFromProfile(CacheProvider_Profile(&bc->base), listing->version));
     if( !rscache_pack )
     {
-        TORIRS_ERR("Failed to decode dat2 component pack %d\n", task->iface_id);
-        PT_EXIT(&task->pt);
+        TORIRS_ERR("Failed to decode interface group %d\n", iface_id);
+        return NULL;
     }
-
+    /* Copies every field by value and deep-copies every array it keeps, so the
+     * decoded form has no reader left. */
     torirs_pack = ToriRS_ComponentPackFromRSCacheDat2(rscache_pack);
-    /* The converted pack copies every field by value and deep-copies every
-     * array it keeps, so the decoded form has no reader left the moment this
-     * returns. It used to be handed to the build cache, which held all 25 of
-     * them for the session and was never asked for one. */
     RSCache_Dat2ComponentPackFree(rscache_pack);
-    rscache_pack = NULL;
     if( !torirs_pack )
-    {
-        TORIRS_ERR("Failed to convert dat2 component pack %d\n", task->iface_id);
-        PT_EXIT(&task->pt);
-    }
-
-    CacheProvider_ComponentPackAdd(&task->bc->base, task->iface_id, torirs_pack);
-
-    PT_END(&task->pt);
+        TORIRS_ERR("Failed to convert interface group %d\n", iface_id);
+    return torirs_pack;
 }
 
 /*
@@ -98,9 +62,7 @@ Dat2_ComponentPackDecodeResident(
     struct Dat2ResidentTable const* table;
     struct RSCache_ReferenceTable* listing;
     struct RSCache_Dat2DiskArchive* archive;
-    struct RSCache_Dat2ComponentPack* rscache_pack;
-    struct ToriRS_ComponentPack* torirs_pack;
-    const struct RSCache* profile;
+    struct ToriRS_ComponentPack* pack;
 
     assert(provider);
     table = bc->resident[RSCACHE_DAT2_TABLE_INTERFACES];
@@ -114,20 +76,63 @@ Dat2_ComponentPackDecodeResident(
         TORIRS_ERR("Failed to decompress resident interface group %d\n", iface_id);
         return NULL;
     }
-    profile = CacheProvider_Profile(provider);
-    rscache_pack = RSCache_Dat2ComponentPackNewFromArchive(
-        archive, iface_id, RSCache_Dat2ComponentDecodeRevFromProfile(profile, listing->version));
+    pack = pack_from_archive(bc, iface_id, archive);
     RSCache_Dat2DiskArchiveFree(archive);
-    if( !rscache_pack )
+    return pack;
+}
+
+struct Task_Dat2ComponentPackLoad
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct Dat2BuildCache* bc;
+    int iface_id;
+    struct StoreRead read;
+};
+
+/* From the resident archive where there is one, as every client has from its
+ * boot on: nothing is read for a group in memory. */
+static int
+Task_Dat2ComponentPackLoad_Run(
+    struct ToriRS_Task* task_base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_Dat2ComponentPackLoad* task = (struct Task_Dat2ComponentPackLoad*)task_base;
+    struct ToriRS_ComponentPack* pack = NULL;
+    struct RSCache_ReferenceTable* table;
+    struct RSCache_Dat2DiskArchive* archive;
+
+    PT_BEGIN(&task->pt);
+
+    if( CacheProvider_ComponentPackRequire(&task->bc->base, task->iface_id) )
+        PT_EXIT(&task->pt);
+
+    if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_INTERFACES) )
     {
-        TORIRS_ERR("Failed to decode resident interface group %d\n", iface_id);
-        return NULL;
+        RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_INTERFACES);
+        PT_YIELD(&task->pt);
+
+        table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+        if( !table )
+        {
+            TORIRS_ERR("Failed to load interfaces reference table\n");
+            PT_EXIT(&task->pt);
+        }
+        dat2_buildcache_reference_table_add(task->bc, RSCACHE_DAT2_TABLE_INTERFACES, table);
     }
-    torirs_pack = ToriRS_ComponentPackFromRSCacheDat2(rscache_pack);
-    RSCache_Dat2ComponentPackFree(rscache_pack);
-    if( !torirs_pack )
-        TORIRS_ERR("Failed to convert resident interface group %d\n", iface_id);
-    return torirs_pack;
+
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_INTERFACES, task->iface_id));
+    archive = StoreRead_Dat2(&task->read);
+    if( archive )
+        pack = pack_from_archive(task->bc, task->iface_id, archive);
+    else
+        TORIRS_ERR("Failed to read interface group %d\n", task->iface_id);
+    StoreRead_End(&task->read);
+    if( pack )
+        CacheProvider_ComponentPackAdd(&task->bc->base, task->iface_id, pack);
+
+    PT_END(&task->pt);
 }
 
 static void

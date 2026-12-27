@@ -1,12 +1,12 @@
 #include "asyncio.h"
 #include "mem/torirs_mem.h"
-#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/cs2_jit_cache.h"
 #include "engine/cs2_script_decode.h"
 #include "engine/cs2vm2_script_from_rscache.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/store_read.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -20,12 +20,13 @@ struct Task_Dat2ClientScriptLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int script_id;
+    struct StoreRead read;
 };
 
 /*
  * A script's archive to a prepared script with its jit overlay, ready to be
- * filed: what both loads below end in. Consumes `archive`. NULL, with a line
- * naming the script, when its bytes are no client script.
+ * filed: what both loads below end in. `archive` stays the caller's. NULL, with
+ * a line naming the script, when its bytes are no client script.
  *
  * The trailer decides the layout, by trying rather than by revision: on
  * cache.osrs239 (revision >= 237, so its table says v2) most scripts are still
@@ -66,7 +67,6 @@ clientscript_from_archive(
             RSCache_ClientScriptFree(launch);
         }
     }
-    RSCache_Dat2DiskArchiveFree(archive);
     if( !script )
     {
         TORIRS_ERR("Failed to decode dat2 clientscript %d\n", script_id);
@@ -91,16 +91,15 @@ Task_Dat2ClientScriptLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_ClientScriptLoad(io, 0, task->script_id);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_ClientScriptTake(io, 0, task->script_id);
-    if( !archive )
-    {
+    /* Only for a script no resident archive has: CreateTask looked. */
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CLIENTSCRIPT, task->script_id));
+    archive = StoreRead_Dat2(&task->read);
+    if( archive )
+        script = clientscript_from_archive(task->bc, task->script_id, archive);
+    else
         TORIRS_ERR("Failed to read dat2 clientscript %d\n", task->script_id);
-        PT_EXIT(&task->pt);
-    }
-    script = clientscript_from_archive(task->bc, task->script_id, archive);
+    StoreRead_End(&task->read);
     if( !script )
         PT_EXIT(&task->pt);
 
@@ -127,6 +126,7 @@ Dat2_ClientScriptDecodeResident(
     struct Dat2ResidentTable const* table;
     struct RSCache_ReferenceTable* listing;
     struct RSCache_Dat2DiskArchive* archive;
+    struct CS2VM2_Script* script;
 
     assert(provider);
     table = bc->resident[RSCACHE_DAT2_TABLE_CLIENTSCRIPT];
@@ -140,7 +140,9 @@ Dat2_ClientScriptDecodeResident(
         TORIRS_ERR("Failed to decompress resident clientscript %d\n", script_id);
         return NULL;
     }
-    return clientscript_from_archive(bc, script_id, archive);
+    script = clientscript_from_archive(bc, script_id, archive);
+    RSCache_Dat2DiskArchiveFree(archive);
+    return script;
 }
 
 static void

@@ -2,6 +2,7 @@
 #include "mem/torirs_mem.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/store_read.h"
 #include "engine/title_panel.h"
 #include "engine/torirs_types.h"
 
@@ -44,6 +45,7 @@ struct Task_Dat2TitlePanelLoad
     /** Provider name the composited panel is registered under. */
     char sprite_name[64];
     int archive_id;
+    struct StoreRead read;
 };
 
 static int
@@ -103,21 +105,16 @@ Task_Dat2TitlePanelLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    RSCache_IO_Dat2RecordGroupLoad(io, 0, RSCACHE_DAT2_TABLE_BINARY, task->archive_id);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2RecordGroupDecode(io, 0, RSCACHE_DAT2_TABLE_BINARY);
-    if( !archive )
-    {
-        TORIRS_ERR("title panel: '%s' did not load\n", task->archive_name);
-        PT_EXIT(&task->pt);
-    }
-
-    if( task->kind == DAT2_TITLE_PANEL_WIDE_PNG )
+    /* Decoded here: it is one picture a session, which the boot is waiting for,
+     * and a sealed task would put a JPEG decoder in the worker for it. */
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_BINARY, task->archive_id));
+    archive = StoreRead_Dat2(&task->read);
+    if( archive && task->kind == DAT2_TITLE_PANEL_WIDE_PNG )
         sprite = ToriRS_TitleWidePanelFromPng(archive->data, archive->data_size);
-    else
+    else if( archive )
         sprite = ToriRS_TitlePanelFromJpeg(archive->data, archive->data_size);
-    RSCache_Dat2DiskArchiveFree(archive);
+    StoreRead_End(&task->read);
     if( !sprite )
     {
         TORIRS_ERR(
