@@ -321,7 +321,6 @@ app_async_polls(struct App* app)
     if( UITreeRefresh_Take(&app->tree_refresh) )
     {
         UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        app_request_cs1_eval(app);
         RedrawRequest_Raise(&app->redraw_request);
     }
 }

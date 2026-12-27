@@ -7,10 +7,7 @@
 
 #include <stdbool.h>
 
-/* On CS1VM_EXECNO_YIELD the host must not have mutated VM state; the opcode
- * checkpoint in cs1vm_run_script rolls the register file and pc back so the
- * eval can be re-entered after external host work. */
-#define CS1VM_EXECNO_YIELD -2
+/* What one opcode did (cs1vm.c). */
 #define CS1VM_EXECNO_ERROR -1
 #define CS1VM_EXECNO_OK 0
 #define CS1VM_EXECNO_DONE 1
@@ -38,23 +35,6 @@
 
 #define CS1VM_MAX_CYCLES 4096
 
-enum CS1VM_EvalStatus
-{
-    CS1VM_EVAL_DONE,    /* out params valid */
-    CS1VM_EVAL_YIELDED, /* host staged a load; caller retries after servicing it */
-    CS1VM_EVAL_ERROR,   /* contract violation (see yield_halt_*) */
-};
-
-/* CS1 has no frames, call stack, or operand stacks, so a yield checkpoint is
- * the whole register file. Same contract as CS2VM2_YieldCheckpoint: restore
- * resets pc to the yielding opcode so it re-runs on the retry. */
-struct CS1VM_YieldCheckpoint
-{
-    int acc;
-    int pending_arith;
-    int pc;
-};
-
 #define CS1VM_USER(vm) ((struct CS1VM*)(vm))->user
 
 struct CS1VM
@@ -66,15 +46,6 @@ struct CS1VM
     int acc;
     int pending_arith;
     int pc;
-
-    /* Tracks cooperative yields for the current opcode site; error if > 1.
-     * Keyed by script index too: scripts within one component share pc values. */
-    int yield_halt_script_index;
-    int yield_halt_pc;
-    int yield_halt_count;
-
-    /* Script index being evaluated, for the yield-halt key. */
-    int script_index;
 
     /* Diagnostics for the opcode that last caused CS1VM_EXECNO_ERROR. */
     int last_error_opcode;
@@ -90,25 +61,20 @@ CS1VM_BindHost(
     void* user,
     CS1VM_HostExec_Fn host_exec);
 
-/**
- * getIfVar: run one value script to completion. On CS1VM_EVAL_DONE *out_value
- * holds the result, which may be a CS1VM_VALUE_ERR_* sentinel.
- */
-enum CS1VM_EvalStatus
+/** getIfVar: run one value script to its end. The answer may be a
+ *  CS1VM_VALUE_ERR_* sentinel: a script that is absent or malformed still has a
+ *  value, as in the reference. */
+int
 CS1VM_EvalValue(
     struct CS1VM* vm,
     struct CS1VM_ComponentScripts const* set,
-    int script_index,
-    int* out_value);
+    int script_index);
 
-/**
- * getIfActive: every comparator entry must pass for the component to be active.
- * A component with no comparators is never active.
- */
-enum CS1VM_EvalStatus
+/** getIfActive: every comparator entry must pass for the component to be active.
+ *  A component with no comparators is never active. */
+bool
 CS1VM_EvalActive(
     struct CS1VM* vm,
-    struct CS1VM_ComponentScripts const* set,
-    bool* out_active);
+    struct CS1VM_ComponentScripts const* set);
 
 #endif /* CS1VM_H */

@@ -224,7 +224,7 @@ app_frame_logic(
 
     app_rebuild_mark(app, "pre");
     /* Async completions: world load finish, texture publish, deferred seq
-     * binds, and any queued tree refresh (relayout + CS1 + redraw). */
+     * binds, and any queued tree refresh (relayout + redraw). */
     app_async_polls(app);
     app_rebuild_mark(app, "async_polls");
 

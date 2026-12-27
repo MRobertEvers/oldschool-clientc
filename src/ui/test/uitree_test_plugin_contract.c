@@ -120,7 +120,7 @@ void test_plugin_contract_copy(void)
                 UITree_CompScripts(tree, copy) != UITree_CompScripts(tree, source) &&
                 UITree_CompScripts(tree, copy)[0][2] == 3,
                 "copy owns native behavior scripts");
-    TEST_ASSERT(tree->cs1_script_nodes == 2, "copied behavior joins CS1 evaluation");
+    TEST_ASSERT(tree->cs1_scripts.count == 2, "copied behavior joins CS1 evaluation");
     TEST_ASSERT(UITree_CompNativeHide(tree, copy), "copy preserves native hide");
     TEST_ASSERT(UITree_CompClickMask(tree, copy) == 0x123456, "copy preserves native click mask");
     TEST_ASSERT(UITree_CompColour(tree, copy) == 0x125678 && UITree_CompFillColour(tree, copy) == 0xabcdef,
@@ -139,7 +139,7 @@ void test_plugin_contract_copy(void)
     UITree_ApplyText(tree, source_id, "changed");
     UITree_ApplyComponentParam(tree, source_id, 101, 0, "changed");
     UITree_CcDelete(tree, source);
-    TEST_ASSERT(tree->cs1_script_nodes == 1, "source deletion preserves copied CS1 registration");
+    TEST_ASSERT(tree->cs1_scripts.count == 1, "source deletion preserves copied CS1 registration");
     text = UITree_ComponentParamGetStr(tree, copy_id, 101);
     TEST_ASSERT(text && strcmp(text, "source parameter") == 0, "copy owns parameters after source deletion");
     TEST_ASSERT(UITree_CompDataText(tree, copy) && strcmp(UITree_CompDataText(tree, copy), "live source") == 0,

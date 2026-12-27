@@ -961,12 +961,6 @@ app_logic_tick(struct App* app)
     if( app_cs2_enqueue_followups(app) )
         redraw = 1;
 
-    /* CS1 (IF1) value scripts drive active state and %N text. The reference
-     * re-evaluates them at draw time; here a task does it once per tick so the
-     * VM's asset yields can be serviced asynchronously, and the emit pass just
-     * reads the cached results (the task raises the redraw request on change). */
-    app_request_cs1_eval(app);
-
     {
         static int anim_dbg = -1;
         static int anim_dbg_tick = 0;

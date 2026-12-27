@@ -11,24 +11,6 @@
 #include <assert.h>
 #include "mem/torirs_mem.h"
 
-/* Wrapper protothread that owns one CS1 evaluation pass: awaits the eval
- * task (which may itself yield for pack loads), then clears the in-flight
- * gate and requests a redraw when a cached result changed. */
-struct Task_AppCS1Eval
-{
-    struct ToriRS_Task task;
-    struct pt pt;
-    struct App* app;
-};
-
-/* Private to this unit, declared up front so definition order is free. */
-static int
-Task_AppCS1Eval_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io);
-static void
-Task_AppCS1Eval_Free(struct ToriRS_Task* base);
-
 /* Resolve a component id at the point an app-owned action is about to use it.
  * Interaction and minimenu models deliberately retain ids across frames, while
  * CC_DELETEALL may reclaim their old node and plugin layouts may suppress an
@@ -429,54 +411,6 @@ app_inv_ui_host_change(
 
     UITree_HostInputsChanged(&app->ui_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY));
     RedrawRequest_Raise(&app->redraw_request);
-}
-
-static int
-Task_AppCS1Eval_Run(
-    struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
-{
-    struct Task_AppCS1Eval* self = (struct Task_AppCS1Eval*)base;
-    struct App* app = self->app;
-
-    PT_BEGIN(&self->pt);
-    app->cs1_host.eval_dirty = false;
-    PT_TASK_AWAITSELF_IF(CreateTask_CS1Eval(&app->cs1_host));
-    RS_CS1Host_SetEvalInflight(&app->cs1_host, false);
-    if( app->cs1_host.eval_dirty )
-        RedrawRequest_Raise(&app->redraw_request);
-    PT_END(&self->pt);
-}
-
-static void
-Task_AppCS1Eval_Free(struct ToriRS_Task* base)
-{
-    ToriMem_Free(ToriMem_Script(), base);
-}
-
-static struct ToriRS_TaskVTable Task_AppCS1Eval_VTable = {
-    .run = Task_AppCS1Eval_Run,
-    .free = Task_AppCS1Eval_Free,
-};
-
-/* Request a CS1 evaluation pass; at most one is ever in flight (the tick
- * re-requests every 20ms anyway, so a busy pass simply coalesces). Never
- * blocks — the frame pump drives it. */
-void
-app_request_cs1_eval(struct App* app)
-{
-    struct Task_AppCS1Eval* task;
-
-    if( RS_CS1Host_EvalInflight(&app->cs1_host) )
-        return;
-    task = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*task));
-    assert(task);
-    task->task.vtable = &Task_AppCS1Eval_VTable;
-    strncpy(task->task.name, "AppCS1Eval", sizeof(task->task.name) - 1);
-    task->app = app;
-    PT_INIT(&task->pt);
-    RS_CS1Host_SetEvalInflight(&app->cs1_host, true);
-    App_TaskDetach(app, &task->task);
 }
 
 int

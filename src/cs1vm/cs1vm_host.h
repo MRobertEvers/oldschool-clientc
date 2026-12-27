@@ -66,11 +66,8 @@ struct CS1VM_HostRequest
 
 struct CS1VM;
 
-/**
- * Returns CS1VM_EXECNO_OK (out_value filled), CS1VM_EXECNO_YIELD (host staged a
- * pending load and left VM state untouched), or CS1VM_EXECNO_ERROR.
- */
-typedef int (*CS1VM_HostExec_Fn)(
+/** Fills in request->out_value, now: a value script never waits. */
+typedef void (*CS1VM_HostExec_Fn)(
     struct CS1VM* vm,
     struct CS1VM_HostRequest* request);
 

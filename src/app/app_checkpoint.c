@@ -607,9 +607,8 @@ App_CheckpointAfterRestore(struct App* app)
     PluginFrameBinding_Invalidate(&app->plugin_frame_binding);
     UITree_FrameForget(app->tree);
 
-    /* Everything that reads the session: a relayout (the tree did it), the
-     * CS1 conditions, and a frame. */
-    app->cs1_host.eval_dirty = true;
+    /* Everything that reads the session: a relayout (the tree did it) and a
+     * frame. */
     UITreeRefresh_Raise(&app->tree_refresh);
     RedrawRequest_Raise(&app->redraw_request);
     /* The inventories came back without a change callback: their icons are

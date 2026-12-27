@@ -1140,7 +1140,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	cs2vm2/cs2vm2.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_runtime.c cs2vm2/cs2vm2_profiling.c cs2vm2/cs2vm2_trigger_args.c \
 	cs2vm2/cs2vm2_strpool.c \
 	cs1vm/cs1vm.c cs1vm/cs1vm_script.c \
-	game/rs_player_stats.c game/rs_cs1_host.c game/task_cs1_run.c \
+	game/rs_player_stats.c game/rs_cs1_host.c \
 	game/rs_hitsplat.c engine/dat2/task_dat2_hitsplat_load.c \
 	game/rs_healthbar.c engine/dat2/task_dat2_healthbar_load.c \
 	game/rs_soundscape.c engine/dat2/task_dat2_soundscape_load.c \

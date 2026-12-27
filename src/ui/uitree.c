@@ -324,6 +324,7 @@ uitree_all_sets_ensure_pos(
     UITreeNodeSet_EnsurePosCap(&tree->wheel_hooks, need_cap);
     UITreeNodeSet_EnsurePosCap(&tree->opkeys, need_cap);
     UITreeNodeSet_EnsurePosCap(&tree->client_code, need_cap);
+    UITreeNodeSet_EnsurePosCap(&tree->cs1_scripts, need_cap);
     UITreeNodeSet_EnsurePosCap(&tree->resize_hooks, need_cap);
     UITreeNodeSet_EnsurePosCap(&tree->sub_change_hooks, need_cap);
     UITreeNodeSet_EnsurePosCap(&tree->scroll_layers, need_cap);
@@ -371,6 +372,7 @@ uitree_all_sets_trim(struct UITree* tree)
     UITreeNodeSet_Trim(&tree->wheel_hooks, cap);
     UITreeNodeSet_Trim(&tree->opkeys, cap);
     UITreeNodeSet_Trim(&tree->client_code, cap);
+    UITreeNodeSet_Trim(&tree->cs1_scripts, cap);
     UITreeNodeSet_Trim(&tree->resize_hooks, cap);
     UITreeNodeSet_Trim(&tree->sub_change_hooks, cap);
     UITreeNodeSet_Trim(&tree->scroll_layers, cap);
@@ -393,6 +395,7 @@ uitree_all_sets_free(struct UITree* tree)
     UITreeNodeSet_Free(&tree->wheel_hooks);
     UITreeNodeSet_Free(&tree->opkeys);
     UITreeNodeSet_Free(&tree->client_code);
+    UITreeNodeSet_Free(&tree->cs1_scripts);
     UITreeNodeSet_Free(&tree->resize_hooks);
     UITreeNodeSet_Free(&tree->sub_change_hooks);
     UITreeNodeSet_Free(&tree->scroll_layers);
@@ -420,6 +423,7 @@ uitree_all_sets_clear(struct UITree* tree)
     UITreeNodeSet_Clear(&tree->wheel_hooks);
     UITreeNodeSet_Clear(&tree->opkeys);
     UITreeNodeSet_Clear(&tree->client_code);
+    UITreeNodeSet_Clear(&tree->cs1_scripts);
     UITreeNodeSet_Clear(&tree->resize_hooks);
     UITreeNodeSet_Clear(&tree->sub_change_hooks);
     UITreeNodeSet_Clear(&tree->scroll_layers);
@@ -647,6 +651,7 @@ uitree_live_unregister(
     UITreeNodeSet_Remove(&tree->wheel_hooks, idx);
     UITreeNodeSet_Remove(&tree->opkeys, idx);
     UITreeNodeSet_Remove(&tree->client_code, idx);
+    UITreeNodeSet_Remove(&tree->cs1_scripts, idx);
     UITreeNodeSet_Remove(&tree->resize_hooks, idx);
     UITreeNodeSet_Remove(&tree->sub_change_hooks, idx);
     UITreeNodeSet_Remove(&tree->scroll_layers, idx);
@@ -679,6 +684,8 @@ uitree_live_register(
         UITreeNodeSet_Add(&tree->debug_overlays, idx);
     if( UITree_CompClientCode(tree, c) > 0 )
         UITreeNodeSet_Add(&tree->client_code, idx);
+    if( UITree_CompScriptsCount(tree, c) > 0 )
+        UITreeNodeSet_Add(&tree->cs1_scripts, idx);
     if( UITree_HasOpKeys(tree, c) )
         UITreeNodeSet_Add(&tree->opkeys, idx);
     if( UITree_CompComponentId(tree, c) >= 0 )
@@ -784,6 +791,7 @@ UITree_VerifyLiveSets(struct UITree const* tree)
             assert(!UITreeNodeSet_Contains(&tree->models, (int32_t)i));
             assert(!UITreeNodeSet_Contains(&tree->timer_hooks, (int32_t)i));
             assert(!UITreeNodeSet_Contains(&tree->client_code, (int32_t)i));
+            assert(!UITreeNodeSet_Contains(&tree->cs1_scripts, (int32_t)i));
             continue;
         }
         expect = UITree_CompType(tree, i) == UIELEM_RS_MODEL;
@@ -794,6 +802,8 @@ UITree_VerifyLiveSets(struct UITree const* tree)
         assert(!!UITreeNodeSet_Contains(&tree->debug_overlays, (int32_t)i) == !!expect);
         expect = UITree_CompClientCode(tree, i) > 0;
         assert(!!UITreeNodeSet_Contains(&tree->client_code, (int32_t)i) == !!expect);
+        expect = UITree_CompScriptsCount(tree, i) > 0;
+        assert(!!UITreeNodeSet_Contains(&tree->cs1_scripts, (int32_t)i) == !!expect);
         expect = UITree_CompOpKeys(tree, i) != 0;
         assert(!!UITreeNodeSet_Contains(&tree->opkeys, (int32_t)i) == !!expect);
         expect = UITree_HasHook(tree, (int)i, UITREE_HOOK_ON_TIMER);
@@ -2009,16 +2019,6 @@ UITree_New(uint32_t hint)
     return tree;
 }
 
-/* One fewer node carries CS1 scripts. The count exists so the per-tick CS1 pass
- * can skip its whole-tree scan on an if3/CS2 tree, where nothing has any — see
- * UITree_HasCS1Scripts. */
-static void
-uitree_cs1_script_nodes_drop(struct UITree* tree)
-{
-    assert(tree->cs1_script_nodes > 0);
-    tree->cs1_script_nodes--;
-}
-
 struct UITreeModelRenderCache*
 UITree_ModelRenderCacheMut(struct UITree* tree, int component)
 {
@@ -2275,7 +2275,7 @@ uitree_text_free(struct UITree* tree, char* text)
 }
 
 /* Free a node's CS1 value scripts and comparators (on its ext record) and
- * zero their counts. The caller keeps UITree::cs1_script_nodes. */
+ * zero their counts. The caller keeps UITree::cs1_scripts. */
 static void
 uitree_behavior_scripts_free(struct UITree* tree, int c)
 {
@@ -2418,8 +2418,6 @@ uitree_reclaim_subtree(
         child = next;
     }
 
-    if( UITree_CompScriptsCount(tree, idx) > 0 )
-        uitree_cs1_script_nodes_drop(tree);
     /* A CC_DELETEALL can reclaim the node a drag is still running on. */
     UITree_SetComponentDragActive(tree, idx, 0);
     /* Drop live-set membership before clearing type/id/hooks. */
@@ -3701,8 +3699,6 @@ UITree_SetBehavior(
     int const old_client_code = UITree_CompClientCode(tree, c);
     uint8_t const old_hide = UITree_CompHide(tree, c);
 
-    if( UITree_CompScriptsCount(tree, c) > 0 )
-        uitree_cs1_script_nodes_drop(tree);
     uitree_behavior_scripts_free(tree, c);
 
     UITree_CompSetHide(tree, c, src->hide);
@@ -3718,7 +3714,9 @@ UITree_SetBehavior(
     UITree_CompSetComparatorCount(tree, c, src->comparator_count);
     UITree_CompSetScriptKind(tree, c, src->script_kind);
     if( src->scripts_count > 0 )
-        tree->cs1_script_nodes++;
+        UITreeNodeSet_Add(&tree->cs1_scripts, idx);
+    else
+        UITreeNodeSet_Remove(&tree->cs1_scripts, idx);
 
     if( (old_client_code > 0) != (src->client_code > 0) )
     {

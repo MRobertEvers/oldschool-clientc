@@ -166,7 +166,7 @@ ckpt_set_bytes(struct UITreeNodeSet const* set)
 }
 
 #define CKPT_TREE_SETS(F)                                                                          \
-    F(models) F(timer_hooks) F(key_hooks) F(wheel_hooks) F(opkeys) F(client_code) F(resize_hooks)  \
+    F(models) F(timer_hooks) F(key_hooks) F(wheel_hooks) F(opkeys) F(client_code) F(cs1_scripts) F(resize_hooks)  \
     F(sub_change_hooks) F(scroll_layers) F(debug_overlays)
 
 /* `dst` is a byte copy of `src`, which is a live tree or a checkpoint; give it
@@ -585,7 +585,6 @@ UITree_CheckpointEqual(
     CKPT_EQ_INT(a, b, last_root_index, why, why_cap);
     CKPT_EQ_INT(a, b, free_head, why, why_cap);
     CKPT_EQ_INT(a, b, live_head, why, why_cap);
-    CKPT_EQ_INT(a, b, cs1_script_nodes, why, why_cap);
     CKPT_EQ_INT(a, b, group_close_serial, why, why_cap);
     CKPT_EQ_INT(a, b, interface_parent_count, why, why_cap);
     for( int i = 0; i < a->interface_parent_count; i++ )

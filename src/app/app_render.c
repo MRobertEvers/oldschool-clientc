@@ -79,7 +79,6 @@ App_RefreshAfterTreeMutation(struct App* app)
 {
     assert(app);
     UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-    app_request_cs1_eval(app);
     RedrawRequest_Raise(&app->redraw_request);
 }
 

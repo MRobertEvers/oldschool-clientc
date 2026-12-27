@@ -65,31 +65,6 @@ cs1_test_host_request(void* user, struct UITreeHostRequest* req)
     }
 }
 
-/* Evaluate every scripted node into its cache — the task's inner loop, minus
- * the async plumbing (nothing here yields: no inv opcode names a missing node). */
-static void
-cs1_test_eval_tree(
-    struct RS_CS1Host* host,
-    struct UITree* tree)
-{
-    for( uint32_t i = 0; i < tree->component_count; i++ )
-    {
-        if( UITree_CompFreed(tree, i) || UITree_CompScriptsCount(tree, i) <= 0 )
-            continue;
-
-        bool active = false;
-        if( RS_CS1Host_ComponentActive(host, tree, i, &active) == CS1VM_EVAL_DONE )
-            UITree_SetCS1ActiveAt(tree, (int32_t)i, active ? 1 : 0);
-
-        for( int s = 0; s < UITREE_CS1_VALUE_MAX; s++ )
-        {
-            int value = 0;
-            if( RS_CS1Host_ComponentValue(host, tree, i, s, &value) == CS1VM_EVAL_DONE )
-                UITree_SetCS1ValueAt(tree, (int32_t)i, s, value);
-        }
-    }
-}
-
 /* A text component carrying one CS1 value script + comparator, pushed through
  * the real build path so UITree_SetBehavior does the deep copy. */
 static int32_t
@@ -175,11 +150,6 @@ test_active_state_from_varp(void)
     cs1_test_declare_varps(&varps);
     RS_PlayerStats_Init(&stats);
     RS_CS1Host_Init(&host, tree, NULL, &invs, &varps, &stats);
-    TEST_ASSERT(!RS_CS1Host_EvalInflight(&host), "a fresh host has no evaluation pass queued");
-    RS_CS1Host_SetEvalInflight(&host, true);
-    TEST_ASSERT(RS_CS1Host_EvalInflight(&host), "a queued pass is in flight");
-    RS_CS1Host_SetEvalInflight(&host, false);
-    TEST_ASSERT(!RS_CS1Host_EvalInflight(&host), "and is not once it finishes");
 
     /* Active when varp 42 == 7. */
     int script[] = { CS1_OP_PUSH_VARP, 42, CS1_OP_RETURN };
@@ -189,13 +159,11 @@ test_active_state_from_varp(void)
     bool active = true;
 
     VarPManager_SetVarpOptimistic(&varps, 42, 0);
-    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, tree, idx, &active) == CS1VM_EVAL_DONE,
-                "eval completes with varp mismatched");
+    active = RS_CS1Host_ComponentActive(&host, idx);
     TEST_ASSERT(!active, "varp 0 != 7 -> inactive");
 
     VarPManager_SetVarpOptimistic(&varps, 42, 7);
-    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, tree, idx, &active) == CS1VM_EVAL_DONE,
-                "eval completes with varp matched");
+    active = RS_CS1Host_ComponentActive(&host, idx);
     TEST_ASSERT(active, "varp 7 == 7 -> active");
 
     InvManager_Free(&invs);
@@ -234,7 +202,7 @@ test_emit_swaps_active_text_and_color(void)
 
     /* Inactive: base text and colour. */
     VarPManager_SetVarpOptimistic(&varps, 42, 0);
-    cs1_test_eval_tree(&host, tree);
+    (void)RS_CS1Host_EvalTree(&host);
 
     struct UITreeEmitBuffer buf;
     UITree_EmitBufferInit(&buf);
@@ -246,7 +214,7 @@ test_emit_swaps_active_text_and_color(void)
 
     /* Active: swaps to text_active and active_color. */
     VarPManager_SetVarpOptimistic(&varps, 42, 7);
-    cs1_test_eval_tree(&host, tree);
+    (void)RS_CS1Host_EvalTree(&host);
 
     UITree_EmitBufferInit(&buf);
     UITree_EmitWalk(tree, &ui_host, &buf, -1);
@@ -290,7 +258,7 @@ test_emit_substitutes_placeholder(void)
     UITree_LayoutResolve(tree, 0, 0, 800, 600);
 
     VarPManager_SetVarpOptimistic(&varps, 42, 73);
-    cs1_test_eval_tree(&host, tree);
+    (void)RS_CS1Host_EvalTree(&host);
 
     struct UITreeEmitBuffer buf;
     UITree_EmitBufferInit(&buf);
@@ -302,7 +270,7 @@ test_emit_substitutes_placeholder(void)
 
     /* The infinity sentinel renders as "*" (reference inf()). */
     VarPManager_SetVarpOptimistic(&varps, 42, CS1VM_VALUE_INFINITY);
-    cs1_test_eval_tree(&host, tree);
+    (void)RS_CS1Host_EvalTree(&host);
 
     UITree_EmitBufferInit(&buf);
     UITree_EmitWalk(tree, &ui_host, &buf, -1);
@@ -361,8 +329,7 @@ test_inv_count_opcode(void)
         tree, 100, "off", "on", script, 4, CS1VM_COMPARATOR_EQUAL, 2);
 
     bool active = false;
-    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, tree, idx, &active) == CS1VM_EVAL_DONE,
-                "inv count evaluates without yielding for a mounted component");
+    active = RS_CS1Host_ComponentActive(&host, idx);
     TEST_ASSERT(active, "two coins counted");
 
     InvManager_Free(&invs);
@@ -370,42 +337,33 @@ test_inv_count_opcode(void)
     UITree_Free(tree);
 }
 
+/* A component that is not open: its container is counted if the server has sent
+ * it one, and is 0 if not. Either way the answer is there at once. */
 static void
-test_inv_yields_for_unmounted_component(void)
+test_inv_of_an_unmounted_component(void)
 {
-    printf("TEST: inv opcode yields once for an unmounted component\n");
-
     struct UITree* tree = UITree_New(8);
     struct InvManager invs;
     struct VarPManager varps;
     struct RS_PlayerStats stats;
     struct RS_CS1Host host;
+    int script[] = { CS1_OP_INV_COUNT, 9999, 995, CS1_OP_RETURN };
+    int32_t idx;
 
+    printf("TEST: inv opcode on a component that is not mounted\n");
     InvManager_Init(&invs);
     VarPManager_Init(&varps);
     cs1_test_declare_varps(&varps);
     RS_PlayerStats_Init(&stats);
     RS_CS1Host_Init(&host, tree, NULL, &invs, &varps, &stats);
+    idx = push_scripted_text(tree, 100, "off", "on", script, 4, CS1VM_COMPARATOR_EQUAL, 0);
 
-    /* Component 9999 is not in the tree: the host must stage a load. */
-    int script[] = { CS1_OP_INV_COUNT, 9999, 995, CS1_OP_RETURN };
-    int32_t idx = push_scripted_text(
-        tree, 100, "off", "on", script, 4, CS1VM_COMPARATOR_EQUAL, 0);
-
-    bool active = false;
-
-    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, tree, idx, &active) == CS1VM_EVAL_YIELDED,
-                "missing component yields");
-    TEST_ASSERT(host.has_pending, "yield staged a pending request");
-    TEST_ASSERT(host.pending.kind == CS1VM_HOST_REQUEST_INV_COUNT, "pending kind is the inv read");
-    TEST_ASSERT(host.pending.u.inv.component_id == 9999, "pending names the missing component");
-
-    /* Driver services the load; the component still does not exist, so the
-     * await is spent and the retry must complete with a default of 0. */
-    host.has_pending = false;
-    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, tree, idx, &active) == CS1VM_EVAL_DONE,
-                "retry completes instead of yielding again");
-    TEST_ASSERT(active, "absent inventory counts as 0, matching the operand");
+    TEST_ASSERT(RS_CS1Host_ComponentValue(&host, idx, 0) == 0, "no container counts 0");
+    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, idx), "which the comparator sees");
+    InvManager_EnsureContainer(&invs, 9999, 4, "closed");
+    InvManager_SetSlot(&invs, 9999, 1, &(struct InvSlot){ .obj_id = 995, .obj_count = 250 });
+    TEST_ASSERT(RS_CS1Host_ComponentValue(&host, idx, 0) == 250, "its own container is counted");
+    TEST_ASSERT(!RS_CS1Host_ComponentActive(&host, idx), "and the comparator sees that");
 
     InvManager_Free(&invs);
     VarPManager_Free(&varps);
@@ -435,11 +393,11 @@ test_stat_defaults(void)
         tree, 100, "hp", NULL, script, 3, CS1VM_COMPARATOR_EQUAL, 10);
 
     bool active = false;
-    RS_CS1Host_ComponentActive(&host, tree, idx, &active);
+    active = RS_CS1Host_ComponentActive(&host, idx);
     TEST_ASSERT(active, "default hitpoints base level is 10");
 
     stats.base_level[RS_SKILL_HITPOINTS] = 42;
-    RS_CS1Host_ComponentActive(&host, tree, idx, &active);
+    active = RS_CS1Host_ComponentActive(&host, idx);
     TEST_ASSERT(!active, "stat reads follow the store");
 
     /* The xp table is the classic curve: level 2 needs 83 xp. */
@@ -491,7 +449,7 @@ test_cs1_under_frame_ownership(void)
     {
         char expected[32];
         VarPManager_SetVarpOptimistic(&varps, 42, values[n]);
-        cs1_test_eval_tree(&host, tree);
+        (void)RS_CS1Host_EvalTree(&host);
         buffer.count = 0;
         UITree_EmitWalk(tree, &ui_host, &buffer, -1);
         struct UITreeEmitDesc const* found = NULL;
@@ -507,7 +465,7 @@ test_cs1_under_frame_ownership(void)
     UITree_ApplyHide(tree, 100, 1);
     UITree_ApplyPosition(tree, 100, 43, 44);
     VarPManager_SetVarpOptimistic(&varps, 42, 7);
-    cs1_test_eval_tree(&host, tree);
+    (void)RS_CS1Host_EvalTree(&host);
     UITree_WidgetResetOwner(tree, provider);
     buffer.count = 0;
     UITree_EmitWalk(tree, &ui_host, &buffer, 100);
@@ -536,7 +494,7 @@ main(void)
     test_emit_swaps_active_text_and_color();
     test_emit_substitutes_placeholder();
     test_inv_count_opcode();
-    test_inv_yields_for_unmounted_component();
+    test_inv_of_an_unmounted_component();
     test_stat_defaults();
     test_cs1_under_frame_ownership();
 

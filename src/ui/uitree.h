@@ -1693,10 +1693,6 @@ struct UITree
      *  `layout_changed`), where the per-node flags no longer describe which
      *  descendants went stale. */
     uint8_t layout_force_full;
-    /** Live nodes whose behavior carries CS1 scripts (see UITree_HasCS1Scripts).
-     *  Maintained by UITree_SetBehavior and slot reclaim, the only two places a
-     *  node's `behavior.scripts_count` can change. */
-    uint32_t cs1_script_nodes;
     /** Live nodes with `drag_active` set (see UITree_HasActiveDrag). Write it
      *  through UITree_SetComponentDragActive rather than touching `drag_active`
      *  directly, so the count cannot drift. */
@@ -1820,6 +1816,8 @@ struct UITree
     int key_input_mode;
     int key_input_target;
     struct UITreeNodeSet client_code;
+    /** Nodes whose behavior carries CS1 value scripts (RS_CS1Host_EvalTree). */
+    struct UITreeNodeSet cs1_scripts;
     struct UITreeNodeSet resize_hooks;
     struct UITreeNodeSet sub_change_hooks;
     struct UITreeNodeSet scroll_layers;
@@ -3427,18 +3425,6 @@ UITree_HasActiveDrag(struct UITree const* tree)
 {
     assert(tree);
     return tree->drag_active_nodes > 0;
-}
-
-/** 1 if any live node carries CS1 (if1) behavior scripts.
- *
- * The CS1 evaluation pass runs on every 20ms tick and its first act is to scan
- * the whole tree for nodes to evaluate. An if3/CS2 tree has none at all, and at
- * a few thousand nodes of ~1.7 KB each that scan is pure memory traffic. */
-static inline int
-UITree_HasCS1Scripts(struct UITree const* tree)
-{
-    assert(tree);
-    return tree->cs1_script_nodes > 0;
 }
 
 /** 1 if a top-level root should be shown/hovered/clicked; 0 for an unplaced

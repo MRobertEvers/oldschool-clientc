@@ -164,7 +164,6 @@ app_from_side_app_host(struct SideAppHost* host)
 #include "game/rs_worldmap_drag.h"
 #include "game/rs_worldmap_render.h"
 #include "game/sailing_navigation.h"
-#include "game/task_cs1_run.h"
 #include "game/cs2_call.h"
 #include "game/cs2_transmit.h"
 #include "game/task_exec_entity_info.h"
@@ -3452,9 +3451,6 @@ void
 app_inv_ui_host_change(
     void* userdata,
     int container_id);
-
-void
-app_request_cs1_eval(struct App* app);
 
 int
 app_measure_text_cb(

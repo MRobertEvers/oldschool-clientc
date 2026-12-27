@@ -2088,7 +2088,8 @@ App_Init(
     RS_CS1Host_Init(&app->cs1_host, app->tree, app->provider, &app->invs, &app->varps, &app->stats);
     /* An IF1 inventory opcode on a group that is not mounted mounts it now
      * (dat2: the group is id >> 16, from resident interface data). dat1 keys
-     * its packs by subtree root and keeps the opcode's yield. */
+     * its packs by subtree root, and the opcode counts the component's own
+     * container, open or not. */
     if( cfg->cache_kind != APP_CACHE_DAT1 )
     {
         app->cs1_host.mount_group = app_cs1_mount_group;

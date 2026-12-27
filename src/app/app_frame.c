@@ -2499,6 +2499,27 @@ app_frame_settle_after_input(
 }
 
 /*
+ * The value scripts of the CS1 interfaces: which components are active and what
+ * their %N stand for, from the varps, stats and inventories as this frame's
+ * packets, ticks and clicks have left them. The reference asks as it draws; here
+ * it is the end of the frame's settle, once a frame, and the emit reads the
+ * answers. Returns 1 when an inventory opcode mounted the interface it names,
+ * whose loads the frame's pump has not seen.
+ */
+static int
+app_frame_eval_value_scripts(struct App* app)
+{
+    uint32_t const generation = app->tree->generation;
+
+    if( RS_CS1Host_EvalTree(&app->cs1_host) )
+        RedrawRequest_Raise(&app->redraw_request);
+    if( app->tree->generation == generation )
+        return 0;
+    UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+    return 1;
+}
+
+/*
  * The frame's last pump of the parallel queue, alternating with the script
  * settle it owes until both stand still. Returns 1 to go on; 0 when the frame
  * ends (f->result).
@@ -2547,9 +2568,10 @@ app_frame_last_pump(
             if( rounds > APP_ASYNC_STEP_LIMIT )
                 app_pump_backstop("parallel (the frame's last pump)", rounds, 0);
             (void)app_pump_parallel(app, 0, &steps, &moved);
-            if( !app->packet_runner.frame_settle_pending )
+            if( !app->packet_runner.frame_settle_pending && !app_frame_eval_value_scripts(app) )
                 break;
-            if( app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
+            if( app->packet_runner.frame_settle_pending &&
+                app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
                 return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
         }
     }

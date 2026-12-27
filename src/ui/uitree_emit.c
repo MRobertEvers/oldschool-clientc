@@ -155,7 +155,7 @@ fill_scrollbar_h(
  *
  * The reference client substitutes the value of the component's Nth value
  * script, rendering anything at or above CS1's "infinity" as "*" (the
- * inv-contains sentinel). Task_CS1Eval publishes the values on the component
+ * inv-contains sentinel). RS_CS1Host_EvalTree publishes the values on the component
  * before the frame fence, so drawing neither runs the VM nor round-trips the
  * already tree-owned result through the host.
  */
@@ -291,7 +291,7 @@ UITree_EmitFill(
      * matches this component's own id. */
     bool const hovered =
         hovered_component_id >= 0 && UITree_CompComponentId(tree, component) == hovered_component_id;
-    /* Task_CS1Eval publishes this through UITree_SetCS1ActiveAt before the
+    /* RS_CS1Host_EvalTree publishes this through UITree_SetCS1ActiveAt before the
      * settled frame fence. Reading the tree-owned cache directly avoids one
      * host callback per drawable node and makes that typed publication the
      * single mutation seam that retention observes. */
