@@ -1,6 +1,8 @@
 #ifndef ENGINE_TORIDRAW_ANIMATION_FROM_RSCACHE_H
 #define ENGINE_TORIDRAW_ANIMATION_FROM_RSCACHE_H
 
+#include <stdint.h>
+
 struct ToriDraw_Animation;
 struct ToriDraw_SkeletalAnim;
 struct RSCache_Dat2Framemap;
@@ -24,6 +26,13 @@ ToriDraw_AnimationFromRSCache(
     int const* delays,
     int frame_count,
     int frame_step);
+
+/* The type of transform `group` as it is drawn, for who lays an animation out
+ * itself (coop/kinds/coop_sequence_decode.c). */
+uint8_t
+ToriDraw_AnimTypeFromFramemap(
+    struct RSCache_Dat2Framemap const* framemap,
+    int group);
 
 /*
  * Same assembly from dat1 inputs. A dat1 animation archive already pairs its

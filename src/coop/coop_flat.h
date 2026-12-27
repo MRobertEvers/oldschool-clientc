@@ -42,8 +42,26 @@ CoopFlat_Put(
     void const* from,
     size_t bytes);
 
+/* The same for a piece that is not copied but written in place: room for `bytes`,
+ * not zeroed, or NULL while measuring. `place` NULL: what points into it is said
+ * by CoopFlat_Point. */
+void*
+CoopFlat_Room(
+    struct CoopFlat* flat,
+    void* place,
+    size_t bytes);
+
+/* `*place` points into a piece already put, at `target`; both are ignored while
+ * measuring. */
+void
+CoopFlat_Point(
+    struct CoopFlat* flat,
+    void* place,
+    void* target);
+
 /* `root` of `bytes`, and what `put` hangs on it. `put` runs twice, on the same
- * `from`: `to` is the copy whose pointers it is to put. */
+ * `from`, which is `root` and may be the head of something longer: `to` is the
+ * copy whose pointers it is to put. */
 struct CoopParcel*
 CoopFlat_New(
     void (*put)(

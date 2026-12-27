@@ -19,6 +19,42 @@ aligned(size_t bytes)
     return ((uint32_t)bytes + 15u) & ~15u;
 }
 
+void
+CoopFlat_Point(
+    struct CoopFlat* flat,
+    void* place,
+    void* target)
+{
+    uintptr_t offset;
+
+    if( !flat->body )
+    {
+        flat->pointer_count++;
+        return;
+    }
+    offset = (uintptr_t)((char*)target - flat->body);
+    assert(offset < flat->bytes);
+    memcpy(place, &offset, sizeof(offset));
+    flat->pointers[flat->pointer_count++] = (CoopOffset)((char*)place - flat->body);
+}
+
+void*
+CoopFlat_Room(
+    struct CoopFlat* flat,
+    void* place,
+    size_t bytes)
+{
+    char* const room = flat->body ? flat->body + flat->bytes : NULL;
+
+    /* A piece of nothing still has a place of its own. */
+    flat->bytes += aligned(bytes > 0u ? bytes : 1u);
+    if( room )
+        memset(room + bytes, 0, aligned(bytes > 0u ? bytes : 1u) - bytes);
+    if( place )
+        CoopFlat_Point(flat, place, room);
+    return room;
+}
+
 void*
 CoopFlat_Put(
     struct CoopFlat* flat,
@@ -26,8 +62,7 @@ CoopFlat_Put(
     void const* from,
     size_t bytes)
 {
-    uint32_t const at = flat->bytes;
-    uintptr_t const offset = at;
+    void* room;
 
     assert(place);
     if( !from )
@@ -35,17 +70,11 @@ CoopFlat_Put(
         assert(!flat->body || !*(void**)place);
         return NULL;
     }
-    flat->bytes += aligned(bytes);
-    if( !flat->body )
-    {
-        flat->pointer_count++;
+    room = CoopFlat_Room(flat, place, bytes);
+    if( !room )
         return (void*)from;
-    }
-    memcpy(flat->body + at, from, bytes);
-    memset(flat->body + at + bytes, 0, aligned(bytes) - bytes);
-    memcpy(place, &offset, sizeof(offset));
-    flat->pointers[flat->pointer_count++] = (CoopOffset)((char*)place - flat->body);
-    return flat->body + at;
+    memcpy(room, from, bytes);
+    return room;
 }
 
 struct CoopParcel*

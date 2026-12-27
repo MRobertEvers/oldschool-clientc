@@ -100,35 +100,143 @@ put_skeletal(
             flat, &labels[i], made->alpha_labels[i], (size_t)made->alpha_label_counts[i] * sizeof(**made->alpha_labels));
 }
 
+/* What a part is made of. `anim`, its root, borrows what it points to; the rest
+ * is laid out from the library's own. */
+struct Made
+{
+    struct ToriDraw_Animation anim;
+    struct RSCache_Dat2ConfigSequence const* seq;
+    /* A classic one's; NULL: `anim.skeletal`. */
+    struct RSCache_Dat2Framemap const* map;
+    struct RSCache_Dat2Frame* const* frames;
+};
+
+static void
+put_base(
+    struct CoopFlat* flat,
+    struct ToriDraw_Animation* to,
+    struct RSCache_Dat2Framemap const* map)
+{
+    size_t const length = (size_t)map->length;
+    struct ToriDraw_AnimBase made;
+    struct ToriDraw_AnimBase* base;
+    uint8_t** groups;
+    uint16_t* lengths;
+    uint8_t* types;
+    uint8_t* label;
+    size_t labels = 0u;
+
+    memset(&made, 0, sizeof(made));
+    made.length = map->length;
+    base = CoopFlat_Put(flat, &to->base, &made, sizeof(made));
+    if( length == 0u )
+        return;
+    types = CoopFlat_Room(flat, &base->types, length);
+    lengths = CoopFlat_Room(flat, &base->bone_group_lengths, length * sizeof(*lengths));
+    groups = CoopFlat_Room(flat, &base->bone_groups, length * sizeof(*groups));
+    for( size_t i = 0; i < length; i++ )
+        labels += (size_t)map->bone_groups_lengths[i];
+    label = CoopFlat_Room(flat, NULL, labels);
+    for( size_t i = 0; i < length; i++ )
+    {
+        int const count = map->bone_groups_lengths[i];
+
+        if( groups )
+        {
+            types[i] = ToriDraw_AnimTypeFromFramemap(map, (int)i);
+            lengths[i] = (uint16_t)count;
+            groups[i] = NULL;
+        }
+        if( count == 0 )
+            continue;
+        CoopFlat_Point(flat, groups ? &groups[i] : NULL, label);
+        if( !groups )
+            continue;
+        for( int j = 0; j < count; j++ )
+            label[j] = (uint8_t)map->bone_groups[i][j];
+        label += count;
+    }
+}
+
+static int16_t*
+narrow(
+    int16_t* to,
+    int const* from,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+        to[i] = (int16_t)from[i];
+    return to + count;
+}
+
+/* The frames, and their transforms in one piece behind them. */
 static void
 put_frames(
     struct CoopFlat* flat,
     struct ToriDraw_Animation* to,
-    struct ToriDraw_Animation const* made)
+    struct Made const* made)
 {
-    struct ToriDraw_AnimBase const* const base = made->base;
-    struct ToriDraw_AnimBase* const to_base = CoopFlat_Put(flat, &to->base, base, sizeof(*base));
-    struct ToriDraw_AnimFrame* const frames =
-        CoopFlat_Put(flat, &to->frames, made->frames, (size_t)made->frame_count * sizeof(*made->frames));
-    size_t const length = (size_t)base->length;
-    uint8_t** groups;
+    int const count = made->seq->frame_count;
+    struct ToriDraw_AnimFrame* const frames = CoopFlat_Room(flat, &to->frames, (size_t)count * sizeof(*frames));
+    size_t values = 0u;
+    int16_t* value;
 
-    CoopFlat_Put(flat, &to_base->types, base->types, length * sizeof(*base->types));
-    CoopFlat_Put(
-        flat, &to_base->bone_group_lengths, base->bone_group_lengths, length * sizeof(*base->bone_group_lengths));
-    groups = CoopFlat_Put(flat, &to_base->bone_groups, base->bone_groups, length * sizeof(*base->bone_groups));
-    for( size_t i = 0; i < length; i++ )
-        CoopFlat_Put(flat, &groups[i], base->bone_groups[i], base->bone_group_lengths[i]);
-    for( int i = 0; i < made->frame_count; i++ )
+    for( int i = 0; i < count; i++ )
+        values += made->frames[i] ? (size_t)made->frames[i]->translator_count * 4u : 0u;
+    value = CoopFlat_Room(flat, NULL, values * sizeof(*value));
+    for( int i = 0; i < count; i++ )
     {
-        struct ToriDraw_AnimFrame const* const frame = &made->frames[i];
-        size_t const bytes = (size_t)frame->length * sizeof(*frame->groups);
+        struct RSCache_Dat2Frame const* const from = made->frames[i];
+        int const length = from ? from->translator_count : 0;
 
-        CoopFlat_Put(flat, &frames[i].groups, frame->groups, bytes);
-        CoopFlat_Put(flat, &frames[i].x, frame->x, bytes);
-        CoopFlat_Put(flat, &frames[i].y, frame->y, bytes);
-        CoopFlat_Put(flat, &frames[i].z, frame->z, bytes);
+        if( !flat->body )
+        {
+            for( int k = 0; length > 0 && k < 4; k++ )
+                CoopFlat_Point(flat, NULL, NULL);
+            continue;
+        }
+        memset(&frames[i], 0, sizeof(frames[i]));
+        frames[i].id = from ? from->_id : 0;
+        frames[i].length = length;
+        frames[i].delay = made->seq->frame_lengths ? made->seq->frame_lengths[i] : 0;
+        if( length == 0 )
+            continue;
+        CoopFlat_Point(flat, &frames[i].groups, value);
+        value = narrow(value, from->index_frame_ids, length);
+        CoopFlat_Point(flat, &frames[i].x, value);
+        value = narrow(value, from->translator_arg_x, length);
+        CoopFlat_Point(flat, &frames[i].y, value);
+        value = narrow(value, from->translator_arg_y, length);
+        CoopFlat_Point(flat, &frames[i].z, value);
+        value = narrow(value, from->translator_arg_z, length);
     }
+}
+
+static void
+put_sounds(
+    struct CoopFlat* flat,
+    struct ToriDraw_AnimFrameSoundMap* to,
+    struct RSCache_Dat2ConfigSequence const* seq)
+{
+    int const count = seq->frame_sounds.count;
+    struct ToriDraw_AnimFrameSound* sounds;
+
+    if( count <= 0 )
+        return;
+    CoopFlat_Put(flat, &to->frame_indices, seq->frame_sounds.frames, (size_t)count * sizeof(*to->frame_indices));
+    sounds = CoopFlat_Room(flat, &to->sounds, (size_t)count * sizeof(*sounds));
+    for( int i = 0; sounds && i < count; i++ )
+        sounds[i] = (struct ToriDraw_AnimFrameSound){
+            .id = seq->frame_sounds.sounds[i].id,
+            .loops = seq->frame_sounds.sounds[i].loops,
+            /* `location` is the audible radius in tiles -- see the struct's
+             * header. Dropping it left every frame sound on the queue's
+             * fallback radius, so a hammer blow meant to carry three tiles
+             * carried twelve. */
+            .radius = seq->frame_sounds.sounds[i].location,
+            .retain = seq->frame_sounds.sounds[i].retain,
+            .weight = seq->frame_sounds.sounds[i].weight,
+        };
 }
 
 static void
@@ -138,24 +246,22 @@ put_animation(
     void const* made_root)
 {
     struct ToriDraw_Animation* const to = to_root;
-    struct ToriDraw_Animation const* const made = made_root;
-    struct ToriDraw_AnimFrameSoundMap const* const sounds = &made->frame_sounds;
+    struct Made const* const made = made_root;
     struct ToriDraw_SkeletalAnim* skeletal;
     size_t merges = 0u;
 
-    while( made->walkmerge && made->walkmerge[merges++] != 9999999 )
+    while( made->anim.walkmerge && made->anim.walkmerge[merges++] != 9999999 )
         ;
-    CoopFlat_Put(flat, &to->walkmerge, made->walkmerge, merges * sizeof(*made->walkmerge));
-    CoopFlat_Put(flat, &to->maya_masks, made->maya_masks, 256u * sizeof(*made->maya_masks));
-    CoopFlat_Put(flat, &to->frame_sounds.frame_indices, sounds->frame_indices,
-        (size_t)sounds->count * sizeof(*sounds->frame_indices));
-    CoopFlat_Put(
-        flat, &to->frame_sounds.sounds, sounds->sounds, (size_t)sounds->count * sizeof(*sounds->sounds));
-    skeletal = CoopFlat_Put(flat, &to->skeletal, made->skeletal, sizeof(*made->skeletal));
-    if( made->skeletal )
-        put_skeletal(flat, skeletal, made->skeletal);
-    if( made->base )
-        put_frames(flat, to, made);
+    CoopFlat_Put(flat, &to->walkmerge, made->anim.walkmerge, merges * sizeof(*made->anim.walkmerge));
+    CoopFlat_Put(flat, &to->maya_masks, made->anim.maya_masks, 256u * sizeof(*made->anim.maya_masks));
+    put_sounds(flat, &to->frame_sounds, made->seq);
+    skeletal = CoopFlat_Put(flat, &to->skeletal, made->anim.skeletal, sizeof(*made->anim.skeletal));
+    if( made->anim.skeletal )
+        put_skeletal(flat, skeletal, made->anim.skeletal);
+    if( !made->map )
+        return;
+    put_base(flat, to, made->map);
+    put_frames(flat, to, made);
 }
 
 struct ToriDraw_Animation*
@@ -171,37 +277,16 @@ CoopSequenceDecode_Open(struct CoopParcel const* part)
 
 /* ---- what the record says of the whole sequence ------------------------------ */
 
-/* Map dat2 SequenceDefinition fields onto ToriDraw_AnimSeqMeta (dat1 names).
- * Opcode 3 is interleave_leave here / walkmerge on the animation; opcodes 9/10
- * are precedence_animating / priority and default to MERGE when a mask exists
- * (SeqType.ts:154-166). */
-static void
-apply_meta(
-    struct ToriDraw_Animation* anim,
-    struct RSCache_Dat2ConfigSequence const* seq)
+/* The part made of `made`, with what the record says of the whole: opcode 3 is
+ * interleave_leave there and walkmerge on the animation, opcodes 9 and 10 are
+ * precedence_animating and priority (SeqType.ts:154-166). */
+static enum CoopStep
+finish(
+    struct CoopSealed* self,
+    struct Made* made)
 {
-    int held_left = seq->left_hand_item;
-    int held_right = seq->right_hand_item;
-    struct ToriDraw_AnimSeqMeta meta;
-
-    /* A few records still encode the unsigned "no override" as 65535. */
-    if( held_left == 65535 )
-        held_left = -1;
-    if( held_right == 65535 )
-        held_right = -1;
-    meta = (struct ToriDraw_AnimSeqMeta){
-        .walkmerge = seq->interleave_leave,
-        .maya_masks = seq->anim_maya_masks,
-        .priority = seq->forced_priority,
-        .max_loops = seq->max_loops,
-        .preanim_move = seq->precedence_animating,
-        .postanim_move = seq->priority,
-        .duplicate_behavior = seq->reply_mode,
-        .replaceheldleft = held_left,
-        .replaceheldright = held_right,
-        .stretches = seq->stretches ? 1 : 0,
-        .vertical_offset = seq->vertical_offset,
-    };
+    struct RSCache_Dat2ConfigSequence const* const seq = ((struct CoopSequenceDecodeState*)self->state)->seq;
+    struct ToriDraw_Animation* const anim = &made->anim;
     /* Unstated, both default to MERGE when the seq has a walk-merge of either
      * kind -- the interleave (opcode 3) or the skeletal mask (opcode 17) --
      * and to DELAYMOVE only when it has neither (deob class371 decode, its
@@ -210,57 +295,24 @@ apply_meta(
      * ran it to catch up: Ocellus stopped dead on each phase-1 volley
      * (npc_ocellus_phase1_basic_projectile_start, masked, 3 ticks of every
      * 5) and lurched round his arena (2026-10-21). */
-    if( meta.preanim_move == -1 )
-        meta.preanim_move = (meta.walkmerge || seq->anim_maya_masks) ? 2 : 0;
-    if( meta.postanim_move == -1 )
-        meta.postanim_move = (meta.walkmerge || seq->anim_maya_masks) ? 2 : 0;
-    ToriDraw_AnimationSetSeqMeta(anim, &meta);
-}
+    int const unstated = seq->interleave_leave || seq->anim_maya_masks ? 2 : 0;
 
-static void
-copy_frame_sounds(
-    struct ToriDraw_Animation* anim,
-    struct RSCache_Dat2ConfigSequence const* seq)
-{
-    int const count = seq->frame_sounds.count;
-    struct ToriDraw_AnimFrameSoundMap* const map = &anim->frame_sounds;
-
-    if( count <= 0 )
-        return;
-    map->count = count;
-    map->frame_indices = TORIDRAW_MALLOC((size_t)count * sizeof(*map->frame_indices));
-    map->sounds = TORIDRAW_MALLOC((size_t)count * sizeof(*map->sounds));
-    assert(map->frame_indices);
-    assert(map->sounds);
-    memcpy(map->frame_indices, seq->frame_sounds.frames, (size_t)count * sizeof(*map->frame_indices));
-    for( int i = 0; i < count; i++ )
-        map->sounds[i] = (struct ToriDraw_AnimFrameSound){
-            .id = seq->frame_sounds.sounds[i].id,
-            .loops = seq->frame_sounds.sounds[i].loops,
-            /* `location` is the audible radius in tiles -- see the struct's
-             * header. Dropping it left every frame sound on the queue's
-             * fallback radius, so a hammer blow meant to carry three tiles
-             * carried twelve. */
-            .radius = seq->frame_sounds.sounds[i].location,
-            .retain = seq->frame_sounds.sounds[i].retain,
-            .weight = seq->frame_sounds.sounds[i].weight,
-        };
-}
-
-/* `anim`, which is freed, with what the record says, is the result. */
-static enum CoopStep
-finish(
-    struct CoopSealed* self,
-    struct ToriDraw_Animation* anim)
-{
-    struct CoopSequenceDecodeState const* const state = self->state;
-
-    apply_meta(anim, state->seq);
-    copy_frame_sounds(anim, state->seq);
+    made->seq = seq;
     anim->one_block = true;
-    self->emit = CoopFlat_New(put_animation, anim, sizeof(*anim));
-    anim->one_block = false;
-    ToriDraw_AnimationFree(anim);
+    anim->walkmerge = seq->interleave_leave;
+    anim->maya_masks = seq->anim_maya_masks;
+    anim->priority = seq->forced_priority;
+    anim->max_loops = seq->max_loops;
+    anim->preanim_move = seq->precedence_animating == -1 ? unstated : seq->precedence_animating;
+    anim->postanim_move = seq->priority == -1 ? unstated : seq->priority;
+    anim->duplicate_behavior = seq->reply_mode;
+    /* A few records still encode the unsigned "no override" as 65535. */
+    anim->replaceheldleft = seq->left_hand_item == 65535 ? -1 : seq->left_hand_item;
+    anim->replaceheldright = seq->right_hand_item == 65535 ? -1 : seq->right_hand_item;
+    anim->stretches = seq->stretches ? 1 : 0;
+    anim->vertical_offset = seq->vertical_offset;
+    anim->frame_sounds.count = seq->frame_sounds.count > 0 ? seq->frame_sounds.count : 0;
+    self->emit = CoopFlat_New(put_animation, made, sizeof(*anim));
     return COOP_STEP_DONE;
 }
 
@@ -389,8 +441,11 @@ make_frames(struct CoopSealed* self)
     struct RSCache_Dat2Framemap* map = NULL;
     size_t const count = (size_t)seq->frame_count;
     struct RSCache_Dat2Frame** const frames = ToriMem_Calloc(ToriMem_Assets(), count, sizeof(*frames));
-    struct ToriDraw_Animation* anim = NULL;
+    struct Made made;
+    enum CoopStep step = COOP_STEP_FAIL;
 
+    /* Its padding too: the same sequence is the same bytes. */
+    memset(&made, 0, sizeof(made));
     assert(frames);
     for( int i = 0; i < state->map_count; i++ )
         maps[i] = new_framemap(self, i, state->maps[i]);
@@ -407,8 +462,13 @@ make_frames(struct CoopSealed* self)
                 &state->profile, seq->frame_ids[i], map, frame->data, frame->size);
     }
     if( map )
-        anim = ToriDraw_AnimationFromRSCache(map, (struct RSCache_Dat2Frame const* const*)frames, seq->frame_lengths,
-            seq->frame_count, seq->frame_step);
+    {
+        made.map = map;
+        made.frames = frames;
+        made.anim.frame_count = seq->frame_count;
+        made.anim.frame_step = seq->frame_step;
+        step = finish(self, &made);
+    }
     for( size_t i = 0; i < count; i++ )
         if( frames[i] )
             RSCache_Dat2FrameFree(frames[i]);
@@ -416,7 +476,7 @@ make_frames(struct CoopSealed* self)
     for( int i = 0; i < state->map_count; i++ )
         if( maps[i] )
             RSCache_Dat2FramemapFree(maps[i]);
-    return anim ? finish(self, anim) : COOP_STEP_FAIL;
+    return step;
 }
 
 /* ---- a skeletal one ---------------------------------------------------------- */
@@ -478,7 +538,7 @@ make_skeletal(struct CoopSealed* self)
     struct RSCache_Dat2Framemap* const map = new_framemap(self, 0, state->maya->base_id);
     struct RSCache_Dat2SkeletalBase* const rig = map ? RSCache_Dat2SkeletalBaseNewFromFramemap(map) : NULL;
     struct ToriDraw_SkeletalAnim* skeletal = NULL;
-    struct ToriDraw_Animation* anim;
+    struct Made made;
     int play;
 
     if( rig )
@@ -496,14 +556,15 @@ make_skeletal(struct CoopSealed* self)
     play = skeletal->frame_count;
     if( last_tick(seq) > 0 && last_tick(seq) - seq->anim_maya_start < play )
         play = last_tick(seq) - seq->anim_maya_start;
-    anim = TORIDRAW_CALLOC(1, sizeof(*anim));
-    assert(anim);
-    anim->skeletal = skeletal;
-    anim->frame_count = play > 0 ? play : 1;
+    memset(&made, 0, sizeof(made));
+    made.anim.skeletal = skeletal;
+    made.anim.frame_count = play > 0 ? play : 1;
     /* A DynamicObject loops by it too: without it a sail stops at its first
      * 90 frames and shows the cloth's unposed geometry. */
-    anim->frame_step = seq->frame_step;
-    return finish(self, anim);
+    made.anim.frame_step = seq->frame_step;
+    (void)finish(self, &made);
+    ToriDraw_SkeletalAnimFree(skeletal);
+    return COOP_STEP_DONE;
 }
 
 /* ---- the task ---------------------------------------------------------------- */

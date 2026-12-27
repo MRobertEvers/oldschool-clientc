@@ -58,7 +58,7 @@ BOUND = {
          "engine/torirs_sprite_from_rscache.h",
          "engine/torirs_types.h",
          "taskworker/taskworker_profile.h"],
-        SDK + ["CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopArchiveRead_", "CoopFontDecode_", "CoopTextureDecode_", "CoopSongUnpack_", "CoopWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_SkeletalAnim",
+        SDK + ["CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopArchiveRead_", "CoopFontDecode_", "CoopTextureDecode_", "CoopSongUnpack_", "CoopWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_AnimType", "ToriDraw_SkeletalAnim",
                "g_toridraw_allocator", "ToriRS_Sprite", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
                "g_rscache", "PngDecode_"],
     ),
