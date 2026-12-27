@@ -171,7 +171,7 @@ end(
 }
 
 static void
-tell(
+tell_loop(
     struct CoopDispatch* dispatch,
     struct CoopJob const* job,
     enum CoopMsgType type)
@@ -216,7 +216,7 @@ CoopDispatch_FromOwner(
     if( msg.type == COOP_MSG_CANCEL )
     {
         if( job->loop != LOOP_NONE )
-            tell(dispatch, job, COOP_MSG_CANCEL);
+            tell_loop(dispatch, job, COOP_MSG_CANCEL);
         end(dispatch, job);
         return;
     }
@@ -233,7 +233,7 @@ CoopDispatch_FromOwner(
     job->urgent = 1;
     if( job->loop > 0 )
         dispatch->urgent_sent++;
-    tell(dispatch, job, COOP_MSG_URGENT);
+    tell_loop(dispatch, job, COOP_MSG_URGENT);
 }
 
 void
@@ -370,7 +370,7 @@ CoopDispatch_Withdraw(
     dispatch->loops[loop].room_bytes = 0u;
     while( dispatch->loops[loop].jobs.first )
     {
-        tell(dispatch, dispatch->loops[loop].jobs.first, COOP_MSG_CANCEL);
+        tell_loop(dispatch, dispatch->loops[loop].jobs.first, COOP_MSG_CANCEL);
         again_here(dispatch, dispatch->loops[loop].jobs.first);
     }
 }
@@ -389,7 +389,7 @@ CoopDispatch_BringHere(
         return;
     if( job->loop != LOOP_NONE )
     {
-        tell(dispatch, job, COOP_MSG_CANCEL);
+        tell_loop(dispatch, job, COOP_MSG_CANCEL);
         again_here(dispatch, job);
     }
     give(dispatch, job, 0);
