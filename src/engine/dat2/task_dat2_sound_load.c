@@ -47,8 +47,12 @@
  * (coop/kinds/coop_sound_render.h) that this load awaits: sliced on this
  * thread or done on the worker, and unsliced here when a main-queue task runs
  * the load. An audio deadline finishes one on the spot
- * (CacheProvider_SoundRenderFinish). A rev-727 recorded sample's Vorbis decode
- * is one too (coop/kinds/coop_sample_decode.h).
+ * (CacheProvider_SoundRenderFinish). The record is read in the background
+ * queue's time too (Task_Dat2SoundRead): a modern group carries its recorded
+ * sample along, and a handful of them are milliseconds to decompress.
+ *
+ * A rev-727 recorded sample's Vorbis decode is a sealed task as well
+ * (coop/kinds/coop_sample_decode.h).
  */
 
 struct Task_Dat2SoundLoad
@@ -57,13 +61,17 @@ struct Task_Dat2SoundLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int sound_id;
+    /* The read's join; whether it found the effect's group, and in it a record
+     * to render. */
+    int reading;
+    int found;
     int record_size;
     struct CoopJob job;
 };
 
-/* Start the render of the synth record in `archive`: the archive itself, or
- * file 0 of a two-file one. 0: it holds none. */
-static int
+/* Start the render of the synth record in `archive`, for `task` to await: the
+ * whole of it, or file 0 of a two-file one. */
+static void
 start_render(
     struct Task_Dat2SoundLoad* task,
     struct RSCache_Dat2DiskArchive const* archive)
@@ -85,7 +93,60 @@ start_render(
             CoopSoundRender_Share(task->sound_id),
             CoopSoundRender_In(CacheProvider_Profile(provider), record, task->record_size));
     RSCache_FileListFree(group);
-    return task->record_size > 0;
+}
+
+/* The read of an effect's group. It starts the render too, so that both have
+ * the same slice of the queue it is on. Its load awaits it. */
+struct Task_Dat2SoundRead
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct Task_Dat2SoundLoad* load;
+};
+
+static int
+Task_Dat2SoundRead_Run(
+    struct ToriRS_Task* task_base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_Dat2SoundRead* task = (struct Task_Dat2SoundRead*)task_base;
+    struct RSCache_Dat2DiskArchive* archive;
+
+    PT_BEGIN(&task->pt);
+    RSCache_IO_Dat2SoundLoad(io, 0, task->load->sound_id);
+    PT_YIELD(&task->pt);
+    archive = RSCache_IO_Dat2SoundDecode(io, 0);
+    if( archive )
+    {
+        task->load->found = 1;
+        start_render(task->load, archive);
+        RSCache_Dat2DiskArchiveFree(archive);
+    }
+    PT_END(&task->pt);
+}
+
+static void
+Task_Dat2SoundRead_Free(struct ToriRS_Task* task_base)
+{
+    ToriMem_Free(ToriMem_Assets(), task_base);
+}
+
+static struct ToriRS_TaskVTable Task_Dat2SoundRead_VTable = {
+    .run = Task_Dat2SoundRead_Run,
+    .free = Task_Dat2SoundRead_Free,
+};
+
+static struct ToriRS_Task*
+create_read(struct Task_Dat2SoundLoad* load)
+{
+    struct Task_Dat2SoundRead* const task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
+
+    assert(task);
+    task->task.vtable = &Task_Dat2SoundRead_VTable;
+    strcpy(task->task.name, "Dat2SoundRead");
+    task->load = load;
+    PT_INIT(&task->pt);
+    return &task->task;
 }
 
 /* Keep what the render gave, or say why there is nothing. Takes `part`. */
@@ -158,19 +219,21 @@ Task_Dat2SoundLoad_Run(
     struct ToriRS_IOBatch* io)
 {
     struct Task_Dat2SoundLoad* task = (struct Task_Dat2SoundLoad*)task_base;
-    struct RSCache_Dat2DiskArchive* archive;
-    int started;
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat2SoundLoad(io, 0, task->sound_id);
-    PT_YIELD(&task->pt);
-    archive = RSCache_IO_Dat2SoundDecode(io, 0);
-    if( archive )
+    if( Task_QueueOf(&task->task) && Task_QueueOf(&task->task) == task->bc->base.asset_queue )
     {
-        started = start_render(task, archive);
-        RSCache_Dat2DiskArchiveFree(archive);
-        if( !started )
+        /* A table load, on the queue that is pumped without a clock. */
+        assert(task->bc->base.compute_queue);
+        Task_SpawnOn(&task->task, task->bc->base.compute_queue, create_read(task), &task->reading);
+        TASK_AWAIT_JOIN(&task->task, &task->pt, task->reading);
+    }
+    else
+        TASK_AWAITEX(&task->task, &task->pt, io, create_read(task));
+    if( task->found )
+    {
+        if( task->record_size <= 0 )
             PT_EXIT(&task->pt);
         COOP_AWAIT_PART(&task->pt, &task->job);
         install_render(task, CoopJob_TakePart(&task->job));

@@ -1892,6 +1892,17 @@ ToriMem_HandoverAlloc(size_t bytes)
 }
 
 void
+ToriMem_HandoverTaken(void* block)
+{
+    struct ToriMem_Hdr* h;
+
+    assert(block);
+    h = hdr_of(block);
+    cap_release(h, h->size);
+    h->flags &= (uint16_t)~F_CAPPED;
+}
+
+void
 ToriMem_HandoverFree(
     void* block,
     size_t bytes)

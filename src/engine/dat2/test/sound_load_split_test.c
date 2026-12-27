@@ -341,6 +341,9 @@ test_a_detached_render_is_sliced(
     CHECK(CacheProvider_SoundHas(lane.provider, LONG_EFFECT), "the effect is not resident");
     CHECK(same_sound(CacheProvider_SoundGet(lane.provider, LONG_EFFECT), reference),
         "the sound is not the one-call render's");
+    if( threads )
+        CHECK(ToriMem_CapLive(ToriMem_WorkerCap()) < (size_t)reference->sample_count,
+            "the resident sound still counts against the worker's cap (%zu bytes)", ToriMem_CapLive(ToriMem_WorkerCap()));
     printf("   %d frame(s); the render on the deferred queue across %d\n", frames, render_frames);
     ToriRS_SoundFree(reference);
     lane_close(&lane);

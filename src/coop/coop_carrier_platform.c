@@ -93,6 +93,8 @@ carrier_take(
 
     if( !wire )
         return 0;
+    /* What it made may be kept here for the session: a sound is. */
+    ToriMem_HandoverTaken(wire);
     *loop = 1;
     *msg = unwrap(wire);
     return 1;

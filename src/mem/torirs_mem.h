@@ -605,6 +605,11 @@ ToriMem_PagePoolBytes(void);
 void*
 ToriMem_HandoverAlloc(size_t bytes);
 
+/** Another thread has been handed `block` and may keep it: it no longer counts
+ *  against the worker's cap. */
+void
+ToriMem_HandoverTaken(void* block);
+
 /** NULL is accepted. */
 void
 ToriMem_HandoverFree(
