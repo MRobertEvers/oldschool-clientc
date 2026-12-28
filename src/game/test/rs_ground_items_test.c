@@ -479,6 +479,13 @@ test_settings_number_varp(void)
     InvManager_Init(&invs);
     /* The hub reads the row's varp, so the host needs somewhere to read it. */
     VarPManager_Init(&varps);
+    /* And the cache has to declare it: a read of any other id is a fault. */
+    {
+        int32_t const id = 3800;
+        struct VarPType const type = { 0 };
+
+        VarPManager_SetVarpTypesDeclared(&varps, &id, &type, 1);
+    }
     RS_CS2Host_Init(&host, tree, provider, &invs, &varps, NULL, NULL);
     RS_CS2Host_MakeTables(&host);
     /* Stated here rather than read from a revconfig: the test is about what
