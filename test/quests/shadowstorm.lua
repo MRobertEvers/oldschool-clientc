@@ -178,7 +178,7 @@ return {
         local function words(backwards)
             local w = {}
             for i = 1, 5 do
-                local _, v = t.var.server("varb" .. (1372 + i) .. "_agrith_incantation_" .. i)
+                local _, v = t.var.server("varbit_agrith_incantation_" .. i)
                 w[i] = WORDS[v] or "?"
             end
             if backwards then

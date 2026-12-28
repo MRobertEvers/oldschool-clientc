@@ -6899,6 +6899,90 @@ selftest_npc_hit_with_no_player(
 }
 
 /*
+ * One gold and one silver item at a furnace, by the click on the real panel.
+ *
+ * Each item is a weak queue entry and none runs under an open panel, so the
+ * panel has to close on the click. For four weeks it did not: the click played
+ * the furnace and made nothing, and every check that called the crafting script
+ * itself still passed.
+ */
+static void
+selftest_furnace_panel_makes(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    char const* opener,
+    char const* cell,
+    char const* bar,
+    char const* mould,
+    char const* product)
+{
+    int const com = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, cell);
+    int const bar_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, bar);
+    int const mould_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, mould);
+    int const product_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, product);
+    int const crafting = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_STAT, "crafting");
+    uint8_t button[6];
+
+    SELFTEST_CHECK(crafting >= 0 && com >= 0 && bar_id >= 0 && mould_id >= 0 && product_id >= 0,
+                   "furnace: %s and its items resolve", cell);
+    if( crafting < 0 || com < 0 || bar_id < 0 || mould_id < 0 || product_id < 0 )
+        return;
+    /* Before each: the xp of the one before puts the level back to its own. */
+    player->stat_level[crafting] = 50;
+    player->stat_boosted[crafting] = 50;
+    selftest_clear_inv(player);
+    selftest_give(player, bar_id, 1);
+    selftest_give(player, mould_id, 1);
+    ToriRSServer_ScriptsRunProc(srv, opener, NULL, 0);
+    for( int tick = 0; tick < 3; tick++ )
+        selftest_tick(srv);
+    SELFTEST_CHECK(player->mainmodal_group == (com >> 16),
+                   "furnace: %s opens the panel (group %d)", opener, player->mainmodal_group);
+
+    button[0] = (uint8_t)(com >> 24);
+    button[1] = (uint8_t)(com >> 16);
+    button[2] = (uint8_t)(com >> 8);
+    button[3] = (uint8_t)com;
+    button[4] = 0xff;
+    button[5] = 0xff;
+    selftest_handle(player, PKTOUT_NAME_IF_BUTTON1, button, sizeof(button));
+    for( int tick = 0; tick < 4; tick++ )
+        selftest_tick(srv);
+    SELFTEST_CHECK(player->mainmodal_group <= 0,
+                   "furnace: the click on %s closes the panel (group %d)", cell,
+                   player->mainmodal_group);
+    SELFTEST_CHECK(selftest_count(player, product_id) == 1 &&
+                       selftest_count(player, bar_id) == 0 &&
+                       selftest_count(player, mould_id) == 1,
+                   "furnace: and makes one %s of the bar, the mould kept (%d made, %d bar)",
+                   product, selftest_count(player, product_id),
+                   selftest_count(player, bar_id));
+}
+
+static void
+selftest_furnace_panels(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    fprintf(stderr, "ToriRSServer selftest: furnace jewellery by the click\n");
+    selftest_reset_world(srv, player, 3222 >> 3, 3218 >> 3);
+    selftest_park_player(srv, 3222, 3214);
+    if( !ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir()) &&
+        !ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir_from_src()) )
+    {
+        fprintf(stderr, "  SKIP furnace: no compiled script pack\n");
+        return;
+    }
+    selftest_furnace_panel_makes(srv, player, "[proc,jewellery_open_gold_menu]",
+                                 "crafting_gold:gold_ring", "gold_bar", "ring_mould", "gold_ring");
+    selftest_furnace_panel_makes(srv, player, "[label,craft_silver]",
+                                 "silver_crafting:unholy_symbol", "silver_bar",
+                                 "unholy_symbol_mould", "nostringsnake");
+    selftest_clear_inv(player);
+    ToriRSServer_ScriptsFree(srv);
+}
+
+/*
  * The boss bar after a fade, onto a new npc of the SAME type.
  *
  * A fade hides `hpbar_hud:hp` and leaves the panel open; 2376 alone shows it
@@ -7469,6 +7553,7 @@ ToriRSServer_WorldSelftest(void)
     {
         selftest_zuk_never_faces(srv, player);
         selftest_npc_hit_with_no_player(srv, player);
+        selftest_furnace_panels(srv, player);
         fprintf(stderr, "ToriRSServer zuk selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("zuk");
@@ -67803,6 +67888,7 @@ ToriRSServer_WorldSelftest(void)
     selftest_hpbar_reshow(srv, player);
     selftest_zuk_never_faces(srv, player);
     selftest_npc_hit_with_no_player(srv, player);
+    selftest_furnace_panels(srv, player);
     selftest_welcome_motw(srv, player);
     selftest_reset_world(srv, player, 402, 402);
 
