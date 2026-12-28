@@ -64,6 +64,10 @@ struct CoopLoop
     /* Ready to step: [urgent][kind]. */
     struct CoopRunList ready[2][COOP_KINDS_MAX];
     uint32_t next_order;
+    /* Of a kind of which small ones go first, the oldest is next. */
+    int oldest_next;
+    /* 1: a worker's (CoopSealed::away). */
+    int away;
     struct CoopArchive archive;
     /* Its library, borrowed: whoever owns the loop sets it, before a HAVE. */
     void* library;

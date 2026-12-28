@@ -257,9 +257,6 @@ records_step(
     slice->deadline_us = 0;
     slice->spent = 0;
     slice->sliced = 0;
-    /* The archives a burst's reads shared are not kept past it. */
-    if( !self->queue->head && ToriPlatform_WorkerIOExec_InFlight(self->exec) == 0 )
-        ToriPlatform_WorkerIOExec_Forget(self->exec);
 }
 
 int

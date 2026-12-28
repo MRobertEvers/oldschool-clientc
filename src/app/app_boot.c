@@ -1347,10 +1347,9 @@ Task_AppBoot_Step(
      * "Loading config": the login's four config groups: those asked for before
      * the store's build, then what is left, one at a time with a frame between
      * so the bar draws (app_login_warm_wanted). Each is read by
-     * a child on the parallel queue whose read takes the worker thread's
-     * latency on (IOItem_Cache::off_thread_ok): with a worker thread up and
-     * the run unlocked its decompression goes there and the bar keeps
-     * animating; with none it is decompressed inline, a group per frame.
+     * a child on the parallel queue: with a worker thread up and the run
+     * unlocked it is unpacked there and the bar keeps animating; with none it is
+     * unpacked here, a group per frame.
      * Either way the boot waits for it, and a group already split (a second
      * boot) is skipped.
      */

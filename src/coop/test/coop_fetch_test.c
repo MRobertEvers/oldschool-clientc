@@ -7,6 +7,7 @@
 #include "coop/bridge/coop_fetch.h"
 
 #include "coop/kinds/coop_archive_bytes.h"
+#include "coop/kinds/coop_archive_unpack.h"
 #include "coop/test/coop_test.h"
 #include "platform/platform_x_io.h"
 
@@ -17,6 +18,7 @@
 
 struct Lane
 {
+    struct RSCache_Dat2Disk* disk;
     struct PlatformX_IO* px;
     struct ToriRS_IOBatch* io;
     struct ToriRS_Task task;
@@ -29,20 +31,32 @@ process(struct Lane* lane)
     assert(!lane->task.io.pending);
 }
 
-/* 1: read, and the same either way. 0: there is none, either way. */
+/* What the store's reader makes of a stored group, all of it at once. */
+static struct CoopParcel*
+unpack(struct CoopParcel* stored)
+{
+    struct CoopArchiveUnpackState state = { 0 };
+    struct CoopSealed sealed = { .in = stored, .state = &state, .work = RSCACHE_UNPACK_ALL };
+    enum CoopStep const step = CoopArchiveUnpack_Begin(&sealed);
+
+    CHECK((step == COOP_STEP_DONE) == (sealed.emit != NULL), "an archive, or none");
+    CoopArchiveUnpack_Free(&state);
+    CoopParcel_Free(stored);
+    return sealed.emit;
+}
+
+/* 1: read, and what the library itself loads. 0: there is none, either way. */
 static int
-same(
+same_dat2(
     struct Lane* lane,
     uint64_t key)
 {
     struct CoopFetchKey square = { 0 };
-    enum CoopArchiveSpace const space = CoopArchiveBytes_KeySpace(key);
-    int const dat2 = space == COOP_ARCHIVE_DAT2 || space == COOP_ARCHIVE_DAT2_KEYED;
-    struct CoopArchiveBytes const* head;
+    int const table = RSCache_Dat2DiskTableId(lane->disk, CoopArchiveBytes_KeyTable(key));
+    struct RSCache_Dat2DiskArchive* want;
+    struct RSCache_Dat2DiskArchive got;
     struct CoopParcel* parcel;
     enum CoopStatus status = COOP_OK;
-    struct ToriRS_IOItem* const item = &lane->task.io;
-    void* archive;
 
     lane->io->task = &lane->task;
     if( CoopFetch_NeedsKey(key) )
@@ -51,46 +65,74 @@ same(
         process(lane);
         CHECK(CoopFetch_TakeKey(lane->io, &square) == COOP_OK, "the client's own store answers for a key");
     }
-    CoopFetch_Ask(lane->io, key, &square);
+    CoopFetch_Ask(lane->io, key);
     process(lane);
-    /* Every other one is lent, not copied. */
-    parcel = CoopFetch_Take(lane->io, key, (int)(key & 1u), &status);
-    if( CoopFetch_NeedsKey(key) && square.known )
-        ToriRS_IO_QueueCacheKeyed(lane->io, 0, 0, CoopArchiveBytes_KeyTable(key), CoopArchiveBytes_KeyArchive(key),
-            TORIRS_IO_CACHE_DAT2, square.words);
-    else
-        ToriRS_IO_QueueCache(lane->io, 0, 0, CoopArchiveBytes_KeyTable(key), CoopArchiveBytes_KeyArchive(key),
-            dat2 ? TORIRS_IO_CACHE_DAT2 : (int)space);
-    process(lane);
-    archive = item->data;
-    item->data = NULL;
-    ToriRS_IO_ClearItem(item);
-    CHECK((archive != NULL) == (status == COOP_OK), "there or not, either way");
-    if( !archive )
+    parcel = CoopFetch_Take(lane->io, key, &square, &status);
+    want = RSCache_Dat2DiskArchiveNewLoadDecrypted(
+        lane->disk, table, CoopArchiveBytes_KeyArchive(key), square.known ? (uint32_t*)square.words : NULL);
+    CHECK((want != NULL) == (status == COOP_OK), "there or not, either way");
+    if( !want )
         return 0;
-    head = COOP_PARCEL_READ_ROOT(parcel, struct CoopArchiveBytes);
-    if( dat2 )
-    {
-        struct RSCache_Dat2DiskArchive* const want = archive;
-        struct RSCache_Dat2DiskArchive const got = CoopArchiveBytes_Archive(parcel, key);
-
-        CHECK(got.data_size == want->data_size && memcmp(got.data, want->data, (size_t)got.data_size) == 0, "the bytes");
-        CHECK(got.file_count == want->file_count && got.archive_id == want->archive_id, "its files");
-        CHECK(!want->file_ids || memcmp(got.file_ids, want->file_ids, (size_t)got.file_count * sizeof(int)) == 0,
-            "their ids");
-        RSCache_Dat2DiskArchiveFree(want);
-    }
-    else
-    {
-        struct RSCache_Dat1DiskArchive* const want = archive;
-
-        CHECK(head->size == want->data_size && memcmp(CoopArchiveBytes_Data(parcel), want->data, (size_t)head->size) == 0,
-            "the bytes");
-        CHECK(head->format == (int32_t)want->format && head->file_count == want->file_count, "how they are packed");
-        RSCache_Dat1DiskArchiveFree(want);
-    }
+    if( !RSCache_Dat2DiskArchiveInitMetadata(lane->disk, want) )
+        abort();
+    /* Every other one crosses to another thread. */
+    if( key & 1u )
+        parcel = CoopArchiveBytes_Crossing(parcel);
+    parcel = unpack(parcel);
+    if( key & 2u )
+        parcel = CoopArchiveBytes_Crossing(parcel);
+    got = CoopArchiveBytes_Archive(parcel, key);
+    CHECK(got.data_size == want->data_size && memcmp(got.data, want->data, (size_t)got.data_size) == 0, "the bytes");
+    CHECK(got.file_count == want->file_count && got.revision == want->revision, "its files");
+    CHECK(!want->file_ids || memcmp(got.file_ids, want->file_ids, (size_t)got.file_count * sizeof(int)) == 0,
+        "their ids");
+    RSCache_Dat2DiskArchiveFree(want);
     CoopParcel_Free(parcel);
     return 1;
+}
+
+static int
+same_dat1(
+    struct Lane* lane,
+    uint64_t key)
+{
+    struct CoopFetchKey const none = { 0 };
+    struct ToriRS_IOItem* const item = &lane->task.io;
+    struct RSCache_Dat1DiskArchive* want;
+    struct CoopArchiveBytes const* head;
+    struct CoopParcel* parcel;
+    enum CoopStatus status = COOP_OK;
+
+    lane->io->task = &lane->task;
+    CoopFetch_Ask(lane->io, key);
+    process(lane);
+    parcel = CoopFetch_Take(lane->io, key, &none, &status);
+    ToriRS_IO_QueueCache(lane->io, 0, 0, CoopArchiveBytes_KeyTable(key), CoopArchiveBytes_KeyArchive(key),
+        (int)CoopArchiveBytes_KeySpace(key));
+    process(lane);
+    want = item->data;
+    item->data = NULL;
+    ToriRS_IO_ClearItem(item);
+    CHECK((want != NULL) == (status == COOP_OK), "there or not, either way");
+    if( !want )
+        return 0;
+    if( key & 1u )
+        parcel = CoopArchiveBytes_Crossing(parcel);
+    head = COOP_PARCEL_READ_ROOT(parcel, struct CoopArchiveBytes);
+    CHECK(head->size == want->data_size && memcmp(CoopArchiveBytes_Data(parcel), want->data, (size_t)head->size) == 0,
+        "the bytes");
+    CHECK(head->format == (int32_t)want->format && head->file_count == want->file_count, "how they are packed");
+    RSCache_Dat1DiskArchiveFree(want);
+    CoopParcel_Free(parcel);
+    return 1;
+}
+
+static int
+same(
+    struct Lane* lane,
+    uint64_t key)
+{
+    return CoopArchiveBytes_KeyUnpacks(key) ? same_dat2(lane, key) : same_dat1(lane, key);
 }
 
 /* What a table lists: the disk's own table, held once more. */
@@ -107,9 +149,9 @@ listing(
     struct CoopParcel* parcel;
 
     lane->io->task = &lane->task;
-    CoopFetch_Ask(lane->io, key, NULL);
+    CoopFetch_Ask(lane->io, key);
     process(lane);
-    parcel = CoopFetch_Take(lane->io, key, 1, &status);
+    parcel = CoopFetch_Take(lane->io, key, &(struct CoopFetchKey){ 0 }, &status);
     CHECK(status == COOP_OK && parcel->lent.memory == want, "what a table lists");
     CoopParcel_Free(parcel);
     CHECK(RSCache_ReferenceTableHasArchive(want, 0), "the disk's table outlives the answer");
@@ -149,6 +191,7 @@ test_dat2(char const* root)
     RSCache_Dat2DiskSetProfile(disk, &profile);
     lane_open(&lane);
     PlatformX_IO_InitDat2Disk(lane.px, disk);
+    lane.disk = disk;
     for( size_t i = 0; i < sizeof(tables) / sizeof(tables[0]); i++ )
         for( int archive = 0; archive < 60; archive++ )
             read += same(&lane, CoopArchiveBytes_Key(tables[i], archive));
@@ -203,6 +246,7 @@ test_keyed(char const* root)
     RSCache_Dat2DiskSetProfile(disk, &profile);
     lane_open(&lane);
     PlatformX_IO_InitDat2Disk(lane.px, disk);
+    lane.disk = disk;
     PlatformX_IO_InitCacheId(lane.px, profile.epoch, profile.game, profile.revision, profile.quirks, path);
     table = RSCache_Dat2DiskReferenceTable(disk, RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_MAPS));
     assert(table);

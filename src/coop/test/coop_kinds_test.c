@@ -227,6 +227,38 @@ add_sprites(
     KindsSet_Add(set, COOP_KIND_SPRITE_DECODE, CoopSpriteDecode_In(profile, 900000));
 }
 
+/* A group as it is stored; `cut`: one that ends early. */
+static struct CoopParcel*
+stored(
+    struct RSCache_Dat2Disk* disk,
+    int table,
+    int id,
+    int cut)
+{
+    struct RSCache_Dat2DiskArchive* const archive =
+        RSCache_Dat2DiskArchiveNewLoadRaw(disk, RSCache_Dat2DiskTableId(disk, table), id);
+
+    assert(archive);
+    if( !RSCache_Dat2DiskArchiveInitMetadata(disk, archive) )
+        abort();
+    if( cut )
+        archive->data_size /= 2;
+    return CoopArchiveBytes_Crossing(CoopArchiveBytes_LendStored(archive, NULL));
+}
+
+/* Small groups and a config's, and one that is no container. */
+static void
+add_unpacks(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk)
+{
+    for( int id = 0; id < 12; id++ )
+        KindsSet_Add(set, COOP_KIND_ARCHIVE_UNPACK, stored(disk, RSCACHE_DAT2_TABLE_SPRITES, id, 0));
+    KindsSet_Add(set, COOP_KIND_ARCHIVE_UNPACK,
+        stored(disk, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, 0));
+    KindsSet_Add(set, COOP_KIND_ARCHIVE_UNPACK, stored(disk, RSCACHE_DAT2_TABLE_SPRITES, 0, 1));
+}
+
 /* The matrices of a skeletal sequence, from the group of its curves as it is
  * stored; `cut`: a group that ends early. */
 static void
@@ -239,8 +271,6 @@ add_skeletal(
     int cut)
 {
     int const group = anim->skeletal_id >> 16 & 0xFFFF;
-    struct RSCache_Dat2DiskArchive* const packed = RSCache_Dat2DiskArchiveNewLoadRaw(
-        disk, RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_ANIMAYAS), group);
     struct RSCache_Dat2DiskArchive* const whole = load(disk, RSCACHE_DAT2_TABLE_ANIMAYAS, group);
     struct CoopSkeletalDecodeIn wanted = {
         .seq_id = seq_id, .group = group, .ticks = anim->skeletal_ticks };
@@ -248,7 +278,6 @@ add_skeletal(
     struct RSCache_Dat2AnimMaya* maya;
     int base_id;
 
-    assert(packed);
     assert(whole);
     assert(whole->file_count == 1);
     files = RSCache_FileListNewFromDecode(whole->data, whole->data_size, whole->file_count);
@@ -263,13 +292,11 @@ add_skeletal(
     if( cut )
         wanted.group = 60000;
     set->keys[set->key_count] =
-        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_PACKED, RSCACHE_DAT2_TABLE_ANIMAYAS, wanted.group);
-    set->bytes[set->key_count++] =
-        CoopArchiveBytes_NewPacked(packed->data, cut ? packed->data_size / 2 : packed->data_size);
+        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_STORED, RSCACHE_DAT2_TABLE_ANIMAYAS, wanted.group);
+    set->bytes[set->key_count++] = stored(disk, RSCACHE_DAT2_TABLE_ANIMAYAS, group, cut);
     wanted.file_count = 1;
     KindsSet_Add(set, COOP_KIND_SKELETAL_DECODE, CoopSkeletalDecode_In(profile, wanted));
     RSCache_Dat2DiskArchiveFree(whole);
-    RSCache_Dat2DiskArchiveFree(packed);
 }
 
 /* Classic and skeletal ones, over what each reads. */
@@ -499,6 +526,7 @@ main(
     add_worldmap(&set, disk, &profile);
     add_models(&set, disk, &profile);
     add_sprites(&set, disk, &profile);
+    add_unpacks(&set, disk);
     add_sequences(&set, disk, &profile);
     add_fonts(&set, disk, &profile);
     add_textures(&set, disk, &profile);

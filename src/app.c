@@ -277,13 +277,10 @@ App_Init(
     app->frame_runner.px = Platform_IO_New();
     assert(app->frame_runner.px != NULL);
 #if defined(TORIRS_PLATFORM_WEB)
-    /* The executor's archive caches are on this heap: the revision says how
-     * big (RevConfig [memory]). The native executor's LRU is a slot count
-     * (TORIRS_DAT2_ARCHIVE_SLOTS), not bytes, and takes neither. */
-    PlatformWeb_IO_SetArchiveBudget(
-        app->frame_runner.px,
-        (uint32_t)app->revconfig_profile.memory.archive_lru_mb << 20,
-        (uint32_t)app->revconfig_profile.memory.archive_resident_mb << 20);
+    /* What the executor keeps of the cache is on this heap: the revision says how
+     * much. */
+    PlatformWeb_IO_SetResidentBudget(
+        app->frame_runner.px, (uint32_t)app->revconfig_profile.memory.archive_resident_mb << 20);
 #endif
     /* TORIRS_IO_DEFER_FRAMES counts this client's frames. */
     Platform_IO_SetFrameSource(app->frame_runner.px, &app->frame_clock.serial.run_once);
@@ -462,7 +459,6 @@ App_Init(
         cfg->cache_revision,
         cfg->cache_quirks,
         cfg->cache_dir);
-    Platform_IO_InitCacheRevision(app->frame_runner.px, app->revisions.cache);
     Platform_IO_InitConfigPath(app->frame_runner.px, cfg->config_dir);
     char const* plugin_script_root = getenv("TORIRS_SCRIPT_DIR");
     Platform_IO_InitScriptPath(

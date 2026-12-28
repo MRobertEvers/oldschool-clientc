@@ -75,8 +75,11 @@
  *   Platform_IO_MapKeyPersist  the square's key into the persisted store, for
  *                              a worker that answered NOT_RESIDENT for it
  *
- * and a keyed CACHE read whose bytes will not decrypt answers
- * TORIRS_IO_ERR_BAD_KEY and refuses that key in the store.
+ * and TORIRS_IOK_MAP_KEY_REFUSE takes back one that opened nothing.
+ *
+ * WHAT IS STORED, NOT WHAT IS IN IT: a dat2 group is answered as its container,
+ * with what its table lists of it. No executor unpacks one: the store's reader has
+ * that done (coop/kinds/coop_archive_unpack.h).
  */
 
 #if defined(TORIRS_PLATFORM_WEB)
@@ -90,17 +93,12 @@
 #define Platform_IO_InitScriptPath PlatformWeb_IO_InitScriptPath
 #define Platform_IO_InitIoServer PlatformWeb_IO_InitIoServer
 #define Platform_IO_InitCacheId PlatformWeb_IO_InitCacheId
-/* The browser build reads no wide-id cache (app_wide_ids_settle refuses one),
- * so its workers decode with the identity's table, the revision picked. */
-#define Platform_IO_InitCacheRevision(px, rev) ((void)(px), (void)(rev))
 #define Platform_IO_LoadItem PlatformWeb_IO_LoadItem
 #define Platform_IO_Process PlatformWeb_IO_Process
 #define Platform_IO_Pump PlatformWeb_IO_Pump
 #define Platform_IO_ServerReachable PlatformWeb_IO_ServerReachable
 #define Platform_IO_MapKeyPut PlatformWeb_IO_MapKeyPut
 #define Platform_IO_MapKeyPersist PlatformWeb_IO_MapKeyPersist
-#define Platform_IO_SetWorkerThread PlatformWeb_IO_SetWorkerThread
-#define Platform_IO_WorkerDecodeStats PlatformWeb_IO_WorkerDecodeStats
 #define Platform_IO_BudgetWindow PlatformWeb_IO_BudgetWindow
 #define Platform_IO_BudgetScope PlatformWeb_IO_BudgetScope
 #define Platform_IO_Expedite PlatformWeb_IO_Expedite
@@ -127,15 +125,12 @@
 #define Platform_IO_InitScriptPath PlatformX_IO_InitScriptPath
 #define Platform_IO_InitIoServer PlatformX_IO_InitIoServer
 #define Platform_IO_InitCacheId PlatformX_IO_InitCacheId
-#define Platform_IO_InitCacheRevision PlatformX_IO_InitCacheRevision
 #define Platform_IO_LoadItem PlatformX_IO_LoadItem
 #define Platform_IO_Process PlatformX_IO_Process
 #define Platform_IO_Pump PlatformX_IO_Pump
 #define Platform_IO_ServerReachable PlatformX_IO_ServerReachable
 #define Platform_IO_MapKeyPut PlatformX_IO_MapKeyPut
 #define Platform_IO_MapKeyPersist PlatformX_IO_MapKeyPersist
-#define Platform_IO_SetWorkerThread PlatformX_IO_SetWorkerThread
-#define Platform_IO_WorkerDecodeStats PlatformX_IO_WorkerDecodeStats
 #define Platform_IO_BudgetWindow PlatformX_IO_BudgetWindow
 #define Platform_IO_BudgetScope PlatformX_IO_BudgetScope
 #define Platform_IO_Expedite PlatformX_IO_Expedite

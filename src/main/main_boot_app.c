@@ -23,7 +23,7 @@ MainBoot_App(
         return 1;
 #if !defined(TORIRS_PLATFORM_WEB)
     /* A live reload's CACHE_INVALIDATE reaches the IO below the provider: the
-     * decompressed-archive LRU and the JS5 client's reference table
+     * JS5 client's reference table
      * (docs/serverpack.md "The hot-reload contract", clients). */
     if( host->app.provider )
     {

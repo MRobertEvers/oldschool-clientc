@@ -332,7 +332,6 @@ async function gatherBeforeTheModule() {
     'heap_mb=200',
     'heap_mb_webgl1=250',
     'heap_mb_min=150',
-    'archive_lru_mb=8',
     'archive_resident_mb=16',
     '[features]',
     'heap_mb=999'
@@ -354,7 +353,6 @@ async function gatherBeforeTheModule() {
     heap_mb_webgl1: 250,
     heap_mb_min: 300,
     worker_heap_mb: 64,
-    archive_lru_mb: 8,
     archive_resident_mb: 16
   });
 

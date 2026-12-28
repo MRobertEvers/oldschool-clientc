@@ -17,11 +17,6 @@
  * (platform_worker.h, platform_worker_host.c). Each has a channel number on
  * the wire and one sender on the game thread:
  *
- *   TORIPLATFORM_WORKER_CHANNEL_IO      the IO subsystem: the platform IO
- *        harness's own commands -- decompress a stored archive -- with no
- *        task, pair or client in it (platform/platform_worker_decode.h). Sent
- *        ONLY by the game thread's IO executor (platform_x_io.c,
- *        platform_web_io.js).
  *   TORIPLATFORM_WORKER_CHANNEL_COOP    the coop subsystem: sealed tasks. Sent
  *        ONLY by the coop runtime's carrier (coop/coop_carrier_platform.h).
  *
@@ -40,13 +35,12 @@ struct CoopWire;
 
 enum ToriPlatform_WorkerChannel
 {
-    TORIPLATFORM_WORKER_CHANNEL_IO = 0,
     /* The client monitor's: the worker LOOP's own commands (MONITOR_ON,
      * MONITOR_OFF, STATS; platform_worker_host.h), no subsystem's. Sent only
      * while the Client Settings Status page is open (perf/client_monitor.c). */
-    TORIPLATFORM_WORKER_CHANNEL_MONITOR = 1,
+    TORIPLATFORM_WORKER_CHANNEL_MONITOR = 0,
     /* The coop runtime's: sealed tasks (coop/coop_carrier_platform.h). */
-    TORIPLATFORM_WORKER_CHANNEL_COOP = 2,
+    TORIPLATFORM_WORKER_CHANNEL_COOP = 1,
     TORIPLATFORM_WORKER_CHANNEL_COUNT
 };
 

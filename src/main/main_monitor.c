@@ -12,7 +12,6 @@
 #include "coop/coop_wire.h"
 #include "perf/client_monitor.h"
 #include "platform/platform_io.h"
-#include "platform/platform_worker_decode.h"
 #include "platform/platform_worker_host.h"
 #include "platform/platform_worker_thread.h"
 #include "plugin/torirs_plugin_api.h"
@@ -205,17 +204,23 @@ main_monitor_worker_tasks(
 }
 
 static bool
-main_monitor_worker_decode(
+main_monitor_worker_unpacks(
     void* user,
-    struct ToriPlatform_WorkerDecodeStats* out)
+    uint32_t* sent,
+    uint32_t* answered)
 {
     struct MainHost* host = user;
+    struct CoopBridgeStats stats;
 
     assert(host);
-    assert(out);
-    if( !host->app.frame_runner.px )
+    assert(sent);
+    assert(answered);
+    if( !host->app.coop )
         return false;
-    return Platform_IO_WorkerDecodeStats(host->app.frame_runner.px, out);
+    stats = CoopBridge_Stats(host->app.coop);
+    *sent = (uint32_t)stats.unpacks_sent;
+    *answered = (uint32_t)stats.unpacks_answered;
+    return stats.unpacks_sent > 0;
 }
 
 static struct ClientMonitorHostOps const k_main_monitor = {
@@ -225,7 +230,7 @@ static struct ClientMonitorHostOps const k_main_monitor = {
     .worker_post = main_monitor_worker_post,
     .worker_take = main_monitor_worker_take,
     .worker_tasks = main_monitor_worker_tasks,
-    .worker_decode = main_monitor_worker_decode,
+    .worker_unpacks = main_monitor_worker_unpacks,
 };
 
 void

@@ -265,11 +265,6 @@ profile_merge_memory(
         dst->worker_heap_mb = src->worker_heap_mb;
         dst->has_worker_heap_mb = 1;
     }
-    if( src->has_archive_lru_mb )
-    {
-        dst->archive_lru_mb = src->archive_lru_mb;
-        dst->has_archive_lru_mb = 1;
-    }
     if( src->has_archive_resident_mb )
     {
         dst->archive_resident_mb = src->archive_resident_mb;
@@ -568,8 +563,6 @@ RevConfigProfile_RequireMemory(
         missing[count++] = "heap_mb_min";
     if( !memory->has_worker_heap_mb )
         missing[count++] = "worker_heap_mb";
-    if( !memory->has_archive_lru_mb )
-        missing[count++] = "archive_lru_mb";
     if( !memory->has_archive_resident_mb )
         missing[count++] = "archive_resident_mb";
     if( !memory->has_world_stage_mb )

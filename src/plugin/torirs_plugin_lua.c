@@ -2608,7 +2608,6 @@ static int lua_client_monitor(lua_State* L)
     LUA_MON_INT(worker_store_state);LUA_MON_INT(worker_store_reads_per_s);LUA_MON_INT(worker_store_misses);
     LUA_MON_INT(worker_tasks_state);LUA_MON_INT(worker_opens_thread);LUA_MON_INT(worker_opens_inline);LUA_MON_INT(worker_restarts);LUA_MON_INT(worker_lost);
     LUA_MON_INT(worker_decode_state);LUA_MON_INT(worker_decode_sent);LUA_MON_INT(worker_decode_answered);
-    LUA_MON_INT(worker_decode_held_state);LUA_MON_INT(worker_decode_held);
 #undef LUA_MON_INT
     lua_pushboolean(L,m.worker_stale);lua_setfield(L,-2,"worker_stale");
     lua_pushstring(L,m.gpu);lua_setfield(L,-2,"gpu");

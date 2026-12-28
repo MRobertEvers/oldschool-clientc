@@ -932,7 +932,7 @@ COOP_SRCS = $(COOP_RUNTIME_SRCS) coop/coop_wire.c coop/coop_clock.c coop/coop_ca
 	coop/kinds/coop_sound_render.c coop/kinds/coop_sample_decode.c coop/kinds/coop_worldmap_decode.c \
 	coop/kinds/coop_model_decode.c coop/kinds/coop_sprite_decode.c coop/kinds/coop_sequence_decode.c \
 	coop/kinds/coop_skeletal_decode.c \
-	coop/kinds/coop_archive_read.c coop/kinds/coop_font_decode.c coop/kinds/coop_texture_decode.c \
+	coop/kinds/coop_archive_read.c coop/kinds/coop_archive_unpack.c coop/kinds/coop_font_decode.c coop/kinds/coop_texture_decode.c \
 	coop/kinds/coop_worldmap_region.c coop/kinds/coop_song_unpack.c
 
 PORCELAIN_SRCS = plugin/porcelain/porcelain.c plugin/porcelain/porcelain_helpers.c \
@@ -1931,7 +1931,6 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/coop/*.c $(SRC_DIR)
 	$(SRC_DIR)/platform/platform_web_worker_io.* $(SRC_DIR)/platform/platform_worker_io.h \
 	$(SRC_DIR)/platform/platform_worker_io_exec.c $(SRC_DIR)/platform/platform_map_keys.* \
 	$(SRC_DIR)/platform/platform_worker_thread.* $(SRC_DIR)/platform/platform_worker_host.* \
-	$(SRC_DIR)/platform/platform_worker_decode.* \
 	$(SRC_DIR)/platform/platform_worker_none.c $(SRC_DIR)/platform/platform_web_worker_main.c \
 	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
 	$(SRC_DIR)/engine/png_decode.c $(SRC_DIR)/engine/png_decode.h \
@@ -1952,7 +1951,7 @@ WEB_WORKER_SRCS = $(TORIMEM_SRCS) $(COOP_SRCS) engine/png_decode.c \
 	$(filter-out library/cache_library_client.c,$(COOP_WORLD_SRCS)) \
 	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
-	platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_worker_decode.c \
+	platform/platform_worker_thread.c platform/platform_worker_host.c \
 	platform/platform_thread_stats.c platform/platform_worker_none.c platform/platform_web_worker_main.c
 # platform_worker_none.c: a worker has no worker to give, and with a budget of
 # 0 it could never start one.
@@ -6996,16 +6995,6 @@ test-worker-io-exec: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/worker_io_exec_test$(PLATFORM_EXE_SUFFIX) \
 		platform/test/worker_io_exec_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/worker_io_exec_test$(PLATFORM_EXE_SUFFIX) ..
-
-# The platform worker thread's IO subsystem (platform/platform_worker_decode.h)
-# through the real executor and thread: the same archives sent to the thread,
-# decompressed inline, with no thread, and after the thread is killed with
-# reads out; the rule; no block made with no thread. Needs ../cache.osrs243.
-.PHONY: test-worker-decode
-test-worker-decode: $(OBJS_NO_MAIN) | $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/worker_decode_test$(PLATFORM_EXE_SUFFIX) \
-		platform/test/worker_decode_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
-	./$(OBJ_DIR)/worker_decode_test$(PLATFORM_EXE_SUFFIX) ..
 
 # A provider instance's own budgets and the seams its owner supplies (audio
 # loads, boot marks): engine/test/cache_provider_budget_test.c. Asserts live.

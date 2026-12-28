@@ -113,8 +113,8 @@ AssetNeededNow_Collect(
  * counted on it (on `parallel` or `deferred`), a trigger's owner, and the
  * table's keys joined on a count -- `target` itself when it is the load
  * (AssetLoadTask) of one of those keys. A load reached only through another
- * load's own wait is not followed. What the IO executor asks before sending
- * a read off the game thread (App_IOItemNeededNow).
+ * load's own wait is not followed. What is asked before a group is
+ * unpacked off the game thread, or in slices (App_TaskNeededNow).
  */
 int
 AssetNeededNow_Reaches(
@@ -126,9 +126,10 @@ AssetNeededNow_Reaches(
 
 /**
  * The same walk from `waiter`, calling `read` with every queued task it
- * reaches whose READ is out (its item pending): the reads a parked main head
- * is waiting on, which the main queue's drain answers at once when the
- * executor's frame budget holds them (Platform_IO_Expedite). Returns 1 when
+ * reaches whose READ is out (its item pending), or that waits for sealed work, as
+ * the store's reads do while a group is unpacked: what a parked main head
+ * is waiting on, which the main queue's drain has done at once when it was put off
+ * (Platform_IO_Expedite, CoopBridge_Hurry). Returns 1 when
  * the walk was cut at its depth bound with a chain still going (it may have
  * missed one).
  */

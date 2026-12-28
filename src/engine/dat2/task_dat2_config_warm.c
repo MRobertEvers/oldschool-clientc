@@ -12,10 +12,9 @@
  * means they are split; the login's record loads find them through
  * DAT2_GROUP_AWAIT (the cache first) and read nothing.
  *
- * WHERE THE DECOMPRESSION RUNS: the read opts into the worker thread's
- * latency (IOItem_Cache::off_thread_ok): with a worker thread up and the run
- * not frame-locked the executor decompresses it there (the bar keeps
- * drawing); with none it is decompressed inline in the executor, as any read.
+ * WHERE IT IS UNPACKED: on the worker thread when there is one and the run is not
+ * frame-locked, as any large group before the gameframe is (app_unpack_when), so
+ * that the bar keeps drawing; else on this thread, in one go.
  *
  * WHAT IT HOLDS: nothing of its own. The group goes where every record load
  * puts it, the parsed-group cache, within its byte budget (24 MB; it holds
@@ -33,6 +32,7 @@
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_await.h"
+#include "engine/store_read.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -46,19 +46,8 @@ struct Task_Dat2ConfigWarm
     int table;
     int group;
     struct Dat2Group const* split;
+    struct StoreRead read;
 };
-
-static struct RSCache_Dat2DiskArchive*
-take_archive(struct ToriRS_IOBatch* io)
-{
-    struct ToriRS_IOItem* const item = ToriRS_IO_TaskSlot(io, 0);
-    struct RSCache_Dat2DiskArchive* const archive = item->data;
-
-    item->data = NULL;
-    item->data_size = 0;
-    ToriRS_IO_ClearItem(item);
-    return archive;
-}
 
 static enum ToriRS_TaskStep
 Task_Dat2ConfigWarm_Step(
@@ -75,12 +64,10 @@ Task_Dat2ConfigWarm_Step(
         TASK_YIELD_BEFORE(&self->task, &self->pt, io, LEDGER_CONFIG, 1);
         if( !Dat2GroupCache_Splitting(cache, self->table, self->group) )
         {
-            ToriRS_IO_QueueCache(io, 0, 0, self->table, self->group, TORIRS_IO_CACHE_DAT2);
-            /* Behind the loading bar: the worker thread's latency is fine. */
-            ToriRS_IO_TaskSlot(io, 0)->u.cache.off_thread_ok = 1;
-            PT_TASK_AWAIT_READ();
+            STORE_READ(&self->task, &self->pt, io, &self->bc->base, &self->read,
+                CoopArchiveBytes_Key(self->table, self->group));
             {
-                struct RSCache_Dat2DiskArchive* archive = take_archive(io);
+                struct RSCache_Dat2DiskArchive* archive = StoreRead_KeepDat2(&self->read);
 
                 /* Not to be had (the store cannot serve it now): the login's
                  * own load reads it. */

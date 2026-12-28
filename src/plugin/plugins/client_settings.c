@@ -1059,15 +1059,10 @@ cs_status_worker(struct ClientSettingsStatus* st, struct ToriRS_ClientMonitor co
     }
     if( m->worker_decode_state == TORIRS_MONITOR_KNOWN )
     {
-        if( m->worker_decode_held_state == TORIRS_MONITOR_KNOWN )
-            snprintf(text, sizeof(text), "sent %u, answered %u, held %u", m->worker_decode_sent,
-                m->worker_decode_answered, m->worker_decode_held);
-        else
-            snprintf(text, sizeof(text), "sent %u, answered %u", m->worker_decode_sent, m->worker_decode_answered);
+        snprintf(text, sizeof(text), "sent %u, answered %u", m->worker_decode_sent, m->worker_decode_answered);
         cs_status_worker_row(st, CS_ST_W_DECODE, false, TORIRS_MONITOR_KNOWN, text);
     }
     else
-        /* The IO channel is made at the first read that could go. */
         snprintf(st->text[CS_ST_W_DECODE], CS_ST_TEXT_MAX, "none sent");
 }
 

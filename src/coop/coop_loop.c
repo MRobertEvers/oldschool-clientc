@@ -296,6 +296,7 @@ start(
     run->urgent = msg->urgent;
     run->in = msg->parcel;
     run->sealed.in = msg->parcel;
+    run->sealed.away = loop->away;
     if( loop->kinds[run->kind].state_bytes > 0u )
     {
         run->sealed.state = ToriMem_Calloc(ToriMem_Assets(), 1, loop->kinds[run->kind].state_bytes);
@@ -419,6 +420,23 @@ CoopLoop_Take(
     }
 }
 
+/* Which of a kind is next (CoopSealedKind::small_first). */
+static struct CoopRun*
+next_of_kind(
+    struct CoopLoop const* loop,
+    int urgent,
+    int kind)
+{
+    struct CoopRun* next = loop->ready[urgent][kind].first;
+
+    if( !next || urgent || !loop->kinds[kind].small_first || loop->oldest_next )
+        return next;
+    for( struct CoopRun* run = next->next; run; run = run->next )
+        if( run->sealed.left < next->sealed.left )
+            next = run;
+    return next;
+}
+
 struct CoopRun*
 CoopLoop_Next(
     struct CoopLoop const* loop,
@@ -432,12 +450,12 @@ CoopLoop_Next(
 
         for( int kind = 0; kind < loop->kind_count; kind++ )
         {
-            struct CoopRun* const first = loop->ready[urgent][kind].first;
+            struct CoopRun* const next = next_of_kind(loop, urgent, kind);
 
-            if( !first || (skip_kinds >> kind & 1u) )
+            if( !next || (skip_kinds >> kind & 1u) )
                 continue;
-            if( !best || (int32_t)(first->ready_order - best->ready_order) < 0 )
-                best = first;
+            if( !best || (int32_t)(next->ready_order - best->ready_order) < 0 )
+                best = next;
         }
         if( best )
             return best;
@@ -511,6 +529,8 @@ CoopLoop_Step(
     call = run->begun ? loop->kinds[run->kind].step : loop->kinds[run->kind].begin;
     assert(call);
     run->begun = 1;
+    if( loop->kinds[run->kind].small_first && !run->urgent )
+        loop->oldest_next = !loop->oldest_next;
     step = call(sealed);
     sealed->work = 0u;
     if( sealed->making && !run->pinned[0]->making )

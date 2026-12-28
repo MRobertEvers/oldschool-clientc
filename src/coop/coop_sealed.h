@@ -87,6 +87,11 @@ struct CoopSealed
     /* How much the next step is to do, of a kind whose steps can be cut
      * (CoopSealedKind::work_most): what the one that steps it has time for. */
     uint64_t work;
+    /* How much is left, for a kind of which the one with the least goes first
+     * (`small_first`), and whose last step asks for no more. 0: not known. */
+    uint64_t left;
+    /* 1: what it emits goes to another thread, so nothing in it is lent. */
+    int away;
 };
 
 struct CoopSealedKind
@@ -110,6 +115,14 @@ struct CoopSealedKind
      * Apple M4: between these. 0: its steps are what they are. */
     uint64_t work_least;
     uint64_t work_most;
+    /* Of several that nobody waits for now, the one with the least left goes first,
+     * so that a small one does not wait for a large one; and every other time the
+     * oldest, so that small ones, however many come, do not keep a large one from
+     * its end. */
+    int small_first;
+    /* Tasks that have their room may be waiting for what it makes: it is never kept
+     * out for the room that they hold. */
+    int feeds_tasks;
     /* Once, where it runs: its state made, its first asks. A unit of work like
      * any other. */
     enum CoopStep (*begin)(struct CoopSealed* self);

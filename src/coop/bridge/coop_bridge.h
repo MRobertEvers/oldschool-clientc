@@ -12,7 +12,10 @@
  *   - this thread's loop is stepped by a task on the sliced queue, in the time
  *     that queue is given;
  *   - what the store lacks is read by a task a key: of the drained queue where
- *     somebody waits for it now, else of the sliced one.
+ *     somebody waits for it now, else of the sliced one;
+ *   - and a dat2 group, which is read as it is stored, unpacked by a sealed task
+ *     that this one awaits: at once, in steps, or on the worker, as the client says
+ *     (CoopBridge_SetPatience).
  *
  * Game thread only.
  */
@@ -147,6 +150,53 @@ CoopBridge_FinishNow(
     enum CoopKind kind,
     uint64_t share);
 
+enum CoopPatience
+{
+    /* It is unpacked at once, on this thread. */
+    COOP_NOW = 0,
+    /* On the worker, if there is one to give it to and it is worth the way; else at
+     * once. */
+    COOP_NOW_OR_AWAY,
+    /* On the worker likewise; else here, in slices. */
+    COOP_WHEN_THERE_IS_TIME,
+};
+
+/*
+ * When a group that was read is to be unpacked: `when` is asked with the task that has
+ * read it (CoopBridge_IsRead) and answers one of enum CoopPatience. With none it is
+ * always COOP_NOW.
+ */
+void
+CoopBridge_SetPatience(
+    struct CoopBridge* bridge,
+    int (*when)(
+        void* user,
+        struct ToriRS_Task const* task),
+    void* user);
+
+/* `on`: an owner finishes work in place. What is being unpacked is ended now, and
+ * until it is turned off nothing waits, whatever `when` would say. Returns what it
+ * was. */
+int
+CoopBridge_AtOnce(
+    struct CoopBridge* bridge,
+    int on);
+
+/* How many are being unpacked in slices or on the worker. */
+int
+CoopBridge_Unpacking(struct CoopBridge const* bridge);
+
+/* What waits for `task`, one that reads, can wait no longer: its group is unpacked
+ * now, on this thread. 0: it is not unpacking one. */
+int
+CoopBridge_Hurry(
+    struct CoopBridge* bridge,
+    struct ToriRS_Task* task);
+
+/* The same for all of them. Returns how many. */
+int
+CoopBridge_HurryAll(struct CoopBridge* bridge);
+
 /* Is `task` one that reads for sealed tasks? The tasks that wait for it are
  * parked on the triggers it has primed. */
 int
@@ -232,6 +282,9 @@ struct CoopBridgeStats
     int keys;
     /* The archives read for them all, the worker's tasks' too. */
     int reads;
+    /* The groups given to a worker to unpack, and those it has answered. */
+    int unpacks_sent;
+    int unpacks_answered;
 };
 
 struct CoopBridgeStats

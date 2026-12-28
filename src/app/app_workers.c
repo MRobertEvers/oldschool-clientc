@@ -44,8 +44,7 @@ App_WorkerThreadOffered(struct App* app)
 }
 
 /*
- * The platform's worker thread, and who sends to it: the IO executor
- * (compressed archives) and the coop bridge (sealed tasks).
+ * The platform's worker thread, and who sends to it: the coop bridge (sealed tasks).
  */
 void
 app_workers_init(
@@ -72,16 +71,9 @@ app_workers_init(
      * this current every frame after (the setting loads with preferences,
      * after this). */
     ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, App_WorkerThreadAllowed(app));
-    Platform_IO_SetWorkerThread(app->frame_runner.px, app->worker_thread);
-    /* The reads the executor may decompress on that thread are the parallel
-     * and deferred queues' that the main queue is not draining on; the main
-     * queue's own batch has no needed_now, so its reads never go. */
-    app->frame_runner.io->needed_now = App_IOItemNeededNow;
-    app->frame_runner.io->needed_now_ud = app;
-    app->background_runner.io->needed_now = App_IOItemNeededNow;
-    app->background_runner.io->needed_now_ud = app;
     ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
     app->coop = CoopBridge_New(app->background_runner.queue, app->frame_runner.queue, app->worker_thread);
+    CoopBridge_SetPatience(app->coop, app_unpack_when, app);
     CacheProvider_SetCoop(app->provider, app->coop);
     app->library = CacheLibrary_NewClient(
         app->provider, app->frame_runner.px, &app->scene, app->background_runner.queue);

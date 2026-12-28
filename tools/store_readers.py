@@ -22,7 +22,6 @@ ROWS = {
     "engine/dat2/task_dat2_cfgstore_gather.c": GATHER,
     "engine/dat2/task_dat2_resident_load.c": GATHER,
     "engine/dat2/task_dat2_preload.c": "boot: puts groups in the platform's own store and takes no bytes",
-    "engine/dat2/task_dat2_config_warm.c": "boot: config groups the executor may decompress on the worker thread, behind the loading bar",
     "engine/dat2/task_dat2_varbit_load.c": TABLE,
     "engine/dat2/task_dat2_varp_load.c": TABLE,
 }

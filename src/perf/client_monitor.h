@@ -94,7 +94,6 @@ struct ClientMonitorWorkerTasks
     int workers_lost;
 };
 
-struct ToriPlatform_WorkerDecodeStats;
 struct ToriPlatform_WorkerMonitorStats;
 
 struct ClientMonitorHostOps
@@ -122,10 +121,12 @@ struct ClientMonitorHostOps
     bool (*worker_tasks)(
         void* user,
         struct ClientMonitorWorkerTasks* out);
-    /** The IO executor's worker channel's counters; false with none. */
-    bool (*worker_decode)(
+    /** The groups given to the thread to unpack, and answered; false before
+     *  there are any. */
+    bool (*worker_unpacks)(
         void* user,
-        struct ToriPlatform_WorkerDecodeStats* out);
+        uint32_t* sent,
+        uint32_t* answered);
 };
 
 #if TORIRS_CLIENT_MONITOR

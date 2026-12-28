@@ -60,8 +60,8 @@ const ctx = {
   /* The cache format's C API. Stubbed to record its calls: what is being
    * tested here is that the executor uses it correctly, not that rscache
    * decodes (which its own C tests cover). */
-  _ToriRS_WebApi_ArchiveDecode(ptr, size, table, archive, xtea) {
-    calls.decode.push({ size, table, archive, xtea });
+  _ToriRS_WebApi_ArchiveStored(ptr, size, table, archive) {
+    calls.decode.push({ size, table, archive });
     return 0xA000 + calls.decode.length;
   },
   _ToriRS_WebApi_ArchiveApplyMetadata(a, t) { calls.metadata.push({ a, t }); return 1; },
@@ -80,11 +80,7 @@ const ctx = {
   _ToriRS_WebApi_ReferenceTableArchiveVersion: () => 0,
   _ToriRS_WebApi_ReferenceTableFree: () => {},
   _ToriRS_WebApi_ReferenceTableStructSize: () => 64,
-  /* The executor's decoded-archive LRU holds and releases references, and
-   * resolves the client's logical table to the cache's disk table. */
-  _ToriRS_WebApi_ArchiveRetain: () => {},
-  _ToriRS_WebApi_ArchiveFree: () => {},
-  _ToriRS_WebApi_ArchiveDataSize: () => 4,
+  /* The client's logical table is the cache's disk table. */
   _ToriRS_WebApi_Dat2TableDiskId: (game, logical) => logical,
   _ToriRS_IO_DescribeAbiCount: () => ABI.length,
   _ToriRS_IO_DescribeAbi(ptr) { for (let i = 0; i < ABI.length; i++) HEAP32[(ptr >> 2) + i] = ABI[i]; },

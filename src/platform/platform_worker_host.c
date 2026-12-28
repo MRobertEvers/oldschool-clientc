@@ -29,14 +29,10 @@
 #endif
 #endif
 
-/* THE REGISTERED SUBSYSTEMS, in turn order: the IO subsystem first (its
- * commands are small and bounded, and what the game thread's next frames
- * may need), then the coop runtime's sealed tasks. */
-extern struct ToriPlatform_WorkerSubsystem const ToriPlatform_WorkerDecode_Subsystem;
+/* THE REGISTERED SUBSYSTEMS, in turn order. */
 extern struct ToriPlatform_WorkerSubsystem const CoopWorker_Subsystem;
 
 static struct ToriPlatform_WorkerSubsystem const* const k_subsystems[] = {
-    &ToriPlatform_WorkerDecode_Subsystem,
     &CoopWorker_Subsystem,
 };
 #define SUBSYSTEM_COUNT ((int)(sizeof(k_subsystems) / sizeof(k_subsystems[0])))
@@ -45,16 +41,15 @@ static struct ToriPlatform_WorkerSubsystem const* const k_subsystems[] = {
 #define HOST_TURN_SLICE_US 2000
 
 #if TORIRS_CLIENT_MONITOR
-/* The monitor's state: what it has measured, and the twins' own states (each
- * twin is handed this, and reaches the subsystem it wraps through it). */
+/* The monitor's state: what it has measured. Its twin is handed this, and reaches
+ * the subsystem it wraps through it. */
 struct HostMonitor
 {
     struct ToriPlatform_WorkerHost* host;
-    uint64_t turn_t0_us;
     uint64_t busy_us;
     bool thread_ok;
     struct ToriPlatform_Thread thread;
-    /* A STATS answer waiting for the last twin's reply turn. */
+    /* A STATS answer waiting for the twin's reply turn. */
     struct CoopWire* answer;
 };
 #endif
@@ -74,7 +69,7 @@ struct ToriPlatform_WorkerHost
     /* By route: the subsystems' states, then (the monitor's route) the host. */
     void* state[ROUTE_COUNT];
     /* What the turn and the replies run: k_subsystems with `state`, or the
-     * monitor's twins with `monitored_state`. */
+     * monitor's twin with `monitored_state`. */
     struct ToriPlatform_WorkerSubsystem const* const* turns;
     void* const* turn_state;
 #if TORIRS_CLIENT_MONITOR
@@ -84,7 +79,6 @@ struct ToriPlatform_WorkerHost
 };
 
 static struct ToriPlatform_WorkerSubsystem const* const k_routes[ROUTE_COUNT] = {
-    &ToriPlatform_WorkerDecode_Subsystem,
     &CoopWorker_Subsystem,
 #if TORIRS_CLIENT_MONITOR
     &k_monitor_route,
@@ -103,71 +97,41 @@ host_subsystem_for(int channel)
 /* ---- the client monitor's twins ------------------------------------------ */
 
 #if TORIRS_CLIENT_MONITOR
-/* The first subsystem's turn, the clock read as the loop's turn starts. */
+_Static_assert(SUBSYSTEM_COUNT == 1, "one twin times the loop's turn");
+
+/* The subsystem's turn, timed. */
 static int
-twin_first_turn(
+twin_turn(
     void* state,
     uint64_t slice_us)
 {
-    struct HostMonitor* monitor = state;
+    struct HostMonitor* const monitor = state;
+    uint64_t const t0_us = CoopClock_NowUs();
+    int const busy = k_subsystems[0]->turn(monitor->host->state[0], slice_us);
 
-    monitor->turn_t0_us = CoopClock_NowUs();
-    return k_subsystems[0]->turn(monitor->host->state[0], slice_us);
-}
-
-static struct CoopWire*
-twin_first_take_reply(void* state)
-{
-    struct HostMonitor* monitor = state;
-
-    return k_subsystems[0]->take_reply(monitor->host->state[0]);
-}
-
-/* The last subsystem's turn, and the clock read as the loop's turn ends. */
-static int
-twin_last_turn(
-    void* state,
-    uint64_t slice_us)
-{
-    struct HostMonitor* monitor = state;
-    int const busy = k_subsystems[SUBSYSTEM_COUNT - 1]->turn(monitor->host->state[SUBSYSTEM_COUNT - 1], slice_us);
-
-    monitor->busy_us += CoopClock_NowUs() - monitor->turn_t0_us;
+    monitor->busy_us += CoopClock_NowUs() - t0_us;
     return busy;
 }
 
-/* The last subsystem's replies, after a STATS answer when one is waiting. */
+/* Its replies, after a STATS answer when one is waiting. */
 static struct CoopWire*
-twin_last_take_reply(void* state)
+twin_take_reply(void* state)
 {
-    struct HostMonitor* monitor = state;
+    struct HostMonitor* const monitor = state;
     struct CoopWire* const answer = monitor->answer;
 
-    if( answer )
-    {
-        monitor->answer = NULL;
-        return answer;
-    }
-    return k_subsystems[SUBSYSTEM_COUNT - 1]->take_reply(monitor->host->state[SUBSYSTEM_COUNT - 1]);
+    monitor->answer = NULL;
+    return answer ? answer : k_subsystems[0]->take_reply(monitor->host->state[0]);
 }
 
-_Static_assert(SUBSYSTEM_COUNT == 2, "a twin for the first and the last subsystem");
-
-static struct ToriPlatform_WorkerSubsystem const k_twin_first = {
-    .name = "monitor:first",
-    .channel = TORIPLATFORM_WORKER_CHANNEL_IO,
-    .turn = twin_first_turn,
-    .take_reply = twin_first_take_reply,
-};
-static struct ToriPlatform_WorkerSubsystem const k_twin_last = {
-    .name = "monitor:last",
+static struct ToriPlatform_WorkerSubsystem const k_twin = {
+    .name = "monitor:twin",
     .channel = TORIPLATFORM_WORKER_CHANNEL_COOP,
-    .turn = twin_last_turn,
-    .take_reply = twin_last_take_reply,
+    .turn = twin_turn,
+    .take_reply = twin_take_reply,
 };
 static struct ToriPlatform_WorkerSubsystem const* const k_monitored[SUBSYSTEM_COUNT] = {
-    &k_twin_first,
-    &k_twin_last,
+    &k_twin,
 };
 
 /* What the loop and its subsystems keep, read now: a STATS answer. */
@@ -307,9 +271,7 @@ ToriPlatform_WorkerHost_Turn(struct ToriPlatform_WorkerHost* host)
     int busy = 0;
 
     assert(host);
-    /* Every subsystem a turn of one slice each, in order. A command of the
-     * IO subsystem that arrives during the coop subsystem's turn waits for the
-     * end of that turn: a slice, and the one step that crosses it. */
+    /* Every subsystem a turn of one slice each, in order. */
     for( int i = 0; i < SUBSYSTEM_COUNT; i++ )
         busy |= host->turns[i]->turn(host->turn_state[i], HOST_TURN_SLICE_US);
     return busy;

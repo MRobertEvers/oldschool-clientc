@@ -909,8 +909,8 @@ struct App
          * gives the sliced work the rest of the frame itself. */
         int frame_open;
     } slice;
-    /* The platform's worker thread (platform/platform_worker_thread.h): the IO
-     * executor's channel and the sealed tasks'. */
+    /* The platform's worker thread (platform/platform_worker_thread.h): the sealed
+     * tasks'. */
     struct ToriPlatform_WorkerThread* worker_thread;
     /** Where the loaders start sealed tasks (coop/bridge/coop_bridge.h),
      *  pumped every App_PumpAsync: the COOP channel of that thread, or time on

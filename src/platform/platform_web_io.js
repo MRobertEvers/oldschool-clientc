@@ -99,8 +99,6 @@ mergeInto(LibraryManager.library, {
        * necessarily set anything up. */
       this.instances = new Map();
       this.inflight = new Map();
-      /* Reads whose group the worker thread is decompressing, by token. */
-      this.workerWaits = new Map();
       this.telemetry = {
         batches: 0, items: 0, sync: 0, landed: 0, prefetched: 0,
         pumps: 0, pumpMs: 0, pumpSteps: 0,
@@ -221,8 +219,8 @@ mergeInto(LibraryManager.library, {
       if (this.abi) { return this.abi; }
 
       const count = _ToriRS_IO_DescribeAbiCount();
-      const EXPECTED_MAGIC = 0x494f4137; /* "IOA7", see asyncio_abi.c */
-      const EXPECTED_COUNT = 29;
+      const EXPECTED_MAGIC = 0x494f4138; /* "IOA8", see asyncio_abi.c */
+      const EXPECTED_COUNT = 27;
 
       if (count !== EXPECTED_COUNT) {
         throw new Error(
@@ -252,8 +250,7 @@ mergeInto(LibraryManager.library, {
           derivedNameOff: v[20], derivedNameMax: v[21],
           cacheCountOff: v[22],
           cacheKeepOff: v[23],
-          cacheKeyedOff: v[24], cacheKeyOff: v[25],
-          mapKeyXOff: v[26], mapKeyZOff: v[27], mapKeyKeyOff: v[28],
+          mapKeyXOff: v[24], mapKeyZOff: v[25], mapKeyKeyOff: v[26],
         };
       } finally {
         _free(ptr);
@@ -553,15 +550,9 @@ mergeInto(LibraryManager.library, {
         /* dat1 numbers its own tables and has no roles to resolve; the flags
          * are what says which container space this read is in. */
         const table = this.isDat1(c.flags) ? c.table : this.dat2DiskTable(inst, c.table);
-        /* A keyed read (a square's loc archive, asyncio.h IOItem_Cache::keyed)
-         * carries the key its MAP_KEY read answered; copied out here, before
-         * any await, like every other field. */
-        const keyed = HEAP32[(item + a.uOff + a.cacheKeyedOff) >> 2] !== 0;
-        const at = (item + a.uOff + a.cacheKeyOff) >> 2;
-        const key = keyed ? [HEAP32[at], HEAP32[at + 1], HEAP32[at + 2], HEAP32[at + 3]] : null;
-        return { kind: kind, table: table, archive: c.archive, flags: c.flags, epoch: c.epoch, key: key };
+        return { kind: kind, table: table, archive: c.archive, flags: c.flags, epoch: c.epoch };
       }
-      if (kind === K.MAP_KEY) {
+      if (kind === K.MAP_KEY || kind === K.MAP_KEY_REFUSE) {
         return {
           kind: kind,
           x: HEAP32[(item + a.uOff + a.mapKeyXOff) >> 2],
@@ -600,36 +591,6 @@ mergeInto(LibraryManager.library, {
     },
 
     /*
-     * The decoded-archive LRU, per executor instance.
-     *
-     * Keyed by the group's address in its container space (flags, table,
-     * archive); the value is the decoded archive's pointer and its payload
-     * size. The LRU holds ONE reference to every archive it keeps, and a hit
-     * hands the consumer another (ArchiveRetain), so the consumer's Free --
-     * the queue's contract: whoever asked frees `data` -- is a release, and
-     * an archive evicted while a consumer still holds it lives on until that
-     * consumer is done. That is what makes a pointer cache safe here where
-     * the reference-table note above rules one out: those are handed over
-     * unretained. Every dat2 group goes through here, whatever its table: a
-     * config group, an animation's frames, a sprite sheet, an interface pack
-     * are all one container with entries inside. dat1 archives are a
-     * different C type with no holder count and are not cached.
-     *
-     * Bounded by decoded bytes, not entries: one loc group decodes to a few
-     * MB and one sprite to a few KB, and a count would either starve the
-     * former or hoard the latter. Insertion order is the recency order --
-     * a hit re-inserts -- so eviction is the Map's first key.
-     *
-     * The bound is the revision's (RevConfig `[memory] archive_lru_mb=`,
-     * PlatformWeb_IO_SetArchiveBudget -> inst.decodedBudget): the decoded
-     * archives are on the game thread's heap. osrs states 24 MB, not 64: 64
-     * MB was filled by a long session (35 MB at a hostile session's peak,
-     * still rising; logs/taskq/heap512). A miss here is answered by the
-     * resident containers below in the same pass when they hold the group --
-     * a decode, not a frame.
-     */
-
-    /*
      * Raw containers kept in memory, so that a group read a second time is
      * answered INSIDE Process rather than a frame later.
      *
@@ -644,7 +605,7 @@ mergeInto(LibraryManager.library, {
      *
      * So the bytes of every container that passes through here are kept,
      * bounded, and a request whose container AND reference table are both
-     * resident is decoded and answered before Process returns; the runner
+     * resident is answered before Process returns; the runner
      * then steps the task again this pass, as on the desktop. The loading
      * screen's whole-archive fill is what makes the post-login groups
      * resident. Compressed bytes (osrs states 48 MB, which holds far more
@@ -655,7 +616,7 @@ mergeInto(LibraryManager.library, {
 
     residentKeep: function (inst, key, bytes) {
       if (!(inst.residentBudget > 0)) {
-        throw new Error('platform_web_io: a container kept before PlatformWeb_IO_SetArchiveBudget (RevConfig [memory])');
+        throw new Error('platform_web_io: a container kept before PlatformWeb_IO_SetResidentBudget (RevConfig [memory])');
       }
       const old = inst.resident.get(key);
       if (old) { inst.resident.delete(key); inst.residentBytes -= old.length; }
@@ -677,10 +638,11 @@ mergeInto(LibraryManager.library, {
     },
 
     /*
-     * Read one dat2 or dat1 group and decode it: the CACHE kind's work, run
-     * by at most one request per dat2 group at a time (see the CACHE branch).
+     * Read one group: the CACHE kind's work. A dat2 group is answered as it is
+     * stored, with what its table lists of it (the client unpacks it: coop/kinds/
+     * coop_archive_unpack.h); a dat1 archive decompressed.
      */
-    cacheReadDecode: async function (inst, req) {
+    cacheRead: async function (inst, req) {
       /* A live reload (invalidate) bumps the table's generation. Bytes or a
        * table read across one may be the old ones: none of them is kept, and
        * the caller reads again (STALE). */
@@ -699,13 +661,7 @@ mergeInto(LibraryManager.library, {
         if (listing && !_ToriRS_WebApi_ReferenceTableHasArchive(listing, req.archive)) { return null; }
       }
 
-      /* The group's bytes. A square's loc archive of a cache that encrypts
-       * its map locs is decrypted with the key the read carries (req.key,
-       * the platform's key store's answer to the load's MAP_KEY read). */
-      /* A read answerSync handed to the worker thread already has its
-       * container here (the fallback decodes it if the thread cannot). */
-      const bytes = (req.viaWorker && this.residentGet(inst, `${req.flags}|${req.table}|${req.archive}`)) ||
-        await inst.host.readArchive(req.table, req.archive, req.flags);
+      const bytes = await inst.host.readArchive(req.table, req.archive, req.flags);
       if (stale()) { return this.STALE; }
       if (!bytes) { return null; }
       if (!this.isDat1(req.flags)) {
@@ -713,19 +669,10 @@ mergeInto(LibraryManager.library, {
       }
 
       /*
-       * WHICH DECODER, decided here, from the flags the item carries.
-       *
        * The two containers are not variants of one format: a dat2 group is a
        * compression byte and two lengths, a dat1 archive is a gzip stream or
-       * a jag file, and each has its own decoder in rscache. Handing dat1
-       * bytes to the dat2 one does not fail cleanly -- it reads the first
-       * byte as a compression method and reports "Unknown compression
-       * method: 31", a number that appears nowhere in the cache and names
-       * nothing about what actually went wrong.
-       *
-       * The flags decide it, not the table id: a table number means
-       * different things in the two container spaces, while the flags are
-       * what the client already sets to say which space it is asking in.
+       * a jag file. The flags say which space the client asks in, not the table
+       * id: a table number means different things in the two.
        */
       if (this.isDat1(req.flags)) {
         const dat1 = this.decodeDat1Archive(bytes, req.table, req.archive);
@@ -733,54 +680,15 @@ mergeInto(LibraryManager.library, {
         return { ptr: dat1, size: _ToriRS_WebApi_Dat1ArchiveStructSize() };
       }
 
-      /*
-       * Decoded once, then handed out retained: see decodedArchive. A
-       * config group holds thousands of records, and a world load reads
-       * one record per loc it places -- 664 reads of the 600 KB bzip2 loc
-       * group in one login, measured -- so decoding per read was a
-       * bzip2 pass per record. The desktop executor has had this LRU
-       * since it was measured there.
-       */
-      const cached = this.decodedArchive(inst, req.flags, req.table, req.archive);
-      if (cached) { return { ptr: cached, size: _ToriRS_WebApi_ArchiveStructSize() }; }
-
-      /*
-       * THE WORKER THREAD'S IO CHANNEL (platform/platform_worker_decode.h): a
-       * large group nothing on the main queue is draining on is decompressed
-       * there -- the thread reads it from the store itself -- and comes back
-       * decoded. Not resident there (written this session, not landed yet),
-       * failed, or the thread lost: decoded here, as before.
-       */
-      let ptr = 0;
-      if (this.workerCould(inst, req, bytes.length)) {
-        ptr = await this.workerDecode(req);
-        if (ptr && stale()) {
-          _ToriRS_WebApi_ArchiveFree(ptr);
-          return this.STALE;
-        }
-      }
-      if (!ptr) { ptr = this.decodeArchive(bytes, req.table, req.archive, req.key); }
-      if (!ptr) {
-        if (req.key) { return this.mapKeyRefused(inst, req); }
-        return null;
-      }
-
-      /* Metadata is a separate fetch, and a group whose table has no entry
-       * for it is a missing archive rather than a failure -- the same
-       * judgement the desktop makes. The executor's own table, never the
-       * client's: see refTableForMetadata. */
+      /* A group whose table has no entry for it is a missing archive rather than
+       * a failure -- the same judgement the desktop makes. The executor's own
+       * table, never the client's: see refTableForMetadata. */
       const table = await this.refTableForMetadata(inst, req.table);
-      if (stale()) {
-        _ToriRS_WebApi_ArchiveFree(ptr);
-        return this.STALE;
-      }
-      if (table) { _ToriRS_WebApi_ArchiveApplyMetadata(ptr, table); }
-
-      this.decodedArchiveKeep(inst, req.flags, req.table, req.archive, ptr);
-      return { ptr: ptr, size: _ToriRS_WebApi_ArchiveStructSize() };
+      if (stale()) { return this.STALE; }
+      return { ptr: this.storedArchive(bytes, req.table, req.archive, table), size: _ToriRS_WebApi_ArchiveStructSize() };
     },
 
-    /* cacheReadDecode's answer when a live reload landed during its awaits. */
+    /* cacheRead's answer when a live reload landed during its awaits. */
     STALE: { stale: true },
 
     tableGen: function (inst, table) {
@@ -793,12 +701,10 @@ mergeInto(LibraryManager.library, {
      * half of PlatformX_IO_InvalidateArchive.
      *
      * Dropped here, synchronously, before the frame that handled the packet
-     * reads again: the decoded copy (the LRU's reference released -- a
-     * consumer holding one keeps it until its own Free), the resident
-     * container, and the index's reference-table memo, whose owned decode is
+     * reads again: the resident container and the index's reference-table memo, whose owned decode is
      * retired rather than freed because a read parked on its promise may
      * still apply it. The table's generation moves, so a read already out
-     * keeps nothing it fetched (cacheReadDecode, STALE). The host then
+     * keeps nothing it fetched (cacheRead, STALE). The host then
      * re-primes the index against the JS5 server and IndexedDB
      * (torirs_hostio.js / torirs_js5.js invalidateArchive), and the reads
      * after this one wait for that.
@@ -812,15 +718,7 @@ mergeInto(LibraryManager.library, {
       }
       inst.tableGen.set(table, this.tableGen(inst, table) + 1);
 
-      let dropped = 0;
       const suffix = `|${table}|${archive}`;
-      for (const [key, hit] of Array.from(inst.decoded)) {
-        if (!key.endsWith(suffix) || this.isDat1(parseInt(key, 10))) { continue; }
-        inst.decoded.delete(key);
-        inst.decodedBytes -= hit.bytes;
-        _ToriRS_WebApi_ArchiveFree(hit.ptr);
-        dropped++;
-      }
       for (const [key, bytes] of Array.from(inst.resident)) {
         if (!key.endsWith(suffix) || this.isDat1(parseInt(key, 10))) { continue; }
         inst.resident.delete(key);
@@ -844,8 +742,7 @@ mergeInto(LibraryManager.library, {
         });
       }
       if (debug) {
-        console.log(`cache invalidate: io ${index}/${archive}: ${dropped} decompressed ` +
-          `cop${dropped === 1 ? 'y' : 'ies'} dropped${js5Note}`);
+        console.log(`cache invalidate: io ${index}/${archive}${js5Note}`);
       }
     },
 
@@ -955,12 +852,9 @@ mergeInto(LibraryManager.library, {
     },
 
     /*
-     * Answer a dat2 group from memory, or say it cannot be.
-     *
-     * Everything here is synchronous: the decoded-archive LRU, the resident
-     * container bytes, the settled reference table. The one thing the
-     * asynchronous path awaits that has no synchronous twin is the XTEA key,
-     * and the host answers null for every key, so nothing is lost.
+     * A read answered inside Process: the container and its table are both
+     * here. The one thing the asynchronous path awaits that has no synchronous
+     * twin is the host.
      */
     /*
      * THE MAP KEY STORE's browser half (platform/platform_map_keys.h): the
@@ -1005,22 +899,16 @@ mergeInto(LibraryManager.library, {
       HEAP32[(item + a.dataSizeOff) >> 2] = 0;
       HEAP32[(item + a.errorOff) >> 2] = code;
     },
-    /* A keyed read whose bytes would not decrypt: the key is refused in the
-     * store, its persisted copy follows, and the read answers BAD_KEY (-403,
-     * asyncio.h TORIRS_IO_ERR_BAD_KEY), never "no locs". */
-    mapKeyRefused: function (inst, req) {
-      console.error(`torirs io: map archive ${req.archive} does not decrypt with the key it was given`);
-      const table = inst.refTablesReady.get(req.table) || 0;
-      const ptr = _malloc(16);
-      if (!ptr) { throw new Error('torirs: out of memory for a map key'); }
-      try {
-        for (let i = 0; i < 4; i++) { HEAP32[(ptr >> 2) + i] = req.key[i] | 0; }
-        const square = table ? _ToriRS_WebApi_MapKeyRefuse(table, req.archive, ptr) : -1;
-        if (square >= 0) { this.mapKeyPersist(inst, square); }
-      } finally {
-        _free(ptr);
+    /* The key in `item` opened nothing: refused in the store, and its persisted
+     * copy follows. Answered here. */
+    mapKeyRefuse: function (inst, req, item) {
+      const a = this.layout();
+      console.error(`torirs io: map square (${req.x},${req.z}) does not decrypt with the key it was given`);
+      if (_ToriRS_WebApi_MapKeyRefuse(req.x, req.z, item + a.uOff + a.mapKeyKeyOff)) {
+        this.mapKeyPersist(inst, ((req.x & 0xff) << 8) | (req.z & 0xff));
       }
-      return { badKey: true };
+      HEAP32[(item + a.errorOff) >> 2] = 0;
+      return true;
     },
     /* The square's effective key (or none) into the persisted store. */
     mapKeyPersist: function (inst, square) {
@@ -1041,145 +929,28 @@ mergeInto(LibraryManager.library, {
 
     answerSync: function (inst, req, item) {
       if (req.table < 0 || this.isDat1(req.flags)) { return false; }
-      const cached = this.decodedArchive(inst, req.flags, req.table, req.archive);
-      if (cached) {
-        this.answer(item, { ptr: cached, size: _ToriRS_WebApi_ArchiveStructSize() });
-        inst.syncHits++;
-        return true;
-      }
       if (!inst.refTablesReady.has(req.table)) { return false; }
       const bytes = this.residentGet(inst, `${req.flags}|${req.table}|${req.archive}`);
       if (!bytes) { return false; }
-      /* A large group the main queue is not draining on: decompressed on the
-       * worker thread instead (cacheReadDecode), not here. */
-      if (this.workerCould(inst, req, bytes.length)) {
-        req.viaWorker = true;
-        return false;
-      }
-      /* A keyed read that will not decrypt goes the long way, which says so
-       * (BAD_KEY) and refuses the key. */
-      const ptr = this.decodeArchive(bytes, req.table, req.archive, req.key);
-      if (!ptr) { return false; }
-      const table = inst.refTablesReady.get(req.table);
-      if (table) { _ToriRS_WebApi_ArchiveApplyMetadata(ptr, table); }
-      this.decodedArchiveKeep(inst, req.flags, req.table, req.archive, ptr);
+      const ptr = this.storedArchive(bytes, req.table, req.archive, inst.refTablesReady.get(req.table));
       this.answer(item, { ptr: ptr, size: _ToriRS_WebApi_ArchiveStructSize() });
       inst.syncHits++;
       return true;
     },
 
-    decodedArchive: function (inst, flags, table, archive) {
-      const key = `${flags}|${table}|${archive}`;
-      const hit = inst.decoded.get(key);
-      if (!hit) { return 0; }
-      inst.decoded.delete(key);
-      inst.decoded.set(key, hit);
-      _ToriRS_WebApi_ArchiveRetain(hit.ptr);
-      inst.decodedHits++;
-      return hit.ptr;
-    },
-
-    decodedArchiveKeep: function (inst, flags, table, archive, ptr) {
-      if (!(inst.decodedBudget > 0)) {
-        throw new Error('platform_web_io: an archive kept before PlatformWeb_IO_SetArchiveBudget (RevConfig [memory])');
-      }
-      const bytes = _ToriRS_WebApi_ArchiveDataSize(ptr);
-      const key = `${flags}|${table}|${archive}`;
-      /* A second decode of a group already kept replaces it, and the LRU's
-       * reference to the old one goes with it -- Map.set alone dropped that
-       * reference, and the old archive could never be freed. */
-      const old = inst.decoded.get(key);
-      if (old) {
-        inst.decoded.delete(key);
-        inst.decodedBytes -= old.bytes;
-        _ToriRS_WebApi_ArchiveFree(old.ptr);
-      }
-      /* The consumer gets its own reference now; the LRU keeps the creator's. */
-      _ToriRS_WebApi_ArchiveRetain(ptr);
-      inst.decoded.set(key, { ptr: ptr, bytes: bytes });
-      inst.decodedBytes += bytes;
-      for (const [k, v] of inst.decoded) {
-        if (inst.decodedBytes <= inst.decodedBudget || inst.decoded.size <= 1) { break; }
-        inst.decoded.delete(k);
-        inst.decodedBytes -= v.bytes;
-        _ToriRS_WebApi_ArchiveFree(v.ptr);
-      }
-    },
-
-    /* Could this dat2 read of `size` stored bytes go to the worker thread
-     * (ToriPlatform_WorkerDecode_Could and the size)? Never a keyed read, and
-     * never a group whose write to the database has not committed yet: the
-     * worker reads the database, not this page, and would answer "not
-     * resident" (a group the page fetched moments ago sits in the batched
-     * writer for GROUP_FLUSH_MS and the queue ahead of it; torirs_hostio.js
-     * groupLanded). Such a read is decompressed here, as before, and counted
-     * (telemetry.workerUnlanded). */
-    workerCould: function (inst, req, size) {
-      if (req.key || this.isDat1(req.flags) || !req.item || !req.io) { return false; }
-      if (!this.workerMin) { this.workerMin = _ToriRS_WebApi_WorkerDecodeMinBytes(); }
-      if (size < this.workerMin || !_ToriRS_WebApi_WorkerDecodeCould(req.io, req.item)) { return false; }
-      if (typeof inst.host.groupLanded === 'function' && !inst.host.groupLanded(req.table, req.archive, req.flags)) {
-        this.telemetry.workerUnlanded = (this.telemetry.workerUnlanded || 0) + 1;
-        console.log(`torirs io: ${req.table}/${req.archive} (${size} B) is not in the database yet; decompressed here, not on the worker thread`);
-        return false;
-      }
-      return true;
-    },
-
-    /* Send it; the archive the thread decoded, or 0 (decode on the page).
-     * Answered by workerDecodePump. */
-    workerDecode: function (req) {
-      const token = _ToriRS_WebApi_WorkerDecodeSend(req.item, req.table, req.archive) >>> 0;
-      if (!token) { return Promise.resolve(0); }
-      return new Promise((resolve) => { this.workerWaits.set(token, resolve); });
-    },
-
-    /* The executor's pump: every answer the thread has sent, to its read. */
-    workerDecodePump: function () {
-      if (this.workerWaits.size === 0) { return; }
-      if (!this.workerOut) { this.workerOut = _malloc(8); }
-      while (_ToriRS_WebApi_WorkerDecodeTake(this.workerOut)) {
-        const token = HEAP32[this.workerOut >> 2] >>> 0;
-        const ptr = HEAP32[(this.workerOut + 4) >> 2];
-        const resolve = this.workerWaits.get(token);
-        this.workerWaits.delete(token);
-        resolve(ptr);
-      }
-    },
-
-    /*
-     * Hand raw container bytes to the cache format's own decoder.
-     *
-     * The decode is C (platform_web_api.c -> 3rd/rscache) and deliberately so:
-     * container framing, bzip2, gzip and XTEA have one implementation in this
-     * tree and this is not the place to grow a second. A wrong decode does not
-     * throw, it yields a plausible archive, so a JavaScript reimplementation
-     * would be wrong in ways nothing downstream could catch.
-     *
-     * Bytes cross by copy into a scratch buffer rather than by view, because
-     * the decoder owns and reallocates what it is given.
-     */
-    decodeArchive: function (bytes, table, archive, xteaKey) {
+    /* A group's stored bytes as the archive the client is answered, with what
+     * `table` lists of it (0 or null: nothing). Bytes cross by copy: the archive
+     * owns what it is given. */
+    storedArchive: function (bytes, table, archive, listing) {
       const scratch = _malloc(bytes.length);
       if (!scratch) { throw new Error(`torirs: out of memory for a ${bytes.length} byte container`); }
-
-      let keyPtr = 0;
       try {
         HEAPU8.set(bytes, scratch);
-        if (xteaKey) {
-          keyPtr = _malloc(16);
-          if (!keyPtr) { throw new Error('torirs: out of memory for an XTEA key'); }
-          for (let i = 0; i < 4; i++) { HEAP32[(keyPtr >> 2) + i] = xteaKey[i] | 0; }
-        }
-        /* A keyed read names its key (the platform's key store answered
-         * TORIRS_IOK_MAP_KEY); there is no global fallback. */
-        const t0 = performance.now();
-        const ptr = _ToriRS_WebApi_ArchiveDecode(scratch, bytes.length, table, archive, keyPtr);
-        this.budgetNote((performance.now() - t0) * 1000);
+        const ptr = _ToriRS_WebApi_ArchiveStored(scratch, bytes.length, table, archive);
+        if (listing) { _ToriRS_WebApi_ArchiveApplyMetadata(ptr, listing); }
         return ptr;
       } finally {
         _free(scratch);
-        if (keyPtr) { _free(keyPtr); }
       }
     },
 
@@ -1199,7 +970,7 @@ mergeInto(LibraryManager.library, {
     },
 
     /*
-     * The dat1 counterpart of decodeArchive.
+     * The dat1 counterpart of storedArchive.
      *
      * Separate because the two produce different TYPES -- a Dat1DiskArchive
      * and a Dat2DiskArchive -- and the item's data_size is what tells the
@@ -1316,45 +1087,12 @@ mergeInto(LibraryManager.library, {
          * failed rather than reading table -1). */
         if (req.table < 0) { return null; }
 
-        /*
-         * ONE decode per group at a time.
-         *
-         * A world load asks for the same config group once per record it
-         * needs, many at once. Each request used to miss the LRU, read and
-         * decode its own copy, and then -- the metadata await below lets the
-         * others run -- all of them inserted under the same key: Map.set
-         * dropped the LRU's reference to every copy but the last, so those
-         * archives could never be freed. One osrs239 load decoded the 11
-         * config groups 438 times and grew the wasm heap to 2.2 GB
-         * (2026-10-14). Now a request that finds the group in flight waits for
-         * that decode and takes it from the LRU.
-         */
-        const dat2 = !this.isDat1(req.flags);
-        const key = `${req.flags}|${req.table}|${req.archive}`;
-        if (dat2) {
-          const hit = this.decodedArchive(inst, req.flags, req.table, req.archive);
-          if (hit) { return { ptr: hit, size: _ToriRS_WebApi_ArchiveStructSize() }; }
-          const pending = inst.decoding.get(key);
-          if (pending) {
-            await pending;
-            const shared = this.decodedArchive(inst, req.flags, req.table, req.archive);
-            if (shared) { return { ptr: shared, size: _ToriRS_WebApi_ArchiveStructSize() }; }
-            /* It failed, or was evicted already: decode our own below. */
-          }
-        }
-        let settle = null;
-        if (dat2 && !inst.decoding.has(key)) {
-          inst.decoding.set(key, new Promise(resolve => { settle = resolve; }));
-        }
-        try {
-          /* Read again across a live reload until a read lands on one side
-           * of it (cacheReadDecode keeps nothing it read across one). */
-          for (;;) {
-            const result = await this.cacheReadDecode(inst, req);
-            if (result !== this.STALE) { return result; }
-          }
-        } finally {
-          if (settle) { inst.decoding.delete(key); settle(); }
+        /* Read again across a live reload until a read lands on one side of it
+         * (cacheRead keeps nothing it read across one). One read a group at a time
+         * is the store's to see to (coop/coop_store.h). */
+        for (;;) {
+          const result = await this.cacheRead(inst, req);
+          if (result !== this.STALE) { return result; }
         }
       }
 
@@ -1506,16 +1244,16 @@ mergeInto(LibraryManager.library, {
 
     run: async function (inst, io, item) {
       const req = this.describe(inst, item);
-      /* The item and its batch, for the worker thread's question
-       * (workerCould): addresses, stable while the item is pending. */
-      req.item = item;
-      req.io = io;
       const traced = this.traceOn();
       const started = traced ? performance.now() : 0;
       /* Answered before Process returns: never pending, and the runner steps
        * the asking task again this pass. */
       if (req.kind === inst.kinds.MAP_KEY && this.mapKeySync(inst, req, item)) {
         this.telemetry.sync++;
+        return;
+      }
+      if (req.kind === inst.kinds.MAP_KEY_REFUSE) {
+        this.mapKeyRefuse(inst, req, item);
         return;
       }
       if (req.kind === inst.kinds.CACHE && this.answerSync(inst, req, item)) {
@@ -1530,7 +1268,6 @@ mergeInto(LibraryManager.library, {
       try {
         const bytes = await this.execute(inst, req);
         if (req.kind === inst.kinds.MAP_KEY) { this.mapKeyAnswer(item, bytes); }
-        else if (bytes && bytes.badKey) { this.answerError(item, -403); }
         else { this.answer(item, bytes); }
         if (traced) {
           const now = performance.now();
@@ -1588,18 +1325,11 @@ mergeInto(LibraryManager.library, {
        * lane's cost, a few per RUN, as the client's retired records are. */
       retiredRefTables: [],
       /* disk table id -> how many live reloads have touched it. A read that
-       * sees it move under its awaits keeps nothing (cacheReadDecode). */
+       * sees it move under its awaits keeps nothing (cacheRead). */
       tableGen: new Map(),
-      decoded: new Map(),
-      decodedBytes: 0,
-      /* PlatformWeb_IO_SetArchiveBudget's, from RevConfig [memory]; 0 until
-       * then, and a cache read before then throws (cacheBudgetsSet). */
-      decodedBudget: 0,
+      /* PlatformWeb_IO_SetResidentBudget's, from RevConfig [memory]; 0 until
+       * then, and a cache read before then throws. */
       residentBudget: 0,
-      /* key -> Promise for a dat2 group being read and decoded right now (see
-       * the CACHE branch): concurrent requests share the one decode. */
-      decoding: new Map(),
-      decodedHits: 0,
       /* Raw containers by "flags|table|archive", most recent last. */
       resident: new Map(),
       residentBytes: 0,
@@ -1611,7 +1341,7 @@ mergeInto(LibraryManager.library, {
         NONE: 0, CACHE: 1, CONFIG_FILE: 2, SCRIPT: 3,
         REFERENCE_TABLE: 4, FILE_READ: 5, FILE_WRITE: 6,
         CACHE_PREFETCH: 7, DERIVED_READ: 8, DERIVED_WRITE: 9,
-        CACHE_GATHER: 10, MAP_KEY: 11,
+        CACHE_GATHER: 10, MAP_KEY: 11, MAP_KEY_REFUSE: 12,
       },
       join: function (base, path) {
         return base && base.length ? `${base}/${path}` : path;
@@ -1643,16 +1373,13 @@ mergeInto(LibraryManager.library, {
     TORIRS_WEB_IO.invalidate(inst, index, archive);
   },
 
-  PlatformWeb_IO_SetArchiveBudget__deps: ['$TORIRS_WEB_IO'],
-  PlatformWeb_IO_SetArchiveBudget: function (px, decodedBytes, residentBytes) {
+  PlatformWeb_IO_SetResidentBudget__deps: ['$TORIRS_WEB_IO'],
+  PlatformWeb_IO_SetResidentBudget: function (px, bytes) {
     const inst = TORIRS_WEB_IO.instances.get(px);
-    if (!inst) { throw new Error('PlatformWeb_IO_SetArchiveBudget: no executor ' + px); }
-    decodedBytes >>>= 0;
-    residentBytes >>>= 0;
-    if (!decodedBytes) { throw new Error('PlatformWeb_IO_SetArchiveBudget: decoded budget 0'); }
-    if (!residentBytes) { throw new Error('PlatformWeb_IO_SetArchiveBudget: resident budget 0'); }
-    inst.decodedBudget = decodedBytes;
-    inst.residentBudget = residentBytes;
+    if (!inst) { throw new Error('PlatformWeb_IO_SetResidentBudget: no executor ' + px); }
+    bytes >>>= 0;
+    if (!bytes) { throw new Error('PlatformWeb_IO_SetResidentBudget: 0'); }
+    inst.residentBudget = bytes;
   },
 
   PlatformWeb_IO_Free__deps: ['$TORIRS_WEB_IO'],
@@ -1776,16 +1503,9 @@ mergeInto(LibraryManager.library, {
     return activeCount;
   },
 
-  /*
-   * An answer lands on its own, between turns of the event loop, and clears
-   * its item's `pending` as it does; the one thing the pass does here is hand
-   * the worker thread's decoded groups to the reads waiting on them.
-   */
-  PlatformWeb_IO_Pump__deps: ['$TORIRS_WEB_IO'],
-  PlatformWeb_IO_Pump: function (px) {
-    /* The worker thread's decoded groups that have come back. */
-    TORIRS_WEB_IO.workerDecodePump();
-  },
+  /* An answer lands on its own, between turns of the event loop, and clears its
+   * item's `pending` as it does: there is nothing to do here. */
+  PlatformWeb_IO_Pump: function (px) {},
 
   /*
    * The frame budget (platform/platform_io_budget.h). The browser's executor

@@ -100,8 +100,8 @@ CreateTask_Dat2NpcLoad(
 /* The login's config groups (loc, seq, npc, obj): group `which` (0..3) read
  * and split into the provider's parsed-group cache, by the boot behind its
  * loading bar (task_dat2_config_warm.c). Holds nothing itself. NULL when the
- * cache shards that record type (no one group). Its read may be
- * decompressed on the worker thread (IOItem_Cache::off_thread_ok). */
+ * cache shards that record type (no one group). It may be unpacked
+ * on the worker thread. */
 #define DAT2_CONFIG_WARM_GROUPS 4
 
 struct ToriRS_Task*

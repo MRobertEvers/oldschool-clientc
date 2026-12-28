@@ -14,7 +14,6 @@
 #include "platform/net_transport.h"
 #include "platform/platform_memory.h"
 #include "platform/platform_thread_stats.h"
-#include "platform/platform_worker_decode.h"
 #include "platform/platform_worker_host.h"
 #include "plugin/torirs_plugin_api.h"
 
@@ -26,14 +25,6 @@
 #include <emscripten.h>
 
 /* performance.memory is Chromium's; elsewhere there is no JS heap figure. */
-/* The page's IO executor counts the decompressions it kept off the worker
- * because their store write had not landed (platform_web_io.js workerCould);
- * -1 before the executor exists. */
-EM_JS(double, client_monitor_web_unlanded, (void), {
-    var t = (typeof globalThis !== 'undefined') && globalThis.__torirs_io_telemetry;
-    return t ? (t.workerUnlanded || 0) : -1;
-});
-
 EM_JS(double, client_monitor_js_heap_bytes, (void), {
     var m = (typeof performance !== 'undefined') && performance.memory;
     return m && typeof m.usedJSHeapSize === 'number' ? m.usedJSHeapSize : -1;
@@ -231,7 +222,7 @@ ClientMonitor_Install(
     assert(ops->worker_post);
     assert(ops->worker_take);
     assert(ops->worker_tasks);
-    assert(ops->worker_decode);
+    assert(ops->worker_unpacks);
     assert(g_monitor.armed == 0);
     g_monitor.ops = ops;
     g_monitor.user = user;
@@ -366,28 +357,10 @@ sample_worker(struct ToriRS_ClientMonitor* out)
         else
             out->worker_tasks_state = TORIRS_MONITOR_ABSENT;
     }
-    {
-        struct ToriPlatform_WorkerDecodeStats decode;
-        memset(&decode, 0, sizeof(decode));
-        if( g_monitor.ops->worker_decode(g_monitor.user, &decode) )
-        {
-            out->worker_decode_state = TORIRS_MONITOR_KNOWN;
-            out->worker_decode_sent = decode.sent;
-            out->worker_decode_answered = decode.decoded + decode.not_resident + decode.failed;
-        }
-        else
-            out->worker_decode_state = TORIRS_MONITOR_NOT_YET;
-    }
-#if defined(__EMSCRIPTEN__)
-    {
-        double const held = client_monitor_web_unlanded();
-        out->worker_decode_held_state = held >= 0.0 ? TORIRS_MONITOR_KNOWN : TORIRS_MONITOR_NOT_YET;
-        out->worker_decode_held = held >= 0.0 ? (uint32_t)held : 0u;
-    }
-#else
-    /* A native store is the cache directory: nothing waits to land. */
-    out->worker_decode_held_state = TORIRS_MONITOR_ABSENT;
-#endif
+    out->worker_decode_state =
+        g_monitor.ops->worker_unpacks(g_monitor.user, &out->worker_decode_sent, &out->worker_decode_answered)
+            ? TORIRS_MONITOR_KNOWN
+            : TORIRS_MONITOR_NOT_YET;
 }
 
 /* `src` into `dst`, cut at its size. The GPU strings are the driver's and

@@ -1044,13 +1044,37 @@ loads_a_sequence(struct ToriRS_Task const* task)
 }
 
 /*
- * Which reads the frame budget may hold (Platform_IO_SetHoldFilter, set in
- * App_Init): every cache read but a SEQUENCE load's. A sequence is not only
+ * What waits for `read`, a read of the store's: `*sequence`, whether a SEQUENCE's load
+ * is among it. A sequence is not only
  * drawn: the world steps an actor's primary animation by its frames, and a
  * sequence that lands frames late changed the tick an animation ends on --
  * a player's (seq 11430) and three npcs' (9747, 9605, 9594) ended a tick
  * early in the rig's replay241_long with the budget forced on, their loads
- * held 1-3 windows (logs/taskq/frame1_io/NOTES.md). Asked only of reads in
+ * held 1-3 windows (logs/taskq/frame1_io/NOTES.md). So nothing it needs waits
+ * for a frame's time.
+ */
+static int
+read_waiters(
+    struct ToriRS_Task const* read,
+    int* sequence)
+{
+    int waiting = 0;
+
+    *sequence = 0;
+    /* One of several that a decode needs may have none: it waits on another of
+     * them. */
+    for( struct ToriRS_Trigger const* wake = read->owner.primed; wake; wake = wake->owner_next )
+        for( struct ToriRS_Task const* waiter = wake->subs; waiter; waiter = waiter->park_next )
+        {
+            *sequence |= loads_a_sequence(waiter);
+            waiting = 1;
+        }
+    return waiting;
+}
+
+/*
+ * Which reads the frame budget may hold (Platform_IO_SetHoldFilter, set in
+ * App_Init): every cache read but a sequence's. Asked only of reads in
  * the BUDGETED scope, which are the parallel queue's: every one is a queued
  * task's own item (ToriRS_IO_TaskSlot).
  */
@@ -1060,23 +1084,42 @@ app_io_may_hold(
     struct ToriRS_IOItem const* item)
 {
     struct ToriRS_Task const* task;
-    int waiting = 0;
+    int sequence;
 
     (void)ud;
     assert(item);
     task = (struct ToriRS_Task const*)((char const*)item - offsetof(struct ToriRS_Task, io));
     if( !CoopBridge_IsRead(task) )
         return !loads_a_sequence(task);
-    /* The store's read is for the loads that wait on it. One of several that a
-     * decode needs may have none: it waits on another of them. */
-    for( struct ToriRS_Trigger const* wake = task->owner.primed; wake; wake = wake->owner_next )
-        for( struct ToriRS_Task const* waiter = wake->subs; waiter; waiter = waiter->park_next )
-        {
-            if( loads_a_sequence(waiter) )
-                return 0;
-            waiting = 1;
-        }
-    return waiting;
+    return read_waiters(task, &sequence) && !sequence;
+}
+
+/*
+ * When a group that was read is unpacked (CoopBridge_SetPatience). Before the
+ * gameframe nothing on the screen is to be kept smooth but the loading bar: at once, or
+ * on the worker. From then on whatever the budget may hold may wait, unless the main
+ * queue waits for it. At once in a frame-locked run, where what is there when must not
+ * be the wall clock's choice, and while an owner finishes work in place.
+ */
+int
+app_unpack_when(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    struct App* const app = ud;
+    int sequence;
+    int waiting;
+
+    if( App_FrameLocked(app) )
+        return COOP_NOW;
+    if( !app_io_ledger(app) )
+        return COOP_NOW_OR_AWAY;
+    waiting = read_waiters(task, &sequence);
+    /* A read of the background queue is for work that waits in slices itself, a
+     * worker's too. */
+    if( (!waiting && Task_QueueOf(task) != app->background_runner.queue) || sequence || App_TaskNeededNow(app, task) )
+        return COOP_NOW;
+    return COOP_WHEN_THERE_IS_TIME;
 }
 
 static void
@@ -1131,7 +1174,7 @@ app_io_window_close(
             (unsigned)s.wait_windows_max);
 }
 
-/* A held read the parked main head waits on: answered now. */
+/* What the parked main head waits on, a held read or a group being unpacked: now. */
 static void
 app_io_expedite_read(
     void* ud,
@@ -1141,12 +1184,16 @@ app_io_expedite_read(
 
     assert(app);
     assert(task);
-    (void)Platform_IO_Expedite(app->frame_runner.px, &task->io);
+    if( task->io.pending )
+        (void)Platform_IO_Expedite(app->frame_runner.px, &task->io);
+    else
+        (void)CoopBridge_Hurry(app->coop, task);
 }
 
 /*
  * The main queue's head is parked: answer, now, every held read the chain
- * under it reaches (AssetNeededNow_ForEachRead). Work the main queue waits
+ * under it reaches (AssetNeededNow_ForEachRead), and unpack what is being
+ * unpacked for it. Work the main queue waits
  * for is never budgeted. A walk cut at its depth bound may have missed one,
  * so then everything held is answered (FLUSH), as it would have been with no
  * budget. Returns 1 when it answered anything.
@@ -1156,12 +1203,18 @@ app_io_expedite_head(struct App* app)
 {
     Platform_IO* px;
     int held_before;
+    int unpacking_before;
     int truncated;
 
     assert(app);
     px = app->frame_runner.px;
+    /* Without a ledger nothing waits for a frame's time: what is unpacked on the
+     * worker then (behind the loading bar) may stay there. */
+    if( !app_io_ledger(app) || !app->packet_runner.queue->head )
+        return 0;
     held_before = Platform_IO_BudgetHeld(px);
-    if( held_before == 0 || !app->packet_runner.queue->head )
+    unpacking_before = CoopBridge_Unpacking(app->coop);
+    if( held_before == 0 && unpacking_before == 0 )
         return 0;
     truncated = AssetNeededNow_ForEachRead(
         app->packet_runner.queue->head,
@@ -1170,6 +1223,8 @@ app_io_expedite_head(struct App* app)
         app->assets,
         app_io_expedite_read,
         app);
+    if( truncated )
+        (void)CoopBridge_HurryAll(app->coop);
     if( truncated && Platform_IO_BudgetHeld(px) > 0 )
     {
         int const was = Platform_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
@@ -1181,7 +1236,7 @@ app_io_expedite_head(struct App* app)
         Platform_IO_Pump(px);
         (void)Platform_IO_BudgetScope(px, was);
     }
-    return Platform_IO_BudgetHeld(px) != held_before;
+    return Platform_IO_BudgetHeld(px) != held_before || unpacking_before > 0;
 }
 
 /* One pass of the parallel queue in the BUDGETED scope (FLUSH stays FLUSH):
@@ -1202,7 +1257,7 @@ app_step_parallel_budgeted(struct App* app)
  * The parked main head could not be moved and reads are held: answer every
  * one (FLUSH). The walk (app_io_expedite_head) answers the head's own; this
  * is for a chain it did not follow, so it is said, with the head's name.
- * Returns 1 when it answered anything.
+ * What is being unpacked is unpacked likewise. Returns 1 when it did anything.
  */
 static int
 app_io_flush_for_head(struct App* app)
@@ -1212,10 +1267,12 @@ app_io_flush_for_head(struct App* app)
     int scope;
 
     assert(app);
+    if( !app_io_ledger(app) || !app->packet_runner.queue->head )
+        return 0;
     px = app->frame_runner.px;
     held = Platform_IO_BudgetHeld(px);
-    if( held == 0 || !app->packet_runner.queue->head )
-        return 0;
+    if( held == 0 )
+        return CoopBridge_HurryAll(app->coop) > 0;
     TORIRS_REPORT(
         "io_budget: main head %s cannot move with %d reads held; answering them all\n",
         app->packet_runner.queue->head->name,

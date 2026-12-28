@@ -106,6 +106,14 @@ peak_of(
     return dispatch->kinds[job->kind].peak_bytes;
 }
 
+static int
+feeds(
+    struct CoopDispatch const* dispatch,
+    struct CoopJob const* job)
+{
+    return dispatch->kinds[job->kind].feeds_tasks;
+}
+
 static void
 give(
     struct CoopDispatch* dispatch,
@@ -118,6 +126,8 @@ give(
     list_append(&to->jobs, job);
     to->job_count++;
     to->held_bytes += peak_of(dispatch, job);
+    if( feeds(dispatch, job) )
+        to->feeding_bytes += peak_of(dispatch, job);
     job->loop = loop;
     job->run++;
     if( loop == 0 )
@@ -147,6 +157,8 @@ take_back(
 
         from->job_count--;
         from->held_bytes -= peak_of(dispatch, job);
+        if( feeds(dispatch, job) )
+            from->feeding_bytes -= peak_of(dispatch, job);
         job->loop = LOOP_NONE;
     }
     list_remove(job);
@@ -157,7 +169,11 @@ wait_for_a_loop(
     struct CoopDispatch* dispatch,
     struct CoopJob* job)
 {
-    list_append(&dispatch->waiting[job->urgent ? 1 : 0], job);
+    enum CoopWaits const as = job->urgent            ? COOP_WAITS_URGENT
+                              : feeds(dispatch, job) ? COOP_WAITS_FEEDS
+                                                     : COOP_WAITS_ANY;
+
+    list_append(&dispatch->waiting[as], job);
 }
 
 static void
@@ -216,6 +232,8 @@ CoopDispatch_FromOwner(
         job->urgent = msg.urgent;
         job->loop = LOOP_NONE;
         job->in = msg.parcel;
+        /* What is lent stays on its thread. */
+        job->here_only = msg.parcel->lent.free != NULL;
         CoopIdMap_Put(&dispatch->jobs, job_id(job->owner, job->id), job);
         wait_for_a_loop(dispatch, job);
         return;
@@ -320,8 +338,29 @@ fits_here(
     struct CoopJob const* job)
 {
     struct CoopDispatchLoop const* const here = &dispatch->loops[0];
+    size_t const held = feeds(dispatch, job) ? here->feeding_bytes : here->held_bytes;
 
-    return here->job_count == 0 || here->held_bytes + peak_of(dispatch, job) <= here->room_bytes;
+    return held == 0u || held + peak_of(dispatch, job) <= here->room_bytes;
+}
+
+/* Those that feed others, in the order they came. */
+static void
+assign_feeding(struct CoopDispatch* dispatch)
+{
+    struct CoopJob* job;
+
+    while( (job = dispatch->waiting[COOP_WAITS_FEEDS].first) )
+    {
+        int could;
+        int const worker = pick_worker(dispatch, job, &could);
+
+        if( worker != LOOP_NONE )
+            give(dispatch, job, worker);
+        else if( fits_here(dispatch, job) )
+            give(dispatch, job, 0);
+        else
+            return;
+    }
 }
 
 void
@@ -334,11 +373,12 @@ CoopDispatch_Assign(struct CoopDispatch* dispatch)
 
     assert(dispatch);
     /* What is waited for now is not held back. */
-    while( (job = dispatch->waiting[1].first) )
+    while( (job = dispatch->waiting[COOP_WAITS_URGENT].first) )
         give(dispatch, job, 0);
+    assign_feeding(dispatch);
     /* In the order they came; past one that must wait, only for the other
      * place, so a big one is not overtaken for ever. */
-    for( job = dispatch->waiting[0].first; job && !(here_full && workers_full); job = next )
+    for( job = dispatch->waiting[COOP_WAITS_ANY].first; job && !(here_full && workers_full); job = next )
     {
         int could;
         int const worker = pick_worker(dispatch, job, &could);

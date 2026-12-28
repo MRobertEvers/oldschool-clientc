@@ -16,8 +16,8 @@
  * cache's semantics on one side of the wire. Resolving a logical table to this
  * cache's table id, deciding whether a map archive is XTEA-encrypted, and
  * mapping a dat1 map square through the versionlist all need the open cache to
- * answer, so they stay with the cache. What crosses is a decompressed archive
- * and its metadata, which is just bytes and ints.
+ * answer, so they stay with the cache. What crosses is an archive (a dat2
+ * group as it is stored) and its metadata, which is just bytes and ints.
  *
  * Little-endian on both sides (wasm32 and every host we build for), but encoded
  * byte by byte anyway so a big-endian server is not a silent corruption.

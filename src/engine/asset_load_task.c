@@ -175,10 +175,10 @@ needed_now_waits(
     struct AssetNeededNow* nn,
     struct ToriRS_Task const* task)
 {
-    /* Its read is out: the leaf a reads walk is after. The queue never
-     * resumes a task while its item is pending, so the walk may hand it on
-     * as writable. */
-    if( task->io.pending && nn->read )
+    /* Its read is out, or what it read is being unpacked: the leaf a reads walk
+     * is after. The queue resumes neither, so the walk may hand it on as
+     * writable. */
+    if( nn->read && (task->io.pending || (task->parked && task->park.kind == TORIRS_TASK_WAIT_WORKER)) )
         nn->read(nn->read_ud, (struct ToriRS_Task*)task);
     if( !task->parked )
         return;

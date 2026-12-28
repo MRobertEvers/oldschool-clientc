@@ -12,6 +12,7 @@ enum
     NEEDS,
     RECORDS,
     KEEPS,
+    SIZES,
     KINDS,
 };
 
@@ -145,6 +146,16 @@ keeps_step(struct CoopSealed* self)
     return COOP_STEP_MORE;
 }
 
+/* As much work as its input says, one a step. */
+static enum CoopStep
+sizes_step(struct CoopSealed* self)
+{
+    int* const done = self->state;
+
+    self->left = number_of(self->in) - (uint32_t)++*done;
+    return self->left > 0u ? COOP_STEP_MORE : COOP_STEP_DONE;
+}
+
 static struct CoopSealedKind const k_kinds[KINDS] = {
     [SUM] = { .name = "sum",
              .state_bytes = sizeof(struct SumState),
@@ -165,6 +176,11 @@ static struct CoopSealedKind const k_kinds[KINDS] = {
              .rounds_max = 1,
              .begin = keeps_begin,
              .step = keeps_step },
+    [SIZES] = { .name = "sizes",
+             .state_bytes = sizeof(int),
+             .small_first = 1,
+             .begin = sizes_step,
+             .step = sizes_step },
 };
 
 static void
@@ -203,6 +219,41 @@ static struct CoopRun*
 next(struct CoopLoop* loop)
 {
     return CoopLoop_Next(loop, 0, 0);
+}
+
+/* A large one and small ones behind it: they do not wait for it, nor, however many
+ * come, does it for them. */
+static void
+test_small_first(void)
+{
+    struct CoopLoop loop;
+    struct CoopRun* run;
+    int steps[4] = { 0 };
+    int order[4] = { 0 };
+    int ended = 0;
+
+    CoopLoop_Init(&loop, k_kinds, KINDS, 0u);
+    start(&loop, 1, SIZES, 20);
+    start(&loop, 2, SIZES, 3);
+    start(&loop, 3, SIZES, 5);
+    for( int step = 0; (run = next(&loop)); step++ )
+    {
+        int const id = run->id;
+
+        CoopLoop_Step(&loop, run);
+        steps[id]++;
+        if( !CoopLoop_Find(&loop, 0, id) )
+            order[ended++] = id;
+        CoopPort_Clear(&loop.out);
+        if( ended == 2 && order[2] == 0 )
+        {
+            CHECK(steps[1] >= 6, "the large one had every other turn");
+            order[2] = -1;
+        }
+    }
+    CHECK(ended == 3 && order[0] == 2 && order[1] == 3, "the smallest ends first, the large one last");
+    CHECK(steps[1] == 20 && steps[2] == 3 && steps[3] == 5, "each did its work once");
+    CoopLoop_Clear(&loop);
 }
 
 /* Four tasks want what only one of them is to make; that one is let go half way,
@@ -254,6 +305,7 @@ test_made_once(void)
 int
 main(void)
 {
+    test_small_first();
     struct CoopLoop loop;
     struct CoopMsg msg;
 

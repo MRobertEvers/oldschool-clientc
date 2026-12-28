@@ -93,9 +93,8 @@ PlatformWeb_IO_InitCacheId(
  * A live reload rewrote archive `archive` of dat2 table `index` (the client's
  * role number) on the server: CACHE_INVALIDATE, by way of
  * CacheProvider_InvalidateArchive's hook (main.c). The web half of
- * PlatformX_IO_InvalidateArchive. platform_web_io.js drops its decoded copy
- * (the decoded-archive LRU), its resident container and its reference-table
- * memo for the index, and asks the page's host to re-prime: a fresh 255/255
+ * PlatformX_IO_InvalidateArchive. platform_web_io.js drops its
+ * resident container and its reference-table memo for the index, and asks the page's host to re-prime: a fresh 255/255
  * and 255/<index> from the JS5 server, every IndexedDB-stored group of the
  * index re-validated against the new table and the rewritten ones fetched and
  * overwritten (src/web/torirs_js5.js `invalidateArchive`). Reads of the index
@@ -230,33 +229,14 @@ PlatformWeb_IO_MapKeyPut(
     int map_z,
     int32_t const key[4]);
 
-/* The executor's two archive caches, from the revision's RevConfig
- * `[memory]` (App_Init, right after PlatformWeb_IO_New): `decoded_bytes` for
- * the decoded-archive LRU (archive_lru_mb=), `resident_bytes` for the raw
- * containers kept for in-pass answers (archive_resident_mb=). Before the
- * first read; the executor refuses a cache read until it is set.
- * platform_web_io.js. */
+/* How much of what the page has read it keeps for in-pass answers, as stored, from
+ * the revision's RevConfig (`[memory] archive_resident_mb=`; App_Init, right after
+ * PlatformWeb_IO_New). Before the first read; the executor refuses a cache read until
+ * it is set. platform_web_io.js. */
 void
-PlatformWeb_IO_SetArchiveBudget(
+PlatformWeb_IO_SetResidentBudget(
     struct PlatformWeb_IO* px,
-    uint32_t decoded_bytes,
-    uint32_t resident_bytes);
-
-/* The worker thread whose IO channel the page's executor may send large
- * detached decompressions to (platform/platform_worker_decode.h); after
- * InitCacheId. platform_web_api.c. */
-struct ToriPlatform_WorkerThread;
-void
-PlatformWeb_IO_SetWorkerThread(
-    struct PlatformWeb_IO* px,
-    struct ToriPlatform_WorkerThread* thread);
-
-/* The worker thread's IO channel's counters (PlatformX_IO_WorkerDecodeStats). */
-struct ToriPlatform_WorkerDecodeStats;
-bool
-PlatformWeb_IO_WorkerDecodeStats(
-    struct PlatformWeb_IO const* px,
-    struct ToriPlatform_WorkerDecodeStats* out);
+    uint32_t bytes);
 
 int
 PlatformWeb_IO_MapKeyPersist(

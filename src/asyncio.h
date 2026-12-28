@@ -174,6 +174,14 @@ enum ToriRS_IOKind
      * its map locs (RSCache_MapLocsEncrypted).
      */
     TORIRS_IOK_MAP_KEY, /* 11 */
+    /*
+     * The key in `u.map_key` does not open its square's loc archive: the key
+     * store refuses it, whichever source it came from, and answers the square's
+     * next one from here on (platform/platform_map_keys.h). Always 0. A worker's
+     * executor, which never writes, takes no notice: the client finds out by its
+     * own read.
+     */
+    TORIRS_IOK_MAP_KEY_REFUSE, /* 12 */
 };
 
 /* The size of IOItem_Derived::name, terminator included. */
@@ -192,19 +200,6 @@ struct IOItem_Cache
      * from: the browser's), because the client will still read the same
      * groups through it; 0 when the client keeps the only copy from here on. */
     int keep;
-    /* TORIRS_IOK_CACHE: 1 when the archive is decrypted with `key` (a map
-     * square's loc archive; the key from a TORIRS_IOK_MAP_KEY read,
-     * ToriRS_IO_QueueCacheKeyed), 0 for every plain read. A keyed read whose
-     * bytes will not decrypt with it answers TORIRS_IO_ERR_BAD_KEY. */
-    int keyed;
-    int32_t key[4];
-    /* TORIRS_IOK_CACHE: 1 when the task that reads it accepts the worker
-     * thread's latency even with the main queue waiting on it -- the boot's
-     * config warm-up behind the loading bar (task_dat2_config_warm.c): the
-     * executor may decompress it on the platform's worker thread
-     * (platform/platform_worker_decode.h). Set after queueing; 0 for every
-     * other read. */
-    int off_thread_ok;
 };
 
 /* TORIRS_IOK_MAP_KEY: the square in, its loc key out. */
@@ -283,16 +278,6 @@ ToriRS_IO_DerivedNameValid(char const* name)
  * back off from. No executor on the game thread answers it.
  */
 #define TORIRS_IO_ERR_NOT_RESIDENT (-404)
-
-/*
- * A KEYED read (IOItem_Cache::keyed) whose bytes will not decrypt with the key
- * it carried: the key is not this archive's (a server's key older or newer
- * than the cache, or a key file for another cache). Distinct from -1 so the
- * loss is never read as "this square has no locs": the load fails naming the
- * key, and an executor that owns a key store refuses that key in it
- * (platform/platform_map_keys.h), so the next one the square is given is used.
- */
-#define TORIRS_IO_ERR_BAD_KEY (-403)
 
 struct ToriRS_IOItem
 {
@@ -389,6 +374,7 @@ ToriRS_IO_ClearItem(struct ToriRS_IOItem* item)
     case TORIRS_IOK_CACHE_PREFETCH:
     case TORIRS_IOK_DERIVED_WRITE:
     case TORIRS_IOK_MAP_KEY:
+    case TORIRS_IOK_MAP_KEY_REFUSE:
         /* Nothing owned: FILE_WRITE, PREFETCH and DERIVED_WRITE lend the
          * caller's bytes; a MAP_KEY answers inside the item. */
         break;
@@ -704,17 +690,6 @@ struct ToriRS_IOBatch
     struct ToriRS_Slice slice;
     /** The frame a task of this queue asked for. The main queue's alone. */
     struct ToriRS_FrameAsk frame;
-    /** Is the MAIN queue draining on `item` now -- does a parked main-queue
-     *  task's wait reach the item's task? The executor asks before it sends
-     *  a decompression to the worker thread (platform_worker_decode.h): what
-     *  the main queue waits on is decompressed here and now. Set once by the
-     *  batch's owner on the queues whose reads may be served off the game
-     *  thread (App_Init: the parallel and deferred queues); NULL: always --
-     *  every read of this batch is decompressed inline. */
-    int (*needed_now)(
-        void* ud,
-        struct ToriRS_IOItem const* item);
-    void* needed_now_ud;
 };
 
 struct ToriRS_TaskVTable
@@ -1220,30 +1195,7 @@ ToriRS_IO_QueueCache(
     item->u.cache.table_id = table_id;
     item->u.cache.archive_id = archive_id;
     item->u.cache.flags = flags;
-    item->u.cache.keyed = 0;
-    memset(item->u.cache.key, 0, sizeof(item->u.cache.key));
     push_active(io, item);
-}
-
-/* A dat2 CACHE read decrypted with `key` (a map square's loc archive; the
- * key a TORIRS_IOK_MAP_KEY read answered). */
-static inline void
-ToriRS_IO_QueueCacheKeyed(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int epoch,
-    int table_id,
-    int archive_id,
-    int flags,
-    int32_t const key[4])
-{
-    struct ToriRS_IOItem* item;
-
-    assert(key);
-    ToriRS_IO_QueueCache(io, slot_id, epoch, table_id, archive_id, flags);
-    item = ToriRS_IO_TaskSlot(io, slot_id);
-    item->u.cache.keyed = 1;
-    memcpy(item->u.cache.key, key, sizeof(item->u.cache.key));
 }
 
 /* The platform's key for map square (map_x, map_z) (TORIRS_IOK_MAP_KEY). */
@@ -1267,6 +1219,24 @@ ToriRS_IO_QueueMapKey(
     item->u.map_key.map_z = map_z;
     memset(item->u.map_key.key, 0, sizeof(item->u.map_key.key));
     push_active(io, item);
+}
+
+/* `key` does not open the square's loc archive (TORIRS_IOK_MAP_KEY_REFUSE). */
+static inline void
+ToriRS_IO_QueueMapKeyRefuse(
+    struct ToriRS_IOBatch* io,
+    int slot_id,
+    int map_x,
+    int map_z,
+    int32_t const key[4])
+{
+    struct ToriRS_IOItem* item;
+
+    assert(key);
+    ToriRS_IO_QueueMapKey(io, slot_id, map_x, map_z);
+    item = ToriRS_IO_TaskSlot(io, slot_id);
+    item->kind = TORIRS_IOK_MAP_KEY_REFUSE;
+    memcpy(item->u.map_key.key, key, sizeof(item->u.map_key.key));
 }
 
 static inline void

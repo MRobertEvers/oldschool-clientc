@@ -524,8 +524,6 @@ warn = nil
 ---@field worker_decode_state integer
 ---@field worker_decode_sent integer
 ---@field worker_decode_answered integer
----@field worker_decode_held_state integer
----@field worker_decode_held integer
 
 ---@class torirs.Feature
 ---@field key string

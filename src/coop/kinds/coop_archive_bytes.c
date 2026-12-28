@@ -1,27 +1,23 @@
 #include "coop/kinds/coop_archive_bytes.h"
 
+#include <string.h>
+
 _Static_assert(sizeof(int) == sizeof(int32_t), "file ids are copied as they are");
 
+/* `head` with `data` and `file_ids` behind it, copied. */
 static struct CoopParcel*
 new_answer(
+    struct CoopArchiveBytes head,
     char const* data,
-    int size,
-    int const* file_ids,
-    int file_count,
-    int revision,
-    enum RSCache_ArchiveFormat format)
+    int const* file_ids)
 {
     struct CoopLayout layout = { 0 };
-    struct CoopArchiveBytes head = { 0 };
     struct CoopParcel* answer;
     CoopOffset at;
 
-    assert(size >= 0);
+    assert(head.size >= 0);
     at = CoopLayout_Add(&layout, sizeof(head));
-    head.size = size;
-    head.file_count = file_count > 0 ? file_count : 0;
-    head.format = format;
-    head.revision = revision;
+    head.is_lent = 0;
     head.data = CoopLayout_Add(&layout, (size_t)head.size);
     if( file_ids && head.file_count > 0 )
         head.file_ids = CoopLayout_Add(&layout, (size_t)head.file_count * sizeof(int32_t));
@@ -33,41 +29,29 @@ new_answer(
     return answer;
 }
 
+static struct CoopArchiveBytes
+head_of(struct RSCache_Dat2DiskArchive const* archive)
+{
+    assert(archive);
+    return (struct CoopArchiveBytes){ .size = archive->data_size,
+                                      .file_count = archive->file_count > 0 ? archive->file_count : 0,
+                                      .format = RSCACHE_ARCHIVE_FORMAT_DAT2,
+                                      .revision = archive->revision,
+                                      .table_id = archive->table_id,
+                                      .archive_id = archive->archive_id };
+}
+
 struct CoopParcel*
 CoopArchiveBytes_New(struct RSCache_Dat2DiskArchive const* archive)
 {
-    assert(archive);
-    return new_answer(
-        archive->data, archive->data_size, archive->file_ids, archive->file_count, archive->revision,
-        RSCACHE_ARCHIVE_FORMAT_DAT2);
-}
-
-struct CoopParcel*
-CoopArchiveBytes_NewPacked(
-    void const* container,
-    int size)
-{
-    assert(container);
-    assert(size > 0);
-    return new_answer(container, size, NULL, 0, 0, RSCACHE_ARCHIVE_FORMAT_DAT2);
-}
-
-struct CoopParcel*
-CoopArchiveBytes_NewDat1(struct RSCache_Dat1DiskArchive const* archive)
-{
-    assert(archive);
-    return new_answer(
-        archive->data, archive->data_size, NULL, archive->file_count, archive->revision, archive->format);
+    return new_answer(head_of(archive), archive->data, archive->file_ids);
 }
 
 struct CoopParcel*
 CoopArchiveBytes_NewNothing(enum CoopStatus status)
 {
-    struct CoopParcel* const answer = new_answer("", 0, NULL, 0, 0, RSCACHE_ARCHIVE_FORMAT_DAT2);
-
     assert(status != COOP_OK);
-    COOP_PARCEL_ROOT(answer, struct CoopArchiveBytes)->status = (int32_t)status;
-    return answer;
+    return new_answer((struct CoopArchiveBytes){ .status = (int32_t)status }, "", NULL);
 }
 
 static struct CoopParcel*
@@ -98,15 +82,45 @@ free_dat1(void* archive)
     RSCache_Dat1DiskArchiveFree(archive);
 }
 
+static void
+free_listing(void* table)
+{
+    RSCache_ReferenceTableFree(table);
+}
+
 struct CoopParcel*
 CoopArchiveBytes_Lend(struct RSCache_Dat2DiskArchive* archive)
 {
-    assert(archive);
-    return new_lent((struct CoopArchiveBytes){ .size = archive->data_size,
-                        .file_count = archive->file_count > 0 ? archive->file_count : 0,
-                        .format = RSCACHE_ARCHIVE_FORMAT_DAT2,
-                        .revision = archive->revision },
-        archive, free_dat2);
+    return new_lent(head_of(archive), archive, free_dat2);
+}
+
+struct CoopParcel*
+CoopArchiveBytes_LendStored(
+    struct RSCache_Dat2DiskArchive* stored,
+    int32_t const* key)
+{
+    struct CoopArchiveBytes head = head_of(stored);
+
+    head.is_stored = 1;
+    head.is_keyed = key != NULL;
+    if( key )
+        memcpy(head.key, key, sizeof(head.key));
+    return new_lent(head, stored, free_dat2);
+}
+
+struct CoopParcel*
+CoopArchiveBytes_Crossing(struct CoopParcel* answer)
+{
+    struct CoopArchiveBytes const* const head = COOP_PARCEL_READ_ROOT(answer, struct CoopArchiveBytes);
+    struct CoopParcel* copy;
+
+    /* A listing has no bytes: it stays. */
+    assert(head->is_lent == 0 || answer->lent.free != free_listing);
+    if( !head->is_lent )
+        return answer;
+    copy = new_answer(*head, CoopArchiveBytes_Data(answer), CoopArchiveBytes_Archive(answer, 0u).file_ids);
+    CoopParcel_Free(answer);
+    return copy;
 }
 
 struct CoopParcel*
@@ -118,12 +132,6 @@ CoopArchiveBytes_LendDat1(struct RSCache_Dat1DiskArchive* archive)
                         .format = (int32_t)archive->format,
                         .revision = archive->revision },
         archive, free_dat1);
-}
-
-static void
-free_listing(void* table)
-{
-    RSCache_ReferenceTableFree(table);
 }
 
 struct CoopParcel*
@@ -167,7 +175,7 @@ CoopArchiveBytes_Archive(
         .revision = head->revision,
         .file_count = head->file_count };
 
-    if( head->is_lent )
+    if( head->is_lent && head->format == RSCACHE_ARCHIVE_FORMAT_DAT2 )
         archive.file_ids = ((struct RSCache_Dat2DiskArchive const*)answer->lent.memory)->file_ids;
     else if( head->file_ids )
         archive.file_ids = (int*)COOP_PARCEL_READ_AT(answer, head->file_ids, int);

@@ -332,9 +332,8 @@ the same guarantees with the pair as its unit.
      dat2 split-group LRU's copy (vtable `InvalidateArchive` →
      `Dat2GroupCache_Evict`);
    - its archive hook, registered in `src/main.c` after `App_Init`
-     (`PlatformX_IO_ArchiveInvalidateHook`), drops the decompressed-archive LRU
-     slot (`PlatformX_IO_InvalidateArchive`, `src/platform/platform_x_io.c`)
-     and calls `PlatformXIOJs5Cache_Invalidate` → `Js5ClientInvalidateArchive`
+     (`PlatformX_IO_ArchiveInvalidateHook`), (`PlatformX_IO_InvalidateArchive`,
+     `src/platform/platform_x_io.c`) calls `PlatformXIOJs5Cache_Invalidate` → `Js5ClientInvalidateArchive`
      (`src/js5/js5.c`): a fresh 255/255, then 255/<index> when its entry moved,
      then every stored group re-validated against the new table, so a rewritten
      group no longer matches its sparse copy and is fetched and overwritten;
@@ -359,8 +358,7 @@ the same guarantees with the pair as its unit.
    `PlatformWeb_IO_ArchiveInvalidateHook` (`src/platform/platform_web_api.c`) on
    the emscripten build, which calls the JS library's
    `PlatformWeb_IO_InvalidateArchive` (`src/platform/platform_web_io.js`): the
-   decoded-archive LRU entry is released, the resident container and the
-   index's reference-table memo dropped (the owned decode retired, not freed),
+   resident container and the index's reference-table memo are dropped (the owned decode retired, not freed),
    and the table's generation moved so a read already in flight keeps nothing it
    fetched and reads again. The page's host then re-primes
    (`torirs_hostio.js` `invalidateArchive` -> `torirs_js5.js`

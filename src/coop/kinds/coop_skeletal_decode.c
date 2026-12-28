@@ -275,7 +275,7 @@ CoopSkeletalDecode_Begin(struct CoopSealed* self)
     state->profile = CoopProfile_Bind(&input_of(self)->profile);
     state->stage = STAGE_UNPACK;
     CoopSealed_Ask(self,
-        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_PACKED, RSCACHE_DAT2_TABLE_ANIMAYAS, input_of(self)->group));
+        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_STORED, RSCACHE_DAT2_TABLE_ANIMAYAS, input_of(self)->group));
     return COOP_STEP_WAIT;
 }
 

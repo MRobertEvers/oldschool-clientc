@@ -28,8 +28,8 @@ enum CoopArchiveSpace
     /* A dat2 group encrypted with the key of a map square. */
     COOP_ARCHIVE_DAT2_KEYED,
     /* A dat2 group as it is stored, for a task that unpacks it itself, a step at a
-     * time. Its files are not told. */
-    COOP_ARCHIVE_DAT2_PACKED,
+     * time. */
+    COOP_ARCHIVE_DAT2_STORED,
     /* What a dat2 table lists (its "reference table"), decoded: a table, and no
      * archive. Lent (CoopArchiveBytes_LendListing), so for this thread's tasks. */
     COOP_ARCHIVE_DAT2_LISTING,
@@ -85,6 +85,16 @@ CoopArchiveBytes_KeySpace(uint64_t key)
     return (enum CoopArchiveSpace)(key >> 40 & 15u);
 }
 
+/* 1: what is read for it is a stored group, and its answer that group unpacked
+ * (coop_archive_unpack.h). */
+static inline int
+CoopArchiveBytes_KeyUnpacks(uint64_t key)
+{
+    enum CoopArchiveSpace const space = CoopArchiveBytes_KeySpace(key);
+
+    return space == COOP_ARCHIVE_DAT2 || space == COOP_ARCHIVE_DAT2_KEYED;
+}
+
 static inline int
 CoopArchiveBytes_KeyTable(uint64_t key)
 {
@@ -120,8 +130,16 @@ struct CoopArchiveBytes
     CoopOffset file_ids;
     /* The group's, as its table lists it. */
     int32_t revision;
+    /* As whoever read it numbers them. */
+    int32_t table_id;
+    int32_t archive_id;
     /* COOP_OK, or why there is nothing. */
     int32_t status;
+    /* 1: the bytes are the container a dat2 group is stored in, encrypted with `key`
+     * when it says so. */
+    int32_t is_stored;
+    int32_t is_keyed;
+    int32_t key[4];
     /* 1: the archive itself is what the parcel is lent, and `data` and
      * `file_ids` are nothing: CoopArchiveBytes_Data and _Archive read both
      * kinds. */
@@ -132,21 +150,24 @@ struct CoopArchiveBytes
 struct CoopParcel*
 CoopArchiveBytes_New(struct RSCache_Dat2DiskArchive const* archive);
 
-/* A stored group's `size` bytes at `container`, copied. */
-struct CoopParcel*
-CoopArchiveBytes_NewPacked(
-    void const* container,
-    int size);
-
-struct CoopParcel*
-CoopArchiveBytes_NewDat1(struct RSCache_Dat1DiskArchive const* archive);
-
 /* The same without a copy: it takes `archive`, and stays on this thread. */
 struct CoopParcel*
 CoopArchiveBytes_Lend(struct RSCache_Dat2DiskArchive* archive);
 
+/* The same of `stored`, an archive whose data is the group's container; `key`: four
+ * words, or NULL. */
+struct CoopParcel*
+CoopArchiveBytes_LendStored(
+    struct RSCache_Dat2DiskArchive* stored,
+    int32_t const* key);
+
 struct CoopParcel*
 CoopArchiveBytes_LendDat1(struct RSCache_Dat1DiskArchive* archive);
+
+/* `answer` (taken) as one that may leave this thread: itself, or a copy of what it is
+ * lent. */
+struct CoopParcel*
+CoopArchiveBytes_Crossing(struct CoopParcel* answer);
 
 /* A listing: takes `table`, or this holder of it. */
 struct CoopParcel*

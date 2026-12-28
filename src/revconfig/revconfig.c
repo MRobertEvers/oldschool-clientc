@@ -1006,8 +1006,6 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_HEAP_MB_MIN";
     case RCFIELD_MEMORY_WORKER_HEAP_MB:
         return "RCFIELD_MEMORY_WORKER_HEAP_MB";
-    case RCFIELD_MEMORY_ARCHIVE_LRU_MB:
-        return "RCFIELD_MEMORY_ARCHIVE_LRU_MB";
     case RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB:
         return "RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB";
     case RCFIELD_MEMORY_WORLD_STAGE_MB:
@@ -2589,9 +2587,6 @@ revconfig_item_apply_memory_field(
     else if( kind == RCFIELD_MEMORY_WORKER_HEAP_MB )
         (void)memory_parse_count(
             "worker_heap_mb", value, 65536, &memory->worker_heap_mb, &memory->has_worker_heap_mb);
-    else if( kind == RCFIELD_MEMORY_ARCHIVE_LRU_MB )
-        (void)memory_parse_mb(
-            "archive_lru_mb", value, &memory->archive_lru_mb, &memory->has_archive_lru_mb);
     else if( kind == RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB )
         (void)memory_parse_mb(
             "archive_resident_mb",

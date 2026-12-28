@@ -67,21 +67,14 @@ ToriPlatform_StoreFlushWrites(void);
  * What a task queue on the worker hands its reads to, as the game thread's
  * runner hands them to Platform_IO_Process: the same load tasks, the same
  * provider code and the same Assets table, over this instead of the game
- * thread's executor. The load tasks issue three kinds of read, and it serves
+ * thread's executor. The load tasks issue these kinds, and it serves
  * exactly those (any other kind is a contract violation and asserts):
  *
- *   TORIRS_IOK_CACHE (dat2)        the archive, decompressed, its revision and
+ *   TORIRS_IOK_CACHE (dat2)        the group as it is stored, its revision and
  *                                  member ids from its table's reference
  *                                  table -- what platform_x_io.c answers, as
  *                                  an archive the consumer frees
- *                                  (RSCache_Dat2DiskArchiveFree; no LRU here:
- *                                  the provider's group cache holds a split
- *                                  group once). A KEYED read (a square's loc
- *                                  archive, IOItem_Cache::keyed) is decrypted
- *                                  with the key it carries; bytes that will not
- *                                  decrypt with it answer TORIRS_IO_ERR_BAD_KEY
- *                                  (the worker never writes, so the refusal in
- *                                  the store is the game thread's);
+ *                                  (RSCache_Dat2DiskArchiveFree);
  *   TORIRS_IOK_REFERENCE_TABLE     the table, decoded, the consumer's;
  *   TORIRS_IOK_MAP_KEY             a square's loc key from the PERSISTED key
  *                                  store (platform/platform_map_keys.h), read
@@ -90,7 +83,9 @@ ToriPlatform_StoreFlushWrites(void);
  *                                  natively the cache's map_keys.bin, in the
  *                                  browser the store's record. Not persisted:
  *                                  NOT_RESIDENT (Platform_IO_MapKeyPersist on
- *                                  the game thread, then ask again).
+ *                                  the game thread, then ask again);
+ *   TORIRS_IOK_MAP_KEY_REFUSE      nothing: the worker never writes, so the
+ *                                  refusal is the game thread's.
  *
  * Where the game thread's executor would FETCH -- a group its reference table
  * lists that the persisted store does not hold, or a reference table not
@@ -141,12 +136,6 @@ ToriPlatform_WorkerIOExec_NoKey(
     struct ToriPlatform_WorkerIOExec* exec,
     int map_x,
     int map_z);
-
-/* Let go of the archives it shares between the reads of a burst (a world
- * gather's loc loads all asking for the one loc group): its owner's queue
- * has drained, and nothing will ask for them again soon. */
-void
-ToriPlatform_WorkerIOExec_Forget(struct ToriPlatform_WorkerIOExec* exec);
 
 /* Items still waiting on a read (0 natively once Process returns). */
 int

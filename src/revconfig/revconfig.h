@@ -317,7 +317,6 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_HEAP_MB_WEBGL1,
     RCFIELD_MEMORY_HEAP_MB_MIN,
     RCFIELD_MEMORY_WORKER_HEAP_MB,
-    RCFIELD_MEMORY_ARCHIVE_LRU_MB,
     RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB,
     RCFIELD_MEMORY_WORLD_STAGE_MB,
     RCFIELD_MEMORY_CHROME_WIDGETS,
@@ -1817,9 +1816,6 @@ struct RevConfigMemoryItem
      *  that maximum. 0 = no worker thread on this revision: every job runs on
      *  the game thread, and the Client Settings toggle is not offered. */
     int worker_heap_mb;
-    /** INI: archive_lru_mb= -- the web executor's decoded-archive LRU, decoded
-     *  bytes, on the game thread's heap (platform_web_io.js). */
-    int archive_lru_mb;
     /** INI: archive_resident_mb= -- the web executor's resident raw
      *  containers, compressed bytes (platform_web_io.js). */
     int archive_resident_mb;
@@ -1894,7 +1890,6 @@ struct RevConfigMemoryItem
     uint8_t has_heap_mb_webgl1;
     uint8_t has_heap_mb_min;
     uint8_t has_worker_heap_mb;
-    uint8_t has_archive_lru_mb;
     uint8_t has_archive_resident_mb;
     uint8_t has_world_stage_mb;
     uint8_t has_chrome_widgets;

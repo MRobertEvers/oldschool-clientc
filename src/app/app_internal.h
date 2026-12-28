@@ -1120,12 +1120,12 @@ app_deferred_floor_pass(
 int
 App_TaskNeededNowFinish(struct App* app);
 
-/* The IO batches' needed_now (asyncio.h): does the parked main-queue head
- * wait on the task whose item `item` is? `ud` is the App. */
+/* Does the parked main-queue head wait on `task` now? */
 int
-App_IOItemNeededNow(
-    void* ud,
-    struct ToriRS_IOItem const* item);
+App_TaskNeededNow(
+    struct App* app,
+    struct ToriRS_Task const* task);
+
 /* After the drain: a parked main head whose chain reaches a READY detached
  * task is a contract breach (the drain should have finished it). */
 void
@@ -1185,6 +1185,12 @@ int
 app_io_may_hold(
     void* ud,
     struct ToriRS_IOItem const* item);
+/* When a group of the cache is to be unpacked (CoopBridge_SetPatience; app_frame.c).
+ * `ud` is the App. */
+int
+app_unpack_when(
+    void* ud,
+    struct ToriRS_Task const* task);
 /* The deadline a background pass of `slice_us` gets from now: the slice on
  * the background queue's clock, or, in a frame-locked run, a deadline that
  * never passes (app_world_job.c, APP_BACKGROUND_DEADLINE_NEVER). */

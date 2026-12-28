@@ -1,6 +1,7 @@
 #include "coop/kinds/coop_kinds.h"
 
 #include "coop/kinds/coop_archive_read.h"
+#include "coop/kinds/coop_archive_unpack.h"
 #include "coop/kinds/coop_font_decode.h"
 #include "coop/kinds/coop_model_decode.h"
 #include "coop/kinds/coop_sample_decode.h"
@@ -29,6 +30,7 @@ static struct CoopSealedKind const k_kinds[COOP_KIND_COUNT] = {
     [COOP_KIND_WORLD_REGION] = COOP_WORLD_REGION_KIND,
     [COOP_KIND_WORLD_ZONE] = COOP_WORLD_ZONE_KIND,
     [COOP_KIND_SKELETAL_DECODE] = COOP_SKELETAL_DECODE_KIND,
+    [COOP_KIND_ARCHIVE_UNPACK] = COOP_ARCHIVE_UNPACK_KIND,
 };
 
 struct CoopSealedKind const*

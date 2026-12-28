@@ -11,11 +11,6 @@
  *   the coop subsystem   the coop runtime's sealed tasks: one CoopLoop over
  *                        the client's kinds (coop/coop_carrier_platform.c,
  *                        CoopWorker_Subsystem).
- *   the IO subsystem     the platform IO harness's own commands, the first
- *                        being "decompress this stored archive"
- *                        (platform/platform_worker_decode.c,
- *                        ToriPlatform_WorkerDecode_Subsystem). It does not go
- *                        through the coop runtime.
  *
  * The game thread's hold on the thread is platform/platform_worker_thread.h
  * (one per App): it starts the thread when a subsystem's sender first needs

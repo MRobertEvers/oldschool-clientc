@@ -762,7 +762,7 @@
         this.iniSection(this.files.get(this.manifestPath), 'revconfig:memory', merged);
       }
       const out = {};
-      ['heap_mb', 'heap_mb_webgl1', 'heap_mb_min', 'worker_heap_mb', 'archive_lru_mb',
+      ['heap_mb', 'heap_mb_webgl1', 'heap_mb_min', 'worker_heap_mb',
        'archive_resident_mb'].forEach(key => {
         /* 0 is a value (worker_heap_mb=0: no worker thread); only an
          * absent or unreadable key is unstated. */

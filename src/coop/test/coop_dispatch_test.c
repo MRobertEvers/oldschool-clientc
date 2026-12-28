@@ -8,6 +8,7 @@ enum
     SMALL,
     BIG,
     KEEPER,
+    FEEDER,
     KINDS,
 };
 
@@ -15,6 +16,7 @@ static struct CoopSealedKind const k_kinds[KINDS] = {
     [SMALL] = { .name = "small", .peak_bytes = 10 },
     [BIG] = { .name = "big", .peak_bytes = 100 },
     [KEEPER] = { .name = "keeper", .peak_bytes = 10, .loop_bytes = 100, .else_here = 1 },
+    [FEEDER] = { .name = "feeder", .peak_bytes = 60, .feeds_tasks = 1 },
 };
 
 static void
@@ -126,6 +128,47 @@ test_where(void)
     part(&dispatch, 0, 6, 1, 0, 1);
     (void)sent(&dispatch, loop_of);
     CHECK(loop_of[8] == 0, "until no worker could ever hold it: here");
+    CoopDispatch_Clear(&dispatch);
+}
+
+/* What waits for a feeder keeps its room until the feeder is done. */
+static void
+test_feeding(void)
+{
+    struct CoopDispatch dispatch;
+    int loop_of[16] = { 0 };
+
+    for( int i = 0; i < 16; i++ )
+        loop_of[i] = -1;
+    CoopDispatch_Init(&dispatch, k_kinds, KINDS, 100);
+    run(&dispatch, 1, BIG, 0);
+    run(&dispatch, 2, SMALL, 0);
+    run(&dispatch, 3, FEEDER, 0);
+    run(&dispatch, 4, FEEDER, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[1] == -1 && loop_of[2] == -1, "a feeder before the rest");
+    CHECK(loop_of[3] == 0 && loop_of[4] == -1, "one, and no more than the room for its sort");
+    part(&dispatch, 0, 3, 1, 0, 1);
+    (void)sent(&dispatch, loop_of);
+    part(&dispatch, 0, 4, 1, 0, 1);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[4] == 0 && loop_of[1] == 0 && loop_of[2] == -1, "then the rest, as they fit");
+    run(&dispatch, 5, FEEDER, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[5] == 0, "a full loop lets a feeder in");
+
+    CoopDispatch_SetRoom(&dispatch, 1, 110);
+    run(&dispatch, 6, BIG, 0);
+    run(&dispatch, 7, FEEDER, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[7] == 1 && loop_of[6] == -1, "on a worker with room for it");
+    part(&dispatch, 1, 7, 1, 0, 1);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[6] == 1, "and a big one after it");
+    part(&dispatch, 0, 5, 1, 0, 1);
+    run(&dispatch, 8, FEEDER, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[8] == 0, "and here when the worker is full of what may wait for it");
     CoopDispatch_Clear(&dispatch);
 }
 
@@ -255,6 +298,7 @@ main(void)
 {
     test_where();
     test_kept_here();
+    test_feeding();
     test_control();
     test_loss();
     test_lacking();

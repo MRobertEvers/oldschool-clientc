@@ -31,8 +31,6 @@
 #include "mem/torimem_rscache.h"
 #include "platform/platform_web_io.h"
 #include "platform/platform_map_keys.h"
-#include "platform/platform_worker_decode.h"
-#include "platform/platform_worker_thread.h"
 #include "asyncio.h"
 #include "perf/long_frame.h"
 #include "platform/platform_web_telemetry.h"
@@ -107,21 +105,27 @@ web_api_archive_decode(
     return archive;
 }
 
-/* The decode the page asks for (platform_web_io.js decodeArchive), counted
- * for long_frame; a reference table's own decompression is its decode's. */
+/* A group's stored bytes as an archive, for the executor to answer with (copied:
+ * the archive owns its data). */
 EMSCRIPTEN_KEEPALIVE struct RSCache_Dat2DiskArchive*
-ToriRS_WebApi_ArchiveDecode(
-    uint8_t* container,
+ToriRS_WebApi_ArchiveStored(
+    uint8_t const* container,
     int size,
     int table_id,
-    int archive_id,
-    uint32_t* xtea_key)
+    int archive_id)
 {
-    uint64_t const lf_t0 = LongFrame_Now();
-    struct RSCache_Dat2DiskArchive* archive = web_api_archive_decode(container, size, table_id, archive_id, xtea_key);
+    struct RSCache_Dat2DiskArchive* const archive = RSCACHE_CALLOC(1, sizeof(*archive));
 
-    if( archive )
-        LongFrame_Archive((uint64_t)archive->data_size, lf_t0);
+    assert(container);
+    assert(size > 0);
+    /* lib:rscache: the archive and its data are freed by RSCache_Dat2DiskArchiveFree. */
+    assert(archive);
+    archive->data = RSCACHE_MALLOC((size_t)size);
+    assert(archive->data);
+    memcpy(archive->data, container, (size_t)size);
+    archive->data_size = size;
+    archive->table_id = table_id;
+    archive->archive_id = archive_id;
     return archive;
 }
 
@@ -133,9 +137,6 @@ ToriRS_WebApi_ArchiveDecode(
  * staged one at `<dir>/xteas.json`. NULL for every other cache.
  */
 static struct ToriPlatform_MapKeys* s_web_map_keys;
-/* The identity InitCacheId named (ToriRS_WebApi_MapKeysInit). */
-static struct RSCache s_web_profile;
-
 EMSCRIPTEN_KEEPALIVE int
 ToriRS_WebApi_MapKeysInit(
     int epoch,
@@ -148,9 +149,6 @@ ToriRS_WebApi_MapKeysInit(
     char path[1024];
     int loaded;
 
-    /* The cache this page reads, for the worker thread's IO channel
-     * (PlatformWeb_IO_SetWorkerThread). */
-    s_web_profile = probe;
     ToriPlatform_MapKeys_Free(s_web_map_keys);
     s_web_map_keys = NULL;
     if( !RSCache_MapLocsEncrypted(&probe) )
@@ -192,35 +190,17 @@ ToriRS_WebApi_MapKeyLearned(
     ToriPlatform_MapKeys_Put(s_web_map_keys, map_x, map_z, key, TORIPLATFORM_MAP_KEY_SENT);
 }
 
-/* A keyed read of maps group `archive_id` (whose table is `table`) would not
- * decrypt with `key`: refuse it. The square whose effective key changed (for
- * the executor to persist), or -1. */
+/* `key` does not open the loc archive of square (map_x, map_z): refused. 1: the
+ * square's effective key changed, for the executor to persist. */
 EMSCRIPTEN_KEEPALIVE int
 ToriRS_WebApi_MapKeyRefuse(
-    struct RSCache_ReferenceTable* table,
-    int archive_id,
+    int map_x,
+    int map_z,
     const int32_t* key)
 {
-    int identifier;
-
-    assert(table);
     assert(key);
-    if( !s_web_map_keys || !RSCache_ReferenceTableHasArchive(table, archive_id) )
-        return -1;
-    identifier = RSCache_ReferenceTableIdentifier(table, archive_id);
-    for( int x = 0; x < 256; x++ )
-        for( int z = 0; z < 256; z++ )
-        {
-            char name[16];
-
-            snprintf(name, sizeof(name), "l%d_%d", x, z);
-            if( RSCache_ArchiveNameHashDat2(name) != identifier )
-                continue;
-            return ToriPlatform_MapKeys_Refuse(s_web_map_keys, x, z, key)
-                       ? ToriPlatform_MapKeys_Square(x, z)
-                       : -1;
-        }
-    return -1;
+    assert(s_web_map_keys);
+    return ToriPlatform_MapKeys_Refuse(s_web_map_keys, map_x, map_z, key);
 }
 
 /* platform_web_io.js: persist square `square`'s effective key (or none). 1
@@ -566,41 +546,6 @@ ToriRS_WebApi_Dat1ArchiveStructSize(void)
     return (int)sizeof(struct RSCache_Dat1DiskArchive);
 }
 
-/**
- * Free a decoded archive.
- *
- * For the executor's own error paths only -- an archive that reached the queue
- * belongs to the task that asked for it. This exists because JS can produce an
- * archive and then fail to place it (a heap that could not grow), and dropping
- * the pointer would leak the decompressed group.
- */
-EMSCRIPTEN_KEEPALIVE void
-ToriRS_WebApi_ArchiveFree(struct RSCache_Dat2DiskArchive* archive)
-{
-    RSCache_Dat2DiskArchiveFree(archive);
-}
-
-/*
- * The executor's decoded-archive LRU (platform_web_io.js) holds one reference
- * to each archive it keeps and hands the consumer another: the consumer's
- * Free is then a release, and the archive lives until both are gone -- the
- * same arrangement the desktop executor's LRU has with its consumers.
- */
-EMSCRIPTEN_KEEPALIVE void
-ToriRS_WebApi_ArchiveRetain(struct RSCache_Dat2DiskArchive* archive)
-{
-    assert(archive);
-    RSCache_Dat2DiskArchiveRetain(archive);
-}
-
-/* What the LRU's byte budget counts: the decoded payload. */
-EMSCRIPTEN_KEEPALIVE int
-ToriRS_WebApi_ArchiveDataSize(struct RSCache_Dat2DiskArchive const* archive)
-{
-    assert(archive);
-    return archive->data_size;
-}
-
 /*
  * CacheProvider_SetArchiveInvalidateHook's shape around the JS library's
  * PlatformWeb_IO_InvalidateArchive (platform_web_io.js), registered in main.c
@@ -627,143 +572,6 @@ PlatformWeb_IO_ArchiveInvalidateHook(
 {
     assert(user);
     PlatformWeb_IO_InvalidateArchive((struct PlatformWeb_IO*)user, index, archive);
-}
-
-/*
- * THE WORKER THREAD'S IO CHANNEL, the page's executor's side
- * (platform/platform_worker_decode.h). platform_web_io.js asks Could before
- * it decodes a large group, sends it, and takes the answers in its pump;
- * this keeps the channel and builds the archive from the decoded bytes, as
- * web_api_archive_decode would have (the page applies the metadata).
- */
-static struct ToriPlatform_WorkerDecode* s_web_decode;
-
-struct WebDecodeRow
-{
-    uint32_t token;
-    int table;
-    int archive;
-};
-static struct WebDecodeRow* s_web_decode_rows;
-static int s_web_decode_row_count;
-static int s_web_decode_row_cap;
-
-void
-PlatformWeb_IO_SetWorkerThread(
-    struct PlatformWeb_IO* px,
-    struct ToriPlatform_WorkerThread* thread)
-{
-    (void)px;
-    assert(thread);
-    assert(!s_web_decode);
-    /* dat2 only: InitCacheId named the cache before the App's workers. */
-    if( s_web_profile.epoch != RSCACHE_EPOCH_DAT2 || !RSCache_ProfileIsIdentified(&s_web_profile) )
-        return;
-    s_web_decode = ToriPlatform_WorkerDecode_New(thread, &s_web_profile, "idb");
-}
-
-bool
-PlatformWeb_IO_WorkerDecodeStats(
-    struct PlatformWeb_IO const* px,
-    struct ToriPlatform_WorkerDecodeStats* out)
-{
-    (void)px;
-    assert(out);
-    if( !s_web_decode )
-        return false;
-    *out = ToriPlatform_WorkerDecode_Stats(s_web_decode);
-    return true;
-}
-
-/* Could the read of `item` (of batch `io`) go to the worker thread? The size
- * is the page's to check (TORIPLATFORM_WORKER_DECODE_MIN_BYTES). */
-EMSCRIPTEN_KEEPALIVE int
-ToriRS_WebApi_WorkerDecodeCould(
-    struct ToriRS_IOBatch const* io,
-    struct ToriRS_IOItem const* item)
-{
-    assert(io);
-    assert(item);
-    /* No channel yet (before the page starts the worker): served inline. */
-    if( !s_web_decode )
-        return 0;
-    return ToriPlatform_WorkerDecode_Could(s_web_decode, io, item);
-}
-
-/* The channel's counters on the console (a driver's eval, a session's end). */
-EMSCRIPTEN_KEEPALIVE void
-ToriRS_WebApi_WorkerDecodeReport(void)
-{
-    if( s_web_decode )
-        ToriPlatform_WorkerDecode_Report(s_web_decode, "page");
-}
-
-EMSCRIPTEN_KEEPALIVE int
-ToriRS_WebApi_WorkerDecodeMinBytes(void)
-{
-    return TORIPLATFORM_WORKER_DECODE_MIN_BYTES;
-}
-
-/* Send `item`'s group (on-disk `table`, `archive`): a token, or 0 (decode
- * on the page). */
-EMSCRIPTEN_KEEPALIVE uint32_t
-ToriRS_WebApi_WorkerDecodeSend(
-    struct ToriRS_IOItem const* item,
-    int table,
-    int archive)
-{
-    uint32_t token;
-
-    assert(item);
-    assert(s_web_decode);
-    token = ToriPlatform_WorkerDecode_Send(s_web_decode, item->u.cache.table_id, archive);
-    if( !token )
-        return 0;
-    if( s_web_decode_row_count == s_web_decode_row_cap )
-    {
-        s_web_decode_row_cap = s_web_decode_row_cap ? s_web_decode_row_cap * 2 : 8;
-        s_web_decode_rows = ToriMem_Realloc(
-            ToriMem_Net(), s_web_decode_rows, (size_t)s_web_decode_row_cap * sizeof(*s_web_decode_rows));
-        assert(s_web_decode_rows);
-    }
-    s_web_decode_rows[s_web_decode_row_count].token = token;
-    s_web_decode_rows[s_web_decode_row_count].table = table;
-    s_web_decode_rows[s_web_decode_row_count].archive = archive;
-    s_web_decode_row_count++;
-    return token;
-}
-
-/* One answer: out[0] its token, out[1] the archive (decoded on the thread),
- * or 0 when the page must decode it itself (not resident, failed, the
- * thread lost). 0 when none has come. */
-EMSCRIPTEN_KEEPALIVE int
-ToriRS_WebApi_WorkerDecodeTake(int32_t* out)
-{
-    struct ToriPlatform_WorkerDecodeResult result;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    int at;
-
-    assert(out);
-    if( !s_web_decode || !ToriPlatform_WorkerDecode_Take(s_web_decode, &result) )
-        return 0;
-    for( at = 0; at < s_web_decode_row_count; at++ )
-        if( s_web_decode_rows[at].token == result.token )
-            break;
-    assert(at < s_web_decode_row_count && "an answer for a group the page did not send");
-    if( result.status == TORIPLATFORM_WORKER_DECODE_OK )
-    {
-        /* lib:rscache: freed by RSCache_Dat2DiskArchiveFree, as a decode's. */
-        archive = RSCACHE_CALLOC(1, sizeof(*archive));
-        assert(archive);
-        archive->data = result.bytes;
-        archive->data_size = result.size;
-        archive->table_id = s_web_decode_rows[at].table;
-        archive->archive_id = s_web_decode_rows[at].archive;
-    }
-    s_web_decode_rows[at] = s_web_decode_rows[--s_web_decode_row_count];
-    out[0] = (int32_t)result.token;
-    out[1] = (int32_t)(intptr_t)archive;
-    return 1;
 }
 
 #endif /* __EMSCRIPTEN__ */

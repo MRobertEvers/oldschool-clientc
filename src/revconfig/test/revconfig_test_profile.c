@@ -78,7 +78,6 @@ test_profile(void)
             "heap_mb_webgl1=640\n"
             "heap_mb_min=384\n"
             "worker_heap_mb=128\n"
-            "archive_lru_mb=24\n"
             "archive_resident_mb=48\n"
             "world_stage_mb=0\n"
             "chrome_widgets=512\n"
@@ -100,7 +99,6 @@ test_profile(void)
         TEST_ASSERT(profile.memory.heap_mb_webgl1 == 640, "memory heap_mb_webgl1 kept");
         TEST_ASSERT(profile.memory.heap_mb_min == 384, "memory heap_mb_min");
         TEST_ASSERT(profile.memory.worker_heap_mb == 128, "memory worker_heap_mb");
-        TEST_ASSERT(profile.memory.archive_lru_mb == 24, "memory archive_lru_mb");
         TEST_ASSERT(profile.memory.archive_resident_mb == 48, "memory archive_resident_mb");
         TEST_ASSERT(
             profile.memory.has_world_stage_mb && profile.memory.world_stage_mb == 0,
@@ -119,7 +117,7 @@ test_profile(void)
         TEST_ASSERT(
             profile.memory.has_heap_mb && profile.memory.has_heap_mb_webgl1 &&
                 profile.memory.has_heap_mb_min && profile.memory.has_worker_heap_mb &&
-                profile.memory.has_archive_lru_mb && profile.memory.has_archive_resident_mb,
+                profile.memory.has_archive_resident_mb,
             "memory: every key stated");
         /* Satisfied: returns. */
         RevConfigProfile_RequireMemory(&profile, "ui.ini", "cache.ini");
@@ -129,10 +127,10 @@ test_profile(void)
     {
         struct RevConfigProfile profile;
         RevConfigProfile_Init(&profile);
-        merge_ini(&profile, "[memory]\nheap_mb=0\nheap_mb_min=lots\narchive_lru_mb=8\n");
+        merge_ini(&profile, "[memory]\nheap_mb=0\nheap_mb_min=lots\narchive_resident_mb=8\n");
         TEST_ASSERT(profile.memory.has_heap_mb == 0, "memory heap_mb=0 refused");
         TEST_ASSERT(profile.memory.has_heap_mb_min == 0, "memory heap_mb_min=lots refused");
-        TEST_ASSERT(profile.memory.archive_lru_mb == 8, "memory archive_lru_mb beside them");
+        TEST_ASSERT(profile.memory.archive_resident_mb == 8, "memory archive_resident_mb beside them");
     }
 
     /*

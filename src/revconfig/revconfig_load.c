@@ -421,8 +421,6 @@ push_field_from_ini_kv(
             kind = RCFIELD_MEMORY_HEAP_MB_MIN;
         else if( strcmp(key, "worker_heap_mb") == 0 )
             kind = RCFIELD_MEMORY_WORKER_HEAP_MB;
-        else if( strcmp(key, "archive_lru_mb") == 0 )
-            kind = RCFIELD_MEMORY_ARCHIVE_LRU_MB;
         else if( strcmp(key, "archive_resident_mb") == 0 )
             kind = RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB;
         else if( strcmp(key, "world_stage_mb") == 0 )

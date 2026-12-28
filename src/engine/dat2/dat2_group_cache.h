@@ -10,8 +10,7 @@ struct RSCache_Dat2DiskArchive;
 /*
  * An LRU of *parsed* dat2 groups.
  *
- * The IO layer already keeps decompressed group archives in an LRU
- * (platform_x_io.c), which spares the bzip2 pass. What it does not spare is the
+ * A group is unpacked whole for the one record that is asked for. And it is
  * split: RSCache_FileListNewFromDecode walks the chunk table and mallocs one
  * buffer per member, so asking a config group for a single record costs one
  * allocation per record in the whole group. A boot that looks up sequences and
@@ -33,8 +32,7 @@ struct Dat2Group
     int group;
     /** The decompressed archive, held (RSCache_Dat2DiskArchiveRetain): the
      *  members' bytes are its data, read in place, and their ids its
-     *  file_ids. Shared read-only with the IO layer's archive LRU, so a group
-     *  both hold is in memory once. */
+     *  file_ids. Nothing else in the client keeps one unpacked. */
     struct RSCache_Dat2DiskArchive* archive;
     /** Where each member ends in the archive's data (one uint32 a member).
      *  Read it through Dat2Group_Member / Dat2Group_MemberSize. This replaced

@@ -35,35 +35,29 @@ CoopFetch_TakeKey(
     struct ToriRS_IOBatch* io,
     struct CoopFetchKey* square);
 
-/* `square` is read only for a key that needs one. */
 void
 CoopFetch_Ask(
     struct ToriRS_IOBatch* io,
-    uint64_t key,
-    struct CoopFetchKey const* square);
+    uint64_t key);
 
-/* 1: a stored group that was not on this machine (CoopFetch_Take said COOP_ABSENT):
- * bring it here (CoopFetch_AskStored, `*group` staying until that is done), then ask
- * once more. */
-int
-CoopFetch_MayBring(uint64_t key);
-
-void
-CoopFetch_AskStored(
-    struct ToriRS_IOBatch* io,
-    uint64_t key,
-    int* group);
-
-void
-CoopFetch_TakeStored(struct ToriRS_IOBatch* io);
-
-/* The answer, the caller's, or NULL and why. `lend`: it stays on this thread,
- * and may hold what the executor read as it is. */
+/* The answer, the caller's, or NULL and why: what the executor read, as it is, lent.
+ * A dat2 group is as it is stored, and says that it is encrypted with `square`'s key
+ * when there is one. */
 struct CoopParcel*
 CoopFetch_Take(
     struct ToriRS_IOBatch* io,
     uint64_t key,
-    int lend,
+    struct CoopFetchKey const* square,
     enum CoopStatus* status);
+
+/* `square`'s key does not open what it is said to: the platform is to use another. */
+void
+CoopFetch_RefuseKey(
+    struct ToriRS_IOBatch* io,
+    uint64_t key,
+    struct CoopFetchKey const* square);
+
+void
+CoopFetch_TakeRefused(struct ToriRS_IOBatch* io);
 
 #endif

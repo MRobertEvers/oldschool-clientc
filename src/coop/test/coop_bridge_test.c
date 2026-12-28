@@ -11,6 +11,8 @@
  */
 #include "coop/bridge/coop_bridge.h"
 
+#include "coop/kinds/coop_archive_bytes.h"
+#include "coop/kinds/coop_archive_read.h"
 #include "coop/kinds/coop_sample_decode.h"
 #include "coop/kinds/coop_sound_render.h"
 #include "coop/test/coop_test.h"
@@ -466,6 +468,167 @@ test_ledger(void)
     rig_close(&rig);
 }
 
+/* ---- unpacking what was read ------------------------------------------------ */
+
+/* Awaits one archive. */
+struct Unpacked
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct CoopBridge* coop;
+    struct CoopJob job;
+    uint64_t key;
+    int* size;
+};
+
+static enum ToriRS_TaskStep
+unpacked_step(
+    struct ToriRS_Task* task,
+    struct ToriRS_IOBatch* io)
+{
+    struct Unpacked* const self = (struct Unpacked*)task;
+    struct CoopParcel* part;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    CoopJob_StartNow(
+        self->coop, &self->task, &self->job, COOP_KIND_ARCHIVE_READ, 0, CoopArchiveRead_In(&self->key, 1));
+    COOP_AWAIT_PART(&self->pt, &self->job);
+    part = CoopJob_TakePart(&self->job);
+    *self->size = COOP_PARCEL_READ_ROOT(part, struct CoopArchiveBytes)->size;
+    CoopParcel_Free(part);
+    PT_END(&self->pt);
+}
+
+static void
+unpacked_free(struct ToriRS_Task* task)
+{
+    CoopJob_End(&((struct Unpacked*)task)->job);
+    ToriMem_Free(ToriMem_Assets(), task);
+}
+
+static struct ToriRS_TaskVTable k_unpacked = { .step = unpacked_step, .free = unpacked_free };
+
+static void
+add_unpacked(
+    struct Rig* rig,
+    int table,
+    int archive,
+    int* size)
+{
+    struct Unpacked* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
+
+    self->task.vtable = &k_unpacked;
+    strcpy(self->task.name, "Unpacked");
+    self->coop = rig->coop;
+    self->key = CoopArchiveBytes_Key(table, archive);
+    self->size = size;
+    PT_INIT(&self->pt);
+    ToriRS_TaskQueue_Add(rig->parallel.queue, &self->task);
+}
+
+static int
+when(
+    void* user,
+    struct ToriRS_Task const* task)
+{
+    CHECK(CoopBridge_IsRead(task), "asked of the task that read it");
+    return *(int*)user;
+}
+
+static struct ToriRS_Task*
+read_task(struct Rig* rig)
+{
+    for( struct ToriRS_Task* task = rig->parallel.queue->head; task; task = task->next )
+        if( CoopBridge_IsRead(task) )
+            return task;
+    return NULL;
+}
+
+/* A config group of 5 MB, and a sprite asked for behind it. `how`: 0: neither may
+ * wait; 1: both, with no worker; 2: with one; 3 and 4: as 1 and 2, and then the group is
+ * wanted at once. */
+static void
+test_unpacking(
+    struct RSCache_Dat2Disk* disk,
+    int how)
+{
+    int patience = how > 0 ? COOP_WHEN_THERE_IS_TIME : COOP_NOW;
+    int sizes[2] = { 0 };
+    int small_first = 0;
+    int frames = 0;
+    int pumped = 0;
+    struct Rig rig;
+
+    rig_open(&rig, how == 2 || how == 4);
+    PlatformX_IO_InitDat2Disk(rig.px, disk);
+    CoopBridge_SetPatience(rig.coop, when, &patience);
+    add_unpacked(&rig, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_LOCS, &sizes[0]);
+    add_unpacked(&rig, RSCACHE_DAT2_TABLE_SPRITES, 0, &sizes[1]);
+    (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
+    CHECK((rig.parallel.queue->head == NULL) == (how == 0), "at once only what may not wait");
+    CHECK(CoopBridge_Unpacking(rig.coop) == (how == 0 ? 0 : 2), "the rest is being unpacked");
+    CHECK(CoopBridge_Stats(rig.coop).unpacks_sent == (how == 2 || how == 4), "the large one alone on the worker");
+    if( how >= 3 )
+    {
+        CHECK(CoopBridge_Hurry(rig.coop, read_task(&rig)), "now");
+        (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
+        CHECK(sizes[0] > 2000000 && sizes[1] == 0, "the one it was asked of, and no other");
+        CHECK(CoopBridge_HurryAll(rig.coop) == 1, "then all that are left");
+        (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
+        CHECK(!rig.parallel.queue->head, "without a frame");
+    }
+    for( ; rig.parallel.queue->head && frames < 10000; frames++ )
+    {
+        frame(&rig);
+        small_first |= sizes[1] > 0 && sizes[0] == 0;
+    }
+    CHECK(sizes[0] > 2000000 && sizes[1] > 0, "both archives");
+    CHECK(how != 1 || (small_first && frames > 3), "in slices, the small one past the large one");
+    CHECK(CoopBridge_Unpacking(rig.coop) == 0, "nothing is left");
+    rig_close(&rig);
+}
+
+/* The first read an executor ever makes is one that the frame budget holds, as at the
+ * map editor's start: nothing went to the worker before it. It goes there once it is
+ * answered, like any other; or is unpacked in slices, with no worker. */
+static void
+test_first_read_held(
+    struct RSCache_Dat2Disk* disk,
+    int allowed)
+{
+    int patience = COOP_WHEN_THERE_IS_TIME;
+    int size = 0;
+    int frames = 0;
+    int pumped = 0;
+    struct PlatformIOBudgetStats budget;
+    struct Ledger ledger;
+    struct Rig rig;
+
+    rig_open(&rig, allowed);
+    PlatformX_IO_InitDat2Disk(rig.px, disk);
+    CoopBridge_SetPatience(rig.coop, when, &patience);
+    /* A frame that was over a second ago: it has room for no read. */
+    Ledger_Init(&ledger, now_us, NULL);
+    Ledger_Open(&ledger, now_us(NULL) - 1000000u, 16667);
+    Ledger_Drawn(&ledger, 0);
+    PlatformX_IO_BudgetWindow(rig.px, &ledger);
+    (void)PlatformX_IO_BudgetScope(rig.px, PLATFORM_IO_SCOPE_BUDGETED);
+    add_unpacked(&rig, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_LOCS, &size);
+    (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
+    PlatformX_IO_BudgetStats(rig.px, &budget);
+    CHECK(budget.held_total == 1, "the first read is held");
+    (void)PlatformX_IO_BudgetScope(rig.px, PLATFORM_IO_SCOPE_FLUSH);
+    (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
+    CHECK(PlatformX_IO_BudgetHeld(rig.px) == 0, "and answered");
+    CHECK(CoopBridge_Stats(rig.coop).unpacks_sent == allowed, "on the worker, if there is one");
+    for( ; rig.parallel.queue->head && frames < 10000; frames++ )
+        frame(&rig);
+    CHECK(size > 2000000, "the archive");
+    PlatformX_IO_BudgetWindow(rig.px, NULL);
+    rig_close(&rig);
+}
+
 int
 main(
     int argc,
@@ -496,6 +659,10 @@ main(
     test_reads(disk);
     test_alone(disk);
     test_ledger();
+    for( int how = 0; how < 5; how++ )
+        test_unpacking(disk, how);
+    test_first_read_held(disk, 0);
+    test_first_read_held(disk, 1);
     RSCache_Dat2DiskArchiveFree(g_long);
     RSCache_Dat2DiskArchiveFree(g_short);
     RSCache_Dat2DiskFree(disk);

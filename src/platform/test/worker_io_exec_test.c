@@ -437,7 +437,7 @@ side_result(
  * archive opens only with the square's key, read from the persisted key store
  * (platform/platform_map_keys.h). E_KEYED: the store holds the right key;
  * E_NOKEY: none (NOT_RESIDENT, the client persists it and asks again);
- * E_BADKEY: a wrong one (FAILED through BAD_KEY -- never "no locs", never
+ * E_BADKEY: a wrong one (FAILED -- never "no locs", never
  * NOT_RESIDENT, which would be asked again forever). */
 enum Variant
 {
@@ -850,8 +850,8 @@ worker_variant(
         st.not_resident, st.failed);
     compare("native", variant, game, &w);
     if( variant == E_BADKEY )
-        CHECK(st.not_resident == 0 && st.failed >= 1, "enc_badkey: the wrong key read as %u not resident, %u failed",
-            st.not_resident, st.failed);
+        /* What is stored is here: it is the unpacking that says the key is wrong. */
+        CHECK(st.not_resident == 0, "enc_badkey: the wrong key read as %u not resident", st.not_resident);
 }
 
 /*
@@ -903,7 +903,7 @@ encrypted_phase(
     CHECK(key_file_holds(keys_file, g_enc_key) == 1, "the warm step did not persist the key");
     worker_variant(E_KEYED, cache_dir, &profile, keys, game);
 
-    /* A wrong key in the persisted store: FAILED (BAD_KEY), not "no locs". */
+    /* A wrong key in the persisted store: FAILED, not "no locs". */
     CHECK(ToriPlatform_MapKeys_FileWrite(keys_file, ToriPlatform_MapKeys_Square(MAP_X, MAP_Z), g_enc_bad_key) == 1,
         "could not write the wrong key");
     worker_variant(E_BADKEY, cache_dir, &profile, keys, game);

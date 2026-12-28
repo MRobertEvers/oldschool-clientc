@@ -10,6 +10,9 @@
  *     kind may hold. It waits for room that this dispatch's own tasks take,
  *     and runs here when a worker could not hold it even without them.
  *   - Here too a task waits until there is room, one always being let in.
+ *   - One that makes what others may be waiting for (CoopSealedKind `feeds_tasks`)
+ *     goes before the rest, here if the workers are full, and waits only for the
+ *     room of its own sort: those that wait for it keep theirs until it is done.
  *
  * It keeps every input until the task's last part, so a task whose worker died
  * runs again, once, here; and so does one that a worker had not the records for
@@ -47,6 +50,16 @@ struct CoopDispatchLoop
     /* What its jobs may hold, together, and the most they may. */
     size_t held_bytes;
     size_t room_bytes;
+    /* Of `held_bytes`, by those that feed others. */
+    size_t feeding_bytes;
+};
+
+enum CoopWaits
+{
+    COOP_WAITS_ANY,
+    COOP_WAITS_FEEDS,
+    COOP_WAITS_URGENT,
+    COOP_WAITS
 };
 
 struct CoopDispatch
@@ -56,8 +69,8 @@ struct CoopDispatch
     /* A bit for each kind that no worker may be given. */
     uint32_t here_kinds;
     struct CoopIdMap jobs;
-    /* Not given to a loop yet: [urgent]. */
-    struct CoopJobList waiting[2];
+    /* Not given to a loop yet. */
+    struct CoopJobList waiting[COOP_WAITS];
     struct CoopDispatchLoop loops[COOP_LOOPS_MAX];
     /* RUN, URGENT and CANCEL, each for its `loop`. */
     struct CoopPort to_loop;

@@ -90,9 +90,8 @@
 /*
  * One open cache.
  *
- * Each carries its own PlatformX_IO, which is what makes the per-cache
- * decompressed-archive LRU inside it correct rather than a hazard: a group
- * archive cached for one cache must never answer a read against another.
+ * Each carries its own PlatformX_IO: what one cache holds must never answer a
+ * read against another.
  */
 /* Long enough for a full-length cache directory plus the profile tail, so a
  * slot's log line never comes out cut in half. */

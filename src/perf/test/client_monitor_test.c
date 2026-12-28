@@ -22,7 +22,6 @@
 #include "net/net.h"
 #include "perf/frame_clock.h"
 #include "platform/net_transport.h"
-#include "platform/platform_worker_decode.h"
 #include "platform/platform_worker_host.h"
 #include "plugin/torirs_plugin_api.h"
 
@@ -157,10 +156,11 @@ fake_worker_tasks(void* user, struct ClientMonitorWorkerTasks* out)
 }
 
 static bool
-fake_worker_decode(void* user, struct ToriPlatform_WorkerDecodeStats* out)
+fake_worker_unpacks(void* user, uint32_t* sent, uint32_t* answered)
 {
     (void)user;
-    (void)out;
+    *sent = 0;
+    *answered = 0;
     return false;
 }
 
@@ -171,7 +171,7 @@ static struct ClientMonitorHostOps const k_ops = {
     .worker_post = fake_worker_post,
     .worker_take = fake_worker_take,
     .worker_tasks = fake_worker_tasks,
-    .worker_decode = fake_worker_decode,
+    .worker_unpacks = fake_worker_unpacks,
 };
 
 /* Static: big. */
@@ -471,7 +471,7 @@ test_worker(void)
     CHECK(m.worker_store_reads_per_s == 40 && m.worker_store_misses == 3, "store %u/s, %u missing",
         m.worker_store_reads_per_s, m.worker_store_misses);
     CHECK(m.worker_opens_thread == 41 && m.worker_opens_inline == 2, "opens");
-    CHECK(m.worker_decode_state == TORIRS_MONITOR_NOT_YET, "no IO channel reads as %d", m.worker_decode_state);
+    CHECK(m.worker_decode_state == TORIRS_MONITOR_NOT_YET, "nothing sent reads as %d", m.worker_decode_state);
     ClientMonitor_Arm(false);
     CHECK(posted(TORIPLATFORM_WORKER_MONITOR_OFF) == 1, "the close did not say OFF");
 

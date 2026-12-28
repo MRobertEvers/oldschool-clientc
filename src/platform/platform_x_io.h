@@ -85,17 +85,6 @@ PlatformX_IO_InitIoServer(
  * dir>/`. An empty `dir`, ".", or ".." stores no derived records at all:
  * reads answer absent and writes fail. Call it again to move the location.
  */
-struct RSCache_Rev;
-
-/** The cache revision the client picked (app_wide_ids_settle: the identity's
- *  table, or osrs243_<set> for a wide-id cache; docs/PACK_REVCONFIG.md, "Wide
- *  ids on the client"), for the decode workers' profile; NULL keeps the
- *  identity's. After InitCacheId. */
-void
-PlatformX_IO_InitCacheRevision(
-    struct PlatformX_IO* px,
-    const struct RSCache_Rev* rev);
-
 void
 PlatformX_IO_InitCacheId(
     struct PlatformX_IO* px,
@@ -168,8 +157,7 @@ PlatformX_IO_MapKeyPersist(
 
 /*
  * A live reload rewrote (index, archive) on the server (CACHE_INVALIDATE, by
- * way of CacheProvider_InvalidateArchive's hook): drop the decompressed copy
- * from the archive LRU and re-prime the JS5 client's reference table for the
+ * way of CacheProvider_InvalidateArchive's hook): re-prime the JS5 client's reference table for the
  * index, so the next read fetches the rebuilt archive instead of re-serving
  * the stored one. PlatformX_IO_ArchiveInvalidateHook is the same call in the
  * shape CacheProvider_SetArchiveInvalidateHook takes (`user` is the IO).
@@ -205,25 +193,6 @@ PlatformX_IO_SetReprimeTickHook(
 /** Where the client's frame count lives (App's FrameClockSerial run_once):
  *  what TORIRS_IO_DEFER_FRAMES counts in (platform_x_io.c). An executor
  *  never told has no frames and defers no read by frames. */
-/* The worker thread (platform/platform_worker_thread.h) whose IO channel
- * this executor may send large detached decompressions to
- * (platform/platform_worker_decode.h). After InitDat2Disk; a JS5-backed or
- * dat1 executor ignores it. */
-struct ToriPlatform_WorkerThread;
-void
-PlatformX_IO_SetWorkerThread(
-    struct PlatformX_IO* px,
-    struct ToriPlatform_WorkerThread* thread);
-
-/* The worker thread's IO channel's counters, into `out`: false while there is
- * no channel (no thread given, a dat1 or JS5 executor, or no read has gone
- * yet). A read of counters it keeps anyway: the client monitor's. */
-struct ToriPlatform_WorkerDecodeStats;
-bool
-PlatformX_IO_WorkerDecodeStats(
-    struct PlatformX_IO const* px,
-    struct ToriPlatform_WorkerDecodeStats* out);
-
 void
 PlatformX_IO_SetFrameSource(
     struct PlatformX_IO* px,

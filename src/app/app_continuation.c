@@ -403,6 +403,7 @@ app_deferred_finish(
     /* With no limit, the executor's frame budget included: what is finished
      * here is finished now (platform/platform_io_budget.h, FLUSH). */
     int const scope = Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_FLUSH);
+    int const at_once = CoopBridge_AtOnce(app->coop, 1);
 
     for( int rounds = 0; *done > 0; rounds++ )
     {
@@ -424,6 +425,7 @@ app_deferred_finish(
         if( stat != TASK_RUNNER_PROGRESSED && !moved )
             break;
     }
+    (void)CoopBridge_AtOnce(app->coop, at_once);
     (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
 }
 
@@ -459,25 +461,20 @@ app_needed_now_collect(
 }
 
 int
-App_IOItemNeededNow(
-    void* ud,
-    struct ToriRS_IOItem const* item)
+App_TaskNeededNow(
+    struct App* app,
+    struct ToriRS_Task const* task)
 {
-    struct App* app = ud;
     struct ToriRS_Task const* head;
-    struct ToriRS_Task const* owner;
 
     assert(app);
-    assert(item);
+    assert(task);
     head = app->packet_runner.queue->head;
     /* Nothing on the main queue waits while its head is not parked: the
-     * head runs alone and is not running now (its own reads are its batch's,
-     * which has no such question). */
+     * head runs alone and is not running now. */
     if( !head || !head->parked )
         return 0;
-    /* A batch's item is the queued task's own (ToriRS_Task::io). */
-    owner = (struct ToriRS_Task const*)((char const*)item - offsetof(struct ToriRS_Task, io));
-    return AssetNeededNow_Reaches(head, owner, app->frame_runner.queue, app->background_runner.queue, app->assets);
+    return AssetNeededNow_Reaches(head, task, app->frame_runner.queue, app->background_runner.queue, app->assets);
 }
 
 int

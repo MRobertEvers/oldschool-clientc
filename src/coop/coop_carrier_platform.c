@@ -181,6 +181,7 @@ subsystem_start(void)
 
     assert(self);
     CoopLoop_Init(&self->loop, Coop_Kinds(), COOP_KIND_COUNT, WORKER_ARCHIVE_BYTES);
+    self->loop.away = 1;
     self->library = CacheLibrary_NewWorker();
     return self;
 }

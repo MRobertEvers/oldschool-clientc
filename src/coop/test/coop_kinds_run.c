@@ -172,6 +172,12 @@ add_archive(
     return (hash ^ (uint32_t)archive.revision) * 16777619u;
 }
 
+static int
+is_archive(int kind)
+{
+    return kind == COOP_KIND_ARCHIVE_READ || kind == COOP_KIND_ARCHIVE_UNPACK;
+}
+
 /* The bytes as an archive of its own, lent. */
 static struct CoopParcel*
 new_lent(
@@ -232,7 +238,7 @@ KindsRun_Step(struct KindsRun* run)
 
             while( (part = CoopAwait_TakePart(await, 0)) )
             {
-                run->hash[at] = run->set->cases[at].kind == COOP_KIND_ARCHIVE_READ ? add_archive(run->hash[at], part)
+                run->hash[at] = is_archive(run->set->cases[at].kind) ? add_archive(run->hash[at], part)
                                                                                 : add_part(run->hash[at], part);
                 run->parts[at]++;
                 CoopParcel_Free(part);

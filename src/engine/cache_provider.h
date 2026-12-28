@@ -367,7 +367,7 @@ struct CacheProvider
 
     /**
      * Told of every archive a CACHE_INVALIDATE evicts (CacheProvider_SetArchiveInvalidateHook):
-     * the IO layer's half -- its decompressed-archive LRU and the JS5 client's
+     * the IO layer's half -- the JS5 client's
      * reference table (Js5ClientInvalidateArchive) -- which the provider cannot
      * reach. NULL: nothing below the provider is told.
      */
@@ -1400,7 +1400,7 @@ CacheProvider_InvalidateArchive(
 /**
  * Who owns the IO below the provider registers here to hear every archive
  * CacheProvider_InvalidateArchive evicts (index, archive), and must drop its
- * own copies of it: a decompressed-archive LRU, and the JS5 client's reference
+ * own copies of it: the JS5 client's reference
  * table for the index (Js5ClientInvalidateArchive), so the next read fetches
  * the rebuilt archive instead of re-serving the stored one. NULL unregisters.
  */

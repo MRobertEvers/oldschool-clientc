@@ -3,8 +3,10 @@
 #include "coop/bridge/coop_fetch.h"
 #include "coop/coop_carrier_platform.h"
 #include "coop/coop_hub.h"
+#include "coop/kinds/coop_archive_bytes.h"
 #include "library/cache_library.h"
 #include "mem/torirs_mem.h"
+#include "perf/long_frame.h"
 #include "platform/platform_worker_thread.h"
 
 #include <assert.h>
@@ -15,6 +17,8 @@
 #define ROOM_HERE ((size_t)64 * 1024 * 1024)
 /* What this thread keeps of the cache with no task using it: a parsed setup. */
 #define ARCHIVE_HERE ((size_t)256 * 1024)
+/* The smallest stored group that is worth the way to the worker and back. */
+#define AWAY_BYTES (64 * 1024)
 
 #define OWNER_GAME 0
 #define WORKER 1
@@ -40,6 +44,15 @@ struct CoopBridge
      * name one. */
     struct CoopIdMap reads;
     int pulling;
+    /* Of them, those whose group is unpacked in slices or on the worker. */
+    int unpacking;
+    int (*when)(
+        void* user,
+        struct ToriRS_Task const* task);
+    void* when_user;
+    int at_once;
+    int unpacks_sent;
+    int unpacks_answered;
     /* The queued task that steps the loop, and the one that lands. */
     struct ToriRS_Task* stepping;
     struct ToriRS_Task* landing;
@@ -55,11 +68,14 @@ struct BridgeTask
     uint64_t key;
     int pull;
     struct CoopFetchKey square;
+    /* The group it read, as stored, until it is unpacked; and that. */
+    struct CoopParcel* stored;
+    struct CoopJob unpack;
+    int patient;
+    int away;
     /* One that carries a need to the library. */
     struct CoopMsg msg;
     int join;
-    /* A stored group being brought to this machine: its number. */
-    int group;
 };
 
 static void
@@ -101,7 +117,10 @@ bridge_task_free(struct ToriRS_Task* task)
         bridge->stepping = NULL;
     if( bridge->landing == task )
         bridge->landing = NULL;
-    CoopParcel_Free(((struct BridgeTask*)task)->msg.parcel);
+    CoopJob_End(&self->unpack);
+    bridge->unpacking -= self->patient;
+    CoopParcel_Free(self->stored);
+    CoopParcel_Free(self->msg.parcel);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
@@ -125,8 +144,9 @@ static int const k_ledger_kinds[COOP_KIND_COUNT] = {
     [COOP_KIND_WORLD_REGION] = LEDGER_BUILD,
     [COOP_KIND_WORLD_ZONE] = LEDGER_BUILD,
     [COOP_KIND_SKELETAL_DECODE] = LEDGER_SKELETAL,
+    [COOP_KIND_ARCHIVE_UNPACK] = LEDGER_UNPACK,
 };
-_Static_assert(COOP_KIND_COUNT == 14, "a new kind has a row in k_ledger_kinds");
+_Static_assert(COOP_KIND_COUNT == 15, "a new kind has a row in k_ledger_kinds");
 
 /* May the next step of `run` be done now? One that can be cut is told how much of
  * it. `owed`: it may, whatever the clock says. */
@@ -139,6 +159,8 @@ step_fits(
 {
     struct CoopSealedKind const* const kind = &here->kinds[run->kind];
     int const id = k_ledger_kinds[run->kind];
+    uint32_t least;
+    uint32_t most;
 
     if( owed )
     {
@@ -147,9 +169,28 @@ step_fits(
     }
     if( kind->work_most == 0u )
         return ToriRS_SliceFits(slice, id, 1);
-    run->sealed.work = (uint64_t)1000u * ToriRS_SliceAllows(slice, id, (uint32_t)(kind->work_least / 1000u),
-                                             (uint32_t)(kind->work_most / 1000u));
+    most = (uint32_t)(kind->work_most / 1000u);
+    least = (uint32_t)(kind->work_least / 1000u);
+    /* The last of it is asked for as what it is. */
+    if( run->sealed.left > 0u && run->sealed.left < kind->work_most )
+        most = (uint32_t)(run->sealed.left / 1000u) + 1u;
+    run->sealed.work =
+        (uint64_t)1000u * ToriRS_SliceAllows(slice, id, least < most ? least : most, most);
     return run->sealed.work > 0u;
+}
+
+/* A unit of `run`; the unpacking among them is counted for a long frame. */
+static void
+step(
+    struct CoopLoop* here,
+    struct CoopRun* run)
+{
+    int const unpacks = run->kind == COOP_KIND_ARCHIVE_UNPACK;
+    uint64_t const t0 = unpacks ? LongFrame_Now() : 0u;
+
+    CoopLoop_Step(here, run);
+    if( unpacks )
+        LongFrame_Archive(0u, t0);
 }
 
 /* Units of whatever is ready here, each asked for: a kind the frame has no
@@ -174,7 +215,7 @@ step_what_fits(
             continue;
         }
         owed = 0;
-        CoopLoop_Step(here, run);
+        step(here, run);
         turn(bridge);
     }
     return skip != 0u;
@@ -248,10 +289,60 @@ read_ended(
     struct ToriRS_Trigger* wake;
 
     CoopIdMap_Remove(&bridge->reads, self->key);
+    /* A worker's task asked for it as well, or alone. */
+    if( parcel && !CoopStore_OnlyHere(&bridge->hub.store, self->key) )
+        parcel = CoopArchiveBytes_Crossing(parcel);
     CoopStore_Arrive(&bridge->hub.store, self->key, status, parcel);
     turn(bridge);
     while( (wake = self->task.owner.primed) && wake != &self->task.ended )
         ToriRS_Trigger_Pass(wake, owner_of_wake(bridge, job_of_wake(wake)));
+}
+
+static void
+job_start(
+    struct CoopBridge* bridge,
+    struct ToriRS_Task* task,
+    struct CoopJob* job,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in,
+    int urgent);
+
+/* What `self` read is unpacked. */
+static void
+unpack_start(struct BridgeTask* self)
+{
+    struct CoopBridge* const bridge = self->bridge;
+    int const when = bridge->when && !bridge->at_once ? bridge->when(bridge->when_user, &self->task) : COOP_NOW;
+    struct CoopParcel* stored = self->stored;
+
+    self->stored = NULL;
+    self->away = when != COOP_NOW && bridge->hub.dispatch.loops[WORKER].room_bytes > 0u &&
+                 COOP_PARCEL_READ_ROOT(stored, struct CoopArchiveBytes)->size >= AWAY_BYTES;
+    self->patient = self->away || when == COOP_WHEN_THERE_IS_TIME;
+    bridge->unpacking += self->patient;
+    if( self->away )
+    {
+        stored = CoopArchiveBytes_Crossing(stored);
+        bridge->unpacks_sent++;
+    }
+    job_start(bridge, &self->task, &self->unpack, COOP_KIND_ARCHIVE_UNPACK, 0, stored, !self->patient);
+}
+
+/* The archive, or NULL: the bytes are none. */
+static struct CoopParcel*
+unpack_end(struct BridgeTask* self)
+{
+    struct CoopParcel* const archive = CoopJob_TakePart(&self->unpack);
+
+    CoopJob_End(&self->unpack);
+    self->bridge->unpacking -= self->patient;
+    self->bridge->unpacks_answered += self->away;
+    self->patient = 0;
+    if( archive )
+        LongFrame_Count(
+            LONG_FRAME_ARCHIVE_BYTES, (uint64_t)COOP_PARCEL_READ_ROOT(archive, struct CoopArchiveBytes)->size);
+    return archive;
 }
 
 static enum ToriRS_TaskStep
@@ -261,7 +352,7 @@ read_step(
 {
     struct BridgeTask* const self = (struct BridgeTask*)task;
     enum CoopStatus status;
-    struct CoopParcel* parcel;
+    struct CoopParcel* archive;
 
     PT_BEGIN(&self->pt);
     if( self->pull )
@@ -284,20 +375,28 @@ read_step(
             PT_EXIT(&self->pt);
         }
     }
-    CoopFetch_Ask(io, self->key, &self->square);
+    CoopFetch_Ask(io, self->key);
     PT_TASK_AWAIT_READ();
-    parcel = CoopFetch_Take(
-        io, self->key, CoopStore_OnlyHere(&self->bridge->hub.store, self->key), &status);
-    if( status == COOP_ABSENT && CoopFetch_MayBring(self->key) )
+    self->stored = CoopFetch_Take(io, self->key, &self->square, &status);
+    if( !self->stored || !CoopArchiveBytes_KeyUnpacks(self->key) )
     {
-        CoopFetch_AskStored(io, self->key, &self->group);
-        PT_TASK_AWAIT_READ();
-        CoopFetch_TakeStored(io);
-        CoopFetch_Ask(io, self->key, &self->square);
-        PT_TASK_AWAIT_READ();
-        parcel = CoopFetch_Take(io, self->key, 0, &status);
+        archive = self->stored;
+        self->stored = NULL;
+        read_ended(self, status, archive);
+        PT_EXIT(&self->pt);
     }
-    read_ended(self, status, parcel);
+    unpack_start(self);
+    COOP_AWAIT_PART(&self->pt, &self->unpack);
+    archive = unpack_end(self);
+    if( !archive && self->square.known )
+    {
+        CoopFetch_RefuseKey(io, self->key, &self->square);
+        PT_TASK_AWAIT_READ();
+        CoopFetch_TakeRefused(io);
+        read_ended(self, COOP_FAILED, NULL);
+        PT_EXIT(&self->pt);
+    }
+    read_ended(self, archive ? COOP_OK : COOP_ABSENT, archive);
     PT_END(&self->pt);
 }
 
@@ -426,7 +525,7 @@ turn(struct CoopBridge* bridge)
         urgent = CoopLoop_Next(&hub->here, 1, 0);
         if( !urgent )
             break;
-        CoopLoop_Step(&hub->here, urgent);
+        step(&hub->here, urgent);
     }
     to_library(bridge);
     start_reads(bridge);
@@ -467,6 +566,8 @@ CoopBridge_New(
     CoopHub_Init(&bridge->hub, Coop_Kinds(), COOP_KIND_COUNT, ROOM_HERE, ARCHIVE_HERE, bridge->carrier);
     CoopDesk_Init(&bridge->desk, OWNER_GAME);
     CoopHub_AddDesk(&bridge->hub, &bridge->desk);
+    /* It only hands on what the store answers. */
+    CoopBridge_KeepHere(bridge, COOP_KIND_ARCHIVE_READ);
     ToriRS_TriggerOwner_Init(&bridge->owner, TORIRS_OWNER_EXTERNAL, "sealed task");
     return bridge;
 }
@@ -560,6 +661,8 @@ CoopBridge_Stats(struct CoopBridge const* bridge)
         .lacked_what = bridge->hub.dispatch.lacked_what,
         .urgent_sent = bridge->hub.dispatch.urgent_sent,
         .reads = bridge->hub.store.reads,
+        .unpacks_sent = bridge->unpacks_sent,
+        .unpacks_answered = bridge->unpacks_answered,
         .asks = bridge->hub.here.asks_sent,
         .keys = bridge->hub.here.keys_asked };
 }
@@ -752,6 +855,83 @@ run_waiter(struct CoopJob* job)
     ToriRS_IOBatch_Free(io);
 }
 
+/* The task `id` to its end now, on this thread, unless it waits for bytes. */
+static void
+bring_here(
+    struct CoopBridge* bridge,
+    int id)
+{
+    CoopDispatch_BringHere(&bridge->hub.dispatch, OWNER_GAME, id);
+    CoopDesk_Urgent(&bridge->desk, id);
+    turn(bridge);
+}
+
+void
+CoopBridge_SetPatience(
+    struct CoopBridge* bridge,
+    int (*when)(
+        void* user,
+        struct ToriRS_Task const* task),
+    void* user)
+{
+    assert(bridge);
+    assert(when);
+    bridge->when = when;
+    bridge->when_user = user;
+}
+
+int
+CoopBridge_AtOnce(
+    struct CoopBridge* bridge,
+    int on)
+{
+    int was;
+
+    assert(bridge);
+    was = bridge->at_once;
+    bridge->at_once = on;
+    if( on )
+        (void)CoopBridge_HurryAll(bridge);
+    return was;
+}
+
+int
+CoopBridge_Unpacking(struct CoopBridge const* bridge)
+{
+    assert(bridge);
+    return bridge->unpacking;
+}
+
+int
+CoopBridge_Hurry(
+    struct CoopBridge* bridge,
+    struct ToriRS_Task* task)
+{
+    struct BridgeTask* const self = (struct BridgeTask*)task;
+
+    assert(bridge);
+    if( !CoopBridge_IsRead(task) || !self->unpack.bridge || CoopJob_Ended(&self->unpack) )
+        return 0;
+    bring_here(bridge, self->unpack.await.slots[0].id);
+    return 1;
+}
+
+int
+CoopBridge_HurryAll(struct CoopBridge* bridge)
+{
+    struct CoopJob* next;
+    int count = 0;
+
+    assert(bridge);
+    for( struct CoopJob* job = bridge->jobs; job; job = next )
+    {
+        next = job->next;
+        if( job->kind == COOP_KIND_ARCHIVE_UNPACK )
+            count += CoopBridge_Hurry(bridge, job->task);
+    }
+    return count;
+}
+
 int
 CoopBridge_FinishNow(
     struct CoopBridge* bridge,
@@ -770,11 +950,7 @@ CoopBridge_FinishNow(
     turn(bridge);
     id = CoopDesk_Find(&bridge->desk, kind, share);
     if( id != 0 )
-    {
-        CoopDispatch_BringHere(&bridge->hub.dispatch, OWNER_GAME, id);
-        CoopDesk_Urgent(&bridge->desk, id);
-        turn(bridge);
-    }
+        bring_here(bridge, id);
     if( CoopDesk_Find(&bridge->desk, kind, share) != 0 )
         return 0;
     for( job = bridge->jobs; job; job = next )

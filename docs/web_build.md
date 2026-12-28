@@ -242,9 +242,8 @@ io_server: opened cache.osrs230 (dat2 oldschool rev 230 quirks none)
 `--manifest` on the server is therefore optional; it is still worth passing,
 because a missing cache then fails at startup rather than in a browser tab.
 
-Each open cache gets its own `PlatformX_IO`, which is what makes the
-decompressed-archive LRU inside it correct rather than a hazard — a group
-archive cached for one cache must never answer a read against another. Cache
+Each open cache gets its own `PlatformX_IO`: what one cache holds must never
+answer a read against another. Cache
 directories are resolved under `--boot-root` and rejected if absolute or
 containing `..`: the name arrives from another process, so it is input.
 

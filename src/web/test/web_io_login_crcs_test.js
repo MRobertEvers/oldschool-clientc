@@ -135,7 +135,7 @@ async function main() {
     /* 2. A live reload of table 2: the new container's CRC. */
     const b2new = new Uint8Array([2, 0, 0, 0, 3, 7, 7, 7, 9]);
     host.tables.set(2, b2new);
-    lib.PlatformWeb_IO_SetArchiveBudget(px, 1 << 20, 1 << 20);
+    lib.PlatformWeb_IO_SetResidentBudget(px, 1 << 20);
     lib.PlatformWeb_IO_InvalidateArchive(px, 2, 6);
     for (let i = 0; i < 10; i++) { await new Promise(r => setImmediate(r)); }
     assert.strictEqual(read(ctx, lib, px, 64).crc[2], fakeCrc(b2new),

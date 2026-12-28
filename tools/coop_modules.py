@@ -58,7 +58,7 @@ BOUND = {
          "engine/world_builder/task_world_load.h", "platform/platform_io.h", "platform/platform_worker_io.h",
          "toridraw_animation.h", "toridraw_scene.h"],
         SDK + ["CacheLibrary", "CoopPort_", "CacheProvider_", "Assets_", "CreateTask_", "WorldLoadGatherOut_", "ToriRS_",
-               "Task_", "PlatformX_IO_MapKeyPersist", "RSCache_MapLocsEncrypted", "ToriPlatform_Store", "ToriDraw_SceneAnimationGet"],
+               "Task_", "PlatformX_IO_MapKeyPersist", "RSCache_MapLocsEncrypted", "ToriPlatform_Store", "ToriDraw_SceneAnimationGet", "snprintf"],
     ),
     # A window's builder and its two kinds. What a kind reads of the cache it is
     # given; it reaches no task, no file and no App.
@@ -75,18 +75,18 @@ BOUND = {
     "kinds": (
         ["kinds/coop_kinds", "kinds/coop_archive_bytes", "kinds/coop_sound_render", "kinds/coop_sample_decode",
          "kinds/coop_worldmap_decode", "kinds/coop_model_decode", "kinds/coop_sprite_decode",
-         "kinds/coop_sequence_decode", "kinds/coop_skeletal_decode", "kinds/coop_archive_read",
+         "kinds/coop_sequence_decode", "kinds/coop_skeletal_decode", "kinds/coop_archive_read", "kinds/coop_archive_unpack",
          "kinds/coop_font_decode", "kinds/coop_texture_decode", "kinds/coop_worldmap_region",
          "kinds/coop_song_unpack"],
         ["sealed", "flat", "profile", "world"],
         [MEM, "mem/torimem_toridraw.h", "toridraw_animation.h", "engine/toridraw_animation_from_rscache.h", "filelist.h",
          "datatypes/dat2_animaya.h", "datatypes/dat2_config_sequence.h", "datatypes/dat2_frame.h",
-         "datatypes/dat2_framemap.h", "datatypes/dat2_texture.h", "datatypes/music_song.h", "datatypes/dat2_worldmap_geography.h", "mem/torimem_rscache.h",
+         "datatypes/dat2_framemap.h", "datatypes/dat2_texture.h", "datatypes/music_song.h", "datatypes/dat2_worldmap_geography.h", "mem/torimem_rscache.h", "unpack.h",
          "engine/texture_palette_bake.h",
          "datatypes/dat2_skeletalbase.h", "engine/png_decode.h", "engine/torirs_font_from_rscache.h", "engine/torirs_model_from_rscache.h",
          "engine/torirs_sprite_from_rscache.h",
          "engine/torirs_types.h"],
-        SDK + ["CoopWorld", "CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopSkeletalDecode_", "CoopArchiveRead_", "CoopFontDecode_", "CoopTextureDecode_", "CoopSongUnpack_", "CoopWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_AnimType", "ToriDraw_Skeletal",
+        SDK + ["CoopWorld", "CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopSkeletalDecode_", "CoopArchiveRead_", "CoopArchiveUnpack_", "CoopFontDecode_", "CoopTextureDecode_", "CoopSongUnpack_", "CoopWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_AnimType", "ToriDraw_Skeletal",
                "g_toridraw_allocator", "ToriRS_Sprite", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
                "g_rscache", "PngDecode_"],
     ),
@@ -101,8 +101,8 @@ BOUND = {
     "bridge": (
         ["bridge/coop_bridge", "bridge/coop_fetch"],
         ["hub", "carrier_platform", "kinds", "library"],
-        [MEM, "asyncio.h", "platform/platform_worker_thread.h"],
-        SDK + ["Coop", "CacheLibrary_", "ToriRS_", "RSCache_", "ToriPlatform_WorkerThread_", "snprintf", "getenv"],
+        [MEM, "asyncio.h", "perf/long_frame.h", "platform/platform_worker_thread.h"],
+        SDK + ["Coop", "CacheLibrary_", "ToriRS_", "RSCache_", "ToriPlatform_WorkerThread_", "LongFrame_", "g_long_frame", "_tlv_bootstrap", "vfprintf", "snprintf", "getenv"],
     ),
     "library_worker": (
         ["src:library/cache_library_worker"],

@@ -1528,13 +1528,10 @@ struct ToriRS_ClientMonitor
     int worker_opens_inline;
     int worker_restarts;
     int worker_lost;
-    /** The IO subsystem: decompress commands sent and answered; held back
-     *  for a store write that had not landed (a browser only). */
+    /** The groups of the cache given to the thread to unpack, and answered. */
     int worker_decode_state;
     uint32_t worker_decode_sent;
     uint32_t worker_decode_answered;
-    int worker_decode_held_state;
-    uint32_t worker_decode_held;
 };
 
 /*

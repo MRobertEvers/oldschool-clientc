@@ -462,7 +462,7 @@ else ifeq ($(PLATFORM),web)
   # Everything JavaScript calls into. Without these on the list the runtime may
   # drop them, and the failure is a page that loads and then throws on the first
   # read rather than a link error naming the symbol.
-  WEB_CACHE_EXPORTS := ,"_torirs_web_io_pump","_torirs_telemetry_json","_torirs_mem_tree_json","_torirs_heap_in_use","_torirs_heap_measure","_torirs_heap_peak_measured","_torirs_web_renderer_request","_torirs_web_gl_lost","_torirs_web_gpu_degrade","_torirs_replay_set_unlocked","_torirs_replay_set_speed","_torirs_replay_status_json","_ToriRS_IO_DescribeAbi","_ToriRS_IO_DescribeAbiCount","_ToriRS_WebApi_ArchiveDecode","_ToriRS_WebApi_WorkerDecodeCould","_ToriRS_WebApi_WorkerDecodeMinBytes","_ToriRS_WebApi_WorkerDecodeSend","_ToriRS_WebApi_WorkerDecodeTake","_ToriRS_WebApi_WorkerDecodeReport","_ToriRS_WebApi_ArchiveApplyMetadata","_ToriRS_WebApi_ReferenceTableFromContainer","_ToriRS_WebApi_Dat1ArchiveDecode","_ToriRS_WebApi_Dat1ArchiveStructSize","_ToriRS_WebApi_ArchiveStructSize","_ToriRS_WebApi_ReferenceTableStructSize","_ToriRS_WebApi_ArchiveFree","_ToriRS_WebApi_ArchiveRetain","_ToriRS_WebApi_ArchiveDataSize","_ToriRS_WebApi_Dat2TableDiskId","_CoopWire_NewUninit","_CoopWire_Free"
+  WEB_CACHE_EXPORTS := ,"_torirs_web_io_pump","_torirs_telemetry_json","_torirs_mem_tree_json","_torirs_heap_in_use","_torirs_heap_measure","_torirs_heap_peak_measured","_torirs_web_renderer_request","_torirs_web_gl_lost","_torirs_web_gpu_degrade","_torirs_replay_set_unlocked","_torirs_replay_set_speed","_torirs_replay_status_json","_ToriRS_IO_DescribeAbi","_ToriRS_IO_DescribeAbiCount","_ToriRS_WebApi_ArchiveStored","_ToriRS_WebApi_ArchiveApplyMetadata","_ToriRS_WebApi_ReferenceTableFromContainer","_ToriRS_WebApi_Dat1ArchiveDecode","_ToriRS_WebApi_Dat1ArchiveStructSize","_ToriRS_WebApi_ArchiveStructSize","_ToriRS_WebApi_ReferenceTableStructSize","_ToriRS_WebApi_Dat2TableDiskId","_CoopWire_NewUninit","_CoopWire_Free"
   # UTF8ArrayToString/UTF8ToString read paths out of the queue; setValue is used
   # by the store's EM_JS bodies and the ABI read.
   WEB_CACHE_RUNTIME := ,"setValue","UTF8ToString","UTF8ArrayToString"
@@ -925,13 +925,13 @@ endif
 # Windows lanes' is a Win32 thread built from what XP has
 # (platform_worker_win32.c); everything else a pthread.
 ifeq ($(PLATFORM),web)
-PLATFORM_WORKER_SRCS := platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_worker_decode.c platform/platform_thread_stats.c
+PLATFORM_WORKER_SRCS := platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_thread_stats.c
 PLATFORM_WORKER_JS_LIBRARY := $(SRC_DIR)/platform/platform_worker_web.js $(SRC_DIR)/platform/platform_web_worker_io.js
 else ifneq ($(filter $(PLATFORM),win32 win64),)
-PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c platform/platform_worker_win32.c platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_worker_decode.c platform/platform_thread_stats.c
+PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c platform/platform_worker_win32.c platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_thread_stats.c
 PLATFORM_WORKER_JS_LIBRARY :=
 else
-PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c platform/platform_worker_pthread.c platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_worker_decode.c platform/platform_thread_stats.c
+PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c platform/platform_worker_pthread.c platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_thread_stats.c
 PLATFORM_WORKER_JS_LIBRARY :=
 endif
 

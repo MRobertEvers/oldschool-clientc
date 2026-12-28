@@ -113,17 +113,14 @@ struct MapEntry_Texture
  * 1.89, enums 0.62, structs 0.59, plus params, invtypes, hitsplats, dbtables --
  * and they do not fit in 4 MB together, so each one evicted the next. Measured
  * over four osrs239 teleports at the old budget: 59 evictions, 79.73 MB
- * re-split, a 48.1% hit rate. Every miss re-walks the group's chunk table and,
- * when the IO layer's archive LRU had lost it too, re-runs bzip2 on the whole
- * group first -- a frame-sized stall on the first door, item icon, npc or
+ * re-split, a 48.1% hit rate. Every miss unpacks the whole group and re-walks its
+ * chunk table -- a frame-sized stall on the first door, item icon, npc or
  * interface after each eviction.
  *
  * At 24 MB the same run evicts NOTHING, hits 83.8%, and settles at 13.12 MB
  * live holding all twelve groups. That 13 MB is the real cost of the change
  * and is a ceiling rather than an allocation: the cache only ever holds groups
  * something asked for. DAT2_GROUP_CACHE_MB narrows it where that matters.
- * See also DAT2_ARCHIVE_CACHE_SLOTS_DEFAULT, the compressed-archive LRU one
- * layer down, which was sized off the same boot sweep and for the same reason.
  */
 #define DAT2_GROUP_CACHE_BUDGET ((size_t)24 * 1024 * 1024)
 

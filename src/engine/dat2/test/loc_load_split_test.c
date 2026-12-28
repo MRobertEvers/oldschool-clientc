@@ -91,6 +91,8 @@ struct Lane
     struct CoopBridge* coop;
     struct CacheProvider* provider;
     struct TaskRunner background;
+    /* The store's reads, and the unpacking of what they read: not what is measured. */
+    struct TaskRunner reads;
 };
 
 static int
@@ -126,9 +128,26 @@ lane_open(
     lane->bc = dat2_buildcache_new();
     lane->provider = dat2_buildcache_as_provider(lane->bc);
     CacheProvider_SetProfile(lane->provider, &lane->profile);
-    lane->coop = CoopBridge_New(lane->background.queue, lane->background.queue, NULL);
+    lane->reads.queue = ToriRS_TaskQueue_New();
+    lane->reads.io = ToriRS_IOBatch_New();
+    lane->reads.px = lane->px;
+    lane->reads.role = TASK_RUNNER_ROLE_PARALLEL;
+    lane->reads.parallel = 1;
+    lane->coop = CoopBridge_New(lane->background.queue, lane->reads.queue, NULL);
     CacheProvider_SetCoop(lane->provider, lane->coop);
     return 1;
+}
+
+/* A frame: the background queue's slice, up to `deadline_us`, and the reads. */
+static void
+lane_frame(
+    struct Lane* lane,
+    uint64_t deadline_us)
+{
+    int steps = 0;
+
+    (void)TaskRunner_RunUntil(&lane->background, deadline_us);
+    (void)TaskRunner_PumpToStandstill(&lane->reads, 100000, &steps);
 }
 
 static void
@@ -136,8 +155,10 @@ lane_close(struct Lane* lane)
 {
     dat2_buildcache_free(lane->bc);
     ToriRS_TaskQueue_Free(lane->background.queue);
+    ToriRS_TaskQueue_Free(lane->reads.queue);
     CoopBridge_Free(lane->coop);
     ToriRS_IOBatch_Free(lane->background.io);
+    ToriRS_IOBatch_Free(lane->reads.io);
     PlatformX_IO_Free(lane->px);
     RSCache_Dat2DiskFree(lane->disk);
 }
@@ -257,7 +278,7 @@ run_loads(
     }
     while( lane->background.queue->head && frames < 100000 )
     {
-        (void)TaskRunner_RunUntil(&lane->background, g_now_us + 2000);
+        lane_frame(lane, g_now_us + 2000);
         if( Dat2GroupCache_Splitting(lane->bc->group_cache, RSCACHE_DAT2_TABLE_CONFIGS, LOC_GROUP) )
             splitting_frames++;
         frames++;
@@ -351,7 +372,7 @@ test_the_longest_step(char const* root)
     /* Every slice already over when given: a step is a guaranteed turn. */
     while( lane.background.queue->head && frames < 1000000 )
     {
-        (void)TaskRunner_RunUntil(&lane.background, cpu_now(NULL));
+        lane_frame(&lane, cpu_now(NULL));
         frames++;
     }
     CHECK(!lane.background.queue->head, "work left after %d frames", frames);
