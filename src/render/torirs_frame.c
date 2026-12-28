@@ -2786,7 +2786,10 @@ try_emit_world_draw_model(
          * none; one on another thread reads it from the moment the command is
          * published to it. */
         if( el->animation && (!flat || recolour) )
+        {
+            frame->scene->poses_asked++;
             ToriDraw_SceneElementApplyAnimationResolved(el, element_id, true, el->anim_frame, true);
+        }
 
         frame_command_reset(out);
         out->kind = TORIRSRC_DRAW_MODEL;
