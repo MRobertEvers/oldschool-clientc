@@ -366,7 +366,7 @@ test_print_tree(void)
             saw_outer = 1;
         if( strstr(line, "tree   inline [inline]") )
             saw_inline = 1;
-        if( strstr(line, "tree     leaf") && strstr(line, "[parallel]") )
+        if( strstr(line, "tree     leaf") && strstr(line, "[load]") )
             saw_leaf++;
     }
     TEST_CHECK(lines == 4);
