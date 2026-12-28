@@ -780,6 +780,8 @@ random_event(
         bool const sends = rnd(rig, 3) > 0;
         fake_renderer(c, sends, sends && rnd(rig, 2));
     }
+    else if( roll < 17 )
+        fake_unwant(c);
     else if( roll < 20 )
     {
         c->held += rnd(rig, 200);

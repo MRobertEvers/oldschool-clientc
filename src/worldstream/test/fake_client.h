@@ -656,6 +656,19 @@ fake_region_failed(
     }
 }
 
+/* The window wanted last is not wanted: the one in use goes on, and what was held
+ * for the other is thrown away. */
+static void
+fake_unwant(struct FakeClient* c)
+{
+    WorldStream_Unwant(c->ws);
+    if( c->now >= 0 && c->want_id == c->region[c->now].id )
+        return;
+    c->want_id = c->now < 0 ? 0 : c->region[c->now].id;
+    c->held = 0;
+    WorldStream_Held(c->ws, 0);
+}
+
 static void
 fake_zone_made(
     struct FakeClient* c,

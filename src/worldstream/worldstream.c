@@ -16,7 +16,7 @@
 #include <stdlib.h>
 
 /* An id: which slot, and how many it has had before. */
-#define SLOT_BITS 13
+#define SLOT_BITS 15
 #define SLOT_MASK ((1u << SLOT_BITS) - 1u)
 #define SERIAL_MASK (UINT32_MAX >> SLOT_BITS)
 
@@ -162,6 +162,7 @@ _Static_assert(LEDGER_KIND_COUNT <= 32, "a bit a kind in WorldStream::refused");
 _Static_assert(
     WORLD_STREAM_SIDE_MAX * WORLD_STREAM_SIDE_MAX * ZONES_A_PLACE + REGION_SLOTS <= SLOT_MASK,
     "a slot fits its bits");
+_Static_assert(SLOT_MASK <= INT16_MAX, "and an int16_t");
 
 /* ---- the state ------------------------------------------------------------- */
 
@@ -656,6 +657,14 @@ WorldStream_Want(
     ws->next.order_stale = true;
     ws->failed = false;
     return region_id(ws, r);
+}
+
+void
+WorldStream_Unwant(struct WorldStream* ws)
+{
+    assert(ws);
+    next_drop(ws);
+    ws->failed = false;
 }
 
 /* The version of the committed window that place `place` of the next one can

@@ -89,7 +89,7 @@
 #define WORLD_STREAM_NONE 0u
 
 /* The largest window, in zones along an edge. */
-#define WORLD_STREAM_SIDE_MAX 32
+#define WORLD_STREAM_SIDE_MAX 64
 
 /* The largest unit of each sort. A model is never in two parts, so one alone may
  * be over WORLD_STREAM_PART_BYTES; never over WORLD_STREAM_PART_VERTICES, which
@@ -286,6 +286,11 @@ WorldStreamId
 WorldStream_Want(
     struct WorldStream* ws,
     struct WorldStreamWindow window);
+
+/* The window wanted last is not wanted any more: the one in use goes on, or
+ * nothing. */
+void
+WorldStream_Unwant(struct WorldStream* ws);
 
 /* `units` to read. `same`, by place of the window (x + z * side), 1: its map,
  * locs and settings are those of the window before it (the one wanted last
