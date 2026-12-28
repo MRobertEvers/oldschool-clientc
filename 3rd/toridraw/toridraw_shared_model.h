@@ -309,7 +309,7 @@ ToriDraw_WireLitColoursPut(
     struct ToriDraw_WireOut* out,
     struct ToriDraw_ModelLentFaces const* lent);
 
-/* `size` bytes of them, or 0: they came before. A reference, for
+/* `size` bytes of them, or the store's own when it has the same. A reference, for
  * ToriDraw_WireLentGet to take. */
 struct ToriDraw_LitColours*
 ToriDraw_WireLitColoursGet(

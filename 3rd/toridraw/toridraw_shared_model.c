@@ -1320,28 +1320,25 @@ ToriDraw_WireLitColoursGet(
     int64_t salt)
 {
     struct ToriDraw_LitColours* hit;
-    int face_count = 0;
-    size_t part = 0;
-    uint8_t const* a = NULL;
+    int face_count;
+    size_t part;
+    uint8_t const* a;
 
     assert(in);
     assert(store);
     assert(name != 0u);
-    if( size > 0 )
-    {
-        face_count = ToriDraw_WireGetI32(in);
-        part = (size_t)face_count * sizeof(hsl16_t);
-        assert(size == sizeof(int32_t) + 3u * part);
-        a = ToriDraw_WireTake(in, 3u * part);
-    }
+    face_count = ToriDraw_WireGetI32(in);
+    part = (size_t)face_count * sizeof(hsl16_t);
+    assert(size == sizeof(int32_t) + 3u * part);
+    (void)size;
+    a = ToriDraw_WireTake(in, 3u * part);
     for( hit = store->buckets[name % TORIDRAW_LIT_COLOURS_BUCKETS]; hit; hit = hit->next )
         if( hit->hash == name && hit->salt == salt &&
-            (!a || lit_colours_same(hit, a, a + part, a + 2u * part, face_count)) )
+            lit_colours_same(hit, a, a + part, a + 2u * part, face_count) )
         {
             hit->refs++;
             return hit;
         }
-    assert(a && "colours named before they came");
     hit = lit_colours_new(face_count, a, a + part, a + 2u * part);
     lit_colours_enter(store, hit, name, salt);
     return hit;

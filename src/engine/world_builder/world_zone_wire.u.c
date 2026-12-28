@@ -8,9 +8,11 @@
 /*
  * ONE ZONE AS BYTES: its head, the writer's element indices, and the models of its
  * locs and of its tiles in that order. A model many placements share, and the faces they
- * lend, are written where a zone first names them and by key after that; what
- * another zone brought is passed over where it is read. The reader keeps the
- * zone's own in the zone's memory and the rest in its scene's.
+ * lend, are written where a zone first names them, and after that it says where that
+ * was; what another zone brought is passed over where it is read. The reader keeps the
+ * zone's own in the zone's memory and the rest in its scene's, which lets go of what
+ * nobody uses: the game may have taken out the loc that brought it, before it was read or
+ * after, so the reader goes back for it.
  */
 
 enum WorldWireModel
@@ -21,11 +23,13 @@ enum WorldWireModel
     WORLD_WIRE_LENT,
 };
 
-/* A shared thing's words in a zone: its key, then how many bytes of it follow,
- * 0 when the zone named it before. */
+/* A shared thing's words in a zone: its key, then how many bytes of it follow, or,
+ * less than 0, where in the zone that number stands for one it named before. */
 struct WorldWireSeen
 {
     int64_t* keys;
+    /* Where each key's number of bytes stands. */
+    int32_t* places;
     int cap;
     int count;
 };
@@ -43,10 +47,12 @@ enum
     WORLD_WIRE_SEQ_TO_COME = -2,
 };
 
-static int
+/* Where `key`'s number of bytes stands; 0 when it had none, and `place` is it. */
+static int32_t
 world_wire_seen(
     struct WorldWireSeen* seen,
-    int64_t key)
+    int64_t key,
+    int32_t place)
 {
     uint32_t at;
 
@@ -56,32 +62,45 @@ world_wire_seen(
 
         grown.keys = ToriMem_Calloc(ToriMem_Scene(), (size_t)grown.cap, sizeof(*grown.keys));
         assert(grown.keys);
+        grown.places = ToriMem_Calloc(ToriMem_Scene(), (size_t)grown.cap, sizeof(*grown.places));
+        assert(grown.places);
         for( int i = 0; i < seen->cap; i++ )
             if( seen->keys[i] != 0 )
-                (void)world_wire_seen(&grown, seen->keys[i]);
+                (void)world_wire_seen(&grown, seen->keys[i], seen->places[i]);
         ToriMem_Free(ToriMem_Scene(), seen->keys);
+        ToriMem_Free(ToriMem_Scene(), seen->places);
         *seen = grown;
     }
     assert(key != 0);
+    assert(place > 0);
     at = (uint32_t)(((uint64_t)key * 0x9e3779b97f4a7c15ull) >> 32) & (uint32_t)(seen->cap - 1);
     for( ; seen->keys[at] != 0; at = (at + 1u) & (uint32_t)(seen->cap - 1) )
         if( seen->keys[at] == key )
-            return 1;
+            return seen->places[at];
     seen->keys[at] = key;
+    seen->places[at] = place;
     seen->count++;
     return 0;
 }
 
 /* ---- written -------------------------------------------------------------- */
 
-/* `bytes_at` is where the size of what follows it goes. */
-static void
+/* The number of bytes of the shared thing `key`: they are to follow it (true, and
+ * `bytes_at` is where it stands), or it says where in the zone, which begins at
+ * `zone_at`, they are. */
+static bool
 world_wire_size_begin(
     struct ToriDraw_WireOut* out,
+    struct WorldWireSeen* seen,
+    size_t zone_at,
+    int64_t key,
     size_t* bytes_at)
 {
+    int32_t const before = world_wire_seen(seen, key, (int32_t)(out->at - zone_at));
+
     *bytes_at = out->at;
-    ToriDraw_WirePutI32(out, 0);
+    ToriDraw_WirePutI32(out, -before);
+    return before == 0;
 }
 
 static void
@@ -100,6 +119,7 @@ world_zone_put_model(
     struct WorldBuilder* builder,
     struct ToriDraw_WireOut* out,
     struct WorldWireSeen* seen,
+    size_t zone_at,
     int element_id,
     int no_seq)
 {
@@ -119,10 +139,11 @@ world_zone_put_model(
     {
         ToriDraw_WirePutI32(out, WORLD_WIRE_SHARED);
         ToriDraw_WirePutI64(out, el->model.u.shared->key & WORLD_WIRE_KEY_MASK);
-        world_wire_size_begin(out, &bytes_at);
-        if( !world_wire_seen(seen, el->model.u.shared->key) )
+        if( world_wire_size_begin(out, seen, zone_at, el->model.u.shared->key, &bytes_at) )
+        {
             ToriDraw_WireModelPut(out, &el->model.u.shared->base);
-        world_wire_size_end(out, bytes_at);
+            world_wire_size_end(out, bytes_at);
+        }
         return;
     }
     if( el->model.kind == TORIDRAWMK_MODEL_LENT_FACES )
@@ -132,16 +153,17 @@ world_zone_put_model(
 
         ToriDraw_WirePutI32(out, WORLD_WIRE_LENT);
         ToriDraw_WirePutI64(out, key & WORLD_WIRE_KEY_MASK);
-        world_wire_size_begin(out, &bytes_at);
-        if( !world_wire_seen(seen, key | WORLD_WIRE_LENT_TAG) )
-            ToriDraw_WireSharedFacesPut(out, el->model.u.lent);
-        world_wire_size_end(out, bytes_at);
-        ToriDraw_WirePutI64(out, (int64_t)colours);
-        if( colours )
+        if( world_wire_size_begin(out, seen, zone_at, key | WORLD_WIRE_LENT_TAG, &bytes_at) )
         {
-            world_wire_size_begin(out, &bytes_at);
-            if( !world_wire_seen(seen, (int64_t)(colours >> 1) | WORLD_WIRE_COLOURS_TAG) )
-                ToriDraw_WireLitColoursPut(out, el->model.u.lent);
+            ToriDraw_WireSharedFacesPut(out, el->model.u.lent);
+            world_wire_size_end(out, bytes_at);
+        }
+        ToriDraw_WirePutI64(out, (int64_t)colours);
+        if( colours &&
+            world_wire_size_begin(
+                out, seen, zone_at, (int64_t)(colours >> 1) | WORLD_WIRE_COLOURS_TAG, &bytes_at) )
+        {
+            ToriDraw_WireLitColoursPut(out, el->model.u.lent);
             world_wire_size_end(out, bytes_at);
         }
         ToriDraw_WireLentPut(out, el->model.u.lent);
@@ -278,12 +300,14 @@ WorldBuilder_ZonePut(
             builder,
             out,
             &seen,
+            head_at,
             p->element_id,
             p->seq_id >= 0 ? WORLD_WIRE_SEQ_TO_COME : WORLD_WIRE_NO_SEQ);
     }
     for( int i = 0; i < tile_count; i++ )
         head.faces += world_zone_put_tile(builder, out, &tiles[i]);
     ToriMem_Free(ToriMem_Scene(), seen.keys);
+    ToriMem_Free(ToriMem_Scene(), seen.places);
     if( !out->base )
         return;
     head.content = world_zone_content(out->base + models_at, out->at - models_at);
@@ -410,6 +434,29 @@ WorldBuilder_ZonePutDone(
 
 /* ---- read ----------------------------------------------------------------- */
 
+/* The bytes of a shared thing, whose number `in` is at: that follow, and `in` goes past
+ * them, or that the zone gave before. */
+static struct ToriDraw_WireIn
+world_zone_shared(
+    struct ToriDraw_WireIn* in,
+    int32_t* size)
+{
+    struct ToriDraw_WireIn bytes;
+
+    *size = ToriDraw_WireGetI32(in);
+    bytes = *in;
+    if( *size > 0 )
+        (void)ToriDraw_WireTake(in, (size_t)*size);
+    else
+    {
+        bytes.at = (size_t)-(int64_t)*size;
+        assert(bytes.at < in->at);
+        *size = ToriDraw_WireGetI32(&bytes);
+        assert(*size > 0);
+    }
+    return bytes;
+}
+
 /* The model of one element, in the reader's scene. */
 static struct ToriDraw_ModelHandle
 world_zone_get_model(
@@ -425,6 +472,7 @@ world_zone_get_model(
     int const kind = ToriDraw_WireGetI32(in);
     uint64_t name;
     struct ToriMem_Scope scope;
+    struct ToriDraw_WireIn shared;
     int64_t key;
     int32_t size;
 
@@ -438,32 +486,25 @@ world_zone_get_model(
         return hnd;
     }
     key = world_shared_key(ToriDraw_WireGetI64(in) & WORLD_WIRE_KEY_MASK);
-    size = ToriDraw_WireGetI32(in);
+    shared = world_zone_shared(in, &size);
     scope = ToriMem_ScopeEnter(ToriMem_Scene());
     if( kind == WORLD_WIRE_SHARED )
     {
         hnd = ToriDraw_SharedModelStoreAcquire(models, key);
-        if( hnd.kind != TORIDRAWMK_NONE )
-            (void)ToriDraw_WireTake(in, (size_t)size);
-        else
-        {
-            assert(size > 0);
+        if( hnd.kind == TORIDRAWMK_NONE )
             hnd = ToriDraw_SharedModelStorePublish(
-                models, key, ToriDraw_ModelHandleOwned(ToriDraw_WireModelGet(in)));
-        }
+                models, key, ToriDraw_ModelHandleOwned(ToriDraw_WireModelGet(&shared)));
         ToriMem_ScopeLeave(scope);
         return hnd;
     }
     assert(kind == WORLD_WIRE_LENT);
-    if( ToriDraw_SharedFacesStoreHasTemplate(faces, key) || size == 0 )
-        (void)ToriDraw_WireTake(in, (size_t)size);
-    else
-        ToriDraw_WireSharedFacesGet(in, faces, key);
+    if( !ToriDraw_SharedFacesStoreHasTemplate(faces, key) )
+        ToriDraw_WireSharedFacesGet(&shared, faces, key);
     name = (uint64_t)ToriDraw_WireGetI64(in);
     if( name )
     {
-        size = ToriDraw_WireGetI32(in);
-        lit = ToriDraw_WireLitColoursGet(in, (size_t)size, colours, name, world_shared_key(0));
+        shared = world_zone_shared(in, &size);
+        lit = ToriDraw_WireLitColoursGet(&shared, (size_t)size, colours, name, world_shared_key(0));
     }
     ToriMem_ScopeLeave(scope);
     scope = ToriMem_ScopeEnter(zone_mem);

@@ -1464,33 +1464,137 @@ wb_drain_removed(
     world->event_count = 0;
 }
 
-/* Take one centrepiece in 90 out of the world, as LOC_DELs would. */
+/* The centrepieces taken out of a world, as LOC_DELs would. */
+struct WbTaken
+{
+    struct WorldEntityFacet_GridPosition at[256];
+    int count;
+    /* Of them, while their zone was being read. */
+    int between;
+};
+
+static void
+wb_take(
+    struct WorldBuilder* builder,
+    struct WorldEntityFacet_GridPosition at)
+{
+    WorldBuilder_ApplyLocChange(builder, at.x, at.z, at.level, -1, 10, 0);
+}
+
+/* How many centrepieces show what `sc` does, in its zone or in the others. The first of
+ * its zone is where the zone's bytes give the model; `first` is whether that is `sc`. */
+static int
+wb_alike(
+    struct WorldBuilder* builder,
+    struct WorldEntity_Scenery const* sc,
+    bool in_zone,
+    bool* first)
+{
+    struct World_EntityPool* const pool = &builder->world->entities.scenery;
+    int alike = 0;
+
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Scenery const* o = World_EntityPoolGet(pool, i);
+        bool const same_zone = o->grid_position.x / 8 == sc->grid_position.x / 8 &&
+                               o->grid_position.z / 8 == sc->grid_position.z / 8;
+
+        if( o->shape != 10 || o->loc_id != sc->loc_id || o->angle != sc->angle || same_zone != in_zone )
+            continue;
+        if( o == sc )
+            *first = alike == 0;
+        alike++;
+    }
+    return alike;
+}
+
+/* Between a region and its zones: one centrepiece in 90, those that bring a model for one
+ * other in their zone, and those that are alone in theirs and have one like them in
+ * another. */
 static void
 wb_take_away(
     struct WorldBuilder* builder,
-    int* count)
+    struct WbTaken* taken)
 {
-    enum
-    {
-        MAX = 64
-    };
-    struct World_EntityPool* pool = &builder->world->entities.scenery;
-    struct WorldEntityFacet_GridPosition at[MAX];
+    struct World_EntityPool* const pool = &builder->world->entities.scenery;
+    int const from = taken->count;
     int seen = 0;
-    int n = 0;
+    int here = 0;
+    int elsewhere = 0;
 
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL && n < MAX;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Scenery const* const sc = World_EntityPoolGet(pool, i);
+        bool first = false;
+        int in_zone;
+        int take;
+
+        if( sc->shape != 10 || taken->count - from >= 160 )
+            continue;
+        take = seen++ % 90 == 7;
+        in_zone = wb_alike(builder, sc, true, &first);
+        if( !take && first && in_zone == 2 && here < 40 )
+        {
+            take = 1;
+            here++;
+        }
+        else if( !take && in_zone == 1 && elsewhere < 40 && wb_alike(builder, sc, false, &first) == 1 )
+        {
+            take = 1;
+            elsewhere++;
+        }
+        if( take )
+            taken->at[taken->count++] = sc->grid_position;
+    }
+    TEST_ASSERT(here > 0 && elsewhere > 0, "some that go brought another's model");
+    for( int i = from; i < taken->count; i++ )
+        wb_take(builder, taken->at[i]);
+    wb_drain_removed(builder->world, builder->scene);
+}
+
+/* Between two steps of `zone`'s reading: one of its locs that has been read, with one like
+ * it that has not. */
+static void
+wb_take_read(
+    struct WorldBuilder* builder,
+    ToriDraw_ZoneId zone,
+    struct WbTaken* taken)
+{
+    struct World_EntityPool* const pool = &builder->world->entities.scenery;
+    struct WorldEntity_Scenery const* brought = NULL;
+
+    if( taken->between >= 40 )
+        return;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL && !brought;
          i = World_EntityPoolNext(pool, i) )
     {
-        struct WorldEntity_Scenery const* sc = World_EntityPoolGet(pool, i);
+        struct WorldEntity_Scenery const* const sc = World_EntityPoolGet(pool, i);
+        int unread = 0;
+        int read = 0;
 
-        if( sc->shape == 10 && seen++ % 90 == 7 )
-            at[n++] = sc->grid_position;
+        if( sc->shape != 10 || ToriDraw_SceneElementZone(builder->scene, sc->element_id) != zone ||
+            ToriDraw_SceneElementGet(builder->scene, sc->element_id)->model.kind == TORIDRAWMK_NONE )
+            continue;
+        for( int k = World_EntityPoolHead(pool); k != WORLD_ENTITY_NIL; k = World_EntityPoolNext(pool, k) )
+        {
+            struct WorldEntity_Scenery const* const o = World_EntityPoolGet(pool, k);
+
+            if( o->shape != 10 || o->loc_id != sc->loc_id || o->angle != sc->angle )
+                continue;
+            if( ToriDraw_SceneElementGet(builder->scene, o->element_id)->model.kind != TORIDRAWMK_NONE )
+                read++;
+            else if( ToriDraw_SceneElementZone(builder->scene, o->element_id) == zone )
+                unread++;
+        }
+        if( read == 1 && unread > 0 )
+            brought = sc;
     }
-    for( int i = 0; i < n; i++ )
-        WorldBuilder_ApplyLocChange(builder, at[i].x, at[i].z, at[i].level, -1, 10, 0);
+    if( !brought )
+        return;
+    taken->at[taken->count++] = brought->grid_position;
+    taken->between++;
+    wb_take(builder, brought->grid_position);
     wb_drain_removed(builder->world, builder->scene);
-    *count = n;
 }
 
 /* The sequences `from` has, as `to` has to see them to bind the same: a build
@@ -1705,7 +1809,8 @@ wb_zone_over(
     struct WbRegion* self,
     struct WorldBuilder* live,
     int place,
-    ToriDraw_ZoneId instead_of)
+    ToriDraw_ZoneId instead_of,
+    struct WbTaken* taken)
 {
     ToriDraw_ZoneId const zone = self->reader.zones[place];
     struct ToriDraw_WireOut out;
@@ -1720,7 +1825,11 @@ wb_zone_over(
         WorldZoneReader_Begin(&reader, out.base, out.at);
         TEST_ASSERT(reader.head.zone == place, "a zone says which it is");
         for( size_t to = 1024; !WorldZoneReader_Read(&reader, live, &self->reader, to); )
+        {
             to += 1024;
+            if( taken )
+                wb_take_read(live, zone, taken);
+        }
         WorldZoneReader_End(&reader);
         ToriDraw_WireOutFree(&out);
     }
@@ -1757,8 +1866,8 @@ wb_undrawn(
 /*
  * The window after `before` (one of no places: the first), from its bytes to its last
  * zone, in another order at each `seed`; at 0 in the places' order, with nothing taken
- * over from the one before. `taken`: how many locs to take from the world
- * between the region and its zones, none if it is NULL.
+ * over from the one before. `taken`: locs are taken from the world between the region and
+ * its zones, and while those are read; none if it is NULL.
  */
 static void
 wb_region_over(
@@ -1767,7 +1876,7 @@ wb_region_over(
     struct WorldBuilder* live,
     struct CacheProvider* provider,
     uint32_t seed,
-    int* taken)
+    struct WbTaken* taken)
 {
     struct ToriDraw_Scene* const scene = live->scene;
     struct World* const world = live->world;
@@ -1821,7 +1930,8 @@ wb_region_over(
                 live,
                 order[i],
                 before->places > 0 && seed != 0 ? wb_region_zone(before, self, order[i])
-                                                : TORIDRAW_ZONE_ID_NONE);
+                                                : TORIDRAW_ZONE_ID_NONE,
+                taken);
     /* The old window's go, but what the new one has of them. */
     for( int i = 0; i < before->places; i++ )
         if( seed == 0 || wb_region_zone(self, before, i) != before->reader.zones[i] )
@@ -2185,8 +2295,7 @@ test_world_builder_by_zones(void)
     {
         int const x = rep % 2 ? zone_y_x : zone_x;
         int const take = rep >= 4;
-        int taken = 0;
-        int again = 0;
+        struct WbTaken taken = { .count = 0 };
         int elements = 0;
         struct WbWindow const window = { WORLD_BUILD_CENTERZONE, x, zone_z, NULL, 0, NULL };
         struct WbRegion now;
@@ -2209,8 +2318,10 @@ test_world_builder_by_zones(void)
         alone = wb_whole(place, provider, &window, alone);
         if( take )
         {
-            wb_take_away(place, &again);
-            TEST_ASSERT(taken > 0 && again == taken, "locs were taken away");
+            for( int i = 0; i < taken.count; i++ )
+                wb_take(place, taken.at[i]);
+            wb_drain_removed(place_world, place_scene);
+            TEST_ASSERT(taken.between > 0, "locs were taken away while their zones were read");
         }
         {
             struct WbState const got = wb_state_inside(builder, world, scene);
