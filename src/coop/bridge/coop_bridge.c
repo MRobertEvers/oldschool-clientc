@@ -129,25 +129,33 @@ static int const k_ledger_kinds[COOP_KIND_COUNT] = {
 _Static_assert(COOP_KIND_COUNT == 14, "a new kind has a row in k_ledger_kinds");
 
 /* May the next step of `run` be done now? One that can be cut is told how much of
- * it. */
+ * it. `owed`: it may, whatever the clock says. */
 static int
 step_fits(
     struct CoopLoop const* here,
     struct CoopRun* run,
-    struct ToriRS_Slice* slice)
+    struct ToriRS_Slice* slice,
+    int owed)
 {
     struct CoopSealedKind const* const kind = &here->kinds[run->kind];
     int const id = k_ledger_kinds[run->kind];
 
+    if( owed )
+    {
+        run->sealed.work = kind->work_most;
+        return 1;
+    }
     if( kind->work_most == 0u )
-        return !ToriRS_SliceRefusesKind(slice, id, 1);
+        return ToriRS_SliceFits(slice, id, 1);
     run->sealed.work = (uint64_t)1000u * ToriRS_SliceAllows(slice, id, (uint32_t)(kind->work_least / 1000u),
                                              (uint32_t)(kind->work_most / 1000u));
     return run->sealed.work > 0u;
 }
 
 /* Units of whatever is ready here, each asked for: a kind the frame has no
- * room for is passed over, and those behind it go on. 1: something is left. */
+ * room for is passed over, and those behind it go on. Where a clock alone says
+ * how long (no ledger lets a unit through that never fits), the first is not
+ * asked for, so that a turn is never empty. 1: something is left. */
 static int
 step_what_fits(
     struct CoopBridge* bridge,
@@ -155,23 +163,25 @@ step_what_fits(
 {
     struct CoopLoop* const here = &bridge->hub.here;
     uint32_t skip = 0u;
+    int owed = !slice->ledger;
     struct CoopRun* run;
 
     while( (run = CoopLoop_Next(here, 0, skip)) )
     {
-        if( !step_fits(here, run, slice) )
+        if( !step_fits(here, run, slice, owed) )
         {
             skip |= 1u << run->kind;
             continue;
         }
+        owed = 0;
         CoopLoop_Step(here, run);
         turn(bridge);
     }
     return skip != 0u;
 }
 
-static int
-step_run(
+static enum ToriRS_TaskStep
+loop_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -179,14 +189,11 @@ step_run(
 
     PT_BEGIN(&self->pt);
     while( step_what_fits(self->bridge, &io->slice) )
-    {
-        self->task.spent = 1;
-        PT_YIELD(&self->pt);
-    }
+        TASK_YIELD_PUMP(&self->task, &self->pt);
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_step_vtable = { .run = step_run, .free = bridge_task_free };
+static struct ToriRS_TaskVTable k_step_vtable = { .step = loop_step, .free = bridge_task_free };
 
 /* ---- the store's reads ---------------------------------------------------- */
 
@@ -247,8 +254,8 @@ read_ended(
         ToriRS_Trigger_Pass(wake, owner_of_wake(bridge, job_of_wake(wake)));
 }
 
-static int
-read_run(
+static enum ToriRS_TaskStep
+read_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -269,7 +276,7 @@ read_run(
     if( CoopFetch_NeedsKey(self->key) )
     {
         CoopFetch_AskKey(io, self->key);
-        PT_YIELD(&self->pt);
+        PT_TASK_AWAIT_READ();
         status = CoopFetch_TakeKey(io, &self->square);
         if( status != COOP_OK )
         {
@@ -278,23 +285,23 @@ read_run(
         }
     }
     CoopFetch_Ask(io, self->key, &self->square);
-    PT_YIELD(&self->pt);
+    PT_TASK_AWAIT_READ();
     parcel = CoopFetch_Take(
         io, self->key, CoopStore_OnlyHere(&self->bridge->hub.store, self->key), &status);
     if( status == COOP_ABSENT && CoopFetch_MayBring(self->key) )
     {
         CoopFetch_AskStored(io, self->key, &self->group);
-        PT_YIELD(&self->pt);
+        PT_TASK_AWAIT_READ();
         CoopFetch_TakeStored(io);
         CoopFetch_Ask(io, self->key, &self->square);
-        PT_YIELD(&self->pt);
+        PT_TASK_AWAIT_READ();
         parcel = CoopFetch_Take(io, self->key, 0, &status);
     }
     read_ended(self, status, parcel);
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_read_vtable = { .run = read_run, .free = bridge_task_free };
+static struct ToriRS_TaskVTable k_read_vtable = { .step = read_step, .free = bridge_task_free };
 
 int
 CoopBridge_IsRead(struct ToriRS_Task const* task)
@@ -345,8 +352,8 @@ from_library(struct CoopBridge* bridge)
 }
 
 /* One need, carried to the library and its answer back. */
-static int
-need_run(
+static enum ToriRS_TaskStep
+need_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -361,7 +368,7 @@ need_run(
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_need_vtable = { .run = need_run, .free = bridge_task_free };
+static struct ToriRS_TaskVTable k_need_vtable = { .step = need_step, .free = bridge_task_free };
 
 static void
 to_library(struct CoopBridge* bridge)
@@ -380,8 +387,8 @@ to_library(struct CoopBridge* bridge)
 
 /* ---- landings -------------------------------------------------------------- */
 
-static int
-land_run(
+static enum ToriRS_TaskStep
+land_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -398,7 +405,7 @@ land_run(
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_land_vtable = { .run = land_run, .free = bridge_task_free };
+static struct ToriRS_TaskVTable k_land_vtable = { .step = land_step, .free = bridge_task_free };
 
 /* ---- a turn ---------------------------------------------------------------- */
 

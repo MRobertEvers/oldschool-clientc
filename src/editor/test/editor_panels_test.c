@@ -6195,14 +6195,14 @@ test_saved_layout(void)
         remove(path);
         task = CreateTask_EditorLayoutLoad(&load, path);
         io->task = task;
-        while( task_run(task, io) == PT_YIELDED )
+        while( task_step(task, io) != TORIRS_STEP_DONE )
             PlatformX_IO_Process(px, io);
         task_free(task);
         CHECK(load.done && !load.found, "a missing layout file is a first launch (done, not found)");
 
         task = CreateTask_EditorLayoutSave(&saved, path);
         io->task = task;
-        while( task_run(task, io) == PT_YIELDED )
+        while( task_step(task, io) != TORIRS_STEP_DONE )
             PlatformX_IO_Process(px, io);
         task_free(task);
         f = fopen(path, "rb");
@@ -6216,7 +6216,7 @@ test_saved_layout(void)
 
         task = CreateTask_EditorLayoutLoad(&load, path);
         io->task = task;
-        while( task_run(task, io) == PT_YIELDED )
+        while( task_step(task, io) != TORIRS_STEP_DONE )
             PlatformX_IO_Process(px, io);
         task_free(task);
         CHECK(load.done && load.found && layout_files_equal(&load.file, &saved),

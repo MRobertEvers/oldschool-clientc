@@ -7440,7 +7440,7 @@ check-doc-citations:
 .PHONY: check-pt-wait
 check-pt-wait:
 	@python3 $(REPO_ROOT)/tools/pt_wait_audit.py . | tail -1 | grep -q "^total 0$$" \
-		&& echo "check-pt-wait: PASS (no task suspends with PT_WAITING)" \
+		&& echo "check-pt-wait: PASS (every wait of a task says what it is on)" \
 		|| (python3 $(REPO_ROOT)/tools/pt_wait_audit.py . && echo "check-pt-wait: FAIL" && exit 1)
 
 # Every loop over a whole UI tree says what it is: metered (the frame loop's

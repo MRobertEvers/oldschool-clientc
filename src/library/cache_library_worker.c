@@ -231,10 +231,8 @@ pass(
         if( ran && deadline_us && CoopClock_NowUs() >= deadline_us )
             break;
         ran = 1;
-        self->io->slice.grace = 1;
-        if( ToriRS_TaskQueue_RunTask(self->queue, self->io, task) != TORIRS_ASYNCIO_STAT_DONE )
+        if( ToriRS_TaskQueue_RunTurn(self->queue, self->io, task, 1) != TORIRS_STEP_DONE )
             next = task->next;
-        self->io->slice.grace = 0;
     }
     ToriPlatform_WorkerIOExec_Process(self->exec, self->io);
     ToriRS_IOBatch_Reset(self->io);

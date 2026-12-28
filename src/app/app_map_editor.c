@@ -2784,7 +2784,7 @@ app_map_editor_layout_flush(struct App* app)
     io = ToriRS_IOBatch_New();
     task = CreateTask_EditorLayoutSave(&file, app_mapeditor_state(app)->files.layout.path);
     io->task = task;
-    while( task_run(task, io) == PT_YIELDED && guard++ < 8 )
+    while( task_step(task, io) != TORIRS_STEP_DONE && guard++ < 8 )
         Platform_IO_Process(app->frame_runner.px, io);
     task_free(task);
     ToriRS_IOBatch_Free(io);

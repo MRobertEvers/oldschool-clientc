@@ -636,9 +636,9 @@ struct App
      *      end of every App_RunOnce, in which only small work may run
      *      (app_slice_early), and one once the picture is out, up to when the
      *      next frame is due (App_RunSliced). Each pump steps every task
-     *      that can run at least once; a task asks the ledger before each
-     *      unit of its work (PT_TASK_YIELD_BEFORE), and one the frame has no
-     *      room for stops while those behind it go on. A frame with no room
+     *      that can run at least once; a task names each unit of its work
+     *      before it (PT_TASK_YIELD_BEFORE), the pump asks the ledger, and one
+     *      the frame has no room for waits while those behind it go on. A frame with no room
      *      at all still gives a floor, so the queue always makes progress. Neither the script
      *      settle nor the packet pump steps it; a job with a deadline is
      *      finished by its owner (App_WorldJobPoll), the one exception, and
@@ -655,13 +655,13 @@ struct App
      *      handler needs in order to continue it AWAITS: inline, or with
      *      Task_Spawn, which puts a main-queue task's children on the
      *      parallel queue (the main queue's children queue, set in App_Init).
-     *   6. RESULTS BY QUEUE: RENDER is legal on the main queue only; SPENT on
-     *      the background queue only (asyncio.h has the table); there is no
-     *      "blocked" result on any queue -- a task that waits parks. Only the
-     *      background queue is time-sliced: on any other queue a task that
-     *      asks whether the slice is over is told no (ToriRS_Slice::sliced,
-     *      set in one place, TaskRunner_StepUntil), so no task there can
-     *      stop for a slice.
+     *   6. ONE STATUS (enum ToriRS_TaskStep, asyncio.h) on every queue: a
+     *      step could go on, waits, or ended. Waiting for a frame to be shown
+     *      is a wait like another, legal on the main queue only, whose pump
+     *      it ends. A task names a unit of work before it does it; only on
+     *      the background queue, the one that is time-sliced, may the unit
+     *      not fit (ToriRS_Slice::sliced, set in one place,
+     *      TaskRunner_StepUntil), so no task elsewhere stops for a slice.
      *   7. BETWEEN FRAMES a native loop waits by what is queued
      *      (ToriRS_Pacer_LoopWait, pacer.h): it never sleeps through work
      *      that can run now (a parked task a fire made ready included), and

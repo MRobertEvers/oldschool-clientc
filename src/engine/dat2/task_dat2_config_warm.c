@@ -60,8 +60,8 @@ take_archive(struct ToriRS_IOBatch* io)
     return archive;
 }
 
-static int
-Task_Dat2ConfigWarm_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ConfigWarm_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -78,7 +78,7 @@ Task_Dat2ConfigWarm_Run(
             ToriRS_IO_QueueCache(io, 0, 0, self->table, self->group, TORIRS_IO_CACHE_DAT2);
             /* Behind the loading bar: the worker thread's latency is fine. */
             ToriRS_IO_TaskSlot(io, 0)->u.cache.off_thread_ok = 1;
-            PT_YIELD(&self->pt);
+            PT_TASK_AWAIT_READ();
             {
                 struct RSCache_Dat2DiskArchive* archive = take_archive(io);
 
@@ -106,7 +106,7 @@ Task_Dat2ConfigWarm_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ConfigWarm_VTable = {
-    .run = Task_Dat2ConfigWarm_Run,
+    .step = Task_Dat2ConfigWarm_Step,
     .free = Task_Dat2ConfigWarm_Free,
 };
 

@@ -204,7 +204,7 @@ pump(struct Fixture* fx)
         while( t )
         {
             struct ToriRS_Task* next = t->next;
-            int stat;
+            enum ToriRS_TaskStep step;
 
             /* A parked task is not run: only what it parked on readies it. */
             if( t->parked )
@@ -212,8 +212,8 @@ pump(struct Fixture* fx)
                 t = next;
                 continue;
             }
-            stat = ToriRS_TaskQueue_RunTask(queue, fx->io, t);
-            moved |= stat == TORIRS_ASYNCIO_STAT_DONE;
+            step = ToriRS_TaskQueue_RunTask(queue, fx->io, t);
+            moved |= step == TORIRS_STEP_DONE;
             t = next;
         }
         if( !moved )

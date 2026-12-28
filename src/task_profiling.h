@@ -32,7 +32,7 @@
  * 8.3 ms bank-open frame on the NUC (Chrome sampler, 2026-11-25), 3% of it.
  *
  * NOT HERE. A clock read a decision rests on: a pass's deadline
- * (TaskRunner_StepUntil), the slice's "is it over?" (ToriRS_SliceSpent). Those run in every build.
+ * (TaskRunner_StepUntil), the slice's "is it over?" (ToriRS_SliceOver). Those run in every build.
  *
  * THE SWITCH. `TASK_PROFILING` (make: `TASK_PROFILING=1`, which adds
  * -DTASK_PROFILING=1 to every unit, its own object-directory suffix
@@ -96,8 +96,8 @@ struct TaskRunnerProf
     char compute_named[16][32];
     int compute_named_count;
     /** The background queue's unit limit: the most processor time a task
-     *  may spend between two asks of "is the slice over?"
-     *  (TASK_YIELD_IF_SPENT), which is the most a sliced pass can overrun
+     *  may spend between two units it names
+     *  (TASK_YIELD_BEFORE), which is the most a sliced pass can overrun
      *  its deadline by. A unit over it is named once per name, and aborts
      *  under TORIRS_QUEUE_CONTRACT_STRICT, as the parallel compute check
      *  does. Read on `cost_now_us` (TaskProf_SetCostClock: a runner

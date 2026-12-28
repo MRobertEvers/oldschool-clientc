@@ -221,7 +221,7 @@ ToriRSServer_CoreStep(
         co->readable = 0;
         co->writable = 0;
         co->closed = 0;
-        if( result == PT_ENDED || result == PT_EXITED )
+        if( result == PT_ENDED )
             co->finished = 1;
     }
 }

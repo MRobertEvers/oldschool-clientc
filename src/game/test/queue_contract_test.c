@@ -238,7 +238,7 @@ Asker_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     struct Asker* self = (struct Asker*)base;
     (void)io;
     PT_BEGIN(&self->pt);
-    PT_TASK_YIELD_TO_RENDER(TORIRS_RENDER_BOOT_BAR, 37, "asking");
+    PT_TASK_AWAIT_FRAME(TORIRS_RENDER_BOOT_BAR, 37, "asking");
     PT_END(&self->pt);
 }
 
@@ -395,10 +395,12 @@ test_render_ends_the_main_queues_pass(void)
     ToriRS_TaskQueue_Add(runner.queue, new_asker());
     ToriRS_TaskQueue_Add(runner.queue, new_yielder(0, &ended));
     CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_RENDER);
-    CHECK(runner.render.percent == 37);
-    CHECK(strcmp(runner.render.caption, "asking") == 0);
-    /* The frame is shown before anything behind the asker runs. */
+    CHECK(TaskRunner_FrameAsked(&runner)->percent == 37);
+    CHECK(strcmp(TaskRunner_FrameAsked(&runner)->caption, "asking") == 0);
+    /* The frame is shown before the asker, or anything behind it, runs. */
+    CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_WAITING);
     CHECK(ended == 0);
+    TaskRunner_RenderShown(&runner);
     /* One task a pass: the asker ends, then the one behind it. */
     CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_PROGRESSED);
     CHECK(ended == 0);
@@ -424,8 +426,8 @@ test_render_is_owed_until_a_frame_is_shown(void)
     CHECK(!TaskRunner_RenderOwed(&runner));
     CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_RENDER);
     CHECK(TaskRunner_RenderOwed(&runner));
-    /* Passes that ask for nothing do not pay it; only the frame does. */
-    CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_PROGRESSED);
+    /* A pass does not pay it; only the frame does. */
+    CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_WAITING);
     CHECK(TaskRunner_RenderOwed(&runner));
     TaskRunner_RenderShown(&runner);
     CHECK(!TaskRunner_RenderOwed(&runner));
@@ -500,8 +502,7 @@ HandSpent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     struct HandSpent* self = (struct HandSpent*)base;
     (void)io;
     PT_BEGIN(&self->pt);
-    self->task.spent = 1;
-    PT_YIELD(&self->pt);
+    TASK_YIELD_PUMP(&self->task, &self->pt);
     PT_END(&self->pt);
 }
 
@@ -555,9 +556,9 @@ test_only_the_background_queue_is_sliced(void)
     slice.now_ud = &clock;
     clock.now_us = 10000;
     slice.deadline_us = 1;
-    CHECK(ToriRS_SliceSpent(&slice) == 0);
+    CHECK(ToriRS_SliceOver(&slice) == 0);
     slice.sliced = 1;
-    CHECK(ToriRS_SliceSpent(&slice) == 1);
+    CHECK(ToriRS_SliceOver(&slice) == 1);
 
     /* The main queue: the head (a gather asking between its stages) runs all six
      * units and ends in one step; it never returns SPENT. */
@@ -1062,7 +1063,7 @@ Burner_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     (void)io;
     g_burn_wall.now_us += self->wall_us;
     g_burn_cost_us += self->cost_us;
-    return TORIRS_ASYNCIO_STAT_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 static struct ToriRS_TaskVTable k_burner_vtable = { .run = Burner_Run, .free = task_free_libc };
@@ -1160,7 +1161,7 @@ test_the_order_is_written(void)
     rewind(order.file);
     (void)fread(text, 1, sizeof(text) - 1, order.file);
     CHECK(
-        strcmp(text, "7\tparallel\tyield\tLoad:x\n8\tmain\tyield\tPacket\n8\twants\tdone\tOrderContinuation\n") == 0);
+        strcmp(text, "7\tparallel\tdone\tLoad:x\n8\tmain\tdone\tPacket\n8\twants\tdone\tOrderContinuation\n") == 0);
     fclose(order.file);
     RS_Pending_Unlist(wants, &row);
     RS_Pending_Free(wants);
@@ -1480,7 +1481,9 @@ add_asked(struct TaskRunner* runner, struct FakeClock* clock, int kind, uint64_t
 }
 
 /* A pump that is the frame ledger's: a task whose unit does not fit stops
- * before it and those behind it go on, over as many frames as they need. */
+ * before it and those behind it go on, over as many frames as they need. The
+ * unit is asked for again in every frame: it runs when the ledger lets it
+ * through, not because it was refused once. */
 static void
 test_a_pump_that_is_the_ledgers(void)
 {
@@ -1492,6 +1495,7 @@ test_a_pump_that_is_the_ledgers(void)
     int small = 0;
     int many = 0;
     int frames = 0;
+    int large_frame = -1;
     uint64_t longest = 0;
 
     printf("TEST: a pump that is the frame ledger's\n");
@@ -1514,6 +1518,8 @@ test_a_pump_that_is_the_ledgers(void)
             CHECK(large == 0);
             CHECK(small == 5);
         }
+        if( large == 1 && large_frame < 0 )
+            large_frame = frames;
         if( large == 0 && clock.now_us - start > longest )
             longest = clock.now_us - start;
         if( clock.now_us < start + 16667 )
@@ -1521,6 +1527,7 @@ test_a_pump_that_is_the_ledgers(void)
         frames++;
     }
     CHECK(large == 1); /* let through, when it had waited long enough */
+    CHECK(large_frame >= LEDGER_STARVE_FRAMES);
     CHECK(many == 100);
     CHECK(longest <= 16667);
     CHECK(frames >= 7 && frames < 40);

@@ -134,14 +134,12 @@ struct Long
     uint64_t chunk_us;
     int chunks;
     int done;
-    int resumes;
 };
 
 static int
 Long_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Long* self = (struct Long*)base;
-    self->resumes++;
     PT_BEGIN(&self->pt);
     for( self->done = 0; self->done < self->chunks; )
     {
@@ -296,11 +294,11 @@ test_every_task_gets_a_turn_whatever_the_slice(void)
     TEST_CHECK(stat == TASK_RUNNER_SPENT);
     for( int i = 0; i < 6; i++ )
     {
-        /* Stepped once each, in one pump, and each did real work: its first
-         * ask is answered "not over" (the grace), so a turn is never empty. */
-        TEST_CHECK(longs[i]->resumes == 1);
+        /* Stepped once each, in one pump, and each did real work: the
+         * first unit it asks for is owed to it, so a turn is never empty. */
         TEST_CHECK(longs[i]->done == 2);
     }
+    TEST_CHECK(runner.tasks_run == 6);
     /* The overrun is one step per task, and that is the price of the rule. */
     TEST_CHECK(clock.now_us == 12000);
     printf("ok - a 0.5 ms slice still steps all 6 one-chunk-per-ms tasks once (12 ms: one step each)\n");
@@ -325,13 +323,12 @@ test_every_task_gets_a_turn_whatever_the_slice(void)
     }
     {
         uint64_t const t0 = clock.now_us;
+        long const turns = runner.tasks_run;
         TEST_CHECK(TaskRunner_RunUntil(&runner, t0 + 10000) == TASK_RUNNER_SPENT);
         TEST_CHECK(longs[0]->done == 10);
         for( int i = 1; i < 3; i++ )
-        {
-            TEST_CHECK(longs[i]->resumes == 1);
             TEST_CHECK(longs[i]->done == 2);
-        }
+        TEST_CHECK(runner.tasks_run == turns + 3);
     }
     while( runner.queue->head )
         TaskRunner_RunUntil(&runner, clock.now_us + 10000);
@@ -363,20 +360,19 @@ test_yield_if_spent_is_not_rerun_within_the_slice(void)
     TEST_CHECK(stat == TASK_RUNNER_SPENT);
     /* Chunks at 1, 2, 3 ms; the third saw the slice over and stopped. */
     TEST_CHECK(task->done == 3);
-    /* Resumed exactly once: RunUntil did not step again within the slice. */
-    TEST_CHECK(task->resumes == 1);
     TEST_CHECK(behind == 1);
+    /* One turn each: RunUntil gave the long one no other within the slice. */
+    TEST_CHECK(runner.tasks_run == 2);
     /* And it says why it stopped -- a SPENT stop is progress for the
      * caller's accounting, not a block or a wait. */
     TEST_CHECK(runner.progressed == 1);
 
-    /* Next slice: it resumes after chunk 3, not from the start. Its turn's
-     * first ask is the grace, so this turn does chunks 4 and 5 (and 6 is
-     * where the clock stops it). */
+    /* Next slice: it goes on after chunk 3, not from the start. Chunk 4 is owed
+     * to its turn, chunk 5 fits, and 6 is where the clock stops it. */
     stat = TaskRunner_RunUntil(&runner, clock.now_us + 1500);
     TEST_CHECK(stat == TASK_RUNNER_SPENT);
     TEST_CHECK(task->done == 5);
-    TEST_CHECK(task->resumes == 2);
+    TEST_CHECK(runner.tasks_run == 3);
     slices = 2;
     while( (stat = TaskRunner_RunUntil(&runner, clock.now_us + 2500)) != TASK_RUNNER_IDLE )
     {

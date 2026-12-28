@@ -226,10 +226,7 @@ Waiting_Run(
     (void)io;
     PT_BEGIN(&self->pt);
     while( ++self->ran < self->turns )
-    {
-        self->task.spent = 1;
-        PT_YIELD(&self->pt);
-    }
+        TASK_YIELD_PUMP(&self->task, &self->pt);
     PT_END(&self->pt);
 }
 

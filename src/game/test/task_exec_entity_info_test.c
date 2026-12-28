@@ -108,14 +108,11 @@ static void
 run_task_to_done(struct ToriRS_Task* task)
 {
     struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
-    int st;
+    enum ToriRS_TaskStep step;
     io->task = task;
     do
-        st = task_run(task, io);
-    while( st == PT_WAITING || st == PT_YIELDED );
-    /* Protothread completion is PT_ENDED (or PT_EXITED); the queue maps those
-     * to TORIRS_ASYNCIO_STAT_DONE — call task_run directly here. */
-    TEST_ASSERT(st == PT_ENDED || st == PT_EXITED, "entity-info task completes");
+        step = task_step(task, io);
+    while( step != TORIRS_STEP_DONE );
     task_free(task);
     ToriRS_IOBatch_Free(io);
 }
@@ -1039,7 +1036,7 @@ test_npc_info_from_an_ended_session_applies_nothing(void)
     RsprotInfoOp ops[3];
     struct ToriRS_Task* task;
     struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
-    int st;
+    enum ToriRS_TaskStep st;
     int spawns;
 
     fixture_init(&fx);
@@ -1051,8 +1048,8 @@ test_npc_info_from_an_ended_session_applies_nothing(void)
     ops[2].kind = RSPROT_OP_DELTA_XZ;
     task = CreateTask_ExecNpcInfoOps(&fx.app, ops, 3);
     io->task = task;
-    st = task_run(task, io);
-    TEST_ASSERT(st == PT_YIELDED && task->park_req.on == TORIRS_PARK_COUNT, "it waits on the config");
+    st = task_step(task, io);
+    TEST_ASSERT(st == TORIRS_STEP_WAIT && task->park_req.on == TORIRS_PARK_COUNT, "it waits on the config");
     TEST_ASSERT(npc_in_slot(&fx.app, 9) == NULL, "nothing applied yet");
     spawns = drive_count(&fx.app, RS_EVENT_NPC_SPAWN, NULL, NULL);
 
@@ -1064,9 +1061,9 @@ test_npc_info_from_an_ended_session_applies_nothing(void)
     g_config_resident = 1;
     Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_CONFIG, 903, ASSET_CONFIG_NPC), true);
     do
-        st = task_run(task, io);
-    while( st == PT_YIELDED && task->park_req.on == TORIRS_PARK_NONE );
-    TEST_ASSERT(st == PT_ENDED || st == PT_EXITED, "it ends");
+        st = task_step(task, io);
+    while( st != TORIRS_STEP_DONE && task->park_req.on == TORIRS_PARK_NONE );
+    TEST_ASSERT(st == TORIRS_STEP_DONE, "it ends");
     TEST_ASSERT(npc_in_slot(&fx.app, 9) == NULL, "the ended session's npc is not spawned");
     TEST_ASSERT(fx.app.esync.active_npc_count == 0, "nor listed for the next session");
     TEST_ASSERT(

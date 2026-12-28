@@ -33,7 +33,7 @@ struct ToriRSServerCo;
 struct ToriRSServerPoll;
 struct ToriRSServerPollEvent;
 
-/** One resume. Returns a PT_* value: PT_ENDED / PT_EXITED mean finished. */
+/** One resume. Returns a PT_* value: PT_ENDED means finished. */
 typedef int (*ToriRSServerCoStep)(
     struct ToriRSServerCore* core,
     struct ToriRSServerCo* co);

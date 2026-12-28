@@ -108,16 +108,16 @@ main(void)
     ToriRS_TaskQueue_Add(queue, new_write(2));
 
     /* First run: WriteTask 1 completes, YieldTask runs and yields (head-only
-     * execution returns YIELD without touching the trailing write). */
-    int stat = ToriRS_TaskQueue_Run(queue, io);
-    assert(stat == TORIRS_ASYNCIO_STAT_YIELD);
+     * execution returns MORE without touching the trailing write). */
+    enum ToriRS_TaskStep stat = ToriRS_TaskQueue_Run(queue, io);
+    assert(stat == TORIRS_STEP_MORE);
     assert(g_log_count == 1 && g_log[0] == 1);
     /* The trailing VARP(2) must NOT have run while the yield is pending. */
     printf("ok - head-only: trailing task blocked behind the yield\n");
 
     /* Second run: YieldTask resumes and completes, THEN VARP(2). */
     stat = ToriRS_TaskQueue_Run(queue, io);
-    assert(stat == TORIRS_ASYNCIO_STAT_DONE);
+    assert(stat == TORIRS_STEP_DONE);
     assert(g_log_count == 3);
     assert(g_log[0] == 1 && g_log[1] == 99 && g_log[2] == 2);
     printf("ok - serial FIFO order preserved across the IO yield\n");

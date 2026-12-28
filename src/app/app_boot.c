@@ -331,7 +331,7 @@ App_BootWait(struct App* app)
      * task (on the main queue), every load it queued on the parallel queue
      * (world, anims, textures) and the work it detached settle. IO still runs exclusively inside the
      * platform pump; the interactive loop never calls this — it renders the
-     * loading state instead, and a render request here is a plain yield. */
+     * loading state instead, and a frame asked for here counts as shown. */
     long guard = 1000000;
 
     assert(app);
@@ -343,6 +343,7 @@ App_BootWait(struct App* app)
         BootPumpStats_NoteBootSteps(&app->pump_stats, 2);
         parallel_stat = TaskRunner_Step(&app->frame_runner);
         main_stat = App_MainStep(app);
+        TaskRunner_RenderShown(&app->packet_runner);
         /* The deferred queue: a local world load gathers there and is built
          * where the frame would build it (app_world_local_load_poll), and the
          * boot's detached work (continuations, saves) runs there. With no
@@ -408,11 +409,14 @@ app_boot_bar_font_scene_id(struct App* app)
 int
 App_BootBarPercent(struct App const* app)
 {
+    struct ToriRS_FrameAsk const* asked;
+
     assert(app);
+    asked = TaskRunner_FrameAsked(&app->packet_runner);
     /* A request that states no position (-1) leaves the bar where the boot
      * state has it, as app_render.c draws it. */
-    if( app->packet_runner.render.intent == TORIRS_RENDER_BOOT_BAR && app->packet_runner.render.percent >= 0 )
-        return app->packet_runner.render.percent;
+    if( asked->intent == TORIRS_RENDER_BOOT_BAR && asked->percent >= 0 )
+        return asked->percent;
     return RS_BootState_Progress(&app->boot);
 }
 
@@ -421,6 +425,7 @@ App_BootBarCaption(
     struct App* app,
     int* out_font_scene_id)
 {
+    struct ToriRS_FrameAsk const* asked;
     char const* caption = NULL;
     int font_scene_id;
 
@@ -435,9 +440,9 @@ App_BootBarCaption(
      * knows which stage it is at says so, and this obeys. A task which never
      * asks gets the standing sentence rather than silence.
      */
-    if( app->packet_runner.render.intent == TORIRS_RENDER_BOOT_BAR && app->packet_runner.render.caption &&
-        app->packet_runner.render.caption[0] )
-        caption = app->packet_runner.render.caption;
+    asked = TaskRunner_FrameAsked(&app->packet_runner);
+    if( asked->intent == TORIRS_RENDER_BOOT_BAR && asked->caption[0] )
+        caption = asked->caption;
     else
         caption = RS_LoginReplies_String(
             &app->login_replies, RS_ClientPhase_Screen(&app->phase) == APP_SCREEN_GAME ? "entering_world" : "loading");
@@ -739,7 +744,7 @@ Task_AppBoot_Run(
          * thread builds the store; the frame is what sends them there. (Awaited
          * below, at "Loading config".) */
         if( app_login_warm_wanted(app) && !App_FrameLocked(app) && app_login_warm_ask(self) > 0 )
-            PT_TASK_YIELD_TO_RENDER(
+            PT_TASK_AWAIT_FRAME(
                 TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
         ToriRS_BootTelemetry_Mark("cfgstore:build");
         self->cfgstore_staged =
@@ -750,7 +755,7 @@ Task_AppBoot_Run(
             if( !App_FrameLocked(app) &&
                 TaskRunner_Now(&app->background_runner) - self->cfgstore_slice_t0 >= APP_BOOT_CFGSTORE_SLICE_US )
             {
-                PT_TASK_YIELD_TO_RENDER(
+                PT_TASK_AWAIT_FRAME(
                     TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
                 self->cfgstore_slice_t0 = TaskRunner_Now(&app->background_runner);
             }
@@ -782,7 +787,7 @@ Task_AppBoot_Run(
     /* Let the frame loop draw the bar where it now stands before the
      * next stretch of work begins. Without this the whole boot settles
      * inside one frame and the bar only ever appears at 100. */
-    PT_TASK_YIELD_TO_RENDER(
+    PT_TASK_AWAIT_FRAME(
         TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
 
     /*
@@ -1175,7 +1180,7 @@ Task_AppBoot_Run(
     /* Let the frame loop draw the bar where it now stands before the
      * next stretch of work begins. Without this the whole boot settles
      * inside one frame and the bar only ever appears at 100. */
-    PT_TASK_YIELD_TO_RENDER(
+    PT_TASK_AWAIT_FRAME(
         TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
 
     /* One root-build path. A manifest that names no RevConfig at all still comes
@@ -1236,7 +1241,7 @@ Task_AppBoot_Run(
     /* Let the frame loop draw the bar where it now stands before the
      * next stretch of work begins. Without this the whole boot settles
      * inside one frame and the bar only ever appears at 100. */
-    PT_TASK_YIELD_TO_RENDER(
+    PT_TASK_AWAIT_FRAME(
         TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
 
     /* Shared b12 fallback before configured overlay models are bound. Normally
@@ -1264,7 +1269,7 @@ Task_AppBoot_Run(
     /* Let the frame loop draw the bar where it now stands before the
      * next stretch of work begins. Without this the whole boot settles
      * inside one frame and the bar only ever appears at 100. */
-    PT_TASK_YIELD_TO_RENDER(
+    PT_TASK_AWAIT_FRAME(
         TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
 
     if( torirs_env_anim_debug() )
@@ -1367,7 +1372,7 @@ Task_AppBoot_Run(
                 continue;
             PT_TASK_JOIN(warm_join);
             self->warm_split++;
-            PT_TASK_YIELD_TO_RENDER(
+            PT_TASK_AWAIT_FRAME(
                 TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
         }
         {
@@ -1396,7 +1401,7 @@ Task_AppBoot_Run(
     /* Let the frame loop draw the bar where it now stands before the
      * next stretch of work begins. Without this the whole boot settles
      * inside one frame and the bar only ever appears at 100. */
-    PT_TASK_YIELD_TO_RENDER(
+    PT_TASK_AWAIT_FRAME(
         TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
 
     app_chat_build_view(app);

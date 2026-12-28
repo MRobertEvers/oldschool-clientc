@@ -371,9 +371,10 @@ Task_Dat1Preload_Run(
             task->done = 0;
             compose_caption(task);
             if( task->step->render )
-                TASK_YIELD_TO_RENDER(
+                TASK_AWAIT_FRAME(
                     &task->task,
                     &task->pt,
+                    io,
                     TORIRS_RENDER_BOOT_BAR,
                     task->step->percent,
                     task->caption);
@@ -468,9 +469,10 @@ Task_Dat1Preload_Run(
          * to name what is being waited on rather than what just arrived. */
         compose_caption(task);
         if( task->step->render )
-            TASK_YIELD_TO_RENDER(
+            TASK_AWAIT_FRAME(
                 &task->task,
                 &task->pt,
+                io,
                 TORIRS_RENDER_BOOT_BAR,
                 task->step->percent,
                 task->caption);
@@ -525,9 +527,10 @@ Task_Dat1Preload_Run(
             {
                 task->shown_percent = task->done * 100 / task->total;
                 compose_caption(task);
-                TASK_YIELD_TO_RENDER(
+                TASK_AWAIT_FRAME(
                     &task->task,
                     &task->pt,
+                    io,
                     TORIRS_RENDER_BOOT_BAR,
                     task->step->percent,
                     task->caption);

@@ -113,6 +113,7 @@ enum ToriRS_ParkOn
  *   WORKER   a part of a sealed task (COOP_AWAIT_PART,
  *            coop/bridge/coop_bridge.h). The trigger's owner is the outside
  *            party ("sealed task").
+ *   FRAME    a frame it asked for (TASK_AWAIT_FRAME): the main queue's alone.
  */
 enum ToriRS_TaskWait
 {
@@ -122,6 +123,7 @@ enum ToriRS_TaskWait
     TORIRS_TASK_WAIT_CYCLE,
     TORIRS_TASK_WAIT_TRIGGER,
     TORIRS_TASK_WAIT_WORKER,
+    TORIRS_TASK_WAIT_FRAME,
 };
 
 char const*
@@ -357,7 +359,7 @@ ToriRS_CountParked(struct ToriRS_TriggerState const* state);
 /* ---- parking (the queue's half; the macros are in asyncio.h) ------------- */
 
 /* One wait: what a task asks to be parked on (ToriRS_Task::park_req, for the
- * yield that just happened) and, once parked, what it is parked on
+ * step that just ended) and, once parked, what it is parked on
  * (ToriRS_Task::park). */
 struct ToriRS_ParkRequest
 {

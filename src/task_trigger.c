@@ -31,6 +31,8 @@ ToriRS_TaskWaitName(int wait)
         return "trigger";
     if( wait == TORIRS_TASK_WAIT_WORKER )
         return "worker";
+    if( wait == TORIRS_TASK_WAIT_FRAME )
+        return "frame";
     return "none";
 }
 

@@ -41,33 +41,29 @@
 /* The active list's opening size; it grows on demand. */
 #define TORIRS_IO_MAX_ITEMS 32
 
-#define TORIRS_ASYNCIO_STAT_ERROR -1
-#define TORIRS_ASYNCIO_STAT_YIELD 0
-#define TORIRS_ASYNCIO_STAT_DONE 1
 /*
- * Which queue may return which result is the frame contract's (app.h, beside
- * the three runners; task_runner.h enforces it by the runner's role):
+ * WHAT A STEP COMES TO (struct ToriRS_TaskVTable, `step`): one of three, on
+ * every queue.
  *
- *   YIELD, DONE   any queue. A task that parked (on a trigger, a count or
- *                 a cycle: task_trigger.h) yielded; it is not stepped again
- *                 until what it parked on wakes it.
- *   RENDER        the MAIN queue only: it is pumped until a task asks for a
- *                 frame, its head waits, or it is empty. Anywhere else the
- *                 runner reports a contract violation naming the task.
- *   SPENT         the BACKGROUND queue only (it is the one given a slice).
+ *   MORE   it could go on. If `ToriRS_Task::unit` names its next unit of work,
+ *          whoever steps the task asks whether that fits before it does
+ *          (TASK_YIELD_BEFORE); if it names none, the task gives way of its
+ *          own accord and is stepped again in the next pass.
+ *   WAIT   it waits: for its read (`ToriRS_Task::io`), or for what it asked to
+ *          be parked on (`park_req`; task_trigger.h). It is not stepped again
+ *          before that has come. A frame to be shown first is one of the
+ *          things to wait for (TASK_AWAIT_FRAME).
+ *   DONE   it ended, by PT_END or by PT_EXIT.
+ *
+ * The values are the protothread macros' own, so that a body between PT_BEGIN
+ * and PT_END is a step.
  */
-/* The task asked for a frame to be drawn before it is resumed, and said what
- * should be on it. Distinct from YIELD because a yield is not a frame
- * boundary -- the runner settles as many of those as it likes -- and distinct
- * from a park because this task is not waiting on anything. It is the only
- * way a long load can show its own progress, and it is the MAIN queue's
- * alone: the boot (app_boot.c) runs there for exactly this reason. */
-#define TORIRS_ASYNCIO_STAT_RENDER 3
-/* The task stopped because its queue's slice is over (TASK_YIELD_IF_SPENT).
- * Not waiting on anything: it is ready the moment the queue is given time
- * again, which must not be within this slice. The BACKGROUND queue's alone:
- * no other queue's passes carry a slice. */
-#define TORIRS_ASYNCIO_STAT_SPENT 4
+enum ToriRS_TaskStep
+{
+    TORIRS_STEP_WAIT = PT_WAITING,
+    TORIRS_STEP_MORE = PT_YIELDED,
+    TORIRS_STEP_DONE = PT_ENDED,
+};
 #define TORIRS_IO_CACHE_DAT2 0
 #define TORIRS_IO_CACHE_DAT1 1
 /*
@@ -408,16 +404,18 @@ ToriRS_IO_ClearItem(struct ToriRS_IOItem* item)
 }
 
 /*
- * What a task wants on screen while it works.
+ * A FRAME ASKED FOR, and what is to be on it (TASK_AWAIT_FRAME).
  *
  * The render step cannot guess: during boot there is no tree to draw, and
  * once there is one, drawing it is wrong until the assets behind it have
  * landed. So the task that knows what stage it is at says what to draw and
  * what to say, and the frame loop obeys rather than deciding.
  *
- * `caption` is borrowed. It has to outlive the frame it is drawn on, which
- * in practice means a string table's storage or a literal -- never a task
- * local, which is gone the moment the protothread suspends.
+ * One per batch, so one per runner. The task waits on `shown`, primed while a
+ * frame is owed and fired once one was shown (TaskRunner_RenderShown). What
+ * was asked for stays until the next request replaces it: the boot bar is drawn
+ * from it in every frame, long after the task that asked has gone on or ended,
+ * which is why the words are a copy.
  */
 enum ToriRS_RenderIntent
 {
@@ -429,12 +427,23 @@ enum ToriRS_RenderIntent
     TORIRS_RENDER_TITLE
 };
 
-struct ToriRS_RenderRequest
+struct ToriRS_FrameAsk
 {
     int intent;
     /** 0..100, or -1 for a screen that carries no bar. */
     int percent;
-    char const* caption;
+    char caption[128];
+    struct ToriRS_Trigger shown;
+    /* Who fires it: the frame loop, which no task is. */
+    struct ToriRS_TriggerOwner owner;
+};
+
+/* A unit of work: what it is and how large (ledger/ledger_kinds.h). */
+struct ToriRS_Unit
+{
+    int kind;
+    /* 0: no unit. */
+    uint32_t amount;
 };
 
 struct ToriRS_TaskVTable;
@@ -452,9 +461,8 @@ struct ToriRS_Task
 
     /* The wait the yield that just happened asked for (task_trigger.h): set
      * by the park macros below, cleared on every resume, and carried up from
-     * an awaited child (TASK_AWAITEX), exactly like `wants_render` and for
-     * the same reason -- the runner never sees a child, so the task the
-     * runner sees is the one parked. The queue makes the wait
+     * an awaited child (TASK_AWAITEX): the runner never sees a child, so the
+     * task the runner sees is the one parked. The queue makes the wait
      * (ToriRS_TaskQueue_RunTask -> ToriRS_TaskPark). */
     struct ToriRS_ParkRequest park_req;
     /* Parked: on `park`, linked through park_prev / park_next into the list
@@ -478,18 +486,11 @@ struct ToriRS_Task
      * trigger still primed forgot to fire it. */
     int completed;
 
-    /* Set by PT_TASK_YIELD_TO_RENDER for the duration of one yield: this
-     * task wants a frame published before it is resumed, and `render` says
-     * what should be on it. Cleared on every resume, exactly like
-     * `park_req` -- a request describes one yield, never a standing mode. */
-    int wants_render;
-    struct ToriRS_RenderRequest render;
-
-    /* Set by TASK_YIELD_IF_SPENT for the duration of one yield: this task
-     * stopped because its queue's slice is over, not because it waits on
-     * anything. Cleared on every resume and carried up from an awaited child,
-     * exactly like `park_req`. */
-    int spent;
+    /* What it goes on with, for a step that answered MORE before a unit of work
+     * (TASK_YIELD_BEFORE): asked for by whoever steps the task, in this pass or
+     * in a later one, before the step that does it. Cleared on every step and
+     * carried up from an awaited child, exactly like `park_req`. */
+    struct ToriRS_Unit unit;
 
     /*
      * The one read this task may have out.
@@ -556,10 +557,8 @@ struct ToriRS_Task
      * already had one -- and checked when the pump returns
      * (TaskRunner_PumpEnd). 0: never run. */
     uint32_t turn;
-    /* The pump in which it stopped for its slice (returned SPENT). It is not
-     * run again in that pump; the other tasks are, while the slice lasts
-     * (TaskRunner_Step: a task that stops OF ITS OWN ACCORD -- the world
-     * stage's "wait a frame" -- does not end the round for the rest). */
+    /* The pump in which its next unit was refused. It is not run again in that
+     * pump; the other tasks are, while the slice lasts. */
     uint32_t spent_pump;
     /* A detached SAVE (App_TaskDetachSave): its owner finishes it at exit
      * (App_TaskDetachedFinish) rather than dropping it with the queue. */
@@ -587,8 +586,8 @@ struct ToriRS_Task
  *
  * Most queues have no such limit: they are drained to a fixed point, and a
  * task on them never sees one (`deadline_us` 0). A queue that nothing in the
- * frame waits on is instead given time -- a slice -- and a long task on it
- * asks this whether the slice is over (TASK_YIELD_IF_SPENT).
+ * frame waits on is instead given time -- a slice -- and a long task on it says
+ * what it would do next (TASK_YIELD_BEFORE), which is done if it fits here.
  *
  * The clock is the queue's, not the platform's, so a test can drive it.
  * Times are microseconds on that clock.
@@ -602,34 +601,22 @@ struct ToriRS_Slice
     /** The deadline has been seen to pass; sticky for the rest of the pass. */
     int spent;
     /**
-     * The task now running is having its guaranteed turn of this pump (the
-     * pump guarantee: every task gets a turn whatever the clock says), so
-     * the first time it asks, the answer is "not over" and it does one unit
-     * of work. Set by the runner around that one run; the first ask clears
-     * it. Without it a task whose loop asks before its first unit would be
-     * "stepped" every pump and never move once the slice was short.
-     */
-    int grace;
-    /**
      * This pass's queue is the one that is time-sliced: the background
      * queue (or a runner with no role, a test's). Set by the runner for the
      * pass it gives a deadline (TaskRunner_StepUntil), and by nothing else.
      *
      * Only the background queue is given a slice (the frame contract, app.h).
-     * On any other the answer a task gets to "is the slice over?" is always
-     * no: a blocking REBUILD's inline gather, which asks, runs on.
+     * On any other every unit fits: a blocking REBUILD's inline gather, which
+     * says what comes next, runs on.
      */
     int sliced;
     /**
      * While set, the slice is the frame ledger's (ledger/ledger.h): "may the
-     * next unit start" is asked of it, unit by unit, with what the unit is
-     * (ToriRS_SliceRefuses), and neither the deadline above nor `grace`
-     * decides. The owner's, for a pass (TaskRunner::ledger).
+     * next unit start" is asked of it, unit by unit, with what the unit is,
+     * and the deadline above does not decide. The owner's, for a pass
+     * (TaskRunner::ledger).
      */
     struct Ledger* ledger;
-    /** The ledger refused the task now running its next unit: it stops, and
-     *  the tasks behind it, whose units may be smaller, still run. */
-    int refused;
     /**
      * The unit meter of a sliced pass (TaskRunnerProf::unit_limit_us): a
      * slice can be overrun by as much work as a task does between two asks
@@ -638,57 +625,45 @@ struct ToriRS_Slice
     struct TaskSliceProf prof;
 };
 
-/** Must the task stop before its next unit: `amount` of `kind`
- *  (ledger/ledger_kinds.h)? Always no for a pass with no limit, without
- *  reading a clock; always no on a queue that is not time-sliced (`sliced`).
- *  Without a ledger it is the slice's deadline that says, and the first ask of
- *  a task's guaranteed turn is always a no. Once it is yes it stays yes until
- *  the task has stopped. */
+/** Is this pass one in which a unit may not fit? Not one without a limit, nor
+ *  one of a queue that is not time-sliced (`sliced`): there no unit is asked
+ *  for and no clock is read. */
 static inline int
-ToriRS_SliceRefuses(
-    struct ToriRS_Slice* slice,
-    int kind,
-    uint32_t amount)
+ToriRS_SliceLimited(struct ToriRS_Slice const* slice)
 {
     assert(slice != NULL);
-    if( slice->deadline_us == 0 )
+    return slice->deadline_us != 0 && slice->sliced;
+}
+
+/** Is there no time left for anything? */
+static inline int
+ToriRS_SliceOver(struct ToriRS_Slice* slice)
+{
+    if( !ToriRS_SliceLimited(slice) )
         return 0;
-    if( !slice->sliced )
-        return 0;
-    TaskProf_SliceAsk(&slice->prof);
     if( slice->ledger )
-    {
-        if( !slice->refused )
-            slice->refused = !Ledger_Ask(slice->ledger, kind, amount, 0);
-        return slice->refused;
-    }
-    if( slice->grace )
-    {
-        slice->grace = 0;
-        return 0;
-    }
+        return Ledger_Over(slice->ledger);
     if( !slice->spent )
     {
         assert(slice->now_us);
-        if( slice->now_us(slice->now_ud) >= slice->deadline_us )
-            slice->spent = 1;
+        slice->spent = slice->now_us(slice->now_ud) >= slice->deadline_us;
     }
     return slice->spent;
 }
 
-/** The same for a task that has units of several kinds ready and goes on to
- *  the next when one is refused: with a ledger, a no is that kind's alone and
- *  is not kept. */
+/** May `amount` of `kind` (ledger/ledger_kinds.h) start now? A ledger's no is
+ *  that unit's: another task's may be smaller. Without a ledger the slice's
+ *  deadline says, for all alike. */
 static inline int
-ToriRS_SliceRefusesKind(
+ToriRS_SliceFits(
     struct ToriRS_Slice* slice,
     int kind,
     uint32_t amount)
 {
-    int const refused = ToriRS_SliceRefuses(slice, kind, amount);
-    if( slice->ledger )
-        slice->refused = 0;
-    return refused;
+    if( !ToriRS_SliceLimited(slice) )
+        return 1;
+    TaskProf_SliceAsk(&slice->prof);
+    return slice->ledger ? Ledger_Ask(slice->ledger, kind, amount, 0) : !ToriRS_SliceOver(slice);
 }
 
 /** The same for a unit that can be cut (Ledger_AskUpTo): how much of `least` to
@@ -700,18 +675,10 @@ ToriRS_SliceAllows(
     uint32_t least,
     uint32_t most)
 {
-    assert(slice != NULL);
-    if( !slice->ledger || slice->deadline_us == 0 || !slice->sliced )
-        return ToriRS_SliceRefuses(slice, kind, most) ? 0u : most;
+    if( !ToriRS_SliceLimited(slice) || !slice->ledger )
+        return ToriRS_SliceFits(slice, kind, most) ? most : 0u;
     TaskProf_SliceAsk(&slice->prof);
     return Ledger_AskUpTo(slice->ledger, kind, least, most, 0);
-}
-
-/** ToriRS_SliceRefuses for a small unit of no kind of its own. */
-static inline int
-ToriRS_SliceSpent(struct ToriRS_Slice* slice)
-{
-    return ToriRS_SliceRefuses(slice, LEDGER_SMALL, 1);
 }
 
 /*
@@ -720,13 +687,14 @@ ToriRS_SliceSpent(struct ToriRS_Slice* slice)
  * Handed to Platform_IO_Process once per pass: every item queued since the
  * last hand-over goes out together, which is the whole of what makes a boot
  * stream instead of dribble. Nothing here outlives a pass except `task`,
- * which the queue sets around each run, and `slice`, which is the queue's.
+ * which the queue sets around each step, and what is the queue's: `slice` and
+ * `frame`.
  */
 struct ToriRS_IOBatch
 {
     /** The task whose item ToriRS_IO_TaskSlot answers with. Set by
-     *  ToriRS_TaskQueue_RunTask around each run; a caller running a task by
-     *  hand (task_run) sets it itself. */
+     *  ToriRS_TaskQueue_RunTask around each step; a caller stepping a task by
+     *  hand (task_step) sets it itself. */
     struct ToriRS_Task* task;
     /** Items queued since the last Process, in queue order. */
     struct ToriRS_IOItem** active;
@@ -734,6 +702,8 @@ struct ToriRS_IOBatch
     int active_capacity;
     /** The queue's time limit for the pass in progress (none on most). */
     struct ToriRS_Slice slice;
+    /** The frame a task of this queue asked for. The main queue's alone. */
+    struct ToriRS_FrameAsk frame;
     /** Is the MAIN queue draining on `item` now -- does a parked main-queue
      *  task's wait reach the item's task? The executor asks before it sends
      *  a decompression to the worker thread (platform_worker_decode.h): what
@@ -749,6 +719,11 @@ struct ToriRS_IOBatch
 
 struct ToriRS_TaskVTable
 {
+    enum ToriRS_TaskStep (*step)(
+        struct ToriRS_Task* task,
+        struct ToriRS_IOBatch* io);
+    /* In place of `step`, for a type not yet written as one: its yield behind a
+     * read says MORE where a step's says WAIT, and task_step tells them apart. */
     int (*run)(
         struct ToriRS_Task* task,
         struct ToriRS_IOBatch* io);
@@ -871,24 +846,29 @@ ToriRS_TaskMem(struct ToriRS_Task* task)
     return task->mem;
 }
 
-/** Run `task` once in the io context `io` names. The caller has set
- *  `io->task`: the queue does so around every run, and a child run inline by
- *  TASK_AWAITEX runs in its parent's context on purpose. */
-static inline int
-task_run(
+/** Step `task` once in the io context `io` names. The caller has set
+ *  `io->task`: the queue does so around every step, and a child stepped inline
+ *  by TASK_AWAITEX runs in its parent's context on purpose. */
+static inline enum ToriRS_TaskStep
+task_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
+    int res;
+
     assert(task != NULL);
     assert(io != NULL);
     assert(io->task != NULL);
-    assert(task->vtable->run);
-
     assert(!task->parked);
     memset(&task->park_req, 0, sizeof(task->park_req));
-    task->wants_render = 0;
-    task->spent = 0;
-    return task->vtable->run(task, io);
+    memset(&task->unit, 0, sizeof(task->unit));
+    if( task->vtable->step )
+        return task->vtable->step(task, io);
+    assert(task->vtable->run);
+    res = task->vtable->run(task, io);
+    if( res == PT_YIELDED && task->unit.amount == 0 && io->task->io.kind != TORIRS_IOK_NONE )
+        return TORIRS_STEP_WAIT;
+    return (enum ToriRS_TaskStep)res;
 }
 
 /* This task as an owner of triggers (task_trigger.h), made one on first use. */
@@ -915,9 +895,9 @@ ToriRS_TaskEnded(struct ToriRS_Task* task)
 }
 
 /*
- * ASK TO PARK for the yield that follows (task_trigger.h has what a park is).
- * These only fill in the request; the macros below yield straight after, and
- * the queue that ran the task parks it. A trigger must be primed: awaiting
+ * ASK TO PARK for the wait that follows (task_trigger.h has what a park is).
+ * These only fill in the request; the macros below suspend straight after, and
+ * the queue that stepped the task parks it. A trigger must be primed: awaiting
  * one nothing will fire is a crash, named, never a wait.
  */
 static inline void
@@ -975,6 +955,51 @@ ToriRS_TaskAskCycle(
     task->park_req.due = due;
 }
 
+/* `intent` at `percent` saying `caption` is to be on a frame that is shown before
+ * the task goes on. */
+static inline void
+ToriRS_TaskAskFrame(
+    struct ToriRS_Task* task,
+    struct ToriRS_IOBatch* io,
+    int intent,
+    int percent,
+    char const* caption)
+{
+    struct ToriRS_FrameAsk* frame;
+
+    assert(io);
+    frame = &io->frame;
+    if( !ToriRS_Trigger_Primed(&frame->shown) )
+        ToriRS_Trigger_Prime(&frame->shown, &frame->owner);
+    frame->intent = intent;
+    frame->percent = percent;
+    snprintf(frame->caption, sizeof(frame->caption), "%s", caption ? caption : "");
+    ToriRS_TaskAskTrigger(task, TORIRS_TASK_WAIT_FRAME, &frame->shown);
+}
+
+/*
+ * Wait for what was just asked for (ToriRS_TaskAsk*): what every await below is
+ * made of, and what a wait that is on one thing or another is written with. A
+ * suspension point.
+ */
+#define TASK_AWAIT_ASKED(task, pt)                                                                 \
+    do                                                                                             \
+    {                                                                                              \
+        assert((task)->park_req.on != TORIRS_PARK_NONE);                                           \
+        PT_WAIT(pt);                                                                               \
+    } while( 0 )
+
+/*
+ * Wait for the answer to the read just queued in the task's item: behind every
+ * ToriRS_IO_Queue* call. A suspension point.
+ */
+#define TASK_AWAIT_READ(pt, io_)                                                                   \
+    do                                                                                             \
+    {                                                                                              \
+        assert(ToriRS_IO_TaskSlot((io_), 0)->kind != TORIRS_IOK_NONE);                             \
+        PT_WAIT(pt);                                                                               \
+    } while( 0 )
+
 /*
  * Wait on `trigger` (primed: see ToriRS_TaskAskTrigger) until it fires or is
  * abandoned. Once: afterwards `(task)->woke` says how it ended, and the body
@@ -989,7 +1014,7 @@ ToriRS_TaskAskCycle(
     do                                                                                             \
     {                                                                                              \
         ToriRS_TaskAskTrigger((task), (kind), (trigger));                                          \
-        PT_YIELD(pt);                                                                              \
+        TASK_AWAIT_ASKED(task, pt);                                                                \
     } while( 0 )
 
 /*
@@ -1004,7 +1029,7 @@ ToriRS_TaskAskCycle(
         while( *(count_ptr) > 0 )                                                                  \
         {                                                                                          \
             ToriRS_TaskAskCount((task), (kind), (count_ptr), 0);                                   \
-            PT_YIELD(pt);                                                                          \
+            TASK_AWAIT_ASKED(task, pt);                                                            \
         }                                                                                          \
     } while( 0 )
 
@@ -1019,7 +1044,7 @@ ToriRS_TaskAskCycle(
         if( *(count_ptr) > 0 )                                                                     \
         {                                                                                          \
             ToriRS_TaskAskCount((task), (kind), (count_ptr), 1);                                   \
-            PT_YIELD(pt);                                                                          \
+            TASK_AWAIT_ASKED(task, pt);                                                            \
         }                                                                                          \
     } while( 0 )
 
@@ -1034,7 +1059,7 @@ ToriRS_TaskAskCycle(
         while( !ToriRS_CycleReached((clock)->now, (due)) )                                         \
         {                                                                                          \
             ToriRS_TaskAskCycle((task), TORIRS_TASK_WAIT_CYCLE, (clock), (due));                    \
-            PT_YIELD(pt);                                                                          \
+            TASK_AWAIT_ASKED(task, pt);                                                            \
         }                                                                                          \
     } while( 0 )
 
@@ -1047,58 +1072,61 @@ ToriRS_TaskAskCycle(
 #define TASK_AWAIT_ASSETS(task, pt, count) TASK_AWAIT_COUNT(task, pt, TORIRS_TASK_WAIT_ASSET, &(count))
 
 /*
- * Suspend so the frame loop can draw, and say what it should draw.
+ * Wait until a frame was shown, and say what is to be on it.
  *
  * Opt-in on purpose. The default remains that a task yields as often as it
  * likes and the runner settles all of it before publishing anything, which
  * is what keeps an ordinary frame from being torn into pieces by whatever
  * incidental IO a task happens to do. A task that wants the screen updated
- * mid-work has to say so here, and has to say what goes on it.
- *
- * PT_ prefix for the reason every other one has it: control leaves here and
- * comes back an unbounded amount of client activity later. See
- * PT_TASK_AWAITSELF for what that costs you.
+ * mid-work has to say so here, and has to say what goes on it. It is the only
+ * way a long load can show its own progress, and it is the MAIN queue's alone:
+ * the boot (app_boot.c) runs there for exactly this reason. A suspension
+ * point.
  */
-#define TASK_YIELD_TO_RENDER(task, pt, intent_, percent_, caption_)                            \
-    do                                                                                         \
-    {                                                                                          \
-        (task)->wants_render = 1;                                                              \
-        (task)->render.intent = (intent_);                                                     \
-        (task)->render.percent = (percent_);                                                   \
-        (task)->render.caption = (caption_);                                                   \
-        PT_YIELD(pt);                                                                          \
+#define TASK_AWAIT_FRAME(task, pt, io_, intent_, percent_, caption_)                               \
+    do                                                                                             \
+    {                                                                                              \
+        ToriRS_TaskAskFrame((task), (io_), (intent_), (percent_), (caption_));                     \
+        TASK_AWAIT_ASKED(task, pt);                                                                \
     } while( 0 )
 
 /*
- * Stop here if this queue's slice is over; carry straight on if it is not.
+ * SAY WHAT COMES NEXT: a unit of `kind_`, `amount_` large
+ * (ledger/ledger_kinds.h), and go on once whoever steps the task has found that
+ * it fits. The task asks nobody and reads no clock.
  *
- * For a long task on a queue that is given time rather than drained (the
- * background queue, task_runner.h): the runner checks its clock between
- * tasks, but a task that runs long inside one resume can only be stopped by
- * itself. On a queue with no slice this never yields and never reads a clock,
- * so the same task runs straight through when it is awaited inline on a
- * drained queue.
- *
- * The runner reports the stop as TASK_RUNNER_SPENT, not as progress, so
- * nobody steps the queue again within the same slice.
+ * Placed BEFORE every unit that costs something, the first one too: a step that
+ * begins with a unit it did not name runs it in every frame, whatever the frame
+ * has left. Where no unit is ever refused (ToriRS_SliceLimited) this goes
+ * straight on, so the same task awaited inline on a drained queue runs through.
+ * A suspension point.
  */
-#define TASK_YIELD_IF_SPENT(task, pt, io_)                                                     \
-    TASK_YIELD_BEFORE(task, pt, io_, LEDGER_SMALL, 1)
+#define TASK_YIELD_BEFORE(task, pt, io_, kind_, amount_)                                           \
+    do                                                                                             \
+    {                                                                                              \
+        if( ToriRS_SliceLimited(&(io_)->slice) )                                                   \
+        {                                                                                          \
+            (task)->unit.kind = (kind_);                                                           \
+            (task)->unit.amount = (amount_);                                                       \
+            assert((task)->unit.amount > 0);                                                       \
+            PT_YIELD(pt);                                                                          \
+        }                                                                                          \
+    } while( 0 )
+
+/* The same before a small unit of no kind of its own. */
+#define TASK_YIELD_IF_SPENT(task, pt, io_) TASK_YIELD_BEFORE(task, pt, io_, LEDGER_SMALL, 1)
 
 /*
- * The same, saying what comes next: a unit of `kind_`, `amount_` large
- * (ledger/ledger_kinds.h). Placed BEFORE every unit that costs something, the
- * first one too: a step that begins with unasked work runs it in every frame,
- * whatever the frame has left.
+ * Give way until the next pump: the task has asked for its units itself, each of
+ * its own kind, and none that it has fits. What comes next is not asked for. A
+ * suspension point.
  */
-#define TASK_YIELD_BEFORE(task, pt, io_, kind_, amount_)                                       \
-    do                                                                                         \
-    {                                                                                          \
-        if( ToriRS_SliceRefuses(&(io_)->slice, (kind_), (amount_)) )                           \
-        {                                                                                      \
-            (task)->spent = 1;                                                                 \
-            PT_YIELD(pt);                                                                      \
-        }                                                                                      \
+#define TASK_YIELD_PUMP(task, pt)                                                                  \
+    do                                                                                             \
+    {                                                                                              \
+        (task)->unit.kind = LEDGER_NO_KIND;                                                        \
+        (task)->unit.amount = 1;                                                                   \
+        PT_YIELD(pt);                                                                              \
     } while( 0 )
 
 /* Append an item to this pass's batch; the list grows rather than refusing,
@@ -1126,6 +1154,8 @@ ToriRS_IOBatch_New(void)
 {
     struct ToriRS_IOBatch* io = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(struct ToriRS_IOBatch));
     assert(io != NULL);
+    ToriRS_Trigger_Init(&io->frame.shown, "a frame was shown");
+    ToriRS_TriggerOwner_Init(&io->frame.owner, TORIRS_OWNER_EXTERNAL, "the frame loop");
     return io;
 }
 
@@ -1133,6 +1163,7 @@ static inline void
 ToriRS_IOBatch_Free(struct ToriRS_IOBatch* io)
 {
     assert(io != NULL);
+    ToriRS_Trigger_Retire(&io->frame.shown);
     ToriMem_Free(ToriMem_Process(), io->active);
     ToriMem_Free(ToriMem_Process(), io);
 }
@@ -1825,76 +1856,83 @@ torirs_task_log_enabled(void)
 }
 
 /*
- * Run ONE task, once, and reap it if it finished.
+ * Step ONE task, once, and reap it if it finished.
  *
- * WHICH task to run is the runner's decision (TaskRunner_Step), because that
+ * WHICH task to step is the runner's decision (TaskRunner_Step), because that
  * is where a task's item can be seen to be answered or not. This is the part
- * that is genuinely the queue's: run it in its own io context, translate the
- * protothread's answer, and unlink it when it ends.
+ * that is genuinely the queue's: step it in its own io context, park it if it
+ * asked for that, and unlink it when it ends.
  *
- * Returns one of TORIRS_ASYNCIO_STAT_*. On DONE the task has been freed and
- * the caller must not touch it again.
+ * On DONE the task has been freed and the caller must not touch it again.
  */
-static inline int
+static inline enum ToriRS_TaskStep
 ToriRS_TaskQueue_RunTask(
     struct ToriRS_TaskQueue* queue,
     struct ToriRS_IOBatch* io,
     struct ToriRS_Task* task)
 {
-    int res;
+    enum ToriRS_TaskStep step;
 
     assert(queue != NULL);
     assert(io != NULL);
     assert(task != NULL);
 
-    /* A parked task is not run: only what it parked on makes it ready. */
+    /* A parked task is not stepped: only what it parked on makes it ready. */
     assert(!task->parked);
     io->task = task;
-    res = task_run(task, io);
+    step = task_step(task, io);
     io->task = NULL;
 
-    switch( res )
+    if( step == TORIRS_STEP_DONE )
     {
-    case PT_YIELDED:
-        /* It asked to wait (on a trigger, a count, a cycle): park it, here,
-         * on behalf of whichever child asked. It made progress getting
-         * there; from now on the runner passes over it. */
-        if( task->park_req.on != TORIRS_PARK_NONE )
-        {
-            ToriRS_TaskPark(ToriRS_TaskQueue_Triggers(queue), task);
-            return TORIRS_ASYNCIO_STAT_YIELD;
-        }
-        /* Asked for a frame before it is resumed. Still queued, still parked,
-         * so its request is intact for the caller to read. */
-        if( task->wants_render )
-            return TORIRS_ASYNCIO_STAT_RENDER;
-        /* Stopped for its queue's slice (TASK_YIELD_IF_SPENT): ready, but not
-         * to be run again until the queue is given time again. */
-        if( task->spent )
-            return TORIRS_ASYNCIO_STAT_SPENT;
-        /* Parked on IO, or simply slicing. Either way it made progress. */
-        return TORIRS_ASYNCIO_STAT_YIELD;
-    case PT_ENDED:
-        /* Clean completion (reached PT_END). Logged only under
-         * TORIRS_TASK_LOG; a task that failed prints its own diagnostic
-         * before exiting. */
         if( torirs_task_log_enabled() )
             fprintf(stderr, "Task %s completed\n", task->name);
         task->completed = 1;
         ToriRS_TaskQueue_Remove(queue, task);
-        return TORIRS_ASYNCIO_STAT_DONE;
-    case PT_EXITED:
-        /* Early return via PT_EXIT. Some are benign guard clauses; others
-         * follow an error the task already logged. */
-        if( torirs_task_log_enabled() )
-            fprintf(stderr, "Task %s exited early (PT_EXIT)\n", task->name);
-        task->completed = 1;
-        ToriRS_TaskQueue_Remove(queue, task);
-        return TORIRS_ASYNCIO_STAT_DONE;
-    default:
-        fprintf(stderr, "Task %s exited with unknown result\n", task->name);
-        assert(0);
-        return TORIRS_ASYNCIO_STAT_ERROR;
+        return step;
+    }
+    if( step == TORIRS_STEP_MORE )
+    {
+        assert(task->park_req.on == TORIRS_PARK_NONE);
+        return step;
+    }
+    assert(step == TORIRS_STEP_WAIT);
+    /* It asked to wait (on a trigger, a count, a cycle): park it, here, on
+     * behalf of whichever child asked. Else it waits for its read, which goes
+     * out when the pass ends. */
+    if( task->park_req.on != TORIRS_PARK_NONE )
+        ToriRS_TaskPark(ToriRS_TaskQueue_Triggers(queue), task);
+    else
+        assert(task->io.kind != TORIRS_IOK_NONE);
+    return step;
+}
+
+/*
+ * ONE TURN of a task: steps, for as long as it goes on and the unit it names
+ * fits. `owed`: a unit is given it whatever the clock says, the first it names,
+ * so that a turn is never empty.
+ *
+ * MORE with `unit` set: that unit was refused, and is asked for before the
+ * task's next turn (or not at all: TASK_YIELD_PUMP). MORE without: it gave way.
+ */
+static inline enum ToriRS_TaskStep
+ToriRS_TaskQueue_RunTurn(
+    struct ToriRS_TaskQueue* queue,
+    struct ToriRS_IOBatch* io,
+    struct ToriRS_Task* task,
+    int owed)
+{
+    for( ;; )
+    {
+        enum ToriRS_TaskStep const step = ToriRS_TaskQueue_RunTask(queue, io, task);
+
+        if( step != TORIRS_STEP_MORE || task->unit.amount == 0 || task->unit.kind == LEDGER_NO_KIND )
+            return step;
+        if( owed )
+            TaskProf_SliceAsk(&io->slice.prof);
+        else if( !ToriRS_SliceFits(&io->slice, task->unit.kind, task->unit.amount) )
+            return step;
+        owed = 0;
     }
 }
 
@@ -1905,7 +1943,7 @@ ToriRS_TaskQueue_RunTask(
  * lives. Returns when the head yields for any reason, is parked, or when the
  * queue empties.
  */
-static inline int
+static inline enum ToriRS_TaskStep
 ToriRS_TaskQueue_Run(
     struct ToriRS_TaskQueue* queue,
     struct ToriRS_IOBatch* io)
@@ -1913,16 +1951,16 @@ ToriRS_TaskQueue_Run(
     assert(queue != NULL);
     while( queue->head != NULL )
     {
-        int stat;
+        enum ToriRS_TaskStep step;
         /* A parked head waits for what it parked on, and nothing behind it
          * may overtake it. */
         if( queue->head->parked )
-            return TORIRS_ASYNCIO_STAT_YIELD;
-        stat = ToriRS_TaskQueue_RunTask(queue, io, queue->head);
-        if( stat != TORIRS_ASYNCIO_STAT_DONE )
-            return stat;
+            return TORIRS_STEP_WAIT;
+        step = ToriRS_TaskQueue_RunTask(queue, io, queue->head);
+        if( step != TORIRS_STEP_DONE )
+            return step;
     }
-    return TORIRS_ASYNCIO_STAT_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 static inline void
@@ -1948,7 +1986,8 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
  *
  * The child runs in the PARENT's io context: its reads are the parent's
  * reads, in the parent's item, because the parent is the task the runner
- * sees. So too its block and its render request, carried up below.
+ * sees. So too what it waits on and the unit it names, carried up below, and
+ * its answer, which is the parent's.
  */
 #define TASK_AWAITEX(task, pt, ctx, child_expr)                                                    \
     do                                                                                             \
@@ -1962,21 +2001,14 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
     case __LINE__:                                                                                 \
     {                                                                                              \
         struct ToriRS_Task* _child = (pt)->user;                                                   \
-        int _await_res;                                                                            \
+        enum ToriRS_TaskStep _child_step;                                                          \
         _child->woke = (task)->woke;                                                               \
-        _await_res = task_run(_child, ctx);                                                        \
-        if( _await_res != PT_ENDED && _await_res != PT_EXITED )                                    \
+        _child_step = task_step(_child, ctx);                                                      \
+        if( _child_step != TORIRS_STEP_DONE )                                                      \
         {                                                                                          \
-            if( _child->wants_render )                                                             \
-            {                                                                                      \
-                (task)->wants_render = 1;                                                          \
-                (task)->render = _child->render;                                                   \
-            }                                                                                      \
-            if( _child->park_req.on )                                                              \
-                (task)->park_req = _child->park_req;                                               \
-            if( _child->spent )                                                                    \
-                (task)->spent = 1;                                                                 \
-            return _await_res;                                                                     \
+            (task)->park_req = _child->park_req;                                                   \
+            (task)->unit = _child->unit;                                                           \
+            return _child_step;                                                                    \
         }                                                                                          \
         _child->completed = 1;                                                                     \
         (task)->inline_child = NULL;                                                               \
@@ -2004,21 +2036,14 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
         struct ToriRS_Task* _child = (pt)->user;                                                   \
         if( _child )                                                                               \
         {                                                                                          \
-            int _await_res;                                                                        \
+            enum ToriRS_TaskStep _child_step;                                                      \
             _child->woke = (task)->woke;                                                           \
-            _await_res = task_run(_child, ctx);                                                    \
-            if( _await_res != PT_ENDED && _await_res != PT_EXITED )                                \
+            _child_step = task_step(_child, ctx);                                                  \
+            if( _child_step != TORIRS_STEP_DONE )                                                  \
             {                                                                                      \
-                if( _child->wants_render )                                                         \
-                {                                                                                  \
-                    (task)->wants_render = 1;                                                      \
-                    (task)->render = _child->render;                                               \
-                }                                                                                  \
-                if( _child->park_req.on )                                                          \
-                    (task)->park_req = _child->park_req;                                           \
-                if( _child->spent )                                                                \
-                    (task)->spent = 1;                                                             \
-                return _await_res;                                                                 \
+                (task)->park_req = _child->park_req;                                               \
+                (task)->unit = _child->unit;                                                       \
+                return _child_step;                                                                \
             }                                                                                      \
             _child->completed = 1;                                                                 \
             (task)->inline_child = NULL;                                                           \
@@ -2049,19 +2074,18 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
  */
 #define PT_TASK_AWAITSELF(expr) TASK_AWAITEX(&(self->task), &(self->pt), io, expr)
 
-/**
- * Publish a frame showing `intent` at `percent` saying `caption`, then
- * carry on. @see TASK_YIELD_TO_RENDER.
- */
-#define PT_TASK_YIELD_TO_RENDER(intent_, percent_, caption_)                                   \
-    TASK_YIELD_TO_RENDER(&(self->task), &(self->pt), (intent_), (percent_), (caption_))
+/** Wait for the read just queued (TASK_AWAIT_READ). A suspension point. */
+#define PT_TASK_AWAIT_READ() TASK_AWAIT_READ(&(self)->pt, io)
 
-/**
- * Stop here if the queue's slice is over. @see TASK_YIELD_IF_SPENT. A
- * suspension point when it yields -- see PT_TASK_AWAITSELF.
- */
+/** A frame showing `intent` at `percent` saying `caption`, then carry on
+ *  (TASK_AWAIT_FRAME). A suspension point. */
+#define PT_TASK_AWAIT_FRAME(intent_, percent_, caption_)                                           \
+    TASK_AWAIT_FRAME(&(self->task), &(self->pt), io, (intent_), (percent_), (caption_))
+
+/** What comes next is `amount` of `kind` (TASK_YIELD_BEFORE). A suspension
+ *  point. */
 #define PT_TASK_YIELD_IF_SPENT() TASK_YIELD_IF_SPENT(&(self->task), &(self->pt), io)
-#define PT_TASK_YIELD_BEFORE(kind_, amount_)                                                   \
+#define PT_TASK_YIELD_BEFORE(kind_, amount_)                                                       \
     TASK_YIELD_BEFORE(&(self->task), &(self->pt), io, kind_, amount_)
 
 /**

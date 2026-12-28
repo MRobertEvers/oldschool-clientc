@@ -772,7 +772,7 @@ app_hk_run_task_now(
     int guard = 0;
 
     io->task = task;
-    while( task_run(task, io) == PT_YIELDED && guard++ < 8 )
+    while( task_step(task, io) != TORIRS_STEP_DONE && guard++ < 8 )
         Platform_IO_Process(app->frame_runner.px, io);
     task_free(task);
     ToriRS_IOBatch_Free(io);

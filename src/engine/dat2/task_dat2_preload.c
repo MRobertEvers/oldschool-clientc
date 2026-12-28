@@ -102,7 +102,7 @@ struct Task_Dat2Preload
  * OldSchool ships client defaults at 17 and RS2 at 28. The name is the stable
  * half.
  */
-/* See the comment above the `groups=all` fill in Task_Dat2Preload_Run. */
+/* See the comment above the `groups=all` fill in Task_Dat2Preload_Step. */
 static int
 preload_fill_enabled(void)
 {
@@ -238,8 +238,8 @@ struct Task_Dat2IndexOpen
     uint64_t asked_ms;
 };
 
-static int
-Task_Dat2IndexOpen_Run(
+static enum ToriRS_TaskStep
+Task_Dat2IndexOpen_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -249,7 +249,7 @@ Task_Dat2IndexOpen_Run(
     PT_BEGIN(&task->pt);
 
     RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
     if( !table )
@@ -284,7 +284,7 @@ Task_Dat2IndexOpen_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2IndexOpen_VTable = {
-    .run = Task_Dat2IndexOpen_Run,
+    .step = Task_Dat2IndexOpen_Step,
     .free = Task_Dat2IndexOpen_Free,
 };
 
@@ -327,8 +327,8 @@ struct Task_Dat2PrefetchWave
     int* absent;
 };
 
-static int
-Task_Dat2PrefetchWave_Run(
+static enum ToriRS_TaskStep
+Task_Dat2PrefetchWave_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -338,7 +338,7 @@ Task_Dat2PrefetchWave_Run(
 
     ToriRS_IO_QueueCachePrefetch(
         io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     /* Progress counts what was ASKED: a group the cache does not hold never
      * lands, and a bar that waited for it would never reach the end. */
@@ -359,7 +359,7 @@ Task_Dat2PrefetchWave_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2PrefetchWave_VTable = {
-    .run = Task_Dat2PrefetchWave_Run,
+    .step = Task_Dat2PrefetchWave_Step,
     .free = Task_Dat2PrefetchWave_Free,
 };
 
@@ -449,29 +449,23 @@ preload_fill_caption(struct Task_Dat2Preload* task)
 }
 
 /*
- * One pass of waiting on the fill: draw the bar when it moved, otherwise
- * park until a wave lands. A macro because the yield has to be in the
- * protothread's own function -- and ONE yield, because a protothread's
- * resume point is the line number, so two yields on one line is one case
- * label twice.
+ * One wait on the fill: for the bar to be seen where it moved, otherwise for a
+ * wave to land. ONE suspension point, because a protothread's resume point is the
+ * line number, so two of them on one line is one case label twice.
  */
-#define PRELOAD_FILL_WAIT(task)                                                                    \
+#define PRELOAD_FILL_WAIT(task, io)                                                                \
     do                                                                                             \
     {                                                                                              \
         if( (task)->fill_step && (task)->fill_step->render && preload_fill_caption(task) )         \
-        {                                                                                          \
-            (task)->task.wants_render = 1;                                                         \
-            (task)->task.render.intent = TORIRS_RENDER_BOOT_BAR;                                   \
-            (task)->task.render.percent = (task)->fill_step->percent;                              \
-            (task)->task.render.caption = (task)->caption;                                         \
-        }                                                                                          \
+            ToriRS_TaskAskFrame(                                                                   \
+                &(task)->task, io, TORIRS_RENDER_BOOT_BAR, (task)->fill_step->percent, (task)->caption); \
         else                                                                                       \
             ToriRS_TaskAskCount(&(task)->task, TORIRS_TASK_WAIT_JOIN, &(task)->pending, 1);        \
-        PT_YIELD(&(task)->pt);                                                                     \
+        TASK_AWAIT_ASKED(&(task)->task, &(task)->pt);                                              \
     } while( 0 )
 
-static int
-Task_Dat2Preload_Run(
+static enum ToriRS_TaskStep
+Task_Dat2Preload_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -518,7 +512,7 @@ Task_Dat2Preload_Run(
         {
             /* No frame queue to fan out on (a test harness): open inline. */
             RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
-            PT_YIELD(&task->pt);
+            TASK_AWAIT_READ(&task->pt, io);
             {
                 struct RSCache_ReferenceTable* table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
                 if( !table )
@@ -543,9 +537,10 @@ Task_Dat2Preload_Run(
         {
             task->weight_shown = task->weight_done;
             compose_caption(task, task->index_step);
-            TASK_YIELD_TO_RENDER(
+            TASK_AWAIT_FRAME(
                 &task->task,
                 &task->pt,
+                io,
                 TORIRS_RENDER_BOOT_BAR,
                 task->index_step->percent,
                 task->caption);
@@ -555,8 +550,7 @@ Task_Dat2Preload_Run(
             break;
         /* Parked until one of the opens ends (any drop of the count): the
          * bar moves as each lands. */
-        ToriRS_TaskAskCount(&task->task, TORIRS_TASK_WAIT_JOIN, &task->pending, 1);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_COUNT_DROP(&task->task, &task->pt, TORIRS_TASK_WAIT_JOIN, &task->pending);
     }
     if( task->index_step )
     {
@@ -646,7 +640,7 @@ Task_Dat2Preload_Run(
             /* The window: never more than this many waves on the wire, and
              * never an empty wire while there is a wave left to send. */
             while( task->pending >= PREFETCH_WAVES_OUT )
-                PRELOAD_FILL_WAIT(task);
+                PRELOAD_FILL_WAIT(task, io);
         }
         fprintf(
             stderr,
@@ -658,7 +652,7 @@ Task_Dat2Preload_Run(
             task->fill_ref->id_count ? task->fill_ref->ids[task->fill_ref->id_count - 1] : -1);
     }
     while( task->pending > 0 )
-        PRELOAD_FILL_WAIT(task);
+        PRELOAD_FILL_WAIT(task, io);
     if( task->fill_step )
     {
         int landed = 0;
@@ -682,7 +676,7 @@ Task_Dat2Preload_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2Preload_VTable = {
-    .run = Task_Dat2Preload_Run,
+    .step = Task_Dat2Preload_Step,
     .free = Task_Dat2Preload_Free,
 };
 

@@ -400,12 +400,9 @@ render_units(
     return units;
 }
 
-/* The most units of work a render may do in one step of a spent slice: the
- * unit before its first ask of "is the slice over?", and the one after it,
- * because a task's first step in a pump is given one ask's grace
- * (task_runner.h, `slice.grace`) so that a task which asks before doing
- * anything still moves. */
-#define RENDER_UNITS_PER_STEP 2
+/* The units of work a render may do in one step of a spent slice: the one it is
+ * owed, so that a step is never empty (coop_bridge.c, step_what_fits). */
+#define RENDER_UNITS_PER_STEP 1
 
 /* MODE B: every background slice already over when it is given, so the
  * render may do at most RENDER_UNITS_PER_STEP units of work

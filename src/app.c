@@ -264,7 +264,7 @@ app_cs2jit_flush(struct App* app)
     io = ToriRS_IOBatch_New();
     task = CreateTask_CS2JitPackStore(app->cs2jit, App_CS2JitLookup, app->provider);
     io->task = task;
-    while( task_run(task, io) == PT_YIELDED && guard++ < 8 )
+    while( task_step(task, io) != TORIRS_STEP_DONE && guard++ < 8 )
         Platform_IO_Process(app->frame_runner.px, io);
     task_free(task);
     ToriRS_IOBatch_Free(io);
@@ -2735,7 +2735,7 @@ app_prefs_flush(struct App* app)
     io = ToriRS_IOBatch_New();
     task = CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs));
     io->task = task;
-    while( task_run(task, io) == PT_YIELDED && guard++ < 8 )
+    while( task_step(task, io) != TORIRS_STEP_DONE && guard++ < 8 )
         Platform_IO_Process(app->frame_runner.px, io);
     task_free(task);
     ToriRS_IOBatch_Free(io);

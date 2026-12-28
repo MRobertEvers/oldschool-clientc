@@ -671,8 +671,9 @@ App_Render(
          * ("or -1 to leave the bar alone", rs_preload.h). Overriding with -1
          * would clamp to zero and walk the bar backwards.
          */
-        if( app->packet_runner.render.intent == TORIRS_RENDER_BOOT_BAR && app->packet_runner.render.percent >= 0 )
-            percent = app->packet_runner.render.percent;
+        if( TaskRunner_FrameAsked(&app->packet_runner)->intent == TORIRS_RENDER_BOOT_BAR &&
+            TaskRunner_FrameAsked(&app->packet_runner)->percent >= 0 )
+            percent = TaskRunner_FrameAsked(&app->packet_runner)->percent;
 
         /* Post-login (and any later quiet bake), the reference shows ONLY the
          * sentence: a black screen and "Loading - please wait.", no bar. The

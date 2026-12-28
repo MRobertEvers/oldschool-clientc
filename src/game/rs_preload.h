@@ -65,7 +65,7 @@ struct RS_PreloadStep
      *  rather than stepping through positions. 0 when it does not. */
     int weight;
     /** Publish a frame before running this step. Opt-in: see
-     *  TASK_YIELD_TO_RENDER for why it is not the default. */
+     *  TASK_AWAIT_FRAME for why it is not the default. */
     int render;
     int order;
     /** `groups=all`: an index step also fetches every group of its archive,

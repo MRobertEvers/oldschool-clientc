@@ -327,7 +327,7 @@ step_one(
     row->blocked = 0;
     row->timed = 0;
     index->stepping++;
-    ended = row->def->step(row) >= PT_EXITED;
+    ended = row->def->step(row) == PT_ENDED;
     index->stepping--;
     row->asking = 0;
     /* A look that found the row still waiting for its turn or its rebuild is

@@ -56,10 +56,9 @@
  *       TIME: each pump (TaskRunner_RunUntil) steps every task that can run
  *       ONCE whatever the clock says, then keeps stepping until every task is
  *       done or the slice is up. The only queue whose passes carry a
- *       deadline: the walk checks it between tasks, a long task checks it
- *       itself (PT_TASK_YIELD_IF_SPENT), and a pass that stopped for it says
- *       so (TASK_RUNNER_SPENT); a task that stops of its own accord waits for
- *       the next pump without ending the round for the others.
+ *       deadline. A task names its next unit of work (PT_TASK_YIELD_BEFORE) and
+ *       the pass asks whether that fits; if not, the task waits for the next
+ *       pump, without ending the round for the others.
  *
  * A pump is TaskRunner_PumpBegin .. TaskRunner_PumpEnd; the runner numbers
  * them and stamps each task with the pump it last had a turn in
@@ -94,24 +93,6 @@ struct TaskRunner
     int had_work;
     /** Did the last Step (or any pass of the last SettleFrame) run anything? */
     int progressed;
-    /*
-     * What the last task to ask for a frame asked to be drawn, held until the
-     * next request replaces it. The boot bar and the post-login screen read it
-     * on every frame, long after the asking task has moved on or been freed,
-     * so `render.caption` points at `render_caption`, the runner's own copy,
-     * never at the task's words: Task_Dat2Preload's caption is a buffer in
-     * the task, and once the preload ended the bar drew whatever the
-     * allocator had put in its place (a cold-cache boot on Android,
-     * 2026-12-03: a line of wrong glyphs where "Loading sprites - 37%" was).
-     */
-    struct ToriRS_RenderRequest render;
-    char render_caption[128];
-    /** A task on this (the main) queue asked for a frame (TASK_RUNNER_RENDER)
-     *  and the owner has not yet said a frame was shown since
-     *  (TaskRunner_RenderShown). The request means "show a frame before I am
-     *  resumed", so no pump -- between frames, or at the top of the frame
-     *  that is to show it -- steps this queue while it is set (App_PumpAsync). */
-    int render_owed;
     /* Passes this queue has run and the tasks it has stepped: what the
      * frame's pumps read to tell whether a pump moved anything
      * (app_frame.c, App_TaskNeededNowFinish). Behaviour, kept whatever
@@ -200,8 +181,8 @@ enum TaskRunnerStat
      *  trigger firing, a count reaching zero, a clock advancing. Stepping
      *  again before one of those happens runs nothing. */
     TASK_RUNNER_WAITING,
-    /** A task on the MAIN queue asked for a frame before it is resumed, and
-     *  said what should be on it (runner->render). The main queue's pump
+    /** A task on the MAIN queue waits for a frame to be shown, and said what
+     *  should be on it (TaskRunner_FrameAsked). The main queue's pump
      *  stops here so the frame is actually seen. No other queue returns it:
      *  there the request is a contract violation, reported and run past. */
     TASK_RUNNER_RENDER,
@@ -263,22 +244,6 @@ TaskRunner_RoleName(int role)
     if( role == TASK_RUNNER_ROLE_BACKGROUND )
         return "background";
     return "unnamed";
-}
-
-/* May a task on this runner end a step with `stat`? RENDER only on the main
- * queue, SPENT only on the background queue; a runner with no role allows
- * both (the tests of the result kinds themselves run on one). */
-static inline int
-TaskRunner_ResultLegal(
-    struct TaskRunner const* runner,
-    int stat)
-{
-    assert(runner);
-    if( stat == TORIRS_ASYNCIO_STAT_RENDER )
-        return runner->role == TASK_RUNNER_ROLE_NONE || runner->role == TASK_RUNNER_ROLE_MAIN;
-    if( stat == TORIRS_ASYNCIO_STAT_SPENT )
-        return runner->role == TASK_RUNNER_ROLE_NONE || runner->role == TASK_RUNNER_ROLE_BACKGROUND;
-    return 1;
 }
 
 /*
@@ -492,24 +457,32 @@ TaskRunner_HeadNumber(struct TaskRunner const* runner)
     return runner->queue->head ? runner->queue->head->number : UINT64_MAX;
 }
 
-/* Has a task on this queue asked for a frame that has not been shown yet?
- * (`render_owed`: set when a pass returns TASK_RUNNER_RENDER.) */
+/* What the last task of this queue to ask for a frame asked to be on it, or
+ * nothing yet (TORIRS_RENDER_NONE). */
+static inline struct ToriRS_FrameAsk const*
+TaskRunner_FrameAsked(struct TaskRunner const* runner)
+{
+    assert(runner);
+    assert(runner->io);
+    return &runner->io->frame;
+}
+
+/* Does a task on this queue wait for a frame that has not been shown yet? */
 static inline int
 TaskRunner_RenderOwed(struct TaskRunner const* runner)
 {
-    assert(runner);
-    return runner->render_owed;
+    return TaskRunner_FrameAsked(runner)->shown.subs != NULL;
 }
 
-/* The owner's word that a frame has been shown since the last render request:
- * the queue may be stepped again. The frame calls it at its end (App_RunOnce),
- * so a request made between frames is paid by the next frame, not by the
- * pump at that frame's top. */
+/* The owner's word that a frame has been shown: a task that waits for one goes
+ * on. The frame says it at its end (App_RunOnce), so a request made between
+ * frames is paid by the next frame, not by the pump at that frame's top. */
 static inline void
 TaskRunner_RenderShown(struct TaskRunner* runner)
 {
     assert(runner);
-    runner->render_owed = 0;
+    assert(runner->io);
+    ToriRS_Trigger_FireIfPrimed(&runner->io->frame.shown);
 }
 
 /* Latch, or clear, the owner's "last pump left work parked" (`had_work`). */
@@ -653,21 +626,37 @@ TaskRunner_PumpBegin(struct TaskRunner* runner)
  *     the owner's rule forbids. (A count on a loader's decode half on the
  *     deferred queue is the heavy-half case the rule allows: a join, not a
  *     trigger.)
+ *   - Only a MAIN-queue task waits for a frame: its pump ends there, so that
+ *     the frame is seen. A breach elsewhere is run past: the wait is over.
  *
  * A breach is a contract line and an assert (TaskRunner_ContractBreach).
  */
 static inline void
 task_runner_check_park(
-    struct TaskRunner const* runner,
+    struct TaskRunner* runner,
     struct ToriRS_Task const* task)
 {
     char line[256];
 
     assert(runner);
     assert(task);
-    if( runner->role != TASK_RUNNER_ROLE_MAIN && runner->role != TASK_RUNNER_ROLE_PARALLEL )
-        return;
     if( !task->parked )
+        return;
+    if( task->park.kind == TORIRS_TASK_WAIT_FRAME && runner->role != TASK_RUNNER_ROLE_MAIN &&
+        runner->role != TASK_RUNNER_ROLE_NONE )
+    {
+        snprintf(
+            line,
+            sizeof(line),
+            "%s on the %s queue waits for a frame: only the main queue's tasks may",
+            task->name[0] ? task->name : "(unnamed)",
+            TaskRunner_RoleName(runner->role));
+        TaskRunner_ContractBreach(line);
+        assert(task->park.kind != TORIRS_TASK_WAIT_FRAME);
+        TaskRunner_RenderShown(runner);
+        return;
+    }
+    if( runner->role != TASK_RUNNER_ROLE_MAIN && runner->role != TASK_RUNNER_ROLE_PARALLEL )
         return;
     if( task->park.on == TORIRS_PARK_CYCLE )
     {
@@ -698,12 +687,29 @@ task_runner_check_park(
     }
 }
 
-/* Between two tasks of a sliced pass: is there no time for another? */
-static inline int
-TaskRunner_SliceOver(struct TaskRunner* runner)
+/*
+ * A task's next unit was refused: it is passed over until the next pump. Only a
+ * queue that is given time refuses one.
+ */
+static inline void
+task_runner_refused(
+    struct TaskRunner* runner,
+    struct ToriRS_Task* task)
 {
-    struct ToriRS_Slice* slice = &runner->io->slice;
-    return slice->ledger ? Ledger_Over(slice->ledger) : ToriRS_SliceSpent(slice);
+    char line[192];
+
+    task->spent_pump = runner->pump;
+    if( runner->role == TASK_RUNNER_ROLE_NONE || runner->role == TASK_RUNNER_ROLE_BACKGROUND )
+        return;
+    snprintf(
+        line,
+        sizeof(line),
+        "%s on the %s queue stopped for a slice: only the background queue is given one",
+        task->name[0] ? task->name : "(unnamed)",
+        TaskRunner_RoleName(runner->role));
+    TaskRunner_ContractBreach(line);
+    assert(runner->role == TASK_RUNNER_ROLE_BACKGROUND);
+    task->spent_pump = 0;
 }
 
 /*
@@ -719,26 +725,23 @@ TaskRunner_SliceOver(struct TaskRunner* runner)
  * to THIS pass: their reads are the ones meant to go out together, so the
  * successor is re-read after the run.
  *
- * RENDER ends the walk on the main queue: the point of the request is that
+ * A task that waits for a frame ends the walk: the point of the request is that
  * this frame reaches the screen, and stepping other tasks past it would
- * publish their work on it too. The reads queued so far still go out. On any
- * other queue it is a contract violation (asyncio.h): reported, asserted,
- * and run past as a plain yield.
+ * publish their work on it too. The reads queued so far still go out.
  *
  * The strict FIFO's pass is one task: its head.
  *
- * With a deadline (TaskRunner_StepUntil: the background queue's alone) the
- * pump guarantee is kept: a task that has not
- * had its turn this pump runs whatever the clock says, and runs with grace
- * (ToriRS_Slice::grace) so its first PT_TASK_YIELD_IF_SPENT lets one unit of
- * work through -- except in a pass that is the frame ledger's, where every
- * unit is asked for and one that never fits is the ledger's to let through;
- * only tasks that HAVE had their turn are passed over once
- * the slice is up, or once the pass has queued TASK_RUNNER_SLICE_READS_MAX
- * reads. A task that stops itself for the slice no longer ends the walk:
- * the tasks behind it still get their turn. A pass with no deadline, which
- * is every pass of the main and the parallel queue, reads no clock for any
- * of this.
+ * With a deadline (TaskRunner_StepUntil: the background queue's alone) a turn
+ * goes on for as long as the units the task names fit
+ * (ToriRS_TaskQueue_RunTurn); the one that did not is asked for again before
+ * its next turn. The pump guarantee is kept: a task that has not had its turn
+ * this pump gets one whatever the clock says, and one unit in it -- except in a
+ * pass that is the frame ledger's, where every unit is asked for and one that
+ * never fits is the ledger's to let through. Only tasks that HAVE had their
+ * turn are passed over once the slice is up, or once the pass has queued
+ * TASK_RUNNER_SLICE_READS_MAX reads. A refusal does not end the walk: the tasks
+ * behind it still get their turn. A pass with no deadline, which is every pass
+ * of the main and the parallel queue, reads no clock for any of this.
  */
 static inline enum TaskRunnerStat
 TaskRunner_Step(struct TaskRunner* runner)
@@ -746,13 +749,12 @@ TaskRunner_Step(struct TaskRunner* runner)
     struct ToriRS_Task* task;
     struct ToriRS_Task* next;
     int ran = 0;
-    int runs = 0;
     int waiting = 0;
     int render = 0;
     int spent = 0;
     int timed;
-    /* A task that stopped for its slice earlier in this pump was passed over. */
-    int passed_spent = 0;
+    /* A task whose unit was refused was passed over. */
+    int passed_refused = 0;
     struct TaskProfPass prof;
 
     assert(runner);
@@ -772,7 +774,8 @@ TaskRunner_Step(struct TaskRunner* runner)
     {
         struct TaskRunnerTaskTelemetry* row;
         int had_turn;
-        int stat;
+        int owed;
+        enum ToriRS_TaskStep step;
 
         next = task->next;
         /* A pass for one tree of work (TaskRunner_RunTree): the rest of
@@ -782,11 +785,11 @@ TaskRunner_Step(struct TaskRunner* runner)
             waiting = 1;
             continue;
         }
-        /* It stopped for its slice earlier in this pump: its next turn is
-         * the next pump's. The rest go on while the slice lasts. */
+        /* Its unit was refused earlier in this pump: its next turn is the next
+         * pump's. The rest go on while the slice lasts. */
         if( runner->parallel && runner->in_pump && task->spent_pump == runner->pump )
         {
-            passed_spent = 1;
+            passed_refused = 1;
             continue;
         }
         /* Waiting on its read, or parked on a trigger, a count or a
@@ -806,7 +809,7 @@ TaskRunner_Step(struct TaskRunner* runner)
             /* Overlapping and timed: only a task that has had its turn
              * this pump is passed over, for the slice or for the batch;
              * the walk goes on to the ones that have not. */
-            if( spent || TaskRunner_SliceOver(runner) )
+            if( spent || ToriRS_SliceOver(&runner->io->slice) )
             {
                 spent = 1;
                 continue;
@@ -815,21 +818,30 @@ TaskRunner_Step(struct TaskRunner* runner)
                 continue;
         }
 
+        task->turn = runner->pump;
+        owed = timed && !had_turn && !runner->io->slice.ledger;
+        if( task->unit.amount > 0 && task->unit.kind != LEDGER_NO_KIND )
+        {
+            /* The unit it was refused last time. */
+            if( !owed && !ToriRS_SliceFits(&runner->io->slice, task->unit.kind, task->unit.amount) )
+            {
+                task_runner_refused(runner, task);
+                passed_refused = 1;
+                continue;
+            }
+            owed = 0;
+        }
+
         runner->tasks_run++;
         row = TaskRunnerTelemetry_Run(&runner->telemetry, task);
-        runs++;
-        task->turn = runner->pump;
-        runner->io->slice.grace = timed && runner->parallel && !had_turn && !runner->io->slice.ledger;
-        runner->io->slice.refused = 0;
         TaskProf_StepBegin(runner, &prof, task);
         LongFrame_TaskBegin(task->name);
-        stat = ToriRS_TaskQueue_RunTask(runner->queue, runner->io, task);
+        step = ToriRS_TaskQueue_RunTurn(runner->queue, runner->io, task, owed);
         LongFrame_TaskEnd();
-        TaskProf_StepEnd(runner, &prof, task, stat);
-        runner->io->slice.grace = 0;
+        TaskProf_StepEnd(runner, &prof, task, step);
         if( runner->io->slice.ledger )
             Ledger_Done(runner->io->slice.ledger);
-        if( stat == TORIRS_ASYNCIO_STAT_DONE )
+        if( step == TORIRS_STEP_DONE )
         {
             /* Freed; the successor taken before it ran stands. */
             ran = 1;
@@ -844,48 +856,20 @@ TaskRunner_Step(struct TaskRunner* runner)
         TaskRunnerTelemetry_Yielded(row, task);
         task_runner_check_park(runner, task);
         next = task->next;
-        if( !TaskRunner_ResultLegal(runner, stat) )
-        {
-            char line[160];
-            snprintf(
-                line,
-                sizeof(line),
-                "task %s returned %s on the %s queue (RENDER is the main queue's alone, SPENT "
-                "the background queue's)",
-                task->name[0] ? task->name : "(unnamed)",
-                stat == TORIRS_ASYNCIO_STAT_RENDER ? "RENDER" : "SPENT",
-                TaskRunner_RoleName(runner->role));
-            TaskRunner_ContractBreach(line);
-            assert(TaskRunner_ResultLegal(runner, stat));
-            /* Run past as a plain yield: this queue's pump is not ended
-             * by one task's request. */
-            stat = TORIRS_ASYNCIO_STAT_YIELD;
-        }
-        if( stat == TORIRS_ASYNCIO_STAT_RENDER )
-        {
-            runner->render = task->render;
-            runner->render_caption[0] = '\0';
-            if( task->render.caption )
-                snprintf(
-                    runner->render_caption, sizeof(runner->render_caption), "%s", task->render.caption);
-            runner->render.caption = runner->render_caption;
+        if( step == TORIRS_STEP_WAIT && task->parked && task->park.kind == TORIRS_TASK_WAIT_FRAME )
             render = 1;
-        }
-        else if( stat == TORIRS_ASYNCIO_STAT_SPENT )
-        {
-            /* It ran, and stopped for the slice: not again this pump. The
-             * pass is spent only if the slice is (the clock said so); a
-             * task that stops of its own accord does not end the round for
-             * the others. */
+        else
             ran = 1;
-            task->spent_pump = runner->pump;
-            if( runner->io->slice.spent || !runner->parallel )
+        if( step == TORIRS_STEP_MORE && task->unit.amount > 0 )
+        {
+            task_runner_refused(runner, task);
+            /* The pass is spent only if the slice is; a unit refused by the
+             * ledger does not end the round for the others. */
+            if( runner->io->slice.spent )
                 spent = 1;
         }
-        else
-            ran = 1; /* a yield, or a park: it ran up to it */
 
-        /* Strict FIFO: the head yielded, so nothing behind it may run. */
+        /* Strict FIFO: the head has not ended, so nothing behind it may run. */
         if( !runner->parallel )
             break;
     }
@@ -899,10 +883,7 @@ TaskRunner_Step(struct TaskRunner* runner)
 
     runner->progressed = ran;
     if( render )
-    {
-        runner->render_owed = 1;
         return TASK_RUNNER_RENDER;
-    }
     if( runner->queue->head == NULL )
         return TASK_RUNNER_IDLE;
     if( spent )
@@ -913,9 +894,8 @@ TaskRunner_Step(struct TaskRunner* runner)
     }
     if( ran )
         return TASK_RUNNER_PROGRESSED;
-    /* Nothing ran but a task waiting for the next pump: this pump is done.
-     * Only a sliced queue's task returns SPENT (TaskRunner_ResultLegal). */
-    if( passed_spent )
+    /* Nothing ran but what waits for the next pump: this pump is done. */
+    if( passed_refused )
     {
         assert(runner->role != TASK_RUNNER_ROLE_PARALLEL);
         return TASK_RUNNER_SPENT;
@@ -1227,19 +1207,15 @@ TaskRunner_StepUntil(
         TaskRunner_PumpBegin(runner);
     runner->io->slice.deadline_us = deadline_us;
     runner->io->slice.spent = 0;
-    runner->io->slice.grace = 0;
-    /* THE ONE PLACE a slice is made a slice a task may stop for: only on
-     * the background queue (and a role-less test runner). Anywhere else
-     * ToriRS_SliceSpent answers "not over" whatever the deadline. */
+    /* THE ONE PLACE a slice is made one in which a unit may not fit: only on
+     * the background queue (and a role-less test runner). */
     runner->io->slice.sliced =
         runner->role == TASK_RUNNER_ROLE_BACKGROUND || runner->role == TASK_RUNNER_ROLE_NONE;
     runner->io->slice.ledger = deadline_us != 0 && runner->io->slice.sliced ? runner->ledger : NULL;
     stat = TaskRunner_Step(runner);
     runner->io->slice.ledger = NULL;
-    runner->io->slice.refused = 0;
     runner->io->slice.deadline_us = 0;
     runner->io->slice.spent = 0;
-    runner->io->slice.grace = 0;
     runner->io->slice.sliced = 0;
     if( lone )
         runner->in_pump = 0;
@@ -1504,9 +1480,8 @@ TaskRunner_PumpToStandstill(
  * would run nothing. Callers that must settle such a task step both queues
  * instead -- see App_BootWait.
  *
- * A render request is honoured as a plain yield: a blocking drain has no
- * frame loop to hand the screen to. The task still gets stepped again, which
- * is all it actually needs. */
+ * A frame asked for counts as shown: a blocking drain has no frame loop to hand
+ * the screen to. */
 static inline void
 TaskRunner_Drain(struct TaskRunner* runner)
 {
@@ -1515,6 +1490,7 @@ TaskRunner_Drain(struct TaskRunner* runner)
     do
     {
         stat = TaskRunner_Step(runner);
+        TaskRunner_RenderShown(runner);
     } while( stat != TASK_RUNNER_IDLE && !(stat == TASK_RUNNER_WAITING && TaskRunner_ReadsOutstanding(runner) == 0) );
 }
 

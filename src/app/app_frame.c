@@ -1384,10 +1384,7 @@ app_drain_main_body(struct App* app)
     int parallel_rounds = 0;
 
     assert(app);
-    /* Owed only to a task still queued: a request whose task has since ended
-     * (the headless App_BootWait steps the boot past its requests, and the
-     * first frame then finds the boot gone) holds nothing. */
-    if( TaskRunner_RenderOwed(&app->packet_runner) && app->packet_runner.queue->head )
+    if( TaskRunner_RenderOwed(&app->packet_runner) )
     {
         app->packet_runner.progressed = 0;
         TaskRunner_SetHadWork(&app->packet_runner, 1);

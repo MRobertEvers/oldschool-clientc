@@ -280,7 +280,7 @@ test_prefs_persistence(void)
     io = ToriRS_IOBatch_New();
     task = CreateTask_PrefsSave(&saved, path);
     io->task = task;
-    while( task_run(task, io) == PT_YIELDED )
+    while( task_step(task, io) != TORIRS_STEP_DONE )
         PlatformX_IO_Process(px, io);
     task_free(task);
     CHECK(access(path, F_OK) == 0, "preferences written");
@@ -293,7 +293,7 @@ test_prefs_persistence(void)
     RS_CS2Host_SetOption(&host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME, 100);
     task = CreateTask_PrefsLoad(&loaded, path);
     io->task = task;
-    while( task_run(task, io) == PT_YIELDED )
+    while( task_step(task, io) != TORIRS_STEP_DONE )
         PlatformX_IO_Process(px, io);
     task_free(task);
     RS_Prefs_ApplyToHost(&loaded, &host);
@@ -372,7 +372,7 @@ test_prefs_persistence(void)
     memset(&loaded, 0, sizeof(loaded));
     task = CreateTask_PrefsLoad(&loaded, path);
     io->task = task;
-    while( task_run(task, io) == PT_YIELDED )
+    while( task_step(task, io) != TORIRS_STEP_DONE )
         PlatformX_IO_Process(px, io);
     task_free(task);
     CHECK(

@@ -57,7 +57,7 @@ StagedTask_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_BEGIN(&self->pt);
     for( self->stage = 0; self->stage < 3; self->stage++ )
     {
-        PT_TASK_YIELD_TO_RENDER(
+        PT_TASK_AWAIT_FRAME(
             TORIRS_RENDER_BOOT_BAR, k_percents[self->stage], k_captions[self->stage]);
         self->completed++;
     }
@@ -103,13 +103,13 @@ static struct ToriRS_TaskVTable k_quiet_vtable = {
 };
 
 /*
- * A render yield stops the queue and names its picture.
+ * A task that asks for a frame waits for it, and its picture is named.
  *
  * Asserted on the queue rather than the runner so the contract is pinned where
- * it is implemented; the runner test below covers the hand-off.
+ * it is implemented; queue_contract_test covers the runner's half.
  */
 static void
-test_render_yield_stops_the_queue(void)
+test_a_frame_asked_for_is_waited_for(void)
 {
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
@@ -122,23 +122,21 @@ test_render_yield_stops_the_queue(void)
 
     for( int i = 0; i < 3; i++ )
     {
-        int stat = ToriRS_TaskQueue_Run(queue, io);
-
-        TEST_ASSERT(stat == TORIRS_ASYNCIO_STAT_RENDER, "a render yield unwinds the queue");
+        TEST_ASSERT(ToriRS_TaskQueue_Run(queue, io) == TORIRS_STEP_WAIT, "a frame asked for is a wait");
         TEST_ASSERT(queue->head == &staged.task, "the task stays queued across the request");
-        TEST_ASSERT(staged.task.wants_render != 0, "the request is still set on the task");
-        TEST_ASSERT(
-            staged.task.render.percent == k_percents[i], "the request carries this stage's bar");
-        TEST_ASSERT(
-            staged.task.render.caption == k_captions[i], "and this stage's words");
-        TEST_ASSERT(
-            staged.task.render.intent == TORIRS_RENDER_BOOT_BAR, "and what to draw them on");
+        TEST_ASSERT(staged.task.parked != 0, "it is parked");
+        TEST_ASSERT(staged.task.park.kind == TORIRS_TASK_WAIT_FRAME, "on the frame");
+        TEST_ASSERT(io->frame.percent == k_percents[i], "the request carries this stage's bar");
+        TEST_ASSERT(strcmp(io->frame.caption, k_captions[i]) == 0, "and this stage's words");
+        TEST_ASSERT(io->frame.intent == TORIRS_RENDER_BOOT_BAR, "and what to draw them on");
+        TEST_ASSERT(ToriRS_TaskQueue_Run(queue, io) == TORIRS_STEP_WAIT, "stepping the queue shows no frame");
         TEST_ASSERT(staged.completed == i, "the stage's work has not run yet");
+        ToriRS_Trigger_Fire(&io->frame.shown);
     }
 
-    TEST_ASSERT(
-        ToriRS_TaskQueue_Run(queue, io) == TORIRS_ASYNCIO_STAT_DONE, "then the task finishes");
+    TEST_ASSERT(ToriRS_TaskQueue_Run(queue, io) == TORIRS_STEP_DONE, "then the task finishes");
     TEST_ASSERT(staged.completed == 3, "every stage ran");
+    TEST_ASSERT(io->frame.percent == k_percents[2], "what was asked for last stays on the screen");
 
     ToriRS_TaskQueue_Free(queue);
     ToriRS_IOBatch_Free(io);
@@ -156,7 +154,7 @@ test_a_plain_yield_still_settles_through(void)
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
     static struct QuietTask quiet;
-    int stat;
+    enum ToriRS_TaskStep step;
     int passes = 0;
 
     memset(&quiet, 0, sizeof(quiet));
@@ -166,10 +164,10 @@ test_a_plain_yield_still_settles_through(void)
 
     do
     {
-        stat = ToriRS_TaskQueue_Run(queue, io);
+        step = ToriRS_TaskQueue_Run(queue, io);
         passes++;
-        TEST_ASSERT(stat != TORIRS_ASYNCIO_STAT_RENDER, "a task that asks for nothing gets nothing");
-    } while( stat == TORIRS_ASYNCIO_STAT_YIELD && passes < 8 );
+        TEST_ASSERT(step != TORIRS_STEP_WAIT, "a task that asks for nothing waits for nothing");
+    } while( step == TORIRS_STEP_MORE && passes < 8 );
 
     TEST_ASSERT(quiet.completed == 3, "the quiet task ran every step");
 
@@ -178,30 +176,34 @@ test_a_plain_yield_still_settles_through(void)
 }
 
 /*
- * The request is cleared on resume, exactly like `blocked`.
- *
- * It describes one yield, never a standing mode: a task that asks for a frame
- * once and then works on must not keep interrupting every pass afterwards.
+ * A task freed while its frame is owed takes nothing with it: the next to ask
+ * asks as the first did.
  */
 static void
-test_the_request_does_not_persist(void)
+test_a_task_freed_while_a_frame_is_owed(void)
 {
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
-    static struct StagedTask staged;
+    static struct StagedTask first;
+    static struct StagedTask second;
 
-    memset(&staged, 0, sizeof(staged));
-    staged.task.vtable = &k_staged_vtable;
-    snprintf(staged.task.name, sizeof(staged.task.name), "staged");
-    ToriRS_TaskQueue_Add(queue, &staged.task);
+    memset(&first, 0, sizeof(first));
+    first.task.vtable = &k_staged_vtable;
+    snprintf(first.task.name, sizeof(first.task.name), "first");
+    ToriRS_TaskQueue_Add(queue, &first.task);
+    TEST_ASSERT(ToriRS_TaskQueue_Run(queue, io) == TORIRS_STEP_WAIT, "it waits for its frame");
+    ToriRS_TaskQueue_Free(queue);
+    TEST_ASSERT(ToriRS_Trigger_Subscribers(&io->frame.shown) == 0, "nobody waits for it any more");
 
-    ToriRS_TaskQueue_Run(queue, io);
-    TEST_ASSERT(staged.task.wants_render != 0, "set by the yield");
-    /* Resuming clears it before the task body runs again. */
-    ToriRS_TaskQueue_Run(queue, io);
-    TEST_ASSERT(
-        staged.task.render.percent == k_percents[1],
-        "the second stage overwrote the first's request rather than inheriting it");
+    queue = ToriRS_TaskQueue_New();
+    memset(&second, 0, sizeof(second));
+    second.task.vtable = &k_staged_vtable;
+    snprintf(second.task.name, sizeof(second.task.name), "second");
+    ToriRS_TaskQueue_Add(queue, &second.task);
+    TEST_ASSERT(ToriRS_TaskQueue_Run(queue, io) == TORIRS_STEP_WAIT, "the next asks as well");
+    ToriRS_Trigger_Fire(&io->frame.shown);
+    TEST_ASSERT(ToriRS_TaskQueue_Run(queue, io) == TORIRS_STEP_WAIT, "goes on, and asks for its second");
+    TEST_ASSERT(second.completed == 1, "having done its first stage");
 
     ToriRS_TaskQueue_Free(queue);
     ToriRS_IOBatch_Free(io);
@@ -220,7 +222,7 @@ ChildTask_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     struct ChildTask* self = (struct ChildTask*)base;
     (void)io;
     PT_BEGIN(&self->pt);
-    PT_TASK_YIELD_TO_RENDER(TORIRS_RENDER_BOOT_BAR, 42, "from the child");
+    PT_TASK_AWAIT_FRAME(TORIRS_RENDER_BOOT_BAR, 42, "from the child");
     PT_END(&self->pt);
 }
 
@@ -282,24 +284,20 @@ test_a_child_can_ask_for_the_screen(void)
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
     static struct ParentTask parent;
-    int stat;
 
     memset(&parent, 0, sizeof(parent));
     parent.task.vtable = &k_parent_vtable;
     snprintf(parent.task.name, sizeof(parent.task.name), "parent");
     ToriRS_TaskQueue_Add(queue, &parent.task);
 
-    stat = ToriRS_TaskQueue_Run(queue, io);
-    TEST_ASSERT(stat == TORIRS_ASYNCIO_STAT_RENDER, "the child's request unwinds the queue");
-    TEST_ASSERT(
-        parent.task.render.percent == 42, "and arrives on the task the runner can see");
-    TEST_ASSERT(
-        strcmp(parent.task.render.caption, "from the child") == 0,
-        "with the child's own words");
+    TEST_ASSERT(ToriRS_TaskQueue_Run(queue, io) == TORIRS_STEP_WAIT, "the child's request unwinds the queue");
+    TEST_ASSERT(parent.task.parked != 0, "the task the runner can see waits");
+    TEST_ASSERT(io->frame.percent == 42, "for the child's frame");
+    TEST_ASSERT(strcmp(io->frame.caption, "from the child") == 0, "with the child's own words");
     TEST_ASSERT(parent.done == 0, "the parent has not run past the await");
 
-    TEST_ASSERT(
-        ToriRS_TaskQueue_Run(queue, io) == TORIRS_ASYNCIO_STAT_DONE, "then both finish");
+    ToriRS_Trigger_Fire(&io->frame.shown);
+    TEST_ASSERT(ToriRS_TaskQueue_Run(queue, io) == TORIRS_STEP_DONE, "then both finish");
     TEST_ASSERT(parent.done == 1, "the parent ran on");
 
     ToriRS_TaskQueue_Free(queue);
@@ -312,9 +310,9 @@ main(void)
     g_failures = 0;
     g_checks = 0;
 
-    test_render_yield_stops_the_queue();
+    test_a_frame_asked_for_is_waited_for();
     test_a_plain_yield_still_settles_through();
-    test_the_request_does_not_persist();
+    test_a_task_freed_while_a_frame_is_owed();
     test_a_child_can_ask_for_the_screen();
 
     if( g_failures )
