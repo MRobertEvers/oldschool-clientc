@@ -40,19 +40,18 @@ struct ToriRS_Model*
 CoopModelDecode_Open(struct CoopParcel const* part);
 
 enum CoopStep
-CoopModelDecode_Step(struct CoopSealed* self);
+CoopModelDecode_Begin(struct CoopSealed* self);
 
-struct CoopModelDecodeState
-{
-    int asked;
-};
+enum CoopStep
+CoopModelDecode_Step(struct CoopSealed* self);
 
 /* Its peak: the largest model of rev 242 is 160 KB, 400 KB decoded, held as
  * the library decodes it and as a part. */
 #define COOP_MODEL_DECODE_KIND                                                                     \
-    {                                                                                              \
-        .name = "model decode", .state_bytes = sizeof(struct CoopModelDecodeState),                \
-        .peak_bytes = 1024u * 1024u, .rounds_max = 1, .step = CoopModelDecode_Step                 \
-    }
+    { .name = "model decode",                                                                      \
+      .peak_bytes = 1024u * 1024u,                                                                 \
+      .rounds_max = 1,                                                                             \
+      .begin = CoopModelDecode_Begin,                                                              \
+      .step = CoopModelDecode_Step }
 
 #endif

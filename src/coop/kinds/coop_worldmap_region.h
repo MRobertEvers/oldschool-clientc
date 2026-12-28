@@ -84,10 +84,13 @@ struct RSCache_WorldMapGeography*
 CoopWorldMapRegion_Open(struct CoopParcel const* part);
 
 enum CoopStep
+CoopWorldMapRegion_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopWorldMapRegion_Step(struct CoopSealed* self);
 
 void
-CoopWorldMapRegion_Drop(void* state);
+CoopWorldMapRegion_Free(void* state);
 
 struct CoopWorldMapGroup;
 
@@ -104,10 +107,12 @@ struct CoopWorldMapRegionState
 };
 
 #define COOP_WORLDMAP_REGION_KIND                                                                  \
-    {                                                                                              \
-        .name = "world map region", .state_bytes = sizeof(struct CoopWorldMapRegionState),         \
-        .peak_bytes = 2u * 1024u * 1024u, .rounds_max = 3, .step = CoopWorldMapRegion_Step,        \
-        .drop = CoopWorldMapRegion_Drop                                                            \
-    }
+    { .name = "world map region",                                                                  \
+      .state_bytes = sizeof(struct CoopWorldMapRegionState),                                       \
+      .peak_bytes = 2u * 1024u * 1024u,                                                            \
+      .rounds_max = 3,                                                                             \
+      .begin = CoopWorldMapRegion_Begin,                                                           \
+      .step = CoopWorldMapRegion_Step,                                                             \
+      .free = CoopWorldMapRegion_Free }
 
 #endif

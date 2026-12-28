@@ -104,13 +104,19 @@ struct CoopWorldState
 };
 
 enum CoopStep
+CoopWorldRegion_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopWorldRegion_Step(struct CoopSealed* self);
+
+enum CoopStep
+CoopWorldZone_Begin(struct CoopSealed* self);
 
 enum CoopStep
 CoopWorldZone_Step(struct CoopSealed* self);
 
 void
-CoopWorld_Drop(void* state);
+CoopWorld_Free(void* state);
 
 void
 CoopWorld_Prepare(void);
@@ -125,8 +131,9 @@ CoopWorld_Prepare(void);
       .peak_bytes = COOP_WORLD_REGION_BYTES,                                                       \
       .else_here = 1,                                                                              \
       .rounds_max = 4,                                                                             \
+      .begin = CoopWorldRegion_Begin,                                                              \
       .step = CoopWorldRegion_Step,                                                                \
-      .drop = CoopWorld_Drop,                                                                      \
+      .free = CoopWorld_Free,                                                                      \
       .prepare = CoopWorld_Prepare }
 #define COOP_WORLD_ZONE_KIND                                                                       \
     { .name = "WorldZone",                                                                         \
@@ -135,7 +142,8 @@ CoopWorld_Prepare(void);
       .loop_bytes = COOP_WORLD_REGION_BYTES,                                                       \
       .else_here = 1,                                                                              \
       .rounds_max = 6,                                                                             \
+      .begin = CoopWorldZone_Begin,                                                                \
       .step = CoopWorldZone_Step,                                                                  \
-      .drop = CoopWorld_Drop }
+      .free = CoopWorld_Free }
 
 #endif

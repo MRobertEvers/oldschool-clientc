@@ -59,10 +59,13 @@ CoopWorldMapDecode_In(
     int texture_archive);
 
 enum CoopStep
+CoopWorldMapDecode_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopWorldMapDecode_Step(struct CoopSealed* self);
 
 void
-CoopWorldMapDecode_Drop(void* state);
+CoopWorldMapDecode_Free(void* state);
 
 struct CoopWorldMapDecodeState
 {
@@ -80,10 +83,12 @@ struct CoopWorldMapDecodeState
  * the largest picture (768 by 544) as inflated rows, as pixels and as a part, 4.6
  * MB; with room for a cache with a larger one. */
 #define COOP_WORLDMAP_DECODE_KIND                                                                  \
-    {                                                                                              \
-        .name = "world map decode", .state_bytes = sizeof(struct CoopWorldMapDecodeState),         \
-        .peak_bytes = 12u * 1024u * 1024u, .rounds_max = 2, .step = CoopWorldMapDecode_Step,       \
-        .drop = CoopWorldMapDecode_Drop                                                            \
-    }
+    { .name = "world map decode",                                                                  \
+      .state_bytes = sizeof(struct CoopWorldMapDecodeState),                                       \
+      .peak_bytes = 12u * 1024u * 1024u,                                                           \
+      .rounds_max = 2,                                                                             \
+      .begin = CoopWorldMapDecode_Begin,                                                           \
+      .step = CoopWorldMapDecode_Step,                                                             \
+      .free = CoopWorldMapDecode_Free }
 
 #endif

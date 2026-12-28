@@ -26,18 +26,22 @@ CoopArchiveRead_In(
 /* A part is the store's answer (coop_archive_bytes.h). It may be another's
  * too: it is only read. */
 enum CoopStep
+CoopArchiveRead_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopArchiveRead_Step(struct CoopSealed* self);
 
 struct CoopArchiveReadState
 {
-    int asked;
     int at;
 };
 
 #define COOP_ARCHIVE_READ_KIND                                                                     \
-    {                                                                                              \
-        .name = "archive read", .state_bytes = sizeof(struct CoopArchiveReadState),                \
-        .peak_bytes = 2u * 1024u * 1024u, .rounds_max = 1, .step = CoopArchiveRead_Step            \
-    }
+    { .name = "archive read",                                                                      \
+      .state_bytes = sizeof(struct CoopArchiveReadState),                                          \
+      .peak_bytes = 2u * 1024u * 1024u,                                                            \
+      .rounds_max = 1,                                                                             \
+      .begin = CoopArchiveRead_Begin,                                                              \
+      .step = CoopArchiveRead_Step }
 
 #endif

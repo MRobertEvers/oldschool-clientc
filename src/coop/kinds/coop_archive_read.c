@@ -24,19 +24,22 @@ CoopArchiveRead_In(
 }
 
 enum CoopStep
+CoopArchiveRead_Begin(struct CoopSealed* self)
+{
+    struct CoopArchiveReadIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopArchiveReadIn);
+
+    for( int i = 0; i < in->count; i++ )
+        CoopSealed_Ask(self, in->keys[i]);
+    return COOP_STEP_WAIT;
+}
+
+enum CoopStep
 CoopArchiveRead_Step(struct CoopSealed* self)
 {
     struct CoopArchiveReadIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopArchiveReadIn);
     struct CoopArchiveReadState* const state = self->state;
     struct CoopAnswer const* answer;
 
-    if( !state->asked )
-    {
-        state->asked = 1;
-        for( int i = 0; i < in->count; i++ )
-            CoopSealed_Ask(self, in->keys[i]);
-        return COOP_STEP_WAIT;
-    }
     answer = &self->answers[state->at++];
     self->emit = answer->parcel ? CoopParcel_Hold((struct CoopParcel*)answer->parcel)
                                 : CoopArchiveBytes_NewNothing(answer->status);

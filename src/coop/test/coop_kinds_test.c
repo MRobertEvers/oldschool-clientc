@@ -303,7 +303,8 @@ add_sequences(
         /* What it asks for is stored as it asks for it. */
         sealed.in = in;
         sealed.state = &state;
-        while( CoopSequenceDecode_Step(&sealed) == COOP_STEP_WAIT )
+        for( enum CoopStep step = CoopSequenceDecode_Begin(&sealed); step == COOP_STEP_WAIT;
+             step = CoopSequenceDecode_Step(&sealed) )
         {
             sealed.answer_count = sealed.ask_count;
             for( int ask = 0; ask < sealed.ask_count; ask++ )
@@ -330,7 +331,7 @@ add_sequences(
             ToriDraw_AnimationFree(anim);
         }
         CoopParcel_Free(sealed.emit);
-        CoopSequenceDecode_Drop(&state);
+        CoopSequenceDecode_Free(&state);
         KindsSet_Add(set, COOP_KIND_SEQUENCE_DECODE, in);
     }
     CHECK(skeletal > 2, "skeletal sequences are among them");

@@ -27,6 +27,7 @@ struct CoopRun
     int run;
     int kind;
     int urgent;
+    int begun;
     int parts;
     int rounds;
     struct CoopParcel* in;

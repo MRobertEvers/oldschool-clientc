@@ -62,17 +62,16 @@ CoopTextureDecode_Open(
     struct RSCache_Dat2Texture const* def);
 
 enum CoopStep
+CoopTextureDecode_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopTextureDecode_Step(struct CoopSealed* self);
 
-struct CoopTextureDecodeState
-{
-    int asked;
-};
-
 #define COOP_TEXTURE_DECODE_KIND                                                                   \
-    {                                                                                              \
-        .name = "texture decode", .state_bytes = sizeof(struct CoopTextureDecodeState),            \
-        .peak_bytes = 512u * 1024u, .rounds_max = 1, .step = CoopTextureDecode_Step                \
-    }
+    { .name = "texture decode",                                                                    \
+      .peak_bytes = 512u * 1024u,                                                                  \
+      .rounds_max = 1,                                                                             \
+      .begin = CoopTextureDecode_Begin,                                                            \
+      .step = CoopTextureDecode_Step }
 
 #endif

@@ -15,8 +15,7 @@
 enum
 {
     /* To the region. */
-    AT_START = 0,
-    AT_WINDOW,
+    AT_WINDOW = 0,
     AT_RECORDS,
     AT_GROUND,
     AT_FACTS,
@@ -138,19 +137,12 @@ keep(
     state->at = AT_REGION;
 }
 
-/* A step towards a builder that has the region of the window `key`. */
+/* A step towards a builder that has the window's region. */
 static enum CoopStep
 to_region(
     struct CoopSealed* self,
-    struct CoopWorldState* state,
-    uint64_t key)
+    struct CoopWorldState* state)
 {
-    if( state->at == AT_START )
-    {
-        state->at = AT_WINDOW;
-        CoopSealed_Ask(self, key);
-        return COOP_STEP_WAIT;
-    }
     if( state->at == AT_WINDOW )
     {
         /* Taken down: nobody wants it any more. */
@@ -243,13 +235,19 @@ region_part(
 }
 
 enum CoopStep
+CoopWorldRegion_Begin(struct CoopSealed* self)
+{
+    CoopSealed_Ask(self, COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldRegionIn)->window);
+    return COOP_STEP_WAIT;
+}
+
+enum CoopStep
 CoopWorldRegion_Step(struct CoopSealed* self)
 {
     struct CoopWorldState* const state = self->state;
 
     if( state->at != AT_REGION )
-        return to_region(
-            self, state, COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldRegionIn)->window);
+        return to_region(self, state);
     self->emit = region_part(self, state);
     return COOP_STEP_DONE;
 }
@@ -277,6 +275,13 @@ zone_part(
 }
 
 enum CoopStep
+CoopWorldZone_Begin(struct CoopSealed* self)
+{
+    CoopSealed_Ask(self, COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldZoneIn)->window);
+    return COOP_STEP_WAIT;
+}
+
+enum CoopStep
 CoopWorldZone_Step(struct CoopSealed* self)
 {
     struct CoopWorldState* const state = self->state;
@@ -285,7 +290,7 @@ CoopWorldZone_Step(struct CoopSealed* self)
     int count;
 
     if( state->at < AT_REGION )
-        return to_region(self, state, in->window);
+        return to_region(self, state);
     if( state->at == AT_REGION )
     {
         count = WorldBuilder_ZoneLocs(
@@ -329,7 +334,7 @@ CoopWorldZone_Step(struct CoopSealed* self)
 /* ---- both ----------------------------------------------------------------- */
 
 void
-CoopWorld_Drop(void* state)
+CoopWorld_Free(void* state)
 {
     struct CoopWorldState* const self = state;
 

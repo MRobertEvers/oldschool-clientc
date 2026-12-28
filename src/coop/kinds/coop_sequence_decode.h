@@ -45,10 +45,13 @@ struct ToriDraw_Animation*
 CoopSequenceDecode_Open(struct CoopParcel const* part);
 
 enum CoopStep
+CoopSequenceDecode_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopSequenceDecode_Step(struct CoopSealed* self);
 
 void
-CoopSequenceDecode_Drop(void* state);
+CoopSequenceDecode_Free(void* state);
 
 struct CoopSequenceFrame;
 
@@ -69,10 +72,12 @@ struct CoopSequenceDecodeState
 
 /* Its peak: the frames as made and as a part. */
 #define COOP_SEQUENCE_DECODE_KIND                                                                  \
-    {                                                                                              \
-        .name = "sequence decode", .state_bytes = sizeof(struct CoopSequenceDecodeState),          \
-        .peak_bytes = 14u * 1024u * 1024u, .rounds_max = 2, .step = CoopSequenceDecode_Step,       \
-        .drop = CoopSequenceDecode_Drop                                                            \
-    }
+    { .name = "sequence decode",                                                                   \
+      .state_bytes = sizeof(struct CoopSequenceDecodeState),                                       \
+      .peak_bytes = 14u * 1024u * 1024u,                                                           \
+      .rounds_max = 2,                                                                             \
+      .begin = CoopSequenceDecode_Begin,                                                           \
+      .step = CoopSequenceDecode_Step,                                                             \
+      .free = CoopSequenceDecode_Free }
 
 #endif

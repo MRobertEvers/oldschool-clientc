@@ -8,7 +8,7 @@
 #include <assert.h>
 
 enum CoopStep
-CoopWorldRegion_Step(struct CoopSealed* self)
+CoopWorldRegion_Begin(struct CoopSealed* self)
 {
     (void)self;
     assert(0 && "this program links no world builder");
@@ -16,13 +16,25 @@ CoopWorldRegion_Step(struct CoopSealed* self)
 }
 
 enum CoopStep
+CoopWorldRegion_Step(struct CoopSealed* self)
+{
+    return CoopWorldRegion_Begin(self);
+}
+
+enum CoopStep
+CoopWorldZone_Begin(struct CoopSealed* self)
+{
+    return CoopWorldRegion_Begin(self);
+}
+
+enum CoopStep
 CoopWorldZone_Step(struct CoopSealed* self)
 {
-    return CoopWorldRegion_Step(self);
+    return CoopWorldRegion_Begin(self);
 }
 
 void
-CoopWorld_Drop(void* state)
+CoopWorld_Free(void* state)
 {
     (void)state;
 }

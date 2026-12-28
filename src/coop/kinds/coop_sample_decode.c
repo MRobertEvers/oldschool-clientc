@@ -33,33 +33,6 @@ CoopSampleDecode_In(
     return in;
 }
 
-/* The setup, when a sample needs it, and every sample. */
-static void
-ask(
-    struct CoopSealed* self,
-    struct CoopSampleDecodeIn const* in,
-    struct CoopSampleDecodeState* state)
-{
-    int vorbis = 0;
-
-    for( int i = 0; i < in->count; i++ )
-    {
-        int const table =
-            in->samples[i].effect ? RSCACHE_DAT2_TABLE_SOUND_EFFECTS : RSCACHE_DAT2_TABLE_MUSIC_SAMPLES;
-
-        vorbis |= !in->samples[i].effect;
-        CoopSealed_Ask(self, CoopArchiveBytes_Key(table, in->samples[i].id));
-    }
-    state->setup_at = -1;
-    if( vorbis )
-    {
-        state->setup_at = in->count;
-        CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, in->setup_id));
-    }
-    state->profile = CoopProfile_Bind(&in->profile);
-    state->asked = 1;
-}
-
 /* The part for the sample in hand; room for its samples is the caller's to
  * fill. */
 static struct CoopParcel*
@@ -183,7 +156,7 @@ setup_of(
 }
 
 static enum CoopStep
-begin_vorbis(
+open_vorbis(
     struct CoopSealed* self,
     struct CoopSampleDecodeState* state,
     struct CoopAnswer const* answer,
@@ -212,7 +185,7 @@ begin_vorbis(
 
 /* Set up the next sample's decode, or give the part that says why not. */
 static enum CoopStep
-begin(
+open_sample(
     struct CoopSealed* self,
     struct CoopSampleDecodeIn const* in,
     struct CoopSampleDecodeState* state)
@@ -224,7 +197,7 @@ begin(
         return give_none(self, COOP_SAMPLE_ABSENT);
     size = COOP_PARCEL_READ_ROOT(answer->parcel, struct CoopArchiveBytes)->size;
     if( !in->samples[state->at].effect )
-        return begin_vorbis(self, state, answer, size);
+        return open_vorbis(self, state, answer, size);
     /* The archive whole, and untrimmed: a song's percussion keeps its
      * lead-in. */
     state->effect = RSCache_SoundEffectNewDecode(&state->profile, CoopArchiveBytes_Data(answer->parcel), size);
@@ -237,17 +210,38 @@ begin(
     return give_none(self, COOP_SAMPLE_NOT_DECODED);
 }
 
+/* The setup, when a sample needs it, and every sample. */
+enum CoopStep
+CoopSampleDecode_Begin(struct CoopSealed* self)
+{
+    struct CoopSampleDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSampleDecodeIn);
+    struct CoopSampleDecodeState* const state = self->state;
+    int vorbis = 0;
+
+    for( int i = 0; i < in->count; i++ )
+    {
+        int const table =
+            in->samples[i].effect ? RSCACHE_DAT2_TABLE_SOUND_EFFECTS : RSCACHE_DAT2_TABLE_MUSIC_SAMPLES;
+
+        vorbis |= !in->samples[i].effect;
+        CoopSealed_Ask(self, CoopArchiveBytes_Key(table, in->samples[i].id));
+    }
+    state->setup_at = -1;
+    if( vorbis )
+    {
+        state->setup_at = in->count;
+        CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, in->setup_id));
+    }
+    state->profile = CoopProfile_Bind(&in->profile);
+    return COOP_STEP_WAIT;
+}
+
 enum CoopStep
 CoopSampleDecode_Step(struct CoopSealed* self)
 {
     struct CoopSampleDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSampleDecodeIn);
     struct CoopSampleDecodeState* const state = self->state;
 
-    if( !state->asked )
-    {
-        ask(self, in, state);
-        return COOP_STEP_WAIT;
-    }
     if( state->vorbis )
         return RSCache_VorbisSampleDecodeStep(state->vorbis, COOP_SAMPLE_DECODE_STEP_FRAMES)
                    ? finish_vorbis(self, state)
@@ -256,11 +250,11 @@ CoopSampleDecode_Step(struct CoopSealed* self)
         return RSCache_SoundRenderStep(state->render, COOP_SOUND_RENDER_STEP_SAMPLES)
                    ? finish_effect(self, state)
                    : COOP_STEP_MORE;
-    return begin(self, in, state);
+    return open_sample(self, in, state);
 }
 
 void
-CoopSampleDecode_Drop(void* state)
+CoopSampleDecode_Free(void* state)
 {
     struct CoopSampleDecodeState* const self = state;
 

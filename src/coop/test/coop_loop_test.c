@@ -17,25 +17,24 @@ enum
 
 struct SumState
 {
-    int asked;
     void* held;
 };
 
 /* Asks for keys 1..4 at once, then their sum; an absent one counts 1000. */
 static enum CoopStep
+sum_begin(struct CoopSealed* self)
+{
+    ((struct SumState*)self->state)->held = ToriMem_Alloc(ToriMem_Assets(), 64);
+    for( uint64_t key = 1; key <= 4; key++ )
+        CoopSealed_Ask(self, key);
+    return COOP_STEP_WAIT;
+}
+
+static enum CoopStep
 sum_step(struct CoopSealed* self)
 {
-    struct SumState* const state = self->state;
     uint32_t sum = number_of(self->in);
 
-    if( !state->asked )
-    {
-        state->asked = 1;
-        state->held = ToriMem_Alloc(ToriMem_Assets(), 64);
-        for( uint64_t key = 1; key <= 4; key++ )
-            CoopSealed_Ask(self, key);
-        return COOP_STEP_WAIT;
-    }
     for( int i = 0; i < self->answer_count; i++ )
         sum += self->answers[i].status == COOP_OK ? number_of(self->answers[i].parcel) : 1000u;
     self->emit = number(sum);
@@ -43,7 +42,7 @@ sum_step(struct CoopSealed* self)
 }
 
 static void
-sum_drop(void* state)
+sum_free(void* state)
 {
     ToriMem_Free(ToriMem_Assets(), ((struct SumState*)state)->held);
 }
@@ -58,7 +57,7 @@ parts_step(struct CoopSealed* self)
 }
 
 static enum CoopStep
-fails_step(struct CoopSealed* self)
+fails_begin(struct CoopSealed* self)
 {
     (void)self;
     return COOP_STEP_FAIL;
@@ -66,17 +65,16 @@ fails_step(struct CoopSealed* self)
 
 /* Cannot go on without key 7. */
 static enum CoopStep
+needs_begin(struct CoopSealed* self)
+{
+    CoopSealed_Ask(self, 7);
+    CoopSealed_Ask(self, 8);
+    return COOP_STEP_WAIT;
+}
+
+static enum CoopStep
 needs_step(struct CoopSealed* self)
 {
-    int* const asked = self->state;
-
-    if( !*asked )
-    {
-        *asked = 1;
-        CoopSealed_Ask(self, 7);
-        CoopSealed_Ask(self, 8);
-        return COOP_STEP_WAIT;
-    }
     return self->answers[0].status == COOP_OK ? COOP_STEP_DONE : COOP_STEP_FAIL;
 }
 
@@ -111,16 +109,18 @@ keeps_free(void* value)
 }
 
 static enum CoopStep
+keeps_begin(struct CoopSealed* self)
+{
+    *(int*)self->state = 1;
+    CoopSealed_Ask(self, 9);
+    return COOP_STEP_WAIT;
+}
+
+static enum CoopStep
 keeps_step(struct CoopSealed* self)
 {
     int* const step = self->state;
 
-    if( *step == 0 )
-    {
-        *step = 1;
-        CoopSealed_Ask(self, 9);
-        return COOP_STEP_WAIT;
-    }
     if( self->answers[0].kept->value )
     {
         self->emit =
@@ -149,16 +149,22 @@ static struct CoopSealedKind const k_kinds[KINDS] = {
     [SUM] = { .name = "sum",
              .state_bytes = sizeof(struct SumState),
              .rounds_max = 1,
+             .begin = sum_begin,
              .step = sum_step,
-             .drop = sum_drop },
-    [PARTS] = { .name = "parts", .state_bytes = sizeof(int), .step = parts_step },
-    [FAILS] = { .name = "fails", .step = fails_step },
-    [NEEDS] = { .name = "needs", .state_bytes = sizeof(int), .rounds_max = 1, .step = needs_step },
+             .free = sum_free },
+    [PARTS] = { .name = "parts", .state_bytes = sizeof(int), .begin = parts_step, .step = parts_step },
+    [FAILS] = { .name = "fails", .begin = fails_begin },
+    [NEEDS] = { .name = "needs", .rounds_max = 1, .begin = needs_begin, .step = needs_step },
     [RECORDS] = { .name = "records",
              .state_bytes = sizeof(int),
              .rounds_max = 2,
+             .begin = records_step,
              .step = records_step },
-    [KEEPS] = { .name = "keeps", .state_bytes = sizeof(int), .rounds_max = 1, .step = keeps_step },
+    [KEEPS] = { .name = "keeps",
+             .state_bytes = sizeof(int),
+             .rounds_max = 1,
+             .begin = keeps_begin,
+             .step = keeps_step },
 };
 
 static void

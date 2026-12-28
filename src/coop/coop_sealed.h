@@ -2,12 +2,11 @@
 #define COOP_SEALED_H
 
 /*
- * SEALED: all that a sealed task can see. A sealed task is one function that
- * is called until it says it is done. It sees its input, its own zeroed state,
+ * SEALED: all that a sealed task can see. A sealed task is begun once and then
+ * stepped until it says it is done. It sees its input, its own zeroed state,
  * the bytes it asked for and the records it needs, and nothing else: no clock,
- * no global, no client.
- * So it runs the same on the game thread and on any worker, and may be run
- * again from its input.
+ * no global, no client. So it runs the same on the game thread and on any
+ * worker, and may be run again from its input.
  *
  * A library of kinds includes this and nothing of the runtime.
  *
@@ -108,9 +107,13 @@ struct CoopSealedKind
      * Apple M4: between these. 0: its steps are what they are. */
     uint64_t work_least;
     uint64_t work_most;
+    /* Once, where it runs: its state made, its first asks. A unit of work like
+     * any other. */
+    enum CoopStep (*begin)(struct CoopSealed* self);
+    /* From then on. NULL: `begin` ends it. */
     enum CoopStep (*step)(struct CoopSealed* self);
     /* Free what the state holds, wherever the task stopped. NULL: nothing. */
-    void (*drop)(void* state);
+    void (*free)(void* state);
     /* Make the tables of the libraries it calls, on the thread that starts
      * the others, before any does. NULL: none. */
     void (*prepare)(void);

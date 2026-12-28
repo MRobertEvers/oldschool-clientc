@@ -314,8 +314,8 @@ free_run(
 
     make_unready(loop, run);
     /* The state may borrow from the answers. */
-    if( kind->drop && run->sealed.state )
-        kind->drop(run->sealed.state);
+    if( kind->free && run->sealed.state )
+        kind->free(run->sealed.state);
     ToriMem_Free(ToriMem_Assets(), run->sealed.state);
     let_go(loop, run);
     let_records_go(loop, run);
@@ -497,6 +497,7 @@ CoopLoop_Step(
 {
     struct CoopSealed* sealed;
     struct CoopMsg part;
+    enum CoopStep (*call)(struct CoopSealed* self);
     enum CoopStep step;
 
     assert(loop);
@@ -507,7 +508,10 @@ CoopLoop_Step(
         sealed->answers[0].making = run->pinned[0]->making && run->pinned[0]->making != run;
     if( sealed->work == 0u )
         sealed->work = loop->kinds[run->kind].work_most;
-    step = loop->kinds[run->kind].step(sealed);
+    call = run->begun ? loop->kinds[run->kind].step : loop->kinds[run->kind].begin;
+    assert(call);
+    run->begun = 1;
+    step = call(sealed);
     sealed->work = 0u;
     if( sealed->making && !run->pinned[0]->making )
         run->pinned[0]->making = run;

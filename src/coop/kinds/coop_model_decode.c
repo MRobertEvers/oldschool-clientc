@@ -60,19 +60,19 @@ CoopModelDecode_Open(struct CoopParcel const* part)
 }
 
 enum CoopStep
+CoopModelDecode_Begin(struct CoopSealed* self)
+{
+    CoopSealed_Ask(self, COOP_PARCEL_READ_ROOT(self->in, struct CoopModelDecodeIn)->key);
+    return COOP_STEP_WAIT;
+}
+
+enum CoopStep
 CoopModelDecode_Step(struct CoopSealed* self)
 {
     struct CoopModelDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopModelDecodeIn);
-    struct CoopModelDecodeState* const state = self->state;
     struct RSCache profile;
     struct RSCache_Model* cached;
 
-    if( !state->asked )
-    {
-        state->asked = 1;
-        CoopSealed_Ask(self, in->key);
-        return COOP_STEP_WAIT;
-    }
     if( self->answers[0].status != COOP_OK )
         return COOP_STEP_FAIL;
     profile = CoopProfile_Bind(&in->profile);

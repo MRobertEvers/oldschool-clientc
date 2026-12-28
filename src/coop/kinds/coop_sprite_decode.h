@@ -49,19 +49,18 @@ struct ToriRS_Sprite*
 CoopSpriteDecode_Open(struct CoopParcel const* part);
 
 enum CoopStep
-CoopSpriteDecode_Step(struct CoopSealed* self);
+CoopSpriteDecode_Begin(struct CoopSealed* self);
 
-struct CoopSpriteDecodeState
-{
-    int asked;
-};
+enum CoopStep
+CoopSpriteDecode_Step(struct CoopSealed* self);
 
 /* Its peak: the largest sprite of rev 242 is 3 MB of pixels, made over 2 MB of
  * indexed ones and the archive. */
 #define COOP_SPRITE_DECODE_KIND                                                                    \
-    {                                                                                              \
-        .name = "sprite decode", .state_bytes = sizeof(struct CoopSpriteDecodeState),              \
-        .peak_bytes = 7u * 1024u * 1024u, .rounds_max = 1, .step = CoopSpriteDecode_Step          \
-    }
+    { .name = "sprite decode",                                                                     \
+      .peak_bytes = 7u * 1024u * 1024u,                                                            \
+      .rounds_max = 1,                                                                             \
+      .begin = CoopSpriteDecode_Begin,                                                             \
+      .step = CoopSpriteDecode_Step }
 
 #endif

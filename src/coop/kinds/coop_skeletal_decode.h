@@ -52,10 +52,13 @@ CoopSkeletalDecode_TakePart(
     struct ToriDraw_SkeletalAnim** anim);
 
 enum CoopStep
+CoopSkeletalDecode_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopSkeletalDecode_Step(struct CoopSealed* self);
 
 void
-CoopSkeletalDecode_Drop(void* state);
+CoopSkeletalDecode_Free(void* state);
 
 struct CoopSkeletalDecodeState
 {
@@ -78,11 +81,14 @@ struct CoopSkeletalDecodeState
 /* Its peak, for the largest of rev 243: 5.8 MB of matrices as they are made, and a
  * track of them as a part. */
 #define COOP_SKELETAL_DECODE_KIND                                                                  \
-    {                                                                                              \
-        .name = "skeletal decode", .state_bytes = sizeof(struct CoopSkeletalDecodeState),          \
-        .peak_bytes = 10u * 1024u * 1024u, .rounds_max = 2,                                        \
-        .work_least = 20000u, .work_most = RSCACHE_UNPACK_SLICE, .step = CoopSkeletalDecode_Step,  \
-        .drop = CoopSkeletalDecode_Drop                                                            \
-    }
+    { .name = "skeletal decode",                                                                   \
+      .state_bytes = sizeof(struct CoopSkeletalDecodeState),                                       \
+      .peak_bytes = 10u * 1024u * 1024u,                                                           \
+      .rounds_max = 2,                                                                             \
+      .work_least = 20000u,                                                                        \
+      .work_most = RSCACHE_UNPACK_SLICE,                                                           \
+      .begin = CoopSkeletalDecode_Begin,                                                           \
+      .step = CoopSkeletalDecode_Step,                                                             \
+      .free = CoopSkeletalDecode_Free }
 
 #endif

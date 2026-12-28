@@ -13,7 +13,6 @@
 
 enum
 {
-    ASKED_NOTHING,
     ASKED_GROUPS,
     ASKED_GROUND,
 };
@@ -81,8 +80,8 @@ ask_groups(
     return COOP_STEP_WAIT;
 }
 
-static enum CoopStep
-begin(struct CoopSealed* self)
+enum CoopStep
+CoopWorldMapRegion_Begin(struct CoopSealed* self)
 {
     struct CoopWorldMapRegionIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldMapRegionIn);
     struct CoopWorldMapRegionState* const state = self->state;
@@ -293,8 +292,6 @@ CoopWorldMapRegion_Step(struct CoopSealed* self)
     struct CoopWorldMapRegionState* const state = self->state;
     int ground_missing = -1;
 
-    if( state->asked == ASKED_NOTHING )
-        return begin(self);
     if( state->asked == ASKED_GROUPS )
     {
         take_groups(self);
@@ -317,7 +314,7 @@ CoopWorldMapRegion_Step(struct CoopSealed* self)
 }
 
 void
-CoopWorldMapRegion_Drop(void* memory)
+CoopWorldMapRegion_Free(void* memory)
 {
     struct CoopWorldMapRegionState* const state = memory;
 

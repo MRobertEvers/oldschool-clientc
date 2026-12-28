@@ -76,14 +76,16 @@ CoopSampleDecode_In(
     int count);
 
 enum CoopStep
+CoopSampleDecode_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopSampleDecode_Step(struct CoopSealed* self);
 
 void
-CoopSampleDecode_Drop(void* state);
+CoopSampleDecode_Free(void* state);
 
 struct CoopSampleDecodeState
 {
-    int asked;
     struct RSCache profile;
     /* The setup's answer; -1: no sample needs one. */
     int setup_at;
@@ -100,10 +102,12 @@ struct CoopSampleDecodeState
  * song's samples are at most 792 KB each, one at a time, and under 1 MB
  * together as they are stored. */
 #define COOP_SAMPLE_DECODE_KIND                                                                    \
-    {                                                                                              \
-        .name = "sample decode", .state_bytes = sizeof(struct CoopSampleDecodeState),              \
-        .peak_bytes = 6u * 1024u * 1024u, .rounds_max = 1, .step = CoopSampleDecode_Step,         \
-        .drop = CoopSampleDecode_Drop                                                              \
-    }
+    { .name = "sample decode",                                                                     \
+      .state_bytes = sizeof(struct CoopSampleDecodeState),                                         \
+      .peak_bytes = 6u * 1024u * 1024u,                                                            \
+      .rounds_max = 1,                                                                             \
+      .begin = CoopSampleDecode_Begin,                                                             \
+      .step = CoopSampleDecode_Step,                                                               \
+      .free = CoopSampleDecode_Free }
 
 #endif

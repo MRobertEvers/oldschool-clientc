@@ -53,10 +53,19 @@ CoopFontDecode_Open(struct CoopParcel const* part)
 }
 
 enum CoopStep
+CoopFontDecode_Begin(struct CoopSealed* self)
+{
+    struct CoopFontDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopFontDecodeIn);
+
+    CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_FONTS, in->font_id));
+    CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->font_id));
+    return COOP_STEP_WAIT;
+}
+
+enum CoopStep
 CoopFontDecode_Step(struct CoopSealed* self)
 {
     struct CoopFontDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopFontDecodeIn);
-    struct CoopFontDecodeState* const state = self->state;
     uint64_t const metrics = CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_FONTS, in->font_id);
     uint64_t const glyphs = CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->font_id);
     struct RSCache_Dat2DiskArchive metrics_archive;
@@ -64,13 +73,6 @@ CoopFontDecode_Step(struct CoopSealed* self)
     struct RSCache profile;
     struct ToriRS_Font* font;
 
-    if( !state->asked )
-    {
-        state->asked = 1;
-        CoopSealed_Ask(self, metrics);
-        CoopSealed_Ask(self, glyphs);
-        return COOP_STEP_WAIT;
-    }
     if( self->answers[0].status != COOP_OK || self->answers[1].status != COOP_OK )
         return COOP_STEP_FAIL;
     metrics_archive = CoopArchiveBytes_Archive(self->answers[0].parcel, metrics);

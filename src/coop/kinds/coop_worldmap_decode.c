@@ -76,7 +76,6 @@ open_archive(
     struct CoopSealed* self,
     struct CoopWorldMapDecodeState* state)
 {
-    struct CoopWorldMapDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldMapDecodeIn);
     int const id = archive_id(self, state);
     struct RSCache_Dat2DiskArchive archive;
 
@@ -85,7 +84,6 @@ open_archive(
     if( !state->asked )
     {
         state->asked = 1;
-        state->profile = CoopProfile_Bind(&in->profile);
         CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP, id));
         return COOP_STEP_WAIT;
     }
@@ -180,6 +178,15 @@ decode_overview(
 }
 
 enum CoopStep
+CoopWorldMapDecode_Begin(struct CoopSealed* self)
+{
+    struct CoopWorldMapDecodeState* const state = self->state;
+
+    state->profile = CoopProfile_Bind(&COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldMapDecodeIn)->profile);
+    return open_archive(self, state);
+}
+
+enum CoopStep
 CoopWorldMapDecode_Step(struct CoopSealed* self)
 {
     struct CoopWorldMapDecodeState* const state = self->state;
@@ -190,7 +197,7 @@ CoopWorldMapDecode_Step(struct CoopSealed* self)
 }
 
 void
-CoopWorldMapDecode_Drop(void* state)
+CoopWorldMapDecode_Free(void* state)
 {
     struct CoopWorldMapDecodeState* const self = state;
 

@@ -83,6 +83,17 @@ struct ModelState
 };
 
 static enum CoopStep
+model_begin(struct CoopSealed* self)
+{
+    struct ModelState* const state = self->state;
+
+    state->step = 1;
+    state->held = ToriMem_Alloc(ToriMem_Assets(), 100);
+    CoopSealed_Ask(self, KEY_MODEL + number_of(self->in));
+    return COOP_STEP_WAIT;
+}
+
+static enum CoopStep
 model_step(struct CoopSealed* self)
 {
     struct ModelState* const state = self->state;
@@ -91,12 +102,7 @@ model_step(struct CoopSealed* self)
     struct ModelOut out;
     CoopOffset at;
 
-    if( state->step++ == 0 )
-    {
-        state->held = ToriMem_Alloc(ToriMem_Assets(), 100);
-        CoopSealed_Ask(self, KEY_MODEL + model);
-        return COOP_STEP_WAIT;
-    }
+    state->step++;
     if( self->answers[0].status != COOP_OK )
         return COOP_STEP_FAIL;
     /* The answer stays while it works. */
@@ -111,7 +117,7 @@ model_step(struct CoopSealed* self)
 }
 
 static void
-model_drop(void* state)
+model_free(void* state)
 {
     ToriMem_Free(ToriMem_Assets(), ((struct ModelState*)state)->held);
 }
@@ -126,19 +132,21 @@ struct BuildState
 /* The squares in one ask, what they name in a second, then the ground (part 0)
  * and a zone a part. */
 static enum CoopStep
+build_begin(struct CoopSealed* self)
+{
+    ((struct BuildState*)self->state)->step = 1;
+    for( uint32_t i = 0; i < SQUARES; i++ )
+        CoopSealed_Ask(self, 1u + number_of(self->in) * 3u + i);
+    return COOP_STEP_WAIT;
+}
+
+static enum CoopStep
 build_step(struct CoopSealed* self)
 {
     struct BuildState* const state = self->state;
-    uint32_t const plan = number_of(self->in);
     int const step = state->step++;
     struct CoopLayout layout = { 0 };
 
-    if( step == 0 )
-    {
-        for( uint32_t i = 0; i < SQUARES; i++ )
-            CoopSealed_Ask(self, 1u + plan * 3u + i);
-        return COOP_STEP_WAIT;
-    }
     if( step == 1 )
     {
         for( int i = 0; i < SQUARES; i++ )
@@ -184,13 +192,15 @@ static struct CoopSealedKind const k_kinds[KINDS] = {
         .peak_bytes = 100,
         .else_here = 1,
         .rounds_max = 1,
+        .begin = model_begin,
         .step = model_step,
-        .drop = model_drop },
+        .free = model_free },
     [KIND_BUILD] = { .name = "build",
         .state_bytes = sizeof(struct BuildState),
         .peak_bytes = 1000,
         .else_here = 1,
         .rounds_max = 2,
+        .begin = build_begin,
         .step = build_step },
 };
 
@@ -217,13 +227,15 @@ static struct CoopSealedKind const k_lacking_kinds[KINDS] = {
         .peak_bytes = 100,
         .else_here = 1,
         .rounds_max = 1,
+        .begin = model_begin,
         .step = model_step_lacking,
-        .drop = model_drop },
+        .free = model_free },
     [KIND_BUILD] = { .name = "build",
         .state_bytes = sizeof(struct BuildState),
         .peak_bytes = 1000,
         .else_here = 1,
         .rounds_max = 2,
+        .begin = build_begin,
         .step = build_step_lacking },
 };
 

@@ -48,22 +48,26 @@ struct RSCache_MusicSong*
 CoopSongUnpack_Open(struct CoopParcel const* part);
 
 enum CoopStep
+CoopSongUnpack_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopSongUnpack_Step(struct CoopSealed* self);
 
 void
-CoopSongUnpack_Drop(void* state);
+CoopSongUnpack_Free(void* state);
 
 struct CoopSongUnpackState
 {
-    int asked;
     struct RSCache_MusicSongDecode* decode;
 };
 
 #define COOP_SONG_UNPACK_KIND                                                                      \
-    {                                                                                              \
-        .name = "song unpack", .state_bytes = sizeof(struct CoopSongUnpackState),                  \
-        .peak_bytes = 1024u * 1024u, .rounds_max = 1, .step = CoopSongUnpack_Step,                 \
-        .drop = CoopSongUnpack_Drop                                                                \
-    }
+    { .name = "song unpack",                                                                       \
+      .state_bytes = sizeof(struct CoopSongUnpackState),                                           \
+      .peak_bytes = 1024u * 1024u,                                                                 \
+      .rounds_max = 1,                                                                             \
+      .begin = CoopSongUnpack_Begin,                                                               \
+      .step = CoopSongUnpack_Step,                                                                 \
+      .free = CoopSongUnpack_Free }
 
 #endif

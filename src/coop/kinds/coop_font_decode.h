@@ -32,17 +32,16 @@ struct ToriRS_Font*
 CoopFontDecode_Open(struct CoopParcel const* part);
 
 enum CoopStep
+CoopFontDecode_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopFontDecode_Step(struct CoopSealed* self);
 
-struct CoopFontDecodeState
-{
-    int asked;
-};
-
 #define COOP_FONT_DECODE_KIND                                                                      \
-    {                                                                                              \
-        .name = "font decode", .state_bytes = sizeof(struct CoopFontDecodeState),                  \
-        .peak_bytes = 512u * 1024u, .rounds_max = 1, .step = CoopFontDecode_Step                   \
-    }
+    { .name = "font decode",                                                                       \
+      .peak_bytes = 512u * 1024u,                                                                  \
+      .rounds_max = 1,                                                                             \
+      .begin = CoopFontDecode_Begin,                                                               \
+      .step = CoopFontDecode_Step }
 
 #endif

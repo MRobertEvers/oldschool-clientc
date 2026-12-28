@@ -16,7 +16,6 @@
 
 enum
 {
-    STAGE_ASK_CURVES = 0,
     STAGE_UNPACK,
     STAGE_READ,
     STAGE_DECODE,
@@ -174,18 +173,6 @@ input_of(struct CoopSealed const* self)
 }
 
 static enum CoopStep
-ask_curves(struct CoopSealed* self)
-{
-    struct CoopSkeletalDecodeState* const state = self->state;
-
-    state->profile = CoopProfile_Bind(&input_of(self)->profile);
-    state->stage = STAGE_UNPACK;
-    CoopSealed_Ask(self,
-        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_PACKED, RSCACHE_DAT2_TABLE_ANIMAYAS, input_of(self)->group));
-    return COOP_STEP_WAIT;
-}
-
-static enum CoopStep
 unpack(struct CoopSealed* self)
 {
     struct CoopSkeletalDecodeState* const state = self->state;
@@ -281,14 +268,24 @@ begin_bake(struct CoopSealed* self)
 }
 
 enum CoopStep
+CoopSkeletalDecode_Begin(struct CoopSealed* self)
+{
+    struct CoopSkeletalDecodeState* const state = self->state;
+
+    state->profile = CoopProfile_Bind(&input_of(self)->profile);
+    state->stage = STAGE_UNPACK;
+    CoopSealed_Ask(self,
+        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_PACKED, RSCACHE_DAT2_TABLE_ANIMAYAS, input_of(self)->group));
+    return COOP_STEP_WAIT;
+}
+
+enum CoopStep
 CoopSkeletalDecode_Step(struct CoopSealed* self)
 {
     struct CoopSkeletalDecodeState* const state = self->state;
 
     switch( state->stage )
     {
-    case STAGE_ASK_CURVES:
-        return ask_curves(self);
     case STAGE_UNPACK:
         return unpack(self);
     case STAGE_READ:
@@ -319,7 +316,7 @@ CoopSkeletalDecode_Step(struct CoopSealed* self)
 }
 
 void
-CoopSkeletalDecode_Drop(void* memory)
+CoopSkeletalDecode_Free(void* memory)
 {
     struct CoopSkeletalDecodeState* const state = memory;
 

@@ -95,19 +95,21 @@ CoopSpriteDecode_Open(struct CoopParcel const* part)
 }
 
 enum CoopStep
+CoopSpriteDecode_Begin(struct CoopSealed* self)
+{
+    struct CoopSpriteDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSpriteDecodeIn);
+
+    CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->sprite_id));
+    return COOP_STEP_WAIT;
+}
+
+enum CoopStep
 CoopSpriteDecode_Step(struct CoopSealed* self)
 {
     struct CoopSpriteDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSpriteDecodeIn);
-    struct CoopSpriteDecodeState* const state = self->state;
     struct RSCache_Dat2SpritePack* pack;
     struct RSCache profile;
 
-    if( !state->asked )
-    {
-        state->asked = 1;
-        CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->sprite_id));
-        return COOP_STEP_WAIT;
-    }
     if( self->answers[0].status != COOP_OK )
         return COOP_STEP_FAIL;
     profile = CoopProfile_Bind(&in->profile);

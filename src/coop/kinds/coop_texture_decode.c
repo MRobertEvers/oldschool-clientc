@@ -119,10 +119,19 @@ add_layer(
 }
 
 enum CoopStep
+CoopTextureDecode_Begin(struct CoopSealed* self)
+{
+    struct CoopTextureDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopTextureDecodeIn);
+
+    for( int i = 0; i < in->layer_count; i++ )
+        CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->layers[i].sprite_id));
+    return COOP_STEP_WAIT;
+}
+
+enum CoopStep
 CoopTextureDecode_Step(struct CoopSealed* self)
 {
     struct CoopTextureDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopTextureDecodeIn);
-    struct CoopTextureDecodeState* const state = self->state;
     size_t const bytes = (size_t)in->size * (size_t)in->size * sizeof(int32_t);
     struct CoopTextureDecodeOut head = { .size = in->size, .opaque = 1, .average_hsl = in->average_hsl };
     struct CoopLayout layout = { 0 };
@@ -131,13 +140,6 @@ CoopTextureDecode_Step(struct CoopSealed* self)
     int32_t* texels;
     CoopOffset at;
 
-    if( !state->asked )
-    {
-        state->asked = 1;
-        for( int i = 0; i < in->layer_count; i++ )
-            CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->layers[i].sprite_id));
-        return COOP_STEP_WAIT;
-    }
     profile = CoopProfile_Bind(&in->profile);
     at = CoopLayout_Add(&layout, sizeof(head));
     head.texels = CoopLayout_Add(&layout, bytes);

@@ -17,7 +17,6 @@
 
 enum
 {
-    ASKED_NOTHING,
     ASKED_FRAMES,
     ASKED_MAPS,
 };
@@ -463,15 +462,11 @@ make_skeletal(struct CoopSealed* self)
 /* ---- the task ---------------------------------------------------------------- */
 
 enum CoopStep
-CoopSequenceDecode_Step(struct CoopSealed* self)
+CoopSequenceDecode_Begin(struct CoopSealed* self)
 {
     struct CoopSequenceDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSequenceDecodeIn);
     struct CoopSequenceDecodeState* const state = self->state;
 
-    if( state->asked == ASKED_FRAMES )
-        return ask_maps(self);
-    if( state->asked == ASKED_MAPS )
-        return make_frames(self);
     state->profile = CoopProfile_Bind(&in->profile);
     state->seq = RSCache_Dat2ConfigSequenceNewDecodeProfile(
         &state->profile, (char*)COOP_PARCEL_READ_AT(self->in, in->record, char), in->record_bytes);
@@ -484,8 +479,19 @@ CoopSequenceDecode_Step(struct CoopSealed* self)
     return COOP_STEP_FAIL;
 }
 
+enum CoopStep
+CoopSequenceDecode_Step(struct CoopSealed* self)
+{
+    struct CoopSequenceDecodeState* const state = self->state;
+
+    if( state->asked == ASKED_FRAMES )
+        return ask_maps(self);
+    assert(state->asked == ASKED_MAPS);
+    return make_frames(self);
+}
+
 void
-CoopSequenceDecode_Drop(void* memory)
+CoopSequenceDecode_Free(void* memory)
 {
     struct CoopSequenceDecodeState* const state = memory;
 

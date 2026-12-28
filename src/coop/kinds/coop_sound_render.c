@@ -77,11 +77,10 @@ emit(
         CoopParcel_Write(self->emit, head.samples, samples, (size_t)head.sample_count);
 }
 
-static enum CoopStep
-begin(
-    struct CoopSealed* self,
-    struct CoopSoundRenderState* state)
+enum CoopStep
+CoopSoundRender_Begin(struct CoopSealed* self)
 {
+    struct CoopSoundRenderState* const state = self->state;
     struct CoopSoundRenderIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSoundRenderIn);
     /* The decoder takes a char* and only reads. */
     char* const record = (char*)COOP_PARCEL_READ_AT(self->in, in->record, char);
@@ -119,8 +118,6 @@ CoopSoundRender_Step(struct CoopSealed* self)
     struct CoopSoundRenderState* const state = self->state;
     struct RSCache_SoundPcm pcm;
 
-    if( !state->render )
-        return begin(self, state);
     if( !RSCache_SoundRenderStep(state->render, COOP_SOUND_RENDER_STEP_SAMPLES) )
         return COOP_STEP_MORE;
     RSCache_SoundRenderTake(state->render, &pcm);
@@ -138,7 +135,7 @@ CoopSoundRender_Step(struct CoopSealed* self)
 }
 
 void
-CoopSoundRender_Drop(void* state)
+CoopSoundRender_Free(void* state)
 {
     struct CoopSoundRenderState* const self = state;
 

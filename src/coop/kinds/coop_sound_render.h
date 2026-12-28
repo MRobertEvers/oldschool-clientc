@@ -79,10 +79,13 @@ CoopSoundRender_InTrimmed(
     int queue_delay);
 
 enum CoopStep
+CoopSoundRender_Begin(struct CoopSealed* self);
+
+enum CoopStep
 CoopSoundRender_Step(struct CoopSealed* self);
 
 void
-CoopSoundRender_Drop(void* state);
+CoopSoundRender_Free(void* state);
 
 void
 CoopSoundRender_Prepare(void);
@@ -98,10 +101,13 @@ struct CoopSoundRenderState
 /* Its peak: the longest osrs242 effect renders to about 200 KB, from mixing
  * buffers of an int a sample. */
 #define COOP_SOUND_RENDER_KIND                                                                     \
-    {                                                                                              \
-        .name = "sound render", .state_bytes = sizeof(struct CoopSoundRenderState),                \
-        .peak_bytes = 2u * 1024u * 1024u, .rounds_max = 0, .step = CoopSoundRender_Step,           \
-        .drop = CoopSoundRender_Drop, .prepare = CoopSoundRender_Prepare                           \
-    }
+    { .name = "sound render",                                                                      \
+      .state_bytes = sizeof(struct CoopSoundRenderState),                                          \
+      .peak_bytes = 2u * 1024u * 1024u,                                                            \
+      .rounds_max = 0,                                                                             \
+      .begin = CoopSoundRender_Begin,                                                              \
+      .step = CoopSoundRender_Step,                                                                \
+      .free = CoopSoundRender_Free,                                                                \
+      .prepare = CoopSoundRender_Prepare }
 
 #endif

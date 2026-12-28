@@ -74,18 +74,20 @@ CoopSongUnpack_Open(struct CoopParcel const* part)
 }
 
 enum CoopStep
-CoopSongUnpack_Step(struct CoopSealed* self)
+CoopSongUnpack_Begin(struct CoopSealed* self)
 {
     struct CoopSongUnpackIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSongUnpackIn);
+
+    CoopSealed_Ask(self, CoopArchiveBytes_Key(in->table, in->song_id));
+    return COOP_STEP_WAIT;
+}
+
+enum CoopStep
+CoopSongUnpack_Step(struct CoopSealed* self)
+{
     struct CoopSongUnpackState* const state = self->state;
     struct RSCache_MusicSong* song;
 
-    if( !state->asked )
-    {
-        state->asked = 1;
-        CoopSealed_Ask(self, CoopArchiveBytes_Key(in->table, in->song_id));
-        return COOP_STEP_WAIT;
-    }
     if( self->answers[0].status != COOP_OK )
         return COOP_STEP_FAIL;
     if( !state->decode )
@@ -104,7 +106,7 @@ CoopSongUnpack_Step(struct CoopSealed* self)
 }
 
 void
-CoopSongUnpack_Drop(void* state)
+CoopSongUnpack_Free(void* state)
 {
     RSCache_MusicSongDecodeFree(((struct CoopSongUnpackState*)state)->decode);
 }
