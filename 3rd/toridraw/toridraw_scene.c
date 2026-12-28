@@ -452,29 +452,6 @@ td_scene_element_pose_invalidate(struct ToriDraw_SceneElement* element)
     element->model_revision++;
 }
 
-/*
- * TORIDRAW_ANIM_SKIP_SAME=1 skips a re-pose whose (track, frame, secondary
- * track, secondary frame) equals the pose the model holds; the default
- * re-poses on every call. OFF BY DEFAULT ON MEASUREMENT: on the Moto X
- * (rs289lc) two interleaved client pairs read 12.51 / 13.66 ms CPU/frame
- * with the skip against 12.16 / 12.75 without -- the tuple compare and the
- * revision bookkeeping on every drawn element cost as much as the poses
- * they save at this scene's animation density. Read once.
- */
-static int
-td_anim_skip_same_enabled(void)
-{
-    static int cached = -1;
-
-    if( cached < 0 )
-    {
-        char const* v = getenv("TORIDRAW_ANIM_SKIP_SAME");
-
-        cached = (v && v[0] == '1') ? 1 : 0;
-    }
-    return cached;
-}
-
 static bool
 td_scene_element_pose_matches(
     const struct ToriDraw_SceneElement* element,
@@ -2811,7 +2788,7 @@ ToriDraw_SceneElementApplyAnimation(struct ToriDraw_Scene* scene,
     assert(scene);
     assert(td_scene_element_valid(scene,element_id));
     ToriDraw_SceneElementApplyAnimationResolved(td_scene_element_ptr(scene,element_id),
-        element_id,primary,frame,td_anim_skip_same_enabled()!=0);
+        element_id,primary,frame,true);
 }
 
 

@@ -509,10 +509,6 @@ es3p_draw_model(
     }
     else
     {
-        if( !renderer->poses_prepared && command->animation && command->element_id >= 0 )
-        {
-            es3_apply_animation(renderer, command);
-        }
         projected_position = command->position;
         if( ToriDraw_RenderModel1ProjectWithTable(
                 command->model,

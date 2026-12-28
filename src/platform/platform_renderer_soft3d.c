@@ -1624,10 +1624,6 @@ soft3d_draw_model(
     if( soft3d_dbg_abl_nomodels() )
         return;
 
-    if( cmd->animation && cmd->element_id >= 0 )
-        ToriDraw_SceneElementApplyAnimation(
-            soft->scene, cmd->element_id, cmd->anim_index == 0, cmd->anim_frame);
-
     position = cmd->position;
     cull = ToriDraw_RenderModel1ProjectWithTable(
         cmd->model, soft->scene, &position, &soft->view_port_3d, &soft->camera_3d, kernel);

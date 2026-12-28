@@ -186,8 +186,6 @@ struct ToriRS_Frame
      * full iteration's.
      */
     bool world_only;
-    /** GPU lane: pose on this owning thread before publishing model inputs. */
-    bool prepare_gpu_poses;
     struct ToriRS_RenderCommand queued;
     struct ToriRS_RenderCommand_Begin3D pending_begin_3d;
     struct ToriDraw_ModelHandle skybox;

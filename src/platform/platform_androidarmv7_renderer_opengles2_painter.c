@@ -515,10 +515,6 @@ es2p_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     }
     else
     {
-        if( !renderer->poses_prepared && command->animation && command->element_id >= 0 )
-        {
-            es2_apply_animation(renderer, command);
-        }
         projected_position = command->position;
         if( ToriDraw_RenderModel1ProjectWithTable(
                 command->model,

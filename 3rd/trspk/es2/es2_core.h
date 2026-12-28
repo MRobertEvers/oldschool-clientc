@@ -874,7 +874,6 @@ struct TRSPK_Renderer_ES2
     int pick_mouse_y;
     struct ToriRS_PickHits pick_hits;
 
-    bool poses_prepared;
     bool actor_world_cache_enabled;
     bool world_fast_shader;
     float* actor_world_xyz;
@@ -1197,11 +1196,6 @@ struct ToriDraw_Model*
 es2_animation_pose_frame(
     const struct ToriRS_RenderCommand_AnimLoad* command,
     int frame);
-
-void
-es2_apply_animation(
-    struct TRSPK_Renderer_ES2* renderer,
-    const struct ToriRS_RenderCommand_Model* command);
 
 
 /** Append `bytes` to a per-frame stream's slot, growing it if needed; the

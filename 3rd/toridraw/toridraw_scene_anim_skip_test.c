@@ -13,10 +13,6 @@
  * to a known x, the test then scribbles a sentinel over that vertex, and a
  * re-pose restores the frame's value while a skip leaves the sentinel.
  *
- * Run twice by the makefile: with the default (skip on) and with
- * TORIDRAW_ANIM_SKIP_SAME=0, under which the "unchanged frame is skipped"
- * expectation inverts -- the control arm must re-pose every time.
- *
  * Build/run: make -C src test-scene-anim-skip
  */
 #include "toridraw_scene.h"
@@ -146,8 +142,6 @@ reposed(
 int
 main(void)
 {
-    char const* env = getenv("TORIDRAW_ANIM_SKIP_SAME");
-    int const skip_on = env && env[0] == '1'; /* the knob's own default is off */
     struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     struct ToriDraw_Animation* anim = make_animation();
     struct ToriDraw_Animation* other = make_animation();
@@ -157,8 +151,6 @@ main(void)
     uint32_t revision;
 
     assert(scene);
-    printf("TORIDRAW_ANIM_SKIP_SAME arm: %s\n", skip_on ? "skip (default)" : "re-pose every call");
-
     memset(&hnd, 0, sizeof(hnd));
     hnd.kind = TORIDRAWMK_MODEL;
     hnd.u.model.model = make_model();
@@ -169,9 +161,9 @@ main(void)
     assert(element);
 
     CHECK(reposed(scene, element_id, 0) == 1, "the first request poses");
-    CHECK(reposed(scene, element_id, 0) == !skip_on, "the same frame again is skipped (re-posed on the control arm)");
+    CHECK(reposed(scene, element_id, 0) == 0, "the same frame again is skipped");
     CHECK(reposed(scene, element_id, 1) == 1, "a different frame re-poses");
-    CHECK(reposed(scene, element_id, 1) == !skip_on, "and repeats of it are skipped");
+    CHECK(reposed(scene, element_id, 1) == 0, "and repeats of it are skipped");
     CHECK(reposed(scene, element_id, 0) == 1, "going back to the first frame re-poses");
 
     revision = element->model_revision;
@@ -206,7 +198,7 @@ main(void)
     CHECK(element->model_revision > revision, "PoseInvalidate bumps the model revision");
     CHECK(reposed(scene, element_id, 0) == 1, "PoseInvalidate forces a re-pose");
 
-    CHECK(reposed(scene, element_id, 0) == !skip_on, "with nothing changed the frame is skipped again");
+    CHECK(reposed(scene, element_id, 0) == 0, "with nothing changed the frame is skipped again");
     element->animation = other; /* a direct write of the track pointer, no scene call */
     CHECK(reposed(scene, element_id, 0) == 1, "a track swapped by direct write is caught by identity");
     element->animation = anim;
@@ -222,7 +214,7 @@ main(void)
         ToriDraw_SceneElementSetModel(scene, element_id, fresh);
         CHECK(element->model_revision > revision, "SetModel bumps the model revision");
         CHECK(reposed(scene, element_id, 0) == 1, "a model mounted under the animation is posed");
-        CHECK(reposed(scene, element_id, 0) == !skip_on, "and then skipped like any other");
+        CHECK(reposed(scene, element_id, 0) == 0, "and then skipped like any other");
     }
 
     /* The walkmerge blend: the secondary frame is part of the tuple. */
@@ -234,11 +226,11 @@ main(void)
         ToriDraw_SceneElementSetAnimation(scene, element_id, other, false);
         ToriDraw_SceneElementSetAnimFrames(scene, element_id, 0, 0);
         CHECK(reposed_blend(scene, element_id, 0, FRAME0_X) == 1, "binding a secondary track re-poses");
-        CHECK(reposed_blend(scene, element_id, 0, FRAME0_X) == !skip_on, "same primary and secondary frames: skipped");
+        CHECK(reposed_blend(scene, element_id, 0, FRAME0_X) == 0, "same primary and secondary frames: skipped");
         ToriDraw_SceneElementSetAnimFrames(scene, element_id, 0, 1);
         CHECK(reposed_blend(scene, element_id, 0, FRAME1_X) == 1,
               "a secondary frame change alone re-poses (the masked bone follows the secondary)");
-        CHECK(reposed_blend(scene, element_id, 0, FRAME1_X) == !skip_on, "and the blended pose is skipped when repeated");
+        CHECK(reposed_blend(scene, element_id, 0, FRAME1_X) == 0, "and the blended pose is skipped when repeated");
         anim->walkmerge = NULL;
         free(walkmerge);
     }

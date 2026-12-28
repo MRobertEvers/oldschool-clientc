@@ -535,10 +535,9 @@ GLES2DualCoreStage_ComputeModel(
         goto publish;
     }
 
+    /* The pose is the frame walk's, there before the command was; the store is
+     * kept (the crumbs' note in the header). */
     CRUMB(GLES2_DUALCORE_STEP_POSE);
-    if( !context->poses_prepared && command->animation && command->element_id >= 0 )
-        ToriDraw_SceneElementApplyAnimation(
-            scene, command->element_id, command->anim_index == 0, command->anim_frame);
     CRUMB(GLES2_DUALCORE_STEP_PROJECT);
     position = command->position;
     result.cull = ToriDraw_RenderModel1ProjectWithTable(

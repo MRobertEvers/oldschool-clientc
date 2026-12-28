@@ -54,29 +54,10 @@
 /* ---- this family's specialisations ------------------------------------------------ */
 
 /*
- * ANDROID armv7. These are the two places the opengles3 renderer diverges from
- * the webgl2 one, and they are written out here rather than selected, because
+ * ANDROID armv7. This is where the opengles3 renderer diverges from the
+ * webgl2 one, written out here rather than selected, because
  * this file is only ever compiled for the device that wants them.
  */
-
-void
-es3_apply_animation(struct TRSPK_Renderer_ES3* renderer, const struct ToriRS_RenderCommand_Model* command)
-{
-    assert(renderer);
-    assert(command);
-    /*
-     * Resolved, so an element whose pose did not move is not re-posed. The
-     * phone is CPU-bound and ToriDraw_AnimApplyTransform was 1.71% of its
-     * frame against the opengles2 renderer's 0.18% -- ten times -- purely
-     * because this renderer used to take the other arm.
-     */
-    ToriDraw_SceneElementApplyAnimationResolved(
-        ToriDraw_SceneElementGet(renderer->scene, command->element_id),
-        command->element_id,
-        command->anim_index == 0,
-        command->anim_frame,
-        true);
-}
 
 /** @return true when the packed encoder wrote the whole run. */
 static bool

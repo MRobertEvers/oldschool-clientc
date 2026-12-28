@@ -75,15 +75,14 @@
  * reading. BEGIN_3D is the first instant after the last of them. It is
  * also why the lookahead runs only INSIDE a pass.
  *
- * Why the worker finishes before ToriRS_FrameEnd: that is where the scene
- * frees the poses it was asked to drop this frame, and the worker may still
- * be reading one of them if the draw stopped consuming early.
+ * Why the worker finishes before ToriRS_FrameEnd: the scene may change after
+ * it, and the worker may still be reading a model if the draw stopped
+ * consuming early.
  *
  * What the worker writes that the draw reads: the stage results and orders,
  * published (release) before the draw reads them (acquire). The poses are
- * prepared by the frame bus on the draw thread before a command is
- * published (ToriRS_Frame::prepare_gpu_poses), so the worker only reads
- * them. What the draw writes that the worker reads: nothing, from BEGIN_3D
+ * applied by the frame's walk on the draw thread before a command is
+ * published (ToriRS_FrameNextCommand), so the worker only reads them. What the draw writes that the worker reads: nothing, from BEGIN_3D
  * on. A model in two commands of one frame is the one shape this does not
  * cover; the walk emits each element once.
  *
@@ -167,8 +166,6 @@ struct ToriPlatformAndroid_Renderer_DualCore_Ops
     void (*inputs)(void* renderer, struct ToriPlatformAndroid_Renderer_DualCore_Inputs* out);
     /* Install the adapter's stage source on the core (`on`), or remove it. */
     void (*install_source)(void* renderer, void* adapter, bool on);
-    /* renderer->poses_prepared: the frame bus prepared every pose. */
-    void (*set_poses_prepared)(void* renderer, bool prepared);
     /* renderer->stage_reprojected_models, for the debug line. */
     uint32_t (*reprojected_models)(void* renderer);
 };

@@ -5277,7 +5277,7 @@ d3d9_pick_test(
 }
 
 /* A draw's model up to the point a world pass takes over: false when there
- * is nothing to draw. Applies the element's animation to the scene's copy. */
+ * is nothing to draw. */
 bool
 d3d9_model_begin(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
@@ -5289,12 +5289,6 @@ d3d9_model_begin(
         !renderer->ibo_chain ||
         command->model.kind == TORIDRAWMK_NONE )
         return false;
-    if( command->animation && command->element_id >= 0 )
-        ToriDraw_SceneElementApplyAnimation(
-            renderer->scene,
-            command->element_id,
-            command->anim_index == 0,
-            command->anim_frame);
     return true;
 }
 

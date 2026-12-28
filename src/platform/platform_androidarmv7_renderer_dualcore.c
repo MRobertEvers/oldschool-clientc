@@ -858,14 +858,6 @@ dualcore_arm(struct ToriPlatformAndroid_Renderer_DualCore* lane, struct ToriRS_F
     lane->context.pick_mouse_x = in.pick_mouse_x;
     lane->context.pick_mouse_y = in.pick_mouse_y;
     lane->context.zbuffer = lane->ops->zbuffer;
-    /* Both renderers apply animations resolved (es2_apply_animation,
-     * es3_apply_animation), so the frame bus prepares every pose on this
-     * thread before the command is published, and neither the worker nor the
-     * draw poses again. */
-    frame->prepare_gpu_poses = true;
-    lane->ops->set_poses_prepared(lane->renderer, true);
-    lane->context.poses_prepared = true;
-
     lane->dispatched = 0u;
     lane->bus_done = false;
     lane->in_pass = false;
@@ -1197,7 +1189,6 @@ ToriPlatformAndroid_Renderer_DualCore_RenderFrame(struct ToriPlatformAndroid_Ren
     assert(frame);
     render_start_us = PlatformWindow_TicksUs();
     ops = lane->ops;
-    ops->set_poses_prepared(lane->renderer, false);
     lane->armed = false;
     lane->kicked = false;
 
@@ -1220,8 +1211,8 @@ ToriPlatformAndroid_Renderer_DualCore_RenderFrame(struct ToriPlatformAndroid_Ren
         ops->frame_commands(lane->renderer, frame);
     if( lane->armed )
     {
-        /* Before the frame ends: ToriRS_FrameEnd frees the scene's pending
-         * poses, and the worker must be past every model by then. */
+        /* Before the frame ends: the scene may change after it, and the worker
+         * must be past every model by then. */
         if( lane->kicked )
             dualcore_join_worker(lane);
         else
@@ -1232,7 +1223,6 @@ ToriPlatformAndroid_Renderer_DualCore_RenderFrame(struct ToriPlatformAndroid_Ren
         ops->install_source(lane->renderer, lane->adapter, false);
         lane->armed = false;
     }
-    ops->set_poses_prepared(lane->renderer, false);
     ToriRS_FrameEnd(frame);
     ops->frame_end(lane->renderer);
     /* The world build's prefill, after the frame: the worker is joined, so
@@ -1295,7 +1285,6 @@ ToriPlatformAndroid_Renderer_DualCore_New(
     assert(ops->execute);
     assert(ops->inputs);
     assert(ops->install_source);
-    assert(ops->set_poses_prepared);
     assert(ops->reprojected_models);
     assert(renderer);
     assert(adapter);

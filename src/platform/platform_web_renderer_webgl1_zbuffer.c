@@ -1472,10 +1472,6 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     }
     else
     {
-        if( !renderer->poses_prepared && command->animation && command->element_id >= 0 )
-        {
-            es2_apply_animation(renderer, command);
-        }
         /*
          * The GPU draws from the baked vertices and tests depth itself, so
          * the software projection is wanted here for two things only: the

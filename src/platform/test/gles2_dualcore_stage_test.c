@@ -1059,7 +1059,6 @@ static void case_prepared_pose(struct Fixture* f)
     struct Reference reference;reference_stage(f,&command,false,&reference);
     struct ToriDraw_Scene* view=ToriDraw_SceneScratchViewNew(f->scene);
     struct GLES2DualCoreStageContext context;context_init(&context,f,view,false);
-    context.poses_prepared=true;
     struct GLES2DualCoreStageArena arena;GLES2DualCoreStageArena_Init(&arena);
     GLES2DualCoreStageArena_BeginFrame(&arena,1);
     /* Poison later animation metadata: a prepared consumer must read the
@@ -1070,9 +1069,6 @@ static void case_prepared_pose(struct Fixture* f)
     CHECK(model->vertices_x[0]==prepared_x,"prepared pose: consumer mutated geometry");
     check_result_against_reference(&arena,0,&reference,&command,"prepared pose");
     atomic_store(&arena.finished,GLES2_DUALCORE_STAGE_DONE);
-    GLES2DualCoreStageArena_BeginFrame(&arena,1);context.poses_prepared=false;
-    CHECK(GLES2DualCoreStage_ComputeModel(&context,&arena,&command),"unprepared pose: stage");
-    CHECK(model->vertices_x[0]!=prepared_x,"unprepared pose: fixture did not exercise animation");
     GLES2DualCoreStage_EndPass(&context);
     atomic_store(&arena.finished,GLES2_DUALCORE_STAGE_DONE);
     GLES2DualCoreStageArena_Free(&arena);ToriDraw_SceneScratchViewFree(view);

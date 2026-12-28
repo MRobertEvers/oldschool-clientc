@@ -14,7 +14,7 @@ def capture(args,adb):
             adb.shell('am','force-stop',PKG);adb.shell('input','keyevent','82')
             settings=dict(TORIRS_PLUGINS='0',TORIRS_GLES2_DUALCORE='0',
                 TORIRS_GLES2_POSE_REUSE='0',TORIRS_ANIM_CHAIN_CAPTURE=remote,TORIRS_ANIM_CHAIN_FIRST_PASS=str(args.first),
-                TORIRS_ANIM_CHAIN_PASSES=str(args.passes),TORIDRAW_ANIM_SKIP_SAME='0')
+                TORIRS_ANIM_CHAIN_PASSES=str(args.passes))
             for item in args.env or []:
                 name,sep,value=item.partition('=')
                 if not sep or not re.fullmatch(r'TORIRS_[A-Z0-9_]+',name) or '\n' in value: raise ValueError('invalid capture environment')

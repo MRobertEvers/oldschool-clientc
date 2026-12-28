@@ -1695,10 +1695,6 @@ es3_zbuffer_place_begin(
     }
     else
     {
-        if( !renderer->poses_prepared && command->animation && command->element_id >= 0 )
-        {
-            es3_apply_animation(renderer, command);
-        }
         /*
          * The GPU draws from the baked vertices and tests depth itself, so
          * the software projection is wanted here for two things only: the

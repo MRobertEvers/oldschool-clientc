@@ -1056,7 +1056,7 @@ struct ToriDraw_SceneElement
 
     /*
      * The pose the model is currently holding, so ToriDraw_SceneElementApplyAnimation
-     * can skip a request for the pose it already computed (TORIDRAW_ANIM_SKIP_SAME):
+     * can skip a request for the pose it already computed:
      * a sequence advances its frame every two to four cycles, and the
      * renderer asks for the pose every frame, so most requests are repeats.
      * posed_primary < 0 = the model holds no known pose. Every mutation that

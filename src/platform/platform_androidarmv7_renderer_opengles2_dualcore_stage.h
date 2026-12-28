@@ -363,8 +363,6 @@ struct GLES2DualCoreStageContext
     bool in_pass;
     /** Painter-only destination policy, resolved once at BeginPass. */
     bool direct_order;
-    /** Feed commands reference immutable poses prepared before publication. */
-    bool poses_prepared;
 };
 
 /** Take the pass camera and viewport from a BEGIN_3D command and publish the

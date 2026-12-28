@@ -2779,11 +2779,14 @@ try_emit_world_draw_model(
             }
         }
 
-        /* A GPU frame may freeze each requested pose here. The model is
-         * element-owned and the world update cannot advance until FrameEnd.
-         * The feed release publishes these geometry writes to the worker. */
-        if( (frame->prepare_gpu_poses || recolour) && el->animation )
-            ToriDraw_SceneElementApplyAnimationResolved(el,element_id,true,el->anim_frame,true);
+        /* The one place a frame poses a model: as its draw is handed over, on
+         * the thread that owns the scene. The model is the element's own, its
+         * frame was chosen by the world's tick, and one that stands in this
+         * pose already is left alone. A consumer reads the pose and applies
+         * none; one on another thread reads it from the moment the command is
+         * published to it. */
+        if( el->animation && (!flat || recolour) )
+            ToriDraw_SceneElementApplyAnimationResolved(el, element_id, true, el->anim_frame, true);
 
         frame_command_reset(out);
         out->kind = TORIRSRC_DRAW_MODEL;
@@ -3065,7 +3068,6 @@ ToriRS_FrameBegin(struct ToriRS_Frame* frame)
     frame->world_begun = false;
     frame->has_queued = false;
     frame->world_only = false;
-    frame->prepare_gpu_poses = false;
     memset(&frame->queued, 0, sizeof(frame->queued));
     memset(&frame->pending_begin_3d, 0, sizeof(frame->pending_begin_3d));
 }
@@ -3094,7 +3096,6 @@ ToriRS_FrameBeginWorldOnly(struct ToriRS_Frame* frame)
     frame->world_begun = false;
     frame->has_queued = false;
     frame->world_only = true;
-    frame->prepare_gpu_poses = false;
     memset(&frame->queued, 0, sizeof(frame->queued));
     memset(&frame->pending_begin_3d, 0, sizeof(frame->pending_begin_3d));
 }
@@ -3316,7 +3317,6 @@ ToriRS_FrameEnd(struct ToriRS_Frame* frame)
     assert(!frame->world_only);
     frame_flat_free(frame->flat_arena);
     frame->flat_arena = NULL;
-    frame->prepare_gpu_poses = false;
     frame->pass = TORIRS_FRAME_PASS_NONE;
     frame->emit_index = 0;
     frame->painters_index = 0;

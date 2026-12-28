@@ -1121,7 +1121,6 @@ struct TRSPK_Renderer_ES3
     int pick_mouse_y;
     struct ToriRS_PickHits pick_hits;
 
-    bool poses_prepared;
     bool actor_world_cache_enabled;
     float* actor_world_xyz;
     uint32_t actor_world_capacity;
@@ -1747,11 +1746,6 @@ struct ToriDraw_Model*
 es3_animation_pose_frame(
     const struct ToriRS_RenderCommand_AnimLoad* command,
     int frame);
-
-void
-es3_apply_animation(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand_Model* command);
 
 /*
  * WORLD_CLEAR: view 0's static pool was cleared. Its retained per-element

@@ -59,29 +59,6 @@
  * one, written out because this file is only compiled for the device.
  */
 
-void
-es2_apply_animation(
-    struct TRSPK_Renderer_ES2* renderer,
-    const struct ToriRS_RenderCommand_Model* command)
-{
-    assert(renderer);
-    assert(command);
-    /*
-     * Resolved, so an element whose pose did not move is not re-posed.
-     *
-     * The phone is CPU-bound and ToriDraw_AnimApplyTransform was 1.71% of its
-     * frame against the ES 2.0 core's 0.18% -- ten times -- purely because
-     * this lane was taking the other path. @see ANDROID-GLES2 notes in
-     * docs/platform_quirks.md.
-     */
-    ToriDraw_SceneElementApplyAnimationResolved(
-        ToriDraw_SceneElementGet(renderer->scene, command->element_id),
-        command->element_id,
-        command->anim_index == 0,
-        command->anim_frame,
-        true);
-}
-
 static bool
 es2_bake_ordered_fast(
     struct TRSPK_VBO* vbo,

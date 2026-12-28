@@ -61,20 +61,6 @@
  * WEB (wasm). The webgl1 counterparts. Portable C only.
  */
 
-void
-es2_apply_animation(
-    struct TRSPK_Renderer_ES2* renderer,
-    const struct ToriRS_RenderCommand_Model* command)
-{
-    assert(renderer);
-    assert(command);
-    /* Re-applied every frame. The resolved path's saving is a phone's to
-     * take; here the pose table it leans on is not the thing under pressure,
-     * and this keeps the browser build free of a decision it cannot make. */
-    ToriDraw_SceneElementApplyAnimation(
-        renderer->scene, command->element_id, command->anim_index == 0, command->anim_frame);
-}
-
 static bool
 es2_bake_ordered_fast(
     struct TRSPK_VBO* vbo,

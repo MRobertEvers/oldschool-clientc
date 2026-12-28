@@ -4758,8 +4758,7 @@ gl3_bake_dynamic_os1(
 
 /*
  * A draw's model up to the point a world pass takes over: false when there is
- * nothing to draw (no 3D pass open, no model). Applies the element's
- * animation to the scene's copy, as every pass needs.
+ * nothing to draw (no 3D pass open, no model).
  */
 bool
 gl3_model_draw_begin(
@@ -4773,9 +4772,6 @@ gl3_model_draw_begin(
     if( mcmd->model.kind == TORIDRAWMK_NONE )
         return false;
     assert(renderer->scene);
-    if( mcmd->animation && mcmd->element_id >= 0 )
-        ToriDraw_SceneElementApplyAnimation(
-            renderer->scene, mcmd->element_id, mcmd->anim_index == 0, mcmd->anim_frame);
     return true;
 }
 

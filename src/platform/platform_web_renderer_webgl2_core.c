@@ -55,21 +55,10 @@
 /* ---- this family's specialisations ------------------------------------------------ */
 
 /*
- * WEB (wasm). The counterparts of the opengles3 renderer's two specialisations.
+ * WEB (wasm). The counterpart of the opengles3 renderer's specialisation.
  * Portable C only: nothing here may assume armv7, and the packed word encoder
  * written for that device is not referenced at all.
  */
-
-void
-es3_apply_animation(struct TRSPK_Renderer_ES3* renderer, const struct ToriRS_RenderCommand_Model* command)
-{
-    assert(renderer);
-    assert(command);
-    /* Re-applied every frame: the resolved path's saving is a phone's to take,
-     * and the pose table it leans on is not what is under pressure here. */
-    ToriDraw_SceneElementApplyAnimation(
-        renderer->scene, command->element_id, command->anim_index == 0, command->anim_frame);
-}
 
 /** Always declines: this renderer has no packed encoder. */
 static bool

@@ -10438,14 +10438,12 @@ test-light-model: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		$(TORIDRAW_DIR)/toridraw_light_model_test.c $(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/light_model_test
 
-# ToriDraw_SceneElementApplyAnimation skips a pose the model already holds
-# (TORIDRAW_ANIM_SKIP_SAME); every mutator that can change a pose must force a
-# re-pose. Run on both arms: the control arm re-poses every call.
+# ToriDraw_SceneElementApplyAnimation skips a pose the model already holds;
+# every mutator that can change a pose must force a re-pose.
 test-scene-anim-skip: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/scene_anim_skip_test \
 		$(TORIDRAW_DIR)/toridraw_scene_anim_skip_test.c $(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/scene_anim_skip_test
-	TORIDRAW_ANIM_SKIP_SAME=1 ./$(OBJ_DIR)/scene_anim_skip_test
 
 # The dual-core GLES2 lane's model stage on a scratch view of the scene
 # against the same stage on the scene itself: parity, bench independence,

@@ -132,14 +132,6 @@ es2dc_install_source(void* renderer_ptr, void* adapter_ptr, bool on)
     renderer->model_stage_source = on ? &adapter->source : NULL;
 }
 
-static void
-es2dc_set_poses_prepared(void* renderer_ptr, bool prepared)
-{
-    struct TRSPK_Renderer_ES2* renderer = renderer_ptr;
-    assert(renderer);
-    renderer->poses_prepared = prepared;
-}
-
 static uint32_t
 es2dc_reprojected_models(void* renderer_ptr)
 {
@@ -159,7 +151,6 @@ static const struct ToriPlatformAndroid_Renderer_DualCore_Ops es2dc_painter_ops 
     .execute = es2dc_painter_execute,
     .inputs = es2dc_inputs,
     .install_source = es2dc_install_source,
-    .set_poses_prepared = es2dc_set_poses_prepared,
     .reprojected_models = es2dc_reprojected_models,
 };
 
@@ -174,7 +165,6 @@ static const struct ToriPlatformAndroid_Renderer_DualCore_Ops es2dc_zbuffer_ops 
     .execute = es2dc_zbuffer_execute,
     .inputs = es2dc_inputs,
     .install_source = es2dc_install_source,
-    .set_poses_prepared = es2dc_set_poses_prepared,
     .reprojected_models = es2dc_reprojected_models,
 };
 

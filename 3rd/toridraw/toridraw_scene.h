@@ -920,9 +920,8 @@ ToriDraw_SceneElementPoseInvalidate(
 
 /*
  * Pose the element's model for `frame` of its primary (or secondary) track.
- * A request identical to the pose the model already holds is skipped
- * (TORIDRAW_ANIM_SKIP_SAME=0 re-poses every time) -- see the posed_* fields
- * on ToriDraw_SceneElement for what "identical" means.
+ * A request identical to the pose the model already holds is skipped -- see
+ * the posed_* fields on ToriDraw_SceneElement for what "identical" means.
  */
 /** Resolved element owner only; reuse follows the existing pose invalidation
  * contract. The caller must not publish/read the model until this returns. */
