@@ -43,6 +43,8 @@ const abiFor = (magic, withDerived) => {
   if (withDerived) { v.push(NAME_OFF, NAME_MAX); }
   /* IOA5 and IOA6: a gather's group count and keep flag (IOItem_Cache). */
   if (magic >= 0x494f4136) { v.push(16, 20); }
+  /* IOA8: the map key kinds' square and key. */
+  if (magic >= 0x494f4138) { v.push(0, 4, 8); }
   return v;
 };
 
@@ -62,6 +64,7 @@ function makeRuntime(abi) {
     _malloc(n) { const p = brk; brk += (n + 7) & ~7; return p; },
     _free() {},
     _ToriRS_IO_AllocPayload(n) { const p = brk; brk += ((n || 1) + 7) & ~7; return p; },
+    _ToriRS_WebApi_MapKeysInit() {},
     _ToriRS_IO_DescribeAbiCount: () => abi.length,
     _ToriRS_IO_DescribeAbi(ptr) { for (let i = 0; i < abi.length; i++) HEAP32[(ptr >> 2) + i] = abi[i]; },
     UTF8ToString(p) { let e = p; while (HEAPU8[e]) e++; return Buffer.from(HEAPU8.slice(p, e)).toString('utf8'); },
@@ -112,7 +115,7 @@ async function main() {
 
   /* 1. Reads. */
   {
-    const rt = makeRuntime(abiFor(0x494f4136, true));
+    const rt = makeRuntime(abiFor(0x494f4139, true));
     const store = new Map([['cs2jit-1a2b3c4d-v1.pack', new Uint8Array([1, 2, 3, 4, 5])]]);
     const gates = [];
     rt.ctx.Module.torirsHostIO = {
@@ -129,7 +132,7 @@ async function main() {
     rt.L.PlatformWeb_IO_Process(px, IO_PTR);
     assert(Date.now() - t0 < 50, 'Process does not wait');
     assert.strictEqual(field(rt, item, ITEM.pending), 1, 'pending while the host has not answered');
-    assert.strictEqual(rt.HEAP32[(IO_PTR + IO.activeCount) >> 2], 0, 'batch consumed');
+    assert.strictEqual(rt.HEAP32[(IO_PTR + IO.activeCount) >> 2], 1, 'the list is the door\'s to empty (IOA9)');
     await settle();
     assert.strictEqual(field(rt, item, ITEM.pending), 1, 'still pending: the host has not answered');
     gates.shift()();
@@ -167,7 +170,7 @@ async function main() {
 
   /* 2. A host without the functions: absent / failed, never an error. */
   {
-    const rt = makeRuntime(abiFor(0x494f4136, true));
+    const rt = makeRuntime(abiFor(0x494f4139, true));
     rt.ctx.Module.torirsHostIO = {};
     const px = rt.L.PlatformWeb_IO_New();
     let item = queueItem(rt, 0, K.DERIVED_READ, 'x.pack');
@@ -185,7 +188,7 @@ async function main() {
 
   /* 3. Writes: bytes copied before the await; commit / refusal answered. */
   {
-    const rt = makeRuntime(abiFor(0x494f4136, true));
+    const rt = makeRuntime(abiFor(0x494f4139, true));
     const seen = [];
     let commit = true;
     const gates = [];
