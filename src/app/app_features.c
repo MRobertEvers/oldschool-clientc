@@ -11,6 +11,9 @@
 #include "app/app_internal.h"
 #include "log/torirs_log.h"
 #include "torirs_env.h"
+#if defined(TORIRS_PLATFORM_WEB)
+#include "platform/platform_window.h"
+#endif
 
 #include <assert.h>
 #include <stdlib.h>
