@@ -7415,7 +7415,7 @@ check-ledger-module: $(OBJ_DIR)
 # order of so many seeds, in four processes; the module
 # copied out with the ledger alone, so that what it includes and links is libc
 # and those two; and a rebuild on made-up machines, which may cost no frame.
-# SEEDS: of the test's journeys, and of each machine and scenario in the simulation.
+# SEEDS: of the test's journeys (a tenth where nothing is optimised: check-unit-tests), and of each machine and scenario in the simulation.
 WORLDSTREAM_ALONE = $(OBJ_DIR)/worldstream_alone
 WORLDSTREAM_CC = $(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG
 # The simulation tries larger parts than the module takes.
@@ -7425,7 +7425,7 @@ WORLDSTREAM_SIM_SRCS = -DWORLD_STREAM_PART_BYTES=1048576u worldstream/test/world
 test-worldstream: $(OBJ_DIR)
 	$(WORLDSTREAM_CC) -o $(OBJ_DIR)/worldstream_test worldstream/test/worldstream_test.c worldstream/worldstream.c \
 		worldstream/zone_owners.c
-	./$(OBJ_DIR)/worldstream_test $(or $(SEEDS),4000) 4
+	./$(OBJ_DIR)/worldstream_test $(or $(SEEDS),$(if $(filter 0,$(OPT)),400,4000)) 4
 test-worldstream-asan: $(SANITIZER_SHIM) | $(OBJ_DIR)
 	$(WORLDSTREAM_CC) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
 		-o $(OBJ_DIR)/worldstream_test_asan worldstream/test/worldstream_test.c worldstream/worldstream.c \
