@@ -785,6 +785,24 @@ cs2_record_name(struct CS2Record const* rec)
     return rec->kind == CS2_RAISED_TIMER ? "CS2Timer" : "CS2Call";
 }
 
+/* TORIRS_TASK_ORDER (task_order.h): `rec` has its turn on the main queue. */
+static void
+cs2_raised_order(
+    struct RS_CS2Host const* host,
+    struct CS2Record const* rec)
+{
+    struct TaskOrder const* const order = host->main_queue->prof.order;
+    char name[48];
+
+    if( !TASK_PROFILING || !order )
+        return;
+    if( rec->kind == CS2_RAISED_CALL )
+        snprintf(name, sizeof(name), "%s:%d", cs2_record_name(rec), rec->bound.call.script_id);
+    else
+        snprintf(name, sizeof(name), "%s", cs2_record_name(rec));
+    TaskOrder_Step(order, "main", "done", name);
+}
+
 int
 RS_CS2_RunNextRaised(
     struct RS_CS2Host* host,
@@ -800,6 +818,7 @@ RS_CS2_RunNextRaised(
     if( rec->after >= before )
         return 0;
     join = rec->join;
+    cs2_raised_order(host, rec);
     LongFrame_TaskBegin(cs2_record_name(rec));
     if( rec->kind == CS2_RAISED_TIMER )
         cs2_run_raised_timer(host, rec->timer);

@@ -4,6 +4,7 @@
 #include "game/rs_continuation.h"
 #include "ledger/ledger.h"
 #include "mem/torirs_mem.h"
+#include "task_order.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -27,6 +28,7 @@ struct RS_Pending
     /* A step is running: rows are freed by the pass alone. */
     int stepping;
     struct RS_PendingStats stats;
+    struct TaskOrder const* prof_order;
 };
 
 static uint32_t
@@ -101,6 +103,15 @@ RS_Pending_Free(struct RS_Pending* index)
         return;
     assert(index->listed == 0 && "a continuation outlived its table");
     ToriMem_Free(ToriMem_Process(), index);
+}
+
+void
+RS_Pending_ProfSetOrder(
+    struct RS_Pending* index,
+    struct TaskOrder const* order)
+{
+    assert(index);
+    index->prof_order = order;
 }
 
 void
@@ -319,6 +330,11 @@ step_one(
     ended = row->def->step(row) >= PT_EXITED;
     index->stepping--;
     row->asking = 0;
+    /* A look that found the row still waiting for its turn or its rebuild is
+     * no line: how often the landings look says nothing of the order. */
+    if( TASK_PROFILING && (ended || asking || !row->blocked) )
+        TaskOrder_Step(
+            index->prof_order, "wants", !ended ? "wait" : row->cancelled ? "dropped" : "done", row->def->name);
     return ended ? -1 : !row->blocked;
 }
 

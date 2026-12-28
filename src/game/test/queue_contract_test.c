@@ -49,6 +49,8 @@
  */
 #include "asyncio.h"
 #include "engine/asset_requests.h"
+#include "game/rs_pending.h"
+#include "ledger/ledger_kinds.h"
 #include "task_runner.h"
 
 #include <assert.h>
@@ -1112,6 +1114,59 @@ test_the_compute_check_reads_the_cost_clock(void)
     CHECK(runner.prof.compute_named_count == 1);
     runner_free(&runner);
 }
+
+/* A row of the want table that ends at its first step. */
+static int
+order_row_step(struct RS_Continuation* row)
+{
+    (void)row;
+    return PT_ENDED;
+}
+
+static void
+order_row_free(struct RS_Continuation* row)
+{
+    (void)row;
+}
+
+static struct RS_ContinuationDef const k_order_row = { "OrderContinuation", LEDGER_SMALL, order_row_step, order_row_free };
+
+/* TORIRS_TASK_ORDER (task_order.h): a line a step, in the order they ran. */
+static void
+test_the_order_is_written(void)
+{
+    struct TaskRunner main_queue;
+    struct TaskRunner parallel;
+    struct PlatformX_IO px = { 0 };
+    struct RS_Pending* wants = RS_Pending_New();
+    struct RS_Continuation row = { 0 };
+    uint64_t turn = 7;
+    struct TaskOrder order = { .file = tmpfile(), .turn = &turn };
+    char text[512] = { 0 };
+
+    assert(order.file);
+    runner_init(&main_queue, &px, &g_burn_wall, TASK_RUNNER_ROLE_MAIN);
+    runner_init(&parallel, &px, &g_burn_wall, TASK_RUNNER_ROLE_PARALLEL);
+    main_queue.prof.order = &order;
+    parallel.prof.order = &order;
+    RS_Pending_ProfSetOrder(wants, &order);
+    burn_once(&parallel, "Load:x", 1, 1);
+    turn = 8;
+    burn_once(&main_queue, "Packet", 1, 1);
+    RS_Pending_List(wants, &row, 1, RS_PendingKey_Id(1, 0), -1, 0, 0);
+    row.def = &k_order_row;
+    row.fresh = 1;
+    (void)RS_Pending_Land(wants, NULL);
+    rewind(order.file);
+    (void)fread(text, 1, sizeof(text) - 1, order.file);
+    CHECK(
+        strcmp(text, "7\tparallel\tyield\tLoad:x\n8\tmain\tyield\tPacket\n8\twants\tdone\tOrderContinuation\n") == 0);
+    fclose(order.file);
+    RS_Pending_Unlist(wants, &row);
+    RS_Pending_Free(wants);
+    runner_free(&main_queue);
+    runner_free(&parallel);
+}
 #else
 /* Counts every read of the wall and the cost clock. */
 static int g_clock_reads;
@@ -1488,6 +1543,7 @@ main(void)
     test_the_between_frames_pump();
 #if TASK_PROFILING
     test_the_compute_check_reads_the_cost_clock();
+    test_the_order_is_written();
 #else
     test_no_clock_is_read_without_task_profiling();
 #endif

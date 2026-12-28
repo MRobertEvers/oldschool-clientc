@@ -331,6 +331,34 @@ app_taskq_stats_file(void)
     return file;
 }
 
+/*
+ * TORIRS_TASK_ORDER=<file>: every step of every queue and of the want table, in
+ * the order they ran (task_order.h), in a TASK_PROFILING build only. The
+ * process's first App is the one written. Asked at every pump, answered once.
+ */
+static void
+app_task_order_begin(struct App* app)
+{
+    static struct TaskOrder order;
+    static int asked;
+    char const* path;
+
+    if( !TASK_PROFILING || asked )
+        return;
+    asked = 1;
+    /* Telemetry's task_profile source (alias TORIRS_TASK_ORDER). */
+    path = ToriTelemetry_AliasValue("TORIRS_TASK_ORDER");
+    if( !path || !path[0] )
+        return;
+    order.file = fopen(path, "w");
+    assert(order.file);
+    order.turn = &app->frame_clock.serial.logic_cycle;
+    app->packet_runner.prof.order = &order;
+    app->frame_runner.prof.order = &order;
+    app->background_runner.prof.order = &order;
+    RS_Pending_ProfSetOrder(app->pending, &order);
+}
+
 static int
 app_taskq_queue_len(struct TaskRunner const* runner)
 {
@@ -1661,6 +1689,7 @@ App_PumpAsync(
     int moved = 0;
 
     assert(app);
+    app_task_order_begin(app);
     if( !from_frame )
     {
         app_between_frames_entry_check(app);

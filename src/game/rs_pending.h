@@ -343,6 +343,15 @@ RS_Pending_New(void);
 void
 RS_Pending_Free(struct RS_Pending* index);
 
+struct TaskOrder;
+
+/** TORIRS_TASK_ORDER (task_order.h; a TASK_PROFILING build's): where the rows'
+ *  steps are written, NULL: nowhere. */
+void
+RS_Pending_ProfSetOrder(
+    struct RS_Pending* index,
+    struct TaskOrder const* order);
+
 /**
  * List `task` (a header not listed anywhere) as a pending `kind` (> 0, below
  * RS_PENDING_KIND_MAX) for `key`. Fills every field of the header: not

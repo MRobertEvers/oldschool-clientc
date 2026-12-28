@@ -5,7 +5,7 @@
  * TASK PROFILING -- what the task queues measure about the tasks they run,
  * behind ONE compile-time switch.
  *
- * WHAT IT IS. Four diagnostics, all of them measurement and none of them a
+ * WHAT IT IS. Five diagnostics, all of them measurement and none of them a
  * decision (task_runner_profiling.h has the code):
  *   - TORIRS_TASK_SLOW_MS=<n>: `task_slow: <task> <ms>` for every task on
  *     any queue whose single run took at least n ms.
@@ -21,6 +21,8 @@
  *     of "is the slice over?" (`trace background longest unit`), and
  *     `queue_contract: background task <t> ran <ms> between two slice
  *     checks` over the unit limit (TORIRS_QUEUE_CONTRACT_UNIT_MS).
+ *   - TORIRS_TASK_ORDER=<file>: a line for each step, in the order they ran
+ *     (task_order.h).
  *
  * WHAT IT REPLACES. TaskRunner_Step read the clock around every task it ran
  * on the parallel and the background queue -- the wall clock twice and the
@@ -36,7 +38,7 @@
  * -DTASK_PROFILING=1 to every unit, its own object-directory suffix
  * `_taskprof`). Unset -- the default -- every function here and in
  * task_runner_profiling.h is an empty `static inline`: no clock, no test, no
- * load, no line. Set, the four behave exactly as they did before the switch.
+ * load, no line. Set, the five behave exactly as they did before the switch.
  * A build without it says so once on stderr when TORIRS_TASK_SLOW_MS is set,
  * and the contract trace says "not compiled in" where the longest step was.
  *
@@ -58,6 +60,7 @@
 
 #define TASK_PROFILING_NOT_COMPILED_IN "not compiled in (build with TASK_PROFILING=1)"
 
+struct TaskOrder;
 /* A sliced pass's unit meter (ToriRS_Slice::prof): each ask of "is the slice
  * over?" closes a UNIT, read on `unit_cost_us` (the stepping thread's
  * processor clock; NULL: not metered). The runner sets the mark when it
@@ -111,6 +114,9 @@ struct TaskRunnerProf
      *  handed it. Measurement only. */
     uint64_t reads_sent;
     uint32_t reads_sent_pass_max;
+    /** TORIRS_TASK_ORDER (task_order.h): where this queue's steps are written;
+     *  NULL: nowhere. */
+    struct TaskOrder const* order;
 };
 
 #if TASK_PROFILING

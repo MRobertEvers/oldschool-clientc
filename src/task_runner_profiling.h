@@ -17,6 +17,7 @@
 #error "task_runner_profiling.h is included by task_runner.h"
 #endif
 
+#include "task_order.h"
 #include "task_profiling.h"
 
 #include <stdint.h>
@@ -292,7 +293,7 @@ TaskProf_StepBegin(
     assert(runner);
     assert(pass);
     assert(task);
-    if( !pass->measure && !pass->metered )
+    if( !pass->measure && !pass->metered && !runner->prof.order )
         return;
     _Static_assert(sizeof(pass->name) == sizeof(task->name), "a step's name is the task's");
     memcpy(pass->name, task->name, sizeof(pass->name));
@@ -309,18 +310,47 @@ TaskProf_StepBegin(
     }
 }
 
-/* The step begun by TaskProf_StepBegin has returned (its task may be
- * freed: only the copied name is read). */
+/* What a step that returned `stat` came to (task_order.h). `task` is read only
+ * when it is still there. */
+static inline char const*
+TaskProf_ResultName(
+    int stat,
+    struct ToriRS_Task const* task)
+{
+    if( stat == TORIRS_ASYNCIO_STAT_DONE )
+        return "done";
+    if( stat == TORIRS_ASYNCIO_STAT_SPENT )
+        return "spent";
+    if( stat == TORIRS_ASYNCIO_STAT_RENDER )
+        return "render";
+    if( stat != TORIRS_ASYNCIO_STAT_YIELD )
+        return "error";
+    /* It asked, or it holds an answer: the item is its own until it is taken. */
+    if( task->io.kind != TORIRS_IOK_NONE )
+        return "read";
+    if( !task->parked )
+        return "yield";
+    if( task->park.on == TORIRS_PARK_TRIGGER )
+        return "trigger";
+    return task->park.on == TORIRS_PARK_COUNT ? "count" : "cycle";
+}
+
+/* The step begun by TaskProf_StepBegin has returned `stat`. Its task may be
+ * freed: its name is read from the copy. */
 static inline void
 TaskProf_StepEnd(
     struct TaskRunner* runner,
-    struct TaskProfPass* pass)
+    struct TaskProfPass* pass,
+    struct ToriRS_Task const* task,
+    int stat)
 {
     struct TaskRunnerProf* prof;
 
     assert(runner);
     assert(pass);
     prof = &runner->prof;
+    if( prof->order )
+        TaskOrder_Step(prof->order, TaskRunner_RoleName(runner->role), TaskProf_ResultName(stat, task), pass->name);
     if( pass->measure )
     {
         char const* name = pass->name;
@@ -425,10 +455,14 @@ TaskProf_StepBegin(
 static inline void
 TaskProf_StepEnd(
     struct TaskRunner* runner,
-    struct TaskProfPass* pass)
+    struct TaskProfPass* pass,
+    struct ToriRS_Task const* task,
+    int stat)
 {
     (void)runner;
     (void)pass;
+    (void)task;
+    (void)stat;
 }
 
 static inline void

@@ -825,7 +825,7 @@ TaskRunner_Step(struct TaskRunner* runner)
         LongFrame_TaskBegin(task->name);
         stat = ToriRS_TaskQueue_RunTask(runner->queue, runner->io, task);
         LongFrame_TaskEnd();
-        TaskProf_StepEnd(runner, &prof);
+        TaskProf_StepEnd(runner, &prof, task, stat);
         runner->io->slice.grace = 0;
         if( runner->io->slice.ledger )
             Ledger_Done(runner->io->slice.ledger);

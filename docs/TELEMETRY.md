@@ -69,7 +69,7 @@ watches (`world_watch`) are what report a world drawn black.
 | 2 CLIENT_MONITOR | `client_monitor` | sampler | N A W | N A W | status | -- | The Client Settings Status sampler (row 3): armed only while the page is shown AND the master and this source are on. |
 | 3 BOOT | `boot` | event | N A W | N A W | -- | TORIRS_BOOT_STATS (level) | Boot marks (always, bounded), the boot report and pump stats at a level, the page's JSON (row 4). |
 | 4 TASK_RUNNER | `task_runner` | counter | N A W | N A W | -- | -- | The runner's per-task-name rows, batches, chains and pump passes (row 5). A task's row is resolved once per runner and cached in the task. |
-| 5 TASK_PROFILE | `task_profile` | scope | N A W | -- | stderr | TORIRS_TASK_SLOW_MS, TORIRS_TASKQ_STATS (values) | `make TASK_PROFILING=1` builds' slow-task lines and file (row 6). |
+| 5 TASK_PROFILE | `task_profile` | scope | N A W | -- | stderr | TORIRS_TASK_SLOW_MS, TORIRS_TASKQ_STATS, TORIRS_TASK_ORDER (values) | `make TASK_PROFILING=1` builds' slow-task lines and file (row 6). |
 | 6 QUEUE_CONTRACT | `queue_contract` | event | N A W | -- | stderr | TORIRS_QUEUE_CONTRACT_TRACE (level) | The queue-contract trace lines and the loop trace (row 7). |
 | 7 SCAN_METER | `scan_meter` | watchdog | N A W | N A W | stderr | TORIRS_SCAN_METER_TRACE (level) | The UI tree scan meter's report: `uitree:`, `scan_meter:`, `scan_meter_site:` (row 8). |
 | 8 RETIRED_8 | -- | | | | | | Was `iface_stats` (TORIRS_IFACE_STATS), deleted 2026-12-03. |
