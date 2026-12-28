@@ -695,7 +695,7 @@ stream_commit(
     struct AppWorldStream* s,
     WorldStreamId id)
 {
-    struct AppWorldRegion const* const region = app_world_region_named(s, id);
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
     WorldStreamId const before = s->region;
 
     s->region = id;
@@ -713,6 +713,7 @@ stream_commit(
         app_world_local_load_commit(s->app, id, before);
     else
         app_world_job_commit(s->app, id, before);
+    App_WorldMapAheadFree(&region->map);
     stream_stand_ins(s, region);
     /* A client that does not slice does all of a rebuild inside the frame that asks for it: no
      * frame was drawn that a picture of the old world could be kept of

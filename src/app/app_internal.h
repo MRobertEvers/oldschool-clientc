@@ -4044,22 +4044,25 @@ app_minimap_redraw_tile(
     int sz);
 
 /* The minimap of a World that is read and not committed, baked ahead of its commit
- * at the player's level: columns [from, to) of its tiles, in order from 0; then what
- * stands on it. */
+ * at the player's level (app_world_region.h): columns [from, to) of its tiles, in order
+ * from 0; then what stands on it. */
+struct WorldMapAhead;
 void
-App_WorldMapPrebakeColumns(
+App_WorldMapAheadColumns(
     struct App* app,
+    struct WorldMapAhead* ahead,
     struct World* world,
     int from,
     int to);
 
 void
-App_WorldMapPrebakeIcons(
+App_WorldMapAheadIcons(
     struct App* app,
+    struct WorldMapAhead* ahead,
     struct World* world);
 
 void
-App_WorldMapPrebakeDrop(void);
+App_WorldMapAheadFree(struct WorldMapAhead* ahead);
 
 void
 app_world_load_begin(

@@ -615,7 +615,6 @@ app_world_job_end(
     job->stalled = false;
     job->ended = committed ? APP_WORLD_JOB_COMMITTED : APP_WORLD_JOB_CANCELLED;
     WorldAsk_Clear(&job->ask);
-    App_WorldMapPrebakeDrop();
     app_world_stream_end(app, WORLDVIEW_ROOT, committed);
     /* The window is over: the scene drawn is the one the server addresses
      * (committed), or a REBUILD starting again sets its own and keeps the

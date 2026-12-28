@@ -233,37 +233,29 @@ app_world_map_bake(
 }
 
 /*
- * THE PREBAKE. A commit that baked the whole minimap of the scene it swapped in took
+ * THE MAP AHEAD. A commit that baked the whole minimap of the scene it swapped in took
  * 0.4-1.1 ms of its frame for it, 4-9 ms at 6x CPU throttle. The World is whole and
  * written by nothing between its reading and its commit, so the image is made with
  * the reading (app_world_region.c), some columns at a time, and the commit publishes
- * it if it is for the World swapped in and the level the player is on. What the
- * commit's finish changes on the map afterwards (a carried-over loc change's wall)
+ * it if it is for the level the player is on by then. It is the region's: the map of
+ * the world in use may be made anew meanwhile, whenever its player changes floor. What
+ * the commit's finish changes on the map afterwards (a carried-over loc change's wall)
  * marks the map dirty and is redrawn tile by tile (app_world_map_poll), as any loc
  * change is.
  */
-static struct
-{
-    /* The scenery it was baked from, which the swap moves whole. */
-    struct Minimap const* minimap;
-    int level;
-    int w;
-    int h;
-    bool whole;
-    uint32_t* argb;
-} s_premap;
-
 void
-App_WorldMapPrebakeDrop(void)
+App_WorldMapAheadFree(struct WorldMapAhead* ahead)
 {
-    if( s_premap.argb )
-        TORIDRAW_FREE(s_premap.argb);
-    memset(&s_premap, 0, sizeof(s_premap));
+    assert(ahead);
+    if( ahead->argb )
+        TORIDRAW_FREE(ahead->argb);
+    memset(ahead, 0, sizeof(*ahead));
 }
 
 void
-App_WorldMapPrebakeColumns(
+App_WorldMapAheadColumns(
     struct App* app,
+    struct WorldMapAhead* ahead,
     struct World* world,
     int from,
     int to)
@@ -271,47 +263,40 @@ App_WorldMapPrebakeColumns(
     struct Minimap* mm;
 
     assert(app);
+    assert(ahead);
     assert(world);
     mm = world->minimap;
     if( from == 0 && to > 0 )
     {
-        App_WorldMapPrebakeDrop();
-        s_premap.minimap = mm;
-        s_premap.level = app_minimap_level(app, app_local_player(app));
-        s_premap.w = mm->width * 4;
-        s_premap.h = mm->height * 4;
-        s_premap.argb = minimap_bake_blank(mm);
+        assert(!ahead->argb);
+        ahead->level = app_minimap_level(app, app_local_player(app));
+        ahead->w = mm->width * 4;
+        ahead->h = mm->height * 4;
+        ahead->argb = minimap_bake_blank(mm);
     }
     if( from == to )
         return;
-    assert(s_premap.minimap == mm);
+    assert(ahead->argb);
     for( int x = from; x < to && x < mm->width; x++ )
         for( int z = 0; z < mm->height; z++ )
             minimap_bake_redraw_tile(
-                mm, s_premap.argb, s_premap.w, s_premap.h, s_premap.level, world->tile_flags, x, z);
+                mm, ahead->argb, ahead->w, ahead->h, ahead->level, world->tile_flags, x, z);
 }
 
 void
-App_WorldMapPrebakeIcons(
+App_WorldMapAheadIcons(
     struct App* app,
+    struct WorldMapAhead* ahead,
     struct World* world)
 {
     assert(app);
+    assert(ahead);
+    assert(ahead->argb);
     assert(world);
-    assert(s_premap.minimap == world->minimap);
     app_bake_mapscenes(
-        app,
-        world,
-        s_premap.argb,
-        s_premap.w,
-        s_premap.h,
-        s_premap.level,
-        0,
-        0,
-        s_premap.w,
-        s_premap.h);
+        app, world, ahead->argb, ahead->w, ahead->h, ahead->level, 0, 0, ahead->w, ahead->h);
     minimap_dirty_clear(world->minimap);
-    s_premap.whole = true;
+    ahead->whole = true;
 }
 
 static void
@@ -322,27 +307,25 @@ app_rebuild_world_map(
     int pixel_w = 0;
     int pixel_h = 0;
     uint32_t* argb;
+    struct WorldMapAhead* ahead;
 
     assert(app);
     assert(app->world);
 
     if( !app->world->minimap )
-    {
-        App_WorldMapPrebakeDrop();
         return;
-    }
-    if( s_premap.whole && s_premap.minimap == app->world->minimap && s_premap.level == level )
+    ahead = app_world_region_map_ahead(app);
+    if( ahead && ahead->whole && ahead->level == level )
     {
-        /* Baked ahead of the commit: the sprite takes it. */
-        argb = s_premap.argb;
-        pixel_w = s_premap.w;
-        pixel_h = s_premap.h;
-        s_premap.argb = NULL;
-        App_WorldMapPrebakeDrop();
+        /* The sprite takes it. */
+        argb = ahead->argb;
+        pixel_w = ahead->w;
+        pixel_h = ahead->h;
+        ahead->argb = NULL;
+        ahead->whole = false;
     }
     else
     {
-        App_WorldMapPrebakeDrop();
         argb = app_world_map_bake(app, app->world, level, &pixel_w, &pixel_h);
         minimap_dirty_clear(app->world->minimap);
     }
@@ -584,7 +567,6 @@ app_world_local_load_commit(
     app_world_region_commit(app_world_stream_of(app, WORLDVIEW_ROOT), region, before);
     App_ClientTriggersSwapped(region);
     App_WorldLoadFinish(app);
-    App_WorldMapPrebakeDrop();
     app_world_local_load_end(app, true);
 }
 

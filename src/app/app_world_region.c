@@ -83,6 +83,14 @@ region_new(
     return NULL;
 }
 
+struct WorldMapAhead*
+app_world_region_map_ahead(struct App const* app)
+{
+    struct AppWorldStream* const s = app_world_stream_of(app, WORLDVIEW_ROOT);
+
+    return s && s->region != WORLD_STREAM_NONE ? &app_world_region_named(s, s->region)->map : NULL;
+}
+
 int
 app_world_region_place(
     struct AppWorldRegion const* region,
@@ -505,10 +513,10 @@ region_rest(
         App_ClientTriggersPrepare(
             s->app, region->world, region->id, (int)(to - from) * REGION_LOCS_A_UNIT);
     else if( which == REGION_MAP )
-        App_WorldMapPrebakeColumns(
-            s->app, region->world, (int)(from / REGION_MAP_UNITS), (int)(to / REGION_MAP_UNITS));
+        App_WorldMapAheadColumns(
+            s->app, &region->map, region->world, (int)(from / REGION_MAP_UNITS), (int)(to / REGION_MAP_UNITS));
     else if( which == REGION_ICONS && from == 0 )
-        App_WorldMapPrebakeIcons(s->app, region->world);
+        App_WorldMapAheadIcons(s->app, &region->map, region->world);
     else if( which == REGION_SUM && from == 0 )
         app_world_job_scene_sum(region->world, &region->sum);
 }
@@ -783,6 +791,7 @@ region_free_rest(
     WorldBuilder_Free(region->builder);
     World_Free(region->world);
     CoopParcel_Free(region->part);
+    App_WorldMapAheadFree(&region->map);
     region_unshelve(s, region);
     WorldAsk_Clear(&region->ask);
     ToriMem_Free(ToriMem_Scene(), region->carried);

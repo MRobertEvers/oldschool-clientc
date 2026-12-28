@@ -22,6 +22,16 @@ struct ToriRS_Task;
 struct World;
 struct WorldBuilder;
 
+/* A minimap image baked before its World is in use (app_world_load.c). */
+struct WorldMapAhead
+{
+    uint32_t* argb;
+    int w;
+    int h;
+    int level;
+    bool whole;
+};
+
 struct AppWorldRegion
 {
     WorldStreamId id;
@@ -46,6 +56,8 @@ struct AppWorldRegion
     int models;
     /* What it holds, for the line that says so; nothing unless that is on. */
     struct World_SceneSummary sum;
+    /* From the reading to the commit. */
+    struct WorldMapAhead map;
     /* What it is read into, until it is in use; from the commit of the next one,
      * the scene it was. */
     struct World* world;
@@ -76,6 +88,11 @@ struct AppWorldRegion*
 app_world_region_named(
     struct AppWorldStream* s,
     WorldStreamId id);
+
+/* Of the root view's region in use, which has one while it is being committed; NULL:
+ * there is no region. */
+struct WorldMapAhead*
+app_world_region_map_ahead(struct App const* app);
 
 /* The place of a world zone in its window; -1: not in it. */
 int
