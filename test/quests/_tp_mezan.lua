@@ -86,7 +86,7 @@ return {
         "::give earth_rune 600",
         "::give shark 12",
         "::give vmq2_crest 1",
-        "::setvar option_nodef 1",
+        "::setvar varp_option_nodef 1",
         "::setvar varbit_vmq2_bazaar_knights 3",
         "::setvar varbit_vmq2_cothon_knight 3",
         "::setvar varbit_vmq2_pub_knights 3",

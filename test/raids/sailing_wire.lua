@@ -71,7 +71,7 @@ return {
         t.ticklog.start()
         -- The level-up boxes the setup raised are cleared first.
         for _ = 1, 8 do
-            t.cheat("::closeinterface", false)
+            t.ui.close_modal()
             t.ticks(2)
         end
         -- Buy (the board that follows is boat_selection's, not under audit).
@@ -156,7 +156,7 @@ return {
         t.ticks(3)
         t.check("hold.opened", server("varp_sailing_boat_cargohold_inv") > 0, "hold inv "
             .. server("varp_sailing_boat_cargohold_inv"))
-        t.cheat("::closeinterface", false)
+        t.ui.close_modal()
         t.ticks(2)
 
         -- Ashore again.

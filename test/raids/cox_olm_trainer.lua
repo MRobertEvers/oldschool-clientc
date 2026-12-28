@@ -31,7 +31,7 @@ for _, line in ipairs({
     "::setvar varbit_prayer_rigour_unlocked 1",
     "::setvar varbit_prayer_augury_unlocked 1",
     "::setvar varbit_prayer_preserve_unlocked 1",
-    "::setvar varp8023_barbarian_vial_smash 1",
+    "::setvar varbit_auto_smash_vials 1",
 }) do kit[#kit + 1] = line end
 for _, obj in ipairs(WORN) do
     kit[#kit + 1] = "::give " .. obj .. " 1"

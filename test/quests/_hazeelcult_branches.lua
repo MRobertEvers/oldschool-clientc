@@ -23,13 +23,13 @@ return {
         local function set(stage, bits)
             cheat("::hazeelcultreset")
             for _, b in ipairs(bits or {}) do cheat("::setvar " .. b[1] .. " " .. b[2]) end
-            cheat("::setvar hazeelcultquest " .. stage)
+            cheat("::setvar varp_hazeelcultquest " .. stage)
         end
-        local GOOD = { "hazeelcult_clivet_location", 1 }
-        local MET, DEAD = { "hazeelcult_alomone_met", 1 }, { "hazeelcult_alomone_vis", 2 }
-        local HANDED = { "hazeelcult_given_armour", 1 }
-        local CULT = { "torirs_hazeelcult_side", 1 }
-        local POISON = { "hazeelcult_given_poison", 1 }
+        local GOOD = { "varbit_hazeelcult_clivet_location", 1 }
+        local MET, DEAD = { "varbit_hazeelcult_alomone_met", 1 }, { "varbit_hazeelcult_alomone_vis", 2 }
+        local HANDED = { "varbit_hazeelcult_given_armour", 1 }
+        local CULT = { "varp_torirs_hazeelcult_side", 1 }
+        local POISON = { "varbit_hazeelcult_given_poison", 1 }
         local function journal(name, want)
             local r, j = t.ui.journal_open("Hazeel Cult")
             local lines = (r == "ok" and j and j.lines) or {}
@@ -110,7 +110,7 @@ return {
         -- ---------------------------------------------- the first two islands and a valve left alone
         set(4, { GOOD })
         for n = 1, 2 do
-            cheat("::setvar torirs_hazeelcult_valves " .. (n == 1 and 1 or 3))
+            cheat("::setvar varp_torirs_hazeelcult_valves " .. (n == 1 and 1 or 3))
             cheat("::tele 0_40_151_8_17")
             t.exec("island" .. n .. ".board", t.player.click_loc, "hazeelsewerraft", 1)
             t.ticks(6)
@@ -164,7 +164,7 @@ return {
         talk("claus.7", "claus_carnillean", { "player:Hello there.", "npc:Hello. How are you today?", "player:Not bad, thanks.", "npc:Good good.", "end" })
 
         -- ---------------------------------------------- after the quest, the Carnillean side
-        set(9, { GOOD, MET, DEAD, HANDED, { "hazeelcult_jones_cutscene", 1 }, { "hazeelcult_jones_location", 1 } })
+        set(9, { GOOD, MET, DEAD, HANDED, { "varbit_hazeelcult_jones_cutscene", 1 }, { "varbit_hazeelcult_jones_location", 1 } })
         journal("journal.9", "QUEST COMPLETE!")
         cheat("::tele 0_40_51_5_7")
         t.check("jones.jailed", t.npc.nearest("butler_jones_hazeel_cultist_op", 6) ~= "ok", "no Jones in the house")
@@ -219,7 +219,7 @@ return {
         t.exec("mark.inspect", t.chat.play, { "objbox:It's an amulet worn by members of the Hazeel Cult.", "end" })
         cheat("::clearinv")
         talk("clivet.mark.lost", "clivet_hazeel_cultist", { "player:I lost that amulet you gave me.", "npc:Careless!", "objbox:Clivet gives you an amulet.", "end" })
-        set(6, { CULT, POISON, { "carnillean_dog_vis", 2 }, { "hazeelcult_sewer_chat", 1 }, { "hazeelcult_given_amulet", 1 } })
+        set(6, { CULT, POISON, { "varbit_carnillean_dog_vis", 2 }, { "varbit_hazeelcult_sewer_chat", 1 }, { "varbit_hazeelcult_given_amulet", 1 } })
         journal("journal.cult.6", "I need to find the Scroll")
         cheat("::tele 0_40_151_47_12")
         talk("alomone.cult.6", "alomone_hazeel_cultist", { "player:Hello, Alomone.", "npc:Hazeel has already waited far too long", "player:Don't worry, I'm on it.", "end" })
@@ -229,12 +229,12 @@ return {
         cheat("::tele 2_40_51_12_6")
         t.exec("scrollchest.locked.search", t.player.click_loc, "carnilleanshutchest", 1)
         t.exec("scrollchest.locked", t.chat.play, { "mesbox:The chest is locked. It looks like it needs a key.", "end" })
-        set(7, { CULT, POISON, { "carnillean_dog_vis", 2 }, { "hazeelcult_sewer_chat", 1 }, { "hazeelcult_given_amulet", 1 } })
+        set(7, { CULT, POISON, { "varbit_carnillean_dog_vis", 2 }, { "varbit_hazeelcult_sewer_chat", 1 }, { "varbit_hazeelcult_given_amulet", 1 } })
         cheat("::tele 0_40_151_47_12")
         talk("alomone.cult.noscroll", "alomone_hazeel_cultist", { "player:Hello, Alomone.", "npc:Have you brought the scroll of restoration?", "player:Nope, sorry.", "npc:You must find it and bring it to me!", "end" })
         cheat("::tele 0_40_51_9_11")
         talk("guard.cult.7", "guard_carnillean", { "player:Hello there.", "npc:Hello, adventurer. I hope you find the cult soon.", "player:That's worrying.", "npc:Yes, it is.", "end" })
-        set(9, { CULT, POISON, { "carnillean_dog_vis", 2 }, { "hazeelcult_sewer_chat", 1 }, { "hazeelcult_given_amulet", 1 }, { "hazeelcult_given_scroll", 1 }, { "hazeelcult_hazeel_cutscene", 1 } })
+        set(9, { CULT, POISON, { "varbit_carnillean_dog_vis", 2 }, { "varbit_hazeelcult_sewer_chat", 1 }, { "varbit_hazeelcult_given_amulet", 1 }, { "varbit_hazeelcult_given_scroll", 1 }, { "varbit_hazeelcult_hazeel_cutscene", 1 } })
         cheat("::tele 0_40_151_47_12")
         talk("alomone.cult.9", "alomone_hazeel_cultist", { "player:Hello, Alomone.", "npc:Welcome, adventurer.", "end" })
         cheat("::tele 0_40_151_9_18")
@@ -245,14 +245,14 @@ return {
 
         -- ---------------------------------------------- a save from before the varbits were kept
         cheat("::hazeelcultreset")
-        cheat("::setvar hazeelcultquest 7")
+        cheat("::setvar varp_hazeelcultquest 7")
         cheat("::tele 0_40_50_27_37")
         cheat("::tele 0_40_51_5_7")
         t.expect("migrate.good.met", t.var.await_server("varbit_hazeelcult_alomone_vis", 2, 5))
         t.expect("migrate.good.clivet", t.var.await_server("varbit_hazeelcult_clivet_location", 1, 5))
         cheat("::hazeelcultreset")
-        cheat("::setvar torirs_hazeelcult_side 1")
-        cheat("::setvar hazeelcultquest 6")
+        cheat("::setvar varp_torirs_hazeelcult_side 1")
+        cheat("::setvar varp_hazeelcultquest 6")
         cheat("::tele 0_40_50_27_37")
         cheat("::tele 0_40_51_5_7")
         t.expect("migrate.cult.dog", t.var.await_server("varbit_carnillean_dog_vis", 2, 5))

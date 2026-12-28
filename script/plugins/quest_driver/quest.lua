@@ -280,7 +280,7 @@ function QD.quest.bind(spec)
     end
     QD.quest._bound = {
         varp = spec.varp,
-        varp_kind = QD.quest._kind_of(spec.varp),
+        varp_kind = QD.quest._kind_of(spec.varp), -- names-exempt: a field, not a variable
         constants = constants,
         row = spec.row,
         display = spec.display,

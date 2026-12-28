@@ -57,15 +57,15 @@ return {
             t.check(name, ok, table.concat(parts, " "))
         end
         local function set(sus, progress, evidence)
-            cheat("::setvar murderquest 1")
-            cheat("::setvar murdersus " .. sus)
-            cheat("::setvar torirs_murder_poisonproof_progress " .. progress)
-            cheat("::setvar torirs_murder_evidence " .. evidence)
+            cheat("::setvar varp_murderquest 1")
+            cheat("::setvar varp_murdersus " .. sus)
+            cheat("::setvar varp_torirs_murder_poisonproof_progress " .. progress)
+            cheat("::setvar varp_torirs_murder_evidence " .. evidence)
         end
         local HERE = "player:I'm here to help the guards with their investigation."
 
         -- ---------------------------------------------- before the quest [141..269]
-        cheat("::setvar murderquest 0")
+        cheat("::setvar varp_murderquest 0")
         beside("gossip.0", "gossipy_man", 2741, 3553)
         talk("gossip.0", "gossipy_man", { "npc:There's some kind of commotion up at the Sinclair place I hear.", "end" })
         beside("hobbes.0", "hobbes_the_butler", 2738, 3575)
@@ -346,7 +346,7 @@ return {
                 "player:I have the finger prints of the culprit!", "player:I have " .. s[1] .. "'s finger prints here.", "mesbox:You show the guard the finger prints evidence.",
                 "npc:... I'm impressed.", "npc:This will come in very handy in the future", "end" })
             -- the poison: only the culprit's own answer opens the six places, and only theirs is untouched
-            cheat("::setvar torirs_murder_poisonproof_progress 1")
+            cheat("::setvar varp_torirs_murder_poisonproof_progress 1")
             local innocent = SUS[n % 6 + 1]
             talk(tag .. ".poison.innocent", innocent[5], ask_poison(innocent))
             var("varp_torirs_murder_poisonproof_progress", 1)
@@ -366,13 +366,13 @@ return {
             loc(tag .. ".proof", s[17], 2, proof)
             var("varp_torirs_murder_poisonproof_progress", 3)
             -- poison without the prints: the guard's other proof page
-            cheat("::setvar torirs_murder_evidence 0")
+            cheat("::setvar varp_torirs_murder_evidence 0")
             local told = { Elizabeth = "mosquitos at the fountain", Frank = "tarnished Sinclair Crest" }
             tele(2739, 3578)
             talk(tag .. ".guard.poison", "kr_murderguard_house_multi", { "options", "choose:I know who did it!", "player:I know who did it!", "player:I have proof that " .. s[1] .. " is lying about the poison.",
                 "npc:Oh really? How did you get that?", "mesbox:You tell the guard about the " .. (told[s[1]] or s[16]) .. ".", "npc:Hmm. That's some good detective work there.", "end" })
             -- everything: the case closed [2292..2308]
-            cheat("::setvar torirs_murder_evidence 6")
+            cheat("::setvar varp_torirs_murder_evidence 6")
             local _, coins = t.inv.count("coins")
             t.exec(tag .. ".close.talk", t.player.talk_to, "kr_murderguard_house_multi", 1)
             t.exec(tag .. ".close", t.chat.play, { "options", "choose:I know who did it!", "player:I know who did it!", "player:I have conclusive proof who the killer was.", "npc:You do? That's excellent work.",

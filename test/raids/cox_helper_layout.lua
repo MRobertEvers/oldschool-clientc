@@ -13,7 +13,7 @@ return {
     id = "cox_helper_layout",
     fixture = "fresh_lumbridge.ini",
     frames = 20000,
-    setup = { "::maxstats", "::godmode" },
+    setup = { "::maxstats", "::god 1" },
     run = function(t)
         t.cheat("::coxseed " .. SEED, false)
         t.ticks(6)

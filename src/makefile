@@ -7592,6 +7592,15 @@ test-quest-conformance:
 check-quest-verbs:
 	python3 $(REPO_ROOT)/tools/quest_gate/verb_list.py --check
 
+# Every content name a test or the driver passes as a literal -- in a cheat
+# line, a symbol verb, a variable read -- exists in the present content
+# (tools/quest_gate/test_names.py). A renamed variable otherwise leaves a test
+# that passes having tested nothing. The first line is the reader's own test.
+.PHONY: check-test-names
+check-test-names:
+	python3 $(REPO_ROOT)/tools/quest_gate/test_names_test.py
+	python3 $(REPO_ROOT)/tools/quest_gate/test_names.py
+
 # The cheat ladder, proved from a real client run. test/quests/_cheats.lua is
 # not a quest (the leading underscore keeps it out of `run.py --all`): it is
 # one ledger row per command `t.cheat` now has to be able to reach --

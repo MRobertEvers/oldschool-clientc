@@ -919,7 +919,7 @@ return {
             -- the lockpicks and swamp rocks are spent (the gates are behind us): dropped to make room
             -- for what Quest Helper lists for makeBowl (gold bars, hammer), the blessing (prayer
             -- potions) and enterMossyRockWithBowl / the fight (combat gear, food)
-            for _, junk in ipairs({ "lockpick", "swamprocks1", "swamprocks2", "swamprocks3" }) do
+            for _, junk in ipairs({ "lockpick", "swamprocks1" }) do
                 for _ = 1, 6 do
                     local got, remaining = t.inv.count(junk)
                     if got ~= "ok" or remaining == 0 then break end
@@ -2305,7 +2305,7 @@ return {
             -- (leg.10.pack read sharks 11 and only leg 4's two potions, 2026-10-03).
             -- The spare reed and the two germinated seeds the planting left are dropped too: the air and
             -- law runes of the last Camelot Teleport ride in two slots until the return to Radimus.
-            for _, junk in ipairs({ "lockpick", "swamprocks1", "swamprocks2", "swamprocks3", "rune_pickaxe",
+            for _, junk in ipairs({ "lockpick", "swamprocks1", "rune_pickaxe",
                                     "reed_hollow", "yommiseeds_germ", "holyforce" }) do
                 for _ = 1, 4 do
                     local got, remaining = t.inv.count(junk)

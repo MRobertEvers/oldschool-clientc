@@ -130,8 +130,8 @@ QD.VZP3 = {
     -- speed"): opts.weapon_ticks, else the first of these worn (the obj's
     -- `attackrate` param, skill_combat/combat.rs2), else DEFAULT_TICKS
     WEAPON_TICKS = { abyssal_tentacle = 4, abyssal_whip = 4, ghrazi_rapier = 4, blade_of_saeldor = 4,
-                     abyssal_bludgeon = 4, inquisitors_mace = 4, dragon_claws = 4, dragon_hunter_lance = 4,
-                     scythe_of_vitur = 5, osmumtens_fang = 5, soulreaper_axe = 5, dragon_warhammer = 6 },
+                     abyssal_bludgeon = 4, inquisitors_mace = 4, dragon_claws = 4, dragonhunter_lance = 4,
+                     scythe_of_vitur = 5, osmumtens_fang = 5, soulreaper = 5, dragon_warhammer = 6 },
     DEFAULT_TICKS = 4,
     GOAL_PULL = 1.0, OFF_SIDE = 0.2, UNDER = 0.4,
     POOL_PULL = 1.5, BALL_PULL = 1.5, NEXT_PULL = 0.4,

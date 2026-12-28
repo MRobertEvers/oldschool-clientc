@@ -2,6 +2,9 @@
 -- content: OSRS-Content/osrs-content/scripts/quests/quest_pandemonium/osrs243/
 -- audit:   docs/rsprox-analysis/quests/pandemonium.md
 --
+-- The rows carry the names of the guide's steps (Quest Helper's
+-- Pandemonium.java); one conversation often serves several of them.
+--
 -- Every page row below is the recording's text (a name-bearing page is
 -- matched on the text before the name). The sea legs: Will and Anne's boat
 -- from Port Sarim to the wreck (stopped where 4407 stopped it, 3038,3029),
@@ -42,9 +45,24 @@ return {
             t.check("aboard." .. name, is == want, "aboard=" .. tostring(is) .. " want " .. tostring(want))
         end
 
+        -- The helm's row while the player holds it ([1395], [1757]).
+        local function let_go(name)
+            t.exec(name, t.sail._press_deck_row, { "Stop-navigating", "Navigate" }, "Helm")
+            local at_helm
+            t.await({
+                level = function()
+                    local r, reading = t.sail.state()
+                    at_helm = r ~= "ok" or reading.at_helm
+                    return at_helm == false
+                end,
+                note = "off the helm",
+            }, 5)
+            t.check(name .. ".off", at_helm == false, "at the helm: " .. tostring(at_helm))
+        end
+
         -- ---- Port Sarim: the interview [200]..[325] ----
-        t.exec("will", t.player.talk_to, "sailing_intro_will_sarim", 1)
-        t.exec("interview", t.chat.play, {
+        t.exec("talkToWill", t.player.talk_to, "sailing_intro_will_sarim", 1)
+        t.exec("boardWAShip", t.chat.play, {
             "npc:Ah, look what we have here, Will!",
             "player:What?",
             "npc:Goodness, Anne, I think you're right!",
@@ -81,8 +99,8 @@ return {
             t.check(name .. ".page", waited, "a page opened: " .. tostring(waited))
         end
         -- Aboard on T+1, the black lifts on T+2, Will speaks on T+3 ([327]).
-        await_page("briefing")
-        t.exec("briefing", t.chat.play, {
+        await_page("explainJob")
+        t.exec("explainJob", t.chat.play, {
             "npc:Lovely! The open sea!",
             "player:It's not really that open...",
             "npc:Well, good news, ",
@@ -108,26 +126,26 @@ return {
         aboard("intro_boat", true)
 
         -- ---- The helm and the sea [473]..[826] ----
-        t.exec("helm", t.sail.helm, "Helm")
+        t.exec("takeHelm", t.sail.helm, "Helm")
         stage("sailing", 10)
         -- The sidepanel lists no sail rows for config 4 yet (sailing agent):
         -- the deck loc's own "Set" (cache op2) sets them.
-        t.exec("sails", t.sail._press_deck_row, "Set", "Sails")
+        t.exec("raiseSails", t.sail._press_deck_row, "Set", "Sails")
         t.ticks(3)
         -- Working the sails walks the player off the helm: take it again.
-        t.exec("helm.again", t.sail.helm, "Helm")
+        t.exec("takeHelm.again", t.sail.helm, "Helm")
         t.drive.camera(1024, 383, 900)
         -- Out past the pier post at 3048..3049,3186..3187 first (Prying
         -- Times' leg7a, reversed), then south.
-        t.exec("wreck.leg0", t.sail.sail_to, 3052, 3181, 2, 200)
-        t.exec("wreck.leg1", t.sail.sail_to, 3044, 3181, 3, 300)
-        t.exec("wreck.leg2", t.sail.sail_to, 3043, 3158, 3, 300)
-        t.exec("wreck.leg3", t.sail.sail_to, 3037, 3105, 3, 400)
-        t.exec("wreck.leg4", t.sail.sail_to, 3043, 3051, 3, 400)
-        t.exec("wreck.leg5", t.sail.sail_to, 3038, 3032, 3, 300)
-        t.exec("wreck.stop", t.sail._press_deck_row, "Un-set", "Sails")
-        await_page("wreck")
-        t.exec("wreck", t.chat.play, {
+        t.exec("navigateShip.leg0", t.sail.sail_to, 3052, 3181, 2, 200)
+        t.exec("navigateShip.leg1", t.sail.sail_to, 3044, 3181, 3, 300)
+        t.exec("navigateShip.leg2", t.sail.sail_to, 3043, 3158, 3, 300)
+        t.exec("navigateShip.leg3", t.sail.sail_to, 3037, 3105, 3, 400)
+        t.exec("navigateShip.leg4", t.sail.sail_to, 3043, 3051, 3, 400)
+        t.exec("navigateShip.leg5", t.sail.sail_to, 3038, 3032, 3, 300)
+        t.exec("navigateShip.stop", t.sail._press_deck_row, "Un-set", "Sails")
+        await_page("explainJob2")
+        t.exec("explainJob2", t.chat.play, {
             "npc:Right, now that we're here, I think it's time to do some salvaging!",
             "npc:When you're ready, ",
             "player:Hang on... why am I lowering the hook?",
@@ -142,7 +160,7 @@ return {
         -- ---- Overboard [854]..[929] ----
         t.drive.camera(0, 128, 600)
         local overboard_mark = t.cutscene.mark()
-        t.exec("hook", t.sail._press_deck_row, "Deploy", "Salvaging hook")
+        t.exec("salvageShipwreck", t.sail._press_deck_row, "Deploy", "Salvaging hook")
         -- The scene holds the chatbox with empty, continue-less messageboxes
         -- between its pages ([855], [863], [876], [885], [903], [905]): wait
         -- each one out before the next page.
@@ -172,8 +190,8 @@ return {
         })
         await_scene_page("overboard.beach", 40)
         t.exec("overboard.beach", t.chat.play, { "player:Eugh...", "player:Where am I?" })
-        await_scene_page("overboard.steve", 40)
-        t.exec("overboard.steve", t.chat.play, {
+        await_scene_page("learnWhereYouAre", 40)
+        t.exec("learnWhereYouAre", t.chat.play, {
             "npc:Yo ho ho and a Jolly Roger to you, me hearty!",
             "player:I think I must be having some sort of fever dream...",
             "npc:Ha! Far from it, matey!",
@@ -181,6 +199,8 @@ return {
             "npc:Ah, me wee hearty!",
             "player:Pandemonium?",
             "npc:Aye! To be sure!",
+        })
+        t.exec("learnWhoWAare", t.chat.play, {
             "player:If this is the Pandemonium, do you know of a pair of salvagers called Will and Anne?",
             "npc:Avast ye! You name a pair of pinching looting plundering seadogs!",
             "player:I see. So you do know them.",
@@ -192,20 +212,21 @@ return {
         })
         -- The camera of the whole scene, read from the hook's press: the boat
         -- ([858]), then the beach ([893]), then handed back.
-        t.exec("overboard.cutscene", t.cutscene.await, "overboard", { since = overboard_mark, expect = {
+        t.exec("watchSalvageCutscene", t.cutscene.await, "overboard", { since = overboard_mark, expect = {
             { op = "moveto", height = 550 },
             { op = "lookat", height = 350 },
             { op = "moveto", height = 550 },
             { op = "lookat", height = 350 },
             { op = "reset" },
         } })
+        -- ANY-OF: getToPandemonium watchSalvageCutscene the scene puts the player ashore on the Pandemonium; the ferry is for one who left it: pandemonium_boat.rs2:678
         stage("see_ribs", 20)
         aboard("ashore", false)
         t.expect("cup", t.inv.await("sailing_intro_cup", 1, 5))
 
         -- ---- Ribs [1061]..[1082] ----
-        t.exec("ribs", t.player.talk_to, "sailing_intro_ribs", 1)
-        t.exec("ribs-dialog", t.chat.play, {
+        t.exec("talkToRibs", t.player.talk_to, "sailing_intro_ribs", 1)
+        t.exec("talkToRibs.dialog", t.chat.play, {
             "npc:Ahoy, young whippersnapper. Have you come to hear a tale from old Ribs?",
             "player:Kind of, I guess.",
             "npc:A dark day. A very dark day.",
@@ -228,8 +249,8 @@ return {
 
         -- ---- Steve again [1094]..[1122] ----
         t.exec("walk-steve", t.player.walk_to, 3050, 2968, 40)
-        t.exec("steve", t.player.talk_to, "steve_beanie", 1)
-        t.exec("steve-dialog", t.chat.play, {
+        t.exec("findLocationWA", t.player.talk_to, "steve_beanie", 1)
+        t.exec("findLocationWA.dialog", t.chat.play, {
             "npc:Yarr! What will it be?",
             "choose:About Will and Anne...",
             "player:About Will and Anne...",
@@ -258,8 +279,8 @@ return {
         stage("see_jim", 24)
 
         -- ---- Junior Jim and the Shipyard [1132]..[1290] ----
-        t.exec("jim", t.player.talk_to, "junior_jim", 1)
-        t.exec("jim-dialog", t.chat.play, {
+        t.exec("informAboutShip", t.player.talk_to, "junior_jim", 1)
+        t.exec("showCup", t.chat.play, {
             "npc:Can I help you, mate?",
             "player:Are you Junior Jim?",
             "npc:That's me. What do you need then?",
@@ -288,37 +309,39 @@ return {
             "player:Thanks!",
             "npc:Now, hand over that cup and we can get cracking.",
             "*",
+        })
+        t.exec("enterShipyard", t.chat.play, {
             "npc:Right, time to sort you out with a cargo hold.",
             "npc:You'll want to grab yourself some tools from the crates over there, mate.",
         })
         stage("cup_given", 28)
-        t.exec("saws", t.player.click_loc, "crate_saws", 1)
-        t.exec("saws.box", t.chat.play, { "*" })
-        t.exec("hammers", t.player.click_loc, "crate_hammers", 1)
-        t.exec("hammers.box", t.chat.play, { "*" })
-        t.exec("yard.board", t.player.click_loc, "sailing_gangplank_shipyard", 1)
+        t.exec("getSaw", t.player.click_loc, "crate_saws", 1)
+        t.exec("getSaw.box", t.chat.play, { "*" })
+        t.exec("getHammer", t.player.click_loc, "crate_hammers", 1)
+        t.exec("getHammer.box", t.chat.play, { "*" })
+        t.exec("embarkShipSY", t.player.click_loc, "sailing_gangplank_shipyard", 1)
         aboard("raft_in_yard", true)
         t.exec("yard.hotspot", t.sail.open_hotspot, 0, "sailing_boat_facility_placeholder_raft_0")
         t.expect("yard.catalogue", t.ui.await_open("sailing_customisation", 5))
-        -- The build is graded by what it did (the stage and Jim's page): the
-        -- driver reads Jim's page arriving as the build's own answer.
-        local build_r, build_d = t.sail.build("sailing_boat_facility_cargo_hold_regular_raft", "Cargo hold")
-        t.note("yard.build -> " .. tostring(build_r) .. " " .. tostring(build_d))
+        t.exec("buildCargoHold", t.sail.build, "sailing_boat_facility_cargo_hold_regular_raft", "Cargo hold")
         await_page("yard.built")
         t.exec("yard.built", t.chat.play, { "npc:Very nice! Now, use the gangplank to hop back up here" })
         stage("hold_built", 30)
-        t.exec("yard.off", t.sail.disembark, "sailing_gangplank_shipyard_disembark")
+        t.exec("disembarkShipSY", t.sail.disembark, "sailing_gangplank_shipyard_disembark")
         aboard("yard_pier", false)
         t.exec("jim.yard", t.player.talk_to, "junior_jim_shipyard", 1)
+        -- ANY-OF: leaveShipyard jim-home Jim takes the player home from the pier, as in 4407 [1276]..[1279]; the portal is the way out for one who does not talk to him: pandemonium_island.rs2:521
         -- [1276]..[1279]: his page closes for the fade home; the next opens there.
         t.exec("jim-home", t.chat.play, { "npc:Smashing job on that cargo hold, mate." })
         await_page("jim-home", 20)
-        t.exec("jim-log", t.chat.play, {
+        t.exec("getLogBook", t.chat.play, {
             "npc:Okay, looks like that's you all sorted, mate.",
             "player:How exciting!",
             "npc:Why don't you take your new raft out for a spin?",
             "*",
             "npc:Your very own captain's log!",
+        })
+        t.exec("getNewJob", t.chat.play, {
             "player:Like collecting your cargo?",
             "npc:Right on, mate!",
             "*",
@@ -327,7 +350,7 @@ return {
             "*",
         })
         -- [1289]: the Pandemonium's gangplank under the last box.
-        t.exec("jim-log.cutscene", t.cutscene.await, "jim-log", { expect = {
+        t.exec("getLogBook.cutscene", t.cutscene.await, "jim-log", { expect = {
             { op = "moveto", coord = "0_47_46_57_41", height = 360 },
             { op = "lookat", coord = "0_47_46_62_43", height = 60 },
             { op = "reset" },
@@ -336,53 +359,55 @@ return {
 
         -- ---- The raft: Jim's cargo [1313]..[1783] ----
         t.exec("raft.toPlank", t.player.walk_to, 3068, 2987, 60)
-        t.exec("raft.board", t.sail.board, "sailing_gangplank_the_pandemonium")
+        t.exec("boardShip", t.sail.board, "sailing_gangplank_the_pandemonium")
         t.ticks(2)
         stage("raft_boarded", 36)
-        t.exec("raft.helm", t.sail.helm, "Helm")
-        t.exec("raft.sails", t.sail.sails, true)
+        t.exec("takeHelm2", t.sail.helm, "Helm")
+        t.exec("raiseSails2", t.sail.sails, true)
         t.drive.camera(0, 383, 900)
-        t.exec("out.leg1", t.sail.sail_to, 3082, 2984, 2, 200)
-        t.exec("out.leg2", t.sail.sail_to, 3082, 3012, 2, 300)
-        t.exec("out.leg3", t.sail.sail_to, 3043, 3051, 3, 400)
-        t.exec("out.leg4", t.sail.sail_to, 3037, 3105, 3, 400)
-        t.exec("out.leg5", t.sail.sail_to, 3043, 3158, 3, 400)
-        t.exec("out.leg6", t.sail.sail_to, 3044, 3181, 3, 300)
-        t.exec("out.leg7a", t.sail.sail_to, 3052, 3181, 2, 200)
-        t.exec("out.leg7", t.sail.sail_to, 3057, 3189, 2, 300)
-        t.exec("out.furl", t.sail.sails, false)
-        t.exec("out.disembark", t.sail.disembark, "sailing_gangplank_port_sarim")
+        t.exec("sailToPortSarim.leg1", t.sail.sail_to, 3082, 2984, 2, 200)
+        t.exec("sailToPortSarim.leg2", t.sail.sail_to, 3082, 3012, 2, 300)
+        t.exec("sailToPortSarim.leg3", t.sail.sail_to, 3043, 3051, 3, 400)
+        t.exec("sailToPortSarim.leg4", t.sail.sail_to, 3037, 3105, 3, 400)
+        t.exec("sailToPortSarim.leg5", t.sail.sail_to, 3043, 3158, 3, 400)
+        t.exec("sailToPortSarim.leg6", t.sail.sail_to, 3044, 3181, 3, 300)
+        t.exec("sailToPortSarim.leg7a", t.sail.sail_to, 3052, 3181, 2, 200)
+        t.exec("sailToPortSarim.leg7", t.sail.sail_to, 3057, 3189, 2, 300)
+        t.exec("sailToPortSarim.furl", t.sail.sails, false)
+        let_go("letGoOfHelm")
+        t.exec("disembarkShipPS", t.sail.disembark, "sailing_gangplank_port_sarim")
         t.ticks(2)
         stage("at_sarim", 38)
-        t.exec("cargo.take", t.sail.cargo_take, "dock_loading_bay_ledger_table_port_sarim", 3)
-        t.exec("cargo.board", t.sail.board, "sailing_gangplank_port_sarim")
+        t.exec("pickupCargo", t.sail.cargo_take, "dock_loading_bay_ledger_table_port_sarim", 3)
+        t.exec("boardShip2", t.sail.board, "sailing_gangplank_port_sarim")
         t.ticks(2)
         stage("cargo_aboard", 40)
-        t.exec("cargo.load", t.sail.cargo_load, "cargo hold")
-        t.exec("back.helm", t.sail.helm, "Helm")
-        t.exec("back.sails", t.sail.sails, true)
+        t.exec("dropCargoInCargoHold", t.sail.cargo_load, "cargo hold")
+        t.exec("takeHelm3", t.sail.helm, "Helm")
+        t.exec("raiseSails3", t.sail.sails, true)
         t.drive.camera(1024, 383, 900)
-        t.exec("back.leg1", t.sail.sail_to, 3058, 3170, 3, 300)
-        t.exec("back.leg2", t.sail.sail_to, 3043, 3158, 3, 300)
-        t.exec("back.leg3", t.sail.sail_to, 3037, 3105, 3, 400)
-        t.exec("back.leg4", t.sail.sail_to, 3043, 3051, 3, 400)
-        t.exec("back.leg5", t.sail.sail_to, 3082, 3012, 3, 400)
-        t.exec("back.leg6", t.sail.sail_to, 3082, 2986, 2, 300)
-        t.exec("back.leg7", t.sail.sail_to, 3074, 2984, 1, 200)
-        t.exec("back.furl", t.sail.sails, false)
-        t.exec("cargo.withdraw", t.sail.cargo_withdraw, "cargo hold")
-        t.exec("back.disembark", t.sail.disembark, "sailing_gangplank_the_pandemonium")
+        t.exec("sailToPandemonium.leg1", t.sail.sail_to, 3058, 3170, 3, 300)
+        t.exec("sailToPandemonium.leg2", t.sail.sail_to, 3043, 3158, 3, 300)
+        t.exec("sailToPandemonium.leg3", t.sail.sail_to, 3037, 3105, 3, 400)
+        t.exec("sailToPandemonium.leg4", t.sail.sail_to, 3043, 3051, 3, 400)
+        t.exec("sailToPandemonium.leg5", t.sail.sail_to, 3082, 3012, 3, 400)
+        t.exec("sailToPandemonium.leg6", t.sail.sail_to, 3082, 2986, 2, 300)
+        t.exec("sailToPandemonium.leg7", t.sail.sail_to, 3074, 2984, 1, 200)
+        t.exec("sailToPandemonium.furl", t.sail.sails, false)
+        let_go("letGoOfHelm2")
+        t.exec("pickupCargoShip", t.sail.cargo_withdraw, "cargo hold")
+        t.exec("disembarkShipP", t.sail.disembark, "sailing_gangplank_the_pandemonium")
         t.ticks(2)
         stage("back", 42)
         t.drive.camera(0, 128, 600)
-        t.exec("cargo.deliver", t.sail.cargo_deliver, "dock_loading_bay_ledger_table_pandemonium", 10)
-        await_page("cargo.delivered")
-        t.exec("cargo.delivered", t.chat.play, { "*" })
+        t.exec("deliverCargo", t.sail.cargo_deliver, "dock_loading_bay_ledger_table_pandemonium", 10)
+        await_page("deliverCargo.box")
+        t.exec("deliverCargo.box", t.chat.play, { "*" })
         stage("delivered", 44)
 
         -- ---- Jim, Old Grog, Steve [1790]..[1875] ----
-        t.exec("jim.paid", t.player.talk_to, "junior_jim", 1)
-        t.exec("jim-paid", t.chat.play, {
+        t.exec("talkToJim", t.player.talk_to, "junior_jim", 1)
+        t.exec("talkToJim.dialog", t.chat.play, {
             "npc:Alright, mate.",
             "player:I collected your cargo and left it with the port master.",
             "npc:Very nice! That's us all squared up then.",
@@ -402,8 +427,8 @@ return {
         })
         stage("see_steve", 46)
         t.exec("walk-grog", t.player.walk_to, 3048, 2970, 40)
-        t.exec("grog", t.player.talk_to, "sailing_intro_grog", 1)
-        t.exec("grog-dialog", t.chat.play, {
+        t.exec("meetGrog", t.player.talk_to, "sailing_intro_grog", 1)
+        t.exec("meetGrog.dialog", t.chat.play, {
             "npc:Is this the one?",
             "npc:Aye! This Jolly Roger here",
             "*",
@@ -417,6 +442,8 @@ return {
             "npc:Good. Now, that's me done drinking.",
             "mesbox:Old Grog departs.",
             "mesbox:Old Grog departs.",
+        })
+        t.exec("finishQuest", t.chat.play, {
             "npc:Yo ho ho, ",
             "player:Will do!",
             "npc:To help you on your way,",

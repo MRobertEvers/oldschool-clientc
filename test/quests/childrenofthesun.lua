@@ -38,8 +38,7 @@ local function guard_marks(t, which, want, label)
     local post = POSTS[which]
     if post then t.player.walk_to(post[1] + 2, post[2], 30) end
     local sym = "vmq1_guard_" .. which
-    local vb = ({ "varb9633", "varb9634", "varb9635", "varb9636", "varb9637",
-        "varb9640", "varb9641", "varb9642", "varb9643", "varb9644" })[which] .. "_vmq1_guard_" .. which
+    local vb = "varbit_vmq1_guard_" .. which
     local r, d
     for attempt = 1, 4 do
         r, d = t.player.press(sym, 1, 12)
@@ -261,7 +260,7 @@ return {
             "player:Yes please.",
         })
         t.expect("nevet.shop", t.ui.await_open("event_rewards", 6))
-        t.cheat("::closeinterfaces", false)
+        t.ui.close_modal()
         t.ticks(2)
         t.exec("goto-tobyn", t.player.goto_tile, 3211, 3436, 0)
         t.exec("talkToTobyn", t.player.talk_to, "vmq1_guard_sergeant")

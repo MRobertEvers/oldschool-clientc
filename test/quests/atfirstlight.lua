@@ -141,7 +141,7 @@ return {
 
         -- 1.10 buyBoxTrap (Imia, two traps so both jerboas can be caught together)
         t.exec("goto-buyBoxTrap", t.player.goto_tile, 1562, 3058, 0)
-        t.exec("buyBoxTrap-open", t.shop.open, "hg_mixedhide_seller", 3, "imia_supplies")
+        t.exec("buyBoxTrap-open", t.shop.open, "hg_mixedhide_seller", 3, "hunting_shop_guild")
         t.exec("buyBoxTrap", t.shop.buy, "hunting_box_trap", 2)
         local close_result, close_detail = t.shop.close()
         t.check("buyBoxTrap-close", close_result == "ok", "shop.close -> " .. tostring(close_result) .. " " .. tostring(close_detail))

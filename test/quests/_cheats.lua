@@ -104,7 +104,7 @@ return {
         -- through and must answer NONE -> `no_row`. If this ever answers `ok`
         -- the ladder has grown a branch that matches on shape (the three bare
         -- `sscanf` fallbacks at its end are exactly that hazard).
-        local unknown_result, unknown_detail = t.cheat("::nosuchcheat")
+        local unknown_result, unknown_detail = t.cheat("::nosuchcheat") -- names-exempt: absent on purpose
         record("cheats.unknown", unknown_result == "no_row",
             "::nosuchcheat -> " .. tostring(unknown_result)
                 .. " (" .. tostring(unknown_detail) .. "), want no_row")
@@ -215,9 +215,9 @@ return {
         -- after `::setlevel strenght 60` ran at level 1 and the ledger blamed
         -- the fight (seam20). Cooking must still read 40 afterwards: a refusal
         -- that wrote anything would be worse than the silence it replaced.
-        local badstat_result, badstat_detail = t.cheat("::setlevel no_such_stat_here 40")
+        local badstat_result, badstat_detail = t.cheat("::setlevel no_such_stat_here 40") -- names-exempt: absent on purpose
         local badlevel_result, badlevel_detail = t.cheat("::setlevel cooking 120")
-        local zerolevel_result, zerolevel_detail = t.cheat("::setlevel cooking 0")
+        local zerolevel_result, zerolevel_detail = t.cheat("::setlevel cooking 0") -- names-exempt: refused on purpose
         t.ticks(3)
         local after_result, after = t.skill.read("cooking")
         record("cheats.setlevel_refused",
@@ -237,13 +237,13 @@ return {
         -- `^cook_started`, never `1`: the stage numbering belongs to
         -- quest_cook.constant, and a test that spells the number is pinning
         -- today's value of somebody else's variable.
-        local setvar_result = t.cheat("::setvar cookquest ^cook_started")
+        local setvar_result = t.cheat("::setvar varp_cookquest ^cook_started")
         t.ticks(3)
         local server_result, server_value = t.var.server("varp_cookquest")
         local client_result, client_value = t.var.varp("varp_cookquest")
         record("cheats.setvar",
             setvar_result == "ok" and server_result == "ok" and server_value == 1,
-            "::setvar cookquest ^cook_started -> " .. tostring(setvar_result)
+            "::setvar varp_cookquest ^cook_started -> " .. tostring(setvar_result)
                 .. "; server mirror " .. tostring(server_result) .. "=" .. tostring(server_value)
                 .. ", client " .. tostring(client_result) .. "=" .. tostring(client_value)
                 .. " (^cook_started is 1, quest_cook.constant)")
@@ -251,7 +251,7 @@ return {
         -- A name nothing declares must be refused, not written somewhere
         -- arbitrary. This is the half of `::setvar` a quest suite depends on
         -- most: a misspelled variable in a 179-quest suite has to be loud.
-        local badvar_result, badvar_detail = t.cheat("::setvar no_such_variable_here 1")
+        local badvar_result, badvar_detail = t.cheat("::setvar no_such_variable_here 1") -- names-exempt: absent on purpose
         record("cheats.setvar_unknown_name", badvar_result == "refused",
             "::setvar no_such_variable_here 1 -> " .. tostring(badvar_result)
                 .. " (" .. tostring(badvar_detail) .. "), want refused")
@@ -276,9 +276,9 @@ return {
         varbit_row("cheats.setvar_varbit_cowquest", "varbit_cowquest", "^iom_fight", 18)
 
         -- The carrier itself, named exactly, is still refused whole.
-        local carrier_result, carrier_detail = t.cheat("::setvar agrith_quest_varp 5")
+        local carrier_result, carrier_detail = t.cheat("::setvar varp_agrith_quest_varp 5") -- names-exempt: refused on purpose
         record("cheats.setvar_carrier_refused", carrier_result == "refused",
-            "::setvar agrith_quest_varp 5 -> " .. tostring(carrier_result)
+            "::setvar varp_agrith_quest_varp 5 -> " .. tostring(carrier_result)
                 .. " (" .. tostring(carrier_detail) .. "), want refused")
 
         -- ----------------------------------------------------------- ::spawn
@@ -349,7 +349,7 @@ return {
         -- A name no npc carries must be refused rather than killing whatever
         -- happens to be nearest -- the failure mode that would make `::kill`
         -- unusable in a test is it quietly killing the wrong thing.
-        local badkill_result, badkill_detail = t.cheat("::kill no_such_npc_here")
+        local badkill_result, badkill_detail = t.cheat("::kill no_such_npc_here") -- names-exempt: absent on purpose
         record("cheats.kill_unknown_name", badkill_result == "refused",
             "::kill no_such_npc_here -> " .. tostring(badkill_result)
                 .. " (" .. tostring(badkill_detail) .. "), want refused")

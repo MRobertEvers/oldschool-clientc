@@ -124,6 +124,7 @@ function QD.COX.supply_ids(family)
             -- ("%": a dose in the middle -- the sanfew serum, a super restore
             -- with an antipoison: the wiki Minimum's last restore)
             if string.sub(stem, 1, 1) == "%" then name = string.format(string.sub(stem, 2), n) end
+            -- names-exempt: a "#" or "%" stem is respelled above, and asserted here
             local r, id = api_drive.symbol("obj", name)
             assert(r == "ok", "QD.COX.supply_ids: no obj " .. name)
             out[#out + 1] = id
@@ -153,7 +154,7 @@ end
 -- A tool a room or a scavenger also hands out (the crabs' hammer, the ice
 -- demon's tinderbox, a scavenger's iron pickaxe): the copies over what was
 -- brought in are the raid's and may go back down; the brought ones never.
-QD.COX.ROOM_TOOLS = { "hammer", "tinderbox", "iron_pickaxe", "iron_axe", "lockpick", "butterfly_net",
+QD.COX.ROOM_TOOLS = { "hammer", "tinderbox", "iron_pickaxe", "iron_axe", "lockpick", "hunting_butterfly_net",
                       "fishing_rod", "knife", "chisel" }
 
 -- Carried + worn count of a named obj.
@@ -524,7 +525,7 @@ function QD.COX.solo_kit_cheats()
     for _, line in ipairs({
         "::setvar varbit_kr_quest ^kr_complete", "::setvar varbit_kr_knightwaves_state 8",
         "::setvar varbit_prayer_rigour_unlocked 1", "::setvar varbit_prayer_augury_unlocked 1",
-        "::setvar varbit_prayer_preserve_unlocked 1", "::setvar varp8023_barbarian_vial_smash 1",
+        "::setvar varbit_prayer_preserve_unlocked 1", "::setvar varbit_auto_smash_vials 1",
     }) do lines[#lines + 1] = line end
     for _, obj in ipairs(K.worn) do
         lines[#lines + 1] = "::give " .. obj .. " 1"
@@ -562,7 +563,7 @@ function QD.COX.kit_cheats(opts)
         "::setvar varbit_prayer_rigour_unlocked 1",
         "::setvar varbit_prayer_augury_unlocked 1",
         "::setvar varbit_prayer_preserve_unlocked 1",
-        "::setvar varp8023_barbarian_vial_smash 1",
+        "::setvar varbit_auto_smash_vials 1",
     }) do lines[#lines + 1] = line end
     for _, obj in ipairs(QD.COX.KIT.worn) do
         lines[#lines + 1] = "::give " .. obj .. " 1"

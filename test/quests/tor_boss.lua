@@ -54,7 +54,7 @@ return {
         "::give amulet_of_glory_4 1",
         "::wield rune_scimitar",
         "::wield amulet_of_glory_4",
-        "::setvar option_nodef 1",
+        "::setvar varp_option_nodef 1",
     },
 
     run = function(t)

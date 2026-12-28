@@ -9,7 +9,7 @@ return {
     id = "cox_olm_chest",
     fixture = "fresh_lumbridge.ini",
     frames = 8000,
-    setup = { "::maxstats", "::godmode" },
+    setup = { "::maxstats", "::god 1" },
     run = function(t)
         t.cheat("::coxolmrush", false)
         t.ticks(4)

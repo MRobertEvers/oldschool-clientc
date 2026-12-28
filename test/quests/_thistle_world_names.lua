@@ -1,3 +1,4 @@
+-- names-world: torirs
 -- The torirs world names its own records (2026-12-12): on a boot from the
 -- torirs pair, the cheat resolves thistle_pelt (obj 49002, pack/torirs/obj.pack)
 -- and varp_torirs_thistlewick_quest (an unpinned line of pack/torirs/varp.pack),

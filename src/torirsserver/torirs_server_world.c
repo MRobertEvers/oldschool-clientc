@@ -13390,7 +13390,14 @@ cheat_dispatch(
     if( result == TORIRSSERVER_TRIGGER_RAN )
         return TORIRSSERVER_TRIGGER_RAN;
 
-    return ToriRSServer_RunCheatLadder(srv, player, text);
+    result = ToriRSServer_RunCheatLadder(srv, player, text);
+    /* The verdict in words. A CLIENT_CHEAT has no answer of its own, so a test
+     * reads the chat lines (quest_driver/core.lua QD.cheat), and the branch's
+     * own line ("no varp or varbit is named ...") is prose of its own shape:
+     * a refused `::setvar` in a test's setup read as done. */
+    if( result == TORIRSSERVER_TRIGGER_FAILED )
+        say(srv, "::%.*s refused: the line above says why.", (int)strcspn(text, " "), text);
+    return result;
 }
 
 /*

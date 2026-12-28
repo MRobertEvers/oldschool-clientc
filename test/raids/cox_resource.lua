@@ -108,7 +108,7 @@ local function run(t)
         t.check("rs.olm_pack", pr == "ok", tostring(pd))
         local want = { raids_vial_overload_strong_4 = 2, raids_vial_xericaid_strong_4 = 6,
             raids_vial_revitalisation_strong_4 = 4, raids_vial_prayer_strong_4 = 4,
-            blowpipe = 0, toxic_tots_charged = 1, occult_necklace = 1, xbows_crossbow_dragon = 1, bh_rune_pouch = 1,
+            toxic_blowpipe_loaded = 0, toxic_tots_charged = 1, occult_necklace = 1, xbows_crossbow_dragon = 1, bh_rune_pouch = 1,
             mystic_robe_top = 1, black_dragonhide_body = 1, avas_assembler = 1 }
         local short = {}
         for nm, k in pairs(want) do

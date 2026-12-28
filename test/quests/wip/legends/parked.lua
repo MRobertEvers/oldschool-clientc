@@ -820,7 +820,7 @@ return {
             -- the lockpicks and swamp rocks are spent (the gates are behind us): dropped to make room
             -- for what Quest Helper lists for makeBowl (gold bars, hammer), the blessing (prayer
             -- potions) and enterMossyRockWithBowl / the fight (combat gear, food)
-            for _, junk in ipairs({ "lockpick", "swamprocks1", "swamprocks2", "swamprocks3" }) do
+            for _, junk in ipairs({ "lockpick", "swamprocks1" }) do
                 for _ = 1, 6 do
                     local got, remaining = t.inv.count(junk)
                     if got ~= "ok" or remaining == 0 then break end
@@ -2496,7 +2496,7 @@ return {
             -- The spent lockpicks, swamp rocks and pickaxe of legs 2-7 fill the backpack first: with them
             -- carried the sharks below take the last free slots and the two prayer potions never land
             -- (leg.10.pack read sharks 11 and only leg 4's two potions, 2026-10-03).
-            for _, junk in ipairs({ "lockpick", "swamprocks1", "swamprocks2", "swamprocks3", "rune_pickaxe" }) do
+            for _, junk in ipairs({ "lockpick", "swamprocks1", "rune_pickaxe" }) do
                 for _ = 1, 4 do
                     local got, remaining = t.inv.count(junk)
                     if got ~= "ok" or remaining == 0 then break end

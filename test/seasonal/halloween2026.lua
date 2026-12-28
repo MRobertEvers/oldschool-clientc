@@ -1,3 +1,4 @@
+-- names-world: torirs
 -- Halloween 2026, "All Trick, No Treats", end to end, following RSProx index
 -- 4584 (docs/rsprox-analysis/seasonal/halloween2026.md) -- and the world-event
 -- switch both ways: the cast is absent until `::event halloween2026 on`, and

@@ -179,6 +179,15 @@ Lua error's own `script-error` row gains `-- raised inside row <name> (begun at 
 predicate that raises is still read as not-yet-true by the C scheduler, so its row times out; run.py
 appends `its await predicate raised ...: <error>` to that row.
 
+### A name the content no longer has: `make -C src check-test-names`
+
+Reads every test and the driver, runs nothing, about 20 seconds: each content name passed as a literal
+(a cheat line, a symbol verb, a variable read) exists in the world's id tables. Run it after renaming
+anything in `pack/`, and before a run that puzzles. A name that is meant to be absent says so with
+`-- names-exempt: <why>` on its line or the line above; a test for another world than osrs243 says
+`-- names-world: torirs` in its head. A cheat the server refuses fails its row since 2026-12-28; from
+10 October to then a refused `::setvar` read as done.
+
 ### `--script` runs are deterministic: a rerun replays the same rolls (seam31)
 
 The same file, fixture and `--name` replay the same random stream, so a `t.blocked` on a roll

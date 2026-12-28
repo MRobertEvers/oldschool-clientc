@@ -76,7 +76,7 @@ return {
         t.exec("fire.cooked", t.inv.await, "shrimp", 1, 15)
 
         -- Lumbridge's kitchen range, raw beef: Sinew | Cooked meat.
-        t.cheat("::setvar cookquest ^cook_complete")
+        t.cheat("::setvar varp_cookquest ^cook_complete")
         give("raw_beef 2")
         t.cheat("::tele 0_50_50_9_14")
         t.ticks(4)

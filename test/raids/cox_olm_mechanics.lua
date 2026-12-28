@@ -28,7 +28,7 @@ return {
     id = "cox_olm_mechanics",
     fixture = "fresh_lumbridge.ini",
     frames = 20000,
-    setup = { "::maxstats", "::godmode" },
+    setup = { "::maxstats", "::god 1" },
     run = function(t)
         t.cheat("::coxolmrush", false)
         t.ticks(4)

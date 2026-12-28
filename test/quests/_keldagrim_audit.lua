@@ -195,7 +195,7 @@ return {
         local event = false
         for _ = 1, 16 do
             for _, ty in ipairs({ "macro_highwayman", "macro_jekyll", "macro_geni", "macro_combilock_pirate",
-                "macro_evil_bob", "macro_frog_crier", "macro_magneson_invitation", "grab_postman" }) do
+                "macro_evil_bob_outside", "macro_frog_crier", "macro_magneson_invitation", "grab_postman" }) do
                 local _, _, rows = t.npc.tiles(ty, 16)
                 if type(rows) == "table" and rows[1] then event = true end
             end

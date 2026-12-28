@@ -638,7 +638,7 @@ QD._stat_names = {
     "attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic",
     "cooking", "woodcutting", "fletching", "fishing", "firemaking", "crafting",
     "smithing", "mining", "herblore", "agility", "thieving", "slayer",
-    "farming", "runecraft", "hunter", "construction", "sailing", "summoning",
+    "farming", "runecraft", "hunter", "construction", "sailing", "summoning", -- names-exempt: summoning is torirs_extras' own
 }
 
 -- t.skill.snapshot(): every stat's reading, read once, keyed by name. A stat

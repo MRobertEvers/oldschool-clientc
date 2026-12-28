@@ -119,7 +119,7 @@ return {
         local function orbs_text()
             local parts, all_full = {}, true
             for p = 0, 2 do
-                local r, v = t.var.varbit("varb644" .. (2 + p) .. "_tob_client_p" .. p)
+                local r, v = t.var.varbit("varbit_tob_client_p" .. p)
                 parts[#parts + 1] = "p" .. p .. "=" .. tostring(v)
                 if r ~= "ok" or v ~= 27 then all_full = false end
             end
@@ -217,7 +217,7 @@ return {
             want("raidwide.hud.orb_full", full, "measured " .. orbs
                 .. " (spec 27 each: fill 26 + 1, tob.constant ^tob_hud_orb_*; the leader's watchdog ~tob_hud_orbs)")
         else
-            local _, own = t.var.varbit("varb644" .. (1 + role) .. "_tob_client_p" .. (role - 1))
+            local _, own = t.var.varbit("varbit_tob_client_p" .. (role - 1))
             want("raidwide.hud.orb_full.own", own == 27, "measured own orb p" .. (role - 1) .. "=" .. tostring(own)
                 .. " (spec 27: fill 26 + 1)")
             t.step("raid.orbs_member_view_observed", "PASS", "observed, not graded: " .. orbs

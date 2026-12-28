@@ -113,7 +113,9 @@ local VOYAGES = {
         -- Six tiles south of the Wreck of the Salty Grouper (3054,3051), whose
         -- water reaches it from the south: charted from the deck.
         { 3053, 3045, 1, chart = "Wreck of the Salty Grouper", chart_sym = "sailing_charting_generic_rowboat_mudskipper_sound",
-          chart_varbit = "varbit_sailing_charting_generic_rowboat_mudskipper_sound_complete" },
+          chart_varbit = "varbit_sailing_charting_generic_rowboat_mudskipper_sound_complete",
+          chart_note = "You note the position of the wreck in your charts. Evidence suggests all members of the crew abandoned ship",
+          chart_sea = "Mudskipper Sound charting completion: 1/3" },
         { 3043, 3051, 3 }, { 3037, 3105, 3 }, { 3043, 3158, 3 },
         { 3044, 3181, 3 }, { 3052, 3181, 2 }, { 3057, 3189, 2 } } },
     { from = "port_sarim", to = "musa_point", legs = {
@@ -493,8 +495,11 @@ return {
             t.ticks(1)
             t.check("salvage.sorted", H.count("sailing_small_shipwreck_salvage") == 0,
                 "salvage " .. got .. " -> " .. H.count("sailing_small_shipwreck_salvage"))
-            -- 5.5 xp a piece (~sailing_sort_recipe 55 tenths; the wiki's 5.5).
-            t.expect("salvage.sort_xp", t.skill.expect_gain("sailing", 5.5 * got, sort_before))
+            -- 5.5 xp a piece (~sailing_sort_recipe 55 tenths; the wiki's 5.5), and 35 for the station itself: its
+            -- first use charts it (RSProx index 3449 [16658]).
+            t.exec("salvage.station_charted", t.msg.expect,
+                "Charting complete: <col=0090bc>Interact with the salvaging station in Port Sarim.</col>")
+            t.expect("salvage.sort_xp", t.skill.expect_gain("sailing", 5.5 * got + 35, sort_before))
         end
 
         -- ----------------------------------------------------------- 7. voyage
@@ -531,13 +536,21 @@ return {
                     local ctag = tag .. ".chart"
                     t.exec(ctag .. ".furl", t.sail.sails, false)
                     local _, before = t.skill.snapshot()
-                    t.exec(ctag, t.sail.chart, leg.chart, leg.chart_sym)
+                    local _, chart_lines = t.exec(ctag, t.sail.chart, leg.chart, leg.chart_sym)
+                    -- RSProx index 3437 and 3449, every charting task: the object's own note, "Charting complete:", the
+                    -- sea's count, the ocean's, and the notification.
+                    t.exec(ctag .. ".note", t.msg.expect, leg.chart_note)
+                    t.check(ctag .. ".sea", string.find(tostring(chart_lines), leg.chart_sea, 1, true) ~= nil,
+                        tostring(chart_lines))
+                    t.expect(ctag .. ".notification", t.ui.await_open("notification_display", 1))
                     t.expect(ctag .. ".xp", t.skill.expect_gain("sailing", 35, before))
                     t.check(ctag .. ".logged", H.server(leg.chart_varbit) == 1,
                         leg.chart_varbit .. " = " .. H.server(leg.chart_varbit))
                     local again_r, again_d = t.sail.chart(leg.chart, leg.chart_sym)
                     t.check(ctag .. ".once", again_r == "refused" and
                         string.find(tostring(again_d), "already charted", 1, true) ~= nil, tostring(again_d))
+                    -- Charting from the helm lets go of it (RSProx index 3449 [2589]).
+                    t.exec(ctag .. ".helm", t.sail.helm, "Helm")
                     t.exec(ctag .. ".sails", t.sail.sails, true)
                 end
             end

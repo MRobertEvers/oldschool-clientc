@@ -2783,7 +2783,7 @@ return {
                 return (result == "ok") and "hollow" or result, "count_in(inv, " .. subject .. ") -> "
                     .. describe(total) .. ", inv.count -> " .. describe(backpack)
             end
-            local none_result, none = fn("no_such_inv_conformance", subject)
+            local none_result, none = fn("no_such_inv_conformance", subject) -- names-exempt: absent on purpose
             if none_result == "ok" then
                 return "hollow", "an unknown inv answered ok " .. describe(none)
             end
@@ -2891,7 +2891,7 @@ return {
             tab("inventory")
             local r1, inv = fn("toplevel_osrs_stretch:side3")
             local r2, magic = fn("toplevel_osrs_stretch:side6")
-            local r3 = fn("no_such_interface_conformance:nothing")
+            local r3 = fn("no_such_interface_conformance:nothing") -- names-exempt: absent on purpose
             if r1 ~= "ok" or inv ~= true or r2 ~= "ok" or magic ~= false or r3 == "ok" then
                 return "hollow", string.format("inventory panel %s/%s, magic panel %s/%s, unknown symbol %s",
                     describe(r1), describe(inv), describe(r2), describe(magic), describe(r3))
@@ -5258,7 +5258,7 @@ return {
             end
 
             local stamp = {
-                symbol = "conformance_absent_slot",
+                symbol = "conformance_absent_slot", -- names-exempt: absent on purpose
                 slot = slot,
                 op = 2,
                 npc_id = -1,
@@ -5367,7 +5367,7 @@ return {
             -- the first run of this row read 8/30 as `timeout` on one tick.
             local function wait_on(health, last_ratio, last_scale)
                 local stamp = {
-                    symbol = "conformance_absent_slot",
+                    symbol = "conformance_absent_slot", -- names-exempt: absent on purpose
                     slot = slot,
                     op = 2,
                     npc_id = -1,
@@ -10296,7 +10296,7 @@ return {
                 setup_cheat("::setvar " .. var .. " 0")
             end
             for _, bit in ipairs({ "book", "key", "fire", "bellows", "bellows_switch", "switch" }) do
-                setup_cheat("::setvar elemental_workshop_" .. bit .. " 0")   -- the EW1 arm's side bits
+                setup_cheat("::setvar varbit_elemental_workshop_" .. bit .. " 0")   -- the EW1 arm's side bits
             end
             settle(1)
         end)
@@ -22536,7 +22536,7 @@ return {
             local pp, pp_plain = given("dragon_dagger_p++", "dragon_dagger_p++", "dragon_dagger_p")
             local p1, p1_plain = given("dragon_dagger_p+", "dragon_dagger_p+", "dragon_dagger_p")
             -- the underscored rung must still answer a display-style spelling
-            local sword = given("Bronze_sword", "bronze_sword", "bronze_dagger")
+            local sword = given("Bronze_sword", "bronze_sword", "bronze_dagger") -- names-exempt: the display spelling
             setup_cheat("::clearinv")
             settle(1)
             local seen = "dragon_dagger_p++ x" .. describe(pp) .. " (dragon_dagger_p x" .. describe(pp_plain)
@@ -23395,8 +23395,8 @@ return {
                 setup_cheat(line)                              -- setup: Yama's kit (it resets the character)
             end
             -- yama_kit.ini's own state: the spellbook's alternates, the chasm, the tile by the Voice.
-            setup_cheat("::setvar varp_alternate_spells 3")
-            setup_cheat("::setvar varp_chasm_perm_transmit_1 2")
+            setup_cheat("::setvar varbit_spellbook 3")
+            setup_cheat("::setvar varbit_chasm_voice_progress 2")
             setup_cheat("::goto 1442 10080 0")
             setup_cheat("::god 1")
             settle(4)

@@ -1601,6 +1601,10 @@ function QD.sail._client_build_press(name, tab)
         .. "; tabs: " .. (#tried > 0 and table.concat(tried, " | ") or "none read")
 end
 
+QD.sail._build_lines = {
+    ["You finish building the boat part."] = true,
+    ["Junior Jim helpfully provides the materials required to build the cargo hold."] = true,
+}
 function QD.sail.build(part, name, tab, ticks)
     local serial_result, before = api_drive.message_serial()
     local press_result, press_detail
@@ -1615,23 +1619,26 @@ function QD.sail.build(part, name, tab, ticks)
     if press_result ~= "ok" then
         return press_result, "sail.build " .. tostring(part) .. ": " .. tostring(press_detail)
     end
+    -- A page can come with the build's line and stand after it (Junior Jim's
+    -- on the quest raft): every line since the press is read, not the last.
     local line = nil
     local result = QD.await({
         event = "server_tick",
         match = function()
-            local r, now = api_drive.message_serial()
-            if serial_result == "ok" and r == "ok" and now ~= before then
-                line = QD.player._last_line()
-                return true
+            local r, list = api_drive.messages()
+            for k = 1, r == "ok" and serial_result == "ok" and #list or 0 do
+                if list[k].serial > before and not QD.sail._build_lines[line] then
+                    line = string.gsub(tostring(list[k].text), "<[^>]*>", "")
+                end
             end
-            return false
+            return line ~= nil
         end,
         note = "sail.build",
     }, ticks or 5)
     if result ~= "ok" then
         return result, "sail.build " .. tostring(part) .. ": pressed, no answer"
     end
-    if line ~= "You finish building the boat part." then
+    if not QD.sail._build_lines[line] then
         return "refused", "sail.build " .. tostring(part) .. ": " .. tostring(line)
     end
     return "ok", "sail.build " .. tostring(part) .. ": " .. tostring(line) .. " [" .. tostring(press_detail) .. "]"
@@ -1647,8 +1654,12 @@ end
 -- A chartable at sea is a ROOT loc reached from the deck at approach
 -- distance, so it is pressed through the deck-row hunt (as Prying Times'
 -- sea crate is), never click_loc, whose walk from the rider's deck tile can
--- not arrive. Answers the game's line: "You chart ..." is ok, anything else
--- (already charted, a level refusal) is refused with the line.
+-- not arrive. Answers the game's lines: "Charting complete: ..." is ok, with
+-- the sea's and the ocean's counts after it; a line of QD.sail._chart_refusals
+-- is refused with it. Any other line (a gust, the object's own note) is
+-- neither.
+QD.sail._chart_refusals = { "You have already charted this", "You need a Sailing level", "to try to chart that",
+    "I can't reach that!" }
 function QD.sail.chart(name, sym, ticks)
     local serial_result, before = api_drive.message_serial()
     local press_result, press_detail
@@ -1660,25 +1671,37 @@ function QD.sail.chart(name, sym, ticks)
     if press_result ~= "ok" then
         return press_result, "sail.chart: " .. tostring(press_detail)
     end
-    local line = nil
+    local lines, refused = {}, nil
     local result = QD.await({
         event = "server_tick",
         match = function()
-            local r, now = api_drive.message_serial()
-            if serial_result == "ok" and r == "ok" and now ~= before then
-                line = QD.player._last_line()
-                return true
+            local r, list = api_drive.messages()
+            lines, refused = {}, nil
+            for k = 1, r == "ok" and serial_result == "ok" and #list or 0 do
+                local text = string.gsub(tostring(list[k].text), "<[^>]*>", "")
+                if list[k].serial > before then
+                    if string.find(text, "Charting complete: ", 1, true) == 1
+                        or string.find(text, " charting completion: ", 1, true) then
+                        lines[#lines + 1] = text
+                    end
+                    for _, refusal in ipairs(QD.sail._chart_refusals) do
+                        if string.find(text, refusal, 1, true) then
+                            refused = text
+                        end
+                    end
+                end
             end
-            return false
+            return refused ~= nil or #lines > 0
         end,
         note = "sail.chart",
     }, ticks or 20)
     if result ~= "ok" then
         return result, "sail.chart: pressed " .. tostring(press_detail) .. ", no answer"
     end
-    if string.find(tostring(line), "You chart ", 1, true) ~= 1 then
-        return "refused", "sail.chart: " .. tostring(line)
+    if #lines == 0 then
+        return "refused", "sail.chart: " .. tostring(refused)
     end
+    local line = table.concat(lines, " / ")
     return "ok", "sail.chart: " .. tostring(line) .. " (" .. tostring(press_detail) .. ")"
 end
 

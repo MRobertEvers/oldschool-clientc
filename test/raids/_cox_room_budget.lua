@@ -19,7 +19,7 @@ local function kit()
     for _, line in ipairs({
         "::setvar varbit_kr_quest ^kr_complete", "::setvar varbit_kr_knightwaves_state 8",
         "::setvar varbit_prayer_rigour_unlocked 1", "::setvar varbit_prayer_augury_unlocked 1",
-        "::setvar varbit_prayer_preserve_unlocked 1", "::setvar varp8023_barbarian_vial_smash 1",
+        "::setvar varbit_prayer_preserve_unlocked 1", "::setvar varbit_auto_smash_vials 1",
     }) do lines[#lines + 1] = line end
     for _, obj in ipairs({ "fris_kingly_helm", "barbassault_penance_fighter_torso", "black_dragonhide_chaps",
             "hundred_gauntlets_level_10", "abyssal_tentacle", "dragon_parryingdagger", "enchanted_onyx_amulet",

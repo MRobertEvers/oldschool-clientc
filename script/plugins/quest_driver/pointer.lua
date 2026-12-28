@@ -3672,6 +3672,7 @@ end
 
 function QD.player._settle_after_click(ticks, before_kind, before_text, extra)
     local serial_result, since = api_drive.message_serial()
+    -- names-exempt: revconfig's name for the chat host (QD.player._chat_host_names)
     local chat_result, chat_interface_id = api_drive.symbol("interface", "chat")
     local route_issued = false
     local resolved_by = nil
@@ -3890,7 +3891,7 @@ end
 -- arm is left exactly as it was; the exclusion here resolves the host by
 -- either name, because without it a dialogue page mounting into the chatbox
 -- would resolve as a modal and change talk_to's arm word.
-QD.player._chat_host_names = { "chat", "chatbox" }
+QD.player._chat_host_names = { "chat", "chatbox" } -- names-exempt: /^chat$/ revconfig's name, above
 
 function QD.player._chat_host_interface()
     for _, name in ipairs(QD.player._chat_host_names) do

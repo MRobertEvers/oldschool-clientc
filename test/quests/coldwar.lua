@@ -259,7 +259,7 @@ return {
             -- Greeting: read the three expected emotes from the server and click them on the panel.
             local function greet(name)
                 for i = 1, 3 do
-                    local _, v = t.var.server("varb330" .. (i - 1) .. "_peng_emote_" .. i)
+                    local _, v = t.var.server("varbit_peng_emote_" .. i)
                     local en = emote_names[v]
                     local _, w = t.ui.widget("peng_emote:peng_emote_" .. en)
                     t.check(name .. ".emote" .. i .. ".widget", w ~= nil, "expected emote " .. i .. " = " .. tostring(en))
@@ -404,7 +404,7 @@ return {
             local emote_names = { "shiver", "spin", "clap", "bow", "cheer", "wave", "preen", "flap" }
             local function greet(name)
                 for i = 1, 3 do
-                    local _, v = t.var.server("varb330" .. (i - 1) .. "_peng_emote_" .. i)
+                    local _, v = t.var.server("varbit_peng_emote_" .. i)
                     local en = emote_names[v]
                     local _, w = t.ui.widget("peng_emote:peng_emote_" .. en)
                     t.check(name .. ".emote" .. i .. ".widget", w ~= nil, "expected emote " .. i .. " = " .. tostring(en))

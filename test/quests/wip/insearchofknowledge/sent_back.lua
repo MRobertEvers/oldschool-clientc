@@ -9,7 +9,7 @@ return {
         "::setlevel attack 99", "::setlevel strength 99", "::setlevel defence 99", "::setlevel hitpoints 99",
         "::give rune_scimitar 1", "::wield rune_scimitar",
         "::give lobster 20", "::give bread 1", "::give knife 1",
-        "::godmode",
+        "::god 1",
         "::insearchofknowledge",
     },
 
