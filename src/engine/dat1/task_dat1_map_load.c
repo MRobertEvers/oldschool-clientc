@@ -2,10 +2,10 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
+#include "engine/store_read.h"
 #include "engine/torirs_map_from_rscache.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -17,7 +17,7 @@
  * Dat1 map chunk loads. Unlike dat2 there is no reference table to consult:
  * the region -> archive mapping lives in the versionlist "map_index" the disk
  * decoded at open, so the IO layer resolves it (see load_cache_item_dat1) and
- * these tasks only decode.
+ * these tasks ask by the square's id and only decode.
  */
 
 struct Task_Dat1MapLoad
@@ -25,6 +25,7 @@ struct Task_Dat1MapLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat1BuildCache* bc;
+    struct StoreRead read;
     int map_x;
     int map_z;
 };
@@ -38,13 +39,22 @@ Task_Dat1MapTerrainLoad_Step(
     struct RSCache_MapTerrain* rscache_terrain = NULL;
     struct ToriRS_MapTerrain* torirs_terrain = NULL;
     int map_id = CacheProvider_MapId(task->map_x, task->map_z);
+    char* data;
+    int size;
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat1MapTerrainLoad(io, 0, task->map_x, task->map_z);
-    TASK_AWAIT_READ(&task->pt, io);
-
-    rscache_terrain = RSCache_IO_Dat1MapTerrainDecode(io, 0, task->map_x, task->map_z);
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1_TERRAIN, RSCACHE_DAT1_DISK_TABLE_MAPS,
+            RSCache_MapSquareId(task->map_x, task->map_z)));
+    data = StoreRead_Dat1(&task->read, &size);
+    /* Dat1 terrain stores overlay/underlay ids in one byte; the dat2 format
+     * widened them to two. Raw: the client's square derives its own resolved
+     * heights (ToriRS_MapTerrainColumn), so a fixup here would be dropped. */
+    if( data )
+        rscache_terrain = RSCache_MapTerrainNewFromDecodeFlags(data, size, task->map_x, task->map_z,
+            RSCACHE_MAP_TERRAIN_DECODE_U8 | RSCACHE_MAP_TERRAIN_DECODE_NO_FIXUP);
+    StoreRead_End(&task->read);
     if( !rscache_terrain )
     {
         TORIRS_ERR("Failed to load dat1 terrain for map (%d,%d)\n",
@@ -73,13 +83,18 @@ Task_Dat1MapSceneryLoad_Step(
     struct RSCache_MapLocs* rscache_locs = NULL;
     struct ToriRS_MapLocs* torirs_locs = NULL;
     int map_id = CacheProvider_MapId(task->map_x, task->map_z);
+    char* data;
+    int size;
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat1MapSceneryLoad(io, 0, task->map_x, task->map_z);
-    TASK_AWAIT_READ(&task->pt, io);
-
-    rscache_locs = RSCache_IO_Dat1MapSceneryDecode(io, 0);
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1_SCENERY, RSCACHE_DAT1_DISK_TABLE_MAPS,
+            RSCache_MapSquareId(task->map_x, task->map_z)));
+    data = StoreRead_Dat1(&task->read, &size);
+    if( data )
+        rscache_locs = RSCache_MapLocsNewDecode(data, size);
+    StoreRead_End(&task->read);
     if( !rscache_locs )
     {
         TORIRS_ERR("Failed to load dat1 scenery for map (%d,%d)\n",

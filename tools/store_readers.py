@@ -12,25 +12,22 @@ import os
 import re
 import sys
 
-READ = re.compile(r"\b(ToriRS_IO_QueueCache\w*|RSCache_IO_\w+Load)\s*\(")
+READ = re.compile(r"\bToriRS_IO_Queue(Cache\w*|ReferenceTable|MapKey)\s*\(")
 
 GATHER = "many archives in one answer, at boot, for a table that stays"
 TABLE = "puts what a table lists in the platform's own store, and takes no bytes"
-WORLD = "the world load's path (its gather, here and on the worker)"
 # What the listed files read, and why it is not the store that reads it.
 ROWS = {
     "coop/bridge/coop_fetch.c": "the store's reads",
-    "engine/dat1/task_dat1_map_load.c": WORLD,
     "engine/dat2/task_dat2_cfgstore_gather.c": GATHER,
     "engine/dat2/task_dat2_resident_load.c": GATHER,
     "engine/dat2/task_dat2_preload.c": "boot: puts groups in the platform's own store and takes no bytes",
     "engine/dat2/task_dat2_config_warm.c": "boot: config groups the executor may decompress on the worker thread, behind the loading bar",
-    "engine/dat2/task_dat2_map_load.c": WORLD,
     "engine/dat2/task_dat2_varbit_load.c": TABLE,
     "engine/dat2/task_dat2_varp_load.c": TABLE,
 }
-# The declarations themselves.
-DECLARE = {"asyncio.h", "cache/rscache_io.h"}
+# The declarations.
+DECLARE = {"asyncio.h"}
 
 
 def main():

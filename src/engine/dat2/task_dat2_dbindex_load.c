@@ -6,7 +6,6 @@
 #include "engine/torirs_db.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -50,7 +49,7 @@ Task_Dat2DbTableIndexLoad_Step(
 
     /* Table 21 holds db indexes in OldSchool and spotanims in RS2, so a branch without
      * the table has no index to find — the same answer as a table with no index archive. */
-    if( !RSCache_IO_ProfileHasDat2Table(
+    if( !dat2_profile_has_table(
             CacheProvider_Profile(&task->bc->base), RSCACHE_DAT2_TABLE_DBTABLE_INDEX) )
     {
         dbindex_add_empty(task);

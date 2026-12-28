@@ -142,6 +142,34 @@ RSCache_IO_Dat1MapSceneryDecode(
 }
 
 static inline void
+RSCache_IO_Dat2ReferenceTableLoad(
+    struct ToriRS_IOBatch* io,
+    int slot_id,
+    int table_id)
+{
+    assert(io);
+    assert(ToriRS_IO_TaskSlot(io, slot_id)->kind == TORIRS_IOK_NONE);
+    ToriRS_IO_QueueReferenceTable(io, slot_id, table_id);
+}
+
+static inline struct RSCache_ReferenceTable*
+RSCache_IO_Dat2ReferenceTableDecode(
+    struct ToriRS_IOBatch* io,
+    int slot_id)
+{
+    assert(io);
+    struct RSCache_ReferenceTable* table = NULL;
+    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
+    assert(item->kind == TORIRS_IOK_REFERENCE_TABLE);
+
+    table = item->data;
+    item->data = NULL;
+    item->data_size = 0;
+    ToriRS_IO_ClearItem(item);
+    return table;
+}
+
+static inline void
 RSCache_IO_Dat2MapArchiveLoad(
     struct ToriRS_IOBatch* io,
     int slot_id,

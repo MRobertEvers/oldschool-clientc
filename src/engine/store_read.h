@@ -43,6 +43,12 @@ CreateTask_StoreRead(
     uint64_t key,
     struct StoreRead* read);
 
+/* What reading it came to: COOP_ABSENT when the cache has no such archive (or it is
+ * encrypted and nobody has its key), COOP_FAILED when the key it was read with does
+ * not open it. */
+enum CoopStatus
+StoreRead_Status(struct StoreRead const* read);
+
 /* What came, until StoreRead_End; NULL: the cache has no such archive. */
 struct RSCache_Dat2DiskArchive*
 StoreRead_Dat2(struct StoreRead* read);
@@ -52,6 +58,12 @@ StoreRead_Dat2(struct StoreRead* read);
  * What the executor read is not copied. */
 struct RSCache_Dat2DiskArchive*
 StoreRead_KeepDat2(struct StoreRead* read);
+
+/* A dat1 file's bytes, until StoreRead_End, or NULL as above. */
+char*
+StoreRead_Dat1(
+    struct StoreRead const* read,
+    int* size);
 
 /* The archive as the named files in it (a "jagfile"), the caller's; NULL as
  * above, or it is none. */

@@ -88,6 +88,14 @@ bytes_of(struct StoreRead const* read)
     return head->status == COOP_OK ? head : NULL;
 }
 
+enum CoopStatus
+StoreRead_Status(struct StoreRead const* read)
+{
+    assert(read);
+    assert(read->answer);
+    return (enum CoopStatus)COOP_PARCEL_READ_ROOT(read->answer, struct CoopArchiveBytes)->status;
+}
+
 struct RSCache_Dat2DiskArchive*
 StoreRead_Dat2(struct StoreRead* read)
 {
@@ -125,6 +133,18 @@ StoreRead_KeepDat2(struct StoreRead* read)
     }
     StoreRead_End(read);
     return kept;
+}
+
+char*
+StoreRead_Dat1(
+    struct StoreRead const* read,
+    int* size)
+{
+    struct CoopArchiveBytes const* const head = bytes_of(read);
+
+    assert(size);
+    *size = head ? head->size : 0;
+    return head ? CoopArchiveBytes_Data(read->answer) : NULL;
 }
 
 struct RSCache_FileListDat*

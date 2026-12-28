@@ -4,9 +4,9 @@
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/torirs_map_from_rscache.h"
+#include "engine/store_read.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <rscache.h>
 
@@ -21,22 +21,13 @@ struct Task_Dat2MapLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
     int map_x;
     int map_z;
     /* The maps reference table's load, while this square waits on it. */
     int ref_join;
     /* How the maps reference table's attempt ended (Assets_AwaitOutcome). */
     enum AssetOutcome ref_outcome;
-    /* The scenery load of a cache whose map locs are encrypted: the square's
-     * loc key, as the platform's key store answered it (TORIRS_IOK_MAP_KEY). */
-    int keyed;
-    /* No key for a square of an encrypted cache: read plain instead, and if
-     * that fails too say the key is what is missing. */
-    int keyless;
-    int32_t key[4];
-    /* The scenery archive, kept across the key read's yield (a protothread's
-     * locals do not survive one). */
-    int locs_archive;
 };
 
 static int
@@ -144,12 +135,12 @@ Task_Dat2MapTerrainLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    RSCache_IO_Dat2MapArchiveLoad(io, 0, archive_id);
-    TASK_AWAIT_READ(&task->pt, io);
-
-    archive = RSCache_IO_Dat2MapArchiveDecode(io, 0);
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MAPS, archive_id));
+    archive = StoreRead_Dat2(&task->read);
     if( !archive )
     {
+        StoreRead_End(&task->read);
         TORIRS_ERR("Failed to load terrain archive for map (%d,%d)\n", task->map_x, task->map_z);
         PT_EXIT(&task->pt);
     }
@@ -173,7 +164,7 @@ Task_Dat2MapTerrainLoad_Step(
         task->map_z,
         CacheProvider_Profile(&task->bc->base),
         RSCACHE_MAP_TERRAIN_DECODE_NO_FIXUP);
-    RSCache_Dat2DiskArchiveFree(archive);
+    StoreRead_End(&task->read);
     if( !rscache_terrain )
     {
         TORIRS_ERR("Failed to decode terrain for map (%d,%d)\n", task->map_x, task->map_z);
@@ -198,31 +189,42 @@ Task_Dat2MapTerrainLoad_Step(
     PT_END(&task->pt);
 }
 
-/* The answer to the scenery load's TORIRS_IOK_MAP_KEY read, taken into the
- * task: 1 with the key; 0 when the store has none; -1 when the store is a
- * worker's that has not been given it (NOT_RESIDENT, counted on the item).
+/* The archive of a square's locs. In a cache whose map locs are encrypted (OldSchool
+ * below 237) the store reads it with the key of the square that the platform has: a
+ * key file of this cache's, or what a REBUILD sent (platform/platform_map_keys.h).
  *
- * "None" is not yet an error. A cache of the encrypted era still ships some
- * squares plain: the launch cache (OldSchool 1) has 145 of its 926 loc
- * archives unencrypted, 88 of them holding locs (165,335 in all), and a key
- * file says so with an all-zero key -- which the key store drops on Put. The
- * caller reads such a square plain and reports only if that fails too. */
-static int
-map_key_take(
-    struct ToriRS_IOBatch* io,
-    struct Task_Dat2MapLoad* task)
+ * One that nobody has a key of is read plain, and that is not yet an error: a cache
+ * of the encrypted era still ships some squares so. The launch cache (OldSchool 1) has
+ * 145 of its 926 loc archives unencrypted, 88 of them holding locs (165,335 in all),
+ * and a key file says so with an all-zero key, which the key store drops on Put. An
+ * encrypted one read without its key fails to inflate, so it is never taken for
+ * locs. */
+static uint64_t
+scenery_key(
+    struct Task_Dat2MapLoad const* task,
+    int archive_id)
 {
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
-    int const error = item->error_code;
+    if( !RSCache_MapLocsEncrypted(CacheProvider_Profile(&task->bc->base)) )
+        return CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MAPS, archive_id);
+    return CoopArchiveBytes_KeyedKey(RSCACHE_DAT2_TABLE_MAPS, archive_id, task->map_x, task->map_z);
+}
 
-    assert(item->kind == TORIRS_IOK_MAP_KEY);
-    memcpy(task->key, item->u.map_key.key, sizeof(task->key));
-    ToriRS_IO_ClearItem(item);
-    if( error == 0 )
-        return 1;
-    if( error == TORIRS_IO_ERR_NOT_RESIDENT )
-        return -1;
-    return 0;
+/* Why there are no locs to read: not that there are none. */
+static void
+scenery_missing(
+    struct Task_Dat2MapLoad const* task,
+    enum CoopStatus status)
+{
+    if( status == COOP_FAILED )
+        TORIRS_ERR("map (%d,%d): its loc key does not decrypt its scenery archive (refused; the "
+                   "square's other key, or the next one a server sends, is used)\n",
+                   task->map_x, task->map_z);
+    if( status == COOP_ABSENT && RSCache_MapLocsEncrypted(CacheProvider_Profile(&task->bc->base)) )
+        TORIRS_ERR("map (%d,%d): no loc key for its encrypted scenery (no key file has one and no "
+                   "server sent one, and it does not read plain)\n",
+                   task->map_x, task->map_z);
+    else if( status != COOP_NOT_RESIDENT )
+        TORIRS_ERR("Failed to load scenery archive for map (%d,%d)\n", task->map_x, task->map_z);
 }
 
 static enum ToriRS_TaskStep
@@ -240,7 +242,6 @@ Task_Dat2MapSceneryLoad_Step(
     int size;
     int map_id = CacheProvider_MapId(task->map_x, task->map_z);
     int archive_id = -1;
-    int key_answer;
 
     PT_BEGIN(&task->pt);
 
@@ -286,53 +287,12 @@ Task_Dat2MapSceneryLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    /* A cache whose map locs are encrypted (OldSchool below 237): the
-     * square's loc key from the platform's key store first -- a key file of
-     * this cache's, or what a REBUILD sent (platform/platform_map_keys.h) --
-     * then the archive read decrypted with it. A worker's store that has not
-     * been given the key yet answers NOT_RESIDENT, and so does this load. */
-    task->keyed = RSCache_MapLocsEncrypted(CacheProvider_Profile(&task->bc->base));
-    task->keyless = 0;
-    task->locs_archive = archive_id;
-    if( task->keyed )
-    {
-        ToriRS_IO_QueueMapKey(io, 0, task->map_x, task->map_z);
-        TASK_AWAIT_READ(&task->pt, io);
-        key_answer = map_key_take(io, task);
-        if( key_answer < 0 )
-            PT_EXIT(&task->pt);
-        if( key_answer > 0 )
-            ToriRS_IO_QueueCacheKeyed(io, 0, 0, RSCACHE_DAT2_TABLE_MAPS, task->locs_archive,
-                                      TORIRS_IO_CACHE_DAT2, task->key);
-        else
-        {
-            /* A plain square of an encrypted-era cache (map_key_take says
-             * why). An encrypted archive read without its key fails to
-             * inflate, so this cannot hand back garbage as locs. */
-            task->keyless = 1;
-            RSCache_IO_Dat2MapArchiveLoad(io, 0, task->locs_archive);
-        }
-    }
-    else
-        RSCache_IO_Dat2MapArchiveLoad(io, 0, archive_id);
-    TASK_AWAIT_READ(&task->pt, io);
-
-    /* A key that does not open the archive is not "no locs": say whose. */
-    if( ToriRS_IO_TaskSlot(io, 0)->error_code == TORIRS_IO_ERR_BAD_KEY )
-        TORIRS_ERR("map (%d,%d): its loc key does not decrypt its scenery archive (refused; the "
-                   "square's other key, or the next one a server sends, is used)\n",
-                   task->map_x, task->map_z);
-    archive = RSCache_IO_Dat2MapArchiveDecode(io, 0);
-    if( !archive && task->keyless )
-    {
-        TORIRS_ERR("map (%d,%d): no loc key for its encrypted scenery (no key file has one and no "
-                   "server sent one, and it does not read plain)\n",
-                   task->map_x, task->map_z);
-        PT_EXIT(&task->pt);
-    }
+    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read, scenery_key(task, archive_id));
+    archive = StoreRead_Dat2(&task->read);
     if( !archive )
     {
-        TORIRS_ERR("Failed to load scenery archive for map (%d,%d)\n", task->map_x, task->map_z);
+        scenery_missing(task, StoreRead_Status(&task->read));
+        StoreRead_End(&task->read);
         PT_EXIT(&task->pt);
     }
 
@@ -345,7 +305,7 @@ Task_Dat2MapSceneryLoad_Step(
         {
             TORIRS_ERR("Failed to split scenery archive for map (%d,%d)\n", task->map_x, task->map_z);
             RSCache_FileListFree(files);
-            RSCache_Dat2DiskArchiveFree(archive);
+            StoreRead_End(&task->read);
             PT_EXIT(&task->pt);
         }
         data = files->files[1];
@@ -354,7 +314,7 @@ Task_Dat2MapSceneryLoad_Step(
 
     rscache_locs = RSCache_MapLocsNewDecode(data, size);
     RSCache_FileListFree(files);
-    RSCache_Dat2DiskArchiveFree(archive);
+    StoreRead_End(&task->read);
     if( !rscache_locs )
     {
         TORIRS_ERR("Failed to decode scenery for map (%d,%d)\n", task->map_x, task->map_z);

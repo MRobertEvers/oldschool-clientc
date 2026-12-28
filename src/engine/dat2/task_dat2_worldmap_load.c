@@ -1,5 +1,4 @@
 #include "mem/torirs_mem.h"
-#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
@@ -158,7 +157,7 @@ Task_Dat2WorldMapAreasLoad_Step(
 
     /* Table 19 is the world map only in OldSchool; the RS2 branch keeps objs there. Ask
      * before loading, or a 643 cache renders obj configs as map areas. */
-    if( !RSCache_IO_ProfileHasDat2Table(
+    if( !dat2_profile_has_table(
             CacheProvider_Profile(&task->bc->base), RSCACHE_DAT2_TABLE_WORLDMAP) )
     {
         TORIRS_LOG("worldmap: this cache's branch has no world map table\n");
