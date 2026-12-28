@@ -903,7 +903,7 @@ stream_come(struct AppWorldStream* s)
 static void
 stream_work_steps(struct AppWorldStream* s)
 {
-    struct WorkSteps* const steps = &s->app->work_steps;
+    struct WorkSteps* const steps = &s->app->slice.steps;
     bool const there = s->region == s->wanted && WorldStream_Near(s->module);
 
     if( !steps->changing )
@@ -938,7 +938,7 @@ stream_near(struct AppWorldStream* s)
         ToriDraw_SceneSetWorldAwaited(s->app->scene, false);
         return;
     }
-    s->near_seen = WorldStream_Near(s->module) && !WorkSteps_Boxed(&s->app->work_steps);
+    s->near_seen = WorldStream_Near(s->module) && !WorkSteps_Boxed(&s->app->slice.steps);
     ToriDraw_SceneSetWorldAwaited(s->app->scene, !s->near_seen);
     if( !s->near_seen )
         return;
@@ -1215,7 +1215,7 @@ app_world_stream_want(
     /* What the player walks into beside what he sees is no area change. */
     if( s->view == WORLDVIEW_ROOT && !App_FrameLocked(app) &&
         (app_world_alone(app) || !stream_shows_round(s, s->middle_x, s->middle_z)) )
-        WorkSteps_Change(&app->work_steps, &app->revconfig_profile.frame.work_slice);
+        WorkSteps_Change(&app->slice.steps, &app->revconfig_profile.frame.work_slice);
     stream_start(s);
 }
 
@@ -1270,7 +1270,7 @@ app_world_stream_percent(struct App const* app)
     struct AppWorldStream const* const s = app_world_stream_of(app, WORLDVIEW_ROOT);
     struct WorldStreamStats stats;
 
-    if( !s || !s->module || !WorkSteps_Boxed(&app->work_steps) )
+    if( !s || !s->module || !WorkSteps_Boxed(&app->slice.steps) )
         return -1;
     if( s->region == WORLD_STREAM_NONE || s->region != s->wanted )
         return 0;
@@ -1289,7 +1289,7 @@ app_world_stream_unwant(
         return;
     WorldStream_Unwant(s->module);
     if( view == WORLDVIEW_ROOT )
-        WorkSteps_ChangeEnd(&app->work_steps);
+        WorkSteps_ChangeEnd(&app->slice.steps);
 }
 
 void
@@ -1516,7 +1516,7 @@ App_WorldStreamLeave(
     if( view == WORLDVIEW_ROOT )
     {
         ToriDraw_SceneSetWorldAwaited(app->scene, false);
-        WorkSteps_ChangeEnd(&app->work_steps);
+        WorkSteps_ChangeEnd(&app->slice.steps);
     }
     app->world_streams.view[view] = NULL;
     ToriMem_Free(ToriMem_Process(), s);

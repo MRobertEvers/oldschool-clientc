@@ -551,6 +551,7 @@ App_NoteFrameDrawn(struct App* app)
 {
     assert(app);
 
+    app->slice.frame_drawn = 1;
     FrameClockFps_NoteDrawn(
         &app->frame_clock.fps, FrameClockSerial_LastFrameMs(&app->frame_clock.serial));
 }

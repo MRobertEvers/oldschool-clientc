@@ -925,19 +925,21 @@ struct App
      *  cache reads the executor holds, the renderer's bake and uploads, a
      *  swapped-out scene's frees. Opened by App_FrameOpen. */
     struct Ledger ledger;
-    /** How long a frame with such work in it may be on this machine, and whether
-     *  an area change shows the loading box until all of it is there. */
-    struct WorkSteps work_steps;
     struct
     {
         /* App_FrameOpen was called for the App_RunOnce to come: the host
          * gives the sliced work the rest of the frame itself. */
         int frame_open;
+        /* The frame before made a picture (App_NoteFrameDrawn). */
+        int frame_drawn;
         /* A frame-locked run that slices (app/app_priced_run.c): its clock, and the
          * frames it has opened. */
         int priced;
         uint32_t priced_frames;
         struct LedgerPrices prices;
+        /* How long a frame with sliced work in it may be on this machine, and
+         * whether an area change shows the loading box until all of it is there. */
+        struct WorkSteps steps;
     } slice;
     /* The platform's worker thread (platform/platform_worker_thread.h): the sealed
      * tasks'. */

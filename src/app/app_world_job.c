@@ -1521,7 +1521,8 @@ app_slice_init(struct App* app)
 {
     assert(app);
     Ledger_Init(&app->ledger, app_runner_clock, app);
-    WorkSteps_Init(&app->work_steps);
+    RevConfigProfile_RequireFrame(&app->revconfig_profile);
+    WorkSteps_Init(&app->slice.steps);
     for( int k = LEDGER_FIRST_LATE; k < LEDGER_KIND_COUNT; k++ )
         app->ledger.kind[k].late = true;
     /* The few whose first unit is a large one: a guess on the safe side, for
@@ -1571,13 +1572,14 @@ app_work_steps_frame(
     if( l->start_us == 0u || took_us > LEDGER_PAUSE_US * 4u )
         return;
     WorkSteps_Frame(
-        &app->work_steps,
+        &app->slice.steps,
         &app->revconfig_profile.frame.work_slice,
         &(struct WorkStepsFrame){
             .took_us = (uint32_t)took_us,
             .own_us = l->frame.own_us,
             .sliced_us = l->frame.sliced_us,
-            .drew = !l->holding,
+            /* One that only polled says nothing of what one that draws takes. */
+            .drew = app->slice.frame_drawn && !l->holding,
             .left_over = l->frame.refused > 0,
         });
 }
@@ -1599,7 +1601,7 @@ App_FrameOpen(
     {
         app_work_steps_frame(app, start_us);
         app->ledger.slice_us =
-            WorkSteps_LengthUs(&app->work_steps, &app->revconfig_profile.frame.work_slice);
+            WorkSteps_LengthUs(&app->slice.steps, &app->revconfig_profile.frame.work_slice);
     }
     app->ledger.display_paced = display_paced;
     app->ledger.holding = app_slice_holding(app);
@@ -1609,6 +1611,7 @@ App_FrameOpen(
     app->ledger.kind[LEDGER_BAKE].counted_amount = (app->ledger.holding ? 4u : 3u) * 65536u;
     Ledger_Open(&app->ledger, start_us, period_us);
     app->slice.frame_open = 1;
+    app->slice.frame_drawn = 0;
 }
 
 /* --- TORIRS_WORLD_DIGEST: what a rebuild left, comparable across modes ----- */
