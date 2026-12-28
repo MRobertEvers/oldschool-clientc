@@ -2457,7 +2457,16 @@ check-win32-build:
 		"(macOS: brew install mingw-w64; or CHECK_WIN32_CC=<an i686 MinGW gcc>)" >&2; exit 1; }
 	$(MAKE) PLATFORM=win32 CC=$(CHECK_WIN32_CC) OS=Windows_NT PLATFORM_OBJ_BASE=$(CHECK_WIN32_OBJ_BASE) \
 		PLATFORM_TARGET=$(CHECK_WIN32_OBJ_BASE)_opt/torirs.exe OPT=1 lane-check all torirsmaped torirsmapedctl
+	$(REPO_ROOT)/tools/mem64/statics.sh $(CHECK_WIN32_CC:gcc=) $(CHECK_WIN32_OBJ_BASE)_opt/torirs.exe
 	@echo "check-win32-build: PASS (client, torirsmaped, torirsmapedctl)"
+
+# The 64 MB of the LostCity 289 client on 32-bit Windows, watched from here: what it takes at
+# the most over a walk through eight areas (tools/mem64/walk.sh), and, with the lane above, what
+# its image has of its own (tools/mem64/statics.sh). MEM64_CLIENT: a client that is built.
+.PHONY: check-mem64
+check-mem64:
+	$(if $(MEM64_CLIENT),,$(MAKE) OPT=1 PLATFORM_OBJ_BASE=build_mem64 PLATFORM_TARGET=torirs_mem64 torirs_mem64)
+	$(REPO_ROOT)/tools/mem64/walk.sh $(or $(MEM64_CLIENT),$(SRC_DIR)/torirs_mem64)
 
 # --- Modern Windows target -----------------------------------------------
 # The wrapper selects the repository's x86_64 compiler and stages the unique
