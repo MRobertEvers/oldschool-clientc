@@ -666,13 +666,26 @@ ToriMem_ArenaRecycle(struct ToriMem_Group* group)
         die("ToriMem_ArenaRecycle is for arenas", group);
     if( group->open_marks != 0 )
         die("ToriMem_ArenaRecycle on an arena with an open mark", group);
+    /* Its free lists are made when a block first goes on one (free_block).
+     * Arenas off: every block is its own malloc and free frees it. */
     group->recycling = 1;
-    if( group->recycle || !s_arenas_on )
-        return; /* arenas off: every block is its own malloc and free frees it */
-    /* The allocator's own memory, like a chunk. */
-    group->recycle = calloc(TORIMEM_RECYCLE_CLASSES, sizeof(*group->recycle));
-    if( !group->recycle )
-        die("out of memory allocating an arena's free lists", group);
+}
+
+void
+ToriMem_ArenaSeal(struct ToriMem_Group* group)
+{
+    check_live(group);
+    if( group->kind != TORIMEM_ARENA || !group->heap_struct )
+        die("ToriMem_ArenaSeal is for arenas made by ToriMem_ArenaNew", group);
+    if( group->open_marks != 0 )
+        die("ToriMem_ArenaSeal on an arena with an open mark", group);
+    if( group->sealed )
+        die("an arena sealed twice", group);
+    group->sealed = 1;
+    free(group->recycle);
+    group->recycle = NULL;
+    if( group->live_blocks == 0 )
+        ToriMem_GroupDelete(group);
 }
 
 void
@@ -1391,6 +1404,8 @@ alloc_impl(
      * audio callback), and a plain store from two of them is a data race. */
     __atomic_store_n(&s_any_alloc, 1, __ATOMIC_RELAXED);
     BIG_BLOCK_CHECK(g, size, file, line);
+    if( g->sealed )
+        die("an allocation from a sealed arena", g);
     if( group_uses_chunks(g) )
     {
         check_owner(g);
@@ -1512,9 +1527,10 @@ chunk_try_pop(
 }
 
 static void
-free_block(struct ToriMem_Hdr* h)
+free_block_of(
+    struct ToriMem_Group* g,
+    struct ToriMem_Hdr* h)
 {
-    struct ToriMem_Group* g = h->group;
     check_live(g);
     if( h->flags & F_PAGE )
         die("a page goes back through ToriMem_PageFree, not a free", g);
@@ -1528,11 +1544,18 @@ free_block(struct ToriMem_Hdr* h)
 #if TORIMEM_DEBUG
         memset(h + 1, 0xDD, h->size);
 #endif
-        if( !chunk_try_pop(g, h) && g->recycle )
+        if( !chunk_try_pop(g, h) && g->recycling && !g->sealed )
         {
             /* Not the last block: a recycling arena keeps it for the next
              * request of its class. The link is the block's first word. */
             int cls = recycle_class(h->size);
+            if( cls >= 0 && !g->recycle )
+            {
+                /* The allocator's own memory, like a chunk. */
+                g->recycle = calloc(TORIMEM_RECYCLE_CLASSES, sizeof(*g->recycle));
+                if( !g->recycle )
+                    die("out of memory allocating an arena's free lists", g);
+            }
             if( cls >= 0 )
             {
                 *(unsigned char**)(h + 1) = g->recycle[cls];
@@ -1555,6 +1578,17 @@ free_block(struct ToriMem_Hdr* h)
     }
     h->magic = HDR_DEAD;
     free(base);
+}
+
+static void
+free_block(struct ToriMem_Hdr* h)
+{
+    struct ToriMem_Group* const g = h->group;
+
+    free_block_of(g, h);
+    /* An arena is its thread's: nobody else frees this one's last. */
+    if( g->sealed && g->live_blocks == 0 )
+        ToriMem_GroupDelete(g);
 }
 
 void

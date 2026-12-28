@@ -11,8 +11,8 @@
  *   PROCESS (heap) --+-- FRAME[thread] (arena)          reset: MainFrame_Step end
  *   ends at exit     +-- TASKS (pool) -- task:* (arena)  end: task_free
  *                    +-- VMS   (pool) -- vm:*   (arena)  reset: script done
- *                    +-- WORLDS (pool) -- world (arena, recycling)
- *                    |          end: the world's last model freed (world_arena.h)
+ *                    +-- WORLDS (pool) -- zone (arena, recycling, sealed)
+ *                    |          end: the zone's last model freed (ToriMem_ArenaSeal)
  *                    +-- render (heap) -- renderer (heap)  end: renderer stop
  *                    +-- mixer, plugin:*, iface:*, cacheprovider (heap)
  *                    +-- lib:rscache, lib:toridraw, lib:trspk, ...      end: exit
@@ -153,6 +153,7 @@ struct ToriMem_Group
      * size class up to TORIMEM_RECYCLE_MAX_BYTES, NULL otherwise. */
     unsigned char** recycle;
     int recycling; /* ToriMem_ArenaRecycle was called (with arenas off too) */
+    int sealed;    /* ToriMem_ArenaSeal: ends with its last block */
 
     /* POOL */
     struct ToriMem_Chunk* pool_free;
@@ -260,15 +261,15 @@ ToriMem_Tasks(void);
 struct ToriMem_Group*
 ToriMem_Vms(void);
 
-/** WORLDS: the pool every world's arena draws its chunks from
+/** WORLDS: the pool every zone's arena draws its chunks from
  *  (TORIMEM_WORLD_CHUNK_BYTES). It keeps every chunk given back, so the
- *  next world is built in the last one's chunks: it holds at most what the
- *  most worlds alive at once ever used -- two during a staged rebuild, the
- *  drawn one and the staged one. Like the page pool, it does not keep them
+ *  next zones are built in the last ones' chunks: it holds at most what the
+ *  most zones alive at once ever used -- a scene's, and those made and not
+ *  shown yet. Like the page pool, it does not keep them
  *  idle: once no chunk has been taken or given back for
  *  TORIMEM_PAGE_IDLE_FRAMES frames (ToriMem_FrameEnd counts them; a build
- *  takes chunks every frame it runs), its free chunks go back to malloc as
- *  whole 256 KB runs, for anything to use until the next rebuild. */
+ *  takes chunks every frame it runs), its free chunks go back to malloc,
+ *  for anything to use until the next rebuild. */
 struct ToriMem_Group*
 ToriMem_Worlds(void);
 
@@ -361,13 +362,13 @@ ToriMem_GroupInit(
     struct ToriMem_Group* parent);
 
 /*
- * A world arena's chunk. A world is ~100-310 thousand blocks, 99% of them
- * 4 KB or less (the scenery models' arrays, the terrain tiles: measured,
- * logs/taskq/world_arena/NOTES.md), 25-60 MB. A 256 KB chunk wastes under 2%
- * at its tail to the next block that does not fit, a world is 100-240 of
- * them, and the pool hands them between worlds whole.
+ * A zone arena's chunk. A zone of the world is 0.02 to 0.5 MB in some hundreds
+ * of blocks, 99% of them under 4 KB, and up to 300 zones are held at once: half a
+ * chunk is lost at the end of each (with 8 KB, 0.3 MB of the 64 MB client). A
+ * zone's chunks go back to the pool with it, and the next zone takes them. The 64
+ * bytes are the chunk's own header and alignment: with them it is 4 KB to malloc.
  */
-#define TORIMEM_WORLD_CHUNK_BYTES ((size_t)256 * 1024)
+#define TORIMEM_WORLD_CHUNK_BYTES ((size_t)4 * 1024 - 64)
 
 /* A recycling arena reuses freed blocks of up to this size, by exact 16-byte
  * class; a larger freed block waits for the reset like any arena block. */
@@ -392,6 +393,13 @@ ToriMem_ArenaInit(
  *  With arenas off this does nothing: every block is its own malloc. */
 void
 ToriMem_ArenaRecycle(struct ToriMem_Group* group);
+
+/** Nothing more will be allocated from `group` (one of ToriMem_ArenaNew): it
+ *  ends, and its struct goes, when its last block is freed -- now, when it has
+ *  none. For memory many hands free, none of them knowing it is the last: a
+ *  zone of the world. The caller forgets the pointer. */
+void
+ToriMem_ArenaSeal(struct ToriMem_Group* group);
 
 /** Give a POOL's free chunks back to malloc until it holds at most
  *  `keep_bytes` of them. */

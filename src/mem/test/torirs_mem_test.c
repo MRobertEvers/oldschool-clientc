@@ -460,6 +460,35 @@ test_walk_modes(void)
         expect_walk() ? "yes" : "no");
 }
 
+/* A zone's arena: sealed, it ends with its last block, whoever frees it. */
+static void
+test_sealed_arena(void)
+{
+    struct ToriMem_Group* pool = ToriMem_Worlds();
+    intptr_t const children = pool->live_children;
+    struct ToriMem_Group* a = ToriMem_ArenaNew("zone", pool, 0);
+    void* blocks[40];
+
+    ToriMem_ArenaRecycle(a);
+    CHECK(pool->live_children == children + 1);
+    for( int i = 0; i < 40; i++ )
+        blocks[i] = ToriMem_Alloc(a, 700);
+    ToriMem_ArenaSeal(a);
+    for( int i = 39; i >= 0; i -= 2 )
+        ToriMem_Free(a, blocks[i]);
+    CHECK(pool->live_children == children + 1);
+    CHECK(a->live_blocks == 20);
+    for( int i = 0; i < 40; i += 2 )
+        ToriMem_Free(a, blocks[i]);
+    CHECK(pool->live_children == children);
+
+    /* With nothing in it, at once. */
+    a = ToriMem_ArenaNew("zone", pool, 0);
+    ToriMem_ArenaSeal(a);
+    CHECK(pool->live_children == children);
+    ToriMem_PoolTrim(pool, 0);
+}
+
 /* A world's arena: chunks from the WORLDS pool, freed blocks recycled by size
  * class, and the next world built in the last one's chunks. */
 static void
@@ -489,7 +518,12 @@ test_world_arena(void)
     ToriMem_Free(a, far);
 
     /* A scratch pattern: make and free as much as is kept, in no order. The
-     * arena must not grow by what was freed. */
+     * arena must not grow by what was freed: fifty rounds take what one does,
+     * whose blocks are 14 KB with their headers. */
+    enum
+    {
+        ROUND_CHUNKS = 14 * 1024 / TORIMEM_WORLD_CHUNK_BYTES + 1
+    };
     intptr_t held = a->chunk_bytes;
     for( int round = 0; round < 50; round++ )
     {
@@ -502,7 +536,7 @@ test_world_arena(void)
             ToriMem_Free(a, t[i]);
     }
     if( ToriMem_ArenasOn() )
-        CHECK(a->chunk_bytes <= held + (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+        CHECK(a->chunk_bytes <= held + ROUND_CHUNKS * (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
 
     for( int i = N - 1; i >= 0; i-- )
         ToriMem_Free(a, blocks[i]);
@@ -833,6 +867,7 @@ main(
     test_nested_groups();
     test_pages();
     test_walk_modes();
+    test_sealed_arena();
     test_world_arena();
 
     int failed = 0;
