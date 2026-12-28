@@ -179,6 +179,11 @@ The whole rule is the comment beside the three queues in [`src/app.h`](src/app.h
 A part calls downwards. Upwards it answers, or leaves an event to be read.
 `src/world` takes no callbacks at all.
 
+`make -C src check-structure` holds the tree to this and to the other rules of how
+the client is put together. The layers are in
+[`tools/check_layers.py`](tools/check_layers.py): a file may include its own layer
+and any lower one.
+
 ### Where to go on
 
 1. [`src/main/main_frame.c`](src/main/main_frame.c), `MainFrame_Step`: one frame.

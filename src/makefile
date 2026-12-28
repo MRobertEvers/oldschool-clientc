@@ -7525,6 +7525,24 @@ check-pt-switch:
 		&& echo "check-pt-switch: PASS (no switch inside a protothread)" \
 		|| (python3 $(REPO_ROOT)/tools/pt_switch_audit.py . && echo "check-pt-switch: FAIL" && exit 1)
 
+# No include goes up a layer (tools/check_layers.py: the layers, and what each
+# holds). What went up when it was written is in tools/layers_today.txt, a list
+# that only gets shorter.
+.PHONY: check-layers
+check-layers:
+	@python3 $(REPO_ROOT)/tools/check_layers.py --self-test
+	@python3 $(REPO_ROOT)/tools/check_layers.py $(REPO_ROOT) \
+		&& echo "check-layers: PASS" || (echo "check-layers: FAIL" && exit 1)
+
+# How the client is put together, all of it: run this before a change lands. Each
+# part is a target of its own; under a minute with -j4 -k.
+STRUCTURE_CHECKS = check-layers check-app-boundary check-world-deps check-worldstream-module check-ledger-module \
+	check-coop-modules check-store-readers check-rscache-isolation check-cs2-asset-waits check-no-drain \
+	check-pt-switch check-pt-wait check-tree-walks check-game-clock check-telemetry check-bare-alloc check-group-ends
+.PHONY: check-structure
+check-structure: $(STRUCTURE_CHECKS)
+	@echo "check-structure: PASS ($(words $(STRUCTURE_CHECKS)) checks)"
+
 # check-doc-citations: every `docs/X.md "Heading"` citation in a tracked file
 # names a heading docs/X.md has (tools/check_doc_citations.py). A bold label or
 # a table row is not a heading: cite the heading it sits under.
