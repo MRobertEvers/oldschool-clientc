@@ -120,6 +120,26 @@ CoopArchiveBytes_LendDat1(struct RSCache_Dat1DiskArchive* archive)
         archive, free_dat1);
 }
 
+static void
+free_listing(void* table)
+{
+    RSCache_ReferenceTableFree(table);
+}
+
+struct CoopParcel*
+CoopArchiveBytes_LendListing(struct RSCache_ReferenceTable* table)
+{
+    struct CoopLayout layout = { 0 };
+    struct CoopArchiveBytes const head = { .is_lent = 1 };
+    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
+    struct CoopParcel* const answer = CoopParcel_New(&layout);
+
+    assert(table);
+    CoopParcel_Write(answer, at, &head, sizeof(head));
+    CoopParcel_Lend(answer, table, RSCache_ReferenceTableBytes(table), free_listing);
+    return answer;
+}
+
 /* ---- reading one ------------------------------------------------------------- */
 
 char*

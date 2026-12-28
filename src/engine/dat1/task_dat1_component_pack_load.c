@@ -1,7 +1,6 @@
 #include "telemetry/telemetry.h"
 #include "asyncio.h"
 #include "mem/torirs_mem.h"
-#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/dat1/dat1_tasks.h"

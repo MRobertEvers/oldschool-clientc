@@ -33,6 +33,10 @@ struct StoreRead
 #define STORE_READ(task, pt, io, provider, read, key)                                              \
     TASK_AWAITEX(task, pt, io, CreateTask_StoreRead(provider, key, read))
 
+/* The same for what `table` lists (StoreRead_TakeListing). */
+#define STORE_READ_LISTING(task, pt, io, provider, read, table)                                    \
+    STORE_READ(task, pt, io, provider, read, CoopArchiveBytes_ListingKey(table))
+
 struct ToriRS_Task*
 CreateTask_StoreRead(
     struct CacheProvider* provider,
@@ -57,6 +61,11 @@ StoreRead_Jagfile(struct StoreRead const* read);
 /* The archive as a set of dat1 animation frames, the caller's; NULL as above. */
 struct RSCache_Dat1AnimBaseFrames*
 StoreRead_AnimBaseFrames(struct StoreRead const* read);
+
+/* What a table lists, the caller's (RSCache_ReferenceTableFree); NULL: the cache
+ * has no such table. `read` ends. */
+struct RSCache_ReferenceTable*
+StoreRead_TakeListing(struct StoreRead* read);
 
 /* Accepts one that holds nothing. */
 void

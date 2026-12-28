@@ -4,9 +4,9 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -127,6 +127,7 @@ struct Task_Dat2SpriteLoadByName
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
     char archive_name[DAT2_SPRITE_NAME_MAX + 1];
     int sprite_id;
 };
@@ -171,10 +172,9 @@ Task_Dat2SpriteLoadByName_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_SPRITES) )
     {
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_SPRITES);
-        TASK_AWAIT_READ(&task->pt, io);
+        STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_SPRITES);
 
-        table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+        table = StoreRead_TakeListing(&task->read);
         if( !table )
         {
             TORIRS_ERR("Failed to load sprites reference table\n");

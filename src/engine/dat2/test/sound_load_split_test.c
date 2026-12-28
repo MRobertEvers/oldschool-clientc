@@ -32,7 +32,6 @@
  */
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"

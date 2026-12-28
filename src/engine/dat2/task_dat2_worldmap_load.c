@@ -1,4 +1,5 @@
 #include "mem/torirs_mem.h"
+#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
@@ -9,7 +10,6 @@
 #include "coop/kinds/coop_worldmap_decode.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -84,6 +84,7 @@ struct Task_Dat2WorldMapAreasLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
     struct StoreRead details;
 };
 
@@ -166,10 +167,9 @@ Task_Dat2WorldMapAreasLoad_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_WORLDMAP) )
     {
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_WORLDMAP);
-        TASK_AWAIT_READ(&task->pt, io);
+        STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_WORLDMAP);
 
-        table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+        table = StoreRead_TakeListing(&task->read);
         if( !table )
         {
             TORIRS_LOG("worldmap: no reference table (cache has no world map)\n");

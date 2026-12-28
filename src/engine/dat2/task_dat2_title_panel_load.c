@@ -7,7 +7,6 @@
 #include "engine/torirs_types.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -83,10 +82,9 @@ Task_Dat2TitlePanelLoad_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_BINARY) )
     {
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_BINARY);
-        TASK_AWAIT_READ(&task->pt, io);
+        STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_BINARY);
 
-        table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+        table = StoreRead_TakeListing(&task->read);
         if( !table )
         {
             TORIRS_ERR("title panel: no binary reference table in this cache\n");

@@ -33,7 +33,6 @@
 #include "coop/bridge/coop_bridge.h"
 #include "platform/platform_worker_thread.h"
 #include "audio/torirs_music.h"
-#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"

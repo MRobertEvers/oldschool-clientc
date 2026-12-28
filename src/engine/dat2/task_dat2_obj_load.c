@@ -6,7 +6,6 @@
 #include "engine/torirs_objtype_from_rscache.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <rscache.h>

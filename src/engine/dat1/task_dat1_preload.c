@@ -42,7 +42,6 @@
 #include "ui/ifstore.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "datatypes/dat1_config_component.h"
 #include "datatypes/dat1_version_list.h"
 #include "datatypes/mapsquares.h"

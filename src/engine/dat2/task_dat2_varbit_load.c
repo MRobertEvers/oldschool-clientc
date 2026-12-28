@@ -7,7 +7,6 @@
 #include "varp/varp_manager.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -130,9 +129,8 @@ Task_Dat2VarbitLoad_Step(
 
     if( task->addr.group_shift != 0 )
     {
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->addr.table);
-        TASK_AWAIT_READ(&task->pt, io);
-        task->ref = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+        STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, task->addr.table);
+        task->ref = StoreRead_TakeListing(&task->read);
         if( !task->ref )
         {
             TORIRS_LOG("varbit: table %d absent; varbits will read 0\n", task->addr.table);

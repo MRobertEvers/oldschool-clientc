@@ -6,7 +6,6 @@
 #include "engine/torirs_types.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>

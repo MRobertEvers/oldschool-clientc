@@ -17,9 +17,9 @@
  * there the facts last as long as the process.
  */
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/store_read.h"
 #include "mem/torirs_mem.h"
 #include "modelfacts/modelfacts.h"
 
@@ -32,6 +32,7 @@ struct Task_Dat2ModelFacts
     struct ToriRS_Task task;
     struct pt pt;
     struct CacheProvider* provider;
+    struct StoreRead read;
     /* The bytes lent to the write: the table may move under it. */
     struct ModelFacts* kept;
 };
@@ -88,10 +89,9 @@ Task_Dat2ModelFacts_Step(
 
     if( !task->provider->model_facts_name[0] )
     {
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_MODELS);
-        TASK_AWAIT_READ(&task->pt, io);
+        STORE_READ_LISTING(&task->task, &task->pt, io, task->provider, &task->read, RSCACHE_DAT2_TABLE_MODELS);
         {
-            struct RSCache_ReferenceTable* table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+            struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);
 
             /* No table, no name: nothing is kept, everything is learned. */
             if( !table )

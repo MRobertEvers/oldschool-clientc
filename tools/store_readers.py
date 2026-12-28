@@ -15,7 +15,7 @@ import sys
 READ = re.compile(r"\b(ToriRS_IO_QueueCache\w*|RSCache_IO_\w+Load)\s*\(")
 
 GATHER = "many archives in one answer, at boot, for a table that stays"
-TABLE = "a reference table, read once a session, or a prefetch of what it lists"
+TABLE = "puts what a table lists in the platform's own store, and takes no bytes"
 WORLD = "the world load's path (its gather, here and on the worker)"
 # What the listed files read, and why it is not the store that reads it.
 ROWS = {
@@ -26,15 +26,8 @@ ROWS = {
     "engine/dat2/task_dat2_preload.c": "boot: puts groups in the platform's own store and takes no bytes",
     "engine/dat2/task_dat2_config_warm.c": "boot: config groups the executor may decompress on the worker thread, behind the loading bar",
     "engine/dat2/task_dat2_map_load.c": WORLD,
-    "engine/dat2/task_dat2_ref_table_load.c": TABLE,
     "engine/dat2/task_dat2_varbit_load.c": TABLE,
     "engine/dat2/task_dat2_varp_load.c": TABLE,
-    "engine/dat2/task_dat2_clientscript_table_load.c": TABLE,
-    "engine/dat2/task_dat2_model_facts.c": TABLE,
-    "engine/dat2/task_dat2_sprite_load.c": TABLE,
-    "engine/dat2/task_dat2_component_pack_load.c": TABLE,
-    "engine/dat2/task_dat2_title_panel_load.c": TABLE,
-    "engine/dat2/task_dat2_worldmap_load.c": TABLE,
 }
 # The declarations themselves.
 DECLARE = {"asyncio.h", "cache/rscache_io.h"}

@@ -1,6 +1,5 @@
 #include "asyncio.h"
 #include "mem/torirs_mem.h"
-#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_await.h"

@@ -56,6 +56,8 @@ CoopFetch_Ask(
     assert(io);
     if( CoopArchiveBytes_KeySpace(key) == COOP_ARCHIVE_DAT2_PACKED )
         ToriRS_IO_QueueCacheGather(io, 0, 0, table, TORIRS_IO_CACHE_DAT2, archive, 1);
+    else if( CoopArchiveBytes_KeySpace(key) == COOP_ARCHIVE_DAT2_LISTING )
+        ToriRS_IO_QueueReferenceTable(io, 0, table);
     else if( !CoopFetch_NeedsKey(key) )
         ToriRS_IO_QueueCache(io, 0, 0, table, archive, CoopArchiveBytes_KeySpace(key));
     else if( square->known )
@@ -121,6 +123,16 @@ take_packed(
     return answer;
 }
 
+static enum CoopStatus
+status_of(struct ToriRS_IOItem const* item)
+{
+    if( item->error_code == TORIRS_IO_ERR_NOT_RESIDENT )
+        return COOP_NOT_RESIDENT;
+    if( item->error_code == TORIRS_IO_ERR_BAD_KEY )
+        return COOP_FAILED;
+    return item->error_code == 0 && item->data ? COOP_OK : COOP_ABSENT;
+}
+
 struct CoopParcel*
 CoopFetch_Take(
     struct ToriRS_IOBatch* io,
@@ -139,18 +151,18 @@ CoopFetch_Take(
     item = ToriRS_IO_TaskSlot(io, 0);
     if( space == COOP_ARCHIVE_DAT2_PACKED )
         return take_packed(item, status);
-    assert(item->kind == TORIRS_IOK_CACHE);
+    assert(item->kind == (space == COOP_ARCHIVE_DAT2_LISTING ? TORIRS_IOK_REFERENCE_TABLE : TORIRS_IOK_CACHE));
     archive = item->data;
-    *status = COOP_OK;
-    if( item->error_code == TORIRS_IO_ERR_NOT_RESIDENT )
-        *status = COOP_NOT_RESIDENT;
-    else if( item->error_code == TORIRS_IO_ERR_BAD_KEY )
-        *status = COOP_FAILED;
-    else if( item->error_code != 0 || !archive )
-        *status = COOP_ABSENT;
+    *status = status_of(item);
     item->data = NULL;
     item->data_size = 0;
     ToriRS_IO_ClearItem(item);
+    if( space == COOP_ARCHIVE_DAT2_LISTING )
+    {
+        /* No worker's task asks for one. */
+        assert(lend);
+        return *status == COOP_OK ? CoopArchiveBytes_LendListing(archive) : NULL;
+    }
     if( *status == COOP_OK && lend )
         return dat2 ? CoopArchiveBytes_Lend(archive) : CoopArchiveBytes_LendDat1(archive);
     if( *status == COOP_OK )

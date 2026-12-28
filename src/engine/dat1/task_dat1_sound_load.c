@@ -6,7 +6,6 @@
 #include "engine/torirs_sound_from_rscache.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "coop/bridge/coop_bridge.h"
 #include "coop/kinds/coop_sound_render.h"
 

@@ -93,6 +93,28 @@ same(
     return 1;
 }
 
+/* What a table lists: the disk's own table, held once more. */
+static void
+listing(
+    struct Lane* lane,
+    struct RSCache_Dat2Disk* disk,
+    int table)
+{
+    struct RSCache_ReferenceTable const* const want =
+        RSCache_Dat2DiskReferenceTable(disk, RSCache_Dat2DiskTableId(disk, table));
+    uint64_t const key = CoopArchiveBytes_ListingKey(table);
+    enum CoopStatus status;
+    struct CoopParcel* parcel;
+
+    lane->io->task = &lane->task;
+    CoopFetch_Ask(lane->io, key, NULL);
+    process(lane);
+    parcel = CoopFetch_Take(lane->io, key, 1, &status);
+    CHECK(status == COOP_OK && parcel->lent.memory == want, "what a table lists");
+    CoopParcel_Free(parcel);
+    CHECK(RSCache_ReferenceTableHasArchive(want, 0), "the disk's table outlives the answer");
+}
+
 static void
 lane_open(struct Lane* lane)
 {
@@ -132,6 +154,7 @@ test_dat2(char const* root)
             read += same(&lane, CoopArchiveBytes_Key(tables[i], archive));
     CHECK(read > 200, "archives of dat2 tables");
     CHECK(!same(&lane, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MODELS, 900000)), "one that is not there");
+    listing(&lane, disk, RSCACHE_DAT2_TABLE_MODELS);
     lane_close(&lane);
     RSCache_Dat2DiskFree(disk);
 }

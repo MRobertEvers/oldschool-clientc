@@ -8,7 +8,6 @@
 #include "engine/torirs_location_from_rscache.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>

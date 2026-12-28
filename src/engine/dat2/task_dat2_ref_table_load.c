@@ -4,9 +4,9 @@
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -31,6 +31,7 @@ struct Task_Dat2RefTableLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
     int table_id;
     int ended;
 };
@@ -45,10 +46,9 @@ Task_Dat2RefTableLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
-    TASK_AWAIT_READ(&task->pt, io);
+    STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, task->table_id);
 
-    table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+    table = StoreRead_TakeListing(&task->read);
     if( table )
         dat2_buildcache_reference_table_add(task->bc, task->table_id, table);
     else if( task->task.io.not_resident == 0 )

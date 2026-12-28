@@ -7,7 +7,6 @@
 #include "game/rs_healthbar.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "datatypes/dat2_config_healthbar.h"
 
 #include <assert.h>

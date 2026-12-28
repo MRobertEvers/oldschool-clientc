@@ -6,7 +6,6 @@
 #include "engine/texture_palette_bake.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "toridraw_types.h"
 
 #include <assert.h>

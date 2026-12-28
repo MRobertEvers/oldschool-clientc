@@ -35,7 +35,6 @@
  */
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
@@ -554,8 +553,8 @@ run_load(
         LONGEST_DECODE_STEP_US / 1000.0);
 #endif
     CHECK(CoopBridge_Stats(coop).worker == threads_used, "%d task(s) on the worker", CoopBridge_Stats(coop).worker);
-    /* And the read of the areas' archive, always here. */
-    CHECK(CoopBridge_Stats(coop).here == 1 + !threads_used, "%d task(s) here", CoopBridge_Stats(coop).here);
+    /* And, always here: the asks for the table's listing and for the areas' archive. */
+    CHECK(CoopBridge_Stats(coop).here == 2 + !threads_used, "%d task(s) here", CoopBridge_Stats(coop).here);
     /* What is left to the game thread is the two reads and the copies. */
     CHECK(!threads_used || decode_us < 6000, "the game thread spent %.3f ms on a worker's decode",
         (double)decode_us / 1000.0);

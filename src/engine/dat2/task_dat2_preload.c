@@ -18,11 +18,11 @@
 #include "mem/torirs_mem.h"
 
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "game/rs_login_replies.h"
 #include "game/rs_preload.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "log/torirs_log.h"
 #include "platform/platform_web_telemetry.h"
 #include "platform/platform_window.h"
@@ -37,6 +37,7 @@ struct Task_Dat2Preload
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
     struct RS_PreloadTable const* steps;
     struct RS_LoginReplyTable const* strings;
 
@@ -231,6 +232,7 @@ struct Task_Dat2IndexOpen
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
     enum RSCache_Dat2Table table_id;
     char archive[RS_PRELOAD_NAME_LEN];
     /** When this open was queued: ref_table_open's span is the wait for the
@@ -248,10 +250,9 @@ Task_Dat2IndexOpen_Step(
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
-    TASK_AWAIT_READ(&task->pt, io);
+    STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, task->table_id);
 
-    table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+    table = StoreRead_TakeListing(&task->read);
     if( !table )
     {
         /* A table this cache does not carry. Not fatal: a trimmed cache
@@ -511,10 +512,9 @@ Task_Dat2Preload_Step(
         else
         {
             /* No frame queue to fan out on (a test harness): open inline. */
-            RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
-            TASK_AWAIT_READ(&task->pt, io);
+            STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, task->table_id);
             {
-                struct RSCache_ReferenceTable* table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+                struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);
                 if( !table )
                     TORIRS_ERR("preload: no reference table for '%s'\n", task->step->archive);
                 else if( dat2_buildcache_reference_table_has(task->bc, task->table_id) )

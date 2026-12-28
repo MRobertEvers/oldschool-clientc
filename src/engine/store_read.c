@@ -143,6 +143,17 @@ StoreRead_AnimBaseFrames(struct StoreRead const* read)
     return head ? RSCache_Dat1AnimBaseFramesNewDecode(CoopArchiveBytes_Data(read->answer), head->size) : NULL;
 }
 
+struct RSCache_ReferenceTable*
+StoreRead_TakeListing(struct StoreRead* read)
+{
+    struct RSCache_ReferenceTable* table = NULL;
+
+    if( bytes_of(read) )
+        table = RSCache_ReferenceTableShare(read->answer->lent.memory);
+    StoreRead_End(read);
+    return table;
+}
+
 void
 StoreRead_End(struct StoreRead* read)
 {

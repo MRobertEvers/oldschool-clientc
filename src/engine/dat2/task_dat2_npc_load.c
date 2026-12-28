@@ -6,7 +6,6 @@
 #include "engine/torirs_npctype_from_rscache.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "engine/dat2/dat2_group_await.h"
 
 #include <assert.h>

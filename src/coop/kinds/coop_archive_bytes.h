@@ -2,8 +2,8 @@
 #define COOP_ARCHIVE_BYTES_H
 
 /*
- * What a sealed task asks the store for, and what it is answered: an archive of
- * the cache, decompressed, with the ids of the files in it.
+ * What is asked of the store, and what it answers: an archive of the cache,
+ * decompressed, with the ids of the files in it, or what a table lists.
  */
 
 #include "coop/coop_parcel.h"
@@ -30,6 +30,9 @@ enum CoopArchiveSpace
     /* A dat2 group as it is stored, for a task that unpacks it itself, a step at a
      * time. Its files are not told. */
     COOP_ARCHIVE_DAT2_PACKED,
+    /* What a dat2 table lists (its "reference table"), decoded: a table, and no
+     * archive. Lent (CoopArchiveBytes_LendListing), so for this thread's tasks. */
+    COOP_ARCHIVE_DAT2_LISTING,
     COOP_ARCHIVE_SPACE_COUNT,
 };
 
@@ -68,6 +71,12 @@ CoopArchiveBytes_KeyedKey(
     assert(map_z < 256);
     return (uint64_t)(uint32_t)(map_x << 8 | map_z) << 44 |
            CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_KEYED, table, archive);
+}
+
+static inline uint64_t
+CoopArchiveBytes_ListingKey(int table)
+{
+    return CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_LISTING, table, 0);
 }
 
 static inline enum CoopArchiveSpace
@@ -138,6 +147,10 @@ CoopArchiveBytes_Lend(struct RSCache_Dat2DiskArchive* archive);
 
 struct CoopParcel*
 CoopArchiveBytes_LendDat1(struct RSCache_Dat1DiskArchive* archive);
+
+/* A listing: takes `table`, or this holder of it. */
+struct CoopParcel*
+CoopArchiveBytes_LendListing(struct RSCache_ReferenceTable* table);
 
 /* An answer that has no bytes. */
 struct CoopParcel*

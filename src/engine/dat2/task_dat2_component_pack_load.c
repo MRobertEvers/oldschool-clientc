@@ -1,6 +1,5 @@
 #include "asyncio.h"
 #include "mem/torirs_mem.h"
-#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
@@ -109,10 +108,9 @@ Task_Dat2ComponentPackLoad_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_INTERFACES) )
     {
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_INTERFACES);
-        TASK_AWAIT_READ(&task->pt, io);
+        STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_INTERFACES);
 
-        table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+        table = StoreRead_TakeListing(&task->read);
         if( !table )
         {
             TORIRS_ERR("Failed to load interfaces reference table\n");

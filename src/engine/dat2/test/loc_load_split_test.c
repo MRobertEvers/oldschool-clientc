@@ -22,7 +22,6 @@
  *   make -C src test-loc-load-split   (run from src/, the cache at ..)
  */
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "coop/bridge/coop_bridge.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"

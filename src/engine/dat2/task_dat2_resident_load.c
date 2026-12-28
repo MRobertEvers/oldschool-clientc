@@ -23,9 +23,9 @@
 #include "engine/dat2/dat2_tasks.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_resident.h"
+#include "engine/store_read.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 
@@ -139,6 +139,7 @@ struct Task_Dat2ResidentLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
     /* All of these outlive the protothread's yields. */
     int at;
     enum RSCache_Dat2Table table_id;
@@ -370,10 +371,9 @@ Task_Dat2ResidentLoad_Step(
         task->table_id = k_resident_tables[task->at];
         if( dat2_buildcache_reference_table_has(task->bc, task->table_id) )
             continue;
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
-        TASK_AWAIT_READ(&task->pt, io);
+        STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, task->table_id);
         {
-            struct RSCache_ReferenceTable* table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+            struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);
             if( table && !dat2_buildcache_reference_table_has(task->bc, task->table_id) )
                 dat2_buildcache_reference_table_add(task->bc, task->table_id, table);
             else if( table )

@@ -1,9 +1,9 @@
 #include "asyncio.h"
 #include "mem/torirs_mem.h"
-#include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/store_read.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -29,6 +29,7 @@ struct Task_Dat2ClientScriptTableLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
 };
 
 static enum ToriRS_TaskStep
@@ -42,10 +43,9 @@ Task_Dat2ClientScriptTableLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
-    TASK_AWAIT_READ(&task->pt, io);
+    STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
 
-    table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+    table = StoreRead_TakeListing(&task->read);
     if( !table )
     {
         TORIRS_ERR("Failed to load clientscript reference table\n");

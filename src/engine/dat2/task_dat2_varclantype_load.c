@@ -6,7 +6,6 @@
 #include "engine/store_read.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>

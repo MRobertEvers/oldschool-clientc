@@ -8,7 +8,6 @@
 #include "engine/toridraw_animation_from_rscache.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "toridraw_animation.h"
 #include "toridraw_scene.h"
 

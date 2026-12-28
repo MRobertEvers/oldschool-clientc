@@ -6,7 +6,6 @@
 #include "engine/dat2/dat2_group_await.h"
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 
 #include <assert.h>
 #include <stdio.h>
