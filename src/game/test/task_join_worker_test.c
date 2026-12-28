@@ -222,8 +222,8 @@ struct Load
     struct CoopParcel* in;
 };
 
-static int
-load_run(
+static enum ToriRS_TaskStep
+load_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -264,7 +264,7 @@ load_free(struct ToriRS_Task* task)
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
-static struct ToriRS_TaskVTable k_load = { .run = load_run, .free = load_free };
+static struct ToriRS_TaskVTable k_load = { .step = load_step, .free = load_free };
 
 static struct ToriRS_Task*
 new_load(
@@ -325,8 +325,8 @@ struct Head
     int pending;
 };
 
-static int
-head_run(
+static enum ToriRS_TaskStep
+head_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -348,10 +348,10 @@ plain_free(struct ToriRS_Task* task)
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
-static struct ToriRS_TaskVTable k_head = { .run = head_run, .free = plain_free };
+static struct ToriRS_TaskVTable k_head = { .step = head_step, .free = plain_free };
 
-static int
-behind_run(
+static enum ToriRS_TaskStep
+behind_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -363,7 +363,7 @@ behind_run(
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_behind = { .run = behind_run, .free = plain_free };
+static struct ToriRS_TaskVTable k_behind = { .step = behind_step, .free = plain_free };
 
 static void
 post(

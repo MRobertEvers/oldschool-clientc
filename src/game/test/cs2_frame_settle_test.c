@@ -115,8 +115,8 @@ struct MutateTask
     int wait_external;
 };
 
-static int
-MutateTask_Run(
+static enum ToriRS_TaskStep
+MutateTask_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -134,7 +134,7 @@ MutateTask_Run(
         /* A real read, which the wire will not answer until the test says. */
         self->px->pending = 1;
         ToriRS_IO_QueueConfigFile(io, 0, "sidebar.if");
-        PT_YIELD(&self->pt);
+        PT_TASK_AWAIT_READ();
         ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
     }
     else
@@ -142,7 +142,7 @@ MutateTask_Run(
         while( self->ready_yields < READY_YIELDS )
         {
             self->ready_yields++;
-            PT_YIELD(&self->pt);
+            PT_TASK_AWAIT_READ();
         }
     }
 
@@ -164,7 +164,7 @@ test_task_free_libc(struct ToriRS_Task* task)
 }
 
 static struct ToriRS_TaskVTable k_mutate_vtable = {
-    .run = MutateTask_Run,
+    .step = MutateTask_Step,
     .free = test_task_free_libc,
 };
 
@@ -370,8 +370,8 @@ struct AwaitStateTask
     struct BootState* boot;
 };
 
-static int
-AwaitStateTask_Run(
+static enum ToriRS_TaskStep
+AwaitStateTask_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -387,7 +387,7 @@ AwaitStateTask_Run(
 }
 
 static struct ToriRS_TaskVTable k_await_state_vtable = {
-    .run = AwaitStateTask_Run,
+    .step = AwaitStateTask_Step,
     .free = test_task_free_libc,
 };
 
@@ -489,8 +489,8 @@ struct AwaitStateChildTask
     int i;
 };
 
-static int
-AwaitStateChildTask_Run(
+static enum ToriRS_TaskStep
+AwaitStateChildTask_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -511,7 +511,7 @@ AwaitStateChildTask_Run(
 }
 
 static struct ToriRS_TaskVTable k_await_state_child_vtable = {
-    .run = AwaitStateChildTask_Run,
+    .step = AwaitStateChildTask_Step,
     .free = test_task_free_libc,
 };
 
@@ -534,8 +534,8 @@ struct AwaitStateParentTask
     struct ChildWaitState* st;
 };
 
-static int
-AwaitStateParentTask_Run(
+static enum ToriRS_TaskStep
+AwaitStateParentTask_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -548,7 +548,7 @@ AwaitStateParentTask_Run(
 }
 
 static struct ToriRS_TaskVTable k_await_state_parent_vtable = {
-    .run = AwaitStateParentTask_Run,
+    .step = AwaitStateParentTask_Step,
     .free = test_task_free_libc,
 };
 

@@ -36,8 +36,8 @@ struct Task_AccountsLoad
     char path[TORIRS_IOITEM_MAX_PATH];
 };
 
-static int
-Task_AccountsLoad_Run(
+static enum ToriRS_TaskStep
+Task_AccountsLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -48,7 +48,7 @@ Task_AccountsLoad_Run(
 
     RS_Accounts_Init(task->accounts);
     ToriRS_IO_QueueFileRead(io, ACCOUNTS_IO_SLOT, task->path);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     item = ToriRS_IO_TaskSlot(io, ACCOUNTS_IO_SLOT);
     /* No file is a device that has never signed in, not an error. */
@@ -67,7 +67,7 @@ Task_AccountsLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_AccountsLoad_VTable = {
-    .run = Task_AccountsLoad_Run,
+    .step = Task_AccountsLoad_Step,
     .free = Task_AccountsLoad_Free,
 };
 
@@ -104,8 +104,8 @@ struct Task_AccountsSave
     int size;
 };
 
-static int
-Task_AccountsSave_Run(
+static enum ToriRS_TaskStep
+Task_AccountsSave_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -114,7 +114,7 @@ Task_AccountsSave_Run(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileWrite(io, ACCOUNTS_IO_SLOT, task->path, task->data, task->size);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     task->item = ToriRS_IO_TaskSlot(io, ACCOUNTS_IO_SLOT);
     if( IOITEM_ERROR_CODE(task->item) != 0 )
@@ -134,7 +134,7 @@ Task_AccountsSave_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_AccountsSave_VTable = {
-    .run = Task_AccountsSave_Run,
+    .step = Task_AccountsSave_Step,
     .free = Task_AccountsSave_Free,
 };
 
@@ -273,8 +273,8 @@ describe_error(
                  error[0] ? error : "no reason given");
 }
 
-static int
-Task_AccountSignIn_Run(
+static enum ToriRS_TaskStep
+Task_AccountSignIn_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -301,7 +301,7 @@ Task_AccountSignIn_Run(
         memset(signin->password, 0, sizeof(signin->password));
         queue_request(task->body, io,
                       signin->grant == RS_ACCOUNT_SIGNIN_LINK ? "link" : "userplay");
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
 
         if( !take_answer(task->body, sizeof(task->body), io, answer, sizeof(answer)) )
         {
@@ -338,7 +338,7 @@ Task_AccountSignIn_Run(
     }
     memset(signin->password, 0, sizeof(signin->password));
     queue_request(task->body, io, "token");
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     if( !take_answer(task->body, sizeof(task->body), io, answer, sizeof(answer)) )
     {
@@ -368,7 +368,7 @@ Task_AccountSignIn_Run(
     form_append(task->body, sizeof(task->body), "access_token", task->access_token);
     memset(task->access_token, 0, sizeof(task->access_token));
     queue_request(task->body, io, "play");
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     if( !take_answer(task->body, sizeof(task->body), io, answer, sizeof(answer)) )
     {
@@ -400,7 +400,7 @@ Task_AccountSignIn_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_AccountSignIn_VTable = {
-    .run = Task_AccountSignIn_Run,
+    .step = Task_AccountSignIn_Step,
     .free = Task_AccountSignIn_Free,
 };
 
@@ -437,8 +437,8 @@ struct Task_SiteSessionLoad
     char body[64];
 };
 
-static int
-Task_SiteSessionLoad_Run(
+static enum ToriRS_TaskStep
+Task_SiteSessionLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -452,7 +452,7 @@ Task_SiteSessionLoad_Run(
     task->body[0] = '\0';
     form_append(task->body, sizeof(task->body), "client_id", ACCOUNTS_CLIENT_ID);
     queue_request(task->body, io, "user");
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     /* No answer is a world with no gate, or a desktop with no account server
      * named: the form signs in with passwords, as without one. */
@@ -473,7 +473,7 @@ Task_SiteSessionLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_SiteSessionLoad_VTable = {
-    .run = Task_SiteSessionLoad_Run,
+    .step = Task_SiteSessionLoad_Step,
     .free = Task_SiteSessionLoad_Free,
 };
 

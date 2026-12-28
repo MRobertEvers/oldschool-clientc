@@ -126,8 +126,8 @@ struct Yielder
     int* ended;
 };
 
-static int
-Yielder_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Yielder_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Yielder* self = (struct Yielder*)base;
     (void)io;
@@ -138,7 +138,7 @@ Yielder_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_yielder_vtable = { .run = Yielder_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_yielder_vtable = { .step = Yielder_Step, .free = task_free_libc };
 
 static struct ToriRS_Task*
 new_yielder(int yields, int* ended)
@@ -160,13 +160,13 @@ struct Stuck
     struct pt pt;
 };
 
-static int
-Stuck_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Stuck_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Stuck* self = (struct Stuck*)base;
     PT_BEGIN(&self->pt);
     ToriRS_IO_QueueFileRead(io, 0, "never");
-    PT_YIELD(&self->pt);
+    PT_TASK_AWAIT_READ();
     PT_END(&self->pt);
 }
 
@@ -178,7 +178,7 @@ stuck_free(struct ToriRS_Task* task)
     free(task);
 }
 
-static struct ToriRS_TaskVTable k_stuck_vtable = { .run = Stuck_Run, .free = stuck_free };
+static struct ToriRS_TaskVTable k_stuck_vtable = { .step = Stuck_Step, .free = stuck_free };
 
 static struct ToriRS_Task*
 new_stuck(void)
@@ -200,8 +200,8 @@ struct Joiner
     int pending;
 };
 
-static int
-Joiner_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Joiner_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Joiner* self = (struct Joiner*)base;
     (void)io;
@@ -211,7 +211,7 @@ Joiner_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_joiner_vtable = { .run = Joiner_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_joiner_vtable = { .step = Joiner_Step, .free = task_free_libc };
 
 static struct ToriRS_Task*
 new_joiner(struct ToriRS_TaskQueue* queue)
@@ -232,8 +232,8 @@ struct Asker
     struct pt pt;
 };
 
-static int
-Asker_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Asker_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Asker* self = (struct Asker*)base;
     (void)io;
@@ -242,7 +242,7 @@ Asker_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_asker_vtable = { .run = Asker_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_asker_vtable = { .step = Asker_Step, .free = task_free_libc };
 
 static struct ToriRS_Task*
 new_asker(void)
@@ -263,8 +263,8 @@ struct Slicer
     struct FakeClock* clock;
 };
 
-static int
-Slicer_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Slicer_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Slicer* self = (struct Slicer*)base;
     PT_BEGIN(&self->pt);
@@ -276,7 +276,7 @@ Slicer_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_slicer_vtable = { .run = Slicer_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_slicer_vtable = { .step = Slicer_Step, .free = task_free_libc };
 
 /* `units` units of 1 ms, asking after each whether the slice is over, then
  * ends: what a gather does between its stages. */
@@ -290,8 +290,8 @@ struct Units
     int* ended;
 };
 
-static int
-Units_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Units_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Units* self = (struct Units*)base;
     PT_BEGIN(&self->pt);
@@ -305,7 +305,7 @@ Units_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_units_vtable = { .run = Units_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_units_vtable = { .step = Units_Step, .free = task_free_libc };
 
 static struct Units*
 new_units(struct FakeClock* clock, int units, int* ended)
@@ -496,8 +496,8 @@ struct HandSpent
     struct pt pt;
 };
 
-static int
-HandSpent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+HandSpent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct HandSpent* self = (struct HandSpent*)base;
     (void)io;
@@ -506,7 +506,7 @@ HandSpent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_hand_spent_vtable = { .run = HandSpent_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_hand_spent_vtable = { .step = HandSpent_Step, .free = task_free_libc };
 
 static void
 spent_on_main(void)
@@ -827,8 +827,8 @@ named_fake_resident(void* data, struct AssetKey key)
     return false;
 }
 
-static int
-CycleSibling_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+CycleSibling_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct CycleSibling* self = (struct CycleSibling*)base;
     (void)io;
@@ -837,10 +837,10 @@ CycleSibling_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_cycle_sibling_vtable = { .run = CycleSibling_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_cycle_sibling_vtable = { .step = CycleSibling_Step, .free = task_free_libc };
 
-static int
-Waiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Waiter_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Waiter* self = (struct Waiter*)base;
     struct NamedFx* fx = self->fx;
@@ -881,7 +881,7 @@ Waiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_waiter_vtable = { .run = Waiter_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_waiter_vtable = { .step = Waiter_Step, .free = task_free_libc };
 
 static struct Waiter*
 add_waiter(struct NamedFx* fx, int mode, uint32_t due, int* resumed)
@@ -1055,8 +1055,8 @@ struct Burner
     uint64_t cost_us;
 };
 
-static int
-Burner_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Burner_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Burner* self = (struct Burner*)base;
 
@@ -1066,7 +1066,7 @@ Burner_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     return TORIRS_STEP_DONE;
 }
 
-static struct ToriRS_TaskVTable k_burner_vtable = { .run = Burner_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_burner_vtable = { .step = Burner_Step, .free = task_free_libc };
 
 static void
 burn_once(struct TaskRunner* runner, char const* name, uint64_t wall_us, uint64_t cost_us)
@@ -1288,8 +1288,8 @@ struct Lumpy
     int done;
 };
 
-static int
-Lumpy_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Lumpy_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Lumpy* self = (struct Lumpy*)base;
     PT_BEGIN(&self->pt);
@@ -1306,7 +1306,7 @@ Lumpy_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_lumpy_vtable = { .run = Lumpy_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_lumpy_vtable = { .step = Lumpy_Step, .free = task_free_libc };
 
 static void
 add_lumpy(struct TaskRunner* runner, char const* name, uint64_t lead_us, uint64_t unit_us, int units)
@@ -1448,8 +1448,8 @@ struct Asked
     int* done;
 };
 
-static int
-Asked_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Asked_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Asked* self = (struct Asked*)base;
     PT_BEGIN(&self->pt);
@@ -1462,7 +1462,7 @@ Asked_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_asked_vtable = { .run = Asked_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_asked_vtable = { .step = Asked_Step, .free = task_free_libc };
 
 static void
 add_asked(struct TaskRunner* runner, struct FakeClock* clock, int kind, uint64_t unit_us, int units, int* done)

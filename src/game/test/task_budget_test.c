@@ -97,8 +97,8 @@ struct Burst
     int* ran;
 };
 
-static int
-Burst_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Burst_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Burst* self = (struct Burst*)base;
     (void)io;
@@ -108,7 +108,7 @@ Burst_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_burst_vtable = { .run = Burst_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_burst_vtable = { .step = Burst_Step, .free = test_task_free_libc };
 
 static struct ToriRS_Task*
 new_burst(struct FakeClock* clock, uint64_t cost_us, int* ran)
@@ -136,8 +136,8 @@ struct Long
     int done;
 };
 
-static int
-Long_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Long_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Long* self = (struct Long*)base;
     PT_BEGIN(&self->pt);
@@ -150,7 +150,7 @@ Long_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_long_vtable = { .run = Long_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_long_vtable = { .step = Long_Step, .free = test_task_free_libc };
 
 static struct Long*
 new_long(struct FakeClock* clock, uint64_t chunk_us, int chunks)
@@ -176,8 +176,8 @@ struct Loader
     int* landed;
 };
 
-static int
-Loader_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Loader_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Loader* self = (struct Loader*)base;
     (void)io;
@@ -190,7 +190,7 @@ Loader_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_loader_vtable = { .run = Loader_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_loader_vtable = { .step = Loader_Step, .free = test_task_free_libc };
 
 static struct ToriRS_Task*
 new_loader(struct FakeClock* clock, int* landed)
@@ -217,8 +217,8 @@ struct Gather
     int* finished;
 };
 
-static int
-Gather_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Gather_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Gather* self = (struct Gather*)base;
     PT_BEGIN(&self->pt);
@@ -233,7 +233,7 @@ Gather_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_gather_vtable = { .run = Gather_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_gather_vtable = { .step = Gather_Step, .free = test_task_free_libc };
 
 static struct Gather*
 new_gather(struct ToriRS_TaskQueue* queue, struct FakeClock* clock, int fanout, int* finished)
@@ -502,8 +502,8 @@ struct Reader
     int* asked;
 };
 
-static int
-Reader_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Reader_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Reader* self = (struct Reader*)base;
     struct ToriRS_IOItem* item;
@@ -511,21 +511,21 @@ Reader_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     ToriRS_IO_QueueFileRead(io, 0, "x");
     if( self->asked )
         (*self->asked)++;
-    PT_YIELD(&self->pt);
+    PT_TASK_AWAIT_READ();
     item = ToriRS_IO_TaskSlot(io, 0);
     ToriRS_IO_ClearItem(item);
     /* A second read, issued as the first lands: what a chain does. */
     ToriRS_IO_QueueFileRead(io, 0, "y");
     if( self->asked )
         (*self->asked)++;
-    PT_YIELD(&self->pt);
+    PT_TASK_AWAIT_READ();
     item = ToriRS_IO_TaskSlot(io, 0);
     ToriRS_IO_ClearItem(item);
     (*self->landed)++;
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_reader_vtable = { .run = Reader_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_reader_vtable = { .step = Reader_Step, .free = test_task_free_libc };
 
 /* 4b. */
 static void

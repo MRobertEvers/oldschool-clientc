@@ -506,8 +506,8 @@ struct Task_ExecPlayerInfo
     int op_count;
 };
 
-static int
-Task_ExecPlayerInfo_Run(
+static enum ToriRS_TaskStep
+Task_ExecPlayerInfo_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -562,7 +562,7 @@ Task_ExecPlayerInfo_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_ExecPlayerInfo_VTable = {
-    .run = Task_ExecPlayerInfo_Run,
+    .step = Task_ExecPlayerInfo_Step,
     .free = Task_ExecPlayerInfo_Free,
 };
 
@@ -764,8 +764,8 @@ npcinfo_decode(struct Task_ExecNpcInfo* self)
         &app->entity_info_scratch.npc, &self->info, &reader, self->data, self->length);
 }
 
-static int
-Task_ExecNpcInfo_Run(
+static enum ToriRS_TaskStep
+Task_ExecNpcInfo_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -873,7 +873,7 @@ Task_ExecNpcInfo_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_ExecNpcInfo_VTable = {
-    .run = Task_ExecNpcInfo_Run,
+    .step = Task_ExecNpcInfo_Step,
     .free = Task_ExecNpcInfo_Free,
 };
 

@@ -64,8 +64,8 @@ struct Loader
     int* pass_clock;
 };
 
-static int
-Loader_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Loader_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Loader* self = (struct Loader*)base;
     (void)io;
@@ -90,7 +90,7 @@ test_task_free_libc(struct ToriRS_Task* task)
     free(task);
 }
 
-static struct ToriRS_TaskVTable k_loader_vtable = { .run = Loader_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_loader_vtable = { .step = Loader_Step, .free = test_task_free_libc };
 
 static struct ToriRS_Task*
 new_loader(int* landed, int* refused, int fails, int* pass_clock)
@@ -122,8 +122,8 @@ struct Parent
     int add_null;
 };
 
-static int
-Parent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Parent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Parent* self = (struct Parent*)base;
     (void)io;
@@ -145,7 +145,7 @@ Parent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_parent_vtable = { .run = Parent_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_parent_vtable = { .step = Parent_Step, .free = test_task_free_libc };
 
 static struct Parent*
 new_parent(int fanout, int fail_every, int* pass_clock)

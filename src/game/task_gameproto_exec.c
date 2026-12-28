@@ -373,8 +373,8 @@ replay_world_task(
     return CreateTask_ReplayWorldApply(app, d);
 }
 
-static int
-Task_GameProtoExec_Run(
+static enum ToriRS_TaskStep
+Task_GameProtoExec_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -831,7 +831,7 @@ Task_GameProtoExec_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_GameProtoExec_VTable = {
-    .run = Task_GameProtoExec_Run,
+    .step = Task_GameProtoExec_Step,
     .free = Task_GameProtoExec_Free,
 };
 

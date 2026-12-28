@@ -6611,7 +6611,7 @@ rs_cs2_cache_hook_args(
      *
      * That is the crash the XP box died of in strlen inside snprintf, roughly
      * one launch in three, from
-     * RS_CS2_RegisterCacheTransmitHooks <- Task_InterfaceOpen_Run: whether it
+     * RS_CS2_RegisterCacheTransmitHooks <- Task_InterfaceOpen_Step: whether it
      * faulted was decided by what happened to sit after the hook record, so it
      * tracked heap layout -- a console being attached was enough to change the
      * odds -- and not anything about the frame it died on.

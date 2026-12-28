@@ -74,8 +74,8 @@ struct Leaf
     struct pt pt;
 };
 
-static int
-Leaf_Run(
+static enum ToriRS_TaskStep
+Leaf_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -86,7 +86,7 @@ Leaf_Run(
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_leaf_vtable = { .run = Leaf_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_leaf_vtable = { .step = Leaf_Step, .free = test_task_free_libc };
 
 static struct ToriRS_Task*
 new_leaf(char const* name)
@@ -114,8 +114,8 @@ struct Parent
 
 static struct ToriRS_Task* new_parent(char const* name, int inline_);
 
-static int
-Parent_Run(
+static enum ToriRS_TaskStep
+Parent_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -138,7 +138,7 @@ Parent_Run(
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_parent_vtable = { .run = Parent_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_parent_vtable = { .step = Parent_Step, .free = test_task_free_libc };
 
 static struct ToriRS_Task*
 new_parent(

@@ -671,8 +671,8 @@ struct Task_Gate
     struct ToriRS_Trigger* gate;
 };
 
-static int
-Task_Gate_Run(
+static enum ToriRS_TaskStep
+Task_Gate_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -691,7 +691,7 @@ Task_Gate_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_Gate_VTable = {
-    .run = Task_Gate_Run,
+    .step = Task_Gate_Step,
     .free = Task_Gate_Free,
 };
 

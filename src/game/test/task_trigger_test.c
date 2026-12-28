@@ -200,8 +200,8 @@ struct Sub
     int* woke_out;
 };
 
-static int
-Sub_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Sub_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Sub* self = (struct Sub*)base;
     (void)io;
@@ -231,7 +231,7 @@ sub_free_keep(struct ToriRS_Task* task)
     (void)task;
 }
 
-static struct ToriRS_TaskVTable k_sub_vtable = { .run = Sub_Run, .free = sub_free_keep };
+static struct ToriRS_TaskVTable k_sub_vtable = { .step = Sub_Step, .free = sub_free_keep };
 
 /* A Sub on the heap, freed by its queue when it ends. */
 static void
@@ -240,7 +240,7 @@ sibling_free(struct ToriRS_Task* task)
     free(task);
 }
 
-static struct ToriRS_TaskVTable k_sibling_vtable = { .run = Sub_Run, .free = sibling_free };
+static struct ToriRS_TaskVTable k_sibling_vtable = { .step = Sub_Step, .free = sibling_free };
 
 static void
 sub_init(
@@ -371,8 +371,8 @@ struct Primer
     int forget;
 };
 
-static int
-Primer_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Primer_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Primer* self = (struct Primer*)base;
     (void)io;
@@ -383,7 +383,7 @@ Primer_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_primer_vtable = { .run = Primer_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_primer_vtable = { .step = Primer_Step, .free = task_free_libc };
 
 static struct Primer*
 new_primer(
@@ -588,8 +588,8 @@ struct EndWaiter
     struct ToriRS_Task* other;
 };
 
-static int
-EndWaiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+EndWaiter_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct EndWaiter* self = (struct EndWaiter*)base;
     (void)io;
@@ -598,7 +598,7 @@ EndWaiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_end_waiter_vtable = { .run = EndWaiter_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_end_waiter_vtable = { .step = EndWaiter_Step, .free = task_free_libc };
 
 static void
 loop_of(int n)
@@ -701,8 +701,8 @@ struct Joins
     int done;
 };
 
-static int
-Joins_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Joins_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Joins* self = (struct Joins*)base;
     (void)io;
@@ -727,7 +727,7 @@ joins_free(struct ToriRS_Task* task)
     (void)task;
 }
 
-static struct ToriRS_TaskVTable k_joins_vtable = { .run = Joins_Run, .free = joins_free };
+static struct ToriRS_TaskVTable k_joins_vtable = { .step = Joins_Step, .free = joins_free };
 
 
 static void
@@ -798,8 +798,8 @@ struct Sleeper
     int* order_len;
 };
 
-static int
-Sleeper_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Sleeper_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Sleeper* self = (struct Sleeper*)base;
     (void)io;
@@ -815,7 +815,7 @@ Sleeper_Free(struct ToriRS_Task* base)
     (void)base;
 }
 
-static struct ToriRS_TaskVTable k_sleeper_vtable = { .run = Sleeper_Run, .free = Sleeper_Free };
+static struct ToriRS_TaskVTable k_sleeper_vtable = { .step = Sleeper_Step, .free = Sleeper_Free };
 
 static void
 test_cycle_waits(void)
@@ -882,8 +882,8 @@ struct BlockingRebuild
     int* built;
 };
 
-static int
-BlockingRebuild_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+BlockingRebuild_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct BlockingRebuild* self = (struct BlockingRebuild*)base;
     (void)io;
@@ -903,7 +903,7 @@ BlockingRebuild_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_blocking_rebuild_vtable = { .run = BlockingRebuild_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_blocking_rebuild_vtable = { .step = BlockingRebuild_Step, .free = task_free_libc };
 
 /* A task waiting out the view's rebuild. */
 struct ViewWaiter
@@ -915,8 +915,8 @@ struct ViewWaiter
     int woke;
 };
 
-static int
-ViewWaiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+ViewWaiter_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct ViewWaiter* self = (struct ViewWaiter*)base;
     (void)io;
@@ -934,7 +934,7 @@ ViewWaiter_Free(struct ToriRS_Task* base)
     (void)base;
 }
 
-static struct ToriRS_TaskVTable k_view_waiter_vtable = { .run = ViewWaiter_Run, .free = ViewWaiter_Free };
+static struct ToriRS_TaskVTable k_view_waiter_vtable = { .step = ViewWaiter_Step, .free = ViewWaiter_Free };
 
 static void
 view_waiter_add(
@@ -1063,8 +1063,8 @@ struct Parent
     int* child_woke_out;
 };
 
-static int
-Parent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Parent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Parent* self = (struct Parent*)base;
     PT_BEGIN(&self->pt);
@@ -1081,7 +1081,7 @@ Parent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_parent_vtable = { .run = Parent_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_parent_vtable = { .step = Parent_Step, .free = task_free_libc };
 
 static void
 test_a_childs_park_is_the_parents(void)
@@ -1135,7 +1135,7 @@ inline_child_free(struct ToriRS_Task* task)
     free(task);
 }
 
-static struct ToriRS_TaskVTable k_inline_child_vtable = { .run = Sub_Run, .free = inline_child_free };
+static struct ToriRS_TaskVTable k_inline_child_vtable = { .step = Sub_Step, .free = inline_child_free };
 
 struct InlineParent
 {
@@ -1145,9 +1145,10 @@ struct InlineParent
     int nested;
 };
 
-static int InlineParent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io);
+static enum ToriRS_TaskStep
+InlineParent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io);
 
-static struct ToriRS_TaskVTable k_inline_parent_vtable = { .run = InlineParent_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_inline_parent_vtable = { .step = InlineParent_Step, .free = task_free_libc };
 
 static struct ToriRS_Task*
 new_inline_child(struct ToriRS_Trigger* trigger, int nested)
@@ -1174,8 +1175,8 @@ new_inline_child(struct ToriRS_Trigger* trigger, int nested)
     }
 }
 
-static int
-InlineParent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+InlineParent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct InlineParent* self = (struct InlineParent*)base;
     PT_BEGIN(&self->pt);
@@ -1258,13 +1259,13 @@ struct Reader
     struct pt pt;
 };
 
-static int
-Reader_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Reader_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Reader* self = (struct Reader*)base;
     PT_BEGIN(&self->pt);
     ToriRS_IO_QueueFileRead(io, 0, "never");
-    PT_YIELD(&self->pt);
+    PT_TASK_AWAIT_READ();
     PT_END(&self->pt);
 }
 
@@ -1276,7 +1277,7 @@ reader_free(struct ToriRS_Task* task)
     free(task);
 }
 
-static struct ToriRS_TaskVTable k_reader_vtable = { .run = Reader_Run, .free = reader_free };
+static struct ToriRS_TaskVTable k_reader_vtable = { .step = Reader_Step, .free = reader_free };
 
 static void
 test_the_chain_bottoms_out_in_a_read(void)
@@ -1409,8 +1410,8 @@ struct CountLooper
     int pending;
 };
 
-static int
-CountLooper_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+CountLooper_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct CountLooper* self = (struct CountLooper*)base;
     (void)io;
@@ -1443,7 +1444,7 @@ CountLooper_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_count_looper_vtable = { .run = CountLooper_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_count_looper_vtable = { .step = CountLooper_Step, .free = task_free_libc };
 
 static void
 count_loop(int via_middle, int child_first)
@@ -1542,8 +1543,8 @@ struct InlineLoopChild
     int q_first;
 };
 
-static int
-InlineLoopChild_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+InlineLoopChild_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct InlineLoopChild* self = (struct InlineLoopChild*)base;
     (void)io;
@@ -1562,7 +1563,7 @@ InlineLoopChild_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_inline_loop_child_vtable = { .run = InlineLoopChild_Run,
+static struct ToriRS_TaskVTable k_inline_loop_child_vtable = { .step = InlineLoopChild_Step,
                                                                .free = task_free_libc };
 
 struct InlineLoopParent
@@ -1587,8 +1588,8 @@ new_inline_loop_child(struct InlineLoopParent* parent)
     return &child->task;
 }
 
-static int
-InlineLoopParent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+InlineLoopParent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct InlineLoopParent* self = (struct InlineLoopParent*)base;
     PT_BEGIN(&self->pt);
@@ -1596,7 +1597,7 @@ InlineLoopParent_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_inline_loop_parent_vtable = { .run = InlineLoopParent_Run,
+static struct ToriRS_TaskVTable k_inline_loop_parent_vtable = { .step = InlineLoopParent_Step,
                                                                 .free = task_free_libc };
 
 static void
@@ -1678,8 +1679,8 @@ struct Spender
     struct ToriRS_Trigger* gate;
 };
 
-static int
-Spender_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Spender_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Spender* self = (struct Spender*)base;
     (void)io;
@@ -1691,7 +1692,7 @@ Spender_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_spender_vtable = { .run = Spender_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_spender_vtable = { .step = Spender_Step, .free = task_free_libc };
 
 /* Fans one spender out behind itself and joins it. */
 struct Fanner
@@ -1705,8 +1706,8 @@ struct Fanner
     int* done;
 };
 
-static int
-Fanner_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Fanner_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Fanner* self = (struct Fanner*)base;
     (void)io;
@@ -1726,7 +1727,7 @@ Fanner_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_fanner_vtable = { .run = Fanner_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_fanner_vtable = { .step = Fanner_Step, .free = task_free_libc };
 
 static void
 test_a_task_woken_behind_the_walk_gets_its_turn(void)
@@ -1793,8 +1794,8 @@ struct Dispatch
     int* order_len;
 };
 
-static int
-Dispatch_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Dispatch_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Dispatch* self = (struct Dispatch*)base;
     (void)io;
@@ -1814,7 +1815,7 @@ Dispatch_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_dispatch_vtable = { .run = Dispatch_Run, .free = task_free_libc };
+static struct ToriRS_TaskVTable k_dispatch_vtable = { .step = Dispatch_Step, .free = task_free_libc };
 
 static struct Dispatch*
 dispatch_new(char const* name, struct ToriRS_Trigger* load, int id, int* order, int* order_len)

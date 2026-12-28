@@ -49,8 +49,8 @@ struct StagedTask
     int completed;
 };
 
-static int
-StagedTask_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+StagedTask_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct StagedTask* self = (struct StagedTask*)base;
     (void)io;
@@ -72,8 +72,8 @@ struct QuietTask
     int completed;
 };
 
-static int
-QuietTask_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+QuietTask_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct QuietTask* self = (struct QuietTask*)base;
     (void)io;
@@ -93,12 +93,12 @@ task_free_noop(struct ToriRS_Task* task)
 }
 
 static struct ToriRS_TaskVTable k_staged_vtable = {
-    .run = StagedTask_Run,
+    .step = StagedTask_Step,
     .free = task_free_noop,
 };
 
 static struct ToriRS_TaskVTable k_quiet_vtable = {
-    .run = QuietTask_Run,
+    .step = QuietTask_Step,
     .free = task_free_noop,
 };
 
@@ -216,8 +216,8 @@ struct ChildTask
     struct pt pt;
 };
 
-static int
-ChildTask_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+ChildTask_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct ChildTask* self = (struct ChildTask*)base;
     (void)io;
@@ -233,7 +233,7 @@ ChildTask_Free(struct ToriRS_Task* task)
 }
 
 static struct ToriRS_TaskVTable k_child_vtable = {
-    .run = ChildTask_Run,
+    .step = ChildTask_Step,
     .free = ChildTask_Free,
 };
 
@@ -254,8 +254,8 @@ struct ParentTask
     int done;
 };
 
-static int
-ParentTask_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+ParentTask_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct ParentTask* self = (struct ParentTask*)base;
     PT_BEGIN(&self->pt);
@@ -265,7 +265,7 @@ ParentTask_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 }
 
 static struct ToriRS_TaskVTable k_parent_vtable = {
-    .run = ParentTask_Run,
+    .step = ParentTask_Step,
     .free = task_free_noop,
 };
 

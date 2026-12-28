@@ -33,8 +33,8 @@ struct WriteTask
     int value;
 };
 
-static int
-WriteTask_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+WriteTask_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct WriteTask* self = (struct WriteTask*)base;
     (void)io;
@@ -52,8 +52,8 @@ struct YieldTask
     int yielded;
 };
 
-static int
-YieldTask_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+YieldTask_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct YieldTask* self = (struct YieldTask*)base;
     (void)io;
@@ -73,8 +73,8 @@ test_task_free_libc(struct ToriRS_Task* task)
     free(task);
 }
 
-static struct ToriRS_TaskVTable k_write_vtable = { .run = WriteTask_Run, .free = test_task_free_libc };
-static struct ToriRS_TaskVTable k_yield_vtable = { .run = YieldTask_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_write_vtable = { .step = WriteTask_Step, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_yield_vtable = { .step = YieldTask_Step, .free = test_task_free_libc };
 
 static struct ToriRS_Task*
 new_write(int value)

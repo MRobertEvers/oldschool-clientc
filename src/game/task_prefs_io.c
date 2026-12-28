@@ -35,8 +35,8 @@ struct Task_PrefsLoad
     char path[TORIRS_IOITEM_MAX_PATH];
 };
 
-static int
-Task_PrefsLoad_Run(
+static enum ToriRS_TaskStep
+Task_PrefsLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -51,7 +51,7 @@ Task_PrefsLoad_Run(
     RS_Prefs_Defaults(task->prefs);
 
     ToriRS_IO_QueueFileRead(io, PREFS_IO_SLOT, task->path);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     item = ToriRS_IO_TaskSlot(io, PREFS_IO_SLOT);
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -73,7 +73,7 @@ Task_PrefsLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_PrefsLoad_VTable = {
-    .run = Task_PrefsLoad_Run,
+    .step = Task_PrefsLoad_Step,
     .free = Task_PrefsLoad_Free,
 };
 
@@ -110,8 +110,8 @@ struct Task_PrefsSave
     int size;
 };
 
-static int
-Task_PrefsSave_Run(
+static enum ToriRS_TaskStep
+Task_PrefsSave_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -123,7 +123,7 @@ Task_PrefsSave_Run(
         PT_EXIT(&task->pt); /* encode failed; already reported */
 
     ToriRS_IO_QueueFileWrite(io, PREFS_IO_SLOT, task->path, task->data, task->size);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     task->item = ToriRS_IO_TaskSlot(io, PREFS_IO_SLOT);
     if( IOITEM_ERROR_CODE(task->item) != 0 )
@@ -145,7 +145,7 @@ Task_PrefsSave_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_PrefsSave_VTable = {
-    .run = Task_PrefsSave_Run,
+    .step = Task_PrefsSave_Step,
     .free = Task_PrefsSave_Free,
 };
 

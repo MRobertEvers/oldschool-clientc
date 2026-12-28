@@ -175,8 +175,8 @@ struct Task_NpcBodyLand
     int pending;
 };
 
-static int
-Task_NpcBodyLand_Run(
+static enum ToriRS_TaskStep
+Task_NpcBodyLand_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -224,7 +224,7 @@ Task_NpcBodyLand_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_NpcBodyLand_VTable = {
-    .run = Task_NpcBodyLand_Run,
+    .step = Task_NpcBodyLand_Step,
     .free = Task_NpcBodyLand_Free,
 };
 
@@ -468,8 +468,8 @@ struct Task_PlayerTransmogLand
     int ended;
 };
 
-static int
-Task_PlayerTransmogLand_Run(
+static enum ToriRS_TaskStep
+Task_PlayerTransmogLand_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -526,7 +526,7 @@ Task_PlayerTransmogLand_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_PlayerTransmogLand_VTable = {
-    .run = Task_PlayerTransmogLand_Run,
+    .step = Task_PlayerTransmogLand_Step,
     .free = Task_PlayerTransmogLand_Free,
 };
 
@@ -644,8 +644,8 @@ held_land_end(struct Task_PlayerHeldLand* self)
         true);
 }
 
-static int
-Task_PlayerHeldLand_Run(
+static enum ToriRS_TaskStep
+Task_PlayerHeldLand_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -722,7 +722,7 @@ Task_PlayerHeldLand_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_PlayerHeldLand_VTable = {
-    .run = Task_PlayerHeldLand_Run,
+    .step = Task_PlayerHeldLand_Step,
     .free = Task_PlayerHeldLand_Free,
 };
 

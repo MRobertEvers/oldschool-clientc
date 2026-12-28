@@ -290,8 +290,8 @@ slot_owner_now(
     return idx;
 }
 
-static int
-Task_SlotMountRefresh_Run(
+static enum ToriRS_TaskStep
+Task_SlotMountRefresh_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -323,7 +323,7 @@ Task_SlotMountRefresh_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_SlotMountRefresh_VTable = {
-    .run = Task_SlotMountRefresh_Run,
+    .step = Task_SlotMountRefresh_Step,
     .free = Task_SlotMountRefresh_Free,
 };
 
