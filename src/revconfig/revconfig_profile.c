@@ -270,10 +270,10 @@ profile_merge_memory(
         dst->archive_resident_mb = src->archive_resident_mb;
         dst->has_archive_resident_mb = 1;
     }
-    if( src->has_world_stage_mb )
+    if( src->has_world_ahead_mb )
     {
-        dst->world_stage_mb = src->world_stage_mb;
-        dst->has_world_stage_mb = 1;
+        dst->world_ahead_mb = src->world_ahead_mb;
+        dst->has_world_ahead_mb = 1;
     }
     if( src->has_chrome_widgets )
     {
@@ -581,8 +581,8 @@ RevConfigProfile_RequireMemory(
         missing[count++] = "worker_heap_mb";
     if( !memory->has_archive_resident_mb )
         missing[count++] = "archive_resident_mb";
-    if( !memory->has_world_stage_mb )
-        missing[count++] = "world_stage_mb";
+    if( !memory->has_world_ahead_mb )
+        missing[count++] = "world_ahead_mb";
     if( !memory->has_chrome_widgets )
         missing[count++] = "chrome_widgets";
     if( !memory->has_chrome_prims )

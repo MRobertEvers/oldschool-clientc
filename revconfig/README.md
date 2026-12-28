@@ -125,8 +125,8 @@ heap_mb_min=384         ; web: last size tried when the browser refuses the abov
 worker_heap_mb=128      ; every platform: the most the worker thread may hold (<= 128);
                         ;   0 = no worker thread on this revision
 archive_resident_mb=48  ; web: the executor's raw containers kept for in-pass answers
-world_stage_mb=4096     ; every platform: 0 = a rebuild never stages a second scene beside
-                        ;   the drawn one (built in place: a 64 MB client); else the usual caps
+world_ahead_mb=8        ; what of a coming world may be made and not shown yet; 0 = no
+                        ;   memory for a second world: the old one goes first (a 64 MB client)
 chrome_widgets=4096     ; the in-canvas chrome's widget slots (made on its first widget)
 chrome_prims=16384      ; and its display list (made on its first prim); counts, not MB
 cache_models=1536       ; what the game thread's cache provider keeps between builds:

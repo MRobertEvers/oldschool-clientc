@@ -1205,6 +1205,20 @@ CacheProvider_TrimDerivedCaches(struct CacheProvider* provider)
     }
 }
 
+void
+CacheProvider_TrimBuildInputs(struct CacheProvider* provider)
+{
+    assert(provider);
+    if( provider->trim_hold > 0 )
+    {
+        provider->trims_held++;
+        return;
+    }
+    cache_provider_trim_models(provider, provider->budgets.model_keep, UINT64_MAX);
+    cache_provider_trim_map_terrain(provider, provider->budgets.map_square_keep, UINT64_MAX);
+    cache_provider_trim_map_scenery(provider, provider->budgets.map_square_keep, UINT64_MAX);
+}
+
 /* ---- the instance's budgets (struct CacheProviderBudgets) ---------------- */
 
 struct CacheProviderBudgets

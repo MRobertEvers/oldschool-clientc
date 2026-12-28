@@ -1277,6 +1277,11 @@ app_world_stream_want(
 void
 app_world_stream_unwant(struct App* app);
 
+/* app_world_job.c: there is no memory for a second world, not even in part ([memory]
+ * world_ahead_mb=0): the one in use goes before the next is made. */
+bool
+app_world_alone(struct App const* app);
+
 /* So many packets are held for it (app_world_held.c). */
 void
 app_world_stream_held(

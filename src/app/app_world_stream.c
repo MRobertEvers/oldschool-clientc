@@ -32,9 +32,6 @@
 #include "telemetry/telemetry.h"
 #include "worldstream/worldstream.h"
 
-/* What may be made, or being made, and not shown yet: the memory the picture is
- * ahead by. */
-#define APP_WORLD_AHEAD_BYTES ((uint64_t)8 * 1024 * 1024)
 /* What a zone being made is counted as, until one has come. */
 #define APP_WORLD_ZONE_GUESS_BYTES (64u * 1024u)
 /* The window of every client but the map editor's (World: 104 tiles). */
@@ -79,9 +76,11 @@ stream_open(
     int side)
 {
     struct AppWorldStream* const s = &app->world_stream;
+    uint64_t const ahead_mb = (uint64_t)app->revconfig_profile.memory.world_ahead_mb;
     struct WorldStreamLimits const limits = {
         .side_max = side,
-        .ahead_bytes = APP_WORLD_AHEAD_BYTES,
+        .ahead_bytes = ahead_mb * 1024 * 1024,
+        .alone = ahead_mb == 0,
         .zone_bytes_guess = APP_WORLD_ZONE_GUESS_BYTES,
         .free_after_frames = 0,
         .sends = s->sends,
@@ -459,6 +458,9 @@ stream_land(
     if( reader->head.lacks )
         WorldStream_ZoneChanged(app->world_stream.module, command->zone_x, command->zone_z, false);
     stream_making_end(zone);
+    /* The models it was made from. */
+    if( app_world_alone(app) )
+        CacheProvider_TrimBuildInputs(app->provider);
     stream_zone_landed(app, zone);
     app_sync_textures(app);
 }
@@ -610,6 +612,17 @@ stream_renderer(struct App* app)
     }
 }
 
+/* With no memory for a second world, what was let go is given back before more is
+ * made: the pools would keep it for the next build. */
+static void
+stream_give_back(struct App* app)
+{
+    if( !app_world_alone(app) )
+        return;
+    ToriMem_PoolTrim(ToriMem_Worlds(), 0);
+    ToriMem_PagePoolRelease();
+}
+
 /* ---- the commit ----------------------------------------------------------- */
 
 /* The version of each place that is drawn until the new one is there. */
@@ -654,6 +667,23 @@ stream_commit(
     RedrawRequest_Raise(&app->redraw_request);
 }
 
+/* There is no world until the commit: the last picture is kept, then "Loading - please
+ * wait.", and the packets wait, as before the first one. */
+static void
+stream_leave(
+    struct App* app,
+    WorldStreamId id)
+{
+    struct AppWorldStream* const s = &app->world_stream;
+
+    assert(id == s->region);
+    App_WorldDrainEntityRemovedFor(app, app->world);
+    app_world_region_leave(app, id);
+    s->region = WORLD_STREAM_NONE;
+    WorldLoadState_Stall(&app->world_load);
+    RedrawRequest_Raise(&app->redraw_request);
+}
+
 /* ---- one command ---------------------------------------------------------- */
 
 /* False: it is to be done again, before any other. */
@@ -670,7 +700,10 @@ stream_perform(
         if( s->built_in_place )
             app_world_region_built(app, command->id, command->window);
         else
+        {
+            stream_give_back(app);
             app_world_region_make(app, command->id, command->window);
+        }
         return true;
     case WORLD_STREAM_CANCEL_REGION:
         app_world_region_cancel(app, command->id);
@@ -680,6 +713,10 @@ stream_perform(
         return true;
     case WORLD_STREAM_COMMIT:
         stream_commit(app, command->id);
+        stream_give_back(app);
+        return true;
+    case WORLD_STREAM_LEAVE:
+        stream_leave(app, command->id);
         return true;
     case WORLD_STREAM_PACKETS:
         App_WorldHeldRun(app, (int)command->amount);
@@ -887,6 +924,7 @@ stream_tidy(struct App* app)
     /* The chunks the old zones left, that no new one took: someone else's
      * next peak needs them more. */
     ToriMem_PoolTrim(ToriMem_Worlds(), 0);
+    stream_give_back(app);
     Ledger_Done(&app->ledger);
 }
 

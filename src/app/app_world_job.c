@@ -111,6 +111,13 @@ app_world_job_scene_size(struct App const* app)
     return app->revconfig_profile.memory.working_map;
 }
 
+bool
+app_world_alone(struct App const* app)
+{
+    assert(app);
+    return app->revconfig_profile.memory.world_ahead_mb == 0;
+}
+
 static uint64_t
 app_runner_clock(void* ud)
 {
@@ -691,8 +698,88 @@ app_world_job_end(
     }
 }
 
+/* ---- wanted ---------------------------------------------------------------- */
+
+/* The window is the world stream's from here on. */
+static void
+app_world_job_want(struct App* app)
+{
+    app_world_stream_want(
+        app,
+        RS_RebuildRegion_SceneBaseX(&app->rebuild_region),
+        RS_RebuildRegion_SceneBaseZ(&app->rebuild_region),
+        app_world_job_scene_size(app));
+}
+
+/* What has to be there before the window is wanted. */
+struct Task_WorldRecords
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct App* app;
+};
+
+static enum ToriRS_TaskStep
+Task_WorldRecords_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_WorldRecords* const self = (struct Task_WorldRecords*)task;
+    struct App* const app = self->app;
+    struct WorldRebuildJob* const job = &app->world_job;
+
+    PT_BEGIN(&self->pt);
+    /* A live reload's new maps table is on its way: read by the old one, the squares
+     * would be the old ones. */
+    while( ToriRS_Trigger_Primed(CacheProvider_MapsReprime(app->provider)) )
+        TASK_AWAIT_TRIGGER(
+            &self->task,
+            &self->pt,
+            TORIRS_TASK_WAIT_ASSET,
+            CacheProvider_MapsReprime(app->provider));
+    /* The old scene goes before the new one is made: all that is read for it is read
+     * while the old one is there. */
+    if( app_world_alone(app) )
+        PT_TASK_AWAITSELF_IF(CreateTask_WorldGather(
+            app->provider,
+            NULL,
+            app->background_runner.queue,
+            job->chunks,
+            job->chunk_count,
+            job->zone_x,
+            job->zone_z,
+            app_world_job_scene_size(app),
+            job->have_zones ? job->zones : NULL,
+            NULL));
+    job->task = NULL;
+    app_world_job_want(app);
+    PT_END(&self->pt);
+}
+
+static void
+Task_WorldRecords_Free(struct ToriRS_Task* task)
+{
+    ToriMem_Free(ToriMem_Scene(), task);
+}
+
+static struct ToriRS_TaskVTable k_records_vtable = {
+    .step = Task_WorldRecords_Step,
+    .free = Task_WorldRecords_Free,
+};
+
 static struct ToriRS_Task*
-app_world_job_gather(struct App* app);
+app_world_job_records(struct App* app)
+{
+    struct Task_WorldRecords* const self = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*self));
+
+    assert(self);
+    self->task.vtable = &k_records_vtable;
+    strcpy(self->task.name, "WorldRecords");
+    self->app = app;
+    PT_INIT(&self->pt);
+    ToriRS_TaskQueue_Add(app->background_runner.queue, &self->task);
+    return &self->task;
+}
 
 void
 App_WorldJobStart(
@@ -725,22 +812,12 @@ App_WorldJobStart(
      * place at this packet would read them. */
     WorldRebuildJob_TakeVarps(job, &app->varps);
 
-    job->whole = app->revconfig_profile.memory.world_stage_mb == 0;
-    if( job->whole )
-    {
-        struct ToriRS_Task* const task = app_world_job_gather(app);
-
-        ToriRS_TaskJob_Start(&job->job, &app->background_runner, task);
-        WorldRebuildJob_Started(job, task);
-    }
+    if( app_world_alone(app) || ToriRS_Trigger_Primed(CacheProvider_MapsReprime(app->provider)) )
+        WorldRebuildJob_Started(job, app_world_job_records(app));
     else
     {
         WorldRebuildJob_Started(job, NULL);
-        app_world_stream_want(
-            app,
-            RS_RebuildRegion_SceneBaseX(&app->rebuild_region),
-            RS_RebuildRegion_SceneBaseZ(&app->rebuild_region),
-            app_world_job_scene_size(app));
+        app_world_job_want(app);
     }
     app->rebuild_window.job_start_cycle = app->world ? app->world->cycle : 0;
     app->rebuild_window.packets = 0;
@@ -826,48 +903,6 @@ app_world_job_repeat_requested(struct App* app)
     App_WorldJobStart(app, chunks, job->chunk_count, job->zone_x, job->zone_z, job->have_zones ? zones : NULL);
 }
 
-/* A job with no memory for a second scene (WorldRebuildJob `whole`): the
- * records its window is made from. */
-static struct ToriRS_Task*
-app_world_job_gather(struct App* app)
-{
-    struct WorldRebuildJob* const job = &app->world_job;
-
-    return CreateTask_WorldGather(
-        app->provider,
-        NULL,
-        app->background_runner.queue,
-        job->chunks,
-        job->chunk_count,
-        job->zone_x,
-        job->zone_z,
-        app_world_job_scene_size(app),
-        job->have_zones ? job->zones : NULL,
-        &job->report);
-}
-
-/* And its commit: built from them in the room the old scene leaves, in one
- * piece, against the varps of now. */
-static void
-app_world_job_build_whole(
-    struct App* app,
-    struct Worldview* root)
-{
-    struct WorldRebuildJob* const job = &app->world_job;
-
-    App_WorldBuildPrepare(app, root->builder);
-    App_WorldStreamLeave(app);
-    WorldLoad_Build(
-        root->builder,
-        job->chunks,
-        job->chunk_count,
-        job->zone_x,
-        job->zone_z,
-        app_world_job_scene_size(app),
-        job->have_zones ? job->zones : NULL);
-    App_WorldStreamBuilt(app);
-}
-
 /* What the window did while the job was out: packets executed onto the old scene,
  * and how often the pump stopped for a full window (App_WorldWindowFull). */
 static void
@@ -878,10 +913,9 @@ app_world_job_window_report(struct App* app)
     TORI_TELEM_EVENT(
         WEB_EVENTS,
         "world_job_commit",
-        "{\"zone_x\":%d,\"zone_z\":%d,\"in_place\":%d,\"packets\":%d,\"pump_waits\":%d}",
+        "{\"zone_x\":%d,\"zone_z\":%d,\"packets\":%d,\"pump_waits\":%d}",
         job->zone_x,
         job->zone_z,
-        job->whole,
         app->rebuild_window.packets,
         app->rebuild_window.pump_waits);
     if( WorldBuilder_TimingOn() )
@@ -929,7 +963,7 @@ app_world_job_scene_report(
         "sounds=%d sums=%08x,%08x,%08x,%08x,%08x,%08x,%08x\n",
         job->zone_x,
         job->zone_z,
-        job->whole ? "whole" : "beside",
+        app_world_alone(app) ? "alone" : "beside",
         sum.scenery,
         sum.scenery_pickable,
         sum.scenery_interactive,
@@ -951,12 +985,11 @@ app_world_job_scene_report(
     TORI_TELEM_EVENT(
         WORLD_SWAP,
         "world_swap",
-        "{\"zone\":\"%d,%d\",\"swapped\":%d,\"scenery\":%d,\"pickable\":%d,"
+        "{\"zone\":\"%d,%d\",\"scenery\":%d,\"pickable\":%d,"
         "\"interactive\":%d,\"minimap_ground\":%d,\"minimap_underlay\":%d,\"minimap_walls\":%d,"
         "\"sum_minimap\":\"%08x\",\"sum_scenery\":\"%08x\"}",
         job->zone_x,
         job->zone_z,
-        !job->whole,
         sum.scenery,
         sum.scenery_pickable,
         sum.scenery_interactive,
@@ -1010,7 +1043,7 @@ app_world_job_commit_report(
         (double)job->slice_us_sum / 1000.0,
         (double)job->slice_us_max / 1000.0,
         job->job.promoted,
-        job->whole ? "whole" : "beside",
+        app_world_alone(app) ? "alone" : "beside",
         job->build_units,
         swap,
         shift,
@@ -1053,8 +1086,7 @@ app_world_job_tally_report(struct App* app)
  * The new window is the game's from here, and with it everything the blocking flow
  * does after its await, in the same order (task_gameproto_exec.c's REBUILD branch):
  * the World, the entity shift, App_WorldLoadFinish. `region` is made the world, in
- * the place of `before`; WORLD_STREAM_NONE: the world is built here, in the place of
- * the old one (WorldRebuildJob `whole`).
+ * the place of `before`, or of none.
  */
 void
 app_world_job_commit(
@@ -1065,13 +1097,14 @@ app_world_job_commit(
     struct WorldRebuildJob* const job = &app->world_job;
     struct Worldview* const root = WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT);
     struct AppCommitTimes t = { 0 };
-    int const had_world =
-        WorldLoadState_Active(&app->world_load) && app->world && root->world->load_complete;
+    /* Whether or not it is there still (WorldStreamLimits::alone), its window is what
+     * the entities stand in. */
+    int const had_world = WorldLoadState_Active(&app->world_load);
     int const prev_base_x = had_world ? root->world->_base_tile_x : 0;
     int const prev_base_z = had_world ? root->world->_base_tile_z : 0;
     int varps_moved = 0;
     int varps_replaced = 0;
-    struct World_SceneSummary sum = { 0 };
+    struct World_SceneSummary const sum = app_world_region_named(app, region)->sum;
 
     assert(WorldRebuildJob_Pending(job));
     app_rebuild_rig_before_commit(app);
@@ -1086,16 +1119,10 @@ app_world_job_commit(
     App_WorldDrainEntityRemovedFor(app, root->world);
 
     t.begin = TaskRunner_Now(&app->background_runner);
-    if( job->whole )
-        app_world_job_build_whole(app, root);
-    else
-    {
-        sum = app_world_region_named(app, region)->sum;
-        app_world_region_commit(app, region, before);
-        App_ClientTriggersSwapped(region);
-    }
+    app_world_region_commit(app, region, before);
+    App_ClientTriggersSwapped(region);
     t.swapped = TaskRunner_Now(&app->background_runner);
-    if( had_world && root->world->load_complete )
+    if( had_world )
         App_WorldRebuildShift(
             app,
             root->world->_base_tile_x - prev_base_x,
@@ -1110,18 +1137,9 @@ app_world_job_commit(
     t.finished = TaskRunner_Now(&app->background_runner);
     /* After the finish, where a varp written after a build in place would
      * land: its re-place runs behind the standing loc changes'. */
-    if( !job->whole )
-        varps_moved = app_world_job_varps_reresolve(app, &varps_replaced);
+    varps_moved = app_world_job_varps_reresolve(app, &varps_replaced);
     WorldRebuildJob_DropVarps(job);
     App_WorldMapPrebakeDrop();
-    if( job->whole )
-    {
-        app_world_stream_anims(app);
-        App_WorldBuildCachesCleanup(app);
-        app_world_digest_whole(app);
-        if( TORI_TELEM_ON(WORLD_SWAP) )
-            app_world_job_scene_sum(root->world, &sum);
-    }
     t.done = TaskRunner_Now(&app->background_runner);
     app_world_job_commit_report(app, &t, varps_moved, varps_replaced);
     app_world_job_tally_report(app);
@@ -1144,22 +1162,6 @@ app_world_job_window_held(struct App const* app)
            !App_WorldWindowFull(app) &&
            FrameClockSerial_RunOnce(&app->frame_clock.serial) - app_rebuild_rig_window_start() <
                (uint64_t)app_rebuild_rig_window_frames();
-}
-
-/* A gather of the pending job, to its end if it can be had here: the records of a
- * client that builds in place. */
-static void
-app_world_job_finish_gather(struct App* app)
-{
-    struct WorldRebuildJob* const job = &app->world_job;
-
-    if( WorldRebuildJob_Promote(job) )
-        TORIRS_LOG(
-            "world_job: zone %d,%d not gathered when its window filled; finishing it now\n",
-            job->zone_x,
-            job->zone_z);
-    app_background_entry_check(app, 1);
-    App_TaskJobFinish(app, &job->job);
 }
 
 static void
@@ -1209,19 +1211,6 @@ App_WorldJobPoll(struct App* app)
     /* The rig's window is so many frames, whatever is done. */
     if( app_world_job_window_held(app) )
         return 0;
-    if( job->whole )
-    {
-        if( !ToriRS_TaskJob_Done(&job->job) && App_FrameLocked(app) && App_WorldWindowFull(app) )
-            app_world_job_finish_gather(app);
-        if( !ToriRS_TaskJob_Done(&job->job) )
-        {
-            if( App_FrameLocked(app) && App_WorldWindowFull(app) )
-                app_world_job_stall(app);
-            return 0;
-        }
-        app_world_job_commit(app, WORLD_STREAM_NONE, WORLD_STREAM_NONE);
-        return 1;
-    }
     /* In real time it comes between two frames. A frame-locked run whose window is
      * full has it here, before the pump's next pop: the packets that filled it
      * decide that, no clock. */
@@ -1279,13 +1268,10 @@ app_world_job_cancel(
         App_WorldJobBuiltScene(app) != NULL,
         job->zone_x,
         job->zone_z);
-    if( job->whole )
-    {
-        /* Its loaders run on into the cache. */
-        if( !ToriRS_TaskJob_Done(&job->job) )
-            ToriRS_TaskQueue_Remove(app->background_runner.queue, job->task);
-        assert(ToriRS_TaskJob_Done(&job->job));
-    }
+    /* Not wanted yet: what is read for it is let go, and its loaders run on into the
+     * cache. */
+    if( job->task )
+        ToriRS_TaskQueue_Remove(app->background_runner.queue, job->task);
     else
         app_world_stream_unwant(app);
     WorldRebuildJob_DropVarps(job);

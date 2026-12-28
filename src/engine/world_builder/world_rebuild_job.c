@@ -80,7 +80,6 @@ WorldRebuildJob_Begin(
     job->slice_us_sum = 0;
     job->slice_us_max = 0;
     job->build_units = 0;
-    job->whole = 0;
     job->ended = WORLD_REBUILD_JOB_ENDED_NOT;
 }
 

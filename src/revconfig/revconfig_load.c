@@ -423,8 +423,8 @@ push_field_from_ini_kv(
             kind = RCFIELD_MEMORY_WORKER_HEAP_MB;
         else if( strcmp(key, "archive_resident_mb") == 0 )
             kind = RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB;
-        else if( strcmp(key, "world_stage_mb") == 0 )
-            kind = RCFIELD_MEMORY_WORLD_STAGE_MB;
+        else if( strcmp(key, "world_ahead_mb") == 0 )
+            kind = RCFIELD_MEMORY_WORLD_AHEAD_MB;
         else if( strcmp(key, "chrome_widgets") == 0 )
             kind = RCFIELD_MEMORY_CHROME_WIDGETS;
         else if( strcmp(key, "chrome_prims") == 0 )

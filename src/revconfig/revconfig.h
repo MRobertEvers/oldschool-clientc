@@ -318,7 +318,7 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_HEAP_MB_MIN,
     RCFIELD_MEMORY_WORKER_HEAP_MB,
     RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB,
-    RCFIELD_MEMORY_WORLD_STAGE_MB,
+    RCFIELD_MEMORY_WORLD_AHEAD_MB,
     RCFIELD_MEMORY_CHROME_WIDGETS,
     RCFIELD_MEMORY_CHROME_PRIMS,
     RCFIELD_MEMORY_CACHE_MODELS,
@@ -1820,13 +1820,13 @@ struct RevConfigMemoryItem
     /** INI: archive_resident_mb= -- the web executor's resident raw
      *  containers, compressed bytes (platform_web_io.js). */
     int archive_resident_mb;
-    /** INI: world_stage_mb= -- may a background rebuild hold a second scene
-     *  beside the drawn one (app_world_job.c)? 0 = never: every rebuild is
-     *  built in place behind the loading box, which is what a 64 MB client
-     *  needs (a staged LostCity region doubled the scene group). Any other
-     *  value leaves it to the renderer's, device's and page's caps; it is
-     *  stated in MB so a future per-revision cap needs no new key. */
-    int world_stage_mb;
+    /** INI: world_ahead_mb= -- what of a world that is coming may be made and not
+     *  shown yet, beside the picture and beside the world in use (the world stream,
+     *  WorldStreamLimits::ahead_bytes). 0: there is no memory for a second world,
+     *  not even in part: the one in use goes before the next is made
+     *  (WorldStreamLimits::alone), and its zones come one at a time. For a client
+     *  that has to run in 64 MB. */
+    int world_ahead_mb;
     /** INI: chrome_widgets= / chrome_prims= -- the in-canvas chrome's two
      *  tables, made when it first declares a widget or builds a prim
      *  (ToriRSChrome_SetCapacity): slots, not MB. A chrome that needs more
@@ -1848,7 +1848,7 @@ struct RevConfigMemoryItem
      *  build -- the drawn scene's, a clicked one, a world map's -- is kept as
      *  well, whatever this says (CacheProviderBudgets::location_hold_last), so
      *  a staged rebuild never loses the scene it draws beside. 0 keeps only
-     *  those: a client with world_stage_mb=0. */
+     *  those: a client with world_ahead_mb=0. */
     int cache_locs;
     /** INI: cache_skeletal_mb= -- the matrices of skeletal (Animaya) sequences the
      *  scene keeps, most recently shown first (ToriDraw_SceneSkeletalTick). What is
@@ -1896,7 +1896,7 @@ struct RevConfigMemoryItem
     uint8_t has_heap_mb_min;
     uint8_t has_worker_heap_mb;
     uint8_t has_archive_resident_mb;
-    uint8_t has_world_stage_mb;
+    uint8_t has_world_ahead_mb;
     uint8_t has_chrome_widgets;
     uint8_t has_chrome_prims;
     uint8_t has_cache_models;

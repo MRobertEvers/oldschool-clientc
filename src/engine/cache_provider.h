@@ -963,6 +963,12 @@ CacheProvider_ModelsCleanup(struct CacheProvider* provider);
 void
 CacheProvider_TrimDerivedCaches(struct CacheProvider* provider);
 
+/** The models and map squares over what is kept go: for a client that has no memory for
+ *  them, once a window's region is made, which is all that reads its squares, and after
+ *  each of its zones. */
+void
+CacheProvider_TrimBuildInputs(struct CacheProvider* provider);
+
 /*
  * Keep every derived record resident until the matching CacheProvider_TrimRelease.
  *

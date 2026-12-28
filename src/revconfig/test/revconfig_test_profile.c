@@ -79,7 +79,7 @@ test_profile(void)
             "heap_mb_min=384\n"
             "worker_heap_mb=128\n"
             "archive_resident_mb=48\n"
-            "world_stage_mb=0\n"
+            "world_ahead_mb=0\n"
             "chrome_widgets=512\n"
             "chrome_prims=4096\n"
             "cache_models=384\n"
@@ -102,8 +102,8 @@ test_profile(void)
         TEST_ASSERT(profile.memory.worker_heap_mb == 128, "memory worker_heap_mb");
         TEST_ASSERT(profile.memory.archive_resident_mb == 48, "memory archive_resident_mb");
         TEST_ASSERT(
-            profile.memory.has_world_stage_mb && profile.memory.world_stage_mb == 0,
-            "memory world_stage_mb=0 is stated, not absent");
+            profile.memory.has_world_ahead_mb && profile.memory.world_ahead_mb == 0,
+            "memory world_ahead_mb=0 is stated, not absent");
         TEST_ASSERT(profile.memory.chrome_widgets == 512, "memory chrome_widgets");
         TEST_ASSERT(profile.memory.chrome_prims == 4096, "memory chrome_prims");
         TEST_ASSERT(profile.memory.cache_map_squares == 9, "memory cache_map_squares");

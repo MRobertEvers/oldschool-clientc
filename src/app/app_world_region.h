@@ -99,6 +99,13 @@ app_world_region_land(
     uint32_t from,
     uint32_t amount);
 
+/* LEAVE, the scene's half: `id` is in use, and the game's World has no scene after it.
+ * The region has it, to be freed with it. */
+void
+app_world_region_leave(
+    struct App* app,
+    WorldStreamId id);
+
 /* COMMIT, the scene's half: `before` was in use, or NONE. */
 void
 app_world_region_commit(

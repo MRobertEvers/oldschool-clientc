@@ -1008,8 +1008,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_WORKER_HEAP_MB";
     case RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB:
         return "RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB";
-    case RCFIELD_MEMORY_WORLD_STAGE_MB:
-        return "RCFIELD_MEMORY_WORLD_STAGE_MB";
+    case RCFIELD_MEMORY_WORLD_AHEAD_MB:
+        return "RCFIELD_MEMORY_WORLD_AHEAD_MB";
     case RCFIELD_MEMORY_CHROME_WIDGETS:
         return "RCFIELD_MEMORY_CHROME_WIDGETS";
     case RCFIELD_MEMORY_CHROME_PRIMS:
@@ -2239,7 +2239,7 @@ memory_parse_mb(
     return 1;
 }
 
-/* A count or size that may be 0 (world_stage_mb=0 is "never"): 0..max. */
+/* A count or size that may be 0 (world_ahead_mb=0 is "none"): 0..max. */
 static int
 memory_parse_count(
     char const* key,
@@ -2595,9 +2595,9 @@ revconfig_item_apply_memory_field(
             value,
             &memory->archive_resident_mb,
             &memory->has_archive_resident_mb);
-    else if( kind == RCFIELD_MEMORY_WORLD_STAGE_MB )
+    else if( kind == RCFIELD_MEMORY_WORLD_AHEAD_MB )
         (void)memory_parse_count(
-            "world_stage_mb", value, 65536, &memory->world_stage_mb, &memory->has_world_stage_mb);
+            "world_ahead_mb", value, 65536, &memory->world_ahead_mb, &memory->has_world_ahead_mb);
     else if( kind == RCFIELD_MEMORY_CHROME_WIDGETS )
         (void)memory_parse_count(
             "chrome_widgets", value, 1 << 20, &memory->chrome_widgets, &memory->has_chrome_widgets);

@@ -353,6 +353,8 @@ region_made(struct Task_WorldRegion* self)
         &region->reader, COOP_PARCEL_READ_AT(region->part, head->bytes, void), (size_t)head->size);
     assert(region->reader.side == region->at.side);
     app_world_stream_same(app, region, same);
+    if( app_world_alone(app) )
+        CacheProvider_TrimBuildInputs(app->provider);
     region->read_units = WorldRegionReader_Units(&region->reader);
     region->units = region->read_units + region_rests_units(region);
     WorldStream_RegionMade(app->world_stream.module, region->id, region->units, same);
@@ -557,6 +559,22 @@ app_world_region_commit(
         old->world = region->world;
     }
     region->world = NULL;
+}
+
+void
+app_world_region_leave(
+    struct App* app,
+    WorldStreamId id)
+{
+    struct AppWorldRegion* const region = app_world_region_named(app, id);
+    struct WorldBuilder* const live = WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT)->builder;
+    struct WorldBuilder* empty;
+
+    assert(!region->world);
+    region->world = World_New();
+    empty = WorldBuilder_New(region->world, app->provider, app->scene, &app->varps);
+    WorldBuilder_RegionLeave(live, empty);
+    WorldBuilder_Free(empty);
 }
 
 struct World const*

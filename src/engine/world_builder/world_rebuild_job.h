@@ -74,10 +74,6 @@ struct WorldRebuildJob
      *  the job's start. Owns only `var` (stage_varps_taken). */
     struct VarPManager stage_varps;
     int stage_varps_taken;
-    /** The revision has no memory for two of anything ([memory] world_stage_mb
-     *  = 0): its records are gathered, and the commit builds the whole world
-     *  where the old one was. */
-    int whole;
     /* The units its region was made in. */
     int build_units;
     /** How the last job ended (WORLD_REBUILD_JOB_ENDED_*): kept while idle,
