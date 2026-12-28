@@ -261,6 +261,20 @@ test_it_comes_back(void)
     CHECK(m.steps.change_step == 0, "at the first step: %d", m.steps.change_step);
 }
 
+/* A frame that drew nothing says nothing of what one that draws takes. */
+static void
+test_a_frame_that_did_not_draw(void)
+{
+    struct Machine m;
+
+    machine_start(&m, 100, WorkSliceRule_Default());
+    machine_frames(&m, 100);
+    CHECK(WorkSteps_LengthUs(&m.steps, &m.rule) == 33333, "slow, its frames are longer");
+    for( int f = 0; f < 1000; f++ )
+        WorkSteps_Frame(&m.steps, &m.rule, &(struct WorkStepsFrame){ .took_us = PERIOD, .own_us = 200 });
+    CHECK(WorkSteps_LengthUs(&m.steps, &m.rule) == 33333, "and as long after many that only polled");
+}
+
 /* On the edge between two steps: its own work takes just what the first step leaves it, a
  * little more or less from frame to frame, and in the second case as much as decides it for
  * longer than what is asked for (`slower`: each half of 150 frames). */
@@ -365,6 +379,7 @@ main(void)
 {
     test_what_a_machine_settles_on();
     test_it_comes_back();
+    test_a_frame_that_did_not_draw();
     test_a_machine_on_the_edge();
     test_another_list_and_no_bar();
     test_a_read_moves_no_step();
