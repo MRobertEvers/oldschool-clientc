@@ -1265,13 +1265,11 @@ app_world_stream_frame(struct App* app);
 bool
 app_world_stream_step(struct App* app);
 
-/* The window at that base is wanted from now on, of the pending job. */
+/* The world `ask` says is wanted from now on. Takes it. */
 void
 app_world_stream_want(
     struct App* app,
-    int base_tile_x,
-    int base_tile_z,
-    int size_tiles);
+    struct WorldAsk* ask);
 
 /* It is not wanted any more: the one in use goes on. */
 void

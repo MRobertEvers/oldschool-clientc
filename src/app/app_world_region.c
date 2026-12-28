@@ -107,92 +107,17 @@ app_world_region_cache(struct App const* app)
     return cache;
 }
 
-static void
-window_varps(
-    struct CoopParcel* parcel,
-    struct CoopWorldWindow const* head,
-    struct VarPManager const* varps)
-{
-    struct CoopWorldVarbit* const varbits =
-        COOP_PARCEL_AT(parcel, head->varbits, struct CoopWorldVarbit);
-
-    for( int i = 0; i < varps->varp_count; i++ )
-        COOP_PARCEL_AT(parcel, head->varps, int32_t)[i] = varps->var[i];
-    if( varps->varp_high_count > 0 )
-        CoopParcel_Write(
-            parcel,
-            head->varp_high,
-            varps->varp_high_ids,
-            (size_t)varps->varp_high_count * sizeof(int32_t));
-    for( int i = 0; i < varps->varbit_count; i++ )
-        varbits[i] = (struct CoopWorldVarbit){
-            varps->varbit_types[i].basevar,
-            varps->varbit_types[i].startbit,
-            varps->varbit_types[i].endbit,
-        };
-}
-
-/* The pending job's window as its sealed tasks are told it. */
-static struct CoopParcel*
-window_parcel(struct App* app)
-{
-    struct WorldRebuildJob const* const job = &app->world_job;
-    struct VarPManager const* const varps = &job->stage_varps;
-    int const level = app_cinema_level(app);
-    struct CoopWorldWindow head = { .kind = job->have_zones    ? WORLD_BUILD_INSTANCE
-                                            : job->zone_x >= 0 ? WORLD_BUILD_CENTERZONE
-                                                               : WORLD_BUILD_CHUNKLIST,
-                                    .lowmem = app->lowmem,
-                                    .lowmem_level = level < 0 ? 0
-                                                    : level >= WORLD_MAP_TERRAIN_LEVELS
-                                                        ? WORLD_MAP_TERRAIN_LEVELS - 1
-                                                        : level,
-                                    .loc_occluders_off = app->features.loc_occluders_off,
-                                    .ground_decor_blocks_inactive =
-                                        app->features.ground_decor_blocks_inactive,
-                                    .varp_count = varps->varp_count,
-                                    .varp_direct_count = varps->varp_direct_count,
-                                    .varp_high_count = varps->varp_high_count,
-                                    .varbit_count = varps->varbit_count };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
-    struct CoopParcel* parcel;
-
-    assert(job->chunk_count <= CACHE_LIBRARY_SQUARES_MAX);
-    head.need = (struct CacheLibraryNeed){ .cache = app_world_region_cache(app),
-                                           .what = CACHE_LIBRARY_WINDOW,
-                                           .zone_x = job->zone_x,
-                                           .zone_z = job->zone_z,
-                                           .scene_size = app->revconfig_profile.memory.working_map,
-                                           .square_count = job->chunk_count,
-                                           .instance = job->have_zones };
-    for( int i = 0; i < job->chunk_count * 2; i++ )
-        head.need.squares[i] = job->chunks[i];
-    _Static_assert(sizeof(head.need.templates) == sizeof(job->zones), "the grid travels whole");
-    if( job->have_zones )
-        memcpy(head.need.templates, job->zones, sizeof(job->zones));
-    _Static_assert(sizeof(head.readbit) == sizeof(varps->readbit), "the masks travel whole");
-    memcpy(head.readbit, varps->readbit, sizeof(head.readbit));
-    head.varps = CoopLayout_Add(&layout, (size_t)varps->varp_count * sizeof(int32_t));
-    head.varp_high = CoopLayout_Add(&layout, (size_t)varps->varp_high_count * sizeof(int32_t));
-    head.varbits =
-        CoopLayout_Add(&layout, (size_t)varps->varbit_count * sizeof(struct CoopWorldVarbit));
-    parcel = CoopParcel_New(&layout);
-    CoopParcel_Write(parcel, at, &head, sizeof(head));
-    window_varps(parcel, &head, varps);
-    return parcel;
-}
-
 uint64_t
 app_world_region_window(
     struct App* app,
     struct AppWorldRegion* region)
 {
-    assert(region->ask);
     if( region->window == 0 )
     {
+        struct CacheLibraryCache const cache = app_world_region_cache(app);
+
         region->window = COOP_KEY_SHELF | ++app->world_regions.windows;
-        CoopBridge_Shelve(app->coop, region->window, CoopParcel_Copy(region->ask));
+        CoopBridge_Shelve(app->coop, region->window, WorldAsk_Parcel(&region->ask, &cache));
     }
     return region->window;
 }
@@ -411,13 +336,12 @@ app_world_region_make(
     struct Task_WorldRegion* const self = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*self));
 
     assert(self);
-    assert(app->world_job.stage_varps_taken);
     self->task.vtable = &k_region_vtable;
     strcpy(self->task.name, "WorldRegion");
     self->app = app;
     self->id = id;
     PT_INIT(&self->pt);
-    region->ask = window_parcel(app);
+    WorldAsk_Move(&region->ask, &app->world_stream.ask);
     region->task = &self->task;
     ToriRS_TaskQueue_Add(app->background_runner.queue, region->task);
 }
@@ -446,8 +370,8 @@ region_open(
 
     region->world = World_New();
     region->builder =
-        WorldBuilder_New(region->world, app->provider, app->scene, &app->world_job.stage_varps);
-    App_WorldBuildPrepare(app, region->builder);
+        WorldBuilder_New(region->world, app->provider, app->scene, &region->ask.varps);
+    WorldAsk_Rules(&region->ask, region->builder);
     for( int i = 0; i < side * side; i++ )
     {
         region->carried[i] = app_world_stream_carried(
@@ -689,8 +613,7 @@ region_free_rest(
     World_Free(region->world);
     CoopParcel_Free(region->part);
     region_unshelve(app, region);
-    CoopParcel_Free(region->ask);
-    region->ask = NULL;
+    WorldAsk_Clear(&region->ask);
     ToriMem_Free(ToriMem_Scene(), region->carried);
     ToriMem_Free(ToriMem_Scene(), region->made);
     ToriMem_Free(ToriMem_Scene(), region->begun);

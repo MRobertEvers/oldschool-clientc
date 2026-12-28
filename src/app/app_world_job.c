@@ -704,11 +704,20 @@ app_world_job_end(
 static void
 app_world_job_want(struct App* app)
 {
-    app_world_stream_want(
-        app,
-        RS_RebuildRegion_SceneBaseX(&app->rebuild_region),
-        RS_RebuildRegion_SceneBaseZ(&app->rebuild_region),
-        app_world_job_scene_size(app));
+    struct WorldRebuildJob const* const job = &app->world_job;
+    struct WorldAsk ask = { .view = WORLDVIEW_ROOT };
+
+    WorldAsk_Centre(
+        &ask,
+        job->zone_x,
+        job->zone_z,
+        app_world_job_scene_size(app),
+        job->chunks,
+        job->chunk_count,
+        job->have_zones ? job->zones : NULL);
+    App_WorldAskRules(app, &ask);
+    WorldAsk_TakeVarps(&ask, &job->stage_varps);
+    app_world_stream_want(app, &ask);
 }
 
 /* What has to be there before the window is wanted. */
@@ -2014,17 +2023,17 @@ app_rebuild_frames_note(
 /* ---- the low-memory mode's build (App::lowmem) ------------------------- */
 
 void
-App_WorldBuildPrepare(
+App_WorldAskRules(
     struct App* app,
-    struct WorldBuilder* builder)
+    struct WorldAsk* ask)
 {
     int level;
 
     assert(app);
-    assert(builder);
-    builder->lowmem = app->lowmem;
-    builder->loc_occluders_off = app->features.loc_occluders_off;
-    builder->ground_decor_blocks_inactive = app->features.ground_decor_blocks_inactive;
+    assert(ask);
+    ask->lowmem = app->lowmem;
+    ask->loc_occluders_off = app->features.loc_occluders_off;
+    ask->ground_decor_blocks_inactive = app->features.ground_decor_blocks_inactive;
     /* ClientBuild.minusedlevel = minusedlevel, at the build: the player's
      * level, the root's while aboard (app_cinema_level). */
     level = app_cinema_level(app);
@@ -2032,7 +2041,18 @@ App_WorldBuildPrepare(
         level = 0;
     else if( level >= WORLD_MAP_TERRAIN_LEVELS )
         level = WORLD_MAP_TERRAIN_LEVELS - 1;
-    builder->lowmem_level = level;
+    ask->lowmem_level = level;
+}
+
+void
+App_WorldBuildPrepare(
+    struct App* app,
+    struct WorldBuilder* builder)
+{
+    struct WorldAsk rules = { 0 };
+
+    App_WorldAskRules(app, &rules);
+    WorldAsk_Rules(&rules, builder);
 }
 
 void

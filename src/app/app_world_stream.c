@@ -112,6 +112,7 @@ stream_close(struct App* app)
     ToriMem_Free(ToriMem_Scene(), s->zones);
     ToriMem_Free(ToriMem_Scene(), s->busy);
     ToriMem_Free(ToriMem_Scene(), s->found);
+    WorldAsk_Clear(&s->ask);
     s->module = NULL;
     s->zones = NULL;
     s->busy = NULL;
@@ -335,7 +336,7 @@ stream_make(
     zone->place = app_world_region_place(region, command->zone_x, command->zone_z);
     assert(zone->place >= 0);
     app_world_region_read_by(app, zone->region, zone->place);
-    if( !region->ask )
+    if( region->ask.kind == WORLD_BUILD_NONE )
     {
         zone->zone = ToriDraw_SceneZoneAt(app->scene, command->zone_x, command->zone_z);
         zone->landed = true;
@@ -658,7 +659,7 @@ stream_commit(
     s->t_region_us = TaskRunner_Now(&app->background_runner);
     s->t_near_us = 0;
     s->frames = 0;
-    if( region->ask )
+    if( region->ask.kind != WORLD_BUILD_NONE )
     {
         s->t_begin_us = app->world_job.t_begin_us;
         app_world_job_commit(app, id, before);
@@ -884,7 +885,7 @@ stream_whole(struct App* app)
     if( s->whole == s->region || !WorldStream_Whole(s->module) )
         return;
     s->whole = s->region;
-    if( !app_world_region_named(app, s->region)->ask )
+    if( app_world_region_named(app, s->region)->ask.kind == WORLD_BUILD_NONE )
         return;
     app_world_region_made_whole(app, s->region);
     stats = WorldStream_Stats(s->module);
@@ -1048,17 +1049,19 @@ stream_start(struct App* app)
 void
 app_world_stream_want(
     struct App* app,
-    int base_tile_x,
-    int base_tile_z,
-    int size_tiles)
+    struct WorldAsk* ask)
 {
-    struct WorldStreamWindow const window = stream_window(base_tile_x, base_tile_z, size_tiles);
+    struct WorldStreamWindow const window = WorldAsk_Window(ask);
 
     assert(app);
+    assert(ask->view == WORLDVIEW_ROOT);
     if( !app->world_stream.module )
         stream_open(app, window.side > APP_WORLD_SIDE ? window.side : APP_WORLD_SIDE);
     assert(window.side <= app->world_stream.side_max);
     app->world_stream.built_in_place = false;
+    /* One no region was made for: another is wanted in its place. */
+    WorldAsk_Clear(&app->world_stream.ask);
+    WorldAsk_Move(&app->world_stream.ask, ask);
     stream_want(app, window);
     stream_start(app);
 }

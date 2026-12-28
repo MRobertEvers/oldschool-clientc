@@ -2346,7 +2346,10 @@ world_builder_build_unit(struct WorldBuilder* builder)
     {
     case WORLD_BUILD_STAGE_RESET:
         if( b->kind == WORLD_BUILD_CHUNKLIST )
+        {
             world_builder_teardown_chunklist(builder, b->chunks_xz, b->chunk_count);
+            b->scene_size = builder->world->_scene_size;
+        }
         else
             world_builder_teardown_centerzone(
                 builder, b->zone_center_x, b->zone_center_z, b->scene_size);

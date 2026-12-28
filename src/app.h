@@ -125,6 +125,7 @@
 #include "engine/world_builder/rebuild_frame_stats.h"
 #include "coop/bridge/coop_bridge.h"
 #include "engine/world_builder/world_rebuild_job.h"
+#include "engine/world_builder/world_ask.h"
 #include "worldstream/worldstream.h"
 #include "engine/world_builder/task_world_load.h"
 #include "engine/world_builder/world_load_state.h"
@@ -1800,6 +1801,8 @@ struct App
         /* The region in use, and the one wanted last. */
         WorldStreamId region;
         WorldStreamId wanted;
+        /* What that one is, until its region is begun and has it. */
+        struct WorldAsk ask;
         /* A command the renderer could not do yet. */
         struct WorldStreamCommand retry;
         bool retries;
@@ -3291,6 +3294,13 @@ int
 App_WorldStreaming(struct App const* app);
 
 struct WorldBuilder;
+
+/** The rules a world of the root scene is built by now: the low-memory ones, the
+ *  features', and the player's level. */
+void
+App_WorldAskRules(
+    struct App* app,
+    struct WorldAsk* ask);
 
 /**
  * Before a root-scene build: hand `builder` the low-memory rules (App::lowmem)

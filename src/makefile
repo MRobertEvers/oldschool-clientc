@@ -1763,7 +1763,7 @@ WB_OBJS = $(OBJ_DIR)/world_builder.o $(OBJ_DIR)/world_paint.o $(OBJ_DIR)/world_a
 	$(OBJ_DIR)/contour_ground.o $(OBJ_DIR)/decor_buildmap.o $(OBJ_DIR)/occluder_buildmap.o \
 	$(OBJ_DIR)/world_decode_tile.o \
 	$(OBJ_DIR)/heightmap.o $(OBJ_DIR)/collision_map.o $(OBJ_DIR)/action_plan.o $(OBJ_DIR)/map_minimap.o \
-	$(OBJ_DIR)/world_rebuild_job.o $(OBJ_DIR)/rebuild_frame_stats.o \
+	$(OBJ_DIR)/world_ask.o $(OBJ_DIR)/world_rebuild_job.o $(OBJ_DIR)/rebuild_frame_stats.o \
 	$(OBJ_DIR)/world_load_state.o \
 	$(OBJ_DIR)/toridraw_model_from_torirs.o
 
@@ -2750,6 +2750,8 @@ $(OBJ_DIR)/action_plan.o: world/map/action_plan.c world/map/action_plan.h world/
 	$(CC) $(CFLAGS) -c world/map/action_plan.c -o $@
 $(OBJ_DIR)/world_load_state.o: $(WB_DIR)/world_load_state.c $(WB_DIR)/world_load_state.h | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_load_state.c -o $@
+$(OBJ_DIR)/world_ask.o: $(WB_DIR)/world_ask.c $(WB_DIR)/world_ask.h | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $(WB_DIR)/world_ask.c -o $@
 $(OBJ_DIR)/world_rebuild_job.o: $(WB_DIR)/world_rebuild_job.c $(WB_DIR)/world_rebuild_job.h | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_rebuild_job.c -o $@
 $(OBJ_DIR)/rebuild_frame_stats.o: $(WB_DIR)/rebuild_frame_stats.c $(WB_DIR)/rebuild_frame_stats.h | $(OBJ_DIR)

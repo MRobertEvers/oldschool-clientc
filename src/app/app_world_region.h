@@ -7,6 +7,7 @@
  */
 
 #include "coop/coop_parcel.h"
+#include "engine/world_builder/world_ask.h"
 #include "engine/world_builder/world_wire_parts.h"
 #include "toridraw_scene_zones.h"
 #include "world/world_wire.h"
@@ -23,9 +24,9 @@ struct AppWorldRegion
 {
     WorldStreamId id;
     struct WorldStreamWindow at;
-    /* What was asked for; NULL: built in place, and nothing of it is made
+    /* What was asked for; of kind NONE: built in place, and nothing of it is made
      * elsewhere. */
-    struct CoopParcel* ask;
+    struct WorldAsk ask;
     /* `ask` on the coop shelf, for whoever makes the region and its zones; 0: not
      * there, and what made it is let go (app_world_region_made_whole). */
     uint64_t window;
@@ -77,7 +78,7 @@ app_world_region_made_whole(
     struct App* app,
     WorldStreamId id);
 
-/* MAKE_REGION: of the pending job's window. */
+/* MAKE_REGION: of what the stream was asked for last. */
 void
 app_world_region_make(
     struct App* app,
