@@ -15,6 +15,7 @@
 
 #include "asyncio.h"
 #include "platform/platform_x_io.h"
+#include "rscache_revs.h"
 
 #include <assert.h>
 #include <dirent.h>
@@ -24,6 +25,19 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+/* The executor asks the profile whether the cache's map locs are encrypted, so
+ * an identity rscache has no table for (four zeros) stops it. Any real revision
+ * does here: neither the derived records nor their location depend on it. */
+static void
+init_cache_id(
+    struct PlatformX_IO* px,
+    char const* dir)
+{
+    struct RSCache_Rev const* rev = &RSCACHE_REV_OSRS243;
+
+    PlatformX_IO_InitCacheId(px, rev->epoch, rev->game, rev->revision, rev->quirks, dir);
+}
 
 static int g_fail;
 static int g_ok;
@@ -200,12 +214,12 @@ main(int argc, char** argv)
     /* ---- location -------------------------------------------------------- */
     CHECK(PlatformX_IO_DerivedDir(px) == NULL, "no location before InitCacheId");
     snprintf(cache_dir, sizeof(cache_dir), "%s/cache.test", g_root);
-    PlatformX_IO_InitCacheId(px, 0, 0, 0, 0, cache_dir);
+    init_cache_id(px, cache_dir);
     snprintf(expect, sizeof(expect), "%s/cache.test.derived", g_root);
     CHECK(PlatformX_IO_DerivedDir(px) && strcmp(PlatformX_IO_DerivedDir(px), expect) == 0,
         "the sibling: %s", PlatformX_IO_DerivedDir(px) ? PlatformX_IO_DerivedDir(px) : "(null)");
     snprintf(path, sizeof(path), "%s/cache.test//", g_root);
-    PlatformX_IO_InitCacheId(px, 0, 0, 0, 0, path);
+    init_cache_id(px, path);
     CHECK(PlatformX_IO_DerivedDir(px) && strcmp(PlatformX_IO_DerivedDir(px), expect) == 0,
         "trailing separators stripped: %s", PlatformX_IO_DerivedDir(px));
 
@@ -247,7 +261,7 @@ main(int argc, char** argv)
 
     /* A cache directory nested under directories that do not exist yet. */
     snprintf(cache_dir, sizeof(cache_dir), "%s/deep/a/b/cache.deep", g_root);
-    PlatformX_IO_InitCacheId(px, 0, 0, 0, 0, cache_dir);
+    init_cache_id(px, cache_dir);
     CHECK(rig_write(&rig, px, "x.pack", payload, 10) == 0, "missing directories created on demand");
     snprintf(path, sizeof(path), "%s/deep/a/b/cache.deep.derived/x.pack", g_root);
     CHECK(file_size(path) == 10, "at %s", path);
@@ -256,7 +270,7 @@ main(int argc, char** argv)
     snprintf(path, sizeof(path), "%s/moved", g_root);
     setenv("TORIRS_DERIVED_DIR", path, 1);
     snprintf(cache_dir, sizeof(cache_dir), "%s/cache.test/", g_root);
-    PlatformX_IO_InitCacheId(px, 0, 0, 0, 0, cache_dir);
+    init_cache_id(px, cache_dir);
     snprintf(expect, sizeof(expect), "%s/moved/cache.test", g_root);
     CHECK(PlatformX_IO_DerivedDir(px) && strcmp(PlatformX_IO_DerivedDir(px), expect) == 0,
         "moved: %s", PlatformX_IO_DerivedDir(px));
@@ -287,13 +301,13 @@ main(int argc, char** argv)
     }
 
     /* ---- no location: "" and "." --------------------------------------------- */
-    PlatformX_IO_InitCacheId(px, 0, 0, 0, 0, "");
+    init_cache_id(px, "");
     CHECK(PlatformX_IO_DerivedDir(px) == NULL, "an empty dir has no location");
     CHECK(rig_read(&rig, px, "x.pack", &got, &got_size) == -1, "no location: absent");
     CHECK(rig_write(&rig, px, "x.pack", payload, 4) == -1, "no location: write fails");
-    PlatformX_IO_InitCacheId(px, 0, 0, 0, 0, ".");
+    init_cache_id(px, ".");
     CHECK(PlatformX_IO_DerivedDir(px) == NULL, "'.' has no location");
-    PlatformX_IO_InitCacheId(px, 0, 0, 0, 0, NULL);
+    init_cache_id(px, NULL);
     CHECK(PlatformX_IO_DerivedDir(px) == NULL, "NULL has no location");
 
     /* ---- a read-only location: the write fails, nothing crashes ------------- */
@@ -301,7 +315,7 @@ main(int argc, char** argv)
     mkdir(path, 0755);
     snprintf(cache_dir, sizeof(cache_dir), "%s/ro/cache.ro", g_root);
     chmod(path, 0555);
-    PlatformX_IO_InitCacheId(px, 0, 0, 0, 0, cache_dir);
+    init_cache_id(px, cache_dir);
     if( access(path, W_OK) == 0 )
         printf("note: running with write access to a 0555 directory (root?); read-only case skipped\n");
     else

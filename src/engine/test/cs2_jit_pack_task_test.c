@@ -37,6 +37,7 @@
 #include "engine/task_cs2_jit_pack.h"
 #include "engine/test/cs2_jit_test_scripts.h"
 #include "platform/platform_x_io.h"
+#include "rscache_revs.h"
 #include "task_runner.h"
 
 #include <assert.h>
@@ -44,6 +45,19 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+
+/* The executor asks the profile whether the cache's map locs are encrypted, so
+ * an identity rscache has no table for (four zeros) stops it. Any real revision
+ * does here: neither the derived records nor their location depend on it. */
+static void
+init_cache_id(
+    struct PlatformX_IO* px,
+    char const* dir)
+{
+    struct RSCache_Rev const* rev = &RSCACHE_REV_OSRS243;
+
+    PlatformX_IO_InitCacheId(px, rev->epoch, rev->game, rev->revision, rev->quirks, dir);
+}
 
 static char g_root[1024];
 static char g_cache_dir[1100];
@@ -123,7 +137,7 @@ session(
 
     memset(&s, 0, sizeof(s));
     s.px = PlatformX_IO_New();
-    PlatformX_IO_InitCacheId(s.px, 0, 0, 0, 0, g_cache_dir);
+    init_cache_id(s.px, g_cache_dir);
     runner_init(&s.frame, s.px, 1);
     runner_init(&s.background, s.px, 0);
     s.cache = CS2JitCache_New(NULL);
