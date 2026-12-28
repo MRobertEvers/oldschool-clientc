@@ -16,6 +16,7 @@
  *     them (brackets, commas, `:`), the group's name hash, the `scripts`
  *     group, and the refusals.
  */
+#include "mem/torirs_mem.h"
 #include "torirspack_policy.h"
 #include "torirspack_server.h"
 
@@ -252,7 +253,7 @@ test_record_ids_tag(void)
     CHECK(client_size == sizeof(client) && section_size == sizeof(section));
     /* the trailer is what splits it, not the first 0 byte (client[2] is 0x20,
      * but a payload of 0 would read as the end to a scanner) */
-    free(record);
+    ToriMem_Free(ToriMem_ServerContent(), record);
     {
         static const uint8_t zero_payload[] = { 2, 0, 0, 0 }; /* opcode 2, u16 0, end */
 
@@ -272,20 +273,20 @@ test_record_ids_tag(void)
         record[size - 1] = 8; /* ...its fourth, 77: not a client section's end */
         CHECK(!TorirsPack_RecordSplit(record, size, &client_size, &section_size));
         CHECK(!TorirsPack_RecordSplit(record, 3, &client_size, &section_size));
-        free(record);
+        ToriMem_Free(ToriMem_ServerContent(), record);
     }
     record = TorirsPack_RecordJoin(client, sizeof(client), NULL, 0, &size);
     CHECK(size == sizeof(client) + 4 && memcmp(record, client, sizeof(client)) == 0);
     CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
     CHECK(client_size == sizeof(client) && section_size == 0);
-    free(record);
+    ToriMem_Free(ToriMem_ServerContent(), record);
     /* no client-format body: no client section, client_length 0 */
     record = TorirsPack_RecordJoin(NULL, 0, section, sizeof(section), &size);
     CHECK(size == sizeof(section) + 4 && memcmp(record, section, sizeof(section)) == 0);
     CHECK(memcmp(record + sizeof(section), "\0\0\0\0", 4) == 0);
     CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
     CHECK(client_size == 0 && section_size == sizeof(section));
-    free(record);
+    ToriMem_Free(ToriMem_ServerContent(), record);
     /* ...which is not the body `0`, a record whose client fields are defaults */
     {
         static const uint8_t empty_body[] = { 0 };
@@ -294,14 +295,14 @@ test_record_ids_tag(void)
         CHECK(size == 5 && memcmp(record, "\0\0\0\0\1", 5) == 0);
         CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
         CHECK(client_size == 1 && section_size == 0);
-        free(record);
+        ToriMem_Free(ToriMem_ServerContent(), record);
     }
     /* the smallest record: the trailer alone */
     record = TorirsPack_RecordJoin(NULL, 0, NULL, 0, &size);
     CHECK(size == 4 && memcmp(record, "\0\0\0\0", 4) == 0);
     CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
     CHECK(client_size == 0 && section_size == 0);
-    free(record);
+    ToriMem_Free(ToriMem_ServerContent(), record);
 
     CHECK(TorirsPack_IdsEncode(ids, 4, list, sizeof(list)) == 20);
     CHECK(list[3] == 4 && list[4 + 12] == 0x7F);
@@ -455,7 +456,7 @@ test_build(void)
     CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
     /* A band made with another register is refused. */
     {
-        struct RSCache_Register* other = malloc(sizeof(*other));
+        struct RSCache_Register* other = ToriMem_Alloc(ToriMem_ServerContent(), sizeof(*other));
 
         RSCache_RegisterParse(other, "npc", k_register, sizeof(k_register) - 1);
         CHECK(TorirsPack_RegisterSame(other, &g_reg));
@@ -464,7 +465,7 @@ test_build(void)
         other->entries[0].opcode = 71;
         CHECK(!TorirsPack_RegisterSame(other, &g_reg));
         CHECK(!TorirsPack_ServerAddBand(server, "npc", 0, "hans", other, &r));
-        free(other);
+        ToriMem_Free(ToriMem_ServerContent(), other);
     }
     CHECK(TorirsPack_ServerAddBand(server, "npc", 0, "hans", &g_reg, &r));
     /* A server-only record: a band, no body. */
@@ -533,7 +534,7 @@ test_build(void)
         CHECK(files.count == 1 && files.ids[0] == 9);
         if( files.count == 1 )
         {
-            struct RSCache_Register* back_reg = malloc(sizeof(*back_reg));
+            struct RSCache_Register* back_reg = ToriMem_Alloc(ToriMem_ServerContent(), sizeof(*back_reg));
             struct RSCache_BandRecord again;
             uint32_t client_size = 0;
             uint32_t section_size = 0;
@@ -553,7 +554,7 @@ test_build(void)
             CHECK(TorirsPack_BandRecordDiff(back_reg, &r, &again) == -1);
             RSCache_BandRecordFree(&again);
             TorirsPack_GroupFilesFree(&records);
-            free(back_reg);
+            ToriMem_Free(ToriMem_ServerContent(), back_reg);
         }
         TorirsPack_GroupFilesFree(&files);
         CHECK(TorirsPack_FindNamedGroup(disk, "stat", &index, &group));

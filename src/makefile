@@ -9663,7 +9663,7 @@ test-torirsserver-mapinstance: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/
 # the DAP JSON reader and writer (docs/SCRIPT_DEBUGGER.md). No world, no cache.
 .PHONY: test-torirsserver-debug
 test-torirsserver-debug: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/debug_test torirsserver/test/debug_test.c \
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/debug_test $(TORIMEM_SRCS) torirsserver/test/debug_test.c \
 		torirsserver/torirs_server_debug_halt.c torirsserver/torirs_server_debug_json.c \
 		torirsserver/torirs_server_zone_index.c
 	./$(OBJ_DIR)/debug_test
@@ -10347,7 +10347,7 @@ test-torirsserver-host-reattach: $(TORIRSSERVER_BIN) $(OBJ_DIR) $(NET_CORE_OBJS)
 # sets the password, a wrong one is refused with response 3 and does not take
 # over the session playing, development mode lets anything in.
 test-torirsserver-login-password: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o $(SERVERS_SQLITE_OBJ)
-	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_LoginPasswordTest \
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_LoginPasswordTest $(TORIMEM_SRCS) \
 		torirsserver/test/login_password_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
 		net/net_out.c hiscoresserver/hiscores_db.c hiscoresserver/hiscores_proto.c \
 		hiscoresserver/hiscores_server.c websiteserver/website_users_db.c \
@@ -11249,7 +11249,7 @@ test-sailing-server: torirsserver
 TORIRSPACK_TOOLS = $(abspath $(OBJ_DIR))/torirspack_tools
 TORIRSPACK_INCLUDES = -I$(SRC_DIR)/torirspack -I$(RSCACHE_DIR)/include -I$(RSCACHE_DIR)/src \
 	-I$(RSCACHE_DIR) -I$(RSCACHE_DIR)/tools/common -I$(RSCACHE_DIR)/tools/cachepack \
-	-I$(RSCACHE_DIR)/tools/port_lostcity
+	-I$(RSCACHE_DIR)/tools/port_lostcity -I$(SRC_DIR) -I$(REPO_ROOT)
 TORIRSPACK_CFLAGS = -std=c11 -g -O2 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE
 
 .PHONY: torirspack torirspack-lib test-torirspack torirspack-lib-force
@@ -11385,7 +11385,7 @@ torirsserver-servcache:
 .PHONY: test-client-ids
 test-client-ids: torirspack-lib
 	@mkdir -p $(OBJ_DIR)
-	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_clientids_test \
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_clientids_test $(TORIMEM_SRCS) \
 		torirspack/test/torirspack_clientids_test.c torirspack/torirspack_clientids.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_clientids_test
@@ -11584,7 +11584,7 @@ test-pack-lock: | $(OBJ_DIR)
 .PHONY: test-pack-inputs
 test-pack-inputs: torirspack-lib
 	@mkdir -p $(OBJ_DIR)/tmp
-	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/pack_inputs_test \
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/pack_inputs_test $(TORIMEM_SRCS) \
 		torirsserver/test/pack_inputs_test.c torirsserver/torirs_pack_inputs.c \
 		torirsserver/torirs_spawn_text.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	TMPDIR=$(abspath $(OBJ_DIR)/tmp) ./$(OBJ_DIR)/pack_inputs_test
@@ -11602,7 +11602,7 @@ test-pack-inputs: torirspack-lib
 .PHONY: test-torirspack-mapspawns
 test-torirspack-mapspawns: torirspack-lib
 	@mkdir -p $(OBJ_DIR)
-	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_mapspawns_test \
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_mapspawns_test $(TORIMEM_SRCS) \
 		torirspack/test/torirspack_mapspawns_test.c torirspack/torirspack_server.c \
 		torirspack/torirspack_format.c torirspack/torirspack_policy.c $(TORIRSPACK_SPAWNS_SRCS) \
 		torirsserver/torirs_pack_inputs.c \
@@ -11612,7 +11612,7 @@ test-torirspack-mapspawns: torirspack-lib
 # The policy and the carried lines on small revconfigs it writes; no cache.
 test-torirspack: torirspack-lib
 	@mkdir -p $(OBJ_DIR)
-	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_policy_test \
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_policy_test $(TORIMEM_SRCS) \
 		torirspack/test/torirspack_policy_test.c torirspack/torirspack_policy.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_policy_test
@@ -11623,7 +11623,7 @@ test-torirspack: torirspack-lib
 .PHONY: test-wide-ids-stamp
 test-wide-ids-stamp: torirspack-lib
 	@mkdir -p $(OBJ_DIR)
-	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -I$(SRC_DIR) -o $(OBJ_DIR)/wide_ids_stamp_test \
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -I$(SRC_DIR) -o $(OBJ_DIR)/wide_ids_stamp_test $(TORIMEM_SRCS) \
 		cache/test/cache_wide_ids_test.c torirspack/torirspack_server.c \
 		torirspack/torirspack_format.c torirspack/torirspack_policy.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
@@ -11646,7 +11646,7 @@ cache-wide-compare: torirspack-lib
 .PHONY: test-torirspack-server
 test-torirspack-server: torirspack-lib
 	@mkdir -p $(OBJ_DIR)
-	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_server_test \
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_server_test $(TORIMEM_SRCS) \
 		torirspack/test/torirspack_server_test.c torirspack/torirspack_server.c \
 		torirspack/torirspack_format.c torirspack/torirspack_policy.c \
 		torirsserver/torirs_pack_inputs.c torirsserver/torirs_spawn_text.c \

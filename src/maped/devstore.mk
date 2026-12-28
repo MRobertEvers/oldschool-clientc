@@ -19,7 +19,7 @@ test-devstore-codec:
 	mkdir -p $(OBJ_DIR)
 	rm -rf $(OBJ_DIR)/tmp/devstore_codec
 	mkdir -p $(OBJ_DIR)/tmp
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/devstore_codec_test $(DEVSTORE_CODEC_SRCS) \
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/devstore_codec_test $(TORIMEM_SRCS) $(DEVSTORE_CODEC_SRCS) \
 		devstore/test/devstore_codec_test.c
 	./$(OBJ_DIR)/devstore_codec_test $(OBJ_DIR)/tmp/devstore_codec
 

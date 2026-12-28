@@ -626,8 +626,8 @@ links_round(
     check(strcmp(got, want) == 0, label);
     reread = next.reread;
     check(ToriRSMapEd_LinksStateSave(&next, root, path, why, sizeof(why)) == 1, "links: saved again");
-    free(got);
-    free(want);
+    ToriMem_Free(ToriMem_Editor(), got);
+    ToriMem_Free(ToriMem_Editor(), want);
     ToriRSMapEd_LinksStateFree(&loaded);
     ToriRSMapEd_LinksStateFree(&next);
     return reread;
@@ -702,8 +702,8 @@ test_links(const char* scratch)
         want = links_fresh_dump(root);
         got = ToriRSMapEd_LinksStateDump(&held);
         check(strcmp(want, got) == 0, "links update: equal to a fresh build");
-        free(want);
-        free(got);
+        ToriMem_Free(ToriMem_Editor(), want);
+        ToriMem_Free(ToriMem_Editor(), got);
         check(ToriRSMapEd_LinksStateUpdateFiles(root, &held, edited, 1) == 0, "links update: again, nothing changed");
         put(root, "scripts/area_a/t/d.rs2", "[opnpc5,guide]\n", 20);
         check(ToriRSMapEd_LinksStateUpdateFiles(root, &held, added, 1) == 0,

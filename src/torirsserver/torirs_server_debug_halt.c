@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "torirs_server_debug_halt.h"
 
 #include "torirs_server_zone.h"
@@ -33,7 +34,7 @@ ToriRSServer_DebugHaltFree(struct ToriRSServerDebugHalt* halt)
 {
     if( !halt )
         return;
-    free(halt->zones);
+    ToriMem_Free(ToriMem_ServerNet(), halt->zones);
     memset(halt, 0, sizeof(*halt));
 }
 
@@ -121,7 +122,8 @@ rehash(
     int32_t old_capacity = halt->capacity;
     int32_t i;
 
-    halt->zones = (struct ToriRSServerDebugHaltZone*)calloc((size_t)capacity, sizeof(*halt->zones));
+    halt->zones = (struct ToriRSServerDebugHaltZone*)ToriMem_Calloc(
+        ToriMem_ServerNet(), (size_t)capacity, sizeof(*halt->zones));
     assert(halt->zones);
     halt->capacity = capacity;
     halt->used = 0;
@@ -134,7 +136,7 @@ rehash(
         slot = claim_slot(halt, old[i].key);
         halt->zones[slot] = old[i];
     }
-    free(old);
+    ToriMem_Free(ToriMem_ServerNet(), old);
 }
 
 int

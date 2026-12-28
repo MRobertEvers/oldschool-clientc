@@ -5,6 +5,7 @@
  * (torirs_server_servpack.c) links the rest into tools and tests that carry no
  * VM.
  */
+#include "mem/torirs_mem.h"
 #include "torirs_server_servcache.h"
 
 #include "serverscript/ssvm_provider.h"
@@ -194,7 +195,7 @@ ToriRSServer_ServCacheScriptsLoadFrom(
         size_t size = 0;
         if( DevStore_ScriptsManifestText(cache->dir, &text, &size) )
             SSVM_ProviderLoadManifest(provider, text, size);
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
         return ok;
     }
     at = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_SCRIPTS);
@@ -247,13 +248,13 @@ ToriRSServer_ServCacheScriptsLoadDelta(
 
         for( int i = 0; i < running->unit_count; i++ )
             size += strlen(running->units[i].path) + 48;
-        text = malloc(size);
+        text = ToriMem_Alloc(ToriMem_ServerContent(), size);
         assert(text);
         for( int i = 0; i < running->unit_count; i++ )
             at += (size_t)snprintf(text + at, size - at, "unit 0 %016llx %s\n",
                                    (unsigned long long)running->units[i].hash, running->units[i].path);
         SSVM_ProviderLoadManifest(provider, text, at);
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
     }
     if( ok && cache->generation )
         for( int i = 0; i < count; i++ )
@@ -272,7 +273,7 @@ ToriRSServer_ServCacheScriptsLoadDelta(
                     if( strcmp(provider->units[u].path, unit.units[0].path) == 0 )
                         provider->units[u].hash = unit.units[0].hash;
             SSVM_ProviderFree(&unit);
-            free(rows);
+            ToriMem_Free(ToriMem_ServerContent(), rows);
         }
     return ok;
 }

@@ -10,6 +10,8 @@
  * (DevStore_WriterTakePair), with the delta; state/out becomes state/prev.
  * Nothing is published until the generation is whole.
  */
+#include "mem/torirs_mem.h"
+#include "rscache_alloc.h"
 #include "torirspack_gen.h"
 #include "torirspack_devstore.h"
 #include "torirspack_submit.h"
@@ -94,9 +96,10 @@ gen_pending_add(const char* path)
         if( strcmp(g_journal.pending[i], path) == 0 )
             return;
     }
-    g_journal.pending = realloc(g_journal.pending, (size_t)(g_journal.pending_count + 1) * sizeof(char*));
+    g_journal.pending = ToriMem_Realloc(
+        ToriMem_ServerContent(), g_journal.pending, (size_t)(g_journal.pending_count + 1) * sizeof(char*));
     assert(g_journal.pending);
-    g_journal.pending[g_journal.pending_count] = strdup(path);
+    g_journal.pending[g_journal.pending_count] = ToriMem_Strdup(ToriMem_ServerContent(), path);
     assert(g_journal.pending[g_journal.pending_count]);
     g_journal.pending_count++;
 }
@@ -105,8 +108,8 @@ static void
 gen_pending_clear(void)
 {
     for( int i = 0; i < g_journal.pending_count; i++ )
-        free(g_journal.pending[i]);
-    free(g_journal.pending);
+        ToriMem_Free(ToriMem_ServerContent(), g_journal.pending[i]);
+    ToriMem_Free(ToriMem_ServerContent(), g_journal.pending);
     g_journal.pending = NULL;
     g_journal.pending_count = 0;
 }
@@ -301,9 +304,9 @@ gen_row(
     char line[1400];
 
     snprintf(line, sizeof(line), fmt, text);
-    a->rows = realloc(a->rows, (size_t)(a->row_count + 1) * sizeof(*a->rows));
+    a->rows = ToriMem_Realloc(ToriMem_ServerContent(), a->rows, (size_t)(a->row_count + 1) * sizeof(*a->rows));
     assert(a->rows);
-    a->rows[a->row_count] = strdup(line);
+    a->rows[a->row_count] = ToriMem_Strdup(ToriMem_ServerContent(), line);
     assert(a->rows[a->row_count]);
     a->row_count++;
 }
@@ -556,7 +559,7 @@ gen_build(
 
     /* The list the build trusts: the scripts scope keeps the rs2 files and
      * hands the rest back, unbuilt. */
-    trusted = calloc((size_t)req->changed_count + 1, sizeof(char*));
+    trusted = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)req->changed_count + 1, sizeof(char*));
     assert(trusted);
     for( int i = 0; i < req->changed_count; i++ )
     {
@@ -590,7 +593,7 @@ gen_build(
                 continue;
             }
         }
-        trusted[trusted_count] = strdup(path);
+        trusted[trusted_count] = ToriMem_Strdup(ToriMem_ServerContent(), path);
         assert(trusted[trusted_count]);
         trusted_count++;
     }
@@ -605,8 +608,8 @@ gen_build(
         snprintf(a->message, sizeof(a->message),
                  "the listed files hold the bytes generation %u was built from: nothing to build", (unsigned)current);
         for( int i = 0; i < trusted_count; i++ )
-            free(trusted[i]);
-        free(trusted);
+            ToriMem_Free(ToriMem_ServerContent(), trusted[i]);
+        ToriMem_Free(ToriMem_ServerContent(), trusted);
         a->total_ms = (uint32_t)(gen_now_ms() - t0);
         return;
     }
@@ -615,7 +618,7 @@ gen_build(
         a->outcome = DEVSTORE_NO_CHANGE;
         snprintf(a->message, sizeof(a->message), "nothing changed%s: the session stays at generation %u",
                  a->row_count ? " that this scope builds" : "", (unsigned)current);
-        free(trusted);
+        ToriMem_Free(ToriMem_ServerContent(), trusted);
         a->total_ms = (uint32_t)(gen_now_ms() - t0);
         return;
     }
@@ -624,8 +627,8 @@ gen_build(
         cp_prevbuild_trust_changed((const char* const*)trusted, trusted_count);
         /* The listed files' bytes before the build reads them: what a
          * published generation is claimed to be built from. */
-        hashes = calloc((size_t)trusted_count + 1, sizeof(*hashes));
-        hashed = calloc((size_t)trusted_count + 1, sizeof(*hashed));
+        hashes = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)trusted_count + 1, sizeof(*hashes));
+        hashed = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)trusted_count + 1, sizeof(*hashed));
         assert(hashes);
         assert(hashed);
         for( int i = 0; i < trusted_count; i++ )
@@ -714,10 +717,10 @@ gen_build(
     else if( trust && after != current )
         remove(listed);
     for( int i = 0; i < trusted_count; i++ )
-        free(trusted[i]);
-    free(trusted);
-    free(hashes);
-    free(hashed);
+        ToriMem_Free(ToriMem_ServerContent(), trusted[i]);
+    ToriMem_Free(ToriMem_ServerContent(), trusted);
+    ToriMem_Free(ToriMem_ServerContent(), hashes);
+    ToriMem_Free(ToriMem_ServerContent(), hashed);
     if( rc != 0 && after == current )
     {
         a->outcome = g_cancel_seen ? DEVSTORE_CANCELLED : DEVSTORE_FAILED;
@@ -920,7 +923,7 @@ gen_print_answer(
 
     fwrite(text, 1, size, out);
     fflush(out);
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
 }
 
 int
@@ -932,7 +935,7 @@ TorirsPack_Gen(
     struct gen_session g;
     struct DevStore_Request req;
     struct DevStore_Answer a;
-    const char** changed = calloc((size_t)argc + 1, sizeof(char*));
+    const char** changed = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)argc + 1, sizeof(char*));
     int proto;
     FILE* out;
     int ok;
@@ -942,7 +945,7 @@ TorirsPack_Gen(
     req.changed = changed;
     if( !gen_options(argc, argv, &g, &req, changed) )
     {
-        free(changed);
+        ToriMem_Free(ToriMem_ServerContent(), changed);
         return 2;
     }
     req.since = DevStore_Current(g.session);
@@ -956,7 +959,7 @@ TorirsPack_Gen(
     gen_print_answer(out, &a);
     ok = a.outcome == DEVSTORE_BUILT || a.outcome == DEVSTORE_NO_CHANGE;
     DevStore_AnswerFree(&a);
-    free(changed);
+    ToriMem_Free(ToriMem_ServerContent(), changed);
     return ok ? 0 : 1;
 }
 
@@ -996,7 +999,7 @@ serve_reader(void* unused)
     {
         size_t n = strlen(line);
 
-        block = realloc(block, size + n + 1);
+        block = ToriMem_Realloc(ToriMem_ServerContent(), block, size + n + 1);
         assert(block);
         memcpy(block + size, line, n + 1);
         size += n;
@@ -1014,22 +1017,23 @@ serve_reader(void* unused)
             {
                 if( serve_block_id(g_queue.blocks[i]) == id )
                 {
-                    char* dropped = malloc(strlen(g_queue.blocks[i]) + 32);
+                    char* dropped = ToriMem_Alloc(ToriMem_ServerContent(), strlen(g_queue.blocks[i]) + 32);
 
                     assert(dropped);
                     sprintf(dropped, "cancelled %s", g_queue.blocks[i]);
-                    free(g_queue.blocks[i]);
+                    ToriMem_Free(ToriMem_ServerContent(), g_queue.blocks[i]);
                     g_queue.blocks[i] = dropped;
                 }
             }
-            free(block);
+            ToriMem_Free(ToriMem_ServerContent(), block);
         }
         else
         {
             if( g_queue.count == g_queue.capacity )
             {
                 g_queue.capacity = g_queue.capacity ? g_queue.capacity * 2 : 8;
-                g_queue.blocks = realloc(g_queue.blocks, (size_t)g_queue.capacity * sizeof(char*));
+                g_queue.blocks = ToriMem_Realloc(
+                    ToriMem_ServerContent(), g_queue.blocks, (size_t)g_queue.capacity * sizeof(char*));
                 assert(g_queue.blocks);
             }
             g_queue.blocks[g_queue.count++] = block;
@@ -1039,7 +1043,7 @@ serve_reader(void* unused)
         block = NULL;
         size = 0;
     }
-    free(block);
+    ToriMem_Free(ToriMem_ServerContent(), block);
     pthread_mutex_lock(&g_queue.lock);
     g_queue.eof = 1;
     pthread_cond_signal(&g_queue.ready);
@@ -1200,8 +1204,8 @@ TorirsPack_Serve(
         pthread_mutex_unlock(&g_queue.lock);
         gen_print_answer(out, &a);
         DevStore_AnswerFree(&a);
-        free(storage);
-        free(block);
+        ToriMem_Free(ToriMem_ServerContent(), storage);
+        ToriMem_Free(ToriMem_ServerContent(), block);
     }
     pthread_join(reader, NULL);
     /* The kept state, written for the next service on this session: it
@@ -1326,8 +1330,8 @@ verify_group_rows(
             e->store.get(e->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &x, &xs);
             differs = a->store.get(a->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &y, &ys) != 1 ||
                       xs != ys || memcmp(x, y, (size_t)xs) != 0;
-            free(x);
-            free(y);
+            RSCACHE_FREE(x);
+            RSCACHE_FREE(y);
             if( differs )
             {
                 if( rows < 64 )
@@ -1360,8 +1364,8 @@ verify_group_rows(
                 differs = 1;
             else
                 differs = xs != ys || memcmp(x, y, (size_t)xs) != 0;
-            free(x);
-            free(y);
+            RSCACHE_FREE(x);
+            RSCACHE_FREE(y);
             if( !differs )
                 continue;
             if( rows < 64 )
@@ -1411,7 +1415,7 @@ TorirsPack_Verify(
         /* --generation <n> is the verifier's own option; the rest the
          * service's. */
         int n = 0;
-        char** rest = calloc((size_t)argc + 1, sizeof(char*));
+        char** rest = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)argc + 1, sizeof(char*));
 
         assert(rest);
         generation = DEVSTORE_GEN_NONE;
@@ -1425,7 +1429,7 @@ TorirsPack_Verify(
             rest[n++] = argv[i];
         }
         rc = gen_options(n, rest, &g, NULL, NULL);
-        free(rest);
+        ToriMem_Free(ToriMem_ServerContent(), rest);
         if( !rc )
             return 2;
     }
@@ -1565,7 +1569,7 @@ TorirsPack_Verify(
     {
         long size = ftell(rows_out);
 
-        rows_text = calloc((size_t)(size > 0 ? size : 0) + 1, 1);
+        rows_text = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)(size > 0 ? size : 0) + 1, 1);
         assert(rows_text);
         if( size > 0 && fseek(rows_out, 0, SEEK_SET) == 0 )
             rows_size = fread(rows_text, 1, (size_t)size, rows_out);
@@ -1590,7 +1594,7 @@ TorirsPack_Verify(
            gen_now_ms() - t0);
     if( rows_text )
         fputs(rows_text, stdout);
-    free(rows_text);
+    ToriMem_Free(ToriMem_ServerContent(), rows_text);
     gen_remove_tree(verify);
     return strcmp(verdict, "ok") == 0 ? 0 : 1;
 }

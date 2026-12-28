@@ -24,6 +24,7 @@
  * argv: <scratch-dir>
  */
 
+#include "mem/torirs_mem.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_spawn.h"
@@ -652,8 +653,8 @@ test_world_reader(const char* root)
             "reader: a world with the official table.loc hashes table differently");
         ToriRSMapEdImport_WorldFree(&bare);
     }
-    free(records[0].source_text);
-    free(records[1].source_text);
+    ToriMem_Free(ToriMem_Editor(), records[0].source_text);
+    ToriMem_Free(ToriMem_Editor(), records[1].source_text);
 
     ToriRSMapEdImport_SpawnsRead(root, &world, 3200, 3200, 3264, 3264, 1, NULL, &rows);
     {

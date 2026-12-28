@@ -634,7 +634,7 @@ pack_load_table(
             pack_add(pack, ids.rows[r].name, (int)id, minted);
             loaded++;
         }
-        free(members);
+        free(members); /* torimem-bare: RSCache_MemberIdsLoad's; rscache_nameids.c allocates with libc */
     }
     /* Every id at or past it is server-only (ToriRSServer_WireClientId). */
     g_server_only_base[pack - g_packs] = (int64_t)ids.server_base;
@@ -769,6 +769,23 @@ world_list_path(
     }
 }
 
+/* pack/3_interfaces.pack's files by interface id, of the content folder
+ * `g_compack_dir` ("" none): read once, dropped with the content. */
+static char g_compack_dir[1024];
+static char** g_compack_files;
+static int g_compack_file_count;
+
+static void
+compack_files_free(void)
+{
+    for( int i = 0; i < g_compack_file_count; i++ )
+        ToriMem_Free(ToriMem_ServerContent(), g_compack_files[i]);
+    ToriMem_Free(ToriMem_ServerContent(), g_compack_files);
+    g_compack_files = NULL;
+    g_compack_file_count = 0;
+    g_compack_dir[0] = '\0';
+}
+
 /**
  * Build the component symbols the way the client addresses a component: an
  * interface id in the high 16 bits and a child id in the low 16.
@@ -798,22 +815,14 @@ component_compack_path(
     int iface_id)
 {
     {
-        static char loaded_for[1024];
-        static char** files;
-        static int file_count;
-
-        if( strcmp(loaded_for, dir) != 0 )
+        if( strcmp(g_compack_dir, dir) != 0 )
         {
             char pack_path[1200];
             char raw[512];
             FILE* in;
 
-            for( int i = 0; i < file_count; i++ )
-                free(files[i]);
-            free(files);
-            files = NULL;
-            file_count = 0;
-            snprintf(loaded_for, sizeof(loaded_for), "%s", dir);
+            compack_files_free();
+            snprintf(g_compack_dir, sizeof(g_compack_dir), "%s", dir);
             names_path(pack_path, sizeof(pack_path), dir, "pack", "3_interfaces.pack");
             in = fopen(pack_path, "rb");
             while( in && fgets(raw, sizeof(raw), in) )
@@ -829,25 +838,26 @@ component_compack_path(
                 if( !end )
                     continue;
                 *end = '\0';
-                if( id >= file_count )
+                if( id >= g_compack_file_count )
                 {
-                    char** grown = realloc(files, (size_t)(id + 1) * sizeof(*grown));
+                    char** grown =
+                        ToriMem_Realloc(ToriMem_ServerContent(), g_compack_files, (size_t)(id + 1) * sizeof(*grown));
 
                     assert(grown);
-                    memset(grown + file_count, 0, (size_t)(id + 1 - file_count) * sizeof(*grown));
-                    files = grown;
-                    file_count = id + 1;
+                    memset(grown + g_compack_file_count, 0, (size_t)(id + 1 - g_compack_file_count) * sizeof(*grown));
+                    g_compack_files = grown;
+                    g_compack_file_count = id + 1;
                 }
-                free(files[id]);
-                files[id] = strdup(at);
-                assert(files[id]);
+                ToriMem_Free(ToriMem_ServerContent(), g_compack_files[id]);
+                g_compack_files[id] = ToriMem_Strdup(ToriMem_ServerContent(), at);
+                assert(g_compack_files[id]);
             }
             if( in )
                 fclose(in);
         }
-        if( iface_id >= 0 && iface_id < file_count && files[iface_id] )
+        if( iface_id >= 0 && iface_id < g_compack_file_count && g_compack_files[iface_id] )
         {
-            snprintf(out, cap, "%s/interfaces/%s.compack", dir, files[iface_id]);
+            snprintf(out, cap, "%s/interfaces/%s.compack", dir, g_compack_files[iface_id]);
             return;
         }
     }
@@ -1356,7 +1366,7 @@ content_engine_alias(
     struct EngineAlias* row;
 
     (void)context;
-    g_engine_aliases = realloc(g_engine_aliases,
+    g_engine_aliases = ToriMem_Realloc(ToriMem_ServerContent(), g_engine_aliases,
                                (size_t)(g_engine_alias_count + 1) * sizeof(*g_engine_aliases));
     assert(g_engine_aliases);
     row = &g_engine_aliases[g_engine_alias_count++];
@@ -5275,7 +5285,8 @@ ToriRSServer_ContentReloadObjs(
 void
 ToriRSServer_ContentFree(void)
 {
-    free(g_engine_aliases);
+    ToriMem_Free(ToriMem_ServerContent(), g_engine_aliases);
+    compack_files_free();
     g_engine_aliases = NULL;
     g_engine_alias_count = 0;
     ToriRSServer_ParamTableFree(&g_struct_overlay);

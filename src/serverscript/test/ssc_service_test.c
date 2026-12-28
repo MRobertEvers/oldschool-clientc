@@ -24,6 +24,7 @@
  *   make -C src test-ssc-service
  */
 #include "mem/torirs_mem.h"
+#include "rscache_alloc.h"
 #include "ssc_build.h"
 #include "ssc_service.h"
 #include "devstore/devstore_scripts.h"
@@ -107,7 +108,7 @@ read_file(
     fseek(f, 0, SEEK_END);
     size = ftell(f);
     fseek(f, 0, SEEK_SET);
-    data = (char*)malloc((size_t)size + 1);
+    data = (char*)ToriMem_Alloc(ToriMem_Compiler(), (size_t)size + 1);
     if( fread(data, 1, (size_t)size, f) != (size_t)size )
         size = 0;
     data[size] = '\0';
@@ -250,9 +251,9 @@ put_group(
         g_group_count++;
     }
     else
-        free(g_groups[at].bytes);
+        ToriMem_Free(ToriMem_Compiler(), g_groups[at].bytes);
     g_groups[at].hash = hash;
-    g_groups[at].bytes = (uint8_t*)malloc(size);
+    g_groups[at].bytes = (uint8_t*)ToriMem_Alloc(ToriMem_Compiler(), size);
     memcpy(g_groups[at].bytes, bytes, size);
     g_groups[at].size = size;
     return 1;
@@ -268,7 +269,7 @@ remove_group(
     {
         if( g_groups[i].hash != hash )
             continue;
-        free(g_groups[i].bytes);
+        ToriMem_Free(ToriMem_Compiler(), g_groups[i].bytes);
         g_groups[i] = g_groups[--g_group_count];
         return 1;
     }
@@ -344,8 +345,8 @@ groups_join_to_manifest(struct SSC_Service* service)
     same = joined_length == length && memcmp(joined, text, length) == 0;
     if( !same )
         show_difference("the joined index-35 groups", joined, joined_length, text, length);
-    free(joined);
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), joined);
+    ToriMem_Free(ToriMem_Compiler(), text);
     return same;
 }
 
@@ -356,7 +357,7 @@ check_readers(struct SSC_Service* service)
 {
     char dir[900];
     char path[1200];
-    struct RSCache_ReferenceTable* table = (struct RSCache_ReferenceTable*)calloc(1, sizeof(*table));
+    struct RSCache_ReferenceTable* table = (struct RSCache_ReferenceTable*)RSCACHE_CALLOC(1, sizeof(*table));
     uint8_t* raw;
     uint32_t raw_size;
     uint8_t* container;
@@ -372,9 +373,9 @@ check_readers(struct SSC_Service* service)
     table->format = 6;
     table->version = 1;
     table->flags = RSCACHE_REFTABLE_FLAG_IDENTIFIERS;
-    table->ids = (int*)calloc((size_t)g_group_count + 1, sizeof(int));
+    table->ids = (int*)RSCACHE_CALLOC((size_t)g_group_count + 1, sizeof(int));
     table->archive_count = g_group_count;
-    table->archives = (struct RSCache_ReferenceTableArchive*)calloc((size_t)g_group_count + 1, sizeof(*table->archives));
+    table->archives = (struct RSCache_ReferenceTableArchive*)RSCACHE_CALLOC((size_t)g_group_count + 1, sizeof(*table->archives));
     for( int i = 0; i < g_group_count; i++ )
     {
         RSCache_Dat2DiskWriteArchive(dir, DEVSTORE_SCRIPTS_MANIFEST_INDEX, i, g_groups[i].bytes, (int)g_groups[i].size);
@@ -383,21 +384,21 @@ check_readers(struct SSC_Service* service)
         table->archives[i].crc = (int)RSCache_Crc32Buffer(g_groups[i].bytes, (int)g_groups[i].size - 2);
         table->archives[i].version = 1;
         table->archives[i].children.count = 1;
-        table->archives[i].children.files = calloc(1, sizeof(*table->archives[i].children.files));
+        table->archives[i].children.files = RSCACHE_CALLOC(1, sizeof(*table->archives[i].children.files));
         table->ids[i] = i;
     }
     table->id_count = g_group_count;
     bound = RSCache_ReferenceTableEncodeBound(table);
-    raw = (uint8_t*)malloc(bound + 1);
+    raw = (uint8_t*)ToriMem_Alloc(ToriMem_Compiler(), bound + 1);
     raw_size = RSCache_ReferenceTableEncode(table, raw, bound);
     RSCache_ReferenceTableFree(table);
     bound = RSCache_ArchiveEncodeBound(raw_size, RSCACHE_ARCHIVE_COMPRESSION_NONE);
-    container = (uint8_t*)malloc(bound);
+    container = (uint8_t*)ToriMem_Alloc(ToriMem_Compiler(), bound);
     raw_size = RSCache_ArchiveEncode(container, bound, raw, raw_size, RSCACHE_ARCHIVE_COMPRESSION_NONE, NULL);
     RSCache_Dat2DiskWriteArchive(dir, 255, DEVSTORE_SCRIPTS_MANIFEST_INDEX, container, (int)raw_size);
     RSCache_Dat2DiskWriteFlush();
-    free(raw);
-    free(container);
+    ToriMem_Free(ToriMem_Compiler(), raw);
+    ToriMem_Free(ToriMem_Compiler(), container);
     snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", dir, DEVSTORE_SCRIPTS_MANIFEST_INDEX);
     f = fopen(path, "ab");
     if( f )
@@ -407,8 +408,8 @@ check_readers(struct SSC_Service* service)
     CHECK(DevStore_ScriptsManifestText(dir, &text, &length) == 1);
     expected = SSC_ServiceManifestText(service, &expected_length);
     CHECK(text && length == expected_length && memcmp(text, expected, length) == 0);
-    free(text);
-    free(expected);
+    ToriMem_Free(ToriMem_ServerContent(), text);
+    ToriMem_Free(ToriMem_Compiler(), expected);
     {
         const char* units[] = { "scripts/a.rs2", "scripts/bb.rs2", "scripts/d.rs2" };
 
@@ -417,8 +418,8 @@ check_readers(struct SSC_Service* service)
             CHECK(DevStore_ScriptsManifestUnit(dir, units[i], &text, &length) == 1);
             expected = SSC_ServiceManifestUnit(service, units[i], &expected_length);
             CHECK(text && expected && length == expected_length && memcmp(text, expected, length) == 0);
-            free(text);
-            free(expected);
+            ToriMem_Free(ToriMem_ServerContent(), text);
+            ToriMem_Free(ToriMem_Compiler(), expected);
         }
     }
     CHECK(DevStore_ScriptsManifestUnit(dir, "scripts/e.rs2", &text, &length) == 0);
@@ -438,7 +439,7 @@ mask_revisions(
     size_t length,
     size_t* out_length)
 {
-    char* out = (char*)malloc(length + 1);
+    char* out = (char*)ToriMem_Alloc(ToriMem_Compiler(), length + 1);
     size_t at = 0;
     size_t used = 0;
 
@@ -493,8 +494,8 @@ same_as_dir(
         char* a = mask_revisions(text, length, &length);
         char* b = mask_revisions(expected, expected_length, &expected_length);
 
-        free(text);
-        free(expected);
+        ToriMem_Free(ToriMem_Compiler(), text);
+        ToriMem_Free(ToriMem_Compiler(), expected);
         text = a;
         expected = b;
     }
@@ -514,8 +515,8 @@ same_as_dir(
             fclose(f);
         }
     }
-    free(text);
-    free(expected);
+    ToriMem_Free(ToriMem_Compiler(), text);
+    ToriMem_Free(ToriMem_Compiler(), expected);
 
     text = SSC_ServiceDbgText(service, &length);
     snprintf(path, sizeof(path), "%s/script.dbg", dir);
@@ -525,8 +526,8 @@ same_as_dir(
         ok = 0;
         fprintf(stderr, "  script.dbg differs\n");
     }
-    free(text);
-    free(expected);
+    ToriMem_Free(ToriMem_Compiler(), text);
+    ToriMem_Free(ToriMem_Compiler(), expected);
 
     text = SSC_ServiceScriptsPackText(service, &length);
     snprintf(path, sizeof(path), "%s/scripts.pack", dir);
@@ -536,8 +537,8 @@ same_as_dir(
         ok = 0;
         fprintf(stderr, "  scripts.pack differs\n");
     }
-    free(text);
-    free(expected);
+    ToriMem_Free(ToriMem_Compiler(), text);
+    ToriMem_Free(ToriMem_Compiler(), expected);
 
     for( int32_t id = 0; id < SSC_ServiceEntryCount(service) + 2; id++ )
     {
@@ -553,7 +554,7 @@ same_as_dir(
             fprintf(stderr, "  script %d differs (handle %s, reference %s)\n", id, held ? "holds one" : "none",
                     expected ? "holds one" : "none");
         }
-        free(expected);
+        ToriMem_Free(ToriMem_Compiler(), expected);
     }
     if( !ok )
         fprintf(stderr, "%s: the handle is not what sscompile wrote into %s\n", label, dir);
@@ -626,7 +627,7 @@ same_as_reference(
         f = fopen(path, "wb");
         fwrite(state, 1, state_length, f);
         fclose(f);
-        free(state);
+        ToriMem_Free(ToriMem_Compiler(), state);
     }
     CHECK(run_sscompile(ref, 1) == 0);
     ok &= same_as_dir(service, ref, 1, label);
@@ -750,16 +751,16 @@ snapshot_same(
            memcmp(now.manifest, before->manifest, now.manifest_length) == 0 &&
            now.dbg_length == before->dbg_length && memcmp(now.dbg, before->dbg, now.dbg_length) == 0 &&
            now.entry_count == before->entry_count && memcmp(now.hashes, before->hashes, sizeof(now.hashes)) == 0;
-    free(now.manifest);
-    free(now.dbg);
+    ToriMem_Free(ToriMem_Compiler(), now.manifest);
+    ToriMem_Free(ToriMem_Compiler(), now.dbg);
     return same;
 }
 
 static void
 snapshot_free(struct Snapshot* snapshot)
 {
-    free(snapshot->manifest);
-    free(snapshot->dbg);
+    ToriMem_Free(ToriMem_Compiler(), snapshot->manifest);
+    ToriMem_Free(ToriMem_Compiler(), snapshot->dbg);
 }
 
 static void
@@ -1046,8 +1047,8 @@ run_sequence(void)
             a = SSC_ServiceManifestText(service, &a_length);
             b = SSC_ServiceManifestText(again, &b_length);
             CHECK(a_length == b_length && memcmp(a, b, a_length) == 0);
-            free(a);
-            free(b);
+            ToriMem_Free(ToriMem_Compiler(), a);
+            ToriMem_Free(ToriMem_Compiler(), b);
             SSC_ServiceClose(again);
         }
         else
@@ -1077,7 +1078,7 @@ run_sources_sequence(void)
     struct SSC_Service* service;
 
     for( int i = 0; i < g_group_count; i++ )
-        free(g_groups[i].bytes);
+        ToriMem_Free(ToriMem_Compiler(), g_groups[i].bytes);
     g_group_count = 0;
     snprintf(g_content, sizeof(g_content), "%s/content2", g_root);
     snprintf(g_scripts, sizeof(g_scripts), "%s/base", g_content);
@@ -1291,7 +1292,7 @@ bench(
         fclose(f);
         result = SSC_ServiceBuild(service, changed, 1, NULL, 0, 0);
     }
-    free(original);
+    ToriMem_Free(ToriMem_Compiler(), original);
     if( argc >= 8 )
     {
         /* A signature change: `<proc>`'s first `int $` parameter becomes an
@@ -1317,13 +1318,13 @@ bench(
                 FILE* f = fopen(path, "wb");
                 const char* changed[] = { sig };
 
-                text = (char*)malloc(length + 8);
+                text = (char*)ToriMem_Alloc(ToriMem_Compiler(), length + 8);
                 memcpy(text, original, (size_t)(at - original));
                 sprintf(text + (at - original), "[proc,%s](%s $", proc, round == 0 ? "obj" : "int");
                 strcat(text, at + strlen(header));
                 fputs(text, f);
                 fclose(f);
-                free(text);
+                ToriMem_Free(ToriMem_Compiler(), text);
                 start = now_ms();
                 result = SSC_ServiceBuild(service, changed, 1, NULL, 0, 0);
                 printf("signature (%s %s): %.2f ms, status %d, %d compiled (%d dependents) [check %.2f, "
@@ -1344,7 +1345,7 @@ bench(
             fclose(f);
             SSC_ServiceBuild(service, changed, 1, NULL, 0, 0);
         }
-        free(original);
+        ToriMem_Free(ToriMem_Compiler(), original);
     }
     start = now_ms();
     {
@@ -1390,6 +1391,9 @@ main(int argc, char** argv)
     run_sequence();
     run_sources_sequence();
     printf("ssc_service: %d checks, %d failed (under %s)\n", g_checks, g_failures, g_root);
+    for( int i = 0; i < g_group_count; i++ )
+        ToriMem_Free(ToriMem_Compiler(), g_groups[i].bytes);
+    g_group_count = 0;
     ToriMem_Shutdown();
     return g_failures ? 1 : 0;
 }

@@ -874,6 +874,7 @@ static char*
 web_json_take(struct ToriRSMapEdBuf* out)
 {
     int const n = ToriRSMapEd_BufAvailable(out);
+    /* torimem-bare: the JSON goes to the web page, which frees it with _free */
     char* text = malloc((size_t)n + 1);
     assert(text);
     if( n > 0 )

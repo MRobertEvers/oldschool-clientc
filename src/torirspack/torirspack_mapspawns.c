@@ -1,6 +1,7 @@
 /*
  * The server output's `mapspawns` index (torirspack_mapspawns.h).
  */
+#include "mem/torirs_mem.h"
 #include "torirspack_mapspawns.h"
 
 #include "torirspack_server.h"
@@ -49,7 +50,7 @@ grow(
     if( count < *capacity )
         return array;
     *capacity = *capacity ? *capacity * 2 : 64;
-    array = realloc(array, (size_t)*capacity * element);
+    array = ToriMem_Realloc(ToriMem_ServerContent(), array, (size_t)*capacity * element);
     assert(array);
     return array;
 }
@@ -190,7 +191,7 @@ on_file(
     c->files = grow(c->files, &c->file_capacity, c->file_count, sizeof(*c->files));
     file = &c->files[c->file_count++];
     memset(file, 0, sizeof(*file));
-    file->path = strdup(rel);
+    file->path = ToriMem_Strdup(ToriMem_ServerContent(), rel);
     assert(file->path);
     file->npc_first = (uint32_t)c->npc_count;
     file->obj_first = (uint32_t)c->obj_count;
@@ -311,7 +312,7 @@ TorirsPack_MapSpawnsCollect(
                    c.supps[s].level);
         }
     }
-    free(c.supps);
+    ToriMem_Free(ToriMem_ServerContent(), c.supps);
 
     out->npcs = c.npcs;
     out->npc_count = npc_kept;

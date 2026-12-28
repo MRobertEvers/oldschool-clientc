@@ -1,6 +1,7 @@
 /*
  * torirspack's development-store commands (torirspack_devstore.h).
  */
+#include "mem/torirs_mem.h"
 #include "torirspack_devstore.h"
 
 #include "../devstore/devstore_write.h"
@@ -133,9 +134,9 @@ ds_tools_stamp(
             if( count == capacity )
             {
                 capacity = capacity ? capacity * 2 : 256;
-                paths = realloc(paths, (size_t)capacity * sizeof(*paths));
+                paths = ToriMem_Realloc(ToriMem_ServerContent(), paths, (size_t)capacity * sizeof(*paths));
             }
-            paths[count++] = strdup(canon);
+            paths[count++] = ToriMem_Strdup(ToriMem_ServerContent(), canon);
         }
     }
     fclose(in);
@@ -163,8 +164,8 @@ ds_tools_stamp(
     if( ok && rename(tmp, stamp) != 0 )
         ok = 0;
     for( int i = 0; i < count; i++ )
-        free(paths[i]);
-    free(paths);
+        ToriMem_Free(ToriMem_ServerContent(), paths[i]);
+    ToriMem_Free(ToriMem_ServerContent(), paths);
     if( !ok )
     {
         fprintf(stderr, "torirspack tools-stamp: %s did not write\n", stamp);
@@ -215,11 +216,11 @@ TorirsPack_ToolsFresh(
         if( count == capacity )
         {
             capacity = capacity ? capacity * 2 : 256;
-            paths = realloc(paths, (size_t)capacity * sizeof(*paths));
-            sizes = realloc(sizes, (size_t)capacity * sizeof(*sizes));
-            mtimes = realloc(mtimes, (size_t)capacity * sizeof(*mtimes));
+            paths = ToriMem_Realloc(ToriMem_ServerContent(), paths, (size_t)capacity * sizeof(*paths));
+            sizes = ToriMem_Realloc(ToriMem_ServerContent(), sizes, (size_t)capacity * sizeof(*sizes));
+            mtimes = ToriMem_Realloc(ToriMem_ServerContent(), mtimes, (size_t)capacity * sizeof(*mtimes));
         }
-        paths[count] = strdup(line + consumed);
+        paths[count] = ToriMem_Strdup(ToriMem_ServerContent(), line + consumed);
         sizes[count] = size;
         mtimes[count] = mtime;
         count++;
@@ -247,10 +248,10 @@ TorirsPack_ToolsFresh(
         }
     }
     for( int i = 0; i < count; i++ )
-        free(paths[i]);
-    free(paths);
-    free(sizes);
-    free(mtimes);
+        ToriMem_Free(ToriMem_ServerContent(), paths[i]);
+    ToriMem_Free(ToriMem_ServerContent(), paths);
+    ToriMem_Free(ToriMem_ServerContent(), sizes);
+    ToriMem_Free(ToriMem_ServerContent(), mtimes);
     if( rc == 0 )
         snprintf(why, why_size, "%d source(s) as built", count);
     return rc;
@@ -417,7 +418,7 @@ TorirsPack_DevStoreCommand(
             return 1;
         }
         fwrite(text, 1, size, stdout);
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
         return 0;
     }
     fprintf(stderr, "torirspack: %s is not a store command\n", argv[1]);

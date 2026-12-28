@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "main/main_internal.h"
 
 /*
@@ -139,7 +140,21 @@ sim_hotkey_parse_entry(
     out->osrs = LibToriRS_OsrsKeyFromName(LibToriRS_KeyCodeName(out->key));
 }
 
-/* The whole variable, into a calloc'd array the process keeps. */
+/* TORIRS_SIM_HOTKEY's and TORIRS_SIM_GESTURE's entries, read once and kept to
+ * the exit (MainSim_InputFree). NULL: the variable is not set. */
+static struct SimHotkey* hk_entries;
+static struct ToriRS_SimGesture* sg_entries;
+
+void
+MainSim_InputFree(void)
+{
+    ToriMem_Free(ToriMem_Process(), hk_entries);
+    ToriMem_Free(ToriMem_Process(), sg_entries);
+    hk_entries = NULL;
+    sg_entries = NULL;
+}
+
+/* The whole variable, into an array of PROCESS's. */
 static struct SimHotkey*
 MainSim_HotkeyParse(
     char const* text,
@@ -155,7 +170,7 @@ MainSim_HotkeyParse(
     for( char const* c = text; *c; c++ )
         if( *c == ';' )
             capacity++;
-    entries = calloc((size_t)capacity, sizeof(*entries));
+    entries = ToriMem_Calloc(ToriMem_Process(), (size_t)capacity, sizeof(*entries));
     assert(entries);
 
     for( char const* t = text; *t; )
@@ -626,7 +641,6 @@ MainSim_Hotkey(struct MainHost* host)
 {
     assert(host);
     {
-        static struct SimHotkey* hk_entries = NULL;
         static int hk_count = 0;
         static int hk_init = 0;
         static unsigned hk_mods_held = 0;
@@ -655,7 +669,6 @@ MainSim_Gesture(struct MainHost* host)
 {
     assert(host);
     {
-        static struct ToriRS_SimGesture* sg_entries = NULL;
         static int sg_count = 0;
         static int sg_init = 0;
         static struct ToriRS_SimGestureState sg_state;
@@ -668,7 +681,7 @@ MainSim_Gesture(struct MainHost* host)
             {
                 char err[192];
                 int const cap = ToriRS_SimGestureCapacity(env);
-                sg_entries = calloc((size_t)cap, sizeof(*sg_entries));
+                sg_entries = ToriMem_Calloc(ToriMem_Process(), (size_t)cap, sizeof(*sg_entries));
                 assert(sg_entries);
                 sg_count = ToriRS_SimGestureParse(env, sg_entries, cap, err, sizeof(err));
                 if( sg_count < 0 )

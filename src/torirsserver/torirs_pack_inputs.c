@@ -1,6 +1,7 @@
 /*
  * The server cache's input manifest: see torirs_pack_inputs.h.
  */
+#include "mem/torirs_mem.h"
 #include "torirs_pack_inputs.h"
 
 #include "../serverscript/ssc_hash.h"
@@ -319,18 +320,18 @@ file_hash(
         fclose(file);
         return 0;
     }
-    data = malloc(size > 0 ? (size_t)size : 1);
+    data = ToriMem_Alloc(ToriMem_ServerContent(), size > 0 ? (size_t)size : 1);
     assert(data);
     if( size > 0 && fread(data, 1, (size_t)size, file) != (size_t)size )
     {
-        free(data);
+        ToriMem_Free(ToriMem_ServerContent(), data);
         fclose(file);
         return 0;
     }
     fclose(file);
     *out_hash = ssc_hash_bytes(data, (size_t)size, SSC_HASH_SEED);
     *out_size = size;
-    free(data);
+    ToriMem_Free(ToriMem_ServerContent(), data);
     return 1;
 }
 
@@ -347,11 +348,12 @@ entry_push(
     if( inputs->count == inputs->capacity )
     {
         inputs->capacity = inputs->capacity ? inputs->capacity * 2 : 1024;
-        inputs->entries = realloc(inputs->entries, (size_t)inputs->capacity * sizeof(*entry));
+        inputs->entries = ToriMem_Realloc(
+            ToriMem_ServerContent(), inputs->entries, (size_t)inputs->capacity * sizeof(*entry));
         assert(inputs->entries);
     }
     entry = &inputs->entries[inputs->count++];
-    entry->path = strdup(spelled);
+    entry->path = ToriMem_Strdup(ToriMem_ServerContent(), spelled);
     assert(entry->path);
     entry->size = size;
     entry->mtime = mtime;
@@ -363,7 +365,7 @@ entry_push(
 struct TorirsPackInputs*
 TorirsPackInputs_New(const char* content_dir)
 {
-    struct TorirsPackInputs* inputs = calloc(1, sizeof(*inputs));
+    struct TorirsPackInputs* inputs = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*inputs));
 
     assert(content_dir);
     assert(inputs);
@@ -446,22 +448,22 @@ TorirsPackInputs_Free(struct TorirsPackInputs* inputs)
     if( !inputs )
         return;
     for( int i = 0; i < inputs->count; i++ )
-        free(inputs->entries[i].path);
-    free(inputs->entries);
+        ToriMem_Free(ToriMem_ServerContent(), inputs->entries[i].path);
+    ToriMem_Free(ToriMem_ServerContent(), inputs->entries);
     for( int i = 0; i < inputs->previous_count; i++ )
-        free(inputs->previous[i].path);
-    free(inputs->previous);
+        ToriMem_Free(ToriMem_ServerContent(), inputs->previous[i].path);
+    ToriMem_Free(ToriMem_ServerContent(), inputs->previous);
     for( int i = 0; i < inputs->vouched_count; i++ )
-        free(inputs->vouched[i]);
-    free(inputs->vouched);
-    free(inputs->vouched_slots);
-    free(inputs->previous_slots);
+        ToriMem_Free(ToriMem_ServerContent(), inputs->vouched[i]);
+    ToriMem_Free(ToriMem_ServerContent(), inputs->vouched);
+    ToriMem_Free(ToriMem_ServerContent(), inputs->vouched_slots);
+    ToriMem_Free(ToriMem_ServerContent(), inputs->previous_slots);
     if( inputs->previous_stat )
     {
         TorirsPackInputsStat_Free(inputs->previous_stat);
-        free(inputs->previous_stat);
+        ToriMem_Free(ToriMem_ServerContent(), inputs->previous_stat);
     }
-    free(inputs);
+    ToriMem_Free(ToriMem_ServerContent(), inputs);
 }
 
 void
@@ -502,13 +504,13 @@ TorirsPackInputs_SetPrevious(
 
                 if( inputs->previous_count % 1024 == 0 )
                 {
-                    inputs->previous = realloc(inputs->previous,
+                    inputs->previous = ToriMem_Realloc(ToriMem_ServerContent(), inputs->previous,
                                                ((size_t)inputs->previous_count + 1024) *
                                                    sizeof(*inputs->previous));
                     assert(inputs->previous);
                 }
                 entry = &inputs->previous[inputs->previous_count++];
-                entry->path = strdup(line + offset);
+                entry->path = ToriMem_Strdup(ToriMem_ServerContent(), line + offset);
                 assert(entry->path);
                 entry->size = size;
                 entry->mtime = 0;
@@ -520,7 +522,7 @@ TorirsPackInputs_SetPrevious(
     while( slot_count < (uint32_t)inputs->previous_count * 2 + 16 )
         slot_count *= 2;
     inputs->previous_mask = slot_count - 1;
-    inputs->previous_slots = malloc(slot_count * sizeof(*inputs->previous_slots));
+    inputs->previous_slots = ToriMem_Alloc(ToriMem_ServerContent(), slot_count * sizeof(*inputs->previous_slots));
     assert(inputs->previous_slots);
     memset(inputs->previous_slots, -1, slot_count * sizeof(*inputs->previous_slots));
     for( int i = 0; i < inputs->previous_count; i++ )
@@ -531,7 +533,7 @@ TorirsPackInputs_SetPrevious(
             slot = (slot + 1) & inputs->previous_mask;
         inputs->previous_slots[slot] = i;
     }
-    inputs->previous_stat = calloc(1, sizeof(*inputs->previous_stat));
+    inputs->previous_stat = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*inputs->previous_stat));
     assert(inputs->previous_stat);
     TorirsPackInputsStat_Load(inputs->previous_stat, previous_cache_dir);
 }
@@ -596,8 +598,8 @@ vouched_index(struct TorirsPackInputs* inputs)
 
     while( capacity < (uint32_t)inputs->vouched_count * 2 + 16 )
         capacity *= 2;
-    free(inputs->vouched_slots);
-    inputs->vouched_slots = malloc(capacity * sizeof(*inputs->vouched_slots));
+    ToriMem_Free(ToriMem_ServerContent(), inputs->vouched_slots);
+    inputs->vouched_slots = ToriMem_Alloc(ToriMem_ServerContent(), capacity * sizeof(*inputs->vouched_slots));
     assert(inputs->vouched_slots);
     memset(inputs->vouched_slots, -1, capacity * sizeof(*inputs->vouched_slots));
     inputs->vouched_mask = capacity - 1;
@@ -619,11 +621,11 @@ vouched_add(
     if( inputs->vouched_count == inputs->vouched_capacity )
     {
         inputs->vouched_capacity = inputs->vouched_capacity ? inputs->vouched_capacity * 2 : 4096;
-        inputs->vouched = realloc(inputs->vouched,
+        inputs->vouched = ToriMem_Realloc(ToriMem_ServerContent(), inputs->vouched,
                                   (size_t)inputs->vouched_capacity * sizeof(*inputs->vouched));
         assert(inputs->vouched);
     }
-    inputs->vouched[inputs->vouched_count] = strdup(path);
+    inputs->vouched[inputs->vouched_count] = ToriMem_Strdup(ToriMem_ServerContent(), path);
     assert(inputs->vouched[inputs->vouched_count]);
     inputs->vouched_count++;
     if( !inputs->vouched_slots || (uint32_t)inputs->vouched_count * 2 > inputs->vouched_mask + 1 )
@@ -951,7 +953,7 @@ TorirsPackInputs_Text(
     {
         if( kept > 0 && strcmp(inputs->entries[kept - 1].path, inputs->entries[i].path) == 0 )
         {
-            free(inputs->entries[i].path);
+            ToriMem_Free(ToriMem_ServerContent(), inputs->entries[i].path);
             continue;
         }
         inputs->entries[kept++] = inputs->entries[i];
@@ -980,7 +982,7 @@ TorirsPackInputs_Text(
                 inputs->blobs, inputs->content);
         return NULL;
     }
-    text = malloc(capacity);
+    text = ToriMem_Alloc(ToriMem_ServerContent(), capacity);
     assert(text);
     /* `spawns -`: kept in format 3; no build walks a spawn folder now. */
     at += (size_t)snprintf(text + at, capacity - at, "%s\nspawns -\nblobs %s\n",
@@ -1035,10 +1037,10 @@ stat_line_push(
     if( *count == *capacity )
     {
         *capacity = *capacity ? *capacity * 2 : 4096;
-        *lines = realloc(*lines, (size_t)*capacity * sizeof(**lines));
+        *lines = ToriMem_Realloc(ToriMem_ServerContent(), *lines, (size_t)*capacity * sizeof(**lines));
         assert(*lines);
     }
-    (*lines)[*count].path = malloc(path_length + 1);
+    (*lines)[*count].path = ToriMem_Alloc(ToriMem_ServerContent(), path_length + 1);
     assert((*lines)[*count].path);
     memcpy((*lines)[*count].path, path, path_length);
     (*lines)[*count].path[path_length] = '\0';
@@ -1143,7 +1145,7 @@ TorirsPackInputs_StatText(
     {
         if( kept > 0 && strcmp(lines[kept - 1].path, lines[i].path) == 0 )
         {
-            free(lines[i].path);
+            ToriMem_Free(ToriMem_ServerContent(), lines[i].path);
             continue;
         }
         lines[kept++] = lines[i];
@@ -1151,7 +1153,7 @@ TorirsPackInputs_StatText(
     count = kept;
     for( int i = 0; i < count; i++ )
         text_capacity += strlen(lines[i].path) + 64;
-    text = malloc(text_capacity);
+    text = ToriMem_Alloc(ToriMem_ServerContent(), text_capacity);
     assert(text);
     at += (size_t)snprintf(text + at, text_capacity - at, "%s\nbuilt %lld\n",
                            TORIRS_PACK_INPUTS_STAT_HEADER, inputs->built);
@@ -1159,9 +1161,9 @@ TorirsPackInputs_StatText(
     {
         at += (size_t)snprintf(text + at, text_capacity - at, "stat %lld %lld %s\n", lines[i].size,
                                lines[i].mtime, lines[i].path);
-        free(lines[i].path);
+        ToriMem_Free(ToriMem_ServerContent(), lines[i].path);
     }
-    free(lines);
+    ToriMem_Free(ToriMem_ServerContent(), lines);
     assert(at < text_capacity);
     *out_length = at;
     return text;
@@ -1185,7 +1187,7 @@ TorirsPackInputs_ScriptManifestStored(
     if( size < sizeof(header) - 1 || memcmp(text, header, sizeof(header) - 1) != 0 )
         return NULL;
     capacity = size + 64;
-    out = malloc(capacity);
+    out = ToriMem_Alloc(ToriMem_ServerContent(), capacity);
     assert(out);
     at += (size_t)snprintf(out, capacity, "%s\n", TORIRS_SCRIPT_PACK_STORED_HEADER);
     end = text + size;
@@ -1279,12 +1281,13 @@ TorirsPackInputsStat_Load(
             sscanf(raw + 5, "%lld %lld %n", &entry.size, &entry.mtime, &at) != 2 || at <= 0 ||
             !raw[5 + at] )
             continue;
-        entry.path = strdup(raw + 5 + at);
+        entry.path = ToriMem_Strdup(ToriMem_ServerContent(), raw + 5 + at);
         assert(entry.path);
         if( stat->count == capacity )
         {
             capacity = capacity ? capacity * 2 : 4096;
-            stat->entries = realloc(stat->entries, (size_t)capacity * sizeof(*stat->entries));
+            stat->entries = ToriMem_Realloc(
+                ToriMem_ServerContent(), stat->entries, (size_t)capacity * sizeof(*stat->entries));
             assert(stat->entries);
         }
         stat->entries[stat->count++] = entry;
@@ -1299,7 +1302,7 @@ TorirsPackInputsStat_Load(
     while( slot_count < (uint32_t)stat->count * 2 + 16 )
         slot_count *= 2;
     stat->slot_mask = slot_count - 1;
-    stat->slots = malloc(slot_count * sizeof(*stat->slots));
+    stat->slots = ToriMem_Alloc(ToriMem_ServerContent(), slot_count * sizeof(*stat->slots));
     assert(stat->slots);
     memset(stat->slots, -1, slot_count * sizeof(*stat->slots));
     for( int i = 0; i < stat->count; i++ )
@@ -1407,9 +1410,9 @@ TorirsPackInputsStat_Free(struct TorirsPackInputsStat* stat)
     if( !stat )
         return;
     for( int i = 0; i < stat->count; i++ )
-        free(stat->entries[i].path);
-    free(stat->entries);
-    free(stat->slots);
+        ToriMem_Free(ToriMem_ServerContent(), stat->entries[i].path);
+    ToriMem_Free(ToriMem_ServerContent(), stat->entries);
+    ToriMem_Free(ToriMem_ServerContent(), stat->slots);
     memset(stat, 0, sizeof(*stat));
 }
 
@@ -1543,12 +1546,13 @@ listed_dir(struct ListedDirs* cache, const char* dir)
     if( cache->count == cache->capacity )
     {
         cache->capacity = cache->capacity ? cache->capacity * 2 : 256;
-        cache->dirs = realloc(cache->dirs, (size_t)cache->capacity * sizeof(*cache->dirs));
+        cache->dirs = ToriMem_Realloc(
+            ToriMem_ServerContent(), cache->dirs, (size_t)cache->capacity * sizeof(*cache->dirs));
         assert(cache->dirs);
     }
     l = &cache->dirs[cache->count++];
     memset(l, 0, sizeof(*l));
-    l->dir = strdup(dir);
+    l->dir = ToriMem_Strdup(ToriMem_ServerContent(), dir);
     assert(l->dir);
     snprintf(pattern, sizeof(pattern), "%s/*", dir);
     handle = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL,
@@ -1565,11 +1569,11 @@ listed_dir(struct ListedDirs* cache, const char* dir)
         if( l->count == capacity )
         {
             capacity = capacity ? capacity * 2 : 64;
-            l->entries = realloc(l->entries, (size_t)capacity * sizeof(*l->entries));
+            l->entries = ToriMem_Realloc(ToriMem_ServerContent(), l->entries, (size_t)capacity * sizeof(*l->entries));
             assert(l->entries);
         }
         e = &l->entries[l->count++];
-        e->name = strdup(found.cFileName);
+        e->name = ToriMem_Strdup(ToriMem_ServerContent(), found.cFileName);
         assert(e->name);
         e->size = ((long long)found.nFileSizeHigh << 32) | found.nFileSizeLow;
         e->mtime = filetime_ns(&found.ftLastWriteTime);
@@ -1618,11 +1622,11 @@ listed_free(struct ListedDirs* cache)
     for( int i = 0; i < cache->count; i++ )
     {
         for( int e = 0; e < cache->dirs[i].count; e++ )
-            free(cache->dirs[i].entries[e].name);
-        free(cache->dirs[i].entries);
-        free(cache->dirs[i].dir);
+            ToriMem_Free(ToriMem_ServerContent(), cache->dirs[i].entries[e].name);
+        ToriMem_Free(ToriMem_ServerContent(), cache->dirs[i].entries);
+        ToriMem_Free(ToriMem_ServerContent(), cache->dirs[i].dir);
     }
-    free(cache->dirs);
+    ToriMem_Free(ToriMem_ServerContent(), cache->dirs);
     memset(cache, 0, sizeof(*cache));
 }
 #endif
@@ -1658,7 +1662,7 @@ TorirsPackInputs_Check(
     check.report = report;
     check.user = user;
     path_canon(content_dir, check.content_canon, sizeof(check.content_canon));
-    copy = malloc(length + 1);
+    copy = ToriMem_Alloc(ToriMem_ServerContent(), length + 1);
     assert(copy);
     memcpy(copy, text, length);
     copy[length] = '\0';
@@ -1734,7 +1738,8 @@ TorirsPackInputs_Check(
             if( check.count == capacity )
             {
                 capacity = capacity ? capacity * 2 : 4096;
-                check.entries = realloc(check.entries, (size_t)capacity * sizeof(entry));
+                check.entries = ToriMem_Realloc(
+                    ToriMem_ServerContent(), check.entries, (size_t)capacity * sizeof(entry));
                 assert(check.entries);
             }
             check.entries[check.count++] = entry;
@@ -1748,15 +1753,15 @@ TorirsPackInputs_Check(
         result = check_fail(why, why_size, "empty", 1);
     if( result != 0 )
     {
-        free(check.entries);
-        free(copy);
+        ToriMem_Free(ToriMem_ServerContent(), check.entries);
+        ToriMem_Free(ToriMem_ServerContent(), copy);
         return result;
     }
 
     while( slot_count < (uint32_t)check.count * 2 + 16 )
         slot_count *= 2;
     check.slot_mask = slot_count - 1;
-    check.slots = malloc(slot_count * sizeof(*check.slots));
+    check.slots = ToriMem_Alloc(ToriMem_ServerContent(), slot_count * sizeof(*check.slots));
     assert(check.slots);
     memset(check.slots, -1, slot_count * sizeof(*check.slots));
     for( int i = 0; i < check.count; i++ )
@@ -1821,8 +1826,8 @@ TorirsPackInputs_Check(
 #endif
     walk_all(content_dir, blobs, walk, check_new, &check);
 
-    free(check.slots);
-    free(check.entries);
-    free(copy);
+    ToriMem_Free(ToriMem_ServerContent(), check.slots);
+    ToriMem_Free(ToriMem_ServerContent(), check.entries);
+    ToriMem_Free(ToriMem_ServerContent(), copy);
     return check.differences;
 }

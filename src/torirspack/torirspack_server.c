@@ -1,6 +1,7 @@
 /*
  * The server output: see torirspack_server.h for the format.
  */
+#include "mem/torirs_mem.h"
 #include "torirspack_server.h"
 
 #include "cachepack.h"
@@ -17,6 +18,7 @@
 #include "tool_posix_compat.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -333,7 +335,7 @@ TorirsPack_ServerNew(
     const struct RSCache_PackRevConfig* config,
     int output)
 {
-    struct TorirsPack_Server* server = calloc(1, sizeof(*server));
+    struct TorirsPack_Server* server = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*server));
     int capacity = 0;
 
     assert(server);
@@ -346,7 +348,7 @@ TorirsPack_ServerNew(
     server->client_bits = TorirsPack_ClientOutputs(config);
     for( int i = 0; i < config->index_count; i++ )
         capacity += config->indexes[i].group_count;
-    server->types = calloc((size_t)capacity + 1, sizeof(*server->types));
+    server->types = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)capacity + 1, sizeof(*server->types));
     assert(server->types);
     for( int i = 0; i < config->index_count; i++ )
     {
@@ -374,10 +376,10 @@ ts_list_free(struct ts_list* list)
 {
     for( int i = 0; i < list->count; i++ )
     {
-        free(list->items[i].name);
-        free(list->items[i].data);
+        ToriMem_Free(ToriMem_ServerContent(), list->items[i].name);
+        ToriMem_Free(ToriMem_ServerContent(), list->items[i].data);
     }
-    free(list->items);
+    ToriMem_Free(ToriMem_ServerContent(), list->items);
     memset(list, 0, sizeof(*list));
 }
 
@@ -385,11 +387,11 @@ static void
 ts_type_files_free(struct ts_type* t)
 {
     for( int f = 0; f < t->file_count; f++ )
-        free(t->files[f]);
-    free(t->files);
-    free(t->file_ids);
-    free(t->file_sizes);
-    free(t->client_ids);
+        ToriMem_Free(ToriMem_ServerContent(), t->files[f]);
+    ToriMem_Free(ToriMem_ServerContent(), t->files);
+    ToriMem_Free(ToriMem_ServerContent(), t->file_ids);
+    ToriMem_Free(ToriMem_ServerContent(), t->file_sizes);
+    ToriMem_Free(ToriMem_ServerContent(), t->client_ids);
     t->files = NULL;
     t->file_ids = NULL;
     t->file_sizes = NULL;
@@ -408,21 +410,21 @@ TorirsPack_ServerFree(struct TorirsPack_Server* server)
     {
         ts_list_free(&server->types[t].bodies);
         ts_list_free(&server->types[t].bands);
-        free(server->types[t].default_section);
-        free(server->types[t].register_text);
-        free(server->types[t].reg);
+        ToriMem_Free(ToriMem_ServerContent(), server->types[t].default_section);
+        ToriMem_Free(ToriMem_ServerContent(), server->types[t].register_text);
+        ToriMem_Free(ToriMem_ServerContent(), server->types[t].reg);
         ts_type_files_free(&server->types[t]);
     }
-    free(server->types);
-    free(server->scripts_moved);
-    free(server->client_id_groups);
-    free(server->register_groups);
-    free(server->scripts_dir);
-    free(server->scripts_dbg);
-    free(server->blob);
+    ToriMem_Free(ToriMem_ServerContent(), server->types);
+    ToriMem_Free(ToriMem_ServerContent(), server->scripts_moved);
+    ToriMem_Free(ToriMem_ServerContent(), server->client_id_groups);
+    ToriMem_Free(ToriMem_ServerContent(), server->register_groups);
+    ToriMem_Free(ToriMem_ServerContent(), server->scripts_dir);
+    ToriMem_Free(ToriMem_ServerContent(), server->scripts_dbg);
+    ToriMem_Free(ToriMem_ServerContent(), server->blob);
     if( server->reuse_disk )
         RSCache_Dat2DiskFree(server->reuse_disk);
-    free(server);
+    ToriMem_Free(ToriMem_ServerContent(), server);
 }
 
 void
@@ -432,21 +434,21 @@ TorirsPack_ServerReset(struct TorirsPack_Server* server)
     RSCache_Dat2DiskFree(server->previous_disk);
     server->previous_disk = NULL;
     server->skip_indexes = 0;
-    free(server->client_id_groups);
+    ToriMem_Free(ToriMem_ServerContent(), server->client_id_groups);
     server->client_id_groups = NULL;
     server->client_id_group_count = 0;
-    free(server->register_groups);
+    ToriMem_Free(ToriMem_ServerContent(), server->register_groups);
     server->register_groups = NULL;
     server->register_group_count = 0;
-    free(server->scripts_dir);
+    ToriMem_Free(ToriMem_ServerContent(), server->scripts_dir);
     server->scripts_dir = NULL;
-    free(server->scripts_dbg);
+    ToriMem_Free(ToriMem_ServerContent(), server->scripts_dbg);
     server->scripts_dbg = NULL;
     server->scripts_dbg_size = 0;
     server->scripts_index = NULL;
     server->scripts_file_count = 0;
     server->scripts_written = 0;
-    free(server->blob);
+    ToriMem_Free(ToriMem_ServerContent(), server->blob);
     server->blob = NULL;
     server->extra_count = 0;
     server->gathered_from = NULL;
@@ -465,7 +467,7 @@ TorirsPack_ServerReset(struct TorirsPack_Server* server)
     server->reuse_disk = NULL;
     server->reuse_tried = 0;
     server->scripts_reused = 0;
-    free(server->scripts_moved);
+    ToriMem_Free(ToriMem_ServerContent(), server->scripts_moved);
     server->scripts_moved = NULL;
     server->scripts_moved_count = 0;
     server->scripts_moved_known = 0;
@@ -474,10 +476,10 @@ TorirsPack_ServerReset(struct TorirsPack_Server* server)
         struct ts_type* type = &server->types[t];
 
         /* The registers are read again with the records' check. */
-        free(type->register_text);
+        ToriMem_Free(ToriMem_ServerContent(), type->register_text);
         type->register_text = NULL;
         type->register_size = 0;
-        free(type->reg);
+        ToriMem_Free(ToriMem_ServerContent(), type->reg);
         type->reg = NULL;
         type->clean = 0;
     }
@@ -507,9 +509,9 @@ TorirsPack_ServerRelease(struct TorirsPack_Server* server)
 
     if( !server )
         return NULL;
-    held = calloc(1, sizeof(*held));
+    held = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*held));
     assert(held);
-    held->types = calloc((size_t)server->type_count + 1, sizeof(*held->types));
+    held->types = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)server->type_count + 1, sizeof(*held->types));
     assert(held->types);
     for( int t = 0; t < server->type_count; t++ )
     {
@@ -517,7 +519,7 @@ TorirsPack_ServerRelease(struct TorirsPack_Server* server)
 
         if( !server->lists_held || !type->records )
             continue;
-        held->types[held->count].name = strdup(type->layout->name);
+        held->types[held->count].name = ToriMem_Strdup(ToriMem_ServerContent(), type->layout->name);
         assert(held->types[held->count].name);
         held->types[held->count].bodies = type->bodies;
         held->types[held->count].bands = type->bands;
@@ -542,13 +544,13 @@ TorirsPack_HeldFree(struct TorirsPack_Held* held)
         return;
     for( int i = 0; i < held->count; i++ )
     {
-        free(held->types[i].name);
+        ToriMem_Free(ToriMem_ServerContent(), held->types[i].name);
         ts_list_free(&held->types[i].bodies);
         ts_list_free(&held->types[i].bands);
-        free(held->types[i].default_section);
+        ToriMem_Free(ToriMem_ServerContent(), held->types[i].default_section);
     }
-    free(held->types);
-    free(held);
+    ToriMem_Free(ToriMem_ServerContent(), held->types);
+    ToriMem_Free(ToriMem_ServerContent(), held);
 }
 
 void
@@ -621,11 +623,12 @@ ts_list_add(
     if( list->count == list->capacity )
     {
         list->capacity = list->capacity ? list->capacity * 2 : 256;
-        list->items = realloc(list->items, (size_t)list->capacity * sizeof(*list->items));
+        list->items = ToriMem_Realloc(
+            ToriMem_ServerContent(), list->items, (size_t)list->capacity * sizeof(*list->items));
         assert(list->items);
     }
     list->items[list->count].id = id;
-    list->items[list->count].name = strdup(name);
+    list->items[list->count].name = ToriMem_Strdup(ToriMem_ServerContent(), name);
     assert(list->items[list->count].name);
     list->items[list->count].data = data;
     list->items[list->count].size = size;
@@ -657,7 +660,7 @@ TorirsPack_ServerAddBody(
                 type, name);
         return 0;
     }
-    copy = malloc(size);
+    copy = ToriMem_Alloc(ToriMem_ServerContent(), size);
     assert(copy);
     memcpy(copy, data, size);
     ts_list_add(&t->bodies, id, name, copy, size);
@@ -696,7 +699,7 @@ TorirsPack_ServerAddBand(
         return 0;
     }
     bound = TorirsPack_SectionBound(reg, record);
-    section = malloc(bound);
+    section = ToriMem_Alloc(ToriMem_ServerContent(), bound);
     assert(section);
     size = TorirsPack_SectionEncode(reg, record, section, bound);
     if( id < 0 )
@@ -706,14 +709,14 @@ TorirsPack_ServerAddBand(
         t->default_section = size ? section : NULL;
         t->default_size = size;
         if( !size )
-            free(section);
+            ToriMem_Free(ToriMem_ServerContent(), section);
         return 1;
     }
     if( size == 0 )
     {
         /* A band with no stated field is no section: the record is its client
          * body alone, as a record the band never named. */
-        free(section);
+        ToriMem_Free(ToriMem_ServerContent(), section);
         return 1;
     }
     ts_list_add(&t->bands, (uint32_t)id, name, section, size);
@@ -736,17 +739,17 @@ TorirsPack_ServerAddRegister(
     assert(t);
     assert(t->records);
     assert(!t->register_text);
-    t->reg = malloc(sizeof(*t->reg));
+    t->reg = ToriMem_Alloc(ToriMem_ServerContent(), sizeof(*t->reg));
     assert(t->reg);
     RSCache_RegisterParse(t->reg, type, text ? text : "", size);
     if( t->reg->rejected || (t->reg->band_count > 0 && RSCache_RegisterCheck(t->reg) != 0) )
     {
         fprintf(stderr, "torirspack: fields/%s.ini is not a register a reader can use\n", type);
-        free(t->reg);
+        ToriMem_Free(ToriMem_ServerContent(), t->reg);
         t->reg = NULL;
         return 0;
     }
-    t->register_text = malloc((size_t)size + 1);
+    t->register_text = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
     assert(t->register_text);
     if( size )
         memcpy(t->register_text, text, size);
@@ -780,13 +783,13 @@ read_register_file(
         fclose(file);
         return -1;
     }
-    *out = malloc((size_t)size + 1);
+    *out = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
     assert(*out);
     if( fread(*out, 1, (size_t)size, file) != (size_t)size )
     {
         fprintf(stderr, "torirspack: %s: short read\n", path);
         fclose(file);
-        free(*out);
+        ToriMem_Free(ToriMem_ServerContent(), *out);
         *out = NULL;
         return -1;
     }
@@ -815,12 +818,12 @@ read_whole_file(
         fclose(file);
         return -1;
     }
-    *out = malloc((size_t)size + 1);
+    *out = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
     assert(*out);
     if( size > 0 && fread(*out, 1, (size_t)size, file) != (size_t)size )
     {
         fclose(file);
-        free(*out);
+        ToriMem_Free(ToriMem_ServerContent(), *out);
         *out = NULL;
         return -1;
     }
@@ -849,11 +852,11 @@ TorirsPack_ServerScripts(
     {
         fprintf(stderr, "torirspack: %s: %s (sscompile writes it beside script.dat)\n", path,
                 r == 0 ? "missing" : (r < 0 ? "does not read" : "is not 8 bytes"));
-        free(info);
+        ToriMem_Free(ToriMem_ServerContent(), info);
         return 0;
     }
     memcpy(server->scripts_info, info, TORIRSPACK_SCRIPTS_INFO_SIZE);
-    free(info);
+    ToriMem_Free(ToriMem_ServerContent(), info);
     server->scripts_entry_count = (int32_t)get32(server->scripts_info);
     server->scripts_version = (int32_t)get32(server->scripts_info + 4);
     if( server->scripts_entry_count < 0 )
@@ -873,7 +876,7 @@ TorirsPack_ServerScripts(
     if( server->scripts_dbg )
         server->scripts_files[server->scripts_file_count++] = TORIRSPACK_SCRIPTS_FILE_DBG;
     server->scripts_files[server->scripts_file_count++] = TORIRSPACK_SCRIPTS_FILE_INDEX;
-    server->scripts_dir = strdup(dir);
+    server->scripts_dir = ToriMem_Strdup(ToriMem_ServerContent(), dir);
     assert(server->scripts_dir);
     return 1;
 }
@@ -948,7 +951,7 @@ io_put(
     {
         while( io->size + n > io->capacity )
             io->capacity = io->capacity ? io->capacity * 2 : (size_t)1 << 20;
-        io->data = realloc(io->data, io->capacity);
+        io->data = ToriMem_Realloc(ToriMem_ServerContent(), io->data, io->capacity);
         assert(io->data);
     }
     memcpy(io->data + io->size, p, n);
@@ -1040,12 +1043,12 @@ gathered_read_list(
         if( !ok )
             break;
         name[name_length] = '\0';
-        data = malloc(size ? size : 1);
+        data = ToriMem_Alloc(ToriMem_ServerContent(), size ? size : 1);
         assert(data);
         ok = io_get(f, data, size);
         if( !ok )
         {
-            free(data);
+            ToriMem_Free(ToriMem_ServerContent(), data);
             break;
         }
         ts_list_add(list, id, name, data, size);
@@ -1171,7 +1174,7 @@ gathered_read(
              io_get(f, &type->default_size, sizeof(type->default_size)) && type->default_size < 0x10000000u;
         if( ok && type->default_size )
         {
-            type->default_section = malloc(type->default_size);
+            type->default_section = ToriMem_Alloc(ToriMem_ServerContent(), type->default_size);
             assert(type->default_section);
             ok = io_get(f, type->default_section, type->default_size);
         }
@@ -1183,7 +1186,7 @@ gathered_read(
         {
             ts_list_free(&server->types[t].bodies);
             ts_list_free(&server->types[t].bands);
-            free(server->types[t].default_section);
+            ToriMem_Free(ToriMem_ServerContent(), server->types[t].default_section);
             server->types[t].default_section = NULL;
             server->types[t].default_size = 0;
             server->types[t].has_default = 0;
@@ -1230,7 +1233,7 @@ gathered_read_types(
              saved[t].default_size < 0x10000000u;
         if( ok && saved[t].default_size )
         {
-            saved[t].default_section = malloc(saved[t].default_size);
+            saved[t].default_section = ToriMem_Alloc(ToriMem_ServerContent(), saved[t].default_size);
             assert(saved[t].default_section);
             ok = io_get(f, saved[t].default_section, saved[t].default_size);
         }
@@ -1279,15 +1282,15 @@ ts_list_take_unplanned(
         if( to->count == to->capacity )
         {
             to->capacity = to->capacity ? to->capacity * 2 : 256;
-            to->items = realloc(to->items, (size_t)to->capacity * sizeof(*to->items));
+            to->items = ToriMem_Realloc(ToriMem_ServerContent(), to->items, (size_t)to->capacity * sizeof(*to->items));
             assert(to->items);
         }
         to->items[to->count] = *e;
         if( copy )
         {
-            to->items[to->count].name = strdup(e->name);
+            to->items[to->count].name = ToriMem_Strdup(ToriMem_ServerContent(), e->name);
             assert(to->items[to->count].name);
-            to->items[to->count].data = malloc(e->size ? e->size : 1);
+            to->items[to->count].data = ToriMem_Alloc(ToriMem_ServerContent(), e->size ? e->size : 1);
             assert(to->items[to->count].data);
             memcpy(to->items[to->count].data, e->data, e->size);
         }
@@ -1377,7 +1380,7 @@ TorirsPack_ServerCollect(
         {
             if( !TorirsPack_ServerAddRegister(server, type->layout->name, text, size) )
                 ok = 0;
-            free(text);
+            ToriMem_Free(ToriMem_ServerContent(), text);
         }
     }
     if( !ok )
@@ -1412,7 +1415,7 @@ TorirsPack_ServerCollect(
         {
             ts_list_free(&server->types[t].bodies);
             ts_list_free(&server->types[t].bands);
-            free(server->types[t].default_section);
+            ToriMem_Free(ToriMem_ServerContent(), server->types[t].default_section);
             server->types[t].default_section = NULL;
             server->types[t].default_size = 0;
             server->types[t].has_default = 0;
@@ -1429,8 +1432,8 @@ TorirsPack_ServerCollect(
      * CP_TypeRecord) and gathered and recorded otherwise. */
     if( server->gathered_common_reads && ctx->prevbuild )
     {
-        saved = calloc((size_t)server->type_count + 1, sizeof(*saved));
-        present = calloc((size_t)server->type_count + 1, 1);
+        saved = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)server->type_count + 1, sizeof(*saved));
+        present = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)server->type_count + 1, 1);
         assert(saved);
         assert(present);
         if( server->lists_held )
@@ -1562,7 +1565,7 @@ TorirsPack_ServerCollect(
                     continue;
                 ts_list_free(&type->bodies);
                 ts_list_free(&type->bands);
-                free(type->default_section);
+                ToriMem_Free(ToriMem_ServerContent(), type->default_section);
                 type->bodies = saved[t].bodies;
                 type->bands = saved[t].bands;
                 type->has_default = saved[t].has_default;
@@ -1575,10 +1578,10 @@ TorirsPack_ServerCollect(
         {
             ts_list_free(&saved[t].bodies);
             ts_list_free(&saved[t].bands);
-            free(saved[t].default_section);
+            ToriMem_Free(ToriMem_ServerContent(), saved[t].default_section);
         }
-        free(saved);
-        free(present);
+        ToriMem_Free(ToriMem_ServerContent(), saved);
+        ToriMem_Free(ToriMem_ServerContent(), present);
     }
     if( server->gathered_taken )
         printf("torirspack: %d type(s) of the gathering taken from %s\n", server->gathered_taken,
@@ -1650,7 +1653,7 @@ ts_type_build(
 {
     const struct RSCache_PackRevType* layout = t->layout;
     int capacity = t->bodies.count + t->bands.count + 1;
-    uint32_t* client = malloc((size_t)capacity * sizeof(*client));
+    uint32_t* client = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)capacity * sizeof(*client));
     int client_count = 0;
     int b = 0;
     int s = 0;
@@ -1663,9 +1666,9 @@ ts_type_build(
         qsort(t->bodies.items, (size_t)t->bodies.count, sizeof(struct ts_entry), entry_order);
     if( t->bands.count > 1 )
         qsort(t->bands.items, (size_t)t->bands.count, sizeof(struct ts_entry), entry_order);
-    t->file_ids = malloc((size_t)capacity * sizeof(*t->file_ids));
-    t->files = calloc((size_t)capacity, sizeof(*t->files));
-    t->file_sizes = malloc((size_t)capacity * sizeof(*t->file_sizes));
+    t->file_ids = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)capacity * sizeof(*t->file_ids));
+    t->files = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)capacity, sizeof(*t->files));
+    t->file_sizes = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)capacity * sizeof(*t->file_sizes));
     assert(t->file_ids);
     assert(t->files);
     assert(t->file_sizes);
@@ -1768,10 +1771,10 @@ ts_type_build(
                             "state the record",
                     layout->name, listed);
     t->client_ids_size = 4 + 4 * (uint32_t)client_count;
-    t->client_ids = malloc(t->client_ids_size);
+    t->client_ids = ToriMem_Alloc(ToriMem_ServerContent(), t->client_ids_size);
     assert(t->client_ids);
     TorirsPack_IdsEncode(client, client_count, t->client_ids, t->client_ids_size);
-    free(client);
+    ToriMem_Free(ToriMem_ServerContent(), client);
     printf("  %-11s %6d record(s) (%d with a server section, %d without a client body)%s, "
            "%d client-visible\n",
            layout->name, t->file_count - t->has_default, t->bands.count, no_body,
@@ -1789,11 +1792,10 @@ ts_find_scripts_index(
     int* errors)
 {
     char want[1200];
-    char* want_real;
+    char want_real[PATH_MAX];
 
     snprintf(want, sizeof(want), "%s/%s", server->scripts_dir, TORIRSPACK_SCRIPTS_PACK);
-    want_real = realpath(want, NULL);
-    if( !want_real )
+    if( !realpath(want, want_real) )
     {
         build_error(errors, "%s: missing (sscompile writes it with the blobs)", want);
         return;
@@ -1804,14 +1806,12 @@ ts_find_scripts_index(
 
         for( int p = 0; p < index->pack_count; p++ )
         {
-            char* real;
+            char real[PATH_MAX];
 
             if( index->packs[p].output != server->output )
                 continue;
-            real = realpath(index->packs[p].path, NULL);
-            if( real && strcmp(real, want_real) == 0 )
+            if( realpath(index->packs[p].path, real) && strcmp(real, want_real) == 0 )
                 server->scripts_index = index;
-            free(real);
         }
     }
     if( !server->scripts_index )
@@ -1836,7 +1836,6 @@ ts_find_scripts_index(
                index->id, index->group_count, server->scripts_entry_count,
                server->scripts_version, server->scripts_dbg ? "script.dbg" : "no script.dbg");
     }
-    free(want_real);
 }
 
 /* Does the output list a group of this name (in any index)? */
@@ -2036,8 +2035,8 @@ src_whole(
         RSCache_Dat2DiskArchiveFree(raw);
         return 1;
     }
-    free(server->blob);
-    server->blob = malloc((size_t)raw->data_size);
+    ToriMem_Free(ToriMem_ServerContent(), server->blob);
+    server->blob = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)raw->data_size);
     assert(server->blob);
     memcpy(server->blob, raw->data, (size_t)raw->data_size);
     whole->data = server->blob;
@@ -2070,7 +2069,7 @@ src_file(
         size_t name_length = strlen(group->name);
         int r;
 
-        free(server->blob);
+        ToriMem_Free(ToriMem_ServerContent(), server->blob);
         server->blob = NULL;
         snprintf(path, sizeof(path), "%s/%s/%u", server->scripts_dir, TORIRSPACK_SCRIPTS_BLOBS,
                  group->id);
@@ -2215,8 +2214,8 @@ TorirsPack_ServerScriptsMoved(
 {
     assert(server);
     assert(ids || count == 0);
-    free(server->scripts_moved);
-    server->scripts_moved = malloc(((size_t)count + 1) * sizeof(int32_t));
+    ToriMem_Free(ToriMem_ServerContent(), server->scripts_moved);
+    server->scripts_moved = ToriMem_Alloc(ToriMem_ServerContent(), ((size_t)count + 1) * sizeof(int32_t));
     assert(server->scripts_moved);
     if( count )
         memcpy(server->scripts_moved, ids, (size_t)count * sizeof(int32_t));
@@ -2329,8 +2328,9 @@ TorirsPack_ServerBuild(
 
     printf("Laying out the %s output\n", server->config->outputs[server->output].name);
     ts_time(NULL);
-    free(server->client_id_groups);
-    server->client_id_groups = malloc(((size_t)server->type_count + 1) * sizeof(uint32_t));
+    ToriMem_Free(ToriMem_ServerContent(), server->client_id_groups);
+    server->client_id_groups = ToriMem_Alloc(
+        ToriMem_ServerContent(), ((size_t)server->type_count + 1) * sizeof(uint32_t));
     assert(server->client_id_groups);
     server->client_id_group_count = 0;
     for( int t = 0; t < server->type_count; t++ )
@@ -2350,8 +2350,9 @@ TorirsPack_ServerBuild(
     }
     qsort(server->client_id_groups, (size_t)server->client_id_group_count, sizeof(uint32_t),
           id_order);
-    free(server->register_groups);
-    server->register_groups = malloc(((size_t)server->type_count + 1) * sizeof(uint32_t));
+    ToriMem_Free(ToriMem_ServerContent(), server->register_groups);
+    server->register_groups = ToriMem_Alloc(
+        ToriMem_ServerContent(), ((size_t)server->type_count + 1) * sizeof(uint32_t));
     assert(server->register_groups);
     server->register_group_count = 0;
     for( int t = 0; t < server->type_count; t++ )

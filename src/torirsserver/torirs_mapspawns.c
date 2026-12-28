@@ -1,6 +1,7 @@
 /*
  * The `mapspawns` index's bytes (torirs_mapspawns.h). libc only.
  */
+#include "mem/torirs_mem.h"
 #include "torirs_mapspawns.h"
 
 #include <assert.h>
@@ -18,11 +19,11 @@ ToriRSMapSpawns_Free(struct ToriRSMapSpawns* spawns)
 {
     if( !spawns )
         return;
-    free(spawns->npcs);
-    free(spawns->objs);
+    ToriMem_Free(ToriMem_ServerContent(), spawns->npcs);
+    ToriMem_Free(ToriMem_ServerContent(), spawns->objs);
     for( int f = 0; f < spawns->file_count; f++ )
-        free(spawns->files[f].path);
-    free(spawns->files);
+        ToriMem_Free(ToriMem_ServerContent(), spawns->files[f].path);
+    ToriMem_Free(ToriMem_ServerContent(), spawns->files);
     memset(spawns, 0, sizeof(*spawns));
 }
 
@@ -43,12 +44,12 @@ ToriRSMapSpawns_EncodedFree(struct ToriRSMapSpawnsEncoded* encoded)
 {
     if( !encoded )
         return;
-    free(encoded->info);
+    ToriMem_Free(ToriMem_ServerContent(), encoded->info);
     for( int s = 0; s < encoded->square_count; s++ )
-        free(encoded->squares[s]);
-    free(encoded->squares);
-    free(encoded->square_ids);
-    free(encoded->square_sizes);
+        ToriMem_Free(ToriMem_ServerContent(), encoded->squares[s]);
+    ToriMem_Free(ToriMem_ServerContent(), encoded->squares);
+    ToriMem_Free(ToriMem_ServerContent(), encoded->square_ids);
+    ToriMem_Free(ToriMem_ServerContent(), encoded->square_sizes);
     memset(encoded, 0, sizeof(*encoded));
 }
 
@@ -70,7 +71,7 @@ buf_room(
     {
         while( b->size + n > b->capacity )
             b->capacity = b->capacity ? b->capacity * 2 : 256;
-        b->data = realloc(b->data, b->capacity);
+        b->data = ToriMem_Realloc(ToriMem_ServerContent(), b->data, b->capacity);
         assert(b->data);
     }
     b->size += n;
@@ -163,8 +164,8 @@ ToriRSMapSpawns_Encode(
     assert(spawns->file_count == 0 || spawns->files);
     memset(out, 0, sizeof(*out));
 
-    npc_rows = malloc(((size_t)spawns->npc_count + 1) * sizeof(*npc_rows));
-    obj_rows = malloc(((size_t)spawns->obj_count + 1) * sizeof(*obj_rows));
+    npc_rows = ToriMem_Alloc(ToriMem_ServerContent(), ((size_t)spawns->npc_count + 1) * sizeof(*npc_rows));
+    obj_rows = ToriMem_Alloc(ToriMem_ServerContent(), ((size_t)spawns->obj_count + 1) * sizeof(*obj_rows));
     assert(npc_rows);
     assert(obj_rows);
     for( int i = 0; i < spawns->npc_count; i++ )
@@ -194,11 +195,13 @@ ToriRSMapSpawns_Encode(
     qsort(obj_rows, (size_t)spawns->obj_count, sizeof(*obj_rows), square_row_order);
 
     /* The squares, ascending: the union of both lists' squares. */
-    out->square_ids = malloc(((size_t)spawns->npc_count + (size_t)spawns->obj_count + 1) *
+    out->square_ids = ToriMem_Alloc(
+        ToriMem_ServerContent(), ((size_t)spawns->npc_count + (size_t)spawns->obj_count + 1) *
                              sizeof(*out->square_ids));
-    out->squares = calloc((size_t)spawns->npc_count + (size_t)spawns->obj_count + 1,
+    out->squares = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)spawns->npc_count + (size_t)spawns->obj_count + 1,
                           sizeof(*out->squares));
-    out->square_sizes = malloc(((size_t)spawns->npc_count + (size_t)spawns->obj_count + 1) *
+    out->square_sizes = ToriMem_Alloc(
+        ToriMem_ServerContent(), ((size_t)spawns->npc_count + (size_t)spawns->obj_count + 1) *
                                sizeof(*out->square_sizes));
     assert(out->square_ids);
     assert(out->squares);
@@ -250,8 +253,8 @@ ToriRSMapSpawns_Encode(
         out->square_sizes[out->square_count] = b.size;
         out->square_count++;
     }
-    free(npc_rows);
-    free(obj_rows);
+    ToriMem_Free(ToriMem_ServerContent(), npc_rows);
+    ToriMem_Free(ToriMem_ServerContent(), obj_rows);
 
     memset(&info, 0, sizeof(info));
     put32(&info, TORIRS_MAPSPAWNS_VERSION);
@@ -449,7 +452,7 @@ ToriRSMapSpawns_Decode(
         memcpy(out->events.names[e], name, strlen(name) + 1);
         out->events.count++;
     }
-    out->files = calloc((size_t)file_count + 1, sizeof(*out->files));
+    out->files = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)file_count + 1, sizeof(*out->files));
     assert(out->files);
     for( uint32_t f = 0; f < file_count; f++ )
     {
@@ -463,7 +466,7 @@ ToriRSMapSpawns_Decode(
         file->obj_count = get32(&r);
         if( r.bad || !path )
             return fail(out, why, why_size, "file %u of %u is cut short", f, file_count);
-        file->path = strdup(path);
+        file->path = ToriMem_Strdup(ToriMem_ServerContent(), path);
         assert(file->path);
         out->file_count++;
         if( file->npc_first != npc_next || file->obj_first != obj_next ||
@@ -479,10 +482,10 @@ ToriRSMapSpawns_Decode(
     if( r.at != r.size )
         return fail(out, why, why_size, "%u bytes after the file table", r.size - r.at);
 
-    out->npcs = calloc((size_t)npc_count + 1, sizeof(*out->npcs));
-    out->objs = calloc((size_t)obj_count + 1, sizeof(*out->objs));
-    npc_seen = calloc((size_t)npc_count + 1, 1);
-    obj_seen = calloc((size_t)obj_count + 1, 1);
+    out->npcs = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)npc_count + 1, sizeof(*out->npcs));
+    out->objs = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)obj_count + 1, sizeof(*out->objs));
+    npc_seen = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)npc_count + 1, 1);
+    obj_seen = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)obj_count + 1, 1);
     assert(out->npcs);
     assert(out->objs);
     assert(npc_seen);
@@ -570,8 +573,8 @@ ToriRSMapSpawns_Decode(
         {
             uint32_t id = square_ids[s];
 
-            free(npc_seen);
-            free(obj_seen);
+            ToriMem_Free(ToriMem_ServerContent(), npc_seen);
+            ToriMem_Free(ToriMem_ServerContent(), obj_seen);
             return fail(out, why, why_size,
                         "square %u (%u_%u): %s", id, id >> 8, id & 0xFF,
                         r.bad ? "cut short"
@@ -584,8 +587,8 @@ ToriRSMapSpawns_Decode(
     {
         if( !npc_seen[i] )
         {
-            free(npc_seen);
-            free(obj_seen);
+            ToriMem_Free(ToriMem_ServerContent(), npc_seen);
+            ToriMem_Free(ToriMem_ServerContent(), obj_seen);
             return fail(out, why, why_size, "no square holds npc row %u", i);
         }
     }
@@ -593,12 +596,12 @@ ToriRSMapSpawns_Decode(
     {
         if( !obj_seen[i] )
         {
-            free(npc_seen);
-            free(obj_seen);
+            ToriMem_Free(ToriMem_ServerContent(), npc_seen);
+            ToriMem_Free(ToriMem_ServerContent(), obj_seen);
             return fail(out, why, why_size, "no square holds obj row %u", i);
         }
     }
-    free(npc_seen);
-    free(obj_seen);
+    ToriMem_Free(ToriMem_ServerContent(), npc_seen);
+    ToriMem_Free(ToriMem_ServerContent(), obj_seen);
     return 1;
 }

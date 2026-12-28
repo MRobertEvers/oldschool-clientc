@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "torirs_server_ge.h"
 
 #include "torirs_server_savefile.h"
@@ -59,7 +60,7 @@ ge_append(void)
     if( g_count == g_cap )
     {
         int cap = g_cap ? g_cap * 2 : 64;
-        struct GeOffer* grown = realloc(g_offers, (size_t)cap * sizeof(*grown));
+        struct GeOffer* grown = ToriMem_Realloc(ToriMem_ServerPlayers(), g_offers, (size_t)cap * sizeof(*grown));
 
         assert(grown);
         g_offers = grown;
@@ -379,7 +380,7 @@ ToriRSServer_GeTakeChanged(int64_t* owners, int* slots, int cap)
 void
 ToriRSServer_GeReset(void)
 {
-    free(g_offers);
+    ToriMem_Free(ToriMem_ServerPlayers(), g_offers);
     g_offers = NULL;
     g_count = 0;
     g_cap = 0;

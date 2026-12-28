@@ -30,6 +30,7 @@ MainTeardown_Shutdown(struct MainHost* host, struct App* a)
     ToriMem_Free(ToriMem_Process(), host->harness.sim_pixels);
     host->harness.sim_pixels = NULL;
     host->harness.sim_pixel_count = 0;
+    MainSim_InputFree();
     ToriMem_Shutdown();
 }
 

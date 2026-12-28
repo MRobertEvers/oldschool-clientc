@@ -259,7 +259,7 @@ blob_put(
     {
         while( building->blob_used + (size_t)len > building->blob_cap )
             building->blob_cap = building->blob_cap ? building->blob_cap * 2 : 65536;
-        building->blobs = realloc(building->blobs, building->blob_cap);
+        building->blobs = ToriMem_Realloc(ToriMem_Net(), building->blobs, building->blob_cap);
         assert(building->blobs);
     }
     if( len > 0 )
@@ -310,7 +310,7 @@ record_player_op(
     if( building->player_op_count == building->player_op_cap )
     {
         building->player_op_cap = building->player_op_cap ? building->player_op_cap * 2 : 1024;
-        building->player_ops = realloc(
+        building->player_ops = ToriMem_Realloc(ToriMem_Net(),
             building->player_ops, (size_t)building->player_op_cap * sizeof(*building->player_ops));
         assert(building->player_ops);
     }
@@ -333,8 +333,8 @@ record_player_op(
     /* Where it stands in the frame, in whichever order the block sent it:
      * a reference into the recording, not a copy. */
     {
-        uint8_t* wire = malloc((size_t)len);
-        uint8_t* back = malloc((size_t)len);
+        uint8_t* wire = ToriMem_Alloc(ToriMem_Net(), (size_t)len);
+        uint8_t* back = ToriMem_Alloc(ToriMem_Net(), (size_t)len);
 
         assert(wire);
         assert(back);
@@ -352,8 +352,8 @@ record_player_op(
             copy->blob_order = (int8_t)k_blob_orders[k];
             copy->blob_offset = fr->offset + (uint32_t)at;
         }
-        free(wire);
-        free(back);
+        ToriMem_Free(ToriMem_Net(), wire);
+        ToriMem_Free(ToriMem_Net(), back);
     }
     if( copy->blob_order >= 0 )
     {
@@ -1048,7 +1048,7 @@ ledger_key_take(
     memset(key, 0, sizeof(*key));
     key->tick = state->tick;
     key->next_frame = state->next_frame;
-    key->pi = malloc(sizeof(*key->pi));
+    key->pi = ToriMem_Alloc(ToriMem_Net(), sizeof(*key->pi));
     assert(key->pi);
     memcpy(key->pi, &state->pi, sizeof(*key->pi));
     for( int i = 0; i < REPLAY_LEDGER_PLAYER_SLOTS; i++ )
@@ -1065,7 +1065,7 @@ ledger_key_take(
     key->player_count = players;
     if( players > 0 )
     {
-        key->players = malloc((size_t)players * sizeof(*key->players));
+        key->players = ToriMem_Alloc(ToriMem_Net(), (size_t)players * sizeof(*key->players));
         assert(key->players);
     }
     players = 0;
@@ -1081,7 +1081,7 @@ ledger_key_take(
     key->npc_count = state->npc_count;
     if( state->npc_count > 0 )
     {
-        key->npcs = malloc((size_t)state->npc_count * sizeof(*key->npcs));
+        key->npcs = ToriMem_Alloc(ToriMem_Net(), (size_t)state->npc_count * sizeof(*key->npcs));
         assert(key->npcs);
         memcpy(key->npcs, state->npcs, (size_t)state->npc_count * sizeof(*key->npcs));
     }
@@ -1095,9 +1095,9 @@ ledger_key_release(struct ReplayLedgerKey* key)
 {
     if( !key )
         return;
-    free(key->pi);
-    free(key->players);
-    free(key->npcs);
+    ToriMem_Free(ToriMem_Net(), key->pi);
+    ToriMem_Free(ToriMem_Net(), key->players);
+    ToriMem_Free(ToriMem_Net(), key->npcs);
     memset(key, 0, sizeof(*key));
 }
 
@@ -1501,14 +1501,14 @@ player_op_resolve(
         /* Into the keyframe's arena, in natural order, as the reader gave it. */
         if( copy->blob_order >= 0 )
         {
-            uint8_t* natural = malloc((size_t)copy->blob_len);
+            uint8_t* natural = ToriMem_Alloc(ToriMem_Net(), (size_t)copy->blob_len);
 
             assert(natural);
             blob_natural(ledger->rec->data + copy->blob_offset, copy->blob_len, copy->blob_order,
                          natural);
             op->appearance.appearance =
                 (uint8_t const*)ledger_kf_put(kf, natural, (size_t)copy->blob_len);
-            free(natural);
+            ToriMem_Free(ToriMem_Net(), natural);
         }
         else
             op->appearance.appearance = (uint8_t const*)ledger_kf_put(
@@ -1533,7 +1533,7 @@ npc_headicon_resolve(
     if( !ledger_parse(ledger, REPLAY_STICKY_FRAME(ref), &pkt) )
         return 0;
     assert(pkt._npc_headicon_specific.npc_index == npc_slot);
-    kf->npc_headicons = realloc(kf->npc_headicons, (size_t)(kf->npc_headicon_count + 1) *
+    kf->npc_headicons = ToriMem_Realloc(ToriMem_Net(), kf->npc_headicons, (size_t)(kf->npc_headicon_count + 1) *
                                                        sizeof(*kf->npc_headicons));
     assert(kf->npc_headicons);
     h = &kf->npc_headicons[kf->npc_headicon_count++];
@@ -1560,15 +1560,15 @@ ledger_entity_keyframe(
     assert(kf);
     memset(&cache, 0, sizeof(cache));
     cache.frame = UINT32_MAX;
-    cache.list.ops = malloc(LEDGER_INFO_OPS * sizeof(RsprotInfoOp));
-    cache.list.bytes = malloc(LEDGER_INFO_BYTES);
+    cache.list.ops = ToriMem_Alloc(ToriMem_Net(), LEDGER_INFO_OPS * sizeof(RsprotInfoOp));
+    cache.list.bytes = ToriMem_Alloc(ToriMem_Net(), LEDGER_INFO_BYTES);
     assert(cache.list.ops);
     assert(cache.list.bytes);
     rsprot_info_list_init(&cache.list, cache.list.ops, LEDGER_INFO_OPS, cache.list.bytes,
                           LEDGER_INFO_BYTES);
 
     kf->player_table_size = sizeof(state->pi);
-    kf->player_table = malloc(sizeof(state->pi));
+    kf->player_table = ToriMem_Alloc(ToriMem_Net(), sizeof(state->pi));
     assert(kf->player_table);
     memcpy(kf->player_table, &state->pi, sizeof(state->pi));
     kf->local_index = state->pi.local_index;
@@ -1578,7 +1578,7 @@ ledger_entity_keyframe(
 
     for( int i = 0; i < REPLAY_LEDGER_PLAYER_SLOTS; i++ )
         players += state->pi.high_res[i] != 0;
-    kf->players = calloc((size_t)(players > 0 ? players : 1), sizeof(*kf->players));
+    kf->players = ToriMem_Calloc(ToriMem_Net(), (size_t)(players > 0 ? players : 1), sizeof(*kf->players));
     assert(kf->players);
     for( int i = 0; i < REPLAY_LEDGER_PLAYER_SLOTS; i++ )
     {
@@ -1602,7 +1602,7 @@ ledger_entity_keyframe(
         p->op_count = kf->op_count - p->op_first;
     }
 
-    kf->npcs = calloc((size_t)(state->npc_count > 0 ? state->npc_count : 1), sizeof(*kf->npcs));
+    kf->npcs = ToriMem_Calloc(ToriMem_Net(), (size_t)(state->npc_count > 0 ? state->npc_count : 1), sizeof(*kf->npcs));
     assert(kf->npcs);
     for( int i = 0; i < state->npc_count; i++ )
     {
@@ -1628,7 +1628,7 @@ ledger_entity_keyframe(
                 ledger, src->sticky[REPLAY_NPC_HEADICON_SPECIFIC + s], src->slot, kf);
     }
     ledger_kf_fixup(kf);
-    free(cache.list.ops);
-    free(cache.list.bytes);
+    ToriMem_Free(ToriMem_Net(), cache.list.ops);
+    ToriMem_Free(ToriMem_Net(), cache.list.bytes);
     return ok;
 }

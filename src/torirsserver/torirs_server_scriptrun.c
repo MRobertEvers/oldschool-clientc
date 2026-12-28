@@ -2324,7 +2324,7 @@ disarm(struct ScriptBot* bot)
  * The cache half is the client's own cache, decoded here the way the client
  * decodes it (rscache's dat2 component reader; IF1 folds its button-2 target
  * mask in at bit 11), one interface at a time on first use and kept for the
- * process. */
+ * run (if_cache_free). */
 struct IfCacheEntry
 {
     int iface;
@@ -2333,6 +2333,18 @@ struct IfCacheEntry
 static struct IfCacheEntry* g_if_cache;
 static int g_if_cache_count;
 static int g_if_cache_cap;
+
+static void
+if_cache_free(void)
+{
+    for( int i = 0; i < g_if_cache_count; i++ )
+        if( g_if_cache[i].pack )
+            RSCache_Dat2ComponentPackFree(g_if_cache[i].pack);
+    ToriMem_Free(ToriMem_ServerPlayers(), g_if_cache);
+    g_if_cache = NULL;
+    g_if_cache_count = 0;
+    g_if_cache_cap = 0;
+}
 
 static struct RSCache_Dat2Component const*
 cache_component(
@@ -2363,7 +2375,8 @@ cache_component(
         if( g_if_cache_count == g_if_cache_cap )
         {
             g_if_cache_cap = g_if_cache_cap ? g_if_cache_cap * 2 : 64;
-            g_if_cache = realloc(g_if_cache, (size_t)g_if_cache_cap * sizeof(*g_if_cache));
+            g_if_cache = ToriMem_Realloc(
+                ToriMem_ServerPlayers(), g_if_cache, (size_t)g_if_cache_cap * sizeof(*g_if_cache));
             assert(g_if_cache);
         }
         g_if_cache[g_if_cache_count].iface = iface;
@@ -6486,6 +6499,7 @@ out:
         ScriptrunCore_Free(run.bots[i].core);
     }
     ScriptrunCore_FreeLocConfigs();
+    if_cache_free();
     /* The bots' planner tables (d_aplan, d_yellow_chains), made on first use. */
     action_plan_free();
     for( int i = 0; i < run.barrier_count; i++ )

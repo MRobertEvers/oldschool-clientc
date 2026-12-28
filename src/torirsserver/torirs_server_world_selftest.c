@@ -3144,7 +3144,7 @@ selftest_save_kept_placement(
                        "bronze_sword has a bank placeholder (%d)", placeholder);
         if( player->bank.slots && size > 8 && placeholder >= 0 )
         {
-            saved = (struct ToriRSServerItem*)malloc((size_t)size * sizeof(*saved));
+            saved = (struct ToriRSServerItem*)ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)size * sizeof(*saved));
             assert(saved);
             memcpy(saved, player->bank.slots, (size_t)size * sizeof(*saved));
             for( int i = 0; i < size; i++ )
@@ -3185,7 +3185,7 @@ selftest_save_kept_placement(
                            player->bank.slots[4].obj_id, player->save_kept.count);
 
             memcpy(player->bank.slots, saved, (size_t)size * sizeof(*saved));
-            free(saved);
+            ToriMem_Free(ToriMem_ServerWorld(), saved);
         }
     }
 
@@ -66676,8 +66676,8 @@ ToriRSServer_WorldSelftest(void)
      * screen's encoder read through it (segfault, 2026-12-10).
      */
     struct ToriRSServerPlayer* fixture_saved_players =
-        malloc(2 * sizeof(*fixture_saved_players));
-    struct ToriRSServerNpc* fixture_saved_npc = malloc(sizeof(*fixture_saved_npc));
+        ToriMem_Alloc(ToriMem_ServerWorld(), 2 * sizeof(*fixture_saved_players));
+    struct ToriRSServerNpc* fixture_saved_npc = ToriMem_Alloc(ToriMem_ServerWorld(), sizeof(*fixture_saved_npc));
 
     assert(fixture_saved_players);
     assert(fixture_saved_npc);
@@ -67356,8 +67356,8 @@ ToriRSServer_WorldSelftest(void)
 
     memcpy(&srv->players[0], fixture_saved_players, 2 * sizeof(*fixture_saved_players));
     memcpy(&srv->npcs[1], fixture_saved_npc, sizeof(*fixture_saved_npc));
-    free(fixture_saved_players);
-    free(fixture_saved_npc);
+    ToriMem_Free(ToriMem_ServerWorld(), fixture_saved_players);
+    ToriMem_Free(ToriMem_ServerWorld(), fixture_saved_npc);
 
     selftest_quest_imp(srv, player);
     selftest_reset_world(srv, player, 402, 402);

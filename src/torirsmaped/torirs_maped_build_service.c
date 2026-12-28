@@ -20,6 +20,7 @@
 
 #if TORIRSMAPED_JOBS_NATIVE
 
+#include "mem/torirs_mem.h"
 #include "devstore/devstore.h"
 
 #if !defined(_WIN32)
@@ -280,7 +281,7 @@ build_service_stop(
         fclose(service->answers);
     service->answers = NULL;
     service->answer_partial_length = 0;
-    free(service->out);
+    ToriMem_Free(ToriMem_ServerContent(), service->out);
     service->out = NULL;
     service->out_size = service->out_at = 0;
     service->in_answer = 0;
@@ -294,8 +295,8 @@ build_service_free(struct build_service* service)
     if( !service )
         return;
     build_service_stop(service, 3000);
-    free(service->answer);
-    free(service);
+    ToriMem_Free(ToriMem_Editor(), service->answer);
+    ToriMem_Free(ToriMem_Editor(), service);
 }
 
 /** The service of `setup` (its session folder, content tree, world and the
@@ -392,7 +393,7 @@ build_service_flush(struct build_service* service)
 #endif
         service->out_at += (size_t)wrote;
     }
-    free(service->out);
+    ToriMem_Free(ToriMem_ServerContent(), service->out);
     service->out = NULL;
     service->out_size = service->out_at = 0;
     return 1;
@@ -407,12 +408,12 @@ build_service_send(
 {
     if( service->out )
     {
-        char* joined = realloc(service->out, service->out_size + size);
+        char* joined = ToriMem_Realloc(ToriMem_ServerContent(), service->out, service->out_size + size);
         assert(joined);
         memcpy(joined + service->out_size, text, size);
         service->out = joined;
         service->out_size += size;
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
     }
     else
     {
@@ -443,7 +444,7 @@ build_service_answer_line(
     if( service->answer_size + n + 2 > service->answer_cap )
     {
         service->answer_cap = (service->answer_size + n + 2) * 2;
-        service->answer = realloc(service->answer, service->answer_cap);
+        service->answer = ToriMem_Realloc(ToriMem_Editor(), service->answer, service->answer_cap);
         assert(service->answer);
     }
     memcpy(service->answer + service->answer_size, line, n);

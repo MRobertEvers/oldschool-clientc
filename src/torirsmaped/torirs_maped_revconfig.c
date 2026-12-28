@@ -13,6 +13,7 @@
  * Nothing here waits for a child.
  */
 
+#include "mem/torirs_mem.h"
 #include "torirs_maped_revconfig.h"
 #include "devstore/devstore.h"
 
@@ -274,7 +275,7 @@ rc_read_file(
         fclose(file);
         return NULL;
     }
-    text = malloc((size_t)size + 1);
+    text = ToriMem_Alloc(ToriMem_Editor(), (size_t)size + 1);
     assert(text);
     size = (long)fread(text, 1, (size_t)size, file);
     fclose(file);
@@ -522,7 +523,7 @@ rc_job_service(struct ToriRSMapEd* maped)
         /* A made revconfig is a new pack/ folder: Open revconfig's list and
          * the catalog's revconfigs read it fresh on their next question. */
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
 }
 
 /** Start JOB `request` (refused into `job->summary` when it cannot be). */
@@ -684,7 +685,7 @@ rc_session_pid(const char* session_dir)
         if( key )
             pid = atoi(key + 1);
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
     return pid;
 }
 
@@ -703,7 +704,7 @@ rc_session_building(const char* session_dir)
     if( !text )
         return 0;
     building = strstr(text, "\"server\": \"building\"") != NULL;
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
     return building;
 }
 
@@ -857,14 +858,14 @@ handle_revconfig_states(
         session->alive = 0;
         return;
     }
-    states = malloc(sizeof(*states));
+    states = ToriMem_Alloc(ToriMem_Editor(), sizeof(*states));
     assert(states);
     rc_states(maped, states);
     memset(&out, 0, sizeof(out));
     ToriRSMapEdRc_PutStates(&out, states);
     send_buf(session, TORIRSMAPED_FACT_REVCONFIG_STATES, &out);
     ToriRSMapEd_BufFree(&out);
-    free(states);
+    ToriMem_Free(ToriMem_Editor(), states);
 }
 
 /* ---- CHANGES --------------------------------------------------------------- */
@@ -1029,7 +1030,7 @@ rc_changes_service(struct ToriRSMapEd* maped)
         snprintf(changes->note, sizeof(changes->note), "git status failed in the content tree (%s): no changes can be "
                                                        "shown",
             text && length ? strtok(text, "\r\n") : "is git installed, and is the tree a git checkout?");
-        free(text);
+        ToriMem_Free(ToriMem_Editor(), text);
         return;
     }
     for( int r = 0; r < 2; r++ )
@@ -1048,7 +1049,7 @@ rc_changes_service(struct ToriRSMapEd* maped)
             rc_git_prefix(r == 0 ? maped->content_dir : maped->repo_root, prefix, sizeof(prefix));
             ToriRSMapEdRc_ParseStatus(text, length, (uint32_t)r, world, &worlds, prefix, changes);
         }
-        free(text);
+        ToriMem_Free(ToriMem_Editor(), text);
     }
     if( g_rc_changes.code[1] != 0 )
         snprintf(changes->note, sizeof(changes->note), "the repository's revconfig/%s/ was not read (git status "
@@ -1070,10 +1071,10 @@ rc_changes_start(struct ToriRSMapEd* maped)
 
     if( g_rc_changes.owner != maped )
     {
-        free(g_rc_changes.last);
+        ToriMem_Free(ToriMem_Editor(), g_rc_changes.last);
         memset(&g_rc_changes, 0, sizeof(g_rc_changes));
         g_rc_changes.owner = maped;
-        g_rc_changes.last = calloc(1, sizeof(*g_rc_changes.last));
+        g_rc_changes.last = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*g_rc_changes.last));
         assert(g_rc_changes.last);
     }
     if( g_rc_changes.running )

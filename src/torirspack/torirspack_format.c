@@ -3,6 +3,7 @@
  * torirspack_server.c so the game server reads with the code the packer
  * writes with.
  */
+#include "mem/torirs_mem.h"
 #include "torirspack_format.h"
 
 #include "archive.h"
@@ -164,7 +165,7 @@ get_text(
         end++;
     if( end >= size )
         return NULL;
-    out = malloc((size_t)(end - *at) + 1);
+    out = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)(end - *at) + 1);
     assert(out);
     memcpy(out, data + *at, (size_t)(end - *at));
     out[end - *at] = '\0';
@@ -225,7 +226,7 @@ TorirsPack_SectionDecode(
             if( !text )
                 return -1;
             RSCache_BandRecordSetString(record, index, text);
-            free(text);
+            ToriMem_Free(ToriMem_ServerContent(), text);
             continue;
         }
         if( field->wire == RSCACHE_REGISTER_WIRE_LIST )
@@ -261,7 +262,7 @@ TorirsPack_SectionDecode(
                 if( ok )
                     RSCache_BandRecordAppendTuple(record, index, tuple, field->type_count);
                 for( int e = 0; e < field->type_count; e++ )
-                    free(tuple[e].s);
+                    ToriMem_Free(ToriMem_ServerContent(), tuple[e].s);
                 if( !ok )
                     return -1;
             }
@@ -353,7 +354,7 @@ TorirsPack_RecordJoin(
     else
         assert(client_size == 0);
     size = client_size + section_size + TORIRSPACK_RECORD_TRAILER;
-    out = malloc(size);
+    out = ToriMem_Alloc(ToriMem_ServerContent(), size);
     assert(out);
     if( client_size )
         memcpy(out, client, client_size);
@@ -448,8 +449,8 @@ TorirsPack_RegisterSame(
 
     assert(a);
     assert(b);
-    x = malloc(sizeof(*x));
-    y = malloc(sizeof(*y));
+    x = ToriMem_Alloc(ToriMem_ServerContent(), sizeof(*x));
+    y = ToriMem_Alloc(ToriMem_ServerContent(), sizeof(*y));
     assert(x);
     assert(y);
     memcpy(x, a, sizeof(*x));
@@ -458,8 +459,8 @@ TorirsPack_RegisterSame(
     x->from_file = 0;
     y->from_file = 0;
     same = memcmp(x, y, sizeof(*x)) == 0;
-    free(x);
-    free(y);
+    ToriMem_Free(ToriMem_ServerContent(), x);
+    ToriMem_Free(ToriMem_ServerContent(), y);
     return same;
 }
 
@@ -471,7 +472,7 @@ TorirsPack_NamesEncode(
     uint32_t* out_size)
 {
     size_t cap = 64 + sizeof(names->rev) + 8;
-    char* text = malloc(cap);
+    char* text = ToriMem_Alloc(ToriMem_ServerContent(), cap);
     size_t at;
 
     assert(names);
@@ -504,7 +505,7 @@ TorirsPack_NamesDecode(
     assert(why);
     memset(out, 0, sizeof(*out));
     why[0] = '\0';
-    text = malloc((size_t)size + 1);
+    text = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
     assert(text);
     memcpy(text, data, size);
     text[size] = '\0';
@@ -537,7 +538,7 @@ TorirsPack_NamesDecode(
         snprintf(why, why_size, "empty");
         ok = 0;
     }
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
     return ok;
 }
 
@@ -599,9 +600,9 @@ TorirsPack_GroupFilesLoad(
         return 0;
     count = RSCache_ReferenceTableChildCount(table, group);
     out->count = count;
-    out->ids = malloc((size_t)(count + 1) * sizeof(*out->ids));
-    out->data = calloc((size_t)count + 1, sizeof(*out->data));
-    out->sizes = malloc((size_t)(count + 1) * sizeof(*out->sizes));
+    out->ids = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)(count + 1) * sizeof(*out->ids));
+    out->data = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)count + 1, sizeof(*out->data));
+    out->sizes = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)(count + 1) * sizeof(*out->sizes));
     assert(out->ids);
     assert(out->data);
     assert(out->sizes);
@@ -609,7 +610,7 @@ TorirsPack_GroupFilesLoad(
         out->ids[f] = (uint32_t)RSCache_ReferenceTableChildId(table, group, f);
     if( count == 1 )
     {
-        out->data[0] = malloc((size_t)archive->data_size + 1);
+        out->data[0] = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)archive->data_size + 1);
         assert(out->data[0]);
         memcpy(out->data[0], archive->data, (size_t)archive->data_size);
         out->sizes[0] = (uint32_t)archive->data_size;
@@ -627,7 +628,7 @@ TorirsPack_GroupFilesLoad(
         }
         for( int f = 0; f < count; f++ )
         {
-            out->data[f] = malloc((size_t)files->file_sizes[f] + 1);
+            out->data[f] = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)files->file_sizes[f] + 1);
             assert(out->data[f]);
             memcpy(out->data[f], files->files[f], (size_t)files->file_sizes[f]);
             out->sizes[f] = (uint32_t)files->file_sizes[f];
@@ -644,10 +645,10 @@ TorirsPack_GroupFilesFree(struct TorirsPack_GroupFiles* files)
     if( !files )
         return;
     for( int f = 0; f < files->count && files->data; f++ )
-        free(files->data[f]);
-    free(files->ids);
-    free(files->data);
-    free(files->sizes);
+        ToriMem_Free(ToriMem_ServerContent(), files->data[f]);
+    ToriMem_Free(ToriMem_ServerContent(), files->ids);
+    ToriMem_Free(ToriMem_ServerContent(), files->data);
+    ToriMem_Free(ToriMem_ServerContent(), files->sizes);
     memset(files, 0, sizeof(*files));
 }
 

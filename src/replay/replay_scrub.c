@@ -774,7 +774,7 @@ world_step(
     int const tick = scrub->plan.world_tick;
     int same = 0;
 
-    d = calloc(1, sizeof(*d));
+    d = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*d));
     assert(d);
     d->tick = tick;
     if( !ReplayLedger_WorldAt(scrub->ledger, tick, &d->kf) )
@@ -808,7 +808,7 @@ world_step(
         d->rebuild = 1;
         d->scene_wire = f->opcode;
         d->scene_len = (int)f->length;
-        d->scene_bytes = malloc(f->length > 0 ? f->length : 1);
+        d->scene_bytes = ToriMem_Alloc(ToriMem_Net(), f->length > 0 ? f->length : 1);
         assert(d->scene_bytes);
         memcpy(d->scene_bytes, rec->data + f->offset, f->length);
         /* The keyframe's rebuild is a REBUILD like any other to the barrier:

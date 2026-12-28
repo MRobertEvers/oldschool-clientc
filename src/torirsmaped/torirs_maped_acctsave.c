@@ -5,6 +5,7 @@
  * (its static helpers are that file's too), and on its own by io_server.
  */
 
+#include "mem/torirs_mem.h"
 #include "torirs_maped_acctsave.h"
 
 #include <assert.h>
@@ -206,8 +207,8 @@ ToriRSMapEd_AcctSaveFree(struct ToriRSMapEdAcctSave* save)
     if( !save )
         return;
     for( int i = 0; i < save->count; i++ )
-        free(save->lines[i]);
-    free(save->lines);
+        ToriMem_Free(ToriMem_Editor(), save->lines[i]);
+    ToriMem_Free(ToriMem_Editor(), save->lines);
     memset(save, 0, sizeof(*save));
     save->final_newline = 1;
 }
@@ -217,7 +218,7 @@ acct_strdup_n(
     const char* text,
     size_t length)
 {
-    char* copy = malloc(length + 1);
+    char* copy = ToriMem_Alloc(ToriMem_Editor(), length + 1);
     assert(copy);
     memcpy(copy, text, length);
     copy[length] = '\0';
@@ -235,7 +236,7 @@ acct_save_insert(
     if( save->count == save->capacity )
     {
         save->capacity = save->capacity ? save->capacity * 2 : 64;
-        save->lines = realloc(save->lines, (size_t)save->capacity * sizeof(*save->lines));
+        save->lines = ToriMem_Realloc(ToriMem_Editor(), save->lines, (size_t)save->capacity * sizeof(*save->lines));
         assert(save->lines);
     }
     memmove(&save->lines[at + 1], &save->lines[at], (size_t)(save->count - at) * sizeof(*save->lines));
@@ -250,7 +251,7 @@ acct_save_delete(
 {
     assert(at >= 0);
     assert(at < save->count);
-    free(save->lines[at]);
+    ToriMem_Free(ToriMem_Editor(), save->lines[at]);
     memmove(&save->lines[at], &save->lines[at + 1], (size_t)(save->count - at - 1) * sizeof(*save->lines));
     save->count--;
 }
@@ -283,7 +284,7 @@ ToriRSMapEd_AcctSaveParse(
         if( save->count == save->capacity )
         {
             save->capacity = save->capacity ? save->capacity * 2 : 64;
-            save->lines = realloc(save->lines, (size_t)save->capacity * sizeof(*save->lines));
+            save->lines = ToriMem_Realloc(ToriMem_Editor(), save->lines, (size_t)save->capacity * sizeof(*save->lines));
             assert(save->lines);
         }
         save->lines[save->count++] = acct_strdup_n(text + at, line_end - at);
@@ -539,7 +540,7 @@ ToriRSMapEd_AcctSaveSet(
     {
         if( strcmp(save->lines[line], text) == 0 )
             return 0;
-        free(save->lines[line]);
+        ToriMem_Free(ToriMem_Editor(), save->lines[line]);
         save->lines[line] = acct_strdup_n(text, strlen(text));
         return 1;
     }
@@ -612,7 +613,7 @@ ToriRSMapEd_AcctSaveRenameSection(
     {
         char head[136];
         snprintf(head, sizeof(head), "[%s]", to);
-        free(save->lines[header]);
+        ToriMem_Free(ToriMem_Editor(), save->lines[header]);
         save->lines[header] = acct_strdup_n(head, strlen(head));
         changed = 1;
     }
@@ -667,11 +668,11 @@ acct_read_file(
         return NULL;
     }
     rewind(f);
-    data = malloc((size_t)size + 1);
+    data = ToriMem_Alloc(ToriMem_Editor(), (size_t)size + 1);
     assert(data);
     if( size > 0 && fread(data, 1, (size_t)size, f) != (size_t)size )
     {
-        free(data);
+        ToriMem_Free(ToriMem_Editor(), data);
         fclose(f);
         return NULL;
     }
@@ -698,7 +699,7 @@ ToriRSMapEd_AcctSaveLoad(
         return 0;
     }
     ToriRSMapEd_AcctSaveParse(save, text, length);
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
     return 1;
 }
 
@@ -715,23 +716,23 @@ ToriRSMapEd_AcctSaveWrite(
     assert(save);
     assert(path);
     length = ToriRSMapEd_AcctSaveEmit(save, NULL, 0);
-    text = malloc(length + 1);
+    text = ToriMem_Alloc(ToriMem_Editor(), length + 1);
     assert(text);
     ToriRSMapEd_AcctSaveEmit(save, text, length + 1);
     snprintf(temp, sizeof(temp), "%s.tmp%ld", path, (long)getpid());
     f = fopen(temp, "wb");
     if( !f )
     {
-        free(text);
+        ToriMem_Free(ToriMem_Editor(), text);
         return 0;
     }
     if( fwrite(text, 1, length, f) != length || fclose(f) != 0 )
     {
-        free(text);
+        ToriMem_Free(ToriMem_Editor(), text);
         unlink(temp);
         return 0;
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
     if( acct_replace_file(temp, path) != 0 )
     {
         unlink(temp);

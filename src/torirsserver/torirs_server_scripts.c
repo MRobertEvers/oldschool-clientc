@@ -221,7 +221,7 @@ scripts_pack_newer_than_server(const struct SSVM_Provider* provider)
     /* Indexed by the u16 the bytecode stores, so any opcode fits. On the
      * heap, not static: a server-cache reload runs this on its worker thread
      * (torirs_server_servcache_reload.c). */
-    uint8_t* seen = calloc((size_t)UINT16_MAX + 1, 1);
+    uint8_t* seen = ToriMem_Calloc(ToriMem_ServerScripts(), (size_t)UINT16_MAX + 1, 1);
     int unknown[k_report_max];
     const char* first_user[k_report_max];
     int count = 0;
@@ -248,7 +248,7 @@ scripts_pack_newer_than_server(const struct SSVM_Provider* provider)
             count++;
         }
     }
-    free(seen);
+    ToriMem_Free(ToriMem_ServerScripts(), seen);
     if( count == 0 )
         return 0;
 
@@ -623,6 +623,13 @@ scripts_retired_free_all(struct ToriRSServer* srv)
         g_scripts_retired[i].provider = NULL;
         g_scripts_retired[i].srv = NULL;
     }
+    /* Another world of this process may still have tables in the list. */
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
+        if( g_scripts_retired[i].provider )
+            return;
+    ToriMem_Free(ToriMem_ServerScripts(), g_scripts_retired);
+    g_scripts_retired = NULL;
+    g_scripts_retired_cap = 0;
 }
 
 static int
@@ -686,8 +693,8 @@ scripts_retired_slot(struct ToriRSServer* srv)
         if( !g_scripts_retired[i].provider )
             return i;
     g_scripts_retired_cap = old_cap ? old_cap * 2 : 16;
-    g_scripts_retired = (struct ScriptsRetired*)realloc(
-        g_scripts_retired, (size_t)g_scripts_retired_cap * sizeof(*g_scripts_retired));
+    g_scripts_retired = (struct ScriptsRetired*)ToriMem_Realloc(
+        ToriMem_ServerScripts(), g_scripts_retired, (size_t)g_scripts_retired_cap * sizeof(*g_scripts_retired));
     assert(g_scripts_retired);
     memset(g_scripts_retired + old_cap, 0,
            (size_t)(g_scripts_retired_cap - old_cap) * sizeof(*g_scripts_retired));

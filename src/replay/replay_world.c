@@ -2,6 +2,7 @@
  * The keyframe mailbox (replay_world.h). No App: the transport and its tests
  * link this without a client.
  */
+#include "mem/torirs_mem.h"
 #include "replay/replay_world.h"
 
 #include <assert.h>
@@ -57,6 +58,6 @@ ReplayWorldDelivery_Free(struct ReplayWorldDelivery* d)
     if( !d )
         return;
     ReplayWorldKeyframe_Free(&d->kf);
-    free(d->scene_bytes);
-    free(d);
+    ToriMem_Free(ToriMem_Net(), d->scene_bytes);
+    ToriMem_Free(ToriMem_Net(), d);
 }

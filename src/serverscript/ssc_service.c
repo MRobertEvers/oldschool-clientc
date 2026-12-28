@@ -129,9 +129,9 @@ read_packsources(
         int* count = counts[sources.kinds[i]];
 
         snprintf(path, sizeof(path), "%s/%s", content_root, sources.paths[i]);
-        *into = (char**)realloc(*into, (size_t)(*count + 1) * sizeof(**into));
+        *into = (char**)ToriMem_Realloc(ToriMem_Compiler(), *into, (size_t)(*count + 1) * sizeof(**into));
         assert(*into);
-        (*into)[*count] = strdup(path);
+        (*into)[*count] = ToriMem_Strdup(ToriMem_Compiler(), path);
         assert((*into)[*count]);
         (*count)++;
     }
@@ -285,7 +285,7 @@ keep_string(
         return NULL;
     assert(config->given_string_count <
            (int)(sizeof(config->given_strings) / sizeof(config->given_strings[0])));
-    copy = strdup(text);
+    copy = ToriMem_Strdup(ToriMem_Compiler(), text);
     assert(copy);
 #ifdef _WIN32
     /* As sscompile's main makes its arguments: every path the build spells
@@ -306,23 +306,23 @@ SSC_BuildConfigFree(struct SSC_BuildConfig* config)
     if( !config )
         return;
     for( int i = 0; i < config->source_file_count; i++ )
-        free(config->source_files[i]);
-    free(config->source_files);
+        ToriMem_Free(ToriMem_Compiler(), config->source_files[i]);
+    ToriMem_Free(ToriMem_Compiler(), config->source_files);
     for( int i = 0; i < config->constant_file_count; i++ )
-        free(config->constant_files[i]);
-    free(config->constant_files);
+        ToriMem_Free(ToriMem_Compiler(), config->constant_files[i]);
+    ToriMem_Free(ToriMem_Compiler(), config->constant_files);
     for( int i = 0; i < config->dbtable_file_count; i++ )
-        free(config->dbtable_files[i]);
-    free(config->dbtable_files);
+        ToriMem_Free(ToriMem_Compiler(), config->dbtable_files[i]);
+    ToriMem_Free(ToriMem_Compiler(), config->dbtable_files);
     for( int i = 0; i < config->varp_file_count; i++ )
-        free(config->varp_files[i]);
-    free(config->varp_files);
+        ToriMem_Free(ToriMem_Compiler(), config->varp_files[i]);
+    ToriMem_Free(ToriMem_Compiler(), config->varp_files);
     for( int i = 0; i < config->varbit_file_count; i++ )
-        free(config->varbit_files[i]);
-    free(config->varbit_files);
+        ToriMem_Free(ToriMem_Compiler(), config->varbit_files[i]);
+    ToriMem_Free(ToriMem_Compiler(), config->varbit_files);
     for( int i = 0; i < config->given_string_count; i++ )
-        free(config->given_strings[i]);
-    free(config);
+        ToriMem_Free(ToriMem_Compiler(), config->given_strings[i]);
+    ToriMem_Free(ToriMem_Compiler(), config);
 }
 
 const struct SSC_ServiceConfig*
@@ -370,7 +370,7 @@ SSC_BuildConfigParse(
     assert(given->component_root_count <= SSC_CONFIG_MAX_COMPONENT_ROOTS);
 
     why[0] = '\0';
-    config = (struct SSC_BuildConfig*)calloc(1, sizeof(*config));
+    config = (struct SSC_BuildConfig*)ToriMem_Calloc(ToriMem_Compiler(), 1, sizeof(*config));
     assert(config);
 
     /* The given configuration, copied: the handle outlives the caller's

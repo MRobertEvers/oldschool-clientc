@@ -71,7 +71,7 @@ ReplayWorld_ClearEntities(struct App* app)
      * stream lists only the players a packet touched, so a stationary one is
      * in the registry and in no list. Collected first: removing edits the
      * registry. */
-    ids = malloc((size_t)(count > 0 ? count : 1) * sizeof(*ids));
+    ids = ToriMem_Alloc(ToriMem_Net(), (size_t)(count > 0 ? count : 1) * sizeof(*ids));
     assert(ids);
     for( int i = 0; i < count; i++ )
         ids[i] = es->registry.records[i].entity_id;
@@ -85,7 +85,7 @@ ReplayWorld_ClearEntities(struct App* app)
         else if( kind == WORLD_ENTITY_KIND_NPC )
             RS_EntitySync_RemoveNpc(es, app->world, index);
     }
-    free(ids);
+    ToriMem_Free(ToriMem_Net(), ids);
     for( int v = 1; v < WORLDVIEW_MAX; v++ )
         RS_EntitySync_ClearViewNpcs(es, app->world, v);
     es->active_player_count = 0;
@@ -163,8 +163,8 @@ player_ops_build(struct Task_ReplayWorldApply* self)
     RsprotPlayerInfo const* table = (RsprotPlayerInfo const*)kf->player_table;
     int const cap = kf->player_count * 2 + kf->op_count + 1;
 
-    free(self->ops);
-    self->ops = malloc((size_t)cap * sizeof(*self->ops));
+    ToriMem_Free(ToriMem_Net(), self->ops);
+    self->ops = ToriMem_Alloc(ToriMem_Net(), (size_t)cap * sizeof(*self->ops));
     assert(self->ops);
     self->op_count = 0;
     for( int i = 0; i < kf->player_count; i++ )
@@ -213,8 +213,8 @@ npc_ops_build(struct Task_ReplayWorldApply* self)
     base_x = app->world->_base_tile_x;
     base_z = app->world->_base_tile_z;
 
-    free(self->ops);
-    self->ops = malloc((size_t)cap * sizeof(*self->ops));
+    ToriMem_Free(ToriMem_Net(), self->ops);
+    self->ops = ToriMem_Alloc(ToriMem_Net(), (size_t)cap * sizeof(*self->ops));
     assert(self->ops);
     self->op_count = 0;
     for( int i = 0; i < kf->npc_count; i++ )
@@ -394,7 +394,7 @@ Task_ReplayWorldApply_Free(struct ToriRS_Task* base)
     struct Task_ReplayWorldApply* self = (struct Task_ReplayWorldApply*)base;
 
     ReplayWorldDelivery_Free(self->d);
-    free(self->ops);
+    ToriMem_Free(ToriMem_Net(), self->ops);
     ToriMem_Free(ToriMem_Session(), self);
 }
 

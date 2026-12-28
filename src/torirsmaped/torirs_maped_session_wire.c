@@ -6,6 +6,7 @@
  * (the same launch Submit's first boot and Restart world use).
  */
 
+#include "mem/torirs_mem.h"
 #include <dirent.h>
 
 enum
@@ -121,7 +122,7 @@ ToriRSMapEd_SessionAttach(
     assert(info);
     assert(!maped->session_info);
 
-    maped->session_info = malloc(sizeof(*maped->session_info));
+    maped->session_info = ToriMem_Alloc(ToriMem_Editor(), sizeof(*maped->session_info));
     assert(maped->session_info);
     *maped->session_info = *info;
     /* The session's world's generations are read again from its folder. */
@@ -373,7 +374,7 @@ ToriRSMapEd_SessionDetach(struct ToriRSMapEd* maped)
     if( !maped->session_info )
         return;
     ToriRSMapEdSession_Ended(maped->session_info);
-    free(maped->session_info);
+    ToriMem_Free(ToriMem_Editor(), maped->session_info);
     maped->session_info = NULL;
 }
 

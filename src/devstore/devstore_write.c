@@ -2,11 +2,13 @@
  * The store's writing half (devstore_write.h): a generation's writer, the
  * import of a packed pair, and materialize.
  */
+#include "mem/torirs_mem.h"
 #include "devstore_write.h"
 
 #include "dat2disk.h"
 #include "dat2overlay.h"
 #include "reference_table.h"
+#include "rscache_alloc.h"
 
 #include <assert.h>
 #include <dirent.h>
@@ -48,7 +50,7 @@ static char*
 dw_strdup(const char* s)
 {
     size_t n = strlen(s) + 1;
-    char* out = malloc(n);
+    char* out = ToriMem_Alloc(ToriMem_ServerContent(), n);
 
     assert(out);
     memcpy(out, s, n);
@@ -74,7 +76,7 @@ dw_absolute(const char* path)
         return dw_strdup(path);
 #endif
     n = strlen(cwd) + 1 + strlen(path) + 1;
-    out = malloc(n);
+    out = ToriMem_Alloc(ToriMem_ServerContent(), n);
     assert(out);
     snprintf(out, n, "%s/%s", cwd, path);
     return out;
@@ -181,12 +183,12 @@ dw_read_file(
         fclose(f);
         return NULL;
     }
-    data = malloc((size_t)size + 1);
+    data = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
     assert(data);
     if( fread(data, 1, (size_t)size, f) != (size_t)size )
     {
         fclose(f);
-        free(data);
+        ToriMem_Free(ToriMem_ServerContent(), data);
         return NULL;
     }
     fclose(f);
@@ -345,7 +347,7 @@ dw_entry_set(
         if( h->ov.entry_count == h->entry_capacity )
         {
             h->entry_capacity = h->entry_capacity ? h->entry_capacity * 2 : 256;
-            h->ov.entries = realloc(h->ov.entries, (size_t)h->entry_capacity * sizeof(*h->ov.entries));
+            h->ov.entries = RSCACHE_REALLOC(h->ov.entries, (size_t)h->entry_capacity * sizeof(*h->ov.entries));
             assert(h->ov.entries);
         }
         memmove(&h->ov.entries[at + 1], &h->ov.entries[at],
@@ -381,13 +383,13 @@ dw_blob_read(
     uint32_t size,
     uint8_t** out)
 {
-    uint8_t* bytes = malloc(size ? size : 1);
+    uint8_t* bytes = RSCACHE_MALLOC(size ? size : 1);
 
     assert(bytes);
     w->blobs_at_end = 0;
     if( dw_seek(w->blobs, offset) != 0 || fread(bytes, 1, size, w->blobs) != size )
     {
-        free(bytes);
+        RSCACHE_FREE(bytes);
         return 0;
     }
     *out = bytes;
@@ -475,7 +477,7 @@ DevStore_WriterPut(
         return 0;
     if( have == 1 && current_size == size && memcmp(current, bytes, size) == 0 )
     {
-        free(current);
+        RSCACHE_FREE(current);
         *out_change = 0;
         return 1;
     }
@@ -490,9 +492,9 @@ DevStore_WriterPut(
         if( dw_base_get(h, index, group, &base, &base_size) == 1 && base_size == size &&
             memcmp(base, bytes, size) == 0 )
             same_as_base = 1;
-        free(base);
+        RSCACHE_FREE(base);
     }
-    free(current);
+    RSCACHE_FREE(current);
     (void)at;
     if( same_as_base )
     {
@@ -532,14 +534,14 @@ DevStore_WriterRemove(
     assert(out_change);
     h = &writer->half[half];
     have = DevStore_WriterGet(writer, half, index, group, &current, &current_size);
-    free(current);
+    RSCACHE_FREE(current);
     if( have < 0 )
         return 0;
     *out_change = have == 1 ? DEVSTORE_REMOVED : 0;
     if( have != 1 )
         return 1;
     base_has = dw_base_get(h, index, group, &base, &base_size);
-    free(base);
+    RSCACHE_FREE(base);
     if( base_has < 0 )
         return 0;
     if( base_has == 1 )
@@ -591,19 +593,19 @@ DevStore_WriterSideFile(
             s = &h->sides[i];
     if( !s )
     {
-        h->sides = realloc(h->sides, (size_t)(h->side_count + 1) * sizeof(*h->sides));
+        h->sides = ToriMem_Realloc(ToriMem_ServerContent(), h->sides, (size_t)(h->side_count + 1) * sizeof(*h->sides));
         assert(h->sides);
         s = &h->sides[h->side_count++];
         memset(s, 0, sizeof(*s));
         s->name = dw_strdup(name);
     }
-    free(s->bytes);
+    ToriMem_Free(ToriMem_ServerContent(), s->bytes);
     s->bytes = NULL;
     s->size = 0;
     s->removed = bytes == NULL;
     if( bytes )
     {
-        s->bytes = malloc(size ? size : 1);
+        s->bytes = ToriMem_Alloc(ToriMem_ServerContent(), size ? size : 1);
         assert(s->bytes);
         memcpy(s->bytes, bytes, size);
         s->size = size;
@@ -641,7 +643,7 @@ dw_sides_from(
             break;
         }
         DevStore_WriterSideFile(w, half, entry->d_name, bytes, size);
-        free(bytes);
+        ToriMem_Free(ToriMem_ServerContent(), bytes);
     }
     closedir(d);
     return ok;
@@ -676,7 +678,7 @@ dw_order_from_layout(
         sectors[t] = sector;
         order[n++] = (uint8_t)t;
     }
-    free(idx);
+    ToriMem_Free(ToriMem_ServerContent(), idx);
     /* Insertion sort by sector: at most a few dozen indexes. */
     for( int i = 1; i < n; i++ )
     {
@@ -737,7 +739,7 @@ dw_chain_last_next(const char* cache_dir)
     }
     if( dat )
         fclose(dat);
-    free(idx);
+    ToriMem_Free(ToriMem_ServerContent(), idx);
     return answer;
 }
 
@@ -756,20 +758,20 @@ DevStore_WriterAbort(struct DevStore_Writer* writer)
     {
         struct dw_half* h = &writer->half[k];
 
-        free(h->ov.base_path);
-        free(h->ov.blobs_path);
-        free(h->ov.entries);
+        ToriMem_Free(ToriMem_ServerContent(), h->ov.base_path);
+        ToriMem_Free(ToriMem_ServerContent(), h->ov.blobs_path);
+        RSCACHE_FREE(h->ov.entries); /* the overlay RSCache_Dat2OverlayRead made, grown */
         RSCache_Dat2DiskFree(h->base);
         for( int i = 0; i < h->side_count; i++ )
         {
-            free(h->sides[i].name);
-            free(h->sides[i].bytes);
+            ToriMem_Free(ToriMem_ServerContent(), h->sides[i].name);
+            ToriMem_Free(ToriMem_ServerContent(), h->sides[i].bytes);
         }
-        free(h->sides);
+        ToriMem_Free(ToriMem_ServerContent(), h->sides);
     }
     if( writer->blobs )
         fclose(writer->blobs);
-    free(writer);
+    ToriMem_Free(ToriMem_ServerContent(), writer);
 }
 
 struct DevStore_Writer*
@@ -788,7 +790,7 @@ DevStore_WriterBegin(
     assert(session_dir);
     assert(client_base);
     assert(server_base);
-    w = calloc(1, sizeof(*w));
+    w = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*w));
     assert(w);
     snprintf(w->session, sizeof(w->session), "%s", session_dir);
     snprintf(w->store, sizeof(w->store), "%s/%s", session_dir, DEVSTORE_DIR);
@@ -797,7 +799,7 @@ DevStore_WriterBegin(
     {
         dw_why(why, why_size, "a generation is made on the current one (%u), not on %u",
                (unsigned)current, (unsigned)parent);
-        free(w);
+        ToriMem_Free(ToriMem_ServerContent(), w);
         return NULL;
     }
     w->parent = parent;
@@ -806,7 +808,7 @@ DevStore_WriterBegin(
     if( !dw_mkdir(w->store) )
     {
         dw_why(why, why_size, "cannot create %s", w->store);
-        free(w);
+        ToriMem_Free(ToriMem_ServerContent(), w);
         return NULL;
     }
     snprintf(path, sizeof(path), "%s/%s", w->store, DEVSTORE_GEN_DIR);
@@ -925,7 +927,7 @@ DevStore_WriterCommit(
         bytes = RSCache_Dat2OverlayEncode(&h->ov, &size);
         snprintf(path, sizeof(path), "%s/%s/%s", tmp, dw_half_name(k), RSCACHE_DAT2_OVERLAY_FILE);
         ok = ok && dw_write_file(path, bytes, size);
-        free(bytes);
+        RSCACHE_FREE(bytes);
         for( int i = 0; ok && i < h->side_count; i++ )
         {
             if( h->sides[i].removed )
@@ -941,7 +943,7 @@ DevStore_WriterCommit(
 
         snprintf(path, sizeof(path), "%s/%s", tmp, DEVSTORE_DELTA_FILE);
         ok = dw_write_file(path, text, size);
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
     }
     if( !ok )
     {
@@ -1056,7 +1058,7 @@ dw_out_put(
 
     if( at + 6 > idx->size )
     {
-        idx->bytes = realloc(idx->bytes, at + 6);
+        idx->bytes = ToriMem_Realloc(ToriMem_ServerContent(), idx->bytes, at + 6);
         assert(idx->bytes);
         memset(idx->bytes + idx->size, 0, at + 6 - idx->size);
         idx->size = at + 6;
@@ -1091,7 +1093,7 @@ dw_put_from(
         return 0;
     }
     ok = dw_out_put(o, table, (uint32_t)group, data, (uint32_t)size);
-    free(data);
+    RSCACHE_FREE(data);
     if( !ok )
         dw_why(why, why_size, "the materialized dat2 did not write");
     return ok;
@@ -1193,7 +1195,7 @@ DevStore_Materialize(
                 ok = 0;
             }
         }
-        free(o.idx[t].bytes);
+        ToriMem_Free(ToriMem_ServerContent(), o.idx[t].bytes);
     }
     RSCache_Dat2DiskFree(disk);
     if( ok )
@@ -1213,7 +1215,7 @@ DevStore_Materialize(
             snprintf(path, sizeof(path), "%s/%s", out_dir, entry->d_name);
             bytes = dw_read_file(from, &size);
             ok = bytes && dw_write_file(path, bytes, size);
-            free(bytes);
+            ToriMem_Free(ToriMem_ServerContent(), bytes);
             if( !ok )
                 dw_why(why, why_size, "the side file %s did not copy", from);
         }
@@ -1241,7 +1243,8 @@ struct dw_lists
         if( (count) == (capacity) )                                                          \
         {                                                                                    \
             (capacity) = (capacity) ? (capacity) * 2 : 16;                                   \
-            (array) = realloc((array), (size_t)(capacity) * sizeof(*(array)));               \
+            (array) = ToriMem_Realloc(ToriMem_ServerContent(), (array),                      \
+                                      (size_t)(capacity) * sizeof(*(array)));               \
             assert(array);                                                                   \
         }                                                                                    \
     } while( 0 )
@@ -1307,7 +1310,7 @@ dw_group_files(
         RSCache_Dat2DiskArchiveFree(a);
         return 0;
     }
-    *ids = malloc((size_t)count * sizeof(int));
+    *ids = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)count * sizeof(int));
     assert(*ids);
     for( int i = 0; i < count; i++ )
         (*ids)[i] = RSCache_ReferenceTableChildId(rt, group, i);
@@ -1317,7 +1320,7 @@ dw_group_files(
     {
         if( *files )
             RSCache_FileListFree(*files);
-        free(*ids);
+        ToriMem_Free(ToriMem_ServerContent(), *ids);
         *ids = NULL;
         *files = NULL;
         return 0;
@@ -1373,8 +1376,8 @@ dw_file_diff(
             i++;
         }
     }
-    free(old_ids);
-    free(new_ids);
+    ToriMem_Free(ToriMem_ServerContent(), old_ids);
+    ToriMem_Free(ToriMem_ServerContent(), new_ids);
     if( old_files )
         RSCache_FileListFree(old_files);
     if( new_files )
@@ -1466,7 +1469,7 @@ dw_square_of(
 {
     if( !g_square_hash )
     {
-        g_square_hash = malloc(2u * 65536u * sizeof(int32_t));
+        g_square_hash = ToriMem_Alloc(ToriMem_ServerContent(), 2u * 65536u * sizeof(int32_t));
         assert(g_square_hash);
         for( int k = 0; k < 2; k++ )
             for( int sx = 0; sx < 256; sx++ )
@@ -1699,11 +1702,11 @@ dw_take_half(
         /* The same reference table: the same groups, by CRC and version. */
         if( rt && bt && new_raw && old_raw && dw_same_bytes(new_raw, new_size, old_raw, old_size) )
         {
-            free(new_raw);
-            free(old_raw);
+            RSCACHE_FREE(new_raw);
+            RSCACHE_FREE(old_raw);
             continue;
         }
-        free(old_raw);
+        RSCACHE_FREE(old_raw);
         while( ok && ((rt && k < rt->id_count) || (bt && j < bt->id_count)) )
         {
             int pid = rt && k < rt->id_count ? rt->ids[k] : INT_MAX;
@@ -1731,7 +1734,7 @@ dw_take_half(
                     break;
                 }
                 ok = DevStore_WriterPut(w, half, t, (uint32_t)pid, data, (uint32_t)size, &change);
-                free(data);
+                RSCACHE_FREE(data);
                 k++;
                 if( bid == pid )
                     j++;
@@ -1754,7 +1757,7 @@ dw_take_half(
                                     (uint32_t)new_size, &change);
         else if( ok && !rt )
             ok = DevStore_WriterRemove(w, half, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, (uint32_t)t, &change);
-        free(new_raw);
+        RSCACHE_FREE(new_raw);
     }
     RSCache_Dat2DiskFree(pair);
     RSCache_Dat2DiskFree(old_disk);
@@ -1854,14 +1857,14 @@ dw_view_has_table(
     if( table_id == RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID )
         return 1;
     rc = DevStore_WriterGet(v->w, v->half, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, (uint32_t)table_id, &data, &n);
-    free(data);
+    RSCACHE_FREE(data);
     return rc == 1;
 }
 
 static void
 dw_view_destroy(void* user)
 {
-    free(user);
+    ToriMem_Free(ToriMem_ServerContent(), user);
 }
 
 struct RSCache_Dat2Disk*
@@ -1870,7 +1873,7 @@ DevStore_WriterView(
     enum DevStore_Half half)
 {
     struct RSCache_Dat2Store store;
-    struct dw_view* v = calloc(1, sizeof(*v));
+    struct dw_view* v = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*v));
 
     assert(writer);
     assert(v);

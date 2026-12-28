@@ -159,7 +159,7 @@ ToriRSMapEd_TriggerIndexBuild(
     const struct ToriRSMapEdCompileSet* set,
     struct ToriRSMapEdTriggerIndex* out);
 
-/** A file's text as the editor server's session holds it (malloc'd, the
+/** A file's text as the editor server's session holds it (EDITOR's, the
  *  caller frees), or NULL to read it from the tree. */
 typedef char* (*ToriRSMapEd_LinksTextFn)(void* ctx, const char* rel);
 
@@ -294,7 +294,7 @@ ToriRSMapEd_LinksSpawnsIndexed(
     struct ToriRSMapEdLink* out,
     int max);
 
-/** Everything the state answers with, as text (free()): two states agree
+/** Everything the state answers with, as text (EDITOR's): two states agree
  *  exactly when their dumps are equal. */
 char*
 ToriRSMapEd_LinksStateDump(const struct ToriRSMapEdLinksState* state);

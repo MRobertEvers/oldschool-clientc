@@ -367,7 +367,7 @@ ToriRSChromeGlyphs_RasteriseCells(
         dh = bottom - top;
         assert(dw > 0);
         assert(dh > 0);
-        mask = calloc((size_t)dw * (size_t)dh, 1);
+        mask = ToriMem_Calloc(ToriMem_Ui(), (size_t)dw * (size_t)dh, 1);
         assert(mask);
 
         for( int y = 0; y < h; y++ )
@@ -771,7 +771,7 @@ bake_split_at_knots(
 
     for( int c = 0; c < contours; c++ )
         total += lens[c];
-    out = malloc(sizeof(*out) * (size_t)total * (size_t)(xw->n + yw->n + 1));
+    out = ToriMem_Alloc(ToriMem_Ui(), sizeof(*out) * (size_t)total * (size_t)(xw->n + yw->n + 1));
     assert(out);
     for( int c = 0; c < contours; c++ )
     {
@@ -901,7 +901,7 @@ ToriRSChromeGlyphs_RasteriseVector(
         assert(flat);
         assert(lens);
         pts = bake_split_at_knots(flat, lens, contours, upp, &xw, &yw);
-        free(flat);
+        free(flat); /* torimem-bare: stb_truetype's (STBTT_malloc is libc's) */
 
         /* Font units -> device pixels from the pen (x, the stem warp) and
          * from the top of the line box (y, down, the zone warp). */
@@ -939,8 +939,8 @@ ToriRSChromeGlyphs_RasteriseVector(
             pts[i].y = pts[i].y - (float)top;
         }
 
-        wide = calloc((size_t)dw * BAKE_OVERSAMPLE_X * (size_t)dh, 1);
-        mask = calloc((size_t)dw * (size_t)dh, 1);
+        wide = ToriMem_Calloc(ToriMem_Ui(), (size_t)dw * BAKE_OVERSAMPLE_X * (size_t)dh, 1);
+        mask = ToriMem_Calloc(ToriMem_Ui(), (size_t)dw * (size_t)dh, 1);
         assert(wide);
         assert(mask);
         bm.w = dw * BAKE_OVERSAMPLE_X;
@@ -948,8 +948,8 @@ ToriRSChromeGlyphs_RasteriseVector(
         bm.stride = bm.w;
         bm.pixels = wide;
         stbtt__rasterize(&bm, pts, lens, contours, 1.0f, 1.0f, 0.0f, 0.0f, 0, 0, 0, NULL);
-        free(pts);
-        free(lens);
+        ToriMem_Free(ToriMem_Ui(), pts);
+        free(lens); /* torimem-bare: stb_truetype's, as `flat` */
         for( int y = 0; y < dh; y++ )
             for( int x = 0; x < dw; x++ )
             {
@@ -957,7 +957,7 @@ ToriRSChromeGlyphs_RasteriseVector(
                 int const sum = sub[0] + sub[1] + sub[2];
                 mask[y * dw + x] = gamma[(sum + BAKE_OVERSAMPLE_X / 2) / BAKE_OVERSAMPLE_X];
             }
-        free(wide);
+        ToriMem_Free(ToriMem_Ui(), wide);
         out->glyph_alpha[gi] = mask;
         out->glyph_width[gi] = dw;
         out->glyph_height[gi] = dh;
@@ -1100,7 +1100,7 @@ ToriRSChromeGlyphs_RasteriseUi(int font_slot, int q, struct ToriDraw_Font* out)
         /* A glyph with an advance and no ink (none in these faces' ASCII). */
         if( w <= 0 || h <= 0 )
             continue;
-        mask = calloc((size_t)w * (size_t)h, 1);
+        mask = ToriMem_Calloc(ToriMem_Ui(), (size_t)w * (size_t)h, 1);
         assert(mask);
         stbtt_MakeGlyphBitmapSubpixel(&info, mask, w, h, w, scale, scale, 0.0f, 0.0f, glyph);
         out->glyph_alpha[gi] = mask;
@@ -1312,11 +1312,11 @@ bake_skin_slot(struct BakeScale* b, int slot, int q)
     th = ToriRSChrome_ScalePx(q, base->h);
     sw = src->w;
     sh = src->h;
-    wx = malloc(sizeof(float) * (size_t)tw * (size_t)sw);
-    wy = malloc(sizeof(float) * (size_t)th * (size_t)sh);
+    wx = ToriMem_Alloc(ToriMem_Ui(), sizeof(float) * (size_t)tw * (size_t)sw);
+    wy = ToriMem_Alloc(ToriMem_Ui(), sizeof(float) * (size_t)th * (size_t)sh);
     /* Premultiplied RGBA after the horizontal pass, tw x sh. */
-    mid = malloc(sizeof(float) * 4 * (size_t)tw * (size_t)sh);
-    out = malloc(sizeof(uint32_t) * (size_t)tw * (size_t)th);
+    mid = ToriMem_Alloc(ToriMem_Ui(), sizeof(float) * 4 * (size_t)tw * (size_t)sh);
+    out = ToriMem_Alloc(ToriMem_Ui(), sizeof(uint32_t) * (size_t)tw * (size_t)th);
     assert(wx);
     assert(wy);
     assert(mid);
@@ -1367,9 +1367,9 @@ bake_skin_slot(struct BakeScale* b, int slot, int q)
                                   (g > 255 ? 255u : g) << 8 | (bl > 255 ? 255u : bl);
             }
         }
-    free(wx);
-    free(wy);
-    free(mid);
+    ToriMem_Free(ToriMem_Ui(), wx);
+    ToriMem_Free(ToriMem_Ui(), wy);
+    ToriMem_Free(ToriMem_Ui(), mid);
     img->w = tw;
     img->h = th;
     img->argb = out;
@@ -1494,9 +1494,9 @@ ToriRSChromeBake_Shutdown(void)
             continue;
         for( int slot = 0; slot < TORIRS_CHROME_FONT_SLOT_COUNT; slot++ )
             for( int gi = 0; gi < TORIDRAW_FONT_GLYPH_COUNT; gi++ )
-                free(b->faces[slot].glyph_alpha[gi]);
+                ToriMem_Free(ToriMem_Ui(), b->faces[slot].glyph_alpha[gi]);
         for( int slot = 0; slot < TORIRS_CHROME_SKIN_SLOT_COUNT; slot++ )
-            free(b->skin_owned[slot]);
+            ToriMem_Free(ToriMem_Ui(), b->skin_owned[slot]);
         ToriMem_Free(ToriMem_Ui(), b);
         g_bake[q] = NULL;
     }

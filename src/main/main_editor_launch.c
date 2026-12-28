@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "main/main_internal.h"
 
 
@@ -109,17 +110,17 @@ MainEditorLaunch_LayoutWindow(
         fclose(f);
         return 0;
     }
-    data = malloc((size_t)size);
+    data = ToriMem_Alloc(ToriMem_Process(), (size_t)size);
     assert(data);
     if( fread(data, 1, (size_t)size, f) != (size_t)size )
     {
-        free(data);
+        ToriMem_Free(ToriMem_Process(), data);
         fclose(f);
         return 0;
     }
     fclose(f);
     /* The file struct is large (every panel's section): off the stack. */
-    file = malloc(sizeof(*file));
+    file = ToriMem_Alloc(ToriMem_Process(), sizeof(*file));
     assert(file);
     if( EditorLayout_Decode(file, data, (int)size) && file->has_window )
     {
@@ -131,8 +132,8 @@ MainEditorLaunch_LayoutWindow(
         TORIRS_LOG("editor: window %dx%d at %d,%d from %s\n", file->window_w, file->window_h, file->window_x,
             file->window_y, path);
     }
-    free(file);
-    free(data);
+    ToriMem_Free(ToriMem_Process(), file);
+    ToriMem_Free(ToriMem_Process(), data);
     return found;
 }
 #endif

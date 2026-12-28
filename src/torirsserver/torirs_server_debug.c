@@ -38,6 +38,7 @@
  * An encoded reference re-reads live state every time it is expanded.
  */
 
+#include "mem/torirs_mem.h"
 #include "torirs_server_debug.h"
 
 #include "torirs_server.h"
@@ -532,7 +533,7 @@ out_bytes(
 
         while( client->outlen + n > cap )
             cap *= 2;
-        client->outbuf = (char*)realloc(client->outbuf, cap);
+        client->outbuf = (char*)ToriMem_Realloc(ToriMem_ServerNet(), client->outbuf, cap);
         assert(client->outbuf);
         client->outcap = cap;
     }
@@ -1744,7 +1745,8 @@ source_gather(
             if( *count == *cap )
             {
                 *cap = *cap ? *cap * 2 : 256;
-                *pending = (struct DbgPending*)realloc(*pending, (size_t)*cap * sizeof(**pending));
+                *pending = (struct DbgPending*)ToriMem_Realloc(
+                    ToriMem_ServerNet(), *pending, (size_t)*cap * sizeof(**pending));
                 assert(*pending);
             }
             (*pending)[*count].script = i;
@@ -1793,9 +1795,9 @@ bind_all(struct ToriRSServerDebug* dbg)
 
         while( at + n < count && pending[at + n].script == pending[at].script )
             n++;
-        lines = (int32_t*)malloc((size_t)n * sizeof(*lines));
-        ids = (uint16_t*)malloc((size_t)n * sizeof(*ids));
-        landed = (int32_t*)malloc((size_t)n * sizeof(*landed));
+        lines = (int32_t*)ToriMem_Alloc(ToriMem_ServerNet(), (size_t)n * sizeof(*lines));
+        ids = (uint16_t*)ToriMem_Alloc(ToriMem_ServerNet(), (size_t)n * sizeof(*ids));
+        landed = (int32_t*)ToriMem_Alloc(ToriMem_ServerNet(), (size_t)n * sizeof(*landed));
         assert(lines);
         assert(ids);
         assert(landed);
@@ -1810,12 +1812,12 @@ bind_all(struct ToriRSServerDebug* dbg)
         for( int k = 0; k < n; k++ )
             if( landed[k] )
                 *pending[at + k].landed = landed[k];
-        free(lines);
-        free(ids);
-        free(landed);
+        ToriMem_Free(ToriMem_ServerNet(), lines);
+        ToriMem_Free(ToriMem_ServerNet(), ids);
+        ToriMem_Free(ToriMem_ServerNet(), landed);
         at += n;
     }
-    free(pending);
+    ToriMem_Free(ToriMem_ServerNet(), pending);
     for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
     {
         struct DbgClient* client = &dbg->clients[c];
@@ -2790,7 +2792,7 @@ list_variables(
 
         if( !p || !p->varps.ids )
             return;
-        ids = (int*)malloc(sizeof(int) * (p->varps.mask + 1));
+        ids = (int*)ToriMem_Alloc(ToriMem_ServerNet(), sizeof(int) * (p->varps.mask + 1));
         assert(ids);
         for( uint32_t i = 0; i <= p->varps.mask; i++ )
             if( p->varps.ids[i] != TORIRSSERVER_VARPS_EMPTY )
@@ -2801,7 +2803,7 @@ list_variables(
             snprintf(name, sizeof(name), "varp %d", ids[i]);
             var_int(m, name, ToriRSServer_Varp(p, ids[i]), 0);
         }
-        free(ids);
+        ToriMem_Free(ToriMem_ServerNet(), ids);
         return;
     }
     case REF_NPC:
@@ -5494,7 +5496,7 @@ ToriRSServer_DebugOpen(
     }
     set_nonblocking(fd);
 
-    dbg = (struct ToriRSServerDebug*)calloc(1, sizeof(*dbg));
+    dbg = (struct ToriRSServerDebug*)ToriMem_Calloc(ToriMem_ServerNet(), 1, sizeof(*dbg));
     assert(dbg);
     dbg->srv = srv;
     dbg->listen_fd = fd;
@@ -5546,7 +5548,7 @@ clients_accept(struct ToriRSServerDebug* dbg)
         setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, (char*)&one, sizeof(one));
         if( !client->inbuf )
         {
-            client->inbuf = (char*)malloc(DBG_INBUF_MAX + 4096);
+            client->inbuf = (char*)ToriMem_Alloc(ToriMem_ServerNet(), DBG_INBUF_MAX + 4096);
             assert(client->inbuf);
         }
         client->fd = fd;
@@ -5776,15 +5778,15 @@ ToriRSServer_DebugClose(struct ToriRSServer* srv)
     {
         if( dbg->clients[c].fd >= 0 )
             sock_close(dbg->clients[c].fd);
-        free(dbg->clients[c].inbuf);
-        free(dbg->clients[c].outbuf);
+        ToriMem_Free(ToriMem_ServerNet(), dbg->clients[c].inbuf);
+        ToriMem_Free(ToriMem_ServerNet(), dbg->clients[c].outbuf);
     }
     if( dbg->listen_fd >= 0 )
         sock_close(dbg->listen_fd);
     SSVM_DebugFree(&dbg->vm);
     ToriRSServer_DebugHaltFree(&dbg->halt);
     ToriRSServer_DJsonOutFree(&dbg->msg);
-    free(dbg);
+    ToriMem_Free(ToriMem_ServerNet(), dbg);
 }
 
 /* ------------------------------------------------------------------ */

@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "torirs_server_recording.h"
 
 #include "torirs_server.h"
@@ -102,7 +103,7 @@ put_bytes(
 
         while( cap < rec->len + n )
             cap *= 2;
-        rec->buf = realloc(rec->buf, cap);
+        rec->buf = ToriMem_Realloc(ToriMem_ServerNet(), rec->buf, cap);
         assert(rec->buf);
         rec->cap = cap;
     }
@@ -225,7 +226,7 @@ static void
 forget(struct ToriRSServerRecording* rec)
 {
     close_file(rec);
-    free(rec->buf);
+    ToriMem_Free(ToriMem_ServerNet(), rec->buf);
     memset(rec, 0, sizeof(*rec));
 }
 

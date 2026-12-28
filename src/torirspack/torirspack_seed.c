@@ -5,9 +5,11 @@
  * hash, a seed's check) or after it has written its state (the seed file), so
  * none of them is one of the build's reads.
  */
+#include "mem/torirs_mem.h"
 #include "torirspack_seed.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <dirent.h>
 #include <errno.h>
 #include <stdio.h>
@@ -211,10 +213,11 @@ seed_files_add(
     if( files->count == files->capacity )
     {
         files->capacity = files->capacity ? files->capacity * 2 : 256;
-        files->names = realloc(files->names, (size_t)files->capacity * sizeof(*files->names));
+        files->names = ToriMem_Realloc(
+            ToriMem_ServerContent(), files->names, (size_t)files->capacity * sizeof(*files->names));
         assert(files->names);
     }
-    files->names[files->count] = strdup(name);
+    files->names[files->count] = ToriMem_Strdup(ToriMem_ServerContent(), name);
     assert(files->names[files->count]);
     files->count++;
 }
@@ -223,8 +226,8 @@ static void
 seed_files_free(struct seed_files* files)
 {
     for( int i = 0; i < files->count; i++ )
-        free(files->names[i]);
-    free(files->names);
+        ToriMem_Free(ToriMem_ServerContent(), files->names[i]);
+    ToriMem_Free(ToriMem_ServerContent(), files->names);
     memset(files, 0, sizeof(*files));
 }
 
@@ -375,9 +378,8 @@ seed_canonical(
         if( *p == '\\' )
             *p = '/';
 #else
-    char* real = realpath(path, NULL);
-    snprintf(out, out_size, "%s", real ? real : path);
-    free(real);
+    char real[PATH_MAX];
+    snprintf(out, out_size, "%s", realpath(path, real) ? real : path);
 #endif
 }
 

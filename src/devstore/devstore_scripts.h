@@ -52,7 +52,7 @@ DevStore_ScriptsGroupNameHash(const char* name);
 /**
  * One group's stored bytes (the idx-record bytes DevStore_WriterPut takes): an
  * uncompressed container of `text` followed by the 2-byte trailer `version &
- * 0xffff` (the group's version in the index's reference table). malloc'd,
+ * 0xffff` (the group's version in the index's reference table). server:content's,
  * `*out_size` bytes.
  */
 uint8_t*
@@ -88,7 +88,7 @@ DevStore_ScriptsManifestPublish(
 
 /**
  * The manifest text from its groups' rows: `head` (the head group's text) and
- * every unit's rows (`units`, NULL rows skipped), in any order. malloc'd,
+ * every unit's rows (`units`, NULL rows skipped), in any order. server:content's,
  * `*out_length` bytes plus a terminator. What DevStore_ScriptsManifestText
  * returns of a generation, and what materialize writes into `inputs` file 1.
  */

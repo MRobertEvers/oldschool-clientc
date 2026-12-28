@@ -15,7 +15,7 @@
 .PHONY: test-maped-changeset
 test-maped-changeset:
 	mkdir -p $(OBJ_DIR)
-	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/maped_changeset_test torirsmaped/torirs_maped_watch_set.c \
+	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/maped_changeset_test $(TORIMEM_SRCS) torirsmaped/torirs_maped_watch_set.c \
 		torirsmaped/test/changeset_test.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/maped_changeset
 	mkdir -p $(OBJ_DIR)/tmp
@@ -29,7 +29,7 @@ test-maped-changeset:
 .PHONY: test-servcache-delta
 test-servcache-delta:
 	mkdir -p $(OBJ_DIR)
-	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/servcache_delta_test torirsserver/torirs_server_servcache_delta.c \
+	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/servcache_delta_test $(TORIMEM_SRCS) torirsserver/torirs_server_servcache_delta.c \
 		$(DEVSTORE_CODEC_SRCS) torirsserver/test/servcache_delta_test.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/servcache_delta
 	mkdir -p $(OBJ_DIR)/tmp/servcache_delta

@@ -10998,6 +10998,9 @@ void
 ToriRSServer_PacketGroupBegin(struct ToriRSServerPlayer* player);
 void
 ToriRSServer_PacketGroupEnd(struct ToriRSServerPlayer* player);
+/** The slots' queues, kept from group to group, at the world's shutdown. */
+void
+ToriRSServer_PacketGroupsFree(void);
 
 /*
  * Social. The five server->client packets of the friend / ignore / private-chat

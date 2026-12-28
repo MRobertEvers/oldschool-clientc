@@ -582,12 +582,12 @@ host_read_run(struct ToriRSServerPoolJob* job)
     fseek(file, 0, SEEK_SET);
     if( read->len > 0 )
     {
-        read->bytes = (uint8_t*)malloc((size_t)read->len);
+        read->bytes = (uint8_t*)ToriMem_Alloc(ToriMem_ServerNet(), (size_t)read->len);
         assert(read->bytes);
         if( fread(read->bytes, 1, (size_t)read->len, file) != (size_t)read->len )
         {
             fprintf(stderr, "torirsserver: could not read %s\n", read->path);
-            free(read->bytes);
+            ToriMem_Free(ToriMem_ServerNet(), read->bytes);
             read->bytes = NULL;
             read->len = 0;
         }
@@ -1095,7 +1095,7 @@ host_conn_free(struct ToriRSServerCo* co)
         host_return_submit(c->host, c->lease_key, token);
     /* A job that finished after its connection went: whatever it produced is
      * not anyone's now. */
-    free(c->read.bytes);
+    ToriMem_Free(ToriMem_ServerNet(), c->read.bytes);
     memset(c->auth.pass, 0, sizeof(c->auth.pass));
     ToriMem_Free(ToriMem_ServerNet(), c);
 }
@@ -1284,7 +1284,7 @@ host_conn_step(
                     assert(c->session.save_bytes);
                     memcpy(c->session.save_bytes, c->read.bytes, (size_t)c->read.len);
                 }
-                free(c->read.bytes);
+                ToriMem_Free(ToriMem_ServerNet(), c->read.bytes);
                 c->read.bytes = NULL;
                 c->session.save_prefetched = 1;
 

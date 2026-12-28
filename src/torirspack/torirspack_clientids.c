@@ -1,6 +1,7 @@
 /*
  * No server-only id in a client cache: torirspack_clientids.h.
  */
+#include "mem/torirs_mem.h"
 #include "torirspack_clientids.h"
 
 #include "rscache_nameids.h"
@@ -98,7 +99,7 @@ TorirsPack_BodyParams(
     if( !kind_has_params(config_kind) )
         return -1;
     /* The object decoders take a mutable buffer. */
-    copy = malloc((size_t)size + 1);
+    copy = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
     assert(copy);
     memcpy(copy, data, (size_t)size);
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_OBJECT )
@@ -144,7 +145,7 @@ TorirsPack_BodyParams(
         count = copy_params(&entry.params, &out);
         RSCache_Dat2ConfigInvFreeInplace(&entry);
     }
-    free(copy);
+    ToriMem_Free(ToriMem_ServerContent(), copy);
     return count;
 }
 
@@ -231,7 +232,7 @@ typed_params_load(
     }
     files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     assert(files);
-    *out = malloc(sizeof(**out) * (size_t)(archive->file_count + 1));
+    *out = ToriMem_Alloc(ToriMem_ServerContent(), sizeof(**out) * (size_t)(archive->file_count + 1));
     assert(*out);
     for( int i = 0; i < archive->file_count; i++ )
     {
@@ -436,7 +437,7 @@ TorirsPack_ClientIdsCheck(
         RSCache_Dat2DiskArchiveFree(archive);
         RSCache_NameIdsFree(&ids);
     }
-    free(typed);
+    ToriMem_Free(ToriMem_ServerContent(), typed);
     RSCache_NameIdsFree(&params);
     RSCache_Dat2DiskFree(disk);
     fprintf(out, "client-ids: %s: %d config group(s), %ld body(ies) with %ld param key(s) (%ld "

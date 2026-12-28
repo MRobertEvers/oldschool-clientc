@@ -7,6 +7,7 @@
  * reasons about which packets outlive which. The two agree only if every
  * interval rule matches what the state does.
  */
+#include "mem/torirs_mem.h"
 #include "replay/replay_ledger_verify.h"
 #include "replay/replay_ledger_internal.h"
 
@@ -59,8 +60,8 @@ struct Model
 static void
 model_free(struct Model* m)
 {
-    free(m->locs);
-    free(m->rows);
+    ToriMem_Free(ToriMem_Net(), m->locs);
+    ToriMem_Free(ToriMem_Net(), m->rows);
     memset(m, 0, sizeof(*m));
 }
 
@@ -101,7 +102,7 @@ model_row_add(
     if( m->row_count == m->row_cap )
     {
         m->row_cap = m->row_cap ? m->row_cap * 2 : 64;
-        m->rows = realloc(m->rows, (size_t)m->row_cap * sizeof(*m->rows));
+        m->rows = ToriMem_Realloc(ToriMem_Net(), m->rows, (size_t)m->row_cap * sizeof(*m->rows));
         assert(m->rows);
     }
     row = &m->rows[m->row_count++];
@@ -159,7 +160,7 @@ model_loc(
         if( m->loc_count == m->loc_cap )
         {
             m->loc_cap = m->loc_cap ? m->loc_cap * 2 : 64;
-            m->locs = realloc(m->locs, (size_t)m->loc_cap * sizeof(*m->locs));
+            m->locs = ToriMem_Realloc(ToriMem_Net(), m->locs, (size_t)m->loc_cap * sizeof(*m->locs));
             assert(m->locs);
         }
         loc = &m->locs[m->loc_count++];
@@ -519,8 +520,8 @@ ReplayLedgerVerify_Zones(
     why[0] = '\0';
     memset(&history, 0, sizeof(history));
     pid = ledger->rec->local_player_index;
-    alive = malloc((size_t)(ledger->live_max + 1) * sizeof(*alive));
-    brute = malloc((size_t)(ledger->op_count + 1) * sizeof(*brute));
+    alive = ToriMem_Alloc(ToriMem_Net(), (size_t)(ledger->live_max + 1) * sizeof(*alive));
+    brute = ToriMem_Alloc(ToriMem_Net(), (size_t)(ledger->op_count + 1) * sizeof(*brute));
     assert(alive);
     assert(brute);
 
@@ -638,8 +639,8 @@ ReplayLedgerVerify_Zones(
         model_free(&live);
     }
     model_free(&history);
-    free(alive);
-    free(brute);
+    ToriMem_Free(ToriMem_Net(), alive);
+    ToriMem_Free(ToriMem_Net(), brute);
     return ok;
 }
 

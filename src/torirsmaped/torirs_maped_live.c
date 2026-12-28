@@ -7,6 +7,7 @@
  * own. File-scope names start with `live_` / `jobs_` or `ToriRSMapEd`.
  */
 
+#include "mem/torirs_mem.h"
 #include "torirs_maped_live.h"
 #include "platform/launch_sessions.h" /* LaunchSessions_MonotonicMs, every build */
 
@@ -2874,7 +2875,7 @@ live_native_open(
 
         if( !native->have_setup || !setup->server_bin[0] )
         {
-            free(path_env);
+            ToriMem_Free(ToriMem_Editor(), path_env);
             snprintf(why, why_size, "launch needs the session's torirsserver binary");
             return EDITOR_HOST_UNSUPPORTED;
         }
@@ -2882,7 +2883,7 @@ live_native_open(
          * own revconfigs; nothing is started on a guess. */
         if( !ToriRSMapEd_SetupLaunchRev(setup, &rev, why, why_size) )
         {
-            free(path_env);
+            ToriMem_Free(ToriMem_Editor(), path_env);
             return EDITOR_HOST_REFUSED;
         }
         snprintf(port[0], sizeof(port[0]), "%d", setup->game_port);
@@ -2894,7 +2895,7 @@ live_native_open(
          * its wire and the pack revconfig the generation's stamp must match. */
         if( !target->server_cache[0] || !target->client_cache[0] )
         {
-            free(path_env);
+            ToriMem_Free(ToriMem_Editor(), path_env);
             snprintf(why, why_size, "a launch names the generation it boots (none was given)");
             return EDITOR_HOST_REFUSED;
         }
@@ -2957,13 +2958,13 @@ live_native_open(
                 snprintf(why, why_size, "cannot start %s: it is not built (make -C %s/src PLATFORM_OBJ_BASE=%s "
                                         "torirsserver; a Submit builds it when it is this editor's own)",
                     setup->server_bin, setup->repo_root, setup->obj_base[0] ? setup->obj_base : "build");
-                free(path_env);
+                ToriMem_Free(ToriMem_Editor(), path_env);
                 return EDITOR_HOST_IO_ERROR;
             }
             if( !jobs_process_start(argv, extra_env, logs[0], &native->launched[0]) )
             {
                 snprintf(why, why_size, "cannot start %s: %s", setup->server_bin, strerror(errno));
-                free(path_env);
+                ToriMem_Free(ToriMem_Editor(), path_env);
                 return EDITOR_HOST_IO_ERROR;
             }
         }
@@ -2999,11 +3000,11 @@ live_native_open(
             {
                 snprintf(why, why_size, "cannot start %s: %s", setup->io_bin, strerror(errno));
                 live_native_stop_launched(native);
-                free(path_env);
+                ToriMem_Free(ToriMem_Editor(), path_env);
                 return EDITOR_HOST_IO_ERROR;
             }
         }
-        free(path_env);
+        ToriMem_Free(ToriMem_Editor(), path_env);
     }
     native->started_ms = live_now_ms();
     native->next_try_ms = native->started_ms;
@@ -3164,7 +3165,7 @@ live_native_free(void* ctx)
     if( !native )
         return;
     live_native_close(native);
-    free(native);
+    ToriMem_Free(ToriMem_Editor(), native);
 }
 
 /* ---- the native play launcher -------------------------------------------- */
@@ -3422,7 +3423,7 @@ play_native_start(
     argv[argc] = NULL;
     assert(argc < (int)(sizeof(argv) / sizeof(argv[0])));
     started = jobs_process_start_envp(argv, env, log_path, &play->process);
-    free(env);
+    ToriMem_Free(ToriMem_Editor(), env);
     if( !started )
     {
         snprintf(why, why_size, "cannot start %s: %s", setup->play_bin, strerror(errno));
@@ -3467,7 +3468,7 @@ play_native_free(void* ctx)
     if( !play )
         return;
     play_native_stop(play);
-    free(play);
+    ToriMem_Free(ToriMem_Editor(), play);
 }
 
 #endif /* TORIRSMAPED_JOBS_NATIVE */
@@ -3485,7 +3486,7 @@ ToriRSMapEd_PlayLauncherNative(
     if( !setup->play_bin[0] || !g_jobs_spawner )
         return 0;
     {
-        struct play_native* play = calloc(1, sizeof(*play));
+        struct play_native* play = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*play));
         assert(play);
         play->setup = *setup;
         out->ctx = play;
@@ -3544,7 +3545,7 @@ ToriRSMapEd_LiveLinkNative(
     memset(out, 0, sizeof(*out));
 #if TORIRSMAPED_JOBS_NATIVE
     {
-        struct live_native* native = calloc(1, sizeof(*native));
+        struct live_native* native = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*native));
         assert(native);
         native->fd = -1;
         if( setup )

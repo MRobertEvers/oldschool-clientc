@@ -124,7 +124,9 @@ FrameStats_Enabled(void)
             char const* slow = getenv("TORIRS_EDITOR_FRAME_STATS_SLOW");
             g_frame_stats.sample_from = from ? atoi(from) : 0;
             g_frame_stats.slow_us = slow ? atoi(slow) * 1000 : 0;
-            g_frame_stats.samples =
+            /* Read by the atexit report, after ToriMem_Shutdown's exit walk has
+             * ended every group; the process exit frees it. */
+            g_frame_stats.samples = /* torimem-bare: outlives ToriMem, above */
                 calloc((size_t)FRAME_STATS_SAMPLES_MAX * FRAME_STATS_PHASE_COUNT, sizeof(uint32_t));
             assert(g_frame_stats.samples);
         }
@@ -291,6 +293,7 @@ FrameStats_Report(void)
     fprintf(stderr, "frame_stats: %d frames, %d sampled (from the first drawn world frame%s)\n",
         s->frames_total, n, s->sample_from > 0 ? ", TORIRS_EDITOR_FRAME_STATS_FROM" : "");
     fprintf(stderr, "frame_stats: %-32s %9s %9s %9s %9s\n", "phase", "p50 ms", "p95 ms", "max ms", "mean ms");
+    /* torimem-bare: the atexit report itself, after ToriMem_Shutdown */
     column = malloc((size_t)(n > 0 ? n : 1) * sizeof(uint32_t));
     assert(column);
     for( int p = 0; p < FRAME_STATS_PHASE_COUNT; p++ )
@@ -314,7 +317,7 @@ FrameStats_Report(void)
         fprintf(stderr, "frame_stats: %-32s %9.3f %9.3f %9.3f %9.3f\n", phase_names[p], p50 / 1000.0,
             p95 / 1000.0, max / 1000.0, n > 0 ? sum / n / 1000.0 : 0.0);
     }
-    free(column);
+    free(column); /* torimem-bare: as made above */
     for( int c = 0; c < FRAME_STATS_CTR_COUNT; c++ )
         fprintf(stderr, "frame_stats: counter %-24s %llu\n", counter_names[c],
             (unsigned long long)s->counters[c]);

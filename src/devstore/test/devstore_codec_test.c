@@ -4,6 +4,7 @@
  *
  *   devstore_codec_test <scratch dir>
  */
+#include "mem/torirs_mem.h"
 #include "devstore/devstore.h"
 
 #include <stdio.h>
@@ -109,7 +110,7 @@ test_delta(const char* scratch)
     CHECK(back.restart_count == 1 && strcmp(back.restart[0], rs[0]) == 0, "the restart sentence comes back");
     again = DevStore_DeltaEncode(&back, &size2);
     CHECK(size2 == size && memcmp(again, text, size) == 0, "decode then encode is the same text");
-    free(again);
+    ToriMem_Free(ToriMem_ServerContent(), again);
     DevStore_DeltaFree(&back);
 
     /* Cut short: no end line. */
@@ -139,7 +140,7 @@ test_delta(const char* scratch)
           "squares and spawn squares come back");
     DevStore_DeltaFree(&back);
     CHECK(!DevStore_DeltaLoad(scratch, 8, &back, why, sizeof(why)), "a generation with no delta does not load");
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
 
     {
         struct DevStore_Delta empty;
@@ -175,9 +176,9 @@ test_request(void)
               back.since == 6,
           "the request's fields come back");
     CHECK(back.changed_count == 3 && strcmp(back.changed[2], paths[2]) == 0, "the paths come back, spaces kept");
-    free(storage);
+    ToriMem_Free(ToriMem_ServerContent(), storage);
     CHECK(!DevStore_RequestDecode(text, size - 4, &back, &storage, why, sizeof(why)), "a request without end is refused");
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
     {
         const char* bad = DEVSTORE_REQUEST_HEADER "\nid 1\nflags 64\nend\n";
 
@@ -186,7 +187,7 @@ test_request(void)
     }
     text = DevStore_CancelEncode(41, &size);
     CHECK(strcmp(text, DEVSTORE_CANCEL_HEADER "\nid 41\nend\n") == 0, "the cancel block");
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
 }
 
 static void
@@ -220,7 +221,7 @@ test_answer(void)
     CHECK(back.row_count == 2 && strcmp(back.rows[1], rows[1]) == 0, "the rows come back");
     DevStore_AnswerFree(&back);
     CHECK(!DevStore_AnswerDecode(text, size - 4, &back, why, sizeof(why)), "an answer without end is refused");
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
 
     a.outcome = DEVSTORE_CANCELLED;
     a.row_count = 0;
@@ -229,7 +230,7 @@ test_answer(void)
     CHECK(DevStore_AnswerDecode(text, size, &back, why, sizeof(why)) && back.outcome == DEVSTORE_CANCELLED,
           "a cancelled answer decodes");
     DevStore_AnswerFree(&back);
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
 }
 
 static void

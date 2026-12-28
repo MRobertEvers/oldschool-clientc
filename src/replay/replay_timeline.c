@@ -520,6 +520,7 @@ json_reserve(
         return;
     while( out->len + more + 1 > out->cap )
         out->cap = out->cap ? out->cap * 2 : 65536;
+    /* torimem-bare: the JSON goes to the web page (torirs_replay_timeline_json), which frees it with _free */
     out->buf = realloc(out->buf, out->cap);
     assert(out->buf);
 }

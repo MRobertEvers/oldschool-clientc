@@ -4,6 +4,7 @@
  * match the build") or whole (materialize, a debugger's first load). See
  * devstore_scripts.h for the layout; links rscache.
  */
+#include "mem/torirs_mem.h"
 #include "devstore_scripts.h"
 
 #include "archive.h"
@@ -39,7 +40,7 @@ DevStore_ScriptsGroupEncode(
     assert(out_size);
     assert(length < 0x7fffffffu);
     bound = RSCache_ArchiveEncodeBound((uint32_t)length, RSCACHE_ARCHIVE_COMPRESSION_NONE);
-    out = (uint8_t*)malloc((size_t)bound + 2);
+    out = (uint8_t*)ToriMem_Alloc(ToriMem_ServerContent(), (size_t)bound + 2);
     assert(out);
     written = RSCache_ArchiveEncode(out, bound, (const uint8_t*)text, (uint32_t)length,
                                     RSCACHE_ARCHIVE_COMPRESSION_NONE, NULL);
@@ -69,7 +70,7 @@ DevStore_ScriptsManifestPublish(
     assert(remove);
     assert(unit_count >= 0);
     assert(unit_count == 0 || units);
-    hashes = (int32_t*)malloc(((size_t)unit_count + 1) * sizeof(int32_t));
+    hashes = (int32_t*)ToriMem_Alloc(ToriMem_ServerContent(), ((size_t)unit_count + 1) * sizeof(int32_t));
     assert(hashes);
     /* A name hash is the group's identity: two units on one hash, or a unit
      * on the head's, would overwrite each other's rows. */
@@ -87,7 +88,7 @@ DevStore_ScriptsManifestPublish(
         uint8_t* bytes = DevStore_ScriptsGroupEncode(head, head_length, version, &size);
 
         ok = put(context, 0, bytes, size);
-        free(bytes);
+        ToriMem_Free(ToriMem_ServerContent(), bytes);
     }
     for( int i = 0; i < unit_count && ok; i++ )
     {
@@ -101,10 +102,10 @@ DevStore_ScriptsManifestPublish(
             uint8_t* bytes = DevStore_ScriptsGroupEncode(units[i].text, units[i].length, version, &size);
 
             ok = put(context, hashes[i], bytes, size);
-            free(bytes);
+            ToriMem_Free(ToriMem_ServerContent(), bytes);
         }
     }
-    free(hashes);
+    ToriMem_Free(ToriMem_ServerContent(), hashes);
     return ok;
 }
 
@@ -157,7 +158,8 @@ rows_add(
     if( list->count == list->capacity )
     {
         list->capacity = list->capacity ? list->capacity * 2 : 1024;
-        list->rows = (struct Row*)realloc(list->rows, (size_t)list->capacity * sizeof(struct Row));
+        list->rows = (struct Row*)ToriMem_Realloc(
+            ToriMem_ServerContent(), list->rows, (size_t)list->capacity * sizeof(struct Row));
         assert(list->rows);
     }
     memset(&list->rows[list->count], 0, sizeof(struct Row));
@@ -245,7 +247,7 @@ DevStore_ScriptsManifestJoin(
         qsort(unit_rows.rows, (size_t)unit_rows.count, sizeof(struct Row), row_by_path);
     if( ids.count > 1 )
         qsort(ids.rows, (size_t)ids.count, sizeof(struct Row), row_by_key);
-    out = (char*)malloc(total + 1);
+    out = (char*)ToriMem_Alloc(ToriMem_ServerContent(), total + 1);
     assert(out);
     for( int list = 0; list < 3; list++ )
     {
@@ -258,9 +260,9 @@ DevStore_ScriptsManifestJoin(
         }
     }
     out[at] = '\0';
-    free(heads.rows);
-    free(unit_rows.rows);
-    free(ids.rows);
+    ToriMem_Free(ToriMem_ServerContent(), heads.rows);
+    ToriMem_Free(ToriMem_ServerContent(), unit_rows.rows);
+    ToriMem_Free(ToriMem_ServerContent(), ids.rows);
     *out_length = at;
     return out;
 }
@@ -280,7 +282,7 @@ read_group(
 
     if( !archive )
         return NULL;
-    text = (char*)malloc((size_t)archive->data_size + 1);
+    text = (char*)ToriMem_Alloc(ToriMem_ServerContent(), (size_t)archive->data_size + 1);
     assert(text);
     memcpy(text, archive->data, (size_t)archive->data_size);
     text[archive->data_size] = '\0';
@@ -357,7 +359,7 @@ DevStore_ScriptsManifestUnit(
             found = 1;
         }
         else
-            free(text);
+            ToriMem_Free(ToriMem_ServerContent(), text);
     }
     RSCache_Dat2DiskFree(disk);
     return found;
@@ -391,7 +393,8 @@ DevStore_ScriptsManifestText(
         RSCache_Dat2DiskFree(disk);
         return 0;
     }
-    units = (struct DevStore_ScriptsUnit*)calloc((size_t)table->id_count + 1, sizeof(*units));
+    units = (struct DevStore_ScriptsUnit*)ToriMem_Calloc(
+        ToriMem_ServerContent(), (size_t)table->id_count + 1, sizeof(*units));
     assert(units);
     for( int i = 0; i < table->id_count && ok; i++ )
     {
@@ -407,7 +410,7 @@ DevStore_ScriptsManifestText(
         {
             /* Two head groups is not a manifest. */
             ok = head == NULL;
-            free(head);
+            ToriMem_Free(ToriMem_ServerContent(), head);
             head = text;
             head_size = size;
             continue;
@@ -420,9 +423,9 @@ DevStore_ScriptsManifestText(
     if( ok && head )
         *out_text = DevStore_ScriptsManifestJoin(head, head_size, units, unit_count, out_size);
     for( int i = 0; i < unit_count; i++ )
-        free((char*)units[i].text);
-    free(units);
-    free(head);
+        ToriMem_Free(ToriMem_ServerContent(), (char*)units[i].text);
+    ToriMem_Free(ToriMem_ServerContent(), units);
+    ToriMem_Free(ToriMem_ServerContent(), head);
     RSCache_Dat2DiskFree(disk);
     return *out_text != NULL;
 }

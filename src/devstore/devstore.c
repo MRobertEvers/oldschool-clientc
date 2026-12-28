@@ -6,6 +6,7 @@
  * overlay through rscache) is devstore_read.c; the writer, the build and
  * materialize are devstore_write.c.
  */
+#include "mem/torirs_mem.h"
 #include "devstore.h"
 
 #include <assert.h>
@@ -60,12 +61,12 @@ ds_read_text(
         fclose(f);
         return NULL;
     }
-    text = malloc((size_t)size + 1);
+    text = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
     assert(text);
     if( fread(text, 1, (size_t)size, f) != (size_t)size )
     {
         fclose(f);
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
         return NULL;
     }
     fclose(f);
@@ -106,7 +107,7 @@ ds_text_add(
             return;
         }
         t->capacity = (t->capacity + (size_t)n + 1) * 2;
-        t->data = realloc(t->data, t->capacity);
+        t->data = ToriMem_Realloc(ToriMem_ServerContent(), t->data, t->capacity);
         assert(t->data);
     }
 }
@@ -115,7 +116,7 @@ static char*
 ds_strdup(const char* s)
 {
     size_t n = strlen(s) + 1;
-    char* out = malloc(n);
+    char* out = ToriMem_Alloc(ToriMem_ServerContent(), n);
 
     assert(out);
     memcpy(out, s, n);
@@ -149,7 +150,7 @@ ds_next_line(struct ds_lines* c)
     if( !c->line || n >= c->capacity )
     {
         c->capacity = n + 64;
-        c->line = realloc(c->line, c->capacity);
+        c->line = ToriMem_Realloc(ToriMem_ServerContent(), c->line, c->capacity);
         assert(c->line);
     }
     for( size_t i = 0; i < n; i++ )
@@ -231,7 +232,7 @@ DevStore_Current(const char* session_dir)
     n = strtoul(text, &end, 10);
     if( end == text || (*end != '\0' && *end != '\n' && *end != '\r') || n > 0xFFFFFFFFul )
         n = DEVSTORE_GEN_NONE;
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
     return (uint32_t)n;
 }
 
@@ -290,7 +291,8 @@ ds_change_valid(char c)
         if( (count) == (capacity) )                                                          \
         {                                                                                    \
             (capacity) = (capacity) ? (capacity) * 2 : 16;                                   \
-            (array) = realloc((array), (size_t)(capacity) * sizeof(*(array)));               \
+            (array) = ToriMem_Realloc(ToriMem_ServerContent(), (array),                      \
+                                      (size_t)(capacity) * sizeof(*(array)));               \
             assert(array);                                                                   \
         }                                                                                    \
     } while( 0 )
@@ -301,21 +303,21 @@ DevStore_DeltaFree(struct DevStore_Delta* delta)
     if( !delta )
         return;
     for( int i = 0; i < delta->server_record_count; i++ )
-        free(delta->server_records[i].name);
+        ToriMem_Free(ToriMem_ServerContent(), delta->server_records[i].name);
     for( int i = 0; i < delta->client_record_count; i++ )
-        free(delta->client_records[i].name);
+        ToriMem_Free(ToriMem_ServerContent(), delta->client_records[i].name);
     for( int i = 0; i < delta->script_count; i++ )
-        free(delta->scripts[i].name);
+        ToriMem_Free(ToriMem_ServerContent(), delta->scripts[i].name);
     for( int i = 0; i < delta->restart_count; i++ )
-        free(delta->restart[i]);
-    free(delta->client_groups);
-    free(delta->server_groups);
-    free(delta->client_records);
-    free(delta->server_records);
-    free(delta->scripts);
-    free(delta->squares);
-    free(delta->spawn_squares);
-    free(delta->restart);
+        ToriMem_Free(ToriMem_ServerContent(), delta->restart[i]);
+    ToriMem_Free(ToriMem_ServerContent(), delta->client_groups);
+    ToriMem_Free(ToriMem_ServerContent(), delta->server_groups);
+    ToriMem_Free(ToriMem_ServerContent(), delta->client_records);
+    ToriMem_Free(ToriMem_ServerContent(), delta->server_records);
+    ToriMem_Free(ToriMem_ServerContent(), delta->scripts);
+    ToriMem_Free(ToriMem_ServerContent(), delta->squares);
+    ToriMem_Free(ToriMem_ServerContent(), delta->spawn_squares);
+    ToriMem_Free(ToriMem_ServerContent(), delta->restart);
     memset(delta, 0, sizeof(*delta));
 }
 
@@ -423,7 +425,7 @@ DevStore_DeltaDecode(
     if( !ds_next_line(&c) || strcmp(c.line, DEVSTORE_DELTA_HEADER) != 0 )
     {
         ds_why(why, why_size, "not a delta (no \"%s\" line)", DEVSTORE_DELTA_HEADER);
-        free(c.line);
+        ToriMem_Free(ToriMem_ServerContent(), c.line);
         return 0;
     }
     line_no = 1;
@@ -525,17 +527,17 @@ DevStore_DeltaDecode(
     {
         ds_why(why, why_size, "the delta has no \"end\" line (cut short)");
         DevStore_DeltaFree(out);
-        free(c.line);
+        ToriMem_Free(ToriMem_ServerContent(), c.line);
         return 0;
     }
     if( !ok )
     {
         ds_why(why, why_size, "line %d of the delta does not read: %s", line_no, c.line);
         DevStore_DeltaFree(out);
-        free(c.line);
+        ToriMem_Free(ToriMem_ServerContent(), c.line);
         return 0;
     }
-    free(c.line);
+    ToriMem_Free(ToriMem_ServerContent(), c.line);
     return 1;
 }
 
@@ -568,7 +570,7 @@ DevStore_DeltaLoad(
         return 0;
     }
     ok = DevStore_DeltaDecode(text, size, out, why, why_size);
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
     return ok;
 }
 
@@ -643,7 +645,7 @@ DevStore_RequestDecode(
     if( !ds_next_line(&c) || strcmp(c.line, DEVSTORE_REQUEST_HEADER) != 0 )
     {
         ds_why(why, why_size, "not a request (no \"%s\" line)", DEVSTORE_REQUEST_HEADER);
-        free(c.line);
+        ToriMem_Free(ToriMem_ServerContent(), c.line);
         return 0;
     }
     while( ok && !seen_end && ds_next_line(&c) )
@@ -687,17 +689,17 @@ DevStore_RequestDecode(
     }
     else if( !ok )
         ds_why(why, why_size, "a request line does not read: %s", c.line);
-    free(c.line);
+    ToriMem_Free(ToriMem_ServerContent(), c.line);
     if( !ok )
     {
         for( int i = 0; i < count; i++ )
-            free(paths[i]);
-        free(paths);
+            ToriMem_Free(ToriMem_ServerContent(), paths[i]);
+        ToriMem_Free(ToriMem_ServerContent(), paths);
         memset(out, 0, sizeof(*out));
         return 0;
     }
     /* One allocation: the pointer array, then the strings. */
-    storage = malloc((size_t)(count + 1) * sizeof(char*) + bytes + 1);
+    storage = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)(count + 1) * sizeof(char*) + bytes + 1);
     assert(storage);
     at = storage + (size_t)(count + 1) * sizeof(char*);
     for( int i = 0; i < count; i++ )
@@ -707,9 +709,9 @@ DevStore_RequestDecode(
         memcpy(at, paths[i], n);
         ((char**)(void*)storage)[i] = at;
         at += n;
-        free(paths[i]);
+        ToriMem_Free(ToriMem_ServerContent(), paths[i]);
     }
-    free(paths);
+    ToriMem_Free(ToriMem_ServerContent(), paths);
     out->changed_count = count;
     out->changed = (const char* const*)(void*)storage;
     *out_storage = storage;
@@ -740,8 +742,8 @@ DevStore_AnswerFree(struct DevStore_Answer* answer)
     if( !answer )
         return;
     for( int i = 0; i < answer->row_count; i++ )
-        free(answer->rows[i]);
-    free(answer->rows);
+        ToriMem_Free(ToriMem_ServerContent(), answer->rows[i]);
+    ToriMem_Free(ToriMem_ServerContent(), answer->rows);
     answer->rows = NULL;
     answer->row_count = 0;
 }
@@ -796,7 +798,7 @@ DevStore_AnswerDecode(
     if( !ds_next_line(&c) || strcmp(c.line, DEVSTORE_ANSWER_HEADER) != 0 )
     {
         ds_why(why, why_size, "not an answer (no \"%s\" line)", DEVSTORE_ANSWER_HEADER);
-        free(c.line);
+        ToriMem_Free(ToriMem_ServerContent(), c.line);
         return 0;
     }
     while( ok && !seen_end && ds_next_line(&c) )
@@ -855,7 +857,7 @@ DevStore_AnswerDecode(
     }
     else if( !ok )
         ds_why(why, why_size, "an answer line does not read: %s", c.line);
-    free(c.line);
+    ToriMem_Free(ToriMem_ServerContent(), c.line);
     if( !ok )
         DevStore_AnswerFree(out);
     return ok;
@@ -915,8 +917,8 @@ DevStore_VerifyLoad(
             }
         }
     }
-    free(c.line);
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), c.line);
+    ToriMem_Free(ToriMem_ServerContent(), text);
     /* A verdict being written is not a verdict yet. */
     return seen_end ? verdict : DEVSTORE_VERIFY_PENDING;
 }

@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "torirs_server_debug_json.h"
 
 #include <assert.h>
@@ -475,7 +476,7 @@ ToriRSServer_DJsonOutFree(struct ToriRSServerDJsonOut* out)
 {
     if( !out )
         return;
-    free(out->data);
+    ToriMem_Free(ToriMem_ServerNet(), out->data);
     memset(out, 0, sizeof(*out));
 }
 
@@ -502,7 +503,7 @@ put(
 
         while( out->len + n + 1 > cap )
             cap *= 2;
-        out->data = (char*)realloc(out->data, cap);
+        out->data = (char*)ToriMem_Realloc(ToriMem_ServerNet(), out->data, cap);
         assert(out->data);
         out->cap = cap;
     }

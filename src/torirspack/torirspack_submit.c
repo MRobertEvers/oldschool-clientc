@@ -9,6 +9,8 @@
  * editor's build service (`torirspack serve`, torirspack_gen.c) and as
  * `torirspack submit`.
  */
+#include "mem/torirs_mem.h"
+#include "rscache_alloc.h"
 #include "torirspack_submit.h"
 #include "torirspack_gen.h"
 #include "torirspack_seed.h"
@@ -69,7 +71,7 @@ av_add(
     assert(a);
     assert(s);
     assert(a->n < SUBMIT_ARGS);
-    a->v[a->n] = strdup(s);
+    a->v[a->n] = ToriMem_Strdup(ToriMem_ServerContent(), s);
     assert(a->v[a->n]);
     a->n++;
     a->v[a->n] = NULL;
@@ -79,7 +81,7 @@ static void
 av_free(struct submit_argv* a)
 {
     for( int i = 0; i < a->n; i++ )
-        free(a->v[i]);
+        ToriMem_Free(ToriMem_ServerContent(), a->v[i]);
     a->n = 0;
     a->v[0] = NULL;
 }
@@ -214,10 +216,10 @@ submit_dir_hash(
         if( count == capacity )
         {
             capacity = capacity ? capacity * 2 : 64;
-            names = realloc(names, (size_t)capacity * sizeof(*names));
+            names = ToriMem_Realloc(ToriMem_ServerContent(), names, (size_t)capacity * sizeof(*names));
             assert(names);
         }
-        names[count] = strdup(name);
+        names[count] = ToriMem_Strdup(ToriMem_ServerContent(), name);
         assert(names[count]);
         count++;
     } while( FindNextFileW(find, &found) );
@@ -238,10 +240,10 @@ submit_dir_hash(
         if( count == capacity )
         {
             capacity = capacity ? capacity * 2 : 64;
-            names = realloc(names, (size_t)capacity * sizeof(*names));
+            names = ToriMem_Realloc(ToriMem_ServerContent(), names, (size_t)capacity * sizeof(*names));
             assert(names);
         }
-        names[count] = strdup(entry->d_name);
+        names[count] = ToriMem_Strdup(ToriMem_ServerContent(), entry->d_name);
         assert(names[count]);
         count++;
     }
@@ -255,9 +257,9 @@ submit_dir_hash(
             h = (h ^ 0u) * 1099511628211ULL;
         for( const unsigned char* p = (const unsigned char*)names[i]; *p; p++ )
             h = (h ^ *p) * 1099511628211ULL;
-        free(names[i]);
+        ToriMem_Free(ToriMem_ServerContent(), names[i]);
     }
-    free(names);
+    ToriMem_Free(ToriMem_ServerContent(), names);
     snprintf(out, out_size, "%016llx", h);
 }
 
@@ -277,11 +279,11 @@ submit_read_whole(
         fclose(file);
         return NULL;
     }
-    text = malloc((size_t)size + 1);
+    text = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
     assert(text);
     if( fread(text, 1, (size_t)size, file) != (size_t)size )
     {
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
         fclose(file);
         return NULL;
     }
@@ -392,14 +394,14 @@ TorirsPack_StampUnchanged(
     line = text;
     if( strncmp(line, SUBMIT_STAMP_HEADER " ", strlen(SUBMIT_STAMP_HEADER) + 1) != 0 )
     {
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
         return 0;
     }
     line += strlen(SUBMIT_STAMP_HEADER) + 1;
     began = strtoll(line, &line, 10);
     if( *line != ' ' )
     {
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
         return 0;
     }
     line++;
@@ -416,7 +418,7 @@ TorirsPack_StampUnchanged(
     {
         if( getenv("TORIRSPACK_REUSE_WHY") )
             printf("maped-world-pair: %s: recorded for other arguments\n", stamp_path);
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
         return 0;
     }
     /* The lines, each asked of the file system side by side (a compile's
@@ -444,8 +446,9 @@ TorirsPack_StampUnchanged(
             if( lines.count == lines.capacity )
             {
                 lines.capacity = lines.capacity ? lines.capacity * 2 : 1024;
-                lines.lines = realloc(lines.lines, (size_t)lines.capacity * sizeof(*lines.lines));
-                lines.moved = realloc(lines.moved, (size_t)lines.capacity);
+                lines.lines = ToriMem_Realloc(
+                    ToriMem_ServerContent(), lines.lines, (size_t)lines.capacity * sizeof(*lines.lines));
+                lines.moved = ToriMem_Realloc(ToriMem_ServerContent(), lines.moved, (size_t)lines.capacity);
                 assert(lines.lines);
                 assert(lines.moved);
             }
@@ -461,10 +464,10 @@ TorirsPack_StampUnchanged(
             if( !same && getenv("TORIRSPACK_REUSE_WHY") )
                 printf("maped-world-pair: %s: moved: %c %s\n", stamp_path, lines.lines[i][0], lines.lines[i] + 2);
         }
-        free(lines.lines);
-        free(lines.moved);
+        ToriMem_Free(ToriMem_ServerContent(), lines.lines);
+        ToriMem_Free(ToriMem_ServerContent(), lines.moved);
     }
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
     return same;
 }
 
@@ -538,7 +541,7 @@ submit_run(
 #ifdef _WIN32
     {
         size_t const size = 32768;
-        char* line = malloc(size);
+        char* line = ToriMem_Alloc(ToriMem_ServerContent(), size);
         size_t at = 0;
         SECURITY_ATTRIBUTES inherit = { sizeof(inherit), NULL, TRUE };
         STARTUPINFOEXA startup;
@@ -561,7 +564,7 @@ submit_run(
         if( at >= size )
         {
             fprintf(stderr, "maped-world-pair: the command line of %s is too long\n", argv->v[0]);
-            free(line);
+            ToriMem_Free(ToriMem_ServerContent(), line);
             return -1;
         }
         in = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING,
@@ -575,7 +578,7 @@ submit_run(
             {
                 fprintf(stderr, "maped-world-pair: cannot write %s\n", log);
                 CloseHandle(in);
-                free(line);
+                ToriMem_Free(ToriMem_ServerContent(), line);
                 return -1;
             }
         }
@@ -598,7 +601,7 @@ submit_run(
         startup.StartupInfo.hStdOutput = out;
         startup.StartupInfo.hStdError = out;
         InitializeProcThreadAttributeList(NULL, 1, 0, &list_size);
-        startup.lpAttributeList = malloc(list_size);
+        startup.lpAttributeList = ToriMem_Alloc(ToriMem_ServerContent(), list_size);
         assert(startup.lpAttributeList);
         if( !InitializeProcThreadAttributeList(startup.lpAttributeList, 1, 0, &list_size) ||
             !UpdateProcThreadAttribute(startup.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles,
@@ -611,8 +614,8 @@ submit_run(
         started = CreateProcessA(NULL, line, NULL, NULL, TRUE, EXTENDED_STARTUPINFO_PRESENT, NULL, NULL,
             &startup.StartupInfo, &process);
         DeleteProcThreadAttributeList(startup.lpAttributeList);
-        free(startup.lpAttributeList);
-        free(line);
+        ToriMem_Free(ToriMem_ServerContent(), startup.lpAttributeList);
+        ToriMem_Free(ToriMem_ServerContent(), line);
         CloseHandle(in);
         CloseHandle(out);
         if( !started )
@@ -1235,7 +1238,7 @@ submit_copy_file(
     ok = out && fwrite(text, 1, length, out) == length;
     if( out && fclose(out) != 0 )
         ok = 0;
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
     return ok;
 }
 
@@ -1381,11 +1384,11 @@ submit_nothing_moved(
         check.stat = &stat;
         check.content = content;
         check.scripts = scripts;
-        check.moved = calloc((size_t)stat.count, 1);
+        check.moved = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)stat.count, 1);
         assert(check.moved);
         {
             /* Each input's folder listed once, side by side (Windows). */
-            char** paths = malloc((size_t)stat.count * sizeof(*paths));
+            char** paths = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)stat.count * sizeof(*paths));
             assert(paths);
             for( int i = 0; i < stat.count; i++ )
             {
@@ -1395,13 +1398,13 @@ submit_nothing_moved(
                     snprintf(whole, sizeof(whole), "%s", p);
                 else
                     snprintf(whole, sizeof(whole), "%s/%s", content, p);
-                paths[i] = strdup(whole);
+                paths[i] = ToriMem_Strdup(ToriMem_ServerContent(), whole);
                 assert(paths[i]);
             }
             cp_files_prefetch((const char* const*)paths, stat.count);
             for( int i = 0; i < stat.count; i++ )
-                free(paths[i]);
-            free(paths);
+                ToriMem_Free(ToriMem_ServerContent(), paths[i]);
+            ToriMem_Free(ToriMem_ServerContent(), paths);
         }
         cp_parallel_for(stat.count, submit_inputs_one, &check);
         for( int i = 0; i < stat.count && !moved; i++ )
@@ -1411,7 +1414,7 @@ submit_nothing_moved(
                 snprintf(why, why_size, "an input of the server output moved: %s",
                     TorirsPackInputsStat_Path(&stat, i));
         }
-        free(check.moved);
+        ToriMem_Free(ToriMem_ServerContent(), check.moved);
         TorirsPackInputsStat_Free(&stat);
         if( moved )
             return 0;
@@ -1531,11 +1534,11 @@ submit_units_free(void)
 {
     for( int i = 0; i < g_ssc.unit_count; i++ )
     {
-        free((char*)g_ssc.units[i].path);
-        free((char*)g_ssc.units[i].text);
+        ToriMem_Free(ToriMem_ServerContent(), (char*)g_ssc.units[i].path);
+        ToriMem_Free(ToriMem_ServerContent(), (char*)g_ssc.units[i].text);
     }
-    free(g_ssc.units);
-    free(g_ssc.head);
+    ToriMem_Free(ToriMem_ServerContent(), g_ssc.units);
+    ToriMem_Free(ToriMem_ServerContent(), g_ssc.head);
     g_ssc.units = NULL;
     g_ssc.unit_count = 0;
     g_ssc.unit_capacity = 0;
@@ -1548,7 +1551,7 @@ submit_dup_bytes(
     const char* text,
     size_t length)
 {
-    char* copy = malloc(length + 1);
+    char* copy = ToriMem_Alloc(ToriMem_ServerContent(), length + 1);
 
     assert(copy);
     memcpy(copy, text, length);
@@ -1565,7 +1568,7 @@ submit_units_apply(const struct SSC_ServiceResult* result)
         submit_units_free();
     if( result->complete || result->head_changed )
     {
-        free(g_ssc.head);
+        ToriMem_Free(ToriMem_ServerContent(), g_ssc.head);
         g_ssc.head = submit_dup_bytes(result->head_text, result->head_length);
         g_ssc.head_length = result->head_length;
     }
@@ -1583,8 +1586,8 @@ submit_units_apply(const struct SSC_ServiceResult* result)
         {
             size_t k = (size_t)(at - g_ssc.units);
 
-            free((char*)at->path);
-            free((char*)at->text);
+            ToriMem_Free(ToriMem_ServerContent(), (char*)at->path);
+            ToriMem_Free(ToriMem_ServerContent(), (char*)at->text);
             memmove(at, at + 1, ((size_t)g_ssc.unit_count - k - 1) * sizeof(*at));
             g_ssc.unit_count--;
             continue;
@@ -1593,7 +1596,7 @@ submit_units_apply(const struct SSC_ServiceResult* result)
             continue;
         if( at )
         {
-            free((char*)at->text);
+            ToriMem_Free(ToriMem_ServerContent(), (char*)at->text);
             at->text = submit_dup_bytes(rows->text, rows->length);
             at->length = rows->length;
             continue;
@@ -1601,7 +1604,8 @@ submit_units_apply(const struct SSC_ServiceResult* result)
         if( g_ssc.unit_count == g_ssc.unit_capacity )
         {
             g_ssc.unit_capacity = g_ssc.unit_capacity ? g_ssc.unit_capacity * 2 : 4096;
-            g_ssc.units = realloc(g_ssc.units, (size_t)g_ssc.unit_capacity * sizeof(*g_ssc.units));
+            g_ssc.units = ToriMem_Realloc(
+                ToriMem_ServerContent(), g_ssc.units, (size_t)g_ssc.unit_capacity * sizeof(*g_ssc.units));
             assert(g_ssc.units);
         }
         g_ssc.units[g_ssc.unit_count].path = submit_dup_bytes(rows->path, strlen(rows->path));
@@ -1680,7 +1684,7 @@ submit_compiler_write(
 
         snprintf(path, sizeof(path), "%s/script.dbg", g_ssc.scripts);
         ok = submit_write_bytes(path, text, length);
-        free(text);
+        ToriMem_Free(ToriMem_Compiler(), text);
     }
     if( ok && (result->changed_count || result->removed_count) )
     {
@@ -1695,8 +1699,8 @@ submit_compiler_write(
         old = submit_read_whole(path, &old_length);
         if( !old || old_length != length || memcmp(old, text, length) != 0 )
             ok = submit_write_bytes(path, text, length);
-        free(old);
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), old);
+        ToriMem_Free(ToriMem_Compiler(), text);
     }
     if( ok && (result->unit_count || result->head_changed) )
     {
@@ -1705,7 +1709,7 @@ submit_compiler_write(
 
         snprintf(path, sizeof(path), "%s/pack.manifest", g_ssc.scripts);
         ok = submit_write_bytes(path, text, length);
-        free(text);
+        ToriMem_Free(ToriMem_Compiler(), text);
     }
     return ok;
 }
@@ -1730,7 +1734,7 @@ TorirsPack_SubmitCompilerClose(int save)
     if( save && !SSC_ServiceSave(g_ssc.handle, 0, why, sizeof(why)) )
         printf("maped-world-pair: the compiler's state was not saved: %s\n", why);
     SSC_ServiceClose(g_ssc.handle);
-    free(g_ssc.moved);
+    ToriMem_Free(ToriMem_ServerContent(), g_ssc.moved);
     submit_units_free();
     memset(&g_ssc, 0, sizeof(g_ssc));
 }
@@ -1792,14 +1796,17 @@ submit_listing_walk(
         if( out->count == out->capacity )
         {
             out->capacity = out->capacity ? out->capacity * 2 : 64;
-            out->paths = realloc(out->paths, (size_t)out->capacity * sizeof(*out->paths));
-            out->sizes = realloc(out->sizes, (size_t)out->capacity * sizeof(*out->sizes));
-            out->mtimes = realloc(out->mtimes, (size_t)out->capacity * sizeof(*out->mtimes));
+            out->paths = ToriMem_Realloc(
+                ToriMem_ServerContent(), out->paths, (size_t)out->capacity * sizeof(*out->paths));
+            out->sizes = ToriMem_Realloc(
+                ToriMem_ServerContent(), out->sizes, (size_t)out->capacity * sizeof(*out->sizes));
+            out->mtimes = ToriMem_Realloc(
+                ToriMem_ServerContent(), out->mtimes, (size_t)out->capacity * sizeof(*out->mtimes));
             assert(out->paths);
             assert(out->sizes);
             assert(out->mtimes);
         }
-        out->paths[out->count] = strdup(path);
+        out->paths[out->count] = ToriMem_Strdup(ToriMem_ServerContent(), path);
         assert(out->paths[out->count]);
         out->sizes[out->count] = size;
         out->mtimes[out->count] = mtime;
@@ -1812,10 +1819,10 @@ static void
 submit_listing_free(struct submit_listing* l)
 {
     for( int i = 0; i < l->count; i++ )
-        free(l->paths[i]);
-    free(l->paths);
-    free(l->sizes);
-    free(l->mtimes);
+        ToriMem_Free(ToriMem_ServerContent(), l->paths[i]);
+    ToriMem_Free(ToriMem_ServerContent(), l->paths);
+    ToriMem_Free(ToriMem_ServerContent(), l->sizes);
+    ToriMem_Free(ToriMem_ServerContent(), l->mtimes);
     memset(l, 0, sizeof(*l));
 }
 
@@ -1851,7 +1858,8 @@ submit_listing_trust_moved(
     for( int d = 0; d < dir_count; d++ )
         submit_listing_walk(dirs[d], &after);
     listed = cp_prevbuild_trusted_paths(&listed_count);
-    paths = malloc(((size_t)listed_count + (size_t)after.count + (size_t)before->count + 1) * sizeof(char*));
+    paths = ToriMem_Alloc(
+        ToriMem_ServerContent(), ((size_t)listed_count + (size_t)after.count + (size_t)before->count + 1) * sizeof(char*));
     assert(paths);
     for( int i = 0; i < listed_count; i++ )
         paths[count++] = (char*)listed[i];
@@ -1879,14 +1887,14 @@ submit_listing_trust_moved(
          * list the first listed_count of them point into: copied first. */
         for( int i = 0; i < listed_count; i++ )
         {
-            paths[i] = strdup(paths[i]);
+            paths[i] = ToriMem_Strdup(ToriMem_ServerContent(), paths[i]);
             assert(paths[i]);
         }
         cp_prevbuild_trust_changed((const char* const*)paths, count);
         for( int i = 0; i < listed_count; i++ )
-            free(paths[i]);
+            ToriMem_Free(ToriMem_ServerContent(), paths[i]);
     }
-    free(paths);
+    ToriMem_Free(ToriMem_ServerContent(), paths);
     submit_listing_free(&after);
     submit_listing_free(before);
 }
@@ -1951,10 +1959,10 @@ submit_publish_id(
         if( id == p->capacity )
         {
             p->capacity = p->capacity ? p->capacity * 2 : 4096;
-            p->names = realloc(p->names, (size_t)p->capacity * sizeof(*p->names));
-            p->crcs = realloc(p->crcs, (size_t)p->capacity * sizeof(*p->crcs));
-            p->present = realloc(p->present, (size_t)p->capacity);
-            p->touched = realloc(p->touched, (size_t)p->capacity);
+            p->names = ToriMem_Realloc(ToriMem_ServerContent(), p->names, (size_t)p->capacity * sizeof(*p->names));
+            p->crcs = ToriMem_Realloc(ToriMem_ServerContent(), p->crcs, (size_t)p->capacity * sizeof(*p->crcs));
+            p->present = ToriMem_Realloc(ToriMem_ServerContent(), p->present, (size_t)p->capacity);
+            p->touched = ToriMem_Realloc(ToriMem_ServerContent(), p->touched, (size_t)p->capacity);
             assert(p->names);
             assert(p->crcs);
             assert(p->present);
@@ -1979,7 +1987,8 @@ submit_publish_delta(
 {
     struct DevStore_Delta* d = p->delta;
 
-    d->server_groups = realloc(d->server_groups, (size_t)(d->server_group_count + 1) * sizeof(*d->server_groups));
+    d->server_groups = ToriMem_Realloc(
+        ToriMem_ServerContent(), d->server_groups, (size_t)(d->server_group_count + 1) * sizeof(*d->server_groups));
     assert(d->server_groups);
     d->server_groups[d->server_group_count].index = DEVSTORE_SCRIPTS_MANIFEST_INDEX;
     d->server_groups[d->server_group_count].group = id;
@@ -2072,9 +2081,9 @@ TorirsPack_SubmitScriptsPublish(
         uint8_t* payload = cp_exact_container_payload(raw, raw_size, &payload_size);
 
         before = payload ? RSCache_ReferenceTableNewDecode((char*)payload, (int)payload_size) : NULL;
-        free(payload);
+        free(payload); /* torimem-bare: cachepack's, a tools library that allocates with libc */
     }
-    free(raw);
+    RSCACHE_FREE(raw);
     if( !before )
         all = 1;
     for( int k = 0; before && k < before->id_count; k++ )
@@ -2086,10 +2095,10 @@ TorirsPack_SubmitScriptsPublish(
             int old = p.capacity;
 
             p.capacity = p.capacity ? p.capacity * 2 : 4096;
-            p.names = realloc(p.names, (size_t)p.capacity * sizeof(*p.names));
-            p.crcs = realloc(p.crcs, (size_t)p.capacity * sizeof(*p.crcs));
-            p.present = realloc(p.present, (size_t)p.capacity);
-            p.touched = realloc(p.touched, (size_t)p.capacity);
+            p.names = ToriMem_Realloc(ToriMem_ServerContent(), p.names, (size_t)p.capacity * sizeof(*p.names));
+            p.crcs = ToriMem_Realloc(ToriMem_ServerContent(), p.crcs, (size_t)p.capacity * sizeof(*p.crcs));
+            p.present = ToriMem_Realloc(ToriMem_ServerContent(), p.present, (size_t)p.capacity);
+            p.touched = ToriMem_Realloc(ToriMem_ServerContent(), p.touched, (size_t)p.capacity);
             assert(p.names);
             assert(p.crcs);
             assert(p.present);
@@ -2123,7 +2132,7 @@ TorirsPack_SubmitScriptsPublish(
     {
         /* The index's reference table, as PackBuild states one: named, one
          * file a group, the groups' versions 1. */
-        struct RSCache_ReferenceTable* table = calloc(1, sizeof(*table));
+        struct RSCache_ReferenceTable* table = RSCACHE_CALLOC(1, sizeof(*table));
         int count = 0;
         int highest = -1;
 
@@ -2139,9 +2148,9 @@ TorirsPack_SubmitScriptsPublish(
         table->format = 7;
         table->version = 1;
         table->flags = RSCACHE_REFTABLE_FLAG_IDENTIFIERS;
-        table->ids = malloc(((size_t)count + 1) * sizeof(*table->ids));
+        table->ids = RSCACHE_MALLOC(((size_t)count + 1) * sizeof(*table->ids));
         table->archive_count = highest + 1;
-        table->archives = calloc((size_t)table->archive_count + 1, sizeof(*table->archives));
+        table->archives = RSCACHE_CALLOC((size_t)table->archive_count + 1, sizeof(*table->archives));
         assert(table->ids);
         assert(table->archives);
         for( int id = 0; id <= highest; id++ )
@@ -2154,8 +2163,8 @@ TorirsPack_SubmitScriptsPublish(
             a->crc = p.crcs[id];
             a->version = 1;
             a->children.count = 1;
-            a->children.files = calloc(1, sizeof(*a->children.files));
-            a->children.name_hashes = calloc(1, sizeof(int));
+            a->children.files = RSCACHE_CALLOC(1, sizeof(*a->children.files));
+            a->children.name_hashes = RSCACHE_CALLOC(1, sizeof(int));
             assert(a->children.files);
             assert(a->children.name_hashes);
             RSCache_ReferenceTableSetIdentifier(table, id, p.names[id]);
@@ -2163,7 +2172,7 @@ TorirsPack_SubmitScriptsPublish(
         }
         {
             uint32_t bound = RSCache_ReferenceTableEncodeBound(table);
-            uint8_t* encoded = malloc((size_t)bound + 1);
+            uint8_t* encoded = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)bound + 1);
             uint32_t encoded_size;
             uint32_t cbound;
             uint8_t* container;
@@ -2174,25 +2183,25 @@ TorirsPack_SubmitScriptsPublish(
             encoded_size = RSCache_ReferenceTableEncode(table, encoded, bound);
             assert(encoded_size > 0);
             cbound = RSCache_ArchiveEncodeBound(encoded_size, RSCACHE_ARCHIVE_COMPRESSION_NONE);
-            container = malloc((size_t)cbound + 1);
+            container = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)cbound + 1);
             assert(container);
             container_size =
                 RSCache_ArchiveEncode(container, cbound, encoded, encoded_size, RSCACHE_ARCHIVE_COMPRESSION_NONE, NULL);
             assert(container_size > 0);
             ok = DevStore_WriterPut(writer, DEVSTORE_HALF_SERVER, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID,
                                     DEVSTORE_SCRIPTS_MANIFEST_INDEX, container, container_size, &change);
-            free(container);
-            free(encoded);
+            ToriMem_Free(ToriMem_ServerContent(), container);
+            ToriMem_Free(ToriMem_ServerContent(), encoded);
         }
         RSCache_ReferenceTableFree(table);
     }
     if( ok && delta->server_group_count > first_new )
         qsort(delta->server_groups, (size_t)delta->server_group_count, sizeof(*delta->server_groups),
               submit_delta_group_order);
-    free(p.names);
-    free(p.crcs);
-    free(p.present);
-    free(p.touched);
+    ToriMem_Free(ToriMem_ServerContent(), p.names);
+    ToriMem_Free(ToriMem_ServerContent(), p.crcs);
+    ToriMem_Free(ToriMem_ServerContent(), p.present);
+    ToriMem_Free(ToriMem_ServerContent(), p.touched);
     if( !ok )
         snprintf(why, why_size, "the scripts manifest did not go into the generation");
     else
@@ -2243,7 +2252,7 @@ submit_compile_resident(
     double started = submit_now();
 
     *out_moved = 1;
-    free(g_ssc.moved);
+    ToriMem_Free(ToriMem_ServerContent(), g_ssc.moved);
     g_ssc.moved = NULL;
     g_ssc.moved_count = 0;
     g_ssc.moved_known = 0;
@@ -2332,7 +2341,8 @@ submit_compile_resident(
      * generation's); unknown after an open that compiled (packed whole). */
     if( !result->complete && !g_ssc.open_unpacked )
     {
-        g_ssc.moved = malloc(((size_t)result->changed_count + (size_t)result->removed_count + 1) * sizeof(int32_t));
+        g_ssc.moved = ToriMem_Alloc(
+            ToriMem_ServerContent(), ((size_t)result->changed_count + (size_t)result->removed_count + 1) * sizeof(int32_t));
         assert(g_ssc.moved);
         for( int i = 0; i < result->changed_count; i++ )
             g_ssc.moved[g_ssc.moved_count++] = result->changed[i].id;
@@ -2684,7 +2694,7 @@ TorirsPack_Submit(
     }
     else
     {
-        free(g_ssc.moved);
+        ToriMem_Free(ToriMem_ServerContent(), g_ssc.moved);
         g_ssc.moved = NULL;
         g_ssc.moved_count = 0;
         g_ssc.moved_known = resident && trusted_scripts_same;

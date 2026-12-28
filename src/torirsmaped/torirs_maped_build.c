@@ -10,6 +10,7 @@
  * follows it in the same unit and shares struct ToriRSMapEdJobs.
  */
 
+#include "mem/torirs_mem.h"
 #include "torirs_maped_build.h"
 #include "torirs_maped_live.h"
 #include "torirs_maped_watch_set.h"
@@ -1213,7 +1214,7 @@ jobs_env_build(
         base++;
     while( extra_env && extra_env[extra] )
         extra++;
-    env = malloc((size_t)(base + extra + 1) * sizeof(char*));
+    env = ToriMem_Alloc(ToriMem_Editor(), (size_t)(base + extra + 1) * sizeof(char*));
     assert(env);
     for( int i = 0; i < base; i++ )
     {
@@ -1258,7 +1259,7 @@ jobs_setup_path_env(const struct ToriRSMapEdSessionSetup* setup)
         return NULL;
     path = getenv("PATH");
     size = strlen(setup->build_path) + (path ? strlen(path) : 0) + 8;
-    out = malloc(size);
+    out = ToriMem_Alloc(ToriMem_Editor(), size);
     assert(out);
     snprintf(out, size, "PATH=%s%c%s", setup->build_path, separator, path ? path : "");
     return out;
@@ -1324,7 +1325,7 @@ jobs_process_start(
     int const ok = jobs_process_start_envp(argv, env, log_path, out);
     int const saved = errno;
 
-    free(env);
+    ToriMem_Free(ToriMem_Editor(), env);
     errno = saved;
     return ok;
 }
@@ -1507,7 +1508,7 @@ build_native_tools_start(struct build_native* native)
     argv[argc++] = obj;
     argv[argc++] = "OBJVERIFY_SKIP=1";
     argv[argc] = NULL;
-    free(native->path_env);
+    ToriMem_Free(ToriMem_Editor(), native->path_env);
     native->path_env = jobs_setup_path_env(&native->setup);
     extra_env[0] = native->path_env;
     snprintf(native->log_path, sizeof(native->log_path), "%s/logs", native->setup.live_dir);
@@ -1534,7 +1535,7 @@ build_native_service_send(struct build_native* native)
         TORIRS_ERR("torirsmaped: %s\n", why);
         return EDITOR_HOST_IO_ERROR;
     }
-    copy = malloc(native->request_size);
+    copy = ToriMem_Alloc(ToriMem_ServerContent(), native->request_size);
     assert(copy);
     memcpy(copy, native->request, native->request_size);
     if( !build_service_send(native->service, copy, native->request_size) )
@@ -1561,7 +1562,7 @@ build_native_service_start(
 
     if( !native->service )
     {
-        native->service = calloc(1, sizeof(*native->service));
+        native->service = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*native->service));
         assert(native->service);
     }
     memset(&request, 0, sizeof(request));
@@ -1574,16 +1575,16 @@ build_native_service_start(
         request.flags |= DEVSTORE_REQUEST_CATCH_UP;
     if( job->changes && job->changes->count > 0 )
     {
-        changed = calloc((size_t)job->changes->count, sizeof(*changed));
+        changed = ToriMem_Calloc(ToriMem_Editor(), (size_t)job->changes->count, sizeof(*changed));
         assert(changed);
         for( int i = 0; i < job->changes->count; i++ )
             changed[i] = job->changes->paths[i];
         request.changed_count = job->changes->count;
         request.changed = changed;
     }
-    free(native->request);
+    ToriMem_Free(ToriMem_ServerContent(), native->request);
     native->request = DevStore_RequestEncode(&request, &native->request_size);
-    free(changed);
+    ToriMem_Free(ToriMem_Editor(), changed);
     native->job = *job;
     native->tools_phase = 0;
     native->tools_made = 0;
@@ -1790,7 +1791,7 @@ build_native_service_warm(
 
     if( !native->service )
     {
-        native->service = calloc(1, sizeof(*native->service));
+        native->service = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*native->service));
         assert(native->service);
     }
     if( !build_service_ensure(native->service, &native->setup, floor, why, sizeof(why)) )
@@ -1828,7 +1829,7 @@ build_native_start(
     for( int i = 0; i < command.argc; i++ )
         argv[i] = command.argv[i];
     argv[command.argc] = NULL;
-    free(native->path_env);
+    ToriMem_Free(ToriMem_Editor(), native->path_env);
     native->path_env = jobs_setup_path_env(&native->setup);
     extra_env[0] = native->path_env;
     if( !jobs_process_start(argv, extra_env, native->log_path, &native->process) )
@@ -1973,9 +1974,9 @@ build_native_free(void* ctx)
         return;
     build_native_cancel(native);
     build_service_free(native->service);
-    free(native->request);
-    free(native->path_env);
-    free(native);
+    ToriMem_Free(ToriMem_ServerContent(), native->request);
+    ToriMem_Free(ToriMem_Editor(), native->path_env);
+    ToriMem_Free(ToriMem_Editor(), native);
 }
 
 #endif /* TORIRSMAPED_JOBS_NATIVE */
@@ -1994,7 +1995,7 @@ ToriRSMapEd_BuildRunnerNative(
     if( !g_jobs_spawner )
         return 0;
     {
-        struct build_native* native = calloc(1, sizeof(*native));
+        struct build_native* native = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*native));
         assert(native);
         native->setup = *setup;
         out->ctx = native;

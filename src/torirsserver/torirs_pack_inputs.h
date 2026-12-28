@@ -200,7 +200,7 @@ TorirsPackInputs_AddWalks(struct TorirsPackInputs* inputs);
 int
 TorirsPackInputs_IsCacheInput(const char* path);
 
-/** The manifest's text (malloc'd, `*out_length` bytes, no terminator counted;
+/** The manifest's text (server:content's, `*out_length` bytes, no terminator counted;
  *  it is also 0-terminated). NULL, having said which, when an input is
  *  outside the content root and no `root` (TorirsPackInputs_SetRoot) reaches
  *  it: an absolute path would make the cache depend on where it was built,
@@ -210,7 +210,7 @@ TorirsPackInputs_Text(
     struct TorirsPackInputs* inputs,
     size_t* out_length);
 
-/** inputs.stat's text (malloc'd, 0-terminated): every input's size and mtime
+/** inputs.stat's text (server:content's, 0-terminated): every input's size and mtime
  *  as the build saw them, and those of every `input` and `unit` line of
  *  `script_manifest` (sscompile's pack.manifest, `script_size` bytes; size 0
  *  for none). After TorirsPackInputs_Text. */
@@ -222,7 +222,7 @@ TorirsPackInputs_StatText(
     size_t* out_length);
 
 /** sscompile's pack.manifest (`size` bytes) as the cache stores it
- *  (TORIRS_SCRIPT_PACK_STORED_HEADER; malloc'd, 0-terminated). NULL when
+ *  (TORIRS_SCRIPT_PACK_STORED_HEADER; server:content's, 0-terminated). NULL when
  *  `text` is not a script pack manifest. */
 char*
 TorirsPackInputs_ScriptManifestStored(

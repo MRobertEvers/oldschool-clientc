@@ -1,6 +1,7 @@
 /*
  * The game server's packer: id policy and carried lines (torirspack_policy.h).
  */
+#include "mem/torirs_mem.h"
 #include "torirspack_policy.h"
 
 #include "rscache_nameids.h"
@@ -31,7 +32,7 @@ TorirsPack_ErrorsFree(struct TorirsPack_Errors* errors)
 {
     if( !errors )
         return;
-    free(errors->list);
+    ToriMem_Free(ToriMem_ServerContent(), errors->list);
     memset(errors, 0, sizeof(*errors));
 }
 
@@ -51,7 +52,8 @@ TorirsPack_ErrorAdd(
     if( errors->count == errors->capacity )
     {
         errors->capacity = errors->capacity ? errors->capacity * 2 : 16;
-        errors->list = realloc(errors->list, (size_t)errors->capacity * sizeof(*errors->list));
+        errors->list = ToriMem_Realloc(
+            ToriMem_ServerContent(), errors->list, (size_t)errors->capacity * sizeof(*errors->list));
         assert(errors->list);
     }
     error = &errors->list[errors->count++];
@@ -659,7 +661,7 @@ read_renames(
         if( out->count == capacity )
         {
             capacity = capacity ? capacity * 2 : 64;
-            out->list = realloc(out->list, (size_t)capacity * sizeof(*out->list));
+            out->list = ToriMem_Realloc(ToriMem_ServerContent(), out->list, (size_t)capacity * sizeof(*out->list));
             assert(out->list);
         }
         out->list[out->count++] = rename;
@@ -673,7 +675,7 @@ TorirsPack_CarriedFree(struct TorirsPack_Carried* carried)
 {
     if( !carried )
         return;
-    free(carried->renames.list);
+    ToriMem_Free(ToriMem_ServerContent(), carried->renames.list);
     memset(carried, 0, sizeof(*carried));
 }
 

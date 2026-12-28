@@ -6,6 +6,7 @@
  * torirs_maped_import_wire.c) and alone by the import unit test.
  */
 
+#include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped_import.h"
 
 #include "editor/editor_cmd.h"
@@ -26,7 +27,7 @@ static char*
 imp_strdup(const char* text)
 {
     size_t const length = strlen(text);
-    char* copy = malloc(length + 1);
+    char* copy = ToriMem_Alloc(ToriMem_Editor(), length + 1);
     assert(copy);
     memcpy(copy, text, length + 1);
     return copy;
@@ -63,7 +64,7 @@ imp_read(
         fclose(f);
         return NULL;
     }
-    data = malloc((size_t)size + 1);
+    data = ToriMem_Alloc(ToriMem_Editor(), (size_t)size + 1);
     assert(data);
     got = fread(data, 1, (size_t)size, f);
     data[got] = '\0';
@@ -110,8 +111,8 @@ imp_names_add(
     if( names->count == names->capacity )
     {
         int const want = names->capacity ? names->capacity * 2 : 1024;
-        names->ids = realloc(names->ids, (size_t)want * sizeof(*names->ids));
-        names->names = realloc(names->names, (size_t)want * sizeof(*names->names));
+        names->ids = ToriMem_Realloc(ToriMem_Editor(), names->ids, (size_t)want * sizeof(*names->ids));
+        names->names = ToriMem_Realloc(ToriMem_Editor(), names->names, (size_t)want * sizeof(*names->names));
         assert(names->ids);
         assert(names->names);
         names->capacity = want;
@@ -158,14 +159,14 @@ imp_names_finish(struct ToriRSMapEdImportNames* names)
 
     if( names->count == 0 )
         return;
-    order = malloc((size_t)names->count * sizeof(int));
+    order = ToriMem_Alloc(ToriMem_Editor(), (size_t)names->count * sizeof(int));
     assert(order);
     for( int i = 0; i < names->count; i++ )
         order[i] = i;
     g_imp_sort_names = names;
     qsort(order, (size_t)names->count, sizeof(int), imp_by_id);
-    ids = malloc((size_t)names->count * sizeof(*ids));
-    strs = malloc((size_t)names->count * sizeof(*strs));
+    ids = ToriMem_Alloc(ToriMem_Editor(), (size_t)names->count * sizeof(*ids));
+    strs = ToriMem_Alloc(ToriMem_Editor(), (size_t)names->count * sizeof(*strs));
     assert(ids);
     assert(strs);
     for( int i = 0; i < names->count; i++ )
@@ -173,8 +174,8 @@ imp_names_finish(struct ToriRSMapEdImportNames* names)
         ids[i] = names->ids[order[i]];
         strs[i] = names->names[order[i]];
     }
-    free(names->ids);
-    free(names->names);
+    ToriMem_Free(ToriMem_Editor(), names->ids);
+    ToriMem_Free(ToriMem_Editor(), names->names);
     names->ids = ids;
     names->names = strs;
     for( int i = 0; i < names->count; i++ )
@@ -187,10 +188,10 @@ static void
 imp_names_free(struct ToriRSMapEdImportNames* names)
 {
     for( int i = 0; i < names->count; i++ )
-        free(names->names[i]);
-    free(names->names);
-    free(names->ids);
-    free(names->by_name);
+        ToriMem_Free(ToriMem_Editor(), names->names[i]);
+    ToriMem_Free(ToriMem_Editor(), names->names);
+    ToriMem_Free(ToriMem_Editor(), names->ids);
+    ToriMem_Free(ToriMem_Editor(), names->by_name);
     memset(names, 0, sizeof(*names));
 }
 
@@ -230,7 +231,7 @@ imp_names_read(
         if( name[0] )
             imp_names_add(names, (int64_t)id, name);
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
 }
 
 const char*
@@ -351,7 +352,7 @@ ToriRSMapEdImport_WorldLoad(
         snprintf(out->why, sizeof(out->why), "%s cannot be read: no such world in this tree", rel);
         return;
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
 
     /* The spawn files it builds: its list names every one. */
     snprintf(rel, sizeof(rel), "pack/%s/spawn.packsources", name);
@@ -385,15 +386,16 @@ ToriRSMapEdImport_WorldLoad(
             if( out->spawn_file_count == capacity )
             {
                 capacity = capacity ? capacity * 2 : 256;
-                out->spawn_files = realloc(out->spawn_files, (size_t)capacity * sizeof(*out->spawn_files));
+                out->spawn_files = ToriMem_Realloc(
+                    ToriMem_Editor(), out->spawn_files, (size_t)capacity * sizeof(*out->spawn_files));
                 assert(out->spawn_files);
             }
-            out->spawn_files[out->spawn_file_count] = strdup(line);
+            out->spawn_files[out->spawn_file_count] = ToriMem_Strdup(ToriMem_Editor(), line);
             assert(out->spawn_files[out->spawn_file_count]);
             out->spawn_file_count++;
         }
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
 
     /* The squares it builds, each with its file. */
     snprintf(rel, sizeof(rel), "pack/%s/5_maps.pack", name);
@@ -435,8 +437,9 @@ ToriRSMapEdImport_WorldLoad(
             if( out->square_count == capacity )
             {
                 capacity = capacity ? capacity * 2 : 1024;
-                out->square_keys = realloc(out->square_keys, (size_t)capacity * sizeof(int));
-                out->square_paths = realloc(out->square_paths, (size_t)capacity * sizeof(char*));
+                out->square_keys = ToriMem_Realloc(ToriMem_Editor(), out->square_keys, (size_t)capacity * sizeof(int));
+                out->square_paths = ToriMem_Realloc(
+                    ToriMem_Editor(), out->square_paths, (size_t)capacity * sizeof(char*));
                 assert(out->square_keys);
                 assert(out->square_paths);
             }
@@ -444,9 +447,9 @@ ToriRSMapEdImport_WorldLoad(
             out->square_paths[out->square_count] = imp_strdup(stem);
             out->square_count++;
         }
-        free(text);
+        ToriMem_Free(ToriMem_Editor(), text);
         /* Sorted by key, for the lookup. */
-        order = malloc((size_t)(out->square_count + 1) * 2 * sizeof(int));
+        order = ToriMem_Alloc(ToriMem_Editor(), (size_t)(out->square_count + 1) * 2 * sizeof(int));
         assert(order);
         for( int i = 0; i < out->square_count; i++ )
         {
@@ -454,8 +457,8 @@ ToriRSMapEdImport_WorldLoad(
             order[i * 2 + 1] = i;
         }
         qsort(order, (size_t)out->square_count, 2 * sizeof(int), imp_square_cmp);
-        keys = malloc((size_t)(out->square_count + 1) * sizeof(int));
-        paths = malloc((size_t)(out->square_count + 1) * sizeof(char*));
+        keys = ToriMem_Alloc(ToriMem_Editor(), (size_t)(out->square_count + 1) * sizeof(int));
+        paths = ToriMem_Alloc(ToriMem_Editor(), (size_t)(out->square_count + 1) * sizeof(char*));
         assert(keys);
         assert(paths);
         for( int i = 0; i < out->square_count; i++ )
@@ -463,9 +466,9 @@ ToriRSMapEdImport_WorldLoad(
             keys[i] = order[i * 2];
             paths[i] = out->square_paths[order[i * 2 + 1]];
         }
-        free(out->square_keys);
-        free(out->square_paths);
-        free(order);
+        ToriMem_Free(ToriMem_Editor(), out->square_keys);
+        ToriMem_Free(ToriMem_Editor(), out->square_paths);
+        ToriMem_Free(ToriMem_Editor(), order);
         out->square_keys = keys;
         out->square_paths = paths;
     }
@@ -487,14 +490,14 @@ ToriRSMapEdImport_WorldFree(struct ToriRSMapEdImportWorld* world)
     if( !world )
         return;
     for( int i = 0; i < world->square_count; i++ )
-        free(world->square_paths[i]);
-    free(world->square_paths);
-    free(world->square_keys);
+        ToriMem_Free(ToriMem_Editor(), world->square_paths[i]);
+    ToriMem_Free(ToriMem_Editor(), world->square_paths);
+    ToriMem_Free(ToriMem_Editor(), world->square_keys);
     for( int t = 0; t < TORIRSMAPED_IMPORT_TYPE_COUNT; t++ )
         imp_names_free(&world->names[t]);
     for( int i = 0; i < world->spawn_file_count; i++ )
-        free(world->spawn_files[i]);
-    free(world->spawn_files);
+        ToriMem_Free(ToriMem_Editor(), world->spawn_files[i]);
+    ToriMem_Free(ToriMem_Editor(), world->spawn_files);
     memset(world, 0, sizeof(*world));
 }
 
@@ -561,7 +564,7 @@ imp_scan_append(
     const char* line,
     size_t length)
 {
-    scan->text[index] = realloc(scan->text[index], scan->length[index] + length + 2);
+    scan->text[index] = ToriMem_Realloc(ToriMem_Editor(), scan->text[index], scan->length[index] + length + 2);
     assert(scan->text[index]);
     memcpy(scan->text[index] + scan->length[index], line, length);
     scan->length[index] += length;
@@ -600,7 +603,7 @@ imp_scan_file(
             continue;
         imp_scan_append(scan, current, line, length);
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
 }
 
 /** Scan the record files of `scan->ext` that world `world`'s list
@@ -634,7 +637,7 @@ imp_scan_list(
         snprintf(path, sizeof(path), "%s/%.*s", content_dir, (int)length, line);
         imp_scan_file(scan, path);
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
 }
 
 static int
@@ -660,7 +663,7 @@ ToriRSMapEdImport_RecordFree(struct ToriRSMapEdImportRecord* record)
 {
     if( !record )
         return;
-    free(record->source_text);
+    ToriMem_Free(ToriMem_Editor(), record->source_text);
     record->source_text = NULL;
 }
 
@@ -684,20 +687,20 @@ ToriRSMapEdImport_RecordsRead(
 
         memset(&scan, 0, sizeof(scan));
         scan.ext = ToriRSMapEdImport_TypeName((enum ToriRSMapEdImportType)t);
-        of_type = malloc((size_t)(count + 1) * sizeof(*of_type));
+        of_type = ToriMem_Alloc(ToriMem_Editor(), (size_t)(count + 1) * sizeof(*of_type));
         assert(of_type);
         for( int i = 0; i < count; i++ )
             if( (int)records[i].type == t )
                 of_type[n++] = &records[i];
         if( n == 0 )
         {
-            free(of_type);
+            ToriMem_Free(ToriMem_Editor(), of_type);
             continue;
         }
         /* The scan works on a contiguous copy, written back after. */
-        scan.records = malloc((size_t)n * sizeof(*scan.records));
-        scan.text = calloc((size_t)n, sizeof(char*));
-        scan.length = calloc((size_t)n, sizeof(size_t));
+        scan.records = ToriMem_Alloc(ToriMem_Editor(), (size_t)n * sizeof(*scan.records));
+        scan.text = ToriMem_Calloc(ToriMem_Editor(), (size_t)n, sizeof(char*));
+        scan.length = ToriMem_Calloc(ToriMem_Editor(), (size_t)n, sizeof(size_t));
         assert(scan.records);
         assert(scan.text);
         assert(scan.length);
@@ -716,29 +719,29 @@ ToriRSMapEdImport_RecordsRead(
             if( source )
             {
                 record->source_hash = hash;
-                free(record->source_text);
+                ToriMem_Free(ToriMem_Editor(), record->source_text);
                 record->source_text = NULL;
                 if( whole > 0 )
                 {
-                    record->source_text = malloc(whole + 1);
+                    record->source_text = ToriMem_Alloc(ToriMem_Editor(), whole + 1);
                     assert(record->source_text);
                     memcpy(record->source_text, scan.text[i], whole);
                     record->source_text[whole] = '\0';
                 }
                 record->width = scan.text[i] ? imp_field_int(scan.text[i], "width", 1) : 1;
                 record->length = scan.text[i] ? imp_field_int(scan.text[i], "length", 1) : 1;
-                free(scan.text[i]);
+                ToriMem_Free(ToriMem_Editor(), scan.text[i]);
             }
             else
             {
                 record->target_hash = hash;
-                free(scan.text[i]);
+                ToriMem_Free(ToriMem_Editor(), scan.text[i]);
             }
         }
-        free(scan.records);
-        free(scan.text);
-        free(scan.length);
-        free(of_type);
+        ToriMem_Free(ToriMem_Editor(), scan.records);
+        ToriMem_Free(ToriMem_Editor(), scan.text);
+        ToriMem_Free(ToriMem_Editor(), scan.length);
+        ToriMem_Free(ToriMem_Editor(), of_type);
     }
 }
 
@@ -749,7 +752,7 @@ ToriRSMapEdImport_SpawnsFree(struct ToriRSMapEdImportSpawns* spawns)
 {
     if( !spawns )
         return;
-    free(spawns->rows);
+    ToriMem_Free(ToriMem_Editor(), spawns->rows);
     memset(spawns, 0, sizeof(*spawns));
 }
 
@@ -762,7 +765,8 @@ imp_spawns_push(
     if( spawns->count == spawns->capacity )
     {
         spawns->capacity = spawns->capacity ? spawns->capacity * 2 : 64;
-        spawns->rows = realloc(spawns->rows, (size_t)spawns->capacity * sizeof(*spawns->rows));
+        spawns->rows = ToriMem_Realloc(
+            ToriMem_Editor(), spawns->rows, (size_t)spawns->capacity * sizeof(*spawns->rows));
         assert(spawns->rows);
     }
     spawns->rows[spawns->count].row = *row;
@@ -821,7 +825,7 @@ imp_spawn_file(
         }
     }
     Editor_SpawnFree(&file);
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
 }
 
 /** Whether listed spawn file `rel` is `world`'s edited spawns of its square
@@ -906,7 +910,7 @@ ToriRSMapEdImport_CmdsFree(struct ToriRSMapEdImportCmds* cmds)
 {
     if( !cmds )
         return;
-    free(cmds->commands);
+    ToriMem_Free(ToriMem_Editor(), cmds->commands);
     memset(cmds, 0, sizeof(*cmds));
 }
 
@@ -920,7 +924,8 @@ ToriRSMapEdImport_CmdsPush(
     if( cmds->count == cmds->capacity )
     {
         cmds->capacity = cmds->capacity ? cmds->capacity * 2 : 256;
-        cmds->commands = realloc(cmds->commands, (size_t)cmds->capacity * sizeof(*cmds->commands));
+        cmds->commands = ToriMem_Realloc(
+            ToriMem_Editor(), cmds->commands, (size_t)cmds->capacity * sizeof(*cmds->commands));
         assert(cmds->commands);
     }
     cmds->commands[cmds->count++] = *command;
@@ -1590,7 +1595,8 @@ ToriRSMapEdImport_Plan(
                     if( incoming_count == incoming_capacity )
                     {
                         incoming_capacity = incoming_capacity ? incoming_capacity * 2 : 64;
-                        incoming = realloc(incoming, (size_t)incoming_capacity * sizeof(*incoming));
+                        incoming = ToriMem_Realloc(
+                            ToriMem_Editor(), incoming, (size_t)incoming_capacity * sizeof(*incoming));
                         assert(incoming);
                     }
                     d = &incoming[incoming_count++];
@@ -1698,7 +1704,7 @@ ToriRSMapEdImport_Plan(
                              : "REPLACE removes them first");
             }
         }
-        free(incoming);
+        ToriMem_Free(ToriMem_Editor(), incoming);
     }
     if( straddle > 0 )
     {
@@ -1726,7 +1732,7 @@ ToriRSMapEdImport_Plan(
         if( !(request->features & feature) )
             continue;
         count = imp_count(answer, feature);
-        kept = calloc((size_t)incoming_total + 1, 1);
+        kept = ToriMem_Calloc(ToriMem_Editor(), (size_t)incoming_total + 1, 1);
         assert(kept);
         /* kept[i]: 1 arrives, 2 already there, 0 left out. */
         for( int i = 0; i < incoming_total; i++ )
@@ -1811,7 +1817,7 @@ ToriRSMapEdImport_Plan(
                              : "REPLACE removes them (own rows deleted, others suppressed)");
             }
         }
-        free(kept);
+        ToriMem_Free(ToriMem_Editor(), kept);
     }
 
     {

@@ -18,6 +18,7 @@
  */
 #include "mem/torirs_mem.h"
 #include "torirs_server.h"
+#include "torirs_server_ge.h"
 #include "torirs_server_recording.h"
 #include "torirs_server_debug.h"
 #include "torirs_server_gwd_manifest.gen.h"
@@ -17942,6 +17943,8 @@ ToriRSServer_WorldShutdown(struct ToriRSServer* srv)
     ToriMem_Free(ToriMem_ServerWorld(), g_static_realised);
     g_static_realised = NULL;
     g_static_realised_count = 0;
+    ToriRSServer_PacketGroupsFree();
+    ToriRSServer_GeReset();
 }
 
 /*

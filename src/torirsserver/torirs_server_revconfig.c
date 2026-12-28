@@ -1,6 +1,7 @@
 /*
  * The server revconfig: see torirs_server_revconfig.h.
  */
+#include "mem/torirs_mem.h"
 #include "torirs_server_revconfig.h"
 
 #include "torirs_server_wire.h"
@@ -353,12 +354,12 @@ read_file(
         fclose(file);
         return NULL;
     }
-    data = malloc((size_t)size + 1);
+    data = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
     assert(data);
     if( fread(data, 1, (size_t)size, file) != (size_t)size )
     {
         fclose(file);
-        free(data);
+        ToriMem_Free(ToriMem_ServerContent(), data);
         return NULL;
     }
     fclose(file);
@@ -401,11 +402,11 @@ ToriRSServer_RevconfigBoot(void)
     }
     if( !ToriRSServer_RevconfigParse(path, text, length, &rc, err, sizeof(err)) )
     {
-        free(text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
         fprintf(stderr, "torirsserver: REFUSING TO BOOT: the server revconfig %s\n", err);
         return 0;
     }
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
     if( !ToriRSServer_WireByName(rc.wire) )
     {
         fprintf(stderr,

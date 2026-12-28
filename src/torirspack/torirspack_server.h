@@ -374,7 +374,7 @@ TorirsPack_ServerGatheredWrite(
     const struct TorirsPack_Server* server,
     const char* path);
 
-/** The bytes TorirsPack_ServerGatheredWrite writes, into memory (malloc'd):
+/** The bytes TorirsPack_ServerGatheredWrite writes, into memory (server:content's):
  *  the build service keeps its gathering there between builds. */
 void
 TorirsPack_ServerGatheredBytes(

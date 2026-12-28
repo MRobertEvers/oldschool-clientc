@@ -2,6 +2,7 @@
  * The changed set (torirs_maped_watch_set.h): a sorted, unique list of
  * content-relative paths and whether the next build owes the catch-up.
  */
+#include "mem/torirs_mem.h"
 #include "torirs_maped_watch_set.h"
 
 #include "torirs_maped_dirlist.h"
@@ -35,8 +36,8 @@ static void
 set_echo_free(struct ToriRSMapEdChangeSet* set)
 {
     for( int i = 0; i < set->echo_count; i++ )
-        free(set->echo[i].path);
-    free(set->echo);
+        ToriMem_Free(ToriMem_Editor(), set->echo[i].path);
+    ToriMem_Free(ToriMem_Editor(), set->echo);
     set->echo = NULL;
     set->echo_count = 0;
 }
@@ -71,7 +72,7 @@ static char*
 set_strdup(const char* text)
 {
     size_t const n = strlen(text);
-    char* copy = malloc(n + 1);
+    char* copy = ToriMem_Alloc(ToriMem_Editor(), n + 1);
     assert(copy);
     memcpy(copy, text, n + 1);
     return copy;
@@ -124,7 +125,7 @@ set_path_kept(const char* rel)
 struct ToriRSMapEdChangeSet*
 ToriRSMapEdChangeSet_New(const char* content_root)
 {
-    struct ToriRSMapEdChangeSet* set = calloc(1, sizeof(*set));
+    struct ToriRSMapEdChangeSet* set = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*set));
     assert(set);
     set->catch_up = 1;
     if( content_root )
@@ -141,10 +142,10 @@ ToriRSMapEdChangeSet_Free(struct ToriRSMapEdChangeSet* set)
     if( !set )
         return;
     for( int i = 0; i < set->count; i++ )
-        free(set->paths[i]);
-    free(set->paths);
+        ToriMem_Free(ToriMem_Editor(), set->paths[i]);
+    ToriMem_Free(ToriMem_Editor(), set->paths);
     set_echo_free(set);
-    free(set);
+    ToriMem_Free(ToriMem_Editor(), set);
 }
 
 /** Whether `rel` is a folder of the tree: NTFS reports a folder "modified"
@@ -178,7 +179,7 @@ set_add(
     if( set->count == set->cap )
     {
         int const cap = set->cap ? set->cap * 2 : 64;
-        set->paths = realloc(set->paths, (size_t)cap * sizeof(*set->paths));
+        set->paths = ToriMem_Realloc(ToriMem_Editor(), set->paths, (size_t)cap * sizeof(*set->paths));
         assert(set->paths);
         set->cap = cap;
     }
@@ -243,14 +244,14 @@ ToriRSMapEdChangeSet_Take(
     set_echo_free(set);
     if( set->root[0] && set->count > 0 )
     {
-        set->echo = calloc((size_t)set->count, sizeof(*set->echo));
+        set->echo = ToriMem_Calloc(ToriMem_Editor(), (size_t)set->count, sizeof(*set->echo));
         assert(set->echo);
         for( int i = 0; i < set->count; i++ )
         {
             char full[2200];
             int is_dir = 0;
             struct SetEcho* e = &set->echo[set->echo_count++];
-            e->path = malloc(strlen(set->paths[i]) + 1);
+            e->path = ToriMem_Alloc(ToriMem_Editor(), strlen(set->paths[i]) + 1);
             assert(e->path);
             strcpy(e->path, set->paths[i]);
             snprintf(full, sizeof(full), "%s/%s", set->root, set->paths[i]);
@@ -276,8 +277,8 @@ ToriRSMapEdChangeList_Free(struct ToriRSMapEdChangeList* list)
     if( !list )
         return;
     for( int i = 0; i < list->count; i++ )
-        free(list->paths[i]);
-    free(list->paths);
+        ToriMem_Free(ToriMem_Editor(), list->paths[i]);
+    ToriMem_Free(ToriMem_Editor(), list->paths);
     memset(list, 0, sizeof(*list));
 }
 

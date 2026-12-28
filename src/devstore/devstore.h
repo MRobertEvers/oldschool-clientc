@@ -262,7 +262,7 @@ DevStore_DirGeneration(const char* dir);
 /**
  * The rows of compile unit `unit_path` (as its `unit` row names it) in the
  * scripts manifest of the generation server half in `server_dir`: its `unit`
- * row then its `script` rows, `\n`-ended, malloc'd. 1, 0 when the manifest has
+ * row then its `script` rows, `\n`-ended, server:content's. 1, 0 when the manifest has
  * no such unit, -1 when the half has no manifest or it does not read.
  * Reads one group. (devstore_read.c: links rscache.)
  */
@@ -274,7 +274,7 @@ DevStore_ScriptsManifestUnit(
     size_t* out_size);
 
 /** The whole manifest text of the generation server half in `server_dir`,
- *  byte for byte sscompile's; malloc'd. 1, or 0 when there is none. Reads
+ *  byte for byte sscompile's; server:content's. 1, or 0 when there is none. Reads
  *  every unit's group: for materialize and a debugger's first load, never
  *  for a Submit. (devstore_read.c) */
 int
@@ -431,7 +431,7 @@ DevStore_DeltaDecode(
     char* why,
     size_t why_size);
 
-/** A delta's text, malloc'd, `*out_size` bytes (no terminator counted; one
+/** A delta's text, server:content's, `*out_size` bytes (no terminator counted; one
  *  is written). */
 char*
 DevStore_DeltaEncode(
@@ -588,7 +588,7 @@ DevStore_RequestEncode(
     size_t* out_size);
 
 /** Decode a request block. The paths point into an allocation `*out_storage`
- *  the caller frees (free()) after it is done with `*out`. 1, or 0 with why. */
+ *  the caller frees (server:content's) after it is done with `*out`. 1, or 0 with why. */
 int
 DevStore_RequestDecode(
     const char* text,
@@ -598,7 +598,7 @@ DevStore_RequestDecode(
     char* why,
     size_t why_size);
 
-/** A cancel block for request `id`, malloc'd. */
+/** A cancel block for request `id`, server:content's. */
 char*
 DevStore_CancelEncode(
     uint32_t id,

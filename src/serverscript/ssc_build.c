@@ -1121,10 +1121,10 @@ stamp_dir_hash(
         if( count == capacity )
         {
             capacity = capacity ? capacity * 2 : 64;
-            names = (char**)realloc(names, (size_t)capacity * sizeof(*names));
+            names = (char**)ToriMem_Realloc(ToriMem_Compiler(), names, (size_t)capacity * sizeof(*names));
             assert(names);
         }
-        names[count] = strdup(entry->d_name);
+        names[count] = ToriMem_Strdup(ToriMem_Compiler(), entry->d_name);
         assert(names[count]);
         count++;
     }
@@ -1147,9 +1147,9 @@ stamp_dir_hash(
             h = (h ^ 0u) * 1099511628211ULL;
         for( const unsigned char* p = (const unsigned char*)names[i]; *p; p++ )
             h = (h ^ *p) * 1099511628211ULL;
-        free(names[i]);
+        ToriMem_Free(ToriMem_Compiler(), names[i]);
     }
-    free(names);
+    ToriMem_Free(ToriMem_Compiler(), names);
     snprintf(out, out_size, "%016llx", h);
 }
 
@@ -1756,12 +1756,13 @@ input_listing_of(struct InputListing** listings, int* count, int* capacity, cons
     if( *count == *capacity )
     {
         *capacity = *capacity ? *capacity * 2 : 64;
-        *listings = (struct InputListing*)realloc(*listings, (size_t)*capacity * sizeof(**listings));
+        *listings = (struct InputListing*)ToriMem_Realloc(
+            ToriMem_Compiler(), *listings, (size_t)*capacity * sizeof(**listings));
         assert(*listings);
     }
     l = &(*listings)[(*count)++];
     memset(l, 0, sizeof(*l));
-    l->dir = strdup(dir);
+    l->dir = ToriMem_Strdup(ToriMem_Compiler(), dir);
     assert(l->dir);
     snprintf(pattern, sizeof(pattern), "%s/*", dir);
     handle = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL, FIND_FIRST_EX_LARGE_FETCH);
@@ -1776,11 +1777,12 @@ input_listing_of(struct InputListing** listings, int* count, int* capacity, cons
         if( l->count == entry_capacity )
         {
             entry_capacity = entry_capacity ? entry_capacity * 2 : 64;
-            l->entries = (struct InputListed*)realloc(l->entries, (size_t)entry_capacity * sizeof(*l->entries));
+            l->entries = (struct InputListed*)ToriMem_Realloc(
+                ToriMem_Compiler(), l->entries, (size_t)entry_capacity * sizeof(*l->entries));
             assert(l->entries);
         }
         e = &l->entries[l->count++];
-        e->name = strdup(found.cFileName);
+        e->name = ToriMem_Strdup(ToriMem_Compiler(), found.cFileName);
         assert(e->name);
         e->size = (int64_t)(((uint64_t)found.nFileSizeHigh << 32) | found.nFileSizeLow);
         e->mtime = filetime_ns(&found.ftLastWriteTime);
@@ -1883,11 +1885,11 @@ inputs_changed(struct Build* build, const struct Input* inputs, int input_count,
     for( int l = 0; l < listing_count; l++ )
     {
         for( int e = 0; e < listings[l].count; e++ )
-            free(listings[l].entries[e].name);
-        free(listings[l].entries);
-        free(listings[l].dir);
+            ToriMem_Free(ToriMem_Compiler(), listings[l].entries[e].name);
+        ToriMem_Free(ToriMem_Compiler(), listings[l].entries);
+        ToriMem_Free(ToriMem_Compiler(), listings[l].dir);
     }
-    free(listings);
+    ToriMem_Free(ToriMem_Compiler(), listings);
 #endif
     return count;
 }
@@ -5654,7 +5656,7 @@ plain_copy(
 {
     size_t length;
     char* text = buf_take(buf, &length);
-    char* copy = (char*)malloc(length + 1);
+    char* copy = (char*)ToriMem_Alloc(ToriMem_Compiler(), length + 1);
 
     assert(copy);
     memcpy(copy, text, length + 1);

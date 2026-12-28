@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 /*
  * REQ_IMPORT (torirs_maped_import.h): the plan and the apply, on the
  * authority. Compiled INTO torirs_maped.c, after the planner
@@ -60,7 +61,7 @@ import_jl2_ids(
 {
     size_t at = 0;
     size_t used = 0;
-    char* buf = malloc(length + 1);
+    char* buf = ToriMem_Alloc(ToriMem_Editor(), length + 1);
     int line = 0;
 
     assert(buf);
@@ -92,13 +93,13 @@ import_jl2_ids(
             id = ToriRSMapEdImport_WorldId(world, TORIRSMAPED_IMPORT_T_LOC, name);
             if( id < 0 )
             {
-                free(buf);
+                ToriMem_Free(ToriMem_Editor(), buf);
                 *out_line = line;
                 return NULL;
             }
             snprintf(number, sizeof(number), "%lld", (long long)id);
             piece = (tok - at) + strlen(number) + (end - tok_end) + 1;
-            buf = realloc(buf, used + piece + length - end + 2);
+            buf = ToriMem_Realloc(ToriMem_Editor(), buf, used + piece + length - end + 2);
             assert(buf);
             memcpy(buf + used, text + at, tok - at);
             used += tok - at;
@@ -109,7 +110,7 @@ import_jl2_ids(
         }
         else
         {
-            buf = realloc(buf, used + (end - at) + length - end + 2);
+            buf = ToriMem_Realloc(ToriMem_Editor(), buf, used + (end - at) + length - end + 2);
             assert(buf);
             memcpy(buf + used, text + at, end - at);
             used += end - at;
@@ -167,7 +168,7 @@ import_read_source_square(
             TORIRS_ERR("torirsmaped: import: %s.jl2 line %d names a loc %s's tables do not bind\n", stem,
                 bad_line, world->name);
         }
-        free(ids);
+        ToriMem_Free(ToriMem_Editor(), ids);
     }
     if( result.status != EDITOR_PARSE_OK )
     {
@@ -179,8 +180,8 @@ import_read_source_square(
     }
     else
         square->loaded = 1;
-    free(jm2);
-    free(jl2);
+    ToriMem_Free(ToriMem_Editor(), jm2);
+    ToriMem_Free(ToriMem_Editor(), jl2);
     return square;
 }
 

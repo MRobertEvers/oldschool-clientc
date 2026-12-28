@@ -1,6 +1,7 @@
 /*
  * The server cache: see torirs_server_servcache.h.
  */
+#include "mem/torirs_mem.h"
 #include "torirs_server_servcache.h"
 
 #include "torirs_server.h"
@@ -181,7 +182,7 @@ ToriRSServer_ServCacheRunningFree(void)
     if( !g_running )
         return;
     ToriRSServer_ServCacheClose(g_running);
-    free(g_running);
+    ToriMem_Free(ToriMem_ServerContent(), g_running);
     g_running = NULL;
 }
 

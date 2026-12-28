@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "ssvm_debug.h"
 
 #include "ssvm.h"
@@ -24,7 +25,7 @@ SSVM_DebugFree(struct SSVM_Debug* debug)
     set_free(&debug->breakpoints);
     while( debug->retired_count > 0 )
         SSVM_DebugDropTable(debug, debug->retired_count - 1);
-    free(debug->retired);
+    ToriMem_Free(ToriMem_ServerScripts(), debug->retired);
     debug->retired = NULL;
     debug->retired_capacity = 0;
 }
@@ -45,9 +46,11 @@ ensure_capacity(
     capacity = bps->capacity ? bps->capacity : 256;
     while( capacity <= script_id )
         capacity *= 2;
-    bps->by_script = (uint16_t**)realloc(bps->by_script, (size_t)capacity * sizeof(uint16_t*));
+    bps->by_script = (uint16_t**)ToriMem_Realloc(
+        ToriMem_ServerScripts(), bps->by_script, (size_t)capacity * sizeof(uint16_t*));
     assert(bps->by_script);
-    bps->op_counts = (int32_t*)realloc(bps->op_counts, (size_t)capacity * sizeof(int32_t));
+    bps->op_counts = (int32_t*)ToriMem_Realloc(
+        ToriMem_ServerScripts(), bps->op_counts, (size_t)capacity * sizeof(int32_t));
     assert(bps->op_counts);
     memset(bps->by_script + bps->capacity, 0,
            (size_t)(capacity - bps->capacity) * sizeof(uint16_t*));
@@ -72,7 +75,7 @@ clear_script(
         if( table[i] )
             bps->armed_pcs--;
     }
-    free(table);
+    ToriMem_Free(ToriMem_ServerScripts(), table);
     bps->by_script[script_id] = NULL;
     bps->op_counts[script_id] = 0;
 }
@@ -94,8 +97,8 @@ set_free(struct SSVM_Breakpoints* bps)
 {
     for( int32_t i = 0; i < bps->capacity; i++ )
         clear_script(bps, i);
-    free(bps->by_script);
-    free(bps->op_counts);
+    ToriMem_Free(ToriMem_ServerScripts(), bps->by_script);
+    ToriMem_Free(ToriMem_ServerScripts(), bps->op_counts);
     memset(bps, 0, sizeof(*bps));
 }
 
@@ -126,7 +129,7 @@ SSVM_DebugBindTable(
         {
             int32_t capacity = debug->retired_capacity ? debug->retired_capacity * 2 : 8;
 
-            debug->retired = (struct SSVM_Breakpoints*)realloc(debug->retired,
+            debug->retired = (struct SSVM_Breakpoints*)ToriMem_Realloc(ToriMem_ServerScripts(), debug->retired,
                                                                (size_t)capacity * sizeof(*debug->retired));
             assert(debug->retired);
             memset(debug->retired + debug->retired_capacity, 0,
@@ -240,7 +243,7 @@ SSVM_DebugSetLineBreakpoints(
             continue;
         if( !table )
         {
-            table = (uint16_t*)calloc((size_t)script->op_count, sizeof(uint16_t));
+            table = (uint16_t*)ToriMem_Calloc(ToriMem_ServerScripts(), (size_t)script->op_count, sizeof(uint16_t));
             assert(table);
         }
         for( row = 0; row < script->line_count; row++ )

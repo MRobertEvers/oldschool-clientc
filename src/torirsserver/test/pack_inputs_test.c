@@ -9,6 +9,7 @@
  *
  *   make -C src PLATFORM_OBJ_BASE=<objdir> test-pack-inputs
  */
+#include "mem/torirs_mem.h"
 #include "../torirs_pack_inputs.h"
 
 #include <assert.h>
@@ -244,7 +245,7 @@ build(void)
     struct TorirsPackInputs* inputs = TorirsPackInputs_New(g_content);
     char path[1024];
 
-    free(g_text);
+    ToriMem_Free(ToriMem_ServerContent(), g_text);
     /* The tree the content root sits in: the layout and the script outputs
      * beside the tree are spelled through it (`../layout/...`). */
     TorirsPackInputs_SetRoot(inputs, g_root);
@@ -278,7 +279,7 @@ build(void)
         assert(out);
         fwrite(stat_text, 1, stat_length, out);
         fclose(out);
-        free(stat_text);
+        ToriMem_Free(ToriMem_ServerContent(), stat_text);
     }
     TorirsPackInputs_Free(inputs);
 }
@@ -489,8 +490,8 @@ main(void)
         CHECK(strstr(stat_text, "stat 805 1796993119810621806 scripts/a/osrs243/b.rs2\n") &&
                   strstr(stat_text, "stat 426 1796993119444941665 pack/osrs243/stat.pack\n"),
               "its mtimes are inputs.stat's");
-        free(stat_text);
-        free(stored);
+        ToriMem_Free(ToriMem_ServerContent(), stat_text);
+        ToriMem_Free(ToriMem_ServerContent(), stored);
         TorirsPackInputs_Free(inputs);
     }
 
@@ -515,7 +516,7 @@ main(void)
               "an older build's walk of folders is refused: %s", why);
     }
 
-    free(g_text);
+    ToriMem_Free(ToriMem_ServerContent(), g_text);
     TorirsPackInputsStat_Free(&g_stat);
     {
         char command[700];

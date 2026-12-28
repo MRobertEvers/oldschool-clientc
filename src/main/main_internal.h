@@ -1075,6 +1075,8 @@ MainSim_ClickNpc(struct MainHost* host);
 
 /* main/main_sim_input.c */
 void
+MainSim_InputFree(void);
+void
 MainSim_Drag(struct MainHost* host);
 void
 MainSim_Wheel(struct MainHost* host);

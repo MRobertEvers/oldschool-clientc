@@ -186,7 +186,7 @@ struct TorirsPack_Names
     char rev[64];
 };
 
-/** The `names` file for `names`. Returns a malloc'd text of `*out_size` bytes. */
+/** The `names` file for `names`. Returns a text (server:content's) of `*out_size` bytes. */
 uint8_t*
 TorirsPack_NamesEncode(
     const struct TorirsPack_Names* names,

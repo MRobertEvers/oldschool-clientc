@@ -9,6 +9,7 @@
  *
  *   servcache_delta_test <scratch folder>
  */
+#include "mem/torirs_mem.h"
 #include "torirsserver/torirs_server_servcache.h"
 
 #include "devstore/devstore.h"
@@ -83,7 +84,7 @@ publish(const struct DevStore_Delta* delta)
         exit(1);
     }
     fclose(file);
-    free(text);
+    ToriMem_Free(ToriMem_ServerContent(), text);
 }
 
 int

@@ -1,6 +1,7 @@
 /*
  * The seek check's digests (replay_digest.h). Read-only.
  */
+#include "mem/torirs_mem.h"
 #include "replay/replay_digest.h"
 
 #include "app.h"
@@ -319,11 +320,11 @@ digest_player_table(struct App const* app)
     if( !rev || !rev->player_info_state_size || !rev->player_info_state_save )
         return 0;
     size = rev->player_info_state_size();
-    buf = malloc(size > 0 ? size : 1);
+    buf = ToriMem_Alloc(ToriMem_Net(), size > 0 ? size : 1);
     assert(buf);
     rev->player_info_state_save(buf);
     h = fnv_bytes(FNV_OFFSET, buf, size);
-    free(buf);
+    ToriMem_Free(ToriMem_Net(), buf);
     return h;
 }
 

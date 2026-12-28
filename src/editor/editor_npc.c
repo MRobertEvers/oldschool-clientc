@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "editor_npc.h"
 
 #include "editor_cfg.h"
@@ -824,11 +825,11 @@ Editor_NpcLegDetour(
     w = abs(a->x - b->x) + 2 * EDITOR_NPC_DETOUR_MARGIN + 1;
     h = abs(a->z - b->z) + 2 * EDITOR_NPC_DETOUR_MARGIN + 1;
     cells = w * h;
-    from = malloc(sizeof(int) * (size_t)cells);
+    from = ToriMem_Alloc(ToriMem_Editor(), sizeof(int) * (size_t)cells);
     assert(from);
-    queue = malloc(sizeof(int) * (size_t)cells);
+    queue = ToriMem_Alloc(ToriMem_Editor(), sizeof(int) * (size_t)cells);
     assert(queue);
-    path = malloc(sizeof(int) * (size_t)cells);
+    path = ToriMem_Alloc(ToriMem_Editor(), sizeof(int) * (size_t)cells);
     assert(path);
     for( int i = 0; i < cells; i++ )
         from[i] = -1;
@@ -866,9 +867,9 @@ Editor_NpcLegDetour(
     }
     if( !found )
     {
-        free(from);
-        free(queue);
-        free(path);
+        ToriMem_Free(ToriMem_Editor(), from);
+        ToriMem_Free(ToriMem_Editor(), queue);
+        ToriMem_Free(ToriMem_Editor(), path);
         return -1;
     }
     /* The path, start to goal. */
@@ -921,9 +922,9 @@ Editor_NpcLegDetour(
         out[written].level = a->level;
         written++;
     }
-    free(from);
-    free(queue);
-    free(path);
+    ToriMem_Free(ToriMem_Editor(), from);
+    ToriMem_Free(ToriMem_Editor(), queue);
+    ToriMem_Free(ToriMem_Editor(), path);
     return written;
 }
 

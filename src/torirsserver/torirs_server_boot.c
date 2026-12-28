@@ -3,6 +3,7 @@
  * rather than a comment.
  */
 
+#include "mem/torirs_mem.h"
 #include "torirs_server_boot.h"
 
 #include "torirs_server.h"
@@ -405,7 +406,7 @@ boot_load_server_cache(
         return TORIRSSERVER_BOOT_NO_PACK;
     }
     /* Its per-kind tables are kilobytes: off the stack. */
-    cache = calloc(1, sizeof(*cache));
+    cache = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*cache));
     assert(cache);
     lock = ToriRSServer_PackLockShared(server_cache_dir);
     if( lock < 0 )
@@ -488,7 +489,7 @@ boot_load_server_cache(
                             "`torirspack build`\n",
                     server_cache_dir);
         ToriRSServer_ServCacheClose(cache);
-        free(cache);
+        ToriMem_Free(ToriMem_ServerContent(), cache);
         return TORIRSSERVER_BOOT_NO_PACK;
     }
     ToriRSServer_ServCacheSetRunning(cache);

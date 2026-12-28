@@ -68,7 +68,7 @@ DevStore_WriterRemove(
     char* out_change);
 
 /** The bytes of (index, group) as the generation being made has them (its
- *  puts, else the parent's, else the base's): 1 with a malloc'd copy, 0 when
+ *  puts, else the parent's, else the base's): 1 with a copy (the caller's; RSCACHE_FREE, as a store's get), 0 when
  *  absent, -1 on an I/O failure. */
 int
 DevStore_WriterGet(

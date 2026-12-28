@@ -54,7 +54,7 @@ read_whole(
     fseek(file, 0, SEEK_END);
     size = ftell(file);
     fseek(file, 0, SEEK_SET);
-    text = malloc((size_t)(size > 0 ? size : 0) + 1);
+    text = ToriMem_Alloc(ToriMem_Compiler(), (size_t)(size > 0 ? size : 0) + 1);
     assert(text);
     if( size > 0 && fread(text, 1, (size_t)size, file) != (size_t)size )
         size = 0;
@@ -137,7 +137,7 @@ apply_puts(
             }
             else
                 printf("warning: check: %s could not be put over the stage\n", child_rel);
-            free(text);
+            ToriMem_Free(ToriMem_Compiler(), text);
             unlink(child_path);
         }
     }
@@ -179,9 +179,9 @@ main(
     ToriMem_Init();
     /* sscompile starts through this platform's spawner. */
     Builder_SscSetSpawner(LaunchSessions_SystemSpawner());
-    ssc = calloc(1, sizeof(*ssc));
+    ssc = ToriMem_Calloc(ToriMem_Compiler(), 1, sizeof(*ssc));
     assert(ssc);
-    result = calloc(1, sizeof(*result));
+    result = ToriMem_Calloc(ToriMem_Compiler(), 1, sizeof(*result));
     assert(result);
     if( !Builder_SscInit(ssc, argv[1], argv[2], argv[3]) )
     {

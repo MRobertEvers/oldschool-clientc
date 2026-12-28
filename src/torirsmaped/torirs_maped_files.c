@@ -7,6 +7,7 @@
 #include "torirs_maped_files.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -129,16 +130,10 @@ files_final(
             *at = '/';
     return 1;
 #else
-    char* resolved = realpath(path, NULL);
-    if( !resolved )
+    char resolved[PATH_MAX];
+    if( !realpath(path, resolved) || strlen(resolved) >= out_size )
         return 0;
-    if( strlen(resolved) >= out_size )
-    {
-        free(resolved);
-        return 0;
-    }
     snprintf(out, out_size, "%s", resolved);
-    free(resolved);
     return 1;
 #endif
 }

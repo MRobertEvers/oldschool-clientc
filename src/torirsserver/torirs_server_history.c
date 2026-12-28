@@ -1,6 +1,7 @@
 /*
  * The old session history files, read once. See torirs_server_history.h.
  */
+#include "mem/torirs_mem.h"
 #include "torirs_server_history.h"
 
 #include "torirs_server_savefile.h"
@@ -97,7 +98,7 @@ ToriRSServer_HistoryRead(
     /* Starting mid-file lands mid-line; that first partial line is dropped. */
     skip_first = start > 0;
     fseek(file, start, SEEK_SET);
-    data = malloc((size_t)(size - start) + 1);
+    data = ToriMem_Alloc(ToriMem_ServerPlayers(), (size_t)(size - start) + 1);
     assert(data);
     got = fread(data, 1, (size_t)(size - start), file);
     fclose(file);
@@ -118,7 +119,7 @@ ToriRSServer_HistoryRead(
             total++;
         line = next;
     }
-    free(data);
+    ToriMem_Free(ToriMem_ServerPlayers(), data);
 
     if( total <= TORIRSSERVER_HISTORY_MAX )
     {
@@ -127,7 +128,7 @@ ToriRSServer_HistoryRead(
     }
     {
         size_t oldest = total % TORIRSSERVER_HISTORY_MAX;
-        struct ToriRSServerHistoryEntry* copy = malloc(sizeof(out->entries));
+        struct ToriRSServerHistoryEntry* copy = ToriMem_Alloc(ToriMem_ServerPlayers(), sizeof(out->entries));
 
         assert(copy);
         memcpy(copy, out->entries + oldest,
@@ -135,7 +136,7 @@ ToriRSServer_HistoryRead(
         memcpy(copy + (TORIRSSERVER_HISTORY_MAX - oldest), out->entries,
                oldest * sizeof(out->entries[0]));
         memcpy(out->entries, copy, sizeof(out->entries));
-        free(copy);
+        ToriMem_Free(ToriMem_ServerPlayers(), copy);
         out->count = TORIRSSERVER_HISTORY_MAX;
     }
 }

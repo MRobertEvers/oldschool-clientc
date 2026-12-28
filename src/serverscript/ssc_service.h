@@ -298,13 +298,13 @@ SSC_ServiceScriptAt(
     struct SSC_ServiceScript* out);
 
 /** The whole manifest text, byte for byte sscompile's pack.manifest for this
- *  build; malloc'd (free()), `*out_length` bytes plus a terminator. */
+ *  build; the COMPILER group's (ToriMem_Free(ToriMem_Compiler(), ...)), `*out_length` bytes plus a terminator. */
 char*
 SSC_ServiceManifestText(
     const struct SSC_Service* service,
     size_t* out_length);
 
-/** One unit's rows (as SSC_ServiceUnitRows.text), malloc'd; NULL when `path`
+/** One unit's rows (as SSC_ServiceUnitRows.text), COMPILER's; NULL when `path`
  *  (as its `unit` row spells it) is no unit. */
 char*
 SSC_ServiceManifestUnit(
@@ -312,13 +312,13 @@ SSC_ServiceManifestUnit(
     const char* path,
     size_t* out_length);
 
-/** script.dbg's text for this build, malloc'd. */
+/** script.dbg's text for this build, COMPILER's. */
 char*
 SSC_ServiceDbgText(
     const struct SSC_Service* service,
     size_t* out_length);
 
-/** scripts.pack's text for this build (SSC_BlobsWrite's), malloc'd. */
+/** scripts.pack's text for this build (SSC_BlobsWrite's), COMPILER's. */
 char*
 SSC_ServiceScriptsPackText(
     const struct SSC_Service* service,

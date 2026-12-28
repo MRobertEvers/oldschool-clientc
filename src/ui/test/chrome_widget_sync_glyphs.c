@@ -2,6 +2,7 @@
 
 #include "engine/torirs_chrome_font_vector_baked.h"
 #include "engine/torirs_debug_font_baked.h"
+#include "mem/torirs_mem.h"
 #include "ui/torirs_chrome_bake.h"
 #include "ui/torirs_chrome_skin.h"
 
@@ -37,7 +38,7 @@ static void
 gl_free(struct ToriDraw_Font* f)
 {
     for( int gi = 0; gi < TORIDRAW_FONT_GLYPH_COUNT; gi++ )
-        free(f->glyph_alpha[gi]);
+        ToriMem_Free(ToriMem_Ui(), f->glyph_alpha[gi]);
 }
 
 /** Byte-for-byte the same face: every metric and every mask pixel. */

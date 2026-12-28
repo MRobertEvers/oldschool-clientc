@@ -178,7 +178,7 @@ ledger_parse_rebuild(
     int ok;
 
     assert(rev->player_info_state_size() == sizeof(RsprotPlayerInfo));
-    saved = malloc(sizeof(*saved));
+    saved = ToriMem_Alloc(ToriMem_Net(), sizeof(*saved));
     assert(saved);
     rev->player_info_state_save(saved);
     rev->player_info_set_local(local_index);
@@ -187,7 +187,7 @@ ledger_parse_rebuild(
          1;
     rev->player_info_state_save(seeded);
     rev->player_info_state_load(saved);
-    free(saved);
+    ToriMem_Free(ToriMem_Net(), saved);
     *login = seeded->seeded;
     if( !ok )
     {
@@ -271,7 +271,7 @@ live_push(
     if( z->live_count == z->live_cap )
     {
         z->live_cap = z->live_cap ? z->live_cap * 2 : 1024;
-        z->live = realloc(z->live, (size_t)z->live_cap * sizeof(*z->live));
+        z->live = ToriMem_Realloc(ToriMem_Net(), z->live, (size_t)z->live_cap * sizeof(*z->live));
         assert(z->live);
     }
     z->live[z->live_count++] = op;
@@ -401,7 +401,7 @@ row_new(
     if( z->row_count == z->row_cap )
     {
         z->row_cap = z->row_cap ? z->row_cap * 2 : 256;
-        z->rows = realloc(z->rows, (size_t)z->row_cap * sizeof(*z->rows));
+        z->rows = ToriMem_Realloc(ToriMem_Net(), z->rows, (size_t)z->row_cap * sizeof(*z->rows));
         assert(z->rows);
     }
     row = &z->rows[z->row_count++];
@@ -471,7 +471,7 @@ op_append(
     if( ledger->op_count == ledger->op_cap )
     {
         ledger->op_cap = ledger->op_cap ? ledger->op_cap * 2 : 4096;
-        ledger->ops = realloc(ledger->ops, (size_t)ledger->op_cap * sizeof(*ledger->ops));
+        ledger->ops = ToriMem_Realloc(ToriMem_Net(), ledger->ops, (size_t)ledger->op_cap * sizeof(*ledger->ops));
         assert(ledger->ops);
     }
     op = &ledger->ops[ledger->op_count];
@@ -788,8 +788,9 @@ scene_push(
     if( ledger->scene_count == ledger->scene_cap )
     {
         ledger->scene_cap = ledger->scene_cap ? ledger->scene_cap * 2 : 64;
-        ledger->scenes = realloc(ledger->scenes, (size_t)ledger->scene_cap * sizeof(*ledger->scenes));
-        ledger->login_tables = realloc(
+        ledger->scenes = ToriMem_Realloc(
+            ToriMem_Net(), ledger->scenes, (size_t)ledger->scene_cap * sizeof(*ledger->scenes));
+        ledger->login_tables = ToriMem_Realloc(ToriMem_Net(),
             ledger->login_tables, (size_t)ledger->scene_cap * sizeof(*ledger->login_tables));
         assert(ledger->scenes);
         assert(ledger->login_tables);
@@ -798,7 +799,7 @@ scene_push(
     ledger->login_tables[ledger->scene_count] = NULL;
     if( row->login )
     {
-        RsprotPlayerInfo* copy = malloc(sizeof(*copy));
+        RsprotPlayerInfo* copy = ToriMem_Alloc(ToriMem_Net(), sizeof(*copy));
 
         assert(copy);
         memcpy(copy, seeded, sizeof(*copy));
@@ -815,14 +816,14 @@ zone_rebuild(
 {
     struct ReplayLedger* ledger = z->ledger;
     struct RevPacket pkt;
-    RsprotPlayerInfo* seeded = malloc(sizeof(*seeded));
+    RsprotPlayerInfo* seeded = ToriMem_Alloc(ToriMem_Net(), sizeof(*seeded));
     struct ReplayLedgerScene row;
     int login = 0;
 
     assert(seeded);
     if( !ledger_parse_rebuild(ledger, f, z->entities->pi.local_index, &pkt, seeded, &login) )
     {
-        free(seeded);
+        ToriMem_Free(ToriMem_Net(), seeded);
         return;
     }
     memset(&row, 0, sizeof(row));
@@ -860,7 +861,7 @@ zone_rebuild(
     }
     scene_push(ledger, &row, seeded);
     z->scene = ledger->scene_count - 1;
-    free(seeded);
+    ToriMem_Free(ToriMem_Net(), seeded);
 }
 
 static void
@@ -884,7 +885,7 @@ zone_clear(
         else
             i++;
     }
-    ledger->clears = realloc(ledger->clears, (size_t)(ledger->clear_count + 1) * sizeof(*c));
+    ledger->clears = ToriMem_Realloc(ToriMem_Net(), ledger->clears, (size_t)(ledger->clear_count + 1) * sizeof(*c));
     assert(ledger->clears);
     c = &ledger->clears[ledger->clear_count++];
     c->frame = f;
@@ -1039,7 +1040,7 @@ build_checkpoints(struct ReplayLedger* ledger)
     size_t used = 0;
 
     ledger->checkpoint_count = count;
-    ledger->cp_first = calloc((size_t)count + 1, sizeof(*ledger->cp_first));
+    ledger->cp_first = ToriMem_Calloc(ToriMem_Net(), (size_t)count + 1, sizeof(*ledger->cp_first));
     assert(ledger->cp_first);
     ledger->cp_ops = NULL;
     for( int c = 0; c < count; c++ )
@@ -1053,7 +1054,7 @@ build_checkpoints(struct ReplayLedger* ledger)
             uint32_t t = ledger->ops[c * n - 1].born;
             int cand = prev_count + n;
 
-            cur = malloc((size_t)cand * sizeof(*cur));
+            cur = ToriMem_Alloc(ToriMem_Net(), (size_t)cand * sizeof(*cur));
             assert(cur);
             for( int i = 0; i < prev_count; i++ )
                 if( ledger->ops[prev[i]].died > t )
@@ -1066,18 +1067,18 @@ build_checkpoints(struct ReplayLedger* ledger)
         {
             while( used + (size_t)cur_count > cap )
                 cap = cap ? cap * 2 : 4096;
-            ledger->cp_ops = realloc(ledger->cp_ops, cap * sizeof(*ledger->cp_ops));
+            ledger->cp_ops = ToriMem_Realloc(ToriMem_Net(), ledger->cp_ops, cap * sizeof(*ledger->cp_ops));
             assert(ledger->cp_ops);
         }
         if( cur_count > 0 )
             memcpy(ledger->cp_ops + used, cur, (size_t)cur_count * sizeof(*cur));
         used += (size_t)cur_count;
-        free(prev);
+        ToriMem_Free(ToriMem_Net(), prev);
         prev = cur;
         prev_count = cur_count;
     }
     ledger->cp_first[count] = (uint32_t)used;
-    free(prev);
+    ToriMem_Free(ToriMem_Net(), prev);
 }
 
 int
@@ -1209,7 +1210,7 @@ ReplayLedger_Build(
     assert(rev->npc_info_read);
     assert(rev->player_info_state_size() == sizeof(RsprotPlayerInfo));
 
-    ledger = calloc(1, sizeof(*ledger));
+    ledger = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*ledger));
     assert(ledger);
     ledger->rec = rec;
     ledger->rev = rev;
@@ -1223,9 +1224,9 @@ ReplayLedger_Build(
     assert(ledger->player_read);
 
     ledger->tick_count = rec->tick_count;
-    ledger->first_frame = calloc((size_t)rec->tick_count + 1, sizeof(*ledger->first_frame));
-    ledger->local_tile = calloc((size_t)rec->tick_count + 1, sizeof(*ledger->local_tile));
-    ledger->world_entity = calloc((size_t)rec->tick_count + 1, 1);
+    ledger->first_frame = ToriMem_Calloc(ToriMem_Net(), (size_t)rec->tick_count + 1, sizeof(*ledger->first_frame));
+    ledger->local_tile = ToriMem_Calloc(ToriMem_Net(), (size_t)rec->tick_count + 1, sizeof(*ledger->local_tile));
+    ledger->world_entity = ToriMem_Calloc(ToriMem_Net(), (size_t)rec->tick_count + 1, 1);
     assert(ledger->first_frame);
     assert(ledger->local_tile);
     assert(ledger->world_entity);
@@ -1245,7 +1246,7 @@ ReplayLedger_Build(
     z.active_root = 1;
 
     ledger->key_count = rec->tick_count / REPLAY_LEDGER_KEY_TICKS + 1;
-    ledger->keys = calloc((size_t)ledger->key_count, sizeof(*ledger->keys));
+    ledger->keys = ToriMem_Calloc(ToriMem_Net(), (size_t)ledger->key_count, sizeof(*ledger->keys));
     assert(ledger->keys);
     ledger_key_take(state, &ledger->keys[0]);
 
@@ -1276,8 +1277,8 @@ ReplayLedger_Build(
                 ledger->ops[i - 1].sub < ledger->ops[i].sub));
     build_checkpoints(ledger);
 
-    free(z.live);
-    free(z.rows);
+    ToriMem_Free(ToriMem_Net(), z.live);
+    ToriMem_Free(ToriMem_Net(), z.rows);
     ReplayEntityState_Free(state);
 
     ledger->stats.build_ms = now_ms() - t0;
@@ -1324,22 +1325,22 @@ ReplayLedger_Free(struct ReplayLedger* ledger)
     for( int k = 0; k < ledger->key_count; k++ )
         ledger_key_release(&ledger->keys[k]);
     for( int i = 0; i < ledger->scene_count; i++ )
-        free(ledger->login_tables[i]);
-    free(ledger->keys);
-    free(ledger->login_tables);
-    free(ledger->scenes);
-    free(ledger->ops);
-    free(ledger->cp_first);
-    free(ledger->cp_ops);
-    free(ledger->clears);
-    free(ledger->player_ops);
-    free(ledger->blobs);
-    free(ledger->first_frame);
-    free(ledger->local_tile);
-    free(ledger->world_entity);
+        ToriMem_Free(ToriMem_Net(), ledger->login_tables[i]);
+    ToriMem_Free(ToriMem_Net(), ledger->keys);
+    ToriMem_Free(ToriMem_Net(), ledger->login_tables);
+    ToriMem_Free(ToriMem_Net(), ledger->scenes);
+    ToriMem_Free(ToriMem_Net(), ledger->ops);
+    ToriMem_Free(ToriMem_Net(), ledger->cp_first);
+    ToriMem_Free(ToriMem_Net(), ledger->cp_ops);
+    ToriMem_Free(ToriMem_Net(), ledger->clears);
+    ToriMem_Free(ToriMem_Net(), ledger->player_ops);
+    ToriMem_Free(ToriMem_Net(), ledger->blobs);
+    ToriMem_Free(ToriMem_Net(), ledger->first_frame);
+    ToriMem_Free(ToriMem_Net(), ledger->local_tile);
+    ToriMem_Free(ToriMem_Net(), ledger->world_entity);
     ToriMem_Free(ToriMem_Net(), ledger->answers);
     ToriMem_Free(ToriMem_Net(), ledger->answer_frames);
-    free(ledger);
+    ToriMem_Free(ToriMem_Net(), ledger);
 }
 
 void
@@ -1465,7 +1466,7 @@ ledger_kf_put(
 
         while( at + len > cap )
             cap *= 2;
-        kf->bytes = realloc(kf->bytes, cap);
+        kf->bytes = ToriMem_Realloc(ToriMem_Net(), kf->bytes, cap);
         assert(kf->bytes);
         kf->bytes_cap = (int)cap;
     }
@@ -1519,7 +1520,7 @@ ledger_kf_op(struct ReplayWorldKeyframe* kf)
     if( kf->op_count == kf->ops_cap )
     {
         kf->ops_cap = kf->ops_cap ? kf->ops_cap * 2 : 256;
-        kf->ops = realloc(kf->ops, (size_t)kf->ops_cap * sizeof(*kf->ops));
+        kf->ops = ToriMem_Realloc(ToriMem_Net(), kf->ops, (size_t)kf->ops_cap * sizeof(*kf->ops));
         assert(kf->ops);
     }
     memset(&kf->ops[kf->op_count], 0, sizeof(kf->ops[0]));
@@ -1551,10 +1552,10 @@ ReplayLedger_WorldAt(
     if( out->scene >= 0 )
         out->scene_row = ledger->scenes[out->scene];
 
-    alive = malloc((size_t)(ledger->live_max > 0 ? ledger->live_max : 1) * sizeof(*alive));
+    alive = ToriMem_Alloc(ToriMem_Net(), (size_t)(ledger->live_max > 0 ? ledger->live_max : 1) * sizeof(*alive));
     assert(alive);
     count = ReplayLedger_ZoneOpsAlive(ledger, out->frame, alive, ledger->live_max);
-    out->zone_ops = calloc((size_t)(count > 0 ? count : 1), sizeof(*out->zone_ops));
+    out->zone_ops = ToriMem_Calloc(ToriMem_Net(), (size_t)(count > 0 ? count : 1), sizeof(*out->zone_ops));
     assert(out->zone_ops);
     for( int i = 0; i < count; i++ )
     {
@@ -1566,7 +1567,7 @@ ReplayLedger_WorldAt(
         }
         out->zone_op_count++;
     }
-    free(alive);
+    ToriMem_Free(ToriMem_Net(), alive);
 
     key = tick / REPLAY_LEDGER_KEY_TICKS;
     if( key >= ledger->key_count )
@@ -1584,12 +1585,12 @@ ReplayWorldKeyframe_Free(struct ReplayWorldKeyframe* kf)
 {
     if( !kf )
         return;
-    free(kf->zone_ops);
-    free(kf->player_table);
-    free(kf->players);
-    free(kf->npcs);
-    free(kf->npc_headicons);
-    free(kf->ops);
-    free(kf->bytes);
+    ToriMem_Free(ToriMem_Net(), kf->zone_ops);
+    ToriMem_Free(ToriMem_Net(), kf->player_table);
+    ToriMem_Free(ToriMem_Net(), kf->players);
+    ToriMem_Free(ToriMem_Net(), kf->npcs);
+    ToriMem_Free(ToriMem_Net(), kf->npc_headicons);
+    ToriMem_Free(ToriMem_Net(), kf->ops);
+    ToriMem_Free(ToriMem_Net(), kf->bytes);
     memset(kf, 0, sizeof(*kf));
 }

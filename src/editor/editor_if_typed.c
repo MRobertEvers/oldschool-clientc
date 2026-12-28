@@ -12,6 +12,7 @@
  * the text layer must link into torirsmaped, which carries no rscache.
  */
 
+#include "mem/torirs_mem.h"
 #include "editor_if.h"
 
 #include "datatypes/dat2_component.h"
@@ -118,18 +119,18 @@ read_hook(
     struct RSCache_Dat2ComponentScriptVar** out,
     int32_t* out_len)
 {
-    struct Editor_IfHook* hook = malloc(sizeof(*hook));
+    struct Editor_IfHook* hook = ToriMem_Alloc(ToriMem_Editor(), sizeof(*hook));
     struct RSCache_Dat2ComponentScriptVar* args;
 
     assert(hook);
     if( !Editor_IfHookParse(value, hook) )
     {
-        free(hook);
+        ToriMem_Free(ToriMem_Editor(), hook);
         return 0;
     }
     if( hook->arg_count == 0 )
     {
-        free(hook);
+        ToriMem_Free(ToriMem_Editor(), hook);
         return 1;
     }
     args = RSCACHE_CALLOC((size_t)hook->arg_count, sizeof(*args));
@@ -160,7 +161,7 @@ read_hook(
     }
     *out = args;
     *out_len = hook->arg_count;
-    free(hook);
+    ToriMem_Free(ToriMem_Editor(), hook);
     return 1;
 }
 
@@ -553,13 +554,13 @@ Editor_IfBlockReadComponent(
             continue;
         snprintf(key, sizeof(key), "%.*s", (int)parsed->part, block.text + parsed->start);
         raw = Editor_CfgBlockValue(&block, line, &value_length);
-        value = malloc(value_length + 1);
+        value = ToriMem_Alloc(ToriMem_Editor(), value_length + 1);
         assert(value);
         memcpy(value, raw, value_length);
         value[value_length] = '\0';
         cachepack_value(value);
         ok = read_line(out, key, value);
-        free(value);
+        ToriMem_Free(ToriMem_Editor(), value);
         if( !ok && out_bad_key && bad_key_size )
             snprintf(out_bad_key, bad_key_size, "%s", key);
     }
@@ -610,12 +611,12 @@ emit_str(
     const char* text)
 {
     size_t needed = Editor_IfStringRaw(text, NULL, 0);
-    char* raw = malloc(needed + 1);
+    char* raw = ToriMem_Alloc(ToriMem_Editor(), needed + 1);
 
     assert(raw);
     Editor_IfStringRaw(text, raw, needed + 1);
     emit_raw(e, key, raw);
-    free(raw);
+    ToriMem_Free(ToriMem_Editor(), raw);
 }
 
 static void
@@ -632,7 +633,7 @@ emit_hook(
     if( len <= 0 )
         return;
     assert(args);
-    hook = calloc(1, sizeof(*hook));
+    hook = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*hook));
     assert(hook);
     for( int32_t i = 0; i < len && i < EDITOR_IF_HOOK_ARGS_MAX; i++ )
     {
@@ -648,12 +649,12 @@ emit_hook(
         hook->arg_count++;
     }
     needed = Editor_IfHookFormat(hook, NULL, 0);
-    raw = malloc(needed + 1);
+    raw = ToriMem_Alloc(ToriMem_Editor(), needed + 1);
     assert(raw);
     Editor_IfHookFormat(hook, raw, needed + 1);
     emit_raw(e, key, raw);
-    free(raw);
-    free(hook);
+    ToriMem_Free(ToriMem_Editor(), raw);
+    ToriMem_Free(ToriMem_Editor(), hook);
 }
 
 static void

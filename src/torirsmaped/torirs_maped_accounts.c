@@ -340,7 +340,7 @@ acct_state_for(struct ToriRSMapEd* maped)
     for( int i = 0; i < 4; i++ )
         if( g_acct_states[i] && g_acct_states[i]->maped == maped )
             return g_acct_states[i];
-    state = calloc(1, sizeof(*state));
+    state = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*state));
     assert(state);
     state->maped = maped;
     ToriRSMapEd_AcctSaveInit(&state->registry);
@@ -363,8 +363,8 @@ acct_state_drop(struct ToriRSMapEd* maped)
         if( g_acct_states[i] && g_acct_states[i]->maped == maped )
         {
             ToriRSMapEd_AcctSaveFree(&g_acct_states[i]->registry);
-            free(g_acct_states[i]->invs);
-            free(g_acct_states[i]);
+            ToriMem_Free(ToriMem_Editor(), g_acct_states[i]->invs);
+            ToriMem_Free(ToriMem_Editor(), g_acct_states[i]);
             g_acct_states[i] = NULL;
         }
 }
@@ -1192,7 +1192,7 @@ acct_script_list(
         }
         line = next;
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
 }
 
 /** acct_script_list's visitor for the quest cheat: the first listed
@@ -1227,7 +1227,7 @@ acct_constants_visit(
             continue;
         (void)ToriRSMapEd_AcctConstantFind(text, length, quest->constant, &quest->complete_value);
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
 }
 
 static void
@@ -1260,7 +1260,7 @@ acct_quests_load(struct acct_state* state)
                 continue;
             state->quest_count += ToriRSMapEd_AcctQuestRows(text, length, state->quests + state->quest_count,
                 ACCT_QUESTS_MAX - state->quest_count);
-            free(text);
+            ToriMem_Free(ToriMem_Editor(), text);
         }
         Editor_RecordsFilesFree(files, n);
     }
@@ -1271,7 +1271,7 @@ acct_quests_load(struct acct_state* state)
     if( text )
     {
         arm_count = ToriRSMapEd_AcctQuestArms(text, strlen(text), arms, ACCT_QUESTS_MAX);
-        free(text);
+        ToriMem_Free(ToriMem_Editor(), text);
     }
     for( int a = 0; a < arm_count; a++ )
     {
@@ -1758,7 +1758,7 @@ acct_invs_load(struct acct_state* state)
             if( count == capacity )
             {
                 capacity = capacity ? capacity * 2 : 256;
-                invs = realloc(invs, (size_t)capacity * sizeof(*invs));
+                invs = ToriMem_Realloc(ToriMem_Editor(), invs, (size_t)capacity * sizeof(*invs));
                 assert(invs);
             }
             memset(&invs[count], 0, sizeof(invs[count]));
@@ -1771,7 +1771,7 @@ acct_invs_load(struct acct_state* state)
         }
         line = next;
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
     /* Each inv's size: the inv files the open revconfig's list names. */
     {
         char** files = NULL;
@@ -1783,7 +1783,7 @@ acct_invs_load(struct acct_state* state)
             text = acct_read_file(path, &length);
             if( text )
                 acct_invs_sizes(text, invs, count);
-            free(text);
+            ToriMem_Free(ToriMem_Editor(), text);
         }
         Editor_RecordsFilesFree(files, n);
     }
@@ -1892,7 +1892,7 @@ acct_kits_load(struct acct_state* state)
             state->default_kit[key] = value;
         line = next;
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
 }
 
 /** The look: gender, the kit at each wear position, the five colours. From

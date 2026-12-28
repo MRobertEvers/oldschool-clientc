@@ -4,6 +4,7 @@
  * has the contract.
  */
 
+#include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped_links.h"
 #include "torirsmaped/torirs_maped_dirlist.h"
 #include "editor/editor_records.h"
@@ -24,7 +25,7 @@ static char*
 links_strdup(const char* text)
 {
     size_t const length = strlen(text);
-    char* copy = malloc(length + 1);
+    char* copy = ToriMem_Alloc(ToriMem_Editor(), length + 1);
     assert(copy);
     memcpy(copy, text, length + 1);
     return copy;
@@ -94,7 +95,7 @@ links_read(
         fclose(file);
         return NULL;
     }
-    text = malloc((size_t)size + 1);
+    text = ToriMem_Alloc(ToriMem_Editor(), (size_t)size + 1);
     assert(text);
     got = fread(text, 1, (size_t)size, file);
     text[got] = '\0';
@@ -115,8 +116,8 @@ static void
 links_list_free(struct LinksList* list)
 {
     for( int i = 0; i < list->count; i++ )
-        free(list->items[i]);
-    free(list->items);
+        ToriMem_Free(ToriMem_Editor(), list->items[i]);
+    ToriMem_Free(ToriMem_Editor(), list->items);
     memset(list, 0, sizeof(*list));
 }
 
@@ -128,7 +129,7 @@ links_list_add(
     if( list->count == list->capacity )
     {
         int const capacity = list->capacity ? list->capacity * 2 : 256;
-        char** grown = realloc(list->items, (size_t)capacity * sizeof(*grown));
+        char** grown = ToriMem_Realloc(ToriMem_Editor(), list->items, (size_t)capacity * sizeof(*grown));
         assert(grown);
         list->items = grown;
         list->capacity = capacity;
@@ -157,7 +158,7 @@ links_list_sort(struct LinksList* list)
     {
         if( kept > 0 && strcmp(list->items[kept - 1], list->items[i]) == 0 )
         {
-            free(list->items[i]);
+            ToriMem_Free(ToriMem_Editor(), list->items[i]);
             continue;
         }
         list->items[kept++] = list->items[i];
@@ -234,7 +235,7 @@ links_revconfig_value(
             break;
         }
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
     return found;
 }
 
@@ -279,7 +280,7 @@ links_other_lists(
             if( links_ends_with(line, ".rs2") && line[0] != ';' && line[0] != '#' && line[0] != '/' )
                 links_list_add(into, line);
         }
-        free(text);
+        ToriMem_Free(ToriMem_Editor(), text);
     }
     links_list_sort(rev_files);
     links_list_sort(world_files);
@@ -345,7 +346,7 @@ ToriRSMapEd_CompileSetLoadText(
             snprintf(why, why_size, "world %s has no %s", world, rel);
             links_list_free(&files);
             links_list_free(&spawns);
-            free(out->arrows);
+            ToriMem_Free(ToriMem_Editor(), out->arrows);
             out->arrows = NULL;
             out->arrow_count = 0;
             return 0;
@@ -379,10 +380,10 @@ ToriRSMapEd_CompileSetLoadText(
                     "%s:%d: \"%s\" %s; a world's lists name every file it builds: write one list line "
                     "per file",
                     rel, line_number, line, line[n - 1] == '/' ? "names a folder" : "swaps one file for another");
-                free(text);
+                ToriMem_Free(ToriMem_Editor(), text);
                 links_list_free(&files);
                 links_list_free(&spawns);
-                free(out->arrows);
+                ToriMem_Free(ToriMem_Editor(), out->arrows);
                 out->arrows = NULL;
                 out->arrow_count = 0;
                 return 0;
@@ -410,7 +411,8 @@ ToriRSMapEd_CompileSetLoadText(
                     if( out->arrow_count == arrow_capacity )
                     {
                         arrow_capacity = arrow_capacity ? arrow_capacity * 2 : 16;
-                        out->arrows = realloc(out->arrows, (size_t)arrow_capacity * sizeof(*out->arrows));
+                        out->arrows = ToriMem_Realloc(
+                            ToriMem_Editor(), out->arrows, (size_t)arrow_capacity * sizeof(*out->arrows));
                         assert(out->arrows);
                     }
                     a = &out->arrows[out->arrow_count++];
@@ -423,7 +425,7 @@ ToriRSMapEd_CompileSetLoadText(
             pending_of[0] = '\0';
             pending_hash[0] = '\0';
         }
-        free(text);
+        ToriMem_Free(ToriMem_Editor(), text);
     }
     links_list_sort(&files);
     out->files = files.items;
@@ -450,18 +452,18 @@ ToriRSMapEd_CompileSetFree(struct ToriRSMapEdCompileSet* set)
     if( !set )
         return;
     for( int i = 0; i < set->file_count; i++ )
-        free(set->files[i]);
+        ToriMem_Free(ToriMem_Editor(), set->files[i]);
     for( int i = 0; i < set->spawn_count; i++ )
-        free(set->spawns[i]);
+        ToriMem_Free(ToriMem_Editor(), set->spawns[i]);
     for( int i = 0; i < set->rev_file_count; i++ )
-        free(set->rev_files[i]);
+        ToriMem_Free(ToriMem_Editor(), set->rev_files[i]);
     for( int i = 0; i < set->other_file_count; i++ )
-        free(set->other_files[i]);
-    free(set->files);
-    free(set->spawns);
-    free(set->arrows);
-    free(set->rev_files);
-    free(set->other_files);
+        ToriMem_Free(ToriMem_Editor(), set->other_files[i]);
+    ToriMem_Free(ToriMem_Editor(), set->files);
+    ToriMem_Free(ToriMem_Editor(), set->spawns);
+    ToriMem_Free(ToriMem_Editor(), set->arrows);
+    ToriMem_Free(ToriMem_Editor(), set->rev_files);
+    ToriMem_Free(ToriMem_Editor(), set->other_files);
     memset(set, 0, sizeof(*set));
 }
 
@@ -520,7 +522,7 @@ index_add(
     if( index->count == index->capacity )
     {
         int const capacity = index->capacity ? index->capacity * 2 : 4096;
-        index->headers = realloc(index->headers, (size_t)capacity * sizeof(*index->headers));
+        index->headers = ToriMem_Realloc(ToriMem_Editor(), index->headers, (size_t)capacity * sizeof(*index->headers));
         assert(index->headers);
         index->capacity = capacity;
     }
@@ -588,7 +590,7 @@ ToriRSMapEd_TriggerIndexBuildWith(
         if( !text )
             continue;
         index_text(out, text, f);
-        free(text);
+        ToriMem_Free(ToriMem_Editor(), text);
     }
     return out->count;
 }
@@ -598,7 +600,7 @@ ToriRSMapEd_TriggerIndexFree(struct ToriRSMapEdTriggerIndex* index)
 {
     if( !index )
         return;
-    free(index->headers);
+    ToriMem_Free(ToriMem_Editor(), index->headers);
     memset(index, 0, sizeof(*index));
 }
 
@@ -760,7 +762,7 @@ ToriRSMapEd_LinksForEntity(
     assert(out || max == 0);
     if( category && category[0] )
         snprintf(cat, sizeof(cat), "%s%s", category[0] == '_' ? "" : "_", category);
-    cands = malloc((size_t)(index->count + 1) * sizeof(*cands));
+    cands = ToriMem_Alloc(ToriMem_Editor(), (size_t)(index->count + 1) * sizeof(*cands));
     assert(cands);
     for( int i = 0; i < index->count; i++ )
     {
@@ -783,7 +785,7 @@ ToriRSMapEd_LinksForEntity(
         cand_count++;
     }
     qsort(cands, (size_t)cand_count, sizeof(*cands), links_cand_cmp);
-    shadowed = malloc((size_t)(cand_count + 1) * sizeof(*shadowed));
+    shadowed = ToriMem_Alloc(ToriMem_Editor(), (size_t)(cand_count + 1) * sizeof(*shadowed));
     assert(shadowed);
     /* Per trigger, the best-ranked candidate is the effective one. A global
      * handler only answers when the trigger has no better rung, and a
@@ -816,8 +818,8 @@ ToriRSMapEd_LinksForEntity(
             continue;
         out[count++] = shadowed[s];
     }
-    free(shadowed);
-    free(cands);
+    ToriMem_Free(ToriMem_Editor(), shadowed);
+    ToriMem_Free(ToriMem_Editor(), cands);
     return count;
 }
 
@@ -967,7 +969,7 @@ links_spawn_scan(
             }
             at = next;
         }
-        free(text);
+        ToriMem_Free(ToriMem_Editor(), text);
     }
     return count;
 }
@@ -1148,7 +1150,7 @@ links_coord_scan(
             links_origin_note(set, rel, row->note, sizeof(row->note));
         }
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
     return count;
 }
 
@@ -1207,8 +1209,8 @@ ToriRSMapEd_LinksTile(
         for( int i = 0; i < files.count && count < max; i++ )
             count = links_coord_scan(content_dir, set, files.items[i], x, z, level, out, count, max);
         for( int i = 0; i < files.count; i++ )
-            free(files.items[i]);
-        free(files.items);
+            ToriMem_Free(ToriMem_Editor(), files.items[i]);
+        ToriMem_Free(ToriMem_Editor(), files.items);
     }
     want.name = NULL;
     want.is_obj = 0;
@@ -1307,7 +1309,7 @@ links_record_names(
         }
         at = *end ? end + 1 : end;
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
     return count;
 }
 
@@ -1541,7 +1543,7 @@ ToriRSMapEd_LinksFileHash(
         hash ^= (unsigned char)text[i];
         hash *= 1099511628211ull;
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
     snprintf(out, 17, "%016llx", (unsigned long long)hash);
     return 1;
 }
@@ -1599,7 +1601,7 @@ links_saved_list_names(
         named = strcmp(links_trim(at), rel) == 0;
         at = next;
     }
-    free(text);
+    ToriMem_Free(ToriMem_Editor(), text);
     return named;
 }
 
@@ -1795,9 +1797,9 @@ ToriRSMapEd_LinksStateFree(struct ToriRSMapEdLinksState* state)
         return;
     ToriRSMapEd_TriggerIndexFree(&state->index);
     ToriRSMapEd_CompileSetFree(&state->set);
-    free(state->files);
-    free(state->spawn_rows);
-    free(state->spawn_files);
+    ToriMem_Free(ToriMem_Editor(), state->files);
+    ToriMem_Free(ToriMem_Editor(), state->spawn_rows);
+    ToriMem_Free(ToriMem_Editor(), state->spawn_files);
     memset(state, 0, sizeof(*state));
 }
 
@@ -1830,7 +1832,8 @@ links_spawn_row_add(
     if( state->spawn_row_count == state->spawn_row_cap )
     {
         int const cap = state->spawn_row_cap ? state->spawn_row_cap * 2 : 4096;
-        state->spawn_rows = realloc(state->spawn_rows, (size_t)cap * sizeof(*state->spawn_rows));
+        state->spawn_rows = ToriMem_Realloc(
+            ToriMem_Editor(), state->spawn_rows, (size_t)cap * sizeof(*state->spawn_rows));
         assert(state->spawn_rows);
         state->spawn_row_cap = cap;
     }
@@ -1886,7 +1889,7 @@ ToriRSMapEd_LinksStateBuild(
     memset(out, 0, sizeof(*out));
     if( !ToriRSMapEd_CompileSetLoad(content_dir, world, &out->set, why, why_size) )
         return 0;
-    out->files = calloc((size_t)out->set.file_count + 1, sizeof(*out->files));
+    out->files = ToriMem_Calloc(ToriMem_Editor(), (size_t)out->set.file_count + 1, sizeof(*out->files));
     assert(out->files);
     for( int f = 0; f < out->set.file_count; f++ )
     {
@@ -1926,13 +1929,13 @@ ToriRSMapEd_LinksStateBuild(
             if( text )
             {
                 index_text(&out->index, text, f);
-                free(text);
+                ToriMem_Free(ToriMem_Editor(), text);
             }
         }
         file->header_count = out->index.count - file->header_first;
     }
     /* The spawn rows the same way: a spawn file unchanged keeps its rows. */
-    out->spawn_files = calloc((size_t)out->set.spawn_count + 1, sizeof(*out->spawn_files));
+    out->spawn_files = ToriMem_Calloc(ToriMem_Editor(), (size_t)out->set.spawn_count + 1, sizeof(*out->spawn_files));
     assert(out->spawn_files);
     for( int f = 0; f < out->set.spawn_count; f++ )
     {
@@ -1972,7 +1975,7 @@ ToriRSMapEd_LinksStateBuild(
             if( text )
             {
                 links_spawn_text(out, text, f);
-                free(text);
+                ToriMem_Free(ToriMem_Editor(), text);
             }
         }
         file->header_count = out->spawn_row_count - file->header_first;
@@ -2051,7 +2054,7 @@ links_out_add(
         size_t cap = out->cap ? out->cap : 65536;
         while( cap < out->size + length )
             cap *= 2;
-        out->data = realloc(out->data, cap);
+        out->data = ToriMem_Realloc(ToriMem_Editor(), out->data, cap);
         assert(out->data);
         out->cap = cap;
     }
@@ -2250,13 +2253,13 @@ ToriRSMapEd_LinksStateSave(
     if( !file )
     {
         snprintf(why, why_size, "cannot write %s", temp);
-        free(body.data);
+        ToriMem_Free(ToriMem_Editor(), body.data);
         return 0;
     }
     ok = fwrite(&header, 1, sizeof(header), file) == sizeof(header);
     ok &= body.size == 0 || fwrite(body.data, 1, body.size, file) == body.size;
     ok &= fclose(file) == 0;
-    free(body.data);
+    ToriMem_Free(ToriMem_Editor(), body.data);
     if( !ok )
     {
         snprintf(why, why_size, "short write to %s", temp);
@@ -2311,7 +2314,7 @@ ToriRSMapEd_LinksStateLoad(
         fseek(file, 0, SEEK_END);
         length = ftell(file);
         fseek(file, 0, SEEK_SET);
-        data = malloc(length > 0 ? (size_t)length : 1);
+        data = ToriMem_Alloc(ToriMem_Editor(), length > 0 ? (size_t)length : 1);
         assert(data);
         size = length > 0 ? fread(data, 1, (size_t)length, file) : 0;
         fclose(file);
@@ -2320,7 +2323,7 @@ ToriRSMapEd_LinksStateLoad(
     do                                                                                                               \
     {                                                                                                                \
         snprintf(why, why_size, __VA_ARGS__);                                                                        \
-        free(data);                                                                                                  \
+        ToriMem_Free(ToriMem_Editor(), data);                                                                        \
         ToriRSMapEd_LinksStateFree(out);                                                                             \
         return 0;                                                                                                    \
     } while( 0 )
@@ -2356,7 +2359,7 @@ ToriRSMapEd_LinksStateLoad(
     n = links_in_u32(&in);
     if( in.bad || n > in.size / 12 )
         LINKS_REJECT("damaged (arrows)");
-    set->arrows = calloc((size_t)n + 1, sizeof(*set->arrows));
+    set->arrows = ToriMem_Calloc(ToriMem_Editor(), (size_t)n + 1, sizeof(*set->arrows));
     assert(set->arrows);
     set->arrow_count = (int)n;
     for( uint32_t i = 0; i < n; i++ )
@@ -2368,8 +2371,8 @@ ToriRSMapEd_LinksStateLoad(
     n = links_in_u32(&in);
     if( in.bad || n > in.size / 4 )
         LINKS_REJECT("damaged (spawns)");
-    set->spawns = calloc((size_t)n + 1, sizeof(*set->spawns));
-    out->spawn_files = calloc((size_t)n + 1, sizeof(*out->spawn_files));
+    set->spawns = ToriMem_Calloc(ToriMem_Editor(), (size_t)n + 1, sizeof(*set->spawns));
+    out->spawn_files = ToriMem_Calloc(ToriMem_Editor(), (size_t)n + 1, sizeof(*out->spawn_files));
     assert(set->spawns);
     assert(out->spawn_files);
     for( uint32_t i = 0; i < n && !in.bad; i++ )
@@ -2402,8 +2405,8 @@ ToriRSMapEd_LinksStateLoad(
     n = links_in_u32(&in);
     if( in.bad || n > in.size / 4 )
         LINKS_REJECT("damaged (files)");
-    set->files = calloc((size_t)n + 1, sizeof(*set->files));
-    out->files = calloc((size_t)n + 1, sizeof(*out->files));
+    set->files = ToriMem_Calloc(ToriMem_Editor(), (size_t)n + 1, sizeof(*set->files));
+    out->files = ToriMem_Calloc(ToriMem_Editor(), (size_t)n + 1, sizeof(*out->files));
     assert(set->files);
     assert(out->files);
     for( uint32_t f = 0; f < n && !in.bad; f++ )
@@ -2437,7 +2440,7 @@ ToriRSMapEd_LinksStateLoad(
     if( in.bad || in.at != in.size )
         LINKS_REJECT("damaged (its body does not parse whole)");
 #undef LINKS_REJECT
-    free(data);
+    ToriMem_Free(ToriMem_Editor(), data);
     out->digest = links_state_digest(out);
     return 1;
 }
@@ -2524,8 +2527,8 @@ ToriRSMapEd_LinksStateUpdateFiles(
     assert(content_dir);
     assert(state);
     assert(rels || n == 0);
-    stale_file = calloc((size_t)state->set.file_count + 1, 1);
-    stale_spawn = calloc((size_t)state->set.spawn_count + 1, 1);
+    stale_file = ToriMem_Calloc(ToriMem_Editor(), (size_t)state->set.file_count + 1, 1);
+    stale_spawn = ToriMem_Calloc(ToriMem_Editor(), (size_t)state->set.spawn_count + 1, 1);
     assert(stale_file);
     assert(stale_spawn);
     for( int i = 0; i < n; i++ )
@@ -2596,7 +2599,7 @@ ToriRSMapEd_LinksStateUpdateFiles(
                 if( text )
                 {
                     index_text(&index, text, f);
-                    free(text);
+                    ToriMem_Free(ToriMem_Editor(), text);
                 }
             }
             else
@@ -2634,7 +2637,7 @@ ToriRSMapEd_LinksStateUpdateFiles(
                 if( text )
                 {
                     links_spawn_text(&spawns, text, f);
-                    free(text);
+                    ToriMem_Free(ToriMem_Editor(), text);
                 }
             }
             else
@@ -2646,13 +2649,13 @@ ToriRSMapEd_LinksStateUpdateFiles(
             file->header_first = first;
             file->header_count = spawns.spawn_row_count - first;
         }
-        free(state->spawn_rows);
+        ToriMem_Free(ToriMem_Editor(), state->spawn_rows);
         state->spawn_rows = spawns.spawn_rows;
         state->spawn_row_count = spawns.spawn_row_count;
         state->spawn_row_cap = spawns.spawn_row_cap;
     }
-    free(stale_file);
-    free(stale_spawn);
+    ToriMem_Free(ToriMem_Editor(), stale_file);
+    ToriMem_Free(ToriMem_Editor(), stale_spawn);
     if( changed_files || changed_spawns )
     {
         uint64_t const digest = links_state_digest(state);
@@ -2662,7 +2665,7 @@ ToriRSMapEd_LinksStateUpdateFiles(
     }
     return 0;
 walk:
-    free(stale_file);
-    free(stale_spawn);
+    ToriMem_Free(ToriMem_Editor(), stale_file);
+    ToriMem_Free(ToriMem_Editor(), stale_spawn);
     return -1;
 }

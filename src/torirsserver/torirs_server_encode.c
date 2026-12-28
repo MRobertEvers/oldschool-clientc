@@ -14,6 +14,7 @@
  * follows. Skipping the terminator is the classic way to make a stream decode
  * as garbage entities.
  */
+#include "mem/torirs_mem.h"
 #include "torirs_server.h"
 #include "torirs_server_recording.h"
 
@@ -269,8 +270,8 @@ check_frame_length(
 /* The open group of each player slot: queued member packets, each
  * [pkt_name i32][var i32][len i32][payload], and their total on-wire size.
  * Per slot rather than on the player: the player record is zeroed at login,
- * which would leak a buffer hanging off it; these are reused for the life of
- * the process. */
+ * which would leak a buffer hanging off it; these are reused until the world
+ * shuts down (ToriRSServer_PacketGroupsFree). */
 struct PacketGroup
 {
     int open;
@@ -288,6 +289,14 @@ packet_group_of(const struct ToriRSServerPlayer* player)
     assert(player->pid >= 0);
     assert(player->pid < TORIRSSERVER_PLAYER_MAX);
     return &g_packet_groups[player->pid];
+}
+
+void
+ToriRSServer_PacketGroupsFree(void)
+{
+    for( int i = 0; i < TORIRSSERVER_PLAYER_MAX; i++ )
+        ToriMem_Free(ToriMem_ServerPlayers(), g_packet_groups[i].bytes);
+    memset(g_packet_groups, 0, sizeof(g_packet_groups));
 }
 
 static void
@@ -308,7 +317,7 @@ packet_group_queue(
 
         while( want < need )
             want *= 2;
-        grown = realloc(group->bytes, (size_t)want);
+        grown = ToriMem_Realloc(ToriMem_ServerPlayers(), group->bytes, (size_t)want);
         assert(grown);
         group->bytes = grown;
         group->cap = want;

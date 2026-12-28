@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 /*
  * The editor links over the wire (torirs_maped_links.h, "over the wire"), and
  * REQ_WORLD: what the server serves.
@@ -146,7 +147,7 @@ links_session_text(
     doc = links_session_doc(ctx, key);
     if( !doc )
         return NULL;
-    text = malloc(doc->length + 1);
+    text = ToriMem_Alloc(ToriMem_Editor(), doc->length + 1);
     assert(text);
     if( doc->length > 0 )
         memcpy(text, doc->text, doc->length);
@@ -246,8 +247,8 @@ links_job_run(void* arg)
                     x++, y++;
                 snprintf(job->verify_note, sizeof(job->verify_note), "served \"%.120s\" / fresh \"%.120s\"", x, y);
             }
-            free(a);
-            free(b);
+            ToriMem_Free(ToriMem_Editor(), a);
+            ToriMem_Free(ToriMem_Editor(), b);
         }
         ToriRSMapEd_LinksStateFree(&fresh);
     }

@@ -77,7 +77,7 @@ ToriPlatformWeb_GpuRenderer(void)
     static char* name;
     if( !name || !name[0] )
     {
-        free(name);
+        free(name); /* torimem-bare: stringToNewUTF8's, emscripten _malloc -- libc here */
         name = web_gpu_renderer_js();
         assert(name);
     }

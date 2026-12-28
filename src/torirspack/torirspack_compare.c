@@ -1,6 +1,8 @@
 /*
  * The phase 5 gate: see torirspack_compare.h.
  */
+#include "mem/torirs_mem.h"
+#include "rscache_alloc.h"
 #include "torirspack_compare.h"
 #include "torirspack_server.h"
 
@@ -45,7 +47,8 @@ olds_add(
     if( olds->count == olds->capacity )
     {
         olds->capacity = olds->capacity ? olds->capacity * 2 : 1024;
-        olds->items = realloc(olds->items, (size_t)olds->capacity * sizeof(*olds->items));
+        olds->items = ToriMem_Realloc(
+            ToriMem_ServerContent(), olds->items, (size_t)olds->capacity * sizeof(*olds->items));
         assert(olds->items);
     }
     memset(&olds->items[olds->count], 0, sizeof(olds->items[0]));
@@ -72,10 +75,10 @@ olds_free(struct cmp_olds* olds)
 {
     for( int i = 0; i < olds->count; i++ )
     {
-        free(olds->items[i].body);
-        free(olds->items[i].band);
+        ToriMem_Free(ToriMem_ServerContent(), olds->items[i].body);
+        ToriMem_Free(ToriMem_ServerContent(), olds->items[i].band);
     }
-    free(olds->items);
+    ToriMem_Free(ToriMem_ServerContent(), olds->items);
     memset(olds, 0, sizeof(*olds));
 }
 
@@ -84,7 +87,7 @@ copy_bytes(
     const uint8_t* data,
     uint32_t size)
 {
-    uint8_t* out = malloc((size_t)size + 1);
+    uint8_t* out = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
 
     assert(out);
     if( size )
@@ -120,7 +123,7 @@ olds_load(
             continue;
         if( r < 0 || !RSCache_ServerPackRecordsBegin(&cursor, payload, size) )
         {
-            free(owned);
+            RSCACHE_FREE(owned);
             return -1;
         }
         while( (r = RSCache_ServerPackRecordsNext(&cursor, &id, &body, &body_size)) == 1 )
@@ -131,7 +134,7 @@ olds_load(
             o->body = copy_bytes(body, body_size);
             o->body_size = body_size;
         }
-        free(owned);
+        RSCACHE_FREE(owned);
         if( r < 0 )
             return -1;
     }
@@ -153,7 +156,7 @@ olds_load(
         o->has_band = 1;
         o->band = copy_bytes(payload, size);
         o->band_size = size;
-        free(owned);
+        RSCACHE_FREE(owned);
     }
     /* Fold each id's body and band into one entry. */
     if( olds->count > 1 )
@@ -347,7 +350,7 @@ default_compare(
         fprintf(out, "    [default]: %s\n",
                 r < 0 ? "today's does not read"
                       : (at < 0 ? "today has one, the new cache none" : "only the new cache has one"));
-        free(owned);
+        RSCACHE_FREE(owned);
         return 0;
     }
     memset(&old, 0, sizeof(old));
@@ -358,7 +361,7 @@ default_compare(
                              sizeof(detail));
     fprintf(out, "    [default]: %s%s%s (%u-byte band today, %u-byte record)\n",
             verdict ? "DIFFERS" : "same", verdict ? ": " : "", detail, size, files->sizes[at]);
-    free(owned);
+    RSCACHE_FREE(owned);
     (void)type;
     return verdict == 0;
 }
@@ -398,7 +401,7 @@ client_ids_compare(
         old_count = RSCache_ServerPackIdsDecode(payload, size, NULL, 0);
         if( old_count >= 0 )
         {
-            olds = malloc(((size_t)old_count + 1) * sizeof(*olds));
+            olds = ToriMem_Alloc(ToriMem_ServerContent(), ((size_t)old_count + 1) * sizeof(*olds));
             assert(olds);
             RSCache_ServerPackIdsDecode(payload, size, olds, old_count);
         }
@@ -408,19 +411,19 @@ client_ids_compare(
         new_count = TorirsPack_IdsDecode(client_ids->data[at], client_ids->sizes[at], NULL, 0);
         if( new_count >= 0 )
         {
-            news = malloc(((size_t)new_count + 1) * sizeof(*news));
+            news = ToriMem_Alloc(ToriMem_ServerContent(), ((size_t)new_count + 1) * sizeof(*news));
             assert(news);
             TorirsPack_IdsDecode(client_ids->data[at], client_ids->sizes[at], news, new_count);
         }
     }
-    free(owned);
+    RSCACHE_FREE(owned);
     if( r != 1 || at < 0 || old_count < 0 || new_count < 0 )
     {
         fprintf(out, "    client ids: DIFFER: today's %s, the new cache's %s\n",
                 r == 1 ? (old_count < 0 ? "malformed" : "present") : "absent",
                 at >= 0 ? (new_count < 0 ? "malformed" : "present") : "absent");
-        free(olds);
-        free(news);
+        ToriMem_Free(ToriMem_ServerContent(), olds);
+        ToriMem_Free(ToriMem_ServerContent(), news);
         return 0;
     }
     while( i < old_count || j < new_count )
@@ -452,8 +455,8 @@ client_ids_compare(
         fprintf(out, "      e.g. %ld is client-visible today and not in the new set\n", first_old);
     if( only_new )
         fprintf(out, "      e.g. %ld is in the new set and not client-visible today\n", first_new);
-    free(olds);
-    free(news);
+    ToriMem_Free(ToriMem_ServerContent(), olds);
+    ToriMem_Free(ToriMem_ServerContent(), news);
     return only_old == 0 && only_new == 0;
 }
 
@@ -483,8 +486,8 @@ names_compare(
     memset(&files, 0, sizeof(files));
     if( r == 1 )
     {
-        ids = malloc(65536 * sizeof(*ids));
-        names = malloc(65536 * sizeof(*names));
+        ids = ToriMem_Alloc(ToriMem_ServerContent(), 65536 * sizeof(*ids));
+        names = ToriMem_Alloc(ToriMem_ServerContent(), 65536 * sizeof(*names));
         assert(ids);
         assert(names);
         count = RSCache_ServerPackNamesDecode(payload, size, ids, names, 65536);
@@ -494,9 +497,9 @@ names_compare(
     {
         fprintf(out, "  %-11s names: today %s, the new cache has no `%s` group\n", name,
                 r == 1 ? "has a table" : "has none", name);
-        free(owned);
-        free(ids);
-        free(names);
+        RSCACHE_FREE(owned);
+        ToriMem_Free(ToriMem_ServerContent(), ids);
+        ToriMem_Free(ToriMem_ServerContent(), names);
         return r != 1;
     }
     if( r != 1 || count < 0 )
@@ -526,9 +529,9 @@ names_compare(
         ok = differ == 0;
     }
     TorirsPack_GroupFilesFree(&files);
-    free(owned);
-    free(ids);
-    free(names);
+    RSCACHE_FREE(owned);
+    ToriMem_Free(ToriMem_ServerContent(), ids);
+    ToriMem_Free(ToriMem_ServerContent(), names);
     return ok;
 }
 
@@ -542,8 +545,8 @@ TorirsPack_CompareServer(
     struct RSCache_ServerPack pack;
     struct RSCache_Dat2Disk* disk;
     struct RSCache_ReferenceTable* table;
-    struct RSCache_Register* reg = malloc(sizeof(*reg));
-    struct RSCache_Register* old_reg = malloc(sizeof(*old_reg));
+    struct RSCache_Register* reg = ToriMem_Alloc(ToriMem_ServerContent(), sizeof(*reg));
+    struct RSCache_Register* old_reg = ToriMem_Alloc(ToriMem_ServerContent(), sizeof(*old_reg));
     struct TorirsPack_GroupFiles client_ids;
     struct TorirsPack_GroupFiles registers;
     int registers_index = 0;
@@ -566,8 +569,8 @@ TorirsPack_CompareServer(
     if( !RSCache_ServerPackOpen(&pack, old_pack_dir) )
     {
         fprintf(stderr, "torirspack: %s is not a server pack\n", old_pack_dir);
-        free(reg);
-        free(old_reg);
+        ToriMem_Free(ToriMem_ServerContent(), reg);
+        ToriMem_Free(ToriMem_ServerContent(), old_reg);
         return 0;
     }
     disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(new_cache_dir);
@@ -575,8 +578,8 @@ TorirsPack_CompareServer(
     {
         fprintf(stderr, "torirspack: %s is not a dat2 cache\n", new_cache_dir);
         RSCache_ServerPackClose(&pack);
-        free(reg);
-        free(old_reg);
+        ToriMem_Free(ToriMem_ServerContent(), reg);
+        ToriMem_Free(ToriMem_ServerContent(), old_reg);
         return 0;
     }
     table = RSCache_Dat2DiskReferenceTable(disk, 2);
@@ -745,8 +748,8 @@ TorirsPack_CompareServer(
     TorirsPack_GroupFilesFree(&registers);
     RSCache_Dat2DiskFree(disk);
     RSCache_ServerPackClose(&pack);
-    free(reg);
-    free(old_reg);
+    ToriMem_Free(ToriMem_ServerContent(), reg);
+    ToriMem_Free(ToriMem_ServerContent(), old_reg);
     return ok;
 }
 
@@ -776,12 +779,12 @@ cmp_read_file(
         fclose(file);
         return NULL;
     }
-    data = malloc((size_t)size + 1);
+    data = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
     assert(data);
     if( size > 0 && fread(data, 1, (size_t)size, file) != (size_t)size )
     {
         fclose(file);
-        free(data);
+        ToriMem_Free(ToriMem_ServerContent(), data);
         return NULL;
     }
     fclose(file);
@@ -837,9 +840,9 @@ TorirsPack_CompareScripts(
     if( !dat || !idx || dat_size < 8 || idx_size < 4 )
     {
         fprintf(stderr, "torirspack: %s holds no script.dat and script.idx\n", script_dir);
-        free(dat);
-        free(idx);
-        free(dbg);
+        ToriMem_Free(ToriMem_ServerContent(), dat);
+        ToriMem_Free(ToriMem_ServerContent(), idx);
+        ToriMem_Free(ToriMem_ServerContent(), dbg);
         return 0;
     }
     count = (int32_t)cmp_get32(idx);
@@ -848,12 +851,12 @@ TorirsPack_CompareScripts(
     {
         fprintf(stderr, "torirspack: %s: script.dat and script.idx disagree on the count\n",
                 script_dir);
-        free(dat);
-        free(idx);
-        free(dbg);
+        ToriMem_Free(ToriMem_ServerContent(), dat);
+        ToriMem_Free(ToriMem_ServerContent(), idx);
+        ToriMem_Free(ToriMem_ServerContent(), dbg);
         return 0;
     }
-    offsets = malloc(((size_t)count + 1) * sizeof(*offsets));
+    offsets = ToriMem_Alloc(ToriMem_ServerContent(), ((size_t)count + 1) * sizeof(*offsets));
     assert(offsets);
     at = 8;
     for( int32_t i = 0; i < count; i++ )
@@ -1005,9 +1008,9 @@ TorirsPack_CompareScripts(
 done:
     TorirsPack_GroupFilesFree(&info);
     RSCache_Dat2DiskFree(disk);
-    free(offsets);
-    free(dat);
-    free(idx);
-    free(dbg);
+    ToriMem_Free(ToriMem_ServerContent(), offsets);
+    ToriMem_Free(ToriMem_ServerContent(), dat);
+    ToriMem_Free(ToriMem_ServerContent(), idx);
+    ToriMem_Free(ToriMem_ServerContent(), dbg);
     return ok;
 }

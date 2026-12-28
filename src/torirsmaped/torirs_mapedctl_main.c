@@ -1497,7 +1497,7 @@ cmd_collection_set(
         fprintf(stderr, "torirsmapedctl: collection-set <name> [<square key>...]\n");
         return 1;
     }
-    collection = calloc(1, sizeof(*collection));
+    collection = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*collection));
     assert(collection);
     snprintf(collection->name, sizeof(collection->name), "%s", args[0]);
     for( ; at < count && strcmp(args[at], "note") != 0 && strcmp(args[at], "rename") != 0; at++ )
@@ -1506,7 +1506,7 @@ cmd_collection_set(
         {
             fprintf(stderr, "torirsmapedctl: '%s' is not a square key, is listed twice, or the collection is "
                             "full\n", args[at]);
-            free(collection);
+            ToriMem_Free(ToriMem_Editor(), collection);
             return 1;
         }
         keys++;
@@ -1514,12 +1514,12 @@ cmd_collection_set(
     if( ctl_areas_options(args, at, count, &colour, note, rename) < 0 || colour != -2 )
     {
         fprintf(stderr, "torirsmapedctl: options are note <text|->, rename <name>\n");
-        free(collection);
+        ToriMem_Free(ToriMem_Editor(), collection);
         return 1;
     }
     if( !ctl_areas_load(host, &file) )
     {
-        free(collection);
+        ToriMem_Free(ToriMem_Editor(), collection);
         return 1;
     }
     existing = Editor_AreasFindCollection(&file, collection->name);
@@ -1541,11 +1541,11 @@ cmd_collection_set(
         fprintf(stderr, "torirsmapedctl: collection '%s' is not one the file can hold, the name is taken, or "
                         "nothing changes\n", collection->name);
         Editor_AreasFree(&file);
-        free(collection);
+        ToriMem_Free(ToriMem_Editor(), collection);
         return 1;
     }
     Editor_AreasFree(&file);
-    free(collection);
+    ToriMem_Free(ToriMem_Editor(), collection);
     result = ctl_areas_send(host, &command);
     return result;
 }
@@ -1668,18 +1668,18 @@ cmd_palette_set(
     {
         if( !ctl_palettes_load(host, &file) )
             return 1;
-        commands = calloc(EDITOR_PALETTE_PLAN_MAX, sizeof(*commands));
+        commands = ToriMem_Calloc(ToriMem_Editor(), EDITOR_PALETTE_PLAN_MAX, sizeof(*commands));
         assert(commands);
         planned = Editor_PalettePlanRename(commands, EDITOR_PALETTE_PLAN_MAX, &file, args[0], args[2]);
         Editor_PalettesFree(&file);
         if( planned == 0 )
         {
             fprintf(stderr, "torirsmapedctl: no palette '%s', or '%s' is taken or not a name\n", args[0], args[2]);
-            free(commands);
+            ToriMem_Free(ToriMem_Editor(), commands);
             return 1;
         }
         result = ctl_palettes_send(host, commands, planned);
-        free(commands);
+        ToriMem_Free(ToriMem_Editor(), commands);
         return result;
     }
     if( (count != 3 && count != 7) || sscanf(args[2], "%7[a-z]:%63s", kind_name, record) != 2
@@ -1705,7 +1705,7 @@ cmd_palette_set(
         row.shape = atoi(args[4]);
         row.rotation = atoi(args[6]);
     }
-    commands = calloc(EDITOR_PALETTE_PLAN_MAX, sizeof(*commands));
+    commands = ToriMem_Calloc(ToriMem_Editor(), EDITOR_PALETTE_PLAN_MAX, sizeof(*commands));
     assert(commands);
     planned = Editor_PaletteRowValid(&row) ? Editor_PalettePlanAdd(commands, EDITOR_PALETTE_PLAN_MAX, &file, &row) : 0;
     Editor_PalettesFree(&file);
@@ -1713,11 +1713,11 @@ cmd_palette_set(
     {
         fprintf(stderr, "torirsmapedctl: not a slot the palette can hold (full? 1..10), not a valid row, or nothing "
                         "changes\n");
-        free(commands);
+        ToriMem_Free(ToriMem_Editor(), commands);
         return 1;
     }
     result = ctl_palettes_send(host, commands, planned);
-    free(commands);
+    ToriMem_Free(ToriMem_Editor(), commands);
     return result;
 }
 
@@ -1734,7 +1734,7 @@ cmd_palette_remove(
 
     if( !ctl_palettes_load(host, &file) )
         return 1;
-    commands = calloc(EDITOR_PALETTE_PLAN_MAX, sizeof(*commands));
+    commands = ToriMem_Calloc(ToriMem_Editor(), EDITOR_PALETTE_PLAN_MAX, sizeof(*commands));
     assert(commands);
     if( count >= 2 )
     {
@@ -1748,11 +1748,11 @@ cmd_palette_remove(
     if( planned == 0 )
     {
         fprintf(stderr, "torirsmapedctl: there is no palette '%s'%s\n", args[0], count >= 2 ? " (or that slot is empty)" : "");
-        free(commands);
+        ToriMem_Free(ToriMem_Editor(), commands);
         return 1;
     }
     result = ctl_palettes_send(host, commands, planned);
-    free(commands);
+    ToriMem_Free(ToriMem_Editor(), commands);
     return result;
 }
 
@@ -1861,7 +1861,7 @@ cmd_scene_set(
 
     if( !ctl_scenes_load(host, &file) )
         return 1;
-    commands = calloc(EDITOR_SCENE_PLAN_MAX, sizeof(*commands));
+    commands = ToriMem_Calloc(ToriMem_Editor(), EDITOR_SCENE_PLAN_MAX, sizeof(*commands));
     assert(commands);
     if( count == 3 && strcmp(args[1], "rename") == 0 )
     {
@@ -1871,7 +1871,7 @@ cmd_scene_set(
         result = planned ? ctl_scenes_send(host, commands, planned, label) : 1;
         if( !planned )
             fprintf(stderr, "torirsmapedctl: no scene '%s', or '%s' is taken or not a name\n", args[0], args[2]);
-        free(commands);
+        ToriMem_Free(ToriMem_Editor(), commands);
         return result;
     }
     /* The given segments as one line, then parsed by the codec's grammar:
@@ -1886,7 +1886,7 @@ cmd_scene_set(
                 fprintf(stderr, "torirsmapedctl: '%s' is not a scene segment (squares camera level preview "
                                 "account note)\n", args[at]);
                 Editor_ScenesFree(&file);
-                free(commands);
+                ToriMem_Free(ToriMem_Editor(), commands);
                 return 1;
             }
             if( at + 1 < count && strcmp(args[at + 1], "-") == 0 )
@@ -1904,7 +1904,7 @@ cmd_scene_set(
     {
         fprintf(stderr, "torirsmapedctl: does not read as a scene: %s\n", line);
         Editor_ScenesFree(&file);
-        free(commands);
+        ToriMem_Free(ToriMem_Editor(), commands);
         return 1;
     }
     existed = Editor_ScenesGet(&file, given.name, &scene);
@@ -1916,12 +1916,12 @@ cmd_scene_set(
     {
         fprintf(stderr, "torirsmapedctl: scene '%s' is not one the file can hold (a line too long?), or nothing "
                         "changes\n", scene.name);
-        free(commands);
+        ToriMem_Free(ToriMem_Editor(), commands);
         return 1;
     }
     snprintf(label, sizeof(label), "%s scene %s", existed ? "Update" : "Save", scene.name);
     result = ctl_scenes_send(host, commands, planned, label);
-    free(commands);
+    ToriMem_Free(ToriMem_Editor(), commands);
     return result;
 }
 
@@ -1938,19 +1938,19 @@ cmd_scene_remove(
 
     if( !ctl_scenes_load(host, &file) )
         return 1;
-    commands = calloc(EDITOR_SCENE_PLAN_MAX, sizeof(*commands));
+    commands = ToriMem_Calloc(ToriMem_Editor(), EDITOR_SCENE_PLAN_MAX, sizeof(*commands));
     assert(commands);
     planned = Editor_ScenePlanDelete(commands, EDITOR_SCENE_PLAN_MAX, &file, name);
     Editor_ScenesFree(&file);
     if( planned == 0 )
     {
         fprintf(stderr, "torirsmapedctl: there is no scene '%s'\n", name);
-        free(commands);
+        ToriMem_Free(ToriMem_Editor(), commands);
         return 1;
     }
     snprintf(label, sizeof(label), "Delete scene %s", name);
     result = ctl_scenes_send(host, commands, planned, label);
-    free(commands);
+    ToriMem_Free(ToriMem_Editor(), commands);
     return result;
 }
 

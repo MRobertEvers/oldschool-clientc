@@ -225,10 +225,10 @@ snap_take(
         s->present = 1;
         s->identifiers = (table->flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS) != 0;
         s->archive_count = count;
-        s->has = calloc((size_t)count + 1, 1);
-        s->crc = calloc((size_t)count + 1, sizeof(int));
-        s->version = calloc((size_t)count + 1, sizeof(int));
-        s->ident = calloc((size_t)count + 1, sizeof(int));
+        s->has = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)count + 1, 1);
+        s->crc = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)count + 1, sizeof(int));
+        s->version = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)count + 1, sizeof(int));
+        s->ident = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)count + 1, sizeof(int));
         assert(s->has);
         assert(s->crc);
         assert(s->version);
@@ -252,10 +252,10 @@ snap_free(struct DiskSnap* snap)
         return;
     for( int t = 0; t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
     {
-        free(snap->tables[t].has);
-        free(snap->tables[t].crc);
-        free(snap->tables[t].version);
-        free(snap->tables[t].ident);
+        ToriMem_Free(ToriMem_ServerContent(), snap->tables[t].has);
+        ToriMem_Free(ToriMem_ServerContent(), snap->tables[t].crc);
+        ToriMem_Free(ToriMem_ServerContent(), snap->tables[t].version);
+        ToriMem_Free(ToriMem_ServerContent(), snap->tables[t].ident);
     }
     memset(snap, 0, sizeof(*snap));
 }
@@ -748,7 +748,7 @@ plan_free(struct ServCacheReloadPlan* plan)
     if( plan->cache )
     {
         ToriRSServer_ServCacheClose(plan->cache);
-        free(plan->cache);
+        ToriMem_Free(ToriMem_ServerContent(), plan->cache);
     }
     memset(plan, 0, sizeof(*plan));
 }
@@ -853,7 +853,7 @@ delta_group_push(
     if( *count == *cap )
     {
         *cap = *cap ? *cap * 2 : 64;
-        *groups = realloc(*groups, (size_t)*cap * sizeof(**groups));
+        *groups = ToriMem_Realloc(ToriMem_ServerContent(), *groups, (size_t)*cap * sizeof(**groups));
         assert(*groups);
     }
     (*groups)[*count].index = index;
@@ -926,7 +926,8 @@ reload_delta_standin(
         {
             if( delta->server_groups[i].index != scripts )
                 continue;
-            delta->scripts = realloc(delta->scripts, (size_t)(delta->script_count + 1) * sizeof(*delta->scripts));
+            delta->scripts = ToriMem_Realloc(
+                ToriMem_ServerContent(), delta->scripts, (size_t)(delta->script_count + 1) * sizeof(*delta->scripts));
             assert(delta->scripts);
             delta->scripts[delta->script_count].id = delta->server_groups[i].group;
             delta->scripts[delta->script_count].change = delta->server_groups[i].change;
@@ -957,7 +958,7 @@ reload_delta_standin(
                                         &diff, job->maps_table, &xs, &zs);
             if( count > 0 )
             {
-                delta->squares = calloc((size_t)count, sizeof(*delta->squares));
+                delta->squares = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)count, sizeof(*delta->squares));
                 assert(delta->squares);
                 for( int i = 0; i < count; i++ )
                 {
@@ -1156,12 +1157,12 @@ reload_plan(
              * folder, opened again (a published folder never changes). */
             if( delta->server_record_count == 0 && !old && strcmp(job->running_dir, cache->dir) != 0 )
             {
-                old = calloc(1, sizeof(*old));
+                old = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*old));
                 assert(old);
                 if( !ToriRSServer_ServCacheOpen(old, job->running_dir) )
                 {
                     ToriRSServer_ServCacheClose(old);
-                    free(old);
+                    ToriMem_Free(ToriMem_ServerContent(), old);
                     old = NULL;
                 }
             }
@@ -1205,7 +1206,7 @@ reload_plan(
         if( old )
         {
             ToriRSServer_ServCacheClose(old);
-            free(old);
+            ToriMem_Free(ToriMem_ServerContent(), old);
         }
     }
     if( restart )
@@ -1310,8 +1311,8 @@ reload_plan(
          * lists groups only, and the whole table is read. */
         if( delta->script_count > 0 )
         {
-            int32_t* ids = malloc((size_t)delta->script_count * sizeof(*ids));
-            char* removed = malloc((size_t)delta->script_count);
+            int32_t* ids = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)delta->script_count * sizeof(*ids));
+            char* removed = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)delta->script_count);
 
             assert(ids);
             assert(removed);
@@ -1322,8 +1323,8 @@ reload_plan(
             }
             ok = ToriRSServer_ScriptsReloadPrepareDelta(job->srv, cache, ids, removed, delta->script_count,
                                                         &plan->shadow, &plan->scripts_changed, why, sizeof(why));
-            free(ids);
-            free(removed);
+            ToriMem_Free(ToriMem_ServerContent(), ids);
+            ToriMem_Free(ToriMem_ServerContent(), removed);
         }
         else
             ok = ToriRSServer_ScriptsReloadPrepare(job->srv, cache, &plan->shadow, &plan->scripts_changed, why,
@@ -1401,7 +1402,7 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     int following;
     double t = reload_now_ms();
 
-    cache = calloc(1, sizeof(*cache));
+    cache = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*cache));
     assert(cache);
     plan->cache = cache;
     if( !ToriRSServer_ServCacheOpen(cache, dir) )
@@ -1638,7 +1639,7 @@ reload_job_begin(
     int threaded)
 {
     struct ToriRSServerCache* running = ToriRSServer_ServCacheRunning();
-    struct ToriRSServerReloadJob* job = calloc(1, sizeof(*job));
+    struct ToriRSServerReloadJob* job = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*job));
     struct ToriRSServerReloadResult* result;
     int rows;
 
@@ -1814,14 +1815,14 @@ reload_apply(
     t = reload_now_ms();
     if( plan->shadow && plan->delta.script_count > 0 )
     {
-        int32_t* ids = malloc((size_t)plan->delta.script_count * sizeof(*ids));
+        int32_t* ids = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)plan->delta.script_count * sizeof(*ids));
 
         assert(ids);
         for( int i = 0; i < plan->delta.script_count; i++ )
             ids[i] = plan->delta.scripts[i].id;
         ToriRSServer_ScriptsReloadCommitDelta(srv, plan->shadow, plan->scripts_changed, plan->cache->dir, ids,
                                               plan->delta.script_count);
-        free(ids);
+        ToriMem_Free(ToriMem_ServerContent(), ids);
         plan->shadow = NULL;
         result->scripts_swapped = plan->scripts_changed;
         ToriRSServer_ReloadLine(result, "scripts: %d changed, swapped in", plan->scripts_changed);
@@ -1929,7 +1930,7 @@ reload_job_free(struct ToriRSServerReloadJob* job)
     ToriRSServer_PackUnlock(job->lock);
     snap_free(&job->running_snap);
     snap_free(&job->world_snap);
-    free(job);
+    ToriMem_Free(ToriMem_ServerContent(), job);
 }
 
 struct ToriRSServerReloadJob*

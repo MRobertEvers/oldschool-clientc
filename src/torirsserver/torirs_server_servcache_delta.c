@@ -6,6 +6,7 @@
  * frozen zone) takes every later generation's changes at once. libc and the
  * devstore codec only: its test links nothing else.
  */
+#include "mem/torirs_mem.h"
 #include "torirs_server_servcache.h"
 
 #include "devstore/devstore.h"
@@ -74,7 +75,8 @@ groups_merge(
     const struct DevStore_DeltaGroup* add,
     int add_count)
 {
-    struct DevStore_DeltaGroup* out = calloc((size_t)(*acc_count + add_count) + 1, sizeof(*out));
+    struct DevStore_DeltaGroup* out = ToriMem_Calloc(
+        ToriMem_ServerContent(), (size_t)(*acc_count + add_count) + 1, sizeof(*out));
     int a = 0;
     int b = 0;
     int n = 0;
@@ -101,7 +103,7 @@ groups_merge(
             b++;
         }
     }
-    free(*acc);
+    ToriMem_Free(ToriMem_ServerContent(), *acc);
     *acc = out;
     *acc_count = n;
 }
@@ -123,7 +125,7 @@ compose_strdup(const char* text)
 
     if( !text )
         return NULL;
-    copy = malloc(strlen(text) + 1);
+    copy = ToriMem_Alloc(ToriMem_ServerContent(), strlen(text) + 1);
     assert(copy);
     strcpy(copy, text);
     return copy;
@@ -136,7 +138,8 @@ records_merge(
     const struct DevStore_DeltaRecord* add,
     int add_count)
 {
-    struct DevStore_DeltaRecord* out = calloc((size_t)(*acc_count + add_count) + 1, sizeof(*out));
+    struct DevStore_DeltaRecord* out = ToriMem_Calloc(
+        ToriMem_ServerContent(), (size_t)(*acc_count + add_count) + 1, sizeof(*out));
     int a = 0;
     int b = 0;
     int n = 0;
@@ -166,12 +169,12 @@ records_merge(
                 out[n].name = compose_strdup(add[b].name ? add[b].name : (*acc)[a].name);
                 n++;
             }
-            free((*acc)[a].name);
+            ToriMem_Free(ToriMem_ServerContent(), (*acc)[a].name);
             a++;
             b++;
         }
     }
-    free(*acc);
+    ToriMem_Free(ToriMem_ServerContent(), *acc);
     *acc = out;
     *acc_count = n;
 }
@@ -183,7 +186,8 @@ scripts_merge(
     const struct DevStore_DeltaScript* add,
     int add_count)
 {
-    struct DevStore_DeltaScript* out = calloc((size_t)(*acc_count + add_count) + 1, sizeof(*out));
+    struct DevStore_DeltaScript* out = ToriMem_Calloc(
+        ToriMem_ServerContent(), (size_t)(*acc_count + add_count) + 1, sizeof(*out));
     int a = 0;
     int b = 0;
     int n = 0;
@@ -212,12 +216,12 @@ scripts_merge(
                 out[n].name = compose_strdup(add[b].name);
                 n++;
             }
-            free((*acc)[a].name);
+            ToriMem_Free(ToriMem_ServerContent(), (*acc)[a].name);
             a++;
             b++;
         }
     }
-    free(*acc);
+    ToriMem_Free(ToriMem_ServerContent(), *acc);
     *acc = out;
     *acc_count = n;
 }
@@ -229,7 +233,8 @@ squares_merge(
     const struct DevStore_DeltaSquare* add,
     int add_count)
 {
-    struct DevStore_DeltaSquare* out = calloc((size_t)(*acc_count + add_count) + 1, sizeof(*out));
+    struct DevStore_DeltaSquare* out = ToriMem_Calloc(
+        ToriMem_ServerContent(), (size_t)(*acc_count + add_count) + 1, sizeof(*out));
     int a = 0;
     int b = 0;
     int n = 0;
@@ -257,7 +262,7 @@ squares_merge(
             a++;
         }
     }
-    free(*acc);
+    ToriMem_Free(ToriMem_ServerContent(), *acc);
     *acc = out;
     *acc_count = n;
 }
@@ -282,7 +287,8 @@ ToriRSServer_DeltaCompose(
     squares_merge(&acc->spawn_squares, &acc->spawn_square_count, add->spawn_squares, add->spawn_square_count);
     if( add->restart_count > 0 )
     {
-        acc->restart = realloc(acc->restart, (size_t)(acc->restart_count + add->restart_count) * sizeof(char*));
+        acc->restart = ToriMem_Realloc(
+            ToriMem_ServerContent(), acc->restart, (size_t)(acc->restart_count + add->restart_count) * sizeof(char*));
         assert(acc->restart);
         for( int i = 0; i < add->restart_count; i++ )
             acc->restart[acc->restart_count++] = compose_strdup(add->restart[i]);
