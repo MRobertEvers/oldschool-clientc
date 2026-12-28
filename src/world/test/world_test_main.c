@@ -21,6 +21,7 @@ main(void)
     test_projectile_target();
     test_projectile_source();
     test_projectile_scripted();
+    test_projectile_curves_hand_over();
     test_spotanim();
     test_spotanim_immediate_activation();
     test_spotanim_catchup_activation();

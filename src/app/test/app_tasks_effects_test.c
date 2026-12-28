@@ -275,7 +275,12 @@ test_scripted_projectile_exists_at_its_add(void)
     CHECK(proj && proj->serial != 0, "it has a spawn serial");
     CHECK(proj && proj->src_x == 19 * 128 + 64 && proj->src_z == 29 * 128 + 64, "from the zone tile");
     CHECK(proj && proj->wire_dst_x == 30 * 128 + 64, "to the target, in the root scene's frame");
-    CHECK(proj && !proj->curves_ready, "its curves are not run before they load");
+    {
+        struct World_ProjectileCurves curves;
+
+        CHECK(World_ProjectileCurvesNext(fx.root, 20, WORLD_ENTITY_NIL, &curves) == WORLD_ENTITY_NIL,
+            "its curves are not asked for before they load");
+    }
     CHECK(proj && RS_Pending_Find(fx.app->pending, App_EffectsProjectileBodyKind(),
                       RS_PendingKey_Projectile(idx, proj->serial)) != NULL,
         "its body is pending, keyed on the row");

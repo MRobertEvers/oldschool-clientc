@@ -97,11 +97,13 @@ struct WorldEntity_Projectile
     bool scripted;
     /** H (sideways), A (up) and T (along) curve clientscript ids. */
     int curve[3];
-    /** The curve scripts and every script they call are resident: until then
-     *  the flight's clock runs and its start is read, but the curves are not
-     *  run and the position stays at the start (it draws nothing yet: its
-     *  body lands together with this). */
-    bool curves_ready;
+    /** The curves' answers for the coming step, and the progress they were
+     *  asked at (World_ProjectileCurvesNext); -1: none. It flies them from the
+     *  step it has a body on -- the body lands once its curve scripts and every
+     *  script they call are resident. Until then its clock runs, its start is
+     *  read and it stays there, drawing nothing. */
+    int curve_progress;
+    int curve_value[3];
     /** Fine offsets added to each end after its actor or tile is found. */
     int src_offset_x;
     int src_offset_z;

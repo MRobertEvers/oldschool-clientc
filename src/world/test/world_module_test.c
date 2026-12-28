@@ -156,19 +156,6 @@ test_spotanim_answered(void)
 }
 
 static void
-test_curve_table(void)
-{
-    struct World_CurveTables tables = { 0 };
-    int* values = World_CurveTablesAdd(&tables, 10017);
-
-    for( int p = 0; p <= WORLD_CURVE_PROGRESS_MAX; p++ )
-        values[p] = p;
-    CHECK(World_CurveTablesHas(&tables, 10017), "the table is there");
-    CHECK(World_CurveAt(&tables, 10017, 32768) == 32768, "and answers its progress");
-    World_CurveTablesFree(&tables);
-}
-
-static void
 test_wev_heights_and_root_frame(void)
 {
     struct World* root = make_world();
@@ -259,7 +246,6 @@ main(void)
 {
     test_seq_rows_and_events();
     test_spotanim_answered();
-    test_curve_table();
     test_wev_heights_and_root_frame();
     test_wire_leaves_the_reader_its_half();
     if( g_failures )

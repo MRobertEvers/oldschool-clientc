@@ -1211,7 +1211,6 @@ App_Shutdown(struct App* app)
     App_PendingFree(app);
     App_AssetsFree(app);
     RS_ClientScriptQueue_Free(&app->pending_clientscripts);
-    World_CurveTablesFree(&app->curves.tables);
     ToriMem_Free(ToriMem_Scene(), app->hulls.footprints);
     /* After the queues. A parked entity-info task borrows the scratch and
      * hands it back from its _Free, so releasing it any earlier would leave that

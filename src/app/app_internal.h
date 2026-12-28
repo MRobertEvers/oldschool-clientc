@@ -1446,6 +1446,13 @@ void
 App_EffectsCarryAcrossSwap(
     struct App* app,
     struct World* world);
+/* The curves of the scripted projectiles World_Cycle(world, cycles) will step, run
+ * at the progress each will have (World_ProjectileCurvesNext). Right before it. */
+void
+app_effects_curves_give(
+    struct App* app,
+    struct World* world,
+    int cycles);
 /* TORIRS_REBUILD_RIG_TRACE: one `rig_fx:` line per projectile (kind 2, 3
  * scripted) or map graphic (1) the packets make, with its absolute tiles and
  * the world cycle it ends (lands) or starts on; `held`: started at a swap

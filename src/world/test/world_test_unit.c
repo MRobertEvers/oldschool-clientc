@@ -791,6 +791,25 @@ test_curve_fn(
     return progress;
 }
 
+/* World_Cycle as the client runs it: the curves of every projectile it will step
+ * first (app_effects_curves_give). */
+static void
+test_curves_cycle(
+    struct World* world,
+    int cycles)
+{
+    struct World_ProjectileCurves curves;
+
+    for( int i = World_ProjectileCurvesNext(world, cycles, WORLD_ENTITY_NIL, &curves); i != WORLD_ENTITY_NIL;
+         i = World_ProjectileCurvesNext(world, cycles, i, &curves) )
+    {
+        for( int c = 0; c < 3; c++ )
+            curves.value[c] = test_curve_fn(NULL, curves.script[c], curves.progress);
+        World_ProjectileCurvesGive(world, i, &curves);
+    }
+    World_Cycle(world, cycles);
+}
+
 /* Deob class56.method1439: a scripted projectile is the start plus the curves'
  * answers along the axes of start -> target -- here a flight east, 10 tiles,
  * from 500 up to 124 up over flat ground at 500, weaving by int_sin3_half.
@@ -804,15 +823,6 @@ test_projectile_scripted(void)
     struct World* world = World_TestMakeReady(104);
     World_TestFlatTerrain(world, 500);
     World_SetProjectileTerrainHeights(world, true);
-    struct World_CurveTables curves = { 0 };
-    int const scripts[3] = { 10024, 10018, 10017 };
-    for( int c = 0; c < 3; c++ )
-    {
-        int* values = World_CurveTablesAdd(&curves, scripts[c]);
-        for( int progress = 0; progress <= WORLD_CURVE_PROGRESS_MAX; progress++ )
-            values[progress] = test_curve_fn(NULL, scripts[c], progress);
-    }
-    World_SetCurveTables(world, &curves);
 
     int idx = World_ProjectileSpawn(
         world, 44, 0, 0, 10 * 128 + 64, 10 * 128 + 64, 20 * 128 + 64, 10 * 128 + 64, 500 - 500, 500, 124,
@@ -821,12 +831,9 @@ test_projectile_scripted(void)
     TEST_ASSERT(World_ProjectileFindScriptedSlot(world, 7) == idx, "the slot finds it");
     TEST_ASSERT(World_ProjectileFindScriptedSlot(world, 8) == -1, "no other slot does");
     struct WorldEntity_Projectile* proj = World_EntityPoolGet(&world->entities.projectile, idx);
-    /* Its curve scripts are resident (test_curve_fn answers them): what the
-     * client's body task sets once they load (app_tasks_effects.c). */
-    proj->curves_ready = true;
 
     for( int t = 0; t < 3; t++ )
-        World_TestCycle(world, 1);
+        test_curves_cycle(world, 1);
     TEST_ASSERT(proj->launched, "launched");
     TEST_ASSERT(proj->origin_x == 10 * 128 + 64 && proj->origin_y == 0.0f &&
                     proj->origin_z == 10 * 128 + 64,
@@ -842,7 +849,7 @@ test_projectile_scripted(void)
     TEST_ASSERT(proj->orientation.yaw != 0, "yaw follows the step");
 
     while( proj->cycle < proj->t2 )
-        World_TestCycle(world, 1);
+        test_curves_cycle(world, 1);
     TEST_ASSERT(fabs(proj->x - (20 * 128 + 64)) < 1.0 && fabs(proj->z - (10 * 128 + 64)) < 1.0,
                 "lands on the target tile");
     TEST_ASSERT(fabs(proj->y - (500 - 124)) < 1.0, "at the target height");
@@ -850,7 +857,69 @@ test_projectile_scripted(void)
     TEST_ASSERT(world->entities.projectile.active_count == 0, "gone after t2");
 
     World_Free(world);
-    World_CurveTablesFree(&curves);
+}
+
+/* The hand-over (World_ProjectileCurvesNext): who is asked about, and at which
+ * progress, for one cycle and for several, over a freeze and after a retarget.
+ * The step asserts that it was given the answers for its own progress, so a
+ * cycle that ends at all was asked the right question. */
+void
+test_projectile_curves_hand_over(void)
+{
+    struct World* world = World_TestMakeReady(104);
+    struct World_ProjectileCurves curves;
+    struct WorldEntity_Projectile* late;
+    struct WorldEntity_Projectile* proj;
+    int idx;
+    int unseen;
+
+    printf("TEST: scripted projectile curves hand-over\n");
+    World_TestFlatTerrain(world, 500);
+    World_SetProjectileTerrainHeights(world, true);
+    idx = World_ProjectileSpawn(
+        world, 44, 0, 0, 10 * 128 + 64, 10 * 128 + 64, 20 * 128 + 64, 10 * 128 + 64, 0, 500, 124,
+        4, 24, 0, 0, WORLD_PROJECTILE_TARGET_NONE, WORLD_PROJECTILE_TARGET_NONE);
+    World_ProjectileMakeScripted(world, idx, 10024, 10018, 10017, 0, 0, 0, 0, 7);
+    unseen = World_ProjectileSpawn(
+        world, -1, 0, 0, 10 * 128 + 64, 10 * 128 + 64, 20 * 128 + 64, 10 * 128 + 64, 0, 500, 124,
+        4, 24, 0, 0, WORLD_PROJECTILE_TARGET_NONE, WORLD_PROJECTILE_TARGET_NONE);
+    World_ProjectileMakeScripted(world, unseen, 10024, 10018, 10017, 0, 0, 0, 0, 8);
+    proj = World_EntityPoolGet(&world->entities.projectile, idx);
+    late = World_EntityPoolGet(&world->entities.projectile, unseen);
+
+    TEST_ASSERT(World_ProjectileCurvesNext(world, 3, WORLD_ENTITY_NIL, &curves) == WORLD_ENTITY_NIL,
+        "none before the launch");
+    TEST_ASSERT(World_ProjectileCurvesNext(world, 0, WORLD_ENTITY_NIL, &curves) == WORLD_ENTITY_NIL,
+        "none for a frame without a cycle");
+    TEST_ASSERT(World_ProjectileCurvesNext(world, 9, WORLD_ENTITY_NIL, &curves) == idx, "the one with a body");
+    TEST_ASSERT(curves.progress == 65536 / 4, "at where the whole of the cycles take it");
+    TEST_ASSERT(curves.script[0] == 10024 && curves.script[1] == 10018 && curves.script[2] == 10017, "its scripts");
+    TEST_ASSERT(World_ProjectileCurvesNext(world, 9, idx, &curves) == WORLD_ENTITY_NIL, "and no other");
+    TEST_ASSERT(World_ProjectileCurvesNext(world, 25, WORLD_ENTITY_NIL, &curves) == WORLD_ENTITY_NIL,
+        "none past its end");
+    test_curves_cycle(world, 9);
+    TEST_ASSERT(proj->launched && proj->x > 10 * 128 + 64, "several cycles in one frame are one step");
+    TEST_ASSERT(late->launched && (int)late->x == 10 * 128 + 64, "the one without a body waits at its start");
+
+    late->element_id = 45;
+    test_curves_cycle(world, 1);
+    TEST_ASSERT(late->x == proj->x && late->z == proj->z, "and is with the other the cycle its body is there");
+
+    proj->freeze_until = proj->cycle + 3;
+    TEST_ASSERT(World_ProjectileCurvesNext(world, 1, WORLD_ENTITY_NIL, &curves) == unseen, "a frozen one is not asked");
+    test_curves_cycle(world, 1);
+    test_curves_cycle(world, 2);
+    World_ProjectileScriptedRetarget(world, idx, 15 * 128 + 64, 18 * 128 + 64, 0, 0, 0, 124, WORLD_PROJECTILE_TARGET_NONE);
+    test_curves_cycle(world, 1);
+    TEST_ASSERT(proj->rebased, "retargeted at the end of the step");
+    TEST_ASSERT(World_ProjectileCurvesNext(world, 1, WORLD_ENTITY_NIL, &curves) == idx &&
+                    curves.progress < 65536 / 8,
+        "its curves begin again over what is left");
+    while( proj->cycle < proj->t2 )
+        test_curves_cycle(world, 1);
+    TEST_ASSERT(fabs(proj->x - (15 * 128 + 64)) < 1.0 && fabs(proj->z - (18 * 128 + 64)) < 1.0,
+        "and it lands on the new target");
+    World_Free(world);
 }
 
 /* Reference addProjectiles (Client.ts:4593): a projectile with a target entity

@@ -185,9 +185,9 @@ app_effects_ground(
 /*
  * The curve VM's host. A curve clientscript is pure arithmetic: the only thing
  * it asks of a host is a GOSUB, and the body task made every script it can
- * call resident before it marked the curves ready (app_effects_curve_callees),
+ * call resident before the projectile had a body (app_effects_curve_callees),
  * so a callee is never awaited here. Anything else is a curve script that
- * reads the client, which no table can hold.
+ * reads the client.
  */
 static int
 app_curve_host_exec(
@@ -206,13 +206,11 @@ app_curve_host_exec(
 }
 
 /*
- * A curve script may read nothing but its progress: that is what lets it be
- * run once per value instead of every cycle. Everything that could read the
- * client goes to the host, and app_curve_host_exec asserts it is a GOSUB --
- * the fill runs every progress value, so any host request on any path is
- * met. The VM's random ops are the exception: it answers them itself, and a
- * table would freeze one roll. A curve script (or a callee) with one is
- * refused before its table is filled.
+ * A curve script may read nothing but its progress: that is what puts a body
+ * that lands late where one that was there from the start would be. Everything
+ * that could read the client goes to the host, and app_curve_host_exec asserts
+ * it is a GOSUB. The VM's random ops are the exception: it answers them itself.
+ * A curve script (or a callee) with one is refused before it is flown.
  */
 static void
 app_curve_script_assert_pure(
@@ -230,25 +228,44 @@ app_curve_script_assert_pure(
     }
 }
 
-/*
- * One curve clientscript's table: the script run on every progress value
- * 0..65536 (deob class56.method1470 -- a script event of [script, progress],
- * its first int result read back), as the world used to run it every cycle.
- * Resident by construction: the body task loaded the script and its callees.
- */
+/* A run that failed is said once a script, not once a cycle. */
 static void
-app_curve_table_fill(
+app_curve_report(
     struct App* app,
-    int script_id)
+    int script_id,
+    int progress,
+    struct CS2VM2_ThreadError const* err)
 {
-    struct CS2VM2_Script* script;
-    struct CS2VM2_Thread* thread;
-    int* values;
-    int failed = 0;
-    struct CS2VM2_ThreadError first_err = { 0 };
+    struct AppCurves* const curves = &app->curves;
 
-    assert(app);
-    script = CacheProvider_ClientScriptGet(app->provider, script_id);
+    for( int i = 0; i < curves->reported_count; i++ )
+        if( curves->reported[i] == script_id )
+            return;
+    if( curves->reported_count == APP_CURVES_REPORTED_MAX )
+        return;
+    curves->reported[curves->reported_count++] = script_id;
+    TORIRS_ERR("curve script %d failed at progress %d, at opcode %d (script %d pc %d); a run that "
+               "fails answers 0\n",
+        script_id, progress, err->opcode, err->script_id, err->pc);
+}
+
+/*
+ * One curve clientscript's answer at `progress`, 0..65536 (deob
+ * class56.method1470 -- a script event of [script, progress], its first int
+ * result read back). Resident by construction: the body task loaded the script
+ * and its callees before the projectile had a body to fly.
+ */
+static int
+app_curve_at(
+    struct App* app,
+    int script_id,
+    int progress)
+{
+    struct CS2VM2_Script* const script = CacheProvider_ClientScriptGet(app->provider, script_id);
+    struct CS2VM2_Thread* thread;
+    struct CS2VM2_ThreadError err = { 0 };
+    int value = 0;
+
     assert(script);
     if( !app->curves.vm )
     {
@@ -257,30 +274,34 @@ app_curve_table_fill(
         CS2VM2_BindHost(app->curves.vm, app, app_curve_host_exec);
     }
     thread = CS2VM2_ThreadMain(app->curves.vm);
-    values = World_CurveTablesAdd(&app->curves.tables, script_id);
-    for( int progress = 0; progress <= WORLD_CURVE_PROGRESS_MAX; progress++ )
+    CS2VM2_ThreadStart(thread, script);
+    CS2VM2_SetIntCurrentFrameLocal(thread, 0, progress);
+    if( CS2VM2_ThreadRun(thread, &err) != CS2VM2_THREAD_DONE ||
+        CS2VM2_PopInt(thread, &value) != CS2VM_EXECNO_OK )
     {
-        struct CS2VM2_ThreadError err = { 0 };
-        enum CS2VM2_ThreadStatus status;
-        int value = 0;
-
-        CS2VM2_ThreadStart(thread, script);
-        CS2VM2_SetIntCurrentFrameLocal(thread, 0, progress);
-        status = CS2VM2_ThreadRun(thread, &err);
-        if( status != CS2VM2_THREAD_DONE || CS2VM2_PopInt(thread, &value) != CS2VM_EXECNO_OK )
-        {
-            if( !failed++ )
-                first_err = err;
-            value = 0;
-        }
-        values[progress] = value;
+        app_curve_report(app, script_id, progress, &err);
+        return 0;
     }
-    app_effects_trace("curve script %d: table of %d filled\n", script_id, WORLD_CURVE_PROGRESS_MAX + 1);
-    if( failed )
-        TORIRS_ERR("curve script %d failed on %d of %d progress values, first at opcode %d "
-                   "(script %d pc %d); those answer 0\n",
-            script_id, failed, WORLD_CURVE_PROGRESS_MAX + 1, first_err.opcode, first_err.script_id,
-            first_err.pc);
+    return value;
+}
+
+void
+app_effects_curves_give(
+    struct App* app,
+    struct World* world,
+    int cycles)
+{
+    struct World_ProjectileCurves curves;
+
+    assert(app);
+    assert(world);
+    for( int i = World_ProjectileCurvesNext(world, cycles, WORLD_ENTITY_NIL, &curves); i != WORLD_ENTITY_NIL;
+         i = World_ProjectileCurvesNext(world, cycles, i, &curves) )
+    {
+        for( int c = 0; c < 3; c++ )
+            curves.value[c] = app_curve_at(app, curves.script[c], curves.progress);
+        World_ProjectileCurvesGive(world, i, &curves);
+    }
 }
 
 /* ---- a projectile's body --------------------------------------------------- */
@@ -311,7 +332,7 @@ struct ProjectileBodyContinuation
 };
 
 /* Every script the curve scripts GOSUB, appended to the task's list (each
- * once): their tables are filled in one go, so nothing may be loaded late. */
+ * once): a run is never stopped, so nothing may be loaded late. */
 static void
 app_effects_curve_callees(
     struct ProjectileBodyContinuation* self,
@@ -348,8 +369,7 @@ app_effects_projectile_dress(
     struct App* app,
     struct WorldEntity_Projectile* p,
     struct ToriDraw_Model* model,
-    int seq_id,
-    int scripted)
+    int seq_id)
 {
     int element_id;
 
@@ -367,8 +387,6 @@ app_effects_projectile_dress(
         return;
     p->element_id = element_id;
     p->unbound_seq = seq_id;
-    if( scripted )
-        p->curves_ready = true;
     /* Reference ClientProj.move wraps animFrame to 0 at the end of the frame
      * list and never drops the sequence. Flight time routinely outlasts the
      * sequence — a 12-cycle spotanim seq against a 30+ cycle flight is normal —
@@ -427,8 +445,8 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
     }
 
     /* 2. A scripted one's curve scripts and, as each lands, the scripts it
-     *    calls: all of them run, for every progress value, before the row
-     *    is dressed (app_curve_table_fill). */
+     *    calls: all of them are here before the row is dressed, and it flies
+     *    from its next cycle on (app_effects_curves_give). */
     for( ; self->scripted && self->curve_script_cursor < self->curve_script_count;
          self->curve_script_cursor++ )
     {
@@ -490,7 +508,7 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
                 TORIRS_ERR("projectile body: model %d failed to build\n", self->model_id);
                 PT_EXIT(&self->cont.pt);
             }
-            app_effects_projectile_dress(app, p, model, self->seq_id, 0);
+            app_effects_projectile_dress(app, p, model, self->seq_id);
             RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
             PT_EXIT(&self->cont.pt);
         }
@@ -506,19 +524,9 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
             TORIRS_ERR("projectile body: spotanim %d model %d failed\n", self->spotanim_id, spot->model);
             PT_EXIT(&self->cont.pt);
         }
-        /* The curves, precomputed before the row says they are ready: the
-         * world looks them up from the next cycle on. */
-        if( self->scripted )
-        {
-            for( int i = 0; i < self->curve_script_count; i++ )
-                app_curve_script_assert_pure(app, self->curve_scripts[i]);
-            for( int c = 0; c < 3; c++ )
-            {
-                if( !World_CurveTablesHas(&app->curves.tables, p->curve[c]) )
-                    app_curve_table_fill(app, p->curve[c]);
-            }
-        }
-        app_effects_projectile_dress(app, p, model, spot->seq, self->scripted);
+        for( int i = 0; i < self->curve_script_count; i++ )
+            app_curve_script_assert_pure(app, self->curve_scripts[i]);
+        app_effects_projectile_dress(app, p, model, spot->seq);
         RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
     }
 
@@ -849,7 +857,7 @@ app_effects_projectile_now(
             TORIRS_ERR("projectile body: model %d failed to build\n", model_id);
             return;
         }
-        app_effects_projectile_dress(app, p, model, seq_id, 0);
+        app_effects_projectile_dress(app, p, model, seq_id);
         return;
     }
     {
@@ -864,7 +872,7 @@ app_effects_projectile_now(
                 "projectile body: spotanim %d model %d failed\n", p->spotanim_id, spot->model);
             return;
         }
-        app_effects_projectile_dress(app, p, model, spot->seq, 0);
+        app_effects_projectile_dress(app, p, model, spot->seq);
     }
 }
 
@@ -1063,7 +1071,6 @@ App_WorldScriptedProjSpawn(
     src_z = sp->src_z * 128 + 64;
     /* Raw: the deob subtracts the packet's height from the ground as it is. */
     src_y = app_effects_ground(app, world, src_x, src_z, sp->src_level) - sp->src_height;
-    World_SetCurveTables(world, &app->curves.tables);
     idx = World_ProjectileSpawn(
         world,
         -1,

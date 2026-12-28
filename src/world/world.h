@@ -8,7 +8,6 @@
 #include "world/map/collision_map.h"
 #include "world/map/heightmap.h"
 #include "world/map/minimap.h"
-#include "world/world_curve.h"
 #include "world/world_seq_table.h"
 
 #include <stdbool.h>
@@ -454,9 +453,6 @@ struct World
      * terrain (World_HeightAt). Off for a deck view, whose projectiles keep
      * their launch height (h1) end to end. */
     bool projectile_terrain_heights;
-    /** Required by a scripted projectile; set by its spawner. The App's,
-     *  shared by every world it flies scripted projectiles in. */
-    struct World_CurveTables const* curves;
 
 
     /* The views this world shares a client with (world_set.h): where an actor
@@ -865,15 +861,8 @@ World_SetProjectileTerrainHeights(
     struct World* world,
     bool on);
 
-/** The precomputed curve scripts this world's scripted projectiles read
- *  (world_curve.h). */
-void
-World_SetCurveTables(
-    struct World* world,
-    struct World_CurveTables const* tables);
-
 /** Turn the projectile just spawned at `idx` into a rev-241 scripted one
- *  (WorldEntity_Projectile.scripted). Needs World_SetCurveTables. */
+ *  (WorldEntity_Projectile.scripted). */
 void
 World_ProjectileMakeScripted(
     struct World* world,
@@ -886,6 +875,47 @@ World_ProjectileMakeScripted(
     int dst_offset_x,
     int dst_offset_z,
     int slot);
+
+/*
+ * A scripted projectile flies along three curve clientscripts -- side offset,
+ * arc offset, progress along the line -- each a function of the flight's
+ * progress (deob class56.method1470 runs them every cycle). World runs no
+ * script: before each World_Cycle the caller asks which projectiles will step in
+ * it and at which progress, runs their curves there, and gives the answers back.
+ *
+ *     int i = WORLD_ENTITY_NIL;
+ *     while( (i = World_ProjectileCurvesNext(world, cycles, i, &curves)) != WORLD_ENTITY_NIL )
+ *         ... fill curves.value ..., World_ProjectileCurvesGive(world, i, &curves);
+ *     World_Cycle(world, cycles);
+ *
+ * Both sides read the clock and the progress from the same functions, and the
+ * step asserts that it was given the answers for its very progress.
+ */
+struct World_ProjectileCurves
+{
+    /** 0..65536: the fraction of the flight, 65536 = 1.0. */
+    int progress;
+    int script[3];
+    /** The scripts' answers, 65536 = 1.0. */
+    int value[3];
+};
+
+/** The next projectile after `after` (WORLD_ENTITY_NIL: the first) that
+ *  World_Cycle(world, cycles) will step along its curves; WORLD_ENTITY_NIL when
+ *  there is no other. `out`'s values are left alone. */
+int
+World_ProjectileCurvesNext(
+    struct World* world,
+    int cycles,
+    int after,
+    struct World_ProjectileCurves* out);
+
+/** `curves->value` are the answers of projectile `idx` for that cycle. */
+void
+World_ProjectileCurvesGive(
+    struct World* world,
+    int idx,
+    struct World_ProjectileCurves const* curves);
 
 /** The scripted projectile the server calls `slot`, or -1. */
 int

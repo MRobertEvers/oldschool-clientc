@@ -194,6 +194,7 @@ app_world_frame(
      * been moved, and the paint pass after World_Cycle has to already know which of
      * them belong to a deck rather than to the mainland. */
     app_wev_route_actors(app);
+    app_effects_curves_give(app, world, cycles);
     World_Cycle(world, cycles);
     WorldPaint_RegisterDynamics(app->world_builder->paint);
     /* Only the root world is cycled; a deck advances nothing of its own but

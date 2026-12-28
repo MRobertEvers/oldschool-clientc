@@ -510,15 +510,18 @@ struct AppRevisions
     const char* net_name;
 };
 
+/** Curve scripts whose failure is told; a cache has about ten curves. */
+#define APP_CURVES_REPORTED_MAX 16
+
 /** Scripted projectiles' curves. */
 struct AppCurves
 {
-    /** Runs scripted projectiles' curve clientscripts (app_world_curve);
+    /** Runs scripted projectiles' curve clientscripts (app_effects_curves_give);
      *  acquired on the first one, NULL until then. */
     struct CS2VM2* vm;
-    /** Every curve script a scripted projectile has flown, run for every
-     *  progress value (world/world_curve.h); the worlds read it. */
-    struct World_CurveTables tables;
+    /** The scripts whose failure has been told. */
+    int reported[APP_CURVES_REPORTED_MAX];
+    int reported_count;
 };
 
 /** The world entities' configs and how their hulls are drawn over. */

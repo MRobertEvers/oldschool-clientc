@@ -8,6 +8,7 @@
 
 #include <assert.h>
 #include <math.h>
+#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "log/torirs_log.h"
@@ -1674,16 +1675,6 @@ World_ProjectileTrackSource(
         proj->h1 = World_HeightAt(world, fx, fz, proj->level) - proj->start_height;
 }
 
-/* One curve clientscript's answer as a fraction (class56.method1470). */
-static float
-World_ProjectileCurve(
-    struct World* world,
-    int script_id,
-    int progress)
-{
-    return (float)World_CurveAt(world->curves, script_id, progress) / 65536.0f;
-}
-
 static void
 World_Vec3Normalize(float v[3])
 {
@@ -1749,10 +1740,148 @@ World_ProjectileApplyRetarget(
     proj->retarget_pending = false;
 }
 
+/* A scripted projectile's clock after `cycles` more cycles, and what the update
+ * does with it then. */
+struct World_ProjectileClock
+{
+    int cycle;
+    int t1;
+    int t2;
+    int freeze_until;
+    enum
+    {
+        /* Held by a freeze, or not launched yet. */
+        PROJECTILE_WAITS,
+        PROJECTILE_STEPS,
+        PROJECTILE_ENDS,
+    } next;
+};
+
+static struct World_ProjectileClock
+World_ProjectileScriptedClock(
+    struct WorldEntity_Projectile const* p,
+    int cycles)
+{
+    struct World_ProjectileClock clock = {
+        .cycle = p->cycle + cycles,
+        .t1 = p->t1,
+        .t2 = p->t2,
+        .freeze_until = p->freeze_until,
+        .next = PROJECTILE_WAITS,
+    };
+
+    /* class56.method1439's freeze: the flight's clock is held, and the end of
+     * the freeze can end the projectile. */
+    if( clock.freeze_until >= 0 )
+    {
+        if( clock.freeze_until > clock.cycle )
+        {
+            clock.t1 += cycles;
+            clock.t2 += cycles;
+            return clock;
+        }
+        clock.freeze_until = -1;
+        if( p->delete_on_freeze_end )
+            clock.t2 = 0;
+    }
+    if( clock.cycle > clock.t2 )
+        clock.next = PROJECTILE_ENDS;
+    else if( clock.cycle >= clock.t1 && cycles > 0 )
+        clock.next = PROJECTILE_STEPS;
+    return clock;
+}
+
+/* The fraction of the flight that is over. */
+static float
+World_ProjectileFlown(struct World_ProjectileClock const* clock)
+{
+    return clock->t2 > clock->t1 ? (float)(clock->cycle - clock->t1) / (float)(clock->t2 - clock->t1)
+                                 : 1.0f;
+}
+
+/* What its curves are asked at, 0..65536: class56.method1440, after a retarget
+ * they run over what was left of the flight. */
+static int
+World_ProjectileCurveProgress(
+    struct WorldEntity_Projectile const* proj,
+    float flown)
+{
+    float along = flown;
+
+    if( proj->rebased )
+    {
+        float const left = 1.0f - proj->rebase_progress;
+
+        along = left > 1.0e-6f ? (flown - proj->rebase_progress) / left : 1.0f;
+        along = along < 0.0f ? 0.0f : along > 1.0f ? 1.0f : along;
+    }
+    return (int)floorf(along * 65536.0f + 0.5f);
+}
+
+/* It flies its curves from the cycle it has a body on: its scripts are here
+ * then. Before, it stays at its start and draws nothing. */
+static bool
+World_ProjectileFliesCurves(struct WorldEntity_Projectile const* proj)
+{
+    return proj->scripted && proj->element_id >= 0;
+}
+
+int
+World_ProjectileCurvesNext(
+    struct World* world,
+    int cycles,
+    int after,
+    struct World_ProjectileCurves* out)
+{
+    struct World_EntityPool* pool;
+    int i;
+
+    assert(world);
+    assert(out);
+    pool = &world->entities.projectile;
+    if( !world->load_complete )
+        return WORLD_ENTITY_NIL;
+    for( i = after == WORLD_ENTITY_NIL ? World_EntityPoolHead(pool) : World_EntityPoolNext(pool, after);
+         i != WORLD_ENTITY_NIL;
+         i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Projectile const* const p = World_EntityPoolGet(pool, i);
+        struct World_ProjectileClock clock;
+
+        if( !World_ProjectileFliesCurves(p) )
+            continue;
+        clock = World_ProjectileScriptedClock(p, cycles);
+        if( clock.next != PROJECTILE_STEPS )
+            continue;
+        out->progress = World_ProjectileCurveProgress(p, World_ProjectileFlown(&clock));
+        memcpy(out->script, p->curve, sizeof(out->script));
+        return i;
+    }
+    return WORLD_ENTITY_NIL;
+}
+
+void
+World_ProjectileCurvesGive(
+    struct World* world,
+    int idx,
+    struct World_ProjectileCurves const* curves)
+{
+    struct WorldEntity_Projectile* p;
+
+    assert(world);
+    assert(curves);
+    p = World_EntityPoolGet(&world->entities.projectile, idx);
+    assert(p);
+    assert(p->scripted);
+    p->curve_progress = curves->progress;
+    memcpy(p->curve_value, curves->value, sizeof(p->curve_value));
+}
+
 static void
 World_ProjectileScriptedStep(
     struct World* world,
-    struct WorldEntity_Projectile* proj)
+    struct WorldEntity_Projectile* proj,
+    struct World_ProjectileClock const* clock)
 {
     static float const up[3] = { 0.0f, 1.0f, 0.0f };
     static float const x_axis[3] = { 1.0f, 0.0f, 0.0f };
@@ -1761,17 +1890,16 @@ World_ProjectileScriptedStep(
     float arc[3];
     float len;
     float frac;
-    float h;
-    float a;
-    float t;
-    int progress;
+    float h = 0.0f;
+    float a = 0.0f;
+    float t = 0.0f;
     int target_y;
     float prev[3];
 
     assert(world);
     assert(proj);
     assert(proj->scripted);
-    assert(world->curves);
+    assert(clock);
 
     if( !proj->launched )
     {
@@ -1794,30 +1922,18 @@ World_ProjectileScriptedStep(
     dir[1] = (float)target_y - proj->origin_y;
     dir[2] = (float)(proj->dst_z + proj->dst_offset_z) - proj->origin_z;
 
-    frac = proj->t2 > proj->t1
-               ? (float)(proj->cycle - proj->t1) / (float)(proj->t2 - proj->t1)
-               : 1.0f;
+    frac = World_ProjectileFlown(clock);
+    /* The curves are pure functions of the progress, so the first step it has a
+     * body on is where the deob's would be. */
+    if( World_ProjectileFliesCurves(proj) )
     {
-        /* class56.method1440: after a retarget the curves run over what was
-         * left of the flight. */
-        float curve_frac = frac;
-
-        if( proj->rebased )
-        {
-            float const left = 1.0f - proj->rebase_progress;
-
-            curve_frac = left > 1.0e-6f ? (frac - proj->rebase_progress) / left : 1.0f;
-            curve_frac = curve_frac < 0.0f ? 0.0f : curve_frac > 1.0f ? 1.0f : curve_frac;
-        }
-        progress = (int)floorf(curve_frac * 65536.0f + 0.5f);
+        /* The caller ran them for this very cycle (World_ProjectileCurvesNext). */
+        assert(proj->curve_progress == World_ProjectileCurveProgress(proj, frac));
+        proj->curve_progress = -1;
+        h = (float)proj->curve_value[0] / 65536.0f;
+        a = (float)proj->curve_value[1] / 65536.0f;
+        t = (float)proj->curve_value[2] / 65536.0f;
     }
-    /* Before its curve scripts are here it stays at its start: it draws
-     * nothing until then (its body lands with them), and the curves are pure
-     * functions of the progress, so the first step after they land is where
-     * the deob's would be. */
-    h = proj->curves_ready ? World_ProjectileCurve(world, proj->curve[0], progress) : 0.0f;
-    a = proj->curves_ready ? World_ProjectileCurve(world, proj->curve[1], progress) : 0.0f;
-    t = proj->curves_ready ? World_ProjectileCurve(world, proj->curve[2], progress) : 0.0f;
 
     len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
     prev[0] = (float)proj->x;
@@ -1861,6 +1977,21 @@ World_ProjectileScriptedStep(
     World_ProjectileApplyRetarget(proj, frac);
 }
 
+/* One that has left the scene ends. */
+static void
+World_ProjectileKeepInScene(
+    struct World* world,
+    int idx)
+{
+    struct WorldEntity_Projectile const* const p = World_EntityPoolGet(&world->entities.projectile, idx);
+    int const grid_x = (int)p->x >> 7;
+    int const grid_z = (int)p->z >> 7;
+
+    if( world->_scene_size > 0 && (grid_x < 0 || grid_z < 0 || grid_x >= world->_scene_size ||
+                                   grid_z >= world->_scene_size) )
+        World_ProjectileDespawn(world, idx);
+}
+
 static void
 World_CycleUpdateProjectiles(
     struct World* world,
@@ -1872,24 +2003,27 @@ World_CycleUpdateProjectiles(
         int next = World_EntityPoolNext(pool, i);
         struct WorldEntity_Projectile* p = World_EntityPoolGet(pool, i);
 
+        if( p->scripted )
+        {
+            struct World_ProjectileClock const clock = World_ProjectileScriptedClock(p, cycles_elapsed);
+
+            p->cycle = clock.cycle;
+            p->t1 = clock.t1;
+            p->t2 = clock.t2;
+            p->freeze_until = clock.freeze_until;
+            if( clock.next == PROJECTILE_ENDS )
+                World_ProjectileDespawn(world, i);
+            else if( clock.next == PROJECTILE_STEPS )
+            {
+                World_ProjectileScriptedStep(world, p, &clock);
+                World_ProjectileKeepInScene(world, i);
+            }
+            i = next;
+            continue;
+        }
+
         if( cycles_elapsed > 0 )
             p->cycle += cycles_elapsed;
-
-        /* class56.method1439's freeze: the flight's clock is held, and the
-         * end of the freeze can end the projectile. */
-        if( p->scripted && p->freeze_until >= 0 )
-        {
-            if( p->freeze_until > p->cycle )
-            {
-                p->t1 += cycles_elapsed;
-                p->t2 += cycles_elapsed;
-                i = next;
-                continue;
-            }
-            p->freeze_until = -1;
-            if( p->delete_on_freeze_end )
-                p->t2 = 0;
-        }
 
         if( p->cycle > p->t2 )
         {
@@ -1904,9 +2038,7 @@ World_CycleUpdateProjectiles(
             continue;
         }
 
-        if( cycles_elapsed > 0 && p->scripted )
-            World_ProjectileScriptedStep(world, p);
-        else if( cycles_elapsed > 0 )
+        if( cycles_elapsed > 0 )
         {
             if( !p->launched && p->source != WORLD_PROJECTILE_TARGET_NONE )
                 World_ProjectileTrackSource(world, p);
@@ -1915,17 +2047,7 @@ World_CycleUpdateProjectiles(
             World_ProjectileMove(p, cycles_elapsed);
         }
 
-        int grid_x = (int)p->x >> 7;
-        int grid_z = (int)p->z >> 7;
-        if( world->_scene_size > 0 &&
-            (grid_x < 0 || grid_z < 0 || grid_x >= world->_scene_size ||
-             grid_z >= world->_scene_size) )
-        {
-            World_ProjectileDespawn(world, i);
-            i = next;
-            continue;
-        }
-
+        World_ProjectileKeepInScene(world, i);
         i = next;
     }
 }
