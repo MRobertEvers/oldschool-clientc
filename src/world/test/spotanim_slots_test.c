@@ -119,10 +119,49 @@ test_every_slot_is_its_own(void)
     TEST_ASSERT(scene_live_blocks() == start, "World_Free frees a live row's list, and the rest");
 }
 
+/* A graphic drawn as an element of its own: its actor is found by it, a
+ * graphic that takes no clicks is not, and its removal is queued with its
+ * actor's. A new slot has none. */
+static void
+test_elements_go_with_the_actor(void)
+{
+    struct World* world = World_New();
+    struct WorldEntity_NPC* n;
+    int npc;
+    int removed[4] = { 0, 0, 0, 0 };
+
+    printf("TEST: a graphic's own element belongs to its actor\n");
+    npc = World_NpcSpawn(world, 1, 500, 0, 10, 10, 1, World_TestDefaultIdle());
+    World_NpcSetSpotanim(world, npc, 4, 100, 0, 0, false);
+    World_NpcSetSpotanim(world, npc, 2, 101, 0, 0, false);
+    World_NpcSetSpotanim(world, npc, 3, 102, 0, 0, false);
+    n = World_EntityPoolGet(&world->entities.npc, npc);
+    for( int i = 0; i < 3; i++ )
+        TEST_ASSERT(n->spotanims.items[i].element_id == -1, "a new slot is drawn as nothing");
+    n->spotanims.items[0].element_id = 52;
+    n->spotanims.items[0].element_pickable = true;
+    n->spotanims.items[1].element_id = 53;
+    TEST_ASSERT(World_EntitySpotanimActorElement(world, 52) == 1, "the actor is found by its graphic");
+    TEST_ASSERT(World_EntitySpotanimActorElement(world, 53) == -1, "not by one that takes no clicks");
+    TEST_ASSERT(World_EntitySpotanimActorElement(world, 54) == -1, "nor by a stranger's");
+    World_NpcDespawn(world, npc);
+    for( int i = 0; i < World_EventsCount(world); i++ )
+    {
+        struct World_Event const* ev = World_EventsPeek(world, i);
+        TEST_ASSERT(ev->kind == WorldEventKind_EntityRemoved, "only removals");
+        removed[ev->element_id == 1 ? 0 : ev->element_id == 52 ? 1 : ev->element_id == 53 ? 2 : 3]++;
+    }
+    TEST_ASSERT(removed[0] == 1 && removed[1] == 1 && removed[2] == 1 && removed[3] == 0,
+        "the actor's element and both graphics', once each");
+    World_EventsClear(world);
+    World_Free(world);
+}
+
 int
 main(void)
 {
     ToriMem_Init();
+    test_elements_go_with_the_actor();
     test_every_slot_is_its_own();
     if( g_failures )
     {

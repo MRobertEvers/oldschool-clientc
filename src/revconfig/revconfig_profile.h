@@ -137,7 +137,8 @@ RevConfigProfile_RequireFrame(struct RevConfigProfile* profile);
 
 /**
  * Refuse to go on unless the merged profile states every `[features]` key that
- * has no default: `inv_component_mirror`, `rebuild_keys_skip_tutorial_squares`. A configuration fault: it names the
+ * has no default: `inv_component_mirror`, `rebuild_keys_skip_tutorial_squares`, `wide_ids`,
+ * `actor_spotanims`. A configuration fault: it names the
  * key and the sources, then aborts, in every build.
  */
 void

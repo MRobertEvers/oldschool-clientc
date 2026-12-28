@@ -326,7 +326,177 @@ app_world_sync_entity_animations(struct App* app)
     }
 }
 
-/* ---- Entity attached-graphic (SPOTANIM mask): reference-accurate per-frame
+/* ---- Entity attached-graphic (SPOTANIM mask), as a scene element of its own
+ * ([features] actor_spotanims=separate, revconfig/README.md). The rev-239
+ * client: every graphic an actor wears is a renderable (class453) added to the
+ * scene right after its actor (client.method10677), posed by its own sequence,
+ * and nothing of the actor's -- pose, resize, tint, fade -- reaches it. The
+ * element's id lives on the world's record of the graphic, so an actor's
+ * despawn, a rebuild and a boat deck treat it as they do any entity's. ---- */
+
+static bool
+app_actor_spotanims_separate(struct App const* app)
+{
+    switch( ToriRS_Features_ActorSpotanimsByName(app->revconfig_profile.features.actor_spotanims) )
+    {
+    case TORIRS_ACTOR_SPOTANIMS_MERGED:
+        return false;
+    case TORIRS_ACTOR_SPOTANIMS_SEPARATE:
+        return true;
+    case TORIRS_ACTOR_SPOTANIMS_SEPARATE_WITH_DEPTH:
+        return RenderMode_WorldTestsDepth(&app->render_mode);
+    default:
+        /* App_Init refused it. */
+        assert(!"actor_spotanims was not checked at boot");
+        return false;
+    }
+}
+
+static void
+app_actor_spotanim_drop(
+    struct App* app,
+    struct WorldEntityFacet_EntitySpotanim* spot)
+{
+    if( spot->element_id < 0 )
+        return;
+    app_seq_bind_pending_drop(app, spot->element_id);
+    ToriDraw_SceneElementRemove(app->scene, spot->element_id);
+    spot->element_id = -1;
+    spot->element_spotanim_id = -1;
+    RedrawRequest_Raise(&app->redraw_request);
+}
+
+/* Its type, when it is to be drawn this frame: due, loaded (asked for when it
+ * is not) and with a sequence to play. NULL otherwise. */
+static struct ToriRS_Spotanimtype const*
+app_actor_spotanim_shown(
+    struct App* app,
+    struct WorldEntityFacet_EntitySpotanim const* spot)
+{
+    struct ToriRS_Spotanimtype const* type;
+
+    if( spot->id == -1 || app->world->cycle < spot->last_cycle || spot->frame < 0 )
+        return NULL;
+    if( !app_entity_spotanim_resident(app, spot->id) )
+    {
+        app_entity_spotanim_want(app, spot->id);
+        return NULL;
+    }
+    type = CacheProvider_SpotanimtypeGet(app->provider, spot->id);
+    /* Nothing to play: World takes it off the actor when it is due. */
+    return type->seq >= 0 ? type : NULL;
+}
+
+/* Where it stands is app_world_sync_positions's, after the registration. */
+static void
+app_actor_spotanim_make(
+    struct App* app,
+    struct WorldEntityFacet_EntitySpotanim* spot,
+    struct ToriRS_Spotanimtype const* type,
+    int actor_element_id)
+{
+    struct ToriDraw_Model* model = app_world_build_spotanim_model(app, type);
+
+    if( !model )
+        return;
+    spot->element_id =
+        app_world_scene_element_create(app, TORIDRAW_ELEMENT_KIND_SPOTANIM, model, 0, 0, 0);
+    if( spot->element_id < 0 )
+        return;
+    spot->element_spotanim_id = spot->id;
+    spot->element_pickable = !type->not_pickable;
+    app_world_apply_seq(app, spot->element_id, type->seq);
+    /* World steps its frame (World_StepEntityAnimation), not the scene. */
+    ToriDraw_SceneElementSetAnimExternal(app->scene, spot->element_id, true);
+    app_sync_textures(app);
+    if( torirs_env_anim_debug() )
+        TORIRS_LOG(
+            "entity_spotanim: separate id=%d element=%d actor=%d slot=%d seq=%d frame=%d\n",
+            spot->id,
+            spot->element_id,
+            actor_element_id,
+            spot->slot,
+            type->seq,
+            spot->frame);
+}
+
+/* `drawn`: the actor's graphics are to be drawn at all. */
+static void
+app_actor_spotanims_sync_one(
+    struct App* app,
+    struct WorldEntityFacet_EntitySpotanims* spotanims,
+    int actor_element_id,
+    bool drawn)
+{
+    for( int i = 0; i < spotanims->count; i++ )
+    {
+        struct WorldEntityFacet_EntitySpotanim* spot = &spotanims->items[i];
+        struct ToriRS_Spotanimtype const* type = drawn ? app_actor_spotanim_shown(app, spot) : NULL;
+        struct ToriDraw_Animation* anim;
+
+        if( !type || spot->element_spotanim_id != spot->id )
+            app_actor_spotanim_drop(app, spot);
+        if( !type )
+            continue;
+        if( spot->element_id < 0 )
+            app_actor_spotanim_make(app, spot, type, actor_element_id);
+        if( spot->element_id < 0 )
+            continue;
+        anim = ToriDraw_SceneAnimationGet(app->scene, type->seq);
+        (void)app_anim_show(app, type->seq, anim);
+        ToriDraw_SceneElementSetAnimFrames(
+            app->scene,
+            spot->element_id,
+            spot->frame < anim->frame_count ? spot->frame : anim->frame_count - 1,
+            0);
+        /* A deck's rider is in the deck's pool: its graphics with it. */
+        if( ToriDraw_SceneElementPool(app->scene, spot->element_id) !=
+            ToriDraw_SceneElementPool(app->scene, actor_element_id) )
+            ToriDraw_SceneElementSetPool(
+                app->scene,
+                spot->element_id,
+                ToriDraw_SceneElementPool(app->scene, actor_element_id));
+    }
+}
+
+void
+app_world_sync_actor_spotanims(struct App* app)
+{
+    struct World_EntityPool* pool;
+    bool separate;
+    int crowd;
+
+    assert(app);
+    assert(app->world);
+    separate = app_actor_spotanims_separate(app);
+    crowd = app_lowmem_crowd(app);
+    pool = &app->world->entities.player;
+    for( int pi = World_EntityPoolHead(pool); pi != WORLD_ENTITY_NIL;
+         pi = World_EntityPoolNext(pool, pi) )
+    {
+        struct WorldEntity_Player* player = World_EntityPoolGet(pool, pi);
+
+        if( player && player->element_id >= 0 )
+            app_actor_spotanims_sync_one(
+                app,
+                &player->spotanims,
+                player->element_id,
+                separate && !player->hidden && !(crowd && app_lowmem_crowd_idle(app, player)));
+    }
+    pool = &app->world->entities.npc;
+    for( int ni = World_EntityPoolHead(pool); ni != WORLD_ENTITY_NIL;
+         ni = World_EntityPoolNext(pool, ni) )
+    {
+        struct WorldEntity_NPC* npc = World_EntityPoolGet(pool, ni);
+
+        if( npc && npc->element_id >= 0 )
+            app_actor_spotanims_sync_one(
+                app, &npc->spotanims, npc->element_id, separate && !npc->multinpc_hidden);
+    }
+}
+
+/* ---- Entity attached-graphic (SPOTANIM mask), merged
+ * ([features] actor_spotanims=merged): reference-accurate per-frame
  * Model.combine (ClientNpc/ClientPlayer.getTempModel). While an entity's
  * graphic is active its scene element's model is merge(body, spot): the body
  * part keeps its bones so the element's bound seq keeps animating it live in
@@ -827,6 +997,7 @@ void
 app_world_sync_entity_spotanims(struct App* app)
 {
     struct World_EntityPool* pool;
+    bool const separate = app_actor_spotanims_separate(app);
     int crowd;
 
     if( !app->world )
@@ -840,7 +1011,13 @@ app_world_sync_entity_spotanims(struct App* app)
         if( entry->body_element_id >= 0 &&
             !ToriDraw_SceneElementIsLive(app->scene, entry->body_element_id) )
             app_entity_spotanim_detach(app, entry, false);
+        /* Every graphic is an element of its own (a renderer with a depth
+         * buffer was started over a painter): the bodies come back. */
+        else if( entry->body_element_id >= 0 && separate )
+            app_entity_spotanim_detach(app, entry, true);
     }
+    if( separate )
+        return;
 
     crowd = app_lowmem_crowd(app);
     pool = &app->world->entities.player;

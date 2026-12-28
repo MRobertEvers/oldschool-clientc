@@ -35,6 +35,26 @@ RenderMode_RendererAnimatesTextures(struct RenderMode const* rm)
 }
 
 void
+RenderMode_SetRendererDepth(
+    struct RenderMode* rm,
+    bool tests_depth,
+    bool is_software)
+{
+    assert(rm);
+    rm->renderer_tests_depth = tests_depth;
+    rm->renderer_is_software = is_software;
+}
+
+bool
+RenderMode_WorldTestsDepth(struct RenderMode const* rm)
+{
+    assert(rm);
+    if( rm->renderer_is_software )
+        return RenderMode_SoftwareDepth(rm) || RenderMode_SoftwareRsZBuffer(rm);
+    return rm->renderer_tests_depth;
+}
+
+void
 RenderMode_SetSoftwareRsZBuffer(
     struct RenderMode* rm,
     bool rszbuffer)

@@ -130,6 +130,11 @@ ToriRS_RendererKindIsSoftware(enum ToriRS_RendererKind kind);
 bool
 ToriRS_RendererKindDrawsWorldOverlay(enum ToriRS_RendererKind kind);
 
+/** Does `kind` draw the world through a depth buffer: every _DEPTH kind and
+ *  every OSRS z-buffer one. The rest are painters. */
+bool
+ToriRS_RendererKindTestsDepth(enum ToriRS_RendererKind kind);
+
 /** The command-line flag that asks for `kind` ("--d3d9-zbuffer"): the name a
  *  log line gives a renderer, because it is also how to ask for it again. */
 char const*

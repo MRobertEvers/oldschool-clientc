@@ -153,7 +153,7 @@ def main() -> int:
     )
     expect("message_game: You summon a Spirit wolf." in result.stdout, "setup did not summon")
     expect(
-        "entity_spotanim: combine id=20002" in result.stdout,
+        "entity_spotanim: separate id=20002" in result.stdout,
         "Spirit wolf summon/call did not render the large familiar-arrival graphic",
     )
     expect(

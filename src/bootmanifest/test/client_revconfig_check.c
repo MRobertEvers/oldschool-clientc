@@ -17,6 +17,7 @@
  * exits non-zero on the first class of fault it finds in any of them.
  */
 #include "bootmanifest/bootmanifest.h"
+#include "features/features.h"
 #include "revconfig/revconfig_profile.h"
 #include "revconfig/revconfig_load.h"
 
@@ -94,6 +95,10 @@ check_manifest(char const* label, char const* manifest, char const* ui_override,
         fail(label, "[features] rebuild_keys_skip_tutorial_squares= is not stated for", manifest);
     if( profile.features.wide_ids[0] == '\0' )
         fail(label, "[features] wide_ids= is not stated (`none` or a set) for", manifest);
+    if( ToriRS_Features_ActorSpotanimsByName(profile.features.actor_spotanims) ==
+        TORIRS_ACTOR_SPOTANIMS_UNSTATED )
+        fail(label, "[features] actor_spotanims= is not merged, separate or separate_with_depth for",
+            manifest);
     printf("%s: client_revconfig=%s client_revconfig_ui=%s pack=%s\n",
         label,
         entry[0] ? entry : "(none)",

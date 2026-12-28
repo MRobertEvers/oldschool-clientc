@@ -328,6 +328,8 @@ push_field_from_ini_kv(
             kind = RCFIELD_FEATURES_REBUILD_KEYS_SKIP_TUTORIAL_SQUARES;
         else if( strcmp(key, "wide_ids") == 0 )
             kind = RCFIELD_FEATURES_WIDE_IDS;
+        else if( strcmp(key, "actor_spotanims") == 0 )
+            kind = RCFIELD_FEATURES_ACTOR_SPOTANIMS;
         else
             unknown_key(key);
         if( kind != RCFIELD_NONE )

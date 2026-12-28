@@ -264,6 +264,30 @@ enum ToriRS_AttackOptionModel
     TORIRS_ATTACK_OPTION_MODEL_SETTINGS = 1,
 };
 
+/**
+ * What an actor's attached graphics (SPOTANIM in its info block) are to the
+ * scene. Not a table slot: every client revconfig states it
+ * (`[features] actor_spotanims=`, revconfig/README.md).
+ */
+enum ToriRS_ActorSpotanims
+{
+    TORIRS_ACTOR_SPOTANIMS_UNSTATED = 0,
+    /**
+     * Joined onto the actor's own model, one sort over both. The clients up to
+     * at least rev 184 (NPC.getModel: `new Model({body, spot}, 2)`).
+     */
+    TORIRS_ACTOR_SPOTANIMS_MERGED,
+    /**
+     * Each its own scene object at the actor's spot, listed after it. Rev 239
+     * (class453, placed by client.method10677), which has a depth buffer. A
+     * painter draws such an object wholly over the body, or wholly under it.
+     */
+    TORIRS_ACTOR_SPOTANIMS_SEPARATE,
+    /** SEPARATE while the renderer tests the world's depth, MERGED while it
+     *  does not: a painter keeps a graphic that wraps round the body. */
+    TORIRS_ACTOR_SPOTANIMS_SEPARATE_WITH_DEPTH,
+};
+
 struct ToriRS_FeatureTable
 {
     enum ToriRS_FeatureEra era;
@@ -604,6 +628,10 @@ ToriRS_Features_ByName(char const* name);
  */
 int
 ToriRS_Features_NearestModelByName(char const* name);
+
+/** "merged" | "separate" | "separate_with_depth"; UNSTATED for any other name. */
+enum ToriRS_ActorSpotanims
+ToriRS_Features_ActorSpotanimsByName(char const* name);
 
 /**
  * Resolve an enum ToriRS_MoverModel by name, for the manifest key and its env

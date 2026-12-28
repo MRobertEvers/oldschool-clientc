@@ -21,6 +21,26 @@ ToriRS_RendererKindDrawsWorldOverlay(enum ToriRS_RendererKind kind)
            kind == TORIRS_RENDERER_KIND_WEBGL2_DEPTH || kind == TORIRS_RENDERER_KIND_WEBGL1_DEPTH;
 }
 
+bool
+ToriRS_RendererKindTestsDepth(enum ToriRS_RendererKind kind)
+{
+    switch( kind )
+    {
+    case TORIRS_RENDERER_KIND_SOFTWARE:
+    case TORIRS_RENDERER_KIND_OPENGL3:
+    case TORIRS_RENDERER_KIND_GLES2:
+    case TORIRS_RENDERER_KIND_D3D9:
+    case TORIRS_RENDERER_KIND_WEBGL2:
+    case TORIRS_RENDERER_KIND_WEBGL1:
+    case TORIRS_RENDERER_KIND_GLES3:
+        return false;
+    default:
+        assert(kind >= 0);
+        assert(kind < TORIRS_RENDERER_KIND_COUNT);
+        return true;
+    }
+}
+
 static bool
 renderer_launch_has(unsigned mask, enum ToriRS_RendererKind kind)
 {

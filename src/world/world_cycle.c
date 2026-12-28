@@ -1054,9 +1054,8 @@ World_StepEntityAnimation(
     /* Entity-attached graphic (reference entityAnim, Client.ts 4019-4036): once
      * the start delay elapses, step the frame from the spot's own seq and clear
      * the id when the single loop completes -- or, for a rev-241 looping one,
-     * start it again. The app combines the spot into the
-     * entity's rendering via a companion scene element pinned to the entity
-     * (app_world_sync_entity_spotanims), driven to spot->frame. One per
+     * start it again. The app draws it at spot->frame, as an element of its
+     * own or joined onto the entity's model (app_entity_sync.c). One per
      * rev-239 slot, each on its own clock (class106.getSpotAnims). */
     for( int si = 0; si < spot_count; si++ )
     {

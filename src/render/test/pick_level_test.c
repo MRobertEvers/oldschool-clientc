@@ -32,6 +32,7 @@
  * running, or the footprint outline and the loc editor can only ever see the
  * handful of scenery that happens to be interactive.
  */
+#include "toridraw_element_id.h"
 #include "render/torirs_pick.h"
 
 #include "world/world.h"
@@ -271,6 +272,37 @@ main(void)
         CHECK(pickset.count == 0, "a loc on a genuine upper storey stays unreachable from below");
         ToriRS_PickHitsClassify(world, NULL, &hits, /* player_level */ 1, &pickset, &result);
         CHECK(pickset.count == 1, "and is clickable once you are standing up there");
+    }
+
+    /* A graphic an actor wears, drawn as an element of its own, is the actor
+     * to a click, and the actor once though both were hit. */
+    {
+        struct WorldEntityFacet_IdleAnimations idle = { 0 };
+        int const worn = ElementId_Raw(ElementId_Make(TORIDRAW_ELEMENT_KIND_SPOTANIM, 91));
+        int const stray = ElementId_Raw(ElementId_Make(TORIDRAW_ELEMENT_KIND_SPOTANIM, 92));
+        int const body = ElementId_Raw(ElementId_Make(TORIDRAW_ELEMENT_KIND_NPC, 90));
+        int const npc = World_NpcSpawn(world, body, 500, 0, flat_x, flat_z, 1, idle);
+        struct WorldEntity_NPC* n;
+        struct ToriRS_PickHits hits;
+        struct World_PickSet pickset;
+        struct ToriRS_PickResult result;
+
+        World_NpcSetSpotanim(world, npc, 0, 77, 0, 0, false);
+        n = World_EntityPoolGet(&world->entities.npc, npc);
+        n->spotanims.items[0].element_id = worn;
+        n->spotanims.items[0].element_pickable = true;
+        ToriRS_PickHitsReset(&hits);
+        ToriRS_PickHitsAdd(&hits, worn, /* is_terrain */ false, -1, -1, -1, 0);
+        ToriRS_PickHitsAdd(&hits, body, /* is_terrain */ false, -1, -1, -1, 0);
+        ToriRS_PickHitsAdd(&hits, stray, /* is_terrain */ false, -1, -1, -1, 0);
+        ToriRS_PickHitsClassify(world, NULL, &hits, /* player_level */ 0, &pickset, &result);
+        CHECK(pickset.count == 1 && pickset.items[0].type == WORLD_PICK_NPC &&
+                  pickset.items[0].element_id == body,
+              "a click on a worn graphic is one on its npc");
+        n->spotanims.items[0].element_pickable = false;
+        hits.count = 1;
+        ToriRS_PickHitsClassify(world, NULL, &hits, /* player_level */ 0, &pickset, &result);
+        CHECK(pickset.count == 0, "a graphic that takes no clicks is none");
     }
 
     World_Free(world);

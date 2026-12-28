@@ -90,6 +90,8 @@ profile_merge_features(
         dst->rebuild_keys_skip_tutorial_squares = src->rebuild_keys_skip_tutorial_squares;
     if( src->wide_ids[0] )
         memcpy(dst->wide_ids, src->wide_ids, sizeof(dst->wide_ids));
+    if( src->actor_spotanims[0] )
+        memcpy(dst->actor_spotanims, src->actor_spotanims, sizeof(dst->actor_spotanims));
 }
 
 /*
@@ -648,6 +650,15 @@ RevConfigProfile_RequireFeatures(
     {
         TORIRS_ERR("revconfig: [features] wide_ids= is not stated (`none` or a set; the cache "
             "INI, %s; or the ui INI, %s) -- every client revconfig states it\n",
+            cache_ini && cache_ini[0] ? cache_ini : "(none)",
+            ui_ini && ui_ini[0] ? ui_ini : "(none)");
+        abort();
+    }
+    if( profile->features.actor_spotanims[0] == '\0' )
+    {
+        TORIRS_ERR("revconfig: [features] actor_spotanims= is not stated (merged, separate or "
+            "separate_with_depth; the cache INI, %s; or the ui INI, %s) -- every client "
+            "revconfig states it, see revconfig/README.md\n",
             cache_ini && cache_ini[0] ? cache_ini : "(none)",
             ui_ini && ui_ini[0] ? ui_ini : "(none)");
         abort();

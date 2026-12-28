@@ -394,7 +394,7 @@ def assert_actual_pouch_path(log: str, expect: object) -> None:
         "actual pouch: canonical OPHELD4 did not complete Dreadfowl summon",
     )
     check(
-        f"entity_spotanim: combine id={DREAD_SUMMON_SPOTANIM}" in log,
+        f"entity_spotanim: separate id={DREAD_SUMMON_SPOTANIM}" in log,
         "actual pouch: Dreadfowl did not render the small familiar-arrival graphic",
     )
     check("OPHELD5 obj=46000" not in log, "actual pouch: dynamic Summon was misrouted to OPHELD5")
@@ -486,7 +486,7 @@ def assert_cadence(
 def assert_sidebar_buttons(log: str, expect: object) -> None:
     check = expect
     check(
-        f"entity_spotanim: combine id={DREAD_SUMMON_SPOTANIM}" in log,
+        f"entity_spotanim: separate id={DREAD_SUMMON_SPOTANIM}" in log,
         "sidebar buttons: Call did not replay the small familiar-arrival graphic",
     )
     check(

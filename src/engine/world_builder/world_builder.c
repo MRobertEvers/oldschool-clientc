@@ -563,6 +563,28 @@ world_builder_claim_element(
     int* claimed_by,
     uint8_t* keep,
     int* element_id_field,
+    int owner_tag);
+
+/* The elements an actor's attached graphics are drawn as. */
+static void
+world_builder_claim_spotanims(
+    struct ToriDraw_Scene* scene,
+    int* claimed_by,
+    uint8_t* keep,
+    struct WorldEntityFacet_EntitySpotanims* spotanims,
+    int owner_tag)
+{
+    for( int i = 0; i < spotanims->count; i++ )
+        world_builder_claim_element(
+            scene, claimed_by, keep, &spotanims->items[i].element_id, owner_tag);
+}
+
+static void
+world_builder_claim_element(
+    struct ToriDraw_Scene* scene,
+    int* claimed_by,
+    uint8_t* keep,
+    int* element_id_field,
     int owner_tag)
 {
     int const id = *element_id_field;
@@ -632,16 +654,20 @@ WorldBuilder_ReconcileElements(struct WorldBuilder* builder)
          i = World_EntityPoolNext(pool, i) )
     {
         struct WorldEntity_Player* p = World_EntityPoolGet(pool, i);
-        if( p )
-            world_builder_claim_element(scene, claimed_by, keep, &p->element_id, 0x10000 | i);
+        if( !p )
+            continue;
+        world_builder_claim_element(scene, claimed_by, keep, &p->element_id, 0x10000 | i);
+        world_builder_claim_spotanims(scene, claimed_by, keep, &p->spotanims, 0x60000 | i);
     }
     pool = &world->entities.npc;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
          i = World_EntityPoolNext(pool, i) )
     {
         struct WorldEntity_NPC* n = World_EntityPoolGet(pool, i);
-        if( n )
-            world_builder_claim_element(scene, claimed_by, keep, &n->element_id, 0x20000 | i);
+        if( !n )
+            continue;
+        world_builder_claim_element(scene, claimed_by, keep, &n->element_id, 0x20000 | i);
+        world_builder_claim_spotanims(scene, claimed_by, keep, &n->spotanims, 0x70000 | i);
     }
     pool = &world->entities.obj_stack;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;

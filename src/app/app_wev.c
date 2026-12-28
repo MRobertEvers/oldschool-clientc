@@ -1560,6 +1560,15 @@ app_wev_register_deck_actors(
                         WORLDPAINT_MOVER_PADDING,
                         player->orientation.yaw,
                         player->animation.needs_forward_draw_padding);
+                    WorldPaint_RegisterActorSpotanims(
+                        paint,
+                        &player->spotanims,
+                        player_level,
+                        player->view_placement.x,
+                        player->view_placement.z,
+                        WORLDPAINT_MOVER_PADDING,
+                        player->orientation.yaw,
+                        player->animation.needs_forward_draw_padding);
                 }
             }
         }
@@ -1588,9 +1597,46 @@ app_wev_register_deck_actors(
                     WORLDPAINT_MOVER_PADDING + (size - 1) * 64,
                     npc->orientation.yaw,
                     npc->animation.needs_forward_draw_padding);
+                WorldPaint_RegisterActorSpotanims(
+                    paint,
+                    &npc->spotanims,
+                    deck_level,
+                    npc->view_placement.x,
+                    npc->view_placement.z,
+                    WORLDPAINT_MOVER_PADDING + (size - 1) * 64,
+                    npc->orientation.yaw,
+                    npc->animation.needs_forward_draw_padding);
             }
         }
     }
+}
+
+/* The elements an aboard actor's graphics are drawn as go with the actor's:
+ * claimed from the deck's rebuild sweep, and put back in the root's pool before
+ * the deck's is cleared. Boarding needs nothing here: every frame puts them in
+ * the pool their actor is in (app_world_sync_actor_spotanims). */
+static int
+app_wev_claim_spotanims(
+    struct WorldEntityFacet_EntitySpotanims const* spotanims,
+    int* out_element_ids,
+    int n,
+    int max)
+{
+    for( int i = 0; i < spotanims->count && n < max; i++ )
+        if( spotanims->items[i].element_id >= 0 )
+            out_element_ids[n++] = spotanims->items[i].element_id;
+    return n;
+}
+
+static void
+app_wev_spotanims_to_root(
+    struct App* app,
+    struct WorldEntityFacet_EntitySpotanims const* spotanims)
+{
+    for( int i = 0; i < spotanims->count; i++ )
+        if( spotanims->items[i].element_id >= 0 )
+            ToriDraw_SceneElementSetPool(
+                app->scene, spotanims->items[i].element_id, TORIDRAW_SCENE_POOL_DYNAMIC);
 }
 
 /**
@@ -1638,16 +1684,20 @@ app_wev_claim_deck_actors(
          pi = World_EntityPoolNext(pool, pi) )
     {
         struct WorldEntity_Player* player = World_EntityPoolGet(pool, pi);
-        if( player && player->element_id >= 0 && player->view_placement.view_id == view_id )
-            out_element_ids[n++] = player->element_id;
+        if( !player || player->element_id < 0 || player->view_placement.view_id != view_id )
+            continue;
+        out_element_ids[n++] = player->element_id;
+        n = app_wev_claim_spotanims(&player->spotanims, out_element_ids, n, max);
     }
     pool = &owner->entities.npc;
     for( int ni = World_EntityPoolHead(pool); ni != WORLD_ENTITY_NIL && n < max;
          ni = World_EntityPoolNext(pool, ni) )
     {
         struct WorldEntity_NPC* npc = World_EntityPoolGet(pool, ni);
-        if( npc && npc->element_id >= 0 && npc->view_placement.view_id == view_id )
-            out_element_ids[n++] = npc->element_id;
+        if( !npc || npc->element_id < 0 || npc->view_placement.view_id != view_id )
+            continue;
+        out_element_ids[n++] = npc->element_id;
+        n = app_wev_claim_spotanims(&npc->spotanims, out_element_ids, n, max);
     }
     return n;
 }
@@ -1701,6 +1751,7 @@ app_wev_evict_view_actors(
         app_wev_actor_root_fine(app, &player->view_placement, &fx, &fz);
         app_wev_apply_placement(
             app, &player->view_placement, player->element_id, WORLDVIEW_ROOT, fx, fz);
+        app_wev_spotanims_to_root(app, &player->spotanims);
         player->view_placement.home_view = 0;
     }
     pool = &owner->entities.npc;
@@ -1717,6 +1768,7 @@ app_wev_evict_view_actors(
         fz = (int)npc->draw_position.z;
         app_wev_actor_root_fine(app, &npc->view_placement, &fx, &fz);
         app_wev_apply_placement(app, &npc->view_placement, npc->element_id, WORLDVIEW_ROOT, fx, fz);
+        app_wev_spotanims_to_root(app, &npc->spotanims);
         npc->view_placement.home_view = 0;
     }
     Wevs_AboardViewGone(&app->wevs, view_id);

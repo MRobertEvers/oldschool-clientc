@@ -149,7 +149,7 @@ def main() -> int:
            f"client did not decode Renew spotanim {renew_gfx}")
     expect(f"player_info: sequence idx=0 id={renew_anim} delay=0" in result.stdout,
            f"client did not decode Renew animation {renew_anim}")
-    expect(f"entity_spotanim: combine id={renew_gfx} " in result.stdout
+    expect(f"entity_spotanim: separate id={renew_gfx} " in result.stdout
            and f"seq={seqs['summoning_seq_7662']} frame=0" in result.stdout,
            "client did not load and combine the imported Renew model/sequence chain")
     expect(bmp.is_file() and bmp.stat().st_size > 54, "active-effect framebuffer is absent")

@@ -63,6 +63,23 @@ that wire (osrs1). `0` everywhere else: one key per square of the scene, in
 the deob's x-major order. With `1`, a key count that matches neither walk is
 a protocol fault, said and refused (`src/game/task_gameproto_exec.c`).
 
+## `[features] actor_spotanims`: required
+
+What the graphics an actor wears (the SPOTANIM block of PLAYER_INFO / NPC_INFO)
+are to the scene. Required the same way, one of:
+
+| value | what is drawn |
+| --- | --- |
+| `merged` | The graphic is joined onto the actor's model and the two are sorted as one. The clients up to at least rev 184, so the LostCity revisions, osrs1 and Kronos. |
+| `separate` | Each graphic is a scene object of its own at the actor's spot, listed after the actor. Rev 239 on (`class453`, placed by `client.method10677`). |
+| `separate_with_depth` | `separate` on a renderer that tests the world's depth, `merged` on a painter. |
+
+The rev-239 client has a depth buffer, so a graphic that wraps round a body is
+cut by it there. A painter renderer (`--soft3d`, `--opengl3`, ...) has none: with
+`separate` it draws such a graphic wholly over the body. `separate_with_depth`
+keeps the wrap on those renderers. The code reads this, never a revision number
+(`src/app/app_entity_sync.c`).
+
 ## `[pack]`: the pack revconfig this client expects
 
 ```ini

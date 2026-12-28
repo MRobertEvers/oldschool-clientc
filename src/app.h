@@ -2524,6 +2524,17 @@ App_SetRendererWorldOverlay(
     bool draws);
 
 /**
+ * Whether the starting renderer draws the world through a depth buffer, and
+ * whether it is Soft3D (RenderMode_WorldTestsDepth). Every renderer start sets
+ * it.
+ */
+void
+App_SetRendererDepth(
+    struct App* app,
+    bool tests_depth,
+    bool is_software);
+
+/**
  * The "Software (OSRS z-buffer)" renderer: Soft3D draws the world through the
  * rev-241 client's own depth buffer (ToriPlatform_Renderer_Soft3D_SetRsZBuffer).
  * The world stays TORIRS_WORLD_PAINTER. Default false; every renderer start

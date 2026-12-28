@@ -70,6 +70,7 @@ ToriRS_SpotanimtypeFromRSCacheDat2(
     dst->angle = src->angle;
     dst->ambient = src->ambient;
     dst->contrast = src->contrast;
+    dst->not_pickable = src->unknown10;
     /* Every pair the record carries (the decoder allocates to the count). */
     dst->recol_count = src->recol_count;
     dst->retex_count = src->retex_count;

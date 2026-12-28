@@ -240,8 +240,24 @@ ToriRS_PickHitsClassifyViews(
 
     for( int i = 0; i < hits->count; i++ )
     {
+        struct ToriRS_PickHit worn;
         struct ToriRS_PickHit const* hit = &hits->items[i];
         int mode = 2;
+
+        /* A graphic an actor wears is that actor to a click (deob
+         * client.method10677: it is added under its actor's tag). */
+        if( !hit->is_terrain && ElementId_Kind(ElementId_FromRaw(hit->element_id)) ==
+                                    TORIDRAW_ELEMENT_KIND_SPOTANIM )
+        {
+            int const actor = World_EntitySpotanimActorElement(world, hit->element_id);
+
+            if( actor >= 0 )
+            {
+                worn = *hit;
+                worn.element_id = actor;
+                hit = &worn;
+            }
+        }
         if( hit->view_id != 0 && wevs )
         {
             if( !Wevs_IsLive(wevs, hit->view_id) ) continue;

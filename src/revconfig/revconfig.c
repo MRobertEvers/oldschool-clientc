@@ -986,6 +986,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_FEATURES_MOUSEOVER_TEXT";
     case RCFIELD_FEATURES_WIDE_IDS:
         return "RCFIELD_FEATURES_WIDE_IDS";
+    case RCFIELD_FEATURES_ACTOR_SPOTANIMS:
+        return "RCFIELD_FEATURES_ACTOR_SPOTANIMS";
     case RCFIELD_CAMERA_REST:
         return "RCFIELD_CAMERA_REST";
     case RCFIELD_CAMERA_CONTROLS:
@@ -2114,6 +2116,10 @@ revconfig_item_apply_features_field(
     case RCFIELD_FEATURES_WIDE_IDS:
         strncpy(features->wide_ids, value, sizeof(features->wide_ids) - 1);
         features->wide_ids[sizeof(features->wide_ids) - 1] = '\0';
+        break;
+    case RCFIELD_FEATURES_ACTOR_SPOTANIMS:
+        strncpy(features->actor_spotanims, value, sizeof(features->actor_spotanims) - 1);
+        features->actor_spotanims[sizeof(features->actor_spotanims) - 1] = '\0';
         break;
     default:
         break;

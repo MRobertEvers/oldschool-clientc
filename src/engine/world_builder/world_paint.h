@@ -16,6 +16,7 @@
 
 #include <stdbool.h>
 
+struct WorldEntityFacet_EntitySpotanims;
 struct World;
 struct WorldPaint;
 struct Painter;
@@ -128,6 +129,26 @@ WorldPaint_RegisterForeignActor(
     int level,
     int deck_x,
     int deck_z,
+    int padding,
+    int yaw,
+    int forward_padding);
+
+/**
+ * Register the graphics an actor wears that are elements of their own, right
+ * after the actor and over the actor's own footprint (the same arguments), so
+ * the tie on every tile goes to the graphic: it is drawn over the body.
+ *
+ * The rev-239 client lists each on the actor's centre tile alone and draws it
+ * in the last pass over that tile, which waits for the actor. This painter
+ * would draw a one-tile object in the middle of a big npc before the npc.
+ */
+void
+WorldPaint_RegisterActorSpotanims(
+    struct WorldPaint* paint,
+    struct WorldEntityFacet_EntitySpotanims const* spotanims,
+    int level,
+    int x,
+    int z,
     int padding,
     int yaw,
     int forward_padding);

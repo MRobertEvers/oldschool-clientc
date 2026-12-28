@@ -236,6 +236,10 @@ test_world_overlay_is_the_depth_defaults(void)
     TEST_ASSERT(!ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_GLES3_DEPTH), "Android's ES 3 does not");
     TEST_ASSERT(!ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_SOFTWARE_DEPTH), "Soft3D z-buffer does not");
     TEST_ASSERT(!ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_D3D9), "a painter does not");
+    TEST_ASSERT(!ToriRS_RendererKindTestsDepth(TORIRS_RENDERER_KIND_OPENGL3), "OpenGL 3 is a painter");
+    TEST_ASSERT(!ToriRS_RendererKindTestsDepth(TORIRS_RENDERER_KIND_SOFTWARE), "Soft3D is a painter");
+    TEST_ASSERT(ToriRS_RendererKindTestsDepth(TORIRS_RENDERER_KIND_OPENGL3_DEPTH), "its z-buffer kind is not");
+    TEST_ASSERT(ToriRS_RendererKindTestsDepth(TORIRS_RENDERER_KIND_OPENGL3_OS241TFA), "nor an OSRS one");
     for( int kind = 0; kind < TORIRS_RENDERER_KIND_COUNT; kind++ )
         drawn += ToriRS_RendererKindDrawsWorldOverlay((enum ToriRS_RendererKind)kind) ? 1 : 0;
     TEST_ASSERT(drawn == 4, "no other kind draws it");

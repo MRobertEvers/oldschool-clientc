@@ -105,6 +105,13 @@ struct WorldEntityFacet_EntitySpotanim
     int frame;      /* -1 while delayed */
     int cycle;
     bool loop;      /* rev 241: replay from frame 0 when the seq ends */
+    /* The scene element this graphic is drawn as, or -1: it is not drawn, or it
+     * is merged onto the actor's own model ([features] actor_spotanims). The
+     * App makes and drops it; the actor's despawn queues its removal, and a
+     * rebuild claims it, as any entity's. */
+    int element_id;
+    int element_spotanim_id; /* the graphic `element_id` was made for */
+    bool element_pickable;   /* a click on `element_id` is one on the actor */
 };
 
 /* The wire's graphic slot is a byte. */

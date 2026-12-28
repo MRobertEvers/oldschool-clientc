@@ -301,6 +301,7 @@ enum RevConfigFieldKind
     RCFIELD_FEATURES_REBUILD_KEYS_SKIP_TUTORIAL_SQUARES,
     RCFIELD_FEATURES_MOUSEOVER_TEXT,
     RCFIELD_FEATURES_WIDE_IDS,
+    RCFIELD_FEATURES_ACTOR_SPOTANIMS,
     RCFIELD_CAMERA_REST,
     RCFIELD_CAMERA_ZOOM_CLOSEST,
     RCFIELD_CAMERA_ZOOM_FURTHEST,
@@ -1456,6 +1457,11 @@ struct RevConfigFeaturesItem
      * whose pack.stamp records another set (src/cache/cache_wide_ids.h). ""
      * = not stated, i.e. none -- every Jagex revision. */
     char wide_ids[64];
+
+    /* INI: actor_spotanims= -- "merged" | "separate" | "separate_with_depth"
+     * (enum ToriRS_ActorSpotanims), REQUIRED in every client revconfig
+     * (RevConfigProfile_RequireFeatures). Carried verbatim. "" = not stated. */
+    char actor_spotanims[32];
 };
 
 /*

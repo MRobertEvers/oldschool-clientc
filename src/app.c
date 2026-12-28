@@ -223,6 +223,15 @@ App_Init(
      * fact about the revision's interfaces). */
     RevConfigProfile_RequireFeatures(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
+    if( ToriRS_Features_ActorSpotanimsByName(app->revconfig_profile.features.actor_spotanims) ==
+        TORIRS_ACTOR_SPOTANIMS_UNSTATED )
+    {
+        TORIRS_ERR("revconfig: [features] actor_spotanims=%s is not merged, separate or "
+                   "separate_with_depth (revconfig/README.md)\n",
+            app->revconfig_profile.features.actor_spotanims);
+        fflush(stderr);
+        abort();
+    }
     /* ...and with lowmem=1, every rule of its [lowmem] row. */
     RevConfigProfile_RequireLowmem(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);

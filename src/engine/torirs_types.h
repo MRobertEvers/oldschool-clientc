@@ -848,6 +848,9 @@ struct ToriRS_Spotanimtype
     int angle; /* 0 / 90 / 180 / 270 */
     int ambient;
     int contrast;
+    /* Dat2 opcode 10 (deob class380.field4766 cleared): worn as an object of
+     * its own it is not a click on its actor (client.method10677). */
+    bool not_pickable;
     /* Pairs [0, recol_count) / [0, retex_count) apply, in order. osrs239
      * records carry up to 9 recolour pairs and the format up to 255; the
      * source colour may be 0. Each list is allocated to its count from

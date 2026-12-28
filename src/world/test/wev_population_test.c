@@ -12,6 +12,9 @@
 static int borrowed_calls;
 static void borrowed(void* user,struct WorldPaint* p)
 {(void)user;++borrowed_calls;painter_add_normal_scenery(p->painter,6,6,0,905,1,1,0);}
+static int at(struct PaintersBuffer* b,int id)
+{for(int i=0;i<b->command_count;++i)if(b->commands[i]._bf_kind==PNTR_CMD_ELEMENT &&
+  painter_command_element_id(&b->commands[i])==id)return i;return -1;}
 static int g_failures;
 /* One condition per check, so a failure names what was missing. */
 #define CHECK(cond) do{ if(!(cond)){ printf("FAIL %s:%d: %s\n",__FILE__,__LINE__,#cond); g_failures++; } }while(0)
@@ -62,6 +65,19 @@ int main(void)
     World_SetFeatures(world,NULL);
     WorldPaint_RegisterDynamics(paint);painter_paint_bucket(paint->painter,&b,0,0,0);
     CHECK(!has(&b,907));
+    /* A graphic with an element of its own is drawn right over its actor, from
+     * every side, a big npc's as a one-tile one's; without one nothing is. */
+    int const big=World_NpcSpawn(world,910,124,0,8,8,5,idle);
+    World_NpcSetSpotanim(world,big,0,77,0,0,false);
+    WorldPaint_RegisterDynamics(paint);painter_paint_bucket(paint->painter,&b,0,0,0);
+    CHECK(has(&b,910)); CHECK(!has(&b,911));
+    struct WorldEntity_NPC* bn=World_EntityPoolGet(&world->entities.npc,big);
+    bn->spotanims.items[0].element_id=911;
+    int const eyes[4][2]={{1,1},{15,1},{1,15},{15,15}};
+    for(int e=0;e<4;e++){
+        WorldPaint_RegisterDynamics(paint);painter_paint_bucket(paint->painter,&b,eyes[e][0],eyes[e][1],0);
+        CHECK(has(&b,910)); CHECK(has(&b,911)); CHECK(at(&b,911)>at(&b,910));
+    }
     ToriMem_Free(ToriMem_Render(),b.commands);WorldPaint_Free(paint);World_Free(world);
     if(g_failures){ printf("wev_population_test: %d failure(s)\n",g_failures); return 1; }
     puts("flat view population: own/borrowed actors and graphics removed; runtime scenery retained; next-frame restoration PASS");

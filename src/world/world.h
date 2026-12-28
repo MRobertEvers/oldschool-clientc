@@ -1671,6 +1671,13 @@ World_EntitySpotanimInSlot(
     struct WorldEntityFacet_EntitySpotanims const* spotanims,
     int slot);
 
+/** The scene element of the actor a click on graphic `element_id` is a click
+ *  on, or -1: no actor wears it, or it takes no clicks. Walks the actors: for a pick hit, not a frame. */
+int
+World_EntitySpotanimActorElement(
+    struct World* world,
+    int element_id);
+
 /* `slot`: the rev-239 graphic slot, as World_NpcSetSpotanim's; `loop`, as
  * its. */
 void

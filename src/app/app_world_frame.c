@@ -196,6 +196,7 @@ app_world_frame(
     app_wev_route_actors(app);
     app_effects_curves_give(app, world, cycles);
     World_Cycle(world, cycles);
+    app_world_sync_actor_spotanims(app);
     WorldPaint_RegisterDynamics(app->world_builder->paint);
     app_wev_cycle_views(app, cycles);
     App_WorldDrainEntityRemoved(app);

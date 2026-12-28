@@ -52,6 +52,10 @@ World_New(void)
 static void
 world_spotanims_free(struct WorldEntityFacet_EntitySpotanims* spotanims);
 static void
+world_spotanims_emit_removed(
+    struct World* world,
+    struct WorldEntityFacet_EntitySpotanims const* spotanims);
+static void
 world_npc_slot_forget(
     struct World* world,
     int idx,
@@ -1342,6 +1346,7 @@ World_PlayerDespawn(
     struct WorldEntity_Player* player = World_EntityPoolAt(pool, idx);
     world_player_pid_forget(world, idx, player->server_pid);
     world_player_text_drop(world, player);
+    world_spotanims_emit_removed(world, &player->spotanims);
     world_spotanims_free(&player->spotanims);
     World_EmitEntityRemoved(world, player->element_id);
     world_freeze_free(&player->freeze);
@@ -1426,6 +1431,7 @@ World_NpcDespawn(
     World_ChatClear(world, &npc->chat);
     /* Its graphics go with the row: no reader of the removal's snapshot
      * reads them. */
+    world_spotanims_emit_removed(world, &npc->spotanims);
     world_spotanims_free(&npc->spotanims);
     /* The customisations and its labels' reference go with the snapshot when
      * one is queued (World_EventsClear gives them back); otherwise nothing
@@ -4725,6 +4731,55 @@ world_spotanims_free(struct WorldEntityFacet_EntitySpotanims* spotanims)
     spotanims->cap = 0;
 }
 
+/* The actor goes: so do the scene elements its graphics are drawn as. */
+static void
+world_spotanims_emit_removed(
+    struct World* world,
+    struct WorldEntityFacet_EntitySpotanims const* spotanims)
+{
+    for( int i = 0; i < spotanims->count; i++ )
+        World_EmitEntityRemoved(world, spotanims->items[i].element_id);
+}
+
+static bool
+world_spotanims_have_element(
+    struct WorldEntityFacet_EntitySpotanims const* spotanims,
+    int element_id)
+{
+    for( int i = 0; i < spotanims->count; i++ )
+        if( spotanims->items[i].element_id == element_id && spotanims->items[i].element_pickable )
+            return true;
+    return false;
+}
+
+int
+World_EntitySpotanimActorElement(
+    struct World* world,
+    int element_id)
+{
+    struct World_EntityPool* pool;
+
+    assert(world);
+    assert(element_id >= 0);
+    pool = &world->entities.npc;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
+         i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_NPC const* npc = World_EntityPoolGet(pool, i);
+        if( npc && world_spotanims_have_element(&npc->spotanims, element_id) )
+            return npc->element_id;
+    }
+    pool = &world->entities.player;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
+         i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Player const* player = World_EntityPoolGet(pool, i);
+        if( player && world_spotanims_have_element(&player->spotanims, element_id) )
+            return player->element_id;
+    }
+    return -1;
+}
+
 struct WorldEntityFacet_EntitySpotanim const*
 World_EntitySpotanimInSlot(
     struct WorldEntityFacet_EntitySpotanims const* spotanims,
@@ -4768,7 +4823,9 @@ world_spotanim_slot(
         &spotanims->items[at + 1], &spotanims->items[at],
         (size_t)(spotanims->count - at) * sizeof(*spotanims->items));
     spotanims->count++;
-    spotanims->items[at] = (struct WorldEntityFacet_EntitySpotanim){ .slot = slot, .id = -1, .frame = -1 };
+    spotanims->items[at] = (struct WorldEntityFacet_EntitySpotanim){
+        .slot = slot, .id = -1, .frame = -1, .element_id = -1, .element_spotanim_id = -1
+    };
     return &spotanims->items[at];
 }
 

@@ -1709,6 +1709,13 @@ app_entity_spotanims_free(struct App* app);
 void
 app_world_sync_entity_spotanims(struct App* app);
 
+/* The other shape ([features] actor_spotanims): each due, loaded graphic an
+ * actor wears is a scene element of its own, made, moved to its frame and
+ * dropped here. Before the frame's painter registration, which reads which
+ * graphics have one. Drops them all while graphics are merged. */
+void
+app_world_sync_actor_spotanims(struct App* app);
+
 /* Player TINT (rev-239 tinting block): the revert runs first in the world
  * frame, before the body reconcile; the apply runs last, after the attached-
  * graphic combine. See app_entity_sync.c. */

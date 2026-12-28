@@ -45,6 +45,11 @@ struct RenderMode
      *  (ToriRS_RenderCommand_End3D): today the D3D9 z-buffer one. Cleared by
      *  every renderer start (App_SetWorldRenderMode), set after it. */
     bool renderer_world_overlay;
+    /** The active renderer tests depth in the world. Not `world`: the OSRS
+     *  z-buffer kinds are collected for the painter. */
+    bool renderer_tests_depth;
+    /** The active renderer is Soft3D: the server's ZBUF reaches it alone. */
+    bool renderer_is_software;
     /** Soft3D draws the world the rev-241 client's way, through its own depth
      *  buffer in two scene passes. */
     bool software_rszbuffer;
@@ -68,6 +73,17 @@ RenderMode_SetRendererAnimatesTextures(
 
 bool
 RenderMode_RendererAnimatesTextures(struct RenderMode const* rm);
+
+void
+RenderMode_SetRendererDepth(
+    struct RenderMode* rm,
+    bool tests_depth,
+    bool is_software);
+
+/** The world is drawn through a depth buffer: a GPU renderer's own, or for the
+ *  software frame either of its two. */
+bool
+RenderMode_WorldTestsDepth(struct RenderMode const* rm);
 
 void
 RenderMode_SetSoftwareRsZBuffer(

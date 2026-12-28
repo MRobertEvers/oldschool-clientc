@@ -4,6 +4,8 @@
 /*
  * The table of entities wearing attached graphics (the SPOTANIM mask), and
  * for each one which graphics are merged onto its body and at which frames.
+ * Used while graphics are merged ([features] actor_spotanims, revconfig/
+ * README.md); as elements of their own they are kept on the world's records.
  *
  * While a graphic is active the entity's scene element wears the reference
  * getTempModel Model.combine([body, spot...]). An entry holds what that

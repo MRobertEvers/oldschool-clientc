@@ -295,6 +295,19 @@ ToriRS_Features_ByName(char const* name)
     return NULL;
 }
 
+enum ToriRS_ActorSpotanims
+ToriRS_Features_ActorSpotanimsByName(char const* name)
+{
+    assert(name);
+    if( strcmp(name, "merged") == 0 )
+        return TORIRS_ACTOR_SPOTANIMS_MERGED;
+    if( strcmp(name, "separate") == 0 )
+        return TORIRS_ACTOR_SPOTANIMS_SEPARATE;
+    if( strcmp(name, "separate_with_depth") == 0 )
+        return TORIRS_ACTOR_SPOTANIMS_SEPARATE_WITH_DEPTH;
+    return TORIRS_ACTOR_SPOTANIMS_UNSTATED;
+}
+
 /* Same rule as the nearest models below: a mover model cannot be added without
  * a name to state it by, because the manifest key and TORIRS_MOVER_MODEL are
  * how a lane with no era table of its own asks for one. */

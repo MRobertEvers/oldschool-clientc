@@ -99,10 +99,41 @@ test_software_rszbuffer(void)
     TEST_ASSERT(!RenderMode_SoftwareRsZBuffer(&rm), "depth world: never the OSRS z-buffer");
 }
 
+static void
+test_world_tests_depth(void)
+{
+    struct RenderMode rm;
+
+    memset(&rm, 0, sizeof(rm));
+    RenderMode_ForgetServerZbuf(&rm);
+
+    RenderMode_SetRendererDepth(&rm, false, false);
+    TEST_ASSERT(!RenderMode_WorldTestsDepth(&rm), "a GPU painter: none");
+    RenderMode_SetServerZbuf(&rm, 1);
+    TEST_ASSERT(!RenderMode_WorldTestsDepth(&rm), "ZBUF 1 gives a GPU painter none");
+    RenderMode_SetRendererDepth(&rm, true, false);
+    TEST_ASSERT(RenderMode_WorldTestsDepth(&rm), "a GPU depth kind, collected for the painter");
+    RenderMode_SetServerZbuf(&rm, 0);
+    TEST_ASSERT(RenderMode_WorldTestsDepth(&rm), "ZBUF 0 does not take a GPU's away");
+
+    RenderMode_SetRendererDepth(&rm, false, true);
+    RenderMode_ForgetServerZbuf(&rm);
+    TEST_ASSERT(!RenderMode_WorldTestsDepth(&rm), "plain software: none");
+    RenderMode_SetServerZbuf(&rm, 1);
+    TEST_ASSERT(RenderMode_WorldTestsDepth(&rm), "ZBUF 1 gives software the OSRS one");
+    RenderMode_SetServerZbuf(&rm, 0);
+    RenderMode_SetRendererDepth(&rm, true, true);
+    RenderMode_SetSoftwareRsZBuffer(&rm, true);
+    TEST_ASSERT(!RenderMode_WorldTestsDepth(&rm), "ZBUF 0 takes the software OSRS one away");
+    RenderMode_SetWorld(&rm, TORIRS_WORLD_DEPTH);
+    TEST_ASSERT(RenderMode_WorldTestsDepth(&rm), "software z-buffer: its own");
+}
+
 int
 main(void)
 {
     test_setters();
+    test_world_tests_depth();
     test_software_depth();
     test_software_rszbuffer();
     if( g_failures )

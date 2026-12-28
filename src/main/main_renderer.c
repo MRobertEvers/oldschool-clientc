@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "render/renderer_launch.h"
 
 /*
  * The back ends this lane built, each compiled whole or not at all
@@ -359,6 +360,8 @@ renderer_start_kind(struct MainHost* host, enum ToriRS_RendererKind kind)
     /* Every start says it, so leaving the OSRS z-buffer for any other kind
      * turns it off. */
     App_SetSoftwareRsZBuffer(&host->app, kind == TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF);
+    App_SetRendererDepth(
+        &host->app, ToriRS_RendererKindTestsDepth(kind), ToriRS_RendererKindIsSoftware(kind));
     return backend->start(host, kind);
 }
 

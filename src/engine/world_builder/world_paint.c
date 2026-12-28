@@ -348,6 +348,15 @@ world_dyn_register_players(struct WorldPaint* paint, bool only_local, int local_
             WORLDPAINT_MOVER_PADDING,
             player->orientation.yaw,
             player->animation.needs_forward_draw_padding);
+        WorldPaint_RegisterActorSpotanims(
+            paint,
+            &player->spotanims,
+            local_level,
+            (int)player->draw_position.x,
+            (int)player->draw_position.z,
+            WORLDPAINT_MOVER_PADDING,
+            player->orientation.yaw,
+            player->animation.needs_forward_draw_padding);
     }
 }
 
@@ -387,6 +396,15 @@ world_dyn_register_npcs(struct WorldPaint* paint, bool alwaysontop, int local_le
         world_dyn_register_mover(
             paint,
             npc->element_id,
+            local_level,
+            (int)npc->draw_position.x,
+            (int)npc->draw_position.z,
+            WORLDPAINT_MOVER_PADDING + (size - 1) * 64,
+            npc->orientation.yaw,
+            npc->animation.needs_forward_draw_padding);
+        WorldPaint_RegisterActorSpotanims(
+            paint,
+            &npc->spotanims,
             local_level,
             (int)npc->draw_position.x,
             (int)npc->draw_position.z,
@@ -729,6 +747,25 @@ WorldPaint_RegisterDynamics(struct WorldPaint* paint)
         return;
     assert(paint->painter);
     worldpaint_register(paint);
+}
+
+void
+WorldPaint_RegisterActorSpotanims(
+    struct WorldPaint* paint,
+    struct WorldEntityFacet_EntitySpotanims const* spotanims,
+    int level,
+    int x,
+    int z,
+    int padding,
+    int yaw,
+    int forward_padding)
+{
+    assert(paint);
+    assert(spotanims);
+    for( int i = 0; i < spotanims->count; i++ )
+        if( spotanims->items[i].element_id >= 0 )
+            world_dyn_register_mover(
+                paint, spotanims->items[i].element_id, level, x, z, padding, yaw, forward_padding);
 }
 
 void

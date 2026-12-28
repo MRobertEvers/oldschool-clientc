@@ -99,6 +99,41 @@ app_world_sync_placement(
     return 1;
 }
 
+/* The graphics an actor wears stand where it was just put, turned with it, each
+ * raised by its own height (deob client.method10677: the actor's x, z, ground
+ * and orientation; class453.method941 lifts the model by the height, and
+ * method943 answers the actor's own sequence offset). World y is negative-up. */
+static void
+app_world_place_spotanims(
+    struct App* app,
+    struct WorldEntityFacet_EntitySpotanims const* spotanims,
+    int actor_element_id)
+{
+    struct ToriDraw_SceneElement const* actor;
+
+    if( spotanims->count == 0 )
+        return;
+    actor = ToriDraw_SceneElementGet(app->scene, actor_element_id);
+    assert(actor);
+    for( int i = 0; i < spotanims->count; i++ )
+    {
+        int const element_id = spotanims->items[i].element_id;
+
+        if( element_id < 0 )
+            continue;
+        ToriDraw_SceneElementSetPosition(
+            app->scene,
+            element_id,
+            actor->world_position.x,
+            actor->world_position.y - spotanims->items[i].height,
+            actor->world_position.z,
+            actor->world_position.yaw);
+        /* The mouse finds it as it finds the actor (class453: field2167 for a
+         * one-tile actor). */
+        ToriDraw_SceneElementGet(app->scene, element_id)->pick_aabb = actor->pick_aabb;
+    }
+}
+
 /* Movers (players/npcs) and in-flight projectiles push their sim positions
  * into the scene elements the frame emitter draws (v1 synced projectiles;
  * movers were spawn-time only there because nothing pathed them). */
@@ -141,7 +176,10 @@ app_world_sync_positions(struct App* app)
                 player->orientation.yaw,
                 player->grid_position.level,
                 lift) )
+        {
+            app_world_place_spotanims(app, &player->spotanims, player->element_id);
             continue;
+        }
         wy = app_world_height(app, wx, wz, local_level) - lift;
         if( npcpos_debug )
             TORIRS_LOG(
@@ -155,6 +193,7 @@ app_world_sync_positions(struct App* app)
                 wy);
         ToriDraw_SceneElementSetPosition(
             app->scene, player->element_id, wx, wy, wz, player->orientation.yaw);
+        app_world_place_spotanims(app, &player->spotanims, player->element_id);
     }
 
     pool = &world->entities.npc;
@@ -189,7 +228,10 @@ app_world_sync_positions(struct App* app)
          * does not override getPlane, so an npc reads its view's plane). */
         if( app_world_sync_placement(
                 app, &npc->view_placement, npc->element_id, npc->orientation.yaw, -1, lift) )
+        {
+            app_world_place_spotanims(app, &npc->spotanims, npc->element_id);
             continue;
+        }
         wy = app_world_height(app, wx, wz, local_level) - lift;
         if( npcpos_debug )
             TORIRS_LOG(
@@ -211,6 +253,7 @@ app_world_sync_positions(struct App* app)
                     0);
         ToriDraw_SceneElementSetPosition(
             app->scene, npc->element_id, wx, wy, wz, npc->orientation.yaw);
+        app_world_place_spotanims(app, &npc->spotanims, npc->element_id);
     }
 
     pool = &world->entities.projectile;

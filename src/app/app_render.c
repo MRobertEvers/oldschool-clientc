@@ -67,6 +67,16 @@ App_SetRendererAnimatesTextures(
 }
 
 void
+App_SetRendererDepth(
+    struct App* app,
+    bool tests_depth,
+    bool is_software)
+{
+    assert(app);
+    RenderMode_SetRendererDepth(&app->render_mode, tests_depth, is_software);
+}
+
+void
 App_SetSoftwareRsZBuffer(
     struct App* app,
     bool rszbuffer)
