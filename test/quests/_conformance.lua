@@ -6807,14 +6807,14 @@ return {
             if awaited ~= "ok" then
                 return awaited, "var.await_server(twocats_lamp_pick, 3): " .. describe(await_detail)
             end
-            local puzzle_result, puzzle_value, puzzle_source = server("varp_torirs_dwarfrock_puzzle_dx1")
+            local puzzle_result, puzzle_value, puzzle_source = server("varp_torirs_dwarfrock_puzzle_x1")
             if puzzle_result ~= "ok" or type(puzzle_value) ~= "number" then
                 return (puzzle_result == "ok") and "hollow" or puzzle_result,
-                    "var.server(dwarfrock_puzzle_dx1) -> " .. describe(puzzle_result) .. "/"
+                    "var.server(dwarfrock_puzzle_x1) -> " .. describe(puzzle_result) .. "/"
                     .. describe(puzzle_value)
             end
             return "ok", "twocats_lamp_pick=3 (" .. describe(source) .. "); " .. describe(await_detail)
-                .. "; dwarfrock_puzzle_dx1=" .. describe(puzzle_value) .. " (" .. describe(puzzle_source) .. ")"
+                .. "; dwarfrock_puzzle_x1=" .. describe(puzzle_value) .. " (" .. describe(puzzle_source) .. ")"
         end)
 
         -- SEAM varbit_server_reads_untransmitted_base (state.lua
