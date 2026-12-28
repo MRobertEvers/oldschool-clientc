@@ -478,7 +478,7 @@ test_walking_back(void)
             c->commands[WORLD_STREAM_MAKE]);
     }
     /* Changed since: not that one. */
-    fake_changed(c, 60, 55, false);
+    fake_changed(c, 60, 55);
     want_and_settle(rig, window_at(45, 50, 13), 0);
     c->gpu.found = 0;
     want_and_settle(rig, window_at(54, 50, 13), 0);
@@ -494,20 +494,24 @@ test_a_changed_zone(void)
     struct FakeClient* c = &rig->client;
 
     want_and_settle(rig, window_at(50, 50, 13), 0);
-    fake_changed(c, 55, 55, false);
+    fake_changed(c, 55, 55);
     CHECK(WorldStream_Idle(c->ws), "a change makes nothing again by itself");
     want_and_settle(rig, window_at(50, 50, 13), 0);
     CHECK(c->commands[WORLD_STREAM_MAKE] == 1, "but it is not carried");
+    /* One that changes when the next window's region has begun to be read: that took it
+     * over, and the one after it does not. */
     memset(c->commands, 0, sizeof(c->commands));
-    fake_changed(c, 56, 56, true);
+    fake_want(c, window_at(50, 50, 13), 0);
+    while( c->commands[WORLD_STREAM_LAND_REGION] == 0 )
     {
-        WorldStreamId const before = WorldStream_Shown(c->ws, 56, 56);
-        (void)rig_frame(rig, 1000, INT32_MAX, 0);
-        CHECK(WorldStream_Shown(c->ws, 56, 56) == before, "it is shown until the new one is up");
-        (void)rig_settle(rig);
-        CHECK(WorldStream_Shown(c->ws, 56, 56) != before, "then that is");
+        rig_makers(rig);
+        (void)rig_frame(rig, 1000, 1, 0);
     }
-    CHECK(c->commands[WORLD_STREAM_MAKE] == 1, "one made again");
+    fake_changed(c, 56, 56);
+    (void)rig_settle(rig);
+    CHECK(c->commands[WORLD_STREAM_MAKE] == 0, "it is carried all the same");
+    want_and_settle(rig, window_at(50, 50, 13), 0);
+    CHECK(c->commands[WORLD_STREAM_MAKE] == 1, "and not once more");
     fake_check_whole(c);
     rig_leave(rig);
     rig_close(rig);
@@ -805,7 +809,7 @@ random_event(
     else if( roll < 9 )
         WorldStream_Facing(c->ws, (int)rnd(rig, 3) - 1, (int)rnd(rig, 3) - 1);
     else if( roll < 14 )
-        fake_changed(c, last.base_x + (int)rnd(rig, 8), last.base_z + (int)rnd(rig, 8), rnd(rig, 2));
+        fake_changed(c, last.base_x + (int)rnd(rig, 8), last.base_z + (int)rnd(rig, 8));
     else if( roll < 15 && c->limits.sends )
         fake_lost(c);
     else if( roll < 16 )

@@ -46,9 +46,12 @@ struct FakeZone
     int sides;
     uint32_t begun;
     WorldStreamId region;
+    int place; /* in its window */
     bool making;
     bool made;
     bool changed;
+    bool late; /* and then what was carried was settled already */
+    uint32_t scene; /* the scene's zone it is read onto */
     bool shown;
     uint32_t shown_until;
     uint32_t units;
@@ -78,8 +81,9 @@ struct FakeRegion
     uint32_t landed;
     uint32_t freed;
     double ready_us;
-    /* By place: the last change the server asked to be made again. */
-    uint32_t changed[FAKE_PLACES];
+    /* By place: the scene's zone there, from when its reading begins: one of its own, or
+     * the one that is carried, taken over from the window in use. */
+    uint32_t scene[FAKE_PLACES];
 };
 
 struct FakeClient
@@ -117,6 +121,9 @@ struct FakeClient
     uint64_t hash;
     int checks;
     int failures;
+    /* The scene's zones, by number: there is a version on its elements. */
+    uint32_t scenes;
+    bool scene_landed[1u << 20];
 };
 
 static uint32_t
@@ -332,6 +339,36 @@ fake_show(
     }
 }
 
+/* The scene's zone a region has at place `i`: the one it takes over, or one of its own. */
+static uint32_t
+fake_scene_of(
+    struct FakeClient* c,
+    struct FakeRegion const* region,
+    int i)
+{
+    int32_t const x = region->window.base_x + i % region->window.side;
+    int32_t const z = region->window.base_z + i / region->window.side;
+    struct FakeRegion const* const used = c->now >= 0 ? &c->region[c->now] : NULL;
+
+    if( used && WorldStream_Carried(c->ws, x, z) )
+        return used->scene[fake_place(&used->window, x, z)];
+    assert(c->scenes + 1u < sizeof(c->scene_landed));
+    return ++c->scenes;
+}
+
+/* Its reading begins: from here on its places name zones of the scene. */
+static void
+fake_region_read(
+    struct FakeClient* c,
+    struct FakeRegion* region)
+{
+    for( int i = 0; i < region->window.side * region->window.side; i++ )
+        region->scene[i] = fake_scene_of(c, region, i);
+    for( int i = 0; i < FAKE_ZONES; i++ )
+        if( c->zone[i].id && c->zone[i].region == region->id )
+            c->zone[i].scene = region->scene[c->zone[i].place];
+}
+
 static void
 fake_commit(
     struct FakeClient* c,
@@ -345,6 +382,8 @@ fake_commit(
     FAKE_CHECK(c, next->landed == next->units, "and landed");
     FAKE_CHECK(c, cmd->id == c->want_id, "it is the one wanted");
     FAKE_CHECK(c, cmd->amount == 1, "one unit whatever the window");
+    if( next->units == 0 )
+        fake_region_read(c, next);
     memset(shown, 0, sizeof(shown));
     {
         uint64_t const drawn = fake_drawn(c);
@@ -391,7 +430,14 @@ fake_commit(
         int32_t const z = next->window.base_z + i / side;
         WorldStreamId const coming = WorldStream_Coming(c->ws, x, z);
         WorldStreamId const id = coming ? coming : WorldStream_Shown(c->ws, x, z);
-        FAKE_CHECK(c, fake_zone(c, id)->id != id || !fake_zone(c, id)->changed, "a changed zone");
+        FAKE_CHECK(c, fake_zone(c, id)->id != id || !fake_zone(c, id)->changed || fake_zone(c, id)->late,
+            "a changed zone");
+        if( id && fake_zone(c, id)->id == id )
+        {
+            FAKE_CHECK(c, !fake_zone(c, id)->landed || fake_zone(c, id)->scene == next->scene[i],
+                "place %d has a zone that its region did not take over", i);
+            fake_zone(c, id)->late = false;
+        }
     }
 }
 
@@ -513,6 +559,17 @@ fake_send(
     c->baking = 0;
 }
 
+/* All of `zone` is on the elements of its scene's zone: no other version ever was. */
+static void
+fake_landed(
+    struct FakeClient* c,
+    struct FakeZone* zone)
+{
+    FAKE_CHECK(c, zone->scene != 0u, "its region is read");
+    FAKE_CHECK(c, !c->scene_landed[zone->scene], "two versions on the same elements");
+    c->scene_landed[zone->scene] = true;
+}
+
 static void
 fake_make(
     struct FakeClient* c,
@@ -531,6 +588,9 @@ fake_make(
     zone->map = fake_map_at(region->map, zone->x, zone->z);
     zone->sides = fake_sides(&region->window, zone->x, zone->z);
     zone->region = cmd->region;
+    zone->place = fake_place(&region->window, cmd->zone_x, cmd->zone_z);
+    /* 0, while its region is not read. */
+    zone->scene = region->scene[zone->place];
     zone->begun = ++c->seq;
     zone->making = true;
     c->makers++;
@@ -587,6 +647,8 @@ fake_perform(
         region = fake_region(c, cmd->id);
         FAKE_CHECK(c, region->id == cmd->id && region->made, "it is made");
         FAKE_CHECK(c, cmd->from == region->landed, "from where it was left");
+        if( cmd->from == 0 )
+            fake_region_read(c, region);
         region->landed += cmd->amount;
         FAKE_CHECK(c, cmd->last == (region->landed == region->units), "the last says so");
         break;
@@ -630,6 +692,8 @@ fake_perform(
             "into the world in use");
         zone->landed += cmd->amount;
         FAKE_CHECK(c, cmd->last == (zone->landed == zone->units), "the last says so");
+        if( cmd->last )
+            fake_landed(c, zone);
         break;
     case WORLD_STREAM_BAKE:
     case WORLD_STREAM_BUFFER:
@@ -838,22 +902,26 @@ static void
 fake_changed(
     struct FakeClient* c,
     int32_t x,
-    int32_t z,
-    bool again)
+    int32_t z)
 {
+    bool settled = false;
+
+    for( int i = 0; i < FAKE_REGIONS; i++ )
+        settled |= c->region[i].id && c->region[i].id == c->want_id && c->region[i].made && !c->region[i].used &&
+                   c->region[i].landed > 0;
     if( c->now >= 0 && fake_place(&c->region[c->now].window, x, z) >= 0 )
     {
         WorldStreamId const coming = WorldStream_Coming(c->ws, x, z);
         WorldStreamId const id = coming ? coming : WorldStream_Shown(c->ws, x, z);
-        c->seq++;
-        if( again )
-            c->region[c->now].changed[fake_place(&c->region[c->now].window, x, z)] = c->seq;
         if( id && fake_zone(c, id)->id == id )
+        {
             fake_zone(c, id)->changed = true;
+            fake_zone(c, id)->late |= settled;
+        }
         if( id && gpu_find(&c->gpu, id) )
             gpu_find(&c->gpu, id)->changed = true;
     }
-    WorldStream_ZoneChanged(c->ws, x, z, again);
+    WorldStream_ZoneChanged(c->ws, x, z);
 }
 
 /* ---- what must hold --------------------------------------------------------- */
@@ -905,7 +973,6 @@ fake_check_whole(struct FakeClient* c)
         FAKE_CHECK(c, zone->x == x && zone->z == z, "the zone that belongs there");
         FAKE_CHECK(c, zone->map == fake_map_at(region->map, x, z), "of this map");
         FAKE_CHECK(c, !(zone->sides & ~fake_sides(w, x, z)), "that meets its neighbours");
-        FAKE_CHECK(c, zone->begun > region->changed[i], "made after it was changed");
     }
 }
 

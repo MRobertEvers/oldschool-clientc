@@ -59,7 +59,6 @@ struct Zone
     uint8_t refs;
     uint8_t tries;
     bool changed;
-    bool again;
     /* Being made and to be let go; it is wanted again after, if a grid still
      * names it. */
     bool cancel;
@@ -124,7 +123,6 @@ struct WorldStream
     int zones_free;
     int in_state[ZONE_STATES];
     int cancels;
-    int agains;
     struct Region region[REGION_SLOTS];
     struct Grid now;
     struct Grid next;
@@ -402,16 +400,6 @@ zone_enter(
     ws->in_state[state]++;
 }
 
-static void
-zone_again(
-    struct WorldStream* ws,
-    int slot,
-    bool again)
-{
-    ws->agains += (int)again - (int)ws->zone[slot].again;
-    ws->zone[slot].again = again;
-}
-
 static int
 zone_new(
     struct WorldStream* ws,
@@ -453,7 +441,6 @@ zone_free(
 {
     struct Zone* zone = &ws->zone[slot];
     assert(zone->refs == 0);
-    assert(!zone->again);
     if( zone->state == ZONE_GOING )
         ws->going -= zone->bytes;
     zone->parts = NULL;
@@ -513,7 +500,6 @@ zone_unref(
     zone->refs--;
     if( zone->refs > 0 )
         return;
-    zone_again(ws, slot, false);
     /* Made and never shown. */
     if( zone->state >= ZONE_LANDING && zone->state <= ZONE_UP && zone->free_from == 0 )
         held_less(ws, zone);
@@ -603,15 +589,7 @@ next_drop(struct WorldStream* ws)
     if( next->region < 0 )
         return;
     for( int i = 0; next->filled && i < places(next); i++ )
-    {
-        int const slot = next->coming[i];
-        zone_unref(ws, slot);
-        /* Carried, and made for the window that is not to be: it lacks what the
-         * one it is in has. */
-        if( ws->zone[slot].refs > 0 && ws->zone[slot].state != ZONE_WANTED &&
-            lacks(&ws->zone[slot], &ws->now.window) )
-            zone_again(ws, slot, true);
-    }
+        zone_unref(ws, next->coming[i]);
     next->filled = false;
     if( ws->region[next->region].state == REGION_WANTED )
         ws->region[next->region].state = REGION_FREE;
@@ -934,12 +912,20 @@ WorldStream_Facing(
     ws->next.order_stale = true;
 }
 
+/* The region of the wanted window is being read: what it takes over of the one in use
+ * is settled. */
+static bool
+carried_settled(struct WorldStream const* ws)
+{
+    return ws->next.region >= 0 && ws->region[ws->next.region].state == REGION_LANDING &&
+           ws->region[ws->next.region].done > 0;
+}
+
 void
 WorldStream_ZoneChanged(
     struct WorldStream* ws,
     int32_t zone_x,
-    int32_t zone_z,
-    bool again)
+    int32_t zone_z)
 {
     struct Grid* next;
     int place;
@@ -950,8 +936,8 @@ WorldStream_ZoneChanged(
         return;
     slot = ws->now.coming[place] >= 0 ? ws->now.coming[place] : ws->now.shown[place];
     ws->zone[slot].changed = true;
-    if( again && ws->zone[slot].state != ZONE_WANTED )
-        zone_again(ws, slot, true);
+    if( carried_settled(ws) )
+        return;
     /* Carried already: the next window makes its own. */
     next = &ws->next;
     place = next->region >= 0 && next->filled ? place_at(next, zone_x, zone_z) : -1;
@@ -1362,6 +1348,11 @@ give_make(
         if( slot < 0 || ws->zone[slot].state != ZONE_WANTED )
             continue;
         zone = &ws->zone[slot];
+        /* Both windows have it: made after the commit. Of the next one's region it
+         * could land before that is read, and stay when that is given up; and of the
+         * other's its maker would go back to that window for it. */
+        if( for_next && zone->refs > 1 )
+            continue;
         /* The window that is wanted will not have it, or not as it is made
          * for this one. */
         if( !for_next && ws->next.region >= 0 &&
@@ -1580,28 +1571,6 @@ give_show(
     return true;
 }
 
-/* A place to be made again for the window it is in: it shows what it has until
- * then. */
-static void
-make_again(struct WorldStream* ws)
-{
-    for( int i = 0; ws->agains > 0 && ws->now.region >= 0 && i < places(&ws->now); i++ )
-    {
-        int const coming = ws->now.coming[i];
-        int const slot = coming >= 0 ? coming : ws->now.shown[i];
-
-        /* Not into the slots the next window may need. */
-        if( !ws->zone[slot].again || ws->zones_free <= ws->zones / ZONES_A_PLACE )
-            continue;
-        zone_again(ws, slot, false);
-        now_coming(ws, i, zone_new(ws, &ws->now.window, i));
-        ws->zone[ws->now.coming[i]].refs++;
-        ws->stats.shown -= coming < 0;
-        if( coming >= 0 )
-            zone_unref(ws, coming);
-    }
-}
-
 static bool
 give_free(
     struct WorldStream* ws,
@@ -1666,8 +1635,6 @@ WorldStream_Next(
     assert(ws);
     assert(ledger);
     assert(out);
-    if( ws->agains > 0 )
-        make_again(ws);
     /* What the picture waits for; what a maker is still busy with for nothing;
      * the world the game stands in; its zones: makers kept busy, then what they
      * made; and last what is left behind (which makers may be waiting for:
@@ -1760,14 +1727,14 @@ bool
 WorldStream_Whole(struct WorldStream const* ws)
 {
     assert(ws);
-    return ws->now.region >= 0 && ws->next.region < 0 && ws->coming == 0 && ws->agains == 0;
+    return ws->now.region >= 0 && ws->next.region < 0 && ws->coming == 0;
 }
 
 bool
 WorldStream_Idle(struct WorldStream const* ws)
 {
     assert(ws);
-    return ws->next.region < 0 && ws->coming == 0 && ws->agains == 0 && ws->cancels == 0 &&
+    return ws->next.region < 0 && ws->coming == 0 && ws->cancels == 0 &&
            ws->packets == 0 && ws->in_state[ZONE_GOING] == 0 &&
            regions_free(ws) == REGION_SLOTS - (ws->now.region >= 0);
 }

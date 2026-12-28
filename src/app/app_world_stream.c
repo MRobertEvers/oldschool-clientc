@@ -177,6 +177,8 @@ stream_scene_zone(
     struct AppWorldStream* s,
     struct AppWorldZone* zone)
 {
+    /* One that is on its elements has it, and its region may be gone. */
+    assert(!zone->landed || zone->zone != TORIDRAW_ZONE_ID_NONE);
     if( zone->zone == TORIDRAW_ZONE_ID_NONE )
         zone->zone = app_world_region_zone(app_world_region_named(s, zone->region), zone->place);
     return zone->zone;
@@ -473,7 +475,7 @@ stream_land(
     /* A list of squares is wanted again by an edit alone, which says itself what is
      * other. */
     if( reader->head.lacks && region->ask.kind != WORLD_BUILD_CHUNKLIST )
-        WorldStream_ZoneChanged(s->module, command->zone_x, command->zone_z, false);
+        WorldStream_ZoneChanged(s->module, command->zone_x, command->zone_z);
     stream_making_end(zone);
     /* The models it was made from. */
     if( app_world_alone(s->app) )
@@ -855,8 +857,7 @@ stream_changes(struct AppWorldStream* s)
             WorldStream_ZoneChanged(
                 s->module,
                 region->at.base_x + i % region->at.side,
-                region->at.base_z + i / region->at.side,
-                false);
+                region->at.base_z + i / region->at.side);
     s->changes = s->app->scene->zones_changed;
     s->changes_told = true;
 }

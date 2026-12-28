@@ -48,7 +48,15 @@
  *
  * CARRIED. A zone both windows have goes on as it is, whatever state it is in,
  * without one command, if its map is the same (the caller's word, `same`) and
- * it was not built at a window's edge it is no longer at.
+ * it was not built at a window's edge it is no longer at. One that is not begun yet
+ * waits for the COMMIT.
+ *
+ * WHO SAYS WHAT IS CARRIED, AND UNTIL WHEN. The caller, with `same`; then this module, by
+ * what the zones are when the region is made; and until the first LAND_REGION whoever
+ * calls ZoneChanged. From there on it is SETTLED: the caller's region takes the zones over
+ * as it is read. A place of a region is one zone of the caller's scene, and one version
+ * comes onto it, so no other may be made there. What changes after that is carried all the
+ * same and not once more: the window after the next one has its own.
  *
  * SEAMS. A zone at a window's edge is built without the neighbours beyond, so
  * its ground, blend and light stop short there. Once it is inside, its old
@@ -382,13 +390,12 @@ WorldStream_Facing(
     int32_t dz);
 
 /* The server changed something in it: this version is not carried into another
- * window. `again`: and it is made again for this one. */
+ * window; one that is settled already (CARRIED) goes into that and into none after it. */
 void
 WorldStream_ZoneChanged(
     struct WorldStream* ws,
     int32_t zone_x,
-    int32_t zone_z,
-    bool again);
+    int32_t zone_z);
 
 /* Every buffer is gone: the parts of every landed zone are to be said again, and
  * sent, nearest first; it shows nothing until it is up. */
