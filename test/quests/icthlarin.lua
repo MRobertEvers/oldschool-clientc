@@ -96,7 +96,7 @@ return {
         -- The tile game: 5x5, a press flips the tile's 3x3 block; solved = all 0.
         local function solve_tiles(name)
             local n, st = 25, {}
-            for i = 1, n do st[i] = select(2, t.var.server("varb" .. (419 + i) .. "_ics_tile" .. i)) end
+            for i = 1, n do st[i] = select(2, t.var.server("varbit_ics_tile" .. i)) end
             local A = {}
             for i = 0, n - 1 do
                 A[i + 1] = {}

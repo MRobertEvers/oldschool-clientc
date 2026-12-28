@@ -12,7 +12,7 @@ return {
         local function sv(name) return select(2, t.var.server(name)) end
         local function cur() return sv("varbit_vc_note_current") end
         local function page() return sv("varbit_vc_note_number") end
-        local function note(n) return sv("varb" .. (1394 + n) .. "_vc_note" .. n) end
+        local function note(n) return sv("varbit_vc_note" .. n) end
         -- Every button is an IF1 component: the press is the op-less IF_BUTTON ([1878]), op 0 here.
         local function press(com)
             local _, w = t.ui.widget("ratcatcher_flute:" .. com)

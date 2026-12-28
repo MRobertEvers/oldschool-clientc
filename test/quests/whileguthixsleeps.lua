@@ -330,7 +330,7 @@ return {
                                 [5] = { 4169, 4961 }, [6] = { 4175, 4964 }, [7] = { 4187, 4962 } }
                 local function lit()
                     for k = 1, 7 do
-                        local _, v = t.var.varbit("varb" .. (10762 + k) .. "_wgs_wire_floor_section_" .. k)
+                        local _, v = t.var.varbit("varbit_wgs_wire_floor_section_" .. k)
                         if v == 1 then return k end
                     end
                     return nil

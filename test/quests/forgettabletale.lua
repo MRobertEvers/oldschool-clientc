@@ -96,7 +96,7 @@ end
 
 -- One opening of the machinery: every junction set as the route wants (forget_route_expected,
 -- 1 green / 2 yellow), Ok pressed, the route checked.
-local function junction(t, i) return sv(t, "varb" .. (842 + i) .. "_forget_if" .. (i + 1)) end
+local function junction(t, i) return sv(t, "varbit_forget_if" .. (i + 1)) end
 local function set_route(t, start_row, iface, steps, ok_row, route)
     t.exec(start_row, t.player.click_loc, "keldagrim_track_junction_control_box", 1)
     t.exec(start_row .. "-open", t.ui.await_open, iface, 30)

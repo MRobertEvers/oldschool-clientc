@@ -249,7 +249,7 @@ return {
         }
         local pressed = 0
         for i = 0, 35 do
-            local name = "varb" .. (7811 + i) .. "_lovaquest_power_grid_" .. string.char(97 + i // 6) .. tostring(i % 6 + 1)
+            local name = "varbit_lovaquest_power_grid_" .. string.char(97 + i // 6) .. tostring(i % 6 + 1)
             local _, have = t.var.server(name)
             have = tonumber(have) or 0
             local turns

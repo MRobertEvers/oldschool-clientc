@@ -525,7 +525,7 @@ return {
             -- The line comes with the use itself (4623 [1306]: the click's answer, no delay), so it is read from
             -- the chat ring afterwards, and the torch's own varbit says it burns.
             local n = ({ lightTorch1 = 360, lightTorch2 = 361, lightTorch4 = 362, lightTorch3 = 363 })[torch[1]]
-            local lit_var = "varb" .. n .. "_fd_torch_count" .. (n - 359)
+            local lit_var = "varbit_fd_torch_count" .. (n - 359)
             t.player.use_on("tinderbox", t.player.by_symbol("loc", torch[2]), { at = { torch[3], torch[4] } })
             t.ticks(3)
             local mr = t.msg.expect("You light the torch.")

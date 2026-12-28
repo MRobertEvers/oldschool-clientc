@@ -296,7 +296,7 @@ return {
             local wall = t.player.by_symbol("loc", "swan_wall_" .. i)
             t.check("wall" .. i .. ".found", wall ~= nil, "swan_wall_" .. i .. " (2311," .. (3681 + (({[1]=1,[2]=0,[3]=2,[4]=4,[5]=3})[i])) .. ") resolved: " .. tostring(wall and wall.id))
             t.exec("repairWall-" .. i, t.player.use_on, "iron_sheet", wall)
-            t.check("repairWall-" .. i .. "-var", t.var.await_server("varb" .. (2099 + i) .. "_swansong_wall_" .. i, 1, 30))
+            t.check("repairWall-" .. i .. "-var", t.var.await_server("varbit_swansong_wall_" .. i, 1, 30))
         end
         t.player.drop("hammer")
         t.ticks(2)

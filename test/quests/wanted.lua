@@ -466,8 +466,8 @@ return {
             local drawn = nil
             for id = 5, 19 do
                 if drawn == nil then
-                    local _, assigned = t.var.server("varb" .. (1063 + 2 * id) .. "_wanted_mission" .. id)
-                    local _, doneflag = t.var.server("varb" .. (1064 + 2 * id) .. "_wanted_mission" .. id .. "complete")
+                    local _, assigned = t.var.server("varbit_wanted_mission" .. id)
+                    local _, doneflag = t.var.server("varbit_wanted_mission" .. id .. "complete")
                     if assigned == 1 and doneflag ~= 1 then
                         drawn = id
                     end

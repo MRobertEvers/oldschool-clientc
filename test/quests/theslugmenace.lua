@@ -422,10 +422,10 @@ return {
                 local base = ({ [1] = 876, [2] = 880, [3] = 884 })[piece]
                 local names = ({ [1] = "frag1", [2] = "frag2", [3] = "frag3" })[piece]
                 return {
-                    x = read("varp" .. base .. "_slug2_" .. names .. "_xpos"),
-                    y = read("varp" .. (base + 1) .. "_slug2_" .. names .. "_ypos"),
-                    flip = read("varp" .. (base + 2) .. "_slug2_" .. names .. "_zpos"),
-                    rot = read("varp" .. (base + 3) .. "_slug2_" .. names .. "_rot"),
+                    x = read("varp_slug2_" .. names .. "_xpos"),
+                    y = read("varp_slug2_" .. names .. "_ypos"),
+                    flip = read("varp_slug2_" .. names .. "_zpos"),
+                    rot = read("varp_slug2_" .. names .. "_rot"),
                 }
             end
             local presses = 0
