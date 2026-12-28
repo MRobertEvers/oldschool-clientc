@@ -1031,15 +1031,10 @@ WorldStream_Renderer(
         zone_moves_on(ws, s);
 }
 
-void
-WorldStream_Leave(struct WorldStream* ws)
+/* The window in use is no more: nothing is shown. */
+static void
+now_leave(struct WorldStream* ws)
 {
-    assert(ws);
-    next_drop(ws);
-    ws->packets = 0;
-    ws->failed = false;
-    if( ws->now.region < 0 )
-        return;
     for( int i = 0; i < places(&ws->now); i++ )
     {
         int const shown = ws->now.shown[i];
@@ -1053,6 +1048,17 @@ WorldStream_Leave(struct WorldStream* ws)
     }
     region_goes(ws, ws->now.region);
     ws->now.region = -1;
+}
+
+void
+WorldStream_Leave(struct WorldStream* ws)
+{
+    assert(ws);
+    next_drop(ws);
+    ws->packets = 0;
+    ws->failed = false;
+    if( ws->now.region >= 0 )
+        now_leave(ws);
 }
 
 /* ---- commands -------------------------------------------------------------- */
@@ -1225,6 +1231,13 @@ commit(struct WorldStream* ws)
     ws->show_check = true;
 }
 
+/* Of the windows before the one wanted. */
+static bool
+nothing_left(struct WorldStream const* ws)
+{
+    return ws->in_state[ZONE_GOING] == 0 && ws->cancels == 0 && regions_free(ws) == REGION_SLOTS - 1;
+}
+
 static bool
 give_region(
     struct WorldStream* ws,
@@ -1246,8 +1259,19 @@ give_region(
         return n > 0;
     }
     region = &ws->region[r];
+    if( region->state == REGION_WANTED && ws->limits.alone && ws->now.region >= 0 )
+    {
+        if( !ask(ws, ledger, out, WORLD_STREAM_LEAVE, LEDGER_COMMIT, 1, 1, 0) )
+            return false;
+        out->id = region_id(ws, ws->now.region);
+        out->window = ws->now.window;
+        now_leave(ws);
+        return true;
+    }
     if( region->state == REGION_WANTED )
     {
+        if( ws->limits.alone && !nothing_left(ws) )
+            return false;
         /* Not before there is a slot for each zone it may need, and a region
          * for the window that may be wanted meanwhile. */
         if( ws->zones_free < places(&ws->next) || regions_free(ws) < 2 ||
@@ -1780,6 +1804,7 @@ WorldStream_CommandName(enum WorldStreamCommandType type)
         [WORLD_STREAM_CANCEL_REGION] = "cancel_region",
         [WORLD_STREAM_LAND_REGION] = "land_region",
         [WORLD_STREAM_COMMIT] = "commit",
+        [WORLD_STREAM_LEAVE] = "leave",
         [WORLD_STREAM_PACKETS] = "packets",
         [WORLD_STREAM_FREE_REGION] = "free_region",
         [WORLD_STREAM_MAKE] = "make",

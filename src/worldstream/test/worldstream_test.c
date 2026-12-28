@@ -744,6 +744,39 @@ test_a_window_given_up_leaves_no_edges(void)
     rig_close(rig);
 }
 
+/* No room for a region beside the one in use: the window goes before the next is
+ * made, zone by zone, and all that it had is let go by then (fake_check_alone). */
+static void
+test_alone(void)
+{
+    struct WorldStreamLimits limits = limits_of(9);
+    struct Rig* rig;
+    struct FakeClient* c;
+
+    limits.alone = true;
+    limits.ahead_bytes = 0;
+    rig = rig_open(limits, false);
+    c = &rig->client;
+    fake_want(c, window_at(50, 50, 9), 0);
+    WorldStream_PlayerAt(c->ws, 54, 54);
+    (void)rig_settle(rig);
+    fake_check_whole(c);
+    CHECK(c->commands[WORLD_STREAM_LEAVE] == 0, "there was nothing to leave");
+    c->held = 40;
+    WorldStream_Held(c->ws, c->held);
+    fake_want(c, window_at(51, 50, 9), 0);
+    (void)rig_frame(rig, 1000, INT32_MAX, 0);
+    CHECK(c->commands[WORLD_STREAM_LEAVE] == 1, "left at once");
+    CHECK(c->now < 0 && WorldStream_Region(c->ws) == WORLD_STREAM_NONE, "there is no world");
+    CHECK(c->commands[WORLD_STREAM_MAKE_REGION] == 1, "nor another begun yet");
+    (void)rig_settle(rig);
+    fake_check_whole(c);
+    CHECK(c->held == 0, "the packets ran");
+    CHECK(WorldStream_Stats(c->ws).carried == 0, "nothing is carried");
+    rig_leave(rig);
+    rig_close(rig);
+}
+
 /* ---- 7, 8: any order of events --------------------------------------------------------- */
 
 static int g_wholes;
@@ -821,6 +854,7 @@ test_any_order_of_events(uint64_t seed)
     limits.bakes = limits.sends && seed % 2 == 0;
     limits.ahead_bytes = seed % 3 == 0 ? 0 : 1u << (18 + seed % 7);
     limits.free_after_frames = (uint32_t)(seed % 4);
+    limits.alone = seed % 6 == 0;
     rig = rig_open(limits, seed % 7 == 0);
     memset(tries, 0, sizeof(tries));
     rig->rng = seed * 0x9e3779b97f4a7c15ull + 1;
@@ -864,6 +898,7 @@ main(
     test_failures();
     test_a_window_takes_over();
     test_a_window_given_up_leaves_no_edges();
+    test_alone();
     for( int s = 1; s <= seeds && failures < 10; s++ )
         test_any_order_of_events((uint64_t)s);
     printf("worldstream_test: %d checks, %d failures, %d seeds, %d of them ended whole\n", checks,

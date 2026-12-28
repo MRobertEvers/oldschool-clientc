@@ -70,6 +70,8 @@
  * wait for a seam may go over it, once nothing is left to free. GPU memory is the renderer's. It is
  * told which window is live and keeps what it holds until it needs the room: FREE says nothing of a
  * buffer.
+ * A caller with no room for a region beside the one in use says so (WorldStreamLimits::alone):
+ * then the window in use goes first, whole, and the next is made when nothing of it is left.
  *
  * Uses src/ledger and the C library. No clock, no allocation, no statics: the
  * state is one block of the caller's (WorldStream_Bytes). One thread.
@@ -131,6 +133,11 @@ enum WorldStreamCommandType
     /* The next world is the world. Pointers are swapped: nothing in it follows
      * the size of the window, or how much was held for it. */
     WORLD_STREAM_COMMIT,
+    /* Only with WorldStreamLimits::alone, before MAKE_REGION: the window in use (`id`,
+     * `window`) is not the world any more, and there is none until the COMMIT.
+     * Nothing of it is shown or read from here on; its zones and its region go by
+     * FREE and FREE_REGION. */
+    WORLD_STREAM_LEAVE,
     /* The first `amount` of the held packets run. None are asked for while
      * another window is wanted: they are for that one. */
     WORLD_STREAM_PACKETS,
@@ -229,6 +236,8 @@ struct WorldStreamLimits
     /* Frames after the last picture that showed a zone before the game's part of
      * it is freed: 0, unless a picture reads it after it is out. */
     uint32_t free_after_frames;
+    /* There is no room for a region beside the one in use (MEMORY). */
+    bool alone;
     /* The renderer has its own copy of the zones (a GPU). Without it a landed
      * zone is up. This and `bakes`: of the first renderer (WorldStream_Renderer). */
     bool sends;

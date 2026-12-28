@@ -395,6 +395,42 @@ fake_commit(
     }
 }
 
+/* There is no world until the next commit. */
+static void
+fake_leave_now(
+    struct FakeClient* c,
+    struct WorldStreamCommand const* cmd)
+{
+    uint64_t const drawn = fake_drawn(c);
+
+    FAKE_CHECK(c, c->limits.alone, "only of one that has no room");
+    FAKE_CHECK(c, c->now >= 0 && c->region[c->now].id == cmd->id, "it is the one in use");
+    if( drawn > c->picture_before )
+        c->picture_before = drawn;
+    for( int i = 0; i < FAKE_PLACES; i++ )
+    {
+        struct FakeZone* const zone = c->shown[i] ? fake_zone(c, c->shown[i]) : NULL;
+
+        c->shown[i] = 0;
+        if( !zone )
+            continue;
+        zone->shown = false;
+        zone->shown_until = c->frame;
+        fake_drawn_by_gpu(c, zone->id, false);
+    }
+    c->region[c->now].used = false;
+    c->now = -1;
+}
+
+/* Beside nothing of another window, if there is no room. */
+static void
+fake_check_alone(struct FakeClient* c)
+{
+    FAKE_CHECK(c, c->now < 0 && c->zones == 0, "%d zones of the last window", c->zones);
+    for( int i = 0; i < FAKE_REGIONS; i++ )
+        FAKE_CHECK(c, !c->region[i].id, "another region is there");
+}
+
 static void
 fake_free(
     struct FakeClient* c,
@@ -534,6 +570,8 @@ fake_perform(
         region = fake_region(c, cmd->id);
         FAKE_CHECK(c, !region->id, "the slot is free");
         FAKE_CHECK(c, cmd->id == c->want_id, "the one wanted");
+        if( c->limits.alone )
+            fake_check_alone(c);
         memset(region, 0, sizeof(*region));
         region->id = cmd->id;
         region->window = cmd->window;
@@ -564,6 +602,9 @@ fake_perform(
         break;
     case WORLD_STREAM_COMMIT:
         fake_commit(c, cmd);
+        break;
+    case WORLD_STREAM_LEAVE:
+        fake_leave_now(c, cmd);
         break;
     case WORLD_STREAM_PACKETS:
         FAKE_CHECK(c, cmd->amount <= c->held && c->now >= 0, "they are held");
