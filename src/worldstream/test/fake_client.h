@@ -436,8 +436,6 @@ fake_commit(
     FAKE_CHECK(c, next->landed == next->units, "and landed");
     FAKE_CHECK(c, cmd->id == c->want_id, "it is the one wanted");
     FAKE_CHECK(c, cmd->amount == 1, "one unit whatever the window");
-    if( next->units == 0 )
-        fake_region_read(c, next);
     memset(shown, 0, sizeof(shown));
     {
         uint64_t const drawn = fake_drawn(c);

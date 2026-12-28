@@ -307,9 +307,10 @@ WorldStream_Want(
 void
 WorldStream_Unwant(struct WorldStream* ws);
 
-/* `units` to read. `same`, by place of the window (x + z * side), 1: its map,
- * locs and settings are those of the window before it (the one wanted last
- * that committed); NULL: none is. Read here, not kept. */
+/* `units` to read, one at least: which zones the region takes over from the one in use
+ * is asked at its first LAND_REGION (CARRIED). `same`, by place of the window
+ * (x + z * side), 1: its map, locs and settings are those of the window before it (the
+ * one wanted last that committed); NULL: none is. Read here, not kept. */
 void
 WorldStream_RegionMade(
     struct WorldStream* ws,

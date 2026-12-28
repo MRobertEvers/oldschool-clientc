@@ -672,6 +672,7 @@ WorldStream_RegionMade(
     int r;
 
     assert(ws);
+    assert(units > 0u);
     r = region_named(ws, id);
     ws->region[r].units = units;
     ws->region[r].done = 0;

@@ -2,7 +2,7 @@
  * The world stream's rules (worldstream.h), each a test, over a client in small
  * that checks every command (fake_client.h). Links with the module and libc.
  *
- *   worldstream_test [seeds]
+ *   worldstream_test [seeds] [first]
  */
 #include "worldstream/test/fake_client.h"
 
@@ -12,7 +12,7 @@
 
 #define PERIOD_US 16667u
 
-static int checks;
+static long long checks;
 static int failures;
 
 #define CHECK(cond, ...)                                                                           \
@@ -830,7 +830,7 @@ random_event(
             if( rnd(rig, 4) == 0 )
                 fake_region_failed(c, &c->region[i]);
             else
-                fake_region_made(c, &c->region[i], rnd(rig, 3000));
+                fake_region_made(c, &c->region[i], 1u + rnd(rig, 3000));
         }
     for( int i = 0; i < FAKE_ZONES; i++ )
     {
@@ -888,6 +888,7 @@ main(
     char** argv)
 {
     int const seeds = argc > 1 ? atoi(argv[1]) : 1000;
+    int const first = argc > 2 ? atoi(argv[2]) : 1;
 
     test_units_are_bounded();
     test_commit_does_not_follow_the_window();
@@ -903,9 +904,9 @@ main(
     test_a_window_takes_over();
     test_a_window_given_up_leaves_no_edges();
     test_alone();
-    for( int s = 1; s <= seeds && failures < 10; s++ )
+    for( int s = first; s < first + seeds && failures < 10; s++ )
         test_any_order_of_events((uint64_t)s);
-    printf("worldstream_test: %d checks, %d failures, %d seeds, %d of them ended whole\n", checks,
+    printf("worldstream_test: %lld checks, %d failures, %d seeds, %d of them ended whole\n", checks,
         failures, seeds, g_wholes);
     return failures != 0;
 }
