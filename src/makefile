@@ -7002,6 +7002,18 @@ test-modelfacts: | $(OBJ_DIR)
 		modelfacts/test/modelfacts_test.c modelfacts/modelfacts.c $(TORIMEM_SRCS) -lm
 	./$(OBJ_DIR)/modelfacts_test$(PLATFORM_EXE_SUFFIX)
 
+# Zone light alone (zonelight/zone_light_task.h): its test links it, ToriDraw's
+# lighting and ToriMem, and its sources may include nothing else. Asserts live.
+ZONELIGHT_SRCS = zonelight/zone_lights.c zonelight/zone_light_task.c
+ZONELIGHT_TEST_SRCS = zonelight/test/zonelight_test.c $(ZONELIGHT_SRCS) $(TORIDRAW_DIR)/toridraw_lighting.c \
+	$(TORIDRAW_DIR)/toridraw_face_infos.c $(TORIDRAW_DIR)/toridraw_alloc.c $(TORIMEM_SRCS)
+.PHONY: test-zonelight
+test-zonelight: | $(OBJ_DIR)
+	@! grep -hE '^#include "' zonelight/*.[ch] | grep -vE '"(zonelight/|mem/|toridraw_(lighting|face_infos|types)\.h)' || { echo "test-zonelight: FAIL (an include it does not declare)"; exit 1; }
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/zonelight_test$(PLATFORM_EXE_SUFFIX) \
+		$(ZONELIGHT_TEST_SRCS) -lm -lpthread
+	./$(OBJ_DIR)/zonelight_test$(PLATFORM_EXE_SUFFIX)
+
 # What the builder builds, as one hash a scene, for the twelve scenes above
 # against the committed ones (tools/world_build_hash.py). A change to the ORDER
 # the build works in must not move one. WRW_ROOT: the directory holding
@@ -7098,6 +7110,13 @@ test-worker-io-exec-tsan: $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DI
 		platform/test/worker_io_exec_test.c $(OBJ_DIR)/worker_io_exec_objs.a -lm -lpthread
 	$(WORKER_IO_EXEC_TSAN_ENV) TORIRS_ARENAS=0 TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 \
 		./$(OBJ_DIR)/worker_io_exec_test_tsan$(PLATFORM_EXE_SUFFIX) .. --two-runners
+
+# test-zonelight's scenes lit by 2 and 4 threads at once, under ThreadSanitizer.
+.PHONY: test-zonelight-tsan
+test-zonelight-tsan: $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG -O1 -g -fsanitize=thread \
+		-o $(OBJ_DIR)/zonelight_test_tsan$(PLATFORM_EXE_SUFFIX) $(ZONELIGHT_TEST_SRCS) -lm -lpthread
+	$(WORKER_IO_EXEC_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/zonelight_test_tsan$(PLATFORM_EXE_SUFFIX) threads-only
 
 # world_rebuild_worker_test's two runners at once (`concurrent`: a serialized
 # conversation on this thread while a thread one builds on the worker) under
