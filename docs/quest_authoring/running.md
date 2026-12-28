@@ -214,8 +214,6 @@ render-skip banner is the source):
   the click is resolved against next frame;
 - a pickset read (`api_drive.pick_holds`/`pick_point`) or a camera move (`api_drive.camera`): a
   skipped previous frame is drawn late, with the camera it had, before the read or the move;
-- a live sailing hull standing in the loaded scene (which hulls are drawn in full is decided
-  while painting): every frame -- a sailing quest saves less;
 - a GPU renderer: every frame (only the software lane can skip; quest runs are `--soft3d`).
 
 Skip only ever takes a draw away: a frame the client would not have drawn anyway (an async
@@ -230,7 +228,8 @@ Under skip a quest-script run also drops the content-test mailbox's 1 ms idle na
 Render-time state NOT covered, all pictures-only on the 87-quest suite (ledgers identical, 63%
 of shots byte-identical): the cursor tooltip box (the cache's `~mouseover_tooltip` reads mouseover
 entries built from the last DRAWN frame's pickset, so it can name what the pointer hovered
-earlier -- 96% of the differing shots differ only there); a model whose bind pose was never
+earlier -- 96% of the differing shots differ only there), and at sea the heading arrow under
+the pointer, which the same entries show; a model whose bind pose was never
 captured accumulates its animation once per draw, so its pose depends on the draw count
 (druid's suits of armour); and `CAM_SHAKE` jitter draws `rand()` while painting, which `cs2vm2`'s
 random opcode shares (only during a camera shake; the server's rolls are its own). The
@@ -263,7 +262,7 @@ identical row for row, SUMMARY ticks included):
 All 88 discovered quests with skip on: 611 s wall at three at a time (the sum of the 88 runs
 1,802 s), every ledger identical to the previous skip-off green run and `gate.py --all`
 green; the fixer's skip-off suite was 1,318 s wall at four at a time (client sum 5,149 s).
-Sailing saves least: a hull in the scene draws every frame.
+The two sailing quests saved least: until 2026-12-27 a hull in the scene drew every frame.
 
 A content fix in a file outside your seam can be proved without touching the shared tree
 (matthew-mbp-m4-b49-seam1, Troll Romance's caves): copy `scripts` (without `png`, `bmp` and

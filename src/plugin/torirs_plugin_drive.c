@@ -4293,7 +4293,7 @@ drive_push_render_state(struct lua_State* L)
 {
     assert(L);
     assert(g_host.app);
-    lua_createtable(L, 0, 6);
+    lua_createtable(L, 0, 5);
     lua_pushboolean(L, App_RenderSkipEnabled(g_host.app));
     lua_setfield(L, -2, "skip");
     lua_pushinteger(L, (lua_Integer)FrameClockFps_Drawn(&g_host.app->frame_clock.fps));
@@ -4304,11 +4304,6 @@ drive_push_render_state(struct lua_State* L)
     lua_setfield(L, -2, "skipped");
     lua_pushinteger(L, (lua_Integer)RenderSkip_FramesCaughtUp(&g_host.app->render_skip));
     lua_setfield(L, -2, "caught_up");
-    /* While a hull stands in the scene every frame is drawn
-     * (App_RenderSkipFrame): a reader wondering why frames are not being
-     * skipped is told so. */
-    lua_pushinteger(L, App_RenderSkipHullsInScene(g_host.app));
-    lua_setfield(L, -2, "hulls");
 }
 
 /* api.drive.render_skip([on]) -> "ok", {skip, rendered, drawn, skipped}.

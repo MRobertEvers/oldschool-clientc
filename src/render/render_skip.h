@@ -6,10 +6,10 @@
  * can still be drawn late.
  *
  * With skip on, a frame the host would draw is drawn only when something
- * needs the picture: the host forces it, a capture is waiting, a draw is
- * owed, or a world-entity view stands in the loaded scene. Skip only takes
- * draws away; a frame the host would not draw is never drawn for any of
- * these. With skip off every frame the host would draw is drawn.
+ * needs the picture: the host forces it, a capture is waiting, or a draw is
+ * owed. Skip only takes draws away; a frame the host would not draw is never
+ * drawn for any of these. With skip off every frame the host would draw is
+ * drawn.
  *
  * The render-time state (the pickset, the posed bounds) is fresh when the
  * most recent committed frame was drawn. A committed frame that was skipped
@@ -22,9 +22,9 @@
  * releasing it owes one drawn frame.
  *
  * Nothing here draws, reads the renderer, the world or the captures, or
- * prints. The caller says whether a capture is waiting and how many hulls
- * stand in the scene, draws the frames it is told to and the late frame into
- * `scratch`, which it allocates and frees, and reports the counts.
+ * prints. The caller says whether a capture is waiting, draws the frames it is
+ * told to and the late frame into `scratch`, which it allocates and frees, and
+ * reports the counts.
  */
 
 #include <stdint.h>
@@ -129,30 +129,16 @@ void
 RenderSkip_NoteStateLost(struct RenderSkip* skip);
 
 /**
- * Does RenderSkip_Frame, given `forced` and `capture_pending`, need the
- * count of hulls in the scene? Only when every other reason to draw is
- * absent; otherwise the caller passes 0 without counting.
- */
-int
-RenderSkip_AsksHulls(
-    struct RenderSkip const* skip,
-    int forced,
-    int capture_pending);
-
-/**
  * The frame's last word on drawing. `redraw` is the host's answer, `forced`
- * its own must-draw, `capture_pending` whether a capture is waiting and
- * `hulls_in_scene` the hulls standing in the loaded scene (read only when
- * RenderSkip_AsksHulls says so). Returns whether the frame is drawn, and
- * counts it.
+ * its own must-draw and `capture_pending` whether a capture is waiting.
+ * Returns whether the frame is drawn, and counts it.
  */
 int
 RenderSkip_Frame(
     struct RenderSkip* skip,
     int redraw,
     int forced,
-    int capture_pending,
-    int hulls_in_scene);
+    int capture_pending);
 
 uint64_t
 RenderSkip_FramesDrawn(struct RenderSkip const* skip);

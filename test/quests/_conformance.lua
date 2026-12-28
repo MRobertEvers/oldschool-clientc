@@ -10459,9 +10459,7 @@ return {
         -- placed earlier spends ticks every later row then runs after, and
         -- seam.attack_presses_the_watched_slot reads the goblins' wander --
         -- moved into phase 0 these rows turned it red (the field's nearest
-        -- copy became a ::spawned one), skip on and skip off alike.  The
-        -- sailing rows' hull is still live here, but it stands outside the
-        -- loaded scene, and only a hull inside it draws every frame.
+        -- copy became a ::spawned one), skip on and skip off alike.
         step("render.skip", function()
             local fn = verb("render", "skip")
             if not fn then return missing("render", "skip") end
@@ -10482,9 +10480,9 @@ return {
             fn(before.skip)
             local skipped_on = on_end.skipped - on_start.skipped
             local drawn_off = off_end.drawn - off_start.drawn
-            local reading = string.format("on: %s; 3 idle ticks skipped %d frame(s), drew %d (live hulls %d); "
+            local reading = string.format("on: %s; 3 idle ticks skipped %d frame(s), drew %d; "
                 .. "off: %s; 3 idle ticks drew %d, skipped %d; skip('yes') -> %s",
-                describe(on_detail), skipped_on, on_end.drawn - on_start.drawn, on_start.hulls,
+                describe(on_detail), skipped_on, on_end.drawn - on_start.drawn,
                 describe(off_detail), drawn_off, off_end.skipped - off_start.skipped, describe(refused_result))
             -- t.ticks(3) spans 61..90 frames with skip off (it starts
             -- mid-tick), and an in-world frame always redraws.  With skip on

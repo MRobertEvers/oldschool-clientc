@@ -115,25 +115,11 @@ RenderSkip_NoteStateLost(struct RenderSkip* skip)
 }
 
 int
-RenderSkip_AsksHulls(
-    struct RenderSkip const* skip,
-    int forced,
-    int capture_pending)
-{
-    assert(skip);
-    /* A hold that refuses the frame returns before the hulls are asked. */
-    if( skip->hold && !forced && !capture_pending )
-        return 0;
-    return skip->enabled && !forced && !capture_pending && !(skip->draw_frames > 0);
-}
-
-int
 RenderSkip_Frame(
     struct RenderSkip* skip,
     int redraw,
     int forced,
-    int capture_pending,
-    int hulls_in_scene)
+    int capture_pending)
 {
     int draw = redraw;
 
@@ -153,7 +139,7 @@ RenderSkip_Frame(
     }
     if( skip->enabled )
     {
-        int const must = forced || capture_pending || skip->draw_frames > 0 || hulls_in_scene > 0;
+        int const must = forced || capture_pending || skip->draw_frames > 0;
 
         /* Only ever TAKES a draw away. */
         draw = redraw && must;

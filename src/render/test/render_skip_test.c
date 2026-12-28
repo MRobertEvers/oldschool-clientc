@@ -32,12 +32,11 @@ test_off_draws_what_the_host_draws(void)
     struct RenderSkip skip;
 
     RenderSkip_Reset(&skip);
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0, 0) == 1, "off: a committed frame draws");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 0, 0, 0, 0) == 0, "off: an uncommitted one does not");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0) == 1, "off: a committed frame draws");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 0, 0, 0) == 0, "off: an uncommitted one does not");
     TEST_ASSERT(RenderSkip_FramesDrawn(&skip) == 1, "one drawn");
     TEST_ASSERT(RenderSkip_FramesSkipped(&skip) == 1, "one not drawn");
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_FRESH, "off is always fresh");
-    TEST_ASSERT(!RenderSkip_AsksHulls(&skip, 0, 0), "off never asks the hulls");
 }
 
 static void
@@ -48,20 +47,19 @@ test_on_skips_and_catches_up(void)
     RenderSkip_Reset(&skip);
     RenderSkip_Set(&skip, 1);
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_FRESH, "switched on fresh");
-    TEST_ASSERT(RenderSkip_AsksHulls(&skip, 0, 0), "nothing else decides: ask the hulls");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0, 0) == 0, "committed and skipped");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0) == 0, "committed and skipped");
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_DRAW, "the skipped frame can be drawn late");
     RenderSkip_NoteCaughtUp(&skip);
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_FRESH, "caught up is fresh");
     TEST_ASSERT(RenderSkip_FramesCaughtUp(&skip) == 1, "counted");
 
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0, 0) == 0, "skipped again");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 0, 0, 0, 0) == 0, "then not committed");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0) == 0, "skipped again");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 0, 0, 0) == 0, "then not committed");
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_LOST, "an uncommitted frame loses the catch-up");
 
     RenderSkip_Reset(&skip);
     RenderSkip_Set(&skip, 1);
-    TEST_ASSERT(RenderSkip_Frame(&skip, 0, 0, 0, 0) == 0, "not committed while fresh");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 0, 0, 0) == 0, "not committed while fresh");
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_FRESH, "a fresh state stays fresh");
 }
 
@@ -72,12 +70,9 @@ test_reasons_to_draw(void)
 
     RenderSkip_Reset(&skip);
     RenderSkip_Set(&skip, 1);
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 1, 0, 0) == 1, "forced draws");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 1, 0) == 1, "a capture draws");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0, 2) == 1, "a hull in the scene draws");
-    TEST_ASSERT(!RenderSkip_AsksHulls(&skip, 1, 0), "forced: hulls not asked");
-    TEST_ASSERT(!RenderSkip_AsksHulls(&skip, 0, 1), "capture: hulls not asked");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 0, 1, 1, 1) == 0, "skip never adds a draw");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 1, 0) == 1, "forced draws");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 1) == 1, "a capture draws");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 0, 1, 1) == 0, "skip never adds a draw");
 }
 
 static void
@@ -90,11 +85,10 @@ test_owed_draws_count_drawn_frames(void)
     RenderSkip_RequestDraw(&skip, 2);
     RenderSkip_RequestDraw(&skip, 1);
     TEST_ASSERT(skip.draw_frames == 2, "a larger debt stands");
-    TEST_ASSERT(!RenderSkip_AsksHulls(&skip, 0, 0), "owed: hulls not asked");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 0, 0, 0, 0) == 0, "an uncommitted frame does not spend the debt");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0, 0) == 1, "owed 2 of 2");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0, 0) == 1, "owed 1 of 2");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0, 0) == 0, "debt paid");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 0, 0, 0) == 0, "an uncommitted frame does not spend the debt");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0) == 1, "owed 2 of 2");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0) == 1, "owed 1 of 2");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0) == 0, "debt paid");
 }
 
 static void
@@ -105,10 +99,9 @@ test_hold(void)
     RenderSkip_Reset(&skip);
     TEST_ASSERT(RenderSkip_Hold(&skip, 1) == 0, "holding releases nothing");
     TEST_ASSERT(RenderSkip_Held(&skip), "held");
-    TEST_ASSERT(!RenderSkip_AsksHulls(&skip, 0, 0), "a refused frame never asks the hulls");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0, 0) == 0, "held, skip off: not drawn");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 1, 0) == 1, "held: a capture still draws");
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 1, 0, 0) == 1, "held: a forced frame draws");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0) == 0, "held, skip off: not drawn");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 1) == 1, "held: a capture still draws");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 1, 0) == 1, "held: a forced frame draws");
     TEST_ASSERT(RenderSkip_Hold(&skip, 0) == 1, "release says so");
     TEST_ASSERT(skip.draw_frames == 1, "release owes one drawn frame");
     TEST_ASSERT(RenderSkip_Hold(&skip, 0) == 0, "releasing twice says nothing");
@@ -116,7 +109,7 @@ test_hold(void)
     RenderSkip_Reset(&skip);
     RenderSkip_Set(&skip, 1);
     (void)RenderSkip_Hold(&skip, 1);
-    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0, 0) == 0, "held, skip on: not drawn");
+    TEST_ASSERT(RenderSkip_Frame(&skip, 1, 0, 0) == 0, "held, skip on: not drawn");
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_LOST, "a held frame is not caught up");
 }
 
@@ -127,7 +120,7 @@ test_state_lost(void)
 
     RenderSkip_Reset(&skip);
     RenderSkip_Set(&skip, 1);
-    (void)RenderSkip_Frame(&skip, 1, 0, 0, 0);
+    (void)RenderSkip_Frame(&skip, 1, 0, 0);
     RenderSkip_NoteStateLost(&skip);
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_LOST, "a restore loses the catch-up");
     RenderSkip_Set(&skip, 1);
@@ -152,13 +145,13 @@ test_moved_tree_loses_the_catch_up(void)
     RenderSkip_Reset(&skip);
     RenderSkip_Set(&skip, 1);
     RenderSkip_NoteEmit(&skip, 5);
-    (void)RenderSkip_Frame(&skip, 1, 0, 0, 0);
+    (void)RenderSkip_Frame(&skip, 1, 0, 0);
     RenderSkip_NoteTree(&skip, 5);
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_DRAW, "the tree its list was built from: drawn late");
     RenderSkip_NoteTree(&skip, 6);
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_LOST, "a tree that moved since: not drawn under the old list");
     RenderSkip_NoteEmit(&skip, 6);
-    (void)RenderSkip_Frame(&skip, 1, 0, 0, 0);
+    (void)RenderSkip_Frame(&skip, 1, 0, 0);
     RenderSkip_NoteTree(&skip, 6);
     TEST_ASSERT(RenderSkip_CatchUp(&skip) == RENDER_SKIP_CATCH_UP_DRAW, "the next commit's list is its own tree's again");
 }

@@ -2014,9 +2014,7 @@ end
 --   - api_drive.mouse_move / mouse_button owe the current frame a draw (the
 --     pickset the click is resolved against next frame); pick_holds /
 --     pick_point and api_drive.camera draw a skipped previous frame late
---     before they read or move anything -- the pointer verbs need nothing new;
---   - a sailing hull in the loaded scene draws every frame (which hulls are
---     drawn in full is decided while painting).
+--     before they read or move anything -- the pointer verbs need nothing new.
 -- What is NOT covered is named in src/app/app_render.c's render-skip banner.
 --
 -- t.render.skip(true|false): switch it; `ok` detail names the old state and

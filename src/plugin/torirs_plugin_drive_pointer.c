@@ -863,6 +863,11 @@ drive_pointer_model_points(
     assert(element);
     if( !ToriDraw_ModelKindIsFull(element->model.kind) )
         return DRIVE_UNSUPPORTED;
+    /* The faces as they are drawn: a draw poses the model, and a frame that
+     * was not drawn (render skip) left it in an older pose. Nothing to do
+     * where the last draw already put it in this one. */
+    if( element->animation )
+        ToriDraw_SceneElementApplyAnimationResolved(element, element_id, true, element->anim_frame, true);
     model = ToriDraw_ModelRead(element->model);
     assert(model);
     if( model->face_count <= 0 || model->vertex_count <= 0 )

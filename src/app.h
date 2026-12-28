@@ -4164,22 +4164,13 @@ App_RenderSkipCatchUp(struct App* app);
  *     a renderer that cannot skip),
  *   - a screenshot is waiting (app->plugin_screenshots,
  *     plugin/plugin_screenshots.h),
- *   - App_RenderSkipRequestDraw owes this frame a draw, or
- *   - a world-entity view (sailing hull) stands in the loaded scene: which
- *     hulls are drawn in full (Wev render_visible / flattened) is decided
- *     while painting, and the actor projection, the pick classifier and a
- *     deck's dynamic population all read that decision.
+ *   - App_RenderSkipRequestDraw owes this frame a draw.
  */
 int
 App_RenderSkipFrame(
     struct App* app,
     int redraw,
     int forced);
-
-/** Live world-entity views (sailing hulls) inside the loaded scene: while
- *  any is, render skip draws every frame (App_RenderSkipFrame). */
-int
-App_RenderSkipHullsInScene(struct App* app);
 
 /**
  * The most recent frame time reported to App_NoteFrameTime, in microseconds.

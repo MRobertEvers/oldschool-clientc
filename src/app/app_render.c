@@ -225,20 +225,15 @@ App_PickFinish(
  *      - A camera write that lands at once (DrivePointer_Camera,
  *        App_SetCameraPose) catches up FIRST, so the late draw sees the
  *        camera that frame had.
- *   2. Which world-entity views (sailing hulls) are drawn in full -- decided
- *      while painting (app_wev_decide_flatten), and read by the actor
- *      projection, the pick classifier and a deck's dynamic population.
- *      Covered by drawing every frame while a live hull stands inside the
- *      loaded scene (App_RenderSkipHullsInScene).
- *   3. A model's bounds cylinder -- posed by the renderer, read by the
+ *   2. A model's bounds cylinder -- posed by the renderer, read by the
  *      overlay heights the NEXT emit draws (health bars, headicons, overhead
  *      text), and the mouseover text the next frame builds from (1). Only a
  *      picture shows either: a screenshot request catches up (app_plugin_
  *      screenshot), so the captured frame is laid out from a drawn one.
- *   4. CAM_SHAKE's jitter draws from rand() while painting, which cs2vm2's
+ *   3. CAM_SHAKE's jitter draws from rand() while painting, which cs2vm2's
  *      random opcode shares. Not covered: a skipped frame during a camera
  *      shake leaves the C library's sequence where it was.
- *   5. The mouseover entries app_hover_text_update publishes every frame are
+ *   4. The mouseover entries app_hover_text_update publishes every frame are
  *      built from the last DRAWN frame's pickset, and the cache's cursor
  *      tooltip script (~mouseover_tooltip) reads them a frame later. Not
  *      covered (catching up every frame the pointer rests on the world would
@@ -246,11 +241,16 @@ App_PickFinish(
  *      pointer hovered at the last drawn frame. Measured over the 87-quest
  *      suite: the ledgers are identical, 63% of shots byte-identical, and
  *      96% of the rest differ only in that tooltip box.
- *   6. A model whose bind pose was never captured accumulates its animation
+ *   5. A model whose bind pose was never captured accumulates its animation
  *      once per draw (toridraw_scene.c's own comment: "the model does not
  *      animate, it accumulates"), so its picture depends on how many frames
  *      were drawn. Pre-existing; skipping draws only makes it show
  *      (druid's suits of armour).
+ *
+ * Which sailing hulls are drawn in full is not on this list: the world's own
+ * frame decides it (app_world_frame, app_wev_decide_flatten), drawn or not.
+ * The heading arrow under the pointer is drawn while the mouseover entry says
+ * "Set heading", so at sea it can be as old in a picture as the tooltip.
  *
  * And one rule over all of them: skip only removes draws. A frame the host
  * would not have drawn (App_RunOnce withheld its commit) is not drawn for any
@@ -381,57 +381,15 @@ app_render_skip_shutdown(struct App* app)
     app->render_skip.scratch = NULL;
 }
 
-/* Item 2 above: the live hulls standing inside the loaded scene. One outside
- * it is never painted, picked or projected onto the viewport, and the client
- * keeps a hull it has sailed away from live (conformance: the sailing rows'
- * hull is still in the registry after a ::tele home and after a relog), so
- * "any hull live" would draw every frame for the rest of such a run. A
- * nested view's transform is deck-local and lands "inside" -- the safe
- * direction. WORLDVIEW_MAX slots, never the tree: a constant per frame. */
-int
-App_RenderSkipHullsInScene(struct App* app)
-{
-    int count = 0;
-    int x0;
-    int z0;
-    int span;
-
-    assert(app);
-    if( !app->world )
-        return 0;
-    x0 = app->world->_base_tile_x * 128;
-    z0 = app->world->_base_tile_z * 128;
-    span = app->world->_scene_size * 128;
-    for( int id = 1; id < WORLDVIEW_MAX; id++ )
-    {
-        struct Wev const* wev;
-
-        if( !Wevs_IsLive(&app->wevs, id) )
-            continue;
-        wev = Wevs_Get(&app->wevs, id);
-        if( wev->x >= x0 && wev->x < x0 + span && wev->z >= z0 && wev->z < z0 + span )
-            count++;
-    }
-    return count;
-}
-
 int
 App_RenderSkipFrame(
     struct App* app,
     int redraw,
     int forced)
 {
-    int capture_pending = 0;
-    int hulls_in_scene = 0;
-
     assert(app);
-    /* What the skip decision reads that only the App can see: a waiting
-     * capture, and -- only when nothing else already decides the frame --
-     * the hulls standing in the loaded scene. */
-    capture_pending = PluginScreenshots_Waiting(&app->plugin_screenshots) != 0;
-    if( RenderSkip_AsksHulls(&app->render_skip, forced, capture_pending) )
-        hulls_in_scene = App_RenderSkipHullsInScene(app);
-    return RenderSkip_Frame(&app->render_skip, redraw, forced, capture_pending, hulls_in_scene);
+    return RenderSkip_Frame(
+        &app->render_skip, redraw, forced, PluginScreenshots_Waiting(&app->plugin_screenshots) != 0);
 }
 
 /* Damage drawing is off unless asked for, so the A/B is a process restart and
@@ -897,7 +855,7 @@ App_SetPluginChromeExec(
  *     software lane: already safe there. A GPU lane that re-poses on its own
  *     (GL3) can still re-apply a pose to a model with no captured bind pose
  *     on a frame that also drew offscreen -- the pre-existing druid-armour
- *     class (app_render.c item 6), not made worse on the software lane.
+ *     class (app_render.c item 5), not made worse on the software lane.
  *   - Painter buffer. Changed: the offscreen frame paints into its own
  *     (runner_painter_buffer); the shared painter's per-paint state (roof
  *     mask, cull span, occluders, flatten decision) is left as the runner
