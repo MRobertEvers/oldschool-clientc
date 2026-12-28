@@ -10898,6 +10898,20 @@ test-kernel-matrix: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/bmp.o
 		$(OBJ_DIR)/bmp.o
 	./$(OBJ_DIR)/kernel_matrix_test
 
+# Which kernel is fastest here: every one, on every ISA this machine can run.
+# It builds its own copies of the library, one per ISA, so it shares nothing
+# with this Makefile's objects. See 3rd/toridraw/bench/toribench/README.md.
+TORIBENCH_DIR := $(TORIDRAW_DIR)/bench/toribench
+.PHONY: bench-toridraw bench-toridraw-full bench-toridraw-window check-bench-toridraw
+bench-toridraw:
+	$(MAKE) -C $(TORIBENCH_DIR) run
+bench-toridraw-full:
+	$(MAKE) -C $(TORIBENCH_DIR) full
+bench-toridraw-window:
+	$(MAKE) -C $(TORIBENCH_DIR) window
+check-bench-toridraw:
+	$(MAKE) -C $(TORIBENCH_DIR) check
+
 # The kernel naming grammar, as a check.
 #
 # The variant space under 3rd/toridraw is only navigable if a filename is a

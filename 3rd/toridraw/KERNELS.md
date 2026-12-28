@@ -182,6 +182,14 @@ The first is the one that matters: it compiles with
 cannot silently accept a native buffer, and it holds every family to the same
 branching references on all eight formats.
 
+## Which one is fastest
+
+`make -C src bench-toridraw` times the tables and stages on the machine it runs
+on; `bench-toridraw-full` times every kernel. See
+[bench/toribench/README.md](bench/toribench/README.md). A new kernel file must be
+timed by something: `make -C src check-bench-toridraw` fails otherwise, and the
+fix is usually one row in `bench/toribench/tb_leaves.def`.
+
 ## Adding a variant
 
 - **A new axis value** (another texture gate, another traversal): add it to the
