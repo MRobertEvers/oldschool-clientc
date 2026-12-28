@@ -763,7 +763,7 @@ app_worldmap_build_tiles(
          * anything newly in view waits behind all of it. */
         int queued = 0;
         int min_region_x = 0, max_region_x = 0, min_region_y = 0, max_region_y = 0;
-        for( struct ToriRS_Task* task = app->frame_runner.queue ? app->frame_runner.queue->head : NULL;
+        for( struct ToriRS_Task* task = app->load_queue.queue ? app->load_queue.queue->head : NULL;
              task && queued < 100000;
              task = task->next )
             queued++;

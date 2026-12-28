@@ -3,7 +3,7 @@
 
 /*
  * The task a loader of the assets table queues (on the queue the table
- * chooses, CacheProvider_AssetLoadQueue: today the parallel queue): it runs
+ * chooses, CacheProvider_AssetLoadQueue: today the load queue): it runs
  * the cache's own load task (the child) to its end and reports the end to the
  * table, landed when `resident` says the asset is here.
  *

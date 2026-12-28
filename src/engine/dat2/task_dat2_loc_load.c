@@ -71,9 +71,9 @@ Task_Dat2LocLoad_Step(
                          : RSCACHE_DAT2_CONFIG_KIND_LOCS;
     /*
      * The group, split a step at a time with the slice asked in between. In a
-     * world build this task runs on the time-sliced background queue, and the
+     * world build this task runs on the time-sliced later queue, and the
      * loc group (56,000 members) split in one call was one 5.7 ms unit under
-     * UBSan ('background task Dat2LocLoad ran 5.71 ms between two slice
+     * UBSan ('later-queue task Dat2LocLoad ran 5.71 ms between two slice
      * checks'). One split per group is in flight, and every load waiting for
      * the group steps the same one (dat2_group_cache.h). On a queue with no
      * slice the ask never stops it and the split ends in this step.

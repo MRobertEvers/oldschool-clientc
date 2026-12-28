@@ -308,7 +308,7 @@ host_npc_retype(
 /* A new player's appearance, past the World write: the local name to the
  * chatbox, and the body's assets. The body is derived from the entity each
  * frame (app_world_reconcile_player_body) and rebuilt only once every part is
- * resident; PlayerBodyContinuation is only the fetch, on the parallel queue, so the
+ * resident; PlayerBodyContinuation is only the fetch, on the load queue, so the
  * packet pipeline never parks on it. See game/task_entity_assets.h. */
 static void
 host_player_appearance(
@@ -807,7 +807,7 @@ Task_ExecNpcInfo_Step(
      * (the boot fills it). The type is REQUIRED: it decides the npc's size,
      * ops and stances, which later packets read. The body is not awaited:
      * this queue is the packet pipeline, and the entity is applied with an
-     * empty body when its models are not in; NpcBodyLand on the parallel
+     * empty body when its models are not in; NpcBodyLand on the load
      * queue dresses it when they are. See game/task_entity_assets.h.
      */
     if( self->op_count > 0 )

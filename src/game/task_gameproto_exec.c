@@ -192,7 +192,7 @@ rebuild_put_keys(struct Task_GameProtoExec* self)
             }
             for( int i = 0; i < n; i++ )
                 Platform_IO_MapKeyPut(
-                    self->app->frame_runner.px, kept[i * 2], kept[i * 2 + 1],
+                    self->app->load_queue.px, kept[i * 2], kept[i * 2 + 1],
                     &p->region_keys[i * 4]);
             return;
         }
@@ -206,7 +206,7 @@ rebuild_put_keys(struct Task_GameProtoExec* self)
     for( int i = 0; i < p->region_count; i++ )
     {
         Platform_IO_MapKeyPut(
-            self->app->frame_runner.px, self->chunks[i * 2], self->chunks[i * 2 + 1],
+            self->app->load_queue.px, self->chunks[i * 2], self->chunks[i * 2 + 1],
             &p->region_keys[i * 4]);
     }
 }
@@ -241,14 +241,14 @@ rebuild_expect_maps(struct Task_GameProtoExec* self)
     TORIRS_ERR("rebuild: a REBUILD_NORMAL with map checksums, and no jag-era cache source "
                "to fetch them into (the web client has none)\n");
 #else
-    if( !PlatformXIO_Dat1JagActive(app->frame_runner.px) )
+    if( !PlatformXIO_Dat1JagActive(app->load_queue.px) )
     {
         TORIRS_ERR("rebuild: a REBUILD_NORMAL with map checksums, and no jag-era cache source "
                    "to fetch them into ([cache:boot] source=jag)\n");
         return;
     }
     asks = PlatformXIO_Dat1JagMapExpect(
-        app->frame_runner.px, p->map_square_count, p->map_squares, p->map_crcs, kind, map_x,
+        app->load_queue.px, p->map_square_count, p->map_squares, p->map_crcs, kind, map_x,
         map_z, PROTO_OUT_MAP_FILES_MAX);
     if( torirs_env_net_debug() )
         TORIRS_LOG("rebuild: %d squares, %d map files to fetch\n", p->map_square_count, asks);
@@ -399,7 +399,7 @@ Task_GameProtoExec_Step(
             int force = self->packet.packet_type == PKT_NAME_REBUILD_REGION || forced;
 
             /* One rebuild at a time. A REBUILD that arrives while a
-             * background job is still pending -- possible once the pump
+             * later-queue job is still pending -- possible once the pump
              * executes the packets behind a REBUILD -- cancels it and starts
              * again: the cancelled job never swaps, so it never sends
              * MAP_BUILD_COMPLETE; only the rebuild that swaps does. One

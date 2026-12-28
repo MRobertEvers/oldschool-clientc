@@ -292,7 +292,7 @@ IfModelContinuation_Step(struct RS_Continuation* row)
          * Resolve it under this client's vars before asking for chathead
          * models. The resolver also makes every selected config resident, so
          * a cold child cannot be mistaken for a terminal shell. */
-        PT_CONTINUATION_AWAIT_TASK(app->assets, app->frame_runner.queue,
+        PT_CONTINUATION_AWAIT_TASK(app->assets, app->load_queue.queue,
             CreateTask_NpcMultiResolve(app, self->source_id, &self->resolved_npc_id));
         if_model_npc_head_models(self);
     }
@@ -858,8 +858,8 @@ App_InvIconsContinuation(
          * held every packet, and the picture, on a wave of obj and model reads.
          * The slot stays blank until its icon is built. */
         App_ContinuationStart(app, &task->cont, &k_InvIconContinuation, APP_CONTINUATION_INV_ICON, key, -1);
-        /* And its load asked for now, not when the deferred pass first
-         * steps the task: the assets table's loads are on the parallel
+        /* And its load asked for now, not when the later-queue pass first
+         * steps the task: the assets table's loads are on the load
          * queue, which the frame's body pumps, so the models come in while
          * this frame's scripts still run. A bank opens with its UPDATE_INV
          * and its build script in one cycle; the script's cc_setobject finds

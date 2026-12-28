@@ -113,10 +113,10 @@ app_map_data_sink(
     assert(packet);
     if( packet->packet_type == PKT_NAME_DATA_LAND || packet->packet_type == PKT_NAME_DATA_LOC )
         PlatformXIO_Dat1JagMapChunk(
-            app->frame_runner.px, d->kind, d->map_x, d->map_z, d->offset, d->total, d->data,
+            app->load_queue.px, d->kind, d->map_x, d->map_z, d->offset, d->total, d->data,
             d->data_length);
     else
-        PlatformXIO_Dat1JagMapDone(app->frame_runner.px, d->kind, d->map_x, d->map_z);
+        PlatformXIO_Dat1JagMapDone(app->load_queue.px, d->kind, d->map_x, d->map_z);
 }
 #endif
 
@@ -312,9 +312,9 @@ App_Init(
          * its jag archives come off the web port and its maps over the game
          * connection, once logged in. */
         int enabled = cfg->cache_jag
-                          ? PlatformXIO_Dat1JagEnable(app->frame_runner.px, host, cfg->web_port)
+                          ? PlatformXIO_Dat1JagEnable(app->load_queue.px, host, cfg->web_port)
                           : PlatformXIO_Dat1OnDemandEnable(
-                                app->frame_runner.px, host, cfg->net.connect_port, cfg->web_port,
+                                app->load_queue.px, host, cfg->net.connect_port, cfg->web_port,
                                 cfg->cache_dir);
         if( enabled != 0 )
         {
@@ -326,9 +326,9 @@ App_Init(
             struct timespec pause = { 1, 0 };
             nanosleep(&pause, NULL);
             enabled = cfg->cache_jag
-                          ? PlatformXIO_Dat1JagEnable(app->frame_runner.px, host, cfg->web_port)
+                          ? PlatformXIO_Dat1JagEnable(app->load_queue.px, host, cfg->web_port)
                           : PlatformXIO_Dat1OnDemandEnable(
-                                app->frame_runner.px, host, cfg->net.connect_port, cfg->web_port,
+                                app->load_queue.px, host, cfg->net.connect_port, cfg->web_port,
                                 cfg->cache_dir);
         }
         if( enabled != 0 )
@@ -390,7 +390,7 @@ App_Init(
                 cfg->cache_dir);
             app_boot_refuse(message);
         }
-        Platform_IO_InitDat1Disk(app->frame_runner.px, CacheMounts_Dat1Disk(&app->cache_mounts));
+        Platform_IO_InitDat1Disk(app->load_queue.px, CacheMounts_Dat1Disk(&app->cache_mounts));
         /* No xtea step: dat1 archives are not encrypted. */
     }
     else
@@ -407,7 +407,7 @@ App_Init(
                 cfg->cache_dir);
             app_boot_refuse(message);
         }
-        Platform_IO_InitDat2Disk(app->frame_runner.px, CacheMounts_Dat2Disk(&app->cache_mounts));
+        Platform_IO_InitDat2Disk(app->load_queue.px, CacheMounts_Dat2Disk(&app->cache_mounts));
     }
 #endif
     /* Wide ids: the revconfig's flag against the cache's pack.stamp, before
@@ -416,27 +416,27 @@ App_Init(
     /* What the boot manifest said about the cache. A local backend ignores it
      * (it has the disk); a remote one needs it to know what to open. */
     Platform_IO_InitCacheId(
-        app->frame_runner.px,
+        app->load_queue.px,
         cfg->cache_epoch,
         cfg->cache_game,
         cfg->cache_revision,
         cfg->cache_quirks,
         cfg->cache_dir);
-    Platform_IO_InitConfigPath(app->frame_runner.px, cfg->config_dir);
+    Platform_IO_InitConfigPath(app->load_queue.px, cfg->config_dir);
     char const* plugin_script_root = getenv("TORIRS_SCRIPT_DIR");
     Platform_IO_InitScriptPath(
-        app->frame_runner.px,
+        app->load_queue.px,
         plugin_script_root && *plugin_script_root ? plugin_script_root : cfg->script_dir);
     /* After the script path, because it is the fallback FOR it: a stored file
      * is looked for under script_dir first and asked of this server second. */
-    Platform_IO_InitIoServer(app->frame_runner.px, cfg->io_host, cfg->io_port);
+    Platform_IO_InitIoServer(app->load_queue.px, cfg->io_host, cfg->io_port);
 
     /* Phase 2: asset pipeline (provider is a view over the build cache). */
     if( cfg->cache_kind == APP_CACHE_DAT1 )
         app->provider = CacheMounts_OpenDat1BuildCache(&app->cache_mounts);
     else
         app->provider = CacheMounts_OpenDat2BuildCache(&app->cache_mounts);
-    /* The assets table's loads go on the parallel queue (asset_queue, read
+    /* The assets table's loads go on the load queue (asset_queue, read
      * only through CacheProvider_AssetLoadQueue); what a loader then has to
      * compute is a sealed task (`coop`). A loader's own siblings go where the
      * loader is (Task_Spawn). */
@@ -459,7 +459,7 @@ App_Init(
         app->provider->no_sound = app->lowmem.no_sound;
         app->provider->texture_anim_off = app->lowmem.texture_anim_off;
     }
-    CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
+    CacheProvider_SetAssetQueue(app->provider, app->load_queue.queue);
     app_workers_init(app, cfg);
     App_AssetsInit(app);
     App_PendingInit(app);
@@ -730,7 +730,7 @@ App_Init(
         RS_CS2Host_MakeTables(&app->host);
     app_plugin_script_hook_install(app);
     /* Every client script is posted on the main queue (rs_cs2_dispatch.c). */
-    app->host.main_queue = &app->packet_runner;
+    app->host.main_queue = &app->main_queue;
     app->host.loot = &app->loot;
     app->host.events_override_for_component = app_cs2_events_override_for_component;
     app->host.events_user = app;
@@ -894,7 +894,7 @@ App_Init(
             /* The dial path refreshes these before every login attempt --
              * this read only primes the table for a client that never dials
              * (and keeps the failure loud when the endpoint is down). */
-            if( PlatformXIO_Dat1OnDemandJagChecksums(app->frame_runner.px, crc) == 0 )
+            if( PlatformXIO_Dat1OnDemandJagChecksums(app->load_queue.px, crc) == 0 )
                 GameProtoRev_SetJagChecksums(rev, crc);
             else
                 TORIRS_ERR(
@@ -929,7 +929,7 @@ App_Init(
 #if !defined(TORIRS_PLATFORM_WEB)
         /* A jag-era world's maps arrive on this connection (LostCity 225):
          * the network hands them to the cache source as they come. */
-        if( PlatformXIO_Dat1JagActive(app->frame_runner.px) )
+        if( PlatformXIO_Dat1JagActive(app->load_queue.px) )
             ToriRS_Network_SetMapDataSink(app->net, app_map_data_sink, app);
 #endif
         /* IF1 button clicks now notify the server (reference IF_BUTTON /
@@ -1007,7 +1007,7 @@ app_prefs_flush(struct App* app)
     if( !RS_SaveDebounce_Take(&app->prefs.save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
         return; /* everything the player chose is already on disk */
 
-    TaskRunner_RunAlone(app->frame_runner.px, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
+    TaskRunner_RunAlone(app->load_queue.px, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
 }
 
 void
@@ -1113,7 +1113,7 @@ App_Shutdown(struct App* app)
     /* The provider borrows the cache; both go after the queues below. */
     if( app->provider )
         CacheProvider_ClientScriptStatsReport(app->provider, "exit");
-    Platform_IO_Free(app->frame_runner.px);
+    Platform_IO_Free(app->load_queue.px);
     /* Before the queues: a queue frees its tasks without ending their joins,
      * and a loader freed with it must not end the table's either. */
     Assets_Close(app->assets);

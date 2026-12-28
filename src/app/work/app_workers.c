@@ -78,13 +78,13 @@ app_workers_init(
      * this current every frame after (the setting loads with preferences,
      * after this). */
     ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, App_WorkerThreadAllowed(app));
-    ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
-    app->coop = CoopBridge_New(app->background_runner.queue, app->frame_runner.queue, app->worker_thread);
+    ToriRS_TaskQueue_SetLater(app->later_queue.queue);
+    app->coop = CoopBridge_New(app->later_queue.queue, app->load_queue.queue, app->worker_thread);
     CoopBridge_SetPatience(app->coop, app_unpack_when, app);
     app_waited_init(app);
     CacheProvider_SetCoop(app->provider, app->coop);
     app->library = CacheLibrary_NewClient(
-        app->provider, app->frame_runner.px, &app->scene, app->background_runner.queue);
+        app->provider, app->load_queue.px, &app->scene, app->later_queue.queue);
     CoopBridge_SetLibrary(app->coop, app->library);
     /* A worker's library reads a dat2 store; and what the map editor shows is what
      * it has edited, which no store has. */

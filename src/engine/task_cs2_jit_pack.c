@@ -108,7 +108,7 @@ Task_CS2JitPackStore_Step(
     if( CS2JitCache_StorePlan(self->cache, self->lookup, self->lookup_user) == 0 )
         PT_EXIT(&self->pt);
 
-    /* Bounded units, each one an ask of the background queue's slice. The
+    /* Bounded units, each one an ask of the later queue's slice. The
      * cache holds the plan and the buffer; nothing here points at a script
      * across a yield. */
     self->complete = 0;

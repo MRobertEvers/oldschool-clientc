@@ -258,7 +258,7 @@ void ToriRS_Pacer_NoteFrame(struct ToriRS_Pacer* pacer, uint64_t now_us, uint64_
  *   NAP    work is queued that only WAITS -- a read the platform has not
  *          answered, a join on one, another queue's state -- or the main
  *          queue's head waits on a read (a packet). Nothing can move
- *          it but the answer, so going straight on would spin the parallel
+ *          it but the answer, so going straight on would spin the load
  *          queue against reads still on the wire; sleeping out the whole wait
  *          would leave a landed answer untaken until the next frame. The
  *          sliced work is given what is left, then the wait is slept in

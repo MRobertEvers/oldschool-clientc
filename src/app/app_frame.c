@@ -432,7 +432,7 @@ App_RunOnce(
     uint64_t const t0 = FrameStats_Now();
     int const alone = !app->slice.frame_open;
     int result;
-    uint64_t const stats_t0 = TASK_PROFILING ? TaskRunner_Now(&app->background_runner) : 0;
+    uint64_t const stats_t0 = TASK_PROFILING ? TaskRunner_Now(&app->later_queue) : 0;
 
     if( alone )
         App_FrameOpen(app, PlatformWindow_TicksUs(), APP_LOGIC_TICK_MS * 1000u, false);
@@ -452,12 +452,12 @@ App_RunOnce(
     app_world_job_contract_frame(app, result);
     app_rebuild_mark(app, "body_rest");
     /* The CS2 jit pack's write-behind (docs/archive/2026-11/CS2_JIT.md 4.1): an ordinary
-     * background task when a store is due. Outside the body for the same
+     * later-queue task when a store is due. Outside the body for the same
      * reason as the sliced work below. */
     app_cs2jit_frame(app);
     App_ContinuationsAsk(app);
     /* Outside the body, so that none of its early returns (a latched frame,
-     * a boot) can starve the background queue. */
+     * a boot) can starve the later queue. */
     app_slice_early(app);
     if( alone && App_SlicesWork(app) )
     {
@@ -469,12 +469,12 @@ App_RunOnce(
      * or not (a boot that keeps its last frame, App_BootHoldsLastFrame):
      * the request is "a frame before I am resumed", not "a committed one",
      * and a boot behind a held frame would otherwise never be resumed. */
-    TaskRunner_RenderShown(&app->packet_runner);
+    TaskRunner_RenderShown(&app->main_queue);
     g_app_run_once_depth--;
     app_rebuild_mark(app, "bg_early");
     app_io_window_close(app, "frame");
     FrameStats_Span(FRAME_STATS_FRAME, t0);
-    app_taskq_stats_frame(app, TASK_PROFILING ? TaskRunner_Now(&app->background_runner) - stats_t0 : 0);
+    app_taskq_stats_frame(app, TASK_PROFILING ? TaskRunner_Now(&app->later_queue) - stats_t0 : 0);
     return result;
 }
 
@@ -683,7 +683,7 @@ app_frame_begin(
 }
 
 /*
- * The parallel queue's pump at the top of the frame (App_PumpAsync), and the
+ * The load queue's pump at the top of the frame (App_PumpAsync), and the
  * title swap that has to precede the BOOTING test.
  */
 static void
@@ -694,8 +694,8 @@ app_frame_pump_top(struct App* app)
     {
         uint64_t const t_pump = FrameStats_Now();
         App_PumpAsync(app, 1);
-        /* A local load whose gather has ended on the background queue is
-         * built and finished here, where the parallel pump used to finish
+        /* A local load whose gather has ended on the later queue is
+         * built and finished here, where the load-queue pump used to finish
          * it when it ran there. */
         app_world_local_load_poll(app);
         FrameStats_Span(FRAME_STATS_PUMP, t_pump);
@@ -731,7 +731,7 @@ app_frame_boot_gate(
             return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_BOOT);
         RedrawRequest_Clear(&app->redraw_request);
         RenderSkip_NoteEmit(&app->render_skip, app->tree ? app->tree->dirty_gen : 0u);
-        TaskRunner_CheckPublishedAtStandstill(&app->frame_runner, "the boot frame");
+        TaskRunner_CheckPublishedAtStandstill(&app->load_queue, "the boot frame");
         /* Published: the loading screen is this frame. */
         f->result = 1;
         return 0;
@@ -926,11 +926,11 @@ app_frame_eval_value_scripts(struct App* app)
 
 /*
  * The end of the turn, before the gate: the scripts still owed and the value
- * scripts, to a fixed point, then the parallel queue once. Returns 1 to go on; 0
+ * scripts, to a fixed point, then the load queue once. Returns 1 to go on; 0
  * when the frame ends (f->result).
  *
  * The pump is last because every one of those can ask for a load, and a frame is
- * published over a parallel queue at a standstill
+ * published over a load queue at a standstill
  * (TaskRunner_CheckPublishedAtStandstill). It can raise no script: a load that
  * ends applies nothing by itself, what waited for it lands between turns.
  */
@@ -958,7 +958,7 @@ app_frame_last_pump(
     {
         if( rounds > APP_ASYNC_STEP_LIMIT )
             app_pump_backstop("value script", rounds, 0);
-        if( app->packet_runner.frame_settle_pending &&
+        if( app->main_queue.frame_settle_pending &&
             app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
             return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
         /* An interface it mounted has value scripts of its own, and may have
@@ -966,26 +966,26 @@ app_frame_last_pump(
         if( !app_frame_eval_value_scripts(app) )
             break;
     }
-    (void)app_pump_parallel(app, 0, &steps, &moved);
-    assert(!app->packet_runner.frame_settle_pending && "a load raised a client script");
+    (void)app_load_queue_pump(app, 0, &steps, &moved);
+    assert(!app->main_queue.frame_settle_pending && "a load raised a client script");
     return 1;
 }
 
 /*
  * THE QUEUES A FRAME RUNS (the frame contract is app_work.h's, over the
- * runners). The main queue (app->packet_runner: the packets in order, the
+ * runners). The main queue (app->main_queue: the packets in order, the
  * boot, and every client script, hook, timer fire and transmit handler,
  * first in first out) HOLDS the frame: nothing is published until it is
- * drained and its script settle has reached its fixed point. The parallel
- * queue (app->frame_runner) does NOT: a task on it (a loader) is carried across
+ * drained and its script settle has reached its fixed point. The load
+ * queue (app->load_queue) does NOT: a task on it (a loader) is carried across
  * frames and a frame published over it is a correct frame, as it is over a
  * continuation that has not landed (app/app_continuation.h). Every phase that must have
- * the main queue's work done drains it through one function (App_DrainMain:
- * the packet pump, each script settle, the boot), which steps the parallel
- * queue while the main queue's head is parked on it. The parallel queue is
+ * the main queue's work done drains it through one function (App_MainQueueDrain:
+ * the packet pump, each script settle, the boot), which steps the load
+ * queue while the main queue's head is parked on it. The load queue is
  * also pumped near the top of every frame until every task is done or
  * parked (App_PumpAsync), after the logic ticks, and last before the gate.
- * The background queue gets one pump after the body (app_slice_early) and one
+ * The later queue gets one pump after the body (app_slice_early) and one
  * after the picture (App_RunSliced). Every `return 0` below names its reason (app_frame_withheld), and a reason that is not
  * the packet side's is a breach.
  */

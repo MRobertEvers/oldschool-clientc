@@ -7,7 +7,7 @@
  *
  * A region's gather asks for every record it needs in one step (400-1,100
  * of them), and the loads it starts all put their reads in ONE pass of the
- * parallel queue. Answered as asked, that pass is one executor call that
+ * load queue. Answered as asked, that pass is one executor call that
  * reads and decompresses every one of them on the game thread: 10-40 ms in
  * the REBUILD's own frame (logs/taskq/frame1_io/NOTES.md). So those answers are
  * asked of the frame's ledger one by one (ledger/ledger.h), in the order the
@@ -18,11 +18,11 @@
  * frame and for each pump between frames, and starts its counts over. A SCOPE
  * says who is asking (Platform_IO_BudgetScope):
  *
- *   PLAIN     the default: the main queue's and the deferred queue's own
+ *   PLAIN     the default: the main queue's and the later queue's own
  *             passes. A read is answered as it is asked, exactly as without a
  *             ledger. What is held is left held (only an expedite, below,
  *             answers one of those here).
- *   BUDGETED  the parallel queue's pumps (app_pump_parallel: the top of the
+ *   BUDGETED  the load queue's pumps (app_load_queue_pump: the top of the
  *             frame, between frames, after the picture) and the main
  *             queue's drain's passes of it: a cache read joins the tail of
  *             the held list, and the held list is answered from its head
@@ -37,7 +37,7 @@
  * WHAT A READ IS CHARGED: the executor's own time answering, and the walk of
  * the queue to its next call in one pump -- the steps of the tasks whose reads
  * it just answered (a record parsed, a model decoded), which cost as much
- * again as the reads. No task is stopped for it: the parallel queue is still
+ * again as the reads. No task is stopped for it: the load queue is still
  * pumped to a standstill; fewer reads are answered into it.
  *   FLUSH     an owner finishing work in place with no limit (a promoted
  *             world job, a main head waiting on detached work: app_deferred_
@@ -50,12 +50,12 @@
  * animation a tick early (rig replay241_long, logs/taskq/frame1_io/NOTES.md).
  *
  * A read held is pending (its item's `pending` count), as a read on a wire
- * is, so its task waits and the queue's contract is kept: the parallel queue
+ * is, so its task waits and the queue's contract is kept: the load queue
  * stands still with its task "waiting on a read".
  *
  * EXPEDITE: the main queue's drain, its head parked, answers at once every
  * held read the chain under the head reaches (Platform_IO_Expedite), wherever
- * it is in the list, before each of its passes of the parallel queue; a chain
+ * it is in the list, before each of its passes of the load queue; a chain
  * it cannot follow to the end, or a head that still cannot move with reads
  * held, answers everything held (FLUSH). Work the main queue waits for never
  * waits for the ledger.
@@ -101,7 +101,7 @@ struct PlatformIOBudgetStats
      * queue's drain and every other pass with no budget, expedites included. */
     int plain_items;
     uint64_t plain_us;
-    /* The parallel queue's walks between two BUDGETED calls of one pump: the
+    /* The load queue's walks between two BUDGETED calls of one pump: the
      * steps of the tasks whose reads were answered. */
     uint64_t walk_us;
     /* Held right now. */

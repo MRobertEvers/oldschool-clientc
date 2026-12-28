@@ -167,7 +167,7 @@ MainTrace_HotkeyDebugEdges(
  * summed over MAIN_LOOP_TRACE_FRAMES iterations and printed as one line with
  * the App's half (App_QueueContractTraceLine): how each iteration waited
  * (ToriRS_Pacer_LoopWait), the naps and the pumps between them, and the slack
- * the background queue was given. Also printed when the loop ends.
+ * the later queue was given. Also printed when the loop ends.
  */
 
 
@@ -283,7 +283,7 @@ MainTrace_FpsReport(struct MainFrame const* f)
              * Frames PRESENTED, not iterations run.
              *
              * These were the same number until the loop learned to skip a
-             * draw -- once while the frame queue is draining, and again
+             * draw -- once while the load queue is draining, and again
              * when the pacer steps the draw budget down on a machine that
              * cannot hold the rate. Counting iterations after that reports a
              * frame rate nobody is looking at: the loop can spin at 49/s

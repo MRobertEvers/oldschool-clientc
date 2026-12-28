@@ -2,7 +2,7 @@
 #define SRC_GAME_TASK_GAMEPROTO_EXEC_H
 
 /*
- * One inbound packet = one Task. Enqueued FIFO on app->packet_runner (the
+ * One inbound packet = one Task. Enqueued FIFO on app->main_queue (the
  * serial game-action pipeline), so packets execute in wire order across IO
  * yields, and any follow-on task a packet enqueues (interface slot mount,
  * world rebuild) runs before the next packet: app_pump_net_packets pops one
@@ -40,7 +40,7 @@ rebuild_square_rect(
  * One task object is made per server packet and dropped when the packet has
  * been applied: 4 KB each, eighty on the tick a bank opens. The executor keeps
  * finished ones and the next packet takes one (task_gameproto_exec.c). Call
- * this once the packet queue has been freed; tasks released after it are
+ * this once the main queue has been freed; tasks released after it are
  * freed, not kept.
  */
 void

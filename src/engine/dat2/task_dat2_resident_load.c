@@ -12,7 +12,7 @@
  *
  * Per table: its reference table (opened here when the profile's preload did
  * not), then waves of RESIDENT_WAVE groups, all in flight at once (siblings
- * on the parallel queue): each a PREFETCH of the wave's ids, so a lane whose
+ * on the load queue): each a PREFETCH of the wave's ids, so a lane whose
  * groups live on a server (the browser; a desktop with a JS5 backing) has
  * them in its executor's store, then a GATHER of the same range, which hands
  * the raw containers over. On a desktop reading its own disk the PREFETCH is answered

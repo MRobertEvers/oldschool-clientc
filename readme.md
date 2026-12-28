@@ -168,9 +168,9 @@ There are three queues:
 
 | queue | what is on it | the picture |
 |---|---|---|
-| the main queue, `app->packet_runner` | packets, the boot, and what they start behind themselves, one at a time and in order; a client script has its turn between two of them | waits |
-| the load queue, `app->frame_runner` | reads and what is decoded from them; every task that can run does, each frame | does not wait, unless the main queue waits for one of them |
-| the later queue, `app->background_runner` | work nobody waits for, a unit at a time while the ledger says there is room | does not wait |
+| the main queue, `app->main_queue` | packets, the boot, and what they start behind themselves, one at a time and in order; a client script has its turn between two of them | waits |
+| the load queue, `app->load_queue` | reads and what is decoded from them; every task that can run does, each frame | does not wait, unless the main queue waits for one of them |
+| the later queue, `app->later_queue` | work nobody waits for, a unit at a time while the ledger says there is room | does not wait |
 
 The whole rule is the first comment of [`src/app/work/app_work.h`](src/app/work/app_work.h);
 the folder holds the code that carries it out.

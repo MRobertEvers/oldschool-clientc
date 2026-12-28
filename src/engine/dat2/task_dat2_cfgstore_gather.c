@@ -10,7 +10,7 @@
  * from: the config groups CfgStore_ConfigGroups names and every group of
  * table 21, each a PREFETCH (so a lane whose groups live on a server has them
  * in its executor's store) then a GATHER that hands the raw containers over,
- * all on the wire at once (siblings on the parallel queue), as the resident
+ * all on the wire at once (siblings on the load queue), as the resident
  * fill does (task_dat2_resident_load.c).
  *
  * The config groups are gathered with `keep` (ToriRS_IO_QueueCacheGatherKeep):

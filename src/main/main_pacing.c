@@ -217,7 +217,7 @@ static int
 web_boot_can_run_now(struct MainHost* host)
 {
     assert(host);
-    struct ToriRS_Task const* head = host->app.packet_runner.queue->head;
+    struct ToriRS_Task const* head = host->app.main_queue.queue->head;
 
     /* A boot queued during this frame after its pump (the title swap's bake,
      * app_title_swap_if_pending) has not been seen by any pump yet: it is
@@ -436,7 +436,7 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
     /*
      * The cap paces the screen, not the pipeline.
      *
-     * App_RunOnce pumps the parallel queue to a standstill every frame (no
+     * App_RunOnce pumps the load queue to a standstill every frame (no
      * bound: APP_ASYNC_STEP_LIMIT is a runaway backstop that aborts), and it
      * ends with work left only when that work waits -- on a read the
      * platform has not answered, or on a join. Sleeping out the rest of the
@@ -445,7 +445,7 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
      * the reason an uncapped run once reached the world visibly sooner than
      * a capped one on the same machine. Nor does it go straight on: work
      * that only waits cannot be moved by another frame, and a loop that
-     * went round again for it spun the parallel queue against reads still
+     * went round again for it spun the load queue against reads still
      * on the wire. So the wait is decided by what is queued
      * (ToriRS_Pacer_LoopWait, pacer.h): nothing -- the ordinary sleep; work
      * that can run now (the boot asked for its next frame) -- no wait; work
@@ -470,15 +470,15 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
     /* What the frame has left is a ready sealed task's, and only a wait in naps gives it
      * more than one slice. A frame-locked run decides this too, and gives it no more. */
     if( f->loop_wait == TORIRS_LOOP_WAIT_SLEEP &&
-        ToriRS_TaskQueue_SealedReady(host->app.background_runner.queue) )
+        ToriRS_TaskQueue_SealedReady(host->app.later_queue.queue) )
     {
         TaskRunner_ContractBreach("the loop sleeps a frame out with a sealed task ready (App_AsyncPending)");
         assert(0 && "the loop sleeps with a sealed task ready");
     }
     /* A frame-locked run (GameClock_FrameLocked) sleeps a NAP out whole: the
-     * pumps between naps would move the parallel and background queues by
+     * pumps between naps would move the load and later queues by
      * however many naps the wall clock fitted in, and such a run's frames
-     * must not depend on that (app_background_deadline). The next frame's
+     * must not depend on that (app_later_queue_deadline). The next frame's
      * pumps take up whatever answered meanwhile. */
     if( f->loop_wait == TORIRS_LOOP_WAIT_NAP && GameClock_FrameLocked(&host->clock) )
         f->loop_wait = TORIRS_LOOP_WAIT_SLEEP;
@@ -505,7 +505,7 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
             App_AsyncPending(&host->app),
             App_AsyncRunnable(&host->app),
             App_MainQueueWaitsOnRead(&host->app),
-            host->app.packet_runner.queue->head ? host->app.packet_runner.queue->head->name : "-");
+            host->app.main_queue.queue->head ? host->app.main_queue.queue->head->name : "-");
     if( f->loop_wait != TORIRS_LOOP_WAIT_NONE )
     {
         /*

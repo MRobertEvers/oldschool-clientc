@@ -404,14 +404,14 @@ static struct ToriDraw_Scene* g_scene = NULL;
 /* The harness's assets table: its SOUND loader queues the provider's load on
  * the harness runner, which `frame` drains. NULL with no cache. */
 static struct Assets* g_assets = NULL;
-/* The harness's background queue: a dat2 effect is rendered in its time
+/* The harness's later queue: a dat2 effect is rendered in its time
  * (task_dat2_sound_load.c). NULL with no cache. */
 static struct TaskRunner* g_compute = NULL;
 /* The harness's sealed tasks. NULL with no cache. */
 static struct CoopBridge* g_coop = NULL;
 
 /* Settle what the loads need, as a frame does: the asset queue drained, then
- * the background queue, until neither has work (a load joined on a render
+ * the later queue, until neither has work (a load joined on a render
  * resumes on the asset queue once the render ends). */
 static void
 drain_loads(struct TaskRunner* runner)
@@ -908,7 +908,7 @@ harness_init(
     ToriRS_TaskQueue_SetTriggers(harness->compute.queue, ToriRS_TaskQueue_Triggers(harness->task_queue));
     harness->compute.pass = ToriRS_Pass_New();
     harness->compute.px = harness->px;
-    harness->compute.role = TASK_RUNNER_ROLE_BACKGROUND;
+    harness->compute.role = TASK_RUNNER_ROLE_LATER;
     harness->compute.parallel = 1;
     g_compute = &harness->compute;
 
@@ -916,7 +916,7 @@ harness_init(
     harness->runner.pass = harness->pass;
     harness->runner.px = harness->px;
     /* As the client's: a load waits for reads that are behind it here. */
-    harness->runner.role = TASK_RUNNER_ROLE_PARALLEL;
+    harness->runner.role = TASK_RUNNER_ROLE_LOAD;
     harness->runner.parallel = 1;
     harness->worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(harness->worker);

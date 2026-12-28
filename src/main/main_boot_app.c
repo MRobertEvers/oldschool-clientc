@@ -28,9 +28,9 @@ MainBoot_App(
     if( host->app.provider )
     {
         CacheProvider_SetArchiveInvalidateHook(host->app.provider, PlatformX_IO_ArchiveInvalidateHook,
-                                               host->app.frame_runner.px);
-        CacheProvider_SetArchiveReprimeHook(host->app.provider, PlatformX_IO_ArchiveReprimePendingHook, host->app.frame_runner.px);
-        PlatformX_IO_SetReprimeTickHook(host->app.frame_runner.px, CacheProvider_ArchiveReprimeTick, host->app.provider);
+                                               host->app.load_queue.px);
+        CacheProvider_SetArchiveReprimeHook(host->app.provider, PlatformX_IO_ArchiveReprimePendingHook, host->app.load_queue.px);
+        PlatformX_IO_SetReprimeTickHook(host->app.load_queue.px, CacheProvider_ArchiveReprimeTick, host->app.provider);
     }
 #else
     /* The browser's half: platform_web_io.js drops its decoded copy, resident
@@ -38,7 +38,7 @@ MainBoot_App(
      * the index against IndexedDB (src/web/torirs_js5.js invalidateArchive). */
     if( host->app.provider )
         CacheProvider_SetArchiveInvalidateHook(host->app.provider, PlatformWeb_IO_ArchiveInvalidateHook,
-                                               host->app.frame_runner.px);
+                                               host->app.load_queue.px);
 #endif
     ToriRS_BootTelemetry_Mark("app_init:done");
     if( host->cfg.viewer.preview_bmp )

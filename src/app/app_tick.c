@@ -16,7 +16,7 @@
  * The song the player asks for, as a continuation that awaits it. The
  * loader (ASSET_KIND_MUSIC, engine/dat2/task_dat2_music_load.c) reads the
  * track, its instruments and their samples on this queue, decodes them on the
- * background queue, and installs the song into the player at its end, with
+ * later queue, and installs the song into the player at its end, with
  * every sample ready -- so a song starts only when it can be played whole.
  * The player refuses that install if a newer request came meanwhile
  * (ToriRS_Music_Installed).
@@ -187,7 +187,7 @@ app_tick_note_main_queue(struct App const* app)
 
     if( !TaskRunner_ContractTrace() )
         return;
-    for( struct ToriRS_Task const* t = app->packet_runner.queue->head; t; t = t->next )
+    for( struct ToriRS_Task const* t = app->main_queue.queue->head; t; t = t->next )
         n++;
     if( n > s_main_queue_longest )
         s_main_queue_longest = n;
@@ -226,7 +226,7 @@ App_SavePending(struct App* app)
     }
     /* A slice that is already over: every ready task is stepped once, which is
      * what hands these writes to the platform. */
-    App_RunBackground(app, 0);
+    App_LaterQueueRun(app, 0);
 }
 
 /*

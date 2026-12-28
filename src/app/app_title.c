@@ -1037,7 +1037,7 @@ app_login_refresh_jag_checksums(struct App* app)
     assert(app);
     if( !CacheMounts_JagCrcFromOnDemand(&app->cache_mounts) || !app->net || !app->net->rev )
         return;
-    if( PlatformXIO_Dat1OnDemandJagChecksumsRefresh(app->frame_runner.px, crc) == 0 )
+    if( PlatformXIO_Dat1OnDemandJagChecksumsRefresh(app->load_queue.px, crc) == 0 )
         GameProtoRev_SetJagChecksums(app->net->rev, crc);
 #else
     (void)app;
@@ -1062,10 +1062,10 @@ app_login_refresh_archive_crcs(struct App* app)
     assert(app);
     assert(app->net);
 #if defined(TORIRS_PLATFORM_WEB)
-    count = PlatformWeb_IO_ArchiveCrcs(app->frame_runner.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
+    count = PlatformWeb_IO_ArchiveCrcs(app->load_queue.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
 #else
-    if( PlatformX_IO_HasDat2Disk(app->frame_runner.px) )
-        count = PlatformX_IO_ArchiveCrcs(app->frame_runner.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
+    if( PlatformX_IO_HasDat2Disk(app->load_queue.px) )
+        count = PlatformX_IO_ArchiveCrcs(app->load_queue.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
 #endif
     ToriRS_Network_SetArchiveCrcs(app->net, crc, count);
 }

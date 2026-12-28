@@ -102,7 +102,7 @@ lane_open(
     lane->runner.queue = ToriRS_TaskQueue_New();
     lane->runner.pass = ToriRS_Pass_New();
     lane->runner.px = lane->px;
-    lane->runner.role = TASK_RUNNER_ROLE_PARALLEL;
+    lane->runner.role = TASK_RUNNER_ROLE_LOAD;
     lane->runner.parallel = 1;
     lane->bc = dat2_buildcache_new();
     lane->provider = dat2_buildcache_as_provider(lane->bc);

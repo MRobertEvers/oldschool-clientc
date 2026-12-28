@@ -46,7 +46,7 @@
  *              -- cancels the older; asking again for what is already
  *              pending only makes it due at once.
  *   release    a script runs inside the settle, and the settle drains the
- *              parallel queue, so a load made from a script is stepped by the
+ *              load queue, so a load made from a script is stepped by the
  *              settle that is running the script, in the same frame: the load
  *              never leaves the frame it was meant to leave. Measured: taking
  *              the skill guide's 82 obj icons off the script's yield onto a
@@ -146,7 +146,7 @@ app_tasks_ground_tick(struct App* app)
     /* No icon asked for yet: nothing counts from a tick. */
     if( !app->tasks_ground )
         return;
-    /* Places a tick opens are taken in the deferred pass after its frame's
+    /* Places a tick opens are taken in the later-queue pass after its frame's
      * body, the one pass the icons get: a frame's ticks add theirs up, and
      * what that pass left untaken is not carried past the next frame's
      * first tick (an idle stretch does not bank a burst). Bounded by the

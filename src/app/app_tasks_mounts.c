@@ -5,7 +5,7 @@
  * OPENSUB / MOVESUB / RESYNC and old-format slot mounts): the pack's models,
  * kit models and seed inventory models, which the mount task no longer waits
  * for (the pack, the bake, the load scripts and the transmits stay required,
- * on the packet queue); and a player-model widget's build
+ * on the main queue); and a player-model widget's build
  * (IF_SETPLAYERMODEL_*), keyed on its component and a composition generation
  * so a stale build never overwrites a newer one, the last built model kept
  * until the new one is applied.
@@ -216,7 +216,7 @@ MountModelContinuation_Step(struct RS_Continuation* row)
      *    kind names (CreateTask_PlayerAppearanceLoad, joined). */
     if( self->want == INTERFACE_OPEN_WANT_AVATAR )
         PT_CONTINUATION_AWAIT_TASK(
-            app->assets, app->frame_runner.queue, CreateTask_PlayerAppearanceLoad(app->provider));
+            app->assets, app->load_queue.queue, CreateTask_PlayerAppearanceLoad(app->provider));
     else
         PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
 
@@ -438,7 +438,7 @@ App_RootVisualsContinuation(struct App* app)
         added += mount_model_continuation(app, models->slots[i]);
     if( TaskRunner_ContractTrace() )
         TORI_TELEM_LINE(QUEUE_CONTRACT,
-            "queue_contract: trace mounts: root %d built at frame %ld; %d model(s) left to parallel tasks\n",
+            "queue_contract: trace mounts: root %d built at frame %ld; %d model(s) left to load-queue tasks\n",
             RS_BootState_InterfaceId(&app->boot),
             g_torirs_frame_no,
             added);

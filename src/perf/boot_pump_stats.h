@@ -9,7 +9,7 @@
  * in total, and how many of those frames reached the per-frame step budget.
  * The last one says whether the boot is bound by work or by the frame loop
  * handing it too few slices. After the boot: the frames that used their whole
- * budget with work still pending, and the steps they ran -- the frame queue
+ * budget with work still pending, and the steps they ran -- the load queue
  * being drip-fed a slice at a time. A pump that is not a frame counts no
  * frame, and a frame that settled a CS2 transaction is not a busy frame.
  *

@@ -328,7 +328,7 @@ region_start(struct Task_WorldRegion* self)
 }
 
 /* The next few of the locs that are not here asked for; false once all of them
- * are. Their loads run on the parallel queue, which asks the ledger for nothing:
+ * are. Their loads run on the load queue, which asks the ledger for nothing:
  * a whole window's in one go was 3-6 ms of one frame. */
 static bool
 region_locs(struct Task_WorldRegion* self)
@@ -468,7 +468,7 @@ app_world_region_make(
     }
     WorldAsk_Move(&region_maker(region)->ask, &s->ask);
     region->task = &self->task;
-    ToriRS_TaskQueue_Add(s->app->background_runner.queue, region->task);
+    ToriRS_TaskQueue_Add(s->app->later_queue.queue, region->task);
 }
 
 /* ---- read ----------------------------------------------------------------- */
@@ -735,7 +735,7 @@ app_world_region_cancel(
 
     /* What makes it stops at its next unit. */
     if( region->task )
-        ToriRS_TaskQueue_Remove(s->app->background_runner.queue, region->task);
+        ToriRS_TaskQueue_Remove(s->app->later_queue.queue, region->task);
     region->task = NULL;
     app_world_region_free(s, id, 0, 1, 1);
 }

@@ -239,11 +239,11 @@ struct ToriRS_Slice
     /** The deadline has been seen to pass; sticky for the rest of the pass. */
     int spent;
     /**
-     * This pass's queue is the one that is time-sliced: the background
+     * This pass's queue is the one that is time-sliced: the later
      * queue (or a runner with no role, a test's). Set by the runner for the
      * pass it gives a deadline (TaskRunner_StepUntil), and by nothing else.
      *
-     * Only the background queue is given a slice (the frame contract, app_work.h).
+     * Only the later queue is given a slice (the frame contract, app_work.h).
      * On any other every unit fits.
      */
     int sliced;
@@ -385,19 +385,19 @@ struct ToriRS_TaskQueue
     /*
      * Where the children a task on this queue AWAITS go (Task_Spawn): set
      * once by the queue's owner (ToriRS_TaskQueue_SetChildren), NULL for "on
-     * this queue itself". The client's main queue names the parallel queue,
+     * this queue itself". The client's main queue names the load queue,
      * because its head runs alone and its children must run beside it; the
-     * parallel and background queues keep theirs (app.c, App_Init).
+     * load and later queues keep theirs (app/work/app_work_init.c).
      */
     struct ToriRS_TaskQueue* children;
     /*
-     * The DEFERRED queue: a task on it is DETACHED -- nothing on the main
+     * The LATER queue: a task on it is DETACHED -- nothing on the main
      * queue awaits it, and it is given time rather than drained. Set once by
-     * the queue's owner (ToriRS_TaskQueue_SetDeferred; the client's
-     * background queue, App_Init). A main-queue task never waits for a
+     * the queue's owner (ToriRS_TaskQueue_SetLater; the client's
+     * later queue, App_Init). A main-queue task never waits for a
      * trigger one owns (Task_Detached, task_runner.h).
      */
-    int deferred;
+    int later;
     /* Nobody may keep the head of it waiting: what it waits for is marked
      * (task_trigger.h, WAITED FOR). The main queue. */
     int waited_for;
@@ -439,7 +439,7 @@ ToriRS_TaskQueue_Ready(
     assert(task);
     assert(!task->parked);
     row = task->unit.amount > 0 && task->unit.kind != LEDGER_NO_KIND ? ToriRS_ReadyRow(task->unit.kind) : 0;
-    if( queue->deferred && ToriRS_TaskWaited(task) )
+    if( queue->later && ToriRS_TaskWaited(task) )
         row = TASK_READY_WAITED;
     if( task->ready.listed && task->ready.row == row )
         return;
@@ -955,13 +955,13 @@ Task_QueueOf(struct ToriRS_Task const* task)
     return task->queue;
 }
 
-/** Mark `queue` as the deferred queue (ToriRS_TaskQueue::deferred). Set
+/** Mark `queue` as the later queue (ToriRS_TaskQueue::later). Set
  *  once, by the queue's owner. */
 static inline void
-ToriRS_TaskQueue_SetDeferred(struct ToriRS_TaskQueue* queue)
+ToriRS_TaskQueue_SetLater(struct ToriRS_TaskQueue* queue)
 {
     assert(queue != NULL);
-    queue->deferred = 1;
+    queue->later = 1;
 }
 
 /** Mark `queue` as the one that nobody may keep waiting (ToriRS_TaskQueue::waited_for):
@@ -974,7 +974,7 @@ ToriRS_TaskQueue_SetWaitedFor(struct ToriRS_TaskQueue* queue)
 }
 
 /**
- * Is `task` running DETACHED: on the deferred queue, or run inline by a task
+ * Is `task` running DETACHED: on the later queue, or run inline by a task
  * that is? A task on no queue (run by hand) is not.
  */
 static inline int
@@ -984,7 +984,7 @@ Task_Detached(struct ToriRS_Task const* task)
 
     assert(task != NULL);
     queue = Task_QueueOf(task);
-    return queue && queue->deferred;
+    return queue && queue->later;
 }
 
 /** Where a child `parent` awaits goes: the children queue of the queue
@@ -1023,8 +1023,8 @@ task_queue_add_counted(
  * AWAIT SEVERAL: start `child` beside `parent`, counted on `join` (an int in
  * `parent`), for a PT_TASK_JOIN on it. The child goes where the children of
  * the parent's queue go (Task_ChildQueue): a task on the main queue puts it
- * on the parallel queue, one on the parallel queue on the parallel queue, one
- * on the background queue on the background queue. No call site names a
+ * on the load queue, one on the load queue on the load queue, one
+ * on the later queue on the later queue. No call site names a
  * queue. `child` records `parent` (ToriRS_Task::join_parent).
  *
  * `child` may be NULL: every CreateTask_*Load returns NULL for a record that
@@ -1050,7 +1050,7 @@ Task_Spawn(
 
 /**
  * Task_Spawn onto a queue the CALLER names: a DETACHED HEAVY HALF on the
- * deferred queue, time-sliced, of a task on the parallel queue, which is pumped
+ * later queue, time-sliced, of a task on the load queue, which is pumped
  * without a clock and joins it. A main-queue task waiting on such a load has the half
  * run at once (task_trigger.h, WAITED FOR). Anything else spawns with
  * Task_Spawn, where its parent is.
@@ -1411,7 +1411,7 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
  * by Task_Spawn) has ended.
  *
  * The siblings run on the queue Task_Spawn chose -- for a task on the main or
- * the parallel queue, the parallel queue, where the runner puts all their
+ * the load queue, the load queue, where the runner puts all their
  * reads on the wire together -- and the parent PARKS on
  * the count (TASK_AWAIT_COUNT): it is not stepped until the last sibling's
  * end takes the count to zero. Unlike a residency wait it needs no budget: a

@@ -101,7 +101,7 @@ app_cs2jit_frame(struct App* app)
     if( !app->cs2jit || CS2JitCache_MemoryOnly(app->cs2jit) )
         return;
     (void)CS2JitCache_MaybeStore(
-        app->cs2jit, PlatformWindow_Ticks64(), app->background_runner.queue, App_CS2JitLookup, app->provider); /* wall-clock: the CS2 jit cache store's write-behind delay */
+        app->cs2jit, PlatformWindow_Ticks64(), app->later_queue.queue, App_CS2JitLookup, app->provider); /* wall-clock: the CS2 jit cache store's write-behind delay */
 }
 
 /*
@@ -123,7 +123,7 @@ app_cs2jit_flush(struct App* app)
     if( !CS2JitCache_StoreWanted(app->cs2jit, PlatformWindow_Ticks64()) ) /* wall-clock: the CS2 jit cache store's write-behind delay */
         return;
     CS2JitCache_StoreBegin(app->cs2jit);
-    TaskRunner_RunAlone(app->frame_runner.px, CreateTask_CS2JitPackStore(app->cs2jit, App_CS2JitLookup, app->provider));
+    TaskRunner_RunAlone(app->load_queue.px, CreateTask_CS2JitPackStore(app->cs2jit, App_CS2JitLookup, app->provider));
 #else
     (void)app;
 #endif
@@ -140,9 +140,9 @@ app_cs2jit_report(struct App* app)
 #if !defined(TORIRS_PLATFORM_WEB)
     {
         struct PlatformX_IO_DerivedStats io;
-        char const* dir = PlatformX_IO_DerivedDir(app->frame_runner.px);
+        char const* dir = PlatformX_IO_DerivedDir(app->load_queue.px);
 
-        PlatformX_IO_DerivedStats(app->frame_runner.px, &io);
+        PlatformX_IO_DerivedStats(app->load_queue.px, &io);
         TORIRS_REPORT(
             "cs2jit_io: dir=%s reads=%d misses=%d read_bytes=%lld read=%.3fms writes=%d failures=%d "
             "write_bytes=%lld write=%.3fms\n",

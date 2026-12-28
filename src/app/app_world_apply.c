@@ -528,7 +528,7 @@ App_WorldApplyNpcType(
             if( World_NpcBodyCustom(app->world, npc)->active )
                 npc->body_serial++;
             /* The type's body, when it is not resident yet: an npc the
-             * server named waits for it on the parallel queue. */
+             * server named waits for it on the load queue. */
             if( npc->server_slot >= 0 )
                 App_NpcBodyContinuation(app, world_idx);
             /* The drawn type changed; base_npc_id -- the multinpc shell --

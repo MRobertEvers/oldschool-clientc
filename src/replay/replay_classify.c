@@ -36,7 +36,7 @@
  *             as linear play has it), PACKET_GROUP_START (a no-op that only
  *             sizes a group). DATA_LAND, DATA_LOC and their _DONE frames
  *             (LostCity 225's map transfer): net hands them to the cache
- *             source as they arrive, before the packet queue, so the chase
+ *             source as they arrive, before the main queue, so the chase
  *             never executes them; they are the transport's, like the rest
  *             of this row. The replay's own messages (the chase's tile and
  *             chat, the keyframe) are control frames, not packets

@@ -752,7 +752,7 @@ static struct RS_ContinuationDef const k_MapAnimBodyContinuation = {
 /*
  * A body whose assets are all resident when its packet arrives is put on
  * at once, by the packet, with no task: a task would dress it only in the
- * deferred pass after this frame is drawn, a frame late (and a short flight
+ * later-queue pass after this frame is drawn, a frame late (and a short flight
  * could be over by then and never be drawn at all). The task's own checks
  * hold here by construction -- the row was just made in `world`, so it is
  * there, its key is new (no earlier task can be pending for it), and the

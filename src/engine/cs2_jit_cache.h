@@ -14,11 +14,11 @@
  * in memory exactly as with no cache at all.
  *
  *   boot          CS2JitCache_New, then Task_CS2JitPackLoad (task_cs2_jit_pack.h)
- *                 on the parallel queue: DERIVED_READ, then _PackLanded/_PackAbsent
+ *                 on the load queue: DERIVED_READ, then _PackLanded/_PackAbsent
  *   script load   CacheProvider_ClientScriptJit (below), between the decode
  *                 and CacheProvider_ClientScriptAdd
  *   each frame    CS2JitCache_MaybeStore: when something new was built and
- *                 STORE_MS has passed, Task_CS2JitPackStore on the background
+ *                 STORE_MS has passed, Task_CS2JitPackStore on the later
  *                 queue: plan, serialize in units, DERIVED_WRITE, _StoreDone
  *
  * The state functions here take no task and do no IO, so the unit test drives

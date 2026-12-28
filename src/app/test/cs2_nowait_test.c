@@ -212,10 +212,10 @@ fixture_init(struct Fixture* fx)
     fx->app.provider = &fx->provider;
     VarPManager_Init(&fx->app.varps);
     (void)VarPManager_SetVarpTypes(&fx->app.varps, &varp_type, 1);
-    fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
-    fx->app.background_runner.queue = fx->app.frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(fx->app.frame_runner.queue);
+    fx->app.load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.load_queue.queue, &fx->app.trigger_state);
+    fx->app.later_queue.queue = fx->app.load_queue.queue;
+    ToriRS_TaskQueue_SetLater(fx->app.load_queue.queue);
     fx->app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(fx->app.scene);
     UITreeSceneBridge_Init(&fx->app.bridge, fx->app.scene, &fx->provider);
@@ -243,19 +243,19 @@ fixture_free(struct Fixture* fx)
     (void)RS_Pending_Cancel(fx->app.pending, RS_PendingScope_All());
     for( int pass = 0; pass < 4; pass++ )
     {
-        struct ToriRS_Task* task = fx->app.frame_runner.queue->head;
+        struct ToriRS_Task* task = fx->app.load_queue.queue->head;
         while( task )
         {
             struct ToriRS_Task* next = task->next;
             if( !task->parked )
-                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->pass, task);
+                (void)ToriRS_TaskQueue_RunTask(fx->app.load_queue.queue, fx->pass, task);
             task = next;
         }
     }
     CS2VM2_Free(&fx->vm);
     RS_CS2Host_Free(&fx->app.host);
     UITree_Free(fx->app.tree);
-    ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
+    ToriRS_TaskQueue_Free(fx->app.load_queue.queue);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
     ToriRS_Pass_Free(fx->pass);
@@ -267,7 +267,7 @@ fixture_free(struct Fixture* fx)
     CacheProvider_FreeEngineCaches(&fx->provider);
 }
 
-/* Step the parallel queue until nothing more can progress, as a frame does. */
+/* Step the load queue until nothing more can progress, as a frame does. */
 static void
 pump(struct Fixture* fx)
 {
@@ -276,12 +276,12 @@ pump(struct Fixture* fx)
         struct ToriRS_Task* task;
 
         TestContinuations_BetweenTurns(fx->app.pending);
-        task = fx->app.frame_runner.queue->head;
+        task = fx->app.load_queue.queue->head;
         while( task )
         {
             struct ToriRS_Task* next = task->next;
             if( !task->parked )
-                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->pass, task);
+                (void)ToriRS_TaskQueue_RunTask(fx->app.load_queue.queue, fx->pass, task);
             task = next;
         }
     }
@@ -433,7 +433,7 @@ test_late_font(void)
     TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 495, ASSET_CONFIG_FONT) == 1, "and asks for nothing more");
     Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_CONFIG, 495, ASSET_CONFIG_FONT), false);
     pump(&fx);
-    TEST_ASSERT(fx.app.frame_runner.queue->head == NULL, "a load that ended without it ends the fill");
+    TEST_ASSERT(fx.app.load_queue.queue->head == NULL, "a load that ended without it ends the fill");
     fixture_free(&fx);
 }
 

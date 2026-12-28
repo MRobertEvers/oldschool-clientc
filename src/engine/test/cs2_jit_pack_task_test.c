@@ -101,8 +101,8 @@ check_never_settle(
     struct Session* s,
     char const* when)
 {
-    CT_CHECK(s->frame.frame_settle_pending == 0, "%s: the frame queue's settle flag stays 0", when);
-    CT_CHECK(s->background.frame_settle_pending == 0, "%s: the background queue's settle flag stays 0", when);
+    CT_CHECK(s->frame.frame_settle_pending == 0, "%s: the load queue's settle flag stays 0", when);
+    CT_CHECK(s->background.frame_settle_pending == 0, "%s: the later queue's settle flag stays 0", when);
 }
 
 static void

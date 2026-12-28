@@ -173,14 +173,14 @@ test_what_must_not_latch(void)
 static void
 test_what_waits(void)
 {
-    printf("TEST: the rows that hold the packet queue say so\n");
+    printf("TEST: the rows that hold the main queue say so\n");
 
     CHECK(gameproto_packet_kind(PKT_NAME_IF_OPENSUB)->wait & GAMEPROTO_WAIT_REQUIRED, "a mount");
     CHECK(gameproto_packet_kind(PKT_NAME_REBUILD_NORMAL)->wait == GAMEPROTO_WAIT_PARALLEL,
         "a rebuild holds nothing back: its new world is made beside the old one");
     CHECK(gameproto_packet_kind(PKT_NAME_NPC_INFO)->wait & GAMEPROTO_WAIT_REQUIRED, "npc configs");
     CHECK(gameproto_packet_kind(PKT_NAME_LOC_ADD_CHANGE)->wait == GAMEPROTO_WAIT_PARALLEL,
-        "a loc change waits on the parallel queue only");
+        "a loc change waits on the load queue only");
     CHECK(gameproto_packet_kind(PKT_NAME_IF_SETTEXT)->wait == GAMEPROTO_WAIT_NONE, "a text write");
 }
 

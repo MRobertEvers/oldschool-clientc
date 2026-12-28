@@ -4,18 +4,18 @@
  * Three real queues (main FIFO, parallel, deferred) on one real PlatformX_IO
  * reading a real dat1 cache, on a clock the test drives
  * (PlatformX_IO_SetBudgetClock: every clock read is 100 us later). A deferred
- * "gather" fans 30 loads out on the parallel queue, and the parallel pump
+ * "gather" fans 30 loads out on the load queue, and the load-queue pump
  * answers what one 1,000-us window pays for: the rest is held. Then two
  * main-queue tasks wait:
  *
  *   - one on a load the GATHER started, whose read is held (it waits on that
  *     load's end: a trigger the load owns);
  *   - one on a load of its own, started in the drain's own pass of the
- *     parallel queue, while the held list is long (its read joins the tail).
+ *     load queue, while the held list is long (its read joins the tail).
  *
- * The drain below is the App's (app_main_queue.c app_drain_main_body), step for
+ * The drain below is the App's (app_main_queue.c app_main_queue_drain_body), step for
  * step: settle the main queue; while its head is parked, one BUDGETED pass of the
- * parallel queue. What the head waits for has the mark (task_trigger.h): its held read
+ * load queue. What the head waits for has the mark (task_trigger.h): its held read
  * is answered when it gets it, and none it asks for later is held. Both
  * tasks must end in ONE drain, with the window long spent and the gather's
  * reads still held behind them: neither waited for a window, and nothing was
@@ -112,7 +112,7 @@ new_load(
     return t;
 }
 
-/* The gather: 30 loads on the parallel queue, counted on its join. */
+/* The gather: 30 loads on the load queue, counted on its join. */
 struct Gather
 {
     struct ToriRS_Task task;
@@ -257,7 +257,7 @@ may_hold(
     return !ToriRS_TaskWaited(ToriRS_IO_AskOf(item)->landed.subs);
 }
 
-/* The App's drain, step for step (app_drain_main_body). Returns its rounds. */
+/* The App's drain, step for step (app_main_queue_drain_body). Returns its rounds. */
 static int
 drain(
     struct TaskRunner* main_queue,
@@ -326,7 +326,7 @@ main(
     runner_init(&main_queue, px, 0, TASK_RUNNER_ROLE_NONE);
     runner_init(&parallel, px, 1, TASK_RUNNER_ROLE_NONE);
     runner_init(&deferred, px, 1, TASK_RUNNER_ROLE_NONE);
-    ToriRS_TaskQueue_SetDeferred(deferred.queue);
+    ToriRS_TaskQueue_SetLater(deferred.queue);
     /* One trigger state for the three queues and the assets table, as the
      * App's runners share theirs: a task parked on a load wakes wherever it
      * waits. */
@@ -340,7 +340,7 @@ main(
     PlatformX_IO_SetHoldFilter(px, may_hold, NULL);
     assert(assets);
 
-    /* The REBUILD's frame: the gather fans out, the parallel pump answers
+    /* The REBUILD's frame: the gather fans out, the load-queue pump answers
      * one window's worth. */
     window(px, 1000);
     gather = calloc(1, sizeof(*gather));

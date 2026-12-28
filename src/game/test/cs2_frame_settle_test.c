@@ -332,10 +332,10 @@ test_external_wait_retains_last_frame(void)
 /*
  * Cross-queue wait: the layout-switch deadlock.
  *
- * IF_OPENTOP starts a tree rebuild on app->frame_runner and flips the app into
+ * IF_OPENTOP starts a tree rebuild on app->load_queue and flips the app into
  * APP_STATE_BOOTING; the IF_OPENSUB mounts that follow it in the same packet
- * burst land on app->packet_runner and must wait for that rebuild. Only the
- * frame loop steps app->frame_runner, so the exec settle has to END rather than keep
+ * burst land on app->main_queue and must wait for that rebuild. Only the
+ * frame loop steps app->load_queue, so the exec settle has to END rather than keep
  * stepping — a ready-yield loop here is a busy-wait no amount of stepping can
  * break, and it froze the client on every Display-panel layout change.
  *
@@ -464,7 +464,7 @@ test_cross_queue_wait_ends_the_settle(void)
  * That is not a hypothetical: every asset wait in the client is one level
  * down. Task_NpcMultiLoad is awaited by the NPC_INFO packet task on the serial
  * exec queue, as the world load once was by the REBUILD_NORMAL one, and they
- * queue their reads onto the FRAME queue. A cold region rebuild reported
+ * queue their reads onto the LOAD queue. A cold region rebuild reported
  * every map square "unavailable (missing archive)" and every npc in it
  * "models failed to load" out of a cache that held all of them.
  *
@@ -624,7 +624,7 @@ test_a_childs_block_is_the_parents_block(void)
  * 44-read music chain kept the last frame on screen for 1.6 s at the
  * Inferno's door with no script anywhere near the tree. Now the scripts are
  * on the main queue and a stream is never posted there: it is on the
- * parallel queue, which the settle of the main queue does not wait for.
+ * load queue, which the settle of the main queue does not wait for.
  */
 static void
 test_a_stream_does_not_hold_the_frame(void)
@@ -643,7 +643,7 @@ test_a_stream_does_not_hold_the_frame(void)
     parallel.pass = ToriRS_Pass_New();
     parallel.px = &px;
     parallel.parallel = 1;
-    /* On the parallel queue, like every asset load. The same task posted on
+    /* On the load queue, like every asset load. The same task posted on
      * the main queue is test_external_wait_retains_last_frame, which gets
      * WAITING out of the identical read -- the queue is the difference. */
     stream = new_mutate_task(&widgets, &px, 1);

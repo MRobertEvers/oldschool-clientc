@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """browser_probe.take_frame: a frame is taken only when all of it is in,
-however the reads cut it. browser_probe.background_longest: the background
+however the reads cut it. browser_probe.background_longest: the later
 queue's longest step and unit out of a traced client log.
 
     python3 -m unittest tools/web/test_browser_probe.py
@@ -44,12 +44,12 @@ class TakeFrame(unittest.TestCase):
 
 class BackgroundLongest(unittest.TestCase):
     def test_the_longest_of_each_and_every_breach(self):
-        text = ("queue_contract: trace background longest step 2.10 ms (Dat2MusicDecode)\n"
-                "queue_contract: trace background longest unit 0.90 ms (Dat2MusicDecode)\n"
+        text = ("queue_contract: trace later longest step 2.10 ms (Dat2MusicDecode)\n"
+                "queue_contract: trace later longest unit 0.90 ms (Dat2MusicDecode)\n"
                 "noise\n"
-                "queue_contract: trace background longest step 16.40 ms (Dat2MusicDecode)\n"
-                "queue_contract: trace background longest unit 1.30 ms (WorldStage)\n"
-                "queue_contract: background task Lump ran 6.00 ms between two slice checks (its cost clock; "
+                "queue_contract: trace later longest step 16.40 ms (Dat2MusicDecode)\n"
+                "queue_contract: trace later longest unit 1.30 ms (WorldStage)\n"
+                "queue_contract: later-queue task Lump ran 6.00 ms between two slice checks (its cost clock; "
                 "limit 4.00 ms): it overruns any slice by that much\n")
         b = background_longest(text)
         self.assertEqual(b["step"], (16.4, "Dat2MusicDecode"))

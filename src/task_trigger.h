@@ -344,8 +344,8 @@ struct ToriRS_WaitedHooks
 
 /*
  * What the trigger layer keeps for ONE RUNNER: the queues that run on one
- * thread and wait on each other's counts (the App's main, parallel and
- * background queues; a worker's library's; a test's queue). Owned by whoever
+ * thread and wait on each other's counts (the App's main, load and
+ * later queues; a worker's library's; a test's queue). Owned by whoever
  * owns those queues, in its own storage; zeroed storage is an empty state.
  * A task on one runner never waits on a count, trigger or clock of another.
  */

@@ -28,7 +28,7 @@ struct TaskOrder;
 struct CoopBridge;
 struct ToriPlatform_WorkerThread;
 
-/* `sliced`: the queue that is given time (the client's background queue).
+/* `sliced`: the queue that is given time (the client's later queue).
  * `drained`: the one that is pumped until nothing on it can run; like the first,
  * a task on it can wait for work done in slices. They may be the same. `thread`:
  * the platform's worker, or NULL: all the work is done here, and nothing has to

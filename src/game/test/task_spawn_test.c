@@ -5,7 +5,7 @@
  * Pins:
  *
  *   1. The queue rule. A task on a queue whose children queue is named
- *      (the client's main queue names the parallel queue) puts its children
+ *      (the client's main queue names the load queue) puts its children
  *      there; a task on any other queue keeps them on its own (parallel ->
  *      parallel, background -> background). No call site names a queue.
  *   2. A child run INLINE (PT_TASK_AWAITSELF) is on no queue: its children go
@@ -185,8 +185,8 @@ queues_init(struct Queues* q)
     runner_init(&q->parallel, &q->px, 1);
     runner_init(&q->background, &q->px, 1);
     q->main.role = TASK_RUNNER_ROLE_MAIN;
-    q->parallel.role = TASK_RUNNER_ROLE_PARALLEL;
-    q->background.role = TASK_RUNNER_ROLE_BACKGROUND;
+    q->parallel.role = TASK_RUNNER_ROLE_LOAD;
+    q->background.role = TASK_RUNNER_ROLE_LATER;
     ToriRS_TaskQueue_SetTriggers(q->main.queue, &q->triggers);
     ToriRS_TaskQueue_SetTriggers(q->parallel.queue, &q->triggers);
     ToriRS_TaskQueue_SetTriggers(q->background.queue, &q->triggers);

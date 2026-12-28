@@ -157,10 +157,10 @@ rig_open(
 {
     memset(rig, 0, sizeof(*rig));
     runner_open(rig, &rig->main, TASK_RUNNER_ROLE_MAIN);
-    runner_open(rig, &rig->parallel, TASK_RUNNER_ROLE_PARALLEL);
-    runner_open(rig, &rig->background, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_open(rig, &rig->parallel, TASK_RUNNER_ROLE_LOAD);
+    runner_open(rig, &rig->background, TASK_RUNNER_ROLE_LATER);
     ToriRS_TaskQueue_SetChildren(rig->main.queue, rig->parallel.queue);
-    ToriRS_TaskQueue_SetDeferred(rig->background.queue);
+    ToriRS_TaskQueue_SetLater(rig->background.queue);
     if( where != WHERE_HERE )
         rig->worker = ToriPlatform_WorkerThread_New();
     if( rig->worker )

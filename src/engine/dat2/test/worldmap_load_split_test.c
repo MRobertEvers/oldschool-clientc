@@ -5,7 +5,7 @@
  *
  * task_dat2_worldmap_load.c: the map editor's Square map (and the game's
  * world map, through the assets table) loads table 19 with ONE task on the
- * provider's asset queue -- the App's parallel queue, which is drained every
+ * provider's asset queue -- the App's load queue, which is drained every
  * frame and pays its processor time out of that frame. Decoding every map
  * area, its icons and its overview PNG is 8.8-8.9 ms of processor time in one
  * step against the osrs242 cache, which aborted the map editor the moment its
@@ -13,10 +13,10 @@
  * no thread allowed, with the worker thread allowed, and in a session given
  * none, this checks:
  *
- *   - the decode runs in the background queue's time, never on the asset
+ *   - the decode runs in the later queue's time, never on the asset
  *     queue, and stops when its slice is spent (it runs across several);
  *   - THE LONGEST STEP: with a real clock and every background slice already
- *     over when it is given, each background step is one bounded unit of
+ *     over when it is given, each later-queue step is one bounded unit of
  *     work (the overview PNGs decode in steps);
  *   - with the thread allowed the decode is the worker's and the game thread
  *     only reads the archives and copies the pictures out;
@@ -78,16 +78,16 @@ cpu_now(void* data)
     return (uint64_t)ts.tv_sec * 1000000u + (uint64_t)ts.tv_nsec / 1000u;
 }
 
-/* The compute check's threshold on the parallel queue (task_runner.h,
+/* The compute check's threshold on the load queue (task_runner.h,
  * TORIRS_QUEUE_CONTRACT_COMPUTE_MS default), and the bound a step of the
- * background decode is held to: under the deferred queue's 4 ms unit limit
+ * background decode is held to: under the later queue's 4 ms unit limit
  * with room to spare. A step is one area's composite or a 256 KB piece of an
  * overview PNG (PngDecode_Steps): area 0's overview, 389 KB and the whole
  * surface, was a single 4.4-7 ms PngDecode_Rgb that no step boundary could
  * cut, over the unit limit, until it was decoded in steps (about 1.1 ms the
  * longest). That bound is an optimised build's (OPT=1; an OPT=0 build is
  * about twice as slow), so an unoptimised build reports the longest
- * background step and does not hold it to one. */
+ * later-queue step and does not hold it to one. */
 #define LONGEST_READ_STEP_US 4000
 #define LONGEST_DECODE_STEP_US 2500
 
@@ -427,17 +427,17 @@ run_load(
     assert(px);
     PlatformX_IO_InitDat2Disk(px, disk);
 
-    runner_init(&parallel, px, TASK_RUNNER_ROLE_PARALLEL);
-    runner_init(&background, px, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&parallel, px, TASK_RUNNER_ROLE_LOAD);
+    runner_init(&background, px, TASK_RUNNER_ROLE_LATER);
     /* One runner's queues, as the App's (App_Init): the load parks on the
      * asset queue for the decode it joined on the compute queue, whose end
      * drops the join in the same trigger state. */
     ToriRS_TriggerState_Init(&triggers);
     ToriRS_TaskQueue_SetTriggers(parallel.queue, &triggers);
     ToriRS_TaskQueue_SetTriggers(background.queue, &triggers);
-    /* The App's compute queue is its deferred queue: what is on it is
+    /* The App's compute queue is its later queue: what is on it is
      * detached, and only a detached client may get the worker thread. */
-    ToriRS_TaskQueue_SetDeferred(background.queue);
+    ToriRS_TaskQueue_SetLater(background.queue);
     if( run == RUN_NO_WORKER )
         setenv("TORIRS_WORKERS", "0", 1);
     bc = dat2_buildcache_new();
@@ -478,7 +478,7 @@ run_load(
 
     /* Frames: the replies landed, the asset queue drained, then the compute
      * queue given a slice that is already over (guarantee 1: every ready task
-     * still gets one step, so each background step is one unit of its work,
+     * still gets one step, so each later-queue step is one unit of its work,
      * its inline half's included). */
     while( (parallel.queue->head || background.queue->head) && frames < 100000 )
     {
@@ -518,7 +518,7 @@ run_load(
     printf("   sealed tasks: %d here, %d on the worker\n", CoopBridge_Stats(coop).here, CoopBridge_Stats(coop).worker);
     printf("   the game thread's processor time on the compute queue, across its steps: %.3f ms\n",
         (double)decode_us / 1000.0);
-    printf("   longest read step on the parallel queue %.3f ms (%s); longest background step %.3f ms (%s)\n",
+    printf("   longest read step on the load queue %.3f ms (%s); longest later-queue step %.3f ms (%s)\n",
         (double)parallel.prof.longest_step_us / 1000.0,
         parallel.prof.longest_step_name[0] ? parallel.prof.longest_step_name : "-",
         (double)background.prof.longest_step_us / 1000.0,
@@ -539,7 +539,7 @@ run_load(
         (double)parallel.prof.longest_step_us / 1000.0, LONGEST_READ_STEP_US / 1000.0);
 #if defined(__OPTIMIZE__)
     CHECK(background.prof.longest_step_us < LONGEST_DECODE_STEP_US,
-        "a background step took %.3f ms (bound %.3f ms)", (double)background.prof.longest_step_us / 1000.0,
+        "a later-queue step took %.3f ms (bound %.3f ms)", (double)background.prof.longest_step_us / 1000.0,
         LONGEST_DECODE_STEP_US / 1000.0);
 #endif
     CHECK(CoopBridge_Stats(coop).worker == threads_used, "%d task(s) on the worker", CoopBridge_Stats(coop).worker);

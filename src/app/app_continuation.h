@@ -8,7 +8,7 @@
  *
  * THE TABLE is app->pending. A row is made while a packet, a tick or a script
  * runs. When that turn is over it asks the assets table for what it needs
- * (App_ContinuationsAsk): those are loads on the parallel queue. BETWEEN TWO
+ * (App_ContinuationsAsk): those are loads on the load queue. BETWEEN TWO
  * TURNS, never inside one, every row whose loads are here lands, oldest first
  * (App_ContinuationsLand). That is one place in the game's order and three
  * moments of a frame: when the turn is over, after the picture, and before the
@@ -121,7 +121,7 @@ App_ContinuationRelease(
  */
 /* TORIRS_QUEUE_CONTRACT_TRACE: say that the task `name` applies while a
  * rebuild is gathering (App_WorldJobPending) -- the race the
- * background queue makes possible, kept visible in a run's log -- onto scene
+ * later queue makes possible, kept visible in a run's log -- onto scene
  * element `element_id` (-1: none to follow). The job's commit then says
  * whether each such element still stands with its model
  * (App_ContinuationTraceGatherCommitted). */

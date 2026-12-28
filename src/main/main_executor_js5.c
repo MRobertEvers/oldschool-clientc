@@ -150,7 +150,7 @@ MainExecutor_AttachAndPrimeJs5(struct MainHost* host)
         return 0;
 
     executor_js5_config(host, &js5);
-    if( PlatformXIO_Js5Enable(host->app.frame_runner.px, &js5) != 0 )
+    if( PlatformXIO_Js5Enable(host->app.load_queue.px, &js5) != 0 )
     {
         TORIRS_ERR("torirs: failed to attach JS5 cache producer\n");
         return -1;
@@ -161,12 +161,12 @@ MainExecutor_AttachAndPrimeJs5(struct MainHost* host)
      * reference tables may satisfy the subsequent checks, but no core task is
      * stepped until all server-authoritative metadata is installed.
      */
-    while( (status = PlatformXIO_Js5Pump(host->app.frame_runner.px, PlatformWindow_Ticks64())) == 0 ) /* wall-clock: the JS5 pump's deadline and wait */
+    while( (status = PlatformXIO_Js5Pump(host->app.load_queue.px, PlatformWindow_Ticks64())) == 0 ) /* wall-clock: the JS5 pump's deadline and wait */
         PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1u);
     if( status < 0 )
     {
         struct Js5Progress progress;
-        PlatformXIO_Js5GetProgress(host->app.frame_runner.px, &progress);
+        PlatformXIO_Js5GetProgress(host->app.load_queue.px, &progress);
         TORIRS_ERR(
             "torirs: JS5 metadata prime failed (error=%d state=%d status=%u port=%u)\n",
             (int)progress.last_error,
@@ -178,7 +178,7 @@ MainExecutor_AttachAndPrimeJs5(struct MainHost* host)
 
     {
         struct Js5Progress progress;
-        PlatformXIO_Js5GetProgress(host->app.frame_runner.px, &progress);
+        PlatformXIO_Js5GetProgress(host->app.load_queue.px, &progress);
         TORIRS_LOG(
             "torirs: JS5 metadata ready (%u references, %llu network bytes)\n",
             (unsigned)progress.references_ready,

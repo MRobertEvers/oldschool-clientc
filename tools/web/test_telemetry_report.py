@@ -43,7 +43,7 @@ class Cause(unittest.TestCase):
         self.assertEqual(tr.long_frame_cause(d), 'ref table decode (between frames)')
         d = frame(app=2.0, out=50.0, iv=52.0, idb={'put_ms': 20.0, 'w': 1024})
         self.assertEqual(tr.long_frame_cause(d), 'IndexedDB writes (between frames)')
-        # The landed hook stepped the packet queue between two frames.
+        # The landed hook stepped the main queue between two frames.
         d = frame(app=1.0, out=49.0, iv=50.0, task='GameProtoExec', task_ms=38.0)
         self.assertEqual(tr.long_frame_cause(d), 'task GameProtoExec (between frames)')
 

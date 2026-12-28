@@ -660,7 +660,7 @@ app_hk_io_tick(
     if( app_mapeditor_state(app)->hotkeys.io_state == 0 )
     {
         app_mapeditor_state(app)->hotkeys.path = Editor_HotkeysPath();
-        if( !app_mapeditor_state(app)->hotkeys.path || !app->frame_runner.queue )
+        if( !app_mapeditor_state(app)->hotkeys.path || !app->load_queue.queue )
         {
             app_mapeditor_state(app)->hotkeys.io_state = 3;
             return;
@@ -708,7 +708,7 @@ app_hk_recent_tick(
     if( app_mapeditor_state(app)->hotkeys.recent_state == 0 )
     {
         app_mapeditor_state(app)->hotkeys.recent_path = Editor_RecentPath();
-        if( !app_mapeditor_state(app)->hotkeys.recent_path || !app->frame_runner.queue )
+        if( !app_mapeditor_state(app)->hotkeys.recent_path || !app->load_queue.queue )
         {
             app_mapeditor_state(app)->hotkeys.recent_state = 3;
             return;
@@ -775,12 +775,12 @@ app_editor_hotkeys_flush(struct App* app)
      * file was read. */
     if( app_mapeditor_state(app)->hotkeys.io_state == 2 && ui->hotkeys.serial != app_mapeditor_state(app)->hotkeys.loaded_serial )
     {
-        TaskRunner_RunAlone(app->frame_runner.px, CreateTask_EditorHotkeysSave(&ui->hotkeys, app_mapeditor_state(app)->hotkeys.path));
+        TaskRunner_RunAlone(app->load_queue.px, CreateTask_EditorHotkeysSave(&ui->hotkeys, app_mapeditor_state(app)->hotkeys.path));
         app_mapeditor_state(app)->hotkeys.saved_serial = ui->hotkeys.serial;
     }
     if( app_mapeditor_state(app)->hotkeys.recent_state == 2 && ui->recent.serial != app_mapeditor_state(app)->hotkeys.recent_loaded_serial )
     {
-        TaskRunner_RunAlone(app->frame_runner.px, CreateTask_EditorRecentSave(&ui->recent, app_mapeditor_state(app)->hotkeys.recent_path));
+        TaskRunner_RunAlone(app->load_queue.px, CreateTask_EditorRecentSave(&ui->recent, app_mapeditor_state(app)->hotkeys.recent_path));
         app_mapeditor_state(app)->hotkeys.recent_saved_serial = ui->recent.serial;
     }
 }

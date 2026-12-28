@@ -567,7 +567,7 @@ app_world_build_spotanim_model(
 }
 
 /* A player on a tile, drawn as `model` (owned from here). The ready seq is
- * bound when it is resident (app_world_apply_seq: at once, or by a parallel
+ * bound when it is resident (app_world_apply_seq: at once, or by a load-queue
  * task). Returns the world player-pool index, or -1 when the scene has no
  * element left for it. */
 static int
@@ -643,7 +643,7 @@ app_world_spawn_player_now(
  * A player PLAYER_INFO adds: it exists at once and draws nothing until its
  * appearance's body is resident (app_world_reconcile_player_body mounts it
  * then). Not the default kit: the reference draws no body for a player with
- * no appearance, and waiting for that kit on the packet queue held every
+ * no appearance, and waiting for that kit on the main queue held every
  * packet behind the add (the fetch was purely visual).
  */
 int
@@ -1025,8 +1025,8 @@ app_world_spawn_npc_announced(
 
 /*
  * The spawns no packet makes -- the developer hotkeys' player, npc and ground
- * item, and a plugin's object -- wait only for what they draw: a parallel
- * task each (app_spawn_continuation), never the packet queue, so nothing a later
+ * item, and a plugin's object -- wait only for what they draw: a load-queue
+ * task each (app_spawn_continuation), never the main queue, so nothing a later
  * packet reads waits behind a model. The body reads top to bottom: wait for
  * the parts, exit if cancelled (a logout) or no longer wanted (the view's
  * scene was replaced: a hotkey's tile is the old scene's), then apply.
@@ -1063,7 +1063,7 @@ SpawnContinuation_Step(struct RS_Continuation* row)
     if( self->kind == APP_SPAWN_PLAYER )
     {
         PT_CONTINUATION_AWAIT_TASK(
-            app->assets, app->frame_runner.queue, CreateTask_PlayerAppearanceLoad(app->provider));
+            app->assets, app->load_queue.queue, CreateTask_PlayerAppearanceLoad(app->provider));
         app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_SEQUENCE, APP_PLAYER_SEQ_READY, 0));
         PT_CONTINUATION_AWAIT_ASSETS(app->assets);
         if( !app_spawn_wanted(self) )
@@ -1076,7 +1076,7 @@ SpawnContinuation_Step(struct RS_Continuation* row)
          * this player's selected child so developer/content spawns follow the
          * same multiNpc path as NPC_INFO. */
         PT_CONTINUATION_AWAIT_TASK(
-            app->assets, app->frame_runner.queue, CreateTask_NpcMultiLoad(app, self->npc_id, &self->model_id));
+            app->assets, app->load_queue.queue, CreateTask_NpcMultiLoad(app, self->npc_id, &self->model_id));
         if( !app_spawn_wanted(self) )
             PT_EXIT(&self->cont.pt);
         {

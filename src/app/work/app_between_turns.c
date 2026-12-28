@@ -31,11 +31,11 @@ app_between_frames_entry_check(struct App const* app)
     assert(app);
     where = g_app_run_once_depth              ? "a frame (App_RunOnce)"
             : site                            ? site
-            : app->packet_runner.stepping     ? "a pass of the main queue"
-            : app->frame_runner.stepping      ? "a pass of the parallel queue"
-            : app->background_runner.stepping ? "a pass of the background queue"
-            : app->frame_runner.in_pump       ? "a pump of the parallel queue"
-            : app->background_runner.in_pump  ? "a pump of the background queue"
+            : app->main_queue.stepping     ? "a pass of the main queue"
+            : app->load_queue.stepping      ? "a pass of the load queue"
+            : app->later_queue.stepping ? "a pass of the later queue"
+            : app->load_queue.in_pump       ? "a pump of the load queue"
+            : app->later_queue.in_pump  ? "a pump of the later queue"
                                               : NULL;
     if( !where )
         return;
@@ -43,11 +43,11 @@ app_between_frames_entry_check(struct App const* app)
     TaskRunner_ContractBreach(line);
     assert(!g_app_run_once_depth);
     assert(!site);
-    assert(!app->packet_runner.stepping);
-    assert(!app->frame_runner.stepping);
-    assert(!app->background_runner.stepping);
-    assert(!app->frame_runner.in_pump);
-    assert(!app->background_runner.in_pump);
+    assert(!app->main_queue.stepping);
+    assert(!app->load_queue.stepping);
+    assert(!app->later_queue.stepping);
+    assert(!app->load_queue.in_pump);
+    assert(!app->later_queue.in_pump);
 }
 
 /* What the worker thread sent and what the browser read, taken in one place:
@@ -58,8 +58,8 @@ app_take_arrivals(struct App* app)
 {
     bool const allowed = App_WorkerThreadAllowed(app);
 
-    if( app->frame_runner.pass )
-        ToriRS_IO_Settle(app->frame_runner.pass->door);
+    if( app->load_queue.pass )
+        ToriRS_IO_Settle(app->load_queue.pass->door);
     if( app->worker_thread )
         ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, allowed);
     if( app->coop )
@@ -69,25 +69,25 @@ app_take_arrivals(struct App* app)
 /*
  * The main queue's head goes on if what it waited for is here: a packet, a
  * mount, the boot. No packet is popped. A head that asked for a frame waits for
- * it (App_DrainMain): it can run as soon as that frame has, so the loop does not
+ * it (App_MainQueueDrain): it can run as soon as that frame has, so the loop does not
  * sleep through it; one that waits on a read or a load only waits.
  */
 static void
-app_resume_main(
+app_main_queue_resume(
     struct App* app,
     int* steps)
 {
-    long const passes_before = app->packet_runner.passes + app->frame_runner.passes;
+    long const passes_before = app->main_queue.passes + app->load_queue.passes;
     char const* site;
     enum TaskRunnerStat stat;
     int passes;
 
-    if( !app->packet_runner.queue->head )
+    if( !app->main_queue.queue->head )
         return;
     site = App_QueueSiteEnter("the main queue's resume");
-    stat = App_DrainMain(app);
+    stat = App_MainQueueDrain(app);
     App_QueueSiteLeave(site);
-    passes = (int)(app->packet_runner.passes + app->frame_runner.passes - passes_before);
+    passes = (int)(app->main_queue.passes + app->load_queue.passes - passes_before);
     if( RS_ClientPhase_Booting(&app->phase) )
         BootPumpStats_NoteBootSteps(&app->pump_stats, passes);
     *steps += passes;
@@ -95,13 +95,13 @@ app_resume_main(
         BootPumpStats_SetRunnable(&app->pump_stats);
     else if( stat != TASK_RUNNER_IDLE )
         BootPumpStats_SetPending(&app->pump_stats);
-    if( app->packet_runner.progressed )
+    if( app->main_queue.progressed )
         BootPumpStats_SetMoved(&app->pump_stats);
 }
 
 /*
  * TAKE WHAT HAS COME, between two turns: the arrivals, the loads they ended (the
- * parallel queue, to a standstill), the continuations that waited for those,
+ * load queue, to a standstill), the continuations that waited for those,
  * and the main queue's head. The same for a packet, a mount and the boot, so the
  * boot moves as fast as its answers come. It runs no tick, no script that was
  * raised with nothing on the main queue, and pops no packet: those are the
@@ -114,7 +114,7 @@ app_resume_main(
  * not resumed until App_RunOnce has run one since it asked, whoever calls. Only
  * the per-frame counts (boot frames, busy frames) are the frame's alone.
  *
- * THE PARALLEL QUEUE HAS NO LIMIT HERE: not a count of steps a frame, which made
+ * THE LOAD QUEUE HAS NO LIMIT HERE: not a count of steps a frame, which made
  * the client's loading speed its frame rate, not a clock, not a task's request.
  * The step limit is a runaway backstop that aborts.
  */
@@ -125,7 +125,7 @@ App_PumpAsync(
 {
     int const booting = RS_ClientPhase_Booting(&app->phase);
     enum TaskRunnerStat stat;
-    long background_passes;
+    long later_passes;
     long main_passes;
     int steps = 0;
     int moved = 0;
@@ -140,38 +140,38 @@ App_PumpAsync(
         g_contract_tally.pumps_between++;
     }
     app_take_arrivals(app);
-    background_passes = app->background_runner.passes;
-    main_passes = app->packet_runner.passes;
-    app->frame_runner.telemetry.in_pump = !from_frame;
+    later_passes = app->later_queue.passes;
+    main_passes = app->main_queue.passes;
+    app->load_queue.telemetry.in_pump = !from_frame;
     /* What follows describes THIS pump: the loop asks it whether to sleep. */
     BootPumpStats_PassBegin(&app->pump_stats);
-    TaskProf_ComputeCheckOff(&app->frame_runner, booting);
-    stat = app_pump_parallel(app, booting, &steps, &moved);
+    TaskProf_ComputeCheckOff(&app->load_queue, booting);
+    stat = app_load_queue_pump(app, booting, &steps, &moved);
     App_ContinuationsLand(app);
-    app_resume_main(app, &steps);
-    if( TaskRunner_HasReady(&app->frame_runner) )
-        stat = app_pump_parallel(app, booting, &steps, &moved);
+    app_main_queue_resume(app, &steps);
+    if( TaskRunner_HasReady(&app->load_queue) )
+        stat = app_load_queue_pump(app, booting, &steps, &moved);
     if( moved )
         BootPumpStats_SetMoved(&app->pump_stats);
     BootPumpStats_NoteFrame(
-        &app->pump_stats, from_frame, booting, app->packet_runner.frame_settle_pending, steps, APP_ASYNC_STEP_LIMIT);
-    /* The parallel pump ends only with every task done or parked, so what it
+        &app->pump_stats, from_frame, booting, app->main_queue.frame_settle_pending, steps, APP_ASYNC_STEP_LIMIT);
+    /* The load-queue pump ends only with every task done or parked, so what it
      * leaves only waits: the loop waits for it in naps, never spinning on it. */
-    if( stat != TASK_RUNNER_IDLE && (stat != TASK_RUNNER_WAITING || app_parallel_waits_on_work(app)) )
+    if( stat != TASK_RUNNER_IDLE && (stat != TASK_RUNNER_WAITING || app_load_queue_waits_on_work(app)) )
         BootPumpStats_SetPending(&app->pump_stats);
-    app->frame_runner.telemetry.in_pump = 0;
+    app->load_queue.telemetry.in_pump = 0;
     if( from_frame )
         return;
     /* Scripts whose turn is the next frame's: that frame need not wait. */
-    if( !booting && app->packet_runner.frame_settle_pending && !app->packet_runner.queue->head )
+    if( !booting && app->main_queue.frame_settle_pending && !app->main_queue.queue->head )
         BootPumpStats_SetRunnable(&app->pump_stats);
-    background_passes = app->background_runner.passes - background_passes;
-    g_contract_tally.between_main_passes += app->packet_runner.passes - main_passes;
+    later_passes = app->later_queue.passes - later_passes;
+    g_contract_tally.between_main_passes += app->main_queue.passes - main_passes;
 #if defined(TORIRS_PLATFORM_WEB)
     /* Its passes are this pump's own, not a breach. */
-    (void)app_deferred_step_landed(app);
+    (void)app_later_queue_step_landed(app);
 #endif
-    g_contract_tally.between_background_passes += background_passes;
-    TaskRunner_CheckBetweenFramesExit(background_passes);
+    g_contract_tally.between_later_passes += later_passes;
+    TaskRunner_CheckBetweenFramesExit(later_passes);
     app_io_window_close(app, "between");
 }

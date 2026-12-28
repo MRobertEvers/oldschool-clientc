@@ -23,7 +23,7 @@
  *
  * The split is a step at a time with the slice asked in between, as the loc
  * load's (Dat2GroupCache_SplitOffer / SplitStep): one split per group is in
- * flight whoever started it. On the parallel queue, which has no slice, it
+ * flight whoever started it. On the load queue, which has no slice, it
  * ends in the step it starts.
  */
 #include "engine/dat2/dat2_tasks.h"

@@ -795,7 +795,7 @@ RS_WorldMap_Cycle(struct RS_WorldMapState* state)
     assert(state);
     changed = cycle_flash(state);
     /* The loading bar is drawn from the load's progress, which moves on the
-     * deferred queue: a step of it is a redraw. */
+     * later queue: a step of it is a redraw. */
     if( !state->composite_applied )
     {
         int const percent = RS_WorldMap_LoadPercent(state);

@@ -19,11 +19,11 @@
  * steps it.
  *
  * The head is parked on work this queue does not own (a join, a trigger) --
- * in practice an asset the parallel queue is loading: Task_NpcMultiLoad
+ * in practice an asset the load queue is loading: Task_NpcMultiLoad
  * waiting for an npc's body parts, a script waiting for its sprites, the boot for its preload.
- * Resolve that io here rather than ending the frame: the parallel queue's
+ * Resolve that io here rather than ending the frame: the load queue's
  * steps are what end the loads, and the last one's end makes the head ready.
- * One pass of the parallel queue, then the main queue again: the head
+ * One pass of the load queue, then the main queue again: the head
  * resumes as soon as what it waits for has landed.
  *
  * A task is only ever resumed against reads that have LANDED, and the
@@ -37,7 +37,7 @@
  * A render request is the one thing that outranks finishing the io: the
  * whole point of that request is that this frame is seen, so a frame still
  * owed (TaskRunner_RenderOwed) is answered before anything is stepped.
- * Anything else keeps going until the parallel queue can no longer move,
+ * Anything else keeps going until the load queue can no longer move,
  * which is the honest end of "resolve the io" -- and is bounded, because a
  * wait that outlives its own budget gives up on its own.
  *
@@ -48,7 +48,7 @@
  * it).
  */
 #ifndef NDEBUG
-static int g_drain_main_depth;
+static int g_main_queue_drain_depth;
 #endif
 
 /*
@@ -59,7 +59,7 @@ static int g_drain_main_depth;
  * and packets keep the one order they were raised in.
  */
 enum TaskRunnerStat
-App_MainStep(struct App* app)
+App_MainQueueStep(struct App* app)
 {
     struct TaskRunner* main_queue;
     enum TaskRunnerStat stat;
@@ -67,7 +67,7 @@ App_MainStep(struct App* app)
     int ran = 0;
 
     assert(app);
-    main_queue = &app->packet_runner;
+    main_queue = &app->main_queue;
     head = TaskRunner_HeadNumber(main_queue);
     while( RS_CS2_RunNextRaised(&app->host, head) )
     {
@@ -84,110 +84,110 @@ App_MainStep(struct App* app)
 
 /* The main queue until its head waits, asks for a frame, or it is empty. */
 static enum TaskRunnerStat
-app_main_settle(struct App* app)
+app_main_queue_settle(struct App* app)
 {
     enum TaskRunnerStat stat;
     int progressed = 0;
 
     do
     {
-        stat = App_MainStep(app);
-        progressed |= app->packet_runner.progressed;
+        stat = App_MainQueueStep(app);
+        progressed |= app->main_queue.progressed;
     } while( stat == TASK_RUNNER_PROGRESSED );
-    app->packet_runner.progressed = progressed;
+    app->main_queue.progressed = progressed;
     return stat;
 }
 
 static enum TaskRunnerStat
-app_drain_main_body(struct App* app);
+app_main_queue_drain_body(struct App* app);
 
 enum TaskRunnerStat
-App_DrainMain(struct App* app)
+App_MainQueueDrain(struct App* app)
 {
     enum TaskRunnerStat stat;
 
     assert(app);
-    assert(!app->packet_runner.stepping);
-    assert(!app->frame_runner.stepping);
-    assert(!app->background_runner.stepping);
+    assert(!app->main_queue.stepping);
+    assert(!app->load_queue.stepping);
+    assert(!app->later_queue.stepping);
 #ifndef NDEBUG
-    assert(g_drain_main_depth == 0);
-    g_drain_main_depth++;
+    assert(g_main_queue_drain_depth == 0);
+    g_main_queue_drain_depth++;
 #endif
-    stat = app_drain_main_body(app);
+    stat = app_main_queue_drain_body(app);
 #ifndef NDEBUG
-    g_drain_main_depth--;
+    g_main_queue_drain_depth--;
 #endif
     return stat;
 }
 
 static enum TaskRunnerStat
-app_drain_main_body(struct App* app)
+app_main_queue_drain_body(struct App* app)
 {
     enum TaskRunnerStat stat;
     int moved = 0;
-    int parallel_rounds = 0;
+    int load_passes = 0;
 
     assert(app);
-    if( TaskRunner_RenderOwed(&app->packet_runner) )
+    if( TaskRunner_RenderOwed(&app->main_queue) )
     {
-        app->packet_runner.progressed = 0;
-        TaskRunner_SetHadWork(&app->packet_runner, 1);
+        app->main_queue.progressed = 0;
+        TaskRunner_SetHadWork(&app->main_queue, 1);
         return TASK_RUNNER_RENDER;
     }
     for( ;; )
     {
-        stat = app_main_settle(app);
-        if( app->packet_runner.progressed )
+        stat = app_main_queue_settle(app);
+        if( app->main_queue.progressed )
         {
             moved = 1;
-            parallel_rounds = 0;
+            load_passes = 0;
         }
-        if( stat != TASK_RUNNER_WAITING || !TaskRunner_HeadParked(&app->packet_runner) )
+        if( stat != TASK_RUNNER_WAITING || !TaskRunner_HeadParked(&app->main_queue) )
             break;
-        /* What the head waits for is never held (app_waited.c). The rest of the parallel
+        /* What the head waits for is never held (app_waited.c). The rest of the load
          * queue's pass is the frame's (BUDGETED): it runs every ready task, and a
          * gather's loads are among them. */
-        app_step_parallel_budgeted(app);
+        app_load_queue_step(app);
         if( app_frame_latch_on() )
         {
             int n = 0;
-            for( struct ToriRS_Task* t = app->frame_runner.queue->head; t; t = t->next )
+            for( struct ToriRS_Task* t = app->load_queue.queue->head; t; t = t->next )
                 n++;
             TORIRS_REPORT(
-                "frame_latch: parked main head %s -> parallel pass progressed=%d queued=%d "
+                "frame_latch: parked main head %s -> load-queue pass progressed=%d queued=%d "
                 "reads_out=%d cycle=%d\n",
-                app->packet_runner.queue->head->name,
-                app->frame_runner.progressed,
+                app->main_queue.queue->head->name,
+                app->load_queue.progressed,
                 n,
-                TaskRunner_ReadsOutstanding(&app->frame_runner),
+                TaskRunner_ReadsOutstanding(&app->load_queue),
                 (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
         }
-        /* The parallel queue cannot move the head: what it waits for may be a loader's
-         * heavy half on the background queue, which is run here, without the clock. */
-        if( !app->frame_runner.progressed && !TaskRunner_RunWaited(&app->background_runner) )
+        /* The load queue cannot move the head: what it waits for may be a loader's
+         * heavy half on the later queue, which is run here, without the clock. */
+        if( !app->load_queue.progressed && !TaskRunner_RunWaited(&app->later_queue) )
             break;
         moved = 1;
-        /* The runaway backstop every pump of the parallel queue has
+        /* The runaway backstop every pump of the load queue has
          * (app_pump_backstop): passes that go on moving while the head never
          * does are a task that will not converge, and this loop is inside one
          * call, where nothing else would stop it. abort(), not assert():
          * OPT=1 builds -DNDEBUG. */
-        if( ++parallel_rounds > APP_ASYNC_STEP_LIMIT )
+        if( ++load_passes > APP_ASYNC_STEP_LIMIT )
         {
             TORIRS_ERR(
-                "app: the parallel queue ran %d passes under the parked main-queue head %s "
+                "app: the load queue ran %d passes under the parked main-queue head %s "
                 "without the head moving (limit %d). A task is not converging.\n",
-                parallel_rounds,
-                app->packet_runner.queue->head ? app->packet_runner.queue->head->name : "(none)",
+                load_passes,
+                app->main_queue.queue->head ? app->main_queue.queue->head->name : "(none)",
                 (int)APP_ASYNC_STEP_LIMIT);
             fflush(stderr);
             abort();
         }
     }
-    app->packet_runner.progressed = moved;
-    TaskRunner_SetHadWork(&app->packet_runner, stat != TASK_RUNNER_IDLE);
-    if( TaskRunner_HeadParked(&app->packet_runner) )
+    app->main_queue.progressed = moved;
+    TaskRunner_SetHadWork(&app->main_queue, stat != TASK_RUNNER_IDLE);
+    if( TaskRunner_HeadParked(&app->main_queue) )
         app_waited_check(app);
     return stat;
 }
@@ -227,7 +227,7 @@ app_frame_withheld(
     }
     if( why == SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING )
     {
-        int const backed = app->packet_runner.queue->head != NULL || app->packet_runner.frame_settle_pending;
+        int const backed = app->main_queue.queue->head != NULL || app->main_queue.frame_settle_pending;
         if( !backed )
         {
             snprintf(
@@ -248,12 +248,12 @@ app_frame_withheld(
         if( SettleGate_FrameSettled(&in) )
             return 0;
         reason = SettleGate_FrameUnsettledReason(&in);
-        if( reason == SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK && !app->packet_runner.queue->head &&
+        if( reason == SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK && !app->main_queue.queue->head &&
             !RS_ClientPhase_Booting(&app->phase) )
         {
             snprintf(line, sizeof(line), "frame %s with the main queue empty", SettleGate_ReasonName(reason));
             TaskRunner_ContractBreach(line);
-            assert(app->packet_runner.queue->head);
+            assert(app->main_queue.queue->head);
         }
     }
     return 0;

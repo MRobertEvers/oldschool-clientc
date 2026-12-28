@@ -30,11 +30,11 @@ struct TaskProfPass
     /* Every step of this pass is timed: slow-task line, longest step,
      * compute check. */
     int measure;
-    /* The unit meter: the background queue's sliced passes only. */
+    /* The unit meter: the later queue's sliced passes only. */
     int metered;
     /* The step in progress: its name (copied first: a task that ends is
      * freed by its run) and its start on the cost clock and the wall clock.
-     * Every task on the parallel queue is an ordinary one: a client script
+     * Every task on the load queue is an ordinary one: a client script
      * runs on the main queue, so the compute check needs no exemption. */
     char name[32];
     uint64_t c0;
@@ -184,7 +184,7 @@ TaskProf_LongestUnitName(struct TaskRunner const* runner)
 
 #if TASK_PROFILING
 
-/* TORIRS_QUEUE_CONTRACT_UNIT_MS: the background unit limit in force for a
+/* TORIRS_QUEUE_CONTRACT_UNIT_MS: the later-queue unit limit in force for a
  * runner whose own is `runner_us` (TaskRunnerProf::unit_limit_us). Unset: the
  * runner's; set: that many milliseconds for every runner, 0 turning the check
  * off. */
@@ -253,7 +253,7 @@ TaskProf_UnitCheck(
     snprintf(
         line,
         sizeof(line),
-        "background task %s ran %.2f ms between two slice checks (its cost clock; limit %.2f ms): it "
+        "later-queue task %s ran %.2f ms between two slice checks (its cost clock; limit %.2f ms): it "
         "overruns any slice by that much, so its work must be cut into smaller steps",
         name[0] ? name : "(unnamed)",
         (double)unit / 1000.0,
@@ -275,11 +275,11 @@ TaskProf_PassBegin(
     assert(pass);
     prof = &runner->prof;
     pass->measure = runner->pass->slice.now_us &&
-                    (prof->slow_task_us || prof->compute_step_us || runner->role == TASK_RUNNER_ROLE_BACKGROUND);
-    /* The unit meter: on the background queue's sliced passes only. A pass
+                    (prof->slow_task_us || prof->compute_step_us || runner->role == TASK_RUNNER_ROLE_LATER);
+    /* The unit meter: on the later queue's sliced passes only. A pass
      * with no deadline is an owner running a job to its end, which no slice
      * bounds. */
-    pass->metered = runner->role == TASK_RUNNER_ROLE_BACKGROUND && timed && runner->pass->slice.sliced &&
+    pass->metered = runner->role == TASK_RUNNER_ROLE_LATER && timed && runner->pass->slice.sliced &&
                     prof->cost_now_us && TaskProf_ContractUnitUs(prof->unit_limit_us) != 0;
 }
 
@@ -365,7 +365,7 @@ TaskProf_StepEnd(
             prof->longest_step_us = dt;
             memcpy(prof->longest_step_name, name, sizeof(prof->longest_step_name));
         }
-        if( runner->role == TASK_RUNNER_ROLE_PARALLEL && prof->compute_step_us &&
+        if( runner->role == TASK_RUNNER_ROLE_LOAD && prof->compute_step_us &&
             !prof->compute_check_off && cost >= prof->compute_step_us )
         {
             int seen = 0;
@@ -380,8 +380,8 @@ TaskProf_StepEnd(
                 snprintf(
                     line,
                     sizeof(line),
-                    "parallel task %s computed %.2f ms in one step (%s; %.2f ms wall; threshold "
-                    "%.2f ms): CPU work belongs on the background queue",
+                    "load-queue task %s computed %.2f ms in one step (%s; %.2f ms wall; threshold "
+                    "%.2f ms): CPU work belongs on the later queue",
                     name[0] ? name : "(unnamed)",
                     (double)cost / 1000.0,
                     prof->cost_now_us ? "thread CPU time" : "wall time",

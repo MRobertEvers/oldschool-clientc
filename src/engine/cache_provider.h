@@ -349,8 +349,8 @@ struct CacheProvider
     /**
      * Where the ASSETS TABLE's loads go: every loader's `start` queues its
      * load task on the queue CacheProvider_AssetLoadQueue returns, which is
-     * this -- the one place the table's queue is chosen. Today the parallel
-     * frame queue (App's `frame_runner`), whoever asked.
+     * this -- the one place the table's queue is chosen. Today the 
+     * load queue (App's `load_queue`), whoever asked.
      *
      * Nothing else reads it to queue work: a loader's own siblings (an
      * interface's sprites, a texture's layers, a song's patches) go where the

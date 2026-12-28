@@ -18,16 +18,16 @@ struct ToriRS_IOItem;
 /* The three queues, at App_Init, before anything loads through them. */
 void
 app_work_init(struct App* app);
-/* At App_Shutdown, the background queue first. */
+/* At App_Shutdown, the later queue first. */
 void
 app_work_free(struct App* app);
-/* The background queue's lifetime: made beside the packet
- * FIFO at init, with its clock; freed with the other
+/* The later queue's lifetime: made beside the main
+ * queue at init, with its clock; freed with the other
  * queues, a pending job cancelled first. */
 void
-app_background_runner_init(struct App* app);
+app_later_queue_init(struct App* app);
 void
-app_background_runner_free(struct App* app);
+app_later_queue_free(struct App* app);
 /* The clock of every queue and of the ledger; `ud` is the App. */
 uint64_t
 app_runner_clock(void* ud);
@@ -45,16 +45,16 @@ app_frame_withheld(
 void
 app_waited_init(struct App* app);
 
-/* After the drain: a background task that the main head waits for and that can go on is a
+/* After the drain: a later-queue task that the main head waits for and that can go on is a
  * contract breach. */
 void
 app_waited_check(struct App const* app);
 
 /* ---- app_load_queue.c ---- */
 
-/* One pump of the parallel queue, to a standstill. */
+/* One pump of the load queue, to a standstill. */
 enum TaskRunnerStat
-app_pump_parallel(
+app_load_queue_pump(
     struct App* app,
     int booting,
     int* steps_out,
@@ -67,7 +67,7 @@ app_pump_backstop(
     int booting);
 /* One pass of it, under the main queue's parked head. */
 void
-app_step_parallel_budgeted(struct App* app);
+app_load_queue_step(struct App* app);
 /* A frame's reads: what they may take is given, and reported. */
 void
 app_io_window_open(struct App* app);
@@ -91,46 +91,46 @@ app_unpack_when(
 
 /* ---- app_later_queue.c ---- */
 
-/* One pump of the background queue: the ledger's, or up to `deadline_us` in a
+/* One pump of the later queue: the ledger's, or up to `deadline_us` in a
  * frame-locked run. */
 void
-App_RunBackground(
+App_LaterQueueRun(
     struct App* app,
     uint64_t deadline_us);
 
-/* The deadline a background pass of `slice_us` gets from now: the slice on
- * the background queue's clock, or, in a frame-locked run, a deadline that
- * never passes (APP_BACKGROUND_DEADLINE_NEVER). */
+/* The deadline a later-queue pass of `slice_us` gets from now: the slice on
+ * the later queue's clock, or, in a frame-locked run, a deadline that
+ * never passes (APP_LATER_QUEUE_DEADLINE_NEVER). */
 uint64_t
-app_background_deadline(
+app_later_queue_deadline(
     struct App* app,
     uint64_t slice_us);
 
-/* The frame's DEFERRED PASS (app_slice_background):
- * ONE pump of the deferred queue up to `deadline_us`; when every task in it
- * is parked with time left, the parallel queue is pumped for the loads they
+/* The frame's LATER-QUEUE PASS (app_later_queue_slice):
+ * ONE pump of the later queue up to `deadline_us`; when every task in it
+ * is parked with time left, the load queue is pumped for the loads they
  * asked for and the same pump goes on while the slice lasts. */
 void
-app_deferred_floor_pass(
+app_later_queue_pass(
     struct App* app,
     uint64_t deadline_us);
 
-/* All that can be done of the deferred queue, with no worker and no ledger, and the
+/* All that can be done of the later queue, with no worker and no ledger, and the
  * loads it asks for: App_WorldStreamFinish's makers. */
 void
-app_deferred_run_all(struct App* app);
+app_later_queue_run_all(struct App* app);
 /* The queue's pump for a frame, `before_picture` or after it. */
 void
-app_slice_background(
+app_later_queue_slice(
     struct App* app,
     int before_picture);
 #if defined(TORIRS_PLATFORM_WEB)
 void
-app_deferred_step_landed(struct App* app);
+app_later_queue_step_landed(struct App* app);
 #endif
 /* At exit (App_Shutdown): run the detached work that is not a continuation
  * -- saves, writes, delivered reads -- with what it awaits, to its end; the
- * rest of the deferred queue is left to the teardown. */
+ * rest of the later queue is left to the teardown. */
 void
 App_TaskDetachedFinish(struct App* app);
 
@@ -146,7 +146,7 @@ app_slice_early(struct App* app);
 void
 app_slice_all(struct App* app);
 
-/* The frame's ledger, made with the queues (app_background_runner_init). */
+/* The frame's ledger, made with the queues (app_later_queue_init). */
 void
 app_slice_init(struct App* app);
 void
@@ -172,12 +172,12 @@ app_priced_report(struct App const* app);
 /* ---- app_work_left.c, app_workers.c ---- */
 
 extern uint32_t g_wakes_at_pump;
-/* Is a task left on the parallel queue waiting on WORK -- its read, a load,
+/* Is a task left on the load queue waiting on WORK -- its read, a load,
  * a join, a trigger -- rather than only on game time? A task parked on a
  * CYCLE waits for the logic tick, not for loading, and is not pending work
  * for App_AsyncPending. */
 int
-app_parallel_waits_on_work(struct App const* app);
+app_load_queue_waits_on_work(struct App const* app);
 
 /** App_Init, once there is a provider: the thread and its senders. */
 void
@@ -188,8 +188,8 @@ app_workers_init(
 /* ---- app_work_checks.c ---- */
 
 /* What is stepping a queue now: the script settle, the
- * logic ticks and the parallel pump name themselves for their span, and a
- * background pass entered inside one is a contract breach. Enter returns the
+ * logic ticks and the load-queue pump name themselves for their span, and a
+ * later-queue pass entered inside one is a contract breach. Enter returns the
  * previous site; Leave restores it. */
 char const*
 App_QueueSiteEnter(char const* site);
@@ -201,12 +201,12 @@ App_QueueSiteNow(void);
 extern char const* g_app_queue_site;
 /* `owner` 1: a job's owner finishing its own job. */
 void
-app_background_entry_check(
+app_later_queue_entry_check(
     struct App* app,
     int owner);
 extern int g_app_run_once_depth;
 
-/* What one background job was given while it was pending. */
+/* What one later-queue job was given while it was pending. */
 struct AppJobTally
 {
     int frames;
@@ -226,16 +226,16 @@ struct AppContractTally
     int pumps_waiting;
     int floor_pumps;
     /* The between-frames pumps' passes of the other two queues: the main
-     * queue's head going on, and the background queue's, which must stay 0
+     * queue's head going on, and the later queue's, which must stay 0
      * (TaskRunner_CheckBetweenFramesExit). */
     long between_main_passes;
-    long between_background_passes;
+    long between_later_passes;
 };
 extern struct AppContractTally g_contract_tally;
 /* TORIRS_QUEUE_CONTRACT_TRACE's tally of floor pumps that had work
  * (App_QueueContractTraceLine). */
 void
-app_contract_note_background_floor(void);
+app_contract_note_later_pump(void);
 
 /* Say, under TORIRS_FRAME_LATCH=1, what is holding the frame; NULL: nothing. */
 void
@@ -247,7 +247,7 @@ app_frame_latch_on(void);
 
 void
 app_task_order_begin(struct App* app);
-/* The frame's deferred pass, for TORIRS_TASKQ_STATS: how long it ran, and past its deadline. */
+/* The frame's later-queue pass, for TORIRS_TASKQ_STATS: how long it ran, and past its deadline. */
 extern uint64_t g_stats_floor_us;
 extern uint64_t g_stats_floor_over_us;
 void

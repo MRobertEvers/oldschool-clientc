@@ -19,7 +19,7 @@ app_slice_queues(
     int before_picture)
 {
     App_ContinuationsLand(app);
-    app_slice_background(app, before_picture);
+    app_later_queue_slice(app, before_picture);
     App_ContinuationsLand(app);
 }
 
@@ -34,7 +34,7 @@ app_slice_all(struct App* app)
     {
         any = app_slice_world(app);
         app_slice_queues(app, 1);
-    } while( any || TaskRunner_HasReady(&app->background_runner) );
+    } while( any || TaskRunner_HasReady(&app->later_queue) );
 }
 
 void
@@ -58,11 +58,11 @@ App_RunSliced(struct App* app)
     if( !App_SlicesWork(app) )
         return;
     /* Reads the executor holds: the ledger's again, now the picture is out. */
-    if( Platform_IO_BudgetHeld(app->frame_runner.px) > 0 )
+    if( Platform_IO_BudgetHeld(app->load_queue.px) > 0 )
     {
         int steps = 0;
         int moved = 0;
-        (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
+        (void)app_load_queue_pump(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
     }
     /* What has been made elsewhere since the frame began. */
     if( App_WorldStreaming(app) || app->world_job.pending || App_WorkerBusy(app) )
@@ -78,6 +78,6 @@ bool
 App_SlicedWaits(struct App const* app)
 {
     assert(app);
-    return !ToriRS_TaskQueue_Empty(app->background_runner.queue) || RS_Pending_Working(app->pending) ||
-           Platform_IO_BudgetHeld(app->frame_runner.px) > 0 || App_WorldStreaming(app);
+    return !ToriRS_TaskQueue_Empty(app->later_queue.queue) || RS_Pending_Working(app->pending) ||
+           Platform_IO_BudgetHeld(app->load_queue.px) > 0 || App_WorldStreaming(app);
 }

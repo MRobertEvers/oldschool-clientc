@@ -207,12 +207,12 @@ fixture_open(
     RSCache_Dat2DiskSetProfile(f->disk, &f->profile);
     f->px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(f->px, f->disk);
-    runner_init(&f->parallel, f->px, TASK_RUNNER_ROLE_PARALLEL);
-    runner_init(&f->background, f->px, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&f->parallel, f->px, TASK_RUNNER_ROLE_LOAD);
+    runner_init(&f->background, f->px, TASK_RUNNER_ROLE_LATER);
     ToriRS_TriggerState_Init(&f->triggers);
     ToriRS_TaskQueue_SetTriggers(f->parallel.queue, &f->triggers);
     ToriRS_TaskQueue_SetTriggers(f->background.queue, &f->triggers);
-    ToriRS_TaskQueue_SetDeferred(f->background.queue);
+    ToriRS_TaskQueue_SetLater(f->background.queue);
     f->bc = dat2_buildcache_new();
     f->provider = dat2_buildcache_as_provider(f->bc);
     CacheProvider_SetProfile(f->provider, &f->profile);

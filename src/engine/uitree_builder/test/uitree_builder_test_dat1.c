@@ -72,7 +72,7 @@ test_host_request(
     return 0;
 }
 
-/* The asset queue drained, then the background queue run, until neither moves:
+/* The asset queue drained, then the later queue run, until neither moves:
  * a loader may wait for sealed work that is done in its time, as App_RunOnce
  * drains the one and gives the other its slice. */
 static void
@@ -127,7 +127,7 @@ main(
     runner.px = PlatformX_IO_New();
     assert(runner.pass && runner.queue && runner.px);
     PlatformX_IO_InitDat1Disk(runner.px, disk);
-    struct TaskRunner background = { .parallel = 1, .role = TASK_RUNNER_ROLE_BACKGROUND };
+    struct TaskRunner background = { .parallel = 1, .role = TASK_RUNNER_ROLE_LATER };
     background.pass = ToriRS_Pass_New();
     background.queue = ToriRS_TaskQueue_New();
     background.px = runner.px;

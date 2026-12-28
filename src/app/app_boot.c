@@ -22,7 +22,7 @@
 
 /* IF_OPENSUB wrapper: mount a cache interface pack under a component slot of an
  * already-open root, then relayout + re-request CS1 over the new subtree. Runs
- * on the serial packet queue so a mount a packet triggers completes before the
+ * on the serial main queue so a mount a packet triggers completes before the
  * next packet is popped (packet order holds), mirroring rs_ui_slots' slot mount.
  * type -1 means close (unmount via CreateTask_InterfaceOpenSub with iface<=0). */
 struct Task_OpenSubRefresh
@@ -327,7 +327,7 @@ void
 App_BootWait(struct App* app)
 {
     /* Headless harnesses/tests only: step the three queues until the boot
-     * task (on the main queue), every load it queued on the parallel queue
+     * task (on the main queue), every load it queued on the load queue
      * (world, anims, textures) and the work it detached settle. IO still runs exclusively inside the
      * platform pump; the interactive loop never calls this — it renders the
      * loading state instead, and a frame asked for here counts as shown. */
@@ -336,29 +336,29 @@ App_BootWait(struct App* app)
     assert(app);
     while( guard-- > 0 )
     {
-        enum TaskRunnerStat parallel_stat;
+        enum TaskRunnerStat load_stat;
         enum TaskRunnerStat main_stat;
-        enum TaskRunnerStat deferred_stat = TASK_RUNNER_IDLE;
+        enum TaskRunnerStat later_stat = TASK_RUNNER_IDLE;
         BootPumpStats_NoteBootSteps(&app->pump_stats, 2);
-        parallel_stat = TaskRunner_Step(&app->frame_runner);
-        main_stat = App_MainStep(app);
-        TaskRunner_RenderShown(&app->packet_runner);
-        /* The deferred queue: a local world load gathers there and is built
+        load_stat = TaskRunner_Step(&app->load_queue);
+        main_stat = App_MainQueueStep(app);
+        TaskRunner_RenderShown(&app->main_queue);
+        /* The later queue: a local world load gathers there and is built
          * where the frame would build it (app_world_local_load_poll), and the
          * boot's detached work (continuations, saves) runs there. With no
          * frame loop here, this drain gives it its time, and the boot is not
          * settled while any of it can still run: only a queue whose every
          * task is parked (on a trigger, a cycle or another queue) is done. */
-        if( !ToriRS_TaskQueue_Empty(app->background_runner.queue) )
-            deferred_stat = TaskRunner_RunUntil(&app->background_runner, 0);
+        if( !ToriRS_TaskQueue_Empty(app->later_queue.queue) )
+            later_stat = TaskRunner_RunUntil(&app->later_queue, 0);
         App_ContinuationsAsk(app);
         App_ContinuationsLandAll(app);
         app_world_local_load_poll(app);
         app_title_swap_if_pending(app);
         if( RS_ClientPhase_Ready(&app->phase) )
             app_async_polls(app);
-        if( parallel_stat == TASK_RUNNER_IDLE && main_stat == TASK_RUNNER_IDLE &&
-            (deferred_stat == TASK_RUNNER_IDLE || deferred_stat == TASK_RUNNER_WAITING) &&
+        if( load_stat == TASK_RUNNER_IDLE && main_stat == TASK_RUNNER_IDLE &&
+            (later_stat == TASK_RUNNER_IDLE || later_stat == TASK_RUNNER_WAITING) &&
             !RS_Pending_Working(app->pending) && RS_ClientPhase_Ready(&app->phase) &&
             !UITreeRefresh_Pending(&app->tree_refresh) &&
             !WorldLoadState_Inflight(&app->world_load) )
@@ -411,7 +411,7 @@ App_BootBarPercent(struct App const* app)
     struct ToriRS_FrameAsk const* asked;
 
     assert(app);
-    asked = TaskRunner_FrameAsked(&app->packet_runner);
+    asked = TaskRunner_FrameAsked(&app->main_queue);
     /* A request that states no position (-1) leaves the bar where the boot
      * state has it, as app_render.c draws it. */
     if( asked->intent == TORIRS_RENDER_BOOT_BAR && asked->percent >= 0 )
@@ -439,7 +439,7 @@ App_BootBarCaption(
      * knows which stage it is at says so, and this obeys. A task which never
      * asks gets the standing sentence rather than silence.
      */
-    asked = TaskRunner_FrameAsked(&app->packet_runner);
+    asked = TaskRunner_FrameAsked(&app->main_queue);
     if( asked->intent == TORIRS_RENDER_BOOT_BAR && asked->caption[0] )
         caption = asked->caption;
     else
@@ -695,7 +695,7 @@ Task_AppBoot_Step(
 
     /* The profile's loading screen runs to its end first; see app_open_tree.
      * Inline, so its requests for a frame are this task's, on the main queue;
-     * the reads it fans out still overlap on the parallel queue. */
+     * the reads it fans out still overlap on the load queue. */
     PT_TASK_AWAITSELF_IF(app_boot_take_preload(self));
 
     /* The clientscripts and the interfaces, whole and resident, before
@@ -748,15 +748,15 @@ Task_AppBoot_Step(
         ToriRS_BootTelemetry_Mark("cfgstore:build");
         self->cfgstore_staged =
             CfgStore_StagedNew(&self->cfgstore_containers, CacheProvider_Profile(app->provider));
-        self->cfgstore_slice_t0 = TaskRunner_Now(&app->background_runner);
+        self->cfgstore_slice_t0 = TaskRunner_Now(&app->later_queue);
         while( !CfgStore_StagedStep(self->cfgstore_staged) )
         {
             if( !App_FrameLocked(app) &&
-                TaskRunner_Now(&app->background_runner) - self->cfgstore_slice_t0 >= APP_BOOT_CFGSTORE_SLICE_US )
+                TaskRunner_Now(&app->later_queue) - self->cfgstore_slice_t0 >= APP_BOOT_CFGSTORE_SLICE_US )
             {
                 PT_TASK_AWAIT_FRAME(
                     TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
-                self->cfgstore_slice_t0 = TaskRunner_Now(&app->background_runner);
+                self->cfgstore_slice_t0 = TaskRunner_Now(&app->later_queue);
             }
         }
         app_boot_cfgstore_finish(self);
@@ -1349,7 +1349,7 @@ Task_AppBoot_Step(
      * "Loading config": the login's four config groups: those asked for before
      * the store's build, then what is left, one at a time with a frame between
      * so the bar draws (app_login_warm_wanted). Each is read by
-     * a child on the parallel queue: with a worker thread up and the run
+     * a child on the load queue: with a worker thread up and the run
      * unlocked it is unpacked there and the bar keeps animating; with none it is
      * unpacked here, a group per frame.
      * Either way the boot waits for it, and a group already split (a second
@@ -1362,7 +1362,7 @@ Task_AppBoot_Step(
             RS_BootState_SetProgress(&app->boot, 85);
             app_title_progress(app, 85, "loading_config");
         }
-        self->warm_t0_us = TaskRunner_Now(&app->background_runner);
+        self->warm_t0_us = TaskRunner_Now(&app->later_queue);
         self->warm_split = 0;
         PT_TASK_JOIN(warm_join);
         for( self->warm_at = 0; self->warm_at < DAT2_CONFIG_WARM_GROUPS; self->warm_at++ )
@@ -1383,7 +1383,7 @@ Task_AppBoot_Step(
                 resident += Dat2_ConfigWarmIsResident(app->provider, i);
             if( app_login_warm_trace() )
                 TORIRS_REPORT("login_warm: %d config group(s) split at boot in %.1f ms; %d/%d resident; group cache %.2f MB\n",
-                self->warm_split, (double)(TaskRunner_Now(&app->background_runner) - self->warm_t0_us) / 1000.0, resident,
+                self->warm_split, (double)(TaskRunner_Now(&app->later_queue) - self->warm_t0_us) / 1000.0, resident,
                 DAT2_CONFIG_WARM_GROUPS,
                 (double)Dat2GroupCache_Bytes(((struct Dat2BuildCache*)app->provider)->group_cache) / 1048576.0);
         }
@@ -1583,13 +1583,13 @@ app_open_tree(
     /*
      * The profile's own preload list first, as the boot's first CHILD.
      *
-     * The boot runs on the MAIN queue (app->packet_runner): before login
+     * The boot runs on the MAIN queue (app->main_queue): before login
      * there are no packets, so the boot is the main thread's job, and the
      * main queue is the one queue on which a task may ask for a frame -- the
      * whole point of a preload is to show the bar moving, and the boot's own
      * stages ask too (frame contract, app_work.h). The preload runs inline in the
      * boot, so its requests are the boot's; what it fans out (index opens,
-     * prefetch waves) still goes on the parallel queue, where the reads
+     * prefetch waves) still goes on the load queue, where the reads
      * overlap as they always have.
      *
      * NULL on a profile that names no cache indices, which is every dat1
@@ -1637,7 +1637,7 @@ app_open_tree(
 
     /* On the main queue, as every root of work the frame waits for is. While
      * the client boots App_PumpAsync drains it. */
-    TaskRunner_Post(&app->packet_runner, &task->task);
+    TaskRunner_Post(&app->main_queue, &task->task);
     /* The phase is BOOTING from here until a boot settles it, and this boot
      * commits to that: a mount queued behind it waits on the trigger. An
      * earlier boot still queued held it; this prime replaces that one. */
@@ -1923,7 +1923,7 @@ Task_OpenSubRefresh_Step(
      * not a poll, and not a bare PT_YIELD loop, which spun a tick's
      * exec drain at 100% CPU while whatever was booting waited for the frame
      * loop's turn -- measured on every Display-panel layout switch, back when
-     * the boot ran on the parallel queue. */
+     * the boot ran on the load queue. */
     while( RS_ClientPhase_Booting(&app->phase) )
         TASK_AWAIT_TRIGGER(base, &self->pt, TORIRS_TASK_WAIT_TRIGGER, App_BootBuilt(app));
     if( self->interface_id > 0 && UITree_FindByComponentId(app->tree, self->target_uid) < 0 )
@@ -2015,7 +2015,7 @@ static struct ToriRS_TaskVTable Task_OpenSubRefresh_VTable = {
 /*
  * The group in a slot once every mount change already asked for has landed.
  *
- * A mount change is a task on the packet queue, and one caller can queue
+ * A mount change is a task on the main queue, and one caller can queue
  * several before any of them runs: IF_RESYNC closes what the snapshot does not
  * restate and reopens the rest, the close-modals sweep closes every modal
  * slot, IF_MOVESUB closes one slot and opens another. The tree has not seen
@@ -2034,8 +2034,8 @@ app_queued_slot_group(
     int idx;
 
     assert(app);
-    assert(app->packet_runner.queue);
-    for( task = app->packet_runner.queue->head; task; task = task->next )
+    assert(app->main_queue.queue);
+    for( task = app->main_queue.queue->head; task; task = task->next )
     {
         struct Task_OpenSubRefresh const* mount;
 
@@ -2145,7 +2145,7 @@ app_enqueue_mount(
     task->type = type;
     task->move_from_uid = move_from_uid;
     PT_INIT(&task->pt);
-    TaskRunner_Post(&app->packet_runner, &task->task);
+    TaskRunner_Post(&app->main_queue, &task->task);
 }
 
 static void
@@ -2169,8 +2169,8 @@ App_SlotMountQueued(
     int found = 0;
 
     assert(app);
-    assert(app->packet_runner.queue);
-    for( task = app->packet_runner.queue->head; task; task = task->next )
+    assert(app->main_queue.queue);
+    for( task = app->main_queue.queue->head; task; task = task->next )
     {
         struct Task_OpenSubRefresh const* mount;
 

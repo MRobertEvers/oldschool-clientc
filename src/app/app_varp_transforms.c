@@ -29,7 +29,7 @@ struct Task_NpcMultiResolve
 };
 
 /* The rare varp retype whose new rung's config is not resident: it waits for
- * the config chain on the packet queue (the type is required: it decides
+ * the config chain on the main queue (the type is required: it decides
  * size, ops and stances a later packet reads), and nothing else -- the body
  * is the npc's body task's. */
 struct Task_AppNpcTransform
@@ -189,7 +189,7 @@ Task_NpcMultiLoad_Step(
          * that is the difference between a world that populates and one that
          * trickles. They are independent reads with a common consumer, which
          * is exactly the shape the runner can overlap: awaited through the
-         * assets table, each is one load on the parallel queue with its own
+         * assets table, each is one load on the load queue with its own
          * IO slot -- shared with any body or binder asking for the same part
          * -- and they are all on the wire at once.
          *
@@ -424,7 +424,7 @@ static struct ToriRS_TaskVTable Task_AppNpcTransform_VTable = {
  * App_EntityNpcRetypeFlush resolves and applies it -- before the next packet
  * that is not a var write, or the frame -- so several varps in a row that one
  * npc depends on make ONE retype, to the rung they select together, not one
- * packet-queue task per varp that each waited out the body (FAULTS E6).
+ * main-queue task per varp that each waited out the body (FAULTS E6).
  *
  * Every npc there is lives in the root World's pool -- a deck's are homed to
  * their view (view_placement.home_view) -- so this one walk covers every live
@@ -435,7 +435,7 @@ static struct ToriRS_TaskVTable Task_AppNpcTransform_VTable = {
  * task in the pending index: it is a coalescing of var writes applied on the
  * MAIN queue at a fixed point (App_EntityNpcRetypeBeforePacket, the frame),
  * because the type is required -- size, ops and stances a later packet reads
- * -- so it may not wait on the parallel queue. It lives on the npc and goes
+ * -- so it may not wait on the load queue. It lives on the npc and goes
  * with it, and the configs it may need are read through the assets table
  * (Task_NpcMultiResolve); the body is the npc's body task's.
  */
@@ -508,7 +508,7 @@ App_EntityNpcRetypeFlush(struct App* app)
             app_npc_varp_retype_apply(app, i, resolved);
             continue;
         }
-        /* A rung never seen: its config is required, so the packet queue
+        /* A rung never seen: its config is required, so the main queue
          * waits for it (configs are local after the boot fill). */
         {
             struct Task_AppNpcTransform* task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
@@ -521,7 +521,7 @@ App_EntityNpcRetypeFlush(struct App* app)
             task->base_npc_id = npc->base_npc_id;
             task->resolved_npc_id = npc->npc_id;
             PT_INIT(&task->pt);
-            TaskRunner_Post(&app->packet_runner, &task->task);
+            TaskRunner_Post(&app->main_queue, &task->task);
         }
     }
     /* Whatever the walk did not reach was released with its npc. */

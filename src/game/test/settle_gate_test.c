@@ -156,7 +156,7 @@ test_world_settled(void)
     in = quiet(), in.world_load_inflight = true;
     CHECK(!SettleGate_WorldSettled(&in), "blocking load");
     in = quiet(), in.world_job_pending = true;
-    CHECK(!SettleGate_WorldSettled(&in), "background job");
+    CHECK(!SettleGate_WorldSettled(&in), "later-queue job");
     in = quiet(), in.world_streaming = true;
     CHECK(!SettleGate_WorldSettled(&in), "a world's zones still coming in");
     in = quiet(), in.packet_runner_had_work = true, in.frame_settle_pending = true;
@@ -165,9 +165,9 @@ test_world_settled(void)
 
 /*
  * The frame contract's first rule, as the gate sees it: only the packet side
- * withholds a frame. An ordinary task on the parallel queue that waits
+ * withholds a frame. An ordinary task on the load queue that waits
  * forever is not an input at all -- the client fills the gate from the
- * runners' latches, the tick and the scripts, never from the parallel
+ * runners' latches, the tick and the scripts, never from the load
  * queue's length -- so with nothing else pending the frame is published. A
  * client script on the main queue (a settle owed, frame_settle_pending) and
  * a waiting packet task (the main queue's latch) each withhold it, and every reason
@@ -181,11 +181,11 @@ test_only_the_packet_side_withholds_a_frame(void)
 
     printf("TEST: only the packet side withholds a frame\n");
     in = quiet();
-    /* A parallel task waiting forever on a read: the queue holds it, and the
+    /* A load-queue task waiting forever on a read: the queue holds it, and the
      * gate is never told -- the published frame is a correct frame. */
-    CHECK(SettleGate_FrameSettled(&in), "an ordinary parallel task waiting forever publishes");
+    CHECK(SettleGate_FrameSettled(&in), "an ordinary load-queue task waiting forever publishes");
     in = quiet(), in.world_job_pending = true;
-    CHECK(SettleGate_FrameSettled(&in), "a background job publishes");
+    CHECK(SettleGate_FrameSettled(&in), "a later-queue job publishes");
     in = quiet(), in.frame_settle_pending = true;
     CHECK(!SettleGate_FrameSettled(&in), "a client script owing a settle withholds");
     CHECK(SettleGate_ReasonPacketSide(SettleGate_FrameUnsettledReason(&in)), "and it is packet side");

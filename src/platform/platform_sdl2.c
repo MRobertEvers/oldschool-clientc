@@ -6006,7 +6006,7 @@ PlatformWindow_Ticks64(void)
  * clock_gettime refuses (EINVAL: only the four WASI clocks exist), so SDL falls
  * back to gettimeofday -- Date.now(): whole milliseconds of WALL time, which
  * can step backwards. Every microsecond reading on this lane was a millisecond
- * one: the parallel queue's compute check read a 3-4 ms step as 4.00 ms and
+ * one: the load queue's compute check read a 3-4 ms step as 4.00 ms and
  * aborted a strict boot (pf_web_run, 2026-11-19), and a background slice, a
  * slow-task time or the vsync-bounded slack could only be cut on a
  * millisecond. performance.now() is monotonic and 100 us or finer. The

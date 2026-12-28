@@ -1,7 +1,7 @@
 /*
  * A dat1 sound effect's load is a table load on the asset (parallel) queue:
  * it trims the bank's record, encodes it and hands it to a detached client
- * on the deferred queue (Task_Dat1SoundRender,
+ * on the later queue (Task_Dat1SoundRender,
  * engine/dat1/task_dat1_sound_load.c), as the dat2 load does
  * (engine/dat2/test/sound_load_split_test.c), so the render runs where a
  * detached client's placement puts it.
@@ -10,7 +10,7 @@
  * the real cache254.lostcity this checks:
  *
  *   - the longest effect, its render with no worker thread, is rendered
- *     inline in the deferred queue's slices (several frames), and the render
+ *     inline in the later queue's slices (several frames), and the render
  *     never steps on the asset queue; on a worker thread, the same sound;
  *   - every effect the bank holds is resident once its load ends, and it is the one-call render's sound,
  *     byte for byte, with the same lead-in (ToriRS_SoundFromRSCache on a bank
@@ -135,9 +135,9 @@ lane_open(
     lane->px = PlatformX_IO_New();
     assert(lane->px);
     PlatformX_IO_InitDat1Disk(lane->px, lane->disk);
-    runner_init(&lane->parallel, lane->px, TASK_RUNNER_ROLE_PARALLEL, now);
-    runner_init(&lane->background, lane->px, TASK_RUNNER_ROLE_BACKGROUND, now);
-    /* Measures every parallel step (longest_step_us) without naming any. */
+    runner_init(&lane->parallel, lane->px, TASK_RUNNER_ROLE_LOAD, now);
+    runner_init(&lane->background, lane->px, TASK_RUNNER_ROLE_LATER, now);
+    /* Measures every load-queue step (longest_step_us) without naming any. */
     TaskProf_SetSlowTask(&lane->parallel, UINT64_MAX / 2);
     lane->bc = dat1_buildcache_new();
     lane->provider = dat1_buildcache_as_provider(lane->bc);
@@ -147,7 +147,7 @@ lane_open(
     CacheProvider_SetAssetQueue(lane->provider, lane->parallel.queue);
     /* One runner: a load joins its compute half there (task_trigger.h). */
     ToriRS_TaskQueue_SetTriggers(lane->background.queue, ToriRS_TaskQueue_Triggers(lane->parallel.queue));
-    /* As App_Init has it: sealed tasks in the background queue's time, or on
+    /* As App_Init has it: sealed tasks in the later queue's time, or on
      * the platform's worker. */
     lane->worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(lane->worker);
@@ -181,7 +181,7 @@ frame(
     CoopBridge_Pump(lane->coop, lane->threads);
     (void)TaskRunner_PumpToStandstill(&lane->parallel, 1 << 20, &steps);
     (void)TaskRunner_RunUntil(&lane->background, slice_end_us);
-    /* What the slice finished, its loads install now (app_deferred_floor_pass). */
+    /* What the slice finished, its loads install now (app_later_queue_pass). */
     (void)TaskRunner_PumpToStandstill(&lane->parallel, 1 << 20, &steps);
 }
 
@@ -272,7 +272,7 @@ test_a_detached_render(
     int id;
 
     printf("TEST: the longest dat1 effect, its render: %s\n",
-        threads ? "on a worker thread" : "inline, in slices of the deferred queue");
+        threads ? "on a worker thread" : "inline, in slices of the later queue");
     if( !lane_open(&lane, root, fake_now) || !lane_open(&ref, root, fake_now) )
         return;
     bank = reference_bank(&ref);
@@ -305,13 +305,13 @@ test_a_detached_render(
     if( threads )
         CHECK(CoopBridge_Stats(lane.coop).worker == 1, "the render did not go to the thread");
     else
-        CHECK(render_frames > 1, "effect %d's render was on the deferred queue for %d frame(s), not sliced", id,
+        CHECK(render_frames > 1, "effect %d's render was on the later queue for %d frame(s), not sliced", id,
             render_frames);
     reference = ToriRS_SoundFromRSCache(&lane.profile, id, bank->effects[id]);
     CHECK(CacheProvider_SoundHas(lane.provider, id), "effect %d is not resident", id);
     CHECK(same_sound(CacheProvider_SoundGet(lane.provider, id), reference),
         "effect %d is not the one-call render's", id);
-    printf("   effect %d (%d ms): %d frame(s); the render on the deferred queue across %d\n", id,
+    printf("   effect %d (%d ms): %d frame(s); the render on the later queue across %d\n", id,
         RSCache_SoundEffectDurationMs(bank->effects[id]), frames, render_frames);
     ToriRS_SoundFree(reference);
     lane_close(&ref);
@@ -423,7 +423,7 @@ test_units_per_step(char const* root)
     int most_units_id = -1;
     int most_units_frames = 0;
 
-    printf("TEST: at most %d units of render work per step of the deferred queue, over every dat1 effect\n",
+    printf("TEST: at most %d units of render work per step of the later queue, over every dat1 effect\n",
         RENDER_UNITS_PER_STEP);
     if( !lane_open(&lane, root, cpu_now) || !lane_open(&ref, root, cpu_now) )
         return;
@@ -440,7 +440,7 @@ test_units_per_step(char const* root)
             continue;
         units = render_units(&ref.profile, bank->effects[id]);
         lane.background.prof.longest_step_us = 0;
-        /* The load on the asset queue; its render inline in the deferred
+        /* The load on the asset queue; its render inline in the later
          * queue's slices, each slice over when it is given. */
         ToriRS_TaskQueue_Add(lane.parallel.queue, CreateTask_SoundLoad(lane.provider, id));
         while( (lane.parallel.queue->head || lane.background.queue->head) && frames < 1000000 )
@@ -449,7 +449,7 @@ test_units_per_step(char const* root)
 
             /* frame(), with the render counted where it is about to step:
              * after the asset queue (which hands it over) and before the
-             * deferred queue's slice. */
+             * later queue's slice. */
             CoopBridge_Pump(lane.coop, lane.threads);
             (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
             if( lane.background.queue->sealed->count > 0 )
@@ -481,7 +481,7 @@ test_units_per_step(char const* root)
             worst_step_id = id;
         }
     }
-    printf("   the most units: effect %d, %d unit(s) over %d frame(s) on the deferred queue\n",
+    printf("   the most units: effect %d, %d unit(s) over %d frame(s) on the later queue\n",
         most_units_id, most_units, most_units_frames);
     printf("   the longest step (thread CPU time, not checked): %.3f ms (effect %d)\n",
         (double)worst_step_us / 1000.0, worst_step_id);

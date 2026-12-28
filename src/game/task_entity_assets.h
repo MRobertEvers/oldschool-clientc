@@ -23,7 +23,7 @@
  * in. These tasks are that shape. The packet handler applies the op at once
  * and queues one of these on the ASSET runner.
  *
- * An npc load applies nothing: each npc waiting on it has its own parallel
+ * An npc load applies nothing: each npc waiting on it has its own load-queue
  * task (App_NpcBodyContinuation), keyed on the npc's server slot and spawn
  * serial -- never a world index or scene element cached at queue time, both
  * recycled across yields -- which mounts the body when the load ends.

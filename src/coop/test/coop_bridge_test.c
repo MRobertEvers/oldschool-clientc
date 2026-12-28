@@ -81,8 +81,8 @@ rig_open(
     memset(rig, 0, sizeof(*rig));
     rig->px = PlatformX_IO_New();
     runner_open(rig, &rig->main, TASK_RUNNER_ROLE_MAIN);
-    runner_open(rig, &rig->parallel, TASK_RUNNER_ROLE_PARALLEL);
-    runner_open(rig, &rig->background, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_open(rig, &rig->parallel, TASK_RUNNER_ROLE_LOAD);
+    runner_open(rig, &rig->background, TASK_RUNNER_ROLE_LATER);
     rig->worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(rig->worker);
     rig->coop = CoopBridge_New(rig->background.queue, rig->parallel.queue, rig->worker);
@@ -458,7 +458,7 @@ test_alone(struct RSCache_Dat2Disk* disk)
     memset(&rig, 0, sizeof(rig));
     rig.px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(rig.px, disk);
-    runner_open(&rig, &rig.parallel, TASK_RUNNER_ROLE_PARALLEL);
+    runner_open(&rig, &rig.parallel, TASK_RUNNER_ROLE_LOAD);
     rig.coop = CoopBridge_New(rig.parallel.queue, rig.parallel.queue, NULL);
     (void)add_reader(&rig, 1, 1, 2, &parts);
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);

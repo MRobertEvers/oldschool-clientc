@@ -107,8 +107,8 @@ SettleGate_ReasonName(enum SettleGateReason reason);
  * side that may withhold a frame. Every reason the gate has is: the owed
  * script settle (scripts on the main queue), the main queue's latch, the
  * packets that wait for the first world, the open server tick, and held scripts or undrained host requests (the
- * scripts' own requests). An ordinary task on the parallel queue, or a job
- * on the background queue, is not an input here at all.
+ * scripts' own requests). An ordinary task on the load queue, or a job
+ * on the later queue, is not an input here at all.
  */
 bool
 SettleGate_ReasonPacketSide(enum SettleGateReason reason);

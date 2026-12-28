@@ -665,7 +665,7 @@ Task_InterfaceOpen_Step(
      * (Task_GroupMount; a script reaching into a group uses the same one). A
      * group already in the tree is reused, with every dynamic child its
      * scripts made. Its models and the default avatar's kit models are
-     * VISUAL: the mount does not wait for them, and the client's parallel
+     * VISUAL: the mount does not wait for them, and the client's load-queue
      * task binds them when they arrive (app/app_tasks_mounts.c). */
     assert(self->host->bridge == self->bridge);
     self->was_baked = interface_group_in_tree(self->tree, self->interface_id);

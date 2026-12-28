@@ -170,7 +170,7 @@ ignores_row_tick(
  * from the current kits/colours/gender. The reference first calls
  * IdkType.checkModel() on all seven kits and returns (retrying next frame) if
  * any model is still loading; here that gate is "every referenced model is
- * resident", with the missing ones queued on the frame queue.
+ * resident", with the missing ones queued on the load queue.
  *
  * Returns nonzero once the composite has been rebuilt.
  */

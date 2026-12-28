@@ -309,7 +309,7 @@ int App_DriveEffectProjectiles(
 int App_DriveEffectMapAnims(struct App const* app, struct App_DriveMapAnim* out, int cap);
 /* Record a LOC_ANIM as applied (rs_gameproto_exec.c), scene tiles. */
 void App_DriveLocAnimNote(struct App* app, int scene_x, int scene_z, int level, int shape, int seq);
-/* The root's loc changes still pending (app/app_tasks_locs.c: a parallel
+/* The root's loc changes still pending (app/app_tasks_locs.c: a load-queue
  * task per tile and layer, waiting on the new loc's models), as rows, in
  * arrival order. Writes up to `cap` (asserted to hold them); returns how
  * many. */

@@ -581,8 +581,8 @@ app_world_local_load_poll(struct App* app)
     /* A slice here, ahead of the frame's own: a region whose records are all
      * resident, as an editor's reload has them, is in this frame's picture. */
     if( ll->pending && !app_world_stream_region_made(app) )
-        app_deferred_floor_pass(
-            app, app_background_deadline(app, APP_WORLD_LOCAL_LOAD_SLICE_US));
+        app_later_queue_pass(
+            app, app_later_queue_deadline(app, APP_WORLD_LOCAL_LOAD_SLICE_US));
     if( ll->pending && !app_world_stream_region_made(app) )
         return;
     if( !App_WorldStreamFinish(app, WORLDVIEW_ROOT) )

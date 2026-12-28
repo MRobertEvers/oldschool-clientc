@@ -75,9 +75,9 @@ PlatformWindow_TicksUs(void);
  * 2026-12-14: "Keep it deterministic but I don't think you need to have a
  * deadline"). The frame its job commits on is the same every run because the
  * job is given one floor pass a frame and no slack (main_pacing.c), and that
- * pass never ends for time (APP_BACKGROUND_DEADLINE_NEVER, app_later_queue.c): every ready
- * task runs to its end or to a real wait, the parallel queue's table loads
- * pumped between rounds (app_deferred_floor_pass). A desktop store read is
+ * pass never ends for time (APP_LATER_QUEUE_DEADLINE_NEVER, app_later_queue.c): every ready
+ * task runs to its end or to a real wait, the load queue's table loads
+ * pumped between rounds (app_later_queue_pass). A desktop store read is
  * answered inside the pass that asks it (task_runner.h), so the region is
  * built in the floor pass of the frame whose packets started it. Only a read
  * the platform answers later (a JS5 or on-demand miss, the browser) can move
@@ -103,14 +103,14 @@ app_world_alone(struct App const* app)
 
 /* A blanked viewport's clock (render/viewport_blank.h): in deterministic mode the
  * frames App_RunOnce has run, 20 ms each, so its box and its limit fall on
- * the same frame every run; the background queue's clock otherwise. */
+ * the same frame every run; the later queue's clock otherwise. */
 uint64_t
 App_ViewportBlankClockUs(struct App* app)
 {
     assert(app);
     if( App_FrameLocked(app) )
         return FrameClockSerial_RunOnce(&app->frame_clock.serial) * (uint64_t)APP_LOGIC_TICK_MS * 1000u;
-    return TaskRunner_Now(&app->background_runner);
+    return TaskRunner_Now(&app->later_queue);
 }
 
 int
@@ -457,7 +457,7 @@ app_world_job_records(struct App* app)
     strcpy(self->task.name, "WorldRecords");
     self->app = app;
     PT_INIT(&self->pt);
-    ToriRS_TaskQueue_Add(app->background_runner.queue, &self->task);
+    ToriRS_TaskQueue_Add(app->later_queue.queue, &self->task);
     return &self->task;
 }
 
@@ -478,7 +478,7 @@ App_WorldJobStart(
     job->pending = true;
     job->zone_x = zone_x;
     job->zone_z = zone_z;
-    job->t_begin_us = TaskRunner_Now(&app->background_runner);
+    job->t_begin_us = TaskRunner_Now(&app->later_queue);
     app_world_stream_begin(app, WORLDVIEW_ROOT);
     App_WorldAskRules(app, ask);
     /* The REBUILD's, as a build at this packet would read them. */
@@ -783,26 +783,26 @@ app_world_job_commit(
      * ran, and what it removed since the packet is drained here. */
     App_WorldDrainEntityRemovedFor(app, root->world);
 
-    t.begin = TaskRunner_Now(&app->background_runner);
+    t.begin = TaskRunner_Now(&app->later_queue);
     app_world_region_commit(s, id, before);
     App_ClientTriggersSwapped(id);
-    t.swapped = TaskRunner_Now(&app->background_runner);
+    t.swapped = TaskRunner_Now(&app->later_queue);
     if( had_world )
         App_WorldRebuildShift(
             app,
             root->world->_base_tile_x - prev_base_x,
             root->world->_base_tile_z - prev_base_z);
-    t.shifted = TaskRunner_Now(&app->background_runner);
+    t.shifted = TaskRunner_Now(&app->later_queue);
     /* Lands the world load, unblanking what a stalled promotion blanked; the
      * loc sequences it binds late run on the REBUILD's clock. */
     app->rebuild_window.commit_seq_lag =
         app->world ? app->world->cycle - app->rebuild_window.job_start_cycle : 0;
     App_WorldLoadFinish(app);
     app->rebuild_window.commit_seq_lag = 0;
-    t.finished = TaskRunner_Now(&app->background_runner);
+    t.finished = TaskRunner_Now(&app->later_queue);
     /* After the finish, where a varp written after it would land: its re-place runs behind the standing loc changes'. */
     varps_moved = app_world_job_varps_reresolve(app, &region->ask, &varps_replaced);
-    t.done = TaskRunner_Now(&app->background_runner);
+    t.done = TaskRunner_Now(&app->later_queue);
     app_world_job_commit_report(app, region, &t, varps_moved, varps_replaced);
     app_world_job_tally_report(app);
     App_ContinuationTraceGatherCommitted(app);
@@ -826,21 +826,21 @@ app_world_job_window_held(struct App const* app)
 }
 
 /* The pending job to its commit, in the packet pump, if all of it can be had here:
- * the one place the background queue is stepped from inside it. */
+ * the one place the later queue is stepped from inside it. */
 static void
 app_world_job_finish(struct App* app)
 {
     char const* const site = g_app_queue_site;
     bool any;
 
-    app_background_entry_check(app, 1);
+    app_later_queue_entry_check(app, 1);
     g_app_queue_site = NULL;
     do
     {
         any = app_world_stream_step(app);
-        app_slice_background(app, 1);
+        app_later_queue_slice(app, 1);
     } while( app->world_job.pending &&
-             (any || TaskRunner_HasReady(&app->background_runner)) );
+             (any || TaskRunner_HasReady(&app->later_queue)) );
     g_app_queue_site = site;
 }
 
@@ -916,7 +916,7 @@ app_world_job_cancel(
     /* Not wanted yet: what is read for it is let go, and its loaders run on into the
      * cache. */
     if( job->records )
-        ToriRS_TaskQueue_Remove(app->background_runner.queue, job->records);
+        ToriRS_TaskQueue_Remove(app->later_queue.queue, job->records);
     else
         app_world_stream_unwant(app, WORLDVIEW_ROOT);
     /* Idle, with no tick suspended: the tick ends with the session (or is
@@ -938,7 +938,7 @@ app_world_job_cancel(
 }
 
 /*
- * TORIRS_WORLD_JOB_SUPERSEDE_AT=<n>: the n-th background job is superseded by
+ * TORIRS_WORLD_JOB_SUPERSEDE_AT=<n>: the n-th later-queue job is superseded by
  * a REBUILD of the same zone, forced, as task_gameproto_exec.c's REBUILD arm
  * does to a pending job -- in the middle of its region's build. Once.
  * Diagnostics.

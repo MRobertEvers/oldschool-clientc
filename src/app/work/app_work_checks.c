@@ -17,11 +17,11 @@
 
 /* --- who is stepping now (the frame contract's second run-time check) -----
  *
- * The background queue is given time by its own pump and by nothing else:
+ * The later queue is given time by its own pump and by nothing else:
  * never from inside the script settle, the logic ticks (the packet pump
- * among them), the parallel queue's pump, or a task of another queue. Those
+ * among them), the load queue's pump, or a task of another queue. Those
  * sites say so here while they run (App_QueueSiteEnter/Leave), and the
- * background pass checks on entry. The one owner exception is explicit: the
+ * later-queue pass checks on entry. The one owner exception is explicit: the
  * world job finishing its own job (App_WorldJobPoll), which the packet pump
  * asks for when a frame-locked job's window is full or the rig's framed
  * window wants it built at once.
@@ -51,13 +51,13 @@ App_QueueSiteNow(void)
 }
 
 void
-app_background_entry_check(
+app_later_queue_entry_check(
     struct App* app,
     int owner)
 {
     assert(app);
-    TaskRunner_CheckBackgroundEntry(
-        &app->packet_runner, &app->frame_runner, &app->background_runner, g_app_queue_site, owner);
+    TaskRunner_CheckLaterQueueEntry(
+        &app->main_queue, &app->load_queue, &app->later_queue, g_app_queue_site, owner);
 }
 
 /* App_RunOnce is on the stack (a counter, not a flag: the hover frames are
@@ -66,7 +66,7 @@ app_background_entry_check(
 int g_app_run_once_depth;
 
 /*
- * TORIRS_QUEUE_CONTRACT_TRACE: what one background job was given while it
+ * TORIRS_QUEUE_CONTRACT_TRACE: what one later-queue job was given while it
  * was pending, reported when it commits -- the check that a rebuild in
  * progress still lets frames through (frames, committed), and
  * that the job is given time both before the picture and after it.
@@ -82,7 +82,7 @@ struct AppJobTally g_job_tally;
 struct AppContractTally g_contract_tally;
 
 void
-app_contract_note_background_floor(void)
+app_contract_note_later_pump(void)
 {
     g_contract_tally.floor_pumps++;
 }
@@ -93,14 +93,14 @@ App_QueueParkedPrint(struct App const* app)
     int n = 0;
 
     assert(app);
-    n += TaskRunner_PrintParked(&app->packet_runner, stderr);
-    n += TaskRunner_PrintParked(&app->frame_runner, stderr);
-    n += TaskRunner_PrintParked(&app->background_runner, stderr);
+    n += TaskRunner_PrintParked(&app->main_queue, stderr);
+    n += TaskRunner_PrintParked(&app->load_queue, stderr);
+    n += TaskRunner_PrintParked(&app->later_queue, stderr);
     /* And who awaits whom under the main queue's head (its inline child and
      * its spawned children, from the tasks' parent links). */
     {
-        struct TaskRunner const* const others[2] = { &app->frame_runner, &app->background_runner };
-        (void)TaskRunner_PrintTree(&app->packet_runner, others, 2, stderr);
+        struct TaskRunner const* const others[2] = { &app->load_queue, &app->later_queue };
+        (void)TaskRunner_PrintTree(&app->main_queue, others, 2, stderr);
     }
     return n;
 }
@@ -132,12 +132,12 @@ App_QueueContractTraceLine(
         len += snprintf(
             out + len,
             (size_t)(out_size - len),
-            "; parallel pumps=%d (between frames %d: main passes %ld; background passes %ld) "
-            "ended waiting=%d; background floor pumps=%d",
+            "; load-queue pumps=%d (between frames %d: main passes %ld; later-queue passes %ld) "
+            "ended waiting=%d; later-queue floor pumps=%d",
             g_contract_tally.pumps,
             g_contract_tally.pumps_between,
             g_contract_tally.between_main_passes,
-            g_contract_tally.between_background_passes,
+            g_contract_tally.between_later_passes,
             g_contract_tally.pumps_waiting,
             g_contract_tally.floor_pumps);
     /* The longest step is a measurement (task_profiling.h). */
@@ -148,8 +148,8 @@ App_QueueContractTraceLine(
             out + len,
             (size_t)(out_size - len),
             " longest step %.2f ms (%s)",
-            (double)TaskProf_LongestStepUs(&app->background_runner) / 1000.0,
-            TaskProf_LongestStepName(&app->background_runner)[0] ? TaskProf_LongestStepName(&app->background_runner)
+            (double)TaskProf_LongestStepUs(&app->later_queue) / 1000.0,
+            TaskProf_LongestStepName(&app->later_queue)[0] ? TaskProf_LongestStepName(&app->later_queue)
                                                                  : "-");
     memset(&g_contract_tally, 0, sizeof(g_contract_tally));
     return len;
@@ -164,8 +164,8 @@ App_QueueContractTraceLine(
  * visible freeze, and the trace alone cannot say which of the three exits held
  * it. This counts the run and names the exits that made it up.
  */
-/* TORIRS_FRAME_LATCH, read once: asked on every parallel pass under a parked
- * main-queue head (App_DrainMain), and getenv walks the environment. */
+/* TORIRS_FRAME_LATCH, read once: asked on every load-queue pass under a parked
+ * main-queue head (App_MainQueueDrain), and getenv walks the environment. */
 int
 app_frame_latch_on(void)
 {
@@ -237,10 +237,10 @@ app_frame_latch_note(
  * TORIRS_TASKQ_STATS=<file>: the task-queue refactor's measurements, in a
  * TASK_PROFILING build only (nothing is opened or written without it). One
  * row per frame:
- *   F frame frame_us main_len parallel_len background_len parallel_passes
- *     background_passes parallel_reads background_reads parallel_reads_max
- *     background_reads_max background_steps floor_us floor_over_us cycle
- * (lengths after the frame's background floor; passes and reads since the
+ *   F frame frame_us main_len load_len later_len load_passes
+ *     later_passes load_reads later_reads load_reads_max
+ *     later_reads_max later_steps floor_us floor_over_us cycle
+ * (lengths after the frame's later-queue floor; passes and reads since the
  * last row; *_reads_max the most one pass handed the platform; cycle the
  * client cycle the frame's logic reached), and one row
  * per continuation as it is released:
@@ -296,9 +296,9 @@ app_task_order_begin(struct App* app)
     order.file = fopen(path, "w");
     assert(order.file);
     order.turn = &app->frame_clock.serial.logic_cycle;
-    app->packet_runner.prof.order = &order;
-    app->frame_runner.prof.order = &order;
-    app->background_runner.prof.order = &order;
+    app->main_queue.prof.order = &order;
+    app->load_queue.prof.order = &order;
+    app->later_queue.prof.order = &order;
     RS_Pending_ProfSetOrder(app->pending, &order);
     CoopBridge_SetOrder(app->coop, &order);
 }
@@ -314,9 +314,9 @@ app_taskq_queue_len(struct TaskRunner const* runner)
     return n + (runner->queue && runner->queue->sealed ? runner->queue->sealed->count : 0);
 }
 
-/* The frame's deferred pass, as TORIRS_TASKQ_STATS reports it: how long it
+/* The frame's later-queue pass, as TORIRS_TASKQ_STATS reports it: how long it
  * ran and how far past its deadline it ended (0 with no deadline). Written
- * by app_deferred_floor_pass in a TASK_PROFILING build. */
+ * by app_later_queue_pass in a TASK_PROFILING build. */
 uint64_t g_stats_floor_us;
 uint64_t g_stats_floor_over_us;
 
@@ -337,28 +337,28 @@ app_taskq_stats_frame(
         "F %u %llu %d %d %d %ld %ld %llu %llu %u %u %ld %llu %llu %u\n",
         (unsigned)FrameClockSerial_RunOnce(&app->frame_clock.serial),
         (unsigned long long)frame_us,
-        app_taskq_queue_len(&app->packet_runner),
-        app_taskq_queue_len(&app->frame_runner),
-        app_taskq_queue_len(&app->background_runner),
-        app->frame_runner.passes - passes_par,
-        app->background_runner.passes - passes_bg,
-        (unsigned long long)app->frame_runner.prof.reads_sent,
-        (unsigned long long)app->background_runner.prof.reads_sent,
-        (unsigned)app->frame_runner.prof.reads_sent_pass_max,
-        (unsigned)app->background_runner.prof.reads_sent_pass_max,
-        app->background_runner.tasks_run - runs_bg,
+        app_taskq_queue_len(&app->main_queue),
+        app_taskq_queue_len(&app->load_queue),
+        app_taskq_queue_len(&app->later_queue),
+        app->load_queue.passes - passes_par,
+        app->later_queue.passes - passes_bg,
+        (unsigned long long)app->load_queue.prof.reads_sent,
+        (unsigned long long)app->later_queue.prof.reads_sent,
+        (unsigned)app->load_queue.prof.reads_sent_pass_max,
+        (unsigned)app->later_queue.prof.reads_sent_pass_max,
+        app->later_queue.tasks_run - runs_bg,
         (unsigned long long)g_stats_floor_us,
         (unsigned long long)g_stats_floor_over_us,
         (unsigned)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
-    passes_par = app->frame_runner.passes;
-    passes_bg = app->background_runner.passes;
-    runs_bg = app->background_runner.tasks_run;
+    passes_par = app->load_queue.passes;
+    passes_bg = app->later_queue.passes;
+    runs_bg = app->later_queue.tasks_run;
     g_stats_floor_us = 0;
     g_stats_floor_over_us = 0;
-    app->frame_runner.prof.reads_sent = 0;
-    app->frame_runner.prof.reads_sent_pass_max = 0;
-    app->background_runner.prof.reads_sent = 0;
-    app->background_runner.prof.reads_sent_pass_max = 0;
+    app->load_queue.prof.reads_sent = 0;
+    app->load_queue.prof.reads_sent_pass_max = 0;
+    app->later_queue.prof.reads_sent = 0;
+    app->later_queue.prof.reads_sent_pass_max = 0;
 }
 
 void

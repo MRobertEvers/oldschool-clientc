@@ -24,7 +24,7 @@ typedef void (*CS2Harness_Shot_Fn)(void* user, char const* path);
 
 /**
  * How the harness runs what it posted: the client's drain of the main queue
- * (App_DrainMain), which also steps the loads a parked script waits for.
+ * (App_MainQueueDrain), which also steps the loads a parked script waits for.
  * Passed in for the same reason as the shot: the game layer does not know
  * the App. Called with `drain_user`.
  */

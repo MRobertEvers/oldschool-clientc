@@ -23,7 +23,7 @@
  *      made ready by the decrement that takes it to zero, not before.
  *   9. CYCLES. Tasks parked on a clock wake in due order as it advances.
  *  10. THE REBUILD. A view's built trigger, primed by the view's
- *      rebuild (the owner is a job, which ends at its commit or cancel): waiters on the parallel queue wake at the commit,
+ *      rebuild (the owner is a job, which ends at its commit or cancel): waiters on the load queue wake at the commit,
  *      or ABANDONED at a cancel.
  *  11. CHILDREN. A child run inline (TASK_AWAITEX) that parks parks its
  *      parent, and is told how the wait ended.
@@ -264,7 +264,7 @@ test_prime_await_fire(void)
     struct Sub subs[5];
 
     printf("TEST: a primed trigger parks its subscribers until it fires, and a fire runs none of them\n");
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     ToriRS_Trigger_Init(&trigger, "the test trigger");
     ToriRS_TriggerOwner_Init(&owner, TORIRS_OWNER_EXTERNAL, "the test owner");
     ToriRS_Trigger_Prime(&trigger, &owner);
@@ -336,7 +336,7 @@ await_unprimed(void)
     struct ToriRS_Trigger trigger = { 0 };
     struct Sub sub;
 
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     ToriRS_Trigger_Init(&trigger, "a trigger nobody primed");
     sub_init(&sub, "lonely", &trigger);
     ToriRS_TaskQueue_Add(runner.queue, &sub.task);
@@ -406,7 +406,7 @@ owner_forgets(void)
     struct PlatformX_IO px = { 0 };
     struct ToriRS_Trigger trigger = { 0 };
 
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     ToriRS_Trigger_Init(&trigger, "the forgotten trigger");
     ToriRS_TaskQueue_Add(runner.queue, &new_primer(&trigger, NULL, 1)->task);
     (void)pump(&runner);
@@ -441,7 +441,7 @@ test_the_owner_ending_abandons(void)
     printf("TEST: an owner that ends with a trigger primed abandons it; one that completed forgot, and "
            "asserts\n");
     /* A task owner dropped with its queue: abandoned, quietly. */
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     ToriRS_Trigger_Init(&trigger, "the primer's trigger");
     ToriRS_Trigger_Init(&hold, "hold");
     ToriRS_TriggerOwner_Init(&hold_owner, TORIRS_OWNER_EXTERNAL, "nobody");
@@ -471,7 +471,7 @@ test_the_owner_ending_abandons(void)
     ToriRS_TriggerOwner_End(&hold_owner, 0);
 
     /* A job cancelled: abandoned, quietly. */
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     ToriRS_Trigger_Init(&trigger, "the job's trigger");
     ToriRS_TriggerOwner_Init(&job, TORIRS_OWNER_JOB, "a cancelled job");
         ToriRS_Trigger_Prime(&trigger, &job);
@@ -522,7 +522,7 @@ test_priming_again(void)
 
     printf("TEST: a second owner's prime abandons the first (waiters wait again); the same owner twice "
            "aborts\n");
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     ToriRS_Trigger_Init(&trigger, "the rebuild");
     ToriRS_TriggerOwner_Init(&first, TORIRS_OWNER_EXTERNAL, "the first rebuild");
     ToriRS_TriggerOwner_Init(&second, TORIRS_OWNER_EXTERNAL, "the second rebuild");
@@ -558,7 +558,7 @@ test_passing_it_on(void)
     struct Sub sub;
 
     printf("TEST: a primed trigger passed to another owner wakes nobody, and is that one's to fire\n");
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     ToriRS_Trigger_Init(&trigger, "the bytes");
     ToriRS_TriggerOwner_Init(&first, TORIRS_OWNER_EXTERNAL, "the first read");
     ToriRS_TriggerOwner_Init(&second, TORIRS_OWNER_EXTERNAL, "the second read");
@@ -606,7 +606,7 @@ loop_of(int n)
     struct PlatformX_IO px = { 0 };
     struct EndWaiter* t[3];
 
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     for( int i = 0; i < n; i++ )
     {
         t[i] = calloc(1, sizeof(*t[i]));
@@ -661,7 +661,7 @@ test_loops_assert_with_the_chain(void)
         struct ToriRS_TriggerOwner gate_owner = { 0 };
 
         assert(a && b);
-        runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+        runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
         ToriRS_Trigger_Init(&gate, "the gate");
         ToriRS_TriggerOwner_Init(&gate_owner, TORIRS_OWNER_EXTERNAL, "the outside");
         ToriRS_Trigger_Prime(&gate, &gate_owner);
@@ -740,7 +740,7 @@ test_a_count_join(void)
 
     printf("TEST: a join over several siblings parks on the count and is made ready by the decrement "
            "that takes it to zero\n");
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     ToriRS_TriggerOwner_Init(&owner, TORIRS_OWNER_EXTERNAL, "the siblings' loads");
     memset(gates, 0, sizeof(gates));
     for( int i = 0; i < 4; i++ )
@@ -829,8 +829,8 @@ test_cycle_waits(void)
     int order_len = 0;
 
     printf("TEST: cycle waits wake in due order as the clock advances\n");
-    /* Only deferred work waits on the clock (task_runner.h). */
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_BACKGROUND);
+    /* Only later-queue work waits on the clock (task_runner.h). */
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LATER);
     ToriRS_Clock_Init(&clock, "the test cycle", 0);
     for( int i = 0; i < 4; i++ )
     {
@@ -921,7 +921,7 @@ test_the_rebuild_trigger(void)
     struct ViewWaiter w;
 
     printf("TEST: the view's built trigger, wakes its waiters at the commit or ABANDONED at a cancel\n");
-    runner_init(&parallel, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&parallel, &px, TASK_RUNNER_ROLE_LOAD);
     ToriRS_Trigger_Init(&view_built, "view 0 built");
 
     /* The job primes at its start and its owner commits: the fire, then the
@@ -1198,7 +1198,7 @@ test_the_chain_bottoms_out_in_a_read(void)
 
     printf("TEST: the chain of a task waiting on a reader's end bottoms out in the read\n");
     assert(reader && waiter);
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     reader->task.vtable = &k_reader_vtable;
     strcpy(reader->task.name, "reader");
     PT_INIT(&reader->pt);
@@ -1267,7 +1267,7 @@ park_a_line_of_5000(void)
     struct PlatformX_IO px = { 0 };
     char chain[256];
 
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     (void)long_chain(&runner, 5000, chain, sizeof(chain));
     _exit(0);
 }
@@ -1281,7 +1281,7 @@ test_a_long_chain_is_not_a_loop(void)
     char said[1024];
 
     printf("TEST: a line of 100 turns behind a read bottoms out in the read; 5000 park without a loop\n");
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     /* What the strict audit (TaskRunner_PumpEnd) reads: UNSOUND here aborts
      * a TORIRS_QUEUE_CONTRACT_STRICT run over a state that is legitimate. */
     CHECK(long_chain(&runner, 100, chain, sizeof(chain)) == TORIRS_CHAIN_READ);
@@ -1362,7 +1362,7 @@ count_loop(int via_middle, int child_first)
     struct CountLooper* parent = calloc(1, sizeof(*parent));
 
     assert(parent);
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     parent->task.vtable = &k_count_looper_vtable;
     strcpy(parent->task.name, "loopparent");
     parent->queue = runner.queue;
@@ -1516,7 +1516,7 @@ inline_loop(int q_first)
     struct InlineLoopParent* parent = calloc(1, sizeof(*parent));
 
     assert(parent);
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LOAD);
     parent->task.vtable = &k_inline_loop_parent_vtable;
     strcpy(parent->task.name, "inlineParent");
     parent->queue = runner.queue;
@@ -1651,7 +1651,7 @@ test_a_task_woken_behind_the_walk_gets_its_turn(void)
     printf("TEST: a task a wake readies after the walk passed it gets its turn in that pump, the slice "
            "notwithstanding\n");
     assert(f);
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_LATER);
     TaskRunner_SetClock(&runner, clocked_now, &clock);
     f->task.vtable = &k_fanner_vtable;
     strcpy(f->task.name, "fanner");
@@ -1844,15 +1844,15 @@ test_the_mark_of_what_is_waited_for(void)
 
     printf("TEST: what the main head waits for has the mark\n");
     runner_init(&main_queue, &px, TASK_RUNNER_ROLE_MAIN);
-    runner_init(&parallel, &px, TASK_RUNNER_ROLE_PARALLEL);
-    runner_init(&background, &px, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&parallel, &px, TASK_RUNNER_ROLE_LOAD);
+    runner_init(&background, &px, TASK_RUNNER_ROLE_LATER);
     ToriRS_TaskQueue_SetWaitedFor(main_queue.queue);
-    ToriRS_TaskQueue_SetDeferred(background.queue);
+    ToriRS_TaskQueue_SetLater(background.queue);
     other = link_add(&background, "other", NULL, &other_ran);
     first = link_add(&background, "first", NULL, &waited_ran);
     second = link_add(&background, "second", first, &waited_ran);
     later = link_add(&background, "later", NULL, &waited_ran);
-    /* The head waits for a load on the parallel queue, and that for the other two. */
+    /* The head waits for a load on the load queue, and that for the other two. */
     load = link_add(&parallel, "load", second, &load_ran);
     (void)pump(&parallel);
     (void)link_add(&main_queue, "head", load, &head_ran);

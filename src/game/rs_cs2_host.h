@@ -757,7 +757,7 @@ struct RS_CS2Host
     bool close_at_end;
     /** A script is on the stack: another may only be raised. */
     bool script_running;
-    /** The MAIN queue (borrowed: the App's packet_runner): a raised script takes
+    /** The MAIN queue (borrowed: the App's main_queue): a raised script takes
      *  its place among the tasks posted there, and a settle is owed from then
      *  on (frame_settle_pending). */
     struct TaskRunner* main_queue;

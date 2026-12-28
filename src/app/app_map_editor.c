@@ -2538,7 +2538,7 @@ app_map_editor_layout_tick(struct App* app)
     if( app_mapeditor_state(app)->files.layout.state == 0 )
     {
         app_mapeditor_state(app)->files.layout.path = EditorLayout_Path();
-        if( !app_mapeditor_state(app)->files.layout.path || !app->frame_runner.queue )
+        if( !app_mapeditor_state(app)->files.layout.path || !app->load_queue.queue )
         {
             app_mapeditor_state(app)->files.layout.state = 3;
             return;
@@ -2614,7 +2614,7 @@ app_map_editor_layout_flush(struct App* app)
         return;
     Editor_UiLayoutCapture(ui, &file);
     TaskRunner_RunAlone(
-        app->frame_runner.px, CreateTask_EditorLayoutSave(&file, app_mapeditor_state(app)->files.layout.path));
+        app->load_queue.px, CreateTask_EditorLayoutSave(&file, app_mapeditor_state(app)->files.layout.path));
     app_mapeditor_state(app)->files.layout.saved = Editor_UiLayoutFingerprint(ui);
     app_mapeditor_state(app)->files.layout.saved_valid = 1;
 }
@@ -2638,7 +2638,7 @@ app_map_editor_prefs_tick(struct App* app)
     if( app_mapeditor_state(app)->files.prefs.state == 0 )
     {
         app_mapeditor_state(app)->files.prefs.path = Editor_PrefsPath();
-        if( !app_mapeditor_state(app)->files.prefs.path || !app->frame_runner.queue )
+        if( !app_mapeditor_state(app)->files.prefs.path || !app->load_queue.queue )
         {
             app_mapeditor_state(app)->files.prefs.state = 3;
             return;

@@ -2242,7 +2242,7 @@ io_defer_ms(void)
  * (pm BUGTEST_ROUND1, bt-quests); in frames it is the same slowness on every
  * machine and in every run. Paired with TORIRS_CONTENT_TEST_RACE=1
  * (content_test.c) it is how a test drives a packet arriving while an earlier
- * packet's parallel task still waits for its read. An executor with no frame
+ * packet's load-queue task still waits for its read. An executor with no frame
  * source (an io server, the headless client) does not defer. 0 or unset: off.
  *
  *   TORIRS_IO_DEFER_JITTER=j  each deferred read waits n + 0..j frames, a

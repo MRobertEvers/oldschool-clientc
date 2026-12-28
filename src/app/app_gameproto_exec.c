@@ -220,7 +220,7 @@ exec_trigger_on_dialog_abort(struct AppGameProtoCtx const* ctx)
      * method9509 -> Statics.method6590, runScript at once): after every
      * RUNCLIENTSCRIPT the tick sent before it, before every packet after it.
      * So the held scripts go first and the listeners follow them on THIS
-     * pipeline, where the next packet waits for both; on the parallel queue
+     * pipeline, where the next packet waits for both; on the load queue
      * they ran whenever it was next stepped, behind later packets (U9). */
     App_FlushPendingClientScripts(app);
     UITREE_SCAN_METER(ctx->tree);

@@ -277,7 +277,7 @@ enum
     APP_LOGIC_TICK_MS = 20,
     APP_MAX_CATCHUP_TICKS = 5,
     /*
-     * The frame queue's runaway tripwire. NOT a frame budget.
+     * The load queue's runaway tripwire. NOT a frame budget.
      *
      * The bound that used to live at the call site (512 booting, 32 otherwise,
      * from 8f3028ede under the note "a small budget keeps frame pacing")
@@ -626,7 +626,7 @@ App_CS2JitLookup(
     int script_id);
 
 /** Once per frame (App_RunOnce): queue the pack's write-behind store on the
- *  background queue when one is due. */
+ *  later queue when one is due. */
 void
 app_cs2jit_frame(struct App* app);
 
@@ -855,7 +855,7 @@ app_tick_trace(void);
 
 /** What the settle gate (game/settle_gate.h) reads: the
  *  main queue's latch and its owed script settle, the server tick, the held scripts, the CS2 host's
- *  undrained requests, the packet queue and the world loader. */
+ *  undrained requests, the main queue and the world loader. */
 void
 app_settle_gate_input(
     struct App const* app,
@@ -1083,8 +1083,8 @@ struct ToriDraw_ModelHandle
 app_skybox_handle(struct App* app);
 
 /* A local world load's job (app_world_load.c): the frame's poll, which
- * builds and finishes a load whose gather has ended on the background queue,
- * and its teardown (from app_background_runner_free, before the queue). */
+ * builds and finishes a load whose gather has ended on the later queue,
+ * and its teardown (from app_later_queue_free, before the queue). */
 void
 app_world_local_load_poll(struct App* app);
 void
@@ -1851,7 +1851,7 @@ void
 app_if_head_poll(struct App* app);
 
 /* Ask again for the heads the tree needs and that have no task: before the
- * frame's last parallel pump (app_load_queue.c), so the task a want adds is
+ * frame's last load-queue pump (app_load_queue.c), so the task a want adds is
  * drained into the frame it was asked in, never published ready. Once per
  * tree generation, as the bind (app_if_head_poll) re-applies. */
 void
@@ -3639,7 +3639,7 @@ app_emit_with_loading_box(struct App* app);
 
 /* The clock a blanked viewport's box and the held picture's limit are counted on: the
  * frames App_RunOnce has run, 20 ms each, when App_FrameLocked; the
- * background queue's clock otherwise. app_world_job.c. */
+ * later queue's clock otherwise. app_world_job.c. */
 uint64_t
 App_ViewportBlankClockUs(struct App* app);
 

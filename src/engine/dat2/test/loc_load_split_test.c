@@ -1,21 +1,21 @@
 /*
  * The loc config load (engine/dat2/task_dat2_loc_load.c) on the time-sliced
- * background queue, against the real cache.osrs242.
+ * later queue, against the real cache.osrs242.
  *
- * A world build fans its loc loads out onto the background queue, and the
+ * A world build fans its loc loads out onto the later queue, and the
  * first of them to land splits the loc config group (config group 6, 56,000
  * members) into its records. That split was one call: in the UBSan editor
- * session 'background task Dat2LocLoad ran 5.71 ms between two slice checks
+ * session 'later-queue task Dat2LocLoad ran 5.71 ms between two slice checks
  * (... limit 4.00 ms)'. It is now made a bounded number of entries at a time
  * (RSCache_FileListSplit, Dat2GroupCache_SplitStep) with the slice asked in
  * between, and shared by every load waiting for the group.
  *
  *   - the split, a few entries at a time, is the per-member decode byte for
  *     byte, for every member of the group;
- *   - a world build's worth of loc loads on a sliced background queue: the
+ *   - a world build's worth of loc loads on a sliced later queue: the
  *     split spans frames, is made once, every loc is resident, and the
  *     resident group is the per-member decode byte for byte;
- *   - the longest background step (thread CPU time, every slice already over,
+ *   - the longest later-queue step (thread CPU time, every slice already over,
  *     so a step is the one unit a slice's guaranteed turn lets through) is a
  *     fraction of the uncut split in the same build.
  *
@@ -54,7 +54,7 @@ static int g_failures;
 #define LOC_GROUP 6
 /* Locs a test build asks for, spread over the group. */
 #define LOC_LOADS 48
-/* The longest background step, as a fraction of the uncut split in the same
+/* The longest later-queue step, as a fraction of the uncut split in the same
  * build: the split is ~14 steps of DAT2_GROUP_SPLIT_ENTRIES, and a guaranteed
  * turn runs at most two of them. */
 #define LONGEST_STEP_DIVISOR 4
@@ -120,7 +120,7 @@ lane_open(
     lane->background.queue = ToriRS_TaskQueue_New();
     lane->background.pass = ToriRS_Pass_New();
     lane->background.px = lane->px;
-    lane->background.role = TASK_RUNNER_ROLE_BACKGROUND;
+    lane->background.role = TASK_RUNNER_ROLE_LATER;
     lane->background.parallel = 1;
     TaskRunner_SetClock(&lane->background, now, NULL);
     /* Measures every step (longest_step_us) without naming any. */
@@ -131,14 +131,14 @@ lane_open(
     lane->reads.queue = ToriRS_TaskQueue_New();
     lane->reads.pass = ToriRS_Pass_New();
     lane->reads.px = lane->px;
-    lane->reads.role = TASK_RUNNER_ROLE_PARALLEL;
+    lane->reads.role = TASK_RUNNER_ROLE_LOAD;
     lane->reads.parallel = 1;
     lane->coop = CoopBridge_New(lane->background.queue, lane->reads.queue, NULL);
     CacheProvider_SetCoop(lane->provider, lane->coop);
     return 1;
 }
 
-/* A frame: the background queue's slice, up to `deadline_us`, and the reads. */
+/* A frame: the later queue's slice, up to `deadline_us`, and the reads. */
 static void
 lane_frame(
     struct Lane* lane,
@@ -256,7 +256,7 @@ loc_ids(
     }
 }
 
-/* Add `count` loads to the lane's background queue and give it 2 ms slices
+/* Add `count` loads to the lane's later queue and give it 2 ms slices
  * of the fake clock until it is empty; how many frames ended with the split
  * still in flight. */
 static int
@@ -300,7 +300,7 @@ test_a_world_builds_loc_loads_split_the_group_in_slices(char const* root)
     int splitting_frames;
     int resident_count = 0;
 
-    printf("TEST: loc loads on a sliced background queue split the group over frames, once\n");
+    printf("TEST: loc loads on a sliced later queue split the group over frames, once\n");
     if( !lane_open(&lane, root, fake_now) )
         return;
     archive = loc_archive(&lane);
@@ -348,7 +348,7 @@ test_the_longest_step(char const* root)
     int frames = 0;
     uint64_t whole_us = UINT64_MAX;
 
-    printf("TEST: the longest background step of a world build's loc loads (thread CPU time)\n");
+    printf("TEST: the longest later-queue step of a world build's loc loads (thread CPU time)\n");
     if( !lane_open(&lane, root, cpu_now) )
         return;
     archive = loc_archive(&lane);
@@ -380,7 +380,7 @@ test_the_longest_step(char const* root)
         (double)lane.background.prof.longest_step_us / 1000.0, lane.background.prof.longest_step_name, frames,
         (double)whole_us / 1000.0, (double)(whole_us / LONGEST_STEP_DIVISOR) / 1000.0);
     CHECK(lane.background.prof.longest_step_us < whole_us / LONGEST_STEP_DIVISOR,
-        "a background step took %.3f ms (bound %.3f ms, the uncut split / %d)",
+        "a later-queue step took %.3f ms (bound %.3f ms, the uncut split / %d)",
         (double)lane.background.prof.longest_step_us / 1000.0,
         (double)(whole_us / LONGEST_STEP_DIVISOR) / 1000.0, LONGEST_STEP_DIVISOR);
     RSCache_Dat2DiskArchiveFree(archive);

@@ -199,7 +199,7 @@ game_open(
     game->runner.queue = ToriRS_TaskQueue_New();
     game->runner.pass = ToriRS_Pass_New();
     game->runner.px = game->px;
-    game->runner.role = TASK_RUNNER_ROLE_BACKGROUND;
+    game->runner.role = TASK_RUNNER_ROLE_LATER;
     game->runner.parallel = 1;
     TaskRunner_SetClock(&game->runner, now_us, NULL);
     game->build_cache = dat2_buildcache_new();

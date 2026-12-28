@@ -513,7 +513,7 @@ Task_Dat2Preload_Step(
                 &task->pending);
         else
         {
-            /* No frame queue to fan out on (a test harness): open inline. */
+            /* No load queue to fan out on (a test harness): open inline. */
             STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->table_id);
             {
                 struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);

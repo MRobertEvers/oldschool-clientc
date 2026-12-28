@@ -1,7 +1,7 @@
 /*
  * The client's half of a continuation (app/app_continuation.h): the want table
  * on struct App, when it is asked and landed, and the checks a body makes. And
- * the deferred queue: where a detached task goes, and what finishes one in place.
+ * the later queue: where a detached task goes, and what finishes one in place.
  *
  * One translation unit of the App layer. Everything here may read and write
  * `struct App`; what crosses to another unit of the layer is declared in
@@ -43,13 +43,13 @@ App_PendingTrace(
     if( !TaskRunner_ContractTrace() || !app->pending )
         return;
     st = RS_Pending_Stats(app->pending);
-    if( app->frame_runner.queue )
-        for( task = app->frame_runner.queue->head; task; task = task->next )
+    if( app->load_queue.queue )
+        for( task = app->load_queue.queue->head; task; task = task->next )
             queued++;
     /* One line: what is still listed and queued here, and the races the
      * index has seen so far (rs_pending.h, RS_PendingStats). */
     TORI_TELEM_LINE(QUEUE_CONTRACT,
-        "queue_contract: trace pending %s: listed %d (%d not cancelled), parallel queue %d; cancelled: "
+        "queue_contract: trace pending %s: listed %d (%d not cancelled), load queue %d; cancelled: "
         "all %u scene %u view %u entity %u group %u kind %u key %u, exited %u; turn waits %u\n",
         where,
         RS_Pending_Listed(app->pending),
@@ -235,9 +235,9 @@ pump_loads(struct App* app)
     int steps = 0;
     int moved = 0;
 
-    if( !TaskRunner_HasReady(&app->frame_runner) )
+    if( !TaskRunner_HasReady(&app->load_queue) )
         return 0;
-    (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
+    (void)app_load_queue_pump(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
     return 1;
 }
 
@@ -262,7 +262,7 @@ land(
 
         if( !pump_loads(app) && !moved )
             break;
-        /* A runaway backstop, as the parallel pump's: never a bound real work
+        /* A runaway backstop, as the load-queue pump's: never a bound real work
          * reaches. */
         if( rounds > APP_ASYNC_STEP_LIMIT )
         {
@@ -341,7 +341,7 @@ App_ViewRebuildKey(
 /*
  * TORIRS_QUEUE_CONTRACT_TRACE: one line when a rebuild primes its view's
  * built trigger and one when it ends, naming the owner and, at the end, every
- * task parked on the trigger then -- the run-time evidence that a parallel
+ * task parked on the trigger then -- the run-time evidence that a load-queue
  * task reaching its apply during the rebuild waits on the trigger, and is
  * woken by the commit rather than polled.
  */

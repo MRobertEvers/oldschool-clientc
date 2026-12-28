@@ -22,7 +22,7 @@
 
 /*
  * Read the pack (DERIVED_READ) and hand the answer to the cache. For the
- * parallel frame queue, queued once at boot after the cache profile is set.
+ * load queue, queued once at boot after the cache profile is set.
  * The cache must outlive the task's last run; the task owns nothing of it.
  */
 struct ToriRS_Task*
@@ -30,7 +30,7 @@ CreateTask_CS2JitPackLoad(struct CS2JitCache* cache);
 
 /*
  * Plan, serialize in units of CS2JIT_STORE_UNIT_SCRIPTS (yielding between
- * units when the background queue's slice is spent), DERIVED_WRITE, then
+ * units when the later queue's slice is spent), DERIVED_WRITE, then
  * CS2JitCache_StoreDone. Writes nothing when nothing changed. The caller has
  * called CS2JitCache_StoreBegin (CS2JitCache_MaybeStore does).
  */

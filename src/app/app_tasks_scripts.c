@@ -399,7 +399,7 @@ ScriptPackModelsContinuation_Step(struct RS_Continuation* row)
     /* A player-design preview widget composes the default kit. */
     if( self->needs_player && !RS_Continuation_Cancelled(&self->cont) )
         PT_CONTINUATION_AWAIT_TASK(
-            app->assets, app->frame_runner.queue, CreateTask_PlayerAppearanceLoad(app->provider));
+            app->assets, app->load_queue.queue, CreateTask_PlayerAppearanceLoad(app->provider));
 
     /* A newer bake of the group replaced this one, or the group closed. */
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -469,7 +469,7 @@ app_tasks_scripts_bind_host(struct App* app)
  * (RS_CS2Host.worldmap_continuation). The op has already answered what the
  * reference answers while its map loads, and the map element draws the
  * reference's loading bar (app_worldmap_build_tiles); this task waits for the
- * map through the assets table -- whose decode is sliced on the deferred
+ * map through the assets table -- whose decode is sliced on the later
  * queue -- and when it lands applies it to the map (RS_WorldMap_ApplyComposite)
  * if the element it was asked for is still there, and redraws. The reference
  * raises nothing when its map finishes loading: its scripts poll

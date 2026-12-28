@@ -7,7 +7,7 @@
  *
  * The table says WHEN a load runs (at most one per asset, under its kind's
  * policy); this unit says HOW, one row per kind: a `start` that puts the
- * kind's ordinary cache task on the parallel queue (app->frame_runner), where
+ * kind's ordinary cache task on the load queue (app->load_queue), where
  * every one of these loads ran before the table existed, and a `resident` that
  * asks the cache whether the asset is here.
  *

@@ -103,7 +103,7 @@ test_a_full_queue_grows_and_keeps_order(void)
 
     /*
      * The hold used to REFUSE past 64, and the caller then ran the script on
-     * the parallel queue at once: ahead of the tick's packets it should have
+     * the load queue at once: ahead of the tick's packets it should have
      * waited behind, and ahead of the 64 scripts held before it. Order
      * matters more than the cap, so the hold grows instead -- across a wrap,
      * which is where a grow that copies the slots rather than the ring would

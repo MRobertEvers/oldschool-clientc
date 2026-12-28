@@ -1,5 +1,5 @@
 /*
- * The sibling join: a task that fans loads out on the (parallel) frame queue
+ * The sibling join: a task that fans loads out on the (parallel) load queue
  * and waits for them to END, not for their records to become resident.
  *
  * Pins three things:

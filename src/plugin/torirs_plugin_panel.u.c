@@ -2363,9 +2363,9 @@ int
 app_plugin_io_down(struct App const* app)
 {
     assert(app);
-    if( !app->frame_runner.px )
+    if( !app->load_queue.px )
         return 0;
-    return !Platform_IO_ServerReachable(app->frame_runner.px);
+    return !Platform_IO_ServerReachable(app->load_queue.px);
 }
 
 static void

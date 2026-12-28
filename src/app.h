@@ -187,7 +187,7 @@ struct MapEditorApp;
 /** The ground family's tick state (the widget icons' release); owned by
  *  app/app_tasks_ground.c. */
 struct AppTasksGround;
-/** A local world load's job on the background queue; owned by
+/** A local world load's job on the later queue; owned by
  *  app/app_world_load.c. */
 struct AppWorldLocalLoad;
 
@@ -452,7 +452,7 @@ struct AppWorldJob
         APP_WORLD_JOB_COMMITTED,
         APP_WORLD_JOB_CANCELLED,
     } ended;
-    /* What it cost: the slices the background queue was given meanwhile. */
+    /* What it cost: the slices the later queue was given meanwhile. */
     uint64_t t_begin_us;
     int slices;
     uint64_t slice_us_sum;
@@ -745,36 +745,36 @@ struct App
      * The three task queues below, what each promises a caller, and what the
      * picture waits for: app/work/app_work.h, THE FRAME CONTRACT. */
     /** The trigger state of this client's runner (task_trigger.h): the
-     *  frame, packet and background queues share it, because a task on one
+     *  three queues share it, because a task on one
      *  waits on counts the others drop (ToriRS_TaskQueue_SetTriggers, App_Init),
      *  and the assets table's awaiters park in it (Assets_New). Never a
      *  global: a worker's library has its own. */
     struct ToriRS_TriggerState trigger_state;
     /**
-     * The frame queue (the parallel queue): parallel, pumped to a standstill
+     * The load queue: overlapping, pumped to a standstill
      * every App_RunOnce with no time limit (App_PumpAsync), and stepped by
      * the main queue's drain while the main queue's head is parked on it. A
      * frame is never withheld for a task on it. The children main- and
-     * parallel-queue tasks await (Task_Spawn) and the assets table's loads
+     * load-queue tasks await (Task_Spawn) and the assets table's loads
      * (CacheProvider_AssetLoadQueue), whoever asked for them -- no detached
-     * task (App_TaskDetach puts those on background_runner) and no client
+     * task (App_TaskDetach puts those on later_queue) and no client
      * script. Owns queue + io + px. Nothing
      * settles a transaction on it, so its had_work latch is never set.
      */
-    struct TaskRunner frame_runner;
-    /** The packet queue (the MAIN queue): per-packet exec tasks, interface
+    struct TaskRunner load_queue;
+    /** The main queue: per-packet exec tasks, interface
      * slot mounts and the boot. The client scripts have their turn between
-     * them (App_MainStep; host.main_queue points here). Own queue + io slots,
-     * SHARED px with `frame_runner`. Head-only execution makes it a strict
+     * them (App_MainQueueStep; host.main_queue points here). Own queue + io slots,
+     * SHARED px with `load_queue`. Head-only execution makes it a strict
      * FIFO — packet application order and script order are preserved across
      * IO yields, and a mount or script posted by a packet runs before the
      * next packet is even popped (the pump only pops a new packet when this
-     * queue is idle). It is run by one function, App_DrainMain: from the
+     * queue is idle). It is run by one function, App_MainQueueDrain: from the
      * boot (App_PumpAsync), the packet pump, and the script settle.
      *
      * Its had_work latch (TaskRunner_HadWork), set and cleared by that
      * drain: the queue was left with work -- its head yielded on real
-     * external IO, or on parallel work that could not move, or the pump held
+     * external IO, or on load-queue work that could not move, or the pump held
      * it behind the boot. Its partially-applied tree is not eligible for
      * frame publication: the frame is withheld, and the logic tick's hooks
      * are held back (app_turn_tick), until the drain empties it. It never
@@ -782,13 +782,13 @@ struct App
      * -- a packet, a mount, the boot or a client script -- and whatever is
      * queued behind it: the cycle clock, the movers and the packet pump keep
      * their 50 Hz under a parked head. */
-    struct TaskRunner packet_runner;
+    struct TaskRunner main_queue;
     /**
-     * The background queue, the DEFERRED queue (ToriRS_TaskQueue::deferred):
+     * The later queue (ToriRS_TaskQueue::later):
      * work nothing in the frame waits on -- every detached task
      * (App_TaskDetach: sign-in, file saves, plugin reads) with
      * what it awaits by Task_Spawn or inline, the world job, and the
-     * decode halves loaders hand it. Parallel, own queue + io, SHARED px.
+     * decode halves loaders hand it. Overlapping, own queue + io, SHARED px.
      * Given time rather than drained -- by the frame's ledger, in
      * App_RunOnce and after the picture (App_RunSliced) -- so neither the
      * main queue's drain nor anything
@@ -796,10 +796,10 @@ struct App
      * finished by its owner (the world job, app_world_job.c). Nothing settles
      * a transaction on it, so its had_work latch is never set.
      */
-    struct TaskRunner background_runner;
+    struct TaskRunner later_queue;
     /** The frame's ledger (ledger/ledger.h): what of the work nobody waits
      *  for may still run in this frame -- the landings of continuations,
-     *  background_runner's units, the
+     *  later_queue's units, the
      *  cache reads the executor holds, the renderer's bake and uploads, a
      *  swapped-out scene's frees. Opened by App_FrameOpen. */
     struct Ledger ledger;
@@ -824,7 +824,7 @@ struct App
     struct ToriPlatform_WorkerThread* worker_thread;
     /** Where the loaders start sealed tasks (coop/bridge/coop_bridge.h),
      *  pumped every App_PumpAsync: the COOP channel of that thread, or time on
-     *  the background queue. */
+     *  the later queue. */
     struct CoopBridge* coop;
     /** The records its tasks on this thread read, and the worker's library asks
      *  for (library/cache_library.h). */
@@ -994,7 +994,7 @@ struct App
      * whatever a scripts.run had to abandon its opcode for.
      *
      * A plugin's call cannot wait, so it answers PENDING and queues the load;
-     * `join` is the count the frame queue decrements when that load ENDS,
+     * `join` is the count the load queue decrements when that load ENDS,
      * however it ends (a counted add, as Task_Spawn makes). That is what
      * tells "still loading" from "the load ran and there is no such record" --
      * the second is MISSING (or, for a script, the lookup's own miss), never a
@@ -1117,7 +1117,7 @@ struct App
 
     /* The widget icons a CLIENTSCRIPT asked for wait, as continuations,
      * for a logic tick to release them a bounded number at a time. A script
-     * runs inside the settle, and the settle drains the parallel queue, so
+     * runs inside the settle, and the settle drains the load queue, so
      * an icon load made from one would be stepped by the very frame it was
      * meant to leave -- app/app_tasks_ground.c has the measurement and the
      * bound. This is the tick counter and the release count they read. NULL
@@ -1454,7 +1454,7 @@ struct App
      *  CONNECTING both). Changed only by App_SceneEnter. @see app/app_scene.h. */
     enum AppScene current_scene;
     /*
-     * Boot pump accounting (TORIRS_BOOT_STATS) and whether the frame queue
+     * Boot pump accounting (TORIRS_BOOT_STATS) and whether the load queue
      * still had work when the last App_RunOnce returned.
      *
      * The flag is read by the frame loop, which skips its pacing sleep while
@@ -1665,9 +1665,9 @@ struct App
     } world_streams;
     /**
      * A LOCAL world load (offline, the map editor's opens and edits, the
-     * reload hotkey): its gather a job on background_runner -- CPU-heavy
+     * reload hotkey): its gather a job on later_queue -- CPU-heavy
      * work, by the frame contract -- and its build and finish the frame's,
-     * at the parallel pump's place near the top of App_RunOnce
+     * at the load-queue pump's place near the top of App_RunOnce
      * (app_world_load.c). NULL until the first local load.
      */
     struct AppWorldLocalLoad* world_local;
@@ -2471,7 +2471,7 @@ App_BootTextOnly(struct App const* app);
 /** IF_OPENSUB (rev-230 openSubInterface): mount a cache interface group under a
  *  component slot of the open root. target_uid = packed (parent<<16|child) of
  *  the mount slot; type 0=modal, 1=overlay, 3=tab/sidemodal. Async — enqueued on
- *  the serial packet queue so it settles before the next packet is applied. */
+ *  the serial main queue so it settles before the next packet is applied. */
 void
 App_OpenSubInterface(
     struct App* app,
@@ -2549,7 +2549,7 @@ App_RunClientScript(
     struct PktRunClientScript const* request);
 
 /** Dispatch every RUNCLIENTSCRIPT held since the last fence, in arrival order,
- *  as scripts posted on the main queue (`app->packet_runner`, like every
+ *  as scripts posted on the main queue (`app->main_queue`, like every
  *  script). Called at SERVER_TICK_END, whenever the packet pipeline runs dry,
  *  and by the packet pump ahead of an interface mount change -- see
  *  `pending_clientscripts` for why they are held at all. */
@@ -3848,7 +3848,7 @@ App_DrainAudio(
 /** Queue every settings change that waits for its settle delay (the player's
  *  and the plugins') as a save now, and start the writes: for a moment after
  *  which there may be no other -- a browser tab being hidden or closed.
- *  Between frames only (App_RunBackground's rule). */
+ *  Between frames only (App_LaterQueueRun's rule). */
 void
 App_SavePending(struct App* app);
 

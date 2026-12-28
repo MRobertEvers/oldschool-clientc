@@ -697,7 +697,7 @@ end
 -- _level); the element holding another loc, or the same loc on another tile,
 -- is the named copy gone.  Reading the element alone passed only while the
 -- client happened to show a frame between the removal and the add (lo-checks,
--- 2026-11-19: with the parallel queue drained after the world frame, the
+-- 2026-11-19: with the load queue drained after the world frame, the
 -- pen gate's element 536887617 read loc 1558 at 3181,3289 one poll and loc
 -- 1559 at 3181,3288 the next, and penIn.openDoor timed out).
 function QD.drive._loc_target_tile(target)

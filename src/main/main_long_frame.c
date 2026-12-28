@@ -27,7 +27,7 @@
  * one's `dropped`. A stall (LONG_FRAME_STALL_US) is sent whatever the rate
  * and the cap say, up to LONG_FRAME_STALL_CAP of them.
  *
- * A WORLD REBUILD'S WINDOW (the background job's frames from its start to
+ * A WORLD REBUILD'S WINDOW (the later-queue job's frames from its start to
  * its present, and LONG_FRAME_RB_AFTER after): every frame whose own work is
  * over a 60 Hz frame (LONG_FRAME_RB_OVER_US, 16.7 ms) is sent, on a budget of
  * its own (LONG_FRAME_RB_SENT a window, LONG_FRAME_RB_SESSION a session),

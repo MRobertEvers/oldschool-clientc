@@ -586,7 +586,7 @@ app_net_link_watch(
     /*
      * The server has spoken if a whole packet is waiting to be popped. The
      * silence bound is about the server: a client too busy to pop -- booting
-     * the gameframe after IF_OPENTOP, a REBUILD holding the packet queue on
+     * the gameframe after IF_OPENTOP, a REBUILD holding the main queue on
      * its reads -- is reading a backlog, not hearing nothing. The reference
      * resets its count on every packet read off the socket (deob client.java,
      * field709.field1553 > 750), which is this, not the later pop.
@@ -647,7 +647,7 @@ app_net_link_watch(
     }
 }
 
-/* Drain the main queue (App_DrainMain), then pop the next packet.  Wire
+/* Drain the main queue (App_MainQueueDrain), then pop the next packet.  Wire
  * order is preserved because a packet and all of the mount/CS2 work it
  * awaits or posts behind itself finish before its successor is popped.  The
  * drain runs whatever is on the main queue, scripts that input or a timer
@@ -684,7 +684,7 @@ app_pump_net_packets(struct App* app)
         enum TaskRunnerStat stat;
 
         /* A root remount (IF_OPENTOP) tears the tree down and rebuilds it
-         * on app->frame_runner. Every packet behind it targets components that
+         * on app->load_queue. Every packet behind it targets components that
          * do not exist yet, so hold the whole pipeline rather than feed it
          * a tree mid-rebuild. App_RunOnce's own boot check cannot cover
          * this: it runs at the top of the frame, and the rebuild starts
@@ -692,7 +692,7 @@ app_pump_net_packets(struct App* app)
          * App_RunOnce. */
         if( RS_ClientPhase_Booting(&app->phase) )
         {
-            TaskRunner_SetHadWork(&app->packet_runner, 1);
+            TaskRunner_SetHadWork(&app->main_queue, 1);
             break;
         }
 
@@ -711,11 +711,11 @@ app_pump_net_packets(struct App* app)
                 slow_ms = (v && v[0]) ? atoi(v) : 0;
             }
             t0 = slow_ms > 0 ? PlatformWindow_TicksUs() : 0;
-            /* The main queue's one drain (App_DrainMain): every task already
+            /* The main queue's one drain (App_MainQueueDrain): every task already
              * on it runs, in order -- the packet this loop posted last, the
              * scripts and follow-ups behind it, and any script input or a
              * timer posted before this pump -- and while the head is parked
-             * on the parallel queue's loads (Task_NpcMultiLoad waiting for an
+             * on the load queue's loads (Task_NpcMultiLoad waiting for an
              * npc's body parts)
              * the drain steps that queue until they land. It sets the main
              * queue's latch (had_work) when it leaves work, and clears it.
@@ -724,7 +724,7 @@ app_pump_net_packets(struct App* app)
              * packet's work. (App_WorldLoadFinish's loc re-place is not part
              * of it: each re-placed loc is a continuation,
              * app/app_tasks_locs.c.) */
-            stat = App_DrainMain(app);
+            stat = App_MainQueueDrain(app);
             if( slow_ms > 0 && last_exec_packet_type >= 0 )
             {
                 uint64_t dt = PlatformWindow_TicksUs() - t0;
@@ -741,13 +741,13 @@ app_pump_net_packets(struct App* app)
         {
             if( getenv("TORIRS_FRAME_LATCH") )
             {
-                struct ToriRS_Task* head = app->packet_runner.queue->head;
+                struct ToriRS_Task* head = app->main_queue.queue->head;
                 TORIRS_LOG(
                     "frame_latch: exec parked stat=%d head=%s waits_for=%s reads_out=%d cycle=%d\n",
                     (int)stat,
                     head ? head->name : "(none)",
                     head && head->parked ? ToriRS_TaskWaitName(head->park.kind) : "(nothing)",
-                    TaskRunner_ReadsOutstanding(&app->packet_runner),
+                    TaskRunner_ReadsOutstanding(&app->main_queue),
                     (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
             }
             /* The drain has latched it (had_work). */
@@ -796,7 +796,7 @@ app_pump_net_packets(struct App* app)
              * a server gone quiet. */
             if( app->net && ToriRS_Network_HasPacket(app->net) )
                 NetLinkWatch_NotePacket(&app->net_link, FrameClockSerial_LastFrameMs(&app->frame_clock.serial));
-            assert(!TaskRunner_HadWork(&app->packet_runner));
+            assert(!TaskRunner_HadWork(&app->main_queue));
             app->rebuild_window.pump_waits++;
             break;
         }
@@ -916,7 +916,7 @@ app_pump_net_packets(struct App* app)
              * before it runs (app/app_varp_transforms.c). */
             App_EntityNpcRetypeBeforePacket(app, packet.packet_type);
             app_rebuild_rig_packet(app, (int)packet.packet_type);
-            TaskRunner_Post(&app->packet_runner, CreateTask_GameProtoExec(app, &packet));
+            TaskRunner_Post(&app->main_queue, CreateTask_GameProtoExec(app, &packet));
             redraw = 1;
         }
     }

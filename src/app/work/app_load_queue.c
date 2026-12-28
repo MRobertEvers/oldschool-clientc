@@ -41,14 +41,14 @@ app_pump_backstop(
 }
 
 /*
- * The ledger the executor asks before it answers a cache read for the parallel
+ * The ledger the executor asks before it answers a cache read for the load
  * queue's pumps (platform/platform_io_budget.h) -- the loads a REBUILD's gather
  * fans out. It is given at the top of every frame (App_RunOnce) and of every
- * pump between frames (App_PumpAsync from_frame 0); the parallel pumps ask in
- * the BUDGETED scope (app_pump_parallel), and so do the main queue's drain's
- * passes of it (app_step_parallel_budgeted), which never hold what its parked head
+ * pump between frames (App_PumpAsync from_frame 0); the load-queue pumps ask in
+ * the BUDGETED scope (app_load_queue_pump), and so do the main queue's drain's
+ * passes of it (app_load_queue_step), which never hold what its parked head
  * waits for (app_waited.c); an owner that waits for the reads themselves asks in the
- * FLUSH scope (app_deferred_run_all); every other pass of
+ * FLUSH scope (app_later_queue_run_all); every other pass of
  * every queue is PLAIN. The browser's executor holds nothing and only counts
  * (platform/platform_web_io.h).
  *
@@ -114,7 +114,7 @@ read_waiters(
 /*
  * Which reads the frame budget may hold (Platform_IO_SetHoldFilter, set in
  * App_Init): every cache read but a sequence's, and but what the main queue waits for.
- * Asked only of reads in the BUDGETED scope, which are the parallel queue's: a task waits for each.
+ * Asked only of reads in the BUDGETED scope, which are the load queue's: a task waits for each.
  */
 int
 app_io_may_hold(
@@ -156,9 +156,9 @@ app_unpack_when(
     if( !app_io_ledger(app) )
         return COOP_NOW_OR_AWAY;
     waiting = read_waiters(task, &sequence);
-    /* A read of the background queue is for work that waits in slices itself, a
+    /* A read of the later queue is for work that waits in slices itself, a
      * worker's too. */
-    if( (!waiting && Task_QueueOf(task) != app->background_runner.queue) || sequence || ToriRS_TaskWaited(task) )
+    if( (!waiting && Task_QueueOf(task) != app->later_queue.queue) || sequence || ToriRS_TaskWaited(task) )
         return COOP_NOW;
     return COOP_WHEN_THERE_IS_TIME;
 }
@@ -167,8 +167,8 @@ void
 app_io_window_open(struct App* app)
 {
     assert(app);
-    assert(app->frame_runner.px);
-    Platform_IO_BudgetWindow(app->frame_runner.px, app_io_ledger(app));
+    assert(app->load_queue.px);
+    Platform_IO_BudgetWindow(app->load_queue.px, app_io_ledger(app));
 }
 
 void
@@ -180,7 +180,7 @@ app_io_window_close(
 
     assert(app);
     assert(what);
-    Platform_IO_BudgetStats(app->frame_runner.px, &s);
+    Platform_IO_BudgetStats(app->load_queue.px, &s);
     /* The long_frame event's counts: charged to the frame this window ran
      * in, or (between frames) the one before it, as every between-frames
      * count is (perf/long_frame.h). */
@@ -215,22 +215,22 @@ app_io_window_close(
             (unsigned)s.wait_windows_max);
 }
 
-/* One pass of the parallel queue in the BUDGETED scope (FLUSH stays FLUSH):
+/* One pass of the load queue in the BUDGETED scope (FLUSH stays FLUSH):
  * the main queue's drain's pass under its parked head. */
 void
-app_step_parallel_budgeted(struct App* app)
+app_load_queue_step(struct App* app)
 {
-    int const scope = Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_BUDGETED);
+    int const scope = Platform_IO_BudgetScope(app->load_queue.px, PLATFORM_IO_SCOPE_BUDGETED);
 
     if( scope == PLATFORM_IO_SCOPE_FLUSH )
-        (void)Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_FLUSH);
-    (void)TaskRunner_Step(&app->frame_runner);
-    (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
+        (void)Platform_IO_BudgetScope(app->load_queue.px, PLATFORM_IO_SCOPE_FLUSH);
+    (void)TaskRunner_Step(&app->load_queue);
+    (void)Platform_IO_BudgetScope(app->load_queue.px, scope);
     Ledger_Done(&app->ledger);
 }
 
 /*
- * One pump of the parallel queue to a standstill (TaskRunner_PumpToStandstill):
+ * One pump of the load queue to a standstill (TaskRunner_PumpToStandstill):
  * every task that can run gets a turn, and passes go on until every task is
  * done or parked (on its read, a trigger, a count or a cycle). Nothing else
  * ends it. `*progressed` says whether any pass ran anything.
@@ -239,7 +239,7 @@ app_step_parallel_budgeted(struct App* app)
  * unless an owner is finishing work in place around it (FLUSH stays FLUSH).
  */
 enum TaskRunnerStat
-app_pump_parallel(
+app_load_queue_pump(
     struct App* app,
     int booting,
     int* steps_out,
@@ -247,17 +247,17 @@ app_pump_parallel(
 {
     enum TaskRunnerStat stat;
     int steps = 0;
-    char const* site = App_QueueSiteEnter("the parallel pump");
-    int const scope = Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_BUDGETED);
+    char const* site = App_QueueSiteEnter("the load-queue pump");
+    int const scope = Platform_IO_BudgetScope(app->load_queue.px, PLATFORM_IO_SCOPE_BUDGETED);
 
     if( scope == PLATFORM_IO_SCOPE_FLUSH )
-        (void)Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_FLUSH);
-    stat = TaskRunner_PumpToStandstill(&app->frame_runner, APP_ASYNC_STEP_LIMIT, &steps);
-    (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
+        (void)Platform_IO_BudgetScope(app->load_queue.px, PLATFORM_IO_SCOPE_FLUSH);
+    stat = TaskRunner_PumpToStandstill(&app->load_queue, APP_ASYNC_STEP_LIMIT, &steps);
+    (void)Platform_IO_BudgetScope(app->load_queue.px, scope);
     Ledger_Done(&app->ledger);
     App_QueueSiteLeave(site);
     if( stat == TASK_RUNNER_PROGRESSED )
-        app_pump_backstop("parallel", steps, booting);
+        app_pump_backstop("load", steps, booting);
     /* Every task a wake readied before this point has had its turn. */
     g_wakes_at_pump = ToriRS_TaskWakes(&app->trigger_state);
     g_contract_tally.pumps++;
@@ -265,7 +265,7 @@ app_pump_parallel(
         g_contract_tally.pumps_waiting++;
     if( booting )
         BootPumpStats_NoteBootSteps(&app->pump_stats, steps);
-    *progressed = app->frame_runner.progressed;
+    *progressed = app->load_queue.progressed;
     *steps_out += steps;
     return stat;
 }

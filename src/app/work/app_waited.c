@@ -21,7 +21,7 @@ waited_counted(
 {
     struct App* const app = user;
 
-    AssetLoadTask_MarkCounted(app->assets, count, app->frame_runner.queue, app->background_runner.queue);
+    AssetLoadTask_MarkCounted(app->assets, count, app->load_queue.queue, app->later_queue.queue);
 }
 
 /* A read that the frame's budget holds is answered now, and a sealed task is urgent. */
@@ -33,7 +33,7 @@ waited_parked(
     struct App* const app = user;
 
     if( task->park.kind == TORIRS_TASK_WAIT_READ )
-        (void)Platform_IO_Expedite(app->frame_runner.px, &ToriRS_IO_AskOfTrigger(task->park.trigger)->item);
+        (void)Platform_IO_Expedite(app->load_queue.px, &ToriRS_IO_AskOfTrigger(task->park.trigger)->item);
     else
         CoopBridge_WaitedFor(app->coop, task);
 }
@@ -44,19 +44,19 @@ app_waited_init(struct App* app)
     assert(app);
     app->trigger_state.hooks = (struct ToriRS_WaitedHooks){
         .counted = waited_counted, .parked = waited_parked, .user = app };
-    ToriRS_TaskQueue_SetWaitedFor(app->packet_runner.queue);
+    ToriRS_TaskQueue_SetWaitedFor(app->main_queue.queue);
 }
 
 void
 app_waited_check(struct App const* app)
 {
-    struct ToriRS_Task const* const task = TaskRunner_WaitedReady(&app->background_runner);
+    struct ToriRS_Task const* const task = TaskRunner_WaitedReady(&app->later_queue);
     char line[256];
 
     if( !task )
         return;
-    snprintf(line, sizeof(line), "the main head %s waits for the background task %s, which is ready and was not run",
-        app->packet_runner.queue->head->name, task->name);
+    snprintf(line, sizeof(line), "the main head %s waits for the later-queue task %s, which is ready and was not run",
+        app->main_queue.queue->head->name, task->name);
     TaskRunner_ContractBreach(line);
-    assert(!"the main queue waits for background work that can go on");
+    assert(!"the main queue waits for later-queue work that can go on");
 }

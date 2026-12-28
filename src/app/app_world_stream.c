@@ -739,7 +739,7 @@ stream_commit(
     s->region = id;
     s->near_seen = false;
     s->changes_told = false;
-    s->t_region_us = TaskRunner_Now(&s->app->background_runner);
+    s->t_region_us = TaskRunner_Now(&s->app->later_queue);
     s->t_near_us = 0;
     s->frames = 0;
     s->t_begin_us = s->t_want_us;
@@ -984,7 +984,7 @@ stream_near(struct AppWorldStream* s)
     ToriDraw_SceneSetWorldAwaited(s->app->scene, !s->near_seen);
     if( !s->near_seen )
         return;
-    s->t_near_us = TaskRunner_Now(&s->app->background_runner);
+    s->t_near_us = TaskRunner_Now(&s->app->later_queue);
     s->frames_near = s->frames;
     RedrawRequest_Raise(&s->app->redraw_request);
 }
@@ -993,7 +993,7 @@ stream_near(struct AppWorldStream* s)
 static void
 stream_whole(struct AppWorldStream* s)
 {
-    uint64_t const now = TaskRunner_Now(&s->app->background_runner);
+    uint64_t const now = TaskRunner_Now(&s->app->later_queue);
     struct WorldStreamStats stats;
 
     if( s->whole == s->region || !WorldStream_Whole(s->module) )
@@ -1247,7 +1247,7 @@ app_world_stream_want(
     if( !s->module )
         stream_module_open(s, stream_side(ask, window));
     assert(window.side <= s->side_max);
-    s->t_want_us = TaskRunner_Now(&app->background_runner);
+    s->t_want_us = TaskRunner_Now(&app->later_queue);
     /* One no region was made for: another is wanted in its place. */
     WorldAsk_Clear(&s->ask);
     ToriMem_Free(ToriMem_Scene(), s->plan);
@@ -1437,10 +1437,10 @@ stream_go_on(struct AppWorldStream* s)
     do
     {
         more = stream_step(s, &all);
-        app_deferred_run_all(s->app);
+        app_later_queue_run_all(s->app);
         more |= stream_step(s, &all);
         any |= more;
-    } while( more || TaskRunner_HasReady(&s->app->background_runner) );
+    } while( more || TaskRunner_HasReady(&s->app->later_queue) );
     return any;
 }
 
@@ -1520,7 +1520,7 @@ app_world_stream_edit(
     assert(s->ask.kind == WORLD_BUILD_NONE);
     WorldPatch_Ask(plan, &region->ask, &s->ask);
     s->plan = plan;
-    s->t_want_us = TaskRunner_Now(&s->app->background_runner);
+    s->t_want_us = TaskRunner_Now(&s->app->later_queue);
     stream_want(s, region->at);
     stream_start(s);
     return true;

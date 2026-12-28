@@ -51,7 +51,7 @@ struct CoopBridge
     int unpacks_answered;
     /* The order trace, in a TASK_PROFILING build that writes one. */
     struct TaskOrder const* order;
-    /* The row of each kind among the background queue's tasks. */
+    /* The row of each kind among the later queue's tasks. */
     int rows[COOP_KIND_COUNT];
 };
 
@@ -212,7 +212,7 @@ step_one(
     return step;
 }
 
-/* The background queue's turn of a sealed task (ToriRS_TaskQueue::sealed_turn): units, each
+/* The later queue's turn of a sealed task (ToriRS_TaskQueue::sealed_turn): units, each
  * asked for, until it waits, ends or one is refused; of a kind of which small ones go
  * first, one. `owed`: the first is not asked for. */
 static enum ToriRS_TaskStep

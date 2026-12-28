@@ -1886,9 +1886,9 @@ gameproto_free(struct RevPacket* packet);
  * `pending_clientscripts` in app.h). A row that flushes also latches.
  *
  * WAIT -- documentation, and test-packet-kinds: whether the packet's task, or
- * a task it queues on the packet queue, waits for something it needs before
+ * a task it queues on the main queue, waits for something it needs before
  * the next packet (GAMEPROTO_WAIT_REQUIRED), and whether it hands work that
- * must not hold the packet pump to a task on the parallel queue
+ * must not hold the packet pump to a task on the load queue
  * (GAMEPROTO_WAIT_PARALLEL). `waits_for` names what, in that order.
  */
 enum GameProtoLatch
@@ -1916,7 +1916,7 @@ struct GameProtoPacketKind
     uint8_t latch; /* enum GameProtoLatch */
     uint8_t flush; /* enum GameProtoFlush */
     uint8_t wait;  /* GAMEPROTO_WAIT_* bits */
-    /** What it waits for, or hands to the parallel queue; NULL when wait is 0. */
+    /** What it waits for, or hands to the load queue; NULL when wait is 0. */
     char const* waits_for;
 };
 

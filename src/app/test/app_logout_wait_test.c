@@ -378,7 +378,7 @@ test_no_session_means_no_wait(void)
  *
  * The 15 s silence bound (NET_LINK_TIMEOUT_MS) is about the SERVER: it is
  * measured from the last packet popped, and a client that pops nothing --
- * booting the gameframe after IF_OPENTOP, or a REBUILD holding the packet
+ * booting the gameframe after IF_OPENTOP, or a REBUILD holding the main
  * queue on its reads -- while the server's packets keep arriving used to read
  * its own backlog as silence: with every cache read 400 ms late
  * (TORIRS_IO_DEFER_MS) the gameframe bake took longer than 15 s and the
@@ -428,13 +428,13 @@ test_a_backlog_is_not_silence(void)
 }
 
 /*
- * The packet pump's settle of the parallel queue is bounded.
+ * The packet pump's settle of the load queue is bounded.
  *
- * While the main queue's head is parked on the parallel queue's work, the
- * packet pump (app_pump_net_packets) steps the parallel queue and tries the
- * head again for as long as a pass ran anything. A parallel task that never
+ * While the main queue's head is parked on the load queue's work, the
+ * packet pump (app_pump_net_packets) steps the load queue and tries the
+ * head again for as long as a pass ran anything. A load-queue task that never
  * converges -- it yields without ever parking -- kept that loop going for
- * ever, inside one call, where the parallel pump's own runaway backstop
+ * ever, inside one call, where the load-queue pump's own runaway backstop
  * (app_pump_backstop, APP_ASYNC_STEP_LIMIT passes) never sees it: the client
  * hung instead of aborting. "Tasks never hang - that is just a game crash."
  */
@@ -495,24 +495,24 @@ pump_over_a_spinner(void)
     assert(head);
     assert(spinner);
     app->phase.app_state = APP_STATE_READY;
-    app->packet_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-    app->packet_runner.pass = ToriRS_Pass_New();
-    app->packet_runner.px = px;
-    app->packet_runner.role = TASK_RUNNER_ROLE_MAIN;
-    app->frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    app->main_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
+    app->main_queue.pass = ToriRS_Pass_New();
+    app->main_queue.px = px;
+    app->main_queue.role = TASK_RUNNER_ROLE_MAIN;
+    app->load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
+    /* App_TaskDetach queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    app->background_runner.queue = app->frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
-    /* As App_Init: the main queue's awaited children go on the parallel queue. */
-    ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
-    app->frame_runner.pass = ToriRS_Pass_New();
-    app->frame_runner.px = px;
-    app->frame_runner.parallel = 1;
-    app->frame_runner.role = TASK_RUNNER_ROLE_PARALLEL;
+    app->later_queue.queue = app->load_queue.queue;
+    ToriRS_TaskQueue_SetLater(app->load_queue.queue);
+    /* As App_Init: the main queue's awaited children go on the load queue. */
+    ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
+    app->load_queue.pass = ToriRS_Pass_New();
+    app->load_queue.px = px;
+    app->load_queue.parallel = 1;
+    app->load_queue.role = TASK_RUNNER_ROLE_LOAD;
     ToriRS_Trigger_Init(&gate, "what the head waits on");
     ToriRS_TriggerOwner_Init(&outside, TORIRS_OWNER_EXTERNAL, "the outside");
     ToriRS_Trigger_Prime(&gate, &outside);
@@ -520,11 +520,11 @@ pump_over_a_spinner(void)
     strcpy(head->task.name, "HeldHead");
     head->trigger = &gate;
     PT_INIT(&head->pt);
-    TaskRunner_Post(&app->packet_runner, &head->task);
+    TaskRunner_Post(&app->main_queue, &head->task);
     spinner->task.vtable = &k_spinner_vtable;
     strcpy(spinner->task.name, "Spinner");
     PT_INIT(&spinner->pt);
-    ToriRS_TaskQueue_Add(app->frame_runner.queue, &spinner->task);
+    ToriRS_TaskQueue_Add(app->load_queue.queue, &spinner->task);
     /* Killed by the alarm if it hangs: that is the failure. */
     alarm(20);
     (void)app_pump_net_packets(app);
@@ -537,7 +537,7 @@ test_a_parallel_task_that_never_converges_aborts_the_packet_pump(void)
     pid_t pid;
     int status = 0;
 
-    printf("TEST: a parallel task that never converges under a parked packet aborts, not hangs\n");
+    printf("TEST: a load-queue task that never converges under a parked packet aborts, not hangs\n");
     fflush(stdout);
     fflush(stderr);
     pid = fork();
@@ -549,7 +549,7 @@ test_a_parallel_task_that_never_converges_aborts_the_packet_pump(void)
         printf("  the packet pump was still spinning 20 s later\n");
     TEST_ASSERT(
         WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT,
-        "the packet pump's settle of the parallel queue hit a runaway backstop");
+        "the packet pump's settle of the load queue hit a runaway backstop");
 }
 
 /*

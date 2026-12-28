@@ -1,6 +1,6 @@
 /*
  * The locs family's continuations (app/app_tasks_locs.c) on a real root
- * world and builder, a deck view with its own, the real parallel queue and the
+ * world and builder, a deck view with its own, the real load queue and the
  * real pending index, with a fake loader for the assets a loc change waits on.
  *
  * The loc lane's cases and the zone inbox's moved here, restated for what
@@ -125,7 +125,7 @@ config_arrives(int id)
     Assets_Finished(g_fx.app->assets, AssetKey_Make(ASSET_KIND_CONFIG, id, ASSET_CONFIG_LOC), true);
 }
 
-/* Step the parallel queue until nothing more can progress, as the frame
+/* Step the load queue until nothing more can progress, as the frame
  * does. */
 static void
 pump(void)
@@ -133,10 +133,10 @@ pump(void)
     for( int i = 0; i < 256; i++ )
     {
         TestContinuations_BetweenTurns(g_fx.app->pending);
-        if( TaskRunner_Step(&g_fx.app->frame_runner) != TASK_RUNNER_PROGRESSED )
+        if( TaskRunner_Step(&g_fx.app->load_queue) != TASK_RUNNER_PROGRESSED )
             return;
     }
-    assert(0 && "the parallel queue never settled");
+    assert(0 && "the load queue never settled");
 }
 
 static void
@@ -204,20 +204,20 @@ fixture_init(void)
     loader.data = &g_fx;
     for( size_t i = 0; i < sizeof(faked) / sizeof(faked[0]); i++ )
         Assets_SetLoader(app->assets, faked[i], &loader);
-    app->packet_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-    app->frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    app->main_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
+    app->load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
+    /* App_TaskDetach queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    app->background_runner.queue = app->frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
-    /* As App_Init: the main queue's awaited children go on the parallel queue. */
-    ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
-    app->frame_runner.pass = ToriRS_Pass_New();
-    app->frame_runner.px = g_fx.px;
-    app->frame_runner.parallel = 1;
+    app->later_queue.queue = app->load_queue.queue;
+    ToriRS_TaskQueue_SetLater(app->load_queue.queue);
+    /* As App_Init: the main queue's awaited children go on the load queue. */
+    ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
+    app->load_queue.pass = ToriRS_Pass_New();
+    app->load_queue.px = g_fx.px;
+    app->load_queue.parallel = 1;
 
     root = make_world(&root_builder);
     World_SetLoadComplete(root, true);
@@ -314,7 +314,7 @@ test_a_delete_applies_at_once_and_an_add_waits(void)
     printf("loc tasks: a delete applies on the first pass, an add once its config is here\n");
     App_WorldLocChange(app, 10, 10, 0, 1001, SHAPE_WALL, 0);
     App_WorldLocChange(app, 11, 10, 0, -1, SHAPE_WALL, 0);
-    T_ASSERT(app->packet_runner.queue->head == NULL, "nothing on the packet queue");
+    T_ASSERT(app->main_queue.queue->head == NULL, "nothing on the main queue");
     pump();
     rec = record_at(world, 11, 10, 0, LAYER_WALL);
     T_ASSERT(rec && rec->new_type == -1, "the delete applied on the first pass");
@@ -710,7 +710,7 @@ test_a_logout_cancels_every_pending_change(void)
     (void)RS_Pending_Cancel(app->pending, RS_PendingScope_All());
     pump();
     T_ASSERT(RS_Pending_Listed(app->pending) == 0, "every task exited and unlisted itself");
-    T_ASSERT(app->frame_runner.queue->head == NULL, "the parallel queue is empty");
+    T_ASSERT(app->load_queue.queue->head == NULL, "the load queue is empty");
 }
 
 int

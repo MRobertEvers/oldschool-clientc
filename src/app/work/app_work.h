@@ -6,17 +6,18 @@
  *
  * The three task queues, named for what each promises a caller:
  *
- *   packet_runner      the MAIN queue: it happens in the order it was
- *                      raised -- packets as the server sent them, client
- *                      scripts as input, timers and packets raised them
- *   frame_runner       it runs now, as far as it will go, every frame
- *   background_runner  it gets the time a frame has left, for as many
- *                      frames as it takes
+ *   main_queue   it happens in the order it was raised -- packets as the
+ *                server sent them, client scripts as input, timers and
+ *                packets raised them
+ *   load_queue   it runs now, as far as it will go, every frame
+ *   later_queue  it gets the time a frame has left, for as many frames as
+ *                it takes
  *
  * THE FRAME CONTRACT -- the one statement of it; task_runner.h enforces
  * the queue half by each runner's role, App_RunOnce the frame half, and
  * every platform loop is held to it (pm/PLATFORM_CONFORMANCE.md). Owner,
- * 2026-11-19: "the parallel queue is drained whenever possible, while the
+ * 2026-11-19, when the load queue was called parallel and the later queue
+ * background: "the parallel queue is drained whenever possible, while the
  * background queue is timesliced. It's the distinction between IO heavy
  * tasks and CPU heavy tasks." "Neither blocks a frame. Only the
  * packet/command queue."
@@ -31,24 +32,24 @@
  *      kind of task the parked head is: nothing on the main queue pauses
  *      them (each holds its hooks back while the queue has work,
  *      app_turn_tick). A
- *      task on the parallel queue, or a job
- *      on the background queue, never withholds a frame however long it
+ *      task on the load queue, or a job
+ *      on the later queue, never withholds a frame however long it
  *      waits. Every reason App_RunOnce returns no commit is named and
  *      classed (SettleGate_WithholdPacketSide); one that is not packet
  *      side is a breach (TORIRS_QUEUE_CONTRACT_*).
- *   2. THE MAIN QUEUE (packet_runner) is the main thread: strict FIFO,
+ *   2. THE MAIN QUEUE (main_queue) is the main thread: strict FIFO,
  *      only its head runs. EVERYTHING the client must finish before it
  *      draws or goes on starts here (TaskRunner_Post): a packet, the
  *      boot, a follow-up a packet queues. A client script (a hook, a
  *      timer fire, a transmit handler) is a call that has its turn there
  *      (game/cs2_call.h): one raised behind a packet that waits on a read
  *      waits behind it. Every phase that needs that
- *      work done drains it through ONE function, App_DrainMain (the
+ *      work done drains it through ONE function, App_MainQueueDrain (the
  *      packet pump, which alone decides when to pop the next packet; the
  *      script settle, which then pumps transmits, resolves layout and
  *      posts follow-ups to a fixed point; the boot), until a task asks
  *      for a frame (RENDER), its head waits, or it is empty, stepping the
- *      parallel queue while its head is parked on that queue's work. It
+ *      load queue while its head is parked on that queue's work. It
  *      alone may ask for a frame -- which is why the boot
  *      and its preload run here (app_open_tree): before login there are
  *      no packets. A frame it asked for is owed until App_RunOnce has
@@ -56,7 +57,7 @@
  *      frames (the browser's, the native loop's naps) or at the top of
  *      the frame that pays it -- resumes the task that asked before that
  *      frame is drawn. Its tasks wait the way every task waits (3).
- *   3. THE PARALLEL QUEUE (frame_runner) is IO-heavy work and is
+ *   3. THE LOAD QUEUE (load_queue) is IO-heavy work and is
  *      DRAINED: each pump steps every task that can run at least once,
  *      then keeps stepping until every task is DONE OR PARKED. A task
  *      waits by parking (task_trigger.h), on exactly one of four things,
@@ -79,13 +80,13 @@
  *      costs a pump nothing. It is pumped every App_RunOnce
  *      (App_PumpAsync), between frames on the web when a batch of reads
  *      lands (torirs_web_io_pump), and by the main queue's drain
- *      (App_DrainMain) while the main queue's head is parked on it. It
+ *      (App_MainQueueDrain) while the main queue's head is parked on it. It
  *      keeps no order among its tasks, and no client script runs on it.
  *      Its processor time lands in the
- *      current frame, so a parallel task waits, then does a little; a
+ *      current frame, so a load-queue task waits, then does a little; a
  *      step that computes is named (TaskRunnerProf::compute_step_us,
  *      a TASK_PROFILING build).
- *   4. THE BACKGROUND QUEUE (background_runner) is the DEFERRED queue:
+ *   4. THE LATER QUEUE (later_queue) is for
  *      detached work (App_TaskDetach) and CPU-heavy work, and it is
  *      GIVEN TIME, by the frame's ledger (App::ledger): a pump at the
  *      end of every App_RunOnce, in which only small work may run
@@ -102,19 +103,19 @@
  *      asset it does not need in order to continue (App_ContinuationStart;
  *      app/app_continuation.h): a row of the want table, not a task, which
  *      lands between two turns. Work too long for a frame it puts on the
- *      deferred queue (the REBUILD's world job). What a
+ *      later queue (the REBUILD's world job). What a
  *      detached task asks the assets table for is a table load on the
- *      parallel queue, always pumped (by the frame's pumps, and by the
- *      deferred pass for the loads its tasks asked for,
- *      app_deferred_floor_pass); the detached task waits on it. What the
+ *      load queue, always pumped (by the frame's pumps, and by the
+ *      later-queue pass for the loads its tasks asked for,
+ *      app_later_queue_pass); the detached task waits on it. What the
  *      handler needs in order to continue it AWAITS: inline, or with
  *      Task_Spawn, which puts a main-queue task's children on the
- *      parallel queue (the main queue's children queue, set in App_Init).
+ *      load queue (the main queue's children queue, set in App_Init).
  *   6. ONE STATUS (enum ToriRS_TaskStep, asyncio.h) on every queue: a
  *      step could go on, waits, or ended. Waiting for a frame to be shown
  *      is a wait like another, legal on the main queue only, whose pump
  *      it ends. A task names a unit of work before it does it; only on
- *      the background queue, the one that is time-sliced, may the unit
+ *      the later queue, the one that is time-sliced, may the unit
  *      not fit (ToriRS_Slice::sliced, set in one place,
  *      TaskRunner_StepUntil), so no task elsewhere stops for a slice.
  *   7. BETWEEN FRAMES a native loop waits by what is queued
@@ -122,7 +123,7 @@
  *      that can run now (a parked task a fire made ready included), and
  *      never goes straight round again for work that is only parked --
  *      it naps, pumping between
- *      naps (App_PumpAsync) and giving the background queue the slack,
+ *      naps (App_PumpAsync) and giving the later queue the slack,
  *      and goes back to its frames as soon as a pump moves anything.
  *
  * Exceptions, named where they live: the replay
@@ -131,8 +132,8 @@
  *
  * The files of this folder:
  *   app_main_queue.c     the main queue run, and a frame that shows no new picture
- *   app_load_queue.c     the parallel queue run
- *   app_later_queue.c    the background queue: put on it, run
+ *   app_load_queue.c     the load queue run
+ *   app_later_queue.c    the later queue: put on it, run
  *   app_between_turns.c  what has come is taken, between two turns of the game
  *   app_after_picture.c  what runs after the picture, in its order
  *   app_frame_room.c     how much room a frame has for it: the ledger opened
@@ -157,7 +158,7 @@ struct App;
  * DETACH `task`: start it and do not wait for it -- a file save, a sign-in,
  * a plugin read, a thumbnail's load.
  * Nothing may await a detached task; it ends on its own. The one place such
- * a task is queued: the deferred (background) queue (app_later_queue.c),
+ * a task is queued: the later queue (app_later_queue.c),
  * given its slice after the draw. No caller names a queue.
  */
 void
@@ -180,24 +181,24 @@ App_TaskDetachSave(
  * script settle, the boot; the cs2 harness): step it until it is empty
  * (IDLE), its head asks for a frame (RENDER, or a frame it asked for is still
  * owed), or its head waits on its own read (WAITING). The client scripts run
- * here too, each in its turn among the tasks (App_MainStep). While its head is parked on awaited work -- a join, a
- * count, a trigger the parallel queue's loads fire -- the parallel queue is
+ * here too, each in its turn among the tasks (App_MainQueueStep). While its head is parked on awaited work -- a join, a
+ * count, a trigger the load queue's loads fire -- the load queue is
  * stepped a pass at a time so that work can land, and the main queue again,
  * for as long as a pass moves anything. Pops no packet (when to pop one is
  * the packet pump's). Sets the main queue's latch (TaskRunner_SetHadWork) on
- * anything but IDLE and clears it on IDLE; `app->packet_runner.progressed`
+ * anything but IDLE and clears it on IDLE; `app->main_queue.progressed`
  * says whether either queue ran anything.
  */
 enum TaskRunnerStat
-App_DrainMain(struct App* app);
+App_MainQueueDrain(struct App* app);
 
 /** One step of it: the client scripts raised ahead of the head, then the head.
  *  For a harness that steps the queues itself (App_BootWait). */
 enum TaskRunnerStat
-App_MainStep(struct App* app);
+App_MainQueueStep(struct App* app);
 
 /**
- * Take what has come, between two turns: the worker's answers, the parallel
+ * Take what has come, between two turns: the worker's answers, the load
  * queue to a standstill -- every task done or parked (on its read, a trigger, a
  * count, a cycle) -- the continuations that were waiting, and the main queue's
  * head. No tick, no packet popped, no settle. `from_frame` is 1 from
@@ -219,7 +220,7 @@ App_PumpAsync(
  *     (the host draws and presents)
  *     Ledger_Drawn      ... the rest of the frame is the sliced work's
  *     App_RunSliced     the App's share: cache reads held, continuations, one
- *                       pump of the background queue, a swapped-out scene's frees. May be
+ *                       pump of the later queue, a swapped-out scene's frees. May be
  *                       called again before the next frame.
  *
  * A host that calls App_RunOnce alone gets all of it from there, a floor's
@@ -270,7 +271,7 @@ App_WorkerBusy(struct App const* app);
 /* ---- is there any left ---- */
 
 /** Whether the last App_RunOnce left async work queued: what its pump
- *  reported, plus detached work on the deferred queue that waits on work,
+ *  reported, plus detached work on the later queue that waits on work,
  *  not on game time; never a world job's (App_WorldSettled). */
 int
 App_AsyncPending(const struct App* app);
@@ -279,7 +280,7 @@ App_AsyncPending(const struct App* app);
  * Has the client work it will finish without the server or the clock, read
  * off the queues themselves rather than off a pump's report: a task with a
  * read out, parked on a join or count, or on a trigger primed by a task or a
- * job; on the parallel and background queues (pumped every frame) a ready
+ * job; on the load and later queues (pumped every frame) a ready
  * task too. Not: a task parked on a CYCLE (game time), on a trigger an
  * outside party owns (a view awaiting the server's first
  * REBUILD_WORLDENTITY), or a ready task on the main queue (it runs in a
@@ -340,8 +341,8 @@ App_QueueParkedPrint(struct App const* app);
 
 /** TORIRS_QUEUE_CONTRACT_TRACE: one line of what the frame side of the
  *  contract did since the last call -- withheld frames by named reason,
- *  parallel pumps and how they ended, background floor pumps, the longest
- *  background step -- then the tally restarts; the parked tasks are printed
+ *  load-queue pumps and how they ended, later-queue floor pumps, the longest
+ *  later-queue step -- then the tally restarts; the parked tasks are printed
  *  first (App_QueueParkedPrint). Returns the length. */
 int
 App_QueueContractTraceLine(
