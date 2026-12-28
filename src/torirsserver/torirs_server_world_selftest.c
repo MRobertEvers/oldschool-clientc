@@ -6859,6 +6859,42 @@ selftest_npc_hit_with_no_player(
         ToriRSServer_WorldNpcFree(srv, jad);
         ToriRSServer_WorldNpcFree(srv, shield);
     }
+
+    /* TzTok-Jad's own death script ends the cave and deletes him. The kill is
+     * counted all the same, and before the cave's own lines. */
+    {
+        int const kills = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_total_jad_kills");
+        int const jad_type =
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "tzhaar_fightcave_swarm_boss");
+        int const saved = ToriRSServer_Varp(player, kills);
+        int jad = -1;
+
+        SELFTEST_CHECK(ToriRSServer_ScriptsRunDebugproc(srv, "fightcave 63") ==
+                           TORIRSSERVER_TRIGGER_RAN,
+                       "jad kill: ::fightcave 63 runs");
+        for( int tick = 0; tick < 30 && jad < 0; tick++ )
+        {
+            if( player->rebuild_scene_pending )
+                selftest_handle(player, PKTOUT_NAME_MAP_BUILD_COMPLETE, NULL, 0);
+            selftest_tick(srv);
+            jad = selftest_find_npc(srv, jad_type);
+        }
+        SELFTEST_CHECK(jad >= 0, "jad kill: TzTok-Jad stands in the cave");
+        if( jad >= 0 )
+        {
+            srv->npcs[jad].hitpoints = 1;
+            ToriRSServer_WorldSetActive(srv, player);
+            ToriRSServer_CombatHitNpc(srv, jad, 1, 1);
+            for( int tick = 0; tick < 20; tick++ )
+                selftest_tick(srv);
+            SELFTEST_CHECK(selftest_find_npc(srv, jad_type) < 0, "jad kill: he is gone");
+            SELFTEST_CHECK(ToriRSServer_Varp(player, kills) == saved + 1,
+                           "jad kill: and counted, %d -> %d",
+                           saved,
+                           ToriRSServer_Varp(player, kills));
+        }
+        ToriRSServer_VarpPut(player, kills, saved);
+    }
     ToriRSServer_ScriptsFree(srv);
 }
 

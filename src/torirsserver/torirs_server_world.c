@@ -16285,11 +16285,17 @@ ToriRSServer_WorldNpcDied(
      * already changed what the client sees, not which death this is. */
     int const type = npc->died_as > 0 ? npc->died_as - 1 : npc->type;
 
-    ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_AI_QUEUE3, type,
-                                ToriRSServer_NpcCategory(type), slot);
     /*
-     * Slayer kill credit — always, after the drop table, unless the death
-     * animation's tick already paid it (`npc_death_step` ARRIVE).
+     * What the engine asks content over the dead npc comes BEFORE its own
+     * script, which may take it off the world: `[ai_queue3]` of TzTok-Jad ends
+     * the cave and deletes everything in it, him included, and the count that
+     * was asked for after it found no npc and stopped -- no Jad was ever
+     * counted. It is Jagex's order too: the count's line stands before the
+     * fight's duration and the valuable-drop lines of its tick (RSProx, some
+     * 2,300 such lines after it and none of a boss kill's before).
+     *
+     * Slayer kill credit, unless the death animation's tick already paid it
+     * (`npc_death_step` ARRIVE).
      *
      * `[ai_queue3]` is exclusive (type → category → `_`), so a drop-table bind
      * suppresses `[ai_queue3,_]` and any credit hung only there would miss the
@@ -16307,6 +16313,9 @@ ToriRSServer_WorldNpcDied(
      * of them misses the rest. Content decides which npc is whose boss
      * (`[proc,collection_kc_on_kill]`, interface_collection/). */
     ToriRSServer_ScriptsRunProcOnNpc(srv, "[proc,collection_kc_on_kill]", slot);
+
+    ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_AI_QUEUE3, type,
+                                ToriRSServer_NpcCategory(type), slot);
 }
 
 void
