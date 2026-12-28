@@ -999,6 +999,8 @@ test_named_waits(void)
     }
 }
 
+static struct FakeClock g_burn_wall;
+
 static void
 between_frames_stepped_background(void)
 {
@@ -1013,7 +1015,7 @@ test_the_between_frames_pump(void)
     int ended = 0;
     long before;
 
-    printf("TEST: the between-frames pump never steps the later queue\n");
+    printf("TEST: the between-frames pump steps the later queue only for what the main queue waits for\n");
     /* The count the App reads is the runner's own: one pass is one. */
     runner_init(&runner, &px, NULL, TASK_RUNNER_ROLE_MAIN);
     ToriRS_TaskQueue_Add(runner.queue, new_yielder(0, &ended));
@@ -1027,7 +1029,19 @@ test_the_between_frames_pump(void)
     CHECK(runner.telemetry.by_task_count == 0);
     CHECK(runner.telemetry.pump_passes == 0 && runner.telemetry.batches == 0);
     runner_free(&runner);
-    TaskRunner_CheckBetweenFramesExit(0);
+    /* Of the later queue: what the main queue waits for may run there
+     * (game/test/task_deferred_test.c has one that is), any other may not. */
+    runner_init(&runner, &px, &g_burn_wall, TASK_RUNNER_ROLE_LATER);
+    ended = 0;
+    ToriRS_TaskQueue_Add(runner.queue, new_yielder(0, &ended));
+    before = TaskRunner_PassesUnasked(&runner);
+    CHECK(!TaskRunner_RunWaited(&runner));
+    CHECK(runner.passes > 0 && ended == 0);
+    TaskRunner_CheckBetweenFramesExit(TaskRunner_PassesUnasked(&runner) - before);
+    (void)TaskRunner_Step(&runner);
+    CHECK(ended == 1);
+    CHECK(TaskRunner_PassesUnasked(&runner) - before == 1);
+    runner_free(&runner);
     CHECK(dies_by_abort(between_frames_stepped_background));
 }
 
@@ -1037,7 +1051,6 @@ test_the_between_frames_pump(void)
  * time (it waited for a core on a loaded machine) is not computing; one that
  * cost more than the threshold is, whatever the wall clock says. Without a
  * cost clock the check falls back to the wall time. */
-static struct FakeClock g_burn_wall;
 static uint64_t g_burn_cost_us;
 
 static uint64_t

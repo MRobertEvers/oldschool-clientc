@@ -138,6 +138,8 @@ struct TaskRunner
     /** While set (TaskRunner_RunWaited), only the tasks that the main queue waits for
      *  have a turn. */
     int waited_only;
+    /** Of `passes`, those it made (TaskRunner_PassesUnasked). */
+    long waited_passes;
     /** While set, a pass with a deadline is the frame ledger's
      *  (ToriRS_Slice::ledger): each unit of a task on this queue asks it. */
     struct Ledger* ledger;
@@ -296,12 +298,21 @@ TaskRunner_CheckLaterQueueEntry(
     }
 }
 
+/* How many passes this queue has had, but for those of what the main queue waits for
+ * (TaskRunner_RunWaited), which may run wherever the main queue does. */
+static inline long
+TaskRunner_PassesUnasked(struct TaskRunner const* runner)
+{
+    assert(runner);
+    return runner->passes - runner->waited_passes;
+}
+
 /*
  * The between-frames pump's check (App_PumpAsync from_frame 0: the browser's
  * torirs_web_io_pump, the native loop's naps), on its way out: how many passes
- * of the later queue it ran (TaskRunner::passes). None: that queue is given
- * its time by the frame's ledger (the web's landed step, which asks the ledger
- * itself, is not counted).
+ * of the later queue it ran that the main queue did not wait for
+ * (TaskRunner_PassesUnasked). None: that queue is given its time by the frame's
+ * ledger (the web's landed step, which asks the ledger itself, is not counted).
  */
 static inline void
 TaskRunner_CheckBetweenFramesExit(long later_passes)
@@ -1464,6 +1475,7 @@ TaskRunner_RunTree(
 static inline int
 TaskRunner_RunWaited(struct TaskRunner* runner)
 {
+    long const before = runner->passes;
     int ran = 0;
 
     assert(runner);
@@ -1476,6 +1488,7 @@ TaskRunner_RunWaited(struct TaskRunner* runner)
         ran |= runner->progressed;
     } while( runner->progressed );
     runner->waited_only = 0;
+    runner->waited_passes += runner->passes - before;
     return ran;
 }
 

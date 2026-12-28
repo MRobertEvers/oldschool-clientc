@@ -140,7 +140,7 @@ App_PumpAsync(
         g_contract_tally.pumps_between++;
     }
     app_take_arrivals(app);
-    later_passes = app->later_queue.passes;
+    later_passes = TaskRunner_PassesUnasked(&app->later_queue);
     main_passes = app->main_queue.passes;
     app->load_queue.telemetry.in_pump = !from_frame;
     /* What follows describes THIS pump: the loop asks it whether to sleep. */
@@ -165,7 +165,7 @@ App_PumpAsync(
     /* Scripts whose turn is the next frame's: that frame need not wait. */
     if( !booting && app->main_queue.frame_settle_pending && !app->main_queue.queue->head )
         BootPumpStats_SetRunnable(&app->pump_stats);
-    later_passes = app->later_queue.passes - later_passes;
+    later_passes = TaskRunner_PassesUnasked(&app->later_queue) - later_passes;
     g_contract_tally.between_main_passes += app->main_queue.passes - main_passes;
 #if defined(TORIRS_PLATFORM_WEB)
     /* Its passes are this pump's own, not a breach. */

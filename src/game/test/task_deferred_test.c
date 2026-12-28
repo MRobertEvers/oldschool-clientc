@@ -675,6 +675,7 @@ test_waited_for(void)
     struct Decode* unrelated = new_decode(50);
     struct Decode* later = new_decode(50);
     int steps = 0;
+    long passes;
 
     assert(head);
     queues_init(&q);
@@ -707,8 +708,11 @@ test_waited_for(void)
     TEST_CHECK(TaskRunner_WaitedReady(&q.deferred) == q.deferred.queue->tail);
     TEST_CHECK(!ToriRS_TaskWaited(&unrelated->task));
     /* Run with no clock, and nothing beside it. */
+    passes = TaskRunner_PassesUnasked(&q.deferred);
     TEST_CHECK(TaskRunner_RunWaited(&q.deferred));
     TEST_CHECK(!TaskRunner_RunWaited(&q.deferred));
+    /* No breach between frames either (TaskRunner_CheckBetweenFramesExit). */
+    TEST_CHECK(TaskRunner_PassesUnasked(&q.deferred) == passes);
     TEST_CHECK(unrelated->done == 0);
     TEST_CHECK(q.deferred.queue->head == &unrelated->task && unrelated->task.next == NULL);
     (void)TaskRunner_PumpToStandstill(&q.parallel, 1000, &steps);

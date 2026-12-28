@@ -255,8 +255,8 @@ struct AppContractTally
     int pumps_waiting;
     int floor_pumps;
     /* The between-frames pumps' passes of the other two queues: the main
-     * queue's head going on, and the later queue's, which must stay 0
-     * (TaskRunner_CheckBetweenFramesExit). */
+     * queue's head going on, and the later queue's that it did not wait for, which
+     * must stay 0 (TaskRunner_CheckBetweenFramesExit). */
     long between_main_passes;
     long between_later_passes;
 };
