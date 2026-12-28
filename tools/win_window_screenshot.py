@@ -32,6 +32,8 @@ PW_RENDERFULLCONTENT = 0x00000002
 
 
 class BITMAPFILEHEADER(ctypes.Structure):
+    # 14 bytes in the file: without this ctypes pads bfType and writes 16.
+    _pack_ = 2
     _fields_ = [
         ("bfType", wintypes.WORD),
         ("bfSize", wintypes.DWORD),
