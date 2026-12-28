@@ -6390,8 +6390,11 @@ return {
         -- bucket_paint_world walked a cycle forever (seam11).  So the row
         -- stages exactly that: the stage write with the rock on screen, then
         -- the gold bar on Dondakan and the whole exchange walked to the end,
-        -- ^chat_shock page and ~mesbox both dismissed, and the tick clock still
-        -- running after it.  On the pre-fix painter this row never returns.
+        -- its last page dismissed, and the tick clock still running after it.
+        -- The quest was rebuilt from the recordings since: the gold bar's five
+        -- pages are RSProx index 4757 [2064..2470], none of them ^chat_shock and
+        -- no ~mesbox behind them, and the last one's continue writes
+        -- dwarfrock_gold_cannonball, which is the write this row is about.  On the pre-fix painter this row never returns.
         -- The player is left in the dwarf cave: every row after this one is a
         -- scheduler control that reads no world.
         seam("seam.chat_shock_into_mesbox", function()
@@ -6443,18 +6446,18 @@ return {
                     .. describe(used_detail)
             end
             local played, played_detail = play({
-                "player:Here, take a look at this.",
-                "npc:Haha, what am I meant to do with that?",
-                "player:The book said there's gold inside the rock.",
-                "npc:Now that's not a bad thought",
-                "mesbox:Dondakan agrees to try firing",
+                "npc:Haha, you want me to make a golden cannonball?",
+                "npc:You know that apart from being heavy it's also very soft",
+                "player:Well... the book does say that there's gold inside the rock",
+                "npc:Hmm, I suppose you have a point there.",
+                "npc:Tell you what, if you make a golden cannonball",
             })
             if played ~= "ok" then
-                return played, "the exchange did not walk to its ~mesbox: " .. describe(played_detail)
+                return played, "the exchange did not walk to its end: " .. describe(played_detail)
             end
             local flag, flag_detail = await_server("varbit_dwarfrock_gold_cannonball", 1, 5)
             if flag ~= "ok" then
-                return flag, "the ^chat_shock page and the ~mesbox were dismissed but "
+                return flag, "the last page was dismissed but "
                     .. "%varbit_dwarfrock_gold_cannonball did not read 1 -- " .. describe(flag_detail)
             end
             local ticked, tick_detail = await_server("varbit_dwarfrock_quest", 60, 3)
