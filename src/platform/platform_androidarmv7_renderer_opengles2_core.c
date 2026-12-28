@@ -1537,7 +1537,11 @@ es2_bake_pose_vertices(
 #if !defined(TORIRS_BAKE_CHAIN_CAPTURE) && !defined(TORIRS_BAKE_VERIFY)
     /* This lane's fast encoder, or a decline. @see es2_bake_ordered_fast at
      * the top of this file: it is written out per lane, not selected. */
-    if( es2_bake_ordered_fast(
+    /* It writes from the actor's world vertices, which there are not for every actor: not
+     * for a model of another kind, nor for one with few faces to draw, nor at all where
+     * they are not made (a 64-bit phone: actor_world_cache_enabled). */
+    if( world_xyz &&
+        es2_bake_ordered_fast(
             vbo, vertex_base, full_model, face_order, written_count, world_xyz, ordered_painter) )
         return true;
 #endif
