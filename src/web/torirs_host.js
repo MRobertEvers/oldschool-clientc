@@ -2276,6 +2276,8 @@
   Module.onRuntimeInitialized = () => {
     /* For a page that shows its own loading line (compat.html). */
     window.torirsRuntimeUp = true;
+    /* Safari may hide no tab before it closes it. */
+    window.addEventListener('pagehide', () => { Module._torirs_web_save_pending(); });
     log(`torirs: runtime up, cache in IndexedDB` +
         (cacheKey ? ` (${cacheKey})` : '') +
         `, js5 ${js5Url || `ws://${js5Host}:${js5Port}`}` +

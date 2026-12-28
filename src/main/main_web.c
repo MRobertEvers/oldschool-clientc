@@ -289,8 +289,8 @@ MainWeb_VisibilityChanged(
     assert(event);
     if( !web_pump_armed || !event->hidden )
         return EM_FALSE;
-    /* A closing tab is hidden first, and this is the last call it is sure to
-     * make: a setting changed in the last half second is written now. */
+    /* A phone may end a hidden tab without another word: a setting changed in the last
+     * half second is written now, as when the page goes (torirs_web_save_pending). */
     App_SavePending(&host->app);
     if( host->pacing.paced_mode != EM_TIMING_RAF )
         return EM_FALSE;
@@ -306,6 +306,18 @@ MainWeb_VisibilityChanged(
         TORI_TELEM_LINE(QUEUE_CONTRACT, "queue_contract: trace web tab hidden: loop moved from raf to settimeout(50) (restart %d)\n",
                 web_hidden_restarts);
     return EM_FALSE;
+}
+#endif
+
+#if defined(TORIRS_PLATFORM_WEB)
+/* The page is going, closed or for another one: what is waiting to be saved is written
+ * now (web/torirs_idb.js: where a write still counts then). */
+EMSCRIPTEN_KEEPALIVE void
+torirs_web_save_pending(void)
+{
+    struct MainHost* host = main_host;
+    if( web_pump_armed )
+        App_SavePending(&host->app);
 }
 #endif
 

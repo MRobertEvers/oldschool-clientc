@@ -6609,6 +6609,7 @@ test-web-channel:
 	node web/test/lowmem_decide_test.js
 	node web/test/gl_loss_decide_test.js
 	$(MAKE) test-web-cache-invalidate
+	$(MAKE) test-web-owed-files
 	$(MAKE) test-web-derived
 	$(MAKE) test-chrome-web-skin
 
@@ -6687,6 +6688,11 @@ test-web-script-panel:
 test-web-derived:
 	node platform/test/platform_web_io_derived_test.js
 	node web/test/idb_derived_store_test.js
+
+# The small files a page that closes owes the browser's database (web/torirs_idb.js).
+.PHONY: test-web-owed-files
+test-web-owed-files:
+	node web/test/idb_owed_file_test.js
 
 # The web client's half of a live reload (CACHE_INVALIDATE): the IO executor
 # drops its decoded, resident and reference-table copies of the archive

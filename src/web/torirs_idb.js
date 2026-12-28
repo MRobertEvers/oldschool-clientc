@@ -125,8 +125,78 @@
     });
   }
 
+  /*
+   * WHAT A PAGE THAT GOES AWAY OWES. A transaction begun as the tab closes or goes to
+   * another page need not end: WebKit drops it, and Chrome too on a navigation. The one
+   * store that takes a write there and then is localStorage, so a player's file written
+   * while the page is hidden or going is put down there as well, and goes from there when
+   * the database has it. Opening the database takes in what the last page left.
+   *
+   * Small files alone, the settings: localStorage has 5 MB for all of the origin.
+   */
+  const OWED_BYTES_MAX = 256 * 1024;
+  const owedKey = () => `torirs.files.owed.${databaseName()}`;
+  let going = false;
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', () => { going = true; }, true);
+    window.addEventListener('pageshow', () => { going = false; }, true);
+  }
+
+  function owedRead() {
+    try {
+      return JSON.parse(window.localStorage.getItem(owedKey()) || '{}');
+    } catch (err) {
+      /* No storage, or none of ours. */
+      return {};
+    }
+  }
+
+  function owedWrite(owed) {
+    try {
+      if (Object.keys(owed).length === 0) { window.localStorage.removeItem(owedKey()); }
+      else { window.localStorage.setItem(owedKey(), JSON.stringify(owed)); }
+    } catch (err) { /* private mode, or full: the database alone, as before */ }
+  }
+
+  /* `bytes` of `path` at the time `at`, if the page may not see their transaction end. */
+  function owe(path, bytes, at) {
+    if (!going && !(typeof document !== 'undefined' && document.visibilityState === 'hidden')) { return; }
+    if (bytes.length > OWED_BYTES_MAX) { return; }
+    const owed = owedRead();
+    let text = '';
+    for (const byte of bytes) { text += String.fromCharCode(byte); }
+    owed[path] = { t: at, d: btoa(text) };
+    owedWrite(owed);
+  }
+
+  /* The database has what `path` was at `at`; another tab's later one stays owed. */
+  function owedPaid(path, at) {
+    const owed = owedRead();
+    if (!owed[path] || owed[path].t > at) { return; }
+    delete owed[path];
+    owedWrite(owed);
+  }
+
+  /* In front of every read, which waits for this transaction. */
+  function owedTakeIn(handle) {
+    const owed = owedRead();
+    const paths = Object.keys(owed);
+    if (paths.length === 0) { return; }
+    const tx = handle.transaction(['files'], 'readwrite');
+    for (const path of paths) {
+      const bytes = Uint8Array.from(atob(owed[path].d), c => c.charCodeAt(0));
+      tx.objectStore('files').put({ k: path, d: bytes.buffer, e: null });
+    }
+    tx.oncomplete = () => { for (const path of paths) { owedPaid(path, owed[path].t); } };
+  }
+
   let dbPromise = null;
-  const db = () => (dbPromise || (dbPromise = openDb()));
+  const db = () => (dbPromise || (dbPromise = openDb().then(handle => {
+    if (handle) {
+      try { owedTakeIn(handle); } catch (err) { console.warn(`torirs cache: what the last page owed is lost — ${err.message}`); }
+    }
+    return handle;
+  })));
 
   /*
    * DERIVED RECORDS: what the client computed from a cache and keeps so a
@@ -188,7 +258,7 @@
   }
 
   /*
-   * One record in, awaited to completion.
+   * One record in, awaited to completion: true when it is there.
    *
    * A failed write is reported once and then swallowed: quota is the usual
    * cause, the bytes have already been handed to whoever asked, and what is
@@ -196,26 +266,27 @@
    */
   async function put(storeName, row) {
     const handle = await db();
-    if (!handle) { return; }
+    if (!handle) { return false; }
     try {
       const tx = handle.transaction([storeName], 'readwrite');
       tx.objectStore(storeName).put(row);
-      await new Promise(resolve => {
-        tx.oncomplete = resolve;
-        tx.onabort = resolve;
+      return await new Promise(resolve => {
+        tx.oncomplete = () => resolve(true);
+        tx.onabort = () => resolve(false);
         tx.onerror = () => {
           if (writeErrors++ === 0) {
             const why = tx.error ? tx.error.name : 'unknown';
             console.warn(`torirs cache: IndexedDB refused a write (${why}) — this ` +
                          'session is fine, but the cache will not persist');
           }
-          resolve();
+          resolve(false);
         };
       });
     } catch (err) {
       if (writeErrors++ === 0) {
         console.warn(`torirs cache: could not write to IndexedDB — ${err.message}`);
       }
+      return false;
     }
   }
 
@@ -653,7 +724,10 @@
     },
 
     async filePut(path, bytes, etag) {
-      await put('files', { k: path, d: asBuffer(bytes), e: etag || null });
+      const at = Date.now();
+      /* What came from a server can be asked for again. */
+      if (!etag) { owe(path, bytes, at); }
+      if (await put('files', { k: path, d: asBuffer(bytes), e: etag || null })) { owedPaid(path, at); }
     },
 
     /*
