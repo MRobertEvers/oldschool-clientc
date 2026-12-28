@@ -4,7 +4,7 @@
 /*
  * THE PLATFORM'S WORKER LOOP, the worker thread's end. The platform runs it
  * on the thread it owns: platform_worker_pthread.c / platform_worker_win32.c
- * from their thread, the browser's worker module (taskworker_worker_main.c,
+ * from their thread, the browser's worker module (platform_web_worker_main.c,
  * its entry points) from the platform's Web Worker. One host per thread.
  *
  * It starts every registered subsystem (platform_worker.h, struct
@@ -13,15 +13,14 @@
  * ends; routes each block by its wire header's `channel` to its subsystem;
  * gives every subsystem a turn of one slice, in turn; and sends back their
  * replies with their channel. Registered now: the IO subsystem
- * (platform_worker_decode.c), the coop runtime's sealed tasks
- * (coop/coop_carrier_platform.c), then the task subsystem
- * (taskworker_threaded_program.c). Everything they hold is counted against
- * the thread's cap (ToriMem_WorkerCap, 128 MB), all subsystems together.
+ * (platform_worker_decode.c), then the coop runtime's sealed tasks
+ * (coop/coop_carrier_platform.c). Everything they hold is counted against
+ * the thread's cap (ToriMem_WorkerCap, 128 MB), both together.
  */
 
 #include <stdint.h>
 
-struct TaskWorker_Wire;
+struct CoopWire;
 struct ToriPlatform_WorkerHost;
 
 struct ToriPlatform_WorkerHost*
@@ -34,23 +33,15 @@ ToriPlatform_WorkerHost_Free(struct ToriPlatform_WorkerHost* host);
 void
 ToriPlatform_WorkerHost_Message(
     struct ToriPlatform_WorkerHost* host,
-    struct TaskWorker_Wire* wire);
+    struct CoopWire* wire);
 
 /* One turn of every channel. 1 when something can still run. */
 int
 ToriPlatform_WorkerHost_Turn(struct ToriPlatform_WorkerHost* host);
 
 /* A block to send back (its `channel` set), the caller's, or NULL. */
-struct TaskWorker_Wire*
+struct CoopWire*
 ToriPlatform_WorkerHost_TakeReply(struct ToriPlatform_WorkerHost* host);
-
-/* The state of the subsystem on `channel` (what its start returned): the
- * browser module's stats and store replacement reach the task subsystem's
- * program here. */
-void*
-ToriPlatform_WorkerHost_State(
-    struct ToriPlatform_WorkerHost* host,
-    int channel);
 
 /*
  * THE LOOP'S OWN COMMANDS: the client monitor's, on
@@ -72,7 +63,7 @@ enum
 };
 
 /* A STATS answer: what the loop and its subsystems keep, read when asked.
- * Clocks are the worker's own (TaskWorker_NowUs), in microseconds. */
+ * Clocks are the worker's own (CoopClock_NowUs), in microseconds. */
 struct ToriPlatform_WorkerMonitorStats
 {
     /* The worker's clock now, and the time its turns took since MONITOR_ON. */
@@ -88,8 +79,8 @@ struct ToriPlatform_WorkerMonitorStats
     uint64_t heap_size;
     int32_t cpu_known;
     int32_t heap_size_known;
-    /* The task subsystem: worker halves hosted now, store reads asked and
-     * found missing since it started. */
+    /* Sealed tasks held now; what its library read of the store since it was
+     * opened, and did not find there. */
     int32_t hosted;
     int32_t store_reads;
     int32_t store_misses;

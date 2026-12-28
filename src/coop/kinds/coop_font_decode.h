@@ -7,7 +7,7 @@
  */
 
 #include "coop/coop_sealed.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <rscache.h>
 
@@ -17,7 +17,7 @@ struct ToriRS_Font;
 
 struct CoopFontDecodeIn
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     int32_t font_id;
     int32_t reserved;
 };

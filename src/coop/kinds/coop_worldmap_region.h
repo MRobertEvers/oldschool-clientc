@@ -8,7 +8,7 @@
  */
 
 #include "coop/coop_sealed.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <rscache.h>
 
@@ -36,7 +36,7 @@ struct CoopWorldMapSource
 
 struct CoopWorldMapRegionIn
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     int32_t area_id;
     int32_t source_count;
     struct CoopWorldMapSource sources[COOP_WORLDMAP_SOURCES_MAX];

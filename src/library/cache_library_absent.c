@@ -75,3 +75,14 @@ CacheLibrary_Owns(
     (void)task;
     return 0;
 }
+
+void
+CacheLibrary_StoreCounts(
+    struct CacheLibrary const* library,
+    int* reads,
+    int* not_resident)
+{
+    (void)library;
+    *reads = 0;
+    *not_resident = 0;
+}

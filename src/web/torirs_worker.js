@@ -2,11 +2,11 @@
  * A worker thread for the web client (platform/platform_worker.h): this
  * script runs in a Web Worker and hosts the worker module
  * (torirs_worker_module.js / .wasm) -- a WebAssembly instance and memory of
- * its own, holding one worker program (taskworker/taskworker.h). The page
- * starts it from platform/platform_worker_web.js.
+ * its own, running the platform's worker loop (platform/platform_worker_host.h).
+ * The page starts it from platform/platform_worker_web.js.
  *
- * It speaks only when spoken to: a 'wire' block from the page is a message
- * for a worker half (open, send, close); a 'wire' block back is a reply.
+ * It speaks only when spoken to: a 'wire' block (coop/coop_wire.h) from the page
+ * is a message for the loop; a 'wire' block back is a reply.
  * Blocks arrive as transferred ArrayBuffers and are copied into this
  * module's heap; replies are copied out and transferred back.
  *
@@ -15,8 +15,7 @@
  * this script tells which database and cache generation to read (the page's
  * 'start' message names them); it has no network.
  *
- * Turns: the program runs each half that can run for one slice, round the
- * halves, then this script yields to its event loop (a landed read, a new
+ * Turns: the loop runs what can run for a slice, then this script yields to its event loop (a landed read, a new
  * message) before the next turn.
  */
 'use strict';
@@ -41,20 +40,20 @@ function schedule() {
 function deliver() {
   while (pending.length) {
     const buf = pending.shift();
-    const ptr = mod._TaskWorker_Threaded_WireNewUninit(buf.byteLength);
+    const ptr = mod._CoopWire_NewUninit(buf.byteLength);
     mod.HEAPU8.set(new Uint8Array(buf), ptr);
-    mod._tw_message(ptr);
+    mod._worker_message(ptr);
   }
 }
 
 function flush() {
   for (;;) {
-    const wire = mod._tw_take_reply();
+    const wire = mod._worker_take_reply();
     if (!wire) { break; }
-    const total = mod._tw_wire_total(wire);
+    const total = mod._worker_wire_total(wire);
     const buf = mod.HEAPU8.slice(wire, wire + total).buffer;
-    mod._TaskWorker_Threaded_WireFree(wire);
-    self.postMessage({ type: 'wire', buf: buf, heap: mod.HEAPU8.length, capPeak: mod._tw_cap_peak() }, [buf]);
+    mod._CoopWire_Free(wire);
+    self.postMessage({ type: 'wire', buf: buf, heap: mod.HEAPU8.length, capPeak: mod._worker_cap_peak() }, [buf]);
   }
 }
 
@@ -62,7 +61,7 @@ function turn() {
   scheduled = false;
   if (!ready) { return; }
   deliver();
-  const more = mod._tw_turn();
+  const more = mod._worker_turn();
   flush();
   if (more || pending.length) { schedule(); }
 }
@@ -93,7 +92,7 @@ function start(m) {
       self.postMessage({ type: 'ready', stamp: mod.torirsWorkerStamp || '', heapBytes: 0, moduleMs: moduleMs });
       return;
     }
-    mod._tw_start(m.capBytes >>> 0);
+    mod._worker_start(m.capBytes >>> 0);
     ready = true;
     self.postMessage({ type: 'ready', stamp: mod.torirsWorkerStamp, heapBytes: mod.HEAPU8.length, moduleMs: moduleMs });
     schedule();
@@ -119,15 +118,10 @@ self.onmessage = (e) => {
     pending.push(m.buf);
     schedule();
   } else if (m.type === 'store') {
-    /* The page's cache generation changed: read the new key from here on,
-     * and drop every memo of the old store. (The database is the page's
-     * one; only its key -- the generation -- moves.) */
-    if (mod && mod.torirsWorkerIO) {
-      mod.torirsWorkerIO.cacheKey = m.cacheKey;
-      if (ready) { mod._tw_store_replaced(); }
-    }
-  } else if (m.type === 'stats') {
-    self.postMessage({ type: 'stats', heapBytes: mod ? mod.HEAPU8.length : 0, hosted: mod ? mod._tw_hosted() : 0,
-                       moduleMs: moduleMs, capPeak: mod ? mod._tw_cap_peak() : 0, capLive: mod ? mod._tw_cap_live() : 0 });
+    /* The page's cache generation changed: read the new key from here on.
+     * (The database is the page's one; only its key -- the generation --
+     * moves. What was made of the old one is dropped by the page's message,
+     * CoopBridge_CacheChanged.) */
+    if (mod && mod.torirsWorkerIO) { mod.torirsWorkerIO.cacheKey = m.cacheKey; }
   }
 };

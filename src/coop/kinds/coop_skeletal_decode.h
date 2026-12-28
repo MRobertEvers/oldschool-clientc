@@ -12,7 +12,7 @@
  */
 
 #include "coop/coop_sealed.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <rscache.h>
 
@@ -27,7 +27,7 @@ struct RSCache_Dat2SkeletalBase;
 
 struct CoopSkeletalDecodeIn
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     int32_t seq_id;
     /* The group of the curves, how many files it has, and which of them. */
     int32_t group;

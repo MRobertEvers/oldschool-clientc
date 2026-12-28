@@ -110,10 +110,9 @@ enum ToriRS_ParkOn
  *   CYCLE    a client cycle (TASK_AWAIT_CYCLE).
  *   TRIGGER  any other trigger (PT_TASK_AWAIT_TRIGGER): the trigger's name
  *            says which.
- *   WORKER   the reply to a message it sent its worker (TASKWORKER_CLIENT_AWAIT,
- *            taskworker/taskworker.h), or a part of a sealed task
- *            (COOP_AWAIT_PART, coop/bridge/coop_bridge.h). The trigger's owner
- *            is the outside party ("worker thread", "store", "sealed task").
+ *   WORKER   a part of a sealed task (COOP_AWAIT_PART,
+ *            coop/bridge/coop_bridge.h). The trigger's owner is the outside
+ *            party ("sealed task").
  */
 enum ToriRS_TaskWait
 {
@@ -317,7 +316,7 @@ ToriRS_Clock_Parked(struct ToriRS_Clock const* clock);
 /*
  * What the trigger layer keeps for ONE RUNNER: the queues that run on one
  * thread and wait on each other's counts (the App's main, parallel and
- * background queues; a worker program's; a test's queue). Owned by whoever
+ * background queues; a worker's library's; a test's queue). Owned by whoever
  * owns those queues, in its own storage; zeroed storage is an empty state.
  * A task on one runner never waits on a count, trigger or clock of another.
  */

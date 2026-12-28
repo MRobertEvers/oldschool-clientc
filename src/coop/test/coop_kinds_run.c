@@ -1,11 +1,11 @@
 #include "coop/test/coop_kinds_run.h"
 
+#include "coop/coop_clock.h"
 #include "coop/coop_hub.h"
 #include "coop/kinds/coop_archive_bytes.h"
 #include "coop/kinds/coop_kinds.h"
 #include "mem/torirs_mem.h"
 #include "rscache_alloc.h"
-#include "taskworker/taskworker.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -213,7 +213,7 @@ answer(
 int
 KindsRun_Step(struct KindsRun* run)
 {
-    uint64_t const end_us = TaskWorker_NowUs() + 2000u;
+    uint64_t const end_us = CoopClock_NowUs() + 2000u;
     struct CoopAwait* await;
     struct CoopRun* here;
     uint64_t key;
@@ -241,7 +241,7 @@ KindsRun_Step(struct KindsRun* run)
         here = CoopLoop_Next(&run->hub.here, 0, 0);
         if( here )
             CoopLoop_Step(&run->hub.here, here);
-    } while( here && TaskWorker_NowUs() < end_us );
+    } while( here && CoopClock_NowUs() < end_us );
     for( int i = 0; i < run->set->case_count; i++ )
         ended += run->awaits[i].waiting == 0;
     return ended;

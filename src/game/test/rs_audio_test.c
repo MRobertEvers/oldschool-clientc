@@ -747,8 +747,7 @@ struct harness
     struct Dat2BuildCache* dat2_bc;
     struct RSCache_Dat1Disk* dat1_disk;
     struct RSCache_Dat2Disk* dat2_disk;
-    /* Where the sound loaders open their render conversations
-     * (taskworker/taskworker.h): inline, the store this cache. */
+    /* Where the sound loaders start their sealed renders. */
     struct ToriPlatform_WorkerThread* worker;
     struct CoopBridge* coop;
 };
@@ -771,7 +770,7 @@ harness_free(struct harness* harness)
     g_assets = NULL;
     if( harness->io )
         ToriRS_IOBatch_Free(harness->io);
-    /* After the queues: their loaders closed their conversations. */
+    /* After the queues: their loaders let their renders go. */
     CoopBridge_Free(harness->coop);
     ToriPlatform_WorkerThread_Free(harness->worker);
     PlatformX_IO_Free(harness->px);

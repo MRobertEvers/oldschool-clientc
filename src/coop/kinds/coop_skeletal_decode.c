@@ -51,7 +51,7 @@ CoopSkeletalDecode_In(
     assert(wanted.file_index >= 0);
     assert(wanted.file_index < wanted.file_count);
     assert(wanted.ticks > 0);
-    wanted.profile = TaskWorker_WireProfile_Of(profile);
+    wanted.profile = CoopProfile_Of(profile);
     CoopParcel_Write(in, at, &wanted, sizeof(wanted));
     return in;
 }
@@ -178,7 +178,7 @@ ask_curves(struct CoopSealed* self)
 {
     struct CoopSkeletalDecodeState* const state = self->state;
 
-    state->profile = TaskWorker_WireProfile_Bind(&input_of(self)->profile);
+    state->profile = CoopProfile_Bind(&input_of(self)->profile);
     state->stage = STAGE_UNPACK;
     CoopSealed_Ask(self,
         CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_PACKED, RSCACHE_DAT2_TABLE_ANIMAYAS, input_of(self)->group));

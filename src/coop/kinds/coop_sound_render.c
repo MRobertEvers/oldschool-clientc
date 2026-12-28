@@ -19,7 +19,7 @@ CoopSoundRender_In(
     assert(record);
     assert(record_size > 0);
     at = CoopLayout_Add(&layout, sizeof(head));
-    head.profile = TaskWorker_WireProfile_Of(profile);
+    head.profile = CoopProfile_Of(profile);
     head.record_size = record_size;
     head.record = CoopLayout_Add(&layout, (size_t)record_size);
     in = CoopParcel_New(&layout);
@@ -50,7 +50,7 @@ CoopSoundRender_InTrimmed(
     size = RSCache_SoundEffectEncode(profile, effect, COOP_PARCEL_AT(in, head.record, uint8_t), bound);
     assert(size > 0u);
     assert(size <= bound);
-    head.profile = TaskWorker_WireProfile_Of(profile);
+    head.profile = CoopProfile_Of(profile);
     head.trimmed = 1;
     head.queue_delay = queue_delay;
     head.record_size = (int32_t)size;
@@ -87,7 +87,7 @@ begin(
     char* const record = (char*)COOP_PARCEL_READ_AT(self->in, in->record, char);
     struct CoopSoundRenderOut out = { 0 };
 
-    state->profile = TaskWorker_WireProfile_Bind(&in->profile);
+    state->profile = CoopProfile_Bind(&in->profile);
     state->queue_delay = in->queue_delay;
     if( !in->trimmed && RSCache_SoundIsSampleBlob(record, in->record_size) )
         out.result = COOP_SOUND_IS_SAMPLE;

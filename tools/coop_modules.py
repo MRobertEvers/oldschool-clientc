@@ -32,6 +32,8 @@ MODULES = {
     "flat": (["coop_flat"], ["parcel"], []),
     "idmap": (["coop_idmap"], [], [MEM]),
     "port": (["coop_port"], ["parcel"], [MEM]),
+    "clock": (["coop_clock"], [], []),
+    "wire": (["coop_wire"], [], [MEM]),
     "archive": (["coop_archive"], ["idmap", "port"], [MEM]),
     "sealed": (["coop_sealed"], ["port"], []),
     "loop": (["coop_loop"], ["archive", "idmap", "port", "sealed"], [MEM]),
@@ -40,6 +42,7 @@ MODULES = {
     "store": (["coop_store"], ["idmap", "port"], [MEM]),
     "carrier": (["coop_carrier"], ["port"], []),
     "hub": (["coop_hub"], ["carrier", "desk", "dispatch", "loop", "store"], []),
+    "profile": (["kinds/coop_profile"], [], []),
 }
 # Modules that need libraries to run: the symbols they may reach.
 # name: (files, modules, other headers, symbol prefixes)
@@ -50,10 +53,10 @@ BOUND = {
     "library": (
         ["src:library/cache_library", "src:library/cache_library_words", "src:library/cache_library_internal",
          "src:library/cache_library_client", "src:library/cache_library_absent"],
-        ["port"],
+        ["port", "profile"],
         [MEM, "asyncio.h", "engine/asset_requests.h", "engine/cache_provider.h", "engine/dat2/dat2_tasks.h",
          "engine/world_builder/task_world_load.h", "platform/platform_io.h", "platform/platform_worker_io.h",
-         "taskworker/taskworker_profile.h", "toridraw_animation.h", "toridraw_scene.h"],
+         "toridraw_animation.h", "toridraw_scene.h"],
         SDK + ["CacheLibrary", "CoopPort_", "CacheProvider_", "Assets_", "CreateTask_", "WorldLoadGatherOut_", "ToriRS_",
                "Task_", "PlatformX_IO_MapKeyPersist", "ToriPlatform_Store", "ToriDraw_SceneAnimationGet"],
     ),
@@ -75,24 +78,23 @@ BOUND = {
          "kinds/coop_sequence_decode", "kinds/coop_skeletal_decode", "kinds/coop_archive_read",
          "kinds/coop_font_decode", "kinds/coop_texture_decode", "kinds/coop_worldmap_region",
          "kinds/coop_song_unpack"],
-        ["sealed", "flat", "world"],
+        ["sealed", "flat", "profile", "world"],
         [MEM, "mem/torimem_toridraw.h", "toridraw_animation.h", "engine/toridraw_animation_from_rscache.h", "filelist.h",
          "datatypes/dat2_animaya.h", "datatypes/dat2_config_sequence.h", "datatypes/dat2_frame.h",
          "datatypes/dat2_framemap.h", "datatypes/dat2_texture.h", "datatypes/music_song.h", "datatypes/dat2_worldmap_geography.h", "mem/torimem_rscache.h",
          "engine/texture_palette_bake.h",
          "datatypes/dat2_skeletalbase.h", "engine/png_decode.h", "engine/torirs_font_from_rscache.h", "engine/torirs_model_from_rscache.h",
          "engine/torirs_sprite_from_rscache.h",
-         "engine/torirs_types.h",
-         "taskworker/taskworker_profile.h"],
+         "engine/torirs_types.h"],
         SDK + ["CoopWorld", "CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopSkeletalDecode_", "CoopArchiveRead_", "CoopFontDecode_", "CoopTextureDecode_", "CoopSongUnpack_", "CoopWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_AnimType", "ToriDraw_Skeletal",
                "g_toridraw_allocator", "ToriRS_Sprite", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
                "g_rscache", "PngDecode_"],
     ),
     "carrier_platform": (
         ["coop_carrier_platform"],
-        ["carrier", "loop", "kinds", "library"],
-        [MEM, "platform/platform_worker.h", "platform/platform_worker_thread.h", "taskworker/taskworker.h"],
-        SDK + ["CoopLoop_", "CoopPort_", "Coop_Kinds", "CacheLibrary_", "ToriPlatform_WorkerThread_", "TaskWorker_NowUs"],
+        ["carrier", "clock", "loop", "kinds", "library", "wire"],
+        [MEM, "platform/platform_worker.h", "platform/platform_worker_thread.h"],
+        SDK + ["CoopLoop_", "CoopPort_", "Coop_Kinds", "CacheLibrary_", "ToriPlatform_WorkerThread_", "CoopClock_", "CoopWire_"],
     ),
     # The one that knows the client's task queues; nothing above includes it. Its
     # task tables, and what asyncio.h defines in every file, are not const.
@@ -104,10 +106,10 @@ BOUND = {
     ),
     "library_worker": (
         ["src:library/cache_library_worker"],
-        ["library", "bridge"],
+        ["clock", "library", "bridge"],
         [MEM, "engine/asset_cache_loaders.h", "engine/cache_provider.h", "engine/dat2/dat2_buildcache.h",
-         "engine/dat2/dat2_tasks.h", "platform/platform_worker_io.h", "taskworker/taskworker.h"],
-        SDK + ["CacheLibrary", "CoopPort_", "CoopBridge_", "CacheProvider_", "Assets_", "AssetCache_", "Dat2BuildCache_",
+         "engine/dat2/dat2_tasks.h", "platform/platform_worker_io.h"],
+        SDK + ["CacheLibrary", "CoopClock_", "CoopPort_", "CoopBridge_", "CacheProvider_", "Assets_", "AssetCache_", "Dat2BuildCache_",
                "dat2_buildcache_", "CreateTask_", "ToriRS_", "Task", "WorldLoadGatherOut_", "RSCache_", "ToriPlatform_", "snprintf", "getenv"],
     ),
 }

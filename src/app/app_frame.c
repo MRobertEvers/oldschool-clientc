@@ -15,7 +15,6 @@
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
 #include "coop/bridge/coop_bridge.h"
-#include "taskworker/taskworker.h"
 #include "app/app_frame_phases.h"
 #include "platform/platform_web_telemetry.h"
 #include "perf/frame_stats.h"
@@ -1608,16 +1607,14 @@ app_deferred_floor_pass_body(
     }
 }
 
-/* The worker thread's replies and the sealed tasks' answers, taken in one place:
+/* What the worker thread sent, taken in one place:
  * between frames as well as in them, as landed reads are. An App a test built by
- * hand has none of these (App_Init makes them). */
+ * hand has no thread and no bridge (App_Init makes them). */
 static void
 app_take_arrivals(struct App* app)
 {
     bool const allowed = App_WorkerThreadAllowed(app);
 
-    if( app->workers )
-        TaskWorker_ServicePump(app->workers, allowed, PlatformWindow_Ticks64()); /* wall-clock: the worker service pump's deadline */
     if( app->worker_thread )
         ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, allowed);
     if( app->coop )

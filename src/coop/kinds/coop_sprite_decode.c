@@ -21,7 +21,7 @@ CoopSpriteDecode_In(
     assert(!RSCache_IsDat1(profile));
     assert(sprite_id >= 0);
     at = CoopLayout_Add(&layout, sizeof(head));
-    head.profile = TaskWorker_WireProfile_Of(profile);
+    head.profile = CoopProfile_Of(profile);
     head.sprite_id = sprite_id;
     in = CoopParcel_New(&layout);
     CoopParcel_Write(in, at, &head, sizeof(head));
@@ -110,7 +110,7 @@ CoopSpriteDecode_Step(struct CoopSealed* self)
     }
     if( self->answers[0].status != COOP_OK )
         return COOP_STEP_FAIL;
-    profile = TaskWorker_WireProfile_Bind(&in->profile);
+    profile = CoopProfile_Bind(&in->profile);
     pack = RSCache_Dat2SpritePackNewDecodeProfile(&profile,
         (unsigned char const*)CoopArchiveBytes_Data(self->answers[0].parcel),
         COOP_PARCEL_READ_ROOT(self->answers[0].parcel, struct CoopArchiveBytes)->size,

@@ -13,7 +13,7 @@
 
 #include "coop/coop_sealed.h"
 #include "engine/png_decode.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <rscache.h>
 
@@ -25,7 +25,7 @@
 
 struct CoopWorldMapDecodeIn
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     /* The archives' ids in the world map table; -1: it has no such archive. */
     int32_t composite_archive;
     int32_t texture_archive;

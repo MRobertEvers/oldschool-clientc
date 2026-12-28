@@ -4,7 +4,7 @@
  *
  * Each optional part is a presence flag and then, only when present, its
  * bytes. The world rebuild's worker writes every placed model this way and
- * the game thread reads it back (TaskWorker_Threaded_WorldRebuild_Run). On
+ * the game thread reads it back (coop/kinds/coop_world.h). On
  * 2026-12-04 the writer's "absent: stop after the flag" became an assert; in a
  * release build that wrote junk after a 0 flag, the reader fell out of step,
  * and every web client crashed on its first worker rebuild (Out of bounds

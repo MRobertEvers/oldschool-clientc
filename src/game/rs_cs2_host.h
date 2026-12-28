@@ -133,11 +133,11 @@ struct RS_CS2TradingPost
 
 /**
  * Worker thread OFF: 1 keeps every job off the platform's worker thread
- * (platform/platform_worker_thread.h) -- task conversations, the IO
+ * (platform/platform_worker_thread.h) -- sealed tasks, the IO
  * executor's decompression -- and runs it on the game thread; 0 (the
  * default, so an untouched store means "on") lets them go to it. Client-owned
- * and persisted. Applied at the next pump without a restart: a conversation
- * already on the thread starts again inline, as a frame-locked run's does
+ * and persisted. Applied at the next pump without a restart: a task
+ * already on the thread starts again on this one, as a frame-locked run's does
  * (App_WorkerThreadAllowed). Stored inverted so the default is the zero.
  */
 #define RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF 38

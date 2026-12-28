@@ -48,7 +48,7 @@ CoopSequenceDecode_In(
     assert(record);
     assert(record_bytes >= 0);
     at = CoopLayout_Add(&layout, sizeof(head));
-    head.profile = TaskWorker_WireProfile_Of(profile);
+    head.profile = CoopProfile_Of(profile);
     head.seq_id = seq_id;
     head.record_bytes = record_bytes;
     head.record = CoopLayout_Add(&layout, (size_t)record_bytes);
@@ -472,7 +472,7 @@ CoopSequenceDecode_Step(struct CoopSealed* self)
         return ask_maps(self);
     if( state->asked == ASKED_MAPS )
         return make_frames(self);
-    state->profile = TaskWorker_WireProfile_Bind(&in->profile);
+    state->profile = CoopProfile_Bind(&in->profile);
     state->seq = RSCache_Dat2ConfigSequenceNewDecodeProfile(
         &state->profile, (char*)COOP_PARCEL_READ_AT(self->in, in->record, char), in->record_bytes);
     if( !state->seq )

@@ -7,7 +7,7 @@
 
 #include "coop/coop_sealed.h"
 #include "engine/torirs_types.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <rscache.h>
 
@@ -15,7 +15,7 @@
 
 struct CoopModelDecodeIn
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     /* Its archive's key (coop_archive_bytes.h). */
     uint64_t key;
 };

@@ -21,14 +21,15 @@
  *                        before every wait, so a spurious wake only costs
  *                        one empty round.
  *
- * Nothing the worker touches is the game thread's: its own program, its own
+ * Nothing the worker touches is the game thread's: its own host, its own
  * store handles (platform_x_worker_io.c), blocks that change owner under
  * the lock.
  */
 #include "platform/platform_worker.h"
 
+#include "coop/coop_wire.h"
+#include "mem/torirs_mem.h"
 #include "platform/platform_worker_host.h"
-#include "taskworker/taskworker.h"
 
 #include <assert.h>
 #include <process.h>
@@ -38,7 +39,7 @@
 #include <string.h>
 #include <windows.h>
 
-/* As the pthread lane: what the open conversations may need at once and the
+/* As the pthread lane: what its tasks may need at once and the
  * cap the worker thread is held to -- a quarter of physical memory, 64 MB ..
  * PLATFORM_WORKER_HEAP_MAX (128 MB). TORIRS_WORKER_HEAP_MB sets it,
  * TORIRS_WORKER_CAP_MB the cap alone. */
@@ -73,7 +74,7 @@ native_worker_heap_bytes(void)
 
 struct WireList
 {
-    struct TaskWorker_Wire** items;
+    struct CoopWire** items;
     int count;
     int cap;
 };
@@ -97,7 +98,7 @@ struct Platform_Worker
 static void
 list_push(
     struct WireList* list,
-    struct TaskWorker_Wire* wire)
+    struct CoopWire* wire)
 {
     if( list->count == list->cap )
     {
@@ -112,7 +113,7 @@ static void
 list_free_all(struct WireList* list)
 {
     for( int i = 0; i < list->count; i++ )
-        TaskWorker_Threaded_WireFree(list->items[i]);
+        CoopWire_Free(list->items[i]);
     ToriMem_Free(ToriMem_Net(), list->items);
     memset(list, 0, sizeof(*list));
 }
@@ -172,10 +173,10 @@ worker_main(void* arg)
     t_worker_out = &out;
     if( setjmp(out) )
     {
-        /* The cap was reached inside the program: lost, as the pthread lane
+        /* The cap was reached inside a subsystem: lost, as the pthread lane
          * says. */
         ToriMem_CapEnterThread(NULL);
-        fprintf(stderr, "taskworker: the worker reached its %u MB cap and is lost\n",
+        fprintf(stderr, "worker: it reached its %u MB cap and is lost\n",
             (unsigned)(ToriMem_WorkerCap()->limit >> 20));
         EnterCriticalSection(&worker->lock);
         worker->killed = 1;
@@ -194,7 +195,7 @@ worker_main(void* arg)
     ToriMem_CapEnterThread(NULL);
     for( ;; )
     {
-        struct TaskWorker_Wire* reply;
+        struct CoopWire* reply;
         int idle;
 
         EnterCriticalSection(&worker->lock);
@@ -233,7 +234,7 @@ worker_main(void* arg)
         while( (reply = ToriPlatform_WorkerHost_TakeReply(host)) )
         {
             if( worker->killed )
-                TaskWorker_Threaded_WireFree(reply);
+                CoopWire_Free(reply);
             else
                 list_push(&worker->out, reply);
         }
@@ -285,7 +286,7 @@ Platform_Worker_Start(size_t heap_bytes)
 void
 Platform_Worker_Post(
     struct Platform_Worker* worker,
-    struct TaskWorker_Wire* wire,
+    struct CoopWire* wire,
     int size)
 {
     assert(worker);
@@ -297,7 +298,7 @@ Platform_Worker_Post(
     {
         /* A dead worker reads nothing. */
         LeaveCriticalSection(&worker->lock);
-        TaskWorker_Threaded_WireFree(wire);
+        CoopWire_Free(wire);
         return;
     }
     list_push(&worker->in, wire);
@@ -305,10 +306,10 @@ Platform_Worker_Post(
     SetEvent(worker->wake);
 }
 
-struct TaskWorker_Wire*
+struct CoopWire*
 Platform_Worker_Take(struct Platform_Worker* worker)
 {
-    struct TaskWorker_Wire* wire = NULL;
+    struct CoopWire* wire = NULL;
 
     assert(worker);
     EnterCriticalSection(&worker->lock);

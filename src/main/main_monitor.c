@@ -8,6 +8,8 @@
 
 #if TORIRS_CLIENT_MONITOR
 
+#include "coop/bridge/coop_bridge.h"
+#include "coop/coop_wire.h"
 #include "perf/client_monitor.h"
 #include "platform/platform_io.h"
 #include "platform/platform_worker_decode.h"
@@ -15,8 +17,6 @@
 #include "platform/platform_worker_thread.h"
 #include "plugin/torirs_plugin_api.h"
 #include "task_runner.h"
-#include "coop/bridge/coop_bridge.h"
-#include "taskworker/taskworker.h"
 
 static void
 main_monitor_sample(
@@ -145,7 +145,7 @@ main_monitor_worker_post(
 {
     struct MainHost* host = user;
     struct ToriPlatform_WorkerThread* thread;
-    struct TaskWorker_Wire* wire;
+    struct CoopWire* wire;
     int state;
 
     assert(host);
@@ -156,7 +156,7 @@ main_monitor_worker_post(
     state = ToriPlatform_WorkerThread_State(thread);
     if( state != PLATFORM_WORKER_STARTING && state != PLATFORM_WORKER_READY )
         return false;
-    wire = TaskWorker_Threaded_BlockWire(TaskWorker_Threaded_BlockNew(0));
+    wire = CoopWire_New(0);
     wire->what = what;
     ToriPlatform_WorkerThread_Post(thread, TORIPLATFORM_WORKER_CHANNEL_MONITOR, wire);
     return true;
@@ -168,7 +168,7 @@ main_monitor_worker_take(
     struct ToriPlatform_WorkerMonitorStats* out)
 {
     struct MainHost* host = user;
-    struct TaskWorker_Wire* wire;
+    struct CoopWire* wire;
 
     assert(host);
     assert(out);
@@ -179,8 +179,8 @@ main_monitor_worker_take(
         return false;
     assert(wire->what == TORIPLATFORM_WORKER_MONITOR_ANSWER);
     assert(wire->size == (int)sizeof(*out));
-    memcpy(out, TaskWorker_Threaded_WireBlock(wire), sizeof(*out));
-    TaskWorker_Threaded_WireFree(wire);
+    memcpy(out, CoopWire_Payload(wire), sizeof(*out));
+    CoopWire_Free(wire);
     return true;
 }
 
@@ -190,18 +190,16 @@ main_monitor_worker_tasks(
     struct ClientMonitorWorkerTasks* out)
 {
     struct MainHost* host = user;
-    struct TaskWorker_Stats const* rebuild;
     struct CoopBridgeStats sealed;
 
     assert(host);
     assert(out);
-    if( !host->app.workers )
+    if( !host->app.coop )
         return false;
-    rebuild = TaskWorker_ServiceStats(host->app.workers);
     sealed = CoopBridge_Stats(host->app.coop);
-    out->on_worker = sealed.worker + rebuild->opens_thread;
+    out->on_worker = sealed.worker;
     out->here = sealed.here;
-    out->run_again = sealed.run_again + rebuild->restarts + rebuild->locked_restarts;
+    out->run_again = sealed.run_again;
     out->workers_lost = ToriPlatform_WorkerThread_Lost(host->app.worker_thread);
     return true;
 }

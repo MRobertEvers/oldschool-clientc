@@ -21,7 +21,7 @@ CoopFontDecode_In(
     assert(profile);
     assert(!RSCache_IsDat1(profile));
     assert(font_id >= 0);
-    head.profile = TaskWorker_WireProfile_Of(profile);
+    head.profile = CoopProfile_Of(profile);
     head.font_id = font_id;
     CoopParcel_Write(in, at, &head, sizeof(head));
     return in;
@@ -75,7 +75,7 @@ CoopFontDecode_Step(struct CoopSealed* self)
         return COOP_STEP_FAIL;
     metrics_archive = CoopArchiveBytes_Archive(self->answers[0].parcel, metrics);
     glyphs_archive = CoopArchiveBytes_Archive(self->answers[1].parcel, glyphs);
-    profile = TaskWorker_WireProfile_Bind(&in->profile);
+    profile = CoopProfile_Bind(&in->profile);
     font = ToriRS_FontFromDat2Archives(&profile, &metrics_archive, &glyphs_archive, in->font_id);
     if( !font )
         return COOP_STEP_FAIL;

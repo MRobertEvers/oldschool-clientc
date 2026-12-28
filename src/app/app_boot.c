@@ -17,7 +17,6 @@
 #include "boot_telemetry.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/dat2/dat2_buildcache.h"
-#include "taskworker/taskworker.h"
 #include "cache/cache_wide_ids.h"
 #include "rscache_rev.h"
 
@@ -1357,7 +1356,7 @@ Task_AppBoot_Run(
             RS_BootState_SetProgress(&app->boot, 85);
             app_title_progress(app, 85, "loading_config");
         }
-        self->warm_t0_us = TaskWorker_NowUs();
+        self->warm_t0_us = TaskRunner_Now(&app->background_runner);
         self->warm_split = 0;
         PT_TASK_JOIN(warm_join);
         for( self->warm_at = 0; self->warm_at < DAT2_CONFIG_WARM_GROUPS; self->warm_at++ )
@@ -1378,7 +1377,7 @@ Task_AppBoot_Run(
                 resident += Dat2_ConfigWarmIsResident(app->provider, i);
             if( app_login_warm_trace() )
                 TORIRS_REPORT("login_warm: %d config group(s) split at boot in %.1f ms; %d/%d resident; group cache %.2f MB\n",
-                self->warm_split, (double)(TaskWorker_NowUs() - self->warm_t0_us) / 1000.0, resident,
+                self->warm_split, (double)(TaskRunner_Now(&app->background_runner) - self->warm_t0_us) / 1000.0, resident,
                 DAT2_CONFIG_WARM_GROUPS,
                 (double)Dat2GroupCache_Bytes(((struct Dat2BuildCache*)app->provider)->group_cache) / 1048576.0);
         }

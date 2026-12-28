@@ -82,7 +82,7 @@
     X(FPS,             "fps",             EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(DRAW_SUMMARY,    "draw_summary",    COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(DAMAGE,          "damage",          COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
-    X(TASKWORKER,      "taskworker",      COUNTER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR) \
+    X(WORKER,          "worker",          COUNTER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR) \
     X(ONDEMAND,        "ondemand",        COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(WORLDMAP,        "worldmap",        COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(HOTKEY,          "hotkey",          EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \

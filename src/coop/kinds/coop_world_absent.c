@@ -1,6 +1,6 @@
 /*
  * The kinds table links two kinds that need the world builder. A program that
- * starts neither (a test of the runtime, of the taskworker) links this in their
+ * starts neither (a test of the runtime) links this in their
  * place, and cache_library_absent.c.
  */
 #include "coop/kinds/coop_world.h"

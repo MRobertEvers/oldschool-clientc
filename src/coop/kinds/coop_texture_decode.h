@@ -8,7 +8,7 @@
  */
 
 #include "coop/coop_sealed.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <rscache.h>
 
@@ -29,7 +29,7 @@ struct CoopTextureLayer
 
 struct CoopTextureDecodeIn
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     /* 64 or 128. */
     int32_t size;
     /* 0: the mean of what comes out. */

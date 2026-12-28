@@ -54,7 +54,7 @@
 #include "platform/platform_worker_thread.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
-#include "taskworker/taskworker.h"
+#include "coop/coop_clock.h"
 #include "toridraw.h"
 #include "toridraw_animation.h"
 #include "toridraw_scene.h"
@@ -146,14 +146,14 @@ struct Rebuild
 static double
 now_ms(void)
 {
-    return (double)TaskWorker_NowUs() / 1000.0;
+    return (double)CoopClock_NowUs() / 1000.0;
 }
 
 static uint64_t
 now_us(void* user)
 {
     (void)user;
-    return TaskWorker_NowUs();
+    return CoopClock_NowUs();
 }
 
 /* ---- the game --------------------------------------------------------------- */
@@ -253,7 +253,7 @@ frame(struct Game* game)
 
     if( game->thread )
         CoopBridge_Pump(game->coop, game->worker);
-    (void)TaskRunner_RunUntil(&game->runner, TaskWorker_NowUs() + 4000u);
+    (void)TaskRunner_RunUntil(&game->runner, CoopClock_NowUs() + 4000u);
     nanosleep(&nap, NULL);
 }
 
@@ -277,7 +277,7 @@ window_parcel(
     CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
     struct CoopParcel* parcel;
 
-    head.need = (struct CacheLibraryNeed){ .cache = { .profile = TaskWorker_WireProfile_Of(
+    head.need = (struct CacheLibraryNeed){ .cache = { .profile = CoopProfile_Of(
                                                           &game->profile) },
                                            .what = CACHE_LIBRARY_WINDOW,
                                            .zone_x = zone_x,

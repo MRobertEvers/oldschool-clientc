@@ -8,7 +8,7 @@
  */
 
 #include "coop/coop_sealed.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <rscache.h>
 
@@ -22,7 +22,7 @@
 
 struct CoopSoundRenderIn
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     /* 1: the record is trimmed already, by `queue_delay` ticks of lead-in. */
     int32_t trimmed;
     int32_t queue_delay;

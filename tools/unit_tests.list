@@ -28,7 +28,7 @@
 #     test-web-derived, test-win32-platform, test-gles2-dualcore-stage:
 #     another platform's toolchain.
 #   - test-plugin-contract-native, test-retained-renderer-leak,
-#     test-toridraw-kernels, test-website-gate-device, test-taskworker-tsan,
+#     test-toridraw-kernels, test-website-gate-device,
 #     test-coop-sim-asan, -tsan, test-coop-kinds-asan, -tsan,
 #     test-task-join-worker-tsan,
 #     test-coop-world-san, test-zonelight-tsan: a recursive make under a sanitizer
@@ -350,7 +350,6 @@ test-task-trigger
 test-tasks-ground
 test-tasks-mounts
 test-tasks-scripts needs=cache.osrs242
-test-taskworker needs=cache.osrs242
 test-terrain-affine-flag
 test-texmap
 test-texspan-asm

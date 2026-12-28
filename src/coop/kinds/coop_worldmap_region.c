@@ -48,7 +48,7 @@ CoopWorldMapRegion_In(
     assert(sources);
     assert(source_count > 0);
     assert(source_count <= COOP_WORLDMAP_SOURCES_MAX);
-    head.profile = TaskWorker_WireProfile_Of(profile);
+    head.profile = CoopProfile_Of(profile);
     memcpy(head.sources, sources, (size_t)source_count * sizeof(*sources));
     CoopParcel_Write(in, at, &head, sizeof(head));
     return in;

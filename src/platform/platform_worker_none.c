@@ -1,7 +1,7 @@
 /*
  * A platform with no worker to give (a build without a thread library; no
  * lane selects it today: Windows has platform_worker_win32.c). The budget is
- * 0, so every conversation runs inline and nothing below is ever reached.
+ * 0, so all work runs on the game thread and nothing below is ever reached.
  * See platform_worker.h.
  */
 #include "platform/platform_worker.h"
@@ -28,7 +28,7 @@ Platform_Worker_Start(size_t heap_bytes)
 void
 Platform_Worker_Post(
     struct Platform_Worker* worker,
-    struct TaskWorker_Wire* wire,
+    struct CoopWire* wire,
     int size)
 {
     (void)worker;
@@ -37,7 +37,7 @@ Platform_Worker_Post(
     assert(0 && "no worker on this platform");
 }
 
-struct TaskWorker_Wire*
+struct CoopWire*
 Platform_Worker_Take(struct Platform_Worker* worker)
 {
     (void)worker;

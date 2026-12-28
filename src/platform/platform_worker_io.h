@@ -2,16 +2,14 @@
 #define PLATFORM_WORKER_IO_H
 
 /*
- * THE WORKER THREAD'S IO HARNESS: the interface. Everything a worker program
- * (taskworker/taskworker.h: the worker halves it hosts, TASKWORKER_STORE_READ)
- * does to reach persisted data goes through here, and the platform's file
- * below is the only code that does it. It reads the PERSISTED cache only --
+ * THE WORKER THREAD'S IO HARNESS: the interface. Everything the worker does to
+ * reach persisted data (its library's loads, library/cache_library.h, and the
+ * decompressions it is sent) goes through here, and the platform's file below
+ * is the only code that does it. It reads the PERSISTED cache only --
  * what the game thread already wrote to disk or to the browser's database --
  * never the network, and never writes. The game thread's own IO harness is
  * platform_x_io.c / platform_web_io.js (platform_io.h); this is its
- * worker-thread counterpart. It runs on whichever thread runs the program: a
- * worker thread (native thread, Web Worker), or the game thread for the
- * serialized test placement (and an audio deadline's read-now).
+ * worker-thread counterpart.
  *
  *   platform_x_worker_io.c      native (and Windows, Android): the dat2 cache
  *                               directory: its own read-only,
@@ -28,37 +26,13 @@
  *   platform_web_worker_io.js   the browser's IndexedDB side, linked into both
  *                               modules: in a Web Worker a read-only
  *                               connection of the worker's own on the page's
- *                               "groups" store; on the page (the inline
- *                               placement) the page's own reader of it
- *                               (torirs_hostio.js readStored).
- *
- * A read answers through TaskWorker_ProgramStoreLanded: before Begin returns
- * on a disk, after an await in the browser.
+ *                               "groups" store; on a test's page its
+ *                               Module.torirsStoreRead.
  */
-
-#include "taskworker/taskworker.h"
 
 #include <stdint.h>
 
 struct ToriPlatform_WorkerIO;
-
-/* Read (table, archive, flags) for request `id`. `*backing` is the program's,
- * made on first use from `config`. */
-void
-ToriPlatform_WorkerIO_Read(
-    struct TaskWorker_Program* program,
-    struct ToriPlatform_WorkerIO** backing,
-    struct TaskWorker_StoreConfig const* config,
-    uint32_t id,
-    int table,
-    int archive,
-    int flags);
-
-/* How many batches it has made (NULL accepted: none made yet). In the
- * browser an IndexedDB transaction, however many reads it carried;
- * natively a read. */
-int
-ToriPlatform_WorkerIO_Batches(struct ToriPlatform_WorkerIO const* backing);
 
 /* Close it (NULL accepted). */
 void
@@ -66,7 +40,7 @@ ToriPlatform_WorkerIO_Free(struct ToriPlatform_WorkerIO* backing);
 
 /*
  * THE GAME THREAD'S SIDE: have the writes it issued into the persisted store
- * landed where a worker reads them? A client that loaded what a worker half
+ * landed where a worker reads them? A client that loaded what a worker
  * found missing (the game thread's own reads fetch and store it) takes a MARK
  * once those loads are done, may flush, and asks the worker again only when
  * every write up to the mark has LANDED -- instead of asking at once and
@@ -90,7 +64,7 @@ ToriPlatform_StoreFlushWrites(void);
 /*
  * THE LOAD EXECUTOR (platform_worker_io_exec.c; logs/taskq/worker_loading_path).
  *
- * What a worker program's task queue hands its reads to, as the game thread's
+ * What a task queue on the worker hands its reads to, as the game thread's
  * runner hands them to Platform_IO_Process: the same load tasks, the same
  * provider code and the same Assets table, over this instead of the game
  * thread's executor. The load tasks issue three kinds of read, and it serves
@@ -126,10 +100,10 @@ ToriPlatform_StoreFlushWrites(void);
  * it needs for an archive's metadata is read once and kept; a "not resident"
  * is never kept (the next read asks the store again).
  *
- * The bytes come through the harness's pooled reads: natively the program's
+ * The bytes come through the harness's pooled reads: natively its
  * own unbuffered handles (answered inside Process), in the browser the
  * IndexedDB pool (answered after an await; the item is pending until then).
- * One executor per worker program (a runner); none of it is shared.
+ * One executor for each user of it; none of it is shared.
  */
 struct ToriRS_IOBatch;
 struct RSCache;

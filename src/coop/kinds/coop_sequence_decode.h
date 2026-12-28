@@ -11,7 +11,7 @@
  */
 
 #include "coop/coop_sealed.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <rscache.h>
 
@@ -26,7 +26,7 @@ struct ToriDraw_Animation;
 
 struct CoopSequenceDecodeIn
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     int32_t seq_id;
     int32_t record_bytes;
     CoopOffset record;

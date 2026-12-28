@@ -90,7 +90,7 @@ static struct ToriTelemetryAlias const k_tori_telem_aliases[] = {
     { "TORIRS_FPS_REPORT",                TORI_TELEM_SRC_FPS,             TORI_TELEM_ALIAS_SET },
     { "TORIRS_SWAP_DEBUG",                TORI_TELEM_SRC_DRAW_SUMMARY,    TORI_TELEM_ALIAS_SET },
     { "TORIRS_DAMAGE_REPORT",             TORI_TELEM_SRC_DAMAGE,          TORI_TELEM_ALIAS_SET },
-    { "TORIRS_TASKWORKER_COUNTS",         TORI_TELEM_SRC_TASKWORKER,      TORI_TELEM_ALIAS_SET },
+    { "TORIRS_WORKER_COUNTS",             TORI_TELEM_SRC_WORKER,          TORI_TELEM_ALIAS_SET },
     { "TORIRS_OD_STATS",                  TORI_TELEM_SRC_ONDEMAND,        TORI_TELEM_ALIAS_SET },
     { "TORIRS_WORLDMAP_STATS",            TORI_TELEM_SRC_WORLDMAP,        TORI_TELEM_ALIAS_SET },
     { "TORIRS_HOTKEY_DEBUG",              TORI_TELEM_SRC_HOTKEY,          TORI_TELEM_ALIAS_NOT_ZERO },

@@ -24,7 +24,7 @@ CoopSampleDecode_In(
     assert(count > 0);
     assert(count <= COOP_SAMPLES_MAX);
     at = CoopLayout_Add(&layout, sizeof(head));
-    head.profile = TaskWorker_WireProfile_Of(profile);
+    head.profile = CoopProfile_Of(profile);
     head.setup_id = setup_id;
     head.count = count;
     memcpy(head.samples, samples, (size_t)count * sizeof(*samples));
@@ -56,7 +56,7 @@ ask(
         state->setup_at = in->count;
         CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, in->setup_id));
     }
-    state->profile = TaskWorker_WireProfile_Bind(&in->profile);
+    state->profile = CoopProfile_Bind(&in->profile);
     state->asked = 1;
 }
 

@@ -7,25 +7,20 @@
  * never a write, never a database upgrade: a group the database does not
  * hold answers "not stored", and the client fetches it on the game thread.
  *
- * Which thread runs it: whichever runs the worker program. It is an
- * emscripten JS library linked into BOTH modules:
+ * It is an emscripten JS library linked into BOTH modules:
  *
  *   the worker module (torirs_worker_module.js, a Web Worker's thread):
  *     torirs_worker.js names the database and the cache generation in the
  *     module's options (Module.torirsWorkerIO = {idb, cacheKey}); this file
  *     opens a read-only connection of the worker's own on them.
- *   the page's module (torirs.js, the game thread; the serialized test placement):
- *     no Module.torirsWorkerIO; the read is the page's own reader of the
- *     same store (torirs_hostio.js readStored: the database and the page's
- *     uncommitted write queue, never a producer), or a test page's
- *     Module.torirsStoreRead.
+ *   the page's module (torirs.js; a test's page):
+ *     no Module.torirsWorkerIO; the read is Module.torirsStoreRead.
  *
  * Its game-thread counterpart is platform_web_io.js (with torirs_hostio.js
  * and torirs_idb.js), which reads the same store AND goes to the network.
  *
  * Reads are POOLED (below): every read asked before the thread's current
  * task ends is read in one go, and each answers after an await, through
- * _TaskWorker_ProgramStoreLanded (a program's half) or
  * _ToriPlatformWeb_WorkerIOExec_Land (the load executor,
  * platform_worker_io_exec.c); then Module.torirsWorkerIOLanded runs once for
  * the pool: the worker's turn loop (torirs_worker.js) or the page's pump
@@ -73,10 +68,8 @@ mergeInto(LibraryManager.library, {
     /*
      * THE POOL. Every read asked is queued here, and the queue is read in
      * one go when the event loop next turns: the window is everything asked
-     * before this thread's current task ends (a worker program's turn, or an
-     * App pump on the page), so a half that asks a round of 256 models, or
-     * several halves asking one each, cost one IndexedDB transaction, not
-     * one apiece. The keys are strings ("<generation>|<table>|<archive>|
+     * before this thread's current task ends (the worker loop's turn), so a
+     * round of 256 models costs one IndexedDB transaction, not one apiece. The keys are strings ("<generation>|<table>|<archive>|
      * <flags>") whose archives sort as text, so a round is not a key range:
      * it is many get()s on the one transaction, answered together when the
      * transaction completes.
@@ -84,16 +77,10 @@ mergeInto(LibraryManager.library, {
     pending: [],
     flushQueued: false,
     channel: null,
-    /* Transactions (the worker) or reader calls (the page) made: batches. */
-    batches: 0,
-    reads: 0,
 
-    /* A read for a program's half (`program`, `id`) or, with `exec` set, for
-     * the load executor (platform_worker_io_exec.c: `exec`, `token`). Both
-     * share the pool. */
-    queue: function (program, id, table, archive, flags, exec) {
-      this.pending.push({ program: program, id: id, table: table, archive: archive, flags: flags, exec: exec | 0 });
-      this.reads++;
+    /* A read for the load executor `exec` (platform_worker_io_exec.c). */
+    queue: function (exec, token, table, archive) {
+      this.pending.push({ exec: exec, token: token, table: table, archive: archive });
       if (this.flushQueued) { return; }
       this.flushQueued = true;
       /* A task, not a microtask: every microtask of this task (an awaited
@@ -114,24 +101,19 @@ mergeInto(LibraryManager.library, {
       const io = Module.torirsWorkerIO;
       const done = (rows) => {
         for (let i = 0; i < reads.length; i++) {
-          if (reads[i].exec) { this.landExec(reads[i].exec, reads[i].id, rows ? rows[i] : null); }
-          else { this.land(reads[i].program, reads[i].id, rows ? rows[i] : null); }
+          this.land(reads[i].exec, reads[i].token, rows ? rows[i] : null);
         }
         if (typeof Module.torirsWorkerIOLanded === 'function') { Module.torirsWorkerIOLanded(); }
       };
       if (io) {
-        this.batches++;
         this.workerGetMany(io, reads).then(done, () => done(null));
         return;
       }
-      /* The page: its reader, called for every read in this one task, so the
-       * page's own store pools them as it pools its own reads
-       * (torirs_idb.js groupGet). */
-      const read = this.pageReader();
+      /* A test's page: its reader. */
+      const read = Module.torirsStoreRead;
       if (!read) { Promise.resolve().then(() => done(null)); return; }
-      this.batches++;
       Promise.all(reads.map((r) => Promise.resolve()
-        .then(() => read(r.table, r.archive, r.flags))
+        .then(() => read(r.table, r.archive, 0))
         .then((bytes) => bytes || null, () => null))).then(done, () => done(null));
     },
 
@@ -147,7 +129,7 @@ mergeInto(LibraryManager.library, {
           tx = db.transaction(['groups'], 'readonly');
           const store = tx.objectStore('groups');
           reads.forEach((r, i) => {
-            const request = store.get(`${io.cacheKey}|${r.table}|${r.archive}|${r.flags | 0}`);
+            const request = store.get(`${io.cacheKey}|${r.table}|${r.archive}|0`);
             request.onsuccess = () => {
               const row = request.result;
               rows[i] = row && row.d ? new Uint8Array(row.d) : null;
@@ -163,27 +145,9 @@ mergeInto(LibraryManager.library, {
       });
     },
 
-    /* The page (the serialized test placement): its own reader. */
-    pageReader: function () {
-      if (Module.torirsStoreRead) { return Module.torirsStoreRead; }
-      const host = Module.torirsHostIO;
-      if (host && typeof host.readStored === 'function') { return (t, a, f) => host.readStored(t, a, f); }
-      return null;
-    },
-
-    land: function (program, id, bytes) {
-      let ptr = 0;
-      if (bytes && bytes.length) {
-        ptr = _TaskWorker_Threaded_BlockNew(bytes.length);
-        /* HEAPU8 read after the allocation: a heap that grew replaced it. */
-        HEAPU8.set(bytes, ptr);
-      }
-      _TaskWorker_ProgramStoreLanded(program, id >>> 0, ptr);
-    },
-
     /* The load executor's read: the raw container in the executor's
      * allocator, or none (not stored: the executor answers NOT_RESIDENT). */
-    landExec: function (exec, token, bytes) {
+    land: function (exec, token, bytes) {
       let ptr = 0;
       let size = 0;
       if (bytes && bytes.length) {
@@ -195,18 +159,8 @@ mergeInto(LibraryManager.library, {
     },
   },
 
-  ToriPlatformWeb_WorkerIO_Read__deps: ['$TORIRS_WORKER_IO'],
-  ToriPlatformWeb_WorkerIO_Read: function (program, id, table, archive, flags) {
-    TORIRS_WORKER_IO.queue(program, id, table, archive, flags);
-  },
-
   ToriPlatformWeb_WorkerIOExec_Read__deps: ['$TORIRS_WORKER_IO'],
   ToriPlatformWeb_WorkerIOExec_Read: function (exec, token, table, archive) {
-    TORIRS_WORKER_IO.queue(0, token >>> 0, table, archive, 0, exec);
-  },
-
-  ToriPlatformWeb_WorkerIO_Batches__deps: ['$TORIRS_WORKER_IO'],
-  ToriPlatformWeb_WorkerIO_Batches: function () {
-    return TORIRS_WORKER_IO.batches;
+    TORIRS_WORKER_IO.queue(exec, token >>> 0, table, archive);
   },
 });

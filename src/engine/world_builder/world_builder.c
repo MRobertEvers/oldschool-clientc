@@ -91,13 +91,10 @@ WorldBuilder_TimingOn(void)
 /*
  * The one stepped build on THIS thread (WorldBuilder_BuildBegin* until it
  * completes or aborts), NULL when none is: a second may not begin here. Per
- * thread, like the world arenas: the worker's half builds a World, scene and
+ * thread, like the world arenas: a worker builds a World, scene and
  * builder of its own beside the game thread's, and they share nothing a build
  * writes, so the rule is "one at a time per thread", and a process-wide
- * pointer written from two threads was itself a race. What keeps the worker
- * to one is the conversation order: a superseded REBUILD's conversation is
- * closed before the next is opened (taskworker_threaded_let_go), and the
- * worker frees its half -- aborting the build -- before it reads the OPEN.
+ * pointer written from two threads was itself a race.
  */
 static _Thread_local struct WorldBuilder const* g_wb_build_inflight;
 

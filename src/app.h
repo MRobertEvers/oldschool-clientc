@@ -677,7 +677,7 @@ struct App
      *  frame, packet and background queues share it, because a task on one
      *  waits on counts the others drop (ToriRS_TaskQueue_SetTriggers, App_Init),
      *  and the assets table's awaiters park in it (Assets_New). Never a
-     *  global: a worker program owns its own. */
+     *  global: a worker's library has its own. */
     struct ToriRS_TriggerState trigger_state;
     /**
      * The frame queue (the parallel queue): parallel, pumped to a standstill
@@ -740,13 +740,8 @@ struct App
         /* The frame's packets swapped a rebuilt world in. */
         int commit_frame;
     } slice;
-    /** Where a task opens a worker conversation (taskworker/taskworker.h):
-     *  named on the three runners' batches, pumped every App_PumpAsync. A
-     *  conversation goes to a worker thread only from a task on the
-     *  background (deferred) queue, and never in a frame-locked run. */
-    struct TaskWorker_Service* workers;
-    /* The platform's worker thread (platform/platform_worker_thread.h): the
-     * service above is its TASKS channel, the IO executor its IO channel. */
+    /* The platform's worker thread (platform/platform_worker_thread.h): the IO
+     * executor's channel and the sealed tasks'. */
     struct ToriPlatform_WorkerThread* worker_thread;
     /** Where the loaders start sealed tasks (coop/bridge/coop_bridge.h),
      *  pumped every App_PumpAsync: the COOP channel of that thread, or time on
@@ -2355,9 +2350,9 @@ App_FrameLocked(struct App const* app);
 
 /** May work go to the platform's worker thread now: not frame-locked, and the
  *  Client Settings "Worker thread" toggle on (RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF
- *  is 0). Read every pump; when it turns 0 a conversation already on the thread
- *  starts again inline (TaskWorker_ServicePump) and the IO executor decompresses
- *  on the game thread. */
+ *  is 0). Read every pump; when it turns 0 a sealed task already on the thread
+ *  starts again on this one (CoopBridge_Pump) and the IO executor decompresses
+ *  here. */
 int
 App_WorkerThreadAllowed(struct App const* app);
 

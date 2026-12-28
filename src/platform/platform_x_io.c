@@ -636,9 +636,9 @@ PlatformX_IO_Free(struct PlatformX_IO* px)
     for( int i = 0; i < px->worker_rows_count; i++ )
         RSCache_Dat2DiskArchiveFree(px->worker_rows[i].raw);
     ToriMem_Free(ToriMem_Net(), px->worker_rows);
-    if( px->worker_decode && TORI_TELEM_ON(TASKWORKER) &&
+    if( px->worker_decode && TORI_TELEM_ON(WORKER) &&
         (ToriPlatform_WorkerDecode_Stats(px->worker_decode).sent > 0 ||
-         ToriTelemetry_Level(TORI_TELEM_SRC_TASKWORKER) > 0) )
+         ToriTelemetry_Level(TORI_TELEM_SRC_WORKER) > 0) )
         ToriPlatform_WorkerDecode_Report(px->worker_decode, "exit");
     ToriPlatform_WorkerDecode_Free(px->worker_decode);
 #endif

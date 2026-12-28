@@ -17,10 +17,6 @@
  * (platform_worker.h, platform_worker_host.c). Each has a channel number on
  * the wire and one sender on the game thread:
  *
- *   TORIPLATFORM_WORKER_CHANNEL_TASKS   the task subsystem (Task / TaskWorker
- *        conversations, taskworker/taskworker.h). Sent ONLY by the TaskWorker
- *        service (taskworker_threaded.c), for its clients' awaited
- *        TaskWorker_X_Client* messages.
  *   TORIPLATFORM_WORKER_CHANNEL_IO      the IO subsystem: the platform IO
  *        harness's own commands -- decompress a stored archive -- with no
  *        task, pair or client in it (platform/platform_worker_decode.h). Sent
@@ -29,30 +25,28 @@
  *   TORIPLATFORM_WORKER_CHANNEL_COOP    the coop subsystem: sealed tasks. Sent
  *        ONLY by the coop runtime's carrier (coop/coop_carrier_platform.h).
  *
- * What a sender posts is a wire block (struct TaskWorker_Wire; the header's
+ * What a sender posts is a wire block (coop/coop_wire.h; the header's
  * `channel` names the subsystem), MOVED into the platform's mailbox; nothing
  * is shared and nothing waits. What comes back is sorted by channel. The
  * worker's memory cap (PLATFORM_WORKER_HEAP_MAX, 128 MB) covers the whole
- * thread, every subsystem together. A TaskWorker service made without the
- * App's (a test) makes one of its own. Game thread only.
+ * thread, every subsystem together. Game thread only.
  */
 
 #include "platform/platform_worker.h"
 
 #include <stdint.h>
 
-struct TaskWorker_Wire;
+struct CoopWire;
 
 enum ToriPlatform_WorkerChannel
 {
-    TORIPLATFORM_WORKER_CHANNEL_TASKS = 0,
-    TORIPLATFORM_WORKER_CHANNEL_IO = 1,
+    TORIPLATFORM_WORKER_CHANNEL_IO = 0,
     /* The client monitor's: the worker LOOP's own commands (MONITOR_ON,
      * MONITOR_OFF, STATS; platform_worker_host.h), no subsystem's. Sent only
      * while the Client Settings Status page is open (perf/client_monitor.c). */
-    TORIPLATFORM_WORKER_CHANNEL_MONITOR = 2,
+    TORIPLATFORM_WORKER_CHANNEL_MONITOR = 1,
     /* The coop runtime's: sealed tasks (coop/coop_carrier_platform.h). */
-    TORIPLATFORM_WORKER_CHANNEL_COOP = 3,
+    TORIPLATFORM_WORKER_CHANNEL_COOP = 2,
     TORIPLATFORM_WORKER_CHANNEL_COUNT
 };
 
@@ -104,10 +98,10 @@ void
 ToriPlatform_WorkerThread_Post(
     struct ToriPlatform_WorkerThread* thread,
     int channel,
-    struct TaskWorker_Wire* wire);
+    struct CoopWire* wire);
 
 /* One block the subsystem on `channel` sent back, or NULL. The caller owns it. */
-struct TaskWorker_Wire*
+struct CoopWire*
 ToriPlatform_WorkerThread_Take(
     struct ToriPlatform_WorkerThread* thread,
     int channel);
@@ -142,7 +136,7 @@ void
 ToriPlatform_WorkerThread_Kill(struct ToriPlatform_WorkerThread* thread);
 
 /* The run may use the thread this frame (not frame-locked): set by the App
- * once a frame (where it pumps the TaskWorker service), read by every
+ * once a frame (where it takes what the thread sent), read by every
  * subsystem's sender. 1 until set. */
 void
 ToriPlatform_WorkerThread_SetAllowed(

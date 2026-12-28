@@ -8,20 +8,14 @@
  * its entry points for a block arriving and for a turn), and the platform's
  * worker loop (platform_worker_host.c) is what dispatches to them:
  *
- *   the task subsystem   Task / TaskWorker conversations: the worker program
- *                        hosting worker halves and their runner
- *                        (taskworker/taskworker_threaded_program.c,
- *                        TaskWorker_Subsystem). One of the things the worker
- *                        can run -- it does not start, stop or own the
- *                        thread, and an idle task subsystem leaves it up.
  *   the coop subsystem   the coop runtime's sealed tasks: one CoopLoop over
  *                        the client's kinds (coop/coop_carrier_platform.c,
  *                        CoopWorker_Subsystem).
  *   the IO subsystem     the platform IO harness's own commands, the first
  *                        being "decompress this stored archive"
  *                        (platform/platform_worker_decode.c,
- *                        ToriPlatform_WorkerDecode_Subsystem). Not a feature
- *                        of the task machinery and does not go through it.
+ *                        ToriPlatform_WorkerDecode_Subsystem). It does not go
+ *                        through the coop runtime.
  *
  * The game thread's hold on the thread is platform/platform_worker_thread.h
  * (one per App): it starts the thread when a subsystem's sender first needs
@@ -55,7 +49,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-struct TaskWorker_Wire;
+struct CoopWire;
 
 /*
  * A SUBSYSTEM the platform's worker thread runs, registered with the
@@ -83,11 +77,11 @@ struct ToriPlatform_WorkerSubsystem
     void (*stop)(void* state);
     void (*message)(
         void* state,
-        struct TaskWorker_Wire* wire);
+        struct CoopWire* wire);
     int (*turn)(
         void* state,
         uint64_t slice_us);
-    struct TaskWorker_Wire* (*take_reply)(void* state);
+    struct CoopWire* (*take_reply)(void* state);
 };
 
 /* The most a worker may hold, on every platform (the owner's limit): the
@@ -102,7 +96,7 @@ struct Platform_WorkerBudget
     int workers;
     /* What one worker's heap can hold, at most PLATFORM_WORKER_HEAP_MAX (the
      * browser: its module's memory; native: the cap its thread is held to).
-     * Admission keeps the open conversations' peaks within it. */
+     * Admission keeps the peaks of what it holds within it. */
     size_t heap_bytes;
 };
 
@@ -123,12 +117,12 @@ Platform_Worker_Start(size_t heap_bytes);
 void
 Platform_Worker_Post(
     struct Platform_Worker* worker,
-    struct TaskWorker_Wire* wire,
+    struct CoopWire* wire,
     int size);
 
 /* One wire block that has arrived, or NULL. The caller owns it (a
- * TaskWorker_Threaded_WireNew block in this side's heap). Never waits. */
-struct TaskWorker_Wire*
+ * block of this side's heap, CoopWire_Free). Never waits. */
+struct CoopWire*
 Platform_Worker_Take(struct Platform_Worker* worker);
 
 #define PLATFORM_WORKER_STARTING 0

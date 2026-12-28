@@ -78,6 +78,14 @@ CacheLibrary_Step(
     struct CacheLibrary* library,
     uint64_t deadline_us);
 
+/* A worker's: what it has read of the store since it was opened, and not found
+ * there. */
+void
+CacheLibrary_StoreCounts(
+    struct CacheLibrary const* library,
+    int* reads,
+    int* not_resident);
+
 /* Is `task` one of `library`'s? The client's: a worker's run nowhere else. */
 int
 CacheLibrary_Owns(

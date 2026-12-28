@@ -1,5 +1,5 @@
 /*
- * THE WORKER PROGRAM'S LOAD EXECUTOR (platform/platform_worker_io.h): the
+ * THE WORKER'S LOAD EXECUTOR (platform/platform_worker_io.h): the
  * reads the load tasks issue -- dat2 archives and reference tables -- served
  * from the PERSISTED store through the platform's harness file
  * (platform_x_worker_io.c, platform_web_worker_io.c/.js), answering

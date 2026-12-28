@@ -8,7 +8,7 @@
 
 #include "coop/coop_sealed.h"
 #include "engine/torirs_types.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <rscache.h>
 
@@ -16,7 +16,7 @@
 
 struct CoopSpriteDecodeIn
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     int32_t sprite_id;
     int32_t reserved;
 };

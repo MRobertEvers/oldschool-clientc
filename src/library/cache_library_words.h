@@ -9,7 +9,7 @@
  */
 
 #include "coop/coop_parcel.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <stdint.h>
 
@@ -22,7 +22,7 @@
  * has it open. */
 struct CacheLibraryCache
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     /* The persisted store: a label in the browser. */
     char dir[1024];
 };

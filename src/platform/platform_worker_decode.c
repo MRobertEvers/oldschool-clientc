@@ -6,7 +6,7 @@
  *
  * The server reads through the worker IO harness's load executor
  * (platform_worker_io.h): the same read, reference-table check and
- * decompression a worker program's load tasks get, NOT_RESIDENT where the
+ * decompression the worker's library's loads get, NOT_RESIDENT where the
  * store does not hold the group. Only the decoded bytes come back; the game
  * thread takes the archive's metadata from its own reference table.
  */
@@ -16,7 +16,8 @@
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker_io.h"
 #include "platform/platform_worker_thread.h"
-#include "taskworker/taskworker.h"
+#include "coop/coop_clock.h"
+#include "coop/coop_wire.h"
 
 #include <rscache.h>
 
@@ -29,7 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* What a block on the IO channel is (TaskWorker_Wire::what there). */
+/* What a block on the IO channel is (CoopWire::what there). */
 enum
 {
     WORKER_IO_CONFIG = 1,     /* game -> worker: struct WorkerIOConfig */
@@ -161,7 +162,7 @@ decode_post(
     void const* bytes,
     int size)
 {
-    struct TaskWorker_Wire* wire = TaskWorker_Threaded_BlockWire(TaskWorker_Threaded_BlockCopy(bytes, size));
+    struct CoopWire* wire = CoopWire_NewCopy(bytes, size);
 
     wire->what = what;
     ToriPlatform_WorkerThread_Post(decode->thread, TORIPLATFORM_WORKER_CHANNEL_IO, wire);
@@ -204,7 +205,7 @@ ToriPlatform_WorkerDecode_Send(
     decode->flight[decode->flight_count].token = ask.token;
     decode->flight[decode->flight_count].table = table;
     decode->flight[decode->flight_count].archive = archive;
-    decode->flight[decode->flight_count].sent_us = TaskWorker_NowUs();
+    decode->flight[decode->flight_count].sent_us = CoopClock_NowUs();
     decode->flight_count++;
     decode->stats.sent++;
     return ask.token;
@@ -219,7 +220,7 @@ flight_end(
     int size,
     uint64_t work_us)
 {
-    uint64_t const waited = TaskWorker_NowUs() - decode->flight[at].sent_us;
+    uint64_t const waited = CoopClock_NowUs() - decode->flight[at].sent_us;
     uint64_t const queued = waited > work_us ? waited - work_us : 0;
 
     if( queued > decode->stats.queue_us_max )
@@ -238,7 +239,7 @@ ToriPlatform_WorkerDecode_Take(
     struct ToriPlatform_WorkerDecode* decode,
     struct ToriPlatform_WorkerDecodeResult* out)
 {
-    struct TaskWorker_Wire* wire;
+    struct CoopWire* wire;
     struct WorkerIOAnswer const* answer;
     int at;
 
@@ -262,7 +263,7 @@ ToriPlatform_WorkerDecode_Take(
     /* The only thing the server sends. */
     assert(wire->what == WORKER_IO_ANSWER);
     assert(wire->size >= (int)sizeof(*answer));
-    answer = TaskWorker_Threaded_WireBlock(wire);
+    answer = CoopWire_Payload(wire);
     for( at = 0; at < decode->flight_count; at++ )
         if( decode->flight[at].token == answer->token )
             break;
@@ -285,7 +286,7 @@ ToriPlatform_WorkerDecode_Take(
     else
         decode->stats.failed++;
     flight_end(decode, at, out->status, out->size, (uint64_t)(answer->work_us > 0 ? answer->work_us : 0));
-    TaskWorker_Threaded_WireFree(wire);
+    CoopWire_Free(wire);
     return 1;
 }
 
@@ -349,7 +350,7 @@ struct ToriPlatform_WorkerDecodeServer
     struct ToriRS_IOItem* active[1];
     struct ToriRS_IOBatch batch;
     /* Answers not taken. */
-    struct TaskWorker_Wire** replies;
+    struct CoopWire** replies;
     int reply_head;
     int reply_count;
     int reply_cap;
@@ -374,7 +375,7 @@ ToriPlatform_WorkerDecodeServer_Free(struct ToriPlatform_WorkerDecodeServer* ser
     if( server->exec && ToriPlatform_WorkerIOExec_InFlight(server->exec) == 0 )
         ToriPlatform_WorkerIOExec_Free(server->exec);
     for( int i = 0; i < server->reply_count; i++ )
-        TaskWorker_Threaded_WireFree(server->replies[server->reply_head + i]);
+        CoopWire_Free(server->replies[server->reply_head + i]);
     ToriMem_Free(ToriMem_Assets(), server->replies);
     ToriMem_Free(ToriMem_Assets(), server->queue);
     ToriMem_Free(ToriMem_Assets(), server);
@@ -383,7 +384,7 @@ ToriPlatform_WorkerDecodeServer_Free(struct ToriPlatform_WorkerDecodeServer* ser
 static void
 server_reply(
     struct ToriPlatform_WorkerDecodeServer* server,
-    struct TaskWorker_Wire* wire)
+    struct CoopWire* wire)
 {
     if( server->reply_head + server->reply_count == server->reply_cap )
     {
@@ -412,20 +413,20 @@ server_answer(
     char const* bytes,
     int size)
 {
-    uint64_t const work_us = TaskWorker_NowUs() - server->current_t0;
+    uint64_t const work_us = CoopClock_NowUs() - server->current_t0;
     struct WorkerIOAnswer* answer;
-    struct TaskWorker_Wire* wire;
+    struct CoopWire* wire;
 
     if( status != TORIPLATFORM_WORKER_DECODE_OK )
         size = 0;
-    answer = TaskWorker_Threaded_BlockNew((int)sizeof(*answer) + size);
+    wire = CoopWire_New((int)sizeof(*answer) + size);
+    answer = CoopWire_Payload(wire);
     answer->token = token;
     answer->status = status;
     answer->size = size;
     answer->work_us = work_us > INT32_MAX ? INT32_MAX : (int32_t)work_us;
     if( size > 0 )
         memcpy(answer + 1, bytes, (size_t)size);
-    wire = TaskWorker_Threaded_BlockWire(answer);
     wire->what = WORKER_IO_ANSWER;
     wire->channel = TORIPLATFORM_WORKER_CHANNEL_IO;
     server_reply(server, wire);
@@ -434,14 +435,14 @@ server_answer(
 void
 ToriPlatform_WorkerDecodeServer_Message(
     struct ToriPlatform_WorkerDecodeServer* server,
-    struct TaskWorker_Wire* wire)
+    struct CoopWire* wire)
 {
     void const* payload;
 
     assert(server);
     assert(wire);
     assert(wire->channel == TORIPLATFORM_WORKER_CHANNEL_IO);
-    payload = TaskWorker_Threaded_WireBlock(wire);
+    payload = CoopWire_Payload(wire);
     if( wire->what == WORKER_IO_CONFIG )
     {
         assert(wire->size == (int)sizeof(struct WorkerIOConfig));
@@ -481,7 +482,7 @@ ToriPlatform_WorkerDecodeServer_Message(
         server->queue[server->queue_head + server->queue_count].archive = ask.archive;
         server->queue_count++;
     }
-    TaskWorker_Threaded_WireFree(wire);
+    CoopWire_Free(wire);
 }
 
 /* The current command's read has landed: answer it, and keep nothing. */
@@ -518,7 +519,7 @@ ToriPlatform_WorkerDecodeServer_Turn(
     struct ToriPlatform_WorkerDecodeServer* server,
     uint64_t slice_us)
 {
-    uint64_t const t0 = TaskWorker_NowUs();
+    uint64_t const t0 = CoopClock_NowUs();
 
     assert(server);
     for( ;; )
@@ -533,7 +534,7 @@ ToriPlatform_WorkerDecodeServer_Turn(
         }
         if( server->queue_count == 0 )
             return 0;
-        if( TaskWorker_NowUs() - t0 >= slice_us )
+        if( CoopClock_NowUs() - t0 >= slice_us )
             return 1;
         /* CONFIG always comes first on a thread's channel. */
         assert(server->configured);
@@ -553,16 +554,16 @@ ToriPlatform_WorkerDecodeServer_Turn(
         server->batch.active_count = 1;
         server->batch.active_capacity = 1;
         server->busy = 1;
-        server->current_t0 = TaskWorker_NowUs();
+        server->current_t0 = CoopClock_NowUs();
         ToriPlatform_WorkerIOExec_Process(server->exec, &server->batch);
         server->batch.active_count = 0;
     }
 }
 
-struct TaskWorker_Wire*
+struct CoopWire*
 ToriPlatform_WorkerDecodeServer_TakeReply(struct ToriPlatform_WorkerDecodeServer* server)
 {
-    struct TaskWorker_Wire* wire;
+    struct CoopWire* wire;
 
     assert(server);
     if( server->reply_count == 0 )
@@ -591,7 +592,7 @@ decode_subsystem_stop(void* state)
 static void
 decode_subsystem_message(
     void* state,
-    struct TaskWorker_Wire* wire)
+    struct CoopWire* wire)
 {
     ToriPlatform_WorkerDecodeServer_Message(state, wire);
 }
@@ -604,7 +605,7 @@ decode_subsystem_turn(
     return ToriPlatform_WorkerDecodeServer_Turn(state, slice_us);
 }
 
-static struct TaskWorker_Wire*
+static struct CoopWire*
 decode_subsystem_take_reply(void* state)
 {
     return ToriPlatform_WorkerDecodeServer_TakeReply(state);

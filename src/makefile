@@ -928,7 +928,7 @@ COOP_KINDS_ENGINE_SRCS = engine/torirs_types.c engine/torirs_component_hook.c en
 COOP_WORLD_SRCS = coop/kinds/coop_world.c engine/world_builder/world_maker.c library/cache_library.c \
 	library/cache_library_client.c library/cache_library_worker.c
 COOP_WORLD_ABSENT_SRCS = coop/kinds/coop_world_absent.c library/cache_library_absent.c
-COOP_SRCS = $(COOP_RUNTIME_SRCS) coop/coop_carrier_platform.c coop/kinds/coop_kinds.c coop/kinds/coop_archive_bytes.c \
+COOP_SRCS = $(COOP_RUNTIME_SRCS) coop/coop_wire.c coop/coop_clock.c coop/coop_carrier_platform.c coop/kinds/coop_kinds.c coop/kinds/coop_archive_bytes.c \
 	coop/kinds/coop_sound_render.c coop/kinds/coop_sample_decode.c coop/kinds/coop_worldmap_decode.c \
 	coop/kinds/coop_model_decode.c coop/kinds/coop_sprite_decode.c coop/kinds/coop_sequence_decode.c \
 	coop/kinds/coop_skeletal_decode.c \
@@ -1186,7 +1186,6 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/torirs_objtype_from_rscache.c engine/torirs_npctype_from_rscache.c \
 	engine/torirs_spotanimtype_from_rscache.c \
 	engine/torirs_sound_from_rscache.c \
-	taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
 	$(COOP_SRCS) coop/bridge/coop_bridge.c coop/bridge/coop_fetch.c $(PLATFORM_WORKER_SRCS) \
 	platform/platform_store_writes.c \
 	$(COOP_WORLD_SRCS) world/world_wire.c painters/painters_wire.c \
@@ -1891,16 +1890,15 @@ else
 all: $(OBJ_DIR) $(TARGET) torirsmaped torirsmapedctl
 endif
 
-# The web lane's worker module (taskworker/taskworker.h, platform/
+# The web lane's worker module (platform/platform_web_worker_main.c,
 # platform_worker_web.js): what a Web Worker the page starts runs, beside the
-# client's module. It links the worker program, the pairs and the cache format
-# and nothing of the App, with a heap of its own: INITIAL 8 MB, growing 4 MB at
+# client's module. It links the worker's loop, the sealed tasks' kinds and what
+# they read, and nothing of the App, with a heap of its own: INITIAL 8 MB, growing 4 MB at
 # a time (not by a fifth: the memory size is what the worker's budget holds it
 # to, and the geometric step left Civitas's 107 MB heap in 125 MB) to at most
 # 128 MB (PLATFORM_WORKER_HEAP_MAX, the owner's limit: past it an allocation
 # dies and the page loses the worker); Platform_Worker_Budget reports the room a device gives it (a
-# quarter of navigator.deviceMemory). A heap that grew is given back when the
-# worker is stopped (idle, TASKWORKER_IDLE_MS). The page loads it through
+# quarter of navigator.deviceMemory). The page loads it through
 # web/torirs_worker.js.
 ifeq ($(PLATFORM),web)
 # The pair of modules is versioned together: one stamp, from everything the
@@ -1909,8 +1907,7 @@ ifeq ($(PLATFORM),web)
 # worker for its module with the same query, and a worker whose module says
 # another stamp (a page loaded before a deploy starting a worker after it) is
 # refused: no worker, everything inline (platform_worker_web.js).
-WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SRC_DIR)/taskworker/*.h \
-	$(SRC_DIR)/coop/*.c $(SRC_DIR)/coop/*.h $(SRC_DIR)/coop/kinds/*.c $(SRC_DIR)/coop/kinds/*.h \
+WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/coop/*.c $(SRC_DIR)/coop/*.h $(SRC_DIR)/coop/kinds/*.c $(SRC_DIR)/coop/kinds/*.h \
 	$(SRC_DIR)/coop/bridge/*.c $(SRC_DIR)/coop/bridge/*.h $(SRC_DIR)/library/*.c $(SRC_DIR)/library/*.h \
 	$(SRC_DIR)/zonelight/*.c $(SRC_DIR)/zonelight/*.h $(SRC_DIR)/modelfacts/*.c $(SRC_DIR)/modelfacts/*.h \
 	$(SRC_DIR)/engine/world_builder/*.c $(SRC_DIR)/engine/world_builder/*.h $(SRC_DIR)/world/*.c \
@@ -1922,7 +1919,7 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SR
 	$(SRC_DIR)/platform/platform_worker_io_exec.c $(SRC_DIR)/platform/platform_map_keys.* \
 	$(SRC_DIR)/platform/platform_worker_thread.* $(SRC_DIR)/platform/platform_worker_host.* \
 	$(SRC_DIR)/platform/platform_worker_decode.* \
-	$(SRC_DIR)/platform/platform_worker_none.c \
+	$(SRC_DIR)/platform/platform_worker_none.c $(SRC_DIR)/platform/platform_web_worker_main.c \
 	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
 	$(SRC_DIR)/engine/png_decode.c $(SRC_DIR)/engine/png_decode.h \
 	$(SRC_DIR)/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
@@ -1932,19 +1929,18 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SR
 	$(RSCACHE_DIR)/src/porcelain/*.c $(RSCACHE_DIR)/src/porcelain/*.h \
 	$(RSCACHE_DIR)/src/revisions/*.c $(RSCACHE_DIR)/src/revisions/*.h \
 	$(RSCACHE_DIR)/src/revisions/tables/*.c $(RSCACHE_DIR)/src/revisions/slots/*.h)) | cksum | cut -d' ' -f1)
-WEB_WORKER_STAMP_JS = $(OBJ_DIR)/taskworker_stamp_$(WEB_WORKER_STAMP).js
+WEB_WORKER_STAMP_JS = $(OBJ_DIR)/worker_stamp_$(WEB_WORKER_STAMP).js
 $(WEB_WORKER_STAMP_JS): | $(OBJ_DIR)
 	@echo "Module['torirsWorkerStamp'] = '$(WEB_WORKER_STAMP)';" > $@
 $(TARGET): $(WEB_WORKER_STAMP_JS)
 LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
-WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
-	$(COOP_SRCS) engine/png_decode.c \
+WEB_WORKER_SRCS = $(TORIMEM_SRCS) $(COOP_SRCS) engine/png_decode.c \
 	$(filter-out library/cache_library_client.c,$(COOP_WORLD_SRCS)) \
 	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
 	platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_worker_decode.c \
-	platform/platform_thread_stats.c platform/platform_worker_none.c taskworker/taskworker_worker_main.c
+	platform/platform_thread_stats.c platform/platform_worker_none.c platform/platform_web_worker_main.c
 # platform_worker_none.c: a worker has no worker to give, and with a budget of
 # 0 it could never start one.
 # The world rebuild's sealed tasks build a scene: the world builder, the World,
@@ -1989,7 +1985,7 @@ WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIR
 	-sMEMORY_GROWTH_LINEAR_STEP=4194304 \
 	-sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 \
 	-sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
-	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_tw_cap_peak","_tw_cap_live","_tw_store_replaced","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireNewUninit","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+	-sEXPORTED_FUNCTIONS='["_worker_start","_worker_message","_worker_turn","_worker_take_reply","_worker_wire_total","_worker_cap_peak","_worker_cap_live","_CoopWire_NewUninit","_CoopWire_Free","_malloc","_free"]' \
 	--js-library $(WEB_WORKER_JS_LIBRARY) --pre-js $(WEB_WORKER_STAMP_JS)
 ifeq ($(OPT),1)
 WEB_WORKER_LDFLAGS += -O3 -g0 --emit-symbol-map
@@ -2001,7 +1997,7 @@ endif
 # runtime's page end and platform_worker_web.js, beside the worker module above.
 # Not part of `all`.
 WEB_COOP_TEST_TARGET = $(dir $(TARGET))coop_web_test.js
-WEB_COOP_TEST_SRCS = $(filter-out taskworker/taskworker_worker_main.c platform/platform_worker_none.c,$(WEB_WORKER_SRCS)) \
+WEB_COOP_TEST_SRCS = $(filter-out platform/platform_web_worker_main.c platform/platform_worker_none.c,$(WEB_WORKER_SRCS)) \
 	coop/test/coop_web_test.c coop/test/coop_kinds_run.c
 .PHONY: web-coop-test
 web-coop-test: $(WEB_WORKER_TARGET) $(WEB_COOP_TEST_TARGET)
@@ -2014,7 +2010,7 @@ $(WEB_COOP_TEST_TARGET): $(WEB_COOP_TEST_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_A
 		$(WEB_COOP_TEST_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc \
 		-sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
 		-sEXPORTED_RUNTIME_METHODS='["HEAPU8","UTF8ToString"]' \
-		-sEXPORTED_FUNCTIONS='["_main","_cwt_load","_cwt_begin","_cwt_step","_cwt_kill","_cwt_end","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireNewUninit","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+		-sEXPORTED_FUNCTIONS='["_main","_cwt_load","_cwt_begin","_cwt_step","_cwt_kill","_cwt_end","_CoopWire_NewUninit","_CoopWire_Free","_malloc","_free"]' \
 		--js-library $(SRC_DIR)/platform/platform_worker_web.js \
 		--js-library $(SRC_DIR)/platform/platform_web_worker_io.js --pre-js $(WEB_WORKER_STAMP_JS)
 
@@ -6928,38 +6924,18 @@ test-queue-contract: $(OBJ_DIR)
 		game/test/queue_contract_test.c game/rs_pending.c engine/asset_requests.c -lm
 	./$(OBJ_DIR)/queue_contract_test_prof
 
-# The worker contract (taskworker/taskworker.h) with the placements that run
-# natively, inline and a native thread: the same bytes everywhere, the
-# placement rule, one message out, a client that becomes attached, cancel and
-# worker loss with a reply in flight, a store that misses, idle termination,
-# time-sharing. Links the contract, the sound pair and rscache only. Asserts
-# live. Needs ../cache.osrs242.
+# What a test of the coop runtime over the platform's worker thread links.
 COMMA := ,
-TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
-	$(COOP_SRCS) $(COOP_KINDS_ENGINE_SRCS) engine/png_decode.c \
-	$(COOP_WORLD_ABSENT_SRCS) \
-	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c
-TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+COOP_TEST_SRCS = $(TORIMEM_SRCS) $(COOP_SRCS) $(COOP_KINDS_ENGINE_SRCS) engine/png_decode.c \
+	$(COOP_WORLD_ABSENT_SRCS) $(PLATFORM_WORKER_SRCS)
+COOP_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
-TASKWORKER_TEST_KINDS_FLAG = '-DTASKWORKER_TEST_KINDS=TASKWORKER_KIND(TEST_ECHO, TestEcho) TASKWORKER_KIND(TEST_TALLY, TestTally)'
 ifneq ($(filter win32 win64,$(PLATFORM)),)
-TASKWORKER_TEST_LIBS = -lm -static -static-libgcc $(filter -Wl$(COMMA)--subsystem% -mcrtdll%,$(PLATFORM_LDFLAGS)) -lkernel32
+COOP_TEST_LIBS = -lm -static -static-libgcc $(filter -Wl$(COMMA)--subsystem% -mcrtdll%,$(PLATFORM_LDFLAGS)) -lkernel32
 else
-TASKWORKER_TEST_LIBS = -lm -lpthread
+COOP_TEST_LIBS = -lm -lpthread
 endif
-TASKWORKER_TEST_BIN = $(OBJ_DIR)/taskworker_test$(PLATFORM_EXE_SUFFIX)
-.PHONY: test-taskworker test-taskworker-tsan taskworker-test-exe
-$(TASKWORKER_TEST_BIN): $(TASKWORKER_TEST_SRCS) $(TASKWORKER_TEST_OBJS) | $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(TASKWORKER_TEST_KINDS_FLAG) \
-		-o $@ $(TASKWORKER_TEST_SRCS) $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TEST_LIBS)
-test-taskworker: $(TASKWORKER_TEST_BIN)
-	./$(TASKWORKER_TEST_BIN) ..
-# The Windows lanes' contract test, built here and run on Windows:
-#   make -C src PLATFORM=win32 OPT=1 taskworker-test-exe   (or win64)
-#   taskworker_test.exe <directory holding cache.osrs242>
-taskworker-test-exe: $(TASKWORKER_TEST_BIN)
-	@echo "built $(TASKWORKER_TEST_BIN): on Windows run  taskworker_test.exe <dir holding cache.$(OSRS_REV)>"
-# The worker program's load executor (platform/platform_worker_io.h) under
+# The worker's load executor (platform/platform_worker_io.h) under
 # real load tasks on a provider instance of their own, against the game
 # thread's path for the same keys: full store, a store with records missing,
 # no maps reference table. Needs ../cache.osrs242. `-tsan`: two runners at once
@@ -7078,27 +7054,19 @@ test-zone-light-orders: $(ZLV_BIN) $(WRW_CANON_BIN)
 	ZONE_LIGHT_THREADS=2 $(ZLV_HASH)
 	ZONE_LIGHT_SEED=4 ZONE_LIGHT_THREADS=4 $(ZLV_HASH)
 
-# The same under ThreadSanitizer (the native thread placement): every source
-# and rscache compiled with -fsanitize=thread, no LTO. On macOS a sanitizer
-# binary needs the dyld shim (CLAUDE.md; a bare TSan binary segfaults before
-# main here, as an ASan one spins).
+# On macOS a sanitizer binary needs the dyld shim (CLAUDE.md; a bare TSan
+# binary segfaults before main here, as an ASan one spins).
 ifeq ($(PLATFORM),macos)
-TASKWORKER_TSAN_SHIM = $(OBJ_DIR)/asan_dyld_shim.dylib
-TASKWORKER_TSAN_ENV = DYLD_INSERT_LIBRARIES=$(abspath $(OBJ_DIR)/asan_dyld_shim.dylib)
+SANITIZER_SHIM = $(OBJ_DIR)/asan_dyld_shim.dylib
+SANITIZER_ENV = DYLD_INSERT_LIBRARIES=$(abspath $(OBJ_DIR)/asan_dyld_shim.dylib)
 endif
-test-taskworker-tsan: $(OBJ_DIR) $(TASKWORKER_TSAN_SHIM)
-	$(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG -O1 -g -fsanitize=thread \
-		$(TASKWORKER_TEST_KINDS_FLAG) -o $(OBJ_DIR)/taskworker_test_tsan $(TASKWORKER_TEST_SRCS) \
-		$(RSCACHE_UNITY_SRC) -I$(REPO_ROOT)/3rd/bzip -I$(REPO_ROOT)/3rd/miniz -I$(REPO_ROOT)/3rd/xteas -w \
-		$(filter-out $(OBJ_DIR)/rscache_unity.o,$(TASKWORKER_TEST_OBJS)) -lm -lpthread
-	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 ./$(OBJ_DIR)/taskworker_test_tsan ..
 
 # test-cs2-two-clients under ThreadSanitizer.
 .PHONY: test-cs2-two-clients-tsan
-test-cs2-two-clients-tsan: $(OBJ_DIR) $(TASKWORKER_TSAN_SHIM)
+test-cs2-two-clients-tsan: $(OBJ_DIR) $(SANITIZER_SHIM)
 	$(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG -O1 -g -fsanitize=thread \
 		-o $(OBJ_DIR)/cs2_two_clients_test_tsan cs2vm2/test/two_clients_test.c $(CS2_VM_ALONE_SRCS) -lm -lpthread
-	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 \
+	$(SANITIZER_ENV) TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 \
 		./$(OBJ_DIR)/cs2_two_clients_test_tsan
 
 # test-worker-io-exec as wasm under node (PLATFORM=web): the same C answers
@@ -7305,25 +7273,25 @@ COOP_SIM_CC = $(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG
 test-coop-sim: | $(OBJ_DIR)
 	$(COOP_SIM_CC) -o $(OBJ_DIR)/coop_sim_test $(COOP_SIM_SRCS) -lpthread
 	./$(OBJ_DIR)/coop_sim_test
-test-coop-sim-asan: $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
+test-coop-sim-asan: $(SANITIZER_SHIM) | $(OBJ_DIR)
 	$(COOP_SIM_CC) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
 		-o $(OBJ_DIR)/coop_sim_test_asan $(COOP_SIM_SRCS) -lpthread
-	$(TASKWORKER_TSAN_ENV) ./$(OBJ_DIR)/coop_sim_test_asan 100
-test-coop-sim-tsan: $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
+	$(SANITIZER_ENV) ./$(OBJ_DIR)/coop_sim_test_asan 100
+test-coop-sim-tsan: $(SANITIZER_SHIM) | $(OBJ_DIR)
 	$(COOP_SIM_CC) -O1 -g -fsanitize=thread -o $(OBJ_DIR)/coop_sim_test_tsan $(COOP_SIM_SRCS) -lpthread
-	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/coop_sim_test_tsan 40
+	$(SANITIZER_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/coop_sim_test_tsan 40
 
 # The client's kinds of sealed task over a real cache, here and on the
 # platform's worker, killed and out of memory included. COOP_ROOT: the
 # directory that holds cache.osrs242.
 COOP_ROOT ?= ..
-COOP_KINDS_TEST_SRCS = $(filter-out taskworker/test/taskworker_test.c,$(TASKWORKER_TEST_SRCS)) \
+COOP_KINDS_TEST_SRCS = $(COOP_TEST_SRCS) \
 	coop/test/coop_kinds_test.c coop/test/coop_kinds_run.c
 COOP_KINDS_SAN_SRCS = $(COOP_KINDS_TEST_SRCS) $(RSCACHE_UNITY_SRC) -I$(REPO_ROOT)/3rd/bzip -I$(REPO_ROOT)/3rd/miniz \
-	-I$(REPO_ROOT)/3rd/xteas -w $(filter-out $(OBJ_DIR)/rscache_unity.o,$(TASKWORKER_TEST_OBJS))
-test-coop-kinds: $(TASKWORKER_TEST_OBJS) | $(OBJ_DIR)
+	-I$(REPO_ROOT)/3rd/xteas -w $(filter-out $(OBJ_DIR)/rscache_unity.o,$(COOP_TEST_OBJS))
+test-coop-kinds: $(COOP_TEST_OBJS) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/coop_kinds_test \
-		$(COOP_KINDS_TEST_SRCS) $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TEST_LIBS)
+		$(COOP_KINDS_TEST_SRCS) $(COOP_TEST_OBJS) $(COOP_TEST_LIBS)
 	./$(OBJ_DIR)/coop_kinds_test $(COOP_ROOT) $(OBJ_DIR)/coop_kinds_set.bin
 # The bridge to the task queues: awaiting, a deadline, landings, the lock.
 test-coop-bridge: $(OBJS_NO_MAIN) | $(OBJ_DIR)
@@ -7337,27 +7305,27 @@ test-coop-bridge: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 TASK_JOIN_WORKER_SRCS = $(filter-out coop/test/%,$(COOP_KINDS_TEST_SRCS)) \
 	game/test/task_join_worker_test.c game/rs_pending.c engine/asset_requests.c coop/bridge/coop_bridge.c coop/bridge/coop_fetch.c
 .PHONY: test-task-join-worker test-task-join-worker-tsan
-test-task-join-worker: $(TASKWORKER_TEST_OBJS) | $(OBJ_DIR)
+test-task-join-worker: $(COOP_TEST_OBJS) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_join_worker_test \
-		$(TASK_JOIN_WORKER_SRCS) $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TEST_LIBS)
+		$(TASK_JOIN_WORKER_SRCS) $(COOP_TEST_OBJS) $(COOP_TEST_LIBS)
 	./$(OBJ_DIR)/task_join_worker_test $(COOP_ROOT)
-test-task-join-worker-tsan: $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
+test-task-join-worker-tsan: $(COOP_TEST_OBJS) $(SANITIZER_SHIM) | $(OBJ_DIR)
 	$(COOP_SIM_CC) -O1 -g -fsanitize=thread -o $(OBJ_DIR)/task_join_worker_test_tsan $(TASK_JOIN_WORKER_SRCS) \
 		$(RSCACHE_UNITY_SRC) -I$(REPO_ROOT)/3rd/bzip -I$(REPO_ROOT)/3rd/miniz -I$(REPO_ROOT)/3rd/xteas -w \
-		$(filter-out $(OBJ_DIR)/rscache_unity.o,$(TASKWORKER_TEST_OBJS)) $(TASKWORKER_TEST_LIBS)
-	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/task_join_worker_test_tsan $(COOP_ROOT) 5
+		$(filter-out $(OBJ_DIR)/rscache_unity.o,$(COOP_TEST_OBJS)) $(COOP_TEST_LIBS)
+	$(SANITIZER_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/task_join_worker_test_tsan $(COOP_ROOT) 5
 # What the store reads for a key, in every space of keys (COOP_ROOT holds
 # cache.osrs242, cache.rs254_zuk and cache.osrs184).
 test-coop-fetch: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/coop_fetch_test coop/test/coop_fetch_test.c \
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/coop_fetch_test $(COOP_ROOT)
-test-coop-kinds-asan: $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
-	$(COOP_SIM_CC) -O1 -g -fsanitize=address -o $(OBJ_DIR)/coop_kinds_test_asan $(COOP_KINDS_SAN_SRCS) $(TASKWORKER_TEST_LIBS)
-	$(TASKWORKER_TSAN_ENV) ./$(OBJ_DIR)/coop_kinds_test_asan $(COOP_ROOT)
-test-coop-kinds-tsan: $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
-	$(COOP_SIM_CC) -O1 -g -fsanitize=thread -o $(OBJ_DIR)/coop_kinds_test_tsan $(COOP_KINDS_SAN_SRCS) $(TASKWORKER_TEST_LIBS)
-	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/coop_kinds_test_tsan $(COOP_ROOT)
+test-coop-kinds-asan: $(COOP_TEST_OBJS) $(SANITIZER_SHIM) | $(OBJ_DIR)
+	$(COOP_SIM_CC) -O1 -g -fsanitize=address -o $(OBJ_DIR)/coop_kinds_test_asan $(COOP_KINDS_SAN_SRCS) $(COOP_TEST_LIBS)
+	$(SANITIZER_ENV) ./$(OBJ_DIR)/coop_kinds_test_asan $(COOP_ROOT)
+test-coop-kinds-tsan: $(COOP_TEST_OBJS) $(SANITIZER_SHIM) | $(OBJ_DIR)
+	$(COOP_SIM_CC) -O1 -g -fsanitize=thread -o $(OBJ_DIR)/coop_kinds_test_tsan $(COOP_KINDS_SAN_SRCS) $(COOP_TEST_LIBS)
+	$(SANITIZER_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/coop_kinds_test_tsan $(COOP_ROOT)
 
 # The frame ledger (src/ledger): its test on a clock of its own, and the module
 # copied out by itself, so that what it includes and links is libc and itself.
@@ -7392,10 +7360,10 @@ WORLDSTREAM_SIM_SRCS = -DWORLD_STREAM_PART_BYTES=1048576u worldstream/test/world
 test-worldstream: $(OBJ_DIR)
 	$(WORLDSTREAM_CC) -o $(OBJ_DIR)/worldstream_test worldstream/test/worldstream_test.c worldstream/worldstream.c
 	./$(OBJ_DIR)/worldstream_test $(or $(SEEDS),2000)
-test-worldstream-asan: $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
+test-worldstream-asan: $(SANITIZER_SHIM) | $(OBJ_DIR)
 	$(WORLDSTREAM_CC) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
 		-o $(OBJ_DIR)/worldstream_test_asan worldstream/test/worldstream_test.c worldstream/worldstream.c
-	$(TASKWORKER_TSAN_ENV) ./$(OBJ_DIR)/worldstream_test_asan $(or $(SEEDS),300)
+	$(SANITIZER_ENV) ./$(OBJ_DIR)/worldstream_test_asan $(or $(SEEDS),300)
 check-worldstream-module: $(OBJ_DIR)
 	@rm -rf $(WORLDSTREAM_ALONE) && mkdir -p $(WORLDSTREAM_ALONE) && cp -R ledger worldstream $(WORLDSTREAM_ALONE)/
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I$(WORLDSTREAM_ALONE) -c \

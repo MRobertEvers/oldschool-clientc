@@ -6,13 +6,13 @@
 #include "library/cache_library_internal.h"
 
 #include "coop/bridge/coop_bridge.h"
+#include "coop/coop_clock.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker_io.h"
-#include "taskworker/taskworker.h"
 
 #include <assert.h>
 #include <string.h>
@@ -59,7 +59,7 @@ records_open(struct CacheLibraryCache const* cache)
     budgets.map_square_keep = KEEP_SQUARES;
     budgets.location_keep = KEEP_LOCS;
     self->cache = *cache;
-    self->profile = TaskWorker_WireProfile_Bind(&cache->profile);
+    self->profile = CoopProfile_Bind(&cache->profile);
     self->queue = ToriRS_TaskQueue_New();
     self->io = ToriRS_IOBatch_New();
     self->assets = Assets_New(ToriRS_TaskQueue_Triggers(self->queue));
@@ -174,13 +174,33 @@ CacheLibrary_Forget(struct CacheLibrary* library)
     close_old(library);
 }
 
+void
+CacheLibrary_StoreCounts(
+    struct CacheLibrary const* library,
+    int* reads,
+    int* not_resident)
+{
+    assert(library);
+    assert(reads);
+    assert(not_resident);
+    *reads = 0;
+    *not_resident = 0;
+    for( struct CacheLibraryRecords const* records = library->open; records; records = records->next )
+    {
+        struct ToriPlatform_WorkerIOExecStats const stats = ToriPlatform_WorkerIOExec_Stats(records->exec);
+
+        *reads += (int)stats.reads;
+        *not_resident += (int)stats.not_resident;
+    }
+}
+
 /* ---- its loads ------------------------------------------------------------ */
 
 static uint64_t
 now_us(void* ud)
 {
     (void)ud;
-    return TaskWorker_NowUs();
+    return CoopClock_NowUs();
 }
 
 static int
@@ -208,7 +228,7 @@ pass(
         if( task->parked || task->io.pending )
             continue;
         /* The first pass gives each its unit; after that the clock decides. */
-        if( ran && deadline_us && TaskWorker_NowUs() >= deadline_us )
+        if( ran && deadline_us && CoopClock_NowUs() >= deadline_us )
             break;
         ran = 1;
         self->io->slice.grace = 1;
@@ -234,7 +254,7 @@ records_step(
     slice->spent = 0;
     slice->sliced = deadline_us != 0;
     while( pass(self, deadline_us) && self->queue->head &&
-           !(deadline_us && TaskWorker_NowUs() >= deadline_us) )
+           !(deadline_us && CoopClock_NowUs() >= deadline_us) )
         continue;
     slice->deadline_us = 0;
     slice->spent = 0;

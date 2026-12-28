@@ -280,7 +280,7 @@ ToriRS_IO_DerivedNameValid(char const* name)
  */
 /*
  * The executor CANNOT FULFIL this read: what it names is not in the
- * persistent cache, and no fetch was attempted (a worker program's executor,
+ * persistent cache, and no fetch was attempted (a worker's executor,
  * platform/platform_worker_io.h, which never goes to the network). Distinct
  * from -1 (the read was tried and failed): the answer is "not here yet", for
  * the owner to warm the cache and ask again, never a failure to remember or
@@ -467,13 +467,6 @@ struct ToriRS_Task
      * the macro that parked reads it after the yield, and an awaiting parent
      * hands it down to the child that asked (TASK_AWAITEX). */
     int woke;
-    /* A worker's reply to a conversation this task is the client of landed
-     * since it last ran (TaskWorker_ServicePump): its answer is in, as a
-     * landed read's is, and the web's between-frames pump may step it then
-     * (TaskRunner_StepLanded) instead of on the next frame. Cleared when it
-     * runs. */
-    int answer_landed;
-
     /* This task as an owner of triggers (ToriRS_TaskOwner), and the trigger
      * that says it has ENDED: primed when the task is queued
      * (ToriRS_TaskQueue_Add), fired when it is freed (task_free), however it
@@ -741,11 +734,6 @@ struct ToriRS_IOBatch
     int active_capacity;
     /** The queue's time limit for the pass in progress (none on most). */
     struct ToriRS_Slice slice;
-    /** Where a task on this batch's queue opens a worker conversation
-     *  (taskworker/taskworker.h): the service that decides its placement and
-     *  carries its messages. Set once by the batch's owner (App_Init, a
-     *  test); NULL on a batch nothing opens a worker from. */
-    struct TaskWorker_Service* workers;
     /** Is the MAIN queue draining on `item` now -- does a parked main-queue
      *  task's wait reach the item's task? The executor asks before it sends
      *  a decompression to the worker thread (platform_worker_decode.h): what
@@ -783,9 +771,8 @@ struct ToriRS_TaskQueue
      * The DEFERRED queue: a task on it is DETACHED -- nothing on the main
      * queue awaits it, and it is given time rather than drained. Set once by
      * the queue's owner (ToriRS_TaskQueue_SetDeferred; the client's
-     * background queue, App_Init). The one thing it decides today is where a
-     * worker conversation runs (Task_Detached, taskworker/taskworker.h): only
-     * a detached task may send work to a worker thread.
+     * background queue, App_Init). A main-queue task never waits for a
+     * trigger one owns (Task_Detached, task_runner.h).
      */
     int deferred;
     /*
@@ -1863,7 +1850,6 @@ ToriRS_TaskQueue_RunTask(
     /* A parked task is not run: only what it parked on makes it ready. */
     assert(!task->parked);
     io->task = task;
-    task->answer_landed = 0;
     res = task_run(task, io);
     io->task = NULL;
 

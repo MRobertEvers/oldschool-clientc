@@ -9,7 +9,7 @@
  */
 
 #include "coop/coop_sealed.h"
-#include "taskworker/taskworker_profile.h"
+#include "coop/kinds/coop_profile.h"
 
 #include <rscache.h>
 
@@ -36,7 +36,7 @@ struct CoopSampleId
 
 struct CoopSampleDecodeIn
 {
-    struct TaskWorker_WireProfile profile;
+    struct CoopProfile profile;
     /* The setup's archive in the music samples table. */
     int32_t setup_id;
     int32_t count;

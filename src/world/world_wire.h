@@ -5,7 +5,7 @@
  * A built World's scene half as bytes: what World_SwapScene exchanges --
  * the window, the height and collision maps, the minimap, the tile flags
  * and raises, the scenery and terrain pools, the info table, the map icons
- * and area sounds. The world rebuild's worker half writes it from the World
+ * and area sounds. The world rebuild's region task writes it from the World
  * it built (the painter travels beside it, painter_wire_put); its client
  * reads it into a staging World that World_ResetScene* has just allocated
  * for the same window.

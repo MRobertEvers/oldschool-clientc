@@ -89,7 +89,7 @@ watches (`world_watch`) are what report a world drawn black.
 | 22 FPS | `fps` | event | N A W | -- | stderr | TORIRS_FPS_REPORT | The `[fps]` line every 2 s (row 22). |
 | 23 DRAW_SUMMARY | `draw_summary` | counter | N A W | -- | stderr | TORIRS_SWAP_DEBUG | `draw:` every 300 frames, and the platforms' `swap:` present timings (row 23). |
 | 24 DAMAGE | `damage` | counter | N A W | -- | stderr | TORIRS_DAMAGE_REPORT | `[damage]` every 600 frames (row 23). |
-| 25 TASKWORKER | `taskworker` | counter | N A W | N A W | stderr | TORIRS_TASKWORKER_COUNTS (level: always) | The TaskWorker and decode stats at exit, when a worker was used (row 24). |
+| 25 WORKER | `worker` | counter | N A W | N A W | stderr | TORIRS_WORKER_COUNTS (level: always) | The sealed tasks' and the decode stats at exit, when a worker was used (row 24). |
 | 26 ONDEMAND | `ondemand` | counter | N A W | -- | stderr | TORIRS_OD_STATS | The on-demand fetch tally and wire lines (row 24). |
 | 27 WORLDMAP | `worldmap` | counter | N A W | -- | stderr | TORIRS_WORLDMAP_STATS | World map stats (narration, TORIRS_LOG) and the editor picker's lines (row 25). Was a getenv every frame. |
 | 28 HOTKEY | `hotkey` | event | N A W | -- | stderr | TORIRS_HOTKEY_DEBUG | `hotkey_edges:` (row 26). |
@@ -128,7 +128,7 @@ into the mask by the rule of the site it replaced (`k_tori_telem_aliases` in
 | TORIRS_FPS_REPORT | fps | set at all |
 | TORIRS_SWAP_DEBUG | draw_summary | set at all |
 | TORIRS_DAMAGE_REPORT | damage | set at all |
-| TORIRS_TASKWORKER_COUNTS | taskworker | set at all; level 1 = always say it |
+| TORIRS_WORKER_COUNTS | worker | set at all; level 1 = always say it |
 | TORIRS_OD_STATS | ondemand | set at all |
 | TORIRS_WORLDMAP_STATS | worldmap | set at all |
 | TORIRS_HOTKEY_DEBUG | hotkey | not empty, not starting with 0 |

@@ -22,7 +22,6 @@
 #include "platform/platform_worker_decode.h"
 #include "platform/platform_worker_thread.h"
 #include "platform/platform_x_io.h"
-#include "taskworker/taskworker.h"
 
 #include <rscache.h>
 
@@ -247,7 +246,6 @@ main(
     struct ToriPlatform_WorkerThread* thread;
     struct PlatformX_IO* px;
     struct Platform_WorkerBudget const* budget;
-    uint64_t blocks_before;
     int sent;
     double ms;
 
@@ -278,8 +276,7 @@ main(
         printf("   %-26s %8d bytes decoded, %4d members\n", k_keys[i].name, rsc[i]->data_size, rsc[i]->file_count);
     }
 
-    printf("TEST: no thread given: no block, the same archives\n");
-    blocks_before = TaskWorker_Threaded_BlocksMade();
+    printf("TEST: no thread given: none sent, the same archives\n");
     px = executor_new(disk, &profile, dir, NULL);
     read_all(px, NULL, 0, 0, got, &sent, &ms);
     CHECK(sent == 0, "%d sent with no thread", sent);
@@ -287,9 +284,7 @@ main(
         CHECK(same_archive(got[i], rsc[i]), "none: %s differs", k_keys[i].name);
     free_all(got);
     PlatformX_IO_Free(px);
-    CHECK(TaskWorker_Threaded_BlocksMade() == blocks_before, "%llu block(s) made with no thread",
-        (unsigned long long)(TaskWorker_Threaded_BlocksMade() - blocks_before));
-    printf("   blocks made %llu; %.1f ms\n", (unsigned long long)(TaskWorker_Threaded_BlocksMade() - blocks_before), ms);
+    printf("   %.1f ms\n", ms);
 
     thread = ToriPlatform_WorkerThread_New();
     budget = ToriPlatform_WorkerThread_Budget(thread);
@@ -328,7 +323,7 @@ main(
             struct ToriRS_IOItem items[3];
             struct ToriRS_IOItem* active[3];
             struct ToriRS_IOBatch io;
-            uint64_t blocks0;
+            struct ToriPlatform_WorkerDecodeStats stats;
             int pending;
 
             px = executor_new(disk, &profile, dir, thread);
@@ -353,7 +348,6 @@ main(
             io.active_capacity = 3;
             io.needed_now = needed_now;
             g_needed_now = 0;
-            blocks0 = TaskWorker_Threaded_BlocksMade();
             PlatformX_IO_Process(px, &io);
             CHECK(items[0].pending && items[1].pending && items[2].pending, "the three reads are not all parked");
             for( int spins = 0;; spins++ )
@@ -365,9 +359,8 @@ main(
                 sleep_us(100);
                 PlatformX_IO_Pump(px);
             }
-            /* CONFIG (a new executor's channel), one DECOMPRESS, one answer. */
-            CHECK(TaskWorker_Threaded_BlocksMade() - blocks0 == 3, "%llu blocks for one group read three times",
-                (unsigned long long)(TaskWorker_Threaded_BlocksMade() - blocks0));
+            CHECK(PlatformX_IO_WorkerDecodeStats(px, &stats), "the executor has a sender");
+            CHECK(stats.sent == 1, "%u commands for one group read three times", stats.sent);
             for( int i = 0; i < 3; i++ )
             {
                 CHECK(same_archive(items[i].data, rsc[3]), "follower %d: config obj differs", i);
@@ -375,7 +368,6 @@ main(
             }
             CHECK(items[0].data == items[1].data && items[1].data == items[2].data, "the three do not share one archive");
             PlatformX_IO_Free(px);
-            printf("   %llu blocks\n", (unsigned long long)(TaskWorker_Threaded_BlocksMade() - blocks0));
         }
 
         printf("TEST: the thread killed with reads out: LOST, decompressed here, the same archives\n");

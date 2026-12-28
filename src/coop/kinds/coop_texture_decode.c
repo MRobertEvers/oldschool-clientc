@@ -25,7 +25,7 @@ CoopTextureDecode_In(
     assert(def->sprite_ids_count > 0);
     assert(def->sprite_ids_count <= COOP_TEXTURE_LAYERS_MAX);
     assert(size == 64 || size == 128);
-    head.profile = TaskWorker_WireProfile_Of(profile);
+    head.profile = CoopProfile_Of(profile);
     head.size = size;
     head.average_hsl = def->average_hsl;
     head.layer_count = def->sprite_ids_count;
@@ -138,7 +138,7 @@ CoopTextureDecode_Step(struct CoopSealed* self)
             CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->layers[i].sprite_id));
         return COOP_STEP_WAIT;
     }
-    profile = TaskWorker_WireProfile_Bind(&in->profile);
+    profile = CoopProfile_Bind(&in->profile);
     at = CoopLayout_Add(&layout, sizeof(head));
     head.texels = CoopLayout_Add(&layout, bytes);
     part = CoopParcel_New(&layout);

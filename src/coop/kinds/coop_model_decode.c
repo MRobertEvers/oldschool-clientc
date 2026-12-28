@@ -19,7 +19,7 @@ CoopModelDecode_In(
 
     assert(profile);
     at = CoopLayout_Add(&layout, sizeof(head));
-    head.profile = TaskWorker_WireProfile_Of(profile);
+    head.profile = CoopProfile_Of(profile);
     head.key = RSCache_IsDat1(profile)
                    ? CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_MODELS, model_id)
                    : CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MODELS, model_id);
@@ -75,7 +75,7 @@ CoopModelDecode_Step(struct CoopSealed* self)
     }
     if( self->answers[0].status != COOP_OK )
         return COOP_STEP_FAIL;
-    profile = TaskWorker_WireProfile_Bind(&in->profile);
+    profile = CoopProfile_Bind(&in->profile);
     cached = RSCache_ModelNewDecodeProfile(&profile, (uint8_t*)CoopArchiveBytes_Data(self->answers[0].parcel),
         COOP_PARCEL_READ_ROOT(self->answers[0].parcel, struct CoopArchiveBytes)->size);
     if( !cached )

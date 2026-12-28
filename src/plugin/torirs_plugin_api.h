@@ -1500,7 +1500,7 @@ struct ToriRS_ClientMonitor
     int worker_state;
     /** The figures are the last a worker that has since been lost gave. */
     bool worker_stale;
-    /** Worker halves the task subsystem hosts now. */
+    /** Sealed tasks it holds now. */
     int worker_jobs_state;
     int worker_jobs;
     /** Its turns' time over its clock's, since the last answer. */
@@ -1516,13 +1516,13 @@ struct ToriRS_ClientMonitor
      *  the process's heap, which has no honest size (NOT_ON_PLATFORM). */
     int worker_heap_size_state;
     uint64_t worker_heap_size_bytes;
-    /** The task subsystem's store reads a second since the last answer, and
-     *  those found not resident since the thread started. */
+    /** Its library's store reads a second since the last answer, and those
+     *  not found there since it was opened. */
     int worker_store_state;
     uint32_t worker_store_reads_per_s;
     uint32_t worker_store_misses;
-    /** The TaskWorker service: conversations opened on the thread and
-     *  inline, restarts and workers lost. */
+    /** The sealed tasks: given to the thread and to this one, run again after
+     *  a loss, and whether the thread was lost. */
     int worker_tasks_state;
     int worker_opens_thread;
     int worker_opens_inline;

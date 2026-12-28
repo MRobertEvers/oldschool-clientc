@@ -1,12 +1,13 @@
 #include "coop/coop_carrier_platform.h"
 
+#include "coop/coop_clock.h"
 #include "coop/coop_loop.h"
+#include "coop/coop_wire.h"
 #include "coop/kinds/coop_kinds.h"
 #include "library/cache_library.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker.h"
 #include "platform/platform_worker_thread.h"
-#include "taskworker/taskworker.h"
 
 #include <assert.h>
 
@@ -21,13 +22,13 @@ struct Carried
 {
     /* The platform's; `code` 1: the message has a parcel, 0: the block is
      * only there to carry it. */
-    struct TaskWorker_Wire wire;
+    struct CoopWire wire;
     struct CoopMsg msg;
 };
 
 _Static_assert(sizeof(struct Carried) <= COOP_PARCEL_HEADROOM, "a message fits the headroom");
 
-static struct TaskWorker_Wire*
+static struct CoopWire*
 wrap(struct CoopMsg msg)
 {
     struct CoopLayout const nothing = { 0 };
@@ -37,7 +38,7 @@ wrap(struct CoopMsg msg)
 
     carried = CoopParcel_ToBlock(has_parcel ? msg.parcel : CoopParcel_New(&nothing), &bytes);
     msg.parcel = NULL;
-    carried->wire = (struct TaskWorker_Wire){ .what = 1,
+    carried->wire = (struct CoopWire){ .what = 1,
         .code = has_parcel,
         .size = (int32_t)(bytes - sizeof(carried->wire)),
         .channel = TORIPLATFORM_WORKER_CHANNEL_COOP };
@@ -46,7 +47,7 @@ wrap(struct CoopMsg msg)
 }
 
 static struct CoopMsg
-unwrap(struct TaskWorker_Wire* wire)
+unwrap(struct CoopWire* wire)
 {
     struct Carried const* const carried = (struct Carried const*)wire;
     int const has_parcel = wire->code;
@@ -89,7 +90,7 @@ carrier_take(
     int* loop,
     struct CoopMsg* msg)
 {
-    struct TaskWorker_Wire* const wire =
+    struct CoopWire* const wire =
         ToriPlatform_WorkerThread_Take(((struct PlatformCarrier*)carrier)->thread, TORIPLATFORM_WORKER_CHANNEL_COOP);
 
     if( !wire )
@@ -198,7 +199,7 @@ subsystem_stop(void* state)
 static void
 subsystem_message(
     void* state,
-    struct TaskWorker_Wire* wire)
+    struct CoopWire* wire)
 {
     struct WorkerEnd* const self = state;
     struct CoopMsg const msg = unwrap(wire);
@@ -220,7 +221,7 @@ subsystem_turn(
     uint64_t slice_us)
 {
     struct WorkerEnd* const self = state;
-    uint64_t const end_us = TaskWorker_NowUs() + slice_us;
+    uint64_t const end_us = CoopClock_NowUs() + slice_us;
     struct CoopRun* run;
     int loads;
 
@@ -232,17 +233,17 @@ subsystem_turn(
         {
             CoopLoop_Step(&self->loop, run);
             worker_route(self);
-            if( TaskWorker_NowUs() >= end_us )
+            if( CoopClock_NowUs() >= end_us )
                 return 1;
         }
         /* What a unit needed may be read at once. */
         loads |= CacheLibrary_Step(self->library, end_us);
         worker_route(self);
-    } while( (loads || CoopLoop_Next(&self->loop, 0, 0)) && TaskWorker_NowUs() < end_us );
+    } while( (loads || CoopLoop_Next(&self->loop, 0, 0)) && CoopClock_NowUs() < end_us );
     return loads || CoopLoop_Next(&self->loop, 0, 0) != NULL;
 }
 
-static struct TaskWorker_Wire*
+static struct CoopWire*
 subsystem_take_reply(void* state)
 {
     struct CoopMsg msg;
@@ -258,6 +259,16 @@ subsystem_take_reply(void* state)
         msg.parcel = mine;
     }
     return wrap(msg);
+}
+
+struct CoopWorkerCounts
+CoopCarrierPlatform_WorkerCounts(void const* state)
+{
+    struct WorkerEnd const* const self = state;
+    struct CoopWorkerCounts counts = { .tasks = self->loop.runs.count };
+
+    CacheLibrary_StoreCounts(self->library, &counts.reads, &counts.not_resident);
+    return counts;
 }
 
 struct ToriPlatform_WorkerSubsystem const CoopWorker_Subsystem = {

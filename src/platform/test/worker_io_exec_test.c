@@ -28,9 +28,8 @@
  * keys many times -- the ThreadSanitizer run (test-worker-io-exec-tsan, built
  * with WORKER_IO_EXEC_NO_GAME_THREAD: its reference is one runner alone).
  *
- * The worker side's queue is pumped here by hand (pump_worker): running a task
- * queue inside a worker program is the machinery's (taskworker.h), not yet in
- * code.
+ * The worker side's queue is pumped here by hand (pump_worker), as its library
+ * pumps it (library/cache_library_worker.c).
  */
 #include "asyncio.h"
 #include "coop/bridge/coop_bridge.h"

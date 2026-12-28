@@ -10,16 +10,16 @@
  */
 #include "platform/platform_worker_thread.h"
 
+#include "coop/coop_wire.h"
 #include "coop/kinds/coop_kinds.h"
 #include "mem/torirs_mem.h"
-#include "taskworker/taskworker.h"
 
 #include <assert.h>
 #include <string.h>
 
 struct WorkerThreadQueue
 {
-    struct TaskWorker_Wire** items;
+    struct CoopWire** items;
     int head;
     int count;
     int cap;
@@ -45,7 +45,7 @@ struct ToriPlatform_WorkerThread
 static void
 queue_push(
     struct WorkerThreadQueue* q,
-    struct TaskWorker_Wire* wire)
+    struct CoopWire* wire)
 {
     if( q->head + q->count == q->cap )
     {
@@ -64,10 +64,10 @@ queue_push(
     q->items[q->head + q->count++] = wire;
 }
 
-static struct TaskWorker_Wire*
+static struct CoopWire*
 queue_pop(struct WorkerThreadQueue* q)
 {
-    struct TaskWorker_Wire* wire;
+    struct CoopWire* wire;
 
     if( q->count == 0 )
         return NULL;
@@ -81,10 +81,10 @@ queue_pop(struct WorkerThreadQueue* q)
 static void
 queue_free(struct WorkerThreadQueue* q)
 {
-    struct TaskWorker_Wire* wire;
+    struct CoopWire* wire;
 
     while( (wire = queue_pop(q)) )
-        TaskWorker_Threaded_WireFree(wire);
+        CoopWire_Free(wire);
     ToriMem_Free(ToriMem_Net(), q->items);
     memset(q, 0, sizeof(*q));
 }
@@ -156,9 +156,8 @@ ToriPlatform_WorkerThread_Worker(
         return NULL;
     if( !thread->worker )
     {
-        /* The statics a worker half reads are made here, on the game thread,
-         * before the thread exists (taskworker.h). */
-        TaskWorker_PrepareStatics();
+        /* The statics a sealed task reads are made here, on the game thread,
+         * before the thread exists. */
         Coop_KindsPrepare();
         thread->worker = Platform_Worker_Start(thread->budget.heap_bytes);
         if( !thread->worker )
@@ -177,7 +176,7 @@ void
 ToriPlatform_WorkerThread_Post(
     struct ToriPlatform_WorkerThread* thread,
     int channel,
-    struct TaskWorker_Wire* wire)
+    struct CoopWire* wire)
 {
     assert(thread);
     assert(wire);
@@ -185,15 +184,15 @@ ToriPlatform_WorkerThread_Post(
     assert(channel < TORIPLATFORM_WORKER_CHANNEL_COUNT);
     assert(thread->worker);
     wire->channel = channel;
-    Platform_Worker_Post(thread->worker, wire, (int)sizeof(*wire) + wire->size);
+    Platform_Worker_Post(thread->worker, wire, CoopWire_TotalSize(wire));
 }
 
-struct TaskWorker_Wire*
+struct CoopWire*
 ToriPlatform_WorkerThread_Take(
     struct ToriPlatform_WorkerThread* thread,
     int channel)
 {
-    struct TaskWorker_Wire* wire;
+    struct CoopWire* wire;
 
     assert(thread);
     assert(channel >= 0);

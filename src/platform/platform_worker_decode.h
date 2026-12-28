@@ -60,7 +60,7 @@ struct RSCache;
 struct ToriPlatform_WorkerThread;
 struct ToriRS_IOBatch;
 struct ToriRS_IOItem;
-struct TaskWorker_Wire;
+struct CoopWire;
 
 /* The smallest stored container sent to the thread. */
 #define TORIPLATFORM_WORKER_DECODE_MIN_BYTES (64 * 1024)
@@ -167,7 +167,7 @@ ToriPlatform_WorkerDecodeServer_Free(struct ToriPlatform_WorkerDecodeServer* ser
 void
 ToriPlatform_WorkerDecodeServer_Message(
     struct ToriPlatform_WorkerDecodeServer* server,
-    struct TaskWorker_Wire* wire);
+    struct CoopWire* wire);
 
 /* Serve what is ready, one command at a time, for at most `slice_us`.
  * 1 when a command can still be served now (not waiting on a read). */
@@ -177,7 +177,7 @@ ToriPlatform_WorkerDecodeServer_Turn(
     uint64_t slice_us);
 
 /* An answer to send back, or NULL. */
-struct TaskWorker_Wire*
+struct CoopWire*
 ToriPlatform_WorkerDecodeServer_TakeReply(struct ToriPlatform_WorkerDecodeServer* server);
 
 #endif

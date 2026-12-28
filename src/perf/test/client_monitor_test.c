@@ -25,7 +25,6 @@
 #include "platform/platform_worker_decode.h"
 #include "platform/platform_worker_host.h"
 #include "plugin/torirs_plugin_api.h"
-#include "taskworker/taskworker.h"
 
 #include <assert.h>
 

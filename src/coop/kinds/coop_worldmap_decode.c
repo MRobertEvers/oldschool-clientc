@@ -26,7 +26,7 @@ CoopWorldMapDecode_In(
     assert(profile);
     assert(!RSCache_IsDat1(profile));
     at = CoopLayout_Add(&layout, sizeof(head));
-    head.profile = TaskWorker_WireProfile_Of(profile);
+    head.profile = CoopProfile_Of(profile);
     head.composite_archive = composite_archive;
     head.texture_archive = texture_archive;
     in = CoopParcel_New(&layout);
@@ -85,7 +85,7 @@ open_archive(
     if( !state->asked )
     {
         state->asked = 1;
-        state->profile = TaskWorker_WireProfile_Bind(&in->profile);
+        state->profile = CoopProfile_Bind(&in->profile);
         CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP, id));
         return COOP_STEP_WAIT;
     }

@@ -24,7 +24,7 @@ struct CacheLibraryCache
 app_world_region_cache(struct App const* app)
 {
     struct RSCache_Dat2Disk const* const disk = CacheMounts_Dat2Disk(&app->cache_mounts);
-    struct CacheLibraryCache cache = { .profile = TaskWorker_WireProfile_Of(
+    struct CacheLibraryCache cache = { .profile = CoopProfile_Of(
                                            CacheProvider_Profile(app->provider)) };
 
     if( disk && disk->directory )

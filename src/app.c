@@ -35,7 +35,6 @@
 #include "platform/platform_worker_thread.h"
 #include "coop/bridge/coop_bridge.h"
 #include "library/cache_library.h"
-#include "taskworker/taskworker.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
 #include "ui/torirs_chrome_exec_web.h"
@@ -305,31 +304,14 @@ app_cs2jit_report(struct App* app)
 }
 
 /*
- * The worker service (taskworker/taskworker.h): the background queue is the
- * DEFERRED one -- a task on it is detached, and only a detached task may send
- * work to a worker thread -- and every runner's batch names the service, so a
- * task on any queue can open a conversation and the open decides where it
- * runs. Its store is the cache this client persisted: the dat2 directory
- * natively; the browser's database on the web (the page names it).
+ * The platform's worker thread, and who sends to it: the IO executor
+ * (compressed archives) and the coop bridge (sealed tasks).
  */
 static void
 app_workers_init(
     struct App* app,
     struct AppConfig const* cfg)
 {
-    struct TaskWorker_StoreConfig store;
-    struct RSCache_Dat2Disk* disk = CacheMounts_Dat2Disk(&app->cache_mounts);
-
-    memset(&store, 0, sizeof(store));
-    if( cfg->cache_kind == APP_CACHE_DAT1 )
-        store.epoch = RSCACHE_EPOCH_DAT1;
-    else
-        store.epoch = RSCACHE_EPOCH_DAT2;
-    if( disk && disk->directory )
-        snprintf(store.dir, sizeof(store.dir), "%s", disk->directory);
-    app->workers = TaskWorker_ServiceNew(&store);
-    /* The platform's worker thread: the task runner is one channel on it
-     * (the service), the IO executor's commands another. */
     app->worker_thread = ToriPlatform_WorkerThread_New();
     /* The revision's limit (RevConfig [memory] worker_heap_mb=), before any
      * sender can start it. */
@@ -345,7 +327,6 @@ app_workers_init(
     if( app->revconfig_profile.memory.worker_heap_mb > 0 )
         ToriPlatform_WorkerThread_SetHeapLimit(
             app->worker_thread, (size_t)app->revconfig_profile.memory.worker_heap_mb << 20);
-    TaskWorker_ServiceUseThread(app->workers, app->worker_thread);
     /* A frame-locked run never uses it, from its first read on (the boot's),
      * nor a client whose Worker thread setting is off; App_PumpAsync keeps
      * this current every frame after (the setting loads with preferences,
@@ -360,9 +341,6 @@ app_workers_init(
     app->background_runner.io->needed_now = App_IOItemNeededNow;
     app->background_runner.io->needed_now_ud = app;
     ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
-    app->frame_runner.io->workers = app->workers;
-    app->packet_runner.io->workers = app->workers;
-    app->background_runner.io->workers = app->workers;
     app->coop = CoopBridge_New(app->background_runner.queue, app->frame_runner.queue, app->worker_thread);
     CacheProvider_SetCoop(app->provider, app->coop);
     app->library = CacheLibrary_NewClient(
@@ -2878,26 +2856,14 @@ App_Shutdown(struct App* app)
     ToriRS_IOBatch_Free(app->packet_runner.io);
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
     ToriRS_IOBatch_Free(app->frame_runner.io);
-    /* After the queues: every client closed its conversation in its free.
-     * A session that used a worker thread, or asked for one and was given
-     * none, says what it did (a frame-locked run never asks, so its log is
-     * unchanged); TORIRS_TASKWORKER_COUNTS asks for the line always. */
-    {
-        struct TaskWorker_Stats const* st = TaskWorker_ServiceStats(app->workers);
-
-        /* Telemetry's taskworker source: on by default, said when the
-         * worker was used; at a level (alias TORIRS_TASKWORKER_COUNTS)
-         * always. */
-        if( TORI_TELEM_ON(TASKWORKER) &&
-            (st->opens_thread > 0 || st->lost > 0 || st->no_worker ||
-             ToriTelemetry_Level(TORI_TELEM_SRC_TASKWORKER) > 0) )
-            TaskWorker_ServicePrintStats(app->workers);
-    }
-    if( TORI_TELEM_ON(TASKWORKER) )
+    /* Telemetry's worker source: said when the worker was used (a frame-locked
+     * run never uses it, so its log is unchanged); at a level (alias
+     * TORIRS_WORKER_COUNTS) always. */
+    if( TORI_TELEM_ON(WORKER) )
     {
         struct CoopBridgeStats const st = CoopBridge_Stats(app->coop);
 
-        if( st.worker > 0 || ToriTelemetry_Level(TORI_TELEM_SRC_TASKWORKER) > 0 )
+        if( st.worker > 0 || ToriTelemetry_Level(TORI_TELEM_SRC_WORKER) > 0 )
             fprintf(stderr,
                 "coop: %d sealed task(s) here, %d on the worker, %d run again; %d urgent message(s); %d ask(s) for "
                 "%d key(s), %d archive(s) read\n",
@@ -2907,8 +2873,6 @@ App_Shutdown(struct App* app)
     app->coop = NULL;
     CacheLibrary_Free(app->library);
     app->library = NULL;
-    TaskWorker_ServiceFree(app->workers);
-    app->workers = NULL;
     ToriPlatform_WorkerThread_Free(app->worker_thread);
     app->worker_thread = NULL;
     /* The queues are gone, so no packet task is left to finish. */

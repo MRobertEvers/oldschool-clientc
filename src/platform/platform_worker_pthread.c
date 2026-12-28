@@ -2,17 +2,18 @@
  * A worker as a native thread (macOS, Linux, Android). See platform_worker.h.
  *
  * One pthread running the worker thread's host (platform_worker_host.c: the
- * task runner's TaskWorker program and the IO harness's commands, one
- * channel each, platform_worker_thread.h). Two lists of
+ * IO harness's commands and the coop runtime's sealed tasks, one channel each,
+ * platform_worker_thread.h). Two lists of
  * blocks under one mutex: the game thread appends to `in` and takes from
  * `out`, the worker the reverse. The game thread never waits on the worker
  * for more than the append it is making; the worker sleeps on the condition
- * variable while it has no message and no half that can run.
+ * variable while it has no message and nothing that can run.
  */
 #include "platform/platform_worker.h"
 
+#include "coop/coop_wire.h"
+#include "mem/torirs_mem.h"
 #include "platform/platform_worker_host.h"
-#include "taskworker/taskworker.h"
 
 #include <assert.h>
 #include <pthread.h>
@@ -23,7 +24,7 @@
 #include <unistd.h>
 
 /* Room a native worker is admitted to: it shares the process heap, so this
- * is what its open conversations may need at once AND the cap its thread's
+ * is what its tasks may need at once AND the cap its thread's
  * allocations are held to (ToriMem_WorkerCap): a quarter of the device's
  * memory, between 64 MB and PLATFORM_WORKER_HEAP_MAX (128 MB, the owner's
  * limit for the worker on every platform). TORIRS_WORKER_HEAP_MB sets it (a
@@ -61,7 +62,7 @@ native_worker_heap_bytes(void)
 
 struct WireList
 {
-    struct TaskWorker_Wire** items;
+    struct CoopWire** items;
     int count;
     int cap;
 };
@@ -86,7 +87,7 @@ struct Platform_Worker
 static void
 list_push(
     struct WireList* list,
-    struct TaskWorker_Wire* wire)
+    struct CoopWire* wire)
 {
     if( list->count == list->cap )
     {
@@ -101,7 +102,7 @@ static void
 list_free_all(struct WireList* list)
 {
     for( int i = 0; i < list->count; i++ )
-        TaskWorker_Threaded_WireFree(list->items[i]);
+        CoopWire_Free(list->items[i]);
     ToriMem_Free(ToriMem_Net(), list->items);
     memset(list, 0, sizeof(*list));
 }
@@ -162,18 +163,18 @@ worker_main(void* arg)
     t_worker_out = &out;
     if( setjmp(out) )
     {
-        /* The cap was reached inside the program: its state is mid-step and
+        /* The cap was reached inside a subsystem: its state is mid-step and
          * is not touched again (its memory stays taken until the process
-         * ends, at most the cap). The worker is DEAD: the service loses it,
-         * its clients end LOST and go inline, the session goes on. */
+         * ends, at most the cap). The worker is DEAD: what it had is
+         * run on the game thread, the session goes on. */
         ToriMem_CapEnterThread(NULL);
-        fprintf(stderr, "taskworker: the worker reached its %zu MB cap and is lost (%zu MB held)\n",
+        fprintf(stderr, "worker: it reached its %zu MB cap and is lost (%zu MB held)\n",
             ToriMem_WorkerCap()->limit >> 20, ToriMem_CapLive(ToriMem_WorkerCap()) >> 20);
         pthread_mutex_lock(&worker->lock);
         worker->killed = 1;
         worker->state = PLATFORM_WORKER_DEAD;
         pthread_mutex_unlock(&worker->lock);
-        /* Its blocks may be the program's now: only the list goes. */
+        /* Its blocks may be a subsystem's now: only the list goes. */
         ToriMem_Free(ToriMem_Net(), worker->taken.items);
         memset(&worker->taken, 0, sizeof(worker->taken));
         t_worker_out = NULL;
@@ -182,14 +183,14 @@ worker_main(void* arg)
         ToriMem_ThreadExit();
         return NULL;
     }
-    /* Everything the program allocates is held to the cap; the mailbox's
+    /* Everything the host allocates is held to the cap; the mailbox's
      * own lists (grown under the lock) are not. */
     ToriMem_CapEnterThread(cap);
     host = ToriPlatform_WorkerHost_New();
     ToriMem_CapEnterThread(NULL);
     for( ;; )
     {
-        struct TaskWorker_Wire* reply;
+        struct CoopWire* reply;
 
         pthread_mutex_lock(&worker->lock);
         while( !worker->stop && !worker->killed && worker->in.count == 0 && !busy )
@@ -260,7 +261,7 @@ Platform_Worker_Start(size_t heap_bytes)
 void
 Platform_Worker_Post(
     struct Platform_Worker* worker,
-    struct TaskWorker_Wire* wire,
+    struct CoopWire* wire,
     int size)
 {
     assert(worker);
@@ -272,7 +273,7 @@ Platform_Worker_Post(
     {
         /* A dead worker reads nothing. */
         pthread_mutex_unlock(&worker->lock);
-        TaskWorker_Threaded_WireFree(wire);
+        CoopWire_Free(wire);
         return;
     }
     list_push(&worker->in, wire);
@@ -280,10 +281,10 @@ Platform_Worker_Post(
     pthread_mutex_unlock(&worker->lock);
 }
 
-struct TaskWorker_Wire*
+struct CoopWire*
 Platform_Worker_Take(struct Platform_Worker* worker)
 {
-    struct TaskWorker_Wire* wire = NULL;
+    struct CoopWire* wire = NULL;
 
     assert(worker);
     pthread_mutex_lock(&worker->lock);
