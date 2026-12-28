@@ -658,6 +658,19 @@ test_resident_bodies_are_put_on_at_the_packet(void)
             &fx.root->entities.projectile, World_EntityPoolHead(&fx.root->entities.projectile));
         CHECK(proj->element_id >= 0, "with its body already");
     }
+    /* A graphic with no sequence -- a cannonball, a thrown rock -- is its model:
+     * resident with it, and shown. */
+    add_resident_spotanim(&fx, 97, 82);
+    CacheProvider_SpotanimtypeGet(fx.app->provider, 97)->seq = -1;
+    World_ClearProjectilesAndSpotanims(fx.root);
+    World_EventsClear(fx.root);
+    p._map_projanim.spotanim = 97;
+    exec(&fx, &p);
+    {
+        struct WorldEntity_Projectile const* proj = World_EntityPoolGet(
+            &fx.root->entities.projectile, World_EntityPoolHead(&fx.root->entities.projectile));
+        CHECK(proj->element_id >= 0, "one that does not animate has its body too");
+    }
     CHECK(RS_Pending_Listed(fx.app->pending) == 0, "none was made for either");
     CHECK(g_started_count == 0, "and nothing was loaded");
 

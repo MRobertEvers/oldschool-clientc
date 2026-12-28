@@ -38,7 +38,10 @@ app_entity_spotanim_resident(
     type = CacheProvider_SpotanimtypeGet(app->provider, spotanim_id);
     if( !type || !CacheProvider_ModelGet(app->provider, type->model) )
         return 0;
-    anim = type->seq >= 0 ? ToriDraw_SceneAnimationGet(app->scene, type->seq) : NULL;
+    /* One that does not animate (a cannonball, a thrown rock) is its model. */
+    if( type->seq < 0 )
+        return 1;
+    anim = ToriDraw_SceneAnimationGet(app->scene, type->seq);
     /* Classic (frames + framemap) or skeletal (animaya): Kephri's dung mark
      * (`kephri_indicate_player_for_dung`, the scarab swarm on the raider) plays
      * a skeletal seq, and requiring `frames` here kept it from ever counting as
@@ -665,6 +668,9 @@ app_world_sync_one_entity_spotanim(
             continue;
         }
         type = CacheProvider_SpotanimtypeGet(app->provider, slot->spotanim_id);
+        /* Nothing to play: World takes it off the actor when it is due. */
+        if( type->seq < 0 )
+            continue;
         if( !slot->spot )
             slot->spot = app_world_build_spotanim_model(app, type);
         if( !slot->spot )
