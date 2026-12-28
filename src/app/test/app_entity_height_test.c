@@ -1,5 +1,6 @@
 /*
- * An actor's height, which its overheads hang from, is this frame's pose.
+ * An actor's height, which its overheads hang from, is this frame's pose, and so
+ * is what a plugin outlines.
  *
  * It was read off the model as the last draw had left it, so a health bar
  * followed the body one pose late, and on frames that are not drawn not at all.
@@ -131,6 +132,23 @@ main(void)
         /* The draw's own request finds the pose there. */
         ToriDraw_SceneElementApplyAnimation(app->scene, id, true, element->anim_frame);
         TEST_ASSERT(app_entity_model_height(app, id) == want, "which the draw leaves as it is");
+    }
+    /* A model swapped on (a transformation, a graphic merged into the body) is
+     * mounted at its bind pose; its first height is the pose's all the same. */
+    ToriDraw_SceneElementSetModel(app->scene, id, ToriDraw_ModelHandleOwned(make_model()));
+    TEST_ASSERT(
+        app_entity_model_height(app, id) == BIND_HEIGHT + g_rise[2], "a model just mounted stands in the frame's pose");
+    /* An outline measures the model too, laid out before the draw as well. */
+    App_WorldViewsInit(app);
+    for( int f = 0; f < 2; f++ )
+    {
+        model = ToriDraw_ModelRead(element->model);
+        ToriDraw_SceneElementSetAnimFrames(app->scene, id, f, 0);
+        if( f == 0 )
+            (void)app_overlay_outline_element_model_trans(app, id, 0xff0000, -1);
+        else
+            (void)app_overlay_outline_element_mesh_trans(app, id, 0xff0000, -1);
+        TEST_ASSERT(model->vertices_y[1] == -(BIND_HEIGHT + g_rise[f]), "an outline is of the frame's pose");
     }
     if( g_failures )
     {

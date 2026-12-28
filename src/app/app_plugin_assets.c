@@ -333,8 +333,8 @@ app_plugin_screenshot(
     PluginScreenshots_Wait(shot);
     snprintf(out_path, (size_t)out_path_size, "%s", shot->path);
     /* Render skip (app_render.c, item 3): the frame this captures lays out its
-     * outlines and mouseover text from what the PREVIOUS frame's draw left
-     * behind (posed bounds, the pickset). If that frame was skipped, catch it
+     * mouseover text from what the PREVIOUS frame's draw left behind (the
+     * pickset). If that frame was skipped, catch it
      * up now -- not a frame later, which would move the run's timeline. A
      * request made outside the plugin pump finds nothing to catch up, or a
      * stale state it cannot (the picture is then a frame's overlays behind,

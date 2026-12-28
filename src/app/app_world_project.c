@@ -252,6 +252,32 @@ app_world_project_actor_footprint(
         app, root_fx, root_fz, ground_y - height_above_ground, out_x, out_y);
 }
 
+/*
+ * A model is mounted at its bind pose and posed as the frame's walk hands it to
+ * the draw. What is laid out before that -- the overheads, a plugin's outline
+ * -- would measure the bind pose, or the pose of the last frame the model was
+ * drawn in: a bar one frame late, and on a model swapped every frame (a
+ * graphic merged into the body) a bar that jumped each time.
+ *
+ * The walk leaves alone a model that stands in the pose, so this costs a draw
+ * nothing. An element with no track is posed by nobody: its bind pose is what
+ * is drawn.
+ */
+void
+app_element_pose_for_frame(
+    struct App* app,
+    int element_id)
+{
+    struct ToriDraw_SceneElement const* element;
+
+    assert(app);
+    assert(app->scene);
+    element = ToriDraw_SceneElementGet(app->scene, element_id);
+    assert(element);
+    if( element->animation )
+        ToriDraw_SceneElementApplyAnimation(app->scene, element_id, true, element->anim_frame);
+}
+
 /* Reference ClientEntity.height = model.minY, which Client-TS accumulates as
  * `max(-vertexY)` — a POSITIVE magnitude measuring up from the model origin.
  * ToriDraw's bounds cylinder stores the true minimum instead (negative, since
@@ -306,8 +332,7 @@ app_entity_model_height(
     el = ToriDraw_SceneElementGet(app->scene, element_id);
     if( !el || !ToriDraw_ModelKindIsFull(el->model.kind) )
         return 0;
-    if( el->animation )
-        ToriDraw_SceneElementApplyAnimation(app->scene, element_id, true, el->anim_frame);
+    app_element_pose_for_frame(app, element_id);
 
     if( spot_entry && spot_entry->body && spot_entry->combined &&
         el->model.u.model.model == spot_entry->combined )

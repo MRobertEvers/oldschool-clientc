@@ -1033,6 +1033,7 @@ app_overlay_outline_element_model_trans(
     if( !element )
         return 0;
 
+    app_element_pose_for_frame(app, element_id);
     bounds = ToriDraw_ModelGetBoundsCylinder(element->model);
     /* No bounds is not a failure: a handle that is not a full model (a sprite
      * billboard, an empty slot) has none, and there is nothing to outline. */
@@ -1089,7 +1090,7 @@ app_overlay_outline_element_model_trans(
  * outlines thin and a turning thing narrows as it turns.
  *
  * The vertices read are the LIVE ones (`vertices_*`, never
- * `original_vertices_*`): the animation frame, the post-transform placement
+ * `original_vertices_*`), put in this frame's pose first: the animation frame, the post-transform placement
  * and any merged spot graphic are already applied to them, which is what keeps
  * the outline on the pose being rendered instead of the bind pose.
  *
@@ -1158,6 +1159,7 @@ app_overlay_outline_element_mesh_trans(
     if( !element )
         return 0;
 
+    app_element_pose_for_frame(app, element_id);
     vertex_count = ToriDraw_ModelGetVertexCount(element->model);
     vertices_x = ToriDraw_ModelGetVerticesX(element->model);
     vertices_y = ToriDraw_ModelGetVerticesY(element->model);

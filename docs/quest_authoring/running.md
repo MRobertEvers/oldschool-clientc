@@ -219,7 +219,7 @@ missed item race -- and green again once nothing moved a frame. What draws (src/
 render-skip banner is the source):
 
 - a screenshot (`t.shot`, every `t.exec`/`t.check` shot): its own frame, and a skipped frame
-  before it is picked late first (the outlines and the mouseover text in the picture are laid out
+  before it is picked late first (the mouseover text in the picture is laid out
   from the frame before, as with skip off);
 - `t.render.frame()`: the current frame.
 

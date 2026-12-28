@@ -4103,11 +4103,11 @@ app_entity_overlay_height(
     int element_id,
     int type_height);
 
-/** Pose a just-mounted model to the frame its element already holds, so the
- *  overlay pass (which runs before the renderer) never measures a bind pose.
- *  Every SetModel on an animated entity element must be followed by this. */
+/** Put the element's model in this frame's pose, before anything of it is
+ *  measured. The draw does the same as it reaches the model, and what is
+ *  measured here is laid out before that. */
 void
-app_element_pose_after_model_swap(
+app_element_pose_for_frame(
     struct App* app,
     int element_id);
 
