@@ -105,6 +105,8 @@ app_world_stream_open(
     assert(s);
     s->app = app;
     s->view = view;
+    s->owners.zone_at = app_world_region_zone_at;
+    s->owners.none = TORIDRAW_ZONE_ID_NONE;
     app->world_streams.view[view] = s;
     return s;
 }
@@ -414,7 +416,7 @@ stream_cancel(
     struct AppWorldZone* const zone = stream_zone(s, id);
 
     /* What makes it is let go before the region is (WorldStream). */
-    app_world_region_named(s, zone->region)->begun[zone->place] = 0;
+    app_world_region_not_begun(s, zone->region, zone->place);
     stream_zone_forget(s, zone);
 }
 

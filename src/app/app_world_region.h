@@ -51,10 +51,12 @@ struct AppWorldRegion
     struct World* world;
     struct WorldBuilder* builder;
     /* By place: the scene's zone it takes over, or NONE; its zone is of this
-     * region's making; a version of it was begun as this region's. */
+     * region's making; a version of it was begun as this region's; and it is this region's
+     * to free (worldstream/zone_owners.h). */
     ToriDraw_ZoneId* carried;
     uint8_t* made;
     uint8_t* begun;
+    uint8_t* owns;
     /* Zones made of it, or being made, that are not on their elements yet: which
      * element is which is kept for them when the rest is gone. */
     int readers;
@@ -102,6 +104,12 @@ app_world_region_source(
     struct AppWorldRegion* region,
     int place,
     int* place_in);
+
+/* ZoneOwners::zone_at. */
+uint32_t
+app_world_region_zone_at(
+    void* region,
+    int place);
 
 /* The scene's zone at place `place`, once it is read; NONE before. */
 ToriDraw_ZoneId
@@ -168,10 +176,16 @@ app_world_region_free(
     uint32_t amount,
     uint32_t total);
 
-/* A zone is begun as place `place` of it; and that zone needs nothing of it any
- * more. */
+/* A zone is begun as place `place` of it; it is let go before it was made; and it needs
+ * nothing of the region any more. */
 void
 app_world_region_read_by(
+    struct AppWorldStream* s,
+    WorldStreamId id,
+    int place);
+
+void
+app_world_region_not_begun(
     struct AppWorldStream* s,
     WorldStreamId id,
     int place);

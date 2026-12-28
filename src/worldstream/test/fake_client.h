@@ -12,6 +12,7 @@
 #include "ledger/ledger_kinds.h"
 #include "worldstream/test/fake_gpu.h"
 #include "worldstream/worldstream.h"
+#include "worldstream/zone_owners.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -84,6 +85,7 @@ struct FakeRegion
     /* By place: the scene's zone there, from when its reading begins: one of its own, or
      * the one that is carried, taken over from the window in use. */
     uint32_t scene[FAKE_PLACES];
+    uint8_t owns[FAKE_PLACES];
 };
 
 struct FakeClient
@@ -121,9 +123,12 @@ struct FakeClient
     uint64_t hash;
     int checks;
     int failures;
-    /* The scene's zones, by number: there is a version on its elements. */
+    /* The scene's zones, by number: it is there; there is a version on its elements. */
     uint32_t scenes;
+    uint32_t scenes_live;
+    bool scene_live[1u << 20];
     bool scene_landed[1u << 20];
+    struct ZoneOwners owners;
 };
 
 static uint32_t
@@ -184,6 +189,14 @@ fake_region(
     return &c->region[WorldStream_Slot(id) - (WorldStream_Slots(c->ws) - FAKE_REGIONS)];
 }
 
+static uint32_t
+fake_scene_at(
+    void* region,
+    int place)
+{
+    return ((struct FakeRegion const*)region)->scene[place];
+}
+
 static void
 fake_open(
     struct FakeClient* c,
@@ -195,6 +208,7 @@ fake_open(
     memset(memory, 0xa5, WorldStream_Bytes(&limits));
     c->limits = limits;
     c->now = -1;
+    c->owners.zone_at = fake_scene_at;
     c->ws = WorldStream_Init(memory, &limits);
     gpu_open(&c->gpu, limits.ahead_bytes);
 }
@@ -353,7 +367,25 @@ fake_scene_of(
     if( used && WorldStream_Carried(c->ws, x, z) )
         return used->scene[fake_place(&used->window, x, z)];
     assert(c->scenes + 1u < sizeof(c->scene_landed));
-    return ++c->scenes;
+    c->scene_live[++c->scenes] = true;
+    c->scenes_live++;
+    return c->scenes;
+}
+
+/* Nobody uses it: it is freed, once. */
+static void
+fake_scene_free(
+    struct FakeClient* c,
+    uint32_t scene)
+{
+    bool used = false;
+
+    FAKE_CHECK(c, c->scene_live[scene], "a zone of the scene is freed twice");
+    c->scenes_live -= c->scene_live[scene];
+    c->scene_live[scene] = false;
+    for( int i = 0; i < FAKE_ZONES; i++ )
+        used |= c->zone[i].id && c->zone[i].scene == scene;
+    FAKE_CHECK(c, !used, "it is freed under a version that is there");
 }
 
 /* Its reading begins: from here on its places name zones of the scene. */
@@ -363,10 +395,32 @@ fake_region_read(
     struct FakeRegion* region)
 {
     for( int i = 0; i < region->window.side * region->window.side; i++ )
+    {
+        uint32_t const before = c->scenes;
+
         region->scene[i] = fake_scene_of(c, region, i);
+        if( c->scenes != before )
+            ZoneOwners_Own(&c->owners, region, i);
+    }
     for( int i = 0; i < FAKE_ZONES; i++ )
         if( c->zone[i].id && c->zone[i].region == region->id )
+        {
             c->zone[i].scene = region->scene[c->zone[i].place];
+            ZoneOwners_Begin(&c->owners, region, c->zone[i].place);
+        }
+}
+
+/* Places [from, to) of a region that goes. */
+static void
+fake_region_free(
+    struct FakeClient* c,
+    struct FakeRegion* region,
+    int from,
+    int to)
+{
+    for( int i = from; i < to; i++ )
+        if( ZoneOwners_LetGo(&c->owners, region, i) )
+            fake_scene_free(c, region->scene[i]);
 }
 
 static void
@@ -506,7 +560,14 @@ fake_free(
         c->baking = 0;
     c->zones--;
     c->zone_bytes -= fake_bytes(zone);
-    memset(zone, 0, sizeof(*zone));
+    {
+        uint32_t const scene = zone->scene;
+
+        memset(zone, 0, sizeof(*zone));
+        /* 0: its region went before it was read. */
+        if( scene )
+            fake_scene_free(c, scene);
+    }
 }
 
 static void
@@ -576,7 +637,7 @@ fake_make(
     struct WorldStreamCommand const* cmd)
 {
     struct FakeZone* zone = fake_zone(c, cmd->id);
-    struct FakeRegion const* region = fake_region(c, cmd->region);
+    struct FakeRegion* region = fake_region(c, cmd->region);
 
     FAKE_CHECK(c, !zone->id, "the slot is free");
     memset(zone, 0, sizeof(*zone));
@@ -591,10 +652,21 @@ fake_make(
     zone->place = fake_place(&region->window, cmd->zone_x, cmd->zone_z);
     /* 0, while its region is not read. */
     zone->scene = region->scene[zone->place];
+    ZoneOwners_Begin(&c->owners, region, zone->place);
     zone->begun = ++c->seq;
     zone->making = true;
     c->makers++;
     c->zones++;
+}
+
+/* `at` of `total` parts of a region's places. */
+static int
+fake_share(
+    struct FakeRegion const* region,
+    uint32_t at,
+    uint32_t total)
+{
+    return (int)((uint64_t)(region->window.side * region->window.side) * at / total);
 }
 
 static void
@@ -637,10 +709,12 @@ fake_perform(
         region->window = cmd->window;
         region->map = c->want_map;
         region->making = true;
+        ZoneOwners_Add(&c->owners, region, region->window, region->owns);
         break;
     case WORLD_STREAM_CANCEL_REGION:
         region = fake_region(c, cmd->id);
         FAKE_CHECK(c, region->id == cmd->id && region->making, "it is being made");
+        ZoneOwners_Remove(&c->owners, region);
         region->id = 0;
         break;
     case WORLD_STREAM_LAND_REGION:
@@ -658,9 +732,14 @@ fake_perform(
         for( int i = 0; i < FAKE_ZONES; i++ )
             FAKE_CHECK(c, !c->zone[i].making || c->zone[i].region != cmd->id, "nor a maker");
         FAKE_CHECK(c, cmd->from == region->freed, "from where it was left");
+        fake_region_free(c, region, fake_share(region, cmd->from, cmd->total),
+            fake_share(region, cmd->from + cmd->amount, cmd->total));
         region->freed += cmd->amount;
         if( cmd->last )
+        {
+            ZoneOwners_Remove(&c->owners, region);
             region->id = 0;
+        }
         break;
     case WORLD_STREAM_COMMIT:
         fake_commit(c, cmd);
@@ -680,6 +759,7 @@ fake_perform(
     case WORLD_STREAM_CANCEL:
         zone = fake_zone(c, cmd->id);
         FAKE_CHECK(c, zone->id == cmd->id && zone->making, "it is being made");
+        ZoneOwners_Own(&c->owners, fake_region(c, zone->region), zone->place);
         c->makers--;
         c->zones--;
         memset(zone, 0, sizeof(*zone));
@@ -749,6 +829,7 @@ fake_region_failed(
     struct FakeRegion* region)
 {
     WorldStreamId const id = region->id;
+    ZoneOwners_Remove(&c->owners, region);
     region->id = 0;
     WorldStream_RegionFailed(c->ws, id);
     /* Given up: what there is stays, and what was held for it is thrown away. */
@@ -827,6 +908,7 @@ fake_zone_failed(
     zone->making = false;
     if( WorldStream_ZoneFailed(c->ws, id) )
     {
+        ZoneOwners_Own(&c->owners, fake_region(c, zone->region), zone->place);
         c->zones--;
         zone->id = 0;
     }
@@ -989,6 +1071,7 @@ fake_check_nothing_left(struct FakeClient* c)
     FAKE_CHECK(c, c->zone_bytes == 0, "%llu bytes left", (unsigned long long)c->zone_bytes);
     gpu_clear(&c->gpu);
     FAKE_CHECK(c, regions == 0, "%d regions left", regions);
+    FAKE_CHECK(c, c->scenes_live == 0, "%u zones of the scene left", c->scenes_live);
     FAKE_CHECK(c, stats.held_bytes == 0, "%llu bytes held", (unsigned long long)stats.held_bytes);
 }
 

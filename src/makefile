@@ -1096,7 +1096,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_world_frame.c \
 	app/app_world_job.c \
 	app/app_world_region.c \
-	app/app_world_stream.c app/app_world_deck.c app/app_world_held.c worldstream/worldstream.c \
+	app/app_world_stream.c app/app_world_deck.c app/app_world_held.c worldstream/worldstream.c worldstream/zone_owners.c \
 	app/app_rebuild_rig.c \
 	app/app_scene.c \
 	app/app_scene_frame.c \
@@ -7401,24 +7401,30 @@ check-ledger-module: $(OBJ_DIR)
 WORLDSTREAM_ALONE = $(OBJ_DIR)/worldstream_alone
 WORLDSTREAM_CC = $(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG
 # The simulation tries larger parts than the module takes.
-WORLDSTREAM_SIM_SRCS = -DWORLD_STREAM_PART_BYTES=1048576u worldstream/test/worldstream_sim.c worldstream/worldstream.c
+WORLDSTREAM_SIM_SRCS = -DWORLD_STREAM_PART_BYTES=1048576u worldstream/test/worldstream_sim.c worldstream/worldstream.c \
+	worldstream/zone_owners.c
 .PHONY: test-worldstream test-worldstream-asan check-worldstream-module test-worldstream-sim worldstream-sim
 test-worldstream: $(OBJ_DIR)
-	$(WORLDSTREAM_CC) -o $(OBJ_DIR)/worldstream_test worldstream/test/worldstream_test.c worldstream/worldstream.c
+	$(WORLDSTREAM_CC) -o $(OBJ_DIR)/worldstream_test worldstream/test/worldstream_test.c worldstream/worldstream.c \
+		worldstream/zone_owners.c
 	./$(OBJ_DIR)/worldstream_test $(or $(SEEDS),2000)
 test-worldstream-asan: $(SANITIZER_SHIM) | $(OBJ_DIR)
 	$(WORLDSTREAM_CC) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
-		-o $(OBJ_DIR)/worldstream_test_asan worldstream/test/worldstream_test.c worldstream/worldstream.c
+		-o $(OBJ_DIR)/worldstream_test_asan worldstream/test/worldstream_test.c worldstream/worldstream.c \
+		worldstream/zone_owners.c
 	$(SANITIZER_ENV) ./$(OBJ_DIR)/worldstream_test_asan $(or $(SEEDS),300)
 check-worldstream-module: $(OBJ_DIR)
 	@rm -rf $(WORLDSTREAM_ALONE) && mkdir -p $(WORLDSTREAM_ALONE) && cp -R ledger worldstream $(WORLDSTREAM_ALONE)/
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I$(WORLDSTREAM_ALONE) -c \
 		-o $(WORLDSTREAM_ALONE)/worldstream.o $(WORLDSTREAM_ALONE)/worldstream/worldstream.c
+	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I$(WORLDSTREAM_ALONE) -c \
+		-o $(WORLDSTREAM_ALONE)/zone_owners.o $(WORLDSTREAM_ALONE)/worldstream/zone_owners.c
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I$(WORLDSTREAM_ALONE) -o $(WORLDSTREAM_ALONE)/worldstream_test \
-		$(WORLDSTREAM_ALONE)/worldstream/test/worldstream_test.c $(WORLDSTREAM_ALONE)/worldstream.o
+		$(WORLDSTREAM_ALONE)/worldstream/test/worldstream_test.c $(WORLDSTREAM_ALONE)/worldstream.o \
+		$(WORLDSTREAM_ALONE)/zone_owners.o
 	./$(WORLDSTREAM_ALONE)/worldstream_test 300
-	@! nm $(WORLDSTREAM_ALONE)/worldstream.o | grep -E ' [BbDdCS] ' \
-		&& ! nm -u $(WORLDSTREAM_ALONE)/worldstream.o | grep -vE '^ *U? *_*(assert|mem|stack_chk|qsort)' | grep . \
+	@! nm $(WORLDSTREAM_ALONE)/worldstream.o $(WORLDSTREAM_ALONE)/zone_owners.o | grep -E ' [BbDdCS] ' \
+		&& ! nm -u $(WORLDSTREAM_ALONE)/worldstream.o $(WORLDSTREAM_ALONE)/zone_owners.o | grep -vE '^ *U? *_*(assert|mem|bzero|stack_chk|qsort)|:$$|^$$' | grep . \
 		&& echo "check-worldstream-module: PASS (builds and links with the ledger alone, holds no state, calls only assert, memcpy, memset and qsort)" \
 		|| (echo "check-worldstream-module: FAIL (data of its own, or a call it may not make)" && exit 1)
 test-worldstream-sim: $(OBJ_DIR)

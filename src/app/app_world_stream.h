@@ -17,6 +17,7 @@
 #include "game/rs_pending.h"
 #include "task_runner.h"
 #include "worldstream/worldstream.h"
+#include "worldstream/zone_owners.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -28,12 +29,15 @@ struct AppWorldZone;
 /* The module's bound of regions at once, and as many that are kept for the zones still
  * to be read. */
 #define APP_WORLD_REGIONS_MAX 16
+_Static_assert(APP_WORLD_REGIONS_MAX <= ZONE_OWNERS_REGIONS_MAX, "each of them has a place there");
 
 struct AppWorldStream
 {
     struct App* app;
     int view;
     struct AppWorldRegion* regions[APP_WORLD_REGIONS_MAX];
+    /* Who frees the scene's zones that they name. */
+    struct ZoneOwners owners;
     /* The rebuild in progress: listed for whoever waits it out, and the owner of the
      * view's built trigger (app_world_stream_begin). */
     struct RS_Continuation rebuild;

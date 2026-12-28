@@ -58,9 +58,11 @@ region_alloc(
     region->carried = ToriMem_Calloc(ToriMem_Scene(), places, sizeof(*region->carried));
     region->made = ToriMem_Calloc(ToriMem_Scene(), places, 1);
     region->begun = ToriMem_Calloc(ToriMem_Scene(), places, 1);
+    region->owns = ToriMem_Calloc(ToriMem_Scene(), places, 1);
     assert(region->carried);
     assert(region->made);
     assert(region->begun);
+    assert(region->owns);
     return region;
 }
 
@@ -74,6 +76,7 @@ region_new(
         if( !s->regions[i] )
         {
             s->regions[i] = region_alloc(id, window);
+            ZoneOwners_Add(&s->owners, s->regions[i], window, s->regions[i]->owns);
             return s->regions[i];
         }
     assert(0 && "more regions than the world stream has");
@@ -140,6 +143,14 @@ app_world_region_zone(
     struct AppWorldRegion const* const source = app_world_region_source(region, place, &place);
 
     return source->reader.zones ? source->reader.zones[place] : TORIDRAW_ZONE_ID_NONE;
+}
+
+uint32_t
+app_world_region_zone_at(
+    void* region,
+    int place)
+{
+    return app_world_region_zone(region, place);
 }
 
 /* ---- the window ----------------------------------------------------------- */
@@ -450,6 +461,17 @@ region_open(
     }
 }
 
+/* The zones that are its own, once it is known which are not. */
+static void
+region_own(
+    struct AppWorldStream* s,
+    struct AppWorldRegion* region)
+{
+    for( int i = 0; i < region->at.side * region->at.side; i++ )
+        if( region->made[i] && !region->begun[i] )
+            ZoneOwners_Own(&s->owners, region, i);
+}
+
 /* What is drawn at a place now stands in for what is to come there. */
 static void
 region_pair(
@@ -504,7 +526,12 @@ app_world_region_land(
     uint32_t start = region->read_units;
 
     if( from == 0 )
+    {
         region_open(s, region, named->plan);
+        /* A patch has its own way (app_world_region_commit_patch). */
+        if( region == named )
+            region_own(s, region);
+    }
     if( from < region->read_units )
         WorldRegionReader_Read(
             &region->reader,
@@ -559,6 +586,7 @@ app_world_region_commit(
 /* What `old` has is `region`'s: it is the window in use, but for what was touched. */
 static void
 region_take_over(
+    struct AppWorldStream* s,
     struct AppWorldRegion* region,
     struct AppWorldRegion* old)
 {
@@ -577,11 +605,16 @@ region_take_over(
         {
             region->reader.zones[i] = region->patch->reader.zones[in];
             region->made[i] = 1;
+            if( !region->begun[i] )
+                ZoneOwners_Own(&s->owners, region, i);
             continue;
         }
-        /* Of those it had begun, the scene's zones are the stream's to free. */
-        region->made[i] = old->made[i] && !old->begun[i];
+        region->made[i] = old->made[i];
         region->begun[i] = old->begun[i];
+        if( !old->owns[i] )
+            continue;
+        old->owns[i] = 0;
+        ZoneOwners_Own(&s->owners, region, i);
     }
 }
 
@@ -620,7 +653,7 @@ app_world_region_commit_patch(
     World_Free(patch->world);
     patch->builder = NULL;
     patch->world = NULL;
-    region_take_over(region, old);
+    region_take_over(s, region, old);
 }
 
 void
@@ -668,38 +701,6 @@ app_world_region_cancel(
         ToriRS_TaskQueue_Remove(s->app->background_runner.queue, region->task);
     region->task = NULL;
     app_world_region_free(s, id, 0, 1, 1);
-}
-
-/* A zone of its places that no version was ever begun of: another region's, if it
- * has it, or gone. */
-static void
-region_free_place(
-    struct AppWorldStream* s,
-    struct AppWorldRegion* region,
-    int place)
-{
-    ToriDraw_ZoneId const zone = app_world_region_zone(region, place);
-
-    if( zone == TORIDRAW_ZONE_ID_NONE || !region->made[place] || region->begun[place] ||
-        !ToriDraw_SceneZoneIsLive(s->app->scene, zone) )
-        return;
-    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
-    {
-        struct AppWorldRegion* const other = s->regions[i];
-        int at;
-
-        if( !other || other == region || !other->made )
-            continue;
-        at = app_world_region_place(
-            other,
-            region->at.base_x + place % region->at.side,
-            region->at.base_z + place / region->at.side);
-        if( at < 0 || app_world_region_zone(other, at) != zone )
-            continue;
-        other->made[at] = 1;
-        return;
-    }
-    (void)ToriDraw_SceneZoneFree(s->app->scene, zone, INT32_MAX);
 }
 
 /* The elements of what the server put into the World `region` has, which are in no
@@ -773,6 +774,8 @@ region_free_rest(
     struct AppWorldStream* s,
     struct AppWorldRegion* region)
 {
+    if( region->id != WORLD_STREAM_NONE )
+        ZoneOwners_Remove(&s->owners, region);
     /* It was in use: once a rebuild, after it. */
     if( region->world )
         WorldBuilder_ReconcileElements(
@@ -785,12 +788,14 @@ region_free_rest(
     ToriMem_Free(ToriMem_Scene(), region->carried);
     ToriMem_Free(ToriMem_Scene(), region->made);
     ToriMem_Free(ToriMem_Scene(), region->begun);
+    ToriMem_Free(ToriMem_Scene(), region->owns);
     region->builder = NULL;
     region->world = NULL;
     region->part = NULL;
     region->carried = NULL;
     region->made = NULL;
     region->begun = NULL;
+    region->owns = NULL;
     region->gone = true;
     if( region->readers == 0 )
         region_forget(s, region);
@@ -806,6 +811,20 @@ app_world_region_read_by(
 
     region->begun[place] = 1;
     region->readers++;
+    ZoneOwners_Begin(&s->owners, region, place);
+}
+
+void
+app_world_region_not_begun(
+    struct AppWorldStream* s,
+    WorldStreamId id,
+    int place)
+{
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
+
+    assert(region->begun[place]);
+    region->begun[place] = 0;
+    ZoneOwners_Own(&s->owners, region, place);
 }
 
 void
@@ -844,7 +863,8 @@ app_world_region_free(
     uint32_t const to = from + amount;
 
     for( int i = region_share(places, from, total); i < region_share(places, to, total); i++ )
-        region_free_place(s, region, i);
+        if( ZoneOwners_LetGo(&s->owners, region, i) )
+            (void)ToriDraw_SceneZoneFree(s->app->scene, app_world_region_zone(region, i), INT32_MAX);
     if( region->world )
     {
         int const slots = region->world->entities.scenery.count;
