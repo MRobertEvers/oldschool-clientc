@@ -1111,26 +1111,15 @@ app_deferred_floor_pass(
     struct App* app,
     uint64_t deadline_us);
 
-/* NEEDED NOW (app_continuation.c): the main queue's head is parked, and its
- * wait, followed down the chain (counts, the table loads it is joined on,
- * what those loaders are parked on, trigger owners), reaches detached tasks
- * on the deferred queue -- a loader's heavy half it spawned there and joined.
- * Finish exactly those, in place, without the clock, pumping the parallel
- * queue between rounds; nothing else on the deferred queue is stepped and
- * nothing changes queue. 1 when it stepped anything. The drain's (App_DrainMain). */
-int
-App_TaskNeededNowFinish(struct App* app);
-
-/* Does the parked main-queue head wait on `task` now? */
-int
-App_TaskNeededNow(
-    struct App* app,
-    struct ToriRS_Task const* task);
-
-/* After the drain: a parked main head whose chain reaches a READY detached
- * task is a contract breach (the drain should have finished it). */
+/* What the main queue waits for (app_waited.c): the hooks, once the queues and the
+ * assets table are made. */
 void
-App_TaskNeededNowCheck(struct App* app);
+app_waited_init(struct App* app);
+
+/* After the drain: a background task that the main head waits for and that can go on is a
+ * contract breach. */
+void
+app_waited_check(struct App const* app);
 
 /* At exit (App_Shutdown): run the detached work that is not a continuation
  * -- saves, writes, delivered reads -- with what it awaits, to its end; the

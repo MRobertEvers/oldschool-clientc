@@ -186,28 +186,17 @@ CoopBridge_SetPatience(
         struct ToriRS_Task const* task),
     void* user);
 
-/* `on`: an owner finishes work in place. What is being unpacked is ended now, and
- * until it is turned off nothing waits, whatever `when` would say. Returns what it
- * was. */
-int
-CoopBridge_AtOnce(
-    struct CoopBridge* bridge,
-    int on);
-
 /* How many are being unpacked in slices or on the worker. */
 int
 CoopBridge_Unpacking(struct CoopBridge const* bridge);
 
-/* What waits for `task`, one that reads, can wait no longer: its group is unpacked
- * now, on this thread. 0: it is not unpacking one. */
-int
-CoopBridge_Hurry(
+/* The main queue waits for `task`, which is parked on a sealed task's work
+ * (task_trigger.h, WAITED FOR): it is urgent from now on, here or on the worker, and a
+ * group that is being unpacked is brought here. */
+void
+CoopBridge_WaitedFor(
     struct CoopBridge* bridge,
     struct ToriRS_Task* task);
-
-/* The same for all of them. Returns how many. */
-int
-CoopBridge_HurryAll(struct CoopBridge* bridge);
 
 /* Is `task` one that reads for sealed tasks? The tasks that wait for it are
  * parked on the triggers it has primed. */

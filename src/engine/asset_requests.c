@@ -916,21 +916,24 @@ Assets_AwaitOutcome(
     return await_key(assets, key, join, outcome);
 }
 
-void
-Assets_ForEachJoinedKey(
+bool
+Assets_Counts(
     struct Assets const* assets,
-    int const* join,
-    void (*fn)(
-        void* ud,
-        struct AssetKey key),
-    void* ud)
+    struct AssetKey key,
+    int const* join)
 {
+    int at;
+
     assert(assets);
     assert(join);
-    assert(fn);
-    for( int i = 0; i < assets->node_cap; i++ )
-        if( assets->nodes[i].type == NODE_JOIN && assets->nodes[i].join == join )
-            fn(ud, assets->nodes[i].key);
+    check_key(key);
+    at = entry_find(assets, key);
+    if( at < 0 )
+        return false;
+    for( int32_t n = assets->entries[at].head; n != NIL; n = assets->nodes[n].next )
+        if( assets->nodes[n].type == NODE_JOIN && assets->nodes[n].join == join )
+            return true;
+    return false;
 }
 
 void

@@ -23,8 +23,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Row 0 is for those that have not said what they go on with. */
+/* Row 0 is for those that have not said what they go on with; the last, for those that
+ * go first and are asked for nothing (task_trigger.h, waited for). */
 #define TASK_READY_ROWS 33
+#define TASK_READY_WAITED (TASK_READY_ROWS - 1)
 
 struct TaskReady
 {

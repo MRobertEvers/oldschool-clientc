@@ -213,6 +213,12 @@ ToriRS_Trigger_Pass(
     assert(owner->kind != TORIRS_OWNER_NONE);
     owner_unlink(trigger);
     owner_link(trigger, owner);
+    for( struct ToriRS_Task* t = trigger->subs; t; t = t->park_next )
+        if( owner->kind == TORIRS_OWNER_TASK && ToriRS_TaskWaited(t) )
+        {
+            ToriRS_Waited_Mark(owner->task);
+            break;
+        }
 }
 
 int
@@ -429,6 +435,8 @@ park_unlink(struct ToriRS_Task* task)
     task->park_next = NULL;
     if( task->park.on == TORIRS_PARK_COUNT )
         task->park.state->count_parked--;
+    if( task->queue && task->queue->waited_for )
+        task->park.state->waited = 0;
     task->parked = 0;
     memset(&task->park, 0, sizeof(task->park));
 }
@@ -818,6 +826,59 @@ loop_through_counts(
     }
 }
 
+/* ---- waited for ---------------------------------------------------------- */
+
+static struct ToriRS_Task const*
+queued_of(struct ToriRS_Task const* task)
+{
+    while( !task->queue && task->inline_parent )
+        task = task->inline_parent;
+    return task;
+}
+
+int
+ToriRS_TaskWaited(struct ToriRS_Task const* task)
+{
+    assert(task);
+    task = queued_of(task);
+    return task->queue && task->waited != 0u && task->waited == task->queue->triggers->waited;
+}
+
+/* `task`, which is parked, is waited for: and so is what it is parked on. */
+static void
+mark_below(struct ToriRS_Task* task)
+{
+    struct ToriRS_WaitedHooks const* const hooks = &task->park.state->hooks;
+
+    if( task->park.on == TORIRS_PARK_TRIGGER && task->park.trigger->owner->kind == TORIRS_OWNER_TASK )
+        ToriRS_Waited_Mark(task->park.trigger->owner->task);
+    if( task->park.on == TORIRS_PARK_COUNT && hooks->counted )
+        hooks->counted(hooks->user, task->park.count);
+    else if( hooks->parked && (task->park.kind == TORIRS_TASK_WAIT_READ || task->park.kind == TORIRS_TASK_WAIT_WORKER) )
+        hooks->parked(hooks->user, task);
+}
+
+void
+ToriRS_Waited_Mark(struct ToriRS_Task* task)
+{
+    struct ToriRS_TriggerState const* state;
+
+    assert(task);
+    task = (struct ToriRS_Task*)queued_of(task);
+    /* One that a caller runs by hand is on no queue: it has its turn anyway. */
+    if( !task->queue )
+        return;
+    state = task->queue->triggers;
+    assert(state->waited != 0u);
+    if( task->waited == state->waited )
+        return;
+    task->waited = state->waited;
+    if( task->parked )
+        mark_below(task);
+    else
+        ToriRS_TaskQueue_Ready(task->queue, task);
+}
+
 void
 ToriRS_TaskPark(
     struct ToriRS_TriggerState* state,
@@ -879,8 +940,18 @@ ToriRS_TaskPark(
     }
     task->parked = 1;
     /* On no queue: a task run by hand. */
-    if( task->queue )
-        TaskReadyList_Take(&task->queue->ready, &task->ready);
+    if( !task->queue )
+        return;
+    TaskReadyList_Take(&task->queue->ready, &task->ready);
+    if( task->queue->waited_for )
+    {
+        if( ++state->waits == 0u )
+            state->waits = 1u;
+        state->waited = state->waits;
+        task->waited = state->waited;
+    }
+    if( ToriRS_TaskWaited(task) )
+        mark_below(task);
 }
 
 void

@@ -1014,9 +1014,9 @@ app_pump_backstop(
  * fans out. It is given at the top of every frame (App_RunOnce) and of every
  * pump between frames (App_PumpAsync from_frame 0); the parallel pumps ask in
  * the BUDGETED scope (app_pump_parallel), and so do the main queue's drain's
- * passes of it (app_step_parallel_budgeted), after answering at once every held
- * read its parked head waits on (app_io_expedite_head); an owner finishing work
- * in place asks in the FLUSH scope (app_deferred_finish); every other pass of
+ * passes of it (app_step_parallel_budgeted), which never hold what its parked head
+ * waits for (app_waited.c); an owner that waits for the reads themselves asks in the
+ * FLUSH scope (app_deferred_run_all); every other pass of
  * every queue is PLAIN. The browser's executor holds nothing and only counts
  * (platform/platform_web_io.h).
  *
@@ -1081,8 +1081,8 @@ read_waiters(
 
 /*
  * Which reads the frame budget may hold (Platform_IO_SetHoldFilter, set in
- * App_Init): every cache read but a sequence's. Asked only of reads in
- * the BUDGETED scope, which are the parallel queue's: a task waits for each.
+ * App_Init): every cache read but a sequence's, and but what the main queue waits for.
+ * Asked only of reads in the BUDGETED scope, which are the parallel queue's: a task waits for each.
  */
 int
 app_io_may_hold(
@@ -1096,6 +1096,8 @@ app_io_may_hold(
     assert(item);
     task = ToriRS_IO_AskOf(item)->landed.subs;
     assert(task);
+    if( ToriRS_TaskWaited(task) )
+        return 0;
     if( !CoopBridge_IsRead(task) )
         return !loads_a_sequence(task);
     return read_waiters(task, &sequence) && !sequence;
@@ -1124,7 +1126,7 @@ app_unpack_when(
     waiting = read_waiters(task, &sequence);
     /* A read of the background queue is for work that waits in slices itself, a
      * worker's too. */
-    if( (!waiting && Task_QueueOf(task) != app->background_runner.queue) || sequence || App_TaskNeededNow(app, task) )
+    if( (!waiting && Task_QueueOf(task) != app->background_runner.queue) || sequence || ToriRS_TaskWaited(task) )
         return COOP_NOW;
     return COOP_WHEN_THERE_IS_TIME;
 }
@@ -1181,72 +1183,6 @@ app_io_window_close(
             (unsigned)s.wait_windows_max);
 }
 
-/* What the parked main head waits on, a held read or a group being unpacked: now. */
-static void
-app_io_expedite_read(
-    void* ud,
-    struct ToriRS_Task* task)
-{
-    struct App* app = ud;
-
-    assert(app);
-    assert(task);
-    if( task->park.kind == TORIRS_TASK_WAIT_READ )
-        (void)Platform_IO_Expedite(app->frame_runner.px, &ToriRS_IO_AskOfTrigger(task->park.trigger)->item);
-    else
-        (void)CoopBridge_Hurry(app->coop, task);
-}
-
-/*
- * The main queue's head is parked: answer, now, every held read the chain
- * under it reaches (AssetNeededNow_ForEachRead), and unpack what is being
- * unpacked for it. Work the main queue waits
- * for is never budgeted. A walk cut at its depth bound may have missed one,
- * so then everything held is answered (FLUSH), as it would have been with no
- * budget. Returns 1 when it answered anything.
- */
-static int
-app_io_expedite_head(struct App* app)
-{
-    Platform_IO* px;
-    int held_before;
-    int unpacking_before;
-    int truncated;
-
-    assert(app);
-    px = app->frame_runner.px;
-    /* Without a ledger nothing waits for a frame's time: what is unpacked on the
-     * worker then (behind the loading bar) may stay there. */
-    if( !app_io_ledger(app) || !app->packet_runner.queue->head )
-        return 0;
-    held_before = Platform_IO_BudgetHeld(px);
-    unpacking_before = CoopBridge_Unpacking(app->coop);
-    if( held_before == 0 && unpacking_before == 0 )
-        return 0;
-    truncated = AssetNeededNow_ForEachRead(
-        app->packet_runner.queue->head,
-        app->frame_runner.queue,
-        app->background_runner.queue,
-        app->assets,
-        app_io_expedite_read,
-        app);
-    if( truncated )
-        (void)CoopBridge_HurryAll(app->coop);
-    if( truncated && Platform_IO_BudgetHeld(px) > 0 )
-    {
-        int const was = Platform_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
-
-        TORIRS_REPORT(
-            "io_budget: the walk under main head %s was cut; answering all %d held reads\n",
-            app->packet_runner.queue->head->name,
-            Platform_IO_BudgetHeld(px));
-        Platform_IO_Pump(px);
-        (void)Platform_IO_BudgetScope(px, was);
-    }
-    ToriRS_IO_Settle(app->frame_runner.pass->door);
-    return Platform_IO_BudgetHeld(px) != held_before || unpacking_before > 0;
-}
-
 /* One pass of the parallel queue in the BUDGETED scope (FLUSH stays FLUSH):
  * the main queue's drain's pass under its parked head. */
 static void
@@ -1259,37 +1195,6 @@ app_step_parallel_budgeted(struct App* app)
     (void)TaskRunner_Step(&app->frame_runner);
     (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
     Ledger_Done(&app->ledger);
-}
-
-/*
- * The parked main head could not be moved and reads are held: answer every
- * one (FLUSH). The walk (app_io_expedite_head) answers the head's own; this
- * is for a chain it did not follow, so it is said, with the head's name.
- * What is being unpacked is unpacked likewise. Returns 1 when it did anything.
- */
-static int
-app_io_flush_for_head(struct App* app)
-{
-    Platform_IO* px;
-    int held;
-    int scope;
-
-    assert(app);
-    if( !app_io_ledger(app) || !app->packet_runner.queue->head )
-        return 0;
-    px = app->frame_runner.px;
-    held = Platform_IO_BudgetHeld(px);
-    if( held == 0 )
-        return CoopBridge_HurryAll(app->coop) > 0;
-    TORIRS_REPORT(
-        "io_budget: main head %s cannot move with %d reads held; answering them all\n",
-        app->packet_runner.queue->head->name,
-        held);
-    scope = Platform_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
-    Platform_IO_Pump(px);
-    ToriRS_IO_Settle(app->frame_runner.pass->door);
-    (void)Platform_IO_BudgetScope(px, scope);
-    return Platform_IO_BudgetHeld(px) != held;
 }
 
 /*
@@ -1465,11 +1370,9 @@ app_drain_main_body(struct App* app)
         }
         if( stat != TASK_RUNNER_WAITING || !TaskRunner_HeadParked(&app->packet_runner) )
             break;
-        /* A read the head waits on that the frame budget holds is answered
-         * now: the main queue's work is never budgeted. The rest of the
-         * parallel queue's pass is the frame's (BUDGETED): it runs every ready
-         * task, and a gather's loads are among them. */
-        (void)app_io_expedite_head(app);
+        /* What the head waits for is never held (app_waited.c). The rest of the parallel
+         * queue's pass is the frame's (BUDGETED): it runs every ready task, and a
+         * gather's loads are among them. */
         app_step_parallel_budgeted(app);
         if( app_frame_latch_on() )
         {
@@ -1485,17 +1388,10 @@ app_drain_main_body(struct App* app)
                 TaskRunner_ReadsOutstanding(&app->frame_runner),
                 (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
         }
-        /* The parallel queue cannot move the head: what it waits on may be a
-         * loader's heavy half on the deferred queue, which is needed now
-         * (App_TaskNeededNowFinish) -- finished here, without the clock. */
-        if( !app->frame_runner.progressed && !App_TaskNeededNowFinish(app) )
-        {
-            /* Nothing moves the head and reads are held: one the walk did not
-             * reach may be its. Answer them all, as with no budget, rather
-             * than let the main queue wait for a window. */
-            if( !app_io_flush_for_head(app) )
-                break;
-        }
+        /* The parallel queue cannot move the head: what it waits for may be a loader's
+         * heavy half on the background queue, which is run here, without the clock. */
+        if( !app->frame_runner.progressed && !TaskRunner_RunWaited(&app->background_runner) )
+            break;
         moved = 1;
         /* The runaway backstop every pump of the parallel queue has
          * (app_pump_backstop): passes that go on moving while the head never
@@ -1517,7 +1413,7 @@ app_drain_main_body(struct App* app)
     app->packet_runner.progressed = moved;
     TaskRunner_SetHadWork(&app->packet_runner, stat != TASK_RUNNER_IDLE);
     if( TaskRunner_HeadParked(&app->packet_runner) )
-        App_TaskNeededNowCheck(app);
+        app_waited_check(app);
     return stat;
 }
 

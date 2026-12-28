@@ -318,6 +318,31 @@ ToriRS_Clock_Parked(struct ToriRS_Clock const* clock);
 #define TORIRS_TRIGGER_COUNT_BUCKETS 256
 
 /*
+ * WAITED FOR: what the head of the main queue (ToriRS_TaskQueue_SetWaitedFor) waits for,
+ * and what that waits for, down to a read or a sealed task. While it waits, each of them
+ * has the mark: it goes before the rest of its queue and no unit of it is asked for.
+ *
+ * The mark is put down the chain when the head parks, and further when a task that has
+ * it parks. It is the number of the head's wait, so when the head goes on nobody has it any
+ * more, and nothing is walked to take it off.
+ *
+ * It is for control, what the main queue does next, and not an order of importance.
+ */
+struct ToriRS_WaitedHooks
+{
+    /* A task that is waited for is parked on `count`: ToriRS_Waited_Mark for each that
+     * lowers it. Only the owner of the queues, and of tables that count, knows them. */
+    void (*counted)(
+        void* user,
+        int const* count);
+    /* `task`, which is waited for, is parked on a read or on another thread's work. */
+    void (*parked)(
+        void* user,
+        struct ToriRS_Task* task);
+    void* user;
+};
+
+/*
  * What the trigger layer keeps for ONE RUNNER: the queues that run on one
  * thread and wait on each other's counts (the App's main, parallel and
  * background queues; a worker's library's; a test's queue). Owned by whoever
@@ -333,6 +358,11 @@ struct ToriRS_TriggerState
     /* How many tasks have been made ready since the state was made
      * (ToriRS_TaskWakes). */
     uint32_t wakes;
+    /* The wait under way of the queue that nobody may keep waiting, a number of its own;
+     * 0: its head does not wait. And the last such number. */
+    uint32_t waited;
+    uint32_t waits;
+    struct ToriRS_WaitedHooks hooks;
 };
 
 /* An empty state. */
@@ -401,6 +431,14 @@ ToriRS_TaskWake(
 /* A parked task is being freed: unlink it, waking nothing. */
 void
 ToriRS_TaskUnparkForFree(struct ToriRS_Task* task);
+
+/* Is `task`, or the queued one it runs inline in, waited for? */
+int
+ToriRS_TaskWaited(struct ToriRS_Task const* task);
+
+/* `task` is waited for, and so is all that it waits for. */
+void
+ToriRS_Waited_Mark(struct ToriRS_Task* task);
 
 /* How many tasks parked in `state` have been made ready since it was made. A
  * runner's owner compares it across a pump to know a wake left ready work

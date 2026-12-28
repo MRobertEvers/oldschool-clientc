@@ -114,6 +114,8 @@ struct ToriRS_Task
      * one is in its queue's list of the ready exactly while it is not parked. */
     int parked;
     struct TaskReady ready;
+    /* The main queue's wait for which it is waited for (task_trigger.h), or an old one. */
+    uint32_t waited;
     struct ToriRS_ParkRequest park;
     struct ToriRS_Task* park_prev;
     struct ToriRS_Task* park_next;
@@ -396,6 +398,9 @@ struct ToriRS_TaskQueue
      * trigger one owns (Task_Detached, task_runner.h).
      */
     int deferred;
+    /* Nobody may keep the head of it waiting: what it waits for is marked
+     * (task_trigger.h, WAITED FOR). The main queue. */
+    int waited_for;
     /*
      * The RUNNER'S trigger state (task_trigger.h, struct ToriRS_TriggerState)
      * a task this queue runs parks in, and the one a sibling's end on this
@@ -409,7 +414,7 @@ struct ToriRS_TaskQueue
     struct ToriRS_TriggerState own_triggers;
 };
 
-_Static_assert(LEDGER_KIND_COUNT < TASK_READY_ROWS, "a row for each kind, and one for none");
+_Static_assert(LEDGER_KIND_COUNT < TASK_READY_WAITED, "a row for each kind, for none and for the waited");
 
 /* The row of those that go on with a unit of `kind`. */
 static inline int
@@ -421,7 +426,8 @@ ToriRS_ReadyRow(int kind)
 }
 
 /* `task`, which is on `queue` and not parked, is where it is to be among the ready: in
- * the row of the unit that it named. */
+ * the row of the unit that it named, or, on a queue that is sliced, in that of those
+ * that are waited for. */
 static inline void
 ToriRS_TaskQueue_Ready(
     struct ToriRS_TaskQueue* queue,
@@ -433,6 +439,8 @@ ToriRS_TaskQueue_Ready(
     assert(task);
     assert(!task->parked);
     row = task->unit.amount > 0 && task->unit.kind != LEDGER_NO_KIND ? ToriRS_ReadyRow(task->unit.kind) : 0;
+    if( queue->deferred && ToriRS_TaskWaited(task) )
+        row = TASK_READY_WAITED;
     if( task->ready.listed && task->ready.row == row )
         return;
     if( task->ready.listed )
@@ -956,6 +964,15 @@ ToriRS_TaskQueue_SetDeferred(struct ToriRS_TaskQueue* queue)
     queue->deferred = 1;
 }
 
+/** Mark `queue` as the one that nobody may keep waiting (ToriRS_TaskQueue::waited_for):
+ *  the only one of its runner. Set once, by the queue's owner. */
+static inline void
+ToriRS_TaskQueue_SetWaitedFor(struct ToriRS_TaskQueue* queue)
+{
+    assert(queue != NULL);
+    queue->waited_for = 1;
+}
+
 /**
  * Is `task` running DETACHED: on the deferred queue, or run inline by a task
  * that is? A task on no queue (run by hand) is not.
@@ -1035,7 +1052,7 @@ Task_Spawn(
  * Task_Spawn onto a queue the CALLER names: a DETACHED HEAVY HALF on the
  * deferred queue, time-sliced, of a task on the parallel queue, which is pumped
  * without a clock and joins it. A main-queue task waiting on such a load has the half
- * finished in place (App_TaskNeededNowFinish). Anything else spawns with
+ * run at once (task_trigger.h, WAITED FOR). Anything else spawns with
  * Task_Spawn, where its parent is.
  */
 static inline int

@@ -97,7 +97,7 @@ struct TaskRunner
     int progressed;
     /* Passes this queue has run and the tasks it has stepped: what the
      * frame's pumps read to tell whether a pump moved anything
-     * (app_frame.c, App_TaskNeededNowFinish). Behaviour, kept whatever
+     * (app_frame.c, the main queue's drain). Behaviour, kept whatever
      * telemetry says. */
     long passes;
     long tasks_run;
@@ -127,6 +127,9 @@ struct TaskRunner
         void* ud,
         struct ToriRS_Task const* task);
     void* only_ud;
+    /** While set (TaskRunner_RunWaited), only the tasks that the main queue waits for
+     *  have a turn. */
+    int waited_only;
     /** While set, a pass with a deadline is the frame ledger's
      *  (ToriRS_Slice::ledger): each unit of a task on this queue asks it. */
     struct Ledger* ledger;
@@ -668,6 +671,8 @@ task_runner_may(
         return 0;
     if( place->gave_way == runner->passes )
         return 0;
+    if( place->row == TASK_READY_WAITED )
+        return 1;
     if( runner->in_pump && place->spent_pump == runner->pump )
     {
         choice->waits_for_pump = 1;
@@ -701,14 +706,38 @@ task_runner_next(
     struct TaskReady* place;
     struct TaskReady* sealed = NULL;
 
+    choice->sealed = 0;
     if( !runner->parallel )
         return turns == 0 && queue->head && !queue->head->parked ? &queue->head->ready : NULL;
     choice->over = -1;
+    if( queue->ready.rows[TASK_READY_WAITED].oldest || runner->waited_only )
+    {
+        place = TaskReadyList_Next(
+            &queue->ready, ~((uint64_t)1 << TASK_READY_WAITED), task_runner_may, choice);
+        if( place || runner->waited_only )
+            return place;
+    }
     place = TaskReadyList_Next(&queue->ready, skip, task_runner_may, choice);
     if( queue->sealed && !runner->only )
         sealed = TaskReadyList_Next(queue->sealed, skip, task_runner_may, choice);
     choice->sealed = sealed && (!place || sealed->age < place->age);
     return choice->sealed ? sealed : place;
+}
+
+/* Those that were waited for and are no more go back to their rows: the main queue has
+ * gone on. */
+static inline void
+task_runner_waited_no_more(struct ToriRS_TaskQueue* queue)
+{
+    struct TaskReady* place = queue->ready.rows[TASK_READY_WAITED].oldest;
+
+    while( place )
+    {
+        struct TaskReady* const next = place->next;
+
+        ToriRS_TaskQueue_Ready(queue, TASK_READY_OF(place, struct ToriRS_Task, ready));
+        place = next;
+    }
 }
 
 /* Is a task ready that goes on with a unit of a kind that was refused? */
@@ -761,7 +790,9 @@ task_runner_sealed_turn(
  * EVERY OTHER QUEUE HAS ONE RULE: the oldest task that is ready, until it waits, ends
  * or is refused; and then the oldest again, whatever the last one woke. So a chain
  * stays a chain, and a fan-out's reads go out together with those of whoever it woke.
- * One that gave way of its own accord has no second turn in the pass. The sealed tasks
+ * Before all go those that the main queue waits for (task_trigger.h), and no unit of
+ * them is asked for. One that gave way of its own accord has no second turn in the
+ * pass. The sealed tasks
  * that are ready on this thread have their turns among the background queue's, by the same
  * rule.
  *
@@ -804,12 +835,15 @@ TaskRunner_Step(struct TaskRunner* runner)
     Platform_IO_Pump(runner->px);
     ToriRS_IO_Settle(runner->pass->door);
 
+    task_runner_waited_no_more(runner->queue);
     runner->stepping++;
     while( !render && (place = task_runner_next(&choice, turns)) )
     {
         struct ToriRS_Task* task;
         struct TaskRunnerTaskTelemetry* row;
         int const had_turn = place->turn == runner->pump;
+        int const waited = place->row == TASK_READY_WAITED && !choice.sealed;
+        int const sliced = runner->pass->slice.sliced;
         int owed = choice.timed && !had_turn && !runner->pass->slice.ledger;
         enum ToriRS_TaskStep step;
 
@@ -823,6 +857,9 @@ TaskRunner_Step(struct TaskRunner* runner)
             continue;
         }
         task = TASK_READY_OF(place, struct ToriRS_Task, ready);
+        /* No unit of it is asked for. */
+        if( waited )
+            runner->pass->slice.sliced = 0;
         if( task->unit.amount > 0 && task->unit.kind != LEDGER_NO_KIND )
         {
             /* The unit it was refused last time. */
@@ -840,6 +877,7 @@ TaskRunner_Step(struct TaskRunner* runner)
         TaskProf_StepBegin(runner, &prof, task);
         LongFrame_TaskBegin(task->name);
         step = ToriRS_TaskQueue_RunTurn(runner->queue, runner->pass, task, owed);
+        runner->pass->slice.sliced = sliced;
         LongFrame_TaskEnd();
         TaskProf_StepEnd(runner, &prof, task, step);
         if( runner->pass->slice.ledger )
@@ -1325,9 +1363,8 @@ TaskRunner_RunUntil(
  * queue: only the tasks `only` accepts are stepped, until `*done` reaches 0
  * or a pass moves none of them (they wait -- on reads, or on another
  * queue's work, which the caller pumps between calls). For an owner
- * finishing its own work now -- what the main head waits for
- * (App_TaskNeededNowFinish) -- without running every other deferred task unsliced
- * beside it. Not a pump: no pump guarantee is checked, since the rest is
+ * finishing its own work now -- the saves, at exit (App_TaskDetachedFinish) --
+ * without running every other deferred task unsliced beside it. Not a pump: no pump guarantee is checked, since the rest is
  * passed over on purpose.
  */
 static inline enum TaskRunnerStat
@@ -1352,6 +1389,42 @@ TaskRunner_RunTree(
     runner->only = NULL;
     runner->only_ud = NULL;
     return stat;
+}
+
+/*
+ * What the main queue waits for, of this queue's tasks, with no limit and nothing beside
+ * it, until none of them can go on: they wait for reads, or for the parallel queue's
+ * tasks, which the caller pumps between two calls. Whether any ran. Not a pump.
+ */
+static inline int
+TaskRunner_RunWaited(struct TaskRunner* runner)
+{
+    int ran = 0;
+
+    assert(runner);
+    assert(!runner->only);
+    assert(!runner->waited_only);
+    runner->waited_only = 1;
+    do
+    {
+        (void)TaskRunner_StepUntil(runner, 0);
+        ran |= runner->progressed;
+    } while( runner->progressed );
+    runner->waited_only = 0;
+    return ran;
+}
+
+/* Is one of them ready that the main queue waits for? */
+static inline struct ToriRS_Task const*
+TaskRunner_WaitedReady(struct TaskRunner const* runner)
+{
+    struct TaskReady* place;
+
+    assert(runner);
+    place = runner->queue->ready.rows[TASK_READY_WAITED].oldest;
+    while( place && !ToriRS_TaskWaited(TASK_READY_OF(place, struct ToriRS_Task, ready)) )
+        place = place->next;
+    return place ? TASK_READY_OF(place, struct ToriRS_Task, ready) : NULL;
 }
 
 /* Has `task` an answer it has not yet taken up: its read landed since it last

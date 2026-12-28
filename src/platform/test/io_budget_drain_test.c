@@ -14,9 +14,9 @@
  *     parallel queue, while the held list is long (its read joins the tail).
  *
  * The drain below is the App's (app_frame.c app_drain_main_body), step for
- * step: settle the main queue; while its head is parked, answer the held
- * reads the chain under it reaches (AssetNeededNow_ForEachRead +
- * PlatformX_IO_Expedite), then one BUDGETED pass of the parallel queue. Both
+ * step: settle the main queue; while its head is parked, one BUDGETED pass of the
+ * parallel queue. What the head waits for has the mark (task_trigger.h): its held read
+ * is answered when it gets it, and none it asks for later is held. Both
  * tasks must end in ONE drain, with the window long spent and the gather's
  * reads still held behind them: neither waited for a window, and nothing was
  * flushed to get them through.
@@ -216,12 +216,45 @@ runner_init(
     runner->role = role;
 }
 
+/* What the App's hooks do (app/app_waited.c). */
+struct Hooked
+{
+    struct PlatformX_IO* px;
+    struct Assets* assets;
+    struct ToriRS_TaskQueue* parallel;
+    struct ToriRS_TaskQueue* deferred;
+};
+
+static struct Hooked g_hooked;
+
 static void
-expedite_read(
-    void* ud,
+waited_counted(
+    void* user,
+    int const* count)
+{
+    struct Hooked* const h = user;
+
+    AssetLoadTask_MarkCounted(h->assets, count, h->parallel, h->deferred);
+}
+
+static void
+waited_parked(
+    void* user,
     struct ToriRS_Task* task)
 {
-    (void)PlatformX_IO_Expedite(ud, &ToriRS_IO_AskOfTrigger(task->park.trigger)->item);
+    struct Hooked* const h = user;
+
+    if( task->park.kind == TORIRS_TASK_WAIT_READ )
+        (void)PlatformX_IO_Expedite(h->px, &ToriRS_IO_AskOfTrigger(task->park.trigger)->item);
+}
+
+static int
+may_hold(
+    void* user,
+    struct ToriRS_IOItem const* item)
+{
+    (void)user;
+    return !ToriRS_TaskWaited(ToriRS_IO_AskOf(item)->landed.subs);
 }
 
 /* The App's drain, step for step (app_drain_main_body). Returns its rounds. */
@@ -229,8 +262,6 @@ static int
 drain(
     struct TaskRunner* main_queue,
     struct TaskRunner* parallel,
-    struct TaskRunner* deferred,
-    struct Assets* assets,
     struct PlatformX_IO* px)
 {
     int rounds = 0;
@@ -242,8 +273,6 @@ drain(
 
         if( stat != TASK_RUNNER_WAITING || !TaskRunner_HeadParked(main_queue) )
             break;
-        (void)AssetNeededNow_ForEachRead(
-            main_queue->queue->head, parallel->queue, deferred->queue, assets, expedite_read, px);
         scope = PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
         (void)TaskRunner_Step(parallel);
         (void)PlatformX_IO_BudgetScope(px, scope);
@@ -304,6 +333,11 @@ main(
     ToriRS_TaskQueue_SetTriggers(parallel.queue, ToriRS_TaskQueue_Triggers(main_queue.queue));
     ToriRS_TaskQueue_SetTriggers(deferred.queue, ToriRS_TaskQueue_Triggers(main_queue.queue));
     assets = Assets_New(ToriRS_TaskQueue_Triggers(main_queue.queue));
+    g_hooked = (struct Hooked){ px, assets, parallel.queue, deferred.queue };
+    ToriRS_TaskQueue_Triggers(main_queue.queue)->hooks = (struct ToriRS_WaitedHooks){
+        .counted = waited_counted, .parked = waited_parked, .user = &g_hooked };
+    ToriRS_TaskQueue_SetWaitedFor(main_queue.queue);
+    PlatformX_IO_SetHoldFilter(px, may_hold, NULL);
     assert(assets);
 
     /* The REBUILD's frame: the gather fans out, the parallel pump answers
@@ -332,14 +366,14 @@ main(
     TaskRunner_Post(&main_queue, &new_waiter("waits-on-gather", parallel.queue, gather->loads[29], 0, &done)->task);
     TaskRunner_Post(&main_queue, &new_waiter("own-load", parallel.queue, NULL, 500, &done)->task);
     {
-        int const rounds = drain(&main_queue, &parallel, &deferred, assets, px);
+        int const rounds = drain(&main_queue, &parallel, px);
         printf("drain: %d rounds, %d of 2 main tasks done, %d still held\n", rounds, done,
             PlatformX_IO_BudgetHeld(px));
     }
     CHECK(done == 2, "%d of 2 main-queue tasks ended in one drain", done);
     CHECK(main_queue.queue->head == NULL, "the main queue still has %s", main_queue.queue->head ? main_queue.queue->head->name : "-");
     PlatformX_IO_BudgetStats(px, &s);
-    CHECK(s.expedited == 2, "expedited %llu (the gather's load and the main task's own)", (unsigned long long)s.expedited);
+    CHECK(s.expedited == 1, "expedited %llu (the gather's load; the main task's own is never held)", (unsigned long long)s.expedited);
     CHECK(s.flushed == 0, "flushed %llu: the drain answered everything held", (unsigned long long)s.flushed);
     CHECK(PlatformX_IO_BudgetHeld(px) >= held_after_gather - 2,
         "the drain answered %d of the gather's held reads (it needed 1)", held_after_gather - PlatformX_IO_BudgetHeld(px));

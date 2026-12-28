@@ -74,6 +74,7 @@ app_workers_init(
     ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
     app->coop = CoopBridge_New(app->background_runner.queue, app->frame_runner.queue, app->worker_thread);
     CoopBridge_SetPatience(app->coop, app_unpack_when, app);
+    app_waited_init(app);
     CacheProvider_SetCoop(app->provider, app->coop);
     app->library = CacheLibrary_NewClient(
         app->provider, app->frame_runner.px, &app->scene, app->background_runner.queue);

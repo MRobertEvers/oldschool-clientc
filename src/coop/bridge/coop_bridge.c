@@ -52,7 +52,6 @@ struct CoopBridge
         void* user,
         struct ToriRS_Task const* task);
     void* when_user;
-    int at_once;
     int unpacks_sent;
     int unpacks_answered;
     /* The order trace, in a TASK_PROFILING build that writes one. */
@@ -341,7 +340,7 @@ static void
 unpack_start(struct BridgeTask* self)
 {
     struct CoopBridge* const bridge = self->bridge;
-    int const when = bridge->when && !bridge->at_once ? bridge->when(bridge->when_user, &self->task) : COOP_NOW;
+    int const when = bridge->when ? bridge->when(bridge->when_user, &self->task) : COOP_NOW;
     struct CoopParcel* stored = self->stored;
 
     self->stored = NULL;
@@ -739,7 +738,8 @@ job_start(
     if( job->next )
         job->next->prev = job;
     bridge->jobs = job;
-    CoopDesk_Await(&bridge->desk, kind, share, in, COOP_SCOPE_ROOT, urgent, &job->await);
+    CoopDesk_Await(
+        &bridge->desk, kind, share, in, COOP_SCOPE_ROOT, urgent || (task && ToriRS_TaskWaited(task)), &job->await);
     turn(bridge);
 }
 
@@ -929,55 +929,40 @@ CoopBridge_SetPatience(
 }
 
 int
-CoopBridge_AtOnce(
-    struct CoopBridge* bridge,
-    int on)
-{
-    int was;
-
-    assert(bridge);
-    was = bridge->at_once;
-    bridge->at_once = on;
-    if( on )
-        (void)CoopBridge_HurryAll(bridge);
-    return was;
-}
-
-int
 CoopBridge_Unpacking(struct CoopBridge const* bridge)
 {
     assert(bridge);
     return bridge->unpacking;
 }
 
-int
-CoopBridge_Hurry(
+void
+CoopBridge_WaitedFor(
     struct CoopBridge* bridge,
     struct ToriRS_Task* task)
 {
-    struct BridgeTask* const self = (struct BridgeTask*)task;
+    struct ToriRS_Trigger* const wake = task->park.trigger;
+    struct CoopJob* job = bridge->jobs;
+    struct BridgeTask* read;
 
     assert(bridge);
-    if( !CoopBridge_IsRead(task) || !self->unpack.bridge || CoopJob_Ended(&self->unpack) )
-        return 0;
-    bring_here(bridge, self->unpack.await.slots[0].id);
-    return 1;
-}
-
-int
-CoopBridge_HurryAll(struct CoopBridge* bridge)
-{
-    struct CoopJob* next;
-    int count = 0;
-
-    assert(bridge);
-    for( struct CoopJob* job = bridge->jobs; job; job = next )
+    assert(task);
+    assert(task->parked);
+    while( job && &job->wake != wake )
+        job = job->next;
+    /* Another thread's work that is not a sealed task. */
+    if( !job || CoopJob_Ended(job) )
+        return;
+    if( job->kind == COOP_KIND_ARCHIVE_UNPACK )
     {
-        next = job->next;
-        if( job->kind == COOP_KIND_ARCHIVE_UNPACK )
-            count += CoopBridge_Hurry(bridge, job->task);
+        bring_here(bridge, job->await.slots[0].id);
+        return;
     }
-    return count;
+    CoopDesk_Urgent(&bridge->desk, job->await.slots[0].id);
+    turn(bridge);
+    /* A read that nobody waited for had not named its key: it is under way now. */
+    read = task->parked && task->park.trigger == wake ? read_of(bridge, job) : NULL;
+    if( read && wake->owner != ToriRS_TaskOwner(&read->task) )
+        ToriRS_Trigger_Pass(wake, ToriRS_TaskOwner(&read->task));
 }
 
 int

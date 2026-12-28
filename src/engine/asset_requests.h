@@ -384,17 +384,13 @@ Assets_AwaitOutcome(
     int* join,
     enum AssetOutcome* outcome);
 
-/** Call `fn` with each key whose load `join` is counted on (a waiter that
- *  awaits the key through the table): what a task parked on `join` waits for.
- *  For a chain walk that must see past the table (App_TaskNeededNowFinish). */
-void
-Assets_ForEachJoinedKey(
+/** Is the load of `key` one that `join` counts? For the mark that must see past the
+ *  table (AssetLoadTask_MarkCounted). */
+bool
+Assets_Counts(
     struct Assets const* assets,
-    int const* join,
-    void (*fn)(
-        void* ud,
-        struct AssetKey key),
-    void* ud);
+    struct AssetKey key,
+    int const* join);
 
 /** A task counting on `join` is going away before its loads ended: stop
  *  counting them. `*join` is zeroed. */

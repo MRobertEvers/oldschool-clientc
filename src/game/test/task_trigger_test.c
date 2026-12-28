@@ -1781,6 +1781,126 @@ test_a_parked_script_keeps_the_next_script_behind_it(void)
     ToriRS_TriggerOwner_End(&cache, 0);
 }
 
+/* Waits for `wait`, if it has one, then says that it ran and fires its own. */
+struct Link
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct ToriRS_Trigger* wait;
+    struct ToriRS_Trigger own;
+    int* ran;
+};
+
+static enum ToriRS_TaskStep
+Link_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
+{
+    struct Link* self = (struct Link*)base;
+    (void)pass;
+    PT_BEGIN(&self->pt);
+    if( self->wait )
+        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, self->wait);
+    (*self->ran)++;
+    ToriRS_Trigger_FireIfPrimed(&self->own);
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_link_vtable = { .step = Link_Step, .free = task_free_libc };
+
+static struct Link*
+link_add(struct TaskRunner* runner, char const* name, struct Link* wait_for, int* ran)
+{
+    struct Link* t = calloc(1, sizeof(*t));
+
+    assert(t);
+    t->task.vtable = &k_link_vtable;
+    snprintf(t->task.name, sizeof(t->task.name), "%s", name);
+    t->wait = wait_for ? &wait_for->own : NULL;
+    t->ran = ran;
+    ToriRS_Trigger_Init(&t->own, "a link's");
+    ToriRS_Trigger_Prime(&t->own, ToriRS_TaskOwner(&t->task));
+    PT_INIT(&t->pt);
+    ToriRS_TaskQueue_Add(runner->queue, &t->task);
+    return t;
+}
+
+/* The mark goes down the chain when the main head parks, and on when a marked task
+ * parks or a trigger changes hands; it ends with the head's wait. */
+static void
+test_the_mark_of_what_is_waited_for(void)
+{
+    struct PlatformX_IO px = { 0 };
+    struct TaskRunner main_queue;
+    struct TaskRunner parallel;
+    struct TaskRunner background;
+    struct Link* first;
+    struct Link* second;
+    struct Link* later;
+    struct Link* other;
+    struct Link* load;
+    int head_ran = 0;
+    int load_ran = 0;
+    int waited_ran = 0;
+    int other_ran = 0;
+
+    printf("TEST: what the main head waits for has the mark\n");
+    runner_init(&main_queue, &px, TASK_RUNNER_ROLE_MAIN);
+    runner_init(&parallel, &px, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&background, &px, TASK_RUNNER_ROLE_BACKGROUND);
+    ToriRS_TaskQueue_SetWaitedFor(main_queue.queue);
+    ToriRS_TaskQueue_SetDeferred(background.queue);
+    other = link_add(&background, "other", NULL, &other_ran);
+    first = link_add(&background, "first", NULL, &waited_ran);
+    second = link_add(&background, "second", first, &waited_ran);
+    later = link_add(&background, "later", NULL, &waited_ran);
+    /* The head waits for a load on the parallel queue, and that for the other two. */
+    load = link_add(&parallel, "load", second, &load_ran);
+    (void)pump(&parallel);
+    (void)link_add(&main_queue, "head", load, &head_ran);
+
+    /* `second` has not run, so it waits for nothing yet: the mark stops there. */
+    (void)TaskRunner_SettleFrame(&main_queue);
+    CHECK(ToriRS_TaskWaited(&load->task));
+    CHECK(ToriRS_TaskWaited(&second->task));
+    CHECK(!ToriRS_TaskWaited(&first->task));
+    CHECK(TaskRunner_WaitedReady(&background) == &second->task);
+    /* It parks, and what it waits for has the mark; that ends, and it does. */
+    CHECK(TaskRunner_RunWaited(&background));
+    CHECK(waited_ran == 2);
+    CHECK(other_ran == 0);
+    CHECK(head_ran == 0);
+
+    /* The head goes on: nobody is waited for. */
+    (void)pump(&parallel);
+    (void)TaskRunner_SettleFrame(&main_queue);
+    CHECK(head_ran == 1);
+    CHECK(g_triggers.waited == 0u);
+    CHECK(!ToriRS_TaskWaited(&later->task));
+
+    /* A trigger that changes hands takes the mark to who has it now. */
+    first = link_add(&background, "holder", NULL, &waited_ran);
+    load = link_add(&parallel, "load again", first, &load_ran);
+    (void)pump(&parallel);
+    (void)link_add(&main_queue, "head again", load, &head_ran);
+    (void)TaskRunner_SettleFrame(&main_queue);
+    CHECK(ToriRS_TaskWaited(&first->task));
+    CHECK(!ToriRS_TaskWaited(&other->task));
+    ToriRS_Trigger_Pass(&first->own, ToriRS_TaskOwner(&other->task));
+    CHECK(ToriRS_TaskWaited(&other->task));
+    /* Without a clock and with nothing beside it, and the pass of everybody runs it
+     * before the older ones. */
+    CHECK(TaskRunner_WaitedReady(&background) == &other->task);
+    ToriRS_Trigger_Pass(&first->own, ToriRS_TaskOwner(&first->task));
+    (void)TaskRunner_RunUntil(&background, 0);
+    CHECK(waited_ran == 4 && other_ran == 1);
+    (void)pump(&parallel);
+    (void)TaskRunner_SettleFrame(&main_queue);
+    CHECK(head_ran == 2 && g_triggers.waited == 0u);
+    CHECK(!background.queue->head && !main_queue.queue->head && load_ran == 2);
+    runner_free(&main_queue);
+    runner_free(&parallel);
+    runner_free(&background);
+}
+
 int
 main(void)
 {
@@ -1801,6 +1921,7 @@ main(void)
     test_a_loop_through_an_inline_child_asserts();
     test_a_task_woken_behind_the_walk_gets_its_turn();
     test_a_parked_script_keeps_the_next_script_behind_it();
+    test_the_mark_of_what_is_waited_for();
     if( g_failures )
     {
         printf("task_trigger_test: %d failure(s)\n", g_failures);

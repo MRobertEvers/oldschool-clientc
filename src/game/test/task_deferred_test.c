@@ -11,10 +11,11 @@
  *      root counted on the job run; other deferred work is left alone.
  *   4. The web's landed step (TaskRunner_StepLanded): only the deferred
  *      tasks whose own reads have landed take a step.
- *   6. NEEDED NOW (AssetNeededNow): a main-queue task parked on a table
- *      load whose loader joined a heavy half on the deferred queue reaches
- *      it through the chain; finishing exactly that tree (RunTree) lands the
- *      load, and an unrelated deferred task is not stepped.
+ *   6. WAITED FOR (task_trigger.h): a main-queue task parked on a table load
+ *      whose loader joined a heavy half on the deferred queue puts the mark on
+ *      each of them; running those that have it (TaskRunner_RunWaited) lands the
+ *      load, and an unrelated deferred task is not stepped. When the main queue
+ *      goes on nobody has the mark.
  *   5. The deferred pass's load pump (TaskRunner::idle): a task a landed
  *      load readied steps on in the same pump only while the slice lasts.
  *   2. What a wait may be on (task_runner_check_park): a main- or
@@ -647,17 +648,28 @@ NeedsNow_Step(
 
 static struct ToriRS_TaskVTable k_needs_now_vtable = { .step = NeedsNow_Step, .free = task_free_libc };
 
+static struct Assets* g_marked_assets;
+
 static void
-test_needed_now(void)
+mark_counted(
+    void* user,
+    int const* count)
+{
+    struct Queues* const q = user;
+
+    AssetLoadTask_MarkCounted(g_marked_assets, count, q->parallel.queue, q->deferred.queue);
+}
+
+static void
+test_waited_for(void)
 {
     struct Queues q;
     struct Assets* assets;
     struct AssetLoader loader = { half_start, half_resident, NULL };
     struct NeedsNow* head = calloc(1, sizeof(*head));
     struct Decode* unrelated = new_decode(50);
-    struct AssetNeededNow nn;
+    struct Decode* later = new_decode(50);
     int steps = 0;
-    int one = 1;
 
     assert(head);
     queues_init(&q);
@@ -666,6 +678,9 @@ test_needed_now(void)
     g_landed_key = -1;
     assets = Assets_New(&q.triggers);
     Assets_SetLoader(assets, ASSET_KIND_MODEL, &loader);
+    g_marked_assets = assets;
+    q.triggers.hooks = (struct ToriRS_WaitedHooks){ .counted = mark_counted, .user = &q };
+    ToriRS_TaskQueue_SetWaitedFor(q.main.queue);
     head->task.vtable = &k_needs_now_vtable;
     snprintf(head->task.name, sizeof(head->task.name), "NeedsNow");
     head->assets = assets;
@@ -681,24 +696,31 @@ test_needed_now(void)
     /* The chain: head -> its count -> the table's key 5 -> the AssetLoad on
      * the parallel queue -> the loader's join -> the decode on the deferred
      * queue. Not the unrelated deferred task. */
-    TEST_CHECK(AssetNeededNow_Collect(&nn, &head->task, q.parallel.queue, q.deferred.queue, assets) == 1);
-    TEST_CHECK(strcmp(nn.roots[0]->name, "Decode") == 0);
-    TEST_CHECK(nn.roots[0] != &unrelated->task);
-    TEST_CHECK(!AssetNeededNow_Has(&nn, &unrelated->task));
-    /* Finished in place, no clock, only that tree. */
-    (void)TaskRunner_RunTree(&q.deferred, AssetNeededNow_Has, &nn, &one);
+    TEST_CHECK(ToriRS_TaskWaited(q.parallel.queue->head));
+    TEST_CHECK(q.deferred.queue->tail != &unrelated->task);
+    TEST_CHECK(ToriRS_TaskWaited(q.deferred.queue->tail));
+    TEST_CHECK(TaskRunner_WaitedReady(&q.deferred) == q.deferred.queue->tail);
+    TEST_CHECK(!ToriRS_TaskWaited(&unrelated->task));
+    /* Run with no clock, and nothing beside it. */
+    TEST_CHECK(TaskRunner_RunWaited(&q.deferred));
+    TEST_CHECK(!TaskRunner_RunWaited(&q.deferred));
     TEST_CHECK(unrelated->done == 0);
     TEST_CHECK(q.deferred.queue->head == &unrelated->task && unrelated->task.next == NULL);
     (void)TaskRunner_PumpToStandstill(&q.parallel, 1000, &steps);
     TEST_CHECK(g_landed_key == 5);
     TEST_CHECK(q.parallel.queue->head == NULL);
     TEST_CHECK(!head->task.parked);
+    /* The head goes on: what had the mark has it no more, one that is ready still
+     * goes back among the others. */
+    ToriRS_TaskQueue_Add(q.deferred.queue, &later->task);
     (void)TaskRunner_Step(&q.main);
     TEST_CHECK(q.main.queue->head == NULL);
+    TEST_CHECK(q.triggers.waited == 0);
+    TEST_CHECK(!TaskRunner_WaitedReady(&q.deferred));
     Assets_Close(assets);
     queues_free(&q);
     Assets_Free(assets);
-    printf("  needed now: a main head's load's deferred half is found down the chain and finished alone\n");
+    printf("  waited for: a main head's load's deferred half has the mark and is run alone\n");
 }
 
 
@@ -867,7 +889,7 @@ main(void)
     test_step_landed();
     test_idle_hook_within_slice();
     test_idle_hook_goes_on();
-    test_needed_now();
+    test_waited_for();
     expect_abort(body_main_waits_on_a_cycle, "a main-queue task waiting on a cycle");
     expect_abort(body_parallel_waits_on_a_cycle, "a parallel-queue task waiting on a cycle");
     expect_abort(body_main_waits_on_a_detached_trigger, "a main-queue task waiting on a detached task's trigger");

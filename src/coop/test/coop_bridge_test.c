@@ -616,10 +616,10 @@ test_unpacking(
     CHECK(CoopBridge_Stats(rig.coop).unpacks_sent == (how == 2 || how == 4), "the large one alone on the worker");
     if( how >= 3 )
     {
-        CHECK(CoopBridge_Hurry(rig.coop, read_task(&rig)), "now");
+        CoopBridge_WaitedFor(rig.coop, read_task(&rig));
         (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
         CHECK(sizes[0] > 2000000 && sizes[1] == 0, "the one it was asked of, and no other");
-        CHECK(CoopBridge_HurryAll(rig.coop) == 1, "then all that are left");
+        CoopBridge_WaitedFor(rig.coop, read_task(&rig));
         (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
         CHECK(!rig.parallel.queue->head, "without a frame");
     }
