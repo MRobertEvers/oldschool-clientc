@@ -275,32 +275,90 @@ app_overlay_chat_shown(struct WorldEntityFacet_Chat const* chat)
     return chat->timer > 0 && chat->text != MOVER_TEXT_NONE;
 }
 
+struct AppOverhead
+app_overhead_of_npc(
+    struct WorldEntity_NPC const* npc,
+    struct ToriRS_Npctype const* npctype)
+{
+    assert(npc);
+    /* A type is absent until its config has come. Only an npc's states a height;
+     * a player's is always the model's (Actor.getLogicalHeight). */
+    return (struct AppOverhead){
+        .element_id = npc->element_id,
+        .type_height = npctype ? npctype->height : -1,
+        .footprint = npctype ? npctype->footprint_size : 0,
+        .actor_level = -1,
+        .animation = &npc->animation,
+        .draw_position = &npc->draw_position,
+        .placement = &npc->view_placement,
+    };
+}
+
+struct AppOverhead
+app_overhead_of_player(struct WorldEntity_Player const* player)
+{
+    assert(player);
+    return (struct AppOverhead){
+        .element_id = player->element_id,
+        .type_height = -1,
+        .actor_level = player->grid_position.level,
+        .animation = &player->animation,
+        .draw_position = &player->draw_position,
+        .placement = &player->view_placement,
+    };
+}
+
+int
+app_overhead_height(
+    struct App* app,
+    struct AppOverhead* over)
+{
+    assert(app);
+    assert(over);
+    if( !over->height_known )
+    {
+        over->height = app_entity_overlay_height(app, over->element_id, over->type_height) +
+                       app_actor_seq_vertical_offset(app, over->animation);
+        over->height_known = true;
+    }
+    return over->height;
+}
+
+bool
+app_overhead_project(
+    struct App* app,
+    struct AppOverhead const* over,
+    int height_above_ground,
+    int* out_x,
+    int* out_y)
+{
+    assert(over);
+    return app_world_project_actor_footprint(
+               app,
+               over->placement,
+               over->actor_level,
+               (int)over->draw_position->x,
+               (int)over->draw_position->z,
+               over->footprint,
+               height_above_ground,
+               out_x,
+               out_y) != 0;
+}
+
 void
 app_overlay_build_chat(
     struct App* app,
-    int anchor_height,
-    int footprint,
+    struct AppOverhead* over,
     struct WorldEntityFacet_Chat const* chat,
-    struct WorldEntityFacet_DrawPosition const* draw_position,
-    struct WorldEntityFacet_ViewPlacement const* placement,
-    int actor_level,
     int font_id)
 {
     int screen_x, screen_y;
 
+    assert(over);
     assert(chat);
     if( !app_overlay_chat_shown(chat) || font_id < 0 )
         return;
-    if( !app_world_project_actor_footprint(
-            app,
-            placement,
-            actor_level,
-            (int)draw_position->x,
-            (int)draw_position->z,
-            footprint,
-            anchor_height,
-            &screen_x,
-            &screen_y) )
+    if( !app_overhead_project(app, over, app_overhead_height(app, over), &screen_x, &screen_y) )
         return;
 
     struct UITreeEntityOverlay shadow = {
@@ -438,14 +496,10 @@ app_overlay_player_headicon_stack(
 int
 app_overlay_build_player_headicons(
     struct App* app,
-    int anchor_height,
-    int footprint,
+    struct AppOverhead* over,
     int skull,
     int headicons,
     int lift,
-    struct WorldEntityFacet_DrawPosition const* draw_position,
-    struct WorldEntityFacet_ViewPlacement const* placement,
-    int actor_level,
     int headicons_scene,
     int pk_scene)
 {
@@ -453,19 +507,11 @@ app_overlay_build_player_headicons(
     int screen_x, screen_y;
     int count;
 
+    assert(over);
     count = app_overlay_player_headicon_stack(skull, headicons, &lift, icons);
     if( count == 0 )
         return lift;
-    if( !app_world_project_actor_footprint(
-            app,
-            placement,
-            actor_level,
-            (int)draw_position->x,
-            (int)draw_position->z,
-            footprint,
-            anchor_height + 15,
-            &screen_x,
-            &screen_y) )
+    if( !app_overhead_project(app, over, app_overhead_height(app, over) + 15, &screen_x, &screen_y) )
         return lift;
 
     for( int i = 0; i < count; i++ )
@@ -735,12 +781,9 @@ app_overlay_npc_headicons(
 void
 app_overlay_build_npc_headicon(
     struct App* app,
-    int anchor_height,
-    int footprint,
+    struct AppOverhead* over,
     struct ToriRS_Npctype const* npctype,
     struct WorldEntity_NPC const* npc,
-    struct WorldEntityFacet_DrawPosition const* draw_position,
-    struct WorldEntityFacet_ViewPlacement const* placement,
     int prayer_scene,
     int prayer_group)
 {
@@ -748,20 +791,12 @@ app_overlay_build_npc_headicon(
     int screen_x, screen_y;
     int count;
 
+    assert(over);
     assert(npc);
     count = app_overlay_npc_headicons(app, npctype, npc, prayer_scene, prayer_group, icons);
     if( count == 0 )
         return;
-    if( !app_world_project_actor_footprint(
-            app,
-            placement,
-            -1,
-            (int)draw_position->x,
-            (int)draw_position->z,
-            footprint,
-            anchor_height + 15,
-            &screen_x,
-            &screen_y) )
+    if( !app_overhead_project(app, over, app_overhead_height(app, over) + 15, &screen_x, &screen_y) )
         return;
 
     for( int i = 0; i < count; i++ )

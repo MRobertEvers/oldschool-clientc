@@ -2497,15 +2497,57 @@ app_plugin_test_tile_mark(struct App* app);
 bool
 app_overlay_chat_shown(struct WorldEntityFacet_Chat const* chat);
 
+/*
+ * An actor, as what is shown over its head is placed: the bars, splats, icons
+ * and words of one pass ask the same one.
+ *
+ * Its height is that of the pose it is drawn in this frame, and to ask it poses
+ * the model (app_entity_model_height). So it is asked by what is about to be
+ * shown and by nothing else, and once: most actors of a scene have nothing over
+ * their heads, and are out of view.
+ */
+struct AppOverhead
+{
+    int element_id;
+    int type_height; /* the npc type's own (opcode 124); -1: the model's */
+    int footprint;
+    int actor_level;
+    struct WorldEntityFacet_Animation const* animation;
+    struct WorldEntityFacet_DrawPosition const* draw_position;
+    struct WorldEntityFacet_ViewPlacement const* placement;
+    int height; /* app_overhead_height's */
+    bool height_known;
+};
+
+struct AppOverhead
+app_overhead_of_npc(
+    struct WorldEntity_NPC const* npc,
+    struct ToriRS_Npctype const* npctype);
+
+struct AppOverhead
+app_overhead_of_player(struct WorldEntity_Player const* player);
+
+/* How high above the ground its overheads hang from (deob Actor.method3494):
+ * the type's height or the posed model's, and the shown sequence's offset. */
+int
+app_overhead_height(
+    struct App* app,
+    struct AppOverhead* over);
+
+/* Where on the canvas `height_above_ground` over the actor is; false: nowhere. */
+bool
+app_overhead_project(
+    struct App* app,
+    struct AppOverhead const* over,
+    int height_above_ground,
+    int* out_x,
+    int* out_y);
+
 void
 app_overlay_build_chat(
     struct App* app,
-    int anchor_height,
-    int footprint,
+    struct AppOverhead* over,
     struct WorldEntityFacet_Chat const* chat,
-    struct WorldEntityFacet_DrawPosition const* draw_position,
-    struct WorldEntityFacet_ViewPlacement const* placement,
-    int actor_level,
     int font_id);
 
 /*
@@ -2574,14 +2616,10 @@ app_overlay_player_headicon_stack(
 int
 app_overlay_build_player_headicons(
     struct App* app,
-    int anchor_height,
-    int footprint,
+    struct AppOverhead* over,
     int skull,
     int headicons,
     int lift,
-    struct WorldEntityFacet_DrawPosition const* draw_position,
-    struct WorldEntityFacet_ViewPlacement const* placement,
-    int actor_level,
     int headicons_scene,
     int pk_scene);
 
@@ -2711,12 +2749,9 @@ app_overlay_npc_headicons(
 void
 app_overlay_build_npc_headicon(
     struct App* app,
-    int anchor_height,
-    int footprint,
+    struct AppOverhead* over,
     struct ToriRS_Npctype const* npctype,
     struct WorldEntity_NPC const* npc,
-    struct WorldEntityFacet_DrawPosition const* draw_position,
-    struct WorldEntityFacet_ViewPlacement const* placement,
     int prayer_scene,
     int prayer_group);
 

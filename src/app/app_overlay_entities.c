@@ -40,18 +40,12 @@ app_overlay_name_font(struct App* app);
 static int
 app_overlay_build_entity(
     struct App* app,
-    int element_id,
+    struct AppOverhead* over,
     bool chat_shown,
     bool splats,
     struct WorldEntityFacet_Combat const* combat,
-    struct WorldEntityFacet_DrawPosition const* draw_position,
-    struct WorldEntityFacet_ViewPlacement const* placement,
-    int actor_level,
     int font_id,
-    int hitmarks_scene,
-    int type_height,
-    struct WorldEntityFacet_Animation const* animation,
-    int footprint);
+    int hitmarks_scene);
 static struct AppOverlayPos
 app_overlay_anchor(
     struct App* app,
@@ -226,26 +220,14 @@ app_overlay_build_healthbar(
 static int
 app_overlay_build_entity(
     struct App* app,
-    int element_id,
+    struct AppOverhead* over,
     bool chat_shown,
     bool splats,
     struct WorldEntityFacet_Combat const* combat,
-    struct WorldEntityFacet_DrawPosition const* draw_position,
-    struct WorldEntityFacet_ViewPlacement const* placement,
-    int actor_level,
     int font_id,
-    int hitmarks_scene,
-    int type_height,
-    struct WorldEntityFacet_Animation const* animation,
-    int footprint)
+    int hitmarks_scene)
 {
     int cycle = app->world->cycle;
-    /* The deob's anchor, Actor/NPC.method3494: the type's opcode-124 height
-     * or the posed model's, PLUS the shown seq's vertical offset (method1181).
-     * Every overhead below projects it through method8181, i.e. from the
-     * highest ground under the actor's footprint (method2869). */
-    int height = app_entity_overlay_height(app, element_id, type_height) +
-                 app_actor_seq_vertical_offset(app, animation);
     int screen_x, screen_y;
     int bars_lift = 0;
 
@@ -262,16 +244,7 @@ app_overlay_build_entity(
      *     healthbar type spells as its persist window).
      */
     if( combat->healthbar_type >= 0 && combat->healthbar_end_cycle > cycle &&
-        app_world_project_actor_footprint(
-            app,
-            placement,
-            actor_level,
-            (int)draw_position->x,
-            (int)draw_position->z,
-            footprint,
-            height + 15,
-            &screen_x,
-            &screen_y) )
+        app_overhead_project(app, over, app_overhead_height(app, over) + 15, &screen_x, &screen_y) )
     {
         /* Above the chat line when one is up: the reference's chat takes
          * its 12 of var27 before the bars (app_overlay_bars_base_lift). */
@@ -281,16 +254,7 @@ app_overlay_build_entity(
     else if(
         combat->healthbar_type < 0 && combat->combat_cycle > cycle + 100 &&
         combat->total_health > 0 &&
-        app_world_project_actor_footprint(
-            app,
-            placement,
-            actor_level,
-            (int)draw_position->x,
-            (int)draw_position->z,
-            footprint,
-            height + 15,
-            &screen_x,
-            &screen_y) )
+        app_overhead_project(app, over, app_overhead_height(app, over) + 15, &screen_x, &screen_y) )
     {
         int bar_width = RS_HEALTHBAR_DEFAULT_WIDTH;
         int filled = (combat->health * bar_width) / combat->total_health;
@@ -351,16 +315,7 @@ app_overlay_build_entity(
         if( splat_type < 0 )
             continue;
 
-        if( !app_world_project_actor_footprint(
-                app,
-                placement,
-                actor_level,
-                (int)draw_position->x,
-                (int)draw_position->z,
-                footprint,
-                height / 2,
-                &screen_x,
-                &screen_y) )
+        if( !app_overhead_project(app, over, app_overhead_height(app, over) / 2, &screen_x, &screen_y) )
             continue;
 
         if( i == 1 )
@@ -520,7 +475,11 @@ app_overlay_build_entity(
 }
 
 /** Where one overlay's subject is this frame, or `ok = false` when the subject
- *  has gone -- which is the signal to reap the overlay, not to hide it. */
+ *  has gone -- which is the signal to reap the overlay, not to hide it.
+ *
+ *  Of an overlay with nothing in it, only whether the subject is there: scripts
+ *  keep an empty one on every npc of the scene (torirs_npc_ind_refresh), and an
+ *  actor's height poses its model (app_entity_model_height). */
 static struct AppOverlayPos
 app_overlay_anchor(
     struct App* app,
@@ -531,6 +490,7 @@ app_overlay_anchor(
     int fine_x = 0;
     int fine_z = 0;
     int height = 0;
+    bool shows;
 
     assert(app);
     assert(item);
@@ -538,26 +498,31 @@ app_overlay_anchor(
     memset(&out, 0, sizeof(out));
     if( !app->world )
         return out;
+    shows = overlay_node >= 0 && UITree_CompFirstChild(app->tree, overlay_node) >= 0;
 
     if( item->anchor == RS_OVERLAY_ANCHOR_NPC )
     {
         struct WorldEntity_NPC* npc = World_NpcGetByServerSlot(app->world, item->uid);
         if( !npc )
             return out;
+        out.subject_live = true;
+        if( !shows )
+            return out;
         fine_x = (int)npc->draw_position.x;
         fine_z = (int)npc->draw_position.z;
         height = app_entity_overlay_height(app, npc->element_id, -1);
-        out.subject_live = true;
     }
     else if( item->anchor == RS_OVERLAY_ANCHOR_PLAYER )
     {
         struct WorldEntity_Player* pl = World_PlayerGetByServerPid(app->world, item->uid);
         if( !pl )
             return out;
+        out.subject_live = true;
+        if( !shows )
+            return out;
         fine_x = (int)pl->draw_position.x;
         fine_z = (int)pl->draw_position.z;
         height = app_entity_overlay_height(app, pl->element_id, -1);
-        out.subject_live = true;
     }
     else
     {
@@ -719,6 +684,9 @@ app_entity_overlay_layout(struct App* app)
             RS_ClientTriggerRefire_Raise(&app->script_watch.trigger_refire);
             continue;
         }
+        /* Nothing in it to be drawn or hit: it is placed on the frame something is. */
+        if( UITree_CompFirstChild(app->tree, node) < 0 )
+            continue;
         /* Projection failure is camera-owned visibility, not script-owned
          * `hide`. Leaving the old layer visible here freezes an overlay at its
          * last valid coordinates when its subject crosses the near plane. */
@@ -924,6 +892,7 @@ app_overlay_in_friends_chat(
 static int
 app_overlay_build_player_name(
     struct App* app,
+    struct AppOverhead* over,
     struct WorldEntity_Player const* player,
     int lift,
     int name_font)
@@ -933,17 +902,7 @@ app_overlay_build_player_name(
 
     if( name_font < 0 || !World_PlayerName(app->world, player)[0] )
         return lift;
-    if( !app_world_project_actor_footprint(
-            app,
-            &player->view_placement,
-            player->grid_position.level,
-            (int)player->draw_position.x,
-            (int)player->draw_position.z,
-            0,
-            app_entity_overlay_height(app, player->element_id, -1) +
-                app_actor_seq_vertical_offset(app, &player->animation) + 15,
-            &screen_x,
-            &screen_y) )
+    if( !app_overhead_project(app, over, app_overhead_height(app, over) + 15, &screen_x, &screen_y) )
         return lift;
     {
         struct UITreeEntityOverlay shadow = {
@@ -973,6 +932,7 @@ app_overlay_build_player(
     struct AppOverheadAssets const* assets)
 {
     bool const chat_shown = app_overlay_chat_shown(&player->chat);
+    struct AppOverhead over = app_overhead_of_player(player);
     int lift;
 
     assert(app);
@@ -985,19 +945,7 @@ app_overlay_build_player(
      * (method10685 is the method's last call), so a hidden player keeps only
      * its bars and its chat line. */
     lift = app_overlay_build_entity(
-        app,
-        player->element_id,
-        chat_shown,
-        !player->hidden,
-        &player->combat,
-        &player->draw_position,
-        &player->view_placement,
-        player->grid_position.level,
-        assets->font_id,
-        assets->hitmarks_scene,
-        -1,
-        &player->animation,
-        0);
+        app, &over, chat_shown, !player->hidden, &player->combat, assets->font_id, assets->hitmarks_scene);
     lift = app_overlay_overhead_lift(chat_shown, lift);
     /* The name, between the bars and the icons, over a player put in the
      * scene this pass (a hidden one never is). */
@@ -1013,24 +961,13 @@ app_overlay_build_player(
                 !is_local && app->host.tables && app_overlay_in_friends_chat(app, World_PlayerName(app->world, player));
 
             if( app_overlay_player_name_shown(mask, is_local, friend_online, member) )
-                lift = app_overlay_build_player_name(app, player, lift, assets->name_font);
+                lift = app_overlay_build_player_name(app, &over, player, lift, assets->name_font);
         }
     }
     if( player->hidden )
         return lift;
     return app_overlay_build_player_headicons(
-        app,
-        app_entity_overlay_height(app, player->element_id, -1) +
-            app_actor_seq_vertical_offset(app, &player->animation),
-        0,
-        player->skull_icon,
-        player->headicon,
-        lift,
-        &player->draw_position,
-        &player->view_placement,
-        player->grid_position.level,
-        assets->headicons_scene,
-        assets->pk_scene);
+        app, &over, player->skull_icon, player->headicon, lift, assets->headicons_scene, assets->pk_scene);
 }
 
 int
@@ -1080,41 +1017,14 @@ app_build_entity_overlays(
     {
         struct WorldEntity_NPC* npc = World_EntityPoolGet(pool, i);
         struct ToriRS_Npctype* npctype;
-        int anchor;
-        int footprint;
+        struct AppOverhead over;
         if( !npc || npc->multinpc_hidden || npc->element_id < 0 )
             continue;
-        /* Only the npc branch can carry an overhead-height override; the
-         * reference reads it off the NpcComposition, which players have no
-         * equivalent of (Actor.getLogicalHeight is unconditional there). */
         npctype = CacheProvider_NpctypeGet(app->provider, npc->npc_id);
-        anchor = app_entity_overlay_height(app, npc->element_id, npctype ? npctype->height : -1) +
-                 app_actor_seq_vertical_offset(app, &npc->animation);
-        footprint = npctype ? npctype->footprint_size : 0;
+        over = app_overhead_of_npc(npc, npctype);
         (void)app_overlay_build_entity(
-            app,
-            npc->element_id,
-            app_overlay_chat_shown(&npc->chat),
-            true,
-            &npc->combat,
-            &npc->draw_position,
-            &npc->view_placement,
-            -1,
-            font_id,
-            hitmarks_scene,
-            npctype ? npctype->height : -1,
-            &npc->animation,
-            npctype ? npctype->footprint_size : 0);
-        app_overlay_build_npc_headicon(
-            app,
-            anchor,
-            footprint,
-            npctype,
-            npc,
-            &npc->draw_position,
-            &npc->view_placement,
-            headicons_scene,
-            APP_HEADICONS_PRAYER_GROUP);
+            app, &over, app_overlay_chat_shown(&npc->chat), true, &npc->combat, font_id, hitmarks_scene);
+        app_overlay_build_npc_headicon(app, &over, npctype, npc, headicons_scene, APP_HEADICONS_PRAYER_GROUP);
     }
 
     pool = &world->entities.player;
@@ -1164,20 +1074,11 @@ app_build_entity_overlays(
              i = World_EntityPoolNext(pool, i) )
         {
             struct WorldEntity_NPC* npc = World_EntityPoolGet(pool, i);
-            struct ToriRS_Npctype* npctype;
+            struct AppOverhead over;
             if( !npc || npc->multinpc_hidden || npc->element_id < 0 )
                 continue;
-            npctype = CacheProvider_NpctypeGet(app->provider, npc->npc_id);
-            app_overlay_build_chat(
-                app,
-                app_entity_overlay_height(app, npc->element_id, npctype ? npctype->height : -1) +
-                    app_actor_seq_vertical_offset(app, &npc->animation),
-                npctype ? npctype->footprint_size : 0,
-                &npc->chat,
-                &npc->draw_position,
-                &npc->view_placement,
-                -1,
-                chat_font);
+            over = app_overhead_of_npc(npc, CacheProvider_NpctypeGet(app->provider, npc->npc_id));
+            app_overlay_build_chat(app, &over, &npc->chat, chat_font);
         }
 
         pool = &world->entities.player;
@@ -1185,18 +1086,11 @@ app_build_entity_overlays(
              i = World_EntityPoolNext(pool, i) )
         {
             struct WorldEntity_Player* player = World_EntityPoolGet(pool, i);
+            struct AppOverhead over;
             if( !player || player->element_id < 0 )
                 continue;
-            app_overlay_build_chat(
-                app,
-                app_entity_overlay_height(app, player->element_id, -1) +
-                    app_actor_seq_vertical_offset(app, &player->animation),
-                0,
-                &player->chat,
-                &player->draw_position,
-                &player->view_placement,
-                player->grid_position.level,
-                chat_font);
+            over = app_overhead_of_player(player);
+            app_overlay_build_chat(app, &over, &player->chat, chat_font);
         }
     }
 
