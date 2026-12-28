@@ -370,6 +370,8 @@ land(
     int view)
 {
     struct RS_Continuation* next;
+    /* The kinds that the ledger refused (kind k is bit k): no other row asks. */
+    uint32_t refused = 0u;
     int moved = 0;
 
     assert(index);
@@ -381,8 +383,12 @@ land(
         next = row->next;
         if( !row->def || !is_over(row) || (kind != 0 && (row->kind != (uint16_t)kind || row->view != view)) )
             continue;
-        if( ledger && !row->fresh && !row->cancelled && !Ledger_Ask(ledger, row->def->unit, 1, 0) )
+        if( ledger && !row->fresh && !row->cancelled &&
+            ((refused >> row->def->unit & 1u) || !Ledger_Ask(ledger, row->def->unit, 1, 0)) )
+        {
+            refused |= 1u << row->def->unit;
             continue;
+        }
         step = step_one(index, row, 0);
         next = row->next;
         if( step < 0 )
