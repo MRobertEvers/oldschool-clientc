@@ -109,11 +109,14 @@ App_BuildFrame(
     int width,
     int height)
 {
+    int events_before;
+
     assert(app);
     assert(frame);
 
     if( RS_ClientPhase_Booting(&app->phase) )
         return false;
+    events_before = ToriDraw_SceneEvents(app->scene)->count;
 
     ToriRS_FrameInit(frame);
     ToriRS_FrameSetScene(frame, app->scene);
@@ -146,7 +149,8 @@ App_BuildFrame(
         app_world_paint(app, &eye);
         ToriRS_FrameSetWorld(
             frame, app->world, app->painter_buffer, &eye.camera, eye.pos.x, eye.pos.y, eye.pos.z);
-        frame->skybox = app_skybox_handle(app);
+        if( SkyboxSlot_Model(&app->skybox) )
+            frame->skybox = ToriDraw_ModelHandleOwned(SkyboxSlot_Model(&app->skybox));
         /* Must follow SetWorld: it resets slot 0 to the root identity. */
         app_wev_bind_frame_xforms(app, frame);
         /* Must follow the paint: a tile marker that belongs in the scene
@@ -172,6 +176,10 @@ App_BuildFrame(
                 TileMarkStage_Count(app->tile_marks));
         }
     }
+    /* A draw loads nothing and builds nothing in the scene
+     * (app_viewport_prepare_draw did). */
+    assert(ToriDraw_SceneEvents(app->scene)->count == events_before);
+    (void)events_before;
     return true;
 }
 

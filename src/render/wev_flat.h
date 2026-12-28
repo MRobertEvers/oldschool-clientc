@@ -52,22 +52,32 @@ struct WevFlatOps
     void (*destroy)(void* state, struct ToriDraw_Scene* scene);
 
     /**
-     * Bind flattened hull `wev` into its parent's painter for this frame, in
-     * place of painter_set_world_entity_view. `camera_sx/sz` are the deck-space
-     * camera tile the full-detail binding would use. Leaving the view unbound
-     * is allowed: the painter then emits the hull's markers with nothing
-     * between them. The deck is `worldviews`' view `wev->id`; anything built
-     * goes into `scene`. `debug` prints what a build made (TORIRS_WEV_DEBUG).
+     * Build what drawing flattened hull `wev` needs, into `scene`, where the
+     * deck (`worldviews`' view `wev->id`) changed since: once a frame, as the
+     * frame is published. The binding below only reads it. `debug` prints what
+     * a build made (TORIRS_WEV_DEBUG).
      */
-    void (*bind_painter)(
+    void (*prepare)(
         void* state,
         struct ToriDraw_Scene* scene,
         struct WorldviewRegistry* worldviews,
         struct Wev const* wev,
+        bool debug);
+
+    /**
+     * Bind flattened hull `wev` into its parent's painter for this frame, in
+     * place of painter_set_world_entity_view. `camera_sx/sz` are the deck-space
+     * camera tile the full-detail binding would use. Leaving the view unbound
+     * is allowed: the painter then emits the hull's markers with nothing
+     * between them. The deck is `worldviews`' view `wev->id`.
+     */
+    void (*bind_painter)(
+        void* state,
+        struct WorldviewRegistry* worldviews,
+        struct Wev const* wev,
         struct Painter* parent_painter,
         int camera_sx,
-        int camera_sz,
-        bool debug);
+        int camera_sz);
 
     /** Fill the flatten fields of the hull's frame transform (flatten_scale,
      *  flatten_y_offset, flat_hsl, flat); the rest is already set. */

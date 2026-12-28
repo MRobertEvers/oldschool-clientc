@@ -690,30 +690,43 @@ outline_destroy(
 }
 
 static void
-outline_bind_painter(
+outline_prepare(
     void* state,
     struct ToriDraw_Scene* scene,
     struct WorldviewRegistry* worldviews,
     struct Wev const* wev,
-    struct Painter* parent_painter,
-    int camera_sx,
-    int camera_sz,
     bool debug)
 {
     struct Outline* outline = state;
-    struct OutlineView* v;
+
+    assert(outline);
+    assert(wev);
+    assert(wev->id > 0);
+    assert(wev->id < WORLDVIEW_MAX);
+    outline_ensure(&outline->views[wev->id], scene, worldviews, wev, debug);
+}
+
+static void
+outline_bind_painter(
+    void* state,
+    struct WorldviewRegistry* worldviews,
+    struct Wev const* wev,
+    struct Painter* parent_painter,
+    int camera_sx,
+    int camera_sz)
+{
+    struct Outline* outline = state;
+    struct OutlineView const* v;
 
     (void)camera_sx;
     (void)camera_sz;
     assert(outline);
-    assert(scene);
     assert(worldviews);
     assert(wev);
     assert(parent_painter);
     assert(wev->id > 0 && wev->id < WORLDVIEW_MAX);
 
     v = &outline->views[wev->id];
-    outline_ensure(v, scene, worldviews, wev, debug);
     if( v->element_id >= 0 )
         painter_set_world_entity_element(parent_painter, wev->id, v->element_id);
 }
@@ -771,6 +784,7 @@ struct WevFlatOps const g_wev_flat_outline = {
     .name = "outline",
     .create = outline_create,
     .destroy = outline_destroy,
+    .prepare = outline_prepare,
     .bind_painter = outline_bind_painter,
     .bind_frame = outline_bind_frame,
     .claim_elements = outline_claim_elements,

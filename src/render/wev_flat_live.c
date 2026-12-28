@@ -35,22 +35,34 @@ live_destroy(
     (void)scene;
 }
 
+/* The deck itself is drawn: there is nothing to build. */
 static void
-live_bind_painter(
+live_prepare(
     void* state,
     struct ToriDraw_Scene* scene,
     struct WorldviewRegistry* worldviews,
     struct Wev const* wev,
+    bool debug)
+{
+    (void)state;
+    (void)scene;
+    (void)worldviews;
+    (void)wev;
+    (void)debug;
+}
+
+static void
+live_bind_painter(
+    void* state,
+    struct WorldviewRegistry* worldviews,
+    struct Wev const* wev,
     struct Painter* parent_painter,
     int camera_sx,
-    int camera_sz,
-    bool debug)
+    int camera_sz)
 {
     struct Worldview* view;
 
     (void)state;
-    (void)scene;
-    (void)debug;
     assert(worldviews);
     assert(wev);
     assert(parent_painter);
@@ -108,6 +120,7 @@ struct WevFlatOps const g_wev_flat_live = {
     .name = "live",
     .create = live_create,
     .destroy = live_destroy,
+    .prepare = live_prepare,
     .bind_painter = live_bind_painter,
     .bind_frame = live_bind_frame,
     .claim_elements = live_claim_elements,

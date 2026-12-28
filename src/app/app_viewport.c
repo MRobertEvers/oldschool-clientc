@@ -417,7 +417,8 @@ app_world_hold_op(struct App* app)
 }
 
 /* The scene font a viewport message is written in: p12, or the minimenu's
- * while p12 loads. -1: none yet. */
+ * while p12 loads. -1: none yet. Asks for the load, so it is the frame's
+ * (app_viewport_prepare_draw), never the draw's. */
 static int
 app_viewport_message_font(struct App* app)
 {
@@ -430,6 +431,19 @@ app_viewport_message_font(struct App* app)
         scene_id = app_minimenu_font_scene_id(app);
     }
     return scene_id;
+}
+
+void
+app_viewport_prepare_draw(struct App* app)
+{
+    assert(app);
+    app->world_hold.message_font =
+        app_world_blanking(app) || NetLinkWatch_Lost(&app->net_link) ? app_viewport_message_font(app) : -1;
+    /* The model a new skybox waits for may have landed: built here, its
+     * textures' loads in the scene's queue before the draw. */
+    if( app_world_visible(app) )
+        (void)app_skybox_handle(app);
+    app_wev_prepare_draw(app);
 }
 
 /* The reference's box (deob Statics.method6189): the text wrapped at 250 px in
@@ -497,7 +511,7 @@ app_emit_with_loading_box(struct App* app)
             at = i;
             break;
         }
-    font = app_viewport_message_font(app);
+    font = app->world_hold.message_font;
     font_obj = font >= 0 ? ToriDraw_SceneFontGet(app->scene, font) : NULL;
     if( !world )
         return NULL;
@@ -644,7 +658,7 @@ app_draw_viewport_message(
         }
     }
 
-    scene_id = app_viewport_message_font(app);
+    scene_id = app->world_hold.message_font;
     if( scene_id < 0 )
         return;
     font = ToriDraw_SceneFontGet(app->scene, scene_id);
@@ -703,7 +717,7 @@ app_draw_rebuild_loading_overlay(
     age_us = App_WorldHoldClockUs(app) - app->world_hold.blank_since_us;
     if( !app->world_views.emit_valid || age_us < APP_WORLD_HOLD_BOX_AFTER_US )
         return;
-    scene_id = app_viewport_message_font(app);
+    scene_id = app->world_hold.message_font;
     font = scene_id >= 0 ? ToriDraw_SceneFontGet(app->scene, scene_id) : NULL;
     if( !font )
         return;

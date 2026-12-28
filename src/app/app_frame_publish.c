@@ -401,6 +401,7 @@ app_frame_publish(struct App* app)
         app->world_views.frame = App_RunnerView(app);
         RenderSkip_NoteEmit(&app->render_skip, app->tree ? app->tree->dirty_gen : 0u);
         TaskRunner_CheckPublishedAtStandstill(&app->frame_runner, "the game frame");
+        app_viewport_prepare_draw(app);
         return 1;
     }
     return 0;

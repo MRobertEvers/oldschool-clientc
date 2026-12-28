@@ -1373,13 +1373,15 @@ struct App
     /** THE HELD WORLD PICTURE (app_world_hold_op, app_viewport.c): while the
      *  viewport is blanked (`blank`), since when on the job's clock
      *  (`blank_since_us`, App_WorldHoldClockUs); whether the renderer has
-     *  been asked to keep a picture (`kept`); built frames (`frames`). */
+     *  been asked to keep a picture (`kept`); built frames (`frames`); the
+     *  font its message is written in, -1 for none (app_viewport_prepare_draw). */
     struct
     {
         int blank;
         uint64_t blank_since_us;
         int kept;
         uint32_t frames;
+        int message_font;
     } world_hold;
     /** Previous publication identity for the retained-emit gate, and whether
      * this frame retained the list (UITree_EmitRetainGateRetained). Per-App (not

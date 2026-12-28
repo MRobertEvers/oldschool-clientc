@@ -3663,6 +3663,12 @@ app_world_visible(struct App* app);
 enum ToriRS_WorldHoldOp
 app_world_hold_op(struct App* app);
 
+/** What a draw of this frame needs loaded or built, asked for and built as the
+ *  frame is published: the viewport message's font, a new skybox, the outlines
+ *  of flattened hulls. The draw itself asks for nothing and adds nothing to the scene. */
+void
+app_viewport_prepare_draw(struct App* app);
+
 struct UITreeEmitBuffer const*
 app_emit_with_loading_box(struct App* app);
 
@@ -3739,6 +3745,10 @@ app_wev_bind_view_cameras(
     int root_cam_x,
     int root_cam_y,
     int root_cam_z);
+
+/** The flattened hulls' outlines, built where their decks changed. */
+void
+app_wev_prepare_draw(struct App* app);
 
 void
 app_wev_bind_frame_xforms(

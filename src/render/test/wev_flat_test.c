@@ -129,8 +129,11 @@ test_bind_painter(struct WevFlatOps const* ops)
     wev.flattened = true;
 
     WevFlat_Init(&flat, ops);
-    flat.ops->bind_painter(flat.state, scene, &reg, &wev, root_builder->paint->painter, 3, 4, false);
-    flat.ops->bind_painter(flat.state, scene, &reg, &wev, root_builder->paint->painter, 3, 4, false);
+    for( int frame = 0; frame < 2; frame++ )
+    {
+        flat.ops->prepare(flat.state, scene, &reg, &wev, false);
+        flat.ops->bind_painter(flat.state, &reg, &wev, root_builder->paint->painter, 3, 4);
+    }
     CHECK(flat.ops->claim_elements(flat.state, ids, 4) == 0, "an empty deck claims no element");
     flat.ops->release_view(flat.state, scene, 1);
     WevFlat_Free(&flat, scene);

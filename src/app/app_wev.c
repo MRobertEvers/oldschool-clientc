@@ -864,14 +864,7 @@ app_wev_bind_view_cameras(
 
             if( wev->flattened )
                 app->hulls.flat.ops->bind_painter(
-                    app->hulls.flat.state,
-                    app->scene,
-                    &app->worldviews,
-                    wev,
-                    parent_painter,
-                    sx,
-                    sz,
-                    app_wev_debug_enabled());
+                    app->hulls.flat.state, &app->worldviews, wev, parent_painter, sx, sz);
             else
                 painter_set_world_entity_view(
                     parent_painter, id, view->builder->paint->painter, sx, sz, 0);
@@ -885,6 +878,20 @@ app_wev_bind_view_cameras(
             queue[tail].yaw = boat_yaw;
             tail++;
         }
+    }
+}
+
+void
+app_wev_prepare_draw(struct App* app)
+{
+    assert(app);
+    for( int id = WORLDVIEW_ROOT + 1; id < WORLDVIEW_MAX; id++ )
+    {
+        if( !Wevs_IsLive(&app->wevs, id) || !WorldviewRegistry_IsLive(&app->worldviews, id) )
+            continue;
+        if( Wevs_Get(&app->wevs, id)->flattened )
+            app->hulls.flat.ops->prepare(
+                app->hulls.flat.state, app->scene, &app->worldviews, Wevs_Get(&app->wevs, id), app_wev_debug_enabled());
     }
 }
 
