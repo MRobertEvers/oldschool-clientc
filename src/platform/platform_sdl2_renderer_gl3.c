@@ -7,18 +7,16 @@
  * (u_zone_origin, gl3_bind_draw_binding); WORLD_PRESENT is the only swap.
  * Nothing is baked on arrival:
  *
- *   ADD          is a zone's record (trspk_zone_add), baked with its zone
- *                after a frame by the bake scheduler (core/trspk_bake.h),
- *                never inside a draw: a draw of a record whose zone is not
- *                up yet draws nothing that frame (trspk_bake_hold).
+ *   ADD          is a zone's record (trspk_zone_add), baked with its part when
+ *                the game asks (core/trspk_host.h), never inside a draw: a draw
+ *                of a record whose zone is not up yet draws nothing that frame
+ *                (trspk_bake_hold).
  *   ANIM_LOAD    announces a track (core/trspk_anim_track.h); each pose is
  *                baked into the retained group on the first draw that asks
  *                for it (gl3_bake_track_pose_os1).
- *   the bake     runs in the host's frame, once the picture is out
- *                (trspk_bake_host_step), as the frame's ledger allows.
  *
- * A background rebuild's zones join the window one at a time and are drawn as
- * they come up (core/trspk_zone.h). What is here is the bake, the buffers, the
+ * A rebuild's zones come one at a time and are drawn as they come up
+ * (core/trspk_zone.h). What is here is the bake, the buffers, the
  * upload and the draw.
  */
 #include "telemetry/telemetry.h"
@@ -3849,7 +3847,7 @@ gl3_world_record_count(
         renderer->dbg_timing.add_faces += (uint32_t)trspk_toridraw_face_count(model);
 }
 
-/* ---- the bake scheduler's back end (core/trspk_bake.h) ------------------------ */
+/* ---- the bake's back end (core/trspk_bake.h) ------------------------ */
 
 /* The performance counter in microseconds, without the multiply overflowing
  * on a counter that ticks in nanoseconds. */
@@ -4144,7 +4142,6 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     memset(&backend, 0, sizeof(backend));
     backend.ctx = renderer;
     backend.now_us = gl3_bake_now_us;
-    backend.scene = &renderer->scene;
     backend.device = TRSPK_BAKE_PROF_HOOK(gl3_bake_device);
     backend.report = gl3_bake_report;
     backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
@@ -4242,25 +4239,17 @@ gl3_zone_projector_drop(
 }
 
 /*
- * WORLD_CLEAR (render/torirs_render.h): view 0's static pool was cleared, so
- * its retained per-element models go -- the pose table, the announced tracks,
- * the retained group's pages. With scene_reset every zone goes too; otherwise
- * the scene drops zones by their own ZONE_DROP, and the next window keeps
- * what it has: the drawn zones' records are unbound from the elements cleared
- * (trspk_zone_world_clear), and those elements' face classes go first (that
- * cache is keyed by element: an id is the next scene's to reuse).
+ * WORLD_CLEAR (render/torirs_render.h): view 0's static pool was cleared, so its
+ * retained per-element models go -- the pose table, the announced tracks, the
+ * retained group's pages. Its zones went by their own events; with scene_reset
+ * any left go too.
  */
 static void
 gl3_ev_world_clear(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
-    struct TRSPK_ZoneTable const* table = renderer->bake.zones;
     assert(command->kind == TORIRSRC_WORLD_CLEAR);
-    if( !command->u.world_clear.scene_reset )
-        for( uint32_t z = 0u; z < table->high; z++ )
-            if( trspk_zone_get(table, z)->state != TRSPK_ZONE_FREE && !trspk_zone_get(table, z)->pending )
-                gl3_bake_zone_unbound(renderer, z);
     trspk_zone_world_clear(&renderer->bake, command->u.world_clear.scene_reset);
 
     trspk_pose_table_clear(&renderer->poses);
@@ -6609,9 +6598,6 @@ gl3_init(
             glBindTexture(GL_TEXTURE_2D, 0);
         }
     }
-    /* This lane can take a background rebuild's next window beside the drawn
-     * one (core/trspk_zone.h: the stage). */
-    ToriDraw_SceneSetRetained(gl3->scene, true);
     trspk_zone_origin_cache_reset(&gl3->zone_origin);
     return true;
 

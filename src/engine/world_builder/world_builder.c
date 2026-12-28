@@ -1,5 +1,6 @@
 #include "telemetry/telemetry.h"
 #include "world_builder.h"
+#include "engine/world_builder/world_wire_parts.h"
 #include "world/worldview.h"
 #include "engine/world_builder/scenery_element.h"
 #include "mem/torirs_mem.h"
@@ -643,8 +644,8 @@ world_builder_claim_element(
     world_builder_mark_element_keep(keep, id);
 }
 
-static void
-world_builder_reconcile_dynamic_elements(struct WorldBuilder* builder)
+void
+WorldBuilder_ReconcileElements(struct WorldBuilder* builder)
 {
     struct World* world;
     struct ToriDraw_Scene* scene;
@@ -653,6 +654,7 @@ world_builder_reconcile_dynamic_elements(struct WorldBuilder* builder)
     struct World_EntityPool* pool;
     int id;
     int next;
+    int claims = 0;
 
     assert(builder);
     world = builder->world;
@@ -660,13 +662,13 @@ world_builder_reconcile_dynamic_elements(struct WorldBuilder* builder)
     assert(world && scene);
 
     keep = (uint8_t*)ToriMem_Calloc(ToriMem_Scene(), (size_t)TORIDRAW_SCENE_MAX_ELEMENTS, 1);
-    assert(keep && "world_builder_reconcile_dynamic_elements: keep bitmap");
+    assert(keep && "WorldBuilder_ReconcileElements: keep bitmap");
     /* Written by each claim and read only where one wrote it
      * (world_builder_claim_element): no fill of its 131,072 entries in the
      * commit's frame. */
     claimed_by =
         (int*)ToriMem_Alloc(ToriMem_Scene(), (size_t)TORIDRAW_SCENE_MAX_ELEMENTS * sizeof(int));
-    assert(claimed_by && "world_builder_reconcile_dynamic_elements: claim map");
+    assert(claimed_by && "WorldBuilder_ReconcileElements: claim map");
 
     pool = &world->entities.player;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
@@ -721,7 +723,7 @@ world_builder_reconcile_dynamic_elements(struct WorldBuilder* builder)
         int* foreign =
             (int*)ToriMem_Alloc(ToriMem_Scene(), (size_t)TORIDRAW_SCENE_MAX_ELEMENTS * sizeof(int));
         int n;
-        assert(foreign && "world_builder_reconcile_dynamic_elements: foreign claim list");
+        assert(foreign && "WorldBuilder_ReconcileElements: foreign claim list");
         n = builder->foreign_dynamic_claim_fn(
             builder->foreign_dynamic_claim_userdata, world, foreign, TORIDRAW_SCENE_MAX_ELEMENTS);
         assert(n >= 0);
@@ -743,7 +745,15 @@ world_builder_reconcile_dynamic_elements(struct WorldBuilder* builder)
         ToriMem_Free(ToriMem_Scene(), foreign);
     }
 
-    for( id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL; id = next )
+    /* As many as are claimed: there is no orphan, and nothing to look for among all
+     * the elements there are. */
+    for( int i = 0; i < TORIDRAW_SCENE_MAX_ELEMENTS; i++ )
+        claims += keep[i];
+    if( claims == ToriDraw_ScenePoolCount(scene, builder->dynamic_pool) )
+        id = TORIDRAW_INTRUSIVE_NIL;
+    else
+        id = scene->elements.head;
+    for( ; id != TORIDRAW_INTRUSIVE_NIL; id = next )
     {
         struct ToriDraw_SceneElement* el;
 
@@ -775,9 +785,6 @@ WorldBuilder_NewWithSource(
     builder->assets = *assets;
     builder->note_texture_wants = 1;
     builder->scene = scene;
-    /* The zone reuse rule is the builder's: it is what knows what a build
-     * read (world_zone_facts.u.c). */
-    ToriDraw_SceneSetZoneReuseRule(scene, WorldZoneFacts_Reusable);
     builder->paint = WorldPaint_New(world, scene);
     builder->varp = varp;
     /* The root view's pair until told otherwise (WorldBuilder_SetSceneView) —
@@ -821,6 +828,7 @@ WorldBuilder_Free(struct WorldBuilder* builder)
     world_builder_hidden_release(builder);
     WorldPaint_Free(builder->paint);
     WorldBuilder_SetLayout(builder, WORLD_BUILDER_LAYOUT_STATIC);
+    ToriMem_Free(ToriMem_Scene(), builder->late);
     ToriMem_Free(ToriMem_Scene(), builder);
 }
 
@@ -907,9 +915,7 @@ static void
 world_builder_batch_end(struct WorldBuilder* builder)
 {
     assert(builder);
-    /* What the build read, for the zone reuse rules: before the End, which
-     * decides its window's keeps from it. */
-    world_zone_facts_publish(builder);
+    world_zone_facts_close(builder);
     if( builder->static_pool != TORIDRAW_SCENE_POOL_STATIC )
         return;
     ToriDraw_SceneWorldEnd(builder->scene);
@@ -955,7 +961,7 @@ world_builder_clear_scene_pool(struct WorldBuilder* builder)
     /* Static pool only: entity elements (players/npcs/objs) keep their ids
      * across a rebuild — the REBUILD_NORMAL shift relocates them instead. */
     ToriDraw_SceneClearPool(builder->scene, builder->static_pool);
-    world_builder_reconcile_dynamic_elements(builder);
+    WorldBuilder_ReconcileElements(builder);
 }
 
 /* The transient build maps, sized to the scene the teardown just reset, and
@@ -2430,9 +2436,7 @@ world_builder_build_unit(struct WorldBuilder* builder)
         if( b->batch_open )
             world_builder_batch_close(builder);
         else
-            /* A build into another pool (a stage's, a deck's): its facts all
-             * the same, for the stage that sends it. */
-            world_zone_facts_publish(builder);
+            world_zone_facts_close(builder);
         b->stage = WORLD_BUILD_STAGE_DONE;
         return;
 
@@ -2708,12 +2712,9 @@ WorldBuilder_WireHiddenPut(
     assert(builder);
     ToriDraw_WirePutI32(out, builder->hidden_loc_count);
     ToriDraw_WirePut(
-        out, builder->hidden_locs, (size_t)builder->hidden_loc_count * sizeof(struct WorldBuilderHiddenLoc));
-    /* The build's zone facts: plain data (no address crosses to the web
-     * worker's own memory), published by the build that made them. */
-    ToriDraw_WirePutI32(out, builder->zone_facts.magic == WORLD_ZONE_FACTS_MAGIC ? 1 : 0);
-    if( builder->zone_facts.magic == WORLD_ZONE_FACTS_MAGIC )
-        ToriDraw_WirePut(out, &builder->zone_facts, sizeof(builder->zone_facts));
+        out,
+        builder->hidden_locs,
+        (size_t)builder->hidden_loc_count * sizeof(struct WorldBuilderHiddenLoc));
 }
 
 void
@@ -2737,15 +2738,6 @@ WorldBuilder_WireHiddenGet(
         builder->hidden_loc_capacity = count;
         ToriDraw_WireGet(in, builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
         builder->hidden_loc_count = count;
-    }
-    /* The build's zone facts, given to the scene for this builder's pool as
-     * the build's own end would have (world_zone_facts_publish). */
-    if( ToriDraw_WireGetI32(in) )
-    {
-        ToriDraw_WireGet(in, &builder->zone_facts, sizeof(builder->zone_facts));
-        assert(builder->zone_facts.magic == WORLD_ZONE_FACTS_MAGIC);
-        builder->zone_facts_open = 1;
-        world_zone_facts_publish(builder);
     }
 }
 

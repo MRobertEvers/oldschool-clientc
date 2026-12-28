@@ -40,8 +40,8 @@ enum
     SIM_KINDS
 };
 
-static int const sim_ledger_kind[SIM_KINDS] = { LEDGER_UPLOAD, LEDGER_SCENE, LEDGER_BAKE,
-                                                LEDGER_PART,   LEDGER_SOUND, LEDGER_FREE };
+static int const sim_ledger_kind[SIM_KINDS] = { LEDGER_UPLOAD, LEDGER_PLACE, LEDGER_BAKE,
+                                                LEDGER_LAND,   LEDGER_SOUND, LEDGER_FREE };
 
 /* The order each policy asks in. The ledger's is the client's: sounds first,
  * then the zones, then the next world. */
@@ -436,7 +436,7 @@ ledger_begin(
     Ledger_SetCounted(l, way->counted);
     l->kind[LEDGER_UPLOAD].counted_amount = LEDGER_NO_LIMIT;
     l->kind[LEDGER_BAKE].counted_amount = 3 * 65536;
-    l->kind[LEDGER_PART].counted_amount = 8192;
+    l->kind[LEDGER_LAND].counted_amount = 8192;
     l->kind[LEDGER_SOUND].counted_amount = 100;
     l->kind[LEDGER_FREE].counted_amount = 1600;
 }

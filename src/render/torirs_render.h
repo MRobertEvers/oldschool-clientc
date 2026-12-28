@@ -81,21 +81,20 @@ enum ToriRS_RenderCommandKind
      *   BATCH3D_MODEL_ADD                 one record of the open zone: an
      *                                     element's model, baked once.
      *   ZONE_END(zone_x, zone_z)          the zone is complete: the renderer
-     *                                     may bake it and upload it. It is
-     *                                     never written again. With
-     *                                     size_zones 1 it joins the window
-     *                                     that is drawn, and is drawn as soon
-     *                                     as it is up; the renderer says so
-     *                                     (ToriDraw_SceneStreamZoneUp), and
-     *                                     the scene names the elements it
-     *                                     replaces in its draws until then.
-     *   ZONE_DROP(zone_x, zone_z, tag)    the zone will not be drawn again;
-     *                                     its GPU buffer goes back to a pool
-     *                                     once no frame in flight draws from
-     *                                     it. `tag` says which one: until a
-     *                                     WORLD_PRESENT two zones of one
-     *                                     coordinate can be live (the drawn
-     *                                     scene's and the next one's).
+     *                                     cuts it into parts, and bakes and
+     *                                     uploads each when the game asks
+     *                                     (core/trspk_host.h). It is never
+     *                                     written again, and is drawn as soon as
+     *                                     all of it is up and the scene shows
+     *                                     it.
+     *   ZONE_DROP(zone_x, zone_z, tag)    its elements go, and its content is not
+     *                                     what is there any more: its buffers are
+     *                                     others' once no frame in flight draws
+     *                                     from them. `tag` says which one: two
+     *                                     zones of one coordinate can be there
+     *                                     (the one shown, and the one to take its
+     *                                     place). One ZONE_DROP or ZONE_UNBIND
+     *                                     ends every ZONE_BEGIN and ZONE_KEEP.
      *   ZONE_UNBIND(zone_x, zone_z, tag)  its elements go, its content is good
      *                                     still: it is drawn no more, and the
      *                                     renderer may keep its buffers until
@@ -103,59 +102,35 @@ enum ToriRS_RenderCommandKind
      *                                     same tag brings it back, if the
      *                                     renderer has it
      *                                     (core/trspk_host.h, claim).
-     *   ZONE_KEEP(zone_x, zone_z, tag,    a zone the renderer holds, under that
-     *     keep, keep_count)               tag, is the window to come's too: it
-     *                                     is not sent again. `keep` names its
-     *                                     records' elements now, in the order
-     *                                     its adds came (the scene keeps a zone
-     *                                     only when the new members match its
-     *                                     records one for one); an
+     *   ZONE_KEEP(zone_x, zone_z, tag,    a zone that was unbound under that tag
+     *     keep, keep_count)               and claimed is drawn again: it is not
+     *                                     sent, baked or uploaded. `keep` names
+     *                                     its records' elements now, in the
+     *                                     order its adds came, one for one; an
      *                                     entry whose face_count the adds would
      *                                     not have made a record of is skipped,
      *                                     one with element_id -1 is a record
-     *                                     drawn no more. Its runtime hides go:
-     *                                     the new scene's elements are as
-     *                                     built (hides after it are theirs).
-     *                                     Ids and models only: nothing baked or
-     *                                     uploaded (a zone with a record never
-     *                                     baked -- hidden before its bake -- is
-     *                                     baked again). Begun-last for the
-     *                                     present; with size_zones 1, of the
-     *                                     drawn window, as ZONE_END says.
+     *                                     drawn no more, an animated one is
+     *                                     drawn from its track.
      *   WORLD_PRESENT(base_zone_x,        from this frame, draw the zones in
-     *     base_zone_z, size_zones)        that window (of each coordinate the
-     *                                     live zone begun or kept last). The
-     *                                     only swap. Zones the window does not
-     *                                     keep are dropped after it.
-     *   WORLD_CLEAR(scene_reset)          view 0's static pool was cleared (a
-     *                                     rebuild, or with scene_reset the
-     *                                     whole scene): every RETAINED
-     *                                     per-element model of it goes -- the
-     *                                     pose table, the announced tracks, the
-     *                                     retained group -- and the drawn
-     *                                     zones' records name no element any
-     *                                     more (their elements are gone; a
-     *                                     ZONE_KEEP names the new ones). Zones
-     *                                     go by their own ZONE_DROP; with
-     *                                     scene_reset every zone goes too,
-     *                                     pending or drawn, unnamed.
+     *     base_zone_z, size_zones)        that window, placed from its base. The
+     *                                     only swap. No command comes for a zone
+     *                                     that both windows have. Every position
+     *                                     of a command after it is from its
+     *                                     base; after a WORLD_CLEAR, of the
+     *                                     next one's.
+     *   WORLD_CLEAR(scene_reset)          view 0's static pool was cleared:
+     *                                     every RETAINED per-element model of it
+     *                                     goes -- the pose table, the announced
+     *                                     tracks, the retained group. Zones went
+     *                                     by their own ZONE_DROP or ZONE_UNBIND
+     *                                     before it; with scene_reset every zone
+     *                                     goes too, unnamed.
      *
-     * Zones begun since the last WORLD_PRESENT are the PENDING window. A
-     * build in place sends its window's zones and presents them at once: it
-     * is drawn when all of it is up (the replace path, the loading box
-     * meanwhile). A background rebuild moves the window first (THE STREAM,
-     * 3rd/toridraw/toridraw_scene.h), and its zones join it one at a time: each
-     * is drawn once it is up (ToriDraw_SceneStreamZoneUp), and what it replaces
-     * until then.
-     *
-     * A rebuild sends only the zones it cannot keep: a zone of the next
-     * window that the renderer holds at its coordinate is kept (ZONE_KEEP, as
-     * it arrives, or at a build in place's END before the present), not begun
-     * again, when the reuse rules allow (3rd/toridraw/toridraw_scene.c: the
-     * world builder's rule on what the two builds read -- the scene edge,
-     * locs reaching across zones, missing assets, build options, instance
-     * templates -- and what happened to the zone since: a varp-driven
-     * multiloc re-resolved, an add lost).
+     * The window moves first, and its zones come one at a time: each is drawn once
+     * it is up and the scene shows it, and until then what it replaces is
+     * (3rd/toridraw/toridraw_scene_zones.h). Whether a picture of the world may be
+     * drawn at all is the game's word (ToriDraw_SceneSetWorldAwaited).
      *
      * Only view 0's static pool is zoned. A world-entity view's scenery (a
      * boat's deck) is loaded and drawn per element (MODEL_LOAD), as every

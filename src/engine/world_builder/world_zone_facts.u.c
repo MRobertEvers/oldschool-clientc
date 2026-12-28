@@ -2,30 +2,19 @@
 #define WORLD_ZONE_FACTS_U_C
 
 /*
- * THE ZONE REUSE RULES (as RuneLite's GPU plugin keeps a zone across a
- * loadScene): which 8 x 8-tile zones of a rebuilt scene may keep the GPU
- * buffer the renderer holds for the same world zone, decided from what the two
- * builds READ, never from what they made. Each build records its FACTS here
- * as it goes -- cheap marks made where the builder already has the numbers,
- * once a build -- and publishes them for the window it built
- * (ToriDraw_SceneSetZoneFacts); the scene asks world_zone_facts_reusable of
- * the drawn window's facts and the next one's for each zone the renderer
- * holds, and adds what only it knows (the held zone's adds all delivered,
- * nothing made it dirty since, its records one for one the new members).
+ * WHAT A BUILD READ OF EACH ZONE, so that a zone of 8 x 8 tiles that two windows
+ * have is known to be the same without being made twice. Each build notes its
+ * FACTS here as it goes, cheap marks made where the builder already has the
+ * numbers; WorldZoneFacts_Same asks two windows' of a zone. The EDGE of a window,
+ * where the ground is not meshed and the blend and the light stop short, is not
+ * these rules': who streams the zones knows which stood at one
+ * (src/worldstream, SEAMS).
  *
- * What a zone's bake depends on, and the rule that covers it:
+ * What a zone depends on, and the rule that covers it:
  *
- *   - Fixed-kernel reach: the underlay blend reads tiles -4..+5 around a
- *     tile, lighting and heights -1..+2, the shade a tile and its four
- *     neighbours. All of it is map data, the same in any window that holds
- *     it -- except at the SCENE EDGE: tiles 0 and size-1 are not meshed, the
- *     lightmap is 0 there, the blend is clipped on tiles 1..3 and size-5..
- *     size-2, the heights at size depend on the window ((centre + 7) % 8 for
- *     a centrezone build, never written for an instance). Rule: a zone of a
- *     window's EDGE RING (index 0 or size-1) is never kept, in the old window
- *     or the new. Every other zone's own tiles read only inside the window
- *     (index 1 starts at tile 8: the blend reaches 4; index size-2 ends at
- *     size-9: the blend reaches size-4, the lighting size-7).
+ *   - Fixed-kernel reach: the underlay blend reads tiles -4..+5 around a tile,
+ *     lighting and heights -1..+2, the shade a tile and its four neighbours. All
+ *     of it is map data, the same in any window that holds it.
  *
  *   - Loc-driven reach: a loc's shadow writes the shade over its footprint
  *     (read by the light of the tiles beside it, two tiles out), its
@@ -38,52 +27,34 @@
  *     at all, yet reaches inside) or EDGE-BOUND (its footprint touches the
  *     window's last tile, whose heights at `size` are the window's own, or
  *     its contour box leaves the heightmap, where the builder leaves it
- *     uncontoured). Rule: every zone such a loc's reach (its footprint, or
- *     contour box, grown by two tiles) touches is not kept -- judged in each
- *     build, so a loc present in either window counts.
+ *     uncontoured). Rule: a zone a large loc's reach (its footprint, or contour
+ *     box, grown by two tiles) touches is never the same; one an edge-bound
+ *     loc's does is not, in a later window.
  *
  *   - Missing assets: a loc whose config, multiloc child or model was not
  *     resident is skipped silently, an overlay texture not resident bakes its
- *     average colour into the tile. Rule: the zones around such a loc or
- *     tile (two tiles out, and their neighbours) are not kept, in the build
- *     that missed it -- and so neither the window before nor after. A
- *     sequence not resident leaves its loc in its rest pose until it lands
- *     (WorldBuilder_BindLocSequence): its own model differs (and, not ruled
- *     out, its neighbours' sharelight with it), and only while it is drawn
- *     from its zone, which ends when the sequence binds (its ANIM_LOAD hides
- *     the record). So a zone (and the zones beside it) is not kept INTO a
- *     window whose build missed a sequence there (its record would be drawn, and the drawn window's may
- *     be the posed model); kept FROM one it may be (the next build either has
- *     the sequence, and the record is hidden at the keep, or misses it too
- *     and makes the same rest pose).
+ *     average colour into the tile. Rule: the zones around such a loc or tile
+ *     lack something (WorldZoneFacts_Lacks), and are made again in the next
+ *     window. A sequence not resident leaves its loc in its rest pose, but not
+ *     for long: it is bound where the loc stands (WorldBuilder_BindLocSequence).
  *
  *   - Scene-global inputs: the build kind, the low-memory rules
  *     (ToriRS_LowMem whole) and this build's level-only decision and level.
- *     Rule: equal, or nothing is kept. Only centrezone and instance builds
- *     keep anything (a chunklist build is the editor's and the offline
- *     loader's).
+ *     Rule: equal, or nothing is the same. A chunklist build is the editor's and
+ *     the offline loader's: never.
  *
  *   - Instances: a zone's content is its template's (source zone, level,
  *     rotation) and a void zone continues its neighbours' heights. Rule: the
- *     templates of the zone and its eight neighbours, on every level,
- *     including their void state, are equal.
+ *     templates of the zone and of those of its eight neighbours that both
+ *     windows have, on every level, including their void state, are equal.
  *
- *   - Varp-driven multilocs: resolved once, at placement, against the
- *     build's varps. A varp that moves afterwards re-places the loc at run
- *     time (app_world_loc_refresh_ops), and the next build resolves it the
- *     new way: the zones around it are marked dirty in the scene there
- *     (ToriDraw_SceneZoneMarkDirty), not here.
- *
- *   - Order: a zone's records are its elements in the order they were made
- *     (scenery square by square in absolute map order, each square's locs in
- *     its list order, terrain last, level, z, x), the same in any window --
- *     the scene's count check and the cross-check prove it on a run.
+ *   - Varp-driven multilocs: resolved once, at placement, against the build's
+ *     varps. The names of what stands in the zone say so (world_region_wire.u.c).
  *
  * Not covered, and why that is safe: the shademap is last-writer-wins, but the
- * writers in a zone's reach are the locs placed in both windows (the large
- * and edge-bound ones are refused above); environment switches
- * (TORIRS_STRIP_TEXTURES, TORIRS_ZBUFFER_LOCS) and the light profile do not
- * change within a session.
+ * writers in a zone's reach are the locs placed in both windows; environment
+ * switches (TORIRS_STRIP_TEXTURES, TORIRS_ZBUFFER_LOCS) and the light profile do
+ * not change within a session.
  */
 
 #include <stdio.h>
@@ -121,8 +92,8 @@ world_zone_facts_on(struct WorldBuilder const* builder)
     return builder->zone_facts_open && builder->zone_facts.size <= WORLD_ZONE_FACTS_SIDE;
 }
 
-/* A build's facts begin: its window, kind and options; every zone off the
- * edge ring safe until a mark says otherwise. After World_ResetScene and the
+/* A build's facts begin: its window, kind and options; every zone safe until a
+ * mark says otherwise. After World_ResetScene and the
  * low-memory decision (world_builder_alloc_build_maps). */
 static void
 world_zone_facts_begin(
@@ -143,11 +114,8 @@ world_zone_facts_begin(
     f->lowmem_level = builder->lowmem_level_only ? builder->lowmem_level : 0;
     builder->zone_facts_open = 1;
     builder->zone_facts_missing_hit = 0;
-    if( f->size > WORLD_ZONE_FACTS_SIDE )
-        return;
-    for( int zz = 1; zz < f->size - 1; zz++ )
-        for( int zx = 1; zx < f->size - 1; zx++ )
-            f->safe[zx + zz * f->size] = 1;
+    if( f->size <= WORLD_ZONE_FACTS_SIDE )
+        memset(f->safe, 1, (size_t)f->size * (size_t)f->size);
 }
 
 /* An instance build: its template grid (PKT_MAP_REBUILD_ZONES, indexed
@@ -170,11 +138,13 @@ world_zone_facts_instance(
                 f->templates[level][zx + zz * f->size] = zones[level * 169 + zx * 13 + zz];
 }
 
-/* No zone touching the tiles [x0, x1] x [z0, z1] (scene tiles, clamped) is
- * kept. */
+/* The zones touching the tiles [x0, x1] x [z0, z1] (scene tiles, clamped) are
+ * `value` in the table `marks`. */
 static void
-world_zone_facts_unsafe_tiles(
+world_zone_facts_mark_tiles(
     struct WorldBuilder* builder,
+    uint8_t* marks,
+    uint8_t value,
     int x0,
     int z0,
     int x1,
@@ -192,7 +162,7 @@ world_zone_facts_unsafe_tiles(
         return;
     for( int zz = z0 / 8; zz <= z1 / 8; zz++ )
         for( int zx = x0 / 8; zx <= x1 / 8; zx++ )
-            f->safe[zx + zz * f->size] = 0;
+            marks[zx + zz * f->size] = value;
 }
 
 /* A loc placed with footprint [x, x + size_x) x [z, z + size_z). */
@@ -224,7 +194,14 @@ world_zone_facts_loc(
     if( world_zone_facts_debug() )
         fprintf(stderr, "zone_facts: loc %d at %d,%d size %dx%d %s\n", builder->scenery_base_loc_id, x, z, size_x,
             size_z, large ? "large" : "edge-bound");
-    world_zone_facts_unsafe_tiles(builder, x - r, z - r, x + size_x - 1 + r, z + size_z - 1 + r);
+    world_zone_facts_mark_tiles(
+        builder,
+        large ? f->safe : f->edge_bound,
+        large ? 0 : 1,
+        x - r,
+        z - r,
+        x + size_x - 1 + r,
+        z + size_z - 1 + r);
 }
 
 /* A contoured loc: its model's box in scene tiles (from its vertices'
@@ -257,32 +234,22 @@ world_zone_facts_contour(
         f->marks.unsafe_edge++;
     if( world_zone_facts_debug() )
         fprintf(stderr, "zone_facts: contour box %d,%d..%d,%d %s\n", x0, z0, x1, z1, large ? "large" : "edge-bound");
-    world_zone_facts_unsafe_tiles(builder, x0 - r, z0 - r, x1 + r, z1 + r);
+    world_zone_facts_mark_tiles(
+        builder, large ? f->safe : f->edge_bound, large ? 0 : 1, x0 - r, z0 - r, x1 + r, z1 + r);
 }
 
-/* A loc drawn in its rest pose at scene tile (x, z): its zone is not kept
- * into this window. */
+/* A loc at scene tile (x, z) stands in its rest pose: its sequence has not come. */
 static void
 world_zone_facts_rest_pose(
     struct WorldBuilder* builder,
     int x,
     int z)
 {
-    struct WorldZoneFacts* f = &builder->zone_facts;
     if( !world_zone_facts_on(builder) )
         return;
     if( world_zone_facts_debug() )
         fprintf(stderr, "zone_facts: missing sequence at %d,%d (rest pose)\n", x, z);
-    f->marks.missing_seq++;
-    x = x < 0 ? 0 : (x >= f->size_tiles ? f->size_tiles - 1 : x);
-    z = z < 0 ? 0 : (z >= f->size_tiles ? f->size_tiles - 1 : z);
-    /* Its zone, and the zones beside it: whether a posed model merges its
-     * normals with its neighbours' (sharelight) otherwise than the rest pose
-     * does is not ruled out here. */
-    for( int zz = z / 8 - 1; zz <= z / 8 + 1; zz++ )
-        for( int zx = x / 8 - 1; zx <= x / 8 + 1; zx++ )
-            if( zx >= 0 && zz >= 0 && zx < f->size && zz < f->size )
-                f->not_into[zx + zz * f->size] = 1;
+    builder->zone_facts.marks.missing_seq++;
 }
 
 enum WorldZoneFactsMissing
@@ -311,7 +278,7 @@ world_zone_facts_missing(
         f->marks.missing_loc++;
     else
         f->marks.missing_texture++;
-    world_zone_facts_unsafe_tiles(builder, x - r, z - r, x + r, z + r);
+    world_zone_facts_mark_tiles(builder, f->safe, 0, x - r, z - r, x + r, z + r);
 }
 
 /* The flag the asset lookups below a placement raise (a model not loaded, a
@@ -328,107 +295,107 @@ world_zone_facts_take_missing(
     world_zone_facts_missing(builder, x, z, WORLD_ZONE_FACTS_MISSING_LOC);
 }
 
-/* This build's facts so far, to the scene, for the pool it builds into. */
+/* The build is done: what it marked, for the timing lines. */
 static void
-world_zone_facts_send(struct WorldBuilder* builder)
+world_zone_facts_close(struct WorldBuilder* builder)
 {
     struct WorldZoneFacts const* f = &builder->zone_facts;
+    int safe = 0;
 
-    ToriDraw_SceneSetZoneFacts(
-        builder->scene,
-        builder->static_pool,
-        f->base_tile_x,
-        f->base_tile_z,
-        f->size_tiles,
-        f,
-        sizeof(*f));
-}
-
-/* The build is done: its facts go to the scene, for the pool it built into
- * and the window it built (a stream's Begin, or a build in place's End,
- * takes them). */
-static void
-world_zone_facts_publish(struct WorldBuilder* builder)
-{
-    struct WorldZoneFacts const* f = &builder->zone_facts;
     if( !builder->zone_facts_open )
         return;
     builder->zone_facts_open = 0;
-    if( wb_timing_on() && f->size <= WORLD_ZONE_FACTS_SIDE )
-    {
-        int safe = 0;
-        for( int i = 0; i < f->size * f->size; i++ )
-            safe += f->safe[i];
-        TORI_TELEM_LINE(
-            REBUILD_TIMING,
-            "zone_facts: base=%d,%d kind=%d pool=%d safe=%d/%d unsafe_large=%d unsafe_edge=%d "
-            "missing_loc=%d "
-            "missing_seq=%d missing_texture=%d\n",
-            f->base_tile_x / 8,
-            f->base_tile_z / 8,
-            f->kind,
-            builder->static_pool,
-            safe,
-            f->size * f->size,
-            f->marks.unsafe_large,
-            f->marks.unsafe_edge,
-            f->marks.missing_loc,
-            f->marks.missing_seq,
-            f->marks.missing_texture);
-    }
-    world_zone_facts_send(builder);
+    if( !wb_timing_on() || f->size > WORLD_ZONE_FACTS_SIDE )
+        return;
+    for( int i = 0; i < f->size * f->size; i++ )
+        safe += f->safe[i] && !f->edge_bound[i];
+    TORI_TELEM_LINE(
+        REBUILD_TIMING,
+        "zone_facts: base=%d,%d kind=%d pool=%d safe=%d/%d unsafe_large=%d unsafe_edge=%d "
+        "missing_loc=%d missing_seq=%d missing_texture=%d\n",
+        f->base_tile_x / 8,
+        f->base_tile_z / 8,
+        f->kind,
+        builder->static_pool,
+        safe,
+        f->size * f->size,
+        f->marks.unsafe_large,
+        f->marks.unsafe_edge,
+        f->marks.missing_loc,
+        f->marks.missing_seq,
+        f->marks.missing_texture);
+}
+
+/* The template of zone (x, z) of the window on `level`; a zone it does not have
+ * is no zone (-1). */
+static int32_t
+world_zone_facts_template(
+    struct WorldZoneFacts const* f,
+    int level,
+    int x,
+    int z)
+{
+    return x < 0 || z < 0 || x >= f->size || z >= f->size ? -1
+                                                          : f->templates[level][x + z * f->size];
 }
 
 bool
-WorldZoneFacts_Reusable(
-    const void* drawn_facts,
-    const void* next_facts,
+WorldZoneFacts_Same(
+    struct WorldZoneFacts const* old,
+    struct WorldZoneFacts const* now,
     int zone_x,
     int zone_z)
 {
-    struct WorldZoneFacts const* a = (struct WorldZoneFacts const*)drawn_facts;
-    struct WorldZoneFacts const* b = (struct WorldZoneFacts const*)next_facts;
-    int ax;
-    int az;
-    int bx;
-    int bz;
-    assert(a);
-    assert(b);
-    assert(a->magic == WORLD_ZONE_FACTS_MAGIC);
-    assert(b->magic == WORLD_ZONE_FACTS_MAGIC);
-    /* The same kind of build, centrezone or instance, of a window the facts
-     * describe. */
-    if( a->kind != b->kind || (a->kind != WORLD_BUILD_CENTERZONE && a->kind != WORLD_BUILD_INSTANCE) )
+    int ox;
+    int oz;
+    int x;
+    int z;
+
+    assert(old);
+    assert(now);
+    assert(now->magic == WORLD_ZONE_FACTS_MAGIC);
+    if( old->magic != WORLD_ZONE_FACTS_MAGIC || old->kind != now->kind ||
+        now->kind == WORLD_BUILD_CHUNKLIST || old->size > WORLD_ZONE_FACTS_SIDE ||
+        now->size > WORLD_ZONE_FACTS_SIDE )
         return false;
-    if( a->size != b->size || a->size > WORLD_ZONE_FACTS_SIDE )
+    if( memcmp(&old->lowmem, &now->lowmem, sizeof(old->lowmem)) != 0 ||
+        old->lowmem_level_only != now->lowmem_level_only || old->lowmem_level != now->lowmem_level )
         return false;
-    /* The same build options. */
-    if( memcmp(&a->lowmem, &b->lowmem, sizeof(a->lowmem)) != 0 || a->lowmem_level_only != b->lowmem_level_only ||
-        a->lowmem_level != b->lowmem_level )
+    ox = zone_x - old->base_tile_x / 8;
+    oz = zone_z - old->base_tile_z / 8;
+    x = zone_x - now->base_tile_x / 8;
+    z = zone_z - now->base_tile_z / 8;
+    if( ox < 0 || oz < 0 || ox >= old->size || oz >= old->size || x < 0 || z < 0 ||
+        x >= now->size || z >= now->size )
         return false;
-    ax = zone_x - a->base_tile_x / 8;
-    az = zone_z - a->base_tile_z / 8;
-    bx = zone_x - b->base_tile_x / 8;
-    bz = zone_z - b->base_tile_z / 8;
-    if( ax < 0 || az < 0 || ax >= a->size || az >= a->size || bx < 0 || bz < 0 || bx >= b->size || bz >= b->size )
+    /* What is bound to the edge of the window to come is better as it is. */
+    if( !old->safe[ox + oz * old->size] || old->edge_bound[ox + oz * old->size] ||
+        !now->safe[x + z * now->size] )
         return false;
-    /* Off the edge ring, no large or edge-bound loc reaching it, nothing
-     * missing about it -- in both builds. */
-    if( !a->safe[ax + az * a->size] || !b->safe[bx + bz * b->size] )
-        return false;
-    /* Not into a window that drew a loc of it in its rest pose. */
-    if( b->not_into[bx + bz * b->size] )
-        return false;
-    /* An instance: the same templates about it, void or not. Off the edge
-     * ring, its eight neighbours are in both windows. */
-    if( a->kind == WORLD_BUILD_INSTANCE )
-        for( int level = 0; level < 4; level++ )
-            for( int dz = -1; dz <= 1; dz++ )
-                for( int dx = -1; dx <= 1; dx++ )
-                    if( a->templates[level][(ax + dx) + (az + dz) * a->size] !=
-                        b->templates[level][(bx + dx) + (bz + dz) * b->size] )
-                        return false;
+    for( int i = 0; now->kind == WORLD_BUILD_INSTANCE && i < 4 * 9; i++ )
+    {
+        int const dx = i % 3 - 1;
+        int const dz = i / 3 % 3 - 1;
+        int32_t const was = world_zone_facts_template(old, i / 9, ox + dx, oz + dz);
+        int32_t const is = world_zone_facts_template(now, i / 9, x + dx, z + dz);
+
+        /* A neighbour only one of them has is the edge's business. */
+        if( was != is && was != -1 && is != -1 )
+            return false;
+    }
     return true;
+}
+
+bool
+WorldZoneFacts_Lacks(
+    struct WorldZoneFacts const* facts,
+    int zone)
+{
+    assert(facts);
+    assert(facts->magic == WORLD_ZONE_FACTS_MAGIC);
+    if( facts->size > WORLD_ZONE_FACTS_SIDE )
+        return true;
+    return !facts->safe[zone] || facts->edge_bound[zone];
 }
 
 #endif

@@ -1,14 +1,15 @@
 /*
- * The bake scheduler (3rd/trspk/core/trspk_bake.h) beside its zones (those
- * are test-trspk-zone's): the frame's ledger, the frame-locked rule, a
- * frame the renderer did not step, and the retained group's page pool. A fake back end: a clock the
- * bakes advance, buffers that are only numbered. No GL.
+ * The bake (3rd/trspk/core/trspk_bake.h) beside its zones (those are
+ * test-trspk-zone's): the host's step, when a window is said to be whole, and the
+ * retained group's page pool. A fake back end: a clock the bakes advance, buffers
+ * that are only numbered. No GL.
  *
  *   make -C src test-trspk-bake            (and, BAKE_PROFILING,
  *   make -C src test-trspk-bake-profile     its reports well-formed)
  */
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
+#include "core/trspk_host.h"
 #include "toridraw_scene.h"
 
 #include <assert.h>
@@ -96,9 +97,6 @@ struct Fake
     int buffers_deleted;
     int records_baked;
     int wholes;
-    /* The plan: 'z' a zone's record baked, 'f' a frame. */
-    int log[20000];
-    int log_count;
 };
 
 static uint64_t
@@ -155,11 +153,6 @@ fake_zone_bake(
     (void)triangles;
     (void)vertex_base;
     f->records_baked++;
-    if( f->log_count < (int)(sizeof(f->log) / sizeof(f->log[0])) - 1 )
-    {
-        f->log[f->log_count++] = 'z';
-        f->log[f->log_count++] = record;
-    }
     /* Read directly, not through the back end's clock: the fake's cost. */
     f->now += (uint64_t)r->vertex_count * f->us_per_vertex;
 }
@@ -191,26 +184,9 @@ fake_zone_window(
         ((struct Fake*)ctx)->wholes++;
 }
 
-/* The frame's ledger, on the fake's clock: counted when frames are locked. */
+/* The frame's ledger, on the fake's clock. */
 #define PERIOD_US 16667u
 static struct Ledger g_ledger;
-
-static void
-frame_locked(bool locked)
-{
-    Ledger_SetCounted(&g_ledger, locked);
-}
-
-static void
-ledger_frame(
-    struct Fake* f,
-    uint64_t start_us)
-{
-    g_ledger.now_ud = f;
-    g_ledger.holding = trspk_bake_world_pending(&f->bake);
-    Ledger_Open(&g_ledger, start_us, PERIOD_US);
-    Ledger_Drawn(&g_ledger, start_us + PERIOD_US);
-}
 
 static void
 host_step(
@@ -221,16 +197,6 @@ host_step(
     Ledger_Open(&g_ledger, f->now, PERIOD_US);
     Ledger_Drawn(&g_ledger, 0u);
     trspk_bake_host_step(&g_ledger, can_upload);
-}
-
-static void
-bake_step(
-    struct Fake* f,
-    uint64_t start_us)
-{
-    ledger_frame(f, start_us);
-    trspk_bake_drawn(&f->bake, start_us);
-    trspk_bake_step(&f->bake, &g_ledger);
 }
 
 static void
@@ -246,11 +212,9 @@ fake_init(
     f->us_per_vertex = 1u;
     f->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(f->scene);
-    ToriDraw_SceneSetRetained(f->scene, true);
     memset(&backend, 0, sizeof(backend));
     backend.ctx = f;
     backend.now_us = fake_now;
-    backend.scene = &f->scene;
     backend.buffer_create = fake_buffer_create;
     backend.buffer_delete = fake_buffer_delete;
     backend.zone_bake = fake_zone_bake;
@@ -277,179 +241,100 @@ fake_free(struct Fake* f)
     f->scene = NULL;
 }
 
-/* A size x size window from (bx, bz) of zones of `records` records of
- * `faces` faces, sent and presented as a build in place. */
+/* A window of `size` x `size` zones of four records, sent. */
 static void
-window_in_place(
+send_window(
     struct Fake* f,
-    int bx,
-    int bz,
-    int size,
-    uint64_t key,
-    int records,
-    uint32_t faces)
+    int size)
 {
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Position position;
     memset(&model, 0, sizeof(model));
     memset(&position, 0, sizeof(position));
-    for( int z = 0; z < size; z++ )
-        for( int x = 0; x < size; x++ )
-        {
-            trspk_zone_begin(&f->bake, bx + x, bz + z, key);
-            for( int i = 0; i < records; i++ )
-                trspk_zone_add(&f->bake, bx + x, bz + z, ((x * 64 + z) * 64) + i + (int)key * 100000, 0, 0,
-                    faces * 3u, model, &position);
-            trspk_zone_end(&f->bake, bx + x, bz + z);
-        }
-    trspk_zone_present(&f->bake, bx, bz, size);
+    trspk_zone_present(&f->bake, 0, 0, size);
+    for( int i = 0; i < size * size; i++ )
+    {
+        trspk_zone_begin(&f->bake, i % size, i / size, 1u);
+        for( int r = 0; r < 4; r++ )
+            trspk_zone_add(&f->bake, i % size, i / size, i * 4 + r, 0, 0, 900u, model, &position);
+        trspk_zone_end(&f->bake, i % size, i / size);
+    }
 }
 
-/* One frame: its draws ask for every record of the presented window, then the
- * after-frame step after `work_us` of the frame's own work. Returns the draws
- * held. */
-static int
-frame(
+static void
+bring_up(
     struct Fake* f,
-    uint64_t work_us)
+    int x,
+    int z)
 {
-    struct TRSPK_ZoneTable const* table = f->bake.zones;
-    uint64_t const start = f->now;
-    int held = 0;
-    for( uint32_t z = 0u; z < table->high; z++ )
+    struct TRSPK_ZonePart const* parts;
+    int const count = trspk_host_zone_parts(x, z, 1u, &parts);
+    (void)f;
+    for( int p = 0; p < count; p++ )
     {
-        struct TRSPK_Zone const* zone = &table->zones[z];
-        if( !zone->presented )
-            continue;
-        for( uint32_t i = 0u; i < zone->record_count; i++ )
-        {
-            struct TRSPK_ZoneRecord const* r = trspk_zone_record(table, zone->records[i]);
-            held += trspk_bake_hold(&f->bake, r->element_id, r->anim_index, r->pose_id) ? 1 : 0;
-        }
+        trspk_host_zone_bake(x, z, 1u, p, 0u, parts[p].vertices);
+        CHECK(trspk_host_zone_buffer(x, z, 1u, p) && trspk_host_zone_send(x, z, 1u, p), "sent");
     }
-    f->now += work_us;
-    bake_step(f, start);
-    f->now += 1000u; /* to the next frame */
-    if( f->log_count < (int)(sizeof(f->log) / sizeof(f->log[0])) - 1 )
-    {
-        f->log[f->log_count++] = 'f';
-        f->log[f->log_count++] = held;
-    }
-    return held;
+}
+
+/* A frame, and its step. */
+static void
+frame(struct Fake* f)
+{
+    trspk_bake_drawn(&f->bake, f->now);
+    host_step(f, true);
+    f->now += PERIOD_US;
 }
 
 /* ---- the tests ------------------------------------------------------------ */
 
-/* A window presented before it is up, on frames that are over already: the
- * loading box is all there is to see, so the bake has half of each (1 us a
- * vertex, 16 zones of 900). */
+/* "whole" is said once a window, when all of it has been up for a while. */
 static void
-test_window_with_holes_has_half_of_an_overrun_frame(void)
+test_whole_is_said_once(void)
 {
     struct Fake f;
-    int frames = 0;
-    printf("TEST: a window with holes is baked at half a period a frame, however heavy the frame\n");
+    printf("TEST: a window is said to be whole once, when nothing more came for a while\n");
     fake_init(&f, 0u);
-    frame_locked(false);
-    window_in_place(&f, 0, 0, 4, 1u, 10, 30u);
-    while( trspk_bake_world_pending(&f.bake) && frames < 100 )
+    frame(&f);
+    send_window(&f, 2);
+    for( int i = 0; i < 3; i++ )
     {
-        (void)frame(&f, 70000u);
-        frames++;
+        bring_up(&f, i % 2, i / 2);
+        for( int k = 0; k < 50; k++ )
+            frame(&f);
+        CHECK(f.wholes == 0, "one is missing");
     }
-    CHECK(frames <= 3, "a window with holes was whole in %d frames", frames);
+    bring_up(&f, 1, 1);
+    for( uint32_t k = 1u; k < TRSPK_ZONE_WHOLE_FRAMES; k++ )
+        frame(&f);
+    CHECK(f.wholes == 0, "not yet");
+    for( int k = 0; k < 100; k++ )
+        frame(&f);
+    CHECK(f.wholes == 1, "once (%d)", f.wholes);
+    trspk_zone_present(&f.bake, 1, 0, 2);
+    for( int k = 0; k < 100; k++ )
+        frame(&f);
+    CHECK(f.wholes == 2, "and of the next window (%d)", f.wholes);
     fake_free(&f);
 }
 
-/* Two runs of the same work, frame locked, at very different speeds. */
-static int
-run_locked_plan(
-    struct Fake* f,
-    uint64_t us_per_vertex,
-    int frames_out[16])
-{
-    struct ToriDraw_ModelHandle model;
-    struct ToriDraw_Position position;
-    int up = -1;
-    memset(&model, 0, sizeof(model));
-    memset(&position, 0, sizeof(position));
-    fake_init(f, 0u);
-    f->us_per_vertex = us_per_vertex;
-    frame_locked(true);
-    window_in_place(f, 0, 0, 3, 1u, 40, 800u);
-    for( int i = 0; i < 8; i++ )
-        frames_out[i] = frame(f, 0u);
-    /* Then a window elsewhere, whose zones join it. */
-    trspk_zone_present(&f->bake, 10, 10, 9);
-    for( int z = 0; z < 9; z++ )
-    {
-        trspk_zone_begin(&f->bake, 10 + z, 10, 2u);
-        for( int i = 0; i < 40; i++ )
-            trspk_zone_add(&f->bake, 10 + z, 10, 50000 + z * 64 + i, 0, 0, 2400u, model, &position);
-        trspk_zone_end(&f->bake, 10 + z, 10);
-        trspk_zone_join_window(&f->bake, 10 + z, 10, 2u);
-    }
-    for( int i = 8; i < 16; i++ )
-    {
-        frames_out[i] = frame(f, 0u);
-        if( up < 0 && f->bake.zones->queue_count == 0u )
-            up = i;
-    }
-    frame_locked(false);
-    return up;
-}
-
 static void
-test_frame_locked_reads_no_clock(void)
-{
-    static struct Fake a;
-    static struct Fake b;
-    int held_a[16];
-    int held_b[16];
-    int up_a;
-    int up_b;
-    printf(
-        "TEST: frame locked, the bake reads no clock: a slow machine bakes and draws the same\n");
-    up_a = run_locked_plan(&a, 1u, held_a);
-    up_b = run_locked_plan(&b, 900u, held_b);
-    CHECK(a.log_count == b.log_count && memcmp(a.log, b.log, (size_t)a.log_count * sizeof(int)) == 0,
-        "the plans differ (%d vs %d entries)", a.log_count, b.log_count);
-    CHECK(memcmp(held_a, held_b, sizeof(held_a)) == 0, "the held draws differ");
-    CHECK(up_a >= 0 && up_a == up_b, "up on frame %d vs %d", up_a, up_b);
-#if !TORIRS_BAKE_PROFILING
-    CHECK(a.now_calls == 0 && b.now_calls == 0, "the clock was read %d / %d times", a.now_calls, b.now_calls);
-#endif
-    CHECK(held_a[0] == 9 * 40 && held_a[7] == 0, "held %d first, %d once whole", held_a[0], held_a[7]);
-    fake_free(&a);
-    fake_free(&b);
-}
-
-static void
-test_withheld_frame_bakes(void)
+test_step_without_a_surface(void)
 {
     struct Fake f;
     uint32_t before;
-    printf("TEST: a frame the renderer did not step (skipped, held) still bakes; a surfaceless one does not\n");
+    printf("TEST: a frame that was not drawn is stepped; one without a surface, or a renderer, is not\n");
     fake_init(&f, 0u);
-    frame_locked(true);
-    window_in_place(&f, 0, 0, 4, 1u, 40, 800u);
-    (void)frame(&f, 0u); /* the renderer stepped once: it is the active one */
-    before = f.bake.zones->queue_count;
-    CHECK(before > 0u, "nothing left to bake");
-    frame_locked(true);
+    host_step(&f, true);
+    CHECK(f.bake.frame_serial == 0u, "it did not draw yet");
+    frame(&f);
+    before = f.bake.frame_serial;
+    host_step(&f, true);
+    CHECK(f.bake.frame_serial == before + 1u, "a skipped frame is stepped");
     host_step(&f, false);
-    CHECK(f.bake.zones->queue_count == before, "a frame without a surface baked");
-    for( int i = 0; i < 20 && f.bake.zones->queue_count > 0u; i++ )
-    {
-        frame_locked(true);
-        host_step(&f, true);
-    }
-    CHECK(f.bake.zones->queue_count == 0u, "%u left after twenty undrawn frames", f.bake.zones->queue_count);
-    CHECK(f.wholes == 1, "whole said %d times", f.wholes);
-    frame_locked(false);
+    CHECK(f.bake.frame_serial == before + 1u, "no surface: not");
     fake_free(&f);
-    /* Freed: no scheduler is stepped. */
-    frame_locked(false);
+    /* Freed: nothing is stepped. */
     host_step(&f, true);
 }
 
@@ -477,7 +362,7 @@ test_pose_pages_never_written_in_flight(void)
     for( int i = 0; i < 60; i++ )
     {
         uint32_t buffer;
-        (void)frame(&f, 0u);
+        frame(&f);
         trspk_bake_page_drawn(&f.bake, 0u);
         buffer = trspk_bake_page_write(&f.bake, 0u, &previous, &fresh);
         CHECK(buffer != 0u && buffer < 64u, "frame %d: buffer %u", i, buffer);
@@ -493,7 +378,7 @@ test_pose_pages_never_written_in_flight(void)
     CHECK(f.pages_made <= (int)TRSPK_BAKE_FRAMES_IN_FLIGHT + 2, "a ring of %d page buffers", f.pages_made);
     /* Not drawn for a while: written in place again. */
     for( int i = 0; i < 5; i++ )
-        (void)frame(&f, 0u);
+        frame(&f);
     {
         uint32_t const current = trspk_bake_page_buffer(&f.bake, 0u);
         CHECK(trspk_bake_page_write(&f.bake, 0u, &previous, &fresh) == current && previous == 0u,
@@ -503,7 +388,7 @@ test_pose_pages_never_written_in_flight(void)
     trspk_bake_pages_trim(&f.bake, 0u);
     CHECK(f.bake.pool.page_count == 0u, "pages left %u", f.bake.pool.page_count);
     for( uint32_t i = 0u; i < TRSPK_BAKE_POOL_QUIET_FRAMES + 16u; i++ )
-        (void)frame(&f, 0u);
+        frame(&f);
     CHECK(f.bake.pool.spare_page_count == 0u, "spare pages left after the quiet period: %u",
         f.bake.pool.spare_page_count);
     CHECK(f.buffers_deleted == f.pages_made, "deleted %d of %d", f.buffers_deleted, f.pages_made);
@@ -525,14 +410,12 @@ test_gpu_cap(void)
 int
 main(void)
 {
-    test_window_with_holes_has_half_of_an_overrun_frame();
-    test_frame_locked_reads_no_clock();
-    test_withheld_frame_bakes();
+    test_whole_is_said_once();
+    test_step_without_a_surface();
     test_pose_pages_never_written_in_flight();
     test_gpu_cap();
 #if TORIRS_BAKE_PROFILING
-    /* Every report one JSON object, and the in-place windows' captures closed
-     * whole. */
+    /* Every report one JSON object, and the windows' captures closed whole. */
     printf("TEST: the bake profile's reports (%d, %d captures, %d whole)\n", g_reports, g_profiles, g_profiles_whole);
     CHECK(g_reports > 0 && g_reports_bad == 0, "%d of %d reports malformed", g_reports_bad, g_reports);
     CHECK(g_profiles > 0 && g_profiles_whole > 0, "no capture closed on a whole window");

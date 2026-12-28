@@ -19,7 +19,8 @@ enum LedgerKindId
     LEDGER_SOUND,     /* a step of an effect's render: 1 */
     LEDGER_SAMPLE,    /* a step of a sample's decode: 1 */
     LEDGER_DECODE,    /* a step of a model's, a sprite's or a sequence's decode: 1 */
-    LEDGER_SKELETAL,  /* a step of a skeletal animation's making: thousands of rscache's units of work */
+    LEDGER_SKELETAL,  /* a step of a skeletal animation's making: thousands of rscache's units of
+                         work */
     LEDGER_CONFIG,    /* a step of a config group's split: 1 */
     LEDGER_READ,      /* a cache read answered on this thread, less its unpacking: 1 */
     LEDGER_UNPACK,    /* a step of an archive's unpacking: thousands of rscache's units of work */
@@ -30,8 +31,6 @@ enum LedgerKindId
     /* The next world. */
     LEDGER_SCAN,  /* map squares walked for what they name */
     LEDGER_FACES, /* models walked for their textures */
-    LEDGER_PART,  /* elements of a new world given their places */
-    LEDGER_SCENE, /* one of the two larger pieces of its region: the region's KB */
     LEDGER_BUILD, /* a unit of the build on this thread: 1 */
     LEDGER_BIND,  /* a sequence given to the locs that play it: 1 */
     /* The world stream's own (worldstream/worldstream.h), with UPLOAD, BUFFER,
@@ -43,12 +42,12 @@ enum LedgerKindId
     LEDGER_LAND,    /* a zone read onto its elements: its units (KB) */
     LEDGER_SHOW,    /* zones whose version changes in the picture: zones */
     /* The rest. */
-    LEDGER_MAP,   /* a step of the world map's decode: 1 */
+    LEDGER_MAP,    /* a step of the world map's decode: 1 */
     LEDGER_REGION, /* a region of it decoded: 1 */
-    LEDGER_MUSIC, /* a step of a song's unpacking: 1 */
-    LEDGER_JIT,   /* scripts written into the script store */
-    LEDGER_RETIRE, /* half of a swapped-out world freed: 1 */
-    LEDGER_FREE,  /* its models freed: models */
+    LEDGER_MUSIC,  /* a step of a song's unpacking: 1 */
+    LEDGER_JIT,    /* scripts written into the script store */
+    LEDGER_RETIRE, /* a part of a used region freed: 1 */
+    LEDGER_FREE,   /* its models freed: models */
     LEDGER_KIND_COUNT,
 
     LEDGER_FIRST_LATE = LEDGER_UPLOAD
@@ -58,35 +57,15 @@ static inline char const*
 LedgerKindId_Name(int kind)
 {
     static char const* const names[LEDGER_KIND_COUNT] = {
-        [LEDGER_SMALL] = "small",
-        [LEDGER_BODY] = "body",
-        [LEDGER_BIND] = "bind",
-        [LEDGER_SOUND] = "sound",
-        [LEDGER_SAMPLE] = "sample",
-        [LEDGER_DECODE] = "decode",
-        [LEDGER_SKELETAL] = "skeletal",
-        [LEDGER_CONFIG] = "config",
-        [LEDGER_READ] = "read",
-        [LEDGER_UNPACK] = "unpack",
-        [LEDGER_UPLOAD] = "upload",
-        [LEDGER_BUFFER] = "buffer",
-        [LEDGER_BAKE] = "bake",
-        [LEDGER_SCAN] = "scan",
-        [LEDGER_FACES] = "faces",
-        [LEDGER_PART] = "part",
-        [LEDGER_SCENE] = "scene",
-        [LEDGER_BUILD] = "build",
-        [LEDGER_START] = "start",
-        [LEDGER_PLACE] = "place",
-        [LEDGER_COMMIT] = "commit",
-        [LEDGER_PACKETS] = "packets",
-        [LEDGER_LAND] = "land",
-        [LEDGER_SHOW] = "show",
-        [LEDGER_MAP] = "map",
-        [LEDGER_REGION] = "region",
-        [LEDGER_MUSIC] = "music",
-        [LEDGER_JIT] = "jit",
-        [LEDGER_RETIRE] = "retire",
+        [LEDGER_SMALL] = "small",       [LEDGER_BODY] = "body",       [LEDGER_BIND] = "bind",
+        [LEDGER_SOUND] = "sound",       [LEDGER_SAMPLE] = "sample",   [LEDGER_DECODE] = "decode",
+        [LEDGER_SKELETAL] = "skeletal", [LEDGER_CONFIG] = "config",   [LEDGER_READ] = "read",
+        [LEDGER_UNPACK] = "unpack",     [LEDGER_UPLOAD] = "upload",   [LEDGER_BUFFER] = "buffer",
+        [LEDGER_BAKE] = "bake",         [LEDGER_SCAN] = "scan",       [LEDGER_FACES] = "faces",
+        [LEDGER_BUILD] = "build",       [LEDGER_START] = "start",     [LEDGER_PLACE] = "place",
+        [LEDGER_COMMIT] = "commit",     [LEDGER_PACKETS] = "packets", [LEDGER_LAND] = "land",
+        [LEDGER_SHOW] = "show",         [LEDGER_MAP] = "map",         [LEDGER_REGION] = "region",
+        [LEDGER_MUSIC] = "music",       [LEDGER_JIT] = "jit",         [LEDGER_RETIRE] = "retire",
         [LEDGER_FREE] = "free",
     };
     return kind >= 0 && kind < LEDGER_KIND_COUNT ? names[kind] : "none";

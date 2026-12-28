@@ -162,7 +162,9 @@ _Static_assert(LEDGER_KIND_COUNT <= 32, "a bit a kind in WorldStream::refused");
 _Static_assert(
     WORLD_STREAM_SIDE_MAX * WORLD_STREAM_SIDE_MAX * ZONES_A_PLACE + REGION_SLOTS <= SLOT_MASK,
     "a slot fits its bits");
-_Static_assert(SLOT_MASK <= INT16_MAX, "and an int16_t");
+_Static_assert(
+    SLOT_MASK <= INT16_MAX,
+    "and an int16_t");
 
 /* ---- the state ------------------------------------------------------------- */
 

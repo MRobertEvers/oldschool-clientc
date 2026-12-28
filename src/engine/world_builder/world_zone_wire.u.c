@@ -6,8 +6,8 @@
 #include "toridraw_shared_model.h"
 
 /*
- * ONE ZONE AS BYTES: the models of its locs and of its tiles, each by the
- * writer's element index. A model many placements share, and the faces they
+ * ONE ZONE AS BYTES: its head, the writer's element indices, and the models of its
+ * locs and of its tiles in that order. A model many placements share, and the faces they
  * lend, are written where a zone first names them and by key after that; what
  * another zone brought is passed over where it is read. The reader keeps the
  * zone's own in the zone's memory and the rest in its scene's.
@@ -32,6 +32,8 @@ struct WorldWireSeen
 
 #define WORLD_WIRE_LENT_TAG ((int64_t)1 << 62)
 #define WORLD_WIRE_COLOURS_TAG INT64_MIN
+/* A key without the writer's generation, which is its own. */
+#define WORLD_WIRE_KEY_MASK (((int64_t)1 << 40) - 1)
 
 /* What a zone says of the sequence an element has none of yet. */
 enum
@@ -106,7 +108,6 @@ world_zone_put_model(
     size_t bytes_at;
 
     assert(el);
-    ToriDraw_WirePutI32(out, ToriDraw_ElementIndexOfRaw(element_id));
     ToriDraw_WirePutI32(out, el->animation ? el->anim_seq_id : no_seq);
     if( el->model.kind == TORIDRAWMK_MODEL )
     {
@@ -117,7 +118,7 @@ world_zone_put_model(
     if( el->model.kind == TORIDRAWMK_MODEL_SHARED )
     {
         ToriDraw_WirePutI32(out, WORLD_WIRE_SHARED);
-        ToriDraw_WirePutI64(out, el->model.u.shared->key);
+        ToriDraw_WirePutI64(out, el->model.u.shared->key & WORLD_WIRE_KEY_MASK);
         world_wire_size_begin(out, &bytes_at);
         if( !world_wire_seen(seen, el->model.u.shared->key) )
             ToriDraw_WireModelPut(out, &el->model.u.shared->base);
@@ -130,7 +131,7 @@ world_zone_put_model(
         uint64_t const colours = ToriDraw_ModelLentColoursName(el->model.u.lent);
 
         ToriDraw_WirePutI32(out, WORLD_WIRE_LENT);
-        ToriDraw_WirePutI64(out, key);
+        ToriDraw_WirePutI64(out, key & WORLD_WIRE_KEY_MASK);
         world_wire_size_begin(out, &bytes_at);
         if( !world_wire_seen(seen, key | WORLD_WIRE_LENT_TAG) )
             ToriDraw_WireSharedFacesPut(out, el->model.u.lent);
@@ -177,6 +178,37 @@ world_zone_tiles(
 
 #define WORLD_ZONE_TILES_MAX (WORLD_MAP_TERRAIN_LEVELS * 64)
 
+/* The same bytes, the same number: it says that a zone is what the renderer holds
+ * still. */
+static uint64_t
+world_zone_content(
+    uint8_t const* at,
+    size_t size)
+{
+    uint64_t sum = 0x9e3779b97f4a7c15ull ^ size;
+
+    for( size_t i = 0; i < size; i += sizeof(uint64_t) )
+    {
+        uint64_t word = 0;
+
+        memcpy(&word, at + i, size - i < sizeof(word) ? size - i : sizeof(word));
+        sum = (sum ^ word) * 0xff51afd7ed558ccdull;
+        sum ^= sum >> 32;
+    }
+    return sum;
+}
+
+static int
+world_zone_faces(
+    struct WorldBuilder* builder,
+    int element_id)
+{
+    struct ToriDraw_ModelHandle const model =
+        ToriDraw_SceneElementGet(builder->scene, element_id)->model;
+
+    return ToriDraw_ModelKindIsFull(model.kind) ? ToriDraw_ModelRead(model)->face_count : 0;
+}
+
 void
 WorldBuilder_ZonePut(
     struct WorldBuilder* builder,
@@ -184,28 +216,34 @@ WorldBuilder_ZonePut(
     struct ToriDraw_WireOut* out)
 {
     struct WorldBuildZones const* z;
-    struct WorldZoneFacts const* f;
     struct WorldWireSeen seen = { 0 };
+    struct WorldZoneHead head = { 0 };
     int tiles[WORLD_ZONE_TILES_MAX];
     int tile_count;
+    size_t const head_at = out->at;
+    size_t models_at;
 
     assert(builder);
     assert(out);
     z = &builder->zones;
-    f = &builder->zone_facts;
     assert(zone >= 0);
     assert(zone < z->size * z->size);
     tile_count = world_zone_tiles(builder, zone, tiles);
-    ToriDraw_WirePutI32(out, zone);
-    /* Making a zone can only find a zone less safe to keep. */
-    ToriDraw_WirePut(out, f->safe, sizeof(f->safe));
-    ToriDraw_WirePut(out, f->not_into, sizeof(f->not_into));
-    ToriDraw_WirePut(out, &f->marks, sizeof(f->marks));
-    ToriDraw_WirePutI32(out, z->member_first[zone + 1] - z->member_first[zone] + tile_count);
+    head.zone = zone;
+    head.models = z->member_first[zone + 1] - z->member_first[zone] + tile_count;
+    head.lacks = WorldZoneFacts_Lacks(&builder->zone_facts, zone);
+    ToriDraw_WirePut(out, &head, sizeof(head));
+    for( int m = z->member_first[zone]; m < z->member_first[zone + 1]; m++ )
+        ToriDraw_WirePutI32(
+            out, ToriDraw_ElementIndexOfRaw(z->placements[z->members[m]].element_id));
+    for( int i = 0; i < tile_count; i++ )
+        ToriDraw_WirePutI32(out, ToriDraw_ElementIndexOfRaw(tiles[i]));
+    models_at = out->at;
     for( int m = z->member_first[zone]; m < z->member_first[zone + 1]; m++ )
     {
         struct WorldBuildPlacement const* const p = &z->placements[z->members[m]];
 
+        head.faces += world_zone_faces(builder, p->element_id);
         world_zone_put_model(
             builder,
             out,
@@ -214,8 +252,15 @@ WorldBuilder_ZonePut(
             p->seq_id >= 0 ? WORLD_WIRE_SEQ_TO_COME : WORLD_WIRE_NO_SEQ);
     }
     for( int i = 0; i < tile_count; i++ )
+    {
+        head.faces += world_zone_faces(builder, tiles[i]);
         world_zone_put_model(builder, out, &seen, tiles[i], WORLD_WIRE_NO_SEQ);
+    }
     ToriMem_Free(ToriMem_Scene(), seen.keys);
+    if( !out->base )
+        return;
+    head.content = world_zone_content(out->base + models_at, out->at - models_at);
+    memcpy(out->base + head_at, &head, sizeof(head));
 }
 
 /* ---- made ----------------------------------------------------------------- */
@@ -371,8 +416,7 @@ world_zone_get_model(
         ToriMem_ScopeLeave(scope);
         return hnd;
     }
-    /* The writer's generation is its own. */
-    key = world_shared_key(ToriDraw_WireGetI64(in) & (((int64_t)1 << 40) - 1));
+    key = world_shared_key(ToriDraw_WireGetI64(in) & WORLD_WIRE_KEY_MASK);
     size = ToriDraw_WireGetI32(in);
     scope = ToriMem_ScopeEnter(ToriMem_Scene());
     if( kind == WORLD_WIRE_SHARED )
@@ -415,8 +459,6 @@ world_zone_get_animation(
     int element_id,
     int seq_id)
 {
-    struct World_EntityPool* const pool = &builder->world->entities.scenery;
-    int const slot = SceneryElement_Slot(element_id);
     struct ToriRS_Location storage;
     struct ToriRS_Location* cfg;
     struct WorldEntity_Scenery const* sc;
@@ -428,74 +470,80 @@ world_zone_get_animation(
     }
     if( seq_id == WORLD_WIRE_NO_SEQ )
         return;
-    if( slot >= pool->count || !World_EntityPoolIsActive(pool, slot) )
+    sc = scenery_of_element(builder->world, element_id);
+    if( !sc )
         return;
-    sc = World_EntityPoolGet(pool, slot);
     cfg = scenery_entry_loc(builder, sc, &storage);
     if( cfg && cfg->seq_id >= 0 )
         scenery_bind_late(builder, element_id, cfg, 0);
 }
 
-int
-WorldBuilder_ZoneGet(
-    struct WorldBuilder* live,
-    struct ToriDraw_WireIn* in,
-    int const* map,
-    int map_limit)
+void
+WorldZoneReader_Begin(
+    struct WorldZoneReader* self,
+    void const* bytes,
+    size_t size)
 {
-    struct WorldZoneFacts* f;
-    struct ToriMem_Group* mem;
-    uint8_t const* safe;
-    uint8_t const* not_into;
-    struct WorldZoneFactsMarks marks;
-    int zone;
-    int count;
-    int late = 0;
+    assert(self);
+    assert(bytes);
+    memset(self, 0, sizeof(*self));
+    ToriDraw_WireIn(&self->in, bytes, size);
+    ToriDraw_WireGet(&self->in, &self->head, sizeof(self->head));
+    self->elements =
+        ToriDraw_WireTake(&self->in, (size_t)self->head.models * sizeof(*self->elements));
+}
 
+bool
+WorldZoneReader_Read(
+    struct WorldZoneReader* self,
+    struct WorldBuilder* live,
+    struct WorldRegionReader const* region,
+    size_t to)
+{
+    assert(self);
     assert(live);
-    assert(in);
-    assert(map);
-    f = &live->zone_facts;
-    zone = ToriDraw_WireGetI32(in);
-    safe = ToriDraw_WireTake(in, sizeof(f->safe));
-    not_into = ToriDraw_WireTake(in, sizeof(f->not_into));
-    for( size_t i = 0; i < sizeof(f->safe); i++ )
+    assert(region);
+    assert(self->at < self->head.models);
+    if( !self->mem )
+        self->mem = ToriMem_ArenaNew("zone", ToriMem_Worlds(), 0);
+    while( self->at < self->head.models && self->in.at < to )
     {
-        f->safe[i] &= safe[i];
-        f->not_into[i] |= not_into[i];
-    }
-    /* They only grow: the zone made last has them all. */
-    ToriDraw_WireGet(in, &marks, sizeof(marks));
-    if( marks.missing_loc + marks.missing_seq + marks.missing_texture + marks.unsafe_large +
-            marks.unsafe_edge >
-        f->marks.missing_loc + f->marks.missing_seq + f->marks.missing_texture +
-            f->marks.unsafe_large + f->marks.unsafe_edge )
-        f->marks = marks;
-    count = ToriDraw_WireGetI32(in);
-    mem = ToriMem_ArenaNew("zone", ToriMem_Worlds(), 0);
-    for( int i = 0; i < count; i++ )
-    {
-        int const index = ToriDraw_WireGetI32(in);
-        int const seq_id = ToriDraw_WireGetI32(in);
-        struct ToriDraw_ModelHandle const hnd = world_zone_get_model(live, in, mem);
+        int const index = self->elements[self->at++];
+        int const seq_id = ToriDraw_WireGetI32(&self->in);
+        struct ToriDraw_ModelHandle const hnd = world_zone_get_model(live, &self->in, self->mem);
         int id;
 
         assert(index >= 0);
-        assert(index < map_limit);
-        id = map[index];
+        assert(index < region->limit);
+        id = region->map[index];
         assert(id >= 0);
         if( hnd.kind == TORIDRAWMK_NONE )
             continue;
+        /* The game took it out before it came. */
+        if( ToriDraw_SceneElementGet(live->scene, id)->withdrawn )
+        {
+            ToriDraw_ModelHandleFree(hnd);
+            continue;
+        }
         scenery_mount_model(live, id, hnd);
         ToriDraw_ModelNoteTextureWants(ToriDraw_ModelRead(hnd));
         world_zone_get_animation(live, id, seq_id);
-        late += ToriDraw_SceneElementGet(live->scene, id)->seq_late;
     }
-    assert(in->at == in->size);
-    ToriMem_ArenaSeal(mem);
-    ToriDraw_SceneStreamFacts(live->scene, f, sizeof(*f));
-    ToriDraw_SceneStreamZoneArrived(live->scene, zone);
-    return late;
+    if( self->at < self->head.models )
+        return false;
+    assert(self->in.at == self->in.size);
+    ToriMem_ArenaSeal(self->mem);
+    self->mem = NULL;
+    return true;
+}
+
+void
+WorldZoneReader_End(struct WorldZoneReader* self)
+{
+    assert(self);
+    if( self->mem )
+        ToriMem_ArenaSeal(self->mem);
+    memset(self, 0, sizeof(*self));
 }
 
 #endif

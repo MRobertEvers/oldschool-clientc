@@ -62,16 +62,14 @@
  * committed.
  *
  * MEMORY, of what the game has of a zone: its elements and models, counted by
- * the bytes it takes on a GPU, as its maker gives them. Never two worlds: all the zones there are -- shown,
- * made, being made, and shown no more but not freed -- take no more than one
- * picture did (this window's, or the one before until this is whole) and
- * WorldStreamLimits::ahead_bytes. So after a commit what no picture shows is
- * freed before more is made than fits beside it.
- * A zone being made counts as the last ones came to on the average: what comes
- * may be more. The zones that wait for a seam may go over it, once nothing is
- * left to free.
- *     GPU memory is the renderer's. It is told which window is live and keeps
- * what it holds until it needs the room: FREE says nothing of a buffer.
+ * the bytes it takes on a GPU, as its maker gives them. Never two worlds: all the zones there are
+ * -- shown, made, being made, and shown no more but not freed -- take no more than one picture did
+ * (this window's, or the one before until this is whole) and WorldStreamLimits::ahead_bytes. So
+ * after a commit what no picture shows is freed before more is made than fits beside it. A zone
+ * being made counts as the last ones came to on the average: what comes may be more. The zones that
+ * wait for a seam may go over it, once nothing is left to free. GPU memory is the renderer's. It is
+ * told which window is live and keeps what it holds until it needs the room: FREE says nothing of a
+ * buffer.
  *
  * Uses src/ledger and the C library. No clock, no allocation, no statics: the
  * state is one block of the caller's (WorldStream_Bytes). One thread.

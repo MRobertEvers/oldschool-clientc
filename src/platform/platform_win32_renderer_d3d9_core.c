@@ -937,9 +937,8 @@ d3d9_reset_device(struct ToriPlatformWin32_Renderer_D3D9* renderer, int width, i
      * upload pass rebuilds the buffer from it. */
     if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu )
         trspk_vbo_set_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu);
-    /* The bake scheduler stops believing any zone is on the GPU: no world is
-     * drawn until it is up again, and the scene hears a stage is not prepared
-     * any more (trspk_bake_gpu_reset) -- only when baked data was really
+    /* The bake stops believing any zone is on the GPU: none is drawn until the
+     * game has sent it again (trspk_bake_gpu_reset) -- only when baked data was really
      * released (d3d9_release_default_pool, by this Reset or a failed one
      * before it). A Reset with no world built yet loses nothing of it. */
     if( renderer->baked_lost )
@@ -6455,7 +6454,7 @@ d3d9_world_clear(
         trspk_modelarena_release(renderer->groups[TRSPK_VBO_GROUP_STATIC].arena);
 }
 
-/* ---- the bake scheduler's back end (core/trspk_bake.h) ------------------------ */
+/* ---- the bake's back end (core/trspk_bake.h) ------------------------ */
 
 static uint64_t
 d3d9_bake_now_us(void* ctx)
@@ -6655,7 +6654,6 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     memset(&backend, 0, sizeof(backend));
     backend.ctx = renderer;
     backend.now_us = d3d9_bake_now_us;
-    backend.scene = &renderer->scene;
     backend.report = d3d9_bake_report;
     backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
     backend.buffer_create = d3d9_bake_buffer_create;
@@ -7480,9 +7478,6 @@ d3d9_init_device(
     d3d9_restore_after_reset(renderer);
     if( !d3d9_upload_atlas(renderer) )
         return false;
-    /* Every world pass can hold a background rebuild's zones beside the
-     * drawn window (core/trspk_zone.h). */
-    ToriDraw_SceneSetRetained(scene, true);
     return true;
 }
 
@@ -7674,7 +7669,7 @@ d3d9_frame_begin(
 }
 
 /* A frame after its commands and its world pass: the 2D pass closed, the
- * scene ended, and the after-frame bake of the zones. */
+ * scene ended. */
 void
 d3d9_frame_finish(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
@@ -7688,7 +7683,7 @@ d3d9_frame_finish(
         d3d9_end_2d(renderer, &end_command);
     }
     d3d9_end_frame_scene(renderer);
-    /* The frame is drawn: the zones' bake is the host's next step
+    /* The frame is drawn: the host's next step is this renderer's
      * (trspk_bake_host_step). */
     trspk_bake_drawn(&renderer->bake, render_start_us);
 }

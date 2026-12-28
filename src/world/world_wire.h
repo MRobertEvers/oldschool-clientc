@@ -10,12 +10,11 @@
  * reads it into a staging World that World_ResetScene* has just allocated
  * for the same window.
  *
- * Element ids are the writer's (its own scene's) and stay so: the reader's
- * bridge maps them, and puts each scenery record in its new element's slot
- * (SceneryElement_WireRemap, engine/world_builder/scenery_element.h).
+ * Element ids on the wire are the writer's, its own scene's.
  */
 
 #include "toridraw_wire.h"
+#include "toridraw_wire_sections.h"
 
 #include <stdint.h>
 
@@ -28,31 +27,80 @@ World_WireScenePut(
     struct World const* world);
 
 /*
- * Read into `world`, which World_ResetScene / World_ResetSceneChunkList has
- * allocated for the same window (asserted against the stream), with empty
- * pools. Leaves it load_complete.
+ * THE READER, some units at a time, and any number of worlds beside each other.
+ * Begin looks over the stream (the scene half and the provenance) and copies
+ * nothing: how many units there are is known then, and `bytes` stay to the end.
  *
- * What only the reader's side can know is left for it, before anything reads
- * the world: every scenery and terrain record still names the WRITER's scene
- * element, and every area sound with ids has `sound_ids` NULL (its loc_id and
- * sound_id_count are read). The bridge rewrites both (app_world_job.c).
+ * `world` is one World_ResetScene / World_ResetSceneChunkList has allocated for
+ * the same window (asserted), with empty pools; End leaves it load_complete.
+ *
+ * The MAP says which element here the writer's is, and a record goes to the slot
+ * of its element's index; NULL: the ids and slots stay the writer's.
+ *
+ * An area sound with ids has `sound_ids` NULL (its loc_id and sound_id_count
+ * are read): whoever reads attaches its own config's.
  */
+enum World_WireSection
+{
+    WORLD_WIRE_HEAD = 0,
+    WORLD_WIRE_HEIGHTS,
+    WORLD_WIRE_COLLISION, /* a level each */
+    WORLD_WIRE_FLAGS = WORLD_WIRE_COLLISION + 4,
+    WORLD_WIRE_RAISE,
+    WORLD_WIRE_MINIMAP,
+    WORLD_WIRE_MAPSCENES,
+    WORLD_WIRE_SOUNDS,
+    WORLD_WIRE_INFOS,
+    WORLD_WIRE_SLOTS,
+    WORLD_WIRE_RECORDS,
+    WORLD_WIRE_TERRAIN,
+    WORLD_WIRE_SECTIONS
+};
+
+struct World_WireReader
+{
+    struct ToriDraw_WireSection sections[WORLD_WIRE_SECTIONS];
+    struct ToriDraw_WireCursor cursor;
+    int window[9];
+    int route_window[4];
+    int minimap[3];
+    int colour_count;
+    int mapfunc_count;
+    int record_slots;
+    int record_next;
+    uint8_t const* colours;
+    uint8_t const* mapfuncs;
+    uint8_t const* nodes;
+    uint8_t const* provenance;
+};
+
 void
-World_WireSceneGet(
-    struct ToriDraw_WireIn* in,
+World_WireReader_Begin(
+    struct World_WireReader* self,
+    struct ToriDraw_WireIn* in);
+
+uint32_t
+World_WireReader_Units(struct World_WireReader const* self);
+
+void
+World_WireReader_Read(
+    struct World_WireReader* self,
+    struct World* world,
+    struct ToriDraw_WireMap const* map,
+    uint32_t units);
+
+/* All of it is read. */
+void
+World_WireReader_End(
+    struct World_WireReader const* self,
     struct World* world);
 
 /* The scenery's provenance (TORIRS_LOC_PROVENANCE), which is not the scene's: right
- * after the scene's own, on both sides. Nothing in a build without it. */
+ * after the scene's own. Nothing in a build without it. */
 void
 World_WireProvenancePut(
     struct ToriDraw_WireOut* out,
     struct World const* world);
-
-void
-World_WireProvenanceGet(
-    struct ToriDraw_WireIn* in,
-    struct World* world);
 
 /*
  * What a built scene holds, counted and checksummed: the game thread's view of

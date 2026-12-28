@@ -35,7 +35,8 @@ ALLOWED = (
     # the module's own headers, included by bare name from inside it
     "entity_", "world", "wev", "worldview.h", "proj_spawn_latch.h",
     # 3rd/toridraw's value helpers: fixed-point trig and the byte wire
-    "toridraw_math.h", "toridraw_wire.h",
+    # (toridraw_wire_sections.h: a stream read in units; libc alone)
+    "toridraw_math.h", "toridraw_wire.h", "toridraw_wire_sections.h",
 )
 FORBIDDEN_HINT = ("painters/", "engine/", "render/", "app/", "app.h", "toridraw_scene", "toridraw_model",
                   "toridraw_element_id", "toridraw_alloc", "cache", "rscache")

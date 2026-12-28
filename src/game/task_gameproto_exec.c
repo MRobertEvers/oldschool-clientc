@@ -521,9 +521,11 @@ Task_GameProtoExec_Step(
          * decorations gone after a walk into Lumbridge (2026-11-12). */
         App_WorldDrainEntityRemovedFor(app, rebuild_view(self)->world);
         App_WorldBuildPrepare(app, rebuild_view(self)->builder);
+        App_WorldStreamLeave(app);
         WorldLoad_Build(
             rebuild_view(self)->builder, self->chunks, self->chunk_count, self->zone_x,
             self->zone_z, app->revconfig_profile.memory.working_map, self->packet._map_rebuild.zones);
+        App_WorldStreamBuilt(app);
         WorldLoad_ReportTiming(&self->gather_report);
         App_WorldBuildCachesCleanup(app);
         /* The build replaced the scene synchronously (no frame renders in

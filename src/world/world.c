@@ -859,15 +859,9 @@ World_SwapScene(
     live->load_seq++;
     staged->load_complete = false;
 
-    /* The journal mirrors the pool: the reset a build in place announces,
-     * then every record the build would have placed, in its order. */
-    {
-        struct World_EntityPool const* pool = &live->entities.scenery;
-
-        world_scenery_journal_push(live, WORLD_SCENERY_RESET, -1);
-        for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
-            world_scenery_journal_push(live, WORLD_SCENERY_PLACED, i);
-    }
+    /* Every record is another: a reader of the journal is as far behind as one that
+     * lost records, and reads the pool (World_SceneryJournalAt). */
+    live->scenery_journal_head += WORLD_SCENERY_JOURNAL_MAX + 1u;
 }
 
 #undef WORLD_SWAP_FIELD

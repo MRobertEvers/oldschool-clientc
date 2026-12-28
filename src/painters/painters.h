@@ -1,6 +1,7 @@
 #ifndef PAINTERS_H
 #define PAINTERS_H
 
+#include "toridraw_wire_sections.h"
 #include "debug/painters_debug.h"
 #include "impl/projection/projection.scalar_reference.h"
 #include "toridraw_element_id.h"
@@ -1143,13 +1144,50 @@ painter_wire_put(
     struct ToriDraw_WireOut* out,
     struct Painter const* painter);
 
-/* Into `painter`, a fresh one for the same window; every scene element id it
- * names passes through `remap`. */
+/*
+ * The reader, some units at a time: Begin looks over the stream and copies
+ * nothing, and its bytes stay to the end. Into `painter`, a fresh one for the
+ * same window; every scene element id it names is the map's.
+ */
+enum PainterWireSection
+{
+    PAINTER_WIRE_HEAD = 0,
+    PAINTER_WIRE_CELLS,
+    PAINTER_WIRE_CONTENTS,
+    PAINTER_WIRE_NODES,
+    PAINTER_WIRE_ELEMENTS,
+    PAINTER_WIRE_PAINTS,
+    PAINTER_WIRE_OCCLUDERS,
+    PAINTER_WIRE_SECTIONS
+};
+
+struct PainterWireReader
+{
+    struct ToriDraw_WireSection sections[PAINTER_WIRE_SECTIONS];
+    struct ToriDraw_WireCursor cursor;
+    int head[16];
+    size_t occluder_bytes;
+};
+
 void
-painter_wire_get(
-    struct ToriDraw_WireIn* in,
+PainterWireReader_Begin(
+    struct PainterWireReader* self,
+    struct ToriDraw_WireIn* in);
+
+uint32_t
+PainterWireReader_Units(struct PainterWireReader const* self);
+
+void
+PainterWireReader_Read(
+    struct PainterWireReader* self,
     struct Painter* painter,
-    int (*remap)(void* userdata, int element_id),
-    void* userdata);
+    struct ToriDraw_WireMap const* map,
+    uint32_t units);
+
+/* All of it is read. */
+void
+PainterWireReader_End(
+    struct PainterWireReader const* self,
+    struct Painter* painter);
 
 #endif

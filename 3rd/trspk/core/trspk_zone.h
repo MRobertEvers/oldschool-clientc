@@ -13,8 +13,7 @@
  * their tiles. A zone is 8 x 8 tiles on every level, named by its WORLD zone
  * coordinate (world tile >> 3); a 104-tile scene is a 13 x 13 window of them.
  * The command contract is render/torirs_render.h's (TORIRSRC_ZONE_BEGIN ..
- * TORIRSRC_WORLD_PRESENT); the scene's side is toridraw_scene.c's
- * (ToriDraw_SceneWorldBegin .. End; THE STREAM, toridraw_scene.h).
+ * TORIRSRC_WORLD_PRESENT); the scene's side is toridraw_scene_zones.h's.
  *
  * THE RULES
  *
@@ -36,38 +35,20 @@
  *   at the zone's origin less the presented window's base
  *   (trspk_zone_origin). Moving the scene base rewrites no vertex.
  *
- *   Zones outside the presented window are not drawn. A build in place (a
- *   blocking rebuild, a renderer switch, an editor load) sends its window's
- *   zones and presents it at once: until every one is up it takes the REPLACE
- *   PATH, as a GPU loss does: no world is drawn and the app shows "Loading -
- *   please wait." (trspk_bake.h). A stream presents its window first, and its
- *   zones JOIN it one at a time: each is no hole in the window, and is drawn
- *   once it is up and the scene shows it (ToriDraw_SceneStreamZoneUp).
+ *   Zones outside the presented window are not drawn.
  *
  *   WHO DECIDES. The game, by core/trspk_host.h: which part is baked, given a
- *   buffer and sent next (src/worldstream). A zone it has asked the parts of is
- *   its own (TRSPK_Zone::hosted). Every other is the host step's:
+ *   buffer and sent next, and when (src/worldstream). Nothing of a zone is baked
+ *   or sent unasked. One part is under way at a time (TRSPK_ZoneTable::baking,
+ *   baking_part): its records go into the scratch one after another, then it
+ *   takes a buffer and the scratch is sent into it. Until its last part is up the
+ *   zone is WAITING, held and never drawn. A part under way is given up when its
+ *   zone goes (the lane hears zone_dropped) or the GPU is lost; a refused buffer
+ *   or upload keeps the baked scratch, and only that is asked again.
  *
- *   THE CHUNKED BAKE. The host's step (trspk_bake_host_step) bakes the
- *   presented window's QUEUED zones -- those this frame's draws were held on
- *   first, then in arrival order -- as the frame's ledger allows
- *   (ledger/ledger.h), a RECORD at a time. One part is under way at a time
- *   (TRSPK_ZoneTable::baking, baking_part): its records go into the scratch one
- *   after another, then it takes a buffer and the scratch is sent into it. Each
- *   of those is asked for, and a part stopped on the way keeps its scratch and
- *   is carried on first the next frame; until its last part is up the zone is
- *   QUEUED, held and never drawn. Frame locked, a zone starts whenever any of
- *   the frame's vertices are left, and the frame's last zone runs over them by
- *   at most TRSPK_BAKE_LOCKED_OVERRUN_VERTICES: what is baked when is a
- *   function of the counts. A bake under way is given up when its zone goes
- *   (the lane hears zone_dropped), is kept (zone_dropped, then baked again from
- *   its first record against the new scene's ids) or lost to a GPU reset (baked
- *   again from its first record); a refused buffer or upload keeps the baked
- *   scratch and asks only that again.
- *
- *   A draw of a record whose zone is not uploaded is HELD (trspk_bake_hold),
- *   and the zone is asked for first by the next bake. It is still PICKED:
- *   every lane runs the pick on the CPU model before it places it.
+ *   A draw of a record whose zone is not up is HELD (trspk_bake_hold): nothing
+ *   is drawn. It is still PICKED: every lane runs the pick on the CPU model
+ *   before it places it.
  *
  *   GPU MEMORY. A zone is BOUND from its ZONE_BEGIN or ZONE_KEEP to its
  *   ZONE_UNBIND or ZONE_DROP: the game has elements for it -- it is drawn, or on
@@ -90,7 +71,8 @@
  *   rebuild's renderer cost on a slow device: 225 ms over six rebuilds at 4x CPU
  *   throttle (WebGL2, 2026-12-14).
  *     THE BUDGET (trspk_zone_budget_bytes) is one picture -- what is drawn now, or
- *   was at the last present, whichever is larger -- and what may be ahead or
+ *   was at the last present until the window is whole, whichever is larger -- and
+ *   what may be ahead or
  *   held beside it (TRSPK_BakeCaps::ahead_bytes), under the lane's cap if it has
  *   one. A new buffer that would pass it is made room for first: a free buffer
  *   of another class goes, else the held zone farthest from the player
@@ -107,42 +89,19 @@
  *   and retained bake) and the replacement is drawn on the retained
  *   per-element path.
  *
- *   REUSE. A rebuild sends only the zones the scene cannot keep; a zone of
- *   the next window the renderer already holds at the same coordinate is
- *   KEPT (ZONE_KEEP, trspk_zone_keep) when the scene's reuse rules allow it
- *   (toridraw_scene.c: RuneLite's way -- rules on what the two builds read,
- *   never a hash of what they made): no bake, no upload. A zone is named by
- *   its coordinate and a serial TAG (two of one coordinate are live until a
- *   present). Its records are found by the new scene's element ids:
- *
- *     - WORLD_CLEAR (view 0's static pool cleared, trspk_zone_world_clear)
- *       UNBINDS the drawn window's records: they name no element and are
- *       found by no draw and baked no more (hidden) -- their elements, and
- *       their models, are gone.
- *     - ZONE_KEEP re-binds them, record i to the i-th element it names
- *       (the scene keeps a zone only when its members match the records one
- *       for one, in order), with the new
- *       element's model (a GPU loss bakes the zone again from it). The new
- *       elements are as built, so the old hides go; the
- *       ANIM_LOADs and the loc changes carried over hide again after it. A
- *       record that names no element (removed or changed since its zone was
- *       sent) stays hidden. A record the new scene draws that was never
- *       baked (hidden before its zone's bake) bakes the zone again.
- *     - Whatever a lane keeps per zone record (the depth pass's face classes,
- *       a Post-TFA record's projector run, D3D9's triangle configs) is keyed
- *       by the RECORD (its index in the table, or the zone), never by
- *       element: it survives the re-binding untouched.
- *
- *   A kept zone is part of the window to come (pending) and begun last at its
- *   coordinate; the present draws it with the window's new zones. Zones the
- *   window does not keep are dropped or unbound after it. A zone whose elements
- *   go on over a present needs no command: the present moves its origin. Two
- *   bound zones of one coordinate are both found: the scene draws the elements
- *   of the one it shows.
- *
- *   Frame locked (trspk_bake.h), what is baked when is a count of vertices:
- *   the same zones are held, baked, uploaded and drawn on the same frames on
- *   every run. Nothing here reads a clock.
+ *   REUSE. A zone that both windows have goes on as it is: its elements stay, no
+ *   command comes for it, and the present moves its origin. Two bound zones of
+ *   one coordinate, an older one and the one to take its place, are both found:
+ *   the scene draws the elements of the one it shows. A zone is named by its
+ *   coordinate and a serial TAG.
+ *     A held zone that is wanted again is KEPT (ZONE_KEEP, trspk_zone_keep): the
+ *   game made its elements anew, its content is what it was, and record i is
+ *   bound to the i-th element the command names. An element with a track is drawn
+ *   from the retained group (its record is hidden), as when the zone was sent.
+ *     Whatever a lane keeps per zone record (the depth pass's face classes, a
+ *   Post-TFA record's projector run, D3D9's triangle configs) is keyed by the
+ *   RECORD (its index in the table), never by element: it survives that. What is
+ *   keyed by element (GL3's face classes) goes at zone_unbound.
  *
  * HOW A LANE CONVERTS (what a lane implements; the rest is this module's,
  * trspk_bake.c's and trspk_zone_lane.h's). The ES3 twins (WebGL2, Android
@@ -151,8 +110,7 @@
  *
  *   1. Init. trspk_bake_init with its TRSPK_BakeCaps (zone_format: the
  *      scratch's vertex; vertex_bytes; low_memory: the player's toggle;
- *      gpu_world_cap_bytes when the world is held only on the GPU) and
- *      ToriDraw_SceneSetRetained(scene, true).
+ *      gpu_world_cap_bytes when the world is held only on the GPU).
  *
  *   2. Backend (TRSPK_BakeBackend), the lane's GL or D3D calls only:
  *        buffer_create make a buffer of `vertices` (a size class) of its
@@ -217,13 +175,10 @@
  *      world transform). A buffer a part: a lane's binding space
  *      needs one a part (TRSPK_PART_CAP).
  *
- *   5. Frame. trspk_bake_drawn when the frame is drawn; the host's step after
- *      it bakes, uploads and ends the replace path. A GPU loss is trspk_bake_gpu_reset:
- *      every zone is baked again from its records (a zone keeps no CPU copy).
+ *   5. Frame. trspk_bake_drawn when the frame is drawn; the host's step is after
+ *      it. A GPU loss is trspk_bake_gpu_reset.
  *
- * The scene groups elements by zone itself (toridraw_scene.c, td_zone_*) and
- * decides each keep from the build facts the world builder publishes
- * (world_zone_facts.u.c).
+ * The scene's side is toridraw_scene_zones.h: a zone's elements, by version.
  */
 
 #include "trspk_host.h"
@@ -271,6 +226,10 @@
  * that pays for its buffers again; a player standing still gives the memory
  * back. */
 #define TRSPK_ZONE_IDLE_RELEASE_FRAMES 36000u
+/* So many frame steps after a present's last zone or part, with every zone of the
+ * window up, it is said to be whole (backend.zone_window): what more comes, and
+ * whether, is the game's to know. */
+#define TRSPK_ZONE_WHOLE_FRAMES 30u
 /* Records of dropping zones released a frame step at most (and at least one
  * zone): a window's drops go in a few frames. */
 #define TRSPK_ZONE_DROP_RECORDS 2048u
@@ -281,7 +240,7 @@ enum TRSPK_ZoneState
 {
     TRSPK_ZONE_FREE = 0,
     TRSPK_ZONE_RECEIVING, /* ZONE_BEGIN seen, its adds arriving */
-    TRSPK_ZONE_QUEUED, /* ZONE_END seen, cut into parts: some are not up */
+    TRSPK_ZONE_WAITING, /* ZONE_END seen, cut into parts: some are not up */
     TRSPK_ZONE_UPLOADED, /* every part is in its buffer: drawable */
 };
 
@@ -332,18 +291,8 @@ struct TRSPK_Zone
     int zone_z;
     /* Which zone of its coordinate it is: the scene's serial tag. */
     uint32_t tag;
-    /* Begun or kept since the last WORLD_PRESENT: part of the window to
-     * come. */
-    bool pending;
-    /* Kept (trspk_zone_keep) since the last WORLD_PRESENT. */
-    bool kept;
-    /* Drawn: in the presented window. */
+    /* Bound, and in the window: a draw of it is found. */
     bool presented;
-    /* Sent or kept into the drawn window after its present
-     * (trspk_zone_join_window): the scene waits to hear it is up. */
-    bool joined;
-    /* A draw was held on it since the last bake: it is baked first. */
-    bool wanted;
     /* BOUND, HELD, DROPPED (GPU MEMORY). Bound: the game has elements for it.
      * Not bound, it is held, or `dropping`: to be released -- records, the
      * lane's state of them, its buffers onto the free list -- a few a frame by
@@ -352,17 +301,9 @@ struct TRSPK_Zone
     bool dropping;
     /* Held, and asked for again (trspk_host_zone_claim): it stays. */
     bool claimed;
-    /* Its elements went with a WORLD_CLEAR: no hole in the window, and not
-     * drawn, until a ZONE_KEEP or its ZONE_DROP. */
-    bool cleared;
-    /* The game says what is done for it next (trspk_host.h), not the bake's
-     * own step. */
-    bool hosted;
     /* Drawn by the frame step `drawn_frame` (trspk_bake_hold). */
     bool drawn;
     uint32_t drawn_frame;
-    /* Arrival order (ZONE_BEGIN), the queue's. */
-    uint32_t serial;
     /* Its records, in arrival order (indices into the table's records). */
     int* records;
     uint32_t record_count;
@@ -398,20 +339,14 @@ struct TRSPK_ZoneWindowStats
     int base_x;
     int base_z;
     int size;
-    /* Live zones in the window, and of them those on the GPU now. */
+    /* Bound zones in the window, and of them those up. */
     uint32_t zones;
     uint32_t uploaded;
-    /* Of them, those begun since the previous present (sent for it), and
-     * those kept for it (ZONE_KEEP) and the bytes their buffers hold. */
-    uint32_t fresh;
-    uint32_t kept;
-    uint64_t kept_bytes;
-    /* Uploads and their bytes of the zones sent for this window, before it
-     * was presented ("present"), or of its zones after it ("whole"). */
+    /* Zones that came up, their bytes, and the frame steps it took: "present",
+     * from the last present to this one; "whole", from the present to the last
+     * part. */
     uint32_t uploads;
     uint64_t bytes;
-    /* Frame steps from the first ZONE_BEGIN after the previous present to
-     * this present ("present"), or from this present to whole ("whole"). */
     uint32_t frames;
     /* Over the same span: buffers the zones took -- made new, taken off the
      * free list at their class, or a class up (TRSPK_ZONE_CLASS_UP) -- and
@@ -420,6 +355,9 @@ struct TRSPK_ZoneWindowStats
     uint32_t buffers_reused;
     uint32_t buffers_reused_up;
     uint32_t chunked;
+    /* And held zones that went for their room, or were asked for again. */
+    uint32_t evicted;
+    uint32_t found;
 };
 
 /* The table's running counts a window's stats are the difference of. */
@@ -429,6 +367,8 @@ struct TRSPK_ZoneCounts
     uint32_t buffers_reused;
     uint32_t buffers_reused_up;
     uint32_t chunked;
+    uint32_t evicted;
+    uint32_t found;
 };
 
 struct TRSPK_ZoneTable
@@ -451,19 +391,12 @@ struct TRSPK_ZoneTable
     /* By element index: the first record, -1. */
     int* element_head;
     uint32_t element_cap;
-    /* QUEUED zones in arrival order. */
-    uint32_t queue[TRSPK_ZONE_CAP];
-    uint32_t queue_count;
     /* Zones dropping (TRSPK_Zone::dropping), oldest first, and the frame
      * step of the last drop: none is released in the step that dropped it
      * (the present's frame), only from the next. */
     uint32_t drops[TRSPK_ZONE_CAP];
     uint32_t drop_count;
     uint32_t drop_frame;
-    /* A draw held on a queued zone since the last bake (some zone's wanted
-     * is set): the bake looks for it first. */
-    bool any_wanted;
-    uint32_t serial;
     /* Buffers of no zone, oldest first, and the vertices they hold. */
     struct TRSPK_ZoneBuffer* free_buffers;
     uint32_t free_count;
@@ -474,9 +407,9 @@ struct TRSPK_ZoneTable
     int anchor_x;
     int anchor_z;
     bool anchor_next;
-    /* What was drawn at the last WORLD_PRESENT, in buffer vertices: the picture
-     * the budget is reckoned from is this or what is drawn now, whichever is
-     * larger (trspk_zone_budget_bytes). */
+    /* What was drawn at the last WORLD_PRESENT, in buffer vertices, until its
+     * window is whole (0 then): the picture the budget is reckoned from is this
+     * or what is drawn now, whichever is larger (trspk_zone_budget_bytes). */
     uint64_t picture_vertices;
     /* The player's zone, once the game said it: what is farthest from it goes
      * first. Before, the window's middle is taken. */
@@ -496,24 +429,16 @@ struct TRSPK_ZoneTable
     int window_x;
     int window_z;
     int window_size;
-    /* The window has every zone up ("whole" said once a present). */
-    bool window_whole;
-    /* Since the last present: whether a zone was begun, the frame step the
-     * first was. */
-    bool since_begun;
-    uint32_t since_first_frame;
-    /* At the last present: its frame step and counts (for "whole"). */
-    struct TRSPK_ZoneWindowStats presented_stats;
+    /* "whole" was said of it; the frame step of its present; zones and bytes that
+     * came up since. */
+    bool whole_said;
     uint32_t present_frame;
-    uint32_t after_uploads;
-    uint64_t after_bytes;
-    /* The running counts when the last window line was said (a present, or
-     * its window becoming whole): the next line's are the difference. */
+    uint32_t since_uploads;
+    uint64_t since_bytes;
+    /* The running counts when the last window line was said: the next line's are
+     * the difference. */
     struct TRSPK_ZoneCounts counts_mark;
-    /* Presents so far: a lane's cached zone origin is stale when it differs
-     * (trspk_zone_origin_changed). */
-    uint32_t present_serial;
-    /* The frame step of the last zone event, for the free list's shrink. */
+    /* The frame step of the last zone event, or part sent. */
     uint32_t active_frame;
     /* The scratch one part is baked into, reused (its pages stay). */
     struct TRSPK_VBO* scratch;
@@ -522,8 +447,6 @@ struct TRSPK_ZoneTable
      * reused and deleted, bytes uploaded, and the most buffer vertices the
      * table ever held at once (its zones' and its free list's). */
     uint32_t zones_baked;
-    /* Kept zones baked again (a record never baked: trspk_zone_keep). */
-    uint32_t zones_requeued;
     uint32_t buffers_made;
     uint32_t buffers_reused;
     /* Of the reused, those of a larger class than the zone's. */
@@ -595,23 +518,6 @@ trspk_zone_end(
     int zone_x,
     int zone_z);
 
-/* The zone just ended or kept is the drawn window's from here, drawn when it
- * is up (ZONE_END or ZONE_KEEP with size_zones 1): the scene is told then
- * (ToriDraw_SceneStreamZoneUp), and goes on drawing what it replaces until it
- * has heard. */
-void
-trspk_zone_join_window(
-    struct TRSPK_Bake* bake,
-    int zone_x,
-    int zone_z,
-    uint32_t tag);
-
-/* Zone `z` was uploaded (the bake's). */
-void
-trspk_zone_say_up(
-    struct TRSPK_Bake* bake,
-    uint32_t z);
-
 /* ZONE_UNBIND: its elements go. Up, it is held from here on: drawn no more,
  * evicted when a part needs the room, found again by trspk_zone_claim and a
  * ZONE_KEEP. Not up, it goes. */
@@ -650,9 +556,9 @@ trspk_zone_claim(
 void
 trspk_zone_drop_all(struct TRSPK_Bake* bake);
 
-/* ZONE_KEEP: zone (zone_x, zone_z, tag), which the renderer holds, is the
- * window to come's; its records re-bound to the elements `keep` names
- * (render/torirs_render.h). */
+/* ZONE_KEEP: the held zone (zone_x, zone_z, tag), claimed (trspk_zone_claim), is
+ * bound again: its records to the elements `keep` names
+ * (render/torirs_render.h). It is up. */
 void
 trspk_zone_keep(
     struct TRSPK_Bake* bake,
@@ -662,14 +568,16 @@ trspk_zone_keep(
     const struct ToriDraw_ZoneKeepEntry* keep,
     int keep_count);
 
-/* WORLD_CLEAR: with `scene_reset` every zone goes (trspk_zone_drop_all);
- * without, the drawn window's records are unbound from the elements cleared
- * (they await a ZONE_KEEP or a ZONE_DROP). */
+/* WORLD_CLEAR: the lane's retained group is emptied, and the next present's base
+ * is its anchor. With `scene_reset` every zone goes (trspk_zone_drop_all);
+ * without, each one's own event came before. */
 void
 trspk_zone_world_clear(
     struct TRSPK_Bake* bake,
     bool scene_reset);
 
+/* The window from here on: which bound zones a draw finds, and where they
+ * stand. */
 void
 trspk_zone_present(
     struct TRSPK_Bake* bake,
@@ -678,7 +586,7 @@ trspk_zone_present(
     int size_zones);
 
 /* A runtime change: every record of the element is drawn from the zone no
- * more (until a WORLD_PRESENT keeps its zone). */
+ * more. */
 void
 trspk_zone_hide(
     struct TRSPK_Bake* bake,
@@ -756,14 +664,9 @@ trspk_retained_origin(
     int* out_x,
     int* out_z);
 
-/* Every zone of the presented window is on the GPU (true with no window). */
+/* Every bound zone of the window is up (true with no window). */
 bool
 trspk_zone_window_whole(struct TRSPK_ZoneTable const* table);
-
-/* A zone of the presented window is live (the black-world watch: something
- * is meant to be drawn). */
-bool
-trspk_zone_any_presented(struct TRSPK_ZoneTable const* table);
 
 /* Bytes of GPU buffer the table holds: its zones' and its free list's. */
 uint64_t
@@ -853,11 +756,5 @@ uint32_t
 trspk_zone_drops_release(
     struct TRSPK_Bake* bake,
     uint32_t record_budget);
-
-/* Zone `zone` out of the queue (baked, or dropped). */
-void
-trspk_zone_queue_remove(
-    struct TRSPK_ZoneTable* table,
-    uint32_t zone);
 
 #endif

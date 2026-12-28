@@ -1485,7 +1485,7 @@ es3_world_clear(
     es3_release_group(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC]);
 }
 
-/* ---- the bake scheduler's back end (core/trspk_bake.h) ------------------------ */
+/* ---- the bake's back end (core/trspk_bake.h) ------------------------ */
 
 static void
 es3_bake_report(
@@ -4031,10 +4031,9 @@ es3_init_gl(
         goto fail;
 
     /* A context that comes back (or comes up after the first build) has
-     * none of the zones: the bake scheduler is told the GPU lost them
-     * (trspk_bake_gpu_reset). Every zone is baked again from its records, a
-     * window not whole takes the replace path, and the scene hears the
-     * stage is not prepared any more until it is up again. */
+     * none of the zones: the bake is told the GPU lost them
+     * (trspk_bake_gpu_reset). Every zone is made from its records again, as the
+     * game asks. */
     trspk_bake_gpu_reset(&renderer->bake);
     /* The static group's page buffers went with the old context (the reset
      * forgot them): every page is sent whole again on the next upload. Before
@@ -4054,7 +4053,6 @@ es3_init_gl(
             renderer->bake.caps.gpu_world_cap_bytes = (uint64_t)strtoull(env, NULL, 0) << 20;
     }
     /* Every world pass draws zones (render/torirs_render.h). */
-    ToriDraw_SceneSetRetained(scene, true);
     trspk_zone_origin_cache_reset(&renderer->zone_origin);
     TORIRS_LOG("%s: renderer up (%s world pass)\n", g_es3_name, world_pass);
     return true;
@@ -4188,7 +4186,7 @@ es3_black_report(
     struct TRSPK_ZoneTable const* zones = renderer->bake.zones;
     TORI_TELEM_LINE(
         WORLD_WATCH,
-        "%s: BLACK %s: %u frames in a row (zones records=%u window=%d whole=%d pending=%d); "
+        "%s: BLACK %s: %u frames in a row (zones records=%u window=%d whole=%d); "
         "this frame: " ES3_CENSUS_FMT "\n",
         es3_log_name(),
         what,
@@ -4196,7 +4194,6 @@ es3_black_report(
         zones->live_records,
         zones->window_size,
         trspk_zone_window_whole(zones) ? 1 : 0,
-        trspk_bake_world_pending(&renderer->bake) ? 1 : 0,
         ES3_CENSUS_ARGS(c));
 #define ES3_BLACK_DETAIL_FMT "{\"renderer\":\"webgl2\",\"what\":\"%s\",\"records\":%u,\"frames\":%u," "\"world\":%u,\"ui\":%u,\"ui_skipped\":%u,\"passes_3d\":%u,\"passes_2d\":%u," "\"atlas_fail\":%u,\"upload_fail\":%u,\"bind_fail\":%u}"
 #define ES3_BLACK_DETAIL_ARGS what, zones->live_records, watch->dark_frames, c->world, c->ui, c->ui_skipped, c->passes_3d, c->passes_2d, c->atlas_fail, c->upload_fail, c->bind_fail
@@ -4226,7 +4223,7 @@ es3_frame_census_end(struct TRSPK_Renderer_ES3* renderer)
     table = renderer->bake.zones;
     for( uint32_t z = 0u; z < table->high && !any; z++ )
         any = table->zones[z].presented && table->zones[z].used_vertices > 0u;
-    whole = any && !trspk_bake_world_pending(&renderer->bake) && trspk_zone_window_whole(table);
+    whole = any && trspk_zone_window_whole(table);
     /* A whole world that a world pass drew none of, frame after frame. */
     if( trspk_world_watch_frame(&renderer->world_watch, c->passes_3d > 0u, c->hold > 0u, whole, c->world) )
     {

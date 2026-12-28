@@ -125,7 +125,7 @@
 #include "engine/world_builder/rebuild_frame_stats.h"
 #include "coop/bridge/coop_bridge.h"
 #include "engine/world_builder/world_rebuild_job.h"
-#include "engine/world_builder/world_wire_parts.h"
+#include "worldstream/worldstream.h"
 #include "engine/world_builder/task_world_load.h"
 #include "engine/world_builder/world_load_state.h"
 #include "toridraw_scene.h"
@@ -472,7 +472,12 @@ struct AppRebuildWindow
      * blocking build at the REBUILD would have started them on. */
     int job_start_cycle;
     int commit_seq_lag;
-    int holds;
+    /** The packets held for the window that is coming, held[held_next ..
+     *  held_end) (app_world_held.c). */
+    struct AppWorldHeldPacket* held;
+    int held_next;
+    int held_end;
+    int held_capacity;
     int loc_anim_count;
     /* Packets the pump executed while the job was out, and the times it
      * stopped for a full window (App_WorldWindowFull): the commit's report. */
@@ -738,8 +743,6 @@ struct App
         /* App_FrameOpen was called for the App_RunOnce to come: the host
          * gives the sliced work the rest of the frame itself. */
         int frame_open;
-        /* The frame's packets swapped a rebuilt world in. */
-        int commit_frame;
     } slice;
     /* The platform's worker thread (platform/platform_worker_thread.h): the IO
      * executor's channel and the sealed tasks'. */
@@ -1714,44 +1717,61 @@ struct App
         int32_t zones[WORLD_REBUILD_JOB_ZONES];
     } lowmem_rebuild;
     struct AppRebuildWindow rebuild_window;
-    /** The region of the rebuild under way (app/app_world_region.c): its
-     *  window on the coop shelf (0: none), and what has come of it, being
-     *  read. */
-    struct AppWorldRegion
+    /** The regions there are of worlds coming, here and going
+     *  (app/app_world_region.c), and the world stream that says what is done next
+     *  of them and of their zones (app/app_world_stream.c). */
+    struct AppWorldRegions
     {
-        uint64_t window;
-        uint64_t windows;
-        struct CoopParcel* part;
-        struct WorldRegionReader reader;
-    } world_region;
-    /** The world of the last rebuild while its zones come in
-     *  (app/app_world_stream.c): its window on the shelf, which element of it is
-     *  which here, and the zones to ask for, from `next` on. */
+        /* The world stream's bound of regions at once, and as many that are kept for
+         * the zones still to be read. */
+        struct AppWorldRegion* rows[16];
+        uint64_t windows; /* ever put on the shelf */
+    } world_regions;
     struct AppWorldStream
     {
-        int open;
-        uint64_t window;
-        int* map;
-        int map_limit;
-        struct WorldZoneQueue queue;
-        int next;
-        /* One a place of the queue: its task, and its bytes once it came. */
-        struct AppWorldZoneJob
-        {
-            struct CoopJob job;
-            uint32_t bytes;
-        }* jobs;
-        int making;
-        int landed;
-        uint64_t landed_bytes;
+        struct WorldStream* module;
+        int side_max;
+        /* By WorldStream_Slot, `slots` of them. */
+        struct AppWorldZone* zones;
+        int slots;
+        /* The slots something is to come for: a made zone, its parts. */
+        int* busy;
+        int busy_count;
+        /* The region in use, and the one wanted last. */
+        WorldStreamId region;
+        WorldStreamId wanted;
+        /* A command the renderer could not do yet. */
+        struct WorldStreamCommand retry;
+        bool retries;
+        /* The renderer it was last told of, and the zones that one may hold still. */
+        bool sends;
+        uint32_t losses;
+        struct AppWorldFound* found;
+        unsigned found_next;
+        /* The changes of zones the module was last told of
+         * (ToriDraw_Scene::zones_changed). */
+        unsigned changes;
+        bool changes_told;
+        int player_x;
+        int player_z;
+        /* The middle of the window wanted last. */
+        int middle_x;
+        int middle_z;
+        /* A picture of the committed window could be drawn once. */
+        bool near_seen;
+        /* The world was built in place, and is said to be so. */
+        bool built_in_place;
+        /* The last region whose zones have all been shown, and the figures of the
+         * one that streams (TORIRS_REBUILD_TIMING). */
+        WorldStreamId whole;
+        /* What only its making needed is still to go. */
+        bool tidies;
         int frames;
         int frames_near;
         uint64_t t_begin_us;
         uint64_t t_region_us;
         uint64_t t_near_us;
     } world_stream;
-    /** The scene view whose pools the world coming in was built in. */
-    int world_stage_view;
     /**
      * A LOCAL world load (offline, the map editor's opens and edits, the
      * reload hotkey): its gather a job on background_runner -- CPU-heavy
@@ -3294,9 +3314,9 @@ App_ViewRebuildEnd(
     int built);
 
 /**
- * The packet pump's question, asked before every pop while a job is pending:
- * commit it if its region is complete, whatever the renderer holds of it;
- * frame locked, finish the region now if its window is full.
+ * The packet pump's question, asked before every pop while a job is pending. A
+ * commit comes between two frames (app_world_stream.c); a frame-locked run whose
+ * window is full, and a client that builds its world in place, have it here.
  * 1: the job is committed; 0: still pending. Neither answer holds the pump:
  * it pops on unless the window is full (App_WorldWindowFull).
  */
@@ -3312,8 +3332,8 @@ App_WorldJobPoll(struct App* app);
 void
 App_WorldJobSupersede(struct App* app);
 
-/** The pending job's new scene once its staging build has ended (its
- *  collision maps in the tiles the server addresses), else NULL. */
+/** The pending job's new scene once its region is read (its collision maps in the
+ *  tiles the server addresses), else NULL. */
 struct World const*
 App_WorldJobBuiltScene(struct App const* app);
 
@@ -3329,9 +3349,38 @@ App_WorldWindowFull(struct App const* app);
 int
 App_WorldFirstWaits(struct App const* app);
 
-/** A zone packet held for the window's swap (zone_exec_or_hold). */
+/** The zone packets held for the window that is coming (app_world_held.c), by the
+ *  absolute south-west tile of their zone. */
+struct PktZoneSubPacket;
+
 void
-App_WorldWindowNoteHold(struct App* app);
+App_WorldHeldAdd(
+    struct App* app,
+    struct PktZoneSubPacket const* packet,
+    int base_x,
+    int base_z,
+    int level);
+
+int
+App_WorldHeldCount(struct App const* app);
+
+/** One is held for that zone: a later one goes behind it. */
+bool
+App_WorldHeldAt(
+    struct App const* app,
+    int base_x,
+    int base_z,
+    int level);
+
+/** The first `count` run, on the world in use. */
+void
+App_WorldHeldRun(
+    struct App* app,
+    int count);
+
+/** All are thrown away. */
+void
+App_WorldHeldDrop(struct App* app);
 
 /** A LOC_ANIM shown on the old scene inside the window, at absolute tile
  *  `abs_x`,`abs_z` (loc level `level`, shape `shape`), started on world
@@ -3357,6 +3406,16 @@ void
 App_WorldJobCancel(
     struct App* app,
     char const* why);
+
+/** What the scene has of the world goes, now, and of worlds that were coming: before
+ *  a build of the root world in place, and at the end. */
+void
+App_WorldStreamLeave(struct App* app);
+
+/** The root world was built in place (WorldLoad_Build on its builder): the world
+ *  stream has it drawn, as it does any world. */
+void
+App_WorldStreamBuilt(struct App* app);
 
 /**
  * "The world is settled": no load in flight in either mode. What a test or a
@@ -3725,18 +3784,6 @@ struct PktZoneSubPacket;
  */
 void
 App_ZoneHeldContinuation(
-    struct App* app,
-    struct PktZoneSubPacket const* pkt,
-    int base_x,
-    int base_z,
-    int level,
-    int view);
-
-/** As App_ZoneHeldContinuation, for a packet a background rebuild's window
- *  holds: an effect it carries is aged at its apply by the cycles it waited
- *  (App_GameProto_ApplyHeldZoneOp's `age_cycles`). */
-void
-App_ZoneHeldContinuationAged(
     struct App* app,
     struct PktZoneSubPacket const* pkt,
     int base_x,

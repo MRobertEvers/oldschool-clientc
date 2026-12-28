@@ -76,7 +76,6 @@
 #define ZONES_MAX 256
 /* As the client has at once. */
 #define AT_ONCE 36
-#define STAGE_VIEW (TORIDRAW_SCENE_POOL_VIEW_MAX - 2)
 #define MB (1024.0 * 1024.0)
 
 static int g_lost;
@@ -135,8 +134,12 @@ struct Rebuild
     struct VarPManager varps;
     struct World* world;
     struct WorldBuilder* live;
+    int zone_x;
+    int zone_z;
     struct WorldRegionReader reader;
-    struct WorldZoneQueue queue;
+    /* The places something is to be made for, in the order they are asked for. */
+    int* places;
+    int place_count;
     struct CoopJob jobs[AT_ONCE];
     int next;
     int landed;
@@ -351,6 +354,8 @@ rebuild_ready(
 
     assert(self);
     self->game = game;
+    self->zone_x = zone_x;
+    self->zone_z = zone_z;
     self->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     self->world = World_New();
     VarPManager_Init(&self->varps);
@@ -379,7 +384,7 @@ rebuild_free(struct Rebuild* self)
     for( int i = 0; i < AT_ONCE; i++ )
         CoopJob_End(&self->jobs[i]);
     CoopBridge_Unshelve(self->game->coop, self->window);
-    ToriMem_Free(ToriMem_Scene(), self->queue.zones);
+    free(self->places);
     WorldRegionReader_End(&self->reader);
     ToriDraw_SceneClearPool(self->scene, self->live->static_pool);
     WorldBuilder_Free(self->live);
@@ -407,6 +412,9 @@ region_locs(struct Rebuild* self)
         frame(self->game);
 }
 
+/* Read so many units at a time as a small frame has room for. */
+#define UNITS_A_STEP 37
+
 static void
 region_read(struct Rebuild* self)
 {
@@ -415,19 +423,25 @@ region_read(struct Rebuild* self)
     struct World* const world = World_New();
     struct WorldBuilder* const staged =
         WorldBuilder_New(world, self->game->provider, self->scene, &self->varps);
+    struct WorldRegionReader* const reader = &self->reader;
+    ToriDraw_ZoneId* none;
+    int places;
 
     self->failed = head->failed;
-    WorldBuilder_SetSceneView(staged, STAGE_VIEW);
-    ToriDraw_SceneSetDeferredPool(self->scene, staged->static_pool);
     WorldRegionReader_Begin(
-        &self->reader,
-        staged,
-        COOP_PARCEL_READ_AT(self->region, head->bytes, void),
-        (size_t)head->size);
-    while( WorldRegionReader_Next(&self->reader) != WORLD_REGION_READ_DONE )
-        WorldRegionReader_Step(&self->reader, 100);
-    WorldBuilder_RegionSwap(self->live, staged, &self->queue);
-    ToriDraw_SceneSetDeferredPool(self->scene, -1);
+        reader, COOP_PARCEL_READ_AT(self->region, head->bytes, void), (size_t)head->size);
+    places = reader->side * reader->side;
+    none = calloc((size_t)places, sizeof(*none));
+    self->places = calloc((size_t)places, sizeof(*self->places));
+    assert(none);
+    assert(self->places);
+    for( uint32_t at = 0; at < WorldRegionReader_Units(reader); at += UNITS_A_STEP )
+        WorldRegionReader_Read(reader, staged, none, UNITS_A_STEP);
+    WorldBuilder_RegionSwap(self->live, staged);
+    for( int i = 0; i < places; i++ )
+        if( reader->zone_first[i] < reader->zone_first[i + 1] )
+            self->places[self->place_count++] = i;
+    free(none);
     WorldBuilder_Free(staged);
     World_Free(world);
     CoopParcel_Free(self->region);
@@ -464,6 +478,27 @@ zone_start(
     CoopJob_Open(self->game->coop, &self->jobs[at], COOP_KIND_WORLD_ZONE, 0, parcel);
 }
 
+/* A KB at a time, and shown. */
+static void
+zone_read(
+    struct Rebuild* self,
+    void const* bytes,
+    size_t size)
+{
+    int const late = self->live->late_count;
+    struct WorldZoneReader reader;
+    ToriDraw_ZoneId zone;
+
+    WorldZoneReader_Begin(&reader, bytes, size);
+    zone = self->reader.zones[reader.head.zone];
+    for( size_t to = 1024; !WorldZoneReader_Read(&reader, self->live, &self->reader, to); )
+        to += 1024;
+    WorldZoneReader_End(&reader);
+    ToriDraw_SceneZoneLanded(self->scene, zone, 0);
+    ToriDraw_SceneZoneShow(self->scene, zone, TORIDRAW_ZONE_ID_NONE);
+    self->late += self->live->late_count - late;
+}
+
 /* 1: every zone is in. */
 static int
 zones_step(struct Rebuild* self)
@@ -473,39 +508,43 @@ zones_step(struct Rebuild* self)
         struct CoopJob* const job = &self->jobs[i];
         struct CoopParcel* part;
         struct CoopWorldZoneOut const* head;
-        struct ToriDraw_WireIn in;
 
-        if( !job->bridge && self->next < self->queue.count )
-            zone_start(self, i, self->queue.zones[self->next++]);
+        if( !job->bridge && self->next < self->place_count )
+            zone_start(self, i, self->places[self->next++]);
         assert(!job->bridge || CoopJob_HasPart(job) || !CoopJob_Ended(job));
         if( !job->bridge || !CoopJob_HasPart(job) )
             continue;
         part = CoopJob_TakePart(job);
         head = COOP_PARCEL_READ_ROOT(part, struct CoopWorldZoneOut);
-        ToriDraw_WireIn(&in, COOP_PARCEL_READ_AT(part, head->bytes, void), (size_t)head->size);
-        self->late += WorldBuilder_ZoneGet(self->live, &in, self->reader.map, self->reader.map_limit);
+        zone_read(self, COOP_PARCEL_READ_AT(part, head->bytes, void), (size_t)head->size);
         CoopParcel_Free(part);
         CoopJob_End(job);
         self->landed++;
     }
-    return self->landed == self->queue.count;
+    return self->landed == self->place_count;
 }
 
 static void
 shuffle(
-    struct WorldZoneQueue* queue,
+    struct Rebuild* self,
     uint32_t seed)
 {
-    for( int i = queue->count - 1; i > 0; i-- )
+    for( int i = self->place_count - 1; i > 0; i-- )
     {
-        int const zone = queue->zones[i];
+        int const place = self->places[i];
         int at;
 
         seed = seed * 1664525u + 1013904223u;
         at = (int)((seed >> 8) % (uint32_t)(i + 1));
-        queue->zones[i] = queue->zones[at];
-        queue->zones[at] = zone;
+        self->places[i] = self->places[at];
+        self->places[at] = place;
     }
+}
+
+static struct Bytes
+rebuild_bytes(struct Rebuild* self)
+{
+    return scene_bytes_of_region(self->live, &self->reader, self->zone_x, self->zone_z);
 }
 
 /* One rebuild from its window to its last zone; its scene's bytes. */
@@ -539,7 +578,7 @@ rebuild(
         frame(game);
     self->region_ms = now_ms() - t0;
     if( way->seed )
-        shuffle(&self->queue, way->seed);
+        shuffle(self, way->seed);
     while( !zones_step(self) )
     {
         if( !killed && self->landed >= way->kill_at )
@@ -569,7 +608,7 @@ rebuild(
         "the worker had its part");
     CHECK(game->worker || after.worker == before.worker, "with no worker to use, here");
     if( way->kill_at != ONLY_TIMED )
-        bytes = scene_bytes(self->live);
+        bytes = rebuild_bytes(self);
     rebuild_free(self);
     return bytes;
 }
@@ -911,8 +950,8 @@ threads_run(char const* root)
         done = here_in && zones_step(here);
         done = worker_in && zones_step(worker) && done;
     }
-    first = scene_bytes(here->live);
-    same(&first, scene_bytes(worker->live), "at the same time");
+    first = rebuild_bytes(here);
+    same(&first, rebuild_bytes(worker), "at the same time");
     free(first.at);
     rebuild_free(here);
     rebuild_free(worker);

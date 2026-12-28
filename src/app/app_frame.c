@@ -1699,10 +1699,7 @@ App_PumpAsync(
     BootPumpStats_PassBegin(&app->pump_stats);
     TaskProf_ComputeCheckOff(&app->frame_runner, booting);
     stat = app_pump_parallel(app, booting, &steps, &moved);
-    /* A nap gives what the sliced step would (App_RunSliced): after a commit,
-     * nothing. */
-    if( from_frame || !app->slice.commit_frame )
-        App_ContinuationsLand(app);
+    App_ContinuationsLand(app);
     app_resume_main(app, &steps);
     if( TaskRunner_HasReady(&app->frame_runner) )
         stat = app_pump_parallel(app, booting, &steps, &moved);

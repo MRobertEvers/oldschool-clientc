@@ -1113,7 +1113,7 @@ scenery_model_ask(
         min_y = (vertexint_t)(min_y + config_loc->offset_y);
         ask->height = min_y < 0 ? -min_y : 0;
     }
-    /* Said to the zone reuse rules (world_zone_facts.u.c) at every placement. */
+    /* Said to the zone's facts (world_zone_facts.u.c) at every placement. */
     if( ask->missing )
         builder->zone_facts_missing_hit = 1;
     return ask;
@@ -1161,7 +1161,7 @@ scenery_build_loc_model(
         if( !rs_model )
         {
             /* Model not preloaded into the cache: skip this scenery loc (and
-             * say so to the zone reuse rules: world_zone_facts.u.c). */
+             * say so to the zone's facts: world_zone_facts.u.c). */
             builder->zone_facts_missing_hit = 1;
             if( WB_ENV_SCENERY_DEBUG() )
                 fprintf(
@@ -1633,8 +1633,8 @@ scenery_place_element(
          * shape whose models were selected: scenery_add_normal loads shape 10's
          * model list for a shape-11 diagonal centrepiece, and registering 10
          * there would misreport the placed loc. */
-        /* Its footprint, for the zone reuse rules: a large or edge-bound
-         * loc's reach makes the zones it touches not kept
+        /* Its footprint, for the zones' facts: a large or edge-bound loc's
+         * reach makes the zones it touches not the same
          * (world_zone_facts.u.c; nothing while no build is recording). */
         world_zone_facts_loc(builder, scene_x, scene_z, size_x, size_z);
         pool_idx = World_SceneryRegister(
@@ -1872,6 +1872,29 @@ scenery_animation_to_come(struct ToriDraw_Animation const* anim)
     return !anim || (anim->is_skeletal && !anim->skeletal);
 }
 
+/* Its sequence is to be bound when it comes. */
+static void
+scenery_note_late(
+    struct WorldBuilder* builder,
+    int element_id,
+    int seq_id)
+{
+    if( builder->late_count == builder->late_capacity )
+    {
+        builder->late_capacity = builder->late_capacity ? builder->late_capacity * 2 : 64;
+        builder->late = ToriMem_Realloc(
+            ToriMem_Scene(),
+            builder->late,
+            (size_t)builder->late_capacity * sizeof(*builder->late));
+        assert(builder->late);
+    }
+    builder->late[builder->late_count++] = (struct WorldLateSequence){
+        .element_id = element_id,
+        .serial = ToriDraw_SceneElementSerial(builder->scene, element_id),
+        .seq_id = seq_id,
+    };
+}
+
 static void
 scenery_bind_animation(
     struct WorldBuilder* builder,
@@ -1901,8 +1924,8 @@ scenery_bind_animation(
             seq_id,
             anim ? anim->frame_count : -1);
     element = ToriDraw_SceneElementGet(builder->scene, element_id);
-    if( element )
-        element->seq_late = scenery_animation_to_come(anim);
+    if( element && scenery_animation_to_come(anim) )
+        scenery_note_late(builder, element_id, seq_id);
     if( !scenery_animation_binds(anim) )
     {
         /* Not here yet (bound when it lands, WorldBuilder_BindLocSequence),
@@ -2003,30 +2026,16 @@ WorldBuilder_LocSequencesMissing(
     int* out,
     int cap)
 {
-    struct World_EntityPool* pool;
     int count = 0;
 
     assert(builder);
     assert(out);
     (void)cap; /* read only by the assert below */
-    pool = &builder->world->entities.scenery;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    for( int i = 0; i < builder->late_count; i++ )
     {
-        struct WorldEntity_Scenery const* sc = World_EntityPoolGet(pool, i);
-        struct ToriDraw_SceneElement const* element;
-        int seq;
+        int const seq = builder->late[i].seq_id;
         int seen = 0;
 
-        if( !sc || sc->element_id < 0 )
-            continue;
-        seq = scenery_entry_seq(builder, sc);
-        if( seq < 0 )
-            continue;
-        /* One that was late may have come since, for a scene before this one. */
-        element = ToriDraw_SceneElementGet(builder->scene, sc->element_id);
-        if( !(element && element->seq_late) &&
-            !scenery_animation_to_come(ToriDraw_SceneAnimationGet(builder->scene, seq)) )
-            continue;
         for( int k = 0; k < count && !seen; k++ )
             seen = out[k] == seq;
         if( seen )
@@ -2115,39 +2124,59 @@ scenery_bind_late(
     scenery_seq_catch_up(builder, element_id, catch_up_cycles);
 }
 
+/* The record of a live element, by its index, whatever kind the id says; or NULL. */
+static struct WorldEntity_Scenery const*
+scenery_of_element(
+    struct World* world,
+    int element_id)
+{
+    struct World_EntityPool* const pool = &world->entities.scenery;
+    int const slot = SceneryElement_Slot(element_id);
+
+    return slot < pool->count && World_EntityPoolIsActive(pool, slot)
+               ? World_EntityPoolGet(pool, slot)
+               : NULL;
+}
+
 int
 WorldBuilder_BindLocSequence(
     struct WorldBuilder* builder,
     int seq_id,
     int catch_up_cycles)
 {
-    struct World_EntityPool* pool;
+    int const count = builder->late_count;
+    int kept = 0;
     int bound = 0;
 
     assert(builder);
     assert(seq_id >= 0);
-    pool = &builder->world->entities.scenery;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    for( int i = 0; i < count; i++ )
     {
-        struct WorldEntity_Scenery const* sc = World_EntityPoolGet(pool, i);
+        struct WorldLateSequence const late = builder->late[i];
+        struct WorldEntity_Scenery const* sc;
         struct ToriRS_Location storage;
         struct ToriRS_Location* cfg;
-        struct ToriDraw_SceneElement* element;
 
-        if( !sc || sc->element_id < 0 )
+        /* Gone since, perhaps with its zone. */
+        if( ToriDraw_SceneElementSerial(builder->scene, late.element_id) != late.serial )
             continue;
-        cfg = scenery_entry_loc(builder, sc, &storage);
-        if( !cfg || cfg->seq_id != seq_id )
+        if( late.seq_id != seq_id )
+        {
+            builder->late[kept++] = late;
             continue;
-        element = ToriDraw_SceneElementGet(builder->scene, sc->element_id);
-        if( !element || element->animation || !element->seq_late )
+        }
+        sc = scenery_of_element(builder->world, late.element_id);
+        cfg = sc ? scenery_entry_loc(builder, sc, &storage) : NULL;
+        if( !cfg || cfg->seq_id != seq_id ||
+            ToriDraw_SceneElementGet(builder->scene, late.element_id)->animation )
             continue;
-        /* Its zone is not made yet: it is bound with it. */
-        if( element->waits && element->model.kind == TORIDRAWMK_NONE )
-            continue;
-        scenery_bind_late(builder, sc->element_id, cfg, catch_up_cycles);
-        bound += element->animation != NULL;
+        /* What is late still notes itself again, past `count`. */
+        scenery_bind_late(builder, late.element_id, cfg, catch_up_cycles);
+        bound += ToriDraw_SceneElementGet(builder->scene, late.element_id)->animation != NULL;
     }
+    for( int i = count; i < builder->late_count; i++ )
+        builder->late[kept++] = builder->late[i];
+    builder->late_count = kept;
     return bound;
 }
 

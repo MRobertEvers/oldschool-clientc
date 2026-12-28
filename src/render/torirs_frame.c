@@ -196,7 +196,7 @@ frame_translate_scene_event(
                                                                       : NULL;
         if( !element || element->dynamic || element->model.kind == TORIDRAWMK_NONE )
         {
-            ToriDraw_SceneZoneAddLost(scene, ev->zone.x, ev->zone.z, ev->zone.tag);
+            ToriDraw_SceneZoneAddLost(scene, ev->zone.tag);
             return false;
         }
         out->kind = TORIRSRC_BATCH3D_MODEL_ADD;
@@ -316,11 +316,12 @@ frame_note_world_command(
     case TORIRSRC_WORLD_PRESENT:
         /* The drops a present makes (the zones it did not keep) follow it:
          * they are counted into the next line. */
-        TORI_TELEM_EVENT(WEB_EVENTS,
+        TORI_TELEM_EVENT(
+            WEB_EVENTS,
             "world_emit",
-            "{\"what\":\"present\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%d,\"adds\":%d,"
-            "\"drops\":%d,\"kept\":%d,\"rebinds\":%d,\"keep_fallbacks\":%d,\"rule_refused\":%d,"
-            "\"dirty_refused\":%d}",
+            "{\"what\":\"present\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%d,\"adds\":%"
+            "d,"
+            "\"drops\":%d,\"kept\":%d,\"rebinds\":%d}",
             cmd->u.zone.zone_x,
             cmd->u.zone.zone_z,
             cmd->u.zone.size_zones,
@@ -328,10 +329,7 @@ frame_note_world_command(
             s_world_emit.adds,
             s_world_emit.drops,
             s_world_emit.kept,
-            s_world_emit.rebinds,
-            scene ? ToriDraw_SceneZoneKeepFallbacks(scene) : 0,
-            scene ? ToriDraw_SceneZoneRuleRefused(scene) : 0,
-            scene ? ToriDraw_SceneZoneDirtyRefused(scene) : 0);
+            s_world_emit.rebinds);
         s_world_emit.zones = 0;
         s_world_emit.drops = 0;
         s_world_emit.adds = 0;
@@ -2269,7 +2267,7 @@ frame_lookahead_element_id(
     else
         element_id = -1;
     /* What that place shows while the world is still coming in. */
-    if( frame->scene->stream || frame->scene->zones_shown < frame->scene->zones_live )
+    if( frame->scene->zones_shown < frame->scene->zones_live )
         element_id = ToriDraw_SceneElementShown(frame->scene, element_id);
 
     frame->lookahead_index[slot] = index;
@@ -2484,13 +2482,10 @@ try_emit_world_draw_model(
 
     if( !frame->world || !frame->painters || !frame->scene )
         return false;
-    /* The renderer's world went onto the replace path inside this frame,
-     * after the app built its emit list -- a GPU lost at the frame's start
-     * (a D3D9 Reset): nothing of the world is drawn, not even the entities
-     * standing on it (they would float on the clear colour); the next frame's
-     * list carries the loading box (ToriDraw_SceneWorldPending). Not on the
-     * world-only iterator, which reads no scene state. */
-    if( !frame->world_only && ToriDraw_SceneWorldPending(frame->scene) )
+    /* Nothing of the world is drawn, not even the entities standing on it (they
+     * would float on the clear colour). Not on the world-only iterator, which reads
+     * no scene state. */
+    if( !frame->world_only && ToriDraw_SceneWorldAwaited(frame->scene) )
         return false;
 
     /*
@@ -2650,8 +2645,8 @@ try_emit_world_draw_model(
         /* A zone not in yet draws nothing, and its ground can be walked on:
          * the tile's own mesh is there, to be picked only. */
         bool pick_only = cmd->_bf_kind == PNTR_CMD_TERRAIN_PICK_ONLY;
-        if( element_id < 0 && (frame->scene->stream || frame->scene->zones_live > 0) &&
-            cmd->_bf_kind != PNTR_CMD_ELEMENT && !flat )
+        if( element_id < 0 && (frame->scene->zones_live > 0) && cmd->_bf_kind != PNTR_CMD_ELEMENT &&
+            !flat )
         {
             element_id = cmd->_element_id;
             pick_only = true;

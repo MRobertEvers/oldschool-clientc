@@ -243,15 +243,7 @@ long_frame_rebuild(struct App const* app)
 {
     if( !WorldRebuildJob_Pending(&app->world_job) )
         return App_WorldStreaming(app) ? "zones" : NULL;
-    switch( WorldRebuildJob_Phase(&app->world_job) )
-    {
-    case WORLD_REBUILD_JOB_GATHER:
-        return "gather";
-    case WORLD_REBUILD_JOB_STAGE:
-        return "stage";
-    default:
-        return "pending";
-    }
+    return App_WorldJobBuiltScene(app) ? "read" : "made";
 }
 
 /* To the source's sinks: the page's black box on the web, "kind: line" on

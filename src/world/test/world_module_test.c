@@ -213,6 +213,7 @@ test_wire_leaves_the_reader_its_half(void)
     static int const ids[2] = { 11, 12 };
     struct ToriDraw_WireOut out;
     struct ToriDraw_WireIn in;
+    struct World_WireReader reading;
     uint8_t* bytes;
     size_t size;
     struct WorldEntity_Scenery* rec;
@@ -230,15 +231,19 @@ test_wire_leaves_the_reader_its_half(void)
 
     ToriDraw_WireOutCount(&out);
     World_WireScenePut(&out, writer);
+    World_WireProvenancePut(&out, writer);
     size = out.at;
     bytes = malloc(size);
     assert(bytes);
     ToriDraw_WireOutInto(&out, bytes, size);
     World_WireScenePut(&out, writer);
+    World_WireProvenancePut(&out, writer);
     World_ResetScene(reader, 50, 50, 104);
     ToriDraw_WireIn(&in, bytes, size);
-    World_WireSceneGet(&in, reader);
+    World_WireReader_Begin(&reading, &in);
     CHECK(in.at == in.size, "the read takes the whole stream");
+    World_WireReader_Read(&reading, reader, NULL, World_WireReader_Units(&reading));
+    World_WireReader_End(&reading, reader);
     rec = World_EntityPoolGet(&reader->entities.scenery, 7);
     CHECK(rec && rec->element_id == 0x40001234, "the record still names the writer's element");
     CHECK(reader->area_sound_count == 1 && reader->area_sounds[0].sound_ids == NULL &&

@@ -17,16 +17,14 @@
 #include <stdio.h>
 #include <string.h>
 
-/* The reader's scene: every index moved on by 100, the kind kept. */
-/* The reader's scene numbers the same elements 100 higher (the client's remap
- * table: the writer's element index -> the reader's). */
+/* The reader's scene numbers the same elements 100 higher, the kind kept. */
 enum
 {
     WIRE_TEST_REMAP_LIMIT = 16
 };
 
 static void
-wire_test_remap_table(int* remap)
+wire_test_map(int* remap)
 {
     for( int i = 0; i < WIRE_TEST_REMAP_LIMIT; i++ )
         remap[i] = i + 100;
@@ -46,6 +44,11 @@ test_scene_wire_reslots_scenery(void)
     uint8_t* bytes;
     size_t size;
     int remap[WIRE_TEST_REMAP_LIMIT];
+    struct ToriDraw_WireMap const map = {
+        remap, WIRE_TEST_REMAP_LIMIT, WIRE_TEST_REMAP_LIMIT + 100, TORIDRAW_ELEMENT_INDEX_MASK
+    };
+    struct World_WireReader reading;
+    int reads = 0;
 
     printf("TEST: a world's scene half read into a scene with other element ids\n");
     writer = World_TestMakeReady(64);
@@ -62,28 +65,35 @@ test_scene_wire_reslots_scenery(void)
 
     ToriDraw_WireOutCount(&out);
     World_WireScenePut(&out, writer);
+    World_WireProvenancePut(&out, writer);
     size = out.at;
     bytes = ToriMem_Alloc(ToriMem_Scene(), size);
     ToriDraw_WireOutInto(&out, bytes, size);
     World_WireScenePut(&out, writer);
+    World_WireProvenancePut(&out, writer);
     TEST_ASSERT(out.at == size, "the scene half's size");
 
     reader = World_New();
     World_ResetScene(reader, 50, 50, 64);
     World_SetFeatures(reader, ToriRS_Features_OSRS());
     ToriDraw_WireIn(&in, bytes, size);
-    World_WireSceneGet(&in, reader);
-    TEST_ASSERT(in.at == in.size, "the scene half read whole");
-    wire_test_remap_table(remap);
-    SceneryElement_WireRemap(reader, remap, WIRE_TEST_REMAP_LIMIT);
+    World_WireReader_Begin(&reading, &in);
+    TEST_ASSERT(in.at == in.size, "the scene half looked over whole");
+    wire_test_map(remap);
+    for( uint32_t at = 0; at < World_WireReader_Units(&reading); at += 3, reads++ )
+        World_WireReader_Read(&reading, reader, &map, 3);
+    World_WireReader_End(&reading, reader);
+    TEST_ASSERT(reads > 1, "it is read in parts");
     World_SceneSummaryOf(reader, &read);
     read.scenery_pickable = SceneryElement_PickableCount(reader);
 
     TEST_ASSERT(read.scenery == 3, "three scenery read");
-    TEST_ASSERT(read.scenery_pickable == 3, "every scenery found by its element after the remap");
+    TEST_ASSERT(
+        read.scenery_pickable == 3, "every scenery found by its element in the reader's scene");
     for( int i = 0; i < 3; i++ )
     {
-        struct WorldEntity_Scenery const* sc = SceneryElement_Get(reader, SceneryElement_Remap(elements[i], remap, WIRE_TEST_REMAP_LIMIT));
+        struct WorldEntity_Scenery const* sc =
+            SceneryElement_Get(reader, ToriDraw_WireMapElement(&map, elements[i]));
         TEST_ASSERT(sc && sc->loc_id == 900 + i, "a loc picked by its remapped element");
         TEST_ASSERT(SceneryElement_Get(reader, elements[i]) == NULL, "not by the writer's element");
     }

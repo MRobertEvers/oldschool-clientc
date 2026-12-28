@@ -501,12 +501,10 @@ app_world_loc_refresh_ops(
 
     assert(ops);
     /* A varp moved this multiloc: a build of the same map now resolves it
-     * otherwise, so the zones about it no longer hold what the next build
-     * would send there -- never kept (the zone reuse rules' varp rule,
-     * engine/world_builder/world_zone_facts.u.c). Its reach is its footprint
-     * and two tiles, at most a zone past its own for any loc the rules keep
-     * zones beside; a larger one already made its zones unsafe. Only view 0
-     * is zoned. Marked whether or not the re-place below goes ahead. */
+     * otherwise, so the zones about it are not what the next window has there.
+     * Its reach is its footprint and two tiles, at most a zone past its own for
+     * any loc a zone is kept beside (engine/world_builder/world_zone_facts.u.c).
+     * Only view 0 is zoned. Said whether or not the re-place below goes ahead. */
     if( view == WORLDVIEW_ROOT )
     {
         struct World const* world = WorldviewRegistry_Get(&app->worldviews, view)->world;
@@ -514,7 +512,7 @@ app_world_loc_refresh_ops(
         int const zone_z = (world->_base_tile_z + scene_z) >> 3;
         for( int dz = -1; dz <= 1; dz++ )
             for( int dx = -1; dx <= 1; dx++ )
-                ToriDraw_SceneZoneMarkDirty(app->scene, zone_x + dx, zone_z + dz);
+                app_world_stream_changed(app, zone_x + dx, zone_z + dz);
     }
     /* A change already pending for the tile and layer is newer than what the
      * scene shows, and it resolves its own transform chain when it loads:
@@ -977,14 +975,7 @@ ZoneHeldContinuation_Step(struct RS_Continuation* row)
 
         App_ServerStateBind(app, &state);
         App_GameProto_ApplyHeldZoneOp(
-            app,
-            &state,
-            &self->pkt,
-            self->base_x,
-            self->base_z,
-            self->level,
-            self->cont.view,
-            self->aged && app->world ? app->world->cycle - self->held_world_cycle : 0);
+            app, &state, &self->pkt, self->base_x, self->base_z, self->level, self->cont.view, 0);
         RedrawRequest_Raise(&app->redraw_request);
     }
 
@@ -1000,15 +991,14 @@ ZoneHeldContinuation_Free(struct RS_Continuation* row)
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static void
-zone_held_continuation(
+void
+App_ZoneHeldContinuation(
     struct App* app,
     struct PktZoneSubPacket const* pkt,
     int base_x,
     int base_z,
     int level,
-    int view,
-    int aged)
+    int view)
 {
     struct ZoneHeldContinuation* task;
 
@@ -1023,34 +1013,8 @@ zone_held_continuation(
     task->base_x = base_x;
     task->base_z = base_z;
     task->level = level;
-    task->aged = aged;
-    task->held_world_cycle = app->world ? app->world->cycle : 0;
     App_ContinuationStart(
         app, &task->cont, &k_ZoneHeldContinuation, APP_CONTINUATION_ZONE_HELD, zone_key(app, view, base_x, base_z, level), view);
-}
-
-void
-App_ZoneHeldContinuation(
-    struct App* app,
-    struct PktZoneSubPacket const* pkt,
-    int base_x,
-    int base_z,
-    int level,
-    int view)
-{
-    zone_held_continuation(app, pkt, base_x, base_z, level, view, 0);
-}
-
-void
-App_ZoneHeldContinuationAged(
-    struct App* app,
-    struct PktZoneSubPacket const* pkt,
-    int base_x,
-    int base_z,
-    int level,
-    int view)
-{
-    zone_held_continuation(app, pkt, base_x, base_z, level, view, 1);
 }
 
 bool
@@ -1064,18 +1028,6 @@ App_ZonePacketsHeld(
     return RS_Pending_CountScope(app->pending, APP_CONTINUATION_ZONE_HELD, RS_PendingScope_View(view)) > 0;
 }
 
-void
-App_ZoneHeldFinishRoot(struct App* app)
-{
-    assert(app);
-    /* The window's backlog does not wait for the next landing: a packet the pump
-     * pops after the swap for a zone with one still held would be held behind it
-     * (per-zone order) and apply a frame late, which a blocking rebuild never
-     * does. */
-    while( RS_Pending_LandKind(app->pending, APP_CONTINUATION_ZONE_HELD, WORLDVIEW_ROOT) > 0 )
-        ;
-}
-
 bool
 App_ZonePacketsHeldAt(
     struct App* app,
@@ -1087,8 +1039,11 @@ App_ZonePacketsHeldAt(
     assert(app);
     if( !WorldviewRegistry_IsLive(&app->worldviews, view) )
         return false;
-    return RS_Pending_Find(app->pending, APP_CONTINUATION_ZONE_HELD, zone_key(app, view, base_x, base_z, level)) !=
-           NULL;
+    return (view == WORLDVIEW_ROOT && App_WorldHeldAt(app, base_x, base_z, level)) ||
+           RS_Pending_Find(
+               app->pending,
+               APP_CONTINUATION_ZONE_HELD,
+               zone_key(app, view, base_x, base_z, level)) != NULL;
 }
 
 void
@@ -1096,4 +1051,5 @@ App_ZonePacketsDiscard(struct App* app)
 {
     assert(app);
     (void)RS_Pending_Cancel(app->pending, RS_PendingScope_Kind(APP_CONTINUATION_ZONE_HELD));
+    App_WorldHeldDrop(app);
 }

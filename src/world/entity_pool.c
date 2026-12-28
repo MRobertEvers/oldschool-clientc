@@ -23,16 +23,37 @@ World_EntityPoolPageBytes(const struct World_EntityPool* pool)
     return ((size_t)1 << pool->page_shift) * (size_t)pool->element_size;
 }
 
-/* One more page: the entities already in the pool stay where they are. The
- * node table, 12 bytes an entity, still grows by realloc; it is a fiftieth of
- * the size of the scenery it describes. */
+/* Room in the node table, 12 bytes an entity, which grows by realloc: it is a
+ * fiftieth of the size of the scenery it describes. */
+static void
+World_EntityPoolNodesGrow(
+    struct World_EntityPool* pool,
+    int capacity)
+{
+    struct World_EntityPoolNode* grown;
+
+    if( capacity <= pool->node_capacity )
+        return;
+    grown = ToriMem_Realloc(
+        ToriMem_Scene(), pool->nodes, (size_t)capacity * sizeof(struct World_EntityPoolNode));
+    assert(grown);
+    for( int i = pool->node_capacity; i < capacity; i++ )
+    {
+        grown[i].prev = WORLD_ENTITY_NIL;
+        grown[i].next = WORLD_ENTITY_NIL;
+        grown[i].active = false;
+    }
+    pool->nodes = grown;
+    pool->node_capacity = capacity;
+}
+
+/* One more page: the entities already in the pool stay where they are. */
 static void
 World_EntityPoolGrow(struct World_EntityPool* pool)
 {
     int const old_cap = pool->capacity;
     int const new_cap = old_cap + (1 << pool->page_shift);
     unsigned char** pages;
-    struct World_EntityPoolNode* grown_nodes;
     assert(new_cap > old_cap);
     pages = ToriMem_Realloc(
         ToriMem_Scene(), pool->pages, (size_t)(pool->page_count + 1) * sizeof(*pages));
@@ -42,20 +63,10 @@ World_EntityPoolGrow(struct World_EntityPool* pool)
     else
         pages[pool->page_count] = ToriMem_PageAlloc(ToriMem_Scene(), World_EntityPoolPageBytes(pool));
     assert(pages[pool->page_count]);
-    grown_nodes = ToriMem_Realloc(
-        ToriMem_Scene(), pool->nodes, (size_t)new_cap * sizeof(struct World_EntityPoolNode));
-    assert(grown_nodes);
+    World_EntityPoolNodesGrow(pool, new_cap);
     pool->pages = pages;
     pool->page_count++;
-    pool->nodes = grown_nodes;
     pool->capacity = new_cap;
-
-    for( int i = old_cap; i < new_cap; i++ )
-    {
-        pool->nodes[i].prev = WORLD_ENTITY_NIL;
-        pool->nodes[i].next = WORLD_ENTITY_NIL;
-        pool->nodes[i].active = false;
-    }
 }
 
 void
@@ -224,6 +235,26 @@ World_EntityPoolEnsureSlot(
 
     memset(World_EntityPoolGet(pool, index), 0, (size_t)pool->element_size);
     return true;
+}
+
+void
+World_EntityPoolGrowTo(
+    struct World_EntityPool* pool,
+    int slots,
+    int step,
+    int steps)
+{
+    int pages;
+
+    assert(pool);
+    assert(pool->element_size > 0);
+    assert(slots >= 0);
+    assert(step > 0);
+    assert(step <= steps);
+    pages = (slots + (1 << pool->page_shift) - 1) >> pool->page_shift;
+    World_EntityPoolNodesGrow(pool, pages << pool->page_shift);
+    while( pool->page_count * steps < pages * step )
+        World_EntityPoolGrow(pool);
 }
 
 bool

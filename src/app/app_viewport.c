@@ -273,9 +273,9 @@ App_WorldNodeIndex(struct App const* app)
  * The game area is blanked -- no world is picked or clicked, and after a
  * moment the "Loading - please wait." box shows: a server-driven rebuild in
  * flight (deob gameState 25), or a retained renderer whose world build is on
- * the replace path -- begun in place, or swapped in before it was prepared --
- * and is drawn by nothing until it is whole (ToriDraw_SceneWorldPending,
- * trspk_bake). Soft3D never says the second.
+ * the replace path (built in place, and not whole yet), or a rebuild whose
+ * nearest zones are not there yet: nothing of it is drawn
+ * (ToriDraw_SceneWorldAwaited).
  */
 static int
 app_world_replacing(struct App* app);
@@ -292,7 +292,7 @@ static int
 app_world_replacing(struct App* app)
 {
     assert(app);
-    return app->scene && ToriDraw_SceneWorldPending(app->scene);
+    return app->scene && ToriDraw_SceneWorldAwaited(app->scene);
 }
 
 /*

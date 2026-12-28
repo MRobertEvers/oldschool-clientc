@@ -286,37 +286,28 @@ are unchanged; the page now also tells the client's self-meter what it posted.
 ## The static world's windows
 
 A rebuild's static world reaches a GPU renderer as zones (render/torirs_render.h,
-3rd/trspk/core/trspk_zone.h); a zone the renderer holds at a coordinate of the
-next window is kept, not sent again, when the reuse rules over the two builds'
-inputs allow it (WorldZoneFacts_Reusable, as RuneLite's canReuse; no content
-hash since 49f4a09dc9). Two sides say one line each a window presented:
+3rd/trspk/core/trspk_zone.h). A zone two windows both have is not heard of again;
+one whose content comes back as it was is brought back by its tag (ZONE_KEEP). Two
+sides say one line each a window presented:
 
 - **The scene's** (`world_emit`, web_events; src/render/torirs_frame.c), what
   the frame handed the renderer since the previous present: `zones` begun,
-  `adds` (their records), `drops`, `kept` (ZONE_KEEPs), `rebinds` (the kept
-  zones' records re-bound to the new scene's elements), `keep_fallbacks`
-  (zones the rules would have kept and were sent after all: one whose records
-  did not match the drawn zone's), `rule_refused` (zones held at a coordinate of the
-  next window that the reuse rule refused, or had no facts to judge) and
-  `dirty_refused` (refused as dirty -- a varp re-placed a multiloc about it --
-  or an add lost). A present's own drops (the zones the window did not keep)
-  follow it and are counted into the next line. `what: clear | reset` on a
-  WORLD_CLEAR.
+  `adds` (their records), `drops`, `kept` (ZONE_KEEPs) and `rebinds` (their
+  records bound to the elements of now). `what: clear | reset` on a WORLD_CLEAR.
 - **The renderer's** (`gpu_zone_window` on WebGL2 / WebGL1; `es3_zone:` /
   `es2_zone:` / `gl3_zone:` / `d3d9_zone:` lines under rebuild_timing, the
   only form on the Android lanes; one formatter for all,
-  3rd/trspk/core/trspk_zone_lane.c), `what: present` then `what: whole`:
-  `zones` in the window, `uploaded` (on the GPU at the present), `fresh`
-  (sent for it), `kept` and `kept_bytes` (kept, and the bytes their buffers
-  hold: nothing baked or uploaded for them; `kept_kb` in the lines), `uploads`
-  and `bytes` (the zones uploaded for it before the present, or after it for
-  "whole"), `frames` (from the first ZONE_BEGIN after the previous present
-  to the present, or from the present to whole); since the previous line
-  the buffers the zones took -- `made` (a new GPU buffer: glBufferData /
-  CreateVertexBuffer), `reused` (off the free list), of them `reused_up` (a
-  class larger, TRSPK_ZONE_CLASS_UP) -- and `chunked` (zone bakes that spanned
-  more than one frame step, THE CHUNKED BAKE); and `pool_mb` (`gpu_mb` in the
-  lines: the zones' and the free list's GPU buffers, and on the ES3 lanes the
+  3rd/trspk/core/trspk_zone_lane.c), `what: present` then `what: whole`
+  (every zone of the window has been up for 30 frame steps, and none came):
+  `zones` in the window and `uploaded` of them; `uploads` and `bytes` of the
+  zones that came up, and `frames` it took -- from the last present to this one,
+  or from the present to the last part; since the previous line the buffers
+  their parts took -- `made` (a new GPU buffer: glBufferData /
+  CreateVertexBuffer), `reused` (a free one), of them `reused_up` (a class
+  larger, TRSPK_ZONE_CLASS_UP) --, `chunked` (zones whose bake spanned more than
+  one frame step), `evicted` (held zones whose room was needed) and `found` (held
+  zones asked for again); and `pool_mb` (`gpu_mb` in the lines: the zones',
+  the held ones' and the free GPU buffers, and on the ES3 lanes the
   static group's pages). Under rebuild_timing the ES lanes also print one
   `es3_pool: made kb= us= frame= pool_mb=` / `es2_pool: made ...` line a
   buffer made (what one creation cost), `es3_pool: deleted` a buffer deleted,
@@ -324,12 +315,7 @@ hash since 49f4a09dc9). Two sides say one line each a window presented:
   web sends `gpu_world_alloc {ok:0}`. The per-rebuild `world_job_summary`
   does not carry these: they are the renderer's, per window.
 
-`TORIRS_ZONE_REUSE=0` (behaviour, not a source) keeps nothing: every window is
-sent whole, as before the keys -- the comparison arm.
-
-`TORIRS_ZONE_REUSE_CHECK=1` (behaviour, stderr) compares every keep against
-what would have been sent, aborts on a difference, and prints one `zone reuse
-check:` line per present. Under rebuild_timing each build prints `zone_facts:
+Under rebuild_timing each build prints `zone_facts:
 base=x,z kind= pool= safe=n/169 unsafe_large= unsafe_edge= missing_loc=
 missing_seq= missing_texture=`. `TORIRS_ZONE_FACTS_DEBUG=1` (stderr) names
 every mark.

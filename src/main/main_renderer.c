@@ -434,7 +434,7 @@ renderer_switch(struct MainHost* host, enum ToriRS_RendererKind kind)
     assert(kind != host->renderer.active);
     MainRenderer_Stop(host);
     /* Its zones went with it; the next one says whether it keeps any
-     * (ToriDraw_SceneSetRetained). */
+     * itself (trspk_host_streams). */
     ToriDraw_SceneRendererGone(host->app.scene);
     started = renderer_bring_up(host, kind);
     if( started )

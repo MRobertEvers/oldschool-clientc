@@ -500,6 +500,20 @@ minimap_bake_argb(
     return pixels;
 }
 
+uint32_t*
+minimap_bake_blank(struct Minimap const* minimap)
+{
+    size_t const count = (size_t)minimap->width * 4u * (size_t)minimap->height * 4u;
+    /* lib:toridraw: as minimap_bake_argb's. */
+    uint32_t* const pixels = (uint32_t*)TORIDRAW_MALLOC(count * sizeof(uint32_t));
+
+    assert(minimap);
+    assert(pixels);
+    for( size_t i = 0; i < count; i++ )
+        pixels[i] = 0xFF000000u;
+    return pixels;
+}
+
 void
 minimap_bake_redraw_tile(
     struct Minimap* minimap,

@@ -1,0 +1,128 @@
+#ifndef APP_WORLD_REGION_H
+#define APP_WORLD_REGION_H
+
+/*
+ * The regions of worlds coming, in use and going (app_world_region.c). Each call
+ * is one command of the world stream (worldstream/worldstream.h) carried out.
+ */
+
+#include "coop/coop_parcel.h"
+#include "engine/world_builder/world_wire_parts.h"
+#include "toridraw_scene_zones.h"
+#include "world/world_wire.h"
+#include "worldstream/worldstream.h"
+
+#include <stdint.h>
+
+struct App;
+struct ToriRS_Task;
+struct World;
+struct WorldBuilder;
+
+struct AppWorldRegion
+{
+    WorldStreamId id;
+    struct WorldStreamWindow at;
+    /* Its window on the coop shelf, for whoever makes it and its zones; 0: built in
+     * place, and nothing of it is made elsewhere. */
+    uint64_t window;
+    /* What makes it, until it has. */
+    struct ToriRS_Task* task;
+    struct CoopParcel* part;
+    struct WorldRegionReader reader;
+    uint32_t read_units;
+    uint32_t units;
+    /* What it holds, for the line that says so; nothing unless that is on. */
+    struct World_SceneSummary sum;
+    /* What it is read into, until it is in use; from the commit of the next one,
+     * the scene it was. */
+    struct World* world;
+    struct WorldBuilder* builder;
+    /* By place: the scene's zone it takes over, or NONE; its zone is of this
+     * region's making; a version of it was begun as this region's. */
+    ToriDraw_ZoneId* carried;
+    uint8_t* made;
+    uint8_t* begun;
+    /* Zones made of it, or being made, that are not on their elements yet: which
+     * element is which is kept for them when the rest is gone. */
+    int readers;
+    bool gone;
+};
+
+struct AppWorldRegion*
+app_world_region_named(
+    struct App* app,
+    WorldStreamId id);
+
+/* The place of a world zone in its window; -1: not in it. */
+int
+app_world_region_place(
+    struct AppWorldRegion const* region,
+    int zone_x,
+    int zone_z);
+
+/* MAKE_REGION: of the pending job's window. */
+void
+app_world_region_make(
+    struct App* app,
+    WorldStreamId id,
+    struct WorldStreamWindow window);
+
+/* The same, of a world that was built in place. */
+void
+app_world_region_built(
+    struct App* app,
+    WorldStreamId id,
+    struct WorldStreamWindow window);
+
+/* LAND_REGION. */
+void
+app_world_region_land(
+    struct App* app,
+    WorldStreamId id,
+    uint32_t from,
+    uint32_t amount);
+
+/* COMMIT, the scene's half: `before` was in use, or NONE. */
+void
+app_world_region_commit(
+    struct App* app,
+    WorldStreamId id,
+    WorldStreamId before);
+
+/* The World of a region that is all read and not in use yet; NULL: it is not, or
+ * there is no such region. */
+struct World const*
+app_world_region_read(
+    struct App const* app,
+    WorldStreamId id);
+
+/* CANCEL_REGION. */
+void
+app_world_region_cancel(
+    struct App* app,
+    WorldStreamId id);
+
+/* FREE_REGION: units [from, from + amount) of `total`. */
+void
+app_world_region_free(
+    struct App* app,
+    WorldStreamId id,
+    uint32_t from,
+    uint32_t amount,
+    uint32_t total);
+
+/* A zone is begun as place `place` of it; and that zone needs nothing of it any
+ * more. */
+void
+app_world_region_read_by(
+    struct App* app,
+    WorldStreamId id,
+    int place);
+
+void
+app_world_region_read_done(
+    struct App* app,
+    WorldStreamId id);
+
+#endif

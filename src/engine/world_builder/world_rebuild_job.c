@@ -50,20 +50,6 @@ WorldRebuildJob_Pending(struct WorldRebuildJob const* job)
     return job->pending;
 }
 
-int
-WorldRebuildJob_Phase(struct WorldRebuildJob const* job)
-{
-    assert(job);
-    return job->phase;
-}
-
-int
-WorldRebuildJob_TasksDone(struct WorldRebuildJob const* job)
-{
-    assert(job);
-    return ToriRS_TaskJob_Done(&job->job);
-}
-
 void
 WorldRebuildJob_Begin(
     struct WorldRebuildJob* job,
@@ -79,8 +65,6 @@ WorldRebuildJob_Begin(
     assert(chunk_count >= 0);
     assert(chunk_count <= WORLD_REBUILD_JOB_MAX_CHUNKS);
     assert(!job->pending);
-    assert(job->phase == WORLD_REBUILD_JOB_IDLE);
-    assert(!job->stage_world);
 
     memset(&job->report, 0, sizeof(job->report));
     job->zone_x = zone_x;
@@ -95,11 +79,7 @@ WorldRebuildJob_Begin(
     job->slices = 0;
     job->slice_us_sum = 0;
     job->slice_us_max = 0;
-    job->build_slices = 0;
-    job->build_slice_us_sum = 0;
-    job->build_slice_us_max = 0;
     job->build_units = 0;
-    job->in_place = 0;
     job->whole = 0;
     job->ended = WORLD_REBUILD_JOB_ENDED_NOT;
 }
@@ -110,22 +90,9 @@ WorldRebuildJob_Started(
     struct ToriRS_Task* task)
 {
     assert(job);
-    assert(task);
     assert(!job->pending);
-    assert(job->phase == WORLD_REBUILD_JOB_IDLE);
     job->task = task;
-    job->phase = WORLD_REBUILD_JOB_GATHER;
     job->pending = 1;
-}
-
-void
-WorldRebuildJob_StageBegin(struct WorldRebuildJob* job)
-{
-    assert(job);
-    assert(job->phase == WORLD_REBUILD_JOB_GATHER);
-    assert(!job->stage_world);
-    assert(!job->stage_builder);
-    job->phase = WORLD_REBUILD_JOB_STAGE;
 }
 
 int
@@ -151,28 +118,13 @@ WorldRebuildJob_Stall(struct WorldRebuildJob* job)
 void
 WorldRebuildJob_NoteSlice(
     struct WorldRebuildJob* job,
-    uint64_t us,
-    int building)
+    uint64_t us)
 {
     assert(job);
     job->slices++;
     job->slice_us_sum += us;
     if( us > job->slice_us_max )
         job->slice_us_max = us;
-    if( building )
-    {
-        job->build_slices++;
-        job->build_slice_us_sum += us;
-        if( us > job->build_slice_us_max )
-            job->build_slice_us_max = us;
-    }
-}
-
-void
-WorldRebuildJob_NoteBuildUnit(struct WorldRebuildJob* job)
-{
-    assert(job);
-    job->build_units++;
 }
 
 void
@@ -224,11 +176,9 @@ WorldRebuildJob_Committed(struct WorldRebuildJob* job)
 {
     assert(job);
     assert(job->pending);
-    assert(job->phase == WORLD_REBUILD_JOB_STAGE);
     job->task = NULL;
     job->pending = 0;
     job->stalled = 0;
-    job->phase = WORLD_REBUILD_JOB_IDLE;
     job->ended = WORLD_REBUILD_JOB_ENDED_COMMITTED;
 }
 
@@ -242,7 +192,6 @@ WorldRebuildJob_Cancelled(struct WorldRebuildJob* job)
     assert(ToriRS_TaskJob_Done(&job->job));
     job->task = NULL;
     job->pending = 0;
-    job->phase = WORLD_REBUILD_JOB_IDLE;
     job->ended = WORLD_REBUILD_JOB_ENDED_CANCELLED;
     stalled = job->stalled;
     job->stalled = 0;

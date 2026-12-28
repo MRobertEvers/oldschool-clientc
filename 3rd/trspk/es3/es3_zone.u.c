@@ -294,7 +294,6 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     memset(&backend, 0, sizeof(backend));
     backend.ctx = renderer;
     backend.now_us = es3_bake_now_us;
-    backend.scene = &renderer->scene;
     backend.report = es3_bake_report;
     backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
     backend.gpu_lag = ES3_ZONE_GPU_LAG;

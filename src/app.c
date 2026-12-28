@@ -1748,17 +1748,8 @@ App_Init(
             TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER, tier);
     }
     assert(app->scene);
-    /* TORIRS_ZONE_REUSE=0: every rebuild sends its window whole (a picture or
-     * a cost to compare with the build before zones were kept).
-     * TORIRS_ZONE_REUSE_CHECK=1: every zone the reuse rules keep is compared
-     * against what would have been sent, and a difference aborts
-     * (toridraw_zone_check.h; slow, large, off by default). */
-    {
-        char const* reuse = getenv("TORIRS_ZONE_REUSE");
-        char const* check = getenv("TORIRS_ZONE_REUSE_CHECK");
-        ToriDraw_SceneSetZoneReuse(app->scene, !(reuse && reuse[0] == '0'));
-        ToriDraw_SceneSetZoneReuseCheck(app->scene, check && check[0] == '1');
-    }
+    /* The world stream says what is shown (app/app_world_stream.c). */
+    ToriDraw_SceneSetZonesTold(app->scene, true);
     /* Once each, not once a frame: the outline/shadow LRU inside a renderer is
      * only worth having if it survives the frame that filled it. */
     app->soft = ToriPlatform_Renderer_Soft3D_New();
@@ -2751,6 +2742,8 @@ App_Shutdown(struct App* app)
      * (td_scene_clear_pool read a freed scene when it ran later;
      * tools/exit_mid_rebuild.sh exits inside every phase of a job). */
     App_WorldJobCancel(app, "shutdown");
+    App_WorldStreamLeave(app);
+    App_WorldHeldDrop(app);
     App_PendingTrace(app, "at exit");
     app_tick_trace();
     app_prefs_flush(app);
@@ -2836,7 +2829,7 @@ App_Shutdown(struct App* app)
     app->plugin_win = NULL;
     ToriPlatform_Renderer_Soft3D_Free(app->soft);
     ToriDraw_SceneFree(app->scene);
-    /* The scene freed the last of the worlds' models (and its graveyard). */
+    /* The scene freed the last of the worlds' models. */
     /* While the provider still holds the scripts the store serializes. */
     app_cs2jit_flush(app);
     app_cs2jit_report(app);

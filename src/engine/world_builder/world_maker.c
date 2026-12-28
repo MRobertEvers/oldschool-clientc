@@ -298,7 +298,8 @@ WorldMaker_New(
     self->builder->lowmem_level = head->lowmem_level;
     self->builder->loc_occluders_off = head->loc_occluders_off;
     self->builder->ground_decor_blocks_inactive = head->ground_decor_blocks_inactive;
-    ToriDraw_SceneSetDeferredPool(self->scene, self->builder->static_pool);
+    /* Nobody draws it. */
+    ToriDraw_SceneSetRendererResources(self->scene, false);
     begin(self->builder, head);
     return self;
 }

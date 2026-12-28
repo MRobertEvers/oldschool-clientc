@@ -780,9 +780,10 @@ app_pump_net_packets(struct App* app)
          * behind its REBUILD are popped and executed while its new scene is
          * gathered and built, onto the scene that is drawn through the
          * translating scene frame (app/app_scene_frame.c). Its commit runs
-         * HERE, between two packets, as soon as the job allows: before this
-         * turn's pop, so everything after it applies to the new scene as it
-         * comes.
+         * between two frames as the world stream says (app_world_stream.c); of
+         * a frame-locked run, and of a client with no room for two worlds, HERE,
+         * before this turn's pop, so everything after it applies to the new
+         * scene as it comes.
          */
         if( App_WorldJobPending(app) && App_WorldJobPoll(app) )
         {
@@ -790,7 +791,7 @@ app_pump_net_packets(struct App* app)
             continue;
         }
         /* A window at its bound (App_WorldWindowFull) keeps nothing more: the
-         * packets wait in the link until the job, finishing now, commits. The
+         * packets wait in the link until the job commits, between two frames. The
          * main queue is empty: its latch is not set, and the frames go on. The
          * packets behind the first REBUILD are the gameframe's too: they hold the
          * frame by a reason of their own (App_WorldFirstWaits), and the last
@@ -803,6 +804,7 @@ app_pump_net_packets(struct App* app)
              * a server gone quiet. */
             if( app->net && ToriRS_Network_HasPacket(app->net) )
                 NetLinkWatch_NotePacket(&app->net_link, FrameClockSerial_LastFrameMs(&app->frame_clock.serial));
+            assert(!TaskRunner_HadWork(&app->packet_runner));
             app->rebuild_window.pump_waits++;
             break;
         }

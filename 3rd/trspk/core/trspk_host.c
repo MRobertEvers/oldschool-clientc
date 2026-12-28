@@ -16,7 +16,7 @@ trspk_host_find(
     return *out_bake ? trspk_zone_named((*out_bake)->zones, zone_x, zone_z, tag) : TRSPK_ZONE_CAP;
 }
 
-/* One a part is asked of: it was cut, and is the game's to do from here. */
+/* The zone whose part is next. */
 static uint32_t
 trspk_host_cut(
     int zone_x,
@@ -29,8 +29,7 @@ trspk_host_cut(
     struct TRSPK_Zone* zone;
     assert(z < TRSPK_ZONE_CAP);
     zone = &(*out_bake)->zones->zones[z];
-    assert(zone->hosted);
-    assert(zone->state == TRSPK_ZONE_QUEUED);
+    assert(zone->state == TRSPK_ZONE_WAITING);
     assert(part >= 0);
     assert((uint32_t)part == zone->parts_up);
     (void)part;
@@ -77,16 +76,6 @@ trspk_host_zone_parts(
     if( z == TRSPK_ZONE_CAP || bake->zones->zones[z].state == TRSPK_ZONE_RECEIVING )
         return -1;
     zone = &bake->zones->zones[z];
-    if( !zone->hosted )
-    {
-        zone->hosted = true;
-        zone->wanted = false;
-        /* What the bake's own step had begun of it begins again. */
-        if( zone->state == TRSPK_ZONE_QUEUED )
-            trspk_zone_parts_reset(bake, z);
-        /* No hole in the window: the game shows what it has until it is up. */
-        zone->joined = true;
-    }
     *out_parts = zone->part_sizes;
     return (int)zone->part_count;
 }

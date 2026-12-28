@@ -329,13 +329,12 @@ app_client_trigger_memo(
  * (App_ClientTriggersPrepare): which of its locs have a LOC_ADD script, in
  * pool order, with the script and the category. A rebuild's commit fired the
  * pass over all ~15,000 locs, and resolving their types was 2.3 ms of the
- * commit frame on a desktop (WebGL2, 2026-12-14); the swap's wait frames do
- * it now, APP_TRIGGER_PREPARE_LOCS locs a frame, and the commit fires the few
- * that have a script. The staged pool is whole and nothing writes it before
+ * commit frame on a desktop (WebGL2, 2026-12-14); it is part of reading the
+ * region now (app_world_region.c), some locs at a time, and the commit fires the
+ * few that have a script. The staged pool is whole and nothing writes it before
  * the swap; World_SwapScene moves it whole, in its order, so the list names
  * the same entities after the swap (its node table is the same block).
  */
-#define APP_TRIGGER_PREPARE_LOCS 4096
 
 struct AppTriggerStaged
 {
@@ -376,7 +375,8 @@ void
 App_ClientTriggersPrepare(
     struct App* app,
     struct World* staged,
-    uint64_t job)
+    uint64_t job,
+    int count)
 {
     struct AppTriggerStaged* st = &g_app_trigger_staged;
     struct World_EntityPool* pool;
@@ -396,7 +396,7 @@ App_ClientTriggersPrepare(
         st->cursor = World_EntityPoolHead(pool);
         st->started = 1;
     }
-    for( ; st->cursor != WORLD_ENTITY_NIL && n < APP_TRIGGER_PREPARE_LOCS;
+    for( ; st->cursor != WORLD_ENTITY_NIL && n < count;
          st->cursor = World_EntityPoolNext(pool, st->cursor), n++ )
     {
         struct WorldEntity_Scenery* loc = World_EntityPoolAt(pool, st->cursor);

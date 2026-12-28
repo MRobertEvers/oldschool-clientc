@@ -997,11 +997,9 @@ struct TRSPK_Renderer_ES3
 
     /*
      * The static world is ZONES (core/trspk_zone.h, renderer->bake.zones):
-     * ZONE_BEGIN .. adds .. ZONE_END a zone's records, baked once by the
-     * after-frame bake (the zones the frame's draws asked for first) into a
-     * buffer of their own; a draw of a record whose zone is not up yet draws
-     * nothing; a window presented before it is whole is not drawn at all (the
-     * replace path). A script's loc is not in it (world_builder spawns
+     * ZONE_BEGIN .. adds .. ZONE_END a zone's records, baked once, when
+     * the game asks, into buffers of their own; a draw of a record whose zone is
+     * not up yet draws nothing. A script's loc is not in it (world_builder spawns
      * runtime locs off the zones); it is a retained model in
      * groups[TRSPK_VBO_GROUP_STATIC].
      *

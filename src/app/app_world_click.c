@@ -777,7 +777,7 @@ app_world_pick_finish(
 
     /* While the world comes in a loc may be drawn by the one that stood there
      * before: the hit is on the new one. */
-    if( ToriDraw_SceneStreamOpen(app->scene) )
+    if( App_WorldStreaming(app) )
     {
         stood_for = *hits;
         for( int i = 0; i < stood_for.count; i++ )

@@ -2324,7 +2324,7 @@ TRSPK_Renderer_ES3_ZBufferRenderFrame(
     es3z_render_frame_commands(renderer, frame);
     ToriRS_FrameEnd(frame);
     es3z_render_frame_end(renderer);
-    /* The frame is drawn: the zones' bake is the host's next step
+    /* The frame is drawn: the host's next step is this renderer's
      * (trspk_bake_host_step). */
     trspk_bake_drawn(&renderer->bake, render_start_us);
 }

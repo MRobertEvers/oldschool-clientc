@@ -263,7 +263,6 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     memset(&backend, 0, sizeof(backend));
     backend.ctx = renderer;
     backend.now_us = es2_bake_now_us;
-    backend.scene = &renderer->scene;
     backend.device = ES2_ZONE_DEVICE;
     backend.report = es2_bake_report;
     backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);

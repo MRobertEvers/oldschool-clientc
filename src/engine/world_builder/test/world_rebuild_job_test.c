@@ -40,7 +40,7 @@ configured(
     WorldRebuildJob_Configure(job, background);
 }
 
-/* A job through its start: pending, GATHER, its task counted. */
+/* A job through its start: pending, its task counted. */
 static void
 gathering(
     struct WorldRebuildJob* job,
@@ -61,9 +61,7 @@ test_a_reset_job_is_idle_and_blocking(void)
     configured(&job, 0);
     WorldRebuildJob_Reset(&job);
     TEST_ASSERT(!WorldRebuildJob_Pending(&job), "a reset job is not pending");
-    TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_IDLE, "a reset job is idle");
     TEST_ASSERT(!WorldRebuildJob_Background(&job), "a reset job is blocking");
-    TEST_ASSERT(WorldRebuildJob_TasksDone(&job), "a reset job runs nothing");
     TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0), "blocking mode never wants a job");
 }
 
@@ -95,11 +93,7 @@ test_begin_records_the_zone_and_clears_the_last_job(void)
     job.slices = 9;
     job.slice_us_sum = 9;
     job.slice_us_max = 9;
-    job.build_slices = 9;
-    job.build_slice_us_sum = 9;
-    job.build_slice_us_max = 9;
     job.build_units = 9;
-    job.in_place = 1;
     job.stalled = 1;
     job.report.done = 1;
     job.report.locs = 9;
@@ -111,12 +105,10 @@ test_begin_records_the_zone_and_clears_the_last_job(void)
     TEST_ASSERT(job.have_zones, "an instance grid was given");
     TEST_ASSERT(memcmp(job.zones, zones, sizeof(zones)) == 0, "the grid is copied");
     TEST_ASSERT(job.t_begin_us == START_AT, "the start time");
-    TEST_ASSERT(job.slices == 0 && job.slice_us_sum == 0 && job.slice_us_max == 0, "slices cleared");
     TEST_ASSERT(
-        job.build_slices == 0 && job.build_slice_us_sum == 0 && job.build_slice_us_max == 0,
-        "build slices cleared");
+        job.slices == 0 && job.slice_us_sum == 0 && job.slice_us_max == 0, "slices cleared");
     TEST_ASSERT(job.build_units == 0, "units cleared");
-    TEST_ASSERT(!job.in_place && !job.stalled, "flags cleared");
+    TEST_ASSERT(!job.stalled, "flags cleared");
     TEST_ASSERT(!job.report.done && job.report.locs == 0, "the report cleared");
     TEST_ASSERT(!WorldRebuildJob_Pending(&job), "not pending before its task starts");
 
@@ -132,27 +124,20 @@ test_begin_records_the_zone_and_clears_the_last_job(void)
 }
 
 static void
-test_the_phases(void)
+test_pending(void)
 {
     struct WorldRebuildJob job;
 
     configured(&job, 1);
     gathering(&job, NULL);
     TEST_ASSERT(WorldRebuildJob_Pending(&job), "pending once it starts");
-    TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_GATHER, "gathering");
     TEST_ASSERT(job.task == REGION, "the task is kept");
-    TEST_ASSERT(!WorldRebuildJob_TasksDone(&job), "the task is running");
-
-    job.job.join = 0;
-    TEST_ASSERT(WorldRebuildJob_TasksDone(&job), "the task ended");
-    WorldRebuildJob_StageBegin(&job);
-    TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_STAGE, "staging");
-    TEST_ASSERT(job.task == REGION, "the same task reads what it made");
-    TEST_ASSERT(WorldRebuildJob_Pending(&job), "still pending while it stages");
-
     WorldRebuildJob_Committed(&job);
     TEST_ASSERT(!WorldRebuildJob_Pending(&job), "committed: not pending");
-    TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_IDLE, "committed: idle");
+
+    WorldRebuildJob_Begin(&job, CHUNKS, 3, 400, 410, NULL, START_AT);
+    WorldRebuildJob_Started(&job, NULL);
+    TEST_ASSERT(WorldRebuildJob_Pending(&job), "and with no task of its own");
 }
 
 static void
@@ -169,7 +154,6 @@ test_the_promotion_and_stall(void)
     TEST_ASSERT(WorldRebuildJob_Stall(&job) == 0, "stalled once");
 
     job.job.join = 0;
-    WorldRebuildJob_StageBegin(&job);
     WorldRebuildJob_Committed(&job);
     TEST_ASSERT(job.stalled == 0, "the commit clears the stall");
 }
@@ -181,20 +165,13 @@ test_the_slice_counts(void)
 
     configured(&job, 1);
     gathering(&job, NULL);
-    WorldRebuildJob_NoteSlice(&job, 300, 0);
-    WorldRebuildJob_NoteSlice(&job, 900, 0);
-    WorldRebuildJob_NoteSlice(&job, 500, 1);
-    WorldRebuildJob_NoteSlice(&job, 200, 1);
+    WorldRebuildJob_NoteSlice(&job, 300);
+    WorldRebuildJob_NoteSlice(&job, 900);
+    WorldRebuildJob_NoteSlice(&job, 500);
+    WorldRebuildJob_NoteSlice(&job, 200);
     TEST_ASSERT(job.slices == 4, "every slice is counted");
     TEST_ASSERT(job.slice_us_sum == 1900, "and summed");
     TEST_ASSERT(job.slice_us_max == 900, "and the longest kept");
-    TEST_ASSERT(job.build_slices == 2, "the build's own slices are counted");
-    TEST_ASSERT(job.build_slice_us_sum == 700, "and summed");
-    TEST_ASSERT(job.build_slice_us_max == 500, "and the longest kept");
-
-    WorldRebuildJob_NoteBuildUnit(&job);
-    WorldRebuildJob_NoteBuildUnit(&job);
-    TEST_ASSERT(job.build_units == 2, "build units");
 }
 
 static void
@@ -207,13 +184,11 @@ test_a_cancel(void)
     job.job.join = 0;
     TEST_ASSERT(WorldRebuildJob_Cancelled(&job) == 0, "it had not stalled");
     TEST_ASSERT(!WorldRebuildJob_Pending(&job), "cancelled: not pending");
-    TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_IDLE, "cancelled: idle");
     TEST_ASSERT(job.task == NULL, "cancelled: no task");
 
     gathering(&job, NULL);
     TEST_ASSERT(WorldRebuildJob_Stall(&job), "stalls");
     job.job.join = 0;
-    WorldRebuildJob_StageBegin(&job);
     TEST_ASSERT(WorldRebuildJob_Cancelled(&job) == 1, "a stalled job says so");
     TEST_ASSERT(job.stalled == 0, "and the stall is cleared");
 }
@@ -241,9 +216,7 @@ test_a_cancel_then_a_new_job(void)
     job.job.join = 1;
     job.job.promoted = 0;
     WorldRebuildJob_Started(&job, REGION);
-    TEST_ASSERT(
-        WorldRebuildJob_Pending(&job) && WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_GATHER,
-        "the new job has started");
+    TEST_ASSERT(WorldRebuildJob_Pending(&job), "the new job has started");
     TEST_ASSERT(job.zone_x == 370 && job.zone_z == 422, "for the new zone");
     TEST_ASSERT(!job.stalled, "with no stall carried over");
 }
@@ -302,7 +275,7 @@ main(void)
     test_a_reset_job_is_idle_and_blocking();
     test_the_wanted_rule();
     test_begin_records_the_zone_and_clears_the_last_job();
-    test_the_phases();
+    test_pending();
     test_the_promotion_and_stall();
     test_the_slice_counts();
     test_a_cancel();

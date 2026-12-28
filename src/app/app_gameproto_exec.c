@@ -561,11 +561,8 @@ zone_exec_or_hold(
     memset(&pkt, 0, sizeof(pkt));
     if( !zone_sub_packet_copy(&pkt, name, payload) )
         return;
-    if( window )
-    {
-        App_ZoneHeldContinuationAged(app, &pkt, key_x, key_z, at->level, at->view);
-        App_WorldWindowNoteHold(app);
-    }
+    if( window || (at->view == WORLDVIEW_ROOT && App_WorldHeldAt(app, key_x, key_z, at->level)) )
+        App_WorldHeldAdd(app, &pkt, key_x, key_z, at->level);
     else
         App_ZoneHeldContinuation(app, &pkt, key_x, key_z, at->level, at->view);
 }

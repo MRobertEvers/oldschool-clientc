@@ -879,7 +879,7 @@ struct ToriDraw_Sound
 /*
  * The scene's element slots. Two windows' elements are there while a
  * rebuild's region is read beside the drawn one, and until the old one's have
- * gone (toridraw_scene.h, THE STREAM); a dense region is ~25,500, and at 65,536
+ * gone (toridraw_scene_zones.h); a dense region is ~25,500, and at 65,536
  * such a pair and what the game makes did not fit. The id itself has 28 index bits
  * (toridraw_element_id.h); what is sized by this is the painter's command
  * word (20 bits, painters.h) and per-rebuild scratch in world_builder.c.
@@ -966,68 +966,6 @@ struct ToriDraw_ZoneWindow
     int base_tile_z;
     int size_tiles;
 };
-
-/* A zone the renderer holds, as the scene sent it: presented (the drawn
- * window's), or a build in place's before its END presents it. */
-struct ToriDraw_ZoneSent
-{
-    int x;
-    int z;
-    /* Its serial tag (ToriDraw_EventZone::tag): two zones of one coordinate
-     * are live at once until a present. */
-    uint32_t tag;
-    bool presented;
-    /* The drawn window's, its elements cleared (view 0's static pool's
-     * clear): kept by the next window that has it (ZONE_KEEP), or dropped
-     * after its present. */
-    bool retiring;
-    /* An add of it was lost on its way (its element went before the event
-     * was read): the renderer's records are not what was sent, and it is
-     * never kept. */
-    bool lost_add;
-    /* What it holds is no longer what a build of its inputs would make, or
-     * cannot be said to be (ToriDraw_SceneZoneMarkDirty: a varp re-resolved
-     * one of its multilocs; a record left with no element at a keep): never
-     * kept. */
-    bool dirty;
-    /* Of the window before the drawn one: drawn until its successor is up. */
-    bool older;
-    /* Its adds' face counts, in sending order (`records` of them): what a
-     * keep's members must match, one for one (the rules' sanity check). */
-    int records;
-    int* faces;
-    /* TORIRS_ZONE_REUSE_CHECK=1 only: what each add baked from, kept to
-     * compare a keep against (toridraw_zone_check.c); NULL otherwise. */
-    struct ToriDraw_ZoneCheckRecord* check;
-};
-
-/* A window's build facts as its builder published them
- * (ToriDraw_SceneSetZoneFacts): opaque bytes the reuse rule reads, for the
- * window they were built for. */
-struct ToriDraw_ZoneFacts
-{
-    bool set;
-    int pool;
-    int base_tile_x;
-    int base_tile_z;
-    int size_tiles;
-    void* bytes;
-    size_t size;
-};
-
-/* The reuse rule (ToriDraw_SceneSetZoneReuseRule): may the zone at world
- * zone (zone_x, zone_z), drawn as built with `drawn` facts, be kept by a
- * window built with `next` facts? Only the inputs' rules: whether the
- * renderer holds it, and what happened to it since, the scene knows. */
-typedef bool (*ToriDraw_ZoneReuseRule)(
-    const void* drawn,
-    const void* next,
-    int zone_x,
-    int zone_z);
-
-/* Pending facts at most at once: view 0's static pool's (a build in place)
- * and a region's being read, and room for a deck's builds. */
-#define TORIDRAW_ZONE_FACTS_PENDING 4
 
 struct ToriDraw_Event
 {
@@ -1137,13 +1075,6 @@ struct ToriDraw_SceneElement
      *  elements (entities) keep their ids across it. */
     uint8_t pool;
     bool dynamic : 1;
-    /** Given a model inside a world build in place (ToriDraw_SceneWorldBegin
-     *  .. End): sent with its zone at the End. */
-    bool pending_zone_add : 1;
-    /** The element's MODEL_LOAD (and any ANIM_LOAD) was withheld because its
-     *  pool is the scene's deferred pool (ToriDraw_SceneSetDeferredPool): no
-     *  renderer has seen it; it goes with its zone. */
-    bool load_deferred : 1;
     bool is_skeletal : 1; /* true: use skeletal_animation; false: use animation */
     /** Entity-owned animation stepping: the app's world sim drives
      * anim_frame/anim2_frame; the generic per-element modulo tick skips
@@ -1160,26 +1091,19 @@ struct ToriDraw_SceneElement
      *  ObjType.getWorldModel / ClientPlayer / NpcType); locs keep the exact
      *  per-face test. */
     bool pick_aabb : 1;
-    /** THE STREAM (toridraw_scene_stream.u.c). `waits`: new, and its zone not
-     *  shown yet; `stands`: old, and drawn in the place of a new one; each has
-     *  the other in `stand` (-1: none). `has_stand`: `stand` was given before
-     *  the stream began. `withdrawn`: removed before its zone arrived. */
-    bool waits : 1;
-    bool stands : 1;
-    bool has_stand : 1;
+    /** Of a zone, and removed by the game: nothing is drawn of it, and it goes
+     *  with its zone. */
     bool withdrawn : 1;
     /** Its model was given out to be written (ToriDraw_SceneElementModelForWrite):
      *  it is not what a build makes. */
     bool written : 1;
-    /** The sequence its loc plays, or that one's matrices, had not come when it was
-     *  to be bound: it stands in its rest pose until it is. */
-    bool seq_late : 1;
     /** Its MODEL_LOAD went out by itself: the renderer has its model beside any
      *  zone. */
     bool sent_alone : 1;
     /** The slot of its zone's version, plus one; 0: in none
      *  (toridraw_scene_zones.h). Its place is then from the world's corner. */
     uint16_t zone_plus1;
+    /** The one of another version that has its name (ToriDraw_SceneZonePair); -1. */
     int stand;
     /** Where it is in the animated list, plus one; 0: not in it. */
     int anim_at_plus1;
@@ -1489,20 +1413,6 @@ struct ToriDraw_Scene
     /** Between ToriDraw_SceneWorldBegin and _End: a build in place of view
      *  0's static world, sent as its zones at the End. */
     bool world_building;
-    /** The pool whose elements' renderer loads are withheld, plus one; 0 =
-     *  none (ToriDraw_SceneSetDeferredPool). Plus one so a zeroed scene --
-     *  every scene, at creation -- defers nothing. */
-    int deferred_pool_plus1;
-    /** The renderer keeps what it was sent (ToriDraw_SceneSetRetained). */
-    bool retained;
-    /** The renderer's world is on the replace path: not whole, not drawn
-     *  (ToriDraw_SceneSetWorldPending). */
-    bool world_pending;
-    /** A build in place the renderer has not taken yet puts it on the replace
-     *  path, so the frame built before it takes it is blanked too
-     *  (ToriDraw_SceneWorldPending); cleared when it takes it
-     *  (ToriDraw_SceneWorldReplaceTaken). Only for a retained renderer. */
-    bool world_replace_queued;
     /** Whoever decides what is shown has not enough of it for a picture
      *  (ToriDraw_SceneSetWorldAwaited). */
     bool world_awaited;
@@ -1511,43 +1421,10 @@ struct ToriDraw_Scene
     struct ToriDraw_ZoneKeepEntry* zone_keep_entries;
     int zone_keep_count;
     int zone_keep_cap;
-    /** Zones the rules would have kept and were sent after all, since the
-     *  last present and at it: their members did not match the drawn one's
-     *  records (the count check). */
-    int zone_keep_fallbacks;
-    int zone_keep_fallbacks_presented;
-    /** Zones held at a coordinate of the window to come that were not kept,
-     *  since the last present and at it: refused by the reuse rule (or no
-     *  facts to judge by), or dirty / an add lost. */
-    int zone_rule_refused;
-    int zone_rule_refused_presented;
-    int zone_dirty_refused;
-    int zone_dirty_refused_presented;
-    /** No zone is kept: every window is sent whole (ToriDraw_SceneSetZoneReuse;
-     *  a comparison against a build that had no reuse). */
-    bool zone_reuse_off;
-    /** TORIRS_ZONE_REUSE_CHECK=1 (ToriDraw_SceneSetZoneReuseCheck): every
-     *  zone sent keeps what its adds baked from, and a keep the rules allow
-     *  is compared against what the window to come would send, aborting on
-     *  a difference. Off: nothing of it is kept or done. */
-    bool zone_reuse_check;
-    /** Under the cross-check, the keeps and records compared since the last
-     *  present (said at it, on stderr). */
-    int zone_checked_keeps;
-    int zone_checked_records;
-    int zone_checked_animated;
     /** Where the serial tags of the zones sent go next (never 0). */
     uint32_t zone_tag_next;
-    /** The reuse rule and the build facts it reads
-     *  (ToriDraw_SceneSetZoneReuseRule / _SetZoneFacts): published for a
-     *  pool and not yet planned, and the drawn window's. */
-    ToriDraw_ZoneReuseRule zone_reuse_rule;
-    struct ToriDraw_ZoneFacts zone_facts_pending[TORIDRAW_ZONE_FACTS_PENDING];
-    struct ToriDraw_ZoneFacts zone_facts_drawn;
     /** View 0's static pool's window (ToriDraw_SceneSetZoneWindow). */
     struct ToriDraw_ZoneWindow zone_window_live;
-    /** The zones the renderer holds, as this scene sent them: presented
-     *  (the live window's) or pending (sent for the window to come). */
     /** View 0's static world, by zone and version (toridraw_scene_zones.h); its
      *  base in scene units from the world's corner. */
     struct ToriDraw_SceneZone* zones;
@@ -1556,32 +1433,13 @@ struct ToriDraw_Scene
     int zones_free; /* none below it */
     int zones_live;
     int zones_shown;
+    unsigned zones_changed; /* how often one came to be changed */
     int zone_base_x;
     int zone_base_z;
-    struct ToriDraw_ZoneSent* zones_sent;
-    int zones_sent_count;
-    int zones_sent_cap;
-    /** View 0's static world arriving zone by zone (ToriDraw_SceneStreamBegin);
-     *  NULL when it is all there. */
-    struct ToriDraw_ZoneStream* stream;
-    int stream_pool_plus1; /* its elements' pool until they arrive; 0 none */
-    /** What the last stream did (ToriDraw_SceneStreamLast). */
-    struct ToriDraw_StreamStats
-    {
-        int zones;
-        int older;       /* an older version stood for */
-        int edges;       /* of them, from the old window's edge ring */
-        int kept;        /* the renderer kept its buffer of */
-        int carried;     /* taken over whole from the window before */
-        int waiting_max; /* arrived and not shown, at once, seams aside */
-        int held_max;    /* and with those held for a seam */
-    } stream_last;
-    /** Models of cleared elements whose free was deferred
-     *  (ToriDraw_SceneClearPoolDeferFree), freed a few at a time by
-     *  ToriDraw_SceneGraveyardDrain. */
-    struct ToriDraw_ModelHandle* graveyard;
-    int graveyard_count;
-    int graveyard_cap;
+    /** What is shown is told a zone at a time (ToriDraw_SceneSetZonesTold). */
+    bool zones_told;
+    /** Live elements by pool. */
+    int pool_live[256];
 
     /*
      * Ids of elements the per-cycle animation tick has to visit — those with a

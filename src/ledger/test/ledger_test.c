@@ -276,13 +276,13 @@ test_only(void)
     start(&l, &clock, 1);
     Ledger_Open(&l, clock.us, PERIOD);
     Ledger_Drawn(&l, l.start_us + PERIOD);
-    Ledger_Only(&l, LEDGER_PART);
+    Ledger_Only(&l, LEDGER_LAND);
     CHECK(!Ledger_Ask(&l, LEDGER_BAKE, 1, 0), "another kind waits");
-    CHECK(Ledger_Ask(&l, LEDGER_PART, 1, 0), "the starved one runs");
-    CHECK(!Ledger_Ask(&l, LEDGER_PART, 1, 0), "once");
+    CHECK(Ledger_Ask(&l, LEDGER_LAND, 1, 0), "the starved one runs");
+    CHECK(!Ledger_Ask(&l, LEDGER_LAND, 1, 0), "once");
     Ledger_Only(&l, LEDGER_NO_KIND);
     CHECK(
-        Ledger_Ask(&l, LEDGER_BAKE, 1, 0) && Ledger_Ask(&l, LEDGER_PART, 1, 0), "then all as ever");
+        Ledger_Ask(&l, LEDGER_BAKE, 1, 0) && Ledger_Ask(&l, LEDGER_LAND, 1, 0), "then all as ever");
 }
 
 static void

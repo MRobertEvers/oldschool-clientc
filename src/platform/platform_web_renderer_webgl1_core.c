@@ -1332,7 +1332,7 @@ es2_binding_cpu_source(
     return false;
 }
 
-/* ---- the bake scheduler's back end (core/trspk_bake.h) ------------------------ */
+/* ---- the bake's back end (core/trspk_bake.h) ------------------------ */
 
 static void
 es2_bake_report(
@@ -3096,7 +3096,6 @@ es2_init_gl(
     if( trspk_zone_gpu_bytes(renderer->bake.zones, 1u) > 0u )
         trspk_bake_gpu_reset(&renderer->bake);
     /* Both world passes draw zones (core/trspk_zone.h). */
-    ToriDraw_SceneSetRetained(scene, true);
     trspk_zone_origin_cache_reset(&renderer->zone_origin);
     TORIRS_LOG("%s: renderer up (%s world pass)\n", g_es2_name, world_pass);
     return true;
@@ -3246,14 +3245,13 @@ es2_black_report(
     es2_window_counts(renderer->bake.zones, &zones, &uploaded);
     TORI_TELEM_LINE(
         WORLD_WATCH,
-        "%s: BLACK %s: %u frames in a row (presented window zones=%u uploaded=%u pending=%d); "
+        "%s: BLACK %s: %u frames in a row (presented window zones=%u uploaded=%u); "
         "this frame: " ES2_CENSUS_FMT "\n",
         g_es2_name,
         what,
         watch->dark_frames,
         zones,
         uploaded,
-        trspk_bake_world_pending(&renderer->bake) ? 1 : 0,
         ES2_CENSUS_ARGS(c));
 #define ES2_BLACK_DETAIL_FMT "{\"renderer\":\"webgl1\",\"what\":\"%s\",\"zones\":%u,\"frames\":%u," "\"world\":%u,\"ui\":%u,\"ui_skipped\":%u,\"passes_3d\":%u,\"passes_2d\":%u," "\"atlas_fail\":%u,\"upload_fail\":%u,\"bind_fail\":%u}"
 #define ES2_BLACK_DETAIL_ARGS what, zones, watch->dark_frames, c->world, c->ui, c->ui_skipped, c->passes_3d, c->passes_2d, c->atlas_fail, c->upload_fail, c->bind_fail
@@ -3283,7 +3281,7 @@ es2_frame_census_end(struct TRSPK_Renderer_ES2* renderer)
     table = renderer->bake.zones;
     for( uint32_t z = 0u; z < table->high && !any; z++ )
         any = table->zones[z].presented && table->zones[z].used_vertices > 0u;
-    whole = any && !trspk_bake_world_pending(&renderer->bake) && trspk_zone_window_whole(table);
+    whole = any && trspk_zone_window_whole(table);
     /* A whole window that a world pass drew none of, frame after frame. */
     if( trspk_world_watch_frame(&renderer->world_watch, c->passes_3d > 0u, c->hold > 0u, whole, c->world) )
     {

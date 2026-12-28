@@ -977,16 +977,16 @@ app_client_triggers_world_loaded(
     struct App* app,
     struct World* world);
 
-/* The LOC_ADD pass of a region that is complete and not committed, resolved a
- * slice a call (APP_TRIGGER_PREPARE_LOCS locs a call): the commit's pass then fires
- * only the locs with a script. */
+/* The LOC_ADD pass of a region that is read and not committed, resolved `count`
+ * locs a call: the commit's pass then fires only the locs with a script. */
 void
 App_ClientTriggersPrepare(
     struct App* app,
     struct World* staged,
-    uint64_t job);
+    uint64_t job,
+    int count);
 
-/* Job `job`'s region was swapped in (WorldBuilder_RegionSwap): the
+/* Job `job`'s region is in use (WorldBuilder_RegionSwap): the
  * commit's LOC_ADD pass may use what was prepared for it, if all of it was. */
 void
 App_ClientTriggersSwapped(uint64_t job);
@@ -1203,59 +1203,80 @@ app_world_digest_loaded(struct App* app);
 void
 app_world_digest_whole(struct App* app);
 
-/* ---- app_world_region.c: the region of a rebuild ---- */
-
-/* The scene view whose pools a region being read goes into (app_world_job.c). */
-int
-app_world_job_stage_view(struct App const* app);
+/* ---- app_world_region.c: what other units need of it ---- */
 
 /* The cache as a sealed task's library is told of it. */
 struct CacheLibraryCache
 app_world_region_cache(struct App const* app);
 
-/* The task that has the pending job's region made, and reads it; its window
- * goes on the shelf now. */
-struct ToriRS_Task*
-app_world_region_task(struct App* app);
+/* ---- app_world_stream.c: a world's regions and zones, as they are due ---- */
 
-/* The commit's, for a job in place: read all of what has come, at once. */
+struct AppWorldRegion;
+
+/* A picture is out: a frame's share of the work begins. */
 void
-app_world_region_read_now(struct App* app);
+app_world_stream_frame(struct App* app);
 
-/* What is left of it, when its task is gone: a job cancelled. Nothing after a
- * commit, which has handed it on. */
-void
-app_world_region_drop(struct App* app);
-
-/* ---- app_world_stream.c: a committed world's zones ---- */
-
-/* The world just swapped in (WorldBuilder_RegionSwap) comes in: `queue`
- * (taken) of the window app_world_region.c has, which is this unit's from
- * here. */
-void
-app_world_stream_begin(
-    struct App* app,
-    struct WorldZoneQueue queue,
-    uint64_t t_begin_us);
-
-/* Land what is made, show what is up, and ask for more zones when there is room
- * for them. 1: it has just asked. Cheap when nothing is coming in. */
-int
+/* What has come is told, and what is due is done, as the frame's ledger has room.
+ * True: something was. Cheap when no world is coming in. */
+bool
 app_world_stream_step(struct App* app);
+
+/* The window at that base is wanted from now on, of the pending job. */
+void
+app_world_stream_want(
+    struct App* app,
+    int base_tile_x,
+    int base_tile_z,
+    int size_tiles);
+
+/* It is not wanted any more: the one in use goes on. */
+void
+app_world_stream_unwant(struct App* app);
+
+/* So many packets are held for it (app_world_held.c). */
+void
+app_world_stream_held(
+    struct App* app,
+    int packets);
+
+/* The wanted window's World, once all of it is read; else NULL. */
+struct World const*
+app_world_stream_next(struct App const* app);
+
+/* The game changed what a build makes of a world zone. */
+void
+app_world_stream_changed(
+    struct App* app,
+    int zone_x,
+    int zone_z);
+
+/* By place of the region's window: 1, it is the zone the one in use has there
+ * (WorldStream_RegionMade). */
+void
+app_world_stream_same(
+    struct App* app,
+    struct AppWorldRegion const* region,
+    uint8_t* same);
+
+/* The scene's zone the wanted window takes over at a world zone, and the one that is
+ * drawn there; or NONE. */
+ToriDraw_ZoneId
+app_world_stream_carried(
+    struct App* app,
+    int zone_x,
+    int zone_z);
+
+ToriDraw_ZoneId
+app_world_stream_drawn(
+    struct App* app,
+    int zone_x,
+    int zone_z);
 
 /* The LOC_ANIMs that reached a loc that was not shown yet, for its zone or its world: started on
  * it, at the phase they have reached, once it is. */
 void
 app_world_stream_anims(struct App* app);
-
-/* A frame went by. */
-void
-app_world_stream_frame(struct App* app);
-
-/* The zones not made yet never will be, and this unit is done with the world: a
- * build in place, a newer commit or a teardown takes it from here. */
-void
-app_world_stream_abort(struct App* app);
 
 /* A LOC_ANIM for a loc whose zone is not shown yet. */
 void
@@ -1267,6 +1288,28 @@ app_world_stream_note_anim(
     int shape,
     int seq_id,
     int start_cycle);
+
+/* ---- app_world_job.c ---- */
+
+/* What a world holds, for the commit's line (world_swap). */
+struct World_SceneSummary;
+
+void
+app_world_job_scene_sum(
+    struct World* world,
+    struct World_SceneSummary* out);
+
+/* The commit, the game's half: `region` becomes the world in the place of `before`. */
+void
+app_world_job_commit(
+    struct App* app,
+    WorldStreamId region,
+    WorldStreamId before);
+
+/* All the sliced work there is, now (a frame-locked run). */
+void
+app_slice_all(struct App* app);
+
 void
 app_world_digest_tick(struct App* app);
 
@@ -1299,11 +1342,6 @@ void
 app_rebuild_rig_tick(struct App* app);
 void
 app_rebuild_rig_walk(struct App* app);
-/* A background rebuild's swap: the zone packets its window held for the
- * root apply now, in arrival order, as a blocking rebuild applies them in
- * the pump (app_tasks_locs.c). */
-void
-App_ZoneHeldFinishRoot(struct App* app);
 /* The effects a background rebuild's window spawned, kept across its swap:
  * their bodies rekeyed to the new scene, landed graphics re-placed
  * (app_tasks_effects.c). */
@@ -3863,14 +3901,21 @@ app_minimap_redraw_tile(
     int sx,
     int sz);
 
-/* A background rebuild's region is complete: bake its minimap now, for the
- * commit to publish (app_world_load.c, THE PREBAKE). Once per World. */
+/* The minimap of a World that is read and not committed, baked ahead of its commit
+ * at the player's level: columns [from, to) of its tiles, in order from 0; then what
+ * stands on it. */
 void
-App_WorldMapPrebake(
+App_WorldMapPrebakeColumns(
+    struct App* app,
+    struct World* world,
+    int from,
+    int to);
+
+void
+App_WorldMapPrebakeIcons(
     struct App* app,
     struct World* world);
 
-/* Forget a prebaked minimap (a cancelled job; the commit's own use). */
 void
 App_WorldMapPrebakeDrop(void);
 

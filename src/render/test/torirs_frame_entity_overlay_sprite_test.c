@@ -155,11 +155,9 @@ main(void)
     {
         int begins = 0;
 
-        ToriDraw_SceneSetRetained(scene, true);
         ToriDraw_SceneSetZoneWindow(scene, 3200, 3200, 104);
         ToriDraw_SceneWorldBegin(scene);
         ToriDraw_SceneWorldEnd(scene);
-        CHECK(ToriDraw_SceneWorldPending(scene), "a build in place leaves the world pending");
 
         ToriRS_FrameInit(&frame);
         ToriRS_FrameSetScene(&frame, scene);

@@ -699,8 +699,8 @@ fake_cut(struct FakeClient* c)
     for( int i = 0; c->limits.sends && i < FAKE_ZONES; i++ )
     {
         struct FakeZone* zone = &c->zone[i];
-        if( !zone->id || !zone->made || zone->cut || zone->parts == 0 || zone->landed < zone->units ||
-            zone->freed > 0 )
+        if( !zone->id || !zone->made || zone->cut || zone->parts == 0 ||
+            zone->landed < zone->units || zone->freed > 0 )
             continue;
         zone->cut = true;
         /* A part of an older one may be there and not written yet: not held. */

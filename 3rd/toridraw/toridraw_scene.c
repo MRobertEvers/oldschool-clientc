@@ -9,7 +9,6 @@
 #include "toridraw_model_transform.h"
 #include "toridraw_shared_model.h"
 #include "toridraw_sprite.h"
-#include "toridraw_zone_check.h"
 
 #include <assert.h>
 #include <stdatomic.h>
@@ -44,9 +43,6 @@ struct MapEntry_Font
     int id;
     struct ToriDraw_Font* font;
 };
-
-static void
-td_stream_free(struct ToriDraw_Scene* scene);
 
 static void
 td_scene_ui_assets_changed(struct ToriDraw_Scene* scene)
@@ -180,16 +176,6 @@ td_scene_free_element_id(
     struct ToriDraw_Scene* scene,
     int element_id);
 
-/* An element of this pool has its renderer loads withheld (deferred_pool_plus1),
- * or is still to arrive with its zone (the stream's). */
-static inline bool
-td_scene_pool_deferred(
-    const struct ToriDraw_Scene* scene,
-    int pool)
-{
-    return pool + 1 == scene->deferred_pool_plus1 || pool + 1 == scene->stream_pool_plus1;
-}
-
 /* No renderer hears of the element yet. */
 static bool
 td_scene_element_deferred(
@@ -287,389 +273,11 @@ td_scene_emit(
     scene->event_queue.events[scene->event_queue.count++] = event;
 }
 
-/* ---- THE STATIC WORLD, AS ZONES ----------------------------------------------
- *
- * A retained renderer (3rd/trspk/core/trspk_zone.h) is sent view 0's static
- * world as zones -- the only way it reaches one: the elements of a window
- * grouped by the 8 x 8-tile zone their position falls in, the zones nearest
- * the window's centre (the player's zone at the rebuild) first, then
- * WORLD_PRESENT. The CPU scene is not zoned: elements, pools and the swap are
- * as ever; only what is SENT is grouped. An element belongs to the zone of
- * its position (a model straddling a zone edge, to the zone of its placement
- * point), clamped into the window. A zone's members are in the order their
- * elements were made (the element list appends), which the builder makes the
- * same for the same content wherever the window is.
- *
- * REUSE, BY RULES (as RuneLite's GPU plugin keeps a zone across loadScene). A
- * zone of the window to come is KEPT -- not sent; the renderer re-binds the
- * zone it holds at that coordinate to the new scene's elements, in order
- * (ZONE_KEEP) -- when:
- *   - the renderer holds the drawn window's zone at that world coordinate,
- *     every add of it delivered (not lost_add);
- *   - nothing made it DIRTY since it was sent (ToriDraw_SceneZoneMarkDirty:
- *     a varp re-resolved one of its multilocs, which a build of the same
- *     inputs now resolves otherwise; a record left with no element at a keep);
- *   - the REUSE RULE allows it: the builder's rule on the two windows' build
- *     facts (ToriDraw_SceneSetZoneReuseRule / _SetZoneFacts; the world
- *     builder's, world_zone_facts.u.c: the scene edge, large and
- *     edge-reaching locs, missing assets, build options, instance
- *     templates). No facts for either window: nothing is kept;
- *   - its members now are what the held zone's adds were, one for one by
- *     face count (the sanity check: if the rules are right it holds; a
- *     mismatch is sent after all, counted in zone_keep_fallbacks, and aborts
- *     under the cross-check).
- * Nothing is hashed or compared of the content itself, except under
- * TORIRS_ZONE_REUSE_CHECK=1 (toridraw_zone_check.c), which proves the rules
- * by comparing every keep against what would have been sent.
- *
- * What the renderer holds is what this scene sent it (zones_sent): the drawn
- * window's zones, which retire when view 0's static pool is cleared (their
- * elements are gone; WORLD_CLEAR tells the renderer so) and are kept by the
- * next window or dropped after its present; and a stream's older ones, which go
- * as their successors are shown. Two zones of one coordinate can be live at
- * once: each zone sent carries a serial TAG that names it (never 0; nothing
- * about what it holds).
- *
- * A build in place decides and keeps at its End, a stream as each zone
- * arrives. Nothing is planned while no renderer reads the scene's events
- * (Soft3D: td_scene_zones_on). */
-
-/* A retained renderer reads the scene's events: zones are planned and sent. */
+/* A retained renderer reads the scene's events. */
 static bool
 td_scene_zones_on(const struct ToriDraw_Scene* scene)
 {
     return !scene->renderer_resources_off;
-}
-
-struct ToriDraw_ZonePlan
-{
-    /* The window, in zones. */
-    int base_x;
-    int base_z;
-    int size;
-    /* The pool its elements were picked from. */
-    int pool;
-    /* Element ids grouped by zone, the zones in sending order: zone k's are
-     * elements[first[k] .. first[k + 1]), and order[k] its index in the
-     * window (dx + dz * size). */
-    int* elements;
-    int element_count;
-    int* first;
-    int* order;
-    int zone_count;
-    /* By element (as `elements`): its model's face count when its zone was
-     * planned for sending or keeping, -1 when it was not one of the zone's
-     * records then (removed or changed since the plan, or not reached yet). */
-    int* faces;
-    /* By zone in sending order: the tag it was sent under (0: not sent). */
-    uint32_t* tags;
-    /* The window's build facts (the reuse rule's), taken from what its
-     * builder published; unset: none, nothing is kept. */
-    struct ToriDraw_ZoneFacts facts;
-};
-
-static void
-td_zone_facts_release(struct ToriDraw_ZoneFacts* facts)
-{
-    TORIDRAW_FREE(facts->bytes);
-    memset(facts, 0, sizeof(*facts));
-}
-
-static void
-td_zone_plan_free(struct ToriDraw_ZonePlan* plan)
-{
-    if( !plan )
-        return;
-    TORIDRAW_FREE(plan->elements);
-    TORIDRAW_FREE(plan->first);
-    TORIDRAW_FREE(plan->order);
-    TORIDRAW_FREE(plan->faces);
-    TORIDRAW_FREE(plan->tags);
-    td_zone_facts_release(&plan->facts);
-    TORIDRAW_FREE(plan);
-}
-
-/* What a zone sent keeps of itself: its adds' face counts, and the
- * cross-check's copies. */
-static void
-td_zone_sent_release(struct ToriDraw_ZoneSent* sent)
-{
-    TORIDRAW_FREE(sent->faces);
-    sent->faces = NULL;
-    if( sent->check )
-    {
-        for( int i = 0; i < sent->records; i++ )
-            ToriDraw_ZoneCheckRecordFree(&sent->check[i]);
-        TORIDRAW_FREE(sent->check);
-        sent->check = NULL;
-    }
-    sent->records = 0;
-}
-
-/* Every zone sent forgotten (a renderer replaced, a scene reset). */
-static void
-td_zones_sent_forget(struct ToriDraw_Scene* scene)
-{
-    for( int i = 0; i < scene->zones_sent_count; i++ )
-        td_zone_sent_release(&scene->zones_sent[i]);
-    scene->zones_sent_count = 0;
-}
-
-/* The facts a window planned now is built with: those its builder published
- * for `pool` for this very window (taken); or, for view 0's static pool with
- * none published, the drawn window's when this is the same window (the drawn
- * scene sent again: a renderer's replay). */
-static void
-td_zone_facts_take(
-    struct ToriDraw_Scene* scene,
-    int pool,
-    const struct ToriDraw_ZoneWindow* window,
-    struct ToriDraw_ZoneFacts* out)
-{
-    memset(out, 0, sizeof(*out));
-    for( int i = 0; i < TORIDRAW_ZONE_FACTS_PENDING; i++ )
-    {
-        struct ToriDraw_ZoneFacts* facts = &scene->zone_facts_pending[i];
-        if( !facts->set || facts->pool != pool )
-            continue;
-        if( facts->base_tile_x == window->base_tile_x && facts->base_tile_z == window->base_tile_z &&
-            facts->size_tiles == window->size_tiles )
-        {
-            *out = *facts;
-            memset(facts, 0, sizeof(*facts));
-        }
-        else
-            /* Published for another window of the pool: stale. */
-            td_zone_facts_release(facts);
-        return;
-    }
-    if( pool == TORIDRAW_SCENE_POOL_STATIC && scene->zone_facts_drawn.set &&
-        scene->zone_facts_drawn.base_tile_x == window->base_tile_x &&
-        scene->zone_facts_drawn.base_tile_z == window->base_tile_z &&
-        scene->zone_facts_drawn.size_tiles == window->size_tiles )
-    {
-        *out = scene->zone_facts_drawn;
-        out->bytes = TORIDRAW_MALLOC(out->size);
-        assert(out->bytes);
-        memcpy(out->bytes, scene->zone_facts_drawn.bytes, out->size);
-    }
-}
-
-/* Floor division for a position that may be just west or south of the base. */
-static int
-td_zone_floor_div(
-    int value,
-    int unit)
-{
-    return value >= 0 ? value / unit : -((-value + unit - 1) / unit);
-}
-
-/* The index in `window`'s zones of a position (scene units, from its base). */
-static int
-td_zone_of_position(
-    const struct ToriDraw_ZonePlan* plan,
-    const struct ToriDraw_Position* position)
-{
-    int dx = td_zone_floor_div(position->x, TORIDRAW_ZONE_UNITS);
-    int dz = td_zone_floor_div(position->z, TORIDRAW_ZONE_UNITS);
-    dx = dx < 0 ? 0 : (dx >= plan->size ? plan->size - 1 : dx);
-    dz = dz < 0 ? 0 : (dz >= plan->size ? plan->size - 1 : dz);
-    return dx + dz * plan->size;
-}
-
-/* An element a zone sends: a full model, not an entity. */
-static bool
-td_zone_element_sendable(const struct ToriDraw_SceneElement* element)
-{
-    return !element->dynamic && ToriDraw_ModelKindIsFull(element->model.kind);
-}
-
-/* Which of a pool's elements a plan is of. */
-enum TD_ZonePick
-{
-    TD_ZONE_PICK_PENDING, /* waiting for their zone add (a build in place) */
-    TD_ZONE_PICK_ALL,     /* every static one, a model or none (a stream) */
-};
-
-/*
- * The zones of `window` for the elements of `pick_pool` that `pick` says,
- * nearest the window's centre first.
- */
-static struct ToriDraw_ZonePlan*
-td_zone_plan_new(
-    struct ToriDraw_Scene* scene,
-    const struct ToriDraw_ZoneWindow* window,
-    int pick_pool,
-    enum TD_ZonePick pick)
-{
-    struct ToriDraw_ZonePlan* plan;
-    int* counts;
-    int* dist;
-    int zones;
-    int centre;
-    assert(scene);
-    assert(window);
-    /* The window must be set by whoever builds the scene
-     * (ToriDraw_SceneSetZoneWindow): zones are named by world coordinate. */
-    assert(window->set);
-    plan = (struct ToriDraw_ZonePlan*)TORIDRAW_MALLOC(sizeof(*plan));
-    assert(plan);
-    memset(plan, 0, sizeof(*plan));
-    plan->base_x = window->base_tile_x / TORIDRAW_ZONE_TILES;
-    plan->base_z = window->base_tile_z / TORIDRAW_ZONE_TILES;
-    plan->size = (window->size_tiles + TORIDRAW_ZONE_TILES - 1) / TORIDRAW_ZONE_TILES;
-    plan->pool = pick_pool;
-    zones = plan->size * plan->size;
-    counts = (int*)TORIDRAW_MALLOC((size_t)(zones + 1) * sizeof(*counts));
-    dist = (int*)TORIDRAW_MALLOC((size_t)zones * sizeof(*dist));
-    plan->first = (int*)TORIDRAW_MALLOC((size_t)(zones + 1) * sizeof(*plan->first));
-    plan->order = (int*)TORIDRAW_MALLOC((size_t)zones * sizeof(*plan->order));
-    plan->tags = (uint32_t*)TORIDRAW_MALLOC((size_t)zones * sizeof(*plan->tags));
-    assert(counts);
-    assert(dist);
-    assert(plan->first);
-    assert(plan->order);
-    assert(plan->tags);
-    memset(counts, 0, (size_t)(zones + 1) * sizeof(*counts));
-    memset(plan->tags, 0, (size_t)zones * sizeof(*plan->tags));
-    for( int pass = 0; pass < 2; pass++ )
-    {
-        int at = 0;
-        if( pass == 1 )
-        {
-            plan->elements = (int*)TORIDRAW_MALLOC((size_t)(plan->element_count > 0 ? plan->element_count : 1) *
-                                                   sizeof(*plan->elements));
-            assert(plan->elements);
-        }
-        for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL; id = scene->elements.nodes[id].next )
-        {
-            struct ToriDraw_SceneElement* element = td_scene_element_ptr(scene, id);
-            int zone;
-            if( !element || element->pool != (uint8_t)pick_pool || element->dynamic )
-                continue;
-            if( pick != TD_ZONE_PICK_ALL &&
-                (!td_zone_element_sendable(element) || !element->pending_zone_add) )
-                continue;
-            zone = td_zone_of_position(plan, &element->world_position);
-            if( pass == 0 )
-            {
-                counts[zone]++;
-                plan->element_count++;
-            }
-            else
-                plan->elements[at++] = id * zones + zone; /* sorted below */
-        }
-    }
-    /* Nearest the centre first (Chebyshev rings, then row and column): the
-     * zones the player stands in and looks at go up before the far edge. */
-    centre = plan->size / 2;
-    for( int k = 0; k < zones; k++ )
-    {
-        int const dx = k % plan->size - centre;
-        int const dz = k / plan->size - centre;
-        int const ax = dx < 0 ? -dx : dx;
-        int const az = dz < 0 ? -dz : dz;
-        dist[k] = (ax > az ? ax : az) * 4 * zones * zones + (ax * ax + az * az) * zones + k;
-        plan->order[k] = k;
-    }
-    for( int i = 1; i < zones; i++ )
-    {
-        int const k = plan->order[i];
-        int j = i;
-        while( j > 0 && dist[plan->order[j - 1]] > dist[k] )
-        {
-            plan->order[j] = plan->order[j - 1];
-            j--;
-        }
-        plan->order[j] = k;
-    }
-    /* Elements grouped by zone in sending order, each zone's in the order
-     * they were made (the list's: a stable bucketing of it). */
-    {
-        int* fill = counts;
-        int total = 0;
-        int* sorted;
-        for( int i = 0; i < zones; i++ )
-        {
-            int const n = fill[plan->order[i]];
-            plan->first[i] = total;
-            total += n;
-        }
-        plan->first[zones] = total;
-        for( int i = 0; i < zones; i++ )
-            fill[plan->order[i]] = plan->first[i];
-        sorted = (int*)TORIDRAW_MALLOC((size_t)(total > 0 ? total : 1) * sizeof(*sorted));
-        assert(sorted);
-        for( int e = 0; e < plan->element_count; e++ )
-        {
-            int const id = plan->elements[e] / zones;
-            int const zone = plan->elements[e] % zones;
-            sorted[fill[zone]++] = id;
-        }
-        TORIDRAW_FREE(plan->elements);
-        plan->elements = sorted;
-    }
-    plan->faces = (int*)TORIDRAW_MALLOC((size_t)(plan->element_count > 0 ? plan->element_count : 1) *
-                                        sizeof(*plan->faces));
-    assert(plan->faces);
-    for( int e = 0; e < plan->element_count; e++ )
-        plan->faces[e] = -1;
-    plan->zone_count = zones;
-    TORIDRAW_FREE(counts);
-    TORIDRAW_FREE(dist);
-    return plan;
-}
-
-/* Element `id` of `plan`, if it is one of its zone's records now: live, a full
- * static model of the plan's pool, waiting for its add. NULL: removed, or
- * changed out of the plan since it was made. */
-static struct ToriDraw_SceneElement*
-td_zone_plan_member(
-    struct ToriDraw_Scene* scene,
-    const struct ToriDraw_ZonePlan* plan,
-    int id)
-{
-    struct ToriDraw_SceneElement* element = td_scene_element_ptr(scene, id);
-    if( !element || element->pool != (uint8_t)plan->pool || !td_zone_element_sendable(element) )
-        return NULL;
-    return element->pending_zone_add ? element : NULL;
-}
-
-/* Zone k of `plan`'s records now, in sending order, each one's
- * face count noted (`faces`; -1 for an element that is not one). Returns the
- * records. */
-static int
-td_zone_plan_members(
-    struct ToriDraw_Scene* scene,
-    struct ToriDraw_ZonePlan* plan,
-    int k)
-{
-    int records = 0;
-    for( int e = plan->first[k]; e < plan->first[k + 1]; e++ )
-    {
-        struct ToriDraw_SceneElement* element = td_zone_plan_member(scene, plan, plan->elements[e]);
-        plan->faces[e] = -1;
-        if( !element )
-            continue;
-        plan->faces[e] = ToriDraw_ModelRead(element->model)->face_count;
-        records++;
-    }
-    return records;
-}
-
-/* Zone-local: the element's place from zone k of `plan`'s origin, what the
- * add's translation makes of it (render/torirs_frame.c). */
-static struct ToriDraw_Position
-td_zone_plan_local(
-    const struct ToriDraw_ZonePlan* plan,
-    int k,
-    const struct ToriDraw_SceneElement* element)
-{
-    int const index = plan->order[k];
-    struct ToriDraw_Position local = element->world_position;
-    local.x -= (index % plan->size) * TORIDRAW_ZONE_UNITS;
-    local.z -= (index / plan->size) * TORIDRAW_ZONE_UNITS;
-    return local;
 }
 
 static void
@@ -683,7 +291,7 @@ td_scene_emit_zone(
 {
     int const before = scene->event_queue.count;
     struct ToriDraw_Event* event;
-    /* Zones are planned only while a renderer reads them (td_scene_zones_on). */
+
     assert(td_scene_zones_on(scene));
     td_scene_emit(scene, kind, -1, 0, 0, NULL, NULL, NULL);
     /* A world event is never dropped (td_scene_event_is_world). */
@@ -696,62 +304,6 @@ td_scene_emit_zone(
     event->zone.size = size;
 }
 
-static struct ToriDraw_ZoneSent*
-td_zones_sent_add(
-    struct ToriDraw_Scene* scene,
-    int x,
-    int z,
-    uint32_t tag)
-{
-    struct ToriDraw_ZoneSent* sent;
-    if( scene->zones_sent_count == scene->zones_sent_cap )
-    {
-        int const cap = scene->zones_sent_cap ? scene->zones_sent_cap * 2 : 256;
-        struct ToriDraw_ZoneSent* grown =
-            (struct ToriDraw_ZoneSent*)TORIDRAW_REALLOC(scene->zones_sent, (size_t)cap * sizeof(*grown));
-        assert(grown);
-        scene->zones_sent = grown;
-        scene->zones_sent_cap = cap;
-    }
-    sent = &scene->zones_sent[scene->zones_sent_count++];
-    memset(sent, 0, sizeof(*sent));
-    sent->x = x;
-    sent->z = z;
-    sent->tag = tag;
-    return sent;
-}
-
-/* The zone sent at (x, z) under `tag`, -1 none (dropped). */
-static int
-td_zones_sent_find(
-    const struct ToriDraw_Scene* scene,
-    int x,
-    int z,
-    uint32_t tag)
-{
-    for( int i = 0; i < scene->zones_sent_count; i++ )
-        if( scene->zones_sent[i].x == x && scene->zones_sent[i].z == z && scene->zones_sent[i].tag == tag )
-            return i;
-    return -1;
-}
-
-/* The drawn window's zone at (x, z), that a window to come may keep: drawn
- * still, or retiring since its elements were cleared. -1: none. */
-static int
-td_zones_sent_held(
-    const struct ToriDraw_Scene* scene,
-    int x,
-    int z)
-{
-    for( int i = 0; i < scene->zones_sent_count; i++ )
-    {
-        struct ToriDraw_ZoneSent const* sent = &scene->zones_sent[i];
-        if( sent->x == x && sent->z == z && sent->presented )
-            return i;
-    }
-    return -1;
-}
-
 /* The next zone's tag: a serial, never 0. */
 static uint32_t
 td_zone_tag_next(struct ToriDraw_Scene* scene)
@@ -759,163 +311,6 @@ td_zone_tag_next(struct ToriDraw_Scene* scene)
     if( scene->zone_tag_next == 0u )
         scene->zone_tag_next = 1u;
     return scene->zone_tag_next++;
-}
-
-/* ZONE_DROP for the drawn zones that are not retiring: their elements are
- * live, so no window keeps them (a build in place with no clear before it). */
-static void
-td_zones_drop_bound(struct ToriDraw_Scene* scene)
-{
-    int kept = 0;
-    for( int i = 0; i < scene->zones_sent_count; i++ )
-    {
-        struct ToriDraw_ZoneSent sent = scene->zones_sent[i];
-        if( sent.retiring )
-        {
-            scene->zones_sent[kept++] = sent;
-            continue;
-        }
-        td_scene_emit_zone(scene, TORIDRAW_EVENT_ZONE_DROP, sent.x, sent.z, sent.tag, 0);
-        td_zone_sent_release(&sent);
-    }
-    scene->zones_sent_count = kept;
-}
-
-/* View 0's static pool was cleared: the drawn window's zones retire (the
- * renderer unbinds their records at the WORLD_CLEAR that follows), kept by
- * the next window that has them or dropped after its present. */
-static void
-td_zones_retire(struct ToriDraw_Scene* scene)
-{
-    int kept = 0;
-    for( int i = 0; i < scene->zones_sent_count; i++ )
-    {
-        struct ToriDraw_ZoneSent sent = scene->zones_sent[i];
-        if( !sent.presented )
-        {
-            /* A build in place's not presented: nothing will. */
-            td_scene_emit_zone(scene, TORIDRAW_EVENT_ZONE_DROP, sent.x, sent.z, sent.tag, 0);
-            td_zone_sent_release(&sent);
-            continue;
-        }
-        sent.retiring = true;
-        scene->zones_sent[kept++] = sent;
-    }
-    scene->zones_sent_count = kept;
-}
-
-/* The cross-check (TORIRS_ZONE_REUSE_CHECK=1) of a keep the rules allowed:
- * zone k of `plan`'s members now, one for one, bake what the held zone's adds
- * did; any difference aborts, naming the zone, the record and the field. */
-static void
-td_zone_check_keep(
-    struct ToriDraw_Scene* scene,
-    struct ToriDraw_ZonePlan* plan,
-    int k,
-    const struct ToriDraw_ZoneSent* held)
-{
-    int i = 0;
-    char what[160];
-    assert(held->check || held->records == 0);
-    for( int e = plan->first[k]; e < plan->first[k + 1]; e++ )
-    {
-        struct ToriDraw_SceneElement* element;
-        struct ToriDraw_Position local;
-        if( plan->faces[e] < 0 )
-            continue;
-        element = td_scene_element_ptr(scene, plan->elements[e]);
-        assert(element);
-        assert(i < held->records);
-        /* An animated element's record is hidden as soon as the window is
-         * taken (its tracks' ANIM_LOAD follows the keep): never drawn from
-         * the zone, so what it holds is not compared. */
-        if( element->animation || element->secondary_animation )
-        {
-            scene->zone_checked_animated++;
-            i++;
-            continue;
-        }
-        local = td_zone_plan_local(plan, k, element);
-        if( !ToriDraw_ZoneCheckRecordSame(&held->check[i], element->model, &local, what, sizeof(what)) )
-        {
-            fprintf(stderr,
-                "zone reuse check: zone %d,%d kept by the rules differs from what would be sent: record %d of %d "
-                "(kept element %d, now element %d): %s\n",
-                held->x, held->z, i, held->records, held->check[i].element_id, plan->elements[e], what);
-            fflush(stderr);
-            abort();
-        }
-        i++;
-    }
-    scene->zone_checked_keeps++;
-    scene->zone_checked_records += i;
-}
-
-/*
- * Zone k of `plan` (its `records` members' face counts just noted): the
- * drawn zone the window to come may keep in its place, by the rules (the
- * comment above). -1: send it.
- */
-static int
-td_zone_reusable(
-    struct ToriDraw_Scene* scene,
-    struct ToriDraw_ZonePlan* plan,
-    int k,
-    int records)
-{
-    int const index = plan->order[k];
-    int const x = plan->base_x + index % plan->size;
-    int const z = plan->base_z + index / plan->size;
-    struct ToriDraw_ZoneSent const* sent;
-    int held;
-    int i = 0;
-    if( scene->zone_reuse_off )
-        return -1;
-    held = td_zones_sent_held(scene, x, z);
-    if( held < 0 )
-        return -1;
-    sent = &scene->zones_sent[held];
-    if( sent->lost_add || sent->dirty )
-    {
-        scene->zone_dirty_refused++;
-        return -1;
-    }
-    if( !scene->zone_reuse_rule || !plan->facts.set || !scene->zone_facts_drawn.set ||
-        !scene->zone_reuse_rule(scene->zone_facts_drawn.bytes, plan->facts.bytes, x, z) )
-    {
-        scene->zone_rule_refused++;
-        return -1;
-    }
-    /* The sanity check: the members are the held zone's records, one for
-     * one. The rules hold the content equal; this holds them honest. */
-    if( records == sent->records )
-    {
-        for( int e = plan->first[k]; e < plan->first[k + 1] && i <= records; e++ )
-        {
-            if( plan->faces[e] < 0 )
-                continue;
-            if( plan->faces[e] != sent->faces[i] )
-                break;
-            i++;
-        }
-    }
-    if( records != sent->records || i != records )
-    {
-        if( scene->zone_reuse_check )
-        {
-            fprintf(stderr,
-                "zone reuse check: zone %d,%d kept by the rules has %d members where the drawn one had %d records "
-                "(first mismatch at record %d)\n",
-                x, z, records, sent->records, i);
-            fflush(stderr);
-            abort();
-        }
-        scene->zone_keep_fallbacks++;
-        return -1;
-    }
-    if( scene->zone_reuse_check )
-        td_zone_check_keep(scene, plan, k, sent);
-    return held;
 }
 
 /* One more record of a ZONE_KEEP, zeroed. */
@@ -938,211 +333,6 @@ td_zone_keep_entry_add(struct ToriDraw_Scene* scene)
     entry = &scene->zone_keep_entries[scene->zone_keep_count++];
     memset(entry, 0, sizeof(*entry));
     return entry;
-}
-
-/*
- * ZONE_KEEP of zone k of `plan`: the renderer's zone `sent` (in zones_sent) is
- * the window to come's, its records the zone's members as planned, each one
- * the element it is now, or -1: removed or changed since (the record is drawn
- * no more, and the zone is dirty from here).
- */
-static void
-td_zone_emit_keep(
-    struct ToriDraw_Scene* scene,
-    struct ToriDraw_ZonePlan* plan,
-    int k,
-    int sent)
-{
-    int const index = plan->order[k];
-    int const first = scene->zone_keep_count;
-    int count = 0;
-    bool gone = false;
-    struct ToriDraw_Event* event;
-    assert(sent >= 0);
-    assert(sent < scene->zones_sent_count);
-    for( int e = plan->first[k]; e < plan->first[k + 1]; e++ )
-    {
-        int const id = plan->elements[e];
-        struct ToriDraw_SceneElement* element;
-        struct ToriDraw_ZoneKeepEntry* entry;
-        if( plan->faces[e] < 0 )
-            continue;
-        element = td_zone_plan_member(scene, plan, id);
-        entry = td_zone_keep_entry_add(scene);
-        entry->face_count = plan->faces[e];
-        entry->element_id = element ? id : -1;
-        if( element )
-        {
-            entry->model = element->model;
-            entry->animated = element->animation || element->secondary_animation;
-        }
-        else
-            gone = true;
-        count++;
-    }
-    plan->tags[k] = scene->zones_sent[sent].tag;
-    td_scene_emit_zone(scene,
-        TORIDRAW_EVENT_ZONE_KEEP,
-        plan->base_x + index % plan->size,
-        plan->base_z + index / plan->size,
-        scene->zones_sent[sent].tag,
-        0);
-    event = &scene->event_queue.events[scene->event_queue.count - 1];
-    event->zone.keep_first = first;
-    event->zone.keep_count = count;
-    scene->zones_sent[sent].retiring = false;
-    /* A record that names no element is drawn no more: the zone holds
-     * something no window built from these inputs sends. */
-    if( gone )
-        scene->zones_sent[sent].dirty = true;
-}
-
-/* Zone k of `plan` sent: BEGIN, its adds (those `faces` says, noted just
- * before), END, under a new tag. They are pending no longer. */
-static void
-td_zone_plan_emit(
-    struct ToriDraw_Scene* scene,
-    struct ToriDraw_ZonePlan* plan,
-    int k,
-    int records)
-{
-    int const index = plan->order[k];
-    int const dx = index % plan->size;
-    int const dz = index / plan->size;
-    int const x = plan->base_x + dx;
-    int const z = plan->base_z + dz;
-    uint32_t const tag = td_zone_tag_next(scene);
-    struct ToriDraw_ZoneSent* sent;
-    int r = 0;
-    plan->tags[k] = tag;
-    td_scene_emit_zone(scene, TORIDRAW_EVENT_ZONE_BEGIN, x, z, tag, 0);
-    sent = td_zones_sent_add(scene, x, z, tag);
-    sent->records = records;
-    sent->faces = (int*)TORIDRAW_MALLOC((size_t)(records > 0 ? records : 1) * sizeof(*sent->faces));
-    assert(sent->faces);
-    if( scene->zone_reuse_check )
-    {
-        sent->check = (struct ToriDraw_ZoneCheckRecord*)TORIDRAW_MALLOC(
-            (size_t)(records > 0 ? records : 1) * sizeof(*sent->check));
-        assert(sent->check);
-    }
-    for( int e = plan->first[k]; e < plan->first[k + 1]; e++ )
-    {
-        int const id = plan->elements[e];
-        struct ToriDraw_SceneElement* element;
-        struct ToriDraw_Event* event;
-        int before;
-        if( plan->faces[e] < 0 )
-            continue;
-        element = td_scene_element_ptr(scene, id);
-        /* A member as noted: noted on this very call's caller. */
-        assert(element);
-        assert(r < records);
-        sent->faces[r] = plan->faces[e];
-        if( sent->check )
-        {
-            struct ToriDraw_Position const local = td_zone_plan_local(plan, k, element);
-            ToriDraw_ZoneCheckRecordTake(&sent->check[r], id, element->model, &local);
-        }
-        r++;
-        before = scene->event_queue.count;
-        td_scene_emit(scene, TORIDRAW_EVENT_ZONE_MODEL_ADD, id, 0, 0, &element->model, NULL, NULL);
-        assert(scene->event_queue.count == before + 1);
-        (void)before;
-        event = &scene->event_queue.events[scene->event_queue.count - 1];
-        event->zone.x = x;
-        event->zone.z = z;
-        event->zone.tag = tag;
-        event->zone.origin_x = dx * TORIDRAW_ZONE_UNITS;
-        event->zone.origin_z = dz * TORIDRAW_ZONE_UNITS;
-        element->pending_zone_add = false;
-    }
-    assert(r == records);
-    td_scene_emit_zone(scene, TORIDRAW_EVENT_ZONE_END, x, z, tag, 0);
-}
-
-/* Zone k of `plan` (its place in the sending order): kept when the rules allow
- * (ZONE_KEEP), else sent, BEGIN, its adds, END. */
-static void
-td_zone_plan_send(
-    struct ToriDraw_Scene* scene,
-    struct ToriDraw_ZonePlan* plan,
-    int k)
-{
-    int const records = td_zone_plan_members(scene, plan, k);
-    int const sent = td_zone_reusable(scene, plan, k, records);
-    if( sent < 0 )
-    {
-        td_zone_plan_emit(scene, plan, k, records);
-        return;
-    }
-    td_zone_emit_keep(scene, plan, k, sent);
-    for( int e = plan->first[k]; e < plan->first[k + 1]; e++ )
-    {
-        struct ToriDraw_SceneElement* element;
-        if( plan->faces[e] < 0 )
-            continue;
-        element = td_scene_element_ptr(scene, plan->elements[e]);
-        assert(element);
-        element->pending_zone_add = false;
-    }
-}
-
-/* WORLD_PRESENT of `window`: the zones sent or kept for it are the drawn
- * window's from here, and `plan`'s facts the drawn window's facts; then the
- * retiring zones no window kept are dropped. */
-static void
-td_zones_present(
-    struct ToriDraw_Scene* scene,
-    struct ToriDraw_ZonePlan* plan,
-    const struct ToriDraw_ZoneWindow* window)
-{
-    int const size = (window->size_tiles + TORIDRAW_ZONE_TILES - 1) / TORIDRAW_ZONE_TILES;
-    int kept = 0;
-    scene->zone_keep_fallbacks_presented = scene->zone_keep_fallbacks;
-    scene->zone_keep_fallbacks = 0;
-    scene->zone_rule_refused_presented = scene->zone_rule_refused;
-    scene->zone_rule_refused = 0;
-    scene->zone_dirty_refused_presented = scene->zone_dirty_refused;
-    scene->zone_dirty_refused = 0;
-    if( scene->zone_reuse_check )
-    {
-        fprintf(stderr,
-            "zone reuse check: window %d,%d: %d keeps compared (%d records, %d of them animated and not "
-            "compared), all the same as would be sent; %d refused by the rule, %d dirty, %d fallbacks\n",
-            window->base_tile_x / TORIDRAW_ZONE_TILES, window->base_tile_z / TORIDRAW_ZONE_TILES,
-            scene->zone_checked_keeps, scene->zone_checked_records, scene->zone_checked_animated,
-            scene->zone_rule_refused_presented, scene->zone_dirty_refused_presented,
-            scene->zone_keep_fallbacks_presented);
-        scene->zone_checked_keeps = 0;
-        scene->zone_checked_records = 0;
-        scene->zone_checked_animated = 0;
-    }
-    td_zone_facts_release(&scene->zone_facts_drawn);
-    if( plan )
-    {
-        scene->zone_facts_drawn = plan->facts;
-        memset(&plan->facts, 0, sizeof(plan->facts));
-    }
-    td_scene_emit_zone(scene,
-        TORIDRAW_EVENT_WORLD_PRESENT,
-        window->base_tile_x / TORIDRAW_ZONE_TILES,
-        window->base_tile_z / TORIDRAW_ZONE_TILES,
-        0u,
-        size);
-    for( int i = 0; i < scene->zones_sent_count; i++ )
-    {
-        struct ToriDraw_ZoneSent sent = scene->zones_sent[i];
-        if( sent.retiring )
-        {
-            td_scene_emit_zone(scene, TORIDRAW_EVENT_ZONE_DROP, sent.x, sent.z, sent.tag, 0);
-            td_zone_sent_release(&sent);
-            continue;
-        }
-        sent.presented = true;
-        scene->zones_sent[kept++] = sent;
-    }
-    scene->zones_sent_count = kept;
 }
 
 static void
@@ -1408,6 +598,7 @@ td_scene_allocate_element_id(
 
     element->scene_id = id;
     element->pool = (uint8_t)pool;
+    scene->pool_live[pool]++;
     element->serial = ++scene->element_serial;
     return id;
 }
@@ -1457,7 +648,6 @@ ToriDraw_SceneElementModelForWrite(
     /* The caller asked in order to WRITE: whatever pose the model holds is
      * about to be edited under it. */
     td_scene_element_pose_invalidate(element);
-    element->written = true;
     if( element->zone_plus1 )
         td_zone_element_changed(scene, element);
     /* Already ours: nothing to un-share. */
@@ -1537,6 +727,7 @@ td_scene_free_element_id(
         }
         td_anim_list_leave(scene, element);
         td_scene_dispose_element_model(element);
+        scene->pool_live[element->pool]--;
         td_scene_reset_element(element);
     }
 
@@ -1651,22 +842,6 @@ ToriDraw_SceneGraphShutdown(struct ToriDraw_Scene* scene)
 {
     assert(scene);
 
-    /* The buried models first: some hold shared-store models the store's
-     * teardown asserts are returned. */
-    while( scene->graveyard_count > 0 )
-        ToriDraw_SceneGraveyardDrain(scene, 4096);
-    TORIDRAW_FREE(scene->graveyard);
-    scene->graveyard = NULL;
-    scene->graveyard_cap = 0;
-
-    td_stream_free(scene);
-    td_zones_sent_forget(scene);
-    TORIDRAW_FREE(scene->zones_sent);
-    scene->zones_sent = NULL;
-    scene->zones_sent_cap = 0;
-    for( int i = 0; i < TORIDRAW_ZONE_FACTS_PENDING; i++ )
-        td_zone_facts_release(&scene->zone_facts_pending[i]);
-    td_zone_facts_release(&scene->zone_facts_drawn);
     TORIDRAW_FREE(scene->zone_keep_entries);
     scene->zone_keep_entries = NULL;
     scene->zone_keep_count = 0;
@@ -2453,7 +1628,6 @@ ToriDraw_SceneClear(struct ToriDraw_Scene* scene)
     int next;
 
     assert(scene);
-    td_stream_free(scene);
     td_zones_free_all(scene);
 
     for( i = scene->elements.head; i != TORIDRAW_INTRUSIVE_NIL; i = next )
@@ -2483,76 +1657,15 @@ ToriDraw_SceneClear(struct ToriDraw_Scene* scene)
             NULL,
             NULL);
         td_scene_dispose_element_model(element);
+        scene->pool_live[element->pool]--;
         td_scene_reset_element(element);
         ToriDraw_IntrusiveListRelease(&scene->elements, i);
     }
 
     scene->world_building = false;
     scene->anim_list_dirty = true;
-    /* The renderer drops every zone at the WORLD_CLEAR the reset becomes. */
-    td_zones_sent_forget(scene);
-    /* Nothing of the scene the facts described is left. */
-    for( int i = 0; i < TORIDRAW_ZONE_FACTS_PENDING; i++ )
-        td_zone_facts_release(&scene->zone_facts_pending[i]);
-    td_zone_facts_release(&scene->zone_facts_drawn);
 
     td_scene_emit(scene, TORIDRAW_EVENT_SCENE_RESET, 0, 0, 0, NULL, NULL, NULL);
-}
-
-/* Bury a model for ToriDraw_SceneGraveyardDrain. */
-static void
-td_scene_bury_model(
-    struct ToriDraw_Scene* scene,
-    struct ToriDraw_SceneElement* element)
-{
-    if( element->model.kind == TORIDRAWMK_NONE )
-        return;
-    if( scene->graveyard_count == scene->graveyard_cap )
-    {
-        int const cap = scene->graveyard_cap ? scene->graveyard_cap * 2 : 4096;
-        struct ToriDraw_ModelHandle* grown = (struct ToriDraw_ModelHandle*)TORIDRAW_REALLOC(
-            scene->graveyard, (size_t)cap * sizeof(*grown));
-        assert(grown);
-        scene->graveyard = grown;
-        scene->graveyard_cap = cap;
-    }
-    scene->graveyard[scene->graveyard_count++] = element->model;
-    element->model.kind = TORIDRAWMK_NONE;
-    element->model.u.model.model = NULL;
-}
-
-int
-ToriDraw_SceneGraveyardDrain(
-    struct ToriDraw_Scene* scene,
-    int max_models)
-{
-    assert(scene);
-    assert(max_models > 0);
-    while( scene->graveyard_count > 0 && max_models-- > 0 )
-        ToriDraw_ModelHandleFree(scene->graveyard[--scene->graveyard_count]);
-    return scene->graveyard_count;
-}
-
-static void
-td_scene_clear_pool(
-    struct ToriDraw_Scene* scene,
-    int pool,
-    bool defer_free);
-
-void
-ToriDraw_SceneClearPool(
-    struct ToriDraw_Scene* scene,
-    int pool)
-{
-    td_scene_clear_pool(scene, pool, false);
-}
-
-void
-ToriDraw_SceneClearPoolDeferFree(
-    struct ToriDraw_Scene* scene,
-    int pool)
-{
-    td_scene_clear_pool(scene, pool, true);
 }
 
 static void
@@ -2562,13 +1675,11 @@ td_scene_reemit_tracks(
     int id);
 
 #include "toridraw_scene_zones.u.c"
-#include "toridraw_scene_stream.u.c"
 
-static void
-td_scene_clear_pool(
+void
+ToriDraw_SceneClearPool(
     struct ToriDraw_Scene* scene,
-    int pool,
-    bool defer_free)
+    int pool)
 {
     int i;
     int next;
@@ -2584,14 +1695,6 @@ td_scene_clear_pool(
      * alone. */
     clear_world = pool == TORIDRAW_SCENE_POOL_STATIC;
 
-    /* A stream's window ends with it, the elements still to arrive too. */
-    if( clear_world && scene->stream )
-    {
-        int const coming = scene->stream->pool;
-
-        td_stream_free(scene);
-        td_scene_clear_pool(scene, coming, defer_free);
-    }
     if( clear_world )
         td_zones_free_all(scene);
 
@@ -2606,7 +1709,7 @@ td_scene_clear_pool(
 
         /* An element whose loads were withheld was never seen by a renderer,
          * so there is nothing for it to unload. */
-        if( !clear_world && !element->load_deferred && element->anim_seq_id != -1 )
+        if( !clear_world && element->anim_seq_id != -1 )
         {
             td_scene_emit(scene, TORIDRAW_EVENT_ANIM_UNLOAD,
                 i,
@@ -2616,7 +1719,7 @@ td_scene_clear_pool(
                 NULL,
                 NULL);
         }
-        if( !clear_world && !element->load_deferred )
+        if( !clear_world )
             td_scene_emit(scene, TORIDRAW_EVENT_MODEL_UNLOAD,
                 i,
                 0,
@@ -2624,31 +1727,17 @@ td_scene_clear_pool(
                 ToriDraw_ModelKindIsFull(element->model.kind) ? &element->model : NULL,
                 NULL,
                 NULL);
-        if( defer_free )
-            td_scene_bury_model(scene, element);
-        else
-            td_scene_dispose_element_model(element);
+        td_scene_dispose_element_model(element);
+        scene->pool_live[element->pool]--;
         td_scene_reset_element(element);
         ToriDraw_IntrusiveListRelease(&scene->elements, i);
     }
 
     scene->anim_list_dirty = true;
 
-    /* Facts published for what the pool held are stale: the next build of
-     * it publishes its own. */
-    for( int f = 0; f < TORIDRAW_ZONE_FACTS_PENDING; f++ )
-        if( scene->zone_facts_pending[f].set && scene->zone_facts_pending[f].pool == pool )
-            td_zone_facts_release(&scene->zone_facts_pending[f]);
-
     if( clear_world )
     {
-        /* The drawn zones retire (a pending window stays, for its present):
-         * the next window keeps those it has and drops the rest after its
-         * present. The WORLD_CLEAR unbinds their records from the elements
-         * just freed and clears the retained per-element models of the pool
-         * wholesale, instead of thousands of per-element unloads. */
-        if( td_scene_zones_on(scene) )
-            td_zones_retire(scene);
+        /* The renderer drops the pool's per-element models wholesale. */
         scene->world_building = false;
         td_scene_emit(scene, TORIDRAW_EVENT_WORLD_CLEAR, 0, 0, 0, NULL, NULL, NULL);
     }
@@ -2687,6 +1776,8 @@ ToriDraw_SceneElementSetPool(
     assert(td_scene_element_valid(scene, element_id));
 
     element = td_scene_element_ptr(scene, element_id);
+    scene->pool_live[element->pool]--;
+    scene->pool_live[pool]++;
     element->pool = (uint8_t)pool;
 }
 
@@ -2713,44 +1804,10 @@ ToriDraw_ScenePoolCount(
     struct ToriDraw_Scene* scene,
     int pool)
 {
-    int n = 0;
-
     assert(scene);
     assert(pool >= 0);
     assert(pool < 256);
-    for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
-         id = scene->elements.nodes[id].next )
-    {
-        struct ToriDraw_SceneElement const* element = td_scene_element_ptr(scene, id);
-        if( element && element->pool == (uint8_t)pool )
-            n++;
-    }
-    return n;
-}
-
-void
-ToriDraw_SceneSetDeferredPool(
-    struct ToriDraw_Scene* scene,
-    int pool)
-{
-    assert(scene);
-    assert(pool >= -1);
-    assert(pool < 256);
-    /* View 0's static pool is the drawn window's; deferring it would leave
-     * the frame drawing elements no renderer has loaded. */
-    assert(pool != TORIDRAW_SCENE_POOL_STATIC);
-    /* One deferred pool at a time, set and cleared by its owner. */
-    assert(pool == -1 || scene->deferred_pool_plus1 == 0);
-    scene->deferred_pool_plus1 = pool + 1;
-}
-
-void
-ToriDraw_SceneSetRetained(
-    struct ToriDraw_Scene* scene,
-    bool retained)
-{
-    assert(scene);
-    scene->retained = retained;
+    return scene->pool_live[pool];
 }
 
 void
@@ -2779,22 +1836,11 @@ ToriDraw_SceneSetZoneWindow(
     window->size_tiles = size_tiles;
 }
 
-void
-ToriDraw_SceneSetWorldPending(
-    struct ToriDraw_Scene* scene,
-    bool pending)
-{
-    assert(scene);
-    scene->world_pending = pending;
-}
-
 bool
-ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene)
+ToriDraw_SceneWorldAwaited(const struct ToriDraw_Scene* scene)
 {
     assert(scene);
-    if( scene->stream && !scene->stream->revealed )
-        return true;
-    return scene->world_pending || scene->world_replace_queued || scene->world_awaited;
+    return scene->world_awaited;
 }
 
 void
@@ -2804,116 +1850,6 @@ ToriDraw_SceneSetWorldAwaited(
 {
     assert(scene);
     scene->world_awaited = awaited;
-}
-
-void
-ToriDraw_SceneWorldReplaceTaken(struct ToriDraw_Scene* scene)
-{
-    assert(scene);
-    scene->world_replace_queued = false;
-}
-
-void
-ToriDraw_SceneSetZoneReuse(
-    struct ToriDraw_Scene* scene,
-    bool on)
-{
-    assert(scene);
-    scene->zone_reuse_off = !on;
-}
-
-void
-ToriDraw_SceneSetZoneReuseCheck(
-    struct ToriDraw_Scene* scene,
-    bool on)
-{
-    assert(scene);
-    scene->zone_reuse_check = on;
-}
-
-void
-ToriDraw_SceneSetZoneReuseRule(
-    struct ToriDraw_Scene* scene,
-    ToriDraw_ZoneReuseRule rule)
-{
-    assert(scene);
-    scene->zone_reuse_rule = rule;
-}
-
-void
-ToriDraw_SceneSetZoneFacts(
-    struct ToriDraw_Scene* scene,
-    int pool,
-    int base_tile_x,
-    int base_tile_z,
-    int size_tiles,
-    const void* facts,
-    size_t bytes)
-{
-    struct ToriDraw_ZoneFacts* slot = NULL;
-    assert(scene);
-    assert(pool >= 0);
-    assert(pool < 256);
-    assert(facts);
-    assert(bytes > 0u);
-    assert(size_tiles > 0);
-    for( int i = 0; i < TORIDRAW_ZONE_FACTS_PENDING && !slot; i++ )
-        if( scene->zone_facts_pending[i].set && scene->zone_facts_pending[i].pool == pool )
-            slot = &scene->zone_facts_pending[i];
-    for( int i = 0; i < TORIDRAW_ZONE_FACTS_PENDING && !slot; i++ )
-        if( !scene->zone_facts_pending[i].set )
-            slot = &scene->zone_facts_pending[i];
-    /* Full: a deck's (a world-entity view's pool: never zoned, its facts
-     * never taken) makes room. View 0's static pool's and the deferred
-     * pool's (a stream's) are never given up. */
-    for( int i = 0; i < TORIDRAW_ZONE_FACTS_PENDING && !slot; i++ )
-        if( scene->zone_facts_pending[i].pool != TORIDRAW_SCENE_POOL_STATIC &&
-            !td_scene_pool_deferred(scene, scene->zone_facts_pending[i].pool) )
-            slot = &scene->zone_facts_pending[i];
-    assert(slot);
-    td_zone_facts_release(slot);
-    slot->bytes = TORIDRAW_MALLOC(bytes);
-    assert(slot->bytes);
-    memcpy(slot->bytes, facts, bytes);
-    slot->size = bytes;
-    slot->set = true;
-    slot->pool = pool;
-    slot->base_tile_x = base_tile_x;
-    slot->base_tile_z = base_tile_z;
-    slot->size_tiles = size_tiles;
-}
-
-void
-ToriDraw_SceneZoneMarkDirty(
-    struct ToriDraw_Scene* scene,
-    int zone_x,
-    int zone_z)
-{
-    assert(scene);
-    for( int i = 0; i < scene->zones_sent_count; i++ )
-        if( scene->zones_sent[i].x == zone_x && scene->zones_sent[i].z == zone_z )
-            scene->zones_sent[i].dirty = true;
-}
-
-int
-ToriDraw_SceneZoneKeepFallbacks(const struct ToriDraw_Scene* scene)
-{
-    assert(scene);
-    return scene->zone_keep_fallbacks_presented;
-}
-
-int
-ToriDraw_SceneZoneRuleRefused(const struct ToriDraw_Scene* scene)
-{
-    assert(scene);
-    return scene->zone_rule_refused_presented;
-}
-
-int
-ToriDraw_SceneZoneDirtyRefused(const struct ToriDraw_Scene* scene)
-{
-    assert(scene);
-    return scene->zone_dirty_refused_presented;
 }
 
 struct ToriDraw_ZoneKeepEntry*
@@ -2931,7 +1867,7 @@ ToriDraw_SceneZoneKeepEntries(
     /* An element that went, or took another model, since the event was
      * queued (the frame's later logic) is the record of nothing: its change
      * is on its way the per-element way, and the zone holds a record no
-     * build sends (dirty). */
+     * build sends. */
     for( int i = 0; i < event->zone.keep_count; i++ )
     {
         struct ToriDraw_ZoneKeepEntry* entry = &entries[i];
@@ -2942,11 +1878,8 @@ ToriDraw_SceneZoneKeepEntries(
         if( !element || element->dynamic || element->model.kind != entry->model.kind ||
             element->model.u.model.model != entry->model.u.model.model )
         {
-            int const at = td_zones_sent_find(scene, event->zone.x, event->zone.z, event->zone.tag);
             entry->element_id = -1;
             memset(&entry->model, 0, sizeof(entry->model));
-            if( at >= 0 )
-                scene->zones_sent[at].dirty = true;
             td_zone_changed_by_tag(scene, event->zone.tag);
         }
     }
@@ -2956,15 +1889,9 @@ ToriDraw_SceneZoneKeepEntries(
 void
 ToriDraw_SceneZoneAddLost(
     struct ToriDraw_Scene* scene,
-    int x,
-    int z,
     uint32_t tag)
 {
-    int at;
     assert(scene);
-    at = td_zones_sent_find(scene, x, z, tag);
-    if( at >= 0 )
-        scene->zones_sent[at].lost_add = true;
     td_zone_changed_by_tag(scene, tag);
 }
 
@@ -2972,17 +1899,9 @@ void
 ToriDraw_SceneRendererGone(struct ToriDraw_Scene* scene)
 {
     assert(scene);
-    scene->retained = false;
-    td_stream_renderer_gone(scene);
-    td_zones_unsent(scene);
     /* The renderer that held the zones is gone: the next one holds none of
-     * them, and is sent the scene whole (ToriDraw_SceneReemitRendererLoads).
-     * The drawn window's facts stay: the scene they describe is unchanged. */
-    td_zones_sent_forget(scene);
-    /* The renderer that was building a world goes with it; the next one
-     * replays the scene and says again (trspk_bake). */
-    scene->world_pending = false;
-    scene->world_replace_queued = false;
+     * them, and is sent the scene whole (ToriDraw_SceneReemitRendererLoads). */
+    td_zones_unsent(scene);
 }
 
 int
@@ -3003,23 +1922,13 @@ ToriDraw_SceneElementRemove(
         td_zone_withdraw(scene, element, element_id);
         return 0;
     }
-    if( scene->stream && element && element->waits )
-    {
-        /* Its zone has not arrived: what comes for it finds it, and goes. */
-        if( element->pool == (uint8_t)scene->stream->pool )
-        {
-            element->withdrawn = true;
-            return 0;
-        }
-        /* What is drawn for it goes with its zone. */
-        if( element->stand >= 0 )
-            td_scene_element_ptr(scene, element->stand)->stands = false;
-    }
-    td_scene_emit(scene, TORIDRAW_EVENT_MODEL_UNLOAD,
+    td_scene_emit(
+        scene,
+        TORIDRAW_EVENT_MODEL_UNLOAD,
         element_id,
         0,
         0,
-        element && ToriDraw_ModelKindIsFull(element->model.kind) ? &element->model : NULL,
+        ToriDraw_ModelKindIsFull(element->model.kind) ? &element->model : NULL,
         NULL,
         NULL);
 
@@ -3172,7 +2081,10 @@ td_scene_element_deferred(
 {
     struct ToriDraw_SceneZone const* const zone = td_zone_of_element(scene, element);
 
-    return zone ? !zone->landed : td_scene_pool_deferred(scene, element->pool);
+    if( zone )
+        return !zone->landed;
+    /* A build in place: it goes with its zone, at the end. */
+    return scene->world_building && element->pool == TORIDRAW_SCENE_POOL_STATIC;
 }
 
 /* It is to be ticked. Not what nobody sees: a loc in a zone that is not shown
@@ -3186,9 +2098,7 @@ td_scene_element_ticks(
 
     if( element->anim_seq_id == -1 || element->anim_external )
         return false;
-    if( zone )
-        return zone->shown;
-    return !element->waits && !td_scene_pool_deferred(scene, element->pool);
+    return !zone || zone->shown;
 }
 
 static void
@@ -3291,22 +2201,13 @@ td_scene_element_assign_model(
     element->model = model;
     td_scene_element_pose_invalidate(element);
 
-    /* Ahead of the build test: a deferred element is in no build, open or
-     * not, until its zone arrives (ToriDraw_SceneStreamZoneArrived). */
     if( td_scene_element_deferred(scene, element) )
-    {
-        element->load_deferred = !element->zone_plus1;
-    }
-    else if( scene->world_building )
-        element->pending_zone_add = true;
-    else
-    {
-        /* Not what a build made of it. */
-        if( element->zone_plus1 )
-            td_zone_element_changed(scene, element);
-        element->sent_alone = true;
-        td_scene_emit(scene, TORIDRAW_EVENT_MODEL_LOAD, element_id, 0, 0, &element->model, NULL, NULL);
-    }
+        return;
+    /* Not what a build made of it. */
+    if( element->zone_plus1 )
+        td_zone_element_changed(scene, element);
+    element->sent_alone = true;
+    td_scene_emit(scene, TORIDRAW_EVENT_MODEL_LOAD, element_id, 0, 0, &element->model, NULL, NULL);
 }
 
 /*
@@ -3411,7 +2312,7 @@ ToriDraw_SceneElementSetAnimation(
         /* Animated from here on, and SetModel declined to capture while it was
          * not. Whatever the model is holding now is its bind pose. */
         td_ensure_bind_pose(&element->model);
-        /* A deferred element's track goes out when its zone does. */
+        /* One that no renderer has yet goes out with its zone. */
         if( !element->dynamic && !td_scene_element_deferred(scene, element) )
         {
             struct ToriDraw_Event* event;
@@ -3971,76 +2872,6 @@ td_scene_reemit_tracks(
     struct ToriDraw_SceneElement* element,
     int id);
 
-void
-ToriDraw_SceneWorldBegin(struct ToriDraw_Scene* scene)
-{
-    assert(scene);
-    assert(!scene->world_building);
-
-    scene->world_building = true;
-    /* A retained renderer takes the window onto the replace path: this
-     * frame is blanked already (ToriDraw_SceneWorldPending). */
-    if( scene->retained )
-        scene->world_replace_queued = true;
-    /* Nothing is sent before the End, which keeps the window's zones the
-     * reuse rules allow, sends the rest, and presents them. What is
-     * still drawn of the window before goes now, unless its elements were
-     * cleared (retiring: the End may keep it). */
-    if( td_scene_zones_on(scene) )
-        td_zones_drop_bound(scene);
-}
-
-/* The End of a build in place: view 0's static elements waiting for their
- * add, as the zones of the live window, nearest its centre first -- each
- * kept where the reuse rules allow (a retiring zone: td_zones_retire), the
- * window judged by the facts its builder published for view 0's static pool;
- * each animated loc's tracks after every zone (its ANIM_LOAD hides the record
- * it came with); then the present. A waiting element of another pool (a deck
- * built while view 0's build was open) is loaded the per-element way. With
- * no renderer reading the scene (Soft3D) nothing is planned or sent. */
-static void
-td_scene_world_end_zones(struct ToriDraw_Scene* scene)
-{
-    struct ToriDraw_ZonePlan* plan = NULL;
-    if( td_scene_zones_on(scene) )
-    {
-        plan = td_zone_plan_new(
-            scene, &scene->zone_window_live, TORIDRAW_SCENE_POOL_STATIC, TD_ZONE_PICK_PENDING);
-        td_zone_facts_take(scene, TORIDRAW_SCENE_POOL_STATIC, &scene->zone_window_live, &plan->facts);
-        for( int k = 0; k < plan->zone_count; k++ )
-            td_zone_plan_send(scene, plan, k);
-        for( int e = 0; e < plan->element_count; e++ )
-        {
-            struct ToriDraw_SceneElement* element = td_scene_element_ptr(scene, plan->elements[e]);
-            if( element && !element->dynamic )
-                td_scene_reemit_tracks(scene, element, plan->elements[e]);
-        }
-    }
-    for( int i = scene->elements.head; i != TORIDRAW_INTRUSIVE_NIL; i = scene->elements.nodes[i].next )
-    {
-        struct ToriDraw_SceneElement* element = td_scene_element_ptr(scene, i);
-        if( !element || !element->pending_zone_add )
-            continue;
-        element->pending_zone_add = false;
-        if( td_zone_element_sendable(element) )
-            td_scene_emit(scene, TORIDRAW_EVENT_MODEL_LOAD, i, 0, 0, &element->model, NULL, NULL);
-    }
-    if( plan )
-    {
-        td_zones_present(scene, plan, &scene->zone_window_live);
-        td_zone_plan_free(plan);
-    }
-}
-
-void
-ToriDraw_SceneWorldEnd(struct ToriDraw_Scene* scene)
-{
-    assert(scene);
-    assert(scene->world_building);
-    td_scene_world_end_zones(scene);
-    scene->world_building = false;
-}
-
 struct ToriDraw_EventQueue*
 ToriDraw_SceneEvents(struct ToriDraw_Scene* scene)
 {
@@ -4140,18 +2971,15 @@ ToriDraw_SceneReemitRendererLoads(struct ToriDraw_Scene* scene)
     }
 
     /*
-     * View 0's static pool goes out as a build in place's zones, and every other
-     * retained model as a per-element MODEL_LOAD, as it was when it was made.
-     * (Every element as a MODEL_LOAD put a renderer started by a switch on a
-     * different path from one that was running when the scene was built:
-     * 26,000 MODEL_LOADs baked whole on the frame they arrived, into one
-     * retained buffer that doubled as it filled; a 2 GB tablet died there,
-     * 2026-11-16.)
+     * View 0's static world goes out by its zones, and every other retained model by
+     * itself, as when it was made. (Every element as a MODEL_LOAD put a renderer
+     * started by a switch on a different path from one that was running when the
+     * scene was built: 26,000 MODEL_LOADs baked whole on the frame they arrived,
+     * into one retained buffer that doubled as it filled; a 2 GB tablet died
+     * there, 2026-11-16.)
      *
-     * A scene whose world was never built (the login screen, before any
-     * rebuild set the window) has no window to send: nothing is sent and
-     * nothing presented, and the frame is not blanked for a window that is
-     * not coming.
+     * A scene whose world was never built (the login screen) has none: the frame
+     * is not blanked for a window that is not coming.
      */
     if( scene->zones_live > 0 )
     {
@@ -4162,28 +2990,11 @@ ToriDraw_SceneReemitRendererLoads(struct ToriDraw_Scene* scene)
             scene->zone_window_live.size_tiles);
         td_zones_send_again(scene);
     }
-    else if( scene->zone_window_live.set )
-    {
-        ToriDraw_SceneWorldBegin(scene);
-        for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
-             id = scene->elements.nodes[id].next )
-        {
-            struct ToriDraw_SceneElement* element = td_scene_element_ptr(scene, id);
-            /* A deferred element goes with its zone, when that arrives. Sent with its zone, and
-             * its tracks after, by the End. */
-            if( !element || element->dynamic || element->load_deferred ||
-                element->pool != TORIDRAW_SCENE_POOL_STATIC || !ToriDraw_ModelKindIsFull(element->model.kind) )
-                continue;
-            element->pending_zone_add = true;
-        }
-        ToriDraw_SceneWorldEnd(scene);
-    }
     for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
          id = scene->elements.nodes[id].next )
     {
         struct ToriDraw_SceneElement* element = td_scene_element_ptr(scene, id);
-        if( !element || element->dynamic || element->load_deferred || element->zone_plus1 ||
-            (element->pool == TORIDRAW_SCENE_POOL_STATIC && scene->zones_live == 0) ||
+        if( !element || element->dynamic || element->zone_plus1 ||
             !ToriDraw_ModelKindIsFull(element->model.kind) )
             continue;
         td_scene_emit(scene, TORIDRAW_EVENT_MODEL_LOAD, id, 0, 0, &element->model, NULL, NULL);

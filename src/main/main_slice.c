@@ -27,15 +27,15 @@
 #include <emscripten.h>
 #endif
 
-/* Everyone is asked, in this order: the renderer first, since one zone up is
- * worth more than three half read, then the App's queues, then its frees. (What
+/* Everyone is asked, in this order: the App, the world first, whose zones to the
+ * GPU are among it, then its queues; then the renderer, for what is its own. (What
  * something is about to be heard or seen for had its turn before the picture:
  * app_slice_early.) */
 static void
 slice_ask(struct MainHost* host)
 {
-    trspk_bake_host_step(&host->app.ledger, PlatformWindow_CanPresent(host->platform));
     App_RunSliced(&host->app);
+    trspk_bake_host_step(&host->app.ledger, PlatformWindow_CanPresent(host->platform));
 }
 
 /* The client's pace is the game's cycle, 20 ms, and a display's is not: at that
@@ -114,7 +114,7 @@ MainSlice_Run(
 #if defined(TORIRS_PLATFORM_WEB)
     slice_next_frame_us = next_frame_us;
     /* Nothing to do costs no message: the bookkeeping, here. */
-    if( !slice_posted && !trspk_bake_host_waits() && !App_SlicedWaits(&host->app) )
+    if( !slice_posted && !App_SlicedWaits(&host->app) )
         slice_run(host, next_frame_us);
     else if( !slice_posted )
     {

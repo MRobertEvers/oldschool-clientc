@@ -19,21 +19,13 @@ trspk_zone_command(
     if( command->kind == TORIRSRC_ZONE_BEGIN )
         trspk_zone_begin(bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_END )
-    {
         trspk_zone_end(bake, zone->zone_x, zone->zone_z);
-        if( zone->size_zones )
-            trspk_zone_join_window(bake, zone->zone_x, zone->zone_z, zone->tag);
-    }
     else if( command->kind == TORIRSRC_ZONE_DROP )
         trspk_zone_drop(bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_UNBIND )
         trspk_zone_unbind(bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_KEEP )
-    {
         trspk_zone_keep(bake, zone->zone_x, zone->zone_z, zone->tag, zone->keep, zone->keep_count);
-        if( zone->size_zones )
-            trspk_zone_join_window(bake, zone->zone_x, zone->zone_z, zone->tag);
-    }
     else
     {
         /* A lane hands this only the zone commands. */
@@ -135,8 +127,8 @@ trspk_zone_window_json(
     snprintf(buf,
         cap,
         "{\"renderer\":\"%s\",\"what\":\"%s\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%u,"
-        "\"uploaded\":%u,\"fresh\":%u,\"kept\":%u,\"kept_bytes\":%llu,\"uploads\":%u,\"bytes\":%llu,\"frames\":%u,"
-        "\"made\":%u,\"reused\":%u,\"reused_up\":%u,\"chunked\":%u,\"pool_mb\":%llu}",
+        "\"uploaded\":%u,\"uploads\":%u,\"bytes\":%llu,\"frames\":%u,\"made\":%u,\"reused\":%u,"
+        "\"reused_up\":%u,\"chunked\":%u,\"evicted\":%u,\"found\":%u,\"pool_mb\":%llu}",
         renderer,
         what,
         stats->base_x,
@@ -144,9 +136,6 @@ trspk_zone_window_json(
         stats->size,
         stats->zones,
         stats->uploaded,
-        stats->fresh,
-        stats->kept,
-        (unsigned long long)stats->kept_bytes,
         stats->uploads,
         (unsigned long long)stats->bytes,
         stats->frames,
@@ -154,6 +143,8 @@ trspk_zone_window_json(
         stats->buffers_reused,
         stats->buffers_reused_up,
         stats->chunked,
+        stats->evicted,
+        stats->found,
         (unsigned long long)(pool_bytes >> 20));
 }
 
@@ -169,16 +160,13 @@ trspk_zone_window_text(
     assert(stats);
     snprintf(buf,
         cap,
-        "base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu uploads=%u kb=%llu frames=%u "
-        "made=%u reused=%u reused_up=%u chunked=%u gpu_mb=%llu",
+        "base=%d,%d size=%d zones=%u uploaded=%u uploads=%u kb=%llu frames=%u made=%u reused=%u reused_up=%u "
+        "chunked=%u evicted=%u found=%u gpu_mb=%llu",
         stats->base_x,
         stats->base_z,
         stats->size,
         stats->zones,
         stats->uploaded,
-        stats->fresh,
-        stats->kept,
-        (unsigned long long)(stats->kept_bytes >> 10),
         stats->uploads,
         (unsigned long long)(stats->bytes >> 10),
         stats->frames,
@@ -186,6 +174,8 @@ trspk_zone_window_text(
         stats->buffers_reused,
         stats->buffers_reused_up,
         stats->chunked,
+        stats->evicted,
+        stats->found,
         (unsigned long long)(pool_bytes >> 20));
 }
 

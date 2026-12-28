@@ -120,6 +120,11 @@ minimap_bake_argb(
     int* out_width,
     int* out_height);
 
+/** The same buffer with nothing on it: minimap_bake_argb's image once every tile was
+ * drawn into it (minimap_bake_redraw_tile). */
+uint32_t*
+minimap_bake_blank(struct Minimap const* minimap);
+
 /** Redraw tile (sx, sz) of a level already baked into `pixels` (pw x ph, as
  * minimap_bake_argb made it), from the tile as it is now: its 4x4 pixels come
  * out exactly as a full bake would draw them, before the mapscene icons (the

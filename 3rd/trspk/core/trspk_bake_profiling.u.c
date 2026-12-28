@@ -300,9 +300,13 @@ trspk_bake_prof_frame_end(struct TRSPK_Bake* bake)
         struct TRSPK_BakeProfSummary* s = trspk_bake_prof_summary();
         struct TRSPK_ZoneTable const* table = bake->zones;
         uint64_t queued_vertices = 0u;
-        for( uint32_t i = 0u; i < table->queue_count; i++ )
-            queued_vertices += table->zones[table->queue[i]].record_vertices;
-        row->queued_zones = table->queue_count;
+        row->queued_zones = 0u;
+        for( uint32_t z = 0u; z < table->high; z++ )
+            if( table->zones[z].state == TRSPK_ZONE_WAITING )
+            {
+                row->queued_zones++;
+                queued_vertices += table->zones[z].record_vertices;
+            }
         row->queued_kvertices = (uint32_t)(queued_vertices >> 10);
         row->gpu_lag = bake->backend.gpu_lag ? bake->backend.gpu_lag(bake->backend.ctx) : 0u;
         row->zone_buf_mb = (uint32_t)((table->buffer_vertices * bake->caps.vertex_bytes) >> 20);

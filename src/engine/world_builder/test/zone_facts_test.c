@@ -1,9 +1,7 @@
 /*
- * The zone reuse rules' facts (engine/world_builder/world_zone_facts.u.c) from
- * real builds of a synthetic map: the edge ring, the overlap of two windows, a
- * large loc, a model not resident, a wide contoured model, build options and
- * instance templates, judged by WorldZoneFacts_Reusable as the scene judges a
- * keep.
+ * What two windows' facts say of a zone they both have (WorldZoneFacts_Same), from
+ * real builds of a synthetic map: the overlap, a large loc, one at the window's end, a
+ * model not resident, a wide contoured model, build options and instance templates.
  *
  *   make -C src test-zone-facts
  */
@@ -210,7 +208,7 @@ zone_facts_build(
     return facts;
 }
 
-/* Of window `a`'s zones, those window `b` may keep, by the rule. */
+/* Of window `a`'s zones, those that are the same in window `b`. */
 static int
 zone_facts_kept(
     const struct WorldZoneFacts* a,
@@ -219,7 +217,8 @@ zone_facts_kept(
     int kept = 0;
     for( int zz = 0; zz < 13; zz++ )
         for( int zx = 0; zx < 13; zx++ )
-            kept += WorldZoneFacts_Reusable(a, b, b->base_tile_x / 8 + zx, b->base_tile_z / 8 + zz) ? 1 : 0;
+            kept +=
+                WorldZoneFacts_Same(a, b, b->base_tile_x / 8 + zx, b->base_tile_z / 8 + zz) ? 1 : 0;
     return kept;
 }
 
@@ -240,6 +239,7 @@ test_zone_facts_rules(void)
     struct ToriRS_MapLoc large = { 7000, 10, 0, 10, 10, 0 };      /* tiles 394..401: zones 49..50 */
     struct ToriRS_MapLoc missing = { 7001, 10, 0, 40, 40, 0 };    /* tile 424: zone 53 */
     struct ToriRS_MapLoc contoured = { 7002, 10, 0, 20, 52, 0 };  /* tile 404, 436: model 10 wide */
+    struct ToriRS_MapLoc last = { 7003, 10, 0, 63, 20, 0 };       /* tile 447: zone 55 */
     struct ToriRS_MapLoc ordinary = { 7003, 10, 0, 30, 30, 0 };
     struct WorldZoneFacts a;
     struct WorldZoneFacts b;
@@ -249,21 +249,27 @@ test_zone_facts_rules(void)
     int unsafe = 0;
 
     ToriDraw_Init();
-    printf("TEST: zone facts -- the edge ring, the overlap, a large loc, a missing model, a contour, options, templates\n");
+    printf(
+        "TEST: zone facts -- the overlap, a large loc, one at the end, a missing model, a contour, "
+        "options, templates\n");
     a = zone_facts_build(50, &ordinary, 1, 0, NULL);
     TEST_ASSERT(a.size == 13 && a.base_tile_x == 352 && a.base_tile_z == 352, "a 13 x 13 window at 352, 352");
     for( int zz = 0; zz < 13; zz++ )
         for( int zx = 0; zx < 13; zx++ )
-            TEST_ASSERT((a.safe[zx + zz * 13] != 0) == (zx > 0 && zz > 0 && zx < 12 && zz < 12),
-                "zone %d,%d: safe off the edge ring alone", zx, zz);
+            TEST_ASSERT(
+                a.safe[zx + zz * 13] && !a.edge_bound[zx + zz * 13], "zone %d,%d: safe", zx, zz);
     TEST_ASSERT(
         a.marks.unsafe_large == 0 && a.marks.unsafe_edge == 0 && a.marks.missing_loc == 0,
         "an ordinary loc marks nothing");
-    TEST_ASSERT(zone_facts_kept(&a, &a) == 121, "the same window again: its interior (%d)", zone_facts_kept(&a, &a));
-    /* One zone east: the overlap less both rings. */
+    TEST_ASSERT(
+        zone_facts_kept(&a, &a) == 169,
+        "the same window again: all of it (%d)",
+        zone_facts_kept(&a, &a));
+    /* One zone east: the overlap. */
     b = zone_facts_build(51, &ordinary, 1, 0, NULL);
-    TEST_ASSERT(zone_facts_kept(&a, &b) == 110, "one zone east: 10 x 11 kept (%d)", zone_facts_kept(&a, &b));
-    TEST_ASSERT(zone_facts_kept(&b, &a) == 110, "and back (%d)", zone_facts_kept(&b, &a));
+    TEST_ASSERT(
+        zone_facts_kept(&a, &b) == 156, "one zone east: 12 x 13 (%d)", zone_facts_kept(&a, &b));
+    TEST_ASSERT(zone_facts_kept(&b, &a) == 156, "and back (%d)", zone_facts_kept(&b, &a));
     /* Other build options: nothing. */
     c = zone_facts_build(51, &ordinary, 1, 1, NULL);
     TEST_ASSERT(zone_facts_kept(&a, &c) == 0, "low memory on in one build only: nothing kept");
@@ -275,8 +281,19 @@ test_zone_facts_rules(void)
     TEST_ASSERT(!zone_facts_safe(&c, 49, 49) && !zone_facts_safe(&c, 50, 50) && !zone_facts_safe(&c, 49, 50),
         "its zones are unsafe");
     TEST_ASSERT(zone_facts_safe(&c, 48, 48) && zone_facts_safe(&c, 51, 51), "and no others");
-    TEST_ASSERT(zone_facts_kept(&a, &c) == 106 && zone_facts_kept(&c, &a) == 106, "four fewer kept either way (%d %d)",
-        zone_facts_kept(&a, &c), zone_facts_kept(&c, &a));
+    TEST_ASSERT(
+        zone_facts_kept(&a, &c) == 152 && zone_facts_kept(&c, &a) == 152,
+        "four fewer kept either way (%d %d)",
+        zone_facts_kept(&a, &c),
+        zone_facts_kept(&c, &a));
+    /* A loc on the window's last tile, in the first window alone : not the same in a later one,
+     * and good for one where it stands so. */
+    a = zone_facts_build(49, &last, 1, 0, NULL);
+    b = zone_facts_build(50, &last, 1, 0, NULL);
+    TEST_ASSERT(a.marks.unsafe_edge == 1, "a loc at the end is marked (%d)", a.marks.unsafe_edge);
+    TEST_ASSERT(b.marks.unsafe_edge == 0, "and the same one inside is not");
+    TEST_ASSERT(!WorldZoneFacts_Same(&a, &b, 55, 50), "its zone is made again when it is inside");
+    TEST_ASSERT(WorldZoneFacts_Same(&b, &a, 55, 50), "and stays when it comes to the end");
     /* A model not resident: the zones about it (two tiles and a zone out). */
     c = zone_facts_build(51, &missing, 1, 0, NULL);
     TEST_ASSERT(c.marks.missing_loc == 1, "the missing model is said (%d)", c.marks.missing_loc);
@@ -300,14 +317,20 @@ test_zone_facts_rules(void)
     a = zone_facts_build(50, NULL, 0, 0, zones_a);
     b = zone_facts_build(50, NULL, 0, 0, zones_b);
     TEST_ASSERT(a.kind == WORLD_BUILD_INSTANCE, "an instance's facts say so");
-    TEST_ASSERT(zone_facts_kept(&a, &b) == 121, "the same templates: the interior kept (%d)", zone_facts_kept(&a, &b));
+    TEST_ASSERT(
+        zone_facts_kept(&a, &b) == 169,
+        "the same templates: all of it (%d)",
+        zone_facts_kept(&a, &b));
     zones_b[6 * 13 + 6] = 0; /* zone (6, 6) of the window void now */
     b = zone_facts_build(50, NULL, 0, 0, zones_b);
-    TEST_ASSERT(zone_facts_kept(&a, &b) == 112, "a zone made void: it and its 8 neighbours refused (%d)",
+    TEST_ASSERT(
+        zone_facts_kept(&a, &b) == 160,
+        "a zone made void: it and its 8 neighbours refused (%d)",
         zone_facts_kept(&a, &b));
     zones_b[6 * 13 + 6] = zones_a[6 * 13 + 6] | (1 << 1); /* rotated */
     b = zone_facts_build(50, NULL, 0, 0, zones_b);
-    TEST_ASSERT(zone_facts_kept(&a, &b) == 112, "a zone rotated: likewise (%d)", zone_facts_kept(&a, &b));
+    TEST_ASSERT(
+        zone_facts_kept(&a, &b) == 160, "a zone rotated: likewise (%d)", zone_facts_kept(&a, &b));
     c = zone_facts_build(50, NULL, 0, 0, NULL);
     TEST_ASSERT(zone_facts_kept(&a, &c) == 0, "an instance and a plain build: nothing kept");
 }

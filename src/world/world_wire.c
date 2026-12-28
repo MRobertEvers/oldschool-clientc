@@ -105,40 +105,6 @@ world_wire_pool_put(
     }
 }
 
-/* The pool's bookkeeping, and room for its entities, whose bytes the caller
- * reads one at a time. */
-static void
-world_wire_pool_get(
-    struct ToriDraw_WireIn* in,
-    struct World_EntityPool* pool,
-    size_t record_bytes)
-{
-    int const bytes = ToriDraw_WireGetI32(in);
-    int count = ToriDraw_WireGetI32(in);
-
-    assert(bytes == (int)record_bytes);
-    (void)bytes;
-    (void)record_bytes;
-    assert(pool->active_count == 0);
-    /* Reserve marks the slots inactive; the nodes read next say which are
-     * live and in what order. */
-    if( !World_EntityPoolReserve(pool, count) )
-        assert(0 && "the scene's entity pool did not grow");
-    assert(pool->count >= count);
-    pool->count = count;
-    pool->active_count = ToriDraw_WireGetI32(in);
-    pool->head = ToriDraw_WireGetI32(in);
-    pool->tail = ToriDraw_WireGetI32(in);
-    pool->free_head = ToriDraw_WireGetI32(in);
-    for( int i = 0; i < count; i++ )
-    {
-        pool->nodes[i].prev = ToriDraw_WireGetI32(in);
-        pool->nodes[i].next = ToriDraw_WireGetI32(in);
-        pool->nodes[i].active = ToriDraw_WireGetI32(in) != 0;
-    }
-    pool->epoch++;
-}
-
 /* ---- the scene half --------------------------------------------------------------- */
 
 /* A scenery record on the wire: without its provenance, the last member, which
@@ -175,22 +141,6 @@ World_WireProvenancePut(
         debug.model_max_z = 0;
         ToriDraw_WirePut(out, &debug, sizeof(debug));
     }
-#endif
-}
-
-void
-World_WireProvenanceGet(
-    struct ToriDraw_WireIn* in,
-    struct World* world)
-{
-    assert(in);
-    assert(world);
-#if TORIRS_LOC_PROVENANCE
-    for( int i = 0; i < world->entities.scenery.count; i++ )
-        ToriDraw_WireGet(
-            in,
-            &((struct WorldEntity_Scenery*)World_EntityPoolAt(&world->entities.scenery, i))->debug,
-            sizeof(struct WorldEntity_SceneryDebug));
 #endif
 }
 
@@ -293,130 +243,420 @@ World_WireScenePut(
 
 }
 
-void
-World_WireSceneGet(
-    struct ToriDraw_WireIn* in,
-    struct World* world)
+/* ---- read ----------------------------------------------------------------- */
+
+enum
 {
-    int n;
-    int count;
+    WIRE_POOL_NODE_INTS = 3,
+    /* Items a unit: about what 4 KB of plain bytes cost. */
+    WIRE_BYTES_A_UNIT = 4096,
+    WIRE_TILES_A_UNIT = 512,
+    /* The pool's room, in so many steps. */
+    WIRE_ROOM_UNITS = 32,
+    WIRE_RECORDS_A_UNIT = 12,
+    WIRE_ICONS_A_UNIT = 64,
+};
 
+static void
+section_set(
+    struct World_WireReader* self,
+    enum World_WireSection which,
+    void const* at,
+    uint32_t count,
+    uint32_t per_unit)
+{
+    self->sections[which] = (struct ToriDraw_WireSection){ at, count, per_unit };
+}
+
+static void
+section_bytes(
+    struct World_WireReader* self,
+    struct ToriDraw_WireIn* in,
+    enum World_WireSection which,
+    size_t bytes)
+{
+    section_set(self, which, ToriDraw_WireTake(in, bytes), (uint32_t)bytes, WIRE_BYTES_A_UNIT);
+}
+
+/* An array the World takes as it is, by its own call an item. */
+static void
+section_items(
+    struct World_WireReader* self,
+    struct ToriDraw_WireIn* in,
+    enum World_WireSection which,
+    size_t item_bytes)
+{
+    int const count = ToriDraw_WireGetI32(in);
+
+    assert(count >= 0);
+    section_set(
+        self,
+        which,
+        ToriDraw_WireTake(in, (size_t)count * item_bytes),
+        (uint32_t)count,
+        WIRE_ICONS_A_UNIT);
+}
+
+void
+World_WireReader_Begin(
+    struct World_WireReader* self,
+    struct ToriDraw_WireIn* in)
+{
+    size_t tiles;
+    size_t minimap_cells;
+    int record_bytes;
+
+    assert(self);
     assert(in);
-    assert(world);
-    assert(world->entities.scenery.active_count == 0);
-    assert(world->scenery_info.count == 0);
-
-    /* The window World_ResetScene* gave the same request. */
-    {
-        int window[9];
-
-        for( int i = 0; i < 9; i++ )
-            window[i] = ToriDraw_WireGetI32(in);
-        assert(window[0] == world->_base_tile_x);
-        assert(window[1] == world->_base_tile_z);
-        assert(window[2] == world->_chunk_sw_x);
-        assert(window[3] == world->_chunk_sw_z);
-        assert(window[4] == world->_chunk_ne_x);
-        assert(window[5] == world->_chunk_ne_z);
-        assert(window[6] == world->_offset_x);
-        assert(window[7] == world->_offset_z);
-        assert(window[8] == world->_scene_size);
-        (void)window;
-    }
-    n = world->_scene_size * world->_scene_size * WORLD_MAP_TERRAIN_LEVELS;
-
-    ToriDraw_WireGet(
+    memset(self, 0, sizeof(*self));
+    for( int i = 0; i < 9; i++ )
+        self->window[i] = ToriDraw_WireGetI32(in);
+    tiles = (size_t)self->window[8] * (size_t)self->window[8] * WORLD_MAP_TERRAIN_LEVELS;
+    section_bytes(
+        self,
         in,
-        world->heightmap->heights,
-        (size_t)world->heightmap->size_x * (size_t)world->heightmap->size_z * (size_t)world->heightmap->levels *
+        WORLD_WIRE_HEIGHTS,
+        (size_t)(self->window[8] + 1) * (size_t)(self->window[8] + 1) * WORLD_MAP_TERRAIN_LEVELS *
             sizeof(int16_t));
     for( int i = 0; i < COLLISION_LEVELS; i++ )
     {
-        struct CollisionMap* cm = world->collision_maps[i];
-
-        cm->route_window = ToriDraw_WireGetI32(in);
-        ToriDraw_WireGet(in, cm->flags, (size_t)cm->size_x * (size_t)cm->size_z * sizeof(int));
+        self->route_window[i] = ToriDraw_WireGetI32(in);
+        section_bytes(
+            self,
+            in,
+            (enum World_WireSection)(WORLD_WIRE_COLLISION + i),
+            tiles / WORLD_MAP_TERRAIN_LEVELS * sizeof(int));
     }
-    ToriDraw_WireGet(in, world->tile_flags, (size_t)n);
-    ToriDraw_WireGet(in, world->obj_raise, (size_t)n * sizeof(int16_t));
+    section_bytes(self, in, WORLD_WIRE_FLAGS, tiles);
+    section_bytes(self, in, WORLD_WIRE_RAISE, tiles * sizeof(int16_t));
 
+    for( int i = 0; i < 3; i++ )
+        self->minimap[i] = ToriDraw_WireGetI32(in);
+    self->colour_count = ToriDraw_WireGetI32(in);
+    self->colours = ToriDraw_WireTake(in, (size_t)self->colour_count * sizeof(uint32_t));
+    minimap_cells = (size_t)self->minimap[0] * (size_t)self->minimap[1] * MINIMAP_LEVELS;
+    section_bytes(self, in, WORLD_WIRE_MINIMAP, minimap_cells * sizeof(struct MinimapCell));
+
+    self->mapfunc_count = ToriDraw_WireGetI32(in);
+    assert(self->mapfunc_count >= 0);
+    assert(self->mapfunc_count <= WORLD_MAPFUNC_MAX);
+    self->mapfuncs = ToriDraw_WireTake(
+        in, (size_t)self->mapfunc_count * sizeof(((struct World*)NULL)->mapfuncs[0]));
+    section_items(self, in, WORLD_WIRE_MAPSCENES, sizeof(struct World_MapSceneIcon));
+    section_items(self, in, WORLD_WIRE_SOUNDS, sizeof(struct World_AreaSound));
+    section_items(self, in, WORLD_WIRE_INFOS, sizeof(struct WorldEntity_SceneryInfo));
+
+    record_bytes = ToriDraw_WireGetI32(in);
+    assert(record_bytes == (int)WORLD_WIRE_SCENERY_BYTES);
+    (void)record_bytes;
+    self->record_slots = ToriDraw_WireGetI32(in);
+    self->record_next = 0;
     {
-        struct Minimap* mm = world->minimap;
-        int width = ToriDraw_WireGetI32(in);
-        int height = ToriDraw_WireGetI32(in);
-        int levels = ToriDraw_WireGetI32(in);
-        int colour_count = ToriDraw_WireGetI32(in);
-        uint32_t* colours;
+        int const live = ToriDraw_WireGetI32(in);
 
-        assert(width == mm->width);
-        assert(height == mm->height);
-        assert(levels == mm->levels);
-        (void)width;
-        (void)height;
-        (void)levels;
-        colours = ToriMem_Alloc(ToriMem_Scene(), (size_t)colour_count * sizeof(uint32_t));
+        self->record_next = ToriDraw_WireGetI32(in);
+        (void)ToriDraw_WireTake(in, 2 * sizeof(int32_t));
+        self->nodes = ToriDraw_WireTake(
+            in, (size_t)self->record_slots * WIRE_POOL_NODE_INTS * sizeof(int32_t));
+        section_set(
+            self,
+            WORLD_WIRE_RECORDS,
+            ToriDraw_WireTake(in, (size_t)self->record_slots * WORLD_WIRE_SCENERY_BYTES),
+            (uint32_t)live,
+            WIRE_RECORDS_A_UNIT);
+    }
+    section_set(
+        self,
+        WORLD_WIRE_TERRAIN,
+        ToriDraw_WireTake(in, tiles * sizeof(int32_t)),
+        (uint32_t)tiles,
+        WIRE_TILES_A_UNIT);
+    section_set(self, WORLD_WIRE_SLOTS, NULL, WIRE_ROOM_UNITS, 1);
+#if TORIRS_LOC_PROVENANCE
+    self->provenance =
+        ToriDraw_WireTake(in, (size_t)self->record_slots * sizeof(struct WorldEntity_SceneryDebug));
+#endif
+    /* The window, the palette and the few icons, before anything else. */
+    section_set(self, WORLD_WIRE_HEAD, NULL, 1, 1);
+}
+
+uint32_t
+World_WireReader_Units(struct World_WireReader const* self)
+{
+    assert(self);
+    return ToriDraw_WireSectionsUnits(self->sections, WORLD_WIRE_SECTIONS);
+}
+
+static void
+read_head(
+    struct World_WireReader const* self,
+    struct World* world)
+{
+    assert(world->entities.scenery.active_count == 0);
+    assert(world->scenery_info.count == 0);
+    /* The window World_ResetScene* gave the same request. */
+    assert(self->window[0] == world->_base_tile_x);
+    assert(self->window[1] == world->_base_tile_z);
+    assert(self->window[2] == world->_chunk_sw_x);
+    assert(self->window[3] == world->_chunk_sw_z);
+    assert(self->window[4] == world->_chunk_ne_x);
+    assert(self->window[5] == world->_chunk_ne_z);
+    assert(self->window[6] == world->_offset_x);
+    assert(self->window[7] == world->_offset_z);
+    assert(self->window[8] == world->_scene_size);
+    assert(world->heightmap->size_x == world->_scene_size + 1);
+    assert(world->heightmap->levels == WORLD_MAP_TERRAIN_LEVELS);
+    for( int i = 0; i < COLLISION_LEVELS; i++ )
+        world->collision_maps[i]->route_window = self->route_window[i];
+    assert(self->minimap[0] == world->minimap->width);
+    assert(self->minimap[1] == world->minimap->height);
+    assert(self->minimap[2] == world->minimap->levels);
+    {
+        uint32_t* const colours =
+            ToriMem_Alloc(ToriMem_Scene(), (size_t)self->colour_count * sizeof(uint32_t));
+
         assert(colours);
-        ToriDraw_WireGet(in, colours, (size_t)colour_count * sizeof(uint32_t));
-        minimap_palette_restore(mm, colours, colour_count);
+        memcpy(colours, self->colours, (size_t)self->colour_count * sizeof(uint32_t));
+        minimap_palette_restore(world->minimap, colours, self->colour_count);
         ToriMem_Free(ToriMem_Scene(), colours);
-        ToriDraw_WireGet(
-            in, mm->cells, (size_t)mm->width * (size_t)mm->height * MINIMAP_LEVELS * sizeof(struct MinimapCell));
     }
+    world->mapfunc_count = self->mapfunc_count;
+    memcpy(
+        world->mapfuncs, self->mapfuncs, (size_t)self->mapfunc_count * sizeof(world->mapfuncs[0]));
+}
 
-    world->mapfunc_count = ToriDraw_WireGetI32(in);
-    assert(world->mapfunc_count >= 0);
-    assert(world->mapfunc_count <= WORLD_MAPFUNC_MAX);
-    ToriDraw_WireGet(in, world->mapfuncs, (size_t)world->mapfunc_count * sizeof(world->mapfuncs[0]));
-    count = ToriDraw_WireGetI32(in);
-    for( int i = 0; i < count; i++ )
-    {
-        struct World_MapSceneIcon icon;
-
-        ToriDraw_WireGet(in, &icon, sizeof(icon));
-        World_AddMapSceneIcon(world, icon.x, icon.z, icon.level, icon.mapscene, icon.width, icon.length);
-    }
-    count = ToriDraw_WireGetI32(in);
-    for( int i = 0; i < count; i++ )
-    {
-        struct World_AreaSound sound;
-
-        ToriDraw_WireGet(in, &sound, sizeof(sound));
-        /* The writer's pointer means nothing here: the reader attaches its
-         * own config's ids (World_WireSceneGet's note). */
-        sound.sound_ids = NULL;
-        World_AddAreaSound(world, &sound);
-    }
-
-    count = ToriDraw_WireGetI32(in);
-    for( int i = 0; i < count; i++ )
+static void
+read_infos(
+    struct World* world,
+    uint8_t const* at,
+    uint32_t from,
+    uint32_t to)
+{
+    for( uint32_t i = from; i < to; i++ )
     {
         struct WorldEntity_SceneryInfo info;
         struct WorldEntity_SceneryInfo const* interned;
 
-        ToriDraw_WireGet(in, &info, sizeof(info));
+        memcpy(&info, at + i * sizeof(info), sizeof(info));
         interned = World_SceneryInfoIntern(world, &info);
         /* Distinct entries, interned in their order: the same table. */
-        assert(world->scenery_info.count == i + 1);
+        assert(world->scenery_info.count == (int)i + 1);
         assert(interned == world->scenery_info.entries[i]);
         (void)interned;
     }
+}
 
-    world_wire_pool_get(in, &world->entities.scenery, WORLD_WIRE_SCENERY_BYTES);
-    for( int i = 0; i < world->entities.scenery.count; i++ )
+static int
+read_node(
+    struct World_WireReader const* self,
+    int slot,
+    int which)
+{
+    int32_t v;
+
+    memcpy(
+        &v,
+        self->nodes + ((size_t)slot * WIRE_POOL_NODE_INTS + (size_t)which) * sizeof(v),
+        sizeof(v));
+    return v;
+}
+
+/* The next `count` records in the writer's order, each in the slot of its
+ * element here. */
+static void
+read_records(
+    struct World_WireReader* self,
+    struct World* world,
+    struct ToriDraw_WireMap const* map,
+    uint32_t count)
+{
+    struct World_EntityPool* const pool = &world->entities.scenery;
+
+    for( ; count > 0; count-- )
     {
-        struct WorldEntity_Scenery* rec = World_EntityPoolAt(&world->entities.scenery, i);
+        int const from = self->record_next;
+        struct WorldEntity_Scenery rec;
         intptr_t info_plus1;
+        int slot = from;
 
-        memset(rec, 0, sizeof(*rec));
-        ToriDraw_WireGet(in, rec, WORLD_WIRE_SCENERY_BYTES);
-        info_plus1 = (intptr_t)rec->info;
+        assert(from >= 0);
+        assert(from < self->record_slots);
+        assert(read_node(self, from, 2) != 0);
+        self->record_next = read_node(self, from, 1);
+        memset(&rec, 0, sizeof(rec));
+        memcpy(
+            &rec,
+            self->sections[WORLD_WIRE_RECORDS].at + (size_t)from * WORLD_WIRE_SCENERY_BYTES,
+            WORLD_WIRE_SCENERY_BYTES);
+        info_plus1 = (intptr_t)rec.info;
         assert(info_plus1 >= 0);
         assert(info_plus1 <= world->scenery_info.count);
-        rec->info = info_plus1 > 0 ? world->scenery_info.entries[info_plus1 - 1] : NULL;
+        rec.info = info_plus1 > 0 ? world->scenery_info.entries[info_plus1 - 1] : NULL;
+#if TORIRS_LOC_PROVENANCE
+        memcpy(&rec.debug, self->provenance + (size_t)from * sizeof(rec.debug), sizeof(rec.debug));
+#endif
+        if( map )
+        {
+            /* A build registers scenery only with an element. */
+            assert(rec.element_id >= 0);
+            rec.element_id = ToriDraw_WireMapElement(map, rec.element_id);
+            assert(rec.element_id >= 0);
+            slot = (int)((uint32_t)rec.element_id & map->index_mask);
+        }
+        /* Two of the writer's on one element: not a build. */
+        assert(slot >= pool->count || !World_EntityPoolIsActive(pool, slot));
+        (void)World_EntityPoolEnsureSlot(pool, slot);
+        memcpy(World_EntityPoolAt(pool, slot), &rec, sizeof(rec));
     }
+}
 
-    ToriDraw_WireGet(in, world->terrain_element, (size_t)n * sizeof(int32_t));
+static void
+read_terrain(
+    struct World* world,
+    uint8_t const* at,
+    struct ToriDraw_WireMap const* map,
+    uint32_t from,
+    uint32_t to)
+{
+    memcpy(
+        world->terrain_element + from,
+        at + from * sizeof(int32_t),
+        (size_t)(to - from) * sizeof(int32_t));
+    for( uint32_t i = from; map && i < to; i++ )
+        if( world->terrain_element[i] >= 0 )
+        {
+            world->terrain_element[i] = ToriDraw_WireMapElement(map, world->terrain_element[i]);
+            assert(world->terrain_element[i] >= 0);
+        }
+}
 
+/* Where a section of plain bytes goes. */
+static uint8_t*
+read_bytes_to(
+    struct World* world,
+    int which)
+{
+    if( which == WORLD_WIRE_HEIGHTS )
+        return (uint8_t*)world->heightmap->heights;
+    if( which >= WORLD_WIRE_COLLISION && which < WORLD_WIRE_COLLISION + COLLISION_LEVELS )
+        return (uint8_t*)world->collision_maps[which - WORLD_WIRE_COLLISION]->flags;
+    if( which == WORLD_WIRE_FLAGS )
+        return world->tile_flags;
+    if( which == WORLD_WIRE_RAISE )
+        return (uint8_t*)world->obj_raise;
+    assert(which == WORLD_WIRE_MINIMAP);
+    return (uint8_t*)world->minimap->cells;
+}
+
+static void
+read_mapscenes(
+    struct World* world,
+    uint8_t const* at,
+    uint32_t from,
+    uint32_t to)
+{
+    for( uint32_t i = from; i < to; i++ )
+    {
+        struct World_MapSceneIcon icon;
+
+        memcpy(&icon, at + i * sizeof(icon), sizeof(icon));
+        World_AddMapSceneIcon(
+            world, icon.x, icon.z, icon.level, icon.mapscene, icon.width, icon.length);
+    }
+}
+
+static void
+read_sounds(
+    struct World* world,
+    uint8_t const* at,
+    uint32_t from,
+    uint32_t to)
+{
+    for( uint32_t i = from; i < to; i++ )
+    {
+        struct World_AreaSound sound;
+
+        memcpy(&sound, at + i * sizeof(sound), sizeof(sound));
+        /* The writer's pointer means nothing here: whoever reads attaches its own
+         * config's ids. */
+        sound.sound_ids = NULL;
+        World_AddAreaSound(world, &sound);
+    }
+}
+
+static void
+read_section(
+    struct World_WireReader* self,
+    struct World* world,
+    struct ToriDraw_WireMap const* map,
+    int which,
+    uint32_t from,
+    uint32_t to)
+{
+    uint8_t const* const at = self->sections[which].at;
+
+    switch( which )
+    {
+    case WORLD_WIRE_HEAD:
+        read_head(self, world);
+        return;
+    case WORLD_WIRE_MAPSCENES:
+        read_mapscenes(world, at, from, to);
+        return;
+    case WORLD_WIRE_SOUNDS:
+        read_sounds(world, at, from, to);
+        return;
+    case WORLD_WIRE_INFOS:
+        read_infos(world, at, from, to);
+        return;
+    case WORLD_WIRE_SLOTS:
+        World_EntityPoolGrowTo(
+            &world->entities.scenery,
+            map ? map->slots : self->record_slots,
+            (int)to,
+            WIRE_ROOM_UNITS);
+        return;
+    case WORLD_WIRE_RECORDS:
+        read_records(self, world, map, to - from);
+        return;
+    case WORLD_WIRE_TERRAIN:
+        read_terrain(world, at, map, from, to);
+        return;
+    default:
+        memcpy(read_bytes_to(world, which) + from, at + from, to - from);
+    }
+}
+
+void
+World_WireReader_Read(
+    struct World_WireReader* self,
+    struct World* world,
+    struct ToriDraw_WireMap const* map,
+    uint32_t units)
+{
+    int which;
+    uint32_t from;
+    uint32_t to;
+
+    assert(self);
+    assert(world);
+    while( ToriDraw_WireSectionsNext(
+        self->sections, WORLD_WIRE_SECTIONS, &self->cursor, &units, &which, &from, &to) )
+        read_section(self, world, map, which, from, to);
+}
+
+void
+World_WireReader_End(
+    struct World_WireReader const* self,
+    struct World* world)
+{
+    struct ToriDraw_WireCursor const* const cursor = &self->cursor;
+
+    assert(self);
+    assert(world);
+    assert(cursor->section >= WORLD_WIRE_SECTIONS - 1);
+    assert(self->record_next == WORLD_ENTITY_NIL);
+    (void)cursor;
     world->scenery_changed_count = 0;
     world->scenery_changed_overflow = true;
     world->geometry_serial++;

@@ -2,9 +2,9 @@
 #define TRSPK_HOST_H
 
 /*
- * WHAT THE GAME ASKS OF THE RENDERER'S ZONES, when it decides itself what goes
- * to the GPU next (src/worldstream): no lane and no graphics API is seen here,
- * and nothing is asked of a ledger. The renderer meant is the one that drew
+ * WHAT THE GAME ASKS OF THE RENDERER'S ZONES. It decides what goes to the GPU
+ * next (src/worldstream), and nothing of a zone is baked or sent unasked: no lane
+ * and no graphics API is seen here, and nothing is asked of a ledger. The renderer meant is the one that drew
  * last. Between pictures, on the thread that draws.
  *
  * A ZONE is named as the scene's events name it (render/torirs_render.h): its
@@ -50,9 +50,7 @@ trspk_host_player(
     int zone_z);
 
 /* What the zone was cut into, *out_parts of so many; -1: no picture has taken
- * it yet. They stay where they are until it goes, or everything is lost. Asked
- * once, the zone is the game's to bake and send: the renderer's own step
- * (trspk_bake_host_step) leaves it alone. */
+ * it yet. They stay where they are until it goes, or everything is lost. */
 int
 trspk_host_zone_parts(
     int zone_x,
@@ -60,7 +58,7 @@ trspk_host_zone_parts(
     uint32_t tag,
     struct TRSPK_ZonePart const** out_parts);
 
-/* The renderer has it and every part of it is up. */
+/* The renderer has it, bound, and every part of it is up. */
 bool
 trspk_host_zone_held(
     int zone_x,
@@ -68,7 +66,10 @@ trspk_host_zone_held(
     uint32_t tag);
 
 /* An unbound zone is wanted again. True: it is here, whole, and stays until its
- * ZONE_KEEP or ZONE_UNBIND. False: it was evicted, or dropped. */
+ * ZONE_KEEP or ZONE_UNBIND; no part of it is to be sent, though
+ * trspk_host_zone_held is false until a picture has taken the ZONE_KEEP. False:
+ * it was evicted, dropped, or lost with the GPU, or no picture has taken its
+ * ZONE_UNBIND yet. */
 bool
 trspk_host_zone_claim(
     int zone_x,

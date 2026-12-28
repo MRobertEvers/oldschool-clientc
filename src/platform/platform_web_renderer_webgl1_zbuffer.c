@@ -1997,7 +1997,7 @@ void
 es2z_render_frame_prefill(struct TRSPK_Renderer_ES2* renderer, uint64_t render_start_us)
 {
     assert(renderer);
-    /* The frame is drawn: the zones' bake is the host's next step
+    /* The frame is drawn: the host's next step is this renderer's
      * (trspk_bake_host_step). */
     trspk_bake_drawn(&renderer->bake, render_start_us);
 }

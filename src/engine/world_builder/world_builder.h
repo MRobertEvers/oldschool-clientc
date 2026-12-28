@@ -2,7 +2,6 @@
 #define WORLD_BUILDER_H
 
 #include "engine/world_builder/world_paint.h"
-#include "engine/world_builder/world_wire_parts.h"
 #include "world/world.h"
 #include "engine/world_builder/world_asset_source.h"
 #include "engine/torirs_lowmem.h"
@@ -150,11 +149,8 @@ extern const struct WorldBuilderOps g_world_builder_ops_edit;
  * re-placement hands it back to the loc-change path.
  */
 /*
- * A build's ZONE FACTS (world_zone_facts.u.c): what the zone reuse rules read
- * of it -- its window, kind and options, which of its 13 x 13 zones are safe
- * to keep (off the edge ring, reached by no large or edge-bound loc, nothing
- * missing about them), and an instance's templates. Plain data, no address:
- * it crosses the world rebuild's wire as bytes, and the scene keeps a copy.
+ * A build's ZONE FACTS (world_zone_facts.u.c): what it read of each zone of its
+ * window. Plain data, no address: it crosses the world rebuild's wire as bytes.
  */
 struct WorldZoneFacts
 {
@@ -179,24 +175,30 @@ struct WorldZoneFacts
         int32_t missing_seq;
         int32_t missing_texture;
     } marks;
-    /* By zone, zx + zz * size: safe to keep, from or into this window; and
-     * not to be kept INTO this window (a loc drawn in its rest pose because
-     * its sequence was not resident: a window that had the sequence sent
-     * the model posed by it). */
+    /* By zone, zx + zz * size. Safe: no large loc reaches it and nothing is
+     * missing about it. Edge-bound: a loc reaches it that reads the heights at
+     * the window's end. */
     uint8_t safe[13 * 13];
-    uint8_t not_into[13 * 13];
+    uint8_t edge_bound[13 * 13];
     int32_t templates[4][13 * 13];
 };
 
-/** The zone reuse rule (ToriDraw_ZoneReuseRule) on two builds' facts: may the
- *  zone at world zone (zone_x, zone_z), drawn as `drawn_facts` built it, be
- *  kept by the window `next_facts` built? */
+/** World zone (zone_x, zone_z) is of the same map, with the same settings, in
+ *  both windows, but for what stands at an edge of one; and as it was built for
+ *  `old` it is good for `now`. */
 bool
-WorldZoneFacts_Reusable(
-    const void* drawn_facts,
-    const void* next_facts,
+WorldZoneFacts_Same(
+    struct WorldZoneFacts const* old,
+    struct WorldZoneFacts const* now,
     int zone_x,
     int zone_z);
+
+/** Its zone `zone` (zx + zz * size), made, lacks something a later build of it
+ *  may have. */
+bool
+WorldZoneFacts_Lacks(
+    struct WorldZoneFacts const* facts,
+    int zone);
 
 struct WorldBuilderHiddenLoc
 {
@@ -618,6 +620,16 @@ struct WorldBuilder
     /** Raised by an asset lookup under a placement that found nothing
      *  resident; the placement loop takes it (world_zone_facts_take_missing). */
     int zone_facts_missing_hit;
+    /** The locs that stand still because their sequence has not come, in this
+     *  builder's scene whatever window it is (WorldBuilder_BindLocSequence). */
+    struct WorldLateSequence
+    {
+        int element_id;
+        uint32_t serial;
+        int seq_id;
+    }* late;
+    int late_count;
+    int late_capacity;
 
     /** The layout's table (WorldBuilder_SetLayout); never NULL. */
     const struct WorldBuilderOps* ops;
@@ -1138,44 +1150,34 @@ WorldBuilder_BuildActive(const struct WorldBuilder* builder);
 void
 WorldBuilder_BuildAbort(struct WorldBuilder* builder);
 
-/** What `live` drew goes, for its room, before the next region is read: nothing
- *  of it stands in for that one. */
-void
-WorldBuilder_PictureDrop(struct WorldBuilder* live);
-
 /**
  * The region `staged` was read (world_wire_parts.h, WorldRegionReader) goes into
- * `live`'s world, before any of its zones is there: from here the game walks,
- * collides and picks in the new window, and the zones land one at a time
- * (WorldBuilder_ZoneGet).
- *
- *   - `live`'s world has the new scene half (World_SwapScene); every player,
- *     npc, stack, projectile and spotanim and its element is where it was;
- *   - the old window's elements stand in for the new ones where the two windows
- *     show the same map, and the rest of them go over the next frames; with
- *     nothing in common all go;
- *   - the scene streams (toridraw_scene.h, THE STREAM), and `queue` is what has
- *     to be made for it: what did not change is taken over as it is;
- *   - `staged` and its World, which holds the old scene half, are the caller's
- *     to free, at once.
+ * `live`'s world: from here the game walks, collides and picks in the new window.
+ * `live`'s world has the new scene half (World_SwapScene), and every player, npc,
+ * stack, projectile and spotanim and its element is where it was; `staged` and its
+ * World have the old one, for the caller to free. What is drawn is told apart
+ * (toridraw_scene_zones.h). A constant amount of work.
  *
  * The caller drains `live`'s EntityRemoved first, as before a build in place.
  */
 void
 WorldBuilder_RegionSwap(
     struct WorldBuilder* live,
-    struct WorldBuilder* staged,
-    struct WorldZoneQueue* queue);
+    struct WorldBuilder* staged);
+
+/** The elements of `builder`'s dynamic pool that none of its world's movers, stacks
+ *  or effects has are freed, and an entity that names a dead or another's element
+ *  names none. A build in place does it at its reset; once a rebuild, then. */
+void
+WorldBuilder_ReconcileElements(struct WorldBuilder* builder);
 
 /** A loc or model config changed: no build after this one shares a model with
  *  those before it. */
 void
 WorldBuilder_SharedModelsForget(void);
 
-/* The placements a finished build found hidden, and its zone facts, as bytes
- * (the world rebuild's scene part), and back into a builder that has not
- * built -- whose scene is then given the facts for its static pool
- * (ToriDraw_SceneSetZoneFacts), as a build of its own publishes them. */
+/* The placements a finished build found hidden as bytes, and back into a builder
+ * that has not built. */
 struct ToriDraw_WireOut;
 struct ToriDraw_WireIn;
 

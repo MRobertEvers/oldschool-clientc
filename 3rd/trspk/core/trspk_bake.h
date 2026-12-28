@@ -2,21 +2,21 @@
 #define TRSPK_BAKE_H
 
 /*
- * THE BAKE SCHEDULER: when the static world's zones are baked and uploaded,
- * when a draw of one of their records may be drawn, and the GPU buffers the
- * retained renderers keep -- the POLICY every retained renderer (WebGL2,
- * GLES3, WebGL1, GLES2, GL3, D3D9) shares. No GL, GLES, WebGL or D3D call is
- * made here; a renderer supplies the mechanism through TRSPK_BakeBackend.
+ * THE BAKE: the GPU buffers the retained renderers keep, what goes into them, and
+ * when a draw may read it -- what every retained renderer (WebGL2, GLES3,
+ * WebGL1, GLES2, GL3, D3D9) shares. No GL, GLES, WebGL or D3D call is made here;
+ * a renderer supplies the mechanism through TRSPK_BakeBackend. WHICH zone goes to
+ * the GPU next is not decided here: the game says so (core/trspk_host.h).
  *
  * WHAT THERE IS
  *
  *   THE ZONES (trspk_zone.h): view 0's static world, a set of immutable
  *   8 x 8-tile zones, each baked once into buffers of its own, drawn when
  *   it is in the presented window. The scene sends them (ZONE_BEGIN .. adds
- *   .. ZONE_END, ZONE_DROP, WORLD_PRESENT: render/torirs_render.h); this
- *   module bakes and uploads them after the frame, holds a draw of one not up
- *   yet, tells the scene which are up, and draws no world while a window built
- *   in place is not whole (the replace path).
+ *   .. ZONE_END, ZONE_UNBIND, ZONE_DROP, WORLD_PRESENT:
+ *   render/torirs_render.h); this module cuts them, bakes and sends a part when
+ *   it is asked to, holds a draw of one not up yet, and keeps what they take on
+ *   the GPU within its budget.
  *
  *   THE RETAINED GROUP's page buffers (the pool, below): animated-loc poses
  *   and changed locs, drawn per element, in TRSPK_PAGE_VERTICES buffers a
@@ -27,23 +27,13 @@
  *
  * THE RULES
  *
- *   Nothing is baked inside a draw. A draw of a record whose zone is not
- *   uploaded draws nothing (trspk_bake_hold says so), and the zone is asked
- *   of the after-frame bake first.
+ *   No zone is baked inside a draw. A draw of a record whose zone is not up
+ *   draws nothing (trspk_bake_hold says so).
  *
  *   A held record is still PICKED. Every lane runs the pick test on the CPU
  *   model (cull, project, hit test) before it places the model, and the hold
  *   is in the placement: a held model is under the cursor and in the menu, it
- *   is only missing from the picture for those frames. Frame locked, which
- *   frames those are is a count of vertices, not the machine's speed, so the
- *   picture is the same every run too.
- *
- *   The bake runs in the host's frame, once the picture is out, and every
- *   part of it is asked of the frame's ledger first (src/ledger/ledger.h): a
- *   record baked (LEDGER_BAKE, its vertices), a buffer made (LEDGER_BUFFER)
- *   and a part of a zone sent (LEDGER_UPLOAD, its KB and its GPU bytes). It is
- *   not this module's to know how long a frame is: a slow device takes more
- *   frames, not longer ones.
+ *   is only missing from the picture for those frames.
  *
  *   NO WRITE INTO A BUFFER A FRAME MAY BE DRAWING FROM. A zone's buffer is
  *   written once, before it is first drawn, and never again; a dropped
@@ -52,14 +42,6 @@
  *   retained-group page a frame in flight may read is never written: its
  *   write goes to a spare page buffer instead (trspk_bake_page_write). What
  *   still writes a drawn buffer is counted (trspk_bake_note_pose_write).
- *
- *   THE REPLACE PATH. A window presented before every zone of it is up (a
- *   build in place: the first build, a blocking rebuild, a renderer switch,
- *   an editor load; a GPU loss) draws no world
- *   at all until it is whole -- the scene says so (ToriDraw_SceneWorldPending)
- *   and the app shows "Loading - please wait." -- and is drawn whole on the
- *   frame after. A stream's zones join the window it presented, and are no
- *   holes in it.
  *
  * HOW A RENDERER USES IT
  *
@@ -70,8 +52,9 @@
  *   frame end   trspk_bake_drawn(&bake, render_start_us) when the frame is
  *               drawn: this is the renderer the host's step is for
  *   host        trspk_bake_host_step(ledger, can_upload) once a frame, after
- *               the draw, drawn or not: bake, upload, the replace path's
- *               end, the pool's step
+ *               the draw, drawn or not: a frame more behind what the GPU
+ *               reads; dropped zones go; what is over the budget, as the ledger
+ *               has room; the pool's step
  */
 
 #include "trspk_anim_track.h"
@@ -82,8 +65,6 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-
-struct ToriDraw_Scene;
 
 /* What changes the plan; the renderer's to say, at init. */
 struct TRSPK_BakeCaps
@@ -180,9 +161,6 @@ struct TRSPK_BakeBackend
     void* ctx;
     /* Its clock, microseconds. */
     uint64_t (*now_us)(void* ctx);
-    /* The renderer's scene: the module tells it which zones are up, and that
-     * the world is pending. */
-    struct ToriDraw_Scene* const* scene;
     /* Optional, profiling only: fences the GPU has not passed (NULL: 0). */
     uint32_t (*gpu_lag)(void* ctx);
     /* Optional, profiling only: the GPU and driver as the platform names it
@@ -232,23 +210,10 @@ struct TRSPK_BakeBackend
  * last draw (the per-frame stream sets keep as many). */
 #define TRSPK_BAKE_FRAMES_IN_FLIGHT 3u
 
-/* Frame locked: vertices baked a frame, and while the presented window has
- * holes a page more. Three 65,536-vertex pages are ~5 ms of bake on a
- * desktop; 25,000 records (~2.5M vertices) are then up in ~13 frames. */
-#define TRSPK_BAKE_LOCKED_VERTICES (3u * 65536u)
-#define TRSPK_BAKE_LOCKED_INPLACE_VERTICES (4u * 65536u)
-/* Frame locked, the most a frame's last zone may run over the count before
- * the rest of it waits for the next frame (THE CHUNKED BAKE, trspk_zone.h): a
- * page of vertices. A zone that ends within it is baked as it was when a zone
- * was never split. */
-#define TRSPK_BAKE_LOCKED_OVERRUN_VERTICES 65536u
-
 struct TRSPK_Bake
 {
     struct TRSPK_BakeBackend backend;
     struct TRSPK_BakeCaps caps;
-    /* The replace path: the presented window is not drawn until it is whole. */
-    bool replacing;
     /* Frame steps so far. */
     uint32_t frame_serial;
     /* Writes into a retained-group page the GPU may be drawing from. */
@@ -273,10 +238,10 @@ trspk_bake_free(struct TRSPK_Bake* bake);
 /*
  * The GPU no longer holds what was uploaded: a context that came back
  * (WebGL, EGL), a D3D9 device Reset. The pool's and the zones' buffers are
- * forgotten (not deleted: they went with the context), every zone is queued
- * to be baked again from its records (a zone keeps no CPU copy), and a presented
- * window that is not whole now takes the replace path. The back end
- * marks its own copies (the retained group's) dirty.
+ * forgotten (not deleted: they went with the context), and every bound zone's
+ * parts are to be made from its records again (a zone keeps no CPU copy), when
+ * the game asks: it hears of the loss by trspk_host_losses. The back end marks
+ * its own copies (the retained group's) dirty.
  */
 void
 trspk_bake_gpu_reset(struct TRSPK_Bake* bake);
@@ -287,17 +252,6 @@ void
 trspk_bake_note_pose_write(
     struct TRSPK_Bake* bake,
     uint64_t bytes);
-
-/* The presented window is on the replace path: draw no world. */
-bool
-trspk_bake_world_pending(struct TRSPK_Bake const* bake);
-
-/* The replace path's switch (trspk_zone.c): `pending` true draws no world
- * and tells the scene so (ToriDraw_SceneSetWorldPending). */
-void
-trspk_bake_set_world_pending(
-    struct TRSPK_Bake* bake,
-    bool pending);
 
 /*
  * THE POOL, for the back end's upload and draw.
@@ -359,9 +313,8 @@ uint64_t
 trspk_bake_pool_bytes(struct TRSPK_Bake const* bake);
 
 /* A draw of (element, track, pose): true when it resolves to a record of a
- * presented zone that is not uploaded yet, or the window is on the replace
- * path -- draw nothing (and NOT the model into another buffer in its
- * place); the zone is asked of the after-frame bake first. */
+ * presented zone that is not up yet -- draw nothing (and NOT the model into
+ * another buffer in its place). */
 bool
 trspk_bake_hold(
     struct TRSPK_Bake* bake,
@@ -369,7 +322,7 @@ trspk_bake_hold(
     int anim_index,
     int pose_id);
 
-/* The frame is drawn: `bake` is the scheduler the host's step is for.
+/* The frame is drawn: `bake` is the one the host's step is for.
  * `render_start_us`: the backend clock at the render's start, for the
  * profile. */
 void
@@ -387,21 +340,13 @@ trspk_bake_step(
  * The host's step, once a frame after the draw, drawn or not (render skipped,
  * held, hidden): trspk_bake_step for the renderer that drew last.
  * `can_upload`: there is a surface.
- *
- * A counted ledger (a frame-locked run: the frames are not the wall clock's)
- * reads no clock: the bake takes TRSPK_BAKE_LOCKED_VERTICES a frame
- * (TRSPK_BAKE_LOCKED_INPLACE_VERTICES while the presented window has holes), a
- * record at a time, the last zone running over by at most
- * TRSPK_BAKE_LOCKED_OVERRUN_VERTICES; a zone whose last record is baked is
- * sent whole that frame; and two runs hold back, draw and pick the same
- * records on the same frames.
  */
 void
 trspk_bake_host_step(
     struct Ledger* ledger,
     bool can_upload);
 
-/* The scheduler of the renderer that drew last, NULL before one did, and how
+/* The bake of the renderer that drew last, NULL before one did, and how
  * often that became another or lost everything on the GPU (core/trspk_host.c). */
 struct TRSPK_Bake*
 trspk_bake_host_active(void);
@@ -410,8 +355,7 @@ uint32_t
 trspk_bake_host_losses(void);
 
 /*
- * A PART OF A ZONE TO THE GPU, a step at a time, nothing asked: for the bake's
- * own step and for core/trspk_host.c.
+ * A PART OF A ZONE TO THE GPU, a step at a time: for core/trspk_host.c.
  *
  *   part_start    part `part` of zone `zone`, the next to come up: the scratch
  *                 is its (another's bake under way is given up).
@@ -442,9 +386,5 @@ trspk_bake_part_send(struct TRSPK_Bake* bake);
  * before one did. */
 uint64_t
 trspk_bake_host_world_bytes(void);
-
-/* Has it a zone to bake or send? */
-bool
-trspk_bake_host_waits(void);
 
 #endif

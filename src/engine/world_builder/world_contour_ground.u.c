@@ -61,8 +61,8 @@ world_contour_ground_element(
     if( vc <= 0 || !vxs || !vys || !vzs )
         return;
 
-    /* The heights it reads: its model's box about it, for the zone
-     * reuse rules (world_zone_facts.u.c), contoured below or not. */
+    /* The heights it reads: its model's box about it, for the zone's
+     * facts (world_zone_facts.u.c), contoured below or not. */
     {
         int min_x = vxs[0];
         int max_x = vxs[0];

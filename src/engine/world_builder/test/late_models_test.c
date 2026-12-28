@@ -425,7 +425,7 @@ build(
     builder = WorldBuilder_NewWithSource(world, &source, scene, &varp);
     WorldBuilder_SetSceneView(builder, BUILD_VIEW);
     builder->note_texture_wants = 0;
-    ToriDraw_SceneSetDeferredPool(scene, builder->static_pool);
+    ToriDraw_SceneSetRendererResources(scene, false);
     g_gate.open = mode == MODE_ALL;
     memset(g_gate.here, 0, sizeof(g_gate.here));
     memset(g_gate.never, 0, sizeof(g_gate.never));
@@ -453,7 +453,6 @@ build(
     *ms = now_ms() - t;
     *scenery = world->entities.scenery.active_count;
     bytes = scene_bytes(builder);
-    ToriDraw_SceneSetDeferredPool(scene, -1);
     ToriDraw_SceneClearPool(scene, builder->static_pool);
     WorldBuilder_Free(builder);
     World_Free(world);
@@ -610,7 +609,7 @@ memory_run(
     VarPManager_Init(&varp);
     builder = WorldBuilder_NewWithSource(world, &source, scene, &varp);
     WorldBuilder_SetSceneView(builder, BUILD_VIEW);
-    ToriDraw_SceneSetDeferredPool(scene, builder->static_pool);
+    ToriDraw_SceneSetRendererResources(scene, false);
     g_gate.open = 1;
     WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
     if( !all )

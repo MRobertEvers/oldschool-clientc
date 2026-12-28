@@ -232,23 +232,23 @@ app_world_map_bake(
 }
 
 /*
- * THE PREBAKE. A background rebuild's commit baked the whole minimap of the
- * scene it swapped in, in the commit frame (0.4-1.1 ms unthrottled, 4-9 ms at
- * 6x CPU throttle). The staged World is whole once the job's tasks have
- * ended, and nothing writes it before the swap (the window's packets go to
- * the old scene), so the job bakes it while it waits for the renderer
- * (App_WorldMapPrebake) and the commit publishes that image if it is for the
- * World swapped in and the level the player is on. What the commit's finish
- * changes on the map afterwards (a carried-over loc change's wall) marks the
- * map dirty and is redrawn tile by tile (app_world_map_poll), as any loc
+ * THE PREBAKE. A commit that baked the whole minimap of the scene it swapped in took
+ * 0.4-1.1 ms of its frame for it, 4-9 ms at 6x CPU throttle. The World is whole and
+ * written by nothing between its reading and its commit, so the image is made with
+ * the reading (app_world_region.c), some columns at a time, and the commit publishes
+ * it if it is for the World swapped in and the level the player is on. What the
+ * commit's finish changes on the map afterwards (a carried-over loc change's wall)
+ * marks the map dirty and is redrawn tile by tile (app_world_map_poll), as any loc
  * change is.
  */
 static struct
 {
-    struct World const* world;
+    /* The scenery it was baked from, which the swap moves whole. */
+    struct Minimap const* minimap;
     int level;
     int w;
     int h;
+    bool whole;
     uint32_t* argb;
 } s_premap;
 
@@ -261,22 +261,56 @@ App_WorldMapPrebakeDrop(void)
 }
 
 void
-App_WorldMapPrebake(
+App_WorldMapPrebakeColumns(
     struct App* app,
-    struct World* world)
+    struct World* world,
+    int from,
+    int to)
 {
-    struct WorldEntity_Player* local;
+    struct Minimap* mm;
 
     assert(app);
     assert(world);
-    if( !world->minimap || (s_premap.argb && s_premap.world == world) )
+    mm = world->minimap;
+    if( from == 0 && to > 0 )
+    {
+        App_WorldMapPrebakeDrop();
+        s_premap.minimap = mm;
+        s_premap.level = app_minimap_level(app, app_local_player(app));
+        s_premap.w = mm->width * 4;
+        s_premap.h = mm->height * 4;
+        s_premap.argb = minimap_bake_blank(mm);
+    }
+    if( from == to )
         return;
-    App_WorldMapPrebakeDrop();
-    local = app_local_player(app);
-    s_premap.level = app_minimap_level(app, local);
-    s_premap.argb = app_world_map_bake(app, world, s_premap.level, &s_premap.w, &s_premap.h);
+    assert(s_premap.minimap == mm);
+    for( int x = from; x < to && x < mm->width; x++ )
+        for( int z = 0; z < mm->height; z++ )
+            minimap_bake_redraw_tile(
+                mm, s_premap.argb, s_premap.w, s_premap.h, s_premap.level, world->tile_flags, x, z);
+}
+
+void
+App_WorldMapPrebakeIcons(
+    struct App* app,
+    struct World* world)
+{
+    assert(app);
+    assert(world);
+    assert(s_premap.minimap == world->minimap);
+    app_bake_mapscenes(
+        app,
+        world,
+        s_premap.argb,
+        s_premap.w,
+        s_premap.h,
+        s_premap.level,
+        0,
+        0,
+        s_premap.w,
+        s_premap.h);
     minimap_dirty_clear(world->minimap);
-    s_premap.world = world;
+    s_premap.whole = true;
 }
 
 static void
@@ -296,7 +330,7 @@ app_rebuild_world_map(
         App_WorldMapPrebakeDrop();
         return;
     }
-    if( s_premap.argb && s_premap.world == app->world && s_premap.level == level )
+    if( s_premap.whole && s_premap.minimap == app->world->minimap && s_premap.level == level )
     {
         /* Baked ahead of the commit: the sprite takes it. */
         argb = s_premap.argb;
@@ -601,7 +635,9 @@ app_world_local_load_poll(struct App* app)
     ll->pending = 0;
     /* The build and the finish, in the order Task_WorldLoad ran them. */
     App_WorldBuildPrepare(app, app->world_builder);
+    App_WorldStreamLeave(app);
     WorldLoad_Build(app->world_builder, ll->chunks, ll->chunk_count, -1, -1, 104, NULL);
+    App_WorldStreamBuilt(app);
     App_WorldBuildCachesCleanup(app);
     App_WorldLoadFinish(app);
     if( WorldBuilder_TimingOn() )

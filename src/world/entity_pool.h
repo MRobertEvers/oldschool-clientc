@@ -33,6 +33,7 @@ struct World_EntityPool
     struct World_EntityPoolNode* nodes;
     int element_size;
     int capacity;
+    int node_capacity;
     int count;
     int active_count;
     int head;
@@ -83,6 +84,15 @@ bool
 World_EntityPoolEnsureSlot(
     struct World_EntityPool* pool,
     int index);
+
+/** Room for `slots`, step `step` (1 ..) of `steps` of it: what is filled a slot
+ *  at a time (World_EntityPoolEnsureSlot) then makes no page of its own. */
+void
+World_EntityPoolGrowTo(
+    struct World_EntityPool* pool,
+    int slots,
+    int step,
+    int steps);
 
 bool
 World_EntityPoolReserve(
