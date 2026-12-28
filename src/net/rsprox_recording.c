@@ -284,6 +284,65 @@ RsproxRecording_OpenFile(
 
 /* --- index --------------------------------------------------------------- */
 
+/* One packet of the stream, as the log frames it. */
+struct RecPacket
+{
+    uint32_t delta_ms;
+    int from_server;
+    int opcode;
+    uint32_t offset;
+    uint32_t length;
+};
+
+/* Reads the packet at `r` and steps over its payload. 0, or -1 with the reason
+ * in `err` when the revision's prot table does not frame it. */
+static int
+next_packet(
+    struct RsproxRecording const* rec,
+    struct GameProtoRevTable const* rev,
+    struct RecReader* r,
+    struct RecPacket* out,
+    char* err,
+    int err_cap)
+{
+    size_t const at = r->pos;
+    uint32_t const packed = rd_varlen(r);
+    int const from_server = (int)(packed & 1u);
+    int opcode = (int)rd_g1(r);
+    int size;
+
+    if( from_server && opcode >= 0x80 )
+        opcode = ((opcode - 0x80) << 8) | (int)rd_g1(r);
+    /* An opcode neither table knows reads as 0 bytes (the live framer's
+     * resynchronising guess). Here that shifts the rest of the log, and
+     * the walk then fails to land on the end of the file: refused below. */
+    if( from_server && opcode == RSPROX_RECORDING_RECONNECT )
+        size = PKTIN_LENGTH_VARU16;
+    else if( from_server && opcode == RSPROX_RECORDING_PACKET_GROUP_END )
+        size = 0;
+    else
+        size = from_server ? rev->packetin_size(opcode) : rev->packetout_size(opcode);
+    if( size == PKTIN_LENGTH_VARU8 )
+        size = (int)rd_g1(r);
+    else if( size == PKTIN_LENGTH_VARU16 )
+        size = (int)rd_g2(r);
+    if( r->overrun || size < 0 || !rd_has(r, (size_t)size) )
+    {
+        fail(err, err_cap,
+             "%s opcode %d at byte %zu: its payload runs past the end of the file "
+             "(revision %d's prot table does not frame this recording)",
+             from_server ? "server" : "client", opcode, at, rec->revision);
+        return -1;
+    }
+    out->delta_ms = packed >> 1;
+    out->from_server = from_server;
+    out->opcode = opcode;
+    out->offset = (uint32_t)r->pos;
+    out->length = (uint32_t)size;
+    r->pos += (size_t)size;
+    return 0;
+}
+
 int
 RsproxRecording_Index(
     struct RsproxRecording* rec,
@@ -292,97 +351,82 @@ RsproxRecording_Index(
     int err_cap)
 {
     struct RecReader r;
+    struct RecPacket packet;
     uint64_t t_ms = 0;
-    int cap = 0;
-    int input_cap = 0;
+    int server_packets = 0;
+    int client_packets = 0;
     int tick = 0;
 
     assert(rec);
     assert(rec->data);
+    assert(rec->frames == NULL);
+    assert(rec->inputs == NULL);
     assert(rev);
     assert(rev->packetin_size);
     assert(rev->packetout_size);
     assert(err);
 
+    rec->frame_count = 0;
+    rec->client_packet_count = 0;
+
+    /* The log does not say how many packets it holds, and an hour of play is
+     * megabytes of rows: count them first, so each array is made once at its
+     * size instead of growing through every size below it. */
     memset(&r, 0, sizeof(r));
     r.data = rec->data;
     r.len = rec->data_len;
     r.pos = rec->stream_offset;
-    rec->frame_count = 0;
-    rec->client_packet_count = 0;
-
     while( r.pos < r.len )
     {
-        size_t const at = r.pos;
-        uint32_t const packed = rd_varlen(&r);
-        int const from_server = (int)(packed & 1u);
-        int opcode;
-        int size;
-
-        t_ms += packed >> 1;
-        opcode = (int)rd_g1(&r);
-        if( from_server && opcode >= 0x80 )
-            opcode = ((opcode - 0x80) << 8) | (int)rd_g1(&r);
-        /* An opcode neither table knows reads as 0 bytes (the live framer's
-         * resynchronising guess). Here that shifts the rest of the log, and
-         * the walk then fails to land on the end of the file: refused below. */
-        if( from_server && opcode == RSPROX_RECORDING_RECONNECT )
-            size = PKTIN_LENGTH_VARU16;
-        else if( from_server && opcode == RSPROX_RECORDING_PACKET_GROUP_END )
-            size = 0;
-        else
-            size = from_server ? rev->packetin_size(opcode) : rev->packetout_size(opcode);
-        if( size == PKTIN_LENGTH_VARU8 )
-            size = (int)rd_g1(&r);
-        else if( size == PKTIN_LENGTH_VARU16 )
-            size = (int)rd_g2(&r);
-        if( r.overrun || size < 0 || !rd_has(&r, (size_t)size) )
-        {
-            fail(err, err_cap,
-                 "%s opcode %d at byte %zu: its payload runs past the end of the file "
-                 "(revision %d's prot table does not frame this recording)",
-                 from_server ? "server" : "client", opcode, at, rec->revision);
+        if( next_packet(rec, rev, &r, &packet, err, err_cap) != 0 )
             return -1;
-        }
-        if( from_server )
-        {
-            struct RsproxRecordingFrame* f;
+        if( packet.from_server )
+            server_packets++;
+        else
+            client_packets++;
+    }
+    if( server_packets > 0 )
+    {
+        rec->frames = ToriMem_Alloc(ToriMem_Net(), (size_t)server_packets * sizeof(*rec->frames));
+        assert(rec->frames);
+    }
+    if( client_packets > 0 )
+    {
+        rec->inputs = ToriMem_Alloc(ToriMem_Net(), (size_t)client_packets * sizeof(*rec->inputs));
+        assert(rec->inputs);
+    }
 
-            if( rec->frame_count == cap )
-            {
-                cap = cap ? cap * 2 : 4096;
-                rec->frames = ToriMem_Realloc(ToriMem_Net(), rec->frames,
-                                              (size_t)cap * sizeof(*rec->frames));
-                assert(rec->frames);
-            }
-            f = &rec->frames[rec->frame_count++];
+    r.pos = rec->stream_offset;
+    while( r.pos < r.len )
+    {
+        int const framed = next_packet(rec, rev, &r, &packet, err, err_cap);
+
+        assert(framed == 0);
+        (void)framed;
+        t_ms += packet.delta_ms;
+        if( packet.from_server )
+        {
+            struct RsproxRecordingFrame* f = &rec->frames[rec->frame_count++];
+
             f->t_ms = t_ms;
             f->tick = tick;
-            f->opcode = opcode;
-            f->offset = (uint32_t)r.pos;
-            f->length = (uint32_t)size;
-            f->reconnect_index = opcode == RSPROX_RECORDING_RECONNECT ? rec->local_player_index : -1;
-            if( rev->packetin_code(opcode) == PKT_NAME_SERVER_TICK_END )
+            f->opcode = packet.opcode;
+            f->offset = packet.offset;
+            f->length = packet.length;
+            f->reconnect_index =
+                packet.opcode == RSPROX_RECORDING_RECONNECT ? rec->local_player_index : -1;
+            if( rev->packetin_code(packet.opcode) == PKT_NAME_SERVER_TICK_END )
                 tick++;
         }
         else
         {
-            struct RsproxRecordingInput* in;
+            struct RsproxRecordingInput* in = &rec->inputs[rec->client_packet_count++];
 
-            if( rec->client_packet_count == input_cap )
-            {
-                input_cap = input_cap ? input_cap * 2 : 1024;
-                rec->inputs = ToriMem_Realloc(ToriMem_Net(), rec->inputs,
-                                              (size_t)input_cap * sizeof(*rec->inputs));
-                assert(rec->inputs);
-            }
-            in = &rec->inputs[rec->client_packet_count++];
             in->frame = rec->frame_count;
-            in->opcode = opcode;
-            in->offset = (uint32_t)r.pos;
-            in->length = (uint32_t)size;
+            in->opcode = packet.opcode;
+            in->offset = packet.offset;
+            in->length = packet.length;
         }
-        r.pos += (size_t)size;
     }
     rec->tick_count = tick;
     rec->duration_ms = t_ms;
