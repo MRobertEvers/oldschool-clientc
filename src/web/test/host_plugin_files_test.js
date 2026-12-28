@@ -41,6 +41,8 @@ function declaration(needle) {
 const SOURCE = [
   "let cacheKey = '';",
   'let cacheRevision = 0;',
+  'const BOOT_RETRY_MS = 2000;',
+  'const BOOT_RETRY_MAX_MS = 15000;',
   declaration('function readBootIdentity('),
   declaration('const boot = ')
 ].join('\n');
@@ -75,6 +77,7 @@ function makeServer() {
   const server = {
     files: new Map(),       // URL -> { bytes, etag }
     down: false,            // both routes reject at the network layer
+    away: 0,                // ...or answer 502, as a proxy without its server
     requests: [],           // { url, ifNoneMatch }
     put(url, body, etag) {
       this.files.set(url, { bytes: bytes(body), etag: etag || null });
@@ -84,6 +87,7 @@ function makeServer() {
       const ifNoneMatch = headers && headers['If-None-Match'] || null;
       this.requests.push({ url, ifNoneMatch });
       if (this.down) { throw new Error('network down'); }
+      if (this.away) { return response(502, null, null); }
 
       const hit = this.files.get(url);
       if (!hit) { return response(404, null, null); }
@@ -96,18 +100,22 @@ function makeServer() {
   return server;
 }
 
+/* The module this page runs, and the one it ran before. */
+const BUILD = '"wasm-2"';
+const OLD_BUILD = '"wasm-1"';
+
 function makeIdb() {
   return {
     bootFiles: new Map(),
     async bootGet(file) {
       const row = this.bootFiles.get(file);
-      return row ? { bytes: bytes(row.bytes), etag: row.etag } : null;
+      return row ? { bytes: bytes(row.bytes), etag: row.etag, build: row.build } : null;
     },
-    async bootPut(file, body, etag) {
-      this.bootFiles.set(file, { bytes: bytes(body), etag: etag || null });
+    async bootPut(file, body, etag, build) {
+      this.bootFiles.set(file, { bytes: bytes(body), etag: etag || null, build });
     },
-    put(file, body, etag) {
-      this.bootFiles.set(file, { bytes: bytes(body), etag: etag || null });
+    put(file, body, etag, build = BUILD) {
+      this.bootFiles.set(file, { bytes: bytes(body), etag: etag || null, build });
     },
     get(file) { return this.bootFiles.get(file) || null; }
   };
@@ -130,16 +138,27 @@ function makeModule() {
  * runtime yet, so a fetch only stages its bytes (boot.gather) and load()
  * writes them later. Otherwise the runtime is up and a fetch writes at once,
  * which is what the fetch() cases below examine. */
-function harness(server, idb, args, beforeModule) {
+function harness(server, idb, args, beforeModule, options) {
   const Module = makeModule();
+  const said = [];
+  const waits = [];
+  const { build = BUILD, onWait = () => { throw new Error('the page waits for a server that answers'); } } = options || {};
   const result = new Function(
     'ToriRS_IDB', 'bootUrl', 'fetch', 'Module', 'TextDecoder', 'args',
+    'bootStart', 'clientBuild', 'setStatus', 'log', 'bootPause',
     `${SOURCE}\nreturn { boot, identity: () => ({ cacheKey, cacheRevision }) };`
-  )(idb, '/boot', server.fetch.bind(server), Module, TextDecoder, args || []);
+  )(idb, '/boot', server.fetch.bind(server), Module, TextDecoder, args || [],
+    null, Promise.resolve(build), text => said.push(text), () => {},
+    async ms => { waits.push(ms); onWait(waits.length); });
   result.Module = Module;
+  result.said = said;
+  result.waits = waits;
   if (!beforeModule) { result.boot.flushed = true; }
   return result;
 }
+
+/* A copy is kept behind the read that brought it. */
+const settled = () => new Promise(resolve => setImmediate(resolve));
 
 /* ---- fetch() ------------------------------------------------------------ */
 
@@ -154,6 +173,7 @@ async function firstFetch() {
 
   const { boot, Module } = harness(server, idb);
   assert.strictEqual(text(await boot.fetch(PLUGIN_PATH)), NEW);
+  await settled();
   assert.strictEqual(text(idb.get(PLUGIN_PATH).bytes), NEW);
   assert.strictEqual(idb.get(PLUGIN_PATH).etag, '"v1"');
   assert.strictEqual(text(Module.files.get(`/${PLUGIN_PATH}`)), NEW);
@@ -188,6 +208,7 @@ async function changedUnderneath() {
 
   const { boot } = harness(server, idb);
   assert.strictEqual(text(await boot.fetch(PLUGIN_PATH)), NEW);
+  await settled();
   assert.strictEqual(text(idb.get(PLUGIN_PATH).bytes), NEW);
   assert.strictEqual(idb.get(PLUGIN_PATH).etag, '"v2"');
   assert.deepStrictEqual(boot.loaded, [`${PLUGIN_PATH} (changed)`]);
@@ -225,13 +246,68 @@ async function offlineCached() {
 async function missingEverywhere() {
   const server = makeServer();
   const idb = makeIdb();
-  server.down = true;
 
   const { boot, Module } = harness(server, idb);
   assert.strictEqual(await boot.fetch(PLUGIN_PATH), null);
   assert.strictEqual(Module.files.has(`/${PLUGIN_PATH}`), false);
   assert.deepStrictEqual(boot.loaded, []);
   assert.deepStrictEqual(boot.missing, [PLUGIN_PATH]);
+}
+
+/* A new build meets the copy an older one kept, and nobody answers: it is not
+ * booted from. The page says so and asks until it is answered. */
+async function anotherBuildsCopy(refuse) {
+  const server = makeServer();
+  const idb = makeIdb();
+  idb.put(PLUGIN_PATH, OLD, '"v1"', OLD_BUILD);
+  server.put(`/boot/${PLUGIN_PATH}`, NEW, '"v2"');
+  server[refuse] = true;
+
+  const { boot, Module, said, waits } = harness(server, idb, [], false, {
+    onWait(n) {
+      assert.strictEqual(Module.files.size, 0, 'booted from another build\'s copy');
+      if (n === 5) { server[refuse] = false; }
+    }
+  });
+  assert.strictEqual(text(await boot.fetch(PLUGIN_PATH)), NEW);
+  assert.deepStrictEqual(waits, [2000, 4000, 8000, 15000, 15000]);
+  assert.strictEqual(said[0], 'The server is not answering. Trying again in 2 s\u2026');
+  assert.strictEqual(said[said.length - 1], 'loading\u2026');
+  assert.strictEqual(boot.offline, 0);
+  assert.deepStrictEqual(boot.missing, []);
+  await settled();
+  assert.strictEqual(text(idb.get(PLUGIN_PATH).bytes), NEW);
+  assert.strictEqual(idb.get(PLUGIN_PATH).build, BUILD);
+}
+
+/* What the server says is unchanged is what it has now, whoever kept it; and it is
+ * this build's from then on. */
+async function anotherBuildsCopyConfirmed() {
+  const server = makeServer();
+  const idb = makeIdb();
+  idb.put(PLUGIN_PATH, NEW, '"v1"', OLD_BUILD);
+  server.put(`/boot/${PLUGIN_PATH}`, NEW, '"v1"');
+
+  const { boot } = harness(server, idb);
+  assert.strictEqual(text(await boot.fetch(PLUGIN_PATH)), NEW);
+  assert.strictEqual(boot.revalidated, 1);
+  await settled();
+  assert.strictEqual(idb.get(PLUGIN_PATH).build, BUILD);
+}
+
+/* A page that cannot say which build it runs keeps no copy and trusts none. */
+async function noBuildNoCopy() {
+  const server = makeServer();
+  const idb = makeIdb();
+  idb.put(PLUGIN_PATH, OLD, '"v1"', '');
+  server.put(`/boot/${PLUGIN_PATH}`, NEW, '"v2"');
+  server.down = true;
+
+  const { boot, waits } = harness(server, idb, [], false, { build: '', onWait() { server.down = false; } });
+  assert.strictEqual(text(await boot.fetch(PLUGIN_PATH)), NEW);
+  assert.strictEqual(waits.length, 1);
+  await settled();
+  assert.strictEqual(text(idb.get(PLUGIN_PATH).bytes), OLD, 'kept a copy that no build owns');
 }
 
 async function fallsBackToBarePath() {
@@ -289,6 +365,7 @@ async function loadManifestAndRevconfigs() {
   ];
   const { boot, Module, identity } = harness(server, idb, args);
   await boot.load();
+  await settled();
 
   assert.deepStrictEqual(identity(), { cacheKey: 'osrs239', cacheRevision: 239 });
   for (const [file, body] of wanted) {
@@ -387,6 +464,10 @@ async function main() {
   await cachedWithoutValidator();
   await offlineCached();
   await missingEverywhere();
+  await anotherBuildsCopy('down');
+  await anotherBuildsCopy('away');
+  await anotherBuildsCopyConfirmed();
+  await noBuildNoCopy();
   await fallsBackToBarePath();
   await loadManifestAndRevconfigs();
   await gatherBeforeTheModule();

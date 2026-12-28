@@ -664,14 +664,17 @@
      * copy can never simply be trusted, and a conditional request settles it in
      * a header instead of a body. A copy also has to survive a server that is
      * down, which is why it is stored at all rather than fetched every time.
+     *
+     * `build` is the client build that kept the copy: unconfirmed, it is that
+     * build's alone (torirs_host.js boot.ask). One copy a path, the last kept.
      */
     async bootGet(path) {
       const row = await get('boot', path);
-      return row ? { bytes: asBytes(row.d), etag: row.e || null } : null;
+      return row ? { bytes: asBytes(row.d), etag: row.e || null, build: row.b || '' } : null;
     },
 
-    async bootPut(path, bytes, etag) {
-      await put('boot', { k: path, d: asBuffer(bytes), e: etag || null });
+    async bootPut(path, bytes, etag, build) {
+      await put('boot', { k: path, d: asBuffer(bytes), e: etag || null, b: build || '' });
     },
 
     /** The derived-record database's name (see openDerivedDb). */

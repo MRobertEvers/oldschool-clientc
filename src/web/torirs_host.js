@@ -562,6 +562,23 @@
   // script runs, before torirs.js is loaded; load() -- after the runtime is up
   // -- writes them into MEMFS. A fetch after load() writes at once.
 
+  /*
+   * The client build this page runs, '' when nothing says: the module's ETag,
+   * which index.html has from the download it began; a page that began none asks.
+   */
+  const clientBuild = (async () => {
+    const versionOf = r => (r.ok ? r.headers.get('ETag') || r.headers.get('Last-Modified') || '' : '');
+    const begun = window.torirsWasm && window.torirsWasm.tag ? await window.torirsWasm.tag : '';
+    if (begun) { return begun; }
+    try {
+      const url = window.torirsAsset ? window.torirsAsset('torirs.wasm') : 'torirs.wasm';
+      return versionOf(await fetch(url, { method: 'HEAD', credentials: 'same-origin' }));
+    } catch (err) { return ''; }
+  })();
+  const bootPause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const BOOT_RETRY_MS = 2000;
+  const BOOT_RETRY_MAX_MS = 15000;
+
   const boot = {
     loaded: [],
     missing: [],
@@ -570,6 +587,8 @@
      *  stored copy because nothing answered. */
     revalidated: 0,
     offline: 0,
+    /** Paths nobody answers for, asked again until somebody does. */
+    waiting: new Set(),
     /** Fetched before the filesystem existed: [path, bytes], written by load(). */
     pending: [],
     /** Every boot file's bytes by path, for the reads the page makes itself
@@ -601,25 +620,13 @@
     },
 
     /*
-     * Fetch one boot file, revalidating rather than re-downloading.
+     * One boot file: the bytes, or null when it is not there.
      *
-     * These are the client's configuration — the manifest and the RevConfig
-     * INIs it names — and they are edited by hand between runs, so a copy held
-     * from last time can never simply be trusted. Nor should it be thrown away:
-     * a conditional request asks the server "still this one?" and a 304 answers
-     * it in a header instead of a body.
-     *
-     * Three outcomes, and the third is the reason any of this exists:
-     *
-     *   200  the file changed (or is new) — take it and remember the validator
-     *   304  unchanged — use the stored copy, no body transferred
-     *   0    nothing answered — the server is gone, so use the stored copy and
-     *        say so. A page whose config server is down still boots from what
-     *        it fetched last time, instead of failing on a file it has.
-     *
-     * The IO server's /boot/ route is tried first and the bare path second: the
-     * IndexedDB build has no IO server, and its page may be served by anything
-     * that hands out files.
+     * These are the client's configuration -- the manifest and the RevConfig
+     * INIs it names -- and a build and its files go together: a client refuses
+     * a key it does not know. So the page runs on what the server says now, or,
+     * when the server says nothing, on what THIS build was given before. With
+     * neither it says so on the page and asks again until it is answered.
      */
     async fetch(path, optional) {
       /* The page's /boot-start answer has this file (or knows it is not
@@ -627,68 +634,103 @@
       const started = bootStart ? await bootStart : null;
       if (started && started.files && Object.prototype.hasOwnProperty.call(started.files, path)) {
         const entry = started.files[path];
-        if (!entry) {
-          if (optional) { this.absent.push(path); } else { this.missing.push(path); }
-          return null;
-        }
+        if (!entry) { return this.notThere(path, optional); }
         const raw = atob(entry.b64);
         const bytes = new Uint8Array(raw.length);
         for (let i = 0; i < raw.length; i++) { bytes[i] = raw.charCodeAt(i); }
-        /* Stored (for a boot without the service) only when it changed: a
-         * write on every boot would contend with the boot's own reads. */
-        const held = await ToriRS_IDB.bootGet(path);
-        if (!held || held.etag !== entry.etag) { ToriRS_IDB.bootPut(path, bytes, entry.etag).catch(() => null); }
+        this.store(path, bytes, entry.etag, await ToriRS_IDB.bootGet(path));
         this.keep(path, bytes);
         this.loaded.push(`${path} (with the boot)`);
         return bytes;
       }
-      const cached = await ToriRS_IDB.bootGet(path);
-      let bytes = null;
-      let sawResponse = false;
+      for (let tries = 0; ; tries++) {
+        const answer = await this.ask(path, optional);
+        if (answer !== undefined) {
+          if (this.waiting.delete(path) && !this.waiting.size) { setStatus('loading\u2026'); }
+          return answer;
+        }
+        const wait = Math.min(BOOT_RETRY_MS * 2 ** tries, BOOT_RETRY_MAX_MS);
+        if (!this.waiting.size) { log(`torirs: the server does not answer for ${path}; asking again`, true); }
+        this.waiting.add(path);
+        setStatus(`The server is not answering. Trying again in ${Math.round(wait / 1000)} s\u2026`);
+        await bootPause(wait);
+      }
+    },
+
+    notThere(path, optional) {
+      /* An optional file (a lane's generated roles INI) that is not there
+       * is how that lane boots; only a file main() needs is "missing". */
+      if (optional) { this.absent.push(path); } else { this.missing.push(path); }
+      return null;
+    },
+
+    /* Kept for a boot the server does not answer, as this build's. Only when it
+     * changed: a write on every boot would contend with the boot's own reads. */
+    store(path, bytes, etag, held) {
+      clientBuild.then(build => {
+        if (!build || (held && held.etag && held.etag === etag && held.build === build)) { return null; }
+        return ToriRS_IDB.bootPut(path, bytes, etag, build);
+      }).catch(() => null);
+    },
+
+    /*
+     * One round of asking: the bytes, null when the server has no such file,
+     * undefined when nobody answered and this build has no copy.
+     *
+     *   200  the file changed (or is new): take it and remember the validator
+     *   304  unchanged: the stored copy, whichever build kept it, is what the
+     *        server has now
+     *   else the stored copy if this build kept it, and it is said
+     *
+     * The IO server's /boot/ route is tried first and the bare path second: the
+     * IndexedDB build has no IO server, and its page may be served by anything
+     * that hands out files. A refusal by the bare path alone is no answer, and
+     * neither is a 5xx: that is a proxy whose server is away.
+     */
+    async ask(path, optional) {
+      const held = await ToriRS_IDB.bootGet(path);
+      let refused = false;
 
       /* The bare path is tried beside the page: bootUrl's own directory, so
        * a page mounted under a prefix does not fall back to the site root. */
       for (const url of [`${bootUrl}/${path}`, `${bootUrl.replace(/\/boot$/, '/')}${path}`]) {
         let response;
         try {
-          const headers = cached && cached.etag ? { 'If-None-Match': cached.etag } : undefined;
+          const headers = held && held.etag ? { 'If-None-Match': held.etag } : undefined;
           response = await fetch(url, { cache: 'no-store', headers });
         } catch (err) {
           /* Network-level failure on this route. The other may still answer. */
           continue;
         }
-        sawResponse = true;
-        if (response.status === 304 && cached) {
-          this.keep(path, cached.bytes);
+        if (response.status >= 500) { continue; }
+        if (response.status === 304 && held) {
+          this.store(path, held.bytes, held.etag, held);
+          this.keep(path, held.bytes);
           this.loaded.push(`${path} (unchanged)`);
           this.revalidated++;
-          return cached.bytes;
+          return held.bytes;
         }
         if (response.ok) {
-          bytes = new Uint8Array(await response.arrayBuffer());
-          await ToriRS_IDB.bootPut(path, bytes, response.headers.get('ETag'));
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          this.store(path, bytes, response.headers.get('ETag'), null);
           this.keep(path, bytes);
-          this.loaded.push(path + (cached ? ' (changed)' : ''));
+          this.loaded.push(path + (held ? ' (changed)' : ''));
           return bytes;
         }
+        if (url.startsWith(`${bootUrl}/`)) { refused = true; }
         /* The session service's boot route says it looked in the repository
          * and the file is not there: the bare path beside the page cannot
          * have it either, and asking costs a round trip. */
         if (response.status === 404 && response.headers.get('X-Torirs-Boot') === 'absent') { break; }
       }
 
-      if (cached) {
-        /* Nothing answered, or the server no longer has it. Either way this page
-         * holds a copy and refusing to boot would help nobody. */
-        this.keep(path, cached.bytes);
+      if (held && held.build && held.build === await clientBuild) {
+        this.keep(path, held.bytes);
         this.loaded.push(`${path} (offline copy)`);
-        if (!sawResponse) { this.offline++; }
-        return cached.bytes;
+        if (!refused) { this.offline++; }
+        return held.bytes;
       }
-      /* An optional file (a lane's generated roles INI) that is not there
-       * is how that lane boots; only a file main() needs is "missing". */
-      if (optional) { this.absent.push(path); } else { this.missing.push(path); }
-      return null;
+      return refused ? this.notThere(path, optional) : undefined;
     },
 
     // `client_revconfig_ui` / `client_revconfig` out of an INI, comments stripped.
