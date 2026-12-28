@@ -280,7 +280,7 @@ app_host_request(
         int toggle = req->u.get_title_toggle.toggle;
         if( toggle == RS_TITLE_TOGGLE_MUSIC )
         {
-            RS_TitleMusic_SetSong(&app->title_music, req->u.get_title_toggle.song);
+            RS_TitleMusic_SetSong(&app->sound.title_music, req->u.get_title_toggle.song);
             return app_title_music_on(app);
         }
         if( toggle < 0 || toggle >= RS_TITLE_TOGGLE_COUNT )
@@ -376,7 +376,7 @@ app_host_request(
             if( action == RS_TITLE_ACTION_EXISTING_USER )
                 RS_Title_SetMessages(
                     &app->title,
-                    RS_LoginReplies_String(&app->login_replies, "enter_credentials"),
+                    RS_LoginReplies_String(&app->title_profile.login_replies, "enter_credentials"),
                     NULL,
                     NULL);
             app_title_state_changed(app);
@@ -462,7 +462,7 @@ app_host_request(
                 UITree_CompButtonType(req->u.apply_button_click.tree, req->u.apply_button_click.node)));
     case UITREE_HOST_GET_CHAT_STATE:
         assert(req->u.get_chat_state.out);
-        *req->u.get_chat_state.out = &app->chat_view;
+        *req->u.get_chat_state.out = &app->chat_ui.view;
         return 1;
     case UITREE_HOST_GET_OBJ_NAME:
     {

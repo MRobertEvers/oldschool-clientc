@@ -316,7 +316,7 @@ app_frame_publish(struct App* app)
          * whatever intermediate state the cooperative schedulers reached. */
         assert(App_FrameSettled(app));
         /* What the canvas floor answers until the next settled frame. */
-        app->chrome_strip_published = UITree_MeasureRightChromeStripWidth(app->tree);
+        app->client_scale.strip_published = UITree_MeasureRightChromeStripWidth(app->tree);
         /* A replay seek holds the screen (App_RenderSkipHold): no frame it
          * runs is drawn, so the overlay layout and the emit walk that build
          * one wait, the redraw request still raised, for the frame that releases it. */

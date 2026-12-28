@@ -478,7 +478,7 @@ app_minimenu_entry_publish(
         int const signature =
             (subject.kind < 0 ? -1 : (subject.kind * 4096) ^ subject.uid ^ subject.type) ^
             (clientop->mouseover_component * 8192);
-        if( RS_MouseoverReport_Changed(&app->mouseover_report, signature) )
+        if( RS_MouseoverReport_Changed(&app->script_watch.mouseover, signature) )
         {
             TORIRS_REPORT(
                 "mouseover: type=%d kind=%d uid=%d id=%d com=%d '%s'\n",
@@ -541,7 +541,7 @@ app_hover_text_update(
                 .provider = app->provider,
                 .assets = app->assets,
                 .invs = &app->invs,
-                .chat = &app->chat_source,
+                .chat = &app->chat_ui.source,
                 .events_for_component = app_minimenu_events_for_component,
                 .events_user = app,
                 .selection = app_minimenu_selection(app),
@@ -1102,7 +1102,7 @@ app_minimenu_open(
         .provider = app->provider,
         .assets = app->assets,
         .invs = &app->invs,
-        .chat = &app->chat_source,
+        .chat = &app->chat_ui.source,
         .events_for_component = app_minimenu_events_for_component,
         .events_user = app,
         .selection = app_minimenu_selection(app),
@@ -1627,7 +1627,7 @@ app_minimenu_run_default_ui_row(
         .provider = app->provider,
         .assets = app->assets,
         .invs = &app->invs,
-        .chat = &app->chat_source,
+        .chat = &app->chat_ui.source,
         .events_for_component = app_minimenu_events_for_component,
         .events_user = app,
         .player_ops = (char const(*)[40])app->player_ops.text,

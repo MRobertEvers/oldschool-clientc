@@ -2103,7 +2103,7 @@ test_hitsplat_duration_is_the_resolved_types(void)
     struct RS_HitsplatVariants* variants = ToriMem_Calloc(ToriMem_Assets(), 2, sizeof(*variants));
 
     fixture_init(&fx);
-    RS_Hitsplats_Init(&fx.app.hitsplats);
+    RS_Hitsplats_Init(&fx.app.overheads.hitsplats);
     sprites[0] = sprites[1] = -1;
     durations[0] = 70;  /* the selector record's own */
     durations[1] = 123; /* the leaf it selects */
@@ -2117,7 +2117,7 @@ test_hitsplat_duration_is_the_resolved_types(void)
     variants[1].varbit = -1;
     variants[1].varp = -1;
     TEST_ASSERT(
-        RS_Hitsplats_SetTypes(&fx.app.hitsplats, sprites, durations, policies, NULL, variants, 2),
+        RS_Hitsplats_SetTypes(&fx.app.overheads.hitsplats, sprites, durations, policies, NULL, variants, 2),
         "hitsplat types installed");
     fixture_npctype(&fx, 504, -1);
 
@@ -2140,7 +2140,7 @@ test_hitsplat_duration_is_the_resolved_types(void)
         npc && npc->combat.damage_cycles[0] - npc->combat.damage_start_cycles[0] == 123,
         "the duration is the resolved leaf's");
 
-    RS_Hitsplats_Free(&fx.app.hitsplats);
+    RS_Hitsplats_Free(&fx.app.overheads.hitsplats);
     fixture_free(&fx);
 }
 

@@ -186,14 +186,14 @@ main_rsprox_replay_seek_frame(struct MainHost* host)
         GameClock_SetSeekCyclesPerFrame(&host->clock, host->rsprox_replay.seek.cycles_per_frame);
         App_RenderSkipHold(&host->app, 0);
         RS_Audio_SetDevicePresent(&host->app.audio, host->rsprox_replay.seek.device_present);
-        RS_Audio_SetMasterVolume(&host->app.audio, host->rsprox_replay.seek.master_volume, &host->app.audio_out);
+        RS_Audio_SetMasterVolume(&host->app.audio, host->rsprox_replay.seek.master_volume, &host->app.sound.out);
     }
     /* Silent every frame of it: a setting the replay's own packets move
      * (RS_CS2Host_SyncAudioVarp) is kept for the end of the seek instead. */
     if( host->rsprox_replay.seek.active && host->app.audio.master_volume != 0 )
     {
         host->rsprox_replay.seek.master_volume = host->app.audio.master_volume;
-        RS_Audio_SetMasterVolume(&host->app.audio, 0, &host->app.audio_out);
+        RS_Audio_SetMasterVolume(&host->app.audio, 0, &host->app.sound.out);
     }
     /* --replay-at: the next tick in the list, once the session plays and the
      * seek before it has landed. */

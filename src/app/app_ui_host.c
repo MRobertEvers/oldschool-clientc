@@ -259,7 +259,7 @@ app_ui_host_publish_inputs(struct App* app)
     signature[UITREE_HOST_INPUT_CLIENT_STATE] = UITree_InputSignatureBytes(
         signature[UITREE_HOST_INPUT_CLIENT_STATE], &app->slots, sizeof(app->slots));
     signature[UITREE_HOST_INPUT_CLIENT_STATE] = UITree_InputSignatureBytes(
-        signature[UITREE_HOST_INPUT_CLIENT_STATE], &app->chat_view, sizeof(app->chat_view));
+        signature[UITREE_HOST_INPUT_CLIENT_STATE], &app->chat_ui.view, sizeof(app->chat_ui.view));
     signature[UITREE_HOST_INPUT_CLIENT_STATE] = UITree_InputSignatureInt(
         signature[UITREE_HOST_INPUT_CLIENT_STATE], app->if_events.count);
     if( app->if_events.count > 0 )

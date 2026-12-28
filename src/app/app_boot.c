@@ -119,7 +119,7 @@ app_provider_set_cache_profile(
      * one derived from it for the cache's wide ids. An identity with no table
      * stops below, naming itself. */
     struct RSCache profile =
-        app->cache_rev ? RSCache_ProfileFromRev(app->cache_rev)
+        app->revisions.cache ? RSCache_ProfileFromRev(app->revisions.cache)
                        : RSCache_ProfileForIdentity(cfg->cache_game, cfg->cache_epoch,
                                                     cfg->cache_revision, cfg->cache_quirks);
 
@@ -199,12 +199,12 @@ app_wide_ids_settle(
             app_boot_refuse(why);
     }
     /* The revision the set picks: the identity's own for none. */
-    app->cache_rev = RSCache_RevForIdentity(cfg->cache_game, cfg->cache_epoch, cfg->cache_revision,
+    app->revisions.cache = RSCache_RevForIdentity(cfg->cache_game, cfg->cache_epoch, cfg->cache_revision,
                                             cfg->cache_quirks);
     if( mask )
     {
         const struct RSCache_Rev* derived =
-            app->cache_rev ? RSCache_RevDerived(app->cache_rev, mask) : NULL;
+            app->revisions.cache ? RSCache_RevDerived(app->revisions.cache, mask) : NULL;
 
         if( !derived )
         {
@@ -214,7 +214,7 @@ app_wide_ids_settle(
                      cfg->cache_revision);
             app_boot_refuse(why);
         }
-        app->cache_rev = derived;
+        app->revisions.cache = derived;
     }
     /* The wide layouts are osrs243's derived revisions (osrs243_<set>,
      * 3rd/rsprot/spec/tables); a client of another revision has none. No
@@ -233,14 +233,14 @@ app_wide_ids_settle(
 #endif
     /* The protocol revision of the same name: osrs243_<set> is RSProt's
      * derived revision too (3rd/rsprot/spec/tables). */
-    app->net_rev_name = mask ? app->cache_rev->name : cfg->net.rev_name;
+    app->revisions.net_name = mask ? app->revisions.cache->name : cfg->net.rev_name;
     if( mask )
     {
         char names[64];
 
         RSCache_WideName(mask, names, sizeof(names));
         TORIRS_LOG("app: wide ids: %s (the cache's pack.stamp agrees): revision %s\n", names,
-                   app->cache_rev->name);
+                   app->revisions.cache->name);
     }
 }
 
@@ -445,7 +445,7 @@ App_BootBarCaption(
         caption = asked->caption;
     else
         caption = RS_LoginReplies_String(
-            &app->login_replies, RS_ClientPhase_Screen(&app->phase) == APP_SCREEN_GAME ? "entering_world" : "loading");
+            &app->title_profile.login_replies, RS_ClientPhase_Screen(&app->phase) == APP_SCREEN_GAME ? "entering_world" : "loading");
     if( !caption || !caption[0] )
         return NULL;
 
@@ -865,13 +865,13 @@ Task_AppBoot_Step(
      * graphics in a "hitmarks" sprite archive, which the static-sprite path
      * binds — so this is a dat2-only load and an absent group is not an error. */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2HitsplatLoad(app->provider, &app->hitsplats));
+        PT_TASK_AWAITSELF_IF(CreateTask_Dat2HitsplatLoad(app->provider, &app->overheads.hitsplats));
 
     /* WorldEntityConfig types (sailing boats, config group 72). dat2 only and
      * OldSchool 239+ within that; an absent group leaves the table empty,
      * which is the pre-sailing world rather than an error. */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2WevConfigLoad(app->provider, &app->wev_configs));
+        PT_TASK_AWAITSELF_IF(CreateTask_Dat2WevConfigLoad(app->provider, &app->hulls.configs));
 
     /* VarClanTypes (clan profile vars, config group 47): the type each VARCLAN
      * value is decoded as. dat2 only; an absent group leaves the table empty. */
@@ -888,7 +888,7 @@ Task_AppBoot_Step(
      * constructor, so an absent group draws exactly what the hardcoded 30-wide
      * bar used to. */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2HealthbarLoad(app->provider, &app->healthbars));
+        PT_TASK_AWAITSELF_IF(CreateTask_Dat2HealthbarLoad(app->provider, &app->overheads.healthbars));
 
     /*
      * Ambient soundscapes. dat2 only, and OldSchool 231+ within that -- an
@@ -898,8 +898,8 @@ Task_AppBoot_Step(
      * reading, not a failure to load.
      */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2SoundscapeLoad(app->provider, &app->soundscapes));
-    RS_Audio_SetSoundscapes(&app->audio, &app->soundscapes);
+        PT_TASK_AWAITSELF_IF(CreateTask_Dat2SoundscapeLoad(app->provider, &app->sound.soundscapes));
+    RS_Audio_SetSoundscapes(&app->audio, &app->sound.soundscapes);
 
     /*
      * The world map's areas, as the reference's boot builds its world map
@@ -1083,7 +1083,7 @@ Task_AppBoot_Step(
     if( !RS_BootState_ConfigReady(&app->boot) )
     {
         RS_Prefs_CaptureFromHost(&app->prefs, &app->host);
-        RS_SaveDebounce_Clear(&app->prefs_save);
+        RS_SaveDebounce_Clear(&app->prefs.save);
     }
     /* The web page's device check, when the player just confirmed one.
      * AFTER that baseline, on purpose: it is a choice to save, like a row
@@ -1607,14 +1607,14 @@ app_open_tree(
          * that is not its own. The epoch is not tested here because the
          * profile already decides it by what it declares. */
         struct ToriRS_Task* preload =
-            CreateTask_Dat2Preload(app->provider, &app->preload, &app->login_replies);
+            CreateTask_Dat2Preload(app->provider, &app->title_profile.preload, &app->title_profile.login_replies);
 
         if( !preload )
         {
             preload = CreateTask_Dat1Preload(
                 app->provider,
-                &app->preload,
-                &app->login_replies,
+                &app->title_profile.preload,
+                &app->title_profile.login_replies,
                 CacheMounts_TakeDat1Prefetch(&app->cache_mounts));
         }
         /*

@@ -912,7 +912,7 @@ healthbar_top(
     int* out_added)
 {
     struct WorldEntityFacet_Combat combat;
-    int const width = fx->app.healthbars.types[type].width;
+    int const width = fx->app.overheads.healthbars.types[type].width;
 
     memset(&combat, 0, sizeof(combat));
     combat.healthbar_type = type;
@@ -966,8 +966,8 @@ test_healthbar_tops(void)
     types[2].front_sprite = 3001;
     types[2].back_sprite = 3002;
     types[2].width = 50;
-    fx.app.healthbars.types = types;
-    fx.app.healthbars.count = 3;
+    fx.app.overheads.healthbars.types = types;
+    fx.app.overheads.healthbars.count = 3;
     fx.app.world = World_New();
     fx.app.world->cycle = 1000;
 
@@ -992,8 +992,8 @@ test_healthbar_tops(void)
     TEST_ASSERT(healthbar_top(&fx, 0, app_overlay_bars_base_lift(true), &added) == 100 - 15,
         "and a rectangle the same");
 
-    fx.app.healthbars.types = NULL;
-    fx.app.healthbars.count = 0;
+    fx.app.overheads.healthbars.types = NULL;
+    fx.app.overheads.healthbars.count = 0;
     ToriMem_Free(ToriMem_Assets(), types);
     World_Free(fx.app.world);
     fx.app.world = NULL;

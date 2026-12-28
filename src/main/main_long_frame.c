@@ -239,11 +239,11 @@ long_frame_phases(
 }
 
 static char const*
-long_frame_rebuild(struct App const* app)
+long_frame_rebuild(struct MainHost const* host)
 {
-    if( !WorldRebuildJob_Pending(&app->world_job) )
-        return App_WorldStreaming(app) ? "zones" : NULL;
-    return App_WorldJobBuiltScene(app) ? "read" : "made";
+    if( !WorldRebuildJob_Pending(&host->app.world_job) )
+        return App_WorldStreaming(&host->app) ? "zones" : NULL;
+    return App_WorldJobBuiltScene(&host->app) ? "read" : "made";
 }
 
 /* To the source's sinks: the page's black box on the web, "kind: line" on
@@ -338,7 +338,7 @@ long_frame_send(
     if( now->task_max_us[1] >= 1000 )
         LF_PUT(",\"inner\":\"%s\",\"inner_ms\":%.1f", now->task_max_name[1][0] ? now->task_max_name[1] : "?",
             (double)now->task_max_us[1] / 1000.0);
-    rebuild = long_frame_rebuild(&host->app);
+    rebuild = long_frame_rebuild(host);
     if( rebuild )
         LF_PUT(",\"rb\":\"%s\"", rebuild);
     if( rbw )

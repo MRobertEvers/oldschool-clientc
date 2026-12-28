@@ -280,7 +280,7 @@ app_plugin_fill_npc_for_world(
     if( npc->combat.healthbar_type >= 0 )
     {
         struct RS_HealthbarType const* type =
-            RS_Healthbars_TypeFor(&app->healthbars, npc->combat.healthbar_type);
+            RS_Healthbars_TypeFor(&app->overheads.healthbars, npc->combat.healthbar_type);
         out->health_ratio = npc->combat.healthbar_end_fill;
         out->health_scale = type->width > 0 ? type->width : RS_HEALTHBAR_DEFAULT_WIDTH;
     }
@@ -2041,7 +2041,7 @@ static bool app_script_invalidate(void* user,char const* name)
     struct App* app=user;
     if( App_UiLogic(app)!=APP_UI_LOGIC_CS2 || strcmp(name,"groundItemCaption")!=0 ||
         app->host.script_ground_items_overlay<=0 ) return false;
-    RS_GroundItemsDirty_MarkAll(&app->ground_items_dirty);
+    RS_GroundItemsDirty_MarkAll(&app->ground_items.dirty);
     return true;
 }
 
@@ -2449,7 +2449,7 @@ app_plugin_open_url(void* user, char const* url)
     struct App* app = (struct App*)user;
     assert(app);
     assert(url);
-    if( !app->plugin_open_url_ok )
+    if( !app->plugin_boot.open_url_ok )
         return TORIRS_RESULT_UNSUPPORTED;
     if( app->host.client.pending_open_url[0] )
         return TORIRS_RESULT_CONFLICT;
@@ -2475,7 +2475,7 @@ enum
     APP_PLUGIN_LOAD_PLAN = 64,
 };
 
-#define APP_PLUGIN_LOAD_MEMOS ((int)(sizeof(((struct App*)0)->plugin_loads) / sizeof(((struct App*)0)->plugin_loads[0])))
+#define APP_PLUGIN_LOAD_MEMOS ((int)(sizeof(((struct App*)0)->plugin_loads.row) / sizeof(((struct App*)0)->plugin_loads.row[0])))
 
 static struct AppPluginLoadMemo*
 app_plugin_load_find(struct App* app, int kind, int id)
@@ -2483,7 +2483,7 @@ app_plugin_load_find(struct App* app, int kind, int id)
     assert(app);
     for( int i = 0; i < APP_PLUGIN_LOAD_MEMOS; i++ )
     {
-        struct AppPluginLoadMemo* memo = &app->plugin_loads[i];
+        struct AppPluginLoadMemo* memo = &app->plugin_loads.row[i];
         if( memo->kind == kind && memo->id == id )
             return memo;
     }
@@ -2507,7 +2507,7 @@ app_plugin_load_await(struct App* app, int kind, struct AssetKey key)
     assert(app->assets);
     for( int i = 0; i < APP_PLUGIN_LOAD_MEMOS; i++ )
     {
-        struct AppPluginLoadMemo* memo = &app->plugin_loads[i];
+        struct AppPluginLoadMemo* memo = &app->plugin_loads.row[i];
         if( memo->join > 0 )
             continue;
         if( !slot || memo->stamp < slot->stamp )
@@ -2521,7 +2521,7 @@ app_plugin_load_await(struct App* app, int kind, struct AssetKey key)
     slot->kind = kind;
     slot->id = key.id;
     slot->id2 = -1;
-    slot->stamp = ++app->plugin_load_stamp;
+    slot->stamp = ++app->plugin_loads.stamp;
     return true;
 }
 

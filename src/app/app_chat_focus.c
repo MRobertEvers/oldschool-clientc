@@ -559,7 +559,7 @@ app_chat_build_view(struct App* app)
 
     if( !app_chat_region(app, NULL, NULL, &height, &font_id) )
     {
-        memset(&app->chat_view, 0, sizeof(app->chat_view));
+        memset(&app->chat_ui.view, 0, sizeof(app->chat_ui.view));
         return;
     }
     RS_Chat_BuildView(
@@ -574,7 +574,7 @@ app_chat_build_view(struct App* app)
         UIChatLine_InputActive(&app->chat_line) || app->chat.social_input_open ||
             app->chat.dialog_input_open,
         app_chat_prompt(app),
-        &app->chat_view);
+        &app->chat_ui.view);
 }
 
 /* RS_MinimenuChatSource seam: sender under a canvas-space click. */

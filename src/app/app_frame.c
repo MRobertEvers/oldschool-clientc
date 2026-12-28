@@ -2331,7 +2331,7 @@ app_frame_last_pump(
      * sweep that found it raised the refire (app_entity_overlay_layout):
      * the ADD triggers it re-fires queue a subject task and a client script
      * each, so they are fired here and settled into this frame. */
-    if( RS_ClientTriggerRefire_Take(&app->client_trigger_refire) )
+    if( RS_ClientTriggerRefire_Take(&app->script_watch.trigger_refire) )
         app_client_triggers_refire(app);
     /* The heads the tree needs and that nothing is loading are asked for here,
      * not by the bind after the pump (app_if_head_poll). */

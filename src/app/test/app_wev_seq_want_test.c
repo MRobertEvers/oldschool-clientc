@@ -130,13 +130,13 @@ fixture_init(void)
 
     /* One hull config, ids 0 (a hole) and 1, idling on IDLE_SEQ. */
     Wevs_Init(&app->wevs);
-    WevConfigTable_Init(&app->wev_configs);
+    WevConfigTable_Init(&app->hulls.configs);
     configs = calloc(CONFIG_ID + 1, sizeof(*configs));
     assert(configs);
     configs[0].id = -1;
     configs[CONFIG_ID].id = CONFIG_ID;
     configs[CONFIG_ID].anim_id = IDLE_SEQ;
-    WevConfigTable_Set(&app->wev_configs, configs, CONFIG_ID + 1);
+    WevConfigTable_Set(&app->hulls.configs, configs, CONFIG_ID + 1);
 }
 
 static void

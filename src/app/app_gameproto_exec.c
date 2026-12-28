@@ -3473,7 +3473,7 @@ exec_logout_withreason(
     {
         snprintf(key, sizeof(key), "logout_reason_%d_line%d",
                  p->reason, i + 1);
-        line[i] = RS_LoginReplies_String(&app->login_replies, key);
+        line[i] = RS_LoginReplies_String(&app->title_profile.login_replies, key);
     }
     RS_Title_SetMessages(&app->title, line[0], line[1], line[2]);
     RS_Title_SetScreen(&app->title, RS_TITLE_INFO);

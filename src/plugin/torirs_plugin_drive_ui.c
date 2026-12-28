@@ -446,7 +446,7 @@ drive_ui_fill_npc_combat(
     if( combat->healthbar_type >= 0 )
     {
         struct RS_HealthbarType const* type =
-            RS_Healthbars_TypeFor(&app->healthbars, combat->healthbar_type);
+            RS_Healthbars_TypeFor(&app->overheads.healthbars, combat->healthbar_type);
         out->health_ratio = combat->healthbar_end_fill;
         out->health_scale = type->width > 0 ? type->width : RS_HEALTHBAR_DEFAULT_WIDTH;
         out->health_active = combat->healthbar_end_cycle > cycle;

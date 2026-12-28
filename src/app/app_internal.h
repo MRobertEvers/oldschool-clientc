@@ -334,7 +334,7 @@ enum
             {                                                                                      \
                 ToriRS_Network_SendRaw((app)->net, _nsbuf, _nslen);                                \
                 NetKeepalive_NoteSend(                                                             \
-                    &(app)->net_keepalive,                                                         \
+                    &(app)->net_upkeep.keepalive,                                                         \
                     FrameClockSerial_LogicCycle(&(app)->frame_clock.serial));                      \
             }                                                                                      \
         }                                                                                          \
@@ -573,9 +573,9 @@ extern int g_torirs_painter_force;
  * The wide-id set (docs/PACK_REVCONFIG.md, "Wide ids on the client"): the
  * revconfig's `[features] wide_ids` against the `pack.stamp` beside the cache
  * (src/cache/cache_wide_ids.h). Refuses the boot when they disagree; else
- * picks the revisions: `app->cache_rev`, the identity's table or the one
+ * picks the revisions: `app->revisions.cache`, the identity's table or the one
  * derived from it for the set (RSCache_RevDerived, osrs243_<set>), and
- * `app->net_rev_name`, the protocol revision of the same name. Run before the
+ * `app->revisions.net_name`, the protocol revision of the same name. Run before the
  * cache identity is handed to the platform or the provider.
  */
 void
@@ -602,7 +602,19 @@ app_boot_refuse(char const* message);
 uint32_t
 App_CS2ScriptLruBound(void);
 
-/* ---- the CS2 jit's platform cache (app.c; docs/archive/2026-11/CS2_JIT.md 4.1) ---- */
+/* ---- the CS2 jit's platform cache (app/app_cs2_jit.c; docs/archive/2026-11/CS2_JIT.md 4.1) ---- */
+
+/** App_Init, once the cache profile is settled: the jit, and its pack's read. */
+void
+app_cs2jit_init(struct App* app);
+
+/** App_Shutdown: store what was built since the last store (desktop). */
+void
+app_cs2jit_flush(struct App* app);
+
+/** App_Shutdown: the jit's telemetry lines, when they are on. */
+void
+app_cs2jit_report(struct App* app);
 
 /** A loaded clientscript by id, for the jit pack's store (`user` is the
  *  CacheProvider). CS2JitScriptLookup's shape. */
@@ -615,6 +627,31 @@ App_CS2JitLookup(
  *  background queue when one is due. */
 void
 app_cs2jit_frame(struct App* app);
+
+/* ---- the worker thread (app/app_workers.c) ------------------------------ */
+
+/** App_Init, once there is a provider: the thread and its senders. */
+void
+app_workers_init(
+    struct App* app,
+    struct AppConfig const* cfg);
+
+/* ---- what this client behaves as (app/app_features.c) ------------------- */
+
+/** The low-memory rules of the revision's [lowmem] row; all off when the
+ *  mode is. */
+void
+app_lowmem_resolve(
+    struct RevConfigProfile const* profile,
+    struct ToriRS_LowMem* out);
+
+/** App_Init, once the world, the audio and the host are made: the era
+ *  (app->features) with its overrides, the client identity its scripts are
+ *  told, and the model lighting. */
+void
+app_features_init(
+    struct App* app,
+    struct AppConfig const* cfg);
 
 void
 app_async_polls(struct App* app);
@@ -3288,18 +3325,30 @@ app_map_editor_app_close(struct App* app);
 void
 app_map_editor_side_app_register(struct App* app);
 
-/** An editor boot whose server starts as its own process (app.c, editor/
- *  editor_server_child.h): once a frame until the server answers, then the
+/** An editor boot whose server starts as its own process (app/
+ *  app_editor_session.c, editor/editor_server_child.h): once a frame until the server answers, then the
  *  rest of the boot. Never waits. */
 void
 app_editor_child_poll(struct App* app);
-/* app.c: File > Open revconfig's swap, once a frame (editor_server_child.h). */
+/* File > Open revconfig's swap, once a frame (editor_server_child.h). */
 void
 app_editor_swap_poll(struct App* app);
 
 /** 1 while the editor server process is starting (the editor not open yet). */
 int
 app_editor_child_starting(void);
+
+/** App_Init, of an editor boot (nothing otherwise): start or dial the editor
+ *  server, or open the embedded one. */
+void
+app_editor_session_boot(
+    struct App* app,
+    struct AppConfig const* cfg);
+
+/** App_Shutdown, after the session closed: end the server this window
+ *  started. */
+void
+app_editor_child_stop(void);
 
 /** The map editor's record; asserts there is one. For the editor code still
  *  in shared units (app_overlay.c, app_camera.c), past a query that said

@@ -85,7 +85,7 @@ app_world_damage_test(struct App* app)
      * red damage splat is type 28 (sprite 1359). Keep type 0 only as the
      * supported fallback for older cache families with no rev-239 record. */
     int hitsplat_type =
-        app->hitsplats.count > RS_HITSPLAT_OSRS239_DAMAGE ? RS_HITSPLAT_OSRS239_DAMAGE : 0;
+        app->overheads.hitsplats.count > RS_HITSPLAT_OSRS239_DAMAGE ? RS_HITSPLAT_OSRS239_DAMAGE : 0;
 
     if( !app->world )
         return;

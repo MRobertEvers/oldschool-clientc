@@ -407,7 +407,6 @@ struct AppConfig
     struct ReplayConfig replay;
 };
 
-
 /* enum AppState and enum AppScreen: @see game/rs_client_phase.h. */
 
 /* The south-west tile (scene tiles) and plane the latest UPDATE_ZONE_* header
@@ -488,6 +487,173 @@ struct AppRebuildWindow
 
 struct RSCache_Rev;
 
+/** The cache revision's table and the protocol revision's name: App::revisions. */
+struct AppRevisions
+{
+    const struct RSCache_Rev* cache;
+    const char* net_name;
+};
+
+/** Scripted projectiles' curves. */
+struct AppCurves
+{
+    /** Runs scripted projectiles' curve clientscripts (app_world_curve);
+     *  acquired on the first one, NULL until then. */
+    struct CS2VM2* vm;
+    /** Every curve script a scripted projectile has flown, run for every
+     *  progress value (world/world_curve.h); the worlds read it. */
+    struct World_CurveTables tables;
+};
+
+/** The world entities' configs and how their hulls are drawn over. */
+struct AppHulls
+{
+    /** WorldEntityConfig table (config archive 72), loaded once at boot by
+     * CreateTask_Dat2WevConfigLoad. Empty on a pre-sailing cache. */
+    struct WevConfigTable configs;
+    /** How a flattened hull is drawn: the live deob path or a prebuilt
+     *  outline, chosen at init by TORIRS_WEV_FLAT (render/wev_flat.h). */
+    struct WevFlat flat;
+    /** The actors a group-1 hull may not be flattened over, gathered on the
+     *  frames one is tested (app_wev_actor_footprints); grows, never shrinks. */
+    struct WevActorFootprint* footprints;
+    int footprint_cap;
+    /** `TORIRS_WEV_DEBUG=1` latch: the last aboard view (Wevs_AboardView) a
+     *  trace line named. See world/wev_aboard_trace.h. */
+    struct WevAboardTrace aboard_trace;
+};
+
+/** The overhead types: hitsplats and healthbars. */
+struct AppOverheads
+{
+    /* Hitsplat types: type -> sprite id, from config group 32. See
+     * src/game/rs_hitsplat.h for why a named sprite archive is not enough. */
+    struct RS_Hitsplats hitsplats;
+    /* Healthbar types (config group 33): the overhead bar's sprites, its fill
+     * denominator and its fade. See src/game/rs_healthbar.h for why the fill
+     * value the server sends is not the bar's pixel width. */
+    struct RS_Healthbars healthbars;
+};
+
+/** The audio layer's surroundings: the host's device on one side, what is
+ *  played on the other. */
+struct AppSound
+{
+    /** What the host reported about its audio device before this frame. The
+     *  music player reads it to decide how much to synthesise; zeroed means
+     *  "no device", and nothing is rendered. */
+    struct ToriRS_AudioFeedback feedback;
+    /** Outbound audio requests for the host to hand a backend (App_DrainAudio). */
+    struct ToriRS_AudioQueue out;
+    /** Ambient soundscapes (config group 15). Empty before OldSchool 231, and
+     *  the audio layer reads empty as "AMBIENTSOUND_START ids are effect ids". */
+    struct RS_Soundscapes soundscapes;
+    /** The title screen's own track and whether this client started it.
+     *  @see game/rs_title_music.h. */
+    struct RS_TitleMusic title_music;
+};
+
+/** What the interface and the minimenu read of the chat. */
+struct AppChatUi
+{
+    /** `chat` flattened for this frame's draw. */
+    struct UIChatView view;
+    /** Minimenu chat-line seam (points at app_chat_line_at). */
+    struct RS_MinimenuChatSource source;
+};
+
+/** What the revision profile states about the time before the game. */
+struct AppTitleProfile
+{
+    /** What each login rejection means, in this revision's words. Loaded from
+     *  the profile beside RevConfigRefs and alive for the whole session. */
+    struct RS_LoginReplyTable login_replies;
+    /* What this revision loads before the title screen: the profile's own
+     * [preload:] list, in order. @see RS_PreloadTable. */
+    struct RS_PreloadTable preload;
+};
+
+/** What the tick does for the connection by itself. */
+struct AppNetUpkeep
+{
+    /** When we last put bytes on the wire (net/net_keepalive.h). Drives the
+     * NO_TIMEOUT keepalive, which the reference sends only after a full second
+     * of outbound silence -- any real packet resets the wait. */
+    struct NetKeepalive keepalive;
+    /** The boot report's first packet and the TORIRS_NET_CHEAT boot cheat:
+     *  each acted on once per run (net/net_once.h). */
+    struct NetOnce once;
+};
+
+/** The emit list with the "Loading - please wait." box in it: App::loading_box. */
+struct AppLoadingBox
+{
+    struct UITreeEmitBuffer emit;
+    /** `emit`'s commands (ToriMem_Ui), `cap` of them. */
+    struct UITreeEmitDesc* cmds;
+    int cap;
+};
+
+/** Subjects the tick compares with the last it told a script (or a log) of. */
+struct AppScriptWatch
+{
+    /**
+     * What the three tile-highlight triggers were last fired for.
+     *
+     * Clientscripts 5197 / 5203 / 5209 each clear their highlight group and
+     * re-add one tile, so they are fired on the EDGE of their subject changing
+     * rather than every frame -- three dispatches and six highlight ops a
+     * frame to restate what has not moved is not free, and both the pointer
+     * and the player sit still for most of them.
+     *
+     * The current-tile one watches the local player's ROUTE and not `coord`,
+     * because the tile 5203 marks is the route's newest entry while walking:
+     * the server-side tile, which is ahead of the rendered one. See
+     * app_cs2_local_route_signature for what is folded into it.
+     *
+     * Seeded to a value none of the three can take, so the first frame after
+     * login fires all three: a group that starts empty has to be filled once,
+     * and the "switched off" branch has to run once too.
+     * (game/rs_tile_highlight_watch.h)
+     */
+    struct RS_TileHighlightWatch tile_highlight;
+    /** The mouseover subject the debug report line was last printed for,
+     *  folded to one int (game/rs_mouseover_report.h). */
+    struct RS_MouseoverReport mouseover;
+    /** Raised when a scripted overlay's layer has gone missing from the tree,
+     *  taken by the next overlay pass, which re-fires every ADD trigger
+     *  (game/rs_client_trigger.h). */
+    struct RS_ClientTriggerRefire trigger_refire;
+};
+
+/** The ground-items overlay's upkeep. */
+struct AppGroundItems
+{
+    /**
+     * Tiles whose ground-item pile changed since the last logic tick, as
+     * packed absolute coords.
+     *
+     * The ground-items overlay is rebuilt per TILE, by a cache script nothing
+     * in the cache calls (`[script:ground_items_overlay]`) -- the same
+     * arrangement as the three tile refreshers above, because a pile changing
+     * is something only the client knows. The list is drained once per tick
+     * rather than fired from inside the zone executor: one OBJ_ADD burst can
+     * touch the same tile several times, and a script per packet would rebuild
+     * the same overlay three times over.
+     *
+     * `dirty.refresh_all` is the overflow and the whole-scene case
+     * together -- a rebuild shift, a settings change, more tiles in one tick
+     * than the list holds. It walks every stack in the pool, which is bounded
+     * by the scene and is why the list can stay small.
+     */
+    struct RS_GroundItemsDirty dirty;
+    /** The two carrier varps behind the ground-items settings, resolved from
+     *  the revconfig varbits once the varbit table is loaded, the values last
+     *  seen in them, and the aux lists' revisions last seen
+     *  (game/rs_ground_items_dirty.h). */
+    struct RS_GroundItemsSettings settings;
+};
+
 struct App
 {
     struct AppConfig cfg;
@@ -497,8 +663,7 @@ struct App
      * osrs243_<set>; NULL when the identity has no table) and the protocol
      * revision's name (the manifest's rev_name, or the derived one of the same
      * name; NULL for a manifest with no server). */
-    const struct RSCache_Rev* cache_rev;
-    const char* net_rev_name;
+    struct AppRevisions revisions;
     /* cfg.game_clock: the host owns it. The app reads it, and writes only the
      * cycles its frames ran (GameClock_NoteCyclesRun) and a party host's lock
      * (App_FrameLockEngage). */
@@ -771,9 +936,6 @@ struct App
      *  TORIRS_CS2_JIT=0, or on an rs2 cache (no script there is jitted).
      *  Owned here; the provider borrows it (CacheProvider_SetCS2Jit). */
     struct CS2JitCache* cs2jit;
-    /** Whether `cs2jit` reads and writes the pack (0: TORIRS_CS2_JIT_CACHE=0,
-     *  it only counts and times the in-memory builds). */
-    int cs2jit_store;
     /** Lit model-instance LRU (spot/npc/loc/obj/player). Cleared at map build. */
     struct TorirsModelInstCache model_inst_cache;
     /**
@@ -786,12 +948,7 @@ struct App
     struct EntityInfoScratch entity_info_scratch;
 
     /* Phase 3: scene + bridge. */
-    /** Runs scripted projectiles' curve clientscripts (app_world_curve);
-     *  acquired on the first one, NULL until then. */
-    struct CS2VM2* curve_vm;
-    /** Every curve script a scripted projectile has flown, run for every
-     *  progress value (world/world_curve.h); the worlds read it. */
-    struct World_CurveTables curve_tables;
+    struct AppCurves curves;
     struct ToriDraw_Scene* scene;
     struct UITreeSceneBridge bridge;
 
@@ -832,23 +989,12 @@ struct App
     /** The root world, the views and the hulls, as World reads them across
      *  views (world/world_set.h); app->world is in it. */
     struct WorldSet world_set;
-    /** The actors a group-1 hull may not be flattened over, gathered on the
-     *  frames one is tested (app_wev_actor_footprints); grows, never shrinks. */
-    struct WevActorFootprint* wev_actor_footprints;
-    int wev_actor_footprint_cap;
-    /** How a flattened hull is drawn: the live deob path or a prebuilt
-     *  outline, chosen at init by TORIRS_WEV_FLAT (render/wev_flat.h). */
-    struct WevFlat wev_flat;
     /** The helm's revision ids and the native bearing-marker arrows
      * (game/rs_sailing_hud.h). Scene-owned elements are claimed across root
      * rebuilds; a chosen heading remains highlighted for 30 cycles. */
     struct RS_SailingHud sailing_hud;
-    /** WorldEntityConfig table (config archive 72), loaded once at boot by
-     * CreateTask_Dat2WevConfigLoad. Empty on a pre-sailing cache. */
-    struct WevConfigTable wev_configs;
-    /** `TORIRS_WEV_DEBUG=1` latch: the last aboard view (Wevs_AboardView) a
-     *  trace line named. See world/wev_aboard_trace.h. */
-    struct WevAboardTrace aboard_trace;
+    /** What the world entities (`wevs`) are drawn from. */
+    struct AppHulls hulls;
     struct PaintersBuffer* painter_buffer;
     /** The renderer's facts and the server's ZBUF choice (render/render_mode.h).
      *  @see App_SetWorldRenderMode, App_SetRendererAnimatesTextures,
@@ -946,19 +1092,19 @@ struct App
      * on what was loaded, oldest reused first; a slot whose load is still
      * out is never reused, because the queue holds a pointer to its count.
      */
-    struct AppPluginLoadMemo
+    struct AppPluginLoads
     {
-        int kind;
-        int id;
-        int id2;
-        int join;
+        struct AppPluginLoadMemo
+        {
+            int kind;
+            int id;
+            int id2;
+            int join;
+            uint32_t stamp;
+        } row[32];
+        /** The last one given out: the oldest row is the lowest. */
         uint32_t stamp;
-    } plugin_loads[32];
-    uint32_t plugin_load_stamp;
-    /* Whether this lane can hand a plugin's url to a browser (client.open_url):
-     * set by main.c from the platform, never on a replay or a headless run.
-     * 0 refuses every request. */
-    int plugin_open_url_ok;
+    } plugin_loads;
     /* Minimap widget: where the last emit walk drew the map, the angle it
      * blitted with, the destination flag tile (reference minimapFlagX/Z), the
      * baked map sprite it blits and the MINIMAP_TOGGLE state (see enum
@@ -992,7 +1138,7 @@ struct App
      * @see render/panel_overlay_stage.h.
      *
      * Plugin-only: made by App_Init in ToriMem_Plugins() unless plugins=none
-     * (`plugins_none`), NULL for the whole session then, freed by App_Shutdown.
+     * (`plugin_boot.none`), NULL for the whole session then, freed by App_Shutdown.
      * Only a plugin opens the PANEL surface that fills it.
      */
     struct PanelOverlayStage* panel_wells;
@@ -1092,16 +1238,8 @@ struct App
     struct UITree* tree;
     struct InvManager invs;
     struct VarPManager varps;
-    /* Hitsplat types: type -> sprite id, from config group 32. See
-     * src/game/rs_hitsplat.h for why a named sprite archive is not enough. */
-    struct RS_Hitsplats hitsplats;
-    /* Healthbar types (config group 33): the overhead bar's sprites, its fill
-     * denominator and its fade. See src/game/rs_healthbar.h for why the fill
-     * value the server sends is not the bar's pixel width. */
-    struct RS_Healthbars healthbars;
-    /** Ambient soundscapes (config group 15). Empty before OldSchool 231, and
-     *  the audio layer reads empty as "AMBIENTSOUND_START ids are effect ids". */
-    struct RS_Soundscapes soundscapes;
+    /** What the overlay draws over an actor, by type. */
+    struct AppOverheads overheads;
     struct VarCManager varcs;
     struct LootStore loot;
     struct RS_PlayerStats stats;
@@ -1123,9 +1261,9 @@ struct App
      *  codes (parts/colours/gender + the preview's rebuild flag). */
     struct RS_IdkDesign idk_design;
     /** Chat message ring + input state, and its per-frame flattened draw
-     *  model (the host hands chat_view to the emit walk). */
+     *  model (the host hands chat_ui.view to the emit walk). */
     struct RS_Chat chat;
-    struct UIChatView chat_view;
+    struct AppChatUi chat_ui;
     /** Pre-game screen state: which title screen is up, what is typed into
      *  its fields, and the reply lines the login response filled in.
      *  @see AppScreen for how it relates to the session as a whole. */
@@ -1140,16 +1278,9 @@ struct App
      *  once, the one sign-in in flight, and the title's Play Now cards. @see
      *  game/rs_title_accounts.h. */
     struct RS_TitleAccounts accounts;
-    /** The title screen's own track and whether this client started it.
-     *  @see game/rs_title_music.h. */
-    struct RS_TitleMusic title_music;
+    /** The revision profile's own words and loads for this screen. */
+    struct AppTitleProfile title_profile;
 
-    /** What each login rejection means, in this revision's words. Loaded from
-     *  the profile beside RevConfigRefs and alive for the whole session. */
-    struct RS_LoginReplyTable login_replies;
-    /* What this revision loads before the title screen: the profile's own
-     * [preload:] list, in order. @see RS_PreloadTable. */
-    struct RS_PreloadTable preload;
     /**
      * The title screen's two braziers, or NULL when none is burning.
      *
@@ -1162,8 +1293,6 @@ struct App
      *  and whether the web's cache one is open and what its prompt covers.
      *  @see app_chat_focus_tick, app_chat_lock_keys. */
     struct UIChatLine chat_line;
-    /** Minimenu chat-line seam (points at app_chat_line_at). */
-    struct RS_MinimenuChatSource chat_source;
     /** Server-notify callbacks for IF1 button clicks (NULL until net). */
     struct RS_IF1ButtonSink button_sink;
     /** Networking subsystem; NULL until --connect enables it, and whether
@@ -1188,10 +1317,6 @@ struct App
      * screen, and hand the session back with GAMERECONNECT rather than
      * fast-forwarding through a stale stream.
      */
-    /** When we last put bytes on the wire (net/net_keepalive.h). Drives the
-     * NO_TIMEOUT keepalive, which the reference sends only after a full second
-     * of outbound silence -- any real packet resets the wait. */
-    struct NetKeepalive net_keepalive;
     /**
      * When the session is dead, when to dial again, and when to stop.
      *
@@ -1200,6 +1325,7 @@ struct App
      * looks exactly like one that was never lost. See net/net_link_watch.h.
      */
     struct NetLinkWatch net_link;
+    struct AppNetUpkeep net_upkeep;
     /** A replay seek's chase (TORIRS_CONTROL_REPLAY_COORD, replay/replay_chase.h):
      *  the world packets are withheld, so the local player's tile is the
      *  recording's, stated per tick by rs_gameproto_exec.c, and `coord` reads
@@ -1241,11 +1367,9 @@ struct App
     /** The emit list with the viewport's "Loading - please wait." box in it,
      *  for a GPU renderer while the world is blanked
      *  (app_emit_with_loading_box): a copy of `emit` whose commands are
-     *  `loading_box_cmds` (ToriMem_Ui, `loading_box_cap` of them), freed by
+     *  its own, freed by
      *  app_loading_box_free at shutdown. */
-    struct UITreeEmitBuffer loading_box_emit;
-    struct UITreeEmitDesc* loading_box_cmds;
-    int loading_box_cap;
+    struct AppLoadingBox loading_box;
     /** THE HELD WORLD PICTURE (app_world_hold_op, app_viewport.c): while the
      *  viewport is blanked (`blank`), since when on the job's clock
      *  (`blank_since_us`, App_WorldHoldClockUs); whether the renderer has
@@ -1308,13 +1432,10 @@ struct App
     /**
      * The plugin window: its chrome instance, presentation, page rows, choice
      * pool and build stamps. Allocated by App_Init, freed by App_Shutdown;
-     * NULL for the whole session under plugins=none (`plugins_none`), and every
+     * NULL for the whole session under plugins=none (`plugin_boot.none`), and every
      * caller that reaches it tests that. @see plugin/plugin_panel.h.
      */
     struct PluginPanel* plugin_win;
-    /** `plugins=none` (or TORIRS_PLUGINS=none): no plugin registered, builtins
-     *  included, and the platform is never asked for the plugin chrome. */
-    bool plugins_none;
     /**
      * The merged chrome display list, the plugin page's surface picture and
      * the renderer that draws plugin chrome. Allocated by App_Init, freed by
@@ -1332,57 +1453,10 @@ struct App
      * it is not work to do for nobody. One walk per frame is the shape the
      * api documents.
      */
-    /**
-     * What the three tile-highlight triggers were last fired for.
-     *
-     * Clientscripts 5197 / 5203 / 5209 each clear their highlight group and
-     * re-add one tile, so they are fired on the EDGE of their subject changing
-     * rather than every frame -- three dispatches and six highlight ops a
-     * frame to restate what has not moved is not free, and both the pointer
-     * and the player sit still for most of them.
-     *
-     * The current-tile one watches the local player's ROUTE and not `coord`,
-     * because the tile 5203 marks is the route's newest entry while walking:
-     * the server-side tile, which is ahead of the rendered one. See
-     * app_cs2_local_route_signature for what is folded into it.
-     *
-     * Seeded to a value none of the three can take, so the first frame after
-     * login fires all three: a group that starts empty has to be filled once,
-     * and the "switched off" branch has to run once too.
-     * (game/rs_tile_highlight_watch.h)
-     */
-    struct RS_TileHighlightWatch tile_highlight_watch;
 
-    /**
-     * Tiles whose ground-item pile changed since the last logic tick, as
-     * packed absolute coords.
-     *
-     * The ground-items overlay is rebuilt per TILE, by a cache script nothing
-     * in the cache calls (`[script:ground_items_overlay]`) -- the same
-     * arrangement as the three tile refreshers above, because a pile changing
-     * is something only the client knows. The list is drained once per tick
-     * rather than fired from inside the zone executor: one OBJ_ADD burst can
-     * touch the same tile several times, and a script per packet would rebuild
-     * the same overlay three times over.
-     *
-     * `ground_items_refresh_all` is the overflow and the whole-scene case
-     * together -- a rebuild shift, a settings change, more tiles in one tick
-     * than the list holds. It walks every stack in the pool, which is bounded
-     * by the scene and is why the list can stay small.
-     */
-    struct RS_GroundItemsDirty ground_items_dirty;
-    /** The two carrier varps behind the ground-items settings, resolved from
-     *  the revconfig varbits once the varbit table is loaded, the values last
-     *  seen in them, and the aux lists' revisions last seen
-     *  (game/rs_ground_items_dirty.h). */
-    struct RS_GroundItemsSettings ground_items_settings;
-    /** The mouseover subject the debug report line was last printed for,
-     *  folded to one int (game/rs_mouseover_report.h). */
-    struct RS_MouseoverReport mouseover_report;
-    /** Raised when a scripted overlay's layer has gone missing from the tree,
-     *  taken by the next overlay pass, which re-fires every ADD trigger
-     *  (game/rs_client_trigger.h). */
-    struct RS_ClientTriggerRefire client_trigger_refire;
+    /** What the cache's own overlay scripts are fired on the edge of. */
+    struct AppScriptWatch script_watch;
+    struct AppGroundItems ground_items;
 
     /** The highlight groups resolved to things on screen: the list a plugin
      *  walks and the loc highlights kept across frames
@@ -1400,11 +1474,6 @@ struct App
      * App_RunOnce (plugin/plugin_screenshots.h).
      */
     struct PluginScreenshots plugin_screenshots;
-    /** When the plugin config store last moved and is not yet on disk
-     *  (game/rs_save_debounce.h). Same settle delay as prefs_save, for the
-     *  same reason: a script editing state every tick must not be fifty
-     *  writes. */
-    struct RS_SaveDebounce plugin_prefs_save;
     /* The fixed-step accumulator that turns wall time into logic cycles and
      * the cycles a frame-locked frame owes the next; the client's serials
      * (logic cycles run, App_RunOnce calls, the time of the last frame); the
@@ -1509,9 +1578,6 @@ struct App
     /** Raised when async work mutated the tree; App_RunOnce takes it with a
      * relayout + CS1 re-eval request + redraw. */
     struct UITreeRefresh tree_refresh;
-    /** The boot report's first packet and the TORIRS_NET_CHEAT boot cheat:
-     *  each acted on once per run (net/net_once.h). */
-    struct NetOnce net_once;
     /** Every asset wanted and not here, with at most one load in flight for
      *  it (engine/asset_requests.h); the loaders are app/app_assets.c. */
     struct Assets* assets;
@@ -1525,22 +1591,14 @@ struct App
     /* ---- server-driven state (Part 5 packet coverage) ---- */
     /** Audio packet sink (no playback backend). */
     struct RS_Audio audio;
-    /** What the host reported about its audio device before this frame. The
-     *  music player reads it to decide how much to synthesise; zeroed means
-     *  "no device", and nothing is rendered. */
-    struct ToriRS_AudioFeedback audio_feedback;
-    /** Outbound audio requests for the host to hand a backend (App_DrainAudio). */
-    struct ToriRS_AudioQueue audio_out;
+    /** What `audio` plays from and through. */
+    struct AppSound sound;
     /**
      * Device settings that outlive the process: the audio panel's volumes and
      * the rest of the CS2 option store (game/rs_prefs.h). Loaded during boot,
      * mirrored back from the host as the player changes things.
      */
     struct RS_Prefs prefs;
-    /** When prefs last moved and are not yet on disk (game/rs_save_debounce.h).
-     *  A slider drag changes them every tick, so the write waits for the drag
-     *  to settle rather than rewriting the file 50 times a second. */
-    struct RS_SaveDebounce prefs_save;
     /**
      * Camera scripting (CAM_* packets, CAM_UNLOCK included): the targets,
      * eases, shakes, free camera and the read side's event ring
@@ -1809,11 +1867,6 @@ struct App
      *  restated (App_SyncNativeWindowMode). @see ui/canvas_scale.h. */
     struct UICanvasScale client_scale;
 
-    /** The right chrome strip as the last PUBLISHED frame had it: what
-     *  App_MeasureRightChromeStripWidth answers while the frame is not
-     *  settled. @see App_MeasureRightChromeStripWidth. */
-    int chrome_strip_published;
-
     /** Whether the on-screen keyboard should be up and whether the platform
      *  must be told: the scripts' and plugins' requests, what was last pushed,
      *  and the keyboard inset (what the layout subtracts for every row whose
@@ -1822,11 +1875,7 @@ struct App
      *  here with a platform to raise one on. @see App_TakeTextInputChange and
      *  platform/text_input_gate.h. */
     struct TextInputGate text_input_gate;
-    /** The field App_KeyboardPanUpdate last kept in view (a node index, -1
-     *  none), for TORIRS_RESIZE_DEBUG's line when it changes. */
-    int32_t keyboard_pan_field;
 };
-
 
 /**
  * Set the client canvas size — THE setter, and the only place the three copies

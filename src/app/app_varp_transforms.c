@@ -1120,7 +1120,7 @@ app_varp_server_update(
     {
     case 4:
         RS_Audio_SetVolumeLevel(
-            &app->audio, VarPManager_GetVarp(&app->varps, varp_id), &app->audio_out);
+            &app->audio, VarPManager_GetVarp(&app->varps, varp_id), &app->sound.out);
         break;
     case RS_ATTACK_OPTION_CLIENTCODE_PLAYER:
         if( app->features.attack_option_model == TORIRS_ATTACK_OPTION_MODEL_SETTINGS )

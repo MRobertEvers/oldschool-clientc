@@ -129,14 +129,15 @@ static struct AppCkptField const k_fields_scalars[] = {
      * overlays and highlight groups they build are in the checkpoint, so the
      * edges must be the checkpoint's too or a restore re-fires (or skips) a
      * trigger the recorded session did not. */
-    APP_CKPT_FIELD_AS("highlight_last_hover_coord", tile_highlight_watch.hover_coord)
-    APP_CKPT_FIELD_AS("highlight_last_route", tile_highlight_watch.route)
-    APP_CKPT_FIELD_AS("highlight_last_dest_coord", tile_highlight_watch.dest_coord)
-    APP_CKPT_FIELD_AS("highlight_last_mouseover", mouseover_report.last_signature)
-    APP_CKPT_FIELD_UNCOMPARED(ground_items_dirty)
-    APP_CKPT_FIELD_AS("ground_items_settings_seen", ground_items_settings.seen)
-    APP_CKPT_FIELD_AS("ground_items_aux_seen", ground_items_settings.aux_seen)
-    APP_CKPT_FIELD_AS("client_trigger_refire_pending", client_trigger_refire.pending)
+    APP_CKPT_FIELD_AS("highlight_last_hover_coord", script_watch.tile_highlight.hover_coord)
+    APP_CKPT_FIELD_AS("highlight_last_route", script_watch.tile_highlight.route)
+    APP_CKPT_FIELD_AS("highlight_last_dest_coord", script_watch.tile_highlight.dest_coord)
+    APP_CKPT_FIELD_AS("highlight_last_mouseover", script_watch.mouseover.last_signature)
+    { "ground_items_dirty", offsetof(struct App, ground_items.dirty),
+      sizeof(((struct App*)0)->ground_items.dirty), 0 },
+    APP_CKPT_FIELD_AS("ground_items_settings_seen", ground_items.settings.seen)
+    APP_CKPT_FIELD_AS("ground_items_aux_seen", ground_items.settings.aux_seen)
+    APP_CKPT_FIELD_AS("client_trigger_refire_pending", script_watch.trigger_refire.pending)
 };
 
 #undef APP_CKPT_FIELD

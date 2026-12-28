@@ -342,7 +342,7 @@ App_WevSpawn(
      * the config table (or the rebuild's 13x13 descriptor grid, one packet
      * later) out of bounds. Refusing returns NULL; the exec skips the
      * spawn. */
-    if( wire_id == WORLDVIEW_WIRE_ROOT || !WevConfigTable_Has(&app->wev_configs, config_id) ||
+    if( wire_id == WORLDVIEW_WIRE_ROOT || !WevConfigTable_Has(&app->hulls.configs, config_id) ||
         size_x_tiles <= 0 || size_z_tiles <= 0 || size_x_tiles / 8 > WORLD_INSTANCE_ZONES ||
         size_z_tiles / 8 > WORLD_INSTANCE_ZONES )
     {
@@ -355,7 +355,7 @@ App_WevSpawn(
             size_z_tiles);
         return NULL;
     }
-    config = WevConfigTable_Get(&app->wev_configs, config_id);
+    config = WevConfigTable_Get(&app->hulls.configs, config_id);
     /* The wire id is the server's global index for the hull; the view lives
      * in whichever local slot is free. Every slot taken is more hulls in view
      * than this client holds -- wire data past our capacity, refused loudly
@@ -539,7 +539,7 @@ App_WevDespawn(
 
     /* Whatever the flatten strategy built from this deck goes with it, before
      * the slot can be handed to another hull. */
-    app->wev_flat.ops->release_view(app->wev_flat.state, app->scene, id);
+    app->hulls.flat.ops->release_view(app->hulls.flat.state, app->scene, id);
     Wevs_Despawn(&app->wevs, id);
     /* The slot goes back to the pool and the next hull it is given is a
      * different world-entity: the modes SET_INTERACTION_MODE gave this one
@@ -863,8 +863,8 @@ app_wev_bind_view_cameras(
                 sz = max_tile;
 
             if( wev->flattened )
-                app->wev_flat.ops->bind_painter(
-                    app->wev_flat.state,
+                app->hulls.flat.ops->bind_painter(
+                    app->hulls.flat.state,
                     app->scene,
                     &app->worldviews,
                     wev,
@@ -950,8 +950,8 @@ app_wev_bind_frame_xforms(
                 box.pos_z,
                 box.angle);
             if( wev->flattened )
-                app->wev_flat.ops->bind_frame(
-                    app->wev_flat.state, wev, &frame->views[wev->id]);
+                app->hulls.flat.ops->bind_frame(
+                    app->hulls.flat.state, wev, &frame->views[wev->id]);
         }
     }
 }
@@ -1060,22 +1060,22 @@ app_wev_actor_footprint_push(
     int z,
     int size)
 {
-    if( *count == app->wev_actor_footprint_cap )
+    if( *count == app->hulls.footprint_cap )
     {
-        int cap = app->wev_actor_footprint_cap ? app->wev_actor_footprint_cap * 2 : 256;
+        int cap = app->hulls.footprint_cap ? app->hulls.footprint_cap * 2 : 256;
 
-        app->wev_actor_footprints = ToriMem_Realloc(
-            ToriMem_Scene(), app->wev_actor_footprints, (size_t)cap * sizeof(*app->wev_actor_footprints));
-        assert(app->wev_actor_footprints);
-        app->wev_actor_footprint_cap = cap;
+        app->hulls.footprints = ToriMem_Realloc(
+            ToriMem_Scene(), app->hulls.footprints, (size_t)cap * sizeof(*app->hulls.footprints));
+        assert(app->hulls.footprints);
+        app->hulls.footprint_cap = cap;
     }
-    app->wev_actor_footprints[(*count)++] = (struct WevActorFootprint){ .x = x, .z = z, .size = size };
+    app->hulls.footprints[(*count)++] = (struct WevActorFootprint){ .x = x, .z = z, .size = size };
 }
 
 /*
  * The actors a hull may not be drawn flat over (method2832's overlap test):
  * every drawn player, and every drawn npc whose type has an option, at its
- * root-frame position in absolute fine units. Into app->wev_actor_footprints;
+ * root-frame position in absolute fine units. Into app->hulls.footprints;
  * returns the count.
  */
 static int
@@ -1133,7 +1133,7 @@ app_wev_decide_flatten(struct App* app)
     int actor_count = Wevs_ActorOverlapWanted(&app->wevs, aboard) ? app_wev_actor_footprints(app) : 0;
 
     Wevs_SelectRenderStates(
-        &app->wevs, aboard, app->host.world_entity_draw_limit, app->wev_actor_footprints, actor_count);
+        &app->wevs, aboard, app->host.world_entity_draw_limit, app->hulls.footprints, actor_count);
     for( int id = 1; id < WORLDVIEW_MAX; ++id )
         if( Wevs_IsLive(&app->wevs, id) && WorldviewRegistry_IsLive(&app->worldviews, id) )
         {
@@ -1386,7 +1386,7 @@ app_wev_route_actors(struct App* app)
             /* Only on a change. This runs every tick for every player, and
              * "still where they were" is the answer on all but the one tick a
              * boarding capture is actually about. */
-            if( app_wev_debug_enabled() && WevAboardTrace_Changed(&app->aboard_trace, view_id) )
+            if( app_wev_debug_enabled() && WevAboardTrace_Changed(&app->hulls.aboard_trace, view_id) )
             {
                 fprintf(
                     stderr,
@@ -1617,8 +1617,8 @@ app_wev_claim_deck_actors(
     if( view_id == WORLDVIEW_ROOT )
     {
         n = RS_SailingHud_ArrowElementsClaim(&app->sailing_hud, out_element_ids, max);
-        n += app->wev_flat.ops->claim_elements(
-            app->wev_flat.state, out_element_ids + n, max - n);
+        n += app->hulls.flat.ops->claim_elements(
+            app->hulls.flat.state, out_element_ids + n, max - n);
         return n;
     }
     owner = app->world;

@@ -187,11 +187,11 @@ host_hitsplat(
     int* out_policy)
 {
     struct EntityInfoHost const* h = ctx;
-    int resolved = RS_Hitsplats_ResolveType(&h->app->hitsplats, &h->app->varps, type);
+    int resolved = RS_Hitsplats_ResolveType(&h->app->overheads.hitsplats, &h->app->varps, type);
     int policy_type = resolved >= 0 ? resolved : type;
 
-    *out_duration = RS_Hitsplats_DurationFor(&h->app->hitsplats, policy_type);
-    *out_policy = RS_Hitsplats_SlotPolicyFor(&h->app->hitsplats, policy_type);
+    *out_duration = RS_Hitsplats_DurationFor(&h->app->overheads.hitsplats, policy_type);
+    *out_policy = RS_Hitsplats_SlotPolicyFor(&h->app->overheads.hitsplats, policy_type);
 }
 
 /* How long a bar lingers is the healthbar TYPE's (opcode 5). */
@@ -202,7 +202,7 @@ host_headbar_persist(
 {
     struct EntityInfoHost const* h = ctx;
 
-    return RS_Healthbars_TypeFor(&h->app->healthbars, type)->persist_cycles;
+    return RS_Healthbars_TypeFor(&h->app->overheads.healthbars, type)->persist_cycles;
 }
 
 static int

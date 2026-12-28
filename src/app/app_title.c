@@ -547,7 +547,7 @@ app_accounts_begin_signin(
     enum RS_AccountSignInGrant grant,
     int index)
 {
-    char const* connecting = RS_LoginReplies_String(&app->login_replies, "connecting");
+    char const* connecting = RS_LoginReplies_String(&app->title_profile.login_replies, "connecting");
 
     assert(app);
     RS_AccountSignIn_Begin(&app->accounts.signin, grant);
@@ -759,13 +759,13 @@ static void
 app_title_music_tick(struct App* app)
 {
     enum RS_TitleMusicStep step = RS_TitleMusic_Step(
-        &app->title_music,
+        &app->sound.title_music,
         RS_ClientPhase_OnTitle(&app->phase),
         RS_CS2Host_GetOption(
             &app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TITLE_MUSIC_DISABLED) != 0);
 
     if( step == RS_TITLE_MUSIC_PLAY )
-        App_PlaySong(app, RS_TitleMusic_Song(&app->title_music), true, 0, 0);
+        App_PlaySong(app, RS_TitleMusic_Song(&app->sound.title_music), true, 0, 0);
     else if( step == RS_TITLE_MUSIC_STOP )
         App_StopSong(app, 0);
 }
@@ -798,11 +798,11 @@ app_preload_announce(
 
     assert(app);
     assert(step_name);
-    for( int i = 0; i < app->preload.count; i++ )
+    for( int i = 0; i < app->title_profile.preload.count; i++ )
     {
-        if( strcmp(app->preload.steps[i].name, step_name) == 0 )
+        if( strcmp(app->title_profile.preload.steps[i].name, step_name) == 0 )
         {
-            step = &app->preload.steps[i];
+            step = &app->title_profile.preload.steps[i];
             break;
         }
     }
@@ -814,7 +814,7 @@ app_preload_announce(
     RS_Title_SetProgress(
         &app->title,
         step->percent,
-        step->say[0] ? RS_LoginReplies_String(&app->login_replies, step->say) : NULL);
+        step->say[0] ? RS_LoginReplies_String(&app->title_profile.login_replies, step->say) : NULL);
     if( RS_ClientPhase_OnTitle(&app->phase) )
         app_title_state_changed(app);
     return step;
@@ -829,7 +829,7 @@ app_title_progress(
     assert(app);
     assert(string_key);
     RS_Title_SetProgress(
-        &app->title, percent, RS_LoginReplies_String(&app->login_replies, string_key));
+        &app->title, percent, RS_LoginReplies_String(&app->title_profile.login_replies, string_key));
     if( RS_ClientPhase_OnTitle(&app->phase) )
         app_title_state_changed(app);
 }
@@ -903,8 +903,8 @@ app_title_resume_to_login(struct App* app)
         RS_Title_SetScreen(&app->title, app->title.home);
         RS_Title_SetMessages(
             &app->title,
-            RS_LoginReplies_String(&app->login_replies, "session_expired"),
-            RS_LoginReplies_String(&app->login_replies, "choose_account"),
+            RS_LoginReplies_String(&app->title_profile.login_replies, "session_expired"),
+            RS_LoginReplies_String(&app->title_profile.login_replies, "choose_account"),
             NULL);
         RS_ClientPhase_ShowTitle(&app->phase);
         app_title_state_changed(app);
@@ -918,8 +918,8 @@ app_title_resume_to_login(struct App* app)
      * still the right screen. */
     RS_Title_SetMessages(
         &app->title,
-        RS_LoginReplies_String(&app->login_replies, "session_expired"),
-        RS_LoginReplies_String(&app->login_replies, "enter_credentials"),
+        RS_LoginReplies_String(&app->title_profile.login_replies, "session_expired"),
+        RS_LoginReplies_String(&app->title_profile.login_replies, "enter_credentials"),
         NULL);
     RS_ClientPhase_ShowTitle(&app->phase);
     app_title_state_changed(app);
@@ -1158,7 +1158,7 @@ app_title_submit(struct App* app)
 
     /* The client knows WHEN to say this; the revision says what. */
     RS_Title_SetMessages(
-        &app->title, NULL, RS_LoginReplies_String(&app->login_replies, "connecting"), NULL);
+        &app->title, NULL, RS_LoginReplies_String(&app->title_profile.login_replies, "connecting"), NULL);
     RS_ClientPhase_LoginSubmitted(&app->phase);
     app_title_state_changed(app);
     /*
@@ -1449,7 +1449,7 @@ app_title_tick(struct App* app)
             app_title_resume_to_login(app);
             return 1;
         }
-        reply = RS_LoginReplies_Get(&app->login_replies, app->net->login_reply);
+        reply = RS_LoginReplies_Get(&app->title_profile.login_replies, app->net->login_reply);
 
         RS_ClientPhase_ShowTitle(&app->phase);
         if( reply )

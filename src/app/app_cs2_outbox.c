@@ -535,10 +535,10 @@ app_apply_audio_settings(struct App* app)
             music * master / TORIRS_AUDIO_VOLUME_MAX,
             sounds * master / TORIRS_AUDIO_VOLUME_MAX,
             area * master / TORIRS_AUDIO_VOLUME_MAX);
-    RS_Audio_SetMasterVolume(&app->audio, master, &app->audio_out);
-    RS_Audio_SetBusVolume(&app->audio, TORIRS_AUDIO_BUS_MUSIC, music, &app->audio_out);
-    RS_Audio_SetBusVolume(&app->audio, TORIRS_AUDIO_BUS_EFFECTS, sounds, &app->audio_out);
-    RS_Audio_SetBusVolume(&app->audio, TORIRS_AUDIO_BUS_AREA, area, &app->audio_out);
+    RS_Audio_SetMasterVolume(&app->audio, master, &app->sound.out);
+    RS_Audio_SetBusVolume(&app->audio, TORIRS_AUDIO_BUS_MUSIC, music, &app->sound.out);
+    RS_Audio_SetBusVolume(&app->audio, TORIRS_AUDIO_BUS_EFFECTS, sounds, &app->sound.out);
+    RS_Audio_SetBusVolume(&app->audio, TORIRS_AUDIO_BUS_AREA, area, &app->sound.out);
 }
 
 /* Fades arrive in client cycles, 20 ms each, as the MIDI packets' do: both

@@ -1,6 +1,8 @@
 #ifndef SRC_PLATFORM_TEXT_INPUT_GATE_H
 #define SRC_PLATFORM_TEXT_INPUT_GATE_H
 
+#include <stdint.h>
+
 /*
  * Whether the platform's on-screen keyboard (its text input) should be up, and
  * whether that answer has changed since the platform was last told.
@@ -50,6 +52,9 @@ struct TextInputGate
     int effective;
     /** A change waits for the next take. */
     int dirty;
+    /** The field App_KeyboardPanUpdate last kept in view (a node index, -1
+     *  none), for TORIRS_RESIZE_DEBUG's line when it changes. */
+    int32_t pan_field;
 };
 
 /** Nothing wanted, nothing pushed, no inset. */

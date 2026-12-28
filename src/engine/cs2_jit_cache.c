@@ -469,6 +469,13 @@ CS2JitCache_SetMemoryOnly(struct CS2JitCache* cache)
     cache->stats.read_state = CS2JIT_PACK_ABSENT;
 }
 
+bool
+CS2JitCache_MemoryOnly(struct CS2JitCache const* cache)
+{
+    assert(cache);
+    return cache->memory_only;
+}
+
 /* ---- the boot read ------------------------------------------------------- */
 
 void

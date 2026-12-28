@@ -1,6 +1,7 @@
 #ifndef SRC_GAME_RS_PREFS_H
 #define SRC_GAME_RS_PREFS_H
 
+#include "game/rs_save_debounce.h"
 #include "asyncio.h"
 #include "game/rs_cs2_host.h"
 
@@ -70,6 +71,11 @@ struct RS_Prefs
      * alone, and the file does not carry it.
      */
     char const* file;
+
+    /** When this store last moved and is not yet on disk (game/rs_save_debounce.h).
+     *  A slider drag changes them every tick, so the write waits for the drag
+     *  to settle rather than rewriting the file 50 times a second. */
+    struct RS_SaveDebounce save;
 };
 
 /**

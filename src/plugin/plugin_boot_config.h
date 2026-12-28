@@ -23,6 +23,7 @@
  */
 
 #include "features/features.h"
+#include "game/rs_save_debounce.h"
 #include "revconfig/revconfig.h"
 
 #include <stdbool.h>
@@ -30,7 +31,19 @@
 struct PluginBootConfig
 {
     int user_plugins;
+    /** `plugins=none` (or TORIRS_PLUGINS=none): no plugin registered, builtins
+     *  included, and the platform is never asked for the plugin chrome. */
+    bool none;
+    /* Whether this lane can hand a plugin's url to a browser (client.open_url):
+     * set by main.c from the platform, never on a replay or a headless run.
+     * 0 refuses every request. */
+    int open_url_ok;
     char const* prefs_path;
+    /** When the plugin config store last moved and is not yet on disk
+     *  (game/rs_save_debounce.h). Same settle delay as RS_Prefs::save, for the
+     *  same reason: a script editing state every tick must not be fifty
+     *  writes. */
+    struct RS_SaveDebounce prefs_save;
     struct ToriRS_FeatureTable feature_boot;
     struct RevConfigCameraItem feature_boot_camera;
     bool feature_boot_valid;

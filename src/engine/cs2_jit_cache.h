@@ -214,6 +214,10 @@ CS2JitCache_SetStoreMs(
 void
 CS2JitCache_SetMemoryOnly(struct CS2JitCache* cache);
 
+/** Whether that was said: no pack is read or written. */
+bool
+CS2JitCache_MemoryOnly(struct CS2JitCache const* cache);
+
 /* ---- the boot read ------------------------------------------------------ */
 
 /* The DERIVED_READ has been queued (Task_CS2JitPackLoad). Asserts UNREAD. */

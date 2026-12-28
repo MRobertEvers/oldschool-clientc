@@ -215,10 +215,10 @@ App_SavePending(struct App* app)
 {
     assert(app);
     if( RS_Prefs_File(&app->prefs) &&
-        RS_SaveDebounce_Take(&app->prefs_save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
+        RS_SaveDebounce_Take(&app->prefs.save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
         App_TaskDetachSave(app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
     if( app->plugins && PluginBootConfig_PrefsPath(&app->plugin_boot) &&
-        RS_SaveDebounce_Take(&app->plugin_prefs_save, PluginHost_ConfigDirty(app->plugins)) )
+        RS_SaveDebounce_Take(&app->plugin_boot.prefs_save, PluginHost_ConfigDirty(app->plugins)) )
     {
         PluginHost_ConfigClearDirty(app->plugins);
         App_TaskDetachSave(
@@ -323,7 +323,7 @@ app_tick_hooks(struct App* app)
          * sends in a 10s trace of the web client, for 586 bytes total. */
         if( app->net->state == TORIRS_NET_GAME &&
             NetKeepalive_Due(
-                &app->net_keepalive,
+                &app->net_upkeep.keepalive,
                 FrameClockSerial_LogicCycle(&app->frame_clock.serial),
                 APP_NET_KEEPALIVE_CYCLES) )
             APP_NET_SEND(
@@ -358,7 +358,7 @@ app_tick_hooks(struct App* app)
             }
             if( cheat && cheat[0] )
                 fire = NetOnce_CheatFires(
-                    &app->net_once,
+                    &app->net_upkeep.once,
                     FrameClockSerial_LogicCycle(&app->frame_clock.serial),
                     cheat_every);
             if( fire )
@@ -519,8 +519,8 @@ app_tick_hooks(struct App* app)
             listener_x,
             listener_z,
             listener_level,
-            &app->audio_feedback,
-            &app->audio_out);
+            &app->sound.feedback,
+            &app->sound.out);
 
         /* A music request the player holds is installed by a continuation
          * that awaits it (MusicInstallContinuation, above): a newer song replaces an
@@ -716,7 +716,7 @@ app_tick_hooks(struct App* app)
              * Firing it with no tile would run 5197's `tile_on(_6950, 5, 0)`
              * on a coord of -1 and put tile (3, 16383, 16383) in the group.
              */
-            if( RS_TileHighlightWatch_HoverChanged(&app->tile_highlight_watch, hover_coord) )
+            if( RS_TileHighlightWatch_HoverChanged(&app->script_watch.tile_highlight, hover_coord) )
             {
                 if( hover_coord >= 0 )
                 {
@@ -729,7 +729,7 @@ app_tick_hooks(struct App* app)
              * itself -- ACTIVEPLAYER_GETROUTECOORD(0) while walking, `coord`
              * while still -- so
              * the active player is the whole of what it needs. */
-            if( RS_TileHighlightWatch_RouteChanged(&app->tile_highlight_watch, route) )
+            if( RS_TileHighlightWatch_RouteChanged(&app->script_watch.tile_highlight, route) )
             {
                 app_cs2_set_active_player(app, app->world->local_pid);
                 RS_CS2_RunScript(
@@ -757,7 +757,7 @@ app_tick_hooks(struct App* app)
              * with the player's tile reaches the same cleared group without
              * putting a member nobody asked for in it.
              */
-            if( RS_TileHighlightWatch_DestChanged(&app->tile_highlight_watch, dest_coord) )
+            if( RS_TileHighlightWatch_DestChanged(&app->script_watch.tile_highlight, dest_coord) )
             {
                 int const fire_coord = dest_coord >= 0 ? dest_coord : app->host.local_coord;
                 if( fire_coord >= 0 )
@@ -920,9 +920,9 @@ app_tick_hooks(struct App* app)
     {
         if( RS_Prefs_CaptureFromHost(&app->prefs, &app->host) )
             RS_SaveDebounce_Mark(
-                &app->prefs_save, FrameClockSerial_LogicCycle(&app->frame_clock.serial));
+                &app->prefs.save, FrameClockSerial_LogicCycle(&app->frame_clock.serial));
         else if( RS_SaveDebounce_Due(
-                     &app->prefs_save,
+                     &app->prefs.save,
                      FrameClockSerial_LogicCycle(&app->frame_clock.serial),
                      APP_PREFS_SAVE_SETTLE_TICKS) )
         {
@@ -930,7 +930,7 @@ app_tick_hooks(struct App* app)
              * is the middle of a frame. */
             App_TaskDetachSave(
                 app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
-            RS_SaveDebounce_Clear(&app->prefs_save);
+            RS_SaveDebounce_Clear(&app->prefs.save);
         }
     }
 
@@ -943,16 +943,16 @@ app_tick_hooks(struct App* app)
         {
             PluginHost_ConfigClearDirty(app->plugins);
             RS_SaveDebounce_Mark(
-                &app->plugin_prefs_save, FrameClockSerial_LogicCycle(&app->frame_clock.serial));
+                &app->plugin_boot.prefs_save, FrameClockSerial_LogicCycle(&app->frame_clock.serial));
         }
         else if( RS_SaveDebounce_Due(
-                     &app->plugin_prefs_save,
+                     &app->plugin_boot.prefs_save,
                      FrameClockSerial_LogicCycle(&app->frame_clock.serial),
                      APP_PREFS_SAVE_SETTLE_TICKS) )
         {
             App_TaskDetachSave(
                 app, CreateTask_PluginSave(app->plugins, PluginBootConfig_PrefsPath(&app->plugin_boot)));
-            RS_SaveDebounce_Clear(&app->plugin_prefs_save);
+            RS_SaveDebounce_Clear(&app->plugin_boot.prefs_save);
         }
     }
 

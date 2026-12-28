@@ -506,16 +506,16 @@ app_emit_with_loading_box(struct App* app)
     add = (fill ? 1 : 0) + (box ? 3 : 0);
     if( add == 0 )
         return NULL;
-    if( app->loading_box_cap < app->emit.count + add )
+    if( app->loading_box.cap < app->emit.count + add )
     {
         int const cap = app->emit.count + 64;
         struct UITreeEmitDesc* const grown = (struct UITreeEmitDesc*)ToriMem_Realloc(
-            ToriMem_Ui(), app->loading_box_cmds, (size_t)cap * sizeof(*grown));
+            ToriMem_Ui(), app->loading_box.cmds, (size_t)cap * sizeof(*grown));
         assert(grown);
-        app->loading_box_cmds = grown;
-        app->loading_box_cap = cap;
+        app->loading_box.cmds = grown;
+        app->loading_box.cap = cap;
     }
-    cmds = app->loading_box_cmds;
+    cmds = app->loading_box.cmds;
     memcpy(cmds, app->emit.cmds, (size_t)(at + 1) * sizeof(*cmds));
     k = at + 1;
     memset(&cmds[k], 0, (size_t)add * sizeof(*cmds));
@@ -561,21 +561,21 @@ app_emit_with_loading_box(struct App* app)
         k += 3;
     }
     memcpy(&cmds[k], &app->emit.cmds[at + 1], (size_t)(app->emit.count - at - 1) * sizeof(*cmds));
-    app->loading_box_emit = app->emit;
-    app->loading_box_emit.cmds = cmds;
-    app->loading_box_emit.count = app->emit.count + add;
-    app->loading_box_emit.cap = app->loading_box_cap;
-    return &app->loading_box_emit;
+    app->loading_box.emit = app->emit;
+    app->loading_box.emit.cmds = cmds;
+    app->loading_box.emit.count = app->emit.count + add;
+    app->loading_box.emit.cap = app->loading_box.cap;
+    return &app->loading_box.emit;
 }
 
 void
 app_loading_box_free(struct App* app)
 {
     assert(app);
-    ToriMem_Free(ToriMem_Ui(), app->loading_box_cmds);
-    app->loading_box_cmds = NULL;
-    app->loading_box_cap = 0;
-    memset(&app->loading_box_emit, 0, sizeof(app->loading_box_emit));
+    ToriMem_Free(ToriMem_Ui(), app->loading_box.cmds);
+    app->loading_box.cmds = NULL;
+    app->loading_box.cap = 0;
+    memset(&app->loading_box.emit, 0, sizeof(app->loading_box.emit));
 }
 
 /* Centred lines over the game area, optionally filled black first: the lost

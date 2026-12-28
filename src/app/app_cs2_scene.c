@@ -99,9 +99,9 @@ app_cs2_worldentity_config_name(
     struct App* app = (struct App*)user;
 
     assert(app);
-    if( !WevConfigTable_Has(&app->wev_configs, config_id) )
+    if( !WevConfigTable_Has(&app->hulls.configs, config_id) )
         return "null";
-    struct WevConfig const* const config = WevConfigTable_Get(&app->wev_configs, config_id);
+    struct WevConfig const* const config = WevConfigTable_Get(&app->hulls.configs, config_id);
     return config->name ? config->name : "null";
 }
 
@@ -355,7 +355,7 @@ app_ground_items_mark(
         return;
     coord =
         RS_CLIENTOP_COORD(level & 3, world->_base_tile_x + scene_x, world->_base_tile_z + scene_z);
-    RS_GroundItemsDirty_Mark(&app->ground_items_dirty, coord);
+    RS_GroundItemsDirty_Mark(&app->ground_items.dirty, coord);
 }
 
 /* Run the overlay script for one tile: it rebuilds the tile's label from the
@@ -492,7 +492,7 @@ app_ground_items_settings_moved(struct App* app)
         int value;
         if( varbit <= 0 )
             continue;
-        if( RS_GroundItemsSettings_Varp(&app->ground_items_settings, i) < 0 )
+        if( RS_GroundItemsSettings_Varp(&app->ground_items.settings, i) < 0 )
         {
             int const varp = VarPManager_VarbitBaseVar(app->host.varps, varbit);
             if( varp < 0 )
@@ -501,12 +501,12 @@ app_ground_items_settings_moved(struct App* app)
              * a change, and firing here would rebuild every overlay on the
              * first tick after the varbit table lands. */
             RS_GroundItemsSettings_Resolve(
-                &app->ground_items_settings, i, varp, VarPManager_GetVarp(app->host.varps, varp));
+                &app->ground_items.settings, i, varp, VarPManager_GetVarp(app->host.varps, varp));
             continue;
         }
         value = VarPManager_GetVarp(
-            app->host.varps, RS_GroundItemsSettings_Varp(&app->ground_items_settings, i));
-        if( !RS_GroundItemsSettings_VarpChanged(&app->ground_items_settings, i, value) )
+            app->host.varps, RS_GroundItemsSettings_Varp(&app->ground_items.settings, i));
+        if( !RS_GroundItemsSettings_VarpChanged(&app->ground_items.settings, i, value) )
             continue;
         moved = true;
     }
@@ -530,26 +530,26 @@ app_ground_items_tick(struct App* app)
     if( !app->world || !app->world->load_complete || App_UiLogic(app) != APP_UI_LOGIC_CS2 )
         return;
     if( app_ground_items_settings_moved(app) )
-        RS_GroundItemsDirty_MarkAll(&app->ground_items_dirty);
+        RS_GroundItemsDirty_MarkAll(&app->ground_items.dirty);
     /* Aux lists 3/4 are the native Ignore/Highlight inputs. A time-window
      * timer notification can be missed; their revisions cannot. */
     for( int i = 0; i < 2; ++i )
     {
         uint64_t revision = LootStore_VectorRevision(&app->loot, 3 + i);
-        if( RS_GroundItemsSettings_AuxChanged(&app->ground_items_settings, i, revision) )
-            RS_GroundItemsDirty_MarkAll(&app->ground_items_dirty);
+        if( RS_GroundItemsSettings_AuxChanged(&app->ground_items.settings, i, revision) )
+            RS_GroundItemsDirty_MarkAll(&app->ground_items.dirty);
     }
-    if( RS_GroundItemsDirty_TakeRefreshAll(&app->ground_items_dirty) )
+    if( RS_GroundItemsDirty_TakeRefreshAll(&app->ground_items.dirty) )
     {
         app_cs2_set_active_player(app, app->world->local_pid);
         app_ground_items_refresh_scene(app);
-        RS_GroundItemsDirty_Clear(&app->ground_items_dirty);
+        RS_GroundItemsDirty_Clear(&app->ground_items.dirty);
         return;
     }
-    if( app->ground_items_dirty.count <= 0 )
+    if( app->ground_items.dirty.count <= 0 )
         return;
     app_cs2_set_active_player(app, app->world->local_pid);
-    for( int i = 0; i < app->ground_items_dirty.count; i++ )
-        app_ground_items_run_tile(app, app->ground_items_dirty.coords[i]);
-    RS_GroundItemsDirty_Clear(&app->ground_items_dirty);
+    for( int i = 0; i < app->ground_items.dirty.count; i++ )
+        app_ground_items_run_tile(app, app->ground_items.dirty.coords[i]);
+    RS_GroundItemsDirty_Clear(&app->ground_items.dirty);
 }

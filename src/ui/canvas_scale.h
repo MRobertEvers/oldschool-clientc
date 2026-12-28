@@ -58,6 +58,10 @@ struct UICanvasScale
     enum ClientScaleHighDpi high_dpi_auto;
     /** The lane's window mode has been restated once, at plugin host start. */
     bool native_window_mode_synced;
+    /** The right chrome strip as the last PUBLISHED frame had it: what
+     *  App_MeasureRightChromeStripWidth answers while the frame is not
+     *  settled. @see App_MeasureRightChromeStripWidth. */
+    int strip_published;
 };
 
 /** Record the window size a resize reported. Both above 0. */

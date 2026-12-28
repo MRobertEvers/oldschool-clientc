@@ -528,7 +528,7 @@ app_client_triggers_refire(struct App* app)
     RS_OverlayReset(&app->host.tables->overlay);
     /* The pile subjects survive a UI remount just like NPCs and scenery.
      * Rebuild their native CS2 labels at the ordinary ground-items tick. */
-    RS_GroundItemsDirty_MarkAll(&app->ground_items_dirty);
+    RS_GroundItemsDirty_MarkAll(&app->ground_items.dirty);
     app_client_triggers_world_loaded(app, app->world);
 
     pool = &app->world->entities.npc;

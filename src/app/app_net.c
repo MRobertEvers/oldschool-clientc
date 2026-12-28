@@ -275,7 +275,7 @@ App_Logout(struct App* app)
     app_net_forget_session_varps(app);
     /* Reference `stopMidi(false)` plus the effect queue: nothing the world was
      * playing belongs to the screen we are going back to. */
-    RS_Audio_StopAll(&app->audio, &app->audio_out);
+    RS_Audio_StopAll(&app->audio, &app->sound.out);
 
     /*
      * Disarm the reconnect watch.
@@ -619,7 +619,7 @@ app_net_link_watch(
             "net: back after %llu ms away; asking the server (%d ms to answer)\n",
             (unsigned long long)app->net_link.woke_after_ms,
             NET_LINK_WAKE_ANSWER_MS);
-        NetKeepalive_Reset(&app->net_keepalive);
+        NetKeepalive_Reset(&app->net_upkeep.keepalive);
         break;
     case NET_LINK_REESTABLISHED:
         TORIRS_LOG(
@@ -895,7 +895,7 @@ app_pump_net_packets(struct App* app)
             last_exec_packet_type = packet.packet_type;
             /* The first packet of the session, for the boot report: the
              * gap between login_ok and this is the server's, not ours. */
-            if( NetOnce_TakeFirstPacket(&app->net_once) )
+            if( NetOnce_TakeFirstPacket(&app->net_upkeep.once) )
                 ToriRS_BootTelemetry_Markf("net:first_packet:%d", (int)packet.packet_type);
             /*
              * A held RUNCLIENTSCRIPT goes ahead of an interface mount change.

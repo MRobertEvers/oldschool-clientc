@@ -67,7 +67,7 @@ MainBoot_Window(struct MainHost* host)
             /* A plugin's client.open_url goes to a person's browser: never
              * from a headless run (nobody to show it to, and a test run must
              * not open tabs on the desk it runs on) nor a replay. */
-            host->app.plugin_open_url_ok =
+            host->app.plugin_boot.open_url_ok =
                 !(video && (strcmp(video, "dummy") == 0 || strcmp(video, "offscreen") == 0)) &&
                 !host->rsprox_replay.path;
         }
@@ -363,7 +363,7 @@ MainBoot_Window(struct MainHost* host)
          */
         /* plugins=none: no plugin window, so no presentation for one -- the
          * executor's vtable is not even made (App_Init set the flag). */
-        if( !host->app.plugins_none )
+        if( !host->app.plugin_boot.none )
         {
             /* The manifest says which, the env var overrides it -- the same
              * precedence TORIRS_CHROME_THEME has over the theme beside it, and

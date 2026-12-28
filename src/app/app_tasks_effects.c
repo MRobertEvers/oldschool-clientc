@@ -250,14 +250,14 @@ app_curve_table_fill(
     assert(app);
     script = CacheProvider_ClientScriptGet(app->provider, script_id);
     assert(script);
-    if( !app->curve_vm )
+    if( !app->curves.vm )
     {
-        app->curve_vm = CS2VM2_Acquire(app->host.vms);
-        assert(app->curve_vm);
-        CS2VM2_BindHost(app->curve_vm, app, app_curve_host_exec);
+        app->curves.vm = CS2VM2_Acquire(app->host.vms);
+        assert(app->curves.vm);
+        CS2VM2_BindHost(app->curves.vm, app, app_curve_host_exec);
     }
-    thread = CS2VM2_ThreadMain(app->curve_vm);
-    values = World_CurveTablesAdd(&app->curve_tables, script_id);
+    thread = CS2VM2_ThreadMain(app->curves.vm);
+    values = World_CurveTablesAdd(&app->curves.tables, script_id);
     for( int progress = 0; progress <= WORLD_CURVE_PROGRESS_MAX; progress++ )
     {
         struct CS2VM2_ThreadError err = { 0 };
@@ -514,7 +514,7 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
                 app_curve_script_assert_pure(app, self->curve_scripts[i]);
             for( int c = 0; c < 3; c++ )
             {
-                if( !World_CurveTablesHas(&app->curve_tables, p->curve[c]) )
+                if( !World_CurveTablesHas(&app->curves.tables, p->curve[c]) )
                     app_curve_table_fill(app, p->curve[c]);
             }
         }
@@ -1063,7 +1063,7 @@ App_WorldScriptedProjSpawn(
     src_z = sp->src_z * 128 + 64;
     /* Raw: the deob subtracts the packet's height from the ground as it is. */
     src_y = app_effects_ground(app, world, src_x, src_z, sp->src_level) - sp->src_height;
-    World_SetCurveTables(world, &app->curve_tables);
+    World_SetCurveTables(world, &app->curves.tables);
     idx = World_ProjectileSpawn(
         world,
         -1,

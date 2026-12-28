@@ -610,8 +610,8 @@ App_WorldRebuildShift(
     /* Every pile is on a different tile now, and some fell off the scene
      * entirely -- so every ground-items overlay has to be rebuilt against the
      * new origin, and the ones with nothing left under them destroyed. */
-    RS_GroundItemsDirty_MarkAll(&app->ground_items_dirty);
-    RS_GroundItemsDirty_Clear(&app->ground_items_dirty);
+    RS_GroundItemsDirty_MarkAll(&app->ground_items.dirty);
+    RS_GroundItemsDirty_Clear(&app->ground_items.dirty);
     /* Plugin objects are anchored to ABSOLUTE tiles, which the shift does not
      * move -- so they are torn down here and re-placed against the new origin
      * once the scene is up (app_plugin_objects_rebuild, from the world-loaded

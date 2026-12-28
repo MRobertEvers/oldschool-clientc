@@ -172,7 +172,7 @@ App_MeasureRightChromeStripWidth(struct App const* app)
      * do not wait. Ours can park on a read, and what the tree holds then is
      * not a size anything should be grown to. @see app.h. */
     if( !App_FrameSettled(app) )
-        return app->chrome_strip_published;
+        return app->client_scale.strip_published;
     return UITree_MeasureRightChromeStripWidth(app->tree);
 }
 
@@ -885,9 +885,9 @@ App_KeyboardPanUpdate(struct App* app)
         if( pan < 0 )
             pan = 0;
     }
-    if( field != app->keyboard_pan_field )
+    if( field != app->text_input_gate.pan_field )
     {
-        app->keyboard_pan_field = field;
+        app->text_input_gate.pan_field = field;
         if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
             TORIRS_REPORT("keyboard field -> node %d box %d,%d %dx%d\n", (int)field, field >= 0 ? x : 0,
                           field >= 0 ? y : 0, field >= 0 ? w : 0, field >= 0 ? h : 0);

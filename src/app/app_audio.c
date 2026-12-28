@@ -44,9 +44,9 @@ App_SetAudioFeedback(
 {
     assert(app);
     if( feedback )
-        app->audio_feedback = *feedback;
+        app->sound.feedback = *feedback;
     else
-        memset(&app->audio_feedback, 0, sizeof(app->audio_feedback));
+        memset(&app->sound.feedback, 0, sizeof(app->sound.feedback));
 }
 
 void
@@ -128,5 +128,5 @@ App_DrainAudio(
     int max)
 {
     assert(app);
-    return ToriRS_AudioQueue_Drain(&app->audio_out, out, max);
+    return ToriRS_AudioQueue_Drain(&app->sound.out, out, max);
 }

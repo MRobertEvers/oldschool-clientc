@@ -1002,6 +1002,10 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	cfgstore/cfgstore.c cfgstore/cfgstore_build.c cfgstore/cfgstore_disk.c \
 	app/app_audio.c \
 	app/app_boot.c \
+	app/app_cs2_jit.c \
+	app/app_editor_session.c \
+	app/app_features.c \
+	app/app_workers.c \
 	app/app_device_lock.c \
 	app/app_script_debug.c \
 	app/app_scene_export.c \

@@ -88,7 +88,7 @@ app_overlay_build_healthbar(
     int lift)
 {
     struct RS_HealthbarType const* type =
-        RS_Healthbars_TypeFor(&app->healthbars, combat->healthbar_type);
+        RS_Healthbars_TypeFor(&app->overheads.healthbars, combat->healthbar_type);
     int cycle = app->world->cycle;
     /* -1 is the common "this type has no sprites" state, and EnsureSprite
      * answers -1 for it as well -- so the pair is resolved unconditionally and
@@ -343,7 +343,7 @@ app_overlay_build_entity(
          * the unresolved type before it swaps.
          */
         int const splat_type =
-            RS_Hitsplats_ResolveType(&app->hitsplats, &app->varps, combat->damage_types[i]);
+            RS_Hitsplats_ResolveType(&app->overheads.hitsplats, &app->varps, combat->damage_types[i]);
 
         /* A resolved -1 is the cache saying "draw nothing for this hit". No
          * record in cache.osrs239 says it; it is honoured anyway, because the
@@ -393,7 +393,7 @@ app_overlay_build_entity(
          */
         snprintf(text, sizeof(text), "%d", combat->damage_values[i]);
         {
-            int splat_sprite = RS_Hitsplats_SpriteFor(&app->hitsplats, splat_type);
+            int splat_sprite = RS_Hitsplats_SpriteFor(&app->overheads.hitsplats, splat_type);
             int splat_scene = -1;
             int splat_frame = 0;
             bool from_archive = false;
@@ -438,7 +438,7 @@ app_overlay_build_entity(
              * at load, and 1359's canvas is one px wider than its art, which
              * put every number of odd pixel width one px right.
              */
-            if( app->hitsplats.count > 0 && !from_archive )
+            if( app->overheads.hitsplats.count > 0 && !from_archive )
             {
                 int body_w = 0;
                 int body_trim_x = 0;
@@ -499,7 +499,7 @@ app_overlay_build_entity(
                  * pixels high. A dat1 cache has no table and answers 0, which is
                  * Client.ts's layout unchanged.
                  */
-                int const text_dy = RS_Hitsplats_TextOffsetYFor(&app->hitsplats, splat_type);
+                int const text_dy = RS_Hitsplats_TextOffsetYFor(&app->overheads.hitsplats, splat_type);
                 struct UITreeEntityOverlay num = {
                     .kind = UITREE_ENTITY_OVERLAY_TEXT,
                     .x = text_cx + 1,
@@ -716,7 +716,7 @@ app_entity_overlay_layout(struct App* app)
             /* The layer is gone but the record is not: a tree rebuild. Every
              * overlay is in the same state, so this is raised once and acted
              * on at the top of the next pass. */
-            RS_ClientTriggerRefire_Raise(&app->client_trigger_refire);
+            RS_ClientTriggerRefire_Raise(&app->script_watch.trigger_refire);
             continue;
         }
         /* Projection failure is camera-owned visibility, not script-owned

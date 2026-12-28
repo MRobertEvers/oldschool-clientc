@@ -600,8 +600,13 @@ def find_reach_ins(root):
             path = os.path.join(directory, filename)
             if os.path.normpath(path) == os.path.normpath(os.path.join(root, "app.c")):
                 continue
-            # The App layer: app.c plus src/app/. Its units share App by design.
-            if os.path.normpath(directory) == os.path.normpath(os.path.join(root, "app")):
+            # The App layer: app.c plus src/app/. Its units share App by design,
+            # and src/app/test/ is the layer's own tests: they build a stack App
+            # and include app/app_internal.h, which nothing outside the layer may.
+            if os.path.normpath(directory) in (
+                os.path.normpath(os.path.join(root, "app")),
+                os.path.normpath(os.path.join(root, "app", "test")),
+            ):
                 continue
             with open(path, encoding="utf-8", errors="replace") as handle:
                 text = handle.read()
