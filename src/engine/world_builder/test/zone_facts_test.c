@@ -9,6 +9,7 @@
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/torirs_map_from_rscache.h"
 #include "engine/world_builder/world_builder.h"
+#include "engine/world_builder/world_wire_parts.h"
 #include "mem/torirs_mem.h"
 #include "varp/varp_manager.h"
 #include "world/world.h"
@@ -201,6 +202,9 @@ zone_facts_build(
         WorldBuilder_BuildBeginCenterzone(builder, cx, 50, 104);
     while( !WorldBuilder_BuildStep(builder, NULL, NULL) )
         ;
+    /* What a model reaches is known when its zone is made. */
+    for( int zone = 0; zone < builder->zone_facts.size * builder->zone_facts.size; zone++ )
+        WorldBuilder_ZoneMake(builder, zone);
     facts = builder->zone_facts;
     WorldBuilder_BuildEnd(builder);
     WorldBuilder_Free(builder);
