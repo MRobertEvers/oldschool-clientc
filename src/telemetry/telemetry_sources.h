@@ -96,7 +96,8 @@
     X(FRAME_HISTORY,   "frame_history",   SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS) \
     X(WORLD_SWAP,      "world_swap",      EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
     X(RETIRED_38,      "retired_38",      COUNTER,  0,                    0,                    0)                      \
-    X(HELPER_PROFILE,  "helper_profile",  COUNTER,  TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID, TORI_TELEM_HELPER_PROFILE_DEFAULT, TORI_TELEM_SINK_STDERR)
+    X(HELPER_PROFILE,  "helper_profile",  COUNTER,  TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID, TORI_TELEM_HELPER_PROFILE_DEFAULT, TORI_TELEM_SINK_STDERR) \
+    X(WORLD_AREAS,     "world_areas",     EVENT,    TORI_TELEM_P_NATIVE,  0,                    TORI_TELEM_SINK_STDERR)
 /* clang-format on */
 
 #endif /* SRC_TELEMETRY_TELEMETRY_SOURCES_H */

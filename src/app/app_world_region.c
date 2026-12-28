@@ -345,6 +345,34 @@ region_locs(struct Task_WorldRegion* self)
     return self->pending > 0;
 }
 
+/* What the world stream is told of the window (tools/worldstream_areas.py). */
+static void
+region_area_line(
+    struct AppWorldStream const* s,
+    struct AppWorldRegion const* region,
+    uint8_t const* same)
+{
+    int const places = region->at.side * region->at.side;
+    char marks[WORLD_STREAM_SIDE_MAX * WORLD_STREAM_SIDE_MAX + 1];
+
+    if( !TORI_TELEM_ON(WORLD_AREAS) )
+        return;
+    for( int i = 0; i < places; i++ )
+        marks[i] = same[i] ? '1' : '0';
+    marks[places] = '\0';
+    TORI_TELEM_LINE(
+        WORLD_AREAS,
+        "world_areas: window view=%d region=%u at=%d,%d/%d units=%u edit=%d same=%s\n",
+        s->view,
+        region->id,
+        region->at.base_x,
+        region->at.base_z,
+        region->at.side,
+        region->units,
+        region->patch != NULL,
+        marks);
+}
+
 /* It has come, and is looked over: how much there is to read, and what of the
  * window before it is the same. */
 static void
@@ -372,6 +400,7 @@ region_made(
     maker->read_units = WorldRegionReader_Units(&maker->reader);
     maker->units = maker->read_units + region_rests_units(s, maker);
     region->units = maker->units;
+    region_area_line(s, region, same);
     WorldStream_RegionMade(s->module, region->id, region->units, same);
     ToriMem_Free(ToriMem_Scene(), same);
 }

@@ -81,6 +81,20 @@ struct AppWorldZone
 
 /* ---- the module ----------------------------------------------------------- */
 
+/* Something in the zone is other than its map has it: the server changed it, or it was
+ * made without a neighbour (tools/worldstream_areas.py). */
+static void
+stream_zone_changed(
+    struct AppWorldStream* s,
+    int zone_x,
+    int zone_z,
+    char const* why)
+{
+    TORI_TELEM_LINE(
+        WORLD_AREAS, "world_areas: changed view=%d at=%d,%d why=%s\n", s->view, zone_x, zone_z, why);
+    WorldStream_ZoneChanged(s->module, zone_x, zone_z);
+}
+
 struct AppWorldStream*
 app_world_stream_of(
     struct App const* app,
@@ -341,6 +355,24 @@ stream_zone_landed(
         stream_busy(s, zone);
 }
 
+/* All that makes it is done: how much there is of it, in the world stream's words. */
+static void
+stream_zone_made(
+    struct AppWorldStream* s,
+    struct AppWorldZone const* zone,
+    uint32_t bytes)
+{
+    TORI_TELEM_LINE(
+        WORLD_AREAS,
+        "world_areas: zone id=%u region=%u at=%d,%d bytes=%u\n",
+        zone->id,
+        zone->region,
+        zone->x,
+        zone->z,
+        bytes);
+    WorldStream_ZoneMade(s->module, zone->id, (bytes + 1023u) / 1024u, bytes);
+}
+
 static void
 stream_make(
     struct AppWorldStream* s,
@@ -367,7 +399,7 @@ stream_make(
     if( source->reader.zone_first[in.zone] == source->reader.zone_first[in.zone + 1] )
     {
         /* It has no element: there is nothing to make. */
-        WorldStream_ZoneMade(s->module, zone->id, 0, 0);
+        stream_zone_made(s, zone, 0);
         return;
     }
     in.window = app_world_region_window(s, source);
@@ -428,7 +460,6 @@ stream_made(
 {
     struct AppWorldZoneMaking* const making = zone->making;
     struct CoopWorldZoneOut const* head;
-    uint32_t kb;
 
     if( !CoopJob_HasPart(&making->job) )
     {
@@ -445,8 +476,7 @@ stream_made(
     WorldZoneReader_Begin(
         &making->reader, COOP_PARCEL_READ_AT(making->part, head->bytes, void), (size_t)head->size);
     zone->content = making->reader.head.content;
-    kb = ((uint32_t)head->size + 1023u) / 1024u;
-    WorldStream_ZoneMade(s->module, zone->id, kb, (uint32_t)head->size);
+    stream_zone_made(s, zone, (uint32_t)head->size);
     return true;
 }
 
@@ -477,7 +507,7 @@ stream_land(
     /* A list of squares is wanted again by an edit alone, which says itself what is
      * other. */
     if( reader->head.lacks && region->ask.kind != WORLD_BUILD_CHUNKLIST )
-        WorldStream_ZoneChanged(s->module, command->zone_x, command->zone_z);
+        stream_zone_changed(s, command->zone_x, command->zone_z, "lacks");
     stream_making_end(zone);
     /* The models it was made from. */
     if( app_world_alone(s->app) )
@@ -598,7 +628,15 @@ stream_parts(
     zone->parts = ToriMem_Alloc(ToriMem_Scene(), ((size_t)count + 1u) * sizeof(*zone->parts));
     assert(zone->parts);
     for( int i = 0; i < count; i++ )
+    {
         zone->parts[i] = (struct WorldStreamPart){ cut[i].bytes, cut[i].vertices };
+        TORI_TELEM_LINE(
+            WORLD_AREAS,
+            "world_areas: part id=%u bytes=%u vertices=%u\n",
+            zone->id,
+            cut[i].bytes,
+            cut[i].vertices);
+    }
     WorldStream_Parts(s->module, zone->id, zone->parts, count);
     return true;
 }
@@ -857,10 +895,11 @@ stream_changes(struct AppWorldStream* s)
     for( int i = 0; region->reader.zones && i < region->at.side * region->at.side; i++ )
         if( ToriDraw_SceneZoneIsLive(s->app->scene, region->reader.zones[i]) &&
             ToriDraw_SceneZoneChanged(s->app->scene, region->reader.zones[i]) )
-            WorldStream_ZoneChanged(
-                s->module,
+            stream_zone_changed(
+                s,
                 region->at.base_x + i % region->at.side,
-                region->at.base_z + i / region->at.side);
+                region->at.base_z + i / region->at.side,
+                "game");
     s->changes = s->app->scene->zones_changed;
     s->changes_told = true;
 }
@@ -1302,8 +1341,10 @@ app_world_stream_held(
 {
     struct AppWorldStream* const s = app_world_stream_of(app, WORLDVIEW_ROOT);
 
-    if( s && s->module )
-        WorldStream_Held(s->module, (uint32_t)packets);
+    if( !s || !s->module )
+        return;
+    TORI_TELEM_LINE(WORLD_AREAS, "world_areas: held packets=%d\n", packets);
+    WorldStream_Held(s->module, (uint32_t)packets);
 }
 
 /* ---- the rebuild of a view, for whoever waits it out ------------------------ */

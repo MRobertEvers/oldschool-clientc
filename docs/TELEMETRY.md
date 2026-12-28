@@ -104,6 +104,7 @@ watches (`world_watch`) are what report a world drawn black.
 | 37 WORLD_SWAP | `world_swap` | event | N A W | N A W | stderr, web | -- | The per-rebuild `world_swap:` summary and event. |
 | 38 RETIRED_38 | -- | | | | | | Was `ui_stats` (TORIRS_STATS), deleted 2026-12-03. |
 | 39 HELPER_PROFILE | `helper_profile` | counter | N A | in a `make HELPER_PROFILE=1` build | stderr | -- | Who calls the ARMv7 divide helpers and strcmp/strncmp, by call site, every 600 frames: `helper_profile:` lines (src/perf/memcpy_profile.h, perf/helper_profile_arm.S). A build of its own (below); off, no call is recorded. |
+| 40 WORLD_AREAS | `world_areas` | event | N | -- | stderr | -- | What the world stream is told of an area: `world_areas:` a line for a window (its units, and which places are as before), for a zone (its bytes) and for its parts; for a zone that was changed, and for the packets held. tools/worldstream_areas.py makes the areas of the world stream's test of them. |
 
 ## Aliases
 
