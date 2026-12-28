@@ -35,7 +35,7 @@ struct Task_Dat2ClientScriptTableLoad
 static enum ToriRS_TaskStep
 Task_Dat2ClientScriptTableLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2ClientScriptTableLoad* task =
         (struct Task_Dat2ClientScriptTableLoad*)task_base;
@@ -43,7 +43,7 @@ Task_Dat2ClientScriptTableLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
+    STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
 
     table = StoreRead_TakeListing(&task->read);
     if( !table )

@@ -49,7 +49,7 @@ app_boot_bar_font_scene_id(struct App* app);
 static enum ToriRS_TaskStep
 Task_AppBoot_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io);
+    struct ToriRS_Pass* pass);
 static void
 Task_AppBoot_Free(struct ToriRS_Task* base);
 static void
@@ -62,7 +62,7 @@ app_open_tree(
 static enum ToriRS_TaskStep
 Task_OpenSubRefresh_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io);
+    struct ToriRS_Pass* pass);
 static void
 Task_OpenSubRefresh_Free(struct ToriRS_Task* base);
 static void
@@ -686,7 +686,7 @@ app_login_warm_ask(struct Task_AppBoot* self)
 static enum ToriRS_TaskStep
 Task_AppBoot_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_AppBoot* self = (struct Task_AppBoot*)base;
     struct App* app = self->app;
@@ -727,7 +727,7 @@ Task_AppBoot_Step(
         /* The block an earlier boot built from these same containers. */
         if( app_boot_cfgstore_cache_name(self) )
         {
-            ToriRS_IO_QueueDerivedRead(io->door, &self->ask, self->cfgstore_cache_name);
+            ToriRS_IO_QueueDerivedRead(pass->door, &self->ask, self->cfgstore_cache_name);
             PT_TASK_AWAIT_READ(&self->ask);
             {
                 struct ToriRS_IOItem* item = &self->ask.item;
@@ -766,7 +766,7 @@ Task_AppBoot_Step(
         if( self->cfgstore_cache_name[0] )
         {
             struct CfgStore const* built = CacheProvider_CfgStore(app->provider);
-            ToriRS_IO_QueueDerivedWrite(io->door, &self->ask, self->cfgstore_cache_name, (void*)built, (int)built->total_bytes);
+            ToriRS_IO_QueueDerivedWrite(pass->door, &self->ask, self->cfgstore_cache_name, (void*)built, (int)built->total_bytes);
             PT_TASK_AWAIT_READ(&self->ask);
             ToriRS_IO_ClearItem(&self->ask.item);
             self->cfgstore_cache_name[0] = '\0';
@@ -1906,7 +1906,7 @@ app_move_sub_relink(
 static enum ToriRS_TaskStep
 Task_OpenSubRefresh_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_OpenSubRefresh* self = (struct Task_OpenSubRefresh*)base;
     struct App* app = self->app;

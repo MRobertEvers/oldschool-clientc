@@ -20,15 +20,15 @@ struct Lane
 {
     struct RSCache_Dat2Disk* disk;
     struct PlatformX_IO* px;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     struct ToriRS_IOAsk ask;
 };
 
 static void
 process(struct Lane* lane)
 {
-    PlatformX_IO_Process(lane->px, lane->io->door);
-    ToriRS_IO_Sent(lane->io->door);
+    PlatformX_IO_Process(lane->px, lane->pass->door);
+    ToriRS_IO_Sent(lane->pass->door);
     assert(!lane->ask.item.pending);
 }
 
@@ -61,11 +61,11 @@ same_dat2(
 
     if( CoopFetch_NeedsKey(key) )
     {
-        CoopFetch_AskKey(lane->io->door, &lane->ask, key);
+        CoopFetch_AskKey(lane->pass->door, &lane->ask, key);
         process(lane);
         CHECK(CoopFetch_TakeKey(&lane->ask, &square) == COOP_OK, "the client's own store answers for a key");
     }
-    CoopFetch_Ask(lane->io->door, &lane->ask, key);
+    CoopFetch_Ask(lane->pass->door, &lane->ask, key);
     process(lane);
     parcel = CoopFetch_Take(&lane->ask, key, &square, &status);
     want = RSCache_Dat2DiskArchiveNewLoadDecrypted(
@@ -103,10 +103,10 @@ same_dat1(
     struct CoopParcel* parcel;
     enum CoopStatus status = COOP_OK;
 
-    CoopFetch_Ask(lane->io->door, &lane->ask, key);
+    CoopFetch_Ask(lane->pass->door, &lane->ask, key);
     process(lane);
     parcel = CoopFetch_Take(&lane->ask, key, &none, &status);
-    ToriRS_IO_QueueCache(lane->io->door, &lane->ask, 0, CoopArchiveBytes_KeyTable(key), CoopArchiveBytes_KeyArchive(key),
+    ToriRS_IO_QueueCache(lane->pass->door, &lane->ask, 0, CoopArchiveBytes_KeyTable(key), CoopArchiveBytes_KeyArchive(key),
         (int)CoopArchiveBytes_KeySpace(key));
     process(lane);
     want = item->data;
@@ -147,7 +147,7 @@ listing(
     enum CoopStatus status;
     struct CoopParcel* parcel;
 
-    CoopFetch_Ask(lane->io->door, &lane->ask, key);
+    CoopFetch_Ask(lane->pass->door, &lane->ask, key);
     process(lane);
     parcel = CoopFetch_Take(&lane->ask, key, &(struct CoopFetchKey){ 0 }, &status);
     CHECK(status == COOP_OK && parcel->lent.memory == want, "what a table lists");
@@ -160,13 +160,13 @@ lane_open(struct Lane* lane)
 {
     memset(lane, 0, sizeof(*lane));
     lane->px = PlatformX_IO_New();
-    lane->io = ToriRS_IOBatch_New();
+    lane->pass = ToriRS_Pass_New();
 }
 
 static void
 lane_close(struct Lane* lane)
 {
-    ToriRS_IOBatch_Free(lane->io);
+    ToriRS_Pass_Free(lane->pass);
     PlatformX_IO_Free(lane->px);
 }
 

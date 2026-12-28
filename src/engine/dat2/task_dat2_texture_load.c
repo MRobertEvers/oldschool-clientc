@@ -356,7 +356,7 @@ struct Task_Dat2TextureSpriteLoad
 static enum ToriRS_TaskStep
 Task_Dat2TextureSpriteLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2TextureSpriteLoad* task = (struct Task_Dat2TextureSpriteLoad*)task_base;
     struct RSCache_Dat2DiskArchive const* archive;
@@ -364,7 +364,7 @@ Task_Dat2TextureSpriteLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, task->sprite_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )
@@ -451,7 +451,7 @@ texture_add(
 static enum ToriRS_TaskStep
 Task_Dat2TextureLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2TextureLoad* task = (struct Task_Dat2TextureLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -469,7 +469,7 @@ Task_Dat2TextureLoad_Step(
     {
         if( RSCache_Dat2UsesProcTextures(CacheProvider_Profile(&task->bc->base), true) )
         {
-            STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
                 CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MATERIALS, 0));
             archive = StoreRead_Dat2(&task->read);
             /* Another texture's load may have made it meanwhile. */
@@ -501,7 +501,7 @@ Task_Dat2TextureLoad_Step(
 
         /* RS2 gives every texture id its own archive, so there is no shared group to memoise
          * — one load per id. */
-        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
             CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->texture_id));
         archive = StoreRead_Dat2(&task->read);
         if( archive )
@@ -542,7 +542,7 @@ Task_Dat2TextureLoad_Step(
             task->dep_texture_id = task->dep_textures[task->dep_texture_cursor];
             if( !proctex_program_get(task->bc, task->dep_texture_id) )
             {
-                STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+                STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
                     CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->dep_texture_id));
                 archive = StoreRead_Dat2(&task->read);
                 dep = NULL;
@@ -606,7 +606,7 @@ Task_Dat2TextureLoad_Step(
      * load entirely instead of re-decompressing it per texture. */
     if( !dat2_buildcache_texture_get(task->bc, task->texture_id) )
     {
-        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
             CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, 0));
         archive = StoreRead_Dat2(&task->read);
         if( archive )

@@ -135,13 +135,13 @@ publish(
 static enum ToriRS_TaskStep
 Task_Dat2WorldMapGeographyLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2WorldMapGeographyLoad* task =
         (struct Task_Dat2WorldMapGeographyLoad*)task_base;
     struct CoopParcel* part;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&task->pt);
     CoopJob_Start(task->bc->base.coop, &task->task, &task->job, COOP_KIND_WORLDMAP_REGION,
         (uint64_t)(uint32_t)task->key + 1u,

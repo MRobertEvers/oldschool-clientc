@@ -138,12 +138,12 @@ struct Task_SpotanimLoad
 static enum ToriRS_TaskStep
 Task_SpotanimLoad_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_SpotanimLoad* self = (struct Task_SpotanimLoad*)base;
     struct App* app = self->app;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     (void)Assets_Await(
         app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->spotanim_id, ASSET_CONFIG_SPOTANIM), &self->pending);

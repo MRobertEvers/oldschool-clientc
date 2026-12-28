@@ -171,7 +171,7 @@ runner_init(
     int role)
 {
     runner->queue = ToriRS_TaskQueue_New();
-    runner->io = ToriRS_IOBatch_New();
+    runner->pass = ToriRS_Pass_New();
     runner->px = px;
     runner->role = role;
     runner->parallel = 1;
@@ -183,7 +183,7 @@ static void
 runner_free(struct TaskRunner* runner)
 {
     ToriRS_TaskQueue_Free(runner->queue);
-    ToriRS_IOBatch_Free(runner->io);
+    ToriRS_Pass_Free(runner->pass);
 }
 
 static void

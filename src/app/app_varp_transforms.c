@@ -47,13 +47,13 @@ struct Task_AppNpcTransform
 static enum ToriRS_TaskStep
 Task_NpcMultiResolve_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io);
+    struct ToriRS_Pass* pass);
 static void
 Task_NpcMultiResolve_Free(struct ToriRS_Task* base);
 static enum ToriRS_TaskStep
 Task_NpcMultiLoad_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io);
+    struct ToriRS_Pass* pass);
 static void
 Task_NpcMultiLoad_Free(struct ToriRS_Task* base);
 static int
@@ -78,12 +78,12 @@ app_varp_refresh_loc_transforms(
 static enum ToriRS_TaskStep
 Task_NpcMultiResolve_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_NpcMultiResolve* self = (struct Task_NpcMultiResolve*)base;
     struct App* app = self->app;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
 
     self->current_npc_id = self->base_npc_id;
@@ -166,7 +166,7 @@ CreateTask_NpcMultiResolve(
 static enum ToriRS_TaskStep
 Task_NpcMultiLoad_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_NpcMultiLoad* self = (struct Task_NpcMultiLoad*)base;
     struct App* app = self->app;
@@ -386,7 +386,7 @@ app_npc_varp_retype_apply(
 static enum ToriRS_TaskStep
 Task_AppNpcTransform_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_AppNpcTransform* self = (struct Task_AppNpcTransform*)base;
     struct App* app = self->app;

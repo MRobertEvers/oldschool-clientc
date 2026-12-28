@@ -293,7 +293,7 @@ slot_owner_now(
 static enum ToriRS_TaskStep
 Task_SlotMountRefresh_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_SlotMountRefresh* self = (struct Task_SlotMountRefresh*)base;
 

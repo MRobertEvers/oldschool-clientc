@@ -44,7 +44,7 @@ model_add(
 static enum ToriRS_TaskStep
 Task_ModelLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_ModelLoad* const task = (struct Task_ModelLoad*)task_base;
     struct CoopParcel* part;

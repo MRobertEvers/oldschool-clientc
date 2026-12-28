@@ -62,11 +62,11 @@ start_decode(struct Task_Dat2SkeletalLoad* self)
 static enum ToriRS_TaskStep
 Task_Dat2SkeletalLoad_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SkeletalLoad* self = (struct Task_Dat2SkeletalLoad*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     if( !dat2_buildcache_reference_table_has(self->bc, RSCACHE_DAT2_TABLE_ANIMAYAS) )
     {

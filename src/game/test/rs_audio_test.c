@@ -239,7 +239,7 @@ test_prefs_persistence(void)
     struct RS_Prefs loaded;
     struct RS_CS2Host host;
     struct PlatformX_IO* px;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     struct ToriRS_Task* task;
 
     printf("client preferences round trip\n");
@@ -277,12 +277,12 @@ test_prefs_persistence(void)
      * reads is the one the platform wrote. */
     px = PlatformX_IO_New();
     CHECK(px != NULL, "platform io available");
-    io = ToriRS_IOBatch_New();
+    pass = ToriRS_Pass_New();
     task = CreateTask_PrefsSave(&saved, path);
-    while( task_step(task, io) != TORIRS_STEP_DONE )
+    while( task_step(task, pass) != TORIRS_STEP_DONE )
     {
-        PlatformX_IO_Process(px, io->door);
-        ToriRS_IO_Sent(io->door);
+        PlatformX_IO_Process(px, pass->door);
+        ToriRS_IO_Sent(pass->door);
     }
     task_free(task);
     CHECK(access(path, F_OK) == 0, "preferences written");
@@ -294,10 +294,10 @@ test_prefs_persistence(void)
     RS_CS2Host_SetOption(&host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_AREA_VOLUME, 100);
     RS_CS2Host_SetOption(&host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME, 100);
     task = CreateTask_PrefsLoad(&loaded, path);
-    while( task_step(task, io) != TORIRS_STEP_DONE )
+    while( task_step(task, pass) != TORIRS_STEP_DONE )
     {
-        PlatformX_IO_Process(px, io->door);
-        ToriRS_IO_Sent(io->door);
+        PlatformX_IO_Process(px, pass->door);
+        ToriRS_IO_Sent(pass->door);
     }
     task_free(task);
     RS_Prefs_ApplyToHost(&loaded, &host);
@@ -375,10 +375,10 @@ test_prefs_persistence(void)
     remove(path);
     memset(&loaded, 0, sizeof(loaded));
     task = CreateTask_PrefsLoad(&loaded, path);
-    while( task_step(task, io) != TORIRS_STEP_DONE )
+    while( task_step(task, pass) != TORIRS_STEP_DONE )
     {
-        PlatformX_IO_Process(px, io->door);
-        ToriRS_IO_Sent(io->door);
+        PlatformX_IO_Process(px, pass->door);
+        ToriRS_IO_Sent(pass->door);
     }
     task_free(task);
     CHECK(
@@ -394,7 +394,7 @@ test_prefs_persistence(void)
     CHECK(
         RS_CS2Host_UiScaleMode(&host) == RS_CS2_UI_SCALE_MODE_BICUBIC,
         "an invalid scaling mode is clamped to the dropdown domain");
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     PlatformX_IO_Free(px);
 }
 
@@ -770,7 +770,7 @@ struct harness
     struct CacheProvider* provider;
     struct TaskRunner runner;
     struct TaskRunner compute;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     struct ToriRS_TaskQueue* task_queue;
     struct PlatformX_IO* px;
     struct Dat1BuildCache* dat1_bc;
@@ -793,13 +793,13 @@ harness_free(struct harness* harness)
         ToriRS_TaskQueue_Free(harness->task_queue);
     if( harness->compute.queue )
         ToriRS_TaskQueue_Free(harness->compute.queue);
-    if( harness->compute.io )
-        ToriRS_IOBatch_Free(harness->compute.io);
+    if( harness->compute.pass )
+        ToriRS_Pass_Free(harness->compute.pass);
     g_compute = NULL;
     Assets_Free(g_assets);
     g_assets = NULL;
-    if( harness->io )
-        ToriRS_IOBatch_Free(harness->io);
+    if( harness->pass )
+        ToriRS_Pass_Free(harness->pass);
     /* After the queues: their loaders let their renders go. */
     CoopBridge_Free(harness->coop);
     ToriPlatform_WorkerThread_Free(harness->worker);
@@ -868,7 +868,7 @@ harness_init(
         &harness->audio, dat1 ? ToriRS_Features_LostCity() : ToriRS_Features_OSRS());
     ToriRS_AudioQueue_Reset(&harness->queue);
 
-    harness->io = ToriRS_IOBatch_New();
+    harness->pass = ToriRS_Pass_New();
     harness->task_queue = ToriRS_TaskQueue_New();
     harness->px = PlatformX_IO_New();
 
@@ -906,14 +906,14 @@ harness_init(
     harness->compute.queue = ToriRS_TaskQueue_New();
     /* One runner with the load queue: a load joins its compute half. */
     ToriRS_TaskQueue_SetTriggers(harness->compute.queue, ToriRS_TaskQueue_Triggers(harness->task_queue));
-    harness->compute.io = ToriRS_IOBatch_New();
+    harness->compute.pass = ToriRS_Pass_New();
     harness->compute.px = harness->px;
     harness->compute.role = TASK_RUNNER_ROLE_BACKGROUND;
     harness->compute.parallel = 1;
     g_compute = &harness->compute;
 
     harness->runner.queue = harness->task_queue;
-    harness->runner.io = harness->io;
+    harness->runner.pass = harness->pass;
     harness->runner.px = harness->px;
     /* As the client's: a load waits for reads that are behind it here. */
     harness->runner.role = TASK_RUNNER_ROLE_PARALLEL;

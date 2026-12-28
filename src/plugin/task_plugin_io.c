@@ -225,7 +225,7 @@ plugin_manifest_parse(struct Task_PluginBoot* task, char const* data, int size)
 }
 
 static enum ToriRS_TaskStep
-Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
 {
     struct Task_PluginBoot* task = (struct Task_PluginBoot*)task_base;
     struct ToriRS_IOItem* item;
@@ -236,7 +236,7 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
      *    installed -- so it is not reported. */
     if( task->manifest_path[0] )
     {
-        ToriRS_IO_QueueScript(io->door, &task->ask, task->manifest_path);
+        ToriRS_IO_QueueScript(pass->door, &task->ask, task->manifest_path);
         TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
         item = &task->ask.item;
@@ -266,7 +266,7 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
             /* Looked up again on each side of the yield: a local does not
              * survive PT_YIELD, so one read after it is whatever the stack
              * holds on the resuming call. */
-            ToriRS_IO_QueueScript(io->door, &task->ask,
+            ToriRS_IO_QueueScript(pass->door, &task->ask,
                 PluginDrive_ScriptPartPath(task->entries[task->at].name, task->part));
             TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
@@ -283,7 +283,7 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
             ToriRS_IO_ClearItem(item);
         }
 
-        ToriRS_IO_QueueScript(io->door, &task->ask, task->entries[task->at].source);
+        ToriRS_IO_QueueScript(pass->door, &task->ask, task->entries[task->at].source);
         TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
         item = &task->ask.item;
@@ -344,7 +344,7 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
     /* 3. Settings, now that every plugin that owns a section exists. */
     if( task->prefs_path[0] )
     {
-        ToriRS_IO_QueueFileRead(io->door, &task->ask, task->prefs_path);
+        ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->prefs_path);
         TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
         item = &task->ask.item;
@@ -466,7 +466,7 @@ plugin_asset_take(struct Task_PluginAssetRead* task, struct ToriRS_IOItem* item)
 }
 
 static enum ToriRS_TaskStep
-Task_PluginAssetRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+Task_PluginAssetRead_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
 {
     struct Task_PluginAssetRead* task = (struct Task_PluginAssetRead*)task_base;
     struct ToriRS_IOItem* item;
@@ -475,7 +475,7 @@ Task_PluginAssetRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* 
 
     if( task->saved_path[0] )
     {
-        ToriRS_IO_QueueFileRead(io->door, &task->ask, task->saved_path);
+        ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->saved_path);
         TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
         item = &task->ask.item;
@@ -489,7 +489,7 @@ Task_PluginAssetRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* 
         ToriRS_IO_ClearItem(item);
     }
 
-    ToriRS_IO_QueueScript(io->door, &task->ask, task->shipped_path);
+    ToriRS_IO_QueueScript(pass->door, &task->ask, task->shipped_path);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     item = &task->ask.item;
@@ -595,14 +595,14 @@ struct Task_PluginScriptRead
 };
 
 static enum ToriRS_TaskStep
-Task_PluginScriptRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+Task_PluginScriptRead_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
 {
     struct Task_PluginScriptRead* task = (struct Task_PluginScriptRead*)task_base;
     struct ToriRS_IOItem* item;
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueScript(io->door, &task->ask, task->path);
+    ToriRS_IO_QueueScript(pass->door, &task->ask, task->path);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     item = &task->ask.item;
@@ -683,14 +683,14 @@ struct Task_PluginLaunch
 };
 
 static enum ToriRS_TaskStep
-Task_PluginLaunch_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+Task_PluginLaunch_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
 {
     struct Task_PluginLaunch* task = (struct Task_PluginLaunch*)task_base;
     struct ToriRS_IOItem* item;
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueScript(io->door, &task->ask, task->path);
+    ToriRS_IO_QueueScript(pass->door, &task->ask, task->path);
     item = &task->ask.item;
     item->data = task->body;
     item->data_size = task->size;
@@ -815,14 +815,14 @@ struct Task_PluginFileRead
 };
 
 static enum ToriRS_TaskStep
-Task_PluginFileRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+Task_PluginFileRead_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
 {
     struct Task_PluginFileRead* task = (struct Task_PluginFileRead*)task_base;
     struct ToriRS_IOItem* item;
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileRead(io->door, &task->ask, task->path);
+    ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->path);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     item = &task->ask.item;
@@ -889,14 +889,14 @@ struct Task_PluginAssetWrite
 };
 
 static enum ToriRS_TaskStep
-Task_PluginAssetWrite_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+Task_PluginAssetWrite_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
 {
     struct Task_PluginAssetWrite* task = (struct Task_PluginAssetWrite*)task_base;
     struct ToriRS_IOItem* item;
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileWrite(io->door, &task->ask, task->path, task->data, task->size);
+    ToriRS_IO_QueueFileWrite(pass->door, &task->ask, task->path, task->data, task->size);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     item = &task->ask.item;
@@ -966,14 +966,14 @@ struct Task_PluginSave
 };
 
 static enum ToriRS_TaskStep
-Task_PluginSave_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+Task_PluginSave_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
 {
     struct Task_PluginSave* task = (struct Task_PluginSave*)task_base;
     struct ToriRS_IOItem* item;
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileWrite(io->door, &task->ask, task->path, task->data, task->size);
+    ToriRS_IO_QueueFileWrite(pass->door, &task->ask, task->path, task->data, task->size);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     item = &task->ask.item;

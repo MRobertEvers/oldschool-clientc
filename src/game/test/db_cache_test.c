@@ -49,11 +49,11 @@ static int g_fail = 0;
 static void
 run_task(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_Pass* pass,
     struct PlatformX_IO* px,
     struct ToriRS_Task* task)
 {
-    struct TaskRunner runner = { .queue = queue, .io = io, .px = px, .parallel = 1 };
+    struct TaskRunner runner = { .queue = queue, .pass = pass, .px = px, .parallel = 1 };
 
     assert(task);
     ToriRS_TaskQueue_Add(queue, task);
@@ -112,7 +112,7 @@ main(void)
         return 0;
     }
 
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
@@ -163,10 +163,10 @@ main(void)
 
     /* Pre-load the resources the opcodes will read (so exec_db finds them
      * resident and does not need to drive a yield/reload cycle). */
-    run_task(queue, io, px, CreateTask_DbTableIndexLoad(provider, 0));
-    run_task(queue, io, px, CreateTask_DbTableLoad(provider, 0));
-    run_task(queue, io, px, CreateTask_DbRowLoad(provider, 0));
-    run_task(queue, io, px, CreateTask_DbRowLoad(provider, 3997));
+    run_task(queue, pass, px, CreateTask_DbTableIndexLoad(provider, 0));
+    run_task(queue, pass, px, CreateTask_DbTableLoad(provider, 0));
+    run_task(queue, pass, px, CreateTask_DbRowLoad(provider, 0));
+    run_task(queue, pass, px, CreateTask_DbRowLoad(provider, 3997));
 
     CHECK(CacheProvider_DbTableHas(provider, 0), "table 0 (DBTABLE) loaded");
     CHECK(CacheProvider_DbTableIndexHas(provider, 0), "table 0 index loaded");
@@ -406,7 +406,7 @@ main(void)
     dat2_buildcache_free(bc);
     ToriRS_TaskQueue_Free(queue);
     CoopBridge_Free(coop);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
 
     if( g_fail )
     {

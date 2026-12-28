@@ -80,7 +80,7 @@ collect_unique_objs(struct Task_UIBuilderAssetsLoad* self)
 static enum ToriRS_TaskStep
 Task_UIBuilderAssetsLoad_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_UIBuilderAssetsLoad* self = (struct Task_UIBuilderAssetsLoad*)base;
     assert(self->builder);

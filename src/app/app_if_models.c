@@ -66,7 +66,7 @@ app_if_player_model_get(
 static enum ToriRS_TaskStep
 Task_AppIfPlayerModel_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io);
+    struct ToriRS_Pass* pass);
 static void
 Task_AppIfPlayerModel_Free(struct ToriRS_Task* base);
 static void
@@ -402,12 +402,12 @@ app_if_player_model_compose(
 static enum ToriRS_TaskStep
 Task_AppIfPlayerModel_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_AppIfPlayerModel* self = (struct Task_AppIfPlayerModel*)base;
     struct App* app = self->app;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
 
     /* BODYTYPE scans the complete idk table; OBJ needs its wearpos triplet.

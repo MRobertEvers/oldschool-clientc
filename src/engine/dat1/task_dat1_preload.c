@@ -328,7 +328,7 @@ compose_caption(
 static enum ToriRS_TaskStep
 Task_Dat1Preload_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1Preload* task = (struct Task_Dat1Preload*)task_base;
     struct RSCache_FileListDat* jagfile = NULL;
@@ -373,12 +373,12 @@ Task_Dat1Preload_Step(
                 TASK_AWAIT_FRAME(
                     &task->task,
                     &task->pt,
-                    io,
+                    pass,
                     TORIRS_RENDER_BOOT_BAR,
                     task->step->percent,
                     task->caption);
 
-            STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
                 CoopArchiveBytes_SpaceKey(
                     COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, task->slot->archive));
             jagfile = StoreRead_Jagfile(&task->read);
@@ -471,7 +471,7 @@ Task_Dat1Preload_Step(
             TASK_AWAIT_FRAME(
                 &task->task,
                 &task->pt,
-                io,
+                pass,
                 TORIRS_RENDER_BOOT_BAR,
                 task->step->percent,
                 task->caption);
@@ -513,7 +513,7 @@ Task_Dat1Preload_Step(
 
             /* The read is what puts it in the platform's own store: the bytes
              * are for whoever loads it later. */
-            STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read, task->key);
+            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->key);
             StoreRead_End(&task->read);
             task->done++;
 
@@ -529,7 +529,7 @@ Task_Dat1Preload_Step(
                 TASK_AWAIT_FRAME(
                     &task->task,
                     &task->pt,
-                    io,
+                    pass,
                     TORIRS_RENDER_BOOT_BAR,
                     task->step->percent,
                     task->caption);

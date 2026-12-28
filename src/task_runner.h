@@ -71,7 +71,7 @@
 struct TaskRunner
 {
     struct ToriRS_TaskQueue* queue;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     Platform_IO* px;
     /** May the walk pass over a parked task and run the ones behind it? */
     int parallel;
@@ -324,19 +324,19 @@ TaskRunner_SetClock(
     void* now_ud)
 {
     assert(runner);
-    assert(runner->io);
+    assert(runner->pass);
     assert(now_us);
-    runner->io->slice.now_us = now_us;
-    runner->io->slice.now_ud = now_ud;
+    runner->pass->slice.now_us = now_us;
+    runner->pass->slice.now_ud = now_ud;
 }
 
 static inline uint64_t
 TaskRunner_Now(struct TaskRunner const* runner)
 {
     assert(runner);
-    assert(runner->io);
-    assert(runner->io->slice.now_us);
-    return runner->io->slice.now_us(runner->io->slice.now_ud);
+    assert(runner->pass);
+    assert(runner->pass->slice.now_us);
+    return runner->pass->slice.now_us(runner->pass->slice.now_ud);
 }
 
 /*
@@ -392,8 +392,8 @@ static inline struct ToriRS_FrameAsk const*
 TaskRunner_FrameAsked(struct TaskRunner const* runner)
 {
     assert(runner);
-    assert(runner->io);
-    return &runner->io->frame;
+    assert(runner->pass);
+    return &runner->pass->frame;
 }
 
 /* Does a task on this queue wait for a frame that has not been shown yet? */
@@ -410,8 +410,8 @@ static inline void
 TaskRunner_RenderShown(struct TaskRunner* runner)
 {
     assert(runner);
-    assert(runner->io);
-    ToriRS_Trigger_FireIfPrimed(&runner->io->frame.shown);
+    assert(runner->pass);
+    ToriRS_Trigger_FireIfPrimed(&runner->pass->frame.shown);
 }
 
 /* Latch, or clear, the owner's "last pump left work parked" (`had_work`). */
@@ -688,16 +688,16 @@ TaskRunner_Step(struct TaskRunner* runner)
 
     assert(runner);
     assert(runner->queue);
-    assert(runner->io);
+    assert(runner->pass);
     assert(runner->px);
-    timed = runner->io->slice.deadline_us != 0;
+    timed = runner->pass->slice.deadline_us != 0;
     TaskProf_PassBegin(runner, &prof, timed);
     runner->passes++;
     TaskRunnerTelemetry_Pass(&runner->telemetry);
     LongFrame_TaskChainBreak();
 
     Platform_IO_Pump(runner->px);
-    ToriRS_IO_Settle(runner->io->door);
+    ToriRS_IO_Settle(runner->pass->door);
 
     runner->stepping++;
     for( task = runner->queue->head; task && !render; task = next )
@@ -737,23 +737,23 @@ TaskRunner_Step(struct TaskRunner* runner)
         if( timed && had_turn )
         {
             /* Overlapping and timed: only a task that has had its turn
-             * this pump is passed over, for the slice or for the batch;
+             * this pump is passed over, for the slice or for how much is asked for;
              * the walk goes on to the ones that have not. */
-            if( spent || ToriRS_SliceOver(&runner->io->slice) )
+            if( spent || ToriRS_SliceOver(&runner->pass->slice) )
             {
                 spent = 1;
                 continue;
             }
-            if( runner->io->door->active_count >= TASK_RUNNER_SLICE_READS_MAX )
+            if( runner->pass->door->active_count >= TASK_RUNNER_SLICE_READS_MAX )
                 continue;
         }
 
         task->turn = runner->pump;
-        owed = timed && !had_turn && !runner->io->slice.ledger;
+        owed = timed && !had_turn && !runner->pass->slice.ledger;
         if( task->unit.amount > 0 && task->unit.kind != LEDGER_NO_KIND )
         {
             /* The unit it was refused last time. */
-            if( !owed && !ToriRS_SliceFits(&runner->io->slice, task->unit.kind, task->unit.amount) )
+            if( !owed && !ToriRS_SliceFits(&runner->pass->slice, task->unit.kind, task->unit.amount) )
             {
                 task_runner_refused(runner, task);
                 passed_refused = 1;
@@ -766,11 +766,11 @@ TaskRunner_Step(struct TaskRunner* runner)
         row = TaskRunnerTelemetry_Run(&runner->telemetry, task);
         TaskProf_StepBegin(runner, &prof, task);
         LongFrame_TaskBegin(task->name);
-        step = ToriRS_TaskQueue_RunTurn(runner->queue, runner->io, task, owed);
+        step = ToriRS_TaskQueue_RunTurn(runner->queue, runner->pass, task, owed);
         LongFrame_TaskEnd();
         TaskProf_StepEnd(runner, &prof, task, step);
-        if( runner->io->slice.ledger )
-            Ledger_Done(runner->io->slice.ledger);
+        if( runner->pass->slice.ledger )
+            Ledger_Done(runner->pass->slice.ledger);
         if( step == TORIRS_STEP_DONE )
         {
             /* Freed; the successor taken before it ran stands. */
@@ -795,7 +795,7 @@ TaskRunner_Step(struct TaskRunner* runner)
             task_runner_refused(runner, task);
             /* The pass is spent only if the slice is; a unit refused by the
              * ledger does not end the round for the others. */
-            if( runner->io->slice.spent )
+            if( runner->pass->slice.spent )
                 spent = 1;
         }
 
@@ -807,10 +807,10 @@ TaskRunner_Step(struct TaskRunner* runner)
     LongFrame_TaskChainBreak();
     TaskProf_PassEnd(runner);
 
-    TaskRunnerTelemetry_PassEnd(&runner->telemetry, runner->io->door->active_count, ran, waiting);
-    TaskProf_ReadsSent(runner, runner->io->door->active_count);
-    Platform_IO_Process(runner->px, runner->io->door);
-    ToriRS_IO_Sent(runner->io->door);
+    TaskRunnerTelemetry_PassEnd(&runner->telemetry, runner->pass->door->active_count, ran, waiting);
+    TaskProf_ReadsSent(runner, runner->pass->door->active_count);
+    Platform_IO_Process(runner->px, runner->pass->door);
+    ToriRS_IO_Sent(runner->pass->door);
 
     runner->progressed = ran;
     if( render )
@@ -849,18 +849,18 @@ TaskRunner_RunAlone(
     Platform_IO* px,
     struct ToriRS_Task* task)
 {
-    struct ToriRS_IOBatch* const io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* const pass = ToriRS_Pass_New();
     int guard = 0;
 
     assert(px);
     assert(task);
-    while( task_step(task, io) != TORIRS_STEP_DONE && guard++ < 8 )
+    while( task_step(task, pass) != TORIRS_STEP_DONE && guard++ < 8 )
     {
-        Platform_IO_Process(px, io->door);
-        ToriRS_IO_Sent(io->door);
+        Platform_IO_Process(px, pass->door);
+        ToriRS_IO_Sent(pass->door);
     }
     task_free(task);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
 }
 
 static inline char const*
@@ -1149,8 +1149,8 @@ TaskRunner_StepUntil(
     int lone;
 
     assert(runner);
-    assert(runner->io);
-    assert(deadline_us == 0 || runner->io->slice.now_us);
+    assert(runner->pass);
+    assert(deadline_us == 0 || runner->pass->slice.now_us);
     /* The main and the parallel queue are drained, never given a deadline (app.h). */
     if( deadline_us != 0 && (runner->role == TASK_RUNNER_ROLE_PARALLEL || runner->role == TASK_RUNNER_ROLE_MAIN) )
     {
@@ -1162,18 +1162,18 @@ TaskRunner_StepUntil(
     lone = deadline_us != 0 && !runner->in_pump;
     if( lone )
         TaskRunner_PumpBegin(runner);
-    runner->io->slice.deadline_us = deadline_us;
-    runner->io->slice.spent = 0;
+    runner->pass->slice.deadline_us = deadline_us;
+    runner->pass->slice.spent = 0;
     /* THE ONE PLACE a slice is made one in which a unit may not fit: only on
      * the background queue (and a role-less test runner). */
-    runner->io->slice.sliced =
+    runner->pass->slice.sliced =
         runner->role == TASK_RUNNER_ROLE_BACKGROUND || runner->role == TASK_RUNNER_ROLE_NONE;
-    runner->io->slice.ledger = deadline_us != 0 && runner->io->slice.sliced ? runner->ledger : NULL;
+    runner->pass->slice.ledger = deadline_us != 0 && runner->pass->slice.sliced ? runner->ledger : NULL;
     stat = TaskRunner_Step(runner);
-    runner->io->slice.ledger = NULL;
-    runner->io->slice.deadline_us = 0;
-    runner->io->slice.spent = 0;
-    runner->io->slice.sliced = 0;
+    runner->pass->slice.ledger = NULL;
+    runner->pass->slice.deadline_us = 0;
+    runner->pass->slice.spent = 0;
+    runner->pass->slice.sliced = 0;
     if( lone )
         runner->in_pump = 0;
     return stat;

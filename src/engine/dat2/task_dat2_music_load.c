@@ -105,7 +105,7 @@ struct Task_Dat2MusicPatchLoad
 static enum ToriRS_TaskStep
 Task_Dat2MusicPatchLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2MusicPatchLoad* task = (struct Task_Dat2MusicPatchLoad*)task_base;
     struct RSCache_Dat2DiskArchive const* archive;
@@ -121,7 +121,7 @@ Task_Dat2MusicPatchLoad_Step(
     }
     else
     {
-        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
             CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_PATCHES, task->patch_id));
         archive = StoreRead_Dat2(&task->read);
         if( archive )
@@ -333,7 +333,7 @@ install_sample(
 static enum ToriRS_TaskStep
 Task_Dat2MusicLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2MusicLoad* task = (struct Task_Dat2MusicLoad*)task_base;
     struct CoopParcel* part;

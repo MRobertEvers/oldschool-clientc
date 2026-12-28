@@ -167,7 +167,7 @@ example_init(struct Example* ex)
 
     memset(ex, 0, sizeof(*ex));
     ex->runner.queue = ToriRS_TaskQueue_New();
-    ex->runner.io = ToriRS_IOBatch_New();
+    ex->runner.pass = ToriRS_Pass_New();
     ex->runner.px = &ex->px;
     ex->runner.parallel = 1;
     ex->assets = Assets_New(ToriRS_TaskQueue_Triggers(ex->runner.queue));
@@ -186,7 +186,7 @@ example_free(struct Example* ex)
     TEST_ASSERT(ex->runner.queue->head == NULL, "every task ended");
     TEST_ASSERT(RS_Pending_Listed(ex->index) == 0, "every row ended");
     ToriRS_TaskQueue_Free(ex->runner.queue);
-    ToriRS_IOBatch_Free(ex->runner.io);
+    ToriRS_Pass_Free(ex->runner.pass);
     RS_Pending_Free(ex->index);
     Assets_Free(ex->assets);
 }
@@ -673,11 +673,11 @@ struct Task_Gate
 static enum ToriRS_TaskStep
 Task_Gate_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Gate* self = (struct Task_Gate*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     PT_TASK_AWAIT_TRIGGER(self->gate);
     PT_END(&self->pt);

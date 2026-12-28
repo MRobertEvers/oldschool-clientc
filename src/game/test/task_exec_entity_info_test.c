@@ -107,13 +107,13 @@ trace_has_id(
 static void
 run_task_to_done(struct ToriRS_Task* task)
 {
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
     enum ToriRS_TaskStep step;
     do
-        step = task_step(task, io);
+        step = task_step(task, pass);
     while( step != TORIRS_STEP_DONE );
     task_free(task);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
 }
 
 static void
@@ -613,7 +613,7 @@ test_multinpc_interface_head_loads_selected_child(void)
     struct VarPType varp_type = { 0 };
     struct ToriRS_Npctype* shell = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*shell));
     struct ToriRS_Npctype* child = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*child));
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
 
     memset(&app, 0, sizeof(app));
     app.net = test_net();
@@ -642,7 +642,7 @@ test_multinpc_interface_head_loads_selected_child(void)
     CacheProvider_SetAssetQueue(&provider, app.frame_runner.queue);
     App_AssetsInit(&app);
     App_PendingInit(&app);
-    io = ToriRS_IOBatch_New();
+    pass = ToriRS_Pass_New();
     app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     TEST_ASSERT(app.scene != NULL, "chathead fixture scene initialized");
     UITreeSceneBridge_Init(&app.bridge, app.scene, &provider);
@@ -665,7 +665,7 @@ test_multinpc_interface_head_loads_selected_child(void)
     for( int turn = 0; turn < 8; turn++ )
     {
         TestContinuations_BetweenTurns(app.pending);
-        (void)ToriRS_TaskQueue_Run(app.frame_runner.queue, io);
+        (void)ToriRS_TaskQueue_Run(app.frame_runner.queue, pass);
     }
     TEST_ASSERT(RS_Pending_Listed(app.pending) == 0, "multiNpc chathead load completes");
     /* Both configs are resident, and the resolve reads each rung through
@@ -683,7 +683,7 @@ test_multinpc_interface_head_loads_selected_child(void)
     UIIfModels_Free(&app.if_models);
     UITreeSceneBridge_Free(&app.bridge);
     ToriDraw_SceneFree(app.scene);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     ToriRS_TaskQueue_Free(app.frame_runner.queue);
     App_PendingFree(&app);
     VarPManager_Free(&app.varps);
@@ -1034,7 +1034,7 @@ test_npc_info_from_an_ended_session_applies_nothing(void)
     struct EntityFixture fx;
     RsprotInfoOp ops[3];
     struct ToriRS_Task* task;
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
     enum ToriRS_TaskStep st;
     int spawns;
 
@@ -1046,7 +1046,7 @@ test_npc_info_from_an_ended_session_applies_nothing(void)
     memset(&ops[2], 0, sizeof(ops[2]));
     ops[2].kind = RSPROT_OP_DELTA_XZ;
     task = CreateTask_ExecNpcInfoOps(&fx.app, ops, 3);
-    st = task_step(task, io);
+    st = task_step(task, pass);
     TEST_ASSERT(st == TORIRS_STEP_WAIT && task->park_req.on == TORIRS_PARK_COUNT, "it waits on the config");
     TEST_ASSERT(npc_in_slot(&fx.app, 9) == NULL, "nothing applied yet");
     spawns = drive_count(&fx.app, RS_EVENT_NPC_SPAWN, NULL, NULL);
@@ -1059,7 +1059,7 @@ test_npc_info_from_an_ended_session_applies_nothing(void)
     g_config_resident = 1;
     Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_CONFIG, 903, ASSET_CONFIG_NPC), true);
     do
-        st = task_step(task, io);
+        st = task_step(task, pass);
     while( st != TORIRS_STEP_DONE && task->park_req.on == TORIRS_PARK_NONE );
     TEST_ASSERT(st == TORIRS_STEP_DONE, "it ends");
     TEST_ASSERT(npc_in_slot(&fx.app, 9) == NULL, "the ended session's npc is not spawned");
@@ -1068,7 +1068,7 @@ test_npc_info_from_an_ended_session_applies_nothing(void)
         World_TestPoolIterateCount(&fx.app.world->entities.npc) == 0, "nor in the world");
     TEST_ASSERT(drive_count(&fx.app, RS_EVENT_NPC_SPAWN, NULL, NULL) == spawns, "nor announced");
     task_free(task);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     fixture_free(&fx);
 }
 

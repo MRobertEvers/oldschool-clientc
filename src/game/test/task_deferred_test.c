@@ -125,7 +125,7 @@ runner_init(
 {
     memset(runner, 0, sizeof(*runner));
     runner->queue = ToriRS_TaskQueue_New();
-    runner->io = ToriRS_IOBatch_New();
+    runner->pass = ToriRS_Pass_New();
     runner->px = (Platform_IO*)px;
     runner->parallel = parallel;
     runner->role = role;
@@ -152,9 +152,9 @@ queues_free(struct Queues* q)
     ToriRS_TaskQueue_Free(q->deferred.queue);
     ToriRS_TaskQueue_Free(q->parallel.queue);
     ToriRS_TaskQueue_Free(q->main.queue);
-    ToriRS_IOBatch_Free(q->deferred.io);
-    ToriRS_IOBatch_Free(q->parallel.io);
-    ToriRS_IOBatch_Free(q->main.io);
+    ToriRS_Pass_Free(q->deferred.pass);
+    ToriRS_Pass_Free(q->parallel.pass);
+    ToriRS_Pass_Free(q->main.pass);
 }
 
 /* ---- tasks ---------------------------------------------------------------- */
@@ -171,11 +171,11 @@ struct Decode
 static enum ToriRS_TaskStep
 Decode_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Decode* self = (struct Decode*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     while( self->done < self->units )
     {
@@ -215,11 +215,11 @@ struct Waiting
 static enum ToriRS_TaskStep
 Waiting_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Waiting* self = (struct Waiting*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     while( ++self->ran < self->turns )
         TASK_YIELD_PUMP(&self->task, &self->pt);
@@ -269,11 +269,11 @@ struct Root
 static enum ToriRS_TaskStep
 Root_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Root* self = (struct Root*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     for( int i = 0; i < self->children; i++ )
         (void)Task_Spawn(&self->task, &new_decode(3)->task, &self->pending);
@@ -335,12 +335,12 @@ struct Reader
 static enum ToriRS_TaskStep
 Reader_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Reader* self = (struct Reader*)base;
 
     PT_BEGIN(&self->pt);
-    ToriRS_IO_QueueCache(io->door, &self->ask, 0, 2, 7, 0);
+    ToriRS_IO_QueueCache(pass->door, &self->ask, 0, 2, 7, 0);
     PT_TASK_AWAIT_READ(&self->ask);
     self->took = 1;
     ToriRS_IO_ClearItem(&self->ask.item);
@@ -388,7 +388,7 @@ test_step_landed(void)
     /* The read lands: only the reader takes its step. */
     land_all(&q.px);
     TEST_CHECK(!TaskRunner_HasLanded(&q.deferred));
-    ToriRS_IO_Settle(q.deferred.io->door);
+    ToriRS_IO_Settle(q.deferred.pass->door);
     TEST_CHECK(TaskRunner_HasLanded(&q.deferred));
     (void)TaskRunner_StepLanded(&q.deferred, g_now_us);
     TEST_CHECK(busy->done == busy_before);
@@ -414,11 +414,11 @@ struct Gated
 static enum ToriRS_TaskStep
 Gated_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Gated* self = (struct Gated*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     TASK_AWAIT_JOIN(&self->task, &self->pt, *self->gate);
     while( self->steps < self->after )
@@ -536,11 +536,11 @@ struct HalfLoader
 static enum ToriRS_TaskStep
 HalfLoader_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct HalfLoader* self = (struct HalfLoader*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     (void)Task_SpawnOn(&self->task, g_deferred_for_loads->queue, &new_decode(6)->task, &self->decoding);
     TASK_AWAIT_JOIN(&self->task, &self->pt, self->decoding);
@@ -589,11 +589,11 @@ struct NeedsNow
 static enum ToriRS_TaskStep
 NeedsNow_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct NeedsNow* self = (struct NeedsNow*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     (void)Assets_Await(self->assets, AssetKey_Make(ASSET_KIND_MODEL, 5, 0), &self->pending);
     TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
@@ -697,11 +697,11 @@ static struct ToriRS_Clock g_clock;
 static enum ToriRS_TaskStep
 CycleWaiter_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct CycleWaiter* self = (struct CycleWaiter*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     TASK_AWAIT_CYCLE(&self->task, &self->pt, &g_clock, 5u);
     PT_END(&self->pt);
@@ -754,11 +754,11 @@ struct EndWaiter
 static enum ToriRS_TaskStep
 EndWaiter_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct EndWaiter* self = (struct EndWaiter*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(self->other));
     PT_END(&self->pt);

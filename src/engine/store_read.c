@@ -29,7 +29,7 @@ share_of(uint64_t key)
 static enum ToriRS_TaskStep
 Task_StoreRead_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_StoreRead* const task = (struct Task_StoreRead*)task_base;
 

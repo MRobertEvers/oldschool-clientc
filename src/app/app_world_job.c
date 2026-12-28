@@ -297,8 +297,8 @@ app_background_runner_init(struct App* app)
 {
     assert(app);
     assert(app->frame_runner.px);
-    app->background_runner.io = ToriRS_IOBatch_New();
-    ToriRS_IOBatch_ShareDoor(app->background_runner.io, app->frame_runner.io->door);
+    app->background_runner.pass = ToriRS_Pass_New();
+    ToriRS_Pass_ShareDoor(app->background_runner.pass, app->frame_runner.pass->door);
     app->background_runner.queue = ToriRS_TaskQueue_New();
     /* One IO backend, as for the packet queue. */
     app->background_runner.px = app->frame_runner.px;
@@ -347,9 +347,9 @@ app_background_runner_free(struct App* app)
     assert(!app->world_job.pending);
     app_world_local_load_free(app);
     ToriRS_TaskQueue_Free(app->background_runner.queue);
-    ToriRS_IOBatch_Free(app->background_runner.io);
+    ToriRS_Pass_Free(app->background_runner.pass);
     app->background_runner.queue = NULL;
-    app->background_runner.io = NULL;
+    app->background_runner.pass = NULL;
 }
 
 
@@ -653,7 +653,7 @@ struct Task_WorldRecords
 static enum ToriRS_TaskStep
 Task_WorldRecords_Step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_WorldRecords* const self = (struct Task_WorldRecords*)task;
     struct App* const app = self->app;

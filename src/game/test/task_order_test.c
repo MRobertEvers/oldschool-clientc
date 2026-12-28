@@ -34,10 +34,10 @@ struct WriteTask
 };
 
 static enum ToriRS_TaskStep
-WriteTask_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+WriteTask_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct WriteTask* self = (struct WriteTask*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     log_append(self->value);
     PT_END(&self->pt);
@@ -53,10 +53,10 @@ struct YieldTask
 };
 
 static enum ToriRS_TaskStep
-YieldTask_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+YieldTask_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct YieldTask* self = (struct YieldTask*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     self->yielded = 1;
     PT_YIELD(&self->pt);
@@ -100,7 +100,7 @@ int
 main(void)
 {
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
 
     /* Enqueue in wire order: VARP(1), PLAYER_INFO(yields), VARP(2). */
     ToriRS_TaskQueue_Add(queue, new_write(1));
@@ -109,21 +109,21 @@ main(void)
 
     /* First run: WriteTask 1 completes, YieldTask runs and yields (head-only
      * execution returns MORE without touching the trailing write). */
-    enum ToriRS_TaskStep stat = ToriRS_TaskQueue_Run(queue, io);
+    enum ToriRS_TaskStep stat = ToriRS_TaskQueue_Run(queue, pass);
     assert(stat == TORIRS_STEP_MORE);
     assert(g_log_count == 1 && g_log[0] == 1);
     /* The trailing VARP(2) must NOT have run while the yield is pending. */
     printf("ok - head-only: trailing task blocked behind the yield\n");
 
     /* Second run: YieldTask resumes and completes, THEN VARP(2). */
-    stat = ToriRS_TaskQueue_Run(queue, io);
+    stat = ToriRS_TaskQueue_Run(queue, pass);
     assert(stat == TORIRS_STEP_DONE);
     assert(g_log_count == 3);
     assert(g_log[0] == 1 && g_log[1] == 99 && g_log[2] == 2);
     printf("ok - serial FIFO order preserved across the IO yield\n");
 
     ToriRS_TaskQueue_Free(queue);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     printf("task-order: all tests passed\n");
     return 0;
 }

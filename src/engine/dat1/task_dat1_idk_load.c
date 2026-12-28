@@ -23,7 +23,7 @@ struct Task_Dat1IdkLoad
 static enum ToriRS_TaskStep
 Task_Dat1IdkLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1IdkLoad* task = (struct Task_Dat1IdkLoad*)task_base;
     struct RSCache_Dat1ConfigIdk* rscache_idk = NULL;
@@ -32,7 +32,7 @@ Task_Dat1IdkLoad_Step(
     PT_BEGIN(&task->pt);
 
     TASK_AWAITEX_IF(
-        &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
+        &task->task, &task->pt, pass, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(task->bc) )
     {
         TORIRS_ERR("Failed to decode dat1 config jagfile for idk %d\n", task->idk_id);
@@ -130,14 +130,14 @@ struct Task_Dat1IdkTableLoad
 static enum ToriRS_TaskStep
 Task_Dat1IdkTableLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1IdkTableLoad* task = (struct Task_Dat1IdkTableLoad*)task_base;
 
     PT_BEGIN(&task->pt);
 
     TASK_AWAITEX_IF(
-        &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
+        &task->task, &task->pt, pass, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(task->bc) )
     {
         TORIRS_ERR("Failed to decode dat1 config jagfile for the kit table\n");

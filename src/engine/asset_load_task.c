@@ -17,7 +17,7 @@ asset_load_take_child(struct AssetLoadTask* self)
 static enum ToriRS_TaskStep
 Task_AssetLoad_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct AssetLoadTask* self = (struct AssetLoadTask*)base;
 

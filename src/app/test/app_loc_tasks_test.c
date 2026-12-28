@@ -215,7 +215,7 @@ fixture_init(void)
     ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
     ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
-    app->frame_runner.io = ToriRS_IOBatch_New();
+    app->frame_runner.pass = ToriRS_Pass_New();
     app->frame_runner.px = g_fx.px;
     app->frame_runner.parallel = 1;
 

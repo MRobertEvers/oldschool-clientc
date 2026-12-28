@@ -118,7 +118,7 @@ struct Fixture
     struct App app;
     struct CacheProvider provider;
     struct CacheProviderVTable vtable;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
 };
 
 static void
@@ -150,7 +150,7 @@ fixture_init(struct Fixture* fx)
     App_PendingInit(&fx->app);
     for( size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++ )
         App_AssetsSetLoader(&fx->app, kinds[i], fake_start, fake_resident);
-    fx->io = ToriRS_IOBatch_New();
+    fx->pass = ToriRS_Pass_New();
 }
 
 static void
@@ -161,7 +161,7 @@ fixture_free(struct Fixture* fx)
     ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
-    ToriRS_IOBatch_Free(fx->io);
+    ToriRS_Pass_Free(fx->pass);
     UITreeSceneBridge_Free(&fx->app.bridge);
     ToriDraw_SceneFree(fx->app.scene);
     VarPManager_Free(&fx->app.varps);
@@ -182,7 +182,7 @@ pump(struct Fixture* fx)
         {
             struct ToriRS_Task* next = task->next;
             if( !task->parked )
-                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->io, task);
+                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->pass, task);
             task = next;
         }
     }

@@ -265,11 +265,11 @@ GroupMount_Inline(
 static enum ToriRS_TaskStep
 Task_GroupMount_Step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_GroupMount* self = (struct Task_GroupMount*)task;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     group_mount_ask(self, AssetKey_Make(ASSET_KIND_IF_GROUP, self->group, 0));
     TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);

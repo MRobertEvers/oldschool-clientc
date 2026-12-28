@@ -511,7 +511,7 @@ pool_snapshot_assert_gone(
 static void
 run_task(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_Pass* pass,
     struct PlatformX_IO* px,
     struct ToriRS_Task* task)
 {
@@ -520,7 +520,7 @@ run_task(
     assert(task);
     memset(&runner, 0, sizeof(runner));
     runner.queue = queue;
-    runner.io = io;
+    runner.pass = pass;
     runner.px = px;
     /* Asset loads, like the client's own asset runner: a rebuild fans its
      * models and textures out as siblings and they have to be allowed to run. */
@@ -765,7 +765,7 @@ static void
 test_raft_deck_rebuild(char const* cache_dir)
 {
     struct stat st;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     struct ToriRS_TaskQueue* queue;
     struct Dat2BuildCache* bc;
     struct CacheProvider* provider;
@@ -810,7 +810,7 @@ test_raft_deck_rebuild(char const* cache_dir)
         return;
     }
 
-    io = ToriRS_IOBatch_New();
+    pass = ToriRS_Pass_New();
     queue = ToriRS_TaskQueue_New();
     bc = dat2_buildcache_new();
     provider = dat2_buildcache_as_provider(bc);
@@ -886,7 +886,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     boat_zone_center = p._rebuild_wev.base_x / 8 + 8 / 16;
 
     run_task(
-        queue, io, px,
+        queue, pass, px,
         world_task(
             provider, boat_builder, chunks, 1, boat_zone_center, boat_zone_center, 8, zones,
             &boat_whole));
@@ -944,7 +944,7 @@ test_raft_deck_rebuild(char const* cache_dir)
                 count++;
             }
         run_task(
-            queue, io, px,
+            queue, pass, px,
             world_task(
                 provider, root_builder, root_chunks, count, 404, 404, 104, NULL, &root_whole));
         TEST_WEVR_ASSERT(root_world->load_complete, "root load completes");
@@ -984,7 +984,7 @@ test_raft_deck_rebuild(char const* cache_dir)
      * fixture never spawns an entity, so the boat's queue is already empty. */
     TEST_WEVR_ASSERT(World_EventsCount(boat_world) == 0, "boat queue drained before the rebuild");
     run_task(
-        queue, io, px,
+        queue, pass, px,
         world_task(
             provider, boat_builder, chunks, 1, boat_zone_center, boat_zone_center, 8, zones,
             &boat_whole));
@@ -1041,7 +1041,7 @@ test_raft_deck_rebuild(char const* cache_dir)
             int base=RAFT_BASE_TILE+id*16;
             /* A wire id that is not the slot, as a live server's are. */
             WorldviewRegistry_Register(&registry,id,1000+id,world,builder,base,RAFT_BASE_TILE,8,8,0);
-            run_task(queue,io,px,world_task(provider,builder,chunks,1,
+            run_task(queue,pass,px,world_task(provider,builder,chunks,1,
                 base/8,RAFT_BASE_TILE/8,8,zones,&wholes[id]));
             TEST_WEVR_ASSERT(world->load_complete && World_TerrainCount(world)>0 &&
                 world->entities.scenery.active_count>0,"every actual-cache deck finished terrain and loc loading");
@@ -1107,7 +1107,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     ToriRS_TaskQueue_Free(queue);
     CoopBridge_Free(coop);
     CacheLibrary_Free(library);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     Assets_Free(assets);
     dat2_buildcache_free(bc);
     printf("ok - 1-zone raft deck rebuilt into the boat world against %s\n", cache_dir);

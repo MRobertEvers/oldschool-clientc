@@ -352,11 +352,11 @@ region_made(
 static enum ToriRS_TaskStep
 Task_WorldRegion_Step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_WorldRegion* const self = (struct Task_WorldRegion*)task;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     region_start(self);
     COOP_AWAIT_PART(&self->pt, &self->job);

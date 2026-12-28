@@ -41,7 +41,7 @@ struct Task_Dat1VarbitLoad
 static enum ToriRS_TaskStep
 Task_Dat1VarbitLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1VarbitLoad* task = (struct Task_Dat1VarbitLoad*)task_base;
     struct RSCache_FileListDat* config_jagfile = NULL;
@@ -50,7 +50,7 @@ Task_Dat1VarbitLoad_Step(
     PT_BEGIN(&task->pt);
 
     TASK_AWAITEX_IF(
-        &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
+        &task->task, &task->pt, pass, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(task->bc) )
     {
         TORIRS_ERR("varbit: failed to decode the dat1 config jagfile\n");

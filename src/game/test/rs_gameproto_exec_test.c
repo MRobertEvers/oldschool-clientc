@@ -2482,7 +2482,7 @@ main(void)
         struct App* app = calloc(1, sizeof(*app));
         struct CacheProvider* provider = calloc(1, sizeof(*provider));
         struct CacheProviderVTable* no_loads = calloc(1, sizeof(*no_loads));
-        struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+        struct ToriRS_Pass* pass = ToriRS_Pass_New();
         struct UITreeNodeSpec spec;
         struct UITreeBehavior layer_behavior;
         int const slot = (161 << 16) | 70;
@@ -2545,12 +2545,12 @@ main(void)
         App_OpenSubInterface(app, slot, 777, 1);
         /* The open waits on its group mount, which runs on the parallel
          * queue: step both until both are empty. */
-        for( int pass = 0; pass < 16 && (app->packet_runner.queue->head || app->frame_runner.queue->head ||
-                                         app->background_runner.queue->head); pass++ )
+        for( int turn = 0; turn < 16 && (app->packet_runner.queue->head || app->frame_runner.queue->head ||
+                                         app->background_runner.queue->head); turn++ )
         {
-            (void)ToriRS_TaskQueue_Run(app->packet_runner.queue, io);
-            (void)ToriRS_TaskQueue_Run(app->frame_runner.queue, io);
-            (void)ToriRS_TaskQueue_Run(app->background_runner.queue, io);
+            (void)ToriRS_TaskQueue_Run(app->packet_runner.queue, pass);
+            (void)ToriRS_TaskQueue_Run(app->frame_runner.queue, pass);
+            (void)ToriRS_TaskQueue_Run(app->background_runner.queue, pass);
         }
         TEST_EXEC_ASSERT(!app->packet_runner.queue->head && !app->frame_runner.queue->head &&
                              !app->background_runner.queue->head,
@@ -2576,7 +2576,7 @@ main(void)
         CacheProvider_FreeEngineCaches(provider);
         free(no_loads);
         free(provider);
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         free(app->drive_events);
         free(app);
         printf("ok - an IF_OPENSUB whose pack is missing closes the slot and reports no mount\n");
@@ -2591,7 +2591,7 @@ main(void)
      */
     {
         struct App* app = calloc(1, sizeof(*app));
-        struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+        struct ToriRS_Pass* pass = ToriRS_Pass_New();
         struct UITreeNodeSpec spec;
         struct UITreeBehavior layer_behavior;
         int const source = (161 << 16) | 70;
@@ -2646,7 +2646,7 @@ main(void)
         TEST_EXEC_ASSERT(App_SlotMountQueued(app, dest, 500, 1), "the destination's queued mount is the moved group");
         TEST_EXEC_ASSERT(!App_SlotMountQueued(app, source, 500, 1), "and the source is empty in wire order");
 
-        (void)ToriRS_TaskQueue_Run(app->packet_runner.queue, io);
+        (void)ToriRS_TaskQueue_Run(app->packet_runner.queue, pass);
         TEST_EXEC_ASSERT(app->packet_runner.queue->head == NULL, "the relink ran");
         TEST_EXEC_ASSERT(UITree_FindByComponentId(app->tree, moved_child) == child_idx,
                          "the moved group's nodes are kept, not unloaded and re-baked");
@@ -2663,7 +2663,7 @@ main(void)
         Assets_Free(app->assets);
         UITree_Free(app->tree);
         UIIfEventTable_Free(&app->if_events);
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         free(app);
         printf("ok - IF_MOVESUB relinks the moved group instead of closing and re-baking it\n");
     }

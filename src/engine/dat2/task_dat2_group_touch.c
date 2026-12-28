@@ -34,14 +34,14 @@ struct Task_Dat2GroupTouch
 static enum ToriRS_TaskStep
 Task_Dat2GroupTouch_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2GroupTouch* task = (struct Task_Dat2GroupTouch*)task_base;
     struct RSCache_Dat2DiskArchive* archive;
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_Key(task->table_id, task->group_id));
     /* A group the cache does not hold decodes to NULL, which is not an error
      * here: the reference table listed it and the server has no reply for

@@ -83,7 +83,7 @@ clientscript_from_archive(
 static enum ToriRS_TaskStep
 Task_Dat2ClientScriptLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2ClientScriptLoad* task = (struct Task_Dat2ClientScriptLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -92,7 +92,7 @@ Task_Dat2ClientScriptLoad_Step(
     PT_BEGIN(&task->pt);
 
     /* Only for a script no resident archive has: CreateTask looked. */
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CLIENTSCRIPT, task->script_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )

@@ -347,11 +347,11 @@ rebuild_deck(struct Task_GameProtoExec* self)
 static enum ToriRS_TaskStep
 Task_GameProtoExec_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_GameProtoExec* self = (struct Task_GameProtoExec*)base;
     struct App* app = self->app;
-    (void)io;
+    (void)pass;
 
     PT_BEGIN(&self->pt);
 

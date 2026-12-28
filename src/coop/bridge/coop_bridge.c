@@ -226,12 +226,12 @@ step_what_fits(
 static enum ToriRS_TaskStep
 loop_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct BridgeTask* const self = (struct BridgeTask*)task;
 
     PT_BEGIN(&self->pt);
-    while( step_what_fits(self->bridge, &io->slice) )
+    while( step_what_fits(self->bridge, &pass->slice) )
         TASK_YIELD_PUMP(&self->task, &self->pt);
     PT_END(&self->pt);
 }
@@ -350,7 +350,7 @@ unpack_end(struct BridgeTask* self)
 static enum ToriRS_TaskStep
 read_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct BridgeTask* const self = (struct BridgeTask*)task;
     enum CoopStatus status;
@@ -368,7 +368,7 @@ read_step(
     }
     if( CoopFetch_NeedsKey(self->key) )
     {
-        CoopFetch_AskKey(io->door, &self->ask, self->key);
+        CoopFetch_AskKey(pass->door, &self->ask, self->key);
         PT_TASK_AWAIT_READ(&self->ask);
         status = CoopFetch_TakeKey(&self->ask, &self->square);
         if( status != COOP_OK )
@@ -377,7 +377,7 @@ read_step(
             PT_EXIT(&self->pt);
         }
     }
-    CoopFetch_Ask(io->door, &self->ask, self->key);
+    CoopFetch_Ask(pass->door, &self->ask, self->key);
     PT_TASK_AWAIT_READ(&self->ask);
     self->stored = CoopFetch_Take(&self->ask, self->key, &self->square, &status);
     if( !self->stored || !CoopArchiveBytes_KeyUnpacks(self->key) )
@@ -392,7 +392,7 @@ read_step(
     archive = unpack_end(self);
     if( !archive && self->square.known )
     {
-        CoopFetch_RefuseKey(io->door, &self->ask, self->key, &self->square);
+        CoopFetch_RefuseKey(pass->door, &self->ask, self->key, &self->square);
         PT_TASK_AWAIT_READ(&self->ask);
         ToriRS_IO_ClearItem(&self->ask.item);
         read_ended(self, COOP_FAILED, NULL);
@@ -456,11 +456,11 @@ from_library(struct CoopBridge* bridge)
 static enum ToriRS_TaskStep
 need_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct BridgeTask* const self = (struct BridgeTask*)task;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     CacheLibrary_Take(self->bridge->library, self->msg, &self->join);
     self->msg.parcel = NULL;
@@ -491,12 +491,12 @@ to_library(struct CoopBridge* bridge)
 static enum ToriRS_TaskStep
 land_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct BridgeTask* const self = (struct BridgeTask*)task;
     struct CoopLanding landing;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     while( CoopDesk_Land(&self->bridge->desk, &landing) )
     {
@@ -845,16 +845,16 @@ run_waiter(struct CoopJob* job)
 {
     struct ToriRS_Task* task = job->task;
     struct ToriRS_TaskQueue* const queue = Task_QueueOf(task);
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
 
     while( task->inline_parent )
         task = task->inline_parent;
     if( !queue || task->parked )
         return;
-    io = ToriRS_IOBatch_New();
-    (void)ToriRS_TaskQueue_RunTask(queue, io, task);
-    assert(io->door->active_count == 0);
-    ToriRS_IOBatch_Free(io);
+    pass = ToriRS_Pass_New();
+    (void)ToriRS_TaskQueue_RunTask(queue, pass, task);
+    assert(pass->door->active_count == 0);
+    ToriRS_Pass_Free(pass);
 }
 
 /* The task `id` to its end now, on this thread, unless it waits for bytes. */

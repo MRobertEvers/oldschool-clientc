@@ -97,14 +97,14 @@ dir_has_tmp(char const* dir)
 struct Rig
 {
     struct ToriRS_IOAsk ask;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
 };
 
 static void
 rig_init(struct Rig* rig)
 {
     memset(rig, 0, sizeof(*rig));
-    rig->io = ToriRS_IOBatch_New();
+    rig->pass = ToriRS_Pass_New();
 }
 
 static int
@@ -118,9 +118,9 @@ rig_read(
     struct ToriRS_IOItem* item;
     int err;
 
-    ToriRS_IO_QueueDerivedRead(rig->io->door, &rig->ask, name);
-    PlatformX_IO_Process(px, rig->io->door);
-    ToriRS_IO_Sent(rig->io->door);
+    ToriRS_IO_QueueDerivedRead(rig->pass->door, &rig->ask, name);
+    PlatformX_IO_Process(px, rig->pass->door);
+    ToriRS_IO_Sent(rig->pass->door);
     item = &rig->ask.item;
     CHECK(item->pending == 0, "the desktop answers inside Process");
     err = item->error_code;
@@ -146,9 +146,9 @@ rig_write(
     struct ToriRS_IOItem* item;
     int err;
 
-    ToriRS_IO_QueueDerivedWrite(rig->io->door, &rig->ask, name, data, size);
-    PlatformX_IO_Process(px, rig->io->door);
-    ToriRS_IO_Sent(rig->io->door);
+    ToriRS_IO_QueueDerivedWrite(rig->pass->door, &rig->ask, name, data, size);
+    PlatformX_IO_Process(px, rig->pass->door);
+    ToriRS_IO_Sent(rig->pass->door);
     item = &rig->ask.item;
     err = item->error_code;
     CHECK(item->data == data, "a write's lent bytes stay the caller's");
@@ -334,7 +334,7 @@ main(int argc, char** argv)
     CHECK(st.read_bytes == (int64_t)sizeof(payload) + 50, "read bytes counted (%lld)", (long long)st.read_bytes);
 
     PlatformX_IO_Free(px);
-    ToriRS_IOBatch_Free(rig.io);
+    ToriRS_Pass_Free(rig.pass);
     rm_rf(g_root);
     printf("platform_x_derived_io_test: %d ok, %d FAIL\n", g_ok, g_fail);
     return g_fail ? 1 : 0;

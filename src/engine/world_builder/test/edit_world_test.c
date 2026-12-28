@@ -100,7 +100,7 @@ static int g_checks;
 
 struct Harness
 {
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     struct ToriRS_TaskQueue* queue;
     struct Dat2BuildCache* bc;
     struct CacheProvider* provider;
@@ -129,7 +129,7 @@ run_task(
 {
     struct TaskRunner runner = {
         .queue = h->queue,
-        .io = h->io,
+        .pass = h->pass,
         .px = h->px,
         .parallel = 1,
     };
@@ -3014,7 +3014,7 @@ main(
         strokes = atoi(argv[4]);
 
     memset(&h, 0, sizeof(h));
-    h.io = ToriRS_IOBatch_New();
+    h.pass = ToriRS_Pass_New();
     h.queue = ToriRS_TaskQueue_New();
     h.bc = dat2_buildcache_new();
     h.provider = dat2_buildcache_as_provider(h.bc);

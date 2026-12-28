@@ -96,7 +96,7 @@ runner_init(
     memset(runner, 0, sizeof(*runner));
     runner->queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(runner->queue, &g_triggers);
-    runner->io = ToriRS_IOBatch_New();
+    runner->pass = ToriRS_Pass_New();
     runner->px = px;
     runner->role = role;
     runner->parallel = role != TASK_RUNNER_ROLE_MAIN;
@@ -106,7 +106,7 @@ static void
 runner_free(struct TaskRunner* runner)
 {
     ToriRS_TaskQueue_Free(runner->queue);
-    ToriRS_IOBatch_Free(runner->io);
+    ToriRS_Pass_Free(runner->pass);
 }
 
 static enum TaskRunnerStat
@@ -198,10 +198,10 @@ struct Sub
 };
 
 static enum ToriRS_TaskStep
-Sub_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Sub_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Sub* self = (struct Sub*)base;
-    (void)io;
+    (void)pass;
     self->runs++;
     PT_BEGIN(&self->pt);
     if( self->while_primed )
@@ -369,10 +369,10 @@ struct Primer
 };
 
 static enum ToriRS_TaskStep
-Primer_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Primer_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Primer* self = (struct Primer*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     ToriRS_Trigger_Prime(self->trigger, ToriRS_TaskOwner(&self->task));
     if( !self->forget )
@@ -588,10 +588,10 @@ struct EndWaiter
 };
 
 static enum ToriRS_TaskStep
-EndWaiter_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+EndWaiter_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct EndWaiter* self = (struct EndWaiter*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(self->other));
     PT_END(&self->pt);
@@ -701,10 +701,10 @@ struct Joins
 };
 
 static enum ToriRS_TaskStep
-Joins_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Joins_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Joins* self = (struct Joins*)base;
-    (void)io;
+    (void)pass;
     self->runs++;
     PT_BEGIN(&self->pt);
     for( int i = 0; i < 4; i++ )
@@ -798,10 +798,10 @@ struct Sleeper
 };
 
 static enum ToriRS_TaskStep
-Sleeper_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Sleeper_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Sleeper* self = (struct Sleeper*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     TASK_AWAIT_CYCLE(&self->task, &self->pt, self->clock, self->due);
     self->order[(*self->order_len)++] = self->id;
@@ -878,10 +878,10 @@ struct ViewWaiter
 };
 
 static enum ToriRS_TaskStep
-ViewWaiter_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+ViewWaiter_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct ViewWaiter* self = (struct ViewWaiter*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     while( ToriRS_Trigger_Primed(self->view_built) )
         PT_TASK_AWAIT_TRIGGER(self->view_built);
@@ -972,7 +972,7 @@ struct Parent
 };
 
 static enum ToriRS_TaskStep
-Parent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Parent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Parent* self = (struct Parent*)base;
     PT_BEGIN(&self->pt);
@@ -1054,7 +1054,7 @@ struct InlineParent
 };
 
 static enum ToriRS_TaskStep
-InlineParent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io);
+InlineParent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass);
 
 static struct ToriRS_TaskVTable k_inline_parent_vtable = { .step = InlineParent_Step, .free = task_free_libc };
 
@@ -1084,7 +1084,7 @@ new_inline_child(struct ToriRS_Trigger* trigger, int nested)
 }
 
 static enum ToriRS_TaskStep
-InlineParent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+InlineParent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct InlineParent* self = (struct InlineParent*)base;
     PT_BEGIN(&self->pt);
@@ -1169,11 +1169,11 @@ struct Reader
 };
 
 static enum ToriRS_TaskStep
-Reader_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Reader_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Reader* self = (struct Reader*)base;
     PT_BEGIN(&self->pt);
-    ToriRS_IO_QueueFileRead(io->door, &self->ask, "never");
+    ToriRS_IO_QueueFileRead(pass->door, &self->ask, "never");
     PT_TASK_AWAIT_READ(&self->ask);
     PT_END(&self->pt);
 }
@@ -1319,10 +1319,10 @@ struct CountLooper
 };
 
 static enum ToriRS_TaskStep
-CountLooper_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+CountLooper_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct CountLooper* self = (struct CountLooper*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     {
         struct EndWaiter* child = calloc(1, sizeof(*child));
@@ -1452,10 +1452,10 @@ struct InlineLoopChild
 };
 
 static enum ToriRS_TaskStep
-InlineLoopChild_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+InlineLoopChild_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct InlineLoopChild* self = (struct InlineLoopChild*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     ToriRS_Trigger_Init(&self->held, "the child's commit");
     ToriRS_Trigger_Prime(&self->held, ToriRS_TaskOwner(&self->task));
@@ -1497,7 +1497,7 @@ new_inline_loop_child(struct InlineLoopParent* parent)
 }
 
 static enum ToriRS_TaskStep
-InlineLoopParent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+InlineLoopParent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct InlineLoopParent* self = (struct InlineLoopParent*)base;
     PT_BEGIN(&self->pt);
@@ -1588,10 +1588,10 @@ struct Spender
 };
 
 static enum ToriRS_TaskStep
-Spender_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Spender_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Spender* self = (struct Spender*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     /* Its load first (a pump later), then the work that spends the slice. */
     while( ToriRS_Trigger_Primed(self->gate) )
@@ -1615,10 +1615,10 @@ struct Fanner
 };
 
 static enum ToriRS_TaskStep
-Fanner_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Fanner_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Fanner* self = (struct Fanner*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     {
         struct Spender* sp = calloc(1, sizeof(*sp));
@@ -1703,10 +1703,10 @@ struct Dispatch
 };
 
 static enum ToriRS_TaskStep
-Dispatch_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Dispatch_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Dispatch* self = (struct Dispatch*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     self->order[(*self->order_len)++] = self->id * 10 + 1;
     if( self->load )

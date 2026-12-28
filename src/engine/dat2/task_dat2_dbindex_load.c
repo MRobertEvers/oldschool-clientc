@@ -38,7 +38,7 @@ dbindex_add_empty(struct Task_Dat2DbTableIndexLoad* task)
 static enum ToriRS_TaskStep
 Task_Dat2DbTableIndexLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2DbTableIndexLoad* task = (struct Task_Dat2DbTableIndexLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -56,7 +56,7 @@ Task_Dat2DbTableIndexLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_DBTABLE_INDEX, task->table_id));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive || !archive->file_ids || archive->file_count <= 0 )

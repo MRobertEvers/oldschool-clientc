@@ -71,7 +71,7 @@ obj_adapt_member(
 static enum ToriRS_TaskStep
 Task_Dat2ObjLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2ObjLoad* task = (struct Task_Dat2ObjLoad*)task_base;
     int pos;
@@ -81,7 +81,7 @@ Task_Dat2ObjLoad_Step(
     /* One record, not the group's 30,891 — see the note in task_dat2_loc_load.c.
      * The group stays split in the LRU, so the next id is an array index. */
     DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, io, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
+        &task->task, &task->pt, pass, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
 
     if( !task->group )
     {
@@ -197,7 +197,7 @@ struct Task_Dat2ObjLoadAll
 static enum ToriRS_TaskStep
 Task_Dat2ObjLoadAll_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* cache_io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2ObjLoadAll* task = (struct Task_Dat2ObjLoadAll*)task_base;
     int idx;
@@ -205,7 +205,7 @@ Task_Dat2ObjLoadAll_Step(
     PT_BEGIN(&task->pt);
 
     DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, cache_io, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
+        &task->task, &task->pt, pass, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
 
     if( !task->group )
     {

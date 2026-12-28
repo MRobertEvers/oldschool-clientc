@@ -6185,7 +6185,7 @@ test_saved_layout(void)
     {
         char path[1024];
         struct PlatformX_IO* px = PlatformX_IO_New();
-        struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+        struct ToriRS_Pass* pass = ToriRS_Pass_New();
         struct ToriRS_Task* task;
         static struct EditorLayoutLoad load;
         FILE* f;
@@ -6194,19 +6194,19 @@ test_saved_layout(void)
         snprintf(path, sizeof(path), "%s.layout.ini", g_tmp_root);
         remove(path);
         task = CreateTask_EditorLayoutLoad(&load, path);
-        while( task_step(task, io) != TORIRS_STEP_DONE )
+        while( task_step(task, pass) != TORIRS_STEP_DONE )
         {
-            PlatformX_IO_Process(px, io->door);
-            ToriRS_IO_Sent(io->door);
+            PlatformX_IO_Process(px, pass->door);
+            ToriRS_IO_Sent(pass->door);
         }
         task_free(task);
         CHECK(load.done && !load.found, "a missing layout file is a first launch (done, not found)");
 
         task = CreateTask_EditorLayoutSave(&saved, path);
-        while( task_step(task, io) != TORIRS_STEP_DONE )
+        while( task_step(task, pass) != TORIRS_STEP_DONE )
         {
-            PlatformX_IO_Process(px, io->door);
-            ToriRS_IO_Sent(io->door);
+            PlatformX_IO_Process(px, pass->door);
+            ToriRS_IO_Sent(pass->door);
         }
         task_free(task);
         f = fopen(path, "rb");
@@ -6219,15 +6219,15 @@ test_saved_layout(void)
         CHECK(strstr(head, "ToriRSEd dock layout") != NULL, "the file is the layout text");
 
         task = CreateTask_EditorLayoutLoad(&load, path);
-        while( task_step(task, io) != TORIRS_STEP_DONE )
+        while( task_step(task, pass) != TORIRS_STEP_DONE )
         {
-            PlatformX_IO_Process(px, io->door);
-            ToriRS_IO_Sent(io->door);
+            PlatformX_IO_Process(px, pass->door);
+            ToriRS_IO_Sent(pass->door);
         }
         task_free(task);
         CHECK(load.done && load.found && layout_files_equal(&load.file, &saved),
             "the IO queue reads back exactly the layout it wrote");
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         PlatformX_IO_Free(px);
 
         /* And a boot from what the queue read. */

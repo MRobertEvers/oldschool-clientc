@@ -509,14 +509,14 @@ struct Task_ExecPlayerInfo
 static enum ToriRS_TaskStep
 Task_ExecPlayerInfo_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_ExecPlayerInfo* self = (struct Task_ExecPlayerInfo*)base;
     struct App* app = self->app;
 
     /* Nothing in a PLAYER_INFO is awaited (a new player's body is visual);
      * the task keeps its shape for the replay's decoded lists. */
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
 
     /* A replay keyframe hands its op list over already decoded
@@ -767,7 +767,7 @@ npcinfo_decode(struct Task_ExecNpcInfo* self)
 static enum ToriRS_TaskStep
 Task_ExecNpcInfo_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_ExecNpcInfo* self = (struct Task_ExecNpcInfo*)base;
     struct App* app = self->app;

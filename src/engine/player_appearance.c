@@ -108,7 +108,7 @@ player_kit_model_id(struct CacheProvider* provider, int kit_id, int i)
 static enum ToriRS_TaskStep
 Task_PlayerAppearanceLoad_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_PlayerAppearanceLoad* self = (struct Task_PlayerAppearanceLoad*)base;
     assert(self->provider);

@@ -79,12 +79,12 @@ struct Load
 static enum ToriRS_TaskStep
 Load_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Load* self = (struct Load*)base;
 
     PT_BEGIN(&self->pt);
-    ToriRS_IO_QueueCache(io->door, &self->ask, 0, RSCACHE_DAT1_DISK_TABLE_MODELS, self->model, TORIRS_IO_CACHE_DAT1);
+    ToriRS_IO_QueueCache(pass->door, &self->ask, 0, RSCACHE_DAT1_DISK_TABLE_MODELS, self->model, TORIRS_IO_CACHE_DAT1);
     PT_TASK_AWAIT_READ(&self->ask);
     if( self->ask.item.data )
         RSCache_Dat1DiskArchiveFree(self->ask.item.data);
@@ -128,11 +128,11 @@ static int g_gather_ended;
 static enum ToriRS_TaskStep
 Gather_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Gather* self = (struct Gather*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     for( int i = 0; i < 30; i++ )
     {
@@ -162,11 +162,11 @@ struct Waiter
 static enum ToriRS_TaskStep
 Waiter_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Waiter* self = (struct Waiter*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     if( self->shared )
         TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_ASSET, ToriRS_TaskEnded(&self->shared->task));
@@ -210,7 +210,7 @@ runner_init(
 {
     memset(runner, 0, sizeof(*runner));
     runner->queue = ToriRS_TaskQueue_New();
-    runner->io = ToriRS_IOBatch_New();
+    runner->pass = ToriRS_Pass_New();
     runner->px = px;
     runner->parallel = parallel;
     runner->role = role;

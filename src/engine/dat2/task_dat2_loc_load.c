@@ -32,7 +32,7 @@ struct Task_Dat2LocLoad
 static enum ToriRS_TaskStep
 Task_Dat2LocLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2LocLoad* task = (struct Task_Dat2LocLoad*)task_base;
     struct RSCache_Dat2ConfigLoc* rscache_loc = NULL;
@@ -84,10 +84,10 @@ Task_Dat2LocLoad_Step(
     task->group = Dat2GroupCache_Get(task->bc->group_cache, task->group_table, task->group_id);
     while( !task->group )
     {
-        TASK_YIELD_BEFORE(&task->task, &task->pt, io, LEDGER_CONFIG, 1);
+        TASK_YIELD_BEFORE(&task->task, &task->pt, pass, LEDGER_CONFIG, 1);
         if( !Dat2GroupCache_Splitting(task->bc->group_cache, task->group_table, task->group_id) )
         {
-            STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
                 CoopArchiveBytes_Key(task->group_table, task->group_id));
             {
                 struct RSCache_Dat2DiskArchive* archive = StoreRead_KeepDat2(&task->read);

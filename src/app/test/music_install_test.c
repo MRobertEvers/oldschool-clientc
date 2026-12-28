@@ -83,7 +83,7 @@ struct Fixture
     struct App app;
     struct CacheProvider provider;
     struct CacheProviderVTable vtable;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
 };
 
 static void
@@ -107,7 +107,7 @@ fixture_init(struct Fixture* fx)
     App_AssetsSetLoader(&fx->app, ASSET_KIND_MUSIC, fake_music_start, NULL);
     RS_Audio_Init(&fx->app.audio);
     ToriRS_Music_Init(&fx->app.audio.music);
-    fx->io = ToriRS_IOBatch_New();
+    fx->pass = ToriRS_Pass_New();
 }
 
 static void
@@ -119,7 +119,7 @@ fixture_free(struct Fixture* fx)
     ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
-    ToriRS_IOBatch_Free(fx->io);
+    ToriRS_Pass_Free(fx->pass);
     RS_Audio_Shutdown(&fx->app.audio);
     CacheProvider_FreeEngineCaches(&fx->provider);
 }
@@ -139,7 +139,7 @@ pump(struct Fixture* fx)
             struct ToriRS_Task* next = task->next;
             /* A parked task is not run: only what it parked on readies it. */
             if( !task->parked )
-                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->io, task);
+                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->pass, task);
             task = next;
         }
     }

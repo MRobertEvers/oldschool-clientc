@@ -63,7 +63,7 @@ struct Task_Dat2DefaultsSpriteLoad
 static enum ToriRS_TaskStep
 Task_Dat2DefaultsSpriteLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2DefaultsSpriteLoad* task = (struct Task_Dat2DefaultsSpriteLoad*)task_base;
     struct RSCache_Dat2Defaults defaults;
@@ -72,7 +72,7 @@ Task_Dat2DefaultsSpriteLoad_Step(
     PT_BEGIN(&task->pt);
 
     DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, io, task->bc, RSCACHE_DAT2_TABLE_DEFAULTS,
+        &task->task, &task->pt, pass, task->bc, RSCACHE_DAT2_TABLE_DEFAULTS,
         RSCACHE_DAT2_DEFAULTS_GROUP_RECORD, task->group);
 
     if( !task->group )
@@ -114,7 +114,7 @@ Task_Dat2DefaultsSpriteLoad_Step(
     CacheProvider_SpriteNameMapPut(&task->bc->base, task->name, task->sprite_id);
 
     TASK_AWAITEX_IF(
-        &task->task, &task->pt, io, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
+        &task->task, &task->pt, pass, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
 
     PT_END(&task->pt);
 }

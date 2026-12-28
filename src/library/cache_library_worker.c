@@ -31,7 +31,7 @@ struct CacheLibraryRecords
     struct CacheLibraryCache cache;
     struct RSCache profile;
     struct ToriRS_TaskQueue* queue;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     struct Assets* assets;
     struct Dat2BuildCache* buildcache;
     struct CacheProvider* provider;
@@ -61,7 +61,7 @@ records_open(struct CacheLibraryCache const* cache)
     self->cache = *cache;
     self->profile = CoopProfile_Bind(&cache->profile);
     self->queue = ToriRS_TaskQueue_New();
-    self->io = ToriRS_IOBatch_New();
+    self->pass = ToriRS_Pass_New();
     self->assets = Assets_New(ToriRS_TaskQueue_Triggers(self->queue));
     self->buildcache = dat2_buildcache_new();
     self->provider = dat2_buildcache_as_provider(self->buildcache);
@@ -84,7 +84,7 @@ records_close(struct CacheLibraryRecords* self)
     Assets_Close(self->assets);
     ToriRS_TaskQueue_Free(self->queue);
     CoopBridge_Free(self->coop);
-    ToriRS_IOBatch_Free(self->io);
+    ToriRS_Pass_Free(self->pass);
     Assets_Free(self->assets);
     dat2_buildcache_free(self->buildcache);
     ToriPlatform_WorkerIOExec_Free(self->exec);
@@ -223,7 +223,7 @@ pass(
     int ran = 0;
 
     /* What a browser's store answered since the last. */
-    ToriRS_IO_Settle(self->io->door);
+    ToriRS_IO_Settle(self->pass->door);
     for( struct ToriRS_Task* task = self->queue->head; task; task = next )
     {
         next = task->next;
@@ -233,11 +233,11 @@ pass(
         if( ran && deadline_us && CoopClock_NowUs() >= deadline_us )
             break;
         ran = 1;
-        if( ToriRS_TaskQueue_RunTurn(self->queue, self->io, task, 1) != TORIRS_STEP_DONE )
+        if( ToriRS_TaskQueue_RunTurn(self->queue, self->pass, task, 1) != TORIRS_STEP_DONE )
             next = task->next;
     }
-    ToriPlatform_WorkerIOExec_Process(self->exec, self->io->door);
-    ToriRS_IO_Sent(self->io->door);
+    ToriPlatform_WorkerIOExec_Process(self->exec, self->pass->door);
+    ToriRS_IO_Sent(self->pass->door);
     return ran;
 }
 
@@ -246,7 +246,7 @@ records_step(
     struct CacheLibraryRecords* self,
     uint64_t deadline_us)
 {
-    struct ToriRS_Slice* const slice = &self->io->slice;
+    struct ToriRS_Slice* const slice = &self->pass->slice;
 
     slice->now_us = now_us;
     slice->now_ud = NULL;
@@ -494,12 +494,12 @@ answer(struct CacheLibraryTask const* self)
 static enum ToriRS_TaskStep
 worker_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct CacheLibraryTask* const self = (struct CacheLibraryTask*)task;
     struct CacheLibraryRecords* const records = self->records;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     for( ;; )
     {

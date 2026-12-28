@@ -426,7 +426,7 @@ obj_model_batch_needs_work(
 static enum ToriRS_TaskStep
 Task_ObjModelLoad_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_ObjModelLoad* self = (struct Task_ObjModelLoad*)base;
     assert(self->provider);

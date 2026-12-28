@@ -445,10 +445,10 @@ struct Spinner
 };
 
 static enum ToriRS_TaskStep
-Spinner_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Spinner_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Spinner* self = (struct Spinner*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     for( ;; )
         PT_YIELD(&self->pt);
@@ -471,10 +471,10 @@ struct HeldHead
 };
 
 static enum ToriRS_TaskStep
-HeldHead_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+HeldHead_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct HeldHead* self = (struct HeldHead*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, self->trigger);
     PT_END(&self->pt);
@@ -497,7 +497,7 @@ pump_over_a_spinner(void)
     app->phase.app_state = APP_STATE_READY;
     app->packet_runner.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-    app->packet_runner.io = ToriRS_IOBatch_New();
+    app->packet_runner.pass = ToriRS_Pass_New();
     app->packet_runner.px = px;
     app->packet_runner.role = TASK_RUNNER_ROLE_MAIN;
     app->frame_runner.queue = ToriRS_TaskQueue_New();
@@ -509,7 +509,7 @@ pump_over_a_spinner(void)
     ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
     ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
-    app->frame_runner.io = ToriRS_IOBatch_New();
+    app->frame_runner.pass = ToriRS_Pass_New();
     app->frame_runner.px = px;
     app->frame_runner.parallel = 1;
     app->frame_runner.role = TASK_RUNNER_ROLE_PARALLEL;

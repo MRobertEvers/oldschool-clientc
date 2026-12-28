@@ -243,14 +243,14 @@ struct Task_Dat2IndexOpen
 static enum ToriRS_TaskStep
 Task_Dat2IndexOpen_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2IndexOpen* task = (struct Task_Dat2IndexOpen*)task_base;
     struct RSCache_ReferenceTable* table;
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, task->table_id);
+    STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->table_id);
 
     table = StoreRead_TakeListing(&task->read);
     if( !table )
@@ -332,14 +332,14 @@ struct Task_Dat2PrefetchWave
 static enum ToriRS_TaskStep
 Task_Dat2PrefetchWave_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2PrefetchWave* task = (struct Task_Dat2PrefetchWave*)task_base;
 
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueCachePrefetch(
-        io->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
+        pass->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     /* Progress counts what was ASKED: a group the cache does not hold never
@@ -456,12 +456,12 @@ preload_fill_caption(struct Task_Dat2Preload* task)
  * wave to land. ONE suspension point, because a protothread's resume point is the
  * line number, so two of them on one line is one case label twice.
  */
-#define PRELOAD_FILL_WAIT(task, io)                                                                \
+#define PRELOAD_FILL_WAIT(task, pass)                                                                \
     do                                                                                             \
     {                                                                                              \
         if( (task)->fill_step && (task)->fill_step->render && preload_fill_caption(task) )         \
             ToriRS_TaskAskFrame(                                                                   \
-                &(task)->task, io, TORIRS_RENDER_BOOT_BAR, (task)->fill_step->percent, (task)->caption); \
+                &(task)->task, pass, TORIRS_RENDER_BOOT_BAR, (task)->fill_step->percent, (task)->caption); \
         else                                                                                       \
             ToriRS_TaskAskCount(&(task)->task, TORIRS_TASK_WAIT_JOIN, &(task)->pending, 1);        \
         TASK_AWAIT_ASKED(&(task)->task, &(task)->pt);                                              \
@@ -470,11 +470,11 @@ preload_fill_caption(struct Task_Dat2Preload* task)
 static enum ToriRS_TaskStep
 Task_Dat2Preload_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2Preload* task = (struct Task_Dat2Preload*)task_base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&task->pt);
 
     /*
@@ -514,7 +514,7 @@ Task_Dat2Preload_Step(
         else
         {
             /* No frame queue to fan out on (a test harness): open inline. */
-            STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, task->table_id);
+            STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->table_id);
             {
                 struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);
                 if( !table )
@@ -542,7 +542,7 @@ Task_Dat2Preload_Step(
             TASK_AWAIT_FRAME(
                 &task->task,
                 &task->pt,
-                io,
+                pass,
                 TORIRS_RENDER_BOOT_BAR,
                 task->index_step->percent,
                 task->caption);
@@ -642,7 +642,7 @@ Task_Dat2Preload_Step(
             /* The window: never more than this many waves on the wire, and
              * never an empty wire while there is a wave left to send. */
             while( task->pending >= PREFETCH_WAVES_OUT )
-                PRELOAD_FILL_WAIT(task, io);
+                PRELOAD_FILL_WAIT(task, pass);
         }
         fprintf(
             stderr,
@@ -654,7 +654,7 @@ Task_Dat2Preload_Step(
             task->fill_ref->id_count ? task->fill_ref->ids[task->fill_ref->id_count - 1] : -1);
     }
     while( task->pending > 0 )
-        PRELOAD_FILL_WAIT(task, io);
+        PRELOAD_FILL_WAIT(task, pass);
     if( task->fill_step )
     {
         int landed = 0;

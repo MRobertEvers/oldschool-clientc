@@ -190,7 +190,7 @@ struct Fixture
     struct App app;
     struct CacheProvider provider;
     struct CacheProviderVTable vtable;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     struct CS2VM2 vm;
     struct CS2VM2_Thread* thread;
 };
@@ -230,7 +230,7 @@ fixture_init(struct Fixture* fx)
     fx->app.host.bridge = &fx->app.bridge;
     fx->app.host.world_user = &fx->app;
     App_IfAssetsBindBridge(&fx->app);
-    fx->io = ToriRS_IOBatch_New();
+    fx->pass = ToriRS_Pass_New();
     CS2VM2_Init(&fx->vm);
     CS2VM2_BindHost(&fx->vm, &fx->app.host, RS_CS2Host_Exec);
     fx->thread = CS2VM2_ThreadMain(&fx->vm);
@@ -248,7 +248,7 @@ fixture_free(struct Fixture* fx)
         {
             struct ToriRS_Task* next = task->next;
             if( !task->parked )
-                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->io, task);
+                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->pass, task);
             task = next;
         }
     }
@@ -258,7 +258,7 @@ fixture_free(struct Fixture* fx)
     ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
-    ToriRS_IOBatch_Free(fx->io);
+    ToriRS_Pass_Free(fx->pass);
     InvManager_Free(&fx->app.invs);
     UIIfModels_Free(&fx->app.if_models);
     UITreeSceneBridge_Free(&fx->app.bridge);
@@ -281,7 +281,7 @@ pump(struct Fixture* fx)
         {
             struct ToriRS_Task* next = task->next;
             if( !task->parked )
-                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->io, task);
+                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->pass, task);
             task = next;
         }
     }

@@ -82,7 +82,7 @@ model_facts_take_table(
 static enum ToriRS_TaskStep
 Task_Dat2ModelFacts_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2ModelFacts* task = (struct Task_Dat2ModelFacts*)task_base;
 
@@ -90,7 +90,7 @@ Task_Dat2ModelFacts_Step(
 
     if( !task->provider->model_facts_name[0] )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, io, task->provider, &task->read, RSCACHE_DAT2_TABLE_MODELS);
+        STORE_READ_LISTING(&task->task, &task->pt, pass, task->provider, &task->read, RSCACHE_DAT2_TABLE_MODELS);
         {
             struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);
 
@@ -100,7 +100,7 @@ Task_Dat2ModelFacts_Step(
             model_facts_take_table(task->provider, table);
             RSCache_ReferenceTableFree(table);
         }
-        ToriRS_IO_QueueDerivedRead(io->door, &task->ask, task->provider->model_facts_name);
+        ToriRS_IO_QueueDerivedRead(pass->door, &task->ask, task->provider->model_facts_name);
         TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
         {
             struct ToriRS_IOItem* item = &task->ask.item;
@@ -127,7 +127,7 @@ Task_Dat2ModelFacts_Step(
     ModelFacts_Seal(task->kept);
     task->provider->model_facts_kept = task->kept->known_count;
     ToriRS_IO_QueueDerivedWrite(
-        io->door, &task->ask, task->provider->model_facts_name, task->kept, (int)task->kept->total_bytes);
+        pass->door, &task->ask, task->provider->model_facts_name, task->kept, (int)task->kept->total_bytes);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
     ToriRS_IO_ClearItem(&task->ask.item);
 

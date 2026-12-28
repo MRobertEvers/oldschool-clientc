@@ -125,10 +125,10 @@ struct Yielder
 };
 
 static enum ToriRS_TaskStep
-Yielder_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Yielder_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Yielder* self = (struct Yielder*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     for( self->left = self->yields; self->left > 0; self->left-- )
         PT_YIELD(&self->pt);
@@ -160,11 +160,11 @@ struct Stuck
 };
 
 static enum ToriRS_TaskStep
-Stuck_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Stuck_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Stuck* self = (struct Stuck*)base;
     PT_BEGIN(&self->pt);
-    ToriRS_IO_QueueFileRead(io->door, &self->ask, "never");
+    ToriRS_IO_QueueFileRead(pass->door, &self->ask, "never");
     PT_TASK_AWAIT_READ(&self->ask);
     PT_END(&self->pt);
 }
@@ -200,10 +200,10 @@ struct Joiner
 };
 
 static enum ToriRS_TaskStep
-Joiner_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Joiner_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Joiner* self = (struct Joiner*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     ToriRS_TaskQueue_AddParallelPoolSubTask(self->queue, new_stuck(), &self->pending);
     PT_TASK_JOIN(pending);
@@ -232,10 +232,10 @@ struct Asker
 };
 
 static enum ToriRS_TaskStep
-Asker_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Asker_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Asker* self = (struct Asker*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     PT_TASK_AWAIT_FRAME(TORIRS_RENDER_BOOT_BAR, 37, "asking");
     PT_END(&self->pt);
@@ -263,7 +263,7 @@ struct Slicer
 };
 
 static enum ToriRS_TaskStep
-Slicer_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Slicer_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Slicer* self = (struct Slicer*)base;
     PT_BEGIN(&self->pt);
@@ -290,7 +290,7 @@ struct Units
 };
 
 static enum ToriRS_TaskStep
-Units_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Units_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Units* self = (struct Units*)base;
     PT_BEGIN(&self->pt);
@@ -343,7 +343,7 @@ runner_init(
 {
     memset(runner, 0, sizeof(*runner));
     runner->queue = ToriRS_TaskQueue_New();
-    runner->io = ToriRS_IOBatch_New();
+    runner->pass = ToriRS_Pass_New();
     runner->px = px;
     runner->role = role;
     runner->parallel = role != TASK_RUNNER_ROLE_MAIN;
@@ -355,7 +355,7 @@ static void
 runner_free(struct TaskRunner* runner)
 {
     ToriRS_TaskQueue_Free(runner->queue);
-    ToriRS_IOBatch_Free(runner->io);
+    ToriRS_Pass_Free(runner->pass);
 }
 
 /* Run `body` in a child; did it die by SIGABRT (an assert, or the strict
@@ -496,10 +496,10 @@ struct HandSpent
 };
 
 static enum ToriRS_TaskStep
-HandSpent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+HandSpent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct HandSpent* self = (struct HandSpent*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     TASK_YIELD_PUMP(&self->task, &self->pt);
     PT_END(&self->pt);
@@ -827,10 +827,10 @@ named_fake_resident(void* data, struct AssetKey key)
 }
 
 static enum ToriRS_TaskStep
-CycleSibling_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+CycleSibling_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct CycleSibling* self = (struct CycleSibling*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     TASK_AWAIT_CYCLE(&self->task, &self->pt, &self->fx->clock, self->due);
     PT_END(&self->pt);
@@ -839,11 +839,11 @@ CycleSibling_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 static struct ToriRS_TaskVTable k_cycle_sibling_vtable = { .step = CycleSibling_Step, .free = task_free_libc };
 
 static enum ToriRS_TaskStep
-Waiter_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Waiter_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Waiter* self = (struct Waiter*)base;
     struct NamedFx* fx = self->fx;
-    (void)io;
+    (void)pass;
 
     self->runs++;
     PT_BEGIN(&self->pt);
@@ -1055,11 +1055,11 @@ struct Burner
 };
 
 static enum ToriRS_TaskStep
-Burner_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Burner_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Burner* self = (struct Burner*)base;
 
-    (void)io;
+    (void)pass;
     g_burn_wall.now_us += self->wall_us;
     g_burn_cost_us += self->cost_us;
     return TORIRS_STEP_DONE;
@@ -1288,7 +1288,7 @@ struct Lumpy
 };
 
 static enum ToriRS_TaskStep
-Lumpy_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Lumpy_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Lumpy* self = (struct Lumpy*)base;
     PT_BEGIN(&self->pt);
@@ -1448,7 +1448,7 @@ struct Asked
 };
 
 static enum ToriRS_TaskStep
-Asked_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Asked_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Asked* self = (struct Asked*)base;
     PT_BEGIN(&self->pt);

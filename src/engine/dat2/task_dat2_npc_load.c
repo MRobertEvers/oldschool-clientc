@@ -59,7 +59,7 @@ npc_apply_bas(
 static enum ToriRS_TaskStep
 Task_Dat2NpcLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2NpcLoad* task = (struct Task_Dat2NpcLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -109,7 +109,7 @@ Task_Dat2NpcLoad_Step(
      * by the task that had just filled it.
      */
     DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, io, task->bc, task->group_table,
+        &task->task, &task->pt, pass, task->bc, task->group_table,
         task->group_id,
         task->group);
 
@@ -149,7 +149,7 @@ Task_Dat2NpcLoad_Step(
     /* RS2: resolve BasType idle/walk into the npc anim fields before convert. */
     if( task->bas_type_id >= 0 && !dat2_buildcache_bas_get(task->bc, task->bas_type_id) )
     {
-        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
             CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_BAS));
         archive = StoreRead_KeepDat2(&task->read);
         if( !archive )

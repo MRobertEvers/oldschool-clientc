@@ -26,7 +26,7 @@ struct Task_Dat2ParamLoad
 static enum ToriRS_TaskStep
 Task_Dat2ParamLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2ParamLoad* task = (struct Task_Dat2ParamLoad*)task_base;
     struct RSCache_Dat2ConfigParam entry = { 0 };
@@ -36,7 +36,7 @@ Task_Dat2ParamLoad_Step(
     PT_BEGIN(&task->pt);
 
     DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, io, task->bc, RSCACHE_DAT2_TABLE_CONFIGS,
+        &task->task, &task->pt, pass, task->bc, RSCACHE_DAT2_TABLE_CONFIGS,
         RSCACHE_DAT2_CONFIG_KIND_PARAMS, task->group);
 
     if( !task->group )

@@ -35,11 +35,11 @@ struct Task_SlotMount
 static enum ToriRS_TaskStep
 Task_SlotMount_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_SlotMount* self = (struct Task_SlotMount*)base;
     struct UITree* tree = self->builder->tree;
-    (void)io;
+    (void)pass;
 
     PT_BEGIN(&self->pt);
 

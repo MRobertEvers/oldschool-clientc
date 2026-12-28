@@ -227,9 +227,9 @@ TaskProf_UnitCheck(
     assert(runner);
     assert(name);
     prof = &runner->prof;
-    assert(runner->io->slice.prof.unit_cost_us);
-    TaskProf_SliceUnitEnd(&runner->io->slice.prof);
-    unit = runner->io->slice.prof.unit_longest;
+    assert(runner->pass->slice.prof.unit_cost_us);
+    TaskProf_SliceUnitEnd(&runner->pass->slice.prof);
+    unit = runner->pass->slice.prof.unit_longest;
     if( unit > prof->longest_unit_us )
     {
         prof->longest_unit_us = unit;
@@ -274,12 +274,12 @@ TaskProf_PassBegin(
     assert(runner);
     assert(pass);
     prof = &runner->prof;
-    pass->measure = runner->io->slice.now_us &&
+    pass->measure = runner->pass->slice.now_us &&
                     (prof->slow_task_us || prof->compute_step_us || runner->role == TASK_RUNNER_ROLE_BACKGROUND);
     /* The unit meter: on the background queue's sliced passes only. A pass
      * with no deadline is an owner running a job to its end, which no slice
      * bounds. */
-    pass->metered = runner->role == TASK_RUNNER_ROLE_BACKGROUND && timed && runner->io->slice.sliced &&
+    pass->metered = runner->role == TASK_RUNNER_ROLE_BACKGROUND && timed && runner->pass->slice.sliced &&
                     prof->cost_now_us && TaskProf_ContractUnitUs(prof->unit_limit_us) != 0;
 }
 
@@ -299,9 +299,9 @@ TaskProf_StepBegin(
     memcpy(pass->name, task->name, sizeof(pass->name));
     if( pass->metered )
     {
-        runner->io->slice.prof.unit_cost_us = runner->prof.cost_now_us;
-        runner->io->slice.prof.unit_mark = runner->io->slice.prof.unit_cost_us();
-        runner->io->slice.prof.unit_longest = 0;
+        runner->pass->slice.prof.unit_cost_us = runner->prof.cost_now_us;
+        runner->pass->slice.prof.unit_mark = runner->pass->slice.prof.unit_cost_us();
+        runner->pass->slice.prof.unit_longest = 0;
     }
     if( pass->measure )
     {
@@ -400,7 +400,7 @@ static inline void
 TaskProf_PassEnd(struct TaskRunner* runner)
 {
     assert(runner);
-    runner->io->slice.prof.unit_cost_us = NULL;
+    runner->pass->slice.prof.unit_cost_us = NULL;
 }
 
 /* The pass hands `count` reads to the platform (TORIRS_TASKQ_STATS). */

@@ -118,7 +118,7 @@ struct MutateTask
 static enum ToriRS_TaskStep
 MutateTask_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct MutateTask* self = (struct MutateTask*)base;
 
@@ -133,7 +133,7 @@ MutateTask_Step(
     {
         /* A real read, which the wire will not answer until the test says. */
         self->px->pending = 1;
-        ToriRS_IO_QueueConfigFile(io->door, &self->ask, "sidebar.if");
+        ToriRS_IO_QueueConfigFile(pass->door, &self->ask, "sidebar.if");
         PT_TASK_AWAIT_READ(&self->ask);
         ToriRS_IO_ClearItem(&self->ask.item);
     }
@@ -230,7 +230,7 @@ fixture_init(
     memset(runner, 0, sizeof(*runner));
 
     runner->queue = ToriRS_TaskQueue_New();
-    runner->io = ToriRS_IOBatch_New();
+    runner->pass = ToriRS_Pass_New();
     runner->px = px;
 
     widgets->equipment_visible = 1;
@@ -243,7 +243,7 @@ static void
 fixture_free(struct TaskRunner* runner)
 {
     ToriRS_TaskQueue_Free(runner->queue);
-    ToriRS_IOBatch_Free(runner->io);
+    ToriRS_Pass_Free(runner->pass);
 }
 
 static void
@@ -382,10 +382,10 @@ struct AwaitStateTask
 static enum ToriRS_TaskStep
 AwaitStateTask_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct AwaitStateTask* self = (struct AwaitStateTask*)base;
-    (void)io;
+    (void)pass;
 
     self->boot->runs++;
     PT_BEGIN(&self->pt);
@@ -501,10 +501,10 @@ struct AwaitStateChildTask
 static enum ToriRS_TaskStep
 AwaitStateChildTask_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct AwaitStateChildTask* self = (struct AwaitStateChildTask*)base;
-    (void)io;
+    (void)pass;
 
     PT_BEGIN(&self->pt);
     for( self->i = 0; self->i < CHILD_WAIT_BUDGET && self->st->booting; self->i++ )
@@ -546,7 +546,7 @@ struct AwaitStateParentTask
 static enum ToriRS_TaskStep
 AwaitStateParentTask_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct AwaitStateParentTask* self = (struct AwaitStateParentTask*)base;
 
@@ -640,7 +640,7 @@ test_a_stream_does_not_hold_the_frame(void)
     fixture_init(&runner, &px, &widgets, &frame);
     memset(&parallel, 0, sizeof(parallel));
     parallel.queue = ToriRS_TaskQueue_New();
-    parallel.io = ToriRS_IOBatch_New();
+    parallel.pass = ToriRS_Pass_New();
     parallel.px = &px;
     parallel.parallel = 1;
     /* On the parallel queue, like every asset load. The same task posted on
@@ -663,7 +663,7 @@ test_a_stream_does_not_hold_the_frame(void)
 
     fixture_free(&runner);
     ToriRS_TaskQueue_Free(parallel.queue);
-    ToriRS_IOBatch_Free(parallel.io);
+    ToriRS_Pass_Free(parallel.pass);
     printf("ok - an asset stream on the queue does not hold the frame\n");
 }
 

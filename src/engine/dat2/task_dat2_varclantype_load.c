@@ -104,7 +104,7 @@ struct Task_Dat2VarClanTypeLoad
 static enum ToriRS_TaskStep
 Task_Dat2VarClanTypeLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2VarClanTypeLoad* task = (struct Task_Dat2VarClanTypeLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -113,7 +113,7 @@ Task_Dat2VarClanTypeLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_VARCLAN));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive )

@@ -196,14 +196,14 @@ seq_next_missing_archive(struct Task_Dat1SequenceLoad* self)
 static enum ToriRS_TaskStep
 Task_Dat1SequenceLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1SequenceLoad* self = (struct Task_Dat1SequenceLoad*)task_base;
 
     PT_BEGIN(&self->pt);
 
     TASK_AWAITEX_IF(
-        &self->task, &self->pt, io, CreateTask_Dat1JagfileLoad(self->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
+        &self->task, &self->pt, pass, CreateTask_Dat1JagfileLoad(self->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(self->bc) )
     {
         TORIRS_ERR("Failed to decode dat1 config jagfile for seq %d\n", self->seq_id);
@@ -214,7 +214,7 @@ Task_Dat1SequenceLoad_Step(
     /* Version list: "anim_index" maps global frame ids to ANIMATIONS
      * archives; without it no frame can be resolved. */
     TASK_AWAITEX_IF(
-        &self->task, &self->pt, io, CreateTask_Dat1JagfileLoad(self->bc, RSCACHE_DAT1_CONFIG_VERSION_LIST));
+        &self->task, &self->pt, pass, CreateTask_Dat1JagfileLoad(self->bc, RSCACHE_DAT1_CONFIG_VERSION_LIST));
     if( !dat1_buildcache_get_versionlist_jagfile(self->bc) )
     {
         TORIRS_ERR("Failed to decode dat1 version list for seq %d\n", self->seq_id);
@@ -231,7 +231,7 @@ Task_Dat1SequenceLoad_Step(
         if( self->pending_archive_id < 0 )
             break;
 
-        STORE_READ(&self->task, &self->pt, io, &self->bc->base, &self->read,
+        STORE_READ(&self->task, &self->pt, pass, &self->bc->base, &self->read,
             CoopArchiveBytes_SpaceKey(
                 COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, self->pending_archive_id));
         {

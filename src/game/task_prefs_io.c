@@ -35,7 +35,7 @@ struct Task_PrefsLoad
 static enum ToriRS_TaskStep
 Task_PrefsLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_PrefsLoad* task = (struct Task_PrefsLoad*)task_base;
     struct ToriRS_IOItem* item;
@@ -47,7 +47,7 @@ Task_PrefsLoad_Step(
      * memory — and so an early exit below needs no cleanup. */
     RS_Prefs_Defaults(task->prefs);
 
-    ToriRS_IO_QueueFileRead(io->door, &task->ask, task->path);
+    ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->path);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     item = &task->ask.item;
@@ -110,7 +110,7 @@ struct Task_PrefsSave
 static enum ToriRS_TaskStep
 Task_PrefsSave_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_PrefsSave* task = (struct Task_PrefsSave*)task_base;
 
@@ -119,7 +119,7 @@ Task_PrefsSave_Step(
     if( !task->data )
         PT_EXIT(&task->pt); /* encode failed; already reported */
 
-    ToriRS_IO_QueueFileWrite(io->door, &task->ask, task->path, task->data, task->size);
+    ToriRS_IO_QueueFileWrite(pass->door, &task->ask, task->path, task->data, task->size);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     task->item = &task->ask.item;

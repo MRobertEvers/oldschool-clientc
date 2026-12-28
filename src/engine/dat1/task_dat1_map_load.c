@@ -33,7 +33,7 @@ struct Task_Dat1MapLoad
 static enum ToriRS_TaskStep
 Task_Dat1MapTerrainLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1MapLoad* task = (struct Task_Dat1MapLoad*)task_base;
     struct RSCache_MapTerrain* rscache_terrain = NULL;
@@ -44,7 +44,7 @@ Task_Dat1MapTerrainLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1_TERRAIN, RSCACHE_DAT1_DISK_TABLE_MAPS,
             RSCache_MapSquareId(task->map_x, task->map_z)));
     data = StoreRead_Dat1(&task->read, &size);
@@ -77,7 +77,7 @@ Task_Dat1MapTerrainLoad_Step(
 static enum ToriRS_TaskStep
 Task_Dat1MapSceneryLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1MapLoad* task = (struct Task_Dat1MapLoad*)task_base;
     struct RSCache_MapLocs* rscache_locs = NULL;
@@ -88,7 +88,7 @@ Task_Dat1MapSceneryLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1_SCENERY, RSCACHE_DAT1_DISK_TABLE_MAPS,
             RSCache_MapSquareId(task->map_x, task->map_z)));
     data = StoreRead_Dat1(&task->read, &size);

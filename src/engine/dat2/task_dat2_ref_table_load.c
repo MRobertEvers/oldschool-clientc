@@ -39,14 +39,14 @@ struct Task_Dat2RefTableLoad
 static enum ToriRS_TaskStep
 Task_Dat2RefTableLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2RefTableLoad* task = (struct Task_Dat2RefTableLoad*)task_base;
     struct RSCache_ReferenceTable* table = NULL;
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, task->table_id);
+    STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->table_id);
 
     table = StoreRead_TakeListing(&task->read);
     if( table )

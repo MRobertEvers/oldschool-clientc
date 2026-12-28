@@ -122,16 +122,16 @@ main(
     /* Parallel, as the client's asset runner is: the builder fans its loads out
      * as siblings behind itself and joins them, which strict FIFO never steps. */
     struct TaskRunner runner = { .parallel = 1 };
-    runner.io = ToriRS_IOBatch_New();
+    runner.pass = ToriRS_Pass_New();
     runner.queue = ToriRS_TaskQueue_New();
     runner.px = PlatformX_IO_New();
-    assert(runner.io && runner.queue && runner.px);
+    assert(runner.pass && runner.queue && runner.px);
     PlatformX_IO_InitDat1Disk(runner.px, disk);
     struct TaskRunner background = { .parallel = 1, .role = TASK_RUNNER_ROLE_BACKGROUND };
-    background.io = ToriRS_IOBatch_New();
+    background.pass = ToriRS_Pass_New();
     background.queue = ToriRS_TaskQueue_New();
     background.px = runner.px;
-    assert(background.io);
+    assert(background.pass);
     assert(background.queue);
 
     struct Dat1BuildCache* bc = dat1_buildcache_new();

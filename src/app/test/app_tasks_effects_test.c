@@ -82,7 +82,7 @@ struct Fixture
     struct App* app;
     struct World* root;
     struct World* deck;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     struct RS_ServerState state;
 };
 
@@ -129,7 +129,7 @@ fixture_init(struct Fixture* fx)
     loader.data = NULL;
     Assets_SetLoader(fx->app->assets, ASSET_KIND_SPOTANIM, &loader);
     App_PendingInit(fx->app);
-    fx->io = ToriRS_IOBatch_New();
+    fx->pass = ToriRS_Pass_New();
 
     /* The root scene: centred on zone 50,50, so its south-west tile is
      * 352,352, as the accepted REBUILD says. */
@@ -174,7 +174,7 @@ fixture_free(struct Fixture* fx)
     CHECK(RS_Pending_Listed(fx->app->pending) == 0, "every body task unlisted itself");
     App_PendingFree(fx->app);
     Assets_Free(fx->app->assets);
-    ToriRS_IOBatch_Free(fx->io);
+    ToriRS_Pass_Free(fx->pass);
     World_Free(fx->root);
     World_Free(fx->deck);
     UITree_Free(fx->app->tree);
@@ -211,7 +211,7 @@ pump(struct Fixture* fx)
                 t = next;
                 continue;
             }
-            step = ToriRS_TaskQueue_RunTask(queue, fx->io, t);
+            step = ToriRS_TaskQueue_RunTask(queue, fx->pass, t);
             moved |= step == TORIRS_STEP_DONE;
             t = next;
         }

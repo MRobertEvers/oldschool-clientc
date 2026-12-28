@@ -58,7 +58,7 @@ struct Fixture
 {
     struct App* app;
     struct World* world;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     /* Every load the fake loader was asked to start, in order. */
     struct AssetKey started[STARTS_MAX];
     int started_count;
@@ -195,7 +195,7 @@ pump(void)
                 task = next;
                 continue;
             }
-            (void)ToriRS_TaskQueue_RunTask(queue, g_fx.io, task);
+            (void)ToriRS_TaskQueue_RunTask(queue, g_fx.pass, task);
             task = next;
         }
     }
@@ -245,7 +245,7 @@ fixture_init(void)
      * that queue too. */
     app->background_runner.queue = app->frame_runner.queue;
     ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
-    g_fx.io = ToriRS_IOBatch_New();
+    g_fx.pass = ToriRS_Pass_New();
 
     g_fx.world = World_New();
     World_ResetScene(g_fx.world, 0, 0, 104);
@@ -265,7 +265,7 @@ fixture_free(void)
     Assets_Close(app->assets);
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
     ToriRS_TaskQueue_Free(app->packet_runner.queue);
-    ToriRS_IOBatch_Free(g_fx.io);
+    ToriRS_Pass_Free(g_fx.pass);
     App_PendingFree(app);
     Assets_Free(app->assets);
     app_tasks_ground_free(app);

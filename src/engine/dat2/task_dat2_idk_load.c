@@ -25,7 +25,7 @@ struct Task_Dat2IdkLoad
 static enum ToriRS_TaskStep
 Task_Dat2IdkLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2IdkLoad* task = (struct Task_Dat2IdkLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -38,7 +38,7 @@ Task_Dat2IdkLoad_Step(
      * load entirely instead of re-decompressing it per id. */
     if( !task->bc->identkits_whole && !dat2_buildcache_identkit_get(task->bc, task->idk_id) )
     {
-        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
             CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT));
         archive = StoreRead_KeepDat2(&task->read);
         if( !archive )
@@ -134,7 +134,7 @@ struct Task_Dat2IdkTableLoad
 static enum ToriRS_TaskStep
 Task_Dat2IdkTableLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2IdkTableLoad* task = (struct Task_Dat2IdkTableLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -143,7 +143,7 @@ Task_Dat2IdkTableLoad_Step(
 
     if( !task->bc->identkits_whole )
     {
-        STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
             CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT));
         archive = StoreRead_KeepDat2(&task->read);
         if( !archive )

@@ -25,7 +25,7 @@ struct Task_CS2JitPackLoad
 static enum ToriRS_TaskStep
 Task_CS2JitPackLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_CS2JitPackLoad* self = (struct Task_CS2JitPackLoad*)task_base;
     struct ToriRS_IOItem* item;
@@ -33,7 +33,7 @@ Task_CS2JitPackLoad_Step(
     PT_BEGIN(&self->pt);
 
     CS2JitCache_ReadIssued(self->cache);
-    ToriRS_IO_QueueDerivedRead(io->door, &self->ask, CS2JitCache_PackName(self->cache));
+    ToriRS_IO_QueueDerivedRead(pass->door, &self->ask, CS2JitCache_PackName(self->cache));
     PT_TASK_AWAIT_READ(&self->ask);
 
     /* Answered (the runner resumes a task only once its item is). Absent is
@@ -95,7 +95,7 @@ struct Task_CS2JitPackStore
 static enum ToriRS_TaskStep
 Task_CS2JitPackStore_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_CS2JitPackStore* self = (struct Task_CS2JitPackStore*)task_base;
     struct ToriRS_IOItem* item;
@@ -123,7 +123,7 @@ Task_CS2JitPackStore_Step(
      * write has been answered. */
     self->bytes = CS2JitCache_StoreBytes(self->cache, &self->size);
     ToriRS_IO_QueueDerivedWrite(
-        io->door, &self->ask, CS2JitCache_PackName(self->cache), self->bytes, self->size);
+        pass->door, &self->ask, CS2JitCache_PackName(self->cache), self->bytes, self->size);
     PT_TASK_AWAIT_READ(&self->ask);
 
     item = &self->ask.item;

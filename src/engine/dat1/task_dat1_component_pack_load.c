@@ -104,12 +104,12 @@ Dat1_ComponentPackDecodeResident(
 static enum ToriRS_TaskStep
 Task_Dat1ComponentPackLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1ComponentPackLoad* task = (struct Task_Dat1ComponentPackLoad*)task_base;
     struct ToriRS_ComponentPack* torirs_pack = NULL;
 
-    (void)io;
+    (void)pass;
 
     PT_BEGIN(&task->pt);
 

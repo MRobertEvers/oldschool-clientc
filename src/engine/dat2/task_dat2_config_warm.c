@@ -52,7 +52,7 @@ struct Task_Dat2ConfigWarm
 static enum ToriRS_TaskStep
 Task_Dat2ConfigWarm_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2ConfigWarm* self = (struct Task_Dat2ConfigWarm*)task_base;
     struct Dat2GroupCache* cache = self->bc->group_cache;
@@ -61,10 +61,10 @@ Task_Dat2ConfigWarm_Step(
     self->split = Dat2GroupCache_Get(cache, self->table, self->group);
     while( !self->split )
     {
-        TASK_YIELD_BEFORE(&self->task, &self->pt, io, LEDGER_CONFIG, 1);
+        TASK_YIELD_BEFORE(&self->task, &self->pt, pass, LEDGER_CONFIG, 1);
         if( !Dat2GroupCache_Splitting(cache, self->table, self->group) )
         {
-            STORE_READ(&self->task, &self->pt, io, &self->bc->base, &self->read,
+            STORE_READ(&self->task, &self->pt, pass, &self->bc->base, &self->read,
                 CoopArchiveBytes_Key(self->table, self->group));
             {
                 struct RSCache_Dat2DiskArchive* archive = StoreRead_KeepDat2(&self->read);

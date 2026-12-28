@@ -63,7 +63,7 @@ enum ToriRS_TaskStep
  * landed. So the task that knows what stage it is at says what to draw and
  * what to say, and the frame loop obeys rather than deciding.
  *
- * One per batch, so one per runner. The task waits on `shown`, primed while a
+ * One per pass, so one per runner. The task waits on `shown`, primed while a
  * frame is owed and fired once one was shown (TaskRunner_RenderShown). What
  * was asked for stays until the next request replaces it: the boot bar is drawn
  * from it in every frame, long after the task that asked has gone on or ended,
@@ -335,14 +335,14 @@ ToriRS_SliceAllows(
  * What a step is given: how long its pass may last, where a frame is asked for, and
  * the door. The queue's, not a pass's.
  */
-struct ToriRS_IOBatch
+struct ToriRS_Pass
 {
     /** The queue's time limit for the pass in progress (none on most). */
     struct ToriRS_Slice slice;
     /** The frame a task of this queue asked for. The main queue's alone. */
     struct ToriRS_FrameAsk frame;
     /** Where reads are asked for: its own, or one that the queues of one executor
-     *  share (ToriRS_IOBatch_ShareDoor). */
+     *  share (ToriRS_Pass_ShareDoor). */
     struct ToriRS_IODoor* door;
     int door_shared;
 };
@@ -351,7 +351,7 @@ struct ToriRS_TaskVTable
 {
     enum ToriRS_TaskStep (*step)(
         struct ToriRS_Task* task,
-        struct ToriRS_IOBatch* io);
+        struct ToriRS_Pass* pass);
     void (*free)(struct ToriRS_Task* task);
 };
 
@@ -437,20 +437,20 @@ ToriRS_TaskMem(struct ToriRS_Task* task)
     return task->mem;
 }
 
-/** Step `task` once with what its queue gives (`io`); a child awaited inline is
+/** Step `task` once with what its queue gives (`pass`); a child awaited inline is
  *  given its parent's. */
 static inline enum ToriRS_TaskStep
 task_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     assert(task != NULL);
-    assert(io != NULL);
+    assert(pass != NULL);
     assert(!task->parked);
     memset(&task->park_req, 0, sizeof(task->park_req));
     memset(&task->unit, 0, sizeof(task->unit));
     assert(task->vtable->step);
-    return task->vtable->step(task, io);
+    return task->vtable->step(task, pass);
 }
 
 /* This task as an owner of triggers (task_trigger.h), made one on first use. */
@@ -551,15 +551,15 @@ ToriRS_TaskAskCycle(
 static inline void
 ToriRS_TaskAskFrame(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_Pass* pass,
     int intent,
     int percent,
     char const* caption)
 {
     struct ToriRS_FrameAsk* frame;
 
-    assert(io);
-    frame = &io->frame;
+    assert(pass);
+    frame = &pass->frame;
     if( !ToriRS_Trigger_Primed(&frame->shown) )
         ToriRS_Trigger_Prime(&frame->shown, &frame->owner);
     frame->intent = intent;
@@ -674,10 +674,10 @@ ToriRS_TaskAskFrame(
  * the boot (app_boot.c) runs there for exactly this reason. A suspension
  * point.
  */
-#define TASK_AWAIT_FRAME(task, pt, io_, intent_, percent_, caption_)                               \
+#define TASK_AWAIT_FRAME(task, pt, pass_, intent_, percent_, caption_)                               \
     do                                                                                             \
     {                                                                                              \
-        ToriRS_TaskAskFrame((task), (io_), (intent_), (percent_), (caption_));                     \
+        ToriRS_TaskAskFrame((task), (pass_), (intent_), (percent_), (caption_));                     \
         TASK_AWAIT_ASKED(task, pt);                                                                \
     } while( 0 )
 
@@ -692,10 +692,10 @@ ToriRS_TaskAskFrame(
  * straight on, so the same task awaited inline on a drained queue runs through.
  * A suspension point.
  */
-#define TASK_YIELD_BEFORE(task, pt, io_, kind_, amount_)                                           \
+#define TASK_YIELD_BEFORE(task, pt, pass_, kind_, amount_)                                           \
     do                                                                                             \
     {                                                                                              \
-        if( ToriRS_SliceLimited(&(io_)->slice) )                                                   \
+        if( ToriRS_SliceLimited(&(pass_)->slice) )                                                   \
         {                                                                                          \
             (task)->unit.kind = (kind_);                                                           \
             (task)->unit.amount = (amount_);                                                       \
@@ -705,7 +705,7 @@ ToriRS_TaskAskFrame(
     } while( 0 )
 
 /* The same before a small unit of no kind of its own. */
-#define TASK_YIELD_IF_SPENT(task, pt, io_) TASK_YIELD_BEFORE(task, pt, io_, LEDGER_SMALL, 1)
+#define TASK_YIELD_IF_SPENT(task, pt, pass_) TASK_YIELD_BEFORE(task, pt, pass_, LEDGER_SMALL, 1)
 
 /*
  * Give way until the next pump: the task has asked for its units itself, each of
@@ -720,40 +720,40 @@ ToriRS_TaskAskFrame(
         PT_YIELD(pt);                                                                              \
     } while( 0 )
 
-static inline struct ToriRS_IOBatch*
-ToriRS_IOBatch_New(void)
+static inline struct ToriRS_Pass*
+ToriRS_Pass_New(void)
 {
-    struct ToriRS_IOBatch* io = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(struct ToriRS_IOBatch));
-    assert(io != NULL);
-    io->door = ToriRS_IODoor_New();
-    ToriRS_Trigger_Init(&io->frame.shown, "a frame was shown");
-    ToriRS_TriggerOwner_Init(&io->frame.owner, TORIRS_OWNER_EXTERNAL, "the frame loop");
-    return io;
+    struct ToriRS_Pass* pass = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(struct ToriRS_Pass));
+    assert(pass != NULL);
+    pass->door = ToriRS_IODoor_New();
+    ToriRS_Trigger_Init(&pass->frame.shown, "a frame was shown");
+    ToriRS_TriggerOwner_Init(&pass->frame.owner, TORIRS_OWNER_EXTERNAL, "the frame loop");
+    return pass;
 }
 
-/* From here on `io`'s tasks ask at `door`, which another owns and frees after it. */
+/* From here on `pass`'s tasks ask at `door`, which another owns and frees after it. */
 static inline void
-ToriRS_IOBatch_ShareDoor(
-    struct ToriRS_IOBatch* io,
+ToriRS_Pass_ShareDoor(
+    struct ToriRS_Pass* pass,
     struct ToriRS_IODoor* door)
 {
-    assert(io);
+    assert(pass);
     assert(door);
-    assert(!io->door_shared);
-    ToriRS_IODoor_Free(io->door);
-    io->door = door;
-    io->door_shared = 1;
+    assert(!pass->door_shared);
+    ToriRS_IODoor_Free(pass->door);
+    pass->door = door;
+    pass->door_shared = 1;
 }
 
 /* After its queue. */
 static inline void
-ToriRS_IOBatch_Free(struct ToriRS_IOBatch* io)
+ToriRS_Pass_Free(struct ToriRS_Pass* pass)
 {
-    assert(io != NULL);
-    ToriRS_Trigger_Retire(&io->frame.shown);
-    if( !io->door_shared )
-        ToriRS_IODoor_Free(io->door);
-    ToriMem_Free(ToriMem_Process(), io);
+    assert(pass != NULL);
+    ToriRS_Trigger_Retire(&pass->frame.shown);
+    if( !pass->door_shared )
+        ToriRS_IODoor_Free(pass->door);
+    ToriMem_Free(ToriMem_Process(), pass);
 }
 
 /** A queue that is its own runner: it owns its trigger state
@@ -1076,19 +1076,19 @@ torirs_task_log_enabled(void)
 static inline enum ToriRS_TaskStep
 ToriRS_TaskQueue_RunTask(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_Pass* pass,
     struct ToriRS_Task* task)
 {
     enum ToriRS_TaskStep step;
 
     assert(queue != NULL);
-    assert(io != NULL);
+    assert(pass != NULL);
     assert(task != NULL);
 
     /* A parked task is not stepped: only what it parked on makes it ready. */
     assert(!task->parked);
     task->woken_from = TORIRS_TASK_WAIT_NONE;
-    step = task_step(task, io);
+    step = task_step(task, pass);
 
     if( step == TORIRS_STEP_DONE )
     {
@@ -1120,19 +1120,19 @@ ToriRS_TaskQueue_RunTask(
 static inline enum ToriRS_TaskStep
 ToriRS_TaskQueue_RunTurn(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_Pass* pass,
     struct ToriRS_Task* task,
     int owed)
 {
     for( ;; )
     {
-        enum ToriRS_TaskStep const step = ToriRS_TaskQueue_RunTask(queue, io, task);
+        enum ToriRS_TaskStep const step = ToriRS_TaskQueue_RunTask(queue, pass, task);
 
         if( step != TORIRS_STEP_MORE || task->unit.amount == 0 || task->unit.kind == LEDGER_NO_KIND )
             return step;
         if( owed )
-            TaskProf_SliceAsk(&io->slice.prof);
-        else if( !ToriRS_SliceFits(&io->slice, task->unit.kind, task->unit.amount) )
+            TaskProf_SliceAsk(&pass->slice.prof);
+        else if( !ToriRS_SliceFits(&pass->slice, task->unit.kind, task->unit.amount) )
             return step;
         owed = 0;
     }
@@ -1148,7 +1148,7 @@ ToriRS_TaskQueue_RunTurn(
 static inline enum ToriRS_TaskStep
 ToriRS_TaskQueue_Run(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     assert(queue != NULL);
     while( queue->head != NULL )
@@ -1158,7 +1158,7 @@ ToriRS_TaskQueue_Run(
          * may overtake it. */
         if( queue->head->parked )
             return TORIRS_STEP_WAIT;
-        step = ToriRS_TaskQueue_RunTask(queue, io, queue->head);
+        step = ToriRS_TaskQueue_RunTask(queue, pass, queue->head);
         if( step != TORIRS_STEP_DONE )
             return step;
     }
@@ -1275,7 +1275,7 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
  * applied them after, so calling a slow-loading familiar re-placed whatever
  * creature had inherited those indices in the meantime.
  */
-#define PT_TASK_AWAITSELF(expr) TASK_AWAITEX(&(self->task), &(self->pt), io, expr)
+#define PT_TASK_AWAITSELF(expr) TASK_AWAITEX(&(self->task), &(self->pt), pass, expr)
 
 /** Wait for the answer to an ask of `self` (TASK_AWAIT_READ). A suspension point. */
 #define PT_TASK_AWAIT_READ(ask) TASK_AWAIT_READ(&(self)->task, &(self)->pt, (ask))
@@ -1283,20 +1283,20 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
 /** A frame showing `intent` at `percent` saying `caption`, then carry on
  *  (TASK_AWAIT_FRAME). A suspension point. */
 #define PT_TASK_AWAIT_FRAME(intent_, percent_, caption_)                                           \
-    TASK_AWAIT_FRAME(&(self->task), &(self->pt), io, (intent_), (percent_), (caption_))
+    TASK_AWAIT_FRAME(&(self->task), &(self->pt), pass, (intent_), (percent_), (caption_))
 
 /** What comes next is `amount` of `kind` (TASK_YIELD_BEFORE). A suspension
  *  point. */
-#define PT_TASK_YIELD_IF_SPENT() TASK_YIELD_IF_SPENT(&(self->task), &(self->pt), io)
+#define PT_TASK_YIELD_IF_SPENT() TASK_YIELD_IF_SPENT(&(self->task), &(self->pt), pass)
 #define PT_TASK_YIELD_BEFORE(kind_, amount_)                                                       \
-    TASK_YIELD_BEFORE(&(self->task), &(self->pt), io, kind_, amount_)
+    TASK_YIELD_BEFORE(&(self->task), &(self->pt), pass, kind_, amount_)
 
 /**
  * Like PT_TASK_AWAITSELF, but skip when child_expr evaluates to NULL
  * (CreateTask_*Load returns NULL when already cached). Still a suspension
  * point whenever the expression is non-NULL -- see above.
  */
-#define PT_TASK_AWAITSELF_IF(expr) TASK_AWAITEX_IF(&(self->task), &(self->pt), io, expr)
+#define PT_TASK_AWAITSELF_IF(expr) TASK_AWAITEX_IF(&(self->task), &(self->pt), pass, expr)
 
 /**
  * Wait until every sibling counted by `join_field` (an int on `self`, filled

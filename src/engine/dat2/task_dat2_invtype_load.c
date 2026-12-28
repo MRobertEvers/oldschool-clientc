@@ -40,7 +40,7 @@ struct Task_Dat2InvtypeLoad
 static enum ToriRS_TaskStep
 Task_Dat2InvtypeLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2InvtypeLoad* task = (struct Task_Dat2InvtypeLoad*)task_base;
     struct RSCache_Dat2ConfigInv entry = { 0 };
@@ -58,7 +58,7 @@ Task_Dat2InvtypeLoad_Step(
         task->group_id = RSCACHE_DAT2_CONFIG_KIND_INV;
 
     DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, io, task->bc, task->group_table, task->group_id, task->group);
+        &task->task, &task->pt, pass, task->bc, task->group_table, task->group_id, task->group);
 
     if( task->group )
     {

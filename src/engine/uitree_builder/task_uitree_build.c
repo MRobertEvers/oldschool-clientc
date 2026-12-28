@@ -117,7 +117,7 @@ bind_seed_obj_icons(struct Task_UITreeBuild* self)
 static enum ToriRS_TaskStep
 Task_UITreeBuild_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_UITreeBuild* self = (struct Task_UITreeBuild*)base;
     assert(self->builder);

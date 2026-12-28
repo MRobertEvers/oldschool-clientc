@@ -162,7 +162,7 @@ install_sample(
 static enum ToriRS_TaskStep
 Task_Dat2SoundLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SoundLoad* task = (struct Task_Dat2SoundLoad*)task_base;
     struct RSCache_Dat2DiskArchive const* archive;
@@ -170,7 +170,7 @@ Task_Dat2SoundLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SOUND_EFFECTS, task->sound_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )

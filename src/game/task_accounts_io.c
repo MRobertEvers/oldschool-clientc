@@ -37,7 +37,7 @@ struct Task_AccountsLoad
 static enum ToriRS_TaskStep
 Task_AccountsLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_AccountsLoad* task = (struct Task_AccountsLoad*)task_base;
     struct ToriRS_IOItem* item;
@@ -45,7 +45,7 @@ Task_AccountsLoad_Step(
     PT_BEGIN(&task->pt);
 
     RS_Accounts_Init(task->accounts);
-    ToriRS_IO_QueueFileRead(io->door, &task->ask, task->path);
+    ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->path);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     item = &task->ask.item;
@@ -107,13 +107,13 @@ struct Task_AccountsSave
 static enum ToriRS_TaskStep
 Task_AccountsSave_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_AccountsSave* task = (struct Task_AccountsSave*)task_base;
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileWrite(io->door, &task->ask, task->path, task->data, task->size);
+    ToriRS_IO_QueueFileWrite(pass->door, &task->ask, task->path, task->data, task->size);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     task->item = &task->ask.item;
@@ -277,7 +277,7 @@ describe_error(
 static enum ToriRS_TaskStep
 Task_AccountSignIn_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_AccountSignIn* task = (struct Task_AccountSignIn*)task_base;
     struct RS_AccountSignIn* signin = task->signin;
@@ -300,7 +300,7 @@ Task_AccountSignIn_Step(
         else
             form_append(task->body, sizeof(task->body), "player", signin->username);
         memset(signin->password, 0, sizeof(signin->password));
-        queue_request(task->body, io->door, &task->ask,
+        queue_request(task->body, pass->door, &task->ask,
                       signin->grant == RS_ACCOUNT_SIGNIN_LINK ? "link" : "userplay");
         TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
@@ -338,7 +338,7 @@ Task_AccountSignIn_Step(
         form_append(task->body, sizeof(task->body), "password", signin->password);
     }
     memset(signin->password, 0, sizeof(signin->password));
-    queue_request(task->body, io->door, &task->ask, "token");
+    queue_request(task->body, pass->door, &task->ask, "token");
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     if( !take_answer(task->body, sizeof(task->body), &task->ask, answer, sizeof(answer)) )
@@ -368,7 +368,7 @@ Task_AccountSignIn_Step(
     task->body[0] = '\0';
     form_append(task->body, sizeof(task->body), "access_token", task->access_token);
     memset(task->access_token, 0, sizeof(task->access_token));
-    queue_request(task->body, io->door, &task->ask, "play");
+    queue_request(task->body, pass->door, &task->ask, "play");
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     if( !take_answer(task->body, sizeof(task->body), &task->ask, answer, sizeof(answer)) )
@@ -443,7 +443,7 @@ struct Task_SiteSessionLoad
 static enum ToriRS_TaskStep
 Task_SiteSessionLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_SiteSessionLoad* task = (struct Task_SiteSessionLoad*)task_base;
     /* Taken before the next wait, never carried across one. */
@@ -454,7 +454,7 @@ Task_SiteSessionLoad_Step(
     memset(task->site, 0, sizeof(*task->site));
     task->body[0] = '\0';
     form_append(task->body, sizeof(task->body), "client_id", ACCOUNTS_CLIENT_ID);
-    queue_request(task->body, io->door, &task->ask, "user");
+    queue_request(task->body, pass->door, &task->ask, "user");
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     /* No answer is a world with no gate, or a desktop with no account server

@@ -94,7 +94,7 @@ struct Task_Dat2ComponentPackLoad
 static enum ToriRS_TaskStep
 Task_Dat2ComponentPackLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2ComponentPackLoad* task = (struct Task_Dat2ComponentPackLoad*)task_base;
     struct ToriRS_ComponentPack* pack = NULL;
@@ -108,7 +108,7 @@ Task_Dat2ComponentPackLoad_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_INTERFACES) )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_INTERFACES);
+        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_INTERFACES);
 
         table = StoreRead_TakeListing(&task->read);
         if( !table )
@@ -119,7 +119,7 @@ Task_Dat2ComponentPackLoad_Step(
         dat2_buildcache_reference_table_add(task->bc, RSCACHE_DAT2_TABLE_INTERFACES, table);
     }
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_INTERFACES, task->iface_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )

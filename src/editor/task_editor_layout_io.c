@@ -27,13 +27,13 @@ struct Task_EditorLayoutLoad
 static enum ToriRS_TaskStep
 Task_EditorLayoutLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_EditorLayoutLoad* task = (struct Task_EditorLayoutLoad*)task_base;
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileRead(io->door, &task->ask, task->path);
+    ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->path);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     task->item = &task->ask.item;
@@ -99,13 +99,13 @@ struct Task_EditorLayoutSave
 static enum ToriRS_TaskStep
 Task_EditorLayoutSave_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_EditorLayoutSave* task = (struct Task_EditorLayoutSave*)task_base;
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileWrite(io->door, &task->ask, task->path, task->data, task->size);
+    ToriRS_IO_QueueFileWrite(pass->door, &task->ask, task->path, task->data, task->size);
     TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     task->item = &task->ask.item;

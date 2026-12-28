@@ -135,7 +135,7 @@ runner_open(
     int role)
 {
     runner->queue = ToriRS_TaskQueue_New();
-    runner->io = ToriRS_IOBatch_New();
+    runner->pass = ToriRS_Pass_New();
     runner->px = &rig->px;
     runner->role = role;
     runner->parallel = role != TASK_RUNNER_ROLE_MAIN;
@@ -147,7 +147,7 @@ static void
 runner_close(struct TaskRunner* runner)
 {
     ToriRS_TaskQueue_Free(runner->queue);
-    ToriRS_IOBatch_Free(runner->io);
+    ToriRS_Pass_Free(runner->pass);
 }
 
 static void
@@ -225,12 +225,12 @@ struct Load
 static enum ToriRS_TaskStep
 load_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Load* const self = (struct Load*)task;
     struct CoopParcel* part;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     while( self->turns-- > 0 )
         PT_YIELD(&self->pt);
@@ -328,11 +328,11 @@ struct Head
 static enum ToriRS_TaskStep
 head_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Head* const self = (struct Head*)task;
 
-    (void)io;
+    (void)pass;
     self->rig->head_steps++;
     PT_BEGIN(&self->pt);
     for( int i = 0; i < CHILDREN; i++ )
@@ -353,11 +353,11 @@ static struct ToriRS_TaskVTable k_head = { .step = head_step, .free = plain_free
 static enum ToriRS_TaskStep
 behind_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Head* const self = (struct Head*)task;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     note(self->rig, BEHIND);
     PT_END(&self->pt);

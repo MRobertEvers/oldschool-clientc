@@ -18,13 +18,13 @@ struct Task_Dat2GroupLoad
 static enum ToriRS_TaskStep
 Task_Dat2GroupLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2GroupLoad* const task = (struct Task_Dat2GroupLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive;
 
     PT_BEGIN(&task->pt);
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read, CoopArchiveBytes_Key(task->table, task->group));
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read, CoopArchiveBytes_Key(task->table, task->group));
     archive = StoreRead_KeepDat2(&task->read);
     if( archive )
         (void)Dat2GroupCache_Put(task->bc->group_cache, task->table, task->group, archive);

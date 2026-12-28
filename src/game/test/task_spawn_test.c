@@ -76,10 +76,10 @@ struct Leaf
 static enum ToriRS_TaskStep
 Leaf_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Leaf* self = (struct Leaf*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     PT_YIELD(&self->pt);
     PT_END(&self->pt);
@@ -116,7 +116,7 @@ static struct ToriRS_Task* new_parent(char const* name, int inline_);
 static enum ToriRS_TaskStep
 Parent_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Parent* self = (struct Parent*)base;
 
@@ -172,7 +172,7 @@ runner_init(
 {
     memset(runner, 0, sizeof(*runner));
     runner->queue = ToriRS_TaskQueue_New();
-    runner->io = ToriRS_IOBatch_New();
+    runner->pass = ToriRS_Pass_New();
     runner->px = (Platform_IO*)px;
     runner->parallel = parallel;
 }
@@ -199,9 +199,9 @@ queues_free(struct Queues* q)
     ToriRS_TaskQueue_Free(q->main.queue);
     ToriRS_TaskQueue_Free(q->parallel.queue);
     ToriRS_TaskQueue_Free(q->background.queue);
-    ToriRS_IOBatch_Free(q->main.io);
-    ToriRS_IOBatch_Free(q->parallel.io);
-    ToriRS_IOBatch_Free(q->background.io);
+    ToriRS_Pass_Free(q->main.pass);
+    ToriRS_Pass_Free(q->parallel.pass);
+    ToriRS_Pass_Free(q->background.pass);
 }
 
 /* Add a parent to `on`, step it once (it spawns and parks on its join), and

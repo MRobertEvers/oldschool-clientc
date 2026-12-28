@@ -97,10 +97,10 @@ struct Burst
 };
 
 static enum ToriRS_TaskStep
-Burst_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Burst_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Burst* self = (struct Burst*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     self->clock->now_us += self->cost_us;
     (*self->ran)++;
@@ -136,7 +136,7 @@ struct Long
 };
 
 static enum ToriRS_TaskStep
-Long_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Long_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Long* self = (struct Long*)base;
     PT_BEGIN(&self->pt);
@@ -176,10 +176,10 @@ struct Loader
 };
 
 static enum ToriRS_TaskStep
-Loader_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Loader_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Loader* self = (struct Loader*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     self->clock->now_us += 100;
     PT_YIELD(&self->pt);
@@ -217,7 +217,7 @@ struct Gather
 };
 
 static enum ToriRS_TaskStep
-Gather_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Gather_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Gather* self = (struct Gather*)base;
     PT_BEGIN(&self->pt);
@@ -254,7 +254,7 @@ runner_init(struct TaskRunner* runner, struct PlatformX_IO* px, struct FakeClock
 {
     memset(runner, 0, sizeof(*runner));
     runner->queue = ToriRS_TaskQueue_New();
-    runner->io = ToriRS_IOBatch_New();
+    runner->pass = ToriRS_Pass_New();
     runner->px = px;
     runner->parallel = 1;
     if( clock )
@@ -265,7 +265,7 @@ static void
 runner_free(struct TaskRunner* runner)
 {
     ToriRS_TaskQueue_Free(runner->queue);
-    ToriRS_IOBatch_Free(runner->io);
+    ToriRS_Pass_Free(runner->pass);
 }
 
 /* 1. */
@@ -502,17 +502,17 @@ struct Reader
 };
 
 static enum ToriRS_TaskStep
-Reader_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Reader_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Reader* self = (struct Reader*)base;
     PT_BEGIN(&self->pt);
-    ToriRS_IO_QueueFileRead(io->door, &self->ask, "x");
+    ToriRS_IO_QueueFileRead(pass->door, &self->ask, "x");
     if( self->asked )
         (*self->asked)++;
     PT_TASK_AWAIT_READ(&self->ask);
     ToriRS_IO_ClearItem(&self->ask.item);
     /* A second read, issued as the first lands: what a chain does. */
-    ToriRS_IO_QueueFileRead(io->door, &self->ask, "y");
+    ToriRS_IO_QueueFileRead(pass->door, &self->ask, "y");
     if( self->asked )
         (*self->asked)++;
     PT_TASK_AWAIT_READ(&self->ask);

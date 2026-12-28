@@ -25,13 +25,13 @@ struct Task_StaticSpritesLoad
 static enum ToriRS_TaskStep
 Task_StaticSpritesLoad_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_StaticSpritesLoad* self = (struct Task_StaticSpritesLoad*)base;
 
     assert(self->provider);
     assert(self->bridge);
-    (void)io;
+    (void)pass;
 
     PT_BEGIN(&self->pt);
 

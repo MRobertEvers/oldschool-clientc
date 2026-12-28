@@ -124,7 +124,7 @@ struct Fixture
 {
     struct App* app;
     struct Dat2BuildCache* bc;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     struct InvManager invs;
 };
 
@@ -171,7 +171,7 @@ fixture_init(struct Fixture* fx)
     /* As App_Init: a loader's siblings, and a script's wait task, go on the
      * parallel queue. */
     CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
-    fx->io = ToriRS_IOBatch_New();
+    fx->pass = ToriRS_Pass_New();
     RS_ClientScriptQueue_Init(&app->pending_clientscripts);
 
     app->tree = UITree_New(16);
@@ -223,7 +223,7 @@ fixture_step_queue(
     {
         struct ToriRS_Task* next = task->next;
         if( !task->parked )
-            (void)ToriRS_TaskQueue_RunTask(queue, fx->io, task);
+            (void)ToriRS_TaskQueue_RunTask(queue, fx->pass, task);
         task = next;
     }
 }
@@ -248,7 +248,7 @@ fixture_free(struct Fixture* fx)
     ToriRS_TaskQueue_Free(app->background_runner.queue);
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
     ToriRS_TaskQueue_Free(app->packet_runner.queue);
-    ToriRS_IOBatch_Free(fx->io);
+    ToriRS_Pass_Free(fx->pass);
     App_PendingFree(app);
     App_AssetsFree(app);
     RS_ClientScriptQueue_Free(&app->pending_clientscripts);
@@ -1060,7 +1060,7 @@ test_a_close_is_done_before_the_next_script(void)
 static int
 parallel_pass(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct ToriRS_Task* task;
     struct ToriRS_Task* next;
@@ -1071,7 +1071,7 @@ parallel_pass(
         next = task->next;
         if( task->parked )
             continue;
-        (void)ToriRS_TaskQueue_RunTask(queue, io, task);
+        (void)ToriRS_TaskQueue_RunTask(queue, pass, task);
         ran++;
     }
     return ran;
@@ -1081,7 +1081,7 @@ parallel_pass(
 static int
 main_pass(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct ToriRS_Task* task = queue->head;
 
@@ -1089,7 +1089,7 @@ main_pass(
      * and a parked head holds everything behind it. */
     if( !task || task->parked )
         return 0;
-    (void)ToriRS_TaskQueue_RunTask(queue, io, task);
+    (void)ToriRS_TaskQueue_RunTask(queue, pass, task);
     return 1;
 }
 
@@ -1284,8 +1284,8 @@ test_a_drag_complete_hook_runs_before_its_packet(void)
     CHECK(fx.app->packet_runner.queue->head == head, "the packet went before the script");
     while( fx.app->packet_runner.queue->head && passes++ < 8 )
     {
-        (void)main_pass(fx.app->packet_runner.queue, fx.io);
-        (void)parallel_pass(fx.app->frame_runner.queue, fx.io);
+        (void)main_pass(fx.app->packet_runner.queue, fx.pass);
+        (void)parallel_pass(fx.app->frame_runner.queue, fx.pass);
     }
     CHECK(!fx.app->packet_runner.queue->head, "the main queue holds tasks after %d passes", passes);
     CHECK(strcmp(VarCManager_GetString(&varcs, DROP_VARC), "dropped") == 0,

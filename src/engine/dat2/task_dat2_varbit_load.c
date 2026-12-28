@@ -111,7 +111,7 @@ varbit_decode_group(
 static enum ToriRS_TaskStep
 Task_Dat2VarbitLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2VarbitLoad* task = (struct Task_Dat2VarbitLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -130,7 +130,7 @@ Task_Dat2VarbitLoad_Step(
 
     if( task->addr.group_shift != 0 )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, task->addr.table);
+        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->addr.table);
         task->ref = StoreRead_TakeListing(&task->read);
         if( !task->ref )
         {
@@ -150,7 +150,7 @@ Task_Dat2VarbitLoad_Step(
         if( task->ref->id_count > 1 )
         {
             ToriRS_IO_QueueCachePrefetch(
-                io->door,
+                pass->door,
                 &task->ask,
                 0,
                 task->addr.table,
@@ -163,7 +163,7 @@ Task_Dat2VarbitLoad_Step(
 
         for( task->group_index = 0; task->group_index < task->ref->id_count; task->group_index++ )
         {
-            STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
                 CoopArchiveBytes_Key(task->addr.table, task->ref->ids[task->group_index]));
             archive = StoreRead_KeepDat2(&task->read);
             if( !archive )
@@ -193,7 +193,7 @@ Task_Dat2VarbitLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_VARBIT));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive )

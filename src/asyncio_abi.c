@@ -2,9 +2,9 @@
  * The IO item's own binary layout, published for an executor that is not
  * written in C.
  *
- * The architecture is [game -> IO batch] :> [platform IO executor], and on the
+ * The architecture is [game -> its door] :> [platform IO executor], and on the
  * browser that executor is JavaScript (platform/platform_web_io.js). It reads
- * the batch out of the wasm heap directly -- that is what "reads the batch"
+ * the door's list out of the wasm heap directly -- that is what "reads the list"
  * means when the reader has no struct declarations -- so it needs the offset of
  * every field it touches.
  *
@@ -97,7 +97,7 @@ enum
  * Changes with the slot order above, so a reader built against a different
  * order refuses rather than misreads.
  *
- * IOA3: the batch is a list of ITEM POINTERS (`active`), each item living in
+ * IOA3: what a pass asks for is a list of ITEM POINTERS (`active`), each item living in
  * the task that queued it, and an item carries its own `pending` count. IOA2
  * had a slot table hanging off the queue and `active` indexed into it; a
  * reader that still does that would read task memory as a table.

@@ -118,7 +118,7 @@ lane_open(
     assert(lane->px);
     PlatformX_IO_InitDat2Disk(lane->px, lane->disk);
     lane->background.queue = ToriRS_TaskQueue_New();
-    lane->background.io = ToriRS_IOBatch_New();
+    lane->background.pass = ToriRS_Pass_New();
     lane->background.px = lane->px;
     lane->background.role = TASK_RUNNER_ROLE_BACKGROUND;
     lane->background.parallel = 1;
@@ -129,7 +129,7 @@ lane_open(
     lane->provider = dat2_buildcache_as_provider(lane->bc);
     CacheProvider_SetProfile(lane->provider, &lane->profile);
     lane->reads.queue = ToriRS_TaskQueue_New();
-    lane->reads.io = ToriRS_IOBatch_New();
+    lane->reads.pass = ToriRS_Pass_New();
     lane->reads.px = lane->px;
     lane->reads.role = TASK_RUNNER_ROLE_PARALLEL;
     lane->reads.parallel = 1;
@@ -157,8 +157,8 @@ lane_close(struct Lane* lane)
     ToriRS_TaskQueue_Free(lane->background.queue);
     ToriRS_TaskQueue_Free(lane->reads.queue);
     CoopBridge_Free(lane->coop);
-    ToriRS_IOBatch_Free(lane->background.io);
-    ToriRS_IOBatch_Free(lane->reads.io);
+    ToriRS_Pass_Free(lane->background.pass);
+    ToriRS_Pass_Free(lane->reads.pass);
     PlatformX_IO_Free(lane->px);
     RSCache_Dat2DiskFree(lane->disk);
 }

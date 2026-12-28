@@ -32,7 +32,7 @@ struct Task_Dat2SpotanimLoad
 static enum ToriRS_TaskStep
 Task_Dat2SpotanimLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SpotanimLoad* task = (struct Task_Dat2SpotanimLoad*)task_base;
     struct RSCache_Dat2ConfigSpotanim* rscache_spotanim = NULL;
@@ -42,7 +42,7 @@ Task_Dat2SpotanimLoad_Step(
     PT_BEGIN(&task->pt);
 
     DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, io, task->bc, RSCACHE_DAT2_TABLE_CONFIGS,
+        &task->task, &task->pt, pass, task->bc, RSCACHE_DAT2_TABLE_CONFIGS,
         RSCACHE_DAT2_CONFIG_KIND_SPOTANIM, task->group);
 
     if( !task->group )

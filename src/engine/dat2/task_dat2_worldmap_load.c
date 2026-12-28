@@ -146,7 +146,7 @@ task_dat2_worldmap_areas_publish(
 static enum ToriRS_TaskStep
 Task_Dat2WorldMapAreasLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2WorldMapAreasLoad* task = (struct Task_Dat2WorldMapAreasLoad*)task_base;
     struct RSCache_ReferenceTable* table = NULL;
@@ -166,7 +166,7 @@ Task_Dat2WorldMapAreasLoad_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_WORLDMAP) )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_WORLDMAP);
+        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_WORLDMAP);
 
         table = StoreRead_TakeListing(&task->read);
         if( !table )
@@ -187,7 +187,7 @@ Task_Dat2WorldMapAreasLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->details,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->details,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP, details_archive_id));
     details = StoreRead_Dat2(&task->details);
     if( details )
@@ -336,7 +336,7 @@ fill_areas(struct Task_Dat2WorldMapLoad* task)
 static enum ToriRS_TaskStep
 Task_Dat2WorldMapLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2WorldMapLoad* task = (struct Task_Dat2WorldMapLoad*)task_base;
     struct RSCache_ReferenceTable* table = NULL;
@@ -346,7 +346,7 @@ Task_Dat2WorldMapLoad_Step(
 
     /* The areas first, on a host that did not load them at boot. Their task
      * reads the reference table, so it is cached here afterwards. */
-    TASK_AWAITEX_IF(&task->task, &task->pt, io, CreateTask_Dat2WorldMapAreasLoad(&task->bc->base));
+    TASK_AWAITEX_IF(&task->task, &task->pt, pass, CreateTask_Dat2WorldMapAreasLoad(&task->bc->base));
     if( !CacheProvider_WorldMapAreasGet(&task->bc->base) )
         PT_EXIT(&task->pt);
     /* Another load filled them while this one waited. */

@@ -150,16 +150,16 @@ hand_over(
 static void
 ask(
     struct PlatformX_IO* px,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_Pass* pass,
     int first,
     int count)
 {
     for( int i = first; i < first + count; i++ )
     {
         item_reset(&g_items[i], 1 + i);
-        put(io->door, &g_items[i]);
+        put(pass->door, &g_items[i]);
     }
-    hand_over(px, io->door);
+    hand_over(px, pass->door);
 }
 
 static int
@@ -182,7 +182,7 @@ forget(void)
 /* BUDGETED: one window answers what it pays for, the rest is held pending,
  * and the windows that follow answer the rest oldest first. */
 static void
-check_budgeted(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
+check_budgeted(struct PlatformX_IO* px, struct ToriRS_Pass* pass)
 {
     struct PlatformIOBudgetStats s;
     int windows = 1;
@@ -192,7 +192,7 @@ check_budgeted(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     forget();
     timed_window(px, 6000);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
-    ask(px, io, 0, READS);
+    ask(px, pass, 0, READS);
     first_window = answered_in(0, READS);
     note_answers(0, READS);
     CHECK(first_window >= 1, "the first window answered %d", first_window);
@@ -226,13 +226,13 @@ check_budgeted(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
 
 /* A window with room for one read answers one, and the next one the next. */
 static void
-check_one_per_window(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
+check_one_per_window(struct PlatformX_IO* px, struct ToriRS_Pass* pass)
 {
     printf("budget: a window answers what it has room for\n");
     forget();
     one_read_window(px);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
-    ask(px, io, 0, 4);
+    ask(px, pass, 0, 4);
     CHECK(answered_in(0, 4) == 1, "a one-read window answered %d", answered_in(0, 4));
     /* More passes inside the SAME window answer nothing more. */
     PlatformX_IO_Pump(px);
@@ -250,7 +250,7 @@ check_one_per_window(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
 /* The starvation bound: new reads joining every window never overtake a
  * held one -- a read held behind k others is answered within k + 1 windows. */
 static void
-check_no_starvation(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
+check_no_starvation(struct PlatformX_IO* px, struct ToriRS_Pass* pass)
 {
     int asked = 0;
     int windows = 0;
@@ -259,7 +259,7 @@ check_no_starvation(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     forget();
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
     one_read_window(px);
-    ask(px, io, 0, 10);
+    ask(px, pass, 0, 10);
     asked = 10;
     /* Each window answers one and two new ones join: the list grows, and the
      * tenth read (held behind nine) is still answered by its tenth window. */
@@ -269,7 +269,7 @@ check_no_starvation(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
         one_read_window(px);
         if( asked + 2 <= READS )
         {
-            ask(px, io, asked, 2);
+            ask(px, pass, asked, 2);
             asked += 2;
         }
         else
@@ -290,7 +290,7 @@ check_no_starvation(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
 /* PLAIN answers as asked even with reads held, and leaves those held; an
  * expedite answers one held read now and keeps the order of the rest. */
 static void
-check_plain_and_expedite(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
+check_plain_and_expedite(struct PlatformX_IO* px, struct ToriRS_Pass* pass)
 {
     struct PlatformIOBudgetStats s;
     int held;
@@ -299,11 +299,11 @@ check_plain_and_expedite(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     forget();
     one_read_window(px);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
-    ask(px, io, 0, 8);
+    ask(px, pass, 0, 8);
     held = PlatformX_IO_BudgetHeld(px);
     CHECK(held == 7, "held %d", held);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_PLAIN);
-    ask(px, io, 8, 3);
+    ask(px, pass, 8, 3);
     CHECK(answered_in(8, 3) == 3, "PLAIN answered %d of 3 with reads held", answered_in(8, 3));
     PlatformX_IO_Pump(px);
     CHECK(PlatformX_IO_BudgetHeld(px) == held, "a PLAIN pump answered held reads (%d left)", PlatformX_IO_BudgetHeld(px));
@@ -332,7 +332,7 @@ check_plain_and_expedite(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
 
 /* The walk between two BUDGETED calls of one pump is paid from the window. */
 static void
-check_walk_charged(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
+check_walk_charged(struct PlatformX_IO* px, struct ToriRS_Pass* pass)
 {
     struct PlatformIOBudgetStats s;
 
@@ -343,7 +343,7 @@ check_walk_charged(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     PlatformX_IO_Pump(px);
     /* A 5 ms walk: the tasks whose reads landed, stepping. */
     g_now += 5000;
-    ask(px, io, 0, 6);
+    ask(px, pass, 0, 6);
     CHECK(answered_in(0, 6) == 0, "after a 5 ms walk a 2 ms window answered %d", answered_in(0, 6));
     PlatformX_IO_BudgetStats(px, &s);
     CHECK(s.walk_us >= 5000, "walk_us %llu", (unsigned long long)s.walk_us);
@@ -356,13 +356,13 @@ check_walk_charged(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
 
 /* Without a ledger nothing is held, in any scope. */
 static void
-check_no_budget(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
+check_no_budget(struct PlatformX_IO* px, struct ToriRS_Pass* pass)
 {
     printf("budget: with no ledger nothing is held\n");
     forget();
     PlatformX_IO_BudgetWindow(px, NULL);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
-    ask(px, io, 0, READS);
+    ask(px, pass, 0, READS);
     CHECK(answered_in(0, READS) == READS, "with no ledger %d of %d answered", answered_in(0, READS), READS);
     CHECK(PlatformX_IO_BudgetHeld(px) == 0, "with no ledger %d held", PlatformX_IO_BudgetHeld(px));
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_PLAIN);
@@ -381,14 +381,14 @@ odd_may_not_wait(
 }
 
 static void
-check_hold_filter(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
+check_hold_filter(struct PlatformX_IO* px, struct ToriRS_Pass* pass)
 {
     printf("budget: a read the owner's filter refuses is never held\n");
     forget();
     PlatformX_IO_SetHoldFilter(px, odd_may_not_wait, NULL);
     one_read_window(px);
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
-    ask(px, io, 0, 8); /* models 1..8: 1, 3, 5, 7 refused */
+    ask(px, pass, 0, 8); /* models 1..8: 1, 3, 5, 7 refused */
     for( int i = 0; i < 8; i += 2 )
         CHECK(g_items[i].pending == 0, "model %d (refused) was held", 1 + i);
     CHECK(PlatformX_IO_BudgetHeld(px) == 3, "held %d of the 4 it may hold (one answered by the window)",
@@ -413,7 +413,7 @@ static struct ToriRS_IOItem g_dat2[GROUPS];
 
 static void
 push_dat2(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_Pass* pass,
     int i,
     int table,
     int group)
@@ -425,18 +425,18 @@ push_dat2(
     item->kind = TORIRS_IOK_CACHE;
     item->u.cache.table_id = table;
     item->u.cache.archive_id = group;
-    put(io->door, item);
+    put(pass->door, item);
 }
 
 /* The large group twice, then small ones. */
 static void
 ask_dat2(
     struct PlatformX_IO* px,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     for( int i = 0; i < GROUPS; i++ )
-        push_dat2(io, i, i < 2 ? LARGE_TABLE : SMALL_TABLE, i < 2 ? LARGE_GROUP : i);
-    hand_over(px, io->door);
+        push_dat2(pass, i, i < 2 ? LARGE_TABLE : SMALL_TABLE, i < 2 ? LARGE_GROUP : i);
+    hand_over(px, pass->door);
 }
 
 /* How many steps the large group is told to be. */
@@ -497,7 +497,7 @@ check_unpacking(
     struct RSCache profile;
     struct RSCache_Dat2Disk* const disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(directory);
     struct RSCache_Dat2Disk* const plain = RSCache_Dat2DiskNewReadOnlyFromDirectory(directory);
-    struct ToriRS_IOBatch* const io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* const pass = ToriRS_Pass_New();
 
     printf("budget: a large group is unpacked in steps\n");
     assert(disk);
@@ -520,7 +520,7 @@ check_unpacking(
         PlatformX_IO_SetBudgetClock(px, test_clock, NULL);
         one_step_window(px);
         (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
-        ask_dat2(px, io);
+        ask_dat2(px, pass);
         CHECK(g_dat2[0].pending == 1 && g_dat2[1].pending == 1, "a step answered a group of megabytes");
         if( how == 0 )
         {
@@ -571,9 +571,9 @@ check_unpacking(
                     if( g_dat2[i].pending == 0 )
                     {
                         answered++;
-                        push_dat2(io, i, SMALL_TABLE, group++);
+                        push_dat2(pass, i, SMALL_TABLE, group++);
                     }
-                hand_over(px, io->door);
+                hand_over(px, pass->door);
                 windows++;
             }
             CHECK(g_dat2[0].pending == 0 && g_dat2[1].pending == 0, "small groups held the large one up for %d windows",
@@ -593,7 +593,7 @@ check_unpacking(
     }
     for( int i = 0; i < GROUPS; i++ )
         RSCache_Dat2DiskArchiveFree(g_dat2[i].data);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     RSCache_Dat2DiskFree(plain);
     RSCache_Dat2DiskFree(disk);
 }
@@ -606,7 +606,7 @@ main(
     char const* dat1_dir = argc > 1 ? argv[1] : "../cache254.lostcity";
     struct PlatformX_IO* px;
     struct RSCache_Dat1Disk* dat1;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
 
     px = PlatformX_IO_New();
     assert(px);
@@ -619,15 +619,15 @@ main(
     PlatformX_IO_InitDat1Disk(px, dat1);
     PlatformX_IO_SetBudgetClock(px, test_clock, NULL);
     Ledger_Init(&g_ledger, test_clock, NULL);
-    io = ToriRS_IOBatch_New();
+    pass = ToriRS_Pass_New();
 
-    check_budgeted(px, io);
-    check_one_per_window(px, io);
-    check_no_starvation(px, io);
-    check_plain_and_expedite(px, io);
-    check_walk_charged(px, io);
-    check_no_budget(px, io);
-    check_hold_filter(px, io);
+    check_budgeted(px, pass);
+    check_one_per_window(px, pass);
+    check_no_starvation(px, pass);
+    check_plain_and_expedite(px, pass);
+    check_walk_charged(px, pass);
+    check_no_budget(px, pass);
+    check_hold_filter(px, pass);
     if( argc > 3 && argv[2][0] )
         check_unpacking(argv[2], argv[3]);
     (void)g_tick;
@@ -635,7 +635,7 @@ main(
     for( int i = 0; i < READS; i++ )
         if( g_items[i].data )
             RSCache_Dat1DiskArchiveFree(g_items[i].data);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     PlatformX_IO_Free(px);
     RSCache_Dat1DiskFree(dat1);
     printf("platform_x_io_budget_test: %d ok, %d failed\n", g_ok, g_fail);

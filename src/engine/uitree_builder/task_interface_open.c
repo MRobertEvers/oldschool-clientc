@@ -647,7 +647,7 @@ mount_pack_under_target(struct Task_InterfaceOpen* self)
 static enum ToriRS_TaskStep
 Task_InterfaceOpen_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_InterfaceOpen* self = (struct Task_InterfaceOpen*)base;
     assert(self->provider);

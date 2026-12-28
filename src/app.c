@@ -269,7 +269,7 @@ App_Init(
 
     /* Phase 1: task runtime + disk. The runner owns the frame queue every
      * other phase loads through. */
-    app->frame_runner.io = ToriRS_IOBatch_New();
+    app->frame_runner.pass = ToriRS_Pass_New();
     /* One runner: the three queues share one trigger state (app.h). */
     ToriRS_TriggerState_Init(&app->trigger_state);
     app->frame_runner.queue = ToriRS_TaskQueue_New();
@@ -307,8 +307,8 @@ App_Init(
 
     /* Serial game-action pipeline: own queue + io slots, SHARED platform
      * pump (there is exactly one IO backend). */
-    app->packet_runner.io = ToriRS_IOBatch_New();
-    ToriRS_IOBatch_ShareDoor(app->packet_runner.io, app->frame_runner.io->door);
+    app->packet_runner.pass = ToriRS_Pass_New();
+    ToriRS_Pass_ShareDoor(app->packet_runner.pass, app->frame_runner.pass->door);
     app->packet_runner.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
     app->packet_runner.px = app->frame_runner.px;
@@ -1161,9 +1161,9 @@ App_Shutdown(struct App* app)
     RS_Pending_FreeAll(app->pending);
     app_background_runner_free(app);
     ToriRS_TaskQueue_Free(app->packet_runner.queue);
-    ToriRS_IOBatch_Free(app->packet_runner.io);
+    ToriRS_Pass_Free(app->packet_runner.pass);
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
-    ToriRS_IOBatch_Free(app->frame_runner.io);
+    ToriRS_Pass_Free(app->frame_runner.pass);
     /* Telemetry's worker source: said when the worker was used (a frame-locked
      * run never uses it, so its log is unchanged); at a level (alias
      * TORIRS_WORKER_COUNTS) always. */

@@ -178,7 +178,7 @@ struct Task_NpcBodyLand
 static enum ToriRS_TaskStep
 Task_NpcBodyLand_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_NpcBodyLand* self = (struct Task_NpcBodyLand*)base;
     struct App* app = self->app;
@@ -471,7 +471,7 @@ struct Task_PlayerTransmogLand
 static enum ToriRS_TaskStep
 Task_PlayerTransmogLand_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_PlayerTransmogLand* self = (struct Task_PlayerTransmogLand*)base;
     struct App* app = self->app;
@@ -647,7 +647,7 @@ held_land_end(struct Task_PlayerHeldLand* self)
 static enum ToriRS_TaskStep
 Task_PlayerHeldLand_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_PlayerHeldLand* self = (struct Task_PlayerHeldLand*)base;
     struct App* app = self->app;

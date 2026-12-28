@@ -197,7 +197,7 @@ game_open(
         game->profile.quirks,
         game->dir);
     game->runner.queue = ToriRS_TaskQueue_New();
-    game->runner.io = ToriRS_IOBatch_New();
+    game->runner.pass = ToriRS_Pass_New();
     game->runner.px = game->px;
     game->runner.role = TASK_RUNNER_ROLE_BACKGROUND;
     game->runner.parallel = 1;
@@ -241,7 +241,7 @@ game_close(struct Game* game)
 {
     g_lost |= game->thread && ToriPlatform_WorkerThread_Lost(game->thread);
     ToriRS_TaskQueue_Free(game->runner.queue);
-    ToriRS_IOBatch_Free(game->runner.io);
+    ToriRS_Pass_Free(game->runner.pass);
     CoopBridge_Free(game->coop);
     CacheLibrary_Free(game->library);
     ToriPlatform_WorkerThread_Free(game->thread);

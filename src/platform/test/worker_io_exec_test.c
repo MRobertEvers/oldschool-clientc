@@ -291,11 +291,11 @@ struct Driver
 static enum ToriRS_TaskStep
 driver_step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Driver* d = (struct Driver*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&d->pt);
     for( int i = 0; i < K_COUNT; i++ )
         (void)Assets_AwaitOutcome(d->assets, d->keys[i], &d->join, &d->outcome[i]);
@@ -335,7 +335,7 @@ struct Side
 {
     struct ToriRS_TaskQueue* queue;
     struct CoopBridge* coop;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
     struct Dat2BuildCache* bc;
     struct CacheProvider* provider;
     struct Assets* assets;
@@ -349,7 +349,7 @@ side_init(
 {
     memset(s, 0, sizeof(*s));
     s->queue = ToriRS_TaskQueue_New();
-    s->io = ToriRS_IOBatch_New();
+    s->pass = ToriRS_Pass_New();
     s->bc = dat2_buildcache_new();
     s->provider = dat2_buildcache_as_provider(s->bc);
     CacheProvider_SetAssetQueue(s->provider, s->queue);
@@ -369,7 +369,7 @@ side_free(struct Side* s)
     Assets_Close(s->assets);
     ToriRS_TaskQueue_Free(s->queue);
     CoopBridge_Free(s->coop);
-    ToriRS_IOBatch_Free(s->io);
+    ToriRS_Pass_Free(s->pass);
     Assets_Free(s->assets);
     dat2_buildcache_free(s->bc);
 }
@@ -388,17 +388,17 @@ pump_worker(
     int ran = 0;
     struct ToriRS_Task* next;
 
-    ToriRS_IO_Settle(s->io->door);
+    ToriRS_IO_Settle(s->pass->door);
     for( struct ToriRS_Task* t = s->queue->head; t; t = next )
     {
         next = t->next;
         if( t->parked )
             continue;
-        (void)ToriRS_TaskQueue_RunTask(s->queue, s->io, t);
+        (void)ToriRS_TaskQueue_RunTask(s->queue, s->pass, t);
         ran++;
     }
-    ToriPlatform_WorkerIOExec_Process(exec, s->io->door);
-    ToriRS_IO_Sent(s->io->door);
+    ToriPlatform_WorkerIOExec_Process(exec, s->pass->door);
+    ToriRS_IO_Sent(s->pass->door);
     if( !s->queue->head )
         return 0;
     if( !ran && ToriPlatform_WorkerIOExec_InFlight(exec) == 0 )
@@ -716,7 +716,7 @@ run_game_thread_px(
     side_init(&s, profile);
     memset(&runner, 0, sizeof(runner));
     runner.queue = s.queue;
-    runner.io = s.io;
+    runner.pass = s.pass;
     runner.px = px;
     runner.parallel = 1;
     driver_init(&s.driver, s.assets, keys);

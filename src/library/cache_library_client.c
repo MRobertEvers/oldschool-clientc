@@ -243,12 +243,12 @@ load_all(struct CacheLibraryTask* self)
 static enum ToriRS_TaskStep
 client_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct CacheLibraryTask* const self = (struct CacheLibraryTask*)task;
     struct CacheProvider* const provider = self->library->provider;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     if( CacheLibraryTask_Need(self)->what == CACHE_LIBRARY_WINDOW )
     {

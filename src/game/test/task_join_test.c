@@ -64,10 +64,10 @@ struct Loader
 };
 
 static enum ToriRS_TaskStep
-Loader_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Loader_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Loader* self = (struct Loader*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     self->started_in_pass = *self->pass_clock;
     PT_YIELD(&self->pt);
@@ -122,10 +122,10 @@ struct Parent
 };
 
 static enum ToriRS_TaskStep
-Parent_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+Parent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct Parent* self = (struct Parent*)base;
-    (void)io;
+    (void)pass;
     self->resumes++;
     PT_BEGIN(&self->pt);
     for( int i = 0; i < self->fanout; i++ )
@@ -168,7 +168,7 @@ test_fanout_joins_when_every_sibling_ends(void)
     struct Parent* parent;
 
     runner.queue = ToriRS_TaskQueue_New();
-    runner.io = ToriRS_IOBatch_New();
+    runner.pass = ToriRS_Pass_New();
     runner.px = &px;
     runner.parallel = 1;
 
@@ -207,7 +207,7 @@ test_fanout_joins_when_every_sibling_ends(void)
     printf("ok - 200 siblings (50 refusing) go out in one pass and join in the next\n");
 
     ToriRS_TaskQueue_Free(runner.queue);
-    ToriRS_IOBatch_Free(runner.io);
+    ToriRS_Pass_Free(runner.pass);
 }
 
 static void
@@ -220,7 +220,7 @@ test_refusals_do_not_stall_the_join(void)
     int resumes;
 
     runner.queue = ToriRS_TaskQueue_New();
-    runner.io = ToriRS_IOBatch_New();
+    runner.pass = ToriRS_Pass_New();
     runner.px = &px;
     runner.parallel = 1;
 
@@ -241,7 +241,7 @@ test_refusals_do_not_stall_the_join(void)
         pass_clock + 1);
 
     ToriRS_TaskQueue_Free(runner.queue);
-    ToriRS_IOBatch_Free(runner.io);
+    ToriRS_Pass_Free(runner.pass);
 }
 
 static void
@@ -253,7 +253,7 @@ test_nothing_to_load_joins_at_once(void)
     struct Parent* parent;
 
     runner.queue = ToriRS_TaskQueue_New();
-    runner.io = ToriRS_IOBatch_New();
+    runner.pass = ToriRS_Pass_New();
     runner.px = &px;
     runner.parallel = 1;
 
@@ -268,7 +268,7 @@ test_nothing_to_load_joins_at_once(void)
     printf("ok - a fan-out with nothing to load joins in its first pass\n");
 
     ToriRS_TaskQueue_Free(runner.queue);
-    ToriRS_IOBatch_Free(runner.io);
+    ToriRS_Pass_Free(runner.pass);
 }
 
 int

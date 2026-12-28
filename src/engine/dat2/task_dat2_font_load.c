@@ -28,7 +28,7 @@ struct Task_Dat2FontLoad
 static enum ToriRS_TaskStep
 Task_Dat2FontLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2FontLoad* task = (struct Task_Dat2FontLoad*)task_base;
     struct CoopParcel* part;

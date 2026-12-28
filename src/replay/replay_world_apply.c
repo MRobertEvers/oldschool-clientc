@@ -330,12 +330,12 @@ apply_zones_and_table(struct Task_ReplayWorldApply* self)
 static enum ToriRS_TaskStep
 Task_ReplayWorldApply_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_ReplayWorldApply* self = (struct Task_ReplayWorldApply*)base;
     struct App* app = self->app;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
 
     self->t0 = PlatformWindow_Ticks64(); /* wall-clock: a timing report */

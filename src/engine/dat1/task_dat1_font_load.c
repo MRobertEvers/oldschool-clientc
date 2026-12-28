@@ -26,7 +26,7 @@ struct Task_Dat1FontLoadByName
 static enum ToriRS_TaskStep
 Task_Dat1FontLoadByName_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1FontLoadByName* task = (struct Task_Dat1FontLoadByName*)task_base;
     struct ToriRS_Font* font = NULL;
@@ -34,7 +34,7 @@ Task_Dat1FontLoadByName_Step(
     PT_BEGIN(&task->pt);
 
     TASK_AWAITEX_IF(
-        &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS));
+        &task->task, &task->pt, pass, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS));
     if( !dat1_buildcache_get_title_fonts_jagfile(task->bc) )
     {
         TORIRS_ERR("Failed to decode dat1 title jagfile for font %s\n", task->font_name);

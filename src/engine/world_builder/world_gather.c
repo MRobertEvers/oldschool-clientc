@@ -458,14 +458,14 @@ world_gather_scan_squares(struct Task_WorldGather* self)
 static enum ToriRS_TaskStep
 Task_WorldGather_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_WorldGather* self = (struct Task_WorldGather*)task_base;
     struct CacheProvider* p = self->provider;
 
     /* Every read this task wants is a sibling's, so its own slot goes unused;
      * `io` is asked only whether the slice is over (PT_TASK_YIELD_BEFORE). */
-    (void)io;
+    (void)pass;
 
     PT_BEGIN(&self->pt);
 

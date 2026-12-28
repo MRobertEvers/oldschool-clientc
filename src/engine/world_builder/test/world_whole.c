@@ -175,11 +175,11 @@ zone_read(struct Task_WorldWhole* self)
 static enum ToriRS_TaskStep
 Task_WorldWhole_Step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_WorldWhole* const self = (struct Task_WorldWhole*)task;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     region_start(self);
     COOP_AWAIT_PART(&self->pt, &self->region_job);

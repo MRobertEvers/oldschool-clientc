@@ -87,13 +87,13 @@ struct LocLook
 static void
 run_all(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_Pass* pass,
     struct PlatformX_IO* px,
     struct ToriRS_Task* task)
 {
     struct TaskRunner runner = {
         .queue = queue,
-        .io = io,
+        .pass = pass,
         .px = px,
         .parallel = 1,
     };
@@ -185,7 +185,7 @@ main(
         RSCache_XteaConfigLoadKeys(xtea_path);
     }
 
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
@@ -216,14 +216,14 @@ main(
     /* 1. Built with no loc sequence registered: the barrel is not animated,
      * its sequence is among the missing, and it is bound when it lands. */
     ask = WorldWhole_Ask(builder, chunks, 1, -1, -1, 0, NULL);
-    run_all(queue, io, px, CreateTask_WorldWhole(provider, builder, &ask, &whole));
+    run_all(queue, pass, px, CreateTask_WorldWhole(provider, builder, &ask, &whole));
     CHECK(!ToriDraw_SceneAnimationGet(scene, SEQ_OGE_BANNER_FLUTTER), "sequence 8490 was registered by the build");
     n = WorldBuilder_LocSequencesMissing(builder, missing, (int)(sizeof(missing) / sizeof(missing[0])));
     for( int i = 0; i < n; i++ )
         has_8490 |= missing[i] == SEQ_OGE_BANNER_FLUTTER;
     CHECK(has_8490, "sequence 8490 is not among the %d the build left missing", n);
     look_at(world, scene, &before);
-    run_all(queue, io, px, CreateTask_SequenceLoad(provider, scene, SEQ_OGE_BANNER_FLUTTER));
+    run_all(queue, pass, px, CreateTask_SequenceLoad(provider, scene, SEQ_OGE_BANNER_FLUTTER));
     CHECK(ToriDraw_SceneAnimationGet(scene, SEQ_OGE_BANNER_FLUTTER) != NULL, "sequence 8490 did not load");
     bound = WorldBuilder_BindLocSequence(builder, SEQ_OGE_BANNER_FLUTTER, 0);
     CHECK(bound >= 1, "the late bind bound %d element(s)", bound);
@@ -232,7 +232,7 @@ main(
     /* 2. The same square built again, the sequence registered: bound during
      * the build. */
     ask = WorldWhole_Ask(builder, chunks, 1, -1, -1, 0, NULL);
-    run_all(queue, io, px, CreateTask_WorldWhole(provider, builder, &ask, &whole));
+    run_all(queue, pass, px, CreateTask_WorldWhole(provider, builder, &ask, &whole));
     look_at(world, scene, &built);
 
     CHECK(late.found && built.found, "the barrel (loc 37348) is not in the scene (late %d, built %d)", late.found,
@@ -289,7 +289,7 @@ main(
     Assets_Close(assets);
     ToriRS_TaskQueue_Free(queue);
     CoopBridge_Free(coop);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     Assets_Free(assets);
     dat2_buildcache_free(bc);
     if( g_failures )

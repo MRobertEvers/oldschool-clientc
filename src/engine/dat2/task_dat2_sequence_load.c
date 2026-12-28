@@ -89,7 +89,7 @@ add_to_scene(
 static enum ToriRS_TaskStep
 Task_Dat2SequenceLoad_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SequenceLoad* self = (struct Task_Dat2SequenceLoad*)base;
     struct CoopParcel* part;
@@ -100,7 +100,7 @@ Task_Dat2SequenceLoad_Step(
      * same group pays the split once instead of once per id -- which for the
      * OSRS layout (every sequence in one group) was a malloc per sequence in
      * the cache, per lookup. */
-    DAT2_GROUP_AWAIT(&self->task, &self->pt, io, (struct Dat2BuildCache*)self->provider, self->group_table,
+    DAT2_GROUP_AWAIT(&self->task, &self->pt, pass, (struct Dat2BuildCache*)self->provider, self->group_table,
         self->group_id, self->group);
     if( !start_decode(self) )
     {

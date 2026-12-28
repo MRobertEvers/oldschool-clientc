@@ -63,7 +63,7 @@ runner_open(
 {
     memset(runner, 0, sizeof(*runner));
     runner->queue = ToriRS_TaskQueue_New();
-    runner->io = ToriRS_IOBatch_New();
+    runner->pass = ToriRS_Pass_New();
     runner->px = rig->px;
     runner->role = role;
     runner->parallel = role != TASK_RUNNER_ROLE_MAIN;
@@ -74,7 +74,7 @@ static void
 runner_close(struct TaskRunner* runner)
 {
     ToriRS_TaskQueue_Free(runner->queue);
-    ToriRS_IOBatch_Free(runner->io);
+    ToriRS_Pass_Free(runner->pass);
 }
 
 static void
@@ -151,12 +151,12 @@ struct Awaiter
 static enum ToriRS_TaskStep
 awaiter_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Awaiter* const self = (struct Awaiter*)task;
     struct CoopParcel* part;
 
-    (void)io;
+    (void)pass;
     ++*self->steps;
     PT_BEGIN(&self->pt);
     CoopJob_Start(self->coop, &self->task, &self->job, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(LONG_EFFECT),
@@ -317,12 +317,12 @@ struct Reader
 static enum ToriRS_TaskStep
 reader_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Reader* const self = (struct Reader*)task;
     struct CoopParcel* part;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     {
         struct CoopSampleId ids[2] = { { 1, self->samples[0] }, { 1, self->samples[1] } };
@@ -396,7 +396,7 @@ test_reads(struct RSCache_Dat2Disk* disk)
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
     CHECK(parts[0] == 0 && rig.background.queue->head, "sliced: its reads wait for the sliced queue's time");
     waiting = add_reader(&rig, 1, 2, 3, &parts[1]);
-    (void)ToriRS_TaskQueue_RunTask(rig.parallel.queue, rig.parallel.io, waiting);
+    (void)ToriRS_TaskQueue_RunTask(rig.parallel.queue, rig.parallel.pass, waiting);
     CHECK(ToriRS_TaskChainFormat(waiting, chain, sizeof(chain)) == TORIRS_CHAIN_RUNNING && strstr(chain, "CoopRead"),
         "it waits for the task that reads");
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
@@ -484,12 +484,12 @@ struct Unpacked
 static enum ToriRS_TaskStep
 unpacked_step(
     struct ToriRS_Task* task,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Unpacked* const self = (struct Unpacked*)task;
     struct CoopParcel* part;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     CoopJob_StartNow(
         self->coop, &self->task, &self->job, COOP_KIND_ARCHIVE_READ, 0, CoopArchiveRead_In(&self->key, 1));

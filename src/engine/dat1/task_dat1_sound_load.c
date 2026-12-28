@@ -72,7 +72,7 @@ install_render(
 static enum ToriRS_TaskStep
 Task_Dat1SoundLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1SoundLoad* task = (struct Task_Dat1SoundLoad*)task_base;
     struct RSCache_SoundBank* bank = NULL;
@@ -83,7 +83,7 @@ Task_Dat1SoundLoad_Step(
     if( !dat1_buildcache_get_sound_bank(task->bc) )
     {
         TASK_AWAITEX_IF(
-            &task->task, &task->pt, io, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_SOUND_EFFECTS));
+            &task->task, &task->pt, pass, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_SOUND_EFFECTS));
         if( !task->bc->sounds_jagfile )
             PT_EXIT(&task->pt);
     }

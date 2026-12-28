@@ -100,7 +100,7 @@ lane_open(
     assert(lane->px);
     PlatformX_IO_InitDat2Disk(lane->px, lane->disk);
     lane->runner.queue = ToriRS_TaskQueue_New();
-    lane->runner.io = ToriRS_IOBatch_New();
+    lane->runner.pass = ToriRS_Pass_New();
     lane->runner.px = lane->px;
     lane->runner.role = TASK_RUNNER_ROLE_PARALLEL;
     lane->runner.parallel = 1;

@@ -121,7 +121,7 @@ struct Fixture
     struct App app;
     struct CacheProvider provider;
     struct CacheProviderVTable vtable;
-    struct ToriRS_IOBatch* io;
+    struct ToriRS_Pass* pass;
 };
 
 static void
@@ -160,7 +160,7 @@ fixture_init(struct Fixture* fx)
     InvManager_Init(&fx->app.invs);
     fx->app.tree = UITree_New(32);
     assert(fx->app.tree);
-    fx->io = ToriRS_IOBatch_New();
+    fx->pass = ToriRS_Pass_New();
 }
 
 static void
@@ -172,7 +172,7 @@ fixture_free(struct Fixture* fx)
     ToriRS_TaskQueue_Free(fx->app.packet_runner.queue);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
-    ToriRS_IOBatch_Free(fx->io);
+    ToriRS_Pass_Free(fx->pass);
     InvManager_Free(&fx->app.invs);
     UIIfModels_Free(&fx->app.if_models);
     UIIfTextStore_Free(&fx->app.if_texts);
@@ -200,7 +200,7 @@ pump_queue(
             struct ToriRS_Task* next = task->next;
             /* A parked task is not run: only what it parked on readies it. */
             if( !task->parked )
-                (void)ToriRS_TaskQueue_RunTask(queue, fx->io, task);
+                (void)ToriRS_TaskQueue_RunTask(queue, fx->pass, task);
             task = next;
         }
     }

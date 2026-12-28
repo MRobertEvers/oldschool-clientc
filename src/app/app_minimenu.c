@@ -2009,11 +2009,11 @@ struct Task_ButtonDSend
 static enum ToriRS_TaskStep
 Task_ButtonDSend_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_ButtonDSend* self = (struct Task_ButtonDSend*)base;
 
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     app_buttond_send(self->app, &self->drop);
     PT_END(&self->pt);

@@ -81,7 +81,7 @@ task_dat2_map_resolve(
 static enum ToriRS_TaskStep
 Task_Dat2MapTerrainLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2MapLoad* task = (struct Task_Dat2MapLoad*)task_base;
     struct RSCache_ReferenceTable* table = NULL;
@@ -135,7 +135,7 @@ Task_Dat2MapTerrainLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read,
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MAPS, archive_id));
     archive = StoreRead_Dat2(&task->read);
     if( !archive )
@@ -230,7 +230,7 @@ scenery_missing(
 static enum ToriRS_TaskStep
 Task_Dat2MapSceneryLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2MapLoad* task = (struct Task_Dat2MapLoad*)task_base;
     struct RSCache_ReferenceTable* table = NULL;
@@ -287,7 +287,7 @@ Task_Dat2MapSceneryLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, io, &task->bc->base, &task->read, scenery_key(task, archive_id));
+    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read, scenery_key(task, archive_id));
     archive = StoreRead_Dat2(&task->read);
     if( !archive )
     {

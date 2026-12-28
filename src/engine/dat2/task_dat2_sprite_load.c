@@ -54,7 +54,7 @@ struct Task_Dat2SpriteLoad
 static enum ToriRS_TaskStep
 Task_Dat2SpriteLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SpriteLoad* task = (struct Task_Dat2SpriteLoad*)task_base;
     struct CacheProvider* const provider = &task->bc->base;
@@ -154,7 +154,7 @@ dat2_resolve_sprite_archive_by_name(
 static enum ToriRS_TaskStep
 Task_Dat2SpriteLoadByName_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SpriteLoadByName* task = (struct Task_Dat2SpriteLoadByName*)task_base;
     struct RSCache_ReferenceTable* table = NULL;
@@ -172,7 +172,7 @@ Task_Dat2SpriteLoadByName_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_SPRITES) )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, io, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_SPRITES);
+        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_SPRITES);
 
         table = StoreRead_TakeListing(&task->read);
         if( !table )
@@ -199,7 +199,7 @@ Task_Dat2SpriteLoadByName_Step(
     CacheProvider_SpriteNameMapPut(&task->bc->base, task->archive_name, task->sprite_id);
 
     TASK_AWAITEX_IF(
-        &task->task, &task->pt, io, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
+        &task->task, &task->pt, pass, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
 
     PT_END(&task->pt);
 }

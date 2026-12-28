@@ -143,7 +143,7 @@ intset_add(
 static void
 run_task(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_Pass* pass,
     struct PlatformX_IO* px,
     struct ToriRS_Task* task)
 {
@@ -155,7 +155,7 @@ run_task(
      * the residency wait itself; stepping again is the next frame. */
     struct TaskRunner runner = {
         .queue = queue,
-        .io = io,
+        .pass = pass,
         .px = px,
         /* The client's asset runner is parallel; serial steps the head only,
          * which is the same starvation one level up. */
@@ -175,7 +175,7 @@ run_task(
 static void
 bring_window(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_Pass* pass,
     struct PlatformX_IO* px,
     struct CacheProvider* provider,
     int const* chunks,
@@ -183,7 +183,7 @@ bring_window(
 {
     struct WorldGatherOut out = { 0 };
 
-    run_task(queue, io, px, CreateTask_WorldGather(provider, chunks, count, &out));
+    run_task(queue, pass, px, CreateTask_WorldGather(provider, chunks, count, &out));
     TEST_ASSERT(out.done, "the gather ended");
     WorldGatherOut_Reset(&out);
 }
@@ -368,7 +368,7 @@ test_world_builder_cache_render(void)
         return;
     }
 
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
@@ -387,7 +387,7 @@ test_world_builder_cache_render(void)
         printf("SKIP: could not open dat2 disk cache at %s\n", cache_dir);
         ToriRS_TaskQueue_Free(queue);
         CoopBridge_Free(coop);
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
         return;
@@ -403,7 +403,7 @@ test_world_builder_cache_render(void)
         RSCache_Dat2DiskFree(disk);
         ToriRS_TaskQueue_Free(queue);
         CoopBridge_Free(coop);
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
         return;
@@ -439,8 +439,8 @@ test_world_builder_cache_render(void)
     int map_id = CacheProvider_MapId(MAP_X, MAP_Z);
 
     /* --- load the map square (terrain + scenery) --- */
-    run_task(queue, io, px, CreateTask_MapTerrainLoad(provider, MAP_X, MAP_Z));
-    run_task(queue, io, px, CreateTask_MapSceneryLoad(provider, MAP_X, MAP_Z));
+    run_task(queue, pass, px, CreateTask_MapTerrainLoad(provider, MAP_X, MAP_Z));
+    run_task(queue, pass, px, CreateTask_MapSceneryLoad(provider, MAP_X, MAP_Z));
 
     TEST_ASSERT(CacheProvider_MapTerrainHas(provider, map_id), "map terrain loaded");
     TEST_ASSERT(CacheProvider_MapSceneryHas(provider, map_id), "map scenery loaded");
@@ -486,12 +486,12 @@ test_world_builder_cache_render(void)
     for( int i = 0; i < underlays.count; i++ )
     {
         if( !CacheProvider_UnderlayHas(provider, underlays.items[i]) )
-            run_task(queue, io, px, CreateTask_UnderlayLoad(provider, underlays.items[i]));
+            run_task(queue, pass, px, CreateTask_UnderlayLoad(provider, underlays.items[i]));
     }
     for( int i = 0; i < overlays.count; i++ )
     {
         if( !CacheProvider_FlotypeHas(provider, overlays.items[i]) )
-            run_task(queue, io, px, CreateTask_FlotypeLoad(provider, overlays.items[i]));
+            run_task(queue, pass, px, CreateTask_FlotypeLoad(provider, overlays.items[i]));
     }
     /* textures referenced by loaded overlay flotypes */
     for( int i = 0; i < overlays.count; i++ )
@@ -503,7 +503,7 @@ test_world_builder_cache_render(void)
     for( int i = 0; i < textures.count; i++ )
     {
         if( !CacheProvider_TextureHas(provider, textures.items[i]) )
-            run_task(queue, io, px, CreateTask_TextureLoad(provider, textures.items[i]));
+            run_task(queue, pass, px, CreateTask_TextureLoad(provider, textures.items[i]));
     }
 
     /* --- preload scenery locs, then their models --- */
@@ -517,7 +517,7 @@ test_world_builder_cache_render(void)
     for( int i = 0; i < locs.count; i++ )
     {
         if( !CacheProvider_LocationHas(provider, locs.items[i]) )
-            run_task(queue, io, px, CreateTask_LocLoad(provider, locs.items[i]));
+            run_task(queue, pass, px, CreateTask_LocLoad(provider, locs.items[i]));
     }
 
     for( int i = 0; i < locs.count; i++ )
@@ -529,7 +529,7 @@ test_world_builder_cache_render(void)
     for( int i = 0; i < models.count; i++ )
     {
         if( !CacheProvider_ModelHas(provider, models.items[i]) )
-            run_task(queue, io, px, CreateTask_ModelLoad(provider, models.items[i]));
+            run_task(queue, pass, px, CreateTask_ModelLoad(provider, models.items[i]));
     }
 
     printf(
@@ -823,7 +823,7 @@ cleanup:
     RSCache_Dat2DiskFree(disk);
     ToriRS_TaskQueue_Free(queue);
     CoopBridge_Free(coop);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     dat2_buildcache_free(bc);
     Assets_Free(assets);
 }
@@ -1219,7 +1219,7 @@ test_world_builder_bench(void)
         return;
     }
 
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
@@ -1238,7 +1238,7 @@ test_world_builder_bench(void)
         printf("SKIP: could not open dat2 disk cache at %s\n", cache_dir);
         ToriRS_TaskQueue_Free(queue);
         CoopBridge_Free(coop);
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
         return;
@@ -1252,7 +1252,7 @@ test_world_builder_bench(void)
         RSCache_Dat2DiskFree(disk);
         ToriRS_TaskQueue_Free(queue);
         CoopBridge_Free(coop);
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
         return;
@@ -1297,7 +1297,7 @@ test_world_builder_bench(void)
     int zone_z = (square_z * 64 + 32) / 8;
 
     double t0 = bench_now_ms();
-    bring_window(queue, io, px, provider, chunks, count);
+    bring_window(queue, pass, px, provider, chunks, count);
     double t1 = bench_now_ms();
     printf("bench: the window brought = %.1f ms\n", t1 - t0);
 
@@ -1344,7 +1344,7 @@ test_world_builder_bench(void)
                     }
                 int zx = (cx * 64 + 32) / 8;
                 int zz = (cz * 64 + 32) / 8;
-                bring_window(queue, io, px, provider, wchunks, wc);
+                bring_window(queue, pass, px, provider, wchunks, wc);
                 struct WbWindow const window = { WORLD_BUILD_CENTERZONE, zx, zz, NULL, 0, NULL };
                 whole = wb_whole(builder, provider, &window, whole);
                 printf(
@@ -1374,7 +1374,7 @@ test_world_builder_bench(void)
     RSCache_Dat2DiskFree(disk);
     ToriRS_TaskQueue_Free(queue);
     CoopBridge_Free(coop);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     dat2_buildcache_free(bc);
     Assets_Free(assets);
 }
@@ -1920,7 +1920,7 @@ test_world_builder_steps(void)
         return;
     }
 
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
@@ -1939,7 +1939,7 @@ test_world_builder_steps(void)
         printf("SKIP: build in steps: could not open dat2 disk cache at %s\n", cache_dir);
         ToriRS_TaskQueue_Free(queue);
         CoopBridge_Free(coop);
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
         return;
@@ -1953,7 +1953,7 @@ test_world_builder_steps(void)
         RSCache_Dat2DiskFree(disk);
         ToriRS_TaskQueue_Free(queue);
         CoopBridge_Free(coop);
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
         return;
@@ -1989,7 +1989,7 @@ test_world_builder_steps(void)
         }
     int zone_x = (50 * 64 + 32) / 8;
     int zone_z = (50 * 64 + 32) / 8;
-    bring_window(queue, io, px, provider, chunks, count);
+    bring_window(queue, pass, px, provider, chunks, count);
 
     {
         int32_t zones[WORLD_MAP_TERRAIN_LEVELS * WORLD_INSTANCE_ZONES * WORLD_INSTANCE_ZONES];
@@ -2050,7 +2050,7 @@ test_world_builder_steps(void)
     RSCache_Dat2DiskFree(disk);
     ToriRS_TaskQueue_Free(queue);
     CoopBridge_Free(coop);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     dat2_buildcache_free(bc);
     Assets_Free(assets);
 }
@@ -2078,7 +2078,7 @@ test_world_builder_by_zones(void)
         return;
     }
 
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
@@ -2097,7 +2097,7 @@ test_world_builder_by_zones(void)
         printf("SKIP: world by zones: could not open dat2 disk cache at %s\n", cache_dir);
         ToriRS_TaskQueue_Free(queue);
         CoopBridge_Free(coop);
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
         return;
@@ -2111,7 +2111,7 @@ test_world_builder_by_zones(void)
         RSCache_Dat2DiskFree(disk);
         ToriRS_TaskQueue_Free(queue);
         CoopBridge_Free(coop);
-        ToriRS_IOBatch_Free(io);
+        ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
         return;
@@ -2149,7 +2149,7 @@ test_world_builder_by_zones(void)
     int const zone_x = (50 * 64 + 32) / 8;
     int const zone_z = (50 * 64 + 32) / 8;
     int const zone_y_x = zone_x + 2;
-    bring_window(queue, io, px, provider, chunks, count);
+    bring_window(queue, pass, px, provider, chunks, count);
 
     /* The entities: one player, one npc, each holding a tagged dynamic
      * element, as app_world_scene_element_create makes them. */
@@ -2285,7 +2285,7 @@ test_world_builder_by_zones(void)
     RSCache_Dat2DiskFree(disk);
     ToriRS_TaskQueue_Free(queue);
     CoopBridge_Free(coop);
-    ToriRS_IOBatch_Free(io);
+    ToriRS_Pass_Free(pass);
     dat2_buildcache_free(bc);
     Assets_Free(assets);
 }

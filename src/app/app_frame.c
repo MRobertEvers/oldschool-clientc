@@ -1235,7 +1235,7 @@ app_io_expedite_head(struct App* app)
         Platform_IO_Pump(px);
         (void)Platform_IO_BudgetScope(px, was);
     }
-    ToriRS_IO_Settle(app->frame_runner.io->door);
+    ToriRS_IO_Settle(app->frame_runner.pass->door);
     return Platform_IO_BudgetHeld(px) != held_before || unpacking_before > 0;
 }
 
@@ -1279,7 +1279,7 @@ app_io_flush_for_head(struct App* app)
         held);
     scope = Platform_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
     Platform_IO_Pump(px);
-    ToriRS_IO_Settle(app->frame_runner.io->door);
+    ToriRS_IO_Settle(app->frame_runner.pass->door);
     (void)Platform_IO_BudgetScope(px, scope);
     return Platform_IO_BudgetHeld(px) != held;
 }
@@ -1687,8 +1687,8 @@ app_take_arrivals(struct App* app)
 {
     bool const allowed = App_WorkerThreadAllowed(app);
 
-    if( app->frame_runner.io )
-        ToriRS_IO_Settle(app->frame_runner.io->door);
+    if( app->frame_runner.pass )
+        ToriRS_IO_Settle(app->frame_runner.pass->door);
     if( app->worker_thread )
         ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, allowed);
     if( app->coop )
