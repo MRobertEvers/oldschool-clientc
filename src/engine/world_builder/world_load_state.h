@@ -16,10 +16,9 @@
  *     squares, and a window that holds no world sets it without loading.
  *
  *   - inflight: a load is running with the viewport blanked. A local load
- *     and a blocking rebuild raise it when they begin; a background
- *     rebuild leaves the old scene up and raises it only if it stalls on
- *     reads only the platform can answer. The load's finish lowers it, and so
- *     does a cancelled job once it is idle.
+ *     raises it when it begins; a rebuild leaves the old scene up and raises
+ *     it only when that cannot be shown any more (WorldLoadState_Stall). The
+ *     load's finish lowers it, and so does a cancelled job once it is idle.
  *
  *   - server_driven: the load was a REBUILD, so its finish owes the server a
  *     MAP_BUILD_COMPLETE. A finish that completed clears it just before
@@ -48,21 +47,17 @@ struct WorldLoadState
 void
 WorldLoadState_BeginLocal(struct WorldLoadState* state);
 
-/** A REBUILD was accepted. Attempted and server-driven; the viewport is
- *  blanked unless `background` (the old scene stays up while a world job
- *  gathers). */
+/** A REBUILD was accepted. Attempted and server-driven; the old scene stays up. */
 void
-WorldLoadState_BeginRebuild(
-    struct WorldLoadState* state,
-    int background);
+WorldLoadState_BeginRebuild(struct WorldLoadState* state);
 
-/** A committed background rebuild is run once more as if the server had asked
+/** A committed rebuild is run once more as if the server had asked
  *  again (TORIRS_WORLD_JOB_REPEAT): server-driven, the viewport kept up. */
 void
 WorldLoadState_BeginRepeat(struct WorldLoadState* state);
 
-/** A background rebuild is waiting on reads only the platform can answer:
- *  the viewport shows "Loading" as a blocking rebuild's would. */
+/** A rebuild has no scene to go on in: there was none, the player has left it, or it
+ *  had to go first. The viewport shows "Loading" until it lands. */
 void
 WorldLoadState_Stall(struct WorldLoadState* state);
 
@@ -84,13 +79,10 @@ WorldLoadState_Acknowledged(struct WorldLoadState* state);
 void
 WorldLoadState_Fail(struct WorldLoadState* state);
 
-/** A background rebuild was cancelled. Nothing was built, so nothing is
- *  acknowledged; the viewport is unblanked only if the job is now idle
- *  (`job_idle`). */
+/** A rebuild was cancelled. Nothing was built, so nothing is acknowledged, and the
+ *  viewport is no longer blanked for it. */
 void
-WorldLoadState_Cancel(
-    struct WorldLoadState* state,
-    int job_idle);
+WorldLoadState_Cancel(struct WorldLoadState* state);
 
 /** Mark a load as tried without starting one: a window that holds no world. */
 void

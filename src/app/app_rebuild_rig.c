@@ -735,7 +735,7 @@ app_rebuild_rig_walk(struct App* app)
     int count = 0;
     int zone_x;
     int zone_z;
-    int background;
+    struct WorldAsk ask = { .view = WORLDVIEW_ROOT };
 
     assert(app);
     if( every < 0 )
@@ -765,10 +765,16 @@ app_rebuild_rig_walk(struct App* app)
         }
     if( App_WorldJobPending(app) )
         App_WorldJobSupersede(app);
-    background = App_WorldJobWanted(app);
-    if( !App_WorldRebuildBegin(app, zone_x, zone_z, 1, background) )
+    if( !App_WorldRebuildBegin(app, zone_x, zone_z, 1) )
         return;
-    assert(background);
     TORIRS_REPORT("rebuild_rig: walk to zone %d,%d\n", zone_x, zone_z);
-    App_WorldJobStart(app, chunks, count, zone_x, zone_z, NULL);
+    WorldAsk_Centre(
+        &ask,
+        zone_x,
+        zone_z,
+        app->revconfig_profile.memory.working_map,
+        chunks,
+        count,
+        NULL);
+    App_WorldJobStart(app, &ask);
 }

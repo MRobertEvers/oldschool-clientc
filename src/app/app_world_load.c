@@ -12,6 +12,7 @@
 #include "app/app_internal.h"
 #include "render/minimap_bake.h"
 #include "app/app_world_region.h"
+#include "app/app_world_stream.h"
 #include "boot_telemetry.h"
 #include "platform/platform_web_telemetry.h"
 
@@ -501,14 +502,11 @@ app_world_map_poll(struct App* app)
  * whoever loads one wants it whole.
  *
  * A load begun while another is under way takes its place. The rebuild of the root
- * view is listed in the pending index from the begin to the commit
- * (App_ViewRebuildBegin), so a continuation waits for it by name.
+ * view is in progress from the begin to the commit (app_world_stream_begin), so a
+ * continuation waits for it by name.
  */
 struct AppWorldLocalLoad
 {
-    /* The owner of the root view's built trigger. */
-    struct ToriRS_TaskJob job;
-    struct RS_Continuation rebuild;
     /* From the begin to the commit, and until every zone of it is there. */
     bool pending;
     bool coming;
@@ -517,20 +515,16 @@ struct AppWorldLocalLoad
 };
 
 /*
- * THE ONE PLACE A LOCAL LOAD ENDS: `built` (committed and finished) or let go. It is
- * unlisted as the root view's rebuild; built, the view's built trigger fires; and
- * the job ends as an owner.
+ * THE ONE PLACE A LOCAL LOAD ENDS: `built` (committed and finished) or let go, and the
+ * root view's rebuild with it.
  */
 static void
 app_world_local_load_end(
     struct App* app,
-    int built)
+    bool built)
 {
-    struct AppWorldLocalLoad* const ll = app->world_local;
-
-    ll->pending = false;
-    App_ViewRebuildEnd(app, &ll->rebuild, built);
-    ToriRS_TaskJob_End(&ll->job, built);
+    app->world_local->pending = false;
+    app_world_stream_end(app, WORLDVIEW_ROOT, built);
 }
 
 void
@@ -541,7 +535,7 @@ app_world_local_load_let_go(struct App* app)
         return;
     app->world_local->coming = false;
     if( app->world_local->pending )
-        app_world_local_load_end(app, 0);
+        app_world_local_load_end(app, false);
 }
 
 bool
@@ -572,8 +566,7 @@ app_world_local_load_start(
     ll->pending = true;
     ll->coming = true;
     ll->begun_run_once = app->frame_clock.serial.run_once;
-    App_ViewRebuildBegin(
-        app, &ll->rebuild, WORLDVIEW_ROOT, ToriRS_TaskJobOwner(&ll->job, "the local world load"));
+    app_world_stream_begin(app, WORLDVIEW_ROOT);
     WorldAsk_Squares(&ask, chunks_xz, chunk_count);
     App_WorldAskRules(app, &ask);
     WorldAsk_TakeVarps(&ask, &app->varps);
@@ -590,11 +583,11 @@ app_world_local_load_commit(
 
     assert(app_world_local_load_pending(app));
     App_WorldDrainEntityRemovedFor(app, root->world);
-    app_world_region_commit(app, region, before);
+    app_world_region_commit(app_world_stream_of(app, WORLDVIEW_ROOT), region, before);
     App_ClientTriggersSwapped(region);
     App_WorldLoadFinish(app);
     App_WorldMapPrebakeDrop();
-    app_world_local_load_end(app, 1);
+    app_world_local_load_end(app, true);
 }
 
 void

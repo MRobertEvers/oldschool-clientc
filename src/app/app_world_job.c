@@ -1,6 +1,6 @@
 /*
- * The background world rebuild: a server REBUILD whose gather runs on the
- * background queue while the old scene stays on screen.
+ * The world rebuild: a server REBUILD of the root scene, while the old scene stays on
+ * the screen.
  *
  * One translation unit of the App layer. Everything here may read and write
  * `struct App`; what crosses to another unit of the layer is declared in
@@ -25,25 +25,19 @@
  *      (app_world_held.c).
  *   3. The commit (app_world_job_commit) comes between two frames: the region's
  *      World becomes the world, then the entity shift (parked movers placed) and
- *      App_WorldLoadFinish in the blocking flow's order (MAP_BUILD_COMPLETE
- *      included). The held packets run after it, a few at a time.
+ *      App_WorldLoadFinish (MAP_BUILD_COMPLETE included). The held packets run
+ *      after it, a few at a time.
  *
- * The blocking flow (task_gameproto_exec.c awaiting Task_WorldLoad) stays for
- * the map editor, an offline world, content tests and an explicit
- * `world_rebuild=blocking`; see App_WorldRebuildModeInit.
- *
- * What the job records, its phases and its slice counts are
- * engine/world_builder/world_rebuild_job.h; the frame window around a
- * rebuild is engine/world_builder/rebuild_frame_stats.h.
+ * The frame window around a rebuild is engine/world_builder/rebuild_frame_stats.h.
  */
 
 #include "engine/world_builder/scenery_element.h"
 #include "app/app_frame_phases.h"
 #include "app/app_internal.h"
 #include "app/app_world_region.h"
+#include "app/app_world_stream.h"
 #include "telemetry/telemetry.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
-#include "engine/world_builder/world_rebuild_job.h"
 #include "features/features.h"
 #include "game/content_test.h"
 #include "mem/torirs_mem.h"
@@ -321,7 +315,6 @@ app_background_runner_init(struct App* app)
     /* And what a background unit costs, on the same clock. */
     TaskProf_SetCostClock(&app->background_runner, PlatformWindow_ThreadCpuUs);
     TaskProf_SetUnitLimit(&app->background_runner, APP_BACKGROUND_UNIT_LIMIT_US);
-    WorldRebuildJob_Reset(&app->world_job);
     RebuildFrameStats_Reset(&app->rebuild_frames);
     /* TORIRS_REBUILD_TIMING: marks on every frame, so the frame a rebuild
      * opens in can say where all of it went (rebuild_marks_first). */
@@ -341,7 +334,6 @@ app_background_runner_init(struct App* app)
         TaskProf_SetSlowTask(&app->frame_runner, slow_us);
         TaskProf_SetSlowTask(&app->packet_runner, slow_us);
     }
-    App_WorldRebuildModeInit(app);
 }
 
 void
@@ -350,7 +342,7 @@ app_background_runner_free(struct App* app)
     assert(app);
     /* App_Shutdown cancelled the job before it freed the World and the
      * scene the job writes to. */
-    assert(!WorldRebuildJob_Pending(&app->world_job));
+    assert(!app->world_job.pending);
     app_world_local_load_free(app);
     ToriRS_TaskQueue_Free(app->background_runner.queue);
     ToriRS_IOBatch_Free(app->background_runner.io);
@@ -359,78 +351,11 @@ app_background_runner_free(struct App* app)
 }
 
 
-void
-App_WorldRebuildModeInit(struct App* app)
-{
-    char const* mode = torirs_env_world_rebuild();
-    int model;
-    int background;
-
-    assert(app);
-    /*
-     * What the world says: its era table (background), or its manifest's
-     * `[features:boot] world_rebuild` on top of that (app.c). This runs once
-     * when the queues are made and again when the features are bound; before
-     * that there is no world to rebuild, and it reads blocking.
-     * TORIRS_WORLD_REBUILD overrides the world's statement for one launch.
-     */
-    model = ToriRS_Features_Resolved(&app->features) ? app->features.world_rebuild_model
-                                                     : TORIRS_WORLD_REBUILD_BLOCKING;
-    if( mode && mode[0] )
-    {
-        int const from_env = ToriRS_Features_WorldRebuildModelByName(mode);
-
-        if( from_env < 0 )
-            TORIRS_LOG("world rebuild: TORIRS_WORLD_REBUILD=%s is not blocking|background; ignored\n", mode);
-        else
-            model = from_env;
-    }
-    background = model == TORIRS_WORLD_REBUILD_BACKGROUND;
-    /*
-     * A content test keys every step on the tick a state is reached and waits
-     * for it with frames. A job's window measured in wall time moves its
-     * swap by a different number of frames on every run, which is exactly
-     * what such a run must not vary; it blocks whatever the world or the
-     * launch says.
-     */
-    if( background && ContentTest_Enabled() && !ContentTest_BackgroundRebuild() )
-        background = 0;
-    WorldRebuildJob_Configure(&app->world_job, background);
-    if( WorldRebuildJob_Background(&app->world_job) )
-        TORIRS_LOG("world rebuild: background\n");
-}
-
-int
-App_WorldJobWanted(struct App const* app)
-{
-    assert(app);
-    /*
-     * The editor's scenes are its own (app_world_load_begin), and a scene it
-     * shows must be the one it just asked for.
-     *
-     * A first load (login, a reconnect onto nothing) has no scene the packets
-     * behind it could go to: they wait for its region (App_WorldWindowFull).
-     *
-     * Nothing else refuses it: nothing is held behind a job, so what the
-     * REBUILD's server tick holds, or a clientscript waiting for the tick's
-     * fence, goes on as it would in the blocking flow -- the packets behind
-     * the REBUILD are executed onto the old scene through the translating
-     * frame (app/app_scene_frame.c) and the fence closes the tick in its turn.
-     */
-    /* A live reload's new maps or configs table is still on its way over
-     * the link: the blocking flow's load waits for it (Task_WorldLoad, its
-     * first step); the job's gather does not, and would read the rebuilt
-     * groups against the old table. */
-    if( app->provider && ToriRS_Trigger_Primed(CacheProvider_MapsReprime(app->provider)) )
-        return 0;
-    return WorldRebuildJob_Wanted(&app->world_job, App_MapEditorOpen(app));
-}
-
 int
 App_WorldJobPending(struct App const* app)
 {
     assert(app);
-    return WorldRebuildJob_Pending(&app->world_job);
+    return app->world_job.pending;
 }
 
 int
@@ -455,15 +380,15 @@ App_WorldSettled(struct App const* app)
 static int
 app_world_job_varps_reresolve(
     struct App* app,
+    struct WorldAsk const* made_of,
     int* out_replaced)
 {
-    struct VarPManager const* staged = &app->world_job.stage_varps;
+    struct VarPManager const* const staged = &made_of->varps;
     int moved = 0;
 
-    assert(app->world_job.stage_varps_taken);
     assert(out_replaced);
-    /* The staged copy shares the live map (WorldRebuildJob_TakeVarps), so a
-     * slot names one id in both. */
+    /* The copy shares the live map (WorldAsk_TakeVarps), so a slot names one id in
+     * both. */
     assert(staged->varp_count == app->varps.varp_count);
     *out_replaced = 0;
     for( int slot = 0; slot < app->varps.varp_count; slot++ )
@@ -542,7 +467,7 @@ struct World const*
 App_WorldJobBuiltScene(struct App const* app)
 {
     assert(app);
-    return WorldRebuildJob_Pending(&app->world_job) ? app_world_stream_next(app) : NULL;
+    return app->world_job.pending ? app_world_stream_next(app) : NULL;
 }
 
 /* --- what the window keeps for its swap (struct AppRebuildWindow) ---------- */
@@ -581,7 +506,7 @@ int
 App_WorldFirstWaits(struct App const* app)
 {
     assert(app);
-    return WorldRebuildJob_Pending(&app->world_job) && app_world_window_no_scene(app);
+    return app->world_job.pending && app_world_window_no_scene(app);
 }
 
 int
@@ -619,7 +544,7 @@ App_WorldWindowNoteLocAnim(
     int start_cycle)
 {
     assert(app);
-    assert(WorldRebuildJob_Pending(&app->world_job));
+    assert(app->world_job.pending);
     assert(!App_WorldWindowFull(app));
     app_world_stream_note_anim(app, abs_x, abs_z, level, shape, seq_id, start_cycle);
     if( app->rebuild_window.loc_anim_count == APP_REBUILD_WINDOW_LOC_ANIMS_MAX )
@@ -673,19 +598,23 @@ app_world_window_reset(struct App* app)
 
 /*
  * THE ONE PLACE A WORLD JOB ENDS: `committed` (its scene is the live one) or
- * cancelled. It is unlisted as the root view's rebuild; committed, the view's
- * built trigger fires; and the job ends as an owner, which abandons whatever
- * it primed and did not fire.
+ * cancelled. The view's rebuild is over with it (app_world_stream_end).
  */
 static void
 app_world_job_end(
     struct App* app,
-    int committed)
+    bool committed)
 {
-    struct WorldRebuildJob* job = &app->world_job;
+    struct AppWorldJob* const job = &app->world_job;
 
-    App_ViewRebuildEnd(app, &job->rebuild, committed);
-    ToriRS_TaskJob_End(&job->job, committed);
+    assert(job->pending);
+    job->pending = false;
+    job->records = NULL;
+    job->stalled = false;
+    job->ended = committed ? APP_WORLD_JOB_COMMITTED : APP_WORLD_JOB_CANCELLED;
+    WorldAsk_Clear(&job->ask);
+    App_WorldMapPrebakeDrop();
+    app_world_stream_end(app, WORLDVIEW_ROOT, committed);
     /* The window is over: the scene drawn is the one the server addresses
      * (committed), or a REBUILD starting again sets its own and keeps the
      * window open (App_WorldJobSupersede). */
@@ -698,27 +627,18 @@ app_world_job_end(
     }
 }
 
-/* ---- wanted ---------------------------------------------------------------- */
-
-/* The window is the world stream's from here on. */
+/* "Loading - please wait.": there is no scene to go on in. */
 static void
-app_world_job_want(struct App* app)
+app_world_job_stall(struct App* app)
 {
-    struct WorldRebuildJob const* const job = &app->world_job;
-    struct WorldAsk ask = { .view = WORLDVIEW_ROOT };
-
-    WorldAsk_Centre(
-        &ask,
-        job->zone_x,
-        job->zone_z,
-        app_world_job_scene_size(app),
-        job->chunks,
-        job->chunk_count,
-        job->have_zones ? job->zones : NULL);
-    App_WorldAskRules(app, &ask);
-    WorldAsk_TakeVarps(&ask, &job->stage_varps);
-    app_world_stream_want(app, &ask);
+    if( app->world_job.stalled )
+        return;
+    app->world_job.stalled = true;
+    WorldLoadState_Stall(&app->world_load);
+    RedrawRequest_Raise(&app->redraw_request);
 }
+
+/* ---- wanted ---------------------------------------------------------------- */
 
 /* What has to be there before the window is wanted. */
 struct Task_WorldRecords
@@ -735,7 +655,7 @@ Task_WorldRecords_Step(
 {
     struct Task_WorldRecords* const self = (struct Task_WorldRecords*)task;
     struct App* const app = self->app;
-    struct WorldRebuildJob* const job = &app->world_job;
+    struct WorldAsk* const ask = &app->world_job.ask;
 
     PT_BEGIN(&self->pt);
     /* A live reload's new maps table is on its way: read by the old one, the squares
@@ -753,15 +673,15 @@ Task_WorldRecords_Step(
             app->provider,
             NULL,
             app->background_runner.queue,
-            job->chunks,
-            job->chunk_count,
-            job->zone_x,
-            job->zone_z,
-            app_world_job_scene_size(app),
-            job->have_zones ? job->zones : NULL,
+            ask->squares,
+            ask->square_count,
+            ask->zone_x,
+            ask->zone_z,
+            ask->scene_size,
+            ask->kind == WORLD_BUILD_INSTANCE ? ask->templates : NULL,
             NULL));
-    job->task = NULL;
-    app_world_job_want(app);
+    app->world_job.records = NULL;
+    app_world_stream_want(app, ask);
     PT_END(&self->pt);
 }
 
@@ -793,42 +713,30 @@ app_world_job_records(struct App* app)
 void
 App_WorldJobStart(
     struct App* app,
-    int const* chunks_xz,
-    int chunk_count,
-    int zone_x,
-    int zone_z,
-    int32_t const* zones)
+    struct WorldAsk* ask)
 {
-    struct WorldRebuildJob* job;
-    uint64_t now;
+    struct AppWorldJob* const job = &app->world_job;
+    int const zone_x = ask->zone_x;
+    int const zone_z = ask->zone_z;
 
     assert(app);
-    assert(chunks_xz);
-    job = &app->world_job;
-    _Static_assert(
-        sizeof(job->zones) == PKT_MAP_REBUILD_ZONES * sizeof(job->zones[0]),
-        "the job keeps the packet's grid");
-
-    now = TaskRunner_Now(&app->background_runner);
-
+    assert(ask->view == WORLDVIEW_ROOT);
+    assert(!job->pending);
     app_world_local_load_let_go(app);
-    WorldRebuildJob_Begin(job, chunks_xz, chunk_count, zone_x, zone_z, zones, now);
-    /* Listed as the rebuild of the root view until its commit or cancel, and
-     * the owner of the root view's built trigger for as long (the job's end,
-     * app_world_job_end, is the one place it ends). */
-    App_ViewRebuildBegin(
-        app, &job->rebuild, WORLDVIEW_ROOT, ToriRS_TaskJobOwner(&job->job, "the background world rebuild"));
-    /* The varps the scene is built against are the REBUILD's, as a build in
-     * place at this packet would read them. */
-    WorldRebuildJob_TakeVarps(job, &app->varps);
-
+    memset(job, 0, sizeof(*job));
+    job->pending = true;
+    job->zone_x = zone_x;
+    job->zone_z = zone_z;
+    job->t_begin_us = TaskRunner_Now(&app->background_runner);
+    app_world_stream_begin(app, WORLDVIEW_ROOT);
+    App_WorldAskRules(app, ask);
+    /* The REBUILD's, as a build at this packet would read them. */
+    WorldAsk_TakeVarps(ask, &app->varps);
+    WorldAsk_Move(&job->ask, ask);
     if( app_world_alone(app) || ToriRS_Trigger_Primed(CacheProvider_MapsReprime(app->provider)) )
-        WorldRebuildJob_Started(job, app_world_job_records(app));
+        job->records = app_world_job_records(app);
     else
-    {
-        WorldRebuildJob_Started(job, NULL);
-        app_world_job_want(app);
-    }
+        app_world_stream_want(app, &job->ask);
     app->rebuild_window.job_start_cycle = app->world ? app->world->cycle : 0;
     app->rebuild_window.packets = 0;
     app->rebuild_window.pump_waits = 0;
@@ -844,7 +752,7 @@ App_WorldJobStart(
             app_world_window_reset(app);
             /* "Loading - please wait.", as for any world there is nothing of
              * yet; the commit's finish lands it. */
-            WorldLoadState_Stall(&app->world_load);
+            app_world_job_stall(app);
         }
         else if( frame.translate )
         {
@@ -865,11 +773,9 @@ App_WorldJobStart(
     }
     if( WorldBuilder_TimingOn() )
         TORI_TELEM_LINE(REBUILD_TIMING, 
-            "world_job: start zone=%d,%d squares=%d instance=%d cycle=%llu\n",
+            "world_job: start zone=%d,%d cycle=%llu\n",
             zone_x,
             zone_z,
-            chunk_count,
-            job->have_zones,
             (unsigned long long)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
 }
 
@@ -881,13 +787,13 @@ App_WorldJobStart(
  * ack. Diagnostics.
  */
 static void
-app_world_job_repeat_requested(struct App* app)
+app_world_job_repeat_requested(
+    struct App* app,
+    struct WorldAsk const* made_of)
 {
     static long remaining = -2;
     static int repeating;
-    struct WorldRebuildJob* job = &app->world_job;
-    int chunks[sizeof(job->chunks) / sizeof(job->chunks[0])];
-    int32_t zones[sizeof(job->zones) / sizeof(job->zones[0])];
+    struct WorldAsk ask = { 0 };
 
     if( remaining == -2 )
     {
@@ -904,13 +810,14 @@ app_world_job_repeat_requested(struct App* app)
         return;
     remaining--;
     repeating = 1;
-    memcpy(chunks, job->chunks, sizeof(chunks));
-    memcpy(zones, job->zones, sizeof(zones));
+    WorldAsk_Again(&ask, made_of);
     WorldLoadState_BeginRepeat(&app->world_load);
-    app_rebuild_frames_open(app, 1);
-    TORIRS_REPORT("world_job: TORIRS_WORLD_JOB_REPEAT zone=%d,%d again, right after its commit\n",
-        job->zone_x, job->zone_z);
-    App_WorldJobStart(app, chunks, job->chunk_count, job->zone_x, job->zone_z, job->have_zones ? zones : NULL);
+    app_rebuild_frames_open(app);
+    TORIRS_REPORT(
+        "world_job: TORIRS_WORLD_JOB_REPEAT zone=%d,%d again, right after its commit\n",
+        ask.zone_x,
+        ask.zone_z);
+    App_WorldJobStart(app, &ask);
 }
 
 /* What the window did while the job was out: packets executed onto the old scene,
@@ -918,7 +825,7 @@ app_world_job_repeat_requested(struct App* app)
 static void
 app_world_job_window_report(struct App* app)
 {
-    struct WorldRebuildJob const* const job = &app->world_job;
+    struct AppWorldJob const* const job = &app->world_job;
 
     TORI_TELEM_EVENT(
         WEB_EVENTS,
@@ -961,7 +868,7 @@ app_world_job_scene_report(
     struct App* app,
     struct World_SceneSummary sum)
 {
-    struct WorldRebuildJob const* const job = &app->world_job;
+    struct AppWorldJob const* const job = &app->world_job;
 
     if( !TORI_TELEM_ON(WORLD_SWAP) )
         return;
@@ -1023,11 +930,12 @@ struct AppCommitTimes
 static void
 app_world_job_commit_report(
     struct App* app,
+    struct AppWorldRegion const* region,
     struct AppCommitTimes const* t,
     int varps_moved,
     int varps_replaced)
 {
-    struct WorldRebuildJob const* const job = &app->world_job;
+    struct AppWorldJob const* const job = &app->world_job;
     double const swap = (double)(t->swapped - t->begin) / 1000.0;
     double const shift = (double)(t->shifted - t->swapped) / 1000.0;
 
@@ -1041,20 +949,19 @@ app_world_job_commit_report(
         return;
     TORI_TELEM_LINE(
         REBUILD_TIMING,
-        "world_job: commit zone=%d,%d wall=%.1fms gather=%.1fms slices=%d slice_sum=%.1fms "
-        "slice_max=%.2fms promoted=%d mode=%s build_units=%d swap=%.2fms shift=%.2fms "
-        "load_finish=%.2fms rest=%.2fms varps_moved=%d replaced=%d trims_held=%d resumes=%d "
-        "chunks=%d locs=%d models=%d textures=%d seqs=%d\n",
+        "world_job: commit zone=%d,%d wall=%.1fms made=%.1fms slices=%d slice_sum=%.1fms "
+        "slice_max=%.2fms mode=%s build_units=%d swap=%.2fms shift=%.2fms "
+        "load_finish=%.2fms rest=%.2fms varps_moved=%d replaced=%d trims_held=%d rounds=%d "
+        "squares=%d locs=%d models=%d\n",
         job->zone_x,
         job->zone_z,
         (double)(t->done - job->t_begin_us) / 1000.0,
-        job->report.done ? job->report.t_assets_ms - job->report.t_start_ms : -1.0,
+        region->t_made_ms - region->t_make_ms,
         job->slices,
         (double)job->slice_us_sum / 1000.0,
         (double)job->slice_us_max / 1000.0,
-        job->job.promoted,
         app_world_alone(app) ? "alone" : "beside",
-        job->build_units,
+        region->build_units,
         swap,
         shift,
         (double)(t->finished - t->shifted) / 1000.0,
@@ -1062,12 +969,10 @@ app_world_job_commit_report(
         varps_moved,
         varps_replaced,
         app->provider->trims_held,
-        job->report.resumes,
-        job->report.chunk_count,
-        job->report.locs,
-        job->report.models,
-        job->report.textures,
-        job->report.seqs);
+        region->rounds,
+        region->ask.square_count,
+        region->locs,
+        region->models);
 }
 
 static void
@@ -1077,15 +982,13 @@ app_world_job_tally_report(struct App* app)
         TORI_TELEM_LINE(
             QUEUE_CONTRACT,
             "queue_contract: trace world_job commit zone=%d,%d frames=%d committed=%d slices "
-            "floor=%d slack=%d "
-            "(the job's own finish: promoted=%d)\n",
+            "floor=%d slack=%d\n",
             app->world_job.zone_x,
             app->world_job.zone_z,
             g_job_tally.frames,
             g_job_tally.committed,
             g_job_tally.floor_slices,
-            g_job_tally.slack_slices,
-            app->world_job.job.promoted);
+            g_job_tally.slack_slices);
     g_job_tally.frames = 0;
     g_job_tally.committed = 0;
     g_job_tally.floor_slices = 0;
@@ -1101,10 +1004,11 @@ app_world_job_tally_report(struct App* app)
 void
 app_world_job_commit(
     struct App* app,
-    WorldStreamId region,
+    WorldStreamId id,
     WorldStreamId before)
 {
-    struct WorldRebuildJob* const job = &app->world_job;
+    struct AppWorldStream* const s = app_world_stream_of(app, WORLDVIEW_ROOT);
+    struct AppWorldRegion const* const region = app_world_region_named(s, id);
     struct Worldview* const root = WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT);
     struct AppCommitTimes t = { 0 };
     /* Whether or not it is there still (WorldStreamLimits::alone), its window is what
@@ -1114,23 +1018,25 @@ app_world_job_commit(
     int const prev_base_z = had_world ? root->world->_base_tile_z : 0;
     int varps_moved = 0;
     int varps_replaced = 0;
-    struct World_SceneSummary const sum = app_world_region_named(app, region)->sum;
 
-    assert(WorldRebuildJob_Pending(job));
+    assert(app->world_job.pending);
     app_rebuild_rig_before_commit(app);
     app_world_job_window_report(app);
     /* The plugins' copy of the grid goes with the scene it describes, so a
      * frame of the old scene never shows it beside the new grid. */
     RS_RebuildRegion_KeepInstance(
-        &app->rebuild_region, job->have_zones ? job->zones : NULL, job->zone_x, job->zone_z);
+        &app->rebuild_region,
+        region->ask.kind == WORLD_BUILD_INSTANCE ? region->ask.templates : NULL,
+        region->ask.zone_x,
+        region->ask.zone_z);
     /* The C2 drain rule (World_ResetSceneAlloc asserts the queue is empty,
      * and so does the swap). The old scene went on simulating while the job
      * ran, and what it removed since the packet is drained here. */
     App_WorldDrainEntityRemovedFor(app, root->world);
 
     t.begin = TaskRunner_Now(&app->background_runner);
-    app_world_region_commit(app, region, before);
-    App_ClientTriggersSwapped(region);
+    app_world_region_commit(s, id, before);
+    App_ClientTriggersSwapped(id);
     t.swapped = TaskRunner_Now(&app->background_runner);
     if( had_world )
         App_WorldRebuildShift(
@@ -1147,19 +1053,16 @@ app_world_job_commit(
     t.finished = TaskRunner_Now(&app->background_runner);
     /* After the finish, where a varp written after a build in place would
      * land: its re-place runs behind the standing loc changes'. */
-    varps_moved = app_world_job_varps_reresolve(app, &varps_replaced);
-    WorldRebuildJob_DropVarps(job);
-    App_WorldMapPrebakeDrop();
+    varps_moved = app_world_job_varps_reresolve(app, &region->ask, &varps_replaced);
     t.done = TaskRunner_Now(&app->background_runner);
-    app_world_job_commit_report(app, &t, varps_moved, varps_replaced);
+    app_world_job_commit_report(app, region, &t, varps_moved, varps_replaced);
     app_world_job_tally_report(app);
     App_ContinuationTraceGatherCommitted(app);
-    app_world_job_scene_report(app, sum);
-    WorldRebuildJob_Committed(job);
+    app_world_job_scene_report(app, region->sum);
     /* The rebuild of the root view has finished, its finish included. */
-    app_world_job_end(app, 1);
+    app_world_job_end(app, true);
     app_rebuild_rig_ended(app, 1);
-    app_world_job_repeat_requested(app);
+    app_world_job_repeat_requested(app, &region->ask);
 }
 
 /* TORIRS_WORLD_JOB_WINDOW_FRAMES (app_rebuild_rig.c): the window measured in
@@ -1168,7 +1071,7 @@ app_world_job_commit(
 static int
 app_world_job_window_held(struct App const* app)
 {
-    return WorldRebuildJob_Pending(&app->world_job) && app_rebuild_rig_window_frames() >= 0 &&
+    return app->world_job.pending && app_rebuild_rig_window_frames() >= 0 &&
            !App_WorldWindowFull(app) &&
            FrameClockSerial_RunOnce(&app->frame_clock.serial) - app_rebuild_rig_window_start() <
                (uint64_t)app_rebuild_rig_window_frames();
@@ -1193,30 +1096,19 @@ app_world_job_finish(struct App* app)
     {
         any = app_world_stream_step(app);
         app_slice_background(app, 1);
-    } while( WorldRebuildJob_Pending(&app->world_job) &&
+    } while( app->world_job.pending &&
              (any || TaskRunner_HasReady(&app->background_runner)) );
     g_app_queue_site = site;
-}
-
-/* What a blocking rebuild says while it waits for reads only the platform can
- * answer (JS5, the browser): "Loading - please wait." */
-static void
-app_world_job_stall(struct App* app)
-{
-    if( !WorldRebuildJob_Stall(&app->world_job) )
-        return;
-    WorldLoadState_Stall(&app->world_load);
-    RedrawRequest_Raise(&app->redraw_request);
 }
 
 int
 App_WorldJobPoll(struct App* app)
 {
-    struct WorldRebuildJob* job;
+    struct AppWorldJob* job;
 
     assert(app);
     job = &app->world_job;
-    if( !WorldRebuildJob_Pending(job) )
+    if( !job->pending )
         return 1;
     /* The rig's window is so many frames, whatever is done. */
     if( app_world_job_window_held(app) )
@@ -1227,9 +1119,9 @@ App_WorldJobPoll(struct App* app)
     if( !App_FrameLocked(app) || !App_WorldWindowFull(app) )
         return 0;
     app_world_job_finish(app);
-    if( WorldRebuildJob_Pending(job) )
+    if( job->pending )
         app_world_job_stall(app);
-    return !WorldRebuildJob_Pending(job);
+    return !job->pending;
 }
 
 static void
@@ -1263,12 +1155,12 @@ app_world_job_cancel(
     char const* why,
     int restart)
 {
-    struct WorldRebuildJob* job;
+    struct AppWorldJob* job;
 
     assert(app);
     assert(why);
     job = &app->world_job;
-    if( !WorldRebuildJob_Pending(job) )
+    if( !job->pending )
         return;
     TORI_TELEM_EVENT(
         WEB_EVENTS,
@@ -1280,19 +1172,17 @@ app_world_job_cancel(
         job->zone_z);
     /* Not wanted yet: what is read for it is let go, and its loaders run on into the
      * cache. */
-    if( job->task )
-        ToriRS_TaskQueue_Remove(app->background_runner.queue, job->task);
+    if( job->records )
+        ToriRS_TaskQueue_Remove(app->background_runner.queue, job->records);
     else
-        app_world_stream_unwant(app);
-    WorldRebuildJob_DropVarps(job);
-    App_WorldMapPrebakeDrop();
+        app_world_stream_unwant(app, WORLDVIEW_ROOT);
     /* Idle, with no tick suspended: the tick ends with the session (or is
      * superseded by the load replacing this scene); nothing of it is left to
      * latch. Nothing was built, so nothing is acknowledged; and the zone the
      * job was for was never the scene's, so a REBUILD naming it again must not
      * be skipped as the same zone. */
-    WorldLoadState_Cancel(&app->world_load, WorldRebuildJob_Cancelled(job));
-    app_world_job_end(app, 0);
+    WorldLoadState_Cancel(&app->world_load);
+    app_world_job_end(app, false);
     app_rebuild_rig_ended(app, 0);
     RS_RebuildRegion_ForgetCentre(&app->rebuild_region);
     if( !restart && app->world )
@@ -1314,15 +1204,10 @@ static void
 app_world_job_supersede_requested(struct App* app)
 {
     static long at = -2;
-    struct WorldRebuildJob* job = &app->world_job;
+    struct AppWorldJob* job = &app->world_job;
     static long jobs_seen;
     static uint64_t last_begin_us;
-    int chunks[sizeof(job->chunks) / sizeof(job->chunks[0])];
-    int32_t zones[sizeof(job->zones) / sizeof(job->zones[0])];
-    int chunk_count;
-    int zone_x;
-    int zone_z;
-    int have_zones;
+    struct WorldAsk ask = { 0 };
 
     if( at == -2 )
     {
@@ -1339,19 +1224,20 @@ app_world_job_supersede_requested(struct App* app)
     if( jobs_seen != at || !App_WorldJobBuiltScene(app) )
         return;
     at = -1;
-    memcpy(chunks, job->chunks, sizeof(chunks));
-    memcpy(zones, job->zones, sizeof(zones));
-    chunk_count = job->chunk_count;
-    zone_x = job->zone_x;
-    zone_z = job->zone_z;
-    have_zones = job->have_zones;
-    TORIRS_REPORT(
-        "world_job: TORIRS_WORLD_JOB_SUPERSEDE_AT a REBUILD supersedes job %ld, %d units built\n",
-        jobs_seen,
-        job->build_units);
+    {
+        struct AppWorldStream* const s = app_world_stream_of(app, WORLDVIEW_ROOT);
+        struct AppWorldRegion const* const region = app_world_region_named(s, s->wanted);
+
+        WorldAsk_Again(&ask, &region->ask);
+        TORIRS_REPORT(
+            "world_job: TORIRS_WORLD_JOB_SUPERSEDE_AT a REBUILD supersedes job %ld, %d units "
+            "built\n",
+            jobs_seen,
+            region->build_units);
+    }
     App_WorldJobSupersede(app);
-    if( App_WorldRebuildBegin(app, zone_x, zone_z, 1, App_WorldJobWanted(app)) && App_WorldJobWanted(app) )
-        App_WorldJobStart(app, chunks, chunk_count, zone_x, zone_z, have_zones ? zones : NULL);
+    if( App_WorldRebuildBegin(app, ask.zone_x, ask.zone_z, 1) )
+        App_WorldJobStart(app, &ask);
 }
 
 /*
@@ -1370,7 +1256,7 @@ app_world_job_drop_requested(struct App* app)
     static char const* phase;
     static long jobs_seen;
     static uint64_t last_begin_us;
-    struct WorldRebuildJob const* job = &app->world_job;
+    struct AppWorldJob const* job = &app->world_job;
     char const* now;
 
     if( drop_at == -2 )
@@ -1388,18 +1274,16 @@ app_world_job_drop_requested(struct App* app)
         last_begin_us = job->t_begin_us;
         jobs_seen++;
     }
-    now = !WorldRebuildJob_Pending(job) ? (App_WorldStreaming(app) ? "zones" : "")
+    now = !job->pending ? (App_WorldStreaming(app) ? "zones" : "")
           : App_WorldJobBuiltScene(app) ? "build"
                                         : "gather";
     if( jobs_seen != drop_at || strcmp(now, phase) != 0 )
         return;
     drop_at = -1;
     TORIRS_REPORT(
-        "world_job: TORIRS_WORLD_JOB_DROP_AT severing the session mid-%s (job %ld, %d build "
-        "units)\n",
+        "world_job: TORIRS_WORLD_JOB_DROP_AT severing the session mid-%s (job %ld)\n",
         phase,
-        jobs_seen,
-        job->build_units);
+        jobs_seen);
     app_net_lost(app, "TORIRS_WORLD_JOB_DROP_AT");
 }
 
@@ -1437,7 +1321,7 @@ app_world_job_contract_frame(
     int committed)
 {
     assert(app);
-    if( !WorldRebuildJob_Pending(&app->world_job) )
+    if( !app->world_job.pending )
         return;
     app_world_job_window_frame(app);
     g_job_tally.frames++;
@@ -1450,7 +1334,7 @@ App_RunBackground(
     struct App* app,
     uint64_t deadline_us)
 {
-    struct WorldRebuildJob* job;
+    struct AppWorldJob* job;
     uint64_t t0;
 
     assert(app);
@@ -1468,13 +1352,17 @@ App_RunBackground(
     app->background_runner.ledger = App_FrameLocked(app) ? NULL : &app->ledger;
     (void)TaskRunner_RunUntil(&app->background_runner, deadline_us);
     app->background_runner.ledger = NULL;
-    if( WorldRebuildJob_Pending(job) )
+    if( job->pending )
     {
         if( g_job_tally.in_floor )
             g_job_tally.floor_slices++;
         else
             g_job_tally.slack_slices++;
-        WorldRebuildJob_NoteSlice(job, TaskRunner_Now(&app->background_runner) - t0);
+        uint64_t const us = TaskRunner_Now(&app->background_runner) - t0;
+
+        job->slices++;
+        job->slice_us_sum += us;
+        job->slice_us_max = us > job->slice_us_max ? us : job->slice_us_max;
     }
 }
 
@@ -1606,7 +1494,7 @@ App_RunSliced(struct App* app)
         (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
     }
     /* What has been made elsewhere since the frame began. */
-    if( App_WorldStreaming(app) || WorldRebuildJob_Pending(&app->world_job) )
+    if( App_WorldStreaming(app) || app->world_job.pending )
         CoopBridge_Pump(app->coop, App_WorkerThreadAllowed(app));
     /* The world first, what is made of it on this thread, and the world again:
      * that may be what it waits for. */
@@ -1866,8 +1754,7 @@ app_rebuild_frames_after_report(struct App* app)
     RebuildFrameStats_CountOver(stats->after, stats->after_frames, &over8, &over16, &max_tenths);
     RebuildFrameStats_FormatSeries(stats->after, stats->after_frames, series, sizeof(series));
     TORI_TELEM_LINE(REBUILD_TIMING,
-        "rebuild_after: mode=%s zone=%d,%d frames=%d max=%u.%ums over8.3=%d over16.7=%d series=%s\n",
-        stats->background ? "background" : "blocking",
+        "rebuild_after: zone=%d,%d frames=%d max=%u.%ums over8.3=%d over16.7=%d series=%s\n",
         RS_RebuildRegion_CentreX(&app->rebuild_region),
         RS_RebuildRegion_CentreZ(&app->rebuild_region),
         stats->after_frames,
@@ -1879,16 +1766,14 @@ app_rebuild_frames_after_report(struct App* app)
 }
 
 void
-app_rebuild_frames_open(
-    struct App* app,
-    int background)
+app_rebuild_frames_open(struct App* app)
 {
     assert(app);
     if( !WorldBuilder_TimingOn() )
         return;
     if( RebuildFrameStats_AfterPending(&app->rebuild_frames) )
         app_rebuild_frames_after_report(app);
-    RebuildFrameStats_Open(&app->rebuild_frames, background);
+    RebuildFrameStats_Open(&app->rebuild_frames);
 }
 
 void
@@ -1941,9 +1826,8 @@ app_rebuild_frames_note(
 
         RebuildFrameStats_FormatMarks(stats, 0.3, line, sizeof(line));
         TORI_TELEM_LINE(REBUILD_TIMING,
-            "rebuild_marks_first: mode=%s zone=%d,%d %.1fms: before RunOnce=%.2f RunOnce=%.2f after RunOnce=%.2f | "
+            "rebuild_marks_first: zone=%d,%d %.1fms: before RunOnce=%.2f RunOnce=%.2f after RunOnce=%.2f | "
             "RunOnce:%s\n",
-            stats->background ? "background" : "blocking",
             RS_RebuildRegion_CentreX(&app->rebuild_region),
             RS_RebuildRegion_CentreZ(&app->rebuild_region),
             (double)frame_us / 1000.0,
@@ -1968,13 +1852,11 @@ app_rebuild_frames_note(
         app_rebuild_frames_after_report(app);
     if( !(due & REBUILD_FRAME_STATS_CLOSED) )
         return;
-    /* The frame that finished the rebuild is the last one counted: for the
-     * blocking flow that is usually the only one; for a job it is the commit. */
+    /* The last one counted is the commit's. */
     TORI_TELEM_LINE(REBUILD_TIMING,
-        "rebuild_frames: mode=%s zone=%d,%d frames=%d max=%.2fms last=%.2fms sum=%.2fms "
+        "rebuild_frames: zone=%d,%d frames=%d max=%.2fms last=%.2fms sum=%.2fms "
         "hist(<2,<5,<10,<20,<50,>=50ms)=%d,%d,%d,%d,%d,%d build=%.2fms tail=%.2fms "
         "swap=%.2fms shift=%.2fms finish=%.2fms\n",
-        stats->background ? "background" : "blocking",
         RS_RebuildRegion_CentreX(&app->rebuild_region),
         RS_RebuildRegion_CentreZ(&app->rebuild_region),
         stats->frames,
@@ -2001,8 +1883,7 @@ app_rebuild_frames_note(
 
         RebuildFrameStats_CountOver(stats->series, n, &over8, &over16, &max_tenths);
         RebuildFrameStats_FormatSeries(stats->series, n, series, sizeof(series));
-        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_series: mode=%s zone=%d,%d frames=%d over8.3=%d over16.7=%d series=%s\n",
-            stats->background ? "background" : "blocking",
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_series: zone=%d,%d frames=%d over8.3=%d over16.7=%d series=%s\n",
             RS_RebuildRegion_CentreX(&app->rebuild_region),
             RS_RebuildRegion_CentreZ(&app->rebuild_region),
             stats->frames,
@@ -2076,47 +1957,19 @@ App_WorldBuildCachesCleanup(struct App* app)
         app->provider->build_models_dropped, app->provider->scene_models_dropped);
 }
 
-void
-App_WorldRebuildRemember(
-    struct App* app,
-    int const* chunks_xz,
-    int chunk_count,
-    int zone_x,
-    int zone_z,
-    int32_t const* zones)
-{
-    struct AppLowmemRebuild* r;
-
-    assert(app);
-    assert(chunks_xz);
-    assert(chunk_count >= 0);
-    assert(chunk_count <= WORLD_REBUILD_JOB_MAX_CHUNKS);
-    r = &app->lowmem_rebuild;
-    r->valid = 1;
-    r->zone_x = zone_x;
-    r->zone_z = zone_z;
-    r->chunk_count = chunk_count;
-    memcpy(r->chunks, chunks_xz, (size_t)chunk_count * 2 * sizeof(int));
-    r->have_zones = zones != NULL;
-    if( zones )
-        memcpy(r->zones, zones, sizeof(r->zones));
-}
-
 int
 App_WorldLowmemLevelPoll(struct App* app)
 {
-    struct AppLowmemRebuild* r;
+    struct AppWorldStream* const s = app_world_stream_of(app, WORLDVIEW_ROOT);
+    struct WorldAsk ask = { 0 };
     int built;
     int level;
-    int chunks[WORLD_REBUILD_JOB_MAX_CHUNKS * 2];
-    int32_t zones[WORLD_REBUILD_JOB_ZONES];
 
     assert(app);
     if( !app->lowmem.build_current_level )
         return 0;
-    r = &app->lowmem_rebuild;
     /* `sceneState == 2`: a scene is built and nothing is building one. */
-    if( !r->valid || !app->world || !app->world->load_complete || App_WorldJobPending(app) ||
+    if( !s || s->region == WORLD_STREAM_NONE || !app->world || !app->world->load_complete || App_WorldJobPending(app) ||
         WorldLoadState_Inflight(&app->world_load) || !app_local_player(app) )
         return 0;
     built = WorldBuilder_LowmemLevelBuilt(app->world_builder);
@@ -2131,12 +1984,11 @@ App_WorldLowmemLevelPoll(struct App* app)
     /* Client.checkMinimap: "Loading - please wait." over the game area, then
      * sceneState = 1 -- checkScene rebuilds the same squares (mapBuild with
      * ClientBuild.minusedlevel = minusedlevel) and acknowledges it. */
-    memcpy(chunks, r->chunks, sizeof(chunks));
-    memcpy(zones, r->zones, sizeof(zones));
+    WorldAsk_Again(&ask, &app_world_region_named(s, s->region)->ask);
     WorldLoadState_BeginRepeat(&app->world_load);
     WorldLoadState_Stall(&app->world_load);
-    app_rebuild_frames_open(app, 1);
+    app_rebuild_frames_open(app);
     RedrawRequest_Raise(&app->redraw_request);
-    App_WorldJobStart(app, chunks, r->chunk_count, r->zone_x, r->zone_z, r->have_zones ? zones : NULL);
+    App_WorldJobStart(app, &ask);
     return 1;
 }

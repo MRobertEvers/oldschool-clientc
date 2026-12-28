@@ -1085,21 +1085,12 @@ struct ToriDraw_ModelHandle
 app_skybox_handle(struct App* app);
 
 /* The background queue's lifetime (app_world_job.c): made beside the packet
- * FIFO at init, with its clock and the rebuild mode; freed with the other
+ * FIFO at init, with its clock; freed with the other
  * queues, a pending job cancelled first. */
 void
 app_background_runner_init(struct App* app);
 void
 app_background_runner_free(struct App* app);
-
-/* Finish a job of the deferred queue now, unsliced: only its own
- * tree of tasks (the job's root and what it awaits, selected by parent
- * links), pumping the parallel queue for the table loads they wait on; the
- * rest of the deferred queue is left alone (app_continuation.c). */
-void
-App_TaskJobFinish(
-    struct App* app,
-    struct ToriRS_TaskJob* job);
 
 /* All that can be done of the deferred queue, with no worker and no ledger, and the
  * loads it asks for: App_WorldStreamFinish's makers. */
@@ -1135,15 +1126,6 @@ App_TaskNeededNow(
  * task is a contract breach (the drain should have finished it). */
 void
 App_TaskNeededNowCheck(struct App* app);
-
-/* A slice for a deferred job's own tree, up to `deadline_us`, pumping the
- * parallel queue for its loads between rounds; nothing else on the deferred
- * queue is stepped (app_continuation.c). The local world load's poll. */
-void
-App_TaskJobStep(
-    struct App* app,
-    struct ToriRS_TaskJob* job,
-    uint64_t deadline_us);
 
 /* At exit (App_Shutdown): run the detached work that is not a continuation
  * -- saves, writes, delivered reads -- with what it awaits, to its end; the
@@ -1313,7 +1295,28 @@ app_world_stream_region_made(struct App* app);
 
 /* It is not wanted any more: the one in use goes on. */
 void
-app_world_stream_unwant(struct App* app);
+app_world_stream_unwant(
+    struct App* app,
+    int view);
+
+/* The view's rebuild is in progress from here to its end: listed for whoever waits it
+ * out, and the view's built trigger primed (App_ViewRebuildBegin). */
+void
+app_world_stream_begin(
+    struct App* app,
+    int view);
+
+/* Its one end: `built`, and the trigger fires; or given up. None in progress: nothing. */
+void
+app_world_stream_end(
+    struct App* app,
+    int view,
+    bool built);
+
+struct AppWorldStream;
+
+bool
+app_world_stream_rebuilding(struct AppWorldStream const* s);
 
 /* app_world_job.c: there is no memory for a second world, not even in part ([memory]
  * world_ahead_mb=0): the one in use goes before the next is made. */
@@ -1333,28 +1336,6 @@ app_world_stream_next(struct App const* app);
 /* The game changed what a build makes of a world zone. */
 void
 app_world_stream_changed(
-    struct App* app,
-    int zone_x,
-    int zone_z);
-
-/* By place of the region's window: 1, it is the zone the one in use has there
- * (WorldStream_RegionMade). */
-void
-app_world_stream_same(
-    struct App* app,
-    struct AppWorldRegion const* region,
-    uint8_t* same);
-
-/* The scene's zone the wanted window takes over at a world zone, and the one that is
- * drawn there; or NONE. */
-ToriDraw_ZoneId
-app_world_stream_carried(
-    struct App* app,
-    int zone_x,
-    int zone_z);
-
-ToriDraw_ZoneId
-app_world_stream_drawn(
     struct App* app,
     int zone_x,
     int zone_z);
@@ -1458,13 +1439,11 @@ app_rebuild_rig_note_trigger(
     int script_id);
 
 /* TORIRS_REBUILD_TIMING's frame window (app_world_job.c): opened by
- * App_WorldRebuildBegin, told the build/tail split by the background commit,
+ * App_WorldRebuildBegin, told the build/tail split by the commit,
  * closed by App_WorldLoadFinish, fed by App_NoteFrameTime. Each is a no-op
  * with timing off. */
 void
-app_rebuild_frames_open(
-    struct App* app,
-    int background);
+app_rebuild_frames_open(struct App* app);
 void
 app_rebuild_frames_finished(struct App* app);
 /* TORIRS_REBUILD_TIMING: stamp the end of a stage of this frame's

@@ -1073,7 +1073,8 @@ App_Shutdown(struct App* app)
      * (td_scene_clear_pool read a freed scene when it ran later;
      * tools/exit_mid_rebuild.sh exits inside every phase of a job). */
     App_WorldJobCancel(app, "shutdown");
-    App_WorldStreamLeave(app);
+    for( int view = 0; view < WORLDVIEW_MAX; view++ )
+        App_WorldStreamLeave(app, view);
     App_WorldHeldDrop(app);
     App_PendingTrace(app, "at exit");
     app_tick_trace();

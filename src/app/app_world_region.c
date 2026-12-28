@@ -20,51 +20,47 @@
 
 #include "app/app_internal.h"
 #include "app/app_world_region.h"
+#include "app/app_world_stream.h"
 #include "coop/kinds/coop_world.h"
 #include "engine/world_builder/world_builder.h"
-#include "engine/world_builder/world_rebuild_job.h"
 #include "engine/world_builder/world_wire_parts.h"
 #include "mem/torirs_mem.h"
 #include "telemetry/telemetry.h"
 #include "world/world.h"
 
-#define REGIONS_MAX (int)(sizeof(((struct AppWorldRegions*)0)->rows) / sizeof(void*))
-
 /* ---- the list ------------------------------------------------------------- */
 
 struct AppWorldRegion*
 app_world_region_named(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id)
 {
-    struct AppWorldRegions* const all = &app->world_regions;
 
     assert(id != WORLD_STREAM_NONE);
-    for( int i = 0; i < REGIONS_MAX; i++ )
-        if( all->rows[i] && all->rows[i]->id == id )
-            return all->rows[i];
+    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
+        if( s->regions[i] && s->regions[i]->id == id )
+            return s->regions[i];
     assert(0 && "no such region");
     return NULL;
 }
 
 static struct AppWorldRegion*
 region_new(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     struct WorldStreamWindow window)
 {
-    struct AppWorldRegions* const all = &app->world_regions;
     int const places = window.side * window.side;
 
-    for( int i = 0; i < REGIONS_MAX; i++ )
+    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
     {
         struct AppWorldRegion* region;
 
-        if( all->rows[i] )
+        if( s->regions[i] )
             continue;
         region = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*region));
         assert(region);
-        all->rows[i] = region;
+        s->regions[i] = region;
         region->id = id;
         region->at = window;
         region->carried = ToriMem_Calloc(ToriMem_Scene(), (size_t)places, sizeof(*region->carried));
@@ -109,35 +105,35 @@ app_world_region_cache(struct App const* app)
 
 uint64_t
 app_world_region_window(
-    struct App* app,
+    struct AppWorldStream* s,
     struct AppWorldRegion* region)
 {
     if( region->window == 0 )
     {
-        struct CacheLibraryCache const cache = app_world_region_cache(app);
+        struct CacheLibraryCache const cache = app_world_region_cache(s->app);
 
-        region->window = COOP_KEY_SHELF | ++app->world_regions.windows;
-        CoopBridge_Shelve(app->coop, region->window, WorldAsk_Parcel(&region->ask, &cache));
+        region->window = COOP_KEY_SHELF | ++s->app->world_windows;
+        CoopBridge_Shelve(s->app->coop, region->window, WorldAsk_Parcel(&region->ask, &cache));
     }
     return region->window;
 }
 
 static void
 region_unshelve(
-    struct App* app,
+    struct AppWorldStream* s,
     struct AppWorldRegion* region)
 {
     if( region->window )
-        CoopBridge_Unshelve(app->coop, region->window);
+        CoopBridge_Unshelve(s->app->coop, region->window);
     region->window = 0;
 }
 
 void
 app_world_region_made_whole(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id)
 {
-    region_unshelve(app, app_world_region_named(app, id));
+    region_unshelve(s, app_world_region_named(s, id));
 }
 
 /* ---- how much there is to read ---------------------------------------------- */
@@ -165,6 +161,7 @@ enum RegionRest
 
 static uint32_t
 region_rest_units(
+    struct AppWorldStream const* s,
     struct AppWorldRegion const* region,
     enum RegionRest which)
 {
@@ -172,6 +169,10 @@ region_rest_units(
 
     if( which == REGION_PAIRS )
         return side * side * REGION_PAIR_UNITS;
+    /* The map image is the root scene's, and a deck's few locs are asked for their
+     * triggers when it is there. */
+    if( s->view != WORLDVIEW_ROOT )
+        return 0;
     if( which == REGION_TRIGGERS )
         return (uint32_t)region->reader.element_count / REGION_LOCS_A_UNIT + 1u;
     if( which == REGION_MAP )
@@ -183,12 +184,14 @@ region_rest_units(
 }
 
 static uint32_t
-region_rests_units(struct AppWorldRegion const* region)
+region_rests_units(
+    struct AppWorldStream const* s,
+    struct AppWorldRegion const* region)
 {
     uint32_t units = 0;
 
     for( int i = 0; i < REGION_RESTS; i++ )
-        units += region_rest_units(region, (enum RegionRest)i);
+        units += region_rest_units(s, region, (enum RegionRest)i);
     return units;
 }
 
@@ -198,8 +201,8 @@ struct Task_WorldRegion
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct App* app;
-    WorldStreamId id;
+    struct AppWorldStream* s;
+    struct AppWorldRegion* region;
     struct CoopJob job;
     int pending;
 };
@@ -212,20 +215,15 @@ region_head(struct AppWorldRegion const* region)
 
 /* What the region says of itself, for the commit's lines. */
 static void
-region_report(
-    struct App* app,
-    struct AppWorldRegion const* region)
+region_report(struct AppWorldRegion* region)
 {
-    struct WorldRebuildJob* const job = &app->world_job;
     struct CoopWorldRegionOut const* const head = region_head(region);
 
-    job->build_units = head->units;
-    job->report.chunk_count = job->chunk_count;
-    job->report.locs = head->loc_count;
-    job->report.models = head->models;
-    job->report.resumes = head->rounds;
-    job->report.t_assets_ms = WorldBuilder_TimingNowMs();
-    job->report.done = 1;
+    region->t_made_ms = WorldBuilder_TimingNowMs();
+    region->build_units = head->units;
+    region->rounds = head->rounds;
+    region->locs = head->loc_count;
+    region->models = head->models;
     if( head->failed > 0 )
         TORIRS_LOG(
             "world: window at zone %d,%d: %d record(s) could not be read; made without them\n",
@@ -237,26 +235,26 @@ region_report(
 static void
 region_start(struct Task_WorldRegion* self)
 {
-    struct CoopWorldRegionIn const in = { app_world_region_window(
-        self->app, app_world_region_named(self->app, self->id)) };
+    struct CoopWorldRegionIn const in = { app_world_region_window(self->s, self->region) };
     struct CoopLayout layout = { 0 };
     CoopOffset const at = CoopLayout_Add(&layout, sizeof(in));
     struct CoopParcel* const parcel = CoopParcel_New(&layout);
 
+    self->region->t_make_ms = WorldBuilder_TimingNowMs();
     CoopParcel_Write(parcel, at, &in, sizeof(in));
-    CoopJob_Start(self->app->coop, &self->task, &self->job, COOP_KIND_WORLD_REGION, 0, parcel);
+    CoopJob_Start(self->s->app->coop, &self->task, &self->job, COOP_KIND_WORLD_REGION, 0, parcel);
 }
 
 static void
 region_locs(struct Task_WorldRegion* self)
 {
-    struct AppWorldRegion const* const region = app_world_region_named(self->app, self->id);
+    struct AppWorldRegion const* const region = self->region;
     int32_t const* const locs =
         COOP_PARCEL_READ_AT(region->part, region_head(region)->locs, int32_t);
 
     for( int i = 0; i < region_head(region)->loc_count; i++ )
         (void)Assets_Await(
-            self->app->provider->assets,
+            self->s->app->provider->assets,
             AssetKey_Make(ASSET_KIND_CONFIG, locs[i], ASSET_CONFIG_LOC),
             &self->pending);
 }
@@ -264,10 +262,10 @@ region_locs(struct Task_WorldRegion* self)
 /* It has come, and is looked over: how much there is to read, and what of the
  * window before it is the same. */
 static void
-region_made(struct Task_WorldRegion* self)
+region_made(
+    struct AppWorldStream* s,
+    struct AppWorldRegion* region)
 {
-    struct App* const app = self->app;
-    struct AppWorldRegion* const region = app_world_region_named(app, self->id);
     struct CoopWorldRegionOut const* const head = region_head(region);
     int const places = region->at.side * region->at.side;
     uint8_t* const same = ToriMem_Calloc(ToriMem_Scene(), (size_t)places, 1);
@@ -277,12 +275,12 @@ region_made(struct Task_WorldRegion* self)
     WorldRegionReader_Begin(
         &region->reader, COOP_PARCEL_READ_AT(region->part, head->bytes, void), (size_t)head->size);
     assert(region->reader.side == region->at.side);
-    app_world_stream_same(app, region, same);
-    if( app_world_alone(app) )
-        CacheProvider_TrimBuildInputs(app->provider);
+    app_world_stream_same(s, region, same);
+    if( app_world_alone(s->app) )
+        CacheProvider_TrimBuildInputs(s->app->provider);
     region->read_units = WorldRegionReader_Units(&region->reader);
-    region->units = region->read_units + region_rests_units(region);
-    WorldStream_RegionMade(app->world_stream.module, region->id, region->units, same);
+    region->units = region->read_units + region_rests_units(s, region);
+    WorldStream_RegionMade(s->module, region->id, region->units, same);
     ToriMem_Free(ToriMem_Scene(), same);
 }
 
@@ -292,21 +290,19 @@ Task_WorldRegion_Step(
     struct ToriRS_IOBatch* io)
 {
     struct Task_WorldRegion* const self = (struct Task_WorldRegion*)task;
-    struct App* const app = self->app;
 
     (void)io;
     PT_BEGIN(&self->pt);
-    app->world_job.report.t_start_ms = WorldBuilder_TimingNowMs();
     region_start(self);
     COOP_AWAIT_PART(&self->pt, &self->job);
-    app_world_region_named(app, self->id)->part = CoopJob_TakePart(&self->job);
+    self->region->part = CoopJob_TakePart(&self->job);
     /* Whatever the window, there is a region of it. */
-    assert(app_world_region_named(app, self->id)->part);
-    region_report(app, app_world_region_named(app, self->id));
+    assert(self->region->part);
+    region_report(self->region);
     /* The game's own of what stands in it: their menus, their sounds. */
     region_locs(self);
     TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
-    region_made(self);
+    region_made(self->s, self->region);
     PT_END(&self->pt);
 }
 
@@ -316,7 +312,7 @@ Task_WorldRegion_Free(struct ToriRS_Task* task)
     struct Task_WorldRegion* const self = (struct Task_WorldRegion*)task;
 
     if( self->pending > 0 )
-        Assets_Unjoin(self->app->provider->assets, &self->pending);
+        Assets_Unjoin(self->s->app->provider->assets, &self->pending);
     CoopJob_End(&self->job);
     ToriMem_Free(ToriMem_Scene(), self);
 }
@@ -328,34 +324,22 @@ static struct ToriRS_TaskVTable k_region_vtable = {
 
 void
 app_world_region_make(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     struct WorldStreamWindow window)
 {
-    struct AppWorldRegion* const region = region_new(app, id, window);
+    struct AppWorldRegion* const region = region_new(s, id, window);
     struct Task_WorldRegion* const self = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*self));
 
     assert(self);
     self->task.vtable = &k_region_vtable;
     strcpy(self->task.name, "WorldRegion");
-    self->app = app;
-    self->id = id;
+    self->s = s;
+    self->region = region;
     PT_INIT(&self->pt);
-    WorldAsk_Move(&region->ask, &app->world_stream.ask);
+    WorldAsk_Move(&region->ask, &s->ask);
     region->task = &self->task;
-    ToriRS_TaskQueue_Add(app->background_runner.queue, region->task);
-}
-
-void
-app_world_region_built(
-    struct App* app,
-    WorldStreamId id,
-    struct WorldStreamWindow window)
-{
-    struct AppWorldRegion* const region = region_new(app, id, window);
-
-    /* Its zones are the scene's already. */
-    WorldStream_RegionMade(app->world_stream.module, region->id, 0, NULL);
+    ToriRS_TaskQueue_Add(s->app->background_runner.queue, region->task);
 }
 
 /* ---- read ----------------------------------------------------------------- */
@@ -363,19 +347,20 @@ app_world_region_built(
 /* A World and a builder of its own, and which places are carried. */
 static void
 region_open(
-    struct App* app,
+    struct AppWorldStream* s,
     struct AppWorldRegion* region)
 {
     int const side = region->at.side;
 
     region->world = World_New();
     region->builder =
-        WorldBuilder_New(region->world, app->provider, app->scene, &region->ask.varps);
+        WorldBuilder_New(region->world, s->app->provider, s->app->scene, &region->ask.varps);
+    WorldBuilder_SetSceneView(region->builder, s->view);
     WorldAsk_Rules(&region->ask, region->builder);
     for( int i = 0; i < side * side; i++ )
     {
         region->carried[i] = app_world_stream_carried(
-            app, region->at.base_x + i % side, region->at.base_z + i / side);
+            s, region->at.base_x + i % side, region->at.base_z + i / side);
         region->made[i] = region->carried[i] == TORIDRAW_ZONE_ID_NONE;
     }
 }
@@ -383,23 +368,23 @@ region_open(
 /* What is drawn at a place now stands in for what is to come there. */
 static void
 region_pair(
-    struct App* app,
+    struct AppWorldStream* s,
     struct AppWorldRegion* region,
     int place)
 {
     ToriDraw_ZoneId const drawn = app_world_stream_drawn(
-        app,
+        s,
         region->at.base_x + place % region->at.side,
         region->at.base_z + place / region->at.side);
 
     if( region->made[place] && drawn != TORIDRAW_ZONE_ID_NONE )
-        ToriDraw_SceneZonePair(app->scene, region->reader.zones[place], drawn);
+        ToriDraw_SceneZonePair(s->app->scene, region->reader.zones[place], drawn);
 }
 
 /* Units [from, to) of the step `which`. */
 static void
 region_rest(
-    struct App* app,
+    struct AppWorldStream* s,
     struct AppWorldRegion* region,
     enum RegionRest which,
     uint32_t from,
@@ -408,32 +393,32 @@ region_rest(
     if( which == REGION_PAIRS )
         /* A place with its last unit. */
         for( uint32_t i = from / REGION_PAIR_UNITS; i < to / REGION_PAIR_UNITS; i++ )
-            region_pair(app, region, (int)i);
+            region_pair(s, region, (int)i);
     else if( which == REGION_TRIGGERS )
         App_ClientTriggersPrepare(
-            app, region->world, region->id, (int)(to - from) * REGION_LOCS_A_UNIT);
+            s->app, region->world, region->id, (int)(to - from) * REGION_LOCS_A_UNIT);
     else if( which == REGION_MAP )
         App_WorldMapPrebakeColumns(
-            app, region->world, (int)(from / REGION_MAP_UNITS), (int)(to / REGION_MAP_UNITS));
+            s->app, region->world, (int)(from / REGION_MAP_UNITS), (int)(to / REGION_MAP_UNITS));
     else if( which == REGION_ICONS && from == 0 )
-        App_WorldMapPrebakeIcons(app, region->world);
+        App_WorldMapPrebakeIcons(s->app, region->world);
     else if( which == REGION_SUM && from == 0 )
         app_world_job_scene_sum(region->world, &region->sum);
 }
 
 void
 app_world_region_land(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     uint32_t from,
     uint32_t amount)
 {
-    struct AppWorldRegion* const region = app_world_region_named(app, id);
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
     uint32_t const to = from + amount;
     uint32_t start = region->read_units;
 
     if( from == 0 )
-        region_open(app, region);
+        region_open(s, region);
     if( from < region->read_units )
         WorldRegionReader_Read(
             &region->reader,
@@ -442,12 +427,12 @@ app_world_region_land(
             (to < region->read_units ? to : region->read_units) - from);
     for( int i = 0; i < REGION_RESTS; i++ )
     {
-        uint32_t const units = region_rest_units(region, (enum RegionRest)i);
+        uint32_t const units = region_rest_units(s, region, (enum RegionRest)i);
         uint32_t const a = from > start ? from - start : 0u;
         uint32_t const b = to > start ? (to - start < units ? to - start : units) : 0u;
 
         if( a < b )
-            region_rest(app, region, (enum RegionRest)i, a, b);
+            region_rest(s, region, (enum RegionRest)i, a, b);
         start += units;
     }
     if( to < region->units )
@@ -461,14 +446,14 @@ app_world_region_land(
 
 void
 app_world_region_commit(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     WorldStreamId before)
 {
-    struct AppWorldRegion* const region = app_world_region_named(app, id);
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
 
     WorldBuilder_RegionSwap(
-        WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT)->builder, region->builder);
+        app_world_stream_builder(s), region->builder);
     /* The World it was read into has the old scene now, which goes with the region
      * that was in use; with none, there was no scene. */
     WorldBuilder_Free(region->builder);
@@ -477,7 +462,7 @@ app_world_region_commit(
         World_Free(region->world);
     else
     {
-        struct AppWorldRegion* const old = app_world_region_named(app, before);
+        struct AppWorldRegion* const old = app_world_region_named(s, before);
 
         assert(!old->world);
         old->world = region->world;
@@ -487,28 +472,28 @@ app_world_region_commit(
 
 void
 app_world_region_leave(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id)
 {
-    struct AppWorldRegion* const region = app_world_region_named(app, id);
-    struct WorldBuilder* const live = WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT)->builder;
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
+    struct WorldBuilder* const live = app_world_stream_builder(s);
     struct WorldBuilder* empty;
 
     assert(!region->world);
     region->world = World_New();
-    empty = WorldBuilder_New(region->world, app->provider, app->scene, &app->varps);
+    empty = WorldBuilder_New(region->world, s->app->provider, s->app->scene, &s->app->varps);
     WorldBuilder_RegionLeave(live, empty);
     WorldBuilder_Free(empty);
 }
 
 struct World const*
 app_world_region_read(
-    struct App const* app,
+    struct AppWorldStream const* s,
     WorldStreamId id)
 {
-    for( int i = 0; i < REGIONS_MAX; i++ )
+    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
     {
-        struct AppWorldRegion const* const region = app->world_regions.rows[i];
+        struct AppWorldRegion const* const region = s->regions[i];
 
         if( region && region->id == id && region->world && !region->part )
             return region->world;
@@ -520,34 +505,34 @@ app_world_region_read(
 
 void
 app_world_region_cancel(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id)
 {
-    struct AppWorldRegion* const region = app_world_region_named(app, id);
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
 
     /* What makes it stops at its next unit. */
     if( region->task )
-        ToriRS_TaskQueue_Remove(app->background_runner.queue, region->task);
+        ToriRS_TaskQueue_Remove(s->app->background_runner.queue, region->task);
     region->task = NULL;
-    app_world_region_free(app, id, 0, 1, 1);
+    app_world_region_free(s, id, 0, 1, 1);
 }
 
 /* A zone of its places that no version was ever begun of: another region's, if it
  * has it, or gone. */
 static void
 region_free_place(
-    struct App* app,
+    struct AppWorldStream* s,
     struct AppWorldRegion* region,
     int place)
 {
     ToriDraw_ZoneId const zone = region->reader.zones ? region->reader.zones[place] : 0u;
 
     if( zone == TORIDRAW_ZONE_ID_NONE || !region->made[place] || region->begun[place] ||
-        !ToriDraw_SceneZoneIsLive(app->scene, zone) )
+        !ToriDraw_SceneZoneIsLive(s->app->scene, zone) )
         return;
-    for( int i = 0; i < REGIONS_MAX; i++ )
+    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
     {
-        struct AppWorldRegion* const other = app->world_regions.rows[i];
+        struct AppWorldRegion* const other = s->regions[i];
         int at;
 
         if( !other || other == region || !other->made )
@@ -561,14 +546,14 @@ region_free_place(
         other->made[at] = 1;
         return;
     }
-    (void)ToriDraw_SceneZoneFree(app->scene, zone, INT32_MAX);
+    (void)ToriDraw_SceneZoneFree(s->app->scene, zone, INT32_MAX);
 }
 
 /* The elements of what the server put into the World `region` has, which are in no
  * zone: scenery slots [from, to). */
 static void
 region_free_loose(
-    struct App* app,
+    struct AppWorldStream* s,
     struct World* world,
     int from,
     int to)
@@ -583,36 +568,36 @@ region_free_loose(
             continue;
         sc = World_EntityPoolAt(pool, i);
         if( sc->runtime_spawn && sc->element_id >= 0 &&
-            ToriDraw_SceneElementZone(app->scene, sc->element_id) == TORIDRAW_ZONE_ID_NONE )
-            ToriDraw_SceneElementRemove(app->scene, sc->element_id);
+            ToriDraw_SceneElementZone(s->app->scene, sc->element_id) == TORIDRAW_ZONE_ID_NONE )
+            ToriDraw_SceneElementRemove(s->app->scene, sc->element_id);
     }
 }
 
 static void
 region_forget(
-    struct App* app,
+    struct AppWorldStream* s,
     struct AppWorldRegion* region)
 {
-    for( int i = 0; i < REGIONS_MAX; i++ )
-        if( app->world_regions.rows[i] == region )
-            app->world_regions.rows[i] = NULL;
+    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
+        if( s->regions[i] == region )
+            s->regions[i] = NULL;
     WorldRegionReader_End(&region->reader);
     ToriMem_Free(ToriMem_Scene(), region);
 }
 
 static void
 region_free_rest(
-    struct App* app,
+    struct AppWorldStream* s,
     struct AppWorldRegion* region)
 {
     /* It was in use: once a rebuild, after it. */
     if( region->world )
         WorldBuilder_ReconcileElements(
-            WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT)->builder);
+            app_world_stream_builder(s));
     WorldBuilder_Free(region->builder);
     World_Free(region->world);
     CoopParcel_Free(region->part);
-    region_unshelve(app, region);
+    region_unshelve(s, region);
     WorldAsk_Clear(&region->ask);
     ToriMem_Free(ToriMem_Scene(), region->carried);
     ToriMem_Free(ToriMem_Scene(), region->made);
@@ -625,16 +610,16 @@ region_free_rest(
     region->begun = NULL;
     region->gone = true;
     if( region->readers == 0 )
-        region_forget(app, region);
+        region_forget(s, region);
 }
 
 void
 app_world_region_read_by(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     int place)
 {
-    struct AppWorldRegion* const region = app_world_region_named(app, id);
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
 
     region->begun[place] = 1;
     region->readers++;
@@ -642,15 +627,15 @@ app_world_region_read_by(
 
 void
 app_world_region_read_done(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id)
 {
-    struct AppWorldRegion* const region = app_world_region_named(app, id);
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
 
     assert(region->readers > 0);
     region->readers--;
     if( region->gone && region->readers == 0 )
-        region_forget(app, region);
+        region_forget(s, region);
 }
 
 /* `at` of `total` parts of `count` things. */
@@ -665,25 +650,24 @@ region_share(
 
 void
 app_world_region_free(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     uint32_t from,
     uint32_t amount,
     uint32_t total)
 {
-    struct AppWorldRegion* const region = app_world_region_named(app, id);
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
     int const places = region->at.side * region->at.side;
     uint32_t const to = from + amount;
 
     for( int i = region_share(places, from, total); i < region_share(places, to, total); i++ )
-        region_free_place(app, region, i);
+        region_free_place(s, region, i);
     if( region->world )
     {
         int const slots = region->world->entities.scenery.count;
 
-        region_free_loose(
-            app, region->world, region_share(slots, from, total), region_share(slots, to, total));
+        region_free_loose(s, region->world, region_share(slots, from, total), region_share(slots, to, total));
     }
     if( to == total )
-        region_free_rest(app, region);
+        region_free_rest(s, region);
 }

@@ -714,8 +714,7 @@ App_WorldRebuildBegin(
     struct App* app,
     int zone_x,
     int zone_z,
-    int force,
-    int background)
+    int force)
 {
     assert(app);
 
@@ -726,20 +725,18 @@ App_WorldRebuildBegin(
         return 0;
 
     RS_RebuildRegion_SetCentre(&app->rebuild_region, zone_x, zone_z);
-    /* Blanks the viewport for the load's duration. A background rebuild keeps
-     * the old scene up instead; its pending job is what says "not settled".
-     * Either way the load is the server's, and its finish acks it. */
-    WorldLoadState_BeginRebuild(&app->world_load, background);
+    /* The old scene stays up; the pending job is what says "not settled". The load
+     * is the server's, and its finish acks it. */
+    WorldLoadState_BeginRebuild(&app->world_load);
     ToriRS_BootTelemetry_Mark("world_load:rebuild");
     TORI_TELEM_EVENT(WEB_EVENTS, 
         "world_rebuild_begin",
-        "{\"zone_x\":%d,\"zone_z\":%d,\"background\":%d,\"force\":%d}",
+        "{\"zone_x\":%d,\"zone_z\":%d,\"force\":%d}",
         zone_x,
         zone_z,
-        background ? 1 : 0,
         force ? 1 : 0);
     RedrawRequest_Raise(&app->redraw_request);
-    app_rebuild_frames_open(app, background);
+    app_rebuild_frames_open(app);
     return 1;
 }
 

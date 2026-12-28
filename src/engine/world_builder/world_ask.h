@@ -82,6 +82,12 @@ WorldAsk_Move(
     struct WorldAsk* to,
     struct WorldAsk* from);
 
+/* The world `from` asked for, once more: by which rules and varps is not said. */
+void
+WorldAsk_Again(
+    struct WorldAsk* ask,
+    struct WorldAsk const* from);
+
 /* In zones of the world. */
 struct WorldStreamWindow
 WorldAsk_Window(struct WorldAsk const* ask);

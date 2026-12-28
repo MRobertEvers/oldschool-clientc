@@ -559,6 +559,7 @@ App_WevDespawn(
      * DYNAMIC elements whose owner is already gone, and the drain is what
      * hands them to the plugins before they are freed. */
     App_WorldDrainEntityRemovedFor(app, view->world);
+    App_WorldStreamLeave(app, id);
     ToriDraw_SceneClearPool(app->scene, TORIDRAW_SCENE_POOL_STATIC_VIEW(id));
     ToriDraw_SceneClearPool(app->scene, TORIDRAW_SCENE_POOL_DYNAMIC_VIEW(id));
 

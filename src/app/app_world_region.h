@@ -16,6 +16,7 @@
 #include <stdint.h>
 
 struct App;
+struct AppWorldStream;
 struct ToriRS_Task;
 struct World;
 struct WorldBuilder;
@@ -24,8 +25,7 @@ struct AppWorldRegion
 {
     WorldStreamId id;
     struct WorldStreamWindow at;
-    /* What was asked for; of kind NONE: built in place, and nothing of it is made
-     * elsewhere. */
+    /* What was asked for. */
     struct WorldAsk ask;
     /* `ask` on the coop shelf, for whoever makes the region and its zones; 0: not
      * there, and what made it is let go (app_world_region_made_whole). */
@@ -36,6 +36,13 @@ struct AppWorldRegion
     struct WorldRegionReader reader;
     uint32_t read_units;
     uint32_t units;
+    /* What its making cost, for the commit's lines. */
+    double t_make_ms;
+    double t_made_ms;
+    int build_units;
+    int rounds;
+    int locs;
+    int models;
     /* What it holds, for the line that says so; nothing unless that is on. */
     struct World_SceneSummary sum;
     /* What it is read into, until it is in use; from the commit of the next one,
@@ -55,7 +62,7 @@ struct AppWorldRegion
 
 struct AppWorldRegion*
 app_world_region_named(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id);
 
 /* The place of a world zone in its window; -1: not in it. */
@@ -68,34 +75,27 @@ app_world_region_place(
 /* Its key on the coop shelf, for one more zone of it. */
 uint64_t
 app_world_region_window(
-    struct App* app,
+    struct AppWorldStream* s,
     struct AppWorldRegion* region);
 
 /* Every zone of it is made: what it was made with goes, 10 MB and more on whichever
  * thread that was. A zone made of it later has the region made again there. */
 void
 app_world_region_made_whole(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id);
 
 /* MAKE_REGION: of what the stream was asked for last. */
 void
 app_world_region_make(
-    struct App* app,
-    WorldStreamId id,
-    struct WorldStreamWindow window);
-
-/* The same, of a world that was built in place. */
-void
-app_world_region_built(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     struct WorldStreamWindow window);
 
 /* LAND_REGION. */
 void
 app_world_region_land(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     uint32_t from,
     uint32_t amount);
@@ -104,13 +104,13 @@ app_world_region_land(
  * The region has it, to be freed with it. */
 void
 app_world_region_leave(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id);
 
 /* COMMIT, the scene's half: `before` was in use, or NONE. */
 void
 app_world_region_commit(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     WorldStreamId before);
 
@@ -118,19 +118,19 @@ app_world_region_commit(
  * there is no such region. */
 struct World const*
 app_world_region_read(
-    struct App const* app,
+    struct AppWorldStream const* s,
     WorldStreamId id);
 
 /* CANCEL_REGION. */
 void
 app_world_region_cancel(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id);
 
 /* FREE_REGION: units [from, from + amount) of `total`. */
 void
 app_world_region_free(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     uint32_t from,
     uint32_t amount,
@@ -140,13 +140,13 @@ app_world_region_free(
  * more. */
 void
 app_world_region_read_by(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id,
     int place);
 
 void
 app_world_region_read_done(
-    struct App* app,
+    struct AppWorldStream* s,
     WorldStreamId id);
 
 #endif

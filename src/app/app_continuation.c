@@ -335,36 +335,6 @@ app_tree_root(struct ToriRS_Task const* task)
     return task;
 }
 
-/* Is `task` in the job's tree: is its root counted on the job
- * (ToriRS_TaskJob_Start)? */
-static int
-app_job_tree_has(
-    void* ud,
-    struct ToriRS_Task const* task)
-{
-    struct ToriRS_TaskJob const* job = ud;
-
-    assert(job);
-    return app_tree_root(task)->join == &job->join;
-}
-
-/* That, or the sealed work it waits for on this thread. */
-struct AppJobSealed
-{
-    struct ToriRS_TaskJob* job;
-    struct CoopBridge const* coop;
-};
-
-static int
-app_job_sealed_has(
-    void* ud,
-    struct ToriRS_Task const* task)
-{
-    struct AppJobSealed const* const both = ud;
-
-    return app_job_tree_has(both->job, task) || CoopBridge_Owns(both->coop, app_tree_root(task));
-}
-
 /* Is `task` in the tree of a detached SAVE (App_TaskDetachSave marked its
  * root: ToriRS_Task::finish_at_exit)? */
 static int
@@ -427,23 +397,6 @@ app_deferred_finish(
     }
     (void)CoopBridge_AtOnce(app->coop, at_once);
     (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
-}
-
-void
-App_TaskJobFinish(
-    struct App* app,
-    struct ToriRS_TaskJob* job)
-{
-    assert(app);
-    assert(job);
-    /* The job is finished here, with no limit: its own
-     * tasks on the deferred queue (the tree under its root), and the table
-     * loads they wait on, which are the parallel queue's and pumped with it
-     * as always. Every other deferred task -- continuations, saves -- keeps
-     * its slice. Ends when the job's root has ended, or when neither queue
-     * moves (reads only the platform can answer: the caller comes back). */
-    app_deferred_finish(
-        app, app_job_sealed_has, &(struct AppJobSealed){ job, app->coop }, &job->join);
 }
 
 static int
@@ -519,39 +472,6 @@ App_TaskNeededNowCheck(struct App* app)
             TaskRunner_ContractBreach(line);
             assert(!"a main-queue head waits on runnable detached work");
         }
-}
-
-void
-App_TaskJobStep(
-    struct App* app,
-    struct ToriRS_TaskJob* job,
-    uint64_t deadline_us)
-{
-    assert(app);
-    assert(job);
-    assert(deadline_us != 0);
-    /* A slice for the job's own tree, and the parallel queue pumped for the
-     * table loads it waits on between rounds; nothing else on the deferred
-     * queue is stepped. */
-    for( int rounds = 0; job->join > 0; rounds++ )
-    {
-        enum TaskRunnerStat stat;
-        int steps = 0;
-        int moved = 0;
-
-        /* A runaway backstop, as the parallel pump's. */
-        if( rounds > APP_ASYNC_STEP_LIMIT )
-        {
-            TaskRunner_ContractBreach("a job's slice ran past APP_ASYNC_STEP_LIMIT rounds");
-            abort();
-        }
-        stat = TaskRunner_RunTreeUntil(&app->background_runner, app_job_tree_has, job, &job->join, deadline_us);
-        if( job->join <= 0 || stat == TASK_RUNNER_SPENT || TaskRunner_Now(&app->background_runner) >= deadline_us )
-            break;
-        (void)app_pump_parallel(app, 0, &steps, &moved);
-        if( !moved )
-            break;
-    }
 }
 
 void

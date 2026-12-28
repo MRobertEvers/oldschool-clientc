@@ -37,9 +37,7 @@ RebuildFrameStats_AfterPending(struct RebuildFrameStats const* stats)
 }
 
 void
-RebuildFrameStats_Open(
-    struct RebuildFrameStats* stats,
-    int background)
+RebuildFrameStats_Open(struct RebuildFrameStats* stats)
 {
     struct RebuildFrameStats kept;
 
@@ -55,7 +53,6 @@ RebuildFrameStats_Open(
         stats->marks = kept.marks;
     }
     stats->open = 1;
-    stats->background = background;
 }
 
 void

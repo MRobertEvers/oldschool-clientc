@@ -43,7 +43,6 @@
 #include "core/trspk_bake.h"
 #include "coop/bridge/coop_bridge.h"
 #include "engine/asset_requests.h"
-#include "engine/world_builder/world_rebuild_job.h"
 #include "mem/torirs_mem.h"
 #include "perf/long_frame.h"
 #include "toridraw_scene.h"
@@ -241,7 +240,7 @@ long_frame_phases(
 static char const*
 long_frame_rebuild(struct MainHost const* host)
 {
-    if( !WorldRebuildJob_Pending(&host->app.world_job) )
+    if( !host->app.world_job.pending )
         return App_WorldStreaming(&host->app) ? "zones" : NULL;
     return App_WorldJobBuiltScene(&host->app) ? "read" : "made";
 }
@@ -400,11 +399,11 @@ main_rebuild_summary(
     struct MainLongFrame* lf)
 {
     struct MainRebuildWindow const* rb = &lf->rb;
-    struct WorldRebuildJob const* job = &host->app.world_job;
+    struct AppWorldJob const* job = &host->app.world_job;
     struct CoopBridgeStats const sealed = CoopBridge_Stats(host->app.coop);
     char line[1000];
-    char const* end = job->ended == WORLD_REBUILD_JOB_ENDED_COMMITTED   ? "committed"
-                      : job->ended == WORLD_REBUILD_JOB_ENDED_CANCELLED ? "cancelled"
+    char const* end = job->ended == APP_WORLD_JOB_COMMITTED   ? "committed"
+                      : job->ended == APP_WORLD_JOB_CANCELLED ? "cancelled"
                                                                         : "pending";
 
     snprintf(

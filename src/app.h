@@ -124,7 +124,6 @@
 #include "task_runner.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
 #include "coop/bridge/coop_bridge.h"
-#include "engine/world_builder/world_rebuild_job.h"
 #include "engine/world_builder/world_ask.h"
 #include "worldstream/worldstream.h"
 #include "engine/world_builder/task_world_load.h"
@@ -327,11 +326,6 @@ struct AppConfig
      * table; TORIRS_MOVER_MODEL overrides both. */
     int features_mover_model;
     int features_mover_model_set;
-    /** `[features:boot] world_rebuild` — enum ToriRS_WorldRebuildModel, only
-     * read when the _set flag is 1 (0 is a real model, BLOCKING). Overrides
-     * the era table; TORIRS_WORLD_REBUILD overrides both. */
-    int features_world_rebuild_model;
-    int features_world_rebuild_model_set;
     /** `[features:boot] painter_draw_distance`, in the official OSRS 25..90
      * tile interval. Absent keeps Client-TS's fixed 25-tile radius;
      * TORIRS_DRAW_DISTANCE overrides it at runtime. */
@@ -440,6 +434,34 @@ struct AppTriggers
      * its spawn to that rebuild or its release. */
     struct ToriRS_Trigger view_built[WORLDVIEW_MAX];
     struct ToriRS_TriggerOwner view_awaits[WORLDVIEW_MAX];
+};
+
+/* The rebuild of the root scene a REBUILD asked for (app/app_world_job.c). How far it has
+ * come is the world stream's to say, not this record's. */
+struct AppWorldJob
+{
+    /* From the REBUILD to the commit, or to its cancel. */
+    bool pending;
+    /* What reads the records it needs before its window is wanted; NULL: it is. */
+    struct ToriRS_Task* records;
+    /* What will be wanted, until it is. */
+    struct WorldAsk ask;
+    int zone_x;
+    int zone_z;
+    /* The viewport was blanked for it: what a cancel puts right. */
+    bool stalled;
+    /* It was committed, or cancelled: for the summary of its frames after the present. */
+    enum
+    {
+        APP_WORLD_JOB_NOT_ENDED = 0,
+        APP_WORLD_JOB_COMMITTED,
+        APP_WORLD_JOB_CANCELLED,
+    } ended;
+    /* What it cost: the slices the background queue was given meanwhile. */
+    uint64_t t_begin_us;
+    int slices;
+    uint64_t slice_us_sum;
+    uint64_t slice_us_max;
 };
 
 /*
@@ -1693,7 +1715,7 @@ struct App
     /**
      * The server tick fence: has this connection sent SERVER_TICK_END, is a
      * tick half applied (the renderer keeps the preceding committed frame
-     * while it is), was it opened on varps alone (App_WorldJobWanted), and
+     * while it is), was it opened on varps alone, and
      * how many ticks have executed, in wire order -- at SERVER_TICK_END, or at
      * PLAYER_INFO on a revision that sends no fence. A loc change stamped with
      * an earlier tick than the packet reading it is one the rev-239 client has
@@ -1743,99 +1765,19 @@ struct App
     struct RS_RebuildRegion rebuild_region;
 
     /**
-     * The background world rebuild (engine/world_builder/world_rebuild_job.h):
-     * how a server REBUILD is done, and the job in progress, if any.
-     *
-     * The mode is the world's `[features:boot] world_rebuild` (background
-     * unless it says blocking), TORIRS_WORLD_REBUILD over that, resolved when
-     * the features are bound (App_WorldRebuildModeInit). A job has no
-     * deadline in any run (app_world_job.c NO DEADLINE).
-     *
-     * Blocking, the default: the packet task awaits the whole load inline and
-     * the scene is rebuilt in place inside that packet -- the least memory,
-     * and the one frame it costs is the gather and the build together.
-     *
-     * Background (TORIRS_WORLD_REBUILD=background): the gather runs on
-     * background_runner while the old scene stays drawn and the packets behind
-     * the REBUILD are held at the pump; the build and the tail run when it
-     * lands (app_world_job.c). While a job is pending the packet pump goes
-     * on popping: what lands on the old scene is placed through the
-     * translating scene frame, and what cannot waits for the swap
+     * The rebuild of the root scene in progress, if any. It has no deadline in any run
+     * (app_world_job.c NO DEADLINE). While it is pending the old scene stays drawn and
+     * the packet pump goes on popping: what lands on the old scene is placed through
+     * the translating scene frame, and what cannot waits for the commit
      * (`rebuild_window`). @see App_WorldJobPending.
      */
-    struct WorldRebuildJob world_job;
-    /** The root REBUILD the scene was last built from (App_WorldRebuildRemember):
-     *  what the low-memory mode's level-change rebuild builds again at the
-     *  player's new level (App_WorldLowmemLevelPoll). */
-    struct AppLowmemRebuild
-    {
-        int valid;
-        int zone_x;
-        int zone_z;
-        int chunk_count;
-        int chunks[WORLD_REBUILD_JOB_MAX_CHUNKS * 2];
-        int have_zones;
-        int32_t zones[WORLD_REBUILD_JOB_ZONES];
-    } lowmem_rebuild;
+    struct AppWorldJob world_job;
     struct AppRebuildWindow rebuild_window;
-    /** The regions there are of worlds coming, here and going
-     *  (app/app_world_region.c), and the world stream that says what is done next
-     *  of them and of their zones (app/app_world_stream.c). */
-    struct AppWorldRegions
-    {
-        /* The world stream's bound of regions at once, and as many that are kept for
-         * the zones still to be read. */
-        struct AppWorldRegion* rows[16];
-        uint64_t windows; /* ever put on the shelf */
-    } world_regions;
-    struct AppWorldStream
-    {
-        struct WorldStream* module;
-        int side_max;
-        /* By WorldStream_Slot, `slots` of them. */
-        struct AppWorldZone* zones;
-        int slots;
-        /* The slots something is to come for: a made zone, its parts. */
-        int* busy;
-        int busy_count;
-        /* The region in use, and the one wanted last. */
-        WorldStreamId region;
-        WorldStreamId wanted;
-        /* What that one is, until its region is begun and has it. */
-        struct WorldAsk ask;
-        /* A command the renderer could not do yet. */
-        struct WorldStreamCommand retry;
-        bool retries;
-        /* The renderer it was last told of, and the zones that one may hold still. */
-        bool sends;
-        uint32_t losses;
-        struct AppWorldFound* found;
-        unsigned found_next;
-        /* The changes of zones the module was last told of
-         * (ToriDraw_Scene::zones_changed). */
-        unsigned changes;
-        bool changes_told;
-        int player_x;
-        int player_z;
-        /* The middle of the window wanted last. */
-        int middle_x;
-        int middle_z;
-        /* A picture of the committed window could be drawn once. */
-        bool near_seen;
-        /* The world was built in place, and is said to be so. */
-        bool built_in_place;
-        /* The last region whose zones have all been shown, and the figures of the
-         * one that streams (TORIRS_REBUILD_TIMING). */
-        WorldStreamId whole;
-        /* What only its making needed is still to go. */
-        bool tidies;
-        int frames;
-        int frames_near;
-        uint64_t t_want_us;
-        uint64_t t_begin_us;
-        uint64_t t_region_us;
-        uint64_t t_near_us;
-    } world_stream;
+    /** The world stream of each view that wants a world or has one, by view id
+     *  (app/app_world_stream.h); NULL: it has none, and wants none. */
+    struct AppWorldStream* world_streams[WORLDVIEW_MAX];
+    /* Windows ever put on the coop shelf: a key is given once. */
+    uint64_t world_windows;
     /**
      * A LOCAL world load (offline, the map editor's opens and edits, the
      * reload hotkey): its gather a job on background_runner -- CPU-heavy
@@ -3240,52 +3182,28 @@ App_SceneFrame(
  * repointed underneath an unmoved player — which is exactly what happens when a
  * room is added to a house the player is standing in.
  *
- * `background`: the rebuild will be a world job (App_WorldJobStart), which
- * keeps the old scene on screen while it gathers -- so the viewport is not
- * blanked (WorldLoadState_Inflight stays clear).
+ * The old scene stays on the screen: the viewport is not blanked.
  */
 int
 App_WorldRebuildBegin(
     struct App* app,
     int zone_x,
     int zone_z,
-    int force,
-    int background);
-
-/** Resolve the rebuild mode (App::world_job), once, at init. */
-void
-App_WorldRebuildModeInit(struct App* app);
+    int force);
 
 /**
- * Should the REBUILD about to be applied be a background world job?
- *
- * Only in background mode, only for a ROOT rebuild onto a scene that is
- * already loaded (a first load has nothing to keep on screen), and only when
- * the frame latch can be suspended for the hold without publishing a
- * half-applied UI transaction: the REBUILD's server tick may be open on
- * plain varps (RS_ServerTick_OpenNonVar false) and no clientscript may be
- * held. The reasoning and the measurement are at the definition.
- */
-int
-App_WorldJobWanted(struct App const* app);
-
-/**
- * Start the background rebuild of the root scene: queue its gather on
- * background_runner and hold the packet pump until it has been committed. Called by
- * the REBUILD packet task in place of awaiting the load, after the same
- * bookkeeping (App_WorldRebuildBegin, the square list, the xtea keys).
- * `zones` is the instance grid or NULL; both arrays are copied.
+ * Start the rebuild of the root scene: its window is the world stream's from here on
+ * (app_world_stream.c), or once the records it needs first are read. Called by the
+ * REBUILD packet task after its bookkeeping (App_WorldRebuildBegin, the square list, the
+ * xtea keys). Takes `ask`, which says which world (WorldAsk_Centre); by which rules and
+ * varps is added here. Not while one is pending: that is superseded first.
  */
 void
 App_WorldJobStart(
     struct App* app,
-    int const* chunks_xz,
-    int chunk_count,
-    int zone_x,
-    int zone_z,
-    int32_t const* zones);
+    struct WorldAsk* ask);
 
-/** Is a background rebuild in progress (packets held, scene not yet built)? */
+/** Is a rebuild in progress: its region is not the world yet. */
 int
 App_WorldJobPending(struct App const* app);
 
@@ -3325,17 +3243,6 @@ App_WorldBuildPrepare(
 void
 App_WorldBuildCachesCleanup(struct App* app);
 
-/** Keep the root REBUILD's square list, centre and instance grid (NULL when
- *  none) as App::lowmem_rebuild. Copied. */
-void
-App_WorldRebuildRemember(
-    struct App* app,
-    int const* chunks_xz,
-    int chunk_count,
-    int zone_x,
-    int zone_z,
-    int32_t const* zones);
-
 /**
  * The low-memory mode's level change (Client.checkMinimap 5838; 225 client
  * 10857): with [lowmem] build_level=current, when the player's level is no
@@ -3351,10 +3258,9 @@ struct RS_Continuation;
 /**
  * A rebuild of view `view` begins: list `rebuild` (a header the rebuild owns,
  * that nothing steps) in app->pending as RS_PENDING_KIND_REBUILD for the view,
- * and prime the view's built trigger with `owner` (the packet task a blocking
- * rebuild runs in, or the job): a continuation waits on that
- * (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT). The background world job, a blocking REBUILD
- * inside its packet task and a local load each begin one at their start.
+ * and prime the view's built trigger with `owner`: a continuation waits on that
+ * (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT). A REBUILD of the root, one of a deck and a
+ * local load each begin one at their start.
  */
 void
 App_ViewRebuildBegin(
@@ -3376,7 +3282,7 @@ App_ViewRebuildEnd(
 /**
  * The packet pump's question, asked before every pop while a job is pending. A
  * commit comes between two frames (app_world_stream.c); a frame-locked run whose
- * window is full, and a client that builds its world in place, have it here.
+ * window is full has it here.
  * 1: the job is committed; 0: still pending. Neither answer holds the pump:
  * it pops on unless the window is full (App_WorldWindowFull).
  */
@@ -3467,15 +3373,28 @@ App_WorldJobCancel(
     struct App* app,
     char const* why);
 
-/** What the scene has of the world goes, now, and of worlds that were coming: before
- *  a build of the root world in place, and at the end. */
+/** What the scene has of a view's world goes, now, and of one that was coming: when the
+ *  view goes, and at the end. */
 void
-App_WorldStreamLeave(struct App* app);
+App_WorldStreamLeave(
+    struct App* app,
+    int view);
 
-/** The root world was built in place (WorldLoad_Build on its builder): the world
- *  stream has it drawn, as it does any world. */
+/**
+ * REBUILD_WORLDENTITY (app/app_world_deck.c): the deck of view `view_id` is at
+ * `base_x`,`base_z` (absolute tiles, a zone's corner), made of the zones `zones` names
+ * (PKT_MAP_REBUILD_ZONES) out of the map squares listed. It is the view's world once its
+ * region is made; the packets behind this one need not wait.
+ */
 void
-App_WorldStreamBuilt(struct App* app);
+App_WorldDeckStart(
+    struct App* app,
+    int view_id,
+    int base_x,
+    int base_z,
+    int const* squares_xz,
+    int square_count,
+    int32_t const* zones);
 
 /**
  * "The world is settled": no load in flight in either mode. What a test or a

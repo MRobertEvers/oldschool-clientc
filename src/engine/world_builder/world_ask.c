@@ -137,6 +137,18 @@ WorldAsk_Move(
 
 /* ---- what it says ---------------------------------------------------------- */
 
+void
+WorldAsk_Again(
+    struct WorldAsk* ask,
+    struct WorldAsk const* from)
+{
+    assert(ask);
+    assert(from);
+    assert(!ask->varps.var);
+    *ask = *from;
+    memset(&ask->varps, 0, sizeof(ask->varps));
+}
+
 struct WorldStreamWindow
 WorldAsk_Window(struct WorldAsk const* ask)
 {

@@ -1095,7 +1095,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_world_frame.c \
 	app/app_world_job.c \
 	app/app_world_region.c \
-	app/app_world_stream.c app/app_world_held.c worldstream/worldstream.c \
+	app/app_world_stream.c app/app_world_deck.c app/app_world_held.c worldstream/worldstream.c \
 	app/app_rebuild_rig.c \
 	app/app_scene.c \
 	app/app_scene_frame.c \
@@ -1763,7 +1763,7 @@ WB_OBJS = $(OBJ_DIR)/world_builder.o $(OBJ_DIR)/world_paint.o $(OBJ_DIR)/world_a
 	$(OBJ_DIR)/contour_ground.o $(OBJ_DIR)/decor_buildmap.o $(OBJ_DIR)/occluder_buildmap.o \
 	$(OBJ_DIR)/world_decode_tile.o \
 	$(OBJ_DIR)/heightmap.o $(OBJ_DIR)/collision_map.o $(OBJ_DIR)/action_plan.o $(OBJ_DIR)/map_minimap.o \
-	$(OBJ_DIR)/world_ask.o $(OBJ_DIR)/world_rebuild_job.o $(OBJ_DIR)/rebuild_frame_stats.o \
+	$(OBJ_DIR)/world_ask.o $(OBJ_DIR)/rebuild_frame_stats.o \
 	$(OBJ_DIR)/world_load_state.o \
 	$(OBJ_DIR)/toridraw_model_from_torirs.o
 
@@ -1987,7 +1987,7 @@ WEB_WORKER_SRCS = $(TORIMEM_SRCS) $(COOP_SRCS) engine/png_decode.c \
 # named one would not link).
 WEB_WORKER_WB_OBJS = world_builder.o world_paint.o blendmap.o overlaymap.o lightmap.o shademap.o sharelight_map.o \
 	terrain_shapemap.o contour_ground.o decor_buildmap.o occluder_buildmap.o world_decode_tile.o heightmap.o \
-	collision_map.o action_plan.o map_minimap.o world_rebuild_job.o rebuild_frame_stats.o world_load_state.o \
+	collision_map.o action_plan.o map_minimap.o rebuild_frame_stats.o world_load_state.o \
 	toridraw_model_from_torirs.o world.o world_cycle.o entity_pool.o world_entity.o entity_registry.o \
 	world_pickset.o entity_pathing.o proj_spawn_latch.o wev_deck.o painters.o scene_occluders.o painters_cull_project.o \
 	toridraw_unity.o varp_manager.o torirs_types.o torirs_model_from_rscache.o torirs_location_from_rscache.o \
@@ -2752,8 +2752,6 @@ $(OBJ_DIR)/world_load_state.o: $(WB_DIR)/world_load_state.c $(WB_DIR)/world_load
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_load_state.c -o $@
 $(OBJ_DIR)/world_ask.o: $(WB_DIR)/world_ask.c $(WB_DIR)/world_ask.h | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_ask.c -o $@
-$(OBJ_DIR)/world_rebuild_job.o: $(WB_DIR)/world_rebuild_job.c $(WB_DIR)/world_rebuild_job.h | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -c $(WB_DIR)/world_rebuild_job.c -o $@
 $(OBJ_DIR)/rebuild_frame_stats.o: $(WB_DIR)/rebuild_frame_stats.c $(WB_DIR)/rebuild_frame_stats.h | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/rebuild_frame_stats.c -o $@
 $(OBJ_DIR)/map_minimap.o: world/map/minimap.c | $(OBJ_DIR)
@@ -2803,18 +2801,6 @@ test-world-load-state: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/world_load_state_test$(PLATFORM_EXE_SUFFIX) \
 		engine/world_builder/test/world_load_state_test.c engine/world_builder/world_load_state.c $(LDFLAGS)
 	./$(OBJ_DIR)/world_load_state_test$(PLATFORM_EXE_SUFFIX)
-
-# The background world rebuild's record: what a job keeps of its zone and
-# clears of the last one, the phase transitions and the asserts that guard
-# them, the slice counts, the wanted rule, the staged varps, the commit and
-# the cancel. A wrong one is a job built for the wrong zone, a held packet
-# stream that never lifts, or a timing report that lies.
-.PHONY: test-world-rebuild-job
-test-world-rebuild-job: $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/world_rebuild_job_test$(PLATFORM_EXE_SUFFIX) \
-		engine/world_builder/test/world_rebuild_job_test.c engine/world_builder/world_rebuild_job.c \
-		$(TORIMEM_SRCS) $(LDFLAGS)
-	./$(OBJ_DIR)/world_rebuild_job_test$(PLATFORM_EXE_SUFFIX)
 
 # The frame times around a rebuild: the window's counts, buckets and series,
 # the frame that closes it, the frames after it, the marks and the reports a
@@ -3100,7 +3086,6 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-rs-tile-highlight-watch
 	$(MAKE) test-rs-mouseover-report
 	$(MAKE) test-world-load-state
-	$(MAKE) test-world-rebuild-job
 	$(MAKE) test-rebuild-frame-stats
 	$(MAKE) test-rs-hint-arrow
 	$(MAKE) test-rs-interaction-mode

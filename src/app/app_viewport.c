@@ -314,7 +314,7 @@ app_world_visible(struct App* app)
     if( app_world_replacing(app) )
         return 0;
     if( WorldLoadState_ServerLoadBlanking(&app->world_load) )
-        return WorldRebuildJob_Pending(&app->world_job);
+        return app->world_job.pending;
     return 1;
 }
 
@@ -407,7 +407,7 @@ app_world_hold_op(struct App* app)
         return TORIRS_WORLD_HOLD_DRAW;
     if( !app_world_visible(app) )
         return TORIRS_WORLD_HOLD_NONE;
-    if( WorldRebuildJob_Pending(&app->world_job) || app_world_blanking(app) ||
+    if( app->world_job.pending || app_world_blanking(app) ||
         app->world_hold.frames % APP_WORLD_HOLD_KEEP_EVERY == 0u || !app->world_hold.kept )
     {
         app->world_hold.kept = 1;

@@ -12,6 +12,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_clientscript_queue.h"
 #include "game/rs_loot_store.h"
+#include "game/rs_pending.h"
 #include "inv/inv_manager.h"
 #include "mem/torirs_mem.h"
 #include "task_runner.h"

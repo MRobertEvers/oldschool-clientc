@@ -339,78 +339,6 @@ TaskRunner_Now(struct TaskRunner const* runner)
 }
 
 /*
- * A unit of work handed to a queue that is given time.
- *
- * `join` counts the job's root task the way a parent counts its fan-out
- * (ToriRS_TaskQueue_AddParallelPoolSubTask), so the job is done when that
- * task has ENDED, however it ended. The root fans its own work out on the
- * same queue and joins it, so "root ended" is "everything ended".
- *
- * `promoted`: the owner has stopped waiting for slices and finishes the job
- * now, because it needs the answer whatever it costs a frame. When it
- * promotes, and how, is the owner's: this is only the record.
- *
- * A job is an OWNER of triggers (task_trigger.h): it has one end
- * (ToriRS_TaskJob_End, called by whoever owns the job where it commits or is
- * cancelled), and every trigger it primed and did not fire is abandoned
- * there. One job struct may serve many jobs in turn; each runs from the
- * prime its owner makes to that end.
- */
-struct ToriRS_TaskJob
-{
-    int join;
-    int promoted;
-    struct ToriRS_TriggerOwner owner;
-};
-
-/* The job as an owner of triggers, named `name` (borrowed). */
-static inline struct ToriRS_TriggerOwner*
-ToriRS_TaskJobOwner(
-    struct ToriRS_TaskJob* job,
-    char const* name)
-{
-    assert(job);
-    assert(name);
-    if( job->owner.kind == TORIRS_OWNER_NONE )
-        ToriRS_TriggerOwner_Init(&job->owner, TORIRS_OWNER_JOB, name);
-    return &job->owner;
-}
-
-/* THE ONE PLACE A JOB ENDS: every trigger it still has primed is abandoned.
- * `completed`: it committed (a trigger still primed then is one it forgot to
- * fire); 0: it was cancelled. */
-static inline void
-ToriRS_TaskJob_End(
-    struct ToriRS_TaskJob* job,
-    int completed)
-{
-    assert(job);
-    ToriRS_TriggerOwner_End(&job->owner, completed);
-}
-
-/** Hand `task` to `runner` as the root of `job`. */
-static inline void
-ToriRS_TaskJob_Start(
-    struct ToriRS_TaskJob* job,
-    struct TaskRunner* runner,
-    struct ToriRS_Task* task)
-{
-    assert(job);
-    assert(runner);
-    assert(task);
-    assert(job->join == 0);
-    job->promoted = 0;
-    ToriRS_TaskQueue_AddParallelPoolSubTask(runner->queue, task, &job->join);
-}
-
-static inline int
-ToriRS_TaskJob_Done(struct ToriRS_TaskJob const* job)
-{
-    assert(job);
-    return job->join == 0;
-}
-
-/*
  * Post `task` at the tail of the MAIN queue: a root of work the client
  * finishes before it draws or goes on -- a packet, the boot, a follow-up a
  * packet queues behind itself.
@@ -1303,8 +1231,8 @@ TaskRunner_RunUntil(
  * queue: only the tasks `only` accepts are stepped, until `*done` reaches 0
  * or a pass moves none of them (they wait -- on reads, or on another
  * queue's work, which the caller pumps between calls). For an owner
- * finishing its own work now -- a promoted world job
- * (App_TaskJobFinish) -- without running every other deferred task unsliced
+ * finishing its own work now -- what the main head waits for
+ * (App_TaskNeededNowFinish) -- without running every other deferred task unsliced
  * beside it. Not a pump: no pump guarantee is checked, since the rest is
  * passed over on purpose.
  */

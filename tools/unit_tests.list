@@ -414,7 +414,6 @@ test-world-builder needs=cache.osrs243
 test-world-camera
 test-world-load-state
 test-world-player-hidden
-test-world-rebuild-job
 test-world-seq-source
 test-world-tap
 test-world-views

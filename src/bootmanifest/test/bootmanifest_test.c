@@ -141,7 +141,6 @@ test_load_fields(void)
     CHECK(bm.player_head_ambient_set == 1);
     CHECK(bm.player_head_ambient == 128);
     CHECK(bm.features_painter_draw_distance == 90);
-    CHECK(bm.features_world_rebuild_model == TORIRS_WORLD_REBUILD_BLOCKING);
 }
 
 static void
@@ -237,9 +236,6 @@ test_apply_to_config(void)
     CHECK(cfg.features_ground_click_offmap == 1);
     CHECK(cfg.features_painter_draw_distance_set == 1);
     CHECK(cfg.features_painter_draw_distance == 90);
-    /* 0 is a real model (blocking), so the override is the _set flag. */
-    CHECK(cfg.features_world_rebuild_model_set == 1);
-    CHECK(cfg.features_world_rebuild_model == TORIRS_WORLD_REBUILD_BLOCKING);
     BootManifest_ConfigRelease(&cfg);
 }
 
@@ -257,8 +253,6 @@ test_partial_apply_preserves_unset(void)
     /* 0 is TORIRS_NEAREST_RING3_STEPS, a real model — the sentinel keeps a
      * zeroed manifest from reading as "override the era to the 2004 ring". */
     bm.features_ground_click_nearest = -1;
-    /* Likewise: 0 is blocking, a real answer. */
-    bm.features_world_rebuild_model = -1;
     /* Only a host is provided; everything else stays unset. */
     snprintf(bm.host, sizeof(bm.host), "manifesthost");
 
@@ -281,7 +275,6 @@ test_partial_apply_preserves_unset(void)
     CHECK(cfg.net.connect_port == 0);
     CHECK(cfg.features_ground_click_nearest_set == 0);
     CHECK(cfg.features_painter_draw_distance_set == 0);
-    CHECK(cfg.features_world_rebuild_model_set == 0);
     CHECK(cfg.side_app_bindings.binding_count == 1);
     CHECK(cfg.side_app_bindings.bindings[0].key == TORIRSK_Q);
     CHECK(strcmp(cfg.side_app_bindings.bindings[0].action, "camera_forward") == 0);

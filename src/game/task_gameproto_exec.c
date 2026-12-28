@@ -17,7 +17,6 @@
 #include "net/torirs_control.h"
 #include "app/app_replay_control.h"
 #include "task_exec_entity_info.h"
-#include "engine/world_builder/task_world_load.h"
 #include "replay/replay_world.h"
 #include "world/world.h"
 #include "log/torirs_log.h"
@@ -40,94 +39,11 @@ struct Task_GameProtoExec
      * why this is larger than the 9 pairs the normal path needs). */
     int chunks[32 * 2];
     int chunk_count;
-    /* Scene base (absolute tiles) before the load — the entity-shift delta
-     * source (Client-TS mapBuildPrevBaseX/Z / deob method3310 var3/var4). */
-    int prev_base_x;
-    int prev_base_z;
-    int had_world;
-    /* This REBUILD is a background world job (App_WorldJobWanted). */
-    int background;
-    /* The awaited gather's findings, for the timing line after the build. */
-    struct WorldLoadGatherReport gather_report;
     int zone_x;
     int zone_z;
-    /* REBUILD_WORLDENTITY (SAILING_PLAN C2): the target view id (the
-     * SET_ACTIVE_WORLD cursor, captured before the first await because
-     * SERVER_TICK_END resets the cursor), the descriptor grid decoded against
-     * that view's size onto the 13-stride instance array, and the boat
-     * scene's side in tiles. */
-    int wev_view_id;
-    int wev_scene_size;
-    int32_t wev_zones[PKT_MAP_REBUILD_ZONES];
-    /* A blocking rebuild, listed in the pending index from before its gather
-     * to after its finish (App_ViewRebuildBegin): what a continuation
-     * waiting out the rebuild of the view waits on, by name. */
-    struct RS_Continuation rebuild;
     /* The session this packet arrived in (RS_EntitySync::epoch). */
     uint32_t epoch;
 };
-
-/*
- * The session ended while this packet waited on its gather (App_NetSessionReset:
- * a logout, a lost link, a hop). The scene was the old session's, and so was
- * the acknowledgement its finish sends; the next session's first REBUILD is
- * forced and builds its own. Nothing is built: the load is no longer in
- * flight and owes the server nothing, the view's rebuild is unlisted, and the
- * built trigger its waiters park on is abandoned (they wake ABANDONED and find
- * the view as it is).
- */
-static int
-rebuild_session_ended(
-    struct Task_GameProtoExec* self,
-    int root)
-{
-    struct App* app = self->app;
-
-    if( self->epoch == app->esync.epoch )
-        return 0;
-    TORIRS_LOG(
-        "gameproto: a rebuild of zone %d,%d from a session that has ended is dropped\n",
-        self->zone_x,
-        self->zone_z);
-    if( root )
-        WorldLoadState_Cancel(&app->world_load, 1);
-    /* Abandoned here, not left to the task's end: a task that runs to its end
-     * with a trigger still primed forgot to fire it (task_trigger.h). */
-    if( self->rebuild.listed )
-    {
-        struct ToriRS_Trigger* built = &app->triggers.view_built[self->rebuild.view];
-
-        if( built->owner == ToriRS_TaskOwner(&self->task) )
-            ToriRS_Trigger_Retire(built);
-    }
-    App_ViewRebuildEnd(app, &self->rebuild, 0);
-    return 1;
-}
-
-/* The view a REBUILD_NORMAL / REBUILD_REGION rebuilds: always the root. The
- * deob's static rebuild (Statics.method12016) reads the leading worldArea
- * short and discards it, then rebuilds client.field930 -- the top-level
- * view's scene (client.method1711 asserts isTopLevel). Jagex does send a
- * non-zero worldArea there: 10 under Taverley (RSProx index 4377, tick 258,
- * the Witch's House basement), which this client used to drop as a
- * world-entity rebuild, losing the scene and then the session. A boat's
- * rebuild is REBUILD_WORLDENTITY, the branch below. Resolved fresh at every
- * use because locals do not survive the protothread await. */
-static struct Worldview*
-rebuild_view(struct Task_GameProtoExec* self)
-{
-    return WorldviewRegistry_Get(&self->app->worldviews, WORLDVIEW_ROOT);
-}
-
-/* The boat view a REBUILD_WORLDENTITY addresses: the SET_ACTIVE_WORLD cursor
- * as captured into the task (deob field5861 — V3+ dropped the wire-carried
- * view id). Same resolve-fresh-per-use rule as rebuild_view above. */
-static struct Worldview*
-wev_view(struct Task_GameProtoExec* self)
-{
-    return WorldviewRegistry_Get(&self->app->worldviews, self->wev_view_id);
-}
-
 
 void
 rebuild_square_rect(
@@ -373,6 +289,60 @@ replay_world_task(
     return CreateTask_ReplayWorldApply(app, d);
 }
 
+/*
+ * REBUILD_WORLDENTITY: the map of a boat's deck, into the ACTIVE view's own world, by
+ * the zone templates a REBUILD_REGION takes -- the deob loads it "exactly like a
+ * main-world rebuild" (docs/archive/2026-08/SAILING.md section 5). The view is the
+ * SET_ACTIVE_WORLD cursor (deob field5861; V3+ carries no view id on the wire). No
+ * MAP_BUILD_COMPLETE: the server gates that ack on the ROOT map alone.
+ *
+ * What is wrong with one is the wire's, so it is guarded: the packet is dropped, and
+ * said, at the frame it came in.
+ */
+static void
+rebuild_deck(struct Task_GameProtoExec* self)
+{
+    struct App* const app = self->app;
+    struct PktRebuildWev const* const p = &self->packet._rebuild_wev;
+    int const view_id = WorldviewRegistry_Active(&app->worldviews);
+    int32_t zones[PKT_MAP_REBUILD_ZONES];
+    struct Worldview* view;
+
+    /* The root has no deck, and a cursor whose view died between the SET_ACTIVE_WORLD
+     * and now (a same-tick despawn) is a stale address. */
+    if( view_id == WORLDVIEW_ROOT || !WorldviewRegistry_IsLive(&app->worldviews, view_id) )
+    {
+        TORIRS_ERR(
+            "gameproto: REBUILD_WORLDENTITY with cursor on %s view %d -- dropped\n",
+            view_id == WORLDVIEW_ROOT ? "the root" : "a dead",
+            view_id);
+        return;
+    }
+    view = WorldviewRegistry_Get(&app->worldviews, view_id);
+    /* The grid can only be read with the size the view was spawned with. */
+    if( !PktRebuildWev_DecodeZones(p, view->size_x_tiles / 8, view->size_z_tiles / 8, zones) )
+    {
+        TORIRS_ERR(
+            "gameproto: REBUILD_WORLDENTITY grid does not match view %d's size -- dropped\n",
+            view_id);
+        return;
+    }
+    /* The wire base is the deck's south-west corner in absolute root tiles (deob
+     * field1405/field1395). The grid addresses whole zones: another base would shear every
+     * deck coordinate off by the remainder. */
+    if( p->base_x % 8 != 0 || p->base_z % 8 != 0 )
+    {
+        TORIRS_ERR(
+            "gameproto: REBUILD_WORLDENTITY base %d,%d not zone-aligned -- dropped\n",
+            p->base_x,
+            p->base_z);
+        return;
+    }
+    rebuild_instance_compute_chunks(self, zones);
+    App_WorldDeckStart(
+        app, view_id, p->base_x, p->base_z, self->chunks, self->chunk_count, zones);
+}
+
 static enum ToriRS_TaskStep
 Task_GameProtoExec_Step(
     struct ToriRS_Task* base,
@@ -417,9 +387,12 @@ Task_GameProtoExec_Step(
          * REBUILD_NORMAL, and then silence. */
         self->zone_x = self->packet._map_rebuild.zonex;
         self->zone_z = self->packet._map_rebuild.zonez;
-        /* The tail below (App_WorldRebuildBegin's root flags, the entity
-         * shift, camera/minimap, App_WorldLoadFinish) acts on the ROOT scene,
-         * whatever worldArea the packet carries (rebuild_view). */
+        /* Of the ROOT scene, whatever worldArea the packet carries. The deob's static
+         * rebuild (Statics.method12016) reads the leading worldArea short and discards
+         * it, then rebuilds client.field930 -- the top-level view's scene
+         * (client.method1711 asserts isTopLevel). Jagex does send a non-zero worldArea
+         * there: 10 under Taverley (RSProx index 4377, tick 258, the Witch's House
+         * basement). A boat's rebuild is REBUILD_WORLDENTITY, the branch below. */
         {
             int const forced = RS_RebuildRegion_TakeForced(&app->rebuild_region);
             int force = self->packet.packet_type == PKT_NAME_REBUILD_REGION || forced;
@@ -437,11 +410,7 @@ Task_GameProtoExec_Step(
             if( App_WorldJobPending(app) &&
                 (force || !RS_RebuildRegion_IsCentre(&app->rebuild_region, self->zone_x, self->zone_z)) )
                 App_WorldJobSupersede(app);
-            /* Asked before Begin, which would otherwise blank the viewport
-             * the background mode exists to keep. */
-            /* osrs1's REBUILD also places the local player, at its end. */
-            self->background = App_WorldJobWanted(app) && !self->packet._map_rebuild.local_valid;
-            if( !App_WorldRebuildBegin(app, self->zone_x, self->zone_z, force, self->background) )
+            if( !App_WorldRebuildBegin(app, self->zone_x, self->zone_z, force) )
                 PT_EXIT(&self->pt);
         }
 
@@ -453,238 +422,42 @@ Task_GameProtoExec_Step(
             rebuild_put_keys(self);
         if( self->packet._map_rebuild.map_square_count > 0 )
             rebuild_expect_maps(self);
-        /* What the low-memory mode's level change builds again
-         * (App_WorldLowmemLevelPoll). */
-        App_WorldRebuildRemember(
-            app, self->chunks, self->chunk_count, self->zone_x, self->zone_z,
-            self->packet._map_rebuild.zones);
-        /* Background mode (WorldRebuildJob_Background): the same rebuild
-         * as a world job. Its gather runs on the background queue while the
-         * old scene stays up and the pump holds every packet behind this
-         * one; the build and everything below the await here run at its
-         * commit (app_world_job.c), in this order. This task ends now --
-         * nothing is left parked on the FIFO for the job's duration. */
-        if( self->background )
+        /* The packets behind this one run on, onto the old scene until the new one's
+         * region is the world (app_world_job.c). */
         {
-            App_WorldJobStart(
-                app, self->chunks, self->chunk_count, self->zone_x, self->zone_z,
+            struct WorldAsk ask = { .view = WORLDVIEW_ROOT };
+
+            WorldAsk_Centre(
+                &ask,
+                self->zone_x,
+                self->zone_z,
+                app->revconfig_profile.memory.working_map,
+                self->chunks,
+                self->chunk_count,
                 self->packet._map_rebuild.zones);
-            PT_EXIT(&self->pt);
+            App_WorldJobStart(app, &ask);
         }
-        /* Kept for the plugins: @see game/rs_rebuild_region.h. */
-        _Static_assert(
-            RS_REBUILD_REGION_ZONES == PKT_MAP_REBUILD_ZONES, "the kept grid is the packet's");
-        RS_RebuildRegion_KeepInstance(
-            &app->rebuild_region, self->packet._map_rebuild.zones, self->zone_x, self->zone_z);
-        /* Entities carry scene-local coords relative to the old base;
-         * capture it so they can be shifted onto the new one (Client-TS
-         * shifts by mapBuildBaseX - mapBuildPrevBaseX). (world, builder)
-         * resolve through rebuild_view() at every use rather than into a
-         * local: locals do not survive the protothread await below. */
-        self->had_world =
-            WorldLoadState_Active(&app->world_load) && app->world && rebuild_view(self)->world->load_complete;
-        self->prev_base_x = self->had_world ? rebuild_view(self)->world->_base_tile_x : 0;
-        self->prev_base_z = self->had_world ? rebuild_view(self)->world->_base_tile_z : 0;
-        /* The load in its two halves, so the drain below can sit between
-         * them: the assets are awaited, then the build runs here, in place
-         * and in one piece. */
-        memset(&self->gather_report, 0, sizeof(self->gather_report));
-        /* This task owns the root view's built trigger from here to the
-         * finish: a continuation waiting out the rebuild parks on it. */
-        App_ViewRebuildBegin(app, &self->rebuild, WORLDVIEW_ROOT, ToriRS_TaskOwner(&self->task));
-        PT_TASK_AWAITSELF_IF(CreateTask_WorldGather(
-            app->provider, rebuild_view(self)->builder, app->frame_runner.queue, self->chunks,
-            self->chunk_count, self->zone_x, self->zone_z, app->revconfig_profile.memory.working_map,
-            self->packet._map_rebuild.zones, &self->gather_report));
-        if( rebuild_session_ended(self, 1) )
+        /* osrs1's rebuild places the local player itself, in the tiles of the scene that
+         * comes: as a teleport does, through the scene frame. With no scene yet there is
+         * nowhere to stand until there is. */
+        if( !self->packet._map_rebuild.local_valid )
             PT_EXIT(&self->pt);
-        /* The same C2 drain rule the boat branch below obeys, for the ROOT
-         * world: World_ResetSceneAlloc asserts the queue is empty.
-         *
-         * The per-tick drain (app_world_frame) cannot cover this. A despawn
-         * that arrives in the same packet pump as the rebuild — a boat sinking
-         * one packet before the teleport that follows it — queues an
-         * EntityRemoved that no tick has seen yet, and the rebuild execs
-         * behind it on the same serial queue. Draining rather than clearing is
-         * the point: the queue names scene elements, and this is the call
-         * that hands them to the plugins and frees them
-         * (ToriDraw_SceneElementRemove) before the reset makes their ids
-         * unreachable.
-         *
-         * After the gather, not before it. The old scene is live for as long
-         * as the assets take, and a loc change that was waiting on its model
-         * lands on the frame queue in that time (SpawnContinuation_Step ->
-         * World_SceneryRemove). Drained before the await, those removals
-         * reached the reset still queued: the build handed their element
-         * ids to new scenery, the next tick's drain freed them, and the
-         * next loc placed took an id a ground decoration still owned — six
-         * decorations gone after a walk into Lumbridge (2026-11-12). */
-        App_WorldDrainEntityRemovedFor(app, rebuild_view(self)->world);
-        App_WorldBuildPrepare(app, rebuild_view(self)->builder);
-        App_WorldStreamLeave(app);
-        WorldLoad_Build(
-            rebuild_view(self)->builder, self->chunks, self->chunk_count, self->zone_x,
-            self->zone_z, app->revconfig_profile.memory.working_map, self->packet._map_rebuild.zones);
-        App_WorldStreamBuilt(app);
-        WorldLoad_ReportTiming(&self->gather_report);
-        App_WorldBuildCachesCleanup(app);
-        /* The build replaced the scene synchronously (no frame renders in
-         * between): relocate the kept entities before any later packet or
-         * frame reads them, then run the post-load wiring (height fn,
-         * minimap bake, MAP_BUILD_COMPLETE). The entity shift lands between
-         * the build and App_WorldLoadFinish, which it must precede. */
-        if( self->had_world && rebuild_view(self)->world->load_complete )
-            App_WorldRebuildShift(
-                app,
-                rebuild_view(self)->world->_base_tile_x - self->prev_base_x,
-                rebuild_view(self)->world->_base_tile_z - self->prev_base_z);
-        App_WorldLoadFinish(app);
-        /* osrs1: the rebuild places the local player itself. */
-        if( self->packet._map_rebuild.local_valid )
+        while( App_WorldFirstWaits(app) )
+            TASK_AWAIT_TRIGGER(
+                &self->task,
+                &self->pt,
+                TORIRS_TASK_WAIT_TRIGGER,
+                App_ViewBuiltTrigger(app, WORLDVIEW_ROOT));
+        if( self->epoch == app->esync.epoch )
             RS_EntityInfo_PlaceLocal(
-                app, self->packet._map_rebuild.local_x, self->packet._map_rebuild.local_z,
+                app,
+                self->packet._map_rebuild.local_x,
+                self->packet._map_rebuild.local_z,
                 self->packet._map_rebuild.local_level);
-        App_ViewRebuildEnd(app, &self->rebuild, 1);
     }
     else if( self->packet.packet_type == PKT_NAME_REBUILD_WORLDENTITY )
     {
-        /* REBUILD_WORLDENTITY (SAILING_PLAN C2): stage the deck map into the
-         * ACTIVE view's own world through the same zone-template path a
-         * REBUILD_REGION takes — the deob loads it "exactly like a main-world
-         * rebuild" (SAILING.md §5). The target is the SET_ACTIVE_WORLD cursor
-         * (deob field5861; V3+ carries no view id on the wire), captured into
-         * the task before the first await: SERVER_TICK_END resets the cursor,
-         * and it execs behind this task on the same serial queue. */
-        self->wev_view_id = WorldviewRegistry_Active(&app->worldviews);
-        /* The root has no deck: its rebuilds arrive as REBUILD_NORMAL /
-         * REBUILD_REGION above, so a cursor still on the root here is a
-         * protocol violation — and a cursor whose view died between the
-         * SET_ACTIVE_WORLD and this exec (a same-tick despawn) is a stale
-         * address. Both are wire-driven states, guarded: the packet is
-         * dropped at the frame that caused it. */
-        if( self->wev_view_id == WORLDVIEW_ROOT ||
-            !WorldviewRegistry_IsLive(&app->worldviews, self->wev_view_id) )
-        {
-            fprintf(
-                stderr,
-                "gameproto: REBUILD_WORLDENTITY with cursor on %s view %d — dropped\n",
-                self->wev_view_id == WORLDVIEW_ROOT ? "the root" : "a dead",
-                self->wev_view_id);
-            PT_EXIT(&self->pt);
-        }
-        {
-            struct Worldview* view = wev_view(self);
-            int decoded;
-
-            /* Grid decode needs the view's spawn-time size — the reason the
-             * parse arm carried the bytes raw. A bitstream that does not
-             * match the size means the two ends disagree about this view:
-             * stop at the frame that caused it. */
-            decoded = PktRebuildWev_DecodeZones(
-                &self->packet._rebuild_wev,
-                view->size_x_tiles / 8,
-                view->size_z_tiles / 8,
-                self->wev_zones);
-            if( !decoded )
-            {
-                /* The bitstream and the view disagree about the deck's size:
-                 * a release build continuing here would stage a partially
-                 * decoded grid as if it were the deck. Drop the packet. */
-                fprintf(
-                    stderr,
-                    "gameproto: REBUILD_WORLDENTITY grid does not match view %d's "
-                    "size — dropped\n",
-                    self->wev_view_id);
-                PT_EXIT(&self->pt);
-            }
-
-            /* The World's scene is square; a non-square view leaves the
-             * extra zones 0 = void in the decoded grid. */
-            self->wev_scene_size = view->size_x_tiles > view->size_z_tiles
-                                       ? view->size_x_tiles
-                                       : view->size_z_tiles;
-
-            /* The wire base is the deck's SW corner in absolute root-world
-             * tiles (deob field1405/field1395) — the view's membership
-             * rectangle the spawn left at (0,0). The grid can only address
-             * whole zones, so an unaligned base means a desynced or
-             * malformed packet: staged anyway it would shear every deck
-             * coordinate off by the remainder. Drop it. */
-            if( self->packet._rebuild_wev.base_x % 8 != 0 ||
-                self->packet._rebuild_wev.base_z % 8 != 0 )
-            {
-                fprintf(
-                    stderr,
-                    "gameproto: REBUILD_WORLDENTITY base %d,%d not zone-aligned — "
-                    "dropped\n",
-                    self->packet._rebuild_wev.base_x,
-                    self->packet._rebuild_wev.base_z);
-                PT_EXIT(&self->pt);
-            }
-            view->base_x = self->packet._rebuild_wev.base_x;
-            view->base_z = self->packet._rebuild_wev.base_z;
-            /* The SET_ACTIVE_WORLD that aimed this rebuild named the DECK's own
-             * level (deob class100.field1400; RSProx 4281 sends 01 for every
-             * hull), already stored on the view by the exec. The carrier's
-             * level in its parent was taken from the parent at the spawn
-             * (App_WevSpawn). */
-
-            /* Pin the boat World's scene base to the wire base:
-             * World_ResetScene bases the scene at (center - size/16)*8, so
-             * center = base/8 + size/16 lands _base_tile exactly on it. */
-            self->zone_x = self->packet._rebuild_wev.base_x / 8 + self->wev_scene_size / 16;
-            self->zone_z = self->packet._rebuild_wev.base_z / 8 + self->wev_scene_size / 16;
-
-            rebuild_instance_compute_chunks(self, self->wev_zones);
-        }
-        /* Awaited like the root rebuild so later packets (zone state for the
-         * deck, entity info) exec against a landed world. The build sets
-         * load_complete; no entity shift (the view held nothing until now)
-         * and no MAP_BUILD_COMPLETE — the server gates that ack on the ROOT
-         * map load alone. */
-        if( ToriTelemetry_DebugEnv("TORIRS_WEV_DEBUG") )
-            fprintf(
-                stderr,
-                "wev: REBUILD view %d base %d,%d scene %d tiles, %d source "
-                "square(s)\n",
-                self->wev_view_id,
-                self->packet._rebuild_wev.base_x,
-                self->packet._rebuild_wev.base_z,
-                self->wev_scene_size,
-                self->chunk_count);
-        memset(&self->gather_report, 0, sizeof(self->gather_report));
-        App_ViewRebuildBegin(app, &self->rebuild, self->wev_view_id, ToriRS_TaskOwner(&self->task));
-        PT_TASK_AWAITSELF_IF(CreateTask_WorldGather(
-            app->provider, wev_view(self)->builder, app->frame_runner.queue, self->chunks,
-            self->chunk_count, self->zone_x, self->zone_z, self->wev_scene_size,
-            self->wev_zones, &self->gather_report));
-        if( rebuild_session_ended(self, 0) )
-            PT_EXIT(&self->pt);
-        /* C2 drain rule: the boat's own EntityRemoved queue must be empty
-         * before its rebuild resets the scene allocation
-         * (World_ResetSceneAlloc asserts exactly that). After the gather,
-         * for the root branch's reason. */
-        App_WorldDrainEntityRemovedFor(app, wev_view(self)->world);
-        WorldLoad_Build(
-            wev_view(self)->builder, self->chunks, self->chunk_count, self->zone_x,
-            self->zone_z, self->wev_scene_size, self->wev_zones);
-        WorldLoad_ReportTiming(&self->gather_report);
-        App_WorldBuildCachesCleanup(app);
-        /* The finish a root rebuild runs, for this view: its locs' LOC_ADD
-         * triggers, its ground stacks' models, its loc changes put back on
-         * the scene built from the map, its textures. A deck rebuild is
-         * server-driven. */
-        if( wev_view(self)->world->load_complete )
-            App_WorldViewLoadFinish(app, self->wev_view_id, 1);
-        App_ViewRebuildEnd(app, &self->rebuild, 1);
-        if( ToriTelemetry_DebugEnv("TORIRS_WEV_DEBUG") )
-            fprintf(
-                stderr,
-                "wev: REBUILD view %d landed, world base %d,%d load_complete=%d\n",
-                self->wev_view_id,
-                wev_view(self)->world->_base_tile_x,
-                wev_view(self)->world->_base_tile_z,
-                wev_view(self)->world->load_complete);
+        rebuild_deck(self);
         RedrawRequest_Raise(&app->redraw_request);
     }
     else if( self->packet.packet_type == PKT_NAME_PLAYER_INFO && WorldLoadState_Active(&app->world_load) )
@@ -824,10 +597,6 @@ static void
 Task_GameProtoExec_Free(struct ToriRS_Task* base)
 {
     struct Task_GameProtoExec* self = (struct Task_GameProtoExec*)base;
-    /* Freed mid-rebuild (a queue freed at shutdown): it is no longer under
-     * way. The view's built trigger was abandoned by this task's end, just
-     * before (task_free). */
-    App_ViewRebuildEnd(self->app, &self->rebuild, 0);
     gameproto_free(&self->packet);
     exec_task_release(self);
 }

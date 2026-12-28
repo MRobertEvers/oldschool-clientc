@@ -11,14 +11,10 @@ WorldLoadState_BeginLocal(struct WorldLoadState* state)
 }
 
 void
-WorldLoadState_BeginRebuild(
-    struct WorldLoadState* state,
-    int background)
+WorldLoadState_BeginRebuild(struct WorldLoadState* state)
 {
     assert(state);
     state->attempted = 1;
-    if( !background )
-        state->inflight = 1;
     state->server_driven = 1;
 }
 
@@ -65,13 +61,10 @@ WorldLoadState_Fail(struct WorldLoadState* state)
 }
 
 void
-WorldLoadState_Cancel(
-    struct WorldLoadState* state,
-    int job_idle)
+WorldLoadState_Cancel(struct WorldLoadState* state)
 {
     assert(state);
-    if( job_idle )
-        state->inflight = 0;
+    state->inflight = 0;
     state->server_driven = 0;
 }
 

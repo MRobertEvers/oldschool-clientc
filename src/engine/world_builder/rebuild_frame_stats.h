@@ -59,7 +59,6 @@ struct RebuildFrameStats
     int armed;
     int open;
     int closing;
-    int background;
     int frames;
     uint64_t max_us;
     uint64_t sum_us;
@@ -93,12 +92,9 @@ RebuildFrameStats_Reset(struct RebuildFrameStats* stats);
 int
 RebuildFrameStats_AfterPending(struct RebuildFrameStats const* stats);
 
-/** Open a window, forgetting everything the last one held. `background`: the
- *  rebuild is a background job. */
+/** Open a window, forgetting everything the last one held. */
 void
-RebuildFrameStats_Open(
-    struct RebuildFrameStats* stats,
-    int background);
+RebuildFrameStats_Open(struct RebuildFrameStats* stats);
 
 /** Take marks on every frame from now on, so a window's first frame can say
  *  where its time went before the window opened. Kept by Open; Reset
