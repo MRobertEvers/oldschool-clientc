@@ -9,6 +9,12 @@ This dry-runs every make target and names those rules. Run from src/.
 
     check_links.py [<object base>] [<target> ...]      no target: every one
 
+One make answers for many targets, so the makefile is read a few times and not
+once a target. `make -k` goes on past a target it has no rule for; one that
+stops the makefile itself ($(error): an argument or a cache it needs) ends the
+run, and that group is asked again in halves. A miss names the program that is
+linked: its name is in the rule.
+
 A rule may have the core from an object that was itself linked, or archived,
 from it (maped_test_client.o, server_test_core.o, torirspack_ssc.o): the dry run
 prints how each was made, so a file made with the core counts as the core.
@@ -42,15 +48,19 @@ def made_by(words):
         if os.path.basename(word).endswith('ar') and re.fullmatch(r'-?[rcsqDU]+', words[i + 1]):
             return words[i + 2]
     return None
-def dry_run(target):
-    """What make would run for `target`, or None when it has no answer. Its
-    output goes to a file, not a pipe: dry_shell.sh tells the two apart."""
+def dry_run(group):
+    """(what make would run for the targets of `group`, those it would not), or
+    None when one of them stopped it. Its output goes to a file, not a pipe:
+    dry_shell.sh tells the two apart."""
     with tempfile.TemporaryFile('w+', errors='replace') as out:
-        r = subprocess.run(['make', '-n', target, 'PLATFORM_OBJ_BASE=' + objbase, 'OBJVERIFY_SKIP=1',
+        r = subprocess.run(['make', '-k', '-n', *group, 'PLATFORM_OBJ_BASE=' + objbase, 'OBJVERIFY_SKIP=1',
                             'SHELL=' + os.path.join(HERE, 'dry_shell.sh')],
-                           stdout=out, stderr=subprocess.DEVNULL)
+                           stdout=out, stderr=subprocess.PIPE, text=True, errors='replace')
+        if re.search(r'^[^\n]*\*\*\* .*Stop\.$', re.sub(r'^make\[\d+\].*$', '', r.stderr, flags=re.M), re.M):
+            return None
+        refused = [t for t in group if re.search(r"^make: .*[`'\[]%s['\]]" % re.escape(t), r.stderr, re.M)]
         out.seek(0)
-        return out.read() if r.returncode == 0 else None
+        return out.read(), refused
 objbase = sys.argv[1] if len(sys.argv) > 1 else 'build_torimem'
 def first_miss(words):
     """The first source or object of a link that reaches ToriMem, or None."""
@@ -68,8 +78,9 @@ def first_miss(words):
                     return tok
     return None
 def read_run(text):
-    """The first link of a dry run that lacks the core, or None."""
+    """The links of a dry run that lack the core: {program: a source that needs it}."""
     carriers = set()
+    misses = {}
     for line in re.sub(r'\\\n', ' ', text).split('\n'):
         for cmd in re.split(r' (?:&&|;) ', line):
             # a continuation line starts with tabs: " \t\t-o x" must read as " -o x"
@@ -85,23 +96,27 @@ def read_run(text):
                 if made_by(words):
                     carriers.add(made_by(words))
             elif '-o' in words and first_miss(words):
-                return first_miss(words)
-    return None
-missing = 0
+                misses[made_by(words)] = first_miss(words)
+    return misses
+missing = {}
 unread = []
-for t in targets:
-    if t.startswith('.'):
-        continue
-    text = dry_run(t)
-    if text is None:
-        unread.append(t)
-        continue
-    hit = read_run(text)
-    if hit:
-        print('check-torimem-links: %s links %s without $(TORIMEM_SRCS)' % (t, hit))
-        missing += 1
+def check(group):
+    answer = dry_run(group)
+    if answer is not None:
+        missing.update(read_run(answer[0]))
+        unread.extend(answer[1])
+    elif len(group) == 1:
+        unread.append(group[0])
+    else:
+        check(group[:len(group) // 2])
+        check(group[len(group) // 2:])
+targets = [t for t in targets if not t.startswith('.')]
+if targets:
+    check(targets)
+for program, source in sorted(missing.items()):
+    print('check-torimem-links: %s links %s without $(TORIMEM_SRCS)' % (program, source))
 if unread:
     print('check-torimem-links: %d target(s) make would not dry-run (an argument or a cache they need): %s'
           % (len(unread), ' '.join(unread)))
-print('check-torimem-links: %d rule(s) missing the core' % missing)
+print('check-torimem-links: %d link(s) missing the core' % len(missing))
 sys.exit(1 if missing else 0)
