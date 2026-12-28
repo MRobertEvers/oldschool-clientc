@@ -1054,6 +1054,10 @@ main(
         printf("worldstream_sim %s: %d seeds, %ld of %ld frames over the period, %ld refreshes missed, %.0f MB "
                "over one picture\n",
             what, seeds, over, g_frames, g_missed, g_over_mb);
+    /* No refresh may be missed. A few frames may end just after their period (0.1 to 0.4 ms
+     * at 144 Hz on a machine 4 times slower): 62 of 192,782. It was 3 of 277,744 while a
+     * unit that cannot be cut had to fit eight times, and a slow phone then waited 14 s for
+     * an area (LEDGER_TAIL_DIV, ledger.h). */
     return strcmp(what, "gate") == 0 &&
-           (g_missed > 0 || over * 20000 > g_frames || g_over_mb > OVER_MB || broken > 0);
+           (g_missed > 0 || over * 2000 > g_frames || g_over_mb > OVER_MB || broken > 0);
 }
