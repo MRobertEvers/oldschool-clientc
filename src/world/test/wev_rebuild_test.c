@@ -10,14 +10,14 @@
  *      rejection when the bit count disagrees with the view size.
  *   3. The zone-template rebuild itself: a 1-zone raft deck sourced from
  *      Lumbridge castle (zone 402,402 in map square 50,50) built through
- *      CreateTask_WorldLoad into a BOAT world that shares the root's
+ *      the sealed region and zone tasks (world_whole.h) into a BOAT world that shares the root's
  *      ToriDraw scene — asserting the tiles and locs land in the boat world,
  *      the root world stays untouched, and the boat's heights match a real
  *      root-world Lumbridge rebuild tile for tile. Cache-backed, loud SKIP
  *      when ../cache.osrs239 is absent.
- *   4. The per-view element pools that make (3) survivable: with two worlds in
- *      ONE scene, a rebuild is a pool clear plus a dynamic-orphan sweep, and
- *      both used to be scene-global. So the same fixture rebuilds each view
+ *   4. The per-view element pools and zones that make (3) survivable: with two
+ *      worlds in ONE scene, a rebuild is its view's zones and a dynamic-orphan
+ *      sweep. So the same fixture rebuilds each view
  *      with the other already built and asserts neither one's elements move —
  *      then clears the boat's static pool the way App_WevDespawn does and
  *      asserts only the boat's elements go.
@@ -25,7 +25,7 @@
  *   5. The ROOT half of the same drain rule: an EntityRemoved queued on the
  *      root world (a despawn that arrived in the same packet pump as the
  *      rebuild) is drained — elements freed, not dropped — before
- *      WorldBuilder_RebuildCenterzoneBegin resets the scene allocation. Needs
+ *      the new world is swapped in, which asserts an empty queue. Needs
  *      no cache; never skips.
  *
  *   make -C src test-wev-rebuild    (runs from src/, cache at ../cache.osrs239)
@@ -42,7 +42,7 @@
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/torirs_types.h"
 #include "world/map/heightmap.h"
-#include "engine/world_builder/task_world_load.h"
+#include "engine/world_builder/test/world_whole.h"
 #include "engine/world_builder/world_builder.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/revpacket.h"
@@ -558,6 +558,8 @@ test_root_rebuild_drains_entity_removed(void)
     struct VarPManager varp;
     struct World* world;
     struct WorldBuilder* builder;
+    struct World* staged_world;
+    struct WorldBuilder* staged;
     struct App* app;
     struct WorldEntityFacet_IdleAnimations idle;
     struct World_Event const* removed;
@@ -574,7 +576,8 @@ test_root_rebuild_drains_entity_removed(void)
     TEST_WEVR_ASSERT(builder != NULL, "root builder allocates");
 
     /* The scene the player was standing in when the despawn arrived. */
-    WorldBuilder_RebuildCenterzoneBegin(builder, 50, 50, 64);
+    World_ResetScene(world, 50, 50, 64);
+    World_SetLoadComplete(world, true);
     TEST_WEVR_ASSERT(world->heightmap != NULL, "the first root rebuild allocated the scene");
 
     /* An npc with a live DYNAMIC element, despawned the way a wire despawn
@@ -619,11 +622,18 @@ test_root_rebuild_drains_entity_removed(void)
         !ToriDraw_SceneElementIsLive(scene, element),
         "the drain freed the removed entity's scene element rather than orphaning it");
 
-    /* The rebuild the teleport triggers. Before the fix this line aborted on
-     * `world->event_count == 0` in World_ResetSceneAlloc. */
-    WorldBuilder_RebuildCenterzoneBegin(builder, 51, 51, 64);
+    /* The rebuild the teleport triggers. Without the drain this aborts on
+     * `live->event_count == 0` in World_SwapScene. */
+    staged_world = World_New();
+    staged = WorldBuilder_New(staged_world, provider, scene, &varp);
+    World_ResetScene(staged_world, 51, 51, 64);
+    World_SetLoadComplete(staged_world, true);
+    WorldBuilder_RegionSwap(builder, staged);
+    WorldBuilder_ReconcileElements(builder);
+    WorldBuilder_Free(staged);
+    World_Free(staged_world);
     TEST_WEVR_ASSERT(
-        world->heightmap != NULL, "the root rebuild reallocated the scene after the drain");
+        world->heightmap != NULL, "the new world is in after the drain");
     TEST_WEVR_ASSERT(World_EventsCount(world) == 0, "the rebuild left the queue empty");
     TEST_WEVR_ASSERT(
         !ToriDraw_SceneElementIsLive(scene, element),
@@ -636,7 +646,7 @@ test_root_rebuild_drains_entity_removed(void)
     World_Free(world);
     VarPManager_Free(&varp);
     dat2_buildcache_free(bc);
-    printf("ok - the root rebuild drains EntityRemoved before World_ResetSceneAlloc\n");
+    printf("ok - the root rebuild drains EntityRemoved before the new world is swapped in\n");
 }
 
 /* World_ForeignDynamicClaimFn for test_deck_rebuild_keeps_tagged_rider: the
@@ -708,7 +718,8 @@ test_deck_rebuild_keeps_tagged_rider(void)
     TEST_WEVR_ASSERT(litter >= 0, "an unclaimed deck element allocates");
 
     WorldBuilder_SetForeignDynamicClaimFn(builder, claim_one_rider, &rider);
-    WorldBuilder_RebuildCenterzoneBegin(builder, 800, 800, 8);
+    /* What a commit does once the new region is in. */
+    WorldBuilder_ReconcileElements(builder);
 
     TEST_WEVR_ASSERT(
         ToriDraw_SceneElementIsLive(scene, rider),
@@ -726,6 +737,25 @@ test_deck_rebuild_keeps_tagged_rider(void)
     VarPManager_Free(&varp);
     dat2_buildcache_free(bc);
     printf("ok - a deck rebuild keeps a claimed rider whose element id is kind-tagged\n");
+}
+
+/* `builder`'s world made anew, whole. */
+static struct ToriRS_Task*
+world_task(
+    struct CacheProvider* provider,
+    struct WorldBuilder* builder,
+    int const* squares,
+    int square_count,
+    int zone_x,
+    int zone_z,
+    int scene_size,
+    int32_t const* zones,
+    struct WorldWhole* whole)
+{
+    struct WorldAsk ask =
+        WorldWhole_Ask(builder, squares, square_count, zone_x, zone_z, scene_size, zones);
+
+    return CreateTask_WorldWhole(provider, builder, &ask, whole);
 }
 
 static void
@@ -753,6 +783,8 @@ test_raft_deck_rebuild(char const* cache_dir)
     int32_t zones[PKT_MAP_REBUILD_ZONES];
     int chunks[2] = { RAFT_SRC_ZONE >> 3, RAFT_SRC_ZONE >> 3 };
     int boat_zone_center;
+    struct WorldWhole root_whole = { 0 };
+    struct WorldWhole boat_whole = { 0 };
     int boat_static_pool = TORIDRAW_SCENE_POOL_STATIC_VIEW(RAFT_VIEW_ID);
     int boat_dynamic_pool = TORIDRAW_SCENE_POOL_DYNAMIC_VIEW(RAFT_VIEW_ID);
     struct PoolSnapshot boat_deck;
@@ -850,9 +882,9 @@ test_raft_deck_rebuild(char const* cache_dir)
 
     run_task(
         queue, io, px,
-        CreateTask_WorldLoad(
-            provider, boat_builder, queue, chunks, 1, boat_zone_center, boat_zone_center, 8,
-            zones, NULL, NULL));
+        world_task(
+            provider, boat_builder, chunks, 1, boat_zone_center, boat_zone_center, 8, zones,
+            &boat_whole));
 
     TEST_WEVR_ASSERT(boat_world->_base_tile_x == RAFT_BASE_TILE, "boat base X pinned to the wire");
     TEST_WEVR_ASSERT(boat_world->_base_tile_z == RAFT_BASE_TILE, "boat base Z pinned to the wire");
@@ -908,9 +940,8 @@ test_raft_deck_rebuild(char const* cache_dir)
             }
         run_task(
             queue, io, px,
-            CreateTask_WorldLoad(
-                provider, root_builder, queue, root_chunks, count, 404, 404, 104, NULL, NULL,
-                NULL));
+            world_task(
+                provider, root_builder, root_chunks, count, 404, 404, 104, NULL, &root_whole));
         TEST_WEVR_ASSERT(root_world->load_complete, "root load completes");
         TEST_WEVR_ASSERT(
             World_TerrainCount(root_world) > 0, "root rebuild fills the root world");
@@ -924,9 +955,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     }
 
     /* --- The mainland's rebuild ran with the boat already built. ---------
-     * Before the pool split this is where the deck died: the root's
-     * ClearPool(STATIC) freed every element in the scene, and its dynamic
-     * reconcile swept every element no ROOT entity claimed. */
+     * The root's zones and its dynamic reconcile are its own view's. */
     pool_snapshot_assert_intact(
         &boat_deck, scene, "the root's rebuild left the deck's elements alone");
     TEST_WEVR_ASSERT(
@@ -946,15 +975,14 @@ test_raft_deck_rebuild(char const* cache_dir)
     root_entity_element = ToriDraw_SceneElementAddPool(scene, TORIDRAW_SCENE_POOL_DYNAMIC);
     TEST_WEVR_ASSERT(root_entity_element >= 0, "the root view's dynamic pool allocates");
 
-    /* World_ResetSceneAlloc asserts the world's EntityRemoved queue is drained
-     * before it reallocates; the live path drains at the exec branch, and this
+    /* World_SwapScene asserts the world's EntityRemoved queue is drained; this
      * fixture never spawns an entity, so the boat's queue is already empty. */
     TEST_WEVR_ASSERT(World_EventsCount(boat_world) == 0, "boat queue drained before the rebuild");
     run_task(
         queue, io, px,
-        CreateTask_WorldLoad(
-            provider, boat_builder, queue, chunks, 1, boat_zone_center, boat_zone_center, 8,
-            zones, NULL, NULL));
+        world_task(
+            provider, boat_builder, chunks, 1, boat_zone_center, boat_zone_center, 8, zones,
+            &boat_whole));
     TEST_WEVR_ASSERT(boat_world->load_complete, "boat reload completes");
 
     pool_snapshot_assert_intact(
@@ -977,6 +1005,7 @@ test_raft_deck_rebuild(char const* cache_dir)
      * sit in the scene forever, since no other view's clear can reach them. */
     pool_snapshot_take(&boat_deck_rebuilt, scene, boat_static_pool);
     TEST_WEVR_ASSERT(boat_deck_rebuilt.count > 0, "the rebuilt deck is in the view's static pool");
+    WorldWhole_Clear(&boat_whole, scene);
     ToriDraw_SceneClearPool(scene, boat_static_pool);
     ToriDraw_SceneClearPool(scene, boat_dynamic_pool);
     pool_snapshot_assert_gone(&boat_deck_rebuilt, scene, "despawn frees the deck's elements");
@@ -993,7 +1022,9 @@ test_raft_deck_rebuild(char const* cache_dir)
     {
         struct WorldviewRegistry registry;
         struct PoolSnapshot decks[WORLDVIEW_MAX];
+        struct WorldWhole wholes[WORLDVIEW_MAX];
         memset(decks,0,sizeof(decks));
+        memset(wholes,0,sizeof(wholes));
         WorldviewRegistry_Init(&registry);
         WorldviewRegistry_RegisterRoot(&registry,root_world,root_builder);
         int total=root_static.count;
@@ -1005,8 +1036,8 @@ test_raft_deck_rebuild(char const* cache_dir)
             int base=RAFT_BASE_TILE+id*16;
             /* A wire id that is not the slot, as a live server's are. */
             WorldviewRegistry_Register(&registry,id,1000+id,world,builder,base,RAFT_BASE_TILE,8,8,0);
-            run_task(queue,io,px,CreateTask_WorldLoad(provider,builder,queue,chunks,1,
-                base/8,RAFT_BASE_TILE/8,8,zones,NULL,NULL));
+            run_task(queue,io,px,world_task(provider,builder,chunks,1,
+                base/8,RAFT_BASE_TILE/8,8,zones,&wholes[id]));
             TEST_WEVR_ASSERT(world->load_complete && World_TerrainCount(world)>0 &&
                 world->entities.scenery.active_count>0,"every actual-cache deck finished terrain and loc loading");
             pool_snapshot_take(&decks[id],scene,TORIDRAW_SCENE_POOL_STATIC_VIEW(id));
@@ -1035,6 +1066,7 @@ test_raft_deck_rebuild(char const* cache_dir)
         ToriDraw_SceneElementSetPool(scene,actor,TORIDRAW_SCENE_POOL_DYNAMIC);
         for(int id=WORLDVIEW_MAX-1;id>0;--id)
         {
+            WorldWhole_Clear(&wholes[id],scene);
             ToriDraw_SceneClearPool(scene,TORIDRAW_SCENE_POOL_STATIC_VIEW(id));
             ToriDraw_SceneClearPool(scene,TORIDRAW_SCENE_POOL_DYNAMIC_VIEW(id));
             pool_snapshot_assert_gone(&decks[id],scene,"despawn frees only that deck at maximum occupancy");
@@ -1060,6 +1092,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     gameproto_free(&p);
     if(boat_builder)WorldBuilder_Free(boat_builder);
     if(boat_world)World_Free(boat_world);
+    WorldWhole_Clear(&root_whole, scene);
     WorldBuilder_Free(root_builder);
     World_Free(root_world);
     VarPManager_Free(&varp);

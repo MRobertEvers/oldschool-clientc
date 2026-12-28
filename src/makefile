@@ -8166,7 +8166,7 @@ test-wev-flat: $(OBJ_DIR) $(OBJS)
 # World entities (sailing, SAILING_PLAN C2): REBUILD_WORLDENTITY_V4 (op 109)
 # — the raw-carry parse arm, the view-sized bit-grid decode (13x13 stride,
 # whole-stream rejection), and a 1-zone raft deck rebuilt through
-# CreateTask_WorldLoad into a boat world sharing the root's ToriDraw scene,
+# world_whole.h into a boat world sharing the root's ToriDraw scene,
 # height-checked against a real root Lumbridge rebuild. Also the per-view
 # element pools that make one shared scene safe: each view rebuilt with the
 # other already built, plus the despawn sweep. Cache-backed against
@@ -8174,6 +8174,7 @@ test-wev-flat: $(OBJ_DIR) $(OBJS)
 test-wev-rebuild: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/wev_rebuild_test \
 		world/test/wev_rebuild_test.c \
+		engine/world_builder/test/world_whole.c \
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/wev_rebuild_test
 
