@@ -1246,7 +1246,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/dat2/task_dat2_enum_load.c engine/dat2/task_dat2_struct_load.c \
 	engine/dat2/task_dat2_param_load.c engine/dat2/task_dat2_invtype_load.c \
 	engine/dat2/task_dat2_varbit_load.c engine/dat2/task_dat2_varp_load.c \
-	engine/dat1/task_dat1_varbit_load.c \
+	engine/dat1/task_dat1_varp_load.c engine/dat1/task_dat1_varbit_load.c \
 	engine/dat2/task_dat2_dbrow_load.c engine/dat2/task_dat2_dbindex_load.c \
 	engine/dat2/task_dat2_dbtable_load.c \
 	engine/dat2/task_dat2_component_load.c \

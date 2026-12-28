@@ -483,6 +483,11 @@ VarPManager_LoadVarpDat(
             decode_varp_type(&types[i], &c);
     }
 
+    /* As varbit.dat's below: a decode that stops short, or runs out, has the
+     * shape of a record wrong. */
+    if( c.pos != size )
+        TORIRS_LOG("varp.dat: decoded %d types but consumed %zu of %zu bytes\n", count, c.pos, size);
+
     bool ok = VarPManager_SetVarpTypes(mgr, types, count);
     ToriMem_Free(ToriMem_Session(), types);
     return ok;

@@ -19,6 +19,14 @@ CreateTask_Dat1JagfileLoad(
     struct Dat1BuildCache* bc,
     int archive);
 
+/** Load every varplayer type into `varps`, once, at boot and before the varbits:
+ *  the dat1 counterpart of CreateTask_Dat2VarpLoad, from `varp.dat` in the config
+ *  jagfile. It declares the ids a varp write may name. */
+struct ToriRS_Task*
+CreateTask_Dat1VarpLoad(
+    struct CacheProvider* provider,
+    struct VarPManager* varps);
+
 struct ToriRS_Task*
 CreateTask_Dat1VarbitLoad(
     struct CacheProvider* provider,

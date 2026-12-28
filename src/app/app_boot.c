@@ -802,7 +802,8 @@ Task_AppBoot_Step(
      * varbits through the same VarPManager as CS2, so both need it.
      */
     /*
-     * Varplayer types first, and only on dat2.
+     * Varplayer types first. They declare the ids a varp write may name
+     * (VarPManager_Fault drops any other), so both eras need them.
      *
      * The client reads one field off a varplayer record — `clientcode`, the
      * marker that a varp drives behaviour baked into the client rather than a
@@ -814,9 +815,9 @@ Task_AppBoot_Step(
      * and SetVarbitTypes does not: the other order works only for as long as
      * nothing has written a varp in between.
      *
-     * dat1 keeps varplayers in `varp.dat` inside the config jagfile; that path
-     * has no loader and the classic revisions this tree boots have no
-     * clientcode-driven settings, so it stays untyped there.
+     * dat1 keeps varplayers in `varp.dat` inside the config jagfile. Its one
+     * clientcode the client acts on is 4, the sound effect volume, whose
+     * values are the ones app_varp_server_update reads.
      */
     /*
      * Everything from here to `RS_BootState_MarkConfigReady` is ONCE PER SESSION, not
@@ -837,7 +838,9 @@ Task_AppBoot_Step(
      * believes before a server speaks, so re-running them mid-session would
      * overwrite what the server said with a boot-time default.
      */
-    if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
+    if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind == APP_CACHE_DAT1 )
+        PT_TASK_AWAITSELF_IF(CreateTask_Dat1VarpLoad(app->provider, &app->varps));
+    else if( !RS_BootState_ConfigReady(&app->boot) )
         PT_TASK_AWAITSELF_IF(CreateTask_Dat2VarpLoad(app->provider, &app->varps));
 
     /*
