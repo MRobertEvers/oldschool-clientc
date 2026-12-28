@@ -597,7 +597,7 @@ static uint64_t quest_clock_step_ms(void)
  * when an asset lands.
  *
  * TORIRS_CONTENT_TEST_RACE=1, the RACE: held only for what the MAIN queue
- * holds, the one thing the frame contract (app.h) lets hold the game: the
+ * holds, the one thing the frame contract (app_work.h) lets hold the game: the
  * boot, a packet task waiting on work (a REBUILD's gather included;
  * App_MainQueueWaitsOnWork -- a READY one runs in the next logic cycle, so
  * holding the clock for it would hold it forever), and the client scripts'

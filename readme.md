@@ -172,7 +172,8 @@ There are three queues:
 | the load queue, `app->frame_runner` | reads and what is decoded from them; every task that can run does, each frame | does not wait, unless the main queue waits for one of them |
 | the later queue, `app->background_runner` | work nobody waits for, a unit at a time while the ledger says there is room | does not wait |
 
-The whole rule is the comment beside the three queues in [`src/app.h`](src/app.h).
+The whole rule is the first comment of [`src/app/work/app_work.h`](src/app/work/app_work.h);
+the folder holds the code that carries it out.
 
 ### Who may call whom
 
@@ -187,7 +188,7 @@ and any lower one.
 ### Where to go on
 
 1. [`src/main/main_frame.c`](src/main/main_frame.c), `MainFrame_Step`: one frame.
-2. [`src/app.h`](src/app.h), "THE FRAME CONTRACT": what a picture waits for, and what it does not.
+2. [`src/app/work/app_work.h`](src/app/work/app_work.h): what a picture waits for, and what it does not.
 3. The first comment of [`src/worldstream/worldstream.h`](src/worldstream/worldstream.h): how a new area comes in.
 4. [Inside the client](docs/CLIENT_INTERNALS.md): the graphics, audio and IO queues, the
    cache, JS5, the servers, the web lane, the command bus and the boot.

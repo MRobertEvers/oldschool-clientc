@@ -30,7 +30,7 @@
  * and does not ask.
  *
  * THE THREE QUEUES of the App, and what the runner enforces for each (the
- * frame contract is stated once, in app.h beside the three runners; `role`
+ * frame contract is stated once, in app/work/app_work.h; `role`
  * below is how a runner knows which one it is):
  *
  *   MAIN (app->packet_runner)  strict FIFO (`parallel` 0): EVERY root of
@@ -97,7 +97,7 @@ struct TaskRunner
     int progressed;
     /* Passes this queue has run and the tasks it has stepped: what the
      * frame's pumps read to tell whether a pump moved anything
-     * (app_frame.c, the main queue's drain). Behaviour, kept whatever
+     * (app_main_queue.c, the main queue's drain). Behaviour, kept whatever
      * telemetry says. */
     long passes;
     long tasks_run;
@@ -1260,7 +1260,7 @@ TaskRunner_StepUntil(
     assert(runner);
     assert(runner->pass);
     assert(deadline_us == 0 || runner->pass->slice.now_us);
-    /* The main and the parallel queue are drained, never given a deadline (app.h). */
+    /* The main and the parallel queue are drained, never given a deadline (app_work.h). */
     if( deadline_us != 0 && (runner->role == TASK_RUNNER_ROLE_PARALLEL || runner->role == TASK_RUNNER_ROLE_MAIN) )
     {
         TaskRunner_ContractBreach("a queue that is drained was given a deadline: only the background queue is sliced");

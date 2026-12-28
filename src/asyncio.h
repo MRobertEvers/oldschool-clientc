@@ -243,7 +243,7 @@ struct ToriRS_Slice
      * queue (or a runner with no role, a test's). Set by the runner for the
      * pass it gives a deadline (TaskRunner_StepUntil), and by nothing else.
      *
-     * Only the background queue is given a slice (the frame contract, app.h).
+     * Only the background queue is given a slice (the frame contract, app_work.h).
      * On any other every unit fits.
      */
     int sliced;

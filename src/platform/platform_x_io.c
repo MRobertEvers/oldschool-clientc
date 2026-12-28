@@ -2214,7 +2214,7 @@ remote_pending_alloc(struct PlatformX_IO* px)
  * cache read the disk would answer inside Process is parked instead and
  * answered by the first Pump at least n ms later -- the shape of a JS5 or
  * browser read, on a lane whose reads are otherwise never pending. A
- * diagnostic for the frame contract's waits (app.h, beside the runners): what
+ * diagnostic for the frame contract's waits (app_work.h): what
  * the queues and the frame loop do while every task waits on a read
  * (ToriRS_Pacer_LoopWait's NAP) can be run on any native lane with a local
  * cache. 0 or unset: off. The content test refuses it (content_test.c): its

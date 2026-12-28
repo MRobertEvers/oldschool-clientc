@@ -22,7 +22,7 @@
  * [preload:interface] and [preload:media] steps): the preload decompresses
  * the two jagfiles and indexes the interfaces "data" file (ui/ifstore.h) on
  * the main queue under the loading bar, before the boot bakes anything. So
- * this task, on the provider's asset queue (the parallel queue; app.h, THE
+ * this task, on the provider's asset queue (the parallel queue; app_work.h, THE
  * FRAME CONTRACT), only decodes and converts the subtree and resolves its
  * sprite refs, in the pump it is first stepped in. It reads nothing and hands
  * nothing to another queue.

@@ -1,5 +1,5 @@
 /*
- * The frame contract's queue half (app.h, beside the three runners), held by
+ * The frame contract's queue half (app/work/app_work.h), held by
  * the runner itself (task_runner.h) and checked here with no App.
  *
  * Pins:

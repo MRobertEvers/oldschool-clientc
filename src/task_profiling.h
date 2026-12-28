@@ -109,7 +109,7 @@ struct TaskRunnerProf
     char longest_unit_name[32];
     char unit_named[16][32];
     int unit_named_count;
-    /** TORIRS_TASKQ_STATS (app_frame.c): the reads this queue's passes handed
+    /** TORIRS_TASKQ_STATS (app_work_checks.c): the reads this queue's passes handed
      *  the platform since the App last read them, and the most one pass
      *  handed it. Measurement only. */
     uint64_t reads_sent;

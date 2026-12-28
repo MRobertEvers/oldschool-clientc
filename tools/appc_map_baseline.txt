@@ -462,4 +462,6 @@ src/replay/replay_world_apply.c
 # gone. Teardown order is app.c's to state; the pool itself is the executor's.
 # Raised to 1253 on 2026-12-28: the check was red at v3 5c7491de1, whose App_Init
 # refuses a revconfig with an actor_spotanims it does not know (nine lines).
-app.c-lines: 1253
+# Lowered to 1202 the same day: the three queues are made and freed in
+# src/app/work/app_work_init.c.
+app.c-lines: 1202

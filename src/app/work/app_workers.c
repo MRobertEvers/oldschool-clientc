@@ -43,6 +43,13 @@ App_WorkerThreadOffered(struct App* app)
     return ToriPlatform_WorkerThread_Budget(app->worker_thread)->workers > 0;
 }
 
+bool
+App_WorkerBusy(struct App const* app)
+{
+    assert(app);
+    return app->coop && CoopBridge_WorkerBusy(app->coop);
+}
+
 /*
  * The platform's worker thread, and who sends to it: the coop bridge (sealed tasks).
  */

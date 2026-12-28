@@ -103,7 +103,7 @@ char const*
 SettleGate_ReasonName(enum SettleGateReason reason);
 
 /**
- * Is this reason the PACKET SIDE's (the frame contract, app.h): the only
+ * Is this reason the PACKET SIDE's (the frame contract, app_work.h): the only
  * side that may withhold a frame. Every reason the gate has is: the owed
  * script settle (scripts on the main queue), the main queue's latch, the
  * packets that wait for the first world, the open server tick, and held scripts or undrained host requests (the

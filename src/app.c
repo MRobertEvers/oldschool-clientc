@@ -276,59 +276,12 @@ App_Init(
     if( torirs_env_compat() && atoi(torirs_env_compat()) != 0 )
         ToriDraw_RasterSetCompat(true);
 
-    /* Phase 1: task runtime + disk. The runner owns the frame queue every
-     * other phase loads through. */
-    app->frame_runner.pass = ToriRS_Pass_New();
-    /* One runner: the three queues share one trigger state (app.h). */
-    ToriRS_TriggerState_Init(&app->trigger_state);
-    app->frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-    app->frame_runner.px = Platform_IO_New();
-    assert(app->frame_runner.px != NULL);
-#if defined(TORIRS_PLATFORM_WEB)
-    /* What the executor keeps of the cache is on this heap: the revision says how
-     * much. */
-    PlatformWeb_IO_SetResidentBudget(
-        app->frame_runner.px, (uint32_t)app->revconfig_profile.memory.archive_resident_mb << 20);
-#endif
-    /* TORIRS_IO_DEFER_FRAMES counts this client's frames. */
-    Platform_IO_SetFrameSource(app->frame_runner.px, &app->frame_clock.serial.run_once);
-    /* The frame budget never holds a sequence's reads (app_io_may_hold). */
-    Platform_IO_SetHoldFilter(app->frame_runner.px, app_io_may_hold, app);
-    /*
-     * The asset pipeline runs its tasks in parallel.
-     *
-     * Nothing downstream of a cache read cares which of a region's models,
-     * textures or sprites lands first -- they are independent reads with a
-     * common consumer -- and making each wait for the last is what put a
-     * network round trip between every group of the couple of thousand a
-     * login streams. The game-action queue below stays strictly ordered,
-     * because the server chose the order of the packets that fill it.
-     *
-     * TORIRS_SERIAL_ASSETS puts this queue back in single file. It is the A/B
-     * the change was measured with, and the first thing to try if a load ever
-     * looks order-dependent when it should not be.
-     */
-    app->frame_runner.parallel = getenv("TORIRS_SERIAL_ASSETS") == NULL;
+    /* Phase 1: task runtime + disk: the three queues every other phase loads
+     * through (app/work/app_work_init.c). */
+    app_work_init(app);
 
     /* Render skip (app_render.c): TORIRS_RENDER_SKIP=1 starts with it on. */
     app_render_skip_init(app);
-
-    /* Serial game-action pipeline: own queue + io slots, SHARED platform
-     * pump (there is exactly one IO backend). */
-    app->packet_runner.pass = ToriRS_Pass_New();
-    ToriRS_Pass_ShareDoor(app->packet_runner.pass, app->frame_runner.pass->door);
-    app->packet_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-    app->packet_runner.px = app->frame_runner.px;
-    /* Only the main queue's head runs, so what a task on it awaits runs
-     * beside it on the parallel queue (Task_Spawn). The parallel and the
-     * background queue keep their children. */
-    ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
-
-    /* The background queue (app_world_job.c): given time, never drained. */
-    app_background_runner_init(app);
-    ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
 
 #if defined(TORIRS_PLATFORM_WEB)
     /*
@@ -1166,11 +1119,7 @@ App_Shutdown(struct App* app)
     Assets_Close(app->assets);
     /* While the queue of a task one waits for is still there. */
     RS_Pending_FreeAll(app->pending);
-    app_background_runner_free(app);
-    ToriRS_TaskQueue_Free(app->packet_runner.queue);
-    ToriRS_Pass_Free(app->packet_runner.pass);
-    ToriRS_TaskQueue_Free(app->frame_runner.queue);
-    ToriRS_Pass_Free(app->frame_runner.pass);
+    app_work_free(app);
     /* A task that waits for its loads leaves the assets table as it is freed, and
      * finds that by its provider. */
     CacheMounts_CloseBuildCaches(&app->cache_mounts);

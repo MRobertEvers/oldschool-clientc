@@ -223,7 +223,7 @@ int web_pump_armed;
  * per link.
  *
  * What it steps is App_PumpAsync's between-frames pump, and that is the
- * frame contract's (app.h): the parallel queue drained to a standstill, the
+ * frame contract's (app_work.h): the parallel queue drained to a standstill, the
  * continuations that waited for it, the main queue's head -- a packet, a mount,
  * the boot -- unless it asked for a frame that has not been shown yet, which it
  * then waits for; then the deferred tasks whose own reads landed take their

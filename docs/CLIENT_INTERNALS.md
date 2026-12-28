@@ -3,8 +3,8 @@
 Reference for the parts named in the [readme](../readme.md)'s "Architecture": the
 order of a frame, the graphics, audio and IO queues, the cache, JS5, the servers,
 the web lane, the command bus and the boot. What a picture waits for, and what may
-run after it, is stated once, beside the three task queues in
-[`src/app.h`](../src/app.h).
+run after it, is stated once, in
+[`src/app/work/app_work.h`](../src/app/work/app_work.h).
 
 ## The executor: one frame, in order
 

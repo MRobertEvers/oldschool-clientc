@@ -1587,7 +1587,7 @@ app_open_tree(
      * there are no packets, so the boot is the main thread's job, and the
      * main queue is the one queue on which a task may ask for a frame -- the
      * whole point of a preload is to show the bar moving, and the boot's own
-     * stages ask too (frame contract, app.h). The preload runs inline in the
+     * stages ask too (frame contract, app_work.h). The preload runs inline in the
      * boot, so its requests are the boot's; what it fans out (index opens,
      * prefetch waves) still goes on the parallel queue, where the reads
      * overlap as they always have.

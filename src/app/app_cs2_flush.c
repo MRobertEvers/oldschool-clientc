@@ -127,7 +127,7 @@ app_cs2_enqueue_followups(struct App* app)
  * and resumes settlement on a later host turn.
  *
  * The scripts are tasks on the MAIN queue, and this is the packet side of
- * the frame contract (app.h): it withholds the frame until they settle. A
+ * the frame contract (app_work.h): it withholds the frame until they settle. A
  * script posted behind a packet runs after that packet, so the settle also
  * finishes whatever was posted ahead of its scripts; it pops no packet (the
  * pump's rules for that stay in app_net.c). The parallel queue is stepped

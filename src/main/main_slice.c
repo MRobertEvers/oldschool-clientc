@@ -19,7 +19,7 @@
  *
  * A FRAME-LOCKED RUN has no sliced step: its sliced work is counted and done
  * inside the frame (app_slice_early); but one whose time is priced has
- * (app/app_priced_run.c).
+ * (app/work/app_priced_run.c).
  */
 #include "main/main_internal.h"
 

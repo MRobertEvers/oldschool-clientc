@@ -1009,6 +1009,21 @@ MAIN_SRCS = main.c \
 	main/main_trace.c \
 	main/main_web.c
 
+# What the picture waits for and what may run later (app/work/app_work.h).
+APP_WORK_SRCS = \
+	app/work/app_after_picture.c \
+	app/work/app_between_turns.c \
+	app/work/app_frame_room.c \
+	app/work/app_later_queue.c \
+	app/work/app_load_queue.c \
+	app/work/app_main_queue.c \
+	app/work/app_priced_run.c \
+	app/work/app_waited.c \
+	app/work/app_work_checks.c \
+	app/work/app_work_init.c \
+	app/work/app_work_left.c \
+	app/work/app_workers.c
+
 SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	clock/game_clock.c \
 	$(TORIMEM_SRCS) \
@@ -1018,9 +1033,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_cs2_jit.c \
 	app/app_editor_session.c \
 	app/app_features.c \
-	app/app_workers.c \
-	app/app_priced_run.c \
-	app/app_waited.c \
+	$(APP_WORK_SRCS) \
 	app/app_device_lock.c \
 	app/app_script_debug.c \
 	app/app_scene_export.c \

@@ -13,7 +13,7 @@
  *   - one on a load of its own, started in the drain's own pass of the
  *     parallel queue, while the held list is long (its read joins the tail).
  *
- * The drain below is the App's (app_frame.c app_drain_main_body), step for
+ * The drain below is the App's (app_main_queue.c app_drain_main_body), step for
  * step: settle the main queue; while its head is parked, one BUDGETED pass of the
  * parallel queue. What the head waits for has the mark (task_trigger.h): its held read
  * is answered when it gets it, and none it asks for later is held. Both
@@ -216,7 +216,7 @@ runner_init(
     runner->role = role;
 }
 
-/* What the App's hooks do (app/app_waited.c). */
+/* What the App's hooks do (app/work/app_waited.c). */
 struct Hooked
 {
     struct PlatformX_IO* px;
