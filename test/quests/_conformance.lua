@@ -11897,17 +11897,23 @@ return {
             t.ticklog.mark("seam.eat_delay_clocks")
             local _, marks = t.ticklog.rows({ kind = "mark" })
             local since = marks[#marks].serial
-            local gs, hcur, guard, engaged, last_hit, ate = nil, since, 0, false, nil, false
+            -- The watched goblin twice over: `gs` its world slot (the tick log's),
+            -- `gc` its client slot (every press).  A press by name goes to the
+            -- NEAREST copy: with another goblin nearer it fought that one while
+            -- this row watched the first, and measured nothing to its end.
+            local gs, gc, hcur, guard, engaged, last_hit, ate = nil, nil, since, 0, false, nil, false
             local plain, eaten = {}, {}
             while guard < 160 and #eaten < 2 do
                 local nr, nrow = by_symbol(GOB)
                 if nr ~= "ok" then
                     setup_cheat("::spawn " .. GOB .. " 1")
                     settle(2)
-                    gs, engaged, last_hit, ate = nil, false, nil, false
+                    gs, gc, engaged, last_hit, ate = nil, nil, false, nil, false
                 else
-                    if gs == nil then gs = select(2, t.ticklog.slot(nrow)) end
-                    if not engaged then engaged = (attack(GOB, 2, 10) == "ok") end
+                    if gs == nil then
+                        gs, gc = select(2, t.ticklog.slot(nrow)), nrow.slot
+                    end
+                    if not engaged then engaged = (attack(GOB, 2, 10, { slot = gc }) == "ok") end
                 end
                 settle(1)
                 guard = guard + 1
@@ -11920,12 +11926,12 @@ return {
                     if is_table(died) and #died > 0 then
                         setup_cheat("::spawn " .. GOB .. " 1")
                         settle(2)
-                        gs, engaged, last_hit, ate = nil, false, nil, false
+                        gs, gc, engaged, last_hit, ate = nil, nil, false, nil, false
                         local _, _, rows = t.npc.tiles(GOB, 2)
                         if is_table(rows) and rows[1] then
-                            gs = select(2, t.ticklog.slot(rows[1]))
+                            gs, gc = select(2, t.ticklog.slot(rows[1])), rows[1].slot
                             if gs ~= nil then
-                                engaged = (attack(GOB, 2, 10, { slot = rows[1].slot }) == "ok")
+                                engaged = (attack(GOB, 2, 10, { slot = gc }) == "ok")
                             end
                         end
                     end
@@ -11946,7 +11952,7 @@ return {
                             -- so the target is clicked again, as a player
                             -- does: the eat's +3 is on the action delay, not
                             -- on the click, and still shows in the next swing.
-                            attack(GOB, 2, 10)
+                            attack(GOB, 2, 10, { slot = gc })
                         end
                     end
                 end
