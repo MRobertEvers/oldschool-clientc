@@ -46,6 +46,7 @@
 #include "platform/platform_worker_io.h"
 #include "task_trigger.h"
 #include "engine/world_builder/world_asset_source.h"
+#include "engine/world_builder/world_gather.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "toridraw_element_id.h"
 #include "toridraw_shared_model.h"
