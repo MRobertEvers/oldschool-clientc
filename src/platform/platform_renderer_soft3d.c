@@ -1302,7 +1302,7 @@ soft3d_black_world(struct ToriPlatform_Renderer_Soft3D* soft)
     vp = viewport_from_scissor(
         soft, 0, 0, soft->scaled ? soft->layout_w : soft->width, soft->scaled ? soft->layout_h : soft->height);
     ToriDraw2D_FillRect(
-        &vp, world->clip_left, world->clip_top, world->clip_right, world->clip_bottom, 0x000000, soft->pixels);
+        &vp, world->clip_left, world->clip_top, world->clip_right, world->clip_bottom, (int)0xFF000000u, soft->pixels);
 }
 
 /* ---- convex polygon ------------------------------------------------------ *
