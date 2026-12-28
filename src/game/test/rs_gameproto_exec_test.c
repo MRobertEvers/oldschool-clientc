@@ -232,11 +232,24 @@ test_list_400(
     int len = 0;
 
     assert(csoc);
+    /* Old School's launch build is the one wire without the two lists: rsprot
+     * has no osrs1 codec for them, so its client frames and drops both
+     * (src/net/rev/osrs1/osrs1_exec.c, docs/PACK_REVCONFIG.md). Pinned both
+     * ways: a codec written for it brings it into the test below. */
+    if( strcmp(rev->name, "osrs1") == 0 )
+    {
+        TEST_EXEC_ASSERT(rev->packetin_wire(PKT_NAME_UPDATE_FRIENDLIST) < 0,
+            "osrs1 has UPDATE_FRIENDLIST now: test its list as every other wire's");
+        TEST_EXEC_ASSERT(rev->packetin_wire(PKT_NAME_UPDATE_IGNORELIST) < 0,
+            "osrs1 has UPDATE_IGNORELIST now: test its list as every other wire's");
+        free(csoc);
+        return;
+    }
     RS_Social_Init(csoc);
     cs.social = csoc;
     cs.chat_clock = &clock;
-    TEST_EXEC_ASSERT(rev->packetin_wire(PKT_NAME_UPDATE_FRIENDLIST) >= 0, "every wire has UPDATE_FRIENDLIST");
-    TEST_EXEC_ASSERT(rev->packetin_wire(PKT_NAME_UPDATE_IGNORELIST) >= 0, "every wire has UPDATE_IGNORELIST");
+    TEST_EXEC_ASSERT(rev->packetin_wire(PKT_NAME_UPDATE_FRIENDLIST) >= 0, "every wire but osrs1 has UPDATE_FRIENDLIST");
+    TEST_EXEC_ASSERT(rev->packetin_wire(PKT_NAME_UPDATE_IGNORELIST) >= 0, "every wire but osrs1 has UPDATE_IGNORELIST");
 
     if( rs_wire )
     {
@@ -2607,6 +2620,8 @@ main(void)
         App_PendingInit(app);
         app->phase.app_state = APP_STATE_READY;
         app->tree = UITree_New(8);
+        /* As App_Init: a move tells the tree's on_sub_change hooks, through the host. */
+        app->host.tree = app->tree;
         memset(&spec, 0, sizeof(spec));
         memset(&layer_behavior, 0, sizeof(layer_behavior));
         spec.behavior = &layer_behavior;
