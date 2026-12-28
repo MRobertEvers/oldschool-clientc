@@ -17281,6 +17281,7 @@ return {
             local play = verb("chat", "play")
             local log_start = verb("ticklog", "start")
             local log_rows = verb("ticklog", "rows")
+            local log_mark = verb("ticklog", "mark")
             if not enter then return missing("raid", "enter") end
             if not start_tile then return missing("raid", "start_tile") end
             if not walk_to then return missing("player", "walk_to") end
@@ -17288,6 +17289,7 @@ return {
             if not play then return missing("chat", "play") end
             if not log_start then return missing("ticklog", "start") end
             if not log_rows then return missing("ticklog", "rows") end
+            if not log_mark then return missing("ticklog", "mark") end
             setup_cheat("::setlevel hitpoints 99")
             setup_cheat("::setlevel defence 99")
             local entered, entered_detail = enter("tob", "nylocas", { mode = "entry" })
@@ -17302,21 +17304,30 @@ return {
                 setup_cheat("::tobout")
                 return "refused", "barrier " .. tostring(clicked) .. " " .. describe(click_detail) .. ", confirm " .. tostring(played) .. " " .. describe(play_detail)
             end
+            -- This row's own log, each row of it read once: read from the start
+            -- of the log every five ticks, the whole world's animations spent
+            -- the driver's per-resume budget (400,000), and the swings of the
+            -- row before this one counted here.
+            log_mark("seam.nylocas_swing_rolls_accuracy")
+            local _, own_marks = log_rows({ kind = "mark" })
+            local anims_from = own_marks[#own_marks].serial
+            local hits_from = anims_from
             local swings, zeros, landed, top = 0, 0, 0, 0
+            local attacks = {}
             for _ = 1, 40 do
                 settle(5)
-                swings, zeros, landed, top = 0, 0, 0, 0
-                local attacks = {}
-                local _, anims = log_rows({ kind = "npc_anim" })
+                local _, anims = log_rows({ kind = "npc_anim", since = anims_from })
                 for _, a in ipairs(anims or {}) do
+                    anims_from = math.max(anims_from, a.serial)
                     if a.seq == 7989 or a.seq == 7999 or a.seq == 8004 then
                         attacks[a.slot] = attacks[a.slot] or {}
                         local list = attacks[a.slot]
                         list[#list + 1] = a.tick
                     end
                 end
-                local _, hits = log_rows({ kind = "hit_player" })
+                local _, hits = log_rows({ kind = "hit_player", since = hits_from })
                 for _, h in ipairs(hits or {}) do
+                    hits_from = math.max(hits_from, h.serial)
                     local at = nil
                     for _, tick in ipairs(attacks[h.npc_slot] or {}) do
                         if tick <= h.tick and (at == nil or tick > at) then at = tick end
@@ -19239,13 +19250,17 @@ return {
                 end
                 ticks(1)
             end
+            -- The deaths judged end here, and the eight ticks after are theirs to
+            -- despawn in: the raider and the mate go on hitting through them, and
+            -- a small that died on the tick the log was read had no despawn yet.
+            local _, judged_to = now_tick()
             ticks(8)
             local _, deaths = t.ticklog.rows({ kind = "npc_death", since = base })
             local _, anims = t.ticklog.rows({ kind = "npc_anim", since = base })
             local _, frees = t.ticklog.rows({ kind = "npc_free", since = base })
             local n, walking, bad, bad_text = 0, 0, 0, {}
             for _, d in ipairs(deaths) do
-                if SMALL[d.type] then
+                if SMALL[d.type] and d.tick <= judged_to then
                     local D, anim, free = d.tick, nil, nil
                     for _, x in ipairs(anims) do
                         if x.slot == d.slot and x.tick >= D and x.tick <= D + 8 and DEATHSEQ[x.seq] then anim = x.tick break end
