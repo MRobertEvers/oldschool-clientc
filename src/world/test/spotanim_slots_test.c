@@ -110,7 +110,8 @@ test_every_slot_is_its_own(void)
     World_NpcDespawn(world, npc);
     World_PlayerDespawn(world, player);
     World_EventsClear(world);
-    TEST_ASSERT(scene_live_blocks() == before, "both despawns free their lists");
+    /* One is left: the event table, made with the first event. */
+    TEST_ASSERT(scene_live_blocks() == before + 1, "both despawns free their lists");
 
     npc = World_NpcSpawn(world, 3, 500, 0, 10, 10, 1, World_TestDefaultIdle());
     World_NpcSetSpotanim(world, npc, 200, 77, 0, 0, false);
