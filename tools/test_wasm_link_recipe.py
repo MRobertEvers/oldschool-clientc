@@ -6,6 +6,8 @@ into $(OBJ_DIR), and runs tools/wasm_func_size_check.py. The makefile has no
 .DELETE_ON_ERROR, so a step after the link that fails without deleting the
 module leaves a complete torirs.js newer than its objects: the next make calls
 it up to date and ships a module whose function sizes were never checked.
+A build that fails BEFORE the link must leave none either: `all` deletes the
+module then, so what is served is never the last one that linked.
 That happened to the map move: a command-line LDFLAGS drops
 --emit-symbol-map, emcc writes no map, `mv` failed, and the module stayed.
 
@@ -20,9 +22,11 @@ Run: python3 tools/test_wasm_link_recipe.py   (or make -C src test-wasm-link-rec
 
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
@@ -73,20 +77,28 @@ def check(cond, what):
         failures.append(what)
 
 
-def make(tmp, stub, extra, dry=False):
+def environment():
     env = dict(os.environ)
     # Run from `make test-wasm-link-recipe`, the parent's command-line
     # variables would reach this make through MAKEFLAGS.
     for key in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES"):
         env.pop(key, None)
+    return env
+
+
+def command(tmp, stub, extra, dry=False, goal=None):
     target = os.path.join(tmp, "out", "torirs.js")
-    cmd = ["make", "-C", SRC] + (["-n"] if dry else []) + [
+    return ["make", "-C", SRC] + (["-n"] if dry else []) + [
         "PLATFORM=web", "OPT=1", "OBJS=", "OBJVERIFY_SKIP=1",
         "CC=" + stub, "PLATFORM_CC=" + stub,
         "PLATFORM_OBJ_BASE=" + os.path.join(tmp, "obj"),
         "PLATFORM_TARGET=" + target,
-    ] + extra + [target]
-    r = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    ] + extra + [goal or target]
+
+
+def make(tmp, stub, extra, dry=False, goal=None):
+    r = subprocess.run(command(tmp, stub, extra, dry, goal), capture_output=True, text=True,
+                       env=environment())
     return r.returncode, r.stdout + r.stderr
 
 
@@ -174,6 +186,49 @@ def run_cases(tmp):
     check(code != 0, "make fails")
     check(not os.path.exists(target), "module deleted, so the next make relinks")
     check(not os.path.exists(objmap), "the previous link's symbol map is gone")
+
+    print("case: `all` that fails to compile -> the module from before is gone")
+    out_dir = os.path.dirname(target)
+    old = [os.path.join(out_dir, n) for n in
+           ("torirs.js", "torirs.wasm", "torirs_worker_module.js", "torirs_worker_module.wasm")]
+
+    def plant():
+        for path in old:
+            with open(path, "w") as f:
+                f.write("the last build's")
+
+    broken = os.path.join(tmp, "stub_broken_cc")
+    with open(broken, "w") as f:
+        f.write("#!/bin/sh\nexit 1\n")
+    os.chmod(broken, 0o755)
+    plant()
+    code, out = make(tmp, broken, [], goal="all")
+    check(code != 0, "make fails")
+    for path in old:
+        check(not os.path.exists(path), "no old %s left" % os.path.basename(path))
+
+    print("case: `all` interrupted while it compiles -> the same")
+    if os.name == "posix":
+        started = os.path.join(tmp, "compiling")
+        slow = os.path.join(tmp, "stub_slow_cc")
+        with open(slow, "w") as f:
+            f.write("#!/bin/sh\ntouch %s\nsleep 60\n" % started)
+        os.chmod(slow, 0o755)
+        plant()
+        p = subprocess.Popen(command(tmp, slow, [], goal="all"), stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, env=environment(), start_new_session=True)
+        for _ in range(600):
+            if os.path.exists(started):
+                break
+            time.sleep(0.1)
+        os.killpg(p.pid, signal.SIGINT)  # as Ctrl-C does: the whole group
+        check(p.wait(timeout=60) != 0, "make fails")
+        check(not any(os.path.exists(path) for path in old), "no old module left")
+
+    print("case: `all` as a dry run -> deletes nothing")
+    plant()
+    make(tmp, broken, [], dry=True, goal="all")
+    check(all(os.path.exists(path) for path in old), "every file still there")
 
 
 if __name__ == "__main__":

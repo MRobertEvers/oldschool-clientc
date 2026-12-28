@@ -1908,7 +1908,22 @@ endif
 # does a browser: the web lane's `all` is the client module (and its worker,
 # below); a wasm torirsmaped is never served, and on Windows its link failed
 # outright (`wasm-ld: unable to find library -lws2_32`), which failed `make web`.
-ifneq ($(filter win32 win64 android web,$(PLATFORM)),)
+#
+# The web lane's `all` deletes the module when anything of the build fails or
+# it is interrupted: a compile that failed used to leave the last module that
+# linked, and a browser check served that old client and passed while the web
+# build was broken (2026-12-28). The delete is a target of its own so that
+# `make -n` only prints it. (Asking `make -q` first and deleting an out-of-date
+# module before the build would relink every time: the mode stamps are remade
+# on every run, so the answer is always "out of date".)
+.PHONY: web-module web-module-drop
+ifeq ($(PLATFORM),web)
+all:
+	@trap : INT HUP; $(MAKE) --no-print-directory web-module || { $(MAKE) --no-print-directory web-module-drop; exit 1; }
+web-module: $(OBJ_DIR) $(TARGET)
+web-module-drop:
+	rm -f $(TARGET) $(basename $(TARGET)).wasm $(WEB_WORKER_TARGET) $(basename $(WEB_WORKER_TARGET)).wasm
+else ifneq ($(filter win32 win64 android,$(PLATFORM)),)
 all: $(OBJ_DIR) $(TARGET)
 else
 all: $(OBJ_DIR) $(TARGET) torirsmaped torirsmapedctl
@@ -2037,7 +2052,7 @@ $(WEB_COOP_TEST_TARGET): $(WEB_COOP_TEST_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_A
 		--js-library $(SRC_DIR)/platform/platform_worker_web.js \
 		--js-library $(SRC_DIR)/platform/platform_web_worker_io.js --pre-js $(WEB_WORKER_STAMP_JS)
 
-all: $(WEB_WORKER_TARGET)
+web-module: $(WEB_WORKER_TARGET)
 $(WEB_WORKER_TARGET): $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) $(WEB_WORKER_JS_LIBRARY) $(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(filter-out -flto -flto=thin -flto=auto,$(CFLAGS)) -o $@ $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) \
