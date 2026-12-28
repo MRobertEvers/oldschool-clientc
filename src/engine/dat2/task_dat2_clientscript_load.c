@@ -80,8 +80,8 @@ clientscript_from_archive(
     return script;
 }
 
-static int
-Task_Dat2ClientScriptLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ClientScriptLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -152,7 +152,7 @@ Task_Dat2ClientScriptLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ClientScriptLoad_VTable = {
-    .run = Task_Dat2ClientScriptLoad_Run,
+    .step = Task_Dat2ClientScriptLoad_Step,
     .free = Task_Dat2ClientScriptLoad_Free,
 };
 

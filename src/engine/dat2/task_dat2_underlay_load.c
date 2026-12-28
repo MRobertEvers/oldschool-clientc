@@ -23,8 +23,8 @@ struct Task_Dat2UnderlayLoad
     struct StoreRead read;
 };
 
-static int
-Task_Dat2UnderlayLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2UnderlayLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -81,7 +81,7 @@ Task_Dat2UnderlayLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2UnderlayLoad_VTable = {
-    .run = Task_Dat2UnderlayLoad_Run,
+    .step = Task_Dat2UnderlayLoad_Step,
     .free = Task_Dat2UnderlayLoad_Free,
 };
 

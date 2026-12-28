@@ -30,8 +30,8 @@ struct Task_Dat2SpotanimLoad
  * CacheProvider_SpotanimtypeHas gates re-loads, so the raw config is transient.
  * The split group is held by the buildcache LRU, so a burst of spotanims (a
  * fight spawning projectiles) splits the group once rather than per id. */
-static int
-Task_Dat2SpotanimLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2SpotanimLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -86,7 +86,7 @@ Task_Dat2SpotanimLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2SpotanimLoad_VTable = {
-    .run = Task_Dat2SpotanimLoad_Run,
+    .step = Task_Dat2SpotanimLoad_Step,
     .free = Task_Dat2SpotanimLoad_Free,
 };
 

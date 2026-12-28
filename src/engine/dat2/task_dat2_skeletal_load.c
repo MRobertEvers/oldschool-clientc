@@ -59,8 +59,8 @@ start_decode(struct Task_Dat2SkeletalLoad* self)
     return 1;
 }
 
-static int
-Task_Dat2SkeletalLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2SkeletalLoad_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -111,7 +111,7 @@ Task_Dat2SkeletalLoad_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2SkeletalLoad_VTable = {
-    .run = Task_Dat2SkeletalLoad_Run,
+    .step = Task_Dat2SkeletalLoad_Step,
     .free = Task_Dat2SkeletalLoad_Free,
 };
 

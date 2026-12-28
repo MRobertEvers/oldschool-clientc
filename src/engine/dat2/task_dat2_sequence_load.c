@@ -86,8 +86,8 @@ add_to_scene(
     ToriDraw_SceneAnimationAdd(self->scene, self->seq_id, anim);
 }
 
-static int
-Task_Dat2SequenceLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2SequenceLoad_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -125,7 +125,7 @@ Task_Dat2SequenceLoad_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2SequenceLoad_VTable = {
-    .run = Task_Dat2SequenceLoad_Run,
+    .step = Task_Dat2SequenceLoad_Step,
     .free = Task_Dat2SequenceLoad_Free,
 };
 

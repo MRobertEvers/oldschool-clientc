@@ -92,8 +92,8 @@ struct Task_Dat2ComponentPackLoad
 
 /* From the resident archive where there is one, as every client has from its
  * boot on: nothing is read for a group in memory. */
-static int
-Task_Dat2ComponentPackLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ComponentPackLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -110,7 +110,7 @@ Task_Dat2ComponentPackLoad_Run(
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_INTERFACES) )
     {
         RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_INTERFACES);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
 
         table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
         if( !table )
@@ -142,7 +142,7 @@ Task_Dat2ComponentPackLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ComponentPackLoad_VTable = {
-    .run = Task_Dat2ComponentPackLoad_Run,
+    .step = Task_Dat2ComponentPackLoad_Step,
     .free = Task_Dat2ComponentPackLoad_Free,
 };
 

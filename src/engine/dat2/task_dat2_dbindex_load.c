@@ -36,8 +36,8 @@ dbindex_add_empty(struct Task_Dat2DbTableIndexLoad* task)
     CacheProvider_DbTableIndexAdd(&task->bc->base, task->table_id, idx);
 }
 
-static int
-Task_Dat2DbTableIndexLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2DbTableIndexLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -108,7 +108,7 @@ Task_Dat2DbTableIndexLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2DbTableIndexLoad_VTable = {
-    .run = Task_Dat2DbTableIndexLoad_Run,
+    .step = Task_Dat2DbTableIndexLoad_Step,
     .free = Task_Dat2DbTableIndexLoad_Free,
 };
 

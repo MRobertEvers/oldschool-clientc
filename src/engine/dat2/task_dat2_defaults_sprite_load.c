@@ -61,8 +61,8 @@ struct Task_Dat2DefaultsSpriteLoad
     char name[DAT2_DEFAULTS_NAME_MAX + 1];
 };
 
-static int
-Task_Dat2DefaultsSpriteLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2DefaultsSpriteLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -127,7 +127,7 @@ Task_Dat2DefaultsSpriteLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2DefaultsSpriteLoad_VTable = {
-    .run = Task_Dat2DefaultsSpriteLoad_Run,
+    .step = Task_Dat2DefaultsSpriteLoad_Step,
     .free = Task_Dat2DefaultsSpriteLoad_Free,
 };
 

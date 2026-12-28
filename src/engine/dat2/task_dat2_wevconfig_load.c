@@ -42,8 +42,8 @@ struct Task_Dat2WevConfigLoad
     struct StoreRead read;
 };
 
-static int
-Task_Dat2WevConfigLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2WevConfigLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -165,7 +165,7 @@ Task_Dat2WevConfigLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2WevConfigLoad_VTable = {
-    .run = Task_Dat2WevConfigLoad_Run,
+    .step = Task_Dat2WevConfigLoad_Step,
     .free = Task_Dat2WevConfigLoad_Free,
 };
 

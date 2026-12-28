@@ -24,8 +24,8 @@ struct Task_Dat2ParamLoad
     struct Dat2Group const* group;
 };
 
-static int
-Task_Dat2ParamLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ParamLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -81,7 +81,7 @@ Task_Dat2ParamLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ParamLoad_VTable = {
-    .run = Task_Dat2ParamLoad_Run,
+    .step = Task_Dat2ParamLoad_Step,
     .free = Task_Dat2ParamLoad_Free,
 };
 

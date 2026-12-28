@@ -87,8 +87,8 @@ task_dat2_map_resolve(
     return -1;
 }
 
-static int
-Task_Dat2MapTerrainLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2MapTerrainLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -145,7 +145,7 @@ Task_Dat2MapTerrainLoad_Run(
     }
 
     RSCache_IO_Dat2MapArchiveLoad(io, 0, archive_id);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     archive = RSCache_IO_Dat2MapArchiveDecode(io, 0);
     if( !archive )
@@ -225,8 +225,8 @@ map_key_take(
     return 0;
 }
 
-static int
-Task_Dat2MapSceneryLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2MapSceneryLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -297,7 +297,7 @@ Task_Dat2MapSceneryLoad_Run(
     if( task->keyed )
     {
         ToriRS_IO_QueueMapKey(io, 0, task->map_x, task->map_z);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
         key_answer = map_key_take(io, task);
         if( key_answer < 0 )
             PT_EXIT(&task->pt);
@@ -315,7 +315,7 @@ Task_Dat2MapSceneryLoad_Run(
     }
     else
         RSCache_IO_Dat2MapArchiveLoad(io, 0, archive_id);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     /* A key that does not open the archive is not "no locs": say whose. */
     if( ToriRS_IO_TaskSlot(io, 0)->error_code == TORIRS_IO_ERR_BAD_KEY )
@@ -387,12 +387,12 @@ Task_Dat2MapLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2MapTerrainLoad_VTable = {
-    .run = Task_Dat2MapTerrainLoad_Run,
+    .step = Task_Dat2MapTerrainLoad_Step,
     .free = Task_Dat2MapLoad_Free,
 };
 
 static struct ToriRS_TaskVTable Task_Dat2MapSceneryLoad_VTable = {
-    .run = Task_Dat2MapSceneryLoad_Run,
+    .step = Task_Dat2MapSceneryLoad_Step,
     .free = Task_Dat2MapLoad_Free,
 };
 

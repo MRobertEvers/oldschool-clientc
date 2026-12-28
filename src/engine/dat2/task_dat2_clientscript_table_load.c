@@ -31,8 +31,8 @@ struct Task_Dat2ClientScriptTableLoad
     struct Dat2BuildCache* bc;
 };
 
-static int
-Task_Dat2ClientScriptTableLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ClientScriptTableLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -43,7 +43,7 @@ Task_Dat2ClientScriptTableLoad_Run(
     PT_BEGIN(&task->pt);
 
     RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
     if( !table )
@@ -63,7 +63,7 @@ Task_Dat2ClientScriptTableLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ClientScriptTableLoad_VTable = {
-    .run = Task_Dat2ClientScriptTableLoad_Run,
+    .step = Task_Dat2ClientScriptTableLoad_Step,
     .free = Task_Dat2ClientScriptTableLoad_Free,
 };
 

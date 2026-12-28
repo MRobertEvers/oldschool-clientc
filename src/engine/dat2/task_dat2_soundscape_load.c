@@ -71,8 +71,8 @@ soundscape_copy(
     }
 }
 
-static int
-Task_Dat2SoundscapeLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2SoundscapeLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -196,7 +196,7 @@ Task_Dat2SoundscapeLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2SoundscapeLoad_VTable = {
-    .run = Task_Dat2SoundscapeLoad_Run,
+    .step = Task_Dat2SoundscapeLoad_Step,
     .free = Task_Dat2SoundscapeLoad_Free,
 };
 

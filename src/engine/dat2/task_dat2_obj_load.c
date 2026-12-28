@@ -69,8 +69,8 @@ obj_adapt_member(
     return 1;
 }
 
-static int
-Task_Dat2ObjLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ObjLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -154,7 +154,7 @@ Task_Dat2ObjLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ObjLoad_VTable = {
-    .run = Task_Dat2ObjLoad_Run,
+    .step = Task_Dat2ObjLoad_Step,
     .free = Task_Dat2ObjLoad_Free,
 };
 
@@ -195,8 +195,8 @@ struct Task_Dat2ObjLoadAll
     struct Dat2Group const* group;
 };
 
-static int
-Task_Dat2ObjLoadAll_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ObjLoadAll_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* cache_io)
 {
@@ -240,7 +240,7 @@ Task_Dat2ObjLoadAll_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ObjLoadAll_VTable = {
-    .run = Task_Dat2ObjLoadAll_Run,
+    .step = Task_Dat2ObjLoadAll_Step,
     .free = Task_Dat2ObjLoadAll_Free,
 };
 

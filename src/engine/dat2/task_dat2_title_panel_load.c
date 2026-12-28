@@ -68,8 +68,8 @@ resolve_by_name(
     return -1;
 }
 
-static int
-Task_Dat2TitlePanelLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2TitlePanelLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -84,7 +84,7 @@ Task_Dat2TitlePanelLoad_Run(
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_BINARY) )
     {
         RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_BINARY);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
 
         table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
         if( !table )
@@ -138,7 +138,7 @@ Task_Dat2TitlePanelLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2TitlePanelLoad_VTable = {
-    .run = Task_Dat2TitlePanelLoad_Run,
+    .step = Task_Dat2TitlePanelLoad_Step,
     .free = Task_Dat2TitlePanelLoad_Free,
 };
 

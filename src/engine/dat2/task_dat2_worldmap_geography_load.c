@@ -132,8 +132,8 @@ publish(
         CacheProvider_WorldMapGeographyAdd(&task->bc->base, task->key, CoopWorldMapRegion_Open(part));
 }
 
-static int
-Task_Dat2WorldMapGeographyLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2WorldMapGeographyLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -167,7 +167,7 @@ Task_Dat2WorldMapGeographyLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2WorldMapGeographyLoad_VTable = {
-    .run = Task_Dat2WorldMapGeographyLoad_Run,
+    .step = Task_Dat2WorldMapGeographyLoad_Step,
     .free = Task_Dat2WorldMapGeographyLoad_Free,
 };
 

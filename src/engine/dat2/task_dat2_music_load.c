@@ -102,8 +102,8 @@ struct Task_Dat2MusicPatchLoad
     bool* failed;
 };
 
-static int
-Task_Dat2MusicPatchLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2MusicPatchLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -158,7 +158,7 @@ Task_Dat2MusicPatchLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2MusicPatchLoad_VTable = {
-    .run = Task_Dat2MusicPatchLoad_Run,
+    .step = Task_Dat2MusicPatchLoad_Step,
     .free = Task_Dat2MusicPatchLoad_Free,
 };
 
@@ -330,8 +330,8 @@ install_sample(
         out->sample_rate, out->loop_start, out->loop_end, out->loop != 0);
 }
 
-static int
-Task_Dat2MusicLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2MusicLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -466,7 +466,7 @@ Task_Dat2MusicLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2MusicLoad_VTable = {
-    .run = Task_Dat2MusicLoad_Run,
+    .step = Task_Dat2MusicLoad_Step,
     .free = Task_Dat2MusicLoad_Free,
 };
 

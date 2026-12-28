@@ -27,8 +27,8 @@ struct Task_Dat2EnumLoad
     int group_id;
 };
 
-static int
-Task_Dat2EnumLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2EnumLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -41,7 +41,7 @@ Task_Dat2EnumLoad_Run(
 
     /* OSRS keeps every enum as a file in config group 8; RS2 promotes them to
      * their own table, 256 per group (void's EnumDecoder: `id ushr 8`). Same
-     * split as locs — see Task_Dat2LocLoad_Run. */
+     * split as locs — see Task_Dat2LocLoad_Step. */
     task->addr = RSCache_RecordAddressFor(
         CacheProvider_Profile(&task->bc->base), RSCACHE_TYPE_ENUM);
 
@@ -96,7 +96,7 @@ Task_Dat2EnumLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2EnumLoad_VTable = {
-    .run = Task_Dat2EnumLoad_Run,
+    .step = Task_Dat2EnumLoad_Step,
     .free = Task_Dat2EnumLoad_Free,
 };
 

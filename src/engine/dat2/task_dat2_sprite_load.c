@@ -51,8 +51,8 @@ struct Task_Dat2SpriteLoad
 };
 
 /* The sprite, decoded by a sealed task (coop/kinds/coop_sprite_decode.h). */
-static int
-Task_Dat2SpriteLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2SpriteLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -91,7 +91,7 @@ Task_Dat2SpriteLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2SpriteLoad_VTable = {
-    .run = Task_Dat2SpriteLoad_Run,
+    .step = Task_Dat2SpriteLoad_Step,
     .free = Task_Dat2SpriteLoad_Free,
 };
 
@@ -150,8 +150,8 @@ dat2_resolve_sprite_archive_by_name(
     return -1;
 }
 
-static int
-Task_Dat2SpriteLoadByName_Run(
+static enum ToriRS_TaskStep
+Task_Dat2SpriteLoadByName_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -172,7 +172,7 @@ Task_Dat2SpriteLoadByName_Run(
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_SPRITES) )
     {
         RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_SPRITES);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
 
         table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
         if( !table )
@@ -211,7 +211,7 @@ Task_Dat2SpriteLoadByName_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2SpriteLoadByName_VTable = {
-    .run = Task_Dat2SpriteLoadByName_Run,
+    .step = Task_Dat2SpriteLoadByName_Step,
     .free = Task_Dat2SpriteLoadByName_Free,
 };
 

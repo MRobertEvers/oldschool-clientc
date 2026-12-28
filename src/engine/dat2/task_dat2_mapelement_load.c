@@ -24,8 +24,8 @@ struct Task_Dat2MapElementLoad
     struct Dat2Group const* group;
 };
 
-static int
-Task_Dat2MapElementLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2MapElementLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -73,7 +73,7 @@ Task_Dat2MapElementLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2MapElementLoad_VTable = {
-    .run = Task_Dat2MapElementLoad_Run,
+    .step = Task_Dat2MapElementLoad_Step,
     .free = Task_Dat2MapElementLoad_Free,
 };
 

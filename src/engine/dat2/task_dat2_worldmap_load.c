@@ -143,8 +143,8 @@ task_dat2_worldmap_areas_publish(
     CacheProvider_WorldMapSet(&task->bc->base, areas);
 }
 
-static int
-Task_Dat2WorldMapAreasLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2WorldMapAreasLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -167,7 +167,7 @@ Task_Dat2WorldMapAreasLoad_Run(
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_WORLDMAP) )
     {
         RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_WORLDMAP);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
 
         table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
         if( !table )
@@ -207,7 +207,7 @@ Task_Dat2WorldMapAreasLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2WorldMapAreasLoad_VTable = {
-    .run = Task_Dat2WorldMapAreasLoad_Run,
+    .step = Task_Dat2WorldMapAreasLoad_Step,
     .free = Task_Dat2WorldMapAreasLoad_Free,
 };
 
@@ -334,8 +334,8 @@ fill_areas(struct Task_Dat2WorldMapLoad* task)
     CacheProvider_WorldMapSetCompositePercent(&task->bc->base, 100);
 }
 
-static int
-Task_Dat2WorldMapLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2WorldMapLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -391,7 +391,7 @@ Task_Dat2WorldMapLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2WorldMapLoad_VTable = {
-    .run = Task_Dat2WorldMapLoad_Run,
+    .step = Task_Dat2WorldMapLoad_Step,
     .free = Task_Dat2WorldMapLoad_Free,
 };
 

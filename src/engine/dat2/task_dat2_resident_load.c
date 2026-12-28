@@ -70,8 +70,8 @@ struct Task_Dat2ResidentWave
     int count;
 };
 
-static int
-Task_Dat2ResidentWave_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ResidentWave_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -82,11 +82,11 @@ Task_Dat2ResidentWave_Run(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueCachePrefetch(io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
     ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
 
     ToriRS_IO_QueueCacheGather(io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
     {
         struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
         if( item->error_code == 0 && item->data )
@@ -107,7 +107,7 @@ Task_Dat2ResidentWave_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ResidentWave_VTable = {
-    .run = Task_Dat2ResidentWave_Run,
+    .step = Task_Dat2ResidentWave_Step,
     .free = Task_Dat2ResidentWave_Free,
 };
 
@@ -353,8 +353,8 @@ resident_keep_blob(
     return out;
 }
 
-static int
-Task_Dat2ResidentLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ResidentLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -371,7 +371,7 @@ Task_Dat2ResidentLoad_Run(
         if( dat2_buildcache_reference_table_has(task->bc, task->table_id) )
             continue;
         RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
         {
             struct RSCache_ReferenceTable* table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
             if( table && !dat2_buildcache_reference_table_has(task->bc, task->table_id) )
@@ -386,7 +386,7 @@ Task_Dat2ResidentLoad_Run(
     if( task->keep_name[0] )
     {
         ToriRS_IO_QueueDerivedRead(io, 0, task->keep_name);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
         {
             struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
             if( item->error_code == 0 && item->data )
@@ -453,7 +453,7 @@ Task_Dat2ResidentLoad_Run(
         if( task->keep_blob )
         {
             ToriRS_IO_QueueDerivedWrite(io, 0, task->keep_name, task->keep_blob, blob_size);
-            PT_YIELD(&task->pt);
+            TASK_AWAIT_READ(&task->pt, io);
             ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
             ToriMem_Free(ToriMem_Assets(), task->keep_blob);
             task->keep_blob = NULL;
@@ -475,7 +475,7 @@ Task_Dat2ResidentLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ResidentLoad_VTable = {
-    .run = Task_Dat2ResidentLoad_Run,
+    .step = Task_Dat2ResidentLoad_Step,
     .free = Task_Dat2ResidentLoad_Free,
 };
 

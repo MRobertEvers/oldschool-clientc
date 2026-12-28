@@ -35,8 +35,8 @@ struct Task_Dat2RefTableLoad
     int ended;
 };
 
-static int
-Task_Dat2RefTableLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2RefTableLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -46,7 +46,7 @@ Task_Dat2RefTableLoad_Run(
     PT_BEGIN(&task->pt);
 
     RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
     if( table )
@@ -78,7 +78,7 @@ Task_Dat2RefTableLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2RefTableLoad_VTable = {
-    .run = Task_Dat2RefTableLoad_Run,
+    .step = Task_Dat2RefTableLoad_Step,
     .free = Task_Dat2RefTableLoad_Free,
 };
 

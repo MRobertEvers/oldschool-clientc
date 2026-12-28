@@ -92,8 +92,8 @@ struct Task_Dat2CfgStoreWave
     int count;
 };
 
-static int
-Task_Dat2CfgStoreWave_Run(
+static enum ToriRS_TaskStep
+Task_Dat2CfgStoreWave_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -104,14 +104,14 @@ Task_Dat2CfgStoreWave_Run(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueCachePrefetch(io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
     ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
 
     if( task->keep )
         ToriRS_IO_QueueCacheGatherKeep(io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
     else
         ToriRS_IO_QueueCacheGather(io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
     {
         struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
         /* A dead transport is the one failure the queue reports; the store
@@ -142,7 +142,7 @@ Task_Dat2CfgStoreWave_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2CfgStoreWave_VTable = {
-    .run = Task_Dat2CfgStoreWave_Run,
+    .step = Task_Dat2CfgStoreWave_Step,
     .free = Task_Dat2CfgStoreWave_Free,
 };
 
@@ -245,8 +245,8 @@ cfgstore_gather_file(
     }
 }
 
-static int
-Task_Dat2CfgStoreGather_Run(
+static enum ToriRS_TaskStep
+Task_Dat2CfgStoreGather_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -263,7 +263,7 @@ Task_Dat2CfgStoreGather_Run(
         if( dat2_buildcache_reference_table_has(task->bc, task->table_id) )
             continue;
         RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
         {
             struct RSCache_ReferenceTable* table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
             if( table && !dat2_buildcache_reference_table_has(task->bc, task->table_id) )
@@ -364,7 +364,7 @@ Task_Dat2CfgStoreGather_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2CfgStoreGather_VTable = {
-    .run = Task_Dat2CfgStoreGather_Run,
+    .step = Task_Dat2CfgStoreGather_Step,
     .free = Task_Dat2CfgStoreGather_Free,
 };
 

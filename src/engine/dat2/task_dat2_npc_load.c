@@ -57,8 +57,8 @@ npc_apply_bas(
         npc->rotate_right_animation = bas->walk_right_seq_id;
 }
 
-static int
-Task_Dat2NpcLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2NpcLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -202,7 +202,7 @@ Task_Dat2NpcLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2NpcLoad_VTable = {
-    .run = Task_Dat2NpcLoad_Run,
+    .step = Task_Dat2NpcLoad_Step,
     .free = Task_Dat2NpcLoad_Free,
 };
 

@@ -77,8 +77,8 @@ model_facts_take_table(
     provider->model_facts_kept = unlisted;
 }
 
-static int
-Task_Dat2ModelFacts_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ModelFacts_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -89,7 +89,7 @@ Task_Dat2ModelFacts_Run(
     if( !task->provider->model_facts_name[0] )
     {
         RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_MODELS);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
         {
             struct RSCache_ReferenceTable* table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
 
@@ -100,7 +100,7 @@ Task_Dat2ModelFacts_Run(
             RSCache_ReferenceTableFree(table);
         }
         ToriRS_IO_QueueDerivedRead(io, 0, task->provider->model_facts_name);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
         {
             struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
             struct ModelFacts* kept = NULL;
@@ -127,7 +127,7 @@ Task_Dat2ModelFacts_Run(
     task->provider->model_facts_kept = task->kept->known_count;
     ToriRS_IO_QueueDerivedWrite(
         io, 0, task->provider->model_facts_name, task->kept, (int)task->kept->total_bytes);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
     ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
 
     PT_END(&task->pt);
@@ -141,7 +141,7 @@ Task_Dat2ModelFacts_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ModelFacts_VTable = {
-    .run = Task_Dat2ModelFacts_Run,
+    .step = Task_Dat2ModelFacts_Step,
     .free = Task_Dat2ModelFacts_Free,
 };
 

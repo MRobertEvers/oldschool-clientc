@@ -161,8 +161,8 @@ varp_install(struct Task_Dat2VarpLoad* task)
     task->type_capacity = 0;
 }
 
-static int
-Task_Dat2VarpLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2VarpLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -180,7 +180,7 @@ Task_Dat2VarpLoad_Run(
     if( task->addr.group_shift != 0 )
     {
         RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->addr.table);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
         task->ref = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
         if( !task->ref )
         {
@@ -204,7 +204,7 @@ Task_Dat2VarpLoad_Run(
                 TORIRS_IO_CACHE_DAT2,
                 task->ref->ids,
                 task->ref->id_count);
-            PT_YIELD(&task->pt);
+            TASK_AWAIT_READ(&task->pt, io);
             ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
         }
 
@@ -276,7 +276,7 @@ Task_Dat2VarpLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2VarpLoad_VTable = {
-    .run = Task_Dat2VarpLoad_Run,
+    .step = Task_Dat2VarpLoad_Step,
     .free = Task_Dat2VarpLoad_Free,
 };
 

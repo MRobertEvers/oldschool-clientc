@@ -353,8 +353,8 @@ struct Task_Dat2TextureSpriteLoad
     struct StoreRead read;
 };
 
-static int
-Task_Dat2TextureSpriteLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2TextureSpriteLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -403,7 +403,7 @@ Task_Dat2TextureSpriteLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2TextureSpriteLoad_VTable = {
-    .run = Task_Dat2TextureSpriteLoad_Run,
+    .step = Task_Dat2TextureSpriteLoad_Step,
     .free = Task_Dat2TextureSpriteLoad_Free,
 };
 
@@ -448,8 +448,8 @@ texture_add(
     CacheProvider_TextureAdd(&task->bc->base, task->texture_id, texture);
 }
 
-static int
-Task_Dat2TextureLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2TextureLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -654,7 +654,7 @@ Task_Dat2TextureLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2TextureLoad_VTable = {
-    .run = Task_Dat2TextureLoad_Run,
+    .step = Task_Dat2TextureLoad_Step,
     .free = Task_Dat2TextureLoad_Free,
 };
 

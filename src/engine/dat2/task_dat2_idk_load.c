@@ -23,8 +23,8 @@ struct Task_Dat2IdkLoad
     struct StoreRead read;
 };
 
-static int
-Task_Dat2IdkLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2IdkLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -90,7 +90,7 @@ Task_Dat2IdkLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2IdkLoad_VTable = {
-    .run = Task_Dat2IdkLoad_Run,
+    .step = Task_Dat2IdkLoad_Step,
     .free = Task_Dat2IdkLoad_Free,
 };
 
@@ -132,8 +132,8 @@ struct Task_Dat2IdkTableLoad
     struct StoreRead read;
 };
 
-static int
-Task_Dat2IdkTableLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2IdkTableLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -187,7 +187,7 @@ Task_Dat2IdkTableLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat2IdkTableLoad_VTable = {
-    .run = Task_Dat2IdkTableLoad_Run,
+    .step = Task_Dat2IdkTableLoad_Step,
     .free = Task_Dat2IdkTableLoad_Free,
 };
 
