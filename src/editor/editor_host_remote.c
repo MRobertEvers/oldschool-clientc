@@ -1940,6 +1940,9 @@ free_stash(struct maped_remote* remote)
 }
 
 static void
+ask_drop_answer(struct remote_ask* ask);
+
+static void
 remote_free(void* user_data)
 {
     struct maped_remote* remote = user_data;
@@ -2006,12 +2009,7 @@ remote_free(void* user_data)
     remote->accounts_tail = NULL;
     if( remote->asks )
         for( int i = 0; i < REMOTE_ASK_MAX; i++ )
-        {
-            Editor_HostCatalogRecordFree(&remote->asks[i].record);
-            Editor_HostCatalogPageFree(&remote->asks[i].query);
-            Editor_HostFileListFree(&remote->asks[i].list);
-            Editor_HostFileDataFree(&remote->asks[i].file);
-        }
+            ask_drop_answer(&remote->asks[i]);
     ToriMem_Free(ToriMem_Editor(), remote->asks);
     ToriRSMapEd_BufFree(&remote->in);
     ToriMem_Free(ToriMem_Editor(), remote);

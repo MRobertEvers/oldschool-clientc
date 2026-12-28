@@ -18,6 +18,7 @@
 #include "torirsmaped/torirs_maped_links.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "editor/editor_openset.h"
+#include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped_files.h"
 
 #include <assert.h>
@@ -616,6 +617,7 @@ test_ask_pending_rows(
     const struct EditorHost_CatalogPage* page = NULL;
     enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
     int got = 0;
+    intptr_t const live_before = ToriMem_LiveTotal();
 
     memset(&host, 0, sizeof(host));
     CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "ask: connect begins");
@@ -666,6 +668,8 @@ test_ask_pending_rows(
               && Editor_HostMapEdRequestsInFlight(&host) == 0,
         "ask: a fresh answer comes from the cache, no request");
     Editor_HostClose(&host);
+    /* Both answers were still kept when it closed: as decoded and as they came. */
+    CHECK(ToriMem_LiveTotal() == live_before, "ask: closing the link frees the answers it kept");
     close(server);
 }
 
