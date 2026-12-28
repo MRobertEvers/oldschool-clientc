@@ -154,6 +154,10 @@ WorldBuilder_ZonePut(
     int zone,
     struct ToriDraw_WireOut* out);
 
+/* The region is written, and is not again: what its zones do not need is freed. */
+void
+WorldBuilder_RegionPutDone(struct WorldBuilder* builder);
+
 /* It is written: what no zone still to come needs of it is freed. */
 void
 WorldBuilder_ZonePutDone(

@@ -43,6 +43,10 @@
  */
 #define TORIDRAW_SCENE_MODEL_ZBUFFER (1u << 3)
 
+/** Nothing of the scene is projected, sorted or rasterised: it has no scratch. A builder's
+ *  scene, whose models somebody else draws. */
+#define TORIDRAW_SCENE_UNDRAWN       (1u << 4)
+
 /**
  * Capacity tier for a scene's reusable model-render scratch buffers.
  *

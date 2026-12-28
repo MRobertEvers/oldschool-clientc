@@ -407,7 +407,9 @@ struct World
     /** Shared loc labels; see World_SceneryInfoIntern. */
     struct World_SceneryInfoTable scenery_info;
 
-    struct World_Event events[WORLD_MAX_EVENTS];
+    /* WORLD_MAX_EVENTS of them from the first on, so one keeps its place while more
+     * come. A World that is only a scene has none. */
+    struct World_Event* events;
     int event_count;
 
     struct World_SceneryPick scenery_picks[WORLD_SCENERY_PICK_MAX];
@@ -577,7 +579,8 @@ struct World
      * (app/app_tasks_locs.c); shifted on REBUILD_NORMAL and unlinked when out
      * of the 104 window; re-placed after a rebuild
      * (World_LocChangesTakeStanding) and restored by a zone reset. */
-    struct World_LocChange loc_changes[WORLD_LOC_CHANGE_MAX];
+    /** WORLD_LOC_CHANGE_MAX of them, from the first on. */
+    struct World_LocChange* loc_changes;
     int loc_change_count;
 };
 
@@ -964,6 +967,25 @@ void
 World_SwapScene(
     struct World* live,
     struct World* staged);
+
+/**
+ * What only a game reads of a built scene goes: its collision, its minimap and icons, its
+ * sounds, what stands on its tiles. Its heights, its scenery and which element a tile's
+ * ground is stay. For a builder that goes on making zones of it.
+ */
+void
+World_DropForGame(struct World* world);
+
+/**
+ * `live` has no scene from here on, as before its first one: not loaded, no height, no
+ * collision, no scenery. `empty`, a World just made, has the one it had, for its owner
+ * to free. The window stays named, since its entities, which stay, stand in it: the
+ * next scene shifts them from there.
+ */
+void
+World_LeaveScene(
+    struct World* live,
+    struct World* empty);
 
 void
 World_TerrainSet(

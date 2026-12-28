@@ -982,7 +982,7 @@ world_builder_alloc_build_maps(struct WorldBuilder* builder)
         terrain_shape_map_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);
     builder->decor_buildmap = decor_buildmap_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);
     builder->lightmap = lightmap_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);
-    builder->sharelight_map = sharelight_map_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);
+    builder->sharelight_map = sharelight_map_new();
     builder->shademap = shademap2_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);
     builder->flag_map = flag_map_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);
     /* +1 so wall marks at [x+1]/[z+1] stay in range (Client-TS mapo is

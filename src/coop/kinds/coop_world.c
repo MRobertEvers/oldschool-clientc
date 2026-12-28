@@ -234,6 +234,7 @@ region_part(
         &out, COOP_PARCEL_AT(part, head.bytes, uint8_t), (size_t)head.size);
     WorldBuilder_RegionPut(builder, &out);
     assert(out.at == (size_t)head.size);
+    WorldBuilder_RegionPutDone(builder);
     CoopParcel_Write(
         part,
         head.locs,

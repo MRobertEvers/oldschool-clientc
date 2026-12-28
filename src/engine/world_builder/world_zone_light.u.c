@@ -17,7 +17,7 @@ world_zone_light_of(
     struct WorldBuilder* builder,
     struct WorldBuildPlacement const* p)
 {
-    struct SharelightMapElement const* e = &builder->sharelight_map->pool[p->light].element;
+    struct SharelightMapElement const* e = &builder->sharelight_map->pool[p->light];
 
     return (struct ZoneLight){
         .model = (uint32_t)p->config_id,
@@ -75,7 +75,7 @@ world_zone_lights_list(struct WorldBuilder* builder)
                 world_zone_light_of(builder, p);
         else if( p->light >= 0 )
         {
-            map->pool[p->light].element.listed = alone;
+            map->pool[p->light].listed = alone;
             map->alone[alone++] = world_zone_light_of(builder, p);
         }
     }
@@ -91,7 +91,7 @@ world_zone_lights_list(struct WorldBuilder* builder)
 
         map->zones[zone] = list;
         for( int i = 0; i < count; i++ )
-            map->pool[z->placements[list->lights[i].place].light].element.listed = i;
+            map->pool[z->placements[list->lights[i].place].light].listed = i;
     }
     ToriMem_Free(ToriMem_Scene(), lights);
     ToriMem_Free(ToriMem_Scene(), first);
@@ -160,9 +160,9 @@ world_zone_light_plan(
             ZoneLightTask_Add(
                 task,
                 map->zones[(p->x >> 3) + (p->z >> 3) * z->size],
-                map->pool[p->light].element.listed);
+                map->pool[p->light].listed);
         else
-            ZoneLightTask_AddAlone(task, &map->alone[map->pool[p->light].element.listed]);
+            ZoneLightTask_AddAlone(task, &map->alone[map->pool[p->light].listed]);
     }
     ZoneLightTask_Plan(task);
 }

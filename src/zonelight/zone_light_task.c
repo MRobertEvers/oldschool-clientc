@@ -20,7 +20,7 @@ struct ZoneLightPlanJoin
 
 /* ---- the task's memory ------------------------------------------------------- */
 
-#define ZONE_LIGHT_CHUNK_BYTES ((size_t)256 * 1024)
+#define ZONE_LIGHT_CHUNK_BYTES ((size_t)64 * 1024)
 
 struct ZoneLightChunk
 {

@@ -56,6 +56,7 @@ overlaymap_free(struct Overlaymap* overlaymap)
     if( !overlaymap )
         return;
     ToriMem_Free(ToriMem_Scene(), overlaymap->ids);
+    ToriMem_Free(ToriMem_Scene(), overlaymap->kept);
     ToriMem_Free(ToriMem_Scene(), overlaymap);
 }
 
@@ -93,4 +94,41 @@ overlaymap_overlay(
 {
     assert(overlaymap);
     return (int)overlaymap->ids[overlaymap_coord_idx(overlaymap, x, z, level)] - 1;
+}
+
+void
+overlaymap_keep(
+    struct Overlaymap* overlaymap,
+    int overlay_id,
+    struct OverlaymapTile const* tile)
+{
+    assert(overlaymap);
+    assert(overlay_id >= 0);
+    assert(tile);
+    assert(tile->active);
+    if( overlay_id >= overlaymap->kept_count )
+    {
+        int const count = overlay_id + 32;
+
+        overlaymap->kept = ToriMem_Realloc(
+            ToriMem_Scene(), overlaymap->kept, (size_t)count * sizeof(*overlaymap->kept));
+        assert(overlaymap->kept);
+        memset(
+            overlaymap->kept + overlaymap->kept_count,
+            0,
+            (size_t)(count - overlaymap->kept_count) * sizeof(*overlaymap->kept));
+        overlaymap->kept_count = count;
+    }
+    overlaymap->kept[overlay_id] = *tile;
+}
+
+struct OverlaymapTile const*
+overlaymap_kept(
+    struct Overlaymap const* overlaymap,
+    int overlay_id)
+{
+    assert(overlaymap);
+    return overlay_id < overlaymap->kept_count && overlaymap->kept[overlay_id].active
+               ? &overlaymap->kept[overlay_id]
+               : NULL;
 }

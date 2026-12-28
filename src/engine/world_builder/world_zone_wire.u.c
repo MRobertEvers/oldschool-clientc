@@ -152,12 +152,23 @@ world_zone_put_model(
     ToriDraw_WirePutI32(out, WORLD_WIRE_NONE);
 }
 
-/* The element of each tile of zone `zone`, `use`d in order. Returns how many. */
+/* A tile of a zone that has a ground, and its number. */
+struct WorldZoneTile
+{
+    int x;
+    int z;
+    int level;
+    int id;
+};
+
+#define WORLD_ZONE_TILES_MAX (WORLD_MAP_TERRAIN_LEVELS * 64)
+
+/* Those of zone `zone`, in order. Returns how many. */
 static int
 world_zone_tiles(
     struct WorldBuilder* builder,
     int zone,
-    int* out)
+    struct WorldZoneTile* out)
 {
     struct World* const world = builder->world;
     int const x0 = zone % builder->zones.size * 8;
@@ -171,12 +182,31 @@ world_zone_tiles(
                 int const id = World_TerrainElementAt(world, x, z, level);
 
                 if( id >= 0 )
-                    out[count++] = id;
+                    out[count++] =
+                        (struct WorldZoneTile){ x, z, level, ToriDraw_ElementIndexOfRaw(id) };
             }
     return count;
 }
 
-#define WORLD_ZONE_TILES_MAX (WORLD_MAP_TERRAIN_LEVELS * 64)
+/* Its mesh, made and written and gone. Returns its faces. */
+static int
+world_zone_put_tile(
+    struct WorldBuilder* builder,
+    struct ToriDraw_WireOut* out,
+    struct WorldZoneTile const* tile)
+{
+    struct ToriDraw_Model* mesh;
+    int faces;
+
+    (void)world_terrain_build_tile(builder, tile->x, tile->z, tile->level, &mesh);
+    assert(mesh);
+    faces = mesh->face_count;
+    ToriDraw_WirePutI32(out, WORLD_WIRE_NO_SEQ);
+    ToriDraw_WirePutI32(out, WORLD_WIRE_OWNED);
+    ToriDraw_WireModelPut(out, mesh);
+    ToriDraw_ModelFree(mesh);
+    return faces;
+}
 
 /* The same bytes, the same number: it says that a zone is what the renderer holds
  * still. */
@@ -218,7 +248,7 @@ WorldBuilder_ZonePut(
     struct WorldBuildZones const* z;
     struct WorldWireSeen seen = { 0 };
     struct WorldZoneHead head = { 0 };
-    int tiles[WORLD_ZONE_TILES_MAX];
+    struct WorldZoneTile tiles[WORLD_ZONE_TILES_MAX];
     int tile_count;
     size_t const head_at = out->at;
     size_t models_at;
@@ -237,7 +267,7 @@ WorldBuilder_ZonePut(
         ToriDraw_WirePutI32(
             out, ToriDraw_ElementIndexOfRaw(z->placements[z->members[m]].element_id));
     for( int i = 0; i < tile_count; i++ )
-        ToriDraw_WirePutI32(out, ToriDraw_ElementIndexOfRaw(tiles[i]));
+        ToriDraw_WirePutI32(out, tiles[i].id);
     models_at = out->at;
     for( int m = z->member_first[zone]; m < z->member_first[zone + 1]; m++ )
     {
@@ -252,10 +282,7 @@ WorldBuilder_ZonePut(
             p->seq_id >= 0 ? WORLD_WIRE_SEQ_TO_COME : WORLD_WIRE_NO_SEQ);
     }
     for( int i = 0; i < tile_count; i++ )
-    {
-        head.faces += world_zone_faces(builder, tiles[i]);
-        world_zone_put_model(builder, out, &seen, tiles[i], WORLD_WIRE_NO_SEQ);
-    }
+        head.faces += world_zone_put_tile(builder, out, &tiles[i]);
     ToriMem_Free(ToriMem_Scene(), seen.keys);
     if( !out->base )
         return;
@@ -353,8 +380,6 @@ WorldBuilder_ZonePutDone(
     int zone)
 {
     struct WorldBuildZones* z;
-    int tiles[WORLD_ZONE_TILES_MAX];
-    int tile_count;
     int reach;
 
     assert(builder);
@@ -364,9 +389,6 @@ WorldBuilder_ZonePutDone(
         z->written = ToriMem_Calloc(ToriMem_Scene(), (size_t)(z->size * z->size), 1);
         assert(z->written);
     }
-    tile_count = world_zone_tiles(builder, zone, tiles);
-    for( int i = 0; i < tile_count; i++ )
-        ToriDraw_SceneElementRemove(builder->scene, tiles[i]);
     z->written[zone] = 1;
     reach = world_zone_light_reach(builder);
     for( int dz = -reach; dz <= reach; dz++ )

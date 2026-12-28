@@ -18,7 +18,7 @@ struct WorldBuilder;
 /* The most ids of one kind a region or a zone names. */
 #define WORLD_MAKER_IDS 16384
 /* What most zones take, as bytes. */
-#define WORLD_MAKER_OUT_BYTES ((size_t)256 * 1024)
+#define WORLD_MAKER_OUT_BYTES ((size_t)64 * 1024)
 
 struct WorldMaker;
 

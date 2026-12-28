@@ -467,8 +467,10 @@ struct WorldBuilderBuild
     int batch_open;
     /* WorldBuilder_BuildModelsLate. */
     int models_late;
-    /* WorldBuilder_BuildApart. */
+    /* WorldBuilder_BuildApart, and how many tiles have a ground: those are no elements
+     * of its scene, and their meshes are made with their zones. */
     int apart;
+    int tiles;
 
     struct WorldBuildSquareScenery square_scenery;
     struct WorldBuildContour contour;
@@ -1145,6 +1147,16 @@ void
 WorldBuilder_RegionSwap(
     struct WorldBuilder* live,
     struct WorldBuilder* staged);
+
+/**
+ * `live` has no region from here on (World_LeaveScene); `empty`, just made with a World
+ * of its own over the same scene, has the one it had, for the caller to free. What is
+ * drawn is told apart, as in WorldBuilder_RegionSwap.
+ */
+void
+WorldBuilder_RegionLeave(
+    struct WorldBuilder* live,
+    struct WorldBuilder* empty);
 
 /** The elements of `builder`'s dynamic pool that none of its world's movers, stacks
  *  or effects has are freed, and an entity that names a dead or another's element

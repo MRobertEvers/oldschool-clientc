@@ -83,6 +83,8 @@ World_Free(struct World* world)
         if( world->collision_maps[i] )
             collision_map_free(world->collision_maps[i]);
     }
+    ToriMem_Free(ToriMem_Scene(), world->events);
+    ToriMem_Free(ToriMem_Scene(), world->loc_changes);
     ToriMem_Free(ToriMem_Scene(), world->seq_table.rows);
     ToriMem_Free(ToriMem_Scene(), world->seq_table.delays);
     ToriMem_Free(ToriMem_Scene(), world->seq_table.sound_frames);
@@ -772,41 +774,13 @@ world_scenery_journal_push(
 
 #define WORLD_SWAP_FIELD(a, b, field) world_swap_bytes(&(a)->field, &(b)->field, sizeof((a)->field))
 
-void
-World_SwapScene(
+/* What a build makes: all but the window it is of. */
+static void
+world_swap_built(
     struct World* live,
     struct World* staged)
 {
     unsigned epoch;
-
-    assert(live);
-    assert(staged);
-    assert(live != staged);
-    /* Only a finished build is swapped in. */
-    assert(staged->load_complete);
-    /* The staging world is a scene and nothing else: no entity, event or
-     * listener of its own may be lost in the exchange. */
-    assert(staged->event_count == 0);
-    assert(staged->entities.player.active_count == 0);
-    assert(staged->entities.npc.active_count == 0);
-    assert(staged->entities.obj_stack.active_count == 0);
-    assert(staged->entities.projectile.active_count == 0);
-    assert(staged->entities.spotanim.active_count == 0);
-    assert(staged->entities.plugin_object.active_count == 0);
-    /* The live world's removals are drained first (App_WorldDrainEntityRemoved),
-     * as World_ResetSceneAlloc asserts before a build in place. */
-    assert(live->event_count == 0);
-
-    /* The window. */
-    WORLD_SWAP_FIELD(live, staged, _base_tile_x);
-    WORLD_SWAP_FIELD(live, staged, _base_tile_z);
-    WORLD_SWAP_FIELD(live, staged, _chunk_sw_x);
-    WORLD_SWAP_FIELD(live, staged, _chunk_sw_z);
-    WORLD_SWAP_FIELD(live, staged, _chunk_ne_x);
-    WORLD_SWAP_FIELD(live, staged, _chunk_ne_z);
-    WORLD_SWAP_FIELD(live, staged, _offset_x);
-    WORLD_SWAP_FIELD(live, staged, _offset_z);
-    WORLD_SWAP_FIELD(live, staged, _scene_size);
 
     /* What World_ResetSceneAlloc allocates. (The painter is the builder's:
      * WorldPaint_SwapScene.) */
@@ -854,14 +828,96 @@ World_SwapScene(
     live->scenery_changed_overflow = true;
     live->geometry_serial++;
     live->area_sound_generation++;
+    /* Every record is another: a reader of the journal is as far behind as one that
+     * lost records, and reads the pool (World_SceneryJournalAt). */
+    live->scenery_journal_head += WORLD_SCENERY_JOURNAL_MAX + 1u;
+}
+
+/* `world` is a scene and nothing else: no entity, event or listener of its own is
+ * lost in an exchange. */
+static void
+world_assert_scene_only(struct World const* world)
+{
+    assert(world->event_count == 0);
+    assert(world->entities.player.active_count == 0);
+    assert(world->entities.npc.active_count == 0);
+    assert(world->entities.obj_stack.active_count == 0);
+    assert(world->entities.projectile.active_count == 0);
+    assert(world->entities.spotanim.active_count == 0);
+    assert(world->entities.plugin_object.active_count == 0);
+}
+
+void
+World_SwapScene(
+    struct World* live,
+    struct World* staged)
+{
+    assert(live);
+    assert(staged);
+    assert(live != staged);
+    /* Only a finished build is swapped in. */
+    assert(staged->load_complete);
+    world_assert_scene_only(staged);
+    /* The live world's removals are drained first (App_WorldDrainEntityRemoved),
+     * as World_ResetSceneAlloc asserts before a build in place. */
+    assert(live->event_count == 0);
+
+    WORLD_SWAP_FIELD(live, staged, _base_tile_x);
+    WORLD_SWAP_FIELD(live, staged, _base_tile_z);
+    WORLD_SWAP_FIELD(live, staged, _chunk_sw_x);
+    WORLD_SWAP_FIELD(live, staged, _chunk_sw_z);
+    WORLD_SWAP_FIELD(live, staged, _chunk_ne_x);
+    WORLD_SWAP_FIELD(live, staged, _chunk_ne_z);
+    WORLD_SWAP_FIELD(live, staged, _offset_x);
+    WORLD_SWAP_FIELD(live, staged, _offset_z);
+    WORLD_SWAP_FIELD(live, staged, _scene_size);
+    world_swap_built(live, staged);
     /* And what the build's end sets (World_SetLoadComplete(true)). */
     live->load_complete = true;
     live->load_seq++;
     staged->load_complete = false;
+}
 
-    /* Every record is another: a reader of the journal is as far behind as one that
-     * lost records, and reads the pool (World_SceneryJournalAt). */
-    live->scenery_journal_head += WORLD_SCENERY_JOURNAL_MAX + 1u;
+void
+World_DropForGame(struct World* world)
+{
+    assert(world);
+    if( world->minimap )
+        minimap_free(world->minimap);
+    world->minimap = NULL;
+    for( int i = 0; i < COLLISION_LEVELS; i++ )
+    {
+        if( world->collision_maps[i] )
+            collision_map_free(world->collision_maps[i]);
+        world->collision_maps[i] = NULL;
+    }
+    ToriMem_Free(ToriMem_Scene(), world->obj_raise);
+    ToriMem_Free(ToriMem_Scene(), world->tile_last_occupied_cycle);
+    ToriMem_Free(ToriMem_Scene(), world->mapscenes);
+    ToriMem_Free(ToriMem_Scene(), world->area_sounds);
+    world->obj_raise = NULL;
+    world->tile_last_occupied_cycle = NULL;
+    world->mapscenes = NULL;
+    world->mapscene_count = 0;
+    world->mapscene_capacity = 0;
+    world->area_sounds = NULL;
+    world->area_sound_count = 0;
+    world->area_sound_capacity = 0;
+}
+
+void
+World_LeaveScene(
+    struct World* live,
+    struct World* empty)
+{
+    assert(live);
+    assert(empty);
+    assert(live != empty);
+    assert(!empty->heightmap);
+    world_assert_scene_only(empty);
+    assert(live->event_count == 0);
+    world_swap_built(live, empty);
+    live->load_complete = false;
 }
 
 #undef WORLD_SWAP_FIELD
@@ -1085,13 +1141,23 @@ World_TerrainCount(struct World const* world)
     return meshes;
 }
 
+static struct World_Event*
+world_event_add(struct World* world)
+{
+    assert(world->event_count < WORLD_MAX_EVENTS && "world event queue full — raise WORLD_MAX_EVENTS");
+    if( !world->events )
+        world->events =
+            ToriMem_Calloc(ToriMem_Scene(), WORLD_MAX_EVENTS, sizeof(*world->events));
+    assert(world->events);
+    return &world->events[world->event_count++];
+}
+
 void
 World_EventPush(
     struct World* world,
     struct World_Event event)
 {
-    assert(world->event_count < WORLD_MAX_EVENTS && "world event queue full — raise WORLD_MAX_EVENTS");
-    world->events[world->event_count++] = event;
+    *world_event_add(world) = event;
 }
 
 void
@@ -1136,8 +1202,7 @@ World_EmitNpcRemoved(
     assert(npc);
     if( npc->element_id < 0 )
         return false;
-    assert(world->event_count < WORLD_MAX_EVENTS && "world event queue full — raise WORLD_MAX_EVENTS");
-    event = &world->events[world->event_count++];
+    event = world_event_add(world);
     *event = (struct World_Event){
         .kind = WorldEventKind_EntityRemoved,
         .element_id = npc->element_id,
@@ -4518,6 +4583,10 @@ World_LocChangePushOps(
                            WORLD_LOC_CHANGE_MAX, level, layer, x, z, new_type, dropped);
             return;
         }
+        if( !world->loc_changes )
+            world->loc_changes =
+                ToriMem_Calloc(ToriMem_Scene(), WORLD_LOC_CHANGE_MAX, sizeof(*world->loc_changes));
+        assert(world->loc_changes);
         loc = &world->loc_changes[world->loc_change_count++];
         loc->level = level;
         loc->layer = layer;

@@ -652,25 +652,21 @@ scenery_register_sharelight(
         return;
     }
 
-    sharelight_map_push(
-        builder->sharelight_map,
-        config_loc->sharelight != 0,
-        scene_x,
-        scene_z,
-        level,
-        element_id,
-        size_x,
-        size_z,
-        config_loc->ambient,
-        config_loc->contrast);
     {
         struct WorldBuildPlacement* p = scenery_placement(builder, element_id);
 
         assert(p);
         p->shared = config_loc->sharelight != 0;
-        p->light = builder->sharelight_map->pool_count - 1;
-        builder->sharelight_map->pool[p->light].element.placement =
-            (int32_t)(p - builder->zones.placements);
+        p->light = sharelight_map_push(
+            builder->sharelight_map,
+            (struct SharelightMapElement){
+                .element_idx = element_id,
+                .size_x = (uint8_t)size_x,
+                .size_z = (uint8_t)size_z,
+                .light_ambient = (int16_t)config_loc->ambient,
+                .light_attenuation = (int16_t)config_loc->contrast,
+                .placement = (int32_t)(p - builder->zones.placements),
+            });
     }
 }
 

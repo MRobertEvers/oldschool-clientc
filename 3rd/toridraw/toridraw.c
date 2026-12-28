@@ -587,6 +587,8 @@ ToriDraw_SceneAllocBuffers(
     scene->flex_prio_capacity =
         caps->flex_prio11 < caps->flex_prio12 ? caps->flex_prio11 : caps->flex_prio12;
 
+    if( (scene->flags & TORIDRAW_SCENE_UNDRAWN) != 0 )
+        return;
     scene_alloc_vertices(scene, caps);
     scene_alloc_face_order(scene, caps);
 

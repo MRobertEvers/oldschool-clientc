@@ -545,9 +545,20 @@ world_terrain_overlay_resolve(
     struct OverlaymapTile* out)
 {
     struct ToriRS_Flotype* overlay_flotype;
+    struct OverlaymapTile const* kept;
 
     overlaymap_tile_init(out);
     if( overlay_id < 0 )
+        return;
+    /* A build whose zones are made later, when nobody lends it a record, reads each
+     * floor once, with the region. */
+    kept = builder->build.apart ? overlaymap_kept(builder->overlaymap, overlay_id) : NULL;
+    if( kept )
+    {
+        *out = *kept;
+        return;
+    }
+    if( builder->build.apart && WorldBuilder_RegionComplete(builder) )
         return;
     overlay_flotype = WorldAssets_Flotype(&builder->assets, overlay_id);
     if( !overlay_flotype )
@@ -574,6 +585,8 @@ world_terrain_overlay_resolve(
 
     if( overlay_flotype->secondary_rgb_color > 0 )
         out->minimap_rgb_color = (uint32_t)overlay_flotype->secondary_rgb_color;
+    if( builder->build.apart )
+        overlaymap_keep(builder->overlaymap, overlay_id, out);
 }
 
 /*
@@ -604,6 +617,8 @@ world_terrain_lowmem_ground_hsl(
     return texture->average_hsl & 0xFFFF;
 }
 
+/* The ground of a tile: what the minimap and the occluders are told of it, and its mesh
+ * (`out_model`), or all but the mesh (NULL). 0: it has none. */
 static int
 world_terrain_build_tile(
     struct WorldBuilder* builder,
@@ -614,7 +629,8 @@ world_terrain_build_tile(
 {
     struct World* world = builder->world;
 
-    *out_model = NULL;
+    if( out_model )
+        *out_model = NULL;
     struct TerrainShapeMapTile* shape_tile =
         terrain_shape_map_get_tile(builder->terrain_shapemap, x, z, level);
     if( !shape_tile || !shape_tile->active )
@@ -763,6 +779,8 @@ world_terrain_build_tile(
             world->minimap, x, z, level, shape_tile->shape, shape_tile->rotation);
     }
 
+    if( !out_model )
+        return 1;
     /* The tile is its zone's: one block for its arrays and its model, freed
      * with its terrain element. */
     struct WorldMemScope const tile_scope =
@@ -850,6 +868,23 @@ world_build_scene_terrain_step(
             for( int x = 1; x < scene_size - 1; x++ )
             {
                 struct ToriDraw_Model* td = NULL;
+
+                if( builder->build.apart )
+                {
+                    /* Its mesh is made with its zone, by itself: here it gets a number
+                     * after every element's (world_region_wire.u.c). */
+                    if( world_terrain_build_tile(builder, x, z, level, NULL) )
+                        World_TerrainSet(
+                            world,
+                            ElementId_Raw(ElementId_Make(
+                                TORIDRAW_ELEMENT_KIND_TERRAIN,
+                                ToriDraw_SceneElementSlotCount(builder->scene) +
+                                    builder->build.tiles++)),
+                            x,
+                            z,
+                            level);
+                    continue;
+                }
                 if( !world_terrain_build_tile(builder, x, z, level, &td) )
                 {
                     cur->dbg_inactive++;

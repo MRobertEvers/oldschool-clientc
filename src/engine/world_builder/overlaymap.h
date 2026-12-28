@@ -24,6 +24,10 @@ struct Overlaymap
 {
     /* Flotype id + 1; 0 = no overlay. */
     uint16_t* ids;
+    /* What an overlay came to, by its id, for a builder that makes meshes when it has no
+     * records to read (overlaymap_keep). */
+    struct OverlaymapTile* kept;
+    int kept_count;
     int width;
     int height;
     int levels;
@@ -62,6 +66,19 @@ overlaymap_overlay(
     int x,
     int z,
     int level);
+
+/* Overlay `overlay_id` resolves to `tile` from now on. */
+void
+overlaymap_keep(
+    struct Overlaymap* overlaymap,
+    int overlay_id,
+    struct OverlaymapTile const* tile);
+
+/* What was kept of it, or NULL. */
+struct OverlaymapTile const*
+overlaymap_kept(
+    struct Overlaymap const* overlaymap,
+    int overlay_id);
 
 /* The values an overlay tile resolves to with no overlay. */
 void

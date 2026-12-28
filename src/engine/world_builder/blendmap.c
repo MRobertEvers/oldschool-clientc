@@ -229,3 +229,12 @@ blendmap_build(struct Blendmap* blendmap)
 
     blendmap->status = BLENDMAP_STATUS_BLENDED;
 }
+
+void
+blendmap_drop_underlays(struct Blendmap* blendmap)
+{
+    assert(blendmap);
+    assert(blendmap->status == BLENDMAP_STATUS_BLENDED);
+    ToriMem_Free(ToriMem_Scene(), blendmap->underlaymap);
+    blendmap->underlaymap = NULL;
+}
