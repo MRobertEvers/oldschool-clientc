@@ -142,7 +142,9 @@ MutateTask_Step(
         while( self->ready_yields < READY_YIELDS )
         {
             self->ready_yields++;
-            PT_TASK_AWAIT_READ();
+            /* Nothing was asked for: it gives way and can go on at once
+             * (TORIRS_STEP_MORE), which is what a ready yield is. */
+            PT_YIELD(&self->pt);
         }
     }
 
