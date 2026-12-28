@@ -512,8 +512,9 @@
       box.appendChild(el('p', { class: 'lock',
         text: `Suggested because ${lowmem.suggestion}.` }));
     }
-    box.appendChild(el('p', { class: 'why', text: 'Uses less memory, but the game may pause for a moment '
-      + 'when the scene changes. Applies from this load; the Account page can change it later.' }));
+    box.appendChild(el('p', { class: 'why', text: 'Uses less memory. The game is drawn in software, whatever '
+      + 'renderer is chosen above, and may pause for a moment when the scene changes. Applies from this load; '
+      + 'the Account page can change it later.' }));
 
     const dontAsk = el('input', { type: 'checkbox', id: 'device-check-dont-ask' });
     box.appendChild(el('label', { class: 'check' }, [dontAsk, el('span', {

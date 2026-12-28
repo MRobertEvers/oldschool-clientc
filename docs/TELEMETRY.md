@@ -384,6 +384,9 @@ phone never sets it (2026-12-14). The device check's `device_check` event
 memory mode, or null) and `low_memory: {shown, recorded}` (what the box began
 as; `on`, `off` or null for nothing written).
 
+While it is on a software renderer draws, on every lane (src/render/renderer_launch.h):
+`renderer_boot` is then a software kind.
+
 ## Not ported
 
 Listed with the reason, for the owner to decide:

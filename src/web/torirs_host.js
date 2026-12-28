@@ -1470,8 +1470,11 @@
    * Is this device short of memory?
    *
    * A rebuild makes the next scene beside the drawn one. A 2018 iPad (2 GB)
-   * was killed inside that peak twice on 2026-11-16. TORIRS_LOW_MEMORY=1 tells
-   * the renderers to keep less GPU memory beside what is drawn (torirs_env.h).
+   * was killed inside that peak twice on 2026-11-16. TORIRS_LOW_MEMORY=1
+   * has a software renderer draw, whatever was picked
+   * (render/renderer_launch.h): no GPU context, no GPU memory. A GPU
+   * renderer whose memory is refused goes to software whatever the mode is
+   * (rendererMemory.failed).
    *
    * Off unless something says otherwise. Being a phone or a tablet is NOT
    * one of those things (owner, 2026-12-14: a modern iPhone with ~300 MB of
@@ -1695,6 +1698,11 @@
         fallback.applied_sid = telemetry.sid;
         write(FALLBACK_KEY, JSON.stringify(fallback));
       }
+    } else if (lowMemory.on && !(flagged === 0 || flagged === 13 || flagged === 14)) {
+      /* The client's own rule (render/renderer_launch.h): said here because the
+       * heap is made for the renderer before the client exists. No flag for it. */
+      boot = 0;
+      why = 'software: low memory mode';
     } else if (flagged !== null) {
       boot = flagged;
       why = checkedApplied ? 'the device check' : 'the command line';
@@ -1717,7 +1725,8 @@
       report(kind, picked) {
         if (kind === active && !picked) { return; }
         active = kind;
-        write(ACTIVE_KEY, String(kind));
+        /* Not low memory mode's: the one before it is back when it is off. */
+        if (!lowMemory.on) { write(ACTIVE_KEY, String(kind)); }
         /* A pick the player made (not the page's own fallback request). */
         if (picked && !pageAsked && self.fallback) {
           self.fallback = null;
@@ -1778,10 +1787,7 @@
    * stays allowed.
    *
    * The renderer is rendererMemory's: the command line's, else the one last
-   * run here. When neither says (a first visit, or the first boot of a build
-   * that keeps the note), a low-memory device is given the WebGL1 ladder --
-   * its saved pick may be a GPU renderer, and guessing software would put
-   * that renderer in a heap that has to grow. A renderer picked mid-session
+   * run here; in low memory mode it is software. A renderer picked mid-session
    * runs in the heap this boot made, which grows if it must; the next boot
    * makes the right one.
    *
@@ -1869,7 +1875,6 @@
     if (forced >= 256) { ladder = [forced]; why = '?heap'; }
     else if (kind === 7 || kind === 8 || kind === 15 || kind === 17) { ladder = budget; why = rendererMemory.name(kind); }
     else if (kind === 9 || kind === 10) { ladder = webgl1; why = rendererMemory.name(kind); }
-    else if (kind === null && lowMemory.on) { ladder = webgl1; why = 'renderer not known, low-memory device'; }
     /* The module's memory import asks for its link-time INITIAL_MEMORY at
      * least (platform.mk -sINITIAL_MEMORY): a smaller memory is a LinkError at
      * instantiation, not a fallback. Raised to it, and said. */

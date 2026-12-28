@@ -55,6 +55,7 @@ android(int flag_kind, int saved_pick, int gles3)
     ask.launchable = ANDROID_BUILT;
     ask.gles3_offered = gles3 != 0;
     ask.headless = false;
+    ask.low_memory = false;
     return ask;
 }
 
@@ -140,6 +141,7 @@ lane_ask(enum ToriRS_RendererLane lane, unsigned built)
     ask.launchable = 0;
     ask.gles3_offered = true;
     ask.headless = false;
+    ask.low_memory = false;
     return ask;
 }
 
@@ -304,6 +306,53 @@ test_fallback_chain_es3_es2_soft3d(void)
         "Direct3D 9 z-buffer -> Soft3D");
 }
 
+/* Low memory mode: a Soft3D renderer on every lane, whatever the flag, the pick or
+ * the default asks for; and with the mode off the same ask is as it was. */
+static void
+test_low_memory_draws_in_software(void)
+{
+    enum ToriRS_RendererLaunchFrom from;
+    struct ToriRS_RendererLaunchAsk ask = android(-1, TORIRS_RENDERER_KIND_GLES3_DEPTH + 1, 1);
+
+    ask.low_memory = true;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_SOFTWARE, "a GPU pick is passed over");
+    TEST_ASSERT(from == TORIRS_RENDERER_LAUNCH_FROM_LOW_MEMORY, "and the launch says why");
+    TEST_ASSERT(ToriRS_RendererLaunchDefault(&ask) == TORIRS_RENDERER_KIND_SOFTWARE, "Default is Soft3D too");
+    ask.low_memory = false;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_GLES3_DEPTH, "with it off the pick is back");
+
+    ask = android(-1, TORIRS_RENDERER_KIND_SOFTWARE_DEPTH + 1, 1);
+    ask.low_memory = true;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_SOFTWARE_DEPTH, "a Soft3D pick stays");
+    TEST_ASSERT(from == TORIRS_RENDERER_LAUNCH_FROM_SAVED, "as the pick");
+
+    ask = android(TORIRS_RENDERER_KIND_GLES2, 0, 1);
+    ask.low_memory = true;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_SOFTWARE, "a GPU flag is passed over");
+    TEST_ASSERT(from == TORIRS_RENDERER_LAUNCH_FROM_LOW_MEMORY, "and it is not the flag's");
+    ask.flag_kind = TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF, "a Soft3D flag stays");
+    TEST_ASSERT(from == TORIRS_RENDERER_LAUNCH_FROM_FLAG, "as the flag");
+
+    ask = android(-1, 0, 1);
+    ask.built = WEB_BUILT;
+    ask.launchable = WEB_BUILT;
+    ask.lane = TORIRS_RENDERER_LANE_WEB;
+    ask.low_memory = true;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_SOFTWARE, "the browser");
+    ask.built = DESKTOP_BUILT;
+    ask.launchable = DESKTOP_BUILT;
+    ask.lane = TORIRS_RENDERER_LANE_DESKTOP;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_SOFTWARE, "the desktop");
+    for( int kind = 0; kind < TORIRS_RENDERER_KIND_COUNT; kind++ )
+    {
+        TEST_ASSERT(ToriRS_RendererKindAllowed((enum ToriRS_RendererKind)kind, false), "every kind may draw");
+        TEST_ASSERT(ToriRS_RendererKindAllowed((enum ToriRS_RendererKind)kind, true) ==
+                        ToriRS_RendererKindIsSoftware((enum ToriRS_RendererKind)kind),
+            "in low memory mode the Soft3D ones");
+    }
+}
+
 int
 main(void)
 {
@@ -315,6 +364,7 @@ main(void)
     test_every_kind_has_its_flag();
     test_fallback_chain_es3_es2_soft3d();
     test_world_overlay_is_the_depth_defaults();
+    test_low_memory_draws_in_software();
     if( g_failures )
     {
         printf("renderer_launch_test: %d failure(s)\n", g_failures);

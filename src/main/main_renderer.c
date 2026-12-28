@@ -1,5 +1,6 @@
 #include "main/main_internal.h"
 #include "render/renderer_launch.h"
+#include "torirs_env.h"
 
 /*
  * The back ends this lane built, each compiled whole or not at all
@@ -235,8 +236,16 @@ MainRenderer_Built(enum ToriRS_RendererKind kind)
     return main_renderer_backend_of(kind) != NULL;
 }
 
-/* The renderers this build has AND this window can present, as
- * TORIRS_RENDERER_KIND_BIT flags. */
+bool
+MainRenderer_LowMemory(void)
+{
+    char const* const low = torirs_env_low_memory();
+
+    return low && low[0] == '1';
+}
+
+/* The renderers this build has AND this window can present AND low memory mode
+ * allows, as TORIRS_RENDERER_KIND_BIT flags. */
 unsigned
 MainRenderer_Available(struct MainHost* host)
 {
@@ -244,6 +253,7 @@ MainRenderer_Available(struct MainHost* host)
     unsigned mask = 0;
     for( int kind = 0; kind < TORIRS_RENDERER_KIND_COUNT; kind++ )
         if( MainRenderer_Built((enum ToriRS_RendererKind)kind) &&
+            ToriRS_RendererKindAllowed((enum ToriRS_RendererKind)kind, MainRenderer_LowMemory()) &&
             (PlatformWindow_PresentAvailable(
                  host->platform, MainRenderer_WindowPresent((enum ToriRS_RendererKind)kind)) ||
              PlatformWindow_PresentOnRestart(

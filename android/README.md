@@ -166,10 +166,12 @@ Blank lines and `#` comments are ignored.
 A box under the boot menu (dev) and the launcher's
 buttons (prod; touching the launcher holds the start for a **Play** tap). Off
 by default. On, `ClientActivity` starts the native client with
-`TORIRS_LOW_MEMORY=1` (`LowMemorySetting.java`): one world build at a time, as
-the web page's low memory mode. The client reads it once per process, so the
-prod launcher restarts the process when it changed after the client already
-ran. A `TORIRS_LOW_MEMORY=` line in `env.txt` still wins.
+`TORIRS_LOW_MEMORY=1` (`LowMemorySetting.java`). A software renderer
+then draws, whatever renderer was picked, and no GPU context is made
+(`src/render/renderer_launch.h`); the pick stays stored and is back when the mode
+is off. Client Settings says so.
+The client reads it once per process, so the prod launcher restarts the
+process when it changed after the client already ran. A `TORIRS_LOW_MEMORY=` line in `env.txt` still wins.
 
 ### Find the fastest software renderer
 

@@ -237,6 +237,7 @@ MainBoot_Window(struct MainHost* host)
                 ask.headless = (video && (strcmp(video, "dummy") == 0 || strcmp(video, "offscreen") == 0)) ||
                                (photo && photo[0]);
             }
+            ask.low_memory = MainRenderer_LowMemory();
             ask.flag_kind = host->renderer.launch_flagged ? (int)flag_kind : -1;
             ask.saved_pick = host->renderer.launch_flagged ? RS_CS2_RENDERER_LAUNCH_DEFAULT
                 : MainRenderer_SavedDeviceOption(
@@ -264,6 +265,7 @@ MainBoot_Window(struct MainHost* host)
                 ToriRS_RendererKindFlag(start),
                 from == TORIRS_RENDERER_LAUNCH_FROM_FLAG    ? "flag"
                 : from == TORIRS_RENDERER_LAUNCH_FROM_SAVED ? "saved pick"
+                : from == TORIRS_RENDERER_LAUNCH_FROM_LOW_MEMORY ? "low memory mode"
                                                             : "lane default",
                 (int)host->renderer.launch,
                 ToriRS_RendererKindFlag(host->renderer.launch),

@@ -11,6 +11,12 @@ ToriRS_RendererKindIsSoftware(enum ToriRS_RendererKind kind)
 }
 
 bool
+ToriRS_RendererKindAllowed(enum ToriRS_RendererKind kind, bool low_memory)
+{
+    return !low_memory || ToriRS_RendererKindIsSoftware(kind);
+}
+
+bool
 ToriRS_RendererKindDrawsWorldOverlay(enum ToriRS_RendererKind kind)
 {
     /* WebGL 1 z-buffer is the web's start-up fallback (no WebGL 2 here), so
@@ -128,8 +134,11 @@ ToriRS_RendererLaunchDefault(struct ToriRS_RendererLaunchAsk const* ask)
         assert(ask->flag_kind < TORIRS_RENDERER_KIND_COUNT);
         /* A flag this build cannot honour was refused at parse time. */
         assert(renderer_launch_has(ask->built, (enum ToriRS_RendererKind)ask->flag_kind));
-        return (enum ToriRS_RendererKind)ask->flag_kind;
+        if( ToriRS_RendererKindAllowed((enum ToriRS_RendererKind)ask->flag_kind, ask->low_memory) )
+            return (enum ToriRS_RendererKind)ask->flag_kind;
     }
+    if( ask->low_memory )
+        return TORIRS_RENDERER_KIND_SOFTWARE;
     return renderer_launch_lane_default(ask);
 }
 
@@ -149,11 +158,14 @@ ToriRS_RendererLaunchPick(
      * store keeps it, the launch takes the default. */
     else if( ask->saved_pick > 0 && ask->saved_pick - 1 < TORIRS_RENDERER_KIND_COUNT &&
              renderer_launch_has(ask->built, (enum ToriRS_RendererKind)(ask->saved_pick - 1)) &&
-             renderer_launch_has(ask->launchable, (enum ToriRS_RendererKind)(ask->saved_pick - 1)) )
+             renderer_launch_has(ask->launchable, (enum ToriRS_RendererKind)(ask->saved_pick - 1)) &&
+             ToriRS_RendererKindAllowed((enum ToriRS_RendererKind)(ask->saved_pick - 1), ask->low_memory) )
     {
         from = TORIRS_RENDERER_LAUNCH_FROM_SAVED;
         kind = (enum ToriRS_RendererKind)(ask->saved_pick - 1);
     }
+    if( ask->low_memory && from != TORIRS_RENDERER_LAUNCH_FROM_SAVED && (int)kind != ask->flag_kind )
+        from = TORIRS_RENDERER_LAUNCH_FROM_LOW_MEMORY;
     if( out_from )
         *out_from = from;
     return kind;

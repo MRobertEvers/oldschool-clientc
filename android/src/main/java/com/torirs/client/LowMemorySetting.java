@@ -19,10 +19,9 @@ import android.widget.TextView;
  *
  * On, the native client is started with TORIRS_LOW_MEMORY=1 -- the same
  * switch the web page sets (src/web/torirs_host.js lowMemoryDecide, read by
- * src/torirs_env.h torirs_env_low_memory): one world build at a time, so a
- * scene change builds in place rather than beside the drawn one. Off, the
- * client is held only by the device's own cap (app_world_job.c
- * app_world_stage_device_cap), as it always was.
+ * src/torirs_env.h torirs_env_low_memory): a software renderer draws, whatever
+ * renderer was picked (src/render/renderer_launch.h), and no GPU context is
+ * made. The pick stays stored and draws again when the mode is off.
  *
  * Shown on the screens before the game: the prod launcher (which waits for a
  * Play tap once it has been touched) and the dev boot menu. The native side
@@ -107,8 +106,9 @@ final class LowMemorySetting
         box.addView(check);
 
         TextView note = new TextView(activity);
-        note.setText("Uses less memory, but the game may pause for a moment when the scene "
-                + "changes. Takes effect the next time the game starts.");
+        note.setText("Uses less memory. The game is drawn in software, whatever renderer you chose, "
+                + "and may pause for a moment when the scene changes. Your renderer is back when "
+                + "you turn this off. Takes effect the next time the game starts.");
         note.setTextColor(Color.rgb(130, 130, 130));
         note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         box.addView(note);

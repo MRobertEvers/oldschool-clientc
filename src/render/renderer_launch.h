@@ -10,6 +10,11 @@
  * become EGL's (PlatformWindow_PresentAvailable), so a GL default decided
  * after the first surface would cost a restart on every first launch.
  *
+ * LOW MEMORY MODE draws with a Soft3D renderer and with nothing else (owner,
+ * 2026-12-28): a GPU's window, context and pools are what it is there to save.
+ * A Soft3D flag or pick keeps its say in it; a GPU one is passed over and stays
+ * where it is stored, so it is back when the mode is off.
+ *
  * Precedence (owner, 2026-09-16 and 2026-12-03):
  *   1. a renderer flag (command line or manifest arg=) always wins;
  *   2. else the player's saved pick (device option 36), where the lane's
@@ -81,7 +86,15 @@ struct ToriRS_RendererLaunchAsk
      *  driver, or TORIRS_PRESENT_BMP (the software present's photograph).
      *  The default is then Soft3D on every lane but Android. */
     bool headless;
+    /** Low memory mode is on (TORIRS_LOW_MEMORY). */
+    bool low_memory;
 };
+
+/** May a launch draw with `kind` at all: every kind may, but in low memory mode
+ *  only a Soft3D one. What Client Settings offers and what a switch is held to
+ *  ask it too (MainRenderer_Available). */
+bool
+ToriRS_RendererKindAllowed(enum ToriRS_RendererKind kind, bool low_memory);
 
 /** Where the launch's kind came from. */
 enum ToriRS_RendererLaunchFrom
@@ -89,6 +102,8 @@ enum ToriRS_RendererLaunchFrom
     TORIRS_RENDERER_LAUNCH_FROM_FLAG = 0,
     TORIRS_RENDERER_LAUNCH_FROM_SAVED,
     TORIRS_RENDERER_LAUNCH_FROM_DEFAULT,
+    /** Low memory mode's, in place of a GPU flag, pick or default. */
+    TORIRS_RENDERER_LAUNCH_FROM_LOW_MEMORY,
 };
 
 /**

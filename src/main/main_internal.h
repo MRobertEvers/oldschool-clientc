@@ -740,6 +740,9 @@ enum PlatformPresent
 MainRenderer_WindowPresent(enum ToriRS_RendererKind kind);
 bool
 MainRenderer_Built(enum ToriRS_RendererKind kind);
+/* TORIRS_LOW_MEMORY=1: the app's or the page's setting. */
+bool
+MainRenderer_LowMemory(void);
 unsigned
 MainRenderer_Available(struct MainHost* host);
 /* A device option as the last session saved it, read before the preferences

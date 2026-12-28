@@ -608,6 +608,15 @@ cs_pick_renderer(struct ToriRS_Api* api, void* user, struct PorcelainRowAction c
     Porcelain_Note(state->porcelain, PORCELAIN_INPUT_EXPLICIT);
 }
 
+/* The app's or the page's low memory mode is on. */
+static bool
+cs_low_memory(void)
+{
+    char const* const low = getenv("TORIRS_LOW_MEMORY");
+
+    return low && low[0] == '1';
+}
+
 /*
  * What stands between the pick and the renderer drawing, in a sentence. Empty
  * when the renderer drawing is the one picked.
@@ -629,7 +638,13 @@ cs_renderer_now(struct ToriRS_Api* api, char* out, size_t out_size)
         return;
     assert(active >= 0);
     assert(active < TORIRS_RENDERER_COUNT);
-    if( refused > 0 && refused == request )
+    if( refused > 0 && refused == request && cs_low_memory() )
+    {
+        assert(refused <= TORIRS_RENDERER_COUNT);
+        (void)snprintf(out, out_size, "Low memory mode draws in software. %s is back when it is off.",
+            CS_RENDERER_LABEL[refused - 1]);
+    }
+    else if( refused > 0 && refused == request )
     {
         assert(refused <= TORIRS_RENDERER_COUNT);
         (void)snprintf(out, out_size, "Could not start %s. Using %s.",
@@ -1173,9 +1188,8 @@ cs_status_format(struct ClientSettingsStatus* st, struct ToriRS_ClientMonitor co
     {
         /* The page's low-memory decision (torirs_host.js lowMemoryDecide),
          * and why. */
-        char const* low = getenv("TORIRS_LOW_MEMORY");
         char const* why = getenv("TORIRS_LOW_MEMORY_WHY");
-        if( low && low[0] == '1' )
+        if( cs_low_memory() )
             snprintf(st->text[CS_ST_MEM_CLASS], CS_ST_TEXT_MAX, "low (%s)", why && why[0] ? why : "set");
         else
             snprintf(st->text[CS_ST_MEM_CLASS], CS_ST_TEXT_MAX, "normal%s%s%s", why && why[0] ? " (" : "",
