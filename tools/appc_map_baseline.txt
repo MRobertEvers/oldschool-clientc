@@ -187,8 +187,8 @@
 # caches and the three on-demand flags (7 fields) became struct CacheMounts
 # cache_mounts. App lost twenty-six fields and gained three.
 # Held at 197 by the world rebuild job step although App lost two fields:
-# world_rebuild_background and world_job_deadline_us moved into struct
-# WorldRebuildJob world_job, and world_job and rebuild_frames, two structs
+# world_rebuild_background and world_job_deadline_us moved into world_job,
+# and world_job and rebuild_frames, two structs
 # defined inside App that this counter never read, became the named fields
 # world_job and rebuild_frames (struct RebuildFrameStats), which it does.
 # Lowered from 195 to 184 by the lifecycle and boot step: app_state, screen
@@ -460,4 +460,4 @@ src/replay/replay_world_apply.c
 # Raised to 1447 by the bank-open allocation work: App_Shutdown frees the
 # packet executor's task pool (GameProtoExec_TaskPoolFree) once the queues are
 # gone. Teardown order is app.c's to state; the pool itself is the executor's.
-app.c-lines: 1259
+app.c-lines: 1256

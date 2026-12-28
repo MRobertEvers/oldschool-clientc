@@ -223,7 +223,7 @@ world_builder_apply_wall_decor_offsets(struct WorldBuilder* builder)
  * Shade / occluder / decor accumulators: build-only, and the scenery_add_*
  * family below has two callers.
  *
- * A static build allocates all three in WorldBuilder_Rebuild*Begin and frees
+ * A build allocates all three at its reset and frees
  * them once their bake has been applied. A runtime loc spawn
  * (WorldBuilder_ApplyLocChange -> scenery_add, `scenery_runtime_spawn`) reuses
  * that same code with no build in flight: there is no accumulator to write to,

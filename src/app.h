@@ -1767,9 +1767,12 @@ struct App
     struct AppRebuildWindow rebuild_window;
     /** The world stream of each view that wants a world or has one, by view id
      *  (app/app_world_stream.h); NULL: it has none, and wants none. */
-    struct AppWorldStream* world_streams[WORLDVIEW_MAX];
-    /* Windows ever put on the coop shelf: a key is given once. */
-    uint64_t world_windows;
+    struct AppWorldStreams
+    {
+        struct AppWorldStream* view[WORLDVIEW_MAX];
+        /* Windows ever put on the coop shelf: a key is given once. */
+        uint64_t windows;
+    } world_streams;
     /**
      * A LOCAL world load (offline, the map editor's opens and edits, the
      * reload hotkey): its gather a job on background_runner -- CPU-heavy

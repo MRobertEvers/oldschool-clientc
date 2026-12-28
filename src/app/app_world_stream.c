@@ -82,7 +82,7 @@ app_world_stream_of(
     assert(app);
     assert(view >= 0);
     assert(view < WORLDVIEW_MAX);
-    return app->world_streams[view];
+    return app->world_streams.view[view];
 }
 
 struct AppWorldStream*
@@ -98,7 +98,7 @@ app_world_stream_open(
     assert(s);
     s->app = app;
     s->view = view;
-    app->world_streams[view] = s;
+    app->world_streams.view[view] = s;
     return s;
 }
 
@@ -1031,8 +1031,8 @@ app_world_stream_step(struct App* app)
     assert(app);
     /* The root's first: it is what the player stands in. */
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
-        if( app->world_streams[view] )
-            any |= stream_step(app->world_streams[view], &app->ledger);
+        if( app->world_streams.view[view] )
+            any |= stream_step(app->world_streams.view[view], &app->ledger);
     return any;
 }
 
@@ -1041,8 +1041,8 @@ app_world_stream_frame(struct App* app)
 {
     assert(app);
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
-        if( app->world_streams[view] )
-            app->world_streams[view]->frames++;
+        if( app->world_streams.view[view] )
+            app->world_streams.view[view]->frames++;
 }
 
 /* ---- wanted --------------------------------------------------------------- */
@@ -1320,7 +1320,7 @@ App_WorldStreamLeave(
     }
     if( view == WORLDVIEW_ROOT )
         ToriDraw_SceneSetWorldAwaited(app->scene, false);
-    app->world_streams[view] = NULL;
+    app->world_streams.view[view] = NULL;
     ToriMem_Free(ToriMem_Process(), s);
 }
 
@@ -1354,7 +1354,7 @@ App_WorldStreaming(struct App const* app)
     assert(app);
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
     {
-        struct AppWorldStream const* const s = app->world_streams[view];
+        struct AppWorldStream const* const s = app->world_streams.view[view];
 
         if( s && s->module && (!WorldStream_Idle(s->module) || s->tidies > 0) )
             return 1;

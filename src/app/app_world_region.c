@@ -165,7 +165,7 @@ app_world_region_window(
     {
         struct CacheLibraryCache const cache = app_world_region_cache(s->app);
 
-        region->window = COOP_KEY_SHELF | ++s->app->world_windows;
+        region->window = COOP_KEY_SHELF | ++s->app->world_streams.windows;
         CoopBridge_Shelve(s->app->coop, region->window, WorldAsk_Parcel(&region->ask, &cache));
     }
     return region->window;
