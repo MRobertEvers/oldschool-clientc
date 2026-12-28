@@ -11624,6 +11624,12 @@ test-torirspack: torirspack-lib
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_policy_test
 
+# The list of sources behind the session tools' stamp, read whole however long
+# its one line is. No cache: a scratch folder of small files.
+.PHONY: test-torirspack-tools-stamp
+test-torirspack-tools-stamp: torirspack
+	sh torirspack/test/tools_stamp_test.sh $(abspath $(TORIRSPACK_BIN)) $(OBJ_DIR)/tools_stamp_scratch
+
 # Wide ids: the stamp torirspack writes into a client cache, against the
 # client's check of its [features] wide_ids (src/cache/cache_wide_ids.h). No
 # cache: scratch directories holding a pack.stamp.

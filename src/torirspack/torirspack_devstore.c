@@ -8,6 +8,7 @@
 
 #include "cp_prevbuild.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -107,7 +108,7 @@ ds_tools_stamp(
     const char* list)
 {
     FILE* in = fopen(list, "rb");
-    char line[4096];
+    char path[4096];
     char** paths = NULL;
     int count = 0;
     int capacity = 0;
@@ -120,24 +121,23 @@ ds_tools_stamp(
         fprintf(stderr, "torirspack tools-stamp: %s does not read\n", list);
         return 1;
     }
-    while( fgets(line, sizeof(line), in) )
+    /* A path at a time, however the list is broken into lines: make's $(file)
+     * writes all of it, far more than any one buffer, on one line. */
+    while( fscanf(in, "%4095s", path) == 1 )
     {
         char canon[4096];
-        size_t n = strcspn(line, "\r\n");
 
-        line[n] = '\0';
-        /* make's $(file) writes the list space-separated on one line. */
-        for( char* tok = strtok(line, " "); tok; tok = strtok(NULL, " ") )
+        if( !cp_path_canonical(path, canon, sizeof(canon)) )
+            continue;
+        if( count == capacity )
         {
-            if( !cp_path_canonical(tok, canon, sizeof(canon)) )
-                continue;
-            if( count == capacity )
-            {
-                capacity = capacity ? capacity * 2 : 256;
-                paths = ToriMem_Realloc(ToriMem_ServerContent(), paths, (size_t)capacity * sizeof(*paths));
-            }
-            paths[count++] = ToriMem_Strdup(ToriMem_ServerContent(), canon);
+            capacity = capacity ? capacity * 2 : 256;
+            paths = ToriMem_Realloc(ToriMem_ServerContent(), paths, (size_t)capacity * sizeof(*paths));
+            assert(paths);
         }
+        paths[count] = ToriMem_Strdup(ToriMem_ServerContent(), canon);
+        assert(paths[count]);
+        count++;
     }
     fclose(in);
     cp_files_prefetch((const char* const*)paths, count);
