@@ -138,6 +138,13 @@ return {
         t.check("tabs.back", server("varbit_sailing_sidepanel_visible") == 1, "visible "
             .. server("varbit_sailing_sidepanel_visible"))
 
+        -- The sails above carried the skiff north off its berth (3075,2987, bow
+        -- north): back within reach of the plank, before the helm is left.
+        t.note("wire.sail_back")
+        t.exec("back.sails", t.sail.sails, true)
+        t.exec("back.leg", t.sail.sail_to, 3076, 2989, 1, 100)
+        t.exec("back.furl", t.sail.sails, false)
+
         -- Leave the helm ([1532]..[1533]).
         t.note("wire.helm_leave")
         t.exec("helm.leave", t.sail._press_deck_row, { "Stop-navigating", "Navigate" }, "Helm")

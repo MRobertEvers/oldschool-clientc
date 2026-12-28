@@ -429,6 +429,15 @@ return {
         })
         t.exec("testKey.stout", t.inv.await, "sailing_charting_drink_crate_prying_times", 1, 10)
 
+        -- Not at the helm (RSProx index 3437 [3006], [3047]).
+        t.exec("drinkAtHelm.helm", t.sail.helm, "Helm")
+        t.ticks(2) -- the helm's frame holds the player for a tick, and a held op pressed in it is dropped
+        t.exec("drinkAtHelm", t.player.inv_op, "sailing_charting_drink_crate_prying_times", 1)
+        t.exec("drinkAtHelm-dialog", t.chat.play, { "mesbox:You shouldn't drink whilst navigating a boat." })
+        t.exec("drinkAtHelm.kept", t.inv.await, "sailing_charting_drink_crate_prying_times", 1, 2)
+        t.exec("drinkAtHelm.offHelm", t.sail._press_deck_row, "Navigate", "Helm")
+        t.ticks(2)
+
         -- drinkTheStout -- on deck only (the [opheld1] branch's own refusal
         -- ashore).
         t.exec("drinkTheStout", t.player.inv_op, "sailing_charting_drink_crate_prying_times", 1)
@@ -437,7 +446,13 @@ return {
             "choose:Yes.",
         })
         t.exec("drinkTheStout.charted", t.var.await_server, "varbit_sailing_charting_drink_crate_prying_times_complete", 1, 10)
-        t.exec("drinkTheStout.mes", t.msg.expect, "Charting complete: Find a sealed crate near the Pandemonium")
+        -- RSProx index 3437 [3063]..[3064], every line.
+        t.exec("drinkTheStout.drank", t.msg.expect, "You drink the bottle of fish bladder stout.")
+        t.exec("drinkTheStout.defends", t.msg.expect, "... but as you drink it, something appears to defend it!")
+        t.exec("drinkTheStout.mes", t.msg.expect,
+            "Charting complete: <col=0090bc>Find a sealed crate near the Pandemonium and sample the contents.</col>")
+        t.exec("drinkTheStout.sea", t.msg.expect, "Bonus Drinks charting completion: <col=0090bc>1/4</col>")
+        t.exec("drinkTheStout.ocean", t.msg.expect, "Miscellaneous charting completion: <col=0090bc>1/33</col>")
         t.exec("drinkTheStout.gone", t.inv.expect_absent, "sailing_charting_drink_crate_prying_times")
 
         -- killTheTroll -- QuestHelper's own optional NpcStep ("Kill the

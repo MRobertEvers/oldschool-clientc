@@ -281,8 +281,10 @@ end
 -- ~140 right of him.  So a target eight tiles off, framed straight ahead,
 -- sits past the top edge's margin (measured 2026-09-28, s24b_ca_dbg2: the
 -- stopped current duck at 355,15), and framed to the right it is drawn
--- under the side panel (s24b_ca_dbg4: 684,225).  This tries both side yaws
--- and straight ahead, and keeps the first pose whose projection answers ok
+-- under the side panel (s24b_ca_dbg4: 684,225).  This tries both side yaws,
+-- straight ahead, then the two diagonals (a target eight tiles off sits
+-- well inside the picture up and to one side: The Red Reef's Spencer
+-- Brentwood, 8,4 off the hull), and keeps the first pose whose projection answers ok
 -- on open world (api_drive.screen_position reads the drawn position, which
 -- holds aboard; only click_loc's framing, aimed from the rider's deck
 -- tile, does not).
@@ -297,7 +299,7 @@ function QD.sail._frame_beside(kind, id, tx, tz, label)
     end
     local where = string.format("%s at %d,%d from hull %d,%d", label, tx, tz,
         reading.hull_x, reading.hull_z)
-    local yaws = { (face + 512) % 2048, (face + 1536) % 2048, face }
+    local yaws = { (face + 512) % 2048, (face + 1536) % 2048, face, (face + 256) % 2048, (face + 1792) % 2048 }
     local aim = ""
     for i = 1, #yaws do
         aim = QD.sail._take_pose("reach", yaws[i])
@@ -650,7 +652,10 @@ end
 -- cannot flip the bearing.  The grid is searched top-centre first; every
 -- probe's answer is kept for the detail.
 QD.sail._heading_rows = { 0.06, 0.14, 0.24, 0.34 }
-QD.sail._heading_columns = { 0, -0.08, 0.08, -0.16, 0.16, -0.26, 0.26 }
+-- The half columns come last: a heading's wedge can be narrower than the
+-- step between two whole ones when the rider stands well astern of the hull's
+-- centre (heading 14 at 3207,2323 lay between 13@321 and 15@382).
+QD.sail._heading_columns = { 0, -0.08, 0.08, -0.16, 0.16, -0.26, 0.26, -0.04, 0.04, -0.12, 0.12, -0.21, 0.21 }
 
 -- The camera yaw that looks along compass `heading` (0 sails south, 4 west:
 -- QD.sail._heading_toward's convention, 128 angle units per heading).

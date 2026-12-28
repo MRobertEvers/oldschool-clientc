@@ -86,9 +86,9 @@ local SECOND_CHUM = { hotspot = 3, part = "sailing_boat_facility_chum_station_2x
 local HOLD_UPGRADE = { hotspot = 6, option = 2, configure = "cargo hold", part = "sailing_boat_facility_cargo_hold_oak_2x5", xp = 491, name = "Oak cargo hold",
     mats = { { "plank_oak", 8 }, { "nails_iron", 32 } } }
 
--- varb19273.. : the boat-1 hotspot varbits, 0..10 contiguous.
+-- The boat-1 hotspot varbits, 0..10.
 local function hotspot_varbit(hotspot)
-    return string.format("varb%d_sailing_boat_1_hotspot_%d", 19273 + hotspot, hotspot)
+    return string.format("varbit_sailing_boat_1_hotspot_%d", hotspot)
 end
 
 -- The docks (the osrs243 world's dbrow records sailing_dock_*: dock_id) and their planks.
@@ -159,13 +159,31 @@ return {
     run = function(t)
         local H = {}
 
+        -- ::maxstats earns its levels, so each skill queues its level-up box
+        -- (levelup.rs2), and an open box holds the player: a plank pressed
+        -- under one does nothing. Clicked through first, as a player does.
+        local boxes = 0
+        for _ = 1, 60 do
+            if t.await({ level = function() return t.chat.kind() == "levelup" end,
+                    note = "a level-up box" }, 6) ~= "ok" then
+                break
+            end
+            if t.levelup.continue_() == "ok" then
+                boxes = boxes + 1
+            end
+            t.ticks(1) -- the server's next page, or the next box
+        end
+        t.check("setup.levelups", boxes > 0 and t.chat.kind() ~= "levelup",
+            boxes .. " level-up box(es) clicked through, then " .. tostring(t.chat.kind()))
+
         function H.count(name)
             local _, n = t.inv.count(name)
             return n or 0
         end
         function H.server(name)
             local r, v = t.var.server(name)
-            return r == "ok" and v or -1
+            assert(r == "ok", "the server has no " .. tostring(name) .. " (" .. tostring(r) .. ")")
+            return v
         end
         function H.state()
             local r, reading = t.sail.state()

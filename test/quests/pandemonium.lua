@@ -28,8 +28,17 @@ return {
                 STAGE .. " = " .. tostring(v) .. " (" .. tostring(r) .. "), want " .. want)
         end
         local function aboard(name, want)
-            local r, s = t.sail.state()
-            local is = r == "ok" and type(s) == "table" and s.aboard == true
+            -- A plank press answers when the client's route ends; the server
+            -- runs the op on the tick the player stands there.
+            local is
+            t.await({
+                level = function()
+                    local r, s = t.sail.state()
+                    is = r == "ok" and type(s) == "table" and s.aboard == true
+                    return is == want
+                end,
+                note = "aboard." .. name,
+            }, 4)
             t.check("aboard." .. name, is == want, "aboard=" .. tostring(is) .. " want " .. tostring(want))
         end
 
@@ -132,6 +141,7 @@ return {
 
         -- ---- Overboard [854]..[929] ----
         t.drive.camera(0, 128, 600)
+        local overboard_mark = t.cutscene.mark()
         t.exec("hook", t.sail._press_deck_row, "Deploy", "Salvaging hook")
         -- The scene holds the chatbox with empty, continue-less messageboxes
         -- between its pages ([855], [863], [876], [885], [903], [905]): wait
@@ -180,6 +190,15 @@ return {
             "player:Thank you. It was the map they stole",
             "npc:Not a lot, I'm afraid.",
         })
+        -- The camera of the whole scene, read from the hook's press: the boat
+        -- ([858]), then the beach ([893]), then handed back.
+        t.exec("overboard.cutscene", t.cutscene.await, "overboard", { since = overboard_mark, expect = {
+            { op = "moveto", height = 550 },
+            { op = "lookat", height = 350 },
+            { op = "moveto", height = 550 },
+            { op = "lookat", height = 350 },
+            { op = "reset" },
+        } })
         stage("see_ribs", 20)
         aboard("ashore", false)
         t.expect("cup", t.inv.await("sailing_intro_cup", 1, 5))
@@ -307,6 +326,12 @@ return {
             "npc:Now, unless you fancy a cheeky dip,",
             "*",
         })
+        -- [1289]: the Pandemonium's gangplank under the last box.
+        t.exec("jim-log.cutscene", t.cutscene.await, "jim-log", { expect = {
+            { op = "moveto", coord = "0_47_46_57_41", height = 360 },
+            { op = "lookat", coord = "0_47_46_62_43", height = 60 },
+            { op = "reset" },
+        } })
         stage("task_given", 34)
 
         -- ---- The raft: Jim's cargo [1313]..[1783] ----

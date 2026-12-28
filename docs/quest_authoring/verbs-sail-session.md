@@ -35,16 +35,20 @@ The same back-out is needed after Troubled Tortugans' Summer Shore berth (3177,2
 Island mooring and the Little Pearl mooring (matthew-mbp-m4-b55, `troubledtortugans.lua`). Take the
 helm, then `_press_sidepanel(1)`, 30 ticks, `_press_sidepanel(0)`, and only then `sails(true)`.
 
-#### A mooring that moves the stage does not board you (Troubled Tortugans, matthew-mbp-m4-b55)
+#### A mooring's op 1 boards you, and may move the stage (Troubled Tortugans)
 
-*Origin: author batch matthew-mbp-m4-b55 (troubledtortugans, accepted).*
+`[oploc1,sailing_mooring_remote_island]` (`troubledtortugans.rs2`) moves the stage from `sail` 8 to
+`boat` 10 when `vessel_nearest` finds your hull within the gangplank range, and boards you: with one
+boat moored at a dock, op 1 is the board itself (RSProx index 3438 [331], 4407 [1598]). Bring the
+hull close first: the test sails to 2975,2588 and then to 2972,2598 with radius 1. Do not follow the
+op with `t.sail.board` (it answers `already aboard`); check `t.sail.state().aboard`.
 
-`[oploc1,sailing_mooring_remote_island]` (`troubledtortugans.rs2:285-294`) moves the stage from
-`sail` 8 to `boat` 10 ("Floopa climbs aboard your boat.") only when `vessel_nearest` finds your
-hull within the gangplank range. Bring the hull close first. The test sails to 2975,2588 and then
-to 2972,2598 with radius 1, presses Disembark on the mooring, and talks to Floopa. Op 1 then falls
-through to `@sailing_gangplank_use`, which opens the Board Boat window and does not board you.
-Board with `t.sail.board("sailing_mooring_remote_island")` (op 2) after the op 1 row.
+#### Where a boat lies at a dock
+
+A boat brought out at a dock lies at Jagex's own berth where a recording shows it
+(`~sailing_dock_berth`, `boat_lifecycle.rs2`): the Pandemonium 3075,2987 bow north, Port Sarim
+3054,3193 bow south, Catherby 2796,3408 bow south (a raft one tile west at the first two). At any
+other dock it lies in the clear water nearest the plank. A leg's first heading starts from there.
 
 #### Port tasks (wiki Courier tasks)
 

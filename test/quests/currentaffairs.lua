@@ -560,6 +560,11 @@ return {
         local chart_bit_result, chart_bit_value = t.var.varbit("varbit_sailing_charting_current_duck_catherby_bay_complete")
         t.check("duck.charted", chart_bit_result == "ok" and chart_bit_value == 1,
             "var.varbit(sailing_charting_current_duck_catherby_bay_complete) -> " .. tostring(chart_bit_result) .. " " .. tostring(chart_bit_value))
+        -- RSProx index 3449 [5115]: the three lines the chart ends on (that session had one more of the 33).
+        t.exec("duck.charted.line", t.msg.expect,
+            "Charting complete: <col=0090bc>Test the currents south west of the Obelisk of Water.</col>")
+        t.exec("duck.charted.sea", t.msg.expect, "Bonus Currents charting completion: <col=0090bc>1/7</col>")
+        t.exec("duck.charted.ocean", t.msg.expect, "Miscellaneous charting completion: <col=0090bc>1/33</col>")
         local duck_back_result, duck_back_detail = t.inv.await("sailing_charting_current_duck", 1, 10)
         t.check("duck.recollected", duck_back_result == "ok",
             "inv.await(sailing_charting_current_duck,1,10) -> " .. tostring(duck_back_result) .. " " .. tostring(duck_back_detail))

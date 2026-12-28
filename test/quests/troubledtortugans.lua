@@ -43,7 +43,9 @@ return {
         t.exec("sailToRemoteIsland.board", t.sail.board, "sailing_gangplank_port_sarim")
         t.exec("sailToRemoteIsland.helm", t.sail.helm, "Helm")
         t.exec("sailToRemoteIsland.sails", t.sail.sails, true)
-        local sarim = { {3058,3170,3}, {3046,3160,1}, {3037,3105,3}, {3043,3051,3}, {3082,3012,3}, {3090,2950,3} }
+        -- The last one runs due south, west of the small shipwrecks at 3085,2955 and 3090,2959. They are solid: of the
+        -- 97 skiffs recorded round the second one (RSProx index 3443, 3437) none is on it and six lie against it.
+        local sarim = { {3058,3170,3}, {3046,3160,1}, {3037,3105,3}, {3043,3051,3}, {3082,3012,3}, {3082,2950,3} }
         for i, p in ipairs(sarim) do
             local rr, d = t.sail.sail_to(p[1], p[2], p[3], 400)
             t.check("sailToRemoteIsland.sarim" .. i, rr == "ok", tostring(rr) .. " " .. tostring(d))
@@ -51,9 +53,9 @@ return {
         local out = { {3089,2928,3}, {3055,2894,3}, {3078,2839,3}, {3046,2761,3}, {2936,2651,3}, {2904,2620,3},
             {2937,2528,6}, {2975,2545,6}, {2975,2575,5}, {2973,2588,2}, {2973,2598,1} }
         for i, p in ipairs(out) do
-            local rr = t.sail.sail_to(p[1], p[2], p[3], 1500)
+            local rr, d = t.sail.sail_to(p[1], p[2], p[3], 1500)
             local _, s2 = t.sail.state()
-            t.check("sailToRemoteIsland.leg" .. i, true, tostring(rr) .. " hull=" .. tostring(s2 and s2.hull_x) .. "," .. tostring(s2 and s2.hull_z))
+            t.check("sailToRemoteIsland.leg" .. i, rr == "ok", tostring(rr) .. " hull=" .. tostring(s2 and s2.hull_x) .. "," .. tostring(s2 and s2.hull_z) .. " " .. tostring(d))
         end
         t.exec("sailToRemoteIsland.furl", t.sail.sails, false)
         local mt = t.player.by_symbol("loc", "sailing_mooring_remote_island")
@@ -99,7 +101,10 @@ return {
         t.exec("boardBoat", t.player.click_loc, "sailing_mooring_remote_island", 1)
         t.ticks(3)
         t.expect("quest.stage.boat", t.quest.expect_stage("boat"))
-        t.exec("boardBoat.aboard", t.sail.board, "sailing_mooring_remote_island")
+        -- Op 1 boards the one boat moored here (RSProx index 3438 [331], "You board your boat.").
+        local _, on_boat = t.sail.state()
+        t.check("boardBoat.aboard", type(on_boat) == "table" and on_boat.aboard == true,
+            "aboard=" .. tostring(type(on_boat) == "table" and on_boat.aboard) .. " after the mooring's op 1")
 
         -- 1.8 sailToGreatConch: back from the aground hull
         t.exec("sailToGreatConch.helm", t.sail.helm, "Helm")
@@ -110,9 +115,9 @@ return {
         t.exec("sailToGreatConch.sails", t.sail.sails, true)
         local back = { {2975,2588,2}, {2975,2575,5}, {2975,2545,6}, {2937,2528,6}, {2947,2392,6}, {3000,2335,6}, {3176,2332,4}, {3178,2336,4}, {3177,2352,3}, {3177,2358,2}, {3177,2364,1} }
         for i, p in ipairs(back) do
-            local rr = t.sail.sail_to(p[1], p[2], p[3], 1500)
+            local rr, d = t.sail.sail_to(p[1], p[2], p[3], 1500)
             local _, s2 = t.sail.state()
-            t.check("sailToGreatConch.leg" .. i, true, tostring(rr) .. " hull=" .. tostring(s2 and s2.hull_x) .. "," .. tostring(s2 and s2.hull_z))
+            t.check("sailToGreatConch.leg" .. i, rr == "ok", tostring(rr) .. " hull=" .. tostring(s2 and s2.hull_x) .. "," .. tostring(s2 and s2.hull_z) .. " " .. tostring(d))
         end
         t.exec("sailToGreatConch.furl", t.sail.sails, false)
         local dr = t.sail.disembark("sailing_gangplank_the_summer_shore")
@@ -268,9 +273,9 @@ return {
         -- projected the mooring ("Disembark ... in 0 probes").
         local pearl = { {3178,2340,4}, {3235,2300,6}, {3245,2235,6}, {3335,2226,6}, {3354,2226,3}, {3354,2223,1} }
         for i, p in ipairs(pearl) do
-            local rr = t.sail.sail_to(p[1], p[2], p[3], 1500)
+            local rr, d = t.sail.sail_to(p[1], p[2], p[3], 1500)
             local _, s2 = t.sail.state()
-            t.check("sailToLittlePearl.leg" .. i, true, tostring(rr) .. " hull=" .. tostring(s2 and s2.hull_x) .. "," .. tostring(s2 and s2.hull_z))
+            t.check("sailToLittlePearl.leg" .. i, rr == "ok", tostring(rr) .. " hull=" .. tostring(s2 and s2.hull_x) .. "," .. tostring(s2 and s2.hull_z) .. " " .. tostring(d))
         end
         t.exec("pearl.furl", t.sail.sails, false)
         local pmt = t.player.by_symbol("loc", "sailing_mooring_the_little_pearl")
@@ -316,9 +321,9 @@ return {
         t.exec("back.sails", t.sail.sails, true)
         local home = { {3354,2228,3}, {3335,2226,6}, {3245,2235,6}, {3235,2300,6}, {3178,2340,4}, {3177,2362,2} }
         for i, p in ipairs(home) do
-            local rr = t.sail.sail_to(p[1], p[2], p[3], 1500)
+            local rr, d = t.sail.sail_to(p[1], p[2], p[3], 1500)
             local _, s2 = t.sail.state()
-            t.check("dockAtTheGreatConch.leg" .. i, true, tostring(rr) .. " hull=" .. tostring(s2 and s2.hull_x) .. "," .. tostring(s2 and s2.hull_z))
+            t.check("dockAtTheGreatConch.leg" .. i, rr == "ok", tostring(rr) .. " hull=" .. tostring(s2 and s2.hull_x) .. "," .. tostring(s2 and s2.hull_z) .. " " .. tostring(d))
         end
         t.exec("back.furl", t.sail.sails, false)
         t.sail.disembark("sailing_gangplank_the_summer_shore")
