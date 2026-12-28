@@ -7981,7 +7981,7 @@ test-render-hd: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 # Run: ./build/scanline_compare ../cache254 [model_id]
 scanline-compare: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/scanline_compare \
-		render/test/scanline_compare_sdl.c \
+		render/test/scanline_compare_sdl.c engine/world_builder/test/world_whole.c \
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	@echo "built $(OBJ_DIR)/scanline_compare â run: $(OBJ_DIR)/scanline_compare $(DAT1_CACHE)"
 
@@ -8311,6 +8311,7 @@ test-loc-seq-bind: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/painters -I$(SRC_DIR)/engine/world_builder \
 		-I$(SRC_DIR)/world -o $(OBJ_DIR)/loc_seq_late_bind_test \
 		engine/world_builder/test/loc_seq_late_bind_test.c \
+		engine/world_builder/test/world_whole.c \
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/loc_seq_late_bind_test ..
 

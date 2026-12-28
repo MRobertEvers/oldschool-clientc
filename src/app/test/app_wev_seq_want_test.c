@@ -121,8 +121,9 @@ fixture_init(void)
     assert(root);
     root_builder = WorldBuilder_New(root, app->provider, scene, &app->varps);
     assert(root_builder);
-    WorldBuilder_RebuildCenterzoneBegin(root_builder, 50, 50, 64);
-    World_SetLoadComplete(root, true);
+    WorldBuilder_BuildBeginCenterzone(root_builder, 50, 50, 64);
+    while( !WorldBuilder_BuildStep(root_builder, NULL, NULL) )
+        ;
     app->world = root;
     app->world_builder = root_builder;
     WorldviewRegistry_Init(&app->worldviews);

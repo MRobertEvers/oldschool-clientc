@@ -455,9 +455,9 @@ test_cross_queue_wait_ends_the_settle(void)
  * queue that owns the reads it is waiting for had a turn.
  *
  * That is not a hypothetical: every asset wait in the client is one level
- * down. Task_WorldLoad is awaited by the REBUILD_NORMAL packet task and
- * Task_NpcMultiLoad by the NPC_INFO one, both on the serial exec queue, and
- * both queue their reads onto the FRAME queue. A cold region rebuild reported
+ * down. Task_NpcMultiLoad is awaited by the NPC_INFO packet task on the serial
+ * exec queue, as the world load once was by the REBUILD_NORMAL one, and they
+ * queue their reads onto the FRAME queue. A cold region rebuild reported
  * every map square "unavailable (missing archive)" and every npc in it
  * "models failed to load" out of a cache that held all of them.
  *

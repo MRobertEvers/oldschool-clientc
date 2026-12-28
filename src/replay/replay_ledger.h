@@ -62,8 +62,7 @@ struct GameProtoRevTable;
 #define REPLAY_LEDGER_KEY_TICKS 256
 /** Zone ops between stabbing-query checkpoints. */
 #define REPLAY_LEDGER_CHECKPOINT_OPS 1024
-/** The build area's side in tiles: the scene a REBUILD loads (task_gameproto_exec.c
- *  CreateTask_WorldLoad(..., 104, ...)). */
+/** The build area's side in tiles: the window a REBUILD asks for (world_ask.h). */
 #define REPLAY_LEDGER_SCENE_SIZE 104
 /** A sticky reference to nothing. */
 #define REPLAY_STICKY_NONE UINT64_MAX

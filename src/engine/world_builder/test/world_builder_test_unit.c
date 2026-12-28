@@ -374,6 +374,14 @@ unit_flat_terrain(
     return terrain;
 }
 
+/* The window of zone centre 50, 50, of what the provider holds. */
+static void
+unit_build(struct WorldBuilder* builder)
+{
+    WorldBuilder_BuildBeginCenterzone(builder, 50, 50, 104);
+    TEST_ASSERT(WorldBuilder_BuildStep(builder, NULL, NULL) == 1, "the build runs to completion");
+}
+
 void
 test_builder_lifecycle(void)
 {
@@ -396,14 +404,11 @@ test_builder_lifecycle(void)
     struct WorldBuilder* builder = WorldBuilder_New(world, provider, scene, &varp);
     TEST_ASSERT(builder != NULL, "WorldBuilder_New");
 
-    WorldBuilder_RebuildCenterzoneBegin(builder, 50, 50, 104);
-    TEST_ASSERT(builder->paint->painter != NULL, "RebuildCenterzoneBegin allocated painter");
-    TEST_ASSERT(world->heightmap != NULL, "RebuildCenterzoneBegin allocated heightmap");
+    /* No maps loaded: an empty world. */
+    unit_build(builder);
+    TEST_ASSERT(builder->paint->painter != NULL, "the build allocated a painter");
+    TEST_ASSERT(world->heightmap != NULL, "the build allocated a heightmap");
     TEST_ASSERT(world->_scene_size == 104, "scene size set to 104");
-
-    /* No maps loaded: End builds an (empty) terrain pass without touching ChunkTerrain,
-     * which would assert on missing map data. */
-    WorldBuilder_RebuildCenterzoneEnd(builder);
 
     WorldBuilder_Free(builder);
     World_Free(world);
@@ -464,8 +469,7 @@ test_ground_decor_blocks_per_era(void)
         CacheProvider_LocationAdd(provider, ids[i], loc);
     }
     builder = WorldBuilder_New(world, provider, scene, &varp);
-    WorldBuilder_RebuildCenterzoneBegin(builder, 50, 50, 104);
-    WorldBuilder_RebuildCenterzoneEnd(builder);
+    unit_build(builder);
     for( int level = 0; level < COLLISION_LEVELS; level++ )
         maps[level] = collision_map_new(ToriMem_Scene(), 104, 104);
 
@@ -534,7 +538,7 @@ test_missing_square_edges_continue_the_ground(void)
                 provider, CacheProvider_MapId(mapx, mapz), unit_flat_terrain(mapx, mapz, 1, 50));
     }
     builder = WorldBuilder_New(world, provider, scene, &varp);
-    WorldBuilder_RebuildCenterzone(builder, 50, 50, 104);
+    unit_build(builder);
 
     TEST_ASSERT(heightmap_get(world->heightmap, 31, 40, 0) == -400, "square 5's last corner is its own");
     TEST_ASSERT(heightmap_get(world->heightmap, 32, 40, 0) == -400,
@@ -551,14 +555,11 @@ test_missing_square_edges_continue_the_ground(void)
 /*
  * An instance zone the REBUILD_REGION leaves empty (deob rl4.method11033 per
  * zone, then method11046 over the level-0 ones): the copied ground beside it
- * runs level to its border, in the blocking build (replays) and the stepped one
- * (the live client's background job) alike. Zones x 0..6 copy a square flat at
+ * runs level to its border. Zones x 0..6 copy a square flat at
  * authored height 50 (-400); zones x 7..12 are empty.
  */
 static int
-instance_void_border_height(
-    int stepped,
-    int vertex_x)
+instance_void_border_height(int vertex_x)
 {
     struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     struct World* world = World_New();
@@ -580,15 +581,8 @@ instance_void_border_height(
             zones[zx * WORLD_INSTANCE_ZONES + zz] = ((40 + zx) << 14) | ((40 + zz % 8) << 3);
     }
     builder = WorldBuilder_New(world, provider, scene, &varp);
-    if( stepped )
-    {
-        WorldBuilder_BuildBeginInstance(builder, 50, 50, 104, zones);
-        TEST_ASSERT(WorldBuilder_BuildStep(builder, NULL, NULL) == 1, "the stepped build runs to completion");
-    }
-    else
-    {
-        WorldBuilder_RebuildInstance(builder, 50, 50, 104, zones);
-    }
+    WorldBuilder_BuildBeginInstance(builder, 50, 50, 104, zones);
+    TEST_ASSERT(WorldBuilder_BuildStep(builder, NULL, NULL) == 1, "the build runs to completion");
     height = heightmap_get(world->heightmap, vertex_x, 40, 0);
 
     WorldBuilder_Free(builder);
@@ -602,14 +596,11 @@ void
 test_instance_void_zone_edges_continue_the_ground(void)
 {
     ToriDraw_Init();
-    for( int stepped = 0; stepped < 2; stepped++ )
-    {
-        TEST_ASSERT(instance_void_border_height(stepped, 55) == -400, "the copy's last corner is its own");
-        TEST_ASSERT(instance_void_border_height(stepped, 56) == -400,
-            stepped ? "stepped: the empty zone's west border continues the copy (was 0)"
-                    : "blocking: the empty zone's west border continues the copy (was 0)");
-        TEST_ASSERT(instance_void_border_height(stepped, 60) == 0, "the empty zone's inside stays 0");
-    }
+    TEST_ASSERT(instance_void_border_height(55) == -400, "the copy's last corner is its own");
+    TEST_ASSERT(
+        instance_void_border_height(56) == -400,
+        "the empty zone's west border continues the copy (was 0)");
+    TEST_ASSERT(instance_void_border_height(60) == 0, "the empty zone's inside stays 0");
 }
 
 /*
@@ -676,7 +667,7 @@ test_rebuild_keeps_tagged_entity_elements(void)
     if( npc )
         npc->element_id = npc_element;
 
-    WorldBuilder_RebuildCenterzoneBegin(builder, 50, 50, 104);
+    unit_build(builder);
 
     TEST_ASSERT(
         player && player->element_id == player_element,
@@ -690,8 +681,6 @@ test_rebuild_keeps_tagged_entity_elements(void)
     TEST_ASSERT(
         ToriDraw_SceneElementIsLive(scene, npc_element),
         "the npc's element survived the rebuild's sweep");
-
-    WorldBuilder_RebuildCenterzoneEnd(builder);
 
     WorldBuilder_Free(builder);
     World_Free(world);

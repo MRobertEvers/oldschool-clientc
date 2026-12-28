@@ -75,8 +75,9 @@
 #include "engine/toridraw_font_from_torirs.h"
 #include "engine/toridraw_model_from_torirs.h"
 #include "engine/torirs_types.h"
-#include "engine/world_builder/task_world_load.h"
+#include "engine/world_builder/test/world_whole.h"
 #include "engine/world_builder/world_builder.h"
+#include "library/cache_library.h"
 #include "painters/painters.h"
 #include "platform/platform_renderer_soft3d.h"
 #include "render/torirs_frame.h"
@@ -177,6 +178,7 @@ struct Viewer
     enum ViewMode mode;
     struct World* world;
     struct WorldBuilder* world_builder;
+    struct WorldWhole world_whole;
     struct VarPManager varp;
     struct PaintersBuffer* painter_buffer;
     int map_x;
@@ -503,9 +505,7 @@ world_reset_camera(struct Viewer* viewer)
 }
 
 /**
- * Load one map square into a fresh world. The static scene pool is cleared
- * first: terrain and scenery elements from the previous square would otherwise
- * survive the rebuild and paint on top of the new one.
+ * Load one map square into a fresh world, in the place of the one before.
  */
 static int
 world_load(
@@ -522,6 +522,7 @@ world_load(
 
     if( viewer->world_builder )
     {
+        WorldWhole_Clear(&viewer->world_whole, viewer->scene);
         WorldBuilder_Free(viewer->world_builder);
         viewer->world_builder = NULL;
     }
@@ -530,8 +531,6 @@ world_load(
         World_Free(viewer->world);
         viewer->world = NULL;
     }
-    ToriDraw_SceneClearPool(viewer->scene, TORIDRAW_SCENE_POOL_STATIC);
-
     viewer->world = World_New();
     if( !viewer->world )
         return 0;
@@ -545,10 +544,11 @@ world_load(
         viewer->painter_buffer = painter_buffer_new();
 
     int chunks[2] = { map_x, map_z };
+    struct WorldAsk ask = WorldWhole_Ask(viewer->world_builder, chunks, 1, -1, -1, 0, NULL);
     run_task(
         viewer,
-        CreateTask_WorldLoad(
-            viewer->provider, viewer->world_builder, viewer->runner.queue, chunks, 1, -1, -1, 104, NULL, NULL, NULL));
+        CreateTask_WorldWhole(
+            viewer->provider, viewer->world_builder, &ask, &viewer->world_whole));
 
     if( !viewer->world->load_complete )
     {
@@ -1463,6 +1463,10 @@ main(
     }
 
     viewer.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
+    CoopBridge_SetLibrary(
+        viewer.provider->coop,
+        CacheLibrary_NewClient(
+            viewer.provider, viewer.runner.px, &viewer.scene, viewer.runner.queue));
     assert(viewer.scene);
 
     viewer.pane_branching = malloc(sizeof(int) * PANE_W * PANE_H);

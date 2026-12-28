@@ -2,8 +2,8 @@
  * An animated loc whose sequence lands after its scene was built looks the
  * same as one whose sequence was there for the build.
  *
- * Task_WorldLoad no longer waits for the sequences the region's locs play
- * (a sequence's frames are only drawn): the build binds those already
+ * A world does not wait for the sequences its locs play (a sequence's frames
+ * are only drawn): the build binds those already
  * registered, and the rest are bound when they arrive
  * (WorldBuilder_LocSequencesMissing / WorldBuilder_BindLocSequence, from the
  * client's LocSeqBindContinuation). An animated loc is built at its authored pose
@@ -39,7 +39,8 @@
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/dat2/dat2_buildcache.h"
-#include "engine/world_builder/task_world_load.h"
+#include "engine/world_builder/test/world_whole.h"
+#include "library/cache_library.h"
 #include "engine/world_builder/world_builder.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
@@ -193,6 +194,8 @@ main(
     CacheProvider_SetAssetQueue(provider, queue);
     struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
     CacheProvider_SetCoop(provider, coop);
+    struct WorldAsk ask;
+    struct WorldWhole whole = { 0 };
     CacheProvider_SetProfile(provider, &profile);
     PlatformX_IO_InitDat2Disk(px, disk);
     /* The reference tables a map load awaits, as the client attaches them
@@ -203,6 +206,8 @@ main(
     AssetCache_RegisterLoaders(assets, provider);
     ToriDraw_Init();
     struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
+    struct CacheLibrary* const library = CacheLibrary_NewClient(provider, px, &scene, queue);
+    CoopBridge_SetLibrary(coop, library);
     struct World* world = World_New();
     struct VarPManager varp;
     VarPManager_Init(&varp);
@@ -210,7 +215,8 @@ main(
 
     /* 1. Built with no loc sequence registered: the barrel is not animated,
      * its sequence is among the missing, and it is bound when it lands. */
-    run_all(queue, io, px, CreateTask_WorldLoad(provider, builder, queue, chunks, 1, -1, -1, 104, NULL, NULL, NULL));
+    ask = WorldWhole_Ask(builder, chunks, 1, -1, -1, 0, NULL);
+    run_all(queue, io, px, CreateTask_WorldWhole(provider, builder, &ask, &whole));
     CHECK(!ToriDraw_SceneAnimationGet(scene, SEQ_OGE_BANNER_FLUTTER), "sequence 8490 was registered by the build");
     n = WorldBuilder_LocSequencesMissing(builder, missing, (int)(sizeof(missing) / sizeof(missing[0])));
     for( int i = 0; i < n; i++ )
@@ -225,7 +231,8 @@ main(
 
     /* 2. The same square built again, the sequence registered: bound during
      * the build. */
-    run_all(queue, io, px, CreateTask_WorldLoad(provider, builder, queue, chunks, 1, -1, -1, 104, NULL, NULL, NULL));
+    ask = WorldWhole_Ask(builder, chunks, 1, -1, -1, 0, NULL);
+    run_all(queue, io, px, CreateTask_WorldWhole(provider, builder, &ask, &whole));
     look_at(world, scene, &built);
 
     CHECK(late.found && built.found, "the barrel (loc 37348) is not in the scene (late %d, built %d)", late.found,
@@ -273,6 +280,7 @@ main(
     free(late.colors);
     free(built.colors);
 
+    WorldWhole_Clear(&whole, scene);
     WorldBuilder_Free(builder);
     World_Free(world);
     VarPManager_Free(&varp);

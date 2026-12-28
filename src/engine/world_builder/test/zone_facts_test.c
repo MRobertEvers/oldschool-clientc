@@ -196,9 +196,11 @@ zone_facts_build(
     builder = WorldBuilder_New(world, provider, scene, &varp);
     builder->lowmem.on = (uint8_t)lowmem_on;
     if( instance )
-        WorldBuilder_RebuildInstance(builder, cx, 50, 104, instance);
+        WorldBuilder_BuildBeginInstance(builder, cx, 50, 104, instance);
     else
-        WorldBuilder_RebuildCenterzone(builder, cx, 50, 104);
+        WorldBuilder_BuildBeginCenterzone(builder, cx, 50, 104);
+    while( !WorldBuilder_BuildStep(builder, NULL, NULL) )
+        ;
     facts = builder->zone_facts;
     WorldBuilder_Free(builder);
     World_Free(world);

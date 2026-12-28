@@ -12,6 +12,7 @@
 #include "world/map/collision_map.h"
 #include "world/map/heightmap.h"
 #include "world/map/minimap.h"
+#include "engine/world_builder/task_world_load.h"
 #include "engine/world_builder/world_builder.h"
 #include "engine/world_builder/world_wire_parts.h"
 #include "painters/painters.h"
@@ -148,7 +149,7 @@ run_task(
 {
     /* The runner, not the bare queue: ToriRS_TaskQueue_Run steps only the
      * head, so a task that fans out children behind itself and waits on their
-     * residency (Task_WorldLoad) would spin its wait budget without a child
+     * residency (a gather) would spin its wait budget without a child
      * ever running. TaskRunner_Step walks the whole queue and hands the reads
      * to the platform, which is what the client does per frame. BLOCKED is
      * the residency wait itself; stepping again is the next frame. */
@@ -168,6 +169,37 @@ run_task(
     {
         stat = TaskRunner_Step(&runner);
     } while( stat != TASK_RUNNER_IDLE );
+}
+
+/* Everything the window is made of, into the provider. */
+static void
+bring_window(
+    struct ToriRS_TaskQueue* queue,
+    struct ToriRS_IOBatch* io,
+    struct PlatformX_IO* px,
+    struct CacheProvider* provider,
+    int const* chunks,
+    int count,
+    int zone_x,
+    int zone_z)
+{
+    struct WorldLoadGatherReport report = { 0 };
+    struct WorldLoadGatherOut out = { 0 };
+
+    run_task(
+        queue, io, px,
+        CreateTask_WorldGatherFor(
+            provider, queue, chunks, count, zone_x, zone_z, 104, NULL, &report, &out));
+    TEST_ASSERT(out.done, "the gather ended");
+    WorldLoadGatherOut_Reset(&out);
+}
+
+/* The build that was begun, in one go. */
+static void
+build_whole(struct WorldBuilder* builder)
+{
+    TEST_ASSERT(WorldBuilder_BuildStep(builder, NULL, NULL) == 1, "NULL spent runs to completion");
+    TEST_ASSERT(!WorldBuilder_BuildActive(builder), "a completed build leaves the builder idle");
 }
 
 /* -------- rendering -------- */
@@ -496,17 +528,18 @@ test_world_builder_cache_render(void)
         locs.count,
         models.count);
 
-    /* --- rebuild the single chunk --- */
+    /* --- build the single chunk --- */
     {
         int chunks[] = { MAP_X, MAP_Z };
-        WorldBuilder_RebuildChunklist(builder, chunks, 1);
+        WorldBuilder_BuildBeginChunklist(builder, chunks, 1);
+        build_whole(builder);
     }
     World_SetLoadComplete(world, true);
 
-    TEST_ASSERT(builder->paint->painter != NULL, "rebuild allocated painter");
+    TEST_ASSERT(builder->paint->painter != NULL, "the build allocated a painter");
     TEST_ASSERT(
         World_TerrainCount(world) > 0 || world->entities.scenery.active_count > 0,
-        "rebuild produced terrain or scenery elements");
+        "the build produced terrain or scenery elements");
 
     strip_scene_face_textures(scene);
 
@@ -787,7 +820,6 @@ cleanup:
 /* Rebuild stutter bench (WB_BENCH=1)                                  */
 /* ------------------------------------------------------------------ */
 
-#include "engine/world_builder/task_world_load.h"
 
 #include <time.h>
 
@@ -1153,12 +1185,9 @@ wb_spent_always(void* userdata)
 }
 
 /*
- * Times the live REBUILD_NORMAL path: one Task_WorldLoad (IO prefetch + the
- * synchronous WorldBuilder_RebuildCenterzone) over the 3x3 map squares around
- * Lumbridge, then warm re-runs of the rebuild alone — the warm number is the
- * per-teleport stutter with every asset already resident, which is the common
- * in-game case (walking across a zone boundary re-uses almost everything).
- * Run with TORIRS_REBUILD_TIMING=1 for the per-phase split.
+ * What a window costs its builder: the 3x3 map squares around Lumbridge brought and
+ * made, then made again with every asset resident, in one go and a unit a call. Run
+ * with TORIRS_REBUILD_TIMING=1 for the per-phase split.
  */
 void
 test_world_builder_bench(void)
@@ -1252,25 +1281,22 @@ test_world_builder_bench(void)
     int zone_z = (square_z * 64 + 32) / 8;
 
     double t0 = bench_now_ms();
-    run_task(
-        queue, io, px,
-        CreateTask_WorldLoad(
-            provider, builder, queue, chunks, count, zone_x, zone_z, 104, NULL, NULL, NULL));
+    bring_window(queue, io, px, provider, chunks, count, zone_x, zone_z);
     double t1 = bench_now_ms();
-    printf("bench: cold WorldLoad (IO + rebuild) = %.1f ms\n", t1 - t0);
+    printf("bench: the window brought = %.1f ms\n", t1 - t0);
 
     int bench_iters = atoi(getenv("WB_BENCH")) > 1 ? atoi(getenv("WB_BENCH")) : 4;
     for( int iter = 0; iter < bench_iters; iter++ )
     {
         double w0 = bench_now_ms();
-        WorldBuilder_RebuildCenterzone(builder, zone_x, zone_z, 104);
+        WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
+        build_whole(builder);
         double w1 = bench_now_ms();
-        printf("bench: warm rebuild %d = %.1f ms\n", iter, w1 - w0);
+        printf("bench: made %d = %.1f ms\n", iter, w1 - w0);
     }
 
     /*
-     * Walk mode (WB_WALK=laps): the leak probe. Each lap runs the full
-     * REBUILD_NORMAL path (Task_WorldLoad: trim, IO, rebuild) around a ring
+     * Walk mode (WB_WALK=laps): the leak probe. Each lap brings and makes a ring
      * of eight map-square centres and ends back on Lumbridge, so lap-over-lap
      * heap growth with every asset already resident is memory a rebuild
      * failed to give back. The first lap pays for the squares and models it
@@ -1302,10 +1328,9 @@ test_world_builder_bench(void)
                     }
                 int zx = (cx * 64 + 32) / 8;
                 int zz = (cz * 64 + 32) / 8;
-                run_task(
-                    queue, io, px,
-                    CreateTask_WorldLoad(
-                        provider, builder, queue, wchunks, wc, zx, zz, 104, NULL, NULL, NULL));
+                bring_window(queue, io, px, provider, wchunks, wc, zx, zz);
+                WorldBuilder_BuildBeginCenterzone(builder, zx, zz, 104);
+                build_whole(builder);
                 printf(
                     "walk: lap %d step %d centre %d,%d heap in use = %zu KB\n",
                     lap, s, cx, cz, heap_in_use() / 1024);
@@ -1325,7 +1350,7 @@ test_world_builder_bench(void)
      * change to the sharelight merge/apply pipeline must keep this stable. */
     printf("bench: lighting checksum = %llx\n", wb_lighting_checksum(world, scene));
 
-    /* The same rebuild stepped one unit per call: what the stepping costs
+    /* The same one unit per call: what the stepping costs
      * (TORIRS_REBUILD_TIMING=1 adds the unit count and the longest unit). */
     for( int iter = 0; iter < 2; iter++ )
     {
@@ -1353,7 +1378,7 @@ test_world_builder_bench(void)
 }
 
 /* ------------------------------------------------------------------ */
-/* Stepped build vs the blocking build                                 */
+/* The build a unit at a time, and in one go                           */
 /* ------------------------------------------------------------------ */
 
 /*
@@ -1409,9 +1434,9 @@ wb_test_instance_grid(int32_t* zones)
 }
 
 /*
- * The stepped build (WorldBuilder_BuildStep) against the blocking one on
- * Lumbridge: centerzone, chunk list and an instance grid, each stepped one
- * unit per call, must leave exactly the blocking build's state. Then aborts at
+ * WorldBuilder_BuildStep on Lumbridge: a centerzone, a chunk list and an instance
+ * grid, each a unit a call, must leave exactly the state of one made in one call: where
+ * the cuts fall changes nothing. Then aborts at
  * points across every stage, each followed by a complete stepped build: same
  * state again, the world never left marked loaded by an abort, and no heap
  * growth across the repeats.
@@ -1487,8 +1512,7 @@ test_world_builder_stepped(void)
     VarPManager_Init(&varp);
     struct WorldBuilder* builder = WorldBuilder_New(world, provider, scene, &varp);
 
-    /* Lumbridge's 3x3, every asset made resident by the load task (whose own
-     * rebuild is the blocking one). */
+    /* Lumbridge's 3x3, every asset made resident by the load task. */
     int chunks[18];
     int count = 0;
     for( int mx = 49; mx <= 51; mx++ )
@@ -1500,17 +1524,15 @@ test_world_builder_stepped(void)
         }
     int zone_x = (50 * 64 + 32) / 8;
     int zone_z = (50 * 64 + 32) / 8;
-    run_task(
-        queue, io, px,
-        CreateTask_WorldLoad(
-            provider, builder, queue, chunks, count, zone_x, zone_z, 104, NULL, NULL, NULL));
+    bring_window(queue, io, px, provider, chunks, count, zone_x, zone_z);
 
     /* --- centerzone --- */
     srand(WB_TEST_SEED);
-    WorldBuilder_RebuildCenterzone(builder, zone_x, zone_z, 104);
-    struct WbState cz_blocking = wb_state(builder, world, scene);
+    WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
+    build_whole(builder);
+    struct WbState cz_whole = wb_state(builder, world, scene);
     unsigned long long cz_light = wb_lighting_checksum(world, scene);
-    TEST_ASSERT(world->load_complete, "blocking centerzone build is loaded");
+    TEST_ASSERT(world->load_complete, "a centerzone build is loaded");
 
     srand(WB_TEST_SEED);
     WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
@@ -1519,33 +1541,24 @@ test_world_builder_stepped(void)
     int cz_units = wb_step_to_completion(builder);
     struct WbState cz_stepped = wb_state(builder, world, scene);
     TEST_ASSERT(world->load_complete, "stepped centerzone build is loaded");
-    TEST_ASSERT(wb_state_same(&cz_stepped, &cz_blocking, "centerzone"), "stepped centerzone == blocking centerzone");
+    TEST_ASSERT(wb_state_same(&cz_stepped, &cz_whole, "centerzone"), "stepped centerzone == centerzone in one go");
     TEST_ASSERT(
-        wb_lighting_checksum(world, scene) == cz_light, "stepped lighting == blocking lighting");
-    /* The pre-change blocking build's value on this cache (the bench prints
-     * it): the refactor that the stepper shares must not have moved it. */
+        wb_lighting_checksum(world, scene) == cz_light, "stepped lighting == lighting in one go");
+    /* This cache's value, which the bench prints. */
     if( strcmp(profile_name, "osrs239") == 0 )
-        TEST_ASSERT(cz_light == 0x92f3c81632830f69ull, "blocking lighting == pre-change baseline");
+        TEST_ASSERT(cz_light == 0x92f3c81632830f69ull, "lighting == the committed value");
     printf(
-        "stepped: centerzone %d units, state %llx (blocking %llx), lighting %llx\n",
+        "stepped: centerzone %d units, state %llx (in one go %llx), lighting %llx\n",
         cz_units,
         cz_stepped.total,
-        cz_blocking.total,
+        cz_whole.total,
         cz_light);
-
-    /* NULL spent: one call runs the whole build. */
-    srand(WB_TEST_SEED);
-    WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
-    TEST_ASSERT(WorldBuilder_BuildStep(builder, NULL, NULL) == 1, "NULL spent runs to completion");
-    {
-        struct WbState unsliced = wb_state(builder, world, scene);
-        TEST_ASSERT(wb_state_same(&unsliced, &cz_blocking, "unsliced"), "unsliced step == blocking");
-    }
 
     /* --- chunk list --- */
     srand(WB_TEST_SEED);
-    WorldBuilder_RebuildChunklist(builder, chunks, count);
-    struct WbState cl_blocking = wb_state(builder, world, scene);
+    WorldBuilder_BuildBeginChunklist(builder, chunks, count);
+    build_whole(builder);
+    struct WbState cl_whole = wb_state(builder, world, scene);
     {
         /* The list is copied at Begin: scribbling over the caller's array
          * between steps must not reach the build. */
@@ -1557,10 +1570,10 @@ test_world_builder_stepped(void)
     }
     int cl_units = wb_step_to_completion(builder);
     struct WbState cl_stepped = wb_state(builder, world, scene);
-    TEST_ASSERT(wb_state_same(&cl_stepped, &cl_blocking, "chunklist"), "stepped chunklist == blocking chunklist");
-    TEST_ASSERT(cl_blocking.total != cz_blocking.total, "chunklist and centerzone windows differ");
-    printf("stepped: chunklist %d units, state %llx (blocking %llx)\n", cl_units, cl_stepped.total,
-        cl_blocking.total);
+    TEST_ASSERT(wb_state_same(&cl_stepped, &cl_whole, "chunklist"), "stepped chunklist == chunklist in one go");
+    TEST_ASSERT(cl_whole.total != cz_whole.total, "chunklist and centerzone windows differ");
+    printf("stepped: chunklist %d units, state %llx (in one go %llx)\n", cl_units, cl_stepped.total,
+        cl_whole.total);
 
     /* --- instance --- */
     {
@@ -1568,8 +1581,9 @@ test_world_builder_stepped(void)
         int32_t scratch[WORLD_MAP_TERRAIN_LEVELS * WORLD_INSTANCE_ZONES * WORLD_INSTANCE_ZONES];
         wb_test_instance_grid(zones);
         srand(WB_TEST_SEED);
-        WorldBuilder_RebuildInstance(builder, zone_x, zone_z, 104, zones);
-        struct WbState in_blocking = wb_state(builder, world, scene);
+        WorldBuilder_BuildBeginInstance(builder, zone_x, zone_z, 104, zones);
+        build_whole(builder);
+        struct WbState in_whole = wb_state(builder, world, scene);
         TEST_ASSERT(world->entities.scenery.active_count > 0, "instance grid placed scenery");
         memcpy(scratch, zones, sizeof(scratch));
         srand(WB_TEST_SEED);
@@ -1577,9 +1591,9 @@ test_world_builder_stepped(void)
         memset(scratch, 0, sizeof(scratch));
         int in_units = wb_step_to_completion(builder);
         struct WbState in_stepped = wb_state(builder, world, scene);
-        TEST_ASSERT(wb_state_same(&in_stepped, &in_blocking, "instance"), "stepped instance == blocking instance");
-        printf("stepped: instance %d units, state %llx (blocking %llx)\n", in_units, in_stepped.total,
-            in_blocking.total);
+        TEST_ASSERT(wb_state_same(&in_stepped, &in_whole, "instance"), "stepped instance == instance in one go");
+        printf("stepped: instance %d units, state %llx (in one go %llx)\n", in_units, in_stepped.total,
+            in_whole.total);
     }
 
     /* --- abort --- */
@@ -1592,7 +1606,8 @@ test_world_builder_stepped(void)
         size_t heap_after_first = 0;
 
         srand(WB_TEST_SEED);
-        WorldBuilder_RebuildCenterzone(builder, zone_x, zone_z, 104);
+        WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
+        build_whole(builder);
         for( int rep = 0; rep < 4; rep++ )
         {
             for( int a = 0; a < abort_count; a++ )
@@ -1619,7 +1634,7 @@ test_world_builder_stepped(void)
                 {
                     struct WbState untouched = wb_state(builder, world, scene);
                     TEST_ASSERT(
-                        wb_state_same(&untouched, &cz_blocking, "abort at 0"),
+                        wb_state_same(&untouched, &cz_whole, "abort at 0"),
                         "abort before the first step touches nothing");
                 }
 
@@ -1629,8 +1644,8 @@ test_world_builder_stepped(void)
                 {
                     struct WbState rebuilt = wb_state(builder, world, scene);
                     TEST_ASSERT(
-                        wb_state_same(&rebuilt, &cz_blocking, "after abort"),
-                        "abort, then a complete build == blocking");
+                        wb_state_same(&rebuilt, &cz_whole, "after abort"),
+                        "abort, then a complete build == one never aborted");
                 }
                 TEST_ASSERT(world->load_complete, "the build after an abort is loaded");
                 /* The frame's end, as the client's: the renderer has read the
@@ -2037,7 +2052,7 @@ wb_region_over(
  * Two windows of Lumbridge in turn, two zones apart, each made in a World and a scene
  * of its own, read beside the one in use with a player and an npc in it, taken into
  * use at once, and its zones shown one by one in a shuffled order. The end of each must
- * be what a build in place leaves, its locs taken away before their zones are made or
+ * be what a build in one go leaves, its locs taken away before their zones are made or
  * after; the entities untouched; the zones the same in both carried; the old scene's
  * elements gone; and no repeat may grow the heap.
  */
@@ -2126,10 +2141,7 @@ test_world_builder_by_zones(void)
     int const zone_x = (50 * 64 + 32) / 8;
     int const zone_z = (50 * 64 + 32) / 8;
     int const zone_y_x = zone_x + 2;
-    run_task(
-        queue, io, px,
-        CreateTask_WorldLoad(
-            provider, builder, queue, chunks, count, zone_x, zone_z, 104, NULL, NULL, NULL));
+    bring_window(queue, io, px, provider, chunks, count, zone_x, zone_z);
 
     /* The entities: one player, one npc, each holding a tagged dynamic
      * element, as app_world_scene_element_create makes them. */
@@ -2151,15 +2163,11 @@ test_world_builder_by_zones(void)
     }
     int const live_entities = ToriDraw_ScenePoolCount(scene, TORIDRAW_SCENE_POOL_DYNAMIC);
 
-    /* The same built in place, in a world of its own. */
+    /* The same made in one go, in a world of its own. */
     struct ToriDraw_Scene* place_scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     struct World* place_world = World_New();
     struct WorldBuilder* place = WorldBuilder_New(place_world, provider, place_scene, &varp);
     wb_same_animations(place_scene, scene);
-
-    /* What the load built. */
-    ToriDraw_SceneClearPool(scene, builder->static_pool);
-    ToriDraw_SceneFrameEnd(scene);
 
     size_t heap_after_first = 0;
     struct WbRegion before = { 0 };
@@ -2189,7 +2197,8 @@ test_world_builder_by_zones(void)
             "and the dynamic one the entities");
 
         srand(WB_TEST_SEED);
-        WorldBuilder_RebuildCenterzone(place, x, zone_z, 104);
+        WorldBuilder_BuildBeginCenterzone(place, x, zone_z, 104);
+        build_whole(place);
         if( take )
         {
             wb_take_away(place, &again);
@@ -2199,7 +2208,7 @@ test_world_builder_by_zones(void)
             struct WbState const got = wb_state_inside(builder, world, scene);
             struct WbState const want = wb_state_inside(place, place_world, place_scene);
 
-            TEST_ASSERT(wb_state_same(&got, &want, "by zones"), "by zones == built in place");
+            TEST_ASSERT(wb_state_same(&got, &want, "by zones"), "by zones == made in one go");
         }
         ToriDraw_SceneFrameEnd(place_scene);
         if( before.places > 0 )

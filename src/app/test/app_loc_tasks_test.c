@@ -156,7 +156,9 @@ make_world(struct WorldBuilder** out_builder)
     assert(world);
     builder = WorldBuilder_New(world, dat2_buildcache_as_provider(g_fx.bc), g_fx.scene, &g_fx.app->varps);
     assert(builder);
-    WorldBuilder_RebuildCenterzoneBegin(builder, 50, 50, 64);
+    WorldBuilder_BuildBeginCenterzone(builder, 50, 50, 64);
+    while( !WorldBuilder_BuildStep(builder, NULL, NULL) )
+        ;
     *out_builder = builder;
     return world;
 }
