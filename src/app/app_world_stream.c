@@ -1325,6 +1325,16 @@ App_WorldStreamLeave(
 }
 
 void
+App_WorldStreamsClose(struct App* app)
+{
+    assert(app);
+    for( int view = 0; view < WORLDVIEW_MAX; view++ )
+        App_WorldStreamLeave(app, view);
+    App_ClientTriggersFree();
+    App_WorldHeldDrop(app);
+}
+
+void
 app_world_stream_changed(
     struct App* app,
     int zone_x,

@@ -1028,6 +1028,10 @@ App_ClientTriggersPrepare(
 void
 App_ClientTriggersSwapped(uint64_t job);
 
+/* What was prepared, and the memory for it, goes. */
+void
+App_ClientTriggersFree(void);
+
 void
 app_client_triggers_refire(struct App* app);
 

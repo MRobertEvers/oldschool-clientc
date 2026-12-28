@@ -192,9 +192,8 @@ Task_WorldWhole_Step(
     for( self->read = 0; self->read < self->reader.side * self->reader.side; self->read++ )
     {
         zones_start(self);
-        while( self->jobs[self->read % AT_ONCE].bridge &&
-               !CoopJob_Ready(&self->jobs[self->read % AT_ONCE]) )
-            PT_WAIT(&self->pt);
+        if( self->jobs[self->read % AT_ONCE].bridge )
+            COOP_AWAIT_PART(&self->pt, &self->jobs[self->read % AT_ONCE]);
         zone_read(self);
     }
     PT_END(&self->pt);

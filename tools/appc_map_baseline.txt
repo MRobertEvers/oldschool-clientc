@@ -460,4 +460,4 @@ src/replay/replay_world_apply.c
 # Raised to 1447 by the bank-open allocation work: App_Shutdown frees the
 # packet executor's task pool (GameProtoExec_TaskPoolFree) once the queues are
 # gone. Teardown order is app.c's to state; the pool itself is the executor's.
-app.c-lines: 1256
+app.c-lines: 1254

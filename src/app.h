@@ -3365,6 +3365,10 @@ App_WorldStreamLeave(
     struct App* app,
     int view);
 
+/** Every view's, and what is kept for the next region: at the end. */
+void
+App_WorldStreamsClose(struct App* app);
+
 /**
  * REBUILD_WORLDENTITY (app/app_world_deck.c): the deck of view `view_id` is at
  * `base_x`,`base_z` (absolute tiles, a zone's corner), made of the zones `zones` names

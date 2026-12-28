@@ -440,6 +440,18 @@ App_ClientTriggersSwapped(uint64_t job)
         app_client_trigger_staged_reset(st);
 }
 
+void
+App_ClientTriggersFree(void)
+{
+    struct AppTriggerStaged* st = &g_app_trigger_staged;
+
+    ToriMem_Free(ToriMem_Scene(), st->index);
+    ToriMem_Free(ToriMem_Scene(), st->category);
+    ToriMem_Free(ToriMem_Scene(), st->script);
+    memset(st, 0, sizeof(*st));
+    app_client_trigger_staged_reset(st);
+}
+
 /**
  * Fire LOC_ADD for every loc in the freshly built scene.
  *
