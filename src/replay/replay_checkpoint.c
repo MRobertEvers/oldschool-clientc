@@ -157,12 +157,12 @@ ckpt_now_ms(void)
 /* --- the moment ----------------------------------------------------------- */
 
 /*
- * A DETACHED task still pending on the later queue: a continuation or a
- * file save -- what was on the load queue before detached work moved to
+ * A LATER task still pending on the later queue: a continuation or a
+ * file save -- what was on the load queue before later work moved to
  * the later queue, and what a checkpoint would cut in half. Every task on
  * the later queue that is counted on nothing: a job's root is counted on
  * its job, the job's work and a loader's decode half on their parents, while
- * a detached task is counted on nothing (its own children are found through
+ * a later task is counted on nothing (its own children are found through
  * it). NULL when there is none.
  */
 static struct ToriRS_Task const*
@@ -202,7 +202,7 @@ ReplayCheckpoint_CanTake(
     {
         static char deferred_why[96];
 
-        snprintf(deferred_why, sizeof(deferred_why), "a detached task is pending on the later queue (%.32s)",
+        snprintf(deferred_why, sizeof(deferred_why), "a later task is pending on the later queue (%.32s)",
                  replay_checkpoint_detached_pending(app)->name);
         reason = deferred_why;
     }

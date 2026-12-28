@@ -44,7 +44,7 @@
  *
  *     // App_XContinuation, what the packet handler calls
  *     RS_Pending_CancelKey(app->pending, APP_CONTINUATION_X, key);   // when newest wins
- *     App_ContinuationStart(app, &task->cont, &k_XContinuation, APP_CONTINUATION_X, key, view);
+ *     App_WorkWhenHere(app, &task->cont, &k_XContinuation, APP_CONTINUATION_X, key, view);
  *
  * App layer only, included through app/app_internal.h.
  */
@@ -78,20 +78,6 @@ App_PendingFree(struct App* app);
  *  cycle). */
 uint32_t
 App_ContinuationCycle(struct App const* app);
-
-/**
- * Put `cont` in app->pending as `kind` for `key`, to do what `def` says, with
- * `view` (-1: none) and that view's scene serial (its World.load_seq now; 0 when
- * the view has no world), arriving on this cycle. It returns at once.
- */
-void
-App_ContinuationStart(
-    struct App* app,
-    struct RS_Continuation* cont,
-    struct RS_ContinuationDef const* def,
-    int kind,
-    struct RS_PendingKey key,
-    int view);
 
 /** The turn is over: the rows it made ask for what they need. */
 void

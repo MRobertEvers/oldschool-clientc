@@ -45,8 +45,7 @@ AssetCache_LoadTask(
     int const* args);
 
 /** Register this file's loader for every kind it handles, over `assets`,
- *  loading from `provider` onto the queue CacheProvider_AssetLoadQueue
- *  names, and make `assets` the
+ *  loading from `provider` (CacheProvider_StartLoad), and make `assets` the
  *  provider's table (CacheProvider_SetAssets). */
 void
 AssetCache_RegisterLoaders(

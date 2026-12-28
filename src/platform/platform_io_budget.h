@@ -40,7 +40,7 @@
  * again as the reads. No task is stopped for it: the load queue is still
  * pumped to a standstill; fewer reads are answered into it.
  *   FLUSH     an owner finishing work in place with no limit (a promoted
- *             world job, a main head waiting on detached work: app_deferred_
+ *             world job, a main head waiting on later work: app_deferred_
  *             finish): everything held is answered, and every read as asked.
  *
  * WHAT IS NEVER HELD: a read its owner says may not wait

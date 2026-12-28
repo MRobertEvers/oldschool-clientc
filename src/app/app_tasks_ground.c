@@ -408,7 +408,7 @@ app_ground_stack_show(
     task->obj_id = stack->obj_id;
     task->count = stack->count;
     task->custom_model = stack->customised ? stack->custom_model : -1;
-    App_ContinuationStart(app, &task->cont, &k_GroundStackModelContinuation, APP_CONTINUATION_GROUND_STACK_MODEL, key, view);
+    App_WorkWhenHere(app, &task->cont, &k_GroundStackModelContinuation, APP_CONTINUATION_GROUND_STACK_MODEL, key, view);
 }
 
 void
@@ -693,7 +693,7 @@ app_cs2_widget_obj_icon_continuation(
     task->count = count;
     task->asked_tick = ground_state(app)->clock.now;
     task->due_tick = task->asked_tick + 1u;
-    App_ContinuationStart(app, &task->cont, &k_WidgetIconContinuation, APP_CONTINUATION_WIDGET_ICON, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_WidgetIconContinuation, APP_CONTINUATION_WIDGET_ICON, key, -1);
 }
 
 int

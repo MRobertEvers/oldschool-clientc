@@ -32,7 +32,7 @@ CreateTask_CS2JitPackLoad(struct CS2JitCache* cache);
  * Plan, serialize in units of CS2JIT_STORE_UNIT_SCRIPTS (yielding between
  * units when the later queue's slice is spent), DERIVED_WRITE, then
  * CS2JitCache_StoreDone. Writes nothing when nothing changed. The caller has
- * called CS2JitCache_StoreBegin (CS2JitCache_MaybeStore does).
+ * called CS2JitCache_StoreBegin (CreateTask_CS2JitPackStoreIfDue does).
  */
 struct ToriRS_Task*
 CreateTask_CS2JitPackStore(
@@ -42,13 +42,12 @@ CreateTask_CS2JitPackStore(
 
 /*
  * Once per frame: when CS2JitCache_StoreWanted says so, begin a store and
- * queue its task on `background`. Returns whether it did.
+ * give its task, for the caller to start. NULL: none is due.
  */
-bool
-CS2JitCache_MaybeStore(
+struct ToriRS_Task*
+CreateTask_CS2JitPackStoreIfDue(
     struct CS2JitCache* cache,
     uint64_t now_ms,
-    struct ToriRS_TaskQueue* background,
     CS2JitScriptLookup lookup,
     void* lookup_user);
 

@@ -7547,9 +7547,17 @@ check-layers:
 	@python3 $(REPO_ROOT)/tools/check_layers.py $(REPO_ROOT) \
 		&& echo "check-layers: PASS" || (echo "check-layers: FAIL" && exit 1)
 
+# Work is started through app/work/app_work.h, whose call says whether the
+# picture waits (tools/check_work_door.py: who may put a task on a queue by name).
+.PHONY: check-work-door
+check-work-door:
+	@python3 $(REPO_ROOT)/tools/check_work_door.py --self-test
+	@python3 $(REPO_ROOT)/tools/check_work_door.py $(REPO_ROOT) \
+		&& echo "check-work-door: PASS" || (echo "check-work-door: FAIL" && exit 1)
+
 # How the client is put together, all of it: run this before a change lands. Each
 # part is a target of its own; under a minute with -j4 -k.
-STRUCTURE_CHECKS = check-layers check-app-boundary check-world-deps check-worldstream-module check-ledger-module \
+STRUCTURE_CHECKS = check-layers check-work-door check-app-boundary check-world-deps check-worldstream-module check-ledger-module \
 	check-coop-modules check-store-readers check-rscache-isolation check-cs2-asset-waits check-no-drain \
 	check-pt-switch check-pt-wait check-tree-walks check-game-clock check-telemetry check-bare-alloc check-group-ends
 .PHONY: check-structure

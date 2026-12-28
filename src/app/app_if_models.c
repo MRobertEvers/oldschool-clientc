@@ -486,7 +486,7 @@ app_if_player_model_op(
     task->arg0 = arg0;
     task->arg1 = arg1;
     PT_INIT(&task->pt);
-    TaskRunner_Post(&app->main_queue, &task->task);
+    App_WorkBeforePicture(app, &task->task);
 }
 
 /* The CS2 host's model continuation hooks (RS_CS2Host.widget_model_continuation

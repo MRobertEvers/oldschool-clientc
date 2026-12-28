@@ -916,7 +916,7 @@ app_pump_net_packets(struct App* app)
              * before it runs (app/app_varp_transforms.c). */
             App_EntityNpcRetypeBeforePacket(app, packet.packet_type);
             app_rebuild_rig_packet(app, (int)packet.packet_type);
-            TaskRunner_Post(&app->main_queue, CreateTask_GameProtoExec(app, &packet));
+            App_WorkBeforePicture(app, CreateTask_GameProtoExec(app, &packet));
             redraw = 1;
         }
     }

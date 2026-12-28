@@ -1,7 +1,7 @@
 /*
  * The client's half of a continuation (app/app_continuation.h): the want table
  * on struct App, when it is asked and landed, and the checks a body makes. And
- * the later queue: where a detached task goes, and what finishes one in place.
+ * the later queue: where a later task goes, and what finishes one in place.
  *
  * One translation unit of the App layer. Everything here may read and write
  * `struct App`; what crosses to another unit of the layer is declared in
@@ -206,7 +206,7 @@ App_ContinuationCycle(struct App const* app)
 }
 
 void
-App_ContinuationStart(
+App_WorkWhenHere(
     struct App* app,
     struct RS_Continuation* cont,
     struct RS_ContinuationDef const* def,

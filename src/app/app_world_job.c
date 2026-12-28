@@ -457,7 +457,7 @@ app_world_job_records(struct App* app)
     strcpy(self->task.name, "WorldRecords");
     self->app = app;
     PT_INIT(&self->pt);
-    ToriRS_TaskQueue_Add(app->later_queue.queue, &self->task);
+    App_WorkLater(app, &self->task);
     return &self->task;
 }
 
@@ -1451,7 +1451,7 @@ App_WorldBuildCachesStep(
         CacheProvider_DropModelsBegin(app->provider, CACHE_PROVIDER_DROP_BUILD_ONLY);
         /* What the build learned of the cache's models, kept for the next run. */
         if( CacheProvider_ModelFactsUnkept(app->provider) )
-            App_TaskDetach(app, CreateTask_Dat2ModelFacts(app->provider));
+            App_WorkLater(app, CreateTask_Dat2ModelFacts(app->provider));
     }
     else if( *at == CACHES_LIST_UNUSED )
         /* Low memory (Client.mapBuild 5961): `if ((getModelUse(i) & 0x79) == 0)

@@ -171,20 +171,17 @@ CreateTask_CS2JitPackStore(
     return &task->task;
 }
 
-bool
-CS2JitCache_MaybeStore(
+struct ToriRS_Task*
+CreateTask_CS2JitPackStoreIfDue(
     struct CS2JitCache* cache,
     uint64_t now_ms,
-    struct ToriRS_TaskQueue* background,
     CS2JitScriptLookup lookup,
     void* lookup_user)
 {
     assert(cache);
-    assert(background);
     assert(lookup);
     if( !CS2JitCache_StoreWanted(cache, now_ms) )
-        return false;
+        return NULL;
     CS2JitCache_StoreBegin(cache);
-    ToriRS_TaskQueue_Add(background, CreateTask_CS2JitPackStore(cache, lookup, lookup_user));
-    return true;
+    return CreateTask_CS2JitPackStore(cache, lookup, lookup_user);
 }

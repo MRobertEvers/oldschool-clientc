@@ -128,11 +128,11 @@ app_later_queue_slice(
 void
 app_later_queue_step_landed(struct App* app);
 #endif
-/* At exit (App_Shutdown): run the detached work that is not a continuation
+/* At exit (App_Shutdown): run the later work that is not a continuation
  * -- saves, writes, delivered reads -- with what it awaits, to its end; the
  * rest of the later queue is left to the teardown. */
 void
-App_TaskDetachedFinish(struct App* app);
+App_WorkLaterSavesFinish(struct App* app);
 
 /* ---- app_after_picture.c, app_frame_room.c, app_priced_run.c ---- */
 

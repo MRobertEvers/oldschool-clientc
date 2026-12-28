@@ -60,7 +60,7 @@ app_cs2jit_init(struct App* app)
             /* Detached: not on the main queue, so it holds no settle gate,
              * and no script waits for it (a script that loads first is
              * built in memory). */
-            App_TaskDetach(app, CreateTask_CS2JitPackLoad(app->cs2jit));
+            App_WorkLater(app, CreateTask_CS2JitPackLoad(app->cs2jit));
         }
     }
     CacheProvider_SetCS2Jit(app->provider, enabled, app->cs2jit);
@@ -97,11 +97,15 @@ App_CS2JitLookup(
 void
 app_cs2jit_frame(struct App* app)
 {
+    struct ToriRS_Task* store;
+
     assert(app);
     if( !app->cs2jit || CS2JitCache_MemoryOnly(app->cs2jit) )
         return;
-    (void)CS2JitCache_MaybeStore(
-        app->cs2jit, PlatformWindow_Ticks64(), app->later_queue.queue, App_CS2JitLookup, app->provider); /* wall-clock: the CS2 jit cache store's write-behind delay */
+    store = CreateTask_CS2JitPackStoreIfDue(
+        app->cs2jit, PlatformWindow_Ticks64(), App_CS2JitLookup, app->provider); /* wall-clock: the CS2 jit cache store's write-behind delay */
+    if( store )
+        App_WorkLater(app, store);
 }
 
 /*

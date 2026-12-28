@@ -20,7 +20,7 @@
  *      load readied steps on in the same pump only while the slice lasts.
  *   2. What a wait may be on (task_runner_check_park): a main- or
  *      load-queue task waiting on a cycle, or a main-queue task waiting
- *      on a trigger a detached task owns, is a named abort (child processes);
+ *      on a trigger a later task owns, is a named abort (child processes);
  *      a later-queue task may wait on either.
  *
  *   make -C src test-task-deferred
@@ -28,6 +28,7 @@
 #include "asyncio.h"
 #include "engine/asset_load_task.h"
 #include "engine/asset_requests.h"
+#include "engine/cache_provider.h"
 #include "task_runner.h"
 
 #include <assert.h>
@@ -604,6 +605,9 @@ half_resident(
     return g_landed_key == key.id;
 }
 
+/* Of a provider only the queue its loads go on. */
+static struct CacheProvider g_provider_for_loads;
+
 static enum AssetStart
 half_start(
     void* data,
@@ -618,7 +622,8 @@ half_start(
     snprintf(loader->task.name, sizeof(loader->task.name), "HalfLoader");
     loader->id = key.id;
     PT_INIT(&loader->pt);
-    return AssetLoadTask_Start(task, &loader->task, g_parallel_for_loads->queue);
+    g_provider_for_loads.asset_queue = g_parallel_for_loads->queue;
+    return AssetLoadTask_Start(task, &loader->task, &g_provider_for_loads);
 }
 
 /* The main-queue head: awaits key 5 through the table. */
@@ -857,7 +862,7 @@ body_main_waits_on_a_detached_trigger(void)
     (void)TaskRunner_Step(&q.main);
 }
 
-/* A later-queue task may wait on a cycle and on a detached task's end. */
+/* A later-queue task may wait on a cycle and on a later task's end. */
 static void
 test_deferred_waits(void)
 {
@@ -875,7 +880,7 @@ test_deferred_waits(void)
     ToriRS_Clock_Advance(&g_clock, 5u);
     TEST_CHECK(TaskRunner_RunUntil(&q.deferred, 0) == TASK_RUNNER_IDLE);
     queues_free(&q);
-    printf("  a later-queue task may wait on a cycle and on a detached task's end\n");
+    printf("  a later-queue task may wait on a cycle and on a later task's end\n");
 }
 
 int
@@ -892,7 +897,7 @@ main(void)
     test_waited_for();
     expect_abort(body_main_waits_on_a_cycle, "a main-queue task waiting on a cycle");
     expect_abort(body_parallel_waits_on_a_cycle, "a load-queue task waiting on a cycle");
-    expect_abort(body_main_waits_on_a_detached_trigger, "a main-queue task waiting on a detached task's trigger");
+    expect_abort(body_main_waits_on_a_detached_trigger, "a main-queue task waiting on a later task's trigger");
     printf("task_deferred_test: OK\n");
     return 0;
 }

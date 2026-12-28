@@ -159,7 +159,7 @@ fixture_init(struct Fixture* fx)
     Assets_SetLoader(app->assets, ASSET_KIND_MODEL, &loader);
     app->load_queue.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
-    /* The later queue App_TaskDetach queues on, its own as in App_Init:
+    /* The later queue App_WorkLater queues on, its own as in App_Init:
      * a continuation there waits on the table's loads here. */
     app->later_queue.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(app->later_queue.queue, &app->trigger_state);

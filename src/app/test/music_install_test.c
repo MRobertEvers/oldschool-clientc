@@ -96,7 +96,7 @@ fixture_init(struct Fixture* fx)
     fx->app.provider = &fx->provider;
     fx->app.load_queue.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(fx->app.load_queue.queue, &fx->app.trigger_state);
-    /* App_TaskDetach queues on the later queue (App_Init makes it the
+    /* App_WorkLater queues on the later queue (App_Init makes it the
      * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
     fx->app.later_queue.queue = fx->app.load_queue.queue;

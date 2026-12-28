@@ -240,7 +240,7 @@ fixture_init(void)
     ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
     app->load_queue.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
-    /* App_TaskDetach queues on the later queue (App_Init makes it the
+    /* App_WorkLater queues on the later queue (App_Init makes it the
      * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
     app->later_queue.queue = app->load_queue.queue;

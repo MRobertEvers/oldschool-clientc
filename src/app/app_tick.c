@@ -121,7 +121,7 @@ app_music_install_continuation(
     task->app = app;
     task->song_id = song_id;
     task->source = source;
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app, &task->cont, &k_MusicInstallContinuation, APP_CONTINUATION_MUSIC_INSTALL, app_music_install_key(), -1);
 }
 
@@ -216,12 +216,12 @@ App_SavePending(struct App* app)
     assert(app);
     if( RS_Prefs_File(&app->prefs) &&
         RS_SaveDebounce_Take(&app->prefs.save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
-        App_TaskDetachSave(app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
+        App_WorkLaterSave(app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
     if( app->plugins && PluginBootConfig_PrefsPath(&app->plugin_boot) &&
         RS_SaveDebounce_Take(&app->plugin_boot.prefs_save, PluginHost_ConfigDirty(app->plugins)) )
     {
         PluginHost_ConfigClearDirty(app->plugins);
-        App_TaskDetachSave(
+        App_WorkLaterSave(
             app, CreateTask_PluginSave(app->plugins, PluginBootConfig_PrefsPath(&app->plugin_boot)));
     }
     /* A slice that is already over: every ready task is stepped once, which is
@@ -928,7 +928,7 @@ app_tick_hooks(struct App* app)
         {
             /* Queued, not written here: the write is the platform's, and this
              * is the middle of a frame. */
-            App_TaskDetachSave(
+            App_WorkLaterSave(
                 app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
             RS_SaveDebounce_Clear(&app->prefs.save);
         }
@@ -950,7 +950,7 @@ app_tick_hooks(struct App* app)
                      FrameClockSerial_LogicCycle(&app->frame_clock.serial),
                      APP_PREFS_SAVE_SETTLE_TICKS) )
         {
-            App_TaskDetachSave(
+            App_WorkLaterSave(
                 app, CreateTask_PluginSave(app->plugins, PluginBootConfig_PrefsPath(&app->plugin_boot)));
             RS_SaveDebounce_Clear(&app->plugin_boot.prefs_save);
         }

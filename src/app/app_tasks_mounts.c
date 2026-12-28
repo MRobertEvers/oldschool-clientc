@@ -162,7 +162,7 @@ App_IfPlayerModelBuildContinuation(
     memcpy(task->slots, model->slots, sizeof(task->slots));
     memcpy(task->colors, model->colors, sizeof(task->colors));
     task->gender = model->gender;
-    App_ContinuationStart(app, &task->cont, &k_IfPlayerModelBuildContinuation, APP_CONTINUATION_IF_PLAYER_MODEL_BUILD, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_IfPlayerModelBuildContinuation, APP_CONTINUATION_IF_PLAYER_MODEL_BUILD, key, -1);
 }
 
 /* ---- a mounted interface's models ---------------------------------------- *
@@ -334,7 +334,7 @@ mount_model_continuation(
         task->close_serial = key.gen;
         task->want = wants[w].kind;
         task->model_id = wants[w].model_id;
-        App_ContinuationStart(app, &task->cont, &k_MountModelContinuation, kind, key, -1);
+        App_WorkWhenHere(app, &task->cont, &k_MountModelContinuation, kind, key, -1);
         added++;
         if( TaskRunner_ContractTrace() )
             TORI_TELEM_LINE(QUEUE_CONTRACT,

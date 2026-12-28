@@ -1,5 +1,7 @@
 #include "engine/asset_load_task.h"
 
+#include "engine/cache_provider.h"
+
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -98,10 +100,10 @@ enum AssetStart
 AssetLoadTask_Start(
     struct AssetLoadTask* task,
     struct ToriRS_Task* child,
-    struct ToriRS_TaskQueue* queue)
+    struct CacheProvider* provider)
 {
     assert(task);
-    assert(queue);
+    assert(provider);
     /* null-sentinel: no child task: the asset is resident or failed */
     if( !child )
     {
@@ -110,7 +112,7 @@ AssetLoadTask_Start(
         return here ? ASSET_START_HERE : ASSET_START_FAILED;
     }
     task->child = child;
-    ToriRS_TaskQueue_Add(queue, &task->task);
+    CacheProvider_StartLoad(provider, &task->task);
     return ASSET_START_LOADING;
 }
 

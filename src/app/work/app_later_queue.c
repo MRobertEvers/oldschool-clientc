@@ -12,7 +12,7 @@
 #include <assert.h>
 
 void
-App_TaskDetach(
+App_WorkLater(
     struct App* app,
     struct ToriRS_Task* task)
 {
@@ -20,7 +20,7 @@ App_TaskDetach(
     assert(task);
     assert(app->later_queue.queue);
     assert(app->later_queue.queue->later);
-    /* THE ONE PLACE a detached task is queued: the later queue.
+    /* THE ONE PLACE a later task is queued: the later queue.
      * Nothing awaits it, so nothing holds a frame for it:
      * the queue's one slice a frame, after the draw, steps every ready task
      * at least once and goes round again while the slice lasts. What it
@@ -31,14 +31,14 @@ App_TaskDetach(
 }
 
 void
-App_TaskDetachSave(
+App_WorkLaterSave(
     struct App* app,
     struct ToriRS_Task* task)
 {
     assert(app);
     assert(task);
     task->finish_at_exit = 1;
-    App_TaskDetach(app, task);
+    App_WorkLater(app, task);
 }
 
 /* The root of `task`'s tree: up its parent links (join_parent: the task
@@ -60,10 +60,10 @@ app_tree_root(struct ToriRS_Task const* task)
     return task;
 }
 
-/* Is `task` in the tree of a detached SAVE (App_TaskDetachSave marked its
+/* Is `task` in the tree of a later SAVE (App_WorkLaterSave marked its
  * root: ToriRS_Task::finish_at_exit)? */
 static int
-app_detached_work_has(
+app_later_save_has(
     void* ud,
     struct ToriRS_Task const* task)
 {
@@ -72,38 +72,38 @@ app_detached_work_has(
 }
 
 static int
-app_detached_work_count(struct App const* app)
+app_later_save_count(struct App const* app)
 {
     int n = 0;
 
     for( struct ToriRS_Task const* t = app->later_queue.queue->head; t; t = t->next )
-        if( app_detached_work_has(NULL, t) )
+        if( app_later_save_has(NULL, t) )
             n++;
     return n;
 }
 
 void
-App_TaskDetachedFinish(struct App* app)
+App_WorkLaterSavesFinish(struct App* app)
 {
     int left = 0;
 
     assert(app);
     assert(app->later_queue.queue);
-    /* At exit: the detached SAVES (App_TaskDetachSave) are run to their end
-     * here, with no limit -- before the later queue every detached task
+    /* At exit: the later SAVES (App_WorkLaterSave) are run to their end
+     * here, with no limit -- before the later queue every later task
      * ran to a standstill in the frame that queued it, and a save queued in
      * the last frame must still reach the disk. Nothing else: reads,
      * continuations, launches and the world job are left to the teardown,
      * and the load queue is not pumped (a save waits on its own write,
      * not on a table load). */
-    left = app_detached_work_count(app);
+    left = app_later_save_count(app);
     if( left > 0 )
-        (void)TaskRunner_RunTree(&app->later_queue, app_detached_work_has, NULL, &left);
+        (void)TaskRunner_RunTree(&app->later_queue, app_later_save_has, NULL, &left);
     /* It stopped with both queues still: whatever is left waits on what
      * nothing here can answer. */
-    left = app_detached_work_count(app);
+    left = app_later_save_count(app);
     if( left > 0 )
-        TORIRS_LOG("app: %d detached task(s) unfinished at exit\n", left);
+        TORIRS_LOG("app: %d later task(s) unfinished at exit\n", left);
 }
 
 /*
@@ -242,7 +242,7 @@ app_later_queue_pump_loads(void* ud)
  * the draw (the owner's rule): every ready task is stepped at least once
  * whatever the clock says, then round again only until the slice runs out.
  *
- * A detached task asks the assets table for what it needs when it first runs
+ * A later task asks the assets table for what it needs when it first runs
  * -- here -- and those are table loads on the load queue, which the
  * frame has already pumped. So inside the one pump, when every later-queue task
  * is parked and the slice has time left, the load queue is pumped for

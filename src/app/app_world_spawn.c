@@ -1188,7 +1188,7 @@ app_spawn_continuation(
     assert(task);
     assert(task->app == app);
     if( task->kind == APP_SPAWN_PLUGIN_OBJECT )
-        App_ContinuationStart(
+        App_WorkWhenHere(
             app,
             &task->cont,
             &k_SpawnContinuation,
@@ -1196,7 +1196,7 @@ app_spawn_continuation(
             RS_PendingKey_Id(task->plugin_object, 0),
             -1);
     else
-        App_ContinuationStart(
+        App_WorkWhenHere(
             app, &task->cont, &k_SpawnContinuation, APP_CONTINUATION_SPAWN, RS_PendingKey_Id((int)++spawn_serial, 0), task->view);
 }
 

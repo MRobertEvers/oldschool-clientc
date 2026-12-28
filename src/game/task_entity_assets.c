@@ -246,7 +246,7 @@ npc_body_start(
     task->app = app;
     task->base_npc_id = key.variant;
     task->npc_id = key.id;
-    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(app->provider), &task->task);
+    CacheProvider_StartLoad(app->provider, &task->task);
     return ASSET_START_LOADING;
 }
 
@@ -437,7 +437,7 @@ EntityAssets_PlayerBodyContinuation(
     task->seq_count = seq_count;
     /* The body is only drawn, and the reconcile keeps the last whole one until
      * this is in. */
-    App_ContinuationStart(app, &task->cont, &k_PlayerBodyContinuation, ENTITY_ASSETS_CONTINUATION_PLAYER_BODY, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_PlayerBodyContinuation, ENTITY_ASSETS_CONTINUATION_PLAYER_BODY, key, -1);
     return 1;
 }
 
@@ -548,7 +548,7 @@ player_transmog_start(
     task->app = app;
     task->npc_id = key.id;
     task->resolved_npc_id = -1;
-    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(app->provider), &task->task);
+    CacheProvider_StartLoad(app->provider, &task->task);
     return ASSET_START_LOADING;
 }
 
@@ -744,7 +744,7 @@ player_held_start(
     task->app = app;
     task->seq_id = key.id;
     task->gender = key.variant;
-    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(app->provider), &task->task);
+    CacheProvider_StartLoad(app->provider, &task->task);
     return ASSET_START_LOADING;
 }
 

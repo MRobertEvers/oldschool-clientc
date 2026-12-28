@@ -277,7 +277,7 @@ loc_host_start(
     struct RS_PendingKey key,
     int view)
 {
-    App_ContinuationStart(ctx, cont, def, kind, key, view);
+    App_WorkWhenHere(ctx, cont, def, kind, key, view);
 }
 
 static void
@@ -846,7 +846,7 @@ App_LocSequencesWant(
         task->seq_id = missing[i];
         task->catch_up = view == WORLDVIEW_ROOT ? app->rebuild_window.commit_seq_lag : 0;
         task->asked_cycle = App_ContinuationCycle(app);
-        App_ContinuationStart(app, &task->cont, &k_LocSeqBindContinuation, APP_CONTINUATION_LOC_SEQ_BIND, key, view);
+        App_WorkWhenHere(app, &task->cont, &k_LocSeqBindContinuation, APP_CONTINUATION_LOC_SEQ_BIND, key, view);
     }
 }
 
@@ -1013,7 +1013,7 @@ App_ZoneHeldContinuation(
     task->base_x = base_x;
     task->base_z = base_z;
     task->level = level;
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app, &task->cont, &k_ZoneHeldContinuation, APP_CONTINUATION_ZONE_HELD, zone_key(app, view, base_x, base_z, level), view);
 }
 

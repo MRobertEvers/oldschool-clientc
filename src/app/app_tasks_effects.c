@@ -529,7 +529,7 @@ app_projectile_body_continuation(
 {
     assert(app);
     assert(task);
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app,
         &task->cont,
         &k_ProjectileBodyContinuation,
@@ -902,7 +902,7 @@ App_WorldSpotanimSpawn(
     task->idx = idx;
     task->serial = s->serial;
     task->spotanim_id = spotanim_id;
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app,
         &task->cont,
         &k_MapAnimBodyContinuation,

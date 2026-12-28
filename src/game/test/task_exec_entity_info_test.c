@@ -461,7 +461,7 @@ test_npc_info_resident_sequence_queues_nothing(void)
     app.provider = &provider;
     app.load_queue.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(app.load_queue.queue, &app.trigger_state);
-    /* App_TaskDetach queues on the later queue (App_Init makes it the
+    /* App_WorkLater queues on the later queue (App_Init makes it the
      * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
     app.later_queue.queue = app.load_queue.queue;
@@ -634,7 +634,7 @@ test_multinpc_interface_head_loads_selected_child(void)
      * in the pending index. */
     app.load_queue.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(app.load_queue.queue, &app.trigger_state);
-    /* App_TaskDetach queues on the later queue (App_Init makes it the
+    /* App_WorkLater queues on the later queue (App_Init makes it the
      * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
     app.later_queue.queue = app.load_queue.queue;
@@ -765,7 +765,7 @@ fixture_init(struct EntityFixture* fx)
     RS_EntitySync_Init(&fx->app.esync);
     fx->app.load_queue.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(fx->app.load_queue.queue, &fx->app.trigger_state);
-    /* App_TaskDetach queues on the later queue (App_Init makes it the
+    /* App_WorkLater queues on the later queue (App_Init makes it the
      * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
     fx->app.later_queue.queue = fx->app.load_queue.queue;

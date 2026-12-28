@@ -370,7 +370,7 @@ slot_mount(
     }
     task->iface_id = iface_id;
     PT_INIT(&task->pt);
-    TaskRunner_Post(&app->main_queue, &task->task);
+    App_WorkBeforePicture(app, &task->task);
 }
 
 void

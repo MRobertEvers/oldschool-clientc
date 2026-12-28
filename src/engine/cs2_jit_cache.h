@@ -17,7 +17,7 @@
  *                 on the load queue: DERIVED_READ, then _PackLanded/_PackAbsent
  *   script load   CacheProvider_ClientScriptJit (below), between the decode
  *                 and CacheProvider_ClientScriptAdd
- *   each frame    CS2JitCache_MaybeStore: when something new was built and
+ *   each frame    CreateTask_CS2JitPackStoreIfDue: when something new was built and
  *                 STORE_MS has passed, Task_CS2JitPackStore on the later
  *                 queue: plan, serialize in units, DERIVED_WRITE, _StoreDone
  *
@@ -261,7 +261,7 @@ CS2JitCache_Prepare(
  * Is a store wanted at `now_ms`: the read has resolved, something was built
  * since the last store, no store is in flight, storing has not been stopped,
  * and STORE_MS has passed since this function first saw something to store
- * (its one side effect is noting that time). CS2JitCache_MaybeStore
+ * (its one side effect is noting that time). CreateTask_CS2JitPackStoreIfDue
  * (task_cs2_jit_pack.h) asks it once per frame.
  */
 bool

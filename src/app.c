@@ -436,8 +436,8 @@ App_Init(
         app->provider = CacheMounts_OpenDat1BuildCache(&app->cache_mounts);
     else
         app->provider = CacheMounts_OpenDat2BuildCache(&app->cache_mounts);
-    /* The assets table's loads go on the load queue (asset_queue, read
-     * only through CacheProvider_AssetLoadQueue); what a loader then has to
+    /* The assets table's loads go on the load queue (asset_queue, which
+     * CacheProvider_StartLoad alone adds to); what a loader then has to
      * compute is a sealed task (`coop`). A loader's own siblings go where the
      * loader is (Task_Spawn). */
     /* What the provider keeps between builds is the revision's (RevConfig
@@ -1025,7 +1025,7 @@ App_Shutdown(struct App* app)
     app_tick_trace();
     app_prefs_flush(app);
     /* Before the editor and the plugins go: a save they detached reads them. */
-    App_TaskDetachedFinish(app);
+    App_WorkLaterSavesFinish(app);
     app_render_skip_shutdown(app);
     app_loading_box_free(app);
     app_title_flames_stop(app); /* an exit from the title screen leaves them running */

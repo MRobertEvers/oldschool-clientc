@@ -133,7 +133,7 @@ app_texture_publish_continuation(
     assert(task);
     task->app = app;
     task->id = id;
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app, &task->cont, &k_TexturePublishContinuation, APP_CONTINUATION_TEXTURE_PUBLISH, RS_PendingKey_Id(id, 0), -1);
 }
 

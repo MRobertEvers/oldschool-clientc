@@ -834,7 +834,7 @@ harness_sound_start(
     struct harness* harness = data;
     struct AssetLoadTask* task = AssetLoadTask_New(assets, key, harness_sound_resident, harness);
     return AssetLoadTask_Start(
-        task, CreateTask_SoundLoad(harness->provider, key.id), harness->task_queue);
+        task, CreateTask_SoundLoad(harness->provider, key.id), harness->provider);
 }
 
 static bool

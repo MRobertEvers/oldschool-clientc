@@ -521,7 +521,7 @@ App_IfModelContinuation(
         if_model_copy_custom(task, app, head);
     /* The request is already stored and the bind shows it on whichever frame it
      * lands, so nothing orders this against the packets. */
-    App_ContinuationStart(app, &task->cont, &k_IfModelContinuation, APP_CONTINUATION_IF_MODEL, if_model_key(head), -1);
+    App_WorkWhenHere(app, &task->cont, &k_IfModelContinuation, APP_CONTINUATION_IF_MODEL, if_model_key(head), -1);
 }
 
 /* The appearance a player head is composited from: the local player's now
@@ -605,7 +605,7 @@ app_if_model_loose_continuation(
     }
     if( pending )
         (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_IF_MODEL_LOOSE, key);
-    App_ContinuationStart(app, &task->cont, &k_IfModelContinuation, APP_CONTINUATION_IF_MODEL_LOOSE, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_IfModelContinuation, APP_CONTINUATION_IF_MODEL_LOOSE, key, -1);
 }
 
 bool
@@ -857,7 +857,7 @@ App_InvIconsContinuation(
         /* Not the packets' to wait for: equipping a set of unseen items there
          * held every packet, and the picture, on a wave of obj and model reads.
          * The slot stays blank until its icon is built. */
-        App_ContinuationStart(app, &task->cont, &k_InvIconContinuation, APP_CONTINUATION_INV_ICON, key, -1);
+        App_WorkWhenHere(app, &task->cont, &k_InvIconContinuation, APP_CONTINUATION_INV_ICON, key, -1);
         /* And its load asked for now, not when the later-queue pass first
          * steps the task: the assets table's loads are on the load
          * queue, which the frame's body pumps, so the models come in while
@@ -988,7 +988,7 @@ app_sprite_fill_continuation(
     task->cache_id = cache_graphic_id;
     task->scene_id = scene_id;
     /* The node draws nothing until it is filled, and nothing else waits on it. */
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app, &task->cont, &k_SpriteFillContinuation, APP_CONTINUATION_SPRITE_FILL, RS_PendingKey_Id(cache_graphic_id, 0), -1);
 }
 
@@ -1066,7 +1066,7 @@ app_font_fill_continuation(
     assert(task);
     task->app = app;
     task->font_id = font_id;
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app, &task->cont, &k_FontFillContinuation, APP_CONTINUATION_FONT_FILL, RS_PendingKey_Id(font_id, 0), -1);
 }
 

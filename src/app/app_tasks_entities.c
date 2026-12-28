@@ -172,7 +172,7 @@ App_NpcBodyContinuation(
     task->spawn_serial = npc->spawn_serial;
     task->npc_id = npc->npc_id;
     task->base_npc_id = npc->base_npc_id;
-    App_ContinuationStart(app, &task->cont, &k_NpcBodyContinuation, APP_CONTINUATION_NPC_BODY, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_NpcBodyContinuation, APP_CONTINUATION_NPC_BODY, key, -1);
 }
 
 int
@@ -288,7 +288,7 @@ App_SeqBindContinuation(
     task->element_serial = key.gen;
     task->seq_id = seq_id;
     task->start_cycle = start_cycle;
-    App_ContinuationStart(app, &task->cont, &k_SeqBindContinuation, APP_CONTINUATION_SEQ_BIND, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_SeqBindContinuation, APP_CONTINUATION_SEQ_BIND, key, -1);
 }
 
 void

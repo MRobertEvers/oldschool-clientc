@@ -756,8 +756,8 @@ struct App
      * the main queue's drain while the main queue's head is parked on it. A
      * frame is never withheld for a task on it. The children main- and
      * load-queue tasks await (Task_Spawn) and the assets table's loads
-     * (CacheProvider_AssetLoadQueue), whoever asked for them -- no detached
-     * task (App_TaskDetach puts those on later_queue) and no client
+     * (CacheProvider_StartLoad), whoever asked for them -- no later
+     * task (App_WorkLater puts those on later_queue) and no client
      * script. Owns queue + io + px. Nothing
      * settles a transaction on it, so its had_work latch is never set.
      */
@@ -785,8 +785,8 @@ struct App
     struct TaskRunner main_queue;
     /**
      * The later queue (ToriRS_TaskQueue::later):
-     * work nothing in the frame waits on -- every detached task
-     * (App_TaskDetach: sign-in, file saves, plugin reads) with
+     * work nothing in the frame waits on -- every later task
+     * (App_WorkLater: sign-in, file saves, plugin reads) with
      * what it awaits by Task_Spawn or inline, the world job, and the
      * decode halves loaders hand it. Overlapping, own queue + io, SHARED px.
      * Given time rather than drained -- by the frame's ledger, in

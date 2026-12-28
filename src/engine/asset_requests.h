@@ -46,8 +46,8 @@
  * policies only it read -- is gone, with its last user, the music install.)
  *
  * Either way a loader is started only if none is in flight for the entry. The
- * client supplies one loader per kind (Assets_SetLoader): `start` puts a load
- * on the queue CacheProvider_AssetLoadQueue names (the load queue, for
+ * client supplies one loader per kind (Assets_SetLoader): `start` starts a load
+ * (CacheProvider_StartLoad: on the load queue, for
  * every asker) and later reports its end with Assets_Finished (or
  * Assets_Abandoned when the task is freed before it ends). The table does not
  * know about tasks, caches or the App: a test drives it with fake loaders.

@@ -529,7 +529,7 @@ app_accounts_save(struct App* app)
 {
     assert(app);
     if( RS_TitleAccounts_Path(&app->accounts) )
-        App_TaskDetachSave(app, CreateTask_AccountsSave(&app->accounts.device,
+        App_WorkLaterSave(app, CreateTask_AccountsSave(&app->accounts.device,
                                                      RS_TitleAccounts_Path(&app->accounts)));
 }
 
@@ -575,7 +575,7 @@ app_accounts_begin_signin(
                  RS_Title_FieldText(&app->title, RS_TITLE_FIELD_PASSWORD));
         RS_Title_SetFieldText(&app->title, RS_TITLE_FIELD_PASSWORD, NULL);
     }
-    App_TaskDetach(app, CreateTask_AccountSignIn(&app->accounts.signin));
+    App_WorkLater(app, CreateTask_AccountSignIn(&app->accounts.signin));
     RS_Title_SetMessages(&app->title, connecting, NULL, NULL);
     RS_ClientPhase_LoginSubmitted(&app->phase);
     app_title_state_changed(app);
@@ -1224,7 +1224,7 @@ app_title_tick(struct App* app)
     /* The device's saved accounts, read once. The title is the plain front
      * menu until they land, then their cards (app_title_layout_accounts). */
     if( RS_TitleAccounts_TakeDeviceLoad(&app->accounts) )
-        App_TaskDetach(
+        App_WorkLater(
             app, CreateTask_AccountsLoad(&app->accounts.device,
                                     RS_TitleAccounts_Path(&app->accounts),
                                     RS_AccountsLoad_DoneFlag(&app->accounts.device_load)));
@@ -1237,7 +1237,7 @@ app_title_tick(struct App* app)
      * the device's own Play Now for any of them is dropped: linking revoked
      * its token. Waits for the device's file, which it edits. */
     if( RS_TitleAccounts_TakeSiteLoad(&app->accounts) )
-        App_TaskDetach(
+        App_WorkLater(
             app, CreateTask_SiteSessionLoad(&app->accounts.site,
                                        RS_AccountsLoad_DoneFlag(&app->accounts.site_load)));
     if( RS_AccountsLoad_TakeShow(&app->accounts.site_load) )

@@ -3017,7 +3017,7 @@ app_coll_request_loc(
     s_next = (s_next + 1) % 64;
     task = CreateTask_LocLoad(app->provider, loc_id);
     if( task )
-        App_TaskDetach(app, task);
+        App_WorkLater(app, task);
 }
 
 int

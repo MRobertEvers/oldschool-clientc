@@ -468,7 +468,7 @@ app_world_region_make(
     }
     WorldAsk_Move(&region_maker(region)->ask, &s->ask);
     region->task = &self->task;
-    ToriRS_TaskQueue_Add(s->app->later_queue.queue, region->task);
+    App_WorkLater(s->app, region->task);
 }
 
 /* ---- read ----------------------------------------------------------------- */

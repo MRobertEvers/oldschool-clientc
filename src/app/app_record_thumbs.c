@@ -102,7 +102,7 @@ thumb_queue(
     struct ToriRS_Task* task)
 {
     if( task )
-        App_TaskDetach(app, task);
+        App_WorkLater(app, task);
 }
 
 /** 1 when model `model_id` is resident; else asks for it (when `ask`). */

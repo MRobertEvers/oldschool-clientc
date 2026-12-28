@@ -1,6 +1,7 @@
 #ifndef CACHE_PROVIDER_H
 #define CACHE_PROVIDER_H
 
+#include "asyncio.h"
 #include "task_trigger.h"
 #include "torirs_types.h"
 #include "engine/cache_provider_obj_index.h"
@@ -348,9 +349,8 @@ struct CacheProvider
 
     /**
      * Where the ASSETS TABLE's loads go: every loader's `start` queues its
-     * load task on the queue CacheProvider_AssetLoadQueue returns, which is
-     * this -- the one place the table's queue is chosen. Today the 
-     * load queue (App's `load_queue`), whoever asked.
+     * load task here (CacheProvider_StartLoad): the client's load queue,
+     * whoever asked.
      *
      * Nothing else reads it to queue work: a loader's own siblings (an
      * interface's sprites, a texture's layers, a song's patches) go where the
@@ -535,12 +535,19 @@ CacheProvider_SetAssetQueue(
     struct CacheProvider* provider,
     struct ToriRS_TaskQueue* queue);
 
-/** THE ONE PLACE the assets table chooses the queue a load goes on: every
- *  loader's `start` (asset_cache_loaders.c, app_assets.c, the reference
- *  table's, the entity composites') queues its task here. Asserts one was
- *  named (CacheProvider_SetAssetQueue). */
-struct ToriRS_TaskQueue*
-CacheProvider_AssetLoadQueue(struct CacheProvider* provider);
+/** THE ONE PLACE a load is started: every loader's `start`
+ *  (asset_cache_loaders.c, app_assets.c, the reference table's, the entity
+ *  composites') gives its task here, and it goes on the queue that was named
+ *  (CacheProvider_SetAssetQueue; asserts that one was). */
+static inline void
+CacheProvider_StartLoad(
+    struct CacheProvider* provider,
+    struct ToriRS_Task* task)
+{
+    assert(provider);
+    assert(provider->asset_queue);
+    ToriRS_TaskQueue_Add(provider->asset_queue, task);
+}
 
 /** Name where loaders start sealed tasks. See `coop`. */
 void

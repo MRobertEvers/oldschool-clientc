@@ -551,7 +551,7 @@ TaskRunner_PumpBegin(struct TaskRunner* runner)
  *   - Only later-queue work waits on the CLOCK. A main- or load-queue task
  *     parked on a client cycle would hold what awaits it -- a packet, a
  *     frame -- on game time.
- *   - A MAIN-queue task never parks on a trigger a DETACHED task owns: the
+ *   - A MAIN-queue task never parks on a trigger a LATER task owns: the
  *     main queue would then wait on sliced work (one slice a frame), which
  *     the owner's rule forbids. (A count on a loader's decode half on the
  *     later queue is the heavy-half case the rule allows: a join, not a
@@ -601,19 +601,19 @@ task_runner_check_park(
     }
     if( runner->role == TASK_RUNNER_ROLE_MAIN && task->park.on == TORIRS_PARK_TRIGGER && task->park.trigger &&
         task->park.trigger->owner && task->park.trigger->owner->kind == TORIRS_OWNER_TASK &&
-        task->park.trigger->owner->task && Task_Detached(task->park.trigger->owner->task) )
+        task->park.trigger->owner->task && Task_OnLaterQueue(task->park.trigger->owner->task) )
     {
         struct ToriRS_Task const* owner = task->park.trigger->owner->task;
 
         snprintf(
             line,
             sizeof(line),
-            "%s on the main queue waits on trigger '%s', owned by the detached task %s",
+            "%s on the main queue waits on trigger '%s', owned by the later task %s",
             task->name[0] ? task->name : "(unnamed)",
             task->park.trigger->name ? task->park.trigger->name : "(unnamed)",
             owner->name[0] ? owner->name : "(unnamed)");
         TaskRunner_ContractBreach(line);
-        assert(!Task_Detached(owner));
+        assert(!Task_OnLaterQueue(owner));
     }
 }
 
@@ -1362,7 +1362,7 @@ TaskRunner_RunUntil(
  * queue: only the tasks `only` accepts are stepped, until `*done` reaches 0
  * or a pass moves none of them (they wait -- on reads, or on another
  * queue's work, which the caller pumps between calls). For an owner
- * finishing its own work now -- the saves, at exit (App_TaskDetachedFinish) --
+ * finishing its own work now -- the saves, at exit (App_WorkLaterSavesFinish) --
  * without running every other later-queue task unsliced beside it. Not a pump: no pump guarantee is checked, since the rest is
  * passed over on purpose.
  */

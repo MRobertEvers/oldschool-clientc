@@ -518,9 +518,8 @@ Dat2Resident_Refresh(
     assert(group < bc->resident_refresh_count);
     id = &bc->resident_refresh_ids[group];
     *id = group;
-    ToriRS_TaskQueue_Add(
-        CacheProvider_AssetLoadQueue(provider),
-        CreateTask_Dat2ResidentWave(resident, (enum RSCache_Dat2Table)table_id, id, 1));
+    CacheProvider_StartLoad(
+        provider, CreateTask_Dat2ResidentWave(resident, (enum RSCache_Dat2Table)table_id, id, 1));
 }
 
 struct ToriRS_Task*

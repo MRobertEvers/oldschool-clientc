@@ -25,7 +25,7 @@ static int
 app_task_waits_on_work(struct ToriRS_Task const* task);
 
 /* Is `task` part of a JOB's tree on the later queue (a world job's gather
- * or stage, a local load), not detached work: its root, up the parent links
+ * or stage, a local load), not later work: its root, up the parent links
  * (join_parent: the task awaiting it; inline_parent: the task running it
  * inline), is counted on something? App_WorldSettled is the question for a
  * job; a loader's decode half is its loader's (the loader is a table load on
@@ -42,10 +42,10 @@ app_later_task_is_a_jobs(struct ToriRS_Task const* task)
         else
             break;
     }
-    return task->join != NULL || !Task_Detached(task);
+    return task->join != NULL || !Task_OnLaterQueue(task);
 }
 
-/* Is DETACHED work on the later queue still working -- ready, reading, or
+/* Is LATER work on the later queue still working -- ready, reading, or
  * parked on work (a load, a join, a trigger a task will fire) -- rather than
  * only on game time (a cycle) or on the server? It can still change what is
  * on screen or what a test reads. */
@@ -75,7 +75,7 @@ app_later_queue_waits_on_work(const struct App* app)
  * PENDING: work the client is still doing that can change what is on screen
  * or what a test reads -- the frame-start pump's report (BootPumpStats: the
  * boot, a settle, the load queue's loads), a load-queue task a wake readied
- * since, DETACHED work on the later queue that is not waiting only on game
+ * since, LATER work on the later queue that is not waiting only on game
  * time, and continuations of the same sort. Not a job's work: App_WorldSettled
  * answers for a rebuild, so a caller that waits on "pending" never starts
  * waiting on a sliced world job. Every caller wants this: content_test's

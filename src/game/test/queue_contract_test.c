@@ -1160,7 +1160,7 @@ test_the_order_is_written(void)
     rewind(order.file);
     (void)fread(text, 1, sizeof(text) - 1, order.file);
     CHECK(
-        strcmp(text, "7\tparallel\tdone\tLoad:x\n8\tmain\tdone\tPacket\n8\twants\tdone\tOrderContinuation\n") == 0);
+        strcmp(text, "7\tload\tdone\tLoad:x\n8\tmain\tdone\tPacket\n8\twants\tdone\tOrderContinuation\n") == 0);
     fclose(order.file);
     RS_Pending_Unlist(wants, &row);
     RS_Pending_Free(wants);

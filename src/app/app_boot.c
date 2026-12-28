@@ -345,7 +345,7 @@ App_BootWait(struct App* app)
         TaskRunner_RenderShown(&app->main_queue);
         /* The later queue: a local world load gathers there and is built
          * where the frame would build it (app_world_local_load_poll), and the
-         * boot's detached work (continuations, saves) runs there. With no
+         * boot's later work (continuations, saves) runs there. With no
          * frame loop here, this drain gives it its time, and the boot is not
          * settled while any of it can still run: only a queue whose every
          * task is parked (on a trigger, a cycle or another queue) is done. */
@@ -1335,7 +1335,7 @@ Task_AppBoot_Step(
     /* What earlier runs learned of the models, before a world asks. Nothing
      * waits for it: what is not known yet is learned from the models. */
     if( app->cfg.cache_kind != APP_CACHE_DAT1 && !app->provider->model_facts_name[0] )
-        App_TaskDetach(app, CreateTask_Dat2ModelFacts(app->provider));
+        App_WorkLater(app, CreateTask_Dat2ModelFacts(app->provider));
 
     /* No viewport component in the opened interface -> no map at all. Trees
      * that grow one later (a mounted interface) load lazily in App_RunOnce.
@@ -1637,7 +1637,7 @@ app_open_tree(
 
     /* On the main queue, as every root of work the frame waits for is. While
      * the client boots App_PumpAsync drains it. */
-    TaskRunner_Post(&app->main_queue, &task->task);
+    App_WorkBeforePicture(app, &task->task);
     /* The phase is BOOTING from here until a boot settles it, and this boot
      * commits to that: a mount queued behind it waits on the trigger. An
      * earlier boot still queued held it; this prime replaces that one. */
@@ -2145,7 +2145,7 @@ app_enqueue_mount(
     task->type = type;
     task->move_from_uid = move_from_uid;
     PT_INIT(&task->pt);
-    TaskRunner_Post(&app->main_queue, &task->task);
+    App_WorkBeforePicture(app, &task->task);
 }
 
 static void

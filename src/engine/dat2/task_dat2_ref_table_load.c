@@ -103,7 +103,7 @@ ref_table_start(
     task->bc = bc;
     task->table_id = key.id;
     PT_INIT(&task->pt);
-    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(&bc->base), &task->task);
+    CacheProvider_StartLoad(&bc->base, &task->task);
     return ASSET_START_LOADING;
 }
 

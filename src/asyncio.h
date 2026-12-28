@@ -198,8 +198,8 @@ struct ToriRS_Task
      * one added another way. */
     uint64_t number;
 
-    /* A detached SAVE (App_TaskDetachSave): its owner finishes it at exit
-     * (App_TaskDetachedFinish) rather than dropping it with the queue. */
+    /* A later SAVE (App_WorkLaterSave): its owner finishes it at exit
+     * (App_WorkLaterSavesFinish) rather than dropping it with the queue. */
     uint8_t finish_at_exit;
 
     struct ToriRS_Task* next;
@@ -391,11 +391,11 @@ struct ToriRS_TaskQueue
      */
     struct ToriRS_TaskQueue* children;
     /*
-     * The LATER queue: a task on it is DETACHED -- nothing on the main
-     * queue awaits it, and it is given time rather than drained. Set once by
+     * The LATER queue: nothing on the main
+     * queue awaits a task on it, and it is given time rather than drained. Set once by
      * the queue's owner (ToriRS_TaskQueue_SetLater; the client's
      * later queue, App_Init). A main-queue task never waits for a
-     * trigger one owns (Task_Detached, task_runner.h).
+     * trigger one owns (Task_OnLaterQueue, task_runner.h).
      */
     int later;
     /* Nobody may keep the head of it waiting: what it waits for is marked
@@ -974,11 +974,11 @@ ToriRS_TaskQueue_SetWaitedFor(struct ToriRS_TaskQueue* queue)
 }
 
 /**
- * Is `task` running DETACHED: on the later queue, or run inline by a task
+ * Is `task` running on the later queue, or run inline by a task
  * that is? A task on no queue (run by hand) is not.
  */
 static inline int
-Task_Detached(struct ToriRS_Task const* task)
+Task_OnLaterQueue(struct ToriRS_Task const* task)
 {
     struct ToriRS_TaskQueue const* queue;
 
@@ -1049,7 +1049,7 @@ Task_Spawn(
 }
 
 /**
- * Task_Spawn onto a queue the CALLER names: a DETACHED HEAVY HALF on the
+ * Task_Spawn onto a queue the CALLER names: a HEAVY HALF on the
  * later queue, time-sliced, of a task on the load queue, which is pumped
  * without a clock and joins it. A main-queue task waiting on such a load has the half
  * run at once (task_trigger.h, WAITED FOR). Anything else spawns with

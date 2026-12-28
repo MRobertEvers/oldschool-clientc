@@ -200,7 +200,7 @@ app_cs2_widget_loc_model_continuation(
     task->widget = app_script_widget(app, component_id);
     task->loc_id = loc_id;
     RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_LOC_MODEL, app_script_widget_key(&task->widget));
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app,
         &task->cont,
         &k_ScriptLocModelContinuation,
@@ -292,7 +292,7 @@ app_cs2_widget_obj_model_continuation(
     task->count = count;
     task->num_mode = num_mode;
     RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_OBJ_MODEL, app_script_widget_key(&task->widget));
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app,
         &task->cont,
         &k_ScriptObjModelContinuation,
@@ -444,7 +444,7 @@ app_cs2_pack_models_continuation(
     task->close_serial = UITree_GroupCloseSerial(app->tree, group_id);
     key = RS_PendingKey_Component(group_id << 16, task->close_serial);
     RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_PACK_MODELS, key);
-    App_ContinuationStart(app, &task->cont, &k_ScriptPackModelsContinuation, APP_CONTINUATION_SCRIPT_PACK_MODELS, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_ScriptPackModelsContinuation, APP_CONTINUATION_SCRIPT_PACK_MODELS, key, -1);
 }
 
 /* ---- the host's hooks ------------------------------------------------------ */
@@ -606,7 +606,7 @@ app_cs2_worldmap_continuation(void* user)
     assert(task);
     task->app = app;
     task->element = element;
-    App_ContinuationStart(app, &task->cont, &k_WorldMapContinuation, APP_CONTINUATION_WORLDMAP, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_WorldMapContinuation, APP_CONTINUATION_WORLDMAP, key, -1);
 }
 
 bool

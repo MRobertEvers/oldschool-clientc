@@ -13,6 +13,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+void
+App_WorkBeforePicture(
+    struct App* app,
+    struct ToriRS_Task* task)
+{
+    assert(app);
+    TaskRunner_Post(&app->main_queue, task);
+}
+
 /*
  * THE MAIN QUEUE'S DRAIN (app_work.h): the packet pump, the script
  * settle and the boot all run the main queue through here, and nothing else

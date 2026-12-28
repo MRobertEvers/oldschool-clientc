@@ -4,14 +4,35 @@
 /*
  * WHAT THE PICTURE WAITS FOR, AND WHAT MAY RUN LATER.
  *
- * The three task queues, named for what each promises a caller:
+ * HOW WORK IS STARTED. The call says what the picture does about it:
  *
- *   main_queue   it happens in the order it was raised -- packets as the
- *                server sent them, client scripts as input, timers and
- *                packets raised them
- *   load_queue   it runs now, as far as it will go, every frame
- *   later_queue  it gets the time a frame has left, for as many frames as
- *                it takes
+ *                           the picture     the game
+ *   App_WorkBeforePicture   waits           waits: in the order it was started
+ *   App_WorkWhenHere        goes ahead      goes on; the change lands between two
+ *                                           turns, once what it needs is here
+ *   App_WorkLater           goes ahead      goes on
+ *   App_WorkLaterSave       goes ahead      goes on, but the client does not quit
+ *                                           before it is done
+ *
+ * One other thing holds the picture: a client script (RS_CS2_Raise,
+ * game/cs2_call.h). It is a call and no task, and has its turn between two
+ * tasks of the main queue. And what work does while it runs:
+ *
+ *   Task_Spawn              a task starts another and waits for it
+ *   CoopJob_Start           the same, for work that may go to the worker thread
+ *   Assets_Want             a file is to be loaded; nobody waits for it
+ *   TaskRunner_RunAlone     a task run here, to its end: a save as the client quits
+ *
+ * Nothing else puts work on a queue (make -C src check-work-door).
+ *
+ * WHERE IT RUNS. Three queues:
+ *
+ *   main_queue   one at a time, in the order it was started; the picture
+ *                waits for it, and for whatever it waits for itself
+ *   load_queue   reads, and what is made of them: everything that can run
+ *                does, every frame
+ *   later_queue  a piece at a time, for as many frames as it takes, while the
+ *                frame has room (ledger/ledger.h)
  *
  * THE FRAME CONTRACT -- the one statement of it; task_runner.h enforces
  * the queue half by each runner's role, App_RunOnce the frame half, and
@@ -39,7 +60,7 @@
  *      side is a breach (TORIRS_QUEUE_CONTRACT_*).
  *   2. THE MAIN QUEUE (main_queue) is the main thread: strict FIFO,
  *      only its head runs. EVERYTHING the client must finish before it
- *      draws or goes on starts here (TaskRunner_Post): a packet, the
+ *      draws or goes on starts here (App_WorkBeforePicture): a packet, the
  *      boot, a follow-up a packet queues. A client script (a hook, a
  *      timer fire, a transmit handler) is a call that has its turn there
  *      (game/cs2_call.h): one raised behind a packet that waits on a read
@@ -87,7 +108,7 @@
  *      step that computes is named (TaskRunnerProf::compute_step_us,
  *      a TASK_PROFILING build).
  *   4. THE LATER QUEUE (later_queue) is for
- *      detached work (App_TaskDetach) and CPU-heavy work, and it is
+ *      later work (App_WorkLater) and CPU-heavy work, and it is
  *      GIVEN TIME, by the frame's ledger (App::ledger): a pump at the
  *      end of every App_RunOnce, in which only small work may run
  *      (app_slice_early), and one once the picture is out, up to when the
@@ -100,14 +121,14 @@
  *      finished by its owner (App_WorldJobPoll), the one exception, and
  *      an explicit one.
  *   5. A PACKET HANDLER LEAVES A CONTINUATION where its work waits on an
- *      asset it does not need in order to continue (App_ContinuationStart;
+ *      asset it does not need in order to continue (App_WorkWhenHere;
  *      app/app_continuation.h): a row of the want table, not a task, which
  *      lands between two turns. Work too long for a frame it puts on the
  *      later queue (the REBUILD's world job). What a
- *      detached task asks the assets table for is a table load on the
+ *      later task asks the assets table for is a table load on the
  *      load queue, always pumped (by the frame's pumps, and by the
  *      later-queue pass for the loads its tasks asked for,
- *      app_later_queue_pass); the detached task waits on it. What the
+ *      app_later_queue_pass); the later task waits on it. What the
  *      handler needs in order to continue it AWAITS: inline, or with
  *      Task_Spawn, which puts a main-queue task's children on the
  *      load queue (the main queue's children queue, set in App_Init).
@@ -145,32 +166,55 @@
  *   app_work_checks.c    the rule's checks while the client runs, and the reports
  */
 
+#include "game/rs_pending.h"
 #include "task_runner.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
 struct App;
+struct RS_ContinuationDef;
 
 /* ---- work is started ---- */
 
-/**
- * DETACH `task`: start it and do not wait for it -- a file save, a sign-in,
- * a plugin read, a thumbnail's load.
- * Nothing may await a detached task; it ends on its own. The one place such
- * a task is queued: the later queue (app_later_queue.c),
- * given its slice after the draw. No caller names a queue.
- */
+/** Before the next picture, and before whatever is started this way after it: a
+ *  packet, the boot, a follow-up one of them leaves. The game waits too. A task
+ *  here may ask for a picture itself, as the boot does for its loading bar
+ *  (TASK_AWAIT_FRAME); nowhere else may one. */
 void
-App_TaskDetach(
+App_WorkBeforePicture(
     struct App* app,
     struct ToriRS_Task* task);
 
-/** App_TaskDetach for a SAVE (a file write the player's state depends on):
- *  the same, and App_Shutdown finishes it before the queues go
- *  (ToriRS_Task::finish_at_exit). */
+/**
+ * A change that waits for something of its own (game/rs_continuation.h has its
+ * shape): it lands between two turns of the game once that is here, and nothing
+ * waits for it. Returns at once.
+ *
+ * `cont` goes into app->pending as `kind` for `key`, to do what `def` says, with
+ * `view` (-1: none) and that view's scene serial (its World.load_seq now; 0 when
+ * the view has no world), arriving on this cycle. Cancelled by key or by scope.
+ */
 void
-App_TaskDetachSave(
+App_WorkWhenHere(
+    struct App* app,
+    struct RS_Continuation* cont,
+    struct RS_ContinuationDef const* def,
+    int kind,
+    struct RS_PendingKey key,
+    int view);
+
+/** Some time: a sign-in, a plugin's read, a thumbnail. Nothing may wait for it; it
+ *  ends on its own. */
+void
+App_WorkLater(
+    struct App* app,
+    struct ToriRS_Task* task);
+
+/** The same for a SAVE, a file write the player's state depends on: App_Shutdown
+ *  finishes it before the queues go (ToriRS_Task::finish_at_exit). */
+void
+App_WorkLaterSave(
     struct App* app,
     struct ToriRS_Task* task);
 
@@ -271,7 +315,7 @@ App_WorkerBusy(struct App const* app);
 /* ---- is there any left ---- */
 
 /** Whether the last App_RunOnce left async work queued: what its pump
- *  reported, plus detached work on the later queue that waits on work,
+ *  reported, plus later work on the later queue that waits on work,
  *  not on game time; never a world job's (App_WorldSettled). */
 int
 App_AsyncPending(const struct App* app);
