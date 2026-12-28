@@ -11622,6 +11622,7 @@ test-wide-ids-stamp: torirspack-lib
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -I$(SRC_DIR) -o $(OBJ_DIR)/wide_ids_stamp_test $(TORIMEM_SRCS) \
 		cache/test/cache_wide_ids_test.c torirspack/torirspack_server.c \
 		torirspack/torirspack_format.c torirspack/torirspack_policy.c \
+		torirsserver/torirs_pack_inputs.c torirsserver/torirs_spawn_text.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	rm -rf $(OBJ_DIR)/wide_ids_stamp_scratch
 	./$(OBJ_DIR)/wide_ids_stamp_test $(OBJ_DIR)/wide_ids_stamp_scratch
