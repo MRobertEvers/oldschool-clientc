@@ -2217,6 +2217,42 @@ test_window_park_and_place(void)
     World_Free(world);
 }
 
+/* An npc the server keeps tracking walks off the drawn scene with no rebuild
+ * window open -- a current duck swimming ahead of the boat that follows it --
+ * and the next rebuild puts it back on its absolute tile. */
+void
+test_place_walked_off_scene(void)
+{
+    printf("TEST: a mover that walked off the scene is placed by the rebuild\n");
+
+    struct World* world = World_TestMakeReady(104);
+    struct WorldEntityFacet_IdleAnimations idle = World_TestDefaultIdle();
+    int ni = World_NpcSpawn(world, 2, 5, 0, 20, 3, 1, idle);
+    int on = World_NpcSpawn(world, 3, 6, 0, 40, 50, 1, idle);
+    struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
+    struct WorldEntity_NPC* kept = World_EntityPoolGet(&world->entities.npc, on);
+
+    /* The scene at 2776,3344. The npc on 2796,3347 swims eight tiles south to
+     * 2796,3339, five off the scene's south edge. */
+    npc->view_placement.abs_x = 2796;
+    npc->view_placement.abs_z = 3339;
+    npc->view_placement.has_abs = 1;
+    World_NpcPathJump(world, ni, true, 20, (uint8_t)(3 - 8));
+    kept->view_placement.abs_x = 2816;
+    kept->view_placement.abs_z = 3394;
+    kept->view_placement.has_abs = 1;
+    TEST_ASSERT(npc->pathing.route_z[0] == 251, "off the south edge its uint8 tile wraps");
+
+    /* The boat's rebuild: the scene 40 tiles south, at 2776,3304. */
+    World_ShiftEntities(world, 0, -40);
+    TEST_ASSERT(World_PlaceParked(world, 2776, 3304) == 1, "the lost npc is placed, the other was not lost");
+    TEST_ASSERT(npc->pathing.route_x[0] == 20 && npc->pathing.route_z[0] == 35,
+                "it stands on its absolute tile in the new scene");
+    TEST_ASSERT(npc->draw_position.z == (uint32_t)(35 * 128 + 64), "and is drawn there");
+    TEST_ASSERT(kept->pathing.route_x[0] == 40 && kept->pathing.route_z[0] == 90, "the shift alone moved the other");
+    World_Free(world);
+}
+
 /* REBUILD_NORMAL relocation (Client-TS rebuild handler): the scene base moved
  * by (dx, dz) tiles; kept entities shift by the negation, out-of-scene ones
  * park on tile 255, and projectiles/spotanims clear at scene build. */

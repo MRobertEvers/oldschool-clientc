@@ -1381,7 +1381,9 @@ World_ShiftEffectsSince(
  * to the new base, every root mover parked in the window is put on its
  * absolute tile less `base_x`/`base_z` (the new scene's south-west corner),
  * with an exact move it kept, or kept parked when that is off the new scene
- * too. Returns how many were placed. */
+ * too. A root mover that walked off the old scene with no window open (its
+ * uint8 tile wrapped) is put on its absolute tile the same way. Returns how
+ * many were placed. */
 int
 World_PlaceParked(
     struct World* world,

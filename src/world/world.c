@@ -3321,6 +3321,39 @@ World_NpcPark(
         world, &npc->grid_position, &npc->draw_position, &npc->pathing, &npc->exact_move, &npc->view_placement);
 }
 
+/* Is this root mover, unparked and off this scene by its route tile, on it by
+ * its absolute one? Outside a rebuild window a mover the server still tracks
+ * may walk off the drawn scene (at sea the server's view reaches past it): its
+ * uint8 route tile wraps (-5 is 251), and the shift moves the wrapped tile or clamps it to 255. The
+ * absolute tile, moved by the same steps, is where it stands; the deob's int
+ * route tiles hold it as they are. Returns 1 with the tile in this scene in
+ * *out_x / *out_z. A mover that is off this scene too is left to the shift,
+ * and one an exact move holds is left to that. */
+static int
+world_mover_lost_tile(
+    struct WorldEntityFacet_ViewPlacement const* placement,
+    struct WorldEntityFacet_Pathing const* pathing,
+    struct WorldEntityFacet_ExactMove const* exact,
+    int base_x,
+    int base_z,
+    int size,
+    int* out_x,
+    int* out_z)
+{
+    int const x = placement->abs_x - base_x;
+    int const z = placement->abs_z - base_z;
+
+    if( placement->parked || placement->home_view != 0 || !placement->has_abs || exact->move_end != 0 )
+        return 0;
+    if( x < 0 || z < 0 || x >= size || z >= size )
+        return 0;
+    if( pathing->route_x[0] < size && pathing->route_z[0] < size )
+        return 0;
+    *out_x = x;
+    *out_z = z;
+    return 1;
+}
+
 int
 World_PlaceParked(
     struct World* world,
@@ -3339,6 +3372,13 @@ World_PlaceParked(
         int x;
         int z;
 
+        if( player && world_mover_lost_tile(
+                          &player->view_placement, &player->pathing, &player->exact_move, base_x, base_z, size, &x, &z) )
+        {
+            World_PlayerPathJump(world, i, true, x, z);
+            placed++;
+            continue;
+        }
         if( !player || !player->view_placement.parked || player->view_placement.home_view != 0 )
             continue;
         x = player->view_placement.abs_x - base_x;
@@ -3366,6 +3406,13 @@ World_PlaceParked(
         int x;
         int z;
 
+        if( npc && world_mover_lost_tile(
+                       &npc->view_placement, &npc->pathing, &npc->exact_move, base_x, base_z, size, &x, &z) )
+        {
+            World_NpcPathJump(world, i, true, x, z);
+            placed++;
+            continue;
+        }
         if( !npc || !npc->view_placement.parked || npc->view_placement.home_view != 0 )
             continue;
         x = npc->view_placement.abs_x - base_x;

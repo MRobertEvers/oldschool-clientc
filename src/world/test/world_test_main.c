@@ -70,6 +70,7 @@ main(void)
     test_tile_stack_dedup();
     test_minusedlevel_entity_draw();
     test_spawned_entity_first_placement_snaps();
+    test_place_walked_off_scene();
     test_rebuild_shift();
     test_window_park_and_place();
     test_loc_changes_take_standing();
