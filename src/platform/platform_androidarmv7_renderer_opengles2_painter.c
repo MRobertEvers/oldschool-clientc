@@ -904,6 +904,7 @@ es2p_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     case TORIRSRC_ZONE_BEGIN:
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_UNBIND:
     case TORIRSRC_ZONE_KEEP:
     case TORIRSRC_WORLD_PRESENT:
         trspk_zone_command(&renderer->bake, command);

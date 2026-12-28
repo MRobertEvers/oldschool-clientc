@@ -33,8 +33,9 @@
  * cuts it: a command says [from, from + amount), as much as the frame has room
  * for by what a unit has cost so far, and never more than a constant below. So
  * a slow machine is given small pieces, not none. A GPU PART cannot be cut (a
- * buffer is written once: a second write waits for the GPU), so its size is
- * the zone maker's to choose, and WORLD_STREAM_PART_BYTES is the most.
+ * buffer is written once: a second write waits for the GPU): the renderer cuts
+ * a zone into them, once it has it, each as near to WORLD_STREAM_PART_BYTES as
+ * its models come.
  *
  * THE PACKETS that came for the window after its rebuild began are the
  * caller's to hold and to run in order, but they are as many as they are: they
@@ -61,7 +62,7 @@
  * committed.
  *
  * MEMORY, of what the game has of a zone: its elements and models, counted by
- * the bytes of its parts. Never two worlds: all the zones there are -- shown,
+ * the bytes it takes on a GPU, as its maker gives them. Never two worlds: all the zones there are -- shown,
  * made, being made, and shown no more but not freed -- take no more than one
  * picture did (this window's, or the one before until this is whole) and
  * WorldStreamLimits::ahead_bytes. So after a commit what no picture shows is
@@ -90,8 +91,9 @@
 /* The largest window, in zones along an edge. */
 #define WORLD_STREAM_SIDE_MAX 32
 
-/* The largest unit of each sort: a caller that reports a larger part trips an
- * assert. A part of 128 KB is the largest that still fits eight times over in
+/* The largest unit of each sort. A model is never in two parts, so one alone may
+ * be over WORLD_STREAM_PART_BYTES; never over WORLD_STREAM_PART_VERTICES, which
+ * trips an assert. A part of 128 KB is the largest that still fits eight times over in
  * what a frame has left on a machine four times slower at 144 Hz, or eight times
  * at 60 (test/worldstream_sim.c parts): 256 KB is a little sooner whole on a
  * fast one, and takes much longer there. */
@@ -230,7 +232,7 @@ struct WorldStreamLimits
      * it is freed: 0, unless a picture reads it after it is out. */
     uint32_t free_after_frames;
     /* The renderer has its own copy of the zones (a GPU). Without it a landed
-     * zone is up. */
+     * zone is up. This and `bakes`: of the first renderer (WorldStream_Renderer). */
     bool sends;
     /* The parts' vertices are made here from the models, before they are sent. */
     bool bakes;
@@ -307,27 +309,36 @@ WorldStream_Held(
     struct WorldStream* ws,
     uint32_t packets);
 
-/* `units` to read; `parts` stay where they are until the zone is freed (they
- * are sent again after a GPU loss). A zone of nothing has 0 and 0. Without a GPU
- * (`sends` false) one part of any size says what the zone takes in memory. */
+/* `units` to read, and about what it will take on a GPU (MEMORY). A zone of
+ * nothing has 0 and 0; one with 0 bytes has no parts, and none are waited for. */
 void
 WorldStream_ZoneMade(
     struct WorldStream* ws,
     WorldStreamId zone,
     uint32_t units,
-    struct WorldStreamPart const* parts,
-    int part_count);
+    uint32_t bytes);
 
 void
 WorldStream_ZoneFailed(
     struct WorldStream* ws,
     WorldStreamId zone);
 
-/* The renderer has every part of this version already: it was live before, and
- * nothing has needed its room since. Its map is the same, it lacks no neighbour
- * its window has, and nothing in it was changed: the caller's word, as `same`
- * is. Said once it is made and before a part of it is sent; then no BAKE,
- * BUFFER or SEND comes for it, only what the game's side needs. */
+/* What the renderer cut it into, once it has it: after its last LAND, as soon as
+ * a picture has taken it in. Nothing of it is sent before. `parts` stay where
+ * they are until the zone is freed or the renderer is another (GpuLost,
+ * Renderer): after either they are said again. */
+void
+WorldStream_Parts(
+    struct WorldStream* ws,
+    WorldStreamId zone,
+    struct WorldStreamPart const* parts,
+    int count);
+
+/* In place of WorldStream_Parts: the renderer has every part of this version
+ * already. It was live before, and nothing has needed its room since. Its map
+ * is the same, it lacks no neighbour its window has, and nothing in it was
+ * changed: the caller's word, as `same` is. No BAKE, BUFFER or SEND comes for
+ * it, only what the game's side needs. */
 void
 WorldStream_PartsHeld(
     struct WorldStream* ws,
@@ -364,10 +375,18 @@ WorldStream_ZoneChanged(
     int32_t zone_z,
     bool again);
 
-/* Every buffer is gone: what had been sent is sent again, nearest first, and
- * shows nothing until it is up. */
+/* Every buffer is gone: the parts of every landed zone are to be said again, and
+ * sent, nearest first; it shows nothing until it is up. */
 void
 WorldStream_GpuLost(struct WorldStream* ws);
+
+/* Another renderer draws from now on: WorldStreamLimits::sends and ::bakes. With
+ * a GPU as WorldStream_GpuLost; without one what has landed is up. */
+void
+WorldStream_Renderer(
+    struct WorldStream* ws,
+    bool sends,
+    bool bakes);
 
 /* No world is wanted: everything is let go, by commands. */
 void

@@ -45,6 +45,8 @@ enum
     SIDE_NORTH = 8,
 };
 
+#define PARTS_UNSAID (-1)
+
 struct Zone
 {
     uint32_t serial;
@@ -65,7 +67,7 @@ struct Zone
     /* The region it is made of. */
     int8_t region;
     int16_t next_free;
-    int16_t part_count;
+    int16_t part_count; /* PARTS_UNSAID until the renderer has cut it */
     int16_t sent;
     int16_t up;
     uint32_t units;
@@ -472,7 +474,7 @@ zone_cancel(
 static bool
 zone_is_nothing(struct Zone const* zone)
 {
-    return zone->units == 0 && zone->part_count == 0;
+    return zone->units == 0 && zone->bytes == 0;
 }
 
 static void
@@ -761,33 +763,20 @@ WorldStream_ZoneMade(
     struct WorldStream* ws,
     WorldStreamId id,
     uint32_t units,
-    struct WorldStreamPart const* parts,
-    int part_count)
+    uint32_t bytes)
 {
     struct Zone* zone;
-    uint64_t bytes = 0;
     int slot;
 
     assert(ws);
-    assert(part_count >= 0);
-    assert(part_count <= INT16_MAX);
-    assert(parts || part_count == 0);
     slot = zone_named(ws, id);
     zone = &ws->zone[slot];
     assert(zone->state == ZONE_MAKING);
-    for( int i = 0; i < part_count; i++ )
-    {
-        assert(parts[i].bytes > 0);
-        assert(parts[i].bytes <= WORLD_STREAM_PART_BYTES || !ws->limits.sends);
-        assert(parts[i].vertices <= WORLD_STREAM_PART_VERTICES || !ws->limits.sends);
-        bytes += parts[i].bytes;
-    }
-    assert(bytes <= UINT32_MAX);
     zone_cancel(ws, slot, false);
     zone->units = units;
-    zone->parts = parts;
-    zone->part_count = (int16_t)part_count;
-    zone->bytes = (uint32_t)bytes;
+    zone->bytes = bytes;
+    zone->parts = NULL;
+    zone->part_count = bytes > 0 ? PARTS_UNSAID : 0;
     zone_enter(ws, slot, ZONE_LANDING);
     if( ws->seen >= 128 )
     {
@@ -826,11 +815,54 @@ WorldStream_ZoneFailed(
     }
     if( ++ws->zone[slot].tries >= WORLD_STREAM_TRIES )
     {
-        WorldStream_ZoneMade(ws, id, 0, NULL, 0);
+        WorldStream_ZoneMade(ws, id, 0, 0);
         return;
     }
     zone_cancel(ws, slot, false);
     zone_wanted_again(ws, slot);
+}
+
+/* `count` parts to send. */
+static void
+parts_said(
+    struct WorldStream* ws,
+    int slot,
+    struct WorldStreamPart const* parts,
+    int count)
+{
+    struct Zone* zone = &ws->zone[slot];
+
+    assert(zone->state == ZONE_LANDING || zone->state == ZONE_SENDING);
+    /* Once: a second table could cut what was sent already another way. */
+    assert(zone->part_count == PARTS_UNSAID);
+    zone->parts = parts;
+    zone->part_count = (int16_t)count;
+    zone_moves_on(ws, slot);
+}
+
+void
+WorldStream_Parts(
+    struct WorldStream* ws,
+    WorldStreamId id,
+    struct WorldStreamPart const* parts,
+    int count)
+{
+    int slot;
+
+    assert(ws);
+    assert(ws->limits.sends);
+    assert(count >= 0);
+    assert(count <= INT16_MAX);
+    assert(parts || count == 0);
+    for( int i = 0; i < count; i++ )
+    {
+        assert(parts[i].bytes > 0);
+        assert(parts[i].vertices <= WORLD_STREAM_PART_VERTICES);
+    }
+    slot = zone_named(ws, id);
+    /* Of one that goes, nobody waits for them. */
+    if( ws->zone[slot].state != ZONE_GOING )
+        parts_said(ws, slot, parts, count);
 }
 
 void
@@ -838,23 +870,15 @@ WorldStream_PartsHeld(
     struct WorldStream* ws,
     WorldStreamId id)
 {
-    struct Zone* zone;
     int slot;
 
     assert(ws);
     assert(ws->limits.sends);
     slot = zone_named(ws, id);
-    zone = &ws->zone[slot];
-    /* Of one that goes, or is up without parts: no matter. */
-    if( zone->state == ZONE_GOING || zone->state == ZONE_UP )
+    if( ws->zone[slot].state == ZONE_GOING )
         return;
-    assert(zone->state == ZONE_LANDING || zone->state == ZONE_SENDING);
-    assert(zone->sent == 0);
-    assert(ws->sending != slot);
-    zone->sent = zone->part_count;
-    zone->up = zone->part_count;
     ws->stats.found++;
-    zone_moves_on(ws, slot);
+    parts_said(ws, slot, NULL, 0);
 }
 
 void
@@ -974,10 +998,34 @@ WorldStream_GpuLost(struct WorldStream* ws)
         zone->up = 0;
         zone->baked = 0;
         zone->buffered = false;
-        if( zone->part_count > 0 && zone->state != ZONE_LANDING )
+        zone->parts = NULL;
+        if( zone->bytes == 0 )
+            continue;
+        zone->part_count = PARTS_UNSAID;
+        if( zone->state != ZONE_LANDING )
             zone_enter(ws, s, ZONE_SENDING);
     }
     ws->show_check = true;
+}
+
+void
+WorldStream_Renderer(
+    struct WorldStream* ws,
+    bool sends,
+    bool bakes)
+{
+    assert(ws);
+    assert(sends || !bakes);
+    ws->limits.sends = sends;
+    ws->limits.bakes = bakes;
+    if( sends )
+    {
+        WorldStream_GpuLost(ws);
+        return;
+    }
+    ws->sending = -1;
+    for( int s = 0; s < ws->zones; s++ )
+        zone_moves_on(ws, s);
 }
 
 void

@@ -55,6 +55,7 @@ struct FakeZone
     uint32_t landed;
     uint32_t freed;
     int parts;
+    bool cut; /* and the renderer has said so */
     int buffers;
     int sent;
     int up;
@@ -674,15 +675,32 @@ fake_zone_made(
          * reads as free as soon as the module has another in it. */
         c->zones--;
     }
-    WorldStream_ZoneMade(c->ws, zone->id, units, zone->part, zone->parts);
-    /* A part of it may be there and not written yet: then it is not held. */
-    if( c->limits.sends && zone->parts > 0 && !c->gpu_forgets &&
-        gpu_hold(&c->gpu, zone->id, zone->x, zone->z, zone->map, zone->sides) )
+    WorldStream_ZoneMade(c->ws, zone->id, units, (uint32_t)fake_bytes(zone));
+}
+
+/* A picture is out: the renderer has taken in what landed before it, and says
+ * what it cut that into, or that it has it still. */
+static void
+fake_cut(struct FakeClient* c)
+{
+    for( int i = 0; c->limits.sends && i < FAKE_ZONES; i++ )
     {
-        zone->buffers = zone->parts;
-        zone->sent = zone->parts;
-        zone->up = zone->parts;
-        WorldStream_PartsHeld(c->ws, zone->id);
+        struct FakeZone* zone = &c->zone[i];
+        if( !zone->id || !zone->made || zone->cut || zone->parts == 0 || zone->landed < zone->units ||
+            zone->freed > 0 )
+            continue;
+        zone->cut = true;
+        /* A part of an older one may be there and not written yet: not held. */
+        if( !zone->changed && !c->gpu_forgets &&
+            gpu_hold(&c->gpu, zone->id, zone->x, zone->z, zone->map, zone->sides) )
+        {
+            zone->buffers = zone->parts;
+            zone->sent = zone->parts;
+            zone->up = zone->parts;
+            WorldStream_PartsHeld(c->ws, zone->id);
+        }
+        else
+            WorldStream_Parts(c->ws, zone->id, zone->part, zone->parts);
     }
 }
 
@@ -712,30 +730,56 @@ fake_part_up(
     zone->up++;
 }
 
+/* Everything the renderer had is gone; `pictures`: what is drawn with it. */
 static void
-fake_lost(struct FakeClient* c)
+fake_gpu_gone(
+    struct FakeClient* c,
+    bool pictures)
 {
     uint64_t const drawn = fake_drawn(c);
-    if( drawn > c->picture_before )
+    if( pictures && drawn > c->picture_before )
         c->picture_before = drawn;
-    WorldStream_GpuLost(c->ws);
     gpu_clear(&c->gpu);
     c->baking = 0;
-    c->seams_off = true;
-    for( int i = 0; i < FAKE_PLACES; i++ )
+    c->seams_off |= pictures;
+    for( int i = 0; pictures && i < FAKE_PLACES; i++ )
         c->shown[i] = 0;
     for( int i = 0; i < FAKE_ZONES; i++ )
     {
         struct FakeZone* zone = &c->zone[i];
         if( !zone->id )
             continue;
+        zone->cut = false;
         zone->buffers = 0;
         zone->sent = 0;
         zone->up = 0;
         zone->baked = 0;
+        if( !pictures )
+            continue;
         zone->shown_until = 0;
         zone->shown = false;
     }
+}
+
+static void
+fake_lost(struct FakeClient* c)
+{
+    fake_gpu_gone(c, true);
+    WorldStream_GpuLost(c->ws);
+}
+
+/* Another renderer draws: with a GPU, all of its own; without one, what is
+ * shown stays. */
+static void
+fake_renderer(
+    struct FakeClient* c,
+    bool sends,
+    bool bakes)
+{
+    fake_gpu_gone(c, sends);
+    c->limits.sends = sends;
+    c->limits.bakes = bakes;
+    WorldStream_Renderer(c->ws, sends, bakes);
 }
 
 static void

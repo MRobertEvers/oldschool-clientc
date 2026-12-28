@@ -18,3 +18,4 @@
 #include "core/trspk_zone.c"
 #include "core/trspk_bake.c"
 #include "core/trspk_zone_lane.c"
+#include "core/trspk_host.c"

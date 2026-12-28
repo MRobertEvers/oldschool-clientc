@@ -24,7 +24,9 @@ trspk_zone_command(
         if( zone->size_zones )
             trspk_zone_join_window(bake, zone->zone_x, zone->zone_z, zone->tag);
     }
-    else if( command->kind == TORIRSRC_ZONE_DROP )
+    /* An unbound zone is dropped, until the renderer keeps them
+     * (trspk_host_zone_claim says it has none). */
+    else if( command->kind == TORIRSRC_ZONE_DROP || command->kind == TORIRSRC_ZONE_UNBIND )
         trspk_zone_drop(bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_KEEP )
     {

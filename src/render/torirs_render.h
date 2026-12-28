@@ -96,6 +96,13 @@ enum ToriRS_RenderCommandKind
      *                                     WORLD_PRESENT two zones of one
      *                                     coordinate can be live (the drawn
      *                                     scene's and the next one's).
+     *   ZONE_UNBIND(zone_x, zone_z, tag)  its elements go, its content is good
+     *                                     still: it is drawn no more, and the
+     *                                     renderer may keep its buffers until
+     *                                     it needs the room. A ZONE_KEEP of the
+     *                                     same tag brings it back, if the
+     *                                     renderer has it
+     *                                     (core/trspk_host.h, claim).
      *   ZONE_KEEP(zone_x, zone_z, tag,    a zone the renderer holds, under that
      *     keep, keep_count)               tag, is the window to come's too: it
      *                                     is not sent again. `keep` names its
@@ -162,6 +169,7 @@ enum ToriRS_RenderCommandKind
     TORIRSRC_ZONE_BEGIN,
     TORIRSRC_ZONE_END,
     TORIRSRC_ZONE_DROP,
+    TORIRSRC_ZONE_UNBIND,
     TORIRSRC_ZONE_KEEP,
     TORIRSRC_WORLD_PRESENT,
     TORIRSRC_WORLD_CLEAR,
@@ -324,7 +332,7 @@ struct ToriRS_RenderCommand_Batch
     int zone_z;
 };
 
-/* ZONE_BEGIN / ZONE_END / ZONE_DROP / ZONE_KEEP (zone_x, zone_z: the zone;
+/* ZONE_BEGIN / ZONE_END / ZONE_DROP / ZONE_UNBIND / ZONE_KEEP (zone_x, zone_z: the zone;
  * tag: which zone sent at that coordinate, a serial; ZONE_KEEP's
  * keep[keep_count]: its records' elements, the scene's until the frame ends)
  * and WORLD_PRESENT (zone_x, zone_z: the window's south-west zone;

@@ -454,6 +454,7 @@ settle(struct Sim* sim)
         sim->now_us += 600 * sim->setup.slow;
         Ledger_Drawn(&sim->ledger, (uint64_t)(begin + period));
         WorldStream_Frame(c->ws);
+        fake_cut(c);
         worker_answers(sim);
         do
             while( WorldStream_Next(c->ws, &sim->ledger, &cmd) )
@@ -574,6 +575,7 @@ run(
         display(&with, drawn, period);
         Ledger_Drawn(&sim->ledger, (uint64_t)due);
         WorldStream_Frame(c->ws);
+        fake_cut(c);
         worker_answers(sim);
         for( ;; )
         {

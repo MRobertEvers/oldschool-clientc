@@ -139,6 +139,7 @@ rig_frame(
     rig->now_us += own_us;
     Ledger_Drawn(&rig->ledger, (uint64_t)begin + PERIOD_US);
     WorldStream_Frame(c->ws);
+    fake_cut(c);
     for( int i = 0; i < FAKE_ZONES; i++ )
         while( c->zone[i].id && c->zone[i].made && c->zone[i].up < c->zone[i].sent &&
                c->zone[i].up_us <= rig->now_us )
@@ -301,19 +302,24 @@ report_a_part(
     assert(zone);
     zone->parts = 1;
     zone->part[0] = (struct WorldStreamPart){ bytes, vertices };
-    fake_zone_made(&rig->client, zone, 1);
+    fake_zone_made(&rig->client, zone, 0);
+    fake_cut(&rig->client);
 }
 
 static void
 a_part_at_the_limit(void)
 {
-    report_a_part(WORLD_STREAM_PART_BYTES, WORLD_STREAM_PART_VERTICES);
+    /* One model of the most vertices there can be, in a vertex of 32 bytes. */
+    report_a_part(32 * WORLD_STREAM_PART_VERTICES, WORLD_STREAM_PART_VERTICES);
 }
 
 static void
-a_part_too_large(void)
+parts_said_twice(void)
 {
-    report_a_part(WORLD_STREAM_PART_BYTES + 1, 1);
+    report_a_part(1000, 10);
+    for( int z = 0; z < FAKE_ZONES; z++ )
+        if( g_rig.client.zone[z].cut )
+            WorldStream_PartsHeld(g_rig.client.ws, g_rig.client.zone[z].id);
 }
 
 static void
@@ -334,8 +340,8 @@ static void
 test_units_are_bounded(void)
 {
     CHECK(!aborts(a_part_at_the_limit), "the largest part is taken");
-    CHECK(aborts(a_part_too_large), "a larger one trips an assert");
-    CHECK(aborts(too_many_vertices), "so does one of more vertices");
+    CHECK(aborts(too_many_vertices), "one of more vertices trips an assert");
+    CHECK(aborts(parts_said_twice), "so do parts said twice");
     CHECK(aborts(a_part_up_twice), "and a part up that was not sent");
 }
 
@@ -553,6 +559,7 @@ test_nearest_first(void)
         Ledger_Open(&rig->ledger, (uint64_t)rig->now_us, PERIOD_US);
         Ledger_Drawn(&rig->ledger, (uint64_t)rig->now_us + PERIOD_US);
         WorldStream_Frame(c->ws);
+        fake_cut(c);
         while( WorldStream_Next(c->ws, &rig->ledger, &cmd) )
         {
             fake_perform(c, &cmd);
@@ -580,6 +587,7 @@ test_nearest_first(void)
     Ledger_Open(&rig->ledger, (uint64_t)rig->now_us, PERIOD_US);
     Ledger_Drawn(&rig->ledger, (uint64_t)rig->now_us + PERIOD_US);
     WorldStream_Frame(c->ws);
+    fake_cut(c);
     while( WorldStream_Next(c->ws, &rig->ledger, &cmd) )
     {
         fake_perform(c, &cmd);
@@ -765,8 +773,13 @@ random_event(
         WorldStream_Facing(c->ws, (int)rnd(rig, 3) - 1, (int)rnd(rig, 3) - 1);
     else if( roll < 14 )
         fake_changed(c, last.base_x + (int)rnd(rig, 8), last.base_z + (int)rnd(rig, 8), rnd(rig, 2));
-    else if( roll < 16 && c->limits.sends )
+    else if( roll < 15 && c->limits.sends )
         fake_lost(c);
+    else if( roll < 16 )
+    {
+        bool const sends = rnd(rig, 3) > 0;
+        fake_renderer(c, sends, sends && rnd(rig, 2));
+    }
     else if( roll < 20 )
     {
         c->held += rnd(rig, 200);
