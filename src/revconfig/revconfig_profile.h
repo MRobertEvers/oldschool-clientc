@@ -40,8 +40,9 @@ struct RevConfigProfile
      *  profile says otherwise. @see struct RevConfigFrameItem */
     struct RevConfigFrameItem frame;
 
-    /** `[memory]`, merged per key (later wins). No defaults: every key is
-     *  required, and RevConfigProfile_RequireMemory is what says so.
+    /** `[memory]`, merged per key (later wins). No defaults: every key but
+     *  cache_skeletal_mb is required, and RevConfigProfile_RequireMemory is what
+     *  says so.
      *  @see struct RevConfigMemoryItem */
     struct RevConfigMemoryItem memory;
 
@@ -98,6 +99,12 @@ RevConfigProfile_LoadSources(
     char const* ui_ini,
     char const* cache_ini,
     char const* inline_ini);
+
+/** `[memory] cache_skeletal_mb`, or what a profile that leaves it out has. */
+#define REVCONFIG_CACHE_SKELETAL_MB 16
+
+int
+RevConfigProfile_CacheSkeletalMb(struct RevConfigProfile const* profile);
 
 /**
  * Refuse to go on unless the merged profile states every `[memory]` key.

@@ -23,6 +23,11 @@
  *       A region and its zones made here while the worker makes others: for
  *       ThreadSanitizer.
  *
+ *   coop_world_test <directory> skeletal [worker]
+ *       A window whose locs play skeletal sequences: made without their matrices,
+ *       which are asked for when a loc stands there, whatever came or went while
+ *       its zone was on its way.
+ *
  *   coop_world_test <directory> time [worker]
  *       Four hundred rebuilds of two scenes, to run under a profiler.
  *
@@ -51,6 +56,8 @@
 #include "task_runner.h"
 #include "taskworker/taskworker.h"
 #include "toridraw.h"
+#include "toridraw_animation.h"
+#include "toridraw_scene.h"
 #include "varp/varp_manager.h"
 #include "world/world.h"
 #include "xtea_config.h"
@@ -132,6 +139,8 @@ struct Rebuild
     double region_ms;
     double whole_ms;
     int failed;
+    /* Its locs that stood still for a sequence when their zone landed. */
+    int late;
 };
 
 static double
@@ -307,8 +316,9 @@ region_start(struct Rebuild* self)
     CoopJob_Open(self->game->coop, &self->region_job, COOP_KIND_WORLD_REGION, 0, parcel);
 }
 
+/* All but its beginning. */
 static struct Rebuild*
-rebuild_open(
+rebuild_ready(
     struct Game* game,
     int zone_x,
     int zone_z)
@@ -323,6 +333,17 @@ rebuild_open(
     self->live = WorldBuilder_New(self->world, game->provider, self->scene, &self->varps);
     self->window = COOP_KEY_SHELF | (uint64_t)++game->windows;
     CoopBridge_Shelve(game->coop, self->window, window_parcel(self, zone_x, zone_z));
+    return self;
+}
+
+static struct Rebuild*
+rebuild_open(
+    struct Game* game,
+    int zone_x,
+    int zone_z)
+{
+    struct Rebuild* const self = rebuild_ready(game, zone_x, zone_z);
+
     region_start(self);
     return self;
 }
@@ -438,7 +459,7 @@ zones_step(struct Rebuild* self)
         part = CoopJob_TakePart(job);
         head = COOP_PARCEL_READ_ROOT(part, struct CoopWorldZoneOut);
         ToriDraw_WireIn(&in, COOP_PARCEL_READ_AT(part, head->bytes, void), (size_t)head->size);
-        WorldBuilder_ZoneGet(self->live, &in, self->reader.map, self->reader.map_limit);
+        self->late += WorldBuilder_ZoneGet(self->live, &in, self->reader.map, self->reader.map_limit);
         CoopParcel_Free(part);
         CoopJob_End(job);
         self->landed++;
@@ -824,6 +845,138 @@ threads_run(char const* root)
     game_close(&game);
 }
 
+/* What the locs of map square 60,99 of rev 242 play: 23 of them. */
+static int const k_skeletal[] = { 13385, 13884, 13893, 13376, 13398, 13395 };
+#define SKELETAL_COUNT ((int)(sizeof(k_skeletal) / sizeof(k_skeletal[0])))
+
+static void
+run_task(
+    struct Rebuild* self,
+    struct ToriRS_Task* task)
+{
+    assert(task);
+    ToriRS_TaskQueue_Add(self->game->runner.queue, task);
+    while( self->game->runner.queue->head )
+        frame(self->game);
+}
+
+/* How many of them the live scene's locs still want. */
+static int
+skeletal_missing(struct Rebuild* self)
+{
+    static int missing[4096];
+    int const n = WorldBuilder_LocSequencesMissing(self->live, missing, 4096);
+    int count = 0;
+
+    for( int i = 0; i < n; i++ )
+        for( int k = 0; k < SKELETAL_COUNT; k++ )
+            count += missing[i] == k_skeletal[k];
+    return count;
+}
+
+static int
+skeletal_bind(struct Rebuild* self)
+{
+    int bound = 0;
+
+    for( int k = 0; k < SKELETAL_COUNT; k++ )
+        bound += WorldBuilder_BindLocSequence(self->live, k_skeletal[k], 0);
+    return bound;
+}
+
+static void
+skeletal_load(
+    struct Rebuild* self,
+    int matrices)
+{
+    for( int k = 0; k < SKELETAL_COUNT; k++ )
+        if( !matrices )
+            run_task(self, CreateTask_SequenceLoad(self->game->provider, self->scene, k_skeletal[k]));
+        else
+            run_task(self, CreateTask_SkeletalLoad(self->game->provider, self->scene, k_skeletal[k]));
+}
+
+static void
+skeletal_zones(struct Rebuild* self)
+{
+    while( !zones_step(self) )
+        frame(self->game);
+}
+
+static void
+skeletal_run(
+    char const* root,
+    int worker)
+{
+    struct Game game;
+    struct Rebuild* self;
+    int late;
+
+    game_open(&game, root, "osrs242", 0, worker);
+
+    /* The records are here, and no matrices: what makes the zones does without. */
+    self = rebuild_ready(&game, 60 * 8 + 4, 99 * 8 + 4);
+    game.no_scene = self->scene;
+    skeletal_load(self, 0);
+    region_start(self);
+    while( !region_step(self) )
+        frame(&game);
+    skeletal_zones(self);
+    late = self->late;
+    CHECK(late >= 23, "its locs stand still");
+    CHECK(skeletal_missing(self) == SKELETAL_COUNT, "and want all of them");
+    for( int k = 0; k < SKELETAL_COUNT; k++ )
+        CHECK(
+            !ToriDraw_SceneAnimationGet(self->scene, k_skeletal[k])->skeletal,
+            "making a zone brings no matrices");
+    CHECK(skeletal_bind(self) == 0, "nothing is bound without them");
+    skeletal_load(self, 1);
+    CHECK(skeletal_missing(self) == SKELETAL_COUNT, "a loc wants what has come and is not bound");
+    CHECK(skeletal_bind(self) >= 23, "bound when they are here");
+    CHECK(skeletal_missing(self) == 0, "and wanted no more");
+    rebuild_free(self);
+
+    /* The matrices are here when the window is made, and let go before its zones
+     * land: nothing plays them yet. */
+    self = rebuild_ready(&game, 60 * 8 + 4, 99 * 8 + 4);
+    game.no_scene = self->scene;
+    skeletal_load(self, 0);
+    skeletal_load(self, 1);
+    region_start(self);
+    while( !region_step(self) )
+        frame(&game);
+    CHECK(skeletal_missing(self) == 0, "nothing is wanted when the region is there");
+    for( int i = 0; i <= TORIDRAW_SKELETAL_KEEP_TICKS; i++ )
+        ToriDraw_SceneSkeletalTick(self->scene, 0);
+    CHECK(ToriDraw_SceneSkeletalBytes(self->scene) == 0, "they are let go");
+    skeletal_zones(self);
+    CHECK(self->late == late, "its locs stand still, and are counted");
+    CHECK(skeletal_missing(self) == SKELETAL_COUNT, "they are wanted again");
+    skeletal_load(self, 1);
+    CHECK(skeletal_bind(self) >= 23, "and bound");
+    rebuild_free(self);
+
+    /* Here all along: bound as the zones land, and held by the locs. */
+    self = rebuild_ready(&game, 60 * 8 + 4, 99 * 8 + 4);
+    game.no_scene = self->scene;
+    skeletal_load(self, 0);
+    skeletal_load(self, 1);
+    region_start(self);
+    while( !region_step(self) )
+        frame(&game);
+    skeletal_zones(self);
+    CHECK(skeletal_missing(self) == 0, "nothing is wanted");
+    for( int i = 0; i <= 2 * TORIDRAW_SKELETAL_KEEP_TICKS; i++ )
+        ToriDraw_SceneSkeletalTick(self->scene, 0);
+    for( int k = 0; k < SKELETAL_COUNT; k++ )
+        CHECK(
+            ToriDraw_SceneAnimationGet(self->scene, k_skeletal[k])->skeletal != NULL,
+            "what a loc plays is not let go");
+    rebuild_free(self);
+    game.no_scene = NULL;
+    game_close(&game);
+}
+
 /* What a rebuild costs this thread, its records resident: made here, or on the
  * worker and only read here. */
 static void
@@ -866,7 +1019,7 @@ main(
         fprintf(
             stderr,
             "usage: %s <directory holding cache.osrs242> "
-            "[events|memory|xtea|threads|time|zone_x,zone_z ...]\n",
+            "[events|memory|xtea|threads|skeletal|time|zone_x,zone_z ...]\n",
             argv[0]);
         return 2;
     }
@@ -886,6 +1039,8 @@ main(
         xtea_run(argv[1]);
     else if( argc > 2 && strcmp(argv[2], "threads") == 0 )
         threads_run(argv[1]);
+    else if( argc > 2 && strcmp(argv[2], "skeletal") == 0 )
+        skeletal_run(argv[1], argc > 3 && strcmp(argv[3], "worker") == 0);
     else if( argc > 2 && strcmp(argv[2], "time") == 0 )
         time_run(argv[1], argc > 3 && strcmp(argv[3], "worker") == 0);
     else

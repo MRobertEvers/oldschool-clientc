@@ -1,6 +1,7 @@
 #ifndef RSCACHE_DATATYPES_DAT2_SKELETALBASE_H
 #define RSCACHE_DATATYPES_DAT2_SKELETALBASE_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 /**
@@ -144,6 +145,30 @@ RSCache_Dat2SkeletalBaseBakeEach(
     int frame_limit,
     RSCache_Dat2SkeletalBakeEmit emit,
     void* ctx);
+
+/**
+ * RSCache_Dat2SkeletalBaseBakeEach as far at a time as the caller likes: Step until
+ * it returns true. `work` is about nanoseconds of an Apple M4; a step goes over it
+ * by one tick of one rig at most (18,000). What Begin is given stays until the free.
+ */
+struct RSCache_Dat2SkeletalBake;
+
+struct RSCache_Dat2SkeletalBake*
+RSCache_Dat2SkeletalBakeBegin(
+    const struct RSCache_Dat2AnimMaya* maya,
+    struct RSCache_Dat2SkeletalBase* base,
+    int frame_limit,
+    RSCache_Dat2SkeletalBakeEmit emit,
+    void* ctx);
+
+bool
+RSCache_Dat2SkeletalBakeStep(
+    struct RSCache_Dat2SkeletalBake* bake,
+    uint64_t work);
+
+/** Wherever it stopped. Accepts NULL. */
+void
+RSCache_Dat2SkeletalBakeFree(struct RSCache_Dat2SkeletalBake* bake);
 
 /** The frame count RSCache_Dat2SkeletalBaseBakeEach will emit. */
 int

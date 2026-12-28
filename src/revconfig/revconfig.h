@@ -326,6 +326,7 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_CACHE_SPRITES,
     RCFIELD_MEMORY_CACHE_MAP_SQUARES,
     RCFIELD_MEMORY_CACHE_LOCS,
+    RCFIELD_MEMORY_CACHE_SKELETAL_MB,
     RCFIELD_MEMORY_LOWMEM,
     RCFIELD_MEMORY_DEBUG,
     RCFIELD_MEMORY_DEBUG_WIDGETS,
@@ -1852,6 +1853,11 @@ struct RevConfigMemoryItem
      *  a staged rebuild never loses the scene it draws beside. 0 keeps only
      *  those: a client with world_stage_mb=0. */
     int cache_locs;
+    /** INI: cache_skeletal_mb= -- the matrices of skeletal (Animaya) sequences the
+     *  scene keeps, most recently shown first (ToriDraw_SceneSkeletalTick). What is
+     *  shown is kept as well, whatever this says. May be left out: a revision before
+     *  such sequences has none (REVCONFIG_CACHE_SKELETAL_MB). */
+    int cache_skeletal_mb;
     /** INI: lowmem= -- 0, or 1: the reference client's low-memory mode, the
      *  one switch Client.setLowMem throws (applet param `lowmem=1`, CLI
      *  `lowmem`; the rev-239 deob's client.field831). WHAT it switches on is
@@ -1897,6 +1903,7 @@ struct RevConfigMemoryItem
     uint8_t has_cache_sprites;
     uint8_t has_cache_map_squares;
     uint8_t has_cache_locs;
+    uint8_t has_cache_skeletal_mb;
     uint8_t has_lowmem;
     uint8_t has_debug;
     uint8_t has_debug_widgets;

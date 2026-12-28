@@ -1865,6 +1865,13 @@ scenery_animation_binds(struct ToriDraw_Animation const* anim)
     return anim && anim->frame_count > 0 && ((anim->frames && anim->base) || anim->skeletal);
 }
 
+/* Whether it may be bound yet: it, or a skeletal one's matrices, has not come. */
+static bool
+scenery_animation_to_come(struct ToriDraw_Animation const* anim)
+{
+    return !anim || (anim->is_skeletal && !anim->skeletal);
+}
+
 static void
 scenery_bind_animation(
     struct WorldBuilder* builder,
@@ -1894,6 +1901,8 @@ scenery_bind_animation(
             seq_id,
             anim ? anim->frame_count : -1);
     element = ToriDraw_SceneElementGet(builder->scene, element_id);
+    if( element )
+        element->seq_late = scenery_animation_to_come(anim);
     if( !scenery_animation_binds(anim) )
     {
         /* Not here yet (bound when it lands, WorldBuilder_BindLocSequence),
@@ -2004,13 +2013,19 @@ WorldBuilder_LocSequencesMissing(
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
     {
         struct WorldEntity_Scenery const* sc = World_EntityPoolGet(pool, i);
+        struct ToriDraw_SceneElement const* element;
         int seq;
         int seen = 0;
 
         if( !sc || sc->element_id < 0 )
             continue;
         seq = scenery_entry_seq(builder, sc);
-        if( seq < 0 || ToriDraw_SceneAnimationGet(builder->scene, seq) )
+        if( seq < 0 )
+            continue;
+        /* One that was late may have come since, for a scene before this one. */
+        element = ToriDraw_SceneElementGet(builder->scene, sc->element_id);
+        if( !(element && element->seq_late) &&
+            !scenery_animation_to_come(ToriDraw_SceneAnimationGet(builder->scene, seq)) )
             continue;
         for( int k = 0; k < count && !seen; k++ )
             seen = out[k] == seq;
@@ -2125,13 +2140,13 @@ WorldBuilder_BindLocSequence(
         if( !cfg || cfg->seq_id != seq_id )
             continue;
         element = ToriDraw_SceneElementGet(builder->scene, sc->element_id);
-        if( !element || element->animation )
+        if( !element || element->animation || !element->seq_late )
             continue;
         /* Its zone is not made yet: it is bound with it. */
         if( element->waits && element->model.kind == TORIDRAWMK_NONE )
             continue;
         scenery_bind_late(builder, sc->element_id, cfg, catch_up_cycles);
-        bound++;
+        bound += element->animation != NULL;
     }
     return bound;
 }

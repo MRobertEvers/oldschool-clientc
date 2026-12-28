@@ -237,11 +237,12 @@ app_world_stream_land_one(
     struct ToriDraw_WireIn in;
 
     ToriDraw_WireIn(&in, COOP_PARCEL_READ_AT(part, head->bytes, void), (size_t)head->size);
-    WorldBuilder_ZoneGet(
-        WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT)->builder,
-        &in,
-        s->map,
-        s->map_limit);
+    if( WorldBuilder_ZoneGet(
+            WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT)->builder,
+            &in,
+            s->map,
+            s->map_limit) > 0 )
+        App_LocSequencesWant(app, WORLDVIEW_ROOT);
     job->bytes = (uint32_t)head->size;
     s->landed++;
     s->landed_bytes += job->bytes;

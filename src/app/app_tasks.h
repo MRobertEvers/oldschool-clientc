@@ -48,6 +48,13 @@ app_ground_stack_pending(
     struct World* world,
     int idx);
 
+/* Want the sequences, and the matrices of skeletal ones, that the locs of
+ * `view`'s scene play and stand still for, and bind them as they come. */
+void
+App_LocSequencesWant(
+    struct App* app,
+    int view);
+
 /* After a rebuild of `view` (the root or a deck), whose world is `world`:
  * every row still without a model and with no task (its loads gave up) is
  * asked for once more. Called from App_WorldViewLoadFinish, after

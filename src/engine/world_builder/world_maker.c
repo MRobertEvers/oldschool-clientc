@@ -178,6 +178,7 @@ sequence_stub(struct CacheLibrarySequence const* sequence)
     assert(anim);
     assert(sequence->frame_count > 0);
     anim->frame_count = sequence->frame_count;
+    anim->is_skeletal = sequence->skeletal;
     if( sequence->skeletal )
     {
         anim->skeletal = TORIDRAW_CALLOC(1, sizeof(*anim->skeletal));

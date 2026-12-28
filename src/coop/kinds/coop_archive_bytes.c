@@ -43,6 +43,16 @@ CoopArchiveBytes_New(struct RSCache_Dat2DiskArchive const* archive)
 }
 
 struct CoopParcel*
+CoopArchiveBytes_NewPacked(
+    void const* container,
+    int size)
+{
+    assert(container);
+    assert(size > 0);
+    return new_answer(container, size, NULL, 0, 0, RSCACHE_ARCHIVE_FORMAT_DAT2);
+}
+
+struct CoopParcel*
 CoopArchiveBytes_NewDat1(struct RSCache_Dat1DiskArchive const* archive)
 {
     assert(archive);

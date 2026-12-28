@@ -19,6 +19,7 @@
 #include "coop/kinds/coop_model_decode.h"
 #include "coop/kinds/coop_sample_decode.h"
 #include "coop/kinds/coop_sequence_decode.h"
+#include "coop/kinds/coop_skeletal_decode.h"
 #include "coop/kinds/coop_song_unpack.h"
 #include "coop/kinds/coop_sound_render.h"
 #include "coop/kinds/coop_sprite_decode.h"
@@ -30,8 +31,10 @@
 #include "mem/torimem_rscache.h"
 #include "platform/platform_worker_thread.h"
 
+#include "datatypes/dat2_animaya.h"
 #include "datatypes/dat2_texture.h"
 #include "filelist.h"
+#include "toridraw_animation.h"
 
 #include <assert.h>
 #include <string.h>
@@ -224,6 +227,51 @@ add_sprites(
     KindsSet_Add(set, COOP_KIND_SPRITE_DECODE, CoopSpriteDecode_In(profile, 900000));
 }
 
+/* The matrices of a skeletal sequence, from the group of its curves as it is
+ * stored; `cut`: a group that ends early. */
+static void
+add_skeletal(
+    struct KindsSet* set,
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile,
+    struct ToriDraw_Animation const* anim,
+    int seq_id,
+    int cut)
+{
+    int const group = anim->skeletal_id >> 16 & 0xFFFF;
+    struct RSCache_Dat2DiskArchive* const packed = RSCache_Dat2DiskArchiveNewLoadRaw(
+        disk, RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_ANIMAYAS), group);
+    struct RSCache_Dat2DiskArchive* const whole = load(disk, RSCACHE_DAT2_TABLE_ANIMAYAS, group);
+    struct CoopSkeletalDecodeIn wanted = {
+        .seq_id = seq_id, .group = group, .ticks = anim->skeletal_ticks };
+    struct RSCache_FileList* files;
+    struct RSCache_Dat2AnimMaya* maya;
+    int base_id;
+
+    assert(packed);
+    assert(whole);
+    assert(whole->file_count == 1);
+    files = RSCache_FileListNewFromDecode(whole->data, whole->data_size, whole->file_count);
+    assert(files);
+    maya = RSCache_Dat2AnimMayaNewDecodeTicks(group << 16, files->files[0], files->file_sizes[0], 1);
+    assert(maya);
+    base_id = maya->base_id;
+    RSCache_Dat2AnimMayaFree(maya);
+    RSCache_FileListFree(files);
+    store(set, disk, RSCACHE_DAT2_TABLE_SKELETONS, base_id);
+    assert(set->key_count < KINDS_STORE_MAX);
+    if( cut )
+        wanted.group = 60000;
+    set->keys[set->key_count] =
+        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_PACKED, RSCACHE_DAT2_TABLE_ANIMAYAS, wanted.group);
+    set->bytes[set->key_count++] =
+        CoopArchiveBytes_NewPacked(packed->data, cut ? packed->data_size / 2 : packed->data_size);
+    wanted.file_count = 1;
+    KindsSet_Add(set, COOP_KIND_SKELETAL_DECODE, CoopSkeletalDecode_In(profile, wanted));
+    RSCache_Dat2DiskArchiveFree(whole);
+    RSCache_Dat2DiskArchiveFree(packed);
+}
+
 /* Classic and skeletal ones, over what each reads. */
 static void
 add_sequences(
@@ -231,10 +279,11 @@ add_sequences(
     struct RSCache_Dat2Disk* disk,
     struct RSCache const* profile)
 {
-    static int const ids[] = { 808, 819, 7, 1500, 4230, 9029, 10170, 11430, 11900, 12200 };
+    static int const ids[] = { 808, 819, 7, 1500, 4230, 9029, 10170, 11430, 2973, 9623, 10715, 12551, 14882 };
     struct RSCache_Dat2DiskArchive* const group =
         load(disk, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE);
     struct RSCache_FileList* files;
+    int skeletal = 0;
 
     assert(group);
     files = RSCache_FileListNewFromDecode(group->data, group->data_size, group->file_count);
@@ -269,10 +318,22 @@ add_sequences(
             }
             sealed.ask_count = 0;
         }
+        if( sealed.emit )
+        {
+            struct ToriDraw_Animation* const anim = CoopSequenceDecode_Open(sealed.emit);
+
+            CHECK(!anim->is_skeletal || !anim->skeletal, "a skeletal sequence comes without its matrices");
+            if( anim->is_skeletal )
+                add_skeletal(set, disk, profile, anim, ids[i], 0);
+            if( anim->is_skeletal && skeletal++ == 0 )
+                add_skeletal(set, disk, profile, anim, ids[i], 1);
+            ToriDraw_AnimationFree(anim);
+        }
         CoopParcel_Free(sealed.emit);
         CoopSequenceDecode_Drop(&state);
         KindsSet_Add(set, COOP_KIND_SEQUENCE_DECODE, in);
     }
+    CHECK(skeletal > 2, "skeletal sequences are among them");
     RSCache_FileListFree(files);
     RSCache_Dat2DiskArchiveFree(group);
 }

@@ -19,6 +19,7 @@ enum LedgerKindId
     LEDGER_SOUND,     /* a step of an effect's render: 1 */
     LEDGER_SAMPLE,    /* a step of a sample's decode: 1 */
     LEDGER_DECODE,    /* a step of a model's, a sprite's or a sequence's decode: 1 */
+    LEDGER_SKELETAL,  /* a step of a skeletal animation's making: thousands of rscache's units of work */
     LEDGER_CONFIG,    /* a step of a config group's split: 1 */
     LEDGER_READ,      /* a cache read answered on this thread, less its unpacking: 1 */
     LEDGER_UNPACK,    /* a step of an archive's unpacking: thousands of rscache's units of work */
@@ -63,6 +64,7 @@ LedgerKindId_Name(int kind)
         [LEDGER_SOUND] = "sound",
         [LEDGER_SAMPLE] = "sample",
         [LEDGER_DECODE] = "decode",
+        [LEDGER_SKELETAL] = "skeletal",
         [LEDGER_CONFIG] = "config",
         [LEDGER_READ] = "read",
         [LEDGER_UNPACK] = "unpack",

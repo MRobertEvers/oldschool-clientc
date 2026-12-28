@@ -43,6 +43,11 @@ App_AssetResident(
         return AssetCache_Resident(app->provider, key);
     if( key.kind == ASSET_KIND_SEQUENCE )
         return ToriDraw_SceneAnimationHas(app->scene, key.id);
+    if( key.kind == ASSET_KIND_SKELETAL )
+    {
+        struct ToriDraw_Animation const* const anim = ToriDraw_SceneAnimationGet(app->scene, key.id);
+        return anim && (!anim->is_skeletal || anim->skeletal);
+    }
     if( key.kind == ASSET_KIND_SPOTANIM )
         return app_entity_spotanim_resident(app, key.id) != 0;
     if( key.kind == ASSET_KIND_WORLDMAP_GEOGRAPHY )
@@ -120,7 +125,7 @@ app_worldmap_geography_load(
 }
 
 /* A graphic: its type, which names a model and a sequence, then both at once.
- * What draws it finds them resident. */
+ * And a skeletal sequence's matrices. What draws it finds them resident. */
 struct Task_SpotanimLoad
 {
     struct ToriRS_Task task;
@@ -150,6 +155,13 @@ Task_SpotanimLoad_Run(
             (void)Assets_Await(app->assets, AssetKey_Make(ASSET_KIND_MODEL, spot->model, 0), &self->pending);
         if( spot && spot->seq >= 0 )
             (void)Assets_Await(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, spot->seq, 0), &self->pending);
+    }
+    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    {
+        struct ToriRS_Spotanimtype const* const spot = CacheProvider_SpotanimtypeGet(app->provider, self->spotanim_id);
+
+        if( spot && spot->seq >= 0 && App_AssetResident(app, AssetKey_Make(ASSET_KIND_SEQUENCE, spot->seq, 0)) )
+            (void)Assets_Await(app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, spot->seq, 0), &self->pending);
     }
     TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
     RedrawRequest_Raise(&app->redraw_request);
@@ -200,6 +212,9 @@ asset_start_leaf(
 
     if( key.kind == ASSET_KIND_SEQUENCE )
         child = CreateTask_SequenceLoad(app->provider, app->scene, key.id);
+    else if( key.kind == ASSET_KIND_SKELETAL )
+        /* Asked for once its sequence was here; it never goes. */
+        child = CreateTask_SkeletalLoad(app->provider, app->scene, key.id);
     else if( key.kind == ASSET_KIND_WORLDMAP_GEOGRAPHY )
         child = app_worldmap_geography_load(app, key.id);
     else if( key.kind == ASSET_KIND_MUSIC )
@@ -285,7 +300,7 @@ App_AssetsInit(struct App* app)
      * the player, a spot-animation's chain, a world map region's tiles. Every
      * kind the cache loads on its own is the engine's (asset_cache_loaders). */
     static enum AssetKind const leaves[] = {
-        ASSET_KIND_SEQUENCE, ASSET_KIND_MUSIC, ASSET_KIND_SPOTANIM, ASSET_KIND_WORLDMAP_GEOGRAPHY,
+        ASSET_KIND_SEQUENCE, ASSET_KIND_SKELETAL, ASSET_KIND_MUSIC, ASSET_KIND_SPOTANIM, ASSET_KIND_WORLDMAP_GEOGRAPHY,
     };
 
     assert(app);

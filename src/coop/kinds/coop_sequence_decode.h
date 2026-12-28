@@ -3,12 +3,11 @@
 
 /*
  * SEQUENCE DECODE: a dat2 sequence as the animation that is drawn. A classic
- * one is frames of transforms over a framemap; a skeletal one (Animaya) is
- * curves over a rig, sampled here into matrices.
+ * one is frames of transforms over a framemap. A skeletal one (Animaya) is all
+ * that its record says and no more: its matrices are SKELETAL DECODE's.
  *
  * Its record is the input: the group it is in is the client's, split already.
- * The rest is asked for: a classic one's frame archives, then its framemaps; a
- * skeletal one's curves, then its rig.
+ * The rest is asked for: a classic one's frame archives, then its framemaps.
  */
 
 #include "coop/coop_sealed.h"
@@ -66,11 +65,9 @@ struct CoopSequenceDecodeState
     int archive_count;
     int maps[COOP_SEQUENCE_MAPS_MAX];
     int map_count;
-    struct RSCache_Dat2AnimMaya* maya;
 };
 
-/* Its peak: the largest of rev 242 is 6 MB of matrices, held as made and as a
- * part. */
+/* Its peak: the frames as made and as a part. */
 #define COOP_SEQUENCE_DECODE_KIND                                                                  \
     {                                                                                              \
         .name = "sequence decode", .state_bytes = sizeof(struct CoopSequenceDecodeState),          \

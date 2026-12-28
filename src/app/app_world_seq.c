@@ -166,6 +166,8 @@ app_world_try_bind_seq(
      * frame emitter read element->animation, which SetAnimationSeq alone
      * leaves NULL. Skip the empty sentinel (failed seqs). */
     anim = ToriDraw_SceneAnimationGet(app->scene, seq_id);
+    if( anim->is_skeletal && !anim->skeletal )
+        return 0;
     if( ToriDraw_ElementAnimPlayable(anim) )
     {
         struct ToriDraw_SceneElement* el = ToriDraw_SceneElementGet(app->scene, element_id);

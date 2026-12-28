@@ -1540,6 +1540,12 @@ app_request_entity_seq(
     struct App* app,
     int seq_id);
 
+int
+app_anim_show(
+    struct App* app,
+    int seq_id,
+    struct ToriDraw_Animation* anim);
+
 void
 app_world_apply_entity_anim_tracks(
     struct App* app,

@@ -615,75 +615,139 @@ skb_bone_chain_still(
  * 811 ticks, and baking it whole was a 40 ms frame each time the sail changed
  * state (RSProx 4407).
  */
-static void
-skb_bake(
-    const struct RSCache_Dat2AnimMaya* maya,
-    struct RSCache_Dat2SkeletalBase* base,
-    int frame_count,
-    RSCache_Dat2SkeletalBakeEmit emit,
-    void* ctx)
+struct RSCache_Dat2SkeletalBake
 {
-    int const bone_count = base->bone_count;
-    size_t const frame_floats = (size_t)bone_count * 16;
+    const struct RSCache_Dat2AnimMaya* maya;
+    struct RSCache_Dat2SkeletalBase* base;
+    RSCache_Dat2SkeletalBakeEmit emit;
+    void* ctx;
+    int frame_count;
+    int frame;
     RSCache_SkeletalMat4* anim_model_matrices;
     float* frame_palette;
     float* frame_locals;
     uint8_t* done;
     uint8_t* unanimated;
     uint8_t* chain;
+};
 
-    anim_model_matrices = RSCACHE_MALLOC((size_t)bone_count * sizeof(RSCache_SkeletalMat4));
-    frame_palette = RSCACHE_MALLOC(frame_floats * sizeof(float));
-    frame_locals = RSCACHE_MALLOC(frame_floats * sizeof(float));
-    done = RSCACHE_MALLOC((size_t)bone_count);
-    unanimated = RSCACHE_MALLOC((size_t)bone_count);
-    chain = RSCACHE_MALLOC((size_t)bone_count);
-    assert(anim_model_matrices);
-    assert(frame_palette);
-    assert(frame_locals);
-    assert(done);
-    assert(unanimated);
-    assert(chain);
-    memset(chain, SKB_CHAIN_UNKNOWN, (size_t)bone_count);
-    for( int b = 0; b < bone_count; b++ )
-        unanimated[b] = (uint8_t)skb_bone_unanimated(maya, b);
-    for( int b = 0; b < bone_count; b++ )
-        skb_bone_chain_still(maya, base, chain, b);
+/* What a bone of a tick costs, in about nanoseconds of an Apple M4. */
+#define SKB_COST_BONE 70u
 
-    for( int f = 0; f < frame_count; f++ )
+static struct RSCache_Dat2SkeletalBake*
+skb_bake_begin(
+    const struct RSCache_Dat2AnimMaya* maya,
+    struct RSCache_Dat2SkeletalBase* base,
+    int frame_count,
+    RSCache_Dat2SkeletalBakeEmit emit,
+    void* ctx)
+{
+    struct RSCache_Dat2SkeletalBake* const bake = RSCACHE_CALLOC(1, sizeof(*bake));
+    size_t const bone_count = (size_t)base->bone_count;
+
+    assert(bake);
+    bake->maya = maya;
+    bake->base = base;
+    bake->emit = emit;
+    bake->ctx = ctx;
+    bake->frame_count = frame_count;
+    bake->anim_model_matrices = RSCACHE_MALLOC(bone_count * sizeof(RSCache_SkeletalMat4));
+    bake->frame_palette = RSCACHE_MALLOC(bone_count * 16 * sizeof(float));
+    bake->frame_locals = RSCACHE_MALLOC(bone_count * 16 * sizeof(float));
+    bake->done = RSCACHE_MALLOC(bone_count);
+    bake->unanimated = RSCACHE_MALLOC(bone_count);
+    bake->chain = RSCACHE_MALLOC(bone_count);
+    assert(bake->anim_model_matrices);
+    assert(bake->frame_palette);
+    assert(bake->frame_locals);
+    assert(bake->done);
+    assert(bake->unanimated);
+    assert(bake->chain);
+    memset(bake->chain, SKB_CHAIN_UNKNOWN, bone_count);
+    for( int b = 0; b < base->bone_count; b++ )
+        bake->unanimated[b] = (uint8_t)skb_bone_unanimated(maya, b);
+    for( int b = 0; b < base->bone_count; b++ )
+        skb_bone_chain_still(maya, base, bake->chain, b);
+    return bake;
+}
+
+static void
+skb_bake_frame(struct RSCache_Dat2SkeletalBake* bake)
+{
+    int const f = bake->frame;
+    int const bone_count = bake->base->bone_count;
+
+    /* An undriven bone's animMatrix stays as tick 0 left it. */
+    for( int b = 0; b < bone_count; b++ )
+        if( f == 0 || !bake->unanimated[b] )
+            skb_build_anim_matrix(&bake->frame_locals[(size_t)b * 16], bake->maya, bake->base, b, f);
+
+    /* A still chain's animModelMatrix stays as tick 0 left it. */
+    for( int b = 0; b < bone_count; b++ )
+        bake->done[b] = (uint8_t)(f > 0 && bake->chain[b] == SKB_CHAIN_STILL);
+    for( int b = 0; b < bone_count; b++ )
+        skb_compute_anim_model_matrix(bake->anim_model_matrices, bake->done, bake->base, bake->frame_locals, b);
+
+    /* Skinning matrix = animModelMatrix * invertedModelMatrix(poseId); a
+     * still chain's stays as tick 0 left it. */
+    for( int b = 0; b < bone_count; b++ )
     {
-        /* An undriven bone's animMatrix stays as tick 0 left it. */
-        for( int b = 0; b < bone_count; b++ )
-            if( f == 0 || !unanimated[b] )
-                skb_build_anim_matrix(&frame_locals[(size_t)b * 16], maya, base, b, f);
+        const RSCache_SkeletalMat4* inv_mm;
+        RSCache_SkeletalMat4 final_m;
 
-        /* A still chain's animModelMatrix stays as tick 0 left it. */
-        for( int b = 0; b < bone_count; b++ )
-            done[b] = (uint8_t)(f > 0 && chain[b] == SKB_CHAIN_STILL);
-        for( int b = 0; b < bone_count; b++ )
-            skb_compute_anim_model_matrix(anim_model_matrices, done, base, frame_locals, b);
-
-        /* Skinning matrix = animModelMatrix * invertedModelMatrix(poseId); a
-         * still chain's stays as tick 0 left it. */
-        for( int b = 0; b < bone_count; b++ )
-        {
-            if( f > 0 && chain[b] == SKB_CHAIN_STILL )
-                continue;
-            const RSCache_SkeletalMat4* inv_mm =
-                RSCache_Dat2SkeletalBoneInvertedModelMatrix(base, b, maya->pose_id);
-            RSCache_SkeletalMat4 final_m;
-            skb_mat4_mul(final_m, anim_model_matrices[b], *inv_mm);
-            memcpy(&frame_palette[(size_t)b * 16], final_m, 16 * sizeof(float));
-        }
-        emit(ctx, f, frame_palette, frame_locals);
+        if( f > 0 && bake->chain[b] == SKB_CHAIN_STILL )
+            continue;
+        inv_mm = RSCache_Dat2SkeletalBoneInvertedModelMatrix(bake->base, b, bake->maya->pose_id);
+        skb_mat4_mul(final_m, bake->anim_model_matrices[b], *inv_mm);
+        memcpy(&bake->frame_palette[(size_t)b * 16], final_m, 16 * sizeof(float));
     }
+    bake->emit(bake->ctx, f, bake->frame_palette, bake->frame_locals);
+    bake->frame++;
+}
 
-    RSCACHE_FREE(chain);
-    RSCACHE_FREE(unanimated);
-    RSCACHE_FREE(done);
-    RSCACHE_FREE(frame_locals);
-    RSCACHE_FREE(frame_palette);
-    RSCACHE_FREE(anim_model_matrices);
+struct RSCache_Dat2SkeletalBake*
+RSCache_Dat2SkeletalBakeBegin(
+    const struct RSCache_Dat2AnimMaya* maya,
+    struct RSCache_Dat2SkeletalBase* base,
+    int frame_limit,
+    RSCache_Dat2SkeletalBakeEmit emit,
+    void* ctx)
+{
+    assert(maya);
+    assert(base);
+    assert(base->bone_count > 0);
+    assert(emit);
+    return skb_bake_begin(maya, base, RSCache_Dat2SkeletalBaseBakeFrameCount(maya, frame_limit), emit, ctx);
+}
+
+bool
+RSCache_Dat2SkeletalBakeStep(
+    struct RSCache_Dat2SkeletalBake* bake,
+    uint64_t work)
+{
+    uint64_t const frame_work = (uint64_t)bake->base->bone_count * SKB_COST_BONE;
+
+    for( uint64_t spent = 0; bake->frame < bake->frame_count; spent += frame_work )
+    {
+        if( spent >= work )
+            return false;
+        skb_bake_frame(bake);
+    }
+    return true;
+}
+
+void
+RSCache_Dat2SkeletalBakeFree(struct RSCache_Dat2SkeletalBake* bake)
+{
+    if( !bake )
+        return;
+    RSCACHE_FREE(bake->chain);
+    RSCACHE_FREE(bake->unanimated);
+    RSCACHE_FREE(bake->done);
+    RSCACHE_FREE(bake->frame_locals);
+    RSCACHE_FREE(bake->frame_palette);
+    RSCACHE_FREE(bake->anim_model_matrices);
+    RSCACHE_FREE(bake);
 }
 
 int
@@ -694,6 +758,7 @@ RSCache_Dat2SkeletalBaseBakeEach(
     RSCache_Dat2SkeletalBakeEmit emit,
     void* ctx)
 {
+    struct RSCache_Dat2SkeletalBake* bake;
     int frame_count;
 
     assert(maya);
@@ -701,10 +766,10 @@ RSCache_Dat2SkeletalBaseBakeEach(
     assert(base->bone_count > 0);
     assert(emit);
 
-    frame_count = skb_bake_frame_count(maya);
-    if( frame_limit > 0 && frame_count > frame_limit )
-        frame_count = frame_limit;
-    skb_bake(maya, base, frame_count, emit, ctx);
+    frame_count = RSCache_Dat2SkeletalBaseBakeFrameCount(maya, frame_limit);
+    bake = skb_bake_begin(maya, base, frame_count, emit, ctx);
+    (void)RSCache_Dat2SkeletalBakeStep(bake, UINT64_MAX);
+    RSCache_Dat2SkeletalBakeFree(bake);
     return frame_count;
 }
 

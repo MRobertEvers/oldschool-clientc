@@ -348,6 +348,7 @@ static struct CacheProviderVTable dat2_vtable = {
     .Task_UnderlayLoad = CreateTask_Dat2UnderlayLoad,
     .Task_TextureLoad = CreateTask_Dat2TextureLoad,
     .Task_SequenceLoad = CreateTask_Dat2SequenceLoad,
+    .Task_SkeletalLoad = CreateTask_Dat2SkeletalLoad,
     .Task_SpriteLoad = CreateTask_Dat2SpriteLoad,
     .Task_SpriteLoadByName = CreateTask_Dat2SpriteLoadByName,
     .Task_DefaultsSpriteLoad = CreateTask_Dat2DefaultsSpriteLoad,

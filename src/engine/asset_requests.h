@@ -76,9 +76,13 @@ enum AssetKind
     ASSET_KIND_TEXTURE,
     /* A sprite group. */
     ASSET_KIND_SPRITE,
-    /* A sequence and its frames or skeletal set (always registers: a failed
+    /* A sequence and its frames, or a skeletal one's record (always registers: a failed
      * one registers an empty sentinel, so the cache remembers). */
     ASSET_KIND_SEQUENCE,
+    /* The matrices of a skeletal sequence, which is registered without them: id = the
+     * sequence. Wanted when something first has to show it, and again when they were
+     * let go for others. */
+    ASSET_KIND_SKELETAL,
     /* A spot-animation: its type, model and sequence. */
     ASSET_KIND_SPOTANIM,
     /* An npc's body as a composite: id = the type drawn, variant = its base. */

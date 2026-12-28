@@ -1609,6 +1609,11 @@ ToriDraw_SceneGraphShutdown(struct ToriDraw_Scene* scene)
     td_scene_map_free(scene->animation_hmap);
     TORIDRAW_FREE(scene->animation_log);
     scene->animation_log = NULL;
+    TORIDRAW_FREE(scene->skeletal_ids);
+    scene->skeletal_ids = NULL;
+    scene->skeletal_count = 0;
+    scene->skeletal_cap = 0;
+    scene->skeletal_bytes = 0;
     scene->animation_log_count = 0;
     scene->animation_log_cap = 0;
 
@@ -2121,6 +2126,9 @@ ToriDraw_SceneAnimationAdd(
     int anim_id,
     struct ToriDraw_Animation* animation)
 {
+    assert(scene);
+    assert(animation);
+    assert(animation->is_skeletal || !animation->skeletal);
     td_scene_prepare_hmap_insert(scene->animation_hmap);
     struct MapEntry_Animation* entry = (struct MapEntry_Animation*)ToriDraw_MapSearch(
         scene->animation_hmap, &anim_id, TORIDRAW_MAP_INSERT);
@@ -2201,6 +2209,118 @@ ToriDraw_SceneAnimationHas(
     int anim_id)
 {
     return ToriDraw_SceneAnimationGet(scene, anim_id) != NULL;
+}
+
+/* ---- the matrices of skeletal animations ------------------------------------ */
+
+static size_t
+td_skeletal_bytes(struct ToriDraw_SkeletalAnim const* skeletal)
+{
+    return ToriDraw_SkeletalTrackBytes(&skeletal->palette) + ToriDraw_SkeletalTrackBytes(&skeletal->locals);
+}
+
+void
+ToriDraw_SceneSkeletalShown(
+    struct ToriDraw_Scene* scene,
+    struct ToriDraw_Animation* animation)
+{
+    assert(scene);
+    assert(animation);
+    animation->skeletal_shown = scene->skeletal_clock;
+}
+
+void
+ToriDraw_SceneSkeletalSet(
+    struct ToriDraw_Scene* scene,
+    int anim_id,
+    struct ToriDraw_SkeletalAnim* skeletal)
+{
+    struct ToriDraw_Animation* const animation = ToriDraw_SceneAnimationGet(scene, anim_id);
+
+    assert(skeletal);
+    assert(animation && "matrices for an animation that is not registered");
+    assert(animation->is_skeletal);
+    assert(!animation->skeletal);
+    if( scene->skeletal_count == scene->skeletal_cap )
+    {
+        scene->skeletal_cap = scene->skeletal_cap ? scene->skeletal_cap * 2 : 32;
+        scene->skeletal_ids =
+            TORIDRAW_REALLOC(scene->skeletal_ids, (size_t)scene->skeletal_cap * sizeof(*scene->skeletal_ids));
+        assert(scene->skeletal_ids);
+    }
+    animation->skeletal = skeletal;
+    scene->skeletal_ids[scene->skeletal_count++] = anim_id;
+    scene->skeletal_bytes += td_skeletal_bytes(skeletal);
+    scene->skeletal_trim_at = scene->skeletal_clock;
+    ToriDraw_SceneSkeletalShown(scene, animation);
+}
+
+/* What an element plays holds the matrices' address. */
+static void
+td_skeletal_mark_played(struct ToriDraw_Scene* scene)
+{
+    for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL; id = scene->elements.nodes[id].next )
+    {
+        struct ToriDraw_SceneElement const* const element =
+            (struct ToriDraw_SceneElement*)ToriDraw_IntrusiveListGet(&scene->elements, id);
+
+        if( element->animation && element->animation->skeletal )
+            ToriDraw_SceneSkeletalShown(scene, element->animation);
+        if( element->secondary_animation && element->secondary_animation->skeletal )
+            ToriDraw_SceneSkeletalShown(scene, element->secondary_animation);
+    }
+}
+
+/* Of those not shown lately, the one shown the longest ago: its place in
+ * `skeletal_ids`, or -1. */
+static int
+td_skeletal_oldest(struct ToriDraw_Scene* scene)
+{
+    uint32_t longest = TORIDRAW_SKELETAL_KEEP_TICKS;
+    int oldest = -1;
+
+    for( int i = 0; i < scene->skeletal_count; i++ )
+    {
+        uint32_t const since =
+            scene->skeletal_clock - ToriDraw_SceneAnimationGet(scene, scene->skeletal_ids[i])->skeletal_shown;
+
+        if( since <= longest )
+            continue;
+        longest = since;
+        oldest = i;
+    }
+    return oldest;
+}
+
+void
+ToriDraw_SceneSkeletalTick(
+    struct ToriDraw_Scene* scene,
+    size_t budget)
+{
+    int at;
+
+    assert(scene);
+    scene->skeletal_clock++;
+    if( scene->skeletal_bytes <= budget || (int32_t)(scene->skeletal_clock - scene->skeletal_trim_at) < 0 )
+        return;
+    scene->skeletal_trim_at = scene->skeletal_clock + TORIDRAW_SKELETAL_KEEP_TICKS;
+    td_skeletal_mark_played(scene);
+    while( scene->skeletal_bytes > budget && (at = td_skeletal_oldest(scene)) >= 0 )
+    {
+        struct ToriDraw_Animation* const animation = ToriDraw_SceneAnimationGet(scene, scene->skeletal_ids[at]);
+
+        scene->skeletal_bytes -= td_skeletal_bytes(animation->skeletal);
+        ToriDraw_SkeletalAnimFree(animation->skeletal);
+        animation->skeletal = NULL;
+        scene->skeletal_ids[at] = scene->skeletal_ids[--scene->skeletal_count];
+    }
+}
+
+size_t
+ToriDraw_SceneSkeletalBytes(struct ToriDraw_Scene const* scene)
+{
+    assert(scene);
+    return scene->skeletal_bytes;
 }
 
 void
@@ -3338,14 +3458,18 @@ td_scene_element_apply_animation(
             if( frame2 < 0 || frame2 >= walk->frame_count )
                 frame2 = 0;
         }
-        if( td_scene_element_pose_matches(element, primary, frame, frame2, skeletal, walk, reuse) )
+        /* Remembered by the animation: matrices may go and others come in their
+         * place. */
+        const void* const track = element->animation ? (const void*)element->animation : skeletal;
+        const void* const track2 = walk ? element->secondary_animation : NULL;
+        if( td_scene_element_pose_matches(element, primary, frame, frame2, track, track2, reuse) )
             return;
         if( walk )
             ToriDraw_ModelAnimateSkeletalMasked(
                 model, skeletal, frame, walk, frame2, element->animation->maya_masks);
         else
             ToriDraw_ModelAnimateSkeletal(model, skeletal, frame);
-        td_scene_element_pose_record(element, primary, frame, frame2, skeletal, walk);
+        td_scene_element_pose_record(element, primary, frame, frame2, track, track2);
     }
     else
     {

@@ -1796,13 +1796,13 @@ app_wev_advance_bobs(struct App* app)
         /* Not resident (or not skeletal): it was wanted where it was set
          * (App_WevSpawn, app_wev_set_seq); the bob waits for it at 0. */
         anim = WorldSeqSourceToriDraw_Animation(&app->seq_source, active);
-        if( !anim || !anim->skeletal )
+        if( !anim || !anim->is_skeletal || !app_anim_show(app, active, anim) )
             continue;
         /* Playback is bounded by anim->frame_count — the seq's mayarange
          * span (the deob's playable window), which the loader clamps to the
          * bake. The curves can run longer (authoring range the game never
          * shows: the 2x5 idle's run 661 ticks, it plays 240), and a seq with
-         * a mayarange is baked only that far (task_dat2_sequence_load.c). */
+         * a mayarange is baked only that far (coop_skeletal_decode.h). */
         sk = anim->skeletal;
         if( anim->frame_count <= 0 || sk->frame_count <= 0 || sk->bone_count <= 0 )
             continue;
@@ -1819,7 +1819,7 @@ app_wev_advance_bobs(struct App* app)
             if( wev->config->anim_id < 0 )
                 continue;
             anim = WorldSeqSourceToriDraw_Animation(&app->seq_source, wev->config->anim_id);
-            if( !anim || !anim->skeletal )
+            if( !anim || !anim->is_skeletal || !app_anim_show(app, wev->config->anim_id, anim) )
                 continue;
             sk = anim->skeletal;
             if( anim->frame_count <= 0 || sk->frame_count <= 0 || sk->bone_count <= 0 )

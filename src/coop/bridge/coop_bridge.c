@@ -58,6 +58,8 @@ struct BridgeTask
     /* One that carries a need to the library. */
     struct CoopMsg msg;
     int join;
+    /* A stored group being brought to this machine: its number. */
+    int group;
 };
 
 static void
@@ -122,8 +124,9 @@ static int const k_ledger_kinds[COOP_KIND_COUNT] = {
     [COOP_KIND_SONG_UNPACK] = LEDGER_MUSIC,
     [COOP_KIND_WORLD_REGION] = LEDGER_BUILD,
     [COOP_KIND_WORLD_ZONE] = LEDGER_BUILD,
+    [COOP_KIND_SKELETAL_DECODE] = LEDGER_SKELETAL,
 };
-_Static_assert(COOP_KIND_COUNT == 13, "a new kind has a row in k_ledger_kinds");
+_Static_assert(COOP_KIND_COUNT == 14, "a new kind has a row in k_ledger_kinds");
 
 /* May the next step of `run` be done now? One that can be cut is told how much of
  * it. */
@@ -278,6 +281,15 @@ read_run(
     PT_YIELD(&self->pt);
     parcel = CoopFetch_Take(
         io, self->key, CoopStore_OnlyHere(&self->bridge->hub.store, self->key), &status);
+    if( status == COOP_ABSENT && CoopFetch_MayBring(self->key) )
+    {
+        CoopFetch_AskStored(io, self->key, &self->group);
+        PT_YIELD(&self->pt);
+        CoopFetch_TakeStored(io);
+        CoopFetch_Ask(io, self->key, &self->square);
+        PT_YIELD(&self->pt);
+        parcel = CoopFetch_Take(io, self->key, 0, &status);
+    }
     read_ended(self, status, parcel);
     PT_END(&self->pt);
 }

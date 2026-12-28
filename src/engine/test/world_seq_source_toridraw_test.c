@@ -78,10 +78,9 @@ animation_new(
     }
     else
     {
-        /* What every reader tests to call a seq skeletal: the curves
-         * themselves are never sampled here. */
-        anim->skeletal = calloc(1, sizeof(*anim->skeletal));
-        assert(anim->skeletal);
+        /* The world steps a skeletal one by its record alone: its matrices
+         * have not come. */
+        anim->is_skeletal = true;
     }
     return anim;
 }

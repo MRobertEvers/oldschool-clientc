@@ -1,6 +1,7 @@
 #ifndef RSCACHE_DATATYPES_DAT2_ANIMAYA_H
 #define RSCACHE_DATATYPES_DAT2_ANIMAYA_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 /**
@@ -151,6 +152,34 @@ RSCache_Dat2AnimMayaNewDecodeTicks(
     const char* data,
     int data_size,
     int tick_limit);
+
+/**
+ * The same decode, as far at a time as the caller likes: Begin (NULL: too short to
+ * be one), Step until it returns true, Take, Free. `work` is about nanoseconds of
+ * an Apple M4; a step goes over it by one curve at most. `data` stays until the
+ * free. `tick_limit`: INT_MAX for all of them.
+ */
+struct RSCache_Dat2AnimMayaDecode;
+
+struct RSCache_Dat2AnimMayaDecode*
+RSCache_Dat2AnimMayaDecodeBegin(
+    int id,
+    const char* data,
+    int data_size,
+    int tick_limit);
+
+bool
+RSCache_Dat2AnimMayaDecodeStep(
+    struct RSCache_Dat2AnimMayaDecode* decode,
+    uint64_t work);
+
+/** What was decoded, the caller's. Once, after the last step. */
+struct RSCache_Dat2AnimMaya*
+RSCache_Dat2AnimMayaDecodeTake(struct RSCache_Dat2AnimMayaDecode* decode);
+
+/** Wherever it stopped. Accepts NULL. */
+void
+RSCache_Dat2AnimMayaDecodeFree(struct RSCache_Dat2AnimMayaDecode* decode);
 
 /** Sample raw CurvePoints to per-tick float arrays; called after decode. */
 void

@@ -231,6 +231,9 @@ SeqBindContinuation_Step(struct RS_Continuation* row)
         PT_EXIT(&self->cont.pt);
     if( !RS_Continuation_AssetHere(&self->cont) )
         PT_EXIT(&self->cont.pt);
+    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, self->seq_id, 0));
+    if( RS_Continuation_Cancelled(&self->cont) || !RS_Continuation_AssetHere(&self->cont) )
+        PT_EXIT(&self->cont.pt);
     /* The element went, or its id was handed to something else. */
     if( ToriDraw_SceneElementSerial(app->scene, self->element_id) != self->element_serial )
         PT_EXIT(&self->cont.pt);

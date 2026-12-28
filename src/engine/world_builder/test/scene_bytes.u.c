@@ -89,6 +89,7 @@ put_scene(
         rec.pool = SCENE_BYTES_POOL;
         rec.load_deferred = 1;
         rec.waits = 0;
+        rec.seq_late = 0;
         rec.stand = 0;
         ToriDraw_WirePut(out, &rec, sizeof(rec));
         ToriDraw_WirePutI32(out, el->animation ? 1 : 0);

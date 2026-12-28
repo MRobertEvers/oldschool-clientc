@@ -995,6 +995,8 @@ app_tick_hooks(struct App* app)
     UITreeAnim_RequestMissing(app->tree, app->scene, app->assets);
     if( UITreeAnim_Advance(app->tree, app->scene, 1) )
         redraw = 1;
+    ToriDraw_SceneSkeletalTick(
+        app->scene, (size_t)RevConfigProfile_CacheSkeletalMb(&app->revconfig_profile) * 1024u * 1024u);
 
     /* CS2 hooks this tick may have ensured new textured models. */
     app_sync_textures(app);

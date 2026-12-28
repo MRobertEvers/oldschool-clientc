@@ -119,8 +119,10 @@ WorldBuilder_ZonePutDone(
     int zone);
 
 /* Read a zone onto the live builder's scene, whose window was swapped in from
- * the region it belongs to, and give it to the renderer. */
-void
+ * the region it belongs to, and give it to the renderer. How many of its locs
+ * stand still for a sequence, or its matrices, that is not here
+ * (WorldBuilder_LocSequencesMissing). */
+int
 WorldBuilder_ZoneGet(
     struct WorldBuilder* live,
     struct ToriDraw_WireIn* in,

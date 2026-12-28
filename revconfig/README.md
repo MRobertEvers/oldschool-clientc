@@ -134,6 +134,8 @@ cache_models=1536       ; what the game thread's cache provider keeps between bu
 cache_sprites=1024      ;   decoded models, sprites, map squares (~250 KB each);
 cache_map_squares=32    ;   counts (CacheProviderBudgets *_keep)
 cache_locs=4096         ; loc types kept, most recent first, plus all touched since the last build
+cache_skeletal_mb=16    ; the matrices of skeletal sequences kept, most recently shown first;
+                        ;   what is shown is kept besides. 16 when left out
 lowmem=0                ; 1 = the reference client's low-memory mode (Client.setLowMem;
                         ;   the rev-239 deob's client.field831): what it switches on is
                         ;   this revision's [lowmem] row, required when this is 1

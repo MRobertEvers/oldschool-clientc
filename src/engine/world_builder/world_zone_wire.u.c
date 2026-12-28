@@ -407,7 +407,8 @@ world_zone_get_model(
     return hnd;
 }
 
-/* The sequence the writer posed it with, or one that has come since. */
+/* The sequence the writer posed it with, or one that has come since; one the
+ * writer had may have gone. */
 static void
 world_zone_get_animation(
     struct WorldBuilder* builder,
@@ -435,7 +436,7 @@ world_zone_get_animation(
         scenery_bind_late(builder, element_id, cfg, 0);
 }
 
-void
+int
 WorldBuilder_ZoneGet(
     struct WorldBuilder* live,
     struct ToriDraw_WireIn* in,
@@ -449,6 +450,7 @@ WorldBuilder_ZoneGet(
     struct WorldZoneFactsMarks marks;
     int zone;
     int count;
+    int late = 0;
 
     assert(live);
     assert(in);
@@ -487,11 +489,13 @@ WorldBuilder_ZoneGet(
         scenery_mount_model(live, id, hnd);
         ToriDraw_ModelNoteTextureWants(ToriDraw_ModelRead(hnd));
         world_zone_get_animation(live, id, seq_id);
+        late += ToriDraw_SceneElementGet(live->scene, id)->seq_late;
     }
     assert(in->at == in->size);
     ToriMem_ArenaSeal(mem);
     ToriDraw_SceneStreamFacts(live->scene, f, sizeof(*f));
     ToriDraw_SceneStreamZoneArrived(live->scene, zone);
+    return late;
 }
 
 #endif

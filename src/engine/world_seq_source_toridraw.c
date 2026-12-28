@@ -44,7 +44,7 @@ WorldSeqSourceToriDraw_TotalDuration(
     /* Skeletal: one frame a cycle, done the cycle the frame reaches the count
      * (deob Statics.method5261, the maya branch's 0x1 that class52.method999
      * finishes on). No strict-`>` cycle to add -- see the header. */
-    if( anim->skeletal )
+    if( anim->is_skeletal )
         return anim->frame_count;
     for( int frame = 0; frame < anim->frame_count; frame++ )
     {
@@ -102,7 +102,7 @@ world_seq_sync_row(
  * graphic can be drawn, WORLD_SPOTANIM_SEQ_NONE when it never will, -1 while
  * that is not known yet.
  *
- * "Drawn" includes the MODEL, because the app's combine will not run without it
+ * "Drawn" includes the MODEL and a skeletal seq's matrices, because the app's combine will not run without it
  * (app_entity_spotanim_resident). Answering from the type alone let a warm seq
  * over a cold model play its frames out while nothing could be drawn. */
 static int
@@ -123,6 +123,8 @@ world_seq_sync_spotanim(
     if( anim && anim->frame_count <= 0 )
         return WORLD_SPOTANIM_SEQ_NONE;
     if( spot->model >= 0 && !CacheProvider_ModelGet(source->provider, spot->model) )
+        return -1;
+    if( anim && anim->is_skeletal && !anim->skeletal )
         return -1;
     return spot->seq;
 }

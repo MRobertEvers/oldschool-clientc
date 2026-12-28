@@ -759,6 +759,12 @@ struct CacheProviderVTable
         struct CacheProvider* provider,
         struct ToriDraw_Scene* scene,
         int seq_id);
+    /** The matrices of a registered skeletal sequence. NULL on providers that have
+     * no such sequences. */
+    struct ToriRS_Task* (*Task_SkeletalLoad)(
+        struct CacheProvider* provider,
+        struct ToriDraw_Scene* scene,
+        int seq_id);
     struct ToriRS_Task* (*Task_SpriteLoad)(
         struct CacheProvider* provider,
         int sprite_id);
@@ -2144,6 +2150,17 @@ CreateTask_SequenceLoad(
     if( !provider->vtable->Task_SequenceLoad )
         return NULL;
     return provider->vtable->Task_SequenceLoad(provider, scene, seq_id);
+}
+
+/** The matrices of the registered skeletal sequence `seq_id`; NULL: they are here. */
+static inline struct ToriRS_Task*
+CreateTask_SkeletalLoad(
+    struct CacheProvider* provider,
+    struct ToriDraw_Scene* scene,
+    int seq_id)
+{
+    assert(provider->vtable->Task_SkeletalLoad && "a skeletal sequence from a cache that has none");
+    return provider->vtable->Task_SkeletalLoad(provider, scene, seq_id);
 }
 
 static inline struct ToriRS_Task*

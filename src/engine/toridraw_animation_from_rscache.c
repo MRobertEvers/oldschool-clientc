@@ -363,12 +363,17 @@ skeletal_rig_from_rscache(
     }
 }
 
-/* The bake's ticks, straight into the two dense tracks: no tick is held
- * beyond the one in hand except as a distinct matrix. */
-struct skeletal_bake_sink
+struct ToriDraw_SkeletalMake
 {
-    struct ToriDraw_SkeletalTrackBuilder palette;
-    struct ToriDraw_SkeletalTrackBuilder locals;
+    struct RSCache_Dat2AnimMaya const* maya;
+    struct RSCache_Dat2SkeletalBase* base;
+    struct RSCache_Dat2Framemap const* framemap;
+    struct RSCache_Dat2SkeletalBake* bake;
+    /* The bake's ticks, straight into the two dense tracks: no tick is held
+     * beyond the one in hand except as a distinct matrix. */
+    struct ToriDraw_SkeletalTrackBuilder tracks[TORIDRAW_SKELETAL_TRACK_COUNT];
+    /* All but the tracks. */
+    struct ToriDraw_SkeletalAnim* head;
 };
 
 static void
@@ -378,11 +383,96 @@ skeletal_bake_emit(
     const float* palette,
     const float* locals)
 {
-    struct skeletal_bake_sink* sink = ctx;
+    struct ToriDraw_SkeletalMake* const make = ctx;
+
     (void)frame;
-    assert(frame == sink->palette.frames_pushed);
-    ToriDraw_SkeletalTrackPush(&sink->palette, palette);
-    ToriDraw_SkeletalTrackPush(&sink->locals, locals);
+    assert(frame == make->tracks[0].frames_pushed);
+    ToriDraw_SkeletalTrackPush(&make->tracks[TORIDRAW_SKELETAL_TRACK_PALETTE], palette);
+    ToriDraw_SkeletalTrackPush(&make->tracks[TORIDRAW_SKELETAL_TRACK_LOCALS], locals);
+}
+
+struct ToriDraw_SkeletalMake*
+ToriDraw_SkeletalMakeBegin(
+    int seq_id,
+    struct RSCache_Dat2AnimMaya const* maya,
+    struct RSCache_Dat2SkeletalBase* base,
+    struct RSCache_Dat2Framemap const* framemap,
+    int frame_limit)
+{
+    struct ToriDraw_SkeletalMake* make;
+
+    assert(maya);
+    assert(base);
+    assert(framemap);
+    /* A rig with no bones has nothing to bake. */
+    if( base->bone_count <= 0 )
+        return NULL;
+    make = TORIDRAW_CALLOC(1, sizeof(*make));
+    assert(make);
+    make->maya = maya;
+    make->base = base;
+    make->framemap = framemap;
+    make->head = TORIDRAW_CALLOC(1, sizeof(*make->head));
+    assert(make->head);
+    make->head->id = seq_id;
+    make->head->bone_count = base->bone_count;
+    make->head->frame_count = RSCache_Dat2SkeletalBaseBakeFrameCount(maya, frame_limit);
+    /* Even a curveless animation has its tick 0. */
+    assert(make->head->frame_count > 0);
+    /* The palette and the walkmerge's locals in one pass: each bone's
+     * animMatrix is built once for both, and each is kept as its distinct
+     * runs (ToriDraw_SkeletalTrack), bit-identical to the whole arrays. */
+    for( int i = 0; i < TORIDRAW_SKELETAL_TRACK_COUNT; i++ )
+        ToriDraw_SkeletalTrackBegin(&make->tracks[i], make->head->frame_count, base->bone_count);
+    make->bake = RSCache_Dat2SkeletalBakeBegin(maya, base, frame_limit, skeletal_bake_emit, make);
+    return make;
+}
+
+bool
+ToriDraw_SkeletalMakeStep(
+    struct ToriDraw_SkeletalMake* make,
+    uint64_t work)
+{
+    assert(make);
+    if( !make->bake )
+        return true;
+    if( !RSCache_Dat2SkeletalBakeStep(make->bake, work) )
+        return false;
+    RSCache_Dat2SkeletalBakeFree(make->bake);
+    make->bake = NULL;
+    skeletal_alpha_from_rscache(make->head, make->maya, make->framemap);
+    skeletal_rig_from_rscache(make->head, make->maya, make->base);
+    return true;
+}
+
+struct ToriDraw_SkeletalAnim const*
+ToriDraw_SkeletalMakeHead(struct ToriDraw_SkeletalMake const* make)
+{
+    assert(make);
+    assert(!make->bake && "made no head before its last step");
+    return make->head;
+}
+
+struct ToriDraw_SkeletalTrackBuilder*
+ToriDraw_SkeletalMakeTrack(
+    struct ToriDraw_SkeletalMake* make,
+    enum ToriDraw_SkeletalTrackId track)
+{
+    assert(make);
+    assert(!make->bake);
+    return &make->tracks[track];
+}
+
+void
+ToriDraw_SkeletalMakeFree(struct ToriDraw_SkeletalMake* make)
+{
+    if( !make )
+        return;
+    RSCache_Dat2SkeletalBakeFree(make->bake);
+    for( int i = 0; i < TORIDRAW_SKELETAL_TRACK_COUNT; i++ )
+        ToriDraw_SkeletalTrackAbandon(&make->tracks[i]);
+    ToriDraw_SkeletalAnimFree(make->head);
+    TORIDRAW_FREE(make);
 }
 
 struct ToriDraw_SkeletalAnim*
@@ -393,39 +483,17 @@ ToriDraw_SkeletalAnimFromRSCache(
     struct RSCache_Dat2Framemap const* framemap,
     int frame_limit)
 {
+    struct ToriDraw_SkeletalMake* const make =
+        ToriDraw_SkeletalMakeBegin(seq_id, maya, base, framemap, frame_limit);
     struct ToriDraw_SkeletalAnim* skeletal;
-    struct skeletal_bake_sink sink;
-    int frame_count;
-    int bone_count;
 
-    assert(maya);
-    assert(base);
-    assert(framemap);
-
-    /* A rig with no bones has nothing to bake (the palette path's NULL). */
-    if( base->bone_count <= 0 )
+    if( !make )
         return NULL;
-    frame_count = RSCache_Dat2SkeletalBaseBakeFrameCount(maya, frame_limit);
-    bone_count = base->bone_count;
-    /* Even a curveless animation has its tick 0. */
-    assert(frame_count > 0);
-    /* The palette and the walkmerge's locals in one pass: each bone's
-     * animMatrix is built once for both, and each is kept as its distinct
-     * runs (ToriDraw_SkeletalTrack), bit-identical to the whole arrays. */
-    ToriDraw_SkeletalTrackBegin(&sink.palette, frame_count, bone_count);
-    ToriDraw_SkeletalTrackBegin(&sink.locals, frame_count, bone_count);
-    int const baked = RSCache_Dat2SkeletalBaseBakeEach(maya, base, frame_limit, skeletal_bake_emit, &sink);
-    assert(baked == frame_count);
-    (void)baked;
-
-    skeletal = TORIDRAW_CALLOC(1, sizeof(*skeletal));
-    assert(skeletal);
-    skeletal->id = seq_id;
-    skeletal->bone_count = bone_count;
-    skeletal->frame_count = frame_count;
-    ToriDraw_SkeletalTrackEnd(&sink.palette, &skeletal->palette);
-    ToriDraw_SkeletalTrackEnd(&sink.locals, &skeletal->locals);
-    skeletal_alpha_from_rscache(skeletal, maya, framemap);
-    skeletal_rig_from_rscache(skeletal, maya, base);
+    (void)ToriDraw_SkeletalMakeStep(make, UINT64_MAX);
+    skeletal = make->head;
+    make->head = NULL;
+    ToriDraw_SkeletalTrackEnd(&make->tracks[TORIDRAW_SKELETAL_TRACK_PALETTE], &skeletal->palette);
+    ToriDraw_SkeletalTrackEnd(&make->tracks[TORIDRAW_SKELETAL_TRACK_LOCALS], &skeletal->locals);
+    ToriDraw_SkeletalMakeFree(make);
     return skeletal;
 }

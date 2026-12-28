@@ -1,6 +1,7 @@
 #ifndef ENGINE_TORIDRAW_ANIMATION_FROM_RSCACHE_H
 #define ENGINE_TORIDRAW_ANIMATION_FROM_RSCACHE_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 struct ToriDraw_Animation;
@@ -68,5 +69,47 @@ ToriDraw_SkeletalAnimFromRSCache(
     struct RSCache_Dat2SkeletalBase* base,
     struct RSCache_Dat2Framemap const* framemap,
     int frame_limit);
+
+/*
+ * The same, as far at a time as the caller likes: Begin (NULL: it bakes to
+ * nothing), Step until it returns true, then what was made is read from Head and
+ * from each track's builder (ToriDraw_SkeletalTrackEndInto), and Free. `work` is
+ * about nanoseconds of an Apple M4. What Begin is given stays until the last step.
+ */
+struct ToriDraw_SkeletalMake;
+struct ToriDraw_SkeletalTrackBuilder;
+
+enum ToriDraw_SkeletalTrackId
+{
+    TORIDRAW_SKELETAL_TRACK_PALETTE = 0,
+    TORIDRAW_SKELETAL_TRACK_LOCALS,
+    TORIDRAW_SKELETAL_TRACK_COUNT,
+};
+
+struct ToriDraw_SkeletalMake*
+ToriDraw_SkeletalMakeBegin(
+    int seq_id,
+    struct RSCache_Dat2AnimMaya const* maya,
+    struct RSCache_Dat2SkeletalBase* base,
+    struct RSCache_Dat2Framemap const* framemap,
+    int frame_limit);
+
+bool
+ToriDraw_SkeletalMakeStep(
+    struct ToriDraw_SkeletalMake* make,
+    uint64_t work);
+
+/* All of it but the tracks, the make's own. */
+struct ToriDraw_SkeletalAnim const*
+ToriDraw_SkeletalMakeHead(struct ToriDraw_SkeletalMake const* make);
+
+struct ToriDraw_SkeletalTrackBuilder*
+ToriDraw_SkeletalMakeTrack(
+    struct ToriDraw_SkeletalMake* make,
+    enum ToriDraw_SkeletalTrackId track);
+
+/* Wherever it stopped. Accepts NULL. */
+void
+ToriDraw_SkeletalMakeFree(struct ToriDraw_SkeletalMake* make);
 
 #endif

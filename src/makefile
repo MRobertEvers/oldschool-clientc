@@ -931,6 +931,7 @@ COOP_WORLD_ABSENT_SRCS = coop/kinds/coop_world_absent.c library/cache_library_ab
 COOP_SRCS = $(COOP_RUNTIME_SRCS) coop/coop_carrier_platform.c coop/kinds/coop_kinds.c coop/kinds/coop_archive_bytes.c \
 	coop/kinds/coop_sound_render.c coop/kinds/coop_sample_decode.c coop/kinds/coop_worldmap_decode.c \
 	coop/kinds/coop_model_decode.c coop/kinds/coop_sprite_decode.c coop/kinds/coop_sequence_decode.c \
+	coop/kinds/coop_skeletal_decode.c \
 	coop/kinds/coop_archive_read.c coop/kinds/coop_font_decode.c coop/kinds/coop_texture_decode.c \
 	coop/kinds/coop_worldmap_region.c coop/kinds/coop_song_unpack.c
 
@@ -1255,6 +1256,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/player_appearance.c \
 	engine/toridraw_animation_from_rscache.c \
 	engine/dat2/task_dat2_sequence_load.c \
+	engine/dat2/task_dat2_skeletal_load.c \
 	engine/uitree_cmd_render.c \
 	engine/toridraw_sprite_from_torirs.c \
 	engine/toridraw_font_from_torirs.c \
@@ -7002,6 +7004,8 @@ test-coop-world: $(COOP_WORLD_TEST_BIN)
 	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) events
 	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) xtea
 	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) threads
+	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) skeletal
+	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) skeletal worker
 
 # ModelFacts alone (modelfacts/modelfacts.h): its test links it and ToriMem,
 # and its sources may include nothing else of src/.
@@ -8226,6 +8230,17 @@ test-worldmap-load: $(OBJ_DIR) $(OBJS)
 		engine/dat2/test/worldmap_load_split_test.c \
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/worldmap_load_split_test ..
+
+# A skeletal sequence's record, then its matrices when something shows it, and what
+# the scene keeps of them (engine/dat2/task_dat2_skeletal_load.c), against the real
+# osrs243 cache. SKELETAL_NTH=1: every sequence there is.
+.PHONY: test-skeletal-load
+SKELETAL_NTH ?= 20
+test-skeletal-load: $(OBJ_DIR) $(OBJS)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTASK_PROFILING=1 -o $(OBJ_DIR)/skeletal_load_test \
+		engine/dat2/test/skeletal_load_test.c \
+		$(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/skeletal_load_test $(COOP_ROOT) $(SKELETAL_NTH)
 
 # An animated loc whose sequence binds after the build (WorldBuilder_BindLocSequence)
 # looks as one bound during it: its post transforms and its lighting, against

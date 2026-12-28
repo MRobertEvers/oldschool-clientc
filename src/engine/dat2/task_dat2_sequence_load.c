@@ -74,9 +74,9 @@ add_to_scene(
 {
     if( torirs_env_anim_debug() )
     {
-        if( anim && anim->skeletal )
-            TORIRS_LOG("seq_load: seq=%d skeletal rig=%d bones=%d baked=%d play=%d\n", self->seq_id,
-                anim->skeletal->base_id, anim->skeletal->bone_count, anim->skeletal->frame_count, anim->frame_count);
+        if( anim && anim->is_skeletal )
+            TORIRS_LOG("seq_load: seq=%d skeletal curves=%d ticks=%d play=%d\n", self->seq_id,
+                anim->skeletal_id >> 16, anim->skeletal_ticks, anim->frame_count);
         else if( !anim )
             TORIRS_LOG("seq_load: seq=%d unavailable\n", self->seq_id);
     }

@@ -5371,7 +5371,7 @@ app_plugin_seq_def(void* user, int seq_id, struct ToriRS_SeqDef* out)
     out->id = seq_id;
     out->frame_count = anim->frame_count;
     out->frame_step = anim->frame_step > 0 ? anim->frame_step : -1;
-    out->skeletal = anim->skeletal != NULL;
+    out->skeletal = anim->is_skeletal;
     out->duration = 0;
     out->frame_lengths.count = anim->frame_count;
     for( int i = 0; i < anim->frame_count; i++ )

@@ -844,8 +844,7 @@ curve_decode(
     int version)
 {
     struct RSCache_Dat2Curve* c = RSCACHE_CALLOC(1, sizeof(struct RSCache_Dat2Curve));
-    if( !c )
-        return NULL;
+    assert(c);
     c->id = curve_id;
 
     int count = g2_12(buf);
@@ -857,11 +856,7 @@ curve_decode(
     if( count > 0 )
     {
         c->points = RSCACHE_MALLOC((size_t)count * sizeof(struct RSCache_Dat2CurvePoint));
-        if( !c->points )
-        {
-            RSCACHE_FREE(c);
-            return NULL;
-        }
+        assert(c->points);
         c->point_count = count;
         for( int i = 0; i < count; i++ )
         {
@@ -882,166 +877,210 @@ curve_decode(
     return c;
 }
 
-static struct RSCache_Dat2AnimMaya*
-animaya_decode(
+/* What decoding costs, in about nanoseconds of an Apple M4: a curve, a keyframe
+ * read, a tick sampled. */
+#define ANIMAYA_COST_CURVE 100u
+#define ANIMAYA_COST_POINT 20u
+#define ANIMAYA_COST_TICK 15u
+
+struct RSCache_Dat2AnimMayaDecode
+{
+    struct RSCache_Dat2AnimMaya* maya;
+    struct RSCache_Buffer buffer;
+    int tick_limit;
+    /* Of the stream: how many curves it has, and how many are read. */
+    int curve_count;
+    int curves_read;
+    int bone_capacity;
+    int group_capacity;
+    /* Then the bone curves are sampled: the next. */
+    int next_bone;
+    int next_slot;
+};
+
+/* Room for index `index` in an array of `size`-byte elements, new ones zeroed. */
+static void*
+animaya_grown(
+    void* array,
+    int* capacity,
+    int first,
+    int index,
+    size_t size)
+{
+    int grown = *capacity > 0 ? *capacity : first;
+
+    if( index < *capacity )
+        return array;
+    while( grown <= index )
+        grown *= 2;
+    array = RSCACHE_REALLOC(array, (size_t)grown * size);
+    assert(array);
+    memset((char*)array + (size_t)*capacity * size, 0, (size_t)(grown - *capacity) * size);
+    *capacity = grown;
+    return array;
+}
+
+/* Keeps `curve`, freeing one already in its place, or returns false: no curve that
+ * is used. */
+static bool
+animaya_keep_curve(
+    struct RSCache_Dat2AnimMayaDecode* decode,
+    struct RSCache_Dat2Curve* curve,
+    int transform_type,
+    int index,
+    int slot)
+{
+    struct RSCache_Dat2AnimMaya* const maya = decode->maya;
+    struct RSCache_Dat2Curve** place;
+
+    if( slot < 0 || index < 0 )
+        return false;
+    if( transform_type == RSCACHE_ANIMAYA_TRANSFORM_BONE )
+    {
+        /* The bone count is not in the stream: it is the largest index and one. */
+        maya->bone_curves =
+            animaya_grown(maya->bone_curves, &decode->bone_capacity, 64, index, sizeof(*maya->bone_curves));
+        if( index >= maya->bone_curve_count )
+            maya->bone_curve_count = index + 1;
+        place = &maya->bone_curves[index].curves[slot];
+    }
+    else
+    {
+        struct RSCache_Dat2GroupCurves* group;
+
+        /* Every other transform type: by framemap group, the curves of one type a
+         * group (class488.method10805 -> field5860[group][slot]). */
+        if( transform_type <= RSCACHE_ANIMAYA_TRANSFORM_BONE || transform_type >= RSCACHE_ANIMAYA_TRANSFORM_COUNT ||
+            slot >= RSCache_Dat2AnimMayaTransformCurveCount(transform_type) )
+            return false;
+        maya->group_curves =
+            animaya_grown(maya->group_curves, &decode->group_capacity, 16, index, sizeof(*maya->group_curves));
+        group = &maya->group_curves[index];
+        /* One type a group: a second type for the same group would be a second array
+         * the client never makes (it sizes field5860[group] once, by the first). */
+        if( group->transform_type != RSCACHE_ANIMAYA_TRANSFORM_NONE && group->transform_type != transform_type )
+            return false;
+        group->transform_type = transform_type;
+        if( index >= maya->group_curve_count )
+            maya->group_curve_count = index + 1;
+        place = &group->curves[slot];
+    }
+    RSCache_Dat2CurveFree(*place);
+    *place = curve;
+    return true;
+}
+
+/* The next curve of the stream. Returns what it cost. */
+static uint64_t
+animaya_read_curve(struct RSCache_Dat2AnimMayaDecode* decode)
+{
+    /* Curve type -> slot (getCurveIndex from CurveType.ts). */
+    static const int slots[17] = { -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3, 4, 5, 0 };
+    int const transform_type = g1(&decode->buffer);
+    int const index = RSCache_BufferGsmart1or2s(&decode->buffer);
+    int const curve_type = g1(&decode->buffer);
+    struct RSCache_Dat2Curve* const curve =
+        curve_decode(decode->curves_read, &decode->buffer, decode->maya->version);
+    uint64_t const cost = ANIMAYA_COST_CURVE + (uint64_t)curve->point_count * ANIMAYA_COST_POINT;
+
+    decode->curves_read++;
+    if( !animaya_keep_curve(decode, curve, transform_type, index, curve_type < 17 ? slots[curve_type] : -1) )
+        RSCache_Dat2CurveFree(curve);
+    return cost;
+}
+
+/* The next bone curve sampled, if there is one in its place. Returns what it cost. */
+static uint64_t
+animaya_sample_curve(struct RSCache_Dat2AnimMayaDecode* decode)
+{
+    struct RSCache_Dat2Curve* const curve =
+        decode->maya->bone_curves[decode->next_bone].curves[decode->next_slot];
+
+    if( ++decode->next_slot == 9 )
+    {
+        decode->next_slot = 0;
+        decode->next_bone++;
+    }
+    if( !curve )
+        return 1u;
+    curve_load_ticks(curve, decode->tick_limit);
+    return ANIMAYA_COST_CURVE + (uint64_t)curve->sampled_count * ANIMAYA_COST_TICK;
+}
+
+struct RSCache_Dat2AnimMayaDecode*
+RSCache_Dat2AnimMayaDecodeBegin(
     int id,
     const char* data,
     int data_size,
     int tick_limit)
 {
+    struct RSCache_Dat2AnimMayaDecode* decode;
+
     if( data_size < 6 )
         return NULL;
     assert(data);
+    assert(tick_limit > 0);
+    decode = RSCACHE_CALLOC(1, sizeof(*decode));
+    assert(decode);
+    decode->maya = RSCACHE_CALLOC(1, sizeof(*decode->maya));
+    assert(decode->maya);
+    RSCache_BufferInit(&decode->buffer, (uint8_t*)data, (uint32_t)data_size);
+    decode->tick_limit = tick_limit;
+    decode->maya->id = id;
+    decode->maya->version = g1(&decode->buffer);
+    decode->maya->base_id = g2_12(&decode->buffer);
+    g2_12(&decode->buffer);
+    g2_12(&decode->buffer);
+    decode->maya->pose_id = g1(&decode->buffer);
+    decode->curve_count = g2_12(&decode->buffer);
+    /* Never NULL, as its readers expect. */
+    decode->maya->bone_curves =
+        animaya_grown(NULL, &decode->bone_capacity, 64, 0, sizeof(*decode->maya->bone_curves));
+    return decode;
+}
 
-    struct RSCache_Buffer buf = {
-        .data = (uint8_t*)data,
-        .size = (uint32_t)data_size,
-        .position = 0,
-    };
+bool
+RSCache_Dat2AnimMayaDecodeStep(
+    struct RSCache_Dat2AnimMayaDecode* decode,
+    uint64_t work)
+{
+    uint64_t spent = 0;
 
-    int version = g1(&buf);
-    int base_id = g2_12(&buf);     /* u16 baseId */
-    g2_12(&buf);                   /* skip u16 */
-    g2_12(&buf);                   /* skip u16 */
-    int pose_id = g1(&buf);     /* u8 poseId */
-    int curve_count = g2_12(&buf); /* u16 curveCount */
-
-    struct RSCache_Dat2AnimMaya* maya = RSCACHE_CALLOC(1, sizeof(struct RSCache_Dat2AnimMaya));
-    if( !maya )
-        return NULL;
-    maya->id = id;
-    maya->version = version;
-    maya->base_id = base_id;
-    maya->pose_id = pose_id;
-
-    /* We need to collect bone_curves indexed by boneIndex.
-     * Bone count is not in the stream; we discover max boneIndex as we go,
-     * then resize once at the end. */
-    int capacity = 64;
-    struct RSCache_Dat2BoneCurves* bone_curves =
-        RSCACHE_CALLOC((size_t)capacity, sizeof(struct RSCache_Dat2BoneCurves));
-    if( !bone_curves )
+    assert(decode);
+    while( decode->curves_read < decode->curve_count || decode->next_bone < decode->maya->bone_curve_count )
     {
-        RSCACHE_FREE(maya);
-        return NULL;
-    }
-    int max_bone = -1;
-    struct RSCache_Dat2GroupCurves* group_curves = NULL;
-    int group_capacity = 0;
-    int max_group = -1;
-
-    for( int i = 0; i < curve_count; i++ )
-    {
-        /* u8 transformType */
-        int transform_type = g1(&buf);
-        /* smart2 boneIndex (SkeletalSeq.ts readSmart2) */
-        int bone_index = RSCache_BufferGsmart1or2s(&buf);
-        /* u8 curveType */
-        int curve_type = g1(&buf);
-
-        /* Map curveType -> slot index (getCurveIndex from CurveType.ts)
-         * CURVE_INDICES = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3, 4, 5, 0] */
-        static const int CURVE_INDICES[17] = { -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3, 4, 5, 0 };
-        int slot = (curve_type >= 0 && curve_type < 17) ? CURVE_INDICES[curve_type] : -1;
-
-        struct RSCache_Dat2Curve* curve = curve_decode(i, &buf, version);
-
-        /* Only store BONE (transformType==1) curves; discard others. */
-        if( transform_type == 1 && slot >= 0 && bone_index >= 0 )
+        if( spent >= work )
+            return false;
+        if( decode->curves_read < decode->curve_count )
         {
-            if( bone_index >= capacity )
-            {
-                int new_cap = capacity * 2;
-                while( new_cap <= bone_index )
-                    new_cap *= 2;
-                struct RSCache_Dat2BoneCurves* grown =
-                    RSCACHE_REALLOC(bone_curves, (size_t)new_cap * sizeof(struct RSCache_Dat2BoneCurves));
-                if( !grown )
-                {
-                    RSCache_Dat2CurveFree(curve);
-                    continue;
-                }
-                memset(
-                    grown + capacity,
-                    0,
-                    (size_t)(new_cap - capacity) * sizeof(struct RSCache_Dat2BoneCurves));
-                bone_curves = grown;
-                capacity = new_cap;
-            }
-
-            /* Free any existing curve in that slot and replace */
-            RSCache_Dat2CurveFree(bone_curves[bone_index].curves[slot]);
-            bone_curves[bone_index].curves[slot] = curve;
-            curve = NULL; /* ownership transferred */
-
-            if( bone_index > max_bone )
-                max_bone = bone_index;
+            spent += animaya_read_curve(decode);
+            assert(decode->curves_read < decode->curve_count || decode->buffer.position == decode->buffer.size);
         }
-
-        /* Every other transform type: by framemap group, the curves of one
-         * type a group (class488.method10805 -> field5860[group][slot]). */
-        if( curve && transform_type > RSCACHE_ANIMAYA_TRANSFORM_BONE &&
-            transform_type < RSCACHE_ANIMAYA_TRANSFORM_COUNT && bone_index >= 0 && slot >= 0 &&
-            slot < RSCache_Dat2AnimMayaTransformCurveCount(transform_type) )
-        {
-            if( bone_index >= group_capacity )
-            {
-                int new_cap = group_capacity > 0 ? group_capacity * 2 : 16;
-                while( new_cap <= bone_index )
-                    new_cap *= 2;
-                struct RSCache_Dat2GroupCurves* grown = RSCACHE_REALLOC(
-                    group_curves, (size_t)new_cap * sizeof(struct RSCache_Dat2GroupCurves));
-                assert(grown);
-                memset(
-                    grown + group_capacity,
-                    0,
-                    (size_t)(new_cap - group_capacity) * sizeof(struct RSCache_Dat2GroupCurves));
-                group_curves = grown;
-                group_capacity = new_cap;
-            }
-            struct RSCache_Dat2GroupCurves* group = &group_curves[bone_index];
-            if( group->transform_type == RSCACHE_ANIMAYA_TRANSFORM_NONE )
-                group->transform_type = transform_type;
-            /* One type a group: a second type for the same group would be a
-             * second array the client never makes (it sizes field5860[group]
-             * once, by the first). */
-            if( group->transform_type == transform_type )
-            {
-                RSCache_Dat2CurveFree(group->curves[slot]);
-                group->curves[slot] = curve;
-                curve = NULL;
-                if( bone_index > max_group )
-                    max_group = bone_index;
-            }
-        }
-
-        if( curve )
-            RSCache_Dat2CurveFree(curve);
+        else
+            spent += animaya_sample_curve(decode);
     }
-
-    assert((int)buf.position == data_size);
-
-    maya->bone_curve_count = max_bone + 1;
-    maya->bone_curves = bone_curves;
-    maya->group_curve_count = max_group + 1;
-    maya->group_curves = group_curves;
-
-    /* Sample all curves to dense per-tick float arrays */
-    for( int b = 0; b < maya->bone_curve_count; b++ )
-        for( int s = 0; s < 9; s++ )
-            if( maya->bone_curves[b].curves[s] )
-                curve_load_ticks(maya->bone_curves[b].curves[s], tick_limit);
-
-    return maya;
+    return true;
 }
 
 struct RSCache_Dat2AnimMaya*
-RSCache_Dat2AnimMayaNewDecode(
-    int id,
-    const char* data,
-    int data_size)
+RSCache_Dat2AnimMayaDecodeTake(struct RSCache_Dat2AnimMayaDecode* decode)
 {
-    return animaya_decode(id, data, data_size, INT_MAX);
+    struct RSCache_Dat2AnimMaya* const maya = decode->maya;
+
+    assert(maya && "taken once already");
+    assert(decode->curves_read == decode->curve_count);
+    assert(decode->next_bone == maya->bone_curve_count);
+    decode->maya = NULL;
+    return maya;
+}
+
+void
+RSCache_Dat2AnimMayaDecodeFree(struct RSCache_Dat2AnimMayaDecode* decode)
+{
+    if( !decode )
+        return;
+    RSCache_Dat2AnimMayaFree(decode->maya);
+    RSCACHE_FREE(decode);
 }
 
 struct RSCache_Dat2AnimMaya*
@@ -1051,8 +1090,25 @@ RSCache_Dat2AnimMayaNewDecodeTicks(
     int data_size,
     int tick_limit)
 {
-    assert(tick_limit > 0);
-    return animaya_decode(id, data, data_size, tick_limit);
+    struct RSCache_Dat2AnimMayaDecode* const decode =
+        RSCache_Dat2AnimMayaDecodeBegin(id, data, data_size, tick_limit);
+    struct RSCache_Dat2AnimMaya* maya;
+
+    if( !decode )
+        return NULL;
+    (void)RSCache_Dat2AnimMayaDecodeStep(decode, UINT64_MAX);
+    maya = RSCache_Dat2AnimMayaDecodeTake(decode);
+    RSCache_Dat2AnimMayaDecodeFree(decode);
+    return maya;
+}
+
+struct RSCache_Dat2AnimMaya*
+RSCache_Dat2AnimMayaNewDecode(
+    int id,
+    const char* data,
+    int data_size)
+{
+    return RSCache_Dat2AnimMayaNewDecodeTicks(id, data, data_size, INT_MAX);
 }
 
 struct RSCache_Dat2AnimMaya*

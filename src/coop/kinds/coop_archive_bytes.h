@@ -27,6 +27,9 @@ enum CoopArchiveSpace
     COOP_ARCHIVE_DAT1_SCENERY,
     /* A dat2 group encrypted with the key of a map square. */
     COOP_ARCHIVE_DAT2_KEYED,
+    /* A dat2 group as it is stored, for a task that unpacks it itself, a step at a
+     * time. Its files are not told. */
+    COOP_ARCHIVE_DAT2_PACKED,
     COOP_ARCHIVE_SPACE_COUNT,
 };
 
@@ -119,6 +122,12 @@ struct CoopArchiveBytes
 /* The answer that is `archive`, which stays the caller's. */
 struct CoopParcel*
 CoopArchiveBytes_New(struct RSCache_Dat2DiskArchive const* archive);
+
+/* A stored group's `size` bytes at `container`, copied. */
+struct CoopParcel*
+CoopArchiveBytes_NewPacked(
+    void const* container,
+    int size);
 
 struct CoopParcel*
 CoopArchiveBytes_NewDat1(struct RSCache_Dat1DiskArchive const* archive);

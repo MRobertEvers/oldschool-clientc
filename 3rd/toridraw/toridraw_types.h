@@ -1166,6 +1166,9 @@ struct ToriDraw_SceneElement
     /** Its model was given out to be written (ToriDraw_SceneElementModelForWrite):
      *  it is not what a build makes. */
     bool written : 1;
+    /** The sequence its loc plays, or that one's matrices, had not come when it was
+     *  to be bound: it stands in its rest pose until it is. */
+    bool seq_late : 1;
     int stand;
 };
 
@@ -1426,6 +1429,15 @@ struct ToriDraw_Scene
     int* animation_log;
     int animation_log_count;
     int animation_log_cap;
+    /* The registered animations whose matrices are here, what those take, and the
+     * clock their showing is kept by (ToriDraw_SceneSkeletalTick), which is also when
+     * the next look for some to let go is due. */
+    int* skeletal_ids;
+    int skeletal_count;
+    int skeletal_cap;
+    size_t skeletal_bytes;
+    uint32_t skeletal_clock;
+    uint32_t skeletal_trim_at;
     struct ToriDraw_Map* sprites_hmap;
     struct ToriDraw_Map* fonts_hmap;
     /** Monotonic version of model/sprite/font registry mutations. UITree uses

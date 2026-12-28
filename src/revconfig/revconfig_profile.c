@@ -310,6 +310,11 @@ profile_merge_memory(
         dst->cache_locs = src->cache_locs;
         dst->has_cache_locs = 1;
     }
+    if( src->has_cache_skeletal_mb )
+    {
+        dst->cache_skeletal_mb = src->cache_skeletal_mb;
+        dst->has_cache_skeletal_mb = 1;
+    }
     if( src->has_lowmem )
     {
         dst->lowmem = src->lowmem;
@@ -534,6 +539,13 @@ RevConfigProfile_RequireLowmem(
         cache_ini && cache_ini[0] ? cache_ini : "(none)",
         ui_ini && ui_ini[0] ? ui_ini : "(none)");
     abort();
+}
+
+int
+RevConfigProfile_CacheSkeletalMb(struct RevConfigProfile const* profile)
+{
+    assert(profile);
+    return profile->memory.has_cache_skeletal_mb ? profile->memory.cache_skeletal_mb : REVCONFIG_CACHE_SKELETAL_MB;
 }
 
 void

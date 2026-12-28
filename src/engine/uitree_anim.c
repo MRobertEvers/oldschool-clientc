@@ -74,7 +74,8 @@ UITreeAnim_ModelForDraw(struct ToriDraw_Scene* scene, struct UITreeModelRenderCa
      * Registered but empty is the load task's "unavailable" sentinel: no
      * frames will ever come, so the rest pose is the only pose there is.
      */
-    if( !animation ) return (struct ToriDraw_ModelHandle){ .kind = TORIDRAWMK_NONE };
+    if( !animation || (animation->is_skeletal && !animation->skeletal) )
+        return (struct ToriDraw_ModelHandle){ .kind = TORIDRAWMK_NONE };
     if( (!animation->base && !animation->skeletal) || animation->frame_count <= 0 ) return source;
     if( frame < 0 || frame >= animation->frame_count ) frame = 0;
     uint64_t revision = ToriDraw_SceneModelRevision(scene, model_id);
@@ -131,6 +132,7 @@ UITreeAnim_RequestMissing(
         int32_t idx = tree->models.slots[mi];
         int c;
         int seq;
+        struct ToriDraw_Animation* anim;
         assert(idx >= 0);
         assert((uint32_t)idx < tree->component_count);
         c = idx;
@@ -139,8 +141,18 @@ UITreeAnim_RequestMissing(
         seq = UITree_CompCs1Active(tree, c) ? UITree_CompRsModel(tree, c)->active_anim_seq_id : UITree_CompRsModel(tree, c)->anim_seq_id;
         if( seq < 0 || (UITree_CompCs1Active(tree, c) ? UITree_CompRsModel(tree, c)->active_model_id : UITree_CompRsModel(tree, c)->gamecache_model_id) < 0 )
             continue;
-        if( ToriDraw_SceneAnimationGet(scene, seq) )
+        anim = ToriDraw_SceneAnimationGet(scene, seq);
+        if( anim && anim->is_skeletal && anim->skeletal )
+            ToriDraw_SceneSkeletalShown(scene, anim);
+        if( anim && (!anim->is_skeletal || anim->skeletal) )
             continue;
+        /* A skeletal one's matrices, once it is here itself. */
+        if( anim )
+        {
+            (void)Assets_Want(assets, AssetKey_Make(ASSET_KIND_SKELETAL, seq, 0));
+            requested++;
+            continue;
+        }
         /* Never a silent stop: the tracker this replaced recorded nothing
          * once it held 64 ids, and every later id was queued every tick. */
         (void)Assets_Want(assets, AssetKey_Make(ASSET_KIND_SEQUENCE, seq, 0));
@@ -201,12 +213,11 @@ UITreeAnim_Advance(
         anim = ToriDraw_SceneAnimationGet(scene, seq);
         /* Not registered: load still in flight — not drawn until it lands.
          * Registered but empty: the load task's unavailable sentinel — skip. */
-        if( !anim || (!anim->base && !anim->skeletal) || anim->frame_count <= 0 )
+        if( !anim || (!anim->base && !anim->is_skeletal) || anim->frame_count <= 0 )
         {
             /* Silent by default and per-component under TORIRS_ANIM_DEBUG: a
              * widget stuck in its rest pose looks identical whether its
-             * sequence is still loading, decoded to nothing, or is skeletal
-             * (no framemap for the frame animator to walk), and those three
+             * sequence is still loading or decoded to nothing, and those two
              * want different fixes. */
             static int debug = -1;
             if( debug < 0 )
@@ -238,7 +249,7 @@ UITreeAnim_Advance(
             {
                 cyc = 0;
             }
-            else if( anim->skeletal )
+            else if( anim->is_skeletal )
             {
                 int64_t next = (int64_t)fr + cycles;
                 if( next >= anim->frame_count )
@@ -275,8 +286,10 @@ UITreeAnim_Advance(
 
             (void)UITree_SetModelAnimationCursorAt(tree, idx, fr, cyc);
             /* Posing is per widget at draw translation. The registered model
-             * remains an immutable asset shared by any number of widgets. */
-            applied = 1;
+             * remains an immutable asset shared by any number of widgets. A
+             * skeletal one runs on while its matrices are not here, and is not
+             * drawn (UITreeAnim_ModelForDraw). */
+            applied |= !anim->is_skeletal || anim->skeletal != NULL;
         }
     }
     return applied;

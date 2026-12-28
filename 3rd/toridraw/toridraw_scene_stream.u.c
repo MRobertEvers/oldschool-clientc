@@ -711,6 +711,7 @@ td_stream_take(
     element->is_skeletal = old->is_skeletal;
     element->anim_external = old->anim_external;
     element->anim_loop = old->anim_loop;
+    element->seq_late = old->seq_late;
     element->world_position = old->world_position;
     old->model.kind = TORIDRAWMK_NONE;
     old->model.u.model.model = NULL;

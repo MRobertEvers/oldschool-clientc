@@ -771,9 +771,11 @@ struct LocSeqBindContinuation
     struct RS_Continuation cont;
     struct App* app;
     int seq_id;
-    /* Cycles the bind is late against the scene's clock (AppRebuildWindow's
-     * commit_seq_lag when the root's background commit made it, else 0). */
+    /* Cycles the scene's clock was ahead when this was made (AppRebuildWindow's
+     * commit_seq_lag when the root's background commit made it, else 0), and the
+     * world's cycle then: the bind is late by the first and what passed since. */
     int catch_up;
+    int asked_cycle;
 };
 
 static int
@@ -799,10 +801,14 @@ LocSeqBindContinuation_Step(struct RS_Continuation* row)
     PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
     if( RS_Continuation_Cancelled(&self->cont) || !RS_Continuation_AssetHere(&self->cont) )
         PT_EXIT(&self->cont.pt);
+    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, self->seq_id, 0));
+    if( RS_Continuation_Cancelled(&self->cont) || !RS_Continuation_AssetHere(&self->cont) )
+        PT_EXIT(&self->cont.pt);
     if( !App_ContinuationWorld(app, &self->cont, "loc sequence") )
         PT_EXIT(&self->cont.pt);
     if( WorldBuilder_BindLocSequence(
-            WorldviewRegistry_Get(&app->worldviews, self->cont.view)->builder, self->seq_id, self->catch_up) > 0 )
+            WorldviewRegistry_Get(&app->worldviews, self->cont.view)->builder, self->seq_id,
+            self->catch_up + App_ContinuationCycle(app) - self->asked_cycle) > 0 )
         RedrawRequest_Raise(&app->redraw_request);
     PT_END(&self->cont.pt);
 }
@@ -816,10 +822,10 @@ LocSeqBindContinuation_Free(struct RS_Continuation* row)
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-/* Want every sequence view `view`'s new scene plays and does not hold: one
- * task per sequence, binding it when it is here. */
-static void
-loc_seq_bind_continuation(
+/* Want every sequence view `view`'s scene plays and does not hold: one
+ * continuation per sequence, binding it when it is here. */
+void
+App_LocSequencesWant(
     struct App* app,
     int view)
 {
@@ -841,6 +847,7 @@ loc_seq_bind_continuation(
         task->app = app;
         task->seq_id = missing[i];
         task->catch_up = view == WORLDVIEW_ROOT ? app->rebuild_window.commit_seq_lag : 0;
+        task->asked_cycle = App_ContinuationCycle(app);
         App_ContinuationStart(app, &task->cont, &k_LocSeqBindContinuation, APP_CONTINUATION_LOC_SEQ_BIND, key, view);
     }
 }
@@ -874,7 +881,7 @@ App_WorldViewLoadFinish(
     if( timing )
         t[2] = WorldBuilder_TimingNowMs();
     /* The sequences its locs play that the build did not wait for. */
-    loc_seq_bind_continuation(app, view);
+    App_LocSequencesWant(app, view);
     if( timing )
         t[3] = WorldBuilder_TimingNowMs();
     /* Server-driven only: an offline or editor load builds from text that

@@ -305,6 +305,42 @@ ToriDraw_SceneAnimationLog(
     struct ToriDraw_Scene const* scene,
     int* out_count);
 
+/*
+ * The matrices of a skeletal animation, which is registered without them: they are
+ * large, come later (Set), and go again when they are not shown and all of them
+ * together are over what the owner allows (Tick).
+ */
+
+/** How many ticks after it was last shown an animation is taken to be on the
+ * screen: a second of the client's. */
+#define TORIDRAW_SKELETAL_KEEP_TICKS 50
+
+/** `skeletal` (taken) to the registered skeletal animation `anim_id`. */
+void
+ToriDraw_SceneSkeletalSet(
+    struct ToriDraw_Scene* scene,
+    int anim_id,
+    struct ToriDraw_SkeletalAnim* skeletal);
+
+/** `animation` is shown now. */
+void
+ToriDraw_SceneSkeletalShown(
+    struct ToriDraw_Scene* scene,
+    struct ToriDraw_Animation* animation);
+
+/** A tick of the owner's clock. While all of them are over `budget` bytes, the
+ * matrices shown the longest ago go: not those an element of the scene plays, nor
+ * those shown in the last TORIDRAW_SKELETAL_KEEP_TICKS, which may be more than
+ * that. Looks when some have come, and else once in that many ticks. */
+void
+ToriDraw_SceneSkeletalTick(
+    struct ToriDraw_Scene* scene,
+    size_t budget);
+
+/** What those that are here take. */
+size_t
+ToriDraw_SceneSkeletalBytes(struct ToriDraw_Scene const* scene);
+
 /* Asset registry: textures */
 
 void

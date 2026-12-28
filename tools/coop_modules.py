@@ -72,7 +72,7 @@ BOUND = {
     "kinds": (
         ["kinds/coop_kinds", "kinds/coop_archive_bytes", "kinds/coop_sound_render", "kinds/coop_sample_decode",
          "kinds/coop_worldmap_decode", "kinds/coop_model_decode", "kinds/coop_sprite_decode",
-         "kinds/coop_sequence_decode", "kinds/coop_archive_read",
+         "kinds/coop_sequence_decode", "kinds/coop_skeletal_decode", "kinds/coop_archive_read",
          "kinds/coop_font_decode", "kinds/coop_texture_decode", "kinds/coop_worldmap_region",
          "kinds/coop_song_unpack"],
         ["sealed", "flat", "world"],
@@ -84,7 +84,7 @@ BOUND = {
          "engine/torirs_sprite_from_rscache.h",
          "engine/torirs_types.h",
          "taskworker/taskworker_profile.h"],
-        SDK + ["CoopWorld", "CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopArchiveRead_", "CoopFontDecode_", "CoopTextureDecode_", "CoopSongUnpack_", "CoopWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_AnimType", "ToriDraw_SkeletalAnim",
+        SDK + ["CoopWorld", "CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopSkeletalDecode_", "CoopArchiveRead_", "CoopFontDecode_", "CoopTextureDecode_", "CoopSongUnpack_", "CoopWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_AnimType", "ToriDraw_Skeletal",
                "g_toridraw_allocator", "ToriRS_Sprite", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
                "g_rscache", "PngDecode_"],
     ),

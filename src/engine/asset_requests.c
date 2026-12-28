@@ -20,6 +20,8 @@
  *  SEQUENCE     a failed decode registers an empty sentinel, so the cache
  *               itself remembers; the bind catches its frames up from the
  *               cycle the sequence started on.
+ *  SKELETAL     work of many frames: one load a sequence however many show it; one
+ *               that fails is tried again at ever longer waits.
  *  SPOTANIM     one load per graphic however many entities wear it (was a
  *               flag per slot, and a prefetch per packet that never asked
  *               whether one was in flight); a load that ends without it is
@@ -60,6 +62,7 @@ static struct AssetPolicy const g_asset_policy[ASSET_KIND_COUNT] = {
     [ASSET_KIND_TEXTURE] = { "texture", ASSET_FAIL_REMEMBER, 0, 0, 0, ASSET_NEWER_KEEP_BOTH },
     [ASSET_KIND_SPRITE] = { "sprite", ASSET_FAIL_BACKOFF, 0, 500, 4000, ASSET_NEWER_KEEP_BOTH },
     [ASSET_KIND_SEQUENCE] = { "sequence", ASSET_FAIL_REMEMBER, 0, 0, 0, ASSET_NEWER_KEEP_BOTH },
+    [ASSET_KIND_SKELETAL] = { "skeletal", ASSET_FAIL_BACKOFF, 0, 500, 60000, ASSET_NEWER_KEEP_BOTH },
     [ASSET_KIND_SPOTANIM] = { "spotanim", ASSET_FAIL_BACKOFF, 0, 500, 4000, ASSET_NEWER_KEEP_BOTH },
     [ASSET_KIND_NPC_BODY] = { "npc_body", ASSET_FAIL_GIVE_UP, 1, 0, 0, ASSET_NEWER_KEEP_BOTH },
     [ASSET_KIND_PLAYER_HELD] = { "player_held", ASSET_FAIL_GIVE_UP, 1, 0, 0, ASSET_NEWER_KEEP_BOTH },

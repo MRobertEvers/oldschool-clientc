@@ -42,6 +42,21 @@ CoopFetch_Ask(
     uint64_t key,
     struct CoopFetchKey const* square);
 
+/* 1: a stored group that was not on this machine (CoopFetch_Take said COOP_ABSENT):
+ * bring it here (CoopFetch_AskStored, `*group` staying until that is done), then ask
+ * once more. */
+int
+CoopFetch_MayBring(uint64_t key);
+
+void
+CoopFetch_AskStored(
+    struct ToriRS_IOBatch* io,
+    uint64_t key,
+    int* group);
+
+void
+CoopFetch_TakeStored(struct ToriRS_IOBatch* io);
+
 /* The answer, the caller's, or NULL and why. `lend`: it stays on this thread,
  * and may hold what the executor read as it is. */
 struct CoopParcel*

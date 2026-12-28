@@ -48,7 +48,7 @@ sequence_of(
         .id = id,
         .present = anim->frame_count > 0 && ((anim->frames && anim->base) || anim->skeletal),
         .frame_count = anim->frame_count,
-        .skeletal = anim->skeletal != NULL,
+        .skeletal = anim->is_skeletal,
     };
 }
 

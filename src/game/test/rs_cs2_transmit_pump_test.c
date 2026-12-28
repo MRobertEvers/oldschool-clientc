@@ -1675,6 +1675,7 @@ test_widget_animation_instances(void)
     CS2VM2_Release(vm);
     struct ToriDraw_Animation* skeletal = calloc(1, sizeof(*skeletal));
     skeletal->frame_count = 2; skeletal->frame_step = 2;
+    skeletal->is_skeletal = true;
     skeletal->skeletal = calloc(1, sizeof(*skeletal->skeletal));
     skeletal->skeletal->frame_count = 2; skeletal->skeletal->bone_count = 1;
     {

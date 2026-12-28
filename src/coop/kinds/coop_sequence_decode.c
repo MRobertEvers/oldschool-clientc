@@ -6,7 +6,6 @@
 #include "datatypes/dat2_config_sequence.h"
 #include "datatypes/dat2_frame.h"
 #include "datatypes/dat2_framemap.h"
-#include "datatypes/dat2_skeletalbase.h"
 #include "engine/toridraw_animation_from_rscache.h"
 #include "filelist.h"
 #include "mem/torimem_toridraw.h"
@@ -21,8 +20,6 @@ enum
     ASKED_NOTHING,
     ASKED_FRAMES,
     ASKED_MAPS,
-    ASKED_CURVES,
-    ASKED_RIG,
 };
 
 struct CoopSequenceFrame
@@ -63,50 +60,13 @@ CoopSequenceDecode_In(
 
 /* ---- the part -------------------------------------------------------------- */
 
-static void
-put_track(
-    struct CoopFlat* flat,
-    struct ToriDraw_SkeletalTrack* to,
-    struct ToriDraw_SkeletalTrack const* made)
-{
-    size_t const bones = (size_t)made->bone_count;
-
-    CoopFlat_Put(flat, &to->bone_base, made->bone_base, bones * sizeof(*made->bone_base));
-    CoopFlat_Put(flat, &to->index, made->index, (size_t)made->frame_count * bones * sizeof(*made->index));
-    CoopFlat_Put(flat, &to->pool, made->pool, (size_t)made->pool_count * 16u * sizeof(*made->pool));
-}
-
-static void
-put_skeletal(
-    struct CoopFlat* flat,
-    struct ToriDraw_SkeletalAnim* to,
-    struct ToriDraw_SkeletalAnim const* made)
-{
-    size_t const groups = (size_t)made->alpha_group_count;
-    size_t const bones = (size_t)made->bone_count;
-    int** labels;
-
-    put_track(flat, &to->palette, &made->palette);
-    put_track(flat, &to->locals, &made->locals);
-    CoopFlat_Put(flat, &to->parents, made->parents, bones * sizeof(*made->parents));
-    CoopFlat_Put(flat, &to->inverse_binds, made->inverse_binds, bones * 16u * sizeof(*made->inverse_binds));
-    CoopFlat_Put(
-        flat, &to->alpha_label_counts, made->alpha_label_counts, groups * sizeof(*made->alpha_label_counts));
-    CoopFlat_Put(flat, &to->alpha_values, made->alpha_values,
-        (size_t)made->frame_count * groups * sizeof(*made->alpha_values));
-    labels = CoopFlat_Put(flat, &to->alpha_labels, made->alpha_labels, groups * sizeof(*made->alpha_labels));
-    for( size_t i = 0; i < groups; i++ )
-        CoopFlat_Put(
-            flat, &labels[i], made->alpha_labels[i], (size_t)made->alpha_label_counts[i] * sizeof(**made->alpha_labels));
-}
-
 /* What a part is made of. `anim`, its root, borrows what it points to; the rest
  * is laid out from the library's own. */
 struct Made
 {
     struct ToriDraw_Animation anim;
     struct RSCache_Dat2ConfigSequence const* seq;
-    /* A classic one's; NULL: `anim.skeletal`. */
+    /* A classic one's; NULL: it is skeletal. */
     struct RSCache_Dat2Framemap const* map;
     struct RSCache_Dat2Frame* const* frames;
 };
@@ -247,7 +207,6 @@ put_animation(
 {
     struct ToriDraw_Animation* const to = to_root;
     struct Made const* const made = made_root;
-    struct ToriDraw_SkeletalAnim* skeletal;
     size_t merges = 0u;
 
     while( made->anim.walkmerge && made->anim.walkmerge[merges++] != 9999999 )
@@ -255,9 +214,6 @@ put_animation(
     CoopFlat_Put(flat, &to->walkmerge, made->anim.walkmerge, merges * sizeof(*made->anim.walkmerge));
     CoopFlat_Put(flat, &to->maya_masks, made->anim.maya_masks, 256u * sizeof(*made->anim.maya_masks));
     put_sounds(flat, &to->frame_sounds, made->seq);
-    skeletal = CoopFlat_Put(flat, &to->skeletal, made->anim.skeletal, sizeof(*made->anim.skeletal));
-    if( made->anim.skeletal )
-        put_skeletal(flat, skeletal, made->anim.skeletal);
     if( !made->map )
         return;
     put_base(flat, to, made->map);
@@ -481,90 +437,27 @@ make_frames(struct CoopSealed* self)
 
 /* ---- a skeletal one ---------------------------------------------------------- */
 
-static enum CoopStep
-ask_curves(struct CoopSealed* self)
-{
-    struct CoopSequenceDecodeState* const state = self->state;
-
-    CoopSealed_Ask(
-        self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_ANIMAYAS, state->seq->anim_maya_id >> 16 & 0xFFFF));
-    state->asked = ASKED_CURVES;
-    return COOP_STEP_WAIT;
-}
-
-/* How far the sequence can play, or 0: to the curves' end. They often run far
- * past it: a ship's sail sampled 811 ticks of 121 bones to show 30. */
-static int
-last_tick(struct RSCache_Dat2ConfigSequence const* seq)
-{
-    return seq->anim_maya_end > seq->anim_maya_start ? seq->anim_maya_end : 0;
-}
-
-static enum CoopStep
-ask_rig(struct CoopSealed* self)
-{
-    struct CoopSequenceDecodeState* const state = self->state;
-    struct RSCache_Dat2ConfigSequence const* const seq = state->seq;
-    struct RSCache_Dat2DiskArchive archive;
-    int at;
-
-    if( self->answers[0].status != COOP_OK )
-        return COOP_STEP_FAIL;
-    archive = CoopArchiveBytes_Archive(self->answers[0].parcel,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_ANIMAYAS, seq->anim_maya_id >> 16 & 0xFFFF));
-    state->files[0] = RSCache_FileListNewFromDecode(archive.data, archive.data_size, archive.file_count);
-    at = find_file(&archive, state->files[0], seq->anim_maya_id & 0xFFFF);
-    if( at < 0 )
-        return COOP_STEP_FAIL;
-    if( last_tick(seq) > 0 )
-        state->maya = RSCache_Dat2AnimMayaNewDecodeTicks(
-            seq->anim_maya_id, state->files[0]->files[at], state->files[0]->file_sizes[at], last_tick(seq));
-    else
-        state->maya = RSCache_Dat2AnimMayaNewDecode(
-            seq->anim_maya_id, state->files[0]->files[at], state->files[0]->file_sizes[at]);
-    if( !state->maya || state->maya->base_id < 0 )
-        return COOP_STEP_FAIL;
-    CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SKELETONS, state->maya->base_id));
-    state->asked = ASKED_RIG;
-    return COOP_STEP_WAIT;
-}
-
+/* All of it but its matrices, which are work of another kind and size
+ * (coop_skeletal_decode.h): the record says how long it plays, as the reference has
+ * it (deob class371.method8621). No base and no frames, but a frame count, so that
+ * every frame stepper treats it as a classic one and only the pose call branches. */
 static enum CoopStep
 make_skeletal(struct CoopSealed* self)
 {
-    struct CoopSequenceDecodeState* const state = self->state;
-    struct RSCache_Dat2ConfigSequence const* const seq = state->seq;
-    /* The rig is the tail of the framemap, whose head says which faces fade. */
-    struct RSCache_Dat2Framemap* const map = new_framemap(self, 0, state->maya->base_id);
-    struct RSCache_Dat2SkeletalBase* const rig = map ? RSCache_Dat2SkeletalBaseNewFromFramemap(map) : NULL;
-    struct ToriDraw_SkeletalAnim* skeletal = NULL;
+    struct RSCache_Dat2ConfigSequence const* const seq = ((struct CoopSequenceDecodeState*)self->state)->seq;
     struct Made made;
-    int play;
 
-    if( rig )
-        skeletal = ToriDraw_SkeletalAnimFromRSCache(
-            COOP_PARCEL_READ_ROOT(self->in, struct CoopSequenceDecodeIn)->seq_id, state->maya, rig, map,
-            last_tick(seq));
-    if( rig )
-        RSCache_Dat2SkeletalBaseFree(rig);
-    if( map )
-        RSCache_Dat2FramemapFree(map);
-    if( !skeletal )
+    if( seq->anim_maya_end <= seq->anim_maya_start )
         return COOP_STEP_FAIL;
-    /* No base and no frames, but a frame count, so that every frame stepper
-     * treats it as a classic one and only the pose call branches. */
-    play = skeletal->frame_count;
-    if( last_tick(seq) > 0 && last_tick(seq) - seq->anim_maya_start < play )
-        play = last_tick(seq) - seq->anim_maya_start;
     memset(&made, 0, sizeof(made));
-    made.anim.skeletal = skeletal;
-    made.anim.frame_count = play > 0 ? play : 1;
+    made.anim.is_skeletal = true;
+    made.anim.skeletal_id = seq->anim_maya_id;
+    made.anim.skeletal_ticks = seq->anim_maya_end;
+    made.anim.frame_count = seq->anim_maya_end - seq->anim_maya_start;
     /* A DynamicObject loops by it too: without it a sail stops at its first
      * 90 frames and shows the cloth's unposed geometry. */
     made.anim.frame_step = seq->frame_step;
-    (void)finish(self, &made);
-    ToriDraw_SkeletalAnimFree(skeletal);
-    return COOP_STEP_DONE;
+    return finish(self, &made);
 }
 
 /* ---- the task ---------------------------------------------------------------- */
@@ -579,10 +472,6 @@ CoopSequenceDecode_Step(struct CoopSealed* self)
         return ask_maps(self);
     if( state->asked == ASKED_MAPS )
         return make_frames(self);
-    if( state->asked == ASKED_CURVES )
-        return ask_rig(self);
-    if( state->asked == ASKED_RIG )
-        return make_skeletal(self);
     state->profile = TaskWorker_WireProfile_Bind(&in->profile);
     state->seq = RSCache_Dat2ConfigSequenceNewDecodeProfile(
         &state->profile, (char*)COOP_PARCEL_READ_AT(self->in, in->record, char), in->record_bytes);
@@ -591,7 +480,7 @@ CoopSequenceDecode_Step(struct CoopSealed* self)
     if( state->seq->frame_count > 0 && state->seq->frame_ids )
         return ask_frames(self);
     if( state->seq->frame_count <= 0 && state->seq->anim_maya_id > 0 )
-        return ask_curves(self);
+        return make_skeletal(self);
     return COOP_STEP_FAIL;
 }
 
@@ -603,8 +492,6 @@ CoopSequenceDecode_Drop(void* memory)
     for( int i = 0; i < COOP_SEQUENCE_ARCHIVES_MAX; i++ )
         RSCache_FileListFree(state->files[i]);
     ToriMem_Free(ToriMem_Assets(), state->frames);
-    if( state->maya )
-        RSCache_Dat2AnimMayaFree(state->maya);
     if( state->seq )
         RSCache_Dat2ConfigSequenceFree(state->seq);
 }

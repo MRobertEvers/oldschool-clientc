@@ -54,12 +54,71 @@ CoopFetch_Ask(
     int const archive = CoopArchiveBytes_KeyArchive(key);
 
     assert(io);
-    if( !CoopFetch_NeedsKey(key) )
+    if( CoopArchiveBytes_KeySpace(key) == COOP_ARCHIVE_DAT2_PACKED )
+        ToriRS_IO_QueueCacheGather(io, 0, 0, table, TORIRS_IO_CACHE_DAT2, archive, 1);
+    else if( !CoopFetch_NeedsKey(key) )
         ToriRS_IO_QueueCache(io, 0, 0, table, archive, CoopArchiveBytes_KeySpace(key));
     else if( square->known )
         ToriRS_IO_QueueCacheKeyed(io, 0, 0, table, archive, TORIRS_IO_CACHE_DAT2, square->words);
     else
         ToriRS_IO_QueueCache(io, 0, 0, table, archive, TORIRS_IO_CACHE_DAT2);
+}
+
+int
+CoopFetch_MayBring(uint64_t key)
+{
+    return CoopArchiveBytes_KeySpace(key) == COOP_ARCHIVE_DAT2_PACKED;
+}
+
+void
+CoopFetch_AskStored(
+    struct ToriRS_IOBatch* io,
+    uint64_t key,
+    int* group)
+{
+    assert(io);
+    assert(group);
+    *group = CoopArchiveBytes_KeyArchive(key);
+    ToriRS_IO_QueueCachePrefetch(io, 0, 0, CoopArchiveBytes_KeyTable(key), TORIRS_IO_CACHE_DAT2, group, 1);
+}
+
+void
+CoopFetch_TakeStored(struct ToriRS_IOBatch* io)
+{
+    struct ToriRS_IOItem* item;
+
+    assert(io);
+    item = ToriRS_IO_TaskSlot(io, 0);
+    assert(item->kind == TORIRS_IOK_CACHE_PREFETCH);
+    /* The number of the group is the asker's. */
+    item->data = NULL;
+    item->data_size = 0;
+    ToriRS_IO_ClearItem(item);
+}
+
+/* A gather of one group (TORIRS_IOK_CACHE_GATHER): how many, their sizes, their
+ * bytes. */
+static struct CoopParcel*
+take_packed(
+    struct ToriRS_IOItem* item,
+    enum CoopStatus* status)
+{
+    struct CoopParcel* answer = NULL;
+    uint32_t head[2] = { 0 };
+
+    assert(item->kind == TORIRS_IOK_CACHE_GATHER);
+    if( item->error_code == 0 && item->data )
+    {
+        assert(item->data_size >= (int)sizeof(head));
+        memcpy(head, item->data, sizeof(head));
+        assert(head[0] == 1u);
+        assert((size_t)item->data_size == sizeof(head) + head[1]);
+    }
+    *status = head[1] > 0u ? COOP_OK : COOP_ABSENT;
+    if( head[1] > 0u )
+        answer = CoopArchiveBytes_NewPacked((char const*)item->data + sizeof(head), (int)head[1]);
+    ToriRS_IO_ClearItem(item);
+    return answer;
 }
 
 struct CoopParcel*
@@ -78,6 +137,8 @@ CoopFetch_Take(
     assert(io);
     assert(status);
     item = ToriRS_IO_TaskSlot(io, 0);
+    if( space == COOP_ARCHIVE_DAT2_PACKED )
+        return take_packed(item, status);
     assert(item->kind == TORIRS_IOK_CACHE);
     archive = item->data;
     *status = COOP_OK;

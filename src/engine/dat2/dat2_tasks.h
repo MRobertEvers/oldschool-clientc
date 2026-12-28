@@ -395,6 +395,14 @@ CreateTask_Dat2WorldMapGeographyLoad(
     struct ToriRS_WorldMapRegionSource const* sources,
     int source_count);
 
+/* The matrices of the registered skeletal sequence `seq_id`, put into the scene
+ * (task_dat2_skeletal_load.c); NULL: it has them. */
+struct ToriRS_Task*
+CreateTask_Dat2SkeletalLoad(
+    struct CacheProvider* provider,
+    struct ToriDraw_Scene* scene,
+    int seq_id);
+
 struct ToriRS_Task*
 CreateTask_Dat2MapElementLoad(
     struct CacheProvider* provider,

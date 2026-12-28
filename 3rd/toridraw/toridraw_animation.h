@@ -63,7 +63,7 @@ struct ToriDraw_AnimFrameSoundMap
 
 struct ToriDraw_Animation
 {
-    /* It and everything it points to are one allocation, at its start. */
+    /* It and everything it points to but `skeletal` are one allocation, at its start. */
     bool one_block;
     struct ToriDraw_AnimBase* base;
     struct ToriDraw_AnimFrame* frames;
@@ -110,11 +110,21 @@ struct ToriDraw_Animation
      * anchor (Actor.method3494, `logicalHeight + method1181()`); method1181
      * reads it off the active action seq, else the movement seq. 0 = none. */
     int vertical_offset;
-    /** Set when this sequence is skeletal (Animaya) rather than classic
-     * frame/framemap: `base`/`frames` are then NULL and posing goes through
-     * ToriDraw_ModelAnimateSkeletal instead. `frame_count` still bounds
-     * playback so the frame steppers need no special case. Owned. */
+    /** Skeletal (Animaya) rather than classic frame/framemap: `base`/`frames` are
+     * NULL and posing goes through ToriDraw_ModelAnimateSkeletal. `frame_count`
+     * still bounds playback, one frame a cycle, so the frame steppers need no
+     * special case. */
+    bool is_skeletal;
+    /** Where its matrices are made from: the cache's id of its curves, and how many
+     * ticks of them it can show. */
+    int skeletal_id;
+    int skeletal_ticks;
+    /** A skeletal one's matrices. They come after the rest and may go again
+     * (ToriDraw_SceneSkeletalSet): NULL while they are not here, and nothing can be
+     * posed. Owned. */
     struct ToriDraw_SkeletalAnim* skeletal;
+    /** The scene's clock when they were last shown (ToriDraw_SceneSkeletalTick). */
+    uint32_t skeletal_shown;
     /** Frame sounds loaded from the sequence config (cache opcode 18 and per-frame
      * sound= entries). The animation tick queues these through RS_Audio_Synth
      * when each frame is stepped. Owned. */
@@ -200,8 +210,8 @@ ToriDraw_AnimationFree(struct ToriDraw_Animation* anim);
  * comparing bytes, so every (frame, bone) reads back the exact bits the bake
  * produced: the dense form changes no output, only where the bits live.
  *
- * One allocation, owned by `bone_base`: [bone_base u32 x bone_count]
- * [index u16 x frame_count * bone_count][pad to 16][pool].
+ * One block, owned by `bone_base` unless it has a `holder`: [bone_base u32 x
+ * bone_count][index u16 x frame_count * bone_count][pad to 16][pool].
  */
 struct ToriDraw_SkeletalTrack
 {
@@ -211,6 +221,10 @@ struct ToriDraw_SkeletalTrack
     uint32_t* bone_base; /* [bone_count]; owns the block */
     uint16_t* index;     /* [frame_count * bone_count] */
     float* pool;         /* [pool_count * 16], column-major 4x4 */
+    /* What the block is a part of, and how to let go of that; NULL: it is the
+     * track's own. */
+    void* holder;
+    void (*holder_free)(void* holder);
 };
 
 /** The matrix of `bone` at `frame`: 16 floats, column-major. */
@@ -234,17 +248,23 @@ ToriDraw_SkeletalTrackBaked(const struct ToriDraw_SkeletalTrack* track)
 /*
  * Building a track one frame at a time, in frame order: Begin, then Push
  * exactly `frame_count` frames of [bone_count * 16] floats, then End. The
- * builder holds only the distinct matrices seen so far.
+ * builder holds only the distinct matrices seen so far, in chunks: as they grow
+ * nothing is moved.
  */
+#define TORIDRAW_SKELETAL_CHUNK 1024
+
 struct ToriDraw_SkeletalTrackBuilder
 {
     int frame_count;
     int bone_count;
     int frames_pushed;
     int pool_count;
-    int pool_cap;
-    float* pool;       /* [pool_cap * 16], in push order */
-    uint16_t* owner;   /* [pool_cap], the bone each pool entry is for */
+    int chunk_cap;
+    /* [chunk_cap] of [TORIDRAW_SKELETAL_CHUNK * 16]: in push order. */
+    float** chunks;
+    /* [chunk_cap * TORIDRAW_SKELETAL_CHUNK]: the bone each is for. */
+    uint16_t* owner;
+    int placed; /* of them, laid out (ToriDraw_SkeletalTrackLay) */
     int* last;         /* [bone_count], the bone's latest pool entry */
     uint16_t* runs;    /* [bone_count], the bone's run count so far */
     uint16_t* index;   /* [frame_count * bone_count] */
@@ -266,6 +286,31 @@ void
 ToriDraw_SkeletalTrackEnd(
     struct ToriDraw_SkeletalTrackBuilder* builder,
     struct ToriDraw_SkeletalTrack* track_out);
+
+/** End in steps: the bytes the finished track is, then Lay, with a block of that many
+ * bytes that the caller has (16-aligned; it owns the block), until it returns true.
+ * A call places `matrices` of them. */
+size_t
+ToriDraw_SkeletalTrackBuilderBytes(const struct ToriDraw_SkeletalTrackBuilder* builder);
+
+bool
+ToriDraw_SkeletalTrackLay(
+    struct ToriDraw_SkeletalTrackBuilder* builder,
+    void* block,
+    int matrices);
+
+/** Gives up a track half built. A zeroed builder is a no-op. */
+void
+ToriDraw_SkeletalTrackAbandon(struct ToriDraw_SkeletalTrackBuilder* builder);
+
+/** A finished track's fields, over the block its bytes are in. */
+void
+ToriDraw_SkeletalTrackOver(
+    struct ToriDraw_SkeletalTrack* track_out,
+    void* block,
+    int frame_count,
+    int bone_count,
+    int pool_count);
 
 /** A track from a whole [frame_count * bone_count * 16] array (tests, and any
  *  caller that already has one). */
@@ -292,6 +337,8 @@ ToriDraw_SkeletalTrackBytes(const struct ToriDraw_SkeletalTrack* track);
  */
 struct ToriDraw_SkeletalAnim
 {
+    /* It and what it points to but the tracks' blocks are one allocation. */
+    bool one_block;
     int id;
     int bone_count;
     int frame_count;

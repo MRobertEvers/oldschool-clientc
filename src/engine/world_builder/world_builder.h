@@ -763,7 +763,7 @@ world_builder_prerotate_placement(
 
 /**
  * The sequences the built scene's locs play that the scene does not hold yet,
- * each once: a rebuild waits for its map squares and loc models, not for
+ * or has not the matrices of, each once: a rebuild waits for its map squares and loc models, not for
  * these (they are only drawn), so the locs that play them are built still and
  * animate once their sequence is here (WorldBuilder_BindLocSequence).
  * Writes up to `cap` (asserted to hold them); returns how many.

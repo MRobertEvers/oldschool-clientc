@@ -96,6 +96,24 @@ app_request_entity_seq(
     (void)Assets_Want(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, seq_id, 0));
 }
 
+/* `anim`, which is `seq_id`, is to be shown now. 1: it can be. A skeletal one's
+ * matrices are asked for here, the first time something shows it and again when
+ * they were let go since: one load however many frames ask. */
+int
+app_anim_show(
+    struct App* app,
+    int seq_id,
+    struct ToriDraw_Animation* anim)
+{
+    assert(app);
+    assert(anim);
+    if( anim->is_skeletal && anim->skeletal )
+        ToriDraw_SceneSkeletalShown(app->scene, anim);
+    else if( anim->is_skeletal )
+        (void)Assets_Want(app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, seq_id, 0));
+    return ToriDraw_ElementAnimPlayable(anim);
+}
+
 /* Bind one entity's World animation state onto its scene element (reference
  * getTempModel2 selection: primary when playing and undelayed — with the
  * secondary bound alongside for the walkmerge blend when it is a real walk —
@@ -126,10 +144,12 @@ app_world_apply_entity_anim_tracks(
      * tracks instead (app_world_anim_frame_sound is the listener), which is
      * where the reference emits them too. */
 
-    /* Nothing is asked for here: the world asked when each track was set to
+    /* No sequence is asked for here: the world asked when each track was set to
      * its sequence (World_SeqWant), a parked ANIM's too, so a steady frame
      * asks for nothing. A sequence not registered yet is bound the frame its
-     * load lands. */
+     * load lands. A skeletal one's matrices are asked for here (app_anim_show):
+     * until they come the track runs, and what is drawn is what would be without
+     * it. */
 
     if( primary_active && anim->primary.delay == 0 )
     {
@@ -138,7 +158,7 @@ app_world_apply_entity_anim_tracks(
         /* Not registered yet: the want only queued the load, so the first
          * ticks after a spawn legitimately have no animation. That is the
          * caller's condition — the predicate asserts. */
-        if( pa && ToriDraw_ElementAnimPlayable(pa) )
+        if( pa && app_anim_show(app, anim->primary.anim_id, pa) )
         {
             /* TORIRS_MERGE_TRACE=<seq>: every frame that seq is bound as the
              * action track, whether the movement track was bound beside it
@@ -176,7 +196,8 @@ app_world_apply_entity_anim_tracks(
                 int merges = 0;
                 if( sa && sa->frame_count > 0 )
                     merges = pa->skeletal
-                                 ? sa->skeletal && ToriDraw_SkeletalAnimSharesRig(pa->skeletal, sa->skeletal)
+                                 ? app_anim_show(app, anim->secondary.anim_id, sa) && sa->skeletal &&
+                                       ToriDraw_SkeletalAnimSharesRig(pa->skeletal, sa->skeletal)
                                  : sa->frames != NULL;
                 if( merges )
                 {
@@ -199,7 +220,7 @@ app_world_apply_entity_anim_tracks(
     {
         struct ToriDraw_Animation* sa =
             ToriDraw_SceneAnimationGet(app->scene, anim->secondary.anim_id);
-        if( sa && ToriDraw_ElementAnimPlayable(sa) )
+        if( sa && app_anim_show(app, anim->secondary.anim_id, sa) )
         {
             ToriDraw_ElementSetAnim(el, sa);
             el->anim_seq_id = anim->secondary.anim_id;
@@ -653,6 +674,7 @@ app_world_sync_one_entity_spotanim(
         if( !slot->spot )
             continue;
         anims[i] = ToriDraw_SceneAnimationGet(app->scene, type->seq);
+        (void)app_anim_show(app, type->seq, anims[i]);
         frames[i] = spots[i].frame < anims[i]->frame_count ? spots[i].frame
                                                            : anims[i]->frame_count - 1;
         draw[i] = true;
