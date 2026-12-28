@@ -10,11 +10,10 @@
  *   the provider   world_asset_source_provider.c: the asset table's resident
  *                  records, for every caller that builds on the game thread
  *                  (a blocking REBUILD, the editor, the other world views).
- *   the worker     taskworker_world_rebuild.c: the world rebuild's worker
- *                  half, over its program's runner's provider (its own
- *                  instance, the same reads as the provider's backing) for
- *                  every record but a texture, which is the client's fact
- *                  (the scene that draws it is the game thread's).
+ *   a maker        world_maker.c: a build by itself, for the rebuild's sealed
+ *                  tasks, over the provider of the loop it is on, for every
+ *                  record but a texture, which is what the client says of it
+ *                  (whoever draws has it).
  *
  * Every read answers NULL for "not resident here": the build treats it as the
  * provider's NULL always was (a square with no terrain, a loc not placed).

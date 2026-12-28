@@ -384,16 +384,6 @@ PlatformAndroid_SetDeviceStatus(
     pthread_mutex_unlock(&g_lock);
 }
 
-uint64_t
-PlatformAndroid_DeviceMemoryBytes(void)
-{
-    long const pages = sysconf(_SC_PHYS_PAGES);
-    long const page_bytes = sysconf(_SC_PAGESIZE);
-    if( pages <= 0 || page_bytes <= 0 )
-        return 0u;
-    return (uint64_t)pages * (uint64_t)page_bytes;
-}
-
 void
 PlatformAndroid_DeviceStatus(
     int* battery_percent,

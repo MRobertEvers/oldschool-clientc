@@ -15,8 +15,8 @@
  *   it is in the presented window. The scene sends them (ZONE_BEGIN .. adds
  *   .. ZONE_END, ZONE_DROP, WORLD_PRESENT: render/torirs_render.h); this
  *   module bakes and uploads them after the frame, holds a draw of one not up
- *   yet, tells the world job a pending window is prepared, and draws no world
- *   while the presented window is not whole (the replace path).
+ *   yet, tells the scene which are up, and draws no world while a window built
+ *   in place is not whole (the replace path).
  *
  *   THE RETAINED GROUP's page buffers (the pool, below): animated-loc poses
  *   and changed locs, drawn per element, in TRSPK_PAGE_VERTICES buffers a
@@ -42,9 +42,8 @@
  *   part of it is asked of the frame's ledger first (src/ledger/ledger.h): a
  *   record baked (LEDGER_BAKE, its vertices), a buffer made (LEDGER_BUFFER)
  *   and a piece of a zone sent (LEDGER_UPLOAD, its KB and its GPU bytes). It is
- *   not this module's to know how long a frame is. A stage waiting for its
- *   swap has no deadline, so a slow device takes more frames, not longer
- *   ones.
+ *   not this module's to know how long a frame is: a slow device takes more
+ *   frames, not longer ones.
  *
  *   NO WRITE INTO A BUFFER A FRAME MAY BE DRAWING FROM. A zone's buffer is
  *   written once, before it is first drawn, and never again; a dropped
@@ -56,30 +55,11 @@
  *
  *   THE REPLACE PATH. A window presented before every zone of it is up (a
  *   build in place: the first build, a blocking rebuild, a renderer switch,
- *   an editor load; a stage presented unprepared; a GPU loss) draws no world
+ *   an editor load; a GPU loss) draws no world
  *   at all until it is whole -- the scene says so (ToriDraw_SceneWorldPending)
  *   and the app shows "Loading - please wait." -- and is drawn whole on the
- *   frame after. A stage presented prepared is drawn at once.
- *
- *   THE STAGE. A background rebuild sends the next window's zones beside the
- *   drawn one, a few a frame (ToriDraw_SceneStageStep); a zone the renderer
- *   already holds under its key is KEPT, not sent, and costs nothing. With
- *   caps.stage_prebake (every lane, low memory too) the sent zones are baked
- *   and uploaded as they come, while the zones' buffers stay within
- *   caps.gpu_world_cap_bytes: the buffers the zones hold (the drawn window's
- *   and the stage's so far, not the free list's) and the next zone's size
- *   class (trspk_bake_zone_prebake_fits). Once the scene has sent them all
- *   and every one is up, the module says "prepared" (whole)
- *   (ToriDraw_SceneStageMarkPrepared), which the job's swap waits for; if the
- *   prebake stopped at the cap with zones left, it says "prepared" unbaked at
- *   once, and those are baked after the present on the replace path (the
- *   drawn window's zones the new one does not keep go at the present and
- *   give their room). Without stage_prebake nothing of the stage is baked
- *   before its present: "prepared" is said as soon as every zone has arrived.
- *   Whether a stage is held at all is the job's, asked on measured memory
- *   before anything of it is sent (WorldRebuildJob_StageDecide: the element
- *   id space, the heap's budget, a device's rule); the GPU cap is this
- *   module's, zone by zone.
+ *   frame after. A stream's zones join the window it presented, and are no
+ *   holes in it.
  *
  * HOW A RENDERER USES IT
  *
@@ -90,8 +70,8 @@
  *   frame end   trspk_bake_drawn(&bake, render_start_us) when the frame is
  *               drawn: this is the renderer the host's step is for
  *   host        trspk_bake_host_step(ledger, can_upload) once a frame, after
- *               the draw, drawn or not: bake, upload, prepared, the replace
- *               path's end, the stage's GPU figures, the pool's step
+ *               the draw, drawn or not: bake, upload, the replace path's
+ *               end, the pool's step
  */
 
 #include "trspk_zone.h"
@@ -107,11 +87,7 @@ struct ToriDraw_Scene;
 /* What changes the plan; the renderer's to say, at init. */
 struct TRSPK_BakeCaps
 {
-    /* A pending window's zones are baked and uploaded before its present,
-     * within gpu_world_cap_bytes (false: baked after it). */
-    bool stage_prebake;
-    /* Bytes a vertex of a zone takes on the GPU: the zones' bytes, what a
-     * stage's record costs (ToriDraw_SceneSetStageRecordBytes), the profile's
+    /* Bytes a vertex of a zone takes on the GPU: the zones' bytes, the profile's
      * MB. */
     uint32_t vertex_bytes;
     /* Bytes a vertex of the retained group's page buffers takes, when it is
@@ -121,10 +97,9 @@ struct TRSPK_BakeCaps
     /* The zone vertex's attribute formats and the buffer's usage hint, for
      * the bake profile (a static string, e.g. "f32x3 un8x4 ... STATIC"). */
     char const* layout;
-    /* The zones' GPU buffer bytes a stage's prebake may take the table to
-     * (trspk_bake_gpu_cap_bytes; the job reports it, ToriDraw_SceneStageGpu).
-     * 0: no GPU cap (GL3 and D3D9, which never held the world only on the
-     * GPU). */
+    /* The bytes of the zones' buffers past which free ones go before another
+     * is made (trspk_bake_gpu_cap_bytes; trspk_zone.h THE BUFFERS). 0: no GPU
+     * cap (GL3 and D3D9). */
     uint64_t gpu_world_cap_bytes;
     /* The zone scratch's vertex: the lane's world vertex. */
     enum TRSPK_VertexFormat zone_format;
@@ -142,11 +117,8 @@ struct TRSPK_BakeCaps
 
 /* The world vertex pages a scene may take (the largest seen, Falador's 67,
  * plus a fifth: logs/taskq/bake_design/NOTES.md 6.4), and the GPU cap that
- * gives: two of the largest scenes (normal: any rebuild's drawn and next
- * window prebake whole), or in low memory mode (the player's choice,
- * TORIRS_LOW_MEMORY) the largest scene and sixteen pages -- what one build
- * held before zones and a little more: a dense rebuild prebakes what fits
- * and bakes the rest after its present. */
+ * gives: two of the largest scenes, or in low memory mode (the player's choice,
+ * TORIRS_LOW_MEMORY) the largest scene and sixteen pages. */
 #define TRSPK_BAKE_SCENE_PAGE_CAP 80u
 
 uint64_t
@@ -211,13 +183,9 @@ struct TRSPK_BakeBackend
     void* ctx;
     /* Its clock, microseconds. */
     uint64_t (*now_us)(void* ctx);
-    /* The renderer's scene: the module asks it whether a stage's zones were
-     * all sent (ToriDraw_SceneStageSent), and tells it a stage is prepared,
-     * the world pending, the stage's GPU figures. */
+    /* The renderer's scene: the module tells it which zones are up, and that
+     * the world is pending. */
     struct ToriDraw_Scene* const* scene;
-    /* Optional: the stage was just reported prepared (once per stage, and
-     * again after a GPU reset), for the renderer's telemetry. */
-    void (*stage_prepared)(void* ctx, int stage_id);
     /* Optional, profiling only: fences the GPU has not passed (NULL: 0). */
     uint32_t (*gpu_lag)(void* ctx);
     /* Optional, profiling only: the GPU and driver as the platform names it
@@ -265,9 +233,7 @@ struct TRSPK_BakeBackend
 
 /* Frame locked: vertices baked a frame, and while the presented window has
  * holes a page more. Three 65,536-vertex pages are ~5 ms of bake on a
- * desktop; a 25,000-record stage (~2.5M vertices) is then prepared in ~13
- * frames, inside the job's 30-frame deadline -- at one page it was promoted
- * every time. */
+ * desktop; 25,000 records (~2.5M vertices) are then up in ~13 frames. */
 #define TRSPK_BAKE_LOCKED_VERTICES (3u * 65536u)
 #define TRSPK_BAKE_LOCKED_INPLACE_VERTICES (4u * 65536u)
 /* Frame locked, the most a frame's last zone may run over the count before
@@ -290,10 +256,6 @@ struct TRSPK_Bake
     /* Writes into a retained-group page the GPU may be drawing from. */
     uint64_t pose_writes;
     uint64_t pose_write_bytes;
-    /* After-frame steps since the stage's zones were all sent. */
-    uint32_t stage_sent_frames;
-    /* The scene was told the open stage is prepared. */
-    bool stage_prepared_said;
     struct TRSPK_BakePool pool;
     struct TRSPK_ZoneTable* zones;
 };
@@ -311,9 +273,8 @@ trspk_bake_free(struct TRSPK_Bake* bake);
  * The GPU no longer holds what was uploaded: a context that came back
  * (WebGL, EGL), a D3D9 device Reset. The pool's and the zones' buffers are
  * forgotten (not deleted: they went with the context), every zone is queued
- * to be baked again from its records (a zone keeps no CPU copy), a presented
- * window that is not whole now takes the replace path, and a stage the scene
- * was told is prepared is not any more until it is up again. The back end
+ * to be baked again from its records (a zone keeps no CPU copy), and a presented
+ * window that is not whole now takes the replace path. The back end
  * marks its own copies (the retained group's) dirty.
  */
 void
@@ -439,38 +400,13 @@ trspk_bake_host_step(
     struct Ledger* ledger,
     bool can_upload);
 
+/* The bytes the zones of the renderer that drew last filled on the GPU; 0
+ * before one did. */
+uint64_t
+trspk_bake_host_world_bytes(void);
+
 /* Has it a zone to bake or send? */
 bool
 trspk_bake_host_waits(void);
-
-/*
- * The heap margin a background stage leaves of a fixed heap budget (the web
- * page's reservation) beside the tracked heap and the second scene's
- * estimate: what the memory tree does not track (WorldRebuildJob_StageDecide,
- * app_world_job.c; twice this in low memory mode).
- */
-#define TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES (64ull << 20)
-
-/*
- * THE DEVICE'S CAP (a phone: logs/taskq/rebuild_bake_review3, finding 1). A
- * stage holds a second scene's world beside the drawn one -- its elements
- * and models in the heap, its vertices on the GPU, all of it the same RAM on
- * a phone -- and a device that cannot spare it kills the process inside the
- * peak. So two scenes' world bytes may take at most
- * TRSPK_BAKE_DEVICE_WORLD_SHARE-th of the memory the device reports; past
- * that the job builds in place behind the loading box. A device that reports
- * nothing (0) is taken for the smallest the client supports, a 2 GB tablet.
- *
- * At 52 bytes a vertex, one scene over every standable square of the rev 242
- * cache is 41 MiB at the median, 167 at p95, 257 at p99, 477 at most. An
- * eighth: a 2 GB device stages two median scenes (256 MiB cap) and builds a
- * p95 region in place; 3-4 GB stage to p95; 6 GB to p99; 8 GB and up stage
- * every region.
- */
-#define TRSPK_BAKE_DEVICE_DEFAULT_BYTES (2ull << 30)
-#define TRSPK_BAKE_DEVICE_WORLD_SHARE 8u
-
-uint64_t
-trspk_bake_device_world_cap_bytes(uint64_t device_bytes);
 
 #endif

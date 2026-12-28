@@ -3107,14 +3107,12 @@ es2_init_gl(
         goto fail;
 
     /* A context that comes up after zones were uploaded: what the old
-     * context held is gone. Nothing of it is drawn until it is up again, the
-     * scene hears a stage it was told is prepared is not any more, and every
+     * context held is gone. Nothing of it is drawn until it is up again, and every
      * zone is baked again from its records (a zone keeps no CPU copy). */
     if( trspk_zone_gpu_bytes(renderer->bake.zones, 1u) > 0u )
         trspk_bake_gpu_reset(&renderer->bake);
-    /* Both world passes can hold a staged window's zones beside the drawn
-     * one (core/trspk_zone.h). */
-    ToriDraw_SceneSetStageSupported(scene, true);
+    /* Both world passes draw zones (core/trspk_zone.h). */
+    ToriDraw_SceneSetRetained(scene, true);
     trspk_zone_origin_cache_reset(&renderer->zone_origin);
     TORIRS_LOG("%s: renderer up (%s world pass)\n", g_es2_name, world_pass);
     return true;

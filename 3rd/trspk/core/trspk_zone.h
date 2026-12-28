@@ -14,7 +14,7 @@
  * coordinate (world tile >> 3); a 104-tile scene is a 13 x 13 window of them.
  * The command contract is render/torirs_render.h's (TORIRSRC_ZONE_BEGIN ..
  * TORIRSRC_WORLD_PRESENT); the scene's side is toridraw_scene.c's
- * (ToriDraw_SceneWorldBegin .. End, ToriDraw_SceneStageBegin .. the adoption).
+ * (ToriDraw_SceneWorldBegin .. End; THE STREAM, toridraw_scene.h).
  *
  * THE RULES
  *
@@ -31,27 +31,24 @@
  *   at the zone's origin less the presented window's base
  *   (trspk_zone_origin). Moving the scene base rewrites no vertex.
  *
- *   The window is the only swap. Zones outside the presented window are not
- *   drawn, so the next scene's zones can sit uploaded for as many frames as
- *   it takes. The zones begun since the last WORLD_PRESENT are the PENDING
- *   window; when the scene says it has sent all of them
- *   (ToriDraw_SceneStageSent) and every one is uploaded, the module says
- *   "prepared" (ToriDraw_SceneStageMarkPrepared), which the world job's swap
- *   waits for. A window presented before its zones are all up (a build in
- *   place: a blocking rebuild, the first build, a renderer switch, an editor
- *   load; a swap forced by its deadline; a GPU loss) takes the REPLACE PATH:
- *   no world is drawn and the app shows "Loading - please wait." until every
- *   zone of it is up (trspk_bake.h).
+ *   Zones outside the presented window are not drawn. A build in place (a
+ *   blocking rebuild, a renderer switch, an editor load) sends its window's
+ *   zones and presents it at once: until every one is up it takes the REPLACE
+ *   PATH, as a GPU loss does: no world is drawn and the app shows "Loading -
+ *   please wait." (trspk_bake.h). A stream presents its window first, and its
+ *   zones JOIN it one at a time: each is no hole in the window, and is drawn
+ *   once it is up and the scene shows it (ToriDraw_SceneStreamZoneUp).
  *
- *   THE CHUNKED BAKE. The host's step (trspk_bake_host_step) bakes QUEUED
- *   zones -- those this frame's draws were held on first, then the presented
- *   window's, then the rest in arrival order -- as the frame's ledger allows
+ *   THE CHUNKED BAKE. The host's step (trspk_bake_host_step) bakes the
+ *   presented window's QUEUED zones -- those this frame's draws were held on
+ *   first, then in arrival order -- as the frame's ledger allows
  *   (ledger/ledger.h), a RECORD at a time. One zone is under way at a time
  *   (TRSPK_ZoneTable::baking): its records go into the scratch one after
  *   another, then it takes a buffer and the scratch is sent into it, in pieces
- *   of the lane's size (TRSPK_BakeCaps::piece_bytes) or whole. Each of those is asked for, and a zone stopped
- *   part way keeps its scratch and its buffer and is carried on first the
- *   next frame; until its last piece is in it is QUEUED, held and never
+ *   of the lane's size (TRSPK_BakeCaps::piece_bytes) or whole. Each of
+ *   those is asked for, and a zone stopped part way keeps
+ *   its scratch and its buffer and is carried on first the next frame; until
+ *   its last piece is in it is QUEUED, held and never
  *   drawn. Frame locked, a zone starts whenever any of the frame's vertices
  *   are left, and the frame's last zone runs over them by at most
  *   TRSPK_BAKE_LOCKED_OVERRUN_VERTICES (a zone that ends within that is baked
@@ -93,10 +90,9 @@
  *   that finds no free buffer makes one and leaves the free list alone,
  *   unless the zones' buffers would pass the lane's GPU cap
  *   (caps.gpu_world_cap_bytes): then free buffers no frame reads go first;
- *   and while the presented window has holes (a build in place, a window
- *   presented before it was up) free buffers no frame reads, of as many
- *   vertices, go first on every lane: a build in place is paid for out of
- *   the free list, which neither survives nor grows across it (D3D9 and GL3
+ *   and while the presented window has holes (a build in place) free
+ *   buffers no frame reads, of as many vertices, go first on every lane: a
+ *   build in place is paid for out of the free list, which neither survives nor grows across it (D3D9 and GL3
  *   have no GPU cap). So a rebuild holds the drawn window, the next one and
  *   the free list's cap at most, and at rest the drawn window and the cap.
  *   A rebuild after a build in place (a login, a teleport) makes its
@@ -128,7 +124,7 @@
  *       (the scene keeps a zone only when its members match the records one
  *       for one, in order), with the new
  *       element's model (a GPU loss bakes the zone again from it). The new
- *       elements are as built, so the old hides go; the adoption's
+ *       elements are as built, so the old hides go; the
  *       ANIM_LOADs and the loc changes carried over hide again after it. A
  *       record that names no element (removed or changed since its zone was
  *       sent) stays hidden. A record the new scene draws that was never
@@ -154,7 +150,7 @@
  *   1. Init. trspk_bake_init with its TRSPK_BakeCaps (zone_format: the
  *      scratch's vertex; vertex_bytes; low_memory: the player's toggle;
  *      gpu_world_cap_bytes when the world is held only on the GPU) and
- *      ToriDraw_SceneSetStageSupported(scene, true).
+ *      ToriDraw_SceneSetRetained(scene, true).
  *
  *   2. Backend (TRSPK_BakeBackend), the lane's GL or D3D calls only:
  *        buffer_create make a buffer of `vertices` (a size class) of its
@@ -197,9 +193,7 @@
  *                      do not delete it.
  *        zone_window   optional, telemetry: a window was presented
  *                      ("present") or became whole ("whole"), with its
- *                      counts; trspk_zone_window_json / _text format it, and
- *                      trspk_zone_stage_summary / _json say a prepared stage
- *                      (stage_prepared).
+ *                      counts; trspk_zone_window_json / _text format it.
  *
  *   3. Events. ZONE_BEGIN / _END / _DROP / _KEEP and WORLD_PRESENT ->
  *      trspk_zone_command; BATCH3D_MODEL_ADD -> trspk_zone_add_batch with the
@@ -222,7 +216,7 @@
  *      table needs one binding per table slot (TRSPK_ZONE_CAP).
  *
  *   5. Frame. trspk_bake_drawn when the frame is drawn; the host's step after
- *      it bakes, uploads, reports prepared and ends the replace path. A GPU loss is trspk_bake_gpu_reset:
+ *      it bakes, uploads and ends the replace path. A GPU loss is trspk_bake_gpu_reset:
  *      every zone is baked again from its records (a zone keeps no CPU copy).
  *
  * The scene groups elements by zone itself (toridraw_scene.c, td_zone_*) and
@@ -243,8 +237,8 @@
 #define TRSPK_ZONE_UNITS (TRSPK_ZONE_TILES * 128)
 /* Live zones at once: the largest window a scene sends
  * (TORIDRAW_ZONE_WINDOW_MAX_SIDE squared: a 512-tile editor or offline load,
- * built in place) and room beside it; or the drawn and the pending 104-tile
- * windows a background rebuild holds (338). Each slot is one binding a lane
+ * built in place) and room beside it; or the 104-tile
+ * windows two rebuilds in a row leave drawn (338). Each slot is one binding a lane
  * draws a zone's buffer through (twice, Post-TFA OSRS's projector), so a
  * lane's binding space is sized by it. The table's loops run to the highest
  * slot in use (TRSPK_ZoneTable::high), not to this. */
@@ -260,7 +254,7 @@
  * list is what a player at rest holds beyond the drawn window: at 4 M (64 MiB)
  * the pool, filled at rest by the buffers made ahead, put 52 MB on WebGL2's
  * resting GPU buffers (89-93 -> 141-145 MB) and D3D9's blocking peak went 161
- * -> 290 MB, for no clear gain in a slow device's stage frames (2026-12-14).
+ * -> 290 MB, for no clear gain in a slow device's frames (2026-12-14).
  * The cap in use is the lower of this and what the last two windows took
  * (TRSPK_ZoneTable::need_vertices). */
 #define TRSPK_ZONE_FREE_KEEP_VERTICES (1u << 20)
@@ -321,6 +315,9 @@ struct TRSPK_Zone
     bool kept;
     /* Drawn: in the presented window. */
     bool presented;
+    /* Sent or kept into the drawn window after its present
+     * (trspk_zone_join_window): the scene waits to hear it is up. */
+    bool joined;
     /* A draw was held on it since the last bake: it is baked first. */
     bool wanted;
     /* Dropped (ZONE_DROP) after it left the presented window: drawn no more,
@@ -453,11 +450,9 @@ struct TRSPK_ZoneTable
     /* The window has every zone up ("whole" said once a present). */
     bool window_whole;
     /* Since the last present: whether a zone was begun, the frame step the
-     * first was, and the uploads and bytes. */
+     * first was. */
     bool since_begun;
     uint32_t since_first_frame;
-    uint32_t since_uploads;
-    uint64_t since_bytes;
     /* At the last present: its frame step and counts (for "whole"). */
     struct TRSPK_ZoneWindowStats presented_stats;
     uint32_t present_frame;
@@ -548,6 +543,23 @@ trspk_zone_end(
     int zone_x,
     int zone_z);
 
+/* The zone just ended or kept is the drawn window's from here, drawn when it
+ * is up (ZONE_END or ZONE_KEEP with size_zones 1): the scene is told then
+ * (ToriDraw_SceneStreamZoneUp), and goes on drawing what it replaces until it
+ * has heard. */
+void
+trspk_zone_join_window(
+    struct TRSPK_Bake* bake,
+    int zone_x,
+    int zone_z,
+    uint32_t tag);
+
+/* Zone `z` was uploaded (the bake's). */
+void
+trspk_zone_say_up(
+    struct TRSPK_Bake* bake,
+    uint32_t z);
+
 void
 trspk_zone_drop(
     struct TRSPK_Bake* bake,
@@ -633,10 +645,6 @@ trspk_zone_origin(
 bool
 trspk_zone_window_whole(struct TRSPK_ZoneTable const* table);
 
-/* Every pending zone is on the GPU, and none is still receiving. */
-bool
-trspk_zone_pending_uploaded(struct TRSPK_ZoneTable const* table);
-
 /* A zone of the presented window is live (the black-world watch: something
  * is meant to be drawn). */
 bool
@@ -648,8 +656,7 @@ trspk_zone_gpu_bytes(
     struct TRSPK_ZoneTable const* table,
     uint32_t vertex_bytes);
 
-/* Bytes the zones' bakes filled (not their buffers' size classes): what the
- * job's stage estimate is counted in. */
+/* Bytes the zones' bakes filled (not their buffers' size classes). */
 uint64_t
 trspk_zone_filled_bytes(
     struct TRSPK_ZoneTable const* table,

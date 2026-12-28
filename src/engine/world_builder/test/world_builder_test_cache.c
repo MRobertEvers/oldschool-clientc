@@ -13,6 +13,7 @@
 #include "world/map/heightmap.h"
 #include "world/map/minimap.h"
 #include "engine/world_builder/world_builder.h"
+#include "engine/world_builder/world_wire_parts.h"
 #include "painters/painters.h"
 #include "painters/scene_occluders.h"
 #include "platform/platform_x_io.h"
@@ -41,6 +42,8 @@
 #include <toridraw_scene.h>
 #include <toridraw_element_id.h>
 #include <toridraw_shared_model.h>
+#include <toridraw_alloc.h>
+#include <toridraw_animation.h>
 
 /* The current revision's cache, beside src/ where the target runs it. It
  * was an absolute path to cache.jan2026, which no checkout has and whose name
@@ -1614,10 +1617,6 @@ test_world_builder_stepped(void)
                  * build's zones (the static world's events are queued past
                  * the cap, and a kept zone's entries live until here). */
                 ToriDraw_SceneFrameEnd(scene);
-                /* The host's reap (app_slice_early): the worlds these
-                 * builds replaced in place have no model left to free. */
-                if( scene->graveyard_count == 0 )
-                    World_ArenasReap();
             }
             if( rep == 0 )
                 heap_after_first = heap_in_use();
@@ -1795,25 +1794,297 @@ wb_entity_checksum(struct World* world)
     return h;
 }
 
+/* What the client does with a world's removals (App_WorldDrainEntityRemoved). */
+static void
+wb_drain_removed(
+    struct World* world,
+    struct ToriDraw_Scene* scene)
+{
+    for( int i = 0; i < world->event_count; i++ )
+        if( world->events[i].kind == WorldEventKind_EntityRemoved &&
+            world->events[i].element_id >= 0 )
+            ToriDraw_SceneElementRemove(scene, world->events[i].element_id);
+    world->event_count = 0;
+}
+
+/* Take one centrepiece in 90 out of the world, as LOC_DELs would. */
+static void
+wb_take_away(
+    struct WorldBuilder* builder,
+    int* count)
+{
+    enum
+    {
+        MAX = 64
+    };
+    struct World_EntityPool* pool = &builder->world->entities.scenery;
+    struct WorldEntityFacet_GridPosition at[MAX];
+    int seen = 0;
+    int n = 0;
+
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL && n < MAX;
+         i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Scenery const* sc = World_EntityPoolGet(pool, i);
+
+        if( sc->shape == 10 && seen++ % 90 == 7 )
+            at[n++] = sc->grid_position;
+    }
+    for( int i = 0; i < n; i++ )
+        WorldBuilder_ApplyLocChange(builder, at[i].x, at[i].z, at[i].level, -1, 10, 0);
+    wb_drain_removed(builder->world, builder->scene);
+    *count = n;
+}
+
+/* The renderer of a stream: the zones it was sent and has not yet up. */
+struct WbStreamRenderer
+{
+    struct
+    {
+        int x;
+        int z;
+        uint32_t tag;
+    } baking[256];
+    int count;
+};
+
+/* Is any of zone `zone`'s ground still to come (its loc-less tiles too)? */
+static bool
+wb_stream_zone_waits(
+    struct ToriDraw_Scene* scene,
+    struct World* world,
+    int zone,
+    int size)
+{
+    for( int z = zone / size * 8; z < zone / size * 8 + 8; z++ )
+        for( int x = zone % size * 8; x < zone % size * 8 + 8; x++ )
+        {
+            int const id = World_TerrainElementAt(world, x, z, 0);
+
+            if( id >= 0 )
+                return ToriDraw_SceneElementWaits(scene, id);
+        }
+    return false;
+}
+
 /*
- * WorldBuilder_HotSwap on Lumbridge. World 1 holds scene X, built in place,
- * plus a player and an npc with their own dynamic elements. Scene Y is built
- * a unit at a time into a staging world on its own pools -- world 1 unchanged
- * between every unit -- and swapped into world 1. The result must be what a
- * build of Y in place leaves (the stepped build's state checksum), the
- * entities and their elements untouched, the old scene's elements gone (the
- * live element count back to one scene's worth), and repeats must not grow
- * the heap. The retained renderer's stream (render/torirs_render.h) is the
- * zones': view 0's static world cleared once, every zone sent whole or kept,
- * every new static element with a model one zone record, no per-element load,
- * one present, every zone of the old window kept or dropped. The repeats
- * alternate the two ways the client swaps: no stage (Soft3D, or a crowded
- * stage: the adoption sends the window as a build in place's) and a stage
- * (every GPU lane: the window's zones sent a few at a time before the swap,
- * app_world_job.c).
+ * Step `stage` to its end behind `builder`'s live world, land each zone as it is
+ * finished, and be its renderer: some zones are up at once, others several turns
+ * later. Between turns, what must hold on every frame of it.
+ */
+/* The sequences `from` has, as `to` has to see them to bind the same: a build
+ * reads how many frames there are, and none of them (world_maker.c). */
+static void
+wb_same_animations(
+    struct ToriDraw_Scene* to,
+    struct ToriDraw_Scene* from)
+{
+    for( int id = 0; id < 1 << 16; id++ )
+    {
+        struct ToriDraw_Animation const* const has = ToriDraw_SceneAnimationGet(from, id);
+        struct ToriDraw_Animation* anim;
+
+        if( !has || has->frame_count <= 0 )
+            continue;
+        anim = TORIDRAW_CALLOC(1, sizeof(*anim));
+        assert(anim);
+        anim->frame_count = has->frame_count;
+        if( has->skeletal )
+            anim->skeletal = TORIDRAW_CALLOC(1, sizeof(*anim->skeletal));
+        else
+        {
+            anim->frames = TORIDRAW_CALLOC((size_t)has->frame_count, sizeof(*anim->frames));
+            anim->base = TORIDRAW_CALLOC(1, sizeof(*anim->base));
+        }
+        ToriDraw_SceneAnimationAdd(to, id, anim);
+    }
+}
+
+/* Zone `zone` of `maker`, made, as bytes, and read onto the live scene. */
+static void
+wb_zone_over(
+    struct WorldBuilder* maker,
+    struct WorldBuilder* builder,
+    struct WorldRegionReader const* reader,
+    int zone)
+{
+    struct ToriDraw_WireOut out;
+    struct ToriDraw_WireIn in;
+
+    WorldBuilder_ZoneMake(maker, zone);
+    ToriDraw_WireOutGrow(&out, 1u << 16);
+    WorldBuilder_ZonePut(maker, zone, &out);
+    WorldBuilder_ZonePutDone(maker, zone);
+    ToriDraw_WireIn(&in, out.base, out.at);
+    WorldBuilder_ZoneGet(builder, &in, reader->map, reader->map_limit);
+    ToriDraw_WireOutFree(&out);
+}
+
+static void
+wb_stream_run(
+    struct ToriDraw_Scene* scene,
+    struct WorldBuilder* builder,
+    struct WorldBuilder* maker,
+    struct WorldRegionReader const* reader,
+    struct WorldZoneQueue const* queue,
+    int x_zones,
+    int keep_old,
+    int rep)
+{
+    enum
+    {
+        SIDE = 13,
+        ZONES = SIDE * SIDE
+    };
+    struct World* world = builder->world;
+    struct WbStreamRenderer renderer = { 0 };
+    struct WbZoneStream sum = { 0 };
+    bool older[ZONES];
+    bool edge[ZONES];
+    int const slots = TORIDRAW_SCENE_MAX_ELEMENTS;
+    unsigned char* seen = calloc((size_t)slots, 1);
+    int edges = 0;
+    int seams = 0;
+    int torn = 0;
+    int undrawn = 0;
+    int turns = 0;
+    int building = 1;
+    int made = 0;
+    int full = 0;
+    uint32_t dice = 0x9E3779B9u * (uint32_t)(rep + 1);
+
+    assert(seen);
+    sum.whole = true;
+    for( int i = 0; i < ZONES; i++ )
+    {
+        int const x = i % SIDE * 8 + 4;
+        int const z = i / SIDE * 8 + 4;
+        int const id = World_TerrainElementAt(world, x, z, 0);
+
+        edge[i] = ToriDraw_SceneStreamZoneIsEdge(scene, i);
+        older[i] = id >= 0 && ToriDraw_SceneElementShown(scene, id) >= 0;
+        edges += edge[i];
+    }
+    TEST_ASSERT(keep_old ? edges > 0 : edges == 0, "a moved window has the old one's edge in it");
+    for( ; !ToriDraw_SceneStreamTurn(scene, SIDE / 2, SIDE / 2, 700) && turns < 4000; turns++ )
+    {
+        struct ToriDraw_EventQueue const* eq;
+        struct WbZoneStream now;
+        int left = 0;
+
+        for( int i = 0; i < ZONES; i++ )
+            left += ToriDraw_SceneStreamZoneIsEdge(scene, i);
+        if( left != 0 && left != edges )
+            torn++;
+        for( int i = 0; i < ZONES; i++ )
+        {
+            if( older[i] && wb_stream_zone_waits(scene, world, i, SIDE) )
+            {
+                int const id = World_TerrainElementAt(world, i % SIDE * 8 + 4, i / SIDE * 8 + 4, 0);
+
+                undrawn += id >= 0 && ToriDraw_SceneElementShown(scene, id) < 0;
+            }
+            if( left == 0 || older[i] || wb_stream_zone_waits(scene, world, i, SIDE) )
+                continue;
+            for( int n = 0; n < 9; n++ )
+            {
+                int const x = i % SIDE + n % 3 - 1;
+                int const z = i / SIDE + n / 3 - 1;
+
+                if( x >= 0 && z >= 0 && x < SIDE && z < SIDE && edge[x + z * SIDE] )
+                    seams++;
+            }
+        }
+        if( building )
+            wb_zone_over(maker, builder, reader, queue->zones[made++]);
+        building = made < queue->count;
+        wb_zone_stream_read(scene, &now, seen, slots);
+        sum.clears += now.clears;
+        sum.begins += now.begins;
+        sum.ends += now.ends;
+        sum.keeps += now.keeps;
+        sum.drops += now.drops;
+        sum.presents += now.presents;
+        sum.model_loads += now.model_loads;
+        sum.whole = sum.whole && now.whole;
+        eq = ToriDraw_SceneEvents(scene);
+        for( int i = 0; i < eq->count; i++ )
+        {
+            struct ToriDraw_Event const* ev = &eq->events[i];
+
+            if( ev->kind != TORIDRAW_EVENT_ZONE_END )
+                continue;
+            TEST_ASSERT(ev->zone.size == 1, "a zone sent into the drawn window says so");
+            assert(renderer.count < 256);
+            renderer.baking[renderer.count].x = ev->zone.x;
+            renderer.baking[renderer.count].z = ev->zone.z;
+            renderer.baking[renderer.count++].tag = ev->zone.tag;
+        }
+        for( int i = renderer.count - 1; i >= 0; i-- )
+        {
+            dice = dice * 1664525u + 1013904223u;
+            if( building && (dice >> 24) % 5 != 0 )
+                continue;
+            ToriDraw_SceneStreamZoneUp(
+                scene, renderer.baking[i].x, renderer.baking[i].z, renderer.baking[i].tag);
+            renderer.baking[i] = renderer.baking[--renderer.count];
+        }
+        ToriDraw_SceneFrameEnd(scene);
+    }
+    {
+        /* The last zones shown sent the last old ones away. */
+        struct WbZoneStream last;
+
+        wb_zone_stream_read(scene, &last, seen, slots);
+        sum.drops += last.drops;
+    }
+    TEST_ASSERT(turns < 4000, "the stream comes to its end");
+    TEST_ASSERT(torn == 0, "the old edge zones are replaced in one step");
+    TEST_ASSERT(seams == 0, "no new zone is shown beside an old edge");
+    TEST_ASSERT(undrawn == 0, "where an old zone stood there is always something drawn");
+    TEST_ASSERT(sum.whole && sum.begins == sum.ends, "every zone is sent whole");
+    TEST_ASSERT(sum.begins + sum.keeps == ZONES, "and each once, or kept");
+    TEST_ASSERT(sum.model_loads == 0, "nothing is loaded the per-element way");
+    TEST_ASSERT(
+        sum.clears == (keep_old ? 0 : 1), "nothing of a walk's old window is cleared wholesale");
+    TEST_ASSERT(sum.presents == 1, "the window moves once");
+    TEST_ASSERT(
+        sum.drops + sum.keeps == x_zones, "every zone of the old window is kept or dropped");
+    TEST_ASSERT(keep_old ? sum.keeps > 0 : sum.keeps == 0, "zones the same in both are kept");
+    if( rep < 2 )
+    {
+        TEST_ASSERT(
+            wb_zone_records_wrong(scene, seen, slots, &full) == 0,
+            "every new static element with a model is one zone record, sent or kept");
+        TEST_ASSERT(full > 0, "the new scene has static elements with models");
+        printf(
+            "region swap (%s): %d turns, zones sent=%d kept=%d carried=%d, old edge zones=%d, old "
+            "window %d zones\n",
+            keep_old ? "beside" : "in place",
+            turns,
+            sum.begins,
+            sum.keeps,
+            ToriDraw_SceneStreamLast(scene).carried,
+            edges,
+            x_zones);
+    }
+    free(seen);
+}
+
+/*
+ * WorldBuilder_RegionSwap on Lumbridge. World 1 holds scene X, built in place,
+ * plus a player and an npc with their own dynamic elements. The region of Y is
+ * built in a World and pools of its own -- world 1 unchanged between every unit
+ * -- and swapped into world 1; Y's zones are then made and shown one by one,
+ * with the test as the renderer that keeps zones (wb_stream_run). The end must be
+ * what a build of Y in place leaves, the entities untouched, the old scene's
+ * elements gone, and repeats must not grow the heap. The repeats alternate
+ * between a region built beside, the old window's zones standing in, and one built
+ * in the live world, with nothing left of the old; all but the first two take locs
+ * away before their zones are made.
  */
 void
-test_world_builder_hot_swap(void)
+test_world_builder_region_swap(void)
 {
     const char* cache_dir = getenv("CACHE_DIR");
     if( !cache_dir )
@@ -1822,7 +2093,7 @@ test_world_builder_hot_swap(void)
     struct stat st;
     if( stat(cache_dir, &st) != 0 || !S_ISDIR(st.st_mode) )
     {
-        printf("SKIP: hot swap: cache dir not found: %s\n", cache_dir);
+        printf("SKIP: region swap: cache dir not found: %s\n", cache_dir);
         return;
     }
 
@@ -1842,7 +2113,7 @@ test_world_builder_hot_swap(void)
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !disk )
     {
-        printf("SKIP: hot swap: could not open dat2 disk cache at %s\n", cache_dir);
+        printf("SKIP: region swap: could not open dat2 disk cache at %s\n", cache_dir);
         ToriRS_TaskQueue_Free(queue);
         CoopBridge_Free(coop);
         ToriRS_IOBatch_Free(io);
@@ -1855,7 +2126,7 @@ test_world_builder_hot_swap(void)
     const char* profile_name = profile_name_for_cache_dir(cache_dir);
     if( !profile_name || !RSCache_ProfileByName(profile_name, &profile) )
     {
-        printf("SKIP: hot swap: cache dir %s has no labelled profile\n", cache_dir);
+        printf("SKIP: region swap: cache dir %s has no labelled profile\n", cache_dir);
         RSCache_Dat2DiskFree(disk);
         ToriRS_TaskQueue_Free(queue);
         CoopBridge_Free(coop);
@@ -1930,6 +2201,7 @@ test_world_builder_hot_swap(void)
     unsigned long long const y_light = wb_lighting_checksum(world, scene);
     int const live_one_scene = ToriDraw_SceneElementLiveCount(scene);
     int const y_static = ToriDraw_ScenePoolCount(scene, TORIDRAW_SCENE_POOL_STATIC);
+    int const y_scenery = world->entities.scenery.active_count;
     /* And the blocking build of Y, which must agree with the stepped one. */
     srand(WB_TEST_SEED);
     WorldBuilder_RebuildCenterzone(builder, zone_y_x, zone_z, 104);
@@ -1939,9 +2211,10 @@ test_world_builder_hot_swap(void)
     }
 
     size_t heap_after_first = 0;
-    for( int rep = 0; rep < 4; rep++ )
+    for( int rep = 0; rep < 10; rep++ )
     {
-        bool const staged = (rep % 2) == 1;
+        int const keep_old = (rep % 2) == 0;
+        int taken_count = 0;
         int x_zones;
 
         /* X in place in world 1: the zones it sends or keeps are the drawn
@@ -1961,153 +2234,153 @@ test_world_builder_hot_swap(void)
             TEST_ASSERT(x_zones > 0, "X in place: its window has zones");
         }
 
-        /* Y beside it, in a staging world on its own pools, loads withheld. */
+        /* Y's region in a World and a scene of its own, as bytes, read beside
+         * what is drawn of X, or once that is gone. */
+        struct ToriDraw_Scene* maker_scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
+        struct World* maker_world = World_New();
+        struct WorldBuilder* maker = WorldBuilder_New(maker_world, provider, maker_scene, &varp);
         struct World* stage_world = World_New();
         struct WorldBuilder* stage = WorldBuilder_New(stage_world, provider, scene, &varp);
+        struct WorldRegionReader reader = { 0 };
+        struct WorldZoneQueue queue_y = { 0 };
+        struct ToriDraw_WireOut region;
+        WorldBuilder_SetSceneView(maker, WB_TEST_STAGE_VIEW);
+        ToriDraw_SceneSetDeferredPool(maker_scene, maker->static_pool);
+        /* The sequences the live scene has. */
+        wb_same_animations(maker_scene, scene);
         WorldBuilder_SetSceneView(stage, WB_TEST_STAGE_VIEW);
         ToriDraw_SceneSetDeferredPool(scene, stage->static_pool);
         ToriDraw_SceneFrameEnd(scene);
-
+        if( !keep_old )
+            WorldBuilder_PictureDrop(builder);
         srand(WB_TEST_SEED);
-        WorldBuilder_BuildBeginCenterzone(stage, zone_y_x, zone_z, 104);
+        WorldBuilder_BuildBeginCenterzone(maker, zone_y_x, zone_z, 104);
+        WorldBuilder_BuildModelsLate(maker);
+        WorldBuilder_BuildApart(maker);
         {
             int spent_calls = 0;
-            int units = 1;
+            int units = 0;
             int live_unchanged = 1;
-            while( !WorldBuilder_BuildStep(stage, wb_spent_always, &spent_calls) )
+            while( !WorldBuilder_RegionComplete(maker) )
             {
-                units++;
-                /* The live world between two units: still X, its entities
-                 * where they were. Checked on a sample of the units; every
-                 * unit would make the test minutes long. */
-                if( units % 16 == 0 )
+                int const ended = WorldBuilder_BuildStep(maker, wb_spent_always, &spent_calls);
+
+                TEST_ASSERT(!ended, "the region is complete before the build is");
+                if( ++units % 16 == 0 && keep_old )
                 {
                     struct WbState const now = wb_state(builder, world, scene);
                     if( now.total != x_state.total || wb_entity_checksum(world) != entities )
                         live_unchanged = 0;
                 }
             }
-            TEST_ASSERT(live_unchanged, "the live world is untouched while the staging build steps");
-            if( rep == 0 )
-                printf("hot swap: staging build %d units\n", units);
+            ToriDraw_WireOutGrow(&region, 1u << 20);
+            WorldBuilder_RegionPut(maker, &region);
+            WorldRegionReader_Begin(&reader, stage, region.base, region.at);
+            while( WorldRegionReader_Next(&reader) != WORLD_REGION_READ_DONE )
+            {
+                WorldRegionReader_Step(&reader, 1000);
+                if( keep_old )
+                {
+                    struct WbState const now = wb_state(builder, world, scene);
+                    if( now.total != x_state.total || wb_entity_checksum(world) != entities )
+                        live_unchanged = 0;
+                }
+            }
+            ToriDraw_WireOutFree(&region);
+            TEST_ASSERT(
+                live_unchanged, "the live world is untouched while the region is built and read");
         }
         {
             struct WbZoneStream ds;
             wb_zone_stream_read(scene, &ds, NULL, 0);
-            TEST_ASSERT(ds.begins == 0 && ds.adds == 0 && ds.keeps == 0 && ds.presents == 0,
-                "a deferred build sends no zone");
-            TEST_ASSERT(ds.model_loads == 0, "a deferred build emits no model load");
-        }
-        TEST_ASSERT(
-            ToriDraw_SceneElementLiveCount(scene) > live_x,
-            "while staged, both scenes are resident");
-        /* The staging builder's own state, before the swap moves it. */
-        {
-            struct WbState const staged = wb_state(stage, stage_world, scene);
-            TEST_ASSERT(wb_state_same(&staged, &y_in_place, "staged"), "staged Y == Y built in place");
+            TEST_ASSERT(
+                ds.begins == 0 && ds.adds == 0 && ds.keeps == 0 && ds.presents == 0 &&
+                    ds.model_loads == 0,
+                "the renderer hears nothing of a region being built");
+            TEST_ASSERT(
+                ds.clears == !keep_old, "but that its old picture goes, where it is to go first");
         }
 
-        /* The zone records the renderer is told of, the stage's and the
-         * swap's: one counter per element slot. */
-        int const seen_count = ToriDraw_SceneElementSlotCount(scene);
-        unsigned char* seen = calloc((size_t)(seen_count > 0 ? seen_count : 1), 1);
-        assert(seen);
-        int stage_begins = 0;
-        if( staged )
-        {
-            /* The GPU lanes' way (app_world_job.c): the staged window's zones
-             * go to the renderer a few hundred adds at a time while the live
-             * window is still drawn. */
-            struct WbZoneStream ss;
-            ToriDraw_SceneSetStageSupported(scene, true);
-            ToriDraw_SceneSetZoneWindow(scene,
-                stage->static_pool,
-                stage_world->_base_tile_x,
-                stage_world->_base_tile_z,
-                stage_world->_scene_size);
-            ToriDraw_SceneFrameEnd(scene);
-            ToriDraw_SceneStageBegin(scene, stage->static_pool);
-            while( !ToriDraw_SceneStageStep(scene, 512) )
-                ;
-            wb_zone_stream_read(scene, &ss, seen, seen_count);
-            stage_begins = ss.begins;
-            TEST_ASSERT(ss.whole && ss.begins == ss.ends, "the stage sends every zone whole");
-            TEST_ASSERT(ss.clears == 0 && ss.drops == 0 && ss.presents == 0,
-                "the stage clears, drops and presents nothing: the live window is still drawn");
-            TEST_ASSERT(ss.model_loads == 0, "the stage emits no model load");
-            if( rep == 1 )
-                printf("hot swap (stage): %d zones sent before the swap, %d adds\n", ss.begins, ss.adds);
-        }
-
-        ToriDraw_SceneFrameEnd(scene);
-        WorldBuilder_HotSwap(builder, stage);
+        WorldBuilder_RegionSwap(builder, stage, &queue_y);
         ToriDraw_SceneSetDeferredPool(scene, -1);
-        {
-            struct WbZoneStream ws;
-            int full = 0;
-            int wrong;
-            wb_zone_stream_read(scene, &ws, seen, seen_count);
-            wrong = wb_zone_records_wrong(scene, seen, seen_count, &full);
-            TEST_ASSERT(ws.clears == 1, "the swap clears view 0's static world once");
-            TEST_ASSERT(ws.presents == 1, "the swap presents one window");
-            TEST_ASSERT(ws.whole && ws.begins == ws.ends, "the swap sends every zone whole");
-            TEST_ASSERT(ws.model_loads == 0, "no per-element model load: the world goes out as zones");
-            TEST_ASSERT(ws.drops + ws.keeps == x_zones, "every zone of the old window is kept or dropped");
-            TEST_ASSERT(wrong == 0, "every new static element with a model is one zone record, sent or kept");
-            TEST_ASSERT(full > 0, "the new scene has static elements with models");
-            if( staged )
-                TEST_ASSERT(stage_begins + ws.keeps > 0, "the staged window went to the renderer");
-            if( rep < 2 )
-                printf(
-                    "hot swap (%s): clear=%d zones sent=%d kept=%d adds=%d dropped=%d present=%d "
-                    "(static elements with models %d, old window %d zones)\n",
-                    staged ? "stage" : "no stage", ws.clears, ws.begins, ws.keeps, ws.adds, ws.drops,
-                    ws.presents, full, x_zones);
-        }
-        free(seen);
-        if( staged )
-            ToriDraw_SceneSetStageSupported(scene, false);
-        /* The swap buries the old scene's models; the client frees them over
-         * the next frames (app_slice_early), this test at once. */
-        TEST_ASSERT(scene->graveyard_count > 0, "the swap defers the old scene's model frees");
-        while( ToriDraw_SceneGraveyardDrain(scene, 4096) > 0 )
-            ;
-
-        {
-            struct WbState const swapped = wb_state(builder, world, scene);
-            TEST_ASSERT(wb_state_same(&swapped, &y_in_place, "swapped"), "swapped Y == Y built in place");
-            TEST_ASSERT(wb_lighting_checksum(world, scene) == y_light, "swapped lighting == in place");
-        }
-        TEST_ASSERT(world->load_complete, "the live world is loaded after the swap");
-        TEST_ASSERT(!stage_world->load_complete, "the staging world holds the old scene, unloaded");
-        TEST_ASSERT(wb_entity_checksum(world) == entities, "the entity pools are untouched by the swap");
-        TEST_ASSERT(ToriDraw_SceneElementIsLive(scene, player_element), "the player's element survived");
+        TEST_ASSERT(world->load_complete, "the live world is loaded as soon as its region is in");
+        TEST_ASSERT(
+            wb_entity_checksum(world) == entities, "the entity pools are untouched by the swap");
+        TEST_ASSERT(
+            ToriDraw_SceneElementIsLive(scene, player_element), "the player's element survived");
         TEST_ASSERT(ToriDraw_SceneElementIsLive(scene, npc_element), "the npc's element survived");
         TEST_ASSERT(
-            ToriDraw_ScenePoolCount(scene, stage->static_pool) == 0,
-            "the staging pool is empty after the swap");
-        TEST_ASSERT(
-            ToriDraw_SceneElementLiveCount(scene) == live_one_scene,
-            "the old scene's elements are gone: one scene's worth resident");
-        TEST_ASSERT(
-            ToriDraw_ScenePoolCount(scene, TORIDRAW_SCENE_POOL_STATIC) == y_static,
-            "the live static pool holds exactly the new scene");
-        ToriDraw_SceneFrameEnd(scene);
+            world->entities.scenery.active_count == y_scenery,
+            "every record of Y is there before any zone is");
+        /* The game changes the world before its zones are made: what it takes
+         * away is still what lights the locs beside it. */
+        if( rep >= 2 )
+            wb_take_away(builder, &taken_count);
 
+        wb_stream_run(scene, builder, maker, &reader, &queue_y, x_zones, keep_old, rep);
+        ToriMem_Free(ToriMem_Scene(), queue_y.zones);
+        WorldRegionReader_End(&reader);
+        WorldBuilder_BuildAbort(maker);
+        WorldBuilder_Free(maker);
+        World_Free(maker_world);
+        ToriDraw_SceneFree(maker_scene);
+
+        TEST_ASSERT(!ToriDraw_SceneStreamOpen(scene), "the stream ends when every zone is shown");
+        while( ToriDraw_SceneGraveyardDrain(scene, 4096) > 0 )
+            ;
+        TEST_ASSERT(
+            ToriDraw_ScenePoolCount(scene, stage->static_pool) == 0,
+            "nothing of it is left on its way");
         WorldBuilder_Free(stage);
         World_Free(stage_world);
-        /* The host's reap (app_slice_early), the graveyard drained:
-         * the old world's arena goes back to the pool for the next stage. */
-        TEST_ASSERT(scene->graveyard_count == 0, "the graveyard is drained before the reap");
-        TEST_ASSERT(World_ArenasReap() >= 1, "the swapped-out world's arena was retired");
-        /* After one swap of each kind. */
-        if( rep == 1 )
+        if( rep < 2 )
+        {
+            struct WbState const swapped = wb_state(builder, world, scene);
+            TEST_ASSERT(
+                wb_state_same(&swapped, &y_in_place, "streamed"), "streamed Y == Y built in place");
+            TEST_ASSERT(
+                wb_lighting_checksum(world, scene) == y_light, "streamed lighting == in place");
+            TEST_ASSERT(
+                ToriDraw_SceneElementLiveCount(scene) == live_one_scene,
+                "the old scene's elements are gone: one scene's worth resident");
+            TEST_ASSERT(
+                ToriDraw_ScenePoolCount(scene, TORIDRAW_SCENE_POOL_STATIC) == y_static,
+                "the live static pool holds exactly the new scene");
+        }
+        else
+        {
+            /* The same taken from Y built in place. */
+            struct WbState const changed = wb_state(builder, world, scene);
+            unsigned long long const changed_light = wb_lighting_checksum(world, scene);
+            int again = 0;
+
+            srand(WB_TEST_SEED);
+            WorldBuilder_RebuildCenterzone(builder, zone_y_x, zone_z, 104);
+            wb_take_away(builder, &again);
+            {
+                struct WbState const in_place = wb_state(builder, world, scene);
+
+                TEST_ASSERT(taken_count > 0 && again == taken_count, "locs were taken away");
+                TEST_ASSERT(
+                    wb_state_same(&changed, &in_place, "changed"),
+                    "taken before its zone == taken after");
+                TEST_ASSERT(
+                    wb_lighting_checksum(world, scene) == changed_light,
+                    "and nothing beside it is lit otherwise");
+            }
+        }
+        ToriDraw_SceneFrameEnd(scene);
+        /* As the client does when a world is whole (app_world_stream.c). */
+        ToriMem_PoolTrim(ToriMem_Worlds(), 0);
+        /* After each kind, more than twice: a loc's record is at its element's index, and
+         * by then both windows have been at both ends of the ids. */
+        if( rep == 7 )
             heap_after_first = heap_in_use();
     }
     {
         long const growth_kb = (long)(heap_in_use() - heap_after_first) / 1024;
-        printf("hot swap: repeats heap growth = %ld KB\n", growth_kb);
-        TEST_ASSERT(growth_kb < 256, "build X, stage Y, swap: repeats do not grow the heap");
+        printf("region swap: repeats heap growth = %ld KB\n", growth_kb);
+        TEST_ASSERT(growth_kb < 256, "build X, stream Y in: repeats do not grow the heap");
     }
 
     /* Abort mid-build: the staging pool's elements go with it, and the live

@@ -19,11 +19,19 @@ trspk_zone_command(
     if( command->kind == TORIRSRC_ZONE_BEGIN )
         trspk_zone_begin(bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_END )
+    {
         trspk_zone_end(bake, zone->zone_x, zone->zone_z);
+        if( zone->size_zones )
+            trspk_zone_join_window(bake, zone->zone_x, zone->zone_z, zone->tag);
+    }
     else if( command->kind == TORIRSRC_ZONE_DROP )
         trspk_zone_drop(bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_KEEP )
+    {
         trspk_zone_keep(bake, zone->zone_x, zone->zone_z, zone->tag, zone->keep, zone->keep_count);
+        if( zone->size_zones )
+            trspk_zone_join_window(bake, zone->zone_x, zone->zone_z, zone->tag);
+    }
     else
     {
         /* A lane hands this only the zone commands. */
@@ -107,25 +115,6 @@ trspk_zone_origin_next(
 }
 
 void
-trspk_zone_stage_summary(
-    struct TRSPK_Bake const* bake,
-    struct TRSPK_ZoneStageSummary* out)
-{
-    struct TRSPK_ZoneTable const* table;
-    assert(bake);
-    assert(out);
-    table = bake->zones;
-    memset(out, 0, sizeof(*out));
-    for( uint32_t z = 0u; z < table->high; z++ )
-        if( table->zones[z].pending )
-        {
-            out->zones++;
-            out->vertices += table->zones[z].used_vertices;
-        }
-    out->frames = table->since_begun ? bake->frame_serial - table->since_first_frame : 0u;
-}
-
-void
 trspk_zone_window_json(
     char* buf,
     size_t cap,
@@ -194,26 +183,6 @@ trspk_zone_window_text(
         stats->buffers_reused_up,
         stats->chunked,
         (unsigned long long)(pool_bytes >> 20));
-}
-
-void
-trspk_zone_stage_json(
-    char* buf,
-    size_t cap,
-    char const* renderer,
-    const struct TRSPK_ZoneStageSummary* summary)
-{
-    assert(buf);
-    assert(cap > 0u);
-    assert(renderer);
-    assert(summary);
-    snprintf(buf,
-        cap,
-        "{\"renderer\":\"%s\",\"zones\":%u,\"vertices\":%llu,\"frames\":%u}",
-        renderer,
-        summary->zones,
-        (unsigned long long)summary->vertices,
-        summary->frames);
 }
 
 /* ---- the slots ------------------------------------------------------------------ */

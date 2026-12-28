@@ -42,6 +42,18 @@ World_WireSceneGet(
     struct ToriDraw_WireIn* in,
     struct World* world);
 
+/* The scenery's provenance (TORIRS_LOC_PROVENANCE), which is not the scene's: right
+ * after the scene's own, on both sides. Nothing in a build without it. */
+void
+World_WireProvenancePut(
+    struct ToriDraw_WireOut* out,
+    struct World const* world);
+
+void
+World_WireProvenanceGet(
+    struct ToriDraw_WireIn* in,
+    struct World* world);
+
 /*
  * What a built scene holds, counted and checksummed: the game thread's view of
  * a world after a swap, for a log line, the page's black box (world_swap) and

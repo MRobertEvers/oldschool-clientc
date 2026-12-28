@@ -2,17 +2,16 @@
 #define TORIDRAW_WIRE_H
 
 /*
- * A byte stream for a world scene's PARTS: what the world rebuild's worker
- * half (src/taskworker/taskworker_world_rebuild.c) writes and its client
- * reads back into a scene of its own. The writer and the reader are one build,
- * so this is not a file format: no versions, no endianness, plain struct
- * bytes where a struct holds no pointer.
+ * A byte stream for a scene that is made in one address space and drawn in
+ * another (src/engine/world_builder/world_wire_parts.h). The writer and the
+ * reader are one build, so this is not a file format: no versions, no
+ * endianness, plain struct bytes where a struct holds no pointer.
  *
- * Writing is two passes over the same function: COUNT (no buffer, only the
- * size grows) and then WRITE into a block of exactly that size, so a part is
- * one allocation with no copy to frame it.
+ * Writing is into a block that grows (ToriDraw_WireOutGrow), or two passes over
+ * the same function: COUNT, only the size grows, and then into a block of
+ * exactly that size.
  *
- * Reading asserts every bound: a part that does not parse is the pair's bug.
+ * Reading asserts every bound: a stream that does not parse is a bug.
  */
 
 #include "toridraw_types.h"
@@ -28,10 +27,8 @@ struct ToriDraw_WireOut
     uint8_t* base;
     size_t cap;
     size_t at;
-    /* ToriDraw_WireOutWindow: `base` holds the stream's bytes [from, from +
-     * cap) and every other byte is counted, not written. */
-    size_t from;
-    int window;
+    /* `base` is its own, and made larger when it is full. */
+    int grows;
 };
 
 struct ToriDraw_WireIn
@@ -48,8 +45,7 @@ ToriDraw_WireOutCount(struct ToriDraw_WireOut* out)
     out->base = NULL;
     out->cap = 0;
     out->at = 0;
-    out->from = 0;
-    out->window = 0;
+    out->grows = 0;
 }
 
 static inline void
@@ -63,30 +59,24 @@ ToriDraw_WireOutInto(
     out->base = (uint8_t*)block;
     out->cap = cap;
     out->at = 0;
-    out->from = 0;
-    out->window = 0;
+    out->grows = 0;
 }
 
-/* Write one slice of a stream: `block` gets the bytes [from, from + cap) of
- * what the writer puts, and the writer runs the whole stream (a stream too
- * big for one block is written slice by slice, each pass ending at the same
- * `at`). */
-static inline void
-ToriDraw_WireOutWindow(
+/* Into a block of its own; ToriDraw_WireOutFree is its end. */
+void
+ToriDraw_WireOutGrow(
     struct ToriDraw_WireOut* out,
-    void* block,
-    size_t from,
-    size_t cap)
-{
-    assert(out);
-    assert(block);
-    assert(cap > 0);
-    out->base = (uint8_t*)block;
-    out->cap = cap;
-    out->at = 0;
-    out->from = from;
-    out->window = 1;
-}
+    size_t cap);
+
+/* Accepts one that was only zeroed. */
+void
+ToriDraw_WireOutFree(struct ToriDraw_WireOut* out);
+
+/* Room for `n` more. */
+void
+ToriDraw_WireOutMore(
+    struct ToriDraw_WireOut* out,
+    size_t n);
 
 static inline void
 ToriDraw_WirePut(
@@ -98,17 +88,11 @@ ToriDraw_WirePut(
     if( n == 0 )
         return;
     assert(bytes);
-    if( out->base && !out->window )
+    if( out->base )
     {
-        assert(out->at + n <= out->cap);
+        if( out->at + n > out->cap )
+            ToriDraw_WireOutMore(out, n);
         memcpy(out->base + out->at, bytes, n);
-    }
-    else if( out->base && out->at + n > out->from && out->at < out->from + out->cap )
-    {
-        size_t const lo = out->at > out->from ? out->at : out->from;
-        size_t const hi = out->at + n < out->from + out->cap ? out->at + n : out->from + out->cap;
-
-        memcpy(out->base + (lo - out->from), (uint8_t const*)bytes + (lo - out->at), hi - lo);
     }
     out->at += n;
 }
@@ -209,8 +193,7 @@ ToriDraw_WireGetArray(
 
 /*
  * A model's face types: count, flags, then the words (or none). Read back as
- * words of its own -- a part carries no sharing; the store re-shares a clone's
- * words with its template on arrival (ToriDraw_SharedFacesStoreLend).
+ * words of its own -- a stream carries no sharing.
  */
 void
 ToriDraw_WireFaceInfosPut(
@@ -220,12 +203,23 @@ ToriDraw_WireFaceInfosPut(
 struct ToriDraw_FaceInfos
 ToriDraw_WireFaceInfosGet(struct ToriDraw_WireIn* in);
 
+/* A model's cold block, or that it has none. The rest of the model is there. */
+void
+ToriDraw_WireColdPut(
+    struct ToriDraw_WireOut* out,
+    struct ToriDraw_Model const* model);
+
+void
+ToriDraw_WireColdGet(
+    struct ToriDraw_WireIn* in,
+    struct ToriDraw_Model* model);
+
 /*
  * A whole ToriDraw_Model as it stands, every array it holds (the geometry, the
  * bind pose, normals, bones, animaya). The geometry read back is the model's
  * own (kind MODEL), its arrays one allocation each -- except a model that was
  * carved from one block (arrays_block, a terrain tile), which is carved again.
- * HD models never reach a scene part (asserted).
+ * HD models never go over a wire (asserted).
  */
 void
 ToriDraw_WireModelPut(
@@ -237,8 +231,7 @@ ToriDraw_WireModelGet(struct ToriDraw_WireIn* in);
 
 /*
  * A lent-faces placement's own half: every array but the
- * TORIDRAW_SHARED_FACE_FIELDS ones, which the reader leaves NULL for the
- * store to lend (ToriDraw_SharedFacesStoreLend).
+ * TORIDRAW_SHARED_FACE_FIELDS ones, which the reader leaves NULL.
  */
 void
 ToriDraw_WireModelPutPrivate(

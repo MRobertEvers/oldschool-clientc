@@ -31,15 +31,12 @@ WorldRebuildJob_Background(struct WorldRebuildJob const* job)
 int
 WorldRebuildJob_Wanted(
     struct WorldRebuildJob const* job,
-    int editor,
-    int scene_loaded)
+    int editor)
 {
     assert(job);
     if( !job->background )
         return 0;
     if( editor )
-        return 0;
-    if( !scene_loaded )
         return 0;
     /* The REBUILD arm cancels a pending job before it asks; a second job
      * would overwrite the first's record. */
@@ -51,13 +48,6 @@ WorldRebuildJob_Pending(struct WorldRebuildJob const* job)
 {
     assert(job);
     return job->pending;
-}
-
-int
-WorldRebuildJob_Threaded(struct WorldRebuildJob const* job)
-{
-    assert(job);
-    return job->pending && job->threaded;
 }
 
 int
@@ -109,76 +99,23 @@ WorldRebuildJob_Begin(
     job->build_slice_us_sum = 0;
     job->build_slice_us_max = 0;
     job->build_units = 0;
-    job->prep_frames = 0;
-    job->stage_crowded = 0;
-    job->stage_gate = WORLD_REBUILD_STAGE_FITS;
-    job->thread_why = "";
-    job->heap_at_start = 0u;
-    job->heap_both = 0u;
+    job->in_place = 0;
+    job->whole = 0;
     job->ended = WORLD_REBUILD_JOB_ENDED_NOT;
 }
 
 void
-WorldRebuildJob_GatherStarted(
+WorldRebuildJob_Started(
     struct WorldRebuildJob* job,
-    struct ToriRS_Task* gather)
+    struct ToriRS_Task* task)
 {
     assert(job);
-    assert(gather);
+    assert(task);
     assert(!job->pending);
     assert(job->phase == WORLD_REBUILD_JOB_IDLE);
-    job->gather = gather;
+    job->task = task;
     job->phase = WORLD_REBUILD_JOB_GATHER;
     job->pending = 1;
-    job->threaded = 0;
-    job->thread_abandoned = 0;
-}
-
-void
-WorldRebuildJob_ThreadAbandoned(
-    struct WorldRebuildJob* job,
-    struct ToriRS_Task* gather)
-{
-    assert(job);
-    assert(gather);
-    assert(job->pending);
-    assert(job->threaded);
-    assert(job->thread_abandoned);
-    assert(!job->client);
-    assert(!job->stage_world);
-    assert(ToriRS_TaskJob_Done(&job->job));
-    job->gather = gather;
-    job->phase = WORLD_REBUILD_JOB_GATHER;
-    job->threaded = 0;
-    job->thread_abandoned = 0;
-    job->stage_crowded = 0;
-}
-
-void
-WorldRebuildJob_ClientStarted(
-    struct WorldRebuildJob* job,
-    struct ToriRS_Task* client)
-{
-    assert(job);
-    assert(client);
-    assert(!job->pending);
-    assert(job->phase == WORLD_REBUILD_JOB_IDLE);
-    job->client = client;
-    job->gather = NULL;
-    job->phase = WORLD_REBUILD_JOB_GATHER;
-    job->pending = 1;
-    job->threaded = 1;
-    job->thread_abandoned = 0;
-}
-
-void
-WorldRebuildJob_ClientStaging(struct WorldRebuildJob* job)
-{
-    assert(job);
-    assert(job->client);
-    assert(job->phase == WORLD_REBUILD_JOB_GATHER);
-    assert(!job->stage_world);
-    job->phase = WORLD_REBUILD_JOB_STAGE;
 }
 
 void
@@ -186,10 +123,8 @@ WorldRebuildJob_StageBegin(struct WorldRebuildJob* job)
 {
     assert(job);
     assert(job->phase == WORLD_REBUILD_JOB_GATHER);
-    assert(ToriRS_TaskJob_Done(&job->job));
     assert(!job->stage_world);
     assert(!job->stage_builder);
-    job->gather = NULL;
     job->phase = WORLD_REBUILD_JOB_STAGE;
 }
 
@@ -238,115 +173,6 @@ WorldRebuildJob_NoteBuildUnit(struct WorldRebuildJob* job)
 {
     assert(job);
     job->build_units++;
-}
-
-enum WorldRebuildSwap
-WorldRebuildJob_SwapWhen(
-    int staged,
-    int prepared,
-    int forced,
-    int window_full)
-{
-    if( !staged )
-        return WORLD_REBUILD_SWAP_NOTHING_STAGED;
-    if( prepared )
-        return WORLD_REBUILD_SWAP_PREPARED;
-    if( forced )
-        return WORLD_REBUILD_SWAP_FORCED_RIG;
-    if( window_full )
-        return WORLD_REBUILD_SWAP_FORCED_WINDOW;
-    return WORLD_REBUILD_SWAP_WAIT;
-}
-
-char const*
-WorldRebuildJob_SwapName(enum WorldRebuildSwap swap)
-{
-    static char const* const names[] = {
-        "wait", "nothing_staged", "prepared", "forced_rig", "forced_window",
-    };
-    assert((unsigned)swap < sizeof(names) / sizeof(names[0]));
-    return names[swap];
-}
-
-void
-WorldRebuildJob_NotePrepFrame(struct WorldRebuildJob* job)
-{
-    assert(job);
-    job->prep_frames++;
-}
-
-void
-WorldRebuildJob_MarkCrowded(struct WorldRebuildJob* job)
-{
-    assert(job);
-    job->stage_crowded = 1;
-}
-
-enum WorldRebuildStageGate
-WorldRebuildJob_StageDecide(struct WorldRebuildStageAsk const* ask)
-{
-    assert(ask);
-    assert(ask->elements_limit > 0);
-    assert(ask->elements_headroom >= 0);
-    if( ask->config_off )
-        return WORLD_REBUILD_STAGE_GATE_CONFIG;
-    if( (int64_t)ask->elements_live + ask->elements_estimate + ask->elements_headroom > ask->elements_limit )
-        return WORLD_REBUILD_STAGE_GATE_ELEMENTS;
-    if( ask->heap_budget > 0u &&
-        (ask->heap_budget <= ask->heap_margin ||
-            ask->heap_in_use + ask->heap_need > ask->heap_budget - ask->heap_margin) )
-        return WORLD_REBUILD_STAGE_GATE_HEAP;
-    if( ask->device_cap > 0u &&
-        (ask->device_need > ask->device_cap || ask->device_in_use > ask->device_cap - ask->device_need) )
-        return WORLD_REBUILD_STAGE_GATE_DEVICE;
-    return WORLD_REBUILD_STAGE_FITS;
-}
-
-char const*
-WorldRebuildJob_StageGateName(enum WorldRebuildStageGate gate)
-{
-    static char const* const names[] = { "fits", "config", "elements", "heap", "device" };
-    assert((unsigned)gate < sizeof(names) / sizeof(names[0]));
-    return names[gate];
-}
-
-void
-WorldRebuildJob_StageCostNote(
-    struct WorldRebuildStageCost* cost,
-    uint64_t heap_start,
-    uint64_t heap_both,
-    int elements)
-{
-    uint64_t per;
-
-    assert(cost);
-    /* Nothing staged, or the heap fell meanwhile (a trim): nothing learnt. */
-    if( elements <= 0 || heap_both <= heap_start )
-        return;
-    per = (heap_both - heap_start) / (uint64_t)elements;
-    cost->per_element[cost->next] = per > UINT32_MAX ? UINT32_MAX : (uint32_t)per;
-    cost->next = (cost->next + 1) % WORLD_REBUILD_STAGE_COST_KEPT;
-    if( cost->count < WORLD_REBUILD_STAGE_COST_KEPT )
-        cost->count++;
-}
-
-uint32_t
-WorldRebuildJob_StageCostPerElement(
-    struct WorldRebuildStageCost const* cost,
-    uint32_t seed,
-    int* out_measured)
-{
-    uint32_t most = 0u;
-
-    assert(cost);
-    assert(out_measured);
-    *out_measured = cost->count > 0;
-    if( cost->count == 0 )
-        return seed;
-    for( int i = 0; i < cost->count; i++ )
-        if( cost->per_element[i] > most )
-            most = cost->per_element[i];
-    return most;
 }
 
 void
@@ -399,6 +225,7 @@ WorldRebuildJob_Committed(struct WorldRebuildJob* job)
     assert(job);
     assert(job->pending);
     assert(job->phase == WORLD_REBUILD_JOB_STAGE);
+    job->task = NULL;
     job->pending = 0;
     job->stalled = 0;
     job->phase = WORLD_REBUILD_JOB_IDLE;
@@ -413,8 +240,7 @@ WorldRebuildJob_Cancelled(struct WorldRebuildJob* job)
     assert(job);
     assert(job->pending);
     assert(ToriRS_TaskJob_Done(&job->job));
-    assert(!job->client);
-    job->gather = NULL;
+    job->task = NULL;
     job->pending = 0;
     job->phase = WORLD_REBUILD_JOB_IDLE;
     job->ended = WORLD_REBUILD_JOB_ENDED_CANCELLED;

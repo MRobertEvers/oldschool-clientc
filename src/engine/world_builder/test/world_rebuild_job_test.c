@@ -25,8 +25,8 @@ enum
     START_AT = 1000000,
 };
 
-/* Stand-ins for the gather task: only their addresses are kept. */
-static struct ToriRS_Task* const GATHER = (struct ToriRS_Task*)(uintptr_t)0x1000;
+/* Stands in for the task that makes the region: only its address is kept. */
+static struct ToriRS_Task* const REGION = (struct ToriRS_Task*)(uintptr_t)0x1000;
 
 static int const CHUNKS[] = { 50, 50, 50, 51, 51, 50 };
 
@@ -40,7 +40,7 @@ configured(
     WorldRebuildJob_Configure(job, background);
 }
 
-/* A job through its gather's start: pending, GATHER, its task counted. */
+/* A job through its start: pending, GATHER, its task counted. */
 static void
 gathering(
     struct WorldRebuildJob* job,
@@ -50,7 +50,7 @@ gathering(
     /* What ToriRS_TaskJob_Start records. */
     job->job.join = 1;
     job->job.promoted = 0;
-    WorldRebuildJob_GatherStarted(job, GATHER);
+    WorldRebuildJob_Started(job, REGION);
 }
 
 static void
@@ -64,7 +64,7 @@ test_a_reset_job_is_idle_and_blocking(void)
     TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_IDLE, "a reset job is idle");
     TEST_ASSERT(!WorldRebuildJob_Background(&job), "a reset job is blocking");
     TEST_ASSERT(WorldRebuildJob_TasksDone(&job), "a reset job runs nothing");
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1), "blocking mode never wants a job");
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0), "blocking mode never wants a job");
 }
 
 static void
@@ -74,14 +74,13 @@ test_the_wanted_rule(void)
 
     configured(&job, 1);
     TEST_ASSERT(WorldRebuildJob_Background(&job), "configured background");
-    TEST_ASSERT(WorldRebuildJob_Wanted(&job, 0, 1), "a loaded scene, whatever its tick holds");
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 1, 1), "not for the editor");
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 0), "not onto no scene");
+    TEST_ASSERT(WorldRebuildJob_Wanted(&job, 0), "any REBUILD, a first load too");
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 1), "not for the editor");
     gathering(&job, NULL);
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1), "not while one is pending");
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0), "not while one is pending");
 
     configured(&job, 0);
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1), "blocking mode wants nothing");
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0), "blocking mode wants nothing");
 }
 
 static void
@@ -100,8 +99,7 @@ test_begin_records_the_zone_and_clears_the_last_job(void)
     job.build_slice_us_sum = 9;
     job.build_slice_us_max = 9;
     job.build_units = 9;
-    job.prep_frames = 9;
-    job.stage_crowded = 1;
+    job.in_place = 1;
     job.stalled = 1;
     job.report.done = 1;
     job.report.locs = 9;
@@ -117,10 +115,10 @@ test_begin_records_the_zone_and_clears_the_last_job(void)
     TEST_ASSERT(
         job.build_slices == 0 && job.build_slice_us_sum == 0 && job.build_slice_us_max == 0,
         "build slices cleared");
-    TEST_ASSERT(job.build_units == 0 && job.prep_frames == 0, "units and prep frames cleared");
-    TEST_ASSERT(!job.stage_crowded && !job.stalled, "flags cleared");
+    TEST_ASSERT(job.build_units == 0, "units cleared");
+    TEST_ASSERT(!job.in_place && !job.stalled, "flags cleared");
     TEST_ASSERT(!job.report.done && job.report.locs == 0, "the report cleared");
-    TEST_ASSERT(!WorldRebuildJob_Pending(&job), "not pending before its gather starts");
+    TEST_ASSERT(!WorldRebuildJob_Pending(&job), "not pending before its task starts");
 
     zones[0] = -1;
     TEST_ASSERT(job.zones[0] == 0, "the caller's grid is not kept by reference");
@@ -140,16 +138,16 @@ test_the_phases(void)
 
     configured(&job, 1);
     gathering(&job, NULL);
-    TEST_ASSERT(WorldRebuildJob_Pending(&job), "pending once its gather starts");
+    TEST_ASSERT(WorldRebuildJob_Pending(&job), "pending once it starts");
     TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_GATHER, "gathering");
-    TEST_ASSERT(job.gather == GATHER, "the gather is kept");
-    TEST_ASSERT(!WorldRebuildJob_TasksDone(&job), "the gather is running");
+    TEST_ASSERT(job.task == REGION, "the task is kept");
+    TEST_ASSERT(!WorldRebuildJob_TasksDone(&job), "the task is running");
 
     job.job.join = 0;
-    TEST_ASSERT(WorldRebuildJob_TasksDone(&job), "the gather ended");
+    TEST_ASSERT(WorldRebuildJob_TasksDone(&job), "the task ended");
     WorldRebuildJob_StageBegin(&job);
     TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_STAGE, "staging");
-    TEST_ASSERT(job.gather == NULL, "the gather is gone");
+    TEST_ASSERT(job.task == REGION, "the same task reads what it made");
     TEST_ASSERT(WorldRebuildJob_Pending(&job), "still pending while it stages");
 
     WorldRebuildJob_Committed(&job);
@@ -196,12 +194,7 @@ test_the_slice_counts(void)
 
     WorldRebuildJob_NoteBuildUnit(&job);
     WorldRebuildJob_NoteBuildUnit(&job);
-    WorldRebuildJob_NotePrepFrame(&job);
     TEST_ASSERT(job.build_units == 2, "build units");
-    TEST_ASSERT(job.prep_frames == 1, "prep frames");
-    TEST_ASSERT(!job.stage_crowded, "not crowded");
-    WorldRebuildJob_MarkCrowded(&job);
-    TEST_ASSERT(job.stage_crowded, "crowded");
 }
 
 static void
@@ -215,7 +208,7 @@ test_a_cancel(void)
     TEST_ASSERT(WorldRebuildJob_Cancelled(&job) == 0, "it had not stalled");
     TEST_ASSERT(!WorldRebuildJob_Pending(&job), "cancelled: not pending");
     TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_IDLE, "cancelled: idle");
-    TEST_ASSERT(job.gather == NULL, "cancelled: no gather");
+    TEST_ASSERT(job.task == NULL, "cancelled: no task");
 
     gathering(&job, NULL);
     TEST_ASSERT(WorldRebuildJob_Stall(&job), "stalls");
@@ -237,19 +230,20 @@ test_a_cancel_then_a_new_job(void)
 
     configured(&job, 1);
     gathering(&job, NULL);
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1), "no second job while one is pending");
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0), "no second job while one is pending");
     TEST_ASSERT(WorldRebuildJob_Stall(&job), "the first stalls");
     job.job.join = 0;
     (void)WorldRebuildJob_Cancelled(&job);
-    TEST_ASSERT(WorldRebuildJob_Wanted(&job, 0, 1), "cancelled: the new REBUILD may be a job");
+    TEST_ASSERT(WorldRebuildJob_Wanted(&job, 0), "cancelled: the new REBUILD may be a job");
 
     memset(zones, 0, sizeof(zones));
     WorldRebuildJob_Begin(&job, CHUNKS, 3, 370, 422, zones, START_AT + 3000);
     job.job.join = 1;
     job.job.promoted = 0;
-    WorldRebuildJob_GatherStarted(&job, GATHER);
-    TEST_ASSERT(WorldRebuildJob_Pending(&job) && WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_GATHER,
-        "the new job is gathering");
+    WorldRebuildJob_Started(&job, REGION);
+    TEST_ASSERT(
+        WorldRebuildJob_Pending(&job) && WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_GATHER,
+        "the new job has started");
     TEST_ASSERT(job.zone_x == 370 && job.zone_z == 422, "for the new zone");
     TEST_ASSERT(!job.stalled, "with no stall carried over");
 }
@@ -302,138 +296,9 @@ test_the_staged_varps(void)
     WorldRebuildJob_DropVarps(&job);
 }
 
-static void
-test_the_swap_waits_only_for_the_renderer_and_never_past_a_forced_swap(void)
-{
-    printf("TEST: the swap waits for \"prepared\" however long, and a forced swap goes unprepared\n");
-    TEST_ASSERT(WorldRebuildJob_SwapWhen(0, 0, 0, 0) == WORLD_REBUILD_SWAP_NOTHING_STAGED,
-        "nothing staged: swap at once");
-    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 0, 0, 0) == WORLD_REBUILD_SWAP_WAIT,
-        "staged, unprepared, nothing forcing: wait (no clock ends it)");
-    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 1, 0, 0) == WORLD_REBUILD_SWAP_PREPARED, "prepared: swap");
-    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 1, 1, 1) == WORLD_REBUILD_SWAP_PREPARED,
-        "prepared wins over a forced swap (it is drawn whole)");
-    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 0, 0, 1) == WORLD_REBUILD_SWAP_FORCED_WINDOW,
-        "a full window (or the player off the old scene) swaps now, unprepared");
-    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 0, 1, 0) == WORLD_REBUILD_SWAP_FORCED_RIG,
-        "the rig's framed window swaps at its end, unprepared");
-    TEST_ASSERT(WorldRebuildJob_SwapWhen(0, 0, 1, 1) == WORLD_REBUILD_SWAP_NOTHING_STAGED,
-        "nothing staged is not a forced swap");
-    TEST_ASSERT(strcmp(WorldRebuildJob_SwapName(WORLD_REBUILD_SWAP_FORCED_WINDOW), "forced_window") == 0, "names");
-}
-
-/* The decision's inputs for a dense region (Varrock, the recording of
- * 2026-12-13) on a phone's 512 MB reservation: 29,314 elements live, about
- * as many staged, a 104-tile scene's headroom. */
-static struct WorldRebuildStageAsk
-a_varrock_ask(void)
-{
-    struct WorldRebuildStageAsk ask;
-
-    memset(&ask, 0, sizeof(ask));
-    ask.elements_live = 29314;
-    ask.elements_estimate = 29275;
-    ask.elements_headroom = 104 * 104 + 4096;
-    ask.elements_limit = 131072;
-    ask.heap_in_use = 212ull << 20;
-    ask.heap_budget = 512ull << 20;
-    ask.heap_margin = 64ull << 20;
-    ask.heap_need = 60ull << 20;
-    return ask;
-}
-
-static void
-test_the_stage_decision_is_on_what_is_measured(void)
-{
-    struct WorldRebuildStageAsk ask;
-
-    printf("TEST: the stage decision, gate by gate, on measured memory\n");
-    ask = a_varrock_ask();
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS,
-        "the phone's Varrock rebuild stages: 73,501 of 131,072 elements, 212 + 60 MB of 512 - 64");
-    ask.elements_limit = 65536;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_ELEMENTS,
-        "the old low-memory bound of 65,536 elements is what refused it (73,501)");
-
-    ask = a_varrock_ask();
-    ask.elements_live = 131072 - 29275 - 14912;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS, "the id space exactly full fits");
-    ask.elements_live++;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_ELEMENTS, "one more slot does not");
-
-    ask = a_varrock_ask();
-    ask.heap_in_use = (512ull - 64ull - 60ull) << 20;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS, "the heap exactly to its margin fits");
-    ask.heap_in_use += 1u;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_HEAP, "a byte into the margin does not");
-    ask.heap_margin = 128ull << 20;
-    ask.heap_in_use = 212ull << 20;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS,
-        "low memory's larger margin still stages the phone's rebuild (212 + 60 <= 384)");
-    ask.heap_in_use = 330ull << 20;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_HEAP,
-        "...and refuses it once the heap is fuller (330 + 60 > 384)");
-    ask.heap_budget = 0u;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS,
-        "no fixed heap budget (native): the heap gate is not asked");
-    ask.heap_budget = 64ull << 20;
-    ask.heap_margin = 64ull << 20;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_HEAP,
-        "a budget no larger than its margin holds no stage");
-
-    ask = a_varrock_ask();
-    ask.heap_budget = 0u;
-    ask.device_cap = 256ull << 20;
-    ask.device_in_use = 57ull << 20;
-    ask.device_need = 57ull << 20;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS, "a 2 GB device stages two 57 MB scenes");
-    ask.device_in_use = 200ull << 20;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_DEVICE,
-        "...not past an eighth of its memory");
-    ask.device_in_use = 0u;
-    ask.device_need = 300ull << 20;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_DEVICE,
-        "a need larger than the cap alone is refused (no wrap)");
-
-    ask = a_varrock_ask();
-    ask.config_off = 1;
-    ask.elements_live = 1000000;
-    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_CONFIG,
-        "[memory] world_stage_mb=0 is named first, before any measurement");
-    TEST_ASSERT(strcmp(WorldRebuildJob_StageGateName(WORLD_REBUILD_STAGE_GATE_HEAP), "heap") == 0, "names");
-    TEST_ASSERT(strcmp(WorldRebuildJob_StageGateName(WORLD_REBUILD_STAGE_FITS), "fits") == 0, "names");
-}
-
-static void
-test_the_stage_cost_is_learnt_from_staged_rebuilds(void)
-{
-    struct WorldRebuildStageCost cost;
-    int measured = -1;
-
-    printf("TEST: a staged scene's CPU bytes an element, measured, largest of the last few\n");
-    memset(&cost, 0, sizeof(cost));
-    TEST_ASSERT(WorldRebuildJob_StageCostPerElement(&cost, 2000u, &measured) == 2000u && !measured,
-        "nothing measured: the seed, said to be one");
-    WorldRebuildJob_StageCostNote(&cost, 200u << 20, 260u << 20, 30000);
-    TEST_ASSERT(WorldRebuildJob_StageCostPerElement(&cost, 2000u, &measured) == (60u << 20) / 30000u && measured,
-        "one staged rebuild: its growth over its elements");
-    WorldRebuildJob_StageCostNote(&cost, 200u << 20, 220u << 20, 30000);
-    TEST_ASSERT(WorldRebuildJob_StageCostPerElement(&cost, 2000u, &measured) == (60u << 20) / 30000u,
-        "a cheaper one does not lower it: the largest kept");
-    WorldRebuildJob_StageCostNote(&cost, 300u << 20, 250u << 20, 30000);
-    WorldRebuildJob_StageCostNote(&cost, 300u << 20, 400u << 20, 0);
-    TEST_ASSERT(cost.count == 2, "a heap that fell, or nothing staged, teaches nothing");
-    for( int i = 0; i < WORLD_REBUILD_STAGE_COST_KEPT; i++ )
-        WorldRebuildJob_StageCostNote(&cost, 0u, 10000u, 10);
-    TEST_ASSERT(WorldRebuildJob_StageCostPerElement(&cost, 2000u, &measured) == 1000u,
-        "the oldest are forgotten once the last few are cheaper");
-}
-
 int
 main(void)
 {
-    test_the_stage_decision_is_on_what_is_measured();
-    test_the_stage_cost_is_learnt_from_staged_rebuilds();
     test_a_reset_job_is_idle_and_blocking();
     test_the_wanted_rule();
     test_begin_records_the_zone_and_clears_the_last_job();
@@ -443,7 +308,6 @@ main(void)
     test_a_cancel();
     test_a_cancel_then_a_new_job();
     test_the_staged_varps();
-    test_the_swap_waits_only_for_the_renderer_and_never_past_a_forced_swap();
     if( g_failures )
     {
         printf("world_rebuild_job_test: %d failure(s)\n", g_failures);

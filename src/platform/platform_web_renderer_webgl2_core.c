@@ -4022,8 +4022,7 @@ es3_init_gl(
      * drawn from a buffer the new context did not have. */
     if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu )
         trspk_vbo_set_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu);
-    /* The world is held only on the GPU (a zone keeps no CPU copy): the
-     * job's stage decision is in its GPU bytes. */
+    /* The world is held only on the GPU (a zone keeps no CPU copy). */
     renderer->bake.caps.gpu_world_cap_bytes =
         trspk_bake_gpu_cap_bytes(renderer->vertex_size, renderer->low_memory);
     /* TORIRS_GPU_WORLD_CAP_MB: a smaller cap, for a test that needs a real
@@ -4034,9 +4033,8 @@ es3_init_gl(
         if( env && env[0] )
             renderer->bake.caps.gpu_world_cap_bytes = (uint64_t)strtoull(env, NULL, 0) << 20;
     }
-    /* Every world pass can hold a pending window's zones beside the drawn
-     * one (ToriDraw_SceneStageBegin, render/torirs_render.h). */
-    ToriDraw_SceneSetStageSupported(scene, true);
+    /* Every world pass draws zones (render/torirs_render.h). */
+    ToriDraw_SceneSetRetained(scene, true);
     trspk_zone_origin_cache_reset(&renderer->zone_origin);
     TORIRS_LOG("%s: renderer up (%s world pass)\n", g_es3_name, world_pass);
     return true;

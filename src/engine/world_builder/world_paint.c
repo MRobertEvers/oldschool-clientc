@@ -45,14 +45,9 @@ WorldPaint_Free(struct WorldPaint* paint)
 }
 
 void
-WorldPaint_Reset(struct WorldPaint* paint)
+WorldPaint_Drop(struct WorldPaint* paint)
 {
-    int scene_size;
-
     assert(paint);
-    assert(paint->world);
-    scene_size = paint->world->_scene_size;
-    assert(scene_size > 0);
     if( paint->cullmap )
     {
         painters_cullmap_free(paint->cullmap);
@@ -63,6 +58,18 @@ WorldPaint_Reset(struct WorldPaint* paint)
         painter_free(paint->painter);
         paint->painter = NULL;
     }
+}
+
+void
+WorldPaint_Reset(struct WorldPaint* paint)
+{
+    int scene_size;
+
+    assert(paint);
+    assert(paint->world);
+    scene_size = paint->world->_scene_size;
+    assert(scene_size > 0);
+    WorldPaint_Drop(paint);
     /* The bucket drain is the frame's painter. The reference cascade's
      * scratch (PAINTER_NEW_CTX_WORLD3D, 12 B a tile) is made by
      * painter_paint_world3d the first time something asks for it

@@ -2,6 +2,7 @@
 
 #include "coop/coop_loop.h"
 #include "coop/kinds/coop_kinds.h"
+#include "library/cache_library.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker.h"
 #include "platform/platform_worker_thread.h"
@@ -134,21 +135,64 @@ CoopCarrierPlatform_Free(struct CoopCarrier* carrier)
 
 /* ---- the worker's end ----------------------------------------------------- */
 
+/* The loop, its library, and what is for the client. */
+struct WorkerEnd
+{
+    struct CoopLoop loop;
+    struct CacheLibrary* library;
+    struct CoopPort to_client;
+};
+
+/* Each message to where it goes, until there is none. */
+static void
+worker_route(struct WorkerEnd* self)
+{
+    struct CoopMsg msg;
+    void* records;
+    int moved;
+
+    do
+    {
+        moved = 0;
+        while( CoopPort_Take(&self->loop.out, &msg) )
+        {
+            moved = 1;
+            if( msg.type == COOP_MSG_NEED || msg.type == COOP_MSG_LET_GO )
+                CacheLibrary_Take(self->library, msg, NULL);
+            else
+                CoopPort_Put(&self->to_client, msg);
+        }
+        while( CacheLibrary_NextHave(self->library, &msg, &records) )
+        {
+            moved = 1;
+            self->loop.library = records;
+            CoopLoop_Take(&self->loop, msg);
+        }
+        while( CacheLibrary_NextNeed(self->library, &msg) )
+            CoopPort_Put(&self->to_client, msg);
+    } while( moved );
+}
+
 static void*
 subsystem_start(void)
 {
-    struct CoopLoop* const loop = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*loop));
+    struct WorkerEnd* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
 
-    assert(loop);
-    CoopLoop_Init(loop, Coop_Kinds(), COOP_KIND_COUNT, WORKER_ARCHIVE_BYTES);
-    return loop;
+    assert(self);
+    CoopLoop_Init(&self->loop, Coop_Kinds(), COOP_KIND_COUNT, WORKER_ARCHIVE_BYTES);
+    self->library = CacheLibrary_NewWorker();
+    return self;
 }
 
 static void
 subsystem_stop(void* state)
 {
-    CoopLoop_Clear(state);
-    ToriMem_Free(ToriMem_Assets(), state);
+    struct WorkerEnd* const self = state;
+
+    CoopLoop_Clear(&self->loop);
+    CacheLibrary_Free(self->library);
+    CoopPort_Clear(&self->to_client);
+    ToriMem_Free(ToriMem_Assets(), self);
 }
 
 static void
@@ -156,7 +200,18 @@ subsystem_message(
     void* state,
     struct TaskWorker_Wire* wire)
 {
-    CoopLoop_Take(state, unwrap(wire));
+    struct WorkerEnd* const self = state;
+    struct CoopMsg const msg = unwrap(wire);
+
+    if( msg.type == COOP_MSG_HAVE )
+        CacheLibrary_Take(self->library, msg, NULL);
+    else
+    {
+        if( msg.type == COOP_MSG_FORGET && msg.key == 0u )
+            CacheLibrary_Forget(self->library);
+        CoopLoop_Take(&self->loop, msg);
+    }
+    worker_route(self);
 }
 
 static int
@@ -164,19 +219,27 @@ subsystem_turn(
     void* state,
     uint64_t slice_us)
 {
-    struct CoopLoop* const loop = state;
-    struct CoopRun* run = CoopLoop_Next(loop, 0, 0);
-    uint64_t end_us;
+    struct WorkerEnd* const self = state;
+    uint64_t const end_us = TaskWorker_NowUs() + slice_us;
+    struct CoopRun* run;
+    int loads;
 
-    if( !run )
-        return 0;
-    end_us = TaskWorker_NowUs() + slice_us;
     do
     {
-        CoopLoop_Step(loop, run);
-        run = CoopLoop_Next(loop, 0, 0);
-    } while( run && TaskWorker_NowUs() < end_us );
-    return run != NULL;
+        loads = CacheLibrary_Step(self->library, end_us);
+        worker_route(self);
+        while( (run = CoopLoop_Next(&self->loop, 0, 0)) )
+        {
+            CoopLoop_Step(&self->loop, run);
+            worker_route(self);
+            if( TaskWorker_NowUs() >= end_us )
+                return 1;
+        }
+        /* What a unit needed may be read at once. */
+        loads |= CacheLibrary_Step(self->library, end_us);
+        worker_route(self);
+    } while( (loads || CoopLoop_Next(&self->loop, 0, 0)) && TaskWorker_NowUs() < end_us );
+    return loads || CoopLoop_Next(&self->loop, 0, 0) != NULL;
 }
 
 static struct TaskWorker_Wire*
@@ -184,7 +247,7 @@ subsystem_take_reply(void* state)
 {
     struct CoopMsg msg;
 
-    if( !CoopPort_Take(&((struct CoopLoop*)state)->out, &msg) )
+    if( !CoopPort_Take(&((struct WorkerEnd*)state)->to_client, &msg) )
         return NULL;
     /* What this loop still holds, its archive for one, is copied. */
     if( msg.parcel && msg.parcel->holders > 1u )

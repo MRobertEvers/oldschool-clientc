@@ -92,21 +92,6 @@ trspk_zone_origin_next(
 
 /* ---- telemetry ---------------------------------------------------------------- */
 
-/* The pending window's zones and the vertices their bakes filled, and the
- * frame steps since its first ZONE_BEGIN: what a lane says when the stage is
- * prepared (backend.stage_prepared). */
-struct TRSPK_ZoneStageSummary
-{
-    uint32_t zones;
-    uint64_t vertices;
-    uint32_t frames;
-};
-
-void
-trspk_zone_stage_summary(
-    struct TRSPK_Bake const* bake,
-    struct TRSPK_ZoneStageSummary* out);
-
 /* backend.zone_window's line in the lanes' two forms: the black box's
  * gpu_zone_window event (JSON, `renderer` its name) and the rebuild log's
  * text (after "<lane>_zone: <what> "). `pool_bytes`: the GPU bytes the lane
@@ -126,14 +111,6 @@ trspk_zone_window_text(
     size_t cap,
     const struct TRSPK_ZoneWindowStats* stats,
     uint64_t pool_bytes);
-
-/* backend.stage_prepared's black-box event, gpu_stage_prepared (JSON). */
-void
-trspk_zone_stage_json(
-    char* buf,
-    size_t cap,
-    char const* renderer,
-    const struct TRSPK_ZoneStageSummary* summary);
 
 /* ---- a lane's GPU objects per zone buffer ---------------------------------------- */
 

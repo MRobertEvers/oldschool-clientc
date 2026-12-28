@@ -39,7 +39,7 @@ main(void)
     test_world_builder_stepped();
 
     printf("== world_builder hot swap test ==\n");
-    test_world_builder_hot_swap();
+    test_world_builder_region_swap();
 
     if( g_failures == 0 )
         printf("ALL TESTS PASSED\n");

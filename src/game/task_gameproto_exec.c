@@ -439,7 +439,8 @@ Task_GameProtoExec_Run(
                 App_WorldJobSupersede(app);
             /* Asked before Begin, which would otherwise blank the viewport
              * the background mode exists to keep. */
-            self->background = App_WorldJobWanted(app);
+            /* osrs1's REBUILD also places the local player, at its end. */
+            self->background = App_WorldJobWanted(app) && !self->packet._map_rebuild.local_valid;
             if( !App_WorldRebuildBegin(app, self->zone_x, self->zone_z, force, self->background) )
                 PT_EXIT(&self->pt);
         }

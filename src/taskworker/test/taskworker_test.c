@@ -2,8 +2,7 @@
  * The worker contract (taskworker/taskworker.h), with the placements that run
  * natively: inline, and a native thread (platform_worker_pthread.c).
  *
- * Pins, with two pairs of its own (the one real pair is the world rebuild,
- * world_rebuild_worker_test.c):
+ * Pins, with two pairs of its own (there is no real one):
  *
  *   1. The same bytes. A conversation's replies are identical on the game
  *      thread and on a worker's.

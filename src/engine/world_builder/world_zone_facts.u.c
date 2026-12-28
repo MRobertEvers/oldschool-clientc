@@ -218,9 +218,9 @@ world_zone_facts_loc(
     if( !large && !edge )
         return;
     if( large )
-        f->unsafe_large++;
+        f->marks.unsafe_large++;
     else
-        f->unsafe_edge++;
+        f->marks.unsafe_edge++;
     if( world_zone_facts_debug() )
         fprintf(stderr, "zone_facts: loc %d at %d,%d size %dx%d %s\n", builder->scenery_base_loc_id, x, z, size_x,
             size_z, large ? "large" : "edge-bound");
@@ -252,9 +252,9 @@ world_zone_facts_contour(
     if( !large && !edge )
         return;
     if( large )
-        f->unsafe_large++;
+        f->marks.unsafe_large++;
     else
-        f->unsafe_edge++;
+        f->marks.unsafe_edge++;
     if( world_zone_facts_debug() )
         fprintf(stderr, "zone_facts: contour box %d,%d..%d,%d %s\n", x0, z0, x1, z1, large ? "large" : "edge-bound");
     world_zone_facts_unsafe_tiles(builder, x0 - r, z0 - r, x1 + r, z1 + r);
@@ -273,7 +273,7 @@ world_zone_facts_rest_pose(
         return;
     if( world_zone_facts_debug() )
         fprintf(stderr, "zone_facts: missing sequence at %d,%d (rest pose)\n", x, z);
-    f->missing_seq++;
+    f->marks.missing_seq++;
     x = x < 0 ? 0 : (x >= f->size_tiles ? f->size_tiles - 1 : x);
     z = z < 0 ? 0 : (z >= f->size_tiles ? f->size_tiles - 1 : z);
     /* Its zone, and the zones beside it: whether a posed model merges its
@@ -308,9 +308,9 @@ world_zone_facts_missing(
         fprintf(stderr, "zone_facts: missing %s at %d,%d\n", what == WORLD_ZONE_FACTS_MISSING_LOC ? "loc" : "texture",
             x, z);
     if( what == WORLD_ZONE_FACTS_MISSING_LOC )
-        f->missing_loc++;
+        f->marks.missing_loc++;
     else
-        f->missing_texture++;
+        f->marks.missing_texture++;
     world_zone_facts_unsafe_tiles(builder, x - r, z - r, x + r, z + r);
 }
 
@@ -328,8 +328,24 @@ world_zone_facts_take_missing(
     world_zone_facts_missing(builder, x, z, WORLD_ZONE_FACTS_MISSING_LOC);
 }
 
+/* This build's facts so far, to the scene, for the pool it builds into. */
+static void
+world_zone_facts_send(struct WorldBuilder* builder)
+{
+    struct WorldZoneFacts const* f = &builder->zone_facts;
+
+    ToriDraw_SceneSetZoneFacts(
+        builder->scene,
+        builder->static_pool,
+        f->base_tile_x,
+        f->base_tile_z,
+        f->size_tiles,
+        f,
+        sizeof(*f));
+}
+
 /* The build is done: its facts go to the scene, for the pool it built into
- * and the window it built (a stage's StageBegin, or a build in place's End,
+ * and the window it built (a stream's Begin, or a build in place's End,
  * takes them). */
 static void
 world_zone_facts_publish(struct WorldBuilder* builder)
@@ -343,14 +359,24 @@ world_zone_facts_publish(struct WorldBuilder* builder)
         int safe = 0;
         for( int i = 0; i < f->size * f->size; i++ )
             safe += f->safe[i];
-        TORI_TELEM_LINE(REBUILD_TIMING,
-            "zone_facts: base=%d,%d kind=%d pool=%d safe=%d/%d unsafe_large=%d unsafe_edge=%d missing_loc=%d "
+        TORI_TELEM_LINE(
+            REBUILD_TIMING,
+            "zone_facts: base=%d,%d kind=%d pool=%d safe=%d/%d unsafe_large=%d unsafe_edge=%d "
+            "missing_loc=%d "
             "missing_seq=%d missing_texture=%d\n",
-            f->base_tile_x / 8, f->base_tile_z / 8, f->kind, builder->static_pool, safe, f->size * f->size,
-            f->unsafe_large, f->unsafe_edge, f->missing_loc, f->missing_seq, f->missing_texture);
+            f->base_tile_x / 8,
+            f->base_tile_z / 8,
+            f->kind,
+            builder->static_pool,
+            safe,
+            f->size * f->size,
+            f->marks.unsafe_large,
+            f->marks.unsafe_edge,
+            f->marks.missing_loc,
+            f->marks.missing_seq,
+            f->marks.missing_texture);
     }
-    ToriDraw_SceneSetZoneFacts(
-        builder->scene, builder->static_pool, f->base_tile_x, f->base_tile_z, f->size_tiles, f, sizeof(*f));
+    world_zone_facts_send(builder);
 }
 
 bool

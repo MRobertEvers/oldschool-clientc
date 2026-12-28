@@ -63,7 +63,7 @@ bool
 SettleGate_WorldSettled(struct SettleGateInput const* in)
 {
     assert(in);
-    return !in->world_load_inflight && !in->world_job_pending;
+    return !in->world_load_inflight && !in->world_job_pending && !in->world_streaming;
 }
 
 bool

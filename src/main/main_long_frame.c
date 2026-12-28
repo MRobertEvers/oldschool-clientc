@@ -32,8 +32,7 @@
  * over a 60 Hz frame (LONG_FRAME_RB_OVER_US, 16.7 ms) is sent, on a budget of
  * its own (LONG_FRAME_RB_SENT a window, LONG_FRAME_RB_SESSION a session),
  * with `rbw` saying where it fell (before | commit | after). When the window
- * ends, ONE `world_job_summary` event says the rebuild: how it was decided
- * (staged or in place and the gate, threaded or why not), its frames to the
+ * ends, ONE `world_job_summary` event says the rebuild: its frames to the
  * present, the frames over 16.7 ms, the worst with its top phase, and the
  * tracked heap's and the GPU world's start and peak (main_rebuild_summary).
  * TORIRS_LONG_FRAME_OVER_MS=<ms> sends every frame over that much work
@@ -41,6 +40,7 @@
  */
 #include "main/main_internal.h"
 
+#include "core/trspk_bake.h"
 #include "engine/world_builder/world_rebuild_job.h"
 #include "mem/torirs_mem.h"
 #include "perf/long_frame.h"
@@ -238,7 +238,7 @@ static char const*
 long_frame_rebuild(struct App const* app)
 {
     if( !WorldRebuildJob_Pending(&app->world_job) )
-        return NULL;
+        return App_WorldStreaming(app) ? "zones" : NULL;
     switch( WorldRebuildJob_Phase(&app->world_job) )
     {
     case WORLD_REBUILD_JOB_GATHER:
@@ -385,20 +385,16 @@ long_frame_say_dropped(
 }
 
 /* The tracked heap and the GPU world now (the memory tree's process total;
- * the drawn and staged zones' filled bytes, as the renderer last said). */
+ * what the zones filled of it). */
 static void
 main_rebuild_sample(
-    struct MainHost* host,
     uint64_t* out_heap,
     uint64_t* out_gpu)
 {
     intptr_t const live = ToriMem_LiveTotal();
-    uint64_t cap;
 
     *out_heap = live > 0 ? (uint64_t)live : 0u;
-    *out_gpu = 0u;
-    if( host->app.scene )
-        ToriDraw_SceneStageGpu(host->app.scene, out_gpu, &cap);
+    *out_gpu = trspk_bake_host_world_bytes();
 }
 
 /* The rebuild's one line (world_job_summary), as its window ends. */
@@ -412,28 +408,37 @@ main_rebuild_summary(
     char line[900];
     char const* end = job->ended == WORLD_REBUILD_JOB_ENDED_COMMITTED   ? "committed"
                       : job->ended == WORLD_REBUILD_JOB_ENDED_CANCELLED ? "cancelled"
-                                                                         : "pending";
-    char const* gate = WorldRebuildJob_StageGateName((enum WorldRebuildStageGate)job->stage_gate);
+                                                                        : "pending";
 
-    /* Built in place for a reason no gate names: the worker refused the
-     * scene's size, the store lacked a record. */
-    if( job->stage_crowded && job->stage_gate == WORLD_REBUILD_STAGE_FITS )
-        gate = "other";
-    snprintf(line, sizeof(line),
-        "{\"zone\":\"%d,%d\",\"end\":\"%s\",\"outcome\":\"%s\",\"gate\":\"%s\",\"threaded\":%d,"
-        "\"thread_why\":\"%s\",\"swap\":\"%s\",\"prep_frames\":%d,\"frames\":%d,\"ms\":%.1f,\"after\":%d,"
-        "\"over16\":%d,\"over16_before\":%d,\"over16_after\":%d,\"commit_ms\":%.1f,\"worst_ms\":%.1f,"
+    snprintf(
+        line,
+        sizeof(line),
+        "{\"zone\":\"%d,%d\",\"end\":\"%s\",\"frames\":%d,\"ms\":%.1f,\"after\":%d,"
+        "\"over16\":%d,\"over16_before\":%d,\"over16_after\":%d,\"commit_ms\":%.1f,\"worst_ms\":%."
+        "1f,"
         "\"worst_at\":\"%s\",\"worst_ph\":\"%s\",\"worst_ph_ms\":%.1f,\"heap_start_mb\":%.1f,"
-        "\"heap_peak_mb\":%.1f,\"gpu_start_mb\":%.1f,\"gpu_peak_mb\":%.1f,\"restarts\":%d,\"sent\":%d}",
-        job->zone_x, job->zone_z, end, job->stage_crowded ? "in_place" : "staged",
-        job->stage_crowded ? gate : "fits", job->threaded && !job->thread_abandoned ? 1 : 0,
-        job->thread_why ? job->thread_why : "",
-        WorldRebuildJob_SwapName((enum WorldRebuildSwap)host->app.rebuild_window.swap), job->prep_frames,
-        rb->frames, rb->present_us > rb->start_us ? (double)(rb->present_us - rb->start_us) / 1000.0 : 0.0,
-        rb->after_frames, rb->over, rb->over_before, rb->over_after, (double)rb->commit_us / 1000.0,
-        (double)rb->worst_us / 1000.0, rb->worst_at ? rb->worst_at : "", rb->worst_ph,
-        (double)rb->worst_ph_us / 1000.0, (double)rb->heap_start / 1048576.0, (double)rb->heap_peak / 1048576.0,
-        (double)rb->gpu_start / 1048576.0, (double)rb->gpu_peak / 1048576.0, rb->restarts, rb->sent);
+        "\"heap_peak_mb\":%.1f,\"gpu_start_mb\":%.1f,\"gpu_peak_mb\":%.1f,\"restarts\":%d,\"sent\":"
+        "%d}",
+        job->zone_x,
+        job->zone_z,
+        end,
+        rb->frames,
+        rb->present_us > rb->start_us ? (double)(rb->present_us - rb->start_us) / 1000.0 : 0.0,
+        rb->after_frames,
+        rb->over,
+        rb->over_before,
+        rb->over_after,
+        (double)rb->commit_us / 1000.0,
+        (double)rb->worst_us / 1000.0,
+        rb->worst_at ? rb->worst_at : "",
+        rb->worst_ph,
+        (double)rb->worst_ph_us / 1000.0,
+        (double)rb->heap_start / 1048576.0,
+        (double)rb->heap_peak / 1048576.0,
+        (double)rb->gpu_start / 1048576.0,
+        (double)rb->gpu_peak / 1048576.0,
+        rb->restarts,
+        rb->sent);
     long_frame_emit("world_job_summary", line);
 }
 
@@ -449,7 +454,6 @@ main_rebuild_window_frame(
     uint64_t app_us)
 {
     struct MainRebuildWindow* rb = &lf->rb;
-    struct WorldRebuildJob const* job = &host->app.world_job;
     char const* at;
 
     if( lf->pending_end )
@@ -467,9 +471,7 @@ main_rebuild_window_frame(
             memset(rb, 0, sizeof(*rb));
             rb->open = 1;
             rb->start_us = lf->start_us;
-            main_rebuild_sample(host, &rb->heap_start, &rb->gpu_start);
-            if( job->heap_at_start )
-                rb->heap_start = job->heap_at_start;
+            main_rebuild_sample(&rb->heap_start, &rb->gpu_start);
             rb->heap_peak = rb->heap_start;
             rb->gpu_peak = rb->gpu_start;
         }
@@ -484,8 +486,6 @@ main_rebuild_window_frame(
         rb->present_us = lf->start_us + app_us;
         rb->commit_us = app_us;
         rb->after_left = LONG_FRAME_RB_AFTER;
-        if( job->heap_both > rb->heap_peak )
-            rb->heap_peak = job->heap_both;
     }
     else if( rb->open && rb->after_left > 0 )
     {
@@ -637,15 +637,14 @@ MainLongFrame_End(void)
     if( !lf->host )
         return;
     lf->pending_before = lf->pending_end;
-    lf->pending_end = WorldRebuildJob_Pending(&lf->host->app.world_job);
-    /* The window's memory, at each of its frames' ends (the commit's
-     * two-scene moment is the job's own reading, heap_both). */
+    lf->pending_end = App_WorldJobPending(&lf->host->app) || App_WorldStreaming(&lf->host->app);
+    /* The window's memory, at each of its frames' ends. */
     if( lf->pending_end || lf->rb.open )
     {
         uint64_t heap;
         uint64_t gpu;
 
-        main_rebuild_sample(lf->host, &heap, &gpu);
+        main_rebuild_sample(&heap, &gpu);
         if( heap > lf->rb.heap_peak )
             lf->rb.heap_peak = heap;
         if( gpu > lf->rb.gpu_peak )

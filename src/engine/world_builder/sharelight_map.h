@@ -1,6 +1,8 @@
 #ifndef SHARELIGHT_MAP_H
 #define SHARELIGHT_MAP_H
 
+#include "zonelight/zone_light_task.h"
+
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -18,10 +20,11 @@ struct SharelightMapElement
      * 255 — the model then lit at ambient 64+230 and rendered flat white. */
     int16_t light_ambient;
     int16_t light_attenuation;
-    /* The light pass has lit it: final, and nothing may merge with it. */
-    bool lit;
     /* Its WorldBuildPlacement. */
     int32_t placement;
+    /* Which light of its zone's list it is, or of the ones that join nobody
+     * (world_zone_light.u.c). */
+    int32_t listed;
 };
 
 struct SharelightMapTile
@@ -47,6 +50,12 @@ struct SharelightMap
     int width;
     int height;
     int levels;
+    /* The sharelight placements by the zone they are anchored in, once all are
+     * placed; the others; and what lights them. */
+    struct ZoneLights** zones;
+    int zone_count;
+    struct ZoneLight* alone;
+    struct ZoneLightTask task;
 };
 
 struct SharelightMap*

@@ -24,19 +24,6 @@ slice_now_us(void* ud)
 
 /* ---- the worker program ------------------------------------------------------- */
 
-void
-taskworker_program_runner_reap(struct TaskWorker_Program* program)
-{
-    assert(program);
-    if( !program->runner || !program->runner_stale || program->runner_users > 0 )
-        return;
-    if( !program->runner_ops->drained(program->runner) )
-        return;
-    program->runner_ops->free(program->runner);
-    program->runner = NULL;
-    program->runner_stale = 0;
-}
-
 struct TaskWorker_Program*
 TaskWorker_ProgramNew(void)
 {
@@ -60,9 +47,6 @@ TaskWorker_ProgramFree(struct TaskWorker_Program* program)
         TaskWorker_Threaded_BlockFree(h->message);
         TaskWorker_Threaded_BlockFree(h->start);
     }
-    /* After the halves: a half's task on the runner is taken off it first. */
-    if( program->runner )
-        program->runner_ops->free(program->runner);
     for( int i = 0; i < program->outbox_count; i++ )
         TaskWorker_Threaded_WireFree(program->outbox[i]);
     for( int i = 0; i < 256; i++ )
@@ -168,13 +152,6 @@ TaskWorker_ProgramStoreReplaced(struct TaskWorker_Program* program)
         program_retire(program, program->kept[i].value, program->kept[i].free_value);
     program->kept_count = 0;
     program_drop_retired(program);
-    /* Its runner's caches are the old store's: the next ask makes another,
-     * and this one goes once its halves and its tasks are done with it. */
-    if( program->runner )
-    {
-        program->runner_stale = 1;
-        taskworker_program_runner_reap(program);
-    }
 }
 
 uint32_t
@@ -471,7 +448,6 @@ TaskWorker_InboxRetire(struct TaskWorker_Inbox* inbox)
     }
     inbox->reads_pending = 0;
     inbox->read_wake = NULL;
-    inbox->runner_wait = NULL;
     TaskWorker_StoreRelease(inbox);
     ToriMem_Free(ToriMem_Assets(), inbox->reads);
     inbox->reads = NULL;
@@ -508,20 +484,11 @@ taskworker_half_free(
 {
     struct TaskWorker_Program* program = inbox->program;
 
-    int const runner_user = inbox->runner_user;
-
     TaskWorker_InboxRetire(inbox);
-    /* Its free takes its tasks off the runner (they count into it). */
     task_free(half);
     assert(program);
     assert(program->halves > 0);
     program->halves--;
-    if( runner_user )
-    {
-        assert(program->runner_users > 0);
-        program->runner_users--;
-        taskworker_program_runner_reap(program);
-    }
     if( program->retired_count > 0 )
         program_drop_retired(program);
 }
@@ -720,8 +687,6 @@ hosted_runnable(struct TaskWorker_Hosted const* h)
 
     if( in->reads_pending > 0 )
         return 0;
-    if( in->runner_wait && *in->runner_wait > 0 )
-        return 0;
     if( in->awaiting && (!in->has_message || in->replied) )
         return 0;
     return 1;
@@ -777,7 +742,7 @@ TaskWorker_ProgramTurn(
     if( !program->io )
         program->io = ToriRS_IOBatch_New();
     n = program->hosted_count;
-    if( n == 0 && !program->runner )
+    if( n == 0 )
         return 0;
     /* Round the halves, starting past the one the last turn started at, so
      * each gets the head in turn. */
@@ -808,18 +773,6 @@ TaskWorker_ProgramTurn(
         program->turn_at = (program->turn_at + 1) % program->hosted_count;
     else
         program->turn_at = 0;
-    /* The runner, after the halves (what they put on it this turn runs now),
-     * for a slice of its own. A half waiting on it can run once its count
-     * has dropped: the next turn. */
-    if( program->runner )
-    {
-        if( program->runner_ops->step(program->runner, TaskWorker_NowUs() + slice_us) )
-            any = 1;
-        for( int i = 0; i < program->hosted_count; i++ )
-            if( program->hosted[i].inbox->runner_wait && hosted_runnable(&program->hosted[i]) )
-                any = 1;
-        taskworker_program_runner_reap(program);
-    }
     if( program->retired_count > 0 )
         program_drop_retired(program);
     return any;

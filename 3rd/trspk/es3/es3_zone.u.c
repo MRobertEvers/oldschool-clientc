@@ -27,27 +27,6 @@ es3_bake_now_us(void* ctx)
     return PlatformWindow_TicksUs();
 }
 
-/* The pending window's zones are up (core/trspk_zone.h). Said once a window
- * by the module. */
-static void
-es3_bake_stage_prepared(
-    void* ctx,
-    int stage_id)
-{
-    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    struct TRSPK_ZoneStageSummary summary;
-    char json[256];
-    trspk_zone_stage_summary(&renderer->bake, &summary);
-    trspk_zone_stage_json(json, sizeof(json), ES3_ZONE_LANE, &summary);
-    es3_zone_lane_event("gpu_stage_prepared", json);
-    if( renderer->rebuild_log )
-        es3_telem_line("es3_zone: stage id=%d prepared zones=%u vertices=%llu pool_mb=%llu",
-            stage_id,
-            summary.zones,
-            (unsigned long long)summary.vertices,
-            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
-}
-
 /* THE GPU POOL's buffers (core/trspk_bake.h): `vertices` of this lane's
  * vertex -- a zone's or a static-group page -- STATIC (a zone is written
  * once and drawn for as long as it is presented; DYNAMIC made ANGLE's D3D11
@@ -307,7 +286,6 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     backend.ctx = renderer;
     backend.now_us = es3_bake_now_us;
     backend.scene = &renderer->scene;
-    backend.stage_prepared = es3_bake_stage_prepared;
     backend.report = es3_bake_report;
     backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
     backend.gpu_lag = ES3_ZONE_GPU_LAG;
@@ -319,9 +297,6 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     backend.zone_dropped = es3_bake_zone_dropped;
     backend.zone_window = es3_bake_zone_window;
     memset(&caps, 0, sizeof(caps));
-    /* Low memory too: the prebake keeps within gpu_world_cap_bytes (the low
-     * cap there), zone by zone (trspk_bake.h THE STAGE). */
-    caps.stage_prebake = true;
     caps.piece_bytes = ES3_ZONE_PIECE_BYTES;
     caps.vertex_bytes = renderer->vertex_size;
     caps.page_vertex_bytes = renderer->group_vertex_size;

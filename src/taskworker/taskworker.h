@@ -310,12 +310,6 @@ struct TaskWorker_Inbox
     /* Inline only: the trigger the client waits on while reads are pending,
      * fired when the last lands (NULL on a thread, where the program polls). */
     struct ToriRS_Trigger* read_wake;
-    /* The count of the half's tasks on its program's runner it awaits
-     * (TASKWORKER_RUNNER_AWAIT): the half does not run while it is above 0. */
-    int const* runner_wait;
-    /* The half reached its program's runner (TaskWorker_ProgramRunner): one
-     * of the runner's users until the half is freed. */
-    int runner_user;
 };
 
 /* The head of every worker half's struct. */
@@ -480,69 +474,6 @@ TaskWorker_ProgramKeep(
     void (*free_value)(void*));
 
 #define TASKWORKER_PROGRAM_KEPT_MAX 8
-
-/*
- * THE PROGRAM'S RUNNER: the game thread's loading path, its own instances. A
- * worker program owns at most one, made the first time a half asks for it
- * and freed with the program (or, after its store was replaced, once no half
- * uses it and nothing of it is in flight):
- *
- *   queue     a task queue that is its own runner (its own trigger state);
- *   io        the IO batch its tasks queue their reads in;
- *   assets    an Assets table on that trigger state, with the cache loaders;
- *   provider  a dat2 cache provider instance (dat2_buildcache_new) whose
- *             asset and compute queue is `queue`, the cache's profile, the
- *             worker's budgets (TaskWorker_RunnerBudgets), no audio loads and
- *             no boot-mark hook;
- *   exec      the worker IO executor over the persisted store
- *             (ToriPlatform_WorkerIOExec): a record the store lacks ends its
- *             load NOT_RESIDENT, and nothing is fetched.
- *
- * A half puts a task on `queue` (ToriRS_TaskQueue_AddParallelPoolSubTask with
- * a count of its own) and awaits it with TASKWORKER_RUNNER_AWAIT; the program
- * steps the runner beside its halves (its own loop, taskworker_threaded_runner.c:
- * a pass runs every task that can run, then the executor takes the pass's
- * reads). Everything it allocates is made on the program's thread, so the
- * worker cap counts it (mem/torirs_mem.h).
- */
-struct TaskWorker_Runner
-{
-    struct ToriRS_TaskQueue* queue;
-    struct ToriRS_IOBatch* io;
-    struct Assets* assets;
-    struct CacheProvider* provider;
-    struct ToriPlatform_WorkerIOExec* exec;
-    /* Passes that sent reads to the executor, since the runner was made. */
-    uint32_t read_passes;
-};
-
-/* The worker's provider budgets (struct CacheProviderBudgets, from
- * measurement: taskworker_threaded_runner.c). */
-struct CacheProviderBudgets
-TaskWorker_RunnerBudgets(void);
-
-/* The runner of the program `inbox`'s half reads, made now if it has none,
- * for a cache of `profile` (a struct RSCache). The half is one of its users
- * from here until it is freed. */
-struct TaskWorker_Runner*
-TaskWorker_ProgramRunner(
-    struct TaskWorker_Inbox* inbox,
-    void const* profile);
-
-/*
- * Wait until `*join` (the half's count of its tasks on the runner) is 0. A
- * suspension point (no park: the placement sees `runner_wait` and does not run
- * the half until the count has dropped; the program steps the runner
- * meanwhile).
- */
-#define TASKWORKER_RUNNER_AWAIT(pt, inbox, join)                                                   \
-    do                                                                                             \
-    {                                                                                              \
-        (inbox)->runner_wait = (join);                                                             \
-        while( *(join) > 0 )                                                                       \
-            PT_YIELD(pt);                                                                          \
-        (inbox)->runner_wait = NULL;                                                               \
-    } while( 0 )
 
 /* The half is going away: forget its read, if one is out. */
 void
@@ -813,8 +744,7 @@ TaskWorker_Threaded_Gone(struct TaskWorker_Client* client);
 /*
  * Admit a THREADED conversation at `peak_bytes` from now on, in place of the
  * figure it was opened with: a pair whose worst case is known only after a
- * first answer (the world rebuild, on GATHERED: TaskWorker_WorldRebuild_PeakBytes)
- * lowers or raises it. 1 when it fits beside the other open conversations
+ * first answer lowers or raises it. 1 when it fits beside the other open conversations
  * (or the conversation is not on a thread); 0 when it does not: nothing
  * changes, and the client should end the conversation and do the work here.
  */

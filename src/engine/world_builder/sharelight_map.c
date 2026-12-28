@@ -1,8 +1,10 @@
 #include "sharelight_map.h"
+
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <stdlib.h>
+#include <string.h>
 
 static inline int
 sharelight_map_coord(
@@ -59,6 +61,10 @@ sharelight_map_new(
     sharelight_map->width = width;
     sharelight_map->height = height;
     sharelight_map->levels = levels;
+    sharelight_map->zones = NULL;
+    sharelight_map->zone_count = 0;
+    sharelight_map->alone = NULL;
+    memset(&sharelight_map->task, 0, sizeof(sharelight_map->task));
     return sharelight_map;
 }
 
@@ -67,6 +73,11 @@ sharelight_map_free(struct SharelightMap* sharelight_map)
 {
     if( !sharelight_map )
         return;
+    for( int i = 0; i < sharelight_map->zone_count; i++ )
+        ToriMem_Free(ToriMem_Scene(), sharelight_map->zones[i]);
+    ToriMem_Free(ToriMem_Scene(), sharelight_map->zones);
+    ToriMem_Free(ToriMem_Scene(), sharelight_map->alone);
+    ZoneLightTask_Free(&sharelight_map->task);
     ToriMem_Free(ToriMem_Scene(), sharelight_map->tiles);
     ToriMem_Free(ToriMem_Scene(), sharelight_map->pool);
     ToriMem_Free(ToriMem_Scene(), sharelight_map);
@@ -135,12 +146,11 @@ sharelight_map_push_shared(
     sharelight_map_pool_ensure(sharelight_map, 1);
     int32_t ni = sharelight_map->pool_count++;
     sharelight_map->pool[ni] = (struct SharelightMapPoolEntry){
-        .element =
-            (struct SharelightMapElement){ .element_idx = element_idx,
-                                          .size_x = (uint8_t)size_x,
-                                          .size_z = (uint8_t)size_z,
-                                          .light_ambient = (int16_t)light_ambient,
-                                          .light_attenuation = (int16_t)light_attenuation },
+        .element = (struct SharelightMapElement){ .element_idx = element_idx,
+                                                 .size_x = (uint8_t)size_x,
+                                                 .size_z = (uint8_t)size_z,
+                                                 .light_ambient = (int16_t)light_ambient,
+                                                 .light_attenuation = (int16_t)light_attenuation },
         .next = tile->sharelight_head,
     };
     tile->sharelight_head = ni;
@@ -166,12 +176,11 @@ sharelight_map_push_default_lit_element(
     sharelight_map_pool_ensure(sharelight_map, 1);
     int32_t ni = sharelight_map->pool_count++;
     sharelight_map->pool[ni] = (struct SharelightMapPoolEntry){
-        .element =
-            (struct SharelightMapElement){ .element_idx = element_idx,
-                                          .size_x = (uint8_t)element_size_x,
-                                          .size_z = (uint8_t)element_size_z,
-                                          .light_ambient = (int16_t)light_ambient,
-                                          .light_attenuation = (int16_t)light_attenuation },
+        .element = (struct SharelightMapElement){ .element_idx = element_idx,
+                                                 .size_x = (uint8_t)element_size_x,
+                                                 .size_z = (uint8_t)element_size_z,
+                                                 .light_ambient = (int16_t)light_ambient,
+                                                 .light_attenuation = (int16_t)light_attenuation },
         .next = tile->defaultlight_head,
     };
     tile->defaultlight_head = ni;

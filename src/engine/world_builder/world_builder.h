@@ -2,6 +2,7 @@
 #define WORLD_BUILDER_H
 
 #include "engine/world_builder/world_paint.h"
+#include "engine/world_builder/world_wire_parts.h"
 #include "world/world.h"
 #include "engine/world_builder/world_asset_source.h"
 #include "engine/torirs_lowmem.h"
@@ -170,11 +171,14 @@ struct WorldZoneFacts
     /* Marks made, for the telemetry: locs that made zones unsafe (large,
      * edge-bound), and what the build missed (a loc's config, multiloc
      * child or model; a sequence; an overlay texture). */
-    int32_t unsafe_large;
-    int32_t unsafe_edge;
-    int32_t missing_loc;
-    int32_t missing_seq;
-    int32_t missing_texture;
+    struct WorldZoneFactsMarks
+    {
+        int32_t unsafe_large;
+        int32_t unsafe_edge;
+        int32_t missing_loc;
+        int32_t missing_seq;
+        int32_t missing_texture;
+    } marks;
     /* By zone, zx + zz * size: safe to keep, from or into this window; and
      * not to be kept INTO this window (a loc drawn in its rest pose because
      * its sequence was not resident: a window that had the sequence sent
@@ -302,8 +306,7 @@ struct WorldBuildLighting
     int at;
     /* TORIRS_REBUILD_TIMING's zones line. */
     double t_model;
-    double t_merge;
-    double t_apply;
+    double t_light;
 };
 
 /**
@@ -335,7 +338,6 @@ struct WorldBuildPlacement
     uint8_t binds_seq;  /* its shape binds its sequence (a roof's does not) */
     uint8_t shared;     /* sharelight, else default-lit; read only with a light entry */
     uint8_t modelled;   /* its model is made */
-    uint8_t gathered;   /* its merges are made */
 };
 
 /** The last answer of scenery_model_ask, for one map square's slice of locs
@@ -364,10 +366,6 @@ struct WorldBuildZones
     /* Placements by zone: members[member_first[z] .. member_first[z + 1]). */
     int* members;
     int* member_first;
-    /* Sharelight placements by the zones their gather covers. */
-    int* reach;
-    int* reach_first;
-    uint8_t* gathered; /* zone: everything in its reach list is gathered */
     /* The config the zone's last model was made from: a zone's members come
      * by loc id, as a square lists them. Good for one zone's unit. */
     struct ToriRS_Location* config;
@@ -377,6 +375,17 @@ struct WorldBuildZones
     /* Models a build that loads them late never got: their locs have a place
      * and draw nothing. */
     int models_missing;
+    /* By zone: the arena of what it alone draws, until it is finished
+     * (world_zone_mem.u.c). NULL: none is kept, the editor's builds. */
+    struct ToriMem_Group** mem;
+    int mem_size;
+    /* The zone the model being made is for. */
+    int making;
+    /* Zones made so far. */
+    int made;
+    /* By zone, for a builder whose zones are written out: 1 written, 2 and
+     * its models let go (world_zone_wire.u.c). NULL: none is. */
+    uint8_t* written;
 };
 
 /** TORIRS_ZONE_FINAL_CHECK (world_zone_final.u.c): each finished zone's sum,
@@ -457,6 +466,8 @@ struct WorldBuilderBuild
     int batch_open;
     /* WorldBuilder_BuildModelsLate. */
     int models_late;
+    /* WorldBuilder_BuildApart. */
+    int apart;
 
     struct WorldBuildSquareScenery square_scenery;
     struct WorldBuildContour contour;
@@ -1035,12 +1046,17 @@ WorldBuilder_BuildStep(
  * MODELS THAT COME LATE. Every record a build reads is resident before it
  * begins -- except, after this call, the locs' models. The build then says
  * which it needs and stops before it needs them, and whoever steps it brings
- * them; it loads nothing itself.
+ * them; it loads nothing itself. As the world rebuild's sealed tasks do it
+ * (coop/kinds/coop_world.h), its region and its zones on their own:
  *
- *   WorldBuilder_BuildBegin*(...); WorldBuilder_BuildModelsLate(builder);
- *   do
- *       load what WorldBuilder_RegionWants, then _NextZoneWants, answer;
- *   while( !WorldBuilder_BuildStep(...) );
+ *   WorldBuilder_BuildBegin*(...);
+ *   WorldBuilder_BuildModelsLate(builder); WorldBuilder_BuildApart(builder);
+ *   until WorldBuilder_RegionComplete:
+ *       load what WorldBuilder_RegionWants answers; WorldBuilder_BuildStep;
+ *   each zone, in any order (world_wire_parts.h):
+ *       load what WorldBuilder_ZoneModels answers; WorldBuilder_ZoneMake;
+ *
+ * Or in one build to its end, WorldBuilder_NextZoneWants before each step.
  *
  * A model asked for and still not resident at the next step cannot be had:
  * the build goes on without it. One the region did not know gives its loc no
@@ -1079,6 +1095,18 @@ WorldBuilder_NextZoneWants(
 int
 WorldBuilder_RegionComplete(struct WorldBuilder const* builder);
 
+/** The next unit is the first that places locs: the window is known, and
+ *  WorldBuilder_RegionWants says what it lacks for them. */
+int
+WorldBuilder_AtLocs(struct WorldBuilder const* builder);
+
+/** After BuildBegin*: this build is into a World and a scene that nothing
+ *  else on the thread builds into, so it is stepped beside others. It goes on
+ *  to its region; its zones are made one by one, whichever is asked for
+ *  (WorldBuilder_ZoneMake), until it is aborted. */
+void
+WorldBuilder_BuildApart(struct WorldBuilder* builder);
+
 /** The next zone a stepped build has finished and nobody has taken: its index
  *  (x + z * zones a side) in the window, nearest the centre first; -1 none. Its
  *  elements are final. Ask after each step until -1: the lists go when the
@@ -1110,31 +1138,39 @@ WorldBuilder_BuildActive(const struct WorldBuilder* builder);
 void
 WorldBuilder_BuildAbort(struct WorldBuilder* builder);
 
+/** What `live` drew goes, for its room, before the next region is read: nothing
+ *  of it stands in for that one. */
+void
+WorldBuilder_PictureDrop(struct WorldBuilder* live);
+
 /**
- * Swap the scene `staged` has built into `live`'s world, in one call.
+ * The region `staged` was read (world_wire_parts.h, WorldRegionReader) goes into
+ * `live`'s world, before any of its zones is there: from here the game walks,
+ * collides and picks in the new window, and the zones land one at a time
+ * (WorldBuilder_ZoneGet).
  *
- * The background rebuild's commit (app_world_job.c). `staged` is a builder on
- * its own World and its own pool pair (WorldBuilder_SetSceneView), whose
- * static pool the scene has been deferring (ToriDraw_SceneSetDeferredPool),
- * and whose stepped build has completed. Afterwards:
- *
- *   - `live`'s world holds the new scene (World_SwapScene) and `live` the
- *     hidden placements its build recorded; players, npcs, stacks,
- *     projectiles, spotanims and their element ids are where they were;
- *   - the old scene's static elements are freed and the new ones are
- *     `live`'s, retagged into its static pool with their withheld loads
- *     emitted (as the world batch for view 0);
- *   - `live`'s dynamic pool has had the orphan sweep a build in place runs;
- *   - `staged`'s world holds the OLD scene (not loaded) and `staged` the old
- *     hidden list: the caller frees both (World_Free, WorldBuilder_Free), so
- *     one scene's worth stays resident.
+ *   - `live`'s world has the new scene half (World_SwapScene); every player,
+ *     npc, stack, projectile and spotanim and its element is where it was;
+ *   - the old window's elements stand in for the new ones where the two windows
+ *     show the same map, and the rest of them go over the next frames; with
+ *     nothing in common all go;
+ *   - the scene streams (toridraw_scene.h, THE STREAM), and `queue` is what has
+ *     to be made for it: what did not change is taken over as it is;
+ *   - `staged` and its World, which holds the old scene half, are the caller's
+ *     to free, at once.
  *
  * The caller drains `live`'s EntityRemoved first, as before a build in place.
  */
 void
-WorldBuilder_HotSwap(
+WorldBuilder_RegionSwap(
     struct WorldBuilder* live,
-    struct WorldBuilder* staged);
+    struct WorldBuilder* staged,
+    struct WorldZoneQueue* queue);
+
+/** A loc or model config changed: no build after this one shares a model with
+ *  those before it. */
+void
+WorldBuilder_SharedModelsForget(void);
 
 /* The placements a finished build found hidden, and its zone facts, as bytes
  * (the world rebuild's scene part), and back into a builder that has not

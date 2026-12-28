@@ -34,6 +34,7 @@
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
 #include "coop/bridge/coop_bridge.h"
+#include "library/cache_library.h"
 #include "taskworker/taskworker.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
@@ -364,6 +365,15 @@ app_workers_init(
     app->background_runner.io->workers = app->workers;
     app->coop = CoopBridge_New(app->background_runner.queue, app->frame_runner.queue, app->worker_thread);
     CacheProvider_SetCoop(app->provider, app->coop);
+    app->library = CacheLibrary_NewClient(
+        app->provider, app->frame_runner.px, &app->scene, app->background_runner.queue);
+    CoopBridge_SetLibrary(app->coop, app->library);
+    /* A worker's library reads a dat2 store. */
+    if( cfg->cache_kind == APP_CACHE_DAT1 )
+    {
+        CoopBridge_KeepHere(app->coop, COOP_KIND_WORLD_REGION);
+        CoopBridge_KeepHere(app->coop, COOP_KIND_WORLD_ZONE);
+    }
 }
 
 /*
@@ -2849,7 +2859,6 @@ App_Shutdown(struct App* app)
     ToriPlatform_Renderer_Soft3D_Free(app->soft);
     ToriDraw_SceneFree(app->scene);
     /* The scene freed the last of the worlds' models (and its graveyard). */
-    World_ArenasReap();
     /* While the provider still holds the scripts the store serializes. */
     app_cs2jit_flush(app);
     app_cs2jit_report(app);
@@ -2896,6 +2905,8 @@ App_Shutdown(struct App* app)
     }
     CoopBridge_Free(app->coop);
     app->coop = NULL;
+    CacheLibrary_Free(app->library);
+    app->library = NULL;
     TaskWorker_ServiceFree(app->workers);
     app->workers = NULL;
     ToriPlatform_WorkerThread_Free(app->worker_thread);

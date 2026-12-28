@@ -87,9 +87,10 @@ world_wire_info_index_free(struct WorldWireInfoIndex* index)
 static void
 world_wire_pool_put(
     struct ToriDraw_WireOut* out,
-    struct World_EntityPool const* pool)
+    struct World_EntityPool const* pool,
+    size_t record_bytes)
 {
-    ToriDraw_WirePutI32(out, pool->element_size);
+    ToriDraw_WirePutI32(out, (int32_t)record_bytes);
     ToriDraw_WirePutI32(out, pool->count);
     ToriDraw_WirePutI32(out, pool->active_count);
     ToriDraw_WirePutI32(out, pool->head);
@@ -109,13 +110,15 @@ world_wire_pool_put(
 static void
 world_wire_pool_get(
     struct ToriDraw_WireIn* in,
-    struct World_EntityPool* pool)
+    struct World_EntityPool* pool,
+    size_t record_bytes)
 {
-    int element_size = ToriDraw_WireGetI32(in);
+    int const bytes = ToriDraw_WireGetI32(in);
     int count = ToriDraw_WireGetI32(in);
 
-    assert(element_size == pool->element_size);
-    (void)element_size;
+    assert(bytes == (int)record_bytes);
+    (void)bytes;
+    (void)record_bytes;
     assert(pool->active_count == 0);
     /* Reserve marks the slots inactive; the nodes read next say which are
      * live and in what order. */
@@ -137,6 +140,59 @@ world_wire_pool_get(
 }
 
 /* ---- the scene half --------------------------------------------------------------- */
+
+/* A scenery record on the wire: without its provenance, the last member, which
+ * only some builds have (World_WireProvenancePut). */
+#if TORIRS_LOC_PROVENANCE
+#define WORLD_WIRE_SCENERY_ALIGN _Alignof(struct WorldEntity_Scenery)
+#define WORLD_WIRE_SCENERY_BYTES                                                                   \
+    ((offsetof(struct WorldEntity_Scenery, debug) + WORLD_WIRE_SCENERY_ALIGN - 1u) /               \
+     WORLD_WIRE_SCENERY_ALIGN * WORLD_WIRE_SCENERY_ALIGN)
+#else
+#define WORLD_WIRE_SCENERY_BYTES sizeof(struct WorldEntity_Scenery)
+#endif
+
+void
+World_WireProvenancePut(
+    struct ToriDraw_WireOut* out,
+    struct World const* world)
+{
+    assert(out);
+    assert(world);
+#if TORIRS_LOC_PROVENANCE
+    for( int i = 0; i < world->entities.scenery.count; i++ )
+    {
+        struct WorldEntity_SceneryDebug debug = { 0 };
+
+        if( world->entities.scenery.nodes[i].active )
+            debug =
+                ((struct WorldEntity_Scenery const*)World_EntityPoolAt(&world->entities.scenery, i))
+                    ->debug;
+        /* Its model's, noted by whoever puts one on it. */
+        debug.model_min_x = 0;
+        debug.model_max_x = 0;
+        debug.model_min_z = 0;
+        debug.model_max_z = 0;
+        ToriDraw_WirePut(out, &debug, sizeof(debug));
+    }
+#endif
+}
+
+void
+World_WireProvenanceGet(
+    struct ToriDraw_WireIn* in,
+    struct World* world)
+{
+    assert(in);
+    assert(world);
+#if TORIRS_LOC_PROVENANCE
+    for( int i = 0; i < world->entities.scenery.count; i++ )
+        ToriDraw_WireGet(
+            in,
+            &((struct WorldEntity_Scenery*)World_EntityPoolAt(&world->entities.scenery, i))->debug,
+            sizeof(struct WorldEntity_SceneryDebug));
+#endif
+}
 
 void
 World_WireScenePut(
@@ -211,7 +267,7 @@ World_WireScenePut(
         ToriDraw_WirePut(out, world->scenery_info.entries[i], sizeof(struct WorldEntity_SceneryInfo));
 
     world_wire_info_index_build(&index, &world->scenery_info);
-    world_wire_pool_put(out, &world->entities.scenery);
+    world_wire_pool_put(out, &world->entities.scenery, WORLD_WIRE_SCENERY_BYTES);
     for( int i = 0; i < world->entities.scenery.count; i++ )
     {
         struct WorldEntity_Scenery rec;
@@ -225,8 +281,11 @@ World_WireScenePut(
             /* The info pointer travels as its index in the table. */
             rec.info = (struct WorldEntity_SceneryInfo const*)(intptr_t)(
                 rec.info ? world_wire_info_index_find(&index, rec.info) + 1 : 0);
+#if TORIRS_LOC_PROVENANCE
+            memset(&rec.debug, 0, sizeof(rec.debug));
+#endif
         }
-        ToriDraw_WirePut(out, &rec, sizeof(rec));
+        ToriDraw_WirePut(out, &rec, WORLD_WIRE_SCENERY_BYTES);
     }
     world_wire_info_index_free(&index);
 
@@ -342,13 +401,14 @@ World_WireSceneGet(
         (void)interned;
     }
 
-    world_wire_pool_get(in, &world->entities.scenery);
+    world_wire_pool_get(in, &world->entities.scenery, WORLD_WIRE_SCENERY_BYTES);
     for( int i = 0; i < world->entities.scenery.count; i++ )
     {
         struct WorldEntity_Scenery* rec = World_EntityPoolAt(&world->entities.scenery, i);
         intptr_t info_plus1;
 
-        ToriDraw_WireGet(in, rec, sizeof(*rec));
+        memset(rec, 0, sizeof(*rec));
+        ToriDraw_WireGet(in, rec, WORLD_WIRE_SCENERY_BYTES);
         info_plus1 = (intptr_t)rec->info;
         assert(info_plus1 >= 0);
         assert(info_plus1 <= world->scenery_info.count);

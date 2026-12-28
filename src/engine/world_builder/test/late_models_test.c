@@ -2,7 +2,7 @@
  * A build whose models come late (WorldBuilder_BuildModelsLate) makes the scene
  * it makes when they were all there: byte for byte, as a scene part carries it.
  *
- * Each of world_rebuild_worker_test's twelve scenes is built with every model
+ * Each of coop_world_test's twelve scenes is built with every model
  * resident, then again and again with the models hidden and brought only as the
  * build asks for them, in a scrambled order:
  *
@@ -16,11 +16,13 @@
  *   missing    as `unknown`, one model in forty never comes: the build ends,
  *              and every loc it knew keeps its place
  *
- * The first scene's bytes are written for wrmem_canon, whose hash must be the
+ * The first scene's bytes are written for scene_canon, whose hash must be the
  * committed one (tools/world_build_hash.py --late): the build this compares
- * with is the one the world rebuild ships.
+ * with is what the rebuild's sealed tasks make.
  *
- *   late_models_test <directory holding cache.osrs242> <parts prefix|-> [zone_x,zone_z ...]
+ *   late_models_test <directory holding cache.osrs242> <parts prefix|-> [whole] [zone_x,zone_z ...]
+ *
+ * `whole`: the build with every model resident, alone.
  *
  * MEMORY, one scene a process, its models really loaded from the cache:
  *
@@ -47,7 +49,6 @@
 #include "painters/painters.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
-#include "taskworker/taskworker_world_rebuild.h"
 #include "toridraw.h"
 #include "toridraw_model.h"
 #include "toridraw_scene.h"
@@ -57,6 +58,8 @@
 #include "world/world.h"
 #include "world/world_wire.h"
 
+#include "engine/world_builder/test/scene_bytes.u.c"
+
 #include <assert.h>
 #include <rscache.h>
 #include <stdio.h>
@@ -65,6 +68,8 @@
 #include <time.h>
 
 #define MODEL_IDS (1 << 17)
+/* A view no world view is. */
+#define BUILD_VIEW (TORIDRAW_SCENE_POOL_VIEW_MAX - 1)
 
 static int g_failures;
 
@@ -219,125 +224,6 @@ static struct WorldAssetSourceOps const k_gate = {
     .model_facts = gate_facts,
     .profile = gate_profile,
 };
-
-/* ---- the scene as one part (taskworker_world_rebuild.c wr_put_element) --------- */
-
-struct Bytes
-{
-    uint8_t* at;
-    size_t size;
-};
-
-/* A key names its world too: written as the order it is first met in. */
-static int64_t g_keys[1 << 16];
-static int64_t g_key_names[1 << 16];
-static int64_t g_key_count;
-
-static int
-key_new(
-    int64_t key,
-    int64_t* name)
-{
-    size_t at = (size_t)(((uint64_t)key * 0x9e3779b97f4a7c15ull) >> 48);
-    int fresh;
-
-    while( g_keys[at] && g_keys[at] != key )
-        at = (at + 1) & ((1u << 16) - 1u);
-    fresh = g_keys[at] == 0;
-    if( fresh )
-    {
-        g_keys[at] = key;
-        g_key_names[at] = ++g_key_count;
-    }
-    *name = g_key_names[at];
-    return fresh;
-}
-
-static void
-put_scene(
-    struct ToriDraw_WireOut* out,
-    struct WorldBuilder* builder)
-{
-    struct ToriDraw_Scene* scene = builder->scene;
-    int count = 0;
-
-    memset(g_keys, 0, sizeof(g_keys));
-    g_key_count = 0;
-    for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
-         id = scene->elements.nodes[id].next )
-        count += ToriDraw_SceneElementPool(scene, id) == builder->static_pool;
-    ToriDraw_WirePutI32(out, 1);
-    ToriDraw_WirePutI32(out, count);
-    for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
-         id = scene->elements.nodes[id].next )
-    {
-        struct ToriDraw_SceneElement const* el = ToriDraw_SceneElementGet(scene, id);
-        struct ToriDraw_SceneElement rec;
-
-        if( ToriDraw_SceneElementPool(scene, id) != builder->static_pool )
-            continue;
-        memcpy(&rec, el, sizeof(rec));
-        memset(&rec.model, 0, sizeof(rec.model));
-        rec.animation = NULL;
-        rec.secondary_animation = NULL;
-        rec.skeletal_animation = NULL;
-        rec.posed_track = NULL;
-        rec.posed_track2 = NULL;
-        ToriDraw_WirePut(out, &rec, sizeof(rec));
-        ToriDraw_WirePutI32(out, el->animation ? 1 : 0);
-        if( el->model.kind == TORIDRAWMK_MODEL )
-        {
-            ToriDraw_WirePutI32(out, 1);
-            ToriDraw_WireModelPut(out, el->model.u.model.model);
-        }
-        else if( el->model.kind == TORIDRAWMK_MODEL_SHARED )
-        {
-            int64_t name;
-            int const first = key_new(el->model.u.shared->key, &name);
-
-            ToriDraw_WirePutI32(out, first ? 3 : 2);
-            ToriDraw_WirePutI64(out, name);
-            if( first )
-                ToriDraw_WireModelPut(out, &el->model.u.shared->base);
-        }
-        else if( el->model.kind == TORIDRAWMK_MODEL_LENT_FACES )
-        {
-            int64_t name;
-            int const first = key_new(
-                ToriDraw_ModelLentFacesKey(el->model.u.lent) ^ (int64_t)0x4c454e5400000000ll,
-                &name);
-
-            ToriDraw_WirePutI32(out, first ? 5 : 4);
-            ToriDraw_WirePutI64(out, name);
-            if( first )
-                ToriDraw_WireSharedFacesPut(out, el->model.u.lent);
-            ToriDraw_WireModelPutPrivate(out, &el->model.u.lent->base);
-        }
-        else
-            ToriDraw_WirePutI32(out, 0);
-    }
-    ToriDraw_WirePutI32(out, 2);
-    World_WireScenePut(out, builder->world);
-    painter_wire_put(out, builder->paint->painter);
-    WorldBuilder_WireHiddenPut(out, builder);
-}
-
-static struct Bytes
-scene_bytes(struct WorldBuilder* builder)
-{
-    struct ToriDraw_WireOut out;
-    struct Bytes b;
-
-    ToriDraw_WireOutCount(&out);
-    put_scene(&out, builder);
-    b.size = out.at;
-    b.at = malloc(b.size);
-    assert(b.at);
-    ToriDraw_WireOutInto(&out, b.at, b.size);
-    put_scene(&out, builder);
-    assert(out.at == b.size);
-    return b;
-}
 
 /* ---- bringing models ------------------------------------------------------------ */
 
@@ -537,7 +423,7 @@ build(
     memset(counts, 0, sizeof(*counts));
     VarPManager_Init(&varp);
     builder = WorldBuilder_NewWithSource(world, &source, scene, &varp);
-    WorldBuilder_SetSceneView(builder, TASKWORKER_WORLD_REBUILD_VIEW);
+    WorldBuilder_SetSceneView(builder, BUILD_VIEW);
     builder->note_texture_wants = 0;
     ToriDraw_SceneSetDeferredPool(scene, builder->static_pool);
     g_gate.open = mode == MODE_ALL;
@@ -572,7 +458,6 @@ build(
     WorldBuilder_Free(builder);
     World_Free(world);
     ToriDraw_SceneFree(scene);
-    World_ArenasReap();
     VarPManager_Free(&varp);
     return bytes;
 }
@@ -580,14 +465,15 @@ build(
 static void
 scene_check(
     struct Window const* window,
-    char const* prefix)
+    char const* prefix,
+    int modes)
 {
     int const zone_x = window->zone_x;
     int const zone_z = window->zone_z;
     struct Bytes all = { 0 };
     int all_scenery = 0;
 
-    for( int mode = 0; mode < MODES; mode++ )
+    for( int mode = 0; mode < modes; mode++ )
     {
         struct Counts c;
         double ms;
@@ -723,7 +609,7 @@ memory_run(
     gathered = live_bytes() - base;
     VarPManager_Init(&varp);
     builder = WorldBuilder_NewWithSource(world, &source, scene, &varp);
-    WorldBuilder_SetSceneView(builder, TASKWORKER_WORLD_REBUILD_VIEW);
+    WorldBuilder_SetSceneView(builder, BUILD_VIEW);
     ToriDraw_SceneSetDeferredPool(scene, builder->static_pool);
     g_gate.open = 1;
     WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
@@ -785,6 +671,8 @@ main(
     int scenes[24] = { 210, 391, 401, 428, 396, 432, 332, 412, 173, 362, 402, 400,
                        386, 431, 445, 320, 355, 379, 323, 410, 400, 450, 380, 330 };
     int scene_count = 12;
+    int modes = MODES;
+    int first = 3;
     char dir[1024];
     struct RSCache profile;
     struct RSCache_Dat2Disk* disk;
@@ -799,14 +687,20 @@ main(
     {
         fprintf(
             stderr,
-            "usage: %s <directory holding cache.osrs242> <parts prefix|-> [zone_x,zone_z ...]\n",
+            "usage: %s <directory holding cache.osrs242> <parts prefix|-> [whole] [zone_x,zone_z "
+            "...]\n",
             argv[0]);
         return 2;
     }
-    if( argc > 3 && strcmp(argv[2], "memory") != 0 )
-        for( scene_count = 0; scene_count + 3 < argc && scene_count < 12; scene_count++ )
+    if( argc > 3 && strcmp(argv[3], "whole") == 0 )
+    {
+        modes = 1;
+        first = 4;
+    }
+    if( argc > first && strcmp(argv[2], "memory") != 0 )
+        for( scene_count = 0; scene_count + first < argc && scene_count < 12; scene_count++ )
             if( sscanf(
-                    argv[scene_count + 3],
+                    argv[scene_count + first],
                     "%d,%d",
                     &scenes[scene_count * 2],
                     &scenes[scene_count * 2 + 1]) != 2 )
@@ -847,7 +741,7 @@ main(
         memory_run(argv[3], zone_x, zone_z, queue, io, px, provider);
         return 0;
     }
-    for( int s = 0; s < scene_count + (argc > 3 ? 0 : 2); s++ )
+    for( int s = 0; s < scene_count + (argc > first ? 0 : 2); s++ )
     {
         struct Window const w = s < scene_count    ? window_centre(scenes[s * 2], scenes[s * 2 + 1])
                                 : s == scene_count ? window_instance()
@@ -872,7 +766,7 @@ main(
                 NULL,
                 &out));
         WorldLoadGatherOut_Reset(&out);
-        scene_check(&w, argv[2]);
+        scene_check(&w, argv[2], modes);
     }
     printf("late_models_test: %s\n", g_failures ? "FAILED" : "OK");
     return g_failures ? 1 : 0;

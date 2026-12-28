@@ -361,6 +361,7 @@ scene_in_bounds(
     int scene_z);
 
 #include "world_zone_facts.u.c"
+#include "world_zone_mem.u.c"
 #include "world_terrain.u.c"
 #include "world_collision.u.c"
 #include "world_scenery.u.c"
@@ -896,8 +897,8 @@ world_builder_batch_begin(struct WorldBuilder* builder)
         return 0;
     /* The window a retained renderer is sent this scene's static world in:
      * zones are named by world coordinate, from the scene's base. */
-    ToriDraw_SceneSetZoneWindow(builder->scene,
-        builder->static_pool,
+    ToriDraw_SceneSetZoneWindow(
+        builder->scene,
         builder->world->_base_tile_x,
         builder->world->_base_tile_z,
         builder->world->_scene_size);
@@ -960,21 +961,17 @@ world_builder_clear_scene_pool(struct WorldBuilder* builder)
     world_builder_reconcile_dynamic_elements(builder);
 }
 
-/* The transient build maps, sized to the scene the teardown just reset; and
- * the new world's arena, for every build, stepped or blocking. Built in place,
- * the old world's models went with the pool just cleared, so its arena ends
- * here and the new world is built in its chunks (World_ArenaEndNow; the debug
- * walk proves nothing of it was left). The editor's builds keep the heap:
- * EDIT keeps maps and captures across bakes. */
+/* The transient build maps, sized to the scene the teardown just reset, and
+ * where its zones' models will be. */
 static void
 world_builder_alloc_build_maps(struct WorldBuilder* builder)
 {
-    if( !builder->edit )
-    {
-        World_ArenaEndNow(builder->world);
-        World_ArenaBegin(builder->world);
-    }
     int scene_size = builder->world->_scene_size;
+
+    if( !builder->edit )
+        world_zone_mem_begin(builder, scene_size);
+    if( !builder->build.models_late )
+        WorldBuilder_SharedModelsForget();
 
     builder->blendmap = blendmap_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);
     builder->overlaymap = overlaymap_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);
@@ -2457,9 +2454,10 @@ world_builder_build_release(struct WorldBuilder* builder)
     assert(!b->batch_open);
     ToriMem_Free(ToriMem_Scene(), b->chunks_xz);
     ToriMem_Free(ToriMem_Scene(), b->zones);
+    assert(b->apart || g_wb_build_inflight == builder);
+    if( !b->apart )
+        g_wb_build_inflight = NULL;
     memset(b, 0, sizeof(*b));
-    assert(g_wb_build_inflight == builder);
-    g_wb_build_inflight = NULL;
 }
 
 /* The blocking path's closing lines, from busy time, plus the unit census. */
@@ -2576,7 +2574,7 @@ WorldBuilder_BuildStep(
     assert(builder);
     b = &builder->build;
     assert(b->active);
-    assert(g_wb_build_inflight == builder);
+    assert(b->apart || g_wb_build_inflight == builder);
 
     for( ;; )
     {
@@ -2643,6 +2641,25 @@ WorldBuilder_RegionComplete(struct WorldBuilder const* builder)
 }
 
 int
+WorldBuilder_AtLocs(struct WorldBuilder const* builder)
+{
+    assert(builder);
+    assert(builder->build.active);
+    return builder->build.stage == WORLD_BUILD_STAGE_SCENERY && builder->build.stage_unit == 0;
+}
+
+void
+WorldBuilder_BuildApart(struct WorldBuilder* builder)
+{
+    assert(builder);
+    assert(builder->build.active);
+    assert(builder->static_pool != TORIDRAW_SCENE_POOL_STATIC);
+    assert(g_wb_build_inflight == builder);
+    builder->build.apart = 1;
+    g_wb_build_inflight = NULL;
+}
+
+int
 WorldBuilder_BuildActive(const struct WorldBuilder* builder)
 {
     assert(builder);
@@ -2657,7 +2674,7 @@ WorldBuilder_BuildAbort(struct WorldBuilder* builder)
     assert(builder);
     b = &builder->build;
     assert(b->active);
-    assert(g_wb_build_inflight == builder);
+    assert(b->apart || g_wb_build_inflight == builder);
 
     /* Past the report the scene is complete and loaded, and EDIT has taken
      * the maps it keeps: only the batch is left to close, so close it rather
@@ -2681,108 +2698,9 @@ WorldBuilder_BuildAbort(struct WorldBuilder* builder)
     world_builder_build_release(builder);
 }
 
-void
-WorldBuilder_HotSwap(
-    struct WorldBuilder* live,
-    struct WorldBuilder* staged)
-{
-    struct WorldBuilderHiddenLoc* hidden_locs;
-    int hidden_count;
-    int hidden_capacity;
-
-    assert(live);
-    assert(staged);
-    assert(live != staged);
-    assert(live->scene == staged->scene);
-    assert(live->world != staged->world);
-    /* Both idle: the staged build complete, the live one not mid-build. */
-    assert(!live->build.active);
-    assert(!staged->build.active);
-    /* The game's layout on both. EDIT keeps build maps resident and ties
-     * them to its world's window, which a swap would split from the scene. */
-    assert(!live->edit);
-    assert(!staged->edit);
-    /* A finished STATIC bake keeps no build map. */
-    assert(!staged->blendmap);
-    assert(!staged->overlaymap);
-    assert(!staged->terrain_shapemap);
-    assert(!staged->decor_buildmap);
-    assert(!staged->lightmap);
-    assert(!staged->sharelight_map);
-    assert(!staged->shademap);
-    assert(!staged->flag_map);
-    assert(!staged->occluder_buildmap);
-    /* Distinct pools, or the clear below would take the new scene with it. */
-    assert(live->static_pool != staged->static_pool);
-    assert(live->dynamic_pool != staged->dynamic_pool);
-
-    double const t_swap0 = wb_timing_on() ? wb_now_ms() : 0.0;
-    double t_world;
-    double t_clear;
-    double t_adopt;
-
-    /* The world's scene half... */
-    World_SwapScene(live->world, staged->world);
-    WorldPaint_SwapScene(live->paint, staged->paint);
-    t_world = wb_timing_on() ? wb_now_ms() : 0.0;
-
-    /* ...and the builder state that describes it: the placements its build
-     * found hidden behind a -1 multiloc rung. Every other field of a builder
-     * is either the build's own scratch (freed above, asserted) or its
-     * binding (world, cache, scene, varps, pools), which stays. */
-    hidden_locs = live->hidden_locs;
-    hidden_count = live->hidden_loc_count;
-    hidden_capacity = live->hidden_loc_capacity;
-    live->hidden_locs = staged->hidden_locs;
-    live->hidden_loc_count = staged->hidden_loc_count;
-    live->hidden_loc_capacity = staged->hidden_loc_capacity;
-    staged->hidden_locs = hidden_locs;
-    staged->hidden_loc_count = hidden_count;
-    staged->hidden_loc_capacity = hidden_capacity;
-    /* The level the staged build was restricted to (WorldBuilder_LowmemLevelBuilt). */
-    live->lowmem_level = staged->lowmem_level;
-    live->lowmem_level_only = staged->lowmem_level_only;
-    live->loc_occluders_off = staged->loc_occluders_off;
-    live->ground_decor_blocks_inactive = staged->ground_decor_blocks_inactive;
-
-    /*
-     * The elements. The old scene's static set goes first -- for view 0 that
-     * clear is also the retained renderers' ZONE_DROPs of the drawn window
-     * and its WORLD_CLEAR -- then the new scene's elements join the live pool
-     * under the ids they were built with, which the swapped scenery and
-     * terrain records and the swapped painter already name. Their renderer
-     * loads were withheld while they were built (ToriDraw_SceneSetDeferredPool)
-     * and go out now, for view 0 as its window's zones: a stage's that were
-     * not sent yet and its WORLD_PRESENT (ToriDraw_SceneStageBegin), or -- no
-     * stage -- every zone of it and the present, as a build in place's (each
-     * animated loc's ANIM_LOAD after the zones).
-     */
-    /* The old scene's ~18k models are freed over the next frames
-     * (ToriDraw_SceneGraveyardDrain, app_slice_graveyard): both scenes
-     * are resident during a background rebuild anyway, and the free was ~2.6 ms
-     * of the swap's frame. */
-    ToriDraw_SceneClearPoolDeferFree(live->scene, live->static_pool);
-    t_clear = wb_timing_on() ? wb_now_ms() : 0.0;
-    /* The live pool's zone window is the new scene's from here (the world's
-     * base swapped above): the adoption presents it. */
-    ToriDraw_SceneSetZoneWindow(live->scene,
-        live->static_pool,
-        live->world->_base_tile_x,
-        live->world->_base_tile_z,
-        live->world->_scene_size);
-    ToriDraw_SceneAdoptPool(live->scene, staged->static_pool, live->static_pool);
-    t_adopt = wb_timing_on() ? wb_now_ms() : 0.0;
-
-    /* The orphan sweep a build in place runs at its reset (RESET_POOL), over
-     * the LIVE world's entities and dynamic pool: the staged build ran it over
-     * its own, empty ones. Entity records and their element ids are not
-     * otherwise touched by the swap. */
-    world_builder_reconcile_dynamic_elements(live);
-    if( wb_timing_on() )
-        TORI_TELEM_LINE(REBUILD_TIMING,
-            "rebuild_timing: hotswap world=%.2fms clear_old=%.2fms adopt=%.2fms reconcile=%.2fms\n",
-            t_world - t_swap0, t_clear - t_world, t_adopt - t_clear, wb_now_ms() - t_adopt);
-}
+#include "world_region_swap.u.c"
+#include "world_region_wire.u.c"
+#include "world_zone_wire.u.c"
 
 void
 WorldBuilder_WireHiddenPut(
@@ -3333,7 +3251,7 @@ void
 WorldBuilder_PrepareStatics(void)
 {
     /* Every switch a build reads from the environment, read here, on the game
-     * thread, before a worker thread builds (taskworker_world_rebuild.c): a
+     * thread, before a worker thread builds (coop/kinds/coop_world.c): a
      * worker never calls getenv, which races a setenv on another thread. */
     (void)wb_timing_on();
     (void)wb_timing_units_on();

@@ -476,7 +476,7 @@ trspk_zone_begin(
     for( z = 0u; z < table->high; z++ )
         if( table->zones[z].state == TRSPK_ZONE_FREE )
             break;
-    /* The largest window and a stage beside it: the scene drops what it no
+    /* The largest window and what is drawn of the one before: the scene drops what it no
      * longer presents, and holds a window to TORIDRAW_ZONE_WINDOW_MAX_SIDE. */
     assert(z < TRSPK_ZONE_CAP);
     if( z == table->high )
@@ -492,6 +492,7 @@ trspk_zone_begin(
     zone->wanted = false;
     zone->dropping = false;
     zone->drawn = false;
+    zone->joined = false;
     zone->serial = table->serial++;
     zone->record_count = 0u;
     zone->record_vertices = 0u;
@@ -655,8 +656,8 @@ trspk_zone_drop(
     zone = &bake->zones->zones[z];
     assert(!zone->dropping);
     /* Up and out of every window (the drops after a present): nothing draws
-     * it, so it goes over the next frames (THE BUFFERS). Anything else -- a
-     * stage's zone, one still to be baked -- goes now. */
+     * it, so it goes over the next frames (THE BUFFERS). Anything else (one
+     * still to be baked) goes now. */
     if( zone->state == TRSPK_ZONE_UPLOADED && !zone->pending && !zone->presented )
     {
         struct TRSPK_ZoneTable* table = bake->zones;
@@ -706,15 +707,13 @@ trspk_zone_drop_all(struct TRSPK_Bake* bake)
     table->window_size = 0;
     table->window_whole = true;
     table->since_begun = false;
-    table->since_uploads = 0u;
-    table->since_bytes = 0u;
     /* Nothing is presented: nothing is being replaced. */
     trspk_bake_set_world_pending(bake, false);
 }
 
 /* A kept zone the present draws holds a record the new scene draws that was
  * never baked (hidden before its zone's bake, and not hidden again by the
- * hides that came with the keep: the adoption's ANIM_LOADs). */
+ * hides that came with the keep: its ANIM_LOADs). */
 static bool
 trspk_zone_kept_unbaked(
     struct TRSPK_ZoneTable const* table,
@@ -758,6 +757,46 @@ trspk_zone_requeue(
     assert(table->queue_count < TRSPK_ZONE_CAP);
     table->queue[table->queue_count++] = z;
     table->zones_requeued++;
+}
+
+/* Zone `z` can be drawn: said to the scene, which waits for it if it is one of a
+ * window that is coming in. */
+void
+trspk_zone_say_up(
+    struct TRSPK_Bake* bake,
+    uint32_t z)
+{
+    struct TRSPK_Zone const* zone = &bake->zones->zones[z];
+    struct ToriDraw_Scene* scene = *bake->backend.scene;
+
+    assert(zone->state == TRSPK_ZONE_UPLOADED);
+    if( scene )
+        ToriDraw_SceneStreamZoneUp(scene, zone->zone_x, zone->zone_z, zone->tag);
+}
+
+void
+trspk_zone_join_window(
+    struct TRSPK_Bake* bake,
+    int zone_x,
+    int zone_z,
+    uint32_t tag)
+{
+    struct TRSPK_Zone* zone;
+    uint32_t z;
+    assert(bake);
+    z = trspk_zone_lookup(bake->zones, zone_x, zone_z, tag);
+    /* Just ended or kept. */
+    assert(z < TRSPK_ZONE_CAP);
+    zone = &bake->zones->zones[z];
+    assert(trspk_zone_in_window(bake->zones, zone));
+    zone->joined = true;
+    zone->presented = true;
+    zone->pending = false;
+    if( zone->kept && trspk_zone_kept_unbaked(bake->zones, zone) )
+        trspk_zone_requeue(bake, z);
+    zone->kept = false;
+    if( zone->state == TRSPK_ZONE_UPLOADED )
+        trspk_zone_say_up(bake, z);
 }
 
 void
@@ -819,9 +858,10 @@ trspk_zone_keep(
         }
         trspk_zone_record_link(table, r, ToriDraw_ElementIndexOfRaw(entry->element_id));
         record->model = entry->model;
-        /* The new scene's element is as built: the old one's hides go (the
-         * present bakes the zone again if it draws one never baked). */
-        record->hidden = false;
+        /* The new scene's element is as built: the old one's hides go. One
+         * with a track is hidden again by its ANIM_LOAD, and is from here on,
+         * so a zone that joins at its keep is not baked again for it. */
+        record->hidden = entry->animated;
     }
     assert(i == zone->record_count);
     /* The window to come's, begun last at its coordinate. */
@@ -865,18 +905,11 @@ bool
 trspk_zone_window_whole(struct TRSPK_ZoneTable const* table)
 {
     assert(table);
+    /* One that joined after the present is no hole: the scene goes on drawing
+     * what it replaces, or leaves its place black. */
     for( uint32_t z = 0u; z < table->high; z++ )
-        if( table->zones[z].presented && table->zones[z].state != TRSPK_ZONE_UPLOADED )
-            return false;
-    return true;
-}
-
-bool
-trspk_zone_pending_uploaded(struct TRSPK_ZoneTable const* table)
-{
-    assert(table);
-    for( uint32_t z = 0u; z < table->high; z++ )
-        if( table->zones[z].pending && table->zones[z].state != TRSPK_ZONE_UPLOADED )
+        if( table->zones[z].presented && !table->zones[z].joined &&
+            table->zones[z].state != TRSPK_ZONE_UPLOADED )
             return false;
     return true;
 }
@@ -935,8 +968,7 @@ trspk_zone_present(
     table->window_size = size_zones;
     /* One zone a coordinate is drawn: the latest begun. The scene drops the
      * one a window replaces before it presents; a zone still live at the
-     * coordinate (sent for another window: a stage the build in place
-     * presenting now did not cancel) stays live, undrawn. By the window's
+     * coordinate stays live, undrawn. By the window's
      * cells, the slot of each one's latest zone (TRSPK_ZONE_CAP none). */
     latest = (uint32_t*)TRSPK_MALLOC((size_t)size_zones * (size_t)size_zones * sizeof(*latest));
     assert(latest);
@@ -974,21 +1006,15 @@ trspk_zone_present(
             else
                 stats.fresh += zone->pending ? 1u : 0u;
         }
-        /* Sent or kept for this window: part of it now. A zone sent for
-         * another (a stage the build in place presenting now did not cancel)
-         * is still that window's. */
+        /* Sent or kept for this window: part of it now. */
         zone->pending = zone->pending && !zone->presented;
         zone->kept = false;
     }
     TRSPK_FREE(latest);
-    stats.uploads = table->since_uploads;
-    stats.bytes = table->since_bytes;
     stats.frames = table->since_begun ? bake->frame_serial - table->since_first_frame : 0u;
     trspk_zone_counts_take(table, &stats);
     table->present_serial++;
     table->since_begun = false;
-    table->since_uploads = 0u;
-    table->since_bytes = 0u;
     table->presented_stats = stats;
     table->present_frame = bake->frame_serial;
     table->after_uploads = 0u;

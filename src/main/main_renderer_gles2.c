@@ -26,9 +26,7 @@ gles2_live(struct MainHost const* host)
  * either GLES2 kind, as that flag always has -- or else when the saved
  * Dual-core setting (RS_CS2_DEVICEOPTION_DUAL_CORE) is on and the painter
  * (kind 3) is drawing. The lane wraps the renderer without owning it, so
- * neither change restarts anything. Every frame the lane is also told whether
- * the world rebuild's worker thread has the second core
- * (WorldRebuildJob_Threaded): then it draws inline and its worker sleeps.
+ * neither change restarts anything.
  */
 static void
 gles2_dualcore_follow(
@@ -50,9 +48,6 @@ gles2_dualcore_follow(
         ToriPlatformAndroid_Renderer_GLES2_DualCore_Free(host->renderer.gles2_dualcore_lane);
         host->renderer.gles2_dualcore_lane = NULL;
     }
-    if( host->renderer.gles2_dualcore_lane )
-        ToriPlatformAndroid_Renderer_GLES2_DualCore_SetHold(
-            host->renderer.gles2_dualcore_lane, WorldRebuildJob_Threaded(&host->app.world_job) != 0);
 }
 #endif
 

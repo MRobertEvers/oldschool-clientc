@@ -746,7 +746,7 @@ app_rebuild_rig_walk(struct App* app)
         if( every <= 0 )
             every = 1;
     }
-    if( !at || !at[0] || !app->world || !app->world->load_complete ||
+    if( !at || !at[0] || !app->world || !app->world->load_complete || app->net ||
         frames++ % every != every - 1 )
         return;
     if( sscanf(at, "%d,%d", &zone_x, &zone_z) != 2 )

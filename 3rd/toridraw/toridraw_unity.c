@@ -37,6 +37,7 @@
 #include "toridraw_zone_check.c"
 #include "toridraw_shared_model.c"
 #include "toridraw_wire.c"
+#include "toridraw_wire_out.c"
 #include "toridraw_sprite.c"
 #include "toridraw_font.c"
 #include "toridraw_2d.c"

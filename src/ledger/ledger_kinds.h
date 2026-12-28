@@ -29,10 +29,9 @@ enum LedgerKindId
     /* The next world. */
     LEDGER_SCAN,  /* map squares walked for what they name */
     LEDGER_FACES, /* models walked for their textures */
-    LEDGER_PART,  /* elements read out of a worker's reply */
-    LEDGER_SCENE, /* a step of the reply's scene half: its KB */
+    LEDGER_PART,  /* elements of a new world given their places */
+    LEDGER_SCENE, /* one of the two larger pieces of its region: the region's KB */
     LEDGER_BUILD, /* a unit of the build on this thread: 1 */
-    LEDGER_FEED,  /* zone records handed to the renderer */
     LEDGER_BIND,  /* a sequence given to the locs that play it: 1 */
     /* The world stream's own (worldstream/worldstream.h), with UPLOAD, BUFFER,
      * BAKE and FREE. */
@@ -75,7 +74,6 @@ LedgerKindId_Name(int kind)
         [LEDGER_PART] = "part",
         [LEDGER_SCENE] = "scene",
         [LEDGER_BUILD] = "build",
-        [LEDGER_FEED] = "feed",
         [LEDGER_START] = "start",
         [LEDGER_PLACE] = "place",
         [LEDGER_COMMIT] = "commit",

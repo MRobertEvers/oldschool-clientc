@@ -10,8 +10,9 @@
  * names `TASKWORKER_KIND_UPPER` (enum TaskWorker_Kind) and the pair's row,
  * `TaskWorker_Threaded_Camel_Type` (struct TaskWorker_Type).
  * A test build may append rows of its own with -DTASKWORKER_TEST_KINDS=...
+ * The client has none: what ran as one is a sealed task (coop/coop_sealed.h).
  */
-#define TASKWORKER_KINDS_REAL TASKWORKER_KIND(WORLD_REBUILD, WorldRebuild)
+#define TASKWORKER_KINDS_REAL
 
 #if defined(TASKWORKER_TEST_KINDS)
 #define TASKWORKER_KINDS TASKWORKER_KINDS_REAL TASKWORKER_TEST_KINDS

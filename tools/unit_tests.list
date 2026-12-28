@@ -30,7 +30,7 @@
 #   - test-plugin-contract-native, test-retained-renderer-leak,
 #     test-toridraw-kernels, test-website-gate-device, test-taskworker-tsan,
 #     test-coop-sim-asan, -tsan, test-coop-kinds-asan, -tsan,
-#     test-world-rebuild-worker-tsan: a recursive make under a sanitizer
+#     test-coop-world-san, test-zonelight-tsan: a recursive make under a sanitizer
 #     (its own rebuild of the tree).
 #   - test-debug-overlay-visual: 56 s here, more than every other test but two
 #     put together; run it by name after touching the debug overlay.
@@ -82,6 +82,7 @@ test-convex-hull
 test-coop-bridge needs=cache.osrs242
 test-coop-kinds needs=cache.osrs242
 test-coop-sim
+test-coop-world needs=cache.osrs242,cache.osrs231
 test-cs1
 test-cs1vm
 test-cs2-array-bounds
@@ -413,7 +414,6 @@ test-world-camera
 test-world-load-state
 test-world-player-hidden
 test-world-rebuild-job
-test-world-rebuild-worker needs=cache.osrs242
 test-world-seq-source
 test-world-tap
 test-world-views
@@ -424,6 +424,8 @@ test-worldmap-surface
 test-worldmap-view
 test-ws-frame
 test-zbuffer
+test-zone-facts
+test-zonelight
 test-plugin-lua-api-inventory
 test-plugin-lua
 # Static, no build, under a second: every verb the quest driver defines

@@ -1444,7 +1444,7 @@ test_a_pump_that_is_the_ledgers(void)
     Ledger_Init(&ledger, fake_now, &clock);
     ledger.kind[LEDGER_BUILD].us_per_amount = 30000.0f;
     add_asked(&runner, &clock, LEDGER_BUILD, 30000, 1, &large);
-    add_asked(&runner, &clock, LEDGER_FEED, 100, 5, &small);
+    add_asked(&runner, &clock, LEDGER_LAND, 100, 5, &small);
     add_asked(&runner, &clock, LEDGER_BIND, 1000, 100, &many);
     while( runner.queue->head && frames < 100 )
     {

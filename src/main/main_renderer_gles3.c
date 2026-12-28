@@ -48,9 +48,6 @@ gles3_dualcore_follow(
         ToriPlatformAndroid_Renderer_GLES3_DualCore_Free(host->renderer.gles3_dualcore_lane);
         host->renderer.gles3_dualcore_lane = NULL;
     }
-    if( host->renderer.gles3_dualcore_lane )
-        ToriPlatformAndroid_Renderer_GLES3_DualCore_SetHold(
-            host->renderer.gles3_dualcore_lane, WorldRebuildJob_Threaded(&host->app.world_job) != 0);
 }
 #endif
 

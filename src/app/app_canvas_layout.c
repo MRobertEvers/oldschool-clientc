@@ -993,6 +993,7 @@ app_settle_gate_input(
     out->script_requests = RS_CS2_OutPending(&app->host.outbox);
     out->packets_queued = app->net && app->net->packets_head;
     out->world_job_pending = App_WorldJobPending(app);
+    out->world_streaming = App_WorldStreaming(app);
     out->world_load_inflight = WorldLoadState_Inflight(&app->world_load);
 }
 

@@ -8,7 +8,7 @@
  * breakdown; the scheduler writes it, and a renderer adds one line around
  * its draw.
  *
- * WHAT IT MEASURES. From the first zone of a rebuild (a stage's, or a build
+ * WHAT IT MEASURES. From the first zone of a rebuild (a stream's, or a build
  * in place's) until 30 frames after the presented window is whole, one row
  * per frame:
  *

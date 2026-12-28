@@ -90,6 +90,11 @@ WorldPaint_Free(struct WorldPaint* paint);
 void
 WorldPaint_Reset(struct WorldPaint* paint);
 
+/** Let the painter go, with nothing in its place: another's is about to be
+ *  swapped in (WorldPaint_SwapScene). */
+void
+WorldPaint_Drop(struct WorldPaint* paint);
+
 /** Exchange the painters of a live paint and a staged one, with
  *  World_SwapScene (a staged build swapped in). */
 void

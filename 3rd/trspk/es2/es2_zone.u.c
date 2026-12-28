@@ -27,28 +27,6 @@ es2_bake_now_us(void* ctx)
     return PlatformWindow_TicksUs();
 }
 
-/* The stage was just reported prepared (the module told the scene, which
- * the job's swap waits for): the pending window's zones are up
- * (core/trspk_zone.h). Said once a window by the module. */
-static void
-es2_bake_stage_prepared(
-    void* ctx,
-    int stage_id)
-{
-    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
-    struct TRSPK_ZoneStageSummary summary;
-    char json[256];
-    trspk_zone_stage_summary(&renderer->bake, &summary);
-    trspk_zone_stage_json(json, sizeof(json), ES2_ZONE_LANE, &summary);
-    es2_zone_lane_event("gpu_stage_prepared", json);
-    if( renderer->rebuild_log )
-        es2_telem_line("es2_zone: stage id=%d prepared zones=%u vertices=%llu pool_mb=%llu",
-            stage_id,
-            summary.zones,
-            (unsigned long long)summary.vertices,
-            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
-}
-
 /* A zone's buffer (core/trspk_zone.h, THE BUFFERS), of this lane's vertex,
  * STATIC (written once, before it is first drawn; DYNAMIC made ANGLE's D3D11
  * backend stream every draw out of a system-memory copy), contents undefined.
@@ -273,7 +251,6 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     backend.ctx = renderer;
     backend.now_us = es2_bake_now_us;
     backend.scene = &renderer->scene;
-    backend.stage_prepared = es2_bake_stage_prepared;
     backend.device = ES2_ZONE_DEVICE;
     backend.report = es2_bake_report;
     backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
@@ -284,16 +261,12 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     backend.zone_dropped = es2_bake_zone_dropped;
     backend.zone_window = es2_bake_zone_window;
     memset(&caps, 0, sizeof(caps));
-    /* Low memory too: the prebake keeps within gpu_world_cap_bytes (the low
-     * cap there), zone by zone (trspk_bake.h THE STAGE). */
-    caps.stage_prebake = true;
     caps.piece_bytes = ES2_ZONE_PIECE_BYTES;
     caps.vertex_bytes = (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
     /* NO CPU COPY, on both paths: nothing reads a baked vertex back (the
      * scroll is the tile's, es2_shaders.h; the painter indexes a zone's
      * buffer as the depth path does), and a GPU loss bakes every zone again
-     * from its records. The job's stage decision is then GPU bytes against
-     * this cap, not the heap. */
+     * from its records. */
     caps.gpu_world_cap_bytes = trspk_bake_gpu_cap_bytes(caps.vertex_bytes, renderer->low_memory);
     caps.low_memory = renderer->low_memory;
     /* u8x4 not normalised is read as float: converted in the shader on

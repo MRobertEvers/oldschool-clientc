@@ -256,7 +256,9 @@ test_zone_facts_rules(void)
         for( int zx = 0; zx < 13; zx++ )
             TEST_ASSERT((a.safe[zx + zz * 13] != 0) == (zx > 0 && zz > 0 && zx < 12 && zz < 12),
                 "zone %d,%d: safe off the edge ring alone", zx, zz);
-    TEST_ASSERT(a.unsafe_large == 0 && a.unsafe_edge == 0 && a.missing_loc == 0, "an ordinary loc marks nothing");
+    TEST_ASSERT(
+        a.marks.unsafe_large == 0 && a.marks.unsafe_edge == 0 && a.marks.missing_loc == 0,
+        "an ordinary loc marks nothing");
     TEST_ASSERT(zone_facts_kept(&a, &a) == 121, "the same window again: its interior (%d)", zone_facts_kept(&a, &a));
     /* One zone east: the overlap less both rings. */
     b = zone_facts_build(51, &ordinary, 1, 0, NULL);
@@ -269,7 +271,7 @@ test_zone_facts_rules(void)
      * unsafe (392..403: zones 49..50 both ways), in the build that has it --
      * and so in a keep from or to it. */
     c = zone_facts_build(51, &large, 1, 0, NULL);
-    TEST_ASSERT(c.unsafe_large == 1, "one large loc marked (%d)", c.unsafe_large);
+    TEST_ASSERT(c.marks.unsafe_large == 1, "one large loc marked (%d)", c.marks.unsafe_large);
     TEST_ASSERT(!zone_facts_safe(&c, 49, 49) && !zone_facts_safe(&c, 50, 50) && !zone_facts_safe(&c, 49, 50),
         "its zones are unsafe");
     TEST_ASSERT(zone_facts_safe(&c, 48, 48) && zone_facts_safe(&c, 51, 51), "and no others");
@@ -277,7 +279,7 @@ test_zone_facts_rules(void)
         zone_facts_kept(&a, &c), zone_facts_kept(&c, &a));
     /* A model not resident: the zones about it (two tiles and a zone out). */
     c = zone_facts_build(51, &missing, 1, 0, NULL);
-    TEST_ASSERT(c.missing_loc == 1, "the missing model is said (%d)", c.missing_loc);
+    TEST_ASSERT(c.marks.missing_loc == 1, "the missing model is said (%d)", c.marks.missing_loc);
     for( int i = 0; i < 169; i++ )
         unsafe += c.safe[i] ? 0 : 1;
     TEST_ASSERT(!zone_facts_safe(&c, 53, 53) && !zone_facts_safe(&c, 52, 52) && !zone_facts_safe(&c, 54, 54),
@@ -285,7 +287,8 @@ test_zone_facts_rules(void)
     TEST_ASSERT(zone_facts_safe(&c, 50, 50), "a far zone is not");
     /* A contoured loc whose model reaches 5 tiles either side: large. */
     c = zone_facts_build(51, &contoured, 1, 0, NULL);
-    TEST_ASSERT(c.unsafe_large == 1, "a wide contoured model is large (%d)", c.unsafe_large);
+    TEST_ASSERT(
+        c.marks.unsafe_large == 1, "a wide contoured model is large (%d)", c.marks.unsafe_large);
     TEST_ASSERT(!zone_facts_safe(&c, 50, 54) && !zone_facts_safe(&c, 51, 54), "its zones are unsafe");
     /* Instances: the same templates keep; a neighbour's template changed (or
      * made void) refuses the 3 x 3 about it. */

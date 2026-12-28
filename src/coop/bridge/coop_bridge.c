@@ -3,6 +3,7 @@
 #include "coop/bridge/coop_fetch.h"
 #include "coop/coop_carrier_platform.h"
 #include "coop/coop_hub.h"
+#include "library/cache_library.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker_thread.h"
 
@@ -10,11 +11,8 @@
 #include <stddef.h>
 #include <string.h>
 
-/* What the tasks on this thread may hold together (one is always let in), and
- * the most of the worker's heap that sealed tasks take: the rest is a world
- * rebuild's, which needs 112 of its 128 MB. */
-#define ROOM_HERE ((size_t)8 * 1024 * 1024)
-#define ROOM_WORKER ((size_t)16 * 1024 * 1024)
+/* What the tasks on this thread may hold together (one is always let in). */
+#define ROOM_HERE ((size_t)64 * 1024 * 1024)
 /* What this thread keeps of the cache with no task using it: a parsed setup. */
 #define ARCHIVE_HERE ((size_t)256 * 1024)
 
@@ -30,6 +28,7 @@ struct CoopBridge
     struct ToriRS_TaskQueue* sliced;
     struct ToriRS_TaskQueue* drained;
     struct ToriRS_TaskQueue* main;
+    struct CacheLibrary* library;
     void (*land)(
         void* user,
         struct CoopLanding const* landing);
@@ -56,6 +55,9 @@ struct BridgeTask
     uint64_t key;
     int pull;
     struct CoopFetchKey square;
+    /* One that carries a need to the library. */
+    struct CoopMsg msg;
+    int join;
 };
 
 static void
@@ -97,6 +99,7 @@ bridge_task_free(struct ToriRS_Task* task)
         bridge->stepping = NULL;
     if( bridge->landing == task )
         bridge->landing = NULL;
+    CoopParcel_Free(((struct BridgeTask*)task)->msg.parcel);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
@@ -117,8 +120,10 @@ static int const k_ledger_kinds[COOP_KIND_COUNT] = {
     [COOP_KIND_TEXTURE_DECODE] = LEDGER_DECODE,
     [COOP_KIND_WORLDMAP_REGION] = LEDGER_REGION,
     [COOP_KIND_SONG_UNPACK] = LEDGER_MUSIC,
+    [COOP_KIND_WORLD_REGION] = LEDGER_BUILD,
+    [COOP_KIND_WORLD_ZONE] = LEDGER_BUILD,
 };
-_Static_assert(COOP_KIND_COUNT == 11, "a new kind has a row in k_ledger_kinds");
+_Static_assert(COOP_KIND_COUNT == 13, "a new kind has a row in k_ledger_kinds");
 
 /* Units of whatever is ready here, each asked for: a kind the frame has no
  * room for is passed over, and those behind it go on. 1: something is left. */
@@ -292,6 +297,57 @@ start_reads(struct CoopBridge* bridge)
     }
 }
 
+/* ---- records --------------------------------------------------------------- */
+
+/* What the library has answered, on to the loop it is for. */
+static void
+from_library(struct CoopBridge* bridge)
+{
+    struct CoopMsg have;
+    void* records;
+
+    while( bridge->library && CacheLibrary_NextHave(bridge->library, &have, &records) )
+    {
+        if( have.loop == 0 )
+            bridge->hub.here.library = records;
+        CoopHub_Have(&bridge->hub, have);
+    }
+}
+
+/* One need, carried to the library and its answer back. */
+static int
+need_run(
+    struct ToriRS_Task* task,
+    struct ToriRS_IOBatch* io)
+{
+    struct BridgeTask* const self = (struct BridgeTask*)task;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    CacheLibrary_Take(self->bridge->library, self->msg, &self->join);
+    self->msg.parcel = NULL;
+    TASK_AWAIT_JOIN(&self->task, &self->pt, self->join);
+    turn(self->bridge);
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_need_vtable = { .run = need_run, .free = bridge_task_free };
+
+static void
+to_library(struct CoopBridge* bridge)
+{
+    struct CoopMsg msg;
+
+    while( CoopPort_Take(&bridge->hub.to_library, &msg) )
+    {
+        assert(bridge->library);
+        if( msg.type == COOP_MSG_NEED )
+            add_task(bridge, bridge->sliced, &k_need_vtable, "CoopNeed", NULL)->msg = msg;
+        else if( msg.loop == 0 )
+            CacheLibrary_Take(bridge->library, msg, NULL);
+    }
+}
+
 /* ---- landings -------------------------------------------------------------- */
 
 static int
@@ -325,6 +381,7 @@ turn(struct CoopBridge* bridge)
     struct CoopAwait* await;
     struct CoopRun* urgent;
 
+    from_library(bridge);
     for( ;; )
     {
         (void)CoopHub_Turn(hub);
@@ -334,6 +391,7 @@ turn(struct CoopBridge* bridge)
             break;
         CoopLoop_Step(&hub->here, urgent);
     }
+    to_library(bridge);
     start_reads(bridge);
     while( (await = CoopDesk_NextWoken(&bridge->desk)) )
     {
@@ -377,6 +435,26 @@ CoopBridge_New(
 }
 
 void
+CoopBridge_SetLibrary(
+    struct CoopBridge* bridge,
+    struct CacheLibrary* library)
+{
+    assert(bridge);
+    assert(library);
+    assert(!bridge->library);
+    bridge->library = library;
+}
+
+void
+CoopBridge_KeepHere(
+    struct CoopBridge* bridge,
+    enum CoopKind kind)
+{
+    assert(bridge);
+    bridge->hub.dispatch.here_kinds |= 1u << kind;
+}
+
+void
 CoopBridge_Free(struct CoopBridge* bridge)
 {
     if( !bridge )
@@ -404,11 +482,25 @@ CoopBridge_Pump(
     if( worker_allowed && !bridge->hub.lost[WORKER] &&
         ToriPlatform_WorkerThread_Budget(bridge->thread)->workers > 0 )
         room = ToriPlatform_WorkerThread_Room(bridge->thread, TORIPLATFORM_WORKER_CHANNEL_COOP);
-    CoopDispatch_SetRoom(dispatch, WORKER, room < ROOM_WORKER ? room : ROOM_WORKER);
+    /* A quarter of its memory is for what it keeps between them, its library's
+     * caches the most of it. */
+    CoopDispatch_SetRoom(dispatch, WORKER, room - room / 4);
     if( !worker_allowed )
         CoopDispatch_Withdraw(dispatch, WORKER);
     (void)CoopHub_Listen(&bridge->hub);
     turn(bridge);
+}
+
+int
+CoopBridge_Owns(
+    struct CoopBridge const* bridge,
+    struct ToriRS_Task const* task)
+{
+    assert(bridge);
+    assert(task);
+    return task->vtable == &k_step_vtable || task->vtable == &k_read_vtable ||
+           task->vtable == &k_need_vtable ||
+           (bridge->library && CacheLibrary_Owns(bridge->library, task));
 }
 
 void
@@ -443,9 +535,7 @@ job_start(
     struct CoopParcel* in,
     int urgent)
 {
-
     assert(bridge);
-    assert(task);
     assert(job);
     assert(!job->bridge);
     job->bridge = bridge;
@@ -472,7 +562,14 @@ CoopJob_Start(
 {
     struct ToriRS_TaskQueue const* const queue = Task_QueueOf(task);
 
-    job_start(bridge, task, job, kind, share, in, queue != bridge->sliced && queue != bridge->drained);
+    job_start(
+        bridge,
+        task,
+        job,
+        kind,
+        share,
+        in,
+        queue != bridge->sliced && queue != bridge->drained);
 }
 
 void
@@ -534,6 +631,68 @@ CoopJob_End(struct CoopJob* job)
     memset(job, 0, sizeof(*job));
 }
 
+/* ---- polling -------------------------------------------------------------- */
+
+void
+CoopJob_Open(
+    struct CoopBridge* bridge,
+    struct CoopJob* job,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in)
+{
+    job_start(bridge, NULL, job, kind, share, in, 0);
+}
+
+int
+CoopJob_HasPart(struct CoopJob const* job)
+{
+    assert(job);
+    assert(job->bridge);
+    return job->await.slots[0].parts.count > 0;
+}
+
+uint32_t
+CoopJob_PartKb(struct CoopJob const* job)
+{
+    struct CoopPort const* parts;
+
+    assert(CoopJob_HasPart(job));
+    parts = &job->await.slots[0].parts;
+    return (parts->items[parts->first].parcel->size >> 10) + 1u;
+}
+
+int
+CoopJob_Ended(struct CoopJob const* job)
+{
+    assert(job);
+    assert(job->bridge);
+    return job->await.waiting == 0;
+}
+
+/* ---- the shelf ------------------------------------------------------------ */
+
+void
+CoopBridge_Shelve(
+    struct CoopBridge* bridge,
+    uint64_t key,
+    struct CoopParcel* parcel)
+{
+    assert(bridge);
+    CoopStore_Shelve(&bridge->hub.store, key, parcel);
+}
+
+void
+CoopBridge_Unshelve(
+    struct CoopBridge* bridge,
+    uint64_t key)
+{
+    assert(bridge);
+    CoopHub_Unshelve(&bridge->hub, key);
+}
+
+/* ---- a deadline ----------------------------------------------------------- */
+
 /* Run the queued task that `job`'s is, or is awaited by, once. */
 static void
 run_waiter(struct CoopJob* job)
@@ -580,7 +739,7 @@ CoopBridge_FinishNow(
     for( job = bridge->jobs; job; job = next )
     {
         next = job->next;
-        if( job->kind == kind && job->share == share )
+        if( job->kind == kind && job->share == share && job->task )
             run_waiter(job);
     }
     return 1;

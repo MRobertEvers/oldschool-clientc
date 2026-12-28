@@ -433,10 +433,9 @@ renderer_switch(struct MainHost* host, enum ToriRS_RendererKind kind)
 
     assert(kind != host->renderer.active);
     MainRenderer_Stop(host);
-    /* A stage the old renderer was preparing went with it, and so did its
-     * zones; the new one says it prepares a stage
-     * (ToriDraw_SceneSetStageSupported) only if it can. */
-    ToriDraw_SceneStageForget(host->app.scene);
+    /* Its zones went with it; the next one says whether it keeps any
+     * (ToriDraw_SceneSetRetained). */
+    ToriDraw_SceneRendererGone(host->app.scene);
     started = renderer_bring_up(host, kind);
     if( started )
         host->renderer.active = kind;
@@ -491,7 +490,7 @@ MainRenderer_Rebake(struct MainHost* host, int frames_without)
 
     assert(!MainRenderer_IsSoftware(kind));
     MainRenderer_Stop(host);
-    ToriDraw_SceneStageForget(host->app.scene);
+    ToriDraw_SceneRendererGone(host->app.scene);
     if( !renderer_bring_up(host, kind) )
     {
         bool const software = renderer_bring_up(host, TORIRS_RENDERER_KIND_SOFTWARE);

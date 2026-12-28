@@ -82,7 +82,13 @@ enum ToriRS_RenderCommandKind
      *                                     element's model, baked once.
      *   ZONE_END(zone_x, zone_z)          the zone is complete: the renderer
      *                                     may bake it and upload it. It is
-     *                                     never written again.
+     *                                     never written again. With
+     *                                     size_zones 1 it joins the window
+     *                                     that is drawn, and is drawn as soon
+     *                                     as it is up; the renderer says so
+     *                                     (ToriDraw_SceneStreamZoneUp), and
+     *                                     the scene names the elements it
+     *                                     replaces in its draws until then.
      *   ZONE_DROP(zone_x, zone_z, tag)    the zone will not be drawn again;
      *                                     its GPU buffer goes back to a pool
      *                                     once no frame in flight draws from
@@ -107,7 +113,8 @@ enum ToriRS_RenderCommandKind
      *                                     uploaded (a zone with a record never
      *                                     baked -- hidden before its bake -- is
      *                                     baked again). Begun-last for the
-     *                                     present.
+     *                                     present; with size_zones 1, of the
+     *                                     drawn window, as ZONE_END says.
      *   WORLD_PRESENT(base_zone_x,        from this frame, draw the zones in
      *     base_zone_z, size_zones)        that window (of each coordinate the
      *                                     live zone begun or kept last). The
@@ -129,22 +136,19 @@ enum ToriRS_RenderCommandKind
      * Zones begun since the last WORLD_PRESENT are the PENDING window. A
      * build in place sends its window's zones and presents them at once: it
      * is drawn when all of it is up (the replace path, the loading box
-     * meanwhile). A background rebuild sends them a few at a time
-     * (ToriDraw_SceneStageBegin / _Step, nearest the scene's centre first)
-     * while the drawn window is drawn; the renderer says "every pending zone
-     * is uploaded" (ToriDraw_SceneStageMarkPrepared), the job's swap waits on
-     * it, and the adoption presents them. A window presented before its zones
-     * are up takes the replace path.
+     * meanwhile). A background rebuild moves the window first (THE STREAM,
+     * 3rd/toridraw/toridraw_scene.h), and its zones join it one at a time: each
+     * is drawn once it is up (ToriDraw_SceneStreamZoneUp), and what it replaces
+     * until then.
      *
      * A rebuild sends only the zones it cannot keep: a zone of the next
-     * window that the renderer holds at its coordinate is kept (ZONE_KEEP, at
-     * the adoption or a build in place's END, before the present), not begun
+     * window that the renderer holds at its coordinate is kept (ZONE_KEEP, as
+     * it arrives, or at a build in place's END before the present), not begun
      * again, when the reuse rules allow (3rd/toridraw/toridraw_scene.c: the
      * world builder's rule on what the two builds read -- the scene edge,
      * locs reaching across zones, missing assets, build options, instance
      * templates -- and what happened to the zone since: a varp-driven
-     * multiloc re-resolved, an add lost). A stage's "prepared" counts its
-     * kept zones as ready.
+     * multiloc re-resolved, an add lost).
      *
      * Only view 0's static pool is zoned. A world-entity view's scenery (a
      * boat's deck) is loaded and drawn per element (MODEL_LOAD), as every

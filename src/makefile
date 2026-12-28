@@ -923,6 +923,11 @@ COOP_KINDS_ENGINE_SRCS = engine/torirs_types.c engine/torirs_component_hook.c en
 	engine/texture_palette_bake.c engine/torirs_sprite_from_rscache.c engine/torirs_font_from_rscache.c engine/toridraw_animation_from_rscache.c \
 	$(REPO_ROOT)/3rd/toridraw/toridraw_animation.c $(REPO_ROOT)/3rd/toridraw/toridraw_alloc.c \
 	$(REPO_ROOT)/3rd/toridraw/osrs/palette.c
+# The two kinds that make the world, and the records they read (src/library).
+# A program with no world builder links the stand-ins.
+COOP_WORLD_SRCS = coop/kinds/coop_world.c engine/world_builder/world_maker.c library/cache_library.c \
+	library/cache_library_client.c library/cache_library_worker.c
+COOP_WORLD_ABSENT_SRCS = coop/kinds/coop_world_absent.c library/cache_library_absent.c
 COOP_SRCS = $(COOP_RUNTIME_SRCS) coop/coop_carrier_platform.c coop/kinds/coop_kinds.c coop/kinds/coop_archive_bytes.c \
 	coop/kinds/coop_sound_render.c coop/kinds/coop_sample_decode.c coop/kinds/coop_worldmap_decode.c \
 	coop/kinds/coop_model_decode.c coop/kinds/coop_sprite_decode.c coop/kinds/coop_sequence_decode.c \
@@ -1073,6 +1078,8 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_world_edit.c \
 	app/app_world_frame.c \
 	app/app_world_job.c \
+	app/app_world_region.c \
+	app/app_world_stream.c \
 	app/app_rebuild_rig.c \
 	app/app_scene.c \
 	app/app_scene_frame.c \
@@ -1168,7 +1175,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	game/rs_game_events.c \
 	game/rs_worldmap.c \
 	game/rs_worldmap_render.c \
-	cs2vm2/cs2_opcode_meta.c engine/cache_provider.c engine/cache_provider_audio.c engine/cache_provider_obj_index.c modelfacts/modelfacts.c engine/proctex/proctex_generator.c engine/cs2vm2_script_from_rscache.c \
+	cs2vm2/cs2_opcode_meta.c engine/cache_provider.c engine/cache_provider_audio.c engine/cache_provider_obj_index.c modelfacts/modelfacts.c zonelight/zone_lights.c zonelight/zone_light_task.c engine/proctex/proctex_generator.c engine/cs2vm2_script_from_rscache.c \
 	engine/cache_mounts.c \
 	engine/cs2_opcode_dialect.c engine/cs2_script_decode.c \
 	engine/torirs_lru.c \
@@ -1181,7 +1188,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
 	$(COOP_SRCS) coop/bridge/coop_bridge.c coop/bridge/coop_fetch.c $(PLATFORM_WORKER_SRCS) \
 	platform/platform_store_writes.c \
-	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c world/world_wire.c painters/painters_wire.c \
+	$(COOP_WORLD_SRCS) world/world_wire.c painters/painters_wire.c \
 	engine/torirs_idk_from_rscache.c \
 	engine/torirs_map_from_rscache.c engine/torirs_location_from_rscache.c \
 	engine/torirs_flotype_from_rscache.c \
@@ -1902,6 +1909,8 @@ ifeq ($(PLATFORM),web)
 # refused: no worker, everything inline (platform_worker_web.js).
 WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SRC_DIR)/taskworker/*.h \
 	$(SRC_DIR)/coop/*.c $(SRC_DIR)/coop/*.h $(SRC_DIR)/coop/kinds/*.c $(SRC_DIR)/coop/kinds/*.h \
+	$(SRC_DIR)/coop/bridge/*.c $(SRC_DIR)/coop/bridge/*.h $(SRC_DIR)/library/*.c $(SRC_DIR)/library/*.h \
+	$(SRC_DIR)/zonelight/*.c $(SRC_DIR)/zonelight/*.h $(SRC_DIR)/modelfacts/*.c $(SRC_DIR)/modelfacts/*.h \
 	$(SRC_DIR)/engine/world_builder/*.c $(SRC_DIR)/engine/world_builder/*.h $(SRC_DIR)/world/*.c \
 	$(SRC_DIR)/engine/*.c $(SRC_DIR)/engine/*.h $(SRC_DIR)/engine/dat2/*.c $(SRC_DIR)/engine/dat2/*.h \
 	$(SRC_DIR)/world/*.h $(SRC_DIR)/world/map/*.c $(SRC_DIR)/world/map/*.h \
@@ -1929,20 +1938,17 @@ LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
 WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
 	$(COOP_SRCS) engine/png_decode.c \
-	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c \
+	$(filter-out library/cache_library_client.c,$(COOP_WORLD_SRCS)) \
 	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
 	platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_worker_decode.c \
 	platform/platform_thread_stats.c platform/platform_worker_none.c taskworker/taskworker_worker_main.c
-# platform_worker_none.c: a worker has no worker to give. Its runner's provider
-# reaches the world map load (dat2_buildcache.c), whose client opens the world
-# map pair through TaskWorker_ClientChoose -> the threaded open -> the
-# Platform_Worker_* seam; the module never runs that load, and with a budget of
-# 0 it could never start a worker if it did.
-# The world rebuild's worker half builds a scene: the world builder, the
-# World, the painter, the scene and model code, the record decoders, as the
-# client compiled them (its objects; nothing of the App, the provider or a
-# renderer: a half that named one would not link).
+# platform_worker_none.c: a worker has no worker to give, and with a budget of
+# 0 it could never start one.
+# The world rebuild's sealed tasks build a scene: the world builder, the World,
+# the painter, the scene and model code, the record decoders, as the client
+# compiled them (its objects; nothing of the App or a renderer: a kind that
+# named one would not link).
 WEB_WORKER_WB_OBJS = world_builder.o world_paint.o blendmap.o overlaymap.o lightmap.o shademap.o sharelight_map.o \
 	terrain_shapemap.o contour_ground.o decor_buildmap.o occluder_buildmap.o world_decode_tile.o heightmap.o \
 	collision_map.o action_plan.o map_minimap.o world_rebuild_job.o rebuild_frame_stats.o world_load_state.o \
@@ -1952,9 +1958,9 @@ WEB_WORKER_WB_OBJS = world_builder.o world_paint.o blendmap.o overlaymap.o light
 	torirs_map_from_rscache.o torirs_flotype_from_rscache.o features.o
 WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(addprefix $(OBJ_DIR)/,$(WEB_WORKER_WB_OBJS))
-# The rest of what the world rebuild's half reaches -- its program's runner:
+# The rest of what the worker reaches -- its library (library/cache_library.h):
 # the Assets table, the cache loaders, the load tasks, the dat2 provider, the
-# gather (taskworker.h, TaskWorker_Runner) -- from the page's own objects, as
+# gather -- from the page's own objects, as
 # an archive: only what the module reaches is linked (none of the App, the
 # network or a renderer: platform/test/worker_io_exec_test.c links the same
 # closure).
@@ -6929,7 +6935,7 @@ test-queue-contract: $(OBJ_DIR)
 COMMA := ,
 TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c \
 	$(COOP_SRCS) $(COOP_KINDS_ENGINE_SRCS) engine/png_decode.c \
-	taskworker/taskworker_world_rebuild_absent.c \
+	$(COOP_WORLD_ABSENT_SRCS) \
 	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
@@ -6981,17 +6987,21 @@ test-cache-provider-budgets: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 		engine/test/cache_provider_budget_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cache_provider_budget_test$(PLATFORM_EXE_SUFFIX)
 
-# The world rebuild's worker half alone (taskworker/test/world_rebuild_worker_test.c):
-# a list of scenes, each conversation inline and on a native worker thread, the
-# parts compared byte for byte; `concurrent` runs both at once. Links every
-# client object. Needs ../cache.osrs242 (run it with the main checkout's root).
-WRW_TEST_BIN = $(OBJ_DIR)/world_rebuild_worker_test$(PLATFORM_EXE_SUFFIX)
-.PHONY: test-world-rebuild-worker
-$(WRW_TEST_BIN): taskworker/test/world_rebuild_worker_test.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ taskworker/test/world_rebuild_worker_test.c \
-		$(OBJS_NO_MAIN) $(LDFLAGS)
-test-world-rebuild-worker: $(WRW_TEST_BIN)
-	./$(WRW_TEST_BIN) ..
+# The world rebuild's sealed tasks (coop/test/coop_world_test.c): twelve scenes
+# made here, on the worker and in a shuffled order, the same bytes each time;
+# then the worker lost, a window superseded, a worker with too little memory,
+# and an encrypted cache's keys. WRW_ROOT: the directory holding cache.osrs242
+# and cache.osrs231 (read only).
+WRW_ROOT ?= ..
+COOP_WORLD_TEST_BIN = $(OBJ_DIR)/coop_world_test$(PLATFORM_EXE_SUFFIX)
+.PHONY: test-coop-world
+$(COOP_WORLD_TEST_BIN): coop/test/coop_world_test.c engine/world_builder/test/scene_bytes.u.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ coop/test/coop_world_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+test-coop-world: $(COOP_WORLD_TEST_BIN)
+	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) memory
+	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) events
+	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) xtea
+	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) threads
 
 # ModelFacts alone (modelfacts/modelfacts.h): its test links it and ToriMem,
 # and its sources may include nothing else of src/.
@@ -7014,16 +7024,15 @@ test-zonelight: | $(OBJ_DIR)
 		$(ZONELIGHT_TEST_SRCS) -lm -lpthread
 	./$(OBJ_DIR)/zonelight_test$(PLATFORM_EXE_SUFFIX)
 
-# What the builder builds, as one hash a scene, for the twelve scenes above
+# What the sealed tasks make, as one hash a scene, for the twelve scenes above
 # against the committed ones (tools/world_build_hash.py). A change to the ORDER
 # the build works in must not move one. WRW_ROOT: the directory holding
 # cache.osrs242 (read only). -update rewrites the committed file, for a change
 # that is meant to change the scene.
-WRW_ROOT ?= ..
-WRW_CANON_BIN = $(OBJ_DIR)/wrmem_canon$(PLATFORM_EXE_SUFFIX)
-WRW_HASHES = taskworker/test/world_build_hashes_osrs242.txt
-$(WRW_CANON_BIN): taskworker/test/wrmem_canon.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ taskworker/test/wrmem_canon.c $(OBJS_NO_MAIN) $(LDFLAGS)
+WRW_CANON_BIN = $(OBJ_DIR)/scene_canon$(PLATFORM_EXE_SUFFIX)
+WRW_HASHES = engine/world_builder/test/world_build_hashes_osrs242.txt
+$(WRW_CANON_BIN): engine/world_builder/test/scene_canon.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ engine/world_builder/test/scene_canon.c $(OBJS_NO_MAIN) $(LDFLAGS)
 # A finished zone as two blocks of bytes (engine/world_builder/zone_geometry.h),
 # read back and compared with the scene, over the same scenes. The client does
 # not link zone_geometry.c yet.
@@ -7036,16 +7045,34 @@ test-zone-geometry: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 # order (engine/world_builder/test/late_models_test.c), compared byte for byte
 # with the build that had them all, whose own hashes must be the committed ones.
 LATE_MODELS_TEST_BIN = $(OBJ_DIR)/late_models_test$(PLATFORM_EXE_SUFFIX)
-$(LATE_MODELS_TEST_BIN): engine/world_builder/test/late_models_test.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
+$(LATE_MODELS_TEST_BIN): engine/world_builder/test/late_models_test.c engine/world_builder/test/scene_bytes.u.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ engine/world_builder/test/late_models_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 .PHONY: test-late-models
 test-late-models: $(LATE_MODELS_TEST_BIN) $(WRW_CANON_BIN)
 	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES) --late
 .PHONY: test-world-build-hash test-world-build-hash-update
-test-world-build-hash: $(WRW_TEST_BIN) $(WRW_CANON_BIN)
+test-world-build-hash: $(COOP_WORLD_TEST_BIN) $(WRW_CANON_BIN)
 	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES)
-test-world-build-hash-update: $(WRW_TEST_BIN) $(WRW_CANON_BIN)
+test-world-build-hash-update: $(COOP_WORLD_TEST_BIN) $(WRW_CANON_BIN)
 	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES) --update
+
+# The same scenes and the same hashes with the zones lit in shuffled orders, and
+# by 2 and 4 threads at once (engine/world_builder/test/zone_light_variant.u.c).
+ZLV_BIN = $(OBJ_DIR)/zone_light_variant_test$(PLATFORM_EXE_SUFFIX)
+ZLV_OBJ = $(OBJ_DIR)/zone_light_variant_unit.o
+ZLV_HASH = python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES) --whole --binary $(notdir $(ZLV_BIN))
+$(ZLV_OBJ): engine/world_builder/test/zone_light_variant_unit.c $(wildcard engine/world_builder/test/zone_light_*.u.c zonelight/test/*.u.c) $(OBJ_DIR)/world_builder.o | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(ZLV_BIN): engine/world_builder/test/late_models_test.c $(ZLV_OBJ) $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ engine/world_builder/test/late_models_test.c $(ZLV_OBJ) \
+		$(filter-out %/world_builder.o,$(OBJS_NO_MAIN)) $(LDFLAGS)
+.PHONY: test-zone-light-orders
+test-zone-light-orders: $(ZLV_BIN) $(WRW_CANON_BIN)
+	ZONE_LIGHT_SEED=1 $(ZLV_HASH)
+	ZONE_LIGHT_SEED=2 $(ZLV_HASH)
+	ZONE_LIGHT_SEED=3 $(ZLV_HASH)
+	ZONE_LIGHT_THREADS=2 $(ZLV_HASH)
+	ZONE_LIGHT_SEED=4 ZONE_LIGHT_THREADS=4 $(ZLV_HASH)
 
 # The same under ThreadSanitizer (the native thread placement): every source
 # and rscache compiled with -fsanitize=thread, no LTO. On macOS a sanitizer
@@ -7118,25 +7145,38 @@ test-zonelight-tsan: $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DIR)
 		-o $(OBJ_DIR)/zonelight_test_tsan$(PLATFORM_EXE_SUFFIX) $(ZONELIGHT_TEST_SRCS) -lm -lpthread
 	$(WORKER_IO_EXEC_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/zonelight_test_tsan$(PLATFORM_EXE_SUFFIX) threads-only
 
-# world_rebuild_worker_test's two runners at once (`concurrent`: a serialized
-# conversation on this thread while a thread one builds on the worker) under
-# ThreadSanitizer. Run with PLATFORM_CC='cc -fsanitize=thread' on its own
-# PLATFORM_OBJ_BASE, as test-worker-io-exec-tsan. The WRW_SLIM link: no
-# platform executor (platform_x_io.o left out: the test has its two stubs) and NO SDL -- sdl2-compat's
+# coop_world_test `threads` under a sanitizer: a rebuild on this thread while the
+# worker makes another. PLATFORM_CC='cc -fsanitize=thread' (or address) on its
+# own PLATFORM_OBJ_BASE, as test-worker-io-exec-tsan. NO SDL -- sdl2-compat's
 # initializer fails to load SDL3 under a sanitizer's environment and puts a
 # modal alert on the desktop before main. Linked from an archive of the
 # objects, so only what the test reaches comes in; the window layer's SDL
 # references in a member it pulls are never called, and left to the loader.
-WRW_TSAN_COMMA := ,
-.PHONY: test-world-rebuild-worker-tsan
-test-world-rebuild-worker-tsan: $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DIR)
-	rm -f $(OBJ_DIR)/wrw_tsan_objs.a && ar rcs $(OBJ_DIR)/wrw_tsan_objs.a $(filter-out %/platform_x_io.o,$(OBJS_NO_MAIN))
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DWRW_SLIM \
-		-o $(OBJ_DIR)/world_rebuild_worker_test_tsan$(PLATFORM_EXE_SUFFIX) \
-		taskworker/test/world_rebuild_worker_test.c $(OBJ_DIR)/wrw_tsan_objs.a -lm -lpthread \
-		$(if $(filter macos,$(PLATFORM)),-framework Cocoa -framework OpenGL -framework WebKit -Wl$(WRW_TSAN_COMMA)-undefined$(WRW_TSAN_COMMA)dynamic_lookup,)
-	$(WORKER_IO_EXEC_TSAN_ENV) TORIRS_ARENAS=0 TSAN_OPTIONS=halt_on_error=0:second_deadlock_stack=1 \
-		./$(OBJ_DIR)/world_rebuild_worker_test_tsan$(PLATFORM_EXE_SUFFIX) .. concurrent
+SAN_COMMA := ,
+SAN_LIBS = -lm -lpthread \
+	$(if $(filter macos,$(PLATFORM)),-framework Cocoa -framework OpenGL -framework WebKit -Wl$(SAN_COMMA)-undefined$(SAN_COMMA)dynamic_lookup,)
+SAN_ENV = $(WORKER_IO_EXEC_TSAN_ENV) TORIRS_ARENAS=0 TSAN_OPTIONS=halt_on_error=0:second_deadlock_stack=1 \
+	ASAN_OPTIONS=detect_leaks=0
+.PHONY: test-coop-world-san
+test-coop-world-san: $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DIR)
+	rm -f $(OBJ_DIR)/coop_world_objs.a && ar rcs $(OBJ_DIR)/coop_world_objs.a $(OBJS_NO_MAIN)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/coop_world_test_san$(PLATFORM_EXE_SUFFIX) \
+		coop/test/coop_world_test.c $(OBJ_DIR)/coop_world_objs.a $(SAN_LIBS)
+	$(SAN_ENV) ./$(OBJ_DIR)/coop_world_test_san$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT) threads
+	$(SAN_ENV) ./$(OBJ_DIR)/coop_world_test_san$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT) events
+
+# test-zone-light-orders' threads on three of the scenes, under a sanitizer:
+# PLATFORM_CC='cc -fsanitize=thread' (or address) on its own PLATFORM_OBJ_BASE,
+# linked as test-coop-world-san is.
+ZLV_SAN_SCENES = 210,391 401,428 445,320
+ZLV_SAN_THREADS = 4
+.PHONY: test-zone-light-orders-san
+test-zone-light-orders-san: $(ZLV_OBJ) $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DIR)
+	rm -f $(OBJ_DIR)/zlv_objs.a && ar rcs $(OBJ_DIR)/zlv_objs.a $(ZLV_OBJ) $(filter-out %/world_builder.o,$(OBJS_NO_MAIN))
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/zone_light_variant_san$(PLATFORM_EXE_SUFFIX) \
+		engine/world_builder/test/late_models_test.c $(OBJ_DIR)/zlv_objs.a $(SAN_LIBS)
+	$(SAN_ENV) TORIRS_ZONE_FINAL_CHECK=1 ZONE_LIGHT_THREADS=$(ZLV_SAN_THREADS) \
+		./$(OBJ_DIR)/zone_light_variant_san$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT) - whole $(ZLV_SAN_SCENES)
 
 # What a parked task waits on (task_trigger.h): prime, await, fire, the
 # owner's end, a second prime, cancel, loops, turns, counts, cycles, the
@@ -7217,9 +7257,10 @@ check-cs2-asset-waits:
 
 # The world module, whole: src/world and src/world/map, and the only code
 # outside them they may reach (the memory groups, the feature table, toridraw's
-# trig tables -- tools/world_deps_audit.py's allowed set).
+# trig tables, a wire's block -- tools/world_deps_audit.py's allowed set).
 WORLD_MODULE_SRCS = $(filter-out %.u.c,$(wildcard world/*.c world/map/*.c))
-WORLD_MODULE_DEPS = $(TORIMEM_SRCS) features/features.c $(TORIDRAW_DIR)/graphics/shared_tables.c
+WORLD_MODULE_DEPS = $(TORIMEM_SRCS) features/features.c $(TORIDRAW_DIR)/graphics/shared_tables.c \
+	$(TORIDRAW_DIR)/toridraw_wire_out.c $(TORIDRAW_DIR)/toridraw_alloc.c
 
 # The module linked alone, with no dead-code strip: every symbol it names must
 # be its own or an allowed dependency's (world/test/world_module_test.c).

@@ -14,17 +14,14 @@
  * its model (TORIRS_ZONE_FINAL_CHECK, world_zone_final.u.c).
  *
  * A placement's light depends on the placements beside it, in its own zone or
- * the next. So before a zone is lit, everything that REACHES it is gathered:
- * every sharelight placement whose adjacency (gather_adjacent_tiles) covers a
- * tile one of the zone's placements is anchored on. A gather is made once,
- * whichever zone asks for it first, and leaves the placements of zones still
- * to come with part of their sum; the models it touches are made for it. The
- * gathers are listed by the zones of the tiles they cover ("reach"), so that a
- * wide loc is found from every zone it touches.
+ * the next: on their shape alone, never on their light. So a zone is lit from
+ * its own placements and the models of those that join them
+ * (world_zone_light.u.c), which are made for it if they have not been, and the
+ * order of the zones is nothing to the result.
  *
- * A placement anchored in one zone and positioned in the next (a wide loc:
- * the position is the footprint's middle) is finished with the zone it is
- * positioned in, after the gathers that reach its anchor.
+ * A placement anchored in one zone and positioned in the next (a wide loc: the
+ * position is the footprint's middle) is finished with the zone it is
+ * positioned in.
  */
 
 static int
@@ -54,10 +51,9 @@ world_zones_release(struct WorldBuildZones* z)
     ToriMem_Free(ToriMem_Scene(), z->placements);
     ToriMem_Free(ToriMem_Scene(), z->members);
     ToriMem_Free(ToriMem_Scene(), z->member_first);
-    ToriMem_Free(ToriMem_Scene(), z->reach);
-    ToriMem_Free(ToriMem_Scene(), z->reach_first);
-    ToriMem_Free(ToriMem_Scene(), z->gathered);
     ToriMem_Free(ToriMem_Scene(), z->wanted);
+    ToriMem_Free(ToriMem_Scene(), z->written);
+    world_zone_mem_release(z);
     memset(z, 0, sizeof(*z));
 }
 
@@ -99,21 +95,33 @@ world_zones_order(struct WorldBuildZones* z)
     }
 }
 
-/* The zones a gather of `p` covers tiles of, as gather_adjacent_tiles lists
- * them: from one tile before its anchor to its footprint's far edge. */
+/* Of the zones still to come, those `first` marks before the others, but not
+ * before the nine in the middle. */
 static void
-world_placement_reach(
-    struct WorldBuildPlacement const* p,
-    int size,
-    int* x0,
-    int* z0,
-    int* x1,
-    int* z1)
+world_zones_first(
+    struct WorldBuildZones* z,
+    uint8_t const* first)
 {
-    *x0 = world_zone_clamp((p->x - 1) >> 3, size);
-    *z0 = world_zone_clamp((p->z - 1) >> 3, size);
-    *x1 = world_zone_clamp((p->x + p->size_x) >> 3, size);
-    *z1 = world_zone_clamp((p->z + p->size_z) >> 3, size);
+    int const zones = z->size * z->size;
+    int const centre = z->size / 2;
+    int* order = ToriMem_Alloc(ToriMem_Scene(), (size_t)zones * sizeof(*order));
+    int n = 0;
+
+    assert(order);
+    /* None is finished: `finished` and the cursor would name others. */
+    assert(z->finished == 0);
+    for( int pass = 0; pass < 3; pass++ )
+        for( int i = 0; i < zones; i++ )
+        {
+            int const k = z->order[i];
+            int const near = abs(k % z->size - centre) <= 1 && abs(k / z->size - centre) <= 1;
+
+            if( pass == (near ? 0 : first[k] ? 1 : 2) )
+                order[n++] = k;
+        }
+    assert(n == zones);
+    ToriMem_Free(ToriMem_Scene(), z->order);
+    z->order = order;
 }
 
 /* A bucket list's index array: counts are added at [k + 2]; this makes
@@ -129,8 +137,11 @@ world_zone_starts(
     return first[buckets + 1];
 }
 
-/* Lists every placement by the zone it is finished with, and every sharelight
- * one by the zones it reaches. */
+static void
+world_zone_lights_list(struct WorldBuilder* builder);
+
+/* Lists every placement by the zone it is finished with, and every light by the
+ * zone it is anchored in. */
 static void
 world_zones_list(struct WorldBuilder* builder)
 {
@@ -149,10 +160,6 @@ world_zones_list(struct WorldBuilder* builder)
     assert(z->members);
     z->member_first = ToriMem_Calloc(ToriMem_Scene(), (size_t)zones + 2, sizeof(*z->member_first));
     assert(z->member_first);
-    z->reach_first = ToriMem_Calloc(ToriMem_Scene(), (size_t)zones + 2, sizeof(*z->reach_first));
-    assert(z->reach_first);
-    z->gathered = ToriMem_Calloc(ToriMem_Scene(), (size_t)zones, sizeof(*z->gathered));
-    assert(z->gathered);
 
     for( int i = 0; i < n; i++ )
     {
@@ -163,36 +170,15 @@ world_zones_list(struct WorldBuilder* builder)
         assert(el);
         p->zone = (int16_t)world_zone_of_position(&el->world_position, z->size);
         z->member_first[p->zone + 2]++;
-        if( p->light >= 0 && p->shared )
-        {
-            int x0, z0, x1, z1;
-
-            world_placement_reach(p, z->size, &x0, &z0, &x1, &z1);
-            for( int rz = z0; rz <= z1; rz++ )
-                for( int rx = x0; rx <= x1; rx++ )
-                    z->reach_first[rx + rz * z->size + 2]++;
-        }
     }
     (void)world_zone_starts(z->member_first, zones);
-    z->reach = ToriMem_Alloc(
-        ToriMem_Scene(),
-        (size_t)(world_zone_starts(z->reach_first, zones) + 1) * sizeof(*z->reach));
-    assert(z->reach);
     for( int i = 0; i < n; i++ )
     {
         struct WorldBuildPlacement const* p = &z->placements[i];
 
         z->members[z->member_first[p->zone + 1]++] = i;
-        if( p->light >= 0 && p->shared )
-        {
-            int x0, z0, x1, z1;
-
-            world_placement_reach(p, z->size, &x0, &z0, &x1, &z1);
-            for( int rz = z0; rz <= z1; rz++ )
-                for( int rx = x0; rx <= x1; rx++ )
-                    z->reach[z->reach_first[rx + rz * z->size + 1]++] = i;
-        }
     }
+    world_zone_lights_list(builder);
 }
 
 /* The model of placement `p`, if it is not made: built or cloned, mounted,
@@ -218,6 +204,7 @@ world_placement_make_model(
     config_loc = builder->zones.config;
     builder->scenery_deferred_angle = p->deferred_angle;
     builder->scenery_base_loc_id = p->loc_id;
+    builder->zones.making = p->zone;
     hnd = scenery_acquire_model(builder, config_loc, p->seq_id, p->shape, p->rotation);
     if( hnd.kind == TORIDRAWMK_NONE )
     {
@@ -256,29 +243,7 @@ world_placement_make_model(
             p->positioned ? p->z * WORLD_TILE_SIZE + 64 * p->size_z : 0);
 }
 
-/* Every gather that covers a tile of zone `zone`, made if it has not been. */
-static void
-world_zone_gather(
-    struct WorldBuilder* builder,
-    int zone)
-{
-    struct WorldBuildZones* z = &builder->zones;
-
-    if( z->gathered[zone] )
-        return;
-    z->gathered[zone] = 1;
-    for( int r = z->reach_first[zone]; r < z->reach_first[zone + 1]; r++ )
-    {
-        struct WorldBuildPlacement* p = &z->placements[z->reach[r]];
-
-        if( p->gathered )
-            continue;
-        p->gathered = 1;
-        world_placement_make_model(builder, p);
-        sharelight_gather_element(
-            builder, &builder->sharelight_map->pool[p->light].element, p->x, p->z, p->level);
-    }
-}
+#include "world_zone_light.u.c"
 
 /* ---- what a zone needs that has not come ------------------------------------- */
 
@@ -292,23 +257,33 @@ struct WorldZoneWants
     int count;
 };
 
+/* 1: `id` is in `slots` (WORLD_ZONE_WANTED_SLOTS of them); it is from now on. */
+static int
+world_ids_seen(
+    int32_t* slots,
+    int id)
+{
+    uint32_t at = ((uint32_t)id * 2654435761u) & (WORLD_ZONE_WANTED_SLOTS - 1u);
+
+    while( slots[at] )
+    {
+        if( slots[at] == id + 1 )
+            return 1;
+        at = (at + 1u) & (WORLD_ZONE_WANTED_SLOTS - 1u);
+    }
+    slots[at] = id + 1;
+    return 0;
+}
+
 static void
 world_want_id(
     struct WorldBuilder* builder,
     struct WorldZoneWants* wants,
     int id)
 {
-    int32_t* slots = builder->zones.wanted;
-    uint32_t at = ((uint32_t)id * 2654435761u) & (WORLD_ZONE_WANTED_SLOTS - 1u);
-
-    while( slots[at] )
-    {
-        if( slots[at] == id + 1 )
-            return;
-        at = (at + 1u) & (WORLD_ZONE_WANTED_SLOTS - 1u);
-    }
+    if( world_ids_seen(builder->zones.wanted, id) )
+        return;
     assert(wants->count < WORLD_ZONE_WANTED_SLOTS / 2);
-    slots[at] = id + 1;
     if( wants->count < wants->cap )
         wants->ids[wants->count] = id;
     wants->count++;
@@ -344,7 +319,7 @@ world_want_placement(
         return;
     config_loc = WorldAssets_Location(&builder->assets, p->config_id);
     assert(config_loc);
-    key = World_ArenaKey(builder->world, scenery_model_key(config_loc->id, p->shape, p->rotation));
+    key = world_shared_key(scenery_model_key(config_loc->id, p->shape, p->rotation));
     if( scenery_loc_model_shareable(config_loc, p->seq_id)
             ? ToriDraw_SharedModelStoreHas(ToriDraw_SceneSharedModels(builder->scene), key)
             : p->seq_id == -1 && ToriDraw_SharedFacesStoreHasTemplate(
@@ -356,34 +331,26 @@ world_want_placement(
             world_want_id(builder, wants, model_ids[i]);
 }
 
-/* What gathering for `p` would touch (sharelight_gather_element). */
+/* `want` for every placement whose model zone `zone` is made with: its own,
+ * and those it is lit from. */
 static void
-world_want_gather(
+world_zone_each_model(
     struct WorldBuilder* builder,
-    struct WorldZoneWants* wants,
-    struct WorldBuildPlacement const* p)
+    int zone,
+    void (*want)(
+        struct WorldBuilder* builder,
+        struct WorldZoneWants* wants,
+        struct WorldBuildPlacement const* p),
+    struct WorldZoneWants* wants)
 {
-    struct SharelightMap* map = builder->sharelight_map;
-    struct TileCoord tiles[ADJACENT_TILES_COUNT];
-    int const count = gather_adjacent_tiles(
-        map->width,
-        map->height,
-        tiles,
-        ADJACENT_TILES_COUNT,
-        p->x,
-        p->z,
-        p->level,
-        p->size_x,
-        p->size_z);
+    struct WorldBuildZones const* z = &builder->zones;
+    struct ZoneLightTask* const task = &builder->sharelight_map->task;
 
-    world_want_placement(builder, wants, p);
-    for( int t = 0; t < count; t++ )
-        for( int32_t k = sharelight_map_tile_at(map, tiles[t].x, tiles[t].z, tiles[t].level)
-                             ->sharelight_head;
-             k != -1;
-             k = map->pool[k].next )
-            world_want_placement(
-                builder, wants, &builder->zones.placements[map->pool[k].element.placement]);
+    for( int m = z->member_first[zone]; m < z->member_first[zone + 1]; m++ )
+        want(builder, wants, &z->placements[z->members[m]]);
+    world_zone_light_plan(builder, task, zone);
+    for( int i = task->own_count; i < task->item_count; i++ )
+        want(builder, wants, &z->placements[task->items[i].light->place]);
 }
 
 int
@@ -396,7 +363,6 @@ WorldBuilder_NextZoneWants(
     struct WorldBuildZones* z;
     struct WorldZoneWants wants = { ids, cap, 0 };
     int zone = -1;
-    int gathers_of = -1;
 
     assert(builder);
     assert(builder->build.active);
@@ -409,7 +375,7 @@ WorldBuilder_NextZoneWants(
     {
         int const k = z->order[at];
 
-        /* A zone with no loc in it is finished on the way to the next. */
+        /* A zone with nothing to make is finished on the way to the next. */
         if( z->member_first[k] == z->member_first[k + 1] )
             continue;
         if( ahead-- == 0 )
@@ -421,21 +387,7 @@ WorldBuilder_NextZoneWants(
     if( zone < 0 )
         return -1;
     world_wants_begin(builder);
-    for( int m = z->member_first[zone]; m < z->member_first[zone + 1]; m++ )
-    {
-        struct WorldBuildPlacement const* p = &z->placements[z->members[m]];
-        int const anchor = (p->x >> 3) + (p->z >> 3) * z->size;
-
-        world_want_placement(builder, &wants, p);
-        /* As world_zone_finish: every gather that covers the zone it is
-         * anchored in. */
-        if( p->light < 0 || !p->shared || anchor == gathers_of || z->gathered[anchor] )
-            continue;
-        gathers_of = anchor;
-        for( int r = z->reach_first[anchor]; r < z->reach_first[anchor + 1]; r++ )
-            if( !z->placements[z->reach[r]].gathered )
-                world_want_gather(builder, &wants, &z->placements[z->reach[r]]);
-    }
+    world_zone_each_model(builder, zone, world_want_placement, &wants);
     return wants.count;
 }
 
@@ -444,18 +396,22 @@ static void
 world_want_facts(
     struct WorldBuilder* builder,
     struct WorldZoneWants* wants,
+    int32_t* asked,
     struct ToriRS_MapLoc const* map_loc)
 {
-    struct ToriRS_Location* config_loc = WorldAssets_Location(&builder->assets, map_loc->loc_id);
+    int const shape = scenery_model_shape(map_loc->shape_select);
+    struct ToriRS_Location* config_loc;
     int model_ids[10] = { 0 };
     int count;
 
+    if( world_ids_seen(asked, map_loc->loc_id << 5 | shape) )
+        return;
+    config_loc = WorldAssets_Location(&builder->assets, map_loc->loc_id);
     if( config_loc )
         config_loc = world_builder_resolve_loc(builder, config_loc);
     if( !config_loc )
         return;
-    count = scenery_loc_model_ids(
-        builder, config_loc, scenery_model_shape(map_loc->shape_select), model_ids);
+    count = scenery_loc_model_ids(builder, config_loc, shape, model_ids);
     for( int i = 0; i < count; i++ )
     {
         struct ModelFacts_Model facts;
@@ -473,7 +429,10 @@ world_region_facts(
     struct WorldZoneWants* wants)
 {
     struct WorldBuilderBuild const* b = &builder->build;
+    /* A window places a few hundred locs some ten thousand times. */
+    int32_t* const asked = ToriMem_Calloc(ToriMem_Scene(), WORLD_ZONE_WANTED_SLOTS, sizeof(*asked));
 
+    assert(asked);
     world_wants_begin(builder);
     for( int i = 0; i < b->count; i++ )
     {
@@ -499,7 +458,7 @@ world_region_facts(
                 if( map_locs->locs[l].chunk_pos_level == ((v >> 24) & 0x3) &&
                     map_locs->locs[l].chunk_pos_x >> 3 == (zone_x & 7) &&
                     map_locs->locs[l].chunk_pos_z >> 3 == (zone_z & 7) )
-                    world_want_facts(builder, wants, &map_locs->locs[l]);
+                    world_want_facts(builder, wants, asked, &map_locs->locs[l]);
             continue;
         }
         world_builder_build_square(builder, i, &mapx, &mapz);
@@ -512,9 +471,10 @@ world_region_facts(
                     builder,
                     World_ToSceneX(builder->world, mapx, map_loc->chunk_pos_x),
                     World_ToSceneZ(builder->world, mapz, map_loc->chunk_pos_z)) )
-                world_want_facts(builder, wants, map_loc);
+                world_want_facts(builder, wants, asked, map_loc);
         }
     }
+    ToriMem_Free(ToriMem_Scene(), asked);
 }
 
 static void
@@ -542,7 +502,7 @@ WorldBuilder_RegionWants(
     return wants.count;
 }
 
-/* Finish zone `zone`: its models, everything that reaches them, their light.
+/* Finish zone `zone`: its models, and their light.
  * Its elements are final after this. */
 static void
 world_zone_finish(
@@ -561,32 +521,8 @@ world_zone_finish(
         world_placement_make_model(builder, &z->placements[z->members[m]]);
     t = timing ? wb_now_ms() : 0.0;
     cur->t_model += t - t0;
-    for( int m = z->member_first[zone]; m < end; m++ )
-    {
-        struct WorldBuildPlacement const* p = &z->placements[z->members[m]];
-
-        if( p->light >= 0 && p->shared )
-            world_zone_gather(builder, (p->x >> 3) + (p->z >> 3) * z->size);
-    }
-    t0 = timing ? wb_now_ms() : 0.0;
-    cur->t_merge += t0 - t;
-    for( int m = z->member_first[zone]; m < end; m++ )
-    {
-        struct WorldBuildPlacement const* p = &z->placements[z->members[m]];
-        struct SharelightMapElement* e;
-
-        /* A prototype was lit when it was built (scenery_acquire_model). */
-        if( p->light < 0 )
-            continue;
-        e = &builder->sharelight_map->pool[p->light].element;
-        assert(!e->lit);
-        if( p->shared )
-            sharelight_apply_element(builder, e);
-        else
-            defaultlight_element(builder, e);
-        e->lit = true;
-    }
-    cur->t_apply += timing ? wb_now_ms() - t0 : 0.0;
+    world_zone_light(builder, zone);
+    cur->t_light += timing ? wb_now_ms() - t : 0.0;
 }
 
 #include "world_zone_final.u.c"
@@ -596,6 +532,11 @@ enum WorldLightStage
     WORLD_LIGHT_ZONES = 0,
     WORLD_LIGHT_DONE,
 };
+
+#ifdef WORLD_ZONE_LIGHT_TEST
+/* A test's own order, or its own threads (test/zone_light_variant.u.c). */
+#include WORLD_ZONE_LIGHT_TEST
+#endif
 
 static void
 world_build_lighting_init(
@@ -607,6 +548,9 @@ world_build_lighting_init(
     assert(cur);
     memset(cur, 0, sizeof(*cur));
     cur->stage = WORLD_LIGHT_ZONES;
+#ifdef WORLD_ZONE_LIGHT_TEST
+    world_zone_light_variant(builder, cur);
+#endif
 }
 
 /* One unit of the pass: one zone with something to finish. Returns 1 once the pass is complete (and
@@ -633,7 +577,9 @@ world_build_lighting_step(
         if( !empty )
             world_zone_finish(builder, cur, zone);
         world_zone_final_note(builder, zone, z->size);
+        world_zone_mem_seal(z, zone);
         z->finished = cur->at;
+        z->made++;
         if( !empty )
             break;
     }
@@ -643,10 +589,9 @@ world_build_lighting_step(
     if( wb_timing_on() )
         TORI_TELEM_LINE(
             REBUILD_TIMING,
-            "rebuild_timing: zones model=%.1fms merge=%.1fms apply=%.1fms\n",
+            "rebuild_timing: zones model=%.1fms light=%.1fms\n",
             cur->t_model,
-            cur->t_merge,
-            cur->t_apply);
+            cur->t_light);
     return 1;
 }
 

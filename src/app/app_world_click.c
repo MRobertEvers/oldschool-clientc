@@ -773,7 +773,18 @@ app_world_pick_finish(
      * levels against it, and the deck plane would filter the whole shore
      * out of every click. */
     int player_level = player ? app_cinema_level(app) : -1;
+    struct ToriRS_PickHits stood_for;
 
+    /* While the world comes in a loc may be drawn by the one that stood there
+     * before: the hit is on the new one. */
+    if( ToriDraw_SceneStreamOpen(app->scene) )
+    {
+        stood_for = *hits;
+        for( int i = 0; i < stood_for.count; i++ )
+            stood_for.items[i].element_id =
+                ToriDraw_SceneElementStandsFor(app->scene, stood_for.items[i].element_id);
+        hits = &stood_for;
+    }
     ToriRS_PickHitsClassifyViews(
         app->world,
         &app->worldviews,

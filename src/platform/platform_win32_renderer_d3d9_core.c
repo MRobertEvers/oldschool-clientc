@@ -6458,28 +6458,6 @@ d3d9_bake_now_us(void* ctx)
     return PlatformWindow_TicksUs();
 }
 
-/* The stage was just reported prepared (the module told the scene, which
- * the job's swap waits for): the renderer's own record of it. */
-static void
-d3d9_bake_stage_prepared(
-    void* ctx,
-    int stage_id)
-{
-    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
-    struct TRSPK_ZoneStageSummary summary;
-    /* The pending window's zones are up (core/trspk_zone.h). Said once a
-     * window by the module. */
-    if( !renderer->rebuild_log )
-        return;
-    trspk_zone_stage_summary(&renderer->bake, &summary);
-    TORI_TELEM_LINE(REBUILD_TIMING,
-        "d3d9_zone: stage id=%d prepared zones=%u vertices=%llu frames=%u\n",
-        stage_id,
-        summary.zones,
-        (unsigned long long)summary.vertices,
-        summary.frames);
-}
-
 static void
 d3d9_bake_report(
     void* ctx,
@@ -6650,8 +6628,8 @@ d3d9_bake_zone_window(
 }
 
 /* The static world is zones (core/trspk_zone.h): a buffer each, baked
- * zone-local, the window presented the only swap. No GPU cap: the heap
- * decides whether a stage fits (caps.gpu_world_cap_bytes 0). */
+ * zone-local, the window presented the only swap. No GPU cap
+ * (caps.gpu_world_cap_bytes 0). */
 static void
 d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
@@ -6661,7 +6639,6 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     backend.ctx = renderer;
     backend.now_us = d3d9_bake_now_us;
     backend.scene = &renderer->scene;
-    backend.stage_prepared = d3d9_bake_stage_prepared;
     backend.report = d3d9_bake_report;
     backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
     backend.buffer_create = d3d9_bake_buffer_create;
@@ -6671,7 +6648,6 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     backend.zone_dropped = d3d9_bake_zone_dropped;
     backend.zone_window = d3d9_bake_zone_window;
     memset(&caps, 0, sizeof(caps));
-    caps.stage_prebake = true;
     caps.vertex_bytes = (uint32_t)trspk_vbo_vertex_size(TRSPK_VERTEX_FORMAT_D3D9);
     caps.layout = "FVF XYZ DIFFUSE TEX1";
     caps.zone_format = TRSPK_VERTEX_FORMAT_D3D9;
@@ -7487,7 +7463,7 @@ d3d9_init_device(
         return false;
     /* Every world pass can hold a background rebuild's zones beside the
      * drawn window (core/trspk_zone.h). */
-    ToriDraw_SceneSetStageSupported(scene, true);
+    ToriDraw_SceneSetRetained(scene, true);
     return true;
 }
 

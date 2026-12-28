@@ -9,6 +9,7 @@
 #include "coop/kinds/coop_sound_render.h"
 #include "coop/kinds/coop_sprite_decode.h"
 #include "coop/kinds/coop_texture_decode.h"
+#include "coop/kinds/coop_world.h"
 #include "coop/kinds/coop_worldmap_decode.h"
 #include "coop/kinds/coop_worldmap_region.h"
 
@@ -24,6 +25,8 @@ static struct CoopSealedKind const k_kinds[COOP_KIND_COUNT] = {
     [COOP_KIND_TEXTURE_DECODE] = COOP_TEXTURE_DECODE_KIND,
     [COOP_KIND_WORLDMAP_REGION] = COOP_WORLDMAP_REGION_KIND,
     [COOP_KIND_SONG_UNPACK] = COOP_SONG_UNPACK_KIND,
+    [COOP_KIND_WORLD_REGION] = COOP_WORLD_REGION_KIND,
+    [COOP_KIND_WORLD_ZONE] = COOP_WORLD_ZONE_KIND,
 };
 
 struct CoopSealedKind const*

@@ -21,6 +21,7 @@
 #include "coop/coop_desk.h"
 #include "coop/kinds/coop_kinds.h"
 
+struct CacheLibrary;
 struct CoopBridge;
 struct ToriPlatform_WorkerThread;
 
@@ -36,6 +37,21 @@ CoopBridge_New(
     struct ToriRS_TaskQueue* drained,
     struct ToriPlatform_WorkerThread* thread);
 
+/* The records this thread's tasks need, and what a worker's have not got, are
+ * `library`'s (borrowed, freed after the bridge). Before the first task that
+ * needs any. */
+void
+CoopBridge_SetLibrary(
+    struct CoopBridge* bridge,
+    struct CacheLibrary* library);
+
+/* Tasks of `kind` run here and never on a worker: this client's cache is one
+ * that no worker reads. */
+void
+CoopBridge_KeepHere(
+    struct CoopBridge* bridge,
+    enum CoopKind kind);
+
 /* Accepts NULL. */
 void
 CoopBridge_Free(struct CoopBridge* bridge);
@@ -46,6 +62,13 @@ void
 CoopBridge_Pump(
     struct CoopBridge* bridge,
     int worker_allowed);
+
+/* Is `task` one of the bridge's own, or of its library's: what sealed work on
+ * this thread moves on by? For an owner that runs those and no others. */
+int
+CoopBridge_Owns(
+    struct CoopBridge const* bridge,
+    struct ToriRS_Task const* task);
 
 /* The cache changed under the client: bytes read before this are not used for
  * work started after it. */
@@ -128,6 +151,45 @@ CoopBridge_FinishNow(
  * parked on the triggers it has primed. */
 int
 CoopBridge_IsRead(struct ToriRS_Task const* task);
+
+/* ---- polling -------------------------------------------------------------- */
+
+/* As CoopJob_Start, for an owner that looks each frame and waits for nothing:
+ * no task is woken. */
+void
+CoopJob_Open(
+    struct CoopBridge* bridge,
+    struct CoopJob* job,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in);
+
+/* 1: CoopJob_TakePart has one. */
+int
+CoopJob_HasPart(struct CoopJob const* job);
+
+/* The next part's size, one at least; it has one. */
+uint32_t
+CoopJob_PartKb(struct CoopJob const* job);
+
+/* 1: it has ended (CoopJob_Status), whatever parts are left to take. */
+int
+CoopJob_Ended(struct CoopJob const* job);
+
+/* ---- the shelf ------------------------------------------------------------ */
+
+/* CoopStore_Shelve: `key`, one of COOP_KEY_SHELF, answers `parcel` (taken). */
+void
+CoopBridge_Shelve(
+    struct CoopBridge* bridge,
+    uint64_t key,
+    struct CoopParcel* parcel);
+
+/* Taken down, here and on every worker, with what tasks made of it. */
+void
+CoopBridge_Unshelve(
+    struct CoopBridge* bridge,
+    uint64_t key);
 
 /* ---- detaching ------------------------------------------------------------ */
 

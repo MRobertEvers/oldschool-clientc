@@ -39,7 +39,8 @@ void test_world_builder_cache_render(void);
 void test_world_builder_stepped(void);
 
 /* A staging build swapped into a live world (skips if cache dir missing). */
-void test_world_builder_hot_swap(void);
+void
+test_world_builder_region_swap(void);
 
 /* Rebuild stutter bench (WB_BENCH=1 runs this instead of the tests). */
 void test_world_builder_bench(void);

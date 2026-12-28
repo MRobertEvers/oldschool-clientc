@@ -2,7 +2,7 @@
  * A finished zone as bytes (engine/world_builder/zone_geometry.h), against the
  * scene it was written from.
  *
- * Twelve scenes (world_rebuild_worker_test's), each stepped a unit at a time:
+ * Twelve scenes (coop_world_test's), each stepped a unit at a time:
  * every zone is written the moment the build says it is finished
  * (WorldBuilder_TakeFinishedZone), its templates once a scene. Then, with the
  * build over, every element is read back out of the blocks -- through nothing

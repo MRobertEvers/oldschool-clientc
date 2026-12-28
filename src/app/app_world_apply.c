@@ -190,7 +190,24 @@ app_world_scenery_anim_apply(
     if( !scenery )
         return 0;
     {
-        if( scenery->element_id >= 0 )
+        int element_id = scenery->element_id;
+
+        /* Its zone is not shown yet: the sequence starts on it when it is
+         * (app_world_stream.c), and now on the loc drawn in its place. */
+        if( world == app->world && element_id >= 0 &&
+            ToriDraw_SceneElementWaits(app->scene, element_id) )
+        {
+            app_world_stream_note_anim(
+                app,
+                world->_base_tile_x + scene_x,
+                world->_base_tile_z + scene_z,
+                level,
+                loc_shape,
+                seq_id,
+                start_cycle);
+            element_id = ToriDraw_SceneElementShown(app->scene, element_id);
+        }
+        if( element_id >= 0 )
         {
             struct ToriDraw_SceneElement* element;
 
@@ -199,8 +216,8 @@ app_world_scenery_anim_apply(
              * bind pose and then poses it every frame. A static loc's model is
              * shared with its every other placement, so it has to become this
              * element's own before any of that. */
-            ToriDraw_SceneElementModelForWrite(app->scene, scenery->element_id);
-            element = ToriDraw_SceneElementGet(app->scene, scenery->element_id);
+            ToriDraw_SceneElementModelForWrite(app->scene, element_id);
+            element = ToriDraw_SceneElementGet(app->scene, element_id);
 
             /* A loc with no config animation is built as static scenery: its
              * map orientation is baked directly into its vertices. LOC_ANIM
@@ -248,14 +265,14 @@ app_world_scenery_anim_apply(
                     ToriDraw_ModelOrient(element->model.u.model.model, (4 - angle) & 3);
                     ToriDraw_SceneElementSetPosition(
                         app->scene,
-                        scenery->element_id,
+                        element_id,
                         element->world_position.x,
                         element->world_position.y,
                         element->world_position.z,
                         wanted_yaw);
                 }
             }
-            app_world_apply_seq_at(app, scenery->element_id, seq_id, start_cycle);
+            app_world_apply_seq_at(app, element_id, seq_id, start_cycle);
             RedrawRequest_Raise(&app->redraw_request);
         }
     }

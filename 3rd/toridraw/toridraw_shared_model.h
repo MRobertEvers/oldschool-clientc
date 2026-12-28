@@ -287,20 +287,50 @@ ToriDraw_WireSharedFacesPut(
 /* Read a face set ToriDraw_WireSharedFacesPut wrote and install it in
  * `store` under `key` -- unless the store already holds one there, which then
  * stands (the read copy is freed). A set installed here has no lender until
- * the next ToriDraw_SharedFacesStoreLend of its key. */
+ * the next ToriDraw_WireLentGet of its key. */
 void
 ToriDraw_WireSharedFacesGet(
     struct ToriDraw_WireIn* in,
     struct ToriDraw_SharedFacesStore* store,
     int64_t key);
 
-/* A lent placement: `owned_private` (taken; its shared face fields NULL, as
- * ToriDraw_WireModelGetPrivate leaves them) borrowing `key`'s faces, which the
- * store must hold. */
+/*
+ * A lent placement as its own bytes: what is not its set's, its template's or
+ * its colours'. Lit colours that placements share have a NAME, the same for the
+ * same colours wherever they were lit, 0 for a placement with its own: they are
+ * written where a stream first names them (ToriDraw_WireLitColoursPut), and are
+ * the reader's store's from then on, in its `salt` (the world they are of).
+ */
+uint64_t
+ToriDraw_ModelLentColoursName(struct ToriDraw_ModelLentFaces const* lent);
+
+void
+ToriDraw_WireLitColoursPut(
+    struct ToriDraw_WireOut* out,
+    struct ToriDraw_ModelLentFaces const* lent);
+
+/* `size` bytes of them, or 0: they came before. A reference, for
+ * ToriDraw_WireLentGet to take. */
+struct ToriDraw_LitColours*
+ToriDraw_WireLitColoursGet(
+    struct ToriDraw_WireIn* in,
+    size_t size,
+    struct ToriDraw_LitColoursStore* store,
+    uint64_t name,
+    int64_t salt);
+
+void
+ToriDraw_WireLentPut(
+    struct ToriDraw_WireOut* out,
+    struct ToriDraw_ModelLentFaces const* lent);
+
+/* It, borrowing the faces `store` has under `key`. `colours` (taken): those it
+ * was written as naming, or NULL. */
 struct ToriDraw_ModelHandle
-ToriDraw_SharedFacesStoreLend(
+ToriDraw_WireLentGet(
+    struct ToriDraw_WireIn* in,
     struct ToriDraw_SharedFacesStore* store,
     int64_t key,
-    struct ToriDraw_Model* owned_private);
+    struct ToriDraw_LitColours* colours);
 
 #endif /* TORIDRAW_SHARED_MODEL_H */

@@ -235,6 +235,73 @@ td_wire_get_animaya(
     }
 }
 
+void
+ToriDraw_WireColdPut(
+    struct ToriDraw_WireOut* out,
+    struct ToriDraw_Model const* m)
+{
+    size_t const vbytes = (size_t)m->vertex_count * sizeof(vertexint_t);
+    struct ToriDraw_ModelCold const* const cold = m->cold;
+    /* Its scalars (the placement record, the skin's count) with every
+     * pointer cleared, then what the pointers pointed at. */
+    struct ToriDraw_ModelCold head;
+
+    ToriDraw_WirePutI32(out, cold ? 1 : 0);
+    /* null-sentinel: none, written as absent (the flag above) */
+    if( !cold )
+        return;
+    memcpy(&head, cold, sizeof(head));
+    head.original_vertices_x = NULL;
+    head.original_vertices_y = NULL;
+    head.original_vertices_z = NULL;
+    head.original_face_alphas = NULL;
+    head.normals = NULL;
+    head.merged_normals = NULL;
+    head.vertex_bones = NULL;
+    head.face_bones = NULL;
+    head.animaya_group_counts = NULL;
+    head.animaya_groups = NULL;
+    head.animaya_scales = NULL;
+    ToriDraw_WirePut(out, &head, sizeof(head));
+    ToriDraw_WirePutArray(out, cold->original_vertices_x, vbytes);
+    ToriDraw_WirePutArray(out, cold->original_vertices_y, vbytes);
+    ToriDraw_WirePutArray(out, cold->original_vertices_z, vbytes);
+    ToriDraw_WirePutArray(
+        out, cold->original_face_alphas, (size_t)m->face_count * sizeof(alphaint_t));
+    td_wire_put_normals(out, cold->normals);
+    td_wire_put_normals(out, cold->merged_normals);
+    td_wire_put_bones(out, cold->vertex_bones);
+    td_wire_put_bones(out, cold->face_bones);
+    td_wire_put_animaya(out, cold);
+}
+
+void
+ToriDraw_WireColdGet(
+    struct ToriDraw_WireIn* in,
+    struct ToriDraw_Model* m)
+{
+    size_t const vbytes = (size_t)m->vertex_count * sizeof(vertexint_t);
+    struct ToriDraw_ModelCold* cold;
+
+    m->cold = NULL;
+    if( !ToriDraw_WireGetI32(in) )
+        return;
+    cold = TORIDRAW_MALLOC(sizeof(*cold));
+    assert(cold);
+    ToriDraw_WireGet(in, cold, sizeof(*cold));
+    cold->original_vertices_x = ToriDraw_WireGetArray(in, vbytes);
+    cold->original_vertices_y = ToriDraw_WireGetArray(in, vbytes);
+    cold->original_vertices_z = ToriDraw_WireGetArray(in, vbytes);
+    cold->original_face_alphas =
+        ToriDraw_WireGetArray(in, (size_t)m->face_count * sizeof(alphaint_t));
+    cold->normals = td_wire_get_normals(in);
+    cold->merged_normals = td_wire_get_normals(in);
+    cold->vertex_bones = td_wire_get_bones(in);
+    cold->face_bones = td_wire_get_bones(in);
+    td_wire_get_animaya(in, cold);
+    m->cold = cold;
+}
+
 /* The model struct, then its arrays (`with_faces`: the shared face fields
  * too), then whether it has a cold block and, if so, the block's scalars, the
  * bind pose, normals, bones, animaya. */
@@ -244,8 +311,6 @@ td_wire_model_put(
     struct ToriDraw_Model const* m,
     int with_faces)
 {
-    size_t const vbytes = (size_t)m->vertex_count * sizeof(vertexint_t);
-
     assert(m);
     {
         /* The struct with its pointers cleared (the arrays follow, each
@@ -272,38 +337,7 @@ td_wire_model_put(
     TD_WIRE_ARRAYS(TD_WIRE_PUT, m)
 #undef TD_WIRE_PUT
     ToriDraw_WireFaceInfosPut(out, m->face_infos);
-    ToriDraw_WirePutI32(out, m->cold ? 1 : 0);
-    if( m->cold )
-    {
-        struct ToriDraw_ModelCold const* cold = m->cold;
-        /* Its scalars (the placement record, the skin's count) with every
-         * pointer cleared, then what the pointers pointed at. */
-        struct ToriDraw_ModelCold head;
-
-        memcpy(&head, cold, sizeof(head));
-        head.original_vertices_x = NULL;
-        head.original_vertices_y = NULL;
-        head.original_vertices_z = NULL;
-        head.original_face_alphas = NULL;
-        head.normals = NULL;
-        head.merged_normals = NULL;
-        head.vertex_bones = NULL;
-        head.face_bones = NULL;
-        head.animaya_group_counts = NULL;
-        head.animaya_groups = NULL;
-        head.animaya_scales = NULL;
-        ToriDraw_WirePut(out, &head, sizeof(head));
-        ToriDraw_WirePutArray(out, cold->original_vertices_x, vbytes);
-        ToriDraw_WirePutArray(out, cold->original_vertices_y, vbytes);
-        ToriDraw_WirePutArray(out, cold->original_vertices_z, vbytes);
-        ToriDraw_WirePutArray(
-            out, cold->original_face_alphas, (size_t)m->face_count * sizeof(alphaint_t));
-        td_wire_put_normals(out, cold->normals);
-        td_wire_put_normals(out, cold->merged_normals);
-        td_wire_put_bones(out, cold->vertex_bones);
-        td_wire_put_bones(out, cold->face_bones);
-        td_wire_put_animaya(out, cold);
-    }
+    ToriDraw_WireColdPut(out, m);
 }
 
 /* Round a slice of the carved block up to 8 bytes: the vertex slices are the
@@ -323,11 +357,9 @@ td_wire_model_get(
     struct ToriDraw_Model* m = TORIDRAW_MALLOC(sizeof(*m));
     uint8_t* block = NULL;
     size_t block_at = 0;
-    size_t vbytes;
 
     assert(m);
     ToriDraw_WireGet(in, m, sizeof(*m));
-    vbytes = (size_t)m->vertex_count * sizeof(vertexint_t);
     if( m->arrays_block )
     {
         /* Carved again from one block: sized from the presence flags, which
@@ -370,25 +402,7 @@ td_wire_model_get(
     TD_WIRE_ARRAYS(TD_WIRE_GET, m)
 #undef TD_WIRE_GET
     m->face_infos = ToriDraw_WireFaceInfosGet(in);
-    m->cold = NULL;
-    if( ToriDraw_WireGetI32(in) )
-    {
-        struct ToriDraw_ModelCold* cold = TORIDRAW_MALLOC(sizeof(*cold));
-
-        assert(cold);
-        ToriDraw_WireGet(in, cold, sizeof(*cold));
-        cold->original_vertices_x = ToriDraw_WireGetArray(in, vbytes);
-        cold->original_vertices_y = ToriDraw_WireGetArray(in, vbytes);
-        cold->original_vertices_z = ToriDraw_WireGetArray(in, vbytes);
-        cold->original_face_alphas =
-            ToriDraw_WireGetArray(in, (size_t)m->face_count * sizeof(alphaint_t));
-        cold->normals = td_wire_get_normals(in);
-        cold->merged_normals = td_wire_get_normals(in);
-        cold->vertex_bones = td_wire_get_bones(in);
-        cold->face_bones = td_wire_get_bones(in);
-        td_wire_get_animaya(in, cold);
-        m->cold = cold;
-    }
+    ToriDraw_WireColdGet(in, m);
     return m;
 }
 

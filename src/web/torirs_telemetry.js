@@ -1078,7 +1078,7 @@
     const urgent = kind === 'gpu_world_alloc' && !!d && d.ok === 0;
     if (kind === 'long_frame') { d = longFrameDetail(d); }
     record(String(kind), d, urgent);
-    if (kind === 'world_load_finish' || kind === 'gpu_stage_prepared') {
+    if (kind === 'world_load_finish') {
       memTreeWanted = kind;
     }
   };

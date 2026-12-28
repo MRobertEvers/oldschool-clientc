@@ -202,8 +202,7 @@ world_builder_decor_offset_apply(
 void
 world_builder_apply_wall_decor_offsets(struct WorldBuilder* builder)
 {
-    struct World* world = builder->world;
-    assert(world);
+    assert(builder);
     assert(builder->decor_buildmap);
     assert(builder->scene);
 
@@ -526,16 +525,13 @@ scenery_light_runtime_spawn(
     ToriDraw_ModelFreeNormals(model);
     if( lent )
     {
-        /* The store is the scene's; the block is made in the world's arena,
-         * where the placement's memory is (sharelight_intern_colours). */
+        /* The store is the scene's, the block whoever's holds it
+         * (sharelight_intern_colours). */
         struct ToriDraw_LitColoursStore* store = ToriDraw_SceneLitColours(builder->scene);
-        struct ToriMem_Scope scope = { 0 };
+        struct WorldMemScope const scope = world_shared_scope(builder);
 
-        if( builder->world->arena )
-            scope = ToriMem_ScopeEnter(builder->world->arena);
-        ToriDraw_LitColoursIntern(store, el->model, World_ArenaKey(builder->world, 0));
-        if( builder->world->arena )
-            ToriMem_ScopeLeave(scope);
+        ToriDraw_LitColoursIntern(store, el->model, world_shared_key(0));
+        world_mem_scope_leave(scope);
         ToriMem_Free(ToriMem_Scene(), scratch);
     }
 }
@@ -1353,7 +1349,6 @@ scenery_acquire_model(
     int shape_select,
     int rotation)
 {
-    struct World* world = builder->world;
     /*
      * The placement's geometry AND who owns it, for the whole function. Both
      * stores take and return this, so there is never a raw ToriDraw_Model* here
@@ -1364,21 +1359,14 @@ scenery_acquire_model(
     int64_t proto_key = 0;
     bool from_cache = false;
     bool const proto_shareable = scenery_loc_model_shareable(config_loc, seq_id);
-    /* The model this placement gets is the world's: built in its arena, every
-     * array and the store entry with it, freed with it (World_ArenaBegin). A
-     * loc that changes while the world is drawn is built here too, and its
-     * frees go back to the arena's free lists. What the scene keeps past the
-     * world -- the element below -- is made after the scope ends. */
-    struct ToriMem_Scope world_scope = { 0 };
-    bool const in_world_arena = world->arena != NULL;
+    /* A model or faces other placements will hold are made in the scene's heap,
+     * what this placement alone holds in its zone (world_zone_mem.u.c). */
+    struct WorldMemScope scope;
     /* The scene's stores are made on first use and live as long as the scene:
-     * made here, before the scope, never in a world's arena (the walk at the
-     * login world's end found both in it). */
+     * made here, before any scope. */
     struct ToriDraw_SharedModelStore* const shared_models = ToriDraw_SceneSharedModels(builder->scene);
     struct ToriDraw_SharedFacesStore* const shared_faces = ToriDraw_SceneSharedFaces(builder->scene);
     (void)ToriDraw_SceneLitColours(builder->scene);
-    if( in_world_arena )
-        world_scope = ToriMem_ScopeEnter(world->arena);
 
     /*
      * Prototype cache: within one build a scene places the same tree, fence or
@@ -1409,7 +1397,7 @@ scenery_acquire_model(
      */
     if( proto_shareable )
     {
-        proto_key = World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation));
+        proto_key = world_shared_key(scenery_model_key(config_loc->id, shape_select, rotation));
         hnd = ToriDraw_SharedModelStoreAcquire(
             shared_models, proto_key);
     }
@@ -1442,10 +1430,12 @@ scenery_acquire_model(
     {
         /* Contouring is the one writer of a clone's vertices: a loc that is
          * never contoured draws its template's. */
+        scope = world_zone_scope(builder, builder->zones.making);
         hnd = ToriDraw_SharedFacesStoreClone(
             shared_faces,
-            World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation)),
+            world_shared_key(scenery_model_key(config_loc->id, shape_select, rotation)),
             config_loc->contour_ground_type != 0);
+        world_mem_scope_leave(scope);
         if( hnd.kind != TORIDRAWMK_NONE )
         {
             builder->scenery_deferred_angle = 0;
@@ -1467,12 +1457,14 @@ scenery_acquire_model(
     }
     else
     {
-        struct ToriDraw_Model* built =
-            scenery_build_loc_model(builder, config_loc, shape_select, rotation);
+        struct ToriDraw_Model* built;
+
+        scope = proto_shareable || seq_id == -1 ? world_shared_scope(builder)
+                                                : world_zone_scope(builder, builder->zones.making);
+        built = scenery_build_loc_model(builder, config_loc, shape_select, rotation);
         if( !built )
         {
-            if( in_world_arena )
-                ToriMem_ScopeLeave(world_scope);
+            world_mem_scope_leave(scope);
             return hnd;
         }
 
@@ -1532,16 +1524,15 @@ scenery_acquire_model(
              */
             hnd = ToriDraw_SharedFacesStoreBorrow(
                 shared_faces,
-                World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation)),
+                world_shared_key(scenery_model_key(config_loc->id, shape_select, rotation)),
                 hnd);
         }
         /* else: nothing shared -- animated, or shareable neither whole nor in
          * half -- and `hnd` already says this placement owns what it built. */
+        world_mem_scope_leave(scope);
     }
 
     assert(ToriDraw_ModelKindIsFull(hnd.kind));
-    if( in_world_arena )
-        ToriMem_ScopeLeave(world_scope);
 
     if( wb_census_on() )
     {
@@ -2074,6 +2065,41 @@ scenery_seq_catch_up(
     }
 }
 
+/* Bind loc config `cfg`'s sequence, which has come, to an element built without
+ * it, `catch_up_cycles` into its play. */
+static void
+scenery_bind_late(
+    struct WorldBuilder* builder,
+    int element_id,
+    struct ToriRS_Location const* cfg,
+    int catch_up_cycles)
+{
+    struct ToriDraw_SceneElement* element;
+
+    scenery_load_animation(builder, element_id, cfg->seq_id);
+    element = ToriDraw_SceneElementGet(builder->scene, element_id);
+    assert(element);
+    /* The build lit this model at its authored pose, before the orient,
+     * resize and offset the bind has just applied as its post transforms
+     * (a loc bound DURING the build gets them before the build's lighting).
+     * Lit as it stands now, as a runtime loc spawn is lit, so it looks as
+     * it would had its sequence been here for the build -- otherwise a
+     * turned loc keeps the colours of its unturned faces, its lit side
+     * facing away from the light. */
+    if( element->animation && ToriDraw_ModelKindIsFull(element->model.kind) &&
+        element->model.u.model.model && ToriDraw_ModelIsLightable(element->model.u.model.model) )
+    {
+        struct ToriDraw_ModelHandle const hnd = {
+            .kind = TORIDRAWMK_MODEL,
+            .u.model.model = element->model.u.model.model,
+        };
+
+        ToriDraw_LightModelScene(hnd, cfg->contrast, cfg->ambient);
+        ToriDraw_ModelFreeNormals(element->model.u.model.model);
+    }
+    scenery_seq_catch_up(builder, element_id, catch_up_cycles);
+}
+
 int
 WorldBuilder_BindLocSequence(
     struct WorldBuilder* builder,
@@ -2101,25 +2127,10 @@ WorldBuilder_BindLocSequence(
         element = ToriDraw_SceneElementGet(builder->scene, sc->element_id);
         if( !element || element->animation )
             continue;
-        scenery_load_animation(builder, sc->element_id, seq_id);
-        /* The build lit this model at its authored pose, before the orient,
-         * resize and offset the bind has just applied as its post transforms
-         * (a loc bound DURING the build gets them before the build's lighting).
-         * Lit as it stands now, as a runtime loc spawn is lit, so it looks as
-         * it would had its sequence been here for the build -- otherwise a
-         * turned loc keeps the colours of its unturned faces, its lit side
-         * facing away from the light. */
-        if( element->animation && ToriDraw_ModelKindIsFull(element->model.kind) && element->model.u.model.model &&
-            ToriDraw_ModelIsLightable(element->model.u.model.model) )
-        {
-            struct ToriDraw_ModelHandle hnd = {
-                .kind = TORIDRAWMK_MODEL,
-                .u.model.model = element->model.u.model.model,
-            };
-            ToriDraw_LightModelScene(hnd, cfg->contrast, cfg->ambient);
-            ToriDraw_ModelFreeNormals(element->model.u.model.model);
-        }
-        scenery_seq_catch_up(builder, sc->element_id, catch_up_cycles);
+        /* Its zone is not made yet: it is bound with it. */
+        if( element->waits && element->model.kind == TORIDRAWMK_NONE )
+            continue;
+        scenery_bind_late(builder, sc->element_id, cfg, catch_up_cycles);
         bound++;
     }
     return bound;

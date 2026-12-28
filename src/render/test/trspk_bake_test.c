@@ -1,9 +1,8 @@
 /*
  * The bake scheduler (3rd/trspk/core/trspk_bake.h) beside its zones (those
  * are test-trspk-zone's): the frame's ledger, the frame-locked rule, a
- * frame the renderer did not step, the retained group's page pool, and the
- * stage decision's pure rules. A fake back end: a clock the bakes advance,
- * buffers that are only numbered. No GL.
+ * frame the renderer did not step, and the retained group's page pool. A fake back end: a clock the
+ * bakes advance, buffers that are only numbered. No GL.
  *
  *   make -C src test-trspk-bake            (and, BAKE_PROFILING,
  *   make -C src test-trspk-bake-profile     its reports well-formed)
@@ -247,7 +246,7 @@ fake_init(
     f->us_per_vertex = 1u;
     f->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(f->scene);
-    ToriDraw_SceneSetStageSupported(f->scene, true);
+    ToriDraw_SceneSetRetained(f->scene, true);
     memset(&backend, 0, sizeof(backend));
     backend.ctx = f;
     backend.now_us = fake_now;
@@ -262,7 +261,6 @@ fake_init(
     backend.report = fake_report;
 #endif
     memset(&caps, 0, sizeof(caps));
-    caps.stage_prebake = true;
     caps.vertex_bytes = 52u;
     caps.layout = "fake";
     caps.gpu_world_cap_bytes = gpu_world_cap_bytes;
@@ -372,7 +370,7 @@ run_locked_plan(
 {
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Position position;
-    int prepared = -1;
+    int up = -1;
     memset(&model, 0, sizeof(model));
     memset(&position, 0, sizeof(position));
     fake_init(f, 0u);
@@ -381,29 +379,24 @@ run_locked_plan(
     window_in_place(f, 0, 0, 3, 1u, 40, 800u);
     for( int i = 0; i < 8; i++ )
         frames_out[i] = frame(f, 0u);
-    /* A stage beside it: all sent at once (the scene's stage over an empty
-     * pool), its zones sent to the module directly. */
-    ToriDraw_SceneSetDeferredPool(f->scene, TORIDRAW_SCENE_POOL_STATIC_VIEW(3));
-    ToriDraw_SceneSetZoneWindow(f->scene, TORIDRAW_SCENE_POOL_STATIC_VIEW(3), 80, 80, 8);
-    ToriDraw_SceneStageBegin(f->scene, TORIDRAW_SCENE_POOL_STATIC_VIEW(3));
-    while( !ToriDraw_SceneStageStep(f->scene, 1000) )
-    {
-    }
+    /* Then a window elsewhere, whose zones join it. */
+    trspk_zone_present(&f->bake, 10, 10, 9);
     for( int z = 0; z < 9; z++ )
     {
         trspk_zone_begin(&f->bake, 10 + z, 10, 2u);
         for( int i = 0; i < 40; i++ )
             trspk_zone_add(&f->bake, 10 + z, 10, 50000 + z * 64 + i, 0, 0, 2400u, model, &position);
         trspk_zone_end(&f->bake, 10 + z, 10);
+        trspk_zone_join_window(&f->bake, 10 + z, 10, 2u);
     }
     for( int i = 8; i < 16; i++ )
     {
         frames_out[i] = frame(f, 0u);
-        if( prepared < 0 && ToriDraw_SceneStagePrepared(f->scene) )
-            prepared = i;
+        if( up < 0 && f->bake.zones->queue_count == 0u )
+            up = i;
     }
     frame_locked(false);
-    return prepared;
+    return up;
 }
 
 static void
@@ -413,15 +406,16 @@ test_frame_locked_reads_no_clock(void)
     static struct Fake b;
     int held_a[16];
     int held_b[16];
-    int prepared_a;
-    int prepared_b;
-    printf("TEST: frame locked, the bake reads no clock: a slow machine bakes, draws and prepares the same\n");
-    prepared_a = run_locked_plan(&a, 1u, held_a);
-    prepared_b = run_locked_plan(&b, 900u, held_b);
+    int up_a;
+    int up_b;
+    printf(
+        "TEST: frame locked, the bake reads no clock: a slow machine bakes and draws the same\n");
+    up_a = run_locked_plan(&a, 1u, held_a);
+    up_b = run_locked_plan(&b, 900u, held_b);
     CHECK(a.log_count == b.log_count && memcmp(a.log, b.log, (size_t)a.log_count * sizeof(int)) == 0,
         "the plans differ (%d vs %d entries)", a.log_count, b.log_count);
     CHECK(memcmp(held_a, held_b, sizeof(held_a)) == 0, "the held draws differ");
-    CHECK(prepared_a >= 0 && prepared_a == prepared_b, "prepared on frame %d vs %d", prepared_a, prepared_b);
+    CHECK(up_a >= 0 && up_a == up_b, "up on frame %d vs %d", up_a, up_b);
 #if !TORIRS_BAKE_PROFILING
     CHECK(a.now_calls == 0 && b.now_calls == 0, "the clock was read %d / %d times", a.now_calls, b.now_calls);
 #endif
@@ -516,144 +510,16 @@ test_pose_pages_never_written_in_flight(void)
     fake_free(&f);
 }
 
-/* The pending (not presented) zones uploaded, and still queued. */
 static void
-count_pending(
-    struct Fake const* f,
-    int* out_up,
-    int* out_queued)
+test_gpu_cap(void)
 {
-    struct TRSPK_ZoneTable const* table = f->bake.zones;
-    *out_up = 0;
-    *out_queued = 0;
-    for( uint32_t z = 0u; z < table->high; z++ )
-    {
-        struct TRSPK_Zone const* zone = &table->zones[z];
-        if( !zone->pending || zone->presented )
-            continue;
-        *out_up += zone->state == TRSPK_ZONE_UPLOADED ? 1 : 0;
-        *out_queued += zone->state == TRSPK_ZONE_QUEUED ? 1 : 0;
-    }
-}
-
-/* The stage's prebake stays within the lane's GPU cap, zone by zone: the
- * zones' buffers (the drawn window's and the stage's so far, not the free
- * list's) and the next zone's size class. What does not fit waits for the
- * present, when the drawn zones the new window does not keep give their room. */
-static void
-test_prebake_within_gpu_cap(void)
-{
-    struct Fake f;
-    uint64_t const zone_bytes = (uint64_t)trspk_zone_class_vertices(3u * 90u) * 52u;
-    int up;
-    int queued;
-    printf("TEST: a stage's prebake keeps the zones' buffers within the GPU cap; the rest bakes after the present\n");
-    /* Room for the drawn 2x2 window and two more zones. */
-    fake_init(&f, 6u * zone_bytes);
-    frame_locked(true);
-    window_in_place(&f, 0, 0, 2, 1u, 3, 30u);
-    for( int i = 0; i < 4; i++ )
-        (void)frame(&f, 0u);
-    CHECK(f.bake.zones->buffer_vertices * 52u == 4u * zone_bytes, "the drawn window holds four zones' buffers");
-    /* The next window, one column over: four new zones, none presented. */
-    {
-        struct ToriDraw_ModelHandle model;
-        struct ToriDraw_Position position;
-        memset(&model, 0, sizeof(model));
-        memset(&position, 0, sizeof(position));
-        for( int z = 0; z < 2; z++ )
-            for( int x = 2; x < 4; x++ )
-            {
-                trspk_zone_begin(&f.bake, x, z, 2u);
-                for( int i = 0; i < 3; i++ )
-                    trspk_zone_add(&f.bake, x, z, 900000 + (x * 64 + z) * 64 + i, 0, 0, 90u, model, &position);
-                trspk_zone_end(&f.bake, x, z);
-            }
-    }
-    for( int i = 0; i < 8; i++ )
-        (void)frame(&f, 0u);
-    count_pending(&f, &up, &queued);
-    CHECK(up == 2 && queued == 2, "two of the four prebaked within the cap (up %d, queued %d)", up, queued);
-    CHECK(f.bake.zones->buffer_vertices * 52u - f.bake.zones->free_vertices * 52u <= 6u * zone_bytes,
-        "the zones' buffers past the cap");
-    /* Presented: the old window's zones go, and the rest is baked. */
-    trspk_zone_present(&f.bake, 2, 0, 2);
-    for( int i = 0; i < 8; i++ )
-        (void)frame(&f, 0u);
-    {
-        struct TRSPK_ZoneTable const* table = f.bake.zones;
-        int presented_up = 0;
-        for( uint32_t z = 0u; z < table->high; z++ )
-            presented_up += table->zones[z].presented && table->zones[z].state == TRSPK_ZONE_UPLOADED ? 1 : 0;
-        CHECK(presented_up == 4, "the window was not made whole after its present (%d up)", presented_up);
-    }
-    frame_locked(false);
-    fake_free(&f);
-
-    /* No cap (GL3, D3D9): the stage prebakes whole. */
-    fake_init(&f, 0u);
-    frame_locked(true);
-    window_in_place(&f, 0, 0, 2, 1u, 3, 30u);
-    {
-        struct ToriDraw_ModelHandle model;
-        struct ToriDraw_Position position;
-        memset(&model, 0, sizeof(model));
-        memset(&position, 0, sizeof(position));
-        for( int x = 2; x < 4; x++ )
-        {
-            trspk_zone_begin(&f.bake, x, 0, 2u);
-            trspk_zone_add(&f.bake, x, 0, 950000 + x, 0, 0, 90u, model, &position);
-            trspk_zone_end(&f.bake, x, 0);
-        }
-    }
-    for( int i = 0; i < 8; i++ )
-        (void)frame(&f, 0u);
-    count_pending(&f, &up, &queued);
-    CHECK(up == 2 && queued == 0, "without a cap the stage was not prebaked whole (up %d, queued %d)", up, queued);
-    frame_locked(false);
-    fake_free(&f);
-}
-
-static void
-test_device_cap(void)
-{
-    static uint64_t const mib = 1ull << 20;
-    static uint64_t const gib = 1ull << 30;
-    printf("TEST: the device's cap: an eighth of what the device reports, a 2 GB device's when it reports nothing\n");
-    CHECK(trspk_bake_device_world_cap_bytes(0u) == trspk_bake_device_world_cap_bytes(2u * gib),
-        "a device that reports nothing is not taken for a 2 GB one");
-    CHECK(trspk_bake_device_world_cap_bytes(2u * gib) == 256u * mib, "a 2 GB device's cap is not 256 MiB");
-    CHECK(trspk_bake_device_world_cap_bytes(8u * gib) == 1024u * mib, "an 8 GB device's cap is not 1 GiB");
-}
-
-/* The job's GPU figures: the zones' filled bytes, against the lane's cap -- or
- * no cap at all (GL3, D3D9: the heap decides). */
-static void
-test_stage_gpu_cap(void)
-{
-    struct Fake f;
-    uint64_t in_use;
-    uint64_t cap;
-    printf("TEST: the stage's GPU figures: filled bytes against the lane's cap, none without one\n");
+    printf("TEST: a lane's GPU cap: two scenes' pages, or one and sixteen in low memory mode\n");
     CHECK(trspk_bake_gpu_cap_bytes(16u, false) == 2ull * TRSPK_BAKE_SCENE_PAGE_CAP * TRSPK_PAGE_VERTICES * 16u,
         "two scenes' pages on a desktop");
-    CHECK(trspk_bake_gpu_cap_bytes(16u, true) == (TRSPK_BAKE_SCENE_PAGE_CAP + 16ull) * TRSPK_PAGE_VERTICES * 16u,
+    CHECK(
+        trspk_bake_gpu_cap_bytes(16u, true) ==
+            (TRSPK_BAKE_SCENE_PAGE_CAP + 16ull) * TRSPK_PAGE_VERTICES * 16u,
         "one scene and sixteen pages on a low-memory device");
-    fake_init(&f, 0u);
-    frame_locked(true);
-    window_in_place(&f, 0, 0, 2, 1u, 3, 30u);
-    (void)frame(&f, 0u);
-    ToriDraw_SceneStageGpu(f.scene, &in_use, &cap);
-    CHECK(cap == 0u, "no GPU cap said: %llu", (unsigned long long)cap);
-    CHECK(in_use == 4ull * 3u * 90u * 52u, "in use: the filled bytes (%llu)", (unsigned long long)in_use);
-    fake_free(&f);
-    fake_init(&f, 156ull << 20);
-    window_in_place(&f, 0, 0, 2, 1u, 3, 30u);
-    (void)frame(&f, 0u);
-    ToriDraw_SceneStageGpu(f.scene, &in_use, &cap);
-    CHECK(cap == 156ull << 20, "the lane's cap, whole: %llu", (unsigned long long)cap);
-    frame_locked(false);
-    fake_free(&f);
 }
 
 int
@@ -663,9 +529,7 @@ main(void)
     test_frame_locked_reads_no_clock();
     test_withheld_frame_bakes();
     test_pose_pages_never_written_in_flight();
-    test_prebake_within_gpu_cap();
-    test_device_cap();
-    test_stage_gpu_cap();
+    test_gpu_cap();
 #if TORIRS_BAKE_PROFILING
     /* Every report one JSON object, and the in-place windows' captures closed
      * whole. */

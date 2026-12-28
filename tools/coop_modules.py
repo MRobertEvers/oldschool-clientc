@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The coop runtime's module map, and its proof (make -C src check-coop-modules).
 
-For each module of src/coop, from the row that declares it:
+For each module of src/coop, and those its kinds and its worker are made of,
+from the row that declares it:
   includes  its files include only what the row lists;
   links     its test links with those modules and src/mem alone, so a hidden
             dependency is an unresolved symbol; a module that needs libraries to
@@ -43,13 +44,38 @@ MODULES = {
 # Modules that need libraries to run: the symbols they may reach.
 # name: (files, modules, other headers, symbol prefixes)
 BOUND = {
+    # A loop's records. The worker's half runs the client's loaders, which are
+    # tasks that await sealed tasks: it has a bridge of its own, with no worker
+    # behind it, so the two know each other when they are linked.
+    "library": (
+        ["src:library/cache_library", "src:library/cache_library_words", "src:library/cache_library_internal",
+         "src:library/cache_library_client", "src:library/cache_library_absent"],
+        ["port"],
+        [MEM, "asyncio.h", "engine/asset_requests.h", "engine/cache_provider.h", "engine/dat2/dat2_tasks.h",
+         "engine/world_builder/task_world_load.h", "platform/platform_io.h", "platform/platform_worker_io.h",
+         "taskworker/taskworker_profile.h", "toridraw_animation.h", "toridraw_scene.h"],
+        SDK + ["CacheLibrary", "CoopPort_", "CacheProvider_", "Assets_", "CreateTask_", "WorldLoadGatherOut_", "ToriRS_",
+               "Task_", "PlatformX_IO_MapKeyPersist", "ToriPlatform_Store", "ToriDraw_SceneAnimationGet"],
+    ),
+    # A window's builder and its two kinds. What a kind reads of the cache it is
+    # given; it reaches no task, no file and no App.
+    "world": (
+        ["kinds/coop_world", "kinds/coop_world_absent", "src:engine/world_builder/world_maker"],
+        ["sealed", "library"],
+        [MEM, "engine/asset_requests.h", "engine/cache_provider.h", "engine/torirs_lowmem.h",
+         "engine/world_builder/world_builder.h", "engine/world_builder/world_wire_parts.h", "toridraw_alloc.h",
+         "toridraw_animation.h", "toridraw_hsl16.h", "toridraw_model.h", "toridraw_scene.h", "toridraw_wire.h",
+         "varp/varp_manager.h",
+         "world/world.h"],
+        SDK + ["CoopWorld", "WorldMaker_", "WorldBuilder_", "World_", "CacheProvider_", "ToriDraw_", "g_toridraw_allocator", "g_hsl16_to_pixel_table"],
+    ),
     "kinds": (
         ["kinds/coop_kinds", "kinds/coop_archive_bytes", "kinds/coop_sound_render", "kinds/coop_sample_decode",
          "kinds/coop_worldmap_decode", "kinds/coop_model_decode", "kinds/coop_sprite_decode",
          "kinds/coop_sequence_decode", "kinds/coop_archive_read",
          "kinds/coop_font_decode", "kinds/coop_texture_decode", "kinds/coop_worldmap_region",
          "kinds/coop_song_unpack"],
-        ["sealed", "flat"],
+        ["sealed", "flat", "world"],
         [MEM, "mem/torimem_toridraw.h", "toridraw_animation.h", "engine/toridraw_animation_from_rscache.h", "filelist.h",
          "datatypes/dat2_animaya.h", "datatypes/dat2_config_sequence.h", "datatypes/dat2_frame.h",
          "datatypes/dat2_framemap.h", "datatypes/dat2_texture.h", "datatypes/music_song.h", "datatypes/dat2_worldmap_geography.h", "mem/torimem_rscache.h",
@@ -58,29 +84,42 @@ BOUND = {
          "engine/torirs_sprite_from_rscache.h",
          "engine/torirs_types.h",
          "taskworker/taskworker_profile.h"],
-        SDK + ["CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopArchiveRead_", "CoopFontDecode_", "CoopTextureDecode_", "CoopSongUnpack_", "CoopWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_AnimType", "ToriDraw_SkeletalAnim",
+        SDK + ["CoopWorld", "CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopArchiveRead_", "CoopFontDecode_", "CoopTextureDecode_", "CoopSongUnpack_", "CoopWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_AnimType", "ToriDraw_SkeletalAnim",
                "g_toridraw_allocator", "ToriRS_Sprite", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
                "g_rscache", "PngDecode_"],
     ),
     "carrier_platform": (
         ["coop_carrier_platform"],
-        ["carrier", "loop", "kinds"],
+        ["carrier", "loop", "kinds", "library"],
         [MEM, "platform/platform_worker.h", "platform/platform_worker_thread.h", "taskworker/taskworker.h"],
-        SDK + ["CoopLoop_", "CoopPort_", "Coop_Kinds", "ToriPlatform_WorkerThread_", "TaskWorker_NowUs"],
+        SDK + ["CoopLoop_", "CoopPort_", "Coop_Kinds", "CacheLibrary_", "ToriPlatform_WorkerThread_", "TaskWorker_NowUs"],
     ),
     # The one that knows the client's task queues; nothing above includes it. Its
     # task tables, and what asyncio.h defines in every file, are not const.
     "bridge": (
         ["bridge/coop_bridge", "bridge/coop_fetch"],
-        ["hub", "carrier_platform", "kinds"],
+        ["hub", "carrier_platform", "kinds", "library"],
         [MEM, "asyncio.h", "platform/platform_worker_thread.h"],
-        SDK + ["Coop", "ToriRS_", "RSCache_", "ToriPlatform_WorkerThread_", "snprintf", "getenv"],
+        SDK + ["Coop", "CacheLibrary_", "ToriRS_", "RSCache_", "ToriPlatform_WorkerThread_", "snprintf", "getenv"],
+    ),
+    "library_worker": (
+        ["src:library/cache_library_worker"],
+        ["library", "bridge"],
+        [MEM, "engine/asset_cache_loaders.h", "engine/cache_provider.h", "engine/dat2/dat2_buildcache.h",
+         "engine/dat2/dat2_tasks.h", "platform/platform_worker_io.h", "taskworker/taskworker.h"],
+        SDK + ["CacheLibrary", "CoopPort_", "CoopBridge_", "CacheProvider_", "Assets_", "AssetCache_", "Dat2BuildCache_",
+               "dat2_buildcache_", "CreateTask_", "ToriRS_", "Task", "WorldLoadGatherOut_", "RSCache_", "ToriPlatform_", "snprintf", "getenv"],
     ),
 }
-STATICS_EXEMPT = {"bridge"}
+STATICS_EXEMPT = {"bridge", "library", "library_worker"}
 CC = os.environ.get("CC", "cc").split()
 FLAGS = ["-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-D_GNU_SOURCE"]
 LIBC_OK = re.compile(r"^_*(mem\w+|str\w+|assert\w*|abort|__assert\w*|__stack_chk\w*|bzero|\w+_chk|dyld_stub\w*|_*stderrp?|fprintf|__chkstk\w*)$")
+
+
+def path_of(file):
+    """A row's file under src: src/coop's own, or "src:" and where it is."""
+    return file[4:] if file.startswith("src:") else f"coop/{file}"
 
 
 def closure(name):
@@ -101,28 +140,28 @@ def files_of(name):
 
 
 def sources(src, name):
-    found = [f"{src}/coop/{file}.c" for file in files_of(name)]
+    found = [f"{src}/{path_of(file)}.c" for file in files_of(name)]
     return [path for path in found if os.path.exists(path)]
 
 
 def include_faults(src, name):
     row = MODULES.get(name) or BOUND[name]
-    allowed = {f"coop/{file}.h" for used in closure(name) for file in files_of(used)} | set(row[2])
+    allowed = {f"{path_of(file)}.h" for used in closure(name) for file in files_of(used)} | set(row[2])
     faults = []
     for file in row[0]:
         for suffix in (".h", ".c"):
-            path = f"{src}/coop/{file}{suffix}"
+            path = f"{src}/{path_of(file)}{suffix}"
             if not os.path.exists(path):
                 continue
             for header in re.findall(r'^\s*#\s*include\s+"([^"]+)"', open(path).read(), re.M):
                 if header not in allowed:
-                    faults.append(f"includes: coop/{file}{suffix} includes {header}, which {name} does not declare")
+                    faults.append(f"includes: {path_of(file)}{suffix} includes {header}, which {name} does not declare")
     return faults
 
 
 def compile_object(src, real, path, out):
     includes = [f"-I{src}"] + ([f"-I{real}"] if real != src else [])
-    includes += [f"-I{real}/..", f"-I{real}/../3rd/rscache/include", f"-I{real}/../3rd/rscache/src", f"-I{real}/../3rd/toridraw"]
+    includes += [f"-I{real}/..", f"-I{real}/../3rd/rscache/include", f"-I{real}/../3rd/rscache/src", f"-I{real}/../3rd/toridraw", f"-I{real}/../3rd/hmap", f"-I{real}/../3rd/trspk"]
     return subprocess.run([*CC, *FLAGS, *includes, "-c", path, "-o", out], capture_output=True, text=True)
 
 
@@ -151,8 +190,8 @@ def symbol_faults(name, objects):
 def check(src, real, name, tmp):
     faults = include_faults(src, name)
     for file in files_of(name):
-        if not os.path.exists(f"{src}/coop/{file}.h") and not os.path.exists(f"{src}/coop/{file}.c"):
-            faults.append(f"files: coop/{file} is declared and is not there")
+        if not os.path.exists(f"{src}/{path_of(file)}.h") and not os.path.exists(f"{src}/{path_of(file)}.c"):
+            faults.append(f"files: {path_of(file)} is declared and is not there")
     objects = []
     for path in sources(src, name):
         out = f"{tmp}/{name}_{os.path.basename(path)[:-2]}.o"
@@ -228,11 +267,11 @@ def main():
     if "--self-test" in sys.argv:
         return 1 if self_test(src) else 0
     total = 0
-    known = {f"{file}{suffix}" for name in [*MODULES, *BOUND] for file in files_of(name) for suffix in (".c", ".h")}
-    for folder in ("", "kinds/", "bridge/"):
-        for file in sorted(os.listdir(f"{src}/coop/{folder}")):
+    known = {f"{path_of(file)}{suffix}" for name in [*MODULES, *BOUND] for file in files_of(name) for suffix in (".c", ".h")}
+    for folder in ("coop/", "coop/kinds/", "coop/bridge/", "library/"):
+        for file in sorted(os.listdir(f"{src}/{folder}")):
             if file.endswith((".c", ".h")) and folder + file not in known:
-                print(f"coop/{folder}{file} belongs to no module")
+                print(f"{folder}{file} belongs to no module")
                 total += 1
     for name, (faults, how) in check_all(src, src).items():
         used = ", ".join(module for module in closure(name) if module != name) or "nothing"

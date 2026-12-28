@@ -38,6 +38,13 @@ slice_ask(struct MainHost* host)
     App_RunSliced(&host->app);
 }
 
+/* The client's pace is the game's cycle, 20 ms, and a display's is not: at that
+ * pace the sliced work ends within a 60 Hz frame, less a tenth for the unit that
+ * runs past what it was to cost. A slower pace is a machine that needs all of its
+ * frame. */
+#define SLICE_CYCLE_US 20000u
+#define SLICE_DISPLAY_US 15000u
+
 /* Slice until `next_frame_us`, when the next frame is due (0: at once). */
 static void
 slice_run(
@@ -47,6 +54,8 @@ slice_run(
     struct Ledger* const ledger = &host->app.ledger;
     int starved;
 
+    if( ledger->period_us <= SLICE_CYCLE_US && next_frame_us > ledger->start_us + SLICE_DISPLAY_US )
+        next_frame_us = ledger->start_us + SLICE_DISPLAY_US;
     Ledger_Drawn(ledger, next_frame_us);
     starved = Ledger_Starved(ledger);
     if( starved != LEDGER_NO_KIND )

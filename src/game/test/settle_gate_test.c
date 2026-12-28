@@ -150,6 +150,8 @@ test_world_settled(void)
     CHECK(!SettleGate_WorldSettled(&in), "blocking load");
     in = quiet(), in.world_job_pending = true;
     CHECK(!SettleGate_WorldSettled(&in), "background job");
+    in = quiet(), in.world_streaming = true;
+    CHECK(!SettleGate_WorldSettled(&in), "a world's zones still coming in");
     in = quiet(), in.packet_runner_had_work = true, in.frame_settle_pending = true;
     CHECK(SettleGate_WorldSettled(&in), "runner latches are not the world");
 }

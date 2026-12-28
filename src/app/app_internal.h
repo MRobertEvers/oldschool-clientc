@@ -977,8 +977,8 @@ app_client_triggers_world_loaded(
     struct App* app,
     struct World* world);
 
-/* The LOC_ADD pass of a staged scene, resolved a slice a call while its swap
- * waits (APP_TRIGGER_PREPARE_LOCS locs a call): the commit's pass then fires
+/* The LOC_ADD pass of a region that is complete and not committed, resolved a
+ * slice a call (APP_TRIGGER_PREPARE_LOCS locs a call): the commit's pass then fires
  * only the locs with a script. */
 void
 App_ClientTriggersPrepare(
@@ -986,7 +986,7 @@ App_ClientTriggersPrepare(
     struct World* staged,
     uint64_t job);
 
-/* Job `job`'s staged scene was swapped in whole (WorldBuilder_HotSwap): the
+/* Job `job`'s region was swapped in (WorldBuilder_RegionSwap): the
  * commit's LOC_ADD pass may use what was prepared for it, if all of it was. */
 void
 App_ClientTriggersSwapped(uint64_t job);
@@ -1199,6 +1199,74 @@ app_world_digest_report(
     char const* why);
 void
 app_world_digest_loaded(struct App* app);
+
+void
+app_world_digest_whole(struct App* app);
+
+/* ---- app_world_region.c: the region of a rebuild ---- */
+
+/* The scene view whose pools a region being read goes into (app_world_job.c). */
+int
+app_world_job_stage_view(struct App const* app);
+
+/* The cache as a sealed task's library is told of it. */
+struct CacheLibraryCache
+app_world_region_cache(struct App const* app);
+
+/* The task that has the pending job's region made, and reads it; its window
+ * goes on the shelf now. */
+struct ToriRS_Task*
+app_world_region_task(struct App* app);
+
+/* The commit's, for a job in place: read all of what has come, at once. */
+void
+app_world_region_read_now(struct App* app);
+
+/* What is left of it, when its task is gone: a job cancelled. Nothing after a
+ * commit, which has handed it on. */
+void
+app_world_region_drop(struct App* app);
+
+/* ---- app_world_stream.c: a committed world's zones ---- */
+
+/* The world just swapped in (WorldBuilder_RegionSwap) comes in: `queue`
+ * (taken) of the window app_world_region.c has, which is this unit's from
+ * here. */
+void
+app_world_stream_begin(
+    struct App* app,
+    struct WorldZoneQueue queue,
+    uint64_t t_begin_us);
+
+/* Land what is made, show what is up, and ask for more zones when there is room
+ * for them. 1: it has just asked. Cheap when nothing is coming in. */
+int
+app_world_stream_step(struct App* app);
+
+/* The LOC_ANIMs that reached a loc that was not shown yet, for its zone or its world: started on
+ * it, at the phase they have reached, once it is. */
+void
+app_world_stream_anims(struct App* app);
+
+/* A frame went by. */
+void
+app_world_stream_frame(struct App* app);
+
+/* The zones not made yet never will be, and this unit is done with the world: a
+ * build in place, a newer commit or a teardown takes it from here. */
+void
+app_world_stream_abort(struct App* app);
+
+/* A LOC_ANIM for a loc whose zone is not shown yet. */
+void
+app_world_stream_note_anim(
+    struct App* app,
+    int abs_x,
+    int abs_z,
+    int level,
+    int shape,
+    int seq_id,
+    int start_cycle);
 void
 app_world_digest_tick(struct App* app);
 
@@ -3789,7 +3857,7 @@ app_minimap_redraw_tile(
     int sx,
     int sz);
 
-/* A background rebuild's staged World is whole: bake its minimap now, for the
+/* A background rebuild's region is complete: bake its minimap now, for the
  * commit to publish (app_world_load.c, THE PREBAKE). Once per World. */
 void
 App_WorldMapPrebake(

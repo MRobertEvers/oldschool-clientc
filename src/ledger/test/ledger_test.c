@@ -395,9 +395,9 @@ test_few_clock_reads(void)
 
     start(&l, &clock, 1);
     for( int f = 0; f < 200; f++ )
-        frame(&l, &clock, 1000, LEDGER_FEED, 1, 1);
+        frame(&l, &clock, 1000, LEDGER_LAND, 1, 1);
     clock.reads = 0;
-    units = frame(&l, &clock, 1000, LEDGER_FEED, 1, 1);
+    units = frame(&l, &clock, 1000, LEDGER_LAND, 1, 1);
     CHECK(units > 3000, "small units: %d", units);
     CHECK(clock.reads < units / 100, "are not each timed: %d reads", clock.reads);
 }

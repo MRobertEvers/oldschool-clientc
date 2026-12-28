@@ -122,7 +122,9 @@
 #include "revconfig/revconfig_refs.h"
 #include "task_runner.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
+#include "coop/bridge/coop_bridge.h"
 #include "engine/world_builder/world_rebuild_job.h"
+#include "engine/world_builder/world_wire_parts.h"
 #include "engine/world_builder/task_world_load.h"
 #include "engine/world_builder/world_load_state.h"
 #include "toridraw_scene.h"
@@ -471,9 +473,6 @@ struct AppRebuildWindow
     int commit_seq_lag;
     int holds;
     int loc_anim_count;
-    /* Why the pending job's swap happened (enum WorldRebuildSwap, for the
-     * commit's report; app_world_job_swap_now). */
-    int swap;
     /* Packets the pump executed while the job was out, and the times it
      * stopped for a full window (App_WorldWindowFull): the commit's report. */
     int packets;
@@ -753,6 +752,9 @@ struct App
      *  pumped every App_PumpAsync: the COOP channel of that thread, or time on
      *  the background queue. */
     struct CoopBridge* coop;
+    /** The records its tasks on this thread read, and the worker's library asks
+     *  for (library/cache_library.h). */
+    struct CacheLibrary* library;
     /** The want table: every live continuation, found by what it is for and
      *  cancelled by key or scope (game/rs_pending.h; app/app_continuation.h). */
     struct RS_Pending* pending;
@@ -1716,6 +1718,44 @@ struct App
         int32_t zones[WORLD_REBUILD_JOB_ZONES];
     } lowmem_rebuild;
     struct AppRebuildWindow rebuild_window;
+    /** The region of the rebuild under way (app/app_world_region.c): its
+     *  window on the coop shelf (0: none), and what has come of it, being
+     *  read. */
+    struct AppWorldRegion
+    {
+        uint64_t window;
+        uint64_t windows;
+        struct CoopParcel* part;
+        struct WorldRegionReader reader;
+    } world_region;
+    /** The world of the last rebuild while its zones come in
+     *  (app/app_world_stream.c): its window on the shelf, which element of it is
+     *  which here, and the zones to ask for, from `next` on. */
+    struct AppWorldStream
+    {
+        int open;
+        uint64_t window;
+        int* map;
+        int map_limit;
+        struct WorldZoneQueue queue;
+        int next;
+        /* One a place of the queue: its task, and its bytes once it came. */
+        struct AppWorldZoneJob
+        {
+            struct CoopJob job;
+            uint32_t bytes;
+        }* jobs;
+        int making;
+        int landed;
+        uint64_t landed_bytes;
+        int frames;
+        int frames_near;
+        uint64_t t_begin_us;
+        uint64_t t_region_us;
+        uint64_t t_near_us;
+    } world_stream;
+    /** The scene view whose pools the world coming in was built in. */
+    int world_stage_view;
     /**
      * A LOCAL world load (offline, the map editor's opens and edits, the
      * reload hotkey): its gather a job on background_runner -- CPU-heavy
@@ -3180,6 +3220,11 @@ App_WorldJobStart(
 int
 App_WorldJobPending(struct App const* app);
 
+/** The world of the last rebuild is still coming in: the game is in it, and
+ *  some zones of it are drawn as they were before or not at all. */
+int
+App_WorldStreaming(struct App const* app);
+
 struct WorldBuilder;
 
 /**
@@ -3254,9 +3299,8 @@ App_ViewRebuildEnd(
 
 /**
  * The packet pump's question, asked before every pop while a job is pending:
- * commit it if it is built and its swap may happen (the renderer has the
- * staged scene prepared, or the swap must happen now: app_world_job_swap_now);
- * finish its build now if its deadline has passed or its window is full.
+ * commit it if its region is complete, whatever the renderer holds of it;
+ * frame locked, finish the region now if its window is full.
  * 1: the job is committed; 0: still pending. Neither answer holds the pump:
  * it pops on unless the window is full (App_WorldWindowFull).
  */

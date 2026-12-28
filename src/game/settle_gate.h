@@ -63,6 +63,10 @@ struct SettleGateInput
     bool packets_queued;
     /** A background world job is gathering, staging or committing. */
     bool world_job_pending;
+    /** The committed world's zones are still coming in: no gate of a packet
+     *  or a script waits for it, only the question whether the world is
+     *  settled. */
+    bool world_streaming;
     /** A blocking world load is in flight. */
     bool world_load_inflight;
 };

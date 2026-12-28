@@ -726,6 +726,9 @@ App_WorldRebuildBegin(
         return 0;
 
     RS_RebuildRegion_SetCentre(&app->rebuild_region, zone_x, zone_z);
+    /* A build in place takes the scene as it is. */
+    if( !background )
+        app_world_stream_abort(app);
     /* Blanks the viewport for the load's duration. A background rebuild keeps
      * the old scene up instead; its pending job is what says "not settled".
      * Either way the load is the server's, and its finish acks it. */

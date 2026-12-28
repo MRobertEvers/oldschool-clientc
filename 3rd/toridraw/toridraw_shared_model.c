@@ -312,19 +312,6 @@ ToriDraw_SharedFacesStoreCount(const struct ToriDraw_SharedFacesStore* store)
     return store->count;
 }
 
-/* Do two face-type sets describe the same `face_count` faces the same way?
- * Absent words are all type 0 whatever count they were left with. */
-static bool
-shared_faces_infos_same(
-    struct ToriDraw_FaceInfos a,
-    struct ToriDraw_FaceInfos b,
-    int face_count)
-{
-    a.count = (uint32_t)face_count;
-    b.count = (uint32_t)face_count;
-    return ToriDraw_FaceInfosEqual(a, b);
-}
-
 static struct ToriDraw_SharedFaces*
 shared_faces_find(struct ToriDraw_SharedFacesStore* store, int64_t key)
 {
@@ -372,7 +359,7 @@ struct ToriDraw_LitColours
     /* The world the block's memory belongs to (World_ArenaKey's namespace):
      * a block is only shared within it. */
     int64_t salt;
-    uint32_t hash;
+    uint64_t hash;
     int face_count;
     int refs;
     /* a[face_count], b[face_count], c[face_count] */
@@ -409,9 +396,9 @@ lit_colours_c(struct ToriDraw_LitColours* lc)
 static struct ToriDraw_LitColours*
 lit_colours_new(
     int face_count,
-    hsl16_t const* a,
-    hsl16_t const* b,
-    hsl16_t const* c)
+    void const* a,
+    void const* b,
+    void const* c)
 {
     size_t const n = (size_t)face_count;
     struct ToriDraw_LitColours* lc =
@@ -464,7 +451,7 @@ lit_colours_hash_part(
     return h;
 }
 
-static uint32_t
+static uint64_t
 lit_colours_hash(
     hsl16_t const* a,
     hsl16_t const* b,
@@ -475,15 +462,17 @@ lit_colours_hash(
 
     h = lit_colours_hash_part(h, a, face_count);
     h = lit_colours_hash_part(h, b, face_count);
-    return (uint32_t)lit_colours_hash_part(h, c, face_count);
+    h = lit_colours_hash_part(h, c, face_count);
+    /* 0 names none (ToriDraw_ModelLentColoursName). */
+    return h ? h : 1u;
 }
 
 static bool
 lit_colours_same(
     struct ToriDraw_LitColours* lc,
-    hsl16_t const* a,
-    hsl16_t const* b,
-    hsl16_t const* c,
+    void const* a,
+    void const* b,
+    void const* c,
     int face_count)
 {
     size_t const n = (size_t)face_count * sizeof(hsl16_t);
@@ -580,6 +569,23 @@ ToriDraw_LitColoursIsInterned(struct ToriDraw_ModelHandle hnd)
     return hnd.u.lent->colours && hnd.u.lent->colours->store;
 }
 
+static void
+lit_colours_enter(
+    struct ToriDraw_LitColoursStore* store,
+    struct ToriDraw_LitColours* lc,
+    uint64_t hash,
+    int64_t salt)
+{
+    size_t const bucket = hash % TORIDRAW_LIT_COLOURS_BUCKETS;
+
+    lc->salt = salt;
+    lc->hash = hash;
+    lc->store = store;
+    lc->next = store->buckets[bucket];
+    store->buckets[bucket] = lc;
+    store->count++;
+}
+
 bool
 ToriDraw_LitColoursIntern(
     struct ToriDraw_LitColoursStore* store,
@@ -592,7 +598,7 @@ ToriDraw_LitColoursIntern(
     hsl16_t const* a;
     hsl16_t const* b;
     hsl16_t const* c;
-    uint32_t hash;
+    uint64_t hash;
     size_t bucket;
     int fc;
 
@@ -636,12 +642,7 @@ ToriDraw_LitColoursIntern(
     {
         /* Unique: the one allocation, from the calling scope. */
         hit = lit_colours_new(fc, a, b, c);
-        hit->salt = salt;
-        hit->hash = hash;
-        hit->store = store;
-        hit->next = store->buckets[bucket];
-        store->buckets[bucket] = hit;
-        store->count++;
+        lit_colours_enter(store, hit, hash, salt);
     }
 
     if( previous )
@@ -1278,7 +1279,7 @@ ToriDraw_WireSharedFacesGet(
         return;
     }
     /* Installed with no lender: the placement that named it lends it next
-     * (ToriDraw_SharedFacesStoreLend), before anything could release it. */
+     * (ToriDraw_WireLentGet), before anything could release it. */
     bucket = shared_model_bucket(key);
     faces->store = store;
     faces->key = key;
@@ -1288,62 +1289,205 @@ ToriDraw_WireSharedFacesGet(
     store->count++;
 }
 
+/* ---- a lent placement on its own ---------------------------------------------- */
+
+uint64_t
+ToriDraw_ModelLentColoursName(struct ToriDraw_ModelLentFaces const* lent)
+{
+    assert(lent);
+    return lent->colours && lent->colours->store ? lent->colours->hash : 0u;
+}
+
+void
+ToriDraw_WireLitColoursPut(
+    struct ToriDraw_WireOut* out,
+    struct ToriDraw_ModelLentFaces const* lent)
+{
+    struct ToriDraw_LitColours const* const lc = lent->colours;
+
+    assert(lc);
+    assert(lc->store);
+    ToriDraw_WirePutI32(out, lc->face_count);
+    ToriDraw_WirePut(out, lc->colours, 3u * (size_t)lc->face_count * sizeof(hsl16_t));
+}
+
+struct ToriDraw_LitColours*
+ToriDraw_WireLitColoursGet(
+    struct ToriDraw_WireIn* in,
+    size_t size,
+    struct ToriDraw_LitColoursStore* store,
+    uint64_t name,
+    int64_t salt)
+{
+    struct ToriDraw_LitColours* hit;
+    int face_count = 0;
+    size_t part = 0;
+    uint8_t const* a = NULL;
+
+    assert(in);
+    assert(store);
+    assert(name != 0u);
+    if( size > 0 )
+    {
+        face_count = ToriDraw_WireGetI32(in);
+        part = (size_t)face_count * sizeof(hsl16_t);
+        assert(size == sizeof(int32_t) + 3u * part);
+        a = ToriDraw_WireTake(in, 3u * part);
+    }
+    for( hit = store->buckets[name % TORIDRAW_LIT_COLOURS_BUCKETS]; hit; hit = hit->next )
+        if( hit->hash == name && hit->salt == salt &&
+            (!a || lit_colours_same(hit, a, a + part, a + 2u * part, face_count)) )
+        {
+            hit->refs++;
+            return hit;
+        }
+    assert(a && "colours named before they came");
+    hit = lit_colours_new(face_count, a, a + part, a + 2u * part);
+    lit_colours_enter(store, hit, name, salt);
+    return hit;
+}
+
+enum
+{
+    /* The template's vertices, and its face types. */
+    LENT_WIRE_VERTICES = 1,
+    LENT_WIRE_INFOS = 2,
+};
+
+/* Its types are still the template's own words, or as good as. */
+static bool
+lent_has_template_infos(struct ToriDraw_ModelLentFaces const* lent)
+{
+    struct ToriDraw_SharedFaces const* const faces = lent->faces;
+
+    return faces->has_template && lent->base.face_infos.words == faces->template_face_infos.words &&
+           (lent->base.face_infos.flags & TORIDRAW_FACEINFOS_ANY_MASK) ==
+               (faces->template_face_infos.flags & TORIDRAW_FACEINFOS_ANY_MASK);
+}
+
+void
+ToriDraw_WireLentPut(
+    struct ToriDraw_WireOut* out,
+    struct ToriDraw_ModelLentFaces const* lent)
+{
+    struct ToriDraw_Model const* const m = &lent->base;
+    size_t const vb = (size_t)m->vertex_count * sizeof(vertexint_t);
+    size_t const cb = (size_t)m->face_count * sizeof(hsl16_t);
+    struct ToriDraw_Model head;
+    int shared = 0;
+
+    assert(out);
+    assert(lent);
+    assert(lent->faces);
+    assert(!lent->colours_in_scratch);
+    memcpy(&head, m, sizeof(head));
+#define LENT_WIRE_CLEAR(field) head.field = NULL;
+    TORIDRAW_SHARED_FACE_FIELDS(LENT_WIRE_CLEAR)
+#undef LENT_WIRE_CLEAR
+    head.vertices_x = head.vertices_y = head.vertices_z = NULL;
+    head.face_colors_a = head.face_colors_b = head.face_colors_c = NULL;
+    head.face_infos = ToriDraw_FaceInfosZero(0);
+    head.cold = NULL;
+    head.arrays_block = NULL;
+    if( lent->faces->has_template && m->vertices_x == lent->faces->template_vertices_x )
+        shared |= LENT_WIRE_VERTICES;
+    if( lent_has_template_infos(lent) )
+        shared |= LENT_WIRE_INFOS;
+    ToriDraw_WirePut(out, &head, sizeof(head));
+    ToriDraw_WirePutI32(out, shared);
+    if( !(shared & LENT_WIRE_VERTICES) )
+    {
+        ToriDraw_WirePut(out, m->vertices_x, vb);
+        ToriDraw_WirePut(out, m->vertices_y, vb);
+        ToriDraw_WirePut(out, m->vertices_z, vb);
+    }
+    if( !(shared & LENT_WIRE_INFOS) )
+        ToriDraw_WireFaceInfosPut(out, m->face_infos);
+    /* Its colours have a name, or are its own. */
+    if( ToriDraw_ModelLentColoursName(lent) == 0u )
+    {
+        ToriDraw_WirePutArray(out, m->face_colors_a, cb);
+        ToriDraw_WirePutArray(out, m->face_colors_b, cb);
+        ToriDraw_WirePutArray(out, m->face_colors_c, cb);
+    }
+    ToriDraw_WireColdPut(out, m);
+}
+
 struct ToriDraw_ModelHandle
-ToriDraw_SharedFacesStoreLend(
+ToriDraw_WireLentGet(
+    struct ToriDraw_WireIn* in,
     struct ToriDraw_SharedFacesStore* store,
     int64_t key,
-    struct ToriDraw_Model* owned_private)
+    struct ToriDraw_LitColours* colours)
 {
+    size_t const head = shared_faces_slice(sizeof(struct ToriDraw_ModelLentFaces));
     struct ToriDraw_SharedFaces* faces;
     struct ToriDraw_ModelLentFaces* lent;
+    struct ToriDraw_Model base;
+    size_t vb;
+    size_t cb;
+    int shared;
 
+    assert(in);
     assert(store);
-    assert(owned_private);
     faces = shared_faces_find(store, key);
-    assert(faces && "a lent placement names faces its part did not install");
-    assert(faces->face_count == owned_private->face_count);
-    assert(faces->textured_face_count == owned_private->textured_face_count);
-    lent = TORIDRAW_CALLOC(1, sizeof(*lent));
+    assert(faces && "a lent placement names faces that did not come");
+    ToriDraw_WireGet(in, &base, sizeof(base));
+    shared = ToriDraw_WireGetI32(in);
+    assert(faces->face_count == base.face_count);
+    assert(faces->textured_face_count == base.textured_face_count);
+    vb = (size_t)base.vertex_count * sizeof(vertexint_t);
+    cb = (size_t)base.face_count * sizeof(hsl16_t);
+    /* This and its own vertices are one block, as a clone's are. */
+    lent = TORIDRAW_MALLOC(head + (shared & LENT_WIRE_VERTICES ? 0u : 3u * shared_faces_slice(vb)));
     assert(lent);
-    lent->base = *owned_private;
-    TORIDRAW_FREE(owned_private);
-#define SHARED_FACES_LEND(field)                                                                   \
-    assert(!lent->base.field);                                                                     \
-    lent->base.field = faces->field;
-    TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_LEND)
-#undef SHARED_FACES_LEND
-    /* A part carries no sharing: a placement whose types are still the
-     * template's (no seam hide wrote them) points at the template's words
-     * again rather than keeping the copy it arrived with. */
-    if( faces->has_template &&
-        shared_faces_infos_same(lent->base.face_infos, faces->template_face_infos, lent->base.face_count) )
+    memset(lent, 0, sizeof(*lent));
+    lent->base = base;
+    lent->record = true;
+    if( shared & LENT_WIRE_VERTICES )
     {
-        ToriDraw_FaceInfosFree(&lent->base.face_infos);
-        lent->base.face_infos = ToriDraw_FaceInfosShare(faces->template_face_infos);
-        lent->base.face_infos.count = (uint32_t)lent->base.face_count;
+        assert(faces->has_template);
+        lent->base.vertices_x = faces->template_vertices_x;
+        lent->base.vertices_y = faces->template_vertices_y;
+        lent->base.vertices_z = faces->template_vertices_z;
     }
-    /* Likewise vertices no contouring moved: the template's, as a clone on
-     * the sending side drew them. */
-    if( faces->has_template && !lent->base.arrays_block &&
-        lent->base.vertex_count == faces->template_model.vertex_count && lent->base.vertices_x &&
-        lent->base.vertices_y && lent->base.vertices_z )
+    else
     {
-        size_t const vb = (size_t)lent->base.vertex_count * sizeof(vertexint_t);
+        unsigned char* const at = (unsigned char*)lent + head;
 
-        if( memcmp(lent->base.vertices_x, faces->template_vertices_x, vb) == 0 &&
-            memcmp(lent->base.vertices_y, faces->template_vertices_y, vb) == 0 &&
-            memcmp(lent->base.vertices_z, faces->template_vertices_z, vb) == 0 )
-        {
-            TORIDRAW_FREE(lent->base.vertices_x);
-            TORIDRAW_FREE(lent->base.vertices_y);
-            TORIDRAW_FREE(lent->base.vertices_z);
-            lent->base.vertices_x = faces->template_vertices_x;
-            lent->base.vertices_y = faces->template_vertices_y;
-            lent->base.vertices_z = faces->template_vertices_z;
-            /* Not this struct's to free, as a clone's are not. */
-            lent->record = true;
-        }
+        lent->base.vertices_x = (vertexint_t*)(void*)at;
+        lent->base.vertices_y = (vertexint_t*)(void*)(at + shared_faces_slice(vb));
+        lent->base.vertices_z = (vertexint_t*)(void*)(at + 2u * shared_faces_slice(vb));
+        ToriDraw_WireGet(in, lent->base.vertices_x, vb);
+        ToriDraw_WireGet(in, lent->base.vertices_y, vb);
+        ToriDraw_WireGet(in, lent->base.vertices_z, vb);
     }
+    if( shared & LENT_WIRE_INFOS )
+    {
+        assert(faces->has_template);
+        lent->base.face_infos = ToriDraw_FaceInfosShare(faces->template_face_infos);
+        lent->base.face_infos.count = (uint32_t)base.face_count;
+    }
+    else
+        lent->base.face_infos = ToriDraw_WireFaceInfosGet(in);
+    lent->colours = colours;
+    if( colours )
+    {
+        assert(colours->face_count == base.face_count);
+        lent->base.face_colors_a = lit_colours_a(colours);
+        lent->base.face_colors_b = lit_colours_b(colours);
+        lent->base.face_colors_c = lit_colours_c(colours);
+    }
+    else
+    {
+        lent->base.face_colors_a = ToriDraw_WireGetArray(in, cb);
+        lent->base.face_colors_b = ToriDraw_WireGetArray(in, cb);
+        lent->base.face_colors_c = ToriDraw_WireGetArray(in, cb);
+    }
+#define LENT_WIRE_LEND(field) lent->base.field = faces->field;
+    TORIDRAW_SHARED_FACE_FIELDS(LENT_WIRE_LEND)
+#undef LENT_WIRE_LEND
+    ToriDraw_WireColdGet(in, &lent->base);
     faces->lenders++;
     lent->faces = faces;
     return ToriDraw_ModelHandleLentFaces(lent);

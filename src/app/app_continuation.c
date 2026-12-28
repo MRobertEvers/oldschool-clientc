@@ -348,6 +348,23 @@ app_job_tree_has(
     return app_tree_root(task)->join == &job->join;
 }
 
+/* That, or the sealed work it waits for on this thread. */
+struct AppJobSealed
+{
+    struct ToriRS_TaskJob* job;
+    struct CoopBridge const* coop;
+};
+
+static int
+app_job_sealed_has(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    struct AppJobSealed const* const both = ud;
+
+    return app_job_tree_has(both->job, task) || CoopBridge_Owns(both->coop, app_tree_root(task));
+}
+
 /* Is `task` in the tree of a detached SAVE (App_TaskDetachSave marked its
  * root: ToriRS_Task::finish_at_exit)? */
 static int
@@ -423,7 +440,8 @@ App_TaskJobFinish(
      * as always. Every other deferred task -- continuations, saves -- keeps
      * its slice. Ends when the job's root has ended, or when neither queue
      * moves (reads only the platform can answer: the caller comes back). */
-    app_deferred_finish(app, app_job_tree_has, job, &job->join);
+    app_deferred_finish(
+        app, app_job_sealed_has, &(struct AppJobSealed){ job, app->coop }, &job->join);
 }
 
 static int

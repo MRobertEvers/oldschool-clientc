@@ -473,9 +473,8 @@ ToriDraw_SceneClear(struct ToriDraw_Scene* scene);
  * ToriDraw_SceneClearPool, but the elements' models are not freed here: they
  * go to the scene's graveyard and ToriDraw_SceneGraveyardDrain frees them over
  * the following frames. For a clear whose cost lands on one frame that must
- * stay short (the background rebuild's swap: ~18k old models, ~2.6 ms). The
- * elements and their ids are released at once, as by ToriDraw_SceneClearPool;
- * nothing can reach a buried model.
+ * stay short. The elements and their ids are released at once, as by
+ * ToriDraw_SceneClearPool; nothing can reach a buried model.
  */
 void
 ToriDraw_SceneClearPoolDeferFree(
@@ -539,15 +538,11 @@ ToriDraw_ScenePoolCount(
 /**
  * Withhold the renderer loads of every element tagged `pool` (-1: none).
  *
- * For a scene built beside the one on screen (the background rebuild's
- * staging pool, app_world_job.c): its elements are placed, modelled and
- * animated as any others, but no MODEL_LOAD / ANIM_LOAD goes to a renderer
- * and none is ticked by the animation list until ToriDraw_SceneAdoptPool
- * moves the pool into the one the frame draws; only its stage's zones go
- * ahead (ToriDraw_SceneStageBegin). A retained renderer forgets its retained
- * models when view 0's static pool is cleared (WORLD_CLEAR), so loads it had
- * taken early would be thrown away by the very swap that makes them visible.
- * Never view 0's static pool. One at a time.
+ * For a scene read beside the one on screen (the background rebuild's staging
+ * pool, app_world_region.c): its elements are placed as any others, but no
+ * MODEL_LOAD / ANIM_LOAD goes to a renderer and none is ticked by the animation
+ * list until its zone arrives (THE STREAM). Never view 0's static pool. One at
+ * a time.
  */
 void
 ToriDraw_SceneSetDeferredPool(
@@ -555,45 +550,22 @@ ToriDraw_SceneSetDeferredPool(
     int pool);
 
 /**
- * Retag every element of `from_pool` into `to_pool`, keeping ids, models and
- * positions, and emit the loads withheld from them. Into view 0's static pool
- * the elements are its static world: the stage's zones the steps had not sent
- * yet go now and the stage's window is presented (a stage), or the window's
- * zones are sent and presented as a build in place's (no stage). Into any
- * other pool, element by element (MODEL_LOAD). The caller clears `to_pool`
- * first when it is replacing what was there. Must not run during a build in
- * place.
+ * The running renderer keeps what it is sent, and draws a window built in place
+ * only once it has it whole (every GPU lane, at its init). Soft3D, which reads
+ * the scene itself, never says so. A renderer switch (ToriDraw_SceneRendererGone)
+ * takes it back until the next renderer says.
  */
 void
-ToriDraw_SceneAdoptPool(
+ToriDraw_SceneSetRetained(
     struct ToriDraw_Scene* scene,
-    int from_pool,
-    int to_pool);
+    bool retained);
 
 /**
- * THE STAGE: whether the running renderer prepares one -- bakes and uploads
- * the zones of a window sent beside the drawn one, and says when they are all
- * up (ToriDraw_SceneStageMarkPrepared). Every retained (GPU) lane says so at
- * init; Soft3D, which reads the scene itself, never does, and the world job
- * then builds in place. A renderer switch (ToriDraw_SceneStageForget) turns
- * it off until the next renderer says.
- */
-void
-ToriDraw_SceneSetStageSupported(
-    struct ToriDraw_Scene* scene,
-    bool supported);
-
-bool
-ToriDraw_SceneStageSupported(const struct ToriDraw_Scene* scene);
-
-/**
- * The window of zones `pool`'s static world is sent in: the scene's base tile
+ * The window of zones view 0's static world is sent in: the scene's base tile
  * (a multiple of 8) and its side in tiles, at most
- * TORIDRAW_ZONE_WINDOW_MAX_SIDE zones. View 0's static pool's
- * (TORIDRAW_SCENE_POOL_STATIC) is the drawn scene's, set by whoever builds or
- * swaps one in (world_builder); any other pool's is the staged scene's, set
- * before ToriDraw_SceneStageBegin. Set whether or not a renderer reads the
- * scene, so a renderer switched to later finds it.
+ * TORIDRAW_ZONE_WINDOW_MAX_SIDE zones. Set by whoever builds or swaps a scene
+ * in (world_builder), whether or not a renderer reads it, so a renderer
+ * switched to later finds it.
  *
  * Only view 0's static pool is zoned: a world-entity view's scenery (a boat's
  * deck) has its own scene base and goes element by element (MODEL_LOAD).
@@ -601,102 +573,9 @@ ToriDraw_SceneStageSupported(const struct ToriDraw_Scene* scene);
 void
 ToriDraw_SceneSetZoneWindow(
     struct ToriDraw_Scene* scene,
-    int pool,
     int base_tile_x,
     int base_tile_z,
     int size_tiles);
-
-/**
- * Open a stage for the deferred pool `pool`, whose window is set
- * (ToriDraw_SceneSetZoneWindow): its zones are planned, nearest the window's
- * centre first, and ToriDraw_SceneStageStep keys and sends them a few at a
- * time -- ZONE_BEGIN, the adds, ZONE_END each -- so the renderer bakes and
- * uploads the next scene over the frames before the swap. A zone the renderer
- * already holds at its coordinate that the reuse rules let the window keep
- * (toridraw_scene.c: the builder's rule on the two windows' build facts, and
- * what happened to the held zone since) is not sent: ToriDraw_SceneAdoptPool
- * keeps it (ZONE_KEEP), sends what is left and presents the window. Clearing `pool`
- * before the adoption cancels the stage: every zone sent for it is dropped,
- * and nothing is kept. Requires ToriDraw_SceneStageSupported; one stage at a
- * time.
- */
-void
-ToriDraw_SceneStageBegin(
-    struct ToriDraw_Scene* scene,
-    int pool);
-
-/**
- * Decide the stage's next zones and send the ones the window will not keep,
- * whole ones, until `max_adds` records have been reached (sent or kept; at
- * least one zone a step, however large). 1: every zone has been sent; it may
- * be called again, and sends nothing more.
- */
-bool
-ToriDraw_SceneStageStep(
-    struct ToriDraw_Scene* scene,
-    int max_adds);
-
-/**
- * The renderer's word that stage `stage_id` is prepared, as of the events it
- * has consumed: every zone of it baked and uploaded (`whole`), or -- a lane
- * that does not prebake a stage -- every zone arrived, nothing baked (its
- * present then goes on the replace path, and the frame that presents is
- * blanked: the scene knows, ToriDraw_SceneWorldPending). `zones_received`:
- * the zones of the window to come it holds; the word is ignored while that
- * is fewer than the zones sent for the stage (said before it read the last of
- * them, it covers less than the stage). A stale or unknown id is ignored.
- */
-void
-ToriDraw_SceneStageMarkPrepared(
-    struct ToriDraw_Scene* scene,
-    int stage_id,
-    bool whole,
-    int zones_received);
-
-/**
- * The renderer's word withdrawn: what it had uploaded of stage `stage_id` is
- * gone from the GPU (a context lost, a D3D9 device Reset), and it will say
- * MarkPrepared again once it is up again. The swap waits for that, as it
- * waits for the first word. A stale or unknown id is ignored.
- */
-void
-ToriDraw_SceneStageMarkUnprepared(
-    struct ToriDraw_Scene* scene,
-    int stage_id);
-
-/** 1: there is a stage, all of it has been sent, and the renderer has it
- *  prepared -- the present will cost the renderer next to nothing. */
-bool
-ToriDraw_SceneStagePrepared(const struct ToriDraw_Scene* scene);
-
-/** 1: there is a stage and every one of its zones has been sent
- *  (ToriDraw_SceneStageStep returned true). */
-bool
-ToriDraw_SceneStageSent(const struct ToriDraw_Scene* scene);
-
-/** 1: a stage is open -- begun, and not yet adopted, cleared or forgotten. */
-bool
-ToriDraw_SceneStageOpen(const struct ToriDraw_Scene* scene);
-
-/** The open stage's id (what ToriDraw_SceneStageMarkPrepared names), -1 with
- *  none open. */
-int
-ToriDraw_SceneStageId(const struct ToriDraw_Scene* scene);
-
-/**
- * What a stage would cost the renderer, per record: the bytes a record of its
- * last whole window filled on the GPU. The renderer's bake scheduler says it
- * (trspk_bake); the world job reads it before it begins a stage
- * (app_world_job_stage_begin: records x this against the cap). 0: not known
- * yet.
- */
-void
-ToriDraw_SceneSetStageRecordBytes(
-    struct ToriDraw_Scene* scene,
-    uint32_t bytes);
-
-uint32_t
-ToriDraw_SceneStageRecordBytes(const struct ToriDraw_Scene* scene);
 
 /**
  * The renderer's word that its presented window is on the replace path --
@@ -712,9 +591,8 @@ ToriDraw_SceneSetWorldPending(
 /**
  * Whether the frame being built must draw no world: the renderer's word
  * above, OR a window queued for it that will put it on the replace path when
- * it takes it -- a build in place's (the login's, a rebuild's, a renderer's
- * replay) or a stage's not uploaded whole (a forced swap, a lane that does
- * not prebake, an element loaded again at the adoption). The app decides a
+ * it takes it: a build in place's (a blocking rebuild's, a renderer's
+ * replay); and while a stream has not its nearest zones. The app decides a
  * frame's blanking before the renderer takes that frame's events; without the
  * second half the first frame of every replace drew the entities on an empty
  * viewport (logs/taskq/rebuild_bake_review3, finding 2).
@@ -754,7 +632,7 @@ ToriDraw_SceneSetZoneReuseCheck(
  * the scene registers it (the world builder: world_zone_facts.u.c) and
  * publishes each build's FACTS for the pool it built into, for the window it
  * built (ToriDraw_SceneSetZoneFacts; opaque bytes, copied). A window planned
- * takes its pool's facts (a stage at ToriDraw_SceneStageBegin, a build in
+ * takes its pool's facts (a stream at its Begin, a build in
  * place at its End; the drawn window's again when the same window is sent
  * again, a renderer's replay); with none -- or no rule -- nothing is kept.
  * The scene adds what only it knows: the renderer holds the drawn window's
@@ -789,9 +667,8 @@ ToriDraw_SceneZoneMarkDirty(
     int zone_z);
 
 /** Of the window presented last, the zones the rules would have kept and
- *  were sent after all: a stage's keep whose drawn zone went (or went dirty)
- *  before the adoption, or a zone whose members did not match the held
- *  one's records (the sanity check). */
+ *  were sent after all: their members did not match the held one's records
+ *  (the sanity check). */
 int
 ToriDraw_SceneZoneKeepFallbacks(const struct ToriDraw_Scene* scene);
 
@@ -827,33 +704,166 @@ ToriDraw_SceneZoneAddLost(
     uint32_t tag);
 
 /**
- * The retained renderer's GPU world bytes in use (what its zones filled) and
- * the most two windows may take on this device; `cap` 0 when it has no GPU
- * cap, and the job's stage decision is then the heap's (trspk_bake). Said
- * every frame step.
+ * The renderer is being replaced (a live renderer switch): the zones it held go
+ * with it, the next one is sent the scene whole, and what of a stream has
+ * arrived is shown.
  */
 void
-ToriDraw_SceneSetStageGpu(
-    struct ToriDraw_Scene* scene,
-    uint64_t in_use,
-    uint64_t cap);
-
-void
-ToriDraw_SceneStageGpu(
-    const struct ToriDraw_Scene* scene,
-    uint64_t* out_in_use,
-    uint64_t* out_cap);
+ToriDraw_SceneRendererGone(struct ToriDraw_Scene* scene);
 
 /**
- * The renderer is being replaced (a live renderer switch): the stage it held
- * goes with it, and so do the zones it held. The stage is forgotten -- its
- * pool's adoption sends its window as a build in place's -- and the stage is
- * unsupported until the next renderer says otherwise
- * (ToriDraw_SceneSetStageSupported), so a lane that cannot prepare one is
- * never sent one.
+ * THE STREAM: view 0's static world swapped in before its elements have their
+ * models, and shown a zone at a time as they get them.
+ *
+ * The caller has built the next scene's elements in a deferred pool -- every
+ * one placed, none need have a model -- and made the live window theirs
+ * (ToriDraw_SceneSetZoneWindow). ToriDraw_SceneStreamBegin moves the old
+ * scene's elements by the base's change and keeps those that stand in;
+ * ToriDraw_SceneStreamZoneArrived says a zone's elements are final; the
+ * renderer that keeps zones says when it has one (ToriDraw_SceneStreamZoneUp);
+ * ToriDraw_SceneStreamTurn, once a frame before anything is drawn, shows what
+ * came and frees what it replaced.
+ *
+ * WHAT A ZONE SHOWS, asked of one function per element
+ * (ToriDraw_SceneElementShown): the new element once its zone is shown, until
+ * then the old one standing in for it, or nothing: a zone not in yet is black,
+ * and that function is the place to change it. Nothing at all is drawn
+ * (ToriDraw_SceneWorldPending) until the nine zones nearest the player can be,
+ * new or old.
+ *
+ * There is no second scene: an old zone goes, with the memory of its models,
+ * the moment its new version is shown; one the window left goes in the frames
+ * after the swap. Extra at any moment is what has arrived and is not shown
+ * (ToriDraw_SceneStreamZoneOnItsWay), which the caller bounds by holding zones back,
+ * and the old edge zones, which are shown in one step so that no seam is seen
+ * (toridraw_scene_stream.u.c, SEAMS).
+ *
+ * A stream begun while one is open takes over what that one showed. Clearing
+ * view 0's static pool ends it, with every element still to arrive.
  */
+
+/** Before Begin: the old scene's `old_element_id` is drawn for the new
+ *  `element_id` until its zone is shown. At most one new element an old one.
+ *  An old element that was itself still waiting gives what stood in for it. */
 void
-ToriDraw_SceneStageForget(struct ToriDraw_Scene* scene);
+ToriDraw_SceneElementSetStandIn(
+    struct ToriDraw_Scene* scene,
+    int element_id,
+    int old_element_id);
+
+/** `pool`: the new elements'. `moved_tiles_x/z`: the new base less the old.
+ *  `old_side`: the old window's side in zones. `same`: by window zone (dx + dz
+ *  * side), 1 where the old window had the same zone of the same map; NULL:
+ *  nowhere, nothing stands in. */
+void
+ToriDraw_SceneStreamBegin(
+    struct ToriDraw_Scene* scene,
+    int pool,
+    int moved_tiles_x,
+    int moved_tiles_z,
+    int old_side,
+    uint8_t const* same);
+
+/** The elements of window zone `zone` (dx + dz * side) are final. Once each. */
+void
+ToriDraw_SceneStreamZoneArrived(
+    struct ToriDraw_Scene* scene,
+    int zone);
+
+/**
+ * Window zone `zone` is what the window before had there, when that is so: the
+ * rule on what the two were built from allows it (ToriDraw_SceneSetZoneReuseRule),
+ * the old zone was shown and nothing wrote to it, and each new element has an
+ * old one. The new elements then take the old ones' models and sequences, where
+ * those are in their play, the zone has arrived, and nothing is to be made for
+ * it: returns true. False: nothing was done. Right after Begin.
+ */
+bool
+ToriDraw_SceneStreamZoneCarry(
+    struct ToriDraw_Scene* scene,
+    int zone);
+
+/** The new window's build facts as they are now (ToriDraw_SceneSetZoneFacts,
+ *  the same bytes): a zone's are known when it is final. */
+void
+ToriDraw_SceneStreamFacts(
+    struct ToriDraw_Scene* scene,
+    void const* facts,
+    size_t bytes);
+
+/** The renderer's word: the zone it was sent under `tag` can be drawn. May
+ *  come from the thread that draws, while no other touches the scene. */
+void
+ToriDraw_SceneStreamZoneUp(
+    struct ToriDraw_Scene* scene,
+    int zone_x,
+    int zone_z,
+    uint32_t tag);
+
+/** Shows what is up, and frees at most `max_frees` of the old elements that
+ *  stood in for nothing. (near_zone_x, near_zone_z): the player's, in window
+ *  zones. Returns true when there is no stream, or it has just ended. */
+bool
+ToriDraw_SceneStreamTurn(
+    struct ToriDraw_Scene* scene,
+    int near_zone_x,
+    int near_zone_z,
+    int max_frees);
+
+bool
+ToriDraw_SceneStreamOpen(struct ToriDraw_Scene const* scene);
+
+/** It has no element: nothing is to be made for it. */
+bool
+ToriDraw_SceneStreamZoneIsEmpty(
+    struct ToriDraw_Scene const* scene,
+    int zone);
+
+/** An old zone from the old window's edge ring stands at `zone`, which is
+ *  shown with the others of its kind. */
+bool
+ToriDraw_SceneStreamZoneIsEdge(
+    struct ToriDraw_Scene const* scene,
+    int zone);
+
+/** The nearest zone that has not arrived; -1 when all have. */
+int
+ToriDraw_SceneStreamNextZone(struct ToriDraw_Scene const* scene);
+
+/** A new element whose zone is not shown yet. */
+bool
+ToriDraw_SceneElementWaits(
+    struct ToriDraw_Scene* scene,
+    int element_id);
+
+/** The nearest zones could be drawn, or no stream is open. */
+bool
+ToriDraw_SceneStreamRevealed(struct ToriDraw_Scene const* scene);
+
+/** Zone `zone` has arrived and is not shown yet, and it does not wait for a
+ *  seam: the memory a caller bounds by holding zones back. */
+bool
+ToriDraw_SceneStreamZoneOnItsWay(
+    struct ToriDraw_Scene const* scene,
+    int zone);
+
+/** The open stream's figures, or the last one's. */
+struct ToriDraw_StreamStats
+ToriDraw_SceneStreamLast(struct ToriDraw_Scene const* scene);
+
+/** The element to draw where `element_id` is: itself, the one standing in for
+ *  it, or -1, nothing. */
+int
+ToriDraw_SceneElementShown(
+    struct ToriDraw_Scene* scene,
+    int element_id);
+
+/** The element a drawn one was drawn for (a pick): itself, or the one it
+ *  stands in for. */
+int
+ToriDraw_SceneElementStandsFor(
+    struct ToriDraw_Scene* scene,
+    int element_id);
 
 int
 ToriDraw_SceneElementRemove(

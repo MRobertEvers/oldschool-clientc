@@ -2242,6 +2242,9 @@ frame_lookahead_element_id(
     }
     else
         element_id = -1;
+    /* What that place shows while the world is still coming in. */
+    if( frame->scene->stream )
+        element_id = ToriDraw_SceneElementShown(frame->scene, element_id);
 
     frame->lookahead_index[slot] = index;
     frame->lookahead_id[slot] = element_id;
@@ -2617,6 +2620,14 @@ try_emit_world_draw_model(
             element_id = frame_lookahead_element_id(frame, frame->painters_index - 1);
         else
             continue;
+        /* A zone not in yet draws nothing, and its ground can be walked on:
+         * the tile's own mesh is there, to be picked only. */
+        bool pick_only = cmd->_bf_kind == PNTR_CMD_TERRAIN_PICK_ONLY;
+        if( element_id < 0 && frame->scene->stream && cmd->_bf_kind != PNTR_CMD_ELEMENT && !flat )
+        {
+            element_id = cmd->_element_id;
+            pick_only = true;
+        }
 
         /* TORIRS_FRAME_DEBUG: a painted command that never becomes a draw. The
          * painter emitting a command is not the same as geometry reaching the
@@ -2810,7 +2821,7 @@ try_emit_world_draw_model(
             cmd->_bf_kind == PNTR_CMD_TERRAIN_PICK_ONLY )
         {
             out->u.model.pick_terrain = true;
-            out->u.model.pick_only = (cmd->_bf_kind == PNTR_CMD_TERRAIN_PICK_ONLY);
+            out->u.model.pick_only = pick_only;
             out->u.model.pick_tile_x = (int)cmd->_terrain._bf_terrain_x;
             out->u.model.pick_tile_z = (int)cmd->_terrain._bf_terrain_z;
             out->u.model.pick_tile_level = (int)cmd->_terrain._bf_terrain_y;

@@ -8,21 +8,18 @@
  * Nothing is baked on arrival:
  *
  *   ADD          is a zone's record (trspk_zone_add), baked with its zone
- *                after a frame by the bake scheduler (core/trspk_bake.h), never inside a draw: a draw of a record
- *                whose zone is not up yet draws nothing that frame
- *                (trspk_bake_hold).
+ *                after a frame by the bake scheduler (core/trspk_bake.h),
+ *                never inside a draw: a draw of a record whose zone is not
+ *                up yet draws nothing that frame (trspk_bake_hold).
  *   ANIM_LOAD    announces a track (core/trspk_anim_track.h); each pose is
  *                baked into the retained group on the first draw that asks
  *                for it (gl3_bake_track_pose_os1).
  *   the bake     runs in the host's frame, once the picture is out
  *                (trspk_bake_host_step), as the frame's ledger allows.
  *
- * A background rebuild sends the next window's zones beside the drawn one
- * (ToriDraw_SceneStageStep, run by the world job); they are baked and
- * uploaded as they come, the scene is told when every one is up
- * (ToriDraw_SceneStageMarkPrepared), and the WORLD_PRESENT that follows the
- * job's swap draws them. What is here is the bake, the buffers, the upload
- * and the draw.
+ * A background rebuild's zones join the window one at a time and are drawn as
+ * they come up (core/trspk_zone.h). What is here is the bake, the buffers, the
+ * upload and the draw.
  */
 #include "telemetry/telemetry.h"
 #include "render/trspk_bake_telemetry.h"
@@ -4137,10 +4134,8 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     backend.zone_upload = gl3_bake_zone_upload;
     backend.zone_dropped = gl3_bake_zone_dropped;
     backend.zone_window = gl3_bake_zone_window;
-    /* gpu_world_cap_bytes stays 0: no GPU cap, the heap decides (this lane
-     * never held the world only on the GPU). */
+    /* gpu_world_cap_bytes stays 0: no GPU cap. */
     memset(&caps, 0, sizeof(caps));
-    caps.stage_prebake = true;
     caps.vertex_bytes = renderer->vertex_size;
     caps.page_vertex_bytes = renderer->group_vertex_size;
     caps.layout = renderer->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA
@@ -6594,7 +6589,7 @@ gl3_init(
     }
     /* This lane can take a background rebuild's next window beside the drawn
      * one (core/trspk_zone.h: the stage). */
-    ToriDraw_SceneSetStageSupported(gl3->scene, true);
+    ToriDraw_SceneSetRetained(gl3->scene, true);
     trspk_zone_origin_cache_reset(&gl3->zone_origin);
     return true;
 

@@ -863,10 +863,10 @@ struct ToriDraw_Sound
 /* The largest window of zones a scene sends (ToriDraw_SceneSetZoneWindow): 64
  * zones a side, a 512-tile scene -- the largest the painter can address (its
  * terrain pick fields are 9 bits, painters.h). A renderer's zone table holds
- * one such window and a staged 104-tile one beside it (TRSPK_ZONE_CAP). */
+ * one such window and the zones of a 104-tile one before it (TRSPK_ZONE_CAP). */
 #define TORIDRAW_ZONE_WINDOW_MAX_SIDE 64
-/* Twice the element space: a whole-scene replay (ToriDraw_SceneAdoptPool,
- * ToriDraw_SceneReemitRendererLoads) emits an event or more per element in
+/* Twice the element space: a whole-scene replay
+ * (ToriDraw_SceneReemitRendererLoads) emits an event or more per element in
  * one frame, and an event past the cap is dropped -- except the static
  * world's (zones, their adds, a WORLD_CLEAR): a renderer that missed one of
  * those would hold a zone the scene never drops, or drop one it never had,
@@ -877,11 +877,10 @@ struct ToriDraw_Sound
  *  gives the storage back (a world load's burst is not every frame's need). */
 #define TORIDRAW_SCENE_EVENT_QUEUE_KEEP 4096
 /*
- * The scene's element slots. Two scenes are resident during a background
- * rebuild (src/app/app_world_job.c stages the next one beside the drawn one),
- * and a dense region is ~25,500 elements: at 65,536 such a pair plus the
- * staging headroom did not fit, and dense regions were built in place, with
- * the whole bake after the swap (2026-12-01). The id itself has 28 index bits
+ * The scene's element slots. Two windows' elements are there while a
+ * rebuild's region is read beside the drawn one, and until the old one's have
+ * gone (toridraw_scene.h, THE STREAM); a dense region is ~25,500, and at 65,536
+ * such a pair and what the game makes did not fit. The id itself has 28 index bits
  * (toridraw_element_id.h); what is sized by this is the painter's command
  * word (20 bits, painters.h) and per-rebuild scratch in world_builder.c.
  * Elements themselves are allocated as used, not by this number.
@@ -950,6 +949,8 @@ struct ToriDraw_ZoneKeepEntry
 {
     int element_id;
     int face_count;
+    /* It has a track: its ANIM_LOAD follows the keep, and hides the record. */
+    bool animated;
     struct ToriDraw_ModelHandle model;
 };
 
@@ -964,8 +965,7 @@ struct ToriDraw_ZoneWindow
 };
 
 /* A zone the renderer holds, as the scene sent it: presented (the drawn
- * window's), or sent for a window to come -- the staged pool's (`staged`), or
- * a build in place's before its END presents it. */
+ * window's), or a build in place's before its END presents it. */
 struct ToriDraw_ZoneSent
 {
     int x;
@@ -974,7 +974,6 @@ struct ToriDraw_ZoneSent
      * are live at once until a present. */
     uint32_t tag;
     bool presented;
-    bool staged;
     /* The drawn window's, its elements cleared (view 0's static pool's
      * clear): kept by the next window that has it (ZONE_KEEP), or dropped
      * after its present. */
@@ -985,9 +984,11 @@ struct ToriDraw_ZoneSent
     bool lost_add;
     /* What it holds is no longer what a build of its inputs would make, or
      * cannot be said to be (ToriDraw_SceneZoneMarkDirty: a varp re-resolved
-     * one of its multilocs; a record left with no element at a keep or an
-     * adoption): never kept. */
+     * one of its multilocs; a record left with no element at a keep): never
+     * kept. */
     bool dirty;
+    /* Of the window before the drawn one: drawn until its successor is up. */
+    bool older;
     /* Its adds' face counts, in sending order (`records` of them): what a
      * keep's members must match, one for one (the rules' sanity check). */
     int records;
@@ -1022,7 +1023,7 @@ typedef bool (*ToriDraw_ZoneReuseRule)(
     int zone_z);
 
 /* Pending facts at most at once: view 0's static pool's (a build in place)
- * and a staged pool's, and room for a deck's builds. */
+ * and a region's being read, and room for a deck's builds. */
 #define TORIDRAW_ZONE_FACTS_PENDING 4
 
 struct ToriDraw_Event
@@ -1084,7 +1085,7 @@ struct ToriDraw_SceneElement
 {
     /* Laid out widest first, the flags as bits: one dense record, 136 bytes on
      * a 64-bit build and 100 on a 32-bit one (was 152 / 112). A scene holds
-     * two scenes' worth while a rebuild stages (~58,000 on OSRS 243). */
+     * two scenes' worth while a rebuild comes in (~58,000 on OSRS 243). */
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Animation* animation;
     struct ToriDraw_Animation* secondary_animation;
@@ -1136,16 +1137,8 @@ struct ToriDraw_SceneElement
     bool pending_zone_add : 1;
     /** The element's MODEL_LOAD (and any ANIM_LOAD) was withheld because its
      *  pool is the scene's deferred pool (ToriDraw_SceneSetDeferredPool): no
-     *  renderer has seen it, and ToriDraw_SceneAdoptPool emits its loads. */
+     *  renderer has seen it; it goes with its zone. */
     bool load_deferred : 1;
-    /** Its record went out in a staged zone with the model and position it
-     *  still has (ToriDraw_SceneStageStep); cleared by a change to either, so
-     *  the adoption loads it again, the per-element way. */
-    bool stage_emitted : 1;
-    /** A record of it went out in a staged zone. Unlike stage_emitted a
-     *  change does not clear it: a model replaced after its zone went must
-     *  hide that record, whatever changed before. Cleared by the adoption. */
-    bool zone_record_sent : 1;
     bool is_skeletal : 1; /* true: use skeletal_animation; false: use animation */
     /** Entity-owned animation stepping: the app's world sim drives
      * anim_frame/anim2_frame; the generic per-element modulo tick skips
@@ -1162,6 +1155,18 @@ struct ToriDraw_SceneElement
      *  ObjType.getWorldModel / ClientPlayer / NpcType); locs keep the exact
      *  per-face test. */
     bool pick_aabb : 1;
+    /** THE STREAM (toridraw_scene_stream.u.c). `waits`: new, and its zone not
+     *  shown yet; `stands`: old, and drawn in the place of a new one; each has
+     *  the other in `stand` (-1: none). `has_stand`: `stand` was given before
+     *  the stream began. `withdrawn`: removed before its zone arrived. */
+    bool waits : 1;
+    bool stands : 1;
+    bool has_stand : 1;
+    bool withdrawn : 1;
+    /** Its model was given out to be written (ToriDraw_SceneElementModelForWrite):
+     *  it is not what a build makes. */
+    bool written : 1;
+    int stand;
 };
 
 #define TORIDRAW_CACHE_FONT_SLOT_COUNT 4
@@ -1463,50 +1468,24 @@ struct ToriDraw_Scene
      *  none (ToriDraw_SceneSetDeferredPool). Plus one so a zeroed scene --
      *  every scene, at creation -- defers nothing. */
     int deferred_pool_plus1;
-    /** The stage (ToriDraw_SceneStageBegin): whether the renderer prepares
-     *  one (ToriDraw_SceneSetStageSupported), its id plus one (0: none, so a
-     *  zeroed scene has none; ids from next_stage_id), and the pool it
-     *  stages. */
-    bool stage_supported;
-    int stage_id_plus1;
-    int next_stage_id;
-    int staged_pool;
-    /** Every zone of the stage has been sent (the last step returned 1), and
-     *  the renderer has since said it holds them all uploaded
-     *  (ToriDraw_SceneStageMarkPrepared). */
-    bool staged_sent;
-    bool staged_prepared;
-    /** The renderer's "prepared" meant baked and uploaded WHOLE
-     *  (ToriDraw_SceneStageMarkPrepared's `whole`); a lane that does not
-     *  prebake says prepared with nothing baked, and its present goes on the
-     *  replace path. */
-    bool staged_whole;
-    /** What one record of the renderer's last whole window filled of the
-     *  GPU, in bytes (ToriDraw_SceneSetStageRecordBytes); 0: not known yet. */
-    uint32_t stage_record_bytes;
+    /** The renderer keeps what it was sent (ToriDraw_SceneSetRetained). */
+    bool retained;
     /** The renderer's world is on the replace path: not whole, not drawn
      *  (ToriDraw_SceneSetWorldPending). */
     bool world_pending;
-    /** A window the renderer has not taken yet puts it on the replace path
-     *  -- a build in place's, or a stage presented before it was uploaded
-     *  whole -- so the frame built before the renderer takes it is blanked
-     *  too (ToriDraw_SceneWorldPending); cleared when it takes it
-     *  (ToriDraw_SceneWorldReplaceTaken). Only for a renderer that prepares
-     *  a stage (stage_supported: the retained lanes, trspk_bake). */
+    /** A build in place the renderer has not taken yet puts it on the replace
+     *  path, so the frame built before it takes it is blanked too
+     *  (ToriDraw_SceneWorldPending); cleared when it takes it
+     *  (ToriDraw_SceneWorldReplaceTaken). Only for a retained renderer. */
     bool world_replace_queued;
-    /** The renderer's GPU world bytes in use and its cap for two windows
-     *  (ToriDraw_SceneSetStageGpu); cap 0: no GPU cap, the heap decides. */
-    uint64_t stage_gpu_in_use;
-    uint64_t stage_gpu_cap;
     /** The kept zones' records of this frame's ZONE_KEEP events (their
      *  keep_first / keep_count), emptied with the event queue. */
     struct ToriDraw_ZoneKeepEntry* zone_keep_entries;
     int zone_keep_count;
     int zone_keep_cap;
     /** Zones the rules would have kept and were sent after all, since the
-     *  last present and at it: a stage's keep whose drawn zone went before
-     *  the adoption (td_zone_plan_keep_all), or a zone whose members did not
-     *  match the drawn one's records (the count check). */
+     *  last present and at it: their members did not match the drawn one's
+     *  records (the count check). */
     int zone_keep_fallbacks;
     int zone_keep_fallbacks_presented;
     /** Zones held at a coordinate of the window to come that were not kept,
@@ -1537,18 +1516,28 @@ struct ToriDraw_Scene
     ToriDraw_ZoneReuseRule zone_reuse_rule;
     struct ToriDraw_ZoneFacts zone_facts_pending[TORIDRAW_ZONE_FACTS_PENDING];
     struct ToriDraw_ZoneFacts zone_facts_drawn;
-    /** The windows (ToriDraw_SceneSetZoneWindow): view 0's static pool's, and
-     *  the staged pool's. */
+    /** View 0's static pool's window (ToriDraw_SceneSetZoneWindow). */
     struct ToriDraw_ZoneWindow zone_window_live;
-    struct ToriDraw_ZoneWindow zone_window_stage;
     /** The zones the renderer holds, as this scene sent them: presented
      *  (the live window's) or pending (sent for the window to come). */
     struct ToriDraw_ZoneSent* zones_sent;
     int zones_sent_count;
     int zones_sent_cap;
-    /** The staged pool's zones in sending order (ToriDraw_SceneStageBegin
-     *  plans them, _Step sends them, the adoption sends what is left). */
-    struct ToriDraw_ZonePlan* stage_zone_plan;
+    /** View 0's static world arriving zone by zone (ToriDraw_SceneStreamBegin);
+     *  NULL when it is all there. */
+    struct ToriDraw_ZoneStream* stream;
+    int stream_pool_plus1; /* its elements' pool until they arrive; 0 none */
+    /** What the last stream did (ToriDraw_SceneStreamLast). */
+    struct ToriDraw_StreamStats
+    {
+        int zones;
+        int older;       /* an older version stood for */
+        int edges;       /* of them, from the old window's edge ring */
+        int kept;        /* the renderer kept its buffer of */
+        int carried;     /* taken over whole from the window before */
+        int waiting_max; /* arrived and not shown, at once, seams aside */
+        int held_max;    /* and with those held for a seam */
+    } stream_last;
     /** Models of cleared elements whose free was deferred
      *  (ToriDraw_SceneClearPoolDeferFree), freed a few at a time by
      *  ToriDraw_SceneGraveyardDrain. */

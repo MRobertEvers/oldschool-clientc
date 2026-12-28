@@ -1,5 +1,5 @@
 /*
- * Read a world rebuild's parts (as world_rebuild_worker_test writes them with
+ * Read a world rebuild's parts (as coop_world_test writes them with
  * WRW_PARTS, concatenated) and print a hash of the scene they
  * describe that does not depend on where the parts were cut: per element its
  * record, its animation flag, its model kind's class and its model's bytes
@@ -7,7 +7,7 @@
  * first part to name it wrote them); then the scene half's bytes. Two runs
  * whose parts differ only in their cuts print the same line.
  *
- *   wrmem_canon <parts file> [elements out]
+ *   scene_canon <parts file> [elements out]
  *
  * `elements out`: one line per element (its order, index, model class, tile
  * and its own hash), to name the elements two builds disagree on.
@@ -59,8 +59,7 @@ static uint64_t g_h = 1469598103934665603ULL;
 static uint64_t g_e;
 
 static void
-mix(
-    void const* bytes,
+mix(void const* bytes,
     size_t n)
 {
     uint8_t const* p = bytes;
@@ -164,7 +163,9 @@ main(
 
                         ToriDraw_ModelFree(ToriDraw_WireModelGet(&in));
                         if( s->used )
-                            assert(s->n == in.at - at && memcmp(in.base + s->at, in.base + at, s->n) == 0);
+                            assert(
+                                s->n == in.at - at &&
+                                memcmp(in.base + s->at, in.base + at, s->n) == 0);
                         s->used = 1;
                         s->key = key;
                         s->at = at;
@@ -185,7 +186,9 @@ main(
 
                         ToriDraw_WireSharedFacesGet(&in, store, key);
                         if( s->used )
-                            assert(s->n == in.at - at && memcmp(in.base + s->at, in.base + at, s->n) == 0);
+                            assert(
+                                s->n == in.at - at &&
+                                memcmp(in.base + s->at, in.base + at, s->n) == 0);
                         s->used = 1;
                         s->key = skey;
                         s->at = at;
@@ -216,7 +219,8 @@ main(
         }
     }
     printf(
-        "canon parts=%d bytes=%ld elements=%d (owned %d shared %d lent %d) elements_hash=%016llx scene_half=%zu "
+        "canon parts=%d bytes=%ld elements=%d (owned %d shared %d lent %d) elements_hash=%016llx "
+        "scene_half=%zu "
         "hash=%016llx\n",
         parts,
         size,

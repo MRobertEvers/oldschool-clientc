@@ -106,10 +106,10 @@ static _Thread_local int g_vertex_a_merge_index[10000] = { 0 };
 static _Thread_local int g_vertex_b_merge_index[10000] = { 0 };
 
 /*
- * Scratch hash for merge_normals: buckets the OTHER model's vertex positions so
- * each of this model's vertices probes a chain instead of scanning every other
- * vertex. Grow-only, reused across the whole build (a rebuild calls
- * merge_normals tens of thousands of times; per-call malloc would dominate).
+ * Scratch hash for the editor's merges (we_merge_normals_sided): buckets the
+ * OTHER model's vertex positions so each of this model's vertices probes a
+ * chain instead of scanning every other vertex. Grow-only: a malloc a call
+ * would dominate.
  *
  * head[] entries are stamped with the build serial rather than cleared, so a
  * new pair costs O(vertices inserted), not O(table).
@@ -229,117 +229,6 @@ hide_merged_faces(
     }
 }
 
-static void
-merge_normals(
-    struct WorldBuilderSlh* slh,
-    struct ToriDraw_Model* model,
-    struct ToriDraw_Normal* vertex_normals,
-    struct ToriDraw_Normal* lighting_vertex_normals,
-    struct ToriDraw_Model* other_model,
-    struct ToriDraw_Normal* other_vertex_normals,
-    struct ToriDraw_Normal* other_lighting_vertex_normals,
-    int check_offset_x,
-    int check_offset_y,
-    int check_offset_z,
-    bool hide_faces)
-{
-    g_merge_index++;
-
-    struct ToriDraw_Normal* model_a_normal = NULL;
-    struct ToriDraw_Normal* model_b_normal = NULL;
-    struct ToriDraw_Normal* model_a_lighting_normal = NULL;
-    struct ToriDraw_Normal* model_b_lighting_normal = NULL;
-    int x, y, z;
-
-    int merged_vertex_count = 0;
-
-    int model_vc = model->vertex_count;
-    vertexint_t* model_vx = model->vertices_x;
-    vertexint_t* model_vy = model->vertices_y;
-    vertexint_t* model_vz = model->vertices_z;
-
-    int other_vc = other_model->vertex_count;
-    vertexint_t* other_vx = other_model->vertices_x;
-    vertexint_t* other_vy = other_model->vertices_y;
-    vertexint_t* other_vz = other_model->vertices_z;
-
-    /* Bucket the other model's shareable vertices (face_count > 0) by position,
-     * then probe once per own vertex. Yields exactly the (vertex, other_vertex)
-     * pairs the old full cross scan found — duplicates included, since bucket
-     * chains keep every vertex at a position — at O(m + n) instead of O(m * n).
-     * Serial-stamped buckets make the table reusable without clearing. */
-    slh_reserve(slh, other_vc);
-    slh->build++;
-    uint32_t const bucket_mask = (uint32_t)slh->bucket_cap - 1;
-    for( int other_vertex = 0; other_vertex < other_vc; other_vertex++ )
-    {
-        if( other_vertex_normals[other_vertex].face_count == 0 )
-            continue;
-        uint32_t b =
-            slh_hash(other_vx[other_vertex], other_vy[other_vertex], other_vz[other_vertex]) &
-            bucket_mask;
-        if( slh->serial[b] != slh->build )
-        {
-            slh->serial[b] = slh->build;
-            slh->next[other_vertex] = -1;
-        }
-        else
-            slh->next[other_vertex] = (int32_t)slh->head[b];
-        slh->head[b] = (uint32_t)other_vertex;
-    }
-
-    for( int vertex = 0; vertex < model_vc; vertex++ )
-    {
-        model_a_normal = &vertex_normals[vertex];
-        if( model_a_normal->face_count == 0 )
-            continue;
-
-        x = model_vx[vertex] - check_offset_x;
-        y = model_vy[vertex] - check_offset_y;
-        z = model_vz[vertex] - check_offset_z;
-
-        uint32_t b = slh_hash(x, y, z) & bucket_mask;
-        if( slh->serial[b] != slh->build )
-            continue;
-
-        model_a_lighting_normal = &lighting_vertex_normals[vertex];
-
-        for( int32_t other_vertex = (int32_t)slh->head[b]; other_vertex != -1;
-             other_vertex = slh->next[other_vertex] )
-        {
-            if( x != other_vx[other_vertex] || y != other_vy[other_vertex] ||
-                z != other_vz[other_vertex] )
-                continue;
-
-            model_b_normal = &other_vertex_normals[other_vertex];
-            model_b_lighting_normal = &other_lighting_vertex_normals[other_vertex];
-
-            model_a_lighting_normal->x += model_b_normal->x;
-            model_a_lighting_normal->y += model_b_normal->y;
-            model_a_lighting_normal->z += model_b_normal->z;
-            model_a_lighting_normal->face_count += model_b_normal->face_count;
-            model_a_lighting_normal->merged++;
-
-            model_b_lighting_normal->x += model_a_normal->x;
-            model_b_lighting_normal->y += model_a_normal->y;
-            model_b_lighting_normal->z += model_a_normal->z;
-            model_b_lighting_normal->face_count += model_a_normal->face_count;
-            model_b_lighting_normal->merged++;
-
-            merged_vertex_count++;
-
-            g_vertex_a_merge_index[vertex] = g_merge_index;
-            g_vertex_b_merge_index[other_vertex] = g_merge_index;
-        }
-    }
-
-    if( merged_vertex_count < 3 || !hide_faces )
-        return;
-
-    hide_merged_faces(model, g_vertex_a_merge_index);
-    hide_merged_faces(other_model, g_vertex_b_merge_index);
-}
-
 /*
  * Largest map-element footprint, in tiles, that share-lighting supports.
  *
@@ -349,7 +238,7 @@ merge_normals(
  *     (size + 2) * (size + 2) + 2 * size + 2
  *
  * entries. The old fixed 96 was only good up to a 6x6 element — a 7x7 already
- * needs 97 — and the buffer it fills is a stack array in sharelight_gather_element, so
+ * needs 97 — and the buffer it fills is a stack array in we_merge_gatherer, so
  * overrunning it corrupts that frame rather than anything a sanitizer watches.
  * The 2012 QBD arena has larger platform locs, and the assert below caught one.
  */
@@ -399,49 +288,17 @@ sharelight_intern_colours(
     struct ToriDraw_SceneElement* scene_element)
 {
     struct ToriDraw_LitColoursStore* store;
-    struct ToriMem_Scope scope = { 0 };
+    struct WorldMemScope scope;
 
     assert(builder);
     assert(scene_element);
     if( scene_element->model.kind != TORIDRAWMK_MODEL_LENT_FACES )
         return;
-    /* The store is the scene's: made outside the world's scope. */
+    /* The store is the scene's: made outside the scope. */
     store = ToriDraw_SceneLitColours(builder->scene);
-    if( builder->world->arena )
-        scope = ToriMem_ScopeEnter(builder->world->arena);
-    ToriDraw_LitColoursIntern(store, scene_element->model, World_ArenaKey(builder->world, 0));
-    if( builder->world->arena )
-        ToriMem_ScopeLeave(scope);
-}
-
-/* One default-lit (non-sharelight) placement: lit on its own, from nothing but
- * its own geometry and the loc's ambient and contrast. */
-static void
-defaultlight_element(
-    struct WorldBuilder* builder,
-    struct SharelightMapElement* map_element)
-{
-    struct ToriDraw_SceneElement* scene_element;
-    struct ToriDraw_Model* dm;
-    struct ToriDraw_ModelHandle hnd = { 0 };
-
-    if( map_element->element_idx == -1 )
-        return;
-    scene_element = ToriDraw_SceneElementGet(builder->scene, map_element->element_idx);
-    if( !scene_element || !ToriDraw_ModelKindIsFull(scene_element->model.kind) ||
-        !scene_element->model.u.model.model )
-        return;
-    dm = scene_element->model.u.model.model;
-    if( !ToriDraw_ModelIsLightable(dm) )
-        return;
-    hnd.kind = TORIDRAWMK_MODEL;
-    hnd.u.model.model = dm;
-    /* Lit once: interned colours are other placements' too. */
-    assert(!ToriDraw_LitColoursIsInterned(scene_element->model));
-    sharelight_colours_begin(builder, scene_element);
-    ToriDraw_LightModelScene(hnd, map_element->light_attenuation, map_element->light_ambient);
-    ToriDraw_ModelFreeNormals(dm);
-    sharelight_intern_colours(builder, scene_element);
+    scope = world_shared_scope(builder);
+    ToriDraw_LitColoursIntern(store, scene_element->model, world_shared_key(0));
+    world_mem_scope_leave(scope);
 }
 
 /* Alloc order matters: CalculateVertexNormals seeds merged_normals from the
@@ -465,185 +322,6 @@ sharelight_should_hide_faces_for_merge(
     (void)primary_slevel;
     (void)adjacent_slevel;
     return primary_slevel == adjacent_slevel;
-}
-
-static void
-world_placement_make_model(
-    struct WorldBuilder* builder,
-    struct WorldBuildPlacement* p);
-
-/* Every merge placement `map_element`, anchored at (sx, sz, slevel), makes: with
- * each sharelight placement anchored on the tiles beside it
- * (gather_adjacent_tiles). A merge adds each side's own normals to the other's
- * sum and hides both sides' seam faces, so it is made once and its order
- * against the other merges is nothing: sums, and faces only ever hidden. */
-static void
-sharelight_gather_element(
-    struct WorldBuilder* builder,
-    struct SharelightMapElement* map_element,
-    int sx,
-    int sz,
-    int slevel)
-{
-    struct World* world = builder->world;
-    struct TileCoord adjacent_tiles[ADJACENT_TILES_COUNT];
-    struct ToriDraw_SceneElement* scene_element;
-    struct ToriDraw_Model* dm;
-    int adjacent_tiles_count;
-    int height_center;
-
-    scene_element = ToriDraw_SceneElementGet(builder->scene, map_element->element_idx);
-    if( !scene_element || !ToriDraw_ModelKindIsFull(scene_element->model.kind) ||
-        !scene_element->model.u.model.model )
-        return;
-    dm = scene_element->model.u.model.model;
-    sharelight_ensure_normals(dm);
-    if( !ToriDraw_ModelIsLightable(dm) )
-        return;
-    height_center = heightmap_get_center(world->heightmap, sx, sz, slevel);
-    adjacent_tiles_count = gather_adjacent_tiles(
-        builder->sharelight_map->width,
-        builder->sharelight_map->height,
-        adjacent_tiles,
-        ADJACENT_TILES_COUNT,
-        sx,
-        sz,
-        slevel,
-        map_element->size_x,
-        map_element->size_z);
-
-    for( int j = 0; j < adjacent_tiles_count; j++ )
-    {
-        struct TileCoord const at = adjacent_tiles[j];
-        struct SharelightMapTile* adjacent_map_tile =
-            sharelight_map_tile_at(builder->sharelight_map, at.x, at.z, at.level);
-
-        for( int32_t kidx = adjacent_map_tile->sharelight_head; kidx != -1;
-             kidx = builder->sharelight_map->pool[kidx].next )
-        {
-            struct SharelightMapElement* adjacent_map_element =
-                &builder->sharelight_map->pool[kidx].element;
-            struct ToriDraw_SceneElement* adjacent_scene_element;
-            struct ToriDraw_Model* adjacent_dm;
-            struct ToriMem_Scope seam_scope = { 0 };
-            int check_offset_x;
-            int check_offset_z;
-            int check_offset_height;
-
-            if( adjacent_map_element->element_idx == map_element->element_idx )
-                continue;
-            world_placement_make_model(
-                builder, &builder->zones.placements[adjacent_map_element->placement]);
-            adjacent_scene_element =
-                ToriDraw_SceneElementGet(builder->scene, adjacent_map_element->element_idx);
-            if( !adjacent_scene_element ||
-                !ToriDraw_ModelKindIsFull(adjacent_scene_element->model.kind) ||
-                !adjacent_scene_element->model.u.model.model )
-                continue;
-            adjacent_dm = adjacent_scene_element->model.u.model.model;
-            if( !ToriDraw_ModelIsLightable(adjacent_dm) )
-                continue;
-
-            /* A finished zone is final: nothing merges with a placement that
-             * has been lit (world_zone_finish gathers everything that
-             * reaches a zone before it lights it). */
-            assert(!map_element->lit);
-            assert(!adjacent_map_element->lit);
-
-            check_offset_x =
-                (at.x - sx) * 128 + (adjacent_map_element->size_x - map_element->size_x) * 64;
-            check_offset_z =
-                (at.z - sz) * 128 + (adjacent_map_element->size_z - map_element->size_z) * 64;
-            check_offset_height =
-                heightmap_get_center(world->heightmap, at.x, at.z, at.level) - height_center;
-
-            sharelight_ensure_normals(adjacent_dm);
-            assert(ToriDraw_ModelColdRead(dm)->normals);
-            assert(ToriDraw_ModelColdRead(dm)->merged_normals);
-            assert(ToriDraw_ModelColdRead(adjacent_dm)->merged_normals);
-
-            /* A seam's face_infos (hide_merged_faces) is the placed model's
-             * own array: the world's arena. */
-            if( builder->world->arena )
-                seam_scope = ToriMem_ScopeEnter(builder->world->arena);
-            merge_normals(
-                &builder->slh,
-                dm,
-                ToriDraw_ModelColdRead(dm)->normals->vertex_normals,
-                ToriDraw_ModelColdRead(dm)->merged_normals->vertex_normals,
-                adjacent_dm,
-                ToriDraw_ModelColdRead(adjacent_dm)->normals->vertex_normals,
-                ToriDraw_ModelColdRead(adjacent_dm)->merged_normals->vertex_normals,
-                check_offset_x,
-                check_offset_height,
-                check_offset_z,
-                sharelight_should_hide_faces_for_merge(slevel, at.level));
-            if( builder->world->arena )
-                ToriMem_ScopeLeave(seam_scope);
-        }
-    }
-}
-
-/* Light one sharelight placement from its merged normals, all merges with it
- * made. */
-static void
-sharelight_apply_element(
-    struct WorldBuilder* builder,
-    struct SharelightMapElement* map_element)
-{
-    /* Scene regime base + per-loc offsets. Contrast arrives pre-scaled from
-     * the loc decoder -- see LightModelScene. */
-    struct ToriDraw_LightProfile const* p = ToriDraw_LightSceneProfile();
-    int const light_ambient = p->ambient + map_element->light_ambient;
-    int const light_attenuation = p->attenuation + map_element->light_attenuation;
-    int const lightsrc_x = p->src_x;
-    int const lightsrc_y = p->src_y;
-    int const lightsrc_z = p->src_z;
-    int const light_magnitude = (int)sqrt(
-        (double)(lightsrc_x * lightsrc_x + lightsrc_y * lightsrc_y + lightsrc_z * lightsrc_z));
-    int const attenuation = (light_attenuation * light_magnitude) >> 8;
-    struct ToriDraw_SceneElement* scene_element;
-    struct ToriDraw_Model* dm;
-
-    scene_element = ToriDraw_SceneElementGet(builder->scene, map_element->element_idx);
-    if( !scene_element || !ToriDraw_ModelKindIsFull(scene_element->model.kind) ||
-        !scene_element->model.u.model.model )
-        return;
-    dm = scene_element->model.u.model.model;
-    if( !ToriDraw_ModelIsLightable(dm) )
-        return;
-    /* Its own gather made them; NULL here means a placement was lit before
-     * everything that reaches it was gathered, not a legitimate unlit model. */
-    assert(ToriDraw_ModelColdRead(dm)->normals);
-    assert(ToriDraw_ModelColdRead(dm)->merged_normals);
-    /* Lit once: interned colours are other placements' too. */
-    assert(!ToriDraw_LitColoursIsInterned(scene_element->model));
-    sharelight_colours_begin(builder, scene_element);
-    ToriDraw_ApplyLighting(
-        dm->face_colors_a,
-        dm->face_colors_b,
-        dm->face_colors_c,
-        ToriDraw_ModelColdRead(dm)->merged_normals->vertex_normals,
-        ToriDraw_ModelColdRead(dm)->normals->face_normals,
-        dm->face_indices_a,
-        dm->face_indices_b,
-        dm->face_indices_c,
-        dm->face_count,
-        dm->face_colors,
-        dm->face_alphas,
-        dm->face_textures,
-        dm->face_infos,
-        light_ambient,
-        attenuation,
-        lightsrc_x,
-        lightsrc_y,
-        lightsrc_z,
-        dm->vertices_x,
-        dm->vertices_y,
-        dm->vertices_z);
-
-    ToriDraw_ModelFreeNormals(dm);
-    sharelight_intern_colours(builder, scene_element);
 }
 
 #endif
