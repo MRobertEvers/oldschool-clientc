@@ -530,6 +530,44 @@ test_obj_id_zero_is_an_item(void)
     InvManager_Free(&mgr);
 }
 
+/* A session may be told of any number of inventories: every shop it opens is
+ * one. The 63rd was dropped while each took a named source. */
+static void
+test_many_server_inventories(void)
+{
+    printf("TEST: many inventories of the server's\n");
+
+    struct InvManager mgr;
+    InvManager_Init(&mgr);
+    int const src = InvManager_ResolveSource(&mgr, INV_MANAGER_SOURCE_NAME_BACKPACK);
+
+    for( int i = 0; i < 400; i++ )
+    {
+        int obj = 1000 + i;
+        int count = i + 1;
+        int const inv = i < 200 ? 100 + i : 28672 + i;
+
+        (void)InvManager_ServerContainer(&mgr, inv, 1);
+        (void)InvManager_ApplyFull(&mgr, inv, &obj, &count, 1);
+    }
+    TEST_ASSERT(InvManager_GetObj(&mgr, 100, 0) == 1000, "the first is kept");
+    TEST_ASSERT(InvManager_GetNum(&mgr, 28672 + 399, 0) == 400, "the last is held");
+    TEST_ASSERT(mgr.source_count == 1 && InvManager_ContainerForSource(&mgr, src) == INV_MANAGER_CONTAINER_BACKPACK,
+                "and none took a source");
+    {
+        struct InvManager* cp = InvManager_CheckpointTake(&mgr);
+        char why[128];
+
+        TEST_ASSERT(InvManager_CheckpointEqual(&mgr, cp, why, sizeof(why)), "a checkpoint holds them");
+        (void)InvManager_ServerContainer(&mgr, 40000, 1);
+        TEST_ASSERT(!InvManager_CheckpointEqual(&mgr, cp, why, sizeof(why)), "and sees one more");
+        InvManager_CheckpointRestore(&mgr, cp);
+        TEST_ASSERT(InvManager_CheckpointEqual(&mgr, cp, why, sizeof(why)), "and puts them back");
+        InvManager_CheckpointFree(cp);
+    }
+    InvManager_Free(&mgr);
+}
+
 int
 main(void)
 {
@@ -540,6 +578,7 @@ main(void)
     test_apply_full_partial();
     test_total_and_size();
     test_obj_id_zero_is_an_item();
+    test_many_server_inventories();
     test_slot_wants_icon();
     test_change_callback();
     test_selection();

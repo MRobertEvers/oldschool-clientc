@@ -199,22 +199,14 @@ state_update_inv_full(
     assert(state->invs);
     if( !state_inv_container_named(container) )
         return RS_SERVER_STATE_UNCHANGED;
-    {
-        int const source = InvManager_EnsureContainer(state->invs, container, p->size, "server-inv");
-        /* Full is the table being too small for a session, not a packet to drop. */
-        assert(source >= 0);
-        (void)source;
-    }
+    (void)InvManager_ServerContainer(state->invs, container, p->size);
     InvManager_ApplyFull(state->invs, container, p->obj_ids, p->obj_counts, p->size);
     {
         int const mirror = state_inv_component_mirror(state, p->inv_id, p->component_id);
 
         if( mirror >= 0 )
         {
-            int const source =
-                InvManager_EnsureContainer(state->invs, mirror, p->size, "server-inv");
-            assert(source >= 0);
-            (void)source;
+            (void)InvManager_ServerContainer(state->invs, mirror, p->size);
             InvManager_ApplyFull(state->invs, mirror, p->obj_ids, p->obj_counts, p->size);
         }
     }
@@ -245,21 +237,12 @@ state_update_inv_partial(
     assert(state->invs);
     if( !state_inv_container_named(container) )
         return RS_SERVER_STATE_UNCHANGED;
-    {
-        int const source = InvManager_EnsureContainer(state->invs, container, 0, "server-inv");
-        /* Full is the table being too small for a session, not a packet to drop. */
-        assert(source >= 0);
-        (void)source;
-    }
+    (void)InvManager_ServerContainer(state->invs, container, 0);
     /* DRIVE_STAMP: inv_packet -- a=container_id. Before the slots, so it
      * precedes their inv_changed stamps, as it always has. */
     state_stamp(state, RS_EVENT_INV_PACKET, container, 0, 0, 0);
     if( mirror >= 0 )
-    {
-        int const source = InvManager_EnsureContainer(state->invs, mirror, 0, "server-inv");
-        assert(source >= 0);
-        (void)source;
-    }
+        (void)InvManager_ServerContainer(state->invs, mirror, 0);
     if( ToriTelemetry_DebugEnv("TORIRS_INV_DEBUG") )
         TORIRS_LOG("inv-partial: container=%d (com 0x%08x) slots=%d\n",
             container,

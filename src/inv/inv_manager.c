@@ -131,8 +131,15 @@ inv_manager_get_or_create_container(
         }
     }
 
-    if( mgr->container_count >= INV_MANAGER_STORE_MAX )
-        return NULL;
+    if( mgr->container_count == mgr->container_capacity )
+    {
+        int const capacity = mgr->container_capacity ? mgr->container_capacity * 2 : 16;
+
+        mgr->containers = ToriMem_Realloc(
+            ToriMem_Session(), mgr->containers, (size_t)capacity * sizeof(*mgr->containers));
+        assert(mgr->containers);
+        mgr->container_capacity = capacity;
+    }
 
     if( slot_count <= 0 )
         slot_count = INV_MANAGER_DEFAULT_BACKPACK_SLOTS;
@@ -169,6 +176,7 @@ InvManager_Free(struct InvManager* mgr)
     assert(mgr);
     for( int i = 0; i < mgr->container_count; i++ )
         inv_container_free_slots(&mgr->containers[i]);
+    ToriMem_Free(ToriMem_Session(), mgr->containers);
     memset(mgr, 0, sizeof(*mgr));
     mgr->selection.source_id = INV_MANAGER_SOURCE_INVALID;
     mgr->selection.slot = INV_MANAGER_NO_SELECTION;
@@ -220,6 +228,21 @@ InvManager_ResolveSource(
         return INV_MANAGER_SOURCE_INVALID;
     }
     return idx;
+}
+
+struct InvContainer*
+InvManager_ServerContainer(
+    struct InvManager* mgr,
+    int container_id,
+    int slot_count)
+{
+    struct InvContainer* container;
+
+    assert(mgr);
+    assert(container_id >= 0);
+    container = inv_manager_get_or_create_container(mgr, container_id, slot_count);
+    assert(container);
+    return container;
 }
 
 int
@@ -739,7 +762,15 @@ inv_checkpoint_copy(
     struct InvManager* dst,
     struct InvManager const* src)
 {
-    for( int i = 0; i < INV_MANAGER_STORE_MAX; i++ )
+    dst->containers = NULL;
+    dst->container_capacity = src->container_count;
+    if( src->container_count > 0 )
+    {
+        dst->containers = ToriMem_Alloc(
+            ToriMem_Session(), (size_t)src->container_count * sizeof(*dst->containers));
+        assert(dst->containers);
+    }
+    for( int i = 0; i < src->container_count; i++ )
     {
         dst->containers[i] = src->containers[i];
         dst->containers[i].slots =
@@ -755,11 +786,12 @@ inv_checkpoint_copy(
 static void
 inv_checkpoint_free_slots(struct InvManager* mgr)
 {
-    for( int i = 0; i < INV_MANAGER_STORE_MAX; i++ )
-    {
+    for( int i = 0; i < mgr->container_count; i++ )
         ToriMem_Free(ToriMem_Session(), mgr->containers[i].slots);
-        mgr->containers[i].slots = NULL;
-    }
+    ToriMem_Free(ToriMem_Session(), mgr->containers);
+    mgr->containers = NULL;
+    mgr->container_count = 0;
+    mgr->container_capacity = 0;
 }
 
 struct InvManager*
@@ -804,8 +836,9 @@ InvManager_CheckpointBytes(struct InvManager const* cp)
 
     assert(cp);
     bytes = sizeof(*cp);
-    for( int i = 0; i < INV_MANAGER_STORE_MAX; i++ )
-        bytes += (size_t)cp->containers[i].slot_count * sizeof(struct InvSlot);
+    for( int i = 0; i < cp->container_count; i++ )
+        bytes += sizeof(struct InvContainer) +
+                 (size_t)cp->containers[i].slot_count * sizeof(struct InvSlot);
     return bytes;
 }
 
@@ -819,7 +852,7 @@ InvManager_CheckpointEqual(
     assert(a);
     assert(b);
     CKPT_EQ_INT(a, b, container_count, why, why_cap);
-    for( int i = 0; i < INV_MANAGER_STORE_MAX; i++ )
+    for( int i = 0; i < a->container_count; i++ )
     {
         struct InvContainer const* ca = &a->containers[i];
         struct InvContainer const* cb = &b->containers[i];

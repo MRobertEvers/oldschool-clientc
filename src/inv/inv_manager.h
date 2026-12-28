@@ -26,16 +26,12 @@
 #define INV_MANAGER_MAX_SLOTS 4096
 
 #define INV_MANAGER_SOURCE_INVALID (-1)
-/** How many inventories one session can be told about. Every inventory the
- *  server transmits takes a source and a container and keeps them for the
- *  session, so a full table is an assert in the packet model, not a silent
- *  refusal; these are sized past what a session reaches (backpack, worn, bank,
- *  shops, trade, the exchange, storage...). The source cap stays below 93, the
- *  first server container id, so a source index never reads as one
+/** Named sources: what a RevConfig or a caller binds by name. An inventory the
+ *  server transmits takes none (InvManager_ServerContainer). The cap stays below
+ *  93, the first server container id, so a source index never reads as one
  *  (inv_resolve_container_id). */
 #define INV_MANAGER_SOURCE_MAX 64
 #define INV_MANAGER_SOURCE_NAME_MAX 64
-#define INV_MANAGER_STORE_MAX 96
 
 #define INV_MANAGER_SOURCE_NAME_BACKPACK "inventory"
 #define INV_MANAGER_SOURCE_NAME_WORN "worn"
@@ -85,8 +81,14 @@ typedef void (*InvManager_ChangeFn)(
 
 struct InvManager
 {
-    struct InvContainer containers[INV_MANAGER_STORE_MAX];
+    /** Every inventory the session was told about, kept for the session as the
+     *  client keeps them (deob: a hash table of containers, unbounded). Grown as
+     *  needed: a pointer into it lasts until the next new container. It held 96,
+     *  and a wire inventory took one of 64 sources too, so the 63rd shop a
+     *  session opened was empty. */
+    struct InvContainer* containers;
     int container_count;
+    int container_capacity;
 
     struct InvSource sources[INV_MANAGER_SOURCE_MAX];
     int source_count;
@@ -125,6 +127,14 @@ int
 InvManager_ResolveSource(
     struct InvManager* mgr,
     char const* name);
+
+/** The container of an inventory the server names, made when new and widened to
+ *  `slot_count` (0: as it is). It takes no source. */
+struct InvContainer*
+InvManager_ServerContainer(
+    struct InvManager* mgr,
+    int container_id,
+    int slot_count);
 
 /** Register a container by numeric id. Returns source id or INVALID. */
 int

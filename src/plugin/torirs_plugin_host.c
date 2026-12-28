@@ -8196,8 +8196,8 @@ PluginHost_InventoryChanged(
     for( int i = 0; i < host->inventory_queue_count; i++ )
         if( host->inventory_queue[i] == inv )
             return;
-    /* The engine has INV_MANAGER_STORE_MAX containers; more distinct ones in a
-     * frame than the queue holds would be a store this host was not sized for. */
+    /* More distinct inventories in one frame than the queue holds would be a
+     * server this host was not sized for. */
     assert(host->inventory_queue_count < PLUGIN_HOST_INVENTORY_QUEUE_MAX);
     host->inventory_queue[host->inventory_queue_count++] = inv;
 }
