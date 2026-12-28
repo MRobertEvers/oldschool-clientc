@@ -47,7 +47,6 @@
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/torirs_types.h"
 #include "engine/world_builder/world_builder.h"
-#include "engine/world_builder/world_rebuild_job.h"
 #include "engine/world_builder/world_wire_parts.h"
 #include "library/cache_library.h"
 #include "mem/torimem_rscache.h"
