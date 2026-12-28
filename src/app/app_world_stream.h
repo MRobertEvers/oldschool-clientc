@@ -75,9 +75,15 @@ struct AppWorldStream
     /* The last region whose zones have all been shown, and the figures of the
      * one that streams (TORIRS_REBUILD_TIMING). */
     WorldStreamId whole;
-    /* The caller waits for the window (App_WorldStreamFinish): what the renderer is
-     * still to have of it goes to it before the next picture. */
-    bool waited;
+    /* What the next picture is to have of the window: what the renderer is still to
+     * have of that goes to it before (App_WorldStreamRendered). All of it, when the
+     * caller waits for it (App_WorldStreamFinish). */
+    enum
+    {
+        APP_WORLD_PICTURE_AS_IT_COMES = 0,
+        APP_WORLD_PICTURE_NEAR,
+        APP_WORLD_PICTURE_WHOLE,
+    } picture;
     /* How far letting go of what only its making needed is (enum StreamTidy), and how
      * far its caches are. */
     int tidies;

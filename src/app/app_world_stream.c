@@ -707,6 +707,11 @@ stream_commit(
     else
         app_world_job_commit(s->app, id, before);
     stream_stand_ins(s, region);
+    /* A frame-locked client does all of a rebuild inside the frame that asks for it: no
+     * frame was drawn that a picture of the old world could be kept of
+     * (render/viewport_blank.h), so what is near of the new one is in this frame's. */
+    if( App_FrameLocked(s->app) && s->view == WORLDVIEW_ROOT && s->picture == APP_WORLD_PICTURE_AS_IT_COMES )
+        s->picture = APP_WORLD_PICTURE_NEAR;
     RedrawRequest_Raise(&s->app->redraw_request);
 }
 
@@ -1339,7 +1344,7 @@ App_WorldStreamFinish(
 
     assert(s);
     assert(s->module);
-    s->waited = true;
+    s->picture = APP_WORLD_PICTURE_WHOLE;
     (void)stream_go_on(s);
     return s->region == s->wanted && WorldStream_Walkable(s->module) && !stream_making(s);
 }
@@ -1354,10 +1359,11 @@ App_WorldStreamRendered(struct App* app)
     {
         struct AppWorldStream* const s = app->world_streams.view[view];
 
-        if( !s || !s->module || !s->waited )
+        if( !s || !s->module || s->picture == APP_WORLD_PICTURE_AS_IT_COMES )
             continue;
         any |= stream_go_on(s);
-        s->waited = !WorldStream_Whole(s->module);
+        if( s->picture == APP_WORLD_PICTURE_NEAR ? s->near_seen : WorldStream_Whole(s->module) )
+            s->picture = APP_WORLD_PICTURE_AS_IT_COMES;
     }
     return any;
 }
