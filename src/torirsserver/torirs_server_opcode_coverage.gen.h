@@ -10,7 +10,7 @@
  *
  * Coverage by layer:
  *     64  VM core
- *    451  host commands
+ *    452  host commands
  *      9  host commands (db)
  *     10  host commands (inv)
  *      8  host commands (loc)
@@ -19,7 +19,7 @@
  *      2  host commands (param)
  *      8  host commands (player)
  *     18  host commands (poh)
- *    592  total, of 639 declared opcodes
+ *    593  total, of 640 declared opcodes
  */
 
 #ifndef SRC_TORIRSSERVER_TORIRS_SERVER_OPCODE_COVERAGE_GEN_H
@@ -27,8 +27,8 @@
 
 #include <stdint.h>
 
-#define TORIRSSERVER_OPCODE_COVERAGE_COUNT 592
-#define TORIRSSERVER_OPCODE_DECLARED_COUNT 639
+#define TORIRSSERVER_OPCODE_COVERAGE_COUNT 593
+#define TORIRSSERVER_OPCODE_DECLARED_COUNT 640
 
 /*
  * One past the highest opcode *value*, which is nothing like the number of
@@ -37,7 +37,7 @@
  * array by opcode wants this, not the count — using the count silently
  * treats every real opcode as out of range.
  */
-#define TORIRSSERVER_OPCODE_VALUE_LIMIT 11378
+#define TORIRSSERVER_OPCODE_VALUE_LIMIT 11379
 
 /* Ascending, so a lookup can binary-search. */
 static const uint16_t TORIRSSERVER_OPCODE_COVERAGE[TORIRSSERVER_OPCODE_COVERAGE_COUNT] = {
@@ -633,6 +633,7 @@ static const uint16_t TORIRSSERVER_OPCODE_COVERAGE[TORIRSSERVER_OPCODE_COVERAGE_
     11375, /* SS_OP_LOC_LIFETIME (host commands) */
     11376, /* SS_OP_LOC_SETLIFETIME (host commands) */
     11377, /* SS_OP_VESSEL_RESTORE_OWNED (host commands) */
+    11378, /* SS_OP_PLAYER_ACTIVE (host commands) */
 };
 
 #endif

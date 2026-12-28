@@ -661,10 +661,11 @@
 #define SS_OP_LOC_LIFETIME 11375
 #define SS_OP_LOC_SETLIFETIME 11376
 #define SS_OP_VESSEL_RESTORE_OWNED 11377
+#define SS_OP_PLAYER_ACTIVE 11378
 
 /** One past the highest opcode id; the size of any opcode-indexed table. */
-#define SS_OPCODE_MAX 11378
+#define SS_OPCODE_MAX 11379
 /** Opcodes the reference actually defines (the table is sparse). */
-#define SS_OPCODE_COUNT 639
+#define SS_OPCODE_COUNT 640
 
 #endif

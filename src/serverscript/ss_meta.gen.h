@@ -6,7 +6,7 @@
 /* Included by exactly one translation unit: ss_meta.c. */
 
 /* Opcode names, for traces and the loud stub's report. */
-static const char* const g_ss_opcode_names[11378] = {
+static const char* const g_ss_opcode_names[11379] = {
     [0] = "PUSH_CONSTANT_INT",
     [1] = "PUSH_VARP",
     [2] = "POP_VARP",
@@ -646,6 +646,7 @@ static const char* const g_ss_opcode_names[11378] = {
     [11375] = "LOC_LIFETIME",
     [11376] = "LOC_SETLIFETIME",
     [11377] = "VESSEL_RESTORE_OWNED",
+    [11378] = "PLAYER_ACTIVE",
 };
 
 /* Per-opcode stack signature and runtime-safety metadata.
@@ -655,7 +656,7 @@ static const char* const g_ss_opcode_names[11378] = {
  *
  * known == 0 means neither engine.rs2 nor MANUAL_META declared this
  * opcode, so its arity is unknown and it must not be executed. */
-static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11378] = {
+static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11379] = {
     [0] = { 0, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* PUSH_CONSTANT_INT */
     [1] = { 0, 0, 1, 0, 1, 0, 1, 0, 0x000, 0x000 }, /* PUSH_VARP */
     [2] = { 1, 0, 0, 0, 1, 0, 1, 0, 0x000, 0x000 }, /* POP_VARP */
@@ -1295,6 +1296,7 @@ static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11378] = {
     [11375] = { 2, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* LOC_LIFETIME */
     [11376] = { 3, 0, 0, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* LOC_SETLIFETIME */
     [11377] = { 1, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* VESSEL_RESTORE_OWNED */
+    [11378] = { 0, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* PLAYER_ACTIVE */
 };
 
 /* Trigger names, for script-name parsing and diagnostics. */

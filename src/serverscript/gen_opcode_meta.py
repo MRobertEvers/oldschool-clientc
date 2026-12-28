@@ -1968,6 +1968,15 @@ EXTRA_OPCODES: dict[str, tuple[int, int, int, int, int]] = {
     # friendchat_current()(string) -- the owner of the channel the player is
     # in now, "" for none
     "FRIENDCHAT_CURRENT": (11371, 0, 0, 0, 1),
+
+    # player_active()(boolean)
+    #
+    # Is there an active player at all? An npc's queue runs under the player who
+    # armed the entry and with none when an npc did, or when that player has
+    # logged out since, and `[ai_queue2,_]` has work that is only a player's.
+    # `finduid(uid)` cannot ask it: `uid` itself needs the player. No require
+    # mask, for the same reason.
+    "PLAYER_ACTIVE": (11378, 0, 0, 1, 0),
 }
 
 # ---------------------------------------------------------------------------

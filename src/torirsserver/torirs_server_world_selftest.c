@@ -2421,6 +2421,27 @@ selftest_npc_queue(
     return 0;
 }
 
+/*
+ * One npc's swing at another, as the combat walker runs it: `[ai_opnpc2,<type>]`
+ * with NO player bound (torirs_server_combat.c). With one bound, a script that
+ * needs a player passes here and aborts in the game.
+ */
+static int
+selftest_npc_swing_at_npc(
+    struct ToriRSServer* srv,
+    int type,
+    int slot,
+    int target_slot)
+{
+    struct ToriRSServerPlayer* saved_active = srv->active_player;
+    int rc;
+
+    ToriRSServer_WorldSetActive(srv, NULL);
+    rc = ToriRSServer_ScriptsRunTriggerNpc2(srv, SS_TRIGGER_AI_OPNPC2, type, -1, slot, target_slot);
+    ToriRSServer_WorldSetActive(srv, saved_active);
+    return rc;
+}
+
 /** Count active queue entries on an npc, whatever queue they name. */
 static int
 selftest_npc_queue_depth(
@@ -6757,6 +6778,85 @@ selftest_zuk_never_faces(
 }
 
 /*
+ * A hit on an npc that no player dealt: one npc's `npc_queue(2, $damage, 0)` on
+ * another (Goblin Village's soldiers, the God Wars factions), or a player's shot
+ * landing after he logged out. `[ai_queue2,_]` runs with no player bound, lands
+ * the hit, and must end there: what follows in `~npc_default_damage` pays the
+ * player who dealt it. A player's own hit still reaches those (Pest Control's
+ * zeal is the one read here).
+ */
+static void
+selftest_npc_hit_with_no_player(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    int const soldier =
+        ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "goblin_red_soldier_1");
+    int const in_game =
+        ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_pest_in_game");
+    int const zeal = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_pest_zeal");
+    int saved_in_game;
+    int saved_zeal;
+    int slot;
+    int hp;
+    int rc;
+
+    fprintf(stderr, "ToriRSServer selftest: an npc is hit with no player behind it\n");
+    selftest_reset_world(srv, player, 3222 >> 3, 3218 >> 3);
+    selftest_park_player(srv, 3222, 3214);
+    SELFTEST_CHECK(soldier >= 0 && in_game >= 0 && zeal >= 0,
+                   "npc hit: the soldier and Pest Control's varps resolve");
+    if( soldier < 0 || in_game < 0 || zeal < 0 )
+        return;
+    slot = ToriRSServer_WorldNpcSpawn(srv, soldier, 3219, 3220, 0);
+    SELFTEST_CHECK(slot >= 0, "npc hit: the soldier spawns");
+    if( slot < 0 )
+        return;
+    if( !ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir()) &&
+        !ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir_from_src()) )
+    {
+        fprintf(stderr, "  SKIP npc hit: no compiled script pack\n");
+        ToriRSServer_WorldNpcFree(srv, slot);
+        return;
+    }
+    saved_in_game = ToriRSServer_Varp(player, in_game);
+    saved_zeal = ToriRSServer_Varp(player, zeal);
+    ToriRSServer_VarpPut(player, in_game, 1);
+    ToriRSServer_VarpPut(player, zeal, 0);
+
+    hp = srv->npcs[slot].hitpoints;
+    ToriRSServer_WorldSetActive(srv, NULL);
+    rc = ToriRSServer_ScriptsRunNpcQueue(srv, SS_TRIGGER_AI_QUEUE1 + 1, soldier, slot, 1, 0);
+    ToriRSServer_WorldSetActive(srv, player);
+    SELFTEST_CHECK(rc == TORIRSSERVER_TRIGGER_RAN,
+                   "npc hit: with no player bound [ai_queue2,_] must end, not abort (got %d)",
+                   rc);
+    SELFTEST_CHECK(srv->npcs[slot].hitpoints == hp - 1,
+                   "npc hit: and the hit lands, %d -> %d",
+                   hp,
+                   srv->npcs[slot].hitpoints);
+    SELFTEST_CHECK(ToriRSServer_Varp(player, zeal) == 0,
+                   "npc hit: nobody is paid zeal for it, got %d",
+                   ToriRSServer_Varp(player, zeal));
+
+    hp = srv->npcs[slot].hitpoints;
+    rc = ToriRSServer_ScriptsRunNpcQueue(srv, SS_TRIGGER_AI_QUEUE1 + 1, soldier, slot, 1, 1);
+    SELFTEST_CHECK(rc == TORIRSSERVER_TRIGGER_RAN && srv->npcs[slot].hitpoints == hp - 1,
+                   "npc hit: a player's hit runs and lands (rc %d, %d -> %d)",
+                   rc,
+                   hp,
+                   srv->npcs[slot].hitpoints);
+    SELFTEST_CHECK(ToriRSServer_Varp(player, zeal) == 1,
+                   "npc hit: and he is paid zeal for it, got %d",
+                   ToriRSServer_Varp(player, zeal));
+
+    ToriRSServer_VarpPut(player, in_game, saved_in_game);
+    ToriRSServer_VarpPut(player, zeal, saved_zeal);
+    ToriRSServer_WorldNpcFree(srv, slot);
+    ToriRSServer_ScriptsFree(srv);
+}
+
+/*
  * The boss bar after a fade, onto a new npc of the SAME type.
  *
  * A fade hides `hpbar_hud:hp` and leaves the panel open; 2376 alone shows it
@@ -7326,6 +7426,7 @@ ToriRSServer_WorldSelftest(void)
     if( getenv("TORIRSSERVER_SELFTEST_ZUK_ONLY") )
     {
         selftest_zuk_never_faces(srv, player);
+        selftest_npc_hit_with_no_player(srv, player);
         fprintf(stderr, "ToriRSServer zuk selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("zuk");
@@ -9253,9 +9354,7 @@ ToriRSServer_WorldSelftest(void)
                             srv->npcs[war_target].max_hitpoints;
                         ToriRSServer_ZoneReset(srv);
                         ToriRSServer_CaptureBegin(srv, &attack_capture);
-                        war_ran = ToriRSServer_ScriptsRunTriggerNpc2(
-                            srv, SS_TRIGGER_AI_OPNPC2, npc_id, -1,
-                            slot, war_target);
+                        war_ran = selftest_npc_swing_at_npc(srv, npc_id, slot, war_target);
                         ToriRSServer_CaptureEnd(srv);
                         SELFTEST_CHECK(
                             war_ran == TORIRSSERVER_TRIGGER_RAN,
@@ -52462,6 +52561,8 @@ ToriRSServer_WorldSelftest(void)
                 for( int tick = 0; tick < 12; tick++ )
                 {
                     zuk->mode = TORIRSSERVER_NPCMODE_APPLAYER1 + 1 /* applayer2 */;
+                    if( tick % 4 == 0 )
+                        ToriRSServer_CombatHitNpc(srv, zuk_slot, 1, 1);
                     selftest_tick(srv);
                     moved |= zuk->x != home_x || zuk->z != home_z;
                     faced |= zuk->face_entity != home_face;
@@ -52473,17 +52574,16 @@ ToriRSServer_WorldSelftest(void)
                                "TzKal-Zuk must not chase the player; he left %d,%d for %d,%d",
                                home_x, home_z, zuk->x, zuk->z);
                 /*
-                 * And he must not TURN. `defaultmode=none` does not cover this
-                 * either: every mode at or above playerescape faces the player
-                 * before it decides whether to move, so a fixture npc that
-                 * cannot walk still tracked the player on the wire. The record
-                 * says turnspeed 0 and this end has to honour it — otherwise
-                 * the only thing stopping the rotation is the client's own copy
-                 * of the field, and a client on the unbaked cache turns him.
+                 * And he must not TURN, hit or not. His record keeps the
+                 * cache's turnspeed (32), so nothing at the client holds him
+                 * still: the server has to send him no face at all
+                 * (`selftest_zuk_never_faces` has the recordings). Until
+                 * 2026-12-14 the content stated turnspeed 0, and this asked for
+                 * that.
                  */
-                SELFTEST_CHECK(zuk->turnspeed == 0,
-                               "TzKal-Zuk's record should reach the server as turnspeed 0, "
-                               "got %d",
+                SELFTEST_CHECK(zuk->turnspeed == 32,
+                               "TzKal-Zuk's record should reach the server with the cache's "
+                               "turnspeed 32, got %d",
                                zuk->turnspeed);
                 SELFTEST_CHECK(!faced,
                                "TzKal-Zuk must not turn to face the player by ANY facing "
@@ -53635,8 +53735,7 @@ ToriRSServer_WorldSelftest(void)
                             srv->npcs[healer].combat_target_npc = -1;
                             srv->npcs[healer].combat_target = -1;
                             before = j->hitpoints;
-                            ToriRSServer_ScriptsRunTriggerNpc2(srv, SS_TRIGGER_AI_OPNPC2,
-                                                             healer_type, -1, healer, jad);
+                            selftest_npc_swing_at_npc(srv, healer_type, healer, jad);
                             for( int tick = 0; tick < 2; tick++ )
                                 selftest_tick(srv);
                             SELFTEST_CHECK(j->hitpoints == before + 5,
@@ -53658,8 +53757,7 @@ ToriRSServer_WorldSelftest(void)
                          * rather than in number.
                          */
                         j->hitpoints = j->max_hitpoints;
-                        ToriRSServer_ScriptsRunTriggerNpc2(srv, SS_TRIGGER_AI_OPNPC2, healer_type,
-                                                         -1, healer >= 0 ? healer : jad, jad);
+                        selftest_npc_swing_at_npc(srv, healer_type, healer >= 0 ? healer : jad, jad);
                         for( int tick = 0; tick < 3; tick++ )
                             selftest_tick(srv);
                         for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
@@ -67659,6 +67757,7 @@ ToriRSServer_WorldSelftest(void)
     selftest_apmeng_engine(srv, player);
     selftest_hpbar_reshow(srv, player);
     selftest_zuk_never_faces(srv, player);
+    selftest_npc_hit_with_no_player(srv, player);
     selftest_welcome_motw(srv, player);
     selftest_reset_world(srv, player, 402, 402);
 

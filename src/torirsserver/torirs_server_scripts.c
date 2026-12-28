@@ -14833,6 +14833,13 @@ script_command(
         SSVM_PushInt(state, player ? player->pid + 1 : 0);
         return 1;
 
+    /* `player_active()(boolean)` -- the script's own primary player, not the
+     * server's binding (`player` falls back to that). */
+    case SS_OP_PLAYER_ACTIVE:
+        SSVM_PushInt(
+            state, SSVM_ActiveSlot(state, SSVM_ENT_PLAYER, SSVM_PRIMARY) != NULL ? 1 : 0);
+        return 1;
+
     case SS_OP_NPC_FINDHERO:
     {
         /*
