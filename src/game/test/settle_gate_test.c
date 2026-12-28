@@ -59,6 +59,8 @@ test_each_frame_condition_holds_the_frame(void)
     CHECK(!SettleGate_FrameSettled(&in), "settle pending");
     in = quiet(), in.packet_runner_had_work = true;
     CHECK(!SettleGate_FrameSettled(&in), "packet runner latch");
+    in = quiet(), in.first_world_waits = true;
+    CHECK(!SettleGate_FrameSettled(&in), "packets waiting for the first world");
     in = quiet(), in.server_tick_open = true;
     CHECK(!SettleGate_FrameSettled(&in), "server tick open");
     in = quiet(), in.clientscripts_held = 1;
@@ -87,6 +89,7 @@ test_reason_order_and_names(void)
     printf("TEST: the reason is the first holding condition, with today's names\n");
     in.frame_settle_pending = true;
     in.packet_runner_had_work = true;
+    in.first_world_waits = true;
     in.server_tick_open = true;
     in.clientscripts_held = 1;
     CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK,
@@ -94,7 +97,9 @@ test_reason_order_and_names(void)
     in.packet_runner_had_work = false;
     CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_FRAME_SETTLE_PENDING, "settle second");
     in.frame_settle_pending = false;
-    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_SERVER_TICK_OPEN, "tick third");
+    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_FIRST_WORLD_WAITS, "the first world third");
+    in.first_world_waits = false;
+    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_SERVER_TICK_OPEN, "tick fourth");
     in.server_tick_open = false;
     CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_PENDING_CLIENTSCRIPTS, "scripts last");
 
@@ -121,6 +126,8 @@ test_packet_transaction_and_pump(void)
     printf("TEST: the packet transaction and the frame's pump\n");
     in = quiet(), in.packet_runner_had_work = true;
     CHECK(SettleGate_PacketTransactionOpen(&in) && SettleGate_PacketPumpWanted(&in), "packet latch");
+    in = quiet(), in.first_world_waits = true;
+    CHECK(SettleGate_PacketTransactionOpen(&in) && SettleGate_PacketPumpWanted(&in), "the first world");
     in = quiet(), in.server_tick_open = true;
     CHECK(SettleGate_PacketTransactionOpen(&in) && SettleGate_PacketPumpWanted(&in), "open tick");
     in = quiet(), in.clientscripts_held = 3;

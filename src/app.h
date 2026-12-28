@@ -3323,6 +3323,11 @@ App_WorldJobBuiltScene(struct App const* app);
 int
 App_WorldWindowFull(struct App const* app);
 
+/* Is a first world (a login, a reconnect onto nothing) being made? The packets
+ * behind its REBUILD, the gameframe's among them, wait for its region. */
+int
+App_WorldFirstWaits(struct App const* app);
+
 /** A zone packet held for the window's swap (zone_exec_or_hold). */
 void
 App_WorldWindowNoteHold(struct App* app);

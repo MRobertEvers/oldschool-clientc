@@ -6,6 +6,7 @@
 static char const* const k_reason_names[SETTLE_GATE_REASON_COUNT] = {
     [SETTLE_GATE_REASON_FRAME_SETTLE_PENDING] = "settled:frame_settle_pending",
     [SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK] = "settled:packet_runner_had_work",
+    [SETTLE_GATE_REASON_FIRST_WORLD_WAITS] = "settled:first_world_waits",
     [SETTLE_GATE_REASON_SERVER_TICK_OPEN] = "settled:server_tick_open",
     [SETTLE_GATE_REASON_PENDING_CLIENTSCRIPTS] = "settled:pending_clientscripts",
 };
@@ -15,7 +16,7 @@ SettleGate_FrameSettled(struct SettleGateInput const* in)
 {
     assert(in);
     return !in->frame_settle_pending && !in->packet_runner_had_work &&
-           !in->server_tick_open && in->clientscripts_held == 0 &&
+           !in->first_world_waits && !in->server_tick_open && in->clientscripts_held == 0 &&
            in->script_requests == 0;
 }
 
@@ -32,6 +33,8 @@ SettleGate_FrameUnsettledReason(struct SettleGateInput const* in)
         return SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK;
     if( in->frame_settle_pending )
         return SETTLE_GATE_REASON_FRAME_SETTLE_PENDING;
+    if( in->first_world_waits )
+        return SETTLE_GATE_REASON_FIRST_WORLD_WAITS;
     if( in->server_tick_open )
         return SETTLE_GATE_REASON_SERVER_TICK_OPEN;
     return SETTLE_GATE_REASON_PENDING_CLIENTSCRIPTS;
@@ -49,7 +52,8 @@ bool
 SettleGate_PacketTransactionOpen(struct SettleGateInput const* in)
 {
     assert(in);
-    return in->packet_runner_had_work || in->server_tick_open || in->clientscripts_held > 0;
+    return in->packet_runner_had_work || in->first_world_waits || in->server_tick_open ||
+           in->clientscripts_held > 0;
 }
 
 bool
@@ -71,11 +75,12 @@ SettleGate_ReasonPacketSide(enum SettleGateReason reason)
 {
     assert(reason >= 0);
     assert(reason < SETTLE_GATE_REASON_COUNT);
-    /* All four: the owed script settle, the main queue's latch, the tick, the
-     * scripts' requests. Stated as a switch-free table of one answer so a
+    /* All five: the owed script settle, the main queue's latch, the packets that
+     * wait for the first world, the tick, the scripts' requests. Stated as a switch-free table of one answer so a
      * reason added later has to be classed here. */
     return reason == SETTLE_GATE_REASON_FRAME_SETTLE_PENDING ||
-           reason == SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK || reason == SETTLE_GATE_REASON_SERVER_TICK_OPEN ||
+           reason == SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK ||
+           reason == SETTLE_GATE_REASON_FIRST_WORLD_WAITS || reason == SETTLE_GATE_REASON_SERVER_TICK_OPEN ||
            reason == SETTLE_GATE_REASON_PENDING_CLIENTSCRIPTS;
 }
 

@@ -9,12 +9,12 @@
  *
  *   - The FRAME is settled (SettleGate_FrameSettled): the live UI tree may be
  *     published. No script settle is owed on the main queue, the main
- *     queue's last drain left no work, no server tick is half
- *     applied, no RUNCLIENTSCRIPT is held for its fence, and the CS2 host has
+ *     queue's last drain left no work, the packets do not wait for the
+ *     first world, no server tick is half applied, no RUNCLIENTSCRIPT is held for its fence, and the CS2 host has
  *     no request to the App left undrained (a TRIGGEROPLOCAL, a close-modal,
  *     a pause-button resume, a social send). When it is not, the reason
  *     (SettleGate_FrameUnsettledReason) names the first of the main queue's
- *     latch, the owed settle and the open tick that holds; anything after
+ *     latch, the owed settle, the first world and the open tick that holds; anything after
  *     those -- a held script or an undrained host request -- is reported as
  *     pending clientscripts.
  *
@@ -25,7 +25,8 @@
  *     (app_turn_tick); the ticks themselves run under it. What the head is
  *     is not asked.
  *   - The PACKET TRANSACTION is open (SettleGate_PacketTransactionOpen): the
- *     main queue was left with work, a server tick is open, or a script is
+ *     main queue was left with work, the packets wait for the first world, a
+ *     server tick is open, or a script is
  *     held. While it is, no widget hook may observe the tree.
  *   - The packet pipeline wants a PUMP (SettleGate_PacketPumpWanted): its
  *     transaction is open, or a packet is queued, or a background world job
@@ -54,6 +55,9 @@ struct SettleGateInput
     bool packet_runner_had_work;
     /** A fenced server tick has started applying and has not closed. */
     bool server_tick_open;
+    /** The packets behind the first REBUILD wait for its region: there is no world
+     *  they could go to, and the gameframe is among them. */
+    bool first_world_waits;
     /** RUNCLIENTSCRIPTs held for the tick fence. */
     int clientscripts_held;
     /** What the client scripts asked for and has not been done
@@ -76,6 +80,7 @@ enum SettleGateReason
 {
     SETTLE_GATE_REASON_FRAME_SETTLE_PENDING = 0,
     SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK,
+    SETTLE_GATE_REASON_FIRST_WORLD_WAITS,
     SETTLE_GATE_REASON_SERVER_TICK_OPEN,
     /** A held script, or any undrained CS2 host request. */
     SETTLE_GATE_REASON_PENDING_CLIENTSCRIPTS,
@@ -101,7 +106,7 @@ SettleGate_ReasonName(enum SettleGateReason reason);
  * Is this reason the PACKET SIDE's (the frame contract, app.h): the only
  * side that may withhold a frame. Every reason the gate has is: the owed
  * script settle (scripts on the main queue), the main queue's latch, the
- * open server tick, and held scripts or undrained host requests (the
+ * packets that wait for the first world, the open server tick, and held scripts or undrained host requests (the
  * scripts' own requests). An ordinary task on the parallel queue, or a job
  * on the background queue, is not an input here at all.
  */

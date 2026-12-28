@@ -701,6 +701,13 @@ app_world_window_no_scene(struct App const* app)
 }
 
 int
+App_WorldFirstWaits(struct App const* app)
+{
+    assert(app);
+    return WorldRebuildJob_Pending(&app->world_job) && app_world_window_no_scene(app);
+}
+
+int
 App_WorldWindowFull(struct App const* app)
 {
     assert(app);

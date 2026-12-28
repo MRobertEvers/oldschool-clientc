@@ -790,7 +790,11 @@ app_pump_net_packets(struct App* app)
             continue;
         }
         /* A window at its bound (App_WorldWindowFull) keeps nothing more: the
-         * packets wait in the link until the job, finishing now, commits. */
+         * packets wait in the link until the job, finishing now, commits. The
+         * main queue is empty: its latch is not set, and the frames go on. The
+         * packets behind the first REBUILD are the gameframe's too: they hold the
+         * frame by a reason of their own (App_WorldFirstWaits), and the last
+         * picture stands. A tick they stand in the middle of holds it as well. */
         if( App_WorldJobPending(app) && App_WorldWindowFull(app) )
         {
             /* The server is heard while its packets wait: the job has no
@@ -800,7 +804,6 @@ app_pump_net_packets(struct App* app)
             if( app->net && ToriRS_Network_HasPacket(app->net) )
                 NetLinkWatch_NotePacket(&app->net_link, FrameClockSerial_LastFrameMs(&app->frame_clock.serial));
             app->rebuild_window.pump_waits++;
-            TaskRunner_SetHadWork(&app->packet_runner, 1);
             break;
         }
 
