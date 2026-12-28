@@ -205,6 +205,9 @@ struct ToriRS_Task
     /* The pump in which its next unit was refused. It is not run again in that
      * pump; the other tasks are, while the slice lasts. */
     uint32_t spent_pump;
+    /* The pass (TaskRunner::passes) in which it answered MORE of its own accord: it
+     * has no other turn in that one. */
+    long gave_way;
     /* A detached SAVE (App_TaskDetachSave): its owner finishes it at exit
      * (App_TaskDetachedFinish) rather than dropping it with the queue. */
     uint8_t finish_at_exit;

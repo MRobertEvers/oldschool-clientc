@@ -436,6 +436,20 @@ task_runner_first(struct TaskRunner const* runner)
     return runner->queue->head && !runner->queue->head->parked ? runner->queue->head : NULL;
 }
 
+/* The oldest that has not given way in this pass, or NULL. */
+static inline struct ToriRS_Task*
+task_runner_oldest(struct TaskRunner const* runner)
+{
+    for( struct TaskReady* place = runner->queue->ready.oldest; place; place = place->next )
+    {
+        struct ToriRS_Task* const task = TASK_READY_OF(place, struct ToriRS_Task, ready);
+
+        if( task->gave_way != runner->passes )
+            return task;
+    }
+    return NULL;
+}
+
 /* The one after `task`, whose age is `age`; `task` is NULL when it has ended. */
 static inline struct ToriRS_Task*
 task_runner_next(
@@ -647,9 +661,11 @@ task_runner_refused(
  * One pass: land what has arrived, run every task that can run, send what
  * they asked for.
  *
- * The walk is over the ready ones, the oldest first, and one is passed over only
- * in a pass given a deadline, once it has had its turn this pump and the slice is
- * up. A task that awaits another (PT_TASK_AWAITSELF) runs its child inline, in its
+ * With no deadline the next turn is always the oldest ready task's, whatever its
+ * last one woke, so a pass ends when none is ready; one that gave way of its own
+ * accord has no second turn in it. With a deadline, or for one tree of work, the
+ * walk goes once over the ready ones, the oldest first, and one is passed over once it has
+ * had its turn this pump and the slice is up. A task that awaits another (PT_TASK_AWAITSELF) runs its child inline, in its
  * own turn, so a chain stays a chain. What a turn gives the queue (Task_Spawn) or
  * wakes behind it belongs to THIS pass: a fan-out's reads are meant to go out
  * together.
@@ -683,6 +699,8 @@ TaskRunner_Step(struct TaskRunner* runner)
     int render = 0;
     int spent = 0;
     int timed;
+    /* After each turn the oldest that is ready is next, not the one after it. */
+    int oldest;
     /* A task whose unit was refused was passed over. */
     int passed_refused = 0;
     struct TaskProfPass prof;
@@ -692,6 +710,7 @@ TaskRunner_Step(struct TaskRunner* runner)
     assert(runner->pass);
     assert(runner->px);
     timed = runner->pass->slice.deadline_us != 0;
+    oldest = runner->parallel && !timed && !runner->only;
     TaskProf_PassBegin(runner, &prof, timed);
     runner->passes++;
     TaskRunnerTelemetry_Pass(&runner->telemetry);
@@ -701,7 +720,8 @@ TaskRunner_Step(struct TaskRunner* runner)
     ToriRS_IO_Settle(runner->pass->door);
 
     runner->stepping++;
-    for( task = task_runner_first(runner); task && !render; task = task_runner_next(runner, task, age) )
+    for( task = task_runner_first(runner); task && !render;
+         task = oldest ? task_runner_oldest(runner) : task_runner_next(runner, task, age) )
     {
         struct TaskRunnerTaskTelemetry* row;
         int had_turn;
@@ -777,6 +797,8 @@ TaskRunner_Step(struct TaskRunner* runner)
             render = 1;
         else
             ran = 1;
+        if( step == TORIRS_STEP_MORE )
+            task->gave_way = runner->passes;
         if( step == TORIRS_STEP_MORE && task->unit.amount > 0 )
         {
             task_runner_refused(runner, task);

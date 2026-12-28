@@ -119,6 +119,9 @@ struct Parent
     int resumes;
     int* pass_clock;
     int add_null;
+    /* What it had counted when it got through its join. */
+    int* got_landed;
+    int* got_refused;
 };
 
 static enum ToriRS_TaskStep
@@ -141,6 +144,10 @@ Parent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
         TEST_CHECK(Task_Spawn(&self->task, NULL, &self->pending) == 0);
     PT_TASK_JOIN(pending);
     self->joined_in_pass = *self->pass_clock;
+    if( self->got_landed )
+        *self->got_landed = self->landed;
+    if( self->got_refused )
+        *self->got_refused = self->refused;
     PT_END(&self->pt);
 }
 
@@ -165,6 +172,8 @@ test_fanout_joins_when_every_sibling_ends(void)
     struct TaskRunner runner = { 0 };
     struct PlatformX_IO px = { 0 };
     int pass_clock = 0;
+    int landed = 0;
+    int refused = 0;
     struct Parent* parent;
 
     runner.queue = ToriRS_TaskQueue_New();
@@ -172,13 +181,14 @@ test_fanout_joins_when_every_sibling_ends(void)
     runner.px = &px;
     runner.parallel = 1;
 
-    /* 200 siblings, every fourth refusing: far past the slot table's opening
-     * size, so the fan-out also exercises its growth. */
+    /* 200 siblings, every fourth refusing. */
     parent = new_parent(200, 4, &pass_clock);
+    parent->got_landed = &landed;
+    parent->got_refused = &refused;
     ToriRS_TaskQueue_Add(runner.queue, &parent->task);
 
-    /* Pass 1: the parent fans out and parks; every sibling runs and yields
-     * for its read -- all in this one pass, which is the whole point. */
+    /* Pass 1: the parent fans out and parks; every sibling runs and gives way,
+     * all in this one pass, which is the whole point. */
     pass_clock = 1;
     TEST_CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_PROGRESSED);
     TEST_CHECK(parent->pending == 200);
@@ -190,21 +200,76 @@ test_fanout_joins_when_every_sibling_ends(void)
         TEST_CHECK(started_now == 200);
     }
 
-    /* Pass 2: every sibling resumes and ends -- landed or refused alike --
-     * and the count reaches zero. The parent is parked as BLOCKED (its wait
-     * is on the frame queue's progress, not on a read of its own), so it is
-     * stepped again and gets through in pass 3. */
+    /* Pass 2: every sibling goes on and ends, landed or refused alike; the last
+     * of them wakes the parent, which is the oldest and gets through its join in
+     * the same pass. */
     pass_clock = 2;
-    TaskRunner_Step(&runner);
-    TEST_CHECK(parent->pending == 0);
-    TEST_CHECK(parent->landed == 150);
-    TEST_CHECK(parent->refused == 50);
-
-    pass_clock = 3;
     TEST_CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_IDLE);
     TEST_CHECK(runner.queue->head == NULL);
-    /* joined_in_pass is read off the freed parent: copy what we need first. */
-    printf("ok - 200 siblings (50 refusing) go out in one pass and join in the next\n");
+    TEST_CHECK(landed == 150);
+    TEST_CHECK(refused == 50);
+    printf("ok - 200 siblings (50 refusing) go out in one pass and are joined in the next\n");
+
+    ToriRS_TaskQueue_Free(runner.queue);
+    ToriRS_Pass_Free(runner.pass);
+}
+
+/* On its second turn it looks whether the parent had got through. */
+struct Bystander
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    int const* landed;
+    int* saw;
+};
+
+static enum ToriRS_TaskStep
+Bystander_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
+{
+    struct Bystander* self = (struct Bystander*)base;
+    (void)pass;
+    PT_BEGIN(&self->pt);
+    PT_YIELD(&self->pt);
+    *self->saw = *self->landed;
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_bystander_vtable = { .step = Bystander_Step, .free = test_task_free_libc };
+
+static void
+test_what_a_turn_wakes_goes_before_the_younger(void)
+{
+    struct TaskRunner runner = { 0 };
+    struct PlatformX_IO px = { 0 };
+    int pass_clock = 0;
+    int landed = 0;
+    int saw = 0;
+    struct Parent* parent;
+    struct Bystander* bystander;
+
+    runner.queue = ToriRS_TaskQueue_New();
+    runner.pass = ToriRS_Pass_New();
+    runner.px = &px;
+    runner.parallel = 1;
+    parent = new_parent(2, 0, &pass_clock);
+    parent->got_landed = &landed;
+    ToriRS_TaskQueue_Add(runner.queue, &parent->task);
+    TEST_CHECK(TaskRunner_Step(&runner) == TASK_RUNNER_PROGRESSED);
+
+    bystander = calloc(1, sizeof(*bystander));
+    TEST_CHECK(bystander);
+    bystander->task.vtable = &k_bystander_vtable;
+    strcpy(bystander->task.name, "bystander");
+    bystander->landed = &landed;
+    bystander->saw = &saw;
+    PT_INIT(&bystander->pt);
+    ToriRS_TaskQueue_Add(runner.queue, &bystander->task);
+
+    /* The second loader's end wakes the parent, behind the walk by now. */
+    while( TaskRunner_Step(&runner) != TASK_RUNNER_IDLE )
+        ;
+    TEST_CHECK(saw == 2);
+    printf("ok - what a turn wakes goes before the younger ones\n");
 
     ToriRS_TaskQueue_Free(runner.queue);
     ToriRS_Pass_Free(runner.pass);
@@ -275,6 +340,7 @@ int
 main(void)
 {
     test_fanout_joins_when_every_sibling_ends();
+    test_what_a_turn_wakes_goes_before_the_younger();
     test_refusals_do_not_stall_the_join();
     test_nothing_to_load_joins_at_once();
     printf("task-join: all tests passed\n");
