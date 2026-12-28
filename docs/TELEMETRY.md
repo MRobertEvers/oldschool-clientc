@@ -295,9 +295,8 @@ hash since 49f4a09dc9). Two sides say one line each a window presented:
   the frame handed the renderer since the previous present: `zones` begun,
   `adds` (their records), `drops`, `kept` (ZONE_KEEPs), `rebinds` (the kept
   zones' records re-bound to the new scene's elements), `keep_fallbacks`
-  (zones the rules would have kept and were sent after all: a stage's keep
-  whose drawn zone went before the adoption, or one whose records did not
-  match the drawn zone's), `rule_refused` (zones held at a coordinate of the
+  (zones the rules would have kept and were sent after all: one whose records
+  did not match the drawn zone's), `rule_refused` (zones held at a coordinate of the
   next window that the reuse rule refused, or had no facts to judge) and
   `dirty_refused` (refused as dirty -- a varp re-placed a multiloc about it --
   or an add lost). A present's own drops (the zones the window did not keep)
@@ -313,14 +312,12 @@ hash since 49f4a09dc9). Two sides say one line each a window presented:
   and `bytes` (the zones uploaded for it before the present, or after it for
   "whole"), `frames` (from the first ZONE_BEGIN after the previous present
   to the present, or from the present to whole); since the previous line
-  (a present's counts are the stage's, a whole's the replace path's) the
-  buffers the zones took -- `made` (a new GPU buffer: glBufferData /
+  the buffers the zones took -- `made` (a new GPU buffer: glBufferData /
   CreateVertexBuffer), `reused` (off the free list), of them `reused_up` (a
   class larger, TRSPK_ZONE_CLASS_UP) -- and `chunked` (zone bakes that spanned
   more than one frame step, THE CHUNKED BAKE); and `pool_mb` (`gpu_mb` in the
   lines: the zones' and the free list's GPU buffers, and on the ES3 lanes the
-  static group's pages). A stage's `gpu_stage_prepared` counts its pending
-  zones (sent, not kept). Under rebuild_timing the ES lanes also print one
+  static group's pages). Under rebuild_timing the ES lanes also print one
   `es3_pool: made kb= us= frame= pool_mb=` / `es2_pool: made ...` line a
   buffer made (what one creation cost), `es3_pool: deleted` a buffer deleted,
   and on Android `es3_pool: refused {json}` / `es2_pool: refused` where the
@@ -337,66 +334,38 @@ base=x,z kind= pool= safe=n/169 unsafe_large= unsafe_edge= missing_loc=
 missing_seq= missing_texture=`. `TORIRS_ZONE_FACTS_DEBUG=1` (stderr) names
 every mark.
 
-## World rebuilds: why staged or not, and what it cost
+## World rebuilds: what one cost
 
-A background rebuild builds the next scene beside the drawn one (the stage)
-unless the decision refuses it, in which case the commit builds it in place
-in one long frame (src/app/app_world_job.c; the rule is
-`WorldRebuildJob_StageDecide`, engine/world_builder/world_rebuild_job.h).
-Three events on the web (web_events, long_frame), and the same as
-`world_job:` / `world_job_summary:` lines natively under rebuild_timing /
-TORIRS_LONG_FRAME_LOG:
+A background rebuild makes the new window's region (heights, collision, what
+the game reads) beside the old one, commits it in one step, and then makes the
+picture zone by zone, each new zone taking the old one's place as it lands
+(src/app/app_world_job.c, app_world_region.c, app_world_stream.c). The same
+events on the web and natively, as `world_job:` / `world_stream:` /
+`world_job_summary:` lines under rebuild_timing / TORIRS_LONG_FRAME_LOG:
 
-- **`world_job_stage`** (web_events), one per decision: `at` (`start` --
-  the REBUILD, which also chooses threaded or inline; `gathered` -- the
-  inline build's, after its gather; `built` -- the threaded one's, once the
-  worker says the real size), `outcome` (`staged` | `in_place`), `gate`
-  (`fits`, or the one that refused: `config` = `[memory] world_stage_mb=0`,
-  `elements` = the scene's element id space, `heap` = the heap's fixed
-  budget, `device` = Android's device rule), `threaded` and `thread_why`
-  (empty when threaded; else `would_not_fit`, `disabled_env`,
-  `disabled_setting`, `no_worker_service`, `unsupported_dat1`,
-  `not_admitted` -- no worker thread, frame-locked, a worker lost, or no
-  room -- or, once a threaded conversation was abandoned, its reason: `lost
-  its thread`, ...), `low_memory` and `low_memory_why`
-  (TORIRS_LOW_MEMORY / _WHY). The elements gate: `el_live`, `el_estimate`,
-  `el_headroom`, `el_limit`. The heap gate: `heap_mb` (the heap in use it
-  decided on: `heap_tracked_mb`, the memory tree's process total, or on the
-  web `heap_brk_mb`, the allocator's break -- holes and untracked blocks
-  included -- when that is higher), `heap_budget_mb` (the page's
-  reservation; 0: no fixed budget, not asked), `heap_margin_mb` (64, 128 in
-  low memory), `heap_need_mb` (the second scene's CPU bytes:
-  `el_estimate` x `heap_b_per_el`, which is `measured` from this session's
-  staged rebuilds or the `seed`). The GPU, reported and never
-  refused on: `gpu_mb` (the drawn zones' filled bytes), `gpu_need_max_mb`
-  (the stage if no zone were kept), `gpu_cap_mb` and `gpu_cap` (what set it:
-  `lane_two_scenes`, `lane_low_memory`, `env` = TORIRS_GPU_WORLD_CAP_MB,
-  `none`), `prebake` (`whole` when that upper bound fits the cap, else
-  `part`: the renderer prebakes new zones up to the cap and bakes the rest
-  after the present), `device_cap_mb`. Replaces `world_job_stage {crowded}`
-  and `world_job_stage_refused {heap_mb, reserve_mb, need_mb}` (whose
-  names meant GPU in use / GPU cap / need whenever a GPU cap was set).
-- **`long_frame`** (long_frame) inside a rebuild's window -- the job's frames
-  from its start to its present and 10 after -- is sent for every frame
+- **`world_stream:`** (rebuild_timing), one per window whose picture is whole:
+  milliseconds after the REBUILD at which the player can walk (`walkable`, the
+  commit), the nearest 3x3 zones are drawn (`near`: nothing of a window shows
+  before) and every zone is (`whole`), the last two in `frames` after the
+  commit too; `zones` in the window, `older` (places an old zone stood in for
+  the new one), `edges` (old zones made again because they were on the old
+  window's edge), `carried` (old zones that were the new ones, no work at all),
+  `kept` (their buffers kept by the renderer), and the most zones that were
+  `waiting` to be made and `held` as made and not yet shown.
+- **`long_frame`** (long_frame) inside a rebuild's window -- the frames
+  from its start to its last zone and 10 after -- is sent for every frame
   whose own work is over 16.7 ms (not only past the long-frame threshold),
   at most 40 a window and 600 a session on a budget of its own, with `rbw`:
   `before` (the job pending), `commit` (the swap and the finish, or a
   cancel) or `after`.
 - **`world_job_summary`** (long_frame), ONE per rebuild when its window ends:
-  `zone`, `end` (`committed` | `cancelled`), `outcome`, `gate` (`other`:
-  built in place for a reason no gate names -- the worker refused the
-  scene's size, the store lacked a record), `threaded`, `thread_why`, `swap`
-  (`prepared`, `nothing_staged`, `forced_window` -- the window full or the
-  local player off the drawn scene -- or `forced_rig`; no clock forces a
-  swap: `forced_deadline` went 2026-12-14, the owner's "it should just
-  finish when it finishes") and `prep_frames`, `frames`
-  (the job's start to its present, the commit frame included) and `ms`,
+  `zone`, `end` (`committed` | `cancelled`), `frames` (the job's start to its
+  last zone) and `ms`,
   `after` (frames counted after it), `over16` (frames over 16.7 ms of work in
   the whole window) with `over16_before` / `over16_after` (the rest is the
   commit frame), `commit_ms`, `worst_ms` / `worst_at` / `worst_ph` /
   `worst_ph_ms` (the longest frame, where it fell and its top phase),
-  `heap_start_mb` / `heap_peak_mb` (tracked; the peak includes the moment
-  both scenes are resident, just before the commit frees the old one),
+  `heap_start_mb` / `heap_peak_mb` (tracked),
   `gpu_start_mb` / `gpu_peak_mb` (the zones' filled bytes), `restarts` and
   `sent` (the window's long_frame events). A job that begins inside the
   previous one's 10 frames after closes that window early, and its summary
