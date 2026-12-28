@@ -197,7 +197,7 @@ CacheLibraryTask_End(
 {
     if( self->pending > 0 )
         Assets_Unjoin(assets, &self->pending);
-    WorldLoadGatherOut_Reset(&self->out);
+    WorldGatherOut_Reset(&self->out);
     ToriRS_Trigger_Retire(&self->answered);
     ToriMem_Free(ToriMem_Assets(), self->asked);
     ToriMem_Free(ToriMem_Assets(), self->outcomes);
@@ -251,21 +251,10 @@ CacheLibraryTask_Gather(
     assert(need->square_count <= CACHE_LIBRARY_SQUARES_MAX);
     for( int i = 0; i < need->square_count * 2; i++ )
         squares[i] = need->squares[i];
-    WorldLoadGatherOut_Reset(&self->out);
+    WorldGatherOut_Reset(&self->out);
     self->out.textures_listed = textures_listed;
     self->out.models_listed = 1;
-    memset(&self->report, 0, sizeof(self->report));
-    self->gather = CreateTask_WorldGatherFor(
-        provider,
-        queue,
-        squares,
-        need->square_count,
-        need->zone_x,
-        need->zone_z,
-        need->scene_size,
-        need->instance ? need->templates : NULL,
-        &self->report,
-        &self->out);
+    self->gather = CreateTask_WorldGather(provider, squares, need->square_count, &self->out);
     (void)Task_SpawnOn(&self->task, queue, self->gather, &self->gather_join);
 }
 

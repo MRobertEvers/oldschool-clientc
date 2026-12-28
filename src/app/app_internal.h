@@ -147,7 +147,6 @@ app_from_side_app_host(struct SideAppHost* host)
 #include "engine/uitree_builder/task_interface_open.h"
 #include "engine/uitree_cmd_render.h"
 #include "engine/uitree_role_load.h"
-#include "engine/world_builder/task_world_load.h"
 #include "engine/world_builder/world_builder.h"
 #include "game/preview_state.h"
 #include "game/rs_attack_option.h"

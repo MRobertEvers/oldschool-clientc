@@ -126,7 +126,6 @@
 #include "coop/bridge/coop_bridge.h"
 #include "engine/world_builder/world_ask.h"
 #include "worldstream/worldstream.h"
-#include "engine/world_builder/task_world_load.h"
 #include "engine/world_builder/world_load_state.h"
 #include "toridraw_scene.h"
 #include "toridraw_sprite.h"
@@ -483,8 +482,8 @@ struct AppRebuildWindow
     /* The root World's cycle at the REBUILD whose job is pending (every
      * App_WorldJobStart), and while that job's commit finishes the load, how
      * many cycles later than the REBUILD it is: the loc sequences the commit
-     * binds late are advanced by that much, so they run on the clock a
-     * blocking build at the REBUILD would have started them on. */
+     * binds late are advanced by that much, so they run on the REBUILD's
+     * clock. */
     int job_start_cycle;
     int commit_seq_lag;
     /** The packets held for the window that is coming, held[held_next ..
@@ -754,7 +753,7 @@ struct App
      *
      *   1. WHO WITHHOLDS A FRAME: the packet side, and nothing else. An
      *      unfinished task on the main queue (a packet, a mount, the boot,
-     *      the tick latch, a blocking rebuild inside its packet task, a client
+     *      the tick latch, a client
      *      script -- its settle run to its fixed point before the frame is
      *      shown) or a script settle still owed (frame_settle_pending). No
      *      frame while the main queue has work, unless its head asked for one
@@ -3215,16 +3214,6 @@ App_WorldAskRules(
     struct WorldAsk* ask);
 
 /**
- * Before a root-scene build: hand `builder` the low-memory rules (App::lowmem)
- * and the level the build is for -- the player's (the reference's
- * ClientBuild.minusedlevel = minusedlevel at checkScene).
- */
-void
-App_WorldBuildPrepare(
-    struct App* app,
-    struct WorldBuilder* builder);
-
-/**
  * After a scene build has landed: what the reference client drops from its
  * caches at the end of Client.mapBuild, explicitly. Every mode: the source
  * models only the build read (`LocType.mc1.clear()`;
@@ -3453,9 +3442,8 @@ App_WorldDrainEntityRemovedFor(
     struct World* world);
 
 /** Post-load wiring (height fn, texture sync, minimap bake, and the
- * server ack for a REBUILD_NORMAL-driven load). Runs at the tail of the world
- * load: the fire-and-forget path wires it as Task_WorldLoad's on_done; the
- * server-driven path, which awaits the load, calls it directly after the await.
+ * server ack for a REBUILD_NORMAL-driven load). Runs when a new root world is
+ * the game's (app_world_job_commit).
  * Camera is only placed for non-server-driven loads — a rebuild shifts the
  * existing camera instead (deob field3239 -= dx<<7).
  */

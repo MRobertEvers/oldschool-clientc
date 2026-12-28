@@ -32,7 +32,7 @@ measure() {
         printf '%-14s %8s MB   NO LOGIN -- number is meaningless (%s)\n' "$lane" "$mb" "$log"
         return 1
     fi
-    if ! grep -q "world_load:" "$log" 2>/dev/null; then
+    if ! grep -q "world_gather:" "$log" 2>/dev/null; then
         printf '%-14s %8s MB   NO WORLD -- number is meaningless (%s)\n' "$lane" "$mb" "$log"
         return 1
     fi

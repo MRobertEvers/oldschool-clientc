@@ -55,9 +55,9 @@ BOUND = {
          "src:library/cache_library_client", "src:library/cache_library_absent"],
         ["port", "profile"],
         [MEM, "asyncio.h", "engine/asset_requests.h", "engine/cache_provider.h", "engine/dat2/dat2_tasks.h",
-         "engine/world_builder/task_world_load.h", "platform/platform_io.h", "platform/platform_worker_io.h",
+         "engine/world_builder/world_gather.h", "platform/platform_io.h", "platform/platform_worker_io.h",
          "toridraw_animation.h", "toridraw_scene.h"],
-        SDK + ["CacheLibrary", "CoopPort_", "CacheProvider_", "Assets_", "CreateTask_", "WorldLoadGatherOut_", "ToriRS_",
+        SDK + ["CacheLibrary", "CoopPort_", "CacheProvider_", "Assets_", "CreateTask_", "WorldGatherOut_", "ToriRS_",
                "Task_", "PlatformX_IO_MapKeyPersist", "RSCache_MapLocsEncrypted", "ToriPlatform_Store", "ToriDraw_SceneAnimationGet", "snprintf"],
     ),
     # A window's builder and its two kinds. What a kind reads of the cache it is
@@ -110,7 +110,7 @@ BOUND = {
         [MEM, "engine/asset_cache_loaders.h", "engine/cache_provider.h", "engine/dat2/dat2_buildcache.h",
          "engine/dat2/dat2_tasks.h", "platform/platform_worker_io.h"],
         SDK + ["CacheLibrary", "CoopClock_", "CoopPort_", "CoopBridge_", "CacheProvider_", "Assets_", "AssetCache_", "Dat2BuildCache_",
-               "dat2_buildcache_", "CreateTask_", "ToriRS_", "Task", "WorldLoadGatherOut_", "RSCache_", "ToriPlatform_", "snprintf", "getenv"],
+               "dat2_buildcache_", "CreateTask_", "ToriRS_", "Task", "WorldGatherOut_", "RSCache_", "ToriPlatform_", "snprintf", "getenv"],
     ),
 }
 STATICS_EXEMPT = {"bridge", "library", "library_worker"}

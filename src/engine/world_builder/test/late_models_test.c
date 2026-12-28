@@ -41,7 +41,7 @@
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/torirs_types.h"
-#include "engine/world_builder/task_world_load.h"
+#include "engine/world_builder/world_gather.h"
 #include "engine/world_builder/world_asset_source.h"
 #include "engine/world_builder/world_builder.h"
 #include "mem/torirs_mem.h"
@@ -586,7 +586,7 @@ memory_run(
     struct World* world = World_New();
     struct VarPManager varp;
     struct WorldBuilder* builder;
-    struct WorldLoadGatherOut out;
+    struct WorldGatherOut out;
     size_t const base = live_bytes();
     size_t gathered;
     size_t most = 0;
@@ -602,9 +602,8 @@ memory_run(
         queue,
         io,
         px,
-        CreateTask_WorldGatherFor(
-            provider, queue, w.chunks, w.chunk_count, zone_x, zone_z, 104, NULL, NULL, &out));
-    WorldLoadGatherOut_Reset(&out);
+        CreateTask_WorldGather(provider, w.chunks, w.chunk_count, &out));
+    WorldGatherOut_Reset(&out);
     gathered = live_bytes() - base;
     VarPManager_Init(&varp);
     builder = WorldBuilder_NewWithSource(world, &source, scene, &varp);
@@ -745,7 +744,7 @@ main(
         struct Window const w = s < scene_count    ? window_centre(scenes[s * 2], scenes[s * 2 + 1])
                                 : s == scene_count ? window_instance()
                                                    : window_chunks();
-        struct WorldLoadGatherOut out;
+        struct WorldGatherOut out;
 
         memset(&out, 0, sizeof(out));
         out.textures_listed = 1;
@@ -753,18 +752,8 @@ main(
             queue,
             io,
             px,
-            CreateTask_WorldGatherFor(
-                provider,
-                queue,
-                w.chunks,
-                w.chunk_count,
-                w.zone_x,
-                w.zone_z,
-                104,
-                w.kind == WORLD_BUILD_INSTANCE ? w.zones : NULL,
-                NULL,
-                &out));
-        WorldLoadGatherOut_Reset(&out);
+            CreateTask_WorldGather(provider, w.chunks, w.chunk_count, &out));
+        WorldGatherOut_Reset(&out);
         scene_check(&w, argv[2], modes);
     }
     printf("late_models_test: %s\n", g_failures ? "FAILED" : "OK");

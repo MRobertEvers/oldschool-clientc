@@ -1367,7 +1367,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	world/proj_spawn_latch.c \
 	sideapp/side_app.c \
 	world/wev.c world/wev_deck.c engine/dat2/task_dat2_wevconfig_load.c engine/dat2/task_dat2_grouptype_load.c engine/dat2/task_dat2_varclantype_load.c \
-	engine/world_builder/task_world_load.c \
+	engine/world_builder/world_gather.c \
 	editor/editor.c editor/editor_doc.c editor/editor_jm2.c editor/editor_spawn.c \
 	editor/editor_cmd.c editor/editor_derive.c editor/editor_host_local.c editor/editor_records.c \
 	editor/editor_host_remote.c editor/editor_panel.c \
@@ -3254,8 +3254,7 @@ test-frame-history: $(OBJ_DIR)
 
 # Whether the server tick being applied is complete. A tick that never closes
 # freezes the picture on the last committed frame, one that closes early
-# publishes half a tick, and a varp-only mark that outlives its tick sends
-# every later REBUILD down the blocking path. None of it shows as an error.
+# publishes half a tick. Neither shows as an error.
 .PHONY: test-rs-server-tick
 test-rs-server-tick: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_server_tick_test$(PLATFORM_EXE_SUFFIX) \
@@ -7491,7 +7490,7 @@ check-doc-citations:
 		|| (echo "check-doc-citations: FAIL" && exit 1)
 
 # No client task suspends with PT_WAITING (PT_WAIT_UNTIL / _WHILE / PT_RESTART):
-# the task queues assert on it (asyncio.h). Task_WorldLoad's reprime wait did,
+# the task queues assert on it (asyncio.h). A map load's reprime wait did,
 # and the first rebuild after a live reload stopped there (fault A8).
 .PHONY: check-pt-wait
 check-pt-wait:

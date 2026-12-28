@@ -51,7 +51,7 @@ torirs_location_copy_shapes_models(
      * count of 1 and leaves `shapes` NULL on purpose, because shape_select is
      * not used for it. Absent in, absent out — every reader of this field
      * already answers NULL with the implicit shape (world_scenery.u.c,
-     * task_world_load.c, task_dat2_loc_load.c). `lengths` carries no such
+     * world_gather.c, task_dat2_loc_load.c). `lengths` carries no such
      * case: both decode paths allocate it whenever the count is set, so a NULL
      * there is a decoder bug and the assert inside must keep catching it. */
     dst->shapes = src->model_table.shapes

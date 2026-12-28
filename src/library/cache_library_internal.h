@@ -6,7 +6,7 @@
 #include "asyncio.h"
 #include "coop/coop_port.h"
 #include "engine/asset_requests.h"
-#include "engine/world_builder/task_world_load.h"
+#include "engine/world_builder/world_gather.h"
 #include "library/cache_library.h"
 
 struct CacheLibraryRecords;
@@ -78,8 +78,7 @@ struct CacheLibraryTask
     /* A window's gather. */
     int gather_join;
     struct ToriRS_Task* gather;
-    struct WorldLoadGatherReport report;
-    struct WorldLoadGatherOut out;
+    struct WorldGatherOut out;
     /* A worker's: the records it waits for the client to store, what the
      * client answered, and how often it was asked for as many. */
     struct ToriRS_Trigger answered;

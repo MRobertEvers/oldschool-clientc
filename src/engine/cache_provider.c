@@ -2987,7 +2987,7 @@ CacheProvider_InvalidateArchive(
         if( provider->archive_invalidate_hook )
             provider->archive_invalidate_hook(provider->archive_invalidate_user, index, archive);
         /* The new table is on its way over the link: the gather of the
-         * REBUILD that follows waits for it (task_world_load.c). The link
+         * REBUILD that follows waits for it (world_gather.c). The link
          * owns the trigger until it says the table landed. */
         cache_provider_reprime_prime(provider, index);
         return CACHE_PROVIDER_INVALIDATE_EVICTED;

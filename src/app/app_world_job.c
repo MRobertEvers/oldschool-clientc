@@ -372,7 +372,7 @@ App_WorldSettled(struct App const* app)
  * Every varp that moved between the REBUILD and the commit -- the server's
  * or a client-side write -- re-resolves what it
  * drives in the scene just swapped in, through the live remorph path: the
- * same thing a change landing after a build in place does. The remorph it
+ * same thing a change landing later does. The remorph it
  * ran on the OLD scene when the varp moved was dropped with that scene (a
  * loc change is keyed to the load_seq it was queued against). Returns how
  * many moved; `out_replaced` how many placements they queued a re-place for.
@@ -476,7 +476,7 @@ App_WorldJobBuiltScene(struct App const* app)
  * parked it, rs_entity_apply.c player_step): the old scene cannot show where
  * the player is going, so the window ends now -- unlike a teleport, which
  * parks the player by its placement and waits behind "Loading - please
- * wait." for the job as a blocking rebuild does. */
+ * wait." for the job. */
 static int
 app_world_window_player_walked_off(struct App const* app)
 {
@@ -669,17 +669,7 @@ Task_WorldRecords_Step(
     /* The old scene goes before the new one is made: all that is read for it is read
      * while the old one is there. */
     if( app_world_alone(app) )
-        PT_TASK_AWAITSELF_IF(CreateTask_WorldGather(
-            app->provider,
-            NULL,
-            app->background_runner.queue,
-            ask->squares,
-            ask->square_count,
-            ask->zone_x,
-            ask->zone_z,
-            ask->scene_size,
-            ask->kind == WORLD_BUILD_INSTANCE ? ask->templates : NULL,
-            NULL));
+        PT_TASK_AWAITSELF_IF(CreateTask_WorldGather(app->provider, ask->squares, ask->square_count, NULL));
     app->world_job.records = NULL;
     app_world_stream_want(app, ask);
     PT_END(&self->pt);
@@ -766,8 +756,7 @@ App_WorldJobStart(
                 app->world->window_effect_mark = app->world->effect_serial;
                 app_world_window_reset(app);
             }
-            /* The cutscene camera's rebase, where a blocking rebuild does it:
-             * before any packet behind the REBUILD. */
+            /* The cutscene camera's rebase: before any packet behind the REBUILD. */
             CamScript_Rebase(&app->cam_script);
         }
     }
@@ -996,9 +985,8 @@ app_world_job_tally_report(struct App* app)
 }
 
 /*
- * The new window is the game's from here, and with it everything the blocking flow
- * does after its await, in the same order (task_gameproto_exec.c's REBUILD branch):
- * the World, the entity shift, App_WorldLoadFinish. `region` is made the world, in
+ * The new window is the game's from here, and with it what follows from a new scene,
+ * in this order: the World, the entity shift, App_WorldLoadFinish. `region` is made the world, in
  * the place of `before`, or of none.
  */
 void
@@ -1051,8 +1039,7 @@ app_world_job_commit(
     App_WorldLoadFinish(app);
     app->rebuild_window.commit_seq_lag = 0;
     t.finished = TaskRunner_Now(&app->background_runner);
-    /* After the finish, where a varp written after a build in place would
-     * land: its re-place runs behind the standing loc changes'. */
+    /* After the finish, where a varp written after it would land: its re-place runs behind the standing loc changes'. */
     varps_moved = app_world_job_varps_reresolve(app, &region->ask, &varps_replaced);
     t.done = TaskRunner_Now(&app->background_runner);
     app_world_job_commit_report(app, region, &t, varps_moved, varps_replaced);
@@ -1924,17 +1911,6 @@ App_WorldAskRules(
     else if( level >= WORLD_MAP_TERRAIN_LEVELS )
         level = WORLD_MAP_TERRAIN_LEVELS - 1;
     ask->lowmem_level = level;
-}
-
-void
-App_WorldBuildPrepare(
-    struct App* app,
-    struct WorldBuilder* builder)
-{
-    struct WorldAsk rules = { 0 };
-
-    App_WorldAskRules(app, &rules);
-    WorldAsk_Rules(&rules, builder);
 }
 
 void
