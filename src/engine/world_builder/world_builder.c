@@ -2113,6 +2113,48 @@ WorldBuilder_WireHiddenGet(
     }
 }
 
+/* `ml` placed while the world is drawn: its elements, lit and contoured as they stand,
+ * and its record. */
+static void
+world_builder_spawn_loc(
+    struct WorldBuilder* builder,
+    struct ToriRS_MapLoc* ml,
+    struct ToriRS_Location* cfg,
+    int scene_x,
+    int scene_z)
+{
+    /* A runtime loc is not the static world. Its
+     * elements emit MODEL_LOAD/ANIM_LOAD and leave with MODEL_UNLOAD,
+     * which every renderer retains and frees per element. As a build
+     * of its own, each spawn's geometry joined the static world and
+     * nothing ever cleared it -- only a map rebuild clears it -- so a
+     * fight that re-adds locs every round (Ocellus phase 2,
+     * 2026-10-22) grew the static world without bound. */
+    builder->scenery_runtime_spawn = 1;
+    /* Reuse the build path for correct per-shape model/orientation/size,
+     * but suppress its single-slot painter registration (it would assert
+     * on the baked static slot and be truncated next frame anyway) — the
+     * spawned loc is drawn via world_cycle's per-frame scenery pass. The
+     * shade/occluder/decor/sharelight accumulators are build-only (freed
+     * at build end); world_scenery.u.c's scenery_shade_/scenery_occluder_/
+     * scenery_decor_ shims answer for their absence, so those calls are
+     * safe no-ops here. */
+    painter_set_suppress_slot_registration(builder->paint->painter, 1);
+    int contour_from = contour_ground_q_count(&builder->contour_ground_queue);
+    scenery_add(builder, ml, cfg, scene_x, scene_z);
+    /* Contoured now, as the reference does on a loc add (deob
+     * Statics.method8559 -> class393.method8974: light, then contour
+     * to the tile heights). Left in the queue, a runtime rail
+     * or support on a slope drew flat at its centre height (Forgettable
+     * Tale's platform mouths), and its entry outlived the element it
+     * named. */
+    world_contour_ground_range(
+        builder, contour_from, contour_ground_q_count(&builder->contour_ground_queue));
+    contour_ground_q_truncate(&builder->contour_ground_queue, contour_from);
+    painter_set_suppress_slot_registration(builder->paint->painter, 0);
+    builder->scenery_runtime_spawn = 0;
+}
+
 /* Client-TS locChangeUnchecked (Client.ts:7733): a zone LOC_ADD_CHANGE/LOC_DEL
  * removes the loc in the target layer (scene + collision) and, for a real id,
  * spawns the replacement. torirs keeps every loc layer in one scenery pool, so
@@ -2251,36 +2293,7 @@ world_builder_apply_loc_change(
                 .chunk_pos_z = scene_z,
                 .chunk_pos_level = level,
             };
-            /* A runtime loc is not the static world. Its
-             * elements emit MODEL_LOAD/ANIM_LOAD and leave with MODEL_UNLOAD,
-             * which every renderer retains and frees per element. As a build
-             * of its own, each spawn's geometry joined the static world and
-             * nothing ever cleared it -- only a map rebuild clears it -- so a
-             * fight that re-adds locs every round (Ocellus phase 2,
-             * 2026-10-22) grew the static world without bound. */
-            builder->scenery_runtime_spawn = 1;
-            /* Reuse the build path for correct per-shape model/orientation/size,
-             * but suppress its single-slot painter registration (it would assert
-             * on the baked static slot and be truncated next frame anyway) — the
-             * spawned loc is drawn via world_cycle's per-frame scenery pass. The
-             * shade/occluder/decor/sharelight accumulators are build-only (freed
-             * at build end); world_scenery.u.c's scenery_shade_/scenery_occluder_/
-             * scenery_decor_ shims answer for their absence, so those calls are
-             * safe no-ops here. */
-            painter_set_suppress_slot_registration(builder->paint->painter, 1);
-            int contour_from = contour_ground_q_count(&builder->contour_ground_queue);
-            scenery_add(builder, &ml, cfg, scene_x, scene_z);
-            /* Contoured now, as the reference does on a loc add (deob
-             * Statics.method8559 -> class393.method8974: light, then contour
-             * to the tile heights). Left in the queue, a runtime rail
-             * or support on a slope drew flat at its centre height (Forgettable
-             * Tale's platform mouths), and its entry outlived the element it
-             * named. */
-            world_contour_ground_range(
-                builder, contour_from, contour_ground_q_count(&builder->contour_ground_queue));
-            contour_ground_q_truncate(&builder->contour_ground_queue, contour_from);
-            painter_set_suppress_slot_registration(builder->paint->painter, 0);
-            builder->scenery_runtime_spawn = 0;
+            world_builder_spawn_loc(builder, &ml, cfg, scene_x, scene_z);
             /* Collision only when the spawn registered a pool entry: the entry
              * is what lets the NEXT change on this tile find and undo this
              * collision — adding collision for a loc that failed to spawn (model
@@ -2334,6 +2347,83 @@ WorldBuilder_ApplyLocChange(
     assert(!builder->build.active);
 
     world_builder_apply_loc_change(builder, scene_x, scene_z, level, loc_id, shape, angle);
+}
+
+int
+WorldBuilder_LocModelsMissing(
+    struct WorldBuilder* builder,
+    int loc_id,
+    int shape,
+    int* ids,
+    int cap)
+{
+    struct ToriRS_Location storage;
+    struct ToriRS_Location* cfg;
+    int model_ids[10] = { 0 };
+    int missing = 0;
+    int count;
+
+    assert(builder);
+    assert(ids);
+    (void)cap; /* read only by the assert below */
+    assert(cap >= WORLD_BUILDER_LOC_MODELS_MAX);
+    cfg = world_builder_resolve_loc_for_place(
+        builder, WorldAssets_Location(&builder->assets, loc_id), &storage);
+    if( !cfg )
+        return 0;
+    count = scenery_loc_model_ids(builder, cfg, scenery_model_shape(shape), model_ids);
+    for( int i = 0; i < count; i++ )
+        if( !WorldAssets_Model(&builder->assets, model_ids[i]) )
+            ids[missing++] = model_ids[i];
+    return missing;
+}
+
+void
+WorldBuilder_PreviewLoc(
+    struct WorldBuilder* builder,
+    int scene_x,
+    int scene_z,
+    int level,
+    int loc_id,
+    int shape,
+    int angle)
+{
+    struct ToriRS_MapLoc ml = {
+        .loc_id = loc_id,
+        .shape_select = shape,
+        .orientation = angle,
+        .chunk_pos_x = scene_x,
+        .chunk_pos_z = scene_z,
+        .chunk_pos_level = level,
+    };
+    struct ToriRS_Location storage;
+    struct ToriRS_Location* cfg;
+
+    assert(builder);
+    assert(!builder->build.active);
+    assert(World_SceneryFindAt(builder->world, scene_x, scene_z, level, shape) < 0);
+    cfg = world_builder_resolve_loc_for_place(
+        builder, WorldAssets_Location(&builder->assets, loc_id), &storage);
+    if( cfg )
+        world_builder_spawn_loc(builder, &ml, cfg, scene_x, scene_z);
+}
+
+void
+WorldBuilder_PreviewLocEnd(
+    struct WorldBuilder* builder,
+    int scene_x,
+    int scene_z,
+    int level,
+    int shape)
+{
+    int idx;
+
+    assert(builder);
+    while( (idx = World_SceneryFindAt(builder->world, scene_x, scene_z, level, shape)) >= 0 )
+    {
+        assert(World_EntityPoolGet(&builder->world->entities.scenery, idx));
+        World_SceneryRemove(builder->world, idx);
+    }
 }
 
 /* The collision half of WorldBuilder_ApplyLocChange, into `maps` -- copies of

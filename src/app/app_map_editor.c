@@ -3896,9 +3896,11 @@ app_map_editor_world_click(
 /* ---- the hover ghost ---------------------------------------------------- */
 
 /*
- * The ghost is a loc in the client's records that is in no document: it stands in
- * place of the first of its square's list with its tile, level and shape, or at the
- * end, and the world shows it as it shows any edit. Taking it out puts the list back.
+ * Where nothing stands the ghost is a loc that is only looked at
+ * (WorldBuilder_PreviewLoc): it comes and goes with the pointer and nothing is made
+ * again for it. Where a loc stands it takes that one's place in the client's records,
+ * in no document, and the world shows it as it shows any edit; taking it out puts the
+ * records back. Where the very loc stands that it would show, there is none.
  */
 
 /** The records' list of the map square with world tile (world_x, world_z). */
@@ -3937,6 +3939,14 @@ app_map_editor_ghost_remove(struct App* app)
     assert(app);
     if( !MapEditorGhost_Remove(&app->map_editor->map_ghost, &removed, &has_restore, &restore) )
         return;
+    RedrawRequest_Raise(&app->redraw_request);
+    if( held->at < 0 )
+    {
+        if( app->world && app->world->load_seq == held->load_seq )
+            WorldBuilder_PreviewLocEnd(
+                app->world_builder, removed.scene_x, removed.scene_z, removed.level, removed.shape);
+        return;
+    }
     locs = app_ghost_square_locs(app, held->world_x, held->world_z);
     /* The square was let go, or its list written again from the document. */
     if( !locs || held->at >= locs->locs_count )
@@ -3958,10 +3968,34 @@ app_map_editor_ghost_remove(struct App* app)
         assert(held->at == locs->locs_count - 1);
         locs->locs_count--;
     }
-    RedrawRequest_Raise(&app->redraw_request);
 }
 
-/** Put the ghost up. 0: its config is not here yet, and is asked for. */
+/** In the scene alone. 0: a model of it is not here yet, and is asked for. */
+static int
+app_ghost_preview(
+    struct App* app,
+    const struct MapEditorGhostSpec* wanted)
+{
+    int missing[WORLD_BUILDER_LOC_MODELS_MAX];
+    int const count = WorldBuilder_LocModelsMissing(
+        app->world_builder, wanted->loc_id, wanted->shape, missing, WORLD_BUILDER_LOC_MODELS_MAX);
+
+    for( int i = 0; i < count; i++ )
+        (void)Assets_Want(app->assets, AssetKey_Make(ASSET_KIND_MODEL, missing[i], 0));
+    if( count > 0 )
+        return 0;
+    app_mapeditor_state(app)->edit.ghost.at = -1;
+    app_mapeditor_state(app)->edit.ghost.load_seq = app->world->load_seq;
+    WorldBuilder_PreviewLoc(
+        app->world_builder, wanted->scene_x, wanted->scene_z, wanted->level, wanted->loc_id,
+        wanted->shape, wanted->angle);
+    app_sync_textures(app);
+    MapEditorGhost_Place(&app->map_editor->map_ghost, wanted, NULL);
+    return 1;
+}
+
+/** Put the ghost up. 0: not now, for something of it is not here yet and asked for; or
+ *  the loc it would show stands there. */
 static int
 app_map_editor_ghost_place(
     struct App* app,
@@ -3980,6 +4014,7 @@ app_map_editor_ghost_place(
         .chunk_pos_z = world_z % EDITOR_SQUARE_Z,
         .chunk_pos_level = wanted->level,
     };
+    int standing;
     int at;
 
     if( !locs )
@@ -3990,6 +4025,17 @@ app_map_editor_ghost_place(
         if( task )
             App_TaskDetach(app, task);
         return 0;
+    }
+    standing = World_SceneryFindAt(
+        app->world, wanted->scene_x, wanted->scene_z, wanted->level, wanted->shape);
+    if( standing < 0 )
+        return app_ghost_preview(app, wanted);
+    {
+        struct WorldEntity_Scenery const* const there =
+            World_EntityPoolGet(&app->world->entities.scenery, standing);
+        if( there->loc_id == wanted->loc_id && there->shape == wanted->shape
+            && there->angle == wanted->angle )
+            return 0;
     }
     for( at = 0; at < locs->locs_count; at++ )
         if( locs->locs[at].chunk_pos_x == loc.chunk_pos_x && locs->locs[at].chunk_pos_z == loc.chunk_pos_z

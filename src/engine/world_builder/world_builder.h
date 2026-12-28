@@ -556,6 +556,40 @@ WorldBuilder_ApplyLocChange(
     int shape,
     int angle);
 
+/** The models loc `loc_id` draws at `shape` that are not resident, into `ids`, which has
+ *  room for all of them. How many; 0 too for one that draws nothing, or whose config
+ *  is not here. */
+#define WORLD_BUILDER_LOC_MODELS_MAX 10
+int
+WorldBuilder_LocModelsMissing(
+    struct WorldBuilder* builder,
+    int loc_id,
+    int shape,
+    int* ids,
+    int cap);
+
+/** A loc that is only looked at (the map editor's, under the pointer): it stands in the
+ *  scene as WorldBuilder_ApplyLocChange would have it, and blocks nothing, sounds
+ *  nothing and is on no map. Nothing stands in the shape's layer there. The End takes
+ *  it away again, as if it had never been. */
+void
+WorldBuilder_PreviewLoc(
+    struct WorldBuilder* builder,
+    int scene_x,
+    int scene_z,
+    int level,
+    int loc_id,
+    int shape,
+    int angle);
+
+void
+WorldBuilder_PreviewLocEnd(
+    struct WorldBuilder* builder,
+    int scene_x,
+    int scene_z,
+    int level,
+    int shape);
+
 /*
  * The collision a loc change will leave once WorldBuilder_ApplyLocChange lands
  * it, written into `maps` (COLLISION_LEVELS entries, each NULL or a copy of

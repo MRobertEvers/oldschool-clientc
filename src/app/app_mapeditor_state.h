@@ -205,11 +205,13 @@ struct MapEditorWells
 
 /* ---- the world made again, and the Place-loc ghost ------------------------ */
 
-/** The hover ghost in the client's records (app_map_editor_ghost_place). */
+/** The hover ghost's place (app_map_editor_ghost_place). */
 struct MapEditorEditGhost
 {
-    /** Its place in its square's list, and the loc that had it. */
+    /** Where a loc stood: its place in its square's list, and that loc. -1: where
+     *  none did, and it is in the scene of the world `load_seq` alone. */
     int at;
+    unsigned load_seq;
     struct ToriRS_MapLoc occupant;
     /** The tile it stands on. */
     int world_x;

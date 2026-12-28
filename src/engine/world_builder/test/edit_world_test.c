@@ -2799,6 +2799,55 @@ mirror_phase(
     free(ed);
 }
 
+/* What walks and what is on the map, with what is drawn. */
+static uint64_t
+world_print(struct TestWorld* w)
+{
+    uint64_t hash = scene_fingerprint(w);
+
+    for( int l = 0; l < COLLISION_LEVELS; l++ )
+        hash = fnv(
+            hash,
+            w->world->collision_maps[l]->flags,
+            sizeof(*w->world->collision_maps[l]->flags) * (size_t)w->world->_scene_size *
+                (size_t)w->world->_scene_size);
+    hash = fnv(hash, &w->world->minimap_seq, sizeof(w->world->minimap_seq));
+    return fnv(hash, &w->world->area_sound_count, sizeof(w->world->area_sound_count));
+}
+
+/* A loc that is only looked at stands there, and leaves nothing behind. */
+static void
+preview_phase(
+    struct TestWorld* w,
+    struct Pools const* pools)
+{
+    uint64_t const before = world_print(w);
+    int stood = 0;
+
+    for( int i = 0; i < 64; i++ )
+    {
+        struct Editor_Loc const* const loc = &pools->locs[(i * 7) % pools->loc_count];
+        int const x = 4 + i * 13 % 120;
+        int const z = 4 + i * 29 % 120;
+        int missing[WORLD_BUILDER_LOC_MODELS_MAX];
+
+        if( World_SceneryFindAt(w->world, x, z, 0, loc->shape) >= 0 ||
+            WorldBuilder_LocModelsMissing(
+                w->builder, loc->loc_id, loc->shape, missing, WORLD_BUILDER_LOC_MODELS_MAX) > 0 )
+            continue;
+        WorldBuilder_PreviewLoc(w->builder, x, z, 0, loc->loc_id, loc->shape, i & 3);
+        stood += World_SceneryFindAt(w->world, x, z, 0, loc->shape) >= 0;
+        WorldBuilder_PreviewLocEnd(w->builder, x, z, 0, loc->shape);
+        for( int e = 0; e < w->world->event_count; e++ )
+            if( w->world->events[e].kind == WorldEventKind_EntityRemoved &&
+                w->world->events[e].element_id >= 0 )
+                ToriDraw_SceneElementRemove(w->scene, w->world->events[e].element_id);
+        w->world->event_count = 0;
+    }
+    CHECK(stood > 0, "preview: %d locs stood to be looked at", stood);
+    CHECK(world_print(w) == before, "preview: %d locs came and went, and the world is another", stood);
+}
+
 /* ---- main ----------------------------------------------------------------- */
 
 /* ---- the var preview honoured by the world's resolve (workbench 6.6) ------- */
@@ -3049,6 +3098,7 @@ main(
                 "a stroke of 20 tiles across the m50_50|m51_50 seam: %d zones made, of a window %d zones a side\n",
                 s.stats.zones,
                 s.stats.side);
+            preview_phase(&edit, &s.pools);
 
             for( int k = 0; k < strokes; k++ )
             {
