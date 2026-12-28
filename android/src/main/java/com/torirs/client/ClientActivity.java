@@ -102,6 +102,8 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
     private Button hideKeyboardButton;
     /** Surface rows the soft keyboard covers, as last reported to the client. */
     private int imeInset;
+    /** The chrome's own surfaces, for a client that asks for them. */
+    private volatile ChromeSurfaces chromeSurfaces;
     /** The system UI visibility the system last reported; -1 before the first. */
     private int systemUiVisibility = -1;
     private final Rect barFrame = new Rect();
@@ -267,6 +269,7 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
                 FrameLayout.LayoutParams.WRAP_CONTENT);
         pluginTabLayout.gravity = Gravity.TOP | Gravity.END;
         rootLayout.addView(pluginTab, pluginTabLayout);
+        chromeSurfaces = new ChromeSurfaces(this, rootLayout, surfaceView);
         /* The cutout's safe insets (API 28+; before that a screen has none to
          * report), so the tab's chevron sits clear of the notch. */
         /*
@@ -483,6 +486,7 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
                         new FrameLayout.LayoutParams(
                                 FrameLayout.LayoutParams.MATCH_PARENT,
                                 FrameLayout.LayoutParams.MATCH_PARENT));
+                chromeSurfaces = new ChromeSurfaces(ClientActivity.this, rootLayout, surfaceView);
                 surfaceView.requestFocus();
                 /* surfaceChanged on the new view starts the next run. */
             }
@@ -502,6 +506,8 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
         int was = imeInset;
         imeInset = Math.max(0, bottom);
         nativeKeyboardInset(imeInset);
+        if( chromeSurfaces != null )
+            chromeSurfaces.setKeyboard(imeInset);
         /* The keyboard went away: the bars it brought go with it. */
         if( was > 0 && imeInset == 0 )
             scheduleHideSystemBars();
@@ -1270,6 +1276,13 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
                 }
             }
         });
+    }
+
+    /** The executor of the chrome protocol (platform_android_chrome.c). */
+    @SuppressWarnings("unused") /* invoked by JNI, by name */
+    public Object chromeSurfaces()
+    {
+        return chromeSurfaces;
     }
 
     /**

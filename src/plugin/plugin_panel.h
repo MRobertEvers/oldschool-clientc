@@ -118,6 +118,9 @@ struct PluginPanel
     /** Latest presenter-owned page allocation, generation fenced. */
     struct ToriRSChromeRailIntent rail_layout;
     int rail_has_layout;
+    /** What the last published rail was made from (app_plugin_rail_key): the
+     *  rail is built again only when it differs. */
+    uint64_t rail_key;
     /**
      * The vtable the shell handed over, not yet started.
      *

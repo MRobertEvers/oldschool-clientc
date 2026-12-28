@@ -966,6 +966,11 @@ app_chrome_merged_prims(
 void
 app_chrome_plugin_surface_present(struct App* app);
 
+/** Tell the chrome's draggable handle which stretches of the screen's edge the
+ *  interface just drawn stands on. `fresh` 0 when the last frame's list was kept. */
+void
+app_chrome_handle_blocked(struct App* app, int fresh);
+
 /** Does chrome drawn in this canvas own the pointer at (x, y)? */
 int
 app_chrome_wants_pointer(

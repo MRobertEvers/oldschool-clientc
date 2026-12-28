@@ -648,6 +648,8 @@ app_plugin_panel_place(struct App* app)
     if( app_plugin_page_surface(app, &surface_w, &surface_h) )
     {
         ToriRSChrome_SetSurface(&app->plugin_win->ui, surface_w, surface_h);
+        /* The surface is the platform's to size: nothing to pull here. */
+        ToriRSChrome_PanelSetResizable(&app->plugin_win->ui, app->plugin_win->panel, 0);
         ToriRSChrome_PanelMove(&app->plugin_win->ui, app->plugin_win->panel, 0, 0);
         ToriRSChrome_PanelSetFixedWidth(&app->plugin_win->ui, app->plugin_win->panel, surface_w);
         ToriRSChrome_PanelSetFixedHeight(&app->plugin_win->ui, app->plugin_win->panel, surface_h);
@@ -2531,11 +2533,53 @@ app_plugin_rail_snapshot(
     }
 }
 
+/**
+ * Everything the rail is made from, folded into one number. The rail is asked
+ * for twice a frame and moves when a person or a plugin does something, so
+ * this is compared first and the snapshot, its titles and the icons are built
+ * only when it differs. Never 0, which is "never published".
+ */
+static uint64_t
+app_plugin_rail_key(struct App* app)
+{
+    uint64_t key = 14695981039346656037ull;
+    int const count = PluginHost_Count(app->plugins);
+
+#define RAIL_KEY(v) (key = (key ^ (uint64_t)(uint32_t)(v)) * 1099511628211ull)
+    RAIL_KEY(PluginHost_PanelRegistryRevision(app->plugins));
+    RAIL_KEY(app->plugin_win->shell.selection_generation);
+    RAIL_KEY(app->plugin_win->shell.active_plugin);
+    RAIL_KEY(app->plugin_win->shell.expanded);
+    RAIL_KEY(PluginHost_PanelSelectionGeneration(app->plugins));
+    RAIL_KEY(PluginHost_PanelActive(app->plugins));
+    RAIL_KEY(PluginHost_PanelLastSelected(app->plugins));
+    RAIL_KEY(PluginHost_PanelView(app->plugins));
+    RAIL_KEY(g_plugin_page_view);
+    RAIL_KEY(app_plugin_editor_page(app));
+    for( int plugin = 0; plugin < count; plugin++ )
+    {
+        RAIL_KEY(PluginHost_PanelIconRevision(app->plugins, plugin));
+        RAIL_KEY(PluginHost_PanelWantsAttention(app->plugins, plugin));
+    }
+#undef RAIL_KEY
+    return key ? key : 1;
+}
+
 static void
 app_plugin_rail_publish(struct App* app)
 {
     struct ToriRSChromeRailSnapshot snapshot;
+    struct ToriRSChromeExec const* exec = &app->plugin_win->exec_pending;
+    uint64_t key;
 
+    /* The presentation may have lost the rail, or not be there yet; then the
+     * sync is not primed and the rail is offered again. */
+    if( exec->take_rail_snapshot_request && exec->take_rail_snapshot_request(exec->user) )
+        ToriRSChromeRailSync_Init(&app->plugin_win->rail);
+    key = app_plugin_rail_key(app);
+    if( app->plugin_win->rail.primed && app->plugin_win->rail_key == key )
+        return;
+    app->plugin_win->rail_key = key;
     app_plugin_rail_snapshot(app, &snapshot);
     (void)ToriRSChromeRailSync_Run(
         &app->plugin_win->rail, &app->plugin_win->exec_pending, &snapshot);
@@ -2566,11 +2610,13 @@ app_plugin_rail_publish(struct App* app)
 
         if( entry->kind != TORIRS_CHROME_RAIL_ENTRY_PLUGIN )
             continue;
-        memset(&icon, 0, sizeof(icon));
         icon.plugin_index = entry->plugin_index;
+        icon.width = 0;
+        icon.height = 0;
         icon.revision = PluginHost_PanelIconRevision(
             app->plugins, entry->plugin_index);
-        if( icon.revision == 0 )
+        if( !ToriRSChromeRailSync_IconWanted(
+                &app->plugin_win->rail, entry->plugin_index, icon.revision) )
             continue;
         (void)PluginHost_PanelIconPixels(
             app->plugins,

@@ -17,6 +17,7 @@
 
 #include "platform/platform_clipboard.h"
 #include "ui/chrome_compositor.h"
+#include "ui/torirs_chrome_exec_native.h"
 #include "ui/torirs_chrome_bake.h"
 
 #include <stdio.h>
@@ -161,9 +162,29 @@ app_chrome_merged_prims(
  * one. Only when something moved: the window's build serial, the custom wells'
  * revision, or the surface's size (a pop-out, a docking, a window resize).
  */
+static int
+app_chrome_scene_pixels(void* user, int scene_id, uint32_t const** out_argb, int* out_w, int* out_h)
+{
+    struct App* app = user;
+    struct ToriDraw_Sprite** sprites;
+    int count = 0;
+
+    assert(app);
+    if( !app->scene || !ToriDraw_SceneSpriteHas(app->scene, scene_id) )
+        return 0;
+    sprites = ToriDraw_SceneSpriteGet(app->scene, scene_id, &count);
+    if( count < 1 || !sprites[0]->pixels_argb )
+        return 0;
+    *out_argb = sprites[0]->pixels_argb;
+    *out_w = sprites[0]->width;
+    *out_h = sprites[0]->height;
+    return 1;
+}
+
 void
 app_chrome_plugin_surface_present(struct App* app)
 {
+    struct ToriRSChromeExec const* exec;
     struct UITreeEmitDesc desc;
     struct UITreeEmitChromeFaces faces;
     struct ToriRSChromePrim const* win;
@@ -175,13 +196,15 @@ app_chrome_plugin_surface_present(struct App* app)
 
     assert(app);
     if( !app->plugin_win || !app_plugin_page_surface(app, &width, &height) ||
-        !app->plugin_win->sync.exec.surface_present )
+        !(app->plugin_win->sync.exec.surface_present || app->plugin_win->sync.exec.surface_prims) )
         return;
+    exec = &app->plugin_win->sync.exec;
     /* Before the scene exists there is nothing to raster with; the keys stay
      * stale and the first frame that has one presents. */
-    if( !app->scene || !ChromeCompositor_Soft(app->chrome_compositor) )
+    if( !app->scene || (!exec->surface_prims && !ChromeCompositor_Soft(app->chrome_compositor)) )
         return;
-    if( ChromeCompositor_SurfaceFor(
+    if( !(exec->surface_stale && exec->surface_stale(exec->user)) &&
+        ChromeCompositor_SurfaceFor(
             app->chrome_compositor, app->plugin_win->ui.build_serial,
             PanelOverlayStage_Revision(app->panel_wells), width, height) )
         return;
@@ -197,6 +220,17 @@ app_chrome_plugin_surface_present(struct App* app)
                     app, i, ChromeCompositor_SurfaceSlot(app->chrome_compositor, n)) )
                 n++;
         n = ChromeCompositor_SurfaceAppend(app->chrome_compositor, n, win + popups, win_count - popups);
+    }
+
+    if( exec->surface_prims )
+    {
+        exec->surface_prims(
+            exec->user, ChromeCompositor_SurfacePrims(app->chrome_compositor), n, width, height,
+            ToriRSChrome_ScaleQ(&app->plugin_win->ui), app_chrome_scene_pixels, app);
+        ChromeCompositor_SurfaceCommit(
+            app->chrome_compositor, app->plugin_win->ui.build_serial,
+            PanelOverlayStage_Revision(app->panel_wells), width, height);
+        return;
     }
 
     pixels = ChromeCompositor_SurfacePixels(app->chrome_compositor, width, height);
@@ -923,3 +957,145 @@ app_dev_panels_tick(
         ToriRSChrome_DamageClear(&app->dev_overlay->ui);
     }
 }
+
+#if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
+/* Cells along one edge. A cell is a few pixels on the phones there are. */
+#define HANDLE_CELLS 128
+/* A gap of fewer cells than this cannot hold the handle: one box over it. */
+#define HANDLE_GAP_CELLS 6
+/* How far in from the edge the handle reaches, in hundredths of the height. */
+#define HANDLE_BAND_PERCENT 8
+/* The same answer this many walks running before it is passed on: an
+ * interface that is opening must not push the handle about. */
+#define HANDLE_STEADY 4
+
+static void
+handle_mark(unsigned char* cells, int from, int to, int length)
+{
+    int a = from * HANDLE_CELLS / length;
+    int b = (to * HANDLE_CELLS + length - 1) / length;
+
+    a = a < 0 ? 0 : a;
+    b = b > HANDLE_CELLS ? HANDLE_CELLS : b;
+    if( b > a )
+        memset(cells + a, 1, (size_t)(b - a));
+}
+
+/** One edge's marked cells as boxes `band` deep, in window pixels. */
+static int
+handle_boxes(
+    unsigned char const* cells, int edge, int w, int h, int band,
+    struct ToriRSChromeHandleBox* out, int max)
+{
+    int const upright = edge == TORIRS_CHROME_HANDLE_LEFT || edge == TORIRS_CHROME_HANDLE_RIGHT;
+    int const length = upright ? h : w;
+    int count = 0;
+    int at = 0;
+
+    while( at < HANDLE_CELLS && count < max )
+    {
+        struct ToriRSChromeHandleBox* box = &out[count];
+        int from;
+        int end;
+        int clear = 0;
+
+        while( at < HANDLE_CELLS && !cells[at] )
+            at++;
+        if( at == HANDLE_CELLS )
+            break;
+        from = at;
+        for( end = at; at < HANDLE_CELLS && clear < HANDLE_GAP_CELLS; at++ )
+        {
+            clear = cells[at] ? 0 : clear + 1;
+            if( cells[at] )
+                end = at + 1;
+        }
+        from = from * length / HANDLE_CELLS;
+        end = (end * length + HANDLE_CELLS - 1) / HANDLE_CELLS;
+        box->x = upright ? (edge == TORIRS_CHROME_HANDLE_LEFT ? 0 : w - band) : from;
+        box->y = upright ? from : (edge == TORIRS_CHROME_HANDLE_TOP ? 0 : h - band);
+        box->w = upright ? band : end - from;
+        box->h = upright ? end - from : band;
+        count++;
+    }
+    return count;
+}
+
+void
+app_chrome_handle_blocked(struct App* app, int fresh)
+{
+    static struct ToriRSChromeHandleBox last[NATIVE_BLOCKED_MAX];
+    static int last_count;
+    static int steady;
+    unsigned char cells[TORIRS_CHROME_HANDLE_COUNT][HANDLE_CELLS];
+    struct ToriRSChromeHandleBox boxes[NATIVE_BLOCKED_MAX];
+    int const canvas_w = UITREE_LAYOUT_ROOT_W;
+    int const canvas_h = UITREE_LAYOUT_ROOT_H;
+    int const window_w = app->client_scale.window_w;
+    int const window_h = app->client_scale.window_h;
+    int const band = canvas_h * HANDLE_BAND_PERCENT / 100;
+    int count = 0;
+
+    assert(app);
+    if( !ToriRSChromeExec_NativeWantsBlocked() || window_w <= 0 || window_h <= 0 )
+        return;
+    /* The list on the screen is the one read last time: only the count of how
+     * long it has stood moves, and that ends. */
+    if( !fresh )
+    {
+        if( steady < HANDLE_STEADY && ++steady == HANDLE_STEADY )
+            ToriRSChromeExec_NativeSetBlocked(last, last_count);
+        return;
+    }
+    memset(cells, 0, sizeof(cells));
+    for( int i = 0; i < app->emit.count; i++ )
+    {
+        struct UITreeEmitDesc const* d = &app->emit.cmds[i];
+        int x0 = d->x;
+        int y0 = d->y;
+        int x1 = d->x + d->w;
+        int y1 = d->y + d->h;
+
+        switch( d->kind )
+        {
+        case UITREE_EMIT_NONE:
+        case UITREE_EMIT_WORLD:
+        case UITREE_EMIT_WORLDMAP:
+        case UITREE_EMIT_ENTITY_OVERLAY:
+        case UITREE_EMIT_DEBUG_OVERLAY:
+            continue;
+        default:
+            break;
+        }
+        x0 = x0 < d->clip.x ? d->clip.x : x0;
+        y0 = y0 < d->clip.y ? d->clip.y : y0;
+        x1 = x1 > d->clip.x + d->clip.w ? d->clip.x + d->clip.w : x1;
+        y1 = y1 > d->clip.y + d->clip.h ? d->clip.y + d->clip.h : y1;
+        /* Not drawn, or the ground everything else stands on. */
+        if( x1 <= x0 || y1 <= y0 ||
+            ((x1 - x0) * 4 > canvas_w * 3 && (y1 - y0) * 4 > canvas_h * 3) )
+            continue;
+        if( x0 < band )
+            handle_mark(cells[TORIRS_CHROME_HANDLE_LEFT], y0, y1, canvas_h);
+        if( x1 > canvas_w - band )
+            handle_mark(cells[TORIRS_CHROME_HANDLE_RIGHT], y0, y1, canvas_h);
+        if( y0 < band )
+            handle_mark(cells[TORIRS_CHROME_HANDLE_TOP], x0, x1, canvas_w);
+        if( y1 > canvas_h - band )
+            handle_mark(cells[TORIRS_CHROME_HANDLE_BOTTOM], x0, x1, canvas_w);
+    }
+    for( int edge = 0; edge < TORIRS_CHROME_HANDLE_COUNT; edge++ )
+        count += handle_boxes(
+            cells[edge], edge, window_w, window_h, window_h * HANDLE_BAND_PERCENT / 100,
+            boxes + count, NATIVE_BLOCKED_MAX - count);
+    if( count != last_count || memcmp(last, boxes, (size_t)count * sizeof(boxes[0])) != 0 )
+    {
+        memcpy(last, boxes, (size_t)count * sizeof(boxes[0]));
+        last_count = count;
+        steady = 0;
+        return;
+    }
+    if( steady < HANDLE_STEADY && ++steady == HANDLE_STEADY )
+        ToriRSChromeExec_NativeSetBlocked(boxes, count);
+}
+#endif

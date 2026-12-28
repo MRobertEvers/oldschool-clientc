@@ -192,6 +192,17 @@ ToriRSChromeRailSync_Icon(
 }
 
 int
+ToriRSChromeRailSync_IconWanted(
+    struct ToriRSChromeRailSync const* sync, int plugin_index, uint32_t revision)
+{
+    assert(sync);
+    assert(plugin_index >= 0);
+    assert(plugin_index < TORIRS_CHROME_RAIL_ENTRY_MAX);
+    return revision != 0 && !(sync->icon_known[plugin_index] &&
+                              sync->icon_revision[plugin_index] == revision);
+}
+
+int
 ToriRSChromeRail_Poll(
     struct ToriRSChromeExec const* exec,
     struct ToriRSChromeRailIntent* out,

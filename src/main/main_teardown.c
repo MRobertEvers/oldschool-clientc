@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "ui/torirs_chrome_exec_native.h"
 #include "ui/torirs_chrome_bake.h"
 #include "ui/uitree_debug_overlay.h"
 
@@ -18,6 +19,9 @@ MainTeardown_Shutdown(struct MainHost* host, struct App* a)
     ToriRSInkwell_Shutdown();
 #if defined(TORIRS_CHROME_EXEC_BROWSER_AVAILABLE)
     ToriRSChromeExec_BrowserShutdown();
+#endif
+#if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
+    ToriRSChromeExec_NativeShutdown();
 #endif
 #if defined(TORIRS_CHROME_SURFACE_SDL)
     ToriRSChromeExec_SdlSurfaceShutdown();

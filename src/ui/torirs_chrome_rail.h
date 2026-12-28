@@ -152,6 +152,11 @@ int ToriRSChromeRailSync_Icon(
     struct ToriRSChromeExec const* exec,
     struct ToriRSChromeRailIcon const* icon);
 
+/** Would ToriRSChromeRailSync_Icon send this revision? Asked before the pixels
+ *  are copied out of the host: an icon is 16 KB and almost never changes. */
+int ToriRSChromeRailSync_IconWanted(
+    struct ToriRSChromeRailSync const* sync, int plugin_index, uint32_t revision);
+
 /** Drain at most `max` copied events. Valid before begin and after end. */
 int ToriRSChromeRail_Poll(
     struct ToriRSChromeExec const* exec,

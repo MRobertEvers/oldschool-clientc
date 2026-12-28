@@ -1526,6 +1526,7 @@ endif
 # Fragment client sources (src/maped/*.mk) link into every client build, not
 # only the embedded-server one: editor_doc.c needs editor_cfg.c either way.
 SRCS += $(MAPED_CLIENT_SRCS)
+include $(SRC_DIR)/ui/chrome_link.mk
 INI_SRC = $(REPO_ROOT)/3rd/ini/ini.c
 RSCACHE_UNITY_SRC = $(RSCACHE_DIR)/rscache_unity.c
 RSPROT_UNITY_SRC = $(RSPROT_DIR)/rsprot_unity.c

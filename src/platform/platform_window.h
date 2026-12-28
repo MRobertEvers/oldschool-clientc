@@ -565,6 +565,15 @@ PlatformWindow_PluginChromeShow(struct PlatformWindow* platform, int style);
 void
 PlatformWindow_PluginCornerYield(struct PlatformWindow* platform, int yield);
 
+#if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
+#include "ui/torirs_chrome_protocol.h"
+
+/** This platform's executor of the chrome protocol (docs/CHROME_PROTOCOL.md).
+ *  The caller hands it to a link, which closes it. */
+struct ToriRSChromeExecutor
+PlatformWindow_ChromeExecutor(struct PlatformWindow* platform);
+#endif
+
 #if defined(TORIRS_PLATFORM_WEB)
 /**
  * What the page decided this device is (index.html, torirsMobileDevice): 0 a

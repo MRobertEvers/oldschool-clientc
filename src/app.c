@@ -245,6 +245,20 @@ App_Init(
         app->plugin_boot.none = cfg->plugins == APP_PLUGINS_NONE;
         if( plugins_env )
             app->plugin_boot.none = strcmp(plugins_env, "none") == 0;
+        /* And whether the USER plugins run, for the same reason: with them
+         * off there is nothing to show, so no plugin window, compositor or
+         * platform chrome is made and no frame looks for one. The host still
+         * runs the client's own nxt-* builtins, which have no page. */
+        {
+            bool const compat = torirs_env_compat() && atoi(torirs_env_compat()) != 0;
+            int want = cfg->plugins >= 0;
+
+            if( plugins_env && !app->plugin_boot.none )
+                want = atoi(plugins_env) != 0;
+            if( compat || app->plugin_boot.none )
+                want = 0;
+            PluginBootConfig_SetUserPlugins(&app->plugin_boot, want);
+        }
     }
     /* The developer chrome, only on a revision that states one ([memory]
      * debug=1), its tables sized by debug_widgets/debug_prims and made when it
@@ -550,7 +564,7 @@ App_Init(
     app->soft = ToriPlatform_Renderer_Soft3D_New();
     /* Only the plugin window's prims are ever merged or drawn to a surface:
      * with plugins none there is nothing for it to do (app_chrome.c). */
-    if( !app->plugin_boot.none )
+    if( PluginBootConfig_UserPlugins(&app->plugin_boot) )
         app->chrome_compositor = ChromeCompositor_Create(ToriPlatform_Renderer_Soft3D_New());
     UITreeSceneBridge_Init(&app->bridge, app->scene, app->provider);
     App_IfAssetsBindBridge(app);
@@ -675,20 +689,12 @@ App_Init(
      * only them is built either way.
      */
     {
-        char const* plugins_env = getenv("TORIRS_PLUGINS");
-        int want_plugins = cfg->plugins >= 0;
+        int const want_plugins = PluginBootConfig_UserPlugins(&app->plugin_boot);
         /* Compatibility mode registers NO plugin, the builtins included: the
          * host is built (callers hold it) and runs empty. */
         bool const compat = torirs_env_compat() && atoi(torirs_env_compat()) != 0;
         struct ToriRS_PluginEngine engine = app_plugin_engine(app);
 
-        /* `none` (decided above): the same empty host, and no plugin window,
-         * bridge or compositor at all. */
-        if( plugins_env && !app->plugin_boot.none )
-            want_plugins = atoi(plugins_env) != 0;
-        if( compat || app->plugin_boot.none )
-            want_plugins = 0;
-        PluginBootConfig_SetUserPlugins(&app->plugin_boot, want_plugins);
         if( !app->plugin_boot.none )
         {
             /* The plugin layer's own state, made only when there is one: the
@@ -706,6 +712,9 @@ App_Init(
             assert(app->plugin_geometry);
             app->drive_events = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*app->drive_events));
             assert(app->drive_events);
+        }
+        if( want_plugins )
+        {
             app->plugin_win = PluginPanel_Create();
             ToriRSChrome_SetCapacity(
                 &app->plugin_win->ui,

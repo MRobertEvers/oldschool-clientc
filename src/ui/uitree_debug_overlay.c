@@ -164,8 +164,13 @@ _Static_assert(
  * settings well to its left, where nothing is drawn, and it gives the switch a
  * press target that does not need the pointer on the glyph.
  */
-#define DBG_TOGGLE_W DBG_PX(TORIRS_CHROME_M_TOGGLE_W)
-#define DBG_TOGGLE_H DBG_PX(TORIRS_CHROME_M_TOGGLE_H)
+/* A theme that draws switches needs room for a knob a finger can see. */
+#define DBG_SWITCH_W 32
+#define DBG_SWITCH_H 18
+#define DBG_TOGGLE_W DBG_PX(ui->theme.switches ? DBG_SWITCH_W : TORIRS_CHROME_M_TOGGLE_W)
+#define DBG_TOGGLE_H DBG_PX(ui->theme.switches ? DBG_SWITCH_H : TORIRS_CHROME_M_TOGGLE_H)
+/** The room a checkbox's mark takes: the art, or the switch. */
+#define DBG_CHECK_W (ui->theme.switches ? DBG_TOGGLE_W : DBG_CHECK_SIZE)
 /** Edge of the settings affordance, and the air around each of the two. */
 #define DBG_ROW_ICON DBG_PX(TORIRS_CHROME_M_ROW_ICON)
 #define DBG_ROW_ICON_GAP DBG_PX(TORIRS_CHROME_M_ROW_ICON_GAP)
@@ -210,7 +215,8 @@ _Static_assert(
  * hold it. Scaled here, so a 3x chrome gets a 48px bar with the arrow blown up
  * to fill it rather than a 16px sprite marooned in a 48px column.
  */
-#define DBG_SCROLL_W DBG_PX(TORIRS_CHROME_M_SCROLL_W)
+/* A round theme's bar is a slim grip and nothing else. */
+#define DBG_SCROLL_W DBG_PX(ui->theme.corner > 0 ? 10 : TORIRS_CHROME_M_SCROLL_W)
 /**
  * The arrow on a closed dropdown is sized to its ROW, not to the scrollbar.
  *
@@ -576,6 +582,81 @@ struct ToriRSChromeTheme const torirs_chrome_theme_editor = {
     .progress_fill = 0x3794FF,
     .grip = 0x6B6B6B,
     .error = 0xF48771,
+};
+
+struct ToriRSChromeTheme const torirs_chrome_theme_graphite = {
+    .panel_body = 0x17191B,
+    .panel_border = 0x17191B,
+    .panel_title_bg = 0x17191B,
+    .panel_title_text = 0xEEF1F2,
+    .text = 0xEEF1F2,
+    .text_dim = 0xA3ABB0,
+    .accent = 0xA8D4F5,
+    .input_bg = 0x24282B,
+    .input_border = 0x24282B,
+    .input_border_focus = 0xA8D4F5,
+    .input_text = 0xEEF1F2,
+    .textarea_bg = 0x24282B,
+    .check_box = 0x6E787E,
+    .check_mark = 0x0F1A22,
+    .menu_body = 0x24282B,
+    .menu_chrome = 0x2B3033,
+    .menu_text = 0xEEF1F2,
+    .menu_hover_text = 0xFFFFFF,
+    .separator = 0x2B3033,
+    .dropdown_border = 0x24282B,
+    .dropdown_border_inner = 0x24282B,
+    .dropdown_text = 0xEEF1F2,
+    .dropdown_veil = 0x000000,
+    .dropdown_band_trans = 255,
+    .dropdown_band_trans_alt = 255,
+    .dropdown_row_trans_hover = 255,
+    .dropdown_hover_trans = 255,
+    .scroll_track = 0x17191B,
+    .scroll_grip = 0x454C51,
+    .scroll_grip_hi = 0x454C51,
+    .scroll_grip_lo = 0x454C51,
+    .text_shadowed = 0,
+    .font_row = TORIRS_CHROME_FONT_UI,
+    .row_h = 0,
+    .skin_panel_body = 0,
+    .skin_dropdown = 0,
+    .font_title = TORIRS_CHROME_FONT_UI_BOLD,
+    .font_menu = TORIRS_CHROME_FONT_UI,
+    .font_small = TORIRS_CHROME_FONT_UI_SMALL,
+    .font_code = TORIRS_CHROME_FONT_UI_MONO,
+    .font_icon = TORIRS_CHROME_FONT_ICON,
+    .row_h_base = 28,
+    .menu_text_shadowed = 0,
+    .flat_controls = 1,
+    .corner = 7,
+    .switches = 1,
+    .text_hover = 0xFFFFFF,
+    .outline_hover = 0xA3ABB0,
+    .button_bg = 0x2A2E31,
+    .button_bg_hover = 0x363B40,
+    .button_bg_checked = 0x454C51,
+    .button_border = 0x2A2E31,
+    .selection_bg = 0xA8D4F5,
+    .selection_trans = 0,
+    .selection_text = 0x0F1A22,
+    .row_hover = 0x24282B,
+    .row_hover_trans = 0,
+    .text_selection = 0x3C5B72,
+    .text_selection_trans = 0,
+    .keycap_bg = 0x2A2E31,
+    .keycap_border = 0x2A2E31,
+    .keycap_text = 0xA3ABB0,
+    .tooltip_bg = 0x2A2E31,
+    .tooltip_border = 0x363B40,
+    .tooltip_text = 0xEEF1F2,
+    .menu_title_text = 0xEEF1F2,
+    .tab_marker = 0xA8D4F5,
+    .slider_knob = 0xEEF1F2,
+    .slider_knob_hover = 0xFFFFFF,
+    .progress_fill = 0xA8D4F5,
+    .grip = 0x454C51,
+    .error = 0xFF8A66,
 };
 
 /*
@@ -5680,7 +5761,7 @@ dbg_widget_width(struct ToriRSChrome const* ui, struct ToriRSChromeWidget const*
                         : 2 * DBG_INPUT_PAD_X);
         }
     case TORIRS_CHROME_W_CHECKBOX:
-        return DBG_CHECK_SIZE + DBG_CHECK_GAP +
+        return DBG_CHECK_W + DBG_CHECK_GAP +
                ToriRSChrome_MeasureTextQ(ui->theme.font_row, ui->scale_q, w->label);
     case TORIRS_CHROME_W_LISTROW:
         if( w->row_locked && !w->row_action )
@@ -5900,6 +5981,22 @@ dbg_key_value_lines(struct ToriRSChrome const* ui, struct ToriRSChromeWidget con
         ui->theme.font_row, ui->scale_q, w->text, wrap_w, NULL, NULL, DBG_LABEL_LINES_MAX);
 }
 
+/** The pitch of a wrapped sentence. The grid's row in the older themes; in a
+ *  round one, whose rows are tall enough for a finger, the text's own. */
+static int
+dbg_label_line_h(struct ToriRSChrome const* ui)
+{
+    return ui->theme.corner > 0
+               ? ToriRSChrome_FontLineBoxQ(ui->theme.font_row, ui->scale_q) + DBG_PX(2)
+               : DBG_ROW_H;
+}
+
+static int
+dbg_label_pad(struct ToriRSChrome const* ui)
+{
+    return ui->theme.corner > 0 ? DBG_PX(8) : 0;
+}
+
 /**
  * Row height of one widget, excluding DBG_ROW_GAP.
  *
@@ -5951,7 +6048,11 @@ dbg_widget_height(struct ToriRSChrome const* ui, struct ToriRSChromeWidget const
             /* One row per wrapped line, so the row OWNS the space its own
              * sentence needs and the row under it starts below the last of
              * it. @see dbg_label_wrap_w. */
-            return DBG_ROW_H * dbg_label_lines(ui, w);
+        {
+            int const lines = dbg_label_lines(ui, w);
+
+            return lines > 1 ? dbg_label_line_h(ui) * lines + dbg_label_pad(ui) : DBG_ROW_H * lines;
+        }
         }
     case TORIRS_CHROME_W_MODELVIEW:
         return w->view_h + 2 * DBG_RULE;
@@ -6508,6 +6609,11 @@ dbg_push_scroll_arrow(
  * (`if_setscrollsize(0, 0, ...)`).
  */
 static void
+dbg_push_round(
+    struct ToriRSChrome* ui, struct ToriRSChromeRect box, uint32_t color, int filled, int radius,
+    struct ToriRSChromeRect clip);
+
+static void
 dbg_push_scrollbar(
     struct ToriRSChrome* ui,
     struct ToriRSChromeRect bar,
@@ -6525,6 +6631,15 @@ dbg_push_scrollbar(
         return;
     if( !dbg_scroll_geom(bar, content_px, view_px, offset_px, arrow, DBG_SCROLL_GRIP_MIN, &g) )
         return;
+
+    if( th->corner > 0 )
+    {
+        struct ToriRSChromeRect const grip = { bar.x + bar.w - DBG_PX(4), g.grip_y, DBG_PX(4),
+                                               g.grip_h };
+
+        dbg_push_round(ui, grip, th->scroll_grip, 1, grip.w / 2, inner);
+        return;
+    }
 
     /* Track first, then the grip over it, then the arrows -- draw order as
      * ~script31 creates them. */
@@ -6842,6 +6957,48 @@ dbg_panel_is_framed(struct ToriRSChrome const* ui, struct ToriRSChromePanel cons
  * what goes inside. A text input drawn as a flat rectangle instead is the one
  * thing that made this chrome not look like the game's.
  */
+/** A rect with round corners. */
+static void
+dbg_push_round(
+    struct ToriRSChrome* ui,
+    struct ToriRSChromeRect box,
+    uint32_t color,
+    int filled,
+    int radius,
+    struct ToriRSChromeRect clip)
+{
+    int const before = ui->prim_count;
+
+    dbg_push_rect(ui, box.x, box.y, box.w, box.h, color, filled, clip);
+    if( ui->prim_count > before )
+        ui->prims[ui->prim_count - 1].radius = radius;
+}
+
+/** A sliding switch: lit and to the right when it is on. */
+static void
+dbg_push_switch(
+    struct ToriRSChrome* ui,
+    int x,
+    int y,
+    int on,
+    int hovered,
+    struct ToriRSChromeRect clip)
+{
+    struct ToriRSChromeTheme const* th = &ui->theme;
+    int const inset = DBG_PX(3);
+    struct ToriRSChromeRect track = { x, y, DBG_TOGGLE_W, DBG_TOGGLE_H };
+    struct ToriRSChromeRect knob = { 0, y + inset, DBG_TOGGLE_H - 2 * inset,
+                                     DBG_TOGGLE_H - 2 * inset };
+
+    knob.x = on ? x + track.w - inset - knob.w : x + inset;
+    if( on )
+        dbg_push_round(ui, track, th->accent, 1, track.h / 2, clip);
+    else
+        dbg_push_round(
+            ui, track, hovered ? th->outline_hover : th->check_box, 0, track.h / 2, clip);
+    dbg_push_round(ui, knob, on ? th->check_mark : th->text_dim, 1, knob.h / 2, clip);
+}
+
 static void
 dbg_push_field_chrome(
     struct ToriRSChrome* ui,
@@ -6850,6 +7007,14 @@ dbg_push_field_chrome(
 {
     struct ToriRSChromeTheme const* th = &ui->theme;
     struct ToriRSChromeRect const inside = dbg_rect_clip(clip, box);
+
+    /* A round field is one plate and one hairline. */
+    if( th->corner > 0 )
+    {
+        dbg_push_round(ui, box, th->input_bg, 1, DBG_PX(th->corner), clip);
+        dbg_push_round(ui, box, th->dropdown_border_inner, 0, DBG_PX(th->corner), clip);
+        return;
+    }
 
     /* Flat fill first either way: the tile carries transparent pixels at its
      * edges, and tiling it straight onto the panel would show through them. */
@@ -7886,16 +8051,17 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
             case TORIRS_CHROME_LABEL_HEADING:
                 dbg_push_text(
                     ui,
-                    row_x + DBG_INPUT_PAD_X,
+                    row_x + (th->corner > 0 ? 0 : DBG_INPUT_PAD_X),
                     dbg_row_text_baseline(ui, row_y, DBG_ROW_H),
                     w->text[0] ? w->text : w->label,
                     w->color ? w->color : th->text_dim,
                     ui->theme.font_row,
                     0,
                     clip);
-                dbg_push_rect(
-                    ui, row_x, row_y + row_h - DBG_RULE, w->w, DBG_RULE,
-                    th->separator, 1, clip);
+                if( th->corner <= 0 )
+                    dbg_push_rect(
+                        ui, row_x, row_y + row_h - DBG_RULE, w->w, DBG_RULE,
+                        th->separator, 1, clip);
                 break;
 
             case TORIRS_CHROME_LABEL_KEY_VALUE:
@@ -7906,19 +8072,23 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
                 int const wrap_w = dbg_key_value_wrap_w(ui, w);
                 int const key_h = DBG_PX(TORIRS_CHROME_M_DATA_ROW_H);
 
-                dbg_push_rect(
-                    ui, row_x, row_y, w->w, row_h, th->textarea_bg, 1, clip);
-                dbg_push_rect(
-                    ui, row_x, row_y, w->w, row_h, th->input_border, 0, clip);
-                dbg_push_rect(
-                    ui,
-                    row_x + DBG_RULE,
-                    row_y + DBG_RULE,
-                    w->w - 2 * DBG_RULE,
-                    row_h - 2 * DBG_RULE,
-                    th->dropdown_border_inner,
-                    0,
-                    clip);
+                /* A round theme's readout is a row of the page, not a card. */
+                if( th->corner <= 0 )
+                {
+                    dbg_push_rect(
+                        ui, row_x, row_y, w->w, row_h, th->textarea_bg, 1, clip);
+                    dbg_push_rect(
+                        ui, row_x, row_y, w->w, row_h, th->input_border, 0, clip);
+                    dbg_push_rect(
+                        ui,
+                        row_x + DBG_RULE,
+                        row_y + DBG_RULE,
+                        w->w - 2 * DBG_RULE,
+                        row_h - 2 * DBG_RULE,
+                        th->dropdown_border_inner,
+                        0,
+                        clip);
+                }
                 if( wrap_w > 0 )
                 {
                     /* Stacked: the key on its own line, the value wrapped and
@@ -8089,6 +8259,8 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
                 count = ToriRSChrome_WrapTextQ(
                     ui->theme.font_row, ui->scale_q, text, wrap_w, starts, lens,
                     DBG_LABEL_LINES_MAX);
+                int const line_h = count > 1 ? dbg_label_line_h(ui) : DBG_ROW_H;
+
                 for( int li = 0; li < count; li++ )
                 {
                     char const* line = dbg_wrap_line(ui, text + starts[li], lens[li]);
@@ -8097,7 +8269,8 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
                     dbg_push_text(
                         ui,
                         row_x + indent,
-                        dbg_row_text_baseline(ui, row_y + li * DBG_ROW_H, DBG_ROW_H),
+                        dbg_row_text_baseline(
+                            ui, row_y + (count > 1 ? dbg_label_pad(ui) / 2 : 0) + li * line_h, line_h),
                         line,
                         ink,
                         ui->theme.font_row,
@@ -8174,7 +8347,13 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
              * is what a settings row means. The well style says it the other
              * way, which is why the two are a choice and not a fallback.
              */
-            if( th->skin_dropdown && dbg_skin_has(ui, mark) )
+            if( th->switches )
+                /* The question reads from the left, its answer stands at the
+                 * right, as on a roster row. */
+                dbg_push_switch(
+                    ui, row_x + w->w - DBG_TOGGLE_W, row_y + (row_h - DBG_TOGGLE_H) / 2,
+                    w->checked, hovered, clip);
+            else if( th->skin_dropdown && dbg_skin_has(ui, mark) )
             {
                 dbg_push_sprite_box(
                     ui, row_x, box_y, DBG_CHECK_SIZE, DBG_CHECK_SIZE, mark, clip);
@@ -8230,7 +8409,7 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
             }
             dbg_push_text(
                 ui,
-                row_x + DBG_CHECK_SIZE + DBG_CHECK_GAP,
+                th->switches ? row_x : row_x + DBG_CHECK_SIZE + DBG_CHECK_GAP,
                 dbg_row_text_baseline(ui, row_y, row_h),
                 w->label,
                 hovered ? th->text_hover : (w->color ? w->color : th->text),
@@ -8375,7 +8554,9 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
              * whatever size its style is: the slack falls between the sprite
              * and the row's settings affordance, where nothing is drawn anyway.
              */
-            if( th->skin_dropdown && dbg_skin_has(ui, tog_mark) )
+            if( th->switches )
+                dbg_push_switch(ui, tog_x, tog_y, w->checked, hovered, clip);
+            else if( th->skin_dropdown && dbg_skin_has(ui, tog_mark) )
             {
                 dbg_push_sprite_box(
                     ui,
@@ -8481,14 +8662,14 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
                  * press, not as a second field. It lightens under the pointer
                  * and fills `button_bg_checked` while held (or checked); no
                  * outline is recoloured. */
-                dbg_push_rect(
-                    ui, row_x, row_y, box_w, row_h,
+                dbg_push_round(
+                    ui, box,
                     !usable                  ? th->button_bg
                     : pressed || w->checked ? th->button_bg_checked
                     : lit                   ? th->button_bg_hover
                                             : th->button_bg,
-                    1, clip);
-                dbg_push_rect(ui, row_x, row_y, box_w, row_h, th->button_border, 0, clip);
+                    1, DBG_PX(th->corner), clip);
+                dbg_push_round(ui, box, th->button_border, 0, DBG_PX(th->corner), clip);
             }
             else
             {

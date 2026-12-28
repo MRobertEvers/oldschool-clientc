@@ -382,6 +382,11 @@ app_frame_publish(struct App* app)
          */
         int const overlay_motion_reused =
             app_emit_build(app, gate_quiet, overlay_motion_ready, &overlay_motion_gate);
+#if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
+        /* No plugin window, no handle: one test of a pointer. */
+        if( app->plugin_win )
+            app_chrome_handle_blocked(app, !UITree_EmitRetainGateRetained(&app->emit_gate));
+#endif
         /* Publish the identity after either the retained volatile refresh or
          * the full walk. A host callback or EnsureLayout inside those paths may
          * advance an input/tree epoch; capturing before publication would make

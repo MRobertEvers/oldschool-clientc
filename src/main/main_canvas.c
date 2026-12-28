@@ -1,5 +1,6 @@
 #include "telemetry/telemetry.h"
 #include "main/main_internal.h"
+#include "ui/torirs_chrome_exec_native.h"
 
 /*
  * The `chrome_scale=dynamic` ladder: the display's device pixel ratio, as the
@@ -684,7 +685,12 @@ MainCanvas_AfterRun(struct MainHost* host)
                 memcpy(&request, payload, sizeof(request));
                 TORIRS_LOG("plugin chrome: platform asked for the %s\n",
                     request.style == TORIRS_PLUGIN_CHROME_EDGE_TAB ? "edge tab" : "sidebar");
-                PlatformWindow_PluginChromeShow(host->platform, request.style);
+#if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
+                if( ToriRSChromeExec_NativeActive() )
+                    ToriRSChromeExec_NativeShow();
+                else
+#endif
+                    PlatformWindow_PluginChromeShow(host->platform, request.style);
             }
             else if( header.type == TORIRS_CMD_PLATFORM_CORNER_YIELD )
             {

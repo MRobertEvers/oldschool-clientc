@@ -562,6 +562,10 @@ struct ToriRSChromeSurfaceInput
     int height;
 };
 
+/** ARGB of a scene sprite. @return 0 when it has none yet. */
+typedef int (*ToriRSChromeNative_Pixels)(
+    void* user, int scene_id, uint32_t const** out_argb, int* out_w, int* out_h);
+
 struct ToriRSChromeExec
 {
     void* user;
@@ -639,6 +643,18 @@ struct ToriRSChromeExec
     int (*surface_size)(void* user, int* out_w, int* out_h);
     int (*surface_input)(void* user, struct ToriRSChromeSurfaceInput* out);
     void (*surface_present)(void* user, uint32_t const* argb, int width, int height);
+
+    /**
+     * Instead of surface_present: the page's display list itself, at the
+     * chrome scale `q`, for a presentation that paints it natively (the chrome
+     * protocol, ui/torirs_chrome_exec_native.c). `pixels` answers the image
+     * behind a prim's sprite_scene_id. Everything is copied before it returns.
+     */
+    void (*surface_prims)(
+        void* user, struct ToriRSChromePrim const* prims, int count, int width, int height, int q,
+        ToriRSChromeNative_Pixels pixels, void* pixels_user);
+    /** Has the surface lost its picture, though the page did not move? */
+    int (*surface_stale)(void* user);
 };
 
 /**

@@ -32,6 +32,7 @@
  */
 
 #include "main/main_renderer_check.h"
+#include "platform_android_jni.h"
 #include "platform/platform_android.h"
 #include "platform/platform_renderer_soft3d_check.h"
 
@@ -358,6 +359,29 @@ PlatformAndroidJni_ShowPluginTab(void)
     (*env)->CallVoidMethod(env, g_activity, g_show_plugin_tab);
     if( (*env)->ExceptionCheck(env) )
         (*env)->ExceptionClear(env);
+}
+
+/* ---- for the chrome's executor (platform_android_chrome.c) --------------- */
+
+JNIEnv*
+PlatformAndroidJni_FrameEnv(void)
+{
+    JNIEnv* env = NULL;
+
+    if( !g_vm )
+        return NULL;
+    if( (*g_vm)->GetEnv(g_vm, (void**)&env, JNI_VERSION_1_6) == JNI_OK )
+        return env;
+    if( (*g_vm)->AttachCurrentThread(g_vm, &env, NULL) != JNI_OK )
+        return NULL;
+    g_frame_thread_attached = 1;
+    return env;
+}
+
+jobject
+PlatformAndroidJni_Activity(void)
+{
+    return g_activity;
 }
 
 /* ---- a restart into a new Surface ---------------------------------------

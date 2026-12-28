@@ -1,5 +1,6 @@
 #include "telemetry/telemetry.h"
 #include "main/main_internal.h"
+#include "ui/torirs_chrome_exec_native.h"
 #include "render/renderer_launch.h"
 #if defined(TORIRS_PLATFORM_ANDROID)
 #include "platform/platform_android.h"
@@ -365,7 +366,7 @@ MainBoot_Window(struct MainHost* host)
          */
         /* plugins=none: no plugin window, so no presentation for one -- the
          * executor's vtable is not even made (App_Init set the flag). */
-        if( !host->app.plugin_boot.none )
+        if( host->app.plugin_win )
         {
             /* The manifest says which, the env var overrides it -- the same
              * precedence TORIRS_CHROME_THEME has over the theme beside it, and
@@ -377,7 +378,7 @@ MainBoot_Window(struct MainHost* host)
             int got = TORIRS_CHROME_EXEC_BUFFER;
             struct ToriRSChromeExec chrome_exec;
 
-            if( want && want[0] )
+            if( want && want[0] && strcmp(want, "native") != 0 )
             {
                 int const from_env = ToriRSChromeExec_KindFromName(want);
                 if( from_env < 0 )
@@ -396,6 +397,18 @@ MainBoot_Window(struct MainHost* host)
              * not a parseable `platform` pseudo-executor. */
             if( !chosen )
                 wanted = -1;
+#if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
+            /* TORIRS_CHROME_EXECUTOR=native: this platform's own surfaces over
+             * the chrome protocol (docs/CHROME_PROTOCOL.md). Asked for by name
+             * until it has been used enough to be the default. */
+            if( want && strcmp(want, "native") == 0 )
+            {
+                chrome_exec =
+                    ToriRSChromeExec_Native(host->platform, PlatformWindow_ChromeExecutor);
+                chosen = 0;
+            }
+            else
+#endif
             chrome_exec = ToriRSChromeExec_ForKind(wanted, host->platform, &got);
 #if defined(TORIRS_CHROME_SURFACE_SDL)
             /* No browser on this SDL desktop: the BUFFER page keeps its kind,

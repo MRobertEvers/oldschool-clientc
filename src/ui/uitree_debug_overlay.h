@@ -758,6 +758,9 @@ struct ToriRSChromePrim
     uint32_t color;
     /** RECT: 1 = filled, 0 = a 1px outline of the same box. */
     int filled;
+    /** RECT: corner radius, 0 square. A drawer without round corners may
+     *  draw it square. */
+    int radius;
     /** LINE: diagonal direction and thickness. */
     uint8_t line_direction;
     uint8_t line_width;
@@ -997,6 +1000,12 @@ struct ToriRSChromeTheme
      */
     int flat_controls;
 
+    /** `flat_controls` only: the corner radius of a button, a field and a
+     *  selected row at 1x; 0 is square. */
+    int corner;
+    /** `flat_controls` only: a boolean is a sliding switch, not a box. */
+    int switches;
+
     /* ---- colours the draw code used to borrow (2026-11-09) ----------------
      *
      * Each of these was `accent`, `menu_hover_text` or another key standing
@@ -1076,6 +1085,14 @@ extern struct ToriRSChromeTheme const torirs_chrome_theme_default;
  * (UITreeSceneBridge_EnsureDebugFonts registers all of them).
  */
 extern struct ToriRSChromeTheme const torirs_chrome_theme_editor;
+
+/**
+ * The plugin window's look on a platform that paints the chrome itself
+ * (docs/CHROME_PROTOCOL.md; the canvas "ToriRS chrome redesign"): flat
+ * graphite, one pale accent, round controls, switches. The colours a row
+ * states are the game's data; the chrome itself has the one accent.
+ */
+extern struct ToriRSChromeTheme const torirs_chrome_theme_graphite;
 
 /**
  * The reference interface palette.

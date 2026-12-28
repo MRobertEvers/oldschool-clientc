@@ -847,6 +847,10 @@ App_SetPluginChromeExec(
      * message said "the 'buffer' executor would not start", which is both
      * impossible and unhelpful. */
     app->plugin_win->exec_kind = kind;
+    /* A platform that paints the chrome itself wears the chrome's own look;
+     * its faces are files, so the scene has none to register. */
+    if( exec->surface_prims )
+        ToriRSChrome_SetTheme(&app->plugin_win->ui, &torirs_chrome_theme_graphite);
 }
 
 
