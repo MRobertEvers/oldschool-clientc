@@ -516,6 +516,50 @@ test_idle_hook_within_slice(void)
     printf("  the deferred pass's load pump: a woken task steps on only while the slice lasts\n");
 }
 
+/* Asks for one thing after another: parks `left` times. */
+static enum ToriRS_TaskStep
+Chained_Step(
+    struct ToriRS_Task* base,
+    struct ToriRS_Pass* pass)
+{
+    struct Gated* self = (struct Gated*)base;
+
+    (void)pass;
+    PT_BEGIN(&self->pt);
+    for( ; self->steps < self->after; self->steps++ )
+    {
+        *self->gate = 1;
+        TASK_AWAIT_JOIN(&self->task, &self->pt, *self->gate);
+    }
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_chained_vtable = { .step = Chained_Step, .free = task_free_libc };
+
+/* A region asks for its locs a few at a time: one task, and as many rounds of the hook as
+ * it takes, in one pump while there is time. */
+static void
+test_idle_hook_goes_on(void)
+{
+    struct Queues q;
+    int gate = 0;
+    struct Gated* chained = new_gated(&gate, 500);
+    struct IdleHook hook = { NULL, &gate, 0, 0u };
+
+    queues_init(&q);
+    hook.triggers = &q.triggers;
+    chained->task.vtable = &k_chained_vtable;
+    ToriRS_TaskQueue_Add(q.deferred.queue, &chained->task);
+    q.deferred.idle = idle_hook;
+    q.deferred.idle_ud = &hook;
+    TEST_CHECK(TaskRunner_RunUntil(&q.deferred, g_now_us + 1000) == TASK_RUNNER_IDLE);
+    q.deferred.idle = NULL;
+    TEST_CHECK(hook.calls == 500);
+    TEST_CHECK(q.deferred.queue->head == NULL);
+    queues_free(&q);
+    printf("  the deferred pass's load pump: 500 loads one after another end in one pump\n");
+}
+
 
 /* ---- 6: needed now: main -> table load -> loader -> deferred heavy half --- */
 
@@ -822,6 +866,7 @@ main(void)
     test_run_tree();
     test_step_landed();
     test_idle_hook_within_slice();
+    test_idle_hook_goes_on();
     test_needed_now();
     expect_abort(body_main_waits_on_a_cycle, "a main-queue task waiting on a cycle");
     expect_abort(body_parallel_waits_on_a_cycle, "a parallel-queue task waiting on a cycle");
