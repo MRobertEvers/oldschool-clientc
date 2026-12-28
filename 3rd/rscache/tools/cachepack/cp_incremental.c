@@ -13,6 +13,7 @@
 #include "cp_records.h"
 #include "cp_walk.h"
 #include "dat2disk.h"
+#include "rscache_nameids.h"
 #include "rscache_packrevconfig.h"
 #include "filelist.h"
 #include "rscache_serverpack.h"
@@ -1913,6 +1914,26 @@ cp_pack_server_incremental(
         if( input->present )
             buf_printf(&manifest, "input %lld %lld %016llx %s\n", (long long)input->size,
                        (long long)input->mtime, (unsigned long long)input->hash, input->rel);
+    }
+    /* The ids of ours this pack's records hold, table by table: the packed
+     * world's tables, of the inputs (which are every world's). */
+    for( int i = 0; i < inputs.count; i++ )
+    {
+        char table[1400];
+        char row[256];
+        char world[1100];
+        const char* world_rel;
+
+        cp_world_names_dir(world, sizeof(world), ctx->srcdir);
+        world_rel = relative_to(ctx->srcdir, world);
+        assert(world_rel);
+        if( !inputs.items[i].present ||
+            strncmp(inputs.items[i].rel, world_rel, strlen(world_rel)) != 0 ||
+            inputs.items[i].rel[strlen(world_rel)] != '/' )
+            continue;
+        snprintf(table, sizeof(table), "%s/%s", ctx->srcdir, inputs.items[i].rel);
+        if( RSCache_NameIdsManifestRow(table, inputs.items[i].rel, row, sizeof(row)) )
+            buf_printf(&manifest, "%s", row);
     }
     for( int u = 0; u < UNIT_COUNT; u++ )
     {

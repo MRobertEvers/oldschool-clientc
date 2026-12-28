@@ -204,6 +204,7 @@ state_init(
     state->not_allocatable = strcmp(ns, "component") == 0;
     state->ceiling = strcmp(ns, "varp") == 0 ? (int64_t)TORIRSSERVER_VARP_COUNT : 0;
     state->index_high = -1;
+    state->index_ours = -1;
     state->high_water = -1;
 }
 
@@ -217,7 +218,7 @@ numbering_free(struct Editor_AllocNs* state)
     state->error[0] = '\0';
     state->high_water = -1;
     state->server_base = 0;
-    state->root_unpinned = 0;
+    state->server_next = 0;
 }
 
 void
@@ -377,7 +378,14 @@ member_line(
     (void)number;
     if( parse_line(text, start, end, &id, &name, &length) != 1 )
         return 1;
-    if( user && id > state->index_high )
+    /* Another world's inventories of ours are server-only: not under the
+     * client's mark, and their ids are taken for ours here too. */
+    if( user && strcmp(state->ns, "inv") == 0 && id >= (int64_t)RSCACHE_SERVER_ONLY_INV_BAND )
+    {
+        if( id > state->index_ours )
+            state->index_ours = id;
+    }
+    else if( user && id > state->index_high )
         state->index_high = id;
     if( names_put(&state->members, name, length, id) )
         note_bare(state, name, length, id);
@@ -517,7 +525,7 @@ add_table(
 
 /** Number the tables by the loader itself (RSCache_NameIdsLoadOverlay over
  *  the state's root table and member index): fills `tables`, `bare`, the
- *  mark, the base and root_unpinned. 0 when a table is malformed or binds a
+ *  mark, the base and server_next. 0 when a table is malformed or binds a
  *  name two ways (`error`). */
 static int
 renumber(struct Editor_AllocNs* state)
@@ -539,14 +547,13 @@ renumber(struct Editor_AllocNs* state)
     /* The mark: this table's pins and every other world's (feed_world_tables). */
     state->high_water = ids.high_water > state->index_high ? ids.high_water : state->index_high;
     state->server_base = (int64_t)ids.server_base;
+    state->server_next = (int64_t)ids.server_next > state->index_ours ? (int64_t)ids.server_next
+                                                                       : state->index_ours + 1;
     for( int i = 0; i < ids.count; i++ )
     {
         const struct RSCache_NameId* row = &ids.rows[i];
         size_t const length = strlen(row->name);
 
-        /* A bare line: one appended after it numbers after these. */
-        if( !row->pinned )
-            state->root_unpinned++;
         names_put(&state->tables, row->name, length, (int64_t)row->id);
         note_bare(state, row->name, length, (int64_t)row->id);
     }
@@ -691,7 +698,7 @@ Editor_AllocNsNextId(
     assert(state->valid);
     if( target == EDITOR_ALLOC_CLIENT )
         return state->high_water + 1;
-    return state->server_base + state->root_unpinned;
+    return state->server_next;
 }
 
 static int
@@ -747,6 +754,9 @@ choose(
             || *out_id - state->server_base >= (int64_t)TORIRSSERVER_VARP_SERVER_ONLY_MAX )
             return EDITOR_ALLOC_FULL;
     }
+    if( target == EDITOR_ALLOC_SERVER_ONLY && strcmp(state->ns, "inv") == 0
+        && *out_id > (int64_t)RSCACHE_SERVER_ONLY_INV_MAX )
+        return EDITOR_ALLOC_FULL;
     if( rest || !state->prefix[0] )
         written = snprintf(out_name, name_size, "%s", name);
     else
@@ -789,7 +799,11 @@ coined_line(
     char* out,
     size_t out_size)
 {
-    return Editor_AllocNamesAppend(state->ns, current, target == EDITOR_ALLOC_CLIENT ? id : -1, name, out, out_size);
+    /* A server-only name is a bare line, but an inventory of ours states its
+     * id (rscache_nameids.h). */
+    int const stated = target == EDITOR_ALLOC_CLIENT || strcmp(state->ns, "inv") == 0;
+
+    return Editor_AllocNamesAppend(state->ns, current, stated ? id : -1, name, out, out_size);
 }
 
 enum Editor_AllocStatus
@@ -868,7 +882,7 @@ Editor_AllocDocKey(
 static const char* const k_names_header[] = {
     "// The world's %s ids (docs/PACK_REVCONFIG.md, \"One id table per world and type\").",
     "// `id=name`: the id is fixed (a client cache holds it). `name` alone: server-only,",
-    "// numbered by the build from 0x01000000 in line order, so a new one goes at the end.",
+    "// numbered by the build in line order from its own range, so a new one goes at the end.",
 };
 
 /** Append formatted bytes to out[*at]; 0 when they do not fit. */

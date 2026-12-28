@@ -231,7 +231,7 @@ and nothing in either name says so.
 |---|---|---|
 | `lostcity` / `verified` | 262 | LostCity already binds this npc to this inv via `param=owned_shop`; the 2004 *stock* is discarded but the npc↔inv identity does not change between eras |
 | `namematch` / `proposed` | 305 | ≥2 shared tokens between inv gameval and shop/owner gameval. A suggestion |
-| unbound | 661 | needs a decision: reuse a cache inv, or add a server-only one (a bare name in `pack/<world>/inv.pack`) |
+| unbound | 661 | needs a decision: reuse a cache inv, or add one of ours (`<next id>=<name>` in `pack/<world>/inv.pack`, 28672 to 32767) |
 
 Plus 322 shop-shaped invs nothing claimed — each is either dead content, a shop
 this crawl missed, or an account-mode variant the classifier let through.

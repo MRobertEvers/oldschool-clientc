@@ -3,8 +3,8 @@
 A world's id table of a namespace is ONE file, `pack/<world>/<ns>.pack`
 (docs/PACK_REVCONFIG.md, "One id table per world and type"): every name the
 world packs, `id=name` (the id is fixed: a client cache holds it) or `name`
-alone (server-only: the build numbers it RSCACHE_SERVER_ONLY_BAND + its rank
-among the table's bare lines). A world's table restates every name it packs;
+alone (server-only: the build numbers it SERVER_ONLY_BAND + its rank among the
+table's bare lines; an inventory of ours states its id, SERVER_ONLY_INV_BAND up). A world's table restates every name it packs;
 no table reads another. With no world named, the tree's own revision's table
 (`pack/<rev>/<ns>.pack`, meta.ini's `[cache] rev_name`) is read.
 
@@ -15,15 +15,14 @@ import configparser
 import os
 import re
 
-# rscache_nameids.h's RSCACHE_SERVER_ONLY_BAND: where server-only ids start
-# (0 would mean one past the pinned high-water mark).
+# rscache_nameids.h's RSCACHE_SERVER_ONLY_BAND: where server-only ids start.
 SERVER_ONLY_BAND = 0x01000000
+# RSCACHE_SERVER_ONLY_INV_BAND and _MAX: inventories of ours are sent to the
+# client, whose field for one is 15 bits.
+SERVER_ONLY_INV_BAND = 0x7000
+SERVER_ONLY_INV_MAX = 0x7FFF
 
 _PINNED = re.compile(r"^(\d+)=(\S+)$")
-
-
-def server_only_base(high_water):
-    return SERVER_ONLY_BAND if SERVER_ONLY_BAND else high_water + 1
 
 
 def _lines(path):
@@ -217,12 +216,19 @@ def high_water(content, ns):
     return high
 
 
-def _number(lines):
-    """{name: id} of a table's lines: a pin, else the band + bare rank."""
+def _number(lines, ns, path):
+    """{name: id} of a table's lines: a pin, else the band + bare rank. The
+    rules of an inventory of ours: RSCache_NameIdLineIsClient."""
     ids, rank = {}, 0
-    for ident, name, _number in lines:
+    for ident, name, number in lines:
+        if ns == "inv" and ident is None:
+            raise ValueError(f"{path}:{number}: `{name}`: an inventory of ours states its id "
+                             f"({SERVER_ONLY_INV_BAND} to {SERVER_ONLY_INV_MAX})")
+        if ns == "inv" and ident > SERVER_ONLY_INV_MAX:
+            raise ValueError(f"{path}:{number}: `{name}`: inventory id {ident} is past "
+                             f"{SERVER_ONLY_INV_MAX}, the last one the wire carries")
         if ident is None:
-            ids[name] = server_only_base(-1) + rank
+            ids[name] = SERVER_ONLY_BAND + rank
             rank += 1
         else:
             ids[name] = ident
@@ -237,11 +243,11 @@ def name_ids(content, ns, repeats=False, world=None):
     (`repeats` is kept for the callers: a table states each name once)."""
     path = world if world is not None else table_path(content, ns)
     lines = _table_lines(path, ns) if world is not None or os.path.exists(path) else []
-    ids = _number(lines)
+    ids = _number(lines, ns, path)
     tree = set()
     if world is not None:
         tree = {name for _i, name, _n in _lines(table_path(content, ns))}
-    return [(name, ids[name], ident is not None, WORLD if world is not None and name not in tree else None)
+    return [(name, ids[name], not _ours(ns, ident), WORLD if world is not None and name not in tree else None)
             for ident, name, _n in lines]
 
 
@@ -264,6 +270,19 @@ HEADER = (
     "// `id=name`: the id is fixed (a client cache holds it). `name` alone: server-only,\n"
     "// numbered by the build from 0x01000000 in line order, so a new one goes at the end.\n"
 )
+
+
+def _header(ns):
+    text = HEADER.format(ns=ns)
+    if ns == "inv":
+        text += (f"// One of ours states its id too, {SERVER_ONLY_INV_BAND} to {SERVER_ONLY_INV_MAX}: "
+                 "the client is sent it.\n")
+    return text
+
+
+def _ours(ns, ident):
+    """Whether a table line's id (None: a bare line) is one of ours."""
+    return ident is None or (ns == "inv" and ident >= SERVER_ONLY_INV_BAND)
 
 
 def table_path(content, ns, world=None):
@@ -290,7 +309,7 @@ def pinned(content, ns, world=None):
     revision's): the records that world's client cache holds ("is it
     client-visible")."""
     return {name for ident, name, _n in _lines(table_path(content, ns, world))
-            if ident is not None}
+            if not _ours(ns, ident)}
 
 
 def read_table(path):
@@ -331,7 +350,7 @@ def add_names(path, entries, ns=None):
             text += "\n"
     else:
         stem = ns or os.path.basename(path)[:-len(".pack")]
-        text = HEADER.format(ns=stem)
+        text = _header(stem)
     with open(path, "w", encoding="utf-8") as f:
         f.write(text + "".join(line + "\n" for line in new))
     return [line.split("=", 1)[-1] for line in new]
@@ -343,7 +362,7 @@ def write_table(path, entries, ns):
     generators that own the whole table; idempotent (same input, same
     bytes). Raises ValueError on a name listed twice."""
     seen = set()
-    lines = [HEADER.format(ns=ns)]
+    lines = [_header(ns)]
     for name, ident in entries:
         if name in seen:
             raise ValueError(f"{path}: `{name}` listed twice")
@@ -357,14 +376,14 @@ def write_table(path, entries, ns):
 def cache_names(content, ns):
     """Every name the tree revision's table pins in namespace `ns`: its cache's
     records (and any pinned record of ours)."""
-    return {name for ident, name, _n in _lines(table_path(content, ns)) if ident is not None}
+    return {name for ident, name, _n in _lines(table_path(content, ns)) if not _ours(ns, ident)}
 
 
 def ensure_named(content, ns, names):
     """Make every name of `names` one the build can number: a name the cache
     layer binds (cache_names) or a table of ours lists already needs nothing;
     any other is appended to the tree revision's `pack/<rev>/<ns>.pack` as a bare
-    (server-only) line. There are no membership lists: a record that states a
+    (server-only) line, an inventory with the next id of ours. There are no membership lists: a record that states a
     server field gets its server half by that alone. Returns the names
     appended, in order. Idempotent."""
     known = cache_names(content, ns) | set(id_map(content, ns))
@@ -373,5 +392,10 @@ def ensure_named(content, ns, names):
         if name not in known and name not in new:
             new.append(name)
     if new:
-        add_names(table_path(content, ns), {n: None for n in new}, ns)
+        entries = {n: None for n in new}
+        if ns == "inv":
+            have = [i for i, _n in read_table(table_path(content, ns)) if i is not None and _ours(ns, i)]
+            first = max(have, default=SERVER_ONLY_INV_BAND - 1) + 1
+            entries = {n: first + k for k, n in enumerate(new)}
+        add_names(table_path(content, ns), entries, ns)
     return new

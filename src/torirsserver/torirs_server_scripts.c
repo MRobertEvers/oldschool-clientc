@@ -714,6 +714,15 @@ scripts_shadow_check(
     int changed = 0;
 
     *out_changed = 0;
+    /* A server cache's scripts come with its own tables. */
+    if( !ToriRSServer_ServCacheEnv() && !ToriRSServer_PackIdsCheck("script pack", from) )
+    {
+        if( why )
+            snprintf(why, why_cap,
+                     "the script pack at %s was built with other ids than this server has (the "
+                     "server log names the tables); restart the server on the rebuilt packs", from);
+        return 0;
+    }
     if( scripts_pack_newer_than_server(shadow) > 0 )
     {
         if( why )
@@ -1296,6 +1305,8 @@ ToriRSServer_ScriptsLoad(
     {
         int stale = ToriRSServer_PackCheck("script pack", dir, ToriRSServer_BootContentDir());
 
+        if( !ToriRSServer_PackIdsCheck("script pack", dir) )
+            exit(1);
         if( stale > 0 && ToriRSServer_PackStaleRefuses() )
         {
             fprintf(stderr, "torirsserver: STALE SCRIPT PACK — %d source(s) above changed since "

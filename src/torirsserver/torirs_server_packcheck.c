@@ -2,6 +2,7 @@
 #include "mem/torimem_rscache.h"
 #include "torirs_server_packcheck.h"
 
+#include "rscache_nameids.h"
 #include "rscache_packsources.h"
 #include "rscache_serverpack.h"
 #include "ssc_hash.h"
@@ -495,6 +496,83 @@ ToriRSServer_PackCheck(
     }
     ToriMem_Free(ToriMem_ServerContent(), text);
     return check.stale;
+}
+
+/* The sum of RSCache_NameIdMix over the server-only names of `kind` this
+ * server has, up to id `last`. */
+static uint64_t
+loaded_ids_sum(
+    enum ToriRSServerPackKind kind,
+    const char* ns,
+    uint32_t last)
+{
+    uint64_t sum = 0;
+
+    for( uint32_t id = RSCache_ServerOnlyIdBase(ns); id <= last; id++ )
+    {
+        const char* name = ToriRSServer_ContentSymbolName(kind, (int)id);
+
+        if( name && name[0] )
+            sum += RSCache_NameIdMix(name, id);
+    }
+    return sum;
+}
+
+int
+ToriRSServer_PackIdsCheck(
+    const char* label,
+    const char* pack_dir)
+{
+    char path[1200];
+    size_t length;
+    char* text;
+    int rows = 0;
+    int moved = 0;
+
+    assert(label);
+    assert(pack_dir);
+    snprintf(path, sizeof(path), "%s/pack.manifest", pack_dir);
+    text = read_whole(path, &length);
+    if( !text )
+        return 1;
+    for( char* line = strtok(text, "\n"); line; line = strtok(NULL, "\n") )
+    {
+        char ns[64];
+        unsigned last;
+        unsigned long long sum;
+        int at = 0;
+
+        if( sscanf(line, "ids %63s %u %llx %n", ns, &last, &sum, &at) != 3 || at <= 0 )
+            continue;
+        rows++;
+        for( int k = 0; k < TORIRSSERVER_PACK_COUNT; k++ )
+        {
+            if( strcmp(ToriRSServer_ContentPackName((enum ToriRSServerPackKind)k), ns) != 0 )
+                continue;
+            if( loaded_ids_sum((enum ToriRSServerPackKind)k, ns, last) == sum )
+                continue;
+            if( moved++ == 0 )
+                fprintf(stderr,
+                        "torirsserver: ------------------------------------------------------------\n"
+                        "torirsserver: the %s at %s was built with other ids than this server has:\n",
+                        label, pack_dir);
+            fprintf(stderr, "torirsserver:   %s: a name of ours left it, moved or changed since\n",
+                    line + at);
+        }
+    }
+    ToriMem_Free(ToriMem_ServerContent(), text);
+    if( moved )
+        fprintf(stderr,
+                "torirsserver: REFUSED: its ids mean something else here, and players' saves are "
+                "written by them.\n"
+                "torirsserver: Rebuild (incremental, seconds): make -C src torirsserver-packs\n"
+                "torirsserver: ------------------------------------------------------------\n");
+    else if( !rows )
+        fprintf(stderr,
+                "torirsserver: the %s at %s does not say which ids it was built with; rebuild it "
+                "to have them checked\n",
+                label, pack_dir);
+    return moved == 0;
 }
 
 /* TorirsPackInputs_Check's report, into the banner. */

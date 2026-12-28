@@ -404,6 +404,14 @@ Each line is pinned or not:
 - **`name` alone is server-only.** The build numbers it from `0x01000000` in
   line order, so a new one goes at the end. Deleting one moves every bare name
   after it down one id; saves keep names, not ids.
+- **An inventory of ours states its id**, `28672=our_shop`, from 28,672 to
+  32,767, and is server-only all the same: no client cache holds it. The client
+  is *sent* an inventory (a shop's stock), in a field of 15 bits, so its id has
+  to fit, and it may not come to mean another shop because a name above it left.
+  A new one takes the next id; an id is never given again. A bare inv line, or an
+  id past 32,767, is refused by every reader (`RSCache_NameIdLineIsClient`,
+  `rscache_nameids.h`; `tools/name_ids.py`), so no script that sends one
+  compiles.
 - **A name no record states, or a record the table does not name, fails the
   pack**, naming the file and line: cachepack for the client's (pinned) names,
   torirspack's server output for every name.
@@ -425,6 +433,7 @@ Ids are 32-bit everywhere on the server. For the records of a config type:
 |---|---|
 | pinned | as written |
 | bare (server-only) | `0x01000000 + n`, in line order |
+| an inventory of ours (`28672=name` to `32767=name`) | as written, server-only |
 
 - The server-only range starts at 16,777,216: the first id no 24-bit client
   field can hold. Adding a client record never moves a server-only id, and
@@ -1915,8 +1924,8 @@ The server treats every content id as 32 bits:
     same in every build and needs no table from the compiler.
   - `(npc type << 16) | slot` in the follower varp and
     `(interface << 16) | child` component ids are client formats and stay.
-- **The wire.** A server-only id is never sent. Every packet encoder that
-  writes a config record's id (varp, npc, obj, loc, inv, seq, spotanim)
+- **The wire.** A server-only id is never sent, an inventory's excepted (next
+  point). Every packet encoder that writes a config record's id (varp, npc, obj, loc, inv, seq, spotanim)
   passes it to `ToriRSServer_WireClientId`, which asks that namespace where
   its server-only ids start (what the name tables' loader numbered from; a
   server booted from a server cache takes the cache's client-id bound); a
@@ -1924,6 +1933,25 @@ The server treats every content id as 32 bits:
   client's varp array is dropped before it (every server-only varp is past
   it). The world selftest fails if the count is not 0, and
   `test-torirsserver-wide-ids` covers it.
+- **Inventories.** UPDATE_INV_FULL, UPDATE_INV_PARTIAL and
+  UPDATE_INV_STOPTRANSMIT give the inventory 2 bytes on every revision (RSProt:
+  `buffer.p2(message.inventoryId)`), and the client keeps another player's copy
+  of inventory `id` at `id + 32768` (deob `client.java:2789`, `:2950`), so an id
+  has 15 bits. A client script's inventory argument is a 4-byte int. The client
+  holds a container it has no record of, and takes its size from the packet. Ours
+  are therefore 28,672 to 32,767, above every revision's own (osrs243 ends at
+  1,036), and the encoders assert only that an inventory fits. From 2026-12-11 to
+  2026-12-27 they were in the band past 0x01000000, no packet could carry one,
+  and 66 shops opened empty.
+- **A pack's ids are this server's.** A bare name's id is its place in its
+  table, so a name taken out moves the ones after it. A script pack or server
+  pack states the ids of ours it was built with (`ids` rows of its
+  `pack.manifest`, docs/serverpack.md), and a server whose tables give others
+  refuses it, `TORIRSSERVER_STALE` or not: its scripts would write ids that name
+  something else, and a player's save is written by those names. A save never
+  holds a number of ours: the writer asserts, and the loader keeps such a line
+  unread. A server booted from a server cache has its names, records and scripts
+  from the one build.
 - **The client cache.** No client record is at a server-only id, and no
   client body carries a server-only param: cachepack leaves the param lines
   of our unpinned params out of every client record (the server's copy
@@ -2259,7 +2287,7 @@ codec unless named):
 | PLAYER_INFO appearance, NPC_INFO BAS | stand/walk/... | seq | u16 | **done** (appearance: APPEARANCE_ENC_V6_WIDE, test-torirsserver-wide-ids; BAS: the stream constant, id_or_none_width) |
 | LOC_ANIM, IF_SETANIM, PLAYER/NPC_INFO SEQUENCE | seq | seq | u16 | **done** (test-wide-ids-wire) |
 | MAP_PROJANIM, MAP_ANIM, SCRIPTEDPROJ, *_SPOTANIM | spotanim | spotanim | u16 | not yet |
-| UPDATE_INV_*, UPDATE_INV_STOPTRANSMIT | inventory | inv | u16 | not yet |
+| UPDATE_INV_*, UPDATE_INV_STOPTRANSMIT | inventory | inv | u16, 15 bits used | not needed: ours are inside it |
 | VARP_SMALL, VARP_LARGE, VARP_LONG | varp | varp | u16 | **done** (U4 in the set; ID_ at osrs243; test-wide-ids-wire) |
 | IF_OPENTOP, IF_OPENSUB; every COM field | interface | interface | u16 | not yet |
 | SYNTH_SOUND, SOUND_AREA, MIDI_*, AMBIENTSOUND | sound | synth, midi | u16 | not yet |

@@ -1746,15 +1746,28 @@ pr_read_tables(
                                "so its table pins it (`id=name`)",
                                type->name, type->name);
             }
-            if( !pinned )
             {
                 /* A world's id table numbers its bare lines itself
                  * (rscache_nameids.h): the same id every reader gives the
                  * name, whatever an earlier build issued. */
-                record->id = RSCACHE_SERVER_ONLY_BAND + bare++;
-                record->pinned = 1;
-                record->numbered = 1;
-                record->outputs = table->outputs & ~ctx->client_outputs;
+                char why[256];
+                int client = RSCache_NameIdLineIsClient(type->name, pinned, id, why, sizeof(why));
+
+                if( client < 0 )
+                {
+                    record->name = NULL;
+                    pr_fail(ctx->err, table->path, line_no, "'%s': %s", name_copy, why);
+                    RSCACHE_FREE(name_copy);
+                    return 0;
+                }
+                if( !client )
+                {
+                    if( !pinned )
+                        record->id = RSCACHE_SERVER_ONLY_BAND + bare++;
+                    record->pinned = 1;
+                    record->numbered = 1;
+                    record->outputs = table->outputs & ~ctx->client_outputs;
+                }
             }
             record->table = t;
             record->line = line_no;

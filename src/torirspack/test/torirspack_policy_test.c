@@ -10,6 +10,7 @@
 #include "cachepack.h"
 #include "cp_merge.h"
 #include "rscache_register.h"
+#include "rscache_nameids.h"
 #include "rscache_profile.h"
 
 #include <assert.h>
@@ -227,6 +228,7 @@ test_policy(void)
         memset(&narrow, 0, sizeof(narrow));
         CHECK(TorirsPack_ClientLimit(&narrow, "varp") == 0xFFFF);
         CHECK(TorirsPack_ClientLimit(&narrow, "varbit") == 0xFFFF);
+        CHECK(TorirsPack_ClientLimit(&narrow, "inv") == RSCACHE_SERVER_ONLY_INV_BAND - 1);
     }
 
     CHECK(l.config.type_count <= 8);

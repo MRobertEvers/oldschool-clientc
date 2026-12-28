@@ -18,6 +18,10 @@
  *   - a pinned line keeps its id;
  *   - every bare line takes RSCACHE_SERVER_ONLY_BAND + n, n counting the
  *     table's bare lines in line order (so a new one goes at the end);
+ *   - an inventory of ours states its id, `28672=our_shop`, in the band the
+ *     wire carries (RSCACHE_SERVER_ONLY_INV_BAND, below). It is server-only
+ *     all the same: `pinned` is 0 and no client cache holds it. A bare inv
+ *     line is refused, naming the next free id;
  *   - a name stated twice, or an id pinned twice, is refused naming both
  *     lines: a table that restates another's must state each name once,
  *     with the partner the other gives it;
@@ -29,28 +33,52 @@
 #include <stdint.h>
 
 /*
- * Where server-only ids start: RSCACHE_SERVER_ONLY_BAND when it is not 0,
- * else one past the namespace's pinned high-water mark.
+ * Where server-only ids start, for every namespace but inv (below).
  *
  * The band is 0x01000000, the first id no 24-bit client field can hold:
  * adding a client-visible record never moves a server-only id, and "can a
- * client see this id" is one comparison. (It was 0 while cachepack's name
- * tables were dense by id, when one id here cost ~800 MB per table; they
- * store a namespace by population now.)
+ * client see this id" is one comparison.
  */
 #define RSCACHE_SERVER_ONLY_BAND 0x01000000u
 
-/** The first server-only id of a namespace whose highest pinned id is
- *  `high_water` (-1: none). */
+/*
+ * Inventories of ours are the exception: the client is SENT them (a shop's
+ * stock is UPDATE_INV_FULL of the shop's inv), and it holds a container it has
+ * no record of. So they are numbered where the wire can carry them. Every
+ * packet that names an inventory gives it 2 bytes (UPDATE_INV_FULL, _PARTIAL,
+ * _STOPTRANSMIT: RSProt), and the client keeps another player's copy of
+ * inventory `id` at `id + 32768` (deob client.java:2789, :2950), so an id is
+ * 15 bits. Ours are the top eighth of those: 28,672..32,767. Jagex's highest is
+ * 1,036 on osrs243.
+ *
+ * They are stated, not counted: an id the client was sent must not come to
+ * mean another shop because a name above it left the table.
+ */
+#define RSCACHE_SERVER_ONLY_INV_BAND 0x7000u
+#define RSCACHE_SERVER_ONLY_INV_MAX 0x7FFFu
+
+/** The first server-only id of namespace `ns`. */
 uint32_t
-RSCache_ServerOnlyIdBase(int64_t high_water);
+RSCache_ServerOnlyIdBase(const char* ns);
+
+/** What a table line of namespace `ns` is: `stated` with `id` (`id=name`), or
+ *  bare (`id` is not read). 1 when a client cache holds it, 0 when it is
+ *  server-only, -1 when no reader may take it, with `why` filled. */
+int
+RSCache_NameIdLineIsClient(
+    const char* ns,
+    int stated,
+    uint32_t id,
+    char* why,
+    size_t why_size);
 
 struct RSCache_NameId
 {
     char* name;
     uint32_t id;
-    /** 1: `id=name`: the id is fixed. 0: `name` alone, server-only, its id
-     *  the band's. */
+    /** 1: `id=name`: a client cache holds the record. 0: server-only, a bare
+     *  `name` with the band's next id, or an inventory of ours with the id its
+     *  line states. */
     uint8_t pinned;
     /** 1-based line in its table, for diagnostics. */
     int line;
@@ -65,6 +93,8 @@ struct RSCache_NameIds
      *  server-only id it gives. */
     int64_t high_water;
     uint32_t server_base;
+    /** The next server-only id: one past the highest given, or the base. */
+    uint32_t server_next;
     /** Open addressing over the rows' names (`slots` of them, -1 empty), for
      *  RSCache_NameIdsFind. */
     int* slots;
@@ -164,6 +194,36 @@ RSCache_NameIdsLoadOverlay(
     struct RSCache_NameIds* out,
     char* err,
     int err_size);
+
+/*
+ * What a built pack says of the ids of ours it was compiled with.
+ *
+ * A bare name's id is its place in the table, so a name taken out moves every
+ * one after it, and a script or server pack built before that holds ids that
+ * now mean something else: a player's container was saved under a number
+ * nothing named (2026-12-27). A pack's manifest therefore carries one row per
+ * table it was built from,
+ *
+ *   ids <ns> <last> <hash> <path>
+ *
+ * the highest server-only id and the sum of RSCache_NameIdMix over them. A
+ * server whose own table gives another sum up to <last> refuses the pack. A
+ * name added after <last> moves nothing and changes nothing.
+ */
+uint64_t
+RSCache_NameIdMix(
+    const char* name,
+    uint32_t id);
+
+/** The row for the table at `path`, `rel` its content-relative path
+ *  ("pack/<world>/<ns>.pack"), newline included, into `out`. Its length; 0
+ *  when `rel` is no id table or the table has no name of ours. */
+int
+RSCache_NameIdsManifestRow(
+    const char* path,
+    const char* rel,
+    char* out,
+    size_t out_size);
 
 /** NULL-tolerant. */
 void

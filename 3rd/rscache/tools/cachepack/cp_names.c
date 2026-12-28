@@ -333,10 +333,14 @@ cp_id_table_save(
                 "// The %s world's %s ids (docs/PACK_REVCONFIG.md, \"One id table per world\n"
                 "// and type\"): every %s the world packs, its records in the files\n"
                 "// %s.packsources names. `id=name`: the id is fixed (a client cache holds it).\n"
-                "// `name` alone: server-only, numbered by the build from 0x01000000 in line\n"
-                "// order, so a new one goes at the end. A name no record states, or a record\n"
+                "// %s A name no record states, or a record\n"
                 "// this table does not name, fails the pack. Restates every name the world packs.\n\n",
-                world, pack->type, pack->type, pack->type);
+                world, pack->type, pack->type, pack->type,
+                strcmp(pack->type, "inv") == 0
+                    ? "One of ours states its id too, from 28672: the client is sent it, and it\n"
+                      "// may not move (rscache_nameids.h)."
+                    : "`name` alone: server-only, numbered by the build from 0x01000000 in line\n"
+                      "// order, so a new one goes at the end.");
     LC_PACK_FOR_EACH(pack, id)
     {
         const char* name = lc_pack_name(pack, id);

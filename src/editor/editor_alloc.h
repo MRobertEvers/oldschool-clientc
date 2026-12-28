@@ -12,9 +12,10 @@
  * revision, Editor_AllocTableWorld):
  *
  *   - a SERVER-ONLY record is a bare `name` line. No id is chosen and none is
- *     written: the build numbers every unpinned name
- *     (RSCache_ServerOnlyIdBase(high-water) + n, in order of first
- *     appearance), and nothing on disk may store an id we gave one;
+ *     written: the build numbers every unpinned name (RSCACHE_SERVER_ONLY_BAND
+ *     + n, in line order), and nothing on disk may store an id we gave one. An
+ *     inventory is the exception: the client is sent it, so its line states
+ *     the band's next id (rscache_nameids.h);
  *   - a CLIENT-VISIBLE record (one a client cache holds, e.g. a copied loc
  *     with model data) is a pinned `id=name` line, id = the mark + 1: the
  *     highest pin of this table and of every other world's (meta.ini's
@@ -99,6 +100,8 @@ struct Editor_AllocNs
     /** The highest pin of every other world's table of the namespace, -1
      *  when none. */
     int64_t index_high;
+    /** Every other world's highest inventory of ours, -1 when none. */
+    int64_t index_ours;
     /** The tree's own revision (meta.ini's rev_name). */
     char tree_rev[64];
     /** The world whose table this is (Editor_AllocTableWorld, else
@@ -125,8 +128,8 @@ struct Editor_AllocNs
      *  and the first server-only id. */
     int64_t high_water;
     int64_t server_base;
-    /** The table's bare lines: one appended takes server_base + this. */
-    int root_unpinned;
+    /** The next server-only id (RSCache_NameIds.server_next). */
+    int64_t server_next;
     /** Every table name -> its id; the member indexes' names -> theirs; for
      *  prefixed namespaces, the rest of every prefixed name -> its id and
      *  full spelling. */

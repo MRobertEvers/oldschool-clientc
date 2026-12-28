@@ -14,6 +14,7 @@
 
 #include "3rd/ini/ini.h"
 #include "content/content_register.h"
+#include "rscache_nameids.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -52,6 +53,20 @@ ToriRSServer_SaveName(
     name = ToriRSServer_ContentSymbolName(kind, id);
     if( name && name[0] )
         return name;
+    /* A number of ours is not a name: the next build may give it to another
+     * record, and a player's items hang on it. The packs are refused when their
+     * ids are not this server's (ToriRSServer_PackIdsCheck), so none gets here.
+     * A release build that has one all the same writes it, loudly: the loader
+     * never reads such a number as a record (save_id_direct), it keeps the
+     * lines, and nothing is lost. */
+    if( id >= (int)RSCache_ServerOnlyIdBase(ToriRSServer_ContentPackName(kind)) )
+    {
+        fprintf(stderr,
+                "torirsserver: SAVE: %s %d is one of ours and has no name in this server's tables: "
+                "written as a number, and kept unread until it is named by hand\n",
+                ToriRSServer_ContentPackName(kind), id);
+        assert(!"a save would name a record of ours by its number");
+    }
     snprintf(buf, buf_size, "%d", id);
     return buf;
 }
@@ -126,6 +141,10 @@ save_id_direct(
         const char* name;
 
         id = atoi(token);
+        /* A number of ours says nothing about which record it was: ids of ours
+         * are the build's (ToriRSServer_SaveName never writes one). */
+        if( id >= (int)RSCache_ServerOnlyIdBase(ToriRSServer_ContentPackName(kind)) )
+            return TORIRSSERVER_SAVE_ID_UNKNOWN;
         name = ToriRSServer_ContentSymbolName(kind, id);
         if( !name || !name[0] )
             return TORIRSSERVER_SAVE_ID_UNKNOWN;
@@ -1974,7 +1993,11 @@ save_load_held(struct SaveLoad* load)
                 }
                 if( inv_id < 0 )
                     continue;
-                row = ToriRSServer_ContainerResolve(player->world, player, (int32_t)inv_id);
+                /* An inventory the content has since made the world's (a shop
+                 * once declared a player's own) is not this player's to fill:
+                 * the lines are held. */
+                if( ToriRSServer_ContainerScope((int32_t)inv_id) != TORIRSSERVER_CONTAINER_WORLD )
+                    row = ToriRSServer_ContainerResolve(player->world, player, (int32_t)inv_id);
                 if( !row || !row->items )
                     save_load_keep(load, line->key, line->value, SAVE_KEPT_NO_CONTAINER, "inv",
                                    inv);

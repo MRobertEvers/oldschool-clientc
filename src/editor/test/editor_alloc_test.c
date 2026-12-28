@@ -380,7 +380,7 @@ test_rules(const char* scratch_dir)
     write_text(root, "pack/w/enum.pack", "5=a\n150=world_pin\n");
     check(Editor_AllocNsLoad(&state, root, "enum"), "rules: the fixture loads");
     check(state.high_water == 150, "rules: the mark is the highest of the table's pins and every other world's");
-    check(state.server_base == (int64_t)RSCache_ServerOnlyIdBase(state.high_water),
+    check(state.server_base == (int64_t)RSCache_ServerOnlyIdBase("enum"),
         "rules: server-only ids start where the loader's rule says");
     sb = state.server_base;
     check(agree(&state, root, "enum", "rules") == 5, "rules: the loader agrees, line for line");
@@ -490,6 +490,19 @@ test_rules(const char* scratch_dir)
             "overlay: an empty open table is empty, not the file");
         RSCache_NameIdsFree(&ids);
     }
+
+    /* An inventory of ours states its id, past every other world's of ours. */
+    snprintf(root, sizeof(root), "%s/rules_inv", scratch_dir);
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t w\n");
+    write_text(root, "pack/t/inv.pack", "93=inv\n28672=our_shop\n");
+    write_text(root, "pack/w/inv.pack", "93=inv\n28672=our_shop\n28680=their_shop\n");
+    check(Editor_AllocNsLoad(&state, root, "inv"), "inv: the fixture loads");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "new_shop", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
+              && id == 28681,
+        "inv: a new one of ours is past every world's");
+    check(strstr(state.table_text[0], "28681=new_shop\n") != NULL, "inv: and its line states the id");
+    check(state.high_water == 93, "inv: the client's mark is the client's alone");
+    Editor_AllocNsFree(&state);
 
     /* No table at all: an empty namespace, and the first line brings the
      * table's header. */

@@ -61,6 +61,21 @@ ToriRSServer_ServCacheInputsCheck(
     const struct ToriRSServerCache* cache,
     const char* content_dir);
 
+/**
+ * Whether the ids of ours a pack was built with are the ones this server has:
+ * the `ids` rows of `<pack_dir>/pack.manifest` (rscache_nameids.h,
+ * RSCache_NameIdsManifestRow) against the name tables loaded now. 1 when they
+ * are, or when the pack has no manifest or states no ids (said once: it was
+ * built before they were written). 0 with a report naming each table: a script
+ * or record of such a pack writes ids that name something else here, and a
+ * player's save holds their names, so the caller refuses it, whatever
+ * TORIRSSERVER_STALE says. Call after the tables are loaded.
+ */
+int
+ToriRSServer_PackIdsCheck(
+    const char* label,
+    const char* pack_dir);
+
 /** TORIRSSERVER_STALE=refuse: a stale unit stops the boot. */
 int
 ToriRSServer_PackStaleRefuses(void);

@@ -4,6 +4,8 @@
  * at or above 0x01000000 yet, so this is the only place the range runs.
  *
  *   - the id-to-slot mapping (torirs_server_idslot.h);
+ *   - an inventory of ours, numbered inside the client's 15-bit field, is
+ *     sent whole, and one past the field aborts;
  *   - a player's varp at 0x01000000 + n: set, read, the old 16-bit sentinel's
  *     id beside it, written to a save BY NAME and read back;
  *   - `%varp` / `.%varp` on a server-only varp, compiled and run through the
@@ -29,6 +31,8 @@
 #include "torirs_server_content.h"
 #include "torirs_server_db.h"
 #include "torirs_server_idslot.h"
+#include "rscache_nameids.h"
+#include "torirs_server_packcheck.h"
 #include "torirs_server_save.h"
 #include "torirs_server_scene.h"
 #include "torirs_server_servpack.h"
@@ -286,6 +290,31 @@ test_save_by_name(
     CHECK(ToriRSServer_Varp(player, LOW_VARP) == 11, "and the client varp at 11");
 }
 
+/* 1 when `what` aborts (SIGABRT) in a child. */
+static int
+aborts(
+    void (*what)(struct ToriRSServerPlayer*),
+    struct ToriRSServerPlayer* player)
+{
+    pid_t pid;
+    int status = 0;
+
+    fflush(stdout);
+    fflush(stderr);
+    pid = fork();
+    assert(pid >= 0);
+    if( pid == 0 )
+    {
+        /* The assert's message is the expected outcome, not noise. */
+        if( !freopen("/dev/null", "w", stderr) )
+            _exit(3);
+        what(player);
+        _exit(0);
+    }
+    waitpid(pid, &status, 0);
+    return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT;
+}
+
 /* ------------------------------------------------------------------ */
 /* Minted: what the cache's gameval table does not name                 */
 /* ------------------------------------------------------------------ */
@@ -326,6 +355,108 @@ minted_tree(
                               "gameval_varp.memberpack = ../../gamevals/osrs243/gameval_varp.memberpack\n"
                             : "[sources]\ncontent = ../..\nrev = osrs243\n\n[statements]\n"),
           "its pack revconfig written");
+}
+
+/* Inventories of ours: stated in the band the wire carries, server-only, and
+ * the two table lines no packet could carry or no build could keep still. */
+static void
+test_inventory_table(const char* scratch)
+{
+    char path[700];
+    char err[1600];
+    struct RSCache_NameIds ids;
+    const struct RSCache_NameId* row;
+
+    printf("an inventory of ours states an id the client's field carries\n");
+    snprintf(path, sizeof(path), "%s/inv.pack", scratch);
+    CHECK(write_text(path, "93=inv\n28673=our_other_shop\n28672=our_shop\n"), "an inventory table");
+    CHECK(RSCache_NameIdsLoadTable(path, "inv", &ids, err, sizeof(err)), "it loads");
+    row = RSCache_NameIdsFind(&ids, "our_other_shop");
+    CHECK(row && row->id == RSCACHE_SERVER_ONLY_INV_BAND + 1 && !row->pinned,
+          "ours has the id its line states, and is server-only");
+    CHECK(ids.high_water == 93 && ids.server_next == RSCACHE_SERVER_ONLY_INV_BAND + 2,
+          "the client's mark is the client's, and the next of ours is after ours");
+    RSCache_NameIdsFree(&ids);
+    CHECK(write_text(path, "93=inv\nour_shop\n"), "a bare inventory");
+    CHECK(!RSCache_NameIdsLoadTable(path, "inv", &ids, err, sizeof(err)) &&
+              strstr(err, "inv.pack:2: `our_shop`"),
+          "is refused, by name and line");
+    CHECK(write_text(path, "32768=our_shop\n"), "an inventory past 15 bits");
+    CHECK(!RSCache_NameIdsLoadTable(path, "inv", &ids, err, sizeof(err)) &&
+              strstr(err, "the last one the wire carries"),
+          "is refused");
+}
+
+/* A pack's manifest row of the ids of ours it was built with: a name appended
+ * later agrees, a name taken out before does not. */
+static void
+test_manifest_ids(const char* scratch)
+{
+    char tree[600];
+    char table[700];
+    char manifest[700];
+    char row[256];
+    char command[1500];
+
+    printf("a pack built with other ids is refused\n");
+    snprintf(tree, sizeof(tree), "%s/ids", scratch);
+    snprintf(table, sizeof(table), "%s/pack/osrs243/varp.pack", tree);
+    snprintf(manifest, sizeof(manifest), "%s/pack.manifest", tree);
+    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s/pack/osrs243", tree, tree);
+    CHECK(system(command) == 0, "scratch tree made");
+    snprintf(command, sizeof(command), "%s/meta.ini", tree);
+    CHECK(write_text(command, "[cache]\nrev_name = osrs243\n"), "its meta.ini written");
+    CHECK(write_text(table, "5=cache_varp\nfirst\nsecond\nthird\n"), "its varp table written");
+    CHECK(RSCache_NameIdsManifestRow(table, "pack/osrs243/varp.pack", row, sizeof(row)) > 0,
+          "the table has a row");
+    CHECK(RSCache_NameIdsManifestRow(table, "pack/osrs243/5_maps.pack", command, sizeof(command)) == 0,
+          "a file that places groups has none");
+    CHECK(write_text(manifest, row), "a pack's manifest carries it");
+    ToriRSServer_ContentLoadSymbols(tree);
+    CHECK(ToriRSServer_PackIdsCheck("test pack", tree), "the same table agrees");
+    CHECK(write_text(table, "5=cache_varp\nfirst\nsecond\nthird\nfourth\n"), "a name appended");
+    ToriRSServer_ContentLoadSymbols(tree);
+    CHECK(ToriRSServer_PackIdsCheck("test pack", tree), "still agrees: nothing moved");
+    CHECK(write_text(table, "5=cache_varp\nsecond\nthird\nfourth\n"), "the first name taken out");
+    ToriRSServer_ContentLoadSymbols(tree);
+    CHECK(!ToriRSServer_PackIdsCheck("test pack", tree), "refused: the others moved");
+}
+
+/* A number of ours in a save is nobody's: kept, never read as a record. */
+static void
+save_nameless(struct ToriRSServerPlayer* player)
+{
+    char buf[32];
+
+    (void)player;
+    ToriRSServer_SaveName(TORIRSSERVER_PACK_INV, RSCACHE_SERVER_ONLY_INV_MAX, buf, sizeof(buf));
+}
+
+static void
+test_save_numbers(
+    struct ToriRSServerPlayer* player,
+    const char* scratch)
+{
+    char tree[600];
+    char path[700];
+    char command[1500];
+
+    printf("a save never reads or writes a number of ours\n");
+    snprintf(tree, sizeof(tree), "%s/numbers", scratch);
+    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s/pack/osrs243", tree, tree);
+    CHECK(system(command) == 0, "scratch tree made");
+    snprintf(path, sizeof(path), "%s/meta.ini", tree);
+    CHECK(write_text(path, "[cache]\nrev_name = osrs243\n"), "its meta.ini written");
+    snprintf(path, sizeof(path), "%s/pack/osrs243/inv.pack", tree);
+    CHECK(write_text(path, "93=inv\n28672=our_shop\n"), "its inv table written");
+    ToriRSServer_ContentLoadSymbols(tree);
+    CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, "our_shop") == 28672, "ours is read by name");
+    CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, "93") == 93, "a number of the client's is its own");
+    CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, "28672") == TORIRSSERVER_SAVE_ID_UNKNOWN,
+          "a number of ours is held, not read");
+    CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, "16777285") == TORIRSSERVER_SAVE_ID_UNKNOWN,
+          "and so is one of the old band");
+    CHECK(aborts(save_nameless, player), "an inventory of ours with no name is not written");
 }
 
 static void
@@ -750,9 +881,9 @@ test_config_tables(void)
         struct ToriRSServerShopDef* def;
 
         ToriRSServer_ShopReset();
-        def = ToriRSServer_ShopDefBegin(WIDE_RECORD);
-        CHECK(def && ToriRSServer_ShopDef(WIDE_RECORD) == def,
-              "shop: a server-only inv's row is found by id");
+        def = ToriRSServer_ShopDefBegin((int)RSCACHE_SERVER_ONLY_INV_BAND + 2);
+        CHECK(def && ToriRSServer_ShopDef((int)RSCACHE_SERVER_ONLY_INV_BAND + 2) == def,
+              "shop: an inv of ours' row is found by id");
         CHECK(ToriRSServer_ShopDef(2) == NULL, "shop: its low bits name no row");
         CHECK(ToriRSServer_ShopIndexCells() <= 1024,
               "shop: the index holds the offset past the base, not the base");
@@ -763,31 +894,6 @@ test_config_tables(void)
 /* ------------------------------------------------------------------ */
 /* The wire                                                            */
 /* ------------------------------------------------------------------ */
-
-/* 1 when `what` aborts (SIGABRT) in a child. */
-static int
-aborts(
-    void (*what)(struct ToriRSServerPlayer*),
-    struct ToriRSServerPlayer* player)
-{
-    pid_t pid;
-    int status = 0;
-
-    fflush(stdout);
-    fflush(stderr);
-    pid = fork();
-    assert(pid >= 0);
-    if( pid == 0 )
-    {
-        /* The assert's message is the expected outcome, not noise. */
-        if( !freopen("/dev/null", "w", stderr) )
-            _exit(3);
-        what(player);
-        _exit(0);
-    }
-    waitpid(pid, &status, 0);
-    return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT;
-}
 
 static void
 send_wide_varp(struct ToriRSServerPlayer* player)
@@ -817,7 +923,33 @@ send_wide_obj(struct ToriRSServerPlayer* player)
 static void
 send_wide_inv(struct ToriRSServerPlayer* player)
 {
-    ToriRSServer_SendInvFull(player, -1, TORIRSSERVER_ID_SERVER_BASE + 1, NULL, 0);
+    ToriRSServer_SendInvFull(player, -1, RSCACHE_SERVER_ONLY_INV_MAX + 1, NULL, 0);
+}
+
+static void
+send_wide_inv_partial(struct ToriRSServerPlayer* player)
+{
+    ToriRSServer_SendInvPartial(player, -1, RSCACHE_SERVER_ONLY_INV_MAX + 1, NULL, 0, 0);
+}
+
+static void
+send_wide_inv_stop(struct ToriRSServerPlayer* player)
+{
+    ToriRSServer_SendInvStopTransmit(player, -1, TORIRSSERVER_ID_SERVER_BASE + 1);
+}
+
+/* The first and the last inventory of ours, by every packet that names one. */
+static void
+send_our_invs(struct ToriRSServerPlayer* player)
+{
+    static const int k_ids[] = { RSCACHE_SERVER_ONLY_INV_BAND, RSCACHE_SERVER_ONLY_INV_MAX };
+
+    for( int i = 0; i < 2; i++ )
+    {
+        ToriRSServer_SendInvFull(player, -1, k_ids[i], NULL, 0);
+        ToriRSServer_SendInvPartial(player, -1, k_ids[i], NULL, 0, 0);
+        ToriRSServer_SendInvStopTransmit(player, -1, k_ids[i]);
+    }
 }
 
 static void
@@ -857,7 +989,10 @@ test_wire(struct ToriRSServerPlayer* player)
         CHECK(aborts(send_wide_varp_large, player), "VARP_LARGE with a server-only varp aborts");
     }
     CHECK(aborts(send_wide_obj, player), "UPDATE_INV_FULL with a server-only obj aborts");
-    CHECK(aborts(send_wide_inv, player), "UPDATE_INV_FULL for a server-only inv aborts");
+    CHECK(aborts(send_wide_inv, player), "UPDATE_INV_FULL for an inv past 15 bits aborts");
+    CHECK(aborts(send_wide_inv_partial, player), "UPDATE_INV_PARTIAL for one aborts");
+    CHECK(aborts(send_wide_inv_stop, player), "UPDATE_INV_STOPTRANSMIT for one aborts");
+    CHECK(!aborts(send_our_invs, player), "an inventory of ours is sent");
     CHECK(aborts(send_wide_npchead, player), "IF_SETNPCHEAD with a server-only npc aborts");
     CHECK(!aborts(send_client_varp, player), "a client varp passes the same check");
 }
@@ -876,12 +1011,6 @@ static void
 send_ns_varp(struct ToriRSServerPlayer* player)
 {
     ToriRSServer_SendVarpSmall(player, NS_SERVER_BASE + 4, 1);
-}
-
-static void
-send_ns_inv(struct ToriRSServerPlayer* player)
-{
-    ToriRSServer_SendInvFull(player, -1, NS_SERVER_BASE, NULL, 0);
 }
 
 static void
@@ -909,12 +1038,14 @@ test_wire_namespaces(struct ToriRSServerPlayer* player)
 {
     printf("the wire refuses server-only ids below the band\n");
     ToriRSServer_ContentSetServerOnlyBase(TORIRSSERVER_PACK_VARP, NS_SERVER_BASE);
-    ToriRSServer_ContentSetServerOnlyBase(TORIRSSERVER_PACK_INV, NS_SERVER_BASE);
+    /* A cache boot sets inv's to the client's bound too: ours are past it and
+     * are sent all the same. */
+    ToriRSServer_ContentSetServerOnlyBase(TORIRSSERVER_PACK_INV, 1037);
     ToriRSServer_ContentSetServerOnlyBase(TORIRSSERVER_PACK_SEQ, NS_SERVER_BASE);
     ToriRSServer_ContentSetServerOnlyBase(TORIRSSERVER_PACK_NPC, 2 * NS_SERVER_BASE);
 
     CHECK(aborts(send_ns_varp, player), "VARP_SMALL with a varp past its namespace's pins aborts");
-    CHECK(aborts(send_ns_inv, player), "UPDATE_INV_FULL for such an inv aborts");
+    CHECK(!aborts(send_our_invs, player), "an inventory of ours passes on a cache boot");
     CHECK(aborts(send_ns_seq, player), "IF_SETANIM with such a seq aborts");
     CHECK(!aborts(send_ns_client_varp, player), "the varp below it passes");
     CHECK(!aborts(send_ns_npc_as_other, player), "each namespace has its own start");
@@ -1115,6 +1246,9 @@ main(
     test_wire_namespaces(primary);
     test_appearance();
     test_appearance_per_wire();
+    test_inventory_table(scratch);
+    test_manifest_ids(scratch);
+    test_save_numbers(primary, scratch);
     test_minted(scratch);
 
     ToriRSServer_VarpsFree(&primary->varps);

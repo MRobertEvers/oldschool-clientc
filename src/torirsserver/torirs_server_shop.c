@@ -8,6 +8,7 @@
 
 #include "torirs_server.h"
 #include "torirs_server_container.h"
+#include "rscache_nameids.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,9 +24,9 @@
 static struct ToriRSServerShopDef* g_shop_defs;
 static int g_shop_def_count;
 static int g_shop_def_capacity;
-/* Two ranges (torirs_server_idslot.h): client-range invs by id, server-only
- * ones (0x01000000 + n) by n in a second index, so a server-only shop costs
- * its own index past the base, never 16M cells. Each grows to what it holds. */
+/* Two ranges: the client's invs by id, ours (RSCACHE_SERVER_ONLY_INV_BAND + n,
+ * rscache_nameids.h) by n in a second index, so a shop of ours costs its own
+ * index past the base, not the ids between. Each grows to what it holds. */
 static int* g_shop_index;
 static int g_shop_index_capacity;
 static int* g_shop_index_server;
@@ -49,11 +50,11 @@ shop_index_cell(
 
     if( inv_id < 0 )
         return NULL;
-    if( TORIRSSERVER_ID_IS_SERVER_ONLY(inv_id) )
+    if( (uint32_t)inv_id >= RSCACHE_SERVER_ONLY_INV_BAND )
     {
         index = &g_shop_index_server;
         capacity = &g_shop_index_server_capacity;
-        at = inv_id - TORIRSSERVER_ID_SERVER_BASE;
+        at = inv_id - (int)RSCACHE_SERVER_ONLY_INV_BAND;
     }
     if( at >= *capacity )
     {

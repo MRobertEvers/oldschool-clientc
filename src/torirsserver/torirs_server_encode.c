@@ -4743,6 +4743,7 @@ ToriRSServer_SendInvStopTransmit(
     int component,
     int container)
 {
+    TORIRSSERVER_WIRE_CLIENT_ID(TORIRSSERVER_PACK_INV, container);
     struct RsprotBuf buf;
 
     open_packet(&buf, 8);

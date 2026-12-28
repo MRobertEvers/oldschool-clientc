@@ -556,6 +556,7 @@ ToriRSServer_BootLoadContent(
             return TORIRSSERVER_BOOT_NO_PACK;
         }
         failed |= boot_load_pack(content_dir, &pack);
+        failed |= !ToriRSServer_PackIdsCheck("server pack", pack_dir);
         RSCache_ServerPackClose(&pack);
         ToriRSServer_PackUnlock(lock);
         if( failed )

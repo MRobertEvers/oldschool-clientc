@@ -3,6 +3,7 @@
  */
 #include "torirspack_policy.h"
 
+#include "rscache_nameids.h"
 #include "rscache_profile.h"
 #include "rscache_revs.h"
 
@@ -22,7 +23,7 @@ static const struct
     int bits;
 } k_client_widths[] = {
     { "npc", 16 }, { "loc", 16 }, { "obj", 16 },     { "seq", 16 },
-    { "spotanim", 16 }, { "inv", 16 }, { "varp", 16 }, { "varbit", 16 },
+    { "spotanim", 16 }, { "varp", 16 }, { "varbit", 16 },
 };
 
 void
@@ -98,6 +99,10 @@ TorirsPack_ClientLimit(
     for( int w = 0; w < wide->count; w++ )
         if( strcmp(wide->types[w], type) == 0 )
             return TORIRSPACK_SERVER_BASE - 1;
+    /* Inventories of ours sit inside the client's field (rscache_nameids.h):
+     * the client's own end below them. */
+    if( strcmp(type, "inv") == 0 )
+        return RSCACHE_SERVER_ONLY_INV_BAND - 1;
     for( size_t i = 0; i < sizeof(k_client_widths) / sizeof(k_client_widths[0]); i++ )
         if( strcmp(k_client_widths[i].type, type) == 0 )
             return (1u << k_client_widths[i].bits) - 1;
@@ -325,7 +330,7 @@ policy_classes(
     {
         out[TORIRSPACK_CLASS_CLIENT].limit = TorirsPack_ClientLimit(&self->wide, type->name);
         out[TORIRSPACK_CLASS_SERVER].after_pinned = 0;
-        out[TORIRSPACK_CLASS_SERVER].base = TORIRSPACK_SERVER_BASE;
+        out[TORIRSPACK_CLASS_SERVER].base = RSCache_ServerOnlyIdBase(type->name);
         out[TORIRSPACK_CLASS_SERVER].limit = TORIRSPACK_ID_MAX;
     }
     else

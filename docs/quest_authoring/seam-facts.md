@@ -770,12 +770,12 @@ deterministic because RUNCLIENTSCRIPT waits for the SERVER_TICK_END fence. Unit 
 `test_server_allocated_inv_size_reads_the_container` (make test-cs2-transmit-pump); row
 `seam.shop_content_inv_opens_stocked`. Non-shop content invs (mortton coffin, meat pouch, stash)
 take the same path, undriven.
-UPDATE 2026-12-27: that path is closed. A server-only id is never sent (docs/PACK_REVCONFIG.md,
-"32-bit ids on the server"), so since the server-only ids moved past 16 bits (2026-12-11) a shop on an inv of our own opens
-EMPTY: `shop.open` reads `carried no stock`, and client.log says `server-only inv id ... written to a
-client-bound packet field`. A shop must stand on the client's own inv. Jagex's is the inv its
-`shop_main_init` names beside the title (RSProx: grep the transcripts for the title), and it is often
-not the obvious name: the Ardougne silver stall is `silvershop` (55), not `silverstall` (72).
+UPDATE 2026-12-27: from 2026-12-11 ids of ours were past 16 bits, no packet could carry one, and every
+shop on an inv of our own opened EMPTY (`shop.open`: `carried no stock`). Ours are 28672 to 32767 now,
+inside the wire's field (docs/PACK_REVCONFIG.md, "32-bit ids on the server"); row
+`seam.shop_on_an_inv_of_ours_opens_stocked`. A shop Jagex has an inv for still stands on that one: it is
+what the recorded `shop_main_init` names beside the title (RSProx: grep the transcripts for the title),
+and often not the obvious name (the Ardougne silver stall is `silvershop`, 55, not `silverstall`, 72).
 
 (b) `gate.py`'s `pre_login` fingerprint was the shot's top-left corner against solid black, so any
 dark in-game corner matched it: 39 of 112,755 shots, all in game (mm's cutscene fade

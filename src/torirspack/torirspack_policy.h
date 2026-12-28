@@ -13,10 +13,10 @@
  *   - The id classes. A config type's records: "client" (a client-side
  *     output lists the name) takes the next ids after the highest pinned id,
  *     up to the client's field for that type; "server" takes ids from
- *     0x01000000. An index's groups: both after the highest pinned id
+ *     0x01000000, an inventory's from 0x7000 (rscache_nameids.h). An index's groups: both after the highest pinned id
  *     (a dat2 index is an array), client-listed first.
- *   - The client's field widths on osrs243 (16 bits for npc, loc, obj, seq,
- *     spotanim and inv; the rest are held below the server range), and
+ *   - The client's field widths on osrs243 (16 bits for npc, loc, obj, seq
+ *     and spotanim, below 0x7000 for inv; the rest are held below the server range), and
  *     `[ids] wide`, which lifts a type's limit to just below the server range.
  *   - The carried lines this server reads: `[ids] wide`, `[sources]`,
  *     `[pack] renames`.
@@ -28,7 +28,8 @@
 
 #include <stdint.h>
 
-/** The first id no client field holds; server-only ids start here. */
+/** The first id no client field holds; server-only ids start here (an inventory's:
+ *  RSCache_ServerOnlyIdBase). */
 #define TORIRSPACK_SERVER_BASE 0x01000000u
 /** The highest record id the server issues (format-7 file ids are 31 bits). */
 #define TORIRSPACK_ID_MAX 0x7FFFFFFFu

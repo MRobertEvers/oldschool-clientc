@@ -28,6 +28,7 @@
 #include "dat2disk.h"
 #include "lc_pack.h"
 #include "reference_table.h"
+#include "rscache_nameids.h"
 #include "rscache_packrevconfig.h"
 
 #include <stdint.h>
@@ -682,6 +683,42 @@ test_trailing_comments(void)
     RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc//head"), 0);
     RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc/body"), 1);
     RSCache_PackRevFree(&config);
+}
+
+/* Inventories of ours are sent to the client: their ids are the top eighth of
+ * the client's 15-bit field (rscache_nameids.h), and a table whose id cannot
+ * be carried does not load. */
+static void
+test_inventory_band(void)
+{
+    struct RSCache_PackRevConfig config;
+    struct RSCache_PackRevError err;
+    enum RSCache_PackRevResult result;
+    const struct RSCache_PackRevType* inv;
+
+    RSCACHE_TEST_GROUP("inventories: ours are inside the client's field, or refused");
+    mkdirs("inv");
+    put("inv/pack_revconfig.ini",
+        "[pack]\nrevision = 243\nepoch = dat2\n"
+        "[dat2_pack:client]\nmaster_index = 255\n2 = 2_configs.pack\n");
+    put("inv/2_configs.pack", "5 = inv @ inv.pack\n");
+    put("inv/inv.pack", "93=inv\n28673=our_other_shop\n28672=our_shop\n");
+    result = load("inv/pack_revconfig.ini", NULL, NULL, &config, &err);
+    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
+    if( result == RSCACHE_PACKREV_OK )
+    {
+        inv = RSCache_PackRevTypeNamed(&config, "inv");
+        RSCACHE_CHECK_EQ(id_of(inv, "our_shop"), 0x7000);
+        RSCACHE_CHECK_EQ(id_of(inv, "our_other_shop"), 0x7001);
+        /* Server-only: in no client output, though its id is stated. */
+        RSCACHE_CHECK_EQ(RSCache_PackRevRecordNamed(inv, "our_shop")->outputs, 0u);
+        RSCACHE_CHECK_EQ(RSCache_PackRevRecordNamed(inv, "inv")->outputs, 1u);
+    }
+    RSCache_PackRevFree(&config);
+    put("inv/inv.pack", "93=inv\nour_shop\n");
+    RSCACHE_CHECK(load_fails("inv/pack_revconfig.ini", "an inventory of ours states its id"));
+    put("inv/inv.pack", "93=inv\n32768=our_shop\n");
+    RSCACHE_CHECK(load_fails("inv/pack_revconfig.ini", "the last one the wire carries"));
 }
 
 static void
@@ -1722,6 +1759,7 @@ main(
     test_file_field();
     test_shared_line();
     test_namespace_errors();
+    test_inventory_band();
     test_except_refused();
     test_revconfig_errors();
     test_includes();

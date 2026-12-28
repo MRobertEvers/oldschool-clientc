@@ -9,6 +9,7 @@
 #include "ssc_hash.h"
 #include "ssvm_provider.h"
 #include "ssvm_script.h"
+#include "rscache_nameids.h"
 
 #include <assert.h>
 #include <dirent.h>
@@ -2844,6 +2845,15 @@ manifest_head(
         buf_printf(manifest, "input %lld %lld %016llx %s\n", (long long)input->size,
                    (long long)racy_smudged(input->manifest_mtime, build->manifest_ns),
                    (unsigned long long)input->hash, input->rel);
+    }
+    /* The ids of ours the scripts were compiled with, table by table. */
+    for( int i = 0; i < build->input_count; i++ )
+    {
+        const struct Input* input = &build->inputs[i];
+        char row[256];
+
+        if( !input->is_dir && RSCache_NameIdsManifestRow(input->path, input->rel, row, sizeof(row)) )
+            buf_printf(manifest, "%s", row);
     }
 }
 

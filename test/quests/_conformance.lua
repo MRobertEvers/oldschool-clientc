@@ -158,11 +158,11 @@
 -- public verb -- calling the public verb would prove the wrong thing, because
 -- the public verb is exactly what went on answering plausibly while the seam
 -- under it was broken.
--- @seam-count 209
+-- @seam-count 210
 -- ---------------------------------------------------------------------------
 
 local VERB_COUNT = 338
-local SEAM_COUNT = 209
+local SEAM_COUNT = 210
 local NOTE_PROBE = "CONFORMANCE_NOTE_PROBE"
 
 -- Content symbols, never ids.  Each is the subject some verb needs, and each
@@ -10805,7 +10805,7 @@ return {
         -- shop_with_content_declared_inv_opens_empty).  The Ardougne silver
         -- stall: its keeper, its stock and its prices are content's, the inv is
         -- the client's.  It was an inv of our own (`ardougne_silver_stall_shop`),
-        -- and a server-only id is never sent (docs/PACK_REVCONFIG.md,
+        -- whose id no packet could carry then (docs/PACK_REVCONFIG.md,
         -- "32-bit ids on the server"): since those ids moved past 16 bits the shop opened empty for
         -- every player.  Jagex opens this stall on inv 55, silvershop (RSProx,
         -- shop_main_init's inv beside "Ardougne Silver Stall.", twice), whose
@@ -10859,6 +10859,50 @@ return {
                 or coins_after >= coins_before then
                 return "hollow", reading
             end
+            return "ok", reading
+        end)
+
+        -- A SHOP ON AN INVENTORY OF OURS OPENS WITH ITS STOCK.  38 shops stand
+        -- on invs no recording names, so their invs are our own, and the client
+        -- has no record of them.  From 2026-12-11 our ids were past 16 bits, no
+        -- UPDATE_INV_FULL could carry one, and those shops (66 then) opened
+        -- empty.  Ours are 28672..32767 now (rscache_nameids.h).  Subject: the
+        -- Sheared Ram in Lumbridge, one line of stock.  The day a recording
+        -- names its inv, this row moves to another shop of ours.
+        seam("seam.shop_on_an_inv_of_ours_opens_stocked", function()
+            local SHOP = "the_sheared_ram_shop"
+            local goto_tile = verb("player", "goto_tile")
+            local open = verb("shop", "open")
+            local buy = verb("shop", "buy")
+            local close = verb("shop", "close")
+            local count = verb("inv", "count")
+            if not goto_tile then return missing("player", "goto_tile") end
+            if not open then return missing("shop", "open") end
+            if not buy then return missing("shop", "buy") end
+            if not close then return missing("shop", "close") end
+            if not count then return missing("inv", "count") end
+            local id_result, id = t.drive.api().symbol("inv", SHOP)
+            if id_result ~= "ok" or type(id) ~= "number" or id < 28672 or id > 32767 then
+                return "no_subject", SHOP .. " is inv " .. describe(id) .. ": not one of ours (28672..32767)"
+            end
+            setup_cheat("::clearinv")
+            setup_cheat("::give coins 100")
+            settle(2)
+            local there, where = goto_tile(3232, 3240, 0)
+            if there ~= "ok" then return "no_subject", "goto the Sheared Ram -> " .. describe(where) end
+            local open_result, open_detail = open("ram_bartender", 3, SHOP)
+            local buy_result, buy_detail = nil, nil
+            if open_result == "ok" then buy_result, buy_detail = buy("beer", 1) end
+            local _, beer = count("beer")
+            local _, coins = count("coins")
+            close()
+            setup_cheat("::clearinv")
+            local reading = "inv " .. id .. ": open -> " .. describe(open_result) .. " " .. describe(open_detail)
+                .. "; buy -> " .. describe(buy_result) .. " " .. describe(buy_detail) .. "; beer " .. describe(beer)
+                .. ", coins 100 -> " .. describe(coins)
+            if open_result ~= "ok" then return open_result, reading end
+            if buy_result ~= "ok" then return buy_result, reading end
+            if beer ~= 1 or type(coins) ~= "number" or coins >= 100 then return "hollow", reading end
             return "ok", reading
         end)
 

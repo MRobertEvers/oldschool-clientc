@@ -580,7 +580,7 @@ pack_load_table(
     snprintf(path, sizeof(path), "%s/%s.pack", g_tables_dir, name);
     if( !g_tables_dir[0] || stat(path, &st) != 0 )
     {
-        g_server_only_base[pack - g_packs] = (int64_t)RSCache_ServerOnlyIdBase(-1);
+        g_server_only_base[pack - g_packs] = (int64_t)RSCache_ServerOnlyIdBase(name);
         g_server_only_set[pack - g_packs] = 1;
         return 0;
     }
@@ -650,6 +650,10 @@ pack_load_table(
  * start is the name tables' rule (RSCache_ServerOnlyIdBase, one function, one
  * constant), recorded per namespace as the tables load; a namespace whose
  * tables were not loaded falls back to the band, TORIRSSERVER_ID_SERVER_BASE.
+ *
+ * An inventory of ours IS sent (a shop's stock): the client holds a container
+ * it has no record of, and our inventory ids are inside its field for that
+ * (rscache_nameids.h). What an inventory's id must do is fit.
  */
 void
 ToriRSServer_WireClientId(
@@ -658,18 +662,21 @@ ToriRSServer_WireClientId(
 {
     assert(kind >= 0);
     assert(kind < TORIRSSERVER_PACK_COUNT);
-    if( id < 0 || id < ToriRSServer_ContentServerOnlyBase(kind) )
+    if( id < 0 )
+        return;
+    if( id < (kind == TORIRSSERVER_PACK_INV ? (int64_t)RSCACHE_SERVER_ONLY_INV_MAX + 1
+                                            : ToriRSServer_ContentServerOnlyBase(kind)) )
         return;
     g_wire_leaks++;
     if( g_wire_leaks <= 16 )
         fprintf(stderr,
-                "torirsserver: server-only %s id %lld (%s) written to a client-bound packet "
-                "field\n",
+                "torirsserver: %s id %lld (%s) written to a client-bound packet field that "
+                "cannot carry it\n",
                 ToriRSServer_ContentPackName(kind), (long long)id,
                 ToriRSServer_ContentSymbolName(kind, (int)id)
                     ? ToriRSServer_ContentSymbolName(kind, (int)id)
                     : "?");
-    assert(!"a server-only id reached a client-bound packet field");
+    assert(!"an id reached a client-bound packet field that cannot carry it");
 }
 
 int64_t

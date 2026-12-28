@@ -149,6 +149,8 @@ generation <n>                  +1 whenever script.dat or script.idx changes
 output script.dat <size> <hash>
 output script.idx <size> <hash>
 input <size> <mtime_ns> <hash> <path>          a file the symbol table was read from
+ids <type> <last> <sum> <path>                 the ids of ours in one id table: the highest, and a sum
+                                               over (name, id) (rscache_nameids.h)
 unit <size> <mtime_ns> <hash> <rev> <path>     a source file and its revision
 script <id> <hash> <rev> <unit> <name>         a compiled script: blob hash, revision
 retired <id> <name>                            an id whose script is gone
@@ -162,6 +164,7 @@ config <hex>                    the global key
 generation <n>
 output main_file_cache.dat2 <size> <hash>
 input <size> <mtime_ns> <hash> <path>          every file the pack is built from
+ids <type> <last> <sum> <path>                 as the script pack's, for the packed world's tables
 unit <type> <key> <rev> <archives>             a config type
 archive <index> <archive> <hash> <rev> <type>  every archive in the store
 ```
@@ -192,6 +195,10 @@ torirsserver: Rebuild (incremental, seconds): make -C src torirsserver-packs
 
 **The pack still runs.** Another session's edit to a file this run never touches
 is no reason to refuse it, and an edit of your own shows up in the list by name.
+One thing is refused always: a pack whose `ids` rows are not this server's
+(`ToriRSServer_PackIdsCheck`, at boot and on a reload). A name of ours that left
+its table moved the ids after it, and the pack would write them into players'
+saves under other names. A name added at the end moves nothing and is fine.
 `TORIRSSERVER_STALE=refuse` restores the refusal (exit 1 with the old
 `STALE SCRIPT PACK` / `the server pack at … is STALE` lines the gates grep for).
 

@@ -6,11 +6,103 @@
 #include <string.h>
 
 uint32_t
-RSCache_ServerOnlyIdBase(int64_t high_water)
+RSCache_ServerOnlyIdBase(const char* ns)
 {
-    if( RSCACHE_SERVER_ONLY_BAND != 0u )
-        return RSCACHE_SERVER_ONLY_BAND;
-    return (uint32_t)(high_water + 1);
+    assert(ns);
+    return strcmp(ns, "inv") == 0 ? RSCACHE_SERVER_ONLY_INV_BAND : RSCACHE_SERVER_ONLY_BAND;
+}
+
+int
+RSCache_NameIdLineIsClient(
+    const char* ns,
+    int stated,
+    uint32_t id,
+    char* why,
+    size_t why_size)
+{
+    assert(ns);
+    assert(why);
+    if( strcmp(ns, "inv") != 0 )
+        return stated ? 1 : 0;
+    if( !stated )
+    {
+        snprintf(why, why_size,
+                 "an inventory of ours states its id (`<id>=<name>`, %u to %u): the client is sent "
+                 "it, so it may not move when another name goes",
+                 RSCACHE_SERVER_ONLY_INV_BAND, RSCACHE_SERVER_ONLY_INV_MAX);
+        return -1;
+    }
+    if( id > RSCACHE_SERVER_ONLY_INV_MAX )
+    {
+        snprintf(why, why_size,
+                 "inventory id %u is past %u, the last one the wire carries (rscache_nameids.h)", id,
+                 RSCACHE_SERVER_ONLY_INV_MAX);
+        return -1;
+    }
+    return id < RSCACHE_SERVER_ONLY_INV_BAND;
+}
+
+uint64_t
+RSCache_NameIdMix(
+    const char* name,
+    uint32_t id)
+{
+    uint64_t h = 14695981039346656037ull ^ id;
+
+    assert(name);
+    for( const char* s = name; *s; s++ )
+        h = (h ^ (unsigned char)*s) * 1099511628211ull;
+    /* Summed over a table: the last step spreads a one-letter difference. */
+    h ^= h >> 32;
+    return h * 0x9e3779b97f4a7c15ull;
+}
+
+int
+RSCache_NameIdsManifestRow(
+    const char* path,
+    const char* rel,
+    char* out,
+    size_t out_size)
+{
+    struct RSCache_NameIds ids;
+    const char* ns;
+    char name[64];
+    char err[1600];
+    size_t length;
+    uint64_t sum = 0;
+    uint32_t last = 0;
+    int ours = 0;
+    int written;
+
+    assert(path);
+    assert(rel);
+    assert(out);
+    if( strncmp(rel, "pack/", 5) != 0 || !(ns = strchr(rel + 5, '/')) )
+        return 0;
+    ns++;
+    length = strlen(ns);
+    /* `<index>_<name>.pack` places groups; every other `<ns>.pack` is a table. */
+    if( strchr(ns, '/') || length <= 5 || length - 5 >= sizeof(name) ||
+        strcmp(ns + length - 5, ".pack") != 0 || (ns[0] >= '0' && ns[0] <= '9') )
+        return 0;
+    snprintf(name, sizeof(name), "%.*s", (int)(length - 5), ns);
+    if( !RSCache_NameIdsLoadTable(path, name, &ids, err, (int)sizeof(err)) )
+        return 0;
+    for( int i = 0; i < ids.count; i++ )
+    {
+        if( ids.rows[i].pinned )
+            continue;
+        ours++;
+        sum += RSCache_NameIdMix(ids.rows[i].name, ids.rows[i].id);
+        if( ids.rows[i].id > last )
+            last = ids.rows[i].id;
+    }
+    RSCache_NameIdsFree(&ids);
+    if( !ours )
+        return 0;
+    written = snprintf(out, out_size, "ids %s %u %016llx %s\n", name, last, (unsigned long long)sum, rel);
+    assert(written > 0 && (size_t)written < out_size);
+    return written;
 }
 
 static char*
@@ -521,21 +613,18 @@ nameids_load(
                     snprintf(err, (size_t)err_size, "%s: the id table does not exist", path);
                 return 0;
             }
-            out->server_base = RSCache_ServerOnlyIdBase(-1);
+            out->server_base = RSCache_ServerOnlyIdBase(ns);
+            out->server_next = out->server_base;
             return 1;
         }
         nameids_close(&probe);
     }
     ok = nameids_read_table(overlay, path, &lines, &line_count, &line_capacity, err, err_size) &&
          nameids_check(path, ns, lines, line_count, err, err_size);
-    for( int i = 0; ok && i < line_count; i++ )
-    {
-        if( lines[i].id > out->high_water )
-            out->high_water = lines[i].id;
-    }
-    out->server_base = RSCache_ServerOnlyIdBase(out->high_water);
+    out->server_base = RSCache_ServerOnlyIdBase(ns);
     /* One row per line: a pin, else the next server-only id in line order. */
     next = out->server_base;
+    out->server_next = next;
     if( ok && line_count > 0 )
     {
         out->rows = malloc(sizeof(*out->rows) * (size_t)line_count);
@@ -546,10 +635,29 @@ nameids_load(
 
             row->name = lines[i].name;
             lines[i].name = NULL;
-            row->id = lines[i].id >= 0 ? (uint32_t)lines[i].id : next++;
-            row->pinned = lines[i].id >= 0;
             row->line = lines[i].line;
+            row->id = lines[i].id >= 0 ? (uint32_t)lines[i].id : next;
+            {
+                char why[256];
+                int client =
+                    RSCache_NameIdLineIsClient(ns, lines[i].id >= 0, row->id, why, sizeof(why));
+
+                if( client < 0 )
+                {
+                    if( ok && err )
+                        snprintf(err, (size_t)err_size, "%s:%d: `%s`: %s", path, row->line, row->name,
+                                 why);
+                    ok = 0;
+                    continue;
+                }
+                row->pinned = (uint8_t)client;
+            }
+            if( row->pinned && (int64_t)row->id > out->high_water )
+                out->high_water = row->id;
+            if( !row->pinned && row->id >= next )
+                next = row->id + 1;
         }
+        out->server_next = next;
     }
     for( int i = 0; i < line_count; i++ )
         free(lines[i].name);
@@ -611,7 +719,8 @@ RSCache_NameIdsLoad(
         memset(out, 0, sizeof(*out));
         snprintf(out->ns, sizeof(out->ns), "%s", ns);
         out->high_water = -1;
-        out->server_base = RSCache_ServerOnlyIdBase(-1);
+        out->server_base = RSCache_ServerOnlyIdBase(ns);
+        out->server_next = out->server_base;
         return 1;
     }
     return nameids_load(NULL, path, ns, 0, out, err, err_size);
@@ -651,7 +760,8 @@ RSCache_NameIdsLoadOverlay(
         memset(out, 0, sizeof(*out));
         snprintf(out->ns, sizeof(out->ns), "%s", ns);
         out->high_water = -1;
-        out->server_base = RSCache_ServerOnlyIdBase(-1);
+        out->server_base = RSCache_ServerOnlyIdBase(ns);
+        out->server_next = out->server_base;
         return 1;
     }
     return nameids_load(&overlay, path, ns, 0, out, err, err_size);
