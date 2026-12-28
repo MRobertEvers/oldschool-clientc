@@ -64,8 +64,7 @@ MusicInstallContinuation_Step(struct RS_Continuation* row)
     PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for the song: read, decoded, and installed by its loader. */
-    PT_CONTINUATION_AWAIT_ASSET(
-        app->assets, AssetKey_Make(ASSET_KIND_MUSIC, self->song_id, (int)self->source));
+    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_MUSIC, self->song_id, (int)self->source));
 
     /* 2. A newer song replaced it, or a logout. */
     if( RS_Continuation_Cancelled(&self->cont) )

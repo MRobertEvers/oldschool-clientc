@@ -24,7 +24,7 @@
  *         struct App* app = self->app;
  *
  *         PT_BEGIN(&self->cont.pt);
- *         PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model, 0));
+ *         CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model, 0));
  *         if( RS_Continuation_Cancelled(&self->cont) )
  *             PT_EXIT(&self->cont.pt);
  *         struct World* world = App_ContinuationWorld(app, &self->cont, "x");
@@ -149,7 +149,7 @@ void
 App_CycleClockTick(struct App* app);
 
 /** Not before logic cycle `due`. */
-#define PT_APP_CONTINUATION_AWAIT_CYCLE(app, due) PT_CONTINUATION_AWAIT_CYCLE(App_CycleClock(app), (due))
+#define PT_APP_CONTINUATION_AWAIT_CYCLE(app, due) CONTINUATION_AWAIT_CYCLE(self, App_CycleClock(app), (due))
 
 /** The cycles a pause of `ms` takes, at least one: what a wait that was
  *  stated in milliseconds (an assets back-off) waits as a client cycle. */
@@ -196,9 +196,9 @@ App_ViewReleased(
 struct ToriRS_Trigger*
 App_BootBuilt(struct App* app);
 
-/** PT_CONTINUATION_AWAIT_REBUILD on the row's own view. `built`: the view has a
+/** CONTINUATION_AWAIT_REBUILD on the row's own view. `built`: the view has a
  *  built scene, or is gone. */
 #define PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT(app, built)                                         \
-    PT_CONTINUATION_AWAIT_REBUILD(App_ViewBuiltTrigger((app), self->cont.view), (built))
+    CONTINUATION_AWAIT_REBUILD(self, App_ViewBuiltTrigger((app), self->cont.view), (built))
 
 #endif /* SRC_APP_APP_CONTINUATION_H */

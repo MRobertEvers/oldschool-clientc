@@ -82,7 +82,7 @@ Task_Dat2TitlePanelLoad_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_BINARY) )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_BINARY);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_BINARY);
 
         table = StoreRead_TakeListing(&task->read);
         if( !table )
@@ -105,8 +105,8 @@ Task_Dat2TitlePanelLoad_Step(
 
     /* Decoded here: it is one picture a session, which the boot is waiting for,
      * and a sealed task would put a JPEG decoder in the worker for it. */
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_BINARY, task->archive_id));
+    TASK_AWAIT_STORE(
+        task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_BINARY, task->archive_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive && task->kind == DAT2_TITLE_PANEL_WIDE_PNG )
         sprite = ToriRS_TitleWidePanelFromPng(archive->data, archive->data_size);

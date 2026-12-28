@@ -83,11 +83,11 @@ Task_Dat2ResidentWave_Step(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueCachePrefetch(pass->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
     ToriRS_IO_ClearItem(&task->ask.item);
 
     ToriRS_IO_QueueCacheGather(pass->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
     {
         struct ToriRS_IOItem* item = &task->ask.item;
         if( item->error_code == 0 && item->data )
@@ -374,7 +374,7 @@ Task_Dat2ResidentLoad_Step(
         task->table_id = k_resident_tables[task->at];
         if( dat2_buildcache_reference_table_has(task->bc, task->table_id) )
             continue;
-        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->table_id);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, task->table_id);
         {
             struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);
             if( table && !dat2_buildcache_reference_table_has(task->bc, task->table_id) )
@@ -389,7 +389,7 @@ Task_Dat2ResidentLoad_Step(
     if( task->keep_name[0] )
     {
         ToriRS_IO_QueueDerivedRead(pass->door, &task->ask, task->keep_name);
-        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+        TASK_AWAIT_READ(task, &task->ask);
         {
             struct ToriRS_IOItem* item = &task->ask.item;
             if( item->error_code == 0 && item->data )
@@ -428,7 +428,7 @@ Task_Dat2ResidentLoad_Step(
                 &task->join);
         }
     }
-    TASK_AWAIT_JOIN(&task->task, &task->pt, task->join);
+    TASK_AWAIT_TASKS(task, task->join);
 
     for( task->at = 0; task->at < RESIDENT_TABLE_COUNT; task->at++ )
     {
@@ -456,7 +456,7 @@ Task_Dat2ResidentLoad_Step(
         if( task->keep_blob )
         {
             ToriRS_IO_QueueDerivedWrite(pass->door, &task->ask, task->keep_name, task->keep_blob, blob_size);
-            TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+            TASK_AWAIT_READ(task, &task->ask);
             ToriRS_IO_ClearItem(&task->ask.item);
             ToriMem_Free(ToriMem_Assets(), task->keep_blob);
             task->keep_blob = NULL;

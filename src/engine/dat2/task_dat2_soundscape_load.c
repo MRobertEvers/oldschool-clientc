@@ -84,7 +84,10 @@ Task_Dat2SoundscapeLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
@@ -153,7 +156,7 @@ Task_Dat2SoundscapeLoad_Step(
      */
     /*
      * Every value here is re-read from the task struct, and none of it is
-     * hoisted into a local. `TASK_AWAITEX_IF` yields, and a resumed protothread
+     * hoisted into a local. `TASK_AWAIT_TASK_IF` yields, and a resumed protothread
      * jumps straight back to a `case` label inside this loop -- so a
      * `struct RS_Soundscape const* s = &entries[i]` above the yield is *not*
      * re-initialised on resume, and the second iteration reads a dangling
@@ -175,14 +178,9 @@ Task_Dat2SoundscapeLoad_Step(
         for( task->preload_sub = 0;
              task->preload_sub < task->soundscapes->entries[task->preload_index].loop_count;
              task->preload_sub++ )
-            TASK_AWAITEX_IF(
-                &task->task,
-                &task->pt,
-                pass,
-                CreateTask_SoundLoad(
-                    &task->bc->base,
-                    task->soundscapes->entries[task->preload_index]
-                        .loop_ids[task->preload_sub]));
+            TASK_AWAIT_TASK_IF(
+                task,
+                CreateTask_SoundLoad( &task->bc->base, task->soundscapes->entries[task->preload_index] .loop_ids[task->preload_sub]));
     }
 
     PT_END(&task->pt);

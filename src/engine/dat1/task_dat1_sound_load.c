@@ -82,8 +82,7 @@ Task_Dat1SoundLoad_Step(
 
     if( !dat1_buildcache_get_sound_bank(task->bc) )
     {
-        TASK_AWAITEX_IF(
-            &task->task, &task->pt, pass, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_SOUND_EFFECTS));
+        TASK_AWAIT_TASK_IF(task, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_SOUND_EFFECTS));
         if( !task->bc->sounds_jagfile )
             PT_EXIT(&task->pt);
     }
@@ -105,7 +104,7 @@ Task_Dat1SoundLoad_Step(
         CoopSoundRender_Share(task->sound_id),
         CoopSoundRender_InTrimmed(
             CacheProvider_Profile(&task->bc->base), bank->effects[task->sound_id], queue_delay));
-    COOP_AWAIT_PART(&task->pt, &task->job);
+    TASK_AWAIT_PART(task, &task->job);
     install_render(task, CoopJob_TakePart(&task->job));
 
     PT_END(&task->pt);

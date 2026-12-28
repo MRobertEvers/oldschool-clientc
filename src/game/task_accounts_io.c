@@ -46,7 +46,7 @@ Task_AccountsLoad_Step(
 
     RS_Accounts_Init(task->accounts);
     ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->path);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     item = &task->ask.item;
     /* No file is a device that has never signed in, not an error. */
@@ -114,7 +114,7 @@ Task_AccountsSave_Step(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileWrite(pass->door, &task->ask, task->path, task->data, task->size);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     task->item = &task->ask.item;
     if( IOITEM_ERROR_CODE(task->item) != 0 )
@@ -302,7 +302,7 @@ Task_AccountSignIn_Step(
         memset(signin->password, 0, sizeof(signin->password));
         queue_request(task->body, pass->door, &task->ask,
                       signin->grant == RS_ACCOUNT_SIGNIN_LINK ? "link" : "userplay");
-        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+        TASK_AWAIT_READ(task, &task->ask);
 
         if( !take_answer(task->body, sizeof(task->body), &task->ask, answer, sizeof(answer)) )
         {
@@ -339,7 +339,7 @@ Task_AccountSignIn_Step(
     }
     memset(signin->password, 0, sizeof(signin->password));
     queue_request(task->body, pass->door, &task->ask, "token");
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     if( !take_answer(task->body, sizeof(task->body), &task->ask, answer, sizeof(answer)) )
     {
@@ -369,7 +369,7 @@ Task_AccountSignIn_Step(
     form_append(task->body, sizeof(task->body), "access_token", task->access_token);
     memset(task->access_token, 0, sizeof(task->access_token));
     queue_request(task->body, pass->door, &task->ask, "play");
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     if( !take_answer(task->body, sizeof(task->body), &task->ask, answer, sizeof(answer)) )
     {
@@ -455,7 +455,7 @@ Task_SiteSessionLoad_Step(
     task->body[0] = '\0';
     form_append(task->body, sizeof(task->body), "client_id", ACCOUNTS_CLIENT_ID);
     queue_request(task->body, pass->door, &task->ask, "user");
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     /* No answer is a world with no gate, or a desktop with no account server
      * named: the form signs in with passwords, as without one. */

@@ -627,7 +627,7 @@ test_widget_icon_missing_parts_ask_again_after_backoff(void)
     CHECK(starts == 1, "not asked again at once");
     CHECK(app_widget_icons_pending(g_fx.app) == 1, "never given up while the cell wants it");
     /* The pause (500 ms) is waited as ticks of 20 ms (a named cycle wait,
-     * PT_CONTINUATION_AWAIT_CYCLE on the release's tick): 24 are not enough. */
+     * CONTINUATION_AWAIT_CYCLE on the release's tick): 24 are not enough. */
     for( int i = 0; i < 24; i++ )
     {
         g_fx.app->host.client.now_ms += 20;

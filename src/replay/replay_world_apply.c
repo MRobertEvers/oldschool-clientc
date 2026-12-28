@@ -362,12 +362,11 @@ Task_ReplayWorldApply_Step(
         if( WorldLoadState_Active(&app->world_load) && app->world->load_complete )
             App_GameProto_ReplayClearScene(app);
         self->rebuilt = 1;
-        PT_TASK_AWAITSELF_IF(rebuild_task(app, self->d));
+        TASK_AWAIT_TASK_IF(self, rebuild_task(app, self->d));
         /* What follows is of the new scene: until it is the world, there is nowhere to
          * put it. */
         while( App_WorldJobPending(app) )
-            TASK_AWAIT_TRIGGER(
-                base, &self->pt, TORIRS_TASK_WAIT_TRIGGER, App_ViewBuiltTrigger(app, WORLDVIEW_ROOT));
+            TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, App_ViewBuiltTrigger(app, WORLDVIEW_ROOT));
     }
     else
     {
@@ -378,9 +377,9 @@ Task_ReplayWorldApply_Step(
     apply_zones_and_table(self);
 
     if( player_ops_build(self) > 0 )
-        PT_TASK_AWAITSELF_IF(CreateTask_ExecPlayerInfoOps(app, self->ops, self->op_count));
+        TASK_AWAIT_TASK_IF(self, CreateTask_ExecPlayerInfoOps(app, self->ops, self->op_count));
     if( npc_ops_build(self) > 0 )
-        PT_TASK_AWAITSELF_IF(CreateTask_ExecNpcInfoOps(app, self->ops, self->op_count));
+        TASK_AWAIT_TASK_IF(self, CreateTask_ExecNpcInfoOps(app, self->ops, self->op_count));
     npc_levels(self);
     apply_npc_headicons(self);
     RedrawRequest_Raise(&app->redraw_request);

@@ -21,7 +21,7 @@ struct Task_ObjModelLoad
     int i;
     /* Read once per iteration and then read again after several awaits. A
      * protothread resumes by jumping to a `case __LINE__:` inside the loop
-     * body (TASK_AWAITEX_IF), so a plain local would be re-entered
+     * body (TASK_AWAIT_TASK_IF), so a plain local would be re-entered
      * uninitialised -- these have to live in the task like `i` does. */
     int obj_id;
     int count;
@@ -82,7 +82,7 @@ obj_model_ask_textures(
     }
 }
 
-#define PT_OBJ_MODEL_WAIT() TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending)
+#define PT_OBJ_MODEL_WAIT() TASK_AWAIT_ASSETS(self, self->pending)
 
 static int
 obj_model_resolve_count_obj_id(

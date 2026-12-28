@@ -146,13 +146,12 @@ Task_UITreeBuild_Step(
     }
 
     /* 2. Load every cache asset the manifest needs. */
-    PT_TASK_AWAITSELF(CreateTask_UIBuilderAssetsLoad(self->builder, &self->manifest));
+    TASK_AWAIT_TASK(self, CreateTask_UIBuilderAssetsLoad(self->builder, &self->manifest));
 
     /* 2b. Host static sprite packs (cross fallback, hitmarks, map dots, …).
      * Configured nodes prefer their own sprite= binding; bridge slots cover
      * overlays and compatibility profiles with no explicit binding. */
-    PT_TASK_AWAITSELF_IF(
-        CreateTask_StaticSpritesLoad(self->builder->provider, self->builder->bridge));
+    TASK_AWAIT_TASK_IF(self, CreateTask_StaticSpritesLoad(self->builder->provider, self->builder->bridge));
 
     /* 2c. Inventory models for objs the containers already hold, then their
      * icons. Without this the worn/backpack grids mount with empty slots until
@@ -162,8 +161,8 @@ Task_UITreeBuild_Step(
     /* Deferred, the icons are only drawn: the build binds the ones here and
      * the owner wants the rest (App_RootVisualsContinuation). */
     if( !self->builder->defer_visual )
-        PT_TASK_AWAITSELF_IF(CreateTask_ObjModelLoad(
-            self->builder->provider, self->seed_obj_ids, NULL, self->seed_obj_count));
+        TASK_AWAIT_TASK_IF(
+            self, CreateTask_ObjModelLoad( self->builder->provider, self->seed_obj_ids, NULL, self->seed_obj_count));
     bind_seed_obj_icons(self);
 
     /* 3. Bake the tree (synchronous; provider is fully populated). */

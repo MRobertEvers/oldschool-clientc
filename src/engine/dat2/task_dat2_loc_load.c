@@ -78,17 +78,17 @@ Task_Dat2LocLoad_Step(
      * the group steps the same one (dat2_group_cache.h). On a queue with no
      * slice the ask never stops it and the split ends in this step.
      *
-     * Not DAT2_GROUP_AWAIT: its read and this loop's slice check are two
+     * Not TASK_AWAIT_GROUP: its read and this loop's slice check are two
      * suspension points, and a macro puts both on one __LINE__.
      */
     task->group = Dat2GroupCache_Get(task->bc->group_cache, task->group_table, task->group_id);
     while( !task->group )
     {
-        TASK_YIELD_BEFORE(&task->task, &task->pt, pass, LEDGER_CONFIG, 1);
+        TASK_YIELD_BEFORE(task, LEDGER_CONFIG, 1);
         if( !Dat2GroupCache_Splitting(task->bc->group_cache, task->group_table, task->group_id) )
         {
-            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-                CoopArchiveBytes_Key(task->group_table, task->group_id));
+            TASK_AWAIT_STORE(
+                task, &task->bc->base, &task->read, CoopArchiveBytes_Key(task->group_table, task->group_id));
             {
                 struct RSCache_Dat2DiskArchive* archive = StoreRead_KeepDat2(&task->read);
 

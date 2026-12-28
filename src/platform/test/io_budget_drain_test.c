@@ -85,7 +85,7 @@ Load_Step(
 
     PT_BEGIN(&self->pt);
     ToriRS_IO_QueueCache(pass->door, &self->ask, 0, RSCACHE_DAT1_DISK_TABLE_MODELS, self->model, TORIRS_IO_CACHE_DAT1);
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     if( self->ask.item.data )
         RSCache_Dat1DiskArchiveFree(self->ask.item.data);
     self->ask.item.data = NULL;
@@ -139,7 +139,7 @@ Gather_Step(
         self->loads[i] = new_load(100 + i, NULL);
         ToriRS_TaskQueue_AddParallelPoolSubTask(self->parallel, &self->loads[i]->task, &self->pending);
     }
-    TASK_AWAIT_COUNT(&self->task, &self->pt, TORIRS_TASK_WAIT_JOIN, &self->pending);
+    TASK_AWAIT_COUNT(self, TORIRS_TASK_WAIT_JOIN, &self->pending);
     g_gather_ended = 1;
     PT_END(&self->pt);
 }
@@ -169,11 +169,11 @@ Waiter_Step(
     (void)pass;
     PT_BEGIN(&self->pt);
     if( self->shared )
-        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_ASSET, ToriRS_TaskEnded(&self->shared->task));
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_ASSET, ToriRS_TaskEnded(&self->shared->task));
     else
     {
         ToriRS_TaskQueue_AddParallelPoolSubTask(self->parallel, &new_load(self->own_model, NULL)->task, &self->pending);
-        TASK_AWAIT_COUNT(&self->task, &self->pt, TORIRS_TASK_WAIT_JOIN, &self->pending);
+        TASK_AWAIT_COUNT(self, TORIRS_TASK_WAIT_JOIN, &self->pending);
     }
     (*self->done)++;
     PT_END(&self->pt);

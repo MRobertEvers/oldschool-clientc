@@ -114,7 +114,7 @@
  *      (app_slice_early), and one once the picture is out, up to when the
  *      next frame is due (App_RunSliced). Each pump steps every task
  *      that can run at least once; a task names each unit of its work
- *      before it (PT_TASK_YIELD_BEFORE), the pump asks the ledger, and one
+ *      before it (TASK_YIELD_BEFORE), the pump asks the ledger, and one
  *      the frame has no room for waits while those behind it go on. A frame with no room
  *      at all still gives a floor, so the queue always makes progress. Neither the script
  *      settle nor the packet pump steps it; a job with a deadline is

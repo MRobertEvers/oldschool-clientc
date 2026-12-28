@@ -195,7 +195,7 @@ Task_NpcBodyLand_Step(
             fanout_seqs(app, seqs, 5, &self->pending);
         }
     }
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
 
     /* The end wakes every npc's body task (app/app_tasks_entities.c,
      * NpcBodyContinuation) that awaits this (type, base): each re-resolves its own
@@ -303,7 +303,7 @@ PlayerBodyContinuation_Step(struct RS_Continuation* row)
      * nothing and ride along with them. */
     fanout_slot_configs(app, self->slots, &self->cont.join);
     fanout_seqs(app, self->seq_ids, self->seq_count, &self->cont.join);
-    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
+    CONTINUATION_AWAIT_ASSETS(self, app->assets);
     /* A logout cancelled it: nothing is drawn from it any more. */
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
@@ -315,7 +315,7 @@ PlayerBodyContinuation_Step(struct RS_Continuation* row)
         self->model_ids,
         (int)(sizeof(self->model_ids) / sizeof(self->model_ids[0])));
     fanout_models(app, self->model_ids, self->model_count, &self->cont.join);
-    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
+    CONTINUATION_AWAIT_ASSETS(self, app->assets);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
 
@@ -480,7 +480,7 @@ Task_PlayerTransmogLand_Step(
 
     /* The config chain first (the shell and every multinpc rung): the npc
      * the player is drawn as is whatever it selects. */
-    PT_TASK_AWAITSELF_IF(CreateTask_NpcMultiResolve(app, self->npc_id, &self->resolved_npc_id));
+    TASK_AWAIT_TASK_IF(self, CreateTask_NpcMultiResolve(app, self->npc_id, &self->resolved_npc_id));
     if( self->resolved_npc_id < 0 )
     {
         self->ended = 1;
@@ -499,7 +499,7 @@ Task_PlayerTransmogLand_Step(
             fanout_seqs(app, seqs, 5, &self->pending);
         }
     }
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
 
     /* Nothing to apply: the per-frame body reconcile mounts the npc's model
      * on every player drawn as it (app_world_reconcile_player_transmog). */
@@ -657,7 +657,7 @@ Task_PlayerHeldLand_Step(
     /* The sequence through the table: the track binder wants the same one
      * every frame, and the two share its one load. */
     Assets_Await(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0), &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
 
     /*
      * Held-item replacement (reference ClientPlayer.getTempModel2 via
@@ -682,7 +682,7 @@ Task_PlayerHeldLand_Step(
     for( int k = 0; k < 2; k++ )
         if( Appearance_SlotKind(self->held_vals[k]) == APPEARANCE_SLOT_OBJ )
             await_slot_config(app, self->held_vals[k], &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
 
     /* Then their wear models, gendered as the entry's key says (slot 3 =
      * right hand, slot 5 = left hand -- the appearance encoding the swap
@@ -698,7 +698,7 @@ Task_PlayerHeldLand_Step(
             (int)(sizeof(self->model_ids) / sizeof(self->model_ids[0])));
     }
     fanout_models(app, self->model_ids, self->model_count, &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
 
     /* The per-frame body reconcile puts them in the player's hands. */
     held_land_end(self);

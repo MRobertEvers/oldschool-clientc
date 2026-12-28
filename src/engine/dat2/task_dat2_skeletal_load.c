@@ -72,7 +72,7 @@ Task_Dat2SkeletalLoad_Step(
     {
         Assets_Await(self->bc->assets, AssetKey_Make(ASSET_KIND_REF_TABLE, RSCACHE_DAT2_TABLE_ANIMAYAS, 0),
             &self->pending);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+        TASK_AWAIT_ASSETS(self, self->pending);
     }
     if( !start_decode(self) )
     {
@@ -81,7 +81,7 @@ Task_Dat2SkeletalLoad_Step(
     }
     for( self->part_number = 0; self->part_number < COOP_SKELETAL_DECODE_PARTS; self->part_number++ )
     {
-        COOP_AWAIT_PART(&self->pt, &self->job);
+        TASK_AWAIT_PART(self, &self->job);
         {
             struct CoopParcel* const part = CoopJob_TakePart(&self->job);
 

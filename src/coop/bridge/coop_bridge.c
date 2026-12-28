@@ -382,7 +382,7 @@ read_step(
     if( CoopFetch_NeedsKey(self->key) )
     {
         CoopFetch_AskKey(pass->door, &self->ask, self->key);
-        PT_TASK_AWAIT_READ(&self->ask);
+        TASK_AWAIT_READ(self, &self->ask);
         status = CoopFetch_TakeKey(&self->ask, &self->square);
         if( status != COOP_OK )
         {
@@ -391,7 +391,7 @@ read_step(
         }
     }
     CoopFetch_Ask(pass->door, &self->ask, self->key);
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     self->stored = CoopFetch_Take(&self->ask, self->key, &self->square, &status);
     if( !self->stored || !CoopArchiveBytes_KeyUnpacks(self->key) )
     {
@@ -401,12 +401,12 @@ read_step(
         PT_EXIT(&self->pt);
     }
     unpack_start(self);
-    COOP_AWAIT_PART(&self->pt, &self->unpack);
+    TASK_AWAIT_PART(self, &self->unpack);
     archive = unpack_end(self);
     if( !archive && self->square.known )
     {
         CoopFetch_RefuseKey(pass->door, &self->ask, self->key, &self->square);
-        PT_TASK_AWAIT_READ(&self->ask);
+        TASK_AWAIT_READ(self, &self->ask);
         ToriRS_IO_ClearItem(&self->ask.item);
         read_ended(self, COOP_FAILED, NULL);
         PT_EXIT(&self->pt);
@@ -477,7 +477,7 @@ need_step(
     PT_BEGIN(&self->pt);
     CacheLibrary_Take(self->bridge->library, self->msg, &self->join);
     self->msg.parcel = NULL;
-    TASK_AWAIT_JOIN(&self->task, &self->pt, self->join);
+    TASK_AWAIT_TASKS(self, self->join);
     turn(self->bridge);
     PT_END(&self->pt);
 }

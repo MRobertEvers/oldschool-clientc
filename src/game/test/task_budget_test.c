@@ -144,7 +144,7 @@ Long_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     {
         self->clock->now_us += self->chunk_us;
         self->done++;
-        PT_TASK_YIELD_IF_SPENT();
+        TASK_YIELD_IF_SPENT(self);
     }
     PT_END(&self->pt);
 }
@@ -224,10 +224,10 @@ Gather_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     for( int i = 0; i < self->fanout; i++ )
         ToriRS_TaskQueue_AddParallelPoolSubTask(
             self->queue, new_loader(self->clock, &self->landed), &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     /* The collect step between stages: long enough to stop for. */
     self->clock->now_us += 300;
-    PT_TASK_YIELD_IF_SPENT();
+    TASK_YIELD_IF_SPENT(self);
     *self->finished = self->landed;
     PT_END(&self->pt);
 }
@@ -509,13 +509,13 @@ Reader_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     ToriRS_IO_QueueFileRead(pass->door, &self->ask, "x");
     if( self->asked )
         (*self->asked)++;
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     ToriRS_IO_ClearItem(&self->ask.item);
     /* A second read, issued as the first lands: what a chain does. */
     ToriRS_IO_QueueFileRead(pass->door, &self->ask, "y");
     if( self->asked )
         (*self->asked)++;
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     ToriRS_IO_ClearItem(&self->ask.item);
     (*self->landed)++;
     PT_END(&self->pt);

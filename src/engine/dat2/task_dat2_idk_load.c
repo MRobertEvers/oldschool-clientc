@@ -38,7 +38,10 @@ Task_Dat2IdkLoad_Step(
      * load entirely instead of re-decompressing it per id. */
     if( !task->bc->identkits_whole && !dat2_buildcache_identkit_get(task->bc, task->idk_id) )
     {
-        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
+        TASK_AWAIT_STORE(
+            task,
+            &task->bc->base,
+            &task->read,
             CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT));
         archive = StoreRead_KeepDat2(&task->read);
         if( !archive )
@@ -143,7 +146,10 @@ Task_Dat2IdkTableLoad_Step(
 
     if( !task->bc->identkits_whole )
     {
-        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
+        TASK_AWAIT_STORE(
+            task,
+            &task->bc->base,
+            &task->read,
             CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT));
         archive = StoreRead_KeepDat2(&task->read);
         if( !archive )

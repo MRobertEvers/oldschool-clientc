@@ -793,8 +793,8 @@ Task_ExecNpcInfo_Step(
             for( self->missing_i = self->missing_from;
                  self->missing_i < self->missing_from + self->missing_count;
                  self->missing_i++ )
-                PT_TASK_AWAITSELF_IF(CreateTask_NpcMultiResolve(
-                    app, self->missing[self->missing_i], &self->missing_resolved));
+                TASK_AWAIT_TASK_IF(
+                    self, CreateTask_NpcMultiResolve( app, self->missing[self->missing_i], &self->missing_resolved));
             self->missing_from += self->missing_count;
         }
         self->ops = self->info.ops;
@@ -819,8 +819,8 @@ Task_ExecNpcInfo_Step(
         self->type_count = RS_EntityApply_NpcTypes(self->ops, self->op_count, self->types, self->op_count);
     }
     for( self->type_i = 0; self->type_i < self->type_count; self->type_i++ )
-        PT_TASK_AWAITSELF_IF(CreateTask_NpcMultiResolve(
-            app, self->types[self->type_i], &self->resolved[self->type_i]));
+        TASK_AWAIT_TASK_IF(
+            self, CreateTask_NpcMultiResolve( app, self->types[self->type_i], &self->resolved[self->type_i]));
     self->bd_await = BD_T0();
 
     /* The session ended while this packet waited (App_NetSessionReset

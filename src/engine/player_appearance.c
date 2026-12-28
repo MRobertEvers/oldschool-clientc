@@ -130,7 +130,7 @@ Task_PlayerAppearanceLoad_Step(
      * later-queue pass, past the bound those rounds are held to. */
     (void)Assets_Await(
         self->assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE), &self->pending);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
     for( self->scan_i = 0; self->scan_i < PLAYER_IDK_SCAN_MAX; self->scan_i++ )
     {
         if( !CacheProvider_IdkHas(self->provider, self->scan_i) )
@@ -165,7 +165,7 @@ Task_PlayerAppearanceLoad_Step(
                     self->assets, AssetKey_Make(ASSET_KIND_MODEL, model_id, 0), &self->pending);
         }
     }
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
 
     PT_END(&self->pt);
 }

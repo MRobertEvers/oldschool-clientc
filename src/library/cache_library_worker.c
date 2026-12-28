@@ -506,7 +506,7 @@ worker_step(
         if( CacheLibraryTask_Need(self)->what == CACHE_LIBRARY_WINDOW )
         {
             CacheLibraryTask_Gather(self, records->provider, records->queue, 1);
-            TASK_AWAIT_JOIN(&self->task, &self->pt, self->gather_join);
+            TASK_AWAIT_TASKS(self, self->gather_join);
         }
         else
         {
@@ -518,13 +518,13 @@ worker_step(
                     CacheLibraryTask_Need(self)->records,
                     struct CacheLibraryRecord),
                 CacheLibraryTask_Need(self)->record_count);
-            TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+            TASK_AWAIT_ASSETS(self, self->pending);
         }
         /* A window's textures and sequences only the client knows. */
         if( lacks(self, &(int32_t){ 0 }) == 0 && CacheLibraryTask_Need(self)->what == CACHE_LIBRARY_RECORDS )
             break;
         ask_client(self);
-        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_WORKER, &self->answered);
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_WORKER, &self->answered);
         take_word(self);
         if( self->lacking == 0 || self->stale >= STALE_ROUNDS_MAX )
             break;

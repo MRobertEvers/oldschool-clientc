@@ -7052,7 +7052,7 @@ test-task-deferred: $(OBJ_DIR)
 	./$(OBJ_DIR)/task_deferred_test
 
 # The queue that is given time: a deadline stops a pass between tasks, a task
-# stops itself for it (PT_TASK_YIELD_IF_SPENT), a joined fan-out completes over
+# stops itself for it (TASK_YIELD_IF_SPENT), a joined fan-out completes over
 # several slices, and a drained pass never reads the clock.
 test-task-budget: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/task_budget_test $(TORIMEM_SRCS) game/test/task_budget_test.c -lm

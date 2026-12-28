@@ -58,11 +58,11 @@ Task_SlotMount_Step(
             self->builder->provider->assets,
             AssetKey_Make(ASSET_KIND_IF_GROUP, self->packed_id >> 16, 0),
             &self->join);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
         if( CacheProvider_ComponentPackHas(self->builder->provider, self->packed_id >> 16) )
             GroupMount_AskComponentPackParts(
                 self->builder->provider, self->packed_id >> 16, &self->join);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
 
         {
             struct ToriRS_ComponentPack* pack =

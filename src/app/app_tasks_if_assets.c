@@ -292,7 +292,10 @@ IfModelContinuation_Step(struct RS_Continuation* row)
          * Resolve it under this client's vars before asking for chathead
          * models. The resolver also makes every selected config resident, so
          * a cold child cannot be mistaken for a terminal shell. */
-        PT_CONTINUATION_AWAIT_TASK(app->assets, app->load_queue.queue,
+        CONTINUATION_AWAIT_TASK(
+            self,
+            app->assets,
+            app->load_queue.queue,
             CreateTask_NpcMultiResolve(app, self->source_id, &self->resolved_npc_id));
         if_model_npc_head_models(self);
     }
@@ -300,8 +303,7 @@ IfModelContinuation_Step(struct RS_Continuation* row)
     {
         /* The obj, its inventory model and that model's textures: one asset
          * (OBJ_MODEL), which EnsureObjModel composites and publishes. */
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->source_id, 1));
+        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->source_id, 1));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
         /* U1: on an IF3 component the third field is a quantity and the
@@ -311,8 +313,8 @@ IfModelContinuation_Step(struct RS_Continuation* row)
          * variant is loaded whenever the quantity names one. */
         self->shown_obj_id = app_if_obj_count_variant(app, self->source_id, self->zoom);
         if( self->shown_obj_id != self->source_id )
-            PT_CONTINUATION_AWAIT_ASSET(
-                app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->source_id, self->zoom));
+            CONTINUATION_AWAIT_ASSET(
+                self, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->source_id, self->zoom));
     }
     else if( self->kind == UI_IFHEAD_MODEL )
     {
@@ -326,15 +328,15 @@ IfModelContinuation_Step(struct RS_Continuation* row)
         for( self->i = 0; self->has_appearance && self->i < 12; self->i++ )
         {
             if( Appearance_SlotKind(self->slots[self->i]) == APPEARANCE_SLOT_KIT )
-                PT_CONTINUATION_AWAIT_ASSET(
+                CONTINUATION_AWAIT_ASSET(
+                    self,
                     app->assets,
-                    AssetKey_Make(
-                        ASSET_KIND_CONFIG, Appearance_SlotKit(self->slots[self->i]), ASSET_CONFIG_IDK));
+                    AssetKey_Make( ASSET_KIND_CONFIG, Appearance_SlotKit(self->slots[self->i]), ASSET_CONFIG_IDK));
             else if( Appearance_SlotKind(self->slots[self->i]) == APPEARANCE_SLOT_OBJ )
-                PT_CONTINUATION_AWAIT_ASSET(
+                CONTINUATION_AWAIT_ASSET(
+                    self,
                     app->assets,
-                    AssetKey_Make(
-                        ASSET_KIND_CONFIG, Appearance_SlotObj(self->slots[self->i]), ASSET_CONFIG_OBJ));
+                    AssetKey_Make( ASSET_KIND_CONFIG, Appearance_SlotObj(self->slots[self->i]), ASSET_CONFIG_OBJ));
             if( RS_Continuation_Cancelled(&self->cont) )
                 PT_EXIT(&self->cont.pt);
         }
@@ -365,8 +367,7 @@ IfModelContinuation_Step(struct RS_Continuation* row)
     {
         if( self->await_ids[self->i] < 0 )
             continue;
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->await_ids[self->i], 0));
+        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->await_ids[self->i], 0));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
     }
@@ -377,8 +378,7 @@ IfModelContinuation_Step(struct RS_Continuation* row)
     if_model_collect_textures(self);
     for( self->i = 0; self->i < self->texture_count; self->i++ )
     {
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, self->texture_ids[self->i], 0));
+        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, self->texture_ids[self->i], 0));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
     }
@@ -764,8 +764,7 @@ InvIconContinuation_Step(struct RS_Continuation* row)
      *    textures; ask again after a pause while they do not come. */
     for( ;; )
     {
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count));
+        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count));
         /* 2. A newer item in the slot cancelled it. */
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
@@ -920,7 +919,7 @@ SpriteFillContinuation_Step(struct RS_Continuation* row)
     for( ;; )
     {
         /* 1. Wait for it. */
-        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SPRITE, self->cache_id, 0));
+        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_SPRITE, self->cache_id, 0));
         /* 2. Cancelled: a logout (App_IfAssetsAfterLogout wants it again). */
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
@@ -1019,8 +1018,7 @@ FontFillContinuation_Step(struct RS_Continuation* row)
     PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for it. */
-    PT_CONTINUATION_AWAIT_ASSET(
-        app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->font_id, ASSET_CONFIG_FONT));
+    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->font_id, ASSET_CONFIG_FONT));
     /* 2. Cancelled (a logout). */
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);

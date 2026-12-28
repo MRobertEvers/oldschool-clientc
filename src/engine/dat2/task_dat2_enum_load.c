@@ -49,8 +49,7 @@ Task_Dat2EnumLoad_Step(
     task->group_id = task->addr.group_shift
                          ? (task->enum_id >> task->addr.group_shift)
                          : RSCACHE_DAT2_CONFIG_KIND_ENUM;
-    DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, pass, task->bc, task->group_table, task->group_id, task->group);
+    TASK_AWAIT_GROUP(task, task->bc, task->group_table, task->group_id, task->group);
 
     if( !task->group )
     {

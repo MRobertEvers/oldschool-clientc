@@ -254,7 +254,7 @@ client_step(
     {
         assert(self->msg.loop == 0);
         CacheLibraryTask_Gather(self, provider, self->library->queue, 0);
-        TASK_AWAIT_JOIN(&self->task, &self->pt, self->gather_join);
+        TASK_AWAIT_TASKS(self, self->gather_join);
         CacheLibrary_Answer(
             self,
             provider,
@@ -267,8 +267,8 @@ client_step(
         PT_EXIT(&self->pt);
     }
     load_all(self);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
-    TASK_AWAIT_JOIN(&self->task, &self->pt, self->gather_join);
+    TASK_AWAIT_ASSETS(self, self->pending);
+    TASK_AWAIT_TASKS(self, self->gather_join);
     if( self->msg.loop != 0 )
     {
         self->store_serial = ToriPlatform_StoreWriteMark();
@@ -278,7 +278,7 @@ client_step(
         {
             ToriRS_Trigger_Init(&self->stored, "the store has written it");
             ToriRS_Trigger_Prime(&self->stored, &self->library->client);
-            PT_TASK_AWAIT_TRIGGER(&self->stored);
+            TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, &self->stored);
         }
     }
     CacheLibrary_Answer(self, provider, answer_records(self));

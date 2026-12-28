@@ -57,7 +57,7 @@
  *       TIME: each pump (TaskRunner_RunUntil) steps every task that can run
  *       ONCE whatever the clock says, then keeps stepping until every task is
  *       done or the slice is up. The only queue whose passes carry a
- *       deadline. A task names its next unit of work (PT_TASK_YIELD_BEFORE) and
+ *       deadline. A task names its next unit of work (TASK_YIELD_BEFORE) and
  *       the pass asks whether that fits; if not, every task of that kind of
  *       unit waits for the next pump, and the others go on.
  *
@@ -795,7 +795,7 @@ task_runner_sealed_turn(
  * that are ready on this thread have their turns among the later queue's, by the same
  * rule.
  *
- * A task that awaits another (PT_TASK_AWAITSELF) runs its child inline, in its own
+ * A task that awaits another (TASK_AWAIT_TASK) runs its child inline, in its own
  * turn. A task that waits for a frame ends the pass: the point of the request is that
  * this frame reaches the screen, and stepping other tasks past it would publish
  * their work on it too. The reads queued so far still go out.

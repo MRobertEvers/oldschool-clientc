@@ -19,7 +19,7 @@
  *
  * It holds no address, no clock's reading and no number that counts tasks, so
  * two builds' files of one frame-locked session can be compared line by line
- * (tools/task_order_diff.py). A task run inline (PT_TASK_AWAITSELF) is part of
+ * (tools/task_order_diff.py). A task run inline (TASK_AWAIT_TASK) is part of
  * its parent's step.
  */
 

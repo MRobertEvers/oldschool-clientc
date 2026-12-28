@@ -414,7 +414,7 @@ Task_WorldRegion_Step(
 
     PT_BEGIN(&self->pt);
     region_start(self);
-    COOP_AWAIT_PART(&self->pt, &self->job);
+    TASK_AWAIT_PART(self, &self->job);
     region_maker(self->region)->part = CoopJob_TakePart(&self->job);
     /* Whatever the window, there is a region of it. */
     assert(region_maker(self->region)->part);
@@ -422,8 +422,8 @@ Task_WorldRegion_Step(
     /* The game's own of what stands in it: their menus, their sounds. */
     while( region_locs(self) )
     {
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
-        TASK_YIELD_IF_SPENT(&self->task, &self->pt, pass);
+        TASK_AWAIT_ASSETS(self, self->pending);
+        TASK_YIELD_IF_SPENT(self);
     }
     region_made(self->s, self->region);
     PT_END(&self->pt);

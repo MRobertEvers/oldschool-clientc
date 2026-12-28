@@ -5,11 +5,11 @@
  * STORE READ: how a load that does its decode on this thread gets its bytes.
  * One archive, asked of the store by a task the loader awaits:
  *
- *     STORE_READ(&task->task, &task->pt, io, provider, &task->read,
+ *     TASK_AWAIT_STORE(self, provider, &self->read,
  *         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, group));
- *     archive = StoreRead_Dat2(&task->read);
+ *     archive = StoreRead_Dat2(&self->read);
  *     if( archive ) ...decode, which only reads it...
- *     StoreRead_End(&task->read);
+ *     StoreRead_End(&self->read);
  *
  * `read` is the loader's own storage. A read of a cache that may not be fetched
  * from here (a worker's) is counted on the loader as any such read is.
@@ -30,12 +30,12 @@ struct StoreRead
 
 /* A suspension point. `read` holds the answer, or that there is none, when the
  * task goes on. */
-#define STORE_READ(task, pt, io, provider, read, key)                                              \
-    TASK_AWAITEX(task, pt, io, CreateTask_StoreRead(provider, key, read))
+#define TASK_AWAIT_STORE(self, provider, read, key)                                                \
+    TASK_AWAIT_TASK(self, CreateTask_StoreRead(provider, key, read))
 
 /* The same for what `table` lists (StoreRead_TakeListing). */
-#define STORE_READ_LISTING(task, pt, io, provider, read, table)                                    \
-    STORE_READ(task, pt, io, provider, read, CoopArchiveBytes_ListingKey(table))
+#define TASK_AWAIT_STORE_LISTING(self, provider, read, table)                                      \
+    TASK_AWAIT_STORE(self, provider, read, CoopArchiveBytes_ListingKey(table))
 
 struct ToriRS_Task*
 CreateTask_StoreRead(

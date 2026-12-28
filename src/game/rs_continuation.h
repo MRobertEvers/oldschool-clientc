@@ -22,7 +22,7 @@
  *
  * Its step reads top to bottom:
  *
- *   1. wait for what it needs: PT_CONTINUATION_AWAIT_ASSET (again for each link
+ *   1. wait for what it needs: CONTINUATION_AWAIT_ASSET (again for each link
  *      of a chain that is only discovered step by step);
  *   2. if it was cancelled while it waited, exit;
  *   3. check the game still wants it (the scene serial, the target and its
@@ -31,16 +31,16 @@
  *
  * A policy (too late, failed to load, replaced) is an `if` in that body. No
  * `switch` between PT_BEGIN and PT_END. A body that may wait for nothing starts
- * with PT_CONTINUATION_AWAIT_LANDING, or it would apply where it asks.
+ * with CONTINUATION_AWAIT_LANDING, or it would apply where it asks.
  *
  * WHAT IT MAY WAIT ON is closed:
  *
- *   an asset            PT_CONTINUATION_AWAIT_ASSET; several at once,
- *                       PT_CONTINUATION_AWAIT_ASSETS
- *   a task it starts    PT_CONTINUATION_AWAIT_TASK
- *   its turn            PT_CONTINUATION_AWAIT_TURN: every earlier one for the key
- *   its view's rebuild  PT_CONTINUATION_AWAIT_REBUILD
- *   a client cycle      PT_CONTINUATION_AWAIT_CYCLE
+ *   an asset            CONTINUATION_AWAIT_ASSET; several at once,
+ *                       CONTINUATION_AWAIT_ASSETS
+ *   a task it starts    CONTINUATION_AWAIT_TASK
+ *   its turn            CONTINUATION_AWAIT_TURN: every earlier one for the key
+ *   its view's rebuild  CONTINUATION_AWAIT_REBUILD
+ *   a client cycle      CONTINUATION_AWAIT_CYCLE
  *
  * Each also ends when the row is cancelled, so step 2 follows each.
  *
@@ -225,23 +225,23 @@ RS_Continuation_CountTask(
 }
 
 /* Until the header's join is 0, or a cancel. */
-#define RS_CONTINUATION_WAIT_COUNT()                                                               \
+#define CONTINUATION_AWAIT_COUNT(self)                                                             \
     do                                                                                             \
     {                                                                                              \
-        while( (self->cont.join > 0 || self->cont.asking) && !self->cont.cancelled )               \
+        while( ((self)->cont.join > 0 || (self)->cont.asking) && !(self)->cont.cancelled )         \
         {                                                                                          \
-            if( TASK_PROFILING && self->cont.join > 0 )                                            \
-                self->cont.prof_waited = 1;                                                        \
-            PT_YIELD(&self->cont.pt);                                                              \
+            if( TASK_PROFILING && (self)->cont.join > 0 )                                          \
+                (self)->cont.prof_waited = 1;                                                      \
+            PT_YIELD(&(self)->cont.pt);                                                            \
         }                                                                                          \
     } while( 0 )
 
 /** Go on at a landing, not where the row asks. A suspension point. */
-#define PT_CONTINUATION_AWAIT_LANDING()                                                            \
+#define CONTINUATION_AWAIT_LANDING(self)                                                           \
     do                                                                                             \
     {                                                                                              \
-        while( self->cont.asking && !self->cont.cancelled )                                        \
-            PT_YIELD(&self->cont.pt);                                                              \
+        while( (self)->cont.asking && !(self)->cont.cancelled )                                    \
+            PT_YIELD(&(self)->cont.pt);                                                            \
     } while( 0 )
 
 /**
@@ -251,16 +251,16 @@ RS_Continuation_CountTask(
  * point: hold stable ids across it, never a derived index or a pointer into the
  * cache.
  */
-#define PT_CONTINUATION_AWAIT_ASSET(assets, key)                                                   \
+#define CONTINUATION_AWAIT_ASSET(self, assets, key)                                                \
     do                                                                                             \
     {                                                                                              \
-        assert(self->cont.join == 0);                                                              \
-        (void)Assets_AwaitOutcome((assets), (key), &self->cont.join, &self->cont.outcome);         \
-        RS_CONTINUATION_WAIT_COUNT();                                                              \
-        if( self->cont.join > 0 )                                                                  \
+        assert((self)->cont.join == 0);                                                            \
+        (void)Assets_AwaitOutcome((assets), (key), &(self)->cont.join, &(self)->cont.outcome);     \
+        CONTINUATION_AWAIT_COUNT(self);                                                            \
+        if( (self)->cont.join > 0 )                                                                \
         {                                                                                          \
-            RS_Continuation_DropWait((assets), &self->cont);                                       \
-            self->cont.outcome = ASSET_OUTCOME_DROPPED;                                            \
+            RS_Continuation_DropWait((assets), &(self)->cont);                                     \
+            (self)->cont.outcome = ASSET_OUTCOME_DROPPED;                                          \
         }                                                                                          \
     } while( 0 )
 
@@ -270,11 +270,11 @@ RS_Continuation_CountTask(
  * consumer), or for a cancel, which drops the waits. No outcome: the body asks
  * the cache what arrived. A suspension point.
  */
-#define PT_CONTINUATION_AWAIT_ASSETS(assets)                                                       \
+#define CONTINUATION_AWAIT_ASSETS(self, assets)                                                    \
     do                                                                                             \
     {                                                                                              \
-        RS_CONTINUATION_WAIT_COUNT();                                                              \
-        RS_Continuation_DropWait((assets), &self->cont);                                           \
+        CONTINUATION_AWAIT_COUNT(self);                                                            \
+        RS_Continuation_DropWait((assets), &(self)->cont);                                         \
     } while( 0 )
 
 /**
@@ -282,12 +282,12 @@ RS_Continuation_CountTask(
  * (CreateTask_*Load's answer for what is resident). After a cancel it runs on to
  * its own end, counted by nothing. A suspension point.
  */
-#define PT_CONTINUATION_AWAIT_TASK(assets, queue, task)                                            \
+#define CONTINUATION_AWAIT_TASK(self, assets, queue, task)                                         \
     do                                                                                             \
     {                                                                                              \
-        RS_Continuation_CountTask(&self->cont, (queue), (task));                                   \
-        RS_CONTINUATION_WAIT_COUNT();                                                              \
-        RS_Continuation_DropWait((assets), &self->cont);                                           \
+        RS_Continuation_CountTask(&(self)->cont, (queue), (task));                                 \
+        CONTINUATION_AWAIT_COUNT(self);                                                            \
+        RS_Continuation_DropWait((assets), &(self)->cont);                                         \
     } while( 0 )
 
 /**
@@ -295,15 +295,15 @@ RS_Continuation_CountTask(
  * ended, so that they apply in the order they were made. A cancelled one does
  * not count: it will not apply. A suspension point.
  */
-#define PT_CONTINUATION_AWAIT_TURN(index)                                                          \
+#define CONTINUATION_AWAIT_TURN(self, index)                                                       \
     do                                                                                             \
     {                                                                                              \
-        while( !self->cont.cancelled &&                                                            \
-               (self->cont.asking || RS_Continuation_TurnPending((index), &self->cont)) )          \
+        while( !(self)->cont.cancelled &&                                                          \
+               ((self)->cont.asking || RS_Continuation_TurnPending((index), &(self)->cont)) )      \
         {                                                                                          \
-            self->cont.blocked =                                                                   \
-                self->cont.asking ? RS_CONTINUATION_NOT_BLOCKED : RS_CONTINUATION_BLOCKED_ON_WORK; \
-            PT_YIELD(&self->cont.pt);                                                              \
+            (self)->cont.blocked =                                                                 \
+                (self)->cont.asking ? RS_CONTINUATION_NOT_BLOCKED : RS_CONTINUATION_BLOCKED_ON_WORK; \
+            PT_YIELD(&(self)->cont.pt);                                                            \
         }                                                                                          \
     } while( 0 )
 
@@ -311,30 +311,30 @@ RS_Continuation_CountTask(
  * Wait out the rebuild of this row's view (RS_Continuation_RebuildPending; both
  * arguments are read again at every landing). A suspension point.
  */
-#define PT_CONTINUATION_AWAIT_REBUILD(built_trigger, built)                                        \
+#define CONTINUATION_AWAIT_REBUILD(self, built_trigger, built)                                     \
     do                                                                                             \
     {                                                                                              \
-        while( !self->cont.cancelled &&                                                            \
-               (self->cont.asking ||                                                               \
-                   RS_Continuation_RebuildPending(&self->cont, (built_trigger), (built))) )        \
+        while( !(self)->cont.cancelled &&                                                          \
+               ((self)->cont.asking ||                                                             \
+                   RS_Continuation_RebuildPending(&(self)->cont, (built_trigger), (built))) )      \
         {                                                                                          \
-            self->cont.blocked = self->cont.asking ? RS_CONTINUATION_NOT_BLOCKED                   \
+            (self)->cont.blocked = (self)->cont.asking ? RS_CONTINUATION_NOT_BLOCKED               \
                                                    : RS_Continuation_RebuildBlock((built_trigger)); \
-            PT_YIELD(&self->cont.pt);                                                              \
+            PT_YIELD(&(self)->cont.pt);                                                            \
         }                                                                                          \
     } while( 0 )
 
 /** Not before cycle `at` on `wait_clock`. A suspension point. */
-#define PT_CONTINUATION_AWAIT_CYCLE(wait_clock, at)                                                \
+#define CONTINUATION_AWAIT_CYCLE(self, wait_clock, at)                                             \
     do                                                                                             \
     {                                                                                              \
-        while( !self->cont.cancelled &&                                                            \
-               (self->cont.asking || !ToriRS_CycleReached((wait_clock)->now, (at))) )              \
+        while( !(self)->cont.cancelled &&                                                          \
+               ((self)->cont.asking || !ToriRS_CycleReached((wait_clock)->now, (at))) )            \
         {                                                                                          \
-            self->cont.clock = (wait_clock);                                                       \
-            self->cont.due = (at);                                                                 \
-            self->cont.timed = 1;                                                                  \
-            PT_YIELD(&self->cont.pt);                                                              \
+            (self)->cont.clock = (wait_clock);                                                     \
+            (self)->cont.due = (at);                                                               \
+            (self)->cont.timed = 1;                                                                \
+            PT_YIELD(&(self)->cont.pt);                                                            \
         }                                                                                          \
     } while( 0 )
 

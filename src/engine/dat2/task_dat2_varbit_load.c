@@ -130,7 +130,7 @@ Task_Dat2VarbitLoad_Step(
 
     if( task->addr.group_shift != 0 )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->addr.table);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, task->addr.table);
         task->ref = StoreRead_TakeListing(&task->read);
         if( !task->ref )
         {
@@ -157,13 +157,16 @@ Task_Dat2VarbitLoad_Step(
                 TORIRS_IO_CACHE_DAT2,
                 task->ref->ids,
                 task->ref->id_count);
-            TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+            TASK_AWAIT_READ(task, &task->ask);
             ToriRS_IO_ClearItem(&task->ask.item);
         }
 
         for( task->group_index = 0; task->group_index < task->ref->id_count; task->group_index++ )
         {
-            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
+            TASK_AWAIT_STORE(
+                task,
+                &task->bc->base,
+                &task->read,
                 CoopArchiveBytes_Key(task->addr.table, task->ref->ids[task->group_index]));
             archive = StoreRead_KeepDat2(&task->read);
             if( !archive )
@@ -193,7 +196,10 @@ Task_Dat2VarbitLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_VARBIT));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive )

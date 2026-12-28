@@ -43,7 +43,7 @@ Task_Dat2ClientScriptTableLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
+    TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
 
     table = StoreRead_TakeListing(&task->read);
     if( !table )

@@ -100,14 +100,13 @@ Task_Dat2SequenceLoad_Step(
      * same group pays the split once instead of once per id -- which for the
      * OSRS layout (every sequence in one group) was a malloc per sequence in
      * the cache, per lookup. */
-    DAT2_GROUP_AWAIT(&self->task, &self->pt, pass, (struct Dat2BuildCache*)self->provider, self->group_table,
-        self->group_id, self->group);
+    TASK_AWAIT_GROUP(self, (struct Dat2BuildCache*)self->provider, self->group_table, self->group_id, self->group);
     if( !start_decode(self) )
     {
         add_to_scene(self, NULL);
         PT_EXIT(&self->pt);
     }
-    COOP_AWAIT_PART(&self->pt, &self->job);
+    TASK_AWAIT_PART(self, &self->job);
     part = CoopJob_TakePart(&self->job);
     /* A loc change and its LOC_ANIM in one tick load one sequence twice: they
      * share the decode, and the first registered it. */

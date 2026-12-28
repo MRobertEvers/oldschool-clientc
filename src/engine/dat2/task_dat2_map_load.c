@@ -106,7 +106,7 @@ Task_Dat2MapTerrainLoad_Step(
             AssetKey_Make(ASSET_KIND_REF_TABLE, RSCACHE_DAT2_TABLE_MAPS, 0),
             &task->ref_join,
             &task->ref_outcome);
-        TASK_AWAIT_ASSETS(&task->task, &task->pt, task->ref_join);
+        TASK_AWAIT_ASSETS(task, task->ref_join);
         /* Not resident, nothing fetched (a worker's IO): the square is not
          * here for the same reason, and says so (ASSET_OUTCOME_NOT_RESIDENT). */
         if( task->ref_outcome == ASSET_OUTCOME_NOT_RESIDENT )
@@ -135,8 +135,7 @@ Task_Dat2MapTerrainLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MAPS, archive_id));
+    TASK_AWAIT_STORE(task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MAPS, archive_id));
     archive = StoreRead_Dat2(&task->read);
     if( !archive )
     {
@@ -258,7 +257,7 @@ Task_Dat2MapSceneryLoad_Step(
             AssetKey_Make(ASSET_KIND_REF_TABLE, RSCACHE_DAT2_TABLE_MAPS, 0),
             &task->ref_join,
             &task->ref_outcome);
-        TASK_AWAIT_ASSETS(&task->task, &task->pt, task->ref_join);
+        TASK_AWAIT_ASSETS(task, task->ref_join);
         /* Not resident, nothing fetched (a worker's IO): the square is not
          * here for the same reason, and says so (ASSET_OUTCOME_NOT_RESIDENT). */
         if( task->ref_outcome == ASSET_OUTCOME_NOT_RESIDENT )
@@ -287,7 +286,7 @@ Task_Dat2MapSceneryLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read, scenery_key(task, archive_id));
+    TASK_AWAIT_STORE(task, &task->bc->base, &task->read, scenery_key(task, archive_id));
     archive = StoreRead_Dat2(&task->read);
     if( !archive )
     {

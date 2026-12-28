@@ -25,7 +25,7 @@
  *  10. THE REBUILD. A view's built trigger, primed by the view's
  *      rebuild (the owner is a job, which ends at its commit or cancel): waiters on the load queue wake at the commit,
  *      or ABANDONED at a cancel.
- *  11. CHILDREN. A child run inline (TASK_AWAITEX) that parks parks its
+ *  11. CHILDREN. A child run inline (TASK_AWAIT_TASK) that parks parks its
  *      parent, and is told how the wait ended.
  *  12. THE CHAIN. What a parked task waits on prints down to what it bottoms
  *      out in: a read, a count, a cycle, a running owner, a job.
@@ -207,10 +207,10 @@ Sub_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     if( self->while_primed )
     {
         while( ToriRS_Trigger_Primed(self->trigger) )
-            TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, self->trigger);
+            TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, self->trigger);
     }
     else
-        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, self->trigger);
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, self->trigger);
     self->woke = self->task.woke;
     if( self->woke_out )
         *self->woke_out = self->task.woke;
@@ -376,7 +376,7 @@ Primer_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     PT_BEGIN(&self->pt);
     ToriRS_Trigger_Prime(self->trigger, ToriRS_TaskOwner(&self->task));
     if( !self->forget )
-        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, self->hold);
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, self->hold);
     PT_END(&self->pt);
 }
 
@@ -593,7 +593,7 @@ EndWaiter_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct EndWaiter* self = (struct EndWaiter*)base;
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(self->other));
+    TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(self->other));
     PT_END(&self->pt);
 }
 
@@ -715,7 +715,7 @@ Joins_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
         s->task.vtable = &k_sibling_vtable;
         ToriRS_TaskQueue_AddParallelPoolSubTask(self->queue, &s->task, &self->pending);
     }
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     self->done = 1;
     PT_END(&self->pt);
 }
@@ -803,7 +803,7 @@ Sleeper_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct Sleeper* self = (struct Sleeper*)base;
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_CYCLE(&self->task, &self->pt, self->clock, self->due);
+    TASK_AWAIT_CYCLE(self, self->clock, self->due);
     self->order[(*self->order_len)++] = self->id;
     PT_END(&self->pt);
 }
@@ -884,7 +884,7 @@ ViewWaiter_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     (void)pass;
     PT_BEGIN(&self->pt);
     while( ToriRS_Trigger_Primed(self->view_built) )
-        PT_TASK_AWAIT_TRIGGER(self->view_built);
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, self->view_built);
     self->woke = self->task.woke;
     self->applied = 1;
     PT_END(&self->pt);
@@ -984,7 +984,7 @@ Parent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
         child->woke_out = self->child_woke_out;
         self->pt.user = &child->task;
     }
-    PT_TASK_AWAITSELF(self->pt.user);
+    TASK_AWAIT_TASK(self, self->pt.user);
     *self->done_out = 1;
     PT_END(&self->pt);
 }
@@ -1088,7 +1088,7 @@ InlineParent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct InlineParent* self = (struct InlineParent*)base;
     PT_BEGIN(&self->pt);
-    PT_TASK_AWAITSELF(new_inline_child(self->trigger, self->nested));
+    TASK_AWAIT_TASK(self, new_inline_child(self->trigger, self->nested));
     PT_END(&self->pt);
 }
 
@@ -1174,7 +1174,7 @@ Reader_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct Reader* self = (struct Reader*)base;
     PT_BEGIN(&self->pt);
     ToriRS_IO_QueueFileRead(pass->door, &self->ask, "never");
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     PT_END(&self->pt);
 }
 
@@ -1348,7 +1348,7 @@ CountLooper_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     }
     if( self->child_first )
         PT_YIELD(&self->pt);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     PT_END(&self->pt);
 }
 
@@ -1431,7 +1431,7 @@ test_a_loop_through_a_count_asserts(void)
 
 /* --- 6c. a loop through a child run inline ------------------------------------
  *
- * A parent awaiting a child INLINE (PT_TASK_AWAITSELF) is the task the queue
+ * A parent awaiting a child INLINE (TASK_AWAIT_TASK) is the task the queue
  * parks on the child's behalf; the child itself is never parked and never
  * queued. When the child owns a trigger (it primed it) and the chain from what
  * the parent parks on leads back to that trigger, nothing can ever fire it:
@@ -1466,7 +1466,7 @@ InlineLoopChild_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     ToriRS_TaskQueue_Add(self->queue, &self->q->task);
     if( self->q_first )
         PT_YIELD(&self->pt);
-    TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(&self->q->task));
+    TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(&self->q->task));
     ToriRS_Trigger_Fire(&self->held);
     PT_END(&self->pt);
 }
@@ -1501,7 +1501,7 @@ InlineLoopParent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct InlineLoopParent* self = (struct InlineLoopParent*)base;
     PT_BEGIN(&self->pt);
-    PT_TASK_AWAITSELF(new_inline_loop_child(self));
+    TASK_AWAIT_TASK(self, new_inline_loop_child(self));
     PT_END(&self->pt);
 }
 
@@ -1595,7 +1595,7 @@ Spender_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     PT_BEGIN(&self->pt);
     /* Its load first (a pump later), then the work that spends the slice. */
     while( ToriRS_Trigger_Primed(self->gate) )
-        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_ASSET, self->gate);
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_ASSET, self->gate);
     self->clock->now_us += 5000;
     PT_END(&self->pt);
 }
@@ -1630,7 +1630,7 @@ Fanner_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
         PT_INIT(&sp->pt);
         ToriRS_TaskQueue_AddParallelPoolSubTask(self->queue, &sp->task, &self->pending);
     }
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     *self->done = 1;
     PT_END(&self->pt);
 }
@@ -1717,7 +1717,7 @@ Dispatch_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
         script->task.vtable = &k_sibling_vtable;
         script->while_primed = 1;
         self->pt.user = &script->task;
-        PT_TASK_AWAITSELF(self->pt.user);
+        TASK_AWAIT_TASK(self, self->pt.user);
     }
     self->order[(*self->order_len)++] = self->id * 10 + 2;
     PT_END(&self->pt);
@@ -1798,7 +1798,7 @@ Link_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     (void)pass;
     PT_BEGIN(&self->pt);
     if( self->wait )
-        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, self->wait);
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, self->wait);
     (*self->ran)++;
     ToriRS_Trigger_FireIfPrimed(&self->own);
     PT_END(&self->pt);

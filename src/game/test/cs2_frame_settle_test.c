@@ -134,7 +134,7 @@ MutateTask_Step(
         /* A real read, which the wire will not answer until the test says. */
         self->px->pending = 1;
         ToriRS_IO_QueueConfigFile(pass->door, &self->ask, "sidebar.if");
-        PT_TASK_AWAIT_READ(&self->ask);
+        TASK_AWAIT_READ(self, &self->ask);
         ToriRS_IO_ClearItem(&self->ask.item);
     }
     else
@@ -390,7 +390,7 @@ AwaitStateTask_Step(
     self->boot->runs++;
     PT_BEGIN(&self->pt);
     while( self->boot->booting )
-        TASK_AWAIT_TRIGGER(base, &self->pt, TORIRS_TASK_WAIT_TRIGGER, &self->boot->built);
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, &self->boot->built);
     self->boot->mounted = 1;
     PT_END(&self->pt);
 }
@@ -456,7 +456,7 @@ test_cross_queue_wait_ends_the_settle(void)
  * The same wait, one level down.
  *
  * The runner only ever looks at the QUEUED task, so a child that blocks has to
- * say so through its parent (TASK_AWAITEX). While it did not, the parent read
+ * say so through its parent (TASK_AWAIT_TASK). While it did not, the parent read
  * as an ordinary io yield, the settle loop resumed it immediately, and the
  * child's wait spun to the end of its budget inside ONE frame -- before the
  * queue that owns the reads it is waiting for had a turn.
@@ -510,7 +510,7 @@ AwaitStateChildTask_Step(
     for( self->i = 0; self->i < CHILD_WAIT_BUDGET && self->st->booting; self->i++ )
     {
         self->st->passes++;
-        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, &self->st->trigger.built);
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, &self->st->trigger.built);
     }
     if( self->st->booting )
         self->st->gave_up = 1;
@@ -551,7 +551,7 @@ AwaitStateParentTask_Step(
     struct AwaitStateParentTask* self = (struct AwaitStateParentTask*)base;
 
     PT_BEGIN(&self->pt);
-    PT_TASK_AWAITSELF(make_await_state_child(self->st));
+    TASK_AWAIT_TASK(self, make_await_state_child(self->st));
     self->st->parent_done = 1;
     PT_END(&self->pt);
 }

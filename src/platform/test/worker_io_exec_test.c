@@ -299,7 +299,7 @@ driver_step(
     PT_BEGIN(&d->pt);
     for( int i = 0; i < K_COUNT; i++ )
         (void)Assets_AwaitOutcome(d->assets, d->keys[i], &d->join, &d->outcome[i]);
-    TASK_AWAIT_ASSETS(&d->task, &d->pt, d->join);
+    TASK_AWAIT_ASSETS(d, d->join);
     PT_END(&d->pt);
 }
 

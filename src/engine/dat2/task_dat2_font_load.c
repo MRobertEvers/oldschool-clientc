@@ -36,7 +36,7 @@ Task_Dat2FontLoad_Step(
     PT_BEGIN(&task->pt);
     CoopJob_StartNow(task->provider->coop, &task->task, &task->job, COOP_KIND_FONT_DECODE,
         (uint64_t)task->font_id + 1u, CoopFontDecode_In(CacheProvider_Profile(task->provider), task->font_id));
-    COOP_AWAIT_PART(&task->pt, &task->job);
+    TASK_AWAIT_PART(task, &task->job);
     part = CoopJob_TakePart(&task->job);
     if( part )
     {

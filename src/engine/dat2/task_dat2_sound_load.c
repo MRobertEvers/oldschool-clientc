@@ -170,8 +170,8 @@ Task_Dat2SoundLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SOUND_EFFECTS, task->sound_id));
+    TASK_AWAIT_STORE(
+        task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SOUND_EFFECTS, task->sound_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )
     {
@@ -179,7 +179,7 @@ Task_Dat2SoundLoad_Step(
         StoreRead_End(&task->read);
         if( !started )
             PT_EXIT(&task->pt);
-        COOP_AWAIT_PART(&task->pt, &task->job);
+        TASK_AWAIT_PART(task, &task->job);
         install_render(task, CoopJob_TakePart(&task->job));
         PT_EXIT(&task->pt);
     }
@@ -194,7 +194,7 @@ Task_Dat2SoundLoad_Step(
     CoopJob_Start(task->bc->base.coop, &task->task, &task->job, COOP_KIND_SAMPLE_DECODE, 0,
         CoopSampleDecode_In(CacheProvider_Profile(&task->bc->base), RS2012_SAMPLE_SETUP_ID,
             &(struct CoopSampleId){ .effect = 0, .id = task->sound_id }, 1));
-    COOP_AWAIT_PART(&task->pt, &task->job);
+    TASK_AWAIT_PART(task, &task->job);
     install_sample(task, CoopJob_TakePart(&task->job));
 
     PT_END(&task->pt);

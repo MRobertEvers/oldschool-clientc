@@ -24,7 +24,7 @@ Task_AssetLoad_Step(
     struct AssetLoadTask* self = (struct AssetLoadTask*)base;
 
     PT_BEGIN(&self->pt);
-    PT_TASK_AWAITSELF(asset_load_take_child(self));
+    TASK_AWAIT_TASK(self, asset_load_take_child(self));
     self->ended = 1;
     /* Not here because a read it needed (or an asset it awaited) was not
      * resident and nothing was fetched: passed up as that, never as a

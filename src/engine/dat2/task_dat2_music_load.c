@@ -121,8 +121,8 @@ Task_Dat2MusicPatchLoad_Step(
     }
     else
     {
-        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_PATCHES, task->patch_id));
+        TASK_AWAIT_STORE(
+            task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_PATCHES, task->patch_id));
         archive = StoreRead_Dat2(&task->read);
         if( archive )
             task->patch = RSCache_MusicPatchNewDecode(archive->data, archive->data_size);
@@ -343,7 +343,7 @@ Task_Dat2MusicLoad_Step(
     /* 1. the track itself. */
     CoopJob_Start(task->bc->base.coop, &task->task, &task->unpack, COOP_KIND_SONG_UNPACK, 0,
         CoopSongUnpack_In(task->song_table, task->song_id));
-    COOP_AWAIT_PART(&task->pt, &task->unpack);
+    TASK_AWAIT_PART(task, &task->unpack);
     part = CoopJob_TakePart(&task->unpack);
     if( part )
         task->song = CoopSongUnpack_Open(part);
@@ -369,9 +369,9 @@ Task_Dat2MusicLoad_Step(
             create_patch_load(
                 task->bc, task->player, task->song, i, task->rs2012_audio, &task->failed),
             &task->pending);
-    /* PT_TASK_JOIN's shape, written out because that macro names its task
+    /* TASK_AWAIT_TASKS's shape, written out because that macro names its task
      * `self` and this file names it `task`. @see task_dat2_healthbar_load.c. */
-    TASK_AWAIT_JOIN(&task->task, &task->pt, task->pending);
+    TASK_AWAIT_TASKS(task, task->pending);
 
     /* 3. Every sample those instruments play, and the setup the pitched ones
      * need, each into the bank as it comes. */
@@ -379,7 +379,7 @@ Task_Dat2MusicLoad_Step(
     start_decodes(task);
     for( task->job_at = 0; task->job_at < task->job_count; )
     {
-        COOP_AWAIT_PART(&task->pt, &task->jobs[task->job_at]);
+        TASK_AWAIT_PART(task, &task->jobs[task->job_at]);
         part = CoopJob_TakePart(&task->jobs[task->job_at]);
         if( part )
             install_sample(task, part);

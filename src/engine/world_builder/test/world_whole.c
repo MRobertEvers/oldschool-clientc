@@ -182,18 +182,18 @@ Task_WorldWhole_Step(
     (void)pass;
     PT_BEGIN(&self->pt);
     region_start(self);
-    COOP_AWAIT_PART(&self->pt, &self->region_job);
+    TASK_AWAIT_PART(self, &self->region_job);
     self->region = CoopJob_TakePart(&self->region_job);
     CoopJob_End(&self->region_job);
     assert(self->region);
     region_locs(self);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
     region_read(self);
     for( self->read = 0; self->read < self->reader.side * self->reader.side; self->read++ )
     {
         zones_start(self);
         if( self->jobs[self->read % AT_ONCE].bridge )
-            COOP_AWAIT_PART(&self->pt, &self->jobs[self->read % AT_ONCE]);
+            TASK_AWAIT_PART(self, &self->jobs[self->read % AT_ONCE]);
         zone_read(self);
     }
     PT_END(&self->pt);

@@ -52,7 +52,7 @@ Task_ModelLoad_Step(
     PT_BEGIN(&task->pt);
     CoopJob_StartNow(task->provider->coop, &task->task, &task->job, COOP_KIND_MODEL_DECODE,
         (uint64_t)task->model_id + 1u, CoopModelDecode_In(CacheProvider_Profile(task->provider), task->model_id));
-    COOP_AWAIT_PART(&task->pt, &task->job);
+    TASK_AWAIT_PART(task, &task->job);
     part = CoopJob_TakePart(&task->job);
     if( part )
     {

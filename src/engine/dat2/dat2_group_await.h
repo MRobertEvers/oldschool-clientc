@@ -32,13 +32,13 @@ CreateTask_Dat2GroupLoad(
  * await. `out_` is left NULL when the group cannot be read, and is the LRU's:
  * it is good until the next group is put there.
  */
-#define DAT2_GROUP_AWAIT(task_, pt_, io_, bc_, table_, group_, out_)                               \
+#define TASK_AWAIT_GROUP(self, bc_, table_, group_, out_)                                          \
     do                                                                                             \
     {                                                                                              \
         (out_) = Dat2GroupCache_Get((bc_)->group_cache, (table_), (group_));                       \
         if( !(out_) )                                                                              \
         {                                                                                          \
-            TASK_AWAITEX((task_), (pt_), (io_), CreateTask_Dat2GroupLoad((bc_), (table_), (group_))); \
+            TASK_AWAIT_TASK(self, CreateTask_Dat2GroupLoad((bc_), (table_), (group_)));            \
             (out_) = Dat2GroupCache_Get((bc_)->group_cache, (table_), (group_));                   \
         }                                                                                          \
     } while( 0 )

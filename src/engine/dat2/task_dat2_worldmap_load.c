@@ -166,7 +166,7 @@ Task_Dat2WorldMapAreasLoad_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_WORLDMAP) )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_WORLDMAP);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_WORLDMAP);
 
         table = StoreRead_TakeListing(&task->read);
         if( !table )
@@ -187,8 +187,8 @@ Task_Dat2WorldMapAreasLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->details,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP, details_archive_id));
+    TASK_AWAIT_STORE(
+        task, &task->bc->base, &task->details, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP, details_archive_id));
     details = StoreRead_Dat2(&task->details);
     if( details )
         task_dat2_worldmap_areas_publish(task, details);
@@ -346,7 +346,7 @@ Task_Dat2WorldMapLoad_Step(
 
     /* The areas first, on a host that did not load them at boot. Their task
      * reads the reference table, so it is cached here afterwards. */
-    TASK_AWAITEX_IF(&task->task, &task->pt, pass, CreateTask_Dat2WorldMapAreasLoad(&task->bc->base));
+    TASK_AWAIT_TASK_IF(task, CreateTask_Dat2WorldMapAreasLoad(&task->bc->base));
     if( !CacheProvider_WorldMapAreasGet(&task->bc->base) )
         PT_EXIT(&task->pt);
     /* Another load filled them while this one waited. */
@@ -363,7 +363,7 @@ Task_Dat2WorldMapLoad_Step(
             task_dat2_worldmap_resolve_archive_id(table, "compositetexture", 2)));
     for( ;; )
     {
-        COOP_AWAIT_PART(&task->pt, &task->job);
+        TASK_AWAIT_PART(task, &task->job);
         part = CoopJob_TakePart(&task->job);
         if( !part )
             break;

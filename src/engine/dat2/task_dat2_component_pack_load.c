@@ -108,7 +108,7 @@ Task_Dat2ComponentPackLoad_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_INTERFACES) )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_INTERFACES);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_INTERFACES);
 
         table = StoreRead_TakeListing(&task->read);
         if( !table )
@@ -119,8 +119,8 @@ Task_Dat2ComponentPackLoad_Step(
         dat2_buildcache_reference_table_add(task->bc, RSCACHE_DAT2_TABLE_INTERFACES, table);
     }
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_INTERFACES, task->iface_id));
+    TASK_AWAIT_STORE(
+        task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_INTERFACES, task->iface_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )
         pack = pack_from_archive(task->bc, task->iface_id, archive);

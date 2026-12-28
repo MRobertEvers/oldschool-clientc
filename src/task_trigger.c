@@ -460,7 +460,7 @@ chain_put(
 }
 
 /* The task that waits for `task`: itself, or -- for a child run inline
- * (TASK_AWAITEX), which is never parked -- the queued task running it, whose
+ * (TASK_AWAIT_TASK), which is never parked -- the queued task running it, whose
  * park is the child's. */
 static struct ToriRS_Task const*
 waits_as(struct ToriRS_Task const* task)

@@ -422,13 +422,13 @@ Task_AppIfPlayerModel_Step(
     {
         (void)Assets_Await(
             app->assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE), &self->join);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
     }
     else
     {
         (void)Assets_Await(
             app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->arg0, ASSET_CONFIG_OBJ), &self->join);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
     }
     app_if_player_model_compose(app, self->op, self->component_id, self->arg0, self->arg1);
 

@@ -444,11 +444,7 @@ Task_GameProtoExec_Step(
         if( !self->packet._map_rebuild.local_valid )
             PT_EXIT(&self->pt);
         while( App_WorldFirstWaits(app) )
-            TASK_AWAIT_TRIGGER(
-                &self->task,
-                &self->pt,
-                TORIRS_TASK_WAIT_TRIGGER,
-                App_ViewBuiltTrigger(app, WORLDVIEW_ROOT));
+            TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, App_ViewBuiltTrigger(app, WORLDVIEW_ROOT));
         if( self->epoch == app->esync.epoch )
             RS_EntityInfo_PlaceLocal(
                 app,
@@ -463,8 +459,8 @@ Task_GameProtoExec_Step(
     }
     else if( self->packet.packet_type == PKT_NAME_PLAYER_INFO && WorldLoadState_Active(&app->world_load) )
     {
-        PT_TASK_AWAITSELF_IF(CreateTask_ExecPlayerInfo(
-            app, self->packet._player_info.data, self->packet._player_info.length));
+        TASK_AWAIT_TASK_IF(
+            self, CreateTask_ExecPlayerInfo( app, self->packet._player_info.data, self->packet._player_info.length));
         /*
          * The plugin server tick on a lane without an end-of-tick packet.
          *
@@ -499,9 +495,9 @@ Task_GameProtoExec_Step(
               self->packet.packet_type == PKT_NAME_NPC_INFO_LARGE) &&
              WorldLoadState_Active(&app->world_load) )
     {
-        PT_TASK_AWAITSELF_IF(CreateTask_ExecNpcInfo(
-            app, self->packet._npc_info.data, self->packet._npc_info.length,
-            self->packet._npc_info.large));
+        TASK_AWAIT_TASK_IF(
+            self,
+            CreateTask_ExecNpcInfo( app, self->packet._npc_info.data, self->packet._npc_info.length, self->packet._npc_info.large));
     }
     else if( self->packet._control && self->packet._control->type == TORIRS_CONTROL_REPLAY_WORLD )
     {
@@ -509,7 +505,7 @@ Task_GameProtoExec_Step(
          * same task's REBUILD arm, awaited), zones, the player table and the
          * entities -- awaited, so the pre-roll's packets queued behind it
          * apply to the world it leaves. replay/replay_world_apply.c. */
-        PT_TASK_AWAITSELF_IF(replay_world_task(app, self->packet._control));
+        TASK_AWAIT_TASK_IF(self, replay_world_task(app, self->packet._control));
     }
     else
     {

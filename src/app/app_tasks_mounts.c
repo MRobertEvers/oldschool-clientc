@@ -80,7 +80,7 @@ IfPlayerModelBuildContinuation_Step(struct RS_Continuation* row)
                 AssetKey_Make(ASSET_KIND_CONFIG, Appearance_SlotObj(self->slots[i]), ASSET_CONFIG_OBJ),
                 &self->cont.join);
     }
-    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
+    CONTINUATION_AWAIT_ASSETS(self, app->assets);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     self->model_count = PlayerModel_CollectAppearanceModelIds(
@@ -89,7 +89,7 @@ IfPlayerModelBuildContinuation_Step(struct RS_Continuation* row)
         if( self->model_ids[i] >= 0 )
             (void)Assets_Await(
                 app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_ids[i], 0), &self->cont.join);
-    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
+    CONTINUATION_AWAIT_ASSETS(self, app->assets);
 
     /* 2. A newer composition of the widget replaced this one. */
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -215,10 +215,10 @@ MountModelContinuation_Step(struct RS_Continuation* row)
     /* 1. The model; or the default appearance's kit models, which no asset
      *    kind names (CreateTask_PlayerAppearanceLoad, joined). */
     if( self->want == INTERFACE_OPEN_WANT_AVATAR )
-        PT_CONTINUATION_AWAIT_TASK(
-            app->assets, app->load_queue.queue, CreateTask_PlayerAppearanceLoad(app->provider));
+        CONTINUATION_AWAIT_TASK(
+            self, app->assets, app->load_queue.queue, CreateTask_PlayerAppearanceLoad(app->provider));
     else
-        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
+        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
 
     /* 2. A close of its group, a remount of its slot, a new root or a logout
      *    cancelled it. */

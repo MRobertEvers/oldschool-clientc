@@ -106,7 +106,7 @@ Dat2GroupCache_Put(
  * 'later-queue task Dat2LocLoad ran 5.71 ms between two slice checks').
  *
  * One split per group is in flight, whoever started it: every task that
- * needs the group steps the same one (DAT2_GROUP_AWAIT_SLICED), so a
+ * needs the group steps the same one (TASK_AWAIT_GROUP), so a
  * thousand loc loads that all missed the group split it once, together.
  * When it ends the group is resident, exactly as Dat2GroupCache_Put leaves
  * it (the split is RSCache_FileListSplit, of which the one-call split is the

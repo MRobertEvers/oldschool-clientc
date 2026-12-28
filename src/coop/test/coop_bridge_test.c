@@ -147,7 +147,7 @@ awaiter_step(
         sound(g_long));
     for( ;; )
     {
-        COOP_AWAIT_PART(&self->pt, &self->job);
+        TASK_AWAIT_PART(self, &self->job);
         part = CoopJob_TakePart(&self->job);
         if( !part )
             break;
@@ -367,7 +367,7 @@ reader_step(
     }
     for( ;; )
     {
-        COOP_AWAIT_PART(&self->pt, &self->job);
+        TASK_AWAIT_PART(self, &self->job);
         part = CoopJob_TakePart(&self->job);
         if( !part )
             break;
@@ -527,7 +527,7 @@ unpacked_step(
     PT_BEGIN(&self->pt);
     CoopJob_StartNow(
         self->coop, &self->task, &self->job, COOP_KIND_ARCHIVE_READ, 0, CoopArchiveRead_In(&self->key, 1));
-    COOP_AWAIT_PART(&self->pt, &self->job);
+    TASK_AWAIT_PART(self, &self->job);
     part = CoopJob_TakePart(&self->job);
     *self->size = COOP_PARCEL_READ_ROOT(part, struct CoopArchiveBytes)->size;
     CoopParcel_Free(part);

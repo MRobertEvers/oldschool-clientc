@@ -63,7 +63,7 @@ Task_Dat2SpriteLoad_Step(
     PT_BEGIN(&task->pt);
     CoopJob_StartNow(provider->coop, &task->task, &task->job, COOP_KIND_SPRITE_DECODE, (uint64_t)task->sprite_id + 1u,
         CoopSpriteDecode_In(CacheProvider_Profile(provider), task->sprite_id));
-    COOP_AWAIT_PART(&task->pt, &task->job);
+    TASK_AWAIT_PART(task, &task->job);
     part = CoopJob_TakePart(&task->job);
     if( part )
     {
@@ -172,7 +172,7 @@ Task_Dat2SpriteLoadByName_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_SPRITES) )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_SPRITES);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_SPRITES);
 
         table = StoreRead_TakeListing(&task->read);
         if( !table )
@@ -198,8 +198,7 @@ Task_Dat2SpriteLoadByName_Step(
 
     CacheProvider_SpriteNameMapPut(&task->bc->base, task->archive_name, task->sprite_id);
 
-    TASK_AWAITEX_IF(
-        &task->task, &task->pt, pass, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
+    TASK_AWAIT_TASK_IF(task, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
 
     PT_END(&task->pt);
 }

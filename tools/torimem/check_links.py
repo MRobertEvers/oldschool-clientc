@@ -23,7 +23,7 @@ Nothing is built or run: dry_shell.sh is make's SHELL, because `make -n` by
 itself still runs every recipe line that names $(MAKE)."""
 import glob, os, re, subprocess, sys, tempfile, functools
 HERE = os.path.dirname(os.path.abspath(__file__))
-NEEDS = re.compile(r'\bToriMem_|\btask_free\(|ToriRS_TaskQueue_|TaskRunner_[A-Z]|TASK_AWAIT|PT_TASK_|ToriRS_TaskMem\(')
+NEEDS = re.compile(r'\bToriMem_|\btask_free\(|ToriRS_TaskQueue_|TaskRunner_[A-Z]|TASK_AWAIT|ToriRS_TaskMem\(')
 srcs = subprocess.run(['git', 'ls-files', '*.c', '*.h'], capture_output=True, text=True).stdout.split()
 by_base = {}
 for s in srcs:

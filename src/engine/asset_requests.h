@@ -25,7 +25,7 @@
  * Two ways to ask, and no third: there is no callback.
  *
  *  - Assets_Await(key, &join): the calling task counts the load on one of
- *    its join fields and waits with PT_TASK_JOIN. The count drops when the
+ *    its join fields and waits with TASK_AWAIT_TASKS. The count drops when the
  *    attempt in flight ENDS, landed or not -- a task waiting on a load must
  *    always be released. Assets_AwaitOutcome also writes, when the attempt
  *    ends, whether the asset is here (LANDED), the attempt failed (FAILED:

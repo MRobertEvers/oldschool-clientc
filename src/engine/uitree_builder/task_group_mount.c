@@ -272,14 +272,14 @@ Task_GroupMount_Step(
     (void)pass;
     PT_BEGIN(&self->pt);
     group_mount_ask(self, AssetKey_Make(ASSET_KIND_IF_GROUP, self->group, 0));
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+    TASK_AWAIT_ASSETS(self, self->join);
     if( !CacheProvider_ComponentPackHas(self->host->provider, self->group) )
     {
         TORIRS_ERR("group mount: ComponentPack %d is not in the cache\n", self->group);
         PT_EXIT(&self->pt);
     }
     GroupMount_AskComponentPackParts(self->host->provider, self->group, &self->join);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+    TASK_AWAIT_ASSETS(self, self->join);
 
     /* Whoever asked has gone (its join detached): nobody reaches into the
      * group, so it is not put in the tree. */

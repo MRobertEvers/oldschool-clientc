@@ -17,7 +17,7 @@
  * Why a task at all, rather than the preload task queueing the items itself:
  * the queue's contract is that a task's items are complete when it resumes,
  * and a fan-out of thousands has to be waited on as a set. Siblings joined
- * with PT_TASK_JOIN are how every other fan-out in this tree does that
+ * with TASK_AWAIT_TASKS are how every other fan-out in this tree does that
  * (task_uibuilder_assets_load.c, app_world_spawn.c), so this is the same shape
  * with the smallest possible body.
  */
@@ -41,8 +41,7 @@ Task_Dat2GroupTouch_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_Key(task->table_id, task->group_id));
+    TASK_AWAIT_STORE(task, &task->bc->base, &task->read, CoopArchiveBytes_Key(task->table_id, task->group_id));
     /* A group the cache does not hold decodes to NULL, which is not an error
      * here: the reference table listed it and the server has no reply for
      * "no such group", so the producer answered with nothing. Nothing to keep

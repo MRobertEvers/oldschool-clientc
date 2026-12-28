@@ -34,7 +34,7 @@ Task_CS2JitPackLoad_Step(
 
     CS2JitCache_ReadIssued(self->cache);
     ToriRS_IO_QueueDerivedRead(pass->door, &self->ask, CS2JitCache_PackName(self->cache));
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
 
     /* Answered (the runner resumes a task only once its item is). Absent is
      * the first run; a read error was logged once by the executor. Either
@@ -114,7 +114,7 @@ Task_CS2JitPackStore_Step(
     self->complete = 0;
     while( !self->complete )
     {
-        PT_TASK_YIELD_BEFORE(LEDGER_JIT, CS2JIT_STORE_UNIT_SCRIPTS);
+        TASK_YIELD_BEFORE(self, LEDGER_JIT, CS2JIT_STORE_UNIT_SCRIPTS);
         self->complete =
             CS2JitCache_StoreUnit(self->cache, self->lookup, self->lookup_user, CS2JIT_STORE_UNIT_SCRIPTS);
     }
@@ -124,7 +124,7 @@ Task_CS2JitPackStore_Step(
     self->bytes = CS2JitCache_StoreBytes(self->cache, &self->size);
     ToriRS_IO_QueueDerivedWrite(
         pass->door, &self->ask, CS2JitCache_PackName(self->cache), self->bytes, self->size);
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
 
     item = &self->ask.item;
     ok = IOITEM_ERROR_CODE(item) == 0;

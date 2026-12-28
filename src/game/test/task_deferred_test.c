@@ -224,7 +224,7 @@ Waiting_Step(
     (void)pass;
     PT_BEGIN(&self->pt);
     while( ++self->ran < self->turns )
-        TASK_YIELD_PUMP(&self->task, &self->pt);
+        TASK_YIELD_PUMP(self);
     PT_END(&self->pt);
 }
 
@@ -279,7 +279,7 @@ Root_Step(
     PT_BEGIN(&self->pt);
     for( int i = 0; i < self->children; i++ )
         (void)Task_Spawn(&self->task, &new_decode(3)->task, &self->pending);
-    TASK_AWAIT_JOIN(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     PT_END(&self->pt);
 }
 
@@ -343,7 +343,7 @@ Reader_Step(
 
     PT_BEGIN(&self->pt);
     ToriRS_IO_QueueCache(pass->door, &self->ask, 0, 2, 7, 0);
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     self->took = 1;
     ToriRS_IO_ClearItem(&self->ask.item);
     PT_END(&self->pt);
@@ -422,7 +422,7 @@ Gated_Step(
 
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_JOIN(&self->task, &self->pt, *self->gate);
+    TASK_AWAIT_TASKS(self, *self->gate);
     while( self->steps < self->after )
     {
         self->steps++;
@@ -531,7 +531,7 @@ Chained_Step(
     for( ; self->steps < self->after; self->steps++ )
     {
         *self->gate = 1;
-        TASK_AWAIT_JOIN(&self->task, &self->pt, *self->gate);
+        TASK_AWAIT_TASKS(self, *self->gate);
     }
     PT_END(&self->pt);
 }
@@ -589,7 +589,7 @@ HalfLoader_Step(
     (void)pass;
     PT_BEGIN(&self->pt);
     (void)Task_SpawnOn(&self->task, g_deferred_for_loads->queue, &new_decode(6)->task, &self->decoding);
-    TASK_AWAIT_JOIN(&self->task, &self->pt, self->decoding);
+    TASK_AWAIT_TASKS(self, self->decoding);
     g_landed_key = self->id;
     PT_END(&self->pt);
 }
@@ -646,7 +646,7 @@ NeedsNow_Step(
     (void)pass;
     PT_BEGIN(&self->pt);
     (void)Assets_Await(self->assets, AssetKey_Make(ASSET_KIND_MODEL, 5, 0), &self->pending);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
     self->done = 1;
     PT_END(&self->pt);
 }
@@ -774,7 +774,7 @@ CycleWaiter_Step(
 
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_CYCLE(&self->task, &self->pt, &g_clock, 5u);
+    TASK_AWAIT_CYCLE(self, &g_clock, 5u);
     PT_END(&self->pt);
 }
 
@@ -831,7 +831,7 @@ EndWaiter_Step(
 
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(self->other));
+    TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(self->other));
     PT_END(&self->pt);
 }
 

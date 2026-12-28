@@ -35,9 +35,7 @@ Task_Dat2ParamLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, pass, task->bc, RSCACHE_DAT2_TABLE_CONFIGS,
-        RSCACHE_DAT2_CONFIG_KIND_PARAMS, task->group);
+    TASK_AWAIT_GROUP(task, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_PARAMS, task->group);
 
     if( !task->group )
     {

@@ -41,7 +41,7 @@
  * A wait is ASKED FOR by the task (the macros in asyncio.h set its
  * `park_req`, then yield) and MADE by the queue that ran it
  * (ToriRS_TaskQueue_RunTask -> ToriRS_TaskPark): a child run inline by
- * TASK_AWAITEX asks, its parent carries the request up, and the task the
+ * TASK_AWAIT_TASK asks, its parent carries the request up, and the task the
  * queue sees is the one parked. That is the same route a render request and
  * a slice stop take.
  *
@@ -106,11 +106,11 @@ enum ToriRS_ParkOn
  *
  *   ASSET    an asset load counted on the task's join (Assets_Await;
  *            TASK_AWAIT_ASSETS).
- *   JOIN     tasks it fanned out (Task_Spawn, PT_TASK_JOIN).
+ *   JOIN     tasks it fanned out (Task_Spawn, TASK_AWAIT_TASKS).
  *   CYCLE    a client cycle (TASK_AWAIT_CYCLE).
- *   TRIGGER  any other trigger (PT_TASK_AWAIT_TRIGGER): the trigger's name
+ *   TRIGGER  any other trigger (TASK_AWAIT_TRIGGER): the trigger's name
  *            says which.
- *   WORKER   a part of a sealed task (COOP_AWAIT_PART,
+ *   WORKER   a part of a sealed task (TASK_AWAIT_PART,
  *            coop/bridge/coop_bridge.h). The trigger's owner is the outside
  *            party ("sealed task").
  *   FRAME    a frame it asked for (TASK_AWAIT_FRAME): the main queue's alone.

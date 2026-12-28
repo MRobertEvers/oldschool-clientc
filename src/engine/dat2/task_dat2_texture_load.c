@@ -364,8 +364,8 @@ Task_Dat2TextureSpriteLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, task->sprite_id));
+    TASK_AWAIT_STORE(
+        task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, task->sprite_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )
         pack = RSCache_Dat2SpritePackNewDecodeProfile(
@@ -469,8 +469,7 @@ Task_Dat2TextureLoad_Step(
     {
         if( RSCache_Dat2UsesProcTextures(CacheProvider_Profile(&task->bc->base), true) )
         {
-            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-                CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MATERIALS, 0));
+            TASK_AWAIT_STORE(task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MATERIALS, 0));
             archive = StoreRead_Dat2(&task->read);
             /* Another texture's load may have made it meanwhile. */
             if( archive && !task->bc->materials )
@@ -501,8 +500,8 @@ Task_Dat2TextureLoad_Step(
 
         /* RS2 gives every texture id its own archive, so there is no shared group to memoise
          * — one load per id. */
-        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->texture_id));
+        TASK_AWAIT_STORE(
+            task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->texture_id));
         archive = StoreRead_Dat2(&task->read);
         if( archive )
             task->proc_def = RSCache_Dat2ProcTextureNewDecodeProfile(
@@ -542,7 +541,10 @@ Task_Dat2TextureLoad_Step(
             task->dep_texture_id = task->dep_textures[task->dep_texture_cursor];
             if( !proctex_program_get(task->bc, task->dep_texture_id) )
             {
-                STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
+                TASK_AWAIT_STORE(
+                    task,
+                    &task->bc->base,
+                    &task->read,
                     CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->dep_texture_id));
                 archive = StoreRead_Dat2(&task->read);
                 dep = NULL;
@@ -586,7 +588,7 @@ Task_Dat2TextureLoad_Step(
                 &task->task,
                 create_sprite_load(task->bc, task->dep_sprites[i]),
                 &task->pending);
-        TASK_AWAIT_JOIN(&task->task, &task->pt, task->pending);
+        TASK_AWAIT_TASKS(task, task->pending);
 
         proc_texture = proctex_bake(
             proctex_program_get(task->bc, task->texture_id),
@@ -606,8 +608,7 @@ Task_Dat2TextureLoad_Step(
      * load entirely instead of re-decompressing it per texture. */
     if( !dat2_buildcache_texture_get(task->bc, task->texture_id) )
     {
-        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, 0));
+        TASK_AWAIT_STORE(task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, 0));
         archive = StoreRead_Dat2(&task->read);
         if( archive )
             dat2_buildcache_textures_init_from_archive(task->bc, archive, NULL, 0);
@@ -633,7 +634,7 @@ Task_Dat2TextureLoad_Step(
         (uint64_t)task->texture_id + 1u,
         CoopTextureDecode_In(
             CacheProvider_Profile(&task->bc->base), def, task->bc->base.texture_size_max == 64 ? 64 : 128));
-    COOP_AWAIT_PART(&task->pt, &task->job);
+    TASK_AWAIT_PART(task, &task->job);
     part = CoopJob_TakePart(&task->job);
     if( part && !CacheProvider_TextureHas(&task->bc->base, task->texture_id) )
         texture_add(task, part);

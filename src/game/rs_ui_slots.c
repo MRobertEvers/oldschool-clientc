@@ -307,11 +307,9 @@ Task_SlotMountRefresh_Step(
             self->iface_id);
         PT_EXIT(&self->pt);
     }
-    PT_TASK_AWAITSELF_IF(CreateTask_SlotMount(
-        self->app,
-        &self->app->builder,
-        slot_owner_now(self->app, self->owner_tab, self->owner_tag),
-        self->iface_id));
+    TASK_AWAIT_TASK_IF(
+        self,
+        CreateTask_SlotMount( self->app, &self->app->builder, slot_owner_now(self->app, self->owner_tab, self->owner_tag), self->iface_id));
     App_RefreshAfterTreeMutation(self->app);
     PT_END(&self->pt);
 }

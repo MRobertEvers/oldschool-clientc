@@ -165,7 +165,7 @@ Stuck_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct Stuck* self = (struct Stuck*)base;
     PT_BEGIN(&self->pt);
     ToriRS_IO_QueueFileRead(pass->door, &self->ask, "never");
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     PT_END(&self->pt);
 }
 
@@ -206,7 +206,7 @@ Joiner_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     (void)pass;
     PT_BEGIN(&self->pt);
     ToriRS_TaskQueue_AddParallelPoolSubTask(self->queue, new_stuck(), &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     PT_END(&self->pt);
 }
 
@@ -237,7 +237,7 @@ Asker_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct Asker* self = (struct Asker*)base;
     (void)pass;
     PT_BEGIN(&self->pt);
-    PT_TASK_AWAIT_FRAME(TORIRS_RENDER_BOOT_BAR, 37, "asking");
+    TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, 37, "asking");
     PT_END(&self->pt);
 }
 
@@ -270,7 +270,7 @@ Slicer_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     for( ;; )
     {
         self->clock->now_us += 1000;
-        PT_TASK_YIELD_IF_SPENT();
+        TASK_YIELD_IF_SPENT(self);
     }
     PT_END(&self->pt);
 }
@@ -298,7 +298,7 @@ Units_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     {
         self->clock->now_us += 1000;
         self->done++;
-        PT_TASK_YIELD_IF_SPENT();
+        TASK_YIELD_IF_SPENT(self);
     }
     (*self->ended)++;
     PT_END(&self->pt);
@@ -501,7 +501,7 @@ HandSpent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct HandSpent* self = (struct HandSpent*)base;
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_YIELD_PUMP(&self->task, &self->pt);
+    TASK_YIELD_PUMP(self);
     PT_END(&self->pt);
 }
 
@@ -832,7 +832,7 @@ CycleSibling_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct CycleSibling* self = (struct CycleSibling*)base;
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_CYCLE(&self->task, &self->pt, &self->fx->clock, self->due);
+    TASK_AWAIT_CYCLE(self, &self->fx->clock, self->due);
     PT_END(&self->pt);
 }
 
@@ -850,14 +850,14 @@ Waiter_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     if( self->mode == W_ASSET )
     {
         (void)Assets_AwaitOutcome(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 7, 0), &self->join, &self->asset);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
         CHECK(self->asset == ASSET_OUTCOME_LANDED);
     }
     else if( self->mode == W_ASSETS )
     {
         (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 8, 0), &self->join);
         (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 9, 0), &self->join);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
     }
     else if( self->mode == W_JOIN )
     {
@@ -869,13 +869,13 @@ Waiter_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
         sib->due = self->due;
         PT_INIT(&sib->pt);
         Task_Spawn(&self->task, &sib->task, &self->join);
-        PT_TASK_JOIN(join);
+        TASK_AWAIT_TASKS(self, self->join);
     }
     else if( self->mode == W_TRIGGER )
         while( ToriRS_Trigger_Primed(&fx->trigger) )
-            PT_TASK_AWAIT_TRIGGER(&fx->trigger);
+            TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, &fx->trigger);
     else
-        TASK_AWAIT_CYCLE(&self->task, &self->pt, &fx->clock, self->due);
+        TASK_AWAIT_CYCLE(self, &fx->clock, self->due);
     *self->resumed = 1;
     PT_END(&self->pt);
 }
@@ -1294,13 +1294,13 @@ Lumpy_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     PT_BEGIN(&self->pt);
     g_unit_cost_us += self->lead_us;
     g_unit_wall.now_us += self->lead_us;
-    PT_TASK_YIELD_IF_SPENT();
+    TASK_YIELD_IF_SPENT(self);
     while( self->done < self->units )
     {
         g_unit_cost_us += self->unit_us;
         g_unit_wall.now_us += self->unit_us;
         self->done++;
-        PT_TASK_YIELD_IF_SPENT();
+        TASK_YIELD_IF_SPENT(self);
     }
     PT_END(&self->pt);
 }
@@ -1454,7 +1454,7 @@ Asked_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     PT_BEGIN(&self->pt);
     for( ; self->units > 0; self->units-- )
     {
-        PT_TASK_YIELD_BEFORE(self->kind, 1);
+        TASK_YIELD_BEFORE(self, self->kind, 1);
         self->clock->now_us += self->unit_us;
         (*self->done)++;
     }

@@ -96,7 +96,7 @@ Task_NpcMultiResolve_Step(
             app->assets,
             AssetKey_Make(ASSET_KIND_CONFIG, self->current_npc_id, ASSET_CONFIG_NPC),
             &self->join);
-        PT_TASK_JOIN(join);
+        TASK_AWAIT_TASKS(self, self->join);
         {
             struct ToriRS_Npctype* npctype =
                 CacheProvider_NpctypeGet(app->provider, self->current_npc_id);
@@ -173,8 +173,7 @@ Task_NpcMultiLoad_Step(
 
     PT_BEGIN(&self->pt);
 
-    PT_TASK_AWAITSELF_IF(
-        CreateTask_NpcMultiResolve(app, self->base_npc_id, &self->resolved_npc_id));
+    TASK_AWAIT_TASK_IF(self, CreateTask_NpcMultiResolve(app, self->base_npc_id, &self->resolved_npc_id));
 
     if( self->resolved_npc_id >= 0 )
     {
@@ -232,7 +231,7 @@ Task_NpcMultiLoad_Step(
                 }
             }
         }
-        PT_TASK_JOIN(pending);
+        TASK_AWAIT_TASKS(self, self->pending);
     }
 
     *self->out_npc_id = self->resolved_npc_id;
@@ -392,8 +391,7 @@ Task_AppNpcTransform_Step(
     struct App* app = self->app;
 
     PT_BEGIN(&self->pt);
-    PT_TASK_AWAITSELF_IF(
-        CreateTask_NpcMultiResolve(app, self->base_npc_id, &self->resolved_npc_id));
+    TASK_AWAIT_TASK_IF(self, CreateTask_NpcMultiResolve(app, self->base_npc_id, &self->resolved_npc_id));
     {
         int world_idx = -1;
         struct WorldEntity_NPC* npc = NULL;

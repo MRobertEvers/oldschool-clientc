@@ -147,7 +147,7 @@ Task_SpotanimLoad_Step(
     PT_BEGIN(&self->pt);
     (void)Assets_Await(
         app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->spotanim_id, ASSET_CONFIG_SPOTANIM), &self->pending);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
     {
         struct ToriRS_Spotanimtype* const spot = CacheProvider_SpotanimtypeGet(app->provider, self->spotanim_id);
 
@@ -156,14 +156,14 @@ Task_SpotanimLoad_Step(
         if( spot && spot->seq >= 0 )
             (void)Assets_Await(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, spot->seq, 0), &self->pending);
     }
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
     {
         struct ToriRS_Spotanimtype const* const spot = CacheProvider_SpotanimtypeGet(app->provider, self->spotanim_id);
 
         if( spot && spot->seq >= 0 && App_AssetResident(app, AssetKey_Make(ASSET_KIND_SEQUENCE, spot->seq, 0)) )
             (void)Assets_Await(app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, spot->seq, 0), &self->pending);
     }
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
     RedrawRequest_Raise(&app->redraw_request);
     PT_END(&self->pt);
 }

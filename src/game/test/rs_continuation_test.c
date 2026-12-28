@@ -220,10 +220,9 @@ PaintTileContinuation_Step(struct RS_Continuation* row)
 
     PT_BEGIN(&self->cont.pt);
     /* 1. Wait for what it needs. */
-    PT_CONTINUATION_AWAIT_ASSET(ex->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
+    CONTINUATION_AWAIT_ASSET(self, ex->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
     if( self->next_model_id >= 0 && RS_Continuation_AssetHere(&self->cont) )
-        PT_CONTINUATION_AWAIT_ASSET(
-            ex->assets, AssetKey_Make(ASSET_KIND_MODEL, self->next_model_id, 0));
+        CONTINUATION_AWAIT_ASSET(self, ex->assets, AssetKey_Make(ASSET_KIND_MODEL, self->next_model_id, 0));
     /* 2. Cancelled or superseded while it waited. */
     if( RS_Continuation_Cancelled(&self->cont) )
     {
@@ -231,7 +230,7 @@ PaintTileContinuation_Step(struct RS_Continuation* row)
         PT_EXIT(&self->cont.pt);
     }
     /* An earlier one for this tile applies first. */
-    PT_CONTINUATION_AWAIT_TURN(ex->index);
+    CONTINUATION_AWAIT_TURN(self, ex->index);
     if( RS_Continuation_Cancelled(&self->cont) )
     {
         note(ex, self->label, "cancelled");
@@ -622,13 +621,13 @@ WaitContinuation_Step(struct RS_Continuation* row)
     self->steps++;
     PT_BEGIN(&self->cont.pt);
     if( self->mode == WAIT_LANDING )
-        PT_CONTINUATION_AWAIT_LANDING();
+        CONTINUATION_AWAIT_LANDING(self);
     else if( self->mode == WAIT_TASK )
-        PT_CONTINUATION_AWAIT_TASK(self->ex->assets, self->ex->runner.queue, self->task);
+        CONTINUATION_AWAIT_TASK(self, self->ex->assets, self->ex->runner.queue, self->task);
     else if( self->mode == WAIT_REBUILD )
-        PT_CONTINUATION_AWAIT_REBUILD(self->built_trigger, *self->built != 0);
+        CONTINUATION_AWAIT_REBUILD(self, self->built_trigger, *self->built != 0);
     else
-        PT_CONTINUATION_AWAIT_CYCLE(self->clock, 110);
+        CONTINUATION_AWAIT_CYCLE(self, self->clock, 110);
     note(self->ex, "W", RS_Continuation_Cancelled(&self->cont) ? "cancelled" : "applied");
     PT_END(&self->cont.pt);
 }
@@ -679,7 +678,7 @@ Task_Gate_Step(
 
     (void)pass;
     PT_BEGIN(&self->pt);
-    PT_TASK_AWAIT_TRIGGER(self->gate);
+    TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, self->gate);
     PT_END(&self->pt);
 }
 

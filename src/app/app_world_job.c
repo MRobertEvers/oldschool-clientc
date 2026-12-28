@@ -422,15 +422,11 @@ Task_WorldRecords_Step(
     /* A live reload's new maps table is on its way: read by the old one, the squares
      * would be the old ones. */
     while( ToriRS_Trigger_Primed(CacheProvider_MapsReprime(app->provider)) )
-        TASK_AWAIT_TRIGGER(
-            &self->task,
-            &self->pt,
-            TORIRS_TASK_WAIT_ASSET,
-            CacheProvider_MapsReprime(app->provider));
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_ASSET, CacheProvider_MapsReprime(app->provider));
     /* The old scene goes before the new one is made: all that is read for it is read
      * while the old one is there. */
     if( app_world_alone(app) )
-        PT_TASK_AWAITSELF_IF(CreateTask_WorldGather(app->provider, ask->squares, ask->square_count, NULL));
+        TASK_AWAIT_TASK_IF(self, CreateTask_WorldGather(app->provider, ask->squares, ask->square_count, NULL));
     app->world_job.records = NULL;
     app_world_stream_want(app, ask);
     PT_END(&self->pt);

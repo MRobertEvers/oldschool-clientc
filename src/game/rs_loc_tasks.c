@@ -192,20 +192,19 @@ LocChangeContinuation_Step(struct RS_Continuation* row)
              self->resolved_id >= 0 && self->resolve_depth < RS_LOC_RESOLVE_DEPTH;
              self->resolve_depth++ )
         {
-            PT_CONTINUATION_AWAIT_ASSET(
-                host->assets,
-                AssetKey_Make(ASSET_KIND_CONFIG, self->resolved_id, ASSET_CONFIG_LOC));
+            CONTINUATION_AWAIT_ASSET(
+                self, host->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->resolved_id, ASSET_CONFIG_LOC));
             if( RS_Continuation_Cancelled(&self->cont) )
                 PT_EXIT(&self->cont.pt);
             if( !loc_change_resolve_step(self) )
                 break;
         }
         loc_change_want_models(self);
-        PT_CONTINUATION_AWAIT_ASSETS(host->assets);
+        CONTINUATION_AWAIT_ASSETS(self, host->assets);
     }
 
     /* A delete has waited for nothing yet. */
-    PT_CONTINUATION_AWAIT_LANDING();
+    CONTINUATION_AWAIT_LANDING(self);
 
     /* 2. Replaced by a newer change for this key, or its scope went. */
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -215,7 +214,8 @@ LocChangeContinuation_Step(struct RS_Continuation* row)
      * rebuild of its view is waited out, by name, and its finish carries
      * the change over (or drops it) by cancelling it. */
     if( host->ops->built_trigger )
-        PT_CONTINUATION_AWAIT_REBUILD(
+        CONTINUATION_AWAIT_REBUILD(
+            self,
             host->ops->built_trigger(host->ctx, self->cont.view),
             !host->ops->scene_building(host->ctx, &self->cont));
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -226,7 +226,7 @@ LocChangeContinuation_Step(struct RS_Continuation* row)
     if( self->change.loc_id >= 0 )
     {
         loc_change_want_models(self);
-        PT_CONTINUATION_AWAIT_ASSETS(host->assets);
+        CONTINUATION_AWAIT_ASSETS(self, host->assets);
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
     }
@@ -485,7 +485,7 @@ LocMergeContinuation_Step(struct RS_Continuation* row)
     PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for the hide's time (Client-TS locChangeCreate's t1+1). */
-    PT_CONTINUATION_AWAIT_CYCLE(host->clock, self->hide_at);
+    CONTINUATION_AWAIT_CYCLE(self, host->clock, self->hide_at);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     world = host->ops->world(host->ctx, &self->cont, "loc merge");
@@ -499,7 +499,7 @@ LocMergeContinuation_Step(struct RS_Continuation* row)
     RS_Continuation_ProfApplied(&self->cont, host->ops->cycle(host->ctx));
 
     /* 2. Wait for the restore's time (t2+1). */
-    PT_CONTINUATION_AWAIT_CYCLE(host->clock, self->restore_at);
+    CONTINUATION_AWAIT_CYCLE(self, host->clock, self->restore_at);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     world = host->ops->world(host->ctx, &self->cont, "loc merge");

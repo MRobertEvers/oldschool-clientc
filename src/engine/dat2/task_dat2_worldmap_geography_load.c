@@ -147,7 +147,7 @@ Task_Dat2WorldMapGeographyLoad_Step(
         (uint64_t)(uint32_t)task->key + 1u,
         CoopWorldMapRegion_In(CacheProvider_Profile(&task->bc->base), (task->key >> 24) & 0xFF, task->sources,
             task->source_count));
-    COOP_AWAIT_PART(&task->pt, &task->job);
+    TASK_AWAIT_PART(task, &task->job);
     part = CoopJob_TakePart(&task->job);
     assert(part);
     publish(task, part);

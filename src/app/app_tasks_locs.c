@@ -796,10 +796,10 @@ LocSeqBindContinuation_Step(struct RS_Continuation* row)
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
+    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
     if( RS_Continuation_Cancelled(&self->cont) || !RS_Continuation_AssetHere(&self->cont) )
         PT_EXIT(&self->cont.pt);
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, self->seq_id, 0));
+    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, self->seq_id, 0));
     if( RS_Continuation_Cancelled(&self->cont) || !RS_Continuation_AssetHere(&self->cont) )
         PT_EXIT(&self->cont.pt);
     if( !App_ContinuationWorld(app, &self->cont, "loc sequence") )
@@ -963,7 +963,7 @@ ZoneHeldContinuation_Step(struct RS_Continuation* row)
      * held for it before this one. */
     PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT(
         app, zone_view_gone(app, &self->cont) || zone_view_built(app, self->cont.view));
-    PT_CONTINUATION_AWAIT_TURN(app->pending);
+    CONTINUATION_AWAIT_TURN(self, app->pending);
 
     /* 2, 3. Cancelled (a logout, a replay's reset), or its view is gone. */
     if( RS_Continuation_Cancelled(&self->cont) || zone_view_gone(app, &self->cont) )

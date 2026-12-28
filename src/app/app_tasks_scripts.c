@@ -134,8 +134,7 @@ ScriptLocModelContinuation_Step(struct RS_Continuation* row)
     PT_BEGIN(&self->cont.pt);
 
     /* The loc's config names its models; then each of them. */
-    PT_CONTINUATION_AWAIT_ASSET(
-        app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->loc_id, ASSET_CONFIG_LOC));
+    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->loc_id, ASSET_CONFIG_LOC));
     for( self->model_i = 0; !RS_Continuation_Cancelled(&self->cont); self->model_i++ )
     {
         int const* ids;
@@ -148,7 +147,7 @@ ScriptLocModelContinuation_Step(struct RS_Continuation* row)
         count = loc ? UITreeSceneBridge_LocModelIds(loc, &ids) : 0;
         if( self->model_i >= count )
             break;
-        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, ids[self->model_i], 0));
+        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_MODEL, ids[self->model_i], 0));
     }
 
     /* A newer set on the widget replaced this one. */
@@ -232,8 +231,7 @@ ScriptObjModelContinuation_Step(struct RS_Continuation* row)
 
     /* The objtype, its count variant, its inventory model and that model's
      * textures: one composite entry (ObjModelLoad). */
-    PT_CONTINUATION_AWAIT_ASSET(
-        app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count));
+    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count));
 
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
@@ -395,11 +393,11 @@ ScriptPackModelsContinuation_Step(struct RS_Continuation* row)
 
     /* Every model at once: independent records, one consumer. */
     app_script_pack_models_want(self);
-    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
+    CONTINUATION_AWAIT_ASSETS(self, app->assets);
     /* A player-design preview widget composes the default kit. */
     if( self->needs_player && !RS_Continuation_Cancelled(&self->cont) )
-        PT_CONTINUATION_AWAIT_TASK(
-            app->assets, app->load_queue.queue, CreateTask_PlayerAppearanceLoad(app->provider));
+        CONTINUATION_AWAIT_TASK(
+            self, app->assets, app->load_queue.queue, CreateTask_PlayerAppearanceLoad(app->provider));
 
     /* A newer bake of the group replaced this one, or the group closed. */
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -552,7 +550,7 @@ WorldMapContinuation_Step(struct RS_Continuation* row)
 
     /* The whole map, id 0: its areas are the boot's, so this is the composite
      * half (task_dat2_worldmap_load.c). */
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_WORLDMAP));
+    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_WORLDMAP));
 
     /* Its interface closed while it loaded (or a logout). */
     if( RS_Continuation_Cancelled(&self->cont) )

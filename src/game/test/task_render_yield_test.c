@@ -57,8 +57,7 @@ StagedTask_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     PT_BEGIN(&self->pt);
     for( self->stage = 0; self->stage < 3; self->stage++ )
     {
-        PT_TASK_AWAIT_FRAME(
-            TORIRS_RENDER_BOOT_BAR, k_percents[self->stage], k_captions[self->stage]);
+        TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, k_percents[self->stage], k_captions[self->stage]);
         self->completed++;
     }
     PT_END(&self->pt);
@@ -222,7 +221,7 @@ ChildTask_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct ChildTask* self = (struct ChildTask*)base;
     (void)pass;
     PT_BEGIN(&self->pt);
-    PT_TASK_AWAIT_FRAME(TORIRS_RENDER_BOOT_BAR, 42, "from the child");
+    TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, 42, "from the child");
     PT_END(&self->pt);
 }
 
@@ -259,7 +258,7 @@ ParentTask_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct ParentTask* self = (struct ParentTask*)base;
     PT_BEGIN(&self->pt);
-    PT_TASK_AWAITSELF(make_child());
+    TASK_AWAIT_TASK(self, make_child());
     self->done = 1;
     PT_END(&self->pt);
 }

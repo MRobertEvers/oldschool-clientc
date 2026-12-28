@@ -240,7 +240,7 @@ load_step(
     self->in = NULL;
     for( ;; )
     {
-        COOP_AWAIT_PART(&self->pt, &self->job);
+        TASK_AWAIT_PART(self, &self->job);
         part = CoopJob_TakePart(&self->job);
         if( !part )
             break;
@@ -339,7 +339,7 @@ head_step(
     PT_BEGIN(&self->pt);
     for( int i = 0; i < CHILDREN; i++ )
         (void)Task_Spawn(&self->task, new_child(self->rig, i), &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     note(self->rig, HEAD);
     PT_END(&self->pt);
 }
@@ -399,8 +399,8 @@ row_step(struct RS_Continuation* cont)
     struct Row* const self = RS_CONTINUATION_OF(struct Row, cont);
 
     PT_BEGIN(&self->cont.pt);
-    PT_CONTINUATION_AWAIT_TASK(self->rig->assets, self->rig->parallel.queue,
-        new_render(self->rig, -1, self->effect, self->record));
+    CONTINUATION_AWAIT_TASK(
+        self, self->rig->assets, self->rig->parallel.queue, new_render(self->rig, -1, self->effect, self->record));
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     self->rig->rows_applied++;

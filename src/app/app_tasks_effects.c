@@ -371,10 +371,9 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
     /* 1. The graphic: its type, model and sequence (a model-only one: the
      *    model, then the sequence). */
     if( self->spotanim_id >= 0 )
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
+        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
     else
-        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
+        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     /* Failed or abandoned: the projectile flies its course unseen. */
@@ -388,7 +387,7 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
     {
         /* Bound at launch whether or not it came: a model with no frames is
          * drawn still. */
-        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
+        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
     }
@@ -402,10 +401,10 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
         /* Through the assets table, as a client script's own wait is
          * (ASSET_CONFIG_SCRIPT): one read however many shots and scripts ask,
          * and a cancel ends the wait instead of riding the read out. */
-        PT_CONTINUATION_AWAIT_ASSET(
+        CONTINUATION_AWAIT_ASSET(
+            self,
             app->assets,
-            AssetKey_Make(
-                ASSET_KIND_CONFIG, self->curve_scripts[self->curve_script_cursor], ASSET_CONFIG_SCRIPT));
+            AssetKey_Make( ASSET_KIND_CONFIG, self->curve_scripts[self->curve_script_cursor], ASSET_CONFIG_SCRIPT));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
         {
@@ -678,7 +677,7 @@ MapAnimBodyContinuation_Step(struct RS_Continuation* row)
     PT_BEGIN(&self->cont.pt);
 
     /* 1. The graphic: its type, model and sequence. */
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
+    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
 
     /* 2. Cancelled (a logout): it will never get a body. */
     if( RS_Continuation_Cancelled(&self->cont) )

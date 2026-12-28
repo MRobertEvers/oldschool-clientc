@@ -476,7 +476,7 @@ HeldHead_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct HeldHead* self = (struct HeldHead*)base;
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, self->trigger);
+    TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, self->trigger);
     PT_END(&self->pt);
 }
 

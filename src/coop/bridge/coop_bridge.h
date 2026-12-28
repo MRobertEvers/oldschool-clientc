@@ -6,7 +6,7 @@
  * the client's own work is asyncio tasks. It is the one place the two meet:
  *
  *   - a task on a queue starts a sealed task and parks until it gives a part
- *     (struct CoopJob, COOP_AWAIT_PART);
+ *     (struct CoopJob, TASK_AWAIT_PART);
  *   - those that are ready on this thread have their turns among the sliced queue's
  *     tasks, by age (ToriRS_TaskQueue::sealed), but one that is waited for now is run
  *     at once;
@@ -130,7 +130,7 @@ CoopJob_StartNow(
     uint64_t share,
     struct CoopParcel* in);
 
-/* 1: a part has come, or the end. 0: the task is to wait (COOP_AWAIT_PART). */
+/* 1: a part has come, or the end. 0: the task is to wait (TASK_AWAIT_PART). */
 int
 CoopJob_Ready(struct CoopJob* job);
 
@@ -148,9 +148,12 @@ void
 CoopJob_End(struct CoopJob* job);
 
 /* Park the protothread until `job` has a part or has ended. */
-#define COOP_AWAIT_PART(pt, job)                                                                   \
-    while( !CoopJob_Ready(job) )                                                                   \
-    PT_WAIT(pt)
+#define TASK_AWAIT_PART(self, job)                                                                 \
+    do                                                                                             \
+    {                                                                                              \
+        while( !CoopJob_Ready(job) )                                                               \
+            PT_WAIT(&(self)->pt);                                                                  \
+    } while( 0 )
 
 /* A deadline: the work `share` of `kind` to its end now, on this thread, and
  * the tasks that await it run. 0: no such work is under way, or it waits for

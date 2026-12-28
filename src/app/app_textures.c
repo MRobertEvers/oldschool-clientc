@@ -75,7 +75,7 @@ TexturePublishContinuation_Step(struct RS_Continuation* row)
     PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for it. */
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, id, 0));
+    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, id, 0));
 
     /* 2. Cancelled (a logout). */
     if( RS_Continuation_Cancelled(&self->cont) )

@@ -48,7 +48,7 @@ Task_PrefsLoad_Step(
     RS_Prefs_Defaults(task->prefs);
 
     ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->path);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -120,7 +120,7 @@ Task_PrefsSave_Step(
         PT_EXIT(&task->pt); /* encode failed; already reported */
 
     ToriRS_IO_QueueFileWrite(pass->door, &task->ask, task->path, task->data, task->size);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     task->item = &task->ask.item;
     if( IOITEM_ERROR_CODE(task->item) != 0 )

@@ -24,7 +24,7 @@ struct Task_UIBuilderAssetsLoad
     int unique_obj_count;
     int unique_obj_cap;
     /* Name-addressed loads (a sprite by archive name) still running as
-     * siblings; PT_TASK_JOIN waits on it. */
+     * siblings; TASK_AWAIT_TASKS waits on it. */
     int pending;
     /* Records asked of the assets table and not yet ended. */
     int join;
@@ -38,7 +38,7 @@ uibuilder_ask(
     (void)Assets_Await(self->builder->provider->assets, key, &self->join);
 }
 
-#define PT_UIBUILDER_WAIT_ASSETS() TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join)
+#define PT_UIBUILDER_WAIT_ASSETS() TASK_AWAIT_ASSETS(self, self->join)
 
 static int
 unique_obj_add(
@@ -136,7 +136,7 @@ Task_UIBuilderAssetsLoad_Step(
                 CreateTask_SpriteLoadByName(self->builder->provider, req->archive),
                 &self->pending);
     }
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     PT_UIBUILDER_WAIT_ASSETS();
     for( self->i = 0; self->i < self->manifest->sprite_count; self->i++ )
     {
@@ -158,8 +158,8 @@ Task_UIBuilderAssetsLoad_Step(
              * resolved to at the revision it was written for, without that name
              * being what the client acts on.
              */
-            PT_TASK_AWAITSELF_IF(CreateTask_DefaultsSpriteLoad(
-                self->builder->provider, req->defaults_slot, req->name));
+            TASK_AWAIT_TASK_IF(
+                self, CreateTask_DefaultsSpriteLoad( self->builder->provider, req->defaults_slot, req->name));
         }
         else if(
             strcmp(req->table, "binary") == 0 && req->archive[0] != '\0' &&
@@ -168,16 +168,15 @@ Task_UIBuilderAssetsLoad_Step(
             /* The title backdrop, which OldSchool keeps in the BINARY table
              * rather than among the sprites -- so it is addressed by table and
              * name, and assembled by the same composite the dat1 lane uses. */
-            PT_TASK_AWAITSELF_IF(
-                CreateTask_Dat2TitlePanelLoad(self->builder->provider, req->archive, req->name));
+            TASK_AWAIT_TASK_IF(self, CreateTask_Dat2TitlePanelLoad(self->builder->provider, req->archive, req->name));
         }
         else if(
             strcmp(req->table, "binary") == 0 && req->archive[0] != '\0' &&
             strcmp(req->format, TORIRS_TITLE_WIDE_PANEL_FORMAT) == 0 )
         {
             /* The wide backdrop, the same table, built at its own width. */
-            PT_TASK_AWAITSELF_IF(CreateTask_Dat2TitleWidePanelLoad(
-                self->builder->provider, req->archive, req->name));
+            TASK_AWAIT_TASK_IF(
+                self, CreateTask_Dat2TitleWidePanelLoad( self->builder->provider, req->archive, req->name));
         }
         else if( req->format[0] != '\0' && req->data_filename[0] != '\0' )
         {
@@ -202,7 +201,7 @@ Task_UIBuilderAssetsLoad_Step(
                 .transform = (char const(*)[64])req->transform,
                 .transform_count = req->transform_count,
             };
-            PT_TASK_AWAITSELF_IF(CreateTask_SpriteLoadFromSource(self->builder->provider, &src));
+            TASK_AWAIT_TASK_IF(self, CreateTask_SpriteLoadFromSource(self->builder->provider, &src));
         }
     }
     /* Re-register name-keyed sprites with their assigned provider ids so bake's
@@ -248,8 +247,8 @@ Task_UIBuilderAssetsLoad_Step(
     {
         struct UIBuilderFontReq const* req = &self->manifest->fonts[self->i];
         if( req->archive_id < 0 && req->cache_font_id >= 0 && req->font_name[0] != '\0' )
-            PT_TASK_AWAITSELF_IF(CreateTask_FontLoadByName(
-                self->builder->provider, req->font_name, req->cache_font_id));
+            TASK_AWAIT_TASK_IF(
+                self, CreateTask_FontLoadByName( self->builder->provider, req->font_name, req->cache_font_id));
     }
 
     /* Unique inv objs */

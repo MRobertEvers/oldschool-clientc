@@ -10,7 +10,7 @@
  * behind its loading bar instead (Task_AppBoot, the "Loading config" step),
  * one group at a time with a frame between, so the title screen appearing
  * means they are split; the login's record loads find them through
- * DAT2_GROUP_AWAIT (the cache first) and read nothing.
+ * TASK_AWAIT_GROUP (the cache first) and read nothing.
  *
  * WHERE IT IS UNPACKED: on the worker thread when there is one and the run is not
  * frame-locked, as any large group before the gameframe is (app_unpack_when), so
@@ -61,11 +61,10 @@ Task_Dat2ConfigWarm_Step(
     self->split = Dat2GroupCache_Get(cache, self->table, self->group);
     while( !self->split )
     {
-        TASK_YIELD_BEFORE(&self->task, &self->pt, pass, LEDGER_CONFIG, 1);
+        TASK_YIELD_BEFORE(self, LEDGER_CONFIG, 1);
         if( !Dat2GroupCache_Splitting(cache, self->table, self->group) )
         {
-            STORE_READ(&self->task, &self->pt, pass, &self->bc->base, &self->read,
-                CoopArchiveBytes_Key(self->table, self->group));
+            TASK_AWAIT_STORE(self, &self->bc->base, &self->read, CoopArchiveBytes_Key(self->table, self->group));
             {
                 struct RSCache_Dat2DiskArchive* archive = StoreRead_KeepDat2(&self->read);
 

@@ -111,7 +111,7 @@ enum
 };
 
 /* app->tasks_ground: the logic tick the widget icons count from -- the
- * clock their cycle wait parks on (PT_CONTINUATION_AWAIT_CYCLE), advanced in one
+ * clock their cycle wait parks on (CONTINUATION_AWAIT_CYCLE), advanced in one
  * place, app_tasks_ground_tick, on a client cycle whose packet transaction
  * closed -- and the release: how many places the ticks of the current frame
  * have opened (APP_TASKS_GROUND_ICON_BURST each) and how many are taken.
@@ -284,9 +284,8 @@ GroundStackModelContinuation_Step(struct RS_Continuation* row)
         /* 1. What the row's state selects. A stackable's model is its count
          *    variant's (ObjModelLoad_RenderObjId), so the count is part of
          *    the key; every count <= 1 is the base. */
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets,
-            AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count > 0 ? self->count : 1));
+        CONTINUATION_AWAIT_ASSET(
+            self, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count > 0 ? self->count : 1));
         /* 2. Replaced by a newer packet for the row, or the row was removed. */
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
@@ -310,8 +309,7 @@ GroundStackModelContinuation_Step(struct RS_Continuation* row)
         /* A customised stack's replacement model (OBJ_CUSTOMISE). */
         if( self->custom_model > -1 )
         {
-            PT_CONTINUATION_AWAIT_ASSET(
-                app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->custom_model, 0));
+            CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->custom_model, 0));
             if( RS_Continuation_Cancelled(&self->cont) )
                 PT_EXIT(&self->cont.pt);
             if( !RS_Continuation_AssetHere(&self->cont) )
@@ -588,7 +586,7 @@ WidgetIconContinuation_Step(struct RS_Continuation* row)
         /* Its turn: a later tick than the script's (a client cycle, by
          * name), inside the tick's release; a full release waits for the
          * next tick. */
-        PT_CONTINUATION_AWAIT_CYCLE(&ground_state(app)->clock, self->due_tick);
+        CONTINUATION_AWAIT_CYCLE(self, &ground_state(app)->clock, self->due_tick);
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
         if( !widget_icon_take_place(app) )
@@ -600,9 +598,8 @@ WidgetIconContinuation_Step(struct RS_Continuation* row)
         /* 1. The obj's model and its parts. Every count <= 1 resolves alike
          *    (obj_model_resolve_count_obj_id), so -- the icon-only form,
          *    `cc_setobject($obj, -1)` -- shares the base's load. */
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets,
-            AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count > 0 ? self->count : 1));
+        CONTINUATION_AWAIT_ASSET(
+            self, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count > 0 ? self->count : 1));
         /* 2. Replaced by a newer request for the cell, or a logout. */
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);

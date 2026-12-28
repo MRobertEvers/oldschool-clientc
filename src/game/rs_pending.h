@@ -81,7 +81,7 @@ enum RS_PendingKindRange
     RS_PENDING_KINDS_SCRIPTS_FIRST = 224,
     RS_PENDING_KINDS_SCRIPTS_LAST = 255,
     /* The scene's own work, listed so a continuation can wait on it by
-     * name (rs_continuation.h, PT_CONTINUATION_AWAIT_REBUILD). */
+     * name (rs_continuation.h, CONTINUATION_AWAIT_REBUILD). */
     RS_PENDING_KINDS_WORLD_FIRST = 256,
     RS_PENDING_KINDS_WORLD_LAST = 287,
     /* The App's own asset tasks that belong to no packet family
@@ -392,7 +392,7 @@ RS_Pending_CancelKey(
 /**
  * Is a task of `task`'s kind for its key, listed before it and not cancelled,
  * still pending? A task whose work must apply after an earlier one's for the
- * same key waits while this is true (PT_CONTINUATION_AWAIT_TURN).
+ * same key waits while this is true (CONTINUATION_AWAIT_TURN).
  */
 bool
 RS_Pending_EarlierPending(

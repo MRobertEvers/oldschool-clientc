@@ -233,7 +233,7 @@ textures, mapelements, dbrows/dbtables/dbindexes, worldmap geography — plus th
 name-hash indexes and the cache profile. Everything downstream of Phase 2 in
 `App_Init` sees only the provider, never a disk.
 
-`DAT2_GROUP_AWAIT` ([`engine/dat2/dat2_group_await.h`](../src/engine/dat2/dat2_group_await.h))
+`TASK_AWAIT_GROUP` ([`engine/dat2/dat2_group_await.h`](../src/engine/dat2/dat2_group_await.h))
 is the shared shape of every record load: resolve `(table, group)`, read on a
 miss, find the member. Both addressing schemes reach the same key — OSRS keeps
 records in one config group `(CONFIGS, config_kind)`, RS2 shards them into their
