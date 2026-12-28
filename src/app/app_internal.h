@@ -3843,7 +3843,9 @@ app_wev_claim_deck_actors(
     int max);
 
 void
-app_wev_cycle_views(struct App* app);
+app_wev_cycle_views(
+    struct App* app,
+    int cycles);
 
 void
 app_wev_advance_bobs(struct App* app);

@@ -6207,7 +6207,7 @@ test-inv: $(OBJ_DIR) inv/inv_manager.c inv/inv_manager_test.c
 test-world: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/world_test $(TORIMEM_SRCS) \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
-		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c \
+		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c world/worldview.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c world/world_wire.c painters/painters_wire.c \
@@ -6223,7 +6223,7 @@ test-world: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 test-npc-body-models: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/npc_body_models_test $(TORIMEM_SRCS) \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
-		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c \
+		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c world/worldview.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c world/test/npc_body_models_test.c \
@@ -6238,7 +6238,7 @@ test-npc-body-models: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 test-spotanim-slots: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/spotanim_slots_test $(TORIMEM_SRCS) \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
-		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c \
+		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c world/worldview.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c world/test/spotanim_slots_test.c \

@@ -10,6 +10,19 @@
  * (reference ClientProj.target == 0). */
 #define WORLD_PROJECTILE_TARGET_NONE 0
 
+/*
+ * An end that stands on a boat's deck, named by its absolute tile in the deck's
+ * staging square (deob Statics.method8271: `views.method1423(x, z)`). Every
+ * projectile flies in the root world, and a deck moves and turns in it, so the
+ * tile is looked up again whenever the end is read.
+ */
+struct WorldEntity_ProjectileDeckTile
+{
+    bool aboard;
+    int tile_x;
+    int tile_z;
+};
+
 struct WorldEntity_Projectile
 {
     /** The scene element it is drawn with, -1 until its body has landed: the
@@ -56,6 +69,11 @@ struct WorldEntity_Projectile
      *  cycle the target actor cannot be found. */
     int wire_dst_x;
     int wire_dst_z;
+    /** The ends the packet named on a deck (World_ProjectileSourceAboard,
+     *  World_ProjectileTargetAboard). A deck that has left keeps the end where
+     *  it last was. */
+    struct WorldEntity_ProjectileDeckTile src_deck;
+    struct WorldEntity_ProjectileDeckTile dst_deck;
 
     /** The spotanimtype this projectile draws (MAP_PROJANIM's id), -1 for a
      *  model-only one (the debug hotkey). World never reads it; the quest
@@ -74,6 +92,12 @@ struct WorldEntity_Projectile
      * addProjectiles); with no target they hold the spawn destination. */
     int dst_x;
     int dst_z;
+    /** The target is aboard: its height is measured from the root ground under
+     *  the hull, this point and plane of it, not under dst_x/dst_z. */
+    bool dst_over_hull;
+    int dst_hull_x;
+    int dst_hull_z;
+    int dst_hull_level;
     int cycle;
     bool launched;
     double x;
@@ -126,6 +150,7 @@ struct WorldEntity_Projectile
     int retarget_offset_z;
     int retarget_height;
     int retarget_target;
+    struct WorldEntity_ProjectileDeckTile retarget_deck;
     /** Once retargeted the curves restart from where it was: progress runs
      *  0..1 over what was left (deob field521/field520). */
     bool rebased;
@@ -136,7 +161,7 @@ struct WorldEntity_Projectile
     bool delete_on_freeze_end;
 };
 
-/* A rev-241 SCRIPTEDPROJ_ADD, in scene tiles. Heights are raw (no x4); the
+/* A rev-241 SCRIPTEDPROJ_ADD, in absolute tiles. Heights are raw (no x4); the
  * offsets fine units; `source`/`target` MAP_PROJANIM's actor encoding (0 =
  * none); `curve` the H, A and T clientscripts. */
 struct WorldEntity_ScriptedProjSpec

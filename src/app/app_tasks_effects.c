@@ -18,8 +18,9 @@
  * app/app_tasks.h.
  *
  * THE ROW EXISTS AT ONCE. A MAP_PROJANIM, SCRIPTEDPROJ_ADD or MAP_ANIM makes
- * its World row in the packet task, in the world of the view the packet names
- * (the active view at arrival), with no scene element: its flight clock, its
+ * its World row in the packet task -- a projectile in the root world, a map
+ * graphic in the world of the view the packet names (the active view at
+ * arrival) -- with no scene element: its flight clock, its
  * delay and its lifetime count from the packet, a later SCRIPTEDPROJ_CHANGE
  * finds it, and a second SCRIPTEDPROJ_ADD for its slot sees the slot taken.
  * Only the BODY -- the model, the sequence, and for a scripted projectile the
@@ -93,91 +94,39 @@ app_effects_trace(
     va_end(ap);
 }
 
-/* ---- the ground a projectile leaves from ----------------------------------- */
+/* ---- where a projectile's ends are ----------------------------------------- */
 
 /*
- * The ground under a ROOT-frame point, composed through a hull when one is
- * there: a point over a live boat's deck answers the DECK's heightmap plus
- * the hull's y and bob — the same composition the emit path and the overlay
- * anchors use — and root terrain otherwise. A projectile fired from (or at)
- * the deck must measure its height from the planking, not from the grass or
- * water the hull happens to be sitting on: the deob never faces the question
- * because its projectile lives in the boat's own world, where "ground" IS
- * the deck; this is that answer for the root-world approximation.
+ * EVERY PROJECTILE FLIES IN THE ROOT WORLD, whichever view its packet named (deob
+ * client.field749 and Statics.field2319: one list for the client, stepped and
+ * drawn in the root scene, Statics.method4319/method3235). Its ends come as
+ * absolute tiles, and each is looked up in the view that holds it
+ * (Statics.method8271): a cannon fires from the staging tiles of its deck at a
+ * tile of the sea. An end on a deck is given to World by that tile
+ * (World_ProjectileSourceAboard and its like), which carries it with the hull.
+ *
+ * `out_fine_*`: the root's fine units for a tile of the root's. A deck's tile is
+ * far off the scene in them; World puts that end where the deck is.
  */
-static int
-app_effects_ground_composed(
+static bool
+app_effects_end(
     struct App* app,
-    int fine_x,
-    int fine_z,
-    int level)
+    int abs_x,
+    int abs_z,
+    int* out_fine_x,
+    int* out_fine_z)
 {
-    for( int view_id = 1; view_id < WORLDVIEW_MAX; view_id++ )
-    {
-        struct Wev* wev;
-        struct WevDeckBox box;
-        int deck_x;
-        int deck_z;
-        int deck_level;
-        struct Worldview* view;
+    struct RS_SceneFrame frame;
+    int local_x;
+    int local_z;
 
-        if( !Wevs_IsLive(&app->wevs, view_id) ||
-            !WorldviewRegistry_IsLive(&app->worldviews, view_id) )
-            continue;
-        wev = Wevs_Get(&app->wevs, view_id);
-        if( wev->parent_view_id != WORLDVIEW_ROOT )
-            continue;
-        /* Membership is the HULL's footprint — the gunwale rule. The deck box
-         * is the whole zone reservation and the templates carry walkable
-         * staging ground around the parked hull, so a shore tile beside the
-         * boat is inside the box but not on the planking; composing its
-         * ground from the deck template would bend a shot aimed past the
-         * rail. The footprint is the painter's own answer to "which root
-         * tiles does this hull cover", so the two cannot disagree; a config
-         * with no stated extent (the wire-sized Zenith) makes the footprint
-         * the whole box, which is the right fallback too. */
-        if( wev->config )
-        {
-            int min_tile_x;
-            int min_tile_z;
-            int size_x;
-            int size_z;
-            int abs_tile_x = (fine_x >> 7) + app->world->_base_tile_x;
-            int abs_tile_z = (fine_z >> 7) + app->world->_base_tile_z;
-
-            Wev_FootprintTiles(wev, 0, &min_tile_x, &min_tile_z, &size_x, &size_z);
-            if( abs_tile_x < min_tile_x || abs_tile_x >= min_tile_x + size_x ||
-                abs_tile_z < min_tile_z || abs_tile_z >= min_tile_z + size_z )
-                continue;
-        }
-        app_wev_deck_box(app, wev, app->world, &box);
-        Wev_DeckFromParent(&box, fine_x, fine_z, &deck_x, &deck_z);
-        if( !Wev_DeckContainsDeckPoint(&box, deck_x, deck_z) )
-            continue;
-        view = WorldviewRegistry_Get(&app->worldviews, view_id);
-        deck_level = app_wev_deck_level(app, view_id);
-        if( deck_level >= COLLISION_LEVELS )
-            deck_level = COLLISION_LEVELS - 1;
-        return wev->y + wev->bob_y + World_HeightAt(view->world, deck_x, deck_z, deck_level);
-    }
-    return World_HeightAt(app->world, fine_x, fine_z, level);
-}
-
-/* The ground a projectile in `world` leaves from: composed through a hull in
- * the root world, the view's own ground in a deck's. */
-static int
-app_effects_ground(
-    struct App* app,
-    struct World* world,
-    int fine_x,
-    int fine_z,
-    int level)
-{
     assert(app);
-    assert(world);
-    if( world == app->world )
-        return app_effects_ground_composed(app, fine_x, fine_z, level);
-    return World_HeightAt(world, fine_x, fine_z, level);
+    assert(out_fine_x);
+    assert(out_fine_z);
+    App_SceneFrame(app, WORLDVIEW_ROOT, &frame);
+    *out_fine_x = RS_SceneFrame_PlaceAbsX(&frame, abs_x) * 128 + 64;
+    *out_fine_z = RS_SceneFrame_PlaceAbsZ(&frame, abs_z) * 128 + 64;
+    return App_WevHomeViewForAbsTile(app, abs_x, abs_z, &local_x, &local_z) != WORLDVIEW_ROOT;
 }
 
 /* ---- the curve VM ---------------------------------------------------------- */
@@ -632,6 +581,7 @@ app_effects_map_anim_drop(struct MapAnimBodyContinuation const* self)
 static void
 app_effects_map_anim_dress(
     struct App* app,
+    int view,
     struct World* world,
     int idx,
     struct WorldEntity_Spotanim* s,
@@ -678,6 +628,10 @@ app_effects_map_anim_dress(
         return;
     }
     s->element_id = element_id;
+    /* Its record is in the view's world, so its element is in that view's pool:
+     * the root's rebuild leaves it alone, and it goes with the deck. */
+    if( view != WORLDVIEW_ROOT )
+        ToriDraw_SceneElementSetPool(app->scene, element_id, TORIDRAW_SCENE_POOL_DYNAMIC_VIEW(view));
     if( s->active )
     {
         /* Showing since active_cycle cycles ago: the sequence started then. */
@@ -771,7 +725,7 @@ MapAnimBodyContinuation_Step(struct RS_Continuation* row)
             World_SpotanimDespawn(world, self->idx);
             PT_EXIT(&self->cont.pt);
         }
-        app_effects_map_anim_dress(app, world, self->idx, s, spot);
+        app_effects_map_anim_dress(app, self->cont.view, world, self->idx, s, spot);
         RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
     }
 
@@ -819,6 +773,7 @@ app_effects_body_resident(
 static void
 app_effects_map_anim_now(
     struct App* app,
+    int view,
     struct World* world,
     int idx)
 {
@@ -829,7 +784,7 @@ app_effects_map_anim_now(
     spot = CacheProvider_SpotanimtypeGet(app->provider, s->spotanim_id);
     /* Resident means its type is here (app_entity_spotanim_resident). */
     assert(spot);
-    app_effects_map_anim_dress(app, world, idx, s, spot);
+    app_effects_map_anim_dress(app, view, world, idx, s, spot);
 }
 
 /* A plain projectile (`model_id` < 0: its spotanim's model and sequence) or a
@@ -876,7 +831,8 @@ app_effects_projectile_now(
     }
 }
 
-/* The world of the view the packet names: the active view at arrival. */
+/* The world of the view a map graphic's packet names: the active view at
+ * arrival. */
 static struct World*
 app_effects_view_world(
     struct App* app,
@@ -936,7 +892,7 @@ App_WorldSpotanimSpawn(
     if( app_effects_body_resident(app, world, AssetKey_Make(ASSET_KIND_SPOTANIM, spotanim_id, 0)) )
     {
         app_taskq_stats_event(app, "req_spot", "MapAnimBody", spotanim_id);
-        app_effects_map_anim_now(app, world, idx);
+        app_effects_map_anim_now(app, view, world, idx);
         return idx;
     }
 
@@ -977,31 +933,24 @@ App_WorldProjectileSpawn(
 {
     struct World* world;
     struct WorldEntity_Projectile* p;
-    int view;
     int fine_src_x;
     int fine_src_z;
-    int src_y;
+    int fine_dst_x;
+    int fine_dst_z;
+    bool src_aboard;
+    bool dst_aboard;
     int idx;
 
     assert(app);
+    assert(app->world);
     assert(spotanim_id >= 0);
-    world = app_effects_view_world(app, &view);
-    fine_src_x = src_x * 128 + 64;
-    fine_src_z = src_z * 128 + 64;
-    /* World y is negative-up: reference y = getAvH(src) - h1, h1 = src_height*4.
-     * In the root world the SOURCE ground composes through a hull when the
-     * shooter stands on one — a bow fired from the deck leaves at deck + chest,
-     * not at the terrain the hull is parked over (a beached hull's planking can
-     * sit well below the bank beside it). The deob never faces this: its
-     * projectile lives in the boat's world, where ground IS the deck, which is
-     * what a projectile addressed to a deck's view does here. The DESTINATION
-     * deliberately does NOT compose: the landing samples this world's own
-     * ground exactly as the deob's `getAvH(dst, proj.plane) - h2` does, and
-     * World re-aims a tracked target with that same rule every cycle. */
-    src_y = app_effects_ground(app, world, fine_src_x, fine_src_z, src_level) - src_height * 4;
+    world = app->world;
+    src_aboard = app_effects_end(app, src_x, src_z, &fine_src_x, &fine_src_z);
+    dst_aboard = app_effects_end(app, dst_x, dst_z, &fine_dst_x, &fine_dst_z);
 
-    /* peak -> angle, arc -> startpos, end_height = dst_height*4 (World computes
-     * dst y as World_HeightAt(dst) - end_height, matching getAvH(dst) - h2). `target`
+    /* World y is negative-up: reference y = getAvH(src) - h1, h1 = src_height*4.
+     * peak -> angle, arc -> startpos, end_height = dst_height*4 (World computes
+     * the landing as getAvH(dst) - end_height). `target`
      * goes through in its wire encoding so World re-aims the arc at that
      * entity's live position every cycle (reference addProjectiles). The clock
      * starts now, at the packet: the body lands into the flight wherever it
@@ -1013,9 +962,9 @@ App_WorldProjectileSpawn(
         dst_level,
         fine_src_x,
         fine_src_z,
-        dst_x * 128 + 64,
-        dst_z * 128 + 64,
-        src_y,
+        fine_dst_x,
+        fine_dst_z,
+        World_HeightAt(world, fine_src_x, fine_src_z, src_level) - src_height * 4,
         src_height * 4,
         dst_height * 4,
         start_delay,
@@ -1024,6 +973,10 @@ App_WorldProjectileSpawn(
         arc,
         target,
         source);
+    if( src_aboard )
+        World_ProjectileSourceAboard(world, idx, src_x, src_z);
+    if( dst_aboard )
+        World_ProjectileTargetAboard(world, idx, dst_x, dst_z);
     p = World_EntityPoolGet(&world->entities.projectile, idx);
     assert(p);
     /* Which graphic it is, for the quest driver's hazard readers
@@ -1042,7 +995,8 @@ App_WorldProjectileSpawn(
         app_effects_projectile_now(app, world, idx, -1, -1);
         return idx;
     }
-    app_projectile_body_continuation(app, app_projectile_body_continuation_new(app, world, idx), view);
+    app_projectile_body_continuation(
+        app, app_projectile_body_continuation_new(app, world, idx), WORLDVIEW_ROOT);
     return idx;
 }
 
@@ -1054,23 +1008,24 @@ App_WorldScriptedProjSpawn(
     struct World* world;
     struct WorldEntity_Projectile* p;
     struct ProjectileBodyContinuation* task;
-    int view;
     int src_x;
     int src_z;
-    int src_y;
+    int dst_x;
+    int dst_z;
+    bool src_aboard;
+    bool dst_aboard;
     int idx;
 
     assert(app);
+    assert(app->world);
     assert(sp);
     assert(sp->spotanim_id >= 0);
-    world = app_effects_view_world(app, &view);
+    world = app->world;
     /* One per slot (the reference's `if (var16 == null)`): the caller asked. */
     assert(World_ProjectileFindScriptedSlot(world, sp->slot) < 0);
 
-    src_x = sp->src_x * 128 + 64;
-    src_z = sp->src_z * 128 + 64;
-    /* Raw: the deob subtracts the packet's height from the ground as it is. */
-    src_y = app_effects_ground(app, world, src_x, src_z, sp->src_level) - sp->src_height;
+    src_aboard = app_effects_end(app, sp->src_x, sp->src_z, &src_x, &src_z);
+    dst_aboard = app_effects_end(app, sp->dst_x, sp->dst_z, &dst_x, &dst_z);
     idx = World_ProjectileSpawn(
         world,
         -1,
@@ -1078,9 +1033,10 @@ App_WorldScriptedProjSpawn(
         sp->dst_level,
         src_x,
         src_z,
-        sp->dst_x * 128 + 64,
-        sp->dst_z * 128 + 64,
-        src_y,
+        dst_x,
+        dst_z,
+        /* Raw: the deob subtracts the packet's height from the ground as it is. */
+        World_HeightAt(world, src_x, src_z, sp->src_level) - sp->src_height,
         sp->src_height,
         sp->dst_height,
         sp->start_delay,
@@ -1100,6 +1056,10 @@ App_WorldScriptedProjSpawn(
         sp->dst_offset_x,
         sp->dst_offset_z,
         sp->slot);
+    if( src_aboard )
+        World_ProjectileSourceAboard(world, idx, sp->src_x, sp->src_z);
+    if( dst_aboard )
+        World_ProjectileTargetAboard(world, idx, sp->dst_x, sp->dst_z);
     app_effects_trace("scripted projectile: slot=%d spotanim=%d curves=%d,%d,%d delay=%d..%d\n", sp->slot,
         sp->spotanim_id, sp->curve[0], sp->curve[1], sp->curve[2], sp->start_delay, sp->end_delay);
     p = World_EntityPoolGet(&world->entities.projectile, idx);
@@ -1112,13 +1072,38 @@ App_WorldScriptedProjSpawn(
         task->curve_scripts[i] = sp->curve[i];
     task->curve_script_count = 3;
     app_taskq_stats_event(app, "req_scripted", "ProjectileBody", sp->spotanim_id);
-    app_projectile_body_continuation(app, task, view);
+    app_projectile_body_continuation(app, task, WORLDVIEW_ROOT);
     return idx;
+}
+
+void
+App_WorldScriptedProjRetarget(
+    struct App* app,
+    int idx,
+    int dst_x,
+    int dst_z,
+    int dst_level,
+    int offset_x,
+    int offset_z,
+    int height,
+    int target)
+{
+    int fine_x;
+    int fine_z;
+    bool aboard;
+
+    assert(app);
+    assert(app->world);
+    aboard = app_effects_end(app, dst_x, dst_z, &fine_x, &fine_z);
+    World_ProjectileScriptedRetarget(
+        app->world, idx, fine_x, fine_z, dst_level, offset_x, offset_z, height, target);
+    if( aboard )
+        World_ProjectileRetargetAboard(app->world, idx, dst_x, dst_z);
 }
 
 /*
  * Hotkey 0's shot (app/app_tool_projectile.c): `model_id` animated by
- * `seq_id`, source -> destination in scene tiles of the active view. Made at
+ * `seq_id`, source -> destination in scene tiles of the root. Made at
  * once like a server's; its body lands as a server projectile's does. Arc
  * math lives in World_ProjectileSetTarget/Move. `target` is the wire
  * target-entity id when a synced NPC sits on the destination tile,
@@ -1138,14 +1123,14 @@ App_WorldModelProjectileSpawn(
 {
     struct World* world;
     struct ProjectileBodyContinuation* task;
-    int view;
     int src_x, src_z, src_y;
     int range;
     int idx;
 
     assert(app);
     assert(model_id >= 0);
-    world = app_effects_view_world(app, &view);
+    world = app->world;
+    assert(world);
     src_x = src_tile_x * 128 + 64;
     src_z = src_tile_z * 128 + 64;
     /* World y is negative-up: start slightly above the source ground. */
@@ -1191,7 +1176,7 @@ App_WorldModelProjectileSpawn(
     task = app_projectile_body_continuation_new(app, world, idx);
     task->model_id = model_id;
     task->seq_id = seq_id;
-    app_projectile_body_continuation(app, task, view);
+    app_projectile_body_continuation(app, task, WORLDVIEW_ROOT);
     app_effects_trace("spawn_projectile: %d,%d -> %d,%d target=%d\n",
         src_tile_x, src_tile_z, tile_x, tile_z, target);
     return idx;

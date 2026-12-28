@@ -20,6 +20,7 @@
  *   - the scenery journal.
  */
 #include "features/features.h"
+#include "graphics/shared_tables.h"
 #include "world/map/heightmap.h"
 #include "world/wev.h"
 #include "world/world.h"
@@ -191,6 +192,197 @@ test_wev_heights_and_root_frame(void)
     World_Free(root);
 }
 
+/* A boat of 16x16 tiles in view 5, its middle over root tile 40,40, staged at
+ * absolute tile 6400,6400. */
+struct Sea
+{
+    struct World* root;
+    struct World* deck;
+    struct WorldviewRegistry views;
+    struct Wevs wevs;
+    struct WevConfig cfg;
+    struct WorldSet set;
+    struct Wev* boat;
+};
+
+static void
+sea_init(struct Sea* sea)
+{
+    struct Worldview* view = &sea->views.views[5];
+
+    memset(sea, 0, sizeof(*sea));
+    sea->root = make_world();
+    flat_terrain(sea->root, -300);
+    World_SetProjectileTerrainHeights(sea->root, true);
+    sea->deck = World_New();
+    World_ResetScene(sea->deck, 801, 801, 16);
+    World_SetLoadComplete(sea->deck, true);
+    WorldviewRegistry_Init(&sea->views);
+    sea->views.views[WORLDVIEW_ROOT].live = true;
+    sea->views.views[WORLDVIEW_ROOT].world = sea->root;
+    view->live = true;
+    view->world = sea->deck;
+    view->base_x = view->base_z = 6400;
+    view->size_x_tiles = view->size_z_tiles = 16;
+    WevConfig_Init(&sea->cfg, 1);
+    Wevs_Init(&sea->wevs);
+    sea->boat = Wevs_Spawn(&sea->wevs, 5, WORLDVIEW_ROOT, &sea->cfg, 1,
+        (sea->root->_base_tile_x + 40) * 128, (sea->root->_base_tile_z + 40) * 128, 0, 0, 0);
+    sea->set = (struct WorldSet){ .root = sea->root, .views = &sea->views, .wevs = &sea->wevs };
+    World_SetWorldSet(sea->root, &sea->set);
+}
+
+static void
+sea_free(struct Sea* sea)
+{
+    World_Free(sea->deck);
+    World_Free(sea->root);
+}
+
+/* A shot of the root's from and to tile 60,40, in the air over cycles 5..25, both
+ * ends 100 above the ground. */
+static struct WorldEntity_Projectile*
+sea_shot(struct Sea* sea, int* idx)
+{
+    *idx = World_ProjectileSpawn(sea->root, -1, 1, 0, 60 * 128 + 64, 40 * 128 + 64, 60 * 128 + 64,
+        40 * 128 + 64, -300 - 100, 100, 100, 5, 25, 10, 0, WORLD_PROJECTILE_TARGET_NONE,
+        WORLD_PROJECTILE_TARGET_NONE);
+    return World_EntityPoolGet(&sea->root->entities.projectile, *idx);
+}
+
+/* A shot between a deck and the sea flies in the root world, with its deck end
+ * where the deck has carried it (deob Statics.method8271). */
+static void
+test_projectile_ends_on_a_deck(void)
+{
+    struct Sea sea;
+    struct WorldEntity_Projectile* p;
+    int idx;
+
+    /* From the deck's tile 12,8 (4 tiles east of its middle) to the sea. The
+     * boat sails 2 tiles north before the launch. */
+    sea_init(&sea);
+    p = sea_shot(&sea, &idx);
+    World_ProjectileSourceAboard(sea.root, idx, 6412, 6408);
+    CHECK(p->src_x == 44 * 128 + 64 && p->src_z == 40 * 128 + 64, "a deck tile is where the deck has it");
+    CHECK(p->h1 == -400, "its height is measured from the ground under the hull");
+    sea.boat->z += 2 * 128;
+    World_Cycle(sea.root, 5);
+    CHECK(p->launched && p->src_z == 42 * 128 + 64, "it leaves from where the deck is at the launch");
+    CHECK(p->x > 44 * 128 && p->x < 60 * 128, "and flies in the root's frame");
+    sea.boat->z += 2 * 128;
+    World_Cycle(sea.root, 1);
+    CHECK(p->src_z == 42 * 128 + 64, "the start is read once");
+    for( int c = 0; c < 19; c++ )
+        World_Cycle(sea.root, 1);
+    CHECK((int)p->x >= 60 * 128 + 63 && (int)p->x <= 60 * 128 + 65, "it lands on the sea tile");
+    World_Cycle(sea.root, 1);
+    CHECK(World_EntityPoolIsActive(&sea.root->entities.projectile, idx) == 0, "and ends");
+    sea_free(&sea);
+
+    /* At the deck, from the sea: a quarter turn in the air carries the tile
+     * round, and the water under the hull rises. */
+    sea_init(&sea);
+    p = sea_shot(&sea, &idx);
+    World_ProjectileTargetAboard(sea.root, idx, 6412, 6408);
+    CHECK(p->dst_x == 44 * 128 + 64 && p->dst_z == 40 * 128 + 64, "aimed at the deck's tile");
+    World_Cycle(sea.root, 10);
+    sea.boat->angle = 512;
+    flat_terrain(sea.root, -340);
+    World_Cycle(sea.root, 1);
+    CHECK(p->dst_x > 40 * 128 - 65 && p->dst_x < 40 * 128 + 65, "the aim turns with the boat");
+    CHECK(p->dst_z < 37 * 128 || p->dst_z > 43 * 128, "to the side the turn put it on");
+    CHECK(World_ProjectileTargetY(sea.root, p) == -440, "at the height of the ground under the hull");
+    /* The boat leaves with the shot in the air. */
+    {
+        int const x = p->dst_x;
+        int const z = p->dst_z;
+
+        Wevs_Despawn(&sea.wevs, 5);
+        sea.views.views[5].live = false;
+        for( int c = 0; c < 14; c++ )
+            World_Cycle(sea.root, 1);
+        CHECK(p->dst_x == x && p->dst_z == z, "a boat that has left: the aim stands where it was");
+        CHECK((int)p->x >= x - 1 && (int)p->x <= x + 1, "and the shot lands there");
+        World_Cycle(sea.root, 1);
+        CHECK(World_EntityPoolIsActive(&sea.root->entities.projectile, idx) == 0, "and ends");
+    }
+    sea_free(&sea);
+
+    /* A scripted one, sent on to the deck in the air. */
+    sea_init(&sea);
+    p = sea_shot(&sea, &idx);
+    World_ProjectileMakeScripted(sea.root, idx, 1, 2, 3, 0, 0, 0, 0, 7);
+    World_Cycle(sea.root, 6);
+    World_ProjectileScriptedRetarget(sea.root, idx, 0, 0, 1, 0, 0, 50, WORLD_PROJECTILE_TARGET_NONE);
+    World_ProjectileRetargetAboard(sea.root, idx, 6412, 6408);
+    World_Cycle(sea.root, 1);
+    sea.boat->x += 128;
+    World_Cycle(sea.root, 1);
+    CHECK(p->dst_x == 45 * 128 + 64 && p->dst_z == 40 * 128 + 64, "a new target on a deck moves with it");
+    CHECK(World_ProjectileTargetY(sea.root, p) == -350, "at its own height");
+    sea_free(&sea);
+}
+
+/* An npc aboard is homed at in the root's frame, over the hull's ground; one
+ * whose view has gone is not there, and the packet's tile stands. */
+static void
+test_projectile_homes_on_an_actor_aboard(void)
+{
+    struct Sea sea;
+    struct WorldEntity_NPC* npc;
+    struct WorldEntity_Projectile* p;
+    int idx;
+    int ni;
+
+    sea_init(&sea);
+    ni = World_NpcSpawn(sea.root, 7, 1234, 1, 4, 8, 1, idle());
+    World_NpcSetServerSlot(sea.root, ni, 11);
+    npc = World_EntityPoolGet(&sea.root->entities.npc, ni);
+    npc->view_placement.view_id = npc->view_placement.home_view = 5;
+    npc->view_placement.x = 4 * 128 + 64;
+    npc->view_placement.z = 8 * 128 + 64;
+    p = sea_shot(&sea, &idx);
+    p->target = 12;
+    World_Cycle(sea.root, 6);
+    CHECK(p->dst_x == 36 * 128 + 64 && p->dst_z == 40 * 128 + 64, "the npc's place in the root's frame");
+    CHECK(World_ProjectileTargetY(sea.root, p) == -400, "over the ground under its hull");
+    sea.views.views[5].live = false;
+    World_Cycle(sea.root, 1);
+    CHECK(p->dst_x == p->wire_dst_x && !p->dst_over_hull, "gone with its boat: the packet's tile");
+    sea_free(&sea);
+}
+
+/* A deck's map graphics start, run and end by the deck's own pass. */
+static void
+test_deck_graphics_run(void)
+{
+    struct Sea sea;
+    struct WorldEntity_Spotanim* s;
+    int idx;
+
+    sea_init(&sea);
+    idx = World_SpotanimSpawn(sea.deck, 40, 1, 4 * 128, 4 * 128, 0, 0, 3, 5);
+    s = World_EntityPoolGet(&sea.deck->entities.spotanim, idx);
+    World_CycleDeckGraphics(sea.deck, 1, 2);
+    CHECK(!s->active, "its delay runs");
+    World_CycleDeckGraphics(sea.deck, 1, 1);
+    CHECK(s->active && sea.deck->event_count == 1 &&
+              sea.deck->events[0].kind == WorldEventKind_SpotanimStarted,
+          "it starts, and says so");
+    World_EventsClear(sea.deck);
+    World_CycleDeckGraphics(sea.deck, 1, 5);
+    CHECK(sea.deck->entities.spotanim.active_count == 0, "it ends");
+    CHECK(sea.deck->event_count == 1 && sea.deck->events[0].kind == WorldEventKind_EntityRemoved,
+          "and its element is given back");
+    World_EventsClear(sea.deck);
+    World_SpotanimSpawn(sea.deck, 41, 1, 4 * 128, 4 * 128, 0, 0, 3, 5);
+    World_CycleDeckGraphics(sea.deck, 2, 1);
+    CHECK(sea.deck->entities.spotanim.active_count == 0, "one on a plane the view has left is taken out");
+    World_EventsClear(sea.deck);
+    sea_free(&sea);
+}
+
 static void
 test_wire_leaves_the_reader_its_half(void)
 {
@@ -246,7 +438,12 @@ main(void)
 {
     test_seq_rows_and_events();
     test_spotanim_answered();
+    ToriDraw_InitSinTable();
+    ToriDraw_InitCosTable();
     test_wev_heights_and_root_frame();
+    test_projectile_ends_on_a_deck();
+    test_projectile_homes_on_an_actor_aboard();
+    test_deck_graphics_run();
     test_wire_leaves_the_reader_its_half();
     if( g_failures )
     {

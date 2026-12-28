@@ -3637,10 +3637,11 @@ App_CinemaCameraRotateTo(
     int easing);
 
 /* Spawn a projectile (reference ClientProj) from a spotanim config, driven by
- * the MAP_PROJANIM zone packet, in the active view's world. The projectile
+ * the MAP_PROJANIM zone packet, in the root world. The projectile
  * exists and flies at once; its body (config, model, seq) lands later through
  * a continuation (app/app_tasks_effects.c). Returns its pool index.
- * Coordinates are scene tiles;
+ * Coordinates are ABSOLUTE tiles, of the root's scene or of a deck's staging
+ * square;
  * `src_height`/`dst_height` are the raw wire bytes (×4 applied internally);
  * `start_delay`/`end_delay`/`peak`/`arc` are the wire trajectory params
  * (Client-TS t1/t2/angle/startpos). `target` is the wire target-entity id
@@ -3707,6 +3708,20 @@ int
 App_WorldScriptedProjSpawn(
     struct App* app,
     struct WorldEntity_ScriptedProjSpec const* sp);
+
+/** SCRIPTEDPROJ_CHANGE's new target, an absolute tile, for the root world's
+ *  projectile `idx` (World_ProjectileScriptedRetarget). */
+void
+App_WorldScriptedProjRetarget(
+    struct App* app,
+    int idx,
+    int dst_x,
+    int dst_z,
+    int dst_level,
+    int offset_x,
+    int offset_z,
+    int height,
+    int target);
 
 /* Apply a zone LOC_ADD_CHANGE / LOC_DEL (reference locChangeCreate +
  * locChangeDoQueue): enqueues an async task on the serial exec FIFO that awaits

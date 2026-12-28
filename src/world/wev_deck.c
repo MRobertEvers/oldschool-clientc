@@ -202,6 +202,36 @@ WorldSet_ActorRootFrame(
 }
 
 int
+WorldSet_HullPlace(
+    struct WorldSet const* set,
+    int view_id,
+    int* out_fine_x,
+    int* out_fine_z,
+    int* out_level)
+{
+    struct Wev const* wev;
+
+    assert(set);
+    assert(set->root);
+    assert(set->views);
+    assert(set->wevs);
+    assert(view_id >= 0);
+    assert(view_id < WORLDVIEW_MAX);
+    assert(out_fine_x);
+    assert(out_fine_z);
+    assert(out_level);
+    if( view_id == WORLDVIEW_ROOT || !set->wevs->wevs[view_id].live || !set->views->views[view_id].live )
+        return 0;
+    wev = &set->wevs->wevs[view_id];
+    if( wev->parent_view_id != WORLDVIEW_ROOT )
+        return 0;
+    *out_fine_x = wev->x - (set->root->_base_tile_x << 7);
+    *out_fine_z = wev->z - (set->root->_base_tile_z << 7);
+    *out_level = wev->parent_level;
+    return 1;
+}
+
+int
 WorldSet_ViewBase(
     struct WorldSet const* set,
     int view_id,

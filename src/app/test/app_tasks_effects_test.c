@@ -17,6 +17,8 @@
  *   - F3: a MAP_ANIM for a deck is bounded by the deck's scene and lands in
  *     the deck's world; a PROJANIM_SPECIFIC that arrives while the root scene
  *     is rebuilt is placed in the scene it was sent for;
+ *   - a deck's MAP_PROJANIM flies in the root world, from where the boat has
+ *     its source tile, and a root one at a deck's tile ends there;
  *   - the effect log hands the packets back as rows, the pair of a
  *     projectile decoded whole.
  */
@@ -454,6 +456,143 @@ test_deck_map_anim_uses_the_deck(void)
     printf("PASS\n");
 }
 
+/* A spotanim whose type, model and sequence are here -- what
+ * app_entity_spotanim_resident calls resident (a sequence with a frame). */
+static void
+add_resident_spotanim(
+    struct Fixture* fx,
+    int spotanim_id,
+    int model_id)
+{
+    struct ToriRS_Spotanimtype* spot = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*spot));
+    struct ToriRS_Model* m = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m));
+    struct ToriDraw_Animation* anim = calloc(1, sizeof(*anim));
+
+    assert(spot);
+    assert(m);
+    assert(anim);
+    /* One frame of an empty transform: enough to count as loaded. */
+    anim->frame_count = 1;
+    anim->base = calloc(1, sizeof(*anim->base));
+    anim->frames = calloc(1, sizeof(*anim->frames));
+    assert(anim->base);
+    assert(anim->frames);
+    ToriDraw_SceneAnimationAdd(fx->app->scene, 700 + spotanim_id, anim);
+    spot->id = spotanim_id;
+    spot->model = model_id;
+    spot->seq = 700 + spotanim_id;
+    spot->resizeh = spot->resizev = 128;
+    CacheProvider_SpotanimtypeAdd(fx->app->provider, spotanim_id, spot);
+    m->vertex_count = 3;
+    m->face_count = 1;
+    m->vertices_x = ToriMem_Calloc(ToriMem_Assets(), 3, sizeof(*m->vertices_x));
+    m->vertices_y = ToriMem_Calloc(ToriMem_Assets(), 3, sizeof(*m->vertices_y));
+    m->vertices_z = ToriMem_Calloc(ToriMem_Assets(), 3, sizeof(*m->vertices_z));
+    m->vertices_x[1] = 64;
+    m->vertices_z[2] = 64;
+    m->face_indices_a = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_indices_a));
+    m->face_indices_b = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_indices_b));
+    m->face_indices_c = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_indices_c));
+    m->face_indices_b[0] = 1;
+    m->face_indices_c[0] = 2;
+    m->face_colors = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors));
+    m->face_colors_a = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors_a));
+    m->face_colors_b = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors_b));
+    m->face_colors_c = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors_c));
+    CacheProvider_ModelAdd(fx->app->provider, model_id, m);
+}
+
+/* A cannon's shot: the packet is the deck's, its source a tile of the deck's
+ * staging square and its target a tile of the sea. It flies in the root world
+ * with the boat's place for its start; a shot of the root's at the deck ends on
+ * it; and a map graphic's element is in the deck's pool, with its record. */
+static void
+test_deck_shots_fly_in_the_root(void)
+{
+    struct Fixture fx;
+    struct RevPacket p;
+    struct WorldEntity_Projectile const* proj;
+    struct App_DriveProjectile shots[8];
+    struct WevConfig cfg;
+
+    printf("a deck's MAP_PROJANIM flies in the root world, its end on the deck where the boat is\n");
+    fixture_init(&fx);
+    World_ResetScene(fx.deck, 801, 801, 16);
+    World_SetLoadComplete(fx.deck, true);
+    WevConfig_Init(&cfg, 1);
+    Wevs_Init(&fx.app->wevs);
+    /* The 8x8 deck's middle over the corner of root tile 50,50. */
+    Wevs_Spawn(&fx.app->wevs, 3, WORLDVIEW_ROOT, &cfg, 1, (352 + 50) * 128, (352 + 50) * 128, 0, 0, 0);
+    fx.app->world_set =
+        (struct WorldSet){ .root = fx.root, .views = &fx.app->worldviews, .wevs = &fx.app->wevs };
+    World_SetWorldSet(fx.root, &fx.app->world_set);
+    add_resident_spotanim(&fx, 95, 81);
+
+    WorldviewRegistry_SetActive(&fx.app->worldviews, 3);
+    fx.app->zone_base = (struct App_ZoneBase){ .base_x = 0, .base_z = 0, .level = 1 };
+    memset(&p, 0, sizeof(p));
+    p.packet_type = PKT_NAME_MAP_PROJANIM;
+    p._map_projanim.pos = (5 << 4) | 4;
+    p._map_projanim.dst_abs = 1;
+    p._map_projanim.dst_abs_x = 352 + 60;
+    p._map_projanim.dst_abs_z = 352 + 50;
+    p._map_projanim.spotanim = 95;
+    p._map_projanim.end_delay = 66;
+    exec(&fx, &p);
+    CHECK(count_active(&fx.deck->entities.projectile) == 0, "none in the deck's world");
+    CHECK(count_active(&fx.root->entities.projectile) == 1, "one in the root's");
+    proj = World_EntityPoolGet(
+        &fx.root->entities.projectile, World_EntityPoolHead(&fx.root->entities.projectile));
+    CHECK(proj->element_id >= 0 && proj->level == 1, "with its body, on the packet's plane");
+    CHECK(proj->src_x == 51 * 128 + 64 && proj->src_z == 50 * 128 + 64, "from where the boat has the tile");
+    CHECK(proj->dst_x == 60 * 128 + 64 && proj->dst_z == 50 * 128 + 64, "to the sea tile");
+    CHECK(App_DriveEffectProjectiles(fx.app, shots, 8) == 1 && shots[0].src_x == 6405 &&
+              shots[0].dst_x == 352 + 60,
+        "listed as the packet said it");
+
+    memset(&p, 0, sizeof(p));
+    p.packet_type = PKT_NAME_MAP_ANIM;
+    p._map_anim.pos = (5 << 4) | 4;
+    p._map_anim.id = 95;
+    exec(&fx, &p);
+    CHECK(count_active(&fx.deck->entities.spotanim) == 1, "the muzzle's graphic is the deck's");
+    {
+        struct WorldEntity_Spotanim const* s = World_EntityPoolGet(
+            &fx.deck->entities.spotanim, World_EntityPoolHead(&fx.deck->entities.spotanim));
+
+        CHECK(s->element_id >= 0 && ToriDraw_SceneElementGet(fx.app->scene, s->element_id)->pool ==
+                                        TORIDRAW_SCENE_POOL_DYNAMIC_VIEW(3),
+            "and so is its element");
+    }
+
+    /* From the sea at the deck. */
+    WorldviewRegistry_SetActive(&fx.app->worldviews, WORLDVIEW_ROOT);
+    World_ClearProjectilesAndSpotanims(fx.root);
+    fx.app->zone_base = (struct App_ZoneBase){ .base_x = 40, .base_z = 48, .level = 0 };
+    memset(&p, 0, sizeof(p));
+    p.packet_type = PKT_NAME_MAP_PROJANIM;
+    p._map_projanim.pos = (2 << 4) | 3;
+    p._map_projanim.dst_abs = 1;
+    p._map_projanim.dst_abs_level = 1;
+    p._map_projanim.dst_abs_x = 6402;
+    p._map_projanim.dst_abs_z = 6404;
+    p._map_projanim.spotanim = 95;
+    p._map_projanim.end_delay = 66;
+    exec(&fx, &p);
+    proj = World_EntityPoolGet(
+        &fx.root->entities.projectile, World_EntityPoolHead(&fx.root->entities.projectile));
+    CHECK(proj->src_x == 42 * 128 + 64 && proj->dst_x == 48 * 128 + 64 && proj->dst_z == 50 * 128 + 64,
+        "a shot at a deck's tile ends where the boat has it");
+    CHECK(RS_Pending_Listed(fx.app->pending) == 0, "all resident");
+    World_ClearProjectilesAndSpotanims(fx.root);
+    World_ClearProjectilesAndSpotanims(fx.deck);
+    World_EventsClear(fx.root);
+    World_EventsClear(fx.deck);
+    fixture_free(&fx);
+    g_started_count = 0;
+    printf("PASS\n");
+}
+
 /* A deck's scene is rebuilt while a MAP_ANIM's body loads. A deck rebuild
  * keeps its world's spotanim rows (only the root's shift clears them,
  * App_WorldRebuildShift), and a bodiless row's lifetime is not known
@@ -568,52 +707,6 @@ test_obj_specific_held_for_the_new_scene(void)
     printf("PASS\n");
 }
 
-/* A spotanim whose type, model and sequence are here -- what
- * app_entity_spotanim_resident calls resident (a sequence with a frame). */
-static void
-add_resident_spotanim(
-    struct Fixture* fx,
-    int spotanim_id,
-    int model_id)
-{
-    struct ToriRS_Spotanimtype* spot = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*spot));
-    struct ToriRS_Model* m = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m));
-    struct ToriDraw_Animation* anim = calloc(1, sizeof(*anim));
-
-    assert(spot);
-    assert(m);
-    assert(anim);
-    /* One frame of an empty transform: enough to count as loaded. */
-    anim->frame_count = 1;
-    anim->base = calloc(1, sizeof(*anim->base));
-    anim->frames = calloc(1, sizeof(*anim->frames));
-    assert(anim->base);
-    assert(anim->frames);
-    ToriDraw_SceneAnimationAdd(fx->app->scene, 700 + spotanim_id, anim);
-    spot->id = spotanim_id;
-    spot->model = model_id;
-    spot->seq = 700 + spotanim_id;
-    spot->resizeh = spot->resizev = 128;
-    CacheProvider_SpotanimtypeAdd(fx->app->provider, spotanim_id, spot);
-    m->vertex_count = 3;
-    m->face_count = 1;
-    m->vertices_x = ToriMem_Calloc(ToriMem_Assets(), 3, sizeof(*m->vertices_x));
-    m->vertices_y = ToriMem_Calloc(ToriMem_Assets(), 3, sizeof(*m->vertices_y));
-    m->vertices_z = ToriMem_Calloc(ToriMem_Assets(), 3, sizeof(*m->vertices_z));
-    m->vertices_x[1] = 64;
-    m->vertices_z[2] = 64;
-    m->face_indices_a = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_indices_a));
-    m->face_indices_b = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_indices_b));
-    m->face_indices_c = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_indices_c));
-    m->face_indices_b[0] = 1;
-    m->face_indices_c[0] = 2;
-    m->face_colors = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors));
-    m->face_colors_a = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors_a));
-    m->face_colors_b = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors_b));
-    m->face_colors_c = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors_c));
-    CacheProvider_ModelAdd(fx->app->provider, model_id, m);
-}
-
 /* A map graphic or a projectile whose spotanim is resident at its packet has
  * its body put on by the packet, with no task and no load: a task would put
  * it on only in the deferred pass, after the frame is drawn. */
@@ -691,10 +784,14 @@ test_resident_bodies_are_put_on_at_the_packet(void)
 int
 main(void)
 {
+    /* A boat's deck is placed with them. */
+    ToriDraw_InitSinTable();
+    ToriDraw_InitCosTable();
     test_scripted_projectile_exists_at_its_add();
     test_projanim_and_map_anim_exist_at_once();
     test_resident_bodies_are_put_on_at_the_packet();
     test_deck_map_anim_uses_the_deck();
+    test_deck_shots_fly_in_the_root();
     test_deck_map_anim_dropped_by_a_rebuild_takes_its_row();
     test_projanim_specific_held_for_the_new_scene();
     test_obj_specific_held_for_the_new_scene();

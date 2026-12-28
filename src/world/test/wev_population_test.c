@@ -1,3 +1,4 @@
+#include "features/features.h"
 #include "mem/torirs_mem.h"
 #include "engine/world_builder/world_paint.h"
 #include "world/world.h"
@@ -48,6 +49,19 @@ int main(void)
     WorldPaint_RegisterDynamics(paint);painter_paint_bucket(paint->painter,&b,0,0,0);
     CHECK(has(&b,901)); CHECK(has(&b,902)); CHECK(has(&b,903)); CHECK(has(&b,904)); CHECK(has(&b,905));
     CHECK(borrowed_calls==2);
+    /* A deck's graphic draws on the deck's own plane; in the root world only the
+     * player's plane does, and a rev-239 shot on its own. */
+    World_SpotanimSpawn(world,906,1,8,8,0,0,0,30);
+    World_ProjectileSpawn(world,907,1,0,9*128,9*128,10*128,9*128,0,0,0,0,30,0,0,0,0);
+    World_SetFeatures(world,ToriRS_Features_OSRS());
+    WorldPaint_RegisterDynamics(paint);painter_paint_bucket(paint->painter,&b,0,0,0);
+    CHECK(has(&b,906)); CHECK(has(&b,907));
+    paint->foreign_actor_register_fn=NULL;
+    WorldPaint_RegisterDynamics(paint);painter_paint_bucket(paint->painter,&b,0,0,0);
+    CHECK(!has(&b,906)); CHECK(has(&b,907));
+    World_SetFeatures(world,NULL);
+    WorldPaint_RegisterDynamics(paint);painter_paint_bucket(paint->painter,&b,0,0,0);
+    CHECK(!has(&b,907));
     ToriMem_Free(ToriMem_Render(),b.commands);WorldPaint_Free(paint);World_Free(world);
     if(g_failures){ printf("wev_population_test: %d failure(s)\n",g_failures); return 1; }
     puts("flat view population: own/borrowed actors and graphics removed; runtime scenery retained; next-frame restoration PASS");

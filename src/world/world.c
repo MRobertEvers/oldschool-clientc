@@ -5,6 +5,7 @@
 #include "features/features.h"
 
 #include "entity_pathing.h"
+#include "world_set.h"
 #include "mover_text.u.c"
 /* The scenery pool is keyed by scene element index for now; see
  * World_SceneryRegister. */
@@ -1124,14 +1125,88 @@ World_EmitNpcRemoved(
     return true;
 }
 
-static int
-World_ProjectileDstY(
-    struct World* world,
-    const struct WorldEntity_Projectile* p)
+/*
+ * The ground under an end: under the place itself, and for one aboard the root
+ * ground at the hull (deob Statics.method11489). That method first adds the deck
+ * view's own height at the ROOT coordinates, a point no deck's small map holds,
+ * so nothing (class100.method3308's bounds); the planking is never asked.
+ */
+int
+World_ProjectileTargetY(
+    struct World const* world,
+    struct WorldEntity_Projectile const* p)
 {
-    if( world->projectile_terrain_heights )
-        return World_HeightAt(world, p->dst_x, p->dst_z, p->dst_level) - p->end_height;
-    return p->h1 - p->end_height;
+    assert(world);
+    assert(p);
+    if( !world->projectile_terrain_heights )
+        return p->h1 - p->end_height;
+    if( p->dst_over_hull )
+        return World_HeightAt(world, p->dst_hull_x, p->dst_hull_z, p->dst_hull_level) - p->end_height;
+    return World_HeightAt(world, p->dst_x, p->dst_z, p->dst_level) - p->end_height;
+}
+
+bool
+World_ProjectileDeckEnd(
+    struct World const* world,
+    struct WorldEntity_ProjectileDeckTile const* tile,
+    struct World_ProjectileEnd* out)
+{
+    struct WorldEntityFacet_ViewPlacement place = { 0 };
+    int local_x;
+    int local_z;
+    int yaw;
+
+    assert(world);
+    assert(world->set);
+    assert(tile);
+    assert(tile->aboard);
+    assert(out);
+    place.view_id = (int16_t)WorldviewRegistry_HomeViewForAbsTile(
+        world->set->views, tile->tile_x, tile->tile_z, &local_x, &local_z);
+    if( place.view_id == WORLDVIEW_ROOT )
+        return false;
+    place.x = local_x * 128 + 64;
+    place.z = local_z * 128 + 64;
+    if( !WorldSet_ActorRootFrame(world->set, &place, &out->x, &out->z, &yaw) )
+        return false;
+    out->over_hull = WorldSet_HullPlace(
+                         world->set, place.view_id, &out->hull_x, &out->hull_z, &out->hull_level) != 0;
+    return true;
+}
+
+void
+World_ProjectileTakeTarget(
+    struct WorldEntity_Projectile* p,
+    struct World_ProjectileEnd const* end)
+{
+    assert(p);
+    assert(end);
+    p->dst_x = end->x;
+    p->dst_z = end->z;
+    p->dst_over_hull = end->over_hull;
+    if( !end->over_hull )
+        return;
+    p->dst_hull_x = end->hull_x;
+    p->dst_hull_z = end->hull_z;
+    p->dst_hull_level = end->hull_level;
+}
+
+void
+World_ProjectileTakeSource(
+    struct World const* world,
+    struct WorldEntity_Projectile* p,
+    struct World_ProjectileEnd const* end)
+{
+    assert(world);
+    assert(p);
+    assert(end);
+    p->src_x = end->x;
+    p->src_z = end->z;
+    if( !world->projectile_terrain_heights )
+        return;
+    p->h1 = (end->over_hull ? World_HeightAt(world, end->hull_x, end->hull_z, end->hull_level)
+                            : World_HeightAt(world, end->x, end->z, p->level)) -
+            p->start_height;
 }
 
 void
@@ -1140,7 +1215,7 @@ World_ProjectileSetTarget(
     struct WorldEntity_Projectile* p,
     int cycle)
 {
-    int const dst_y = World_ProjectileDstY(world, p);
+    int const dst_y = World_ProjectileTargetY(world, p);
     double const dst_x = (double)p->dst_x;
     double const dst_z = (double)p->dst_z;
     double const dst_y_d = (double)dst_y;
@@ -1444,6 +1519,69 @@ World_ProjectileScriptedRetarget(
     p->retarget_offset_z = offset_z;
     p->retarget_height = height;
     p->retarget_target = target;
+    p->retarget_deck.aboard = false;
+}
+
+void
+World_ProjectileSourceAboard(
+    struct World* world,
+    int idx,
+    int abs_tile_x,
+    int abs_tile_z)
+{
+    struct WorldEntity_Projectile* p;
+    struct World_ProjectileEnd end;
+
+    assert(world);
+    p = World_EntityPoolGet(&world->entities.projectile, idx);
+    assert(p);
+    assert(!p->launched);
+    p->src_deck = (struct WorldEntity_ProjectileDeckTile){ true, abs_tile_x, abs_tile_z };
+    if( World_ProjectileDeckEnd(world, &p->src_deck, &end) )
+        World_ProjectileTakeSource(world, p, &end);
+    World_ProjectileSetTarget(world, p, p->t1);
+}
+
+void
+World_ProjectileTargetAboard(
+    struct World* world,
+    int idx,
+    int abs_tile_x,
+    int abs_tile_z)
+{
+    struct WorldEntity_Projectile* p;
+    struct World_ProjectileEnd end;
+
+    assert(world);
+    p = World_EntityPoolGet(&world->entities.projectile, idx);
+    assert(p);
+    assert(!p->launched);
+    p->dst_deck = (struct WorldEntity_ProjectileDeckTile){ true, abs_tile_x, abs_tile_z };
+    if( World_ProjectileDeckEnd(world, &p->dst_deck, &end) )
+        World_ProjectileTakeTarget(p, &end);
+    World_ProjectileSetTarget(world, p, p->t1);
+}
+
+void
+World_ProjectileRetargetAboard(
+    struct World* world,
+    int idx,
+    int abs_tile_x,
+    int abs_tile_z)
+{
+    struct WorldEntity_Projectile* p;
+    struct World_ProjectileEnd end;
+
+    assert(world);
+    p = World_EntityPoolGet(&world->entities.projectile, idx);
+    assert(p);
+    assert(p->retarget_pending);
+    p->retarget_deck = (struct WorldEntity_ProjectileDeckTile){ true, abs_tile_x, abs_tile_z };
+    if( World_ProjectileDeckEnd(world, &p->retarget_deck, &end) )
+    {
+        p->retarget_dst_x = end.x;
+        p->retarget_dst_z = end.z;
+    }
 }
 
 void
@@ -1951,6 +2089,8 @@ World_ShiftEffectsSince(
         p->dst_z -= fz;
         p->wire_dst_x -= fx;
         p->wire_dst_z -= fz;
+        p->dst_hull_x -= fx;
+        p->dst_hull_z -= fz;
         p->x -= fx;
         p->z -= fz;
         p->origin_x -= (float)fx;

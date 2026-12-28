@@ -936,6 +936,30 @@ World_ProjectileScriptedRetarget(
     int height,
     int target);
 
+/** The projectile's source, target, or pending new target (after
+ *  World_ProjectileScriptedRetarget) is this absolute tile of a deck, and moves
+ *  with it. This world is the root of a set. */
+void
+World_ProjectileSourceAboard(
+    struct World* world,
+    int idx,
+    int abs_tile_x,
+    int abs_tile_z);
+
+void
+World_ProjectileTargetAboard(
+    struct World* world,
+    int idx,
+    int abs_tile_x,
+    int abs_tile_z);
+
+void
+World_ProjectileRetargetAboard(
+    struct World* world,
+    int idx,
+    int abs_tile_x,
+    int abs_tile_z);
+
 /** SCRIPTEDPROJ_CHANGE's freeze half. */
 void
 World_ProjectileScriptedFreeze(
@@ -2331,6 +2355,18 @@ World_Cycle(
     int cycles_elapsed);
 
 /**
+ * A deck's map graphics, `cycles_elapsed` cycles on: all of a deck's World that
+ * runs by itself (deob Statics.method1449 steps each view's list, field1407;
+ * World_Cycle does the root's). `plane` is the view's own (Worldview.level): one
+ * on another plane is taken out, as there.
+ */
+void
+World_CycleDeckGraphics(
+    struct World* world,
+    int plane,
+    int cycles_elapsed);
+
+/**
  * Move every actor along its route by `cycles` worth of travel, where one
  * cycle is 20ms of client time -- rev-239 client.method1894/method3611.
  *
@@ -2384,6 +2420,46 @@ void
 World_ProjectileMove(
     struct WorldEntity_Projectile* p,
     int delta);
+
+/** The height its flight ends at. */
+int
+World_ProjectileTargetY(
+    struct World const* world,
+    struct WorldEntity_Projectile const* p);
+
+/** An end of a projectile, looked up. */
+struct World_ProjectileEnd
+{
+    /** Fine units of the root. */
+    int x;
+    int z;
+    /** Aboard: its height is measured at the hull (x, z, root plane). */
+    bool over_hull;
+    int hull_x;
+    int hull_z;
+    int hull_level;
+};
+
+/** The deck tile where it is now; false when no live deck holds it. */
+bool
+World_ProjectileDeckEnd(
+    struct World const* world,
+    struct WorldEntity_ProjectileDeckTile const* tile,
+    struct World_ProjectileEnd* out);
+
+/** Aim `p` at `end`. */
+void
+World_ProjectileTakeTarget(
+    struct WorldEntity_Projectile* p,
+    struct World_ProjectileEnd const* end);
+
+/** Launch `p` from `end`: the start's place, and its height over the ground
+ *  there. */
+void
+World_ProjectileTakeSource(
+    struct World const* world,
+    struct WorldEntity_Projectile* p,
+    struct World_ProjectileEnd const* end);
 
 /* ---- a few zones built again ---------------------------------------------- */
 

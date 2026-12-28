@@ -1723,15 +1723,19 @@ app_wev_evict_view_actors(
 }
 
 /**
- * Re-publish every live non-root view's painter dynamics, once per tick.
+ * What every live non-root view does once per tick: its map graphics run their
+ * `cycles`, and its painter dynamics are published again.
  *
- * Only the root world is cycled (App_WorldTick); a deck advances no simulation
- * of its own. But `painter_reset_to_static` is what clears last frame's actors
- * and nested hulls off a deck's painter, so a view that never gets this pass
- * accumulates every actor that ever stood on it.
+ * Only the root world is cycled (App_WorldTick): the actors aboard are its
+ * records, and every projectile flies in it. The graphics are the deck's own.
+ * `painter_reset_to_static` is what clears last frame's actors and nested hulls
+ * off a deck's painter, so a view that never gets this pass accumulates every
+ * actor that ever stood on it.
  */
 void
-app_wev_cycle_views(struct App* app)
+app_wev_cycle_views(
+    struct App* app,
+    int cycles)
 {
     assert(app);
 
@@ -1743,9 +1747,11 @@ app_wev_cycle_views(struct App* app)
             continue;
         view = WorldviewRegistry_Get(&app->worldviews, id);
         assert(view->world);
-        if( !view->builder->paint->painter )
-            continue;
-        WorldPaint_RegisterDynamics(view->builder->paint);
+        World_CycleDeckGraphics(view->world, view->level, cycles);
+        if( view->builder->paint->painter )
+            WorldPaint_RegisterDynamics(view->builder->paint);
+        /* The started ones' animations, the ended ones' elements. */
+        App_WorldDrainEntityRemovedFor(app, view->world);
     }
 }
 

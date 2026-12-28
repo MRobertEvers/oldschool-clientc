@@ -197,9 +197,7 @@ app_world_frame(
     app_effects_curves_give(app, world, cycles);
     World_Cycle(world, cycles);
     WorldPaint_RegisterDynamics(app->world_builder->paint);
-    /* Only the root world is cycled; a deck advances nothing of its own but
-     * still needs its painter's dynamic half rebuilt every tick. */
-    app_wev_cycle_views(app);
+    app_wev_cycle_views(app, cycles);
     App_WorldDrainEntityRemoved(app);
 
     app_world_sync_positions(app);

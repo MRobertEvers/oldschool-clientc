@@ -1554,21 +1554,20 @@ World_CycleUpdateNpcs(
  * `> 0`, method6893 is `-id - 1`). Returns false when the actor is not
  * currently synced.
  *
- * A target drawn by a world-entity view stands at a projected root position,
+ * An actor drawn by a world-entity view stands at a projected root position,
  * and a HOMED rider's draw position is deck-local outright -- both answered by
  * the same root-frame hook the facing math uses. The projectile lives in the
- * ROOT world (deob: one world per projectile), so its ends must too; without
- * this an arrow chasing a rider re-aims at deck-local numbers and flies at the
- * map corner. `*on_deck` says the actor rides a view, whose ground this world
- * cannot sample.
+ * ROOT world (deob: one list for the client, stepped in the root scene), so its
+ * ends must too; without this an arrow chasing a rider re-aims at deck-local
+ * numbers and flies at the map corner. A homed rider's height is measured at the
+ * hull, as any deck end's is (World_ProjectileTargetY); one whose view is gone
+ * is not there.
  */
 static bool
 World_ProjectileActorAt(
     struct World* world,
     int wire_id,
-    int* out_x,
-    int* out_z,
-    bool* on_deck)
+    struct World_ProjectileEnd* out)
 {
     struct WorldEntityFacet_DrawPosition const* dst = NULL;
     struct WorldEntityFacet_ViewPlacement const* placement = NULL;
@@ -1595,14 +1594,20 @@ World_ProjectileActorAt(
     if( !dst )
         return false;
 
-    *out_x = (int)dst->x;
-    *out_z = (int)dst->z;
-    *on_deck = placement && placement->view_id != 0;
-    if( *on_deck && world->set )
+    *out = (struct World_ProjectileEnd){ .x = (int)dst->x, .z = (int)dst->z };
+    if( placement->view_id != 0 && world->set )
     {
         int frame_yaw = 0;
+        int const in_root =
+            WorldSet_ActorRootFrame(world->set, placement, &out->x, &out->z, &frame_yaw);
 
-        WorldSet_ActorRootFrame(world->set, placement, out_x, out_z, &frame_yaw);
+        if( placement->home_view != 0 )
+        {
+            if( !in_root )
+                return false;
+            out->over_hull = WorldSet_HullPlace(world->set, placement->view_id, &out->hull_x,
+                                 &out->hull_z, &out->hull_level) != 0;
+        }
     }
     return true;
 }
@@ -1616,33 +1621,34 @@ World_ProjectileActorAt(
  * which matters here because entity slots go briefly unresolved across a
  * rebuild. rev-239's method8271 falls back to the packet's own destination
  * coordinate, so a target that vanishes mid-flight pulls the arc back to the
- * cast tile. */
+ * cast tile.
+ *
+ * A destination on a deck is looked up every cycle too, so the shot follows a
+ * boat that sails or turns. When the boat has left, the reference takes the
+ * staging tile for one of the root (class61.method1423 answers the root view) and
+ * the shot veers off the map; here it goes on to where the deck last was. */
 static void
 World_ProjectileTrackTarget(
     struct World* world,
     struct WorldEntity_Projectile* proj)
 {
-    int fx;
-    int fz;
-    bool on_deck;
-
-    if( proj->target == WORLD_PROJECTILE_TARGET_NONE )
-        return;
-
-    if( !World_ProjectileActorAt(world, proj->target, &fx, &fz, &on_deck) )
-    {
-        if( World_ProjectileModel(world) == TORIRS_PROJECTILE_MODEL_REV239 )
-        {
-            proj->dst_x = proj->wire_dst_x;
-            proj->dst_z = proj->wire_dst_z;
-        }
-        return;
-    }
+    struct World_ProjectileEnd end = { 0 };
+    bool const homes = proj->target != WORLD_PROJECTILE_TARGET_NONE;
 
     /* dst_level stays the projectile's destination level: the reference
      * samples the target's height on the packet's level, not the entity's. */
-    proj->dst_x = fx;
-    proj->dst_z = fz;
+    if( homes && World_ProjectileActorAt(world, proj->target, &end) )
+        World_ProjectileTakeTarget(proj, &end);
+    else if( proj->dst_deck.aboard )
+    {
+        if( World_ProjectileDeckEnd(world, &proj->dst_deck, &end) )
+            World_ProjectileTakeTarget(proj, &end);
+    }
+    else if( homes && World_ProjectileModel(world) == TORIRS_PROJECTILE_MODEL_REV239 )
+    {
+        end = (struct World_ProjectileEnd){ .x = proj->wire_dst_x, .z = proj->wire_dst_z };
+        World_ProjectileTakeTarget(proj, &end);
+    }
 }
 
 /*
@@ -1650,29 +1656,23 @@ World_ProjectileTrackTarget(
  * projectile is live, its start is read off the SOURCE actor where it stands
  * then -- not where the packet found it -- so a shot from a caster that walked
  * during the start delay leaves from the caster. Only MapProjAnimV2 names a
- * source; a classic packet leaves `source` NONE and the spawn tile stands.
+ * source; a classic packet leaves `source` NONE and the spawn tile stands. A
+ * source tile on a deck is where the deck has carried it by then.
  *
- * The start height is re-sampled from the ground under the new position. A
- * source riding a boat keeps its spawn height: the spawn composed it from the
- * deck (app_world_ground_composed), which this world's height hook cannot.
+ * The start height is re-sampled from the ground under the new position.
  */
 static void
 World_ProjectileTrackSource(
     struct World* world,
     struct WorldEntity_Projectile* proj)
 {
-    int fx;
-    int fz;
-    bool on_deck;
+    struct World_ProjectileEnd end = { 0 };
 
     assert(!proj->launched);
-    assert(proj->source != WORLD_PROJECTILE_TARGET_NONE);
-    if( !World_ProjectileActorAt(world, proj->source, &fx, &fz, &on_deck) )
-        return;
-    proj->src_x = fx;
-    proj->src_z = fz;
-    if( !on_deck && world->projectile_terrain_heights )
-        proj->h1 = World_HeightAt(world, fx, fz, proj->level) - proj->start_height;
+    if( (proj->source != WORLD_PROJECTILE_TARGET_NONE &&
+            World_ProjectileActorAt(world, proj->source, &end)) ||
+        (proj->src_deck.aboard && World_ProjectileDeckEnd(world, &proj->src_deck, &end)) )
+        World_ProjectileTakeSource(world, proj, &end);
 }
 
 static void
@@ -1737,6 +1737,10 @@ World_ProjectileApplyRetarget(
     proj->dst_offset_z = proj->retarget_offset_z;
     proj->end_height = proj->retarget_height;
     proj->target = proj->retarget_target;
+    proj->wire_dst_x = proj->retarget_dst_x;
+    proj->wire_dst_z = proj->retarget_dst_z;
+    proj->dst_deck = proj->retarget_deck;
+    proj->dst_over_hull = false;
     proj->retarget_pending = false;
 }
 
@@ -1903,8 +1907,7 @@ World_ProjectileScriptedStep(
 
     if( !proj->launched )
     {
-        if( proj->source != WORLD_PROJECTILE_TARGET_NONE )
-            World_ProjectileTrackSource(world, proj);
+        World_ProjectileTrackSource(world, proj);
         proj->origin_x = (float)(proj->src_x + proj->src_offset_x);
         proj->origin_y = (float)proj->h1;
         proj->origin_z = (float)(proj->src_z + proj->src_offset_z);
@@ -1915,9 +1918,7 @@ World_ProjectileScriptedStep(
     }
 
     World_ProjectileTrackTarget(world, proj);
-    target_y = world->projectile_terrain_heights
-                   ? World_HeightAt(world, proj->dst_x, proj->dst_z, proj->dst_level) - proj->end_height
-                   : proj->h1 - proj->end_height;
+    target_y = World_ProjectileTargetY(world, proj);
     dir[0] = (float)(proj->dst_x + proj->dst_offset_x) - proj->origin_x;
     dir[1] = (float)target_y - proj->origin_y;
     dir[2] = (float)(proj->dst_z + proj->dst_offset_z) - proj->origin_z;
@@ -2040,7 +2041,7 @@ World_CycleUpdateProjectiles(
 
         if( cycles_elapsed > 0 )
         {
-            if( !p->launched && p->source != WORLD_PROJECTILE_TARGET_NONE )
+            if( !p->launched )
                 World_ProjectileTrackSource(world, p);
             World_ProjectileTrackTarget(world, p);
             World_ProjectileSetTarget(world, p, p->cycle);
@@ -2232,4 +2233,26 @@ World_Cycle(
     World_CycleUpdateProjectiles(world, cycles_elapsed);
     World_CycleUpdateSpotanims(world, cycles_elapsed);
 
+}
+
+void
+World_CycleDeckGraphics(
+    struct World* world,
+    int plane,
+    int cycles_elapsed)
+{
+    struct World_EntityPool* pool;
+
+    assert(world);
+    pool = &world->entities.spotanim;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; )
+    {
+        int const next = World_EntityPoolNext(pool, i);
+        struct WorldEntity_Spotanim const* const s = World_EntityPoolGet(pool, i);
+
+        if( s->level != plane )
+            World_SpotanimDespawn(world, i);
+        i = next;
+    }
+    World_CycleUpdateSpotanims(world, cycles_elapsed);
 }

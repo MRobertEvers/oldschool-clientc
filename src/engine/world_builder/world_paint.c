@@ -7,6 +7,7 @@
 #include "telemetry/telemetry.h"
 #include "engine/world_builder/world_paint.h"
 
+#include "features/features.h"
 #include "mem/torirs_mem.h"
 #include "painters/painters.h"
 #include "toridraw_scene.h"
@@ -572,8 +573,15 @@ worldpaint_register(struct WorldPaint* paint)
                         p->element_id, p->cycle, p->t1, p->t2, p->level, local_level,
                         (int)p->x >> 7, (int)p->z >> 7, (int)p->y);
         }
-        /* Reference addProjectiles: unlink when level !== minusedlevel. */
-        if( !p || p->element_id < 0 || p->cycle < p->t1 || p->level != local_level )
+        if( !p || p->element_id < 0 || p->cycle < p->t1 )
+            continue;
+        /* rev 239 adds every projectile, on its own plane (Statics.method4319,
+         * field374): a shot fired from a deck flies on the deck's plane, over a
+         * sea whose player stands on another. The classic addProjectiles unlinks
+         * one whose level is not minusedlevel. */
+        int const proj_level =
+            World_ProjectileModel(world) == TORIRS_PROJECTILE_MODEL_REV239 ? p->level : local_level;
+        if( p->level != proj_level )
             continue;
         struct WorldPaint_Footprint footprint;
         if( !WorldPaint_EntityFootprint(
@@ -589,7 +597,7 @@ worldpaint_register(struct WorldPaint* paint)
             paint->painter,
             footprint.sx,
             footprint.sz,
-            local_level,
+            proj_level,
             p->element_id,
             footprint.size_x,
             footprint.size_z,
@@ -601,8 +609,13 @@ worldpaint_register(struct WorldPaint* paint)
          si = World_EntityPoolNext(pool, si) )
     {
         struct WorldEntity_Spotanim* s = World_EntityPoolGet(pool, si);
-        /* Reference addMapAnim: unlink when level !== minusedlevel. */
-        if( !s || s->element_id < 0 || !s->active || s->level != local_level )
+        if( !s || s->element_id < 0 || !s->active )
+            continue;
+        /* Reference addMapAnim: unlink when level !== minusedlevel. A deck has
+         * none (as for its ground items above): its graphics draw at their own
+         * plane, which World_CycleDeckGraphics keeps to the view's. */
+        int const spot_level = paint->foreign_actor_register_fn ? s->level : local_level;
+        if( s->level != spot_level )
             continue;
         int grid_x = (int)(s->draw_position.x >> 7);
         int grid_z = (int)(s->draw_position.z >> 7);
@@ -661,7 +674,7 @@ worldpaint_register(struct WorldPaint* paint)
                 paint->painter,
                 sx,
                 sz,
-                local_level,
+                spot_level,
                 s->element_id,
                 size_x,
                 size_z,

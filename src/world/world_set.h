@@ -51,6 +51,21 @@ WorldSet_ActorRootFrame(
     int* out_frame_yaw);
 
 /**
+ * Where the hull carrying `view_id` floats, in the ROOT frame's fine units, and
+ * the root plane it floats on: the point a height above that deck is measured
+ * from (deob Statics.method11489: the root ground under the world entity).
+ * Returns 0, the outputs untouched, for the root and for a dead or nested view.
+ * `set` is required.
+ */
+int
+WorldSet_HullPlace(
+    struct WorldSet const* set,
+    int view_id,
+    int* out_fine_x,
+    int* out_fine_z,
+    int* out_level);
+
+/**
  * A view's staging base -- the absolute tile its view-local coordinates are
  * relative to (REBUILD_WORLDENTITY's header). A homed actor's FaceSquare
  * arrives in absolute (staging) coordinates while its own position is

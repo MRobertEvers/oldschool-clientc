@@ -435,8 +435,22 @@ zone_packet_is_effect(enum GameProtoPktName name)
            name == PKT_NAME_SCRIPTEDPROJ_CHANGE;
 }
 
+/* Is this absolute tile one of a live boat's deck? */
+static bool
+zone_tile_on_deck(
+    struct App* app,
+    int abs_x,
+    int abs_z)
+{
+    int local_x;
+    int local_z;
+
+    return App_WevHomeViewForAbsTile(app, abs_x, abs_z, &local_x, &local_z) != WORLDVIEW_ROOT;
+}
+
 /* Is the effect `name` (zone_packet_is_effect) wholly on the drawn scene:
- * its source tile, and a projectile's landing tile? */
+ * its source tile, and a projectile's landing tile (a deck's is: the deck
+ * floats on it)? */
 static int
 zone_effect_on_scene(
     struct App* app,
@@ -468,12 +482,16 @@ zone_effect_on_scene(
             int const dx = p->dst_abs ? RS_SceneFrame_PlaceAbsX(frame, p->dst_abs_x) : sx + p->dx_offset;
             int const dz = p->dst_abs ? RS_SceneFrame_PlaceAbsZ(frame, p->dst_abs_z) : sz + p->dz_offset;
 
+            if( p->dst_abs && zone_tile_on_deck(app, p->dst_abs_x, p->dst_abs_z) )
+                return 1;
             return RS_SceneFrame_InScene(dx, dz, size);
         }
         if( name == PKT_NAME_SCRIPTEDPROJ_ADD )
         {
             struct PktScriptedProjAdd const* p = payload;
 
+            if( zone_tile_on_deck(app, p->target_x, p->target_z) )
+                return 1;
             return RS_SceneFrame_InScene(
                 RS_SceneFrame_PlaceAbsX(frame, p->target_x), RS_SceneFrame_PlaceAbsZ(frame, p->target_z), size);
         }
@@ -1357,8 +1375,8 @@ exec_zone_map_projanim(
     struct App* app = ctx->app;
     int tile_x, tile_z, level;
     int src_tx, src_tz, dst_tx, dst_tz, src_level;
-    /* Absolute coords are the named view's: the root's scene frame, or a
-     * deck's own. */
+    /* The source tile is the named view's, the root scene's or a deck's own;
+     * either end may be in another (App_WorldProjectileSpawn). */
     struct RS_SceneFrame const frame = zone_frame(app, at->view);
     zone_tile_at(at, pkt->pos, &tile_x, &tile_z, &level);
     src_tx = tile_x;
@@ -1419,11 +1437,11 @@ exec_zone_map_projanim(
     /* The projectile exists and flies from now; its body lands later. */
     (void)App_WorldProjectileSpawn(
         app,
-        src_tx,
-        src_tz,
+        RS_SceneFrame_PlacedToAbsX(&frame, src_tx),
+        RS_SceneFrame_PlacedToAbsZ(&frame, src_tz),
         src_level,
-        dst_tx,
-        dst_tz,
+        RS_SceneFrame_PlacedToAbsX(&frame, dst_tx),
+        RS_SceneFrame_PlacedToAbsZ(&frame, dst_tz),
         level,
         pkt->spotanim,
         pkt->src_height,
@@ -1475,13 +1493,12 @@ exec_zone_obj_uncustomise(
 static void
 exec_zone_scriptedproj_change(
     struct AppGameProtoCtx const* ctx,
-    struct ZoneAt const* at,
     struct PktScriptedProjChange const* pkt)
 {
     /* Deob class278.field3434 -> class56.method1481; an absent slot is
      * ignored there too. */
     struct App* app = ctx->app;
-    struct World* world = App_ActiveWorldview(app)->world;
+    struct World* world = app->world;
     int const idx = World_ProjectileFindScriptedSlot(world, pkt->slot);
 
     if( idx < 0 )
@@ -1489,20 +1506,16 @@ exec_zone_scriptedproj_change(
     /* The projectile exists from its ADD on, whether or not its body has
      * landed, so a CHANGE right behind the ADD finds it. */
     if( pkt->target_x != -1 )
-    {
-        struct RS_SceneFrame const frame = zone_frame(app, at->view);
-
-        World_ProjectileScriptedRetarget(
-            world,
+        App_WorldScriptedProjRetarget(
+            app,
             idx,
-            RS_SceneFrame_PlaceAbsX(&frame, pkt->target_x) * 128 + 64,
-            RS_SceneFrame_PlaceAbsZ(&frame, pkt->target_z) * 128 + 64,
+            pkt->target_x,
+            pkt->target_z,
             pkt->target_level,
             pkt->target_offset_x,
             pkt->target_offset_z,
             pkt->target_height,
             pkt->target);
-    }
     if( pkt->freeze_cycles != -1 )
         World_ProjectileScriptedFreeze(
             world, idx, pkt->freeze_cycles, pkt->delete_on_freeze_end != 0);
@@ -1515,8 +1528,7 @@ exec_zone_scriptedproj_add(
     struct PktScriptedProjAdd const* pkt)
 {
     /* Rev-241 scripted projectile (deob class278.field3437 -> new class56):
-     * the source is the zone tile, the target an absolute coord taken to
-     * scene tiles against the rebuild origin as MAP_PROJANIM's is. */
+     * the source is the zone tile, the target an absolute coord. */
     struct App* app = ctx->app;
     int tile_x, tile_z, level;
     struct RS_SceneFrame const frame = zone_frame(app, at->view);
@@ -1527,7 +1539,7 @@ exec_zone_scriptedproj_add(
      * use keeps its projectile and the packet does nothing else. The
      * projectile exists from its ADD on, so an ADD right behind another
      * for the same slot sees it, loaded or not. */
-    if( World_ProjectileFindScriptedSlot(App_ActiveWorldview(app)->world, pkt->slot) >= 0 )
+    if( World_ProjectileFindScriptedSlot(app->world, pkt->slot) >= 0 )
         return;
     app_rebuild_rig_note_effect(
         app,
@@ -1556,15 +1568,15 @@ exec_zone_scriptedproj_add(
             pkt->start_delay - ctx->age_cycles > 0 ? pkt->start_delay - ctx->age_cycles : 0,
             pkt->end_delay - ctx->age_cycles);
     sp = (struct WorldEntity_ScriptedProjSpec){
-        .src_x = tile_x,
-        .src_z = tile_z,
+        .src_x = RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
+        .src_z = RS_SceneFrame_PlacedToAbsZ(&frame, tile_z),
         .src_level = level,
         .src_offset_x = pkt->source_offset_x,
         .src_offset_z = pkt->source_offset_z,
         .src_height = pkt->source_height,
         .source = pkt->source,
-        .dst_x = RS_SceneFrame_PlaceAbsX(&frame, pkt->target_x),
-        .dst_z = RS_SceneFrame_PlaceAbsZ(&frame, pkt->target_z),
+        .dst_x = pkt->target_x,
+        .dst_z = pkt->target_z,
         .dst_level = pkt->target_level,
         .dst_offset_x = pkt->target_offset_x,
         .dst_offset_z = pkt->target_offset_z,
@@ -1669,7 +1681,7 @@ exec_zone_sub_packet_at(
         exec_zone_obj_uncustomise(ctx, at, payload);
         break;
     case PKT_NAME_SCRIPTEDPROJ_CHANGE:
-        exec_zone_scriptedproj_change(ctx, at, payload);
+        exec_zone_scriptedproj_change(ctx, payload);
         break;
     case PKT_NAME_SCRIPTEDPROJ_ADD:
         exec_zone_scriptedproj_add(ctx, at, payload);
