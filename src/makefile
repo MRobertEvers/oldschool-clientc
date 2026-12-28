@@ -7330,6 +7330,22 @@ test-coop-bridge: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/coop_bridge_test coop/test/coop_bridge_test.c \
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/coop_bridge_test $(COOP_ROOT)
+# The join with its children's work on the worker: reverse landings, a refused
+# one, one shared with a row of the want table, a scope cancelled in the middle,
+# and the task behind (COOP_ROOT holds cache.osrs242). Built from its sources
+# alone, so that the sanitizer's build sees all of it.
+TASK_JOIN_WORKER_SRCS = $(filter-out coop/test/%,$(COOP_KINDS_TEST_SRCS)) \
+	game/test/task_join_worker_test.c game/rs_pending.c engine/asset_requests.c coop/bridge/coop_bridge.c coop/bridge/coop_fetch.c
+.PHONY: test-task-join-worker test-task-join-worker-tsan
+test-task-join-worker: $(TASKWORKER_TEST_OBJS) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_join_worker_test \
+		$(TASK_JOIN_WORKER_SRCS) $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TEST_LIBS)
+	./$(OBJ_DIR)/task_join_worker_test $(COOP_ROOT)
+test-task-join-worker-tsan: $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TSAN_SHIM) | $(OBJ_DIR)
+	$(COOP_SIM_CC) -O1 -g -fsanitize=thread -o $(OBJ_DIR)/task_join_worker_test_tsan $(TASK_JOIN_WORKER_SRCS) \
+		$(RSCACHE_UNITY_SRC) -I$(REPO_ROOT)/3rd/bzip -I$(REPO_ROOT)/3rd/miniz -I$(REPO_ROOT)/3rd/xteas -w \
+		$(filter-out $(OBJ_DIR)/rscache_unity.o,$(TASKWORKER_TEST_OBJS)) $(TASKWORKER_TEST_LIBS)
+	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/task_join_worker_test_tsan $(COOP_ROOT) 5
 # What the store reads for a key, in every space of keys (COOP_ROOT holds
 # cache.osrs242, cache.rs254_zuk and cache.osrs184).
 test-coop-fetch: $(OBJS_NO_MAIN) | $(OBJ_DIR)
