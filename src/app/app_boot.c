@@ -496,8 +496,9 @@ app_boot_bar_caption(
 }
 
 /* How long the boot spends on the config store's build before it lets a
- * frame be drawn (a real-time run only): half a 60 Hz frame. */
-#define APP_BOOT_CFGSTORE_SLICE_US 8000u
+ * frame be drawn (a real-time run only). Nothing on the screen moves but the
+ * bar, and a frame costs the boot its present. */
+#define APP_BOOT_CFGSTORE_SLICE_US 100000u
 
 /* The store's build has finished: the provider takes the store, and what it
  * was built from goes. One line in the log: its size and digest, which are
@@ -666,6 +667,19 @@ app_login_warm_wanted(struct App* app)
     return app->provider && app->cfg.cache_kind != APP_CACHE_DAT1;
 }
 
+/* Ask for all of them (counted on `warm_join`): how many are not here yet. */
+static int
+app_login_warm_ask(struct Task_AppBoot* self)
+{
+    int asked = 0;
+
+    for( int i = 0; i < DAT2_CONFIG_WARM_GROUPS; i++ )
+        if( !Dat2_ConfigWarmIsResident(self->app->provider, i) &&
+            Task_Spawn(&self->task, CreateTask_Dat2ConfigWarm(self->app->provider, i), &self->warm_join) )
+            asked++;
+    return asked;
+}
+
 static int
 Task_AppBoot_Run(
     struct ToriRS_Task* base,
@@ -722,6 +736,12 @@ Task_AppBoot_Run(
     }
     if( app->cfg.cache_kind != APP_CACHE_DAT1 && !CacheProvider_HasCfgStore(app->provider) )
     {
+        /* The login's config groups are the worker thread's to unpack while this
+         * thread builds the store; the frame is what sends them there. (Awaited
+         * below, at "Loading config".) */
+        if( app_login_warm_wanted(app) && !App_FrameLocked(app) && app_login_warm_ask(self) > 0 )
+            PT_TASK_YIELD_TO_RENDER(
+                TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
         ToriRS_BootTelemetry_Mark("cfgstore:build");
         self->cfgstore_staged =
             CfgStore_StagedNew(&self->cfgstore_containers, CacheProvider_Profile(app->provider));
@@ -1320,8 +1340,9 @@ Task_AppBoot_Run(
         app_world_load_begin(app, NULL, 0);
 
     /*
-     * "Loading config": the login's four config groups, one at a time with a
-     * frame between so the bar draws (app_login_warm_wanted). Each is read by
+     * "Loading config": the login's four config groups: those asked for before
+     * the store's build, then what is left, one at a time with a frame between
+     * so the bar draws (app_login_warm_wanted). Each is read by
      * a child on the parallel queue whose read takes the worker thread's
      * latency on (IOItem_Cache::off_thread_ok): with a worker thread up and
      * the run unlocked its decompression goes there and the bar keeps
@@ -1338,6 +1359,7 @@ Task_AppBoot_Run(
         }
         self->warm_t0_us = TaskWorker_NowUs();
         self->warm_split = 0;
+        PT_TASK_JOIN(warm_join);
         for( self->warm_at = 0; self->warm_at < DAT2_CONFIG_WARM_GROUPS; self->warm_at++ )
         {
             if( Dat2_ConfigWarmIsResident(app->provider, self->warm_at) )
