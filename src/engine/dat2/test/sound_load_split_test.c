@@ -111,17 +111,6 @@ cpu_now(void* data)
 #define LONGEST_RENDER_STEP_DIVISOR 5
 #define LONGEST_READ_STEP_DIVISOR 8
 
-static int
-queue_has(
-    struct ToriRS_TaskQueue const* queue,
-    char const* name)
-{
-    for( struct ToriRS_Task const* t = queue->head; t; t = t->next )
-        if( strcmp(t->name, name) == 0 )
-            return 1;
-    return 0;
-}
-
 static void
 runner_init(
     struct TaskRunner* runner,
@@ -315,9 +304,9 @@ test_a_detached_render_is_sliced(
 
         CoopBridge_Pump(lane.coop, lane.threads);
         (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
-        if( queue_has(lane.parallel.queue, "CoopStep") )
+        if( lane.parallel.queue->sealed )
             render_on_asset_queue = 1;
-        if( queue_has(lane.background.queue, "CoopStep") )
+        if( lane.background.queue->sealed->count > 0 )
             render_frames++;
         (void)TaskRunner_RunUntil(&lane.background, g_now_us + 2000);
         frames++;

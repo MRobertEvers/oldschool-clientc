@@ -709,7 +709,7 @@ test_a_task_without_its_turn_is_caught(void)
     (void)TaskRunner_StepUntil(&runner, clock.now_us + 1);
     CHECK(TaskRunner_PumpEnd(&runner, "test") == 0);
     for( struct ToriRS_Task* t = runner.queue->head; t; t = t->next )
-        CHECK(t->turn == runner.pump);
+        CHECK(t->ready.turn == runner.pump);
     runner_free(&runner);
     CHECK(dies_by_abort(background_task_left_unstepped));
 }

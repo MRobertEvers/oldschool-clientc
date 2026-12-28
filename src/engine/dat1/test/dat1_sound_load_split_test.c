@@ -77,17 +77,6 @@ cpu_now(void* data)
     return (uint64_t)ts.tv_sec * 1000000u + (uint64_t)ts.tv_nsec / 1000u;
 }
 
-static int
-queue_has(
-    struct ToriRS_TaskQueue const* queue,
-    char const* name)
-{
-    for( struct ToriRS_Task const* t = queue->head; t; t = t->next )
-        if( strcmp(t->name, name) == 0 )
-            return 1;
-    return 0;
-}
-
 static void
 runner_init(
     struct TaskRunner* runner,
@@ -298,9 +287,9 @@ test_a_detached_render(
 
         CoopBridge_Pump(lane.coop, lane.threads);
         (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
-        if( queue_has(lane.parallel.queue, "CoopStep") )
+        if( lane.parallel.queue->sealed )
             ran_on_asset_queue = 1;
-        if( queue_has(lane.background.queue, "CoopStep") )
+        if( lane.background.queue->sealed->count > 0 )
             render_frames++;
         (void)TaskRunner_RunUntil(&lane.background, g_now_us + 2000);
         frames++;
@@ -462,7 +451,7 @@ test_units_per_step(char const* root)
              * deferred queue's slice. */
             CoopBridge_Pump(lane.coop, lane.threads);
             (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
-            if( queue_has(lane.background.queue, "CoopStep") )
+            if( lane.background.queue->sealed->count > 0 )
                 render_frames++;
             (void)TaskRunner_RunUntil(&lane.background, cpu_now(NULL));
             frames++;

@@ -1327,7 +1327,7 @@ App_RunBackground(
 
     assert(app);
     /* The common case, every frame: nothing queued, nothing read. */
-    if( !app->background_runner.queue->head )
+    if( ToriRS_TaskQueue_Empty(app->background_runner.queue) )
         return;
     app_background_entry_check(app, 0);
     t0 = TaskRunner_Now(&app->background_runner);
@@ -1404,7 +1404,7 @@ app_slice_background(
     struct App* app,
     int before_picture)
 {
-    if( !app->background_runner.queue->head )
+    if( ToriRS_TaskQueue_Empty(app->background_runner.queue) )
         return;
     app_contract_note_background_floor();
     g_job_tally.in_floor = before_picture;
@@ -1495,7 +1495,7 @@ bool
 App_SlicedWaits(struct App const* app)
 {
     assert(app);
-    return app->background_runner.queue->head || RS_Pending_Working(app->pending) ||
+    return !ToriRS_TaskQueue_Empty(app->background_runner.queue) || RS_Pending_Working(app->pending) ||
            Platform_IO_BudgetHeld(app->frame_runner.px) > 0 || App_WorldStreaming(app);
 }
 

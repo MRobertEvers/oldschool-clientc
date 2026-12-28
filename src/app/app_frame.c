@@ -96,6 +96,9 @@ app_detached_waits_on_work(const struct App* app)
 {
     assert(app);
     assert(app->background_runner.queue);
+    /* They are on no queue, and the loop is to give them what is left of the frame. */
+    if( ToriRS_TaskQueue_SealedReady(app->background_runner.queue) )
+        return 1;
     for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
     {
         if( app_deferred_not_detached(t) )
@@ -184,6 +187,8 @@ app_queue_busy(
     assert(runner);
     if( !runner->queue )
         return 0;
+    if( ready_counts && ToriRS_TaskQueue_SealedReady(runner->queue) )
+        return 1;
     for( task = runner->queue->head; task; task = task->next )
         if( app_task_waits_on_work(task) || (ready_counts && !task->parked) )
             return 1;
@@ -365,7 +370,8 @@ app_taskq_queue_len(struct TaskRunner const* runner)
 
     for( struct ToriRS_Task const* t = runner->queue ? runner->queue->head : NULL; t; t = t->next )
         n++;
-    return n;
+    /* And the sealed ones that have their turns among them. */
+    return n + (runner->queue && runner->queue->sealed ? runner->queue->sealed->count : 0);
 }
 
 /* The frame's deferred pass, as TORIRS_TASKQ_STATS reports it: how long it

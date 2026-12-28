@@ -467,6 +467,14 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
         };
         f->loop_wait = ToriRS_Pacer_LoopWait(&wait_in);
     }
+    /* What the frame has left is a ready sealed task's, and only a wait in naps gives it
+     * more than one slice. A frame-locked run decides this too, and gives it no more. */
+    if( f->loop_wait == TORIRS_LOOP_WAIT_SLEEP &&
+        ToriRS_TaskQueue_SealedReady(host->app.background_runner.queue) )
+    {
+        TaskRunner_ContractBreach("the loop sleeps a frame out with a sealed task ready (App_AsyncPending)");
+        assert(0 && "the loop sleeps with a sealed task ready");
+    }
     /* A frame-locked run (GameClock_FrameLocked) sleeps a NAP out whole: the
      * pumps between naps would move the parallel and background queues by
      * however many naps the wall clock fitted in, and such a run's frames

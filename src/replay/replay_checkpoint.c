@@ -196,6 +196,8 @@ ReplayCheckpoint_CanTake(
                  app->frame_runner.queue->head->name);
         reason = runner_why;
     }
+    else if( ToriRS_TaskQueue_SealedReady(app->background_runner.queue) )
+        reason = "a sealed task has work to do";
     else if( replay_checkpoint_detached_pending(app) )
     {
         static char deferred_why[96];

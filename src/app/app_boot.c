@@ -349,7 +349,7 @@ App_BootWait(struct App* app)
          * frame loop here, this drain gives it its time, and the boot is not
          * settled while any of it can still run: only a queue whose every
          * task is parked (on a trigger, a cycle or another queue) is done. */
-        if( app->background_runner.queue->head )
+        if( !ToriRS_TaskQueue_Empty(app->background_runner.queue) )
             deferred_stat = TaskRunner_RunUntil(&app->background_runner, 0);
         App_ContinuationsAsk(app);
         App_ContinuationsLandAll(app);

@@ -57,8 +57,9 @@ struct CoopBridge
     int unpacks_answered;
     /* The order trace, in a TASK_PROFILING build that writes one. */
     struct TaskOrder const* order;
-    /* The queued task that steps the loop, and the one that lands. */
-    struct ToriRS_Task* stepping;
+    /* The row of each kind among the background queue's tasks. */
+    int rows[COOP_KIND_COUNT];
+    /* The queued task that lands. */
     struct ToriRS_Task* landing;
 };
 
@@ -118,8 +119,6 @@ bridge_task_free(struct ToriRS_Task* task)
         bridge->pulling--;
     if( self->key != 0u && CoopIdMap_Get(&bridge->reads, self->key) == self )
         CoopIdMap_Remove(&bridge->reads, self->key);
-    if( bridge->stepping == task )
-        bridge->stepping = NULL;
     if( bridge->landing == task )
         bridge->landing = NULL;
     ToriRS_IO_Drop(&self->ask, task->completed);
@@ -210,63 +209,60 @@ step_name(enum ToriRS_TaskStep step)
 }
 
 /* A unit of `run`; the unpacking among them is counted for a long frame. */
-static void
-step(
+static enum ToriRS_TaskStep
+step_one(
     struct CoopBridge* bridge,
     struct CoopRun* run)
 {
     int const kind = run->kind;
     int const unpacks = kind == COOP_KIND_ARCHIVE_UNPACK;
     uint64_t const t0 = unpacks ? LongFrame_Now() : 0u;
+    enum ToriRS_TaskStep const step = CoopLoop_Step(&bridge->hub.here, run);
 
-    trace_unit(bridge, kind, step_name(CoopLoop_Step(&bridge->hub.here, run)));
+    trace_unit(bridge, kind, step_name(step));
     if( unpacks )
         LongFrame_Archive(0u, t0);
+    return step;
 }
 
-/* Units of whatever is ready here, each asked for: a kind the frame has no
- * room for is passed over, and those behind it go on. Where a clock alone says
- * how long (no ledger lets a unit through that never fits), the first is not
- * asked for, so that a turn is never empty. 1: something is left. */
-static int
-step_what_fits(
-    struct CoopBridge* bridge,
-    struct ToriRS_Slice* slice)
+/* The background queue's turn of a sealed task (ToriRS_TaskQueue::sealed_turn): units, each
+ * asked for, until it waits, ends or one is refused; of a kind of which small ones go
+ * first, one. `owed`: the first is not asked for. */
+static enum ToriRS_TaskStep
+sealed_turn(
+    void* user,
+    struct TaskReady* place,
+    struct ToriRS_Slice* slice,
+    int owed,
+    int* refused)
 {
+    struct CoopBridge* const bridge = user;
     struct CoopLoop* const here = &bridge->hub.here;
-    uint32_t skip = 0u;
-    int owed = !slice->ledger;
-    struct CoopRun* run;
+    struct CoopRun* run = TASK_READY_OF(place, struct CoopRun, ready);
+    int const owner = run->owner;
+    int const id = run->id;
+    int const number = run->run;
+    int const kind = run->kind;
+    enum ToriRS_TaskStep step;
 
-    while( (run = CoopLoop_Next(here, 0, skip)) )
+    do
     {
         if( !step_fits(here, run, slice, owed) )
         {
-            skip |= 1u << run->kind;
-            trace_unit(bridge, run->kind, "spent");
-            continue;
+            trace_unit(bridge, kind, "spent");
+            *refused = 1;
+            return TORIRS_STEP_MORE;
         }
         owed = 0;
-        step(bridge, run);
+        step = step_one(bridge, run);
         turn(bridge);
-    }
-    return skip != 0u;
+        /* What it said may have ended it. */
+        run = step == TORIRS_STEP_MORE ? CoopLoop_Find(here, owner, id) : NULL;
+        if( !run || run->run != number )
+            return TORIRS_STEP_DONE;
+    } while( !here->kinds[kind].small_first );
+    return TORIRS_STEP_MORE;
 }
-
-static enum ToriRS_TaskStep
-loop_step(
-    struct ToriRS_Task* task,
-    struct ToriRS_Pass* pass)
-{
-    struct BridgeTask* const self = (struct BridgeTask*)task;
-
-    PT_BEGIN(&self->pt);
-    while( step_what_fits(self->bridge, &pass->slice) )
-        TASK_YIELD_PUMP(&self->task, &self->pt);
-    PT_END(&self->pt);
-}
-
-static struct ToriRS_TaskVTable k_step_vtable = { .step = loop_step, .free = bridge_task_free };
 
 /* ---- the store's reads ---------------------------------------------------- */
 
@@ -557,7 +553,7 @@ turn(struct CoopBridge* bridge)
         urgent = CoopLoop_Next(&hub->here, 1, 0);
         if( !urgent )
             break;
-        step(bridge, urgent);
+        (void)step_one(bridge, urgent);
     }
     to_library(bridge);
     start_reads(bridge);
@@ -571,8 +567,6 @@ turn(struct CoopBridge* bridge)
     if( bridge->thread )
         ToriPlatform_WorkerThread_SetHeld(
             bridge->thread, TORIPLATFORM_WORKER_CHANNEL_COOP, hub->dispatch.loops[WORKER].held_bytes);
-    if( !bridge->stepping && CoopLoop_Next(&hub->here, 0, 0) )
-        add_task(bridge, bridge->sliced, &k_step_vtable, "CoopStep", &bridge->stepping);
     if( !bridge->landing && bridge->desk.pending_count > 0 )
         add_task(bridge, bridge->main, &k_land_vtable, "CoopLand", &bridge->landing);
 }
@@ -596,6 +590,12 @@ CoopBridge_New(
     if( thread )
         bridge->carrier = CoopCarrierPlatform_New(thread);
     CoopHub_Init(&bridge->hub, Coop_Kinds(), COOP_KIND_COUNT, ROOM_HERE, ARCHIVE_HERE, bridge->carrier);
+    for( int kind = 0; kind < COOP_KIND_COUNT; kind++ )
+        bridge->rows[kind] = ToriRS_ReadyRow(k_ledger_kinds[kind]);
+    CoopLoop_RunBeside(&bridge->hub.here, &sliced->ready, bridge->rows);
+    sliced->sealed = &bridge->hub.here.ready[0];
+    sliced->sealed_turn = sealed_turn;
+    sliced->sealed_user = bridge;
     CoopDesk_Init(&bridge->desk, OWNER_GAME);
     CoopHub_AddDesk(&bridge->hub, &bridge->desk);
     /* It only hands on what the store answers. */
@@ -686,7 +686,7 @@ CoopBridge_Owns(
 {
     assert(bridge);
     assert(task);
-    return task->vtable == &k_step_vtable || task->vtable == &k_read_vtable ||
+    return task->vtable == &k_read_vtable ||
            task->vtable == &k_need_vtable ||
            (bridge->library && CacheLibrary_Owns(bridge->library, task));
 }

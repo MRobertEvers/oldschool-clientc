@@ -1297,6 +1297,29 @@ test_a_drag_complete_hook_runs_before_its_packet(void)
     fixture_free(&fx);
 }
 
+/* A sealed task that is ready here is on no queue, and is work all the same: the loop
+ * gives it what is left of a frame while something is pending, and a test waits for it. */
+static void
+test_a_ready_sealed_task_is_pending(void)
+{
+    struct Fixture fx;
+    struct TaskReadyList sealed;
+    struct TaskReady place;
+
+    memset(&sealed, 0, sizeof(sealed));
+    memset(&place, 0, sizeof(place));
+    fixture_init(&fx);
+    fx.app->background_runner.queue->sealed = &sealed;
+    CHECK(!App_AsyncPending(fx.app), "nothing is pending");
+    CHECK(!App_ClientBusy(fx.app), "and the client is not busy");
+    TaskReadyList_Give(&sealed, &place);
+    TaskReadyList_Put(&sealed, &place, 0);
+    CHECK(App_AsyncPending(fx.app), "a ready sealed task is pending");
+    CHECK(App_ClientBusy(fx.app), "and the client is busy with it");
+    fx.app->background_runner.queue->sealed = NULL;
+    fixture_free(&fx);
+}
+
 int
 main(void)
 {
@@ -1322,6 +1345,7 @@ main(void)
     test_worldmap_closed_before_it_lands();
     test_worldmap_reopened_joins_the_one_load();
     test_worldmap_logout_cancels();
+    test_a_ready_sealed_task_is_pending();
 
     if( g_failures )
     {

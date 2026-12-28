@@ -439,7 +439,7 @@ test_reads(struct RSCache_Dat2Disk* disk)
     PlatformX_IO_InitDat2Disk(rig.px, disk);
     (void)add_reader(&rig, 0, 1, 2, &parts[0]);
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
-    CHECK(parts[0] == 0 && rig.background.queue->head, "sliced: its reads wait for the sliced queue's time");
+    CHECK(parts[0] == 0 && !ToriRS_TaskQueue_Empty(rig.background.queue), "sliced: its reads wait for the sliced queue's time");
     waiting = add_reader(&rig, 1, 2, 3, &parts[1]);
     (void)ToriRS_TaskQueue_RunTask(rig.parallel.queue, rig.parallel.pass, waiting);
     CHECK(ToriRS_TaskChainFormat(waiting, chain, sizeof(chain)) == TORIRS_CHAIN_RUNNING && strstr(chain, "CoopRead"),
@@ -452,7 +452,7 @@ test_reads(struct RSCache_Dat2Disk* disk)
         frame(&rig);
     CHECK(parts[0] == 2, "and the other in its time");
     CHECK(CoopBridge_Stats(rig.coop).reads == 3, "three effects between them, three reads");
-    CHECK(!rig.parallel.queue->head && !rig.background.queue->head, "nothing is left queued");
+    CHECK(ToriRS_TaskQueue_Empty(rig.parallel.queue) && ToriRS_TaskQueue_Empty(rig.background.queue), "nothing is left queued");
     /* Freed with the reads of both queues still to be made. */
     (void)add_reader(&rig, 0, 4, 5, &parts[2]);
     (void)add_reader(&rig, 1, 6, 7, &parts[2]);

@@ -196,18 +196,6 @@ struct ToriRS_Task
      * one added another way. */
     uint64_t number;
 
-    /* The pump (TaskRunner::pump) in which this task last had a turn. The
-     * runner stamps it before each run, so "every task gets a turn each
-     * pump" can be kept -- a timed pass passes over only the tasks that
-     * already had one -- and checked when the pump returns
-     * (TaskRunner_PumpEnd). 0: never run. */
-    uint32_t turn;
-    /* The pump in which its next unit was refused. It is not run again in that
-     * pump. */
-    uint32_t spent_pump;
-    /* The pass (TaskRunner::passes) in which it answered MORE of its own accord: it
-     * has no other turn in that one. */
-    long gave_way;
     /* A detached SAVE (App_TaskDetachSave): its owner finishes it at exit
      * (App_TaskDetachedFinish) rather than dropping it with the queue. */
     uint8_t finish_at_exit;
@@ -377,11 +365,21 @@ struct ToriRS_TaskQueue
     struct ToriRS_Task* head;
     struct ToriRS_Task* tail;
     int count;
-    /* Those of them that are not parked, in rows by the unit they go on with, and how
-     * many were ever given to it: the age of the last. Tasks are only ever added at the
-     * tail, so by age is in order. */
+    /* Those of them that are not parked, in rows by the unit they go on with. */
     struct TaskReadyList ready;
-    uint64_t given;
+    /* The sealed tasks that are ready on this thread (coop/coop_loop.h), in the same rows
+     * and of the same count of ages: they are on no queue, and have their turns among the
+     * tasks of this one. NULL: it has none. */
+    struct TaskReadyList* sealed;
+    /* One turn of `place`, which is in it: units for as long as they fit. MORE: it is there
+     * still, and `*refused` is 1 when that is for want of time. */
+    enum ToriRS_TaskStep (*sealed_turn)(
+        void* user,
+        struct TaskReady* place,
+        struct ToriRS_Slice* slice,
+        int owed,
+        int* refused);
+    void* sealed_user;
     /*
      * Where the children a task on this queue AWAITS go (Task_Spawn): set
      * once by the queue's owner (ToriRS_TaskQueue_SetChildren), NULL for "on
@@ -413,6 +411,15 @@ struct ToriRS_TaskQueue
 
 _Static_assert(LEDGER_KIND_COUNT < TASK_READY_ROWS, "a row for each kind, and one for none");
 
+/* The row of those that go on with a unit of `kind`. */
+static inline int
+ToriRS_ReadyRow(int kind)
+{
+    assert(kind >= 0);
+    assert(kind < LEDGER_KIND_COUNT);
+    return kind + 1;
+}
+
 /* `task`, which is on `queue` and not parked, is where it is to be among the ready: in
  * the row of the unit that it named. */
 static inline void
@@ -425,7 +432,7 @@ ToriRS_TaskQueue_Ready(
     assert(queue);
     assert(task);
     assert(!task->parked);
-    row = task->unit.amount > 0 && task->unit.kind != LEDGER_NO_KIND ? task->unit.kind + 1 : 0;
+    row = task->unit.amount > 0 && task->unit.kind != LEDGER_NO_KIND ? ToriRS_ReadyRow(task->unit.kind) : 0;
     if( task->ready.listed && task->ready.row == row )
         return;
     if( task->ready.listed )
@@ -433,7 +440,24 @@ ToriRS_TaskQueue_Ready(
     TaskReadyList_Put(&queue->ready, &task->ready, row);
 }
 
-/* Every ready task: the one after `task` (NULL: the first), or NULL. */
+/* Could a sealed task have a turn on it at once? Whoever asks whether there is work left
+ * by going through the queue asks this beside it: such a task is on no queue. */
+static inline int
+ToriRS_TaskQueue_SealedReady(struct ToriRS_TaskQueue const* queue)
+{
+    assert(queue);
+    return queue->sealed && queue->sealed->count > 0;
+}
+
+/* Has it nothing to run, now or later? */
+static inline int
+ToriRS_TaskQueue_Empty(struct ToriRS_TaskQueue const* queue)
+{
+    assert(queue);
+    return !queue->head && !ToriRS_TaskQueue_SealedReady(queue);
+}
+
+/* Every ready task of the queue's own: the one after `task` (NULL: the first), or NULL. */
 static inline struct ToriRS_Task*
 ToriRS_TaskQueue_EachReady(
     struct ToriRS_TaskQueue const* queue,
@@ -879,7 +903,7 @@ ToriRS_TaskQueue_Add(
     }
     queue->count++;
     assert(!task->parked);
-    task->ready.age = ++queue->given;
+    TaskReadyList_Give(&queue->ready, &task->ready);
     ToriRS_TaskQueue_Ready(queue, task);
 
     return 0;

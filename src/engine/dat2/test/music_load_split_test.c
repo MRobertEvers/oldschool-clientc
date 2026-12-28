@@ -131,17 +131,6 @@ fake_now(void* data)
     return g_now_us;
 }
 
-static int
-queue_has(
-    struct ToriRS_TaskQueue const* queue,
-    char const* name)
-{
-    for( struct ToriRS_Task const* t = queue->head; t; t = t->next )
-        if( strcmp(t->name, name) == 0 )
-            return 1;
-    return 0;
-}
-
 static void
 runner_init(
     struct TaskRunner* runner,
@@ -343,9 +332,9 @@ run_song(
     {
         CoopBridge_Pump(coop, threads);
         (void)TaskRunner_PumpToStandstill(&parallel, 1 << 20, &steps);
-        if( queue_has(parallel.queue, "CoopStep") )
+        if( parallel.queue->sealed )
             decode_on_asset_queue = 1;
-        if( queue_has(background.queue, "CoopStep") )
+        if( background.queue->sealed->count > 0 )
         {
             decode_seen_frames++;
         }

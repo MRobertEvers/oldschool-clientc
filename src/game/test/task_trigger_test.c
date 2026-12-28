@@ -1769,7 +1769,7 @@ test_a_parked_script_keeps_the_next_script_behind_it(void)
     CHECK(TaskRunner_HeadParked(&runner));
     CHECK(runner.queue->head == &inv->task);
     CHECK(!var->task.parked);
-    CHECK(var->task.turn == 0);
+    CHECK(var->task.ready.turn == 0);
 
     /* The load lands: the first ends, then the second runs. */
     ToriRS_Trigger_Fire(&load);

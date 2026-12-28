@@ -74,9 +74,9 @@ list_is_right(void)
             return 0;
         n++;
     }
-    return n == g_list.count && is(TaskReadyList_Oldest(&g_list, 0u, NULL, NULL), looked_for(0u, 1)) &&
-           is(TaskReadyList_Oldest(&g_list, skip, NULL, NULL), looked_for(skip, 1)) &&
-           is(TaskReadyList_Oldest(&g_list, skip, may, NULL), looked_for(skip, 0));
+    return n == g_list.count && is(TaskReadyList_Next(&g_list, 0u, NULL, NULL), looked_for(0u, 1)) &&
+           is(TaskReadyList_Next(&g_list, skip, NULL, NULL), looked_for(skip, 1)) &&
+           is(TaskReadyList_Next(&g_list, skip, may, NULL), looked_for(skip, 0));
 }
 
 int

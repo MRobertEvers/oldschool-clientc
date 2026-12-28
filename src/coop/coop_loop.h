@@ -53,11 +53,11 @@ struct CoopLoop
     struct CoopSealedKind const* kinds;
     int kind_count;
     struct CoopIdMap runs;
-    /* Ready to step: [urgent]. How many runs it was ever given: the age of the last. */
+    /* Ready to step: [urgent]. What counts their ages, and the row of each kind; NULL, a
+     * kind's row is its number (CoopLoop_RunBeside). */
     struct TaskReadyList ready[2];
-    uint64_t given;
-    /* Of a kind of which small ones go first, the oldest is next. */
-    int oldest_next;
+    struct TaskReadyList* ages;
+    int const* rows;
     /* 1: a worker's (CoopSealed::away). */
     int away;
     struct CoopArchive archive;
@@ -76,6 +76,16 @@ CoopLoop_Init(
     struct CoopSealedKind const* kinds,
     int kind_count,
     size_t archive_bytes);
+
+/* Before it is given anything: a runner has other tasks too and chooses among all of them,
+ * from this loop's `ready[0]` and its own list. Their ages are counted in `ages`, and a
+ * task of kind k is in row rows[k]. Both are lent. Whoever steps such a loop says whose
+ * turn it is (TaskReadyList_Turn). */
+void
+CoopLoop_RunBeside(
+    struct CoopLoop* loop,
+    struct TaskReadyList* ages,
+    int const* rows);
 
 /* A RUN, URGENT, CANCEL, ANSWER, FORGET or HAVE. Takes its parcel. */
 void
