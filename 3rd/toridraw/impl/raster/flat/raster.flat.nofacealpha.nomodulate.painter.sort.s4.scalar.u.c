@@ -230,13 +230,14 @@ raster_flat_screen_opaque_sort_s4(
     if( y0 < screen_height && y1 > y0 )
         seg1_count = (y1 < screen_height) ? (y1 - y0) : (screen_height - y0);
 
-    int noclip_s1 = flat_screen_fixed_edges_no_hclip(
-        edge_x_AC_ish16,
-        step_edge_x_AC_ish16,
-        edge_x_AB_ish16,
-        step_edge_x_AB_ish16,
-        seg1_count,
-        screen_width);
+    /* Asked both ways round. The question takes a left edge and a right one, and
+     * here either edge may be the left; asked once, it let a triangle that hangs
+     * off the side of the screen be drawn unclipped. */
+    int noclip_s1 =
+        flat_screen_fixed_edges_no_hclip(
+            edge_x_AC_ish16, step_edge_x_AC_ish16, edge_x_AB_ish16, step_edge_x_AB_ish16, seg1_count, screen_width) &&
+        flat_screen_fixed_edges_no_hclip(
+            edge_x_AB_ish16, step_edge_x_AB_ish16, edge_x_AC_ish16, step_edge_x_AC_ish16, seg1_count, screen_width);
 
     int seg2_count = 0;
     if( y1 < screen_height && y2 > y1 )
@@ -244,13 +245,11 @@ raster_flat_screen_opaque_sort_s4(
 
     /* BC is not stepped during the first trapezoid; AC is. */
     int ac_at_second_half = edge_x_AC_ish16 + seg1_count * step_edge_x_AC_ish16;
-    int noclip_s2 = flat_screen_fixed_edges_no_hclip(
-        ac_at_second_half,
-        step_edge_x_AC_ish16,
-        edge_x_BC_ish16,
-        step_edge_x_BC_ish16,
-        seg2_count,
-        screen_width);
+    int noclip_s2 =
+        flat_screen_fixed_edges_no_hclip(
+            ac_at_second_half, step_edge_x_AC_ish16, edge_x_BC_ish16, step_edge_x_BC_ish16, seg2_count, screen_width) &&
+        flat_screen_fixed_edges_no_hclip(
+            edge_x_BC_ish16, step_edge_x_BC_ish16, ac_at_second_half, step_edge_x_AC_ish16, seg2_count, screen_width);
 
     int row_off = y0 * stride;
 

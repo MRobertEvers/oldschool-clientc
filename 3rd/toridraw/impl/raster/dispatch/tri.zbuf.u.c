@@ -18,7 +18,7 @@
  *   gouraud   raster.gouraudhsllightness.{opaque,alpha}...zbuf.branching.s4
  *   texture   raster.texplane.perspective.{texopaque,textrans}...zbuf...lerp8_reciprocal_checked
  *             (texshadeblend.perspective verbatim at the SD sampler defaults)
- *   affine    raster.texshadeblend.affine.{texopaque,textrans}...zbuf...lerp8_reciprocal_checked
+ *   affine    raster.texshadeblend.affine.{texopaque,textrans}...zbuf...lerprow
  *
  * What the modes agree about -- which corners survive the near plane, where the
  * new ones land, and the depth key of every corner -- is done once here.
@@ -37,10 +37,21 @@
 #include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.nofacealpha.nomodulate.zbuf.branching.s4.scalar.u.c"
 #include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.facealpha.nomodulate.zbuf.branching.s4.scalar.u.c"
 #include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_divide_checked.scalar.u.c"
 #include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_divide_checked.scalar.u.c"
 #include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.zbuf.branching.lerprow.scalar.u.c"
 #include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.zbuf.branching.lerprow.scalar.u.c"
 // clang-format on
+#include "graphics/raster/texture/tex_tri_asm.h"
+
+/* The painter's kernel with a depth test, so it divides when the painter does:
+ * a depth-tested model has to sample and cover what its painter twin would. */
+#if TORIDRAW_TEXTURE_DIVIDE
+#define TORIDRAW_ZBUF_TEX_KERNEL(gate) raster_texplane_persp_##gate##_zbuf_branching_lerp8_divide_checked
+#else
+#define TORIDRAW_ZBUF_TEX_KERNEL(gate) raster_texplane_persp_##gate##_zbuf_branching_lerp8_reciprocal_checked
+#endif
 
 #include <assert.h>
 #include <stdbool.h>
@@ -318,9 +329,9 @@ toridraw_zbuf_triangle(
                 TORIDRAW_ZBUF_TEXTURE_CALL(raster_texshadeblend_affine_textrans_zbuf_branching_lerprow);
         }
         else if( tex->kind == TORIDRAW_ZBUF_TEX_OPAQUE )
-            TORIDRAW_ZBUF_TEXTURE_CALL(raster_texplane_persp_texopaque_zbuf_branching_lerp8_reciprocal_checked);
+            TORIDRAW_ZBUF_TEXTURE_CALL(TORIDRAW_ZBUF_TEX_KERNEL(texopaque));
         else
-            TORIDRAW_ZBUF_TEXTURE_CALL(raster_texplane_persp_textrans_zbuf_branching_lerp8_reciprocal_checked);
+            TORIDRAW_ZBUF_TEXTURE_CALL(TORIDRAW_ZBUF_TEX_KERNEL(textrans));
 
 #undef TORIDRAW_ZBUF_TEXTURE_CALL
     }

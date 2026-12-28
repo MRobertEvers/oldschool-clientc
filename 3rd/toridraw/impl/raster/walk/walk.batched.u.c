@@ -126,6 +126,64 @@ static _Alignas(
 static _Alignas(16) int g_toridraw_raster_texbatch
     [TORIDRAW_RASTER_TEXBATCH_ROWS * TORIDRAW_RASTER_TEXBATCH_ROW_INTS];
 
+#if defined(TORIDRAW_TEXTRI_PRESORTED_RUN) && TORIDRAW_TEXTURE_DIVIDE
+/*
+ * A run of textured faces through the C divide kernel. It timed faster than the
+ * assembly door it stands in for (bench/toribench, --job variant.tex). An affine
+ * face still takes the door: affine is one line a row and has no such kernel.
+ */
+static void
+toridraw_raster_texbatch_divide(
+    struct ToriDrawModelRasterContext* ctx,
+    enum ToriDraw_RasterBatchClass kind,
+    int count)
+{
+    bool const keyed =
+        kind == TORIDRAW_RASTER_BATCH_TEX_TRANS || kind == TORIDRAW_RASTER_BATCH_TEX_FLAT_TRANS;
+    bool const one_shade = kind == TORIDRAW_RASTER_BATCH_TEX_FLAT_OPAQUE ||
+                           kind == TORIDRAW_RASTER_BATCH_TEX_FLAT_TRANS;
+    assert(ctx);
+    for( int i = 0; i < count; i++ )
+    {
+        const int* const row = g_toridraw_raster_texbatch + i * TORIDRAW_RASTER_TEXBATCH_ROW_INTS;
+        const int* const x = row + TORIDRAW_TEXBATCH_LANE_X;
+        const int* const y = row + TORIDRAW_TEXBATCH_LANE_Y;
+        const int* const ox = row + TORIDRAW_TEXBATCH_LANE_OX;
+        const int* const oy = row + TORIDRAW_TEXBATCH_LANE_OY;
+        const int* const oz = row + TORIDRAW_TEXBATCH_LANE_OZ;
+        const int* const shade = row + TORIDRAW_TEXBATCH_LANE_SHADE;
+        int const shade1 = one_shade ? shade[0] : shade[1];
+        int const shade2 = one_shade ? shade[0] : shade[2];
+
+        if( row[TORIDRAW_TEXBATCH_LANE_AFFINE] )
+        {
+            void (*const door)(int*, int, int, int, int, const int*, int) =
+                keyed ? (one_shade
+                             ? toridraw_textri_flat_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm
+                             : toridraw_textri_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm)
+                      : (one_shade
+                             ? toridraw_textri_flat_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm
+                             : toridraw_textri_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm);
+            door(
+                ctx->pixel_buffer, ctx->stride, ctx->screen_width, ctx->screen_height,
+                ctx->camera_cot16, row, 1);
+        }
+        else if( keyed )
+            TORIDRAW_TEX_TRI_C_TRANS(
+                ctx->pixel_buffer, ctx->stride, ctx->screen_width, ctx->screen_height,
+                ctx->camera_cot16, x[0], x[1], x[2], y[0], y[1], y[2], ox[0], ox[1], ox[2], oy[0],
+                oy[1], oy[2], oz[0], oz[1], oz[2], shade[0], shade1, shade2,
+                TORIDRAW_TEXBATCH_GET_TEXELS(row), row[TORIDRAW_TEXBATCH_LANE_TW]);
+        else
+            TORIDRAW_TEX_TRI_C_OPAQUE(
+                ctx->pixel_buffer, ctx->stride, ctx->screen_width, ctx->screen_height,
+                ctx->camera_cot16, x[0], x[1], x[2], y[0], y[1], y[2], ox[0], ox[1], ox[2], oy[0],
+                oy[1], oy[2], oz[0], oz[1], oz[2], shade[0], shade1, shade2,
+                TORIDRAW_TEXBATCH_GET_TEXELS(row), row[TORIDRAW_TEXBATCH_LANE_TW]);
+    }
+}
+#endif
+
 static void
 toridraw_raster_batch_flush(
     struct ToriDrawModelRasterContext* ctx,
@@ -179,6 +237,14 @@ toridraw_raster_batch_flush(
             break;
 #endif /* TORIDRAW_FLAT_PRESORTED_RUN */
 #ifdef TORIDRAW_TEXTRI_PRESORTED_RUN
+#if TORIDRAW_TEXTURE_DIVIDE
+        case TORIDRAW_RASTER_BATCH_TEX_OPAQUE:
+        case TORIDRAW_RASTER_BATCH_TEX_TRANS:
+        case TORIDRAW_RASTER_BATCH_TEX_FLAT_OPAQUE:
+        case TORIDRAW_RASTER_BATCH_TEX_FLAT_TRANS:
+            toridraw_raster_texbatch_divide(ctx, batch->kind, batch->count);
+            break;
+#else
         case TORIDRAW_RASTER_BATCH_TEX_OPAQUE:
             toridraw_textri_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
                 ctx->pixel_buffer,
@@ -219,6 +285,7 @@ toridraw_raster_batch_flush(
                 g_toridraw_raster_texbatch,
                 batch->count);
             break;
+#endif /* TORIDRAW_TEXTURE_DIVIDE */
 #endif /* TORIDRAW_TEXTRI_PRESORTED_RUN */
         default:
             assert(0 && "a staged batch with no kernel to draw it");

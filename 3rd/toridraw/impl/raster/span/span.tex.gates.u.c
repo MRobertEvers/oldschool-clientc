@@ -221,4 +221,23 @@
 #define TS2_ZBUF 1
 #include "graphics/raster/texture/span/tex.span.gates_tmpl.inc"
 
+/* The two depth-tested spans of the software renderers' divide kernels
+ * (TORIDRAW_TEXTURE_DIVIDE): the twins of
+ * raster.texshadeblend.perspective.*.segment.lerp8_divide_checked. */
+#define TS2_SPAN_FN draw_texture_scanline_texopaque_zbuf_branching_lerp8_divide_checked_ordered
+#define TS2_GATE 0
+#define TS2_FACEALPHA 0
+#define TS2_MODULATE 0
+#define TS2_ZBUF 1
+#define TS2_DIVIDE 1
+#include "graphics/raster/texture/span/tex.span.gates_tmpl.inc"
+
+#define TS2_SPAN_FN draw_texture_scanline_textrans_zbuf_branching_lerp8_divide_checked_ordered
+#define TS2_GATE 1
+#define TS2_FACEALPHA 0
+#define TS2_MODULATE 0
+#define TS2_ZBUF 1
+#define TS2_DIVIDE 1
+#include "graphics/raster/texture/span/tex.span.gates_tmpl.inc"
+
 #endif

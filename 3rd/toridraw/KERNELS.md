@@ -37,6 +37,11 @@ A triangle is drawn row by row whichever kernel does it. Two axes say how.
 | `lerprow` | affine: one line from end to end of the row |
 | `lerprow_packed` | the same, with u and v packed in one integer |
 
+The software renderers draw a textured face with `segment` +
+`lerp8_divide_checked` where `TORIDRAW_TEXTURE_DIVIDE` is on (Apple arm64, x86-64
+and the web by default; see `graphics/raster/texture/tex_tri_asm.h`), and with
+`branching` + `lerp8_reciprocal_checked` elsewhere. The two cover the same pixels.
+
 A solid face has one alpha, the face's own: `facealpha` or `nofacealpha`.
 `zbuf_osrs` is the game client's own depth method. `scanline` in a function's
 name means a row, never a walk. The knob that picks `segment` is still spelled

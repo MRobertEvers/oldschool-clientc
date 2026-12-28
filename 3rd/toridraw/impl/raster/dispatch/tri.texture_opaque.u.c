@@ -17,6 +17,7 @@
 #include "impl/raster/span/span.tex.dispatch.u.c"
 #include "impl/raster/span/span.texshadeflat.perspective.texopaque.lerp8_divide_unchecked.scalar.u.c"
 #include "impl/raster/tex/raster.texshadeblend.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.perspective.texopaque.nofacealpha.nomodulate.painter.segment.lerp8_divide_checked.scalar.u.c"
 #include "impl/raster/tex/raster.texshadeflat.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_divide_unchecked.scalar.u.c"
 #include "graphics/raster/texture/tex_tri_asm.h"
 #include "graphics/raster/texture/tex_tri_asm_support.u.c"

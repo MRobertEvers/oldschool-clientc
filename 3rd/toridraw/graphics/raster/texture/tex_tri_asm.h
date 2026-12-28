@@ -73,6 +73,37 @@
 
 #include "graphics/pixel_format.h"
 
+/*
+ * WHICH C KERNEL A TEXTURED FACE TAKES.
+ *
+ * TORIDRAW_TEXTURE_DIVIDE=1 is the segment walk with integer divides; 0 is the
+ * branching walk with a float reciprocal. Both check that a straight line fits a
+ * block before drawing one, and both cover the same pixels. The depth-tested twin
+ * (tri.zbuf.u.c) follows the same switch.
+ *
+ * On where it was timed and won, whole frames included (bench/toribench, 2026-12-28):
+ * Apple arm64, where it also stands in for the assembly run door, x86-64, and
+ * WebAssembly. Off elsewhere until somebody times it there: an integer divide is
+ * slow on a Pentium 4 and on much of ARMv7, and 64-bit Windows has an assembly row
+ * of its own. -DTORIDRAW_TEXTURE_DIVIDE=0 or 1 overrides.
+ */
+#ifndef TORIDRAW_TEXTURE_DIVIDE
+#if !defined(TORIDRAW_TEXTRI_ASM) && !defined(TORIDRAW_TEXSPAN_ASM) &&                              \
+    ((defined(__APPLE__) && defined(__aarch64__)) || defined(__x86_64__) ||                        \
+     defined(__EMSCRIPTEN__))
+#define TORIDRAW_TEXTURE_DIVIDE 1
+#else
+#define TORIDRAW_TEXTURE_DIVIDE 0
+#endif
+#endif
+#if TORIDRAW_TEXTURE_DIVIDE
+#define TORIDRAW_TEX_TRI_C_OPAQUE raster_texshadeblend_persp_texopaque_segment_lerp8_divide_checked
+#define TORIDRAW_TEX_TRI_C_TRANS  raster_texshadeblend_persp_textrans_segment_lerp8_divide_checked
+#else
+#define TORIDRAW_TEX_TRI_C_OPAQUE raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked
+#define TORIDRAW_TEX_TRI_C_TRANS  raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked
+#endif
+
 #if defined(TORIDRAW_TEXTRI_ASM) && TORIPIXEL_IS_XRGB8888
 
 #ifdef __cplusplus
@@ -340,20 +371,20 @@ int toridraw_texplane_prepare32_asm(
  * against the C affine family on both encodings. */
 #define TORIDRAW_TEXTRI_PRESORTED_RUN_AFFINE 1
 
-#define TORIDRAW_TEX_TRI_PERSP_OPAQUE      raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked
-#define TORIDRAW_TEX_TRI_PERSP_TRANS       raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked
-#define TORIDRAW_TEX_TRI_PERSP_FLAT_OPAQUE raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked
-#define TORIDRAW_TEX_TRI_PERSP_FLAT_TRANS  raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked
+#define TORIDRAW_TEX_TRI_PERSP_OPAQUE      TORIDRAW_TEX_TRI_C_OPAQUE
+#define TORIDRAW_TEX_TRI_PERSP_TRANS       TORIDRAW_TEX_TRI_C_TRANS
+#define TORIDRAW_TEX_TRI_PERSP_FLAT_OPAQUE TORIDRAW_TEX_TRI_C_OPAQUE
+#define TORIDRAW_TEX_TRI_PERSP_FLAT_TRANS  TORIDRAW_TEX_TRI_C_TRANS
 
 #else
 
 /* The reference expansion. The flat pair maps onto the blend kernel because
  * that IS their definition -- the caller has already put its one shade in all
  * three argument slots, so there is nothing here to collapse. */
-#define TORIDRAW_TEX_TRI_PERSP_OPAQUE      raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked
-#define TORIDRAW_TEX_TRI_PERSP_TRANS       raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked
-#define TORIDRAW_TEX_TRI_PERSP_FLAT_OPAQUE raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked
-#define TORIDRAW_TEX_TRI_PERSP_FLAT_TRANS  raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked
+#define TORIDRAW_TEX_TRI_PERSP_OPAQUE      TORIDRAW_TEX_TRI_C_OPAQUE
+#define TORIDRAW_TEX_TRI_PERSP_TRANS       TORIDRAW_TEX_TRI_C_TRANS
+#define TORIDRAW_TEX_TRI_PERSP_FLAT_OPAQUE TORIDRAW_TEX_TRI_C_OPAQUE
+#define TORIDRAW_TEX_TRI_PERSP_FLAT_TRANS  TORIDRAW_TEX_TRI_C_TRANS
 
 #endif
 
@@ -394,12 +425,16 @@ int toridraw_texplane_prepare32_asm(
         (row)[TORIDRAW_TEXBATCH_LANE_TEXELS + 0] = (int)(uint32_t)toridraw_texbatch_ptr_;           \
         (row)[TORIDRAW_TEXBATCH_LANE_TEXELS + 1] = (int)(uint32_t)(toridraw_texbatch_ptr_ >> 32);   \
     } while( 0 )
+#define TORIDRAW_TEXBATCH_GET_TEXELS(row)                                                          \
+    ((int*)(((uintptr_t)(uint32_t)(row)[TORIDRAW_TEXBATCH_LANE_TEXELS + 1] << 32) |                \
+            (uint32_t)(row)[TORIDRAW_TEXBATCH_LANE_TEXELS]))
 #else
 #define TORIDRAW_TEXBATCH_LANE_TW 19
 #define TORIDRAW_TEXBATCH_LANE_GATE 20
 #define TORIDRAW_TEXBATCH_LANE_AFFINE 21
 #define TORIDRAW_TEXBATCH_SET_TEXELS(row, texels)                                                   \
     ((row)[TORIDRAW_TEXBATCH_LANE_TEXELS] = (int)(uintptr_t)(texels))
+#define TORIDRAW_TEXBATCH_GET_TEXELS(row) ((int*)(uintptr_t)(row)[TORIDRAW_TEXBATCH_LANE_TEXELS])
 #endif
 
 #endif

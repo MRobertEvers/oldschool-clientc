@@ -10,6 +10,8 @@
  *   TS2_MODULATE  1 = additionally tint by the face's colour
  *   TS2_ZBUF      1 = depth-test every pixel against the scene z-buffer
  *                 (optional; absent means 0)
+ *   TS2_DIVIDE    1 = integer divides for a block's ends, 0 = a float reciprocal
+ *                 (optional; absent means 0)
  *
  * The uv walk is draw_texture_scanline_*_blend_branching_lerp8_reciprocal_checked_ordered from
  * tex.span.scalar.u.c, unchanged: same span clipping, same carried-forward block
@@ -50,6 +52,23 @@
 
 #ifndef TS2_ZBUF
 #define TS2_ZBUF 0
+#endif
+#ifndef TS2_DIVIDE
+#define TS2_DIVIDE 0
+#endif
+
+/* A block end's texture position: n / w, with u held to the texture when the
+ * sampler clamps it. */
+#if TS2_DIVIDE
+#define TS2_INVERSE(name, w) ((void)0)
+#define TS2_U(n, w, inverse)                                                                       \
+    (sampler->clamp_s ? clamp((n) / (w), 0, texture_width - 1) : (n) / (w))
+#define TS2_V(n, w, inverse) ((n) / (w))
+#else
+#define TS2_INVERSE(name, w) float name = 1.0f / (float)(w)
+#define TS2_U(n, w, inverse)                                                                       \
+    tex_span_u_quotient_mode(n, w, inverse, texture_width, sampler->clamp_s)
+#define TS2_V(n, w, inverse) tex_span_wrapped_quotient(n, w, inverse)
 #endif
 
 #if TS2_ZBUF
@@ -352,9 +371,9 @@ TS2_SPAN_FN(
         {
             if( !have_cur )
             {
-                float inv_w = 1.0f / (float)w;
-                cur_u = tex_span_u_quotient_mode(au, w, inv_w, texture_width, sampler->clamp_s);
-                cur_v = tex_span_wrapped_quotient(bv, w, inv_w);
+                TS2_INVERSE(inv_w, w);
+                cur_u = TS2_U(au, w, inv_w);
+                cur_v = TS2_V(bv, w, inv_w);
             }
 
             int w_n = (cw + step_cw8) >> texture_shift;
@@ -362,10 +381,9 @@ TS2_SPAN_FN(
             int nxt_v;
             if( w_n != 0 )
             {
-                float inv_w_n = 1.0f / (float)w_n;
-                nxt_u = tex_span_u_quotient_mode(
-                au + step_au8, w_n, inv_w_n, texture_width, sampler->clamp_s);
-                nxt_v = tex_span_wrapped_quotient(bv + step_bv8, w_n, inv_w_n);
+                TS2_INVERSE(inv_w_n, w_n);
+                nxt_u = TS2_U(au + step_au8, w_n, inv_w_n);
+                nxt_v = TS2_V(bv + step_bv8, w_n, inv_w_n);
             }
             else
             {
@@ -436,9 +454,9 @@ TS2_SPAN_FN(
         int w = cw >> texture_shift;
         if( !have_cur )
         {
-            float inv_w = 1.0f / (float)w;
-            cur_u = tex_span_u_quotient_mode(au, w, inv_w, texture_width, sampler->clamp_s);
-            cur_v = tex_span_wrapped_quotient(bv, w, inv_w);
+            TS2_INVERSE(inv_w, w);
+            cur_u = TS2_U(au, w, inv_w);
+            cur_v = TS2_V(bv, w, inv_w);
         }
 
         int w_n = (cw + step_cw8) >> texture_shift;
@@ -446,10 +464,9 @@ TS2_SPAN_FN(
         int nxt_v = cur_v;
         if( w_n != 0 )
         {
-            float inv_w_n = 1.0f / (float)w_n;
-            nxt_u = tex_span_u_quotient_mode(
-                au + step_au8, w_n, inv_w_n, texture_width, sampler->clamp_s);
-            nxt_v = tex_span_wrapped_quotient(bv + step_bv8, w_n, inv_w_n);
+            TS2_INVERSE(inv_w_n, w_n);
+            nxt_u = TS2_U(au + step_au8, w_n, inv_w_n);
+            nxt_v = TS2_V(bv + step_bv8, w_n, inv_w_n);
         }
 
         int shade = shade8bit_ish8 >> 8;
@@ -513,3 +530,7 @@ TS2_SPAN_FN(
 #undef TS2_FACEALPHA
 #undef TS2_MODULATE
 #undef TS2_ZBUF
+#undef TS2_DIVIDE
+#undef TS2_INVERSE
+#undef TS2_U
+#undef TS2_V
