@@ -59,6 +59,7 @@
  */
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
+#include "net/proto/proto_adapt.h"
 #include "torirs_server_debug.h"
 #include "torirs_server.h"
 
@@ -130,6 +131,22 @@ sock_perror(char const* msg)
 #else
     perror(msg);
 #endif
+}
+
+/*
+ * The last thing every run of this process does: ends what lives for the
+ * process rather than for a world, then walks the groups for anything left.
+ *
+ * Not in ToriRSServer_BootFree, which the client's embedded server also calls:
+ * there the packet codecs' pools are the client's too, and it is still decoding.
+ */
+static void
+process_memory_end(void)
+{
+    /* The JS5 store opens on the first use of it, a script run's too. */
+    ToriRSServer_SessionJs5Release();
+    ProtoAdapt_FreePools();
+    ToriMem_Shutdown();
 }
 
 /*
@@ -992,7 +1009,7 @@ main(
     {
         int failures = ToriRSServer_WorldSelftest();
         ToriRSServer_BootFree();
-        ToriMem_Shutdown();
+        process_memory_end();
         return failures ? 1 : 0;
     }
 
@@ -1137,7 +1154,7 @@ main(
         ToriRSServer_WorldShutdown(&srv);
         ToriRSServer_CacheClose(&srv);
         ToriRSServer_BootFree();
-        ToriMem_Shutdown();
+        process_memory_end();
         return status;
     }
     if( migrate )
@@ -1149,7 +1166,7 @@ main(
         ToriRSServer_WorldShutdown(&srv);
         ToriRSServer_CacheClose(&srv);
         ToriRSServer_BootFree();
-        ToriMem_Shutdown();
+        process_memory_end();
         return status;
     }
     if( scriptrun )
@@ -1163,7 +1180,7 @@ main(
         ToriRSServer_WorldShutdown(&srv);
         ToriRSServer_CacheClose(&srv);
         ToriRSServer_BootFree();
-        ToriMem_Shutdown();
+        process_memory_end();
         return status;
     }
 
@@ -1190,12 +1207,11 @@ main(
     ToriRSServer_ScriptsFree(&srv);
     ToriRSServer_WorldShutdown(&srv);
     ToriRSServer_CacheClose(&srv);
-    ToriRSServer_SessionJs5Release();
     ToriRSServer_BootFree();
     close(listener);
 #ifdef _WIN32
     WSACleanup();
 #endif
-    ToriMem_Shutdown();
+    process_memory_end();
     return status;
 }
