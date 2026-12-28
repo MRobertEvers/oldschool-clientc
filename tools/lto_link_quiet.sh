@@ -16,8 +16,19 @@
 # Everything else the link writes to stderr is passed on, after the link ends,
 # and the link's exit status is this script's.
 #
-#   sh tools/lto_link_quiet.sh gcc ... -flto-incremental=<dir>
+#   sh tools/lto_link_quiet.sh gcc ... rsp:<file> ... -flto-incremental=<dir>
+#
+# `rsp:<file>` reaches gcc as `@<file>`. Written with the @ on this script's own
+# command line, Git's sh would open the file itself and hand gcc its thousand
+# words, which Windows refuses past 32,767 characters.
 
+for arg in "$@"; do
+    shift
+    case $arg in
+    rsp:*) arg=@${arg#rsp:} ;;
+    esac
+    set -- "$@" "$arg"
+done
 err=$(mktemp) || exit 1
 "$@" 2>"$err"
 rc=$?

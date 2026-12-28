@@ -2118,6 +2118,12 @@ LINK_OBJS_ARG = @$(OBJ_DIR)/link_objs.rsp
 else
 LINK_OBJS_ARG = $(OBJS)
 endif
+# A response file for a link that goes through the Windows wrapper. Git's sh
+# opens an `@file` argument itself and puts its words on the command line: past
+# 32,767 characters of objects the link died with "Argument list too long"
+# (2026-12-28, 37,937). So the wrapper is told `rsp:file`, and writes the @
+# only for gcc.
+link_rsp = $(if $(LTO_CACHE_LINK),$(patsubst @%,rsp:%,$(1)),$(1))
 
 # $(PLATFORM_JS_LIBRARY) is the web lane's IO executor, passed to the linker
 # with --js-library: it is as much a link input as any object, and a module
@@ -2158,7 +2164,7 @@ $(TARGET): $(OBJS) $(ASAN_DYLD_SHIM) $(PLATFORM_JS_LIBRARY) $(PLATFORM_WORKER_JS
 ifeq ($(PLATFORM)$(OPT)$(WEB_JS),web1)
 	@rm -f $@.symbols $(WASM_FUNC_SIZE_SYMBOLS)
 endif
-	$(LTO_CACHE_LINK) $(CC) $(CFLAGS) -o $@ $(LINK_OBJS_ARG) $(LDFLAGS) $(LTO_CACHE_LDFLAGS) $(ASAN_DYLD_SHIM)
+	$(LTO_CACHE_LINK) $(CC) $(CFLAGS) -o $@ $(call link_rsp,$(LINK_OBJS_ARG)) $(LDFLAGS) $(LTO_CACHE_LDFLAGS) $(ASAN_DYLD_SHIM)
 ifeq ($(PLATFORM)$(OPT)$(WEB_JS),web1)
 	@{ mv -f $@.symbols $(WASM_FUNC_SIZE_SYMBOLS) && $(WASM_FUNC_SIZE_CHECK); } || { rm -f $@; exit 1; }
 endif
@@ -8802,7 +8808,7 @@ TORIRSSERVER_STATIC_LDFLAGS := $(if $(filter win32 win64,$(PLATFORM)),-static -s
 $(TORIRSSERVER_BIN): $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 	@mkdir -p $(TORIRSSERVER_OBJ_DIR) $(if $(TORIRSSERVER_LTO_CACHE),$(TORIRSSERVER_LTO_CACHE_DIR))
 	$(file >$(TORIRSSERVER_OBJ_DIR)/link_objs.rsp,$(TORIRSSERVER_OBJS))
-	$(LTO_CACHE_LINK) $(CC) $(CFLAGS) -I$(LUA_DIR) $(RSPROT_INCLUDES) -o $(OBJ_DIR)/torirsserver $(TORIRSSERVER_OBJS_ARG) \
+	$(LTO_CACHE_LINK) $(CC) $(CFLAGS) -I$(LUA_DIR) $(RSPROT_INCLUDES) -o $(OBJ_DIR)/torirsserver $(call link_rsp,$(TORIRSSERVER_OBJS_ARG)) \
 		$(TORIRSSERVER_LINK_OBJS) \
 		-lm $(JS5_SOCKET_LIBS) $(TORIRSSERVER_STATIC_LDFLAGS) $(PLATFORM_STRIP_LDFLAGS) $(TORIRSSERVER_LTO_CACHE)
 	@echo "built $(TORIRSSERVER_BIN)"
