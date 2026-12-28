@@ -835,23 +835,14 @@ cleanup:
 
 #include <time.h>
 
-#if defined(__APPLE__)
-#include <malloc/malloc.h>
+/* What is allocated, by the client's own count (every allocation is in a group). Not the
+ * system allocator's, which also counts what it keeps for the next one: 1,152 KB more or
+ * less from run to run. */
 static size_t
 heap_in_use(void)
 {
-    struct mstats ms = mstats();
-    return ms.bytes_used;
+    return (size_t)ToriMem_LiveTotal();
 }
-#else
-#include <malloc.h>
-static size_t
-heap_in_use(void)
-{
-    struct mallinfo mi = mallinfo();
-    return (size_t)mi.uordblks;
-}
-#endif
 
 static double
 bench_now_ms(void)
