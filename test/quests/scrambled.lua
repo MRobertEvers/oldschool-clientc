@@ -14,7 +14,7 @@
 -- no Scrambled! script reads Agility.
 --
 -- Travel is the real way: Regulus Cento outside Varrock's east gate flies to Civitas illa Fortis
--- (twilightspromise.rs2:161 and :178, p_telejump ^tp_fortis_arrive = 1697,3140), then on foot west to Tal Teok Temple
+-- (twilightspromise.rs2:161 and :178, p_telejump ^tp_fortis_arrive = 1700,3141), then on foot west to Tal Teok Temple
 -- (reach.py: REACH closed-doors len=787). The Renu quetzal to Tal Teklan needs Twilight's Promise
 -- (tools/data/shortest_path/transports/quetzals.tsv), which this quest does not require.
 --
@@ -83,14 +83,23 @@ return {
         local EAT = { eat = { item = "shark", below = 40 } }
 
         -- 0. Travel to Varlamore: Regulus Cento (3281,3413) flies to Civitas illa Fortis
-        -- (twilightspromise.rs2:161 and :178 -> p_telejump 1697,3140), as atfirstlight.lua does.
+        -- (twilightspromise.rs2:161 and :178 -> p_telejump 1700,3141), as atfirstlight.lua does.
         t.exec("goto-talkToRegulus", t.player.goto_tile, 3281, 3413, 0)
         t.exec("talkToRegulus", t.player.talk_to, "vmq2_quetzal_keeper_varrock", 1)
         t.exec("talkToRegulus-dialog", t.chat.play, {
-            "npc:Nilsal, adventurer. Do you wis",
+            "npc:Nilsal, adventurer. The name is Regulus Cento",
+            "player:Quetzal? What's a quetzal?",
+            "npc:Well, just look here to my dear companion, Primio",
+            "player:Sounds exciting!",
+            "npc:You're not wrong there.",
+            "npc:Speaking of which, Crown Prince Itzla Arkan",
+            "player:Of course!",
+            "npc:Excellent! Now, I know Prince Itzla",
+            "player:Sounds good.",
+            "npc:So, ready for your first journey to Varlamore?",
             "choose:Let's do it!",
             "player:Let's do it!",
-            "npc:Then hold on tight. Varlamore ",
+            "npc:Kuani! We will depart at once.",
         })
         local fly_result = t.await({
             level = function()
@@ -100,10 +109,18 @@ return {
             note = "landed in Civitas illa Fortis",
         }, 10)
         local _, arrive = t.world.tile()
-        t.check("talkToRegulus-arrived", arrive ~= nil and arrive.x == 1697 and arrive.z == 3140,
-            "flew to Civitas illa Fortis (tp_fortis_arrive 1697,3140), tile "
+        t.check("talkToRegulus-arrived", arrive ~= nil and arrive.x == 1700 and arrive.z == 3141,
+            "flew to Civitas illa Fortis (tp_fortis_arrive 1700,3141), tile "
             .. tostring(arrive and (arrive.x .. "," .. arrive.z)) .. " await " .. tostring(fly_result))
         t.ticks(3)
+        -- The talk before the first flight and the pages on landing: RSProx index 4408 [1048]..[1081].
+        t.exec("talkToRegulus-fortis", t.chat.play, {
+            "npc:Well, here we are! Welcome to Fortis!",
+            "player:It's beautiful!",
+            "npc:I'm glad you think so!",
+            "player:You mentioned he'd be sending some people",
+            "npc:Yes, the Tullus twins.",
+        })
 
         -- 1.1 startQuest: Alan in Tal Teok Temple (scrambled.spawn 1247,3167). Overland from
         -- Civitas: reach.py 1697,3140 -> 1247,3166 REACH closed-doors.
@@ -325,7 +342,7 @@ return {
 
         -- 2.13 getDamianaLeaves: the damiana by the eastern entrance (1250,3110).
         t.exec("getDamianaLeaves", t.player.click_loc, "damiana_shrub", 1)
-        t.expect("getDamianaLeaves-held", t.inv.expect_has("damiana_leaves", 1))
+        t.expect("getDamianaLeaves-held", t.inv.await("damiana_leaves", 1, 5))
 
         -- 2.20 mixWaterAndDamianaLeaves.
         t.exec("mixWaterAndDamianaLeaves", t.player.use_item_on_item, "damiana_leaves", "bowl_water")

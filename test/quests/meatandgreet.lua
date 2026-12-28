@@ -17,8 +17,12 @@ return {
         t.ticks(4)
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
         local jr, jj = t.ui.journal_open("Meat and Greet")
-        t.check("journal.start", jr == "ok", tostring(jj and jj.first_line))
-        t.ui.journal_close()
+        -- A quest not started opens its overview, not the journal (_demon_journal.lua's rows).
+        t.check("journal.start", jr ~= "ok" and t.ui.await_open("questjournal_overview", 5) == "ok",
+            "journal " .. tostring(jr) .. ", the overview open; title " .. tostring(t.ui._journal_text("questjournal_overview:title")))
+        local _, overview_close = t.ui.widget("questjournal_overview:close")
+        t.ui.invoke(overview_close, 1)
+        t.ticks(2)
         -- Doors, pressed (or walked through standing open) on EVERY visit in and out. reach.py:
         -- Emelio's room (x 1753-1755 z 3073-3076) opens only by fortis_door_l@1754,3073 (outside
         -- 1754,3072, inside 1754,3074); Alba's farmhouse only by fortis_door_l_reverse@1587,3123
@@ -42,14 +46,23 @@ return {
         -- ---- leg 0: travel to Varlamore ----
         -- OSRS Wiki Varlamore (Transportation): the first way in is Regulus Cento's flight near
         -- Varrock's east gate after Children of the Sun. Port: twilightspromise.rs2
-        -- [opnpc1,vmq2_quetzal_keeper_varrock] -> p_telejump(^tp_fortis_arrive = 1697,3140).
+        -- [opnpc1,vmq2_quetzal_keeper_varrock] -> p_telejump(^tp_fortis_arrive = 1700,3141).
         t.exec("goto-talkToRegulus", t.player.goto_tile, 3281, 3413, 0)
         t.exec("talkToRegulus", t.player.talk_to, "vmq2_quetzal_keeper_varrock", 1)
         t.exec("talkToRegulus-dialog", t.chat.play, {
-            "npc:Nilsal, adventurer. Do you wis",
+            "npc:Nilsal, adventurer. The name is Regulus Cento",
+            "player:Quetzal? What's a quetzal?",
+            "npc:Well, just look here to my dear companion, Primio",
+            "player:Sounds exciting!",
+            "npc:You're not wrong there.",
+            "npc:Speaking of which, Crown Prince Itzla Arkan",
+            "player:Of course!",
+            "npc:Excellent! Now, I know Prince Itzla",
+            "player:Sounds good.",
+            "npc:So, ready for your first journey to Varlamore?",
             "choose:Let's do it!",
             "player:Let's do it!",
-            "npc:Then hold on tight. Varlamore ",
+            "npc:Kuani! We will depart at once.",
         })
         local fly_result = t.await({
             level = function()
@@ -59,10 +72,18 @@ return {
             note = "landed in Civitas illa Fortis",
         }, 10)
         local _, arrive = t.world.tile()
-        t.check("talkToRegulus-arrived", arrive ~= nil and arrive.x == 1697 and arrive.z == 3140,
-            "flew to Civitas illa Fortis (tp_fortis_arrive 1697,3140), tile "
+        t.check("talkToRegulus-arrived", arrive ~= nil and arrive.x == 1700 and arrive.z == 3141,
+            "flew to Civitas illa Fortis (tp_fortis_arrive 1700,3141), tile "
             .. tostring(arrive and (arrive.x .. "," .. arrive.z)) .. " await " .. tostring(fly_result))
         t.ticks(3)
+        -- The talk before the first flight and the pages on landing: RSProx index 4408 [1048]..[1081].
+        t.exec("talkToRegulus-fortis", t.chat.play, {
+            "npc:Well, here we are! Welcome to Fortis!",
+            "player:It's beautiful!",
+            "npc:I'm glad you think so!",
+            "player:You mentioned he'd be sending some people",
+            "npc:Yes, the Tullus twins.",
+        })
         -- ---- leg 1: Emelio's offer ----
         t.exec("goto-emelio.start", t.player.goto_tile, 1754, 3072, 0)
         emelio_in("emelioDoor.in.start")
@@ -197,11 +218,11 @@ return {
         local lr, ld = t.world.tile()
         t.check("den.left", lr, tostring(ld and ld.x) .. "," .. tostring(ld and ld.z) .. "," .. tostring(ld and ld.level))
         -- [proc,mg_leave_den] (meatandgreet_fights.rs2:53) p_telejumps to ^mg_cave_coord
-        -- (meatandgreet.constant 0_23_48_28_59 = 1500,3131): the open tile beside the 4x4
+        -- (meatandgreet.constant 0_23_48_27_58 = 1499,3130, RSProx index 1679 [8260]): the open tile beside the 4x4
         -- direwolf_cave_entrance (1496,3131 covers 1496-1499 x 3131-3134), joined on foot to the farm.
-        t.check("den.left.landing", ld ~= nil and ld.x == 1500 and ld.z == 3131 and ld.level == 0,
+        t.check("den.left.landing", ld ~= nil and ld.x == 1499 and ld.z == 3130 and ld.level == 0,
             "landed " .. tostring(ld and ld.x) .. "," .. tostring(ld and ld.z) .. "," .. tostring(ld and ld.level)
-            .. " (want 1500,3131,0)")
+            .. " (want 1499,3130,0)")
         t.exec("goto-alba2", t.player.goto_tile, 1587, 3122, 0)
         alba_in("albaDoor.in2")
         t.exec("returnToAlba", t.player.talk_to, "mag_alba", 1)

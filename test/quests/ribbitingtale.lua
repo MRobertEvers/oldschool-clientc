@@ -33,15 +33,24 @@ return {
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
 
         -- Travel to Varlamore the real way (no on-foot route from Lumbridge): Regulus Cento outside
-        -- Varrock's east gate (3281,3413) flies to Civitas illa Fortis (1697,3140); then on foot.
+        -- Varrock's east gate (3281,3413) flies to Civitas illa Fortis (1700,3141); then on foot.
         -- OSRS Wiki Varlamore Transportation; twilightspromise.rs2:147 [opnpc1,vmq2_quetzal_keeper_varrock].
         t.exec("goto-talkToRegulus", t.player.goto_tile, 3281, 3413, 0)
         t.exec("talkToRegulus", t.player.talk_to, "vmq2_quetzal_keeper_varrock", 1)
         t.exec("talkToRegulus-dialog", t.chat.play, {
-            "npc:Nilsal, adventurer. Do you wis",
+            "npc:Nilsal, adventurer. The name is Regulus Cento",
+            "player:Quetzal? What's a quetzal?",
+            "npc:Well, just look here to my dear companion, Primio",
+            "player:Sounds exciting!",
+            "npc:You're not wrong there.",
+            "npc:Speaking of which, Crown Prince Itzla Arkan",
+            "player:Of course!",
+            "npc:Excellent! Now, I know Prince Itzla",
+            "player:Sounds good.",
+            "npc:So, ready for your first journey to Varlamore?",
             "choose:Let's do it!",
             "player:Let's do it!",
-            "npc:Then hold on tight. Varlamore ",
+            "npc:Kuani! We will depart at once.",
         })
         t.await({
             level = function()
@@ -51,9 +60,17 @@ return {
             note = "landed in Civitas illa Fortis",
         }, 10)
         local _, arrive = t.world.tile()
-        t.check("talkToRegulus-arrived", arrive ~= nil and arrive.x == 1697 and arrive.z == 3140,
-            "flew to Civitas (1697,3140), tile " .. tostring(arrive and (arrive.x .. "," .. arrive.z)))
+        t.check("talkToRegulus-arrived", arrive ~= nil and arrive.x == 1700 and arrive.z == 3141,
+            "flew to Civitas (1700,3141), tile " .. tostring(arrive and (arrive.x .. "," .. arrive.z)))
         t.ticks(3)
+        -- The talk before the first flight and the pages on landing: RSProx index 4408 [1048]..[1081].
+        t.exec("talkToRegulus-fortis", t.chat.play, {
+            "npc:Well, here we are! Welcome to Fortis!",
+            "player:It's beautiful!",
+            "npc:I'm glad you think so!",
+            "player:You mentioned he'd be sending some people",
+            "npc:Yes, the Tullus twins.",
+        })
 
         t.exec("goto-preQuestFrogs", t.player.goto_tile, 1694, 2993, 0)
         for _, e in ipairs({ { "frog_quest_gary", "Frog", 12937 }, { "frog_quest_sue", "Frog", 12945 },

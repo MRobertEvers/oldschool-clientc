@@ -40,16 +40,25 @@ return {
         -- first requires the flight with Regulus Cento near Varrock's east gate after Children of the
         -- Sun; Regulus Cento (oldid 14961536) stands at 3281,3413 and flies to Civitas illa Fortis.
         -- Vendored transports.tsv (Primio quetzal Varrock 3280,3412 -> Civitas 1700,3141, Children
-        -- of the Sun). Port: twilightspromise.rs2:147 [opnpc1,vmq2_quetzal_keeper_varrock] ->
-        -- p_telejump(^tp_fortis_arrive = 1697,3140). The Renu quetzal network needs Twilight's
+        -- of the Sun). The talk before the first flight is RSProx index 4408's [1048]..[1081] and 1679's
+        -- (twilightspromise.rs2 [label,tp_regulus_start]). The Renu quetzal network needs Twilight's
         -- Promise (quetzals.tsv), so the leg to the Hunter Guild is on foot (reach: closed-doors).
         t.exec("goto-talkToRegulus", t.player.goto_tile, 3281, 3413, 0)
         t.exec("talkToRegulus", t.player.talk_to, "vmq2_quetzal_keeper_varrock", 1)
         t.exec("talkToRegulus-dialog", t.chat.play, {
-            "npc:Nilsal, adventurer. Do you wis",
+            "npc:Nilsal, adventurer. The name is Regulus Cento",
+            "player:Quetzal? What's a quetzal?",
+            "npc:Well, just look here to my dear companion, Primio",
+            "player:Sounds exciting!",
+            "npc:You're not wrong there.",
+            "npc:Speaking of which, Crown Prince Itzla Arkan",
+            "player:Of course!",
+            "npc:Excellent! Now, I know Prince Itzla",
+            "player:Sounds good.",
+            "npc:So, ready for your first journey to Varlamore?",
             "choose:Let's do it!",
             "player:Let's do it!",
-            "npc:Then hold on tight. Varlamore ",
+            "npc:Kuani! We will depart at once.",
         })
         local fly_result = t.await({
             level = function()
@@ -59,10 +68,17 @@ return {
             note = "landed in Civitas illa Fortis",
         }, 10)
         local _, arrive = t.world.tile()
-        t.check("talkToRegulus-arrived", arrive ~= nil and arrive.x == 1697 and arrive.z == 3140,
-            "flew to Civitas illa Fortis (tp_fortis_arrive 1697,3140), tile "
+        t.check("talkToRegulus-arrived", arrive ~= nil and arrive.x == 1700 and arrive.z == 3141,
+            "flew to Civitas illa Fortis (tp_fortis_arrive 1700,3141), tile "
             .. tostring(arrive and (arrive.x .. "," .. arrive.z)) .. " await " .. tostring(fly_result))
         t.ticks(3)
+        t.exec("talkToRegulus-fortis", t.chat.play, {
+            "npc:Well, here we are! Welcome to Fortis!",
+            "player:It's beautiful!",
+            "npc:I'm glad you think so!",
+            "player:You mentioned he'd be sending some people",
+            "npc:Yes, the Tullus twins.",
+        })
 
         -- 1.1 talkToApatura
         t.exec("goto-talkToApatura", t.player.goto_tile, 1555, 3033, 0)
@@ -194,6 +210,9 @@ return {
                 local laid_full, _ = t.world.loc_near("hunting_boxtrap_full_jerboa", 6)
                 local laid_failed, _ = t.world.loc_near("hunting_boxtrap_failed", 6)
                 t.check("catchJerboa-lay" .. round, (lay_result == "ok" or lay_result == "timeout") and (held_after or 0) < (held or 0) and (laid == "ok" or laid_full == "ok" or laid_failed == "ok"), "lay at " .. tostring(lay_tile and lay_tile.x) .. "," .. tostring(lay_tile and lay_tile.z) .. " -> " .. tostring(lay_result) .. " " .. tostring(lay_detail) .. "; box traps held " .. tostring(held) .. " -> " .. tostring(held_after) .. "; trap loc empty " .. tostring(laid) .. ", full " .. tostring(laid_full) .. ", failed " .. tostring(laid_failed))
+                -- Laying leaves the player on the trap's tile (RSProx index 3980), and a box trap
+                -- catches nothing while somebody stands on it (box_trap.rs2 hunter_box_lure).
+                t.player.walk_to(1664, 2999, 8)
             end
             t.ticks(40)
             local fok = t.world.loc_near("hunting_boxtrap_full_jerboa", 14)

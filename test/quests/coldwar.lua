@@ -702,14 +702,17 @@ return {
                 t.exec("agilityExitWater-retry", t.player.click_loc, "peng_agility_crushcourse_stepstone01", 1)
                 t.ticks(4)
             end
-            t.check("agilityExitWater.out", select(2, t.world.level()) == 1, "out of the water, now at " .. at())
+            t.check("agilityExitWater.out", select(2, t.world.level()) == 1 and agility_state() == 1,
+                "out of the water, now at " .. at() .. ", varbit_peng_agility_state=" .. tostring(agility_state()))
 
-            -- agilityJumpStones: seven stones (stone 7 is an aploc)
+            -- agilityJumpStones: seven stones, each jumped to from the one before it. The course's
+            -- frames and varbit_peng_agility_state (1 out of the water, 2 over the stones, 3 on the
+            -- ice) are RSProx index 1842's [15681]..[15796] (penguin_course.rs2)
             for i = 1, 7 do
                 t.exec("agilityJumpStones-" .. i, t.player.click_loc, "peng_jump_stone_clickzone_0" .. i, 1)
                 t.ticks(3)
             end
-            t.check("agilityJumpStones.done", agility_state() == 1, "varbit_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
+            t.check("agilityJumpStones.done", agility_state() == 2 and at() == "2635,4065,1", "varbit_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
 
             -- agilityTreadSoftly: four icicle pillars, west to east (the first press can flake: retry)
             -- pillar tiles from m41_63.jl2 (21134 at level 1): x 2644, 2652, 2658, 2662
@@ -726,12 +729,25 @@ return {
                 t.check(nm, res == "ok", "pillar " .. pillars[i].x .. "," .. pillars[i].z .. ": " .. tostring(res) .. " " .. tostring(det)
                     .. "; now at " .. at())
             end
-            t.check("agilityTreadSoftly.done", agility_state() == 2, "varbit_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
+            t.check("agilityTreadSoftly.done", agility_state() == 2 and at() == "2663,4082,1", "varbit_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
 
             -- agilityCrossIce
-            t.exec("agilityCrossIce", t.player.click_loc, "peng_agility_slippery_glitters01", 1)
-            t.ticks(8)
-            t.check("agilityCrossIce.done", agility_state() == 3, "varbit_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
+            -- nine rows of patches, a click a row; one step west on the fifth, whose neighbours to the
+            -- south start there; the ninth is the edge of the hill
+            local patches = { { 1, 2665, 4077 }, { 2, 2665, 4076 }, { 3, 2665, 4075 }, { 4, 2665, 4074 }, { 5, 2665, 4073 },
+                { 5, 2664, 4073 }, { 6, 2664, 4072 }, { 7, 2664, 4071 }, { 8, 2664, 4070 } }
+            for i = 1, #patches do
+                local row, x, z = patches[i][1], patches[i][2], patches[i][3]
+                t.exec("agilityCrossIce-" .. i, t.player.click_loc, "peng_agility_slippery_glitters0" .. row, 1,
+                    { at = { x = x, z = z } })
+                t.await({ level = function() return at() == x .. "," .. z .. ",1" end, note = "on the patch" }, 5)
+                t.ticks(2)
+            end
+            t.check("agilityCrossIce.paid", agility_state() == 3 and at() == "2664,4070,1",
+                "varbit_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
+            t.exec("agilityCrossIce", t.player.click_loc, "peng_agility_slippery_glitters09", 1, { at = { x = 2664, z = 4069 } })
+            t.await({ level = function() return at() == "2657,4038,1" end, note = "down the hill" }, 30)
+            t.check("agilityCrossIce.done", agility_state() == 3 and at() == "2657,4038,1", "varbit_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
 
             -- agilityDone
             t.exec("agilityDone", t.player.talk_to, "peng_agility_instructor", 1)

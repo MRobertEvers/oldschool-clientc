@@ -708,6 +708,7 @@ function QD.cheat(text, wait_for_reply)
     -- the server's next tick (torirs_plugin_drive.c DriveCore_Cheat), so
     -- "nothing understood it" is the server's reply line, not a return code.
     local _, since = api_drive.message_serial()
+    local _, stood = QD.world.tile()
     local result, detail = api_drive.cheat(text)
     if wait_for_reply ~= false then
         QD.msg.await("", 5)
@@ -730,9 +731,31 @@ function QD.cheat(text, wait_for_reply)
                     return "refused", text
                 end
             end
+            -- A cheat that ran says so in its own words or in none (a
+            -- debugproc that only stages a fight): the row carries what was
+            -- seen of it, the lines and where the player went.
+            if result == "ok" and detail == nil then
+                local said = {}
+                for i = 1, #list do
+                    if list[i].serial > (since or 0) then
+                        said[#said + 1] = list[i].text
+                    end
+                end
+                local _, stands = QD.world.tile()
+                detail = text .. ": " .. (#said > 0 and "said '" .. table.concat(said, "' / '") .. "'"
+                        or "understood, no line in answer")
+                    .. "; player " .. QD._cheat_tile(stood) .. " -> " .. QD._cheat_tile(stands)
+            end
         end
     end
     return result, detail
+end
+
+function QD._cheat_tile(tile)
+    if type(tile) ~= "table" then
+        return "nowhere"
+    end
+    return tostring(tile.x) .. "," .. tostring(tile.z)
 end
 
 -- Advance the virtual clock by exactly n server ticks and no more: a level

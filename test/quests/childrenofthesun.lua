@@ -296,10 +296,10 @@ return {
             "npc:Are you sure? I definitely recognise",
         })
         t.expect("quest.stage.mark.still", t.quest.expect_stage("mark"))
-        guard_marks(t, 10, 1, "unmark.guard10")
-        guard_marks(t, 5, 1, "unmark.guard5")
-        guard_marks(t, 6, 1, "unmark.guard6")
-        guard_marks(t, 8, 1, "unmark.guard8")
+        guard_marks(t, 10, 1, "realUnmarkOneOfTheGuards.guard10")
+        guard_marks(t, 5, 1, "realUnmarkOneOfTheGuards.guard5")
+        guard_marks(t, 6, 1, "realUnmarkOneOfTheGuards.guard6")
+        guard_marks(t, 8, 1, "realUnmarkOneOfTheGuards.guard8")
         guard_marks(t, 1, 2, "mark.guard1")
         guard_marks(t, 2, 2, "mark.guard2")
         guard_marks(t, 4, 2, "mark.guard4")
@@ -412,11 +412,15 @@ return {
             "npc:Oddly enough, no.",
         })
         t.ticks(4)
+        -- The scroll is read, photographed and closed with its button ([989]);
+        -- quest.expect_complete takes the title from this reading.
+        local title_result, title = t.scroll.title()
+        t.check("scroll.title", title_result == "ok", tostring(type(title) == "table" and title.name or title))
+        local sc, sd = t.scroll.close()
+        t.check("scroll.close", sc == "ok", "close button pressed: " .. tostring(sc) .. " " .. tostring(sd))
         t.quest.expect_complete()
         local _, ft = t.var.varbit("varbit_vmq2_first_travel")
         t.check("firstTravel.armed", ft == 1, "varbit_vmq2_first_travel = " .. tostring(ft))
-        local sc, sd = t.scroll.close()
-        t.check("scroll.close", sc == "ok", tostring(sd))
 
         t.ticklog.mark("leg.tobyn.after")
         t.exec("tobyn.after", t.player.talk_to, "vmq1_guard_sergeant_roof")

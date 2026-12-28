@@ -158,11 +158,11 @@
 -- public verb -- calling the public verb would prove the wrong thing, because
 -- the public verb is exactly what went on answering plausibly while the seam
 -- under it was broken.
--- @seam-count 210
+-- @seam-count 211
 -- ---------------------------------------------------------------------------
 
 local VERB_COUNT = 338
-local SEAM_COUNT = 210
+local SEAM_COUNT = 211
 local NOTE_PROBE = "CONFORMANCE_NOTE_PROBE"
 
 -- Content symbols, never ids.  Each is the subject some verb needs, and each
@@ -688,6 +688,10 @@ return {
             settle(3)
             if result ~= "ok" then
                 return result, "::xp -> " .. describe(detail)
+            end
+            -- An ok row says what was seen of the cheat: its lines, or none.
+            if string.find(tostring(detail), "; player ", 1, true) == nil then
+                return "hollow", "::xp answered ok and did not say what it saw: " .. describe(detail)
             end
             if before == nil then
                 return "ok", "::xp -> " .. describe(detail)
@@ -6230,6 +6234,33 @@ return {
             if after_result ~= "ok" or not is_table(after) or after.level ~= 1 then
                 return "hollow", "the settle said teleport but the player is at "
                     .. describe(after) .. ", not on level 1 -- " .. describe(detail)
+            end
+            return "ok", describe(detail)
+        end)
+
+        -- The same arm's other half: a teleport of one tile, from beside the
+        -- loc, which no step distance tells from a walk. Every press raises the
+        -- map flag itself since 72d2bd1c9 (15 October), the settle read "not
+        -- idle" from it, and each of these timed out until 28 December. The
+        -- subject is the first jump of the Penguin Agility Course.
+        seam("seam.settle_one_tile_teleport", function()
+            local goto_tile = verb("player", "goto_tile")
+            local click_loc = verb("player", "click_loc")
+            if not goto_tile then return missing("player", "goto_tile") end
+            if not click_loc then return missing("player", "click_loc") end
+            setup_cheat("::setlevel agility 30")                   -- setup
+            local arrived, where = goto_tile(2630, 4057, 1)
+            if arrived ~= "ok" then
+                return "no_subject", "goto_tile(2630,4057,1) (the penguin course's landing stone) -> "
+                    .. describe(arrived) .. " " .. describe(where)
+            end
+            settle(2)
+            local result, detail = click_loc("peng_jump_stone_clickzone_01", 1)
+            if result ~= "ok" then
+                return result, "the stone: " .. describe(detail)
+            end
+            if string.find(tostring(detail), "teleport: 2630,4057,1 -> 2631,4057,1 (moved with no route issued", 1, true) ~= 1 then
+                return "hollow", "the stone settled on another arm or tile: " .. describe(detail)
             end
             return "ok", describe(detail)
         end)

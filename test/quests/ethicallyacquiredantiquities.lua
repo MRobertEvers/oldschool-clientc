@@ -24,23 +24,40 @@ return {
         t.expect("eaa.reset", t.quest.expect_stage("not_started"))
         -- Travel to Varlamore: Regulus Cento outside Varrock's east gate (spawn 3281,3413) flies
         -- to Civitas illa Fortis. twilightspromise.rs2:146 [opnpc1,vmq2_quetzal_keeper_varrock] ->
-        -- p_telejump(^tp_fortis_arrive = 0_26_49_33_4 = 1697,3140).
+        -- p_telejump(^tp_fortis_arrive = 0_26_49_33_4 = 1700,3141).
         t.exec("goto-regulusVarrock", t.player.goto_tile, 3281, 3413, 0)
         t.exec("flyToFortis", t.player.talk_to, "vmq2_quetzal_keeper_varrock", 1)
         t.exec("flyToFortis.chat", t.chat.play, {
-            "npc:Nilsal, adventurer. Do you wis",
+            "npc:Nilsal, adventurer. The name is Regulus Cento",
+            "player:Quetzal? What's a quetzal?",
+            "npc:Well, just look here to my dear companion, Primio",
+            "player:Sounds exciting!",
+            "npc:You're not wrong there.",
+            "npc:Speaking of which, Crown Prince Itzla Arkan",
+            "player:Of course!",
+            "npc:Excellent! Now, I know Prince Itzla",
+            "player:Sounds good.",
+            "npc:So, ready for your first journey to Varlamore?",
             "choose:Let's do it!",
             "player:Let's do it!",
-            "npc:Then hold on tight. Varlamore ",
+            "npc:Kuani! We will depart at once.",
         })
         t.exec("flyToFortis.landed", t.await, {
             level = function()
                 local _, here = t.world.tile()
-                return here ~= nil and here.x == 1697 and here.z == 3140
+                return here ~= nil and here.x == 1700 and here.z == 3141
             end,
-            note = "landed at tp_fortis_arrive 1697,3140",
+            note = "landed at tp_fortis_arrive 1700,3141",
         }, 10)
         t.ticks(3)
+        -- The talk before the first flight and the pages on landing: RSProx index 4408 [1048]..[1081].
+        t.exec("flyToFortis.arrival", t.chat.play, {
+            "npc:Well, here we are! Welcome to Fortis!",
+            "player:It's beautiful!",
+            "npc:I'm glad you think so!",
+            "player:You mentioned he'd be sending some people",
+            "npc:Yes, the Tullus twins.",
+        })
         -- start: the Grand Museum, on foot from the landing pad (reach: closed-doors)
         t.exec("goto-museum", t.player.goto_tile, 1720, 3164, 0)
         t.exec("inspectEmptyDisplayCase", t.player.click_loc, "civitas_museum_display_diadem")
@@ -138,15 +155,15 @@ return {
         -- Port Sarim: back to the mainland by Regulus's quetzal. His Talk-to at stages 8..36 is the
         -- quest topic (twilightspromise_teomat.rs2:23); his Travel op flies to Varrock
         -- (twilightspromise_teomat.rs2:91 [opnpc3,vmq2_quetzal_keeper_fortis] ->
-        -- p_telejump(^tp_regulus_varrock_coord = 0_51_53_18_21 = 3282,3413)). Then on foot.
+        -- p_telejump(^tp_regulus_varrock_coord = 0_51_53_16_20 = 3280,3412)). Then on foot.
         t.exec("goto-regulusFortis", t.player.goto_tile, 1701, 3144, 0)
         t.exec("flyToVarrock", t.player.talk_to, "vmq2_quetzal_keeper_fortis", 3)
         t.exec("flyToVarrock.landed", t.await, {
             level = function()
                 local _, here = t.world.tile()
-                return here ~= nil and here.x == 3282 and here.z == 3413
+                return here ~= nil and here.x == 3280 and here.z == 3412
             end,
-            note = "landed at tp_regulus_varrock_coord 3282,3413",
+            note = "landed at tp_regulus_varrock_coord 3280,3412",
         }, 10)
         t.ticks(3)
         t.exec("goto-stan", t.player.goto_tile, 3039, 3193, 0)
@@ -288,17 +305,17 @@ return {
         t.exec("goto-regulusVarrock2", t.player.goto_tile, 3281, 3413, 0)
         t.exec("flyToFortis2", t.player.talk_to, "vmq2_quetzal_keeper_varrock", 1)
         t.exec("flyToFortis2.chat", t.chat.play, {
-            "npc:Nilsal, adventurer. Do you wis",
-            "choose:Let's do it!",
-            "player:Let's do it!",
-            "npc:Then hold on tight. Varlamore ",
+            "npc:Nilsal, adventurer. Do you wish to travel to Varlamore?",
+            "choose:Yes please.",
+            "player:Yes please.",
+            "npc:Then we will depart at once.",
         })
         t.exec("flyToFortis2.landed", t.await, {
             level = function()
                 local _, here = t.world.tile()
-                return here ~= nil and here.x == 1697 and here.z == 3140
+                return here ~= nil and here.x == 1700 and here.z == 3141
             end,
-            note = "landed at tp_fortis_arrive 1697,3140",
+            note = "landed at tp_fortis_arrive 1700,3141",
         }, 10)
         t.ticks(3)
         t.exec("goto-herminius2", t.player.goto_tile, 1713, 3164, 0)

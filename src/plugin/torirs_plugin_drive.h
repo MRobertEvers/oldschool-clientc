@@ -1107,8 +1107,10 @@ enum DriveResult DrivePointer_CameraPose(
     struct App* app, int* out_yaw, int* out_pitch, int* out_zoom, int* out_owned);
 
 /** Movement idleness only: route_length == 0 AND minimap.flag_tile_x < 0.
- *  Both, because they can settle a tick apart. */
-enum DriveResult DrivePointer_PlayerIdle(struct App* app, int* out_idle);
+ *  Both, because they can settle a tick apart. `out_standing` is the route
+ *  half alone: a click raises the flag itself (rev 239 does), so right after
+ *  one only this says whether the player was walking. */
+enum DriveResult DrivePointer_PlayerIdle(struct App* app, int* out_idle, int* out_standing);
 
 /* ----------------------------------------------------------------- verbs-ui */
 

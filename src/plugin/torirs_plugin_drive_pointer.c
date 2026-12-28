@@ -2610,19 +2610,21 @@ DrivePointer_CameraTurnToward(
 }
 
 enum DriveResult
-DrivePointer_PlayerIdle(struct App* app, int* out_idle)
+DrivePointer_PlayerIdle(struct App* app, int* out_idle, int* out_standing)
 {
     struct WorldEntity_Player const* player;
 
     assert(app);
     assert(out_idle);
+    assert(out_standing);
     player = drive_pointer_local_player(app);
     /* Movement idleness only (header contract): route_length == 0 AND
      * minimap.flag_tile_x < 0, checked together because they can settle a
      * tick apart. No local player synced yet reads as "not idle" rather than
      * a contract violation -- a quest test can call this before login
      * finishes the world sync. */
-    *out_idle = (player && player->pathing.route_length == 0 && app->minimap.flag_tile_x < 0) ? 1 : 0;
+    *out_standing = player && player->pathing.route_length == 0 ? 1 : 0;
+    *out_idle = *out_standing && app->minimap.flag_tile_x < 0 ? 1 : 0;
     return DRIVE_OK;
 }
 
@@ -3437,18 +3439,22 @@ lua_drive_camera_events(struct lua_State* L)
     return 3;
 }
 
+/* api_drive.player_idle() -> (result, idle, standing): `standing` is the empty
+ * route alone, `idle` that and no map flag. */
 static int
 lua_drive_player_idle(struct lua_State* L)
 {
     struct App* app = PluginDrive_App();
     int idle = 0;
+    int standing = 0;
     enum DriveResult result;
 
     assert(app);
-    result = DrivePointer_PlayerIdle(app, &idle);
+    result = DrivePointer_PlayerIdle(app, &idle, &standing);
     lua_pushstring(L, DriveResultName(result));
     lua_pushboolean(L, idle);
-    return 2;
+    lua_pushboolean(L, standing);
+    return 3;
 }
 
 /* api_drive.model_points(element_id, origin_x, origin_y[, max=12]) ->

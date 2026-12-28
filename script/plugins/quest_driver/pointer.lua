@@ -3951,8 +3951,8 @@ end
 -- held.  "No walk makes it" is one of three facts: the PLANE changed; one
 -- poll saw the tile jump `_settle_jump_step` tiles or more (a run moves two a
 -- tick, never three); or the player was idle when the settle began and no
--- route was issued while it waited (api_drive.player_idle: route empty AND
--- map flag clear) -- a one-tile door teleport is indistinguishable from a
+-- route was issued while it waited (api_drive.player_idle's `standing`: route
+-- empty) -- a one-tile door teleport is indistinguishable from a
 -- step by distance, and only the absence of any route tells them apart.
 -- "Has held" is `_settle_teleport_ticks` whole ticks on the same tile, so a
 -- two-hop door (p_teleport, p_delay(1), p_teleport) resolves on its landing
@@ -3975,8 +3975,12 @@ function QD.player._settle_jump_start()
         jump.last = { x = tile.x, z = tile.z, level = tile.level or 0 }
         jump.last_tick = api_drive.tick()
     end
-    local idle_result, idle = api_drive.player_idle()
-    jump.idle_at_start = idle_result == "ok" and idle == true
+    -- The empty route, not `idle`: the settle begins after the press, and the
+    -- press puts the map flag up itself (72d2bd1c9, as rev 239 does), so from
+    -- then on no player read idle here and every one-tile teleport beside its
+    -- loc timed out.
+    local idle_result, idle, standing = api_drive.player_idle()
+    jump.idle_at_start = idle_result == "ok" and (idle == true or standing == true)
     return jump
 end
 
@@ -4002,6 +4006,16 @@ function QD.player._settle_jump_landed(jump, route_issued)
         jump.last = { x = tile.x, z = tile.z, level = level }
         jump.last_tick = now
         return false
+    end
+    -- Still walking when the settle began (the press overtook the last step of
+    -- an earlier route): from the poll that finds him at rest, flag down, he is
+    -- judged as one who stood there -- Cold War's fourth icicle pillar.
+    if not jump.idle_at_start and not jump.jumped and not route_issued then
+        local idle_result, idle = api_drive.player_idle()
+        if idle_result == "ok" and idle == true then
+            jump.idle_at_start = true
+            jump.start = { x = tile.x, z = tile.z, level = level }
+        end
     end
     if tile.x == jump.start.x and tile.z == jump.start.z and level == jump.start.level then
         return false

@@ -211,7 +211,10 @@ FINGERPRINT_MATCH_THRESHOLD = 12.0
 #                History's chrome-hidden fade (mh.outpost.fade0) at 9.93 /
 #                1.42 -- its "Walk here" hover text alone keeps the top probe
 #                off black -- and every fixed-mode frame's bottom-left is the
-#                chat tabs' stone, 80+ away.
+#                chat tabs' stone, 80+ away. A fade that hides the HUD
+#                (Twilight's Promise shot 398, 2026-12-28) is black at both
+#                corners, 3.82 / 1.49, with a chat page standing in it: so
+#                the page's own block is read too, and must be black.
 #   title_screen the title screen (Welcome / Existing User / connecting: the
 #                login box changes, the art at the canvas edges does not):
 #                both probes' 8x8-cell colour means within
@@ -224,6 +227,7 @@ CANVAS_W = 765
 CANVAS_H = 503
 PROBE_SIZE = 64
 PROBE_CELL = 8
+CHATBOX_PROBE_Y = 376
 LOADING_SCREEN_THRESHOLD = 4.0
 TITLE_SCREEN_THRESHOLD = 8.0
 # 8x8 cells of 8x8 pixels, row-major, RGB channel means (integer), of the
@@ -915,6 +919,19 @@ def canvas_probe(decoded, strip, bottom):
     return block
 
 
+def chatbox_probe(decoded):
+    """The 64x64 block where a chat page stands, bottom centre of the canvas
+    and well under the loading screen's bar, or None on a frame too small."""
+    assert decoded
+    x_px = canvas_origin(decoded)
+    assert x_px is not None
+    x_px += (CANVAS_W - PROBE_SIZE) // 2
+    if x_px + PROBE_SIZE > decoded["width"] or decoded["height"] < CHATBOX_PROBE_Y + PROBE_SIZE:
+        return None
+    strip = png_left_strip(decoded, x_px + PROBE_SIZE, CHATBOX_PROBE_Y + PROBE_SIZE)
+    return canvas_probe_block(strip, x_px, CHATBOX_PROBE_Y)
+
+
 def pre_login_screen_distances(decoded, top_strip):
     """{"pre_login": (top, bottom), "title_screen": (top, bottom)} for the
     shot's two canvas probes (PRE-LOGIN FRAMES above); a bottom distance is
@@ -939,6 +956,10 @@ def pre_login_screen_distances(decoded, top_strip):
         bottom = canvas_probe(decoded, None, bottom=True)
         if bottom is not None:
             bottom_loading = fingerprint_distance(bottom, loading)
+            if loading_candidate and bottom_loading is not None:
+                chatbox = chatbox_probe(decoded)
+                if chatbox is not None:
+                    bottom_loading = max(bottom_loading, fingerprint_distance(chatbox, loading))
             bottom_title = cell_distance(probe_cell_means(bottom),
                                          TITLE_SCREEN_CELLS["bottom_left"])
     return {"pre_login": (top_loading, bottom_loading),

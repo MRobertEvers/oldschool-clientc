@@ -335,6 +335,7 @@ return {
                 -- [1155..1233]): short hops, and talk to her again whenever she stops for
                 -- a break or because the player got ten tiles ahead.
                 local led = false
+                local fountain_mark = t.cutscene.mark()
                 for leg_step = 1, 60 do
                     local _, pub = t.var.server("varbit_vmq2_pub_knights")
                     if (pub or 0) >= 2 then led = true; break end
@@ -359,6 +360,9 @@ return {
 
                 -- The fountain scene (RSProx index 4444 [1234..1257]) ends in her first page.
                 t.ticks(20)
+                t.exec("takePubKnightsToFountain.cutscene", t.cutscene.await, "takePubKnightsToFountain", { since = fountain_mark, expect = {
+                    { op = "moveto", height = 650 }, { op = "lookat", height = 350 }, { op = "reset" }, -- twilightspromise_knights.rs2:426
+                } })
                 t.exec("talkToPubKnightAtFountain-dialog", t.chat.play, {
                     "npc:Oh boy...",
                     "player:Feeling a bit better",
@@ -595,6 +599,9 @@ return {
                 t.exec("goto-returnToEnniusAfterLetter", t.player.goto_tile, 1684, 3156, 0)
                 t.exec("returnToEnniusAfterLetter", t.player.talk_to, "vmq2_ennius_inner_palace", 1)
                 t.exec("returnToEnniusAfterLetter-dialog", t.chat.drain, { max_pages = 40 })
+                t.exec("returnToEnniusAfterLetter.cutscene", t.cutscene.await, "returnToEnniusAfterLetter", { expect = {
+                    { op = "moveto", height = 420 }, { op = "lookat", height = 220 }, { op = "reset" }, -- twilightspromise.rs2:590
+                } })
                 t.ticks(3)
                 t.expect("quest.stage.regulus", t.quest.expect_stage(34))
 
@@ -644,6 +651,7 @@ return {
                 t.exec("goto-talkToMetzliNearTemple", t.player.goto_tile, 1448, 3194, 0)
                 t.exec("talkToMetzliNearTemple", t.player.talk_to, "vmq2_metzli_teomat", 1)
                 t.exec("talkToMetzliNearTemple-dialog", t.chat.drain, { max_pages = 80 })
+                local battle_mark = t.cutscene.mark()
                 t.ticks(4)
                 t.expect("quest.stage.cultists", t.quest.expect_stage(44))
 
@@ -675,6 +683,9 @@ return {
                 -- click (4444 [2403..2430]); the quest completes on its last page.
                 t.ticks(8)
                 t.exec("defeat8Cultists-aftermath", t.chat.drain, { max_pages = 30 })
+                t.exec("defeat8Cultists.cutscene", t.cutscene.await, "defeat8Cultists", { since = battle_mark, expect = {
+                    { op = "moveto", height = 420 }, { op = "lookat", height = 20 }, { op = "reset" }, -- twilightspromise_battle.rs2:304
+                } })
                 t.ticks(6)
                 t.exec("finishQuest-dialog", t.chat.drain, { max_pages = 30 })
                 t.ticks(3)
@@ -691,7 +702,7 @@ return {
                 local _, at = t.world.tile()
                 local tx, tz = tonumber(at.x) or 0, tonumber(at.z) or 0
                 local tile = tx .. "," .. tz
-                t.check("reward.teleport.landing", math.abs(tx - 1735) <= 8 and math.abs(tz - 2965) <= 8, "landed at " .. tile .. ", expected near 1735,2965 (tele_coord 0_27_46_7_21)")
+                t.check("reward.teleport.landing", math.abs(tx - 1681) <= 2 and math.abs(tz - 3133) <= 2, "landed at " .. tile .. ", expected within 2 of 1681,3133 (tele_coord 0_26_48_17_61, 13 recordings: magic_spells.dbrow)")
                 -- LEG 4 END
                 t.finish(0)
             end,

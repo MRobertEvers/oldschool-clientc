@@ -31,7 +31,8 @@ never actually got past boot/login`).
 - `character_creator`: the shot's own top-left 64x64 corner (`tools/quest_gate/fingerprints/`).
 - `pre_login` (the loading screen) and `title_screen` (Welcome / Existing User / connecting): BOTH
   the top-left and the bottom-left 64x64 probes of the 765x503 client canvas (centred in the shot)
-  must match -- the loading screen is black at both, the title screen's edge art is held as
+  must match -- the loading screen is black at both (and where a chat page stands, bottom centre: a
+  fade that hides the HUD is black at the corners with a page in it), the title screen's edge art is held as
   `TITLE_SCREEN_CELLS` in `gate.py`.
 
 Since seam35 a cutscene fade, a void corner at a low camera or a dark cave no longer trips
