@@ -22,6 +22,20 @@
 #include <string.h>
 #include <unistd.h>
 
+/* The server's (torirsserver/torirs_server.h), which this test links no more of: the
+ * varps that the client here declares. */
+int
+ToriRSServer_VarpClientIds(int32_t const** out_ids);
+
+int
+ToriRSServer_VarpClientIds(int32_t const** out_ids)
+{
+    static int32_t const ids[] = { 5, 7 };
+
+    *out_ids = ids;
+    return (int)(sizeof(ids) / sizeof(ids[0]));
+}
+
 #define CHECK(cond, msg)                                                                           \
     do                                                                                             \
     {                                                                                              \
