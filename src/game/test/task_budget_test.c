@@ -446,23 +446,23 @@ test_a_joined_fanout_completes_across_slices(void)
     struct TaskRunner runner;
     struct PlatformX_IO px = { 0 };
     struct FakeClock clock = { 0 };
-    struct ToriRS_TaskJob job = { 0 };
+    int join = 0;
     struct Gather* gather;
     int finished = -1;
     int slices = 0;
 
     runner_init(&runner, &px, &clock);
     gather = new_gather(runner.queue, &clock, 40, &finished);
-    ToriRS_TaskJob_Start(&job, &runner, &gather->task);
-    TEST_CHECK(!ToriRS_TaskJob_Done(&job));
+    ToriRS_TaskQueue_AddParallelPoolSubTask(runner.queue, &gather->task, &join);
+    TEST_CHECK(join > 0);
 
     /* 2 ms slices against 40 x 0.5 ms of decode plus the reads. */
-    while( !ToriRS_TaskJob_Done(&job) )
+    while( join > 0 )
     {
         enum TaskRunnerStat stat = TaskRunner_RunUntil(&runner, clock.now_us + 2000);
         /* Never stuck: a pump that ends with every task parked and no read
          * out has nothing left to wake it. */
-        TEST_CHECK(stat != TASK_RUNNER_WAITING || ToriRS_TaskJob_Done(&job) ||
+        TEST_CHECK(stat != TASK_RUNNER_WAITING || join == 0 ||
                    TaskRunner_ReadsOutstanding(&runner) > 0);
         slices++;
         TEST_CHECK(slices < 100);
@@ -477,17 +477,16 @@ test_a_joined_fanout_completes_across_slices(void)
     printf("ok - a 40-load fan-out joined on the given-time queue completes in %d 2 ms slices\n",
         slices);
 
-    /* Promotion: the same job finished by one unlimited run. */
+    /* The same work finished by one unlimited run. */
     finished = -1;
     gather = new_gather(runner.queue, &clock, 40, &finished);
-    ToriRS_TaskJob_Start(&job, &runner, &gather->task);
+    ToriRS_TaskQueue_AddParallelPoolSubTask(runner.queue, &gather->task, &join);
     TaskRunner_RunUntil(&runner, clock.now_us + 2000);
-    TEST_CHECK(!ToriRS_TaskJob_Done(&job));
-    job.promoted = 1;
+    TEST_CHECK(join > 0);
     TaskRunner_RunUntil(&runner, 0);
-    TEST_CHECK(ToriRS_TaskJob_Done(&job));
+    TEST_CHECK(join == 0);
     TEST_CHECK(finished == 40);
-    printf("ok - a promoted job is finished by one unlimited run\n");
+    printf("ok - and is finished by one unlimited run\n");
     runner_free(&runner);
 }
 
@@ -612,14 +611,14 @@ test_a_cancelled_parent_detaches_its_loaders(void)
     struct TaskRunner runner;
     struct PlatformX_IO px = { 0 };
     struct FakeClock clock = { 0 };
-    struct ToriRS_TaskJob job = { 0 };
+    int join = 0;
     struct Gather* gather;
     int finished = -1;
     int landed_after;
 
     runner_init(&runner, &px, &clock);
     gather = new_gather(runner.queue, &clock, 10, &finished);
-    ToriRS_TaskJob_Start(&job, &runner, &gather->task);
+    ToriRS_TaskQueue_AddParallelPoolSubTask(runner.queue, &gather->task, &join);
     /* The fan-out is queued and every loader has issued its read. */
     TaskRunner_Step(&runner);
     TEST_CHECK(gather->pending == 10);
@@ -628,7 +627,7 @@ test_a_cancelled_parent_detaches_its_loaders(void)
     ToriRS_TaskQueue_DetachJoin(runner.queue, &gather->pending);
     landed_after = gather->landed;
     ToriRS_TaskQueue_Remove(runner.queue, &gather->task);
-    TEST_CHECK(ToriRS_TaskJob_Done(&job));
+    TEST_CHECK(join == 0);
     for( struct ToriRS_Task* t = runner.queue->head; t; t = t->next )
         TEST_CHECK(t->join == NULL);
     /* The loaders run out on their own; nothing counts them. Their `landed`

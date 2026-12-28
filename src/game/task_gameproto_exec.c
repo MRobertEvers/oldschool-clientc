@@ -5,6 +5,7 @@
 #include "mem/torirs_mem.h"
 
 #include "app.h"
+#include "app/app_continuation.h"
 #include "app/app_internal.h"
 #include "net/net_out.h"
 #include "net/proto/proto_out.h"

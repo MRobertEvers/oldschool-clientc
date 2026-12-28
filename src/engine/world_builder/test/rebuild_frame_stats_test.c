@@ -20,13 +20,11 @@ static int g_failures = 0;
     } while( 0 )
 
 static void
-opened(
-    struct RebuildFrameStats* stats,
-    int background)
+opened(struct RebuildFrameStats* stats)
 {
     memset(stats, 0x5a, sizeof(*stats));
     RebuildFrameStats_Reset(stats);
-    RebuildFrameStats_Open(stats, background);
+    RebuildFrameStats_Open(stats);
 }
 
 static void
@@ -51,8 +49,8 @@ test_the_window_counts_buckets_and_closes(void)
     struct RebuildFrameStats stats;
     uint64_t const frames[] = { 1000, 3000, 7000, 15000, 30000, 80000, 1999, 2000 };
 
-    opened(&stats, 1);
-    TEST_ASSERT(stats.open && stats.background, "open, background");
+    opened(&stats);
+    TEST_ASSERT(stats.open, "open");
     for( size_t i = 0; i < sizeof(frames) / sizeof(frames[0]); i++ )
         TEST_ASSERT(RebuildFrameStats_Note(&stats, frames[i]) == 0, "an open window reports nothing");
     TEST_ASSERT(stats.frames == 8, "every frame counted");
@@ -81,7 +79,7 @@ test_the_series_stops_at_its_end(void)
 {
     struct RebuildFrameStats stats;
 
-    opened(&stats, 0);
+    opened(&stats);
     for( int i = 0; i < REBUILD_FRAME_STATS_SERIES + 10; i++ )
         (void)RebuildFrameStats_Note(&stats, 100u * (uint64_t)(i + 1));
     TEST_ASSERT(stats.frames == REBUILD_FRAME_STATS_SERIES + 10, "every frame counted");
@@ -97,7 +95,7 @@ test_the_frames_after(void)
     struct RebuildFrameStats stats;
     int due = 0;
 
-    opened(&stats, 0);
+    opened(&stats);
     RebuildFrameStats_Finished(&stats);
     (void)RebuildFrameStats_Note(&stats, 3000);
     for( int i = 0; i < REBUILD_FRAME_STATS_AFTER_FRAMES - 1; i++ )
@@ -119,7 +117,7 @@ test_a_slow_frame_after_reports_its_marks(void)
 {
     struct RebuildFrameStats stats;
 
-    opened(&stats, 0);
+    opened(&stats);
     RebuildFrameStats_Finished(&stats);
     (void)RebuildFrameStats_Note(&stats, 3000);
     TEST_ASSERT(RebuildFrameStats_WantsMark(&stats), "marks are kept through the tail");
@@ -145,7 +143,7 @@ test_the_marks(void)
     struct RebuildFrameStats stats;
     char line[REBUILD_FRAME_STATS_MARKS * 40];
 
-    opened(&stats, 0);
+    opened(&stats);
     RebuildFrameStats_Mark(&stats, "start", 1000);
     RebuildFrameStats_Mark(&stats, "body", 1200);
     RebuildFrameStats_Mark(&stats, "floor", 4700);
@@ -169,15 +167,15 @@ test_the_commit_split_and_a_reopen(void)
 {
     struct RebuildFrameStats stats;
 
-    opened(&stats, 1);
+    opened(&stats);
     RebuildFrameStats_SetCommit(&stats, 3.0, 3.0, 0.5);
     RebuildFrameStats_SetTail(&stats, 2.0, 1.5);
     TEST_ASSERT(stats.build_ms == 3.0 && stats.swap_ms == 3.0 && stats.shift_ms == 0.5, "the commit");
     TEST_ASSERT(stats.tail_ms == 2.0 && stats.finish_ms == 1.5, "the tail");
     (void)RebuildFrameStats_Note(&stats, 9000);
 
-    RebuildFrameStats_Open(&stats, 0);
-    TEST_ASSERT(stats.open && !stats.background, "reopened, blocking");
+    RebuildFrameStats_Open(&stats);
+    TEST_ASSERT(stats.open, "reopened");
     TEST_ASSERT(stats.frames == 0 && stats.build_ms == 0.0, "the last one is forgotten");
 }
 
@@ -225,7 +223,7 @@ test_armed_stats_report_the_first_frame_whole(void)
     RebuildFrameStats_ClearMarks(&stats);
     RebuildFrameStats_Mark(&stats, "start", 1000);
     RebuildFrameStats_Mark(&stats, "tick_pump", 1500);
-    RebuildFrameStats_Open(&stats, 1);
+    RebuildFrameStats_Open(&stats);
     RebuildFrameStats_Mark(&stats, "bg_floor", 2500);
     TEST_ASSERT(stats.marks == 3, "the marks before the opening are kept");
     RebuildFrameStats_FormatMarks(&stats, 0.0, line, sizeof(line));
@@ -236,7 +234,7 @@ test_armed_stats_report_the_first_frame_whole(void)
     TEST_ASSERT(RebuildFrameStats_Note(&stats, 3000) == REBUILD_FRAME_STATS_CLOSED, "the closing frame closes");
     TEST_ASSERT(RebuildFrameStats_WantsMark(&stats), "still armed after the window");
 
-    RebuildFrameStats_Open(&stats, 0);
+    RebuildFrameStats_Open(&stats);
     RebuildFrameStats_Finished(&stats);
     TEST_ASSERT(
         RebuildFrameStats_Note(&stats, 3000) == (REBUILD_FRAME_STATS_FIRST | REBUILD_FRAME_STATS_CLOSED),

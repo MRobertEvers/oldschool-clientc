@@ -418,12 +418,13 @@ owner_forgets(void)
 static void
 job_forgets(void)
 {
-    struct ToriRS_TaskJob job = { 0 };
+    struct ToriRS_TriggerOwner job = { 0 };
     struct ToriRS_Trigger trigger = { 0 };
 
     ToriRS_Trigger_Init(&trigger, "the job's trigger");
-    ToriRS_Trigger_Prime(&trigger, ToriRS_TaskJobOwner(&job, "a job"));
-    ToriRS_TaskJob_End(&job, 1);
+    ToriRS_TriggerOwner_Init(&job, TORIRS_OWNER_JOB, "a job");
+        ToriRS_Trigger_Prime(&trigger, &job);
+    ToriRS_TriggerOwner_End(&job, 1);
 }
 
 static void
@@ -434,7 +435,7 @@ test_the_owner_ending_abandons(void)
     struct ToriRS_Trigger trigger = { 0 };
     struct ToriRS_Trigger hold = { 0 };
     struct ToriRS_TriggerOwner hold_owner = { 0 };
-    struct ToriRS_TaskJob job = { 0 };
+    struct ToriRS_TriggerOwner job = { 0 };
     struct Sub sub;
     struct Sub ender;
     struct Primer* primer;
@@ -475,11 +476,12 @@ test_the_owner_ending_abandons(void)
     /* A job cancelled: abandoned, quietly. */
     runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
     ToriRS_Trigger_Init(&trigger, "the job's trigger");
-    ToriRS_Trigger_Prime(&trigger, ToriRS_TaskJobOwner(&job, "a cancelled job"));
+    ToriRS_TriggerOwner_Init(&job, TORIRS_OWNER_JOB, "a cancelled job");
+        ToriRS_Trigger_Prime(&trigger, &job);
     sub_init(&sub, "waits on the job", &trigger);
     ToriRS_TaskQueue_Add(runner.queue, &sub.task);
     CHECK(pump(&runner) == TASK_RUNNER_WAITING);
-    ToriRS_TaskJob_End(&job, 0);
+    ToriRS_TriggerOwner_End(&job, 0);
     CHECK(sub.task.woke == TORIRS_WAKE_ABANDONED);
     CHECK(pump(&runner) == TASK_RUNNER_IDLE);
     runner_free(&runner);
@@ -1018,9 +1020,10 @@ test_the_rebuild_trigger(void)
     /* Background: the job primes at its start and its owner commits after
      * the gather -- the fire, then the job's end. */
     {
-        struct ToriRS_TaskJob job = { 0 };
+        struct ToriRS_TriggerOwner job = { 0 };
 
-        ToriRS_Trigger_Prime(&view_built, ToriRS_TaskJobOwner(&job, "the world job"));
+        ToriRS_TriggerOwner_Init(&job, TORIRS_OWNER_JOB, "the world job");
+        ToriRS_Trigger_Prime(&view_built, &job);
         view_waiter_add(&w, &parallel, &view_built);
         CHECK(pump(&parallel) == TASK_RUNNER_WAITING);
         CHECK(w.task.parked);
@@ -1031,16 +1034,17 @@ test_the_rebuild_trigger(void)
         }
         /* The commit. */
         ToriRS_Trigger_Fire(&view_built);
-        ToriRS_TaskJob_End(&job, 1);
+        ToriRS_TriggerOwner_End(&job, 1);
         CHECK(pump(&parallel) == TASK_RUNNER_IDLE);
         CHECK(w.applied);
 
         /* A cancelled job: its end abandons, the waiter goes on against the
          * old scene. */
-        ToriRS_Trigger_Prime(&view_built, ToriRS_TaskJobOwner(&job, "the world job"));
+        ToriRS_TriggerOwner_Init(&job, TORIRS_OWNER_JOB, "the world job");
+        ToriRS_Trigger_Prime(&view_built, &job);
         view_waiter_add(&w, &parallel, &view_built);
         CHECK(pump(&parallel) == TASK_RUNNER_WAITING);
-        ToriRS_TaskJob_End(&job, 0);
+        ToriRS_TriggerOwner_End(&job, 0);
         CHECK(pump(&parallel) == TASK_RUNNER_IDLE);
         CHECK(w.applied);
         CHECK(w.woke == TORIRS_WAKE_ABANDONED);

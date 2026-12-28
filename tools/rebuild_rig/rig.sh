@@ -1,7 +1,7 @@
 #!/bin/sh
 # The rebuild-window rig: run scenarios through a BACKGROUND world rebuild
 # with real traffic in its window, and the same scenarios BLOCKING, and judge
-# the background run's world against the blocking run's, tick by tick.
+# the background run's world against the at-once run's, tick by tick.
 #
 #   tools/rebuild_rig/rig.sh <client binary> <output dir> [scenario ...]
 #   tools/rebuild_rig/rig_compare.py <output dir>       (rig.sh runs it too)
@@ -11,8 +11,9 @@
 #       PLATFORM_TARGET=torirs_qd_<x> torirs_qd_<x>
 #
 # Each scenario runs in two modes:
-#   blocking      TORIRS_WORLD_REBUILD=blocking: the reference.
-#   bg_translate  TORIRS_WORLD_REBUILD=background with the window fixed at
+#   at_once       a window of no frames: the new scene is there before the next
+#                 packet. The reference.
+#   bg_translate  the window fixed at
 #                 $RIG_WINDOW frames (TORIRS_WORLD_JOB_WINDOW_FRAMES): every
 #                 REBUILD after the first load is a background job; the pump
 #                 executes what is behind it onto the old scene through the
@@ -50,15 +51,15 @@ WINDOW="${RIG_WINDOW:-150}"
 # A replay seek plays one server tick a frame (fullsim), so its window is
 # counted in ticks: 5 frames = 5 ticks, about a real window's length.
 REPLAY_WINDOW="${RIG_REPLAY_WINDOW:-5}"
-MODES="${RIG_MODES:-blocking bg_translate}"
+MODES="${RIG_MODES:-at_once bg_translate}"
 LOCAL="$HOME/.rsprox/binary/Old School RuneScape"
 
 mode_env()
 {
     WINDOW="$2"
     case "$1" in
-    blocking)  echo "TORIRS_WORLD_REBUILD=blocking" ;;
-    bg_translate) echo "TORIRS_WORLD_REBUILD=background TORIRS_WORLD_JOB_WINDOW_FRAMES=$WINDOW" ;;
+    at_once)  echo "TORIRS_WORLD_JOB_WINDOW_FRAMES=0" ;;
+    bg_translate) echo "TORIRS_WORLD_JOB_WINDOW_FRAMES=$WINDOW" ;;
     *) echo "rig: unknown mode $1" >&2; exit 2 ;;
     esac
 }
@@ -151,7 +152,7 @@ want embed_walk && embed_scenario embed_walk 4500 "$FIX" \
     "$PLAY;1700,575,186;1800,680,40;1890,680,40;1980,680,40;2070,680,40;2160,680,40;2250,680,40;2340,680,40;2430,680,40;2520,680,40;2610,680,40;2700,680,40;2790,680,40;2880,680,40;2970,680,40;3060,680,40;3150,680,40;3240,680,40" ""
 # The same walk, its clicks going on through the window and after it: a
 # click is made against the scene on screen, and what it sends must be the
-# absolute tile the blocking run sends (rig_compare checks the rig_out lines).
+# absolute tile the at-once run sends (rig_compare checks the rig_out lines).
 want embed_walk_click && embed_scenario embed_walk_click 4500 "$FIX" \
     "$PLAY;1700,575,186;1800,680,40;1890,680,40;1980,680,40;2070,680,40;2160,680,40;2250,680,40;2340,680,40;2430,680,40;2520,680,40;2610,680,40;2700,680,40;2790,680,40;2880,680,40;2970,680,40;3060,680,40;3150,680,40;3240,680,40;3330,680,40;3420,680,40;3510,680,40;3600,680,40" ""
 # A walk on past the old scene's edge inside a 900-frame window: minimap

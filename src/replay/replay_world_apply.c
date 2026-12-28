@@ -27,6 +27,7 @@
 
 #include "app.h"
 #include "game/rs_entity_sync.h"
+#include "app/app_continuation.h"
 #include "app/app_gameproto_exec.h"
 #include "game/task_exec_entity_info.h"
 #include "game/task_gameproto_exec.h"
@@ -362,6 +363,11 @@ Task_ReplayWorldApply_Step(
             App_GameProto_ReplayClearScene(app);
         self->rebuilt = 1;
         PT_TASK_AWAITSELF_IF(rebuild_task(app, self->d));
+        /* What follows is of the new scene: until it is the world, there is nowhere to
+         * put it. */
+        while( App_WorldJobPending(app) )
+            TASK_AWAIT_TRIGGER(
+                base, &self->pt, TORIRS_TASK_WAIT_TRIGGER, App_ViewBuiltTrigger(app, WORLDVIEW_ROOT));
     }
     else
     {

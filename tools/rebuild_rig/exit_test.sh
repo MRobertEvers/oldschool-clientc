@@ -50,7 +50,7 @@ one()
         TORIRSSERVER_SAVES="$d/saves" TORIRSSERVER_STAFF_LEVEL=2 \
         TORIRSSERVER_SCRIPTS="$PACKS/scripts" TORIRSSERVER_PACK_DIR="$PACKS/servpack" \
         TORIRS_SIM_CLICK_AT="1500,382,336" TORIRS_SIM_CMD="2200,goto 3213 3424 0" \
-        TORIRS_WORLD_REBUILD=background TORIRS_REBUILD_TIMING=1 $extra \
+        TORIRS_REBUILD_TIMING=1 $extra \
         "$BIN" --manifest "$MANIFEST" --user rigacct --pass test --soft3d --window 765x503 $args) \
         > "$d/log.txt" 2>&1 && echo "exit=0" >> "$d/log.txt" || echo "exit=$?" >> "$d/log.txt"
 }

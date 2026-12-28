@@ -16,25 +16,18 @@
 #     (default 45000, after the login and its bake): every cache read
 #     answered >= that late, so a dropped obj's model read outlasts the tick
 #     to the REBUILD and a rebuild's gather takes several;
-#   - TORIRS_WORLD_REBUILD=background: the walk's REBUILDs are background
-#     jobs, the trigger primed by the job and fired at its commit;
+#   - the walk's REBUILDs prime the trigger when they come and fire it at their
+#     commit;
 #   - a scripted walk (minimap clicks from Lumbridge) with a NEW obj dropped
 #     under the player every other server tick (~dropobj, staff level 2), so
 #     a model is in flight in the tick before a REBUILD.
 # The client is the capped native loop with its in-process server (an
-# EMBED_SERVER=1 binary), not a content test (whose rebuilds are blocking),
+# EMBED_SERVER=1 binary),
 # headless (SDL dummy drivers, --soft3d), strict and traced
 # (TORIRS_QUEUE_CONTRACT_STRICT=1, _TRACE=1). The compute check and the
 # longest-step trace it reads are compiled in only with TASK_PROFILING=1:
 # build the binary this is pointed at with that.
 #
-# STATUS (lo-checks, 2026-11-19): no run has shown a park yet. Five runs of
-# 240-600 s gave one background REBUILD (park10: primed by the job, gather
-# 2.4 s at 800 ms a read, fired at its commit, 0 parked on it); every other
-# walk REBUILD took the blocking path because its tick was already open with
-# something besides varps (a drop's zone packet, a held script:
-# App_WorldJobWanted), and the slow reads slow the walk itself (frames held
-# while a packet waits on a required read), so few boundaries are crossed.
 # A park needs, in one run: a drop in the tick BEFORE a REBUILD whose own
 # tick holds varps only. Lengthen the run, or drop less often, to raise the
 # odds; a deterministic version needs a server-side way to order a drop one
@@ -126,11 +119,7 @@ EOF
 
 # The walk: a minimap click to the north-east, and a NEW
 # obj dropped every 60 frames (two server ticks) from frame 400: a model
-# that is not resident yet, so it loads through the deferred reads. Every
-# other tick only: a drop in the REBUILD's own tick opens that tick with a
-# zone packet, and such a REBUILD takes the blocking path by design
-# (App_WorldJobWanted); a drop in the tick before it is the one that is
-# still loading when it lands.
+# that is not resident yet, so it loads through the deferred reads.
 OBJS=""
 for metal in bronze iron steel black mithril adamant rune; do
     for kind in dagger sword longsword scimitar mace axe battleaxe warhammer 2h_sword spear \
@@ -138,8 +127,8 @@ for metal in bronze iron steel black mithril adamant rune; do
         OBJS="$OBJS ${metal}_$kind"
     done
 done
-# No teleport: a teleport's REBUILD is blocking by design, and with slow
-# reads its scene load outlasts the session (the client logs out). The
+# No teleport: with slow reads its scene load outlasts the session (the
+# client logs out). The
 # fixture save already stands at the home tile.
 CMDS="150,~dropobj bronze_arrow 1"
 frame=400
@@ -162,7 +151,7 @@ env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy TORIRS_STDERR_UNBUFFERED=1 TORIR
     TORIRSSERVER_SAVES="$OUT/saves" TORIRSSERVER_HOME=3222,3218 TORIRSSERVER_STAFF_LEVEL=2 \
     TORIRSSERVER_ALLOW_STALE_SCRIPTS=1 \
     TORIRS_QUEUE_CONTRACT_STRICT=1 TORIRS_QUEUE_CONTRACT_TRACE=1 \
-    TORIRS_WORLD_REBUILD=background TORIRS_REBUILD_TIMING=1 TORIRS_IO_DEFER_MS="$DEFER" TORIRS_IO_DEFER_AFTER_MS="$DEFER_AFTER" \
+    TORIRS_REBUILD_TIMING=1 TORIRS_IO_DEFER_MS="$DEFER" TORIRS_IO_DEFER_AFTER_MS="$DEFER_AFTER" \
     TORIRS_SIM_AFTER_READY=1 TORIRS_SIM_CMD="$CMDS" TORIRS_SIM_CLICK_AT="$CLICKS" TORIRS_SIM_MOVE_AT="$MOVES" \
     perl -e '$s=shift; $p=fork; if(!$p){exec @ARGV} $t=time;
              while(time-$t<$s){ if(waitpid($p,1)>0){exit($?>>8)} select(undef,undef,undef,0.2)}

@@ -1114,9 +1114,9 @@ App_WorldJobPoll(struct App* app)
     if( app_world_job_window_held(app) )
         return 0;
     /* In real time it comes between two frames. A frame-locked run whose window is
-     * full has it here, before the pump's next pop: the packets that filled it
-     * decide that, no clock. */
-    if( !App_FrameLocked(app) || !App_WorldWindowFull(app) )
+     * full, or over (the rig's), has it here, before the pump's next pop: the packets
+     * that filled it decide that, no clock. */
+    if( !App_FrameLocked(app) || (!App_WorldWindowFull(app) && app_rebuild_rig_window_frames() < 0) )
         return 0;
     app_world_job_finish(app);
     if( job->pending )

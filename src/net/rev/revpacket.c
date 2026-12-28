@@ -196,14 +196,14 @@ static struct GameProtoPacketKind const k_packet_kinds[PKT_NAME_COUNT] = {
         "the tick's held client scripts, released onto the packet queue behind it"),
 
     /* ---- scene and entities ---- */
-    KIND(PKT_NAME_REBUILD_NORMAL, L_NO, F_NO, W_BOTH,
-        "the map squares and loc models (awaited, or a background job that holds the pump); the "
-        "locs' sequence frames (parallel)"),
-    KIND(PKT_NAME_REBUILD_REGION, L_NO, F_NO, W_BOTH,
-        "the map squares and loc models (awaited, or a background job that holds the pump); the "
-        "locs' sequence frames (parallel)"),
-    KIND(PKT_NAME_REBUILD_WORLDENTITY, L_NO, F_NO, W_REQ,
-        "the deck's map squares, loc configs and models"),
+    KIND(PKT_NAME_REBUILD_NORMAL, L_NO, F_NO, W_PAR,
+        "the scene: made while the packets behind it run on the old one (app_world_job.c); osrs1's "
+        "waits for a first one"),
+    KIND(PKT_NAME_REBUILD_REGION, L_NO, F_NO, W_PAR,
+        "the scene: made while the packets behind it run on the old one (app_world_job.c); osrs1's "
+        "waits for a first one"),
+    KIND(PKT_NAME_REBUILD_WORLDENTITY, L_NO, F_NO, W_PAR,
+        "the deck: made while the packets behind it run on (app_world_deck.c)"),
     KIND(PKT_NAME_PLAYER_INFO, L_NO, F_NO, W_BOTH,
         "a new player's default kit models and seq 808 (today awaited; visual); appearance, "
         "sequence and transmog models (parallel)"),

@@ -61,16 +61,18 @@ test_a_local_load_blanks_and_owes_nothing(void)
 }
 
 static void
-test_a_blocking_rebuild_blanks_and_owes_the_ack(void)
+test_a_rebuild_keeps_the_scene_up_and_owes_the_ack(void)
 {
     struct WorldLoadState state;
 
     fresh(&state);
-    WorldLoadState_BeginRebuild(&state, 0);
+    WorldLoadState_BeginRebuild(&state);
     TEST_ASSERT(WorldLoadState_Attempted(&state), "a rebuild is an attempt");
-    TEST_ASSERT(WorldLoadState_Inflight(&state), "a blocking rebuild blanks");
     TEST_ASSERT(WorldLoadState_ServerDriven(&state), "and owes the ack");
-    TEST_ASSERT(WorldLoadState_ServerLoadBlanking(&state), "the frame waits on the server's scene");
+    TEST_ASSERT(!WorldLoadState_Inflight(&state), "but leaves the old scene up");
+    WorldLoadState_Stall(&state);
+    TEST_ASSERT(WorldLoadState_Inflight(&state), "with no scene to go on in it blanks");
+    TEST_ASSERT(WorldLoadState_ServerLoadBlanking(&state), "and the frame waits on the server's");
 
     WorldLoadState_Land(&state);
     TEST_ASSERT(!WorldLoadState_ServerLoadBlanking(&state), "landed: not blanking");
@@ -82,20 +84,6 @@ test_a_blocking_rebuild_blanks_and_owes_the_ack(void)
 }
 
 static void
-test_a_background_rebuild_keeps_the_scene_up_until_it_stalls(void)
-{
-    struct WorldLoadState state;
-
-    fresh(&state);
-    WorldLoadState_BeginRebuild(&state, 1);
-    TEST_ASSERT(WorldLoadState_ServerDriven(&state), "owes the ack");
-    TEST_ASSERT(!WorldLoadState_Inflight(&state), "but leaves the old scene up");
-    WorldLoadState_Stall(&state);
-    TEST_ASSERT(WorldLoadState_Inflight(&state), "a stall blanks it");
-    TEST_ASSERT(WorldLoadState_ServerLoadBlanking(&state), "and the frame waits");
-}
-
-static void
 test_an_incomplete_load_owes_nothing_and_keeps_the_old_world(void)
 {
     struct WorldLoadState state;
@@ -104,7 +92,7 @@ test_an_incomplete_load_owes_nothing_and_keeps_the_old_world(void)
     WorldLoadState_BeginLocal(&state);
     WorldLoadState_Land(&state);
     WorldLoadState_Complete(&state);
-    WorldLoadState_BeginRebuild(&state, 0);
+    WorldLoadState_BeginRebuild(&state);
     WorldLoadState_Land(&state);
     WorldLoadState_Fail(&state);
     TEST_ASSERT(!WorldLoadState_ServerDriven(&state), "a failed load acks nothing");
@@ -113,18 +101,16 @@ test_an_incomplete_load_owes_nothing_and_keeps_the_old_world(void)
 }
 
 static void
-test_a_cancel_unblanks_only_an_idle_job(void)
+test_a_cancel_unblanks_and_owes_nothing(void)
 {
     struct WorldLoadState state;
 
     fresh(&state);
-    WorldLoadState_BeginRebuild(&state, 1);
+    WorldLoadState_BeginRebuild(&state);
     WorldLoadState_Stall(&state);
-    WorldLoadState_Cancel(&state, 0);
+    WorldLoadState_Cancel(&state);
     TEST_ASSERT(!WorldLoadState_ServerDriven(&state), "a cancel acks nothing");
-    TEST_ASSERT(WorldLoadState_Inflight(&state), "a job not yet idle stays blanked");
-    WorldLoadState_Cancel(&state, 1);
-    TEST_ASSERT(!WorldLoadState_Inflight(&state), "an idle job unblanks");
+    TEST_ASSERT(!WorldLoadState_Inflight(&state), "and nothing is blanked for it");
 }
 
 static void
@@ -157,10 +143,9 @@ main(void)
 {
     test_a_zeroed_state_has_no_world_and_tried_nothing();
     test_a_local_load_blanks_and_owes_nothing();
-    test_a_blocking_rebuild_blanks_and_owes_the_ack();
-    test_a_background_rebuild_keeps_the_scene_up_until_it_stalls();
+    test_a_rebuild_keeps_the_scene_up_and_owes_the_ack();
     test_an_incomplete_load_owes_nothing_and_keeps_the_old_world();
-    test_a_cancel_unblanks_only_an_idle_job();
+    test_a_cancel_unblanks_and_owes_nothing();
     test_a_repeat_owes_the_ack_without_blanking();
     test_the_editor_forgets_and_a_window_without_a_world_latches();
     if( g_failures )

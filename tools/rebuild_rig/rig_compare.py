@@ -4,7 +4,7 @@
     rig_compare.py <rig output dir> [scenario ...]
 
 For every scenario, each background mode (bg_default, bg_hold, bg_nohold, bg_translate) against the
-blocking run of the same scenario. rig_digest lines are matched by server
+at-once run of the same scenario. rig_digest lines are matched by server
 tick (the fence serial). A tick at which the background run had a job
 pending is IN a window; every other tick both runs reached is AFTER the swap.
 
@@ -32,10 +32,10 @@ What is judged, and where:
     (live effect counts; the effects themselves are judged below), camera
     (smoothing), varps (holds the embedded server's wall-clock varps).
   Every projectile and map graphic (rig_fx lines: kind, id, absolute tiles,
-    the world cycle it lands or starts on) must be the blocking run's set:
+    the world cycle it lands or starts on) must be the at-once run's set:
     shown live in the window, or started at the swap aged by its wait.
   The client's outgoing walk clicks (rig_out lines: the absolute tiles a
-    MOVE_* packet carries) must be the blocking run's, in order.
+    MOVE_* packet carries) must be the at-once run's, in order.
   Also: the replay digests' other domains (ui and cs2 excepted), crashes,
   assertions, "exit=" lines, and whether a window opened at all.
 
@@ -89,7 +89,6 @@ ENDED = re.compile(r"^rig_window: window (\d+) (committed|cancelled) after (\d+)
 OPENS = re.compile(r"^rig_window: window (\d+) opens: zone (-?\d+),(-?\d+) server_tick=(\d+)")
 SUPERSEDED = re.compile(r"^rig_window: window (\d+) .*superseded")
 NESTED = re.compile(r"^rig_window: window (\d+): a REBUILD .*popped while its job is pending")
-BLOCKING_OVER = re.compile(r"^rebuild_frames: mode=blocking")
 BLOCK = re.compile(r"^rig_window: (first|fence|last) window=(\d+) frame=\+(\d+) server_tick=(\d+) "
                    r"drawn_base=(-?\d+),(-?\d+) logical_base=(-?\d+),(-?\d+)")
 FX = re.compile(r"^rig_fx: (kind=\d+ id=-?\d+ src=-?\d+,-?\d+ dst=-?\d+,-?\d+ end_cycle=-?\d+) (live|held)( expired)?( window)?")
@@ -99,7 +98,7 @@ PLAYER_ABS = re.compile(r"^rig_window:   player .*route=(\d+),(\d+) .* abs=(-?\d
 
 def parse(path):
     out = {"ticks": {}, "replay": {}, "windows": [], "opens": {}, "superseded": 0, "trouble": [],
-           "blocks": [], "modes": [], "nested": [], "moves": [], "fx": [], "fx_held": 0, "fx_expired": 0, "fx_window": 0}
+           "blocks": [], "nested": [], "moves": [], "fx": [], "fx_held": 0, "fx_expired": 0, "fx_window": 0}
     if not os.path.exists(path):
         out["trouble"].append("no log")
         return out
@@ -178,10 +177,6 @@ def parse(path):
             if x >= 104 or z >= 104:
                 cur["off"] += 1
             continue
-        if line.startswith("world rebuild:") or line.startswith("rebuild_frames:"):
-            mm = re.search(r"mode=(\w+)", line)
-            if mm:
-                out["modes"].append(mm.group(1))
         if ("Assertion failed" in line or line.startswith("exit=") or "Abort" in line or
                 "AddressSanitizer" in line or "Segmentation" in line):
             out["trouble"].append(line[:200])
@@ -230,11 +225,11 @@ def ranges(ticks):
 
 def judge(scen_dir, name):
     lines = [f"== {name}"]
-    base = parse(os.path.join(scen_dir, "blocking", "log.txt"))
+    base = parse(os.path.join(scen_dir, "at_once", "log.txt"))
     verdicts = {}
     if base["trouble"]:
-        lines.append(f"  blocking: TROUBLE {base['trouble'][:3]}")
-    lines.append(f"  blocking: {len(base['ticks'])} ticks digested, rebuild modes {sorted(set(base['modes']))}")
+        lines.append(f"  at_once: TROUBLE {base['trouble'][:3]}")
+    lines.append(f"  at_once: {len(base['ticks'])} ticks digested")
     for mode in ("bg_default", "bg_hold", "bg_nohold", "bg_translate"):
         # Older rig outputs carry the hold-era modes; whichever are there.
         path = os.path.join(scen_dir, mode, "log.txt")
@@ -263,7 +258,7 @@ def judge(scen_dir, name):
         # Every projectile and map graphic: where, and the cycle it ends
         # (lands) or starts on. Shown live inside the window or started at
         # the swap with what was left of its life, the set is the blocking
-        # run's -- an expired held one counted, as the blocking run showed it.
+        # run's -- an expired held one counted, as the at-once run showed it.
         from collections import Counter
         if Counter(o["fx"]) != Counter(base["fx"]):
             extra = sum((Counter(o["fx"]) - Counter(base["fx"])).values())
@@ -289,10 +284,10 @@ def judge(scen_dir, name):
         if base["fx"] or o["fx"]:
             lines.append(f"    effects: {len(o['fx'])} ({o['fx_window']} shown live inside a window and carried "
                          f"across its swap, {o['fx_held']} held to the swap, {o['fx_expired']} of those landed "
-                         f"before it) vs blocking {len(base['fx'])}")
+                         f"before it) vs at_once {len(base['fx'])}")
         lines.append(f"    windows={len(o['windows'])} "
                      f"superseded={o['superseded']} ticks common={len(common)} (in window {window_n}, "
-                     f"after swap {after_n}) only_blocking={len(set(base['ticks']) - set(o['ticks']))} "
+                     f"after swap {after_n}) only_at_once={len(set(base['ticks']) - set(o['ticks']))} "
                      f"only_{mode}={len(set(o['ticks']) - set(base['ticks']))}")
         if not o["windows"]:
             lines.append("    no background window was opened: the scenario did not exercise the job")
@@ -346,7 +341,7 @@ def main():
         d = os.path.join(out, name)
         if not os.path.isdir(d) or (want and name not in want):
             continue
-        if not os.path.isdir(os.path.join(d, "blocking")):
+        if not os.path.isdir(os.path.join(d, "at_once")):
             continue
         lines, verdicts = judge(d, name)
         all_lines += lines

@@ -1,23 +1,21 @@
 /*
- * The rebuild-window rig: diagnostics that put real traffic inside a
- * background world rebuild and say what it did, so a background run can be
- * judged against a blocking run of the same scenario.
+ * The rebuild-window rig: diagnostics that put real traffic inside a world
+ * rebuild and say what it did, so a run can be judged against one of the same
+ * scenario whose rebuilds take no time.
  *
  * One translation unit of the App layer (app/app_internal.h). Every knob is
  * an environment variable read once; with none set nothing here does
  * anything, and no run that sets none differs from one built without it.
  *
  *   TORIRS_WORLD_JOB_WINDOW_FRAMES=<n>
- *       The window's length in App_RunOnce frames, not in wall time. The
- *       job's gather and staging build are finished unsliced at its first
- *       poll (App_TaskJobFinish, as a full window's job is), so no frame of the window
- *       depends on how much a 2 ms floor slice got done; the commit then
- *       waits until n frames have run since the REBUILD. Under --unlocked
- *       (one logic cycle a frame) the window is n logic cycles, n/30 server
- *       ticks, every run. 0 commits at the job's first poll: in the same
- *       pump as the REBUILD, before the next packet -- the blocking flow's
- *       order, the rig's control for "the window's length is the only
- *       difference". Unset (-1): the job's own pace.
+ *       The window's length in App_RunOnce frames, not in wall time. Nothing is
+ *       done for the job until n frames have run since the REBUILD; then all of
+ *       it is, before the pump's next packet, so no frame of the window depends
+ *       on how much a slice got done. Under --unlocked (one logic cycle a
+ *       frame) the window is n logic cycles, n/30 server ticks, every run. 0:
+ *       the new scene is there before the packet behind the REBUILD, the rig's
+ *       control for "the window's length is the only difference". Unset (-1):
+ *       the job's own pace.
  *
  *   TORIRS_REBUILD_RIG_DIGEST=1
  *       At every server tick's fence (the point TORIRS_WORLD_DIGEST_EVERY
