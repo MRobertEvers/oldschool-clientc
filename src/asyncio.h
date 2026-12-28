@@ -698,6 +698,22 @@ ToriRS_SliceRefusesKind(
     return refused;
 }
 
+/** The same for a unit that can be cut (Ledger_AskUpTo): how much of `least` to
+ *  `most` may be done, 0 for none. Without a ledger it is all or nothing. */
+static inline uint32_t
+ToriRS_SliceAllows(
+    struct ToriRS_Slice* slice,
+    int kind,
+    uint32_t least,
+    uint32_t most)
+{
+    assert(slice != NULL);
+    if( !slice->ledger || slice->deadline_us == 0 || !slice->sliced )
+        return ToriRS_SliceRefuses(slice, kind, most) ? 0u : most;
+    TaskProf_SliceAsk(&slice->prof);
+    return Ledger_AskUpTo(slice->ledger, kind, least, most, 0);
+}
+
 /** ToriRS_SliceRefuses for a small unit of no kind of its own. */
 static inline int
 ToriRS_SliceSpent(struct ToriRS_Slice* slice)

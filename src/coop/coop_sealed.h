@@ -82,6 +82,9 @@ struct CoopSealed
     /* Set by a step: one part of the result, taken when the step returns. It may
      * be an answer, held once more (CoopParcel_Hold). */
     struct CoopParcel* emit;
+    /* How much the next step is to do, of a kind whose steps can be cut
+     * (CoopSealedKind::work_most): what the one that steps it has time for. */
+    uint64_t work;
 };
 
 struct CoopSealedKind
@@ -101,6 +104,10 @@ struct CoopSealedKind
     /* How many times it may wait for bytes that are not here. A task that
      * goes back and forth more is a bug, not a slow day. */
     int rounds_max;
+    /* A step does about as much work as it is told, in about nanoseconds of an
+     * Apple M4: between these. 0: its steps are what they are. */
+    uint64_t work_least;
+    uint64_t work_most;
     enum CoopStep (*step)(struct CoopSealed* self);
     /* Free what the state holds, wherever the task stopped. NULL: nothing. */
     void (*drop)(void* state);

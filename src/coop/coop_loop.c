@@ -505,7 +505,10 @@ CoopLoop_Step(
     sealed = &run->sealed;
     if( sealed->answer_count > 0 )
         sealed->answers[0].making = run->pinned[0]->making && run->pinned[0]->making != run;
+    if( sealed->work == 0u )
+        sealed->work = loop->kinds[run->kind].work_most;
     step = loop->kinds[run->kind].step(sealed);
+    sealed->work = 0u;
     if( sealed->making && !run->pinned[0]->making )
         run->pinned[0]->making = run;
     if( sealed->making && run->pinned[0]->kept.value )

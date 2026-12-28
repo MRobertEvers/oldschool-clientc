@@ -125,6 +125,24 @@ static int const k_ledger_kinds[COOP_KIND_COUNT] = {
 };
 _Static_assert(COOP_KIND_COUNT == 13, "a new kind has a row in k_ledger_kinds");
 
+/* May the next step of `run` be done now? One that can be cut is told how much of
+ * it. */
+static int
+step_fits(
+    struct CoopLoop const* here,
+    struct CoopRun* run,
+    struct ToriRS_Slice* slice)
+{
+    struct CoopSealedKind const* const kind = &here->kinds[run->kind];
+    int const id = k_ledger_kinds[run->kind];
+
+    if( kind->work_most == 0u )
+        return !ToriRS_SliceRefusesKind(slice, id, 1);
+    run->sealed.work = (uint64_t)1000u * ToriRS_SliceAllows(slice, id, (uint32_t)(kind->work_least / 1000u),
+                                             (uint32_t)(kind->work_most / 1000u));
+    return run->sealed.work > 0u;
+}
+
 /* Units of whatever is ready here, each asked for: a kind the frame has no
  * room for is passed over, and those behind it go on. 1: something is left. */
 static int
@@ -138,7 +156,7 @@ step_what_fits(
 
     while( (run = CoopLoop_Next(here, 0, skip)) )
     {
-        if( ToriRS_SliceRefusesKind(slice, k_ledger_kinds[run->kind], 1) )
+        if( !step_fits(here, run, slice) )
         {
             skip |= 1u << run->kind;
             continue;

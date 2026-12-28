@@ -3858,6 +3858,9 @@ budget_unpacking_next(struct PlatformX_IO const* px)
     return next;
 }
 
+/* The least of a step of unpacking that is worth asking for: thousands of units. */
+#define BUDGET_UNPACK_LEAST 20u
+
 /* The next of those being unpacked, a step or all of it (`unbounded`). -1: the
  * ledger has no room for a step. Else how many are answered. */
 static int
@@ -3867,12 +3870,18 @@ budget_unpack_some(
 {
     int const at = budget_unpacking_next(px);
     uint64_t const left = px->unpacking[at].work_left;
-    uint64_t const work = unbounded                     ? RSCACHE_UNPACK_ALL
-                          : left < RSCACHE_UNPACK_SLICE ? RSCACHE_UNPACK_STEP_MIN + left
-                                                        : RSCACHE_UNPACK_SLICE;
+    uint64_t work = RSCACHE_UNPACK_ALL;
 
-    if( !unbounded && !Ledger_Ask(px->ledger, LEDGER_UNPACK, (uint32_t)(work / 1000u) + 1u, 0) )
-        return -1;
+    if( !unbounded )
+    {
+        uint64_t const all = left < RSCACHE_UNPACK_SLICE ? RSCACHE_UNPACK_STEP_MIN + left : RSCACHE_UNPACK_SLICE;
+        uint32_t const most = (uint32_t)(all / 1000u) + 1u;
+
+        work = (uint64_t)1000u *
+               Ledger_AskUpTo(px->ledger, LEDGER_UNPACK, most < BUDGET_UNPACK_LEAST ? most : BUDGET_UNPACK_LEAST, most, 0);
+        if( work == 0u )
+            return -1;
+    }
     px->unpacking_oldest_next = !px->unpacking_oldest_next;
     return budget_unpack_step(px, at, work);
 }
