@@ -44,7 +44,8 @@ struct CacheLibrary
     /* A worker's: the cache it has open, and before it those that a task still
      * uses. */
     struct CacheLibraryRecords* open;
-    /* Its tasks wait for the client here. */
+    /* Whom its tasks wait for: the client; or, the client's own, the store that
+     * writes what they loaded. */
     struct ToriRS_TriggerOwner client;
     struct CacheLibraryHolder* holders;
     int holder_count;
@@ -90,8 +91,11 @@ struct CacheLibraryTask
     int lacking;
     int stale;
     int rounds;
-    /* The client's, for a worker: the store's writes up to here. */
+    /* The client's, for a worker: the store's writes up to here, when they have
+     * landed, and how often that was looked for. */
     uint32_t store_serial;
+    struct ToriRS_Trigger stored;
+    int store_looks;
 };
 
 static inline struct CacheLibraryNeed const*

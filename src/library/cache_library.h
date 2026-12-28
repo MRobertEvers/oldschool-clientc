@@ -65,6 +65,11 @@ CacheLibrary_NextHave(
     struct CoopMsg* have,
     void** records);
 
+/* The client's: tasks that wait for the store to have written what a worker is to
+ * read there go on when it has. Every pump. */
+void
+CacheLibrary_LookAtStore(struct CacheLibrary* library);
+
 /* A worker's: 1: `*need` is for the client. */
 int
 CacheLibrary_NextNeed(

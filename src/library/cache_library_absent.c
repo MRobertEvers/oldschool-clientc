@@ -66,6 +66,12 @@ CacheLibrary_Forget(struct CacheLibrary* library)
     (void)library;
 }
 
+void
+CacheLibrary_LookAtStore(struct CacheLibrary* library)
+{
+    (void)library;
+}
+
 int
 CacheLibrary_Owns(
     struct CacheLibrary const* library,

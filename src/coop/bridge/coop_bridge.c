@@ -525,6 +525,8 @@ CoopBridge_Pump(
     if( !worker_allowed )
         CoopDispatch_Withdraw(dispatch, WORKER);
     (void)CoopHub_Listen(&bridge->hub);
+    if( bridge->library )
+        CacheLibrary_LookAtStore(bridge->library);
     turn(bridge);
 }
 

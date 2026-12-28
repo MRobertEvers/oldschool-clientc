@@ -14,8 +14,8 @@
 #include <assert.h>
 #include <string.h>
 
-/* Passes of its queue a worker waits at most for the store to have written
- * what was loaded for it: a store that refuses writes never does, and then the
+/* Pumps a worker waits at most for the store to have written what was loaded for
+ * it: a store that refuses writes never does, and then the
  * worker finds it missing again. */
 #define STORE_WAITS_MAX 100
 /* Materials are numbered from 0; none is past this. */
@@ -274,9 +274,12 @@ client_step(
         self->store_serial = ToriPlatform_StoreWriteMark();
         if( !ToriPlatform_StoreWritesLanded(self->store_serial) )
             ToriPlatform_StoreFlushWrites();
-        for( ; !ToriPlatform_StoreWritesLanded(self->store_serial) && self->waits < STORE_WAITS_MAX;
-             self->waits++ )
-            PT_YIELD(&self->pt);
+        if( !ToriPlatform_StoreWritesLanded(self->store_serial) )
+        {
+            ToriRS_Trigger_Init(&self->stored, "the store has written it");
+            ToriRS_Trigger_Prime(&self->stored, &self->library->client);
+            PT_TASK_AWAIT_TRIGGER(&self->stored);
+        }
     }
     CacheLibrary_Answer(self, provider, answer_records(self));
     PT_END(&self->pt);
@@ -287,10 +290,21 @@ client_free(struct ToriRS_Task* task)
 {
     struct CacheLibraryTask* const self = (struct CacheLibraryTask*)task;
 
+    ToriRS_Trigger_Retire(&self->stored);
     CacheLibraryTask_End(self, self->library->provider->assets);
 }
 
 static struct ToriRS_TaskVTable k_client_vtable = { .step = client_step, .free = client_free };
+
+void
+CacheLibrary_LookAtStore(struct CacheLibrary* library)
+{
+    assert(library);
+    for( struct CacheLibraryTask* task = library->tasks; task; task = task->next )
+        if( ToriRS_Trigger_Primed(&task->stored) &&
+            (ToriPlatform_StoreWritesLanded(task->store_serial) || ++task->store_looks >= STORE_WAITS_MAX) )
+            ToriRS_Trigger_Fire(&task->stored);
+}
 
 static void
 client_meet(
