@@ -55,7 +55,7 @@ WorldBuilder_RegionSwap(
      * them to its world's window, which a swap would split from the scene. */
     assert(!live->edit);
     assert(!staged->edit);
-    assert(live->static_pool == TORIDRAW_SCENE_POOL_STATIC);
+    assert(live->static_pool == staged->static_pool);
     assert(staged->world->load_complete);
     World_SwapScene(live->world, staged->world);
     WorldPaint_SwapScene(live->paint, staged->paint);
@@ -67,6 +67,7 @@ WorldBuilder_RegionSwap(
     live->zone_facts = staged->zone_facts;
     ToriDraw_SceneZonesPresent(
         live->scene,
+        live->static_pool / TORIDRAW_SCENE_POOL_VIEW_STRIDE,
         live->world->_base_tile_x,
         live->world->_base_tile_z,
         live->world->_scene_size);

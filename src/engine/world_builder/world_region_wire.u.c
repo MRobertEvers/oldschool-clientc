@@ -349,6 +349,7 @@ world_region_read_empty(
                              ? carried[i]
                              : ToriDraw_SceneZoneNew(
                                    builder->scene,
+                                   builder->static_pool / TORIDRAW_SCENE_POOL_VIEW_STRIDE,
                                    world->_base_tile_x / 8 + i % self->side,
                                    world->_base_tile_z / 8 + i / self->side,
                                    self->zone_first[i + 1] - self->zone_first[i]);

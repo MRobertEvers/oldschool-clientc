@@ -472,35 +472,6 @@ ToriDraw_SceneSoundsReemitLoads(struct ToriDraw_Scene* scene);
 
 /* Scene elements */
 
-/* Element clear groups. STATIC is the world-builder's terrain/scenery set —
- * torn down and rebuilt wholesale on every map rebuild (view 0's is the
- * renderer's zones). DYNAMIC holds app-spawned entity elements (players, npcs,
- * ground objs, projectiles) whose element ids must stay stable across a
- * rebuild. ToriDraw_SceneClear still frees both. */
-#define TORIDRAW_SCENE_POOL_STATIC 0
-#define TORIDRAW_SCENE_POOL_DYNAMIC 1
-
-/*
- * One scene, many world views. Element ids are scene-global and the painter
- * stores bare ids, so a client that draws several worlds at once (the OSRS
- * sailing views: the mainland plus up to 15 boat decks — src/world/worldview.h)
- * keeps them all in ONE scene and tells them apart by pool: every view owns a
- * STATIC/DYNAMIC pair, so a boat's rebuild frees its own deck and sweeps its
- * own entities and the mainland's elements never move.
- *
- * View 0's pair IS the historic {STATIC, DYNAMIC}, so a single-world client is
- * byte-for-byte what it was. Only view 0's STATIC clear touches the
- * renderer's zones, which is why only view 0's geometry is zoned — see
- * ToriDraw_SceneClearPool.
- */
-#define TORIDRAW_SCENE_POOL_VIEW_STRIDE 2
-#define TORIDRAW_SCENE_POOL_STATIC_VIEW(view_id)                                                   \
-    ((view_id)*TORIDRAW_SCENE_POOL_VIEW_STRIDE + TORIDRAW_SCENE_POOL_STATIC)
-#define TORIDRAW_SCENE_POOL_DYNAMIC_VIEW(view_id)                                                  \
-    ((view_id)*TORIDRAW_SCENE_POOL_VIEW_STRIDE + TORIDRAW_SCENE_POOL_DYNAMIC)
-/** Views a pool pair can be minted for: the tag is one byte per element. */
-#define TORIDRAW_SCENE_POOL_VIEW_MAX (256 / TORIDRAW_SCENE_POOL_VIEW_STRIDE)
-
 void
 ToriDraw_SceneClear(struct ToriDraw_Scene* scene);
 

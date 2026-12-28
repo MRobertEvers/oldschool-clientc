@@ -1026,6 +1026,40 @@ struct ToriDraw_TextureState
 
 struct ToriDraw_SkeletalAnim;
 
+/* Element clear groups. STATIC is the world-builder's terrain/scenery set —
+ * torn down and rebuilt wholesale on every map rebuild (view 0's is the
+ * renderer's zones). DYNAMIC holds app-spawned entity elements (players, npcs,
+ * ground objs, projectiles) whose element ids must stay stable across a
+ * rebuild. ToriDraw_SceneClear still frees both. */
+#define TORIDRAW_SCENE_POOL_STATIC 0
+#define TORIDRAW_SCENE_POOL_DYNAMIC 1
+
+/*
+ * One scene, many world views. Element ids are scene-global and the painter
+ * stores bare ids, so a client that draws several worlds at once (the OSRS
+ * sailing views: the mainland plus up to 15 boat decks — src/world/worldview.h)
+ * keeps them all in ONE scene and tells them apart by pool: every view owns a
+ * STATIC/DYNAMIC pair, so a boat's rebuild frees its own deck and sweeps its
+ * own entities and the mainland's elements never move.
+ *
+ * View 0's pair IS the historic {STATIC, DYNAMIC}, so a single-world client is
+ * byte-for-byte what it was.
+ */
+#define TORIDRAW_SCENE_POOL_VIEW_STRIDE 2
+#define TORIDRAW_SCENE_POOL_STATIC_VIEW(view_id)                                                   \
+    ((view_id)*TORIDRAW_SCENE_POOL_VIEW_STRIDE + TORIDRAW_SCENE_POOL_STATIC)
+#define TORIDRAW_SCENE_POOL_DYNAMIC_VIEW(view_id)                                                  \
+    ((view_id)*TORIDRAW_SCENE_POOL_VIEW_STRIDE + TORIDRAW_SCENE_POOL_DYNAMIC)
+/** Views a pool pair can be minted for: the tag is one byte per element. */
+#define TORIDRAW_SCENE_POOL_VIEW_MAX (256 / TORIDRAW_SCENE_POOL_VIEW_STRIDE)
+
+/* The south-west corner of a view's window, in scene units from the world's corner. */
+struct ToriDraw_ZoneBase
+{
+    int x;
+    int z;
+};
+
 struct ToriDraw_SceneElement
 {
     /* Laid out widest first, the flags as bits: one dense record, 136 bytes on
@@ -1429,8 +1463,8 @@ struct ToriDraw_Scene
     uint32_t zone_tag_next;
     /** View 0's static pool's window (ToriDraw_SceneSetZoneWindow). */
     struct ToriDraw_ZoneWindow zone_window_live;
-    /** View 0's static world, by zone and version (toridraw_scene_zones.h); its
-     *  base in scene units from the world's corner. */
+    /** The static worlds, by zone and version (toridraw_scene_zones.h), and each
+     *  view's base. */
     struct ToriDraw_SceneZone* zones;
     int zones_count; /* slots ever used */
     int zones_cap;
@@ -1438,8 +1472,7 @@ struct ToriDraw_Scene
     int zones_live;
     int zones_shown;
     unsigned zones_changed; /* how often one came to be changed */
-    int zone_base_x;
-    int zone_base_z;
+    struct ToriDraw_ZoneBase zone_base[TORIDRAW_SCENE_POOL_VIEW_MAX];
     /** What is shown is told a zone at a time (ToriDraw_SceneSetZonesTold). */
     bool zones_told;
     /** Live elements by pool. */

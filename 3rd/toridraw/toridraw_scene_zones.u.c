@@ -1,5 +1,5 @@
 /*
- * The zones of view 0's static world, by version (toridraw_scene_zones.h).
+ * The zones of the static worlds, by version (toridraw_scene_zones.h).
  * Included by toridraw_scene.c, whose events and elements it uses.
  */
 
@@ -12,6 +12,7 @@
 
 struct ToriDraw_SceneZone
 {
+    int view;
     int x;
     int z;
     uint32_t serial; /* of this use; 0: never used */
@@ -108,6 +109,7 @@ td_zone_slot_take(struct ToriDraw_Scene* scene)
 ToriDraw_ZoneId
 ToriDraw_SceneZoneNew(
     struct ToriDraw_Scene* scene,
+    int view,
     int zone_x,
     int zone_z,
     int count)
@@ -117,6 +119,8 @@ ToriDraw_SceneZoneNew(
     int slot;
 
     assert(scene);
+    assert(view >= 0);
+    assert(view < TORIDRAW_SCENE_POOL_VIEW_MAX);
     assert(count >= 0);
     /* It may move the table. */
     slot = td_zone_slot_take(scene);
@@ -124,6 +128,7 @@ ToriDraw_SceneZoneNew(
     serial = (zone->serial + 1u) & TD_ZONE_SERIAL_MASK;
     memset(zone, 0, sizeof(*zone));
     zone->serial = serial ? serial : 1u;
+    zone->view = view;
     zone->x = zone_x;
     zone->z = zone_z;
     zone->live = true;
@@ -190,7 +195,8 @@ ToriDraw_SceneZoneElementAdd(
     struct ToriDraw_Position const* place)
 {
     struct ToriDraw_SceneZone* const zone = td_zone_named(scene, id);
-    int const element_id = td_scene_allocate_element_id(scene, TORIDRAW_SCENE_POOL_STATIC);
+    int const element_id =
+        td_scene_allocate_element_id(scene, TORIDRAW_SCENE_POOL_STATIC_VIEW(zone->view));
     struct ToriDraw_SceneElement* element;
 
     assert(place);
@@ -421,6 +427,26 @@ td_zone_emit_held(
     event->zone.keep_count = scene->zone_keep_count - first;
 }
 
+/* Each of its models by itself: another view's (a boat's deck) is drawn through a
+ * transform of its own. */
+static void
+td_zone_send_apart(
+    struct ToriDraw_Scene* scene,
+    struct ToriDraw_SceneZone const* zone)
+{
+    for( int i = zone->freed; i < zone->count; i++ )
+    {
+        int const id = zone->elements[i];
+        struct ToriDraw_SceneElement* const element = td_scene_element_ptr(scene, id);
+
+        if( !td_zone_member_is_record(element) )
+            continue;
+        element->sent_alone = true;
+        td_scene_emit(scene, TORIDRAW_EVENT_MODEL_LOAD, id, 0, 0, &element->model, NULL, NULL);
+        td_scene_reemit_tracks(scene, element, id);
+    }
+}
+
 /* The renderer is told of a landed zone. */
 static void
 td_zone_send(
@@ -429,6 +455,12 @@ td_zone_send(
     uint32_t held)
 {
     assert(zone->landed);
+    if( zone->view != 0 )
+    {
+        assert(!held);
+        td_zone_send_apart(scene, zone);
+        return;
+    }
     if( !td_scene_zones_on(scene) || zone->count == 0 )
         return;
     zone->tag = held ? held : td_zone_tag_next(scene);
@@ -472,14 +504,22 @@ ToriDraw_SceneZoneTag(
 void
 ToriDraw_SceneZonesPresent(
     struct ToriDraw_Scene* scene,
+    int view,
     int base_tile_x,
     int base_tile_z,
     int size_tiles)
 {
+    struct ToriDraw_ZoneBase* base;
+
     assert(scene);
+    assert(view >= 0);
+    assert(view < TORIDRAW_SCENE_POOL_VIEW_MAX);
+    base = &scene->zone_base[view];
+    base->x = base_tile_x * (TORIDRAW_ZONE_UNITS / TORIDRAW_ZONE_TILES);
+    base->z = base_tile_z * (TORIDRAW_ZONE_UNITS / TORIDRAW_ZONE_TILES);
+    if( view != 0 )
+        return;
     ToriDraw_SceneSetZoneWindow(scene, base_tile_x, base_tile_z, size_tiles);
-    scene->zone_base_x = base_tile_x * (TORIDRAW_ZONE_UNITS / TORIDRAW_ZONE_TILES);
-    scene->zone_base_z = base_tile_z * (TORIDRAW_ZONE_UNITS / TORIDRAW_ZONE_TILES);
     if( td_scene_zones_on(scene) )
         td_scene_emit_zone(
             scene,
@@ -673,12 +713,14 @@ ToriDraw_SceneZoneFree(
     return true;
 }
 
-/* View 0's static world goes whole. */
+/* A view's static world goes whole. */
 static void
-td_zones_free_all(struct ToriDraw_Scene* scene)
+td_zones_free_all(
+    struct ToriDraw_Scene* scene,
+    int view)
 {
     for( int i = 0; i < scene->zones_count; i++ )
-        if( scene->zones[i].live )
+        if( scene->zones[i].live && scene->zones[i].view == view )
             (void)ToriDraw_SceneZoneFree(scene, td_zone_id(scene, &scene->zones[i]), INT32_MAX);
 }
 
@@ -742,10 +784,11 @@ ToriDraw_SceneWorldEnd(struct ToriDraw_Scene* scene)
     for( int i = 0; i < places; i++ )
         zones[i] = ToriDraw_SceneZoneNew(
             scene,
+            0,
             window.base_tile_x / TORIDRAW_ZONE_TILES + i % side,
             window.base_tile_z / TORIDRAW_ZONE_TILES + i / side,
             counts[i]);
-    ToriDraw_SceneZonesPresent(scene, window.base_tile_x, window.base_tile_z, window.size_tiles);
+    ToriDraw_SceneZonesPresent(scene, 0, window.base_tile_x, window.base_tile_z, window.size_tiles);
     for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
          id = scene->elements.nodes[id].next )
     {
@@ -755,8 +798,8 @@ ToriDraw_SceneWorldEnd(struct ToriDraw_Scene* scene)
             continue;
         td_zone_member_add(
             scene, td_zone_named(scene, zones[td_zone_place_of(element, side)]), id, 0u);
-        element->world_position.x += scene->zone_base_x;
-        element->world_position.z += scene->zone_base_z;
+        element->world_position.x += scene->zone_base[0].x;
+        element->world_position.z += scene->zone_base[0].z;
         td_anim_list_note(scene, id);
     }
     for( int i = 0; i < places; i++ )

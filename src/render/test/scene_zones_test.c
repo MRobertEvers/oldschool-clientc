@@ -57,7 +57,7 @@ version(
     int count,
     uint32_t first)
 {
-    ToriDraw_ZoneId const zone = ToriDraw_SceneZoneNew(scene, x, z, count);
+    ToriDraw_ZoneId const zone = ToriDraw_SceneZoneNew(scene, 0, x, z, count);
 
     for( int i = 0; i < count; i++ )
     {
@@ -120,10 +120,10 @@ test_base(struct ToriDraw_Scene* scene)
     struct ToriDraw_SceneElement const* const element = ToriDraw_SceneElementGet(scene, id);
     struct ToriDraw_Position place;
 
-    ToriDraw_SceneZonesPresent(scene, 400 * 8, 400 * 8, 104);
+    ToriDraw_SceneZonesPresent(scene, 0, 400 * 8, 400 * 8, 104);
     place = ToriDraw_SceneElementPlace(scene, element);
     TEST_ASSERT(place.x == 2 * 1024 + 64 && place.z == 1024 + 192, "from the base");
-    ToriDraw_SceneZonesPresent(scene, 401 * 8, 399 * 8, 104);
+    ToriDraw_SceneZonesPresent(scene, 0, 401 * 8, 399 * 8, 104);
     place = ToriDraw_SceneElementPlace(scene, element);
     TEST_ASSERT(place.x == 1024 + 64 && place.z == 2 * 1024 + 192, "from another");
     ToriDraw_SceneElementSetPosition(scene, id, 70, 1, 80, 0);

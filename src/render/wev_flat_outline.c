@@ -106,6 +106,7 @@ outline_source(
     struct OutlineSource* out)
 {
     struct ToriDraw_SceneElement* el;
+    struct ToriDraw_Position place;
 
     assert(scene);
     assert(out);
@@ -149,9 +150,10 @@ outline_source(
     if( out->face_count <= 0 || !out->vx || !out->vy || !out->vz || !out->fa || !out->fb ||
         !out->fc )
         return false;
-    out->pos_x = el->world_position.x;
-    out->pos_y = el->world_position.y;
-    out->pos_z = el->world_position.z;
+    place = ToriDraw_SceneElementPlace(scene, el);
+    out->pos_x = place.x;
+    out->pos_y = place.y;
+    out->pos_z = place.z;
     /* The model's own yaw, in the engine sense frame_view_apply uses. */
     out->cos_yaw = ToriDraw_Cos(el->world_position.yaw & 0x7ff);
     out->sin_yaw = ToriDraw_Sin(el->world_position.yaw & 0x7ff);

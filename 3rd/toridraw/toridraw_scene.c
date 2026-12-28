@@ -163,7 +163,9 @@ td_zone_withdraw(
     int element_id);
 
 static void
-td_zones_free_all(struct ToriDraw_Scene* scene);
+td_zones_free_all(
+    struct ToriDraw_Scene* scene,
+    int view);
 
 /* Of an element in a zone: that is not what a build makes any more. */
 static void
@@ -241,6 +243,7 @@ td_scene_emit(
     struct ToriDraw_Texture* texture)
 {
     struct ToriDraw_Event event;
+    struct ToriDraw_ZoneBase base;
     bool const world = td_scene_event_is_world(kind);
 
     assert(scene);
@@ -250,6 +253,7 @@ td_scene_emit(
     if( scene->renderer_resources_off && kind != TORIDRAW_EVENT_SCENE_RESET )
         return;
 
+    base = scene->zone_base[0];
     memset(&event, 0, sizeof(event));
     event.kind = kind;
     event.element_id = element_id;
@@ -263,11 +267,14 @@ td_scene_emit(
     {
         struct ToriDraw_SceneElement* element = td_scene_element_ptr(scene, element_id);
         if( element )
+        {
             event.world_position = element->world_position;
+            base = ToriDraw_SceneElementBase(scene, element);
+        }
     }
     /* Which base what it says is from: another may come before it is read. */
-    event.zone.origin_x = scene->zone_base_x;
-    event.zone.origin_z = scene->zone_base_z;
+    event.zone.origin_x = base.x;
+    event.zone.origin_z = base.z;
 
     td_event_queue_reserve(&scene->event_queue, world);
     scene->event_queue.events[scene->event_queue.count++] = event;
@@ -1605,7 +1612,8 @@ ToriDraw_SceneClear(struct ToriDraw_Scene* scene)
     int next;
 
     assert(scene);
-    td_zones_free_all(scene);
+    for( int view = 0; scene->zones_live > 0; view++ )
+        td_zones_free_all(scene, view);
 
     for( i = scene->elements.head; i != TORIDRAW_INTRUSIVE_NIL; i = next )
     {
@@ -1672,8 +1680,8 @@ ToriDraw_SceneClearPool(
      * alone. */
     clear_world = pool == TORIDRAW_SCENE_POOL_STATIC;
 
-    if( clear_world )
-        td_zones_free_all(scene);
+    if( pool % TORIDRAW_SCENE_POOL_VIEW_STRIDE == TORIDRAW_SCENE_POOL_STATIC )
+        td_zones_free_all(scene, pool / TORIDRAW_SCENE_POOL_VIEW_STRIDE);
 
     for( i = scene->elements.head; i != TORIDRAW_INTRUSIVE_NIL; i = next )
     {
@@ -2802,16 +2810,18 @@ ToriDraw_SceneElementSetPosition(
     int yaw)
 {
     struct ToriDraw_SceneElement* element;
+    struct ToriDraw_ZoneBase base;
 
     assert(scene);
     assert(td_scene_element_valid(scene, element_id));
 
     element = td_scene_element_ptr(scene, element_id);
     assert(element);
+    base = ToriDraw_SceneElementBase(scene, element);
 
-    element->world_position.x = x + (element->zone_plus1 ? scene->zone_base_x : 0);
+    element->world_position.x = x + (element->zone_plus1 ? base.x : 0);
     element->world_position.y = y;
-    element->world_position.z = z + (element->zone_plus1 ? scene->zone_base_z : 0);
+    element->world_position.z = z + (element->zone_plus1 ? base.z : 0);
     element->world_position.yaw = ToriDraw_NormalizeAngle(yaw);
     element->world_position.pitch = 0;
     element->world_position.roll = 0;
@@ -2828,16 +2838,18 @@ ToriDraw_SceneElementSetPositionPitchYaw(
     int yaw)
 {
     struct ToriDraw_SceneElement* element;
+    struct ToriDraw_ZoneBase base;
 
     assert(scene);
     assert(td_scene_element_valid(scene, element_id));
 
     element = td_scene_element_ptr(scene, element_id);
     assert(element);
+    base = ToriDraw_SceneElementBase(scene, element);
 
-    element->world_position.x = x + (element->zone_plus1 ? scene->zone_base_x : 0);
+    element->world_position.x = x + (element->zone_plus1 ? base.x : 0);
     element->world_position.y = y;
-    element->world_position.z = z + (element->zone_plus1 ? scene->zone_base_z : 0);
+    element->world_position.z = z + (element->zone_plus1 ? base.z : 0);
     element->world_position.pitch = ToriDraw_NormalizeAngle(pitch);
     element->world_position.yaw = ToriDraw_NormalizeAngle(yaw);
     element->world_position.roll = 0;
@@ -2958,15 +2970,14 @@ ToriDraw_SceneReemitRendererLoads(struct ToriDraw_Scene* scene)
      * A scene whose world was never built (the login screen) has none: the frame
      * is not blanked for a window that is not coming.
      */
-    if( scene->zones_live > 0 )
-    {
+    if( scene->zone_window_live.set && scene->zones_live > 0 )
         ToriDraw_SceneZonesPresent(
             scene,
+            0,
             scene->zone_window_live.base_tile_x,
             scene->zone_window_live.base_tile_z,
             scene->zone_window_live.size_tiles);
-        td_zones_send_again(scene);
-    }
+    td_zones_send_again(scene);
     for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
          id = scene->elements.nodes[id].next )
     {

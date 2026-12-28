@@ -1346,7 +1346,7 @@ scene_version(
     int z,
     int count)
 {
-    ToriDraw_ZoneId const zone = ToriDraw_SceneZoneNew(f->scene, x, z, count);
+    ToriDraw_ZoneId const zone = ToriDraw_SceneZoneNew(f->scene, 0, x, z, count);
     for( int i = 0; i < count; i++ )
     {
         struct ToriDraw_Position const place = { .x = 64 + i * 128, .y = -200, .z = 192 };
@@ -1398,7 +1398,7 @@ test_scene_zones(void)
     int uploads;
     printf("TEST: the scene's zones -- landed, gone on, replaced, freed, found again\n");
     fake_init(&f);
-    ToriDraw_SceneZonesPresent(f.scene, 3200, 3200, 104);
+    ToriDraw_SceneZonesPresent(f.scene, 0, 3200, 3200, 104);
     stays = scene_version(&f, 405, 402, 4);
     goes = scene_version(&f, 400, 402, 5);
     ToriDraw_SceneZoneLanded(f.scene, stays, 0u);
@@ -1411,7 +1411,7 @@ test_scene_zones(void)
     ToriDraw_SceneZoneShow(f.scene, goes, TORIDRAW_ZONE_ID_NONE);
     CHECK(drawn_right(&f, stays) && drawn_right(&f, goes), "where the scene has them");
     /* The window moves east by two zones: one goes on, one is left. */
-    ToriDraw_SceneZonesPresent(f.scene, 3216, 3200, 104);
+    ToriDraw_SceneZonesPresent(f.scene, 0, 3216, 3200, 104);
     feed(&f, &fed);
     CHECK(fed.presents == 1 && fed.begins == 0 && fed.keeps == 0, "no command for what goes on");
     CHECK(drawn_right(&f, stays), "it stands where the scene has it now");
@@ -1421,7 +1421,7 @@ test_scene_zones(void)
     CHECK(fed.unbinds == 1 && fed.drops == 0, "its content is good still");
     /* Back again: found. */
     uploads = f.uploads;
-    ToriDraw_SceneZonesPresent(f.scene, 3200, 3200, 104);
+    ToriDraw_SceneZonesPresent(f.scene, 0, 3200, 3200, 104);
     goes = scene_version(&f, 400, 402, 5);
     CHECK(trspk_host_zone_claim(400, 402, tag), "the renderer has it");
     ToriDraw_SceneZoneLanded(f.scene, goes, tag);

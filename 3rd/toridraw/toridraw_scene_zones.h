@@ -7,7 +7,8 @@
 #include <stdint.h>
 
 /*
- * THE ZONES OF VIEW 0's STATIC WORLD, by version.
+ * THE ZONES OF THE STATIC WORLDS, by version: the root view's, and those of the small
+ * worlds drawn inside it (a boat's deck), each view's in its own static pool.
  *
  * A zone is 8 x 8 tiles of the world; a VERSION of it is the elements one build
  * made there, in the order they were made. Two versions of a place are there at
@@ -18,7 +19,8 @@
  *     ZoneNew, ZoneElementAdd ...   places only: nothing is drawn of them
  *     (models are mounted)
  *     ZoneLanded                    its elements are final: a renderer that
- *                                   keeps zones is sent them
+ *                                   keeps zones is sent view 0's as a zone, any
+ *                                   other view's model by model
  *     ZoneShow                      it is drawn, and what stood there is not
  *     ZoneFree                      some elements at a time
  *
@@ -26,8 +28,8 @@
  * place of its zone, the same tile. Elements of two versions with one name stand
  * for each other (ZonePair). 0: none like it.
  *
- * THE BASE is the south-west tile of the window: scene units are counted from
- * it. A zone's element is placed from the corner of the world, so another base
+ * THE BASE of a view is the south-west tile of its window: scene units are counted
+ * from it. A zone's element is placed from the corner of the world, so another base
  * moves none of them; ToriDraw_SceneElementPlace gives an element's place from
  * the base of now.
  *
@@ -44,6 +46,7 @@ typedef uint32_t ToriDraw_ZoneId;
 ToriDraw_ZoneId
 ToriDraw_SceneZoneNew(
     struct ToriDraw_Scene* scene,
+    int view,
     int zone_x,
     int zone_z,
     int count);
@@ -139,10 +142,11 @@ ToriDraw_SceneZoneFree(
     ToriDraw_ZoneId zone,
     int count);
 
-/* The window from now on: the base, and the renderer's zones move with it. */
+/* The view's window from now on: the base, and with view 0's the renderer's zones. */
 void
 ToriDraw_SceneZonesPresent(
     struct ToriDraw_Scene* scene,
+    int view,
     int base_tile_x,
     int base_tile_z,
     int size_tiles);
@@ -199,6 +203,15 @@ ToriDraw_SceneElementZone(
     struct ToriDraw_Scene* scene,
     int element_id);
 
+/* The base of the view `element` is in. */
+static inline struct ToriDraw_ZoneBase
+ToriDraw_SceneElementBase(
+    struct ToriDraw_Scene const* scene,
+    struct ToriDraw_SceneElement const* element)
+{
+    return scene->zone_base[element->pool / TORIDRAW_SCENE_POOL_VIEW_STRIDE];
+}
+
 /* An element's place from the base. */
 static inline struct ToriDraw_Position
 ToriDraw_SceneElementPlace(
@@ -209,8 +222,10 @@ ToriDraw_SceneElementPlace(
 
     if( element->zone_plus1 )
     {
-        place.x -= scene->zone_base_x;
-        place.z -= scene->zone_base_z;
+        struct ToriDraw_ZoneBase const base = ToriDraw_SceneElementBase(scene, element);
+
+        place.x -= base.x;
+        place.z -= base.z;
     }
     return place;
 }
