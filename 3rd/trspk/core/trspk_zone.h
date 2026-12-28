@@ -28,7 +28,7 @@
  *   work: a zone of the busiest places is 4.5 MB, 2 ms in one call; a second
  *   write into one buffer waits for the first to have reached the GPU (Apple's
  *   GL, 50 to 500 ms). What the draws of 700 parts cost a frame against those of
- *   230 zones is in trspk_zone.c (trspk_zone_cut_order).
+ *   230 zones is in trspk_zone.c (trspk_zone_part_order).
  *
  *   Vertices are ZONE-LOCAL: a record is baked at its position relative to
  *   its zone's origin (the zone's south-west corner), and placed at draw time
@@ -308,7 +308,7 @@ struct TRSPK_Zone
     int* records;
     uint32_t record_count;
     uint32_t record_cap;
-    /* The same by tile: what the parts are runs of. */
+    /* The same by part, a part's in arrival order: what the parts are runs of. */
     int* cut;
     uint32_t cut_cap;
     /* The vertices its records announce: its bake's cost. */

@@ -1041,8 +1041,8 @@ test_gpu_lost(void)
     fake_free(&f);
 }
 
-/* The records of a tile go together, whatever order they came in: the ground of
- * every tile, then what stands on it. */
+/* The records of a tile go into one part, whatever order they came in: the ground
+ * of every tile, then what stands on it. */
 static void
 test_cut_by_tile(void)
 {
@@ -1052,7 +1052,7 @@ test_cut_by_tile(void)
     struct ToriDraw_Position position;
     int seen[192] = { 0 };
     int parts_of_tile = 0;
-    printf("TEST: a zone is cut by tile, not in the order its records came\n");
+    printf("TEST: a zone is cut by tile, and a part has its records in the order they came\n");
     fake_init(&f);
     memset(&model, 0, sizeof(model));
     memset(&position, 0, sizeof(position));
@@ -1076,6 +1076,8 @@ test_cut_by_tile(void)
         {
             CHECK(trspk_zone_record(f.bake.zones, zone->cut[i])->part == zone->parts[p], "each knows its part");
             seen[trspk_zone_record(f.bake.zones, zone->cut[i])->element_id]++;
+            /* The ground of its tiles is one run, as it came. */
+            CHECK(i == part->first_record || zone->cut[i] > zone->cut[i - 1u], "and has them in the order they came");
         }
     }
     for( int i = 0; i < 192; i++ )

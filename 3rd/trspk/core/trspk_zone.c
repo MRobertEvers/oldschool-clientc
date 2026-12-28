@@ -463,12 +463,9 @@ trspk_zone_record_tile(struct TRSPK_ZoneRecord const* record)
     return (uint32_t)((x & 1) | (z & 1) << 1 | (x & 2) << 1 | (z & 2) << 2 | (x & 4) << 2 | (z & 4) << 3);
 }
 
-/* Its records by tile, those of one in arrival order. A painter draws a tile at
- * a time, and each change of part is a draw; and of a part that is a patch of
- * ground, fewer are in view. In arrival order (the zone's ground, then its walls,
- * then its locs) a frame in Varrock made 446 opaque draws in the painter and 468
- * in the depth pass, by tile 291 and 271; with a buffer a zone 197 and 228 (GL3,
- * 2026-12-27). */
+/* Its records by tile, those of one in arrival order: what the parts are cut
+ * from. A painter draws a tile at a time, and each change of part is a draw; and
+ * of a part that is a patch of ground, fewer are in view. */
 static void
 trspk_zone_cut_order(
     struct TRSPK_ZoneTable const* table,
@@ -487,6 +484,26 @@ trspk_zone_cut_order(
         first[t + 1u] += first[t];
     for( uint32_t i = 0u; i < zone->record_count; i++ )
         zone->cut[first[trspk_zone_record_tile(&table->records[zone->records[i]])]++] = zone->records[i];
+}
+
+/* Each part's records in arrival order again: a zone's ground, then its walls,
+ * then its locs, whoever looks at it. A depth pass draws what is in view in
+ * unbroken runs of a buffer, and a model that is not in view ends one: tile by
+ * tile, each such loc cut the ground around it (a camera turning in Lumbridge, on
+ * a phone: 283 draws a frame, so 128, with a buffer a zone 107). A painter names
+ * its faces one by one, and only which part they are in is anything to it. */
+static void
+trspk_zone_part_order(
+    struct TRSPK_ZoneTable* table,
+    struct TRSPK_Zone* zone)
+{
+    for( uint32_t p = 0u; p < zone->part_count; p++ )
+        table->parts[zone->parts[p]].record_count = 0u;
+    for( uint32_t i = 0u; i < zone->record_count; i++ )
+    {
+        struct TRSPK_Part* const part = &table->parts[table->records[zone->records[i]].part];
+        zone->cut[part->first_record + part->record_count++] = zone->records[i];
+    }
 }
 
 /* Zone `z`, ENDed, into parts: whole records by tile, as many as
@@ -528,6 +545,7 @@ trspk_zone_cut(
         zone->part_sizes[zone->part_count - 1u].vertices = vertices;
         zone->part_sizes[zone->part_count - 1u].bytes = vertices * bake->caps.vertex_bytes;
     }
+    trspk_zone_part_order(table, zone);
 }
 
 void
