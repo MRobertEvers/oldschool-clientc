@@ -31,6 +31,7 @@
  *   make -C src test-wev-rebuild    (runs from src/, cache at ../cache.osrs239)
  */
 #include "coop/bridge/coop_bridge.h"
+#include "library/cache_library.h"
 #include "app.h"
 #include "app/app_continuation.h"
 #include "asyncio.h"
@@ -525,7 +526,9 @@ run_task(
      * models and textures out as siblings and they have to be allowed to run. */
     runner.parallel = 1;
     ToriRS_TaskQueue_Add(queue, task);
-    TaskRunner_Drain(&runner);
+    while( TaskRunner_Step(&runner) != TASK_RUNNER_IDLE )
+    {
+    }
 }
 
 /*
@@ -841,6 +844,8 @@ test_raft_deck_rebuild(char const* cache_dir)
 
     ToriDraw_Init();
     scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
+    struct CacheLibrary* const library = CacheLibrary_NewClient(provider, px, &scene, queue);
+    CoopBridge_SetLibrary(coop, library);
     VarPManager_Init(&varp);
 
     /* Two worlds, ONE scene — the C2 ownership shape: the root and the boat
@@ -1101,6 +1106,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     Assets_Close(assets);
     ToriRS_TaskQueue_Free(queue);
     CoopBridge_Free(coop);
+    CacheLibrary_Free(library);
     ToriRS_IOBatch_Free(io);
     Assets_Free(assets);
     dat2_buildcache_free(bc);
