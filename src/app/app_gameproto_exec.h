@@ -24,7 +24,7 @@ App_GameProto_Exec(
  *  (App_ZoneHeldContinuation), now that it is and its turn has come: applied at the
  *  zone base, plane and view as of its arrival. A FULL_FOLLOWS reset is one
  *  of them (name UPDATE_ZONE_FULL_FOLLOWS, no payload). `age_cycles`: the
- *  client cycles an effect held in a background rebuild's window has
+ *  client cycles an effect held in a rebuild's window has
  *  already lived (it starts with what is left of its life), 0 otherwise. */
 void
 App_GameProto_ApplyHeldZoneOp(

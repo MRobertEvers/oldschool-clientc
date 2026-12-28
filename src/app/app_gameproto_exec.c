@@ -72,10 +72,10 @@ struct AppGameProtoCtx
     /** RS_ServerState_Apply's answer for this packet (PASS for a zone op
      *  replayed from a hold or a keyframe: its model already ran). */
     enum RS_ServerStateApply modelled;
-    /** An effect held by a background rebuild's window: the client cycles it
+    /** An effect held by a rebuild's window: the client cycles it
      *  has already lived (App_GameProto_ApplyHeldZoneOp). 0 otherwise. */
     int age_cycles;
-    /** A zone packet a background rebuild's window applied live to the old
+    /** A zone packet a rebuild's window applied live to the old
      *  scene (zone_exec_or_hold): a LOC_ANIM is noted for the swap. */
     int window_live;
 };
@@ -509,7 +509,7 @@ zone_exec_or_hold(
      * behind them. */
     hold = !zone_view_built(app, at->view) || App_ZonePacketsHeldAt(app, at->view, key_x, key_z, at->level);
     /*
-     * Inside a background rebuild's window (the frame translates), the old
+     * Inside a rebuild's window (the frame translates), the old
      * scene takes what lands on it, live: a zone packet for a zone the old
      * scene holds, and a projectile or map graphic whose tiles are all on it
      * -- the swap carries those across (World_ShiftEffectsSince), as it
@@ -2901,7 +2901,7 @@ exec_entity_spotanim_specific(
 /*
  * A camera or flag tile as the packet states it, in the root's drawn scene:
  * an absolute tile (the V2 forms) less the drawn base -- already right inside
- * a background rebuild's window -- or a classic wire-local tile, placed
+ * a rebuild's window -- or a classic wire-local tile, placed
  * through the frame (wire-local tiles are the logical scene's: notes C.3,
  * CAM_MOVETO / CAM_LOOKAT / *_CYCLES / UNSET_MAP_FLAG, "wrong by D in the
  * window"; the frame's translate turns that on).

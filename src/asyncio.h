@@ -592,8 +592,7 @@ struct ToriRS_Slice
      * pass it gives a deadline (TaskRunner_StepUntil), and by nothing else.
      *
      * Only the background queue is given a slice (the frame contract, app.h).
-     * On any other every unit fits: a blocking REBUILD's inline gather, which
-     * says what comes next, runs on.
+     * On any other every unit fits.
      */
     int sliced;
     /**

@@ -110,7 +110,7 @@ static _Thread_local struct WorldBuilder const* g_wb_build_inflight;
  *
  * Only a build into view 0's static pool opens the build
  * (world_builder_batch_begin). A build into any other pool -- a deck, or the
- * background rebuild's staging scene -- never does, and leaves every other
+ * rebuild's staging scene -- never does, and leaves every other
  * builder free to work while it steps: the live scene's loc lane, its varp
  * remorphs and its placeholders keep running against the scene on screen.
  */
@@ -2917,7 +2917,7 @@ WorldBuilder_ApplyLocChange(
     /* Not into a stepped build's own half-built scene and its live build
      * maps; and not while any stepped build holds the scene batch, or its
      * model would load into that batch (g_wb_batch_build). A build that holds
-     * no batch -- the background rebuild's staging scene, in its own pools --
+     * no batch -- the rebuild's staging scene, in its own pools --
      * leaves every OTHER builder's loc changes free to land. */
     assert(!builder->build.active);
     assert(g_wb_batch_build == NULL);

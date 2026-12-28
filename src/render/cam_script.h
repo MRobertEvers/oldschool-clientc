@@ -408,7 +408,7 @@ CamScript_SmoothReset(struct CamScript* cam);
 void
 CamScript_Rebase(struct CamScript* cam);
 
-/* A background rebuild's swap moves the scene under a script set inside its
+/* A rebuild's swap moves the scene under a script set inside its
  * window (in the old scene's tiles, app/app_scene_frame.c): every target --
  * the move and look tiles, the timed walks' ends and arc -- moves with it by
  * (dx, dz) tiles, as the entities do. The rebase itself happened at the

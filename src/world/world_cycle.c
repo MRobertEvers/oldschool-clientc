@@ -1358,7 +1358,7 @@ World_ActorLeftSceneReset(
 {
     if( view_placement->home_view != 0 )
         return;
-    /* Parked off the old scene in a background rebuild's window: not drawn,
+    /* Parked off the old scene in a rebuild's window: not drawn,
      * and what the wire gave it there -- a seq, a spotanim -- is kept for
      * the swap, which places it (World_PlaceParked). */
     if( view_placement->parked )

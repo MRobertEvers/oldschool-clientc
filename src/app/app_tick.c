@@ -551,7 +551,7 @@ app_tick_hooks(struct App* app)
                 int z = app->world->_base_tile_z + self->grid_position.z;
                 int const level = self->grid_position.level & 3;
 
-                /* Parked off the old scene in a background rebuild's window
+                /* Parked off the old scene in a rebuild's window
                  * (a teleport): it stands on its absolute tile, which is
                  * what the reference, its scene already rebuilt, reports. */
                 if( self->view_placement.parked && self->view_placement.has_abs )

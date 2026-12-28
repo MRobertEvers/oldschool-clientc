@@ -457,7 +457,7 @@ struct AppWorldJob
 };
 
 /*
- * What a background rebuild's window keeps for its swap (app_world_job.c),
+ * What a rebuild's window keeps for its swap (app_world_job.c),
  * bounded: the zone packets it holds (APP_REBUILD_WINDOW_HOLDS_MAX) and the
  * LOC_ANIMs it showed on the old scene, to start on the new scene's locs at
  * the phase they reached (APP_REBUILD_WINDOW_LOC_ANIMS_MAX). At either bound
@@ -3149,7 +3149,7 @@ App_WevHomeViewForAbsTile(
  * the accepted REBUILD's base (RS_RebuildRegion_SceneBase*) as the logical
  * base and the root World's own as the drawn one (0,0 while there is no
  * World); for a deck, its World's base as both. The root's frame has
- * `translate` 1 while a background rebuild is pending (its window): a
+ * `translate` 1 while a rebuild is pending (its window): a
  * packet's coordinate is placed on the old scene that is drawn. Every packet
  * that addresses the scene converts its wire coordinates through it
  * (app/app_scene_frame.c).
@@ -3477,7 +3477,7 @@ App_WorldSceneryAnim(
     int seq_id);
 
 /** As App_WorldSceneryAnim, on view `view`'s scene and as if the sequence
- *  had started on world cycle `start_cycle` (a background rebuild's swap
+ *  had started on world cycle `start_cycle` (a rebuild's swap
  *  carries a LOC_ANIM shown in its window onto the new scene's loc with its
  *  phase kept). A change still pending on the tile takes the sequence from
  *  its own landing. */

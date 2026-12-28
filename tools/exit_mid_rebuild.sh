@@ -53,7 +53,7 @@ if [ $rc -ne 0 ]; then
 fi
 START=$(grep -o 'world_job: start .*cycle=[0-9]*' "$OUT/full.log" | head -1 | sed -E 's/.*cycle=//')
 if [ -z "$START" ]; then
-    echo "exit_mid_rebuild: FAIL no background rebuild in the first $FULL frames ($OUT/full.log)"
+    echo "exit_mid_rebuild: FAIL no rebuild in the first $FULL frames ($OUT/full.log)"
     exit 1
 fi
 echo "exit_mid_rebuild: first background job starts on cycle $START"

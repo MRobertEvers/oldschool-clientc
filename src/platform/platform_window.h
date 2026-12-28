@@ -895,9 +895,8 @@ PlatformWindow_CanPresent(struct PlatformWindow const* platform);
 /**
  * The GL refused a world buffer in this session and the page asked the GPU
  * renderer to carry on in less GPU memory (torirs_web_gpu_degrade): a GPU
- * renderer made from now on holds one world build, as TORIRS_LOW_MEMORY=1
- * has it -- no stage prebaked beside the drawn one, the retired build's
- * buffers given back at the swap, the pool capped at one scene.
+ * renderer made from now on holds less beside what is drawn, as
+ * TORIRS_LOW_MEMORY=1 has it, its pool capped at one scene.
  */
 bool
 PlatformWindow_WebGpuLowMemory(void);

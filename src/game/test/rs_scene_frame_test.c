@@ -1,6 +1,6 @@
 /*
  * The scene frame (game/rs_scene_frame.h): every wire coordinate the client
- * places into the scene goes through it. Outside a background rebuild's
+ * places into the scene goes through it. Outside a rebuild's
  * window the logical and drawn bases are equal and every placement is the
  * conversion the client always made; inside one they differ by D, and the
  * arithmetic the translation layer will turn on (translate = 1) must place a

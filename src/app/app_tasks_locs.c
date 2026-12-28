@@ -912,7 +912,7 @@ struct ZoneHeldContinuation
     int base_x;
     int base_z;
     int level;
-    /* Held by a background rebuild's window: an effect starts at its apply
+    /* Held by a rebuild's window: an effect starts at its apply
      * with what is left of its life, counted on the root World's cycle (the
      * clock effects fly on) from `held_world_cycle`. */
     int aged;

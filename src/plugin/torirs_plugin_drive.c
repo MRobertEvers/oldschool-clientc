@@ -698,7 +698,7 @@ DriveCore_Settled(struct App* app, int* out_settled)
     assert(out_settled);
     /* The same three checks content_test.c's own static `settled()` makes
      * (content_test.c:132-135) -- t.settle exists to export exactly this.
-     * App_WorldSettled, not WorldLoadState_Inflight: a background rebuild keeps
+     * App_WorldSettled, not WorldLoadState_Inflight: a rebuild keeps
      * the old scene up (the flag clear) while its packets are held. */
     *out_settled = !App_AsyncPending(app) && App_FrameSettled(app) && App_WorldSettled(app);
     return DRIVE_OK;

@@ -293,7 +293,7 @@ app_try_move(
         return 0;
     /*
      * The tile must be on the scene the server addresses. Outside a
-     * background rebuild's window that is the drawn one; inside it, the
+     * rebuild's window that is the drawn one; inside it, the
      * scene being built, `window_dx`/`window_dz` tiles from the drawn one
      * (World::window_dx): a minimap click past the old scene's edge is a
      * tile the player can see, on the new scene, and it is sent -- as an

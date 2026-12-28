@@ -321,7 +321,7 @@ struct World
     int _offset_z;
     int _scene_size;
     /**
-     * Inside a background rebuild's window, while packets are placed onto
+     * Inside a rebuild's window, while packets are placed onto
      * this (old) scene: the scene the server addresses less this one, in
      * tiles (logical base - drawn base); 0 otherwise. The local player's
      * scene-edge band -- the placement rule (World_PlayerPathJumpCollisionAware)
@@ -333,7 +333,7 @@ struct World
     int window_dx;
     int window_dz;
     /**
-     * A background rebuild's window is open (from its first job's start to
+     * A rebuild's window is open (from its first job's start to
      * the swap; a REBUILD that cancels and restarts keeps it open), and
      * `window_effect_mark` is effect_serial when it opened: a projectile or
      * map graphic with a later serial was spawned inside the window, onto
@@ -943,7 +943,7 @@ World_SetLoadComplete(
     bool complete);
 
 /**
- * Hot-swap a scene built in `staged` into `live` (the background rebuild,
+ * Hot-swap a scene built in `staged` into `live` (the rebuild,
  * app_world_job.c; the reference client's build-beside-then-swap).
  *
  * Exchanges the SCENE half of the two worlds -- everything World_ResetScene

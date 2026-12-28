@@ -5329,7 +5329,7 @@ torirs_web_gl_lost(int lost)
  * context is not lost: the GPU is out of memory. The world is already a
  * buffer a zone (core/trspk_zone.h), so no smaller split would help; what a
  * renderer holds beyond the drawn window is the free list it keeps for the
- * next rebuild and the prebake its GPU cap allows. So the renderer is re-made
+ * next rebuild and the zones its GPU cap lets wait to be shown. So the renderer is re-made
  * as itself in low memory mode (PlatformWindow_WebGpuLowMemory: the smaller
  * free list and GPU cap, as the player's toggle gives), every buffer of the
  * old one given back first, and the scene replayed into it. 1: done; 0: it is

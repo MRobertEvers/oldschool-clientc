@@ -92,8 +92,7 @@ enum RS_PendingKindRange
     RS_PENDING_KIND_MAX = 320
 };
 
-/* A view's scene being rebuilt: the background world job (app_world_job.c),
- * a blocking REBUILD inside its packet task (task_gameproto_exec.c), and a
+/* A view's scene being rebuilt: the world job (app_world_job.c), and a
  * local or editor load (app_world_load.c). Keyed by the view
  * (RS_PendingKey_View with tile 0,0, level 0, layer 0 and the view's
  * generation), listed from the rebuild's start to its finish. */

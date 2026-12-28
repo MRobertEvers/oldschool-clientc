@@ -164,7 +164,7 @@ void
 App_NetSessionReset(struct App* app)
 {
     assert(app);
-    /* A background rebuild was for this session's scene, and its held packets
+    /* A rebuild was for this session's scene, and its held packets
      * go with the session. Before the entity clear, so nothing below runs
      * against a scene that is about to be committed under it. Every way a
      * session ends -- logout, a lost link, a reconnect -- comes through here. */
@@ -720,7 +720,7 @@ app_pump_net_packets(struct App* app)
              * the drain steps that queue until they land. It sets the main
              * queue's latch (had_work) when it leaves work, and clears it.
              *
-             * A background rebuild's commit settles whole here, like any
+             * A rebuild's commit settles whole here, like any
              * packet's work. (App_WorldLoadFinish's loc re-place is not part
              * of it: each re-placed loc is a continuation,
              * app/app_tasks_locs.c.) */
@@ -776,7 +776,7 @@ app_pump_net_packets(struct App* app)
         }
 
         /*
-         * A background rebuild (app_world_job.c) holds nothing: the packets
+         * A rebuild (app_world_job.c) holds nothing: the packets
          * behind its REBUILD are popped and executed while its new scene is
          * gathered and built, onto the scene that is drawn through the
          * translating scene frame (app/app_scene_frame.c). Its commit runs

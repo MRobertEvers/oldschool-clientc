@@ -25,7 +25,7 @@
 static struct RS_SceneFrame const k_view_frame = { 0, 0, 0, 0, 0 };
 
 /*
- * Inside a background rebuild's window (the root frame's `translate`), is the
+ * Inside a rebuild's window (the root frame's `translate`), is the
  * placed tile (x, z) off the scene that is drawn? Such a mover cannot stand in
  * it: it is parked with its absolute tile kept (World_PlayerPark /
  * World_NpcPark) and the swap places it (App_WorldRebuildShift). Outside a

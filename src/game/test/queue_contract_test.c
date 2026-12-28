@@ -11,8 +11,7 @@
  *      trips the runner's assert. SPENT anywhere but the background queue
  *      trips it too.
  *   1b. ONLY THE BACKGROUND QUEUE IS SLICED. A task that asks whether the
- *      slice is over is told no on the main queue (a blocking REBUILD's
- *      inline gather) and runs on. Only the background queue's task stops. A
+ *      slice is over is told no on the main queue and runs on. Only the background queue's task stops. A
  *      deadline handed to the main or the parallel queue trips the check.
  *   2. THE PARALLEL PUMP DRAINS. One pump (TaskRunner_PumpToStandstill)
  *      never returns while a task that is neither done nor parked (on its

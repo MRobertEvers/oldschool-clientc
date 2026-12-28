@@ -639,7 +639,7 @@ MainCanvas_AfterRun(struct MainHost* host)
          * photograph the presented frame once the server tick counter has
          * reached each tick, to <path>_<tick>.bmp. Keyed by tick rather than
          * by frame (TORIRS_PRESENT_BMP_FRAME) so two runs that applied the
-         * same packets at different frames -- a background rebuild's hold
+         * same packets at different frames -- a rebuild's hold
          * moves every later packet -- are photographed at the same state.
          * Diagnostics.
          */

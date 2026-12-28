@@ -593,7 +593,7 @@ App_WorldRebuildShift(
         return;
 
     World_ShiftEntities(world, base_dx, base_dz);
-    /* Movers a background rebuild's window parked off the old scene: on
+    /* Movers a rebuild's window parked off the old scene: on
      * their absolute tiles in this one (rs_entity_apply.c, window_off_scene). */
     (void)World_PlaceParked(world, world->_base_tile_x, world->_base_tile_z);
     /* The projectiles and map graphics that were there at the REBUILD are cleared

@@ -579,7 +579,7 @@ app_overlay_build_hint_arrow(
         /* Placed through the root's scene frame. With its translate 0 that
          * is the LOGICAL base, as it always was: notes C.3 HINT_ARROW, "the
          * two draw sites must read the SHOWN base" -- wrong by D inside a
-         * background rebuild's window. Translate 1 makes it the drawn one. */
+         * rebuild's window. Translate 1 makes it the drawn one. */
         struct RS_SceneFrame frame;
 
         App_SceneFrame(app, WORLDVIEW_ROOT, &frame);

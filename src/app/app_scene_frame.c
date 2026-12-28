@@ -9,7 +9,7 @@
 
 /*
  * Whether the root's placements are translated onto the drawn scene: while a
- * background rebuild is pending -- its window, the only time the logical and
+ * rebuild is pending -- its window, the only time the logical and
  * drawn bases differ with packets being executed (app_world_job.c).
  */
 static int

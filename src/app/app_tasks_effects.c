@@ -1191,7 +1191,7 @@ App_WorldModelProjectileSpawn(
 }
 
 /*
- * A background rebuild's swap kept the projectiles and map graphics its
+ * A rebuild's swap kept the projectiles and map graphics its
  * window spawned (World_ShiftEffectsSince): their bodies still loading were
  * made against the old scene's load_seq and would be dropped as "scene
  * rebuilt" -- they belong to the new one now; and a graphic whose body has

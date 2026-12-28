@@ -75,7 +75,7 @@ app_slice_report(struct App const* app);
 
 /*
  * NO DEADLINE (the owner, 2026-12-14: "There should be no 'deadline'; it
- * should just finish when it finishes"). In real time a background rebuild
+ * should just finish when it finishes"). In real time a rebuild
  * goes on in the frames' slices however long that takes, and commits when its
  * region is read. Only correctness ends one early: a newer REBUILD
  * supersedes the job (App_WorldJobSupersede). A full window
@@ -1229,7 +1229,7 @@ app_world_job_supersede_requested(struct App* app)
 
 /*
  * TORIRS_WORLD_JOB_DROP_AT=<n>: sever the session in the middle of the n-th
- * background rebuild -- the headless way to put a teardown there, which a
+ * rebuild -- the headless way to put a teardown there, which a
  * wall-clock drop (TORIRS_NET_DROP_MS) only hits by luck. The session ends by
  * the route a lost link takes (app_net_lost), so the job is cancelled by the
  * same call every real teardown makes. Fires once. TORIRS_WORLD_JOB_DROP_PHASE:

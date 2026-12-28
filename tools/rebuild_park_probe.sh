@@ -1,7 +1,7 @@
 #!/bin/bash
 # rebuild_park_probe.sh <embedded-server client> <out dir> [seconds]
 #
-# A continuation parked on a LIVE background rebuild, shown by a run rather
+# A continuation parked on a LIVE rebuild, shown by a run rather
 # than a test. The frame contract (app.h) says a continuation that reaches
 # its apply while its view is being rebuilt parks on the view's built trigger
 # (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT), is woken by the commit, re-checks and applies
@@ -35,7 +35,7 @@
 #
 # Run it from the main checkout (caches, OSRS-Content, packs). It writes
 # <out dir>/client.log and <out dir>/verdict.txt and exits 0 when at least one
-# task parked on a background rebuild, every such task woke at a fire (the
+# task parked on a rebuild, every such task woke at a fire (the
 # commit) holding a newer scene than the one it was made in, and no queue
 # contract breach was printed; 1 otherwise; 2 on a usage error.
 set -u
@@ -175,7 +175,7 @@ for w in wakes:
     m = re.search(r"made in scene (\d+), the view holds scene (\d+)", w)
     if "(fired: the commit)" not in w or not m or int(m.group(2)) <= int(m.group(1)) or "still loading" in w:
         bad.append(w)
-print("background rebuilds primed: %d" % len(jobs))
+print("rebuilds primed: %d" % len(jobs))
 print("fires: %d, with a task parked: %d" % (len(fires), len(parked_fires)))
 print("parks: %d, wakes: %d, wakes not at a commit onto a newer scene: %d" % (len(parks), len(wakes), len(bad)))
 print("queue_contract breaches: %d" % len(breach))

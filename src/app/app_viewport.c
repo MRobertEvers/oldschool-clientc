@@ -295,7 +295,7 @@ app_world_awaited(struct App* app)
 }
 
 /*
- * The world is DRAWN this frame. While a background rebuild has blanked the
+ * The world is DRAWN this frame. While a rebuild has blanked the
  * game area for a rebuild in flight (a teleport out of the old scene,
  * app_world_job_window_frame; a gather waiting on reads) the old scene is
  * still whole -- nothing of it is touched before the swap -- so it is drawn,

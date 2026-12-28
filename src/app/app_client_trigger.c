@@ -181,7 +181,7 @@ app_client_trigger_npc(
         npc->grid_position.level,
         app->world->_base_tile_x + npc->grid_position.x,
         app->world->_base_tile_z + npc->grid_position.z);
-    /* Parked off the old scene in a background rebuild's window: it stands
+    /* Parked off the old scene in a rebuild's window: it stands
      * on its absolute tile, the one the reference (its scene already
      * rebuilt) names. */
     if( npc->view_placement.parked && npc->view_placement.has_abs )

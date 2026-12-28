@@ -22,10 +22,8 @@
  *   8. COUNTS. A task joined on several siblings parks on the count and is
  *      made ready by the decrement that takes it to zero, not before.
  *   9. CYCLES. Tasks parked on a clock wake in due order as it advances.
- *  10. THE REBUILD. A view's built trigger, primed by a blocking rebuild's
- *      packet task (the owner is a task on the main queue, the build runs in
- *      it) or by a background job (the owner is the job, which ends at its
- *      commit or cancel): waiters on the parallel queue wake at the commit,
+ *  10. THE REBUILD. A view's built trigger, primed by the view's
+ *      rebuild (the owner is a job, which ends at its commit or cancel): waiters on the parallel queue wake at the commit,
  *      or ABANDONED at a cancel.
  *  11. CHILDREN. A child run inline (TASK_AWAITEX) that parks parks its
  *      parent, and is told how the wait ended.
@@ -868,44 +866,7 @@ test_cycle_waits(void)
     runner_free(&runner);
 }
 
-/* --- 10. the rebuild trigger, both modes ------------------------------------- */
-
-/* A blocking rebuild: a task on the main queue primes the view's trigger as
- * itself, gathers (parked on a count of loaders on the parallel queue), then
- * builds and fires. */
-struct BlockingRebuild
-{
-    struct ToriRS_Task task;
-    struct pt pt;
-    struct ToriRS_Trigger* view_built;
-    struct ToriRS_TaskQueue* parallel;
-    struct ToriRS_Trigger* loads;
-    int pending;
-    int* built;
-};
-
-static enum ToriRS_TaskStep
-BlockingRebuild_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
-{
-    struct BlockingRebuild* self = (struct BlockingRebuild*)base;
-    (void)io;
-    PT_BEGIN(&self->pt);
-    ToriRS_Trigger_Prime(self->view_built, ToriRS_TaskOwner(&self->task));
-    for( int i = 0; i < 3; i++ )
-    {
-        struct Sub* s = calloc(1, sizeof(*s));
-        assert(s);
-        sub_init(s, "map square", self->loads);
-        s->task.vtable = &k_sibling_vtable;
-        ToriRS_TaskQueue_AddParallelPoolSubTask(self->parallel, &s->task, &self->pending);
-    }
-    PT_TASK_JOIN(pending);
-    *self->built = 1;
-    ToriRS_Trigger_Fire(self->view_built);
-    PT_END(&self->pt);
-}
-
-static struct ToriRS_TaskVTable k_blocking_rebuild_vtable = { .step = BlockingRebuild_Step, .free = task_free_libc };
+/* --- 10. the rebuild trigger ------------------------------------------------- */
 
 /* A task waiting out the view's rebuild. */
 struct ViewWaiter
@@ -955,70 +916,17 @@ view_waiter_add(
 static void
 test_the_rebuild_trigger(void)
 {
-    struct TaskRunner main_q;
     struct TaskRunner parallel;
-    struct TaskRunner background;
     struct PlatformX_IO px = { 0 };
     struct ToriRS_Trigger view_built = { 0 };
-    struct ToriRS_Trigger loads = { 0 };
-    struct ToriRS_TriggerOwner loader = { 0 };
     struct ViewWaiter w;
-    int built = 1;
 
-    printf("TEST: the view's built trigger, primed by a blocking rebuild's packet task and by a "
-           "background job, wakes its waiters at the commit or ABANDONED at a cancel\n");
-    runner_init(&main_q, &px, TASK_RUNNER_ROLE_MAIN);
+    printf("TEST: the view's built trigger, wakes its waiters at the commit or ABANDONED at a cancel\n");
     runner_init(&parallel, &px, TASK_RUNNER_ROLE_PARALLEL);
-    runner_init(&background, &px, TASK_RUNNER_ROLE_BACKGROUND);
     ToriRS_Trigger_Init(&view_built, "view 0 built");
-    ToriRS_Trigger_Init(&loads, "the map squares' reads");
-    ToriRS_TriggerOwner_Init(&loader, TORIRS_OWNER_EXTERNAL, "the disk");
 
-    /* Blocking: the packet task primes, gathers on the parallel queue, builds
-     * in place and fires. The waiter, added while it is under way, parks on
-     * the trigger with the old scene still built. */
-    {
-        struct BlockingRebuild* r = calloc(1, sizeof(*r));
-        assert(r);
-        r->task.vtable = &k_blocking_rebuild_vtable;
-        strcpy(r->task.name, "GameProtoExec");
-        r->view_built = &view_built;
-        r->parallel = parallel.queue;
-        r->loads = &loads;
-        r->built = &built;
-        PT_INIT(&r->pt);
-        ToriRS_Trigger_Prime(&loads, &loader);
-        TaskRunner_Post(&main_q, &r->task);
-        CHECK(TaskRunner_SettleFrame(&main_q) == TASK_RUNNER_WAITING);
-        CHECK(TaskRunner_HeadParked(&main_q));
-        built = 0;
-        view_waiter_add(&w, &parallel, &view_built);
-        CHECK(pump(&parallel) == TASK_RUNNER_WAITING);
-        CHECK(w.task.parked);
-        CHECK(w.task.park.kind == TORIRS_TASK_WAIT_TRIGGER);
-        /* The chain runs from the waiter through the packet task to the
-         * count it is joined on. */
-        {
-            char chain[512];
-            CHECK(ToriRS_TaskChainFormat(&w.task, chain, sizeof(chain)) == TORIRS_CHAIN_COUNT);
-            CHECK(strstr(chain, "GameProtoExec") != NULL);
-        }
-        /* The loads land; the parallel queue ends the loaders, the last one
-         * readies the packet task, which builds and fires. */
-        ToriRS_Trigger_Fire(&loads);
-        CHECK(pump(&parallel) == TASK_RUNNER_WAITING);
-        CHECK(w.task.parked);
-        CHECK(!TaskRunner_HeadParked(&main_q));
-        CHECK(TaskRunner_SettleFrame(&main_q) == TASK_RUNNER_IDLE);
-        CHECK(built == 1);
-        CHECK(!w.task.parked);
-        CHECK(pump(&parallel) == TASK_RUNNER_IDLE);
-        CHECK(w.applied);
-        CHECK(w.woke == TORIRS_WAKE_FIRED);
-    }
-
-    /* Background: the job primes at its start and its owner commits after
-     * the gather -- the fire, then the job's end. */
+    /* The job primes at its start and its owner commits: the fire, then the
+     * job's end. */
     {
         struct ToriRS_TriggerOwner job = { 0 };
 
@@ -1050,10 +958,7 @@ test_the_rebuild_trigger(void)
         CHECK(w.woke == TORIRS_WAKE_ABANDONED);
     }
 
-    runner_free(&main_q);
     runner_free(&parallel);
-    runner_free(&background);
-    ToriRS_TriggerOwner_End(&loader, 0);
 }
 
 /* --- 11. a child's park is its parent's ------------------------------------- */

@@ -1381,7 +1381,7 @@ void
 app_world_digest_tick(struct App* app);
 
 /* The rebuild-window rig (app_rebuild_rig.c): environment knobs that fix a
- * background rebuild's window length in frames, digest every tick and trace
+ * rebuild's window length in frames, digest every tick and trace
  * what the old scene draws inside the window. Every one is inert unless its
  * variable is set. */
 long
@@ -1409,7 +1409,7 @@ void
 app_rebuild_rig_tick(struct App* app);
 void
 app_rebuild_rig_walk(struct App* app);
-/* The effects a background rebuild's window spawned, kept across its swap:
+/* The effects a rebuild's window spawned, kept across its swap:
  * their bodies rekeyed to the new scene, landed graphics re-placed
  * (app_tasks_effects.c). */
 void
@@ -3660,7 +3660,7 @@ void
 app_loc_varp_index_free(void);
 
 /* The live multiloc remorph for one varp, over the ROOT scene only: what a
- * background rebuild's commit runs for each varp that moved while its staging
+ * rebuild's commit runs for each varp that moved while its staging
  * scene was built against the REBUILD's values (app_world_job.c). Every other
  * view already heard the change when it happened. Returns how many placements
  * it queued a re-place for. */

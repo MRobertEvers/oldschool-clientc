@@ -93,10 +93,9 @@ TORIRS_ENV_DEBUG_KNOB(torirs_env_loc_lane_trace, "TORIRS_LOC_LANE_TRACE")
 /* Where a rebuild's milliseconds go; the renderers read it here (the world
  * builder keeps its own reading, WorldBuilder_TimingOn). */
 TORIRS_ENV_KNOB(torirs_env_rebuild_timing, "TORIRS_REBUILD_TIMING")
-/* "1": a device that cannot afford two world builds (a tablet: the web page
- * decides, src/web/torirs_host.js). The retained GPU renderers then never
- * prebake a stage beside the drawn build and give the retired build's GPU
- * buffer back at the swap, so one build's storage is resident, not two. */
+/* "1": a device short of memory (the player's toggle, or the web page's:
+ * src/web/torirs_host.js). The GPU renderers then hold less beside what is
+ * drawn: fewer bytes of zones that wait to be shown, and a smaller pool. */
 TORIRS_ENV_KNOB(torirs_env_low_memory, "TORIRS_LOW_MEMORY")
 /* A test's GPU memory, in MB: the WebGL2 and GLES3 renderers' zone pool refuses a buffer
  * that would take it past this, as a GL out of memory would (gpu_world_alloc

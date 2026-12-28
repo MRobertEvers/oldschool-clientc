@@ -1990,7 +1990,7 @@ ReplayScrub_Next(
              * app/app_rebuild_rig.c): hand the ticks behind a REBUILD out on
              * the recording's clock, as the server sent them, instead of
              * waiting for the client's MAP_BUILD_COMPLETE -- the traffic a
-             * background rebuild's window really has. */
+             * rebuild's window really has. */
             if( replay_map_wait_off() )
             {
                 scrub->client_scene_frame = out->frame;

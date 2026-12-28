@@ -2165,7 +2165,7 @@ test_spawned_entity_first_placement_snaps(void)
     World_Free(world);
 }
 
-/* A background rebuild's window parks a mover whose tile is off the old
+/* A rebuild's window parks a mover whose tile is off the old
  * scene with its absolute tile kept; the swap places it from that tile, after
  * the shift -- which would otherwise have "unparked" a 255 to 255 - d. */
 void

@@ -187,7 +187,7 @@ painter_push_element(struct Painter* painter)
      * PAINTER_INDEX_MAX it would wrap negative and name another element. The
      * add asked painter_room first, so this holds in a release build too. It
      * counts this painter's registrations, not scene element ids, so two
-     * scenes resident at once (a background rebuild's staging world has its
+     * scenes resident at once (a rebuild's staging world has its
      * own painter) do not add up here. */
     assert(element < painter->element_limit);
     if( element >= painter->element_capacity )

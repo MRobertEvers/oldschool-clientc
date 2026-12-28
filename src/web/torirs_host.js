@@ -1467,14 +1467,11 @@
   }
 
   /*
-   * Can this device afford two world builds at once?
+   * Is this device short of memory?
    *
-   * A background rebuild prepares the next scene beside the drawn one, and
-   * the retained GPU renderers kept both builds' vertices -- about 120 MB of
-   * heap and as much GPU memory, each. A 2018 iPad (2 GB) was killed inside
-   * that peak twice on 2026-11-16. TORIRS_LOW_MEMORY=1 tells the renderers to
-   * hold one build: no stage prebake, and the retired build's GPU buffer
-   * goes back at the swap (torirs_env.h).
+   * A rebuild makes the next scene beside the drawn one. A 2018 iPad (2 GB)
+   * was killed inside that peak twice on 2026-11-16. TORIRS_LOW_MEMORY=1 tells
+   * the renderers to keep less GPU memory beside what is drawn (torirs_env.h).
    *
    * Off unless something says otherwise. Being a phone or a tablet is NOT
    * one of those things (owner, 2026-12-14: a modern iPhone with ~300 MB of
