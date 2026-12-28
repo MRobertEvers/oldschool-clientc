@@ -253,21 +253,26 @@ local XP_CHEAT_GAIN = 50
 -- "this npc is not within five tiles" is a fact, not a race.
 local ABSENT_NPC_SYMBOL = "chicken"
 local STAT_SYMBOL = "cooking"
--- player.goto_tile's subject: the Duke of Lumbridge's room, upstairs in the
--- castle (OSRS-Content/.../areas/world/configs/m50_50.spawn:168,
--- `duke_of_lumbridge 3212 3220 1`).  An UPPER floor on purpose -- the plane
+-- player.goto_tile's subject: upstairs in Lumbridge Castle.  An UPPER floor on
+-- purpose -- the plane
 -- is the half of an absolute-tile teleport a tile read can catch being
 -- wrong, because x/z are allowed to land one tile out (the world puts the
 -- player on the nearest tile it accepts) and the plane is not: 3212,3220 on
 -- level 0 is the castle's ground floor, a different room and a different
 -- quest.
--- The same room's occupant, and the subject of seam.npc_shared_tile: an npc
--- whose *.spawn row IS the tile above, and who does not wander off it.  That
--- is the shape the seam is about -- the scaffold walks a quest to an npc's own
--- spawn coordinate and `goto_tile` is a teleport, so the player lands INSIDE
--- him -- and a wanderer could not prove it, because a step-off it did not
--- make would read the same as one it did.
-local STATIONARY_NPC_SYMBOL = "duke_of_lumbridge"
+-- seam.npc_shared_tile's subject: an npc who never leaves her *.spawn tile.
+-- That is the shape the seam is about -- the scaffold walks a quest to an npc's
+-- own spawn coordinate and `goto_tile` is a teleport, so the player lands INSIDE
+-- her -- and a wanderer could not prove it, because a step-off it did not make
+-- would read the same as one it did.  The Lumbridge Guide: in every rev-241/242
+-- recording that shows her (RSProx index 4000-4757, 144 rows) she takes no step.
+-- It was the Duke of Lumbridge while our copy of him stood still; the recorded
+-- one paces his room (index 4454, 4523: 3209..3211, 3223..3225), and so does
+-- ours since his spawn row was corrected to 3210,3224.
+local STATIONARY_NPC_SYMBOL = "lumbridge_guide"
+local STATIONARY_NPC_X = 3238
+local STATIONARY_NPC_Z = 3220
+local STATIONARY_NPC_LEVEL = 0
 local GOTO_TILE_X = 3212
 local GOTO_TILE_Z = 3220
 local GOTO_TILE_LEVEL = 1
@@ -5483,26 +5488,19 @@ return {
         -- around the projected 382,250` -- the middle of the viewport, which
         -- is where the player is drawn.
         --
-        -- The subject is the Duke: `duke_of_lumbridge 3212 3220 1` is his
-        -- WHOLE *.spawn row (areas/world/osrs243/m50_50.spawn:168) -- no
-        -- wander radius after the tile, so he is still standing on it -- and
-        -- it is the tile player.goto_tile's own row teleports to.
+        -- The subject is STATIONARY_NPC_SYMBOL (its banner says why).
         --
         -- THIS ROW MAKES THAT TELEPORT ITSELF rather than inheriting it.  The
-        -- first cut read it off the goto_tile row forty rows up and answered
-        -- `no_subject duke_of_lumbridge is not in the pool (no_row)`, because
-        -- everything between them -- player.attack, npc.await_dead, and the
-        -- reach/press seams that walk to a tree -- leaves the player on the
-        -- ground floor of the courtyard, a plane and ninety tiles from the
-        -- Duke's room (build/conformance_alone.log, 2026-09-20).
+        -- first cut read it off the goto_tile row forty rows up, and everything
+        -- between them moves the player away (build/conformance_alone.log,
+        -- 2026-09-20).
         --
         -- BOTH HALVES ARE TAKEN, because either one alone is believable for
         -- the wrong reason: the GATE (_step_off_for_click, handed an npc
         -- target on the player's own square, moves him off it) and then the
         -- PRESS (an ordinary t.player.talk_to, taken from inside him, answers
         -- `ok`) -- which is the sentence the seam's own reproduction could not
-        -- get.  LAST of the world rows: it leaves the player upstairs in the
-        -- castle, and it closes the Duke's dialogue behind it.
+        -- get.  It closes the dialogue behind it.
         seam("seam.npc_shared_tile", function()
             local standoff_for = verb("player", "_standoff_for_kind")
             local step_off = verb("player", "_step_off_for_click")
@@ -5541,11 +5539,11 @@ return {
             end
 
             -- The subject, fetched where he lives.
-            local goto_result, goto_detail = goto_tile(GOTO_TILE_X, GOTO_TILE_Z, GOTO_TILE_LEVEL)
+            local goto_result, goto_detail = goto_tile(STATIONARY_NPC_X, STATIONARY_NPC_Z, STATIONARY_NPC_LEVEL)
             if goto_result ~= "ok" then
-                return goto_result, "player.goto_tile(" .. describe(GOTO_TILE_X) .. ","
-                    .. describe(GOTO_TILE_Z) .. "," .. describe(GOTO_TILE_LEVEL) .. ") did not "
-                    .. "reach " .. STATIONARY_NPC_SYMBOL .. "'s room: " .. describe(goto_detail)
+                return goto_result, "player.goto_tile(" .. describe(STATIONARY_NPC_X) .. ","
+                    .. describe(STATIONARY_NPC_Z) .. "," .. describe(STATIONARY_NPC_LEVEL) .. ") did not "
+                    .. "reach " .. STATIONARY_NPC_SYMBOL .. "'s tile: " .. describe(goto_detail)
             end
             -- THE PLANE FIRST, then the pool, and the pool is WAITED FOR.
             --
@@ -5570,9 +5568,9 @@ return {
             if landed_result ~= "ok" or not is_table(landed) then
                 return landed_result, "no tile reading after player.goto_tile"
             end
-            if landed.level ~= GOTO_TILE_LEVEL then
-                return "no_subject", "player.goto_tile(" .. describe(GOTO_TILE_X) .. ","
-                    .. describe(GOTO_TILE_Z) .. "," .. describe(GOTO_TILE_LEVEL)
+            if landed.level ~= STATIONARY_NPC_LEVEL then
+                return "no_subject", "player.goto_tile(" .. describe(STATIONARY_NPC_X) .. ","
+                    .. describe(STATIONARY_NPC_Z) .. "," .. describe(STATIONARY_NPC_LEVEL)
                     .. ") landed on level " .. describe(landed.level) .. " at "
                     .. describe(landed.x) .. "," .. describe(landed.z)
                     .. " -- the plane is the half of an absolute-tile teleport that is "
@@ -5581,26 +5579,26 @@ return {
             if await_present then
                 await_present(STATIONARY_NPC_SYMBOL, 4, 10)
             end
-            local duke_state, duke = nearest(STATIONARY_NPC_SYMBOL, 4)
-            if duke_state ~= "ok" or not is_table(duke) then
+            local npc_state, stander = nearest(STATIONARY_NPC_SYMBOL, 4)
+            if npc_state ~= "ok" or not is_table(stander) then
                 return "no_subject", STATIONARY_NPC_SYMBOL .. " is not in the pool within 4 of "
-                    .. describe(GOTO_TILE_X) .. "," .. describe(GOTO_TILE_Z) .. " L"
-                    .. describe(GOTO_TILE_LEVEL) .. " after 10 tick(s) of npc.await_present, "
+                    .. describe(STATIONARY_NPC_X) .. "," .. describe(STATIONARY_NPC_Z) .. " L"
+                    .. describe(STATIONARY_NPC_LEVEL) .. " after 10 tick(s) of npc.await_present, "
                     .. "with the player standing at " .. describe(landed.x) .. ","
                     .. describe(landed.z) .. " L" .. describe(landed.level) .. " ("
-                    .. describe(duke_state) .. " " .. describe(duke)
+                    .. describe(npc_state) .. " " .. describe(stander)
                     .. ") -- his *.spawn row is not where this row thinks"
             end
 
             -- ON HIS SQUARE, exactly: goto_tile answers on Chebyshev 1 and one
             -- tile out is the case that already works.
             local function stand_inside()
-                stand_on(duke.x, duke.z, duke.level)
+                stand_on(stander.x, stander.z, stander.level)
                 local tile_result, tile = tile_of()
                 if tile_result ~= "ok" or not is_table(tile) then
                     return nil, describe(tile_result) .. " " .. describe(tile)
                 end
-                if tile.x ~= duke.x or tile.z ~= duke.z or tile.level ~= duke.level then
+                if tile.x ~= stander.x or tile.z ~= stander.z or tile.level ~= stander.level then
                     return nil, "stands at " .. describe(tile.x) .. "," .. describe(tile.z)
                         .. " L" .. describe(tile.level)
                 end
@@ -5610,8 +5608,8 @@ return {
             local on_tile, not_inside = stand_inside()
             if not on_tile then
                 return "no_subject", "::goto would not put the player on " .. STATIONARY_NPC_SYMBOL
-                    .. "'s square (asked " .. describe(duke.x) .. "," .. describe(duke.z)
-                    .. " L" .. describe(duke.level) .. ", " .. describe(not_inside) .. ")"
+                    .. "'s square (asked " .. describe(stander.x) .. "," .. describe(stander.z)
+                    .. " L" .. describe(stander.level) .. ", " .. describe(not_inside) .. ")"
             end
 
             local target, target_result = by_symbol("npc", STATIONARY_NPC_SYMBOL)
@@ -23177,17 +23175,18 @@ return {
         step("raid.tob_npc_op", function()
             local fn = verb("raid", "tob_npc_op")
             if not fn then return missing("raid", "tob_npc_op") end
-            -- Twice: a wandering man can step off between the press and its walk
-            -- (passed conf_base12/13, one miss in conf_base14).
-            for attempt = 1, 2 do
-                local result = fn("man", 1, 40)
-                if result ~= "ok" then return result, "Talk-to the nearest man -> " .. describe(result) end
-                local page = t.await({ level = function() return t.chat.kind() ~= "none" end, note = "tob_npc_op page" }, 10)
-                if page == "ok" then
-                    return "ok", "Talk-to the nearest man: a page opened (press " .. attempt .. ")"
-                end
-            end
-            return "hollow", "Talk-to pressed twice but no page opened"
+            local goto_tile = verb("player", "goto_tile")
+            if not goto_tile then return missing("player", "goto_tile") end
+            -- The npc who stands still, from the tile beside her.  It was the
+            -- nearest wandering man of forty tiles: nine ticks away of the ten
+            -- waited for, and sometimes behind a wall ("I can't reach that!").
+            local there, where = goto_tile(STATIONARY_NPC_X, STATIONARY_NPC_Z - 1, STATIONARY_NPC_LEVEL)
+            if there ~= "ok" then return "no_subject", "goto " .. STATIONARY_NPC_SYMBOL .. " -> " .. describe(where) end
+            local result = fn(STATIONARY_NPC_SYMBOL, 1, 5)
+            if result ~= "ok" then return result, "Talk-to " .. STATIONARY_NPC_SYMBOL .. " -> " .. describe(result) end
+            local page = t.await({ level = function() return t.chat.kind() ~= "none" end, note = "tob_npc_op page" }, 10)
+            if page ~= "ok" then return "hollow", "Talk-to pressed but no page opened" end
+            return "ok", "Talk-to " .. STATIONARY_NPC_SYMBOL .. ": a page opened"
         end)
 
         step("raid.tob_verzik_pages", function()
