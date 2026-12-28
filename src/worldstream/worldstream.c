@@ -473,13 +473,6 @@ zone_cancel(
     ws->zone[slot].cancel = cancel;
 }
 
-/* It has nothing the caller would have to free. */
-static bool
-zone_is_nothing(struct Zone const* zone)
-{
-    return zone->units == 0 && zone->bytes == 0;
-}
-
 static void
 held_less(
     struct WorldStream* ws,
@@ -503,8 +496,6 @@ zone_goes(
         zone_free(ws, slot);
     else if( zone->state == ZONE_MAKING )
         zone_cancel(ws, slot, true);
-    else if( zone_is_nothing(zone) )
-        zone_free(ws, slot);
     else
     {
         zone_enter(ws, slot, ZONE_GOING);
@@ -808,7 +799,7 @@ WorldStream_ZoneMade(
     zone_moves_on(ws, slot);
 }
 
-void
+bool
 WorldStream_ZoneFailed(
     struct WorldStream* ws,
     WorldStreamId id)
@@ -822,15 +813,16 @@ WorldStream_ZoneFailed(
     {
         zone_cancel(ws, slot, false);
         zone_free(ws, slot);
-        return;
+        return true;
     }
     if( ++ws->zone[slot].tries >= WORLD_STREAM_TRIES )
     {
         WorldStream_ZoneMade(ws, id, 0, 0);
-        return;
+        return false;
     }
     zone_cancel(ws, slot, false);
     zone_wanted_again(ws, slot);
+    return true;
 }
 
 /* `count` parts to send. */

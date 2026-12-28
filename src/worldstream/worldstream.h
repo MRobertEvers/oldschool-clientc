@@ -313,7 +313,8 @@ WorldStream_Held(
     uint32_t packets);
 
 /* `units` to read, and about what it will take on a GPU (MEMORY). A zone of
- * nothing has 0 and 0; one with 0 bytes has no parts, and none are waited for. */
+ * nothing has 0 and 0; one with 0 bytes has no parts, and none are waited for. Like any other
+ * it goes by FREE. */
 void
 WorldStream_ZoneMade(
     struct WorldStream* ws,
@@ -321,7 +322,9 @@ WorldStream_ZoneMade(
     uint32_t units,
     uint32_t bytes);
 
-void
+/* It could not be made. True: its slot is free again, and another MAKE may come for
+ * it. False: it was tried often enough, and is a zone of nothing from here on. */
+bool
 WorldStream_ZoneFailed(
     struct WorldStream* ws,
     WorldStreamId zone);

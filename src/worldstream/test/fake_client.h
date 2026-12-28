@@ -485,8 +485,7 @@ fake_make(
     struct FakeZone* zone = fake_zone(c, cmd->id);
     struct FakeRegion const* region = fake_region(c, cmd->region);
 
-    FAKE_CHECK(c, !zone->id || (zone->made && zone->units == 0 && zone->parts == 0),
-        "the slot is free");
+    FAKE_CHECK(c, !zone->id, "the slot is free");
     memset(zone, 0, sizeof(*zone));
     FAKE_CHECK(c, region->id == cmd->region && region->made, "of a region that is made");
     FAKE_CHECK(c, fake_place(&region->window, cmd->zone_x, cmd->zone_z) >= 0, "and in it");
@@ -682,12 +681,6 @@ fake_zone_made(
     c->zone_bytes += fake_bytes(zone);
     if( c->zone_bytes > c->zone_bytes_max )
         c->zone_bytes_max = c->zone_bytes;
-    if( units == 0 && zone->parts == 0 )
-    {
-        /* Nothing to free: it leaves without a word when it goes. Its slot
-         * reads as free as soon as the module has another in it. */
-        c->zones--;
-    }
     WorldStream_ZoneMade(c->ws, zone->id, units, (uint32_t)fake_bytes(zone));
 }
 
@@ -724,14 +717,19 @@ fake_zone_failed(
     int tries)
 {
     WorldStreamId const id = zone->id;
+
     c->makers--;
-    c->zones--;
     zone->making = false;
-    if( tries < WORLD_STREAM_TRIES )
+    if( WorldStream_ZoneFailed(c->ws, id) )
+    {
+        c->zones--;
         zone->id = 0;
+    }
     else
-        zone->made = true; /* taken for an empty one */
-    WorldStream_ZoneFailed(c->ws, id);
+    {
+        FAKE_CHECK(c, tries >= WORLD_STREAM_TRIES, "it is tried so often");
+        zone->made = true; /* a zone of nothing */
+    }
 }
 
 static void

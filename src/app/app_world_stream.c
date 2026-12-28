@@ -417,10 +417,9 @@ stream_made(
     {
         if( !CoopJob_Ended(&making->job) )
             return false;
-        WorldStreamId const id = zone->id;
-
-        stream_cancel(app, id);
-        WorldStream_ZoneFailed(app->world_stream.module, id);
+        stream_making_end(zone);
+        if( WorldStream_ZoneFailed(app->world_stream.module, zone->id) )
+            stream_cancel(app, zone->id);
         return true;
     }
     making->part = CoopJob_TakePart(&making->job);
