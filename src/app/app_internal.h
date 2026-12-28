@@ -1274,7 +1274,8 @@ app_world_stream_step(struct App* app);
 /*
  * The world view `view_id` wants, to its end, here and now, whatever it takes: its
  * region committed, the packets held for it run, and every zone made and read that
- * there is memory for. What a GPU needs of them comes after the next picture. False:
+ * there is memory for. What a GPU needs of them goes to it before the next picture
+ * (App_WorldStreamRendered); what is let go for them, in the frames to come. False:
  * it stands on a read only the platform can answer, and goes on in the frames to
  * come; ask again.
  *

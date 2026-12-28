@@ -1663,7 +1663,9 @@ app_deferred_floor_pass_body(
 void
 app_deferred_run_all(struct App* app)
 {
-    assert(app);
+    /* Whoever waits for it waits for its reads. */
+    int const scope = Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_FLUSH);
+
     assert(app->background_runner.queue);
     assert(!app->background_runner.idle);
     if( app->coop )
@@ -1673,6 +1675,7 @@ app_deferred_run_all(struct App* app)
     (void)TaskRunner_RunUntil(&app->background_runner, 0);
     app->background_runner.idle = NULL;
     app->background_runner.idle_ud = NULL;
+    (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
 }
 
 /* What the worker thread sent, taken in one place:

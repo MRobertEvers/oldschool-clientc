@@ -4203,6 +4203,15 @@ void
 App_EmptySceneEvents(struct App* app);
 
 /**
+ * The renderer has taken the scene's events. Of a world somebody waits for
+ * (App_WorldStreamFinish) its zones go to the GPU now and are shown, so that the
+ * picture of this frame has them; and what there was no room for before they went is
+ * made. True: something was done, and the scene may have events again.
+ */
+bool
+App_WorldStreamRendered(struct App* app);
+
+/**
  * The camera the frame's view is drawn with: the view's own, moved by the
  * frame's roll of the camera shake (render/world_picture_camera.h). Every
  * projection onto the picture takes this one; the compass, the minimap and the

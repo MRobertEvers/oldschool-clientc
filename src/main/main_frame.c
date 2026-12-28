@@ -493,7 +493,9 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
     if( f->surfaceless_spend )
         App_EmptySceneEvents(&host->app);
     else
-        MainRenderer_TakeSceneEvents(host);
+        do
+            MainRenderer_TakeSceneEvents(host);
+        while( App_WorldStreamRendered(&host->app) );
     /* The runner camera split: the offscreen runner frame a driver push owed
      * is drawn here, BEFORE the presented one (one branch while detached). */
     MainCanvas_ViewSplitStep(host, f->app_committed);

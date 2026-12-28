@@ -75,6 +75,9 @@ struct AppWorldStream
     /* The last region whose zones have all been shown, and the figures of the
      * one that streams (TORIRS_REBUILD_TIMING). */
     WorldStreamId whole;
+    /* The caller waits for the window (App_WorldStreamFinish): what the renderer is
+     * still to have of it goes to it before the next picture. */
+    bool waited;
     /* The steps left of letting go what only its making needed. */
     int tidies;
     int frames;

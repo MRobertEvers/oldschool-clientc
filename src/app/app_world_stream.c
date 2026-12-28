@@ -1207,6 +1207,40 @@ stream_no_limit(struct Ledger* all)
     Ledger_Open(all, 0, 1000);
 }
 
+/* The window that is wanted is an edit's. */
+static bool
+stream_edits(struct AppWorldStream const* s)
+{
+    if( s->plan )
+        return true;
+    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
+        if( s->regions[i] && s->regions[i]->id == s->wanted )
+            return s->regions[i]->patch != NULL;
+    return false;
+}
+
+/* One that refuses nothing of what the next picture waits for. What an edit lets go is
+ * little and goes in the frames to come, unless edits come faster than it goes; what a
+ * whole window lets go is room for that window. */
+static void
+stream_no_wait(
+    struct AppWorldStream const* s,
+    struct Ledger* all)
+{
+    int regions = 0;
+
+    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
+        regions += s->regions[i] != NULL;
+    Ledger_Init(all, stream_no_clock, NULL);
+    Ledger_SetCounted(all, true);
+    if( stream_edits(s) && regions < APP_WORLD_REGIONS_MAX / 4 )
+    {
+        all->kind[LEDGER_RETIRE].counted_amount = 0;
+        all->kind[LEDGER_FREE].counted_amount = 0;
+    }
+    Ledger_Open(all, 0, 1000);
+}
+
 /* A zone is being made, or read. */
 static bool
 stream_making(struct AppWorldStream const* s)
@@ -1217,25 +1251,55 @@ stream_making(struct AppWorldStream const* s)
     return false;
 }
 
+/* All that can be done of it now. True: something was. */
+static bool
+stream_go_on(struct AppWorldStream* s)
+{
+    struct Ledger all;
+    bool any = false;
+    bool more;
+
+    stream_no_wait(s, &all);
+    do
+    {
+        more = stream_step(s, &all);
+        app_deferred_run_all(s->app);
+        more |= stream_step(s, &all);
+        any |= more;
+    } while( more || TaskRunner_HasReady(&s->app->background_runner) );
+    return any;
+}
+
 bool
 App_WorldStreamFinish(
     struct App* app,
     int view_id)
 {
     struct AppWorldStream* const s = app_world_stream_of(app, view_id);
-    struct Ledger all;
-    bool any;
 
     assert(s);
     assert(s->module);
-    stream_no_limit(&all);
-    do
-    {
-        any = stream_step(s, &all);
-        app_deferred_run_all(app);
-        any |= stream_step(s, &all);
-    } while( any || TaskRunner_HasReady(&app->background_runner) );
+    s->waited = true;
+    (void)stream_go_on(s);
     return s->region == s->wanted && WorldStream_Walkable(s->module) && !stream_making(s);
+}
+
+bool
+App_WorldStreamRendered(struct App* app)
+{
+    bool any = false;
+
+    assert(app);
+    for( int view = 0; view < WORLDVIEW_MAX; view++ )
+    {
+        struct AppWorldStream* const s = app->world_streams.view[view];
+
+        if( !s || !s->module || !s->waited )
+            continue;
+        any |= stream_go_on(s);
+        s->waited = !WorldStream_Whole(s->module);
+    }
+    return any;
 }
 
 /* ---- an edit ----------------------------------------------------------------- */
