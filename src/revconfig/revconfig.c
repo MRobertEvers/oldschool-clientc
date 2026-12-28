@@ -1024,6 +1024,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_CACHE_LOCS";
     case RCFIELD_MEMORY_CACHE_SKELETAL_MB:
         return "RCFIELD_MEMORY_CACHE_SKELETAL_MB";
+    case RCFIELD_MEMORY_CACHE_NPC_BODIES_KB:
+        return "RCFIELD_MEMORY_CACHE_NPC_BODIES_KB";
     case RCFIELD_MEMORY_LOWMEM:
         return "RCFIELD_MEMORY_LOWMEM";
     case RCFIELD_MEMORY_DEBUG:
@@ -2618,6 +2620,13 @@ revconfig_item_apply_memory_field(
     else if( kind == RCFIELD_MEMORY_CACHE_SKELETAL_MB )
         (void)memory_parse_count(
             "cache_skeletal_mb", value, 4095, &memory->cache_skeletal_mb, &memory->has_cache_skeletal_mb);
+    else if( kind == RCFIELD_MEMORY_CACHE_NPC_BODIES_KB )
+        (void)memory_parse_count(
+            "cache_npc_bodies_kb",
+            value,
+            1 << 20,
+            &memory->cache_npc_bodies_kb,
+            &memory->has_cache_npc_bodies_kb);
     else if( kind == RCFIELD_MEMORY_LOWMEM )
     {
         if( strcmp(value, "0") == 0 || strcmp(value, "1") == 0 )

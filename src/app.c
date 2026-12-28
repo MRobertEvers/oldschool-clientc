@@ -504,8 +504,8 @@ App_Init(
     app_cs2jit_init(app);
     /* The prepared client scripts kept (CacheProvider_SetClientScriptBound). */
     CacheProvider_SetClientScriptBound(app->provider, App_CS2ScriptLruBound());
-    if( !TorirsModelInstCache_Init(&app->model_inst_cache) )
-        assert(0 && "model_inst_cache init");
+    TorirsModelInstCache_Init(
+        &app->model_inst_cache, RevConfigProfile_CacheNpcBodiesBytes(&app->revconfig_profile));
 
     /* Phase 3: renderer scene + id bridge (bridge needs scene + provider). */
     /* The scene carries a depth buffer for the models that ask for one

@@ -8,36 +8,27 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Capacities match Client-TS LruCache sizes — except loc base: the world
- * builder's scenery prototype cache keys it by (loc, shape, rotation), and a
- * 104x104 scene holds a few thousand distinct keys. At Client-TS's 500 the LRU
- * thrashed (8% hit rate over a Lumbridge build); the builder clears the kind
- * at every rebuild boundary, so the larger cap costs memory only mid-build. */
-static uint32_t const g_kind_keep[TORIRS_MODEL_INST_KIND_COUNT] = {
-    30,   /* spot */
-    30,   /* npc */
-    4096, /* loc base */
-    30,   /* loc shape */
-    50,   /* obj */
-    200,  /* player */
-};
+#define SPOTS_KEPT 30u
+#define NPC_SLOTS_FIRST 64u
 
-bool
-TorirsModelInstCache_Init(struct TorirsModelInstCache* cache)
+void
+TorirsModelInstCache_Init(
+    struct TorirsModelInstCache* cache,
+    size_t npc_bytes_max)
 {
-    int i;
+    bool spots;
+    bool npcs;
+
     assert(cache);
     memset(cache, 0, sizeof(*cache));
-    for( i = 0; i < TORIRS_MODEL_INST_KIND_COUNT; i++ )
-    {
-        if( !TorirsLru_Init(&cache->lrus[i], g_kind_keep[i] * 2u, g_kind_keep[i]) )
-        {
-            TorirsModelInstCache_Free(cache);
-            return false;
-        }
-    }
+    cache->npc_bytes_max = npc_bytes_max;
+    spots = TorirsLru_Init(&cache->lrus[TORIRS_MODEL_INST_SPOT], SPOTS_KEPT * 2u, SPOTS_KEPT);
+    npcs = TorirsLru_Init(&cache->lrus[TORIRS_MODEL_INST_NPC], NPC_SLOTS_FIRST, 0);
+    assert(spots);
+    assert(npcs);
+    (void)spots;
+    (void)npcs;
     cache->inited = 1;
-    return true;
 }
 
 static void
@@ -65,6 +56,7 @@ TorirsModelInstCache_Clear(struct TorirsModelInstCache* cache)
             torirs_model_inst_free_entry((struct TorirsModelInstEntry*)n);
         }
     }
+    cache->npc_bytes = 0;
 }
 
 void
@@ -120,6 +112,8 @@ TorirsModelInstCache_Put(
         if( existing )
         {
             TorirsLru_Remove(&cache->lrus[kind], existing);
+            if( kind == TORIRS_MODEL_INST_NPC )
+                cache->npc_bytes -= ((struct TorirsModelInstEntry*)existing)->bytes;
             torirs_model_inst_free_entry((struct TorirsModelInstEntry*)existing);
         }
     }
@@ -132,6 +126,19 @@ TorirsModelInstCache_Put(
     if( evicted )
     {
         torirs_model_inst_free_entry((struct TorirsModelInstEntry*)evicted);
+    }
+    if( kind != TORIRS_MODEL_INST_NPC )
+        return;
+    e->bytes = sizeof(*e) + ToriDraw_ModelHeapBytes(model);
+    cache->npc_bytes += e->bytes;
+    while( cache->npc_bytes > cache->npc_bytes_max )
+    {
+        struct TorirsModelInstEntry* const last =
+            (struct TorirsModelInstEntry*)TorirsLru_EvictOldest(&cache->lrus[kind]);
+
+        assert(last);
+        cache->npc_bytes -= last->bytes;
+        torirs_model_inst_free_entry(last);
     }
 }
 

@@ -135,6 +135,8 @@ cache_map_squares=32    ;   counts (CacheProviderBudgets *_keep)
 cache_locs=4096         ; loc types kept, most recent first, plus all touched since the last build
 cache_skeletal_mb=16    ; the matrices of skeletal sequences kept, most recently shown first;
                         ;   what is shown is kept besides. 16 when left out
+cache_npc_bodies_kb=4096 ; npc bodies kept put together and lit, 15-30 KB each: 3 MB are the
+                        ;   types of five towns. 384 when left out (a 64 MB client)
 lowmem=0                ; 1 = the reference client's low-memory mode (Client.setLowMem;
                         ;   the rev-239 deob's client.field831): what it switches on is
                         ;   this revision's [lowmem] row, required when this is 1

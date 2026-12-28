@@ -2511,7 +2511,10 @@ app_map_editor_flush(struct App* app)
      * record, and only a bake of the window shows the new one -- the floor
      * records' rule, and its flag. */
     if( Editor_SessionRecords_Tick() )
+    {
         app_mapeditor_state(app)->edit.floor_rebake = 1;
+        TorirsModelInstCache_Clear(&app->model_inst_cache);
+    }
     app_map_editor_flush_edits(app);
     FrameStats_Span(FRAME_STATS_EDIT_FLUSH, t);
 }

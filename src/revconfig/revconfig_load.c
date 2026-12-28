@@ -439,6 +439,8 @@ push_field_from_ini_kv(
             kind = RCFIELD_MEMORY_CACHE_LOCS;
         else if( strcmp(key, "cache_skeletal_mb") == 0 )
             kind = RCFIELD_MEMORY_CACHE_SKELETAL_MB;
+        else if( strcmp(key, "cache_npc_bodies_kb") == 0 )
+            kind = RCFIELD_MEMORY_CACHE_NPC_BODIES_KB;
         else if( strcmp(key, "lowmem") == 0 )
             kind = RCFIELD_MEMORY_LOWMEM;
         else if( strcmp(key, "debug") == 0 )

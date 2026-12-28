@@ -1569,7 +1569,7 @@ test_npc_body_custom_v4_recolour_all(void)
     type->recolors_to[0] = 600;
     a6_triangle(&fx);
     register_npc(&fx.app, 301, 520, 6, 30, 30);
-    TEST_ASSERT(TorirsModelInstCache_Init(&fx.app.model_inst_cache), "the built bodies' cache");
+    TorirsModelInstCache_Init(&fx.app.model_inst_cache, (size_t)1 << 20);
 
     len = a6_npc_info_v4(packet, (int)sizeof(packet), 1234);
     run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
@@ -1625,7 +1625,7 @@ test_npc_type_recolour_all(void)
     type->recolors_to[0] = 600;
     a6_triangle(&fx);
     register_npc(&fx.app, 301, 520, 6, 30, 30);
-    TEST_ASSERT(TorirsModelInstCache_Init(&fx.app.model_inst_cache), "the built bodies' cache");
+    TorirsModelInstCache_Init(&fx.app.model_inst_cache, (size_t)1 << 20);
 
     model = app_world_build_npc_model(&fx.app, 520, type);
     TEST_ASSERT(model && model->face_colors && model->face_colors[0] == 600,
@@ -1633,7 +1633,7 @@ test_npc_type_recolour_all(void)
     if( model )
         ToriDraw_ModelFree(model);
     TorirsModelInstCache_Free(&fx.app.model_inst_cache);
-    TEST_ASSERT(TorirsModelInstCache_Init(&fx.app.model_inst_cache), "the built bodies' cache, again");
+    TorirsModelInstCache_Init(&fx.app.model_inst_cache, (size_t)1 << 20);
 
     type->has_recolor_all = true;
     type->recolor_all = 777;
@@ -1694,6 +1694,86 @@ test_npc_type_recolour_all(void)
     if( model )
         ToriDraw_ModelFree(model);
     TorirsModelInstCache_Free(&fx.app.model_inst_cache);
+    fixture_free(&fx);
+}
+
+/*
+ * The bodies of npc types are kept by their bytes, most recently used first: one that
+ * is here is copied, not made again, the longest unused go when the next does not fit,
+ * and what is kept is not what stands in the world and is posed.
+ */
+static void
+test_npc_bodies_kept_by_bytes(void)
+{
+    enum
+    {
+        TYPES = 5,
+        FIT = 3
+    };
+    struct EntityFixture fx;
+    struct TorirsModelInstCache* cache;
+    struct ToriRS_Npctype* types[TYPES];
+    struct ToriDraw_Model* model;
+    size_t one;
+    int x;
+
+    printf("TEST: npc bodies are kept by their bytes\n");
+    fixture_init(&fx);
+    cache = &fx.app.model_inst_cache;
+    a6_triangle(&fx);
+    for( int i = 0; i < TYPES; i++ )
+    {
+        types[i] = fixture_npctype(&fx, 520 + i, 9000);
+        a1_npctype_lists(types[i], 1, 0);
+        types[i]->recolors_from[0] = 500;
+        types[i]->recolors_to[0] = 600 + i;
+    }
+
+    TorirsModelInstCache_Init(cache, (size_t)1 << 20);
+    model = app_world_build_npc_model(&fx.app, 520, types[0]);
+    assert(model);
+    one = cache->npc_bytes;
+    x = model->vertices_x[1];
+    model->vertices_x[1] = (vertexint_t)(x + 9);
+    ToriDraw_ModelFree(model);
+    types[0]->recolors_to[0] = 700;
+    model = app_world_build_npc_model(&fx.app, 520, types[0]);
+    assert(model);
+    TEST_ASSERT(model->face_colors[0] == 600, "the second npc's is the kept one, not made again");
+    TEST_ASSERT(model->vertices_x[1] == x, "as it was before the first was posed");
+    TEST_ASSERT(
+        one == sizeof(struct TorirsModelInstEntry) + ToriDraw_ModelHeapBytes(model),
+        "and it weighs its arrays");
+    ToriDraw_ModelFree(model);
+    TEST_ASSERT(cache->npc_bytes == one, "and nothing more is held");
+    types[0]->recolors_to[0] = 600;
+    TorirsModelInstCache_Free(cache);
+
+    TorirsModelInstCache_Init(cache, one * FIT);
+    for( int i = 0; i < TYPES; i++ )
+    {
+        ToriDraw_ModelFree(app_world_build_npc_model(&fx.app, 520 + i, types[i]));
+        /* The first is used again each time, and so stays. */
+        ToriDraw_ModelFree(app_world_build_npc_model(&fx.app, 520, types[0]));
+        TEST_ASSERT(cache->npc_bytes <= cache->npc_bytes_max, "never more than the bound");
+    }
+    TEST_ASSERT(cache->npc_bytes == one * FIT, "full");
+    for( int i = 0; i < TYPES; i++ )
+        TEST_ASSERT(
+            (TorirsModelInstCache_Get(cache, TORIRS_MODEL_INST_NPC, 520 + i) != NULL) ==
+                (i == 0 || i >= TYPES - 2),
+            "the longest unused went");
+    TorirsModelInstCache_Clear(cache);
+    TEST_ASSERT(cache->npc_bytes == 0, "cleared, it holds nothing");
+    TorirsModelInstCache_Free(cache);
+
+    TorirsModelInstCache_Init(cache, one - 1);
+    model = app_world_build_npc_model(&fx.app, 520, types[0]);
+    TEST_ASSERT(
+        model && model->face_colors[0] == 600, "one that cannot be kept is made all the same");
+    ToriDraw_ModelFree(model);
+    TEST_ASSERT(cache->npc_bytes == 0, "and not kept");
+    TorirsModelInstCache_Free(cache);
     fixture_free(&fx);
 }
 
@@ -2167,6 +2247,7 @@ main(void)
     test_npc_typed_custom_waits_for_its_type();
     test_npc_body_custom_v4_recolour_all();
     test_npc_type_recolour_all();
+    test_npc_bodies_kept_by_bytes();
     test_npc_body_custom_mirror_and_player();
     test_npc_body_custom_player_draws_its_models();
     test_npc_freeze_reaches_the_world();

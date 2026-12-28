@@ -106,6 +106,13 @@ RevConfigProfile_LoadSources(
 int
 RevConfigProfile_CacheSkeletalMb(struct RevConfigProfile const* profile);
 
+/** `[memory] cache_npc_bodies_kb`, in bytes. A profile that leaves it out has 23 bodies
+ *  of a 2004 client, 16 KB each, whose 64 MB have no more to give. */
+#define REVCONFIG_CACHE_NPC_BODIES_KB 384
+
+size_t
+RevConfigProfile_CacheNpcBodiesBytes(struct RevConfigProfile const* profile);
+
 /**
  * Refuse to go on unless the merged profile states every `[memory]` key.
  *

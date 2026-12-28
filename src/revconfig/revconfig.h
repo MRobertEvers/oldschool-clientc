@@ -326,6 +326,7 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_CACHE_MAP_SQUARES,
     RCFIELD_MEMORY_CACHE_LOCS,
     RCFIELD_MEMORY_CACHE_SKELETAL_MB,
+    RCFIELD_MEMORY_CACHE_NPC_BODIES_KB,
     RCFIELD_MEMORY_LOWMEM,
     RCFIELD_MEMORY_DEBUG,
     RCFIELD_MEMORY_DEBUG_WIDGETS,
@@ -1854,6 +1855,10 @@ struct RevConfigMemoryItem
      *  shown is kept as well, whatever this says. May be left out: a revision before
      *  such sequences has none (REVCONFIG_CACHE_SKELETAL_MB). */
     int cache_skeletal_mb;
+    /** INI: cache_npc_bodies_kb= -- the bodies of npc types kept put together and lit,
+     *  most recently spawned first (engine/torirs_model_inst_cache.h), 15 to 30 KB
+     *  each. May be left out (REVCONFIG_CACHE_NPC_BODIES_KB). */
+    int cache_npc_bodies_kb;
     /** INI: lowmem= -- 0, or 1: the reference client's low-memory mode, the
      *  one switch Client.setLowMem throws (applet param `lowmem=1`, CLI
      *  `lowmem`; the rev-239 deob's client.field831). WHAT it switches on is
@@ -1899,6 +1904,7 @@ struct RevConfigMemoryItem
     uint8_t has_cache_map_squares;
     uint8_t has_cache_locs;
     uint8_t has_cache_skeletal_mb;
+    uint8_t has_cache_npc_bodies_kb;
     uint8_t has_lowmem;
     uint8_t has_debug;
     uint8_t has_debug_widgets;

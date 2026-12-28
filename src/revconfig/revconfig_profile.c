@@ -310,6 +310,11 @@ profile_merge_memory(
         dst->cache_skeletal_mb = src->cache_skeletal_mb;
         dst->has_cache_skeletal_mb = 1;
     }
+    if( src->has_cache_npc_bodies_kb )
+    {
+        dst->cache_npc_bodies_kb = src->cache_npc_bodies_kb;
+        dst->has_cache_npc_bodies_kb = 1;
+    }
     if( src->has_lowmem )
     {
         dst->lowmem = src->lowmem;
@@ -541,6 +546,17 @@ RevConfigProfile_CacheSkeletalMb(struct RevConfigProfile const* profile)
 {
     assert(profile);
     return profile->memory.has_cache_skeletal_mb ? profile->memory.cache_skeletal_mb : REVCONFIG_CACHE_SKELETAL_MB;
+}
+
+size_t
+RevConfigProfile_CacheNpcBodiesBytes(struct RevConfigProfile const* profile)
+{
+    int kb = REVCONFIG_CACHE_NPC_BODIES_KB;
+
+    assert(profile);
+    if( profile->memory.has_cache_npc_bodies_kb )
+        kb = profile->memory.cache_npc_bodies_kb;
+    return (size_t)kb * 1024u;
 }
 
 void
