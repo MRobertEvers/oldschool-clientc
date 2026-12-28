@@ -214,6 +214,8 @@ return {
         t.exec("container-5", t.player.use_on, "lovaquest_jug_small", container)
         t.exec("container-5-dialog", t.chat.play, { "choose:Yes.", "objbox:You add the required 4 gallons" })
         t.exec("lightFurnace", t.player.click_loc, "lovaquest_tower_furnace", 1)
+        -- The click settles on the walk; the furnace asks when he arrives.
+        t.ticks(3)
         t.exec("lightFurnace-pick", t.chat.choose, "Yes.")
         t.ticks(6)
         t.exec("lightFurnace-dialog", t.chat.play, { "mesbox:You light the furnace." })

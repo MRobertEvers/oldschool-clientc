@@ -469,18 +469,13 @@ return {
 
         t.exec("goto-potteryWheel", t.player.goto_tile, 2936, 3285, 0)
         t.exec("throwPot", t.player.use_on, "softclay", t.player.by_symbol("loc", "potterywheel"))
-        t.check("throwPot-menu", t.ui.await_open("skillmulti", 10))
-        local pot_cell_r, pot_cell = t.ui.widget("skillmulti:a")
-        t.check("throwPot-cell", pot_cell_r == "ok", "cell a -> " .. tostring(pot_cell_r) .. " " .. tostring(pot_cell))
-        t.check("throwPot-press", t.ui.invoke(pot_cell, 1), "invoked pot cell")
+        -- One: the bar opens on all of it, and the lid needs the other clay.
+        t.exec("throwPot-menu", t.ui.make, "a", 1)
         t.exec("throwPot.made", t.inv.await, "pot_unfired", 1, 15)
         t.ticks(4)
         -- the second throw settles on no new page (the wheel is already in reach), so read the menu itself
         local lid_use_r, lid_use_d = t.player.use_on("softclay", t.player.by_symbol("loc", "potterywheel"))
-        t.check("throwLid-menu", t.ui.await_open("skillmulti", 10))
-        local lid_cell_r, lid_cell = t.ui.widget("skillmulti:f")
-        t.check("throwLid-cell", lid_cell_r == "ok", "cell f -> " .. tostring(lid_cell_r) .. " " .. tostring(lid_cell))
-        t.check("throwLid-press", t.ui.invoke(lid_cell, 1), "invoked lid cell")
+        t.exec("throwLid-menu", t.ui.make, "f", 1)
         t.exec("throwLid.made", t.inv.await, "potlid_unfired", 1, 15)
         t.exec("firePot", t.player.use_on, "pot_unfired", t.player.by_symbol("loc", "potteryoven"))
         t.exec("firePot.fired", t.inv.await, "pot_empty", 1, 15)
