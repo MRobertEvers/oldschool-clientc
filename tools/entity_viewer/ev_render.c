@@ -789,7 +789,7 @@ rebuild_combined(void)
     ToriDraw_ModelAnimateReset(g_model);
     parts[0] = g_model;
     parts[1] = posed;
-    g_combined = ToriDraw_ModelMerge(parts, 2);
+    g_combined = ToriDraw_ModelMergeLit(parts, 2);
     ToriDraw_ModelFree(posed);
     if( !g_combined )
         return;

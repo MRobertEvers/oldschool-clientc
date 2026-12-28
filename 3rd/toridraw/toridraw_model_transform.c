@@ -485,18 +485,298 @@ ToriDraw_ModelMerge(
     return out;
 }
 
+/*
+ * Where each source vertex lands in a merged model. Source vertices are numbered
+ * part after part: vertex v of models[i] is source_first[i] + v.
+ */
+struct ModelMergePlan
+{
+    int* source_first; /* [model_count] */
+    int* merged_of;    /* [source count] merged index, -1: no face uses it */
+    uint8_t* is_owner; /* [source count] this vertex supplies the merged one's position, bone and skin */
+    int source_count;
+    int merged_count;
+};
+
+static void
+model_merge_plan_init(
+    struct ModelMergePlan* plan,
+    struct ToriDraw_Model** models,
+    int model_count)
+{
+    size_t cells;
+
+    assert(plan);
+    assert(models);
+    plan->source_count = 0;
+    plan->merged_count = 0;
+    plan->source_first = TORIDRAW_MALLOC((size_t)model_count * sizeof(int));
+    assert(plan->source_first);
+    for( int i = 0; i < model_count; i++ )
+    {
+        assert(models[i]);
+        plan->source_first[i] = plan->source_count;
+        plan->source_count += models[i]->vertex_count;
+    }
+
+    cells = plan->source_count > 0 ? (size_t)plan->source_count : 1u;
+    plan->merged_of = TORIDRAW_MALLOC(cells * sizeof(int));
+    plan->is_owner = TORIDRAW_CALLOC(cells, sizeof(uint8_t));
+    assert(plan->merged_of);
+    assert(plan->is_owner);
+    for( int v = 0; v < plan->source_count; v++ )
+        plan->merged_of[v] = -1;
+}
+
+static void
+model_merge_plan_cleanup(struct ModelMergePlan* plan)
+{
+    if( !plan )
+        return;
+    TORIDRAW_FREE(plan->source_first);
+    TORIDRAW_FREE(plan->merged_of);
+    TORIDRAW_FREE(plan->is_owner);
+}
+
+/** Every source vertex kept, in part order. */
+static void
+model_merge_plan_concatenate(struct ModelMergePlan* plan)
+{
+    assert(plan);
+    for( int v = 0; v < plan->source_count; v++ )
+    {
+        plan->merged_of[v] = v;
+        plan->is_owner[v] = 1;
+    }
+    plan->merged_count = plan->source_count;
+}
+
+struct ModelWeldCell
+{
+    vertexint_t x;
+    vertexint_t y;
+    vertexint_t z;
+    int merged; /* -1: free */
+};
+
+struct ModelWeldTable
+{
+    struct ModelWeldCell* cells;
+    uint32_t mask;
+};
+
+static void
+model_merge_plan_weld_vertex(
+    struct ModelMergePlan* plan,
+    struct ModelWeldTable* table,
+    const struct ToriDraw_Model* model,
+    int source_first,
+    int vertex)
+{
+    int const source = source_first + vertex;
+    vertexint_t x;
+    vertexint_t y;
+    vertexint_t z;
+    uint32_t at;
+
+    assert(vertex >= 0);
+    assert(vertex < model->vertex_count);
+    if( plan->merged_of[source] >= 0 )
+        return;
+
+    x = model->vertices_x[vertex];
+    y = model->vertices_y[vertex];
+    z = model->vertices_z[vertex];
+    at = (uint32_t)(uint16_t)x * 73856093u ^ (uint32_t)(uint16_t)y * 19349663u ^
+         (uint32_t)(uint16_t)z * 83492791u;
+    at ^= at >> 15;
+    for( at &= table->mask; table->cells[at].merged >= 0; at = (at + 1u) & table->mask )
+    {
+        const struct ModelWeldCell* cell = &table->cells[at];
+        if( cell->x == x && cell->y == y && cell->z == z )
+        {
+            plan->merged_of[source] = cell->merged;
+            return;
+        }
+    }
+
+    table->cells[at].x = x;
+    table->cells[at].y = y;
+    table->cells[at].z = z;
+    table->cells[at].merged = plan->merged_count;
+    plan->merged_of[source] = plan->merged_count++;
+    plan->is_owner[source] = 1;
+}
+
+/** Whether p/m/n of this mapping are vertex indices. Render types 1-3 store a
+ *  projection axis there. @see ToriDraw_ModelAssertPnmTextureInvariant */
+static bool
+model_texture_pmn_are_vertices(
+    const struct ToriDraw_Model* model,
+    int texture_face)
+{
+    return !model->texture_render_types || model->texture_render_types[texture_face] == 0;
+}
+
+/** One p/m/n value of a type-0 mapping. A mapping no face uses may name a vertex
+ *  that is not there; it is left alone. */
+static bool
+model_texture_vertex_exists(
+    const struct ToriDraw_Model* model,
+    int vertex)
+{
+    return vertex >= 0 && vertex < model->vertex_count;
+}
+
+/**
+ * The reference's ModelData merge (rev-239 class136(class136[], int), vertices
+ * through method4661): each part's face corners in order, then its type-0
+ * texture vertices. The first vertex to reach a position owns it, and every
+ * later one there becomes that vertex, taking its bone with it. A vertex nothing
+ * reaches is not in the merged model.
+ *
+ * Two parts that meet are authored with a vertex each at the same point, often
+ * on different bones. Left apart, an animation opens the seam between them, each
+ * side is lit by its own normal, and a bone's pivot counts the point twice.
+ */
+static void
+model_merge_plan_weld(
+    struct ModelMergePlan* plan,
+    struct ToriDraw_Model** models,
+    int model_count)
+{
+    struct ModelWeldTable table;
+    uint32_t capacity = 16u;
+
+    assert(plan);
+    assert(models);
+    while( capacity < (uint32_t)plan->source_count * 2u )
+        capacity <<= 1;
+    table.mask = capacity - 1u;
+    table.cells = TORIDRAW_MALLOC((size_t)capacity * sizeof(*table.cells));
+    assert(table.cells);
+    for( uint32_t c = 0; c < capacity; c++ )
+        table.cells[c].merged = -1;
+
+    for( int i = 0; i < model_count; i++ )
+    {
+        const struct ToriDraw_Model* m = models[i];
+        int const first = plan->source_first[i];
+
+        for( int f = 0; f < m->face_count; f++ )
+        {
+            model_merge_plan_weld_vertex(plan, &table, m, first, m->face_indices_a[f]);
+            model_merge_plan_weld_vertex(plan, &table, m, first, m->face_indices_b[f]);
+            model_merge_plan_weld_vertex(plan, &table, m, first, m->face_indices_c[f]);
+        }
+        if( !m->textured_p_coordinate )
+            continue;
+        for( int t = 0; t < m->textured_face_count; t++ )
+        {
+            int const pmn[3] = { m->textured_p_coordinate[t],
+                                 m->textured_m_coordinate[t],
+                                 m->textured_n_coordinate[t] };
+            if( !model_texture_pmn_are_vertices(m, t) )
+                continue;
+            for( int k = 0; k < 3; k++ )
+                if( model_texture_vertex_exists(m, pmn[k]) )
+                    model_merge_plan_weld_vertex(plan, &table, m, first, pmn[k]);
+        }
+    }
+    TORIDRAW_FREE(table.cells);
+}
+
+/** Bone groups merged over source vertices, renumbered to the merged ones. A
+ *  vertex that joined another leaves its group: the owner's bone stands. */
+static void
+model_merge_plan_apply_to_bones(
+    const struct ModelMergePlan* plan,
+    struct ToriDraw_Bones* bones)
+{
+    assert(plan);
+    assert(bones);
+    for( int g = 0; g < bones->bones_count; g++ )
+    {
+        int kept = 0;
+        for( int j = 0; j < (int)bones->bones_sizes[g]; j++ )
+        {
+            int const source = bones->bones[g][j];
+            if( plan->is_owner[source] )
+                bones->bones[g][kept++] = (boneint_t)plan->merged_of[source];
+        }
+        bones->bones_sizes[g] = (boneint_t)kept;
+    }
+}
+
+static faceint_t
+model_merge_plan_texture_vertex(
+    const struct ModelMergePlan* plan,
+    const struct ToriDraw_Model* model,
+    int source_first,
+    int texture_face,
+    faceint_t value)
+{
+    if( !model_texture_pmn_are_vertices(model, texture_face) ||
+        !model_texture_vertex_exists(model, value) )
+        return value;
+    return (faceint_t)plan->merged_of[source_first + value];
+}
+
+static struct ToriDraw_Model*
+model_merge_by_plan(
+    struct ToriDraw_Model** models,
+    int model_count,
+    const struct ModelMergePlan* plan);
+
 struct ToriDraw_Model*
 ToriDraw_ModelNewMerge(
     struct ToriDraw_Model** models,
     int model_count)
 {
+    struct ModelMergePlan plan;
+    struct ToriDraw_Model* out;
+
     if( model_count <= 0 )
         return NULL;
     assert(models);
     if( model_count == 1 )
         return ToriDraw_ModelCopy(models[0]);
 
-    int total_vertices = 0;
+    model_merge_plan_init(&plan, models, model_count);
+    model_merge_plan_weld(&plan, models, model_count);
+    out = model_merge_by_plan(models, model_count, &plan);
+    model_merge_plan_cleanup(&plan);
+    return out;
+}
+
+struct ToriDraw_Model*
+ToriDraw_ModelMergeLit(
+    struct ToriDraw_Model** models,
+    int model_count)
+{
+    struct ModelMergePlan plan;
+    struct ToriDraw_Model* out;
+
+    assert(models);
+    assert(model_count > 0);
+    model_merge_plan_init(&plan, models, model_count);
+    model_merge_plan_concatenate(&plan);
+    out = model_merge_by_plan(models, model_count, &plan);
+    model_merge_plan_cleanup(&plan);
+    ToriDraw_ModelSetBoundsCylinder(out);
+    return out;
+}
+
+static struct ToriDraw_Model*
+model_merge_by_plan(
+    struct ToriDraw_Model** models,
+    int model_count,
+    const struct ModelMergePlan* plan)
+{
+    assert(models);
+    assert(plan);
+
+    int const total_vertices = plan->merged_count;
     int total_faces = 0;
     int total_textured_faces = 0;
     bool has_face_colors = false;
@@ -512,9 +792,6 @@ ToriDraw_ModelNewMerge(
     for( int i = 0; i < model_count; i++ )
     {
         struct ToriDraw_Model* m = models[i];
-        if( !m )
-            continue;
-        total_vertices += m->vertex_count;
         total_faces += m->face_count;
         total_textured_faces += m->textured_face_count;
         if( m->face_colors || m->face_colors_a )
@@ -552,8 +829,7 @@ ToriDraw_ModelNewMerge(
      * merged — more so, since merging is what puts it in the same face order as
      * whatever it interpenetrates. */
     for( int i = 0; i < model_count; i++ )
-        if( models[i] )
-            out->flags |= models[i]->flags;
+        out->flags |= models[i]->flags;
 
     if( total_vertices > 0 )
     {
@@ -634,22 +910,18 @@ ToriDraw_ModelNewMerge(
         out->texture_render_types =
             (uint8_t*)TORIDRAW_CALLOC((size_t)total_textured_faces, sizeof(uint8_t));
 
-    int vtx_off = 0;
     int face_off = 0;
     int tex_face_off = 0;
 
-    int* vertex_offsets = TORIDRAW_CALLOC((size_t)model_count, sizeof(int));
     int* face_offsets = TORIDRAW_CALLOC((size_t)model_count, sizeof(int));
-    assert(vertex_offsets);
     assert(face_offsets);
 
     for( int i = 0; i < model_count; i++ )
     {
         struct ToriDraw_Model* m = models[i];
-        if( !m )
-            continue;
+        int const source_first = plan->source_first[i];
+        const int* merged_of = plan->merged_of + source_first;
 
-        vertex_offsets[i] = vtx_off;
         face_offsets[i] = face_off;
 
         const struct ToriDraw_ModelCold* m_skin = ToriDraw_ModelColdRead(m);
@@ -657,7 +929,9 @@ ToriDraw_ModelNewMerge(
         const struct ToriDraw_ModelCold* out_skin = ToriDraw_ModelColdRead(out);
         for( int v = 0; v < m->vertex_count; v++ )
         {
-            int dst_v = vtx_off + v;
+            int dst_v = merged_of[v];
+            if( !plan->is_owner[source_first + v] )
+                continue;
             out->vertices_x[dst_v] = m->vertices_x[v];
             out->vertices_y[dst_v] = m->vertices_y[v];
             out->vertices_z[dst_v] = m->vertices_z[v];
@@ -690,9 +964,9 @@ ToriDraw_ModelNewMerge(
         for( int f = 0; f < m->face_count; f++ )
         {
             int dst = face_off + f;
-            out->face_indices_a[dst] = (faceint_t)(m->face_indices_a[f] + vtx_off);
-            out->face_indices_b[dst] = (faceint_t)(m->face_indices_b[f] + vtx_off);
-            out->face_indices_c[dst] = (faceint_t)(m->face_indices_c[f] + vtx_off);
+            out->face_indices_a[dst] = (faceint_t)merged_of[m->face_indices_a[f]];
+            out->face_indices_b[dst] = (faceint_t)merged_of[m->face_indices_b[f]];
+            out->face_indices_c[dst] = (faceint_t)merged_of[m->face_indices_c[f]];
 
             if( out->face_colors && m->face_colors )
                 out->face_colors[dst] = m->face_colors[f];
@@ -728,37 +1002,38 @@ ToriDraw_ModelNewMerge(
         {
             int dst = tex_face_off + t;
             if( out->textured_p_coordinate )
-                out->textured_p_coordinate[dst] =
-                    (faceint_t)(m->textured_p_coordinate[t] + vtx_off);
+                out->textured_p_coordinate[dst] = model_merge_plan_texture_vertex(
+                    plan, m, source_first, t, m->textured_p_coordinate[t]);
             if( out->textured_m_coordinate )
-                out->textured_m_coordinate[dst] =
-                    (faceint_t)(m->textured_m_coordinate[t] + vtx_off);
+                out->textured_m_coordinate[dst] = model_merge_plan_texture_vertex(
+                    plan, m, source_first, t, m->textured_m_coordinate[t]);
             if( out->textured_n_coordinate )
-                out->textured_n_coordinate[dst] =
-                    (faceint_t)(m->textured_n_coordinate[t] + vtx_off);
+                out->textured_n_coordinate[dst] = model_merge_plan_texture_vertex(
+                    plan, m, source_first, t, m->textured_n_coordinate[t]);
             if( out->texture_render_types && m->texture_render_types )
                 out->texture_render_types[dst] = m->texture_render_types[t];
         }
 
-        vtx_off += m->vertex_count;
         face_off += m->face_count;
         tex_face_off += m->textured_face_count;
     }
 
     {
         struct ToriDraw_Bones* vertex_bones =
-            ToriDraw_BonesMerge(models, vertex_offsets, model_count, true);
+            ToriDraw_BonesMerge(models, plan->source_first, model_count, true);
         struct ToriDraw_Bones* face_bones =
             ToriDraw_BonesMerge(models, face_offsets, model_count, false);
 
         /* Merged parts with no bones between them make a model with none. */
         if( vertex_bones )
+        {
+            model_merge_plan_apply_to_bones(plan, vertex_bones);
             ToriDraw_ModelColdWrite(out)->vertex_bones = vertex_bones;
+        }
         if( face_bones )
             ToriDraw_ModelColdWrite(out)->face_bones = face_bones;
     }
 
-    TORIDRAW_FREE(vertex_offsets);
     TORIDRAW_FREE(face_offsets);
 
     ToriDraw_ModelAssertPnmTextureInvariant(out);

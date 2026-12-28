@@ -78,6 +78,134 @@ check_classic_animation_refreshes_bounds(void)
 }
 
 /*
+ * A head and the beard that meets it: one quad each, sharing the edge
+ * (0,0,0)-(0,10,0), with the shared points on bone 0 in the head and on bone 1
+ * in the beard. The head carries one vertex no face uses. The beard's two
+ * texture mappings are a plane (p/m/n are its vertices) and a cylinder (p/m/n
+ * are an axis, here past its vertex count).
+ */
+static struct ToriDraw_Model*
+new_seam_part(
+    int far_x,
+    int bone,
+    bool textured)
+{
+    static const int16_t quad_y[5] = { 0, 10, 10, 0, 77 };
+    struct ToriDraw_Model* m = calloc(1, sizeof(*m));
+    struct ToriDraw_Bones* bones = calloc(1, sizeof(*bones));
+    int const spare = textured ? 0 : 1;
+
+    assert(m);
+    assert(bones);
+    m->vertex_count = 4 + spare;
+    m->vertices_x = calloc(5, sizeof(vertexint_t));
+    m->vertices_y = calloc(5, sizeof(vertexint_t));
+    m->vertices_z = calloc(5, sizeof(vertexint_t));
+    for( int v = 0; v < m->vertex_count; v++ )
+    {
+        m->vertices_x[v] = (vertexint_t)(v == 2 || v == 3 ? far_x : v == 4 ? 77 : 0);
+        m->vertices_y[v] = quad_y[v];
+    }
+    m->face_count = 2;
+    m->face_indices_a = calloc(2, sizeof(faceint_t));
+    m->face_indices_b = calloc(2, sizeof(faceint_t));
+    m->face_indices_c = calloc(2, sizeof(faceint_t));
+    m->face_indices_b[0] = 1;
+    m->face_indices_c[0] = 2;
+    m->face_indices_b[1] = 2;
+    m->face_indices_c[1] = 3;
+    m->face_colors = calloc(2, sizeof(hsl16_t));
+
+    bones->bones_count = bone + 1;
+    bones->bones = calloc((size_t)bone + 1, sizeof(boneint_t*));
+    bones->bones_sizes = calloc((size_t)bone + 1, sizeof(boneint_t));
+    bones->bones[bone] = calloc(5, sizeof(boneint_t));
+    bones->bones_sizes[bone] = (boneint_t)m->vertex_count;
+    for( int v = 0; v < m->vertex_count; v++ )
+        bones->bones[bone][v] = (boneint_t)v;
+    ToriDraw_ModelColdWrite(m)->vertex_bones = bones;
+
+    if( textured )
+    {
+        m->textured_face_count = 2;
+        m->textured_p_coordinate = calloc(2, sizeof(faceint_t));
+        m->textured_m_coordinate = calloc(2, sizeof(faceint_t));
+        m->textured_n_coordinate = calloc(2, sizeof(faceint_t));
+        m->texture_render_types = calloc(2, sizeof(uint8_t));
+        m->textured_m_coordinate[0] = 1;
+        m->textured_n_coordinate[0] = 3;
+        m->texture_render_types[1] = 1;
+        m->textured_p_coordinate[1] = 500;
+        m->textured_m_coordinate[1] = 2;
+        m->textured_n_coordinate[1] = -7;
+    }
+    return m;
+}
+
+static void
+check_merge_welds_a_seam(void)
+{
+    struct ToriDraw_Model* parts[2] = { new_seam_part(-10, 0, false),
+                                        new_seam_part(10, 1, true) };
+    struct ToriDraw_Model* m = ToriDraw_ModelNewMerge(parts, 2);
+    const struct ToriDraw_Bones* bones = ToriDraw_ModelColdRead(m)->vertex_bones;
+    uint8_t transform_types[1] = { 1 };
+    uint8_t transform_bones[1] = { 1 };
+    uint8_t* bone_groups[1] = { transform_bones };
+    uint16_t bone_group_lengths[1] = { 1 };
+    struct ToriDraw_AnimBase base = {
+        .length = 1,
+        .types = transform_types,
+        .bone_groups = bone_groups,
+        .bone_group_lengths = bone_group_lengths,
+    };
+    int16_t frame_groups[1] = { 0 };
+    int16_t frame_x[1] = { 100 };
+    int16_t frame_yz[1] = { 0 };
+    struct ToriDraw_AnimFrame frame = {
+        .length = 1,
+        .groups = frame_groups,
+        .x = frame_x,
+        .y = frame_yz,
+        .z = frame_yz,
+    };
+
+    CHECK(m->vertex_count == 6, "two shared points are one vertex each, the unused one is gone");
+    CHECK(m->face_count == 4, "a weld drops no face");
+    CHECK(
+        m->face_indices_a[2] == m->face_indices_a[0] && m->face_indices_b[2] == m->face_indices_b[0],
+        "both parts' faces name the same seam vertices");
+    CHECK(bones->bones_sizes[0] == 4, "the first part's bone keeps the seam");
+    CHECK(bones->bones_sizes[1] == 2, "the second part's bone gives the seam up");
+    CHECK(
+        m->textured_p_coordinate[0] == m->face_indices_a[2] &&
+            m->textured_m_coordinate[0] == m->face_indices_b[2] &&
+            m->textured_n_coordinate[0] == m->face_indices_c[3],
+        "a plane mapping follows its vertices");
+    CHECK(
+        m->textured_p_coordinate[1] == 500 && m->textured_m_coordinate[1] == 2 &&
+            m->textured_n_coordinate[1] == -7,
+        "a cylinder mapping's axis is not an index");
+
+    /* The beard's bone moves; the seam stays with the head and stays shut. */
+    ToriDraw_ModelAnimateFrame(m, &base, &frame);
+    CHECK(m->vertices_x[m->face_indices_a[2]] == 0, "the seam does not move with the second bone");
+    CHECK(m->vertices_x[m->face_indices_c[2]] == 110, "the rest of the second part does");
+    ToriDraw_ModelFree(m);
+
+    /* A finished graphic onto a finished body: end to end, nothing joined. */
+    m = ToriDraw_ModelMergeLit(parts, 2);
+    CHECK(m->vertex_count == 9, "the lit merge keeps every vertex");
+    CHECK(m->face_indices_a[2] == 5 && m->vertices_x[7] == 10, "the lit merge keeps part order");
+    CHECK(ToriDraw_ModelColdRead(m)->vertex_bones->bones_sizes[1] == 4, "and each part's bones");
+    CHECK(m->textured_p_coordinate[0] == 5, "and offsets a plane mapping");
+    CHECK(m->textured_p_coordinate[1] == 500, "but not an axis");
+    ToriDraw_ModelFree(m);
+    ToriDraw_ModelFree(parts[0]);
+    ToriDraw_ModelFree(parts[1]);
+}
+
+/*
  * A projectile's sequence loops; it does not terminate.
  *
  * Reference ClientProj.move / MapSpotAnim.update wrap animFrame to 0 at the end
@@ -467,6 +595,7 @@ main(void)
     int frame;
 
     check_classic_animation_refreshes_bounds();
+    check_merge_welds_a_seam();
     check_projectile_sequence_loops();
     check_duplicate_animation_registration_keeps_the_first();
     check_a_copied_model_keeps_its_bind_pose();

@@ -774,7 +774,7 @@ app_world_sync_one_entity_spotanim(
         parts[0] = baked ? baked : entry->body;
         for( int k = 0; k < posed_count; k++ )
             parts[1 + k] = posed[k];
-        merged = ToriDraw_ModelMerge(parts, 1 + posed_count);
+        merged = ToriDraw_ModelMergeLit(parts, 1 + posed_count);
         for( int k = 0; k < posed_count; k++ )
             ToriDraw_ModelFree(posed[k]);
         if( baked )
@@ -790,7 +790,7 @@ app_world_sync_one_entity_spotanim(
                 body_record->post_resize_height);
         /* Render scale for a frame the renderer does not pose, as
          * app_world_build_model leaves a fresh body - and its cylinder with
-         * it. ToriDraw_ModelMerge measured the pre-resize vertices, which for
+         * it. ToriDraw_ModelMergeLit measured the pre-resize vertices, which for
          * Verzik's pillar (resizeh=1) are the lightning pre-scaled x128: a
          * 32,524 radius that culled the whole element, and the pillar has no
          * animation, so the renderer never re-posed it and never re-measured.

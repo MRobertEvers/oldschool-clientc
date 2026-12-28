@@ -304,41 +304,43 @@ merge_model_ids(
         merged = ToriDraw_ModelMerge(parts, part_count);
 
         /*
-         * Check the merge's index arithmetic against a plain concatenation.
+         * Check the merge's index arithmetic against the parts.
          *
-         * A merged model's face must point at vertices belonging to the part it
-         * came from, shifted by that part's vertex offset. Getting it wrong
-         * produces geometry that is *somewhere*, so it renders — a ghost copy of
-         * a part at the wrong place, which is what a shield appearing twice
-         * looks like.
+         * The merge welds vertices that share a position, so an index is not
+         * its part's plus an offset; what must hold is that every corner of a
+         * merged face is where its part had it. Getting it wrong produces
+         * geometry that is *somewhere*, so it renders — a ghost copy of a part
+         * at the wrong place, which is what a shield appearing twice looks like.
          */
         if( merged && getenv("EV_CHECK_MERGE") )
         {
-            int voff = 0;
             int foff = 0;
             int bad = 0;
             for( int pi = 0; pi < part_count; pi++ )
             {
-                for( int f = 0; f < parts[pi]->face_count; f++ )
+                const struct ToriDraw_Model* part = parts[pi];
+                for( int f = 0; f < part->face_count; f++ )
                 {
-                    int d = foff + f;
-                    if( merged->face_indices_a[d] != parts[pi]->face_indices_a[f] + voff ||
-                        merged->face_indices_b[d] != parts[pi]->face_indices_b[f] + voff ||
-                        merged->face_indices_c[d] != parts[pi]->face_indices_c[f] + voff )
-                        bad++;
+                    int const d = foff + f;
+                    int const from[3] = { part->face_indices_a[f],
+                                          part->face_indices_b[f],
+                                          part->face_indices_c[f] };
+                    int const to[3] = { merged->face_indices_a[d],
+                                        merged->face_indices_b[d],
+                                        merged->face_indices_c[d] };
+                    for( int k = 0; k < 3; k++ )
+                        if( to[k] < 0 || to[k] >= merged->vertex_count ||
+                            merged->vertices_x[to[k]] != part->vertices_x[from[k]] ||
+                            merged->vertices_y[to[k]] != part->vertices_y[from[k]] ||
+                            merged->vertices_z[to[k]] != part->vertices_z[from[k]] )
+                            bad++;
                 }
-                for( int v = 0; v < parts[pi]->vertex_count; v++ )
-                    if( merged->vertices_x[voff + v] != parts[pi]->vertices_x[v] ||
-                        merged->vertices_y[voff + v] != parts[pi]->vertices_y[v] ||
-                        merged->vertices_z[voff + v] != parts[pi]->vertices_z[v] )
-                        bad++;
-                voff += parts[pi]->vertex_count;
-                foff += parts[pi]->face_count;
+                foff += part->face_count;
             }
             fprintf(
                 stderr,
                 "  merge check: %d parts, %d vertices, %d faces, %d mismatch(es)\n",
-                part_count, voff, foff, bad);
+                part_count, merged->vertex_count, foff, bad);
         }
         for( int i = 0; i < part_count; i++ )
             ToriDraw_ModelFree(parts[i]);

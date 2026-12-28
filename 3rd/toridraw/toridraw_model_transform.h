@@ -18,14 +18,37 @@ ToriDraw_ModelHeapBytes(const struct ToriDraw_Model* model);
 struct ToriDraw_Model*
 ToriDraw_ModelSteal(struct ToriDraw_Model* src);
 
+/**
+ * One model out of the unlit parts of a body, head or loc, bounds computed.
+ *
+ * The parts are welded: vertices at one position become one vertex, on the
+ * bone of the first part that has it (reference ModelData merge, rev-239
+ * class136.method4661). So the vertices are NOT the parts' end to end; the
+ * faces are. Light the result, not the parts.
+ */
 struct ToriDraw_Model*
 ToriDraw_ModelMerge(
     struct ToriDraw_Model** models,
     int model_count);
 
-/** Merge models without computing bounds; caller lights and bounds the result. */
+/** ToriDraw_ModelMerge without computing bounds; caller lights and bounds the result. */
 struct ToriDraw_Model*
 ToriDraw_ModelNewMerge(
+    struct ToriDraw_Model** models,
+    int model_count);
+
+/**
+ * One model out of finished, lit models. Vertices and faces both end to end in
+ * the order given, nothing welded (reference Model merge, rev-239
+ * class144(class144[], int)), so models[0]'s vertices are the result's first.
+ * Bounds computed.
+ *
+ * Rev 239 joins a loc a player wears this way (class60.java:777); the clients
+ * before its z-buffer an attached spot animation too ([features]
+ * actor_spotanims=merged, revconfig/README.md).
+ */
+struct ToriDraw_Model*
+ToriDraw_ModelMergeLit(
     struct ToriDraw_Model** models,
     int model_count);
 

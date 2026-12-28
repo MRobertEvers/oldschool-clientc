@@ -190,6 +190,47 @@ ev_map_add(
     p->face_count = part->face_count;
 }
 
+/*
+ * The merge welds, so a part's vertices are not its own count at its own offset:
+ * they are the ones its faces brought in, which it numbers in one run after the
+ * parts before it. A vertex it shares with an earlier part stays that part's.
+ */
+static void
+ev_map_resolve_vertices(
+    struct EV_PlayerPartMap* map,
+    const struct ToriDraw_Model* merged)
+{
+    int next = 0;
+
+    assert(map);
+    assert(merged);
+    for( int i = 0; i < map->count; i++ )
+    {
+        struct EV_PlayerPart* p = &map->parts[i];
+        int first = merged->vertex_count;
+        int end = next;
+
+        for( int f = p->face_first; f < p->face_first + p->face_count; f++ )
+        {
+            int const corners[3] = { merged->face_indices_a[f],
+                                     merged->face_indices_b[f],
+                                     merged->face_indices_c[f] };
+            for( int k = 0; k < 3; k++ )
+            {
+                if( corners[k] < next )
+                    continue;
+                if( corners[k] < first )
+                    first = corners[k];
+                if( corners[k] + 1 > end )
+                    end = corners[k] + 1;
+            }
+        }
+        p->vertex_first = end > next ? first : next;
+        p->vertex_count = end - p->vertex_first;
+        next = end;
+    }
+}
+
 struct ToriDraw_Model*
 ev_build_player_model(
     struct Tool_Dat2Cache* c,
@@ -303,6 +344,9 @@ ev_build_player_model(
         ToriDraw_ModelFree(parts[p]);
     if( !merged )
         return NULL;
+    /* One part is copied, not merged: its own range already holds. */
+    if( out_map && part_count > 1 )
+        ev_map_resolve_vertices(out_map, merged);
 
     /* Design colours are left at palette identity; see the header. */
 

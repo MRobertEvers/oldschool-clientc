@@ -292,7 +292,7 @@ app_element_pose_for_frame(
  * A live attached graphic (`app_entity_spotanim_find` non-NULL) means this
  * element's current model is that combined mesh: `app_world_sync_one_entity_
  * spotanim` merges the spot graphic's posed geometry into it every frame the
- * spot animation advances and calls `ToriDraw_ModelMerge`, which recomputes
+ * spot animation advances and calls `ToriDraw_ModelMergeLit`, which recomputes
  * the bounds cylinder over every vertex in the merge. Reading that live bounds
  * here pulled the spot graphic's own (frequently rescaled, always moving)
  * geometry into the entity's reported height, so the health bar / hitsplat /
@@ -307,7 +307,7 @@ app_element_pose_for_frame(
  * 973-high part of his bind pose to 780, so each Tumeken's-shadow or spell
  * impact on him threw his health bar ~190 units up (owner, 2026-10-08: "WAY
  * too far above his head"). The merge copies the body's vertices FIRST
- * (`parts[0]`, ToriDraw_ModelMerge keeps order), and the combined mesh is
+ * (`parts[0]`, ToriDraw_ModelMergeLit keeps order), and the combined mesh is
  * posed in place, so the posed body is the combined model's first
  * `body->vertex_count` vertices - read here, the spot graphic's left out.
  *
