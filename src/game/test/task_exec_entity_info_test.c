@@ -109,7 +109,6 @@ run_task_to_done(struct ToriRS_Task* task)
 {
     struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
     enum ToriRS_TaskStep step;
-    io->task = task;
     do
         step = task_step(task, io);
     while( step != TORIRS_STEP_DONE );
@@ -1047,7 +1046,6 @@ test_npc_info_from_an_ended_session_applies_nothing(void)
     memset(&ops[2], 0, sizeof(ops[2]));
     ops[2].kind = RSPROT_OP_DELTA_XZ;
     task = CreateTask_ExecNpcInfoOps(&fx.app, ops, 3);
-    io->task = task;
     st = task_step(task, io);
     TEST_ASSERT(st == TORIRS_STEP_WAIT && task->park_req.on == TORIRS_PARK_COUNT, "it waits on the config");
     TEST_ASSERT(npc_in_slot(&fx.app, 9) == NULL, "nothing applied yet");

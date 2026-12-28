@@ -86,13 +86,12 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
 }
 
 int
-PlatformX_IO_Process(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
+PlatformX_IO_Process(struct PlatformX_IO* px, struct ToriRS_IODoor* door)
 {
     px->process_calls++;
-    for( int i = 0; i < io->active_count; i++ )
-        if( io->active[i]->kind == TORIRS_IOK_FILE_READ && strcmp(io->active[i]->u.file.path, "never") == 0 )
-            io->active[i]->pending = 1;
-    ToriRS_IOBatch_Reset(io);
+    for( int i = 0; i < door->active_count; i++ )
+        if( door->active[i]->kind == TORIRS_IOK_FILE_READ && strcmp(door->active[i]->u.file.path, "never") == 0 )
+            door->active[i]->pending = 1;
     return 0;
 }
 
@@ -156,6 +155,7 @@ new_yielder(int yields, int* ended)
 struct Stuck
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
 };
 
@@ -164,8 +164,8 @@ Stuck_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Stuck* self = (struct Stuck*)base;
     PT_BEGIN(&self->pt);
-    ToriRS_IO_QueueFileRead(io, 0, "never");
-    PT_TASK_AWAIT_READ();
+    ToriRS_IO_QueueFileRead(io->door, &self->ask, "never");
+    PT_TASK_AWAIT_READ(&self->ask);
     PT_END(&self->pt);
 }
 
@@ -173,7 +173,7 @@ static void
 stuck_free(struct ToriRS_Task* task)
 {
     /* Freed at queue teardown with its read still out. */
-    task->io.pending = 0;
+    ToriRS_IO_Drop(&((struct Stuck*)task)->ask, task->completed);
     free(task);
 }
 
@@ -640,7 +640,7 @@ test_one_pump_drains_the_parallel_queue(void)
     for( struct ToriRS_Task* t = runner.queue->head; t; t = t->next )
     {
         left++;
-        CHECK(t->io.pending || t->parked);
+        CHECK(t->parked);
     }
     CHECK(left == 3);
     CHECK(!runner.in_pump);

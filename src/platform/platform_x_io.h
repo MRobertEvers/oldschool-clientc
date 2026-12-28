@@ -256,7 +256,7 @@ PlatformX_IO_LoadItem(
 int
 PlatformX_IO_Process(
     struct PlatformX_IO* px,
-    struct ToriRS_IOBatch* io);
+    struct ToriRS_IODoor* door);
 
 /**
  * Give the remote sources a turn, and land every parked read that has come

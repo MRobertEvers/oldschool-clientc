@@ -75,7 +75,7 @@ Task_Dat2SpriteLoad_Step(
     }
     if( CoopJob_Status(&task->job) == COOP_NOT_RESIDENT )
     {
-        ToriRS_IO_NotResident(io);
+        ToriRS_TaskNotResident(&task->task);
         PT_EXIT(&task->pt);
     }
     TORIRS_ERR("Failed to decode dat2 sprite archive %d\n", task->sprite_id);

@@ -83,6 +83,7 @@ struct CfgStoreGatherAnswer
 struct Task_Dat2CfgStoreWave
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct CfgStoreGatherAnswer* answer;
     enum RSCache_Dat2Table table_id;
@@ -103,17 +104,17 @@ Task_Dat2CfgStoreWave_Step(
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueCachePrefetch(io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
-    TASK_AWAIT_READ(&task->pt, io);
-    ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+    ToriRS_IO_QueueCachePrefetch(io->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    ToriRS_IO_ClearItem(&task->ask.item);
 
     if( task->keep )
-        ToriRS_IO_QueueCacheGatherKeep(io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
+        ToriRS_IO_QueueCacheGatherKeep(io->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
     else
-        ToriRS_IO_QueueCacheGather(io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
-    TASK_AWAIT_READ(&task->pt, io);
+        ToriRS_IO_QueueCacheGather(io->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
     {
-        struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
+        struct ToriRS_IOItem* item = &task->ask.item;
         /* A dead transport is the one failure the queue reports; the store
          * cannot be built without these bytes and every script reads it. */
         if( item->error_code != 0 || !item->data || item->data_size < 4 )
@@ -138,6 +139,7 @@ Task_Dat2CfgStoreWave_Step(
 static void
 Task_Dat2CfgStoreWave_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_Dat2CfgStoreWave*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

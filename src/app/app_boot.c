@@ -727,10 +727,10 @@ Task_AppBoot_Step(
         /* The block an earlier boot built from these same containers. */
         if( app_boot_cfgstore_cache_name(self) )
         {
-            ToriRS_IO_QueueDerivedRead(io, 0, self->cfgstore_cache_name);
-            PT_TASK_AWAIT_READ();
+            ToriRS_IO_QueueDerivedRead(io->door, &self->ask, self->cfgstore_cache_name);
+            PT_TASK_AWAIT_READ(&self->ask);
             {
-                struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
+                struct ToriRS_IOItem* item = &self->ask.item;
                 if( item->error_code == 0 && item->data )
                     (void)app_boot_cfgstore_adopt(self, item->data, item->data_size);
                 ToriRS_IO_ClearItem(item);
@@ -766,9 +766,9 @@ Task_AppBoot_Step(
         if( self->cfgstore_cache_name[0] )
         {
             struct CfgStore const* built = CacheProvider_CfgStore(app->provider);
-            ToriRS_IO_QueueDerivedWrite(io, 0, self->cfgstore_cache_name, (void*)built, (int)built->total_bytes);
-            PT_TASK_AWAIT_READ();
-            ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+            ToriRS_IO_QueueDerivedWrite(io->door, &self->ask, self->cfgstore_cache_name, (void*)built, (int)built->total_bytes);
+            PT_TASK_AWAIT_READ(&self->ask);
+            ToriRS_IO_ClearItem(&self->ask.item);
             self->cfgstore_cache_name[0] = '\0';
         }
     }
@@ -1454,6 +1454,7 @@ Task_AppBoot_Free(struct ToriRS_Task* base)
         Assets_Unjoin(self->app->assets, &self->join);
     CfgStore_StagedFree(self->cfgstore_staged);
     CfgStore_ContainersFree(&self->cfgstore_containers);
+    ToriRS_IO_Drop(&self->ask, base->completed);
     ToriMem_Free(ToriMem_Process(), base);
 }
 

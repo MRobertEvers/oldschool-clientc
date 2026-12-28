@@ -21,14 +21,15 @@ struct Lane
     struct RSCache_Dat2Disk* disk;
     struct PlatformX_IO* px;
     struct ToriRS_IOBatch* io;
-    struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
 };
 
 static void
 process(struct Lane* lane)
 {
-    PlatformX_IO_Process(lane->px, lane->io);
-    assert(!lane->task.io.pending);
+    PlatformX_IO_Process(lane->px, lane->io->door);
+    ToriRS_IO_Sent(lane->io->door);
+    assert(!lane->ask.item.pending);
 }
 
 /* What the store's reader makes of a stored group, all of it at once. */
@@ -58,16 +59,15 @@ same_dat2(
     struct CoopParcel* parcel;
     enum CoopStatus status = COOP_OK;
 
-    lane->io->task = &lane->task;
     if( CoopFetch_NeedsKey(key) )
     {
-        CoopFetch_AskKey(lane->io, key);
+        CoopFetch_AskKey(lane->io->door, &lane->ask, key);
         process(lane);
-        CHECK(CoopFetch_TakeKey(lane->io, &square) == COOP_OK, "the client's own store answers for a key");
+        CHECK(CoopFetch_TakeKey(&lane->ask, &square) == COOP_OK, "the client's own store answers for a key");
     }
-    CoopFetch_Ask(lane->io, key);
+    CoopFetch_Ask(lane->io->door, &lane->ask, key);
     process(lane);
-    parcel = CoopFetch_Take(lane->io, key, &square, &status);
+    parcel = CoopFetch_Take(&lane->ask, key, &square, &status);
     want = RSCache_Dat2DiskArchiveNewLoadDecrypted(
         lane->disk, table, CoopArchiveBytes_KeyArchive(key), square.known ? (uint32_t*)square.words : NULL);
     CHECK((want != NULL) == (status == COOP_OK), "there or not, either way");
@@ -97,17 +97,16 @@ same_dat1(
     uint64_t key)
 {
     struct CoopFetchKey const none = { 0 };
-    struct ToriRS_IOItem* const item = &lane->task.io;
+    struct ToriRS_IOItem* const item = &lane->ask.item;
     struct RSCache_Dat1DiskArchive* want;
     struct CoopArchiveBytes const* head;
     struct CoopParcel* parcel;
     enum CoopStatus status = COOP_OK;
 
-    lane->io->task = &lane->task;
-    CoopFetch_Ask(lane->io, key);
+    CoopFetch_Ask(lane->io->door, &lane->ask, key);
     process(lane);
-    parcel = CoopFetch_Take(lane->io, key, &none, &status);
-    ToriRS_IO_QueueCache(lane->io, 0, 0, CoopArchiveBytes_KeyTable(key), CoopArchiveBytes_KeyArchive(key),
+    parcel = CoopFetch_Take(&lane->ask, key, &none, &status);
+    ToriRS_IO_QueueCache(lane->io->door, &lane->ask, 0, CoopArchiveBytes_KeyTable(key), CoopArchiveBytes_KeyArchive(key),
         (int)CoopArchiveBytes_KeySpace(key));
     process(lane);
     want = item->data;
@@ -148,10 +147,9 @@ listing(
     enum CoopStatus status;
     struct CoopParcel* parcel;
 
-    lane->io->task = &lane->task;
-    CoopFetch_Ask(lane->io, key);
+    CoopFetch_Ask(lane->io->door, &lane->ask, key);
     process(lane);
-    parcel = CoopFetch_Take(lane->io, key, &(struct CoopFetchKey){ 0 }, &status);
+    parcel = CoopFetch_Take(&lane->ask, key, &(struct CoopFetchKey){ 0 }, &status);
     CHECK(status == COOP_OK && parcel->lent.memory == want, "what a table lists");
     CoopParcel_Free(parcel);
     CHECK(RSCache_ReferenceTableHasArchive(want, 0), "the disk's table outlives the answer");

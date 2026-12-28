@@ -33,11 +33,12 @@
  *                        land in their items (item->pending reaches 0).
  *                        Nothing to do in the browser, whose answers land on
  *                        their own between turns of the event loop.
- *   Platform_IO_Process  take this pass's batch (io->active). Answer what
+ *   Platform_IO_Process  take what this pass asked for (the door's `active`). Answer what
  *                        can be answered now; put the rest on a wire and
  *                        mark each such item pending.
  *
- * An item's `pending` count is the whole of what the runner reads back.
+ * An item's `pending` count is the whole of what the door reads back
+ * (io/io_door.h).
  *
  * THE FRAME BUDGET (platform_io_budget.h): Platform_IO_BudgetWindow,
  * _BudgetScope, _Expedite, _BudgetHeld and _BudgetStats bound how much of a

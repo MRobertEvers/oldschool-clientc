@@ -376,13 +376,13 @@ serve_reference_table(
 void
 ToriPlatform_WorkerIOExec_Process(
     struct ToriPlatform_WorkerIOExec* exec,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_IODoor* door)
 {
     assert(exec);
-    assert(io);
-    for( int i = 0; i < io->active_count; i++ )
+    assert(door);
+    for( int i = 0; i < door->active_count; i++ )
     {
-        struct ToriRS_IOItem* item = io->active[i];
+        struct ToriRS_IOItem* item = door->active[i];
 
         assert(item);
         item->data = NULL;

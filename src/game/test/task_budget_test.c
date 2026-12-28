@@ -57,10 +57,9 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
 }
 
 int
-PlatformX_IO_Process(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
+PlatformX_IO_Process(struct PlatformX_IO* px, struct ToriRS_IODoor* door)
 {
     px->process_calls++;
-    ToriRS_IOBatch_Reset(io);
     return 0;
 }
 
@@ -490,11 +489,12 @@ test_a_joined_fanout_completes_across_slices(void)
     runner_free(&runner);
 }
 
-/* --- a loader that really queues a read (the cap counts io->active) -------- */
+/* --- a loader that really queues a read (the cap counts what is asked for at the door) -------- */
 
 struct Reader
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     int* landed;
     /* Reads queued, counted by whoever wants to know (NULL: nobody). */
@@ -505,21 +505,18 @@ static enum ToriRS_TaskStep
 Reader_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Reader* self = (struct Reader*)base;
-    struct ToriRS_IOItem* item;
     PT_BEGIN(&self->pt);
-    ToriRS_IO_QueueFileRead(io, 0, "x");
+    ToriRS_IO_QueueFileRead(io->door, &self->ask, "x");
     if( self->asked )
         (*self->asked)++;
-    PT_TASK_AWAIT_READ();
-    item = ToriRS_IO_TaskSlot(io, 0);
-    ToriRS_IO_ClearItem(item);
+    PT_TASK_AWAIT_READ(&self->ask);
+    ToriRS_IO_ClearItem(&self->ask.item);
     /* A second read, issued as the first lands: what a chain does. */
-    ToriRS_IO_QueueFileRead(io, 0, "y");
+    ToriRS_IO_QueueFileRead(io->door, &self->ask, "y");
     if( self->asked )
         (*self->asked)++;
-    PT_TASK_AWAIT_READ();
-    item = ToriRS_IO_TaskSlot(io, 0);
-    ToriRS_IO_ClearItem(item);
+    PT_TASK_AWAIT_READ(&self->ask);
+    ToriRS_IO_ClearItem(&self->ask.item);
     (*self->landed)++;
     PT_END(&self->pt);
 }

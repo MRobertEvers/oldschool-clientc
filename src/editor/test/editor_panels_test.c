@@ -6194,16 +6194,20 @@ test_saved_layout(void)
         snprintf(path, sizeof(path), "%s.layout.ini", g_tmp_root);
         remove(path);
         task = CreateTask_EditorLayoutLoad(&load, path);
-        io->task = task;
         while( task_step(task, io) != TORIRS_STEP_DONE )
-            PlatformX_IO_Process(px, io);
+        {
+            PlatformX_IO_Process(px, io->door);
+            ToriRS_IO_Sent(io->door);
+        }
         task_free(task);
         CHECK(load.done && !load.found, "a missing layout file is a first launch (done, not found)");
 
         task = CreateTask_EditorLayoutSave(&saved, path);
-        io->task = task;
         while( task_step(task, io) != TORIRS_STEP_DONE )
-            PlatformX_IO_Process(px, io);
+        {
+            PlatformX_IO_Process(px, io->door);
+            ToriRS_IO_Sent(io->door);
+        }
         task_free(task);
         f = fopen(path, "rb");
         CHECK(f != NULL, "the IO queue wrote %s", path);
@@ -6215,9 +6219,11 @@ test_saved_layout(void)
         CHECK(strstr(head, "ToriRSEd dock layout") != NULL, "the file is the layout text");
 
         task = CreateTask_EditorLayoutLoad(&load, path);
-        io->task = task;
         while( task_step(task, io) != TORIRS_STEP_DONE )
-            PlatformX_IO_Process(px, io);
+        {
+            PlatformX_IO_Process(px, io->door);
+            ToriRS_IO_Sent(io->door);
+        }
         task_free(task);
         CHECK(load.done && load.found && layout_files_equal(&load.file, &saved),
             "the IO queue reads back exactly the layout it wrote");

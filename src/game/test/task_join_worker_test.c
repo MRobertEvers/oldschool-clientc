@@ -71,10 +71,10 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
 int
 PlatformX_IO_Process(
     struct PlatformX_IO* px,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_IODoor* door)
 {
     (void)px;
-    assert(io->active_count == 0);
+    assert(door->active_count == 0);
     return 0;
 }
 

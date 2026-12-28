@@ -63,6 +63,7 @@ struct BridgeTask
 {
     struct ToriRS_Task task;
     struct pt pt;
+    struct ToriRS_IOAsk ask;
     struct CoopBridge* bridge;
     /* One that reads: its key, or 1 when it has yet to be given one. */
     uint64_t key;
@@ -117,6 +118,7 @@ bridge_task_free(struct ToriRS_Task* task)
         bridge->stepping = NULL;
     if( bridge->landing == task )
         bridge->landing = NULL;
+    ToriRS_IO_Drop(&self->ask, task->completed);
     CoopJob_End(&self->unpack);
     bridge->unpacking -= self->patient;
     CoopParcel_Free(self->stored);
@@ -366,18 +368,18 @@ read_step(
     }
     if( CoopFetch_NeedsKey(self->key) )
     {
-        CoopFetch_AskKey(io, self->key);
-        PT_TASK_AWAIT_READ();
-        status = CoopFetch_TakeKey(io, &self->square);
+        CoopFetch_AskKey(io->door, &self->ask, self->key);
+        PT_TASK_AWAIT_READ(&self->ask);
+        status = CoopFetch_TakeKey(&self->ask, &self->square);
         if( status != COOP_OK )
         {
             read_ended(self, status, NULL);
             PT_EXIT(&self->pt);
         }
     }
-    CoopFetch_Ask(io, self->key);
-    PT_TASK_AWAIT_READ();
-    self->stored = CoopFetch_Take(io, self->key, &self->square, &status);
+    CoopFetch_Ask(io->door, &self->ask, self->key);
+    PT_TASK_AWAIT_READ(&self->ask);
+    self->stored = CoopFetch_Take(&self->ask, self->key, &self->square, &status);
     if( !self->stored || !CoopArchiveBytes_KeyUnpacks(self->key) )
     {
         archive = self->stored;
@@ -390,9 +392,9 @@ read_step(
     archive = unpack_end(self);
     if( !archive && self->square.known )
     {
-        CoopFetch_RefuseKey(io, self->key, &self->square);
-        PT_TASK_AWAIT_READ();
-        CoopFetch_TakeRefused(io);
+        CoopFetch_RefuseKey(io->door, &self->ask, self->key, &self->square);
+        PT_TASK_AWAIT_READ(&self->ask);
+        ToriRS_IO_ClearItem(&self->ask.item);
         read_ended(self, COOP_FAILED, NULL);
         PT_EXIT(&self->pt);
     }
@@ -851,7 +853,7 @@ run_waiter(struct CoopJob* job)
         return;
     io = ToriRS_IOBatch_New();
     (void)ToriRS_TaskQueue_RunTask(queue, io, task);
-    assert(io->active_count == 0);
+    assert(io->door->active_count == 0);
     ToriRS_IOBatch_Free(io);
 }
 

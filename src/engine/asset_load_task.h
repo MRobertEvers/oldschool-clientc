@@ -88,7 +88,7 @@ struct AssetNeededNow
     int count;
     int depth;
     /* AssetNeededNow_ForEachRead's: called with every queued task the chain
-     * reaches whose read is out (io.pending), and whether the walk stopped
+     * reaches that waits for a read, and whether the walk stopped
      * at its depth bound with a chain still going. */
     void (*read)(
         void* ud,

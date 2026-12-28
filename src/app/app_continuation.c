@@ -462,7 +462,7 @@ App_TaskNeededNowCheck(struct App* app)
      * that work waits itself (a read on the wire): runnable detached work
      * under a parked main head is the queue the drain should have finished. */
     for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
-        if( !t->parked && !t->io.pending && AssetNeededNow_Has(&nn, t) )
+        if( !t->parked && AssetNeededNow_Has(&nn, t) )
         {
             char line[256];
 

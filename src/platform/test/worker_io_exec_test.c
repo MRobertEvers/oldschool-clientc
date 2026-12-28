@@ -388,16 +388,17 @@ pump_worker(
     int ran = 0;
     struct ToriRS_Task* next;
 
+    ToriRS_IO_Settle(s->io->door);
     for( struct ToriRS_Task* t = s->queue->head; t; t = next )
     {
         next = t->next;
-        if( t->parked || t->io.pending )
+        if( t->parked )
             continue;
         (void)ToriRS_TaskQueue_RunTask(s->queue, s->io, t);
         ran++;
     }
-    ToriPlatform_WorkerIOExec_Process(exec, s->io);
-    ToriRS_IOBatch_Reset(s->io);
+    ToriPlatform_WorkerIOExec_Process(exec, s->io->door);
+    ToriRS_IO_Sent(s->io->door);
     if( !s->queue->head )
         return 0;
     if( !ran && ToriPlatform_WorkerIOExec_InFlight(exec) == 0 )
@@ -405,7 +406,7 @@ pump_worker(
         int ready = 0;
 
         for( struct ToriRS_Task* t = s->queue->head; t; t = t->next )
-            ready |= !t->parked && !t->io.pending;
+            ready |= !t->parked;
         if( !ready )
             return -1;
     }

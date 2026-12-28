@@ -761,23 +761,6 @@ app_hk_recent_tick(
     }
 }
 
-/** Run `task` to completion on a batch of its own (the shutdown flush: the
- *  queue is freed, not stepped). */
-static void
-app_hk_run_task_now(
-    struct App* app,
-    struct ToriRS_Task* task)
-{
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
-    int guard = 0;
-
-    io->task = task;
-    while( task_step(task, io) != TORIRS_STEP_DONE && guard++ < 8 )
-        Platform_IO_Process(app->frame_runner.px, io);
-    task_free(task);
-    ToriRS_IOBatch_Free(io);
-}
-
 void
 app_editor_hotkeys_flush(struct App* app)
 {
@@ -792,12 +775,12 @@ app_editor_hotkeys_flush(struct App* app)
      * file was read. */
     if( app_mapeditor_state(app)->hotkeys.io_state == 2 && ui->hotkeys.serial != app_mapeditor_state(app)->hotkeys.loaded_serial )
     {
-        app_hk_run_task_now(app, CreateTask_EditorHotkeysSave(&ui->hotkeys, app_mapeditor_state(app)->hotkeys.path));
+        TaskRunner_RunAlone(app->frame_runner.px, CreateTask_EditorHotkeysSave(&ui->hotkeys, app_mapeditor_state(app)->hotkeys.path));
         app_mapeditor_state(app)->hotkeys.saved_serial = ui->hotkeys.serial;
     }
     if( app_mapeditor_state(app)->hotkeys.recent_state == 2 && ui->recent.serial != app_mapeditor_state(app)->hotkeys.recent_loaded_serial )
     {
-        app_hk_run_task_now(app, CreateTask_EditorRecentSave(&ui->recent, app_mapeditor_state(app)->hotkeys.recent_path));
+        TaskRunner_RunAlone(app->frame_runner.px, CreateTask_EditorRecentSave(&ui->recent, app_mapeditor_state(app)->hotkeys.recent_path));
         app_mapeditor_state(app)->hotkeys.recent_saved_serial = ui->recent.serial;
     }
 }

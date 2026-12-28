@@ -26,7 +26,7 @@ ROWS = {
     "engine/dat2/task_dat2_varp_load.c": TABLE,
 }
 # The declarations.
-DECLARE = {"asyncio.h"}
+DECLARE = {"io/io_door.h"}
 
 
 def main():

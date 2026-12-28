@@ -15,9 +15,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* One slot each: every task here has one request in flight at a time. */
-#define ACCOUNTS_IO_SLOT 0
-
 /* The one public client the account server knows (TORIRSSERVER_OAUTH_CLIENT_ID)
  * and the deob's scope for "may mint a game login". */
 #define ACCOUNTS_CLIENT_ID "torirs-client"
@@ -30,6 +27,7 @@
 struct Task_AccountsLoad
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct RS_Accounts* accounts;
     int* loaded;
@@ -47,10 +45,10 @@ Task_AccountsLoad_Step(
     PT_BEGIN(&task->pt);
 
     RS_Accounts_Init(task->accounts);
-    ToriRS_IO_QueueFileRead(io, ACCOUNTS_IO_SLOT, task->path);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueFileRead(io->door, &task->ask, task->path);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    item = ToriRS_IO_TaskSlot(io, ACCOUNTS_IO_SLOT);
+    item = &task->ask.item;
     /* No file is a device that has never signed in, not an error. */
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
         RS_Accounts_Decode(task->accounts, IOITEM_DATA(item), IOITEM_DATA_SIZE(item));
@@ -63,6 +61,7 @@ Task_AccountsLoad_Step(
 static void
 Task_AccountsLoad_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_AccountsLoad*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Process(), task_base);
 }
 
@@ -96,6 +95,7 @@ CreateTask_AccountsLoad(
 struct Task_AccountsSave
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     char path[TORIRS_IOITEM_MAX_PATH];
     struct ToriRS_IOItem* item;
@@ -113,10 +113,10 @@ Task_AccountsSave_Step(
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileWrite(io, ACCOUNTS_IO_SLOT, task->path, task->data, task->size);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueFileWrite(io->door, &task->ask, task->path, task->data, task->size);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    task->item = ToriRS_IO_TaskSlot(io, ACCOUNTS_IO_SLOT);
+    task->item = &task->ask.item;
     if( IOITEM_ERROR_CODE(task->item) != 0 )
         TORIRS_LOG("accounts: could not write %s\n", task->path);
     ToriRS_IO_ClearItem(task->item);
@@ -130,6 +130,7 @@ Task_AccountsSave_Free(struct ToriRS_Task* task_base)
     struct Task_AccountsSave* task = (struct Task_AccountsSave*)task_base;
 
     ToriMem_Free(ToriMem_Process(), task->data);
+    ToriRS_IO_Drop(&((struct Task_AccountsSave*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Process(), task);
 }
 
@@ -167,6 +168,7 @@ CreateTask_AccountsSave(
 struct Task_AccountSignIn
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct RS_AccountSignIn* signin;
     /** The request body, LENT to the item across each yield. */
@@ -208,21 +210,20 @@ form_append(
 static void
 queue_request(
     char* body,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOAsk* ask,
     char const* endpoint)
 {
     char path[64];
-    struct ToriRS_IOItem* item;
 
     snprintf(path, sizeof(path), "auth/%s", endpoint);
-    ToriRS_IO_QueueScript(io, ACCOUNTS_IO_SLOT, path);
-    item = ToriRS_IO_TaskSlot(io, ACCOUNTS_IO_SLOT);
-    item->data = body;
-    item->data_size = (int)strlen(body);
+    ToriRS_IO_QueueScript(door, ask, path);
+    ask->item.data = body;
+    ask->item.data_size = (int)strlen(body);
 }
 
 /*
- * Take the answer out of the slot as a NUL-terminated string into `out`.
+ * Take the answer as a NUL-terminated string into `out`.
  * 0 when there was none: the executor never answered in place (the body is
  * still lent) or the transport failed.
  */
@@ -230,11 +231,11 @@ static int
 take_answer(
     char* body,
     size_t body_cap,
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IOAsk* ask,
     char* out,
     size_t cap)
 {
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, ACCOUNTS_IO_SLOT);
+    struct ToriRS_IOItem* const item = &ask->item;
     int ok = 0;
 
     if( IOITEM_DATA(item) == body )
@@ -280,7 +281,7 @@ Task_AccountSignIn_Step(
 {
     struct Task_AccountSignIn* task = (struct Task_AccountSignIn*)task_base;
     struct RS_AccountSignIn* signin = task->signin;
-    /* Read out of the slot before the next yield, never carried across one. */
+    /* Taken before the next wait, never carried across one. */
     static char answer[3 * RS_ACCOUNTS_TOKEN_LEN];
 
     PT_BEGIN(&task->pt);
@@ -299,11 +300,11 @@ Task_AccountSignIn_Step(
         else
             form_append(task->body, sizeof(task->body), "player", signin->username);
         memset(signin->password, 0, sizeof(signin->password));
-        queue_request(task->body, io,
+        queue_request(task->body, io->door, &task->ask,
                       signin->grant == RS_ACCOUNT_SIGNIN_LINK ? "link" : "userplay");
-        TASK_AWAIT_READ(&task->pt, io);
+        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-        if( !take_answer(task->body, sizeof(task->body), io, answer, sizeof(answer)) )
+        if( !take_answer(task->body, sizeof(task->body), &task->ask, answer, sizeof(answer)) )
         {
             snprintf(signin->error, sizeof(signin->error), "Unable to reach the login server.");
             signin->done = 1;
@@ -337,10 +338,10 @@ Task_AccountSignIn_Step(
         form_append(task->body, sizeof(task->body), "password", signin->password);
     }
     memset(signin->password, 0, sizeof(signin->password));
-    queue_request(task->body, io, "token");
-    TASK_AWAIT_READ(&task->pt, io);
+    queue_request(task->body, io->door, &task->ask, "token");
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    if( !take_answer(task->body, sizeof(task->body), io, answer, sizeof(answer)) )
+    if( !take_answer(task->body, sizeof(task->body), &task->ask, answer, sizeof(answer)) )
     {
         snprintf(signin->error, sizeof(signin->error), "Unable to reach the login server.");
         signin->done = 1;
@@ -367,10 +368,10 @@ Task_AccountSignIn_Step(
     task->body[0] = '\0';
     form_append(task->body, sizeof(task->body), "access_token", task->access_token);
     memset(task->access_token, 0, sizeof(task->access_token));
-    queue_request(task->body, io, "play");
-    TASK_AWAIT_READ(&task->pt, io);
+    queue_request(task->body, io->door, &task->ask, "play");
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    if( !take_answer(task->body, sizeof(task->body), io, answer, sizeof(answer)) )
+    if( !take_answer(task->body, sizeof(task->body), &task->ask, answer, sizeof(answer)) )
     {
         snprintf(signin->error, sizeof(signin->error), "Unable to reach the login server.");
         signin->done = 1;
@@ -396,6 +397,7 @@ Task_AccountSignIn_Free(struct ToriRS_Task* task_base)
 
     memset(task->body, 0, sizeof(task->body));
     memset(task->access_token, 0, sizeof(task->access_token));
+    ToriRS_IO_Drop(&((struct Task_AccountSignIn*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Process(), task);
 }
 
@@ -430,6 +432,7 @@ CreateTask_AccountSignIn(struct RS_AccountSignIn* signin)
 struct Task_SiteSessionLoad
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct RS_SiteSession* site;
     int* done;
@@ -443,7 +446,7 @@ Task_SiteSessionLoad_Step(
     struct ToriRS_IOBatch* io)
 {
     struct Task_SiteSessionLoad* task = (struct Task_SiteSessionLoad*)task_base;
-    /* Read out of the slot before the next yield, never carried across one. */
+    /* Taken before the next wait, never carried across one. */
     static char answer[4096];
 
     PT_BEGIN(&task->pt);
@@ -451,12 +454,12 @@ Task_SiteSessionLoad_Step(
     memset(task->site, 0, sizeof(*task->site));
     task->body[0] = '\0';
     form_append(task->body, sizeof(task->body), "client_id", ACCOUNTS_CLIENT_ID);
-    queue_request(task->body, io, "user");
-    TASK_AWAIT_READ(&task->pt, io);
+    queue_request(task->body, io->door, &task->ask, "user");
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     /* No answer is a world with no gate, or a desktop with no account server
      * named: the form signs in with passwords, as without one. */
-    if( take_answer(task->body, sizeof(task->body), io, answer, sizeof(answer)) )
+    if( take_answer(task->body, sizeof(task->body), &task->ask, answer, sizeof(answer)) )
         RS_SiteSession_Decode(task->site, answer, (int)strlen(answer));
     if( task->site->signed_in )
         TORIRS_LOG("accounts: site session '%s', %d linked account(s)\n", task->site->user,
@@ -469,6 +472,7 @@ Task_SiteSessionLoad_Step(
 static void
 Task_SiteSessionLoad_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_SiteSessionLoad*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Process(), task_base);
 }
 

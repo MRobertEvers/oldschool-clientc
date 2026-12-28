@@ -96,7 +96,7 @@ dir_has_tmp(char const* dir)
 /* One item through Process, as the runner would hand it over. */
 struct Rig
 {
-    struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct ToriRS_IOBatch* io;
 };
 
@@ -105,7 +105,6 @@ rig_init(struct Rig* rig)
 {
     memset(rig, 0, sizeof(*rig));
     rig->io = ToriRS_IOBatch_New();
-    rig->io->task = &rig->task;
 }
 
 static int
@@ -119,9 +118,10 @@ rig_read(
     struct ToriRS_IOItem* item;
     int err;
 
-    ToriRS_IO_QueueDerivedRead(rig->io, 0, name);
-    PlatformX_IO_Process(px, rig->io);
-    item = ToriRS_IO_TaskSlot(rig->io, 0);
+    ToriRS_IO_QueueDerivedRead(rig->io->door, &rig->ask, name);
+    PlatformX_IO_Process(px, rig->io->door);
+    ToriRS_IO_Sent(rig->io->door);
+    item = &rig->ask.item;
     CHECK(item->pending == 0, "the desktop answers inside Process");
     err = item->error_code;
     *out = NULL;
@@ -146,9 +146,10 @@ rig_write(
     struct ToriRS_IOItem* item;
     int err;
 
-    ToriRS_IO_QueueDerivedWrite(rig->io, 0, name, data, size);
-    PlatformX_IO_Process(px, rig->io);
-    item = ToriRS_IO_TaskSlot(rig->io, 0);
+    ToriRS_IO_QueueDerivedWrite(rig->io->door, &rig->ask, name, data, size);
+    PlatformX_IO_Process(px, rig->io->door);
+    ToriRS_IO_Sent(rig->io->door);
+    item = &rig->ask.item;
     err = item->error_code;
     CHECK(item->data == data, "a write's lent bytes stay the caller's");
     ToriRS_IO_ClearItem(item);

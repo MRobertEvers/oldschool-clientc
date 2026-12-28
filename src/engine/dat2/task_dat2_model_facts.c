@@ -30,6 +30,7 @@
 struct Task_Dat2ModelFacts
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct CacheProvider* provider;
     struct StoreRead read;
@@ -99,10 +100,10 @@ Task_Dat2ModelFacts_Step(
             model_facts_take_table(task->provider, table);
             RSCache_ReferenceTableFree(table);
         }
-        ToriRS_IO_QueueDerivedRead(io, 0, task->provider->model_facts_name);
-        TASK_AWAIT_READ(&task->pt, io);
+        ToriRS_IO_QueueDerivedRead(io->door, &task->ask, task->provider->model_facts_name);
+        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
         {
-            struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
+            struct ToriRS_IOItem* item = &task->ask.item;
             struct ModelFacts* kept = NULL;
 
             if( item->error_code == 0 && item->data )
@@ -126,9 +127,9 @@ Task_Dat2ModelFacts_Step(
     ModelFacts_Seal(task->kept);
     task->provider->model_facts_kept = task->kept->known_count;
     ToriRS_IO_QueueDerivedWrite(
-        io, 0, task->provider->model_facts_name, task->kept, (int)task->kept->total_bytes);
-    TASK_AWAIT_READ(&task->pt, io);
-    ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+        io->door, &task->ask, task->provider->model_facts_name, task->kept, (int)task->kept->total_bytes);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    ToriRS_IO_ClearItem(&task->ask.item);
 
     PT_END(&task->pt);
 }
@@ -137,6 +138,7 @@ static void
 Task_Dat2ModelFacts_Free(struct ToriRS_Task* task_base)
 {
     ModelFacts_Free(((struct Task_Dat2ModelFacts*)task_base)->kept);
+    ToriRS_IO_Drop(&((struct Task_Dat2ModelFacts*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

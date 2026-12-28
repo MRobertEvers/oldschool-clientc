@@ -12,12 +12,10 @@
 #include <stdio.h>
 #include <string.h>
 
-/* One slot, one item: each task issues a single request and parks on it. */
-#define EDITOR_RECENT_IO_SLOT 0
-
 struct Task_EditorRecentLoad
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct EditorRecentLoad* out;
     char path[TORIRS_IOITEM_MAX_PATH];
@@ -34,17 +32,16 @@ Task_EditorRecentLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileRead(io, EDITOR_RECENT_IO_SLOT, task->path);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueFileRead(io->door, &task->ask, task->path);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    task->item = ToriRS_IO_TaskSlot(io, EDITOR_RECENT_IO_SLOT);
+    task->item = &task->ask.item;
     if( IOITEM_ERROR_CODE(task->item) == 0 && IOITEM_DATA(task->item) && IOITEM_DATA_SIZE(task->item) > 0 )
     {
         (void)Editor_RecentDecode(&task->out->recent, IOITEM_DATA(task->item), IOITEM_DATA_SIZE(task->item));
         task->out->found = 1;
     }
-    /* No file is a first launch, not an error. The slot must be left empty
-     * for the next task that uses it. */
+    /* No file is a first launch, not an error. */
     ToriRS_IO_ClearItem(task->item);
     task->out->done = 1;
 
@@ -54,6 +51,7 @@ Task_EditorRecentLoad_Step(
 static void
 Task_EditorRecentLoad_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_EditorRecentLoad*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Process(), task_base);
 }
 
@@ -90,6 +88,7 @@ CreateTask_EditorRecentLoad(
 struct Task_EditorRecentSave
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     char path[TORIRS_IOITEM_MAX_PATH];
     struct ToriRS_IOItem* item;
@@ -107,10 +106,10 @@ Task_EditorRecentSave_Step(
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileWrite(io, EDITOR_RECENT_IO_SLOT, task->path, task->data, task->size);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueFileWrite(io->door, &task->ask, task->path, task->data, task->size);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    task->item = ToriRS_IO_TaskSlot(io, EDITOR_RECENT_IO_SLOT);
+    task->item = &task->ask.item;
     if( IOITEM_ERROR_CODE(task->item) != 0 )
         TORIRS_LOG("editor: could not write the recent squares to %s\n", task->path);
     ToriRS_IO_ClearItem(task->item);
@@ -124,6 +123,7 @@ Task_EditorRecentSave_Free(struct ToriRS_Task* task_base)
     struct Task_EditorRecentSave* task = (struct Task_EditorRecentSave*)task_base;
 
     ToriMem_Free(ToriMem_Process(), task->data);
+    ToriRS_IO_Drop(&((struct Task_EditorRecentSave*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Process(), task);
 }
 

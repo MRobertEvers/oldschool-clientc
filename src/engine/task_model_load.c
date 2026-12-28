@@ -60,7 +60,7 @@ Task_ModelLoad_Step(
         CoopParcel_Free(part);
     }
     else if( CoopJob_Status(&task->job) == COOP_NOT_RESIDENT )
-        ToriRS_IO_NotResident(io);
+        ToriRS_TaskNotResident(&task->task);
     else
         TORIRS_ERR("Failed to decode model %d\n", task->model_id);
     PT_END(&task->pt);

@@ -70,6 +70,7 @@ test_task_free_libc(struct ToriRS_Task* task)
 struct Load
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     int model;
     int* ended;
@@ -83,11 +84,12 @@ Load_Step(
     struct Load* self = (struct Load*)base;
 
     PT_BEGIN(&self->pt);
-    ToriRS_IO_QueueCache(io, 0, 0, RSCACHE_DAT1_DISK_TABLE_MODELS, self->model, TORIRS_IO_CACHE_DAT1);
-    PT_TASK_AWAIT_READ();
-    if( self->task.io.data )
-        RSCache_Dat1DiskArchiveFree(self->task.io.data);
-    memset(&self->task.io, 0, sizeof(self->task.io));
+    ToriRS_IO_QueueCache(io->door, &self->ask, 0, RSCACHE_DAT1_DISK_TABLE_MODELS, self->model, TORIRS_IO_CACHE_DAT1);
+    PT_TASK_AWAIT_READ(&self->ask);
+    if( self->ask.item.data )
+        RSCache_Dat1DiskArchiveFree(self->ask.item.data);
+    self->ask.item.data = NULL;
+    ToriRS_IO_ClearItem(&self->ask.item);
     if( self->ended )
         (*self->ended)++;
     PT_END(&self->pt);
@@ -219,7 +221,7 @@ expedite_read(
     void* ud,
     struct ToriRS_Task* task)
 {
-    (void)PlatformX_IO_Expedite(ud, &task->io);
+    (void)PlatformX_IO_Expedite(ud, &ToriRS_IO_AskOfTrigger(task->park.trigger)->item);
 }
 
 /* The App's drain, step for step (app_drain_main_body). Returns its rounds. */
@@ -323,7 +325,7 @@ main(
     held_after_gather = PlatformX_IO_BudgetHeld(px);
     printf("drain: the gather's 30 loads, %d held after one window\n", held_after_gather);
     CHECK(held_after_gather >= 20, "only %d of 30 held: the window paid for too many", held_after_gather);
-    CHECK(gather->loads[29]->task.io.pending == 1, "the gather's last load is not held");
+    CHECK(gather->loads[29]->ask.item.pending == 1, "the gather's last load is not held");
 
     /* Packets: one waits on the gather's last (held) load; one starts its own
      * load in the drain's own pass. The window is spent. */

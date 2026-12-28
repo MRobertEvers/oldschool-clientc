@@ -39,7 +39,7 @@ Task_StoreRead_Step(
     COOP_AWAIT_PART(&task->pt, &task->job);
     task->read->answer = CoopJob_TakePart(&task->job);
     if( COOP_PARCEL_READ_ROOT(task->read->answer, struct CoopArchiveBytes)->status == COOP_NOT_RESIDENT )
-        ToriRS_IO_NotResident(io);
+        ToriRS_TaskNotResident(&task->task);
     PT_END(&task->pt);
 }
 

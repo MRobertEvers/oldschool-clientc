@@ -101,7 +101,7 @@ BOUND = {
     "bridge": (
         ["bridge/coop_bridge", "bridge/coop_fetch"],
         ["hub", "carrier_platform", "kinds", "library"],
-        [MEM, "asyncio.h", "perf/long_frame.h", "platform/platform_worker_thread.h"],
+        [MEM, "asyncio.h", "io/io_door.h", "perf/long_frame.h", "platform/platform_worker_thread.h"],
         SDK + ["Coop", "CacheLibrary_", "ToriRS_", "RSCache_", "ToriPlatform_WorkerThread_", "LongFrame_", "g_long_frame", "_tlv_bootstrap", "vfprintf", "snprintf", "getenv"],
     ),
     "library_worker": (

@@ -111,7 +111,7 @@ Task_Dat2MapTerrainLoad_Step(
          * here for the same reason, and says so (ASSET_OUTCOME_NOT_RESIDENT). */
         if( task->ref_outcome == ASSET_OUTCOME_NOT_RESIDENT )
         {
-            ToriRS_IO_NotResident(io);
+            ToriRS_TaskNotResident(&task->task);
             PT_EXIT(&task->pt);
         }
         if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_MAPS) &&
@@ -263,7 +263,7 @@ Task_Dat2MapSceneryLoad_Step(
          * here for the same reason, and says so (ASSET_OUTCOME_NOT_RESIDENT). */
         if( task->ref_outcome == ASSET_OUTCOME_NOT_RESIDENT )
         {
-            ToriRS_IO_NotResident(io);
+            ToriRS_TaskNotResident(&task->task);
             PT_EXIT(&task->pt);
         }
         if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_MAPS) &&

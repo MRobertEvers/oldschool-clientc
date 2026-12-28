@@ -18,15 +18,16 @@
  * A pass (TaskRunner_Step) is three things in a row, and the two seams are
  * the platform's two calls:
  *
- *   1. Platform_IO_Pump    -- answers that arrived since the last pass land.
- *   2. walk the queue      -- every task whose item is not pending is run
- *                             once; the reads they queue collect in `io`.
+ *   1. Platform_IO_Pump    -- answers that arrived since the last pass land,
+ *                             and the door wakes who waits for them.
+ *   2. walk the queue      -- every task that is not parked is run once; the
+ *                             reads they ask for collect at the door.
  *   3. Platform_IO_Process -- those reads go out together.
  *
  * On the desktop Process answers a disk read before it returns and only a
  * remote miss (JS5, on-demand) is left pending; in the browser every read
  * is left pending and lands between passes. The runner does not know which,
- * and does not ask: a task's item is pending, or it is not.
+ * and does not ask.
  *
  * THE THREE QUEUES of the App, and what the runner enforces for each (the
  * frame contract is stated once, in app.h beside the three runners; `role`
@@ -442,7 +443,7 @@ TaskRunner_HasReady(struct TaskRunner const* runner)
     assert(runner);
     assert(runner->queue);
     for( task = runner->queue->head; task; task = task->next )
-        if( !task->io.pending && !task->parked )
+        if( !task->parked )
             return 1;
     return 0;
 }
@@ -474,7 +475,7 @@ TaskRunner_CheckPublishedAtStandstill(
     assert(parallel_queue->queue);
     assert(site);
     for( task = parallel_queue->queue->head; task; task = task->next )
-        if( !task->io.pending && !task->parked && task->turn != 0 )
+        if( !task->parked && task->turn != 0 )
             break;
     if( task )
     {
@@ -503,7 +504,7 @@ TaskRunner_HasReadyWithoutTurn(struct TaskRunner const* runner)
     assert(runner);
     assert(runner->queue);
     for( task = runner->queue->head; task; task = task->next )
-        if( !task->io.pending && !task->parked && task->turn != runner->pump )
+        if( !task->parked && task->turn != runner->pump )
             return 1;
     return 0;
 }
@@ -518,7 +519,7 @@ TaskRunner_ReadsOutstanding(struct TaskRunner const* runner)
     assert(runner);
     assert(runner->queue);
     for( task = runner->queue->head; task; task = task->next )
-        if( task->io.pending )
+        if( task->parked && task->park.kind == TORIRS_TASK_WAIT_READ )
             count++;
     return count;
 }
@@ -644,8 +645,8 @@ task_runner_refused(
  * One pass: land what has arrived, run every task that can run, send what
  * they asked for.
  *
- * The walk is head-first and a task is only ever passed over while its item
- * is pending -- something this pass cannot deliver -- or, in a pass given a
+ * The walk is head-first and a task is only ever passed over while it is parked
+ * -- on something this pass cannot deliver -- or, in a pass given a
  * deadline, once it has had its turn this pump and the slice is up. A task
  * that awaits another (PT_TASK_AWAITSELF) runs its child inline, in its own
  * item, so a chain stays a chain. A task that fans loads out appends them
@@ -696,6 +697,7 @@ TaskRunner_Step(struct TaskRunner* runner)
     LongFrame_TaskChainBreak();
 
     Platform_IO_Pump(runner->px);
+    ToriRS_IO_Settle(runner->io->door);
 
     runner->stepping++;
     for( task = runner->queue->head; task && !render; task = next )
@@ -722,7 +724,7 @@ TaskRunner_Step(struct TaskRunner* runner)
         }
         /* Waiting on its read, or parked on a trigger, a count or a
          * cycle: passed over, and never run until that moves it. */
-        if( task->io.pending || task->parked )
+        if( task->parked )
         {
             waiting = 1;
             if( runner->parallel )
@@ -742,7 +744,7 @@ TaskRunner_Step(struct TaskRunner* runner)
                 spent = 1;
                 continue;
             }
-            if( runner->io->active_count >= TASK_RUNNER_SLICE_READS_MAX )
+            if( runner->io->door->active_count >= TASK_RUNNER_SLICE_READS_MAX )
                 continue;
         }
 
@@ -805,9 +807,10 @@ TaskRunner_Step(struct TaskRunner* runner)
     LongFrame_TaskChainBreak();
     TaskProf_PassEnd(runner);
 
-    TaskRunnerTelemetry_PassEnd(&runner->telemetry, runner->io->active_count, ran, waiting);
-    TaskProf_ReadsSent(runner, runner->io->active_count);
-    Platform_IO_Process(runner->px, runner->io);
+    TaskRunnerTelemetry_PassEnd(&runner->telemetry, runner->io->door->active_count, ran, waiting);
+    TaskProf_ReadsSent(runner, runner->io->door->active_count);
+    Platform_IO_Process(runner->px, runner->io->door);
+    ToriRS_IO_Sent(runner->io->door);
 
     runner->progressed = ran;
     if( render )
@@ -835,6 +838,31 @@ TaskRunner_Step(struct TaskRunner* runner)
     return TASK_RUNNER_WAITING;
 }
 
+/*
+ * Run `task` to its end on no queue, against `px`, and free it: a save written at
+ * exit, when the queues may hold tasks that will never end. For a task whose only
+ * waits are for reads the platform answers before Process returns; one that still
+ * waits after a few is freed where it is.
+ */
+static inline void
+TaskRunner_RunAlone(
+    Platform_IO* px,
+    struct ToriRS_Task* task)
+{
+    struct ToriRS_IOBatch* const io = ToriRS_IOBatch_New();
+    int guard = 0;
+
+    assert(px);
+    assert(task);
+    while( task_step(task, io) != TORIRS_STEP_DONE && guard++ < 8 )
+    {
+        Platform_IO_Process(px, io->door);
+        ToriRS_IO_Sent(io->door);
+    }
+    task_free(task);
+    ToriRS_IOBatch_Free(io);
+}
+
 static inline char const*
 TaskRunner_StatName(enum TaskRunnerStat stat)
 {
@@ -857,7 +885,8 @@ TaskRunner_HeadParked(struct TaskRunner const* runner)
 {
     assert(runner);
     assert(runner->queue);
-    return runner->queue->head && runner->queue->head->parked;
+    return runner->queue->head && runner->queue->head->parked &&
+           runner->queue->head->park.kind != TORIRS_TASK_WAIT_READ;
 }
 
 /*
@@ -881,7 +910,7 @@ TaskRunner_PrintParked(
     {
         char chain[512];
 
-        if( !task->parked && !task->io.pending )
+        if( !task->parked )
             continue;
         (void)ToriRS_TaskChainFormat(task, chain, sizeof(chain));
         fprintf(out, "queue_contract: parked %s: %s\n", TaskRunner_RoleName(runner->role), chain);
@@ -935,7 +964,7 @@ task_tree_print_node(
         "",
         task->name[0] ? task->name : "(unnamed)",
         task->inline_parent && !task->queue ? "inline" : on ? TaskRunner_RoleName(on->role) : "?",
-        task->io.pending ? "reading" : task->parked ? "parked: " : task->inline_child ? "awaits inline" : "ready",
+        task->parked ? "parked: " : task->inline_child ? "awaits inline" : "ready",
         chain);
     if( task->inline_child )
         task_tree_print_node(task->inline_child, depth + 1, runners, runner_count, out, lines);
@@ -989,7 +1018,7 @@ TaskRunner_PrintTree(
  *
  * On the parallel and the background queue no task that can run may be left
  * without a turn this pump; on the parallel queue every task left must also
- * be DONE OR PARKED: waiting on its read (its item pending), or parked on a
+ * be DONE OR PARKED: waiting on its read, or parked on a
  * trigger, a count or a cycle. Under TORIRS_QUEUE_CONTRACT_TRACE the parked
  * tasks are named with their kinds (2: each with its whole chain); under
  * TORIRS_QUEUE_CONTRACT_STRICT a task parked on a chain that cannot end --
@@ -1024,7 +1053,7 @@ TaskRunner_PumpEnd(
         return 0;
     for( task = runner->queue->head; task; task = task->next )
     {
-        if( task->io.pending )
+        if( task->parked && task->park.kind == TORIRS_TASK_WAIT_READ )
         {
             pending++;
             continue;
@@ -1268,7 +1297,7 @@ task_runner_read_landed(
 {
     (void)ud;
     assert(task);
-    return task->io.kind != TORIRS_IOK_NONE && !task->io.pending;
+    return !task->parked && task->woken_from == TORIRS_TASK_WAIT_READ;
 }
 
 /** Does any task on `runner`'s queue hold an answer it has not taken up? */
@@ -1278,7 +1307,7 @@ TaskRunner_HasLanded(struct TaskRunner const* runner)
     assert(runner);
     assert(runner->queue);
     for( struct ToriRS_Task const* task = runner->queue->head; task; task = task->next )
-        if( task_runner_read_landed(NULL, task) && !task->parked )
+        if( task_runner_read_landed(NULL, task) )
             return 1;
     return 0;
 }

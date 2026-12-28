@@ -116,11 +116,10 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
 int
 PlatformX_IO_Process(
     struct PlatformX_IO* px,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_IODoor* door)
 {
     (void)px;
-    if( io->active_count > 0 )
+    if( door->active_count > 0 )
         scriptrun_stub_reached("PlatformX_IO_Process with a read");
-    ToriRS_IOBatch_Reset(io);
     return 0;
 }

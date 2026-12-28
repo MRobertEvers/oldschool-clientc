@@ -33,6 +33,8 @@ ToriRS_TaskWaitName(int wait)
         return "worker";
     if( wait == TORIRS_TASK_WAIT_FRAME )
         return "frame";
+    if( wait == TORIRS_TASK_WAIT_READ )
+        return "read";
     return "none";
 }
 
@@ -502,15 +504,15 @@ ToriRS_TaskChainFormat(
 
         if( !task->parked )
         {
-            if( task->io.pending )
-            {
-                snprintf(piece, sizeof(piece), "%s (reading)", task_name(task));
-                chain_put(out, out_size, len, piece);
-                return TORIRS_CHAIN_READ;
-            }
             snprintf(piece, sizeof(piece), "%s (running)", task_name(task));
             chain_put(out, out_size, len, piece);
             return hops ? TORIRS_CHAIN_RUNNING : TORIRS_CHAIN_READY;
+        }
+        if( task->park.kind == TORIRS_TASK_WAIT_READ )
+        {
+            snprintf(piece, sizeof(piece), "%s (reading)", task_name(task));
+            chain_put(out, out_size, len, piece);
+            return TORIRS_CHAIN_READ;
         }
         if( task->park.on == TORIRS_PARK_COUNT )
         {
@@ -889,6 +891,7 @@ ToriRS_TaskWake(
     assert(task->parked);
     state = task->park.state;
     assert(state);
+    task->woken_from = task->park.kind;
     park_unlink(task);
     task->woke = why;
     state->wakes++;

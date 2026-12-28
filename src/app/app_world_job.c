@@ -298,6 +298,7 @@ app_background_runner_init(struct App* app)
     assert(app);
     assert(app->frame_runner.px);
     app->background_runner.io = ToriRS_IOBatch_New();
+    ToriRS_IOBatch_ShareDoor(app->background_runner.io, app->frame_runner.io->door);
     app->background_runner.queue = ToriRS_TaskQueue_New();
     /* One IO backend, as for the packet queue. */
     app->background_runner.px = app->frame_runner.px;

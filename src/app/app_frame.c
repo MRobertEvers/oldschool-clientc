@@ -100,7 +100,7 @@ app_detached_waits_on_work(const struct App* app)
     {
         if( app_deferred_not_detached(t) )
             continue;
-        if( (!t->parked && !t->io.pending) || app_task_waits_on_work(t) )
+        if( !t->parked || app_task_waits_on_work(t) )
             return 1;
     }
     return 0;
@@ -149,8 +149,6 @@ app_parallel_waits_on_work(struct App const* app)
     assert(app->frame_runner.queue);
     for( task = app->frame_runner.queue->head; task; task = task->next )
     {
-        if( task->io.pending )
-            return 1;
         if( !task->parked || task->park.on != TORIRS_PARK_CYCLE )
             return 1;
     }
@@ -163,10 +161,10 @@ static int
 app_task_waits_on_work(struct ToriRS_Task const* task)
 {
     assert(task);
-    if( task->io.pending )
-        return 1;
     if( !task->parked || task->park.on == TORIRS_PARK_CYCLE )
         return 0;
+    if( task->park.kind == TORIRS_TASK_WAIT_READ )
+        return 1;
     if( task->park.on == TORIRS_PARK_TRIGGER )
         return task->park.trigger && task->park.trigger->owner &&
                task->park.trigger->owner->kind != TORIRS_OWNER_EXTERNAL;
@@ -217,7 +215,7 @@ app_main_head_ready_for_settle(const struct App* app)
     head = app->packet_runner.queue->head;
     if( !head )
         return RS_CS2_RaisedCount(&app->host) > 0;
-    return !head->parked && !head->io.pending;
+    return !head->parked;
 }
 
 int
@@ -261,7 +259,8 @@ App_MainQueueWaitsOnRead(const struct App* app)
 
     assert(app);
     head = app->packet_runner.queue->head;
-    return head && head->io.pending;
+    return head && head->parked && head->park.kind == TORIRS_TASK_WAIT_READ &&
+           ToriRS_IO_AskOfTrigger(head->park.trigger)->item.pending;
 }
 
 /*
@@ -1075,8 +1074,7 @@ read_waiters(
 /*
  * Which reads the frame budget may hold (Platform_IO_SetHoldFilter, set in
  * App_Init): every cache read but a sequence's. Asked only of reads in
- * the BUDGETED scope, which are the parallel queue's: every one is a queued
- * task's own item (ToriRS_IO_TaskSlot).
+ * the BUDGETED scope, which are the parallel queue's: a task waits for each.
  */
 int
 app_io_may_hold(
@@ -1088,7 +1086,8 @@ app_io_may_hold(
 
     (void)ud;
     assert(item);
-    task = (struct ToriRS_Task const*)((char const*)item - offsetof(struct ToriRS_Task, io));
+    task = ToriRS_IO_AskOf(item)->landed.subs;
+    assert(task);
     if( !CoopBridge_IsRead(task) )
         return !loads_a_sequence(task);
     return read_waiters(task, &sequence) && !sequence;
@@ -1184,8 +1183,8 @@ app_io_expedite_read(
 
     assert(app);
     assert(task);
-    if( task->io.pending )
-        (void)Platform_IO_Expedite(app->frame_runner.px, &task->io);
+    if( task->park.kind == TORIRS_TASK_WAIT_READ )
+        (void)Platform_IO_Expedite(app->frame_runner.px, &ToriRS_IO_AskOfTrigger(task->park.trigger)->item);
     else
         (void)CoopBridge_Hurry(app->coop, task);
 }
@@ -1236,6 +1235,7 @@ app_io_expedite_head(struct App* app)
         Platform_IO_Pump(px);
         (void)Platform_IO_BudgetScope(px, was);
     }
+    ToriRS_IO_Settle(app->frame_runner.io->door);
     return Platform_IO_BudgetHeld(px) != held_before || unpacking_before > 0;
 }
 
@@ -1279,6 +1279,7 @@ app_io_flush_for_head(struct App* app)
         held);
     scope = Platform_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
     Platform_IO_Pump(px);
+    ToriRS_IO_Settle(app->frame_runner.io->door);
     (void)Platform_IO_BudgetScope(px, scope);
     return Platform_IO_BudgetHeld(px) != held;
 }
@@ -1678,7 +1679,7 @@ app_deferred_run_all(struct App* app)
     (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
 }
 
-/* What the worker thread sent, taken in one place:
+/* What the worker thread sent and what the browser read, taken in one place:
  * between frames as well as in them, as landed reads are. An App a test built by
  * hand has no thread and no bridge (App_Init makes them). */
 static void
@@ -1686,6 +1687,8 @@ app_take_arrivals(struct App* app)
 {
     bool const allowed = App_WorkerThreadAllowed(app);
 
+    if( app->frame_runner.io )
+        ToriRS_IO_Settle(app->frame_runner.io->door);
     if( app->worker_thread )
         ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, allowed);
     if( app->coop )

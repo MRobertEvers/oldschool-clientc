@@ -45,7 +45,7 @@ Task_Dat2FontLoad_Step(
         CoopParcel_Free(part);
     }
     else if( CoopJob_Status(&task->job) == COOP_NOT_RESIDENT )
-        ToriRS_IO_NotResident(io);
+        ToriRS_TaskNotResident(&task->task);
     else
         TORIRS_ERR("Failed to decode dat2 font %d\n", task->font_id);
     PT_END(&task->pt);

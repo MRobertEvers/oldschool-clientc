@@ -219,7 +219,7 @@ mergeInto(LibraryManager.library, {
       if (this.abi) { return this.abi; }
 
       const count = _ToriRS_IO_DescribeAbiCount();
-      const EXPECTED_MAGIC = 0x494f4138; /* "IOA8", see asyncio_abi.c */
+      const EXPECTED_MAGIC = 0x494f4139; /* "IOA9", see asyncio_abi.c */
       const EXPECTED_COUNT = 27;
 
       if (count !== EXPECTED_COUNT) {
@@ -1494,12 +1494,8 @@ mergeInto(LibraryManager.library, {
       S.run(inst, io, S.batchItem(io, i));
     }
 
-    /* ToriRS_IOBatch_Reset, done here because the queue expects Process to
-     * have consumed the batch by the time it returns. The items themselves
-     * stay outstanding -- the batch is what is new THIS pass, not what is
-     * unanswered. */
-    HEAP32[(io + a.activeCountOff) >> 2] = 0;
-
+    /* The door empties its list when this returns. The items stay outstanding: the
+     * list is what is new this pass, not what is unanswered. */
     return activeCount;
   },
 

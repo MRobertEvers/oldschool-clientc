@@ -2603,9 +2603,6 @@ app_map_editor_layout_flush(struct App* app)
 {
     struct EditorUi* ui;
     struct EditorLayoutFile file;
-    struct ToriRS_IOBatch* io;
-    struct ToriRS_Task* task;
-    int guard = 0;
 
     assert(app);
     /* The hotkeys file rides the same shutdown (src/app.c calls this). */
@@ -2616,13 +2613,8 @@ app_map_editor_layout_flush(struct App* app)
     if( Editor_UiLayoutBusy(ui) )
         return;
     Editor_UiLayoutCapture(ui, &file);
-    io = ToriRS_IOBatch_New();
-    task = CreateTask_EditorLayoutSave(&file, app_mapeditor_state(app)->files.layout.path);
-    io->task = task;
-    while( task_step(task, io) != TORIRS_STEP_DONE && guard++ < 8 )
-        Platform_IO_Process(app->frame_runner.px, io);
-    task_free(task);
-    ToriRS_IOBatch_Free(io);
+    TaskRunner_RunAlone(
+        app->frame_runner.px, CreateTask_EditorLayoutSave(&file, app_mapeditor_state(app)->files.layout.path));
     app_mapeditor_state(app)->files.layout.saved = Editor_UiLayoutFingerprint(ui);
     app_mapeditor_state(app)->files.layout.saved_valid = 1;
 }

@@ -1069,9 +1069,8 @@ parallel_pass(
     for( task = queue->head; task; task = next )
     {
         next = task->next;
-        if( task->io.pending || task->parked )
+        if( task->parked )
             continue;
-        ToriRS_IOBatch_Reset(io);
         (void)ToriRS_TaskQueue_RunTask(queue, io, task);
         ran++;
     }
@@ -1088,9 +1087,8 @@ main_pass(
 
     /* A FIFO pass (TaskRunner_Step on the main queue): only the head runs,
      * and a parked head holds everything behind it. */
-    if( !task || task->io.pending || task->parked )
+    if( !task || task->parked )
         return 0;
-    ToriRS_IOBatch_Reset(io);
     (void)ToriRS_TaskQueue_RunTask(queue, io, task);
     return 1;
 }

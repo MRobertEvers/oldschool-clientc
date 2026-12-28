@@ -71,22 +71,21 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
 int
 PlatformX_IO_Process(
     struct PlatformX_IO* px,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_IODoor* door)
 {
     px->process_calls++;
-    for( int i = 0; i < io->active_count; i++ )
+    for( int i = 0; i < door->active_count; i++ )
     {
-        assert(io->active[i]->pending == 0);
+        assert(door->active[i]->pending == 0);
         if( px->async )
         {
             assert(px->wire_count < 16);
-            io->active[i]->pending = 1;
-            px->wire[px->wire_count++] = io->active[i];
+            door->active[i]->pending = 1;
+            px->wire[px->wire_count++] = door->active[i];
         }
         else
-            io->active[i]->error_code = ANSWERED;
+            door->active[i]->error_code = ANSWERED;
     }
-    ToriRS_IOBatch_Reset(io);
     return 0;
 }
 
@@ -328,6 +327,7 @@ test_run_tree(void)
 struct Reader
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     int took;
 };
@@ -340,10 +340,10 @@ Reader_Step(
     struct Reader* self = (struct Reader*)base;
 
     PT_BEGIN(&self->pt);
-    ToriRS_IO_QueueCache(io, 0, 0, 2, 7, 0);
-    PT_TASK_AWAIT_READ();
+    ToriRS_IO_QueueCache(io->door, &self->ask, 0, 2, 7, 0);
+    PT_TASK_AWAIT_READ(&self->ask);
     self->took = 1;
-    ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+    ToriRS_IO_ClearItem(&self->ask.item);
     PT_END(&self->pt);
 }
 
@@ -387,6 +387,8 @@ test_step_landed(void)
     TEST_CHECK(!reader->took);
     /* The read lands: only the reader takes its step. */
     land_all(&q.px);
+    TEST_CHECK(!TaskRunner_HasLanded(&q.deferred));
+    ToriRS_IO_Settle(q.deferred.io->door);
     TEST_CHECK(TaskRunner_HasLanded(&q.deferred));
     (void)TaskRunner_StepLanded(&q.deferred, g_now_us);
     TEST_CHECK(busy->done == busy_before);

@@ -18,24 +18,26 @@ CoopFetch_NeedsKey(uint64_t key)
 
 void
 CoopFetch_AskKey(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOAsk* ask,
     uint64_t key)
 {
-    assert(io);
-    ToriRS_IO_QueueMapKey(io, 0, CoopArchiveBytes_KeyMapX(key), CoopArchiveBytes_KeyMapZ(key));
+    assert(door);
+    assert(ask);
+    ToriRS_IO_QueueMapKey(door, ask, CoopArchiveBytes_KeyMapX(key), CoopArchiveBytes_KeyMapZ(key));
 }
 
 enum CoopStatus
 CoopFetch_TakeKey(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IOAsk* ask,
     struct CoopFetchKey* square)
 {
     struct ToriRS_IOItem* item;
     int error;
 
-    assert(io);
+    assert(ask);
     assert(square);
-    item = ToriRS_IO_TaskSlot(io, 0);
+    item = &ask->item;
     assert(item->kind == TORIRS_IOK_MAP_KEY);
     error = item->error_code;
     square->known = error == 0;
@@ -46,19 +48,21 @@ CoopFetch_TakeKey(
 
 void
 CoopFetch_Ask(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOAsk* ask,
     uint64_t key)
 {
     enum CoopArchiveSpace const space = CoopArchiveBytes_KeySpace(key);
     int const table = CoopArchiveBytes_KeyTable(key);
     int const dat2 = space == COOP_ARCHIVE_DAT2_STORED || CoopArchiveBytes_KeyUnpacks(key);
 
-    assert(io);
+    assert(door);
+    assert(ask);
     if( space == COOP_ARCHIVE_DAT2_LISTING )
-        ToriRS_IO_QueueReferenceTable(io, 0, table);
+        ToriRS_IO_QueueReferenceTable(door, ask, table);
     else
         ToriRS_IO_QueueCache(
-            io, 0, 0, table, CoopArchiveBytes_KeyArchive(key), dat2 ? TORIRS_IO_CACHE_DAT2 : (int)space);
+            door, ask, 0, table, CoopArchiveBytes_KeyArchive(key), dat2 ? TORIRS_IO_CACHE_DAT2 : (int)space);
 }
 
 static enum CoopStatus
@@ -71,7 +75,7 @@ status_of(struct ToriRS_IOItem const* item)
 
 struct CoopParcel*
 CoopFetch_Take(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IOAsk* ask,
     uint64_t key,
     struct CoopFetchKey const* square,
     enum CoopStatus* status)
@@ -81,10 +85,10 @@ CoopFetch_Take(
     struct ToriRS_IOItem* item;
     void* read;
 
-    assert(io);
+    assert(ask);
     assert(square);
     assert(status);
-    item = ToriRS_IO_TaskSlot(io, 0);
+    item = &ask->item;
     assert(item->kind == (is_listing ? TORIRS_IOK_REFERENCE_TABLE : TORIRS_IOK_CACHE));
     read = item->data;
     *status = status_of(item);
@@ -102,24 +106,15 @@ CoopFetch_Take(
 
 void
 CoopFetch_RefuseKey(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOAsk* ask,
     uint64_t key,
     struct CoopFetchKey const* square)
 {
-    assert(io);
+    assert(door);
+    assert(ask);
     assert(square);
     assert(square->known);
     ToriRS_IO_QueueMapKeyRefuse(
-        io, 0, CoopArchiveBytes_KeyMapX(key), CoopArchiveBytes_KeyMapZ(key), square->words);
-}
-
-void
-CoopFetch_TakeRefused(struct ToriRS_IOBatch* io)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io);
-    item = ToriRS_IO_TaskSlot(io, 0);
-    assert(item->kind == TORIRS_IOK_MAP_KEY_REFUSE);
-    ToriRS_IO_ClearItem(item);
+        door, ask, CoopArchiveBytes_KeyMapX(key), CoopArchiveBytes_KeyMapZ(key), square->words);
 }

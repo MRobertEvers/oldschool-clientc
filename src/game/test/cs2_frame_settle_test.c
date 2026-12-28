@@ -68,14 +68,14 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
 int
 PlatformX_IO_Process(
     struct PlatformX_IO* px,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_IODoor* door)
 {
     assert(px);
-    assert(io);
+    assert(door);
     px->process_calls++;
-    for( int i = 0; i < io->active_count; i++ )
+    for( int i = 0; i < door->active_count; i++ )
     {
-        struct ToriRS_IOItem* item = io->active[i];
+        struct ToriRS_IOItem* item = door->active[i];
         if( px->pending )
         {
             assert(px->parked == NULL);
@@ -85,7 +85,6 @@ PlatformX_IO_Process(
         else
             item->error_code = 0;
     }
-    ToriRS_IOBatch_Reset(io);
     return 0;
 }
 
@@ -108,6 +107,7 @@ struct PublishedFrame
 struct MutateTask
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct WidgetState* widgets;
     struct PlatformX_IO* px;
@@ -133,9 +133,9 @@ MutateTask_Step(
     {
         /* A real read, which the wire will not answer until the test says. */
         self->px->pending = 1;
-        ToriRS_IO_QueueConfigFile(io, 0, "sidebar.if");
-        PT_TASK_AWAIT_READ();
-        ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+        ToriRS_IO_QueueConfigFile(io->door, &self->ask, "sidebar.if");
+        PT_TASK_AWAIT_READ(&self->ask);
+        ToriRS_IO_ClearItem(&self->ask.item);
     }
     else
     {
@@ -165,9 +165,16 @@ test_task_free_libc(struct ToriRS_Task* task)
     free(task);
 }
 
+static void
+mutate_task_free(struct ToriRS_Task* task)
+{
+    ToriRS_IO_Drop(&((struct MutateTask*)task)->ask, task->completed);
+    free(task);
+}
+
 static struct ToriRS_TaskVTable k_mutate_vtable = {
     .step = MutateTask_Step,
-    .free = test_task_free_libc,
+    .free = mutate_task_free,
 };
 
 static struct ToriRS_Task*
@@ -292,8 +299,8 @@ test_external_wait_retains_last_frame(void)
      * the task goes on in the same frame. */
     TEST_CHECK(settle_and_commit(&runner, &widgets, &frame) == 0);
     assert(px.pending == 1);
-    assert(px.parked == &task->io);
-    assert(task->io.pending == 1);
+    assert(px.parked == &((struct MutateTask*)task)->ask.item);
+    assert(((struct MutateTask*)task)->ask.item.pending == 1);
     assert(px.process_calls == 2);
     assert(runner.queue->head == task);
     assert(widgets.equipment_visible == 0);
@@ -642,7 +649,7 @@ test_a_stream_does_not_hold_the_frame(void)
     stream = new_mutate_task(&widgets, &px, 1);
     ToriRS_TaskQueue_Add(parallel.queue, stream);
     (void)TaskRunner_Step(&parallel);
-    TEST_CHECK(stream->io.pending == 1);
+    TEST_CHECK(((struct MutateTask*)stream)->ask.item.pending == 1);
     runner.frame_settle_pending = 1;
 
     /* The main queue holds nothing, so its settle reports IDLE at once: the
@@ -650,7 +657,7 @@ test_a_stream_does_not_hold_the_frame(void)
      * outstanding. */
     TEST_CHECK(TaskRunner_SettleFrame(&runner) == TASK_RUNNER_IDLE);
     TEST_CHECK(px.pending == 1);
-    TEST_CHECK(stream->io.pending == 1);
+    TEST_CHECK(((struct MutateTask*)stream)->ask.item.pending == 1);
     TEST_CHECK(parallel.queue->head == stream);
     TEST_CHECK(widgets.completed == 0);
 

@@ -7,8 +7,8 @@
  * the key and known here alone.
  */
 
-#include "asyncio.h"
 #include "coop/coop_port.h"
+#include "io/io_door.h"
 
 #include <stdint.h>
 
@@ -26,18 +26,20 @@ CoopFetch_NeedsKey(uint64_t key);
 
 void
 CoopFetch_AskKey(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOAsk* ask,
     uint64_t key);
 
 /* COOP_OK also for a square nobody has a key for: some are not encrypted. */
 enum CoopStatus
 CoopFetch_TakeKey(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IOAsk* ask,
     struct CoopFetchKey* square);
 
 void
 CoopFetch_Ask(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOAsk* ask,
     uint64_t key);
 
 /* The answer, the caller's, or NULL and why: what the executor read, as it is, lent.
@@ -45,7 +47,7 @@ CoopFetch_Ask(
  * when there is one. */
 struct CoopParcel*
 CoopFetch_Take(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IOAsk* ask,
     uint64_t key,
     struct CoopFetchKey const* square,
     enum CoopStatus* status);
@@ -53,11 +55,9 @@ CoopFetch_Take(
 /* `square`'s key does not open what it is said to: the platform is to use another. */
 void
 CoopFetch_RefuseKey(
-    struct ToriRS_IOBatch* io,
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOAsk* ask,
     uint64_t key,
     struct CoopFetchKey const* square);
-
-void
-CoopFetch_TakeRefused(struct ToriRS_IOBatch* io);
 
 #endif

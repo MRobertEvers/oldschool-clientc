@@ -58,10 +58,9 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
 int
 PlatformX_IO_Process(
     struct PlatformX_IO* px,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_IODoor* door)
 {
     (void)px;
-    ToriRS_IOBatch_Reset(io);
     return 0;
 }
 

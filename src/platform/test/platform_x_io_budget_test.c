@@ -121,6 +121,32 @@ note_answers(int first, int count)
         }
 }
 
+/* The executor by itself: its list filled and emptied by hand, with items that are
+ * no task's ask. */
+static void
+put(
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOItem* item)
+{
+    if( door->active_count == door->active_capacity )
+    {
+        door->active_capacity = door->active_capacity ? door->active_capacity * 2 : TORIRS_IO_MAX_ITEMS;
+        door->active = ToriMem_Realloc(
+            ToriMem_Process(), door->active, (size_t)door->active_capacity * sizeof(*door->active));
+        assert(door->active);
+    }
+    door->active[door->active_count++] = item;
+}
+
+static void
+hand_over(
+    struct PlatformX_IO* px,
+    struct ToriRS_IODoor* door)
+{
+    (void)PlatformX_IO_Process(px, door);
+    door->active_count = 0;
+}
+
 static void
 ask(
     struct PlatformX_IO* px,
@@ -131,9 +157,9 @@ ask(
     for( int i = first; i < first + count; i++ )
     {
         item_reset(&g_items[i], 1 + i);
-        push_active(io, &g_items[i]);
+        put(io->door, &g_items[i]);
     }
-    (void)PlatformX_IO_Process(px, io);
+    hand_over(px, io->door);
 }
 
 static int
@@ -399,7 +425,7 @@ push_dat2(
     item->kind = TORIRS_IOK_CACHE;
     item->u.cache.table_id = table;
     item->u.cache.archive_id = group;
-    push_active(io, item);
+    put(io->door, item);
 }
 
 /* The large group twice, then small ones. */
@@ -410,7 +436,7 @@ ask_dat2(
 {
     for( int i = 0; i < GROUPS; i++ )
         push_dat2(io, i, i < 2 ? LARGE_TABLE : SMALL_TABLE, i < 2 ? LARGE_GROUP : i);
-    (void)PlatformX_IO_Process(px, io);
+    hand_over(px, io->door);
 }
 
 /* How many steps the large group is told to be. */
@@ -547,7 +573,7 @@ check_unpacking(
                         answered++;
                         push_dat2(io, i, SMALL_TABLE, group++);
                     }
-                (void)PlatformX_IO_Process(px, io);
+                hand_over(px, io->door);
                 windows++;
             }
             CHECK(g_dat2[0].pending == 0 && g_dat2[1].pending == 0, "small groups held the large one up for %d windows",

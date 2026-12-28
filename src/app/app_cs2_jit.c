@@ -117,23 +117,13 @@ void
 app_cs2jit_flush(struct App* app)
 {
 #if !defined(TORIRS_PLATFORM_WEB)
-    struct ToriRS_Task* task;
-    struct ToriRS_IOBatch* io;
-    int guard = 0;
-
     if( !app->cs2jit || CS2JitCache_MemoryOnly(app->cs2jit) || !app->provider )
         return;
     CS2JitCache_SetStoreMs(app->cs2jit, 0);
     if( !CS2JitCache_StoreWanted(app->cs2jit, PlatformWindow_Ticks64()) ) /* wall-clock: the CS2 jit cache store's write-behind delay */
         return;
     CS2JitCache_StoreBegin(app->cs2jit);
-    io = ToriRS_IOBatch_New();
-    task = CreateTask_CS2JitPackStore(app->cs2jit, App_CS2JitLookup, app->provider);
-    io->task = task;
-    while( task_step(task, io) != TORIRS_STEP_DONE && guard++ < 8 )
-        Platform_IO_Process(app->frame_runner.px, io);
-    task_free(task);
-    ToriRS_IOBatch_Free(io);
+    TaskRunner_RunAlone(app->frame_runner.px, CreateTask_CS2JitPackStore(app->cs2jit, App_CS2JitLookup, app->provider));
 #else
     (void)app;
 #endif

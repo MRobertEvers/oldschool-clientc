@@ -35,10 +35,6 @@
 #include <string.h>
 #include "log/torirs_log.h"
 
-/* One slot, one item, no overlap: this task issues a single request at a time
- * and parks on it, the way CreateTask_PrefsLoad does. */
-#define PLUGIN_IO_SLOT 0
-
 #define PLUGIN_BOOT_MAX_SCRIPTS 32
 #define PLUGIN_BOOT_NAME_MAX 64
 
@@ -87,6 +83,7 @@ struct PluginBootEntry
 struct Task_PluginBoot
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct ToriRS_PluginHost* host;
     char manifest_path[TORIRS_IOITEM_MAX_PATH];
@@ -239,10 +236,10 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
      *    installed -- so it is not reported. */
     if( task->manifest_path[0] )
     {
-        ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT, task->manifest_path);
-        TASK_AWAIT_READ(&task->pt, io);
+        ToriRS_IO_QueueScript(io->door, &task->ask, task->manifest_path);
+        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-        item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+        item = &task->ask.item;
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
             plugin_manifest_parse(
                 task, (char const*)IOITEM_DATA(item), IOITEM_DATA_SIZE(item));
@@ -269,11 +266,11 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
             /* Looked up again on each side of the yield: a local does not
              * survive PT_YIELD, so one read after it is whatever the stack
              * holds on the resuming call. */
-            ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT,
+            ToriRS_IO_QueueScript(io->door, &task->ask,
                 PluginDrive_ScriptPartPath(task->entries[task->at].name, task->part));
-            TASK_AWAIT_READ(&task->pt, io);
+            TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-            item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+            item = &task->ask.item;
             if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
                 PluginDrive_ComposeAppend(
                     (char const*)IOITEM_DATA(item), IOITEM_DATA_SIZE(item));
@@ -286,10 +283,10 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
             ToriRS_IO_ClearItem(item);
         }
 
-        ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT, task->entries[task->at].source);
-        TASK_AWAIT_READ(&task->pt, io);
+        ToriRS_IO_QueueScript(io->door, &task->ask, task->entries[task->at].source);
+        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-        item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+        item = &task->ask.item;
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
         {
             /* The entry's own source is LAST: it is the only file with a
@@ -347,10 +344,10 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
     /* 3. Settings, now that every plugin that owns a section exists. */
     if( task->prefs_path[0] )
     {
-        ToriRS_IO_QueueFileRead(io, PLUGIN_IO_SLOT, task->prefs_path);
-        TASK_AWAIT_READ(&task->pt, io);
+        ToriRS_IO_QueueFileRead(io->door, &task->ask, task->prefs_path);
+        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-        item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+        item = &task->ask.item;
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
             PluginHost_ConfigDecode(task->host, IOITEM_DATA(item), IOITEM_DATA_SIZE(item));
         /* No file is a first launch, not an error. */
@@ -399,6 +396,7 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
 static void
 Task_PluginBoot_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_PluginBoot*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Plugins(), task_base);
 }
 
@@ -445,6 +443,7 @@ CreateTask_PluginBoot(
 struct Task_PluginAssetRead
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct ToriRS_PluginHost* host;
     char plugin[PLUGIN_BOOT_NAME_MAX];
@@ -476,10 +475,10 @@ Task_PluginAssetRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* 
 
     if( task->saved_path[0] )
     {
-        ToriRS_IO_QueueFileRead(io, PLUGIN_IO_SLOT, task->saved_path);
-        TASK_AWAIT_READ(&task->pt, io);
+        ToriRS_IO_QueueFileRead(io->door, &task->ask, task->saved_path);
+        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-        item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+        item = &task->ask.item;
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
         {
             plugin_asset_take(task, item);
@@ -490,10 +489,10 @@ Task_PluginAssetRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* 
         ToriRS_IO_ClearItem(item);
     }
 
-    ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT, task->shipped_path);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueScript(io->door, &task->ask, task->shipped_path);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+    item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
         plugin_asset_take(task, item);
     else
@@ -536,6 +535,7 @@ Task_PluginAssetRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* 
 static void
 Task_PluginAssetRead_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_PluginAssetRead*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Plugins(), task_base);
 }
 
@@ -586,6 +586,7 @@ CreateTask_PluginAssetRead(
 struct Task_PluginScriptRead
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     char path[TORIRS_IOITEM_MAX_PATH];
     int serial;
@@ -601,10 +602,10 @@ Task_PluginScriptRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch*
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT, task->path);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueScript(io->door, &task->ask, task->path);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+    item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
     {
         /* Detached: the deliverer owns the buffer now, and the ClearItem
@@ -629,6 +630,7 @@ Task_PluginScriptRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch*
 static void
 Task_PluginScriptRead_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_PluginScriptRead*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Plugins(), task_base);
 }
 
@@ -670,6 +672,7 @@ CreateTask_PluginScriptRead(
 struct Task_PluginLaunch
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     char path[TORIRS_IOITEM_MAX_PATH];
     char* body;
@@ -687,13 +690,13 @@ Task_PluginLaunch_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT, task->path);
-    item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+    ToriRS_IO_QueueScript(io->door, &task->ask, task->path);
+    item = &task->ask.item;
     item->data = task->body;
     item->data_size = task->size;
-    TASK_AWAIT_READ(&task->pt, io);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+    item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) && IOITEM_DATA(item) != task->body )
     {
         void* data = IOITEM_DATA(item);
@@ -724,6 +727,7 @@ Task_PluginLaunch_Free(struct ToriRS_Task* task_base)
     struct Task_PluginLaunch* task = (struct Task_PluginLaunch*)task_base;
     ToriMem_Free(ToriMem_Plugins(), task->body);
     task->body = NULL;
+    ToriRS_IO_Drop(&((struct Task_PluginLaunch*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Plugins(), task);
 }
 
@@ -802,6 +806,7 @@ CreateTask_PluginFiles(
 struct Task_PluginFileRead
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     char path[TORIRS_IOITEM_MAX_PATH];
     int serial;
@@ -817,10 +822,10 @@ Task_PluginFileRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* i
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileRead(io, PLUGIN_IO_SLOT, task->path);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueFileRead(io->door, &task->ask, task->path);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+    item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
     {
         void* data = IOITEM_DATA(item);
@@ -839,6 +844,7 @@ Task_PluginFileRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* i
 static void
 Task_PluginFileRead_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_PluginFileRead*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Plugins(), task_base);
 }
 
@@ -873,6 +879,7 @@ CreateTask_PluginFileRead(
 struct Task_PluginAssetWrite
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     char path[TORIRS_IOITEM_MAX_PATH];
     /* Owned, for the reason Task_PluginSave's copy is: the IO item borrows it
@@ -889,10 +896,10 @@ Task_PluginAssetWrite_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch*
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileWrite(io, PLUGIN_IO_SLOT, task->path, task->data, task->size);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueFileWrite(io->door, &task->ask, task->path, task->data, task->size);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+    item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) != 0 )
         TORIRS_LOG("plugin: could not write asset to %s\n", task->path);
     ToriRS_IO_ClearItem(item);
@@ -906,6 +913,7 @@ Task_PluginAssetWrite_Free(struct ToriRS_Task* task_base)
     struct Task_PluginAssetWrite* task = (struct Task_PluginAssetWrite*)task_base;
     ToriMem_Free(ToriMem_Plugins(), task->data);
     task->data = NULL;
+    ToriRS_IO_Drop(&((struct Task_PluginAssetWrite*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Plugins(), task);
 }
 
@@ -945,6 +953,7 @@ CreateTask_PluginAssetWrite(
 struct Task_PluginSave
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     char path[TORIRS_IOITEM_MAX_PATH];
     /* The encoded image, snapshotted at CREATION time rather than at the
@@ -964,10 +973,10 @@ Task_PluginSave_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_IO_QueueFileWrite(io, PLUGIN_IO_SLOT, task->path, task->data, task->size);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueFileWrite(io->door, &task->ask, task->path, task->data, task->size);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
+    item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) != 0 )
         TORIRS_LOG("plugin: could not write settings to %s\n", task->path);
     ToriRS_IO_ClearItem(item);
@@ -981,6 +990,7 @@ Task_PluginSave_Free(struct ToriRS_Task* task_base)
     struct Task_PluginSave* task = (struct Task_PluginSave*)task_base;
     ToriMem_Free(ToriMem_Plugins(), task->data);
     task->data = NULL;
+    ToriRS_IO_Drop(&((struct Task_PluginSave*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Plugins(), task);
 }
 

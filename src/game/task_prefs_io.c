@@ -23,13 +23,10 @@
 #include <string.h>
 #include "log/torirs_log.h"
 
-/* One slot, one item, no overlap: each of these tasks issues a single request
- * and parks on it. */
-#define PREFS_IO_SLOT 0
-
 struct Task_PrefsLoad
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct RS_Prefs* prefs;
     char path[TORIRS_IOITEM_MAX_PATH];
@@ -50,15 +47,13 @@ Task_PrefsLoad_Step(
      * memory — and so an early exit below needs no cleanup. */
     RS_Prefs_Defaults(task->prefs);
 
-    ToriRS_IO_QueueFileRead(io, PREFS_IO_SLOT, task->path);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueFileRead(io->door, &task->ask, task->path);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    item = ToriRS_IO_TaskSlot(io, PREFS_IO_SLOT);
+    item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
         RS_Prefs_Decode(task->prefs, IOITEM_DATA(item), IOITEM_DATA_SIZE(item));
-    /* No file is a first launch, not an error, so nothing is reported here.
-     * The slot is shared with every other task on this queue and the next one
-     * to use it asserts that it was left empty. */
+    /* No file is a first launch, not an error, so nothing is reported here. */
     ToriRS_IO_ClearItem(item);
 
     PT_END(&task->pt);
@@ -69,6 +64,7 @@ Task_PrefsLoad_Step(
 static void
 Task_PrefsLoad_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_PrefsLoad*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Process(), task_base);
 }
 
@@ -100,6 +96,7 @@ CreateTask_PrefsLoad(
 struct Task_PrefsSave
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     char path[TORIRS_IOITEM_MAX_PATH];
     /* Read only after the yield; a protothread local would not survive it. */
@@ -122,10 +119,10 @@ Task_PrefsSave_Step(
     if( !task->data )
         PT_EXIT(&task->pt); /* encode failed; already reported */
 
-    ToriRS_IO_QueueFileWrite(io, PREFS_IO_SLOT, task->path, task->data, task->size);
-    TASK_AWAIT_READ(&task->pt, io);
+    ToriRS_IO_QueueFileWrite(io->door, &task->ask, task->path, task->data, task->size);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
-    task->item = ToriRS_IO_TaskSlot(io, PREFS_IO_SLOT);
+    task->item = &task->ask.item;
     if( IOITEM_ERROR_CODE(task->item) != 0 )
         TORIRS_LOG("prefs: could not write %s\n", task->path);
     ToriRS_IO_ClearItem(task->item);
@@ -141,6 +138,7 @@ Task_PrefsSave_Free(struct ToriRS_Task* task_base)
     struct Task_PrefsSave* task = (struct Task_PrefsSave*)task_base;
 
     ToriMem_Free(ToriMem_Process(), task->data);
+    ToriRS_IO_Drop(&((struct Task_PrefsSave*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Process(), task);
 }
 

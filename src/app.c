@@ -308,6 +308,7 @@ App_Init(
     /* Serial game-action pipeline: own queue + io slots, SHARED platform
      * pump (there is exactly one IO backend). */
     app->packet_runner.io = ToriRS_IOBatch_New();
+    ToriRS_IOBatch_ShareDoor(app->packet_runner.io, app->frame_runner.io->door);
     app->packet_runner.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
     app->packet_runner.px = app->frame_runner.px;
@@ -1039,24 +1040,12 @@ App_UiLogic(struct App const* app)
 static void
 app_prefs_flush(struct App* app)
 {
-    struct ToriRS_Task* task;
-    struct ToriRS_IOBatch* io;
-    int guard = 0;
-
     if( !RS_Prefs_File(&app->prefs) )
         return;
     if( !RS_SaveDebounce_Take(&app->prefs.save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
         return; /* everything the player chose is already on disk */
 
-    /* Run by hand, outside any queue: the io context names the task so its
-     * "slot 0" is its own item, as the queue would have done. */
-    io = ToriRS_IOBatch_New();
-    task = CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs));
-    io->task = task;
-    while( task_step(task, io) != TORIRS_STEP_DONE && guard++ < 8 )
-        Platform_IO_Process(app->frame_runner.px, io);
-    task_free(task);
-    ToriRS_IOBatch_Free(io);
+    TaskRunner_RunAlone(app->frame_runner.px, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
 }
 
 void

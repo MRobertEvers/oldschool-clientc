@@ -158,7 +158,7 @@ TaskRunnerTelemetry_Yielded(
     assert(task);
     if( !TORI_TELEM_ON(TASK_RUNNER) )
         return;
-    if( task->io.kind == TORIRS_IOK_NONE )
+    if( !task->parked || task->park.kind != TORIRS_TASK_WAIT_READ )
     {
         task->read_chain = 0;
         return;

@@ -492,6 +492,7 @@ enum
 struct Task_AppBoot
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct App* app;
     /** The profile's preload task, run as this task's first inline child

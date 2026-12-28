@@ -100,7 +100,7 @@ ToriPlatform_StoreFlushWrites(void);
  * IndexedDB pool (answered after an await; the item is pending until then).
  * One executor for each user of it; none of it is shared.
  */
-struct ToriRS_IOBatch;
+struct ToriRS_IODoor;
 struct RSCache;
 struct ToriPlatform_WorkerIOExec;
 
@@ -121,12 +121,12 @@ ToriPlatform_WorkerIOExec_New(
     char const* dir,
     struct RSCache const* profile);
 
-/* Take this pass's batch (io->active): answer what can be answered now, mark
+/* Take what this pass asked for (the door's `active`): answer what can be answered now, mark
  * the rest pending until its read lands. */
 void
 ToriPlatform_WorkerIOExec_Process(
     struct ToriPlatform_WorkerIOExec* exec,
-    struct ToriRS_IOBatch* io);
+    struct ToriRS_IODoor* door);
 
 /* The game thread has no key of square (map_x, map_z): while the store has none, its
  * key read answers that there is none (the square is read plain), not

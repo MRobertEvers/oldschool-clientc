@@ -12,13 +12,12 @@
 #include <assert.h>
 #include <string.h>
 
-#define CS2JIT_PACK_IO_SLOT 0
-
 /* ---- the boot read ---------------------------------------------------------- */
 
 struct Task_CS2JitPackLoad
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct CS2JitCache* cache;
 };
@@ -34,13 +33,13 @@ Task_CS2JitPackLoad_Step(
     PT_BEGIN(&self->pt);
 
     CS2JitCache_ReadIssued(self->cache);
-    ToriRS_IO_QueueDerivedRead(io, CS2JIT_PACK_IO_SLOT, CS2JitCache_PackName(self->cache));
-    PT_TASK_AWAIT_READ();
+    ToriRS_IO_QueueDerivedRead(io->door, &self->ask, CS2JitCache_PackName(self->cache));
+    PT_TASK_AWAIT_READ(&self->ask);
 
     /* Answered (the runner resumes a task only once its item is). Absent is
      * the first run; a read error was logged once by the executor. Either
      * way every script is built in memory, and the first store writes one. */
-    item = ToriRS_IO_TaskSlot(io, CS2JIT_PACK_IO_SLOT);
+    item = &self->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
         CS2JitCache_PackLanded(self->cache, IOITEM_DATA(item), IOITEM_DATA_SIZE(item));
     else
@@ -53,6 +52,7 @@ Task_CS2JitPackLoad_Step(
 static void
 Task_CS2JitPackLoad_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_CS2JitPackLoad*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Process(), task_base);
 }
 
@@ -81,6 +81,7 @@ CreateTask_CS2JitPackLoad(struct CS2JitCache* cache)
 struct Task_CS2JitPackStore
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct CS2JitCache* cache;
     CS2JitScriptLookup lookup;
@@ -122,10 +123,10 @@ Task_CS2JitPackStore_Step(
      * write has been answered. */
     self->bytes = CS2JitCache_StoreBytes(self->cache, &self->size);
     ToriRS_IO_QueueDerivedWrite(
-        io, CS2JIT_PACK_IO_SLOT, CS2JitCache_PackName(self->cache), self->bytes, self->size);
-    PT_TASK_AWAIT_READ();
+        io->door, &self->ask, CS2JitCache_PackName(self->cache), self->bytes, self->size);
+    PT_TASK_AWAIT_READ(&self->ask);
 
-    item = ToriRS_IO_TaskSlot(io, CS2JIT_PACK_IO_SLOT);
+    item = &self->ask.item;
     ok = IOITEM_ERROR_CODE(item) == 0;
     ToriRS_IO_ClearItem(item);
     self->bytes = NULL;
@@ -139,6 +140,7 @@ Task_CS2JitPackStore_Step(
 static void
 Task_CS2JitPackStore_Free(struct ToriRS_Task* task_base)
 {
+    ToriRS_IO_Drop(&((struct Task_CS2JitPackStore*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Process(), task_base);
 }
 

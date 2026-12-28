@@ -207,7 +207,7 @@ static int
 can_run(struct CacheLibraryRecords const* self)
 {
     for( struct ToriRS_Task const* task = self->queue->head; task; task = task->next )
-        if( !task->parked && !task->io.pending )
+        if( !task->parked )
             return 1;
     return 0;
 }
@@ -222,10 +222,12 @@ pass(
     struct ToriRS_Task* next;
     int ran = 0;
 
+    /* What a browser's store answered since the last. */
+    ToriRS_IO_Settle(self->io->door);
     for( struct ToriRS_Task* task = self->queue->head; task; task = next )
     {
         next = task->next;
-        if( task->parked || task->io.pending )
+        if( task->parked )
             continue;
         /* The first pass gives each its unit; after that the clock decides. */
         if( ran && deadline_us && CoopClock_NowUs() >= deadline_us )
@@ -234,8 +236,8 @@ pass(
         if( ToriRS_TaskQueue_RunTurn(self->queue, self->io, task, 1) != TORIRS_STEP_DONE )
             next = task->next;
     }
-    ToriPlatform_WorkerIOExec_Process(self->exec, self->io);
-    ToriRS_IOBatch_Reset(self->io);
+    ToriPlatform_WorkerIOExec_Process(self->exec, self->io->door);
+    ToriRS_IO_Sent(self->io->door);
     return ran;
 }
 

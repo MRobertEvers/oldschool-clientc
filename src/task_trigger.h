@@ -2,7 +2,7 @@
 #define SRC_TASK_TRIGGER_H
 
 /*
- * WHAT A TASK WAITS ON, when it is not its own read.
+ * WHAT A TASK WAITS ON.
  *
  * A task that cannot go on parks. A parked task is not stepped: its queue
  * passes over it the way it passes over a task whose read is on the wire, and
@@ -114,6 +114,7 @@ enum ToriRS_ParkOn
  *            coop/bridge/coop_bridge.h). The trigger's owner is the outside
  *            party ("sealed task").
  *   FRAME    a frame it asked for (TASK_AWAIT_FRAME): the main queue's alone.
+ *   READ     the answer to an ask at the door (TASK_AWAIT_READ, io/io_door.h).
  */
 enum ToriRS_TaskWait
 {
@@ -124,6 +125,7 @@ enum ToriRS_TaskWait
     TORIRS_TASK_WAIT_TRIGGER,
     TORIRS_TASK_WAIT_WORKER,
     TORIRS_TASK_WAIT_FRAME,
+    TORIRS_TASK_WAIT_READ,
 };
 
 char const*

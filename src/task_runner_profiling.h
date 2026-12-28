@@ -321,11 +321,10 @@ TaskProf_ResultName(
         return "done";
     if( step == TORIRS_STEP_MORE && task->unit.amount > 0 )
         return "spent";
-    /* It asked, or it holds an answer: the item is its own until it is taken. */
-    if( task->io.kind != TORIRS_IOK_NONE )
-        return "read";
     if( !task->parked )
         return "yield";
+    if( task->park.kind == TORIRS_TASK_WAIT_READ )
+        return "read";
     if( task->park.kind == TORIRS_TASK_WAIT_FRAME )
         return "render";
     if( task->park.on == TORIRS_PARK_TRIGGER )

@@ -27,7 +27,7 @@
  * with a message instead of corrupting reads.
  */
 
-#include "asyncio.h"
+#include "io/io_door.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -113,8 +113,10 @@ enum
  *
  * IOA8: the map key kinds' square and key (TORIRS_IOK_MAP_KEY, _REFUSE); a cache
  * read carries no key.
+ *
+ * IOA9: the door empties the list; the executor does not.
  */
-#define TORIRS_IO_ABI_MAGIC 0x494f4138 /* "IOA8" */
+#define TORIRS_IO_ABI_MAGIC 0x494f4139 /* "IOA9" */
 
 /**
  * Fill `out` with TORIRS_IO_ABI_COUNT int32 values, in the order above.
@@ -131,10 +133,10 @@ ToriRS_IO_DescribeAbi(int32_t* out)
 
     out[TORIRS_IO_ABI_MAGIC_SLOT] = TORIRS_IO_ABI_MAGIC;
 
-    out[TORIRS_IO_ABI_IO_SIZE] = (int32_t)sizeof(struct ToriRS_IOBatch);
-    out[TORIRS_IO_ABI_IO_ACTIVE_OFF] = (int32_t)offsetof(struct ToriRS_IOBatch, active);
+    out[TORIRS_IO_ABI_IO_SIZE] = (int32_t)sizeof(struct ToriRS_IODoor);
+    out[TORIRS_IO_ABI_IO_ACTIVE_OFF] = (int32_t)offsetof(struct ToriRS_IODoor, active);
     out[TORIRS_IO_ABI_IO_ACTIVE_COUNT_OFF] =
-        (int32_t)offsetof(struct ToriRS_IOBatch, active_count);
+        (int32_t)offsetof(struct ToriRS_IODoor, active_count);
 
     out[TORIRS_IO_ABI_ITEM_SIZE] = (int32_t)sizeof(struct ToriRS_IOItem);
     out[TORIRS_IO_ABI_ITEM_KIND_OFF] = (int32_t)offsetof(struct ToriRS_IOItem, kind);

@@ -2,6 +2,7 @@
 #define ASYNCIO_H
 
 #define MINIPT_ENABLE_USER_PTR 1
+#include "io/io_door.h"
 #include "ledger/ledger.h"
 #include "ledger/ledger_kinds.h"
 #include "mem/torirs_mem.h"
@@ -19,27 +20,16 @@
 /*
  * Tasks and the reads they make.
  *
- * A task is a protothread on a queue. When it needs bytes it fills in ITS OWN
- * item (every task owns exactly one, `ToriRS_Task::io`), yields, and is not
- * resumed until the platform has answered that item. That is the whole model;
- * the two seams where it touches something outside itself are named where
- * they occur:
- *
- *   - the PLATFORM seam: `ToriRS_IOItem::pending`, written only by the
- *     executor (platform/platform_io.h). A task whose item is pending is
- *     skipped by the runner.
- *   - the WAIT seam: `ToriRS_Task::parked` (task_trigger.h). A task that
- *     waits on anything but its own read PARKS on a trigger, a count or a
- *     cycle, and is not stepped until that wakes it. Nothing is polled: a
- *     parked task is passed over exactly like one whose read is pending.
+ * A task is a protothread on a queue. When it needs bytes it asks for them at the
+ * door (io/io_door.h), in an ask it owns, and waits. Whatever it waits for, the
+ * answer to a read, a trigger of another task's, a count, a cycle, it PARKS on
+ * (`ToriRS_Task::parked`, task_trigger.h), and is not stepped until that wakes it.
+ * Nothing is polled.
  *
  * Everything else -- a child run inline, a fan-out of siblings, a request to
- * have the screen drawn -- is composition over those two.
+ * have the screen drawn -- is composition over that.
  */
 
-#define TORIRS_IOITEM_MAX_PATH 256
-/* The active list's opening size; it grows on demand. */
-#define TORIRS_IO_MAX_ITEMS 32
 
 /*
  * WHAT A STEP COMES TO (struct ToriRS_TaskVTable, `step`): one of three, on
@@ -49,10 +39,10 @@
  *          whoever steps the task asks whether that fits before it does
  *          (TASK_YIELD_BEFORE); if it names none, the task gives way of its
  *          own accord and is stepped again in the next pass.
- *   WAIT   it waits: for its read (`ToriRS_Task::io`), or for what it asked to
- *          be parked on (`park_req`; task_trigger.h). It is not stepped again
- *          before that has come. A frame to be shown first is one of the
- *          things to wait for (TASK_AWAIT_FRAME).
+ *   WAIT   it waits for what it asked to be parked on (`park_req`;
+ *          task_trigger.h), and is not stepped again before that has come. A
+ *          frame to be shown first is one of the things to wait for
+ *          (TASK_AWAIT_FRAME).
  *   DONE   it ended, by PT_END or by PT_EXIT.
  *
  * The values are the protothread macros' own, so that a body between PT_BEGIN
@@ -64,330 +54,6 @@ enum ToriRS_TaskStep
     TORIRS_STEP_MORE = PT_YIELDED,
     TORIRS_STEP_DONE = PT_ENDED,
 };
-#define TORIRS_IO_CACHE_DAT2 0
-#define TORIRS_IO_CACHE_DAT1 1
-/*
- * Dat1 map chunks. A dat1 cache addresses map archives through the versionlist
- * "map_index" (region -> terrain/loc archive id), which only the disk layer
- * holds, so these two flags carry a map square id in archive_id and let the
- * platform resolve the real archive. Dat2 needs no equivalent: its map archive
- * ids come from the maps reference table, which tasks can read themselves.
- */
-#define TORIRS_IO_CACHE_DAT1_MAP_TERRAIN 2
-#define TORIRS_IO_CACHE_DAT1_MAP_SCENERY 3
-
-enum ToriRS_IOKind
-{
-    TORIRS_IOK_NONE = 0,
-    TORIRS_IOK_CACHE,
-    TORIRS_IOK_CONFIG_FILE,
-    TORIRS_IOK_SCRIPT,
-    TORIRS_IOK_REFERENCE_TABLE,
-    /*
-     * A file the *client* owns, at a path the client names: its saved
-     * settings. Unlike CONFIG_FILE and SCRIPT the path is used verbatim rather
-     * than under a base directory, because it is the player's (TORIRS_PREFS may
-     * name anywhere) and not part of the cache install.
-     *
-     * FILE_WRITE is the first item that carries data *into* the platform:
-     * `data`/`data_size` are the bytes to write, borrowed for the duration of
-     * the request, and the platform must neither free nor replace them. Every
-     * other kind fills those two fields in on the way back.
-     */
-    TORIRS_IOK_FILE_READ,
-    TORIRS_IOK_FILE_WRITE,
-    /*
-     * Make a set of cache groups RESIDENT without decoding any of them.
-     *
-     * The loading screen's `groups=all` fill wants exactly this: every group
-     * of a table pulled through the producer and into the local store, so
-     * that the reads which come after login are local. Asking for each group
-     * as an ordinary CACHE read did that too, and paid for it three times
-     * over -- one task, one item and one executor round trip per group, plus
-     * a decode whose result was freed on the spot. On the browser lane that
-     * was 24,000 tasks and 24,000 bzip2 passes for bytes nobody looked at.
-     *
-     * Addressed like a CACHE item (the same union member: epoch, table,
-     * flags) with `archive_id` holding the COUNT and `data` LENDING an array
-     * of that many group ids, exactly as FILE_WRITE lends its bytes: the
-     * executor reads the ids before it does anything asynchronous and never
-     * frees them. It answers with error_code 0 once every group has either
-     * landed or been refused, and `data_size` says how many landed. A group
-     * the cache does not hold is not a failure -- the reference table listed
-     * it, the producer has nothing to say -- so only a dead transport
-     * answers -1.
-     */
-    TORIRS_IOK_CACHE_PREFETCH,
-    /*
-     * A record DERIVED from the cache this executor serves -- something the
-     * client computed from cache content and keeps so a later run can skip
-     * the work (today: the CS2 jit pack, docs/archive/2026-11/CS2_JIT.md section 4). The
-     * executor scopes every name to the cache it was given in InitCacheId:
-     * two caches never share a record, and a record never lands inside the
-     * cache directory or the repository's tracked tree. `u.derived.name` is a
-     * bare file name, [A-Za-z0-9._-], 1..63 bytes, no leading dot
-     * (ToriRS_IO_DerivedNameValid); an executor refuses any other.
-     *
-     * DERIVED_READ answers `data`/`data_size` (a NET buffer, freed by
-     * ClearItem like FILE_READ's), or error_code -1 when there is no such
-     * record -- the ordinary first-run state, not a failure.
-     *
-     * DERIVED_WRITE LENDS `data`/`data_size` for the duration of the request,
-     * exactly as FILE_WRITE does, and replaces the record atomically: a reader
-     * sees the old bytes or the new ones, never a mix. error_code 0 is
-     * written; -1 is not (the old record, if any, stands).
-     *
-     * A derived record is an optimisation. Either executor may answer any
-     * read "absent" and any write "failed", and the consumer must run
-     * correctly either way.
-     */
-    TORIRS_IOK_DERIVED_READ,  /* 8 */
-    TORIRS_IOK_DERIVED_WRITE, /* 9 */
-    /*
-     * The RAW containers of a range of groups, handed to the client to keep.
-     *
-     * What a table the client holds resident from boot is filled with
-     * (engine/dat2/dat2_resident.h: the clientscripts and the interfaces, the
-     * two archives a client script may reach into synchronously). Unlike
-     * PREFETCH, which makes groups resident in the EXECUTOR's store, this
-     * hands the bytes over: a decode from them is then a plain function call
-     * on the main thread, which no read through the executor can be.
-     *
-     * Addressed like a CACHE item: `archive_id` is the FIRST group id and
-     * `count` how many consecutive ids follow. The executor answers a NET
-     * buffer (freed by ClearItem like FILE_READ's, or taken by the consumer):
-     * a uint32 count, `count` uint32 container sizes (0 for an id the table's
-     * reference table does not list, or the producer had no bytes for), then
-     * the containers back to back, exactly as an idx record addresses them --
-     * compressed, never decoded. error_code -1 only for a dead transport.
-     */
-    TORIRS_IOK_CACHE_GATHER, /* 10 */
-    /*
-     * A map square's loc key (the XTEA key its lX_Z archive is encrypted with,
-     * OldSchool below 237), from the PLATFORM'S KEY STORE
-     * (platform/platform_map_keys.h): `u.map_key.map_x/map_z` in, the four
-     * words in `u.map_key.key` out (nothing in `data`). error_code 0: the key;
-     * -1: the platform knows no key for the square (no key file holds one and
-     * no server sent one); TORIRS_IO_ERR_NOT_RESIDENT: a worker's executor,
-     * whose store holds no PERSISTED key for it (the client persists the key
-     * it has and asks again). Asked only for a cache whose profile encrypts
-     * its map locs (RSCache_MapLocsEncrypted).
-     */
-    TORIRS_IOK_MAP_KEY, /* 11 */
-    /*
-     * The key in `u.map_key` does not open its square's loc archive: the key
-     * store refuses it, whichever source it came from, and answers the square's
-     * next one from here on (platform/platform_map_keys.h). Always 0. A worker's
-     * executor, which never writes, takes no notice: the client finds out by its
-     * own read.
-     */
-    TORIRS_IOK_MAP_KEY_REFUSE, /* 12 */
-};
-
-/* The size of IOItem_Derived::name, terminator included. */
-#define TORIRS_IOITEM_DERIVED_NAME_MAX 64
-
-struct IOItem_Cache
-{
-    int epoch;
-    int table_id;
-    int archive_id;
-    int flags;
-    /* TORIRS_IOK_CACHE_GATHER: how many group ids from archive_id. */
-    int count;
-    /* TORIRS_IOK_CACHE_GATHER: 1 when the executor keeps its own copy of
-     * what it hands over (a store of raw containers it serves later reads
-     * from: the browser's), because the client will still read the same
-     * groups through it; 0 when the client keeps the only copy from here on. */
-    int keep;
-};
-
-/* TORIRS_IOK_MAP_KEY: the square in, its loc key out. */
-struct IOItem_MapKey
-{
-    int map_x;
-    int map_z;
-    int32_t key[4];
-};
-
-struct IOItem_ConfigFile
-{
-    char path[TORIRS_IOITEM_MAX_PATH];
-};
-
-struct IOItem_Script
-{
-    char path[TORIRS_IOITEM_MAX_PATH];
-};
-
-struct IOItem_ReferenceTable
-{
-    int table_id;
-};
-
-struct IOItem_File
-{
-    char path[TORIRS_IOITEM_MAX_PATH];
-};
-
-/* TORIRS_IOK_DERIVED_READ / _WRITE: a bare record name, never a path. */
-struct IOItem_Derived
-{
-    char name[TORIRS_IOITEM_DERIVED_NAME_MAX];
-};
-
-/*
- * Is `name` a legal derived-record name: 1..63 bytes of [A-Za-z0-9._-], not
- * starting with '.'? The queue asserts it; each executor checks it again,
- * because the name becomes part of a file path on the desktop and of a
- * database key in the browser.
- */
-static inline int
-ToriRS_IO_DerivedNameValid(char const* name)
-{
-    size_t n = 0;
-
-    assert(name);
-    if( name[0] == '\0' || name[0] == '.' )
-        return 0;
-    for( ; name[n]; n++ )
-    {
-        char const c = name[n];
-        int const ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
-                       c == '.' || c == '_' || c == '-';
-        if( !ok || n + 1 >= TORIRS_IOITEM_DERIVED_NAME_MAX )
-            return 0;
-    }
-    return 1;
-}
-
-/*
- * One platform request and its answer.
- *
- * Filled by a ToriRS_IO_Queue* call, handed to the executor by the runner,
- * answered in place (`error_code`, `data`, `data_size`), read by the task, and
- * released with ToriRS_IO_ClearItem. Its layout is published to the browser
- * executor by asyncio_abi.c, so a field added here is a field added there.
- */
-/*
- * The executor CANNOT FULFIL this read: what it names is not in the
- * persistent cache, and no fetch was attempted (a worker's executor,
- * platform/platform_worker_io.h, which never goes to the network). Distinct
- * from -1 (the read was tried and failed): the answer is "not here yet", for
- * the owner to warm the cache and ask again, never a failure to remember or
- * back off from. No executor on the game thread answers it.
- */
-#define TORIRS_IO_ERR_NOT_RESIDENT (-404)
-
-struct ToriRS_IOItem
-{
-    enum ToriRS_IOKind kind;
-    union
-    {
-        struct IOItem_Cache cache;
-        struct IOItem_ConfigFile config_file;
-        struct IOItem_Script script;
-        struct IOItem_ReferenceTable reference_table;
-        struct IOItem_File file;
-        struct IOItem_Derived derived;
-        struct IOItem_MapKey map_key;
-    } u;
-
-    int error_code;
-    void* data;
-    int data_size;
-
-    /*
-     * THE PLATFORM SEAM. How many requests the executor still has on a wire
-     * for this item: one for an ordinary read it could not answer inside
-     * Process, one per group for a PREFETCH, zero once every answer is in.
-     * Written only by the executor; read by the runner, which will not resume
-     * a task while its item is pending. A synchronous answer never sets it.
-     */
-    int pending;
-
-    /*
-     * How many reads through this item -- the queued task's, and every child
-     * it runs inline -- came back NOT RESIDENT (TORIRS_IO_ERR_NOT_RESIDENT),
-     * counted as each answer is cleared (ToriRS_IO_ClearItem), or recorded by
-     * a task that learned it from an awaited asset (ToriRS_IO_NotResident).
-     * Kept for the task's life, across every read: the task that stands for
-     * the load (AssetLoadTask) reads it when its child ends and passes the
-     * outcome up unchanged (Assets_NotResident). 0 wherever the executor
-     * fetches.
-     */
-    int not_resident;
-};
-
-#define IOITEM_DATA(item) (item->data)
-#define IOITEM_DATA_SIZE(item) (item->data_size)
-#define IOITEM_ERROR_CODE(item) (item->error_code)
-
-#define IOITEM_FREE_DATA(item)                                                                     \
-    do                                                                                             \
-    {                                                                                              \
-        ToriMem_Free(ToriMem_Net(), IOITEM_DATA(item));                                           \
-        IOITEM_DATA(item) = NULL;                                                                  \
-        IOITEM_DATA_SIZE(item) = 0;                                                                \
-    } while( 0 )
-
-/*
- * Release a served item.
- *
- * `data` is freed for every kind that FILLED it -- a read's payload belongs to
- * the item and this is where it dies. FILE_WRITE is the one kind that carries
- * data the other way: the bytes are the caller's, borrowed for the duration of
- * the request, and QueueFileWrite says in as many words that freeing them is
- * still the caller's job. PREFETCH lends its id array the same way.
- */
-static inline void
-ToriRS_IO_ClearItem(struct ToriRS_IOItem* item)
-{
-    assert(item != NULL);
-    switch( item->kind )
-    {
-    case TORIRS_IOK_CONFIG_FILE:
-    case TORIRS_IOK_SCRIPT:
-    case TORIRS_IOK_FILE_READ:
-    case TORIRS_IOK_DERIVED_READ:
-    case TORIRS_IOK_CACHE_GATHER:
-        /* A plain buffer the executor allocated for this item, in NET: an IO
-         * payload is the net group's until a consumer takes it (and frees it
-         * from NET, or moves it into its own group). */
-        ToriMem_Free(ToriMem_Net(), item->data);
-        break;
-    case TORIRS_IOK_CACHE:
-    case TORIRS_IOK_REFERENCE_TABLE:
-        /*
-         * An executor-typed object -- a holder-counted archive the executor's
-         * LRU may still share, a decoded reference table -- with its own
-         * deallocator in the cache library. The consumer takes it out of the
-         * item (data = NULL) before clearing, so a payload still here is a
-         * consumer that ended without consuming: plain free() on a shared
-         * archive leaves the LRU holding freed memory (ASan double-free,
-         * 2026-09-18), which is why this asserts instead.
-         */
-        assert(item->data == NULL);
-        break;
-    case TORIRS_IOK_NONE:
-    case TORIRS_IOK_FILE_WRITE:
-    case TORIRS_IOK_CACHE_PREFETCH:
-    case TORIRS_IOK_DERIVED_WRITE:
-    case TORIRS_IOK_MAP_KEY:
-    case TORIRS_IOK_MAP_KEY_REFUSE:
-        /* Nothing owned: FILE_WRITE, PREFETCH and DERIVED_WRITE lend the
-         * caller's bytes; a MAP_KEY answers inside the item. */
-        break;
-    }
-    /* "Not here, not fetched" outlives the answer: the load it was for is
-     * reported so (ToriRS_IOItem::not_resident). */
-    if( item->error_code == TORIRS_IO_ERR_NOT_RESIDENT )
-        item->not_resident++;
-    item->kind = TORIRS_IOK_NONE;
-    item->error_code = 0;
-    item->data = NULL;
-    item->data_size = 0;
-}
 
 /*
  * A FRAME ASKED FOR, and what is to be on it (TASK_AWAIT_FRAME).
@@ -461,6 +127,9 @@ struct ToriRS_Task
      * the macro that parked reads it after the yield, and an awaiting parent
      * hands it down to the child that asked (TASK_AWAITEX). */
     int woke;
+    /* What its last wait was for (enum ToriRS_TaskWait), from the wake to its next
+     * step: a task woken by the answer to a read is one TaskRunner_StepLanded runs. */
+    int woken_from;
     /* This task as an owner of triggers (ToriRS_TaskOwner), and the trigger
      * that says it has ENDED: primed when the task is queued
      * (ToriRS_TaskQueue_Add), fired when it is freed (task_free), however it
@@ -479,18 +148,14 @@ struct ToriRS_Task
     struct ToriRS_Unit unit;
 
     /*
-     * The one read this task may have out.
-     *
-     * A task names its item as "slot 0" (ToriRS_IO_TaskSlot) -- the hundred
-     * call sites in the engine say `0`, and that has always meant "mine". A
-     * child run inline by PT_TASK_AWAITSELF reads through its parent's item,
-     * because the parent is the task the runner sees.
-     *
-     * Owned by the task, so it never moves and needs no table: a region
-     * rebuild with four hundred loads out has four hundred tasks, each with
-     * its item where it always was.
+     * How many of its reads, and of those of every child it awaited, came back NOT
+     * RESIDENT (TORIRS_IO_ERR_NOT_RESIDENT), or were learned to be so from an
+     * awaited asset (ToriRS_TaskNotResident). For its whole life: the task that
+     * stands for a load (AssetLoadTask) reads it when its child has ended, and
+     * passes the outcome up unchanged (Assets_NotResident). 0 wherever the executor
+     * fetches.
      */
-    struct ToriRS_IOItem io;
+    int not_resident;
 
     /*
      * The fan-out this task belongs to, or NULL.
@@ -667,28 +332,19 @@ ToriRS_SliceAllows(
 }
 
 /*
- * The reads a pass has produced, and whose item "slot 0" names right now.
- *
- * Handed to Platform_IO_Process once per pass: every item queued since the
- * last hand-over goes out together, which is the whole of what makes a boot
- * stream instead of dribble. Nothing here outlives a pass except `task`,
- * which the queue sets around each step, and what is the queue's: `slice` and
- * `frame`.
+ * What a step is given: how long its pass may last, where a frame is asked for, and
+ * the door. The queue's, not a pass's.
  */
 struct ToriRS_IOBatch
 {
-    /** The task whose item ToriRS_IO_TaskSlot answers with. Set by
-     *  ToriRS_TaskQueue_RunTask around each step; a caller stepping a task by
-     *  hand (task_step) sets it itself. */
-    struct ToriRS_Task* task;
-    /** Items queued since the last Process, in queue order. */
-    struct ToriRS_IOItem** active;
-    int active_count;
-    int active_capacity;
     /** The queue's time limit for the pass in progress (none on most). */
     struct ToriRS_Slice slice;
     /** The frame a task of this queue asked for. The main queue's alone. */
     struct ToriRS_FrameAsk frame;
+    /** Where reads are asked for: its own, or one that the queues of one executor
+     *  share (ToriRS_IOBatch_ShareDoor). */
+    struct ToriRS_IODoor* door;
+    int door_shared;
 };
 
 struct ToriRS_TaskVTable
@@ -732,26 +388,6 @@ struct ToriRS_TaskQueue
     struct ToriRS_TriggerState own_triggers;
 };
 
-/**
- * The item a task means by `slot_id`.
- *
- * One item per task, so the only slot a task may name is 0. A task that
- * parked a read at 1 was once judged idle, given a different base next pass,
- * and took its answer off another task's slot; the sequence loader did
- * exactly that and it read as scattered "failed to decode".
- */
-static inline struct ToriRS_IOItem*
-ToriRS_IO_TaskSlot(
-    struct ToriRS_IOBatch* io,
-    int slot_id)
-{
-    assert(io != NULL);
-    assert(slot_id == 0);
-    assert(io->task != NULL);
-    (void)slot_id;
-    return &io->task->io;
-}
-
 static inline void
 task_free(struct ToriRS_Task* task)
 {
@@ -777,20 +413,6 @@ task_free(struct ToriRS_Task* task)
     if( ToriRS_Trigger_Primed(&task->ended) )
         ToriRS_Trigger_Fire(&task->ended);
     ToriRS_TriggerOwner_End(&task->owner, task->completed);
-    /*
-     * A task freed with an answer it never consumed. The queue's Remove has
-     * already asserted that a task which ENDED consumed its item; what reaches
-     * here with one is a queue freed whole at shutdown, parked tasks and all.
-     * A plain buffer is released below; an executor-typed object (archive,
-     * reference table) has no deallocator this header can name and is leaked
-     * deliberately -- freeing it with free() corrupts the executor's LRU.
-     */
-    if( task->io.kind == TORIRS_IOK_CACHE || task->io.kind == TORIRS_IOK_REFERENCE_TABLE )
-    {
-        task->io.data = NULL;
-        task->io.data_size = 0;
-    }
-    ToriRS_IO_ClearItem(&task->io);
     /* The group outlives the struct by one step: the vtable frees what the
      * task owns and the struct; then the group's end checks that everything
      * the task took from ToriRS_TaskMem() was freed (src/mem/torirs_mem.h). */
@@ -815,9 +437,8 @@ ToriRS_TaskMem(struct ToriRS_Task* task)
     return task->mem;
 }
 
-/** Step `task` once in the io context `io` names. The caller has set
- *  `io->task`: the queue does so around every step, and a child stepped inline
- *  by TASK_AWAITEX runs in its parent's context on purpose. */
+/** Step `task` once with what its queue gives (`io`); a child awaited inline is
+ *  given its parent's. */
 static inline enum ToriRS_TaskStep
 task_step(
     struct ToriRS_Task* task,
@@ -825,7 +446,6 @@ task_step(
 {
     assert(task != NULL);
     assert(io != NULL);
-    assert(io->task != NULL);
     assert(!task->parked);
     memset(&task->park_req, 0, sizeof(task->park_req));
     memset(&task->unit, 0, sizeof(task->unit));
@@ -884,6 +504,15 @@ ToriRS_TaskAskTrigger(
     task->park_req.on = TORIRS_PARK_TRIGGER;
     task->park_req.kind = kind;
     task->park_req.trigger = trigger;
+}
+
+/* `task` learned, from its own read or an awaited asset, that what it loads is not
+ * resident and was not fetched (ToriRS_Task::not_resident). */
+static inline void
+ToriRS_TaskNotResident(struct ToriRS_Task* task)
+{
+    assert(task);
+    task->not_resident++;
 }
 
 static inline void
@@ -952,14 +581,14 @@ ToriRS_TaskAskFrame(
     } while( 0 )
 
 /*
- * Wait for the answer to the read just queued in the task's item: behind every
- * ToriRS_IO_Queue* call. A suspension point.
+ * Wait for the answer to `ask`, just asked for at the door (ToriRS_IO_Queue*). The
+ * answer is in `(ask)->item` afterwards. A suspension point.
  */
-#define TASK_AWAIT_READ(pt, io_)                                                                   \
+#define TASK_AWAIT_READ(task, pt, ask)                                                             \
     do                                                                                             \
     {                                                                                              \
-        assert(ToriRS_IO_TaskSlot((io_), 0)->kind != TORIRS_IOK_NONE);                             \
-        PT_WAIT(pt);                                                                               \
+        ToriRS_TaskAskTrigger((task), TORIRS_TASK_WAIT_READ, &(ask)->landed);                      \
+        TASK_AWAIT_ASKED(task, pt);                                                                \
     } while( 0 )
 
 /*
@@ -1091,407 +720,40 @@ ToriRS_TaskAskFrame(
         PT_YIELD(pt);                                                                              \
     } while( 0 )
 
-/* Append an item to this pass's batch; the list grows rather than refusing,
- * because a refusal here would be a bound on how much of the client's work
- * may be in flight, and no number is right for every scene. */
-static inline void
-push_active(
-    struct ToriRS_IOBatch* io,
-    struct ToriRS_IOItem* item)
-{
-    assert(io != NULL);
-    assert(item != NULL);
-    if( io->active_count == io->active_capacity )
-    {
-        io->active_capacity = io->active_capacity ? io->active_capacity * 2 : TORIRS_IO_MAX_ITEMS;
-        io->active = ToriMem_Realloc(
-            ToriMem_Process(), io->active, (size_t)io->active_capacity * sizeof(*io->active));
-        assert(io->active);
-    }
-    io->active[io->active_count++] = item;
-}
-
 static inline struct ToriRS_IOBatch*
 ToriRS_IOBatch_New(void)
 {
     struct ToriRS_IOBatch* io = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(struct ToriRS_IOBatch));
     assert(io != NULL);
+    io->door = ToriRS_IODoor_New();
     ToriRS_Trigger_Init(&io->frame.shown, "a frame was shown");
     ToriRS_TriggerOwner_Init(&io->frame.owner, TORIRS_OWNER_EXTERNAL, "the frame loop");
     return io;
 }
 
+/* From here on `io`'s tasks ask at `door`, which another owns and frees after it. */
+static inline void
+ToriRS_IOBatch_ShareDoor(
+    struct ToriRS_IOBatch* io,
+    struct ToriRS_IODoor* door)
+{
+    assert(io);
+    assert(door);
+    assert(!io->door_shared);
+    ToriRS_IODoor_Free(io->door);
+    io->door = door;
+    io->door_shared = 1;
+}
+
+/* After its queue. */
 static inline void
 ToriRS_IOBatch_Free(struct ToriRS_IOBatch* io)
 {
     assert(io != NULL);
     ToriRS_Trigger_Retire(&io->frame.shown);
-    ToriMem_Free(ToriMem_Process(), io->active);
+    if( !io->door_shared )
+        ToriRS_IODoor_Free(io->door);
     ToriMem_Free(ToriMem_Process(), io);
-}
-
-/* The item a Queue* call fills: the task's own, which must be free -- a task
- * queuing over an answer it has not cleared would leak the payload, and one
- * queuing over a read still on the wire would have two answers land in one
- * place. */
-static inline struct ToriRS_IOItem*
-io_item_to_fill(
-    struct ToriRS_IOBatch* io,
-    int slot_id)
-{
-    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
-    int not_resident;
-
-    assert(item->kind == TORIRS_IOK_NONE);
-    assert(item->pending == 0);
-    not_resident = item->not_resident;
-    memset(item, 0, sizeof(*item));
-    item->not_resident = not_resident;
-    return item;
-}
-
-/* The task running now (or the child it runs inline) learned from an awaited
- * asset that what it loads cannot be had: not resident, nothing fetched
- * (ASSET_OUTCOME_NOT_RESIDENT). Recorded where its load reports its end
- * (ToriRS_IOItem::not_resident), so the outcome is passed up unchanged. */
-static inline void
-ToriRS_IO_NotResident(struct ToriRS_IOBatch* io)
-{
-    assert(io != NULL);
-    ToriRS_IO_TaskSlot(io, 0)->not_resident++;
-}
-
-static inline void
-ToriRS_IO_QueueCache(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int epoch,
-    int table_id,
-    int archive_id,
-    int flags)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(table_id >= 0);
-    assert(archive_id >= 0);
-    assert(flags >= 0);
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_CACHE;
-    item->u.cache.epoch = epoch;
-    item->u.cache.table_id = table_id;
-    item->u.cache.archive_id = archive_id;
-    item->u.cache.flags = flags;
-    push_active(io, item);
-}
-
-/* The platform's key for map square (map_x, map_z) (TORIRS_IOK_MAP_KEY). */
-static inline void
-ToriRS_IO_QueueMapKey(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int map_x,
-    int map_z)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(map_x >= 0);
-    assert(map_x < 256);
-    assert(map_z >= 0);
-    assert(map_z < 256);
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_MAP_KEY;
-    item->u.map_key.map_x = map_x;
-    item->u.map_key.map_z = map_z;
-    memset(item->u.map_key.key, 0, sizeof(item->u.map_key.key));
-    push_active(io, item);
-}
-
-/* `key` does not open the square's loc archive (TORIRS_IOK_MAP_KEY_REFUSE). */
-static inline void
-ToriRS_IO_QueueMapKeyRefuse(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int map_x,
-    int map_z,
-    int32_t const key[4])
-{
-    struct ToriRS_IOItem* item;
-
-    assert(key);
-    ToriRS_IO_QueueMapKey(io, slot_id, map_x, map_z);
-    item = ToriRS_IO_TaskSlot(io, slot_id);
-    item->kind = TORIRS_IOK_MAP_KEY_REFUSE;
-    memcpy(item->u.map_key.key, key, sizeof(item->u.map_key.key));
-}
-
-static inline void
-ToriRS_IO_QueueConfigFile(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    const char* path)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(path != NULL);
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_CONFIG_FILE;
-    strcpy(item->u.config_file.path, path);
-    push_active(io, item);
-}
-
-static inline void
-ToriRS_IO_QueueScript(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    const char* path)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(path != NULL);
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_SCRIPT;
-    strcpy(item->u.script.path, path);
-    push_active(io, item);
-}
-
-/** Read a client-owned file whole. `path` is used as given. */
-static inline void
-ToriRS_IO_QueueFileRead(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    const char* path)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(path != NULL);
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_FILE_READ;
-    snprintf(item->u.file.path, sizeof(item->u.file.path), "%s", path);
-    push_active(io, item);
-}
-
-/**
- * Write `data` to `path`.
- *
- * The buffer is borrowed, not handed over: it must outlive the yield that waits
- * for this item, and freeing it is still the caller's job. The platform reads
- * it and reports only `error_code`.
- */
-static inline void
-ToriRS_IO_QueueFileWrite(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    const char* path,
-    void* data,
-    int data_size)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(path != NULL);
-    assert(data != NULL || data_size == 0);
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_FILE_WRITE;
-    snprintf(item->u.file.path, sizeof(item->u.file.path), "%s", path);
-    item->data = data;
-    item->data_size = data_size;
-    push_active(io, item);
-}
-
-/**
- * Make `count` groups of `table_id` resident, without decoding them.
- *
- * `ids` is borrowed for the duration of the request, as FILE_WRITE's bytes
- * are: it must outlive the yield that waits for this item, and freeing it is
- * still the caller's job. See TORIRS_IOK_CACHE_PREFETCH.
- */
-static inline void
-ToriRS_IO_QueueCachePrefetch(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int epoch,
-    int table_id,
-    int flags,
-    int* ids,
-    int count)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(table_id >= 0);
-    assert(flags >= 0);
-    assert(count > 0);
-    assert(ids != NULL);
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_CACHE_PREFETCH;
-    item->u.cache.epoch = epoch;
-    item->u.cache.table_id = table_id;
-    item->u.cache.archive_id = count;
-    item->u.cache.flags = flags;
-    item->data = ids;
-    item->data_size = count * (int)sizeof(int);
-    push_active(io, item);
-}
-
-/**
- * Read the derived record `name` of the cache this executor serves (see
- * TORIRS_IOK_DERIVED_READ). Absent is error_code -1, an ordinary answer.
- */
-static inline void
-ToriRS_IO_QueueDerivedRead(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    char const* name)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(name != NULL);
-    assert(ToriRS_IO_DerivedNameValid(name));
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_DERIVED_READ;
-    snprintf(item->u.derived.name, sizeof(item->u.derived.name), "%s", name);
-    push_active(io, item);
-}
-
-/**
- * Replace the derived record `name` with `data_size` bytes of `data`.
- *
- * Borrowed, as FILE_WRITE's bytes are: they must outlive the yield that waits
- * for this item, and freeing them is still the caller's job.
- */
-static inline void
-ToriRS_IO_QueueDerivedWrite(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    char const* name,
-    void* data,
-    int data_size)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(name != NULL);
-    assert(ToriRS_IO_DerivedNameValid(name));
-    assert(data != NULL || data_size == 0);
-    assert(data_size >= 0);
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_DERIVED_WRITE;
-    snprintf(item->u.derived.name, sizeof(item->u.derived.name), "%s", name);
-    item->data = data;
-    item->data_size = data_size;
-    push_active(io, item);
-}
-
-static inline void
-io_queue_cache_gather(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int epoch,
-    int table_id,
-    int flags,
-    int first_id,
-    int count,
-    int keep)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(table_id >= 0);
-    assert(flags >= 0);
-    assert(first_id >= 0);
-    assert(count > 0);
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_CACHE_GATHER;
-    item->u.cache.epoch = epoch;
-    item->u.cache.table_id = table_id;
-    item->u.cache.archive_id = first_id;
-    item->u.cache.flags = flags;
-    item->u.cache.count = count;
-    item->u.cache.keep = keep;
-    push_active(io, item);
-}
-
-/**
- * The raw containers of groups [first_id, first_id + count) of `table_id`
- * (see TORIRS_IOK_CACHE_GATHER). The answer is a NET buffer in `data`. The
- * client keeps the only copy from here on (IOItem_Cache::keep 0).
- */
-static inline void
-ToriRS_IO_QueueCacheGather(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int epoch,
-    int table_id,
-    int flags,
-    int first_id,
-    int count)
-{
-    io_queue_cache_gather(io, slot_id, epoch, table_id, flags, first_id, count, 0);
-}
-
-/**
- * As ToriRS_IO_QueueCacheGather, but the executor keeps its own copy of the
- * groups (IOItem_Cache::keep 1): for groups the client builds a resident
- * store from AND still reads through the executor afterwards (the config
- * groups the CS2 config store is built from, which the decoded config tables
- * read too).
- */
-static inline void
-ToriRS_IO_QueueCacheGatherKeep(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int epoch,
-    int table_id,
-    int flags,
-    int first_id,
-    int count)
-{
-    io_queue_cache_gather(io, slot_id, epoch, table_id, flags, first_id, count, 1);
-}
-
-/** How many of a prefetch's groups landed, once the item has been answered. */
-static inline int
-ToriRS_IO_PrefetchLanded(
-    struct ToriRS_IOBatch* io,
-    int slot_id)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    item = ToriRS_IO_TaskSlot(io, slot_id);
-    assert(item->kind == TORIRS_IOK_CACHE_PREFETCH);
-    return item->error_code == 0 ? item->data_size : 0;
-}
-
-static inline void
-ToriRS_IO_QueueReferenceTable(
-    struct ToriRS_IOBatch* io,
-    int slot_id,
-    int table_id)
-{
-    struct ToriRS_IOItem* item;
-
-    assert(io != NULL);
-    assert(table_id >= 0);
-    item = io_item_to_fill(io, slot_id);
-    item->kind = TORIRS_IOK_REFERENCE_TABLE;
-    item->u.reference_table.table_id = table_id;
-    push_active(io, item);
-}
-
-/** The executor has taken this pass's batch. The items stay wherever they
- *  are -- what is outstanding is on them, not here. */
-static inline void
-ToriRS_IOBatch_Reset(struct ToriRS_IOBatch* io)
-{
-    assert(io != NULL);
-    io->active_count = 0;
 }
 
 /** A queue that is its own runner: it owns its trigger state
@@ -1777,16 +1039,6 @@ ToriRS_TaskQueue_Remove(
     if( queue->tail == task )
         queue->tail = task->prev;
 
-    /*
-     * A task ends with its item consumed and nothing on the wire. One that
-     * ends holding a landed answer never stepped the child that asked for it
-     * (a protothread resumed into the wrong switch does exactly this), and
-     * one that ends with a read still pending leaves the executor an item to
-     * fill that is about to be freed. Both are the task's bug; stop here.
-     */
-    assert(task->io.kind == TORIRS_IOK_NONE);
-    assert(task->io.pending == 0);
-
     /* One fewer sibling outstanding, whichever way this one ended -- a load
      * that exited early on a bad record counts exactly like one that landed,
      * because what the parent is waiting for is the END, not the record. */
@@ -1815,10 +1067,9 @@ torirs_task_log_enabled(void)
 /*
  * Step ONE task, once, and reap it if it finished.
  *
- * WHICH task to step is the runner's decision (TaskRunner_Step), because that
- * is where a task's item can be seen to be answered or not. This is the part
- * that is genuinely the queue's: step it in its own io context, park it if it
- * asked for that, and unlink it when it ends.
+ * WHICH task to step is the runner's decision (TaskRunner_Step). This is the part
+ * that is genuinely the queue's: step it, park it if it asked for that, and unlink
+ * it when it ends.
  *
  * On DONE the task has been freed and the caller must not touch it again.
  */
@@ -1836,9 +1087,8 @@ ToriRS_TaskQueue_RunTask(
 
     /* A parked task is not stepped: only what it parked on makes it ready. */
     assert(!task->parked);
-    io->task = task;
+    task->woken_from = TORIRS_TASK_WAIT_NONE;
     step = task_step(task, io);
-    io->task = NULL;
 
     if( step == TORIRS_STEP_DONE )
     {
@@ -1854,13 +1104,8 @@ ToriRS_TaskQueue_RunTask(
         return step;
     }
     assert(step == TORIRS_STEP_WAIT);
-    /* It asked to wait (on a trigger, a count, a cycle): park it, here, on
-     * behalf of whichever child asked. Else it waits for its read, which goes
-     * out when the pass ends. */
-    if( task->park_req.on != TORIRS_PARK_NONE )
-        ToriRS_TaskPark(ToriRS_TaskQueue_Triggers(queue), task);
-    else
-        assert(task->io.kind != TORIRS_IOK_NONE);
+    /* Parked here, on behalf of whichever child asked. */
+    ToriRS_TaskPark(ToriRS_TaskQueue_Triggers(queue), task);
     return step;
 }
 
@@ -1941,10 +1186,9 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
  * Drive a heap-allocated child Task to completion from a parent protothread.
  * child_expr is evaluated once and stored in (pt)->user across yields.
  *
- * The child runs in the PARENT's io context: its reads are the parent's
- * reads, in the parent's item, because the parent is the task the runner
- * sees. So too what it waits on and the unit it names, carried up below, and
- * its answer, which is the parent's.
+ * The runner sees the parent alone: what the child waits on, the unit it names and
+ * its answer are carried up below and are the parent's; and so, when it has ended,
+ * is what it found not resident.
  */
 #define TASK_AWAITEX(task, pt, ctx, child_expr)                                                    \
     do                                                                                             \
@@ -1968,6 +1212,7 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
             return _child_step;                                                                    \
         }                                                                                          \
         _child->completed = 1;                                                                     \
+        (task)->not_resident += _child->not_resident;                                              \
         (task)->inline_child = NULL;                                                               \
         task_free(_child);                                                                         \
         (pt)->user = NULL;                                                                         \
@@ -2003,6 +1248,7 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
                 return _child_step;                                                                \
             }                                                                                      \
             _child->completed = 1;                                                                 \
+            (task)->not_resident += _child->not_resident;                                          \
             (task)->inline_child = NULL;                                                           \
             task_free(_child);                                                                     \
         }                                                                                          \
@@ -2031,8 +1277,8 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
  */
 #define PT_TASK_AWAITSELF(expr) TASK_AWAITEX(&(self->task), &(self->pt), io, expr)
 
-/** Wait for the read just queued (TASK_AWAIT_READ). A suspension point. */
-#define PT_TASK_AWAIT_READ() TASK_AWAIT_READ(&(self)->pt, io)
+/** Wait for the answer to an ask of `self` (TASK_AWAIT_READ). A suspension point. */
+#define PT_TASK_AWAIT_READ(ask) TASK_AWAIT_READ(&(self)->task, &(self)->pt, (ask))
 
 /** A frame showing `intent` at `percent` saying `caption`, then carry on
  *  (TASK_AWAIT_FRAME). A suspension point. */

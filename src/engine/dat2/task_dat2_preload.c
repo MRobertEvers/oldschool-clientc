@@ -319,6 +319,7 @@ CreateTask_Dat2IndexOpen(
 struct Task_Dat2PrefetchWave
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct Dat2BuildCache* bc;
     enum RSCache_Dat2Table table_id;
@@ -338,14 +339,14 @@ Task_Dat2PrefetchWave_Step(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueCachePrefetch(
-        io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
-    TASK_AWAIT_READ(&task->pt, io);
+        io->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
+    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
 
     /* Progress counts what was ASKED: a group the cache does not hold never
      * lands, and a bar that waited for it would never reach the end. */
     *task->landed += task->count;
-    *task->absent += task->count - ToriRS_IO_PrefetchLanded(io, 0);
-    ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+    *task->absent += task->count - ToriRS_IO_PrefetchLanded(&task->ask);
+    ToriRS_IO_ClearItem(&task->ask.item);
 
     PT_END(&task->pt);
 }
@@ -356,6 +357,7 @@ Task_Dat2PrefetchWave_Free(struct ToriRS_Task* task_base)
     struct Task_Dat2PrefetchWave* task = (struct Task_Dat2PrefetchWave*)task_base;
     /* Made in the arena at creation, so this never makes one mid-teardown. */
     ToriMem_Free(ToriRS_TaskMem(task_base), task->ids);
+    ToriRS_IO_Drop(&((struct Task_Dat2PrefetchWave*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 

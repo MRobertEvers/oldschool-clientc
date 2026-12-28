@@ -3266,10 +3266,10 @@ PlatformX_IO_BudgetStats(
 int
 PlatformX_IO_Process(
     struct PlatformX_IO* px,
-    struct ToriRS_IOBatch* io)
+    struct ToriRS_IODoor* door)
 {
     assert(px);
-    assert(io);
+    assert(door);
 
     int processed = 0;
     /* BUDGETED with a budget: every disk cache read joins the held list's
@@ -3282,9 +3282,9 @@ PlatformX_IO_Process(
 
     budget_note_walk(px);
     t0 = budget_now(px);
-    for( int i = 0; i < io->active_count; i++ )
+    for( int i = 0; i < door->active_count; i++ )
     {
-        struct ToriRS_IOItem* item = io->active[i];
+        struct ToriRS_IOItem* item = door->active[i];
 
         /* A write carries its payload in these two fields — see LoadItem —
          * a prefetch lends its id array the same way, and a launch, an
@@ -3357,7 +3357,6 @@ PlatformX_IO_Process(
         }
     }
 
-    ToriRS_IOBatch_Reset(io);
     budget_note_call(px, answered, budget_now(px) - t0);
     /* What was just held, and what was held before, while the ledger allows
      * (BUDGETED); everything (FLUSH, or no budget any more). */

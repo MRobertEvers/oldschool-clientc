@@ -26,11 +26,11 @@ Task_AssetLoad_Step(
     self->ended = 1;
     /* Not here because a read it needed (or an asset it awaited) was not
      * resident and nothing was fetched: passed up as that, never as a
-     * failure (ToriRS_IOItem::not_resident). */
+     * failure (ToriRS_Task::not_resident). */
     {
         bool const here = self->resident(self->data, self->key);
 
-        if( !here && self->task.io.not_resident > 0 )
+        if( !here && self->task.not_resident > 0 )
             Assets_NotResident(self->assets, self->key);
         else
             Assets_Finished(self->assets, self->key, here);
@@ -178,7 +178,8 @@ needed_now_waits(
     /* Its read is out, or what it read is being unpacked: the leaf a reads walk
      * is after. The queue resumes neither, so the walk may hand it on as
      * writable. */
-    if( nn->read && (task->io.pending || (task->parked && task->park.kind == TORIRS_TASK_WAIT_WORKER)) )
+    if( nn->read && task->parked &&
+        (task->park.kind == TORIRS_TASK_WAIT_READ || task->park.kind == TORIRS_TASK_WAIT_WORKER) )
         nn->read(nn->read_ud, (struct ToriRS_Task*)task);
     if( !task->parked )
         return;

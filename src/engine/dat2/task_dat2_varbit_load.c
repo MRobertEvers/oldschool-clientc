@@ -34,6 +34,7 @@
 struct Task_Dat2VarbitLoad
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct Dat2BuildCache* bc;
     struct VarPManager* varps;
@@ -149,15 +150,15 @@ Task_Dat2VarbitLoad_Step(
         if( task->ref->id_count > 1 )
         {
             ToriRS_IO_QueueCachePrefetch(
-                io,
-                0,
+                io->door,
+                &task->ask,
                 0,
                 task->addr.table,
                 TORIRS_IO_CACHE_DAT2,
                 task->ref->ids,
                 task->ref->id_count);
-            TASK_AWAIT_READ(&task->pt, io);
-            ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+            TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+            ToriRS_IO_ClearItem(&task->ask.item);
         }
 
         for( task->group_index = 0; task->group_index < task->ref->id_count; task->group_index++ )
@@ -281,6 +282,7 @@ Task_Dat2VarbitLoad_Free(struct ToriRS_Task* task_base)
     /* A walk torn down before its install still holds the table. */
     if( task->types )
         ToriMem_Free(ToriRS_TaskMem(task_base), task->types);
+    ToriRS_IO_Drop(&((struct Task_Dat2VarbitLoad*)task_base)->ask, task_base->completed);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

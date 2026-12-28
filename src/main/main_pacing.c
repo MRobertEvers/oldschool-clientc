@@ -198,7 +198,7 @@ web_boot_can_run_now(struct MainHost* host)
     /* A boot queued during this frame after its pump (the title swap's bake,
      * app_title_swap_if_pending) has not been seen by any pump yet: it is
      * neither waiting on a read nor parked, so the next frame runs it. */
-    return RS_ClientPhase_Booting(&host->app.phase) && head && !head->io.pending && !head->parked;
+    return RS_ClientPhase_Booting(&host->app.phase) && head && !head->parked;
 }
 
 void
