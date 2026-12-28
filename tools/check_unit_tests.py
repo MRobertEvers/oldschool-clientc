@@ -8,6 +8,14 @@ theirs could not) into its own object directory, never the shared ones, and
 run one after another. One line per test that did not pass, then a total;
 the exit status is non-zero when any failed.
 
+Ten targets go to one make (--group): make takes most of a second to read the
+makefile, which was six of the sixteen minutes when each target had a make of
+its own. The client is built first, with --jobs, so that a group finds its
+objects made; a group itself runs one target at a time. When a group fails,
+each of its targets is run again alone, and that run is the one that counts:
+every red target is named by itself, with its own log, and hides no other. A
+target that fails only in company is a failure too, of the group.
+
 Why it exists: until 2026-12-02 nothing ran these. No make target depended on
 them, no script called them, there is no CI, and twenty had rotted
 (logs/taskq/fix_broken_tests/NOTES.md). A test nobody runs is not a test.
@@ -90,6 +98,8 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=int(os.environ.get("UNIT_TESTS_TIMEOUT", "300")))
     parser.add_argument("--only", nargs="*", default=os.environ.get("UNIT_TESTS_ONLY", "").split() or None,
                         help="run just these targets from the list (or UNIT_TESTS_ONLY='a b')")
+    parser.add_argument("--group", type=int, default=int(os.environ.get("UNIT_TESTS_GROUP", "10")),
+                        help="how many targets one make is given (1: each its own)")
     args = parser.parse_args()
 
     if args.obj_base.startswith("build_opt") or args.obj_base in ("build", "build_es", "build_opt_es"):
@@ -118,41 +128,83 @@ def main() -> int:
         f"PLATFORM_TARGET={args.obj_base}/torirs",
     ]
 
+    verbose = bool(os.environ.get("UNIT_TESTS_VERBOSE"))
+
+    def run_make(goals: list[str], log: Path, jobs: int, timeout: int) -> tuple[int | str, float]:
+        """make's exit status for `goals` ("timeout" past it), and the seconds."""
+        t0 = time.monotonic()
+        with log.open("w", encoding="utf-8") as out:
+            try:
+                code: int | str = subprocess.run(
+                    [args.make, "-C", str(SRC), "-k", f"-j{jobs}", *flavour, *goals],
+                    stdout=out, stderr=subprocess.STDOUT, env=env, timeout=timeout,
+                ).returncode
+            except subprocess.TimeoutExpired:
+                code = "timeout"
+        return code, time.monotonic() - t0
+
+    def report(name: str, code: int | str, spent: float, log: Path) -> None:
+        why = f"timed out after {args.timeout} s" if code == "timeout" else f"exit {code}"
+        failed.append(name)
+        print(f"FAIL {name} ({why}, {spent:.0f} s): {log}", flush=True)
+
     failed: list[str] = []
     skipped: list[str] = []
     linked: list[Path] = []
     started = time.monotonic()
     try:
+        runnable: list[str] = []
         for name, needs in tests:
             reason = provide_caches(needs, caches, linked)
             if reason:
                 print(f"SKIP {name}: {reason}", flush=True)
                 skipped.append(name)
+            else:
+                runnable.append(name)
+
+        size = max(1, args.group)
+        if len(runnable) > size:
+            # Not a test: what it cannot build, the tests that need it report.
+            code, spent = run_make([f"{args.obj_base}/torirs"], logs / "client.log", args.jobs, 3600)
+            if verbose or code != 0:
+                print(f"client built first: exit {code} ({spent:.0f} s): {logs / 'client.log'}", flush=True)
+
+        for at in range(0, len(runnable), size):
+            group = runnable[at:at + size]
+            if len(group) == 1:
+                log = logs / f"{group[0]}.log"
+                code, spent = run_make(group, log, args.jobs, args.timeout)
+                if code != 0:
+                    report(group[0], code, spent, log)
+                elif verbose:
+                    print(f"pass {group[0]} ({spent:.1f} s)", flush=True)
                 continue
-            log = logs / f"{name}.log"
-            t0 = time.monotonic()
-            with log.open("w", encoding="utf-8") as out:
-                try:
-                    code = subprocess.run(
-                        [args.make, "-C", str(SRC), f"-j{args.jobs}", *flavour, name],
-                        stdout=out, stderr=subprocess.STDOUT, env=env, timeout=args.timeout,
-                    ).returncode
-                except subprocess.TimeoutExpired:
-                    code = "timeout"
-            spent = time.monotonic() - t0
-            if code != 0:
-                failed.append(name)
-                print(f"FAIL {name} ({'timed out after ' + str(args.timeout) + ' s' if code == 'timeout' else 'exit ' + str(code)}, "
-                      f"{spent:.0f} s): {log}", flush=True)
-            elif os.environ.get("UNIT_TESTS_VERBOSE"):
-                print(f"pass {name} ({spent:.1f} s)", flush=True)
+
+            group_log = logs / f"group_{at // size + 1:02d}.log"
+            code, spent = run_make(group, group_log, 1, args.timeout * len(group))
+            if code == 0:
+                if verbose:
+                    print(f"pass {' '.join(group)} ({spent:.1f} s)", flush=True)
+                continue
+            red = len(failed)
+            for name in group:
+                log = logs / f"{name}.log"
+                code, spent = run_make([name], log, args.jobs, args.timeout)
+                if code != 0:
+                    report(name, code, spent, log)
+                elif verbose:
+                    print(f"pass {name} ({spent:.1f} s, alone)", flush=True)
+            if len(failed) == red:
+                failed.append(f"group {at // size + 1}")
+                print(f"FAIL group {at // size + 1}: {' '.join(group)}: one of them fails when they run in "
+                      f"one make, and each passes alone: {group_log}", flush=True)
     finally:
         for link in linked:
             if link.is_symlink():
                 link.unlink()
 
     total = time.monotonic() - started
-    passed = len(tests) - len(failed) - len(skipped)
+    passed = len(runnable) - sum(1 for name in failed if name in runnable)
     print(f"check-unit-tests: {passed} passed, {len(failed)} failed, {len(skipped)} skipped "
           f"of {len(tests)} in {total:.0f} s (OPT=0, {args.obj_base})")
     return 1 if failed else 0
