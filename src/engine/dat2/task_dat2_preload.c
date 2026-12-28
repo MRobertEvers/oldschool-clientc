@@ -141,6 +141,7 @@ table_from_name(
         { "models", RSCACHE_DAT2_TABLE_MODELS },
         { "animations", RSCACHE_DAT2_TABLE_ANIMATIONS },
         { "skeletons", RSCACHE_DAT2_TABLE_SKELETONS },
+        { "animayas", RSCACHE_DAT2_TABLE_ANIMAYAS },
         { "maps", RSCACHE_DAT2_TABLE_MAPS },
         { "clientscript", RSCACHE_DAT2_TABLE_CLIENTSCRIPT },
         { "dbtableindex", RSCACHE_DAT2_TABLE_DBTABLE_INDEX },
