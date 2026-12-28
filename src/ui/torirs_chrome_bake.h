@@ -70,8 +70,8 @@ struct ToriRSChromeBakeImage
  * otherwise (a whole q, bitmap text) from the 1x cells, which at q = 4, 8, 12
  * is the bake's own tier pixel for pixel.
  *
- * `out` is overwritten; its glyph masks are allocated here and belong to the
- * caller (ToriDraw_FontFree releases them), and its `coverage` flag is set
+ * `out` is overwritten; its glyph masks are allocated here in ToriMem_Ui() and
+ * belong to the caller, who frees each there, and its `coverage` flag is set
  * (coverage is 0..255 per pixel). Each call counts one atlas build
  * (ToriRSChromeBake_GlyphAtlasBuilds).
  *

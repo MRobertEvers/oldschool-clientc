@@ -191,7 +191,7 @@ font_masks_free(struct ToriDraw_Font* font)
 {
     for( int gi = 0; gi < TORIDRAW_FONT_GLYPH_COUNT; gi++ )
     {
-        free(font->glyph_alpha[gi]);
+        ToriMem_Free(ToriMem_Ui(), font->glyph_alpha[gi]);
         font->glyph_alpha[gi] = NULL;
     }
 }
