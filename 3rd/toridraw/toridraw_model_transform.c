@@ -266,10 +266,14 @@ ToriDraw_ModelHeapBytes(const struct ToriDraw_Model* model)
             total += (size_t)model->vertex_count * sizeof(vertexint_t);
         if( cold->original_face_alphas )
             total += (size_t)model->face_count * sizeof(alphaint_t);
-        total += model_normals_bytes(cold->normals);
-        total += model_normals_bytes(cold->merged_normals);
-        total += model_bones_bytes(cold->vertex_bones);
-        total += model_bones_bytes(cold->face_bones);
+        if( cold->normals )
+            total += model_normals_bytes(cold->normals);
+        if( cold->merged_normals )
+            total += model_normals_bytes(cold->merged_normals);
+        if( cold->vertex_bones )
+            total += model_bones_bytes(cold->vertex_bones);
+        if( cold->face_bones )
+            total += model_bones_bytes(cold->face_bones);
 
         if( cold->animaya_vertex_count > 0 && cold->animaya_group_counts )
         {
