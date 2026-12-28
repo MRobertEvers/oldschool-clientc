@@ -221,6 +221,7 @@ fixture_open(
     Dat2BuildCache_AttachAssets(f->bc, f->assets);
     f->threads = threads;
     f->worker = ToriPlatform_WorkerThread_New();
+    ToriPlatform_WorkerThread_Start(f->worker);
     f->coop = CoopBridge_New(f->background.queue, f->parallel.queue, f->worker);
     CacheProvider_SetCoop(f->provider, f->coop);
     f->scene = ToriDraw_SceneNew(TORIDRAW_SCENE_FULL, TORIDRAW_SCRATCH_BUFFER_LOW_2K);

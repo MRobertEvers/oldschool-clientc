@@ -84,6 +84,7 @@ rig_open(
     runner_open(rig, &rig->parallel, TASK_RUNNER_ROLE_PARALLEL);
     runner_open(rig, &rig->background, TASK_RUNNER_ROLE_BACKGROUND);
     rig->worker = ToriPlatform_WorkerThread_New();
+    ToriPlatform_WorkerThread_Start(rig->worker);
     rig->coop = CoopBridge_New(rig->background.queue, rig->parallel.queue, rig->worker);
     rig->allowed = allowed;
     CoopBridge_Pump(rig->coop, allowed);

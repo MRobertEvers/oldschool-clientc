@@ -1425,6 +1425,7 @@ hd_table_for_raster(const struct ToriDraw_RasterKernelHD* kernel)
         .face_sort = ToriDraw_FaceCullSortKernelGetDefault(),
         .raster = NULL,
         .raster_hd = kernel,
+        .frame = ToriDraw_FrameKernelGetPerModel(),
     };
 
     assert(kernel);

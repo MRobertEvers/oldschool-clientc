@@ -4,11 +4,14 @@
  * send to each).
  *
  * The thread itself is a platform mailbox (Platform_Worker_*: a pthread, a
- * Win32 thread, a Web Worker). This starts it at the first need, keeps it
+ * Win32 thread, a Web Worker). This starts it when startup says so, keeps it
  * for the session, stops it at the end, and sorts the blocks it sends back
  * into one queue per subsystem, in the order they came.
  */
 #include "platform/platform_worker_thread.h"
+
+#include "platform/platform_features.h"
+#include "platform/platform_worker_share.h"
 
 #include "coop/coop_wire.h"
 #include "coop/kinds/coop_kinds.h"
@@ -146,27 +149,42 @@ ToriPlatform_WorkerThread_SetHeapLimit(
     thread->heap_limit = heap_bytes;
 }
 
+int
+ToriPlatform_WorkerThread_Start(struct ToriPlatform_WorkerThread* thread)
+{
+    assert(thread);
+    assert(!thread->worker);
+    assert(!thread->lost);
+    if( ToriPlatform_WorkerThread_Budget(thread)->workers <= 0 )
+        return 0;
+    /* The statics a sealed task reads are made here, on the game thread,
+     * before the thread exists. */
+    Coop_KindsPrepare();
+    thread->worker = Platform_Worker_Start(thread->budget.heap_bytes);
+    if( !thread->worker )
+    {
+        thread->lost = 1;
+        return 0;
+    }
+    thread->generation++;
+    return 1;
+}
+
+int
+ToriPlatform_WorkerThread_Running(struct ToriPlatform_WorkerThread const* thread)
+{
+    assert(thread);
+    return thread->worker && !thread->lost;
+}
+
 struct Platform_Worker*
 ToriPlatform_WorkerThread_Worker(
     struct ToriPlatform_WorkerThread* thread,
     uint32_t* generation)
 {
     assert(thread);
-    if( thread->lost || ToriPlatform_WorkerThread_Budget(thread)->workers <= 0 )
+    if( !ToriPlatform_WorkerThread_Running(thread) )
         return NULL;
-    if( !thread->worker )
-    {
-        /* The statics a sealed task reads are made here, on the game thread,
-         * before the thread exists. */
-        Coop_KindsPrepare();
-        thread->worker = Platform_Worker_Start(thread->budget.heap_bytes);
-        if( !thread->worker )
-        {
-            thread->lost = 1;
-            return NULL;
-        }
-        thread->generation++;
-    }
     if( generation )
         *generation = thread->generation;
     return thread->worker;
@@ -276,4 +294,39 @@ ToriPlatform_WorkerThread_Allowed(struct ToriPlatform_WorkerThread const* thread
 {
     assert(thread);
     return thread->allowed;
+}
+
+/* What the worker is offered: its half of the call. */
+struct DrawTogether
+{
+    void (*work)(void* argument, int worker);
+    void* argument;
+};
+
+static void
+draw_together_there(void* argument)
+{
+    struct DrawTogether const* const together = argument;
+
+    together->work(together->argument, 1);
+}
+
+void
+ToriPlatform_WorkerThread_DrawTogether(
+    struct ToriPlatform_WorkerThread* thread,
+    void (*work)(void* argument, int worker),
+    void* argument)
+{
+    struct DrawTogether together = { work, argument };
+    int shared;
+
+    assert(thread);
+    assert(work);
+    assert(ToriPlatform_Features_Here()->worker_uses & TORIPLATFORM_WORKER_USE_RENDERER);
+    shared = thread->allowed && ToriPlatform_WorkerThread_Running(thread);
+    if( shared )
+        Platform_WorkerShare_Open(thread->worker, draw_together_there, &together);
+    work(argument, 0);
+    if( shared )
+        Platform_WorkerShare_Close(thread->worker);
 }

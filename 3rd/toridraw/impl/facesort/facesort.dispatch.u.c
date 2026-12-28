@@ -1,6 +1,8 @@
 #ifndef TORIDRAW_FACESORT_DISPATCH_U_C
 #define TORIDRAW_FACESORT_DISPATCH_U_C
 
+#include "census/relaxed_count.h"
+
 /*
  * WHAT BOTH SORT LANES SHARE: the model inputs, the two emitters, the entries.
  *
@@ -160,7 +162,7 @@ face_order_small_bitonic_radix(
          toridraw_face_priorities_uniform(in->face_priorities, in->face_count)) )
     {
         if( in->face_priorities )
-            g_toridraw_prio_uniform_models++;
+            TORIDRAW_RELAXED_COUNT(g_toridraw_prio_uniform_models, 1);
         toridraw_face_sort_bitonic_radix_lane_emit(keys, n, scene->tmp_face_order);
         scene->tmp_face_order_count = n;
         return;
@@ -170,7 +172,7 @@ face_order_small_bitonic_radix(
         int priority_depths[12] = { 0 };
         int counts[12] = { 0 };
 
-        g_toridraw_prio_varied_models++;
+        TORIDRAW_RELAXED_COUNT(g_toridraw_prio_varied_models, 1);
         partition_and_accumulate_faces_by_priority_keys(
             scene, keys, n, priority_depths, counts, in->face_priorities);
         scene->tmp_face_order_count =

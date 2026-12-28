@@ -41,6 +41,9 @@ THROUGH = [
     (r"impl/raster/span/span\.tex\.gates\.", "tex.plane.alpha"),
     (r"impl/raster/span/span\.tex\.", "tex.plane.opaque"),
     (r"impl/raster/span/span\.gouraudhsllightness\.alpha\.", "blend.linear4.alpha"),
+    # Whole frames have a program of their own.
+    (r"(impl/frame|kernels)/frame\.", "bench/globalraster"),
+    (r"kernels/table\.software_(reverse|bands|sheets)\.", "bench/globalraster"),
     (r"families/projection\.parallel", "project.parallel"),
     (r"families/projection\.perspective", "project.perspective"),
     (r"impl/raster/asm/tri\.(flat|gouraudhsllightness|tex)\.presorted\.aarch(64|32)\.S$", "the run_ kernels"),
@@ -74,6 +77,8 @@ def main() -> int:
             name = f[len("kernels/"):].removesuffix(".u.c")
             if name in objects:
                 counts["pipeline"] += 1
+            elif any(re.search(rule, f) for rule, _ in THROUGH):
+                counts["through"] += 1
             else:
                 missing.append(f)
         elif reason:

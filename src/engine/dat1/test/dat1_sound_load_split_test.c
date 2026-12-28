@@ -150,6 +150,7 @@ lane_open(
     /* As App_Init has it: sealed tasks in the background queue's time, or on
      * the platform's worker. */
     lane->worker = ToriPlatform_WorkerThread_New();
+    ToriPlatform_WorkerThread_Start(lane->worker);
     lane->coop = CoopBridge_New(lane->background.queue, lane->parallel.queue, lane->worker);
     CacheProvider_SetCoop(lane->provider, lane->coop);
     CoopBridge_Pump(lane->coop, 0);

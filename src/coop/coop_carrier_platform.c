@@ -77,7 +77,7 @@ carrier_send(
     struct ToriPlatform_WorkerThread* const thread = ((struct PlatformCarrier*)carrier)->thread;
 
     assert(msg.loop == 1);
-    /* It would not start, or died: `alive` says so from here on. */
+    /* It died since it was looked at: `alive` says so from here on. */
     if( !ToriPlatform_WorkerThread_Worker(thread, NULL) )
         CoopParcel_Free(msg.parcel);
     else

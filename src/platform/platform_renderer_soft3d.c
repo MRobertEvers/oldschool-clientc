@@ -161,6 +161,16 @@ struct ToriPlatform_Renderer_Soft3D_Scratch
     struct Soft3DDepthTranslucent* depth_translucent;
     int depth_translucent_count;
     int depth_translucent_cap;
+    /* The painter's world of the open 3D pass, farthest first, for a frame kernel
+     * that needs all of it (soft3d_world_record). */
+    struct ToriDraw_FrameModel* world_models;
+    int world_model_count;
+    int world_model_cap;
+    /* What frame kernels keep between frames. NULL until a frame is drawn through one
+     * that keeps anything. */
+    struct ToriDraw_FrameState* frame_state;
+    /* Who draws with this thread, as told (SetWorkers); this thread alone until then. */
+    struct ToriDraw_FrameWorkers workers;
 };
 
 /* floor(v * num / den) for a positive den, negative v included. */
@@ -1613,6 +1623,153 @@ soft3d_depth_translucent_pass(struct ToriPlatform_Renderer_Soft3D* soft)
     scratch->depth_translucent_count = 0;
 }
 
+/* ---- The painter's frame kernel ----------------------------------------- *
+ *
+ * The one ToriDraw recommends for the threads there are to draw with
+ * (ToriDraw_KernelGetSoftwareForWorkers), unless the environment names another:
+ * TORIRS_SOFT3D_FRAME=models|reverse|bands|sheets. The picture
+ * is one and the same; toridraw_frame_kernel.h says how they differ.
+ */
+
+/* The painter's table with the named frame kernel, or NULL for a name that is none. */
+static const struct ToriDraw_Kernel*
+soft3d_painter_kernel_by_name(char const* name, size_t length)
+{
+    assert(name);
+    if( length == 6 && memcmp(name, "models", 6) == 0 )
+        return ToriDraw_KernelGetStock();
+    if( length == 7 && memcmp(name, "reverse", 7) == 0 )
+        return ToriDraw_KernelGetSoftwareReverse();
+    if( length == 5 && memcmp(name, "bands", 5) == 0 )
+        return ToriDraw_KernelGetSoftwareBands();
+    if( length == 6 && memcmp(name, "sheets", 6) == 0 )
+        return ToriDraw_KernelGetSoftwareSheets();
+    return NULL;
+}
+
+/* The painter's world's table. Compatibility and the segment walk draw another
+ * picture, which only the stock table has; neither is a frame kernel's to replace. */
+static const struct ToriDraw_Kernel*
+soft3d_painter_kernel(struct ToriPlatform_Renderer_Soft3D_Scratch const* scratch)
+{
+    static char const* name;
+    static bool asked;
+    const struct ToriDraw_Kernel* named;
+
+    if( !asked )
+    {
+        asked = true;
+        name = getenv("TORIRS_SOFT3D_FRAME");
+        if( name && !soft3d_painter_kernel_by_name(name, strlen(name)) )
+        {
+            TORIRS_REPORT(
+                "soft3d: TORIRS_SOFT3D_FRAME=%s is not one of models, reverse, bands, sheets\n", name);
+            name = NULL;
+        }
+    }
+    /* A probe that watches single models needs them drawn one at a time. */
+    if( soft3d_dbg_needs_models() )
+        return ToriDraw_KernelGetStock();
+    if( !name )
+        return ToriDraw_KernelGetSoftwareForWorkers(scratch->workers.count);
+    if( ToriDraw_RasterGetCompat() || ToriDraw_RasterGetSegment() )
+        return ToriDraw_KernelGetStock();
+    named = soft3d_painter_kernel_by_name(name, strlen(name));
+    assert(named);
+    return named;
+}
+
+/* The table this frame's opaque world draws through. */
+static const struct ToriDraw_Kernel*
+soft3d_world_kernel(struct ToriPlatform_Renderer_Soft3D const* soft)
+{
+    if( !soft->depth && !soft->rszbuffer && ToriDraw_FrameAbEnabled() )
+        return &soft->kernel_ab[ToriDraw_FrameAbArm()];
+    return soft->kernel;
+}
+
+/*
+ * Keep a model for a frame kernel that needs the whole frame.
+ *
+ * The model stands in its pose until the frame ends: a pose is the element's own, and
+ * a frame hands an element over once (torirs_frame.c, "The one place a frame poses a
+ * model"). A flattened deck model is the frame's own too. The pick cannot wait: the
+ * frame kernel never projects a hidden model, and what is hidden from the eye is not
+ * hidden from the menu.
+ */
+static void
+soft3d_world_record(
+    struct ToriPlatform_Renderer_Soft3D* soft,
+    struct ToriRS_RenderCommand_Model const* cmd,
+    const struct ToriDraw_Kernel* kernel)
+{
+    struct ToriPlatform_Renderer_Soft3D_Scratch* const scratch = soft->scratch;
+
+    if( soft->pick_enabled )
+    {
+        int const point[2] = { soft->pick_mouse_x, soft->pick_mouse_y };
+
+        ToriRS_PickHitsTestModel(
+            &soft->pick_hits, soft->scene, cmd, &soft->view_port_3d, &soft->camera_3d, point, kernel);
+    }
+    if( cmd->pick_only )
+        return;
+    if( scratch->world_model_count == 0 && soft3d_dbg_frame_check_armed() )
+        soft3d_dbg_frame_check_begin(soft);
+    if( scratch->world_model_count == scratch->world_model_cap )
+    {
+        /* By a quarter: a view holds from a few hundred models to some 1,500, and the
+         * list stays as long as the longest one was. */
+        int const cap = scratch->world_model_cap + scratch->world_model_cap / 4 + 256;
+        struct ToriDraw_FrameModel* const grown = ToriMem_Realloc(
+            ToriMem_Render(), scratch->world_models, (size_t)cap * sizeof(*grown));
+
+        assert(grown);
+        scratch->world_models = grown;
+        scratch->world_model_cap = cap;
+    }
+    scratch->world_models[scratch->world_model_count].handle = cmd->model;
+    scratch->world_models[scratch->world_model_count].position = cmd->position;
+    scratch->world_model_count++;
+}
+
+/*
+ * Draw the kept models. At END_3D, and in the middle of a pass whenever something that
+ * is no model is about to be drawn: a tile mark lies between the ground under it and
+ * whatever stands on it, so what came before it has to be in the picture and what
+ * comes after goes over it. The next model starts a list of its own.
+ */
+static void
+soft3d_world_draw(struct ToriPlatform_Renderer_Soft3D* soft)
+{
+    struct ToriPlatform_Renderer_Soft3D_Scratch* const scratch = soft->scratch;
+    struct ToriDraw_Frame frame;
+
+    if( scratch->world_model_count == 0 )
+        return;
+    /* ABLATION (TORIRS_ABL_NORASTER): everything decided, no pixels written. */
+    if( soft3d_dbg_abl_noraster() )
+    {
+        scratch->world_model_count = 0;
+        return;
+    }
+    if( !scratch->frame_state )
+        scratch->frame_state = ToriDraw_FrameStateNew(&scratch->workers);
+    memset(&frame, 0, sizeof(frame));
+    frame.models = scratch->world_models;
+    frame.model_count = scratch->world_model_count;
+    frame.scene = soft->scene;
+    frame.view_port = &soft->view_port_3d;
+    frame.camera = &soft->camera_3d;
+    frame.pixels = (toripixel_t*)soft->pixels;
+    if( soft3d_dbg_frame_check_armed() )
+        frame.pixels = (toripixel_t*)g_soft3d_frame_check.pixels;
+    ToriDraw_RenderFrame(scratch->frame_state, &frame, soft3d_world_kernel(soft));
+    if( soft3d_dbg_frame_check_armed() )
+        soft3d_dbg_frame_check_end(soft, frame.model_count);
+    scratch->world_model_count = 0;
+}
+
 static void
 soft3d_draw_model(
     struct ToriPlatform_Renderer_Soft3D* soft,
@@ -1626,18 +1783,21 @@ soft3d_draw_model(
     assert(cmd);
     if( !soft->has_3d )
         return;
-    if( soft->translucent_pass )
-        kernel = soft->kernel_translucent;
-    else if( !soft->depth && !soft->rszbuffer && ToriDraw_FrameAbEnabled() )
-        kernel = &soft->kernel_ab[ToriDraw_FrameAbArm()];
-    else
-        kernel = soft->kernel;
+    kernel = soft->translucent_pass ? soft->kernel_translucent : soft3d_world_kernel(soft);
     if( cmd->model.kind == TORIDRAWMK_NONE )
         return;
 
     /* ABLATION (TORIRS_ABL_NOMODELS): the whole 3D pass, deleted. */
     if( soft3d_dbg_abl_nomodels() )
         return;
+
+    if( kernel->frame->flags & TORIDRAW_FRAME_KERNEL_FLAG_WHOLE_FRAME )
+    {
+        soft3d_world_record(soft, cmd, kernel);
+        if( soft3d_dbg_frame_check_armed() && !cmd->pick_only )
+            soft3d_dbg_frame_check_model(soft, cmd);
+        return;
+    }
 
     position = cmd->position;
     cull = ToriDraw_RenderModel1ProjectWithTable(
@@ -1920,6 +2080,7 @@ ToriPlatform_Renderer_Soft3D_New(void)
     assert(soft);
     soft->scratch = ToriMem_Calloc(ToriMem_Render(), 1, sizeof(*soft->scratch));
     assert(soft->scratch);
+    soft->scratch->workers = *ToriDraw_FrameWorkersGetCaller();
     return soft;
 }
 
@@ -1941,6 +2102,8 @@ ToriPlatform_Renderer_Soft3D_Free(struct ToriPlatform_Renderer_Soft3D* soft)
         ToriMem_Free(ToriMem_Render(), soft->scratch->column_sums);
         ToriMem_Free(ToriMem_Render(), soft->scratch->rszbuffer_models);
         ToriMem_Free(ToriMem_Render(), soft->scratch->depth_translucent);
+        ToriMem_Free(ToriMem_Render(), soft->scratch->world_models);
+        ToriDraw_FrameStateFree(soft->scratch->frame_state);
         ToriMem_Free(ToriMem_Render(), soft->scratch->half);
         for( int i = 0; i < SOFT3D_SEGMENT_CACHES; i++ )
         {
@@ -1951,6 +2114,7 @@ ToriPlatform_Renderer_Soft3D_Free(struct ToriPlatform_Renderer_Soft3D* soft)
         ToriMem_Free(ToriMem_Render(), soft->scratch);
     }
     soft3d_dbg_pixowner_release();
+    soft3d_dbg_frame_check_release();
     ToriMem_Free(ToriMem_Render(), soft);
 }
 
@@ -1990,7 +2154,7 @@ ToriPlatform_Renderer_Soft3D_Init(
      * against this scene and provisions the scratch its three stages need, so
      * "I selected the presorting painter and did not get it" is a line on
      * stderr here rather than a shape in a profile later. */
-    soft->kernel = ToriDraw_KernelTake(scene, ToriDraw_KernelGetStock());
+    soft->kernel = ToriDraw_KernelTake(scene, soft3d_painter_kernel(scratch));
     soft3d_dbg_frame_ab_kernels_init(soft);
     soft->pixels = pixels;
     soft->width = width;
@@ -2108,6 +2272,31 @@ soft3d_rszbuffer_translucent_pass(struct ToriPlatform_Renderer_Soft3D* soft)
     scratch->rszbuffer_model_count = 0;
 }
 
+/* True for the command kinds that put pixels in the framebuffer, as opposed to
+ * state transitions and resource loads. Kept beside the dispatcher's switch so
+ * the two cannot drift apart; the NOCHROME ablation reads it, and so does
+ * the 3D pass, which draws what it has kept before anything else draws. */
+static int
+soft3d_cmd_is_draw(enum ToriRS_RenderCommandKind kind)
+{
+    switch( kind )
+    {
+    case TORIRSRC_DRAW_MODEL:
+    case TORIRSRC_DRAW_MODEL_WIDGET:
+    case TORIRSRC_SPRITE:
+    case TORIRSRC_FONT:
+    case TORIRSRC_LINE:
+    case TORIRSRC_CLEAR_RECT:
+    case TORIRSRC_FILL_RECT:
+    case TORIRSRC_POLYGON_BEGIN:
+    case TORIRSRC_POLYGON_POINT:
+    case TORIRSRC_POLYGON_END:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
 void
 ToriPlatform_Renderer_Soft3D_Execute(
     struct ToriPlatform_Renderer_Soft3D* soft,
@@ -2116,6 +2305,8 @@ ToriPlatform_Renderer_Soft3D_Execute(
     assert(soft);
     assert(cmd);
 
+    if( soft->has_3d && cmd->kind != TORIRSRC_DRAW_MODEL && soft3d_cmd_is_draw(cmd->kind) )
+        soft3d_world_draw(soft);
     switch( cmd->kind )
     {
     case TORIRSRC_BEGIN_3D:
@@ -2144,6 +2335,7 @@ ToriPlatform_Renderer_Soft3D_Execute(
                 soft->scene, &soft->camera_3d, soft->view_port_3d.stride, soft->height);
         soft->scratch->rszbuffer_model_count = 0;
         soft->scratch->depth_translucent_count = 0;
+        soft->scratch->world_model_count = 0;
         /* The skybox sits behind the painter's scene at the eye (deob
          * class135.method5696 at 0,0,0); a depth world has no such "behind". */
         if( cmd->u.begin_3d.skybox.kind != TORIDRAWMK_NONE && !soft->depth && !soft->rszbuffer )
@@ -2164,6 +2356,7 @@ ToriPlatform_Renderer_Soft3D_Execute(
         break;
 
     case TORIRSRC_END_3D:
+        soft3d_world_draw(soft);
         if( soft->rszbuffer )
             soft3d_rszbuffer_translucent_pass(soft);
         if( soft->depth )
@@ -2275,30 +2468,6 @@ ToriPlatform_Renderer_Soft3D_Execute(
     }
 }
 
-/* True for the command kinds that put pixels in the framebuffer, as opposed to
- * state transitions and resource loads. Kept beside the dispatcher's switch so
- * the two cannot drift apart; the NOCHROME ablation is what reads it. */
-static int
-soft3d_cmd_is_draw(enum ToriRS_RenderCommandKind kind)
-{
-    switch( kind )
-    {
-    case TORIRSRC_DRAW_MODEL:
-    case TORIRSRC_DRAW_MODEL_WIDGET:
-    case TORIRSRC_SPRITE:
-    case TORIRSRC_FONT:
-    case TORIRSRC_LINE:
-    case TORIRSRC_CLEAR_RECT:
-    case TORIRSRC_FILL_RECT:
-    case TORIRSRC_POLYGON_BEGIN:
-    case TORIRSRC_POLYGON_POINT:
-    case TORIRSRC_POLYGON_END:
-        return 1;
-    default:
-        return 0;
-    }
-}
-
 /* `ToriPlatform_Renderer_Soft3D_Execute`, a world model's draw under the
  * editor's WORLD_DRAW phase (frame_stats.h). */
 static void
@@ -2309,7 +2478,9 @@ soft3d_execute_measured(
     assert(soft);
     assert(cmd);
 
-    if( cmd->kind == TORIRSRC_DRAW_MODEL || cmd->kind == TORIRSRC_DRAW_MODEL_WIDGET )
+    /* END_3D among them: a world that was kept is drawn there. */
+    if( cmd->kind == TORIRSRC_DRAW_MODEL || cmd->kind == TORIRSRC_DRAW_MODEL_WIDGET ||
+        cmd->kind == TORIRSRC_END_3D )
     {
         uint64_t const t_model = FrameStats_Now();
         ToriPlatform_Renderer_Soft3D_Execute(soft, cmd);
@@ -2867,6 +3038,37 @@ ToriPlatform_Renderer_Soft3D_SetDepth(
     soft->kernel = ToriDraw_KernelTake(soft->scene, ToriDraw_KernelGetSoftwareZBufferedOpaque());
     soft->kernel_translucent =
         ToriDraw_KernelTake(soft->scene, ToriDraw_KernelGetSoftwareZBufferedTranslucent());
+}
+
+void
+ToriPlatform_Renderer_Soft3D_SetWorkers(
+    struct ToriPlatform_Renderer_Soft3D* soft,
+    const struct ToriDraw_FrameWorkers* workers)
+{
+    assert(soft);
+    assert(soft->scratch);
+    assert(workers);
+    assert(workers->count > 0);
+    assert(workers->run);
+    assert(workers->yield);
+    /* Between passes: the state holds the frame in hand. */
+    assert(!soft->has_3d);
+    ToriDraw_FrameStateFree(soft->scratch->frame_state);
+    soft->scratch->frame_state = NULL;
+    soft->scratch->workers = *workers;
+}
+
+void
+ToriPlatform_Renderer_Soft3D_SetWorldKernel(
+    struct ToriPlatform_Renderer_Soft3D* soft,
+    const struct ToriDraw_Kernel* table)
+{
+    assert(soft);
+    assert(soft->scene);
+    assert(table);
+    assert(!soft->depth);
+    assert(!soft->rszbuffer);
+    soft->kernel = ToriDraw_KernelTake(soft->scene, table);
 }
 
 void

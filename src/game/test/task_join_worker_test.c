@@ -163,6 +163,8 @@ rig_open(
     ToriRS_TaskQueue_SetDeferred(rig->background.queue);
     if( where != WHERE_HERE )
         rig->worker = ToriPlatform_WorkerThread_New();
+    if( rig->worker )
+        ToriPlatform_WorkerThread_Start(rig->worker);
     rig->allowed = where == WHERE_WORKER;
     rig->coop = CoopBridge_New(rig->background.queue, rig->parallel.queue, rig->worker);
     if( rig->worker )

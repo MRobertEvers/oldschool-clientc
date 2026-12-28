@@ -7,11 +7,14 @@
  * The platform gives the client (at most) one worker thread: a native thread
  * (platform_worker_pthread.c, platform_worker_win32.c) or a Web Worker
  * (platform_worker_web.js). This object is the platform's hold on it, one per
- * App: it creates the thread when a subsystem's sender first needs it, keeps
- * it for the session -- an idle subsystem does not take it down -- and stops
- * it only when the App ends (ToriPlatform_WorkerThread_Free); a thread that
- * dies is lost for the session, for every subsystem at once. Nothing else
- * starts, stops or owns it.
+ * App. STARTUP decides whether the run should have the thread and starts it
+ * (ToriPlatform_WorkerThread_Start, once; main/main_boot_worker.c); a
+ * subsystem is given the running thread or none, and shares it. None may
+ * start one, here or of its own: how many threads the client runs is one
+ * number, decided in one place. The thread is kept for the session -- an idle
+ * subsystem does not take it down -- and stops only when the App ends
+ * (ToriPlatform_WorkerThread_Free); one that dies is lost for the session,
+ * for every subsystem at once.
  *
  * On the thread run the SUBSYSTEMS registered with the platform
  * (platform_worker.h, platform_worker_host.c). Each has a channel number on
@@ -74,9 +77,20 @@ ToriPlatform_WorkerThread_SetHeapLimit(
     size_t heap_bytes);
 
 /*
- * The running thread, started now if it is not (the budget's heap): NULL when
- * the device has none to give, the platform could not start one, or it died
- * earlier this session (it is never started again then). `*generation` (may
+ * Start the thread, with the budget's heap. Startup's to call, once, with
+ * everything that could forbid it known; 0 when the device has none to give or
+ * the platform could not start one.
+ */
+int
+ToriPlatform_WorkerThread_Start(struct ToriPlatform_WorkerThread* thread);
+
+/* It was started and has not been seen to die. */
+int
+ToriPlatform_WorkerThread_Running(struct ToriPlatform_WorkerThread const* thread);
+
+/*
+ * The running thread: NULL when startup started none, or it died earlier this
+ * session (it is never started again then). `*generation` (may
  * be NULL) is the thread's start count: a subsystem's sender whose
  * subsystem keeps a setup sends it when the generation it set up is not
  * this one.
@@ -139,5 +153,18 @@ ToriPlatform_WorkerThread_SetAllowed(
 
 int
 ToriPlatform_WorkerThread_Allowed(struct ToriPlatform_WorkerThread const* thread);
+
+/*
+ * A renderer's work, on a platform whose thread takes it
+ * (TORIPLATFORM_WORKER_USE_RENDERER, platform_features.h): work(argument, 0) here
+ * and, if the worker is free to come, work(argument, 1) there at the same time;
+ * back when both are. Here alone when the run may not use the worker this frame
+ * (ToriPlatform_WorkerThread_SetAllowed) or it has died.
+ */
+void
+ToriPlatform_WorkerThread_DrawTogether(
+    struct ToriPlatform_WorkerThread* thread,
+    void (*work)(void* argument, int worker),
+    void* argument);
 
 #endif

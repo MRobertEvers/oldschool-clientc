@@ -474,6 +474,7 @@ same_on_worker(
     int differ = 0;
     int const half_way = kill_at >= 0 && kill_at <= set->case_count / 2;
 
+    ToriPlatform_WorkerThread_Start(thread);
     while( (ended = KindsRun_Step(run)) < set->case_count )
     {
         if( kill_at >= 0 && ended >= kill_at )

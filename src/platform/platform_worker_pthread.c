@@ -14,9 +14,11 @@
 #include "coop/coop_wire.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker_host.h"
+#include "platform/platform_worker_share.h"
 
 #include <assert.h>
 #include <pthread.h>
+#include <sched.h>
 #include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -82,6 +84,12 @@ struct Platform_Worker
     int stop;
     int killed;
     int state;
+    /* platform_worker_share.h: what is offered (NULL: nothing), whether the worker is
+     * doing it, and the game thread's wait for that. */
+    void (*share_work)(void* argument);
+    void* share_argument;
+    int share_inside;
+    pthread_cond_t share_done;
 };
 
 static void
@@ -193,8 +201,24 @@ worker_main(void* arg)
         struct CoopWire* reply;
 
         pthread_mutex_lock(&worker->lock);
-        while( !worker->stop && !worker->killed && worker->in.count == 0 && !busy )
+        while( !worker->stop && !worker->killed && worker->in.count == 0 && !busy && !worker->share_work )
             pthread_cond_wait(&worker->wake, &worker->lock);
+        if( worker->share_work && !worker->stop && !worker->killed )
+        {
+            void (*const work)(void* argument) = worker->share_work;
+            void* const argument = worker->share_argument;
+
+            /* Taken: once, however long the share stays open. */
+            worker->share_work = NULL;
+            worker->share_inside = 1;
+            pthread_mutex_unlock(&worker->lock);
+            work(argument);
+            pthread_mutex_lock(&worker->lock);
+            worker->share_inside = 0;
+            pthread_cond_signal(&worker->share_done);
+            pthread_mutex_unlock(&worker->lock);
+            continue;
+        }
         if( worker->stop || worker->killed )
         {
             pthread_mutex_unlock(&worker->lock);
@@ -243,12 +267,14 @@ Platform_Worker_Start(size_t heap_bytes)
     worker->heap_bytes = heap_bytes;
     pthread_mutex_init(&worker->lock, NULL);
     pthread_cond_init(&worker->wake, NULL);
+    pthread_cond_init(&worker->share_done, NULL);
     worker->state = PLATFORM_WORKER_READY;
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, NATIVE_WORKER_STACK_BYTES);
     if( pthread_create(&worker->thread, &attr, worker_main, worker) != 0 )
     {
         pthread_attr_destroy(&attr);
+        pthread_cond_destroy(&worker->share_done);
         pthread_cond_destroy(&worker->wake);
         pthread_mutex_destroy(&worker->lock);
         ToriMem_Free(ToriMem_Net(), worker);
@@ -336,7 +362,44 @@ Platform_Worker_Stop(struct Platform_Worker* worker)
     pthread_join(worker->thread, NULL);
     list_free_all(&worker->in);
     list_free_all(&worker->out);
+    pthread_cond_destroy(&worker->share_done);
     pthread_cond_destroy(&worker->wake);
     pthread_mutex_destroy(&worker->lock);
     ToriMem_Free(ToriMem_Net(), worker);
+}
+
+/* ---- platform_worker_share.h --------------------------------------------- */
+
+void
+Platform_WorkerShare_Open(
+    struct Platform_Worker* worker,
+    void (*work)(void* argument),
+    void* argument)
+{
+    assert(worker);
+    assert(work);
+    pthread_mutex_lock(&worker->lock);
+    assert(!worker->share_work);
+    assert(!worker->share_inside);
+    worker->share_work = work;
+    worker->share_argument = argument;
+    pthread_cond_signal(&worker->wake);
+    pthread_mutex_unlock(&worker->lock);
+}
+
+void
+Platform_WorkerShare_Close(struct Platform_Worker* worker)
+{
+    assert(worker);
+    pthread_mutex_lock(&worker->lock);
+    worker->share_work = NULL;
+    while( worker->share_inside )
+        pthread_cond_wait(&worker->share_done, &worker->lock);
+    pthread_mutex_unlock(&worker->lock);
+}
+
+void
+Platform_WorkerShare_Yield(void)
+{
+    sched_yield();
 }

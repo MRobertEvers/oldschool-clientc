@@ -13,9 +13,9 @@
  *                        CoopWorker_Subsystem).
  *
  * The game thread's hold on the thread is platform/platform_worker_thread.h
- * (one per App): it starts the thread when a subsystem's sender first needs
- * it, sorts what comes back by subsystem, and stops it at the end of the
- * session -- or loses it if it dies, for every subsystem at once.
+ * (one per App): startup has it start the thread, or not; it sorts what comes
+ * back by subsystem, and stops the thread at the end of the session -- or loses it
+ * if it dies, for every subsystem at once.
  *
  * Below that is the MAILBOX, one per platform: nothing here waits and
  * nothing is shared. The game thread posts a block and, later, takes one; a
@@ -39,6 +39,11 @@
  *   any build without a thread       platform_worker_none.c: the budget is 0.
  *
  * platform_worker_thread.c is the only caller of the mailbox.
+ *
+ * THE ONE EXCEPTION to "nothing is shared" is the renderer (the owner, 2026-12-28):
+ * where the platform's chart says the thread takes renderer work
+ * (platform_features.h), it helps draw a frame in the game thread's own memory
+ * (platform_worker_share.h). Engine work never shares.
  */
 
 #include <stddef.h>

@@ -339,7 +339,7 @@ soft3d_dbg_frame_ab_end(void)
 
 /*
  * The two arms of the in-frame A/B, from the environment. Each starts as a
- * copy of the held kernel and takes a face-sort kernel by name and a batch
+ * copy of the stock kernel and takes a face-sort kernel by name and a batch
  * setting, so an arm differs from the baseline in exactly what was named.
  */
 static int
@@ -363,6 +363,9 @@ soft3d_dbg_face_sort_kernel_by_name(const char* name, size_t len)
     return NULL;
 }
 
+static const struct ToriDraw_Kernel*
+soft3d_painter_kernel_by_name(char const* name, size_t length);
+
 static void
 soft3d_dbg_frame_ab_kernels_init(struct ToriPlatform_Renderer_Soft3D* soft)
 {
@@ -379,8 +382,11 @@ soft3d_dbg_frame_ab_kernels_init(struct ToriPlatform_Renderer_Soft3D* soft)
      * OWN stage-2 slot; this used to copy the raster kernel and overwrite its
      * deprecated projection/face_sort pair, which made this harness the last
      * reader keeping those two fields alive. */
+    /* The stock table, not the held one: an arm that names a sort or a raster times
+     * that stage, which a whole-frame kernel would draw over. TORIDRAW_FRAME_AB_FRAME
+     * names those. */
     for( arm = 0; arm < 2; arm++ )
-        soft->kernel_ab[arm] = *soft->kernel;
+        soft->kernel_ab[arm] = *ToriDraw_KernelGetStock();
 
     v = getenv("TORIDRAW_FRAME_AB_KERNELS");
     if( v )
@@ -415,14 +421,159 @@ soft3d_dbg_frame_ab_kernels_init(struct ToriPlatform_Renderer_Soft3D* soft)
                                               ? ToriDraw_RasterKernelSDGetBranching()
                                               : ToriDraw_RasterKernelSDGetBranchingPerFace();
     }
+    v = getenv("TORIDRAW_FRAME_AB_FRAME");
+    if( v )
+    {
+        const char* comma = strchr(v, ',');
+        const char* names[2] = { v, comma ? comma + 1 : v };
+        size_t lens[2] = { comma ? (size_t)(comma - v) : strlen(v),
+                           comma ? strlen(comma + 1) : strlen(v) };
+        for( arm = 0; arm < 2; arm++ )
+        {
+            const struct ToriDraw_Kernel* const named =
+                soft3d_painter_kernel_by_name(names[arm], lens[arm]);
+
+            /* A misspelt arm would time one kernel against itself. */
+            assert(named);
+            soft->kernel_ab[arm].frame = named->frame;
+            if( named->frame->flags & TORIDRAW_FRAME_KERNEL_FLAG_DRAWS_BRANCHING )
+                soft->kernel_ab[arm].raster = named->raster;
+        }
+    }
     /* Init runs again on every relayout; say it once. */
     if( ToriDraw_FrameAbEnabled() && !announced++ )
         TORIRS_REPORT(
-            "soft3d: frame A/B arms: A face_sort=%s batch=%d, B face_sort=%s batch=%d\n",
+            "soft3d: frame A/B arms: A face_sort=%s batch=%d frame=%s, B face_sort=%s batch=%d "
+            "frame=%s\n",
             soft->kernel_ab[0].face_sort->name,
             soft->batch_ab[0],
+            soft->kernel_ab[0].frame->name,
             soft->kernel_ab[1].face_sort->name,
-            soft->batch_ab[1]);
+            soft->batch_ab[1],
+            soft->kernel_ab[1].frame->name);
+}
+
+/* ---- frame kernel check (TORIRS_SOFT3D_FRAME_CHECK=1) -------------------- *
+ *
+ * With a frame kernel that keeps the world until END_3D, draw each model as it
+ * arrives as well, through the C painter, and compare the two pictures. What it can
+ * see that no still scene can: a model that stood in another pose, or had gone, by the
+ * time the kept list was drawn. The frame shown is the painter's.
+ * TORIRS_SOFT3D_FRAME_CHECK_OUT=<path> keeps the first pair that differ, as
+ * <path>.painter.ppm and <path>.kernel.ppm.
+ */
+static bool
+soft3d_dbg_frame_check_armed(void)
+{
+    static int armed = -1;
+    if( armed < 0 )
+        armed = getenv("TORIRS_SOFT3D_FRAME_CHECK") ? 1 : 0;
+    return armed != 0;
+}
+
+static struct
+{
+    int* pixels;
+    size_t capacity;
+    long frames;
+    long wrong;
+    long models;
+} g_soft3d_frame_check;
+
+/* BEGIN_3D: the kernel under test starts from what the painter does. */
+static void
+soft3d_dbg_frame_check_begin(struct ToriPlatform_Renderer_Soft3D const* soft)
+{
+    size_t const need = (size_t)soft->stride * (size_t)soft->height;
+
+    if( g_soft3d_frame_check.capacity < need )
+    {
+        g_soft3d_frame_check.pixels = ToriMem_Realloc(
+            ToriMem_Render(), g_soft3d_frame_check.pixels, need * sizeof(int));
+        assert(g_soft3d_frame_check.pixels);
+        g_soft3d_frame_check.capacity = need;
+    }
+    memcpy(g_soft3d_frame_check.pixels, soft->pixels, need * sizeof(int));
+}
+
+static void
+soft3d_dbg_frame_check_model(
+    struct ToriPlatform_Renderer_Soft3D* soft,
+    struct ToriRS_RenderCommand_Model const* cmd)
+{
+    struct ToriDraw_Kernel painter = *ToriDraw_KernelGetSoftwarePainter();
+    struct ToriDraw_Position position = cmd->position;
+
+    /* The C kernels: the assembly rounds some edges its own way. */
+    painter.raster = ToriDraw_RasterKernelSDGetBranchingPerFace();
+    ToriDraw_RenderModelWithTable(
+        cmd->model, soft->scene, &position, &soft->view_port_3d, &soft->camera_3d, soft->pixels,
+        &painter);
+}
+
+static void
+soft3d_dbg_frame_check_write(
+    char const* out, char const* which, int const* pixels, int width, int height)
+{
+    char path[1024];
+    FILE* file;
+
+    snprintf(path, sizeof(path), "%s.%s.ppm", out, which);
+    file = fopen(path, "wb");
+    assert(file);
+    fprintf(file, "P6 %d %d 255\n", width, height);
+    for( int i = 0; i < width * height; i++ )
+    {
+        fputc(pixels[i] >> 16 & 0xFF, file);
+        fputc(pixels[i] >> 8 & 0xFF, file);
+        fputc(pixels[i] & 0xFF, file);
+    }
+    fclose(file);
+}
+
+/* END_3D, after the kernel drew `models` models into the other picture. */
+static void
+soft3d_dbg_frame_check_end(struct ToriPlatform_Renderer_Soft3D const* soft, int models)
+{
+    size_t const count = (size_t)soft->stride * (size_t)soft->height;
+    size_t different = 0;
+
+    for( size_t i = 0; i < count; i++ )
+        /* Colour alone. The top byte is nobody's: under a texture that has alpha the
+         * painter's own spans leave two different values in it. */
+        different += ((g_soft3d_frame_check.pixels[i] ^ soft->pixels[i]) & 0xFFFFFF) != 0;
+    g_soft3d_frame_check.frames++;
+    g_soft3d_frame_check.models += models;
+    if( different )
+    {
+        char const* const out = getenv("TORIRS_SOFT3D_FRAME_CHECK_OUT");
+
+        g_soft3d_frame_check.wrong++;
+        if( out && g_soft3d_frame_check.wrong == 1 )
+        {
+            soft3d_dbg_frame_check_write(out, "painter", soft->pixels, soft->stride, soft->height);
+            soft3d_dbg_frame_check_write(
+                out, "kernel", g_soft3d_frame_check.pixels, soft->stride, soft->height);
+        }
+        TORIRS_REPORT(
+            "soft3d: frame check: %lu pixels differ in world frame %ld\n",
+            (unsigned long)different,
+            g_soft3d_frame_check.frames);
+    }
+    if( g_soft3d_frame_check.frames % 100 == 0 )
+        TORIRS_REPORT(
+            "soft3d: frame check: %ld world frames, %ld wrong, %ld models a frame\n",
+            g_soft3d_frame_check.frames,
+            g_soft3d_frame_check.wrong,
+            g_soft3d_frame_check.models / g_soft3d_frame_check.frames);
+}
+
+static void
+soft3d_dbg_frame_check_release(void)
+{
+    ToriMem_Free(ToriMem_Render(), g_soft3d_frame_check.pixels);
+    g_soft3d_frame_check.pixels = NULL;
+    g_soft3d_frame_check.capacity = 0;
 }
 
 /* ---- pixel ownership (TORIRS_PIXOWNER=x0,x1,y0,y1[,RRGGBB]) -------------- *
@@ -802,6 +953,14 @@ static int
 soft3d_dbg_frame_walk_armed(void)
 {
     return soft3d_dbg_pixowner_armed() || soft3d_dbg_abl_nochrome();
+}
+
+/* Whether something armed asks about models one by one: who drew a pixel, whether one
+ * model was culled. A frame kernel that draws the world at once has no answer. */
+static bool
+soft3d_dbg_needs_models(void)
+{
+    return soft3d_dbg_pixowner_armed() || soft3d_dbg_draw_trace_min_vertices() > 0;
 }
 
 static void

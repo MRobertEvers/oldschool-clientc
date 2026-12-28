@@ -61,6 +61,8 @@ A painter frame is charged for world order as well as for drawing. A
 depth-buffered one is charged for the unordered visible list, which is all it
 needs. The `whole frame` lines add the two up.
 
+Frame kernels (`kernels/frame.*`) are timed by `../globalraster`.
+
 `make coverage` fails when a kernel file is timed by nothing, and prints the
 files this program knowingly leaves out.
 

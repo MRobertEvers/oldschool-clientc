@@ -742,8 +742,12 @@ bool
 MainRenderer_Built(enum ToriRS_RendererKind kind);
 unsigned
 MainRenderer_Available(struct MainHost* host);
+/* A device option as the last session saved it, read before the preferences
+ * load; `unsaved` when there is no saved file. */
 int
-MainRenderer_SavedPick(void);
+MainRenderer_SavedDeviceOption(
+    int option,
+    int unsaved);
 void
 MainRenderer_Publish(struct MainHost* host);
 bool
@@ -951,6 +955,11 @@ int
 MainBoot_Window(struct MainHost* host);
 void
 MainBoot_Audio(struct MainHost* host);
+
+/* main/main_boot_worker.c: whether this run has the background thread, and who is
+ * told of it. Once, after the last thing that can lock the frame clock. */
+void
+MainBoot_Worker(struct MainHost* host);
 
 /* main/main_sim.c */
 void

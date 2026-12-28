@@ -976,6 +976,7 @@ MAIN_SRCS = main.c \
 	main/main_boot_app.c \
 	main/main_boot_net.c \
 	main/main_boot_window.c \
+	main/main_boot_worker.c \
 	main/main_canvas.c \
 	main/main_config.c \
 	main/main_dump.c \
@@ -1962,6 +1963,7 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/coop/*.c $(SRC_DIR)
 	$(SRC_DIR)/platform/platform_web_worker_io.* $(SRC_DIR)/platform/platform_worker_io.h \
 	$(SRC_DIR)/platform/platform_worker_io_exec.c $(SRC_DIR)/platform/platform_map_keys.* \
 	$(SRC_DIR)/platform/platform_worker_thread.* $(SRC_DIR)/platform/platform_worker_host.* \
+	$(SRC_DIR)/platform/platform_features.* $(SRC_DIR)/platform/platform_worker_share.h \
 	$(SRC_DIR)/platform/platform_worker_none.c $(SRC_DIR)/platform/platform_web_worker_main.c \
 	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
 	$(SRC_DIR)/engine/png_decode.c $(SRC_DIR)/engine/png_decode.h \
@@ -1982,7 +1984,7 @@ WEB_WORKER_SRCS = $(TORIMEM_SRCS) $(COOP_SRCS) engine/png_decode.c \
 	$(filter-out library/cache_library_client.c,$(COOP_WORLD_SRCS)) \
 	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
-	platform/platform_worker_thread.c platform/platform_worker_host.c \
+	platform/platform_worker_thread.c platform/platform_features.c platform/platform_worker_host.c \
 	platform/platform_thread_stats.c platform/platform_worker_none.c platform/platform_web_worker_main.c
 # platform_worker_none.c: a worker has no worker to give, and with a budget of
 # 0 it could never start one.
@@ -6793,6 +6795,19 @@ test-soft3d-outline-cache: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/soft3d_outline_cache_test
 
+# Soft3D's world through each of ToriDraw's frame kernels: the picture and the picks of
+# one model after another, with a tile mark in the middle of the pass.
+.PHONY: test-soft3d-frame-kernel
+test-soft3d-frame-kernel: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
+		$(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/soft3d_frame_kernel_test $(TORIMEM_SRCS) \
+		platform/test/soft3d_frame_kernel_test.c \
+		platform/platform_renderer_soft3d.c \
+		render/torirs_frame.c render/torirs_pick.c \
+		render/torirs_polygon.c render/torirs_arc.c \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm -lpthread
+	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/soft3d_frame_kernel_test
+
 # The software renderers' speed check, which both launchers run: its village is the same
 # picture in every mode, and the painter is kept unless another is clearly faster.
 .PHONY: test-soft3d-check
@@ -7379,7 +7394,18 @@ test-coop-bridge: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 # alone, so that the sanitizer's build sees all of it.
 TASK_JOIN_WORKER_SRCS = $(filter-out coop/test/%,$(COOP_KINDS_TEST_SRCS)) \
 	game/test/task_join_worker_test.c game/rs_pending.c engine/asset_requests.c coop/bridge/coop_bridge.c coop/bridge/coop_fetch.c
-.PHONY: test-task-join-worker test-task-join-worker-tsan
+.PHONY: test-task-join-worker test-task-join-worker-tsan test-worker-share test-worker-share-tsan
+# The platform chart, and this build's row of it held to what its thread does: a
+# renderer's work shared with the worker while engine work runs on it too.
+WORKER_SHARE_SRCS = $(filter-out coop/test/%,$(COOP_KINDS_TEST_SRCS)) platform/test/worker_share_test.c
+test-worker-share: $(COOP_TEST_OBJS) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/worker_share_test \
+		$(WORKER_SHARE_SRCS) $(COOP_TEST_OBJS) $(COOP_TEST_LIBS)
+	./$(OBJ_DIR)/worker_share_test
+test-worker-share-tsan: $(COOP_TEST_OBJS) $(SANITIZER_SHIM) | $(OBJ_DIR)
+	$(COOP_SIM_CC) -O1 -g -fsanitize=thread -o $(OBJ_DIR)/worker_share_test_tsan $(WORKER_SHARE_SRCS) \
+		$(COOP_TEST_OBJS) $(COOP_TEST_LIBS)
+	$(SANITIZER_ENV) TSAN_OPTIONS=halt_on_error=1 ./$(OBJ_DIR)/worker_share_test_tsan
 test-task-join-worker: $(COOP_TEST_OBJS) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_join_worker_test \
 		$(TASK_JOIN_WORKER_SRCS) $(COOP_TEST_OBJS) $(COOP_TEST_LIBS)
@@ -10914,6 +10940,18 @@ test-kernel-matrix: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/bmp.o
 		$(OBJ_DIR)/bmp.o
 	./$(OBJ_DIR)/kernel_matrix_test
 
+# The frame slot (toridraw_frame_kernel.h): every table names one, and random frames
+# come out of `reverse`, `bands` and `sheets`, on one to five threads, as they do of
+# one model after another. FRAME_KERNEL_TEST_ARGS="<frames> <seed>" for more.
+FRAME_KERNEL_TEST_ARGS ?= 60
+.PHONY: test-frame-kernel
+test-frame-kernel: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/bmp.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) $(filter -fsanitize=%,$(LDFLAGS)) \
+		$(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/frame_kernel_test \
+		$(TORIDRAW_DIR)/toridraw_frame_kernel_test.c $(TORIDRAW_UNITY_LINK_OBJS) \
+		$(OBJ_DIR)/bmp.o $(ASAN_COMPAT_SRC) -lm -lpthread
+	$(RASTER_KERNEL_TEST_ENV) ./$(OBJ_DIR)/frame_kernel_test $(FRAME_KERNEL_TEST_ARGS)
+
 # Which kernel is fastest here: every one, on every ISA this machine can run.
 # It builds its own copies of the library, one per ISA, so it shares nothing
 # with this Makefile's objects. See 3rd/toridraw/bench/toribench/README.md.
@@ -11003,6 +11041,7 @@ TORIDRAW_KERNEL_TESTS = \
 	test-raster-kernel \
 	test-raster-kernel-altformat \
 	test-kernel-matrix \
+	test-frame-kernel \
 	check-kernel-names \
 	test-projection-kernel \
 	test-projected-bound \

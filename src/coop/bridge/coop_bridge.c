@@ -622,7 +622,7 @@ CoopBridge_Pump(
     assert(bridge->thread);
     dispatch = &bridge->hub.dispatch;
     if( worker_allowed && !bridge->hub.lost[WORKER] &&
-        ToriPlatform_WorkerThread_Budget(bridge->thread)->workers > 0 )
+        ToriPlatform_WorkerThread_Running(bridge->thread) )
         room = ToriPlatform_WorkerThread_Room(bridge->thread, TORIPLATFORM_WORKER_CHANNEL_COOP);
     /* A quarter of its memory is for what it keeps between them, its library's
      * caches the most of it. */

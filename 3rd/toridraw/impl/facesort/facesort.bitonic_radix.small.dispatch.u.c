@@ -82,6 +82,8 @@
 #ifndef TORIDRAW_FACE_SORT_BITONIC_RADIX_U_C
 #define TORIDRAW_FACE_SORT_BITONIC_RADIX_U_C
 
+#include "census/relaxed_count.h"
+
 #include "impl/facesort/facesort.bitonic_radix.small.dispatch.h"
 
 #include "graphics/batch_stats.h"
@@ -770,7 +772,7 @@ toridraw_radix_sort_depth(
         int sum = 0;
         assert(span >= 1);
         assert(span <= 256);
-        g_toridraw_radix_shallow_models++;
+        TORIDRAW_RELAXED_COUNT(g_toridraw_radix_shallow_models, 1);
         memset(count0, 0, (size_t)span * sizeof(count0[0]));
         for( i = 0; i < n; i++ )
         {
@@ -806,7 +808,7 @@ toridraw_radix_sort_depth(
 
         assert(bits >= 2);
         assert(bits <= 16);
-        g_toridraw_radix_two_pass_models++;
+        TORIDRAW_RELAXED_COUNT(g_toridraw_radix_two_pass_models, 1);
         memset(count0, 0, (size_t)n0 * sizeof(count0[0]));
         memset(count1, 0, (size_t)n1 * sizeof(count1[0]));
         for( i = 0; i < n; i++ )

@@ -203,7 +203,9 @@ MainBoot_Window(struct MainHost* host)
                                (photo && photo[0]);
             }
             ask.flag_kind = host->renderer.launch_flagged ? (int)flag_kind : -1;
-            ask.saved_pick = host->renderer.launch_flagged ? RS_CS2_RENDERER_LAUNCH_DEFAULT : MainRenderer_SavedPick();
+            ask.saved_pick = host->renderer.launch_flagged ? RS_CS2_RENDERER_LAUNCH_DEFAULT
+                : MainRenderer_SavedDeviceOption(
+                      RS_CS2_DEVICEOPTION_RENDERER, RS_CS2_RENDERER_LAUNCH_DEFAULT);
             for( int kind = 0; kind < TORIRS_RENDERER_KIND_COUNT; kind++ )
             {
                 if( !MainRenderer_Built((enum ToriRS_RendererKind)kind) )

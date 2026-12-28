@@ -9,7 +9,7 @@
 
 static struct ToriDraw_Kernel g_kernel_software_compat = {
     .name = "software-compat",
-    .raster = &g_compat_flat_kernel,
+    .raster = &g_compat_flat_kernel,    .frame = &g_frame_per_model,
 };
 
 const struct ToriDraw_Kernel*

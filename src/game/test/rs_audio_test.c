@@ -919,6 +919,7 @@ harness_init(
     harness->runner.role = TASK_RUNNER_ROLE_PARALLEL;
     harness->runner.parallel = 1;
     harness->worker = ToriPlatform_WorkerThread_New();
+    ToriPlatform_WorkerThread_Start(harness->worker);
     harness->coop = CoopBridge_New(harness->compute.queue, harness->task_queue, harness->worker);
     CacheProvider_SetCoop(harness->provider, harness->coop);
     g_coop = harness->coop;

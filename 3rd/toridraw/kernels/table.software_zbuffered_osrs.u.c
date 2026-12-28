@@ -14,12 +14,12 @@
 
 static struct ToriDraw_Kernel g_kernel_software_zbuffered_osrs_opaque = {
     .name = "software-zbuffered_osrs-opaque",
-    .raster = &g_zbuffered_osrs_opaque_kernel,
+    .raster = &g_zbuffered_osrs_opaque_kernel,    .frame = &g_frame_per_model,
 };
 
 static struct ToriDraw_Kernel g_kernel_software_zbuffered_osrs_translucent = {
     .name = "software-zbuffered_osrs-translucent",
-    .raster = &g_zbuffered_osrs_translucent_kernel,
+    .raster = &g_zbuffered_osrs_translucent_kernel,    .frame = &g_frame_per_model,
 };
 
 static const struct ToriDraw_Kernel*

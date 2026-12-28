@@ -262,7 +262,9 @@ MainRenderer_Available(struct MainHost* host)
  * (MainRenderer_FollowRequest asks for that restart). 0 when there is none.
  */
 int
-MainRenderer_SavedPick(void)
+MainRenderer_SavedDeviceOption(
+    int option,
+    int unsaved)
 {
     enum
     {
@@ -274,13 +276,15 @@ MainRenderer_SavedPick(void)
     char const* path = RS_Prefs_Path();
     FILE* file;
     size_t size;
-    int pick;
+    int value;
 
+    assert(option >= 0);
+    assert(option < RS_CS2_OPTION_MAX);
     if( !path )
-        return RS_CS2_RENDERER_LAUNCH_DEFAULT;
+        return unsaved;
     file = fopen(path, "rb");
     if( !file )
-        return RS_CS2_RENDERER_LAUNCH_DEFAULT;
+        return unsaved;
     data = ToriMem_Alloc(ToriMem_Process(), DATA_MAX);
     assert(data);
     prefs = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*prefs));
@@ -289,10 +293,10 @@ MainRenderer_SavedPick(void)
     fclose(file);
     RS_Prefs_Defaults(prefs);
     RS_Prefs_Decode(prefs, data, (int)size);
-    pick = prefs->options[RS_CS2_OPTION_DEVICE][RS_CS2_DEVICEOPTION_RENDERER];
+    value = prefs->options[RS_CS2_OPTION_DEVICE][option];
     ToriMem_Free(ToriMem_Process(), prefs);
     ToriMem_Free(ToriMem_Process(), data);
-    return pick;
+    return value;
 }
 
 #if defined(__EMSCRIPTEN__)
@@ -562,7 +566,7 @@ MainRenderer_FollowRequest(struct MainHost* host)
             renderer_refuse(host, request);
         }
         /* Only a new window presents that way (Android): the pick is in the
-         * store, so the restart boots into it (MainRenderer_SavedPick). */
+         * store, so the restart boots into it (MainRenderer_SavedDeviceOption). */
         else if( !PlatformWindow_PresentAvailable(host->platform, MainRenderer_WindowPresent(wanted)) )
         {
             if( !host->renderer.restart_asked )

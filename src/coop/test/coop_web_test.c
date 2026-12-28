@@ -36,6 +36,7 @@ cwt_begin(int on_worker)
     if( on_worker )
     {
         g_thread = ToriPlatform_WorkerThread_New();
+        ToriPlatform_WorkerThread_Start(g_thread);
         g_carrier = CoopCarrierPlatform_New(g_thread);
     }
     g_run = KindsRun_New(&g_set, g_carrier);

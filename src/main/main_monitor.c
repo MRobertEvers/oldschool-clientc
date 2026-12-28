@@ -149,7 +149,6 @@ main_monitor_worker_post(
 
     assert(host);
     thread = host->app.worker_thread;
-    /* Never ToriPlatform_WorkerThread_Worker: that would start one. */
     if( !thread )
         return false;
     state = ToriPlatform_WorkerThread_State(thread);

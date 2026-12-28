@@ -84,6 +84,12 @@ mergeInto(LibraryManager.library, {
     HEAPU32[(out + 4) >> 2] = mb * 1024 * 1024;
   },
 
+  /* platform_worker_share.h: this worker has a memory of its own, so it cannot
+   * help draw the page's picture, and the chart says so (platform_features.c). */
+  Platform_WorkerShare_Open: function () { abort('a browser worker shares no memory'); },
+  Platform_WorkerShare_Close: function () { abort('a browser worker shares no memory'); },
+  Platform_WorkerShare_Yield: function () { },
+
   Platform_Worker_Start__deps: ['$TORIRS_WORKER'],
   Platform_Worker_Start: function (heapBytes) {
     const handle = TORIRS_WORKER.next++;

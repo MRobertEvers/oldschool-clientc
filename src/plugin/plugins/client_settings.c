@@ -41,6 +41,7 @@
 #define CS_ID_SCALING_NOW "scaling_now"
 #define CS_ID_SCALING_HOW "scaling_how"
 #define CS_ID_WORKER_THREAD "worker_thread"
+#define CS_ID_WORKER_THREAD_NOTE "worker_thread_note"
 #define CS_SCALE_ROWS 13
 #define CS_FILTER_ROWS 3
 #define CS_STRETCH_ROWS 3
@@ -1750,6 +1751,15 @@ cs_describe(struct ToriRS_PorcelainDescribe* describe, void* user)
         row.on_action = cs_toggle_worker_thread;
         row.user = state;
         Porcelain_Row(describe, &row);
+        /* The thread is started when the client starts or not at all. */
+        if( value == 0 )
+        {
+            memset(&row, 0, sizeof(row));
+            row.key = CS_ID_WORKER_THREAD_NOTE;
+            row.kind = PORCELAIN_ROW_LABEL;
+            row.text = "If it was off at launch, on takes effect at the next launch.";
+            Porcelain_Row(describe, &row);
+        }
     }
 
     cs_display_signature(api, state->display_seen, sizeof(state->display_seen));

@@ -21,7 +21,7 @@
 static struct ToriDraw_Kernel g_kernel_hd_zbuffered = {
     .name = "hd-zbuffered",
     .raster = NULL,
-    .raster_hd = NULL,
+    .raster_hd = NULL,    .frame = &g_frame_per_model,
 };
 
 const struct ToriDraw_Kernel*

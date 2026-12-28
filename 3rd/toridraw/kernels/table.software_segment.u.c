@@ -16,7 +16,7 @@
 
 static struct ToriDraw_Kernel g_kernel_software_segment = {
     .name = "software-segment",
-    .raster = &g_stock_segment_kernel,
+    .raster = &g_stock_segment_kernel,    .frame = &g_frame_per_model,
 };
 
 const struct ToriDraw_Kernel*

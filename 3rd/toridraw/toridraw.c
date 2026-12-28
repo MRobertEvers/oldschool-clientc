@@ -1390,6 +1390,14 @@ sd_kernel_zbuffered_variant(const struct ToriDraw_RasterKernelSD* kernel)
 #include "kernels/facesort.bucket.u.c"
 #include "kernels/facesort.bitonic_radix.u.c"
 #include "kernels/sd.gpu.u.c"
+#include "kernels/frame.per_model.u.c"
+#if TORIDRAW_FRAME_COVERAGE
+#include "impl/frame/frame.reverse.u.c"
+#include "impl/frame/frame.bands.u.c"
+#include "kernels/frame.reverse.u.c"
+#include "kernels/frame.bands.u.c"
+#include "kernels/frame.sheets.u.c"
+#endif
 
 /* The prebaked tables, one file each. After the subkernels they name: each
  * refers to a kernel object defined above by address, so the tables are
@@ -1403,6 +1411,11 @@ sd_kernel_zbuffered_variant(const struct ToriDraw_RasterKernelSD* kernel)
 #include "kernels/table.sprite_baker.u.c"
 #include "kernels/table.hd_painter.u.c"
 #include "kernels/table.hd_zbuffered.u.c"
+#if TORIDRAW_FRAME_COVERAGE
+#include "kernels/table.software_reverse.u.c"
+#include "kernels/table.software_bands.u.c"
+#include "kernels/table.software_sheets.u.c"
+#endif
 // clang-format on
 
 const struct ToriDraw_RasterKernelSD*
@@ -1770,6 +1783,18 @@ ToriDraw_KernelGetStock(void)
                                         : ToriDraw_KernelGetSoftwarePainter();
 }
 
+const struct ToriDraw_Kernel*
+ToriDraw_KernelGetSoftwareForWorkers(int workers)
+{
+    assert(workers > 0);
+#if TORIDRAW_FRAME_COVERAGE
+    if( !ToriDraw_RasterGetCompat() && !ToriDraw_RasterGetSegment() )
+        return workers == 1 ? ToriDraw_KernelGetSoftwareReverse()
+                            : ToriDraw_KernelGetSoftwareBands();
+#endif
+    return ToriDraw_KernelGetStock();
+}
+
 /*
  * A name for a slot that has one, and a visible marker for a slot that does
  * not. Every kernel the library hands out is named; a caller assembling its
@@ -1812,7 +1837,7 @@ toridraw_kernel_log_armed(void)
  * hold the same table; a flag would report whichever took first and hide the
  * rest for the life of the program.
  *
- * So: report a CONFIGURATION the first time it is seen. Identity is the five
+ * So: report a CONFIGURATION the first time it is seen. Identity is the six
  * pointers a report is made of and nothing else, which is what makes an
  * override that swaps a stage without swapping the table --
  * ToriDraw_FaceSortSetBitonicRadix, the segment setter -- come out as the
@@ -1834,6 +1859,7 @@ struct toridraw_kernel_log_entry
     const struct ToriDraw_FaceCullSortKernel* sort;
     const struct ToriDraw_RasterKernelSD* raster;
     const struct ToriDraw_RasterKernelHD* raster_hd;
+    const struct ToriDraw_FrameKernel* frame;
 };
 
 static bool
@@ -1850,12 +1876,13 @@ toridraw_kernel_log_is_new(const struct ToriDraw_Kernel* table)
     entry.sort = table->face_sort;
     entry.raster = table->raster;
     entry.raster_hd = table->raster_hd;
+    entry.frame = table->frame;
 
     for( i = 0; i < seen_count; i++ )
     {
         if( seen[i].table == entry.table && seen[i].projection == entry.projection &&
             seen[i].sort == entry.sort && seen[i].raster == entry.raster &&
-            seen[i].raster_hd == entry.raster_hd )
+            seen[i].raster_hd == entry.raster_hd && seen[i].frame == entry.frame )
             return false;
     }
 
@@ -1907,6 +1934,8 @@ ToriDraw_KernelLogConfiguration(const struct ToriDraw_Kernel* table)
             kernel_name_or_unnamed(table->raster_hd->name));
     else
         fprintf(stderr, "toridraw: raster     : none -- stages 1 and 2 only\n");
+    assert(table->frame);
+    fprintf(stderr, "toridraw: frame      : %s\n", kernel_name_or_unnamed(table->frame->name));
 }
 
 const struct ToriDraw_Kernel*
@@ -2046,6 +2075,25 @@ ToriDraw_KernelValidate(
         }
     }
 
+    /* No default and no exception: a slot left empty is a table somebody forgot to
+     * finish, whichever pipeline it is for. */
+    if( !kernel->frame )
+    {
+        *why = "table names no frame kernel; ToriDraw_FrameKernelGetPerModel is the plain one";
+        return TORIDRAW_KERNEL_FIT_INCOMPATIBLE;
+    }
+    if( !kernel->frame->draw )
+    {
+        *why = "frame kernel has no draw function";
+        return TORIDRAW_KERNEL_FIT_INCOMPATIBLE;
+    }
+    if( (kernel->frame->flags & TORIDRAW_FRAME_KERNEL_FLAG_DRAWS_BRANCHING) &&
+        !(kernel->raster && (kernel->raster->flags & TORIDRAW_RASTER_KERNEL_FLAG_DRAWS_BRANCHING)) )
+    {
+        *why = "frame kernel draws the branching raster's pixels, and the table names another";
+        return TORIDRAW_KERNEL_FIT_INCOMPATIBLE;
+    }
+
     /* ---- DEGRADED: correct pixels, slower path. ---- */
 
     if( !small && (sort->needs & TORIDRAW_FACESORT_NEEDS_SMALL_SCENE) )
@@ -2069,6 +2117,107 @@ ToriDraw_KernelValidate(
     }
 
     return fit;
+}
+
+/* ---- Frames ----------------------------------------------------------- */
+
+static void
+frame_workers_run_caller(void* pool, void (*work)(void* argument, int worker), void* argument)
+{
+    (void)pool;
+    work(argument, 0);
+}
+
+static void
+frame_workers_yield_caller(void* pool)
+{
+    (void)pool;
+}
+
+const struct ToriDraw_FrameWorkers*
+ToriDraw_FrameWorkersGetCaller(void)
+{
+    static const struct ToriDraw_FrameWorkers caller = {
+        .count = 1,
+        .run = frame_workers_run_caller,
+        .yield = frame_workers_yield_caller,
+    };
+    return &caller;
+}
+
+#if !TORIDRAW_FRAME_COVERAGE
+/* Only the per-model kernel exists, and it keeps nothing. */
+struct ToriDraw_FrameState
+{
+    struct ToriDraw_FrameWorkers workers;
+};
+#endif
+
+struct ToriDraw_FrameState*
+ToriDraw_FrameStateNew(const struct ToriDraw_FrameWorkers* workers)
+{
+    struct ToriDraw_FrameState* state;
+
+    assert(workers);
+    assert(workers->count > 0);
+    assert(workers->count <= TORIDRAW_FRAME_WORKERS_MAX);
+    assert(workers->run);
+    assert(workers->yield);
+    state = TORIDRAW_CALLOC(1, sizeof(*state));
+    assert(state);
+    state->workers = *workers;
+    return state;
+}
+
+void
+ToriDraw_FrameStateFree(struct ToriDraw_FrameState* state)
+{
+    if( !state )
+        return;
+#if TORIDRAW_FRAME_COVERAGE
+    for( int i = 0; i < TORIDRAW_FRAME_WORKERS_MAX; i++ )
+    {
+        ToriDraw_SceneScratchViewFree(state->views[i]);
+        TORIDRAW_FREE(state->copies[i]);
+    }
+    frame_target_free(&state->screen);
+    TORIDRAW_FREE(state->screen.cover);
+    TORIDRAW_FREE(state->screen.full);
+    frame_pass_free(state->pass);
+#endif
+    TORIDRAW_FREE(state);
+}
+
+void
+ToriDraw_RenderFrame(
+    struct ToriDraw_FrameState* state,
+    const struct ToriDraw_Frame* frame,
+    const struct ToriDraw_Kernel* table)
+{
+    bool prepared;
+
+    assert(state);
+    assert(frame);
+    assert(frame->scene);
+    assert(frame->view_port);
+    assert(frame->camera);
+    assert(frame->pixels);
+    assert(table);
+    assert(table->frame);
+    if( frame->model_count == 0 )
+        return;
+    assert(frame->models);
+    /* For every kernel, not only those that ask: the SSE2 lane rounds a prepared
+     * camera's vertices differently from another's, and one frame must be one picture
+     * whichever kernel draws it. */
+    prepared = frame->scene->projection_prepared_camera_source == frame->camera;
+    if( !prepared )
+        ToriDraw_ScenePrepareProjectionCamera(frame->scene, frame->camera);
+    table->frame->draw(state, table, frame);
+    /* The block is known by its camera's address, which the caller may use for
+     * another camera next. */
+    if( !prepared )
+        ToriDraw_SceneClearProjectionCamera(frame->scene);
 }
 
 static inline int

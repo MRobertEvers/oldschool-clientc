@@ -5,6 +5,7 @@
  * See platform_worker.h.
  */
 #include "platform/platform_worker.h"
+#include "platform/platform_worker_share.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -64,4 +65,28 @@ Platform_Worker_Kill(struct Platform_Worker* worker)
 {
     (void)worker;
     assert(0 && "no worker on this platform");
+}
+
+void
+Platform_WorkerShare_Open(
+    struct Platform_Worker* worker,
+    void (*work)(void* argument),
+    void* argument)
+{
+    (void)worker;
+    (void)work;
+    (void)argument;
+    assert(0 && "no worker on this platform");
+}
+
+void
+Platform_WorkerShare_Close(struct Platform_Worker* worker)
+{
+    (void)worker;
+    assert(0 && "no worker on this platform");
+}
+
+void
+Platform_WorkerShare_Yield(void)
+{
 }

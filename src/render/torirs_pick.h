@@ -58,8 +58,28 @@ struct ToriRS_PickResult
     int hover_view_level;
 };
 
+struct ToriDraw_Camera;
+struct ToriDraw_Kernel;
+struct ToriDraw_Scene;
+struct ToriDraw_ViewPort;
+struct ToriRS_RenderCommand_Model;
+
 void
 ToriRS_PickHitsReset(struct ToriRS_PickHits* hits);
+
+/** Add `model` to `hits` if `point`, in the viewport's pixels, is on it: the tests a
+ *  lane makes of a model it has just projected, for a caller that has not. Projects
+ *  only a model whose bounds the point is in, through `kernel`, on the scene's
+ *  scratch; `camera` must be the one the scene's projection is prepared for. */
+void
+ToriRS_PickHitsTestModel(
+    struct ToriRS_PickHits* hits,
+    struct ToriDraw_Scene* scene,
+    struct ToriRS_RenderCommand_Model const* model,
+    struct ToriDraw_ViewPort* view_port,
+    struct ToriDraw_Camera* camera,
+    int const point[2],
+    const struct ToriDraw_Kernel* kernel);
 
 /** Append a raw hit; silently drops on overflow (matches pickset behavior). */
 void

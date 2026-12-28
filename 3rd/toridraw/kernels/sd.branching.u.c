@@ -29,7 +29,8 @@ static struct ToriDraw_RasterKernelSD g_stock_branching_kernel = {
      * branch on here. */
     .draw_model = toridraw_raster_walk_batched,
     .vtable = &g_stock_branching_vtable,
-    .flags = TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
+    .flags = TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING |
+             TORIDRAW_RASTER_KERNEL_FLAG_DRAWS_BRANCHING,
     /* Sorted, because this kernel sorts: the twin has to stand in for the
      * whole kernel, stage 2 included, not just for the fill. */
     .zbuffered_variant = &g_stock_sorted_zbuffered_kernel,

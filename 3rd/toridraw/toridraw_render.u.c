@@ -1,4 +1,5 @@
 #include "graphics/batch_stats.h"
+#include "census/relaxed_count.h"
 #include "graphics/dash_restrict.h"
 #include "graphics/div3.h"
 #include "census/proj_census.h"
@@ -1582,7 +1583,7 @@ ToriDraw_ProjectWithVTable(
 
     int cull = TORIDRAW_CULL_VISIBLE;
 
-    g_toridraw_project_census.calls++;
+    TORIDRAW_RELAXED_COUNT(g_toridraw_project_census.calls, 1);
     cull = ToriDraw_FastCull(
         scene, view_port, model, position, camera, &center_projection, NULL);
     if( cull != TORIDRAW_CULL_VISIBLE )
@@ -1590,12 +1591,12 @@ ToriDraw_ProjectWithVTable(
         if( cull == TORIDRAW_CULL_ERROR )
         {
             TORIDRAW_PROJECTION_CENSUS_COUNT(cull_error);
-            g_toridraw_project_census.cull_error++;
+            TORIDRAW_RELAXED_COUNT(g_toridraw_project_census.cull_error, 1);
         }
         else
         {
             TORIDRAW_PROJECTION_CENSUS_COUNT(cull_fast);
-            g_toridraw_project_census.cull_fast++;
+            TORIDRAW_RELAXED_COUNT(g_toridraw_project_census.cull_fast, 1);
         }
         return cull;
     }
@@ -1693,14 +1694,14 @@ ToriDraw_ProjectWithVTable(
     if( cull != TORIDRAW_CULL_VISIBLE )
     {
         TORIDRAW_PROJECTION_CENSUS_COUNT(cull_aabb);
-        g_toridraw_project_census.cull_aabb++;
+        TORIDRAW_RELAXED_COUNT(g_toridraw_project_census.cull_aabb, 1);
         return cull;
     }
 
     TORIDRAW_PROJECTION_CENSUS_COUNT(projected);
-    g_toridraw_project_census.projected++;
-    g_toridraw_project_census.projected_vertices += bound_vertex_count;
-    g_toridraw_project_census.tail_models += (bound_vertex_count & 3) != 0;
+    TORIDRAW_RELAXED_COUNT(g_toridraw_project_census.projected, 1);
+    TORIDRAW_RELAXED_COUNT(g_toridraw_project_census.projected_vertices, bound_vertex_count);
+    TORIDRAW_RELAXED_COUNT(g_toridraw_project_census.tail_models, (bound_vertex_count & 3) != 0);
 
     TORIDRAW_DBG_PROJECTION_PRINT(
         scene, hnd, position, view_port, camera, center_projection.z, may_clip);

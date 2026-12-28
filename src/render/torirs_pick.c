@@ -1,7 +1,10 @@
 #include "telemetry/telemetry.h"
 #include "torirs_pick.h"
 
+#include "render/torirs_render.h"
+#include "toridraw.h"
 #include "toridraw_element_id.h"
+#include "toridraw_raster_kernel.h"
 #include "world/world.h"
 #include "world/world_pickset.h"
 #include "world/worldview.h"
@@ -147,6 +150,66 @@ ToriRS_PickHitsAdd(
     hit->tile_z = tile_z;
     hit->tile_level = tile_level;
     hit->view_id = view_id;
+}
+
+/* The test a lane makes of a model it has just projected. */
+static bool
+pick_projected_hit(
+    struct ToriDraw_Scene* scene,
+    struct ToriRS_RenderCommand_Model const* model,
+    struct ToriDraw_ViewPort* view_port,
+    int const point[2])
+{
+    if( model->pick_aabb )
+        return ToriDraw_ProjectedModelBoxHitTest(scene, model->model, view_port, point[0], point[1]);
+    if( model->pick_terrain )
+        return ToriDraw_ProjectedTileMouseHitTest(scene, model->model, view_port, point[0], point[1]);
+    return ToriDraw_ProjectedModelMouseHitTest(scene, model->model, view_port, point[0], point[1]);
+}
+
+void
+ToriRS_PickHitsTestModel(
+    struct ToriRS_PickHits* hits,
+    struct ToriDraw_Scene* scene,
+    struct ToriRS_RenderCommand_Model const* model,
+    struct ToriDraw_ViewPort* view_port,
+    struct ToriDraw_Camera* camera,
+    int const point[2],
+    const struct ToriDraw_Kernel* kernel)
+{
+    struct ToriDraw_Position position;
+    bool inside = false;
+
+    assert(hits);
+    assert(scene);
+    assert(model);
+    assert(view_port);
+    assert(camera);
+    assert(point);
+    assert(kernel);
+    if( !model->pickable || model->element_id < 0 || model->model.kind == TORIDRAWMK_NONE )
+        return;
+    position = model->position;
+    if( ToriDraw_RenderModel1CullPoint(
+            model->model, scene, &position, view_port, camera, point[0], point[1], &inside) !=
+        TORIDRAW_CULL_VISIBLE )
+        return;
+    /* The box test is of a ray against a padded box, which may be hit from
+     * outside the bounds the cull made. */
+    if( !inside && !model->pick_aabb )
+        return;
+    if( ToriDraw_RenderModel1ProjectWithTable(
+            model->model, scene, &position, view_port, camera, kernel) != TORIDRAW_CULL_VISIBLE )
+        return;
+    if( pick_projected_hit(scene, model, view_port, point) )
+        ToriRS_PickHitsAdd(
+            hits,
+            model->element_id,
+            model->pick_terrain,
+            model->pick_tile_x,
+            model->pick_tile_z,
+            model->pick_tile_level,
+            model->pick_view);
 }
 
 /*

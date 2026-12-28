@@ -1,8 +1,9 @@
 # ToriDraw kernels
 
 Drawing a model is three stages — **project**, **cull + sort**, **raster** — and
-each has many variants. A caller selects one object that names all three and is
-otherwise unaware of them.
+a picture is many models, which the **frame** kernel puts together. Each has several
+variants. A caller selects one object that names all four and is otherwise unaware
+of them.
 
 ```c
 renderer->kernel = ToriDraw_KernelTake(scene, ToriDraw_KernelGetSoftwarePainter());
@@ -10,7 +11,14 @@ renderer->kernel = ToriDraw_KernelTake(scene, ToriDraw_KernelGetSoftwarePainter(
 
 That is the whole interface. `ToriDraw_KernelTake` validates the table against
 the scene it will draw into, reports if some stage will not be what the table's
-name implies, and provisions the scratch the three stages hand each other.
+name implies, and provisions the scratch the three stages hand each other. From there
+a caller either runs the stages itself, a model at a time, or hands the whole list
+over:
+
+```c
+state = ToriDraw_FrameStateNew(&workers);           /* once */
+ToriDraw_RenderFrame(state, &frame, renderer->kernel);
+```
 
 Names are not abbreviated. `projection` is not `proj`, `perspective` is not
 `persp`, and an axis that is off carries a value (`nomodulate`, `painter`,
@@ -51,9 +59,9 @@ name means a row, never a walk. The knob that picks `segment` is still spelled
 
 | tier | lives in | what it holds |
 |---|---|---|
-| 0–1 | `kernels/` | the tables a caller takes, and the three stage objects they name |
+| 0–1 | `kernels/` | the tables a caller takes, and the stage and frame objects they name |
 | 2 | `families/` | projection families: a mode, its near-clip rule, and the clip/noclip pair that rule selects between |
-| 3 | `impl/projection/`, `impl/facesort/`, `impl/raster/` | the math: per-ISA vertex kernels, sort lanes, span and triangle kernels |
+| 3 | `impl/projection/`, `impl/facesort/`, `impl/raster/`, `impl/frame/` | the math: per-ISA vertex kernels, sort lanes, span and triangle kernels, coverage |
 
 Three directories sit beside those tiers and are not part of them:
 `graphics/` holds what the kernels share — templates, step helpers, the winding
@@ -71,7 +79,9 @@ Nothing in tiers 0–2 contains a loop. They name and select; tier 3 draws.
 2. **Every slot is filled; NULL is a meaning, not a default.** A NULL projection
    or sort asserts. The legal NULLs are the raster slots: no SD raster (the GPU
    table), no HD raster (every SD table). A table names exactly one raster, and
-   which slot holds it says which pipeline the table is for.
+   which slot holds it says which pipeline the table is for. The frame slot has no
+   legal NULL, in any table: one with nothing special to do names
+   `ToriDraw_FrameKernelGetPerModel()`.
 3. **Traits, not pointer identity.** Capabilities and requirements are bits a
    kernel declares — `provides`/`needs`, `flags`, `zbuffered_variant`. Address
    comparison can only ever recognise the library's own kernels, and only until
@@ -117,6 +127,42 @@ declaration that the kernel has no traversal of its own, which is how the
 library knows not to ask the sort for a stash nothing would read.
 `zbuffered_osrs_opaque` / `zbuffered_osrs_translucent` own their walk (the client's
 face orders) and share one vtable; the pass is the kernel's `user_data`.
+
+**Frame** (`ToriDraw_FrameKernel`, `toridraw_frame_kernel.h`) is handed every model
+of a picture, farthest first, and draws it with the table's own projection and sort.
+
+| kernel | what it does | cores |
+|---|---|---|
+| `per_model` | one model after another, each over the last. Every table's default | 1 |
+| `reverse` | nearest first, one coverage bit per pixel: a pixel is written once, and a model, a triangle or a span that finds only covered pixels is skipped | 1 |
+| `bands` | workers turn models into triangle rows, sorted by screen band; then `reverse` runs on each band | any |
+| `sheets` | a worker draws a whole model on a sheet of its own; then each band puts the sheets together, nearest first | any |
+
+A renderer says how many threads it has and takes what
+`ToriDraw_KernelGetSoftwareForWorkers` returns: `reverse` for one, `bands` for more.
+`ToriDraw_KernelGetStock` stays the plain painter.
+
+What to know before touching one:
+
+- The last three fill triangles themselves and must draw what the `branching` raster
+  kernel's C draws, pixel for pixel. Whatever that kernel quantises (a palette lookup
+  every four pixels, a texture position every eight) stays anchored to the span's own
+  start, however much of the span is hidden. A change to a `branching` kernel's
+  arithmetic is a change to `impl/frame/` too, and `test-frame-kernel` says so.
+- They stand in for one raster, so a table that names another is refused
+  (`TORIDRAW_FRAME_KERNEL_FLAG_DRAWS_BRANCHING` against the raster flag of that name).
+- `TORIDRAW_FRAME_KERNEL_FLAG_WHOLE_FRAME`: they need the complete list. A renderer
+  that gets its models one by one keeps them until the pass ends, and draws what it
+  has kept before anything that is not a model goes on top (a tile mark).
+- What blends, and a model with a depth buffer of its own, needs what is behind it.
+  It is set aside with the pixels nothing nearer has covered, and put on at the end.
+- A masked four-pixel write rewrites the pixels it leaves alone. Past the end of a row
+  those can be the next row's first, which another core is drawing: `x_room` is where
+  such writes must stop. A picture cannot show that fault on every run; the thread
+  sanitizer does.
+- The library makes no threads. The caller lends them (`ToriDraw_FrameWorkers`), and
+  every extra worker projects and sorts on a scratch view of the scene.
+- They exist for XRGB8888 on a little-endian machine (`TORIDRAW_FRAME_COVERAGE`).
 
 ## The pixel format
 
@@ -188,7 +234,8 @@ branching references on all eight formats.
 on; `bench-toridraw-full` times every kernel. See
 [bench/toribench/README.md](bench/toribench/README.md). A new kernel file must be
 timed by something: `make -C src check-bench-toridraw` fails otherwise, and the
-fix is usually one row in `bench/toribench/tb_leaves.def`.
+fix is usually one row in `bench/toribench/tb_leaves.def`. Frame kernels have a
+program of their own, [bench/globalraster](bench/globalraster/README.md).
 
 ## Adding a variant
 
@@ -218,6 +265,7 @@ fix is usually one row in `bench/toribench/tb_leaves.def`.
 ```
 make -C src test-toridraw-kernels     # every proof, plus the name check
 make -C src test-kernel-matrix        # the cross-stage agreement test
+make -C src test-frame-kernel         # every frame kernel draws one picture
 make -C src test-segment-formats     # every raster family x all eight formats
 make -C src check-xtensa-asm          # the ESP32-S3 kernel still assembles
 ```

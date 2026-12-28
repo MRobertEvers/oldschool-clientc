@@ -16,7 +16,7 @@
 
 static struct ToriDraw_Kernel g_kernel_sprite_baker = {
     .name = "sprite-baker",
-    .raster = &g_stock_branching_perface_kernel,
+    .raster = &g_stock_branching_perface_kernel,    .frame = &g_frame_per_model,
 };
 
 const struct ToriDraw_Kernel*

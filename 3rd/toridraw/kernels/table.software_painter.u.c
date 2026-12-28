@@ -20,7 +20,7 @@
 
 static struct ToriDraw_Kernel g_kernel_software_painter = {
     .name = "software-painter",
-    .raster = &g_stock_branching_kernel,
+    .raster = &g_stock_branching_kernel,    .frame = &g_frame_per_model,
 };
 
 const struct ToriDraw_Kernel*

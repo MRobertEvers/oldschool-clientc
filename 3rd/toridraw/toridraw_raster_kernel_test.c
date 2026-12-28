@@ -372,7 +372,9 @@ test_typed_builtin_kernels(void)
     CHECK(sizeof(struct ToriDraw_RasterKernelHDVTable) ==
               6 * sizeof(ToriDraw_RasterKernelHDFaceFn),
           "HD vtable is not six typed slots");
-    check_sd_builtin_kernel(sd_branching, TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
+    check_sd_builtin_kernel(sd_branching,
+                            TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING |
+                                TORIDRAW_RASTER_KERNEL_FLAG_DRAWS_BRANCHING,
                             "SD branching");
     check_sd_builtin_kernel(sd_segment, TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
                             "SD segment");

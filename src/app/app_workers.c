@@ -52,8 +52,8 @@ app_workers_init(
     struct AppConfig const* cfg)
 {
     app->worker_thread = ToriPlatform_WorkerThread_New();
-    /* The revision's limit (RevConfig [memory] worker_heap_mb=), before any
-     * sender can start it. */
+    /* The revision's limit (RevConfig [memory] worker_heap_mb=), before startup
+     * starts it (main/main_boot_worker.c), if it does. */
     if( ((size_t)app->revconfig_profile.memory.worker_heap_mb << 20) > PLATFORM_WORKER_HEAP_MAX )
     {
         TORIRS_ERR("revconfig: [memory] worker_heap_mb=%d is over the most a worker may "

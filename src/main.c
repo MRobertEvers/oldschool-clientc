@@ -275,6 +275,7 @@ main_run(
     MainPacing_Init(host);
 
     MainBoot_Net(host);
+    MainBoot_Worker(host);
     MainBoot_ScriptSeed(host);
 
     MainSim_BootScenario(host);

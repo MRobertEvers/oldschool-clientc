@@ -29,7 +29,9 @@ struct ToriPlatform_Renderer_Soft3D
     /* Projection + face sort + raster, named by ONE object, taken once at
      * init through ToriDraw_KernelTake -- which is also where it is validated
      * against this scene -- and passed to every stage (the *WithTable
-     * entries). */
+     * entries). Its frame slot says how the painter's world is drawn: model by
+     * model as they arrive, or, for a kernel that needs the whole frame
+     * (TORIDRAW_FRAME_KERNEL_FLAG_WHOLE_FRAME), kept and drawn at END_3D. */
     const struct ToriDraw_Kernel* kernel;
     /*
      * The in-frame A/B (toridraw_frame_ab.h) with a TABLE per arm. Under
@@ -39,6 +41,9 @@ struct ToriPlatform_Renderer_Soft3D
      * knob leaves that stage the same in both arms. Every model of a frame
      * draws through the frame's arm, so the two arms alternate ABBA inside
      * one process and the run-to-run mode of the box subtracts out.
+     *
+     * TORIDRAW_FRAME_AB_FRAME=<A>,<B> names the frame kernel (`models` |
+     * `reverse` | `bands` | `sheets`), which also sets the raster it needs.
      *
      * A table by value, so an arm can name a different sort without touching
      * the process-wide object the getter handed out. This used to be a copy of
@@ -206,6 +211,34 @@ void
 ToriPlatform_Renderer_Soft3D_SetRsZBuffer(
     struct ToriPlatform_Renderer_Soft3D* soft,
     bool rszbuffer);
+
+/**
+ * Who may draw a frame's world together with the calling thread: startup's to say
+ * (main/main_boot_worker.c), which knows whether there is a background thread and
+ * whether it can take a renderer's work. The renderer starts no thread and asks for
+ * none. It decides how the painter's world is drawn, which is one picture either way:
+ * alone through ToriDraw's `reverse` frame kernel, with others through `bands`. A
+ * renderer nobody tells draws alone.
+ *
+ * `workers` is copied and kept from frame to frame; its pool must outlive the renderer
+ * or the next call. Between frames; the next Init takes the kernel.
+ *
+ * TORIRS_SOFT3D_FRAME=models|reverse|bands|sheets names the kernel whoever draws.
+ */
+void
+ToriPlatform_Renderer_Soft3D_SetWorkers(
+    struct ToriPlatform_Renderer_Soft3D* soft,
+    const struct ToriDraw_FrameWorkers* workers);
+
+/**
+ * Draw the painter's world through `table` instead of the one Init took: any table of
+ * ToriDraw's with the painter's raster, for the frame kernel it names. Call after
+ * Init, which resets it, and not with SetDepth or SetRsZBuffer.
+ */
+void
+ToriPlatform_Renderer_Soft3D_SetWorldKernel(
+    struct ToriPlatform_Renderer_Soft3D* soft,
+    const struct ToriDraw_Kernel* table);
 
 /**
  * Draw layout-space pixels into a scaled buffer from outside the command

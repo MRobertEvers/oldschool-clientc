@@ -213,6 +213,7 @@ tb_view_free(struct TbView* view)
         t->projection = lane->projection_;                                                         \
         t->face_sort = lane->sort_;                                                                \
         t->raster = lane->raster_;                                                                 \
+        t->frame = lane->frame_per_model;                                                          \
     }
 SD_TABLE(
     painter,
@@ -289,6 +290,7 @@ LIBRARY_TABLE(
         t->projection = lane->projection_prepared;                                                 \
         t->face_sort = lane->sort_bitonic_radix;                                                   \
         t->raster_hd = lane->raster_;                                                              \
+        t->frame = lane->frame_per_model;                                                          \
     }
 HD_TABLE(
     hd,

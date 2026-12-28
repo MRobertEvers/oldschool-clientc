@@ -1,6 +1,8 @@
 #ifndef TORIDRAW_FACE_SORT_BITONIC_RADIX_NEON32_U_C
 #define TORIDRAW_FACE_SORT_BITONIC_RADIX_NEON32_U_C
 
+#include "census/relaxed_count.h"
+
 #include "impl/facesort/facesort.bitonic_radix.small.dispatch.h"
 
 #include <arm_neon.h>
@@ -853,7 +855,7 @@ toridraw_face_sort_bitonic_radix_lane_blocks(
                 /* The same depth bound the int32 path publishes (see below). */
                 scene->sm_sort_depth_lo = div3_fast_fixedpoint(3 * z_lo) + model_min_depth;
                 scene->sm_sort_depth_hi = div3_fast_fixedpoint(3 * z_hi) + model_min_depth;
-                g_toridraw_sort_k16_models++;
+                TORIDRAW_RELAXED_COUNT(g_toridraw_sort_k16_models, 1);
 /* The gather shape is asked once per model (TORIDRAW_K16_UZP), and each
  * answer is a loop whose block was compiled with it as a literal. Every
  * instantiation is another ~740 bytes of a function already past the 16 KB
@@ -925,15 +927,15 @@ toridraw_face_sort_bitonic_radix_lane_blocks(
                     for( i = 0; i < already; i++ )
                         keys[n - 8 + i] = 0xFFFFFFFFu;
                     f = num_faces;
-                    g_toridraw_sort_k16_tail_models++;
+                    TORIDRAW_RELAXED_COUNT(g_toridraw_sort_k16_tail_models, 1);
                 }
                 goto compact;
             }
         }
-        g_toridraw_sort_k16_declined++;
+        TORIDRAW_RELAXED_COUNT(g_toridraw_sort_k16_declined, 1);
     }
     else
-        g_toridraw_sort_k16_declined++;
+        TORIDRAW_RELAXED_COUNT(g_toridraw_sort_k16_declined, 1);
 
     /*
      * Interleave the projected vertices once per model: three streaming

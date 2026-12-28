@@ -445,6 +445,7 @@ run_load(
     CacheProvider_SetProfile(provider, &profile);
     CacheProvider_SetAssetQueue(provider, parallel.queue);
     worker = ToriPlatform_WorkerThread_New();
+    ToriPlatform_WorkerThread_Start(worker);
     coop = CoopBridge_New(background.queue, parallel.queue, worker);
     CacheProvider_SetCoop(provider, coop);
 

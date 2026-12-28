@@ -1,6 +1,7 @@
 #ifndef TORIDRAW_RASTER_KERNEL_H
 #define TORIDRAW_RASTER_KERNEL_H
 
+#include "toridraw_frame_kernel.h"
 #include "toridraw_types.h"
 
 #include <stdbool.h>
@@ -53,7 +54,7 @@
  *     TORIDRAW_ABLATE*, TORIDRAW_BATCH_STATS, the census builds.
  *
  *   Changes nothing about which kernel runs
- *     TORIDRAW_KERNEL_LOG=0       silences the four-line configuration report
+ *     TORIDRAW_KERNEL_LOG=0       silences the five-line configuration report
  *                                 ToriDraw_KernelTake prints. Listed here
  *                                 because it is read at the same door and a
  *                                 reader auditing that door should find it,
@@ -70,6 +71,9 @@ enum ToriDraw_RasterKernelFlags
     TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_ZBUFFER = 1u << 1,
     /* Read the rev-241 projection's output: TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS. */
     TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_ZBUF_OSRS_SCRATCH = 1u << 2,
+    /* Draws the pixels of the `branching` walk's C. What a frame kernel that fills
+     * triangles itself (TORIDRAW_FRAME_KERNEL_FLAG_DRAWS_BRANCHING) stands in for. */
+    TORIDRAW_RASTER_KERNEL_FLAG_DRAWS_BRANCHING = 1u << 3,
 };
 
 /* The four terminal algorithms in the stock/SD face rasterizer. */
@@ -657,7 +661,7 @@ ToriDraw_RasterKernelHDGetZBuffered(void);
 /* ---- The kernel table ------------------------------------------------ */
 
 /**
- * One object naming all three render stages.
+ * One object naming all three render stages, and how a frame is made of them.
  *
  * Drawing a model is project, then cull+sort, then raster, and each stage has
  * its own selectable subkernel. A renderer holds ONE of these and passes it to
@@ -707,6 +711,13 @@ struct ToriDraw_Kernel
      * without being told about HD.
      */
     const struct ToriDraw_RasterKernelHD* raster_hd;
+    /*
+     * What becomes of a list of models: ToriDraw_RenderFrame's question, and one no
+     * single stage can answer. Required, in the GPU table too. A table with nothing
+     * special to do names ToriDraw_FrameKernelGetPerModel -- one model after another
+     * -- and says so. @see toridraw_frame_kernel.h.
+     */
+    const struct ToriDraw_FrameKernel* frame;
 };
 
 /**
@@ -786,13 +797,14 @@ const struct ToriDraw_Kernel*
 ToriDraw_KernelTake(struct ToriDraw_Scene* scene, const struct ToriDraw_Kernel* table);
 
 /**
- * Print what a table actually resolved to -- four lines on stderr, one per
- * stage:
+ * Print what a table actually resolved to -- five lines on stderr, one per
+ * slot:
  *
  *     toridraw: table      : software-painter
  *     toridraw: projection : prepared
  *     toridraw: face_sort  : bitonic+radix
  *     toridraw: raster SD  : branching (whole-model door)
+ *     toridraw: frame      : per-model
  *
  * Every one of those is a runtime choice by the time a renderer holds the
  * table -- the segment knob picked the table, the batch knob picked its
@@ -807,7 +819,7 @@ ToriDraw_KernelTake(struct ToriDraw_Scene* scene, const struct ToriDraw_Kernel* 
  * because a take is not an initialization: ToriPlatform_Renderer_Soft3D_Init resets the
  * renderer once per frame, so taking a table is a per-frame act and printing
  * at every one of them is sixty reports a second saying nothing new. A
- * configuration is the five pointers printed below, so a stage swapped behind
+ * configuration is the six pointers printed below, so a stage swapped behind
  * an unchanged table still reports.
  *
  * TORIDRAW_KERNEL_LOG=0 silences that. Calling this directly always prints,
@@ -871,6 +883,32 @@ const struct ToriDraw_Kernel*
 ToriDraw_KernelGetSoftwareZBufferedOsrsOpaque(void);
 const struct ToriDraw_Kernel*
 ToriDraw_KernelGetSoftwareZBufferedOsrsTranslucent(void);
+
+#if TORIDRAW_FRAME_COVERAGE
+/**
+ * The world painter's picture, drawn from the whole frame's order at once: nearest
+ * model first, each pixel written once. `Reverse` is one core; `Bands` and `Sheets`
+ * use as many as the frame state was given. Drawn with ToriDraw_RenderFrame.
+ * @see toridraw_frame_kernel.h.
+ */
+const struct ToriDraw_Kernel*
+ToriDraw_KernelGetSoftwareReverse(void);
+const struct ToriDraw_Kernel*
+ToriDraw_KernelGetSoftwareBands(void);
+const struct ToriDraw_Kernel*
+ToriDraw_KernelGetSoftwareSheets(void);
+#endif
+
+/**
+ * The world painter's table for a caller with `workers` threads to draw a frame with:
+ * `Reverse` for one, `Bands` for more. Which is fastest was timed (bench/globalraster).
+ *
+ * The stock table instead (ToriDraw_KernelGetStock) where a frame kernel cannot stand
+ * in for it: compatibility and the segment walk draw another picture, and a build may
+ * have no coverage kernels. Resolved at the call, like the stock table.
+ */
+const struct ToriDraw_Kernel*
+ToriDraw_KernelGetSoftwareForWorkers(int workers);
 
 /** D3D9 / GL / WebGL: stages 1 and 2 only, the order goes to a vertex upload.
  *  Never wants the stash -- nothing downstream walks a software span. */

@@ -22,7 +22,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define TB_LANE_ABI 1
+#define TB_LANE_ABI 2
 
 /** One recorded triangle: everything any kernel in the library takes. */
 struct TbTriangle
@@ -176,6 +176,16 @@ struct TbLaneApi
     const struct ToriDraw_Kernel* table_client_translucent;
     const struct ToriDraw_Kernel* table_gpu;
     const struct ToriDraw_Kernel* table_sprite_baker;
+
+    /* Whole frames. No pipeline here times these: bench/globalraster does. */
+    const struct ToriDraw_FrameKernel* frame_per_model;
+    const struct ToriDraw_FrameKernel* frame_reverse;
+    const struct ToriDraw_FrameKernel* frame_bands;
+    const struct ToriDraw_FrameKernel* frame_sheets;
+    struct ToriDraw_FrameState* (*frame_state_new)(const struct ToriDraw_FrameWorkers*);
+    void (*frame_state_free)(struct ToriDraw_FrameState*);
+    void (*render_frame)(
+        struct ToriDraw_FrameState*, const struct ToriDraw_Frame*, const struct ToriDraw_Kernel*);
 
     const struct TbLeaf* leaves;
     int leaf_count;

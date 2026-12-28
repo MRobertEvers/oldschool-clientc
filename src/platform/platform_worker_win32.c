@@ -30,6 +30,7 @@
 #include "coop/coop_wire.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker_host.h"
+#include "platform/platform_worker_share.h"
 
 #include <assert.h>
 #include <process.h>
@@ -93,6 +94,13 @@ struct Platform_Worker
     int stop;
     int killed;
     int state;
+    /* platform_worker_share.h: what is offered (NULL: nothing), whether the worker is
+     * doing it, whether the game thread waits for that, and its wait (auto-reset). */
+    void (*share_work)(void* argument);
+    void* share_argument;
+    int share_inside;
+    int share_waited;
+    HANDLE share_done;
 };
 
 static void
@@ -204,6 +212,24 @@ worker_main(void* arg)
             LeaveCriticalSection(&worker->lock);
             break;
         }
+        if( worker->share_work )
+        {
+            void (*const work)(void* argument) = worker->share_work;
+            void* const argument = worker->share_argument;
+
+            /* Taken: once, however long the share stays open. */
+            worker->share_work = NULL;
+            worker->share_inside = 1;
+            LeaveCriticalSection(&worker->lock);
+            work(argument);
+            EnterCriticalSection(&worker->lock);
+            worker->share_inside = 0;
+            if( worker->share_waited )
+                SetEvent(worker->share_done);
+            worker->share_waited = 0;
+            LeaveCriticalSection(&worker->lock);
+            continue;
+        }
         idle = worker->in.count == 0 && !busy;
         LeaveCriticalSection(&worker->lock);
         if( idle )
@@ -266,6 +292,8 @@ Platform_Worker_Start(size_t heap_bytes)
         ToriMem_Free(ToriMem_Net(), worker);
         return NULL;
     }
+    worker->share_done = CreateEventA(NULL, FALSE, FALSE, NULL);
+    assert(worker->share_done);
     worker->state = PLATFORM_WORKER_READY;
     /* A RESERVATION, not a commit: a stack size handed to CreateThread /
      * _beginthreadex is committed up front unless this flag says otherwise --
@@ -274,6 +302,7 @@ Platform_Worker_Start(size_t heap_bytes)
         NULL, NATIVE_WORKER_STACK_BYTES, worker_main, worker, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
     if( thread == 0 )
     {
+        CloseHandle(worker->share_done);
         CloseHandle(worker->wake);
         DeleteCriticalSection(&worker->lock);
         ToriMem_Free(ToriMem_Net(), worker);
@@ -365,9 +394,51 @@ Platform_Worker_Stop(struct Platform_Worker* worker)
     SetEvent(worker->wake);
     WaitForSingleObject(worker->thread, INFINITE);
     CloseHandle(worker->thread);
+    CloseHandle(worker->share_done);
     CloseHandle(worker->wake);
     list_free_all(&worker->in);
     list_free_all(&worker->out);
     DeleteCriticalSection(&worker->lock);
     ToriMem_Free(ToriMem_Net(), worker);
+}
+
+/* ---- platform_worker_share.h --------------------------------------------- */
+
+void
+Platform_WorkerShare_Open(
+    struct Platform_Worker* worker,
+    void (*work)(void* argument),
+    void* argument)
+{
+    assert(worker);
+    assert(work);
+    EnterCriticalSection(&worker->lock);
+    assert(!worker->share_work);
+    assert(!worker->share_inside);
+    worker->share_work = work;
+    worker->share_argument = argument;
+    LeaveCriticalSection(&worker->lock);
+    SetEvent(worker->wake);
+}
+
+void
+Platform_WorkerShare_Close(struct Platform_Worker* worker)
+{
+    int wait;
+
+    assert(worker);
+    EnterCriticalSection(&worker->lock);
+    worker->share_work = NULL;
+    wait = worker->share_inside;
+    worker->share_waited = wait;
+    LeaveCriticalSection(&worker->lock);
+    if( wait )
+        WaitForSingleObject(worker->share_done, INFINITE);
+}
+
+void
+Platform_WorkerShare_Yield(void)
+{
+    if( !SwitchToThread() )
+        Sleep(0);
 }

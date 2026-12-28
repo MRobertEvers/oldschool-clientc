@@ -225,6 +225,7 @@ game_open(
         game->thread = ToriPlatform_WorkerThread_New();
         if( worker_heap )
             ToriPlatform_WorkerThread_SetHeapLimit(game->thread, worker_heap);
+        ToriPlatform_WorkerThread_Start(game->thread);
     }
     game->coop = CoopBridge_New(game->runner.queue, game->runner.queue, game->thread);
     CacheProvider_SetCoop(game->provider, game->coop);

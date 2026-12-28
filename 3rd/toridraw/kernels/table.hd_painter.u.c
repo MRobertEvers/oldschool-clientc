@@ -28,7 +28,7 @@
 static struct ToriDraw_Kernel g_kernel_hd_painter = {
     .name = "hd-painter",
     .raster = NULL,
-    .raster_hd = NULL,
+    .raster_hd = NULL,    .frame = &g_frame_per_model,
 };
 
 const struct ToriDraw_Kernel*

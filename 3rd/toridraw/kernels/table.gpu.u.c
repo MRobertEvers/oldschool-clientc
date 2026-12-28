@@ -20,7 +20,7 @@
 
 static struct ToriDraw_Kernel g_kernel_gpu = {
     .name = "gpu",
-    .raster = NULL,
+    .raster = NULL,    .frame = &g_frame_per_model,
 };
 
 const struct ToriDraw_Kernel*

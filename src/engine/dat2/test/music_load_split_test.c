@@ -317,6 +317,7 @@ run_song(
     /* One runner: a load joins its compute half there (task_trigger.h). */
     ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(parallel.queue));
     worker = ToriPlatform_WorkerThread_New();
+    ToriPlatform_WorkerThread_Start(worker);
     coop = CoopBridge_New(background.queue, parallel.queue, worker);
     CacheProvider_SetCoop(provider, coop);
 

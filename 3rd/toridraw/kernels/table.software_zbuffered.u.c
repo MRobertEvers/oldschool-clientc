@@ -18,7 +18,7 @@
 
 static struct ToriDraw_Kernel g_kernel_software_zbuffered = {
     .name = "software-zbuffered",
-    .raster = &g_stock_zbuffered_kernel,
+    .raster = &g_stock_zbuffered_kernel,    .frame = &g_frame_per_model,
 };
 
 const struct ToriDraw_Kernel*
@@ -40,12 +40,12 @@ ToriDraw_KernelGetSoftwareZBuffered(void)
  */
 static struct ToriDraw_Kernel g_kernel_software_zbuffered_opaque = {
     .name = "software-zbuffered-opaque",
-    .raster = &g_stock_zbuffered_opaque_kernel,
+    .raster = &g_stock_zbuffered_opaque_kernel,    .frame = &g_frame_per_model,
 };
 
 static struct ToriDraw_Kernel g_kernel_software_zbuffered_translucent = {
     .name = "software-zbuffered-translucent",
-    .raster = &g_stock_zbuffered_translucent_kernel,
+    .raster = &g_stock_zbuffered_translucent_kernel,    .frame = &g_frame_per_model,
 };
 
 const struct ToriDraw_Kernel*
