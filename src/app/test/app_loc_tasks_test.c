@@ -132,7 +132,7 @@ pump(void)
 {
     for( int i = 0; i < 256; i++ )
     {
-        TestContinuations_BetweenTurns(g_fx.app->pending);
+        TestContinuations_BetweenTurns(&g_fx.app->landing_queue);
         if( TaskRunner_Step(&g_fx.app->load_queue) != TASK_RUNNER_PROGRESSED )
             return;
     }
@@ -198,7 +198,6 @@ fixture_init(void)
     app->tree = UITree_New(2);
     assert(app->tree);
     App_AssetsInit(app);
-    App_PendingInit(app);
     loader.start = fake_start;
     loader.resident = fake_resident;
     loader.data = &g_fx;
@@ -215,6 +214,8 @@ fixture_init(void)
     ToriRS_TaskQueue_SetLater(app->load_queue.queue);
     /* As App_Init: the main queue's awaited children go on the load queue. */
     ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
+    App_PendingInit(app);
+    app_landing_queue_init(app);
     app->load_queue.pass = ToriRS_Pass_New();
     app->load_queue.px = g_fx.px;
     app->load_queue.parallel = 1;
@@ -349,7 +350,7 @@ test_a_later_change_replaces_the_pending_one(void)
     /* Another layer of the tile is its own key. */
     App_WorldLocChange(app, 20, 10, 0, 1003, SHAPE_DECOR, 0);
     App_WorldLocChange(app, 20, 10, 0, -1, SHAPE_WALL, 0);
-    T_ASSERT(add->cont.cancelled, "the delete cancelled the add");
+    T_ASSERT(add->cont.task.cancelled, "the delete cancelled the add");
     T_ASSERT(
         app_loc_change_pending(app, WORLDVIEW_ROOT, 20, 10, 0, LAYER_DECOR) != NULL,
         "the other layer's add is untouched");
@@ -612,7 +613,7 @@ test_a_rebuild_carries_a_pending_change_over(void)
     view_rebuild_begin(WORLDVIEW_ROOT, world);
     config_arrives(1010);
     pump();
-    T_ASSERT(!old->cont.cancelled, "mid-rebuild the loaded change waits");
+    T_ASSERT(!old->cont.task.cancelled, "mid-rebuild the loaded change waits");
     T_ASSERT(record_at(world, 52, 50, 0, LAYER_WALL) == NULL, "and has not applied");
     /* The build moves the base 8 tiles east and completes, the kept records
      * shift with it, and the finish runs -- before the queue runs again. */
@@ -622,7 +623,7 @@ test_a_rebuild_carries_a_pending_change_over(void)
         world->loc_changes[i].x -= 8;
     App_WorldViewLoadFinish(app, WORLDVIEW_ROOT, 1);
     view_rebuild_commit();
-    T_ASSERT(old->cont.cancelled, "the old scene's task is cancelled");
+    T_ASSERT(old->cont.task.cancelled, "the old scene's task is cancelled");
     carried = app_loc_change_pending(app, WORLDVIEW_ROOT, 44, 50, 0, LAYER_WALL);
     T_ASSERT(carried != NULL, "and carried to its tile in the new scene");
     T_ASSERT(carried && carried->carried, "marked as carried");

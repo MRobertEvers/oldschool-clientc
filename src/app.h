@@ -745,7 +745,7 @@ struct App
      * The three task queues below, what each promises a caller, and what the
      * picture waits for: app/work/app_work.h, THE FRAME CONTRACT. */
     /** The trigger state of this client's runner (task_trigger.h): the
-     *  three queues share it, because a task on one
+     *  four queues share it, because a task on one
      *  waits on counts the others drop (ToriRS_TaskQueue_SetTriggers, App_Init),
      *  and the assets table's awaiters park in it (Assets_New). Never a
      *  global: a worker's library has its own. */
@@ -797,6 +797,11 @@ struct App
      * a transaction on it, so its had_work latch is never set.
      */
     struct TaskRunner later_queue;
+    /** The landing queue: changes that waited for something of their own
+     *  (App_WorkWhenHere), each a task that `pending` finds. Overlapping, own queue, no
+     *  executor: it has the assets table read. Run between two turns alone
+     *  (App_ContinuationsLand), by the frame's ledger. */
+    struct TaskRunner landing_queue;
     /** The frame's ledger (ledger/ledger.h): what of the work nobody waits
      *  for may still run in this frame -- the landings of continuations,
      *  later_queue's units, the
@@ -829,7 +834,7 @@ struct App
     /** The records its tasks on this thread read, and the worker's library asks
      *  for (library/cache_library.h). */
     struct CacheLibrary* library;
-    /** The want table: every live continuation, found by what it is for and
+    /** The want table: every task of the landing queue, found by what it is for and
      *  cancelled by key or scope (game/rs_pending.h; app/app_continuation.h). */
     struct RS_Pending* pending;
     /** The cycle clock and the boot's and the views' built triggers
@@ -3136,7 +3141,7 @@ struct RS_Continuation;
  * A rebuild of view `view` begins: list `rebuild` (a header the rebuild owns,
  * that nothing steps) in app->pending as RS_PENDING_KIND_REBUILD for the view,
  * and prime the view's built trigger with `owner`: a continuation waits on that
- * (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT). A REBUILD of the root, one of a deck and a
+ * (APP_AWAIT_VIEW_REBUILT). A REBUILD of the root, one of a deck and a
  * local load each begin one at their start.
  */
 void

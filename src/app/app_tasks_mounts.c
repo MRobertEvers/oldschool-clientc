@@ -11,7 +11,7 @@
  * until the new one is applied.
  *
  * Each here has the one shape (game/rs_continuation.h, app/app_continuation.h):
- * a row of the want table (app->pending) with its own data, copied from the
+ * a task of the landing queue with its own data, copied from the
  * packet, whose step reads top to bottom -- await, cancelled?, still wanted?,
  * apply -- with its policies as `if`s in that body. Its kinds come from
  * RS_PENDING_KINDS_MOUNTS_FIRST .. RS_PENDING_KINDS_MOUNTS_LAST
@@ -56,10 +56,13 @@ struct IfPlayerModelBuildContinuation
     int model_ids[APP_IF_PLAYER_MODEL_MAX_MODELS];
 };
 
-static int
-IfPlayerModelBuildContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+IfPlayerModelBuildContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct IfPlayerModelBuildContinuation* self = RS_CONTINUATION_OF(struct IfPlayerModelBuildContinuation, row);
+    struct IfPlayerModelBuildContinuation* self = RS_CONTINUATION_OF(struct IfPlayerModelBuildContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
@@ -80,7 +83,7 @@ IfPlayerModelBuildContinuation_Step(struct RS_Continuation* row)
                 AssetKey_Make(ASSET_KIND_CONFIG, Appearance_SlotObj(self->slots[i]), ASSET_CONFIG_OBJ),
                 &self->cont.join);
     }
-    CONTINUATION_AWAIT_ASSETS(self, app->assets);
+    TASK_AWAIT_ASSETS(row, row->join);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     self->model_count = PlayerModel_CollectAppearanceModelIds(
@@ -89,7 +92,7 @@ IfPlayerModelBuildContinuation_Step(struct RS_Continuation* row)
         if( self->model_ids[i] >= 0 )
             (void)Assets_Await(
                 app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_ids[i], 0), &self->cont.join);
-    CONTINUATION_AWAIT_ASSETS(self, app->assets);
+    TASK_AWAIT_ASSETS(row, row->join);
 
     /* 2. A newer composition of the widget replaced this one. */
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -126,17 +129,16 @@ IfPlayerModelBuildContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-IfPlayerModelBuildContinuation_Free(struct RS_Continuation* row)
+IfPlayerModelBuildContinuation_Free(struct ToriRS_Task* task)
 {
-    struct IfPlayerModelBuildContinuation* self = RS_CONTINUATION_OF(struct IfPlayerModelBuildContinuation, row);
+    struct IfPlayerModelBuildContinuation* self = RS_CONTINUATION_OF(struct IfPlayerModelBuildContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
 static struct RS_ContinuationDef const k_IfPlayerModelBuildContinuation = {
     .name = "IfPlayerModelBuildContinuation",
-    .step = IfPlayerModelBuildContinuation_Step,
-    .free = IfPlayerModelBuildContinuation_Free,
+    .vtable = { .step = IfPlayerModelBuildContinuation_Step, .free = IfPlayerModelBuildContinuation_Free },
 };
 
 void
@@ -199,10 +201,13 @@ struct MountModelContinuation
     int model_id;
 };
 
-static int
-MountModelContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+MountModelContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct MountModelContinuation* self = RS_CONTINUATION_OF(struct MountModelContinuation, row);
+    struct MountModelContinuation* self = RS_CONTINUATION_OF(struct MountModelContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
     int32_t idx;
 
@@ -215,10 +220,12 @@ MountModelContinuation_Step(struct RS_Continuation* row)
     /* 1. The model; or the default appearance's kit models, which no asset
      *    kind names (CreateTask_PlayerAppearanceLoad, joined). */
     if( self->want == INTERFACE_OPEN_WANT_AVATAR )
-        CONTINUATION_AWAIT_TASK(
-            self, app->assets, app->load_queue.queue, CreateTask_PlayerAppearanceLoad(app->provider));
+    {
+        (void)Task_Spawn(&row->task, CreateTask_PlayerAppearanceLoad(app->provider), &row->spawned);
+        TASK_AWAIT_TASKS(row, row->spawned);
+    }
     else
-        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
+        TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
 
     /* 2. A close of its group, a remount of its slot, a new root or a logout
      *    cancelled it. */
@@ -252,17 +259,16 @@ MountModelContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-MountModelContinuation_Free(struct RS_Continuation* row)
+MountModelContinuation_Free(struct ToriRS_Task* task)
 {
-    struct MountModelContinuation* self = RS_CONTINUATION_OF(struct MountModelContinuation, row);
+    struct MountModelContinuation* self = RS_CONTINUATION_OF(struct MountModelContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
 static struct RS_ContinuationDef const k_MountModelContinuation = {
     .name = "MountModelContinuation",
-    .step = MountModelContinuation_Step,
-    .free = MountModelContinuation_Free,
+    .vtable = { .step = MountModelContinuation_Step, .free = MountModelContinuation_Free },
 };
 
 static int

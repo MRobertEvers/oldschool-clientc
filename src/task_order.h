@@ -8,11 +8,11 @@
  *     turn <tab> runner <tab> result <tab> name
  *
  * turn      the client cycle the game's logic had reached
- * runner    main | load | later, or wants (game/rs_pending.h), or sealed:
+ * runner    main | load | later | landing, or sealed:
  *           a unit of a sealed task on this thread (coop/bridge/coop_bridge.h)
  * result    done; the wait it ended in (read | trigger | count | cycle);
- *           yield, spent or render; error. Of a row of the want table: done,
- *           wait, or dropped (it was cancelled). Of a sealed unit: more, wait,
+ *           yield, spent or render; error; dropped (it was
+ *           cancelled). Of a sealed unit: more, wait,
  *           done, error, or spent (the ledger refused it)
  * name      the task's; a client script's is CS2Call:<id>, a sealed task's
  *           Sealed:<kind>

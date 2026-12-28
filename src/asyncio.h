@@ -94,7 +94,7 @@ struct ToriRS_TaskVTable;
 
 struct ToriRS_Task
 {
-    struct ToriRS_TaskVTable* vtable;
+    struct ToriRS_TaskVTable const* vtable;
     char name[32];
 
     /* The task's own lifetime group: an arena under the TASKS pool, made on
@@ -198,6 +198,13 @@ struct ToriRS_Task
      * one added another way. */
     uint64_t number;
 
+    /* ToriRS_TaskCancel: every wait of it has ended, and the body, which looks after
+     * each, goes no further. */
+    uint8_t cancelled;
+    /* What it goes on with when it is woken (ToriRS_ReadyRow of the kind), so that the
+     * unit is asked for before its turn: a landing's. 0: it says so itself. */
+    uint8_t wakes_as;
+
     /* A later SAVE (App_WorkLaterSave): its owner finishes it at exit
      * (App_WorkLaterSavesFinish) rather than dropping it with the queue. */
     uint8_t finish_at_exit;
@@ -236,6 +243,10 @@ struct ToriRS_Slice
     void* now_ud;
     /** 0: this pass has no limit. */
     uint64_t deadline_us;
+    /** CLOSED: a pass in which tasks only begin (TaskRunner_RunNew). No unit fits, and
+     *  every wait waits, also for what is here: for this, which fires when a pass may
+     *  land something again. NULL: it is open. */
+    struct ToriRS_Trigger* closed;
     /** The deadline has been seen to pass; sticky for the rest of the pass. */
     int spent;
     /**
@@ -272,7 +283,7 @@ static inline int
 ToriRS_SliceLimited(struct ToriRS_Slice const* slice)
 {
     assert(slice != NULL);
-    return slice->deadline_us != 0 && slice->sliced;
+    return slice->closed || (slice->deadline_us != 0 && slice->sliced);
 }
 
 /** Is there no time left for anything? */
@@ -281,6 +292,8 @@ ToriRS_SliceOver(struct ToriRS_Slice* slice)
 {
     if( !ToriRS_SliceLimited(slice) )
         return 0;
+    if( slice->closed )
+        return 1;
     if( slice->ledger )
         return Ledger_Over(slice->ledger);
     if( !slice->spent )
@@ -659,6 +672,51 @@ ToriRS_TaskAskFrame(
 }
 
 /*
+ * Must the task wait still? Asks for what it waits for, if so. A cancelled one waits for
+ * nothing, and in a closed pass each waits, also for what is here.
+ */
+static inline int
+task_waits_closed(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass const* pass)
+{
+    if( !pass->slice.closed )
+        return 0;
+    ToriRS_TaskAskTrigger(task, TORIRS_TASK_WAIT_TRIGGER, pass->slice.closed);
+    return 1;
+}
+
+static inline int
+ToriRS_TaskWaitsCount(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass const* pass,
+    int kind,
+    int* count)
+{
+    if( task->cancelled )
+        return 0;
+    if( *count == 0 )
+        return task_waits_closed(task, pass);
+    ToriRS_TaskAskCount(task, kind, count, 0);
+    return 1;
+}
+
+static inline int
+ToriRS_TaskWaitsCycle(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass const* pass,
+    struct ToriRS_Clock* clock,
+    uint32_t due)
+{
+    if( task->cancelled )
+        return 0;
+    if( ToriRS_CycleReached(clock->now, due) )
+        return task_waits_closed(task, pass);
+    ToriRS_TaskAskCycle(task, TORIRS_TASK_WAIT_CYCLE, clock, due);
+    return 1;
+}
+
+/*
  * THE WORDS FOR WAITING. A task waits with TASK_AWAIT_<what>(self, ...), where
  * `self` is its own struct, whose members `task` and `pt` they use:
  *
@@ -674,8 +732,12 @@ ToriRS_TaskAskFrame(
  *   TASK_AWAIT_FRAME        a frame that is shown
  *   TASK_YIELD_BEFORE       room for its next unit of work
  *
- * A continuation has the same words with CONTINUATION_ before them
- * (game/rs_continuation.h), since its waits also end when it is cancelled.
+ *   TASK_AWAIT_LANDING      a pass that may land something: what a continuation begins
+ *                           with that may have nothing to wait for
+ *                           (game/rs_continuation.h has TASK_AWAIT_ASSET beside it)
+ *
+ * A task that is cancelled (ToriRS_TaskCancel) waits no more: the body looks at
+ * `task.cancelled` after a wait, where it can be.
  *
  * EACH IS A SUSPENSION POINT: control leaves the function there and comes back
  * later, and "later" is an unbounded amount of client activity: entities spawn
@@ -693,8 +755,7 @@ ToriRS_TaskAskFrame(
  * applied them after, so calling a slow-loading familiar re-placed whatever
  * creature had inherited those indices in the meantime.
  *
- * TASK_AWAIT_TASK, TASK_AWAIT_FRAME and TASK_YIELD_BEFORE also use `pass`, the
- * step's own argument.
+ * They use `pass` too, the step's own argument.
  */
 
 /* Wait for what was just asked for (ToriRS_TaskAsk*): what every one is made of,
@@ -743,11 +804,8 @@ ToriRS_TaskAskFrame(
 #define TASK_AWAIT_COUNT(self, kind, count_ptr)                                                    \
     do                                                                                             \
     {                                                                                              \
-        while( *(count_ptr) > 0 )                                                                  \
-        {                                                                                          \
-            ToriRS_TaskAskCount(&(self)->task, (kind), (count_ptr), 0);                            \
+        while( ToriRS_TaskWaitsCount(&(self)->task, pass, (kind), (count_ptr)) )                   \
             TASK_AWAIT_ASKED(self);                                                                \
-        }                                                                                          \
     } while( 0 )
 
 /*
@@ -773,11 +831,19 @@ ToriRS_TaskAskFrame(
 #define TASK_AWAIT_CYCLE(self, clock, due)                                                         \
     do                                                                                             \
     {                                                                                              \
-        while( !ToriRS_CycleReached((clock)->now, (due)) )                                         \
-        {                                                                                          \
-            ToriRS_TaskAskCycle(&(self)->task, TORIRS_TASK_WAIT_CYCLE, (clock), (due));            \
+        while( ToriRS_TaskWaitsCycle(&(self)->task, pass, (clock), (due)) )                        \
             TASK_AWAIT_ASKED(self);                                                                \
-        }                                                                                          \
+    } while( 0 )
+
+/*
+ * Wait for a pass that may land something (ToriRS_Slice::closed): at once in any but a
+ * closed one. A suspension point.
+ */
+#define TASK_AWAIT_LANDING(self)                                                                   \
+    do                                                                                             \
+    {                                                                                              \
+        while( !(self)->task.cancelled && task_waits_closed(&(self)->task, pass) )                 \
+            TASK_AWAIT_ASKED(self);                                                                \
     } while( 0 )
 
 /*

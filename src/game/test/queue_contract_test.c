@@ -28,8 +28,7 @@
  *      on wakes it: the count reaching 0, the trigger firing or being
  *      abandoned, the clock reaching its cycle. The trigger layer's own pins
  *      (prime, fire, abandon, loops) are game/test/task_trigger_test.c; a
- *      continuation is no task and waits in the want table
- *      (game/test/rs_continuation_test.c).
+ *      landing queue's are game/test/rs_continuation_test.c.
  *   4. WHO STEPS THE LATER QUEUE. A later-queue pass entered from inside
  *      the script settle, or from inside a task of another queue, trips the
  *      check; the job owner's finish (owner = 1) from the packet pump does
@@ -1115,22 +1114,6 @@ test_the_compute_check_reads_the_cost_clock(void)
     runner_free(&runner);
 }
 
-/* A row of the want table that ends at its first step. */
-static int
-order_row_step(struct RS_Continuation* row)
-{
-    (void)row;
-    return PT_ENDED;
-}
-
-static void
-order_row_free(struct RS_Continuation* row)
-{
-    (void)row;
-}
-
-static struct RS_ContinuationDef const k_order_row = { "OrderContinuation", LEDGER_SMALL, order_row_step, order_row_free };
-
 /* TORIRS_TASK_ORDER (task_order.h): a line a step, in the order they ran. */
 static void
 test_the_order_is_written(void)
@@ -1138,8 +1121,7 @@ test_the_order_is_written(void)
     struct TaskRunner main_queue;
     struct TaskRunner parallel;
     struct PlatformX_IO px = { 0 };
-    struct RS_Pending* wants = RS_Pending_New();
-    struct RS_Continuation row = { 0 };
+    struct TaskRunner landing;
     uint64_t turn = 7;
     struct TaskOrder order = { .file = tmpfile(), .turn = &turn };
     char text[512] = { 0 };
@@ -1149,21 +1131,18 @@ test_the_order_is_written(void)
     runner_init(&parallel, &px, &g_burn_wall, TASK_RUNNER_ROLE_LOAD);
     main_queue.prof.order = &order;
     parallel.prof.order = &order;
-    RS_Pending_ProfSetOrder(wants, &order);
+    runner_init(&landing, &px, &g_burn_wall, TASK_RUNNER_ROLE_LANDING);
+    landing.prof.order = &order;
     burn_once(&parallel, "Load:x", 1, 1);
     turn = 8;
     burn_once(&main_queue, "Packet", 1, 1);
-    RS_Pending_List(wants, &row, 1, RS_PendingKey_Id(1, 0), -1, 0, 0);
-    row.def = &k_order_row;
-    row.fresh = 1;
-    (void)RS_Pending_Land(wants, NULL);
+    burn_once(&landing, "Change", 1, 1);
     rewind(order.file);
     (void)fread(text, 1, sizeof(text) - 1, order.file);
     CHECK(
-        strcmp(text, "7\tload\tdone\tLoad:x\n8\tmain\tdone\tPacket\n8\twants\tdone\tOrderContinuation\n") == 0);
+        strcmp(text, "7\tload\tdone\tLoad:x\n8\tmain\tdone\tPacket\n8\tlanding\tdone\tChange\n") == 0);
     fclose(order.file);
-    RS_Pending_Unlist(wants, &row);
-    RS_Pending_Free(wants);
+    runner_free(&landing);
     runner_free(&main_queue);
     runner_free(&parallel);
 }

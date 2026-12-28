@@ -37,6 +37,7 @@ struct TaskProfPass
      * Every task on the load queue is an ordinary one: a client script
      * runs on the main queue, so the compute check needs no exemption. */
     char name[32];
+    int cancelled;
     uint64_t c0;
     uint64_t t0;
 #else
@@ -297,6 +298,7 @@ TaskProf_StepBegin(
         return;
     _Static_assert(sizeof(pass->name) == sizeof(task->name), "a step's name is the task's");
     memcpy(pass->name, task->name, sizeof(pass->name));
+    pass->cancelled = task->cancelled;
     if( pass->metered )
     {
         runner->pass->slice.prof.unit_cost_us = runner->prof.cost_now_us;
@@ -315,10 +317,11 @@ TaskProf_StepBegin(
 static inline char const*
 TaskProf_ResultName(
     enum ToriRS_TaskStep step,
-    struct ToriRS_Task const* task)
+    struct ToriRS_Task const* task,
+    int cancelled)
 {
     if( step == TORIRS_STEP_DONE )
-        return "done";
+        return cancelled ? "dropped" : "done";
     if( step == TORIRS_STEP_MORE && task->unit.amount > 0 )
         return "spent";
     if( !task->parked )
@@ -347,7 +350,7 @@ TaskProf_StepEnd(
     assert(pass);
     prof = &runner->prof;
     if( prof->order )
-        TaskOrder_Step(prof->order, TaskRunner_RoleName(runner->role), TaskProf_ResultName(step, task), pass->name);
+        TaskOrder_Step(prof->order, TaskRunner_RoleName(runner->role), TaskProf_ResultName(step, task, pass->cancelled), pass->name);
     if( pass->measure )
     {
         char const* name = pass->name;

@@ -24,6 +24,11 @@ app_woken_since_pump(const struct App* app)
 static int
 app_task_waits_on_work(struct ToriRS_Task const* task);
 
+static int
+app_queue_busy(
+    struct TaskRunner const* runner,
+    int ready_counts);
+
 /* Is `task` part of a JOB's tree on the later queue (a world job's gather
  * or stage, a local load), not later work: its root, up the parent links
  * (join_parent: the task awaiting it; inline_parent: the task running it
@@ -88,7 +93,7 @@ App_AsyncPending(const struct App* app)
 {
     assert(app);
     return BootPumpStats_Pending(&app->pump_stats) || app_woken_since_pump(app) || app_later_queue_waits_on_work(app) ||
-           (app->pending && RS_Pending_Working(app->pending));
+           app_queue_busy(&app->landing_queue, 1);
 }
 
 /*
@@ -98,7 +103,7 @@ App_AsyncPending(const struct App* app)
  * counted on it, a trigger is; a CYCLE waits on game time, which only the logic
  * tick moves.
  *
- * App_AsyncPending reports work, not time (nor does RS_Pending_Working): the
+ * App_AsyncPending reports work, not time (nor does App_LandingWaitsOnWork): the
  * content test's virtual clock (content_test.c) advances only while nothing is
  * pending, so a widget icon waiting for its release tick held that clock still
  * across a settle frame and the quest driver's first command reached the server
@@ -158,6 +163,13 @@ app_queue_busy(
 }
 
 int
+App_LandingWaitsOnWork(struct App const* app)
+{
+    assert(app);
+    return app_queue_busy(&app->landing_queue, 1);
+}
+
+int
 App_MainQueueWaitsOnWork(const struct App* app)
 {
     assert(app);
@@ -191,7 +203,7 @@ App_ClientBusy(const struct App* app)
     assert(app);
     return App_MainQueueWaitsOnWork(app) || app_main_head_ready_for_settle(app) ||
            app_queue_busy(&app->load_queue, 1) || app_queue_busy(&app->later_queue, 1) ||
-           (app->pending && RS_Pending_Working(app->pending));
+           app_queue_busy(&app->landing_queue, 1);
 }
 
 /* ...and could some of it run at once, without a read landing or another

@@ -31,15 +31,16 @@ app_world_spawn_npc_unknown(
     int tile_x,
     int tile_z,
     int level);
-static int
-SpawnContinuation_Step(struct RS_Continuation* row);
+static enum ToriRS_TaskStep
+SpawnContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass);
 static void
-SpawnContinuation_Free(struct RS_Continuation* row);
+SpawnContinuation_Free(struct ToriRS_Task* task);
 
 static struct RS_ContinuationDef const k_SpawnContinuation = {
     .name = "SpawnContinuation",
-    .step = SpawnContinuation_Step,
-    .free = SpawnContinuation_Free,
+    .vtable = { .step = SpawnContinuation_Step, .free = SpawnContinuation_Free },
 };
 
 struct SpawnContinuation*
@@ -1052,20 +1053,25 @@ app_spawn_await_part(
     (void)Assets_Await(self->app->assets, key, &self->cont.join);
 }
 
-static int
-SpawnContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+SpawnContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct SpawnContinuation* self = RS_CONTINUATION_OF(struct SpawnContinuation, row);
+    struct SpawnContinuation* self = RS_CONTINUATION_OF(struct SpawnContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
 
     if( self->kind == APP_SPAWN_PLAYER )
     {
-        CONTINUATION_AWAIT_TASK(
-            self, app->assets, app->load_queue.queue, CreateTask_PlayerAppearanceLoad(app->provider));
+        {
+            (void)Task_Spawn(&row->task, CreateTask_PlayerAppearanceLoad(app->provider), &row->spawned);
+            TASK_AWAIT_TASKS(row, row->spawned);
+        }
         app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_SEQUENCE, APP_PLAYER_SEQ_READY, 0));
-        CONTINUATION_AWAIT_ASSETS(self, app->assets);
+        TASK_AWAIT_ASSETS(row, row->join);
         if( !app_spawn_wanted(self) )
             PT_EXIT(&self->cont.pt);
         app_world_spawn_player_now(app, self->tile_x, self->tile_z, self->level);
@@ -1075,8 +1081,10 @@ SpawnContinuation_Step(struct RS_Continuation* row)
         /* npc_id is the requested/wrapper id; model_id temporarily carries
          * this player's selected child so developer/content spawns follow the
          * same multiNpc path as NPC_INFO. */
-        CONTINUATION_AWAIT_TASK(
-            self, app->assets, app->load_queue.queue, CreateTask_NpcMultiLoad(app, self->npc_id, &self->model_id));
+        {
+            (void)Task_Spawn(&row->task, CreateTask_NpcMultiLoad(app, self->npc_id, &self->model_id), &row->spawned);
+            TASK_AWAIT_TASKS(row, row->spawned);
+        }
         if( !app_spawn_wanted(self) )
             PT_EXIT(&self->cont.pt);
         {
@@ -1095,7 +1103,7 @@ SpawnContinuation_Step(struct RS_Continuation* row)
     else if( self->kind == APP_SPAWN_OBJ )
     {
         app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_CONFIG, self->obj_id, ASSET_CONFIG_OBJ));
-        CONTINUATION_AWAIT_ASSETS(self, app->assets);
+        TASK_AWAIT_ASSETS(row, row->join);
         {
             struct ToriRS_Objtype* obj = CacheProvider_ObjtypeGet(app->provider, self->obj_id);
             if( obj && obj->inventory_model_id > 0 )
@@ -1104,7 +1112,7 @@ SpawnContinuation_Step(struct RS_Continuation* row)
         if( self->model_id > 0 )
         {
             app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
-            CONTINUATION_AWAIT_ASSETS(self, app->assets);
+            TASK_AWAIT_ASSETS(row, row->join);
             if( !app_spawn_wanted(self) )
                 PT_EXIT(&self->cont.pt);
             /* The applicator resolves the cursor itself, so re-arm it with the
@@ -1138,7 +1146,7 @@ SpawnContinuation_Step(struct RS_Continuation* row)
         if( self->spotanim_id >= 0 )
             app_spawn_await_part(
                 self, AssetKey_Make(ASSET_KIND_CONFIG, self->spotanim_id, ASSET_CONFIG_SPOTANIM));
-        CONTINUATION_AWAIT_ASSETS(self, app->assets);
+        TASK_AWAIT_ASSETS(row, row->join);
         {
             struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, self->plugin_object);
             self->model_id = obj ? app_plugin_object_model_id(app, obj) : -1;
@@ -1150,7 +1158,7 @@ SpawnContinuation_Step(struct RS_Continuation* row)
             app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
         if( self->seq_id >= 0 )
             app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
-        CONTINUATION_AWAIT_ASSETS(self, app->assets);
+        TASK_AWAIT_ASSETS(row, row->join);
         if( !app_spawn_wanted(self) )
         {
             /* Its record still says a load is on its way: a later sync asks
@@ -1167,9 +1175,9 @@ SpawnContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-SpawnContinuation_Free(struct RS_Continuation* row)
+SpawnContinuation_Free(struct ToriRS_Task* task)
 {
-    struct SpawnContinuation* self = RS_CONTINUATION_OF(struct SpawnContinuation, row);
+    struct SpawnContinuation* self = RS_CONTINUATION_OF(struct SpawnContinuation, task);
 
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);

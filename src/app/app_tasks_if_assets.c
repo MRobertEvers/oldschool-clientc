@@ -8,7 +8,7 @@
  * now.
  *
  * Each here has the one shape (game/rs_continuation.h, app/app_continuation.h):
- * a row of the want table (app->pending) with its own data, copied from the
+ * a task of the landing queue with its own data, copied from the
  * packet, whose step reads top to bottom -- await, cancelled?, still wanted?,
  * apply -- with its policies as `if`s in that body. Its kinds come from
  * RS_PENDING_KINDS_IF_ASSETS_FIRST .. RS_PENDING_KINDS_IF_ASSETS_LAST
@@ -133,10 +133,12 @@ struct IfModelContinuation
 };
 
 /* Private to this unit, declared up front so definition order is free. */
-static int
-IfModelContinuation_Step(struct RS_Continuation* row);
+static enum ToriRS_TaskStep
+IfModelContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass);
 static void
-IfModelContinuation_Free(struct RS_Continuation* row);
+IfModelContinuation_Free(struct ToriRS_Task* task);
 static void
 if_model_npc_head_models(struct IfModelContinuation* self);
 static void
@@ -147,15 +149,16 @@ static void
 if_model_copy_appearance(
     struct IfModelContinuation* task,
     struct App* app);
-static int
-InvIconContinuation_Step(struct RS_Continuation* row);
+static enum ToriRS_TaskStep
+InvIconContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass);
 static void
-InvIconContinuation_Free(struct RS_Continuation* row);
+InvIconContinuation_Free(struct ToriRS_Task* task);
 
 static struct RS_ContinuationDef const k_IfModelContinuation = {
     .name = "IfModelContinuation",
-    .step = IfModelContinuation_Step,
-    .free = IfModelContinuation_Free,
+    .vtable = { .step = IfModelContinuation_Step, .free = IfModelContinuation_Free },
 };
 
 static struct RS_PendingKey
@@ -268,10 +271,13 @@ if_model_compose(struct IfModelContinuation* self)
     return UITreeSceneBridge_EnsurePlayerHead(&app->bridge, self->slots, self->colors, self->gender);
 }
 
-static int
-IfModelContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+IfModelContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct IfModelContinuation* self = RS_CONTINUATION_OF(struct IfModelContinuation, row);
+    struct IfModelContinuation* self = RS_CONTINUATION_OF(struct IfModelContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
     int index;
     int scene_id;
@@ -292,18 +298,17 @@ IfModelContinuation_Step(struct RS_Continuation* row)
          * Resolve it under this client's vars before asking for chathead
          * models. The resolver also makes every selected config resident, so
          * a cold child cannot be mistaken for a terminal shell. */
-        CONTINUATION_AWAIT_TASK(
-            self,
-            app->assets,
-            app->load_queue.queue,
-            CreateTask_NpcMultiResolve(app, self->source_id, &self->resolved_npc_id));
+        {
+            (void)Task_Spawn(&row->task, CreateTask_NpcMultiResolve(app, self->source_id, &self->resolved_npc_id), &row->spawned);
+            TASK_AWAIT_TASKS(row, row->spawned);
+        }
         if_model_npc_head_models(self);
     }
     else if( self->kind == UI_IFHEAD_OBJ )
     {
         /* The obj, its inventory model and that model's textures: one asset
          * (OBJ_MODEL), which EnsureObjModel composites and publishes. */
-        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->source_id, 1));
+        TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->source_id, 1));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
         /* U1: on an IF3 component the third field is a quantity and the
@@ -313,8 +318,8 @@ IfModelContinuation_Step(struct RS_Continuation* row)
          * variant is loaded whenever the quantity names one. */
         self->shown_obj_id = app_if_obj_count_variant(app, self->source_id, self->zoom);
         if( self->shown_obj_id != self->source_id )
-            CONTINUATION_AWAIT_ASSET(
-                self, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->source_id, self->zoom));
+            TASK_AWAIT_ASSET(
+                row, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->source_id, self->zoom));
     }
     else if( self->kind == UI_IFHEAD_MODEL )
     {
@@ -328,13 +333,13 @@ IfModelContinuation_Step(struct RS_Continuation* row)
         for( self->i = 0; self->has_appearance && self->i < 12; self->i++ )
         {
             if( Appearance_SlotKind(self->slots[self->i]) == APPEARANCE_SLOT_KIT )
-                CONTINUATION_AWAIT_ASSET(
-                    self,
+                TASK_AWAIT_ASSET(
+                    row,
                     app->assets,
                     AssetKey_Make( ASSET_KIND_CONFIG, Appearance_SlotKit(self->slots[self->i]), ASSET_CONFIG_IDK));
             else if( Appearance_SlotKind(self->slots[self->i]) == APPEARANCE_SLOT_OBJ )
-                CONTINUATION_AWAIT_ASSET(
-                    self,
+                TASK_AWAIT_ASSET(
+                    row,
                     app->assets,
                     AssetKey_Make( ASSET_KIND_CONFIG, Appearance_SlotObj(self->slots[self->i]), ASSET_CONFIG_OBJ));
             if( RS_Continuation_Cancelled(&self->cont) )
@@ -367,7 +372,7 @@ IfModelContinuation_Step(struct RS_Continuation* row)
     {
         if( self->await_ids[self->i] < 0 )
             continue;
-        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->await_ids[self->i], 0));
+        TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->await_ids[self->i], 0));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
     }
@@ -378,7 +383,7 @@ IfModelContinuation_Step(struct RS_Continuation* row)
     if_model_collect_textures(self);
     for( self->i = 0; self->i < self->texture_count; self->i++ )
     {
-        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, self->texture_ids[self->i], 0));
+        TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, self->texture_ids[self->i], 0));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
     }
@@ -425,9 +430,9 @@ IfModelContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-IfModelContinuation_Free(struct RS_Continuation* row)
+IfModelContinuation_Free(struct ToriRS_Task* task)
 {
-    struct IfModelContinuation* self = RS_CONTINUATION_OF(struct IfModelContinuation, row);
+    struct IfModelContinuation* self = RS_CONTINUATION_OF(struct IfModelContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self->custom_models);
     ToriMem_Free(ToriMem_Process(), self->custom_recolours);
@@ -689,8 +694,7 @@ struct InvIconContinuation
 
 static struct RS_ContinuationDef const k_InvIconContinuation = {
     .name = "InvIconContinuation",
-    .step = InvIconContinuation_Step,
-    .free = InvIconContinuation_Free,
+    .vtable = { .step = InvIconContinuation_Step, .free = InvIconContinuation_Free },
 };
 
 static struct RS_PendingKey
@@ -751,10 +755,13 @@ inv_icon_bake(
     RedrawRequest_Raise(&app->redraw_request);
 }
 
-static int
-InvIconContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+InvIconContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct InvIconContinuation* self = RS_CONTINUATION_OF(struct InvIconContinuation, row);
+    struct InvIconContinuation* self = RS_CONTINUATION_OF(struct InvIconContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
     struct InvSlot* slot;
 
@@ -764,7 +771,7 @@ InvIconContinuation_Step(struct RS_Continuation* row)
      *    textures; ask again after a pause while they do not come. */
     for( ;; )
     {
-        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count));
+        TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count));
         /* 2. A newer item in the slot cancelled it. */
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
@@ -777,7 +784,7 @@ InvIconContinuation_Step(struct RS_Continuation* row)
         /* The back-off, waited as a client cycle (a timer, by name). */
         self->wait_ms = Assets_BackoffNext(Assets_Policy(ASSET_KIND_INV_ICONS), self->wait_ms);
         self->due_cycle = App_ContinuationCycle(app) + App_ContinuationCyclesFor(self->wait_ms);
-        PT_APP_CONTINUATION_AWAIT_CYCLE(app, self->due_cycle);
+        TASK_AWAIT_CYCLE(row, App_CycleClock(app), self->due_cycle);
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
     }
@@ -792,9 +799,9 @@ InvIconContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-InvIconContinuation_Free(struct RS_Continuation* row)
+InvIconContinuation_Free(struct ToriRS_Task* task)
 {
-    struct InvIconContinuation* self = RS_CONTINUATION_OF(struct InvIconContinuation, row);
+    struct InvIconContinuation* self = RS_CONTINUATION_OF(struct InvIconContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
@@ -908,10 +915,13 @@ struct SpriteFillContinuation
     uint32_t due_cycle;
 };
 
-static int
-SpriteFillContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+SpriteFillContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct SpriteFillContinuation* self = RS_CONTINUATION_OF(struct SpriteFillContinuation, row);
+    struct SpriteFillContinuation* self = RS_CONTINUATION_OF(struct SpriteFillContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
@@ -919,7 +929,7 @@ SpriteFillContinuation_Step(struct RS_Continuation* row)
     for( ;; )
     {
         /* 1. Wait for it. */
-        CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_SPRITE, self->cache_id, 0));
+        TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_SPRITE, self->cache_id, 0));
         /* 2. Cancelled: a logout (App_IfAssetsAfterLogout wants it again). */
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
@@ -935,7 +945,7 @@ SpriteFillContinuation_Step(struct RS_Continuation* row)
         /* The back-off, waited as a client cycle (a timer, by name). */
         self->wait_ms = Assets_BackoffNext(Assets_Policy(ASSET_KIND_SPRITE), self->wait_ms);
         self->due_cycle = App_ContinuationCycle(app) + App_ContinuationCyclesFor(self->wait_ms);
-        PT_APP_CONTINUATION_AWAIT_CYCLE(app, self->due_cycle);
+        TASK_AWAIT_CYCLE(row, App_CycleClock(app), self->due_cycle);
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
     }
@@ -948,17 +958,16 @@ SpriteFillContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-SpriteFillContinuation_Free(struct RS_Continuation* row)
+SpriteFillContinuation_Free(struct ToriRS_Task* task)
 {
-    struct SpriteFillContinuation* self = RS_CONTINUATION_OF(struct SpriteFillContinuation, row);
+    struct SpriteFillContinuation* self = RS_CONTINUATION_OF(struct SpriteFillContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
 static struct RS_ContinuationDef const k_SpriteFillContinuation = {
     .name = "SpriteFillContinuation",
-    .step = SpriteFillContinuation_Step,
-    .free = SpriteFillContinuation_Free,
+    .vtable = { .step = SpriteFillContinuation_Step, .free = SpriteFillContinuation_Free },
 };
 
 /* The bridge's filler (UITreeSceneBridgeSpriteBoundFn): one task per
@@ -1009,16 +1018,19 @@ struct FontFillContinuation
     int font_id;
 };
 
-static int
-FontFillContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+FontFillContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct FontFillContinuation* self = RS_CONTINUATION_OF(struct FontFillContinuation, row);
+    struct FontFillContinuation* self = RS_CONTINUATION_OF(struct FontFillContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for it. */
-    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->font_id, ASSET_CONFIG_FONT));
+    TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->font_id, ASSET_CONFIG_FONT));
     /* 2. Cancelled (a logout). */
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
@@ -1033,17 +1045,16 @@ FontFillContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-FontFillContinuation_Free(struct RS_Continuation* row)
+FontFillContinuation_Free(struct ToriRS_Task* task)
 {
-    struct FontFillContinuation* self = RS_CONTINUATION_OF(struct FontFillContinuation, row);
+    struct FontFillContinuation* self = RS_CONTINUATION_OF(struct FontFillContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
 static struct RS_ContinuationDef const k_FontFillContinuation = {
     .name = "FontFillContinuation",
-    .step = FontFillContinuation_Step,
-    .free = FontFillContinuation_Free,
+    .vtable = { .step = FontFillContinuation_Step, .free = FontFillContinuation_Free },
 };
 
 /* RS_CS2Host.font_fill_continuation: one task per font, none while one is

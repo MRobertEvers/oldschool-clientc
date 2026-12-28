@@ -184,7 +184,7 @@ not trust `make` to notice.
 A protothread is any function whose body sits between `PT_BEGIN(...)` and
 `PT_END(...)` — the `PT_*` macros are how you recognise one (`PT_BEGIN`,
 `PT_END`, `PT_YIELD`, `PT_EXIT`, `PT_WAIT_*`, and what is made of them:
-`TASK_AWAIT_*`, `TASK_YIELD_*`, `CONTINUATION_AWAIT_*`; anything that expands
+`TASK_AWAIT_*`, `TASK_YIELD_*`; anything that expands
 to one of those is a suspension point). `PT_BEGIN` opens a `switch` on the
 saved resume point and every suspension point expands to a `case __LINE__:`
 label. A `switch` written inside that body captures any label inside it, so

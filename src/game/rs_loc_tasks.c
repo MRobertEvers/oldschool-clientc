@@ -87,15 +87,16 @@ RS_LocChange_Fill(
 
 /* ---- TASK_LOCCHANGE ------------------------------------------------------- */
 
-static int
-LocChangeContinuation_Step(struct RS_Continuation* row);
+static enum ToriRS_TaskStep
+LocChangeContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass);
 static void
-LocChangeContinuation_Free(struct RS_Continuation* row);
+LocChangeContinuation_Free(struct ToriRS_Task* task);
 
 static struct RS_ContinuationDef const k_LocChangeContinuation = {
     .name = "LocChangeContinuation",
-    .step = LocChangeContinuation_Step,
-    .free = LocChangeContinuation_Free,
+    .vtable = { .step = LocChangeContinuation_Step, .free = LocChangeContinuation_Free },
 };
 
 /* One link of the chain: the record `self->resolved_id` is here (or failed).
@@ -170,10 +171,13 @@ loc_change_want_models(struct LocChangeContinuation* self)
             assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0), &self->cont.join);
 }
 
-static int
-LocChangeContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+LocChangeContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct LocChangeContinuation* self = RS_CONTINUATION_OF(struct LocChangeContinuation, row);
+    struct LocChangeContinuation* self = RS_CONTINUATION_OF(struct LocChangeContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct RS_LocHost const* host = &self->host;
     struct World* world;
     int carried_seq = -1;
@@ -192,19 +196,19 @@ LocChangeContinuation_Step(struct RS_Continuation* row)
              self->resolved_id >= 0 && self->resolve_depth < RS_LOC_RESOLVE_DEPTH;
              self->resolve_depth++ )
         {
-            CONTINUATION_AWAIT_ASSET(
-                self, host->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->resolved_id, ASSET_CONFIG_LOC));
+            TASK_AWAIT_ASSET(
+                row, host->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->resolved_id, ASSET_CONFIG_LOC));
             if( RS_Continuation_Cancelled(&self->cont) )
                 PT_EXIT(&self->cont.pt);
             if( !loc_change_resolve_step(self) )
                 break;
         }
         loc_change_want_models(self);
-        CONTINUATION_AWAIT_ASSETS(self, host->assets);
+        TASK_AWAIT_ASSETS(row, row->join);
     }
 
     /* A delete has waited for nothing yet. */
-    CONTINUATION_AWAIT_LANDING(self);
+    TASK_AWAIT_LANDING(row);
 
     /* 2. Replaced by a newer change for this key, or its scope went. */
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -214,8 +218,8 @@ LocChangeContinuation_Step(struct RS_Continuation* row)
      * rebuild of its view is waited out, by name, and its finish carries
      * the change over (or drops it) by cancelling it. */
     if( host->ops->built_trigger )
-        CONTINUATION_AWAIT_REBUILD(
-            self,
+        TASK_AWAIT_REBUILD(
+            row,
             host->ops->built_trigger(host->ctx, self->cont.view),
             !host->ops->scene_building(host->ctx, &self->cont));
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -226,7 +230,7 @@ LocChangeContinuation_Step(struct RS_Continuation* row)
     if( self->change.loc_id >= 0 )
     {
         loc_change_want_models(self);
-        CONTINUATION_AWAIT_ASSETS(self, host->assets);
+        TASK_AWAIT_ASSETS(row, row->join);
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
     }
@@ -255,9 +259,9 @@ LocChangeContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-LocChangeContinuation_Free(struct RS_Continuation* row)
+LocChangeContinuation_Free(struct ToriRS_Task* task)
 {
-    struct LocChangeContinuation* self = RS_CONTINUATION_OF(struct LocChangeContinuation, row);
+    struct LocChangeContinuation* self = RS_CONTINUATION_OF(struct LocChangeContinuation, task);
     struct RS_LocHost const host = self->host;
 
     host.ops->release(host.ctx, &self->cont);
@@ -436,15 +440,16 @@ struct LocMergeContinuation
     uint32_t restore_at;
 };
 
-static int
-LocMergeContinuation_Step(struct RS_Continuation* row);
+static enum ToriRS_TaskStep
+LocMergeContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass);
 static void
-LocMergeContinuation_Free(struct RS_Continuation* row);
+LocMergeContinuation_Free(struct ToriRS_Task* task);
 
 static struct RS_ContinuationDef const k_LocMergeContinuation = {
     .name = "LocMergeContinuation",
-    .step = LocMergeContinuation_Step,
-    .free = LocMergeContinuation_Free,
+    .vtable = { .step = LocMergeContinuation_Step, .free = LocMergeContinuation_Free },
 };
 
 /* The record for the merge's key after its hide: what the key's FIRST change
@@ -473,11 +478,14 @@ loc_merge_restore_of(
     return false;
 }
 
-static int
-LocMergeContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+LocMergeContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
     static const char none[5][32] = { { 0 }, { 0 }, { 0 }, { 0 }, { 0 } };
-    struct LocMergeContinuation* self = RS_CONTINUATION_OF(struct LocMergeContinuation, row);
+    struct LocMergeContinuation* self = RS_CONTINUATION_OF(struct LocMergeContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct RS_LocHost const* host = &self->host;
     struct World* world;
     struct RS_LocChange c;
@@ -485,7 +493,7 @@ LocMergeContinuation_Step(struct RS_Continuation* row)
     PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for the hide's time (Client-TS locChangeCreate's t1+1). */
-    CONTINUATION_AWAIT_CYCLE(self, host->clock, self->hide_at);
+    TASK_AWAIT_CYCLE(row, host->clock, self->hide_at);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     world = host->ops->world(host->ctx, &self->cont, "loc merge");
@@ -499,7 +507,7 @@ LocMergeContinuation_Step(struct RS_Continuation* row)
     RS_Continuation_ProfApplied(&self->cont, host->ops->cycle(host->ctx));
 
     /* 2. Wait for the restore's time (t2+1). */
-    CONTINUATION_AWAIT_CYCLE(self, host->clock, self->restore_at);
+    TASK_AWAIT_CYCLE(row, host->clock, self->restore_at);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     world = host->ops->world(host->ctx, &self->cont, "loc merge");
@@ -514,9 +522,9 @@ LocMergeContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-LocMergeContinuation_Free(struct RS_Continuation* row)
+LocMergeContinuation_Free(struct ToriRS_Task* task)
 {
-    struct LocMergeContinuation* self = RS_CONTINUATION_OF(struct LocMergeContinuation, row);
+    struct LocMergeContinuation* self = RS_CONTINUATION_OF(struct LocMergeContinuation, task);
     struct RS_LocHost const host = self->host;
 
     host.ops->release(host.ctx, &self->cont);

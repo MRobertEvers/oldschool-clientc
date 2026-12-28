@@ -642,6 +642,7 @@ test_multinpc_interface_head_loads_selected_child(void)
     CacheProvider_SetAssetQueue(&provider, app.load_queue.queue);
     App_AssetsInit(&app);
     App_PendingInit(&app);
+    app_landing_queue_init(&app);
     pass = ToriRS_Pass_New();
     app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     TEST_ASSERT(app.scene != NULL, "chathead fixture scene initialized");
@@ -664,7 +665,7 @@ test_multinpc_interface_head_loads_selected_child(void)
     App_SetInterfaceNpcHead(&app, 0x12340056, 100);
     for( int turn = 0; turn < 8; turn++ )
     {
-        TestContinuations_BetweenTurns(app.pending);
+        TestContinuations_BetweenTurns(&app.landing_queue);
         (void)ToriRS_TaskQueue_Run(app.load_queue.queue, pass);
     }
     TEST_ASSERT(RS_Pending_Listed(app.pending) == 0, "multiNpc chathead load completes");
@@ -685,6 +686,7 @@ test_multinpc_interface_head_loads_selected_child(void)
     ToriDraw_SceneFree(app.scene);
     ToriRS_Pass_Free(pass);
     ToriRS_TaskQueue_Free(app.load_queue.queue);
+    app_landing_queue_free(&app);
     App_PendingFree(&app);
     VarPManager_Free(&app.varps);
     CacheProvider_FreeEngineCaches(&provider);
@@ -774,6 +776,7 @@ fixture_init(struct EntityFixture* fx)
     fx->app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     App_AssetsInit(&fx->app);
     App_PendingInit(&fx->app);
+    app_landing_queue_init(&fx->app);
 }
 
 static void
@@ -781,6 +784,7 @@ fixture_free(struct EntityFixture* fx)
 {
     /* The queue first: every continuation unlists itself as it is freed. */
     ToriRS_TaskQueue_Free(fx->app.load_queue.queue);
+    app_landing_queue_free(&fx->app);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
     ToriDraw_SceneFree(fx->app.scene);

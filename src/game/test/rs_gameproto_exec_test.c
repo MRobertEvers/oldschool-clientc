@@ -1918,6 +1918,7 @@ main(void)
         app->provider = exec_test_provider_new();
         App_AssetsInit(app);
         App_PendingInit(app);
+        app_landing_queue_init(app);
         /* A root view whose world is not built: nothing stands on any tile. */
         memset(&loc_world, 0, sizeof(loc_world));
         WorldviewRegistry_Init(&app->worldviews);
@@ -1950,7 +1951,7 @@ main(void)
         App_WorldLocChange(app, 12, 34, 0, 32743, 22, 0);
         TEST_EXEC_ASSERT(RS_Pending_Listed(app->pending) == 2, "the second change is made");
         newer = RS_CONTINUATION_OF(struct LocChangeContinuation, TestContinuations_Newest(app->pending));
-        TEST_EXEC_ASSERT(change->cont.cancelled, "and the first is cancelled");
+        TEST_EXEC_ASSERT(change->cont.task.cancelled, "and the first is cancelled");
         TEST_EXEC_ASSERT(
             app_loc_change_pending(app, WORLDVIEW_ROOT, 12, 34, 0, 3) == newer,
             "the newest change stands for the tile");
@@ -1977,7 +1978,7 @@ main(void)
         App_WorldLocChange(app, 12, 34, 0, 32742, 22, 0);
         newest = app_loc_change_pending(app, WORLDVIEW_ROOT, 12, 34, 0, 3);
         TEST_EXEC_ASSERT(newest != newer, "the third change is the pending spawn");
-        TEST_EXEC_ASSERT(newer->cont.cancelled, "the landed one is replaced");
+        TEST_EXEC_ASSERT(newer->cont.task.cancelled, "the landed one is replaced");
         App_WorldSceneryAnim(app, 12, 34, 0, 22, 8071);
         TEST_EXEC_ASSERT(newest->carry.unfound_seq == 8071, "nothing stood: an unfound carry");
         TEST_EXEC_ASSERT(newer->carry.take_seq == 8070, "the replaced change gets nothing");
@@ -2022,7 +2023,7 @@ main(void)
 
         ToriRS_TaskQueue_Free(app->main_queue.queue);
         ToriRS_TaskQueue_Free(app->load_queue.queue);
-        RS_Pending_FreeAll(app->pending);
+        app_landing_queue_free(app);
         TEST_EXEC_ASSERT(RS_Pending_Listed(app->pending) == 0, "freed where they stand, every change");
         App_PendingFree(app);
         App_AssetsFree(app);
@@ -2512,6 +2513,7 @@ main(void)
         ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
         app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
+        app_landing_queue_init(app);
         app->phase.app_state = APP_STATE_READY;
         app->tree = UITree_New(4);
         /* The host's tree is bound, as App init binds it (ba95a2734). */
@@ -2569,6 +2571,7 @@ main(void)
         ToriRS_TaskQueue_Free(app->main_queue.queue);
         ToriRS_TaskQueue_Free(app->load_queue.queue);
         ToriRS_TaskQueue_Free(app->later_queue.queue);
+        app_landing_queue_free(app);
         App_PendingFree(app);
         Assets_Free(app->assets);
         UITree_Free(app->tree);
@@ -2618,6 +2621,7 @@ main(void)
         ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
         app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
+        app_landing_queue_init(app);
         app->phase.app_state = APP_STATE_READY;
         app->tree = UITree_New(8);
         /* As App_Init: a move tells the tree's on_sub_change hooks, through the host. */
@@ -2659,6 +2663,7 @@ main(void)
 
         ToriRS_TaskQueue_Free(app->main_queue.queue);
         ToriRS_TaskQueue_Free(app->load_queue.queue);
+        app_landing_queue_free(app);
         App_PendingFree(app);
         Assets_Free(app->assets);
         UITree_Free(app->tree);
@@ -2730,6 +2735,7 @@ main(void)
         ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
         app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
+        app_landing_queue_init(app);
         model = UIIfModels_ClaimPlayerModel(
             &app->if_models, (84 << 16) | 4, UITREE_SCENE_IF_PLAYER_MODEL_BASE, 0);
         model->composition = ++app->if_models.composition_serial;
@@ -2746,6 +2752,7 @@ main(void)
 
         ToriRS_TaskQueue_Free(app->load_queue.queue);
         ToriRS_TaskQueue_Free(app->main_queue.queue);
+        app_landing_queue_free(app);
         App_PendingFree(app);
         Assets_Free(app->assets);
         UIIfModels_Free(&app->if_models);

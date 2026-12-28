@@ -131,6 +131,7 @@ fixture_init(struct Fixture* fx)
     loader.data = NULL;
     Assets_SetLoader(fx->app->assets, ASSET_KIND_SPOTANIM, &loader);
     App_PendingInit(fx->app);
+    app_landing_queue_init(fx->app);
     fx->pass = ToriRS_Pass_New();
 
     /* The root scene: centred on zone 50,50, so its south-west tile is
@@ -174,6 +175,7 @@ fixture_free(struct Fixture* fx)
     ToriRS_TaskQueue_Free(fx->app->load_queue.queue);
     ToriRS_TaskQueue_Free(fx->app->main_queue.queue);
     CHECK(RS_Pending_Listed(fx->app->pending) == 0, "every body task unlisted itself");
+    app_landing_queue_free(fx->app);
     App_PendingFree(fx->app);
     Assets_Free(fx->app->assets);
     ToriRS_Pass_Free(fx->pass);
@@ -200,7 +202,7 @@ pump(struct Fixture* fx)
         int moved = 0;
         struct ToriRS_Task* t;
 
-        TestContinuations_BetweenTurns(fx->app->pending);
+        TestContinuations_BetweenTurns(&fx->app->landing_queue);
         t = queue->head;
         while( t )
         {
@@ -220,7 +222,7 @@ pump(struct Fixture* fx)
         if( !moved )
             break;
     }
-    TestContinuations_BetweenTurns(fx->app->pending);
+    TestContinuations_BetweenTurns(&fx->app->landing_queue);
 }
 
 static int

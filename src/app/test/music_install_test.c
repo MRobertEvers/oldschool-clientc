@@ -103,6 +103,7 @@ fixture_init(struct Fixture* fx)
     ToriRS_TaskQueue_SetLater(fx->app.load_queue.queue);
     App_AssetsInit(&fx->app);
     App_PendingInit(&fx->app);
+    app_landing_queue_init(&fx->app);
     /* No residency: every song reaches its loader (as asset_resident_leaf). */
     App_AssetsSetLoader(&fx->app, ASSET_KIND_MUSIC, fake_music_start, NULL);
     RS_Audio_Init(&fx->app.audio);
@@ -117,6 +118,7 @@ fixture_free(struct Fixture* fx)
     TEST_ASSERT(RS_Pending_Listed(fx->app.pending) == 0, "and unlisted itself");
     TEST_ASSERT(Assets_JoinCount(fx->app.assets, ASSET_KIND_COUNT) == 0, "and counts on nothing");
     ToriRS_TaskQueue_Free(fx->app.load_queue.queue);
+    app_landing_queue_free(&fx->app);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
     ToriRS_Pass_Free(fx->pass);
@@ -132,7 +134,7 @@ pump(struct Fixture* fx)
     {
         struct ToriRS_Task* task;
 
-        TestContinuations_BetweenTurns(fx->app.pending);
+        TestContinuations_BetweenTurns(&fx->app.landing_queue);
         task = fx->app.load_queue.queue->head;
         while( task )
         {

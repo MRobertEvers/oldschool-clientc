@@ -291,10 +291,13 @@ struct PlayerBodyContinuation
     int model_count;
 };
 
-static int
-PlayerBodyContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+PlayerBodyContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct PlayerBodyContinuation* self = RS_CONTINUATION_OF(struct PlayerBodyContinuation, row);
+    struct PlayerBodyContinuation* self = RS_CONTINUATION_OF(struct PlayerBodyContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
@@ -303,7 +306,7 @@ PlayerBodyContinuation_Step(struct RS_Continuation* row)
      * nothing and ride along with them. */
     fanout_slot_configs(app, self->slots, &self->cont.join);
     fanout_seqs(app, self->seq_ids, self->seq_count, &self->cont.join);
-    CONTINUATION_AWAIT_ASSETS(self, app->assets);
+    TASK_AWAIT_ASSETS(row, row->join);
     /* A logout cancelled it: nothing is drawn from it any more. */
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
@@ -315,7 +318,7 @@ PlayerBodyContinuation_Step(struct RS_Continuation* row)
         self->model_ids,
         (int)(sizeof(self->model_ids) / sizeof(self->model_ids[0])));
     fanout_models(app, self->model_ids, self->model_count, &self->cont.join);
-    CONTINUATION_AWAIT_ASSETS(self, app->assets);
+    TASK_AWAIT_ASSETS(row, row->join);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
 
@@ -327,9 +330,9 @@ PlayerBodyContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-PlayerBodyContinuation_Free(struct RS_Continuation* row)
+PlayerBodyContinuation_Free(struct ToriRS_Task* task)
 {
-    struct PlayerBodyContinuation* self = RS_CONTINUATION_OF(struct PlayerBodyContinuation, row);
+    struct PlayerBodyContinuation* self = RS_CONTINUATION_OF(struct PlayerBodyContinuation, task);
     /* Unlists it, and forgets a join still counted (a queue torn down
      * mid-fetch). */
     App_ContinuationRelease(self->app, &self->cont);
@@ -338,8 +341,7 @@ PlayerBodyContinuation_Free(struct RS_Continuation* row)
 
 static struct RS_ContinuationDef const k_PlayerBodyContinuation = {
     .name = "PlayerBodyContinuation",
-    .step = PlayerBodyContinuation_Step,
-    .free = PlayerBodyContinuation_Free,
+    .vtable = { .step = PlayerBodyContinuation_Step, .free = PlayerBodyContinuation_Free },
 };
 
 /* FNV-1a over what a body fetch reads: the slots, the gender, the stances. */

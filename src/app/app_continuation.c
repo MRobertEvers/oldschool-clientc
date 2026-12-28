@@ -115,8 +115,6 @@ void
 App_PendingFree(struct App* app)
 {
     assert(app);
-    if( app->pending )
-        RS_Pending_FreeAll(app->pending);
     RS_Pending_Free(app->pending);
     app->pending = NULL;
     /* The queues are gone, and every task parked on these left them as it
@@ -224,66 +222,17 @@ App_WorkWhenHere(
         if( world )
             scene_serial = world->load_seq;
     }
-    RS_Continuation_Start(app->pending, cont, def, kind, key, view, scene_serial, App_ContinuationCycle(app));
+    RS_Continuation_Start(
+        app->pending,
+        app->landing_queue.queue,
+        cont,
+        def,
+        kind,
+        key,
+        view,
+        scene_serial,
+        App_ContinuationCycle(app));
     cont->prof_listed_frame = (uint32_t)FrameClockSerial_RunOnce(&app->frame_clock.serial);
-}
-
-/* The loads the rows asked for, to a standstill. 0: there were none. */
-static int
-pump_loads(struct App* app)
-{
-    int steps = 0;
-    int moved = 0;
-
-    if( !TaskRunner_HasReady(&app->load_queue) )
-        return 0;
-    (void)app_load_queue_pump(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
-    return 1;
-}
-
-void
-App_ContinuationsAsk(struct App* app)
-{
-    assert(app);
-    assert(app->pending);
-    if( RS_Pending_Ask(app->pending) > 0 )
-        (void)pump_loads(app);
-}
-
-static void
-land(
-    struct App* app,
-    struct Ledger* ledger)
-{
-    assert(app->pending);
-    for( int rounds = 0; RS_Pending_Listed(app->pending) > 0; rounds++ )
-    {
-        int const moved = RS_Pending_Land(app->pending, ledger);
-
-        if( !pump_loads(app) && !moved )
-            break;
-        /* A runaway backstop, as the load-queue pump's: never a bound real work
-         * reaches. */
-        if( rounds > APP_ASYNC_STEP_LIMIT )
-        {
-            TaskRunner_ContractBreach("a landing ran past APP_ASYNC_STEP_LIMIT rounds");
-            abort();
-        }
-    }
-}
-
-void
-App_ContinuationsLand(struct App* app)
-{
-    assert(app);
-    land(app, App_SlicesWork(app) ? &app->ledger : NULL);
-}
-
-void
-App_ContinuationsLandAll(struct App* app)
-{
-    assert(app);
-    land(app, NULL);
 }
 
 void

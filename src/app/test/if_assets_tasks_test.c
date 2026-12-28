@@ -148,6 +148,7 @@ fixture_init(struct Fixture* fx)
     UITreeSceneBridge_Init(&fx->app.bridge, fx->app.scene, &fx->provider);
     App_AssetsInit(&fx->app);
     App_PendingInit(&fx->app);
+    app_landing_queue_init(&fx->app);
     for( size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++ )
         App_AssetsSetLoader(&fx->app, kinds[i], fake_start, fake_resident);
     InvManager_Init(&fx->app.invs);
@@ -160,6 +161,7 @@ fixture_free(struct Fixture* fx)
     TEST_ASSERT(fx->app.load_queue.queue->head == NULL, "every task ended");
     TEST_ASSERT(RS_Pending_Listed(fx->app.pending) == 0, "and unlisted itself");
     ToriRS_TaskQueue_Free(fx->app.load_queue.queue);
+    app_landing_queue_free(&fx->app);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
     ToriRS_Pass_Free(fx->pass);
@@ -179,7 +181,7 @@ pump(struct Fixture* fx)
     {
         struct ToriRS_Task* task;
 
-        TestContinuations_BetweenTurns(fx->app.pending);
+        TestContinuations_BetweenTurns(&fx->app.landing_queue);
         task = fx->app.load_queue.queue->head;
         while( task )
         {
@@ -404,7 +406,7 @@ test_icons_wanted_on_change(void)
     TEST_ASSERT(App_InvIconsPending(&fx.app) == 1, "a load that did not come is not given up");
     TEST_ASSERT(loads_of(ASSET_KIND_OBJ_MODEL, 2000, 1) == 1, "and is not asked for at once");
     /* The pause (500 ms) is waited as client cycles of 20 ms: a named
-     * cycle wait, CONTINUATION_AWAIT_CYCLE. 400 ms in, not yet. */
+     * cycle wait, TASK_AWAIT_CYCLE. 400 ms in, not yet. */
     fx.app.host.client.now_ms = 1400;
     for( int i = 0; i < 20; i++ )
         FrameClockSerial_NoteLogicCycle(&fx.app.frame_clock.serial);

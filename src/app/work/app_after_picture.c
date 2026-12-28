@@ -78,6 +78,6 @@ bool
 App_SlicedWaits(struct App const* app)
 {
     assert(app);
-    return !ToriRS_TaskQueue_Empty(app->later_queue.queue) || RS_Pending_Working(app->pending) ||
+    return !ToriRS_TaskQueue_Empty(app->later_queue.queue) || App_LandingWaitsOnWork(app) ||
            Platform_IO_BudgetHeld(app->load_queue.px) > 0 || App_WorldStreaming(app);
 }

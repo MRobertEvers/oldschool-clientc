@@ -84,7 +84,7 @@ PlatformX_IO_Process(struct PlatformX_IO* px, struct ToriRS_IODoor* door)
 }
 
 /* Every runner a test here makes is one runner with the others it makes, as
- * the App's three queues are: one trigger state (task_trigger.h). */
+ * the App's queues are: one trigger state (task_trigger.h). */
 static struct ToriRS_TriggerState g_triggers;
 
 static void

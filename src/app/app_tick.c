@@ -55,16 +55,19 @@ app_music_install_key(void)
     return RS_PendingKey_Id(0, 0);
 }
 
-static int
-MusicInstallContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+MusicInstallContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct MusicInstallContinuation* self = RS_CONTINUATION_OF(struct MusicInstallContinuation, row);
+    struct MusicInstallContinuation* self = RS_CONTINUATION_OF(struct MusicInstallContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for the song: read, decoded, and installed by its loader. */
-    CONTINUATION_AWAIT_ASSET(self, app->assets, AssetKey_Make(ASSET_KIND_MUSIC, self->song_id, (int)self->source));
+    TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_MUSIC, self->song_id, (int)self->source));
 
     /* 2. A newer song replaced it, or a logout. */
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -79,17 +82,16 @@ MusicInstallContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-MusicInstallContinuation_Free(struct RS_Continuation* row)
+MusicInstallContinuation_Free(struct ToriRS_Task* task)
 {
-    struct MusicInstallContinuation* self = RS_CONTINUATION_OF(struct MusicInstallContinuation, row);
+    struct MusicInstallContinuation* self = RS_CONTINUATION_OF(struct MusicInstallContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
 static struct RS_ContinuationDef const k_MusicInstallContinuation = {
     .name = "MusicInstallContinuation",
-    .step = MusicInstallContinuation_Step,
-    .free = MusicInstallContinuation_Free,
+    .vtable = { .step = MusicInstallContinuation_Step, .free = MusicInstallContinuation_Free },
 };
 
 /* The player holds a request for `song_id` from `source`: unless a task is
@@ -240,7 +242,7 @@ app_tick_clock(struct App* app)
 
     FrameClockSerial_NoteLogicCycle(&app->frame_clock.serial);
     /* The one place the cycle clock moves: every task parked until this
-     * cycle is made ready (PT_APP_CONTINUATION_AWAIT_CYCLE). */
+     * cycle is made ready (TASK_AWAIT_CYCLE). */
     App_CycleClockTick(app);
 
     /*

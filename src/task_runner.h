@@ -29,7 +29,7 @@
  * is left pending and lands between passes. The runner does not know which,
  * and does not ask.
  *
- * THE THREE QUEUES of the App, and what the runner enforces for each (the
+ * THE QUEUES of the App, and what the runner enforces for each (the
  * frame contract is stated once, in app/work/app_work.h; `role`
  * below is how a runner knows which one it is):
  *
@@ -60,6 +60,11 @@
  *       deadline. A task names its next unit of work (TASK_YIELD_BEFORE) and
  *       the pass asks whether that fits; if not, every task of that kind of
  *       unit waits for the next pump, and the others go on.
+ *
+ *   LANDING (app->landing_queue)  overlapping, and given time like LATER: changes that
+ *       waited for something of their own (App_WorkWhenHere). A new one asks for what it
+ *       needs as the turn that made it ends (TaskRunner_RunNew); it lands between two
+ *       turns, oldest first, each as a unit the ledger may refuse (TaskRunner_Land).
  *
  * A pump is TaskRunner_PumpBegin .. TaskRunner_PumpEnd; the runner numbers
  * them and stamps each task with the pump it last had a turn in
@@ -126,6 +131,10 @@ struct TaskRunner
         void* ud,
         struct ToriRS_Task const* task);
     void* only_ud;
+    /** The landing queue's: primed while its new tasks wait for a pass that is open
+     *  (TaskRunner_RunNew), and fired by one (TaskRunner_Land). */
+    struct ToriRS_Trigger opens;
+    struct ToriRS_TriggerOwner opens_owner;
     /** While set (TaskRunner_RunWaited), only the tasks that the main queue waits for
      *  have a turn. */
     int waited_only;
@@ -150,7 +159,15 @@ enum TaskRunnerRole
     TASK_RUNNER_ROLE_MAIN,
     TASK_RUNNER_ROLE_LOAD,
     TASK_RUNNER_ROLE_LATER,
+    TASK_RUNNER_ROLE_LANDING,
 };
+
+/* Is it given time: may a unit of its tasks be refused? */
+static inline int
+TaskRunner_RoleSliced(int role)
+{
+    return role == TASK_RUNNER_ROLE_LATER || role == TASK_RUNNER_ROLE_LANDING || role == TASK_RUNNER_ROLE_NONE;
+}
 
 /* The most reads one pass with a deadline queues before no task has another turn,
  * so that what Process has to answer at its end stays inside a slice. A
@@ -232,6 +249,8 @@ TaskRunner_RoleName(int role)
         return "load";
     if( role == TASK_RUNNER_ROLE_LATER )
         return "later";
+    if( role == TASK_RUNNER_ROLE_LANDING )
+        return "landing";
     return "unnamed";
 }
 
@@ -629,16 +648,16 @@ task_runner_refused(
     char line[192];
 
     task->ready.spent_pump = runner->pump;
-    if( runner->role == TASK_RUNNER_ROLE_NONE || runner->role == TASK_RUNNER_ROLE_LATER )
+    if( TaskRunner_RoleSliced(runner->role) )
         return;
     snprintf(
         line,
         sizeof(line),
-        "%s on the %s queue stopped for a slice: only the later queue is given one",
+        "%s on the %s queue stopped for a slice: only the later and the landing queue are given one",
         task->name[0] ? task->name : "(unnamed)",
         TaskRunner_RoleName(runner->role));
     TaskRunner_ContractBreach(line);
-    assert(runner->role == TASK_RUNNER_ROLE_LATER);
+    assert(TaskRunner_RoleSliced(runner->role));
     task->ready.spent_pump = 0;
 }
 
@@ -669,6 +688,9 @@ task_runner_may(
     if( runner->only && !runner->only(runner->only_ud, TASK_READY_OF(place, struct ToriRS_Task const, ready)) )
         return 0;
     if( place->gave_way == runner->passes )
+        return 0;
+    /* Only those that have had no turn yet (TaskRunner_RunNew). */
+    if( runner->pass->slice.closed && place->turn != 0u )
         return 0;
     if( place->row == TASK_READY_WAITED )
         return 1;
@@ -824,14 +846,16 @@ TaskRunner_Step(struct TaskRunner* runner)
     assert(runner);
     assert(runner->queue);
     assert(runner->pass);
-    assert(runner->px);
+    /* What lands reads nothing itself: it has the assets table do so. */
+    assert(runner->px || runner->role == TASK_RUNNER_ROLE_LANDING);
     choice.timed = runner->pass->slice.deadline_us != 0;
     TaskProf_PassBegin(runner, &prof, choice.timed);
     runner->passes++;
     TaskRunnerTelemetry_Pass(&runner->telemetry);
     LongFrame_TaskChainBreak();
 
-    Platform_IO_Pump(runner->px);
+    if( runner->px )
+        Platform_IO_Pump(runner->px);
     ToriRS_IO_Settle(runner->pass->door);
 
     task_runner_waited_no_more(runner->queue);
@@ -912,7 +936,8 @@ TaskRunner_Step(struct TaskRunner* runner)
     TaskRunnerTelemetry_PassEnd(
         &runner->telemetry, runner->pass->door->active_count, ran, !ToriRS_TaskQueue_Empty(runner->queue));
     TaskProf_ReadsSent(runner, runner->pass->door->active_count);
-    Platform_IO_Process(runner->px, runner->pass->door);
+    if( runner->px )
+        Platform_IO_Process(runner->px, runner->pass->door);
     ToriRS_IO_Sent(runner->pass->door);
 
     runner->progressed = ran;
@@ -923,7 +948,7 @@ TaskRunner_Step(struct TaskRunner* runner)
     if( choice.spent )
     {
         /* The later queue's alone (TaskRunner_StepUntil). */
-        assert(runner->role == TASK_RUNNER_ROLE_LATER || runner->role == TASK_RUNNER_ROLE_NONE);
+        assert(TaskRunner_RoleSliced(runner->role));
         return TASK_RUNNER_SPENT;
     }
     if( ran )
@@ -1274,8 +1299,7 @@ TaskRunner_StepUntil(
     runner->pass->slice.spent = 0;
     /* THE ONE PLACE a slice is made one in which a unit may not fit: only on
      * the later queue (and a role-less test runner). */
-    runner->pass->slice.sliced =
-        runner->role == TASK_RUNNER_ROLE_LATER || runner->role == TASK_RUNNER_ROLE_NONE;
+    runner->pass->slice.sliced = TaskRunner_RoleSliced(runner->role);
     runner->pass->slice.ledger = deadline_us != 0 && runner->pass->slice.sliced ? runner->ledger : NULL;
     stat = TaskRunner_Step(runner);
     runner->pass->slice.ledger = NULL;
@@ -1314,7 +1338,7 @@ TaskRunner_RunUntil(
     enum TaskRunnerStat stat;
 
     assert(runner);
-    assert(runner->role == TASK_RUNNER_ROLE_LATER || runner->role == TASK_RUNNER_ROLE_NONE);
+    assert(TaskRunner_RoleSliced(runner->role));
     TaskRunner_PumpBegin(runner);
     for( ;; )
     {
@@ -1355,6 +1379,48 @@ TaskRunner_RunUntil(
     }
     (void)TaskRunner_PumpEnd(runner, TaskRunner_StatName(stat));
     return stat;
+}
+
+/*
+ * The first turn of each task that has had none: it asks for what it needs, and none
+ * goes further, also where all of it is here (ToriRS_Slice::closed). So a change that a
+ * packet leaves asks in the turn that made it, and lands between two
+ * (TaskRunner_Land). The landing queue's. How many there were.
+ */
+static inline int
+TaskRunner_RunNew(struct TaskRunner* runner)
+{
+    long const before = runner->tasks_run;
+
+    assert(runner);
+    assert(runner->pass);
+    assert(!runner->stepping);
+    if( !runner->opens_owner.kind )
+    {
+        ToriRS_Trigger_Init(&runner->opens, "the next landing");
+        ToriRS_TriggerOwner_Init(&runner->opens_owner, TORIRS_OWNER_JOB, "the turn under way");
+    }
+    if( !ToriRS_Trigger_Primed(&runner->opens) )
+        ToriRS_Trigger_Prime(&runner->opens, &runner->opens_owner);
+    TaskRunner_PumpBegin(runner);
+    runner->pass->slice.closed = &runner->opens;
+    (void)TaskRunner_Step(runner);
+    runner->pass->slice.closed = NULL;
+    runner->in_pump = 0;
+    return (int)(runner->tasks_run - before);
+}
+
+/* Between two turns: a pump of the landing queue (TaskRunner_RunUntil), in which what is
+ * ready lands, in the order it was started. */
+static inline enum TaskRunnerStat
+TaskRunner_Land(
+    struct TaskRunner* runner,
+    uint64_t deadline_us)
+{
+    assert(runner);
+    if( ToriRS_Trigger_Primed(&runner->opens) )
+        ToriRS_Trigger_Fire(&runner->opens);
+    return TaskRunner_RunUntil(runner, deadline_us);
 }
 
 /*

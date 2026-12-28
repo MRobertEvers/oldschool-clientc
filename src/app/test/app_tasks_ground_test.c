@@ -184,7 +184,7 @@ pump(void)
     {
         struct ToriRS_Task* task;
 
-        TestContinuations_BetweenTurns(g_fx.app->pending);
+        TestContinuations_BetweenTurns(&g_fx.app->landing_queue);
         task = queue->head;
         while( task )
         {
@@ -233,7 +233,6 @@ fixture_init(void)
     loader.data = app;
     Assets_SetLoader(app->assets, ASSET_KIND_OBJ_MODEL, &loader);
     Assets_SetLoader(app->assets, ASSET_KIND_MODEL, &loader);
-    App_PendingInit(app);
     /* An empty main queue, as App_Init has one: what the frame reads of it
      * (App_ClientBusy) must find a queue. */
     app->main_queue.queue = ToriRS_TaskQueue_New();
@@ -245,6 +244,8 @@ fixture_init(void)
      * that queue too. */
     app->later_queue.queue = app->load_queue.queue;
     ToriRS_TaskQueue_SetLater(app->load_queue.queue);
+    App_PendingInit(app);
+    app_landing_queue_init(app);
     g_fx.pass = ToriRS_Pass_New();
 
     g_fx.world = World_New();
@@ -266,6 +267,7 @@ fixture_free(void)
     ToriRS_TaskQueue_Free(app->load_queue.queue);
     ToriRS_TaskQueue_Free(app->main_queue.queue);
     ToriRS_Pass_Free(g_fx.pass);
+    app_landing_queue_free(app);
     App_PendingFree(app);
     Assets_Free(app->assets);
     app_tasks_ground_free(app);
@@ -627,7 +629,7 @@ test_widget_icon_missing_parts_ask_again_after_backoff(void)
     CHECK(starts == 1, "not asked again at once");
     CHECK(app_widget_icons_pending(g_fx.app) == 1, "never given up while the cell wants it");
     /* The pause (500 ms) is waited as ticks of 20 ms (a named cycle wait,
-     * CONTINUATION_AWAIT_CYCLE on the release's tick): 24 are not enough. */
+     * TASK_AWAIT_CYCLE on the release's tick): 24 are not enough. */
     for( int i = 0; i < 24; i++ )
     {
         g_fx.app->host.client.now_ms += 20;

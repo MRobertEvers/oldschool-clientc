@@ -969,7 +969,21 @@ ToriRS_TaskWake(
     park_unlink(task);
     task->woke = why;
     state->wakes++;
+    if( task->wakes_as && !task->cancelled )
+        task->unit = (struct ToriRS_Unit){ .kind = task->wakes_as - 1, .amount = 1 };
     if( task->queue )
+        ToriRS_TaskQueue_Ready(task->queue, task);
+}
+
+void
+ToriRS_TaskCancel(struct ToriRS_Task* task)
+{
+    assert(task);
+    task->cancelled = 1;
+    memset(&task->unit, 0, sizeof(task->unit));
+    if( task->parked )
+        ToriRS_TaskWake(task, TORIRS_WAKE_ABANDONED);
+    else if( task->queue && task->ready.listed )
         ToriRS_TaskQueue_Ready(task->queue, task);
 }
 

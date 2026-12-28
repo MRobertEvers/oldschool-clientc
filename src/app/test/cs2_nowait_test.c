@@ -221,6 +221,7 @@ fixture_init(struct Fixture* fx)
     UITreeSceneBridge_Init(&fx->app.bridge, fx->app.scene, &fx->provider);
     App_AssetsInit(&fx->app);
     App_PendingInit(&fx->app);
+    app_landing_queue_init(&fx->app);
     for( size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++ )
         App_AssetsSetLoader(&fx->app, kinds[i], fake_start, fake_resident);
     InvManager_Init(&fx->app.invs);
@@ -256,6 +257,7 @@ fixture_free(struct Fixture* fx)
     RS_CS2Host_Free(&fx->app.host);
     UITree_Free(fx->app.tree);
     ToriRS_TaskQueue_Free(fx->app.load_queue.queue);
+    app_landing_queue_free(&fx->app);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
     ToriRS_Pass_Free(fx->pass);
@@ -275,7 +277,7 @@ pump(struct Fixture* fx)
     {
         struct ToriRS_Task* task;
 
-        TestContinuations_BetweenTurns(fx->app.pending);
+        TestContinuations_BetweenTurns(&fx->app.landing_queue);
         task = fx->app.load_queue.queue->head;
         while( task )
         {

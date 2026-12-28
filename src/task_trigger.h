@@ -428,6 +428,11 @@ ToriRS_TaskWake(
     struct ToriRS_Task* task,
     int why);
 
+/* `task` is wanted no more: a wait it is in ends now, none begins, and its body, which
+ * looks at `cancelled`, ends at its next turn. No unit of it is asked for. */
+void
+ToriRS_TaskCancel(struct ToriRS_Task* task);
+
 /* A parked task is being freed: unlink it, waking nothing. */
 void
 ToriRS_TaskUnparkForFree(struct ToriRS_Task* task);

@@ -1,5 +1,5 @@
 /*
- * THE THREE QUEUES, made (App_Init) and freed (App_Shutdown).
+ * THE FOUR QUEUES, made (App_Init) and freed (App_Shutdown).
  *
  * One translation unit of the App layer (app/app_internal.h). The rule is in app/work/app_work.h.
  */
@@ -158,7 +158,7 @@ app_work_init(struct App* app)
 {
     assert(app);
     app->load_queue.pass = ToriRS_Pass_New();
-    /* One runner: the three queues share one trigger state (App::trigger_state). */
+    /* One runner: the four queues share one trigger state (App::trigger_state). */
     ToriRS_TriggerState_Init(&app->trigger_state);
     app->load_queue.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
@@ -205,12 +205,16 @@ app_work_init(struct App* app)
     /* The later queue: given time, never drained. */
     app_later_queue_init(app);
     ToriRS_TaskQueue_SetTriggers(app->later_queue.queue, &app->trigger_state);
+
+    app_landing_queue_init(app);
 }
 
 void
 app_work_free(struct App* app)
 {
     assert(app);
+    /* While the queue of a task that one waits for is still there. */
+    app_landing_queue_free(app);
     app_later_queue_free(app);
     ToriRS_TaskQueue_Free(app->main_queue.queue);
     ToriRS_Pass_Free(app->main_queue.pass);

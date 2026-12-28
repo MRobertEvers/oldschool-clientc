@@ -38,7 +38,7 @@
 #define CHILDREN 4
 #define REFUSED (CHILDREN - 1)
 static int const k_effect[REFUSED] = { 8787, 2878, 3994 };
-/* Rendered for a row of the want table alone. */
+/* Rendered for a task of the landing queue alone. */
 #define ROW_EFFECT 5852
 /* A machine that stalls this thread lets two results land in one frame: the
  * order is then the queue's, and the case is played again. */
@@ -89,6 +89,7 @@ struct Rig
     struct CoopBridge* coop;
     struct Assets* assets;
     struct RS_Pending* wants;
+    struct TaskRunner landing;
     int allowed;
     /* What happened, in order: a child's number as it ends, HEAD, BEHIND. */
     int log[16];
@@ -171,12 +172,14 @@ rig_open(
         CoopBridge_Pump(rig->coop, rig->allowed);
     rig->assets = Assets_New(&rig->triggers);
     rig->wants = RS_Pending_New();
+    runner_open(rig, &rig->landing, TASK_RUNNER_ROLE_LANDING);
+    ToriRS_TaskQueue_SetChildren(rig->landing.queue, rig->parallel.queue);
 }
 
 static void
 rig_close(struct Rig* rig)
 {
-    RS_Pending_FreeAll(rig->wants);
+    runner_close(&rig->landing);
     RS_Pending_Free(rig->wants);
     runner_close(&rig->main);
     runner_close(&rig->parallel);
@@ -197,10 +200,10 @@ frame(struct Rig* rig)
     if( rig->worker )
         CoopBridge_Pump(rig->coop, rig->allowed);
     (void)TaskRunner_PumpToStandstill(&rig->parallel, 1 << 20, &steps);
-    (void)RS_Pending_Land(rig->wants, NULL);
+    (void)TaskRunner_Land(&rig->landing, 0);
     while( TaskRunner_Step(&rig->main) == TASK_RUNNER_PROGRESSED )
         (void)TaskRunner_PumpToStandstill(&rig->parallel, 1 << 20, &steps);
-    (void)RS_Pending_Ask(rig->wants);
+    (void)TaskRunner_RunNew(&rig->landing);
     (void)TaskRunner_PumpToStandstill(&rig->parallel, 1 << 20, &steps);
     (void)TaskRunner_RunUntil(&rig->background, now_us(NULL) + 500u);
     nanosleep(&nap, NULL);
@@ -385,7 +388,7 @@ post(
     TaskRunner_Post(&rig->main, &self->task);
 }
 
-/* ---- those who do not wait: rows of the want table ------------------------------ */
+/* ---- those who do not wait: rows of the landing queue ------------------------------ */
 
 struct Row
 {
@@ -395,14 +398,17 @@ struct Row
     struct RSCache_Dat2DiskArchive const* record;
 };
 
-static int
-row_step(struct RS_Continuation* cont)
+static enum ToriRS_TaskStep
+row_step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct Row* const self = RS_CONTINUATION_OF(struct Row, cont);
+    struct Row* const self = RS_CONTINUATION_OF(struct Row, task);
+    struct RS_Continuation* const row = &self->cont;
 
     PT_BEGIN(&self->cont.pt);
-    CONTINUATION_AWAIT_TASK(
-        self, self->rig->assets, self->rig->parallel.queue, new_render(self->rig, -1, self->effect, self->record));
+    (void)Task_Spawn(&row->task, new_render(self->rig, -1, self->effect, self->record), &row->spawned);
+    TASK_AWAIT_TASKS(row, row->spawned);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     self->rig->rows_applied++;
@@ -410,19 +416,18 @@ row_step(struct RS_Continuation* cont)
 }
 
 static void
-row_free(struct RS_Continuation* cont)
+row_free(struct ToriRS_Task* task)
 {
-    struct Row* const self = RS_CONTINUATION_OF(struct Row, cont);
+    struct Row* const self = RS_CONTINUATION_OF(struct Row, task);
 
     self->rig->rows_freed++;
-    RS_Continuation_Release(self->rig->wants, self->rig->assets, cont);
+    RS_Continuation_Release(self->rig->wants, self->rig->assets, &self->cont);
     ToriMem_Free(ToriMem_Assets(), self);
 }
 
 static struct RS_ContinuationDef const k_row = {
     .name = "RowContinuation",
-    .step = row_step,
-    .free = row_free,
+    .vtable = { .step = row_step, .free = row_free },
 };
 
 static void
@@ -437,7 +442,7 @@ start_row(
     self->rig = rig;
     self->effect = effect;
     self->record = record;
-    RS_Continuation_Start(rig->wants, &self->cont, &k_row, 1, RS_PendingKey_Id(effect, 0), VIEW, 1, 0);
+    RS_Continuation_Start(rig->wants, rig->landing.queue, &self->cont, &k_row, 1, RS_PendingKey_Id(effect, 0), VIEW, 1, 0);
 }
 
 static int
@@ -477,7 +482,7 @@ join_once(
     /* The render that ends last, and one of its own. */
     start_row(&rig, k_effect[0], g_record[0]);
     start_row(&rig, ROW_EFFECT, g_row_record);
-    (void)RS_Pending_Ask(rig.wants);
+    (void)TaskRunner_RunNew(&rig.landing);
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &steps);
     one_by_one = rig.log_count <= 1;
     for( int i = 0; i < FRAMES_MAX && (rig.main.queue->head || RS_Pending_Listed(rig.wants) > 0); i++ )
@@ -535,7 +540,7 @@ test_taken_over(enum Where where)
 
     rig_open(&rig, where);
     start_row(&rig, k_effect[0], g_record[0]);
-    (void)RS_Pending_Ask(rig.wants);
+    (void)TaskRunner_RunNew(&rig.landing);
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &steps);
     CHECK(given(&rig) == 1 && rig.parallel.queue->head, "under way, and nobody waits");
     TaskRunner_Post(&rig.main, new_render(&rig, 0, k_effect[0], g_record[0]));
@@ -562,7 +567,7 @@ test_freed(enum Where where)
 
     rig_open(&rig, where);
     start_row(&rig, k_effect[0], g_record[0]);
-    (void)RS_Pending_Ask(rig.wants);
+    (void)TaskRunner_RunNew(&rig.landing);
     post(&rig, &k_head, "Head");
     post(&rig, &k_behind, "Behind");
     frame(&rig);

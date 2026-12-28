@@ -326,7 +326,7 @@ app_async_polls(struct App* app)
 void
 App_BootWait(struct App* app)
 {
-    /* Headless harnesses/tests only: step the three queues until the boot
+    /* Headless harnesses/tests only: step the queues until the boot
      * task (on the main queue), every load it queued on the load queue
      * (world, anims, textures) and the work it detached settle. IO still runs exclusively inside the
      * platform pump; the interactive loop never calls this — it renders the
@@ -359,7 +359,7 @@ App_BootWait(struct App* app)
             app_async_polls(app);
         if( load_stat == TASK_RUNNER_IDLE && main_stat == TASK_RUNNER_IDLE &&
             (later_stat == TASK_RUNNER_IDLE || later_stat == TASK_RUNNER_WAITING) &&
-            !RS_Pending_Working(app->pending) && RS_ClientPhase_Ready(&app->phase) &&
+            !App_LandingWaitsOnWork(app) && RS_ClientPhase_Ready(&app->phase) &&
             !UITreeRefresh_Pending(&app->tree_refresh) &&
             !WorldLoadState_Inflight(&app->world_load) )
             break;

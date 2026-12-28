@@ -2,7 +2,7 @@
 #define SRC_GAME_RS_CONTINUATION_H
 
 /*
- * THE SHAPE OF A CONTINUATION: what a packet handler leaves in the want table
+ * THE SHAPE OF A CONTINUATION: what a packet handler leaves on the landing queue
  * (game/rs_pending.h) because it waits on something that must not hold the
  * packets.
  *
@@ -20,29 +20,22 @@
  *         ...its own data...
  *     };
  *
- * Its step reads top to bottom:
+ * It is a task (asyncio.h) of the landing queue, whose step reads top to bottom:
  *
- *   1. wait for what it needs: CONTINUATION_AWAIT_ASSET (again for each link
- *      of a chain that is only discovered step by step);
- *   2. if it was cancelled while it waited, exit;
+ *   1. wait for what it needs, with the words every task has: TASK_AWAIT_ASSET(row,
+ *      ...) here, again for each link of a chain that is only discovered step by step;
+ *      TASK_AWAIT_ASSETS, _TASKS, _TRIGGER, _CYCLE. `row` is its `cont`;
+ *   2. if it was cancelled while it waited, exit: a cancel ends every wait;
  *   3. check the game still wants it (the scene serial, the target and its
  *      generation, how late it is); exit if not;
  *   4. apply, reading the asset from the cache at that moment.
  *
  * A policy (too late, failed to load, replaced) is an `if` in that body. No
- * `switch` between PT_BEGIN and PT_END. A body that may wait for nothing starts
- * with CONTINUATION_AWAIT_LANDING, or it would apply where it asks.
+ * `switch` between PT_BEGIN and PT_END. In its first turn, which is where it was made,
+ * no wait ends, also for what is here (TaskRunner_RunNew); so a body that may have
+ * nothing to wait for begins with TASK_AWAIT_LANDING, or it would apply there.
  *
- * WHAT IT MAY WAIT ON is closed:
- *
- *   an asset            CONTINUATION_AWAIT_ASSET; several at once,
- *                       CONTINUATION_AWAIT_ASSETS
- *   a task it starts    CONTINUATION_AWAIT_TASK
- *   its turn            CONTINUATION_AWAIT_TURN: every earlier one for the key
- *   its view's rebuild  CONTINUATION_AWAIT_REBUILD
- *   a client cycle      CONTINUATION_AWAIT_CYCLE
- *
- * Each also ends when the row is cancelled, so step 2 follows each.
+ * It never reads itself: it has the assets table do so.
  *
  * App-free: the client's half is app/app_continuation.h. The worked example is
  * game/test/rs_continuation_test.c.
@@ -58,13 +51,15 @@
 #include <stdint.h>
 #include <string.h>
 
-/** The structure of `type` that `row` is the `cont` of. */
-#define RS_CONTINUATION_OF(type, row) ((type*)((char*)(row) - offsetof(type, cont)))
+/** The structure of `type` whose `cont` `task` is. */
+#define RS_CONTINUATION_OF(type, task) ((type*)(void*)((char*)(task) - offsetof(type, cont)))
 
-/** Put `cont` in `index` (RS_Pending_List) as what `def` does. */
+/** Put `cont` in `index` (RS_Pending_List) as what `def` does, and on `queue`, the
+ *  landing queue. */
 static inline void
 RS_Continuation_Start(
     struct RS_Pending* index,
+    struct ToriRS_TaskQueue* queue,
     struct RS_Continuation* cont,
     struct RS_ContinuationDef const* def,
     int kind,
@@ -76,28 +71,18 @@ RS_Continuation_Start(
     assert(index);
     assert(cont);
     assert(def);
-    assert(def->step);
-    assert(def->free);
+    assert(def->vtable.step);
+    assert(def->vtable.free);
     /* So that a trace, and a reader of the call that makes one, can see that it
      * returns at once and its change lands later. */
     assert(strstr(def->name, "Continuation"));
     RS_Pending_List(index, cont, kind, key, view, scene_serial, arrived_cycle);
     cont->def = def;
-    cont->fresh = 1;
+    cont->task.vtable = &def->vtable;
+    snprintf(cont->task.name, sizeof(cont->task.name), "%s", def->name);
+    cont->task.wakes_as = (uint8_t)ToriRS_ReadyRow(def->unit);
     PT_INIT(&cont->pt);
-}
-
-/* Stop counting what the row still waits for: it goes on without it. */
-static inline void
-RS_Continuation_DropWait(
-    struct Assets* assets,
-    struct RS_Continuation* cont)
-{
-    if( cont->join > 0 && cont->joined_queue )
-        ToriRS_TaskQueue_DetachJoin(cont->joined_queue, &cont->join);
-    else if( cont->join > 0 )
-        Assets_Unjoin(assets, &cont->join);
-    cont->joined_queue = NULL;
+    ToriRS_TaskQueue_Add(queue, &cont->task);
 }
 
 /** The one call a continuation's free makes, however it ended. */
@@ -110,7 +95,11 @@ RS_Continuation_Release(
     assert(index);
     assert(assets);
     assert(cont);
-    RS_Continuation_DropWait(assets, cont);
+    /* What it still waits for goes on without it. */
+    if( cont->join > 0 )
+        Assets_Unjoin(assets, &cont->join);
+    if( cont->spawned > 0 )
+        Task_DropSpawned(&cont->task, &cont->spawned);
     RS_Pending_Unlist(index, cont);
 }
 
@@ -133,7 +122,7 @@ static inline bool
 RS_Continuation_Cancelled(struct RS_Continuation const* cont)
 {
     assert(cont);
-    return cont->cancelled != 0;
+    return cont->task.cancelled != 0;
 }
 
 /** How many cycles after its packet arrived `now_cycle` is. */
@@ -152,19 +141,7 @@ static inline bool
 RS_Continuation_AssetHere(struct RS_Continuation const* cont)
 {
     assert(cont);
-    return cont->outcome == ASSET_OUTCOME_LANDED;
-}
-
-/** Is one of `cont`'s kind for its key, made before it, still to end? */
-static inline bool
-RS_Continuation_TurnPending(
-    struct RS_Pending* index,
-    struct RS_Continuation const* cont)
-{
-    if( !RS_Pending_EarlierPending(index, cont) )
-        return false;
-    RS_Pending_NoteTurnWait(index);
-    return true;
+    return !cont->task.cancelled && cont->outcome == ASSET_OUTCOME_LANDED;
 }
 
 /*
@@ -198,144 +175,55 @@ RS_Continuation_RebuildPending(
     return false;
 }
 
-/* Who a rebuild that is waited for is with. */
-static inline enum RS_ContinuationBlock
-RS_Continuation_RebuildBlock(struct ToriRS_Trigger const* built_trigger)
+/**
+ * Wait for asset `key` in table `assets`. Afterwards RS_Continuation_AssetHere says how
+ * the load ended. Usable any number of times in one body, for a chain. For many at once:
+ * Assets_Await on `&row->join` for each, and TASK_AWAIT_ASSETS(row, row->join); the body
+ * asks the cache what arrived. A suspension point.
+ */
+#define TASK_AWAIT_ASSET(row, assets, key)                                                         \
+    do                                                                                             \
+    {                                                                                              \
+        assert((row)->join == 0);                                                                  \
+        (void)Assets_AwaitOutcome((assets), (key), &(row)->join, &(row)->outcome);                 \
+        TASK_AWAIT_ASSETS(row, (row)->join);                                                       \
+    } while( 0 )
+
+/* The end of the one before it, noted. */
+static inline struct ToriRS_Trigger*
+RS_Continuation_TurnOf(
+    struct RS_Pending* index,
+    struct RS_Continuation* earlier)
 {
-    assert(built_trigger);
-    assert(built_trigger->owner);
-    return built_trigger->owner->kind == TORIRS_OWNER_EXTERNAL ? RS_CONTINUATION_BLOCKED_OUTSIDE
-                                                               : RS_CONTINUATION_BLOCKED_ON_WORK;
+    RS_Pending_NoteTurnWait(index);
+    return ToriRS_TaskEnded(&earlier->task);
 }
-
-/* Count `task` on the row, started on `queue`. */
-static inline void
-RS_Continuation_CountTask(
-    struct RS_Continuation* cont,
-    struct ToriRS_TaskQueue* queue,
-    struct ToriRS_Task* task)
-{
-    assert(cont);
-    assert(cont->join == 0);
-    /* null-sentinel: a load with nothing to do is no task */
-    if( !task )
-        return;
-    cont->joined_queue = queue;
-    (void)ToriRS_TaskQueue_AddParallelPoolSubTask(queue, task, &cont->join);
-}
-
-/* Until the header's join is 0, or a cancel. */
-#define CONTINUATION_AWAIT_COUNT(self)                                                             \
-    do                                                                                             \
-    {                                                                                              \
-        while( ((self)->cont.join > 0 || (self)->cont.asking) && !(self)->cont.cancelled )         \
-        {                                                                                          \
-            if( TASK_PROFILING && (self)->cont.join > 0 )                                          \
-                (self)->cont.prof_waited = 1;                                                      \
-            PT_YIELD(&(self)->cont.pt);                                                            \
-        }                                                                                          \
-    } while( 0 )
-
-/** Go on at a landing, not where the row asks. A suspension point. */
-#define CONTINUATION_AWAIT_LANDING(self)                                                           \
-    do                                                                                             \
-    {                                                                                              \
-        while( (self)->cont.asking && !(self)->cont.cancelled )                                    \
-            PT_YIELD(&(self)->cont.pt);                                                            \
-    } while( 0 )
-
-/**
- * Wait for asset `key` in table `assets`, or for a cancel (the wait is then
- * dropped from the table). Afterwards RS_Continuation_AssetHere says how the
- * load ended. Usable any number of times in one body, for a chain. A suspension
- * point: hold stable ids across it, never a derived index or a pointer into the
- * cache.
- */
-#define CONTINUATION_AWAIT_ASSET(self, assets, key)                                                \
-    do                                                                                             \
-    {                                                                                              \
-        assert((self)->cont.join == 0);                                                            \
-        (void)Assets_AwaitOutcome((assets), (key), &(self)->cont.join, &(self)->cont.outcome);     \
-        CONTINUATION_AWAIT_COUNT(self);                                                            \
-        if( (self)->cont.join > 0 )                                                                \
-        {                                                                                          \
-            RS_Continuation_DropWait((assets), &(self)->cont);                                     \
-            (self)->cont.outcome = ASSET_OUTCOME_DROPPED;                                          \
-        }                                                                                          \
-    } while( 0 )
-
-/**
- * Many at once: wait for every load the body counted on its header's join
- * (several Assets_Await on `&self->cont.join`, independent records with one
- * consumer), or for a cancel, which drops the waits. No outcome: the body asks
- * the cache what arrived. A suspension point.
- */
-#define CONTINUATION_AWAIT_ASSETS(self, assets)                                                    \
-    do                                                                                             \
-    {                                                                                              \
-        CONTINUATION_AWAIT_COUNT(self);                                                            \
-        RS_Continuation_DropWait((assets), &(self)->cont);                                         \
-    } while( 0 )
-
-/**
- * Wait for `task`, started on `queue`; NULL: there is nothing to do
- * (CreateTask_*Load's answer for what is resident). After a cancel it runs on to
- * its own end, counted by nothing. A suspension point.
- */
-#define CONTINUATION_AWAIT_TASK(self, assets, queue, task)                                         \
-    do                                                                                             \
-    {                                                                                              \
-        RS_Continuation_CountTask(&(self)->cont, (queue), (task));                                 \
-        CONTINUATION_AWAIT_COUNT(self);                                                            \
-        RS_Continuation_DropWait((assets), &(self)->cont);                                         \
-    } while( 0 )
 
 /**
  * Wait until every row of this one's kind for its key, made before it, has
  * ended, so that they apply in the order they were made. A cancelled one does
  * not count: it will not apply. A suspension point.
  */
-#define CONTINUATION_AWAIT_TURN(self, index)                                                       \
+#define TASK_AWAIT_TURN(row, index)                                                                \
     do                                                                                             \
     {                                                                                              \
-        while( !(self)->cont.cancelled &&                                                          \
-               ((self)->cont.asking || RS_Continuation_TurnPending((index), &(self)->cont)) )      \
-        {                                                                                          \
-            (self)->cont.blocked =                                                                 \
-                (self)->cont.asking ? RS_CONTINUATION_NOT_BLOCKED : RS_CONTINUATION_BLOCKED_ON_WORK; \
-            PT_YIELD(&(self)->cont.pt);                                                            \
-        }                                                                                          \
+        while( !(row)->task.cancelled && RS_Pending_Earlier((index), (row)) )                      \
+            TASK_AWAIT_TRIGGER(                                                                    \
+                row,                                                                               \
+                TORIRS_TASK_WAIT_TRIGGER,                                                          \
+                RS_Continuation_TurnOf((index), RS_Pending_Earlier((index), (row))));              \
     } while( 0 )
 
 /**
  * Wait out the rebuild of this row's view (RS_Continuation_RebuildPending; both
- * arguments are read again at every landing). A suspension point.
+ * arguments are read again after each). A suspension point.
  */
-#define CONTINUATION_AWAIT_REBUILD(self, built_trigger, built)                                     \
+#define TASK_AWAIT_REBUILD(row, built_trigger, built)                                              \
     do                                                                                             \
     {                                                                                              \
-        while( !(self)->cont.cancelled &&                                                          \
-               ((self)->cont.asking ||                                                             \
-                   RS_Continuation_RebuildPending(&(self)->cont, (built_trigger), (built))) )      \
-        {                                                                                          \
-            (self)->cont.blocked = (self)->cont.asking ? RS_CONTINUATION_NOT_BLOCKED               \
-                                                   : RS_Continuation_RebuildBlock((built_trigger)); \
-            PT_YIELD(&(self)->cont.pt);                                                            \
-        }                                                                                          \
-    } while( 0 )
-
-/** Not before cycle `at` on `wait_clock`. A suspension point. */
-#define CONTINUATION_AWAIT_CYCLE(self, wait_clock, at)                                             \
-    do                                                                                             \
-    {                                                                                              \
-        while( !(self)->cont.cancelled &&                                                          \
-               ((self)->cont.asking || !ToriRS_CycleReached((wait_clock)->now, (at))) )            \
-        {                                                                                          \
-            (self)->cont.clock = (wait_clock);                                                     \
-            (self)->cont.due = (at);                                                               \
-            (self)->cont.timed = 1;                                                                \
-            PT_YIELD(&(self)->cont.pt);                                                            \
-        }                                                                                          \
+        while( !(row)->task.cancelled &&                                                           \
+               RS_Continuation_RebuildPending((row), (built_trigger), (built)) )                   \
+            TASK_AWAIT_TRIGGER(row, TORIRS_TASK_WAIT_TRIGGER, (built_trigger));                    \
     } while( 0 )
 
 #endif /* SRC_GAME_RS_CONTINUATION_H */

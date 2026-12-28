@@ -1014,6 +1014,7 @@ APP_WORK_SRCS = \
 	app/work/app_after_picture.c \
 	app/work/app_between_turns.c \
 	app/work/app_frame_room.c \
+	app/work/app_landing_queue.c \
 	app/work/app_later_queue.c \
 	app/work/app_load_queue.c \
 	app/work/app_main_queue.c \
@@ -7402,7 +7403,7 @@ test-coop-bridge: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/coop_bridge_test $(COOP_ROOT)
 # The join with its children's work on the worker: reverse landings, a refused
-# one, one shared with a row of the want table, a scope cancelled in the middle,
+# one, one shared with a task of the landing queue, a scope cancelled in the middle,
 # and the task behind (COOP_ROOT holds cache.osrs242). Built from its sources
 # alone, so that the sanitizer's build sees all of it.
 TASK_JOIN_WORKER_SRCS = $(filter-out coop/test/%,$(COOP_KINDS_TEST_SRCS)) \

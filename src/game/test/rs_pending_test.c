@@ -53,7 +53,7 @@ test_find_newest_not_cancelled(void)
 
     TEST_ASSERT(RS_Pending_Find(index, KIND_A, tile) == NULL, "nothing pending yet");
     RS_Pending_List(index, &t1, KIND_A, tile, 0, 5, 100);
-    TEST_ASSERT(t1.listed && !t1.cancelled && t1.join == 0, "listed, live, not waiting");
+    TEST_ASSERT(t1.listed && !t1.task.cancelled && t1.join == 0, "listed, live, not waiting");
     TEST_ASSERT(t1.view == 0 && t1.scene_serial == 5 && t1.arrived_cycle == 100,
         "the header carries its view, scene and arrival");
     TEST_ASSERT(RS_Pending_Find(index, KIND_A, tile) == &t1, "found by kind and key");
@@ -107,20 +107,20 @@ test_scopes(void)
 
     TEST_ASSERT(RS_Pending_Cancel(index, RS_PendingScope_Scene(0, 5)) == 1,
         "a rebuild cancels its own view's old scene only");
-    TEST_ASSERT(scene_old.cancelled && !scene_new.cancelled && !other_view.cancelled,
+    TEST_ASSERT(scene_old.task.cancelled && !scene_new.task.cancelled && !other_view.task.cancelled,
         "not the new scene, not another view's");
     TEST_ASSERT(RS_Pending_Cancel(index, RS_PendingScope_Entity(RS_PENDING_ENTITY_NPC, 12)) == 2,
         "a removed npc cancels every spawn serial of its slot");
-    TEST_ASSERT(npc.cancelled && npc_later_spawn.cancelled && !player.cancelled,
+    TEST_ASSERT(npc.task.cancelled && npc_later_spawn.task.cancelled && !player.task.cancelled,
         "never the player of the same index");
     TEST_ASSERT(RS_Pending_Cancel(index, RS_PendingScope_Group(149)) == 1, "a closed interface");
-    TEST_ASSERT(widget.cancelled && !other_group.cancelled, "only its own components");
+    TEST_ASSERT(widget.task.cancelled && !other_group.task.cancelled, "only its own components");
     TEST_ASSERT(RS_Pending_Cancel(index, RS_PendingScope_View(3)) == 1, "a torn-down view");
-    TEST_ASSERT(other_view.cancelled, "every scene of it");
+    TEST_ASSERT(other_view.task.cancelled, "every scene of it");
     TEST_ASSERT(RS_Pending_Cancel(index, RS_PendingScope_Kind(KIND_B)) == 2, "a kind: the rest");
-    TEST_ASSERT(player.cancelled && song.cancelled, "player and song");
+    TEST_ASSERT(player.task.cancelled && song.task.cancelled, "player and song");
     TEST_ASSERT(RS_Pending_Cancel(index, RS_PendingScope_All()) == 2, "a logout: what is left");
-    TEST_ASSERT(scene_new.cancelled && other_group.cancelled, "everything");
+    TEST_ASSERT(scene_new.task.cancelled && other_group.task.cancelled, "everything");
     TEST_ASSERT(RS_Pending_Count(index, 0) == 0 && RS_Pending_Listed(index) == 9,
         "nothing pending, all listed until they exit");
 
@@ -144,15 +144,15 @@ test_earlier_pending(void)
     RS_Pending_List(index, &other_tile, KIND_A, RS_PendingKey_View(0, 5, 4, 1, 2, 1), 0, 1, 0);
     RS_Pending_List(index, &other_kind, KIND_B, tile, 0, 1, 0);
     RS_Pending_List(index, &del, KIND_A, tile, 0, 1, 0);
-    TEST_ASSERT(!RS_Pending_EarlierPending(index, &add), "the first for its key has its turn");
-    TEST_ASSERT(RS_Pending_EarlierPending(index, &del), "the second waits for the first");
-    TEST_ASSERT(!RS_Pending_EarlierPending(index, &other_tile), "another tile does not wait");
-    TEST_ASSERT(!RS_Pending_EarlierPending(index, &other_kind), "another kind does not wait");
-    add.cancelled = 1;
-    TEST_ASSERT(!RS_Pending_EarlierPending(index, &del), "a cancelled earlier task never applies");
-    add.cancelled = 0;
+    TEST_ASSERT(!RS_Pending_Earlier(index, &add), "the first for its key has its turn");
+    TEST_ASSERT(RS_Pending_Earlier(index, &del), "the second waits for the first");
+    TEST_ASSERT(!RS_Pending_Earlier(index, &other_tile), "another tile does not wait");
+    TEST_ASSERT(!RS_Pending_Earlier(index, &other_kind), "another kind does not wait");
+    add.task.cancelled = 1;
+    TEST_ASSERT(!RS_Pending_Earlier(index, &del), "a cancelled earlier task never applies");
+    add.task.cancelled = 0;
     RS_Pending_Unlist(index, &add);
-    TEST_ASSERT(!RS_Pending_EarlierPending(index, &del), "its turn once the first is gone");
+    TEST_ASSERT(!RS_Pending_Earlier(index, &del), "its turn once the first is gone");
     RS_Pending_Unlist(index, &del);
     RS_Pending_Unlist(index, &other_tile);
     RS_Pending_Unlist(index, &other_kind);
@@ -174,8 +174,8 @@ test_order_wraps(void)
     before.order = 0xFFFFFFFFu;
     RS_Pending_List(index, &after, KIND_A, key, -1, 0, 0);
     after.order = 0x00000001u;
-    TEST_ASSERT(RS_Pending_EarlierPending(index, &after), "0xFFFFFFFF is before 1");
-    TEST_ASSERT(!RS_Pending_EarlierPending(index, &before), "and 1 is after it");
+    TEST_ASSERT(RS_Pending_Earlier(index, &after), "0xFFFFFFFF is before 1");
+    TEST_ASSERT(!RS_Pending_Earlier(index, &before), "and 1 is after it");
     TEST_ASSERT(RS_Pending_Find(index, KIND_A, key) == &after, "the newest across the wrap");
     RS_Pending_Unlist(index, &before);
     RS_Pending_Unlist(index, &after);

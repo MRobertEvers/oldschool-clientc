@@ -2,16 +2,16 @@
 #define TEST_CONTINUATIONS_H
 
 /* The end of a turn and the landings after it, for a fixture that has no frames:
- * what app/app_continuation.h does with a ledger. */
+ * what app/work/app_landing_queue.c does with a ledger. */
 
 #include "game/rs_continuation.h"
+#include "task_runner.h"
 
 static inline void
-TestContinuations_BetweenTurns(struct RS_Pending* pending)
+TestContinuations_BetweenTurns(struct TaskRunner* landing)
 {
-    (void)RS_Pending_Ask(pending);
-    while( RS_Pending_Land(pending, NULL) > 0 )
-        ;
+    (void)TaskRunner_RunNew(landing);
+    (void)TaskRunner_Land(landing, 0);
 }
 
 /* The only one, or the newest: the row a fixture just made. */

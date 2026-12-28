@@ -125,7 +125,6 @@ App_WorkLaterSavesFinish(struct App* app)
  * the reason RunUntil(0) does: no later-queue task polls a frame. A normal run
  * never takes it.
  */
-#define APP_LATER_QUEUE_DEADLINE_NEVER UINT64_MAX
 
 /* The deadline a later-queue pass of `slice_us` gets from now: the slice on
  * the queue's clock, or none in deterministic mode. */

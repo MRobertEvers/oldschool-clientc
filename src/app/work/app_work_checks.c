@@ -96,6 +96,8 @@ App_QueueParkedPrint(struct App const* app)
     n += TaskRunner_PrintParked(&app->main_queue, stderr);
     n += TaskRunner_PrintParked(&app->load_queue, stderr);
     n += TaskRunner_PrintParked(&app->later_queue, stderr);
+    if( app->landing_queue.queue )
+        n += TaskRunner_PrintParked(&app->landing_queue, stderr);
     /* And who awaits whom under the main queue's head (its inline child and
      * its spawned children, from the tasks' parent links). */
     {
@@ -275,7 +277,7 @@ app_taskq_stats_file(void)
 }
 
 /*
- * TORIRS_TASK_ORDER=<file>: every step of every queue and of the want table, in
+ * TORIRS_TASK_ORDER=<file>: every step of every queue, in
  * the order they ran (task_order.h), in a TASK_PROFILING build only. The
  * process's first App is the one written. Asked at every pump, answered once.
  */
@@ -299,7 +301,7 @@ app_task_order_begin(struct App* app)
     app->main_queue.prof.order = &order;
     app->load_queue.prof.order = &order;
     app->later_queue.prof.order = &order;
-    RS_Pending_ProfSetOrder(app->pending, &order);
+    app->landing_queue.prof.order = &order;
     CoopBridge_SetOrder(app->coop, &order);
 }
 
@@ -379,13 +381,13 @@ app_taskq_stats_continuation(
         cont->def ? cont->def->name : "-",
         (unsigned)cont->prof_listed_frame,
         (unsigned)FrameClockSerial_RunOnce(&app->frame_clock.serial),
-        (unsigned)cont->cancelled,
+        (unsigned)cont->task.cancelled,
         (unsigned)cont->prof_cancel_cause,
         (unsigned)cont->prof_applied,
         (unsigned)cont->arrived_cycle,
         (unsigned)FrameClockSerial_LogicCycle(&app->frame_clock.serial),
         (unsigned)cont->prof_applied_cycle,
-        (unsigned)cont->prof_waited);
+        (unsigned)(cont->task.woke == TORIRS_WAKE_COUNT));
 }
 
 void

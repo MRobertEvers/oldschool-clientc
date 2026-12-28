@@ -276,7 +276,7 @@ App_Init(
     if( torirs_env_compat() && atoi(torirs_env_compat()) != 0 )
         ToriDraw_RasterSetCompat(true);
 
-    /* Phase 1: task runtime + disk: the three queues every other phase loads
+    /* Phase 1: task runtime + disk: the four queues every other phase loads
      * through (app/work/app_work_init.c). */
     app_work_init(app);
 
@@ -1117,8 +1117,6 @@ App_Shutdown(struct App* app)
     /* Before the queues: a queue frees its tasks without ending their joins,
      * and a loader freed with it must not end the table's either. */
     Assets_Close(app->assets);
-    /* While the queue of a task one waits for is still there. */
-    RS_Pending_FreeAll(app->pending);
     app_work_free(app);
     /* A task that waits for its loads leaves the assets table as it is freed, and
      * finds that by its provider. */

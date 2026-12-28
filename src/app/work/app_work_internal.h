@@ -15,7 +15,7 @@ struct ToriRS_IOItem;
 
 /* ---- app_work_init.c ---- */
 
-/* The three queues, at App_Init, before anything loads through them. */
+/* The four queues, at App_Init, before anything loads through them. */
 void
 app_work_init(struct App* app);
 /* At App_Shutdown, the later queue first. */
@@ -98,6 +98,8 @@ App_LaterQueueRun(
     struct App* app,
     uint64_t deadline_us);
 
+/* A slice that never ends: app_later_queue.c. */
+#define APP_LATER_QUEUE_DEADLINE_NEVER UINT64_MAX
 /* The deadline a later-queue pass of `slice_us` gets from now: the slice on
  * the later queue's clock, or, in a frame-locked run, a deadline that
  * never passes (APP_LATER_QUEUE_DEADLINE_NEVER). */
@@ -133,6 +135,28 @@ app_later_queue_step_landed(struct App* app);
  * rest of the later queue is left to the teardown. */
 void
 App_WorkLaterSavesFinish(struct App* app);
+
+/* ---- app_landing_queue.c ---- */
+
+/* One of the four; for a fixture that makes its queues itself. */
+void
+app_landing_queue_init(struct App* app);
+/* Accepts one that was freed. */
+void
+app_landing_queue_free(struct App* app);
+
+/** The turn is over: what it started asks for what it needs. */
+void
+App_ContinuationsAsk(struct App* app);
+
+/** What is ready lands, as far as the frame's ledger lets it; the loads a step
+ *  asked for are run, and what they readied goes on. Between turns only. */
+void
+App_ContinuationsLand(struct App* app);
+
+/** The same with no limit: for a caller that has no frames. */
+void
+App_ContinuationsLandAll(struct App* app);
 
 /* ---- app_after_picture.c, app_frame_room.c, app_priced_run.c ---- */
 
@@ -172,6 +196,11 @@ app_priced_report(struct App const* app);
 /* ---- app_work_left.c, app_workers.c ---- */
 
 extern uint32_t g_wakes_at_pump;
+/* Is there a change to land that the client will move by itself: ready, or waiting for a
+ * load, a task, its turn or a rebuild under way? Not one that waits for a cycle or for
+ * the server. */
+int
+App_LandingWaitsOnWork(struct App const* app);
 /* Is a task left on the load queue waiting on WORK -- its read, a load,
  * a join, a trigger -- rather than only on game time? A task parked on a
  * CYCLE waits for the logic tick, not for loading, and is not pending work

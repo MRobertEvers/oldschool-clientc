@@ -327,7 +327,7 @@ main(
     runner_init(&parallel, px, 1, TASK_RUNNER_ROLE_NONE);
     runner_init(&deferred, px, 1, TASK_RUNNER_ROLE_NONE);
     ToriRS_TaskQueue_SetLater(deferred.queue);
-    /* One trigger state for the three queues and the assets table, as the
+    /* One trigger state for the queues and the assets table, as the
      * App's runners share theirs: a task parked on a load wakes wherever it
      * waits. */
     ToriRS_TaskQueue_SetTriggers(parallel.queue, ToriRS_TaskQueue_Triggers(main_queue.queue));

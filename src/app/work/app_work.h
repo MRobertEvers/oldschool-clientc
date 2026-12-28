@@ -27,12 +27,15 @@
  *
  * Nothing else puts work on a queue (make -C src check-work-door).
  *
- * WHERE IT RUNS. Three queues:
+ * WHERE IT RUNS. Four queues:
  *
  *   main_queue   one at a time, in the order it was started; the picture
  *                waits for it, and for whatever it waits for itself
  *   load_queue   reads, and what is made of them: everything that can run
  *                does, every frame
+ *   landing_queue  what App_WorkWhenHere was given: each asks for what it needs as
+ *                the turn that made it ends, and lands between two turns, oldest
+ *                first, while the frame has room
  *   later_queue  a piece at a time, for as many frames as it takes, while the
  *                frame has room (ledger/ledger.h)
  *
@@ -124,8 +127,9 @@
  *      an explicit one.
  *   5. A PACKET HANDLER LEAVES A CONTINUATION where its work waits on an
  *      asset it does not need in order to continue (App_WorkWhenHere;
- *      app/app_continuation.h): a row of the want table, not a task, which
- *      lands between two turns. Work too long for a frame it puts on the
+ *      app/app_continuation.h): a task of the landing queue, which lands
+ *      between two turns, and which the want table (app->pending) finds and
+ *      cancels by what it is for. Work too long for a frame it puts on the
  *      later queue (the REBUILD's world job). What a
  *      later task asks the assets table for is a table load on the
  *      load queue, always pumped (by the frame's pumps, and by the
@@ -138,7 +142,7 @@
  *      step could go on, waits, or ended. Waiting for a frame to be shown
  *      is a wait like another, legal on the main queue only, whose pump
  *      it ends. A task names a unit of work before it does it; only on
- *      the later queue, the one that is time-sliced, may the unit
+ *      the later and the landing queue, which are given time, may the unit
  *      not fit (ToriRS_Slice::sliced, set in one place,
  *      TaskRunner_StepUntil), so no task elsewhere stops for a slice.
  *   7. BETWEEN FRAMES a native loop waits by what is queued
@@ -156,6 +160,7 @@
  * The files of this folder:
  *   app_main_queue.c     the main queue run, and a frame that shows no new picture
  *   app_load_queue.c     the load queue run
+ *   app_landing_queue.c  the landing queue: asked, landed
  *   app_later_queue.c    the later queue: put on it, run
  *   app_between_turns.c  what has come is taken, between two turns of the game
  *   app_after_picture.c  what runs after the picture, in its order

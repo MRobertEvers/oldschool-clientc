@@ -154,7 +154,6 @@ fixture_init(struct Fixture* fx)
         abort();
     CacheProvider_SetProfile(app->provider, &profile);
     App_AssetsInit(app);
-    App_PendingInit(app);
     Assets_SetLoader(app->assets, ASSET_KIND_CONFIG, &loader);
     Assets_SetLoader(app->assets, ASSET_KIND_MODEL, &loader);
     app->load_queue.queue = ToriRS_TaskQueue_New();
@@ -171,6 +170,8 @@ fixture_init(struct Fixture* fx)
     /* As App_Init: a loader's siblings, and a script's wait task, go on the
      * load queue. */
     CacheProvider_SetAssetQueue(app->provider, app->load_queue.queue);
+    App_PendingInit(app);
+    app_landing_queue_init(app);
     fx->pass = ToriRS_Pass_New();
     RS_ClientScriptQueue_Init(&app->pending_clientscripts);
 
@@ -234,7 +235,7 @@ fixture_step_frame_queue(struct Fixture* fx)
 {
     fixture_step_queue(fx, fx->app->load_queue.queue);
     fixture_step_queue(fx, fx->app->later_queue.queue);
-    TestContinuations_BetweenTurns(fx->app->pending);
+    TestContinuations_BetweenTurns(&fx->app->landing_queue);
 }
 
 static void
@@ -249,6 +250,7 @@ fixture_free(struct Fixture* fx)
     ToriRS_TaskQueue_Free(app->load_queue.queue);
     ToriRS_TaskQueue_Free(app->main_queue.queue);
     ToriRS_Pass_Free(fx->pass);
+    app_landing_queue_free(app);
     App_PendingFree(app);
     App_AssetsFree(app);
     RS_ClientScriptQueue_Free(&app->pending_clientscripts);
