@@ -6329,9 +6329,8 @@ test-sailing-paint-order: $(OBJ_DIR)
 
 .PHONY: test-wev-visibility
 test-wev-visibility: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/wev_visibility_test $(TORIMEM_SRCS) \
-		world/test/wev_visibility_test.c $(WORLD_MODULE_SRCS) features/features.c \
-		$(TORIDRAW_DIR)/graphics/shared_tables.c -lm
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/wev_visibility_test \
+		world/test/wev_visibility_test.c $(WORLD_MODULE_SRCS) $(WORLD_MODULE_DEPS) -lm
 	./$(OBJ_DIR)/wev_visibility_test
 
 # The model tests link no platform, so they deliberately exercise the internal
@@ -9608,7 +9607,7 @@ test-run-energy: $(OBJ_DIR)
 .PHONY: test-torirsserver-mapinstance
 test-torirsserver-mapinstance: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
-	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/ToriRSServer_MapInstanceTest $(TORIMEM_SRCS) \
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/ToriRSServer_MapInstanceTest $(TORIMEM_SRCS) \
 		torirsserver/test/torirs_server_mapinstance_test.c torirsserver/torirs_server_mapinstance.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
 		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
@@ -9647,7 +9646,7 @@ test-torirsserver-dap: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN)
 .PHONY: test-torirsserver-split
 test-torirsserver-split: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
-	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/split_test $(TORIMEM_SRCS) \
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/split_test $(TORIMEM_SRCS) \
 		torirsserver/test/split_test.c torirsserver/torirs_server_split.c \
 		serverscript/ssvm_strpool.c torirsserver/torirs_server_mapinstance.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
@@ -10184,7 +10183,7 @@ test-loc-ops-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unit
 # ids above 65,535.
 .PHONY: test-wide-ids-wire
 test-wide-ids-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
-		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
 		$(OBJ_DIR)/xteas.o
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(RSPROT_INCLUDES) -o $(OBJ_DIR)/wide_ids_wire_test $(TORIMEM_SRCS) \
 		torirsserver/test/wide_ids_wire_test.c \
@@ -10192,7 +10191,7 @@ test-wide-ids-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_uni
 		torirsserver/torirs_server_interface_state.c torirsserver/torirs_server_mapkeys.c \
 		net/wordpack.c \
 		$(OBJ_DIR)/rsprot_packets_unity.o $(RSPROT_TEST_DEPS) \
-		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
 		$(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/wide_ids_wire_test
 
@@ -10235,7 +10234,7 @@ test-content-name-index: $(OBJ_DIR)
 # whole multi-client half of the zone work was going unverified with nothing
 # saying so.
 test-torirsserver-embed: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_EmbedTest \
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_EmbedTest \
 		torirsserver/test/embed_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
 		net/net_out.c \
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
@@ -10251,7 +10250,7 @@ test-torirsserver-embed: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)
 # by two members and moved by a tile, a hitpoint or an npc.
 .PHONY: test-embed-party-link
 test-embed-party-link: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_EmbedPartyLinkTest \
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_EmbedPartyLinkTest \
 		torirsserver/test/embed_party_link_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
 		net/net_out.c \
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
@@ -10263,7 +10262,7 @@ test-embed-party-link: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/c
 # does and for the same reason -- the index is read by the CLIENT's own login
 # machine, not by the server checking its own arithmetic.
 test-torirsserver-login-index: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_LoginIndexTest \
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_LoginIndexTest \
 		torirsserver/test/login_index_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
 		net/net_out.c \
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
@@ -10282,7 +10281,7 @@ test-torirsserver-revconfig: $(OBJ_DIR)
 # Revision 239 GAMERECONNECT: a reload hands the character back in the slot the
 # client holds, only to the session's own key, and never seats a second copy.
 test-torirsserver-reconnect-claim: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_ReconnectClaimTest \
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_ReconnectClaimTest \
 		torirsserver/test/reconnect_claim_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
 		net/net_out.c \
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
@@ -10294,7 +10293,7 @@ test-torirsserver-reconnect-claim: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o 
 # binary on a loopback port against the real client login machine over TCP.
 .PHONY: test-torirsserver-host-reattach
 test-torirsserver-host-reattach: $(TORIRSSERVER_BIN) $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_HostReattachTest \
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_HostReattachTest \
 		torirsserver/test/host_reattach_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
 		net/net_out.c \
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
@@ -10305,7 +10304,7 @@ test-torirsserver-host-reattach: $(TORIRSSERVER_BIN) $(OBJ_DIR) $(NET_CORE_OBJS)
 # sets the password, a wrong one is refused with response 3 and does not take
 # over the session playing, development mode lets anything in.
 test-torirsserver-login-password: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o $(SERVERS_SQLITE_OBJ)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_LoginPasswordTest \
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_LoginPasswordTest \
 		torirsserver/test/login_password_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
 		net/net_out.c hiscoresserver/hiscores_db.c hiscoresserver/hiscores_proto.c \
 		hiscoresserver/hiscores_server.c websiteserver/website_users_db.c \
