@@ -67,6 +67,7 @@
 #include "render/render_skip.h"
 #include "render/skybox_slot.h"
 #include "render/tile_mark_stage.h"
+#include "render/world_picture_camera.h"
 #include "render/world_views.h"
 #include "replay/replay_chase.h"
 #include "replay/replay_config.h"
@@ -4171,6 +4172,17 @@ App_RenderSkipFrame(
     struct App* app,
     int redraw,
     int forced);
+
+/**
+ * The camera the frame's view is drawn with: the view's own, moved by the
+ * frame's roll of the camera shake (render/world_picture_camera.h). Every
+ * projection onto the picture takes this one; the compass, the minimap and the
+ * camera's own easing read the view's, which stands still.
+ */
+void
+App_WorldPictureCamera(
+    struct App const* app,
+    struct WorldPictureCamera* out);
 
 /**
  * The most recent frame time reported to App_NoteFrameTime, in microseconds.

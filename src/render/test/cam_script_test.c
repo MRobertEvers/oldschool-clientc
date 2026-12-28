@@ -271,24 +271,20 @@ test_resets_and_the_glide(void)
 }
 
 static void
-test_the_shake_roll_is_shared_per_frame(void)
+test_the_shake_roll(void)
 {
     int jitter = 12345;
 
     fresh();
     CamScript_Shake(&g_cam, 1, 0, 0, 100);
     TEST_ASSERT(CamScript_ShakeOn(&g_cam, 1) && !CamScript_ShakeOn(&g_cam, 0), "one axis shakes");
-    CamScript_RollShake(&g_cam, 1, 7);
-    TEST_ASSERT(g_cam.shake_roll.valid && g_cam.shake_roll.frame == 7, "a roll is kept for its frame");
-    TEST_ASSERT(g_cam.shake_cycle[1] == 0, "and leaves the sine where the cycles put it");
-    g_cam.shake_roll.jitter[1] = 99;
-    CamScript_RollShake(&g_cam, 1, 7);
-    TEST_ASSERT(g_cam.shake_roll.jitter[1] == 99, "a shared paint of the same frame reuses the roll");
-    CamScript_RollShake(&g_cam, 0, 7);
-    TEST_ASSERT(g_cam.shake_roll.jitter[1] == 0, "an unshared paint always rolls");
-    g_cam.shake_roll.jitter[1] = 99;
-    CamScript_RollShake(&g_cam, 1, 8);
-    TEST_ASSERT(g_cam.shake_roll.jitter[1] == 0, "a new frame rolls");
+    CamScript_RollShake(&g_cam);
+    TEST_ASSERT(g_cam.shake_cycle[1] == 0, "a roll leaves the sine where the cycles put it");
+    g_cam.shake_roll[1] = 99;
+    TEST_ASSERT(CamScript_ShakeJitter(&g_cam, 1, &jitter) && jitter == 99, "the last roll stands until the next");
+    CamScript_RollShake(&g_cam);
+    TEST_ASSERT(g_cam.shake_roll[1] == 0, "and the next one replaces it");
+    jitter = 12345;
     CamScript_ShakeAdvance(&g_cam);
     CamScript_ShakeAdvance(&g_cam);
     TEST_ASSERT(g_cam.shake_cycle[1] == 2, "the sine advances a step a client cycle");
@@ -304,11 +300,22 @@ test_the_shake_roll_is_shared_per_frame(void)
     fresh();
     CamScript_Shake(&g_cam, 3, 0, 50, 100);
     g_cam.shake_cycle[3] = 2;
-    CamScript_RollShake(&g_cam, 0, 1);
+    CamScript_RollShake(&g_cam);
     CamScript_ShakeJitter(&g_cam, 3, &jitter);
-    TEST_ASSERT(jitter == (int)(sin(2.0) * 50), "the sine at the axis's cycle and speed");
+    /* The random part is a fraction of a unit even with no spread, and the sum is
+     * what is truncated (class71.java:60). */
+    TEST_ASSERT(fabs(jitter - sin(2.0) * 50) < 1.0, "the sine at the axis's cycle and speed");
+    TEST_ASSERT(CamScript_ShakePitchFloor(&g_cam) == 0, "a still pitch has no floor");
+    CamScript_Shake(&g_cam, 4, 5, 30, 100);
+    TEST_ASSERT(CamScript_ShakePitchFloor(&g_cam) == 158, "a shaking pitch: its amplitude above 128");
+    for( int i = 0; i < 200; i++ )
+    {
+        CamScript_RollShake(&g_cam);
+        TEST_ASSERT(g_cam.shake_roll[4] >= -5 && g_cam.shake_roll[4] <= 5, "the spread, either side of the sine at 0");
+    }
     CamScript_StopShakes(&g_cam);
     TEST_ASSERT(!CamScript_ShakeOn(&g_cam, 3), "stopped");
+    TEST_ASSERT(CamScript_ShakePitchFloor(&g_cam) == 0, "and the floor with it");
 }
 
 static void
@@ -418,7 +425,7 @@ main(void)
     test_turns_restart_one_axis();
     test_look_cycles_end_on_arrival();
     test_resets_and_the_glide();
-    test_the_shake_roll_is_shared_per_frame();
+    test_the_shake_roll();
     test_unlock_mode_and_sync();
     test_the_free_camera_focus_moves();
     test_the_event_ring();

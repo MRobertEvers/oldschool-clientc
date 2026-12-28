@@ -486,9 +486,11 @@ static int peer_screen(struct App* app, const struct WorldEntity_Player* actor,
         ground_y = sailing_ground_height(app->world, fine_x, fine_z, level);
     }
     if( fine_x < 128 || fine_z < 128 ) return 0;
+    struct WorldPictureCamera eye;
+    App_WorldPictureCamera(app, &eye);
     return ToriRS_WorldProjectPoint(
-        &app->world_views.frame->world_camera,
-        &app->world_views.frame->world_camera_pos,
+        &eye.camera,
+        &eye.pos,
         app->world_views.emit_desc.x,
         app->world_views.emit_desc.y,
         app->world_views.emit_desc.w,

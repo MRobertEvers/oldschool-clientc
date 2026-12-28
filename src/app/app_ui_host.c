@@ -117,6 +117,11 @@ app_ui_host_publish_inputs(struct App* app)
         signature[UITREE_HOST_INPUT_CAMERA], app->world_views.frame->world_camera_pos.y);
     signature[UITREE_HOST_INPUT_CAMERA] = UITree_InputSignatureInt(
         signature[UITREE_HOST_INPUT_CAMERA], app->world_views.frame->world_camera_pos.z);
+    /* A shake moves the picture, and what is projected onto it, under a camera
+     * that stands still. */
+    for( int axis = 0; axis < CAM_SCRIPT_SHAKE_AXES; axis++ )
+        signature[UITREE_HOST_INPUT_CAMERA] = UITree_InputSignatureInt(
+            signature[UITREE_HOST_INPUT_CAMERA], app->cam_script.shake_roll[axis]);
     /* What the world letterbox is computed from (UITREE_HOST_GET_WORLD_LETTERBOX):
      * the SETFOV endpoints and the four CLAMPFOV bounds. A cutscene's clamp
      * changes nothing else the walk reads, so without these the gate would keep

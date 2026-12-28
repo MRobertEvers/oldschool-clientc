@@ -405,18 +405,17 @@ app_world_wedge_camera(struct App* app)
 }
 
 void
-app_world_paint(struct App* app)
+app_world_paint(
+    struct App* app,
+    struct WorldPictureCamera* out_eye)
 {
     struct WorldPictureCamera eye;
 
+    assert(app);
+    assert(out_eye);
     app_world_wedge_camera(app);
-    /* The roll. One view (headless, or no script attached): every paint rolls,
-     * exactly as it always has. Two views (the runner camera split): the
-     * offscreen runner frame and the presented frame of one loop iteration
-     * share ONE roll -- the offscreen frame consumes no rand() of its own and
-     * does not advance the shake's cycle (cam_script.shake_roll). */
-    CamScript_RollShake(&app->cam_script, app->world_views.split.attached, (uint64_t)g_torirs_frame_no);
-    app_world_picture_camera(app, &eye);
+    App_WorldPictureCamera(app, &eye);
+    *out_eye = eye;
 
     /* >>7, not /128: the orbit eye can sit at negative coords past the scene
      * edge, and truncation toward zero would mis-seed the bucket flood-fill

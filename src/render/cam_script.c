@@ -811,31 +811,30 @@ CamScript_ShakeOn(
     return cam->shake[axis];
 }
 
-/* Reference Client-TS 4448: each axis is a sine plus a random spread, and all
- * five compound. */
 void
-CamScript_RollShake(
-    struct CamScript* cam,
-    int shared,
-    uint64_t frame)
+CamScript_RollShake(struct CamScript* cam)
 {
     assert(cam);
-    if( shared && cam->shake_roll.valid && cam->shake_roll.frame == frame )
-        return;
     for( int axis = 0; axis < CAM_SCRIPT_SHAKE_AXES; axis++ )
     {
-        int spread, jitter;
-        cam->shake_roll.jitter[axis] = 0;
+        int spread;
+
+        cam->shake_roll[axis] = 0;
         if( !cam->shake[axis] )
             continue;
         spread = cam->shake_jitter[axis];
-        jitter = (int)((double)rand() / ((double)RAND_MAX + 1.0) * (spread * 2 + 1)) - spread;
-        jitter += (int)(sin((double)cam->shake_cycle[axis] * ((double)cam->shake_speed[axis] / 100.0)) *
-                        cam->shake_amplitude[axis]);
-        cam->shake_roll.jitter[axis] = jitter;
+        cam->shake_roll[axis] =
+            (int)((double)rand() / ((double)RAND_MAX + 1.0) * (spread * 2 + 1) - spread +
+                  sin((double)cam->shake_cycle[axis] * ((double)cam->shake_speed[axis] / 100.0)) *
+                      cam->shake_amplitude[axis]);
     }
-    cam->shake_roll.frame = frame;
-    cam->shake_roll.valid = 1;
+}
+
+int
+CamScript_ShakePitchFloor(struct CamScript const* cam)
+{
+    assert(cam);
+    return cam->shake[4] ? cam->shake_amplitude[4] + 128 : 0;
 }
 
 void
@@ -867,7 +866,7 @@ CamScript_ShakeJitter(
     assert(out_jitter);
     if( !cam->shake[axis] )
         return 0;
-    *out_jitter = cam->shake_roll.jitter[axis];
+    *out_jitter = cam->shake_roll[axis];
     return 1;
 }
 

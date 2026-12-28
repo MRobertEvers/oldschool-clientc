@@ -58,11 +58,21 @@ test_no_shake_is_the_still_camera(void)
 
     memset(&cam, 0, sizeof(cam));
     still_camera(&still, &still_pos);
-    CamScript_RollShake(&cam, 0, 1);
+    CamScript_RollShake(&cam);
     WorldPictureCamera_Make(&picture, &still, &still_pos, &cam, &g_limits);
     TEST_ASSERT(memcmp(&picture.camera, &still, sizeof(still)) == 0, "no shake: the camera, byte for byte");
     TEST_ASSERT(memcmp(&picture.pos, &still_pos, sizeof(still_pos)) == 0, "no shake: the eye, byte for byte");
     TEST_ASSERT(rand() == next, "no shake: no number is drawn from rand()");
+}
+
+/* The roll adds a fraction of a unit to the sine, spread or none, and truncates
+ * the sum toward zero (class71.java:60). */
+static int
+by_the_sine(
+    int moved,
+    double sine)
+{
+    return moved - sine > -1.0 && moved - sine < 2.0;
 }
 
 /* A shake of known amplitude, no random spread, for many frames: every axis of
@@ -86,23 +96,24 @@ test_a_known_shake_moves_the_picture_only(void)
     {
         struct WorldPictureCamera picture;
         struct WorldPictureCamera again;
-        int by[5];
+        double by[5];
 
         CamScript_ShakeAdvance(&cam);
-        CamScript_RollShake(&cam, 0, (uint64_t)frame);
+        CamScript_RollShake(&cam);
         WorldPictureCamera_Make(&picture, &still, &still_pos, &cam, &g_limits);
         WorldPictureCamera_Make(&again, &still, &still_pos, &cam, &g_limits);
         TEST_ASSERT(memcmp(&picture, &again, sizeof(picture)) == 0, "one roll is one camera, however often asked");
         for( int axis = 0; axis < 5; axis++ )
         {
-            by[axis] = (int)(sin((frame + 1) * 0.25) * amplitude[axis]);
-            moved[axis] += by[axis] != 0;
+            by[axis] = sin((frame + 1) * 0.25) * amplitude[axis];
+            moved[axis] += fabs(by[axis]) > 1.0;
         }
-        TEST_ASSERT(picture.pos.x == still_pos.x + by[0], "x by the sine");
-        TEST_ASSERT(picture.pos.y == still_pos.y + by[1], "y by the sine");
-        TEST_ASSERT(picture.pos.z == still_pos.z + by[2], "z by the sine");
-        TEST_ASSERT(picture.camera.yaw == ((still.yaw + by[3]) & 0x7ff), "yaw by the sine, wrapped at a turn");
-        TEST_ASSERT(picture.camera.pitch == still.pitch + by[4], "pitch by the sine");
+        TEST_ASSERT(by_the_sine(picture.pos.x - still_pos.x, by[0]), "x by the sine");
+        TEST_ASSERT(by_the_sine(picture.pos.y - still_pos.y, by[1]), "y by the sine");
+        TEST_ASSERT(by_the_sine(picture.pos.z - still_pos.z, by[2]), "z by the sine");
+        TEST_ASSERT(by_the_sine((picture.camera.yaw - still.yaw + 1024 + 2048) % 2048 - 1024, by[3]), "yaw by the sine, wrapped at a turn");
+        TEST_ASSERT(picture.camera.yaw >= 0 && picture.camera.yaw < 2048, "the yaw stays in a turn");
+        TEST_ASSERT(by_the_sine(picture.camera.pitch - still.pitch, by[4]), "pitch by the sine");
         TEST_ASSERT(memcmp(&still, &still_was, sizeof(still)) == 0, "the still camera stays");
         TEST_ASSERT(memcmp(&still_pos, &still_pos_was, sizeof(still_pos)) == 0, "the still eye stays");
     }
@@ -122,11 +133,11 @@ test_the_pitch_stays_in_the_band(void)
     still_camera(&still, &still_pos);
     CamScript_Shake(&cam, 4, 0, 500, 100);
     cam.shake_cycle[4] = 2; /* sin(2) = 0.9 */
-    CamScript_RollShake(&cam, 0, 1);
+    CamScript_RollShake(&cam);
     WorldPictureCamera_Make(&picture, &still, &still_pos, &cam, &g_limits);
     TEST_ASSERT(picture.camera.pitch == g_limits.pitch_steepest, "clamped at the steepest");
     cam.shake_cycle[4] = 4; /* sin(4) = -0.76 */
-    CamScript_RollShake(&cam, 0, 2);
+    CamScript_RollShake(&cam);
     WorldPictureCamera_Make(&picture, &still, &still_pos, &cam, &g_limits);
     TEST_ASSERT(picture.camera.pitch == g_limits.pitch_flattest, "clamped at the flattest");
 }

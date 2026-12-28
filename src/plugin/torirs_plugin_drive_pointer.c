@@ -176,13 +176,16 @@ static int
 drive_pointer_project_point(
     struct App* app, int fine_x, int fine_z, int world_y, int* out_x, int* out_y)
 {
+    struct WorldPictureCamera eye;
+
     if( !app->world || !app->world_views.emit_valid )
         return 0;
     if( fine_x < 128 || fine_z < 128 )
         return 0;
+    App_WorldPictureCamera(app, &eye);
     return ToriRS_WorldProjectPoint(
-        &app->world_views.frame->world_camera,
-        &app->world_views.frame->world_camera_pos,
+        &eye.camera,
+        &eye.pos,
         app->world_views.emit_desc.x,
         app->world_views.emit_desc.y,
         app->world_views.emit_desc.w,

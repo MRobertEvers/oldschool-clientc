@@ -215,6 +215,10 @@ app_world_frame(
      * shake's sine advances on the same clock (`field1013[i]++`). */
     for( int c = 0; c < cycles; c++ )
         CamScript_ShakeAdvance(&app->cam_script);
+    /* One roll a frame, before anything of the frame is projected: the picture,
+     * what is drawn over it and every view of it stand on the same one
+     * (App_WorldPictureCamera). Rolled whether or not the frame is drawn. */
+    CamScript_RollShake(&app->cam_script);
     CamScript_GlideFrameBegin(&app->cam_script);
     for( int view = 0; view < app->world_views.split.view_count; view++ )
     {

@@ -3594,7 +3594,7 @@ test-side-app: $(OBJ_DIR)
 
 # The scripted camera's state and arithmetic: what each CAM_* packet sets and
 # cancels, the 28 easing curves, the rate walk and its yaw seam, the timed
-# moves and turns at a given cycle, the glide home, the shared shake roll and
+# moves and turns at a given cycle, the glide home, the shake's roll and
 # the event ring the quest driver reads. Each wrong answer is a cutscene that
 # still plays, framed somewhere else.
 .PHONY: test-cam-script

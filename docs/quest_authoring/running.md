@@ -231,8 +231,7 @@ entries built from the last DRAWN frame's pickset, so it can name what the point
 earlier -- 96% of the differing shots differ only there), and at sea the heading arrow under
 the pointer, which the same entries show; a model whose bind pose was never
 captured accumulates its animation once per draw, so its pose depends on the draw count
-(druid's suits of armour); and `CAM_SHAKE` jitter draws `rand()` while painting, which `cs2vm2`'s
-random opcode shares (only during a camera shake; the server's rolls are its own). The
+(druid's suits of armour). The
 top-left mouseover text, overlays and everything else in a picture match skip off.
 
 The verbs, for the rare test that reads render-time state no verb knows about:

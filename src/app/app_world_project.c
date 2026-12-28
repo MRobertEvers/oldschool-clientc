@@ -39,12 +39,17 @@ app_world_project_at(
         return 0;
     if( fine_x < 128 || fine_z < 128 )
         return 0;
+    /* The camera of the picture this is drawn over, the shake in it: the
+     * reference draws its overheads and hint arrows before it takes the shake
+     * off (osrs239 class71.java:133-161, Statics.method598). */
+    struct WorldPictureCamera eye;
+    App_WorldPictureCamera(app, &eye);
     /* Keep the reference's overlay near plane at 50. The renderer camera may
      * be lowered experimentally, but accepting a point closer than the overlay
      * contract did before this extraction would be an appearance change. */
     return ToriRS_WorldProjectPoint(
-        &app->world_views.frame->world_camera,
-        &app->world_views.frame->world_camera_pos,
+        &eye.camera,
+        &eye.pos,
         app->world_views.emit_desc.x,
         app->world_views.emit_desc.y,
         app->world_views.emit_desc.w,

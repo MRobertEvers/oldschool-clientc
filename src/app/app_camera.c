@@ -48,7 +48,7 @@ app_world_clamp_pitch(
 }
 
 void
-app_world_picture_camera(
+App_WorldPictureCamera(
     struct App const* app,
     struct WorldPictureCamera* out)
 {
@@ -1486,6 +1486,8 @@ app_world_camera_follow(
     }
 
     pitch = WorldCameraOrbit_EffectivePitch(&app->world_views.frame->orbit);
+    if( pitch < CamScript_ShakePitchFloor(&app->cam_script) )
+        pitch = CamScript_ShakePitchFloor(&app->cam_script);
     yaw = app->world_views.frame->orbit.yaw & 0x7ff;
     /*
      * Reference distance is `pitch * 3 + 600` (Client-TS camFollow) -- here

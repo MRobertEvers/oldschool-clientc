@@ -73,14 +73,6 @@ enum CamScriptOp
  *  proportional term's low bits and lag the turn. */
 #define CAM_SCRIPT_FINE_TURN 16384
 
-/** CAM_SHAKE's per-frame roll, shared by every paint of one frame. */
-struct CamScriptShakeRoll
-{
-    uint64_t frame;
-    int valid;
-    int jitter[CAM_SCRIPT_SHAKE_AXES];
-};
-
 /**
  * CAM_MOVETO_CYCLES: the eye eased from where it was to a target over
  * `duration` client cycles (deob class568). While `active`, it replaces the
@@ -168,9 +160,9 @@ struct CamScript
     int shake_amplitude[CAM_SCRIPT_SHAKE_AXES]; /* sine amplitude */
     int shake_speed[CAM_SCRIPT_SHAKE_AXES];     /* sine rate, hundredths */
     int shake_cycle[CAM_SCRIPT_SHAKE_AXES];
-    /** The shake's per-frame roll, shared by every paint of one frame while
-     *  views are attached. */
-    struct CamScriptShakeRoll shake_roll;
+    /** The frame's roll (CamScript_RollShake): how far each axis stands off the
+     *  still camera, for every picture and every projection until the next. */
+    int shake_roll[CAM_SCRIPT_SHAKE_AXES];
     /** CAM_MODE (deob client.java field1275): 1 is the free camera. */
     int cam_mode;
     /** OCULUS_SYNC's last value (field1183). */
@@ -586,16 +578,21 @@ void
 CamScript_ShakeAdvance(struct CamScript* cam);
 
 /**
- * Roll the shake for frame `frame`: each shaking axis its sine at the current
- * cycle plus a random spread (rand(), drawn per frame as the deob's
- * Math.random() is). When `shared`, a roll already taken for this frame is
- * reused instead, and nothing is rolled.
+ * Roll the shake, once a frame: each shaking axis its sine at the current cycle
+ * plus a random spread (rand(), as the deob's Math.random(): osrs239
+ * class71.java:55-60). An axis at rest rolls nothing and draws no number.
  */
 void
-CamScript_RollShake(
-    struct CamScript* cam,
-    int shared,
-    uint64_t frame);
+CamScript_RollShake(struct CamScript* cam);
+
+/**
+ * The flattest pitch the follow camera may take while the pitch shakes: the
+ * reference raises it by the shake's amplitude above its flattest, so the
+ * shake cannot dip the eye into the ground (class71.java:32-38, 1024 in its
+ * 16384ths of a turn). 0 while the pitch is still.
+ */
+int
+CamScript_ShakePitchFloor(struct CamScript const* cam);
 
 /** The last roll's jitter on `axis`. Returns 0 when the axis is not shaking. */
 int

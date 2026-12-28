@@ -190,7 +190,6 @@ app_from_side_app_host(struct SideAppHost* host)
 #include "render/torirs_wedge_camera_path.h"
 #include "render/torirs_viewport_projection.h"
 #include "render/torirs_world_projection.h"
-#include "render/world_picture_camera.h"
 #include "toridraw.h"
 #include "toridraw_model_transform.h"
 #include "ui/dev_overlay.h"
@@ -681,13 +680,6 @@ int
 app_world_clamp_pitch(
     struct App const* app,
     int pitch);
-
-/** The camera the frame's view is drawn with: its own, moved by the shake's
- *  last roll (render/world_picture_camera.h). */
-void
-app_world_picture_camera(
-    struct App const* app,
-    struct WorldPictureCamera* out);
 
 /** The world camera keys, once per view they steer: the side-apps' keys of
  *  the camera-flight and camera-keys phases are delivered inside. */
@@ -3890,10 +3882,15 @@ app_world_load_begin(
 
 
 /* ---- app_world_paint.c ---- */
+/** Walks the scene from the frame's picture camera into app->painter_buffer and
+ *  hands that camera back: the picture is drawn from the very one it was
+ *  culled and ordered for. */
 /* Its own wasm function: the painter's walk of the scene, ~35 KB that
  * binaryen folds into App_RunOnce otherwise. */
 APP_WASM_OWN_FUNCTION(app_world_paint) void
-app_world_paint(struct App* app);
+app_world_paint(
+    struct App* app,
+    struct WorldPictureCamera* out_eye);
 
 
 /* ---- app_world_project.c ---- */

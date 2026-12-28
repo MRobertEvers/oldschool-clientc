@@ -141,15 +141,11 @@ App_BuildFrame(
          * stats never began sampling on Windows -- "0 sampled, world drawn
          * (never)" -- and no slow frame was ever printed (2026-11-10). */
         FrameStats_Mark(FRAME_STATS_MARK_WORLD_DRAWN);
-        app_world_paint(app);
+        struct WorldPictureCamera eye;
+
+        app_world_paint(app, &eye);
         ToriRS_FrameSetWorld(
-            frame,
-            app->world,
-            app->painter_buffer,
-            &app->world_views.frame->world_camera,
-            app->world_views.frame->world_camera_pos.x,
-            app->world_views.frame->world_camera_pos.y,
-            app->world_views.frame->world_camera_pos.z);
+            frame, app->world, app->painter_buffer, &eye.camera, eye.pos.x, eye.pos.y, eye.pos.z);
         frame->skybox = app_skybox_handle(app);
         /* Must follow SetWorld: it resets slot 0 to the root identity. */
         app_wev_bind_frame_xforms(app, frame);
@@ -230,10 +226,7 @@ App_PickFinish(
  *      text), and the mouseover text the next frame builds from (1). Only a
  *      picture shows either: a screenshot request catches up (app_plugin_
  *      screenshot), so the captured frame is laid out from a drawn one.
- *   3. CAM_SHAKE's jitter draws from rand() while painting, which cs2vm2's
- *      random opcode shares. Not covered: a skipped frame during a camera
- *      shake leaves the C library's sequence where it was.
- *   4. The mouseover entries app_hover_text_update publishes every frame are
+ *   3. The mouseover entries app_hover_text_update publishes every frame are
  *      built from the last DRAWN frame's pickset, and the cache's cursor
  *      tooltip script (~mouseover_tooltip) reads them a frame later. Not
  *      covered (catching up every frame the pointer rests on the world would
@@ -241,7 +234,7 @@ App_PickFinish(
  *      pointer hovered at the last drawn frame. Measured over the 87-quest
  *      suite: the ledgers are identical, 63% of shots byte-identical, and
  *      96% of the rest differ only in that tooltip box.
- *   5. A model whose bind pose was never captured accumulates its animation
+ *   4. A model whose bind pose was never captured accumulates its animation
  *      once per draw (toridraw_scene.c's own comment: "the model does not
  *      animate, it accumulates"), so its picture depends on how many frames
  *      were drawn. Pre-existing; skipping draws only makes it show
@@ -855,16 +848,14 @@ App_SetPluginChromeExec(
  *     software lane: already safe there. A GPU lane that re-poses on its own
  *     (GL3) can still re-apply a pose to a model with no captured bind pose
  *     on a frame that also drew offscreen -- the pre-existing druid-armour
- *     class (app_render.c item 5), not made worse on the software lane.
+ *     class (app_render.c item 4), not made worse on the software lane.
  *   - Painter buffer. Changed: the offscreen frame paints into its own
  *     (runner_painter_buffer); the shared painter's per-paint state (roof
  *     mask, cull span, occluders, flatten decision) is left as the runner
  *     wrote it until the next presented paint rewrites it -- which is why the
  *     owed draw runs BEFORE the presented one.
- *   - rand(). CAM_SHAKE rolled at every paint (app_world_paint). Changed: the
- *     roll is taken once per loop iteration (cam_script.shake_roll) and every paint
- *     of that iteration reuses it; one view, one paint: the same rand() calls
- *     in the same order as before.
+ *   - The camera shake. Rolled once a frame by the world's frame
+ *     (app_world_frame), never by a paint: both views stand on the one roll.
  *   - Paint-limit / frame counts. The paint limit is a debug setting the
  *     camera keys step, never the draw: already safe. App_NoteFrameDrawn
  *     (the plugins' frame count) is skipped for the offscreen frame: changed.

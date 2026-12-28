@@ -733,7 +733,9 @@ agent_tile_project(
         return AGENT_TILE_SCENE_EDGE;
     if( !app->world_views.emit_valid || !app->world_views.frame )
         return AGENT_TILE_BEHIND;
-    if( !ToriRS_WorldProjectPoint(&app->world_views.frame->world_camera, &app->world_views.frame->world_camera_pos,
+    struct WorldPictureCamera eye;
+    App_WorldPictureCamera(app, &eye);
+    if( !ToriRS_WorldProjectPoint(&eye.camera, &eye.pos,
             app->world_views.emit_desc.x, app->world_views.emit_desc.y, app->world_views.emit_desc.w, app->world_views.emit_desc.h, 50, fine_x,
             /* The scene's y grows downward: above the ground is less. */
             World_HeightAt(app->world, fine_x, fine_z, level) - height, fine_z, out_x, out_y) )
