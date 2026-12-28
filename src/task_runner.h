@@ -20,8 +20,8 @@
  *
  *   1. Platform_IO_Pump    -- answers that arrived since the last pass land,
  *                             and the door wakes who waits for them.
- *   2. walk the queue      -- every task that is not parked is run once; the
- *                             reads they ask for collect at the door.
+ *   2. run what is ready   -- the oldest, and the oldest again; the reads
+ *                             they ask for collect at the door.
  *   3. Platform_IO_Process -- those reads go out together.
  *
  * On the desktop Process answers a disk read before it returns and only a
@@ -51,19 +51,20 @@
  *       task that can run, then keeps stepping until every task is done or
  *       PARKED -- on its read, a trigger, a count or a cycle (task_trigger.h).
  *       No clock, no step count a real frame reaches, no task's request ends
- *       it. A parked task is passed over and costs nothing. No ordering
- *       among its tasks is kept: nothing that must run in turn is put here.
+ *       it. A parked task costs nothing. The oldest that is ready goes first,
+ *       and that is all the order there is: nothing that must run in turn is
+ *       put here.
  *   BACKGROUND (app->background_runner)  overlapping: CPU-heavy work, GIVEN
  *       TIME: each pump (TaskRunner_RunUntil) steps every task that can run
  *       ONCE whatever the clock says, then keeps stepping until every task is
  *       done or the slice is up. The only queue whose passes carry a
  *       deadline. A task names its next unit of work (PT_TASK_YIELD_BEFORE) and
- *       the pass asks whether that fits; if not, the task waits for the next
- *       pump, without ending the round for the others.
+ *       the pass asks whether that fits; if not, every task of that kind of
+ *       unit waits for the next pump, and the others go on.
  *
  * A pump is TaskRunner_PumpBegin .. TaskRunner_PumpEnd; the runner numbers
  * them and stamps each task with the pump it last had a turn in
- * (ToriRS_Task::turn), which is how a timed walk knows whom it may pass over
+ * (ToriRS_Task::turn), which is how a timed pass knows whom it may pass over
  * when the slice is up (only those that have had their turn) and how
  * PumpEnd checks the guarantee. A runner with no role (a test's) is held to
  * none of the role checks.
@@ -73,7 +74,7 @@ struct TaskRunner
     struct ToriRS_TaskQueue* queue;
     struct ToriRS_Pass* pass;
     Platform_IO* px;
-    /** May the walk pass over a parked task and run the ones behind it? */
+    /** 0: in turn, the head alone. 1: the oldest that is ready. */
     int parallel;
     /* The MAIN queue's alone: a client script has been raised (or the
      * transmit handlers pumped, RS_CS2_PumpTransmits) and the tree must not
@@ -109,7 +110,7 @@ struct TaskRunner
 
     /** Which of the App's queues this is (enum TaskRunnerRole); 0 for a
      *  runner that is none of them. Changes only what is asserted and what
-     *  ends a pump, never how a pass walks (`parallel` decides that). */
+     *  ends a pump, never whose turn it is (`parallel` decides that). */
     int role;
     /** The pump in progress, or the last one (never 0 once one has begun). */
     uint32_t pump;
@@ -149,7 +150,7 @@ enum TaskRunnerRole
     TASK_RUNNER_ROLE_BACKGROUND,
 };
 
-/* The most reads one pass with a deadline queues before it stops the walk,
+/* The most reads one pass with a deadline queues before no task has another turn,
  * so that what Process has to answer at its end stays inside a slice. A
  * task that has not yet had its turn this pump is run past it all the same
  * (the pump guarantee). */
@@ -426,44 +427,6 @@ TaskRunner_HasReady(struct TaskRunner const* runner)
     return runner->queue->ready.count > 0;
 }
 
-/* The first ready task a walk comes to, or NULL. In turn, the head alone; else every
- * one, oldest first. */
-static inline struct ToriRS_Task*
-task_runner_first(struct TaskRunner const* runner)
-{
-    if( runner->parallel )
-        return ToriRS_TaskQueue_ReadyAfter(runner->queue, 0u);
-    return runner->queue->head && !runner->queue->head->parked ? runner->queue->head : NULL;
-}
-
-/* The oldest that has not given way in this pass, or NULL. */
-static inline struct ToriRS_Task*
-task_runner_oldest(struct TaskRunner const* runner)
-{
-    for( struct TaskReady* place = runner->queue->ready.oldest; place; place = place->next )
-    {
-        struct ToriRS_Task* const task = TASK_READY_OF(place, struct ToriRS_Task, ready);
-
-        if( task->gave_way != runner->passes )
-            return task;
-    }
-    return NULL;
-}
-
-/* The one after `task`, whose age is `age`; `task` is NULL when it has ended. */
-static inline struct ToriRS_Task*
-task_runner_next(
-    struct TaskRunner const* runner,
-    struct ToriRS_Task const* task,
-    uint64_t age)
-{
-    if( !runner->parallel )
-        return NULL;
-    if( !task || !task->ready.listed )
-        return ToriRS_TaskQueue_ReadyAfter(runner->queue, age);
-    return task->ready.next ? TASK_READY_OF(task->ready.next, struct ToriRS_Task, ready) : NULL;
-}
-
 /*
  * The frame contract's "the parallel queue is drained every frame", checked
  * where a frame is PUBLISHED (`site`): no task a pump has stepped may be
@@ -490,9 +453,9 @@ TaskRunner_CheckPublishedAtStandstill(
     assert(parallel_queue);
     assert(parallel_queue->queue);
     assert(site);
-    task = task_runner_first(parallel_queue);
+    task = ToriRS_TaskQueue_EachReady(parallel_queue->queue, NULL);
     while( task && task->turn == 0 )
-        task = task_runner_next(parallel_queue, task, task->ready.age);
+        task = ToriRS_TaskQueue_EachReady(parallel_queue->queue, task);
     if( task )
     {
         char line[192];
@@ -509,9 +472,19 @@ TaskRunner_CheckPublishedAtStandstill(
     }
 }
 
-/** Is a task on this queue ready and still without its turn this pump? A
- *  task a wake readied after the pump's walk had passed it (a fan-out's last
- *  sibling ending behind its parent) is one: guarantee 1 is owed to it too. */
+/** Is `task`, which is ready, owed a turn in this pump? One that had it is not, nor one
+ *  whose kind of unit was refused in it. */
+static inline int
+task_runner_owes(
+    struct TaskRunner const* runner,
+    struct ToriRS_Task const* task)
+{
+    if( task->turn == runner->pump )
+        return 0;
+    return task->ready.row == 0 || !(runner->pass->slice.refused >> (task->ready.row - 1) & 1u);
+}
+
+/** Is a task on this queue owed a turn in this pump? */
 static inline int
 TaskRunner_HasReadyWithoutTurn(struct TaskRunner const* runner)
 {
@@ -519,8 +492,9 @@ TaskRunner_HasReadyWithoutTurn(struct TaskRunner const* runner)
 
     assert(runner);
     assert(runner->queue);
-    for( task = task_runner_first(runner); task; task = task_runner_next(runner, task, task->ready.age) )
-        if( task->turn != runner->pump )
+    for( task = ToriRS_TaskQueue_EachReady(runner->queue, NULL); task;
+         task = ToriRS_TaskQueue_EachReady(runner->queue, task) )
+        if( task_runner_owes(runner, task) )
             return 1;
     return 0;
 }
@@ -554,6 +528,8 @@ TaskRunner_PumpBegin(struct TaskRunner* runner)
     runner->pump++;
     if( runner->pump == 0 )
         runner->pump = 1;
+    if( runner->pass )
+        runner->pass->slice.refused = 0u;
 }
 
 /* What the runner measures (TASK_PROFILING): empty without the switch. */
@@ -633,7 +609,7 @@ task_runner_check_park(
 }
 
 /*
- * A task's next unit was refused: it is passed over until the next pump. Only a
+ * A task's next unit was refused: it has no other turn until the next pump. Only a
  * queue that is given time refuses one.
  */
 static inline void
@@ -657,61 +633,127 @@ task_runner_refused(
     task->spent_pump = 0;
 }
 
+/* What a pass asks of a task before it is given a turn, and what it saw. */
+struct TaskRunnerChoice
+{
+    struct TaskRunner* runner;
+    int timed;
+    /* Is the slice over? -1: not looked at since the last turn. */
+    int over;
+    /* One was passed over because it is, or until the next pump. */
+    int spent;
+    int waits_for_pump;
+};
+
+static inline int
+task_runner_may(
+    void* user,
+    struct TaskReady const* place)
+{
+    struct TaskRunnerChoice* const choice = (struct TaskRunnerChoice*)user;
+    struct TaskRunner* const runner = choice->runner;
+    struct ToriRS_Task const* const task = TASK_READY_OF(place, struct ToriRS_Task const, ready);
+
+    /* A pass for one tree of work (TaskRunner_RunTree): the rest of the queue is left
+     * alone. */
+    if( runner->only && !runner->only(runner->only_ud, task) )
+        return 0;
+    if( task->gave_way == runner->passes )
+        return 0;
+    if( runner->in_pump && task->spent_pump == runner->pump )
+    {
+        choice->waits_for_pump = 1;
+        return 0;
+    }
+    if( !choice->timed || task->turn != runner->pump )
+        return 1;
+    /* It had its turn in this pump: another only while there is time, and the pass has
+     * not asked for more reads than one may. */
+    if( choice->over < 0 )
+        choice->over = ToriRS_SliceOver(&runner->pass->slice);
+    if( choice->over )
+    {
+        choice->spent = 1;
+        return 0;
+    }
+    return runner->pass->door->active_count < TASK_RUNNER_SLICE_READS_MAX;
+}
+
+/* The task whose turn it is, or NULL. In turn, the head, once a pass; else the oldest
+ * that is ready and may, of the kinds that were not refused. */
+static inline struct ToriRS_Task*
+task_runner_next(
+    struct TaskRunnerChoice* choice,
+    int turns)
+{
+    struct TaskRunner* const runner = choice->runner;
+    struct ToriRS_TaskQueue* const queue = runner->queue;
+    struct TaskReady* place;
+
+    if( !runner->parallel )
+        return turns == 0 && queue->head && !queue->head->parked ? queue->head : NULL;
+    choice->over = -1;
+    place = TaskReadyList_Oldest(
+        &queue->ready, choice->timed ? (uint64_t)runner->pass->slice.refused << 1 : 0u, task_runner_may, choice);
+    return place ? TASK_READY_OF(place, struct ToriRS_Task, ready) : NULL;
+}
+
+/* Is a task ready that goes on with a unit of a kind that was refused? */
+static inline int
+task_runner_kind_waits(struct TaskRunner const* runner)
+{
+    for( int kind = 0; kind < LEDGER_KIND_COUNT; kind++ )
+        if( (runner->pass->slice.refused >> kind & 1u) && runner->queue->ready.rows[kind + 1].oldest )
+            return 1;
+    return 0;
+}
+
 /*
  * One pass: land what has arrived, run every task that can run, send what
  * they asked for.
  *
- * With no deadline the next turn is always the oldest ready task's, whatever its
- * last one woke, so a pass ends when none is ready; one that gave way of its own
- * accord has no second turn in it. With a deadline, or for one tree of work, the
- * walk goes once over the ready ones, the oldest first, and one is passed over once it has
- * had its turn this pump and the slice is up. A task that awaits another (PT_TASK_AWAITSELF) runs its child inline, in its
- * own turn, so a chain stays a chain. What a turn gives the queue (Task_Spawn) or
- * wakes behind it belongs to THIS pass: a fan-out's reads are meant to go out
- * together.
+ * IN TURN (the main queue) a pass is one task, the head: while it waits, nothing
+ * behind it may overtake it, and what it raised behind itself -- the main queue's
+ * client scripts (RS_CS2_RunNextRaised) -- runs before the task that was posted after
+ * it.
  *
- * A task that waits for a frame ends the walk: the point of the request is that
- * this frame reaches the screen, and stepping other tasks past it would
- * publish their work on it too. The reads queued so far still go out.
+ * EVERY OTHER QUEUE HAS ONE RULE: the oldest task that is ready, until it waits, ends
+ * or is refused; and then the oldest again, whatever the last one woke. So a chain
+ * stays a chain, and a fan-out's reads go out together with those of whoever it woke.
+ * One that gave way of its own accord has no second turn in the pass.
  *
- * The strict FIFO's pass is one task: its head.
+ * A task that awaits another (PT_TASK_AWAITSELF) runs its child inline, in its own
+ * turn. A task that waits for a frame ends the pass: the point of the request is that
+ * this frame reaches the screen, and stepping other tasks past it would publish
+ * their work on it too. The reads queued so far still go out.
  *
  * With a deadline (TaskRunner_StepUntil: the background queue's alone) a turn
- * goes on for as long as the units the task names fit
- * (ToriRS_TaskQueue_RunTurn); the one that did not is asked for again before
- * its next turn. The pump guarantee is kept: a task that has not had its turn
- * this pump gets one whatever the clock says, and one unit in it -- except in a
- * pass that is the frame ledger's, where every unit is asked for and one that
- * never fits is the ledger's to let through. Only tasks that HAVE had their
- * turn are passed over once the slice is up, or once the pass has queued
- * TASK_RUNNER_SLICE_READS_MAX reads. A refusal does not end the walk: the tasks
- * behind it still get their turn. A pass with no deadline, which is every pass
- * of the main and the parallel queue, reads no clock for any of this.
+ * goes on for as long as the units the task names fit (ToriRS_TaskQueue_RunTurn).
+ * A refusal is the kind's: no other task's unit of it is asked for in this pump, and
+ * the tasks of other kinds go on. The pump guarantee is kept: a task that has not had
+ * its turn this pump gets one whatever the clock says, and one unit in it -- except in
+ * a pass that is the frame ledger's, where every unit is asked for and one that never
+ * fits is the ledger's to let through. Only tasks that HAVE had their turn are passed
+ * over once the slice is up, or once the pass has queued TASK_RUNNER_SLICE_READS_MAX
+ * reads. A pass with no deadline, which is every pass of the main and the parallel
+ * queue, reads no clock for any of this.
  */
 static inline enum TaskRunnerStat
 TaskRunner_Step(struct TaskRunner* runner)
 {
+    struct TaskRunnerChoice choice = { .runner = runner };
     struct ToriRS_Task* task;
-    /* Of the task the walk is at, which its turn may free. */
-    uint64_t age;
+    int turns = 0;
     int ran = 0;
-    int waiting = 0;
     int render = 0;
-    int spent = 0;
-    int timed;
-    /* After each turn the oldest that is ready is next, not the one after it. */
-    int oldest;
-    /* A task whose unit was refused was passed over. */
-    int passed_refused = 0;
     struct TaskProfPass prof;
 
     assert(runner);
     assert(runner->queue);
     assert(runner->pass);
     assert(runner->px);
-    timed = runner->pass->slice.deadline_us != 0;
-    oldest = runner->parallel && !timed && !runner->only;
-    TaskProf_PassBegin(runner, &prof, timed);
+    choice.timed = runner->pass->slice.deadline_us != 0;
+    TaskProf_PassBegin(runner, &prof, choice.timed);
     runner->passes++;
     TaskRunnerTelemetry_Pass(&runner->telemetry);
     LongFrame_TaskChainBreak();
@@ -720,53 +762,22 @@ TaskRunner_Step(struct TaskRunner* runner)
     ToriRS_IO_Settle(runner->pass->door);
 
     runner->stepping++;
-    for( task = task_runner_first(runner); task && !render;
-         task = oldest ? task_runner_oldest(runner) : task_runner_next(runner, task, age) )
+    while( !render && (task = task_runner_next(&choice, turns)) )
     {
         struct TaskRunnerTaskTelemetry* row;
-        int had_turn;
-        int owed;
+        int const had_turn = task->turn == runner->pump;
+        int owed = choice.timed && !had_turn && !runner->pass->slice.ledger;
         enum ToriRS_TaskStep step;
 
-        age = task->ready.age;
-        /* A pass for one tree of work (TaskRunner_RunTree): the rest of
-         * the queue is left alone. */
-        if( runner->only && !runner->only(runner->only_ud, task) )
-        {
-            waiting = 1;
-            continue;
-        }
-        /* Its unit was refused earlier in this pump: its next turn is the next
-         * pump's. The rest go on while the slice lasts. */
-        if( runner->parallel && runner->in_pump && task->spent_pump == runner->pump )
-        {
-            passed_refused = 1;
-            continue;
-        }
-        had_turn = task->turn == runner->pump;
-        if( timed && had_turn )
-        {
-            /* Overlapping and timed: only a task that has had its turn
-             * this pump is passed over, for the slice or for how much is asked for;
-             * the walk goes on to the ones that have not. */
-            if( spent || ToriRS_SliceOver(&runner->pass->slice) )
-            {
-                spent = 1;
-                continue;
-            }
-            if( runner->pass->door->active_count >= TASK_RUNNER_SLICE_READS_MAX )
-                continue;
-        }
-
+        turns++;
         task->turn = runner->pump;
-        owed = timed && !had_turn && !runner->pass->slice.ledger;
         if( task->unit.amount > 0 && task->unit.kind != LEDGER_NO_KIND )
         {
             /* The unit it was refused last time. */
             if( !owed && !ToriRS_SliceFits(&runner->pass->slice, task->unit.kind, task->unit.amount) )
             {
                 task_runner_refused(runner, task);
-                passed_refused = 1;
+                choice.waits_for_pump = 1;
                 continue;
             }
             owed = 0;
@@ -783,11 +794,7 @@ TaskRunner_Step(struct TaskRunner* runner)
             Ledger_Done(runner->pass->slice.ledger);
         if( step == TORIRS_STEP_DONE )
         {
-            /* Freed. In turn a pass is one task: what it raised behind itself -- the
-             * main queue's client scripts (RS_CS2_RunNextRaised) -- runs before the
-             * task that was posted after it. */
             ran = 1;
-            task = NULL;
             continue;
         }
 
@@ -798,22 +805,23 @@ TaskRunner_Step(struct TaskRunner* runner)
         else
             ran = 1;
         if( step == TORIRS_STEP_MORE )
-            task->gave_way = runner->passes;
-        if( step == TORIRS_STEP_MORE && task->unit.amount > 0 )
         {
-            task_runner_refused(runner, task);
+            task->gave_way = runner->passes;
+            ToriRS_TaskQueue_Ready(runner->queue, task);
+            if( task->unit.amount > 0 )
+                task_runner_refused(runner, task);
             /* The pass is spent only if the slice is; a unit refused by the
              * ledger does not end the round for the others. */
-            if( runner->pass->slice.spent )
-                spent = 1;
+            choice.spent |= task->unit.amount > 0 && runner->pass->slice.spent;
         }
     }
     runner->stepping--;
-    waiting |= runner->queue->ready.count < runner->queue->count;
+    choice.waits_for_pump |= choice.timed && task_runner_kind_waits(runner);
     LongFrame_TaskChainBreak();
     TaskProf_PassEnd(runner);
 
-    TaskRunnerTelemetry_PassEnd(&runner->telemetry, runner->pass->door->active_count, ran, waiting);
+    TaskRunnerTelemetry_PassEnd(
+        &runner->telemetry, runner->pass->door->active_count, ran, runner->queue->count > 0);
     TaskProf_ReadsSent(runner, runner->pass->door->active_count);
     Platform_IO_Process(runner->px, runner->pass->door);
     ToriRS_IO_Sent(runner->pass->door);
@@ -823,7 +831,7 @@ TaskRunner_Step(struct TaskRunner* runner)
         return TASK_RUNNER_RENDER;
     if( runner->queue->head == NULL )
         return TASK_RUNNER_IDLE;
-    if( spent )
+    if( choice.spent )
     {
         /* The background queue's alone (TaskRunner_StepUntil). */
         assert(runner->role == TASK_RUNNER_ROLE_BACKGROUND || runner->role == TASK_RUNNER_ROLE_NONE);
@@ -832,15 +840,13 @@ TaskRunner_Step(struct TaskRunner* runner)
     if( ran )
         return TASK_RUNNER_PROGRESSED;
     /* Nothing ran but what waits for the next pump: this pump is done. */
-    if( passed_refused )
+    if( choice.waits_for_pump )
     {
         assert(runner->role != TASK_RUNNER_ROLE_PARALLEL);
         return TASK_RUNNER_SPENT;
     }
-    /* A queue that is not empty and in which nothing ran: what the walk did not come
-     * to is parked, and what it did is not for this pass. */
-    assert(waiting);
-    (void)waiting;
+    /* A queue that is not empty and in which nothing ran: what is not parked is not for
+     * this pass. */
     return TASK_RUNNER_WAITING;
 }
 
@@ -1091,9 +1097,10 @@ TaskRunner_PumpEnd(
                     task->name[0] ? task->name : "(unnamed)",
                     ToriRS_TaskWaitName(task->park.kind));
         }
-    for( task = task_runner_first(runner); task; task = task_runner_next(runner, task, task->ready.age) )
+    for( task = ToriRS_TaskQueue_EachReady(runner->queue, NULL); task;
+         task = ToriRS_TaskQueue_EachReady(runner->queue, task) )
     {
-        if( task->turn != runner->pump )
+        if( task_runner_owes(runner, task) )
         {
             char line[160];
             snprintf(
@@ -1242,10 +1249,9 @@ TaskRunner_RunUntil(
         }
         break;
     }
-    /* The slice is up, but a task a wake readied after the walk had passed
-     * it -- a parent whose last sibling ended behind it -- has not had its
-     * turn this pump: it gets one, whatever the clock says (guarantee 1). A
-     * timed pass runs only the tasks still owed theirs. */
+    /* The slice is up, but a task that was woken since -- by what the pass's reads
+     * brought -- has not had its turn this pump: it gets one, whatever the clock says
+     * (guarantee 1). A timed pass runs only the tasks still owed theirs. */
     if( stat == TASK_RUNNER_SPENT )
     {
         while( TaskRunner_HasReadyWithoutTurn(runner) )
@@ -1314,8 +1320,8 @@ TaskRunner_HasLanded(struct TaskRunner const* runner)
 {
     assert(runner);
     assert(runner->queue);
-    for( struct ToriRS_Task const* task = task_runner_first(runner); task;
-         task = task_runner_next(runner, task, task->ready.age) )
+    for( struct ToriRS_Task const* task = ToriRS_TaskQueue_EachReady(runner->queue, NULL); task;
+         task = ToriRS_TaskQueue_EachReady(runner->queue, task) )
         if( task_runner_read_landed(NULL, task) )
             return 1;
     return 0;

@@ -899,7 +899,7 @@ ToriRS_TaskWake(
     task->woke = why;
     state->wakes++;
     if( task->queue )
-        TaskReadyList_Put(&task->queue->ready, &task->ready);
+        ToriRS_TaskQueue_Ready(task->queue, task);
 }
 
 void

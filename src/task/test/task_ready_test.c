@@ -10,6 +10,7 @@
 struct Task
 {
     int id;
+    int barred;
     struct TaskReady ready;
 };
 
@@ -24,40 +25,58 @@ draw(uint32_t below)
     return (g_seed >> 8) % below;
 }
 
-/* The oldest of the ready younger than `age`, by looking at every task. */
+static int
+may(
+    void* user,
+    struct TaskReady const* place)
+{
+    (void)user;
+    return !TASK_READY_OF(place, struct Task, ready)->barred;
+}
+
+/* The oldest that may, by looking at every task. */
 static struct Task*
-looked_for(uint64_t age)
+looked_for(
+    uint64_t skip,
+    int any)
 {
     struct Task* best = NULL;
 
     for( int i = 0; i < TASKS; i++ )
-        if( g_task[i].ready.listed && g_task[i].ready.age > age && (!best || g_task[i].ready.age < best->ready.age) )
-            best = &g_task[i];
+    {
+        struct Task* const task = &g_task[i];
+
+        if( task->ready.listed && !(skip >> task->ready.row & 1u) && (any || !task->barred) &&
+            (!best || task->ready.age < best->ready.age) )
+            best = task;
+    }
     return best;
 }
 
 static int
-walk_is_right(void)
+is(
+    struct TaskReady* place,
+    struct Task* task)
 {
-    uint64_t age = 0u;
+    return (place ? TASK_READY_OF(place, struct Task, ready) : NULL) == task;
+}
+
+static int
+list_is_right(void)
+{
+    uint64_t const skip = (uint64_t)draw(1u << 20) << draw(13);
+    struct TaskReady const* place = NULL;
     int n = 0;
 
-    for( ;; )
+    while( (place = TaskReadyList_Each(&g_list, place)) )
     {
-        struct TaskReady* const place = TaskReadyList_After(&g_list, age);
-        struct Task* const want = looked_for(age);
-
-        if( (place ? TASK_READY_OF(place, struct Task, ready) : NULL) != want )
+        if( !place->listed || (place->next && (place->next->prev != place || place->next->age <= place->age)) )
             return 0;
-        if( !place )
-            break;
-        if( place->next && place->next->prev != place )
-            return 0;
-        age = place->age;
         n++;
     }
-    return n == g_list.count && (g_list.count > 0) == (g_list.oldest != NULL) &&
-           (g_list.count > 0) == (g_list.youngest != NULL);
+    return n == g_list.count && is(TaskReadyList_Oldest(&g_list, 0u, NULL, NULL), looked_for(0u, 1)) &&
+           is(TaskReadyList_Oldest(&g_list, skip, NULL, NULL), looked_for(skip, 1)) &&
+           is(TaskReadyList_Oldest(&g_list, skip, may, NULL), looked_for(skip, 0));
 }
 
 int
@@ -71,6 +90,7 @@ main(void)
     {
         struct Task* const task = &g_task[draw(TASKS)];
 
+        task->barred = draw(3) == 0u;
         if( task->ready.listed )
         {
             TaskReadyList_Take(&g_list, &task->ready);
@@ -82,9 +102,9 @@ main(void)
         {
             if( task->ready.age == 0u )
                 task->ready.age = ++given;
-            TaskReadyList_Put(&g_list, &task->ready);
+            TaskReadyList_Put(&g_list, &task->ready, (int)draw(TASK_READY_ROWS));
         }
-        if( !walk_is_right() )
+        if( !list_is_right() )
         {
             printf("task_ready_test: FAIL at turn %d\n", turn);
             return 1;

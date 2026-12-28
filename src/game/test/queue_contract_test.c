@@ -1533,10 +1533,44 @@ test_a_pump_that_is_the_ledgers(void)
     runner_free(&runner);
 }
 
+/* A refusal is the kind's: with one task's unit refused no other of the kind is asked
+ * for in that pump, and the tasks of other kinds go on. */
+static void
+test_a_refusal_is_the_kinds(void)
+{
+    struct TaskRunner runner;
+    struct PlatformX_IO px = { 0 };
+    struct FakeClock clock = { .now_us = 1000000 };
+    struct Ledger ledger;
+    int first = 0;
+    int second = 0;
+    int other = 0;
+
+    printf("TEST: a refusal is the kind's\n");
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_BACKGROUND);
+    Ledger_Init(&ledger, fake_now, &clock);
+    ledger.kind[LEDGER_BUILD].us_per_amount = 30000.0f;
+    ledger.kind[LEDGER_LAND].us_per_amount = 100.0f;
+    add_asked(&runner, &clock, LEDGER_BUILD, 30000, 1, &first);
+    add_asked(&runner, &clock, LEDGER_BUILD, 30000, 1, &second);
+    add_asked(&runner, &clock, LEDGER_LAND, 100, 5, &other);
+    Ledger_Open(&ledger, clock.now_us, 16667);
+    Ledger_Drawn(&ledger, clock.now_us + 16667);
+    runner.ledger = &ledger;
+    CHECK(TaskRunner_RunUntil(&runner, UINT64_MAX) == TASK_RUNNER_SPENT);
+    CHECK(other == 5);
+    CHECK(first == 0);
+    CHECK(second == 0);
+    CHECK(ledger.kind[LEDGER_BUILD].refused == 1);
+    runner.ledger = NULL;
+    runner_free(&runner);
+}
+
 int
 main(void)
 {
     test_a_pump_that_is_the_ledgers();
+    test_a_refusal_is_the_kinds();
     test_render_ends_the_main_queues_pass();
     test_render_is_owed_until_a_frame_is_shown();
     test_render_and_spent_elsewhere_trip_the_assert();

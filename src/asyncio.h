@@ -198,12 +198,12 @@ struct ToriRS_Task
 
     /* The pump (TaskRunner::pump) in which this task last had a turn. The
      * runner stamps it before each run, so "every task gets a turn each
-     * pump" can be kept -- a timed walk passes over only the tasks that
+     * pump" can be kept -- a timed pass passes over only the tasks that
      * already had one -- and checked when the pump returns
      * (TaskRunner_PumpEnd). 0: never run. */
     uint32_t turn;
     /* The pump in which its next unit was refused. It is not run again in that
-     * pump; the other tasks are, while the slice lasts. */
+     * pump. */
     uint32_t spent_pump;
     /* The pass (TaskRunner::passes) in which it answered MORE of its own accord: it
      * has no other turn in that one. */
@@ -264,6 +264,9 @@ struct ToriRS_Slice
      * (TaskRunner::ledger).
      */
     struct Ledger* ledger;
+    /** The kinds the ledger refused in this pump of the queue (kind k is bit k): a
+     *  refusal is the kind's, so no other task's unit of it is asked for. */
+    uint32_t refused;
     /**
      * The unit meter of a sliced pass (TaskRunnerProf::unit_limit_us): a
      * slice can be overrun by as much work as a task does between two asks
@@ -298,9 +301,9 @@ ToriRS_SliceOver(struct ToriRS_Slice* slice)
     return slice->spent;
 }
 
-/** May `amount` of `kind` (ledger/ledger_kinds.h) start now? A ledger's no is
- *  that unit's: another task's may be smaller. Without a ledger the slice's
- *  deadline says, for all alike. */
+/** May `amount` of `kind` (ledger/ledger_kinds.h) start now? A ledger's no is the
+ *  kind's, for the rest of the pump: were a smaller one let through after it, a large one
+ *  would starve behind them. Without a ledger the slice's deadline says, for all alike. */
 static inline int
 ToriRS_SliceFits(
     struct ToriRS_Slice* slice,
@@ -310,7 +313,14 @@ ToriRS_SliceFits(
     if( !ToriRS_SliceLimited(slice) )
         return 1;
     TaskProf_SliceAsk(&slice->prof);
-    return slice->ledger ? Ledger_Ask(slice->ledger, kind, amount, 0) : !ToriRS_SliceOver(slice);
+    if( !slice->ledger )
+        return !ToriRS_SliceOver(slice);
+    assert(kind >= 0);
+    assert(kind < 32);
+    if( !(slice->refused >> kind & 1u) && Ledger_Ask(slice->ledger, kind, amount, 0) )
+        return 1;
+    slice->refused |= 1u << kind;
+    return 0;
 }
 
 /** The same for a unit that can be cut (Ledger_AskUpTo): how much of `least` to
@@ -322,10 +332,20 @@ ToriRS_SliceAllows(
     uint32_t least,
     uint32_t most)
 {
-    if( !ToriRS_SliceLimited(slice) || !slice->ledger )
-        return ToriRS_SliceFits(slice, kind, most) ? most : 0u;
+    uint32_t allowed = 0u;
+
+    if( !ToriRS_SliceLimited(slice) )
+        return most;
     TaskProf_SliceAsk(&slice->prof);
-    return Ledger_AskUpTo(slice->ledger, kind, least, most, 0);
+    if( !slice->ledger )
+        return ToriRS_SliceOver(slice) ? 0u : most;
+    assert(kind >= 0);
+    assert(kind < 32);
+    if( !(slice->refused >> kind & 1u) )
+        allowed = Ledger_AskUpTo(slice->ledger, kind, least, most, 0);
+    if( allowed == 0u )
+        slice->refused |= 1u << kind;
+    return allowed;
 }
 
 /*
@@ -357,8 +377,9 @@ struct ToriRS_TaskQueue
     struct ToriRS_Task* head;
     struct ToriRS_Task* tail;
     int count;
-    /* Those of them that are not parked, and how many were ever given to it: the age
-     * of the last. Tasks are only ever added at the tail, so by age is in order. */
+    /* Those of them that are not parked, in rows by the unit they go on with, and how
+     * many were ever given to it: the age of the last. Tasks are only ever added at the
+     * tail, so by age is in order. */
     struct TaskReadyList ready;
     uint64_t given;
     /*
@@ -390,16 +411,38 @@ struct ToriRS_TaskQueue
     struct ToriRS_TriggerState own_triggers;
 };
 
-/* The oldest ready task younger than `age` (0: of all), or NULL. */
+_Static_assert(LEDGER_KIND_COUNT < TASK_READY_ROWS, "a row for each kind, and one for none");
+
+/* `task`, which is on `queue` and not parked, is where it is to be among the ready: in
+ * the row of the unit that it named. */
+static inline void
+ToriRS_TaskQueue_Ready(
+    struct ToriRS_TaskQueue* queue,
+    struct ToriRS_Task* task)
+{
+    int row;
+
+    assert(queue);
+    assert(task);
+    assert(!task->parked);
+    row = task->unit.amount > 0 && task->unit.kind != LEDGER_NO_KIND ? task->unit.kind + 1 : 0;
+    if( task->ready.listed && task->ready.row == row )
+        return;
+    if( task->ready.listed )
+        TaskReadyList_Take(&queue->ready, &task->ready);
+    TaskReadyList_Put(&queue->ready, &task->ready, row);
+}
+
+/* Every ready task: the one after `task` (NULL: the first), or NULL. */
 static inline struct ToriRS_Task*
-ToriRS_TaskQueue_ReadyAfter(
+ToriRS_TaskQueue_EachReady(
     struct ToriRS_TaskQueue const* queue,
-    uint64_t age)
+    struct ToriRS_Task const* task)
 {
     struct TaskReady* place;
 
     assert(queue);
-    place = TaskReadyList_After(&queue->ready, age);
+    place = TaskReadyList_Each(&queue->ready, task ? &task->ready : NULL);
     return place ? TASK_READY_OF(place, struct ToriRS_Task, ready) : NULL;
 }
 
@@ -837,7 +880,7 @@ ToriRS_TaskQueue_Add(
     queue->count++;
     assert(!task->parked);
     task->ready.age = ++queue->given;
-    TaskReadyList_Put(&queue->ready, &task->ready);
+    ToriRS_TaskQueue_Ready(queue, task);
 
     return 0;
 }

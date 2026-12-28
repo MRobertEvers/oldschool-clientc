@@ -32,12 +32,12 @@ CoopLoop_Init(
 
 /* ---- ready -------------------------------------------------------------- */
 
-static struct CoopRunList*
+static struct TaskReadyList*
 ready_list(
     struct CoopLoop* loop,
     struct CoopRun const* run)
 {
-    return &loop->ready[run->urgent ? 1 : 0][run->kind];
+    return &loop->ready[run->urgent ? 1 : 0];
 }
 
 static void
@@ -45,18 +45,7 @@ make_ready(
     struct CoopLoop* loop,
     struct CoopRun* run)
 {
-    struct CoopRunList* const list = ready_list(loop, run);
-
-    assert(!run->ready);
-    run->ready = 1;
-    run->ready_order = loop->next_order++;
-    run->prev = list->last;
-    run->next = NULL;
-    if( list->last )
-        list->last->next = run;
-    else
-        list->first = run;
-    list->last = run;
+    TaskReadyList_Put(ready_list(loop, run), &run->ready, run->kind);
 }
 
 static void
@@ -64,19 +53,8 @@ make_unready(
     struct CoopLoop* loop,
     struct CoopRun* run)
 {
-    struct CoopRunList* const list = ready_list(loop, run);
-
-    if( !run->ready )
-        return;
-    run->ready = 0;
-    if( run->prev )
-        run->prev->next = run->next;
-    else
-        list->first = run->next;
-    if( run->next )
-        run->next->prev = run->prev;
-    else
-        list->last = run->prev;
+    if( run->ready.listed )
+        TaskReadyList_Take(ready_list(loop, run), &run->ready);
 }
 
 /* ---- the bytes a run asked for ------------------------------------------ */
@@ -303,6 +281,7 @@ start(
         assert(run->sealed.state);
     }
     CoopIdMap_Put(&loop->runs, run_id(run->owner, run->id), run);
+    run->ready.age = ++loop->given;
     make_ready(loop, run);
 }
 
@@ -408,7 +387,7 @@ CoopLoop_Take(
     assert(msg.type == COOP_MSG_URGENT);
     if( !run->urgent )
     {
-        int const ready = run->ready;
+        int const ready = run->ready.listed;
 
         make_unready(loop, run);
         run->urgent = 1;
@@ -427,13 +406,21 @@ next_of_kind(
     int urgent,
     int kind)
 {
-    struct CoopRun* next = loop->ready[urgent][kind].first;
+    struct TaskReady* const oldest = loop->ready[urgent].rows[kind].oldest;
+    struct CoopRun* next;
 
-    if( !next || urgent || !loop->kinds[kind].small_first || loop->oldest_next )
+    if( !oldest )
+        return NULL;
+    next = TASK_READY_OF(oldest, struct CoopRun, ready);
+    if( urgent || !loop->kinds[kind].small_first || loop->oldest_next )
         return next;
-    for( struct CoopRun* run = next->next; run; run = run->next )
+    for( struct TaskReady* place = oldest->next; place; place = place->next )
+    {
+        struct CoopRun* const run = TASK_READY_OF(place, struct CoopRun, ready);
+
         if( run->sealed.left < next->sealed.left )
             next = run;
+    }
     return next;
 }
 
@@ -454,7 +441,7 @@ CoopLoop_Next(
 
             if( !next || (skip_kinds >> kind & 1u) )
                 continue;
-            if( !best || (int32_t)(next->ready_order - best->ready_order) < 0 )
+            if( !best || next->ready.age < best->ready.age )
                 best = next;
         }
         if( best )
@@ -518,7 +505,7 @@ CoopLoop_Step(
 
     assert(loop);
     assert(run);
-    assert(run->ready);
+    assert(run->ready.listed);
     sealed = &run->sealed;
     if( sealed->answer_count > 0 )
         sealed->answers[0].making = run->pinned[0]->making && run->pinned[0]->making != run;

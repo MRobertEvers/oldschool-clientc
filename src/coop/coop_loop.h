@@ -9,13 +9,14 @@
  * It decides which task is next, never how long to go on: whoever steps it
  * owns the clock.
  *
- * Uses: archive, idmap, port, sealed, mem.
+ * Uses: archive, idmap, port, sealed, mem; task_ready.
  */
 
 #include "coop/coop_archive.h"
 #include "coop/coop_idmap.h"
 #include "coop/coop_port.h"
 #include "coop/coop_sealed.h"
+#include "task/task_ready.h"
 
 #define COOP_KINDS_MAX 32
 
@@ -43,17 +44,8 @@ struct CoopRun
     int needing;
     int holding;
     struct CoopParcel* have;
-    /* Ready: its place in the list of its kind and urgency. */
-    int ready;
-    uint32_t ready_order;
-    struct CoopRun* prev;
-    struct CoopRun* next;
-};
-
-struct CoopRunList
-{
-    struct CoopRun* first;
-    struct CoopRun* last;
+    /* Its place among the ready of its urgency, in the row of its kind. */
+    struct TaskReady ready;
 };
 
 struct CoopLoop
@@ -61,9 +53,9 @@ struct CoopLoop
     struct CoopSealedKind const* kinds;
     int kind_count;
     struct CoopIdMap runs;
-    /* Ready to step: [urgent][kind]. */
-    struct CoopRunList ready[2][COOP_KINDS_MAX];
-    uint32_t next_order;
+    /* Ready to step: [urgent]. How many runs it was ever given: the age of the last. */
+    struct TaskReadyList ready[2];
+    uint64_t given;
     /* Of a kind of which small ones go first, the oldest is next. */
     int oldest_next;
     /* 1: a worker's (CoopSealed::away). */
@@ -91,7 +83,7 @@ CoopLoop_Take(
     struct CoopLoop* loop,
     struct CoopMsg msg);
 
-/* The task to step next, or NULL: urgent ones first, then the longest ready.
+/* The task to step next, or NULL: urgent ones first, then the oldest that is ready.
  * `urgent_only`: no other. `skip_kinds`: bits of kinds not to step now. */
 struct CoopRun*
 CoopLoop_Next(

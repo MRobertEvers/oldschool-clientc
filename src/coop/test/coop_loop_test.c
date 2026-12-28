@@ -255,6 +255,23 @@ test_small_first(void)
     CoopLoop_Clear(&loop);
 }
 
+/* One that waited goes on before a younger one, however long that has been ready. */
+static void
+test_oldest_first(void)
+{
+    struct CoopLoop loop;
+
+    CoopLoop_Init(&loop, k_kinds, KINDS, 0u);
+    start(&loop, 1, NEEDS, 1);
+    start(&loop, 2, PARTS, 2);
+    CoopLoop_Step(&loop, next(&loop));
+    CHECK(next(&loop)->id == 2, "the older one waits");
+    answer(&loop, 7, COOP_OK);
+    answer(&loop, 8, COOP_OK);
+    CHECK(next(&loop)->id == 1, "and is next when it is answered");
+    CoopLoop_Clear(&loop);
+}
+
 /* Four tasks want what only one of them is to make; that one is let go half way,
  * and so is one that waits. */
 static void
@@ -274,11 +291,11 @@ test_made_once(void)
     for( int id = 1; id <= 4; id++ )
         CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, id));
     CHECK(
-        g_making == 1 && next(&loop) && !next(&loop)->next,
+        g_making == 1 && loop.ready[0].count == 1,
         "one makes it, and the others do not run");
     control(&loop, COOP_MSG_CANCEL, 3);
     control(&loop, COOP_MSG_CANCEL, next(&loop)->id);
-    CHECK(next(&loop) && next(&loop)->next, "it is let go: the others go on");
+    CHECK(loop.ready[0].count > 1, "it is let go: the others go on");
     while( next(&loop) )
         CoopLoop_Step(&loop, next(&loop));
     CHECK(g_making == 2 && g_made == 1, "one of them made it");
@@ -305,6 +322,7 @@ int
 main(void)
 {
     test_small_first();
+    test_oldest_first();
     struct CoopLoop loop;
     struct CoopMsg msg;
 
