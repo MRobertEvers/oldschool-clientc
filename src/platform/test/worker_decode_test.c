@@ -12,12 +12,14 @@
  *             decompressed from the parked raw bytes on the game thread;
  *   rsc       RSCache_Dat2DiskArchiveNewLoad (the cache library alone).
  *
- * Also: the rule (Could) for every input it reads, a small group never sent,
+ * Also: the first read an executor makes held by the frame budget, with a
+ * thread and without; the rule (Could) for every input it reads, a small group never sent,
  * the IO subsystem's wait, and a session with no thread making no block.
  *
  *   make -C src test-worker-decode      (cache.osrs243 under the repo root)
  */
 #include "asyncio.h"
+#include "ledger/ledger.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker_decode.h"
 #include "platform/platform_worker_thread.h"
@@ -232,6 +234,73 @@ test_rule(
     ToriPlatform_WorkerThread_Free(thread);
 }
 
+static uint64_t
+ledger_clock(void* ud)
+{
+    (void)ud;
+    return now_us();
+}
+
+/* The first read an executor ever makes is one the frame budget holds, as at
+ * the map editor's start: nothing has asked for the thread's channel before the
+ * held read's turn does. `thread` NULL: an executor that was given none. */
+static void
+test_first_read_held(
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile,
+    char const* dir,
+    struct ToriPlatform_WorkerThread* thread,
+    struct RSCache_Dat2DiskArchive const* expect)
+{
+    struct PlatformX_IO* px = executor_new(disk, profile, dir, thread);
+    struct ToriPlatform_WorkerDecodeStats stats;
+    struct PlatformIOBudgetStats budget;
+    struct ToriRS_IOItem item;
+    struct ToriRS_IOItem* active[1] = { &item };
+    struct ToriRS_IOBatch io;
+    struct Ledger ledger;
+
+    printf("TEST: the first read ever is a held one, %s\n", thread ? "the thread takes it" : "with no thread");
+    memset(&item, 0, sizeof(item));
+    memset(&io, 0, sizeof(io));
+    item.kind = TORIRS_IOK_CACHE;
+    item.u.cache.table_id = k_keys[0].logical;
+    item.u.cache.archive_id = k_keys[0].archive;
+    item.u.cache.flags = TORIRS_IO_CACHE_DAT2;
+    io.active = active;
+    io.active_count = 1;
+    io.active_capacity = 1;
+    io.needed_now = needed_now;
+    g_needed_now = 0;
+    /* A frame that was over a second ago: it has room for no read. */
+    Ledger_Init(&ledger, ledger_clock, NULL);
+    Ledger_Open(&ledger, now_us() - 1000000u, 16667);
+    Ledger_Drawn(&ledger, 0);
+    PlatformX_IO_BudgetWindow(px, &ledger);
+    (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
+    PlatformX_IO_Process(px, &io);
+    /* Held at once; whether its turn came in the same call is the ledger's
+     * floor's to say. */
+    PlatformX_IO_BudgetStats(px, &budget);
+    CHECK(budget.held_total == 1, "the read was not held");
+    (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
+    for( int spins = 0; item.pending; spins++ )
+    {
+        assert(spins < 200000 && "the held read was never answered");
+        PlatformX_IO_Pump(px);
+        sleep_us(100);
+    }
+    CHECK(item.error_code == 0, "error %d", item.error_code);
+    CHECK(item.data && same_archive(item.data, expect), "%s differs", k_keys[0].name);
+    if( thread )
+        CHECK(PlatformX_IO_WorkerDecodeStats(px, &stats) && stats.sent == 1, "the thread was not sent the read");
+    else
+        CHECK(!PlatformX_IO_WorkerDecodeStats(px, &stats), "a channel with no thread");
+    RSCache_Dat2DiskArchiveFree(item.data);
+    PlatformX_IO_BudgetWindow(px, NULL);
+    PlatformX_IO_Free(px);
+}
+
 int
 main(
     int argc,
@@ -285,6 +354,7 @@ main(
     free_all(got);
     PlatformX_IO_Free(px);
     printf("   %.1f ms\n", ms);
+    test_first_read_held(disk, &profile, dir, NULL, rsc[0]);
 
     thread = ToriPlatform_WorkerThread_New();
     budget = ToriPlatform_WorkerThread_Budget(thread);
@@ -304,6 +374,8 @@ main(
         free_all(got);
         PlatformX_IO_Free(px);
         printf("   %.1f ms on the game thread\n", ms);
+
+        test_first_read_held(disk, &profile, dir, thread, rsc[0]);
 
         for( int rep = 0; rep < 3; rep++ )
         {

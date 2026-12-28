@@ -2367,6 +2367,27 @@ worker_decode_inline(
     return raw;
 }
 
+/* The worker thread's IO channel, or NULL: no thread was given, or the cache is
+ * not identified. Made by whoever first has a read that could go, one coming
+ * straight here or one the frame budget held: by then the cache's identity is
+ * known (the disk's profile is set after the executor is given the thread). */
+static struct ToriPlatform_WorkerDecode*
+worker_decode_channel(struct PlatformX_IO* px)
+{
+    if( !px->worker_thread )
+        return NULL;
+    if( !px->worker_decode )
+    {
+        struct RSCache const* profile = RSCache_ProfileIsIdentified(&px->dat2_disk->profile) ? &px->dat2_disk->profile
+                                                                                           : &px->cache_profile;
+
+        if( !RSCache_ProfileIsIdentified(profile) )
+            return NULL;
+        px->worker_decode = ToriPlatform_WorkerDecode_New(px->worker_thread, profile, px->dat2_disk->directory);
+    }
+    return px->worker_decode;
+}
+
 /*
  * The executor's side of the worker thread's IO channel. A plain dat2 read
  * that missed the LRU, of a batch whose main queue is not draining on it
@@ -2388,20 +2409,8 @@ worker_decode_try(
     struct WorkerDecodeRow* row;
     uint32_t token;
 
-    if( !px->worker_thread || !px->current_io )
+    if( !px->current_io || !worker_decode_channel(px) )
         return 0;
-    /* Made at the first read that could go: by then the cache's identity is
-     * known (the disk's profile is set after the executor is given the
-     * thread). An unidentified cache sends nothing. */
-    if( !px->worker_decode )
-    {
-        struct RSCache const* profile = RSCache_ProfileIsIdentified(&px->dat2_disk->profile) ? &px->dat2_disk->profile
-                                                                                           : &px->cache_profile;
-
-        if( !RSCache_ProfileIsIdentified(profile) )
-            return 0;
-        px->worker_decode = ToriPlatform_WorkerDecode_New(px->worker_thread, profile, px->dat2_disk->directory);
-    }
     if( !ToriPlatform_WorkerDecode_Could(px->worker_decode, px->current_io, item) )
         return 0;
     /* The group is out on the thread already (a burst of record loads all
@@ -3691,10 +3700,7 @@ budget_unpacks_here(
     if( item->kind != TORIRS_IOK_CACHE || cache_item_is_dat1(item) || !px->dat2_disk )
         return 0;
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
-    /* The way to the worker is made at the first read that can go
-     * (worker_decode_try): until then none has. */
-    if( held->io && px->worker_decode &&
-        ToriPlatform_WorkerDecode_Could(px->worker_decode, held->io, item) )
+    if( held->io && worker_decode_channel(px) && ToriPlatform_WorkerDecode_Could(px->worker_decode, held->io, item) )
         return 0;
 #endif
     table_id = dat2_resolve_table(px, item->u.cache.table_id);
