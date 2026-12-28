@@ -24,10 +24,10 @@ trspk_zone_command(
         if( zone->size_zones )
             trspk_zone_join_window(bake, zone->zone_x, zone->zone_z, zone->tag);
     }
-    /* An unbound zone is dropped, until the renderer keeps them
-     * (trspk_host_zone_claim says it has none). */
-    else if( command->kind == TORIRSRC_ZONE_DROP || command->kind == TORIRSRC_ZONE_UNBIND )
+    else if( command->kind == TORIRSRC_ZONE_DROP )
         trspk_zone_drop(bake, zone->zone_x, zone->zone_z, zone->tag);
+    else if( command->kind == TORIRSRC_ZONE_UNBIND )
+        trspk_zone_unbind(bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_KEEP )
     {
         trspk_zone_keep(bake, zone->zone_x, zone->zone_z, zone->tag, zone->keep, zone->keep_count);
@@ -86,7 +86,7 @@ trspk_zone_place(
     assert(table->zones[record->zone].state == TRSPK_ZONE_UPLOADED);
     assert(record->vertex_base != UINT32_MAX);
     out->record = r;
-    out->zone = record->zone;
+    out->part = record->part;
     out->vertex_base = record->vertex_base;
     out->vertex_count = record->vertex_count;
     return true;
@@ -96,7 +96,7 @@ bool
 trspk_zone_origin_next(
     struct TRSPK_ZoneOriginCache* cache,
     struct TRSPK_ZoneTable const* table,
-    uint32_t zone,
+    uint32_t part,
     int* out_x,
     int* out_z)
 {
@@ -106,8 +106,8 @@ trspk_zone_origin_next(
     assert(out_z);
     *out_x = 0;
     *out_z = 0;
-    if( zone != TRSPK_ZONE_CAP )
-        trspk_zone_origin(table, zone, out_x, out_z);
+    if( part != TRSPK_PART_NONE )
+        trspk_zone_origin(table, table->parts[part].zone, out_x, out_z);
     if( cache->set && cache->x == *out_x && cache->z == *out_z )
         return false;
     cache->set = true;

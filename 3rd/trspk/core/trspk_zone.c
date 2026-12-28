@@ -21,10 +21,8 @@ trspk_zone_table_new(enum TRSPK_VertexFormat format)
     memset(table, 0, sizeof(*table));
     table->open = TRSPK_ZONE_CAP;
     table->baking = TRSPK_ZONE_CAP;
-    /* Nothing measured yet: the keep vertices (trspk_zone_free_cap_update). */
-    table->need_vertices[0] = UINT64_MAX;
-    table->need_vertices[1] = UINT64_MAX;
     table->free_record = -1;
+    table->free_part = TRSPK_PART_NONE;
     table->scratch = trspk_vbo_create(0u, format);
     assert(table->scratch);
     trspk_vbo_set_label(table->scratch, "zone scratch");
@@ -37,8 +35,14 @@ trspk_zone_table_free(struct TRSPK_ZoneTable* table)
     if( !table )
         return;
     for( uint32_t z = 0u; z < TRSPK_ZONE_CAP; z++ )
+    {
         TRSPK_FREE(table->zones[z].records);
+        TRSPK_FREE(table->zones[z].parts);
+        TRSPK_FREE(table->zones[z].part_sizes);
+    }
     TRSPK_FREE(table->records);
+    TRSPK_FREE(table->parts);
+    TRSPK_FREE(table->free_buffers);
     TRSPK_FREE(table->element_head);
     trspk_vbo_free(table->scratch);
     trspk_triangles_free(&table->scratch_triangles);
@@ -64,14 +68,14 @@ trspk_zone_class_vertices(uint32_t vertices)
     return size;
 }
 
-/* The live zone at (zone_x, zone_z) with `tag`, TRSPK_ZONE_CAP none. */
-static uint32_t
-trspk_zone_lookup(
+uint32_t
+trspk_zone_named(
     struct TRSPK_ZoneTable const* table,
     int zone_x,
     int zone_z,
     uint32_t tag)
 {
+    assert(table);
     for( uint32_t z = 0u; z < table->high; z++ )
     {
         struct TRSPK_Zone const* zone = &table->zones[z];
@@ -158,6 +162,8 @@ trspk_zone_record_link(
 
 /* ---- the buffers ---------------------------------------------------------- */
 
+#define TRSPK_ZONE_FREE_NONE UINT32_MAX
+
 static bool
 trspk_zone_free_ready(
     struct TRSPK_Bake const* bake,
@@ -184,7 +190,7 @@ trspk_zone_free_delete(
     trspk_bake_prof_pool(bake);
 }
 
-/* Free buffer `i` taken off the list (for a zone). */
+/* Free buffer `i` taken off the list (for a part). */
 static uint32_t
 trspk_zone_free_take(
     struct TRSPK_ZoneTable* table,
@@ -213,7 +219,7 @@ trspk_zone_class_up(
 /* A free buffer for `vertices` that no frame in flight reads: of its class,
  * oldest first; failing that, of the next classes up, the smallest first
  * (TRSPK_ZONE_CLASS_UP: the spare a reuse may carry is bounded). Its place on
- * the list, or TRSPK_ZONE_FREE_MAX. */
+ * the list, or TRSPK_ZONE_FREE_NONE. */
 static uint32_t
 trspk_zone_free_find(
     struct TRSPK_Bake const* bake,
@@ -228,7 +234,7 @@ trspk_zone_free_find(
             if( table->free_buffers[i].vertices == want && trspk_zone_free_ready(bake, &table->free_buffers[i]) )
                 return i;
     }
-    return TRSPK_ZONE_FREE_MAX;
+    return TRSPK_ZONE_FREE_NONE;
 }
 
 bool
@@ -237,7 +243,100 @@ trspk_zone_buffer_free(
     uint32_t vertices)
 {
     assert(bake);
-    return trspk_zone_free_find(bake, vertices) < TRSPK_ZONE_FREE_MAX;
+    return trspk_zone_free_find(bake, vertices) != TRSPK_ZONE_FREE_NONE;
+}
+
+/* Zone `z` holds no bound zone's content, and nothing may still read it. */
+static bool
+trspk_zone_may_go(
+    struct TRSPK_Bake const* bake,
+    struct TRSPK_Zone const* zone)
+{
+    if( zone->state == TRSPK_ZONE_FREE || zone->bound || zone->claimed )
+        return false;
+    return !zone->drawn || (int32_t)(bake->frame_serial - (zone->drawn_frame + TRSPK_BAKE_FRAMES_IN_FLIGHT)) >= 0;
+}
+
+/* The held zone to go first: one that was dropped, then the farthest from the
+ * player. TRSPK_ZONE_CAP: none may. */
+static uint32_t
+trspk_zone_farthest(struct TRSPK_Bake const* bake)
+{
+    struct TRSPK_ZoneTable const* table = bake->zones;
+    int64_t const at_x = table->player_said ? table->player_x : table->window_x + table->window_size / 2;
+    int64_t const at_z = table->player_said ? table->player_z : table->window_z + table->window_size / 2;
+    uint32_t farthest = TRSPK_ZONE_CAP;
+    int64_t most = -1;
+    for( uint32_t z = 0u; z < table->high; z++ )
+    {
+        struct TRSPK_Zone const* zone = &table->zones[z];
+        int64_t const dx = zone->zone_x - at_x;
+        int64_t const dz = zone->zone_z - at_z;
+        int64_t const far = zone->dropping ? INT64_MAX : dx * dx + dz * dz;
+        if( far <= most || !trspk_zone_may_go(bake, zone) )
+            continue;
+        most = far;
+        farthest = z;
+    }
+    return farthest;
+}
+
+/* The farthest held zone's buffers onto the free list. False: none may go. */
+static bool
+trspk_zone_evict(struct TRSPK_Bake* bake)
+{
+    uint32_t const z = trspk_zone_farthest(bake);
+    if( z == TRSPK_ZONE_CAP )
+        return false;
+    bake->zones->zones_evicted += bake->zones->zones[z].dropping ? 0u : 1u;
+    trspk_zone_release(bake, z);
+    return true;
+}
+
+/* The oldest free buffer no frame in flight reads deleted. False: none. */
+static bool
+trspk_zone_free_delete_one(struct TRSPK_Bake* bake)
+{
+    struct TRSPK_ZoneTable const* table = bake->zones;
+    for( uint32_t i = 0u; i < table->free_count; i++ )
+        if( trspk_zone_free_ready(bake, &table->free_buffers[i]) )
+        {
+            trspk_zone_free_delete(bake, i);
+            return true;
+        }
+    return false;
+}
+
+/* The vertices in buffers of the zones drawn. */
+static uint64_t
+trspk_zone_drawn_vertices(struct TRSPK_ZoneTable const* table)
+{
+    uint64_t vertices = 0u;
+    for( uint32_t z = 0u; z < table->high; z++ )
+        if( table->zones[z].presented )
+            vertices += table->zones[z].buffer_vertices;
+    return vertices;
+}
+
+uint64_t
+trspk_zone_budget_bytes(struct TRSPK_Bake const* bake)
+{
+    struct TRSPK_ZoneTable const* table;
+    uint64_t picture;
+    uint64_t bytes;
+    assert(bake);
+    table = bake->zones;
+    picture = trspk_zone_drawn_vertices(table);
+    if( table->picture_vertices > picture )
+        picture = table->picture_vertices;
+    bytes = picture * bake->caps.vertex_bytes;
+    if( bake->caps.ahead_bytes > 0u )
+        bytes += bake->caps.ahead_bytes;
+    else
+        bytes += bake->caps.low_memory ? TRSPK_ZONE_AHEAD_BYTES_LOW : TRSPK_ZONE_AHEAD_BYTES;
+    if( bake->caps.gpu_world_cap_bytes > 0u && bytes > bake->caps.gpu_world_cap_bytes )
+        bytes = bake->caps.gpu_world_cap_bytes;
+    return bytes;
 }
 
 uint32_t
@@ -247,103 +346,47 @@ trspk_zone_buffer_take(
     uint32_t* out_vertices)
 {
     struct TRSPK_ZoneTable* table = bake->zones;
-    uint64_t const cap_bytes = bake->caps.gpu_world_cap_bytes;
-    uint32_t const found = trspk_zone_free_find(bake, vertices);
+    uint64_t const budget = trspk_zone_budget_bytes(bake);
+    uint32_t found;
     uint32_t buffer;
     assert(out_vertices);
-    if( found < TRSPK_ZONE_FREE_MAX )
+    /* An evicted zone's buffers may fit: looked for again each time. */
+    while( (found = trspk_zone_free_find(bake, vertices)) == TRSPK_ZONE_FREE_NONE &&
+           (table->buffer_vertices + vertices) * bake->caps.vertex_bytes > budget )
+        if( !trspk_zone_free_delete_one(bake) && !trspk_zone_evict(bake) )
+            break;
+    if( found != TRSPK_ZONE_FREE_NONE )
     {
         *out_vertices = table->free_buffers[found].vertices;
         table->buffers_reused++;
         if( *out_vertices > vertices )
             table->buffers_reused_up++;
-        table->taken_vertices += *out_vertices;
         return trspk_zone_free_take(table, found);
     }
-    /* None fits: a new one. While the presented window has holes (a build
-     * in place, a window presented before it was up: the replace path) free
-     * buffers no frame reads, of as many vertices, go first, oldest first --
-     * the window being built is paid for out of the free list, not on top of
-     * it, so the list neither survives nor grows across a build in place (a
-     * lane with no GPU cap, D3D9 and GL3, has nothing else that bounds it).
-     * Otherwise the free list stays (what it holds is the next zones' to
-     * take) unless the lane's GPU cap would be passed: then free buffers no
-     * frame reads go first, oldest first, until it is not. */
-    if( bake->replacing || !table->window_whole )
-    {
-        uint64_t freed = 0u;
-        for( uint32_t i = 0u; i < table->free_count && freed < vertices; )
-        {
-            if( !trspk_zone_free_ready(bake, &table->free_buffers[i]) )
-            {
-                i++;
-                continue;
-            }
-            freed += table->free_buffers[i].vertices;
-            trspk_zone_free_delete(bake, i);
-        }
-    }
-    if( cap_bytes > 0u )
-        for( uint32_t i = 0u;
-             i < table->free_count && (table->buffer_vertices + vertices) * bake->caps.vertex_bytes > cap_bytes; )
-        {
-            if( !trspk_zone_free_ready(bake, &table->free_buffers[i]) )
-            {
-                i++;
-                continue;
-            }
-            trspk_zone_free_delete(bake, i);
-        }
     buffer = bake->backend.buffer_create(bake->backend.ctx, vertices, true);
     if( !buffer )
         return 0u;
     *out_vertices = vertices;
     table->buffers_made++;
     table->buffer_vertices += vertices;
-    table->taken_vertices += vertices;
     if( table->buffer_vertices > table->buffer_vertices_high )
         table->buffer_vertices_high = table->buffer_vertices;
     trspk_bake_prof_pool(bake);
     return buffer;
 }
 
-void
-trspk_zone_free_trim(
-    struct TRSPK_Bake* bake,
-    bool idle)
+bool
+trspk_zone_over_budget(struct TRSPK_Bake const* bake)
 {
-    struct TRSPK_ZoneTable* table = bake->zones;
-    /* Past its count or its bytes: the oldest go first (the least likely to
-     * fit what comes), in flight or not -- deleting is not writing. */
-    while( table->free_count > TRSPK_ZONE_FREE_MAX ||
-           (table->free_count > 0u && table->free_vertices > table->free_vertices_cap) )
-        trspk_zone_free_delete(bake, 0u);
-    if( idle && table->free_count > 0u && trspk_zone_free_ready(bake, &table->free_buffers[0]) )
-        trspk_zone_free_delete(bake, 0u);
+    assert(bake);
+    return bake->zones->buffer_vertices * bake->caps.vertex_bytes > trspk_zone_budget_bytes(bake);
 }
 
-void
-trspk_zone_free_cap_update(struct TRSPK_Bake* bake)
+bool
+trspk_zone_trim_one(struct TRSPK_Bake* bake)
 {
-    struct TRSPK_ZoneTable* table = bake->zones;
-    uint64_t const keep =
-        bake->caps.low_memory ? TRSPK_ZONE_FREE_KEEP_VERTICES_LOW : TRSPK_ZONE_FREE_KEEP_VERTICES;
-    uint64_t need;
-    /* What the window just presented took, and the one before it: a rebuild
-     * needs about what the last ones did (a walk sends a few columns of
-     * zones; a teleport or a first build, a whole window: the keep vertices
-     * bound it). */
-    if( table->taken_vertices > 0u )
-    {
-        /* A present that took nothing (every zone kept) says nothing of
-         * what the next rebuild needs. */
-        table->need_vertices[1] = table->need_vertices[0];
-        table->need_vertices[0] = table->taken_vertices;
-        table->taken_vertices = 0u;
-    }
-    need = table->need_vertices[0] > table->need_vertices[1] ? table->need_vertices[0] : table->need_vertices[1];
-    table->free_vertices_cap = need < keep ? need : keep;
-    trspk_zone_free_trim(bake, false);
+    assert(bake);
+    return trspk_zone_free_delete_one(bake) || trspk_zone_evict(bake);
 }
 
 void
@@ -355,28 +398,20 @@ trspk_zone_buffer_release(
 {
     struct TRSPK_ZoneTable* table = bake->zones;
     assert(buffer);
-    if( table->free_count == TRSPK_ZONE_FREE_MAX )
-        trspk_zone_free_delete(bake, 0u);
+    if( table->free_count == table->free_cap )
+    {
+        uint32_t const cap = table->free_cap ? table->free_cap * 2u : 256u;
+        struct TRSPK_ZoneBuffer* grown =
+            (struct TRSPK_ZoneBuffer*)TRSPK_REALLOC(table->free_buffers, (size_t)cap * sizeof(*grown));
+        assert(grown);
+        table->free_buffers = grown;
+        table->free_cap = cap;
+    }
     table->free_buffers[table->free_count].buffer = buffer;
     table->free_buffers[table->free_count].vertices = vertices;
     table->free_buffers[table->free_count].ready_frame = ready_frame;
     table->free_count++;
     table->free_vertices += vertices;
-    trspk_zone_free_trim(bake, false);
-}
-
-void
-trspk_zone_sending_forget(struct TRSPK_Bake* bake)
-{
-    struct TRSPK_ZoneTable* table;
-    assert(bake);
-    table = bake->zones;
-    /* Never drawn from: another zone's at once. */
-    if( table->sending )
-        trspk_zone_buffer_release(bake, table->sending, table->sending_vertices, bake->frame_serial);
-    table->sending = 0u;
-    table->sending_vertices = 0u;
-    table->sent_vertices = 0u;
 }
 
 void
@@ -389,16 +424,119 @@ trspk_zone_bake_forget(
     table = bake->zones;
     if( table->baking != zone )
         return;
-    trspk_zone_sending_forget(bake);
     table->baking = TRSPK_ZONE_CAP;
-    table->baking_next = 0u;
     table->bakes_abandoned++;
+}
+
+/* ---- the parts ------------------------------------------------------------- */
+
+static uint32_t
+trspk_zone_part_new(
+    struct TRSPK_ZoneTable* table,
+    uint32_t z,
+    uint32_t first_record)
+{
+    struct TRSPK_Part* part;
+    uint32_t p = table->free_part;
+    if( p != TRSPK_PART_NONE )
+        table->free_part = table->parts[p].next_free;
+    else
+    {
+        /* Four a zone of the largest window: a zone of the busiest city has
+         * three (Varrock, 741 over 229). */
+        assert(table->part_count < TRSPK_PART_CAP);
+        if( table->part_count == table->part_cap )
+        {
+            uint32_t const cap = table->part_cap ? table->part_cap * 2u : 1024u;
+            struct TRSPK_Part* grown = (struct TRSPK_Part*)TRSPK_REALLOC(table->parts, (size_t)cap * sizeof(*grown));
+            assert(grown);
+            table->parts = grown;
+            table->part_cap = cap;
+        }
+        p = table->part_count++;
+    }
+    part = &table->parts[p];
+    memset(part, 0, sizeof(*part));
+    part->zone = z;
+    part->first_record = first_record;
+    return p;
+}
+
+/* Zone `z`, ENDed, into parts: whole records in order, as many as
+ * TRSPK_ZONE_PART_BYTES holds, by the vertices they announce. (A Post-TFA
+ * record's projector run comes on top, and hidden records and faces come off:
+ * over 800 zones the bake was 0.99 of what was announced.) */
+static void
+trspk_zone_cut(
+    struct TRSPK_Bake* bake,
+    uint32_t z)
+{
+    struct TRSPK_ZoneTable* table = bake->zones;
+    struct TRSPK_Zone* zone = &table->zones[z];
+    uint32_t const most = TRSPK_ZONE_PART_BYTES / bake->caps.vertex_bytes;
+    uint32_t vertices = 0u;
+    assert(zone->part_count == 0u);
+    for( uint32_t i = 0u; i < zone->record_count; i++ )
+    {
+        struct TRSPK_ZoneRecord* record = &table->records[zone->records[i]];
+        if( zone->part_count == 0u || vertices + record->vertex_count > most )
+        {
+            if( zone->part_count == zone->part_cap )
+            {
+                uint32_t const cap = zone->part_cap ? zone->part_cap * 2u : 4u;
+                zone->parts = (uint32_t*)TRSPK_REALLOC(zone->parts, (size_t)cap * sizeof(*zone->parts));
+                assert(zone->parts);
+                zone->part_sizes =
+                    (struct TRSPK_ZonePart*)TRSPK_REALLOC(zone->part_sizes, (size_t)cap * sizeof(*zone->part_sizes));
+                assert(zone->part_sizes);
+                zone->part_cap = cap;
+            }
+            zone->parts[zone->part_count++] = trspk_zone_part_new(table, z, i);
+            vertices = 0u;
+        }
+        vertices += record->vertex_count;
+        record->part = zone->parts[zone->part_count - 1u];
+        table->parts[record->part].record_count++;
+        zone->part_sizes[zone->part_count - 1u].vertices = vertices;
+        zone->part_sizes[zone->part_count - 1u].bytes = vertices * bake->caps.vertex_bytes;
+    }
+}
+
+void
+trspk_zone_parts_reset(
+    struct TRSPK_Bake* bake,
+    uint32_t zone_slot)
+{
+    struct TRSPK_ZoneTable* table;
+    struct TRSPK_Zone* zone;
+    assert(bake);
+    table = bake->zones;
+    zone = &table->zones[zone_slot];
+    trspk_zone_bake_forget(bake, zone_slot);
+    for( uint32_t i = 0u; i < zone->part_count; i++ )
+    {
+        struct TRSPK_Part* part = &table->parts[zone->parts[i]];
+        if( part->buffer )
+            trspk_zone_buffer_release(bake,
+                part->buffer,
+                part->buffer_vertices,
+                zone->drawn ? zone->drawn_frame + TRSPK_BAKE_FRAMES_IN_FLIGHT : bake->frame_serial);
+        part->buffer = 0u;
+        part->buffer_vertices = 0u;
+        part->used_vertices = 0u;
+        part->up = false;
+    }
+    for( uint32_t i = 0u; i < zone->record_count; i++ )
+        table->records[zone->records[i]].vertex_base = UINT32_MAX;
+    zone->parts_up = 0u;
+    zone->buffer_vertices = 0u;
+    zone->used_vertices = 0u;
+    zone->drawn = false;
 }
 
 /* ---- the table ------------------------------------------------------------ */
 
-/* Zone `z`'s records and buffer go; the slot is free. */
-static void
+void
 trspk_zone_release(
     struct TRSPK_Bake* bake,
     uint32_t z)
@@ -408,8 +546,15 @@ trspk_zone_release(
     assert(zone->state != TRSPK_ZONE_FREE);
     if( bake->backend.zone_dropped )
         bake->backend.zone_dropped(bake->backend.ctx, z);
-    /* A bake under way of it is given up: the scratch is the next zone's. */
-    trspk_zone_bake_forget(bake, z);
+    /* A bake under way of it is given up: the scratch is the next part's. */
+    trspk_zone_parts_reset(bake, z);
+    for( uint32_t i = 0u; i < zone->part_count; i++ )
+    {
+        table->parts[zone->parts[i]].zone = TRSPK_ZONE_CAP;
+        table->parts[zone->parts[i]].next_free = table->free_part;
+        table->free_part = zone->parts[i];
+    }
+    zone->part_count = 0u;
     for( uint32_t i = 0u; i < zone->record_count; i++ )
     {
         int const r = zone->records[i];
@@ -420,11 +565,6 @@ trspk_zone_release(
         assert(table->live_records > 0u);
         table->live_records--;
     }
-    if( zone->buffer )
-        trspk_zone_buffer_release(bake,
-            zone->buffer,
-            zone->buffer_vertices,
-            zone->drawn ? zone->drawn_frame + TRSPK_BAKE_FRAMES_IN_FLIGHT : bake->frame_serial);
     if( zone->state == TRSPK_ZONE_QUEUED )
         trspk_zone_queue_remove(table, z);
     if( zone->dropping )
@@ -444,17 +584,29 @@ trspk_zone_release(
     zone->state = TRSPK_ZONE_FREE;
     zone->record_count = 0u;
     zone->record_vertices = 0u;
-    zone->buffer = 0u;
-    zone->buffer_vertices = 0u;
-    zone->used_vertices = 0u;
+    zone->bound = false;
+    zone->claimed = false;
     zone->pending = false;
     zone->presented = false;
     zone->kept = false;
     zone->wanted = false;
-    zone->drawn = false;
     while( table->high > 0u && table->zones[table->high - 1u].state == TRSPK_ZONE_FREE )
         table->high--;
     table->active_frame = bake->frame_serial;
+}
+
+/* Zone `z`, not bound, will not be found again: released over the next frame
+ * steps. */
+static void
+trspk_zone_drop_later(
+    struct TRSPK_Bake* bake,
+    uint32_t z)
+{
+    struct TRSPK_ZoneTable* table = bake->zones;
+    table->zones[z].dropping = true;
+    assert(table->drop_count < TRSPK_ZONE_CAP);
+    table->drops[table->drop_count++] = z;
+    table->drop_frame = bake->frame_serial;
 }
 
 void
@@ -472,13 +624,29 @@ trspk_zone_begin(
     /* One zone at a time: its END comes before the next BEGIN. */
     assert(table->open == TRSPK_ZONE_CAP);
     /* A coordinate and tag the renderer holds is kept, not sent again. */
-    assert(trspk_zone_lookup(table, zone_x, zone_z, tag) == TRSPK_ZONE_CAP);
+    assert(trspk_zone_named(table, zone_x, zone_z, tag) == TRSPK_ZONE_CAP);
+    /* What was held of this place and not asked for is not what is there now. */
+    for( z = 0u; z < table->high; z++ )
+    {
+        struct TRSPK_Zone const* old = &table->zones[z];
+        if( old->state != TRSPK_ZONE_FREE && old->zone_x == zone_x && old->zone_z == zone_z && !old->bound &&
+            !old->claimed && !old->dropping )
+            trspk_zone_drop_later(bake, z);
+    }
     for( z = 0u; z < table->high; z++ )
         if( table->zones[z].state == TRSPK_ZONE_FREE )
             break;
-    /* The largest window and what is drawn of the one before: the scene drops what it no
-     * longer presents, and holds a window to TORIDRAW_ZONE_WINDOW_MAX_SIDE. */
-    assert(z < TRSPK_ZONE_CAP);
+    if( z == TRSPK_ZONE_CAP )
+    {
+        /* Zones without a buffer take no room on the GPU but a slot here. */
+        bool const evicted = trspk_zone_evict(bake);
+        /* The largest window and what is drawn of the one before: the scene drops what it no
+         * longer presents, and holds a window to TORIDRAW_ZONE_WINDOW_MAX_SIDE. */
+        assert(evicted);
+        (void)evicted;
+        for( z = 0u; table->zones[z].state != TRSPK_ZONE_FREE; z++ )
+            ;
+    }
     if( z == table->high )
         table->high++;
     zone = &table->zones[z];
@@ -486,6 +654,11 @@ trspk_zone_begin(
     zone->zone_x = zone_x;
     zone->zone_z = zone_z;
     zone->tag = tag;
+    zone->bound = true;
+    zone->claimed = false;
+    zone->cleared = false;
+    zone->hosted = false;
+    zone->parts_up = 0u;
     zone->pending = true;
     zone->presented = false;
     zone->kept = false;
@@ -598,6 +771,7 @@ trspk_zone_add(
         record->anim_index = anim_index;
         record->pose_id = pose_id;
         record->zone = table->open;
+        record->part = TRSPK_PART_NONE;
         record->hidden = false;
         trspk_zone_record_link(table, r, index);
         table->live_records++;
@@ -635,9 +809,62 @@ trspk_zone_end(
         zone->state = TRSPK_ZONE_UPLOADED;
         return;
     }
+    trspk_zone_cut(bake, (uint32_t)(zone - table->zones));
     zone->state = TRSPK_ZONE_QUEUED;
     assert(table->queue_count < TRSPK_ZONE_CAP);
     table->queue[table->queue_count++] = (uint32_t)(zone - table->zones);
+}
+
+/* Zone `z`'s elements go: no draw finds its records, and nothing keeps it. */
+static void
+trspk_zone_records_unbind(
+    struct TRSPK_Bake* bake,
+    uint32_t z)
+{
+    struct TRSPK_ZoneTable* table = bake->zones;
+    struct TRSPK_Zone* zone = &table->zones[z];
+    if( bake->backend.zone_unbound )
+        bake->backend.zone_unbound(bake->backend.ctx, z);
+    for( uint32_t i = 0u; i < zone->record_count; i++ )
+    {
+        trspk_zone_record_unlink(table, zone->records[i]);
+        table->records[zone->records[i]].hidden = true;
+    }
+    zone->bound = false;
+    zone->presented = false;
+    zone->pending = false;
+    zone->kept = false;
+    zone->wanted = false;
+    zone->joined = false;
+}
+
+void
+trspk_zone_unbind(
+    struct TRSPK_Bake* bake,
+    int zone_x,
+    int zone_z,
+    uint32_t tag)
+{
+    struct TRSPK_Zone* zone;
+    uint32_t z;
+    assert(bake);
+    z = trspk_zone_named(bake->zones, zone_x, zone_z, tag);
+    /* The scene names only what it sent this renderer. */
+    assert(z < TRSPK_ZONE_CAP);
+    zone = &bake->zones->zones[z];
+    assert(!zone->dropping);
+    /* Bound, or claimed and not kept after all: not twice. */
+    assert(zone->bound || zone->claimed);
+    zone->claimed = false;
+    bake->zones->active_frame = bake->frame_serial;
+    /* Not all of it is up: what there is of it is no zone. And one with nothing
+     * on the GPU is nothing to hold. */
+    if( zone->state != TRSPK_ZONE_UPLOADED || zone->buffer_vertices == 0u )
+    {
+        trspk_zone_release(bake, z);
+        return;
+    }
+    trspk_zone_records_unbind(bake, z);
 }
 
 void
@@ -650,26 +877,46 @@ trspk_zone_drop(
     struct TRSPK_Zone* zone;
     uint32_t z;
     assert(bake);
-    z = trspk_zone_lookup(bake->zones, zone_x, zone_z, tag);
+    z = trspk_zone_named(bake->zones, zone_x, zone_z, tag);
     /* The scene drops only what it sent this renderer, once. */
     assert(z < TRSPK_ZONE_CAP);
     zone = &bake->zones->zones[z];
     assert(!zone->dropping);
-    /* Up and out of every window (the drops after a present): nothing draws
-     * it, so it goes over the next frames (THE BUFFERS). Anything else (one
-     * still to be baked) goes now. */
-    if( zone->state == TRSPK_ZONE_UPLOADED && !zone->pending && !zone->presented )
+    zone->claimed = false;
+    bake->zones->active_frame = bake->frame_serial;
+    /* Up, it goes over the next frames (GPU MEMORY). Anything else (one still to
+     * be baked) goes now. */
+    if( zone->state != TRSPK_ZONE_UPLOADED )
     {
-        struct TRSPK_ZoneTable* table = bake->zones;
-        zone->dropping = true;
-        zone->wanted = false;
-        assert(table->drop_count < TRSPK_ZONE_CAP);
-        table->drops[table->drop_count++] = z;
-        table->drop_frame = bake->frame_serial;
-        table->active_frame = bake->frame_serial;
+        trspk_zone_release(bake, z);
         return;
     }
-    trspk_zone_release(bake, z);
+    trspk_zone_records_unbind(bake, z);
+    trspk_zone_drop_later(bake, z);
+}
+
+bool
+trspk_zone_claim(
+    struct TRSPK_Bake* bake,
+    int zone_x,
+    int zone_z,
+    uint32_t tag)
+{
+    struct TRSPK_Zone* zone;
+    uint32_t z;
+    assert(bake);
+    z = trspk_zone_named(bake->zones, zone_x, zone_z, tag);
+    if( z == TRSPK_ZONE_CAP )
+        return false;
+    zone = &bake->zones->zones[z];
+    /* Its ZONE_UNBIND comes before it is asked for again. */
+    assert(!zone->bound);
+    if( zone->dropping )
+        return false;
+    assert(zone->state == TRSPK_ZONE_UPLOADED);
+    zone->claimed = true;
+    bake->zones->zones_found++;
+    return true;
 }
 
 uint32_t
@@ -688,8 +935,6 @@ trspk_zone_drops_release(
         /* Off the front of the list (trspk_zone_release finds it there). */
         trspk_zone_release(bake, z);
     }
-    /* Their buffers joined the free list, each held to its cap as it came
-     * (trspk_zone_buffer_release). */
     return table->drop_count;
 }
 
@@ -705,6 +950,7 @@ trspk_zone_drop_all(struct TRSPK_Bake* bake)
     assert(table->high == 0u);
     assert(table->drop_count == 0u);
     table->window_size = 0;
+    table->picture_vertices = 0u;
     table->window_whole = true;
     table->since_begun = false;
     /* Nothing is presented: nothing is being replaced. */
@@ -730,8 +976,8 @@ trspk_zone_kept_unbaked(
     return false;
 }
 
-/* Zone `z`, kept, baked again (trspk_zone_kept_unbaked). Its buffer goes as
- * a dropped zone's does, and what the lane keyed by its records with it. */
+/* Zone `z`, kept, baked again (trspk_zone_kept_unbaked). Its buffers go as
+ * a dropped zone's do, and what the lane keyed by its records with it. */
 static void
 trspk_zone_requeue(
     struct TRSPK_Bake* bake,
@@ -742,17 +988,7 @@ trspk_zone_requeue(
     assert(zone->state == TRSPK_ZONE_UPLOADED);
     if( bake->backend.zone_dropped )
         bake->backend.zone_dropped(bake->backend.ctx, z);
-    if( zone->buffer )
-        trspk_zone_buffer_release(bake,
-            zone->buffer,
-            zone->buffer_vertices,
-            zone->drawn ? zone->drawn_frame + TRSPK_BAKE_FRAMES_IN_FLIGHT : bake->frame_serial);
-    zone->buffer = 0u;
-    zone->buffer_vertices = 0u;
-    zone->used_vertices = 0u;
-    zone->drawn = false;
-    for( uint32_t i = 0u; i < zone->record_count; i++ )
-        table->records[zone->records[i]].vertex_base = UINT32_MAX;
+    trspk_zone_parts_reset(bake, z);
     zone->state = TRSPK_ZONE_QUEUED;
     assert(table->queue_count < TRSPK_ZONE_CAP);
     table->queue[table->queue_count++] = z;
@@ -784,7 +1020,7 @@ trspk_zone_join_window(
     struct TRSPK_Zone* zone;
     uint32_t z;
     assert(bake);
-    z = trspk_zone_lookup(bake->zones, zone_x, zone_z, tag);
+    z = trspk_zone_named(bake->zones, zone_x, zone_z, tag);
     /* Just ended or kept. */
     assert(z < TRSPK_ZONE_CAP);
     zone = &bake->zones->zones[z];
@@ -817,21 +1053,21 @@ trspk_zone_keep(
     assert(keep || keep_count == 0);
     table = bake->zones;
     assert(table->open == TRSPK_ZONE_CAP);
-    z = trspk_zone_lookup(table, zone_x, zone_z, tag);
+    z = trspk_zone_named(table, zone_x, zone_z, tag);
     /* The scene keeps only a zone it sent this renderer, ended. */
     assert(z < TRSPK_ZONE_CAP);
     zone = &table->zones[z];
     assert(zone->state == TRSPK_ZONE_QUEUED || zone->state == TRSPK_ZONE_UPLOADED);
-    if( table->baking == z )
+    /* Held, it was claimed: else it could have been evicted meanwhile. */
+    assert(zone->bound || zone->claimed);
+    if( table->baking == z || (zone->state == TRSPK_ZONE_QUEUED && zone->parts_up > 0u) )
     {
-        /* Part baked: what is in the scratch was baked from the records as
-         * they were (a hide since, the old scene's models). It starts again
-         * from its first record, and what the lane keyed by its records goes. */
+        /* Part baked: what there is was baked from the records as they were (a
+         * hide since, the old scene's models). It starts again from its first
+         * record, and what the lane keyed by its records goes. */
         if( bake->backend.zone_dropped )
             bake->backend.zone_dropped(bake->backend.ctx, z);
-        trspk_zone_bake_forget(bake, z);
-        for( uint32_t r = 0u; r < zone->record_count; r++ )
-            table->records[zone->records[r]].vertex_base = UINT32_MAX;
+        trspk_zone_parts_reset(bake, z);
     }
     for( int n = 0; n < keep_count; n++ )
     {
@@ -866,6 +1102,9 @@ trspk_zone_keep(
     assert(i == zone->record_count);
     /* The window to come's, begun last at its coordinate. */
     zone->serial = table->serial++;
+    zone->bound = true;
+    zone->claimed = false;
+    zone->cleared = false;
     zone->pending = true;
     zone->kept = true;
     zone->wanted = false;
@@ -890,9 +1129,10 @@ trspk_zone_world_clear(
      * more, until a ZONE_KEEP names the new ones or a ZONE_DROP takes them. */
     for( uint32_t z = 0u; z < table->high; z++ )
     {
-        struct TRSPK_Zone const* zone = &table->zones[z];
-        if( zone->state == TRSPK_ZONE_FREE || zone->pending )
+        struct TRSPK_Zone* zone = &table->zones[z];
+        if( zone->state == TRSPK_ZONE_FREE || !zone->bound || zone->pending )
             continue;
+        zone->cleared = true;
         for( uint32_t i = 0u; i < zone->record_count; i++ )
         {
             trspk_zone_record_unlink(table, zone->records[i]);
@@ -966,10 +1206,11 @@ trspk_zone_present(
     table->window_x = base_zone_x;
     table->window_z = base_zone_z;
     table->window_size = size_zones;
-    /* One zone a coordinate is drawn: the latest begun. The scene drops the
-     * one a window replaces before it presents; a zone still live at the
-     * coordinate stays live, undrawn. By the window's
-     * cells, the slot of each one's latest zone (TRSPK_ZONE_CAP none). */
+    table->picture_vertices = trspk_zone_drawn_vertices(table);
+    /* Which of a coordinate's zones is drawn is the scene's to say, by the
+     * elements it draws: an older one stands in until the newer is up. The
+     * latest begun is the one the window waits for. By the window's
+     * cells, its slot (TRSPK_ZONE_CAP none). */
     latest = (uint32_t*)TRSPK_MALLOC((size_t)size_zones * (size_t)size_zones * sizeof(*latest));
     assert(latest);
     for( int i = 0; i < size_zones * size_zones; i++ )
@@ -978,7 +1219,7 @@ trspk_zone_present(
     {
         struct TRSPK_Zone const* zone = &table->zones[z];
         int cell;
-        if( zone->state == TRSPK_ZONE_FREE || zone->dropping || !trspk_zone_in_window(table, zone) )
+        if( zone->state == TRSPK_ZONE_FREE || !zone->bound || !trspk_zone_in_window(table, zone) )
             continue;
         cell = (zone->zone_x - base_zone_x) + (zone->zone_z - base_zone_z) * size_zones;
         if( latest[cell] == TRSPK_ZONE_CAP || (int32_t)(zone->serial - table->zones[latest[cell]].serial) > 0 )
@@ -987,13 +1228,17 @@ trspk_zone_present(
     for( uint32_t z = 0u; z < table->high; z++ )
     {
         struct TRSPK_Zone* zone = &table->zones[z];
-        if( zone->state == TRSPK_ZONE_FREE || zone->dropping )
+        bool latest_here;
+        if( zone->state == TRSPK_ZONE_FREE || !zone->bound )
             continue;
-        zone->presented = trspk_zone_in_window(table, zone) &&
-                          latest[(zone->zone_x - base_zone_x) + (zone->zone_z - base_zone_z) * size_zones] == z;
+        zone->presented = trspk_zone_in_window(table, zone) && !zone->cleared;
+        latest_here = zone->presented &&
+                      latest[(zone->zone_x - base_zone_x) + (zone->zone_z - base_zone_z) * size_zones] == z;
+        if( zone->presented && !latest_here )
+            zone->joined = true; /* no hole: the later one is waited for */
         if( zone->presented && zone->kept && trspk_zone_kept_unbaked(table, zone) )
             trspk_zone_requeue(bake, z);
-        if( zone->presented )
+        if( latest_here )
         {
             stats.zones++;
             stats.uploaded += zone->state == TRSPK_ZONE_UPLOADED ? 1u : 0u;
@@ -1021,9 +1266,6 @@ trspk_zone_present(
     table->after_bytes = 0u;
     table->active_frame = bake->frame_serial;
     table->window_whole = trspk_zone_window_whole(table);
-    /* The free list's cap from what this window and the last took: the
-     * drops that follow are kept to it (THE BUFFERS). */
-    trspk_zone_free_cap_update(bake);
     /* Not all up: the replace path until it is (the bake's step ends it). */
     trspk_bake_set_world_pending(bake, !table->window_whole);
     if( scene )
@@ -1108,7 +1350,7 @@ trspk_zone_filled_bytes(
     uint64_t vertices = 0u;
     assert(table);
     for( uint32_t z = 0u; z < table->high; z++ )
-        if( table->zones[z].buffer )
+        if( table->zones[z].bound )
             vertices += table->zones[z].used_vertices;
     return vertices * vertex_bytes;
 }

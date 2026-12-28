@@ -10,6 +10,9 @@
 /* The scheduler of the renderer that drew last (trspk_bake_drawn), for the
  * host's step. One renderer draws at a time. */
 static struct TRSPK_Bake* g_trspk_bake_active;
+/* How often everything on the GPU was lost, or another renderer drew
+ * (trspk_host_losses). */
+static uint32_t g_trspk_bake_losses;
 
 static struct ToriDraw_Scene*
 trspk_bake_scene(struct TRSPK_Bake const* bake)
@@ -163,42 +166,42 @@ trspk_bake_pages_trim(
     }
 }
 
-/* THE ZONES: every zone's buffer, and the free list's, deleted (the
- * renderer's GL objects go) or forgotten (the context lost them). Every zone
- * with records is baked again, from its records, in arrival order. */
+/* THE ZONES: every buffer deleted (the renderer's GL objects go) or forgotten
+ * (the context lost them). Every zone the game has elements for is baked again,
+ * from its records, in arrival order; what was held is gone. */
 static void
 trspk_bake_zones_lost(
     struct TRSPK_Bake* bake,
     bool delete_buffers)
 {
     struct TRSPK_ZoneTable* table = bake->zones;
-    /* Dropping zones are not baked again: they go now. */
-    (void)trspk_zone_drops_release(bake, UINT32_MAX);
-    /* A bake under way starts again from its zone's first record, with the
-     * rest (what the lane noted of its records is noted again as they are
-     * baked again, as for every zone here). */
-    if( table->baking != TRSPK_ZONE_CAP )
-        trspk_zone_bake_forget(bake, table->baking);
+    g_trspk_bake_losses++;
+    /* Each zone's buffers onto the free list, and that emptied at once. */
+    for( uint32_t z = table->high; z > 0u; z-- )
+    {
+        struct TRSPK_Zone* zone = &table->zones[z - 1u];
+        if( zone->state == TRSPK_ZONE_FREE )
+            continue;
+        if( !zone->bound )
+        {
+            trspk_zone_release(bake, z - 1u);
+            continue;
+        }
+        /* What the lane noted of its records is noted again as they are baked
+         * again. */
+        trspk_zone_parts_reset(bake, z - 1u);
+        /* Whatever it replaced is gone: it is missing from the window, unless
+         * the game decides what comes when, and what is shown until then. */
+        zone->joined = zone->hosted;
+        if( (zone->state == TRSPK_ZONE_UPLOADED || zone->state == TRSPK_ZONE_QUEUED) && zone->record_count > 0u )
+            zone->state = TRSPK_ZONE_QUEUED;
+    }
     for( uint32_t i = 0u; i < table->free_count; i++ )
         if( delete_buffers )
             bake->backend.buffer_delete(bake->backend.ctx, table->free_buffers[i].buffer);
     table->free_count = 0u;
     table->free_vertices = 0u;
     table->queue_count = 0u;
-    for( uint32_t z = 0u; z < table->high; z++ )
-    {
-        struct TRSPK_Zone* zone = &table->zones[z];
-        if( zone->buffer && delete_buffers )
-            bake->backend.buffer_delete(bake->backend.ctx, zone->buffer);
-        zone->buffer = 0u;
-        zone->buffer_vertices = 0u;
-        zone->used_vertices = 0u;
-        zone->drawn = false;
-        /* Whatever it replaced is gone: it is missing from the window. */
-        zone->joined = false;
-        if( (zone->state == TRSPK_ZONE_UPLOADED || zone->state == TRSPK_ZONE_QUEUED) && zone->record_count > 0u )
-            zone->state = TRSPK_ZONE_QUEUED;
-    }
     table->buffer_vertices = 0u;
     /* The queue again, in arrival order (a zone's serial): an insertion. */
     for( uint32_t z = 0u; z < table->high; z++ )
@@ -299,8 +302,6 @@ trspk_bake_init(
     bake->backend = *backend;
     bake->caps = caps;
     bake->zones = trspk_zone_table_new(caps.zone_format);
-    /* the free list's cap before any window was measured: the keep vertices. */
-    trspk_zone_free_cap_update(bake);
     trspk_bake_prof_attach(bake);
 }
 
@@ -414,7 +415,8 @@ trspk_bake_gpu_cap_bytes(
 /* The next zone of the presented window to bake: one a draw was held on, then
  * in arrival order. TRSPK_ZONE_CAP: none. A pass stops at its first match, and
  * the held pass is skipped when no draw was held: an editor's 4,096-zone window
- * costs a scan from the queue's front a zone, not the whole queue twice. */
+ * costs a scan from the queue's front a zone, not the whole queue twice. One the
+ * game does itself (trspk_host.h) is not this step's. */
 static uint32_t
 trspk_bake_zone_next(struct TRSPK_Bake const* bake)
 {
@@ -423,50 +425,62 @@ trspk_bake_zone_next(struct TRSPK_Bake const* bake)
         for( uint32_t i = 0u; i < table->queue_count; i++ )
         {
             struct TRSPK_Zone const* zone = &table->zones[table->queue[i]];
-            if( zone->state == TRSPK_ZONE_QUEUED && zone->presented &&
+            if( zone->state == TRSPK_ZONE_QUEUED && zone->presented && !zone->hosted &&
                 (pass == 1u || zone->wanted) )
                 return table->queue[i];
         }
     return TRSPK_ZONE_CAP;
 }
 
-/* Zone `z`'s bake begins: the scratch is its. */
-static void
-trspk_bake_zone_start(
+void
+trspk_bake_part_start(
     struct TRSPK_Bake* bake,
-    uint32_t z)
+    uint32_t z,
+    uint32_t part)
 {
-    struct TRSPK_ZoneTable* table = bake->zones;
-    assert(table->baking == TRSPK_ZONE_CAP);
+    struct TRSPK_ZoneTable* table;
+    assert(bake);
+    table = bake->zones;
     assert(table->zones[z].state == TRSPK_ZONE_QUEUED);
+    /* They come up in order. */
+    assert(part == table->zones[z].parts_up);
+    assert(part < table->zones[z].part_count);
+    /* The scratch is this part's from here on. */
+    if( table->baking != TRSPK_ZONE_CAP && table->baking != z )
+        trspk_zone_bake_forget(bake, table->baking);
+    if( table->baking != z || part == 0u )
+        table->baking_frame = bake->frame_serial;
     table->baking = z;
-    table->baking_next = 0u;
-    table->baking_frame = bake->frame_serial;
+    table->baking_part = part;
+    table->baking_next = table->parts[table->zones[z].parts[part]].first_record;
+    table->baking_at = 0u;
     trspk_vbo_reset(table->scratch);
 }
 
-/* What a step of the zone under way came to. */
-enum trspk_bake_result
+/* The record of the part under way that is next, -1 when all are baked. */
+static int
+trspk_bake_record_next(struct TRSPK_ZoneTable const* table)
 {
-    TRSPK_BAKE_DONE,
-    TRSPK_BAKE_NOT_NOW, /* the ledger's no: the next frame goes on from here */
-    TRSPK_BAKE_REFUSED, /* the GPU's */
-};
+    struct TRSPK_Zone const* zone = &table->zones[table->baking];
+    struct TRSPK_Part const* part = &table->parts[zone->parts[table->baking_part]];
+    return table->baking_next < part->first_record + part->record_count ? zone->records[table->baking_next] : -1;
+}
 
-/* The next record of the zone under way, into the scratch after the ones
+/* The next record of the part under way, into the scratch after the ones
  * before it (a record never crossing a page of the scratch); a hidden record
  * is not baked (its model may have gone with the change that hid it). */
 static void
-trspk_bake_zone_record(struct TRSPK_Bake* bake)
+trspk_bake_record(struct TRSPK_Bake* bake)
 {
     struct TRSPK_ZoneTable* table = bake->zones;
-    uint32_t const z = table->baking;
-    struct TRSPK_Zone* zone = &table->zones[z];
     struct TRSPK_VBO* vbo = table->scratch;
-    int const r = zone->records[table->baking_next];
-    struct TRSPK_ZoneRecord* record = &table->records[r];
+    int const r = trspk_bake_record_next(table);
+    struct TRSPK_ZoneRecord* record;
     uint32_t base;
+    assert(r >= 0);
+    record = &table->records[r];
     table->baking_next++;
+    table->baking_at += record->vertex_count;
     if( record->hidden )
     {
         record->vertex_base = UINT32_MAX;
@@ -476,148 +490,159 @@ trspk_bake_zone_record(struct TRSPK_Bake* bake)
     trspk_triangles_ensure(&table->scratch_triangles, (base + record->vertex_count) / 3u + 1u);
     record->vertex_base = base;
     TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_BAKE, 1u, 0u,
-        bake->backend.zone_bake(bake->backend.ctx, z, r, vbo, &table->scratch_triangles, base));
+        bake->backend.zone_bake(bake->backend.ctx, record->part, r, vbo, &table->scratch_triangles, base));
 }
 
-/* A buffer for the zone under way, every record of it baked. Making one is
- * asked for; taking a free one costs nothing. */
-static enum trspk_bake_result
-trspk_bake_zone_buffer(
+void
+trspk_bake_part_records(
     struct TRSPK_Bake* bake,
-    struct Ledger* ledger)
+    uint32_t end)
 {
-    struct TRSPK_ZoneTable* table = bake->zones;
-    uint32_t const vertices = trspk_zone_class_vertices(table->scratch->vertex_count);
-    if( !trspk_zone_buffer_free(bake, vertices) && !Ledger_Ask(ledger, LEDGER_BUFFER, 1u, 0u) )
-        return TRSPK_BAKE_NOT_NOW;
-    table->sending = trspk_zone_buffer_take(bake, vertices, &table->sending_vertices);
-    table->sent_vertices = 0u;
-    return table->sending ? TRSPK_BAKE_DONE : TRSPK_BAKE_REFUSED;
+    struct TRSPK_ZoneTable const* table;
+    assert(bake);
+    table = bake->zones;
+    while( table->baking_at < end && trspk_bake_record_next(table) >= 0 )
+        trspk_bake_record(bake);
 }
 
-/* The scratch of the zone under way into its buffer, caps.piece_bytes at a
- * time, or whole. Nobody draws the zone before its last piece is in, so a frame
- * between two pieces reads nothing that is written. */
-static enum trspk_bake_result
-trspk_bake_zone_send(
-    struct TRSPK_Bake* bake,
-    struct Ledger* ledger)
+bool
+trspk_bake_part_buffer(struct TRSPK_Bake* bake)
 {
-    struct TRSPK_ZoneTable* table = bake->zones;
-    struct TRSPK_VBO const* vbo = table->scratch;
-    uint32_t const vertices = vbo->vertex_count;
-    uint32_t const piece = bake->caps.piece_bytes ? bake->caps.piece_bytes / bake->caps.vertex_bytes : vertices;
-    while( table->sent_vertices < vertices )
-    {
-        uint32_t const first = table->sent_vertices;
-        uint32_t const end = vertices - first > piece ? first + piece : vertices;
-        uint32_t const bytes = (end - first) * bake->caps.vertex_bytes;
-        bool ok;
-        if( !Ledger_Ask(ledger, LEDGER_UPLOAD, bytes / 1024u + 64u, bytes) )
-            return TRSPK_BAKE_NOT_NOW;
-        TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_UP_ZONE, end == vertices ? 1u : 0u, bytes,
-            ok = bake->backend.zone_upload(bake->backend.ctx, table->sending, vbo, first, end));
-        if( !ok )
-        {
-            trspk_zone_sending_forget(bake);
-            return TRSPK_BAKE_REFUSED;
-        }
-        table->sent_vertices = end;
-    }
-    return TRSPK_BAKE_DONE;
+    struct TRSPK_ZoneTable* table;
+    struct TRSPK_Zone* zone;
+    struct TRSPK_Part* part;
+    uint32_t vertices = 0u;
+    uint32_t buffer;
+    assert(bake);
+    table = bake->zones;
+    assert(trspk_bake_record_next(table) < 0);
+    zone = &table->zones[table->baking];
+    if( table->scratch->vertex_count == 0u )
+        return true; /* every record hidden: nothing is sent */
+    /* Making room may evict a held zone: never this one, it is bound. */
+    buffer = trspk_zone_buffer_take(bake, trspk_zone_class_vertices(table->scratch->vertex_count), &vertices);
+    if( !buffer )
+        return false;
+    part = &table->parts[zone->parts[table->baking_part]];
+    assert(!part->buffer);
+    part->buffer = buffer;
+    part->buffer_vertices = vertices;
+    zone->buffer_vertices += vertices;
+    return true;
 }
 
-/* The zone under way is in its buffer, whole: drawable. */
-static void
-trspk_bake_zone_up(struct TRSPK_Bake* bake)
+bool
+trspk_bake_part_send(struct TRSPK_Bake* bake)
 {
-    struct TRSPK_ZoneTable* table = bake->zones;
-    uint32_t const z = table->baking;
-    struct TRSPK_Zone* zone = &table->zones[z];
-    uint32_t const vertices = table->scratch->vertex_count;
-    assert(zone->state == TRSPK_ZONE_QUEUED);
-    /* With every record hidden there is nothing in it: drawable, with no
-     * buffer. */
-    zone->buffer = table->sending;
-    zone->buffer_vertices = table->sending_vertices;
-    zone->used_vertices = vertices;
+    struct TRSPK_ZoneTable* table;
+    struct TRSPK_Zone* zone;
+    struct TRSPK_Part* part;
+    uint32_t z;
+    uint32_t vertices;
+    uint32_t bytes;
+    bool ok = true;
+    assert(bake);
+    table = bake->zones;
+    z = table->baking;
+    zone = &table->zones[z];
+    part = &table->parts[zone->parts[table->baking_part]];
+    vertices = table->scratch->vertex_count;
+    bytes = vertices * bake->caps.vertex_bytes;
+    assert(trspk_bake_record_next(table) < 0);
+    assert(part->buffer || vertices == 0u);
+    if( vertices > 0u )
+        TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_UP_ZONE, 1u, bytes,
+            ok = bake->backend.zone_upload(bake->backend.ctx, part->buffer, table->scratch, 0u, vertices));
+    if( !ok )
+        return false;
+    part->used_vertices = vertices;
+    part->up = true;
+    zone->used_vertices += vertices;
+    zone->parts_up++;
+    table->bytes_uploaded += bytes;
+    if( zone->presented )
+        table->after_bytes += bytes;
+    if( zone->parts_up < zone->part_count )
+        return true;
+    /* The last one: the zone is drawable. */
     zone->state = TRSPK_ZONE_UPLOADED;
-    table->sending = 0u;
-    table->sending_vertices = 0u;
-    table->sent_vertices = 0u;
     trspk_zone_queue_remove(table, z);
     table->zones_baked++;
     if( table->baking_frame != bake->frame_serial )
         table->zones_chunked++;
     table->baking = TRSPK_ZONE_CAP;
-    table->baking_next = 0u;
-    if( vertices > 0u )
-    {
-        uint64_t const bytes = (uint64_t)vertices * bake->caps.vertex_bytes;
-        if( zone->presented )
-        {
-            table->after_uploads++;
-            table->after_bytes += bytes;
-        }
-        table->bytes_uploaded += bytes;
-    }
-    trspk_zone_say_up(bake, z);
+    if( zone->presented && zone->used_vertices > 0u )
+        table->after_uploads++;
+    /* The game heard it from trspk_host_zone_send. */
+    if( !zone->hosted )
+        trspk_zone_say_up(bake, z);
+    return true;
 }
 
-/* The zone under way's records into the scratch, one at a time. */
-static enum trspk_bake_result
-trspk_bake_zone_records(
+/* The part under way a step further, as the ledger allows: a record baked, a
+ * buffer, the part sent. False: not in this frame. What the ledger refuses is
+ * where the next frame goes on, and what the GPU refused is asked again then. */
+static bool
+trspk_bake_part_step(
     struct TRSPK_Bake* bake,
     struct Ledger* ledger)
 {
     struct TRSPK_ZoneTable* table = bake->zones;
-    struct TRSPK_Zone const* zone = &table->zones[table->baking];
-    while( table->baking_next < zone->record_count )
+    struct TRSPK_Zone* zone = &table->zones[table->baking];
+    struct TRSPK_Part const* part = &table->parts[zone->parts[table->baking_part]];
+    int const r = trspk_bake_record_next(table);
+    uint32_t const vertices = table->scratch->vertex_count;
+    if( r >= 0 )
     {
-        uint32_t const vertices = table->records[zone->records[table->baking_next]].vertex_count;
+        uint32_t const cost = table->records[r].vertex_count;
         /* Its first record starts the zone; the rest are of a zone begun. */
-        bool const may = table->baking_next == 0u ? Ledger_Ask(ledger, LEDGER_BAKE, vertices, 0u)
-                                                  : Ledger_AskOn(ledger, LEDGER_BAKE, vertices, 0u);
-        if( !may )
-            return TRSPK_BAKE_NOT_NOW;
-        trspk_bake_zone_record(bake);
+        if( table->baking_next == 0u ? !Ledger_Ask(ledger, LEDGER_BAKE, cost, 0u)
+                                     : !Ledger_AskOn(ledger, LEDGER_BAKE, cost, 0u) )
+            return false;
+        trspk_bake_record(bake);
+        return true;
     }
-    return TRSPK_BAKE_DONE;
+    if( vertices > 0u && !part->buffer )
+    {
+        /* Making one is asked for; taking a free one costs nothing. */
+        if( !trspk_zone_buffer_free(bake, trspk_zone_class_vertices(vertices)) &&
+            !Ledger_Ask(ledger, LEDGER_BUFFER, 1u, 0u) )
+            return false;
+        return trspk_bake_part_buffer(bake);
+    }
+    if( vertices > 0u &&
+        !Ledger_Ask(ledger, LEDGER_UPLOAD, vertices * bake->caps.vertex_bytes / 1024u + 64u,
+            vertices * bake->caps.vertex_bytes) )
+        return false;
+    zone->wanted = false;
+    if( !trspk_bake_part_send(bake) )
+        return false;
+    if( table->baking != TRSPK_ZONE_CAP )
+        trspk_bake_part_start(bake, table->baking, table->baking_part + 1u);
+    return true;
 }
 
-/* THE CHUNKED BAKE: the zone under way, then the next ones: a record at a
- * time into the scratch, a buffer, the scratch sent in pieces. Each step is
- * asked of the frame's ledger, and one it refuses is where the next frame
- * goes on. A buffer or an upload the GPU refused is asked again then: the
- * zone stays baked. */
+/* THE CHUNKED BAKE: the zone under way, then the next ones. */
 static void
 trspk_bake_zones(
     struct TRSPK_Bake* bake,
     struct Ledger* ledger)
 {
     struct TRSPK_ZoneTable* table = bake->zones;
-    enum trspk_bake_result result = TRSPK_BAKE_DONE;
-    while( result == TRSPK_BAKE_DONE )
+    for( ;; )
     {
+        /* The scratch is the game's as long as it bakes one of its own. */
+        if( table->baking != TRSPK_ZONE_CAP && table->zones[table->baking].hosted )
+            break;
         if( table->baking == TRSPK_ZONE_CAP )
         {
             uint32_t const next = trspk_bake_zone_next(bake);
             if( next == TRSPK_ZONE_CAP )
                 break;
-            trspk_bake_zone_start(bake, next);
+            trspk_bake_part_start(bake, next, table->zones[next].parts_up);
         }
-        result = trspk_bake_zone_records(bake, ledger);
-        if( result == TRSPK_BAKE_DONE )
-            table->zones[table->baking].wanted = false;
-        if( result == TRSPK_BAKE_DONE && table->scratch->vertex_count > 0u )
-        {
-            if( !table->sending )
-                result = trspk_bake_zone_buffer(bake, ledger);
-            if( result == TRSPK_BAKE_DONE )
-                result = trspk_bake_zone_send(bake, ledger);
-        }
-        if( result == TRSPK_BAKE_DONE )
-            trspk_bake_zone_up(bake);
+        if( !trspk_bake_part_step(bake, ledger) )
+            break;
     }
     Ledger_Done(ledger);
 }
@@ -650,6 +675,8 @@ trspk_bake_drawn(
     uint64_t render_start_us)
 {
     assert(bake);
+    if( g_trspk_bake_active != bake )
+        g_trspk_bake_losses++;
     g_trspk_bake_active = bake;
     trspk_bake_prof_rendered(bake, render_start_us);
 }
@@ -666,8 +693,8 @@ trspk_bake_step(
     table = bake->zones;
     scene = *bake->backend.scene;
     bake->frame_serial++;
-    /* The zones the last presents dropped, a few a step (trspk_zone.h THE
-     * BUFFERS): before the bake, whose buffers they may free -- from the step
+    /* The zones the last presents dropped, a few a step (trspk_zone.h GPU
+     * MEMORY): before the bake, whose buffers they may free -- from the step
      * after the one that dropped them (this step's increment above makes
      * the present's own frame drop_frame + 1). */
     if( table->drop_count > 0u && bake->frame_serial - table->drop_frame > 1u )
@@ -696,10 +723,14 @@ trspk_bake_step(
         trspk_bake_window_whole(bake);
     if( bake->replacing && table->window_whole )
         trspk_bake_set_replacing(bake, false);
-    /* Idle for long (no zone begun, dropped or presented): the free buffers
-     * go, one a step (THE BUFFERS). */
+    /* Over the budget, as the frame has room; idle for long (no zone begun,
+     * dropped or presented), what no zone in use holds, one a step (GPU
+     * MEMORY). */
+    while( trspk_zone_over_budget(bake) && Ledger_Ask(ledger, LEDGER_BUFFER, 1u, 0u) && trspk_zone_trim_one(bake) )
+        ;
     if( bake->frame_serial - table->active_frame >= TRSPK_ZONE_IDLE_RELEASE_FRAMES )
-        trspk_zone_free_trim(bake, true);
+        (void)trspk_zone_trim_one(bake);
+    Ledger_Done(ledger);
     trspk_bake_pool_step(bake);
     trspk_bake_prof_frame_end(bake);
 }
@@ -716,6 +747,18 @@ trspk_bake_host_step(
         trspk_bake_step(g_trspk_bake_active, ledger);
 }
 
+struct TRSPK_Bake*
+trspk_bake_host_active(void)
+{
+    return g_trspk_bake_active;
+}
+
+uint32_t
+trspk_bake_host_losses(void)
+{
+    return g_trspk_bake_losses;
+}
+
 uint64_t
 trspk_bake_host_world_bytes(void)
 {
@@ -727,7 +770,8 @@ bool
 trspk_bake_host_waits(void)
 {
     struct TRSPK_Bake const* bake = g_trspk_bake_active;
-    return bake && (bake->zones->baking != TRSPK_ZONE_CAP || trspk_bake_zone_next(bake) != TRSPK_ZONE_CAP);
+    return bake && ((bake->zones->baking != TRSPK_ZONE_CAP && !bake->zones->zones[bake->zones->baking].hosted) ||
+                       trspk_bake_zone_next(bake) != TRSPK_ZONE_CAP);
 }
 
 #if TORIRS_BAKE_PROFILING

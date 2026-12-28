@@ -1475,7 +1475,6 @@ es3_bake_report(
 #define ES3_ZONE_LANE "gles3"
 #define ES3_ZONE_GPU_LAG NULL
 #define ES3_ZONE_DEVICE NULL
-#define ES3_ZONE_PIECE_BYTES 0u
 
 /* This lane has no black box: its events are WebGL2's; the rebuild log
  * (TORIRS_REBUILD_TIMING) says the same. */
@@ -2404,7 +2403,7 @@ es3_bind_vao(struct TRSPK_Renderer_ES3* renderer, GLuint vao)
     /* The array binding is context state that the VAO's attribute setup
      * overwrites, so it is genuinely unknown after a switch. The ELEMENT
      * binding is not: it belongs to the VAO now bound, and is tracked per VAO
-     * (vao_element_buffer) precisely so a switch costs nothing. */
+     * (ES3WorldVao::element_buffer) precisely so a switch costs nothing. */
     renderer->bound_array_buffer = 0u;
 }
 
@@ -2434,6 +2433,26 @@ es3_bind_vao(struct TRSPK_Renderer_ES3* renderer, GLuint vao)
  * retained bindings is zero: a 32-bit index addresses the whole buffer, so
  * unlike the ES2 renderer nothing here re-points to reach a page.
  */
+/* The binding's vertex array, the table grown to it. */
+static struct ES3WorldVao*
+es3_world_vao(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint32_t binding)
+{
+    uint32_t const index = es3_world_vao_index(binding);
+    if( index >= renderer->world_vao_cap )
+    {
+        uint32_t const cap = (index + 1u + 511u) / 512u * 512u;
+        renderer->world_vaos =
+            (struct ES3WorldVao*)ToriMem_Realloc(ToriMem_Renderer(), renderer->world_vaos, (size_t)cap * sizeof(*renderer->world_vaos));
+        assert(renderer->world_vaos);
+        memset(&renderer->world_vaos[renderer->world_vao_cap], 0,
+            (size_t)(cap - renderer->world_vao_cap) * sizeof(*renderer->world_vaos));
+        renderer->world_vao_cap = cap;
+    }
+    return &renderer->world_vaos[index];
+}
+
 /*
  * The binding's VAO bound, its buffer and offset found: true with
  * *out_respecify when the VAO's attribute pointers must be (re)written for
@@ -2448,6 +2467,7 @@ es3_bind_stream_vao(
     uint32_t* out_byte_offset,
     bool* out_respecify)
 {
+    struct ES3WorldVao* world;
     GLuint buffer;
     uint32_t base_vertex;
     uint64_t byte_offset;
@@ -2465,14 +2485,14 @@ es3_bind_stream_vao(
     }
     else if( es3_binding_is_zone(binding) )
     {
-        /* A zone's own buffer (core/trspk_zone.h), its indices from 0. */
-        buffer = (GLuint)trspk_zone_get(renderer->bake.zones, binding - ES3_ZONE_BINDING)->buffer;
+        /* A part's own buffer (core/trspk_zone.h), its indices from 0. */
+        buffer = (GLuint)trspk_zone_part(renderer->bake.zones, es3_binding_part(binding))->buffer;
         base_vertex = 0u;
     }
     else if( es3_binding_is_zone_projector(binding) )
     {
         /* The same buffer, read as Post-TFA projector vertices from 0. */
-        buffer = (GLuint)trspk_zone_get(renderer->bake.zones, binding - ES3_ZONE_PROJECTOR_BINDING)->buffer;
+        buffer = (GLuint)trspk_zone_part(renderer->bake.zones, es3_binding_part(binding))->buffer;
         base_vertex = 0u;
     }
     else if( binding == ES3_FRAME_STREAM_BINDING )
@@ -2487,19 +2507,19 @@ es3_bind_stream_vao(
     byte_offset = (uint64_t)base_vertex *
                   (binding < TRSPK_VBO_GROUP_COUNT ? renderer->group_vertex_size : renderer->vertex_size);
     assert(byte_offset <= (uint64_t)INT32_MAX);
-    if( !renderer->vao_world[binding] )
+    world = es3_world_vao(renderer, binding);
+    if( !world->vao )
     {
-        glGenVertexArrays(1, &renderer->vao_world[binding]);
-        if( !renderer->vao_world[binding] )
+        glGenVertexArrays(1, &world->vao);
+        if( !world->vao )
             return false;
-        renderer->vao_world_buffer[binding] = 0u;
-        renderer->vao_element_buffer[binding] = 0u;
+        world->buffer = 0u;
+        world->element_buffer = 0u;
     }
-    es3_bind_vao(renderer, renderer->vao_world[binding]);
+    es3_bind_vao(renderer, world->vao);
     *out_buffer = buffer;
     *out_byte_offset = (uint32_t)byte_offset;
-    *out_respecify = renderer->vao_world_buffer[binding] != buffer ||
-                     renderer->vao_world_base[binding] != (uint32_t)byte_offset;
+    *out_respecify = world->buffer != buffer || world->base != (uint32_t)byte_offset;
     if( *out_respecify )
     {
         glBindBuffer(GL_ARRAY_BUFFER, buffer);
@@ -2515,8 +2535,8 @@ es3_bind_stream_done(
     GLuint buffer,
     uint32_t byte_offset)
 {
-    renderer->vao_world_buffer[binding] = buffer;
-    renderer->vao_world_base[binding] = byte_offset;
+    es3_world_vao(renderer, binding)->buffer = buffer;
+    es3_world_vao(renderer, binding)->base = byte_offset;
     renderer->stream_buffer = buffer;
     renderer->stream_byte_offset = byte_offset;
     renderer->stream_layout = ES3_STREAM_WORLD;
@@ -3719,14 +3739,12 @@ es3_destroy_gl_resources(struct TRSPK_Renderer_ES3* renderer)
      * holds.
      */
     es3_bind_vao(renderer, 0u);
-    for( group = 0u; group < ES3_BINDING_COUNT; group++ )
-    {
-        if( renderer->vao_world[group] )
-            glDeleteVertexArrays(1, &renderer->vao_world[group]);
-        renderer->vao_world[group] = 0u;
-        renderer->vao_world_buffer[group] = 0u;
-        renderer->vao_world_base[group] = 0u;
-    }
+    for( uint32_t binding = 0u; binding < renderer->world_vao_cap; binding++ )
+        if( renderer->world_vaos[binding].vao )
+            glDeleteVertexArrays(1, &renderer->world_vaos[binding].vao);
+    ToriMem_Free(ToriMem_Renderer(), renderer->world_vaos);
+    renderer->world_vaos = NULL;
+    renderer->world_vao_cap = 0u;
     if( renderer->vao_ui )
         glDeleteVertexArrays(1, &renderer->vao_ui);
     if( renderer->vao_rotmask )

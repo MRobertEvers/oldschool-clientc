@@ -1360,7 +1360,6 @@ es2_bake_device(void* ctx)
 
 #define ES2_ZONE_LANE "webgl1"
 #define ES2_ZONE_DEVICE TRSPK_BAKE_PROF_HOOK(es2_bake_device)
-#define ES2_ZONE_PIECE_BYTES TRSPK_BAKE_PIECE_BYTES
 
 static void
 es2_zone_lane_event(
@@ -2025,7 +2024,7 @@ es2_bind_stream(struct TRSPK_Renderer_ES2* renderer, uint32_t binding, uint32_t 
     {
         /* A zone's own buffer (core/trspk_zone.h); `page_base` is the page's
          * first vertex in it, from which its U16 indices count. */
-        buffer = (GLuint)trspk_zone_get(renderer->bake.zones, binding - ES2_ZONE_BINDING)->buffer;
+        buffer = (GLuint)trspk_zone_part(renderer->bake.zones, binding - ES2_ZONE_BINDING)->buffer;
     }
     else
         return false;

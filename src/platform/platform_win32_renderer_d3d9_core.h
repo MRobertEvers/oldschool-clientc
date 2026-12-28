@@ -83,8 +83,8 @@
 
 /*
  * A draw's binding: a TRSPK_VBO group (< TRSPK_VBO_GROUP_COUNT), or THE STATIC
- * WORLD's zone slot z (core/trspk_zone.h), binding D3D9_ZONE_BINDING_BASE + z.
- * A placement in a zone names the 64K page of the zone's buffer its record
+ * WORLD's part p (core/trspk_zone.h), binding D3D9_ZONE_BINDING_BASE + p.
+ * A placement in a zone names the 64K page of the part's buffer its record
  * sits in (page_base, the DrawIndexedPrimitive base vertex) and its record's
  * base in that page (a record never crosses a page of the zone's scratch),
  * and the draw adds the zone's origin to every vertex (d3d9_draw_range: the
@@ -94,7 +94,7 @@
  * packs it into fewer bits, and no array is sized by D3D9_BINDING_COUNT.
  */
 #define D3D9_ZONE_BINDING_BASE TRSPK_VBO_GROUP_COUNT
-#define D3D9_BINDING_COUNT (D3D9_ZONE_BINDING_BASE + TRSPK_ZONE_CAP)
+#define D3D9_BINDING_COUNT (D3D9_ZONE_BINDING_BASE + TRSPK_PART_CAP)
 
 static inline bool
 d3d9_binding_is_zone(uint32_t binding)

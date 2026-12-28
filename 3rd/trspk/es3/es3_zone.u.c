@@ -14,7 +14,6 @@
  *   es3_bake_report          the bake profile's sink
  *   ES3_ZONE_GPU_LAG, ES3_ZONE_DEVICE
  *                            the profile's optional hooks (NULL for none)
- *   ES3_ZONE_PIECE_BYTES     TRSPK_BakeCaps::piece_bytes
  *
  * What differs between the lanes is only that; the GL calls, the binding
  * table and the vertex are the ES3 core's (es3_core.h).
@@ -32,7 +31,7 @@ es3_bake_now_us(void* ctx)
  * once and drawn for as long as it is presented; DYNAMIC made ANGLE's D3D11
  * backend stream every draw's vertex range out of a system-memory copy),
  * contents undefined -- WebGL zero-fills it. Nothing without a context. A
- * zone's buffer is made only when no free one fits (THE BUFFERS): what one
+ * part's buffer is made only when no free one fits (GPU MEMORY): what one
  * costs is in the rebuild log. */
 static uint32_t
 es3_bake_buffer_create(
@@ -95,15 +94,15 @@ es3_bake_buffer_delete(
     /* A deleted buffer lives on while a vertex array still names it, and a
      * recycled name would match the array's cache (es3_bind_stream_vao): an
      * array naming it goes with it, and is made again on its next draw. */
-    for( uint32_t binding = 0u; binding < ES3_BINDING_COUNT; binding++ )
+    for( uint32_t binding = 0u; binding < renderer->world_vao_cap; binding++ )
     {
-        if( !renderer->vao_world[binding] || renderer->vao_world_buffer[binding] != name )
+        struct ES3WorldVao* const world = &renderer->world_vaos[binding];
+        if( !world->vao || world->buffer != name )
             continue;
-        if( renderer->vao_bound == renderer->vao_world[binding] )
+        if( renderer->vao_bound == world->vao )
             es3_bind_vao(renderer, 0u);
-        glDeleteVertexArrays(1, &renderer->vao_world[binding]);
-        renderer->vao_world[binding] = 0u;
-        renderer->vao_world_buffer[binding] = 0u;
+        glDeleteVertexArrays(1, &world->vao);
+        memset(world, 0, sizeof(*world));
     }
     if( renderer->bound_array_buffer == name )
         es3_bind_array_buffer(renderer, 0u);
@@ -133,7 +132,7 @@ es3_bake_layout(enum TRSPK_VertexFormat format)
 static void
 es3_bake_zone_record(
     void* ctx,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -142,10 +141,10 @@ es3_bake_zone_record(
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
     /* Every world renderer names its bake at its Init. */
     assert(renderer->zone_record_bake);
-    renderer->zone_record_bake(renderer, zone, record, vbo, triangles, vertex_base);
+    renderer->zone_record_bake(renderer, part, record, vbo, triangles, vertex_base);
 }
 
-/* A piece of a zone's scratch into its buffer: a run a scratch page
+/* A part's scratch into its buffer: a run a scratch page
  * (es3_buffer_sub_vbo). Nothing without a context: the module asks again on a
  * later frame. No error check: the buffer was made and checked
  * (es3_bake_buffer_create), and in a browser a check waits for the GPU process
@@ -229,7 +228,7 @@ es3_zone_place(
     assert(out_record);
     if( !trspk_zone_place(renderer->bake.zones, element_id, anim_index, pose_id, &placement) )
         return false;
-    *out_binding = ES3_ZONE_BINDING + placement.zone;
+    *out_binding = ES3_ZONE_BINDING + placement.part;
     *out_vertex_base = placement.vertex_base;
     *out_vertex_count = placement.vertex_count;
     *out_record = placement.record;
@@ -239,7 +238,7 @@ es3_zone_place(
 void
 es3_zone_record_bake_os1(
     struct TRSPK_Renderer_ES3* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -247,7 +246,7 @@ es3_zone_record_bake_os1(
 {
     struct TRSPK_ZoneRecord const* baking;
     assert(renderer);
-    (void)zone;
+    (void)part;
     baking = trspk_zone_record(renderer->bake.zones, record);
     (void)es3_bake_pose_vertices_os1(
         renderer, vbo, triangles, vertex_base, baking->model, &baking->position, NULL, 0, false);
@@ -261,14 +260,10 @@ es3_zone_origin_apply(
     struct TRSPK_Renderer_ES3* renderer,
     uint32_t binding)
 {
-    uint32_t zone = TRSPK_ZONE_CAP;
     int x;
     int z;
-    if( es3_binding_is_zone(binding) )
-        zone = binding - ES3_ZONE_BINDING;
-    else if( es3_binding_is_zone_projector(binding) )
-        zone = binding - ES3_ZONE_PROJECTOR_BINDING;
-    if( trspk_zone_origin_next(&renderer->zone_origin, renderer->bake.zones, zone, &x, &z) )
+    uint32_t const part = binding >= ES3_ZONE_BINDING ? es3_binding_part(binding) : TRSPK_PART_NONE;
+    if( trspk_zone_origin_next(&renderer->zone_origin, renderer->bake.zones, part, &x, &z) )
         glVertexAttrib4f(ES3_ATTRIB_ZONE_ORIGIN, (float)x, 0.0f, (float)z, 0.0f);
 }
 
@@ -297,7 +292,6 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     backend.zone_dropped = es3_bake_zone_dropped;
     backend.zone_window = es3_bake_zone_window;
     memset(&caps, 0, sizeof(caps));
-    caps.piece_bytes = ES3_ZONE_PIECE_BYTES;
     caps.vertex_bytes = renderer->vertex_size;
     caps.page_vertex_bytes = renderer->group_vertex_size;
     caps.layout = es3_bake_layout(renderer->vertex_format);

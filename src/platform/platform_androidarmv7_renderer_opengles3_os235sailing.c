@@ -509,10 +509,10 @@ es3_os235_sequence_issue(
         }
         if( item->indexed )
         {
-            if( renderer->vao_element_buffer[item->binding] != element_buffer )
+            if( renderer->world_vaos[es3_world_vao_index(item->binding)].element_buffer != element_buffer )
             {
                 glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, element_buffer);
-                renderer->vao_element_buffer[item->binding] = element_buffer;
+                renderer->world_vaos[es3_world_vao_index(item->binding)].element_buffer = element_buffer;
             }
             glDrawRangeElements(
                 GL_TRIANGLES,
@@ -733,7 +733,7 @@ es3_os235_bake_into_arena(
 static void
 es3_os235_zone_record_bake(
     struct TRSPK_Renderer_ES3* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -741,7 +741,7 @@ es3_os235_zone_record_bake(
 {
     struct TRSPK_ZoneRecord const* baking;
     assert(renderer);
-    (void)zone;
+    (void)part;
     baking = trspk_zone_record(renderer->bake.zones, record);
     (void)es3_os235_bake_pose(renderer, vbo, triangles, vertex_base, baking->model, &baking->position);
     es3_zbuffer_zone_pose_baked(renderer, record, baking->model);

@@ -601,20 +601,20 @@ es2_compare_opaque_bucket(const void* lhs, const void* rhs)
  * then first vertex, so contiguous poses in one buffer become one draw. Sorted
  * as an order (core/trspk_order_sort.h) and never by moving the ranges: one
  * 64-bit word a range, this key in its top 39 bits above the range's index in
- * the low 25 -- the program in one, the binding in 13 (ES2_BINDING_COUNT: a
- * binding a zone slot, TRSPK_ZONE_CAP of them), the first vertex in 25 (no
- * buffer holds 2^25 vertices: a zone a few hundred thousand; the static
+ * the low 25 -- the program in one, the binding in 15 (ES2_BINDING_COUNT: a
+ * binding a part of a zone, TRSPK_PART_CAP of them), the first vertex in 23 (no
+ * buffer holds 2^23 vertices: a part 2^16; the static
  * group's cache 32 pages; a frame's stream far under).
  *
- * The binding's three extra bits come off the index, not the first vertex:
+ * The binding's bits come off the first vertex, and off the index:
  * 2^25 ranges is 33.5M in one frame, whose ranges (16 bytes) and order words
  * (16) alone would be a gigabyte -- a frame draws tens of thousands. The key
  * is five radix digits at 39 bits as it was at 36.
  */
 #define ES2_ARRAY_ORDER_INDEX_BITS 25u
 #define ES2_ARRAY_ORDER_KEY_BITS 39u
-#define ES2_ARRAY_ORDER_BINDING_BITS 13u
-#define ES2_ARRAY_ORDER_FIRST_BITS 25u
+#define ES2_ARRAY_ORDER_BINDING_BITS 15u
+#define ES2_ARRAY_ORDER_FIRST_BITS 23u
 _Static_assert(
     1u + ES2_ARRAY_ORDER_BINDING_BITS + ES2_ARRAY_ORDER_FIRST_BITS == ES2_ARRAY_ORDER_KEY_BITS,
     "the key is the program, the binding and the first vertex");
@@ -1187,7 +1187,7 @@ es2_zbuffer_track_dropped(
 static void
 es2z_zone_record_bake(
     struct TRSPK_Renderer_ES2* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -1196,7 +1196,7 @@ es2z_zone_record_bake(
     struct ES2ZBufferWorld* world = es2_zbuffer_state(renderer);
     struct TRSPK_ZoneRecord const* baking = trspk_zone_record(renderer->bake.zones, record);
     assert(world);
-    if( es2_zone_record_bake_v16(renderer, zone, record, vbo, triangles, vertex_base) )
+    if( es2_zone_record_bake_v16(renderer, part, record, vbo, triangles, vertex_base) )
         (void)es2_material_table_set(&world->zone_materials, renderer, record, 0, 0, baking->model);
 }
 

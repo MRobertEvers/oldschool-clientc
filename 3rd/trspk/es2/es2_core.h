@@ -154,13 +154,13 @@
 #define ES2_WIDGET_CONFIG_SKIP (-3)
 
 /* Vertex stream bindings: the two arena groups, the painter path's per-frame
- * ordered stream, and a zone's buffer each. */
+ * ordered stream, and a zone part's buffer each. */
 #define ES2_FRAME_STREAM_BINDING TRSPK_VBO_GROUP_COUNT
 /*
- * THE STATIC WORLD (core/trspk_zone.h): zone slot z's own buffer is binding
- * ES2_ZONE_BINDING + z. It is addressed in ES2_VBO_PAGE-vertex pages, the
+ * THE STATIC WORLD (core/trspk_zone.h): the own buffer of part p of the zones is
+ * binding ES2_ZONE_BINDING + p. It is addressed in ES2_VBO_PAGE-vertex pages, the
  * attributes pointed at the page's first vertex (es2_bind_stream's page_base,
- * a vertex of the ZONE's buffer) and the indices U16 and page-local. A record
+ * a vertex of the PART's buffer) and the indices U16 and page-local. A record
  * never crosses a page of its zone: the zone's scratch places each one inside
  * a page (trspk_vbo_place), and the upload lays the scratch into the buffer
  * vertex for vertex. The draw adds the zone's origin to every vertex
@@ -168,7 +168,7 @@
  * as it.
  */
 #define ES2_ZONE_BINDING (TRSPK_VBO_GROUP_COUNT + 1u)
-#define ES2_BINDING_COUNT (ES2_ZONE_BINDING + TRSPK_ZONE_CAP)
+#define ES2_BINDING_COUNT (ES2_ZONE_BINDING + TRSPK_PART_CAP)
 
 static inline bool
 es2_binding_is_zone(uint32_t binding)
@@ -775,7 +775,7 @@ struct TRSPK_Renderer_ES2
      * composing renderer at its Init (es2_zone_set_bake). zone_origin:
      * what the constant ES2_ATTRIB_ZONE_ORIGIN holds now
      * (core/trspk_zone_lane.h; es2_state_reset forgets it). */
-    void (*zone_record_bake)(struct TRSPK_Renderer_ES2* renderer, uint32_t zone, int record,
+    void (*zone_record_bake)(struct TRSPK_Renderer_ES2* renderer, uint32_t part, int record,
         struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
     void (*zone_dropped)(struct TRSPK_Renderer_ES2* renderer, uint32_t zone);
     struct TRSPK_ZoneOriginCache zone_origin;
@@ -1238,7 +1238,7 @@ es2_load_texture_object(
  */
 typedef void (*ES2ZoneRecordBake)(
     struct TRSPK_Renderer_ES2* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -1281,7 +1281,7 @@ es2_zone_place(
 bool
 es2_zone_record_bake_v16(
     struct TRSPK_Renderer_ES2* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,

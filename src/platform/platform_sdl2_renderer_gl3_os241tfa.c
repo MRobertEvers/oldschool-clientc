@@ -222,7 +222,7 @@ gl3_os241_bake_record(
 static void
 gl3_os241_zone_record_bake(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -231,7 +231,7 @@ gl3_os241_zone_record_bake(
     struct TRSPK_ZoneRecord const* baking;
     struct GL3WorldProjector* projector;
     assert(renderer);
-    (void)zone;
+    (void)part;
     baking = trspk_zone_record(renderer->bake.zones, record);
     projector = gl3_zone_projector_slot(renderer, record);
     ToriMem_Free(ToriMem_Renderer(), projector->rank);

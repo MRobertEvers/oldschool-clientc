@@ -217,7 +217,7 @@ struct TRSPK_PoseKey;
  * directly indexable and the ring has nothing to do. */
 /*
  * The retained static group lives in page buffers of the bake module's pool,
- * and each zone of the static world in a buffer of its own
+ * and each part of a zone of the static world in a buffer of its own
  * (core/trspk_bake.h, core/trspk_zone.h), one binding each, so a draw breaks
  * where its buffer changes as it always did between bindings:
  *
@@ -226,14 +226,14 @@ struct TRSPK_PoseKey;
  *   ES3_STATIC_PAGE_BINDING + p  page p of the static group (TRSPK_PAGE_VERTICES
  *                                vertices; a slot never crosses a page)
  *   ES3_FRAME_STREAM_BINDING     the painter's actors
- *   ES3_ZONE_BINDING + z         zone slot z's buffer, read in the world
- *                                vertex
- *   ES3_ZONE_PROJECTOR_BINDING + z  the same buffer read as Post-TFA
+ *   ES3_ZONE_BINDING + p         the buffer of part p of the zones, read in
+ *                                the world vertex
+ *   ES3_ZONE_PROJECTOR_BINDING + p  the same buffer read as Post-TFA
  *                                PROJECTOR vertices (32 bytes, from offset
  *                                0): the faces whose texture is off their own
  *                                plane, appended there
  *                                (es3/es3_os241tfa_vertex.h); index i is the
- *                                zone's slots 2i and 2i + 1
+ *                                part's slots 2i and 2i + 1
  *
  * An index is relative to its binding's buffer, and a zone's draw adds the
  * zone's origin to every vertex (ES3_ATTRIB_ZONE_ORIGIN). Every `binding <
@@ -243,8 +243,8 @@ struct TRSPK_PoseKey;
 #define ES3_STATIC_PAGE_BINDING TRSPK_VBO_GROUP_COUNT
 #define ES3_FRAME_STREAM_BINDING (ES3_STATIC_PAGE_BINDING + TRSPK_BAKE_POSE_PAGE_MAX)
 #define ES3_ZONE_BINDING (ES3_FRAME_STREAM_BINDING + 1u)
-#define ES3_ZONE_PROJECTOR_BINDING (ES3_ZONE_BINDING + TRSPK_ZONE_CAP)
-#define ES3_BINDING_COUNT (ES3_ZONE_PROJECTOR_BINDING + TRSPK_ZONE_CAP)
+#define ES3_ZONE_PROJECTOR_BINDING (ES3_ZONE_BINDING + TRSPK_PART_CAP)
+#define ES3_BINDING_COUNT (ES3_ZONE_PROJECTOR_BINDING + TRSPK_PART_CAP)
 
 static inline bool
 es3_binding_is_zone(uint32_t binding)
@@ -256,6 +256,37 @@ static inline bool
 es3_binding_is_zone_projector(uint32_t binding)
 {
     return binding >= ES3_ZONE_PROJECTOR_BINDING && binding < ES3_BINDING_COUNT;
+}
+
+/* The part a zone's binding, or its projector's, is of. */
+static inline uint32_t
+es3_binding_part(uint32_t binding)
+{
+    assert(binding >= ES3_ZONE_BINDING);
+    assert(binding < ES3_BINDING_COUNT);
+    return (binding - ES3_ZONE_BINDING) % TRSPK_PART_CAP;
+}
+
+/* A world binding's vertex array, and what it was last specified against: the
+ * buffer and the byte offset of the binding's base vertex (a per-frame stream
+ * landing somewhere new is the only thing that moves that), and the element
+ * buffer attached. */
+struct ES3WorldVao
+{
+    GLuint vao;
+    GLuint buffer;
+    uint32_t base;
+    GLuint element_buffer;
+};
+
+/* A binding's place in TRSPK_Renderer_ES3::world_vaos, which is as long as the
+ * parts there have been need: a part's two are beside each other. */
+static inline uint32_t
+es3_world_vao_index(uint32_t binding)
+{
+    return binding < ES3_ZONE_BINDING
+               ? binding
+               : ES3_ZONE_BINDING + es3_binding_part(binding) * 2u + (binding >= ES3_ZONE_PROJECTOR_BINDING);
 }
 
 static inline bool
@@ -821,12 +852,8 @@ struct TRSPK_Renderer_ES3
      * whose buffer is not this frame's is re-specified, which happens once
      * per layout per frame at worst.
      */
-    GLuint vao_world[ES3_BINDING_COUNT];
-    /* What each world VAO was last specified against: the buffer object and
-     * the byte offset of the binding's base vertex. A per-frame stream
-     * landing somewhere new is the only thing that moves the second. */
-    GLuint vao_world_buffer[ES3_BINDING_COUNT];
-    uint32_t vao_world_base[ES3_BINDING_COUNT];
+    struct ES3WorldVao* world_vaos;
+    uint32_t world_vao_cap;
     /**
      * The element buffer each world VAO already has attached.
      *
@@ -840,7 +867,6 @@ struct TRSPK_Renderer_ES3
      * binding per frame, which is the thing a VAO is for. @see
      * es3_sequence_issue.
      */
-    GLuint vao_element_buffer[ES3_BINDING_COUNT];
     /** TORIRS_ES3_DRAW_AUDIT: report any frame whose draw sequence lost an
      *  item or raised a GL error. Off by default; one line per bad frame. */
     bool draw_audit;
@@ -997,7 +1023,7 @@ struct TRSPK_Renderer_ES3
      * (the depth path's materials; NULL for none), set by the composing
      * renderer (es3_zone_set_bake). zone_origin: what the constant
      * ES3_ATTRIB_ZONE_ORIGIN holds now (core/trspk_zone_lane.h). */
-    void (*zone_record_bake)(struct TRSPK_Renderer_ES3* renderer, uint32_t zone, int record,
+    void (*zone_record_bake)(struct TRSPK_Renderer_ES3* renderer, uint32_t part, int record,
         struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
     void (*zone_dropped)(struct TRSPK_Renderer_ES3* renderer, uint32_t zone);
     struct TRSPK_ZoneOriginCache zone_origin;
@@ -1453,7 +1479,7 @@ es3_zbuffer_zone_dropped(
 void
 es3_zbuffer_zone_record_bake(
     struct TRSPK_Renderer_ES3* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -1756,7 +1782,7 @@ es3_world_clear(
  */
 typedef void (*ES3ZoneRecordBake)(
     struct TRSPK_Renderer_ES3* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -1787,7 +1813,7 @@ es3_zone_place(
 void
 es3_zone_record_bake_os1(
     struct TRSPK_Renderer_ES3* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,

@@ -261,12 +261,12 @@ es3p_sequence_issue(
              * The attachment is this VAO's, so it survives every switch away
              * and back: one glBindBuffer per binding per frame, not one per
              * draw item. es3_bind_vao must NOT clear this -- that is what made
-             * it a per-item cost. @see TRSPK_Renderer_ES3::vao_element_buffer.
+             * it a per-item cost. @see ES3WorldVao::element_buffer.
              */
-            if( renderer->vao_element_buffer[item->binding] != element_buffer )
+            if( renderer->world_vaos[es3_world_vao_index(item->binding)].element_buffer != element_buffer )
             {
                 glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, element_buffer);
-                renderer->vao_element_buffer[item->binding] = element_buffer;
+                renderer->world_vaos[es3_world_vao_index(item->binding)].element_buffer = element_buffer;
             }
             glDrawRangeElements(
                 GL_TRIANGLES,

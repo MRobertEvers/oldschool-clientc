@@ -399,14 +399,14 @@ struct GL3ModelGroup
  * (u_zone_origin, gl3_bind_draw_binding). The IBO chain and its draw ranges
  * know only the four groups (core/trspk_drawrangeex.c asserts it): a zone's
  * indices ride as group WORLD (or WORLD_PROJECTOR) with the chain node's
- * offset the zone slot + 1, 1 .. TRSPK_ZONE_CAP (gl3_ibo_push,
+ * offset the part + 1, 1 .. TRSPK_PART_CAP (gl3_ibo_push,
  * gl3_range_binding; the offset is a uint32_t); a node of group WORLD or
  * WORLD_PROJECTOR is always a zone's. Nothing in this lane reads a node's
  * offset as a vertex base: every index is absolute.
  */
 #define GL3_ZONE_BINDING TRSPK_DRAW_GROUP_COUNT
-#define GL3_ZONE_PROJECTOR_BINDING (GL3_ZONE_BINDING + TRSPK_ZONE_CAP)
-#define GL3_BINDING_COUNT (GL3_ZONE_PROJECTOR_BINDING + TRSPK_ZONE_CAP)
+#define GL3_ZONE_PROJECTOR_BINDING (GL3_ZONE_BINDING + TRSPK_PART_CAP)
+#define GL3_BINDING_COUNT (GL3_ZONE_PROJECTOR_BINDING + TRSPK_PART_CAP)
 
 static inline bool
 gl3_binding_is_zone(uint32_t binding)
@@ -593,7 +593,7 @@ struct ToriPlatformSDL2_Renderer_GL3
      * where its projector run is in its zone's buffer (projector vertices
      * from the buffer's start). u_zone_origin: the world program's placement
      * uniform, and the value it holds now (zone_origin). */
-    void (*zone_record_bake)(struct ToriPlatformSDL2_Renderer_GL3* renderer, uint32_t zone, int record,
+    void (*zone_record_bake)(struct ToriPlatformSDL2_Renderer_GL3* renderer, uint32_t part, int record,
         struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
     /* MODEL_LOAD in the handle's own vertex (gl3_model_load_os1, or Post-TFA
      * OSRS's): gl3_dispatch takes it through this, so a command that reaches
@@ -1051,7 +1051,7 @@ gl3_model_load_os1(
 void
 gl3_zone_record_bake_os1(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,

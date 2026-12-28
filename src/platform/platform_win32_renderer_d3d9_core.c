@@ -5367,7 +5367,7 @@ d3d9_zone_place(
     assert(out_record);
     if( !trspk_zone_place(renderer->bake.zones, element_id, anim_index, pose_id, &placement) )
         return false;
-    *out_binding = D3D9_ZONE_BINDING_BASE + placement.zone;
+    *out_binding = D3D9_ZONE_BINDING_BASE + placement.part;
     *out_vertex_base = placement.vertex_base;
     *out_record = placement.record;
     return true;
@@ -5639,13 +5639,13 @@ d3d9_binding_cpu_source(
     {
         /* A zone keeps no vertices: its triangles' configs, copied at its
          * upload (d3d9_bake_zone_upload). */
-        struct TRSPK_Zone const* zone;
+        struct TRSPK_Part const* part;
         struct D3D9ZoneBuffer const* zone_buffer;
         assert(d3d9_binding_is_zone(binding));
-        zone = trspk_zone_get(renderer->bake.zones, binding - D3D9_ZONE_BINDING_BASE);
-        if( !zone->buffer )
+        part = trspk_zone_part(renderer->bake.zones, binding - D3D9_ZONE_BINDING_BASE);
+        if( !part->buffer )
             return false;
-        zone_buffer = d3d9_zone_buffer(renderer, zone->buffer);
+        zone_buffer = d3d9_zone_buffer(renderer, part->buffer);
         if( !zone_buffer->vbo )
             return false;
         *out_vertex_count = zone_buffer->used;
@@ -5890,14 +5890,14 @@ d3d9_draw_range(
             vbo = renderer->groups[range->group].vbo_gpu;
         else
         {
-            /* A zone's own buffer, its vertices zone-local. */
-            uint32_t const zone = range->group - D3D9_ZONE_BINDING_BASE;
+            /* A part's own buffer, its vertices zone-local. */
+            uint32_t const part = range->group - D3D9_ZONE_BINDING_BASE;
             uint32_t buffer;
             assert(d3d9_binding_is_zone(range->group));
-            buffer = trspk_zone_get(renderer->bake.zones, zone)->buffer;
+            buffer = trspk_zone_part(renderer->bake.zones, part)->buffer;
             if( buffer )
                 vbo = d3d9_zone_buffer(renderer, buffer)->vbo;
-            trspk_zone_origin(renderer->bake.zones, zone, &origin_x, &origin_z);
+            trspk_zone_origin(renderer->bake.zones, trspk_zone_part(renderer->bake.zones, part)->zone, &origin_x, &origin_z);
         }
         if( !vbo )
             return false;
@@ -6534,7 +6534,7 @@ d3d9_bake_buffer_delete(
 static void
 d3d9_bake_zone_record(
     void* ctx,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -6542,7 +6542,7 @@ d3d9_bake_zone_record(
 {
     struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
     struct TRSPK_ZoneRecord const* baking = trspk_zone_record(renderer->bake.zones, record);
-    (void)zone;
+    (void)part;
     if( d3d9_bake_pose_vertices(renderer, vbo, triangles, vertex_base, baking->model, &baking->position) )
         d3d9_zbuffer_zone_pose_baked(renderer, record, baking->model);
 }

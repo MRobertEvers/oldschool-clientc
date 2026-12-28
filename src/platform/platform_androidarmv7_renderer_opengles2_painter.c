@@ -843,13 +843,13 @@ es2p_animation_load(
 static void
 es2p_zone_record_bake(
     struct TRSPK_Renderer_ES2* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
     uint32_t vertex_base)
 {
-    (void)es2_zone_record_bake_v16(renderer, zone, record, vbo, triangles, vertex_base);
+    (void)es2_zone_record_bake_v16(renderer, part, record, vbo, triangles, vertex_base);
 }
 
 

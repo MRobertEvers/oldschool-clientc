@@ -45,9 +45,9 @@ trspk_zone_add_batch(
 struct TRSPK_ZonePlacement
 {
     int record;
-    /* The zone: the lane's binding for it is its own base + zone. */
-    uint32_t zone;
-    /* The record's first vertex in the zone's buffer, and its vertices. */
+    /* The part it is in: the lane's binding for it is its own base + part. */
+    uint32_t part;
+    /* The record's first vertex in the part's buffer, and its vertices. */
     uint32_t vertex_base;
     uint32_t vertex_count;
 };
@@ -79,14 +79,14 @@ trspk_zone_origin_cache_reset(struct TRSPK_ZoneOriginCache* cache)
     cache->set = false;
 }
 
-/* The origin for a draw from zone `zone` (trspk_zone_origin), or (0, 0) for
- * TRSPK_ZONE_CAP -- a binding that is no zone's. True when it differs from
+/* The origin for a draw from part `part` of a zone (trspk_zone_origin), or
+ * (0, 0) for TRSPK_PART_NONE -- a binding that is no zone's. True when it differs from
  * what was last sent: the lane sends it, and the cache holds it from here. */
 bool
 trspk_zone_origin_next(
     struct TRSPK_ZoneOriginCache* cache,
     struct TRSPK_ZoneTable const* table,
-    uint32_t zone,
+    uint32_t part,
     int* out_x,
     int* out_z);
 

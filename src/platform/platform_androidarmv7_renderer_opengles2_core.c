@@ -1380,7 +1380,6 @@ es2_bake_report(
 
 #define ES2_ZONE_LANE "gles2"
 #define ES2_ZONE_DEVICE NULL
-#define ES2_ZONE_PIECE_BYTES 0u
 
 /* This lane has no black box: its events are WebGL1's; the rebuild log
  * (TORIRS_REBUILD_TIMING) says the same. */
@@ -2043,7 +2042,7 @@ es2_bind_stream(struct TRSPK_Renderer_ES2* renderer, uint32_t binding, uint32_t 
     {
         /* A zone's own buffer (core/trspk_zone.h); `page_base` is the page's
          * first vertex in it, from which its U16 indices count. */
-        buffer = (GLuint)trspk_zone_get(renderer->bake.zones, binding - ES2_ZONE_BINDING)->buffer;
+        buffer = (GLuint)trspk_zone_part(renderer->bake.zones, binding - ES2_ZONE_BINDING)->buffer;
     }
     else
         return false;

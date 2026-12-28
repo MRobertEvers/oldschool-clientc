@@ -11,7 +11,7 @@
  * WHAT THERE IS
  *
  *   THE ZONES (trspk_zone.h): view 0's static world, a set of immutable
- *   8 x 8-tile zones, each baked once into a buffer of its own, drawn when
+ *   8 x 8-tile zones, each baked once into buffers of its own, drawn when
  *   it is in the presented window. The scene sends them (ZONE_BEGIN .. adds
  *   .. ZONE_END, ZONE_DROP, WORLD_PRESENT: render/torirs_render.h); this
  *   module bakes and uploads them after the frame, holds a draw of one not up
@@ -41,7 +41,7 @@
  *   The bake runs in the host's frame, once the picture is out, and every
  *   part of it is asked of the frame's ledger first (src/ledger/ledger.h): a
  *   record baked (LEDGER_BAKE, its vertices), a buffer made (LEDGER_BUFFER)
- *   and a piece of a zone sent (LEDGER_UPLOAD, its KB and its GPU bytes). It is
+ *   and a part of a zone sent (LEDGER_UPLOAD, its KB and its GPU bytes). It is
  *   not this module's to know how long a frame is: a slow device takes more
  *   frames, not longer ones.
  *
@@ -97,21 +97,17 @@ struct TRSPK_BakeCaps
     /* The zone vertex's attribute formats and the buffer's usage hint, for
      * the bake profile (a static string, e.g. "f32x3 un8x4 ... STATIC"). */
     char const* layout;
-    /* The bytes of the zones' buffers past which free ones go before another
-     * is made (trspk_bake_gpu_cap_bytes; trspk_zone.h THE BUFFERS). 0: no GPU
-     * cap (GL3 and D3D9). */
+    /* The most the zones' buffers may take, whatever the picture does
+     * (trspk_bake_gpu_cap_bytes; trspk_zone.h GPU MEMORY). 0: no such cap (GL3
+     * and D3D9). */
     uint64_t gpu_world_cap_bytes;
     /* The zone scratch's vertex: the lane's world vertex. */
     enum TRSPK_VertexFormat zone_format;
-    /* A zone is sent in pieces of this many bytes, each asked for; 0: whole, in
-     * one zone_upload. Pieces are for a lane whose upload is a copy into
-     * another process's queue (WebGL). Under a driver on this thread the
-     * second write into a buffer waits for the first to have reached the GPU:
-     * Apple's GL, 540 ms of glBufferSubData a GB in pieces against 170 whole,
-     * single calls of 50 to 500 ms on a busy machine. */
-    uint32_t piece_bytes;
-    /* The player's low memory mode (TORIRS_LOW_MEMORY): the zones' free list
-     * keeps less (TRSPK_ZONE_FREE_KEEP_VERTICES_LOW). */
+    /* The bytes the zones may take beyond one picture (trspk_zone.h GPU MEMORY):
+     * the profile's to say. 0: TRSPK_ZONE_AHEAD_BYTES. */
+    uint64_t ahead_bytes;
+    /* The player's low memory mode (TORIRS_LOW_MEMORY): less is held
+     * beside the picture (TRSPK_ZONE_AHEAD_BYTES_LOW). */
     bool low_memory;
 };
 
@@ -205,14 +201,13 @@ struct TRSPK_BakeBackend
      * one. */
     uint32_t (*buffer_create)(void* ctx, uint32_t vertices, bool zone);
     void (*buffer_delete)(void* ctx, uint32_t buffer);
-    /* THE ZONES (trspk_zone.h says what each must do): bake one record of a
-     * zone into the scratch, send a piece of the scratch (caps.piece_bytes) into
-     * a zone's buffer, and --
-     * optional -- hear that a zone's records go and that a window was
-     * presented or became whole. */
+    /* THE ZONES (trspk_zone.h says what each must do): bake one record of part
+     * `part` into the scratch, send the scratch into the part's buffer, and --
+     * optional -- hear that a zone's records go, or their elements, and that a
+     * window was presented or became whole. */
     void (*zone_bake)(
         void* ctx,
-        uint32_t zone,
+        uint32_t part,
         int record,
         struct TRSPK_VBO* vbo,
         struct TRSPK_Triangles* triangles,
@@ -224,6 +219,9 @@ struct TRSPK_BakeBackend
         uint32_t first,
         uint32_t end);
     void (*zone_dropped)(void* ctx, uint32_t zone);
+    /* Optional: the elements of zone `zone`'s records go, the records stay (it
+     * is held). For what a lane keys by element. */
+    void (*zone_unbound)(void* ctx, uint32_t zone);
     void (*zone_window)(void* ctx, char const* what, const struct TRSPK_ZoneWindowStats* stats);
 };
 
@@ -241,9 +239,6 @@ struct TRSPK_BakeBackend
  * page of vertices. A zone that ends within it is baked as it was when a zone
  * was never split. */
 #define TRSPK_BAKE_LOCKED_OVERRUN_VERTICES 65536u
-/* The browser lanes' TRSPK_BakeCaps::piece_bytes: about 0.1 ms each on a
- * desktop, and the largest zone (4.5 MB) no longer one call of 2 ms. */
-#define TRSPK_BAKE_PIECE_BYTES (256u * 1024u)
 
 struct TRSPK_Bake
 {
@@ -399,6 +394,43 @@ void
 trspk_bake_host_step(
     struct Ledger* ledger,
     bool can_upload);
+
+/* The scheduler of the renderer that drew last, NULL before one did, and how
+ * often that became another or lost everything on the GPU (core/trspk_host.c). */
+struct TRSPK_Bake*
+trspk_bake_host_active(void);
+
+uint32_t
+trspk_bake_host_losses(void);
+
+/*
+ * A PART OF A ZONE TO THE GPU, a step at a time, nothing asked: for the bake's
+ * own step and for core/trspk_host.c.
+ *
+ *   part_start    part `part` of zone `zone`, the next to come up: the scratch
+ *                 is its (another's bake under way is given up).
+ *   part_records  its records that begin before `end`, in the vertices they
+ *                 announce (UINT32_MAX: all).
+ *   part_buffer   every record baked: a buffer for them. False: refused.
+ *   part_send     whole, into it. False: refused, to be sent again. The last
+ *                 part's makes the zone drawable.
+ */
+void
+trspk_bake_part_start(
+    struct TRSPK_Bake* bake,
+    uint32_t zone,
+    uint32_t part);
+
+void
+trspk_bake_part_records(
+    struct TRSPK_Bake* bake,
+    uint32_t end);
+
+bool
+trspk_bake_part_buffer(struct TRSPK_Bake* bake);
+
+bool
+trspk_bake_part_send(struct TRSPK_Bake* bake);
 
 /* The bytes the zones of the renderer that drew last filled on the GPU; 0
  * before one did. */

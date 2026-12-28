@@ -633,24 +633,23 @@ es3_compare_opaque_bucket(const void* lhs, const void* rhs)
  * then first vertex, so contiguous poses in one buffer become one draw. Sorted
  * as an order (core/trspk_order_sort.h) and never by moving the ranges: this
  * key in 40 bits above the range's index in 24 -- the program in one, the
- * binding in 14 (two bindings a zone slot: ES3_ZONE_BINDING,
- * TRSPK_ZONE_CAP), the first vertex in 25 (no buffer holds 2^25 vertices: a
- * zone at most a few hundred thousand, a page 2^16, a frame's stream far
- * under). The index's 24 bits are 16M ranges a frame; a frame places a few
+ * binding in 16 (two a part of a zone: ES3_ZONE_BINDING, TRSPK_PART_CAP), the
+ * first vertex in 23 (no buffer holds 2^23 vertices: a part or a page 2^16, a
+ * frame's stream far under). The index's 24 bits are 16M ranges a frame; a frame places a few
  * thousand models.
  */
 #define ES3_ARRAY_ORDER_INDEX_BITS 24u
 #define ES3_ARRAY_ORDER_KEY_BITS 40u
 _Static_assert(ES3_ARRAY_ORDER_INDEX_BITS + ES3_ARRAY_ORDER_KEY_BITS == 64u, "the order word is 64 bits");
-_Static_assert(ES3_BINDING_COUNT <= (1u << 14), "a binding fits the order key's 14 bits");
+_Static_assert(ES3_BINDING_COUNT <= (1u << 16), "a binding fits the order key's 16 bits");
 
 static uint64_t
 es3_array_order_key(const struct ES3ArrayRange* range)
 {
     assert(range);
     assert(range->binding < ES3_BINDING_COUNT);
-    assert(range->first < (1u << 25));
-    return ((uint64_t)(range->cutout ? 1u : 0u) << 39) | ((uint64_t)range->binding << 25) |
+    assert(range->first < (1u << 23));
+    return ((uint64_t)(range->cutout ? 1u : 0u) << 39) | ((uint64_t)range->binding << 23) |
         (uint64_t)range->first;
 }
 
@@ -1402,14 +1401,14 @@ es3_zbuffer_zone_dropped(
 void
 es3_zbuffer_zone_record_bake(
     struct TRSPK_Renderer_ES3* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
     uint32_t vertex_base)
 {
     struct TRSPK_ZoneRecord const* baking = trspk_zone_record(renderer->bake.zones, record);
-    es3_zone_record_bake_os1(renderer, zone, record, vbo, triangles, vertex_base);
+    es3_zone_record_bake_os1(renderer, part, record, vbo, triangles, vertex_base);
     es3_zbuffer_zone_pose_baked(renderer, record, baking->model);
 }
 
@@ -1461,12 +1460,12 @@ es3z_sequence_issue(
              * The attachment is this VAO's, so it survives every switch away
              * and back: one glBindBuffer per binding per frame, not one per
              * draw item. es3_bind_vao must NOT clear this -- that is what made
-             * it a per-item cost. @see TRSPK_Renderer_ES3::vao_element_buffer.
+             * it a per-item cost. @see ES3WorldVao::element_buffer.
              */
-            if( renderer->vao_element_buffer[item->binding] != element_buffer )
+            if( renderer->world_vaos[es3_world_vao_index(item->binding)].element_buffer != element_buffer )
             {
                 glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, element_buffer);
-                renderer->vao_element_buffer[item->binding] = element_buffer;
+                renderer->world_vaos[es3_world_vao_index(item->binding)].element_buffer = element_buffer;
             }
             glDrawRangeElements(
                 GL_TRIANGLES,

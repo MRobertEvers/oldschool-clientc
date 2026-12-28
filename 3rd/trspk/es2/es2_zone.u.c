@@ -13,7 +13,6 @@
  *                            take this renderer down), or nothing
  *   es2_bake_report          the bake profile's sink
  *   ES2_ZONE_DEVICE          the profile's optional device hook (NULL none)
- *   ES2_ZONE_PIECE_BYTES     TRSPK_BakeCaps::piece_bytes
  *
  * What differs between the lanes is only that; the GL calls, the binding
  * table, the 16-byte vertex and its 64K pages are the ES2 core's
@@ -27,7 +26,7 @@ es2_bake_now_us(void* ctx)
     return PlatformWindow_TicksUs();
 }
 
-/* A zone's buffer (core/trspk_zone.h, THE BUFFERS), of this lane's vertex,
+/* A part's buffer (core/trspk_zone.h, GPU MEMORY), of this lane's vertex,
  * STATIC (written once, before it is first drawn; DYNAMIC made ANGLE's D3D11
  * backend stream every draw out of a system-memory copy), contents undefined.
  * Nothing without a context. No retained-group pages here: the static arena
@@ -100,7 +99,7 @@ es2_bake_buffer_delete(
 static void
 es2_bake_zone_record(
     void* ctx,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -109,10 +108,10 @@ es2_bake_zone_record(
     struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
     /* Both world renderers name their bake at their Init. */
     assert(renderer->zone_record_bake);
-    renderer->zone_record_bake(renderer, zone, record, vbo, triangles, vertex_base);
+    renderer->zone_record_bake(renderer, part, record, vbo, triangles, vertex_base);
 }
 
-/* A piece of a zone's scratch into its buffer: vertex i at byte i * 16, a
+/* A part's scratch into its buffer: vertex i at byte i * 16, a
  * glBufferSubData a scratch page (es2_buffer_sub_vbo). No error check: the
  * buffer was made and checked, and in a browser a check waits for the GPU
  * process to have done everything before it. The scratch kept every record inside one ES2_VBO_PAGE page, so
@@ -200,7 +199,7 @@ es2_zone_place(
     assert(out_record);
     if( !trspk_zone_place(renderer->bake.zones, element_id, anim_index, pose_id, &placement) )
         return false;
-    *out_binding = ES2_ZONE_BINDING + placement.zone;
+    *out_binding = ES2_ZONE_BINDING + placement.part;
     *out_page_base = placement.vertex_base & ~(ES2_VBO_PAGE - 1u);
     *out_local_base = placement.vertex_base - *out_page_base;
     *out_vertex_count = placement.vertex_count;
@@ -213,7 +212,7 @@ es2_zone_place(
 bool
 es2_zone_record_bake_v16(
     struct TRSPK_Renderer_ES2* renderer,
-    uint32_t zone,
+    uint32_t part,
     int record,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -221,7 +220,7 @@ es2_zone_record_bake_v16(
 {
     struct TRSPK_ZoneRecord const* baking;
     assert(renderer);
-    (void)zone;
+    (void)part;
     baking = trspk_zone_record(renderer->bake.zones, record);
     return es2_bake_pose_vertices(
         renderer, vbo, triangles, vertex_base, baking->model, &baking->position, NULL, 0, false);
@@ -237,8 +236,8 @@ es2_zone_origin_apply(
 {
     int x;
     int z;
-    uint32_t const zone = es2_binding_is_zone(binding) ? binding - ES2_ZONE_BINDING : TRSPK_ZONE_CAP;
-    if( trspk_zone_origin_next(&renderer->zone_origin, renderer->bake.zones, zone, &x, &z) )
+    uint32_t const part = es2_binding_is_zone(binding) ? binding - ES2_ZONE_BINDING : TRSPK_PART_NONE;
+    if( trspk_zone_origin_next(&renderer->zone_origin, renderer->bake.zones, part, &x, &z) )
         glVertexAttrib4f(ES2_ATTRIB_ZONE_ORIGIN, (float)x, 0.0f, (float)z, 1.0f);
 }
 
@@ -261,7 +260,6 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     backend.zone_dropped = es2_bake_zone_dropped;
     backend.zone_window = es2_bake_zone_window;
     memset(&caps, 0, sizeof(caps));
-    caps.piece_bytes = ES2_ZONE_PIECE_BYTES;
     caps.vertex_bytes = (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
     /* NO CPU COPY, on both paths: nothing reads a baked vertex back (the
      * scroll is the tile's, es2_shaders.h; the painter indexes a zone's
