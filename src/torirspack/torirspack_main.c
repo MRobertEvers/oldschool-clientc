@@ -1503,6 +1503,8 @@ layout_file_mtime(const char* path)
         return -1;
 #if defined(_WIN32)
     return (int64_t)info.st_mtime;
+#elif defined(__APPLE__)
+    return (int64_t)info.st_mtimespec.tv_sec * 1000000000ll + info.st_mtimespec.tv_nsec;
 #else
     return (int64_t)info.st_mtim.tv_sec * 1000000000ll + info.st_mtim.tv_nsec;
 #endif
