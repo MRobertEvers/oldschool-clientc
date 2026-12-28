@@ -50,7 +50,9 @@ trspk_host_player(
     int zone_z);
 
 /* What the zone was cut into, *out_parts of so many; -1: no picture has taken
- * it yet. They stay where they are until it goes, or everything is lost. */
+ * it yet. They stay where they are until it goes, or everything is lost. Asked
+ * once, the zone is the game's to bake and send: the renderer's own step
+ * (trspk_bake_host_step) leaves it alone. */
 int
 trspk_host_zone_parts(
     int zone_x,
