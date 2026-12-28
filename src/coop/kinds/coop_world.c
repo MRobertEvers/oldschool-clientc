@@ -222,16 +222,18 @@ region_part(
     struct ToriDraw_WireOut out;
     struct CoopParcel* part;
 
-    /* Not the maker's: it is ten zones' size, and made once. */
-    ToriDraw_WireOutGrow(&out, (size_t)1024 * 1024);
+    /* Counted, then written where it stays: there is never a second one of it. */
+    ToriDraw_WireOutCount(&out);
     WorldBuilder_RegionPut(builder, &out);
     head.size = (int32_t)out.at;
     head.bytes = CoopLayout_Add(&layout, out.at);
     head.locs = CoopLayout_Add(&layout, (size_t)have->loc_count * sizeof(int32_t));
     part = CoopParcel_New(&layout);
     CoopParcel_Write(part, at, &head, sizeof(head));
-    CoopParcel_Write(part, head.bytes, out.base, out.at);
-    ToriDraw_WireOutFree(&out);
+    ToriDraw_WireOutInto(
+        &out, COOP_PARCEL_AT(part, head.bytes, uint8_t), (size_t)head.size);
+    WorldBuilder_RegionPut(builder, &out);
+    assert(out.at == (size_t)head.size);
     CoopParcel_Write(
         part,
         head.locs,

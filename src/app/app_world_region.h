@@ -23,8 +23,11 @@ struct AppWorldRegion
 {
     WorldStreamId id;
     struct WorldStreamWindow at;
-    /* Its window on the coop shelf, for whoever makes it and its zones; 0: built in
-     * place, and nothing of it is made elsewhere. */
+    /* What was asked for; NULL: built in place, and nothing of it is made
+     * elsewhere. */
+    struct CoopParcel* ask;
+    /* `ask` on the coop shelf, for whoever makes the region and its zones; 0: not
+     * there, and what made it is let go (app_world_region_made_whole). */
     uint64_t window;
     /* What makes it, until it has. */
     struct ToriRS_Task* task;
@@ -60,6 +63,19 @@ app_world_region_place(
     struct AppWorldRegion const* region,
     int zone_x,
     int zone_z);
+
+/* Its key on the coop shelf, for one more zone of it. */
+uint64_t
+app_world_region_window(
+    struct App* app,
+    struct AppWorldRegion* region);
+
+/* Every zone of it is made: what it was made with goes, 10 MB and more on whichever
+ * thread that was. A zone made of it later has the region made again there. */
+void
+app_world_region_made_whole(
+    struct App* app,
+    WorldStreamId id);
 
 /* MAKE_REGION: of the pending job's window. */
 void

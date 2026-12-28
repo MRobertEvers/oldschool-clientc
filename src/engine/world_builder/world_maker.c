@@ -284,7 +284,9 @@ WorldMaker_New(
      * answers with 0. */
     assert(ToriDraw_Hsl16ToRgb(64) != 0);
     self->have = CoopParcel_Copy(have);
-    self->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
+    /* Nobody draws it: the sort's tables that go by the depth are left out. */
+    self->scene = ToriDraw_SceneNew(
+        TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_LAZY_TEXTURES, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(self->scene);
     self->world = World_New();
     take_textures(self);

@@ -183,6 +183,38 @@ window_parcel(struct App* app)
     return parcel;
 }
 
+uint64_t
+app_world_region_window(
+    struct App* app,
+    struct AppWorldRegion* region)
+{
+    assert(region->ask);
+    if( region->window == 0 )
+    {
+        region->window = COOP_KEY_SHELF | ++app->world_regions.windows;
+        CoopBridge_Shelve(app->coop, region->window, CoopParcel_Copy(region->ask));
+    }
+    return region->window;
+}
+
+static void
+region_unshelve(
+    struct App* app,
+    struct AppWorldRegion* region)
+{
+    if( region->window )
+        CoopBridge_Unshelve(app->coop, region->window);
+    region->window = 0;
+}
+
+void
+app_world_region_made_whole(
+    struct App* app,
+    WorldStreamId id)
+{
+    region_unshelve(app, app_world_region_named(app, id));
+}
+
 /* ---- how much there is to read ---------------------------------------------- */
 
 enum
@@ -280,7 +312,8 @@ region_report(
 static void
 region_start(struct Task_WorldRegion* self)
 {
-    struct CoopWorldRegionIn const in = { app_world_region_named(self->app, self->id)->window };
+    struct CoopWorldRegionIn const in = { app_world_region_window(
+        self->app, app_world_region_named(self->app, self->id)) };
     struct CoopLayout layout = { 0 };
     CoopOffset const at = CoopLayout_Add(&layout, sizeof(in));
     struct CoopParcel* const parcel = CoopParcel_New(&layout);
@@ -382,8 +415,7 @@ app_world_region_make(
     self->app = app;
     self->id = id;
     PT_INIT(&self->pt);
-    region->window = COOP_KEY_SHELF | ++app->world_regions.windows;
-    CoopBridge_Shelve(app->coop, region->window, window_parcel(app));
+    region->ask = window_parcel(app);
     region->task = &self->task;
     ToriRS_TaskQueue_Add(app->background_runner.queue, region->task);
 }
@@ -638,8 +670,9 @@ region_free_rest(
     WorldBuilder_Free(region->builder);
     World_Free(region->world);
     CoopParcel_Free(region->part);
-    if( region->window )
-        CoopBridge_Unshelve(app->coop, region->window);
+    region_unshelve(app, region);
+    CoopParcel_Free(region->ask);
+    region->ask = NULL;
     ToriMem_Free(ToriMem_Scene(), region->carried);
     ToriMem_Free(ToriMem_Scene(), region->made);
     ToriMem_Free(ToriMem_Scene(), region->begun);

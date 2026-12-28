@@ -322,7 +322,7 @@ stream_make(
     struct AppWorldStream* const s = &app->world_stream;
     struct AppWorldRegion* const region = app_world_region_named(app, command->region);
     struct AppWorldZone* const zone = &s->zones[WorldStream_Slot(command->id)];
-    struct CoopWorldZoneIn in = { .window = region->window };
+    struct CoopWorldZoneIn in = { 0 };
     struct CoopLayout layout = { 0 };
     struct CoopParcel* parcel;
     CoopOffset at;
@@ -336,7 +336,7 @@ stream_make(
     zone->place = app_world_region_place(region, command->zone_x, command->zone_z);
     assert(zone->place >= 0);
     app_world_region_read_by(app, zone->region, zone->place);
-    if( !region->window )
+    if( !region->ask )
     {
         zone->zone = ToriDraw_SceneZoneAt(app->scene, command->zone_x, command->zone_z);
         zone->landed = true;
@@ -353,6 +353,7 @@ stream_make(
         stream_zone_there(app, zone, 0);
         return;
     }
+    in.window = app_world_region_window(app, region);
     in.zone = zone->place;
     at = CoopLayout_Add(&layout, sizeof(in));
     parcel = CoopParcel_New(&layout);
@@ -644,7 +645,7 @@ stream_commit(
     s->t_region_us = TaskRunner_Now(&app->background_runner);
     s->t_near_us = 0;
     s->frames = 0;
-    if( region->window )
+    if( region->ask )
     {
         s->t_begin_us = app->world_job.t_begin_us;
         app_world_job_commit(app, id, before);
@@ -846,8 +847,9 @@ stream_whole(struct App* app)
     if( s->whole == s->region || !WorldStream_Whole(s->module) )
         return;
     s->whole = s->region;
-    if( app_world_region_named(app, s->region)->window == 0 )
+    if( !app_world_region_named(app, s->region)->ask )
         return;
+    app_world_region_made_whole(app, s->region);
     stats = WorldStream_Stats(s->module);
     if( WorldBuilder_TimingOn() )
         TORI_TELEM_LINE(
