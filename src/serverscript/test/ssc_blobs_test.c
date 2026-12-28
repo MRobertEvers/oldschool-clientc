@@ -177,7 +177,11 @@ read_mtime(
         struct stat info;
 
         CHECK(stat(path, &info) == 0);
+#if defined(__APPLE__)
+        out->time = info.st_mtimespec;
+#else
         out->time = info.st_mtim;
+#endif
     }
 #endif
 }
