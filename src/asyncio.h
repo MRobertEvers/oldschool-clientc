@@ -510,8 +510,8 @@ struct ToriRS_Task
     int* join;
     /*
      * The task that awaits this one through `join` (Task_Spawn, Task_SpawnOn),
-     * or NULL: a sibling counted on no task (a job's root,
-     * ToriRS_TaskJob_Start), or one whose parent let it go
+     * or NULL: a sibling counted on no task
+     * (ToriRS_TaskQueue_AddParallelPoolSubTask), or one whose parent let it go
      * (ToriRS_TaskQueue_DetachJoin clears both). With `inline_parent` it is
      * the whole of "who awaits whom": TaskRunner_PrintTree walks the two.
      */
@@ -697,11 +697,6 @@ struct ToriRS_TaskVTable
     enum ToriRS_TaskStep (*step)(
         struct ToriRS_Task* task,
         struct ToriRS_IOBatch* io);
-    /* In place of `step`, for a type not yet written as one: its yield behind a
-     * read says MORE where a step's says WAIT, and task_step tells them apart. */
-    int (*run)(
-        struct ToriRS_Task* task,
-        struct ToriRS_IOBatch* io);
     void (*free)(struct ToriRS_Task* task);
 };
 
@@ -829,21 +824,14 @@ task_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
-    int res;
-
     assert(task != NULL);
     assert(io != NULL);
     assert(io->task != NULL);
     assert(!task->parked);
     memset(&task->park_req, 0, sizeof(task->park_req));
     memset(&task->unit, 0, sizeof(task->unit));
-    if( task->vtable->step )
-        return task->vtable->step(task, io);
-    assert(task->vtable->run);
-    res = task->vtable->run(task, io);
-    if( res == PT_YIELDED && task->unit.amount == 0 && io->task->io.kind != TORIRS_IOK_NONE )
-        return TORIRS_STEP_WAIT;
-    return (enum ToriRS_TaskStep)res;
+    assert(task->vtable->step);
+    return task->vtable->step(task, io);
 }
 
 /* This task as an owner of triggers (task_trigger.h), made one on first use. */
@@ -1718,8 +1706,8 @@ Task_SpawnOn(
 
 /**
  * Queue `task` as one of a fan-out that `join` counts, on `queue`, with no
- * parent task: what a non-task owner of a count uses (a job's root,
- * ToriRS_TaskJob_Start), and the tests of the queue itself. A task awaiting
+ * parent task: what a non-task owner of a count uses,
+ * and the tests of the queue itself. A task awaiting
  * its own children uses Task_Spawn. `task` is one: a load that may have
  * nothing to do is the caller's to test, or Task_Spawn's. Returns 1.
  */
