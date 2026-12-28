@@ -555,6 +555,90 @@ test_a_few_large_units_keep_no_small_ones_out(void)
     CHECK(sliced * 5u > room * 2u, "%u us of %u", (unsigned)sliced, (unsigned)room);
 }
 
+/* A phone: frames of 50 ms, 22 of them its own work and now and then 36, and a unit that
+ * cannot be cut (a GPU buffer), of 0.6 ms but for one in ten of 5, and the first of 16:
+ * learned to cost what the slow ones do. Eight times that is more than any frame has left:
+ * no two frames in a row are without one all the same, once the first is forgotten. */
+static void
+test_a_long_frame_has_room_for_an_uncut_unit(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    uint32_t seed = 3;
+    int none = 0;
+    int late = 0;
+
+    start(&l, &clock, 1);
+    l.slice_us = 33333;
+    for( int f = 0; f < 600; f++ )
+    {
+        uint64_t const begin = clock.us;
+        int units = 0;
+
+        Ledger_Open(&l, begin, 50000);
+        clock.us += f == 0 ? 5000 : f % 3 ? 22000 : 36000;
+        Ledger_Drawn(&l, begin + 50000);
+        while( Ledger_AskUpTo(&l, LEDGER_BUFFER, 1, 1, 0) )
+        {
+            seed = seed * 1664525u + 1013904223u;
+            clock.us += f == 0 && units == 0 ? 16000 : (seed >> 8) % 10u == 0u ? 5000 : 600;
+            units++;
+        }
+        Ledger_Done(&l);
+        none = units > 0 ? 0 : none + 1;
+        CHECK(f < 8 || none < 2, "frame %d is the second without one", f);
+        late += clock.us > begin + 50000;
+        if( clock.us < begin + 50000 )
+            clock.us = begin + 50000;
+    }
+    CHECK(l.kind[LEDGER_BUFFER].us_per_amount > 3500.0f, "it is learned to be a long one");
+    CHECK(late == 0, "%d frames were late", late);
+}
+
+/* The same phone where the unit takes 2 ms and one in ten 18: learned to cost more than half
+ * of what is left. Every frame has room for some all the same, and only one in a hundred is late. */
+static void
+test_a_dear_uncut_unit_is_made_in_every_frame(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    uint32_t seed = 5;
+    int made = 0;
+    int none = 0;
+    int late = 0;
+
+    start(&l, &clock, 1);
+    l.slice_us = 33333;
+    for( int f = 0; f < 600; f++ )
+    {
+        uint64_t const begin = clock.us;
+        int units = 0;
+
+        Ledger_Open(&l, begin, 50000);
+        clock.us += 22000;
+        Ledger_Drawn(&l, begin + 50000);
+        while( Ledger_AskUpTo(&l, LEDGER_BUFFER, 1, 1, 0) )
+        {
+            seed = seed * 1664525u + 1013904223u;
+            clock.us += (seed >> 8) % 10u == 0u ? 18000 : 2000;
+            units++;
+        }
+        Ledger_Done(&l);
+        if( f >= 100 )
+        {
+            made += units;
+            none += units == 0;
+            late += clock.us > begin + 50000;
+        }
+        if( clock.us < begin + 50000 )
+            clock.us = begin + 50000;
+    }
+    CHECK(l.kind[LEDGER_BUFFER].us_per_amount > 12000.0f, "it is learned to be a dear one");
+    CHECK(none < 25, "%d frames of 500 made none", none);
+    CHECK(made > 1500, "%d in 500 frames", made);
+    CHECK(late < 10, "%d frames of 500 were late", late);
+}
+
 static void
 test_a_frame_ends_at_its_pace(void)
 {
@@ -806,6 +890,8 @@ main(void)
     test_a_frame_ends_at_its_pace();
     test_a_work_slice();
     test_a_few_large_units_keep_no_small_ones_out();
+    test_a_long_frame_has_room_for_an_uncut_unit();
+    test_a_dear_uncut_unit_is_made_in_every_frame();
     test_priced();
     test_the_clocks_step();
     test_work_that_can_be_cut();

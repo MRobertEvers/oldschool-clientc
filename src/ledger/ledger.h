@@ -63,8 +63,10 @@
  * smaller towards the end of a frame. What it sends must be taken by the GPU by
  * then too, at the GPU bytes' rate, or the next frame's draw waits for it. The
  * floor is given only by a frame that is late by its own work.
- *     A unit that cannot be cut (least == most) and got nothing for
- * LEDGER_STARVE_FRAMES frames is content with LEDGER_SURE_WAITED times. A kind
+ *     A unit that cannot be cut (least == most) is sure enough when its cost fits and a
+ * quarter of the frame is left (LEDGER_TAIL_DIV), or half as much with each frame that its
+ * kind got nothing in: on a slow machine eight times its cost is more than a frame ever
+ * has. A kind
  * for which there is no room at all is let through, in its least amount, in the
  * next frame that is late anyway after LEDGER_STARVE_FRAMES frames, and after
  * LEDGER_STARVE_LONG in whatever frame it is.
@@ -91,7 +93,10 @@ enum
     LEDGER_STARVE_LONG = 24,
     /* Times its learned cost that must be left before the next frame. */
     LEDGER_SURE = 8,
-    LEDGER_SURE_WAITED = 3,
+    LEDGER_TAIL_DIV = 4,
+    /* A kind's first readings, of which the first may be the driver's or the store's own
+     * beginning: the estimate falls faster while there are few. */
+    LEDGER_EARLY = 64,
     LEDGER_CLOCK_EVERY_US = 250,
     /* What a kind's first unit is taken to cost, unless its owner knows better
      * (LedgerKind::first_us). */
@@ -134,6 +139,8 @@ struct LedgerKind
     float sum_us;
     float sum_amount;
     uint32_t first_us;
+    /* Taken since it first ran, up to LEDGER_EARLY. */
+    uint32_t readings;
     /* Counted: the amount a frame, and how far past it work already begun may
      * run (Ledger_AskOn). */
     uint32_t counted_amount;
@@ -347,7 +354,13 @@ ledger_learn(
     if( l->run_forced && reading < kind->us_per_amount )
         kind->us_per_amount = (kind->us_per_amount + reading) / 2.0f;
     else if( kind->sum_us >= shortest )
-        kind->us_per_amount = ledger_learned(kind->us_per_amount, reading);
+    {
+        if( reading < kind->us_per_amount && kind->readings < LEDGER_EARLY )
+            kind->us_per_amount -= (kind->us_per_amount - reading) / (float)(4u + kind->readings);
+        else
+            kind->us_per_amount = ledger_learned(kind->us_per_amount, reading);
+        kind->readings += kind->readings < LEDGER_EARLY;
+    }
     kind->sum_us = 0.0f;
     kind->sum_amount = 0.0f;
 }
@@ -687,11 +700,17 @@ ledger_room(
     }
     else
     {
-        /* One that cannot be cut has nothing smaller to try. */
-        bool const waited = least == most && kind->idle_frames >= LEDGER_STARVE_FRAMES;
-        uint32_t const times = waited ? LEDGER_SURE_WAITED : LEDGER_SURE;
-        uint64_t const sure = l->next_us > at ? (l->next_us - at) / times : 0u;
+        uint64_t const until = l->next_us > at ? l->next_us - at : 0u;
+        uint64_t sure = until / LEDGER_SURE;
         uint64_t const end = l->next_us > l->reserve_us ? l->next_us - l->reserve_us : 0u;
+        /* One that cannot be cut has nothing smaller to try. */
+        if( least == most )
+        {
+            uint32_t const waited = kind->idle_frames < 16u ? kind->idle_frames : 16u;
+            uint64_t const tail = (Ledger_LengthUs(l) / LEDGER_TAIL_DIV) >> waited;
+            if( until > tail )
+                sure = until;
+        }
         left = end > at ? end - at : 0u;
         left = sure < left ? sure : left;
         /* The next frame's draw waits for what the GPU has not taken yet. */
