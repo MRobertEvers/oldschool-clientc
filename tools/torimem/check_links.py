@@ -62,6 +62,16 @@ def dry_run(group):
         out.seek(0)
         return out.read(), refused
 objbase = sys.argv[1] if len(sys.argv) > 1 else 'build_torimem'
+def sources_of(obj):
+    """The sources an object may be made from: the one it mirrors where a tree keeps
+    its objects in a build/ of its own, else every source of its name. None for a
+    source with a mem/torirs_mem.h of its own in shim/ (toribench's painter, which
+    is a copy of ours over malloc): there is no core for it to miss."""
+    mirrored = re.sub(r'/build/(?!.*/build/)', '/', obj)[:-2] + '.c'
+    if mirrored != obj[:-2] + '.c' and os.path.exists(mirrored):
+        own = os.path.join(os.path.dirname(mirrored), 'shim', 'mem', 'torirs_mem.h')
+        return [] if os.path.exists(own) else [mirrored]
+    return by_base.get(os.path.basename(obj)[:-2], [])
 def first_miss(words):
     """The first source or object of a link that reaches ToriMem, or None."""
     for tok in words:
@@ -73,7 +83,7 @@ def first_miss(words):
             if needs(p):
                 return tok
         elif tok.endswith('.o'):
-            for p in by_base.get(os.path.basename(tok)[:-2], []):
+            for p in sources_of(tok):
                 if needs(p):
                     return tok
     return None

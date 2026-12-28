@@ -13,7 +13,13 @@ in shell history or in a copied manifest.
 ./launch stop  osrs239-web        stop the services this run started
 ./launch logs  osrs239-web -f     follow its service logs
 ./launch doctor                   preflight this checkout
+./launch perfcheck osrs243        time the software renderers here, keep the fastest
 ```
+
+`perfcheck` stores its pick in `preferences.ini`, as Client Settings does, so the next
+client starts with that software renderer; `--no-save` only prints the times. Close
+running clients first: they write that file too. A profile that names a renderer
+(`--soft3d`, ...) keeps its own.
 
 ## Tab completion
 

@@ -74,4 +74,16 @@ ToriMem_InstallBZip(void)
     TORIMEM_INSTALL_LIB(BZip, bzip_set_allocator, ToriMem_LibBZip);
 }
 
+/** Every one of them: what the client links. Right after ToriMem_Init. */
+static inline void
+ToriMem_InstallAll(void)
+{
+    ToriMem_InstallRSCache();
+    ToriMem_InstallToriDraw();
+    ToriMem_InstallHMap();
+    ToriMem_InstallRSProt();
+    ToriMem_InstallBZip();
+    ToriMem_InstallTRSPK();
+}
+
 #endif /* TORIRS_MEM_LIBS_H */

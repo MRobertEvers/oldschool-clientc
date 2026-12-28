@@ -73,6 +73,15 @@ COMMANDS = {
         "positionals": ("profile",),
         "flags": {},
     },
+    "perfcheck": {
+        "help": "time the software renderers here and keep the fastest",
+        "positionals": ("profile",),
+        "flags": {
+            "--binary": "run this native client binary",
+            "--no-build": "skip the client build",
+            "--no-save": "only print the times",
+        },
+    },
     "completion": {
         "help": "print the shell tab-completion script",
         "positionals": ("shell",),
@@ -88,6 +97,7 @@ VALUE_FLAGS = {
     "--flavor": "flavor",
     "-n": "",
     "--lines": "",
+    "--binary": "",
 }
 
 FLAVORS = {

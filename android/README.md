@@ -163,13 +163,23 @@ Blank lines and `#` comments are ignored.
 
 ### Low memory mode
 
-The app's one setting, a box under the boot menu (dev) and the launcher's
+A box under the boot menu (dev) and the launcher's
 buttons (prod; touching the launcher holds the start for a **Play** tap). Off
 by default. On, `ClientActivity` starts the native client with
 `TORIRS_LOW_MEMORY=1` (`LowMemorySetting.java`): one world build at a time, as
 the web page's low memory mode. The client reads it once per process, so the
 prod launcher restarts the process when it changed after the client already
 ran. A `TORIRS_LOW_MEMORY=` line in `env.txt` still wins.
+
+### Find the fastest software renderer
+
+A button beside it (`RendererCheck.java`). It times Software, Software (z-buffer)
+and Software (RS z-buffer) on the phone for a few seconds, over a small village of
+its own (`src/platform/platform_renderer_soft3d_check.h`), and stores the fastest as
+the player's renderer: the same setting Client Settings writes, in
+`preferences.ini`. It does not time the graphics chip, whose renderer is the phone's
+default; **Use the default instead** goes back to that. It runs before the game only:
+once the client has run in the process it asks for the app to be closed and opened.
 
 Android currently has no external plugin-chrome executor. Plugin management
 uses the retained in-game `BUFFER` fallback, so the APK creates no WebView and

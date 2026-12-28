@@ -78,6 +78,7 @@ public final class BootActivity extends Activity
     /** Set once onCreate has built the UI, so onResume can tell a first
      *  show from a return out of the editor. */
     private boolean uiBuilt;
+    private RendererCheck rendererCheck;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -256,12 +257,30 @@ public final class BootActivity extends Activity
             }
         }
 
+        /* The app's settings, scrolled with the profiles: held upright there is room
+         * for both, on its side there is not. Touching one stops the countdown like
+         * any touch (onUserInteraction), so the boot it is meant for waits. */
+        list.addView(LowMemorySetting.view(this));
+        rendererCheck = new RendererCheck(this, new RendererCheck.Host()
+        {
+            @Override
+            public boolean loadLibrary()
+            {
+                return NativeLibrary.prepare(BootActivity.this);
+            }
+
+            @Override
+            public void onChecking(boolean checking)
+            {
+                if( checking )
+                    cancelCountdown();
+            }
+        });
+        list.addView(rendererCheck.view());
+
         scroller.addView(list);
         root.addView(scroller, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        /* The app's one setting. Touching it stops the countdown like any
-         * touch (onUserInteraction), so the boot it is meant for waits. */
-        root.addView(LowMemorySetting.view(this));
 
         if( selected == null )
             status.setText("no profile on this device can boot - see the reasons above");
@@ -388,7 +407,7 @@ public final class BootActivity extends Activity
 
     private void launch(BootProfile profile)
     {
-        if( profile == null || launched )
+        if( profile == null || launched || RendererCheck.isRunning() )
             return;
         /* Guarded because the countdown firing and a tap landing in the same
          * frame would otherwise start the client twice. */

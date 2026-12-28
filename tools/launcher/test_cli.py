@@ -70,6 +70,34 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class PerfcheckTest(unittest.TestCase):
+    """What stands between the command and the client that does the work."""
+
+    def _run(self, *argv):
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+        out = io.StringIO()
+        with redirect_stdout(out), redirect_stderr(out):
+            code = cli.main(["perfcheck"] + list(argv))
+        return code, out.getvalue()
+
+    def test_a_client_that_is_not_there(self):
+        code, said = self._run("--binary", "src/no_such_client")
+        self.assertEqual(1, code)
+        self.assertIn("not built", said)
+
+    def test_a_client_older_than_the_check_is_not_started(self):
+        # Any file without the flag in it: running it would be the failure.
+        code, said = self._run("--binary", "launch")
+        self.assertEqual(1, code)
+        self.assertIn("older than this check", said)
+
+    def test_a_browser_profile_is_told_of_the_pages_own_check(self):
+        code, said = self._run("osrs243-web")
+        self.assertEqual(1, code)
+        self.assertIn("devicecheck=1", said)
+
+
 class CompletionScriptsTest(unittest.TestCase):
     """One glue file per shell, all driven by the same `launch complete`."""
 

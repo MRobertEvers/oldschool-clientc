@@ -17,7 +17,7 @@ main_print_usage(char const* program)
         "[--camera x,z,level,yaw,pitch,zoom] "
         "[--pacer gameshell|deadline] "
         "[--windowmode fixed|resizable] [--window WxH] "
-        "[--agent-port N] [--agent-port-file <path>] "
+        "[--agent-port N] [--agent-port-file <path>] [--renderer-check] "
         "[--opengl3|--opengl3-zbuffer|--opengl3-os235sailing|--opengl3-os241tfa|--webgl1|--webgl1-zbuffer|"
         "--webgl2|--webgl2-zbuffer|--webgl2-os235sailing|--webgl2-os241tfa|--gles2|--gles2-zbuffer|--gles3|--gles3-zbuffer|"
         "--gles3-os235sailing|--gles3-os241tfa|"

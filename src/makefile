@@ -988,6 +988,7 @@ MAIN_SRCS = main.c \
 	main/main_pacing.c \
 	main/main_probe_boot.c \
 	main/main_renderer.c \
+	main/main_renderer_check.c \
 	main/main_monitor.c \
 	main/main_renderer_d3d9.c \
 	main/main_renderer_gl3.c \
@@ -1114,6 +1115,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	platform/platform_app_icon.c \
 	platform/platform_memory.c \
 	platform/platform_renderer_soft3d.c \
+	platform/platform_renderer_soft3d_check.c \
 	platform/text_input_gate.c \
 	platform/device_caps.c \
 	$(ASAN_COMPAT_SRC) \
@@ -6790,6 +6792,20 @@ test-soft3d-outline-cache: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		render/torirs_polygon.c render/torirs_arc.c \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/soft3d_outline_cache_test
+
+# The software renderers' speed check, which both launchers run: its village is the same
+# picture in every mode, and the painter is kept unless another is clearly faster.
+.PHONY: test-soft3d-check
+test-soft3d-check: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
+		$(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/soft3d_check_test $(TORIMEM_SRCS) \
+		platform/test/soft3d_check_test.c \
+		platform/platform_renderer_soft3d_check.c \
+		platform/platform_renderer_soft3d.c \
+		render/torirs_frame.c render/torirs_pick.c \
+		render/torirs_polygon.c render/torirs_arc.c \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm -lpthread
+	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/soft3d_check_test
 
 # A scene element's allocation serial: a recycled element id gets a new one,
 # and a freed id reads 0, so a key held across a wait (a parked sequence bind)

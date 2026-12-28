@@ -16,6 +16,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.File;
@@ -59,6 +60,7 @@ public final class LauncherActivity extends Activity
     private boolean working;
     /** Touched while working: wait for Play (onUserInteraction). */
     private boolean held;
+    private RendererCheck rendererCheck;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -184,6 +186,7 @@ public final class LauncherActivity extends Activity
                         setStatus("Ready.", null);
                         play.setTag(manifest.getAbsolutePath());
                         play.setVisibility(View.VISIBLE);
+                        rendererCheck.libraryReady();
                         return;
                     }
                     startClient(manifest.getAbsolutePath());
@@ -318,7 +321,7 @@ public final class LauncherActivity extends Activity
             @Override
             public void onClick(View v)
             {
-                if( working )
+                if( working || RendererCheck.isRunning() )
                     return;
                 startClient((String)v.getTag());
             }
@@ -368,8 +371,30 @@ public final class LauncherActivity extends Activity
         buttons.addView(signOut);
         root.addView(buttons);
         root.addView(LowMemorySetting.view(this));
+        rendererCheck = new RendererCheck(this, new RendererCheck.Host()
+        {
+            @Override
+            public boolean loadLibrary()
+            {
+                /* runSteps loads it, last of all. */
+                return !working && GamePack.loadedPath() != null;
+            }
+
+            @Override
+            public void onChecking(boolean checking)
+            {
+                play.setEnabled(!checking);
+                signOut.setEnabled(!checking);
+            }
+        });
+        root.addView(rendererCheck.view());
         refreshAccountLine();
-        return root;
+        /* More than a phone on its side has room for. */
+        ScrollView scroller = new ScrollView(this);
+        scroller.setBackgroundColor(Color.BLACK);
+        scroller.setFillViewport(true);
+        scroller.addView(root);
+        return scroller;
     }
 
     private void refreshAccountLine()

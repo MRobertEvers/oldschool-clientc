@@ -904,6 +904,68 @@ def cmd_completion(args):
     return 0
 
 
+RENDERER_CHECK_FLAG = "--renderer-check"
+# The flags that choose a renderer, which outrank the one the check saves
+# (src/render/renderer_launch.h).
+RENDERER_FLAGS = ("--soft3d", "--opengl3", "--d3d9")
+
+
+def _renderer_flag(plan):
+    """The renderer flag this profile starts its client with, or None."""
+    words = list(plan.client_argv)
+    with open(plan.manifest_path, encoding="utf-8") as file:
+        for line in file:
+            key, _, value = line.partition("=")
+            if key.strip() == "arg":
+                words.append(value.strip())
+    for word in words:
+        if word.startswith(RENDERER_FLAGS):
+            return word
+    return None
+
+
+def cmd_perfcheck(args):
+    """Time the software renderers and keep the fastest in preferences.ini.
+
+    The timing and the saving are the client's own (`torirs --renderer-check`,
+    src/main/main_renderer_check.h); this finds or builds the client."""
+    env = dict(os.environ)
+    plan = None
+    if args.profile:
+        plan = build_plan(load_profile(REPO_ROOT, args.profile))
+        if plan.client not in ("native", "headless"):
+            raise LaunchError("%s runs in a browser, whose page has a check of "
+                              "its own (?devicecheck=1)" % args.profile)
+        env.update({str(k): str(v) for k, v in plan.env.items()})
+        if plan.target and not args.no_build and not args.binary:
+            if _run_make(plan.target, plan.make_args, plan.env) != 0:
+                say("client build failed")
+                return 1
+    named = args.binary or (plan.binary if plan else "src/torirs")
+    binary = services_mod.built_binary(REPO_ROOT, named)
+    if not binary:
+        raise LaunchError("%s is not built; name a profile to build its client: "
+                          "./launch perfcheck osrs243" % named)
+    # An older client would take the flag for a cache directory and start.
+    with open(binary, "rb") as file:
+        if RENDERER_CHECK_FLAG.encode() not in file.read():
+            raise LaunchError("%s is older than this check; name a profile to "
+                              "build a new one: ./launch perfcheck osrs243"
+                              % named)
+    if args.no_save:
+        env["TORIRS_PREFS"] = ""
+    code = subprocess.run([binary, RENDERER_CHECK_FLAG], cwd=REPO_ROOT,
+                          env=env, stderr=subprocess.DEVNULL).returncode
+    if code != 0:
+        say("the check failed (exit %d)" % code)
+        return 1
+    pinned = _renderer_flag(plan) if plan and not args.no_save else None
+    if pinned:
+        say("%s starts its client with %s, which outranks the saved renderer"
+            % (args.profile, pinned))
+    return 0
+
+
 def cmd_doctor(args):
     problems = []
     checks = []
@@ -1087,6 +1149,18 @@ def main(argv=None):
     doctor = sub.add_parser("doctor", help="preflight this checkout")
     doctor.add_argument("profile", nargs="?")
 
+    perfcheck = sub.add_parser(
+        "perfcheck",
+        help="time the software renderers here and keep the fastest")
+    perfcheck.add_argument("profile", nargs="?",
+                           help="build this profile's client first (default: "
+                                "use src/torirs as it is)")
+    perfcheck.add_argument("--binary", help="run this native client binary")
+    perfcheck.add_argument("--no-build", action="store_true",
+                           help="skip the client build")
+    perfcheck.add_argument("--no-save", action="store_true",
+                           help="only print the times")
+
     shell = sub.add_parser("completion",
                            help="print the shell tab-completion script")
     shell.add_argument("shell", nargs="?",
@@ -1101,7 +1175,8 @@ def main(argv=None):
     handlers = {
         "list": cmd_list, "show": cmd_show, "run": cmd_run,
         "status": cmd_status, "stop": cmd_stop, "logs": cmd_logs,
-        "doctor": cmd_doctor, "completion": cmd_completion,
+        "doctor": cmd_doctor, "perfcheck": cmd_perfcheck,
+        "completion": cmd_completion,
     }
     try:
         return handlers[args.command](args)

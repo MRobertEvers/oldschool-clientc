@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "main/main_renderer_check.h"
 #include "editor/editor_server_child.h"
 
 /* Zero but for these. Set by main() itself, not by an initialiser: Android
@@ -216,12 +217,7 @@ main_run(
      * host code that frees their output names their group, and decoded
      * arrays the cache keeps are adopted into ASSET where they are taken
      * (src/mem/torirs_mem_libs.h). Install all of them or none. */
-    ToriMem_InstallRSCache();
-    ToriMem_InstallToriDraw();
-    ToriMem_InstallHMap();
-    ToriMem_InstallRSProt();
-    ToriMem_InstallBZip();
-    ToriMem_InstallTRSPK();
+    ToriMem_InstallAll();
     ToriMem_SetBigBlockHook(main_big_block_seen);
     TRSPK_SetStorageHook(main_storage_grew);
 
@@ -329,6 +325,12 @@ main(
     char** argv)
 {
     int rc;
+
+#if !defined(TORIRS_PLATFORM_WEB)
+    /* No window, no manifest and no client: ./launch perfcheck. */
+    if( MainRendererCheck_Asked(argc, argv) )
+        return MainRendererCheck_Command();
+#endif
 
     /* The process's root object, made before ToriMem exists (ToriMem_Init
      * runs inside main_run) and read after ToriMem_Shutdown has ended every

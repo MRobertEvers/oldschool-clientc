@@ -31,7 +31,9 @@
  * boot on a device is a black screen with no explanation anywhere.
  */
 
+#include "main/main_renderer_check.h"
 #include "platform/platform_android.h"
+#include "platform/platform_renderer_soft3d_check.h"
 
 #include <android/log.h>
 #include <android/native_window.h>
@@ -586,6 +588,59 @@ Java_com_torirs_client_ClientActivity_nativeJniAbi(JNIEnv* env, jclass clazz)
     return TORIRS_ANDROID_JNI_ABI;
 }
 
+/* The client has run in this process. ToriMem and the client's globals are its own from
+ * then on, so the check below wants a process that has not. */
+static int g_client_ran;
+
+/**
+ * The speed check (main/main_renderer_check.h), from the screens before the game.
+ * Blocks for a few seconds: not on the UI thread.
+ *
+ * `[saved, best kind, kind, frame us, kind, frame us, ...]`, or NULL when the client
+ * has already run in this process.
+ */
+JNIEXPORT jintArray JNICALL
+Java_com_torirs_client_RendererCheck_nativeCheck(
+    JNIEnv* env, jclass clazz, jstring data_root)
+{
+    struct ToriPlatform_Soft3D_CheckResult result;
+    jint values[2 + 2 * TORIPLATFORM_SOFT3D_CHECK_KINDS];
+    jintArray out;
+    char const* utf;
+
+    (void)clazz;
+    assert(data_root);
+    if( g_client_ran )
+        return NULL;
+    utf = (*env)->GetStringUTFChars(env, data_root, NULL);
+    assert(utf);
+    place_process(utf);
+    (*env)->ReleaseStringUTFChars(env, data_root, utf);
+
+    values[0] = MainRendererCheck_Run(&result);
+    values[1] = (jint)result.best;
+    for( int i = 0; i < result.count; i++ )
+    {
+        values[2 + 2 * i] = (jint)result.times[i].kind;
+        values[3 + 2 * i] = (jint)result.times[i].frame_us;
+        LOGI("renderer check: kind %d, %d us", (int)result.times[i].kind, result.times[i].frame_us);
+    }
+    LOGI("renderer check: best %d, %s", (int)result.best, values[0] ? "saved" : "not saved");
+    out = (*env)->NewIntArray(env, 2 + 2 * result.count);
+    assert(out);
+    (*env)->SetIntArrayRegion(env, out, 0, 2 + 2 * result.count, values);
+    return out;
+}
+
+/** The phone's default renderer again; false when it was not written. */
+JNIEXPORT jboolean JNICALL
+Java_com_torirs_client_RendererCheck_nativeForget(JNIEnv* env, jclass clazz)
+{
+    (void)env;
+    (void)clazz;
+    return !g_client_ran && MainRendererCheck_Forget() ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT void JNICALL
 Java_com_torirs_client_ClientActivity_nativeStart(
     JNIEnv* env, jobject thiz, jobjectArray args, jstring data_root)
@@ -617,6 +672,7 @@ Java_com_torirs_client_ClientActivity_nativeStart(
      * boots to a black screen for the rest of the process's life.
      */
     PlatformAndroid_ResetForStart();
+    g_client_ran = 1;
 
     (*env)->GetJavaVM(env, &g_vm);
     g_activity = (*env)->NewGlobalRef(env, thiz);
