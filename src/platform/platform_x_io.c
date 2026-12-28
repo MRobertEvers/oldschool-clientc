@@ -3691,7 +3691,10 @@ budget_unpacks_here(
     if( item->kind != TORIRS_IOK_CACHE || cache_item_is_dat1(item) || !px->dat2_disk )
         return 0;
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
-    if( held->io && ToriPlatform_WorkerDecode_Could(px->worker_decode, held->io, item) )
+    /* The way to the worker is made at the first read that can go
+     * (worker_decode_try): until then none has. */
+    if( held->io && px->worker_decode &&
+        ToriPlatform_WorkerDecode_Could(px->worker_decode, held->io, item) )
         return 0;
 #endif
     table_id = dat2_resolve_table(px, item->u.cache.table_id);
