@@ -38,14 +38,8 @@ slice_ask(struct MainHost* host)
     trspk_bake_host_step(&host->app.ledger, PlatformWindow_CanPresent(host->platform));
 }
 
-/* The client's pace is the game's cycle, 20 ms, and a display's is not: at that
- * pace the sliced work ends within a 60 Hz frame, less a tenth for the unit that
- * runs past what it was to cost. A slower pace is a machine that needs all of its
- * frame. */
-#define SLICE_CYCLE_US 20000u
-#define SLICE_DISPLAY_US 15000u
-
-/* Slice until `next_frame_us`, when the next frame is due (0: at once). */
+/* Slice until `next_frame_us`, when the next frame is due (0: at once), or to the
+ * frame's own end (Ledger_FrameEnd). */
 static void
 slice_run(
     struct MainHost* host,
@@ -54,9 +48,7 @@ slice_run(
     struct Ledger* const ledger = &host->app.ledger;
     int starved;
 
-    if( ledger->period_us <= SLICE_CYCLE_US && next_frame_us > ledger->start_us + SLICE_DISPLAY_US )
-        next_frame_us = ledger->start_us + SLICE_DISPLAY_US;
-    Ledger_Drawn(ledger, next_frame_us);
+    Ledger_Drawn(ledger, Ledger_FrameEnd(ledger, next_frame_us));
     starved = Ledger_Starved(ledger);
     if( starved != LEDGER_NO_KIND )
     {

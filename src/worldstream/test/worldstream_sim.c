@@ -9,13 +9,15 @@
  *                                    have been, more than a frame in 20,000 is
  *                                    over (not 8x above 60 Hz: hopeless()), or
  *                                    GPU or game are OVER_MB over one picture.
+ *                                    Also at a native client's paces, 7, 8 and
+ *                                    20 ms, with a pacer that is late.
  *                                    With 60 seeds: no refresh, 13 of 788,772
  *                                    frames (a unit that took more than eight
  *                                    times what was learned), 20 MB
  *   worldstream_sim all [seeds]      the tables of build/coop_design_private/notes/
  *                                    31_world_stream_built.md: scenarios, parts,
  *                                    ahead, memory, back, packets, starved,
- *                                    halved, makers
+ *                                    halved, makers, paces
  *
  * OVER: the frame's own work ended in time, and the rebuild's after the next
  * frame was due. MISSED: refreshes that showed no new picture, more than
@@ -70,6 +72,11 @@ struct Setup
 {
     double hz;
     double slow;
+    double own_us; /* the frame's own work, its median, on the fast machine */
+    /* So much after the pace the pacer has the next frame begin. */
+    double slack_us;
+    /* The sliced work then goes on to there, and not to the pace's end. */
+    bool to_the_next;
     bool worker;
     enum Scenario scenario;
     uint32_t part_bytes;
@@ -114,6 +121,10 @@ struct Totals
     double made_zones;
     long over_by[WORLD_STREAM_COMMAND_COUNT + 2];
     long commands;
+    /* By kind of the ledger: asks refused, and the most frames in a row that one
+     * waited, summed over the runs. */
+    double refused[LEDGER_KIND_COUNT];
+    double waited[LEDGER_KIND_COUNT];
 };
 
 struct Job
@@ -395,7 +406,7 @@ own_work_us(
 {
     double const period = 1e6 / sim->setup.hz;
     int const tick_every = (int)(600000 / period);
-    double us = lognormal(&sim->rng_own, 600, 0.3) * sim->setup.slow;
+    double us = lognormal(&sim->rng_own, sim->setup.own_us, 0.3) * sim->setup.slow;
     double const tick = 1000 + 11000 * rnd01(&sim->rng_own);
 
     if( sim->setup.full )
@@ -451,7 +462,7 @@ settle(struct Sim* sim)
         double const begin = sim->now_us;
         c->frame++;
         Ledger_Open(&sim->ledger, (uint64_t)begin, (uint32_t)period);
-        sim->now_us += 600 * sim->setup.slow;
+        sim->now_us += sim->setup.own_us * sim->setup.slow;
         Ledger_Drawn(&sim->ledger, (uint64_t)(begin + period));
         WorldStream_Frame(c->ws);
         fake_cut(c);
@@ -573,7 +584,11 @@ run(
         sim->now_us += own + wait;
         drawn = sim->now_us;
         display(&with, drawn, period);
-        Ledger_Drawn(&sim->ledger, (uint64_t)due);
+        Ledger_Drawn(
+            &sim->ledger,
+            sim->setup.slack_us > 0 && !sim->setup.to_the_next
+                ? Ledger_FrameEnd(&sim->ledger, (uint64_t)(due + sim->setup.slack_us))
+                : (uint64_t)(due + sim->setup.slack_us));
         WorldStream_Frame(c->ws);
         fake_cut(c);
         worker_answers(sim);
@@ -591,6 +606,12 @@ run(
                 last_unit = (int)cmd.type;
         }
         Ledger_Done(&sim->ledger);
+        for( int k = 0; k < LEDGER_KIND_COUNT; k++ )
+        {
+            t->refused[k] += sim->ledger.kind[k].refused;
+            sim->ledger.kind[k].refused = 0;
+            t->waited[k] += sim->ledger.kind[k].wanted && !sim->ledger.kind[k].ran;
+        }
         fake_check_shown(c);
 
         /* The same frame alone. */
@@ -688,6 +709,7 @@ setup_of(
     return (struct Setup){
         .hz = hz,
         .slow = slow,
+        .own_us = 600,
         .worker = worker,
         .scenario = scenario,
         .part_bytes = 128u * 1024u,
@@ -899,6 +921,72 @@ starved(int seeds)
             }
 }
 
+/* The client as it is: 3.5 ms of its own a frame on the fast machine, at the paces a
+ * native one is given. */
+static double const g_pace_ms[] = { 7, 8, 20 };
+
+static struct Setup
+setup_paced(
+    double pace_ms,
+    enum Scenario scenario)
+{
+    struct Setup s = setup_of(1000 / pace_ms, 1, true, scenario);
+    s.own_us = 3500;
+    s.slack_us = 1500;
+    return s;
+}
+
+/* The slices ending where the ledger says (Ledger_FrameEnd): how many of the runs had
+ * frames over the pace that no late frame before them explains, or missed a refresh.
+ * And, if `say`, the same going on to the next frame, and who was refused. */
+static int
+paces(
+    int seeds,
+    bool say)
+{
+    enum Scenario const which[] = { TELEPORT, WALK_8, DENSE };
+    int broken = 0;
+
+    if( say )
+        printf(
+            "\nPACE (worker, 1x, 3.5 ms of its own a frame, the next begun 1.5 ms after the pace), "
+            "to the "
+            "next frame or to the pace's end; asks refused a run / frames the kind waited\n");
+    for( int h = 0; h < 3; h++ )
+        for( int k = 0; k < 3; k++ )
+            for( int next = say ? 1 : 0; next >= 0; next-- )
+            {
+                struct Setup s = setup_paced(g_pace_ms[h], which[k]);
+                struct Totals* t;
+                bool bad;
+
+                s.to_the_next = next;
+                t = runs(s, seeds);
+                /* One that was late by its own work begins the next one late, and
+                 * that ends its pace after the grid's. */
+                bad = !next && (t->over > t->late_own || t->missed > 0);
+                broken += bad;
+                if( !say && !bad )
+                    continue;
+                printf(
+                    "%2.0f ms %-8s %-4s ",
+                    g_pace_ms[h],
+                    g_scenario[which[k]],
+                    next ? "next" : "end");
+                print(t);
+                printf("   ");
+                for( int i = 0; say && i < LEDGER_KIND_COUNT; i++ )
+                    if( t->refused[i] / t->runs >= 1 )
+                        printf(
+                            " %s %.0f/%.0f",
+                            LedgerKindId_Name(i),
+                            t->refused[i] / t->runs,
+                            t->waited[i] / t->runs);
+                printf("\n");
+            }
+    return broken;
+}
+
 /* What such a machine is better given: every second refresh. */
 static void
 halved(int seeds)
@@ -939,6 +1027,7 @@ main(
     int const seeds = argc > 2 ? atoi(argv[2]) : 20;
     bool const all = strcmp(what, "all") == 0;
     long over = 0;
+    int broken = 0;
 
     assert(seeds > 0 && seeds <= RUNS_MAX);
     if( all || strcmp(what, "gate") == 0 || strcmp(what, "scenarios") == 0 )
@@ -959,10 +1048,12 @@ main(
         halved(seeds);
     if( all || strcmp(what, "makers") == 0 )
         makers(seeds);
+    if( all || strcmp(what, "gate") == 0 || strcmp(what, "paces") == 0 )
+        broken = paces(seeds, strcmp(what, "gate") != 0);
     if( g_frames )
         printf("worldstream_sim %s: %d seeds, %ld of %ld frames over the period, %ld refreshes missed, %.0f MB "
                "over one picture\n",
             what, seeds, over, g_frames, g_missed, g_over_mb);
     return strcmp(what, "gate") == 0 &&
-           (g_missed > 0 || over * 20000 > g_frames || g_over_mb > OVER_MB);
+           (g_missed > 0 || over * 20000 > g_frames || g_over_mb > OVER_MB || broken > 0);
 }

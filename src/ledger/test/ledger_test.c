@@ -433,6 +433,55 @@ test_counted(void)
     CHECK(Ledger_Starved(&l) == LEDGER_NO_KIND, "and nothing is starved");
 }
 
+/* A frame's end is the pace's, whenever the pacer has the next one begin. */
+static void
+test_a_frame_ends_at_its_pace(void)
+{
+    /* The pace, when the next is due after the frame's start, and the end. */
+    static uint32_t const cases[][3] = {
+        { 6944,  6944,  6944  },
+        { 7000,  9000,  7000  },
+        { 8000,  7600,  7600  },
+        { 8000,  12000, 8000  },
+        { 15000, 15500, 15000 },
+        { 16667, 16667, 15000 },
+        { 20000, 20000, 15000 },
+        { 20000, 9000,  9000  },
+        { 33333, 33333, 33333 },
+        { 33333, 40000, 33333 },
+    };
+    struct Ledger l;
+    struct Clock clock;
+
+    start(&l, &clock, 1);
+    for( size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++ )
+    {
+        clock.us += 100000;
+        Ledger_Open(&l, clock.us, cases[i][0]);
+        CHECK(
+            Ledger_FrameEnd(&l, clock.us + cases[i][1]) == clock.us + cases[i][2],
+            "a pace of %u, the next due after %u",
+            cases[i][0],
+            cases[i][1]);
+        CHECK(Ledger_FrameEnd(&l, 0) == 0, "due at once");
+    }
+    /* A pacer that puts each next frame 2 ms late: no frame's work is why. */
+    for( int f = 0; f < 200; f++ )
+    {
+        uint64_t const begin = clock.us;
+
+        Ledger_Open(&l, begin, 7000);
+        clock.us += 3500;
+        Ledger_Drawn(&l, Ledger_FrameEnd(&l, begin + 9000));
+        while( Ledger_Ask(&l, LEDGER_BAKE, 100, 0) )
+            clock.us += 90;
+        Ledger_Done(&l);
+        CHECK(
+            clock.us <= begin + 7000, "it ends within the pace: %u", (unsigned)(clock.us - begin));
+        clock.us = begin + 9000;
+    }
+}
+
 static void
 test_the_clocks_step(void)
 {
@@ -579,6 +628,7 @@ main(void)
     test_a_coarse_clock();
     test_few_clock_reads();
     test_counted();
+    test_a_frame_ends_at_its_pace();
     test_the_clocks_step();
     test_work_that_can_be_cut();
     test_cut_work_is_starved_no_longer_than_it_says();

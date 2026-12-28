@@ -101,6 +101,10 @@ enum
     /* Longer than this between two frames is a pause (a hidden tab, a dragged
      * window), not a frame: nothing is learned from it. */
     LEDGER_PAUSE_US = 250000,
+    /* The game's cycle, and what a 60 Hz display's frame is taken to have
+     * (Ledger_FrameEnd). */
+    LEDGER_CYCLE_US = 20000,
+    LEDGER_DISPLAY_US = 15000,
 };
 
 #define LEDGER_NO_LIMIT UINT32_MAX
@@ -121,6 +125,8 @@ struct LedgerKind
     uint32_t used_amount;
     /* Frames in a row it asked and nothing of it ran. */
     uint16_t idle_frames;
+    /* Asks refused, ever: for whoever counts them. */
+    uint32_t refused;
     /* Never before the picture. */
     bool late;
     bool wanted;
@@ -384,9 +390,33 @@ Ledger_FloorUs(struct Ledger const* l)
     return floor_us + floor_us * l->squeezed_frames / 32u;
 }
 
+/*
+ * Where a frame ends for the sliced work: when the next one is due, and never past
+ * the frame's own PACE, wherever the pacer has put the next one. A pacer behind its
+ * time, or one that rounds, puts it later than the pace, and work that filled the gap
+ * would be what keeps it behind.
+ *
+ * The game's cycle, 20 ms, is no display's pace: at that and at anything faster the
+ * frame ends within a 60 Hz one, less a tenth for the unit that runs past what it was
+ * to cost. A slower pace is a machine that needs all of its frame.
+ */
+static inline uint64_t
+Ledger_FrameEnd(
+    struct Ledger const* l,
+    uint64_t next_frame_us)
+{
+    uint32_t pace;
+
+    assert(l);
+    pace = l->period_us;
+    if( pace <= LEDGER_CYCLE_US && pace > LEDGER_DISPLAY_US )
+        pace = LEDGER_DISPLAY_US;
+    return next_frame_us > l->start_us + pace ? l->start_us + pace : next_frame_us;
+}
+
 /* The frame's own work is done and its picture made: the rest is the sliced
  * work's, until `next_frame_us`, when the next frame is due (0: at once, there
- * is nothing but the floor). */
+ * is nothing but the floor), or this one is to end before it (Ledger_FrameEnd). */
 static inline void
 Ledger_Drawn(
     struct Ledger* l,
@@ -470,6 +500,7 @@ ledger_ask_counted(
     if( kind->counted_amount != LEDGER_NO_LIMIT && kind->used_amount >= limit )
     {
         l->frame.refused++;
+        kind->refused++;
         return false;
     }
     kind->used_amount += amount;
@@ -504,6 +535,7 @@ ledger_ask(
          (uint64_t)l->frame.gpu_bytes + gpu_bytes > Ledger_GpuBytesPerFrame(l)) )
     {
         l->frame.refused++;
+        kind->refused++;
         return false;
     }
     if( !ledger_fits(l, cost) )
@@ -511,6 +543,7 @@ ledger_ask(
         if( !l->drawn || l->forced || kind->idle_frames < LEDGER_STARVE_FRAMES )
         {
             l->frame.refused++;
+            kind->refused++;
             return false;
         }
         l->forced = true;
@@ -649,6 +682,7 @@ Ledger_AskUpTo(
     if( amount < least )
     {
         l->frame.refused++;
+        kind->refused++;
         return 0u;
     }
     l->run_kind = k;
