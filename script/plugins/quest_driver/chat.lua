@@ -580,7 +580,8 @@ function QD.chat.count(n)
     if mode_res ~= "ok" then
         return mode_res, "chat.count: meslayer_mode"
     end
-    if mode ~= 7 and mode ~= 19 then
+    -- 16 is the make-menu's own X (meslayer_skillmulti), answered in the client.
+    if mode ~= 7 and mode ~= 19 and mode ~= 16 then
         return "unsupported", "chat.count: not a quantity prompt (mode=" .. tostring(mode) .. ")"
     end
 
@@ -606,7 +607,7 @@ function QD.chat.count(n)
     local await_res, await_detail = await({
         level = function()
             local m2, mode2 = api_drive.meslayer_mode()
-            return m2 == "ok" and mode2 ~= 7 and mode2 ~= 19
+            return m2 == "ok" and mode2 ~= 7 and mode2 ~= 19 and mode2 ~= 16
         end,
         note = "chat.count",
     }, 6)

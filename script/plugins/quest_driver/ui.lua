@@ -131,10 +131,33 @@ end
 -- would send once the bar showed it. The server opens the bar on the
 -- remembered quantity (skill_multi.rs2 ~skill_multi_default), the whole stack
 -- for a fresh player as on Jagex, so a press that took the bar's default
--- would make a different batch depending on what an earlier row picked. The
--- live client presses the cell at whatever its bar shows.
+-- would make a different batch depending on what an earlier row picked. On the
+-- live client a `quantity` is picked on the bar first, as a player does it: the
+-- 1, 5 or 10 button, else X and the number, else All; without one the cell is
+-- pressed at whatever the bar shows.
 --     t.exec("cut.menu", t.ui.make, "a")
 --     t.exec("cut.menu", t.ui.make, "a", 5)
+local function make_quantity_pick(q)
+    local function press(name)
+        local wr, w = QD.ui.widget("skillmulti:" .. name)
+        return wr == "ok" and QD.ui.invoke(w, 1) == "ok"
+    end
+    if (q == 1 or q == 5 or q == 10) and press(tostring(q)) then
+        return "ok"
+    end
+    if press("x") then
+        QD.ticks(1)
+        local mode_res, mode = api_drive.meslayer_mode()
+        if mode_res == "ok" and mode == 16 then
+            return QD.chat.count(q)
+        end
+    end
+    -- No X at two or fewer (its press opens no prompt): the quantity is the
+    -- whole of it, or the one the bar already shows (a picked button has no op).
+    press("all")
+    return "ok"
+end
+
 function QD.ui.make(letter, quantity)
     local open_result, open_detail = QD.ui.await_open("skillmulti", 10)
     if open_result ~= "ok" then
@@ -151,6 +174,12 @@ function QD.ui.make(letter, quantity)
             return resume_result, "ui.make: skillmulti:" .. letter .. " x" .. q .. " -> " .. tostring(resume_detail)
         end
         return "ok", "skillmulti:" .. letter .. " x" .. q .. " pressed"
+    end
+    if quantity then
+        local pick_result, pick_detail = make_quantity_pick(quantity)
+        if pick_result ~= "ok" then
+            return pick_result, "ui.make: x" .. quantity .. " -> " .. tostring(pick_detail)
+        end
     end
     local press_result = QD.ui.invoke(cell, 1)
     if press_result ~= "ok" then
