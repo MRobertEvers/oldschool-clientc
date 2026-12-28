@@ -2387,6 +2387,23 @@ winxp-debug:
 	$(MAKE) PLATFORM=win32 lane-check
 	$(MAKE) PLATFORM=win32 OPT=0 all
 
+# The XP lane compiled and linked whole, from any host: the flag contract and
+# the toolchain, the client, the editor server and its controller. A landing
+# runs it (docs/platform_quirks.md, "Verification and maintenance"): the client
+# holds the editor server's sources, so one call XP's headers do not declare,
+# written in either, stops the lane -- and nothing said so between 2026-12-13
+# and 2026-12-27. It says nothing of a run on XP. Not here without a MinGW i686
+# compiler is a failure, not a skip.
+.PHONY: check-win32-build
+CHECK_WIN32_CC ?= i686-w64-mingw32-gcc
+CHECK_WIN32_OBJ_BASE ?= build_check_win32
+check-win32-build:
+	@command -v $(CHECK_WIN32_CC) > /dev/null || { echo "check-win32-build: FAIL: no $(CHECK_WIN32_CC)" \
+		"(macOS: brew install mingw-w64; or CHECK_WIN32_CC=<an i686 MinGW gcc>)" >&2; exit 1; }
+	$(MAKE) PLATFORM=win32 CC=$(CHECK_WIN32_CC) OS=Windows_NT PLATFORM_OBJ_BASE=$(CHECK_WIN32_OBJ_BASE) \
+		PLATFORM_TARGET=$(CHECK_WIN32_OBJ_BASE)_opt/torirs.exe OPT=1 lane-check all torirsmaped torirsmapedctl
+	@echo "check-win32-build: PASS (client, torirsmaped, torirsmapedctl)"
+
 # --- Modern Windows target -----------------------------------------------
 # The wrapper selects the repository's x86_64 compiler and stages the unique
 # source artifact. Keeping this lane explicit also prevents a native Windows

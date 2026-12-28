@@ -2145,10 +2145,13 @@ that layout. A lane on another format refuses the flag at parse time.
 
 Use the checks that match the change. `lane-check-all` checks every lane's
 declarative flag contract; each Windows wrapper additionally checks its actual
-compiler triple and linked PE artifact.
+compiler triple and linked PE artifact. A landing always runs
+`check-win32-build`: it builds the XP lane whole from any host with a MinGW
+i686 compiler, and catches a call newer than XP wherever it was written.
 
 ```sh
 make -C src lane-check-all
+make -C src check-win32-build
 make -C src PLATFORM=macos lane-check
 make -C src PLATFORM=linux lane-check
 make -C src PLATFORM=web lane-check
