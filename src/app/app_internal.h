@@ -1101,6 +1101,11 @@ App_TaskJobFinish(
     struct App* app,
     struct ToriRS_TaskJob* job);
 
+/* All that can be done of the deferred queue, with no worker and no ledger, and the
+ * loads it asks for: App_WorldStreamFinish's makers. */
+void
+app_deferred_run_all(struct App* app);
+
 /* The frame's DEFERRED PASS (app_world_job.c app_slice_background):
  * ONE pump of the deferred queue up to `deadline_us`; when every task in it
  * is parked with time left, the parallel queue is pumped for the loads they
@@ -1153,6 +1158,21 @@ void
 app_world_local_load_poll(struct App* app);
 void
 app_world_local_load_free(struct App* app);
+
+/* Another world is wanted in its place, or none. */
+void
+app_world_local_load_let_go(struct App* app);
+
+/* It has begun and is not committed. */
+bool
+app_world_local_load_pending(struct App const* app);
+
+/* WORLD_STREAM_COMMIT of one, the game's half. */
+void
+app_world_local_load_commit(
+    struct App* app,
+    WorldStreamId region,
+    WorldStreamId before);
 /* What is stepping a queue now (app_world_job.c): the script settle, the
  * logic ticks and the parallel pump name themselves for their span, and a
  * background pass entered inside one is a contract breach. Enter returns the
@@ -1265,11 +1285,31 @@ app_world_stream_frame(struct App* app);
 bool
 app_world_stream_step(struct App* app);
 
+/*
+ * The world view `view_id` wants, to its end, here and now, whatever it takes: its
+ * region committed, the packets held for it run, and every zone made and read that
+ * there is memory for. What a GPU needs of them comes after the next picture. False:
+ * it stands on a read only the platform can answer, and goes on in the frames to
+ * come; ask again.
+ *
+ * For whoever must have the world before it goes on: a world loaded with no
+ * server, an edit of the map editor, a test. Never the running game: `make
+ * check-no-drain` holds the callers to a list.
+ */
+bool
+App_WorldStreamFinish(
+    struct App* app,
+    int view_id);
+
 /* The world `ask` says is wanted from now on. Takes it. */
 void
 app_world_stream_want(
     struct App* app,
     struct WorldAsk* ask);
+
+/* The region of the window wanted last has been made, and is read next. */
+bool
+app_world_stream_region_made(struct App* app);
 
 /* It is not wanted any more: the one in use goes on. */
 void

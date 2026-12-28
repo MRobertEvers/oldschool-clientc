@@ -1831,6 +1831,7 @@ struct App
         bool tidies;
         int frames;
         int frames_near;
+        uint64_t t_want_us;
         uint64_t t_begin_us;
         uint64_t t_region_us;
         uint64_t t_near_us;

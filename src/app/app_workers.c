@@ -78,8 +78,9 @@ app_workers_init(
     app->library = CacheLibrary_NewClient(
         app->provider, app->frame_runner.px, &app->scene, app->background_runner.queue);
     CoopBridge_SetLibrary(app->coop, app->library);
-    /* A worker's library reads a dat2 store. */
-    if( cfg->cache_kind == APP_CACHE_DAT1 )
+    /* A worker's library reads a dat2 store; and what the map editor shows is what
+     * it has edited, which no store has. */
+    if( cfg->cache_kind == APP_CACHE_DAT1 || MapEditorConfig_IsEditorBoot(&cfg->map_editor) )
     {
         CoopBridge_KeepHere(app->coop, COOP_KIND_WORLD_REGION);
         CoopBridge_KeepHere(app->coop, COOP_KIND_WORLD_ZONE);

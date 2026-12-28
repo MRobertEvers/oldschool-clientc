@@ -34,8 +34,10 @@
 
 /* What a zone being made is counted as, until one has come. */
 #define APP_WORLD_ZONE_GUESS_BYTES (64u * 1024u)
-/* The window of every client but the map editor's (World: 104 tiles). */
+/* The window a server asks for (World: 104 tiles), and the largest the map editor
+ * does: four squares a side. */
 #define APP_WORLD_SIDE 13
+#define APP_WORLD_SQUARES_SIDE 32
 
 struct AppWorldZoneMaking
 {
@@ -661,8 +663,11 @@ stream_commit(
     s->frames = 0;
     if( region->ask.kind != WORLD_BUILD_NONE )
     {
-        s->t_begin_us = app->world_job.t_begin_us;
-        app_world_job_commit(app, id, before);
+        s->t_begin_us = s->t_want_us;
+        if( app_world_local_load_pending(app) )
+            app_world_local_load_commit(app, id, before);
+        else
+            app_world_job_commit(app, id, before);
         stream_stand_ins(app, region);
     }
     RedrawRequest_Raise(&app->redraw_request);
@@ -955,13 +960,14 @@ stream_run(
     return any;
 }
 
-bool
-app_world_stream_step(struct App* app)
+static bool
+stream_step(
+    struct App* app,
+    struct Ledger* ledger)
 {
     struct AppWorldStream* const s = &app->world_stream;
     bool any;
 
-    assert(app);
     if( !s->module )
         return false;
     stream_changes(app);
@@ -974,13 +980,20 @@ app_world_stream_step(struct App* app)
     stream_player(app);
     stream_facing(app);
     any = stream_come(app);
-    any |= stream_run(app, &app->ledger);
+    any |= stream_run(app, ledger);
     stream_near(app);
     if( app->rebuild_window.loc_anim_count > 0 && !App_WorldJobPending(app) )
         app_world_stream_anims(app);
     stream_whole(app);
     stream_tidy(app);
     return any;
+}
+
+bool
+app_world_stream_step(struct App* app)
+{
+    assert(app);
+    return stream_step(app, &app->ledger);
 }
 
 void
@@ -1046,6 +1059,18 @@ stream_start(struct App* app)
         (void)stream_perform(app, &command);
 }
 
+/* The largest window there will be, when `window` is the first. */
+static int
+stream_side(
+    struct WorldAsk const* ask,
+    struct WorldStreamWindow window)
+{
+    /* A list of squares may be followed by a longer one. */
+    int const least = ask->kind == WORLD_BUILD_CHUNKLIST ? APP_WORLD_SQUARES_SIDE : APP_WORLD_SIDE;
+
+    return window.side > least ? window.side : least;
+}
+
 void
 app_world_stream_want(
     struct App* app,
@@ -1056,14 +1081,22 @@ app_world_stream_want(
     assert(app);
     assert(ask->view == WORLDVIEW_ROOT);
     if( !app->world_stream.module )
-        stream_open(app, window.side > APP_WORLD_SIDE ? window.side : APP_WORLD_SIDE);
+        stream_open(app, stream_side(ask, window));
     assert(window.side <= app->world_stream.side_max);
     app->world_stream.built_in_place = false;
+    app->world_stream.t_want_us = TaskRunner_Now(&app->background_runner);
     /* One no region was made for: another is wanted in its place. */
     WorldAsk_Clear(&app->world_stream.ask);
     WorldAsk_Move(&app->world_stream.ask, ask);
     stream_want(app, window);
     stream_start(app);
+}
+
+bool
+app_world_stream_region_made(struct App* app)
+{
+    assert(app);
+    return app_world_region_named(app, app->world_stream.wanted)->units > 0;
 }
 
 void
@@ -1084,15 +1117,54 @@ app_world_stream_held(
         WorldStream_Held(app->world_stream.module, (uint32_t)packets);
 }
 
+/* One that refuses nothing. */
+static void
+stream_no_limit(struct Ledger* all)
+{
+    Ledger_Init(all, stream_no_clock, NULL);
+    Ledger_SetCounted(all, true);
+    Ledger_Open(all, 0, 1000);
+}
+
+/* A zone is being made, or read. */
+static bool
+stream_making(struct AppWorldStream const* s)
+{
+    for( int i = 0; i < s->slots; i++ )
+        if( s->zones[i].making )
+            return true;
+    return false;
+}
+
+bool
+App_WorldStreamFinish(
+    struct App* app,
+    int view_id)
+{
+    struct AppWorldStream* const s = &app->world_stream;
+    struct Ledger all;
+    bool any;
+
+    assert(app);
+    assert(view_id == WORLDVIEW_ROOT);
+    assert(s->module);
+    stream_no_limit(&all);
+    do
+    {
+        any = stream_step(app, &all);
+        app_deferred_run_all(app);
+        any |= stream_step(app, &all);
+    } while( any || TaskRunner_HasReady(&app->background_runner) );
+    return s->region == s->wanted && WorldStream_Walkable(s->module) && !stream_making(s);
+}
+
 /* All that can be done, now. */
 static void
 stream_drain(struct App* app)
 {
     struct Ledger all;
 
-    Ledger_Init(&all, stream_no_clock, NULL);
-    Ledger_SetCounted(&all, true);
-    Ledger_Open(&all, 0, 1000);
+    stream_no_limit(&all);
     for( bool any = true; any; )
     {
         WorldStream_Frame(app->world_stream.module);

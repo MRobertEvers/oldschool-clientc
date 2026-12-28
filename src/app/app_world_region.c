@@ -228,9 +228,9 @@ region_report(
     job->report.done = 1;
     if( head->failed > 0 )
         TORIRS_LOG(
-            "world_job: zone %d,%d: %d record(s) could not be read; made without them\n",
-            job->zone_x,
-            job->zone_z,
+            "world: window at zone %d,%d: %d record(s) could not be read; made without them\n",
+            region->at.base_x,
+            region->at.base_z,
             head->failed);
 }
 

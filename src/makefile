@@ -7239,12 +7239,19 @@ test-cs2-frame-settle: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/cs2_frame_settle_test $(TORIMEM_SRCS) game/test/cs2_frame_settle_test.c -lm
 	./$(OBJ_DIR)/cs2_frame_settle_test
 
+# A world run to its end (App_WorldStreamFinish) is for loads with no server and
+# edits of the map editor: its callers are these, and no other.
+WORLD_FINISH_CALLERS = app/app_world_load.c app/app_world_edit.c
 # No blocking IO outside tests: TaskRunner_Drain must appear only under */test/.
 check-no-drain:
 	@! grep -rn "TaskRunner_Drain" --include="*.c" --include="*.h" . \
 		| grep -v "/test/" | grep -v "task_runner.h" \
 		&& echo "check-no-drain: PASS (no runtime Drain)" \
 		|| (echo "check-no-drain: FAIL â runtime TaskRunner_Drain found" && exit 1)
+	@bad=$$(grep -rln "App_WorldStreamFinish(" --include="*.c" . | sed 's#^\./##' | grep -v "/test/" \
+		| grep -vxF app/app_world_stream.c $(foreach f,$(WORLD_FINISH_CALLERS),| grep -vxF $(f))); \
+		if [ -n "$$bad" ]; then echo "check-no-drain: FAIL -- App_WorldStreamFinish called in $$bad"; exit 1; fi
+	@echo "check-no-drain: PASS (a world is run to its end by $(WORLD_FINISH_CALLERS) alone)"
 
 # No switch inside a protothread body: PT_BEGIN is a switch on the resume
 # point and every await is a case label, so a nested switch captures the label

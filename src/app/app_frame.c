@@ -1661,6 +1661,21 @@ app_deferred_floor_pass_body(
     }
 }
 
+void
+app_deferred_run_all(struct App* app)
+{
+    assert(app);
+    assert(app->background_runner.queue);
+    assert(!app->background_runner.idle);
+    if( app->coop )
+        CoopBridge_Pump(app->coop, 0);
+    app->background_runner.idle = app_deferred_pump_loads;
+    app->background_runner.idle_ud = app;
+    (void)TaskRunner_RunUntil(&app->background_runner, 0);
+    app->background_runner.idle = NULL;
+    app->background_runner.idle_ud = NULL;
+}
+
 /* What the worker thread sent, taken in one place:
  * between frames as well as in them, as landed reads are. An App a test built by
  * hand has no thread and no bridge (App_Init makes them). */

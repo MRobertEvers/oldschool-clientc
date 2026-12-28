@@ -11,7 +11,7 @@
 #include "mem/torimem_toridraw.h"
 #include "app/app_internal.h"
 #include "render/minimap_bake.h"
-#include "engine/world_builder/world_rebuild_job.h"
+#include "app/app_world_region.h"
 #include "boot_telemetry.h"
 #include "platform/platform_web_telemetry.h"
 
@@ -23,8 +23,8 @@ struct WevDeckBox;
  * meshing. */
 #define APP_WORLD_MAP_SQUARE_MAX 16
 
-/* The gather's slice in the frame that builds it (app_world_local_load_poll):
- * the same couple of ms as App_RunOnce's floor. */
+/* A local load's slice in the frame that begins it: the same couple of ms as the
+ * frame's own. */
 #define APP_WORLD_LOCAL_LOAD_SLICE_US 2000u
 
 /* Private to this unit, declared up front so definition order is free. */
@@ -492,81 +492,63 @@ app_world_map_poll(struct App* app)
     RedrawRequest_Raise(&app->redraw_request);
 }
 
-/* Task_WorldLoad on_done trampoline: adapts the void* hook to App_WorldLoadFinish. */
 /*
- * A LOCAL LOAD ON THE BACKGROUND QUEUE.
+ * A LOCAL LOAD: a world with no server -- the reload keys, an offline start, a
+ * capture, every open of the map editor. It is wanted of the world stream like any
+ * other (app_world_stream.c). Its region is made in the frames' slices with the
+ * viewport saying "Loading"; the frame that finds it made has all the rest at once
+ * (App_WorldStreamFinish): there is nothing on the screen to keep smooth, and
+ * whoever loads one wants it whole.
  *
- * The load was one Task_WorldLoad on the parallel queue, and its last step
- * -- the build, every scene element of the squares, then the finish -- ran
- * 10 to 11 ms in one resume (the editor's reload, measured by the frame
- * contract's compute check). CPU work belongs on the background queue, so
- * the load is split the way the background rebuild splits it
- * (app_world_job.c): the GATHER runs there as a job, fanned out there and
- * given the floor and the slack, and the BUILD and FINISH are the frame's,
- * at the point the parallel pump used to finish the load (just after
- * App_PumpAsync). A load begun while another is still gathering replaces
- * it: the earlier gather is cancelled, its loaders run on into the cache.
- * The rebuild of the root view is listed in the pending index from the
- * begin to the finish (App_ViewRebuildBegin), so a continuation waits for
- * it by name.
+ * A load begun while another is under way takes its place. The rebuild of the root
+ * view is listed in the pending index from the begin to the commit
+ * (App_ViewRebuildBegin), so a continuation waits for it by name.
  */
 struct AppWorldLocalLoad
 {
+    /* The owner of the root view's built trigger. */
     struct ToriRS_TaskJob job;
-    /* The gather, while it has not ended (the job counts it). */
-    struct ToriRS_Task* gather;
-    int pending;
-    int chunk_count;
-    int chunks[WORLD_REBUILD_JOB_MAX_CHUNKS * 2];
     struct RS_Continuation rebuild;
+    /* From the begin to the commit, and until every zone of it is there. */
+    bool pending;
+    bool coming;
     /* App_RunOnce's serial when it began (TORIRS_REBUILD_TIMING's frames). */
     uint64_t begun_run_once;
 };
 
-static struct AppWorldLocalLoad*
-app_world_local_load(struct App* app)
-{
-    assert(app);
-    if( !app->world_local )
-    {
-        app->world_local = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*app->world_local));
-        assert(app->world_local);
-    }
-    return app->world_local;
-}
-
 /*
- * THE ONE PLACE A LOCAL LOAD ENDS: `built` (the frame built and finished it)
- * or cancelled. Unlisted as the root view's rebuild; built, the view's built
- * trigger fires; and the job ends as an owner.
+ * THE ONE PLACE A LOCAL LOAD ENDS: `built` (committed and finished) or let go. It is
+ * unlisted as the root view's rebuild; built, the view's built trigger fires; and
+ * the job ends as an owner.
  */
 static void
 app_world_local_load_end(
     struct App* app,
     int built)
 {
-    struct AppWorldLocalLoad* ll = app->world_local;
+    struct AppWorldLocalLoad* const ll = app->world_local;
 
-    assert(ll);
+    ll->pending = false;
     App_ViewRebuildEnd(app, &ll->rebuild, built);
     ToriRS_TaskJob_End(&ll->job, built);
 }
 
-/* Stop a gather still out (its loaders outlive it and end into the cache). */
-static void
-app_world_local_load_cancel(struct App* app)
+void
+app_world_local_load_let_go(struct App* app)
 {
-    struct AppWorldLocalLoad* ll = app->world_local;
-
-    assert(ll);
-    if( !ll->pending )
+    assert(app);
+    if( !app->world_local )
         return;
-    if( !ToriRS_TaskJob_Done(&ll->job) )
-        TaskWorldLoad_Cancel(app->background_runner.queue, ll->gather);
-    assert(ToriRS_TaskJob_Done(&ll->job));
-    ll->gather = NULL;
-    ll->pending = 0;
-    app_world_local_load_end(app, 0);
+    app->world_local->coming = false;
+    if( app->world_local->pending )
+        app_world_local_load_end(app, 0);
+}
+
+bool
+app_world_local_load_pending(struct App const* app)
+{
+    assert(app);
+    return app->world_local && app->world_local->pending;
 }
 
 static void
@@ -575,75 +557,69 @@ app_world_local_load_start(
     int const* chunks_xz,
     int chunk_count)
 {
-    struct AppWorldLocalLoad* ll = app_world_local_load(app);
+    struct AppWorldLocalLoad* ll = app->world_local;
+    struct WorldAsk ask = { .view = WORLDVIEW_ROOT };
 
-    assert(chunks_xz);
-    assert(chunk_count > 0);
-    assert(chunk_count <= WORLD_REBUILD_JOB_MAX_CHUNKS);
-    if( ll->pending )
+    if( !ll )
     {
-        TORIRS_LOG("world load: a local load still gathering is replaced by a newer one\n");
-        app_world_local_load_cancel(app);
+        ll = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*ll));
+        assert(ll);
+        app->world_local = ll;
     }
-    memcpy(ll->chunks, chunks_xz, sizeof(int) * 2 * (size_t)chunk_count);
-    ll->chunk_count = chunk_count;
-    ll->gather = CreateTask_WorldGather(
-        app->provider,
-        app->world_builder,
-        app->background_runner.queue,
-        ll->chunks,
-        ll->chunk_count,
-        -1,
-        -1,
-        104,
-        NULL,
-        NULL);
-    ll->pending = 1;
+    if( ll->pending )
+        TORIRS_LOG("world load: a local load under way is replaced by a newer one\n");
+    app_world_local_load_let_go(app);
+    ll->pending = true;
+    ll->coming = true;
     ll->begun_run_once = app->frame_clock.serial.run_once;
-    App_ViewRebuildBegin(app, &ll->rebuild, WORLDVIEW_ROOT, ToriRS_TaskJobOwner(&ll->job, "the local world load"));
-    /* No deadline of its own: nothing waits on a local load but the frame
-     * that shows it, and the background queue gets its floor every frame. */
-    /* The job's root on the deferred queue (the background runner); its poll
-     * gives it a slice of its own (App_TaskJobStep). */
-    ToriRS_TaskJob_Start(&ll->job, &app->background_runner, ll->gather);
+    App_ViewRebuildBegin(
+        app, &ll->rebuild, WORLDVIEW_ROOT, ToriRS_TaskJobOwner(&ll->job, "the local world load"));
+    WorldAsk_Squares(&ask, chunks_xz, chunk_count);
+    App_WorldAskRules(app, &ask);
+    WorldAsk_TakeVarps(&ask, &app->varps);
+    app_world_stream_want(app, &ask);
+}
+
+void
+app_world_local_load_commit(
+    struct App* app,
+    WorldStreamId region,
+    WorldStreamId before)
+{
+    struct Worldview* const root = WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT);
+
+    assert(app_world_local_load_pending(app));
+    App_WorldDrainEntityRemovedFor(app, root->world);
+    app_world_region_commit(app, region, before);
+    App_ClientTriggersSwapped(region);
+    App_WorldLoadFinish(app);
+    App_WorldMapPrebakeDrop();
+    app_world_local_load_end(app, 1);
 }
 
 void
 app_world_local_load_poll(struct App* app)
 {
-    struct AppWorldLocalLoad* ll;
+    struct AppWorldLocalLoad* const ll = app->world_local;
 
     assert(app);
-    ll = app->world_local;
-    if( !ll || !ll->pending )
+    if( !ll || !ll->coming )
         return;
-    /*
-     * The gather's turn HERE, ahead of the check, in the frame that builds:
-     * the floor slice runs after the frame body (App_RunOnce), so a gather
-     * begun in this frame that ends in that floor -- every warm editor load
-     * -- was built only by the NEXT frame's poll, a frame (~20 ms) owed
-     * between the two stages for nothing. Only the job's own tree (App_TaskJobStep):
-     * the rest of the deferred queue -- continuations, saves -- keeps its
-     * slice after the draw. A gather waiting on reads moves on in the floor
-     * and the slack as before.
-     */
-    if( !ToriRS_TaskJob_Done(&ll->job) )
-        App_TaskJobStep(app, &ll->job, app_background_deadline(app, APP_WORLD_LOCAL_LOAD_SLICE_US));
-    if( !ToriRS_TaskJob_Done(&ll->job) )
+    /* A slice here, ahead of the frame's own: a region whose records are all
+     * resident, as an editor's reload has them, is in this frame's picture. */
+    if( ll->pending && !app_world_stream_region_made(app) )
+        app_deferred_floor_pass(
+            app, app_background_deadline(app, APP_WORLD_LOCAL_LOAD_SLICE_US));
+    if( ll->pending && !app_world_stream_region_made(app) )
         return;
-    ll->gather = NULL;
-    ll->pending = 0;
-    /* The build and the finish, in the order Task_WorldLoad ran them. */
-    App_WorldBuildPrepare(app, app->world_builder);
-    App_WorldStreamLeave(app);
-    WorldLoad_Build(app->world_builder, ll->chunks, ll->chunk_count, -1, -1, 104, NULL);
-    App_WorldStreamBuilt(app);
-    App_WorldBuildCachesCleanup(app);
-    App_WorldLoadFinish(app);
+    if( !App_WorldStreamFinish(app, WORLDVIEW_ROOT) )
+        return;
+    ll->coming = false;
     if( WorldBuilder_TimingOn() )
-        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: local load built %llu frame(s) after it began\n",
+        TORI_TELEM_LINE(
+            REBUILD_TIMING,
+            "rebuild_timing: local load built %llu frame(s) after it began\n",
             (unsigned long long)(app->frame_clock.serial.run_once - ll->begun_run_once));
-    app_world_local_load_end(app, 1);
 }
 
 void
@@ -652,17 +628,14 @@ app_world_local_load_free(struct App* app)
     assert(app);
     if( !app->world_local )
         return;
-    app_world_local_load_cancel(app);
+    app_world_local_load_let_go(app);
     ToriMem_Free(ToriMem_Process(), app->world_local);
     app->world_local = NULL;
 }
 
-/* Start a local load for a chunk list; never blocks. Its gather runs on the
- * background queue, and App_WorldLoadFinish runs in the frame that finds it
- * ended (app_world_local_load_poll). Reused by the reload hotkey and the
- * first-load trigger; assets already cached make a reload near-instant.
- * chunks == NULL -> the configured/default map. The REBUILD_NORMAL packet
- * task queues its own load (it awaits it) rather than calling here. */
+/* Start a local load for a list of squares; never blocks (THE LOCAL LOAD, above).
+ * Reused by the reload hotkey and the first-load trigger; records already here make
+ * a reload near-instant. NULL: the configured or default map. */
 void
 app_world_load_begin(
     struct App* app,
@@ -675,8 +648,7 @@ app_world_load_begin(
      * that rebuild is moot (and its commit would build over this one). */
     App_WorldJobCancel(app, "offline load");
 
-    /* Same seam as CacheProvider_TrimDerivedCaches inside Task_WorldLoad:
-     * previous scene's instance bases are no longer live. */
+    /* The scene that goes has no instance bases to come. */
     TorirsModelInstCache_Clear(&app->model_inst_cache);
 
     if( !chunks_xz )
@@ -790,9 +762,8 @@ app_world_load_begin(
     App_WorldDrainEntityRemoved(app);
 
     /* The side-apps' copy of the squares, before the load runs: an editor
-     * boot seeds the provider from the content tree it edits, and
-     * Task_WorldLoad skips a square the provider already holds
-     * (app_mapeditor_app.c). */
+     * boot seeds the provider from the content tree it edits, and a square
+     * the provider holds is not loaded (app_mapeditor_app.c). */
     SideApps_WorldLoad(app->side_apps, SIDE_APP_WORLD_LOAD_SQUARES, app_side_app_host(app), chunks_xz, chunk_pair_count);
 
     app_world_local_load_start(app, chunks_xz, chunk_pair_count);

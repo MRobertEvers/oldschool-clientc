@@ -811,6 +811,7 @@ App_WorldJobStart(
 
     now = TaskRunner_Now(&app->background_runner);
 
+    app_world_local_load_let_go(app);
     WorldRebuildJob_Begin(job, chunks_xz, chunk_count, zone_x, zone_z, zones, now);
     /* Listed as the rebuild of the root view until its commit or cancel, and
      * the owner of the root view's built trigger for as long (the job's end,
