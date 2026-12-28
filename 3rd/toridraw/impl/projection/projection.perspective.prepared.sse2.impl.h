@@ -77,6 +77,7 @@
  * simply not needed here.
  */
 
+#include "graphics/sse2_41compat.h"
 #include <assert.h>
 #include <emmintrin.h>
 #include <limits.h>
@@ -299,13 +300,13 @@ toridraw_projection_prepared_core(
         __m128 const fzf =
             _mm_add_ps(_mm_mul_ps(fyr, f_scp), _mm_mul_ps(fzs, f_ccp));
 
-        __m128i const izf = _mm_cvttps_epi32(fzf);
+        __m128i const izf = projection_cvttps_epi32(fzf);
 
         if( want_ortho )
         {
             _mm_storeu_si128((__m128i*)&orthographic_vertices_x[i], xs);
             _mm_storeu_si128(
-                (__m128i*)&orthographic_vertices_y[i], _mm_cvttps_epi32(fys));
+                (__m128i*)&orthographic_vertices_y[i], projection_cvttps_epi32(fys));
             _mm_storeu_si128((__m128i*)&orthographic_vertices_z[i], izf);
         }
 
@@ -318,8 +319,8 @@ toridraw_projection_prepared_core(
         __m128 const rz =
             _mm_mul_ps(_mm_rcp_ps(_mm_cvtepi32_ps(izf)), f_fov);
 
-        __m128i final_x = _mm_cvttps_epi32(_mm_mul_ps(fxs, rz));
-        __m128i final_y = _mm_cvttps_epi32(_mm_mul_ps(fys, rz));
+        __m128i final_x = projection_cvttps_epi32(_mm_mul_ps(fxs, rz));
+        __m128i final_y = projection_cvttps_epi32(_mm_mul_ps(fys, rz));
 
         if( want_clip )
         {
@@ -327,7 +328,7 @@ toridraw_projection_prepared_core(
             __m128i const not_clipped = _mm_xor_si128(clipped, v_ones);
             __m128i const fix =
                 _mm_and_si128(_mm_cmpeq_epi32(final_x, v_neg5000), not_clipped);
-            __m128i const y_scaled = _mm_cvttps_epi32(_mm_mul_ps(fys, f_fov));
+            __m128i const y_scaled = projection_cvttps_epi32(_mm_mul_ps(fys, f_fov));
 
             final_x = _mm_or_si128(
                 _mm_and_si128(fix, v_neg5001), _mm_andnot_si128(fix, final_x));

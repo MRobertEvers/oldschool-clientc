@@ -2,6 +2,7 @@
 #define PROJECTION_ZDIV_SIMD_SSE2_U_C
 
 #if defined(__SSE2__) && !defined(SSE2_DISABLED) && !defined(__SSE4_1__)
+#include "graphics/sse2_41compat.h"
 #include <assert.h>
 #include <emmintrin.h>
 #include <limits.h>
@@ -41,8 +42,8 @@ projection_zdiv_sse2_apply_clip(
     __m128 fdivx = _mm_mul_ps(fx, rcp_z);
     __m128 fdivy = _mm_mul_ps(_mm_cvtepi32_ps(vsy), rcp_z);
 
-    __m128i divx_i = _mm_cvttps_epi32(fdivx);
-    __m128i divy_i = _mm_cvttps_epi32(fdivy);
+    __m128i divx_i = projection_cvttps_epi32(fdivx);
+    __m128i divy_i = projection_cvttps_epi32(fdivy);
 
     __m128i eq_neg5000 = _mm_cmpeq_epi32(divx_i, v_neg5000);
     __m128i not_clipped_mask = _mm_xor_si128(clipped_mask, _mm_set1_epi32(-1));
@@ -81,8 +82,8 @@ projection_zdiv_sse2_apply_noclip(
     __m128 fdivx = _mm_mul_ps(fx, rcp_z);
     __m128 fdivy = _mm_mul_ps(_mm_cvtepi32_ps(vsy), rcp_z);
 
-    __m128i divx_i = _mm_cvttps_epi32(fdivx);
-    __m128i divy_i = _mm_cvttps_epi32(fdivy);
+    __m128i divx_i = projection_cvttps_epi32(fdivx);
+    __m128i divy_i = projection_cvttps_epi32(fdivy);
 
     *out_final_x = divx_i;
     *out_final_y = divy_i;

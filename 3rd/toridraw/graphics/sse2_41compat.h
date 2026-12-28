@@ -1,6 +1,10 @@
 #ifndef SSE2_41COMPAT_H
 #define SSE2_41COMPAT_H
 
+#if defined(__wasm_simd128__)
+#include <wasm_simd128.h>
+#endif
+
 #if defined(__SSE4_1__)
 #include <smmintrin.h>
 
@@ -35,6 +39,23 @@ mullo_epi32_sse2(__m128i a, __m128i b)
 // }
 
 #endif
+
+/**
+ * _mm_cvttps_epi32, except that Emscripten's is a loop over the four values with
+ * three range tests in each. WebAssembly has the conversion as one instruction.
+ *
+ * They differ only on a value no int can hold: this one gives the nearest int,
+ * x86 gives INT_MIN. A caller must not depend on which.
+ */
+static inline __m128i
+projection_cvttps_epi32(__m128 v)
+{
+#if defined(__wasm_simd128__)
+    return (__m128i)wasm_i32x4_trunc_sat_f32x4((v128_t)v);
+#else
+    return _mm_cvttps_epi32(v);
+#endif
+}
 
 static inline __m128i
 projection_cvtepi16_epi32_lo64(__m128i v)
