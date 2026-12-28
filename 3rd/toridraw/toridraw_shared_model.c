@@ -242,8 +242,8 @@ struct ToriDraw_SharedFaces
      * One block for the thirteen face arrays above, and one for the template
      * arrays (its face_infos words included, flagged SHARED so only the block
      * frees them), when the set was cut from a lender on this side
-     * (shared_faces_pack_*). NULL for a set read off the wire, whose arrays
-     * are one allocation each.
+     * (shared_faces_pack_*). A set read off the wire has all of them in
+     * face_block. NULL: there are none.
      */
     void* face_block;
     void* template_block;
@@ -1073,32 +1073,11 @@ ToriDraw_SharedFacesRelease(struct ToriDraw_SharedFaces* faces)
     *link = faces->next;
     store->count--;
 
-    /* One block or one allocation per array, by how the set was made. */
-    if( faces->template_block )
-        TORIDRAW_FREE(faces->template_block);
-    else
-    {
-        TORIDRAW_FREE(faces->template_vertices_x);
-        TORIDRAW_FREE(faces->template_vertices_y);
-        TORIDRAW_FREE(faces->template_vertices_z);
-        TORIDRAW_FREE(faces->template_face_colors_a);
-        TORIDRAW_FREE(faces->template_face_colors_b);
-        TORIDRAW_FREE(faces->template_face_colors_c);
-    }
+    TORIDRAW_FREE(faces->template_block);
     if( faces->template_colours )
         ToriDraw_LitColoursRelease(faces->template_colours);
-    /* Shared (in the block) words are left; the wire's own are freed. */
-    ToriDraw_FaceInfosFree(&faces->template_face_infos);
     TORIDRAW_FREE(faces->template_cold);
-
-    if( faces->face_block )
-        TORIDRAW_FREE(faces->face_block);
-    else
-    {
-#define TORIDRAW_SHARED_FACES_FREE(field) TORIDRAW_FREE(faces->field);
-        TORIDRAW_SHARED_FACE_FIELDS(TORIDRAW_SHARED_FACES_FREE)
-#undef TORIDRAW_SHARED_FACES_FREE
-    }
+    TORIDRAW_FREE(faces->face_block);
     TORIDRAW_FREE(faces);
 }
 
@@ -1213,6 +1192,83 @@ ToriDraw_WireSharedFacesPut(
         ToriDraw_WirePut(out, faces->template_cold, sizeof(*faces->template_cold));
 }
 
+/* An array as ToriDraw_WirePutArray wrote it, into `block` at `*at`, and `*at` past it;
+ * NULL, there is none. Without a block it is only measured. */
+static void*
+shared_faces_wire_array(
+    struct ToriDraw_WireIn* in,
+    size_t bytes,
+    unsigned char* block,
+    size_t* at)
+{
+    unsigned char* dst = NULL;
+    void const* src;
+
+    if( !ToriDraw_WireGetI32(in) || bytes == 0 )
+        return NULL;
+    src = ToriDraw_WireTake(in, bytes);
+    if( block )
+    {
+        dst = block + *at;
+        memcpy(dst, src, bytes);
+    }
+    *at += shared_faces_slice(bytes);
+    return dst;
+}
+
+/* A set off the wire into `faces`, its arrays into `block`; the bytes they take. */
+static size_t
+shared_faces_wire_read(
+    struct ToriDraw_WireIn* in,
+    struct ToriDraw_SharedFaces* faces,
+    unsigned char* block)
+{
+    size_t at = 0;
+    size_t vb;
+    size_t cb;
+
+    faces->face_count = ToriDraw_WireGetI32(in);
+    faces->textured_face_count = ToriDraw_WireGetI32(in);
+#define SHARED_FACES_WIRE_GET(field)                                                               \
+    faces->field = shared_faces_wire_array(in, SHARED_FACES_FIELD_BYTES(faces, field), block, &at);
+    TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_WIRE_GET)
+#undef SHARED_FACES_WIRE_GET
+    faces->has_template = ToriDraw_WireGetI32(in) != 0;
+    if( !faces->has_template )
+        return at;
+    ToriDraw_WireGet(in, &faces->template_model, sizeof(faces->template_model));
+    vb = (size_t)faces->template_model.vertex_count * sizeof(vertexint_t);
+    cb = (size_t)faces->template_model.face_count * sizeof(hsl16_t);
+    faces->template_vertices_x = shared_faces_wire_array(in, vb, block, &at);
+    faces->template_vertices_y = shared_faces_wire_array(in, vb, block, &at);
+    faces->template_vertices_z = shared_faces_wire_array(in, vb, block, &at);
+    faces->template_face_colors_a = shared_faces_wire_array(in, cb, block, &at);
+    faces->template_face_colors_b = shared_faces_wire_array(in, cb, block, &at);
+    faces->template_face_colors_c = shared_faces_wire_array(in, cb, block, &at);
+    {
+        struct ToriDraw_FaceInfos* const fi = &faces->template_face_infos;
+
+        fi->count = (uint32_t)ToriDraw_WireGetI32(in);
+        fi->flags = (uint32_t)ToriDraw_WireGetI32(in);
+        assert(fi->count == (uint32_t)faces->template_model.face_count);
+        fi->words = shared_faces_wire_array(
+            in, (size_t)ToriDraw_FaceInfosWordCount(fi->count) * sizeof(uint32_t), block, &at);
+        fi->flags = fi->words ? fi->flags | TORIDRAW_FACEINFOS_SHARED : 0u;
+    }
+    if( ToriDraw_WireGetI32(in) )
+    {
+        void const* const cold = ToriDraw_WireTake(in, sizeof(*faces->template_cold));
+
+        if( block )
+        {
+            faces->template_cold = TORIDRAW_MALLOC(sizeof(*faces->template_cold));
+            assert(faces->template_cold);
+            memcpy(faces->template_cold, cold, sizeof(*faces->template_cold));
+        }
+    }
+    return at;
+}
+
 void
 ToriDraw_WireSharedFacesGet(
     struct ToriDraw_WireIn* in,
@@ -1220,64 +1276,30 @@ ToriDraw_WireSharedFacesGet(
     int64_t key)
 {
     struct ToriDraw_SharedFaces* faces;
+    struct ToriDraw_WireIn past;
+    size_t total;
     size_t bucket;
 
     assert(in);
     assert(store);
     faces = TORIDRAW_CALLOC(1, sizeof(*faces));
     assert(faces);
-    faces->face_count = ToriDraw_WireGetI32(in);
-    faces->textured_face_count = ToriDraw_WireGetI32(in);
-#define SHARED_FACES_WIRE_GET(field)                                                               \
-    faces->field = ToriDraw_WireGetArray(in, SHARED_FACES_FIELD_BYTES(faces, field));
-    TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_WIRE_GET)
-#undef SHARED_FACES_WIRE_GET
-    faces->has_template = ToriDraw_WireGetI32(in) != 0;
-    if( faces->has_template )
-    {
-        int vc;
-        int fc;
-
-        ToriDraw_WireGet(in, &faces->template_model, sizeof(faces->template_model));
-        vc = faces->template_model.vertex_count;
-        fc = faces->template_model.face_count;
-        faces->template_vertices_x = ToriDraw_WireGetArray(in, (size_t)vc * sizeof(vertexint_t));
-        faces->template_vertices_y = ToriDraw_WireGetArray(in, (size_t)vc * sizeof(vertexint_t));
-        faces->template_vertices_z = ToriDraw_WireGetArray(in, (size_t)vc * sizeof(vertexint_t));
-        faces->template_face_colors_a = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
-        faces->template_face_colors_b = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
-        faces->template_face_colors_c = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
-        faces->template_face_infos = ToriDraw_WireFaceInfosGet(in);
-        assert(faces->template_face_infos.count == (uint32_t)fc);
-        if( ToriDraw_WireGetI32(in) )
-        {
-            faces->template_cold = TORIDRAW_MALLOC(sizeof(*faces->template_cold));
-            assert(faces->template_cold);
-            ToriDraw_WireGet(in, faces->template_cold, sizeof(*faces->template_cold));
-        }
-    }
+    past = *in;
+    total = shared_faces_wire_read(&past, faces, NULL);
     if( shared_faces_find(store, key) )
     {
         /* The store already lends a set under this key: an earlier part of
          * the same world named it (each part names its keys again; the keys
-         * are per world, World_ArenaKey). Placements borrow that one; the
-         * copy read here goes. */
-        faces->lenders = 1;
-        faces->store = NULL;
-#define SHARED_FACES_DROP(field) TORIDRAW_FREE(faces->field);
-        TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_DROP)
-#undef SHARED_FACES_DROP
-        TORIDRAW_FREE(faces->template_vertices_x);
-        TORIDRAW_FREE(faces->template_vertices_y);
-        TORIDRAW_FREE(faces->template_vertices_z);
-        TORIDRAW_FREE(faces->template_face_colors_a);
-        TORIDRAW_FREE(faces->template_face_colors_b);
-        TORIDRAW_FREE(faces->template_face_colors_c);
-        ToriDraw_FaceInfosFree(&faces->template_face_infos);
-        TORIDRAW_FREE(faces->template_cold);
+         * are per world, World_ArenaKey). Placements borrow that one. */
         TORIDRAW_FREE(faces);
+        *in = past;
         return;
     }
+    faces->face_block = TORIDRAW_MALLOC(total > 0 ? total : 8u);
+    assert(faces->face_block);
+    assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(faces->face_block));
+    (void)shared_faces_wire_read(in, faces, faces->face_block);
+    assert(in->at == past.at);
     /* Installed with no lender: the placement that named it lends it next
      * (ToriDraw_WireLentGet), before anything could release it. */
     bucket = shared_model_bucket(key);

@@ -15,8 +15,10 @@
  * sharelight)` in Client-TS -- so this pins that ours does too: twelve arrays
  * lent, face_infos always the placement's own.
  */
+#include "toridraw_alloc.h"
 #include "toridraw_model.h"
 #include "toridraw_shared_model.h"
+#include "toridraw_wire.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -481,6 +483,105 @@ test_face_infos_pack_and_hidden_mask(void)
     CHECK(fi.words == NULL);
 }
 
+static int g_allocs;
+static struct ToriDraw_Allocator g_plain;
+
+static void*
+counted_malloc(
+    size_t size,
+    void* user)
+{
+    g_allocs++;
+    return g_plain.malloc_fn(size, user);
+}
+
+static void*
+counted_calloc(
+    size_t count,
+    size_t size,
+    void* user)
+{
+    g_allocs++;
+    return g_plain.calloc_fn(count, size, user);
+}
+
+/* A set read off the wire: its placements are the ones of the set it was written from,
+ * its arrays are one block, and a set the store has already is only stepped over. */
+static void
+test_set_off_the_wire(void)
+{
+    struct ToriDraw_SharedFacesStore* store = ToriDraw_SharedFacesStoreNew();
+    struct ToriDraw_SharedFacesStore* other = ToriDraw_SharedFacesStoreNew();
+    struct ToriDraw_Model* m = make_placement();
+    struct ToriDraw_Allocator counted;
+    struct ToriDraw_WireOut out = { 0 };
+    struct ToriDraw_WireIn in;
+    struct ToriDraw_ModelHandle lender;
+    struct ToriDraw_ModelHandle here;
+    struct ToriDraw_ModelHandle there;
+    struct ToriDraw_Model* a;
+    struct ToriDraw_Model* b;
+    int types[TEST_FACE_COUNT] = { 0, 1 };
+    int64_t const key = 77;
+    size_t one;
+
+    m->face_colors_a = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_a));
+    m->face_colors_b = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_b));
+    m->face_colors_c = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_c));
+    m->face_colors_b[1] = 9;
+    m->face_infos = ToriDraw_FaceInfosPackInts(types, TEST_FACE_COUNT);
+    lender = ToriDraw_SharedFacesStoreBorrow(store, key, ToriDraw_ModelHandleOwned(m));
+    here = ToriDraw_SharedFacesStoreClone(store, key, false);
+
+    ToriDraw_WireOutGrow(&out, 64);
+    ToriDraw_WireSharedFacesPut(&out, here.u.lent);
+    one = out.at;
+    ToriDraw_WireSharedFacesPut(&out, here.u.lent);
+
+    g_plain = g_toridraw_allocator;
+    counted = g_plain;
+    counted.malloc_fn = counted_malloc;
+    counted.calloc_fn = counted_calloc;
+    ToriDraw_SetAllocator(&counted);
+    ToriDraw_WireIn(&in, out.base, out.at);
+    ToriDraw_WireSharedFacesGet(&in, other, key);
+    CHECK(in.at == one);
+    CHECK(g_allocs == 2);
+    there = ToriDraw_SharedFacesStoreClone(other, key, false);
+    ToriDraw_WireSharedFacesGet(&in, other, key);
+    CHECK(in.at == out.at);
+    CHECK(ToriDraw_SharedFacesStoreCount(other) == 1);
+    ToriDraw_SetAllocator(&g_plain);
+
+    CHECK(there.kind == TORIDRAWMK_MODEL_LENT_FACES);
+    a = ToriDraw_ModelLentFacesPrivate(here);
+    b = ToriDraw_ModelLentFacesPrivate(there);
+    CHECK(b->vertex_count == a->vertex_count && b->face_count == a->face_count);
+    CHECK(
+        TORIDRAW_VERTEX_ARRAY_ALIGNED(b->vertices_x) &&
+        TORIDRAW_VERTEX_ARRAY_ALIGNED(b->vertices_z));
+    CHECK(memcmp(a->vertices_x, b->vertices_x, 4 * sizeof(*a->vertices_x)) == 0);
+    CHECK(
+        memcmp(
+            a->face_indices_c, b->face_indices_c, TEST_FACE_COUNT * sizeof(*a->face_indices_c)) ==
+        0);
+    CHECK(memcmp(a->face_colors, b->face_colors, TEST_FACE_COUNT * sizeof(*a->face_colors)) == 0);
+    CHECK(
+        memcmp(a->face_colors_b, b->face_colors_b, TEST_FACE_COUNT * sizeof(*a->face_colors_b)) ==
+        0);
+    CHECK(!b->face_textures);
+    CHECK(ToriDraw_FaceInfosTypeAt(b->face_infos, 1) == 1);
+    CHECK(!ToriDraw_FaceInfosOwned(b->face_infos));
+
+    ToriDraw_ModelHandleFree(there);
+    CHECK(ToriDraw_SharedFacesStoreCount(other) == 0);
+    ToriDraw_ModelHandleFree(here);
+    ToriDraw_ModelHandleFree(lender);
+    ToriDraw_WireOutFree(&out);
+    ToriDraw_SharedFacesStoreFree(other);
+    ToriDraw_SharedFacesStoreFree(store);
+}
+
 int
 main(void)
 {
@@ -489,6 +590,7 @@ main(void)
     test_acquire_hands_back_a_shared_handle();
     test_clone_vertex_arrays_are_aligned();
     test_clone_shares_face_infos_until_written();
+    test_set_off_the_wire();
     test_lit_colours_interned_by_content();
     test_lit_colours_churn();
     test_face_infos_pack_and_hidden_mask();
