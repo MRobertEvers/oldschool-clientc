@@ -127,10 +127,20 @@ struct Awaiter
     struct ToriRS_Task task;
     struct pt pt;
     struct CoopBridge* coop;
-    struct CoopJob job;
+    struct SealedAnswer answer;
     int* parts;
     int* steps;
 };
+
+/* A part that came: counted. */
+static void
+count_part(
+    void* user,
+    struct CoopParcel* part)
+{
+    ++*(int*)user;
+    CoopParcel_Free(part);
+}
 
 static enum ToriRS_TaskStep
 awaiter_step(
@@ -138,29 +148,18 @@ awaiter_step(
     struct ToriRS_Pass* pass)
 {
     struct Awaiter* const self = (struct Awaiter*)task;
-    struct CoopParcel* part;
 
-    (void)pass;
     ++*self->steps;
     PT_BEGIN(&self->pt);
-    CoopJob_Start(self->coop, &self->task, &self->job, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(LONG_EFFECT),
-        sound(g_long));
-    for( ;; )
-    {
-        TASK_AWAIT_PART(self, &self->job);
-        part = CoopJob_TakePart(&self->job);
-        if( !part )
-            break;
-        ++*self->parts;
-        CoopParcel_Free(part);
-    }
+    TASK_AWAIT_TASK(self,
+        CreateTask_SealedParts(self->coop, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(LONG_EFFECT), sound(g_long),
+            count_part, self->parts, &self->answer));
     PT_END(&self->pt);
 }
 
 static void
 awaiter_free(struct ToriRS_Task* task)
 {
-    CoopJob_End(&((struct Awaiter*)task)->job);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
@@ -340,7 +339,6 @@ struct Reader
     struct ToriRS_Task task;
     struct pt pt;
     struct CoopBridge* coop;
-    struct CoopJob job;
     struct SealedAnswer answer;
     int now;
     int at;
@@ -354,9 +352,7 @@ reader_step(
     struct ToriRS_Pass* pass)
 {
     struct Reader* const self = (struct Reader*)task;
-    struct CoopParcel* part;
 
-    (void)pass;
     PT_BEGIN(&self->pt);
     /* Those that somebody waits for now, each a task that answers once. */
     for( self->at = 0; self->now && self->at < 2; self->at++ )
@@ -371,29 +367,18 @@ reader_step(
     }
     if( self->now )
         PT_EXIT(&self->pt);
-    {
-        struct CoopSampleId ids[2] = { { 1, self->samples[0] }, { 1, self->samples[1] } };
-
-        CoopJob_Start(self->coop, &self->task, &self->job, COOP_KIND_SAMPLE_DECODE, 0,
-            CoopSampleDecode_In(&g_profile, 0, ids, 2));
-    }
-    for( ;; )
-    {
-        TASK_AWAIT_PART(self, &self->job);
-        part = CoopJob_TakePart(&self->job);
-        if( !part )
-            break;
-        ++*self->parts;
-        CoopParcel_Free(part);
-    }
-    CHECK(CoopJob_Status(&self->job) == COOP_OK, "it ended well");
+    TASK_AWAIT_TASK(self,
+        CreateTask_SealedParts(self->coop, COOP_KIND_SAMPLE_DECODE, 0,
+            CoopSampleDecode_In(&g_profile, 0,
+                (struct CoopSampleId[2]){ { 1, self->samples[0] }, { 1, self->samples[1] } }, 2),
+            count_part, self->parts, &self->answer));
+    CHECK(self->answer.status == COOP_OK, "it ended well");
     PT_END(&self->pt);
 }
 
 static void
 reader_free(struct ToriRS_Task* task)
 {
-    CoopJob_End(&((struct Reader*)task)->job);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 

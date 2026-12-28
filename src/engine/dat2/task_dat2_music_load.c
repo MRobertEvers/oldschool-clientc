@@ -226,17 +226,51 @@ struct Task_Dat2MusicLoad
     int pending;
     struct SealedAnswer unpacked;
 
-    /** The samples the song plays that the bank did not hold, and a job for
-     *  every COOP_SAMPLES_MAX of them; `job_at` is the one being awaited. */
+    /** The samples the song plays that the bank did not hold, and how each
+     *  COOP_SAMPLES_MAX of them that are decoded together ended. */
     struct CoopSampleId* samples;
     int sample_count;
-    struct CoopJob* jobs;
-    int job_count;
-    int job_at;
+    struct SealedAnswer* decoded;
 
     int retained[TORIRS_MUSIC_MAX_PATCHES];
     int retained_count;
 };
+
+/* A decoded sample into the bank, unless another song's put it there
+ * meanwhile. A percussion render that came out empty is not kept. Takes `part`. */
+static void
+install_sample(
+    void* user,
+    struct CoopParcel* part)
+{
+    struct Task_Dat2MusicLoad* const task = user;
+    struct CoopSampleDecodeOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopSampleDecodeOut);
+    int const table = sample_table(out->sample);
+    int16_t* samples = NULL;
+
+    if( out->result == COOP_SAMPLE_NO_SETUP && !task->setup_said )
+    {
+        task->setup_said = true;
+        if( task->rs2012_audio )
+            TORIRS_ERR("music: rev-727 setup index 14:%d is absent or invalid for QBD song %d\n",
+                RS2012_SAMPLE_SETUP_ID, task->song_id);
+        else
+            TORIRS_LOG("music: no Vorbis setup (index 14 archive 0); samples will be absent\n");
+    }
+    if( out->result != COOP_SAMPLE_DECODED || (out->sample.effect && out->sample_count == 0) ||
+        ToriRS_SoundBank_FindSample(&task->player->bank, table, out->sample.id) )
+    {
+        CoopParcel_Free(part);
+        return;
+    }
+    if( out->sample_count > 0 )
+        samples = ToriMem_Memdup(ToriMem_Assets(), COOP_PARCEL_READ_AT(part, out->samples, int16_t),
+            (size_t)out->sample_count * sizeof(int16_t));
+    /* The bank takes the samples, kept or not. */
+    (void)ToriRS_SoundBank_AddSample(&task->player->bank, table, out->sample.id, samples, out->sample_count,
+        out->sample_rate, out->loop_start, out->loop_end, out->loop != 0);
+    CoopParcel_Free(part);
+}
 
 /* Every sample the song's instruments play that the bank does not hold, each
  * once: instruments share samples, and only the song sees the whole set
@@ -280,54 +314,27 @@ list_samples(struct Task_Dat2MusicLoad* task)
 static void
 start_decodes(struct Task_Dat2MusicLoad* task)
 {
+    int batches;
     /* Foreign samples cannot be decoded with OSRS archive 0. */
     int const setup_id = task->rs2012_audio ? RS2012_SAMPLE_SETUP_ID : 0;
 
     if( task->sample_count == 0 )
         return;
-    task->job_count = (task->sample_count + COOP_SAMPLES_MAX - 1) / COOP_SAMPLES_MAX;
-    task->jobs = ToriMem_Calloc(ToriMem_Assets(), (size_t)task->job_count, sizeof(*task->jobs));
-    assert(task->jobs);
-    for( int i = 0; i < task->job_count; i++ )
+    batches = (task->sample_count + COOP_SAMPLES_MAX - 1) / COOP_SAMPLES_MAX;
+    task->decoded = ToriMem_Calloc(ToriMem_Assets(), (size_t)batches, sizeof(*task->decoded));
+    assert(task->decoded);
+    for( int i = 0; i < batches; i++ )
     {
         int const first = i * COOP_SAMPLES_MAX;
         int const left = task->sample_count - first;
 
-        CoopJob_Start(task->bc->base.coop, &task->task, &task->jobs[i], COOP_KIND_SAMPLE_DECODE, 0,
-            CoopSampleDecode_In(CacheProvider_Profile(&task->bc->base), setup_id, &task->samples[first],
-                left < COOP_SAMPLES_MAX ? left : COOP_SAMPLES_MAX));
+        Task_Spawn(&task->task,
+            CreateTask_SealedParts(task->bc->base.coop, COOP_KIND_SAMPLE_DECODE, 0,
+                CoopSampleDecode_In(CacheProvider_Profile(&task->bc->base), setup_id, &task->samples[first],
+                    left < COOP_SAMPLES_MAX ? left : COOP_SAMPLES_MAX),
+                install_sample, task, &task->decoded[i]),
+            &task->pending);
     }
-}
-
-/* A decoded sample into the bank, unless another song's put it there
- * meanwhile. A percussion render that came out empty is not kept. */
-static void
-install_sample(
-    struct Task_Dat2MusicLoad* task,
-    struct CoopParcel const* part)
-{
-    struct CoopSampleDecodeOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopSampleDecodeOut);
-    int const table = sample_table(out->sample);
-    int16_t* samples = NULL;
-
-    if( out->result == COOP_SAMPLE_NO_SETUP && !task->setup_said )
-    {
-        task->setup_said = true;
-        if( task->rs2012_audio )
-            TORIRS_ERR("music: rev-727 setup index 14:%d is absent or invalid for QBD song %d\n",
-                RS2012_SAMPLE_SETUP_ID, task->song_id);
-        else
-            TORIRS_LOG("music: no Vorbis setup (index 14 archive 0); samples will be absent\n");
-    }
-    if( out->result != COOP_SAMPLE_DECODED || (out->sample.effect && out->sample_count == 0) ||
-        ToriRS_SoundBank_FindSample(&task->player->bank, table, out->sample.id) )
-        return;
-    if( out->sample_count > 0 )
-        samples = ToriMem_Memdup(ToriMem_Assets(), COOP_PARCEL_READ_AT(part, out->samples, int16_t),
-            (size_t)out->sample_count * sizeof(int16_t));
-    /* The bank takes the samples, kept or not. */
-    (void)ToriRS_SoundBank_AddSample(&task->player->bank, table, out->sample.id, samples, out->sample_count,
-        out->sample_rate, out->loop_start, out->loop_end, out->loop != 0);
 }
 
 static enum ToriRS_TaskStep
@@ -375,16 +382,7 @@ Task_Dat2MusicLoad_Step(
      * need, each into the bank as it comes. */
     list_samples(task);
     start_decodes(task);
-    for( task->job_at = 0; task->job_at < task->job_count; )
-    {
-        TASK_AWAIT_PART(task, &task->jobs[task->job_at]);
-        part = CoopJob_TakePart(&task->jobs[task->job_at]);
-        if( part )
-            install_sample(task, part);
-        else
-            task->job_at++;
-        CoopParcel_Free(part);
-    }
+    TASK_AWAIT_TASKS(task, task->pending);
 
     /* A required sample that did not land fails the whole track: only the two
      * raw rev-727 tracks have no rendition worth playing without one. */
@@ -452,11 +450,9 @@ Task_Dat2MusicLoad_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat2MusicLoad* task = (struct Task_Dat2MusicLoad*)task_base;
 
-    /* A task killed mid-load still owns the song it decoded, and lets go of
-     * what is still decoding. Its instruments own nothing of ours. */
-    for( int i = 0; i < task->job_count; i++ )
-        CoopJob_End(&task->jobs[i]);
-    ToriMem_Free(ToriMem_Assets(), task->jobs);
+    /* A task freed mid-load, which is with its queue and so with all it
+     * started, still owns the song it decoded. */
+    ToriMem_Free(ToriMem_Assets(), task->decoded);
     ToriMem_Free(ToriMem_Assets(), task->samples);
     RSCache_MusicSongFree(task->song);
     ToriMem_Free(ToriMem_Assets(), task);

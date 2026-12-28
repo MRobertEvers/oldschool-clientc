@@ -110,7 +110,7 @@ enum ToriRS_ParkOn
  *   CYCLE    a client cycle (TASK_AWAIT_CYCLE).
  *   TRIGGER  any other trigger (TASK_AWAIT_TRIGGER): the trigger's name
  *            says which.
- *   WORKER   a part of a sealed task (TASK_AWAIT_PART,
+ *   WORKER   a part of a sealed task (CreateTask_Sealed,
  *            coop/bridge/coop_bridge.h). The trigger's owner is the outside
  *            party ("sealed task").
  *   FRAME    a frame it asked for (TASK_AWAIT_FRAME): the main queue's alone.

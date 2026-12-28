@@ -323,6 +323,28 @@ job_start(
     struct CoopParcel* in,
     int urgent);
 
+/* 1: a part has come, or the end. 0: the task is to wait. */
+static int
+job_ready(struct CoopJob* job)
+{
+    assert(job);
+    assert(job->bridge);
+    if( job->await.slots[0].parts.count > 0 || job->await.waiting == 0 )
+        return 1;
+    if( !ToriRS_Trigger_Primed(&job->wake) )
+        ToriRS_Trigger_Prime(&job->wake, owner_of_wake(job->bridge, job));
+    ToriRS_TaskAskTrigger(job->task, TORIRS_TASK_WAIT_WORKER, &job->wake);
+    return 0;
+}
+
+/* Wait until `job` has a part or has ended. */
+#define TASK_AWAIT_PART(self, job)                                                                 \
+    do                                                                                             \
+    {                                                                                              \
+        while( !job_ready(job) )                                                                   \
+            PT_WAIT(&(self)->pt);                                                                  \
+    } while( 0 )
+
 /* What `self` read is unpacked. */
 static void
 unpack_start(struct BridgeTask* self)
@@ -707,28 +729,7 @@ job_start(
     turn(bridge);
 }
 
-void
-CoopJob_Start(
-    struct CoopBridge* bridge,
-    struct ToriRS_Task* task,
-    struct CoopJob* job,
-    enum CoopKind kind,
-    uint64_t share,
-    struct CoopParcel* in)
-{
-    struct ToriRS_TaskQueue const* const queue = Task_QueueOf(task);
-
-    job_start(
-        bridge,
-        task,
-        job,
-        kind,
-        share,
-        in,
-        queue != bridge->sliced && queue != bridge->drained);
-}
-
-/* One that answers once, as a task. */
+/* Sealed work as a task. */
 struct SealedTask
 {
     struct ToriRS_Task task;
@@ -738,6 +739,11 @@ struct SealedTask
     uint64_t share;
     int now;
     struct CoopParcel* in;
+    /* NULL: it answers once. */
+    void (*take)(
+        void* user,
+        struct CoopParcel* part);
+    void* user;
     struct SealedAnswer* answer;
     struct CoopJob job;
 };
@@ -748,19 +754,25 @@ sealed_task_step(
     struct ToriRS_Pass* pass)
 {
     struct SealedTask* const self = (struct SealedTask*)task;
-    struct CoopParcel* in;
+    struct ToriRS_TaskQueue const* const queue = Task_QueueOf(task);
+    struct CoopParcel* part;
 
     (void)pass;
     PT_BEGIN(&self->pt);
-    in = self->in;
+    part = self->in;
     self->in = NULL;
-    if( self->now )
-        job_start(self->bridge, task, &self->job, self->kind, self->share, in, 1);
-    else
-        CoopJob_Start(self->bridge, task, &self->job, self->kind, self->share, in);
-    TASK_AWAIT_PART(self, &self->job);
-    self->answer->part = CoopJob_TakePart(&self->job);
-    self->answer->status = self->answer->part ? COOP_OK : CoopJob_Status(&self->job);
+    job_start(self->bridge, task, &self->job, self->kind, self->share, part,
+        self->now || (queue != self->bridge->sliced && queue != self->bridge->drained));
+    for( ;; )
+    {
+        TASK_AWAIT_PART(self, &self->job);
+        part = CoopJob_TakePart(&self->job);
+        if( !part || !self->take )
+            break;
+        self->take(self->user, part);
+    }
+    self->answer->part = part;
+    self->answer->status = part ? COOP_OK : CoopJob_Status(&self->job);
     PT_END(&self->pt);
 }
 
@@ -776,7 +788,7 @@ sealed_task_free(struct ToriRS_Task* task)
 
 static struct ToriRS_TaskVTable k_sealed_task_vtable = { .step = sealed_task_step, .free = sealed_task_free };
 
-static struct ToriRS_Task*
+static struct SealedTask*
 sealed_task_new(
     struct CoopBridge* bridge,
     enum CoopKind kind,
@@ -800,7 +812,7 @@ sealed_task_new(
     self->in = in;
     self->answer = answer;
     PT_INIT(&self->pt);
-    return &self->task;
+    return self;
 }
 
 struct ToriRS_Task*
@@ -811,7 +823,7 @@ CreateTask_Sealed(
     struct CoopParcel* in,
     struct SealedAnswer* answer)
 {
-    return sealed_task_new(bridge, kind, share, in, answer, 0);
+    return &sealed_task_new(bridge, kind, share, in, answer, 0)->task;
 }
 
 struct ToriRS_Task*
@@ -822,20 +834,27 @@ CreateTask_SealedNow(
     struct CoopParcel* in,
     struct SealedAnswer* answer)
 {
-    return sealed_task_new(bridge, kind, share, in, answer, 1);
+    return &sealed_task_new(bridge, kind, share, in, answer, 1)->task;
 }
 
-int
-CoopJob_Ready(struct CoopJob* job)
+struct ToriRS_Task*
+CreateTask_SealedParts(
+    struct CoopBridge* bridge,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in,
+    void (*take)(
+        void* user,
+        struct CoopParcel* part),
+    void* user,
+    struct SealedAnswer* answer)
 {
-    assert(job);
-    assert(job->bridge);
-    if( job->await.slots[0].parts.count > 0 || job->await.waiting == 0 )
-        return 1;
-    if( !ToriRS_Trigger_Primed(&job->wake) )
-        ToriRS_Trigger_Prime(&job->wake, owner_of_wake(job->bridge, job));
-    ToriRS_TaskAskTrigger(job->task, TORIRS_TASK_WAIT_WORKER, &job->wake);
-    return 0;
+    struct SealedTask* const self = sealed_task_new(bridge, kind, share, in, answer, 0);
+
+    assert(take);
+    self->take = take;
+    self->user = user;
+    return &self->task;
 }
 
 enum CoopStatus
@@ -872,7 +891,7 @@ CoopJob_End(struct CoopJob* job)
     memset(job, 0, sizeof(*job));
 }
 
-/* ---- polling -------------------------------------------------------------- */
+/* ---- looked at -------------------------------------------------------------- */
 
 void
 CoopJob_Open(

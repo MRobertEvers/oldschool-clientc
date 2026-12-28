@@ -665,9 +665,9 @@ ToriRS_TaskAskFrame(
  *   TASK_AWAIT_READ         the answer to a read it asked for
  *   TASK_AWAIT_STORE        an archive (engine/store_read.h); _GROUP, a dat2 config
  *                           group (engine/dat2/dat2_group_await.h)
- *   TASK_AWAIT_TASK         a task it starts now; _IF, one that may be nothing (NULL)
+ *   TASK_AWAIT_TASK         a task it starts now; _IF, one that may be nothing (NULL).
+ *                           Sealed work is one (coop/bridge/coop_bridge.h)
  *   TASK_AWAIT_TASKS        those it started with Task_Spawn, all of them
- *   TASK_AWAIT_PART         the next part of a sealed task (coop/bridge/coop_bridge.h)
  *   TASK_AWAIT_ASSETS       the loads the assets table counts for it
  *   TASK_AWAIT_TRIGGER      something another has promised
  *   TASK_AWAIT_CYCLE        a client cycle

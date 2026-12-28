@@ -18,8 +18,10 @@
  * game/cs2_call.h). It is a call and no task, and has its turn between two
  * tasks of the main queue. And what work does while it runs:
  *
- *   Task_Spawn              a task starts another and waits for it
- *   CoopJob_Start           the same, for work that may go to the worker thread
+ *   Task_Spawn              a task starts another, goes on, and waits for it later;
+ *                           TASK_AWAIT_TASK starts one and waits at once. Work that
+ *                           may go to the worker thread is a task too
+ *                           (CreateTask_Sealed, coop/bridge/coop_bridge.h)
  *   Assets_Want             a file is to be loaded; nobody waits for it
  *   TaskRunner_RunAlone     a task run here, to its end: a save as the client quits
  *

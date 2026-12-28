@@ -213,7 +213,7 @@ struct Load
     struct ToriRS_Task task;
     struct pt pt;
     struct Rig* rig;
-    struct CoopJob job;
+    struct SealedAnswer answer;
     /* What the log is told when it ends; -1: nothing. */
     int number;
     /* Turns it lets the others have before it starts its work: a loop runs its
@@ -224,34 +224,37 @@ struct Load
     struct CoopParcel* in;
 };
 
+static void
+drop_part(
+    void* user,
+    struct CoopParcel* part)
+{
+    (void)user;
+    CoopParcel_Free(part);
+}
+
 static enum ToriRS_TaskStep
 load_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
     struct Load* const self = (struct Load*)task;
-    struct CoopParcel* part;
+    struct CoopParcel* in;
 
-    (void)pass;
     PT_BEGIN(&self->pt);
     while( self->turns-- > 0 )
         PT_YIELD(&self->pt);
-    CoopJob_Start(self->rig->coop, &self->task, &self->job, self->kind, self->share, self->in);
+    in = self->in;
     self->in = NULL;
-    for( ;; )
-    {
-        TASK_AWAIT_PART(self, &self->job);
-        part = CoopJob_TakePart(&self->job);
-        if( !part )
-            break;
-        CoopParcel_Free(part);
-    }
+    TASK_AWAIT_TASK(self,
+        CreateTask_SealedParts(
+            self->rig->coop, self->kind, self->share, in, drop_part, NULL, &self->answer));
     if( self->number >= 0 )
         note(self->rig, self->number);
     if( self->number >= 0 && self->number < CHILDREN )
-        self->rig->status[self->number] = (int)CoopJob_Status(&self->job);
+        self->rig->status[self->number] = (int)self->answer.status;
     /* As a load whose record is no good does. */
-    if( CoopJob_Status(&self->job) != COOP_OK )
+    if( self->answer.status != COOP_OK )
         PT_EXIT(&self->pt);
     PT_END(&self->pt);
 }
@@ -261,7 +264,6 @@ load_free(struct ToriRS_Task* task)
 {
     struct Load* const self = (struct Load*)task;
 
-    CoopJob_End(&self->job);
     CoopParcel_Free(self->in);
     ToriMem_Free(ToriMem_Assets(), task);
 }

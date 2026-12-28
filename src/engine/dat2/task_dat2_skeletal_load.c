@@ -29,13 +29,23 @@ struct Task_Dat2SkeletalLoad
     int seq_id;
     int pending;
     int part_number;
-    struct CoopJob job;
+    struct SealedAnswer answer;
     struct ToriDraw_SkeletalAnim* made;
 };
 
-/* 1: the decode is under way. 0: the cache has no such file. */
-static int
-start_decode(struct Task_Dat2SkeletalLoad* self)
+static void
+take_part(
+    void* user,
+    struct CoopParcel* part)
+{
+    struct Task_Dat2SkeletalLoad* const self = user;
+
+    CoopSkeletalDecode_TakePart(part, self->part_number++, &self->made);
+}
+
+/* The decode; NULL: the cache has no such file. */
+static struct ToriRS_Task*
+create_decode(struct Task_Dat2SkeletalLoad* self)
 {
     struct ToriDraw_Animation const* const anim = ToriDraw_SceneAnimationGet(self->scene, self->seq_id);
     struct RSCache_ReferenceTable* const listing =
@@ -47,16 +57,15 @@ start_decode(struct Task_Dat2SkeletalLoad* self)
 
     if( !listing || wanted.group >= listing->archive_count ||
         !RSCache_ReferenceTableHasArchive(listing, wanted.group) )
-        return 0;
+        return NULL;
     wanted.file_count = RSCache_ReferenceTableChildCount(listing, wanted.group);
     for( int i = 0; i < wanted.file_count; i++ )
         if( RSCache_ReferenceTableChildId(listing, wanted.group, i) == (anim->skeletal_id & 0xFFFF) )
             wanted.file_index = i;
     if( wanted.file_index < 0 )
-        return 0;
-    CoopJob_Start(self->bc->base.coop, &self->task, &self->job, COOP_KIND_SKELETAL_DECODE,
-        (uint64_t)self->seq_id + 1u, CoopSkeletalDecode_In(CacheProvider_Profile(&self->bc->base), wanted));
-    return 1;
+        return NULL;
+    return CreateTask_SealedParts(self->bc->base.coop, COOP_KIND_SKELETAL_DECODE, (uint64_t)self->seq_id + 1u,
+        CoopSkeletalDecode_In(CacheProvider_Profile(&self->bc->base), wanted), take_part, self, &self->answer);
 }
 
 static enum ToriRS_TaskStep
@@ -65,8 +74,8 @@ Task_Dat2SkeletalLoad_Step(
     struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SkeletalLoad* self = (struct Task_Dat2SkeletalLoad*)base;
+    struct ToriRS_Task* decode;
 
-    (void)pass;
     PT_BEGIN(&self->pt);
     if( !dat2_buildcache_reference_table_has(self->bc, RSCACHE_DAT2_TABLE_ANIMAYAS) )
     {
@@ -74,24 +83,17 @@ Task_Dat2SkeletalLoad_Step(
             &self->pending);
         TASK_AWAIT_ASSETS(self, self->pending);
     }
-    if( !start_decode(self) )
+    decode = create_decode(self);
+    if( !decode )
     {
         TORIRS_LOG("skeletal: sequence %d has no curves in this cache\n", self->seq_id);
         PT_EXIT(&self->pt);
     }
-    for( self->part_number = 0; self->part_number < COOP_SKELETAL_DECODE_PARTS; self->part_number++ )
+    TASK_AWAIT_TASK(self, decode);
+    if( self->part_number < COOP_SKELETAL_DECODE_PARTS )
     {
-        TASK_AWAIT_PART(self, &self->job);
-        {
-            struct CoopParcel* const part = CoopJob_TakePart(&self->job);
-
-            if( !part )
-            {
-                TORIRS_LOG("skeletal: sequence %d did not decode\n", self->seq_id);
-                PT_EXIT(&self->pt);
-            }
-            CoopSkeletalDecode_TakePart(part, self->part_number, &self->made);
-        }
+        TORIRS_LOG("skeletal: sequence %d did not decode\n", self->seq_id);
+        PT_EXIT(&self->pt);
     }
     ToriDraw_SceneSkeletalSet(self->scene, self->seq_id, self->made);
     self->made = NULL;
@@ -105,7 +107,6 @@ Task_Dat2SkeletalLoad_Free(struct ToriRS_Task* base)
 
     if( self->pending > 0 )
         Assets_Unjoin(self->bc->assets, &self->pending);
-    CoopJob_End(&self->job);
     ToriDraw_SkeletalAnimFree(self->made);
     ToriMem_Free(ToriMem_Assets(), self);
 }
