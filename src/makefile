@@ -284,6 +284,17 @@ OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$
 O_LEVEL = $(PLATFORM_DEBUG_O_LEVEL)
 endif
 
+# $(call write_list,<file>,<words>), alone on a recipe line: the words in the
+# file. $(file) writes them from inside make, so a list longer than a Windows
+# command line is written whole. It is GNU Make 4.0's: the Mac's 3.81 expands it
+# to nothing and writes no file, and there the shell writes it (its command line
+# holds a megabyte).
+ifeq ($(firstword $(sort 4.0 $(MAKE_VERSION))),4.0)
+write_list = $(file >$(1),$(2))
+else
+write_list = @printf '%s\n' '$(strip $(2))' > $(1)
+endif
+
 # Which platform an object folder's objects were built for: written when the
 # folder is made (or, for a folder made before the stamp existed, by the
 # first build that uses it), and a build for another platform is refused in

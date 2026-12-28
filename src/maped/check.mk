@@ -46,7 +46,7 @@ check-maped-print-objdir:
 # read, so it cannot be a prerequisite here.)
 CHECK_MAPED_BUILD_MK = $(OBJ_DIR)/check_maped_build.mk
 check-maped-build:
-	$(shell mkdir -p $(OBJ_DIR))$(file >$(CHECK_MAPED_BUILD_MK),check-maped-objs: \
+	$(shell mkdir -p $(OBJ_DIR))$(call write_list,$(CHECK_MAPED_BUILD_MK),check-maped-objs: \
 		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(SSC_BIN) $(JS5_SERVER_BIN) \
 		$(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o)
 	$(MAKE) -f makefile -f $(CHECK_MAPED_BUILD_MK) check-maped-objs
