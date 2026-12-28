@@ -169,6 +169,7 @@ static void
 fixture_init(void)
 {
     struct App* app;
+    struct RSCache profile;
     struct AssetLoader loader;
     struct World* root;
     struct WorldBuilder* root_builder;
@@ -179,6 +180,9 @@ fixture_init(void)
     g_fx.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     assert(g_fx.scene);
     g_fx.bc = dat2_buildcache_new();
+    if( !RSCache_ProfileByName("osrs239", &profile) )
+        abort();
+    CacheProvider_SetProfile(dat2_buildcache_as_provider(g_fx.bc), &profile);
     g_fx.px = PlatformX_IO_New();
     app = calloc(1, sizeof(*app));
     assert(app);

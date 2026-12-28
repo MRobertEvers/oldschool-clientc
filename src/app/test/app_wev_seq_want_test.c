@@ -90,6 +90,7 @@ fixture_init(void)
     struct App* app;
     struct AssetLoader loader;
     struct ToriDraw_Scene* scene;
+    struct RSCache profile;
     struct Dat2BuildCache* bc;
     struct World* root;
     struct WorldBuilder* root_builder;
@@ -106,6 +107,9 @@ fixture_init(void)
     app->features.name = "test";
     app->cfg.cache_kind = APP_CACHE_DAT2;
     app->provider = dat2_buildcache_as_provider(bc);
+    if( !RSCache_ProfileByName("osrs239", &profile) )
+        abort();
+    CacheProvider_SetProfile(app->provider, &profile);
     app->scene = scene;
     VarPManager_Init(&app->varps);
     RS_EntitySync_Init(&app->esync);
