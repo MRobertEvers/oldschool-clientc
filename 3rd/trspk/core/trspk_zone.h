@@ -190,6 +190,9 @@
  *                      do not delete it.
  *        zone_unbound  optional: zone `zone`'s elements go and its records
  *                      stay: forget what was keyed by element.
+ *        poses_moved   the retained group's poses go (THE ANCHOR): the pose
+ *                      table and the group's arena, as at a WORLD_CLEAR, but
+ *                      not the announced tracks.
  *        zone_window   optional, telemetry: a window was presented
  *                      ("present") or became whole ("whole"), with its
  *                      counts; trspk_zone_window_json / _text format it.
@@ -243,8 +246,13 @@
 /* The parts of them: a buffer and a binding each (twice, Post-TFA OSRS's
  * projector), so a lane's binding space is sized by it: four a zone. */
 #define TRSPK_PART_CAP 16384u
-/* No part. */
+/* No part; and the retained group's own "part", placed by its anchor. */
 #define TRSPK_PART_NONE TRSPK_PART_CAP
+#define TRSPK_PART_RETAINED (TRSPK_PART_CAP + 1u)
+/* How far the window may be from the retained group's anchor, in zones along an
+ * axis, its far edge included: a retained vertex is 16 bits on ES2 and ES3, 32
+ * zones of 1,024 units a side, less what a model reaches over its tile. */
+#define TRSPK_ANCHOR_ZONES 28
 /* What a part is cut to: as many whole records as this holds. */
 #define TRSPK_ZONE_PART_BYTES (128u * 1024u)
 /* The GPU bytes the zones may take beyond one picture, unless the lane says
@@ -458,6 +466,11 @@ struct TRSPK_ZoneTable
     uint32_t free_count;
     uint32_t free_cap;
     uint64_t free_vertices;
+    /* THE ANCHOR of the retained group (trspk_retained_place): a zone of the
+     * world; `anchor_next`: the next WORLD_PRESENT's base is it. */
+    int anchor_x;
+    int anchor_z;
+    bool anchor_next;
     /* What was drawn at the last WORLD_PRESENT, in buffer vertices: the picture
      * the budget is reckoned from is this or what is drawn now, whichever is
      * larger (trspk_zone_budget_bytes). */
@@ -709,6 +722,34 @@ void
 trspk_zone_origin(
     struct TRSPK_ZoneTable const* table,
     uint32_t zone,
+    int* out_x,
+    int* out_z);
+
+/*
+ * THE ANCHOR. Animated locs' poses, and locs the server changed, are baked into
+ * the lane's one retained group, where their elements stand in the window; and
+ * an element goes on over a WORLD_PRESENT that moves the window's base. So they
+ * are baked relative to a fixed zone of the world, the anchor, and the group is
+ * drawn at the anchor's place in the window: a present moves one origin, and
+ * bakes nothing.
+ *   trspk_retained_place   where to bake one whose element is at `position` in
+ *                          the window. The lane's bake into its retained group
+ *                          asks it, and nothing else does.
+ *   trspk_retained_origin  the group's own place (TRSPK_PART_RETAINED for
+ *                          trspk_zone_origin_next).
+ * A position is relative to the last WORLD_PRESENT's base; after a WORLD_CLEAR,
+ * to the next one's. A window too far from the anchor for a 16-bit vertex
+ * (TRSPK_ANCHOR_ZONES) moves it: the lane drops the group's poses
+ * (backend.poses_moved), and each is baked again by the next draw that asks.
+ */
+struct ToriDraw_Position
+trspk_retained_place(
+    struct TRSPK_ZoneTable const* table,
+    struct ToriDraw_Position const* position);
+
+void
+trspk_retained_origin(
+    struct TRSPK_ZoneTable const* table,
     int* out_x,
     int* out_z);
 

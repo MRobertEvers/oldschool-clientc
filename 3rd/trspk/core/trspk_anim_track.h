@@ -68,4 +68,12 @@ trspk_anim_track_forget_element(
 void
 trspk_anim_track_forget_all(struct TRSPK_AnimTracks* tracks);
 
+/* Every track's position by so much: the window's base moved (core/trspk_zone.h
+ * THE ANCHOR). */
+void
+trspk_anim_tracks_shift(
+    struct TRSPK_AnimTracks* tracks,
+    int x,
+    int z);
+
 #endif

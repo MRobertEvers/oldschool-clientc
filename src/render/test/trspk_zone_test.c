@@ -7,6 +7,7 @@
  */
 #include "core/trspk_bake.h"
 #include "core/trspk_host.h"
+#include "core/trspk_pose.h"
 #include "core/trspk_zone.h"
 #include "core/trspk_zone_lane.h"
 #include "toridraw_scene.h"
@@ -59,6 +60,7 @@ struct Fake
     struct TRSPK_ZoneWindowStats last_present;
     struct TRSPK_ZoneWindowStats last_whole;
     int dropped_callbacks;
+    int poses_moved;
     /* The first zone the last frame step baked, -1 none. */
     int first_baked;
     /* The plan: 'z' zone baked, 'u' uploaded. */
@@ -194,6 +196,12 @@ fake_zone_dropped(
 }
 
 static void
+fake_poses_moved(void* ctx)
+{
+    ((struct Fake*)ctx)->poses_moved++;
+}
+
+static void
 fake_zone_window(
     void* ctx,
     char const* what,
@@ -266,6 +274,7 @@ fake_init(struct Fake* f)
     backend.zone_upload = fake_zone_upload;
     backend.zone_dropped = fake_zone_dropped;
     backend.zone_window = fake_zone_window;
+    backend.poses_moved = fake_poses_moved;
     memset(&caps, 0, sizeof(caps));
     caps.vertex_bytes = 16u;
     caps.zone_format = TRSPK_VERTEX_FORMAT_ES3_OS241TFA;
@@ -2988,6 +2997,92 @@ test_pool_gpu_cap(void)
 }
 
 
+/* ---- THE ANCHOR -------------------------------------------------------------- */
+
+/* A retained pose of an element at world zone (x, z), baked and then drawn: where
+ * it is in the window that is presented when it is drawn. */
+static int
+drawn_from(
+    struct Fake const* f,
+    int baked_x)
+{
+    int x;
+    int z;
+    trspk_retained_origin(f->bake.zones, &x, &z);
+    return baked_x + x;
+}
+
+static void
+test_anchor(void)
+{
+    struct Fake f;
+    struct TRSPK_AnimTracks tracks;
+    struct TRSPK_ZoneOriginCache cache;
+    struct ToriDraw_Position at;
+    int const model = 0;
+    int const animation = 0;
+    int baked;
+    int x;
+    int z;
+    printf("TEST: the anchor -- a present moves the retained group's origin; far away, its poses go\n");
+    fake_init(&f);
+    memset(&tracks, 0, sizeof(tracks));
+    memset(&cache, 0, sizeof(cache));
+    memset(&at, 0, sizeof(at));
+    f.bake.anim_tracks = &tracks;
+    /* Before the first present: relative to its base. */
+    at.x = 3 * TRSPK_ZONE_UNITS + 64;
+    at.y = -200;
+    at.z = 64;
+    baked = trspk_retained_place(f.bake.zones, &at).x;
+    CHECK(baked == at.x && trspk_retained_place(f.bake.zones, &at).y == -200, "where it stands");
+    trspk_anim_track_announce(&tracks, 7, 0, &model, &animation, &at);
+    trspk_zone_present(&f.bake, 100, 200, 13);
+    CHECK(drawn_from(&f, baked) == at.x, "in the first window");
+    /* The window moves: the same place of the world is elsewhere in it. */
+    trspk_zone_present(&f.bake, 102, 199, 13);
+    CHECK(drawn_from(&f, baked) == at.x - 2 * TRSPK_ZONE_UNITS, "and in the next (%d)", drawn_from(&f, baked));
+    CHECK(tracks.tracks[7 * TRSPK_POSE_TRACK_COUNT].world_position.x == at.x - 2 * TRSPK_ZONE_UNITS &&
+              tracks.tracks[7 * TRSPK_POSE_TRACK_COUNT].world_position.z == at.z + TRSPK_ZONE_UNITS,
+        "its track is of the new window");
+    CHECK(trspk_retained_place(f.bake.zones, &tracks.tracks[7 * TRSPK_POSE_TRACK_COUNT].world_position).x == baked,
+        "a pose baked now is beside one baked then");
+    CHECK(f.poses_moved == 0, "nothing baked again");
+    CHECK(trspk_zone_origin_next(&cache, f.bake.zones, TRSPK_PART_RETAINED, &x, &z) &&
+              x == -2 * TRSPK_ZONE_UNITS && z == TRSPK_ZONE_UNITS,
+        "a lane's draw is told so");
+    /* As far as 16 bits reach, and a zone further. */
+    trspk_zone_present(&f.bake, 100 + TRSPK_ANCHOR_ZONES - 13, 200, 13);
+    CHECK(f.poses_moved == 0, "still in reach");
+    trspk_retained_origin(f.bake.zones, &x, &z);
+    CHECK(-x + 13 * TRSPK_ZONE_UNITS <= INT16_MAX, "of a 16-bit vertex");
+    trspk_zone_present(&f.bake, 100 + TRSPK_ANCHOR_ZONES - 12, 200, 13);
+    CHECK(f.poses_moved == 1, "out of it: the poses go");
+    trspk_retained_origin(f.bake.zones, &x, &z);
+    CHECK(x == 0 && z == 0, "the window is the anchor");
+    CHECK(tracks.tracks[7 * TRSPK_POSE_TRACK_COUNT].world_position.x ==
+              at.x - (TRSPK_ANCHOR_ZONES - 12) * TRSPK_ZONE_UNITS,
+        "and the tracks are its");
+    trspk_zone_present(&f.bake, 100 + TRSPK_ANCHOR_ZONES - 12 - TRSPK_ANCHOR_ZONES - 1, 200, 13);
+    CHECK(f.poses_moved == 2, "the other way too");
+    /* A window no anchor reaches is its own, and does not move for itself. */
+    trspk_zone_present(&f.bake, 500, 500, 40);
+    trspk_zone_present(&f.bake, 500, 500, 40);
+    CHECK(f.poses_moved == 3, "once");
+    /* After a clear, what comes is of the next window. */
+    trspk_zone_world_clear(&f.bake, false);
+    trspk_anim_tracks_free(&tracks);
+    memset(&tracks, 0, sizeof(tracks));
+    trspk_anim_track_announce(&tracks, 7, 0, &model, &animation, &at);
+    baked = trspk_retained_place(f.bake.zones, &at).x;
+    trspk_zone_present(&f.bake, 10, 10, 13);
+    CHECK(drawn_from(&f, baked) == at.x && tracks.tracks[7 * TRSPK_POSE_TRACK_COUNT].world_position.x == at.x,
+        "as it stands");
+    CHECK(f.poses_moved == 3, "and there was nothing to move");
+    trspk_anim_tracks_free(&tracks);
+    fake_free(&f);
+}
+
 /* ---- a lane's side (trspk_zone_lane.h) -------------------------------------- */
 
 static void
@@ -3112,6 +3207,7 @@ main(void)
     test_pool_walk();
     test_pool_gpu_cap();
     test_pool_in_place();
+    test_anchor();
     test_lane_helpers();
     if( g_failures )
     {

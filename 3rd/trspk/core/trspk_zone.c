@@ -23,6 +23,7 @@ trspk_zone_table_new(enum TRSPK_VertexFormat format)
     table->baking = TRSPK_ZONE_CAP;
     table->free_record = -1;
     table->free_part = TRSPK_PART_NONE;
+    table->anchor_next = true;
     table->scratch = trspk_vbo_create(0u, format);
     assert(table->scratch);
     trspk_vbo_set_label(table->scratch, "zone scratch");
@@ -951,6 +952,7 @@ trspk_zone_drop_all(struct TRSPK_Bake* bake)
     assert(table->drop_count == 0u);
     table->window_size = 0;
     table->picture_vertices = 0u;
+    table->anchor_next = true;
     table->window_whole = true;
     table->since_begun = false;
     /* Nothing is presented: nothing is being replaced. */
@@ -1124,6 +1126,9 @@ trspk_zone_world_clear(
         return;
     }
     table = bake->zones;
+    /* The lane's retained group went with them: what comes into it now is the
+     * next window's. */
+    table->anchor_next = true;
     /* The drawn window's elements are gone (a pending window's are the next
      * scene's): its records name none, are found by no draw and baked no
      * more, until a ZONE_KEEP names the new ones or a ZONE_DROP takes them. */
@@ -1181,6 +1186,70 @@ trspk_zone_counts_take(
     table->counts_mark.chunked = table->zones_chunked;
 }
 
+/* The window's base becomes another (THE ANCHOR): the tracks' positions are of
+ * the new one from here on. */
+static void
+trspk_anchor_window(
+    struct TRSPK_Bake* bake,
+    int base_x,
+    int base_z,
+    int size)
+{
+    struct TRSPK_ZoneTable* table = bake->zones;
+    int const dx = base_x - table->anchor_x;
+    int const dz = base_z - table->anchor_z;
+    if( table->anchor_next )
+    {
+        table->anchor_x = base_x;
+        table->anchor_z = base_z;
+        table->anchor_next = false;
+        return;
+    }
+    if( bake->anim_tracks && (base_x != table->window_x || base_z != table->window_z) )
+        trspk_anim_tracks_shift(bake->anim_tracks, (table->window_x - base_x) * TRSPK_ZONE_UNITS,
+            (table->window_z - base_z) * TRSPK_ZONE_UNITS);
+    if( dx >= -TRSPK_ANCHOR_ZONES && dz >= -TRSPK_ANCHOR_ZONES && dx + size <= TRSPK_ANCHOR_ZONES &&
+        dz + size <= TRSPK_ANCHOR_ZONES )
+        return;
+    /* A window larger than that is out of a 16-bit vertex's reach from any
+     * anchor: from its own base, as it always was. */
+    if( dx == 0 && dz == 0 )
+        return;
+    if( bake->backend.poses_moved )
+        bake->backend.poses_moved(bake->backend.ctx);
+    table->anchor_x = base_x;
+    table->anchor_z = base_z;
+}
+
+struct ToriDraw_Position
+trspk_retained_place(
+    struct TRSPK_ZoneTable const* table,
+    struct ToriDraw_Position const* position)
+{
+    struct ToriDraw_Position placed;
+    int x;
+    int z;
+    assert(position);
+    placed = *position;
+    trspk_retained_origin(table, &x, &z);
+    placed.x -= x;
+    placed.z -= z;
+    return placed;
+}
+
+void
+trspk_retained_origin(
+    struct TRSPK_ZoneTable const* table,
+    int* out_x,
+    int* out_z)
+{
+    assert(table);
+    assert(out_x);
+    assert(out_z);
+    *out_x = table->anchor_next ? 0 : (table->anchor_x - table->window_x) * TRSPK_ZONE_UNITS;
+    *out_z = table->anchor_next ? 0 : (table->anchor_z - table->window_z) * TRSPK_ZONE_UNITS;
+}
+
 void
 trspk_zone_present(
     struct TRSPK_Bake* bake,
@@ -1203,6 +1272,7 @@ trspk_zone_present(
     stats.base_x = base_zone_x;
     stats.base_z = base_zone_z;
     stats.size = size_zones;
+    trspk_anchor_window(bake, base_zone_x, base_zone_z, size_zones);
     table->window_x = base_zone_x;
     table->window_z = base_zone_z;
     table->window_size = size_zones;

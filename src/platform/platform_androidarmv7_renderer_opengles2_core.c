@@ -1714,6 +1714,8 @@ es2_bake_into_arena(
     const struct ToriDraw_Position* world_position,
     bool update_pose_table)
 {
+    struct ToriDraw_Position const placed =
+        update_pose_table ? trspk_retained_place(renderer->bake.zones, world_position) : *world_position;
     int face_count;
     uint32_t vertex_count;
     int arena_element_id;
@@ -1765,7 +1767,7 @@ es2_bake_into_arena(
             &group->triangles,
             model_slot->vertex_base,
             model_handle,
-            world_position,
+            &placed,
             NULL,
             0,
             false) )

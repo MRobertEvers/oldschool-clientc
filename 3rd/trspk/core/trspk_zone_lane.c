@@ -106,7 +106,9 @@ trspk_zone_origin_next(
     assert(out_z);
     *out_x = 0;
     *out_z = 0;
-    if( part != TRSPK_PART_NONE )
+    if( part == TRSPK_PART_RETAINED )
+        trspk_retained_origin(table, out_x, out_z);
+    else if( part != TRSPK_PART_NONE )
         trspk_zone_origin(table, table->parts[part].zone, out_x, out_z);
     if( cache->set && cache->x == *out_x && cache->z == *out_z )
         return false;

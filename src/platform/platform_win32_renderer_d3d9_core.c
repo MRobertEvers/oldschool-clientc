@@ -4716,6 +4716,8 @@ d3d9_bake_into_arena(
     const struct ToriDraw_Position* world_position,
     bool update_pose_table)
 {
+    struct ToriDraw_Position const placed =
+        update_pose_table ? trspk_retained_place(renderer->bake.zones, world_position) : *world_position;
     int face_count;
     uint32_t vertex_count;
     int arena_element_id;
@@ -4768,7 +4770,7 @@ d3d9_bake_into_arena(
             &group->triangles,
             model_slot->vertex_base,
             model_handle,
-            world_position) )
+            &placed) )
         return UINT32_MAX;
 
     if( update_pose_table )
@@ -5887,7 +5889,11 @@ d3d9_draw_range(
         int origin_x = 0;
         int origin_z = 0;
         if( range->group < TRSPK_VBO_GROUP_COUNT )
+        {
             vbo = renderer->groups[range->group].vbo_gpu;
+            if( range->group == TRSPK_VBO_GROUP_STATIC )
+                trspk_retained_origin(renderer->bake.zones, &origin_x, &origin_z);
+        }
         else
         {
             /* A part's own buffer, its vertices zone-local. */
@@ -6600,6 +6606,17 @@ d3d9_bake_zone_upload(
     return true;
 }
 
+/* The retained group's poses go; the tracks stay (core/trspk_zone.h THE
+ * ANCHOR). */
+static void
+d3d9_bake_poses_moved(void* ctx)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    trspk_pose_table_clear(&renderer->poses);
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].arena )
+        trspk_modelarena_release(renderer->groups[TRSPK_VBO_GROUP_STATIC].arena);
+}
+
 static void
 d3d9_bake_zone_dropped(
     void* ctx,
@@ -6646,6 +6663,7 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     backend.zone_bake = d3d9_bake_zone_record;
     backend.zone_upload = d3d9_bake_zone_upload;
     backend.zone_dropped = d3d9_bake_zone_dropped;
+    backend.poses_moved = d3d9_bake_poses_moved;
     backend.zone_window = d3d9_bake_zone_window;
     memset(&caps, 0, sizeof(caps));
     caps.vertex_bytes = (uint32_t)trspk_vbo_vertex_size(TRSPK_VERTEX_FORMAT_D3D9);

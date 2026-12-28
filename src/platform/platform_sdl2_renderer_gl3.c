@@ -249,6 +249,8 @@ gl3_zone_origin_apply(
         part = binding - GL3_ZONE_BINDING;
     else if( gl3_binding_is_zone_projector(binding) )
         part = binding - GL3_ZONE_PROJECTOR_BINDING;
+    else if( binding == TRSPK_VBO_GROUP_STATIC )
+        part = TRSPK_PART_RETAINED;
     if( !trspk_zone_origin_next(&renderer->zone_origin, renderer->bake.zones, part, &x, &z) )
         return;
     /* Every world program declares it (shaders/vertex*.glsl). */
@@ -3167,7 +3169,7 @@ gl3_bind_world_program(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     /* No zone placed until a zone's binding is bound (gl3_bind_draw_binding):
      * a widget model, drawn through this program too, is placed at zero. */
     trspk_zone_origin_cache_reset(&renderer->zone_origin);
-    gl3_zone_origin_apply(renderer, TRSPK_VBO_GROUP_STATIC);
+    gl3_zone_origin_apply(renderer, TRSPK_VBO_GROUP_DYNAMIC);
     if( renderer->s_atlas >= 0 )
     {
         glUniform1i(renderer->s_atlas, 0);
@@ -4045,6 +4047,17 @@ gl3_bake_zone_dropped(
         gl3_zone_projector_drop(renderer, z->records[i]);
 }
 
+/* The retained group's poses go; the tracks stay (core/trspk_zone.h THE
+ * ANCHOR). */
+static void
+gl3_bake_poses_moved(void* ctx)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    trspk_pose_table_clear(&renderer->poses);
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].arena )
+        trspk_modelarena_release(renderer->groups[TRSPK_VBO_GROUP_STATIC].arena);
+}
+
 /* TORIRS_REBUILD_TIMING: one line a window presented ("present": its zones,
  * those up, those sent for it, the uploads and bytes of those, frames from
  * the first ZONE_BEGIN) and one when it is whole ("whole"). */
@@ -4144,6 +4157,7 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     backend.zone_upload = gl3_bake_zone_upload;
     backend.zone_dropped = gl3_bake_zone_dropped;
     backend.zone_unbound = gl3_bake_zone_unbound;
+    backend.poses_moved = gl3_bake_poses_moved;
     backend.zone_window = gl3_bake_zone_window;
     /* gpu_world_cap_bytes stays 0: no GPU cap. */
     memset(&caps, 0, sizeof(caps));
@@ -4471,12 +4485,14 @@ gl3_bake_into_arena_os1(
     const struct ToriDraw_Position* world_position,
     bool update_pose_table)
 {
+    struct ToriDraw_Position const placed =
+        update_pose_table ? trspk_retained_place(renderer->bake.zones, world_position) : *world_position;
     uint32_t const base = gl3_arena_reserve(
         g, element_id, anim_index, pose_id, trspk_toridraw_face_count(model_handle),
         update_pose_table);
     if( base == UINT32_MAX )
         return UINT32_MAX;
-    gl3_bake_pose_vertices_os1(renderer, g->vbo_cpu, &g->triangles, base, model_handle, world_position);
+    gl3_bake_pose_vertices_os1(renderer, g->vbo_cpu, &g->triangles, base, model_handle, &placed);
     gl3_arena_commit(renderer, element_id, anim_index, pose_id, base, update_pose_table);
     return base;
 }

@@ -180,6 +180,28 @@ es2_painter_gather(
     }
 }
 
+/* Gathered vertices of the retained group are relative to its anchor
+ * (core/trspk_zone.h), the stream's to the window. */
+static void
+es2_painter_place_retained(
+    struct TRSPK_Renderer_ES2* renderer,
+    uint32_t first,
+    uint32_t count)
+{
+    struct TRSPK_VertexGLES2V16* vertices;
+    int x;
+    int z;
+    trspk_retained_origin(renderer->bake.zones, &x, &z);
+    if( x == 0 && z == 0 )
+        return;
+    vertices = (struct TRSPK_VertexGLES2V16*)trspk_vbo_span(renderer->frame_stream_cpu, first, count);
+    for( uint32_t i = 0u; i < count; i++ )
+    {
+        vertices[i].position[0] = (int16_t)(vertices[i].position[0] + x);
+        vertices[i].position[2] = (int16_t)(vertices[i].position[2] + z);
+    }
+}
+
 /* ---- emission ---------------------------------------------------------------------- */
 
 static void
@@ -268,6 +290,7 @@ es2p_emit_model(
         source_face_limit,
         face_order,
         face_count);
+    es2_painter_place_retained(renderer, first, face_count * 3u);
     es2_sequence_push_array(
         renderer, ES2_FRAME_STREAM_BINDING, first, face_count * 3u, true, false);
 }

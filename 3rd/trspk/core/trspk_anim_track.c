@@ -127,3 +127,19 @@ trspk_anim_track_forget_all(struct TRSPK_AnimTracks* tracks)
     for( size_t i = 0; i < (size_t)tracks->cap * TRSPK_POSE_TRACK_COUNT; i++ )
         tracks->tracks[i].element_id = -1;
 }
+
+void
+trspk_anim_tracks_shift(
+    struct TRSPK_AnimTracks* tracks,
+    int x,
+    int z)
+{
+    assert(tracks);
+    for( size_t i = 0; i < (size_t)tracks->cap * TRSPK_POSE_TRACK_COUNT; i++ )
+    {
+        if( tracks->tracks[i].element_id < 0 )
+            continue;
+        tracks->tracks[i].world_position.x += x;
+        tracks->tracks[i].world_position.z += z;
+    }
+}

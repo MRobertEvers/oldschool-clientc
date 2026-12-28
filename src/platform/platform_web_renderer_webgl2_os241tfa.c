@@ -938,11 +938,13 @@ es3_os241_bake_into_arena(
     const struct ToriDraw_Position* world_position,
     bool update_pose_table)
 {
+    struct ToriDraw_Position const placed =
+        update_pose_table ? trspk_retained_place(renderer->bake.zones, world_position) : *world_position;
     uint32_t const vertex_base = es3_arena_reserve(group, element_id, anim_index,
         pose_id, trspk_toridraw_face_count(model_handle), update_pose_table);
     if( vertex_base == UINT32_MAX ||
         !es3_os241_bake_pose(renderer, group->vbo_cpu, &group->triangles, vertex_base, model_handle,
-            world_position) )
+            &placed) )
         return UINT32_MAX;
     es3_arena_commit(renderer, element_id, anim_index, pose_id, vertex_base, update_pose_table);
     return vertex_base;

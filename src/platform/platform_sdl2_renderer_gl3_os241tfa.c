@@ -251,12 +251,14 @@ gl3_os241_bake_into_arena(
     const struct ToriDraw_Position* world_position,
     bool update_pose_table)
 {
+    struct ToriDraw_Position const placed =
+        update_pose_table ? trspk_retained_place(renderer->bake.zones, world_position) : *world_position;
     uint32_t const base = gl3_arena_reserve(
         g, element_id, anim_index, pose_id, trspk_toridraw_face_count(model_handle),
         update_pose_table);
     if( base == UINT32_MAX )
         return UINT32_MAX;
-    gl3_os241_bake_pose(renderer, g->vbo_cpu, &g->triangles, base, model_handle, world_position);
+    gl3_os241_bake_pose(renderer, g->vbo_cpu, &g->triangles, base, model_handle, &placed);
     gl3_arena_commit(renderer, element_id, anim_index, pose_id, base, update_pose_table);
     return base;
 }

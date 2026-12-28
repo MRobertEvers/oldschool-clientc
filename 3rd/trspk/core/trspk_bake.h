@@ -74,6 +74,7 @@
  *               end, the pool's step
  */
 
+#include "trspk_anim_track.h"
 #include "trspk_zone.h"
 
 #include "ledger/ledger.h"
@@ -222,6 +223,8 @@ struct TRSPK_BakeBackend
     /* Optional: the elements of zone `zone`'s records go, the records stay (it
      * is held). For what a lane keys by element. */
     void (*zone_unbound)(void* ctx, uint32_t zone);
+    /* The retained group's poses go (trspk_zone.h THE ANCHOR). */
+    void (*poses_moved)(void* ctx);
     void (*zone_window)(void* ctx, char const* what, const struct TRSPK_ZoneWindowStats* stats);
 };
 
@@ -253,6 +256,9 @@ struct TRSPK_Bake
     uint64_t pose_write_bytes;
     struct TRSPK_BakePool pool;
     struct TRSPK_ZoneTable* zones;
+    /* The lane's announced tracks, whose positions a present moves (set after
+     * init; NULL: it has none). */
+    struct TRSPK_AnimTracks* anim_tracks;
 };
 
 void

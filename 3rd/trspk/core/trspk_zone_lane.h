@@ -80,7 +80,8 @@ trspk_zone_origin_cache_reset(struct TRSPK_ZoneOriginCache* cache)
 }
 
 /* The origin for a draw from part `part` of a zone (trspk_zone_origin), or
- * (0, 0) for TRSPK_PART_NONE -- a binding that is no zone's. True when it differs from
+ * the retained group's (TRSPK_PART_RETAINED), or (0, 0) for TRSPK_PART_NONE --
+ * any other binding. True when it differs from
  * what was last sent: the lane sends it, and the cache holds it from here. */
 bool
 trspk_zone_origin_next(

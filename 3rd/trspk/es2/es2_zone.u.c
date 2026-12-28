@@ -166,6 +166,16 @@ es2_bake_zone_window(
     }
 }
 
+/* The retained group's poses go; the tracks stay (core/trspk_zone.h THE
+ * ANCHOR). */
+static void
+es2_bake_poses_moved(void* ctx)
+{
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    trspk_pose_table_clear(&renderer->poses);
+    es2_release_group(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC]);
+}
+
 void
 es2_zone_set_bake(
     struct TRSPK_Renderer_ES2* renderer,
@@ -236,7 +246,11 @@ es2_zone_origin_apply(
 {
     int x;
     int z;
-    uint32_t const part = es2_binding_is_zone(binding) ? binding - ES2_ZONE_BINDING : TRSPK_PART_NONE;
+    uint32_t part = TRSPK_PART_NONE;
+    if( es2_binding_is_zone(binding) )
+        part = binding - ES2_ZONE_BINDING;
+    else if( binding == TRSPK_VBO_GROUP_STATIC )
+        part = TRSPK_PART_RETAINED;
     if( trspk_zone_origin_next(&renderer->zone_origin, renderer->bake.zones, part, &x, &z) )
         glVertexAttrib4f(ES2_ATTRIB_ZONE_ORIGIN, (float)x, 0.0f, (float)z, 1.0f);
 }
@@ -259,6 +273,7 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     backend.zone_upload = es2_bake_zone_upload;
     backend.zone_dropped = es2_bake_zone_dropped;
     backend.zone_window = es2_bake_zone_window;
+    backend.poses_moved = es2_bake_poses_moved;
     memset(&caps, 0, sizeof(caps));
     caps.vertex_bytes = (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
     /* NO CPU COPY, on both paths: nothing reads a baked vertex back (the
@@ -275,4 +290,5 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
      * window presented the only swap. */
     caps.zone_format = TRSPK_VERTEX_FORMAT_GLES2_V16;
     trspk_bake_init(&renderer->bake, &backend, caps);
+    renderer->bake.anim_tracks = &renderer->anim_tracks;
 }

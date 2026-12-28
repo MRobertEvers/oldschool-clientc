@@ -197,6 +197,16 @@ es3_bake_zone_window(
     }
 }
 
+/* The retained group's poses go; the tracks stay (core/trspk_zone.h THE
+ * ANCHOR). */
+static void
+es3_bake_poses_moved(void* ctx)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    trspk_pose_table_clear(&renderer->poses);
+    es3_release_group(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC]);
+}
+
 void
 es3_zone_set_bake(
     struct TRSPK_Renderer_ES3* renderer,
@@ -262,7 +272,11 @@ es3_zone_origin_apply(
 {
     int x;
     int z;
-    uint32_t const part = binding >= ES3_ZONE_BINDING ? es3_binding_part(binding) : TRSPK_PART_NONE;
+    uint32_t part = TRSPK_PART_NONE;
+    if( binding >= ES3_ZONE_BINDING )
+        part = es3_binding_part(binding);
+    else if( binding == TRSPK_VBO_GROUP_STATIC || es3_binding_is_static_page(binding) )
+        part = TRSPK_PART_RETAINED;
     if( trspk_zone_origin_next(&renderer->zone_origin, renderer->bake.zones, part, &x, &z) )
         glVertexAttrib4f(ES3_ATTRIB_ZONE_ORIGIN, (float)x, 0.0f, (float)z, 0.0f);
 }
@@ -291,6 +305,7 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     backend.zone_upload = es3_bake_zone_upload;
     backend.zone_dropped = es3_bake_zone_dropped;
     backend.zone_window = es3_bake_zone_window;
+    backend.poses_moved = es3_bake_poses_moved;
     memset(&caps, 0, sizeof(caps));
     caps.vertex_bytes = renderer->vertex_size;
     caps.page_vertex_bytes = renderer->group_vertex_size;
@@ -298,4 +313,5 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     caps.zone_format = renderer->vertex_format;
     caps.low_memory = renderer->low_memory;
     trspk_bake_init(&renderer->bake, &backend, caps);
+    renderer->bake.anim_tracks = &renderer->anim_tracks;
 }
