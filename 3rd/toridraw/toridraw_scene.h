@@ -3,6 +3,7 @@
 
 #include "toridraw_types.h"
 #include "toridraw_element_id.h"
+#include "toridraw_scene_zones.h"
 #include <assert.h>
 
 #include <stdbool.h>
@@ -636,6 +637,13 @@ ToriDraw_SceneSetWorldPending(
 bool
 ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene);
 
+/** Whoever decides what is shown (src/worldstream) has not enough for a
+ *  picture: another reason for ToriDraw_SceneWorldPending. */
+void
+ToriDraw_SceneSetWorldAwaited(
+    struct ToriDraw_Scene* scene,
+    bool awaited);
+
 /** The renderer took the queued window (trspk_bake, at the present): its own
  *  word (ToriDraw_SceneSetWorldPending) is the answer from here. */
 void
@@ -1104,10 +1112,12 @@ ToriDraw_SceneAnimatedElements(
     struct ToriDraw_Scene* scene,
     int* out_count);
 
-/** Force the next ToriDraw_SceneAnimatedElements call to rebuild. Needed when a
- *  caller mutates anim_seq_id or anim_external on an element directly. */
+/** Its frames are stepped by the caller, not by the per-cycle tick. */
 void
-ToriDraw_SceneAnimListInvalidate(struct ToriDraw_Scene* scene);
+ToriDraw_SceneElementSetAnimExternal(
+    struct ToriDraw_Scene* scene,
+    int element_id,
+    bool external);
 
 /** Mark this element's sequence as looping — at the end of the frame list the
  *  frame wraps to 0 instead of terminating the sequence. Projectiles and map

@@ -1016,6 +1016,7 @@ app_overlay_outline_element_model_trans(
     int hull_y[8];
     int count = 0;
     int hull_size;
+    struct ToriDraw_Position place;
     int ox;
     int oy;
     int oz;
@@ -1038,9 +1039,10 @@ app_overlay_outline_element_model_trans(
     if( !bounds )
         return 0;
 
-    ox = element->world_position.x;
-    oy = element->world_position.y;
-    oz = element->world_position.z;
+    place = ToriDraw_SceneElementPlace(app->scene, element);
+    ox = place.x;
+    oy = place.y;
+    oz = place.z;
     radius = bounds->radius;
     if( radius <= 0 )
         return 0;
@@ -1131,6 +1133,7 @@ app_overlay_outline_element_mesh_trans(
     int hull_y[CANDIDATES];
     int count = 0;
     int hull_size;
+    struct ToriDraw_Position place;
     int ox;
     int oy;
     int oz;
@@ -1177,12 +1180,13 @@ app_overlay_outline_element_mesh_trans(
         extreme_seen[d * 2 + 1] = 0;
     }
 
-    ox = element->world_position.x;
-    oy = element->world_position.y;
-    oz = element->world_position.z;
-    yaw = element->world_position.yaw;
-    pitch = element->world_position.pitch;
-    roll = element->world_position.roll;
+    place = ToriDraw_SceneElementPlace(app->scene, element);
+    ox = place.x;
+    oy = place.y;
+    oz = place.z;
+    yaw = place.yaw;
+    pitch = place.pitch;
+    roll = place.roll;
     sin_yaw = ToriDraw_Sin(yaw);
     cos_yaw = ToriDraw_Cos(yaw);
     sin_pitch = ToriDraw_Sin(pitch);

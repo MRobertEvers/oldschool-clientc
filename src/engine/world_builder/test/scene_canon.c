@@ -12,6 +12,7 @@
  * `elements out`: one line per element (its order, index, model class, tile
  * and its own hash), to name the elements two builds disagree on.
  */
+#include "engine/world_builder/test/scene_bytes_element.h"
 #include "toridraw.h"
 #include "toridraw_model.h"
 #include "toridraw_shared_model.h"
@@ -132,7 +133,7 @@ main(
                 int32_t anim;
                 int32_t kind;
                 int32_t cls;
-                struct ToriDraw_SceneElement rec;
+                struct SceneBytesElement rec;
 
                 g_e = 1469598103934665603ULL;
                 memcpy(&rec, ToriDraw_WireTake(&in, sizeof(rec)), sizeof(rec));
@@ -210,9 +211,9 @@ main(
                         elements,
                         rec.scene_id,
                         cls,
-                        rec.world_position.x >> 7,
-                        rec.world_position.z >> 7,
-                        rec.world_position.y,
+                        rec.place.x >> 7,
+                        rec.place.z >> 7,
+                        rec.place.y,
                         (unsigned long long)g_e);
                 elements++;
             }

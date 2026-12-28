@@ -454,12 +454,12 @@ app_world_tick_animations(struct App* app)
                 /* Play any frame sounds for the new frame. A finished
                  * DynamicObject has no sequence, so it cannot emit another. */
                 if( element->anim_seq_id != -1 && element->anim_frame != old_frame )
-                    app_play_frame_sounds(
-                        app,
-                        anim,
-                        element->anim_frame,
-                        element->world_position.x,
-                        element->world_position.z);
+                {
+                    struct ToriDraw_Position const place =
+                        ToriDraw_SceneElementPlace(app->scene, element);
+
+                    app_play_frame_sounds(app, anim, element->anim_frame, place.x, place.z);
+                }
             }
         }
     }

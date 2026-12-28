@@ -92,8 +92,7 @@ App_WorldDrainEntityRemovedFor(
             {
                 el->anim_frame = 0;
                 el->anim_cycle = 0;
-                el->anim_external = false;
-                ToriDraw_SceneAnimListInvalidate(app->scene);
+                ToriDraw_SceneElementSetAnimExternal(app->scene, ev->element_id, false);
             }
         }
     }

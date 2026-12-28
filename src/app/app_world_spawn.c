@@ -593,12 +593,7 @@ app_world_spawn_player_drawn_as(
     if( element_id < 0 )
         return -1;
     app_world_apply_seq(app, element_id, APP_PLAYER_SEQ_READY);
-    {
-        struct ToriDraw_SceneElement* el = ToriDraw_SceneElementGet(app->scene, element_id);
-        if( el )
-            el->anim_external = true;
-        ToriDraw_SceneAnimListInvalidate(app->scene);
-    }
+    ToriDraw_SceneElementSetAnimExternal(app->scene, element_id, true);
 
     /* The default kit's stance set, as the headless client spawns one too. */
     idx = World_PlayerSpawn(
@@ -828,12 +823,7 @@ app_world_spawn_npc_now(
         app, TORIDRAW_ELEMENT_KIND_NPC, model, world_x, world_y, world_z);
     if( element_id < 0 )
         return -1;
-    {
-        struct ToriDraw_SceneElement* el = ToriDraw_SceneElementGet(app->scene, element_id);
-        if( el )
-            el->anim_external = true;
-        ToriDraw_SceneAnimListInvalidate(app->scene);
-    }
+    ToriDraw_SceneElementSetAnimExternal(app->scene, element_id, true);
     if( bd_us )
         bd_elem = PlatformWindow_TicksUs() - bd_t;
 

@@ -7,6 +7,7 @@
  * the scene's list, then the world's half, the painter's and the hidden locs.
  * Two scenes with the same bytes draw, pick and collide the same.
  */
+#include "engine/world_builder/test/scene_bytes_element.h"
 #include "engine/world_builder/world_builder.h"
 #include "engine/world_builder/world_paint.h"
 #include "painters/painters.h"
@@ -19,9 +20,6 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
-
-/* The static pool of a view no world view is. */
-#define SCENE_BYTES_POOL TORIDRAW_SCENE_POOL_STATIC_VIEW(TORIDRAW_SCENE_POOL_VIEW_MAX - 1)
 
 struct Bytes
 {
@@ -73,24 +71,25 @@ put_scene(
          id = scene->elements.nodes[id].next )
     {
         struct ToriDraw_SceneElement const* el = ToriDraw_SceneElementGet(scene, id);
-        struct ToriDraw_SceneElement rec;
+        struct SceneBytesElement rec;
 
         if( ToriDraw_SceneElementPool(scene, id) != builder->static_pool )
             continue;
-        memcpy(&rec, el, sizeof(rec));
-        memset(&rec.model, 0, sizeof(rec.model));
-        rec.animation = NULL;
-        rec.secondary_animation = NULL;
-        rec.skeletal_animation = NULL;
-        rec.posed_track = NULL;
-        rec.posed_track2 = NULL;
-        /* Who has it and what is drawn meanwhile is not the scene: as in a build
-         * nobody has seen. */
-        rec.pool = SCENE_BYTES_POOL;
-        rec.load_deferred = 1;
-        rec.waits = 0;
-        rec.seq_late = 0;
-        rec.stand = 0;
+        rec = (struct SceneBytesElement){
+            .place = ToriDraw_SceneElementPlace(scene, el),
+            .scene_id = el->scene_id,
+            .skeletal_play_frames = el->skeletal_play_frames,
+            .anim_seq_id = el->anim_seq_id,
+            .anim_frame = el->anim_frame,
+            .anim_cycle = el->anim_cycle,
+            .anim2_seq_id = el->anim2_seq_id,
+            .anim2_frame = el->anim2_frame,
+            .dynamic = el->dynamic,
+            .is_skeletal = el->is_skeletal,
+            .anim_external = el->anim_external,
+            .anim_loop = el->anim_loop,
+            .pick_aabb = el->pick_aabb,
+        };
         ToriDraw_WirePut(out, &rec, sizeof(rec));
         ToriDraw_WirePutI32(out, el->animation ? 1 : 0);
         if( el->model.kind == TORIDRAWMK_MODEL )

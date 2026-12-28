@@ -94,6 +94,7 @@ App_SceneExport(
     for( int id = 0; id < slots; id++ ) /* tree-walk-exempt: offline debug export */
     {
         struct ToriDraw_SceneElement* el;
+        struct ToriDraw_Position place;
         const struct ToriDraw_Model* m;
 
         if( !ToriDraw_SceneElementIsLive(scene, id) )
@@ -105,10 +106,11 @@ App_SceneExport(
         if( !m || m->vertex_count <= 0 || m->face_count <= 0 || !m->face_colors_a ||
             !m->face_colors_b || !m->face_colors_c || m->vertex_count > 65535 )
             continue;
-        export_u32(f, (uint32_t)el->world_position.x);
-        export_u32(f, (uint32_t)el->world_position.y);
-        export_u32(f, (uint32_t)el->world_position.z);
-        export_u32(f, (uint32_t)el->world_position.yaw);
+        place = ToriDraw_SceneElementPlace(scene, el);
+        export_u32(f, (uint32_t)place.x);
+        export_u32(f, (uint32_t)place.y);
+        export_u32(f, (uint32_t)place.z);
+        export_u32(f, (uint32_t)place.yaw);
         export_u32(f, (uint32_t)m->vertex_count);
         export_u32(f, (uint32_t)m->face_count);
         for( int i = 0; i < m->vertex_count; i++ )

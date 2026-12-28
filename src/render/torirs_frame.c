@@ -96,6 +96,22 @@ frame_command_reset(struct ToriRS_RenderCommand* out)
 #endif
 }
 
+/* The element's place from the base there was when the event was made. */
+static struct ToriDraw_Position
+event_place(
+    struct ToriDraw_Event const* ev,
+    struct ToriDraw_SceneElement const* element)
+{
+    struct ToriDraw_Position place = element->world_position;
+
+    if( element->zone_plus1 )
+    {
+        place.x -= ev->zone.origin_x;
+        place.z -= ev->zone.origin_z;
+    }
+    return place;
+}
+
 static bool
 frame_translate_scene_event(
     struct ToriDraw_Scene* scene,
@@ -128,7 +144,7 @@ frame_translate_scene_event(
         out->kind = TORIRSRC_MODEL_LOAD;
         out->u.model_load.element_id = ev->element_id;
         out->u.model_load.model = element->model;
-        out->u.model_load.world_position = element->world_position;
+        out->u.model_load.world_position = event_place(ev, element);
         return true;
     case TORIDRAW_EVENT_MODEL_UNLOAD:
         out->kind = TORIRSRC_MODEL_UNLOAD;
@@ -149,7 +165,7 @@ frame_translate_scene_event(
         if( !out->u.anim_load.animation )
             return false;
         out->u.anim_load.model = element->model;
-        out->u.anim_load.world_position = element->world_position;
+        out->u.anim_load.world_position = event_place(ev, element);
         return true;
     case TORIDRAW_EVENT_ANIM_UNLOAD:
         out->kind = TORIRSRC_ANIM_UNLOAD;
@@ -188,8 +204,10 @@ frame_translate_scene_event(
         out->u.batch.model = element->model;
         /* Placed relative to its zone's origin. */
         out->u.batch.world_position = element->world_position;
-        out->u.batch.world_position.x -= ev->zone.origin_x;
-        out->u.batch.world_position.z -= ev->zone.origin_z;
+        out->u.batch.world_position.x -=
+            element->zone_plus1 ? ev->zone.x * TORIDRAW_ZONE_UNITS : ev->zone.origin_x;
+        out->u.batch.world_position.z -=
+            element->zone_plus1 ? ev->zone.z * TORIDRAW_ZONE_UNITS : ev->zone.origin_z;
         out->u.batch.zone_x = ev->zone.x;
         out->u.batch.zone_z = ev->zone.z;
         return true;
@@ -228,14 +246,16 @@ frame_translate_scene_event(
         return true;
     case TORIDRAW_EVENT_ZONE_BEGIN:
     case TORIDRAW_EVENT_ZONE_END:
+    case TORIDRAW_EVENT_ZONE_UNBIND:
     case TORIDRAW_EVENT_ZONE_DROP:
     case TORIDRAW_EVENT_ZONE_KEEP:
     case TORIDRAW_EVENT_WORLD_PRESENT:
-        out->kind = ev->kind == TORIDRAW_EVENT_ZONE_BEGIN ? TORIRSRC_ZONE_BEGIN
-                    : ev->kind == TORIDRAW_EVENT_ZONE_END ? TORIRSRC_ZONE_END
-                    : ev->kind == TORIDRAW_EVENT_ZONE_DROP ? TORIRSRC_ZONE_DROP
-                    : ev->kind == TORIDRAW_EVENT_ZONE_KEEP ? TORIRSRC_ZONE_KEEP
-                                                          : TORIRSRC_WORLD_PRESENT;
+        out->kind = ev->kind == TORIDRAW_EVENT_ZONE_BEGIN    ? TORIRSRC_ZONE_BEGIN
+                    : ev->kind == TORIDRAW_EVENT_ZONE_END    ? TORIRSRC_ZONE_END
+                    : ev->kind == TORIDRAW_EVENT_ZONE_DROP   ? TORIRSRC_ZONE_DROP
+                    : ev->kind == TORIDRAW_EVENT_ZONE_UNBIND ? TORIRSRC_ZONE_UNBIND
+                    : ev->kind == TORIDRAW_EVENT_ZONE_KEEP   ? TORIRSRC_ZONE_KEEP
+                                                             : TORIRSRC_WORLD_PRESENT;
         out->u.zone.zone_x = ev->zone.x;
         out->u.zone.zone_z = ev->zone.z;
         out->u.zone.tag = ev->zone.tag;
@@ -286,6 +306,7 @@ frame_note_world_command(
         s_world_emit.zones++;
         return;
     case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_UNBIND:
         s_world_emit.drops++;
         return;
     case TORIRSRC_ZONE_KEEP:
@@ -1858,6 +1879,7 @@ emit_loc_debug(
 {
     static int budget = -1;
     static int want_loc = -1;
+    struct ToriDraw_Position const place = ToriDraw_SceneElementPlace(frame->scene, el);
     struct WorldEntity_Scenery* scenery;
 
     if( budget < 0 )
@@ -1911,12 +1933,11 @@ emit_loc_debug(
         {
             if( seen_element[i] != element_id )
                 continue;
-            if( seen_x[i] == el->world_position.x && seen_z[i] == el->world_position.z &&
-                seen_yaw[i] == el->world_position.yaw )
+            if( seen_x[i] == place.x && seen_z[i] == place.z && seen_yaw[i] == place.yaw )
                 return; /* unchanged since the last line for this element */
-            seen_x[i] = el->world_position.x;
-            seen_z[i] = el->world_position.z;
-            seen_yaw[i] = el->world_position.yaw;
+            seen_x[i] = place.x;
+            seen_z[i] = place.z;
+            seen_yaw[i] = place.yaw;
             goto emit;
         }
         /* Table full: stay silent rather than reprint an untracked element
@@ -1925,22 +1946,23 @@ emit_loc_debug(
         if( seen_count >= EMIT_LOC_SEEN_MAX )
             return;
         seen_element[seen_count] = element_id;
-        seen_x[seen_count] = el->world_position.x;
-        seen_z[seen_count] = el->world_position.z;
-        seen_yaw[seen_count] = el->world_position.yaw;
+        seen_x[seen_count] = place.x;
+        seen_z[seen_count] = place.z;
+        seen_yaw[seen_count] = place.yaw;
         seen_count++;
     }
 emit:
     budget--;
 
-    TORIRS_LOG("emit_loc %d el=%d: world=(%d,%d,%d) yaw=%d cam=(%d,%d,%d) rel=(%d,%d,%d) "
+    TORIRS_LOG(
+        "emit_loc %d el=%d: world=(%d,%d,%d) yaw=%d cam=(%d,%d,%d) rel=(%d,%d,%d) "
         "tile=(%d,%d) slot=(%d,%d) lvl=%d\n",
         want_loc,
         element_id,
-        el->world_position.x,
-        el->world_position.y,
-        el->world_position.z,
-        el->world_position.yaw,
+        place.x,
+        place.y,
+        place.z,
+        place.yaw,
         frame->cam_x,
         frame->cam_y,
         frame->cam_z,
@@ -1953,8 +1975,8 @@ emit:
          * against `slot` on every even-footprint loc in the scene. Back the
          * footprint out so `tile` and `slot` are directly comparable and only
          * differ when something is actually wrong. */
-        (el->world_position.x - 64 * scenery->draw_size_x) >> 7,
-        (el->world_position.z - 64 * scenery->draw_size_z) >> 7,
+        (place.x - 64 * scenery->draw_size_x) >> 7,
+        (place.z - 64 * scenery->draw_size_z) >> 7,
         scenery->grid_position.x,
         scenery->grid_position.z,
         scenery->grid_position.level);
@@ -1977,17 +1999,21 @@ emit:
                 if( m->vertices_z[v] < zmin ) zmin = m->vertices_z[v];
                 if( m->vertices_z[v] > zmax ) zmax = m->vertices_z[v];
             }
-            TORIRS_LOG("          extent x[%d..%d] z[%d..%d] -> world x[%d..%d] z[%d..%d] "
+            TORIRS_LOG(
+                "          extent x[%d..%d] z[%d..%d] -> world x[%d..%d] z[%d..%d] "
                 "tiles x[%d..%d] z[%d..%d] (pre-yaw)\n",
-                xmin, xmax, zmin, zmax,
-                el->world_position.x + xmin,
-                el->world_position.x + xmax,
-                el->world_position.z + zmin,
-                el->world_position.z + zmax,
-                (el->world_position.x + xmin) >> 7,
-                (el->world_position.x + xmax) >> 7,
-                (el->world_position.z + zmin) >> 7,
-                (el->world_position.z + zmax) >> 7);
+                xmin,
+                xmax,
+                zmin,
+                zmax,
+                place.x + xmin,
+                place.x + xmax,
+                place.z + zmin,
+                place.z + zmax,
+                (place.x + xmin) >> 7,
+                (place.x + xmax) >> 7,
+                (place.z + zmin) >> 7,
+                (place.z + zmax) >> 7);
         }
     }
 }
@@ -2243,7 +2269,7 @@ frame_lookahead_element_id(
     else
         element_id = -1;
     /* What that place shows while the world is still coming in. */
-    if( frame->scene->stream )
+    if( frame->scene->stream || frame->scene->zones_shown < frame->scene->zones_live )
         element_id = ToriDraw_SceneElementShown(frame->scene, element_id);
 
     frame->lookahead_index[slot] = index;
@@ -2521,6 +2547,7 @@ try_emit_world_draw_model(
         int element_id = -1;
         struct ToriDraw_SceneElement* el;
         struct ToriDraw_Position rel;
+        struct ToriDraw_Position place;
         struct ToriDraw_Position abs_pos;
         struct World* view_world;
 
@@ -2623,7 +2650,8 @@ try_emit_world_draw_model(
         /* A zone not in yet draws nothing, and its ground can be walked on:
          * the tile's own mesh is there, to be picked only. */
         bool pick_only = cmd->_bf_kind == PNTR_CMD_TERRAIN_PICK_ONLY;
-        if( element_id < 0 && frame->scene->stream && cmd->_bf_kind != PNTR_CMD_ELEMENT && !flat )
+        if( element_id < 0 && (frame->scene->stream || frame->scene->zones_live > 0) &&
+            cmd->_bf_kind != PNTR_CMD_ELEMENT && !flat )
         {
             element_id = cmd->_element_id;
             pick_only = true;
@@ -2674,7 +2702,8 @@ try_emit_world_draw_model(
         /* Deck-local -> root space through the composed descent transform, then
          * camera-relative. At depth 0 the transform is the identity and this is
          * the plain camera subtract it has always been. */
-        abs_pos = frame_view_apply(frame, &el->world_position);
+        place = ToriDraw_SceneElementPlace(frame->scene, el);
+        abs_pos = frame_view_apply(frame, &place);
         rel = abs_pos;
         rel.x -= frame->cam_x;
         rel.y -= frame->cam_y;
@@ -2694,9 +2723,9 @@ try_emit_world_draw_model(
                 "-> rel %d,%d,%d\n",
                 frame->view_stack[frame->view_depth].view_id,
                 element_id,
-                el->world_position.x,
-                el->world_position.y,
-                el->world_position.z,
+                place.x,
+                place.y,
+                place.z,
                 abs_pos.x,
                 abs_pos.y,
                 abs_pos.z,
@@ -2766,10 +2795,14 @@ try_emit_world_draw_model(
                                     npc->grid_position.level, npc->size,
                                     (int)npc->draw_position.x, (int)npc->draw_position.z);
                         else
-                            TORIRS_LOG("order %4d cmd=%4d ELEM element=%d at=%d,%d,%d\n",
-                                    seq++, frame->painters_index - 1, element_id,
-                                    el->world_position.x, el->world_position.y,
-                                    el->world_position.z);
+                            TORIRS_LOG(
+                                "order %4d cmd=%4d ELEM element=%d at=%d,%d,%d\n",
+                                seq++,
+                                frame->painters_index - 1,
+                                element_id,
+                                place.x,
+                                place.y,
+                                place.z);
                     }
                 }
             }

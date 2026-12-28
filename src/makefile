@@ -2975,6 +2975,7 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-uitree-keyboard-owner
 	$(MAKE) test-asset-requests
 	$(MAKE) test-scene-element-serial
+	$(MAKE) test-scene-zones
 	$(MAKE) test-entity-spotanim
 	$(MAKE) test-ground-items-dirty
 	$(MAKE) test-uitree-popup-place
@@ -6717,6 +6718,15 @@ test-scene-element-serial: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		render/test/scene_element_serial_test.c \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/scene_element_serial_test
+
+# The static world's zones by version (toridraw_scene_zones.h).
+.PHONY: test-scene-zones
+test-scene-zones: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
+		$(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/scene_zones_test $(TORIMEM_SRCS) \
+		render/test/scene_zones_test.c \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
+	./$(OBJ_DIR)/scene_zones_test
 
 # A model through the wire with its cold block's optional parts absent: what
 # follows it reads back where it was written (render/test/model_wire_test.c).

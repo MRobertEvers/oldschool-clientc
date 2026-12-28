@@ -678,8 +678,6 @@ app_effects_map_anim_dress(
     }
     else
     {
-        struct ToriDraw_SceneElement* el;
-
         app_world_apply_seq(app, element_id, spot->seq);
         /* A delayed spotanim is invisible until World flips it active, so its
          * sequence must not run in the meantime. Park it as anim_external — the
@@ -689,15 +687,7 @@ app_effects_map_anim_dress(
          * animating out of sight: `spotanim_map`'s delay is a projectile's flight
          * time, which is routinely longer than the sequence, so the splash
          * surfaced already finished and sat on a cleared final frame. */
-        el = ToriDraw_SceneElementGet(app->scene, element_id);
-        if( el )
-        {
-            el->anim_external = true;
-            /* anim_list membership is filtered on anim_external, so the cached
-             * list is now stale (toridraw_scene.h: the caller mutating this
-             * flag directly owns the invalidation). */
-            ToriDraw_SceneAnimListInvalidate(app->scene);
-        }
+        ToriDraw_SceneElementSetAnimExternal(app->scene, element_id, true);
     }
     app_effects_trace(
         "map anim body: id=%d element=%d tile=%d,%d level=%d model=%d seq=%d life=%d "

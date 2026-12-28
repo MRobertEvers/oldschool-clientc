@@ -845,6 +845,7 @@ drive_pointer_model_points(
     int* out_faces)
 {
     struct ToriDraw_SceneElement* element;
+    struct ToriDraw_Position place;
     struct ToriDraw_Model const* model;
     struct DriveModelPoint* all;
     int all_count = 0;
@@ -882,6 +883,7 @@ drive_pointer_model_points(
     assert(model->face_indices_b);
     assert(model->face_indices_c);
     *out_faces = model->face_count;
+    place = ToriDraw_SceneElementPlace(app->scene, element);
 
     all = ToriMem_Alloc(ToriMem_Plugins(), sizeof(*all) * (size_t)model->face_count);
     assert(all);
@@ -899,9 +901,9 @@ drive_pointer_model_points(
         if( a < 0 || b < 0 || c < 0 || a >= model->vertex_count || b >= model->vertex_count ||
             c >= model->vertex_count )
             continue;
-        if( !drive_pointer_model_vertex_screen(app, view_id, &element->world_position, model, a, &ax, &ay) ||
-            !drive_pointer_model_vertex_screen(app, view_id, &element->world_position, model, b, &bx, &by) ||
-            !drive_pointer_model_vertex_screen(app, view_id, &element->world_position, model, c, &cx, &cy) )
+        if( !drive_pointer_model_vertex_screen(app, view_id, &place, model, a, &ax, &ay) ||
+            !drive_pointer_model_vertex_screen(app, view_id, &place, model, b, &bx, &by) ||
+            !drive_pointer_model_vertex_screen(app, view_id, &place, model, c, &cx, &cy) )
             continue;
         area2 = (long)(bx - ax) * (cy - ay) - (long)(by - ay) * (cx - ax);
         if( area2 < 0 )

@@ -384,6 +384,7 @@ ToriDraw_SceneFreeBuffers(struct ToriDraw_Scene* scene)
     TORIDRAW_FREE(scene->rszbuf);
     TORIDRAW_FREE(scene->tex_state);
     TORIDRAW_FREE(scene->anim_list);
+    TORIDRAW_FREE(scene->zones);
     TORIDRAW_FREE(scene->zbuffer);
     TORIDRAW_FREE(scene->event_queue.events);
 

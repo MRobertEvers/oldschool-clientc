@@ -915,6 +915,9 @@ enum ToriDraw_EventKind
     TORIDRAW_EVENT_ZONE_MODEL_ADD,
     TORIDRAW_EVENT_ZONE_END,
     TORIDRAW_EVENT_ZONE_DROP,
+    /* As ZONE_DROP, and what the renderer holds of it is good still: a
+     * ZONE_KEEP of the same tag may bring it back. */
+    TORIDRAW_EVENT_ZONE_UNBIND,
     TORIDRAW_EVENT_WORLD_PRESENT,
     /* A zone the renderer holds, kept for the window to come: its records are
      * the elements named by the event's keep entries, in order (zone.x, z,
@@ -1093,6 +1096,8 @@ struct ToriDraw_SceneElement
     /* The pose tracks: see the pose note below. */
     const void* posed_track;
     const void* posed_track2;
+    /* From the scene's base; of an element in a zone, from the world's corner
+     * (ToriDraw_SceneElementPlace gives it from the base). */
     struct ToriDraw_Position world_position;
     int scene_id;
     /** Which allocation of this id the element is: scene_id is recycled,
@@ -1169,7 +1174,15 @@ struct ToriDraw_SceneElement
     /** The sequence its loc plays, or that one's matrices, had not come when it was
      *  to be bound: it stands in its rest pose until it is. */
     bool seq_late : 1;
+    /** Its MODEL_LOAD went out by itself: the renderer has its model beside any
+     *  zone. */
+    bool sent_alone : 1;
+    /** The slot of its zone's version, plus one; 0: in none
+     *  (toridraw_scene_zones.h). Its place is then from the world's corner. */
+    uint16_t zone_plus1;
     int stand;
+    /** Where it is in the animated list, plus one; 0: not in it. */
+    int anim_at_plus1;
 };
 
 #define TORIDRAW_CACHE_FONT_SLOT_COUNT 4
@@ -1490,6 +1503,9 @@ struct ToriDraw_Scene
      *  (ToriDraw_SceneWorldPending); cleared when it takes it
      *  (ToriDraw_SceneWorldReplaceTaken). Only for a retained renderer. */
     bool world_replace_queued;
+    /** Whoever decides what is shown has not enough of it for a picture
+     *  (ToriDraw_SceneSetWorldAwaited). */
+    bool world_awaited;
     /** The kept zones' records of this frame's ZONE_KEEP events (their
      *  keep_first / keep_count), emptied with the event queue. */
     struct ToriDraw_ZoneKeepEntry* zone_keep_entries;
@@ -1532,6 +1548,16 @@ struct ToriDraw_Scene
     struct ToriDraw_ZoneWindow zone_window_live;
     /** The zones the renderer holds, as this scene sent them: presented
      *  (the live window's) or pending (sent for the window to come). */
+    /** View 0's static world, by zone and version (toridraw_scene_zones.h); its
+     *  base in scene units from the world's corner. */
+    struct ToriDraw_SceneZone* zones;
+    int zones_count; /* slots ever used */
+    int zones_cap;
+    int zones_free; /* none below it */
+    int zones_live;
+    int zones_shown;
+    int zone_base_x;
+    int zone_base_z;
     struct ToriDraw_ZoneSent* zones_sent;
     int zones_sent_count;
     int zones_sent_cap;
@@ -1557,18 +1583,18 @@ struct ToriDraw_Scene
     int graveyard_count;
     int graveyard_cap;
 
-
     /*
      * Ids of elements the per-cycle animation tick has to visit — those with a
      * seq bound that is not externally driven. The pool is dominated by static
      * scenery, so scanning every slot each cycle to find the handful of
-     * animated ones was pure overhead; this list is rebuilt lazily whenever
-     * anim_list_dirty is set. See ToriDraw_SceneAnimatedElements.
+     * animated ones was pure overhead. Every change of an element's sequence,
+     * and of whether it is seen, notes it (td_anim_list_note); it is made anew
+     * from all of them only when anim_list_dirty is set
+     * (ToriDraw_SceneAnimatedElements).
      *
      * Entries are only a hint: consumers still re-check liveness and
-     * anim_seq_id, so a stale id is harmless. A *missing* id is what matters,
-     * hence every element alloc/release/clear and every seq mutation marks the
-     * list dirty.
+     * anim_seq_id, so a stale id is harmless. One that leaves the list while it
+     * is walked leaves the last id where it was too, so none is passed over.
      */
     int* anim_list;
     int anim_list_count;

@@ -262,14 +262,12 @@ app_world_scenery_anim_apply(
 
                 if( angle != 0 && element->world_position.yaw == base_yaw )
                 {
+                    struct ToriDraw_Position const place =
+                        ToriDraw_SceneElementPlace(app->scene, element);
+
                     ToriDraw_ModelOrient(element->model.u.model.model, (4 - angle) & 3);
                     ToriDraw_SceneElementSetPosition(
-                        app->scene,
-                        element_id,
-                        element->world_position.x,
-                        element->world_position.y,
-                        element->world_position.z,
-                        wanted_yaw);
+                        app->scene, element_id, place.x, place.y, place.z, wanted_yaw);
                 }
             }
             app_world_apply_seq_at(app, element_id, seq_id, start_cycle);
@@ -344,12 +342,7 @@ app_world_npc_mount_body(
         hnd.kind = TORIDRAWMK_MODEL;
         hnd.u.model.model = model;
         ToriDraw_SceneElementSetModel(app->scene, element_id, hnd);
-        {
-            struct ToriDraw_SceneElement* el = ToriDraw_SceneElementGet(app->scene, element_id);
-            if( el )
-                el->anim_external = true;
-            ToriDraw_SceneAnimListInvalidate(app->scene);
-        }
+        ToriDraw_SceneElementSetAnimExternal(app->scene, element_id, true);
         app_element_pose_after_model_swap(app, element_id);
     }
     else if( model )

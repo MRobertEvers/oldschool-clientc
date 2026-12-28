@@ -228,9 +228,11 @@ ToriDraw_SceneElementShown(
     struct ToriDraw_SceneElement const* element;
 
     assert(scene);
+    element = td_scene_element_ptr(scene, element_id);
+    if( element && element->zone_plus1 )
+        return td_zone_element_shown(scene, element, element_id);
     if( !scene->stream )
         return element_id;
-    element = td_scene_element_ptr(scene, element_id);
     return element && element->waits ? element->stand : element_id;
 }
 
@@ -242,9 +244,11 @@ ToriDraw_SceneElementStandsFor(
     struct ToriDraw_SceneElement const* element;
 
     assert(scene);
+    element = td_scene_element_ptr(scene, element_id);
+    if( element && element->zone_plus1 )
+        return td_zone_element_stands_for(scene, element, element_id);
     if( !scene->stream )
         return element_id;
-    element = td_scene_element_ptr(scene, element_id);
     return element && element->stands ? element->stand : element_id;
 }
 
@@ -256,9 +260,11 @@ ToriDraw_SceneElementWaits(
     struct ToriDraw_SceneElement const* element;
 
     assert(scene);
+    element = td_scene_element_ptr(scene, element_id);
+    if( element && element->zone_plus1 )
+        return !td_zone_of_element(scene, element)->shown;
     if( !scene->stream )
         return false;
-    element = td_scene_element_ptr(scene, element_id);
     return element && element->waits;
 }
 
