@@ -598,15 +598,12 @@ struct MainFrame
     uint64_t frame_start_us;
     int app_redraw;
     int app_committed;
-    /* A replay seek's held frame on a renderer that is handed its scene
-     * events without a draw (MainRenderer_LearnHeldFrame). */
-    int held_learns;
     /* A hidden browser tab's frame: run whole, not drawn (main_hidden_skip_draw). */
     int hidden_skip;
     /* No surface to present to this frame (PlatformWindow_CanPresent). */
     int surfaceless;
-    /* A frame with no surface on a lane that reads the scene directly: not
-     * drawn, and spent as a skipped frame is (MainTrace_Surfaceless). */
+    /* No surface: not drawn, and the scene's events go unread, to nobody
+     * (MainTrace_Surfaceless). */
     int surfaceless_spend;
     /* How the loop waits at the end of the frame (native). */
     enum ToriRS_LoopWait loop_wait;
@@ -654,9 +651,10 @@ struct MainRendererBackend
     void (*present_frame)(struct MainHost* host, struct MainPresent* p);
     /* Show the last committed frame again; NULL leaves the front buffer. */
     void (*present_retained)(struct MainHost* host);
-    /* Hand a held frame's scene events to a renderer that learns from its
-     * draws (MainRenderer_LearnHeldFrame); NULL for the others. */
-    void (*learn_held_frame)(struct MainHost* host);
+    /* Give a retained renderer what the scene queued since the last frame
+     * (MainRenderer_TakeSceneEvents). False: its device is away and took
+     * nothing; they stay queued. NULL for a renderer that reads the scene. */
+    bool (*take_scene_events)(struct MainHost* host);
     /* The client monitor's read of it: the context's state, the GPU strings
      * and the bytes of its own GPU storage (main/main_monitor.c). NULL for
      * software, and in a build without the monitor. */
@@ -736,10 +734,8 @@ enum MainOsrsRenderer
 MainRenderer_ActiveOsrs(struct MainHost* host);
 bool
 MainRenderer_IsSoftware(enum ToriRS_RendererKind kind);
-bool
-MainRenderer_CanLearnHeldFrame(struct MainHost* host);
 void
-MainRenderer_LearnHeldFrame(struct MainHost* host);
+MainRenderer_TakeSceneEvents(struct MainHost* host);
 enum PlatformPresent
 MainRenderer_WindowPresent(enum ToriRS_RendererKind kind);
 bool

@@ -3156,6 +3156,17 @@ TRSPK_Renderer_ES2_SetClientScaling(
     renderer->client_scale = *settings;
 }
 
+bool
+TRSPK_Renderer_ES2_Ready(struct TRSPK_Renderer_ES2* renderer)
+{
+    assert(renderer);
+    if( !renderer->gl_context ||
+        ToriPlatform_GLContext_MakeCurrent(renderer->window, renderer->gl_context) != 0 )
+        return false;
+    trspk_bake_host_use(&renderer->bake);
+    return true;
+}
+
 void
 TRSPK_Renderer_ES2_SetPick(struct TRSPK_Renderer_ES2* renderer, int mouse_x, int mouse_y)
 {

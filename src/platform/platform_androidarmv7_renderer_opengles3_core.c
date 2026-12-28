@@ -3984,6 +3984,17 @@ TRSPK_Renderer_ES3_SetClientScaling(
     renderer->client_scale = *settings;
 }
 
+bool
+TRSPK_Renderer_ES3_Ready(struct TRSPK_Renderer_ES3* renderer)
+{
+    assert(renderer);
+    if( !renderer->gl_context ||
+        ToriPlatform_GLContext_MakeCurrent(renderer->window, renderer->gl_context) != 0 )
+        return false;
+    trspk_bake_host_use(&renderer->bake);
+    return true;
+}
+
 void
 TRSPK_Renderer_ES3_SetPick(
     struct TRSPK_Renderer_ES3* renderer,

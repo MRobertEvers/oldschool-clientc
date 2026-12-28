@@ -119,6 +119,11 @@ ToriPlatformWin32_Renderer_D3D9_SetClientScaling(
     struct ToriPlatformWin32_Renderer_D3D9* d3d9,
     struct ClientScaleSettings const* settings);
 
+/** The device takes resource commands outside a frame, reset first where it was
+ *  lost and may be. False: it is still away, or its window has no size. */
+bool
+ToriPlatformWin32_Renderer_D3D9_Ready(struct ToriPlatformWin32_Renderer_D3D9* d3d9);
+
 void
 ToriPlatformWin32_Renderer_D3D9_SetPick(struct ToriPlatformWin32_Renderer_D3D9* d3d9, int mouse_x, int mouse_y);
 

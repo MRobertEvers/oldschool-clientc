@@ -194,6 +194,11 @@ TRSPK_Renderer_ES3_SetClientScaling(
     struct TRSPK_Renderer_ES3* renderer,
     struct ClientScaleSettings const* settings);
 
+/** Makes the context current for resource commands outside a frame, and this the
+ *  renderer the host asks (trspk_bake_host_use). False: there is none now. */
+bool
+TRSPK_Renderer_ES3_Ready(struct TRSPK_Renderer_ES3* renderer);
+
 void
 TRSPK_Renderer_ES3_SetPick(struct TRSPK_Renderer_ES3* renderer, int mouse_x, int mouse_y);
 

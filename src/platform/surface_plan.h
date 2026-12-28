@@ -13,9 +13,8 @@
  * asked (App_RunOnce); only the draw is in question. With no surface:
  *
  *   - nothing is drawn or presented;
- *   - the scene's event queue and the poses held for the frame are SPENT, as
- *     a skipped frame spends them (ToriDraw_SceneFrameEnd), on EVERY lane.
- *     Not spending them let the queue grow to its cap
+ *   - the scene's event queue is emptied unread, on EVERY lane.
+ *     Not emptying it let the queue grow to its cap
  *     (TORIDRAW_SCENE_EVENT_QUEUE_MAX_SIZE), past which td_scene_emit drops
  *     every event silently -- the sound loads audio reads from the queue
  *     among them -- however long the surface stayed away;
@@ -40,7 +39,7 @@ struct ToriRS_SurfaceFrame
 {
     /** Draw and present this frame (the caller's own redraw decision stands). */
     int draw;
-    /** Not drawn: spend the scene's queue and held poses as a skipped frame. */
+    /** No surface: empty the scene's queue, which no renderer can take. */
     int spend;
     /** Before drawing: restart the retained renderer as itself and replay the
      *  scene's loads into it. */

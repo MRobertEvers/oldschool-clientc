@@ -101,8 +101,8 @@ struct SurfaceRun
 };
 
 /* A lane with no surface on frames [off_from, off_to), `per_frame` events a
- * frame, `frames` frames. The draw, when it happens, drains the queue as a
- * renderer's frame does (ToriDraw_SceneFrameEnd after it). */
+ * frame, `frames` frames. A frame that may draw hands the queue over first,
+ * and it is emptied (MainRenderer_TakeSceneEvents). */
 static struct SurfaceRun
 run_surface_lane(
     int legacy,

@@ -131,24 +131,16 @@ webgl1_present_frame(
     PlatformWindow_PresentGL(p->platform);
 }
 
-/*
- * A held frame (a replay seek's, or a hidden tab's) on a renderer that learns
- * its scene from its draws: what the draw would have handed it, without the
- * draw, as WebGL2 does (main_renderer_webgl2.c). Without it the held frame's
- * ToriDraw_SceneFrameEnd spent the scene's load events unread: the seek's
- * keyframe world never reached this lane, and the scene's next ZONE_DROP
- * named a zone the renderer was never sent (core/trspk_zone.h). Only
- * resource commands come out of the queue; both renderers over the handle
- * take those through their own dispatch, the one the frame would have used.
- */
-static void
-webgl1_learn_held_frame(struct MainHost* host)
+static bool
+webgl1_take_scene_events(struct MainHost* host)
 {
     struct ToriRS_RenderCommand command;
     int cursor = 0;
 
     assert(host);
     assert(host->renderer.webgl1);
+    if( !ToriPlatformWeb_Renderer_WebGL1_Ready(host->renderer.webgl1) )
+        return false;
     while( ToriRS_SceneNextResourceCommand(host->app.scene, &cursor, &command) )
     {
         if( MainRenderer_ActiveIsDepth(host) )
@@ -156,6 +148,7 @@ webgl1_learn_held_frame(struct MainHost* host)
         else
             ToriPlatformWeb_Renderer_WebGL1_PainterExecute(host->renderer.webgl1, &command);
     }
+    return true;
 }
 
 #if TORIRS_CLIENT_MONITOR
@@ -195,7 +188,7 @@ struct MainRendererBackend const MainRenderer_WebGL1 = {
     .set_viewport = webgl1_set_viewport,
     .present_frame = webgl1_present_frame,
     .present_retained = NULL,
-    .learn_held_frame = webgl1_learn_held_frame,
+    .take_scene_events = webgl1_take_scene_events,
     .monitor = MAIN_RENDERER_MONITOR(webgl1_monitor),
 };
 

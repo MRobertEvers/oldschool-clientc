@@ -85,6 +85,11 @@ ToriPlatformAndroid_Renderer_GLES2_SetClientScaling(
     struct ToriPlatformAndroid_Renderer_GLES2* renderer,
     struct ClientScaleSettings const* settings);
 
+/** Makes the context current for resource commands outside a frame, and this the
+ *  renderer the host asks (trspk_bake_host_use). False: there is none now. */
+bool
+ToriPlatformAndroid_Renderer_GLES2_Ready(struct ToriPlatformAndroid_Renderer_GLES2* renderer);
+
 void
 ToriPlatformAndroid_Renderer_GLES2_SetPick(
     struct ToriPlatformAndroid_Renderer_GLES2* renderer,

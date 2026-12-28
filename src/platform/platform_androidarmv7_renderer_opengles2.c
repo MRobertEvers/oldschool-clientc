@@ -75,6 +75,12 @@ ToriPlatformAndroid_Renderer_GLES2_SetClientScaling(
     TRSPK_Renderer_ES2_SetClientScaling((struct TRSPK_Renderer_ES2*)renderer, settings);
 }
 
+bool
+ToriPlatformAndroid_Renderer_GLES2_Ready(struct ToriPlatformAndroid_Renderer_GLES2* renderer)
+{
+    return TRSPK_Renderer_ES2_Ready((struct TRSPK_Renderer_ES2*)renderer);
+}
+
 void
 ToriPlatformAndroid_Renderer_GLES2_SetPick(
     struct ToriPlatformAndroid_Renderer_GLES2* renderer,

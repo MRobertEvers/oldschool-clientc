@@ -346,33 +346,6 @@ frame_note_world_command(
         return;
     }
 }
-static bool
-frame_take_scene_event(
-    struct ToriRS_Frame* frame,
-    struct ToriRS_RenderCommand* out)
-{
-    struct ToriDraw_EventQueue* eq;
-    assert(frame);
-    assert(out);
-    assert(frame->scene);
-    if( frame->scene_events && frame->scene_events_of == frame->scene )
-        eq = frame->scene_events;
-    else
-        eq = ToriDraw_SceneEvents(frame->scene);
-    if( !eq )
-        return false;
-    while( frame->event_index < eq->count )
-    {
-        struct ToriDraw_Event const* ev = &eq->events[frame->event_index++];
-        if( frame_translate_scene_event(frame->scene, ev, out) )
-        {
-            frame_note_world_command(frame->scene, out);
-            return true;
-        }
-    }
-    return false;
-}
-
 bool
 ToriRS_SceneNextResourceCommand(
     struct ToriDraw_Scene* scene,
@@ -392,7 +365,10 @@ ToriRS_SceneNextResourceCommand(
         struct ToriDraw_Event const* ev = &eq->events[(*cursor)++];
 
         if( frame_translate_scene_event(scene, ev, out) )
+        {
+            frame_note_world_command(scene, out);
             return true;
+        }
     }
     return false;
 }
@@ -2914,14 +2890,6 @@ ToriRS_FrameSetScene(
 }
 
 void
-ToriRS_FrameLeaveSceneEvents(struct ToriRS_Frame* frame)
-{
-    assert(frame);
-    assert(frame->scene);
-    frame->leaves_scene_events = true;
-}
-
-void
 ToriRS_FrameSetCanvas(
     struct ToriRS_Frame* frame,
     int width,
@@ -3085,18 +3053,6 @@ ToriRS_FrameBegin(struct ToriRS_Frame* frame)
      * iterator and on the world-only copy below. */
     frame->world_tile_mark_cursor = 0;
     frame_lookahead_reset(frame);
-    /* The queue's address is a fact about the scene, not about the command;
-     * take it once here rather than on every FrameNextCommand call. */
-    if( frame_trim_enabled() )
-    {
-        frame->scene_events = ToriDraw_SceneEvents(frame->scene);
-        frame->scene_events_of = frame->scene;
-    }
-    else
-    {
-        frame->scene_events = NULL;
-        frame->scene_events_of = NULL;
-    }
     /* Depth 0 is the root: identity transform, frame->world for terrain. */
     frame->view_depth = 0;
     memset(&frame->view_stack[0], 0, sizeof(frame->view_stack[0]));
@@ -3105,7 +3061,6 @@ ToriRS_FrameBegin(struct ToriRS_Frame* frame)
     frame->view_stack[0].flat_hsl = -1;
     frame->view_stack[0].flat = false;
     frame->scrollbar_step = 0;
-    frame->event_index = 0;
     frame->in_world = false;
     frame->world_begun = false;
     frame->has_queued = false;
@@ -3128,10 +3083,6 @@ ToriRS_FrameBeginWorldOnly(struct ToriRS_Frame* frame)
     frame->painters_index = 0;
     frame->world_tile_mark_cursor = 0;
     frame_lookahead_reset(frame);
-    /* No events are taken on a world-only replay; leave no queue to take
-     * them from either. */
-    frame->scene_events = NULL;
-    frame->scene_events_of = NULL;
     frame->view_depth = 0;
     memset(&frame->view_stack[0], 0, sizeof(frame->view_stack[0]));
     frame->view_stack[0].world = frame->world;
@@ -3139,7 +3090,6 @@ ToriRS_FrameBeginWorldOnly(struct ToriRS_Frame* frame)
     frame->view_stack[0].flat_hsl = -1;
     frame->view_stack[0].flat = false;
     frame->scrollbar_step = 0;
-    frame->event_index = 0;
     frame->in_world = false;
     frame->world_begun = false;
     frame->has_queued = false;
@@ -3159,13 +3109,6 @@ ToriRS_FrameNextCommand(
     assert(frame->scene);
 
     if( frame_take_queued(frame, out) )
-        return true;
-
-    /* Drain ordered scene resource events before any DRAW_MODEL so retained
-     * model/pose buffers and asynchronous textures are ready for the pass.
-     * A world-only replay leaves them to the frame that draws: they are
-     * loads and unloads of renderer resources, not part of the walk. */
-    if( !frame->world_only && !frame->leaves_scene_events && frame_take_scene_event(frame, out) )
         return true;
 
 again:
@@ -3374,16 +3317,11 @@ ToriRS_FrameEnd(struct ToriRS_Frame* frame)
     frame_flat_free(frame->flat_arena);
     frame->flat_arena = NULL;
     frame->prepare_gpu_poses = false;
-    /* The scene's frame is the presenting frame's to end: ending it clears
-     * the event queue that frame has not taken yet. */
-    if( frame->scene && !frame->leaves_scene_events )
-        ToriDraw_SceneFrameEnd(frame->scene);
     frame->pass = TORIRS_FRAME_PASS_NONE;
     frame->emit_index = 0;
     frame->painters_index = 0;
     frame_lookahead_reset(frame);
     frame->scrollbar_step = 0;
-    frame->event_index = 0;
     frame->in_world = false;
     frame->world_begun = false;
     frame->has_queued = false;

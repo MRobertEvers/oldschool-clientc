@@ -6,10 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* The bake of the renderer that drew last (trspk_bake_drawn), for the host's
- * step and core/trspk_host.c. One renderer draws at a time. */
+/* The bake of the renderer the host uses (trspk_bake_host_use), for its step and
+ * core/trspk_host.c. One at a time. */
 static struct TRSPK_Bake* g_trspk_bake_active;
-/* How often everything on the GPU was lost, or another renderer drew
+/* How often everything on the GPU was lost, or another renderer came
  * (trspk_host_losses). */
 static uint32_t g_trspk_bake_losses;
 
@@ -529,14 +529,21 @@ trspk_bake_whole(struct TRSPK_Bake* bake)
 }
 
 void
-trspk_bake_drawn(
-    struct TRSPK_Bake* bake,
-    uint64_t render_start_us)
+trspk_bake_host_use(struct TRSPK_Bake* bake)
 {
     assert(bake);
     if( g_trspk_bake_active != bake )
         g_trspk_bake_losses++;
     g_trspk_bake_active = bake;
+}
+
+void
+trspk_bake_drawn(
+    struct TRSPK_Bake* bake,
+    uint64_t render_start_us)
+{
+    assert(bake);
+    (void)render_start_us; /* the profile's */
     trspk_bake_prof_rendered(bake, render_start_us);
 }
 

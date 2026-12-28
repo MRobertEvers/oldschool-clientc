@@ -127,6 +127,11 @@ ToriPlatformSDL2_Renderer_GL3_Os241TfaRenderFrame(
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
     struct ToriRS_Frame* frame);
 
+/** Makes the context current for resource commands outside a frame, and this the
+ *  renderer the host asks (trspk_bake_host_use). False: there is none now. */
+bool
+ToriPlatformSDL2_Renderer_GL3_Ready(struct ToriPlatformSDL2_Renderer_GL3* gl3);
+
 void
 ToriPlatformSDL2_Renderer_GL3_SetPick(struct ToriPlatformSDL2_Renderer_GL3* gl3, int mouse_x, int mouse_y);
 

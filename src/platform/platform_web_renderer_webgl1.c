@@ -75,6 +75,12 @@ ToriPlatformWeb_Renderer_WebGL1_SetClientScaling(
     TRSPK_Renderer_ES2_SetClientScaling((struct TRSPK_Renderer_ES2*)renderer, settings);
 }
 
+bool
+ToriPlatformWeb_Renderer_WebGL1_Ready(struct ToriPlatformWeb_Renderer_WebGL1* renderer)
+{
+    return TRSPK_Renderer_ES2_Ready((struct TRSPK_Renderer_ES2*)renderer);
+}
+
 void
 ToriPlatformWeb_Renderer_WebGL1_SetPick(
     struct ToriPlatformWeb_Renderer_WebGL1* renderer,

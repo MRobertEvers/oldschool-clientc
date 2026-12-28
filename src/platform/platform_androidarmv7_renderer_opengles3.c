@@ -81,6 +81,12 @@ ToriPlatformAndroid_Renderer_GLES3_SetClientScaling(
     TRSPK_Renderer_ES3_SetClientScaling((struct TRSPK_Renderer_ES3*)renderer, settings);
 }
 
+bool
+ToriPlatformAndroid_Renderer_GLES3_Ready(struct ToriPlatformAndroid_Renderer_GLES3* renderer)
+{
+    return TRSPK_Renderer_ES3_Ready((struct TRSPK_Renderer_ES3*)renderer);
+}
+
 void
 ToriPlatformAndroid_Renderer_GLES3_SetPick(
     struct ToriPlatformAndroid_Renderer_GLES3* renderer,

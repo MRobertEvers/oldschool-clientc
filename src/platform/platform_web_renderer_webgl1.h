@@ -88,6 +88,11 @@ ToriPlatformWeb_Renderer_WebGL1_SetClientScaling(
     struct ToriPlatformWeb_Renderer_WebGL1* renderer,
     struct ClientScaleSettings const* settings);
 
+/** Makes the context current for resource commands outside a frame, and this the
+ *  renderer the host asks (trspk_bake_host_use). False: there is none now. */
+bool
+ToriPlatformWeb_Renderer_WebGL1_Ready(struct ToriPlatformWeb_Renderer_WebGL1* renderer);
+
 void
 ToriPlatformWeb_Renderer_WebGL1_SetPick(
     struct ToriPlatformWeb_Renderer_WebGL1* renderer,

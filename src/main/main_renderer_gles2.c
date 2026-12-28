@@ -181,34 +181,19 @@ gles2_present_frame(
     PlatformWindow_PresentGL(p->platform);
 }
 
-/*
- * A held frame (a replay seek's) on a renderer that learns its scene from its
- * draws: what the draw would have handed it, without the draw, as WebGL2
- * does (main_renderer_webgl2.c). Without it the held frame's
- * ToriDraw_SceneFrameEnd spent the scene's load events unread: the seek's
- * keyframe world never reached this lane, and the scene's next ZONE_DROP
- * named a zone the renderer was never sent (core/trspk_zone.h). Only
- * resource commands come out of the queue.
- *
- * Straight to the core, with or without the dual-core lane: the lane's own
- * execute op is this same core Execute (es2dc_painter_execute,
- * es2dc_zbuffer_execute), and its worker never runs outside the lane's
- * RenderFrame. The worker is woken only by the BEGIN_3D hook inside that
- * frame's command loop (ToriPlatformAndroid_Renderer_DualCore_Begin3D), and
- * RenderFrame joins it (dualcore_join_worker) and removes its stage source
- * before it returns; it reads the scene's scratch view, never the core. This
- * hook runs from main_frame.c on the same thread, on a frame step that drew
- * nothing (the branch beside MainRenderer_PresentFrame, not after it), so the
- * worker is parked on its wake condition throughout.
- */
-static void
-gles2_learn_held_frame(struct MainHost* host)
+/* Straight to the core, with or without the dual-core lane: its execute op is
+ * this same Execute, and its worker runs only inside the lane's RenderFrame,
+ * which this comes before. */
+static bool
+gles2_take_scene_events(struct MainHost* host)
 {
     struct ToriRS_RenderCommand command;
     int cursor = 0;
 
     assert(host);
     assert(host->renderer.gles2);
+    if( !ToriPlatformAndroid_Renderer_GLES2_Ready(host->renderer.gles2) )
+        return false;
     while( ToriRS_SceneNextResourceCommand(host->app.scene, &cursor, &command) )
     {
         if( MainRenderer_ActiveIsDepth(host) )
@@ -216,6 +201,7 @@ gles2_learn_held_frame(struct MainHost* host)
         else
             ToriPlatformAndroid_Renderer_GLES2_PainterExecute(host->renderer.gles2, &command);
     }
+    return true;
 }
 
 #if TORIRS_CLIENT_MONITOR
@@ -248,7 +234,7 @@ struct MainRendererBackend const MainRenderer_GLES2 = {
     .set_viewport = gles2_set_viewport,
     .present_frame = gles2_present_frame,
     .present_retained = NULL,
-    .learn_held_frame = gles2_learn_held_frame,
+    .take_scene_events = gles2_take_scene_events,
     .monitor = MAIN_RENDERER_MONITOR(gles2_monitor),
 };
 

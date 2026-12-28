@@ -4272,6 +4272,14 @@ App_RenderSkipFrame(
     int forced);
 
 /**
+ * Empties the scene's event queue, once the renderer has taken it
+ * (MainRenderer_TakeSceneEvents) or when there is none that could: the audio
+ * reads what is its own off the queue first.
+ */
+void
+App_EmptySceneEvents(struct App* app);
+
+/**
  * The camera the frame's view is drawn with: the view's own, moved by the
  * frame's roll of the camera shake (render/world_picture_camera.h). Every
  * projection onto the picture takes this one; the compass, the minimap and the

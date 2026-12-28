@@ -175,8 +175,8 @@
  *      world transform). A buffer a part: a lane's binding space
  *      needs one a part (TRSPK_PART_CAP).
  *
- *   5. Frame. trspk_bake_drawn when the frame is drawn; the host's step is after
- *      it. A GPU loss is trspk_bake_gpu_reset.
+ *   5. Frame. trspk_bake_host_use before the zones' commands; trspk_bake_drawn
+ *      when the frame is drawn; the host's step is after it. A GPU loss is trspk_bake_gpu_reset.
  *
  * The scene's side is toridraw_scene_zones.h: a zone's elements, by version.
  */

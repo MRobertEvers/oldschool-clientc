@@ -35,9 +35,8 @@
  * then on a play is a VOICE_START naming the id, and the PCM never crosses the
  * boundary again.
  *
- * The drain has to happen on the client tick, before the render frame consumes
- * and clears the same event queue. That ordering is why RS_Audio_Tick is called
- * from the logic tick rather than from the frame's audio drain.
+ * The drain happens on the client tick, and once more by whoever empties the
+ * queue, before it does (RS_Audio_TakeSceneEvents).
  *
  * ## Volumes
  *
@@ -300,7 +299,7 @@ struct RS_Audio
     int area_generation;
 
     /** Cursor into the scene's event queue for the asset drain, valid for the
-     *  queue it was taken on and that queue's `spent` count: a frame end
+     *  queue it was taken on and that queue's `spent` count: the host's step
      *  (ToriDraw_SceneFrameEnd) empties the queue and bumps the count, and the
      *  cursor restarts. (Restarting only when the queue was SHORTER than the
      *  cursor skipped the first `cursor` events of a queue refilled past it
@@ -319,6 +318,17 @@ struct RS_Audio
 
 void
 RS_Audio_Init(struct RS_Audio* audio);
+
+/**
+ * Reads the audio's own events -- sounds loaded and unloaded, a scene reset --
+ * off the scene's queue, which its owner is about to empty. The tick reads them
+ * too; a frame with no tick, or two frames between ticks, would lose them.
+ */
+void
+RS_Audio_TakeSceneEvents(
+    struct RS_Audio* audio,
+    struct ToriDraw_Scene* scene,
+    struct ToriRS_AudioQueue* out);
 
 /** Apply the era's audio behaviour. Safe with NULL (leaves the defaults). */
 void

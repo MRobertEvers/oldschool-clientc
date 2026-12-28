@@ -486,6 +486,17 @@ drain_scene_events(
     }
 }
 
+void
+RS_Audio_TakeSceneEvents(
+    struct RS_Audio* audio,
+    struct ToriDraw_Scene* scene,
+    struct ToriRS_AudioQueue* out)
+{
+    assert(audio);
+    if( audio->device_present )
+        drain_scene_events(audio, scene, out);
+}
+
 /* --- playing one due effect ----------------------------------------------- */
 
 /**

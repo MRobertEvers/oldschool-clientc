@@ -210,5 +210,5 @@ struct MainRendererBackend const MainRenderer_Software = {
     .set_viewport = NULL,
     .present_frame = software_present_frame,
     .present_retained = software_present_retained,
-    .learn_held_frame = NULL,
+    .take_scene_events = NULL,
 };

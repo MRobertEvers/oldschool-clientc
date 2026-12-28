@@ -588,8 +588,8 @@ test_queue_without_cache(void)
 
 /*
  * The audio drain (rs_audio.c, drain_scene_events) reads the scene's event
- * queue with its own cursor; the renderer empties that queue at the end of
- * every frame (ToriDraw_SceneFrameEnd). The question: after a frame end, can
+ * queue with its own cursor; the host empties that queue every frame
+ * (ToriDraw_SceneFrameEnd). The question: after a frame end, can
  * events that arrive before the next tick, in at least the old cursor's
  * number, be skipped -- sound loads among them?
  */
@@ -727,6 +727,26 @@ test_scene_event_drain_across_frame_end(void)
         }
         CHECK(unloads == 1, "an UNLOAD made between frames reaches the backend");
         CHECK(scene_loads == 10, "every LOAD made between frames reaches the backend");
+    }
+
+    /* 3. The queue emptied with no tick since the event: a frame that ran none,
+     *    or the second of two between ticks. Whoever empties it lets the audio
+     *    read it first (App_EmptySceneEvents), once and not again. */
+    ToriDraw_SceneSoundRemove(scene, 101);
+    {
+        struct ToriRS_AudioQueue queue;
+        struct ToriRS_AudioCommand commands[TORIRS_AUDIO_QUEUE_MAX];
+        int count;
+
+        ToriRS_AudioQueue_Reset(&queue);
+        RS_Audio_TakeSceneEvents(&audio, scene, &queue);
+        ToriDraw_SceneFrameEnd(scene);
+        count = ToriRS_AudioQueue_Drain(&queue, commands, TORIRS_AUDIO_QUEUE_MAX);
+        CHECK(count == 1, "the UNLOAD is read before the queue is emptied");
+        CHECK(count == 1 && commands[0].kind == TORIRS_AUDIO_CMD_ASSET_UNLOAD && commands[0].asset_id == 101,
+            "and it is the one");
+        CHECK(drain_test_tick(&audio, &provider, scene, TORIRS_AUDIO_CMD_ASSET_UNLOAD, -1) == 0,
+            "the next tick does not read it again");
     }
 
     RS_Audio_Shutdown(&audio);

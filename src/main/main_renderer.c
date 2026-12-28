@@ -161,39 +161,33 @@ MainRenderer_IsSoftware(enum ToriRS_RendererKind kind)
            kind == TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF;
 }
 /*
- * A frame a replay seek holds (App_RenderSkipHold) on a retained renderer.
+ * The scene's queued events to the renderer that is live: once a frame, before
+ * anything is drawn, drawn or not.
  *
- * A retained renderer learns the scene from the load events a drawn frame
- * hands it ahead of its passes (models, poses and textures baked, zones,
- * sprites dropped), and a frame that drains them without drawing loses them
- * for good: the next one draws a scene the renderer never saw. So a held
- * frame used to be drawn -- and presented -- on a GPU lane, and the browser
- * showed every seek: the session restarting, the chase, the pre-roll. Here the
- * events go to the renderer one command at a time instead, outside any frame:
- * nothing is cleared, drawn or presented, the last frame drawn before the seek
- * stays up, and the frame the seek lands on draws a scene the renderer is
- * level with. The caller spends the queue (ToriDraw_SceneFrameEnd) after.
+ * A retained renderer learns the scene from its load events (models, poses and
+ * textures baked, zones, sprites dropped), one command at a time and outside
+ * any frame: nothing is cleared, drawn or presented. So a frame that is not
+ * drawn -- a replay seek's, a hidden tab's, a skipped one -- owes it nothing,
+ * and the next one that is draws a scene it is level with. Soft3D reads the
+ * scene itself, and its queue is only emptied. The audio's own events, sound
+ * unloads and resets, ride in the same queue and are read off it first.
  *
- * Every GPU lane learns a held frame (main_renderer_webgl2.c was the first,
- * the replay page's renderer); Soft3D, which reads the scene itself, has no
- * hook and keeps drawing its held frames. A retained lane without it would
- * be told to drop zones it never had once a seek spent their begin unread.
+ * A device that is away takes nothing and the queue waits for it. A lane with
+ * no surface has no context to take them in: the frame empties the queue
+ * unread and the renderer is re-baked when the surface is back
+ * (platform/surface_plan.h).
  */
-bool
-MainRenderer_CanLearnHeldFrame(struct MainHost* host)
-{
-    assert(host);
-    return MainRenderer_Live(host)->learn_held_frame != NULL;
-}
-
 void
-MainRenderer_LearnHeldFrame(struct MainHost* host)
+MainRenderer_TakeSceneEvents(struct MainHost* host)
 {
-    assert(host);
-    assert(MainRenderer_CanLearnHeldFrame(host));
-    MainRenderer_Live(host)->learn_held_frame(host);
-}
+    struct MainRendererBackend const* backend;
 
+    assert(host);
+    backend = MainRenderer_Live(host);
+    if( backend->take_scene_events && !backend->take_scene_events(host) )
+        return;
+    App_EmptySceneEvents(&host->app);
+}
 
 enum PlatformPresent
 MainRenderer_WindowPresent(enum ToriRS_RendererKind kind)
@@ -457,7 +451,7 @@ renderer_switch(struct MainHost* host, enum ToriRS_RendererKind kind)
      * left in the queue would be baked twice. Soft3D reads the scene directly
      * and needs no replay.
      */
-    ToriDraw_SceneFrameEnd(host->app.scene);
+    App_EmptySceneEvents(&host->app);
     /* Before the replay: a scene told no retained renderer runs queues no
      * loads, the replay's included. */
     ToriDraw_SceneSetRendererResources(host->app.scene, !MainRenderer_IsSoftware(host->renderer.active));
@@ -498,7 +492,7 @@ MainRenderer_Rebake(struct MainHost* host, int frames_without)
         (void)software;
         host->renderer.active = TORIRS_RENDERER_KIND_SOFTWARE;
     }
-    ToriDraw_SceneFrameEnd(host->app.scene);
+    App_EmptySceneEvents(&host->app);
     /* Before the replay: a scene told no retained renderer runs queues no
      * loads, the replay's included. */
     ToriDraw_SceneSetRendererResources(host->app.scene, !MainRenderer_IsSoftware(host->renderer.active));

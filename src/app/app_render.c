@@ -184,6 +184,15 @@ App_BuildFrame(
 }
 
 void
+App_EmptySceneEvents(struct App* app)
+{
+    assert(app);
+    assert(app->scene);
+    RS_Audio_TakeSceneEvents(&app->audio, app->scene, &app->sound.out);
+    ToriDraw_SceneFrameEnd(app->scene);
+}
+
+void
 App_PickFinish(
     struct App* app,
     struct ToriRS_PickHits const* hits)
@@ -841,16 +850,8 @@ App_SetPluginChromeExec(
  * THE OFFSCREEN FRAME'S CONTRACT, hazard by hazard (what was already safe in
  * App_RenderSkipCatchUp / app_capture_fallback_render, what this adds):
  *
- *   - Frame end / load-event drain. Soft3D's RenderFrame always ends with
- *     ToriRS_FrameEnd -> ToriDraw_SceneFrameEnd, which empties the scene's
- *     event queue and frees the poses held for the GPU replay. The catch-up
- *     was safe only because it ran on the software lane with the queue
- *     already spent (main.c's skipped-frame SceneFrameEnd); the capture
- *     re-render was NOT safe on a GPU lane (it drained events the lane had
- *     not read). Changed: the offscreen frame sets the held poses and the
- *     queue's count aside and puts them back afterwards, so the presented
- *     frame -- on any lane -- finds them exactly as App_RunOnce left them;
- *     whatever the offscreen draw itself queued is dropped.
+ *   - The scene's load events. No draw touches them: the renderer that
+ *     presents took them before this frame (MainRenderer_TakeSceneEvents).
  *   - Animation. Advance is logic's (World_Cycle), never the draw's: already
  *     safe. Accumulation: the soft frame poses with the scene's pose cache
  *     (reuse), so a second draw of the same frame re-poses nothing on the
@@ -1303,8 +1304,6 @@ App_ViewSplitDrawRunner(
     struct App_WorldView* runner;
     struct App_WorldView* saved_view;
     struct PaintersBuffer* saved_buffer;
-    struct ToriDraw_Scene* scene;
-    int saved_event_count;
     int saved_in_viewport;
     int const width = UITREE_LAYOUT_ROOT_W;
     int const height = UITREE_LAYOUT_ROOT_H;
@@ -1327,14 +1326,10 @@ App_ViewSplitDrawRunner(
         target = split->runner_pixels;
     }
     runner = App_RunnerView(app);
-    scene = app->scene;
 
     saved_view = app->world_views.frame;
     saved_buffer = app->painter_buffer;
     saved_in_viewport = runner->world_mouse_in_viewport;
-    /* What the presented frame owes its lane (queued load events) is set
-     * aside: the offscreen frame's ToriRS_FrameEnd must not spend it. */
-    saved_event_count = scene->event_queue.count;
 
     app->world_views.frame = runner;
     if( !pick )
@@ -1344,7 +1339,6 @@ App_ViewSplitDrawRunner(
     App_Render(app, target, width, height);
     split->offscreen = 0;
 
-    scene->event_queue.count = saved_event_count;
     app->painter_buffer = saved_buffer;
     runner->world_mouse_in_viewport = saved_in_viewport;
     app->world_views.frame = saved_view;

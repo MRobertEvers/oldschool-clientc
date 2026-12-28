@@ -162,15 +162,6 @@ struct ToriRS_Frame
      * a second time at its turn. */
     int lookahead_index[TORIRS_FRAME_LOOKAHEAD_RING];
     int lookahead_id[TORIRS_FRAME_LOOKAHEAD_RING];
-    /** ToriDraw_SceneEvents(scene), taken once at ToriRS_FrameBegin instead of
-     *  per command (TORIRS_FRAME_TRIM); `scene_events_of` is the scene it was
-     *  taken from, so a re-pointed scene cannot be served a stale queue. */
-    struct ToriDraw_EventQueue* scene_events;
-    const struct ToriDraw_Scene* scene_events_of;
-    /** Set by ToriRS_FrameLeaveSceneEvents: this frame draws its emit list into
-     *  pixels of its own and is not the scene's presenting frame, so it neither
-     *  takes the scene's resource events nor ends the scene's frame. */
-    bool leaves_scene_events;
     /* TORIRS_FRAME_DEBUG counters — painted commands that did / did not become
      * draws. Diagnostic only; nothing reads them outside the debug print. */
     int dbg_emit_element;
@@ -186,7 +177,7 @@ struct ToriRS_Frame
     bool world_begun;
     bool has_queued;
     /**
-     * Emit ONLY the world pass: no scene events, no interface commands, just
+     * Emit ONLY the world pass: no interface commands, just
      * BEGIN_3D, the painter's model commands and END_3D. Set by
      * ToriRS_FrameBeginWorldOnly for a second iterator that replays the
      * painter walk somewhere other than the renderer -- the dual-core lane's
@@ -197,8 +188,6 @@ struct ToriRS_Frame
     bool world_only;
     /** GPU lane: pose on this owning thread before publishing model inputs. */
     bool prepare_gpu_poses;
-    /** Cursor into ToriDraw_SceneEvents for unload/clear → TORIRSRC_* drain. */
-    int event_index;
     struct ToriRS_RenderCommand queued;
     struct ToriRS_RenderCommand_Begin3D pending_begin_3d;
     struct ToriDraw_ModelHandle skybox;
@@ -225,19 +214,6 @@ void
 ToriRS_FrameSetScene(
     struct ToriRS_Frame* frame,
     struct ToriDraw_Scene* scene);
-
-/*
- * A frame that draws an emit list into pixels of its own (a plugin panel's
- * custom frame, the chrome's widgets) beside the frame the renderer presents.
- * The scene's event queue -- the static world's zones, model, animation and
- * texture loads -- belongs to the renderer that presents the scene, and a
- * frame that takes it hands those events to a renderer that throws them away:
- * the presenting renderer never sees the world's zones and the world stays pending
- * (live sid d77d9ce7, 2026-12-04: a plugin panel's frame took Fortis's rebuild).
- * Call after ToriRS_FrameSetScene, before ToriRS_FrameBegin.
- */
-void
-ToriRS_FrameLeaveSceneEvents(struct ToriRS_Frame* frame);
 
 void
 ToriRS_FrameSetCanvas(
@@ -369,12 +345,13 @@ ToriRS_FrameEnd(struct ToriRS_Frame* frame);
 
 /*
  * The scene's queued resource events -- model, animation and texture loads and
- * unloads, the batches, sprite unloads -- as the commands a drawn frame hands
- * a retained renderer ahead of its passes (ToriRS_FrameNextCommand), for a
- * frame that is NOT drawn: a replay seek holds the screen, and the renderer
- * still has to learn the scene it will draw when the seek lands. `*cursor`
- * (0 to start) walks the queue; false at its end. The queue stays the scene's
- * to spend (ToriDraw_SceneFrameEnd), as after a drawn frame.
+ * unloads, the zones, sprite unloads -- as commands for a retained renderer.
+ * `*cursor` (0 to start) walks the queue; false at its end. The host hands them
+ * over once a frame, before any draw and whether or not there is one
+ * (MainRenderer_TakeSceneEvents), and empties the queue. A frame's own walk
+ * (ToriRS_FrameNextCommand) carries none: it reads the scene and changes
+ * nothing of it, so any number of frames may be drawn from one scene, into any
+ * pixels.
  */
 bool
 ToriRS_SceneNextResourceCommand(

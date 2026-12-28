@@ -4,12 +4,13 @@
 /*
  * WHAT THE GAME ASKS OF THE RENDERER'S ZONES. It decides what goes to the GPU
  * next (src/worldstream), and nothing of a zone is baked or sent unasked: no lane
- * and no graphics API is seen here, and nothing is asked of a ledger. The renderer meant is the one that drew
- * last. Between pictures, on the thread that draws.
+ * and no graphics API is seen here, and nothing is asked of a ledger. The
+ * renderer meant is the one that took the scene's events last
+ * (trspk_bake_host_use). Between pictures, on the thread that draws.
  *
  * A ZONE is named as the scene's events name it (render/torirs_render.h): its
- * place in the world and its tag. The renderer has it from the picture that
- * took its ZONE_END or ZONE_KEEP.
+ * place in the world and its tag. The renderer has it from the frame that took
+ * its ZONE_END or ZONE_KEEP, drawn or not.
  *
  * A PART is a run of its records, one buffer, written once. A record is never
  * in two, so a model larger than a part is a part of its own.
@@ -35,7 +36,7 @@ struct TRSPK_ZonePart
     uint32_t vertices;
 };
 
-/* The renderer that drew last keeps zones on a GPU. False before one drew. */
+/* The renderer keeps zones on a GPU. False before one took the scene's events. */
 bool
 trspk_host_streams(void);
 

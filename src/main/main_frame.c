@@ -57,23 +57,13 @@ main_boot_bar_report(struct MainHost* host, int committed)
 
 /*
  * May this frame go undrawn because nobody can see it? Only on the web lane,
- * only while the document is hidden, and only where a frame that is not drawn
- * still spends what the draw would have: Soft3D (ToriDraw_SceneFrameEnd, as a
- * render-skipped frame does) and every GPU lane, which is handed the scene's
- * load events without a draw (MainRenderer_LearnHeldFrame) -- WebGL2 and WebGL1
- * here. A lane without such a path would keep drawing -- at the hidden timer's
- * rate -- rather than let its scene events pile up against the queue's cap. A content test's
- * forced draw is always drawn. TORIRS_QUEUE_CONTRACT_TRACE prints how many
+ * and only while the document is hidden. A content test's forced draw
+ * is always drawn. TORIRS_QUEUE_CONTRACT_TRACE prints how many
  * frames ran hidden, and how many of them were drawn, when the tab is shown.
  */
 static int
-main_hidden_skip_draw(
-    struct MainHost* host,
-    int content_draw,
-    int retained)
+main_hidden_skip_draw(int content_draw)
 {
-    assert(host);
-    (void)host; /* read only on some lanes */
 #if defined(TORIRS_PLATFORM_WEB)
     static int hidden_frames;
     static int hidden_drawn;
@@ -91,14 +81,13 @@ main_hidden_skip_draw(
         hidden_drawn = 0;
         return 0;
     }
-    skip = !content_draw && (!retained || MainRenderer_CanLearnHeldFrame(host));
+    skip = !content_draw;
     hidden_frames++;
     if( !skip )
         hidden_drawn++;
     return skip;
 #else
     (void)content_draw;
-    (void)retained;
     return 0;
 #endif
 }
@@ -478,32 +467,15 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
         int const content_draw = ContentTest_DrawRequested(&host->app);
         if( content_draw )
             f->app_redraw = 1;
-        /* Only the software lane can skip. A retained (GPU) renderer learns
-         * the scene from the load events the draw drains, and a skipped
-         * frame would leave them to pile up against the queue's cap and be
-         * dropped; Soft3D reads the scene directly, so the skipped frame's
-         * own ToriDraw_SceneFrameEnd below is all it is owed. A replay seek's
-         * held frame is the exception where the renderer can be handed its
-         * events without a frame (MainRenderer_LearnHeldFrame): it is not
-         * drawn on that lane either. */
         int const retained = !MainRenderer_IsSoftware(host->renderer.active);
 
-        f->hidden_skip = main_hidden_skip_draw(host, content_draw, retained);
-        f->held_learns = (RenderSkip_Held(&host->app.render_skip) || f->hidden_skip) && retained && MainRenderer_CanLearnHeldFrame(host);
-        f->app_redraw = App_RenderSkipFrame(&host->app, f->app_redraw, content_draw || (retained && !f->held_learns));
+        f->hidden_skip = main_hidden_skip_draw(content_draw);
+        f->app_redraw = App_RenderSkipFrame(&host->app, f->app_redraw, content_draw);
         if( f->hidden_skip )
             f->app_redraw = 0;
-        /*
-         * No surface: nothing is drawn, and the scene's load-event queue and
-         * the models held for this frame's poses are spent
-         * (ToriDraw_SceneFrameEnd below), exactly as a skipped frame does, on
-         * every lane. Without it nothing spent them until a surface returned:
-         * the queue filled to its cap and every event after it was dropped --
-         * among them the sound loads audio reads from it on the tick. A
-         * retained lane (GLES2/GLES3) learns the scene only from those
-         * events, so it is re-baked when the surface comes back, before it
-         * draws (platform/surface_plan.h, MainRenderer_Rebake).
-         */
+        /* No surface: nothing is drawn, and a retained lane is re-baked when
+         * it is back, before it draws (platform/surface_plan.h,
+         * MainRenderer_Rebake). */
         /* Read before the frame's decision, which restarts the count. */
         int const frames_without = host->renderer.surface_plan.frames_without;
         struct ToriRS_SurfaceFrame const surface_frame =
@@ -516,6 +488,12 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
             MainRenderer_Rebake(host, frames_without);
     }
     MainTrace_Surfaceless(host, f->surfaceless, f->surfaceless_spend);
+    /* What the scene loaded and dropped, to the renderer: every frame, drawn
+     * or not. The draw below reads the scene and changes nothing of it. */
+    if( f->surfaceless_spend )
+        App_EmptySceneEvents(&host->app);
+    else
+        MainRenderer_TakeSceneEvents(host);
     /* The runner camera split: the offscreen runner frame a driver push owed
      * is drawn here, BEFORE the presented one (one branch while detached). */
     MainCanvas_ViewSplitStep(host, f->app_committed);
@@ -530,25 +508,12 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
         MainRenderer_PresentFrame(host);
         host->app.world_views.frame = App_RunnerView(&host->app);
     }
-    else if( f->hidden_skip || f->surfaceless_spend || App_RenderSkipEnabled(&host->app) || RenderSkip_Held(&host->app.render_skip) )
-    {
-        /* Not drawn, on a lane that learns the scene from its draws: what the
-         * draw would have handed it, without the draw. */
-        if( f->held_learns )
-            MainRenderer_LearnHeldFrame(host);
-        /* A skipped frame -- or one a replay seek holds -- presents nothing
-         * either: re-uploading the last
-         * picture is the present's whole cost, for a screen that has not
-         * changed. What Soft3D's own frame end (ToriRS_FrameEnd) would have
-         * done still happens: the scene's load-event queue is spent (audio
-         * drained it during the tick) and the models held for this frame's
-         * poses are released, or a long skip fills the queue to its cap. */
-        ToriDraw_SceneFrameEnd(host->app.scene);
-    }
-    else
-    {
+    /* A frame left out presents nothing either: re-uploading the last picture
+     * is the present's whole cost, for a screen that has not changed. */
+    else if(
+        !f->hidden_skip && !f->surfaceless_spend && !App_RenderSkipEnabled(&host->app) &&
+        !RenderSkip_Held(&host->app.render_skip) )
         MainRenderer_PresentRetained(host);
-    }
 
     MainCanvas_ViewSplitTrace(host);
     /* The static world's bake, on a skipped, held or hidden frame too. Here
@@ -557,8 +522,8 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
     if( GameClock_FrameLocked(&host->clock) )
         trspk_bake_host_step(&host->app.ledger, !f->surfaceless);
     /* Here, after the present: a frame is never half drawn by one renderer
-     * and finished by another, and the drawn frame has just emptied the scene
-     * queue the new renderer's replay goes into. */
+     * and finished by another, and the new renderer's replay waits in the
+     * scene's queue for the next frame to take. */
     MainRenderer_FollowRequest(host);
 }
 

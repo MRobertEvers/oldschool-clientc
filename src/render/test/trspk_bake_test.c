@@ -281,6 +281,7 @@ bring_up(
 static void
 frame(struct Fake* f)
 {
+    trspk_bake_host_use(&f->bake);
     trspk_bake_drawn(&f->bake, f->now);
     host_step(f, true);
     f->now += PERIOD_US;
@@ -326,7 +327,10 @@ test_step_without_a_surface(void)
     printf("TEST: a frame that was not drawn is stepped; one without a surface, or a renderer, is not\n");
     fake_init(&f, 0u);
     host_step(&f, true);
-    CHECK(f.bake.frame_serial == 0u, "it did not draw yet");
+    CHECK(f.bake.frame_serial == 0u, "the host does not use it yet");
+    trspk_bake_host_use(&f.bake);
+    host_step(&f, true);
+    CHECK(f.bake.frame_serial == 1u, "used, and never drawn: stepped");
     frame(&f);
     before = f.bake.frame_serial;
     host_step(&f, true);

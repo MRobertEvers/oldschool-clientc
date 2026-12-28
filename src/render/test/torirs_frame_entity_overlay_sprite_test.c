@@ -147,32 +147,22 @@ main(void)
 
     ToriRS_FrameEnd(&frame);
 
-    /* A frame drawn into pixels of its own (a plugin panel's custom frame,
-     * the chrome's widgets) leaves the scene's events to the frame the
-     * renderer presents. Live sid d77d9ce7 (2026-12-04): a panel frame took
-     * a rebuild's world, the WebGL2 renderer never saw it, and the world
-     * stayed pending: black behind the loading box. */
+    /* No frame carries the scene's events or touches their queue: a plugin
+     * panel's frame, the chrome's and the presented one read the same scene.
+     * The host hands them to the renderer that presents (live sid d77d9ce7,
+     * 2026-12-04: a panel's frame took a rebuild's world, the WebGL2 renderer
+     * never saw it, and the world stayed black behind the loading box). */
     {
-        int begins = 0;
+        int presents = 0;
+        int cursor = 0;
+        int queued;
 
         ToriDraw_SceneSetZoneWindow(scene, 3200, 3200, 104);
         ToriDraw_SceneWorldBegin(scene);
         ToriDraw_SceneWorldEnd(scene);
+        queued = ToriDraw_SceneEvents(scene)->count;
+        CHECK(queued > 0, "the world queued nothing");
 
-        ToriRS_FrameInit(&frame);
-        ToriRS_FrameSetScene(&frame, scene);
-        ToriRS_FrameLeaveSceneEvents(&frame);
-        ToriRS_FrameSetCanvas(&frame, 320, 200);
-        ToriRS_FrameSetEmit(&frame, &desc, 1);
-        ToriRS_FrameBegin(&frame);
-        while( ToriRS_FrameNextCommand(&frame, &cmd) )
-            if( cmd.kind == TORIRSRC_WORLD_PRESENT )
-                begins++;
-        ToriRS_FrameEnd(&frame);
-        CHECK(begins == 0, "a frame that leaves the scene's events took the WORLD_PRESENT");
-
-        /* The presenting frame still has the window; without the call above
-         * it is that frame (this one) that takes it. */
         ToriRS_FrameInit(&frame);
         ToriRS_FrameSetScene(&frame, scene);
         ToriRS_FrameSetCanvas(&frame, 320, 200);
@@ -180,9 +170,15 @@ main(void)
         ToriRS_FrameBegin(&frame);
         while( ToriRS_FrameNextCommand(&frame, &cmd) )
             if( cmd.kind == TORIRSRC_WORLD_PRESENT )
-                begins++;
+                presents++;
         ToriRS_FrameEnd(&frame);
-        CHECK(begins == 1, "the presenting frame did not get the world's WORLD_PRESENT");
+        CHECK(presents == 0, "a frame carried the scene's WORLD_PRESENT");
+        CHECK(ToriDraw_SceneEvents(scene)->count == queued, "a frame touched the scene's queue");
+
+        while( ToriRS_SceneNextResourceCommand(scene, &cursor, &cmd) )
+            if( cmd.kind == TORIRSRC_WORLD_PRESENT )
+                presents++;
+        CHECK(presents == 1, "the scene's own walk did not give the WORLD_PRESENT");
     }
 
     ToriDraw_SceneFree(scene);

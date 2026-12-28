@@ -7516,6 +7516,17 @@ ToriPlatformWin32_Renderer_D3D9_SetClientScaling(
     renderer->client_scale = *settings;
 }
 
+bool
+ToriPlatformWin32_Renderer_D3D9_Ready(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    assert(renderer);
+    assert(!renderer->scene_active);
+    if( !d3d9_device_ready(renderer) )
+        return false;
+    trspk_bake_host_use(&renderer->bake);
+    return true;
+}
+
 void
 ToriPlatformWin32_Renderer_D3D9_SetPick(struct ToriPlatformWin32_Renderer_D3D9* renderer, int mouse_x, int mouse_y)
 {

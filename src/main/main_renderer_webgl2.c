@@ -153,15 +153,15 @@ webgl2_present_frame(
     PlatformWindow_PresentGL(p->platform);
 }
 
-/* A held frame on a renderer that learns its scene from its draws: what the
- * draw would have handed it, without the draw. */
-static void
-webgl2_learn_held_frame(struct MainHost* host)
+static bool
+webgl2_take_scene_events(struct MainHost* host)
 {
     assert(host);
     struct ToriRS_RenderCommand command;
     int cursor = 0;
 
+    if( !ToriPlatformWeb_Renderer_WebGL2_Ready(host->renderer.webgl2) )
+        return false;
     while( ToriRS_SceneNextResourceCommand(host->app.scene, &cursor, &command) )
     {
         if( MainRenderer_ActiveOsrs(host) == MAIN_OS241TFA )
@@ -173,6 +173,7 @@ webgl2_learn_held_frame(struct MainHost* host)
         else
             ToriPlatformWeb_Renderer_WebGL2_PainterExecute(host->renderer.webgl2, &command);
     }
+    return true;
 }
 
 #if TORIRS_CLIENT_MONITOR
@@ -215,7 +216,7 @@ struct MainRendererBackend const MainRenderer_WebGL2 = {
     .set_viewport = webgl2_set_viewport,
     .present_frame = webgl2_present_frame,
     .present_retained = NULL,
-    .learn_held_frame = webgl2_learn_held_frame,
+    .take_scene_events = webgl2_take_scene_events,
     .monitor = MAIN_RENDERER_MONITOR(webgl2_monitor),
 };
 

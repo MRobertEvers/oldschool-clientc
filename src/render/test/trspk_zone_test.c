@@ -239,8 +239,7 @@ fake_init(struct Fake* f)
     caps.vertex_bytes = 16u;
     caps.zone_format = TRSPK_VERTEX_FORMAT_ES3_OS241TFA;
     trspk_bake_init(&f->bake, &backend, caps);
-    /* It is the renderer that drew last. */
-    trspk_bake_drawn(&f->bake, f->now);
+    trspk_bake_host_use(&f->bake);
 }
 
 static void

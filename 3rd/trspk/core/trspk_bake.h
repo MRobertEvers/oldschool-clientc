@@ -49,8 +49,10 @@
  *   events      the zone commands (trspk_zone.h); a GPU loss,
  *               trspk_bake_gpu_reset
  *   draw        if( trspk_bake_hold(&bake, element, track, pose) ) draw nothing
+ *   frame       trspk_bake_host_use(&bake) before the host hands it the
+ *               scene's events: this is the renderer the host's step is for
  *   frame end   trspk_bake_drawn(&bake, render_start_us) when the frame is
- *               drawn: this is the renderer the host's step is for
+ *               drawn
  *   host        trspk_bake_host_step(ledger, can_upload) once a frame, after
  *               the draw, drawn or not: a frame more behind what the GPU
  *               reads; dropped zones go; what is over the budget, as the ledger
@@ -322,8 +324,11 @@ trspk_bake_hold(
     int anim_index,
     int pose_id);
 
-/* The frame is drawn: `bake` is the one the host's step is for.
- * `render_start_us`: the backend clock at the render's start, for the
+/* `bake` is the one the host asks and its step is for, drawing or not. */
+void
+trspk_bake_host_use(struct TRSPK_Bake* bake);
+
+/* The frame is drawn. `render_start_us`: the backend clock at the render's start, for the
  * profile. */
 void
 trspk_bake_drawn(
@@ -338,7 +343,7 @@ trspk_bake_step(
 
 /*
  * The host's step, once a frame after the draw, drawn or not (render skipped,
- * held, hidden): trspk_bake_step for the renderer that drew last.
+ * held, hidden): trspk_bake_step for the renderer it uses.
  * `can_upload`: there is a surface.
  */
 void
@@ -346,7 +351,7 @@ trspk_bake_host_step(
     struct Ledger* ledger,
     bool can_upload);
 
-/* The bake of the renderer that drew last, NULL before one did, and how
+/* The bake of the renderer the host uses, NULL before there is one, and how
  * often that became another or lost everything on the GPU (core/trspk_host.c). */
 struct TRSPK_Bake*
 trspk_bake_host_active(void);
@@ -382,7 +387,7 @@ trspk_bake_part_buffer(struct TRSPK_Bake* bake);
 bool
 trspk_bake_part_send(struct TRSPK_Bake* bake);
 
-/* The bytes the zones of the renderer that drew last filled on the GPU; 0
+/* The bytes the zones of the renderer the host uses filled on the GPU; 0
  * before one did. */
 uint64_t
 trspk_bake_host_world_bytes(void);

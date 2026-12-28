@@ -6655,12 +6655,33 @@ ToriPlatformSDL2_Renderer_GL3_PickHits(struct ToriPlatformSDL2_Renderer_GL3 cons
     return &gl3->pick_hits;
 }
 
+bool
+ToriPlatformSDL2_Renderer_GL3_Ready(struct ToriPlatformSDL2_Renderer_GL3* gl3)
+{
+    assert(gl3);
+    if( ToriPlatform_GLContext_MakeCurrent(gl3->window, gl3->gl_context) != 0 )
+        return false;
+    trspk_bake_host_use(&gl3->bake);
+    return true;
+}
+
 void
 ToriPlatformSDL2_Renderer_GL3_Execute(struct ToriPlatformSDL2_Renderer_GL3* gl3, struct ToriRS_RenderCommand const* cmd)
 {
+    uint64_t const t0 = GL3_TICKS(gl3);
+
     assert(gl3);
     assert(cmd);
     gl3_dispatch(gl3, (struct ToriRS_RenderCommand*)cmd);
+    /* Outside a frame, and in the next one's report. */
+    if( gl3->dbg_timing.on )
+    {
+        uint64_t const ticks = SDL_GetPerformanceCounter() - t0;
+
+        gl3->dbg_timing.kind_ticks[(unsigned)cmd->kind & 63u] += ticks;
+        gl3->dbg_timing.kind_n[(unsigned)cmd->kind & 63u]++;
+        gl3->dbg_timing.frame_ticks += ticks;
+    }
 }
 
 /*
