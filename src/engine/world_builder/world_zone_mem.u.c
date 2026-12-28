@@ -14,8 +14,7 @@
  * colours -- is the scene heap's, a block at a time: it goes with its last
  * holder, in any zone of any window.
  *
- * The editor's builds have no zones of their own (EDIT keeps maps and captures
- * across bakes), nor has a loc that changes while it is drawn: the scene heap.
+ * A loc that changes while it is drawn has no zone's: the scene heap.
  */
 
 struct WorldMemScope
@@ -70,8 +69,6 @@ world_zone_scope(
 
     if( !z->mem )
     {
-        if( builder->edit )
-            return s;
         s.entered = 1;
         s.scope = ToriMem_ScopeEnter(ToriMem_Scene());
         return s;
@@ -90,12 +87,10 @@ world_zone_scope(
 
 /* Allocate for whoever will hold it. */
 static struct WorldMemScope
-world_shared_scope(struct WorldBuilder* builder)
+world_shared_scope(void)
 {
     struct WorldMemScope s = { 0 };
 
-    if( builder->edit )
-        return s;
     s.entered = 1;
     s.scope = ToriMem_ScopeEnter(ToriMem_Scene());
     return s;

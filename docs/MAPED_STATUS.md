@@ -854,7 +854,7 @@ real play client `make -C src maped-live-e2e-play` (run_play.sh, below).
 | 1 | What exists, and the verdict | ToriRSMapEd kept as the authority; documents generalised | — |
 | 2 | Architecture | authority + mirrors + facts + group state; EditorHost, BuildRunner and LiveLink vtables; embed, tcp and ws transports; the editor modules name no `struct App`: the App-bound panels (catalog, inspector, areas) ask the client through `struct EditorUiAppServices` (src/editor/editor_ui.h, `user_data` + nullable function pointers like `Builder_Services`), filled by `app_map_editor_ui_services` (src/app/app_map_editor.c) before they register, and the viewer's App glue is a unit of the App layer (src/app/app_editor_view.c) | browser host binding for the content tree (IndexedDB / io_server `/boot/`) |
 | 3 | Documents and commands | kind-keyed documents (square, spawn, cfg (a record's one block in its listed file, `<type>:<name>`), iface, text incl. `fields:<type>.ini`, and AREAS: kind 5, key `areas`, `editor/areas.txt`, below); Editor_Cmd per brief §2 with TILE, LOC, SPAWN, SPAWN_SUPPRESS, CFG_FIELD, CFG_BLOCK, IF_FIELD, IF_COMPONENT, TEXT_SPLICE, and SPAWN_EDIT (kind 9: one row rewritten in place, wire `before row, after row, string before_text`, a row being `u32 is_obj, u32 suppress, string name, u32 x, u32 z, u32 level, u32 count`); v2 wire encoding; undo stack grows on demand | DOC_DELETE; DOC_CLOSE unloading; SAVE_AS (reserved, UNSUPPORTED) |
-| 4 | The editing World | WorldBuilderOps with STATIC (pure refactor) and EDIT (resident build maps, placement handles, tile-local flush); `[world:boot] layout=`; per-tile derive | local flush gaps (occluders, minimap icons, LINK_BELOW rebakes); ghost under EDIT still uses runtime loc changes |
+| 4 | The editing World | the game's own: the world stream (src/worldstream, src/app/app_world_stream.c) makes it, and an edit makes the zones it touched again through it (engine/world_builder/world_patch.h; there is no EDIT layout and no `[world:boot] layout=` any more); per-tile derive | minimap icons are not redone by an edit |
 | 5 | Windows, views, cameras | viewer windows as processes (`--editor-view`), STATE_CAMERA publish/follow, SPAWN_VIEW, web viewer tab; **popped-out panels** (`--editor-panel <module>`: one panel filling a window of the session, `Editor_UiSetSolo`), the launch verb's `panel=` key, a new view adopting its Client's pinned level from a boot STATE_SYNC (`EditorView_ExpectSync`); the embedded ToriRSMapEd's on-demand loopback listener (src/torirsmaped/torirs_maped_net.{h,c}, shared with the daemon's reactor), so Open in new view and Pop out work under `server=embed`; tests: views_embed_test (the listener end to end with a TCP client joining the embed's Client, the replayed level cap, the relay both ways; the panel spawn body and launch argv), editor_view_test.js (`panel=`) | layer toggles not read by the painter; see open issues (World, views) |
 | 6 | Server state and protocol | protocol v2, HELLO capabilities, frame/state-key reservations, group state relay | — |
 | 7 | Chrome | TREE, VLIST, TOOLBAR, SLIDER (settings-bar track 2852/2855/2857, gem knob 2858, label column <= 30%), RADIO, MODAL, TOOLTIP, CODE, GRAPH, splitter docking; grid snap on drag/resize release (`ToriRSChrome_SetSnap`, 8 px at 1x, 16 at 2x, edge snap within one cell); 28 baked skin slots; DOM rendering; hollow panels (`ToriRSChrome_PanelSetHollow`: title bar, rails and grip drawn and hit, the body neither painted nor hit, `ToriRSChrome_PanelBodyRect`); the dock layout persisted per device in `editor_layout.ini` (`TORIRS_EDITOR_LAYOUT`; codec src/editor/editor_layout.c, IO tasks src/editor/task_editor_layout_io.c, debounce `app_map_editor_layout_tick`; desktop file / web IndexedDB through host.readClientFile/writeClientFile) | DOM multi-panel dock layout; a drag still in progress at quit is not saved |
@@ -5385,7 +5385,7 @@ What is built:
   vars; `VarPManager_ResolveTransform` resolves a table keyed on exactly a
   previewed var with its value (a varbit preview does not move a shell keyed
   on its base varp, or the reverse), so every multiloc and multinpc resolve
-  in the client honours it -- the EDIT world's placements, the runtime loc
+  in the client honours it -- the world's placements, the runtime loc
   refresh, the npc multi resolve -- while every other reader sees the
   player's values. Setting it announces each old and new var's base varp
   through the change callback, so `app_varp_change` re-resolves the placed
@@ -7048,10 +7048,8 @@ Every issue the phase reports left open, by area, with where to start.
   level shift uses the heights under the eye's column, not the look-at point.
   "Above" is forgotten when the level goes back to Auto.
 
-- EDIT local flush gaps: occluders, minimap icons, LINK_BELOW rebakes:
-  src/engine/world_builder/edit/.
-- The ghost still displaces through runtime loc changes under EDIT:
-  src/editor/map_editor_ghost.c.
+- An edit does not redo the minimap's icons (World::mapfuncs):
+  src/world/world_patch.u.c.
 - Layer toggles are not read by the painter: src/editor/editor_view.c:359
   (`EditorView_LayerShown` has no caller in src/app/app_world_paint.c).
 - (resolved 2026-11-06, workbench 6.6 part 2) STATE_VAR_PREVIEW is honoured

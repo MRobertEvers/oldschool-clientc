@@ -3,7 +3,7 @@
 
 /*
  * What a world build reads, and nothing else: the nine records the builder
- * asks for, as a table (WorldBuilderOps is already one in this module).
+ * asks for, as a table.
  *
  * Two backings:
  *

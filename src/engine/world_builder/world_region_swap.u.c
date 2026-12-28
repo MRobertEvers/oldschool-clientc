@@ -51,10 +51,6 @@ WorldBuilder_RegionSwap(
     assert(!live->build.active);
     assert(!staged->build.active);
     assert(staged->world != live->world);
-    /* The game's layout on both. EDIT keeps build maps resident and ties
-     * them to its world's window, which a swap would split from the scene. */
-    assert(!live->edit);
-    assert(!staged->edit);
     assert(live->static_pool == staged->static_pool);
     assert(staged->world->load_complete);
     World_SwapScene(live->world, staged->world);

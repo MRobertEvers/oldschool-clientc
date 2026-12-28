@@ -122,8 +122,7 @@ world_contour_ground_element(
     ToriDraw_ModelSetBoundsCylinder(dm);
 }
 
-/* Every queued placement in [begin, end): the runtime spawns' and the EDIT
- * layout's. A build's own are contoured with their zone (world_zone_build.u.c). */
+/* Every queued placement in [begin, end): the runtime spawns'. A build's own are contoured with their zone (world_zone_build.u.c). */
 static void
 world_contour_ground_range(
     struct WorldBuilder* builder,
@@ -151,55 +150,6 @@ world_contour_ground_range(
             el->world_position.y,
             el->world_position.z);
     }
-}
-
-/* Placements per unit of the stepped build's contour pass. */
-#define WORLD_CONTOUR_PER_UNIT 384
-
-static void
-world_contour_ground_init(
-    struct WorldBuilder* builder,
-    struct WorldBuildContour* cur)
-{
-    assert(builder);
-    assert(cur);
-    cur->index = 0;
-    cur->count = contour_ground_q_count(&builder->contour_ground_queue);
-}
-
-/* One unit of at most `per_unit` placements. Returns 1 once the queue is done
- * (and emptied). */
-static int
-world_contour_ground_step(
-    struct WorldBuilder* builder,
-    struct WorldBuildContour* cur,
-    int per_unit)
-{
-    int end;
-
-    assert(cur);
-    assert(per_unit > 0);
-    end = cur->index + per_unit;
-    if( end > cur->count )
-        end = cur->count;
-    world_contour_ground_range(builder, cur->index, end);
-    cur->index = end;
-    if( cur->index < cur->count )
-        return 0;
-    contour_ground_q_clear(&builder->contour_ground_queue);
-    return 1;
-}
-
-/* The whole queue at once: the blocking build's End. */
-void
-world_contour_ground(struct WorldBuilder* builder)
-{
-    struct WorldBuildContour cur;
-
-    world_contour_ground_init(builder, &cur);
-    if( cur.count <= 0 )
-        return;
-    world_contour_ground_step(builder, &cur, cur.count);
 }
 
 #endif

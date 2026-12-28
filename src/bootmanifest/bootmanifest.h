@@ -52,14 +52,6 @@
  *                no command panel, the thin view toolbar, joined to another
  *                window's Client over server=tcp; `camera=` is where it
  *                starts looking (the client's --editor-view / --camera).
- *   [world:boot] layout=static|edit
- *                Which world builder fills the scene (docs/MAPED_DESIGN.html
- *                #world). `static` (the default, every game manifest) bakes a
- *                window and rebuilds whole windows; `edit` (the map editor
- *                manifests) keeps the build maps resident and applies a tile or
- *                loc edit as a local invalidation. The client's
- *                `--world-layout static|edit` overrides it.
- *
  *   [features:boot] era=lostcity|osrs|server_routed
  *                 Client-behaviour generation (src/features/features.h): who
  *                 computes a click's route, and which approach model decides
@@ -196,14 +188,6 @@ enum BootManifestEditorServer
     BOOTMANIFEST_EDITOR_SERVER_EMBED = 0,
     /** The torirsmaped daemon, reached over TCP (`host=`/`port=`). */
     BOOTMANIFEST_EDITOR_SERVER_TCP
-};
-
-/** Which world builder `[world:boot] layout=` names: enum WorldBuilderLayout's
- *  values, spelled here so this parser links no world code. */
-enum BootManifestWorldLayout
-{
-    BOOTMANIFEST_WORLD_LAYOUT_STATIC = 0,
-    BOOTMANIFEST_WORLD_LAYOUT_EDIT = 1,
 };
 
 /** Where `[editor:boot] panel=` puts the command panel. */
@@ -428,11 +412,6 @@ struct BootManifest
     /** Set when `panel=` named something unknown; the load fails on it. */
     int editor_panel_error;
 
-    /** `[world:boot] layout=`: the world builder this boot uses. STATIC when
-     *  the key is absent. */
-    enum BootManifestWorldLayout world_layout;
-    /** Set when `layout=` named something unknown; the load fails on it. */
-    int world_layout_error;
     /* A [ui:boot] revconfig key or file named the pre-phase-8 way; said once
      * per line, naming the new spelling, then the load fails. */
     int revconfig_name_error;

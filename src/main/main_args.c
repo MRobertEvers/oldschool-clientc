@@ -13,7 +13,6 @@ main_print_usage(char const* program)
         "[--js5|--no-js5] [--js5-host H] [--js5-port N] "
         "[--js5-fallback-port N] [--js5-revision N] [--uncapped] [--unlocked] [--replay-speed X] "
         "[--replay <rsprox.bin[.gz]>] [--replay-at <tick>[,<tick>...]] [--replay-from <tick>] [--replay-digest] "
-        "[--world-layout static|edit] "
         "[--editor-view] [--maped tcp://host:port] [--maped-group N] "
         "[--camera x,z,level,yaw,pitch,zoom] "
         "[--pacer gameshell|deadline] "
@@ -230,17 +229,6 @@ MainArgs_ParseLayer(
         if( strcmp(argv[argi], "--camera") == 0 && argi + 1 < argc )
         {
             host->editor_launch.view_camera_text = argv[++argi];
-            continue;
-        }
-        if( strcmp(argv[argi], "--world-layout") == 0 && argi + 1 < argc )
-        {
-            enum WorldBuilderLayout layout;
-            if( !WorldBuilder_LayoutParse(argv[++argi], &layout) )
-            {
-                TORIRS_ERR("torirs: --world-layout must be static|edit, got '%s'\n", argv[argi]);
-                return 0;
-            }
-            host->cfg.world_layout = (int)layout;
             continue;
         }
         if( strcmp(argv[argi], "--uncapped") == 0 )
@@ -739,7 +727,7 @@ MainArgs_TakesValue(char const* argument)
            strcmp(argument, "--js5-revision") == 0 || strcmp(argument, "--windowmode") == 0 ||
            strcmp(argument, "--window") == 0 || strcmp(argument, "--replay") == 0 ||
            strcmp(argument, "--replay-at") == 0 || strcmp(argument, "--replay-from") == 0 ||
-           strcmp(argument, "--world-layout") == 0 || strcmp(argument, "--maped") == 0 ||
+           strcmp(argument, "--maped") == 0 ||
            strcmp(argument, "--maped-group") == 0 || strcmp(argument, "--camera") == 0 ||
            strcmp(argument, "--editor-panel") == 0 || strcmp(argument, "--agent-port") == 0 ||
            strcmp(argument, "--agent-port-file") == 0;

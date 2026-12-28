@@ -283,6 +283,7 @@ flowchart LR
 <p>A brush drag over the border of a square today means one full square remesh per frame per square touched. That is why the current editor feels heavy, and it is the reason behind R1.</p>
 
 <h3>Design: two world layouts behind one builder interface</h3>
+<p><strong>Not how it is any more (2026-12-27).</strong> There is one way to make a world, the game's (<code>src/worldstream</code>). An edit makes the zones it touched again through it: <code>src/engine/world_builder/world_patch.h</code>.</p>
 <p>The renderer, the painter and the scene API do not change. What changes is who fills the scene and how it reacts to a change. A <code>WorldBuilderOps</code> vtable gets two implementations, chosen at runtime:</p>
 
 <div class="grid2">

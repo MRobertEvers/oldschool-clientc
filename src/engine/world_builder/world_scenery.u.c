@@ -157,9 +157,7 @@ calculate_wall_decor_offset(
 
 /*
  * One wall-decor element pushed off the wall it hangs on: `wall_width` is the
- * wall offset its tile ended the bake with. The body of the End-of-bake pass
- * below, split out so the EDIT layout can place one re-added decor the way the
- * bake places all of them.
+ * wall offset its tile ended the bake with.
  */
 static void
 world_builder_decor_offset_apply(
@@ -245,10 +243,6 @@ scenery_shade_wall(
     int orientation,
     int shade)
 {
-    /* EDIT remembers every shadow a placement casts, to replay the survivors
-     * over a tile when a loc on it goes (world_edit.u.c). */
-    if( builder->edit )
-        world_edit_capture_shade(builder, WORLD_EDIT_SHADE_WALL, sx, sz, slevel, orientation, 0, shade);
     if( !builder->shademap )
         return;
     shademap2_set_wall(builder->shademap, sx, sz, slevel, orientation, shade);
@@ -263,9 +257,6 @@ scenery_shade_wall_corner(
     int orientation,
     int shade)
 {
-    if( builder->edit )
-        world_edit_capture_shade(
-            builder, WORLD_EDIT_SHADE_WALL_CORNER, sx, sz, slevel, orientation, 0, shade);
     if( !builder->shademap )
         return;
     shademap2_set_wall_corner(builder->shademap, sx, sz, slevel, orientation, shade);
@@ -281,9 +272,6 @@ scenery_shade_sized(
     int size_z,
     int shade)
 {
-    if( builder->edit )
-        world_edit_capture_shade(
-            builder, WORLD_EDIT_SHADE_SIZED, sx, sz, slevel, size_x, size_z, shade);
     if( !builder->shademap )
         return;
     shademap2_set_sized(builder->shademap, sx, sz, slevel, size_x, size_z, shade);
@@ -309,8 +297,6 @@ scenery_decor_set_wall_offset(
     int level,
     int wall_offset)
 {
-    if( builder->edit )
-        world_edit_capture_wall_offset(builder, x, z, level, wall_offset);
     if( !builder->decor_buildmap )
         return;
     decor_buildmap_set_wall_offset(builder->decor_buildmap, x, z, level, wall_offset);
@@ -326,9 +312,6 @@ scenery_decor_add_element(
     int orientation,
     enum DecorDisplacementKind displacement_kind)
 {
-    if( builder->edit )
-        world_edit_capture_decor(
-            builder, x, z, level, element_id, orientation, (int)displacement_kind);
     if( !builder->decor_buildmap )
         return;
     decor_buildmap_add_element(
@@ -528,7 +511,7 @@ scenery_light_runtime_spawn(
         /* The store is the scene's, the block whoever's holds it
          * (sharelight_intern_colours). */
         struct ToriDraw_LitColoursStore* store = ToriDraw_SceneLitColours(builder->scene);
-        struct WorldMemScope const scope = world_shared_scope(builder);
+        struct WorldMemScope const scope = world_shared_scope();
 
         ToriDraw_LitColoursIntern(store, el->model, world_shared_key(0));
         world_mem_scope_leave(scope);
@@ -537,14 +520,13 @@ scenery_light_runtime_spawn(
 }
 
 /* A build puts its locs in place first and makes their models zone by zone
- * (world_zone_build.u.c). Everything else makes a loc's model as it places it:
- * a loc spawned at runtime, and the EDIT layout, whose bake captures each
- * placement whole and whose re-placements are lit where they stand. */
+ * (world_zone_build.u.c). A loc spawned at runtime has its model made as it is
+ * placed. */
 static bool
 scenery_models_wait(struct WorldBuilder const* builder)
 {
     /* The sharelight map is the build's own: it exists while one is on. */
-    return builder->sharelight_map && !builder->scenery_runtime_spawn && !builder->edit;
+    return builder->sharelight_map && !builder->scenery_runtime_spawn;
 }
 
 /* The build's record of the element just placed; NULL outside a build. A
@@ -556,7 +538,7 @@ scenery_placement(
 {
     struct WorldBuildZones* z = &builder->zones;
 
-    if( !builder->sharelight_map || builder->scenery_runtime_spawn || builder->scenery_edit_rebake )
+    if( !builder->sharelight_map || builder->scenery_runtime_spawn )
         return NULL;
     for( int i = z->placement_count - 1; i >= 0 && i >= z->placement_count - 2; i-- )
         if( z->placements[i].element_id == element_id )
@@ -601,9 +583,6 @@ static void
 scenery_register_sharelight(
     struct WorldBuilder* builder,
     struct ToriRS_Location* config_loc,
-    int scene_x,
-    int scene_z,
-    int level,
     int element_id,
     int size_x,
     int size_z)
@@ -612,26 +591,6 @@ scenery_register_sharelight(
      * (scenery_acquire_model) — their zone's light would only
      * recompute the identical colours. */
     if( scenery_loc_model_shareable(config_loc, config_loc->seq_id) )
-        return;
-
-    /* EDIT keeps what the End-batch lighting needs per placement, so it can
-     * relight a neighbourhood after a change without the whole window. */
-    if( builder->edit )
-        world_edit_capture_light(
-            builder,
-            config_loc->sharelight != 0,
-            scene_x,
-            scene_z,
-            level,
-            element_id,
-            size_x,
-            size_z,
-            config_loc->ambient,
-            config_loc->contrast);
-
-    /* EDIT re-placing a placement: lit by its local sharelight pass once the
-     * whole neighbourhood is placed, as the End batch lights a bake. */
-    if( builder->scenery_edit_rebake )
         return;
 
     /* Runtime loc spawn (zone LOC_ADD_CHANGE): the sharelight accumulator is
@@ -1455,7 +1414,7 @@ scenery_acquire_model(
     {
         struct ToriDraw_Model* built;
 
-        scope = proto_shareable || seq_id == -1 ? world_shared_scope(builder)
+        scope = proto_shareable || seq_id == -1 ? world_shared_scope()
                                                 : world_zone_scope(builder, builder->zones.making);
         built = scenery_build_loc_model(builder, config_loc, shape_select, rotation);
         if( !built )
@@ -1768,8 +1727,7 @@ scenery_load_model(
     }
     element_id =
         scenery_place_element(builder, map_tile, config_loc, scene_x, scene_z, size_x, size_z);
-    if( builder->sharelight_map && !builder->scenery_runtime_spawn &&
-        !builder->scenery_edit_rebake )
+    if( builder->sharelight_map && !builder->scenery_runtime_spawn )
     {
         struct WorldBuildPlacement* p = scenery_placement_push(builder);
 
@@ -1806,10 +1764,6 @@ scenery_load_model(
 
     scenery_raise_tiles(
         builder, config_loc, shape_select, scene_x, scene_z, level, size_x, size_z, height);
-
-    /* EDIT ties the element to the placement being captured. */
-    if( builder->edit )
-        world_edit_capture_element(builder, element_id);
 
     g_scenery_dbg_elements++;
     return element_id;
@@ -2258,7 +2212,7 @@ scenery_add_wall_single(
     }
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 }
 
 static void
@@ -2308,7 +2262,7 @@ scenery_add_wall_tri_corner(
     }
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 }
 
 static void
@@ -2352,7 +2306,7 @@ scenery_add_wall_two_sides(
         ROTATION_WALL_TYPE[orientation]);
     scenery_record_runtime_wall(builder, element_id, WALL_A, ROTATION_WALL_TYPE[orientation]);
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 
     builder->scenery_deferred_angle = animated ? next_orientation : 0;
     int element_id2 = scenery_load_model(
@@ -2396,7 +2350,7 @@ scenery_add_wall_two_sides(
         config_loc->wall_width);
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id2, 1, 1);
+        builder, config_loc, element_id2, 1, 1);
 
     /* Planar occluder marks (modern deob class85 WALL_L / shape 2). Both arms
      * use the all-levels wall composites (585 / 1170); the 2004 Client-TS
@@ -2515,7 +2469,7 @@ scenery_add_wall_rect_corner(
             50);
     }
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 }
 
 static void
@@ -2567,7 +2521,7 @@ scenery_add_wall_decor_inside(
         DECOR_DISPLACEMENT_KIND_STRAIGHT);
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 }
 
 static void
@@ -2621,7 +2575,7 @@ scenery_add_wall_decor_outside(
         DECOR_DISPLACEMENT_KIND_STRAIGHT_ONWALL_OFFSET);
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 }
 
 static void
@@ -2675,7 +2629,7 @@ scenery_add_wall_decor_diagonal_outside(
         DECOR_DISPLACEMENT_KIND_DIAGONAL_ONWALL_OFFSET);
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 }
 
 static void
@@ -2730,7 +2684,7 @@ scenery_add_wall_decor_diagonal_inside(
         DECOR_DISPLACEMENT_KIND_DIAGONAL);
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 }
 
 static void
@@ -2829,10 +2783,10 @@ scenery_add_wall_decor_diagonal_double(
         DECOR_DISPLACEMENT_KIND_DIAGONAL);
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, outside_element_id, 1, 1);
+        builder, config_loc, outside_element_id, 1, 1);
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, inside_element_id, 1, 1);
+        builder, config_loc, inside_element_id, 1, 1);
 }
 
 static void
@@ -2873,7 +2827,7 @@ scenery_add_wall_diagonal(
         config_loc->wall_width);
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 }
 
 static void
@@ -2956,9 +2910,6 @@ scenery_add_normal(
     scenery_register_sharelight(
         builder,
         config_loc,
-        scene_x,
-        scene_z,
-        map_loc->chunk_pos_level,
         element_id,
         size_x,
         size_z);
@@ -3009,7 +2960,7 @@ scenery_add_roof(
     }
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 }
 
 static void
@@ -3037,7 +2988,7 @@ scenery_add_floor_decoration(
     scenery_record_runtime_ground_decor(builder, element_id);
 
     scenery_register_sharelight(
-        builder, config_loc, scene_x, scene_z, map_loc->chunk_pos_level, element_id, 1, 1);
+        builder, config_loc, element_id, 1, 1);
 }
 
 /* Gather loc "mapfunction" minimap icons for one chunk (reference

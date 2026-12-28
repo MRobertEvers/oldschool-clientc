@@ -414,7 +414,6 @@ enum bm_section
     BM_SECTION_FEATURES,
     BM_SECTION_RENDER,
     BM_SECTION_EDITOR,
-    BM_SECTION_WORLD,
     BM_SECTION_CHROME,
     /* Inline RevConfig. Recognised so the keys are not reported as unknown, but
      * never decoded here — revconfig_load_fields_from_ini_prefixed re-reads the
@@ -452,8 +451,6 @@ bm_section_of(char const* header)
         return BM_SECTION_RENDER;
     if( strncmp(header, "editor:", 7) == 0 )
         return BM_SECTION_EDITOR;
-    if( strncmp(header, "world:", 6) == 0 )
-        return BM_SECTION_WORLD;
     if( strncmp(header, "chrome", 6) == 0 )
         return BM_SECTION_CHROME;
     if( strncmp(header, "revconfig:", 10) == 0 )
@@ -602,25 +599,6 @@ bm_set_kv(
                 return;
             }
             snprintf(bm->editor_camera, sizeof(bm->editor_camera), "%s", value);
-            return;
-        }
-        break;
-
-    case BM_SECTION_WORLD:
-        /* Which world builder fills the scene: the game's STATIC bake, or the
-         * map editor's EDIT layout with resident build maps. */
-        if( strcmp(key, "layout") == 0 )
-        {
-            if( strcmp(value, "static") == 0 )
-                bm->world_layout = BOOTMANIFEST_WORLD_LAYOUT_STATIC;
-            else if( strcmp(value, "edit") == 0 )
-                bm->world_layout = BOOTMANIFEST_WORLD_LAYOUT_EDIT;
-            else
-            {
-                TORIRS_LOG("bootmanifest: [world:boot] layout must be static|edit, got '%s'\n",
-                    value);
-                bm->world_layout_error = 1;
-            }
             return;
         }
         break;
@@ -1629,8 +1607,6 @@ BootManifest_LoadFile(struct BootManifest* bm, char const* path)
         return -1;
     if( bm->editor_lane_error )
         return -1;
-    if( bm->world_layout_error )
-        return -1;
     if( bm->revconfig_name_error )
         return -1;
 
@@ -1734,8 +1710,6 @@ BootManifest_ApplyToConfig(struct BootManifest const* bm, struct AppConfig* cfg)
     if( bm->editor_repo_root[0] )
         cfg->map_editor.repo_root = bm->editor_repo_root;
     cfg->map_editor.panel = (int)bm->editor_panel;
-    /* BOOTMANIFEST_WORLD_LAYOUT_* has the values of WORLD_BUILDER_LAYOUT_*. */
-    cfg->world_layout = (int)bm->world_layout;
     cfg->map_editor.server = (int)bm->editor_server;
     if( bm->editor_server_host[0] )
         cfg->map_editor.server_host = bm->editor_server_host;

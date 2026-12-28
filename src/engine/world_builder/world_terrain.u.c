@@ -31,10 +31,6 @@
 /*
  * One corner's light after the loc shadows around it are taken off: `light` is
  * the corner's sunlight (lightmap_build), the answer what the mesh reads.
- *
- * Split out of world_apply_shade so the EDIT layout can relight one corner
- * after a height or a shadow changed instead of the whole level -- the same
- * arithmetic, so the two cannot disagree about a corner.
  */
 static int
 world_terrain_shaded_light(
@@ -215,8 +211,7 @@ map_terrain_dump(
  * One floor of a loaded map square, applied at one scene tile, its height
  * already resolved by the caller.
  *
- * Shared by the square loop below, the instanced build and the EDIT layout's
- * tile_set (one derived floor): an instanced scene copies terrain a zone at a
+ * Shared by the square loop below and the instanced build: an instanced scene copies terrain a zone at a
  * time, from a source tile that is neither at the same local position
  * (rotation) nor necessarily on the same plane as where it lands. Those are
  * exactly the things this takes separately — source (`tile_x`, `tile_z`,
@@ -391,10 +386,6 @@ WorldBuilder_RebuildCenterzoneChunkTerrain(
             {
                 world_terrain_apply_floor(
                     builder, &column[level], tile_x, tile_z, level, offset_x, offset_z, level, 0);
-                /* EDIT keeps the floor it baked, to compare the next tile_set
-                 * against; NULL under STATIC. */
-                if( builder->edit )
-                    world_edit_note_bake_floor(builder, &column[level], offset_x, offset_z, level);
             }
         }
     }
@@ -529,8 +520,7 @@ WorldBuilder_RebuildInstanceZoneTerrain(
  *
  * Returns 0 for a tile with no terrain at all (its shape tile is inactive).
  * Otherwise 1, with *out_model the decoded model -- NULL when the decode
- * produced nothing. Shared by the bake's loop and the EDIT layout's remesh,
- * so a remeshed tile is the tile the bake would have made.
+ * produced nothing.
  */
 /*
  * A tile's overlay as the terrain pass reads it, from the flotype the build

@@ -580,8 +580,6 @@ App_Init(
     assert(app->world_builder);
     /* The reference's low-memory build rules (WorldBuilder::lowmem). */
     app->world_builder->lowmem = app->lowmem;
-    /* [world:boot] layout: the map editor's EDIT builder or the game's STATIC. */
-    WorldBuilder_SetLayout(app->world_builder, (enum WorldBuilderLayout)app->cfg.world_layout);
     /* Multi-world substrate (SAILING_PLAN C0): the root view borrows the pair
      * above; boat views register owned pairs later. The cursor starts — and
      * after every SERVER_TICK_END returns — on the root. */
