@@ -1013,9 +1013,9 @@ ToriRS_ComponentSizeOf(const struct ToriRS_Component* component)
     if( component->scripts_lengths )
         bytes += (size_t)component->scripts_count * sizeof(*component->scripts_lengths);
     if( component->script_comparator )
-        bytes += (size_t)component->scripts_count * sizeof(*component->script_comparator);
+        bytes += (size_t)component->comparator_count * sizeof(*component->script_comparator);
     if( component->script_operand )
-        bytes += (size_t)component->scripts_count * sizeof(*component->script_operand);
+        bytes += (size_t)component->comparator_count * sizeof(*component->script_operand);
     if( component->inv_slots )
         bytes += sizeof(*component->inv_slots);
     bytes += (size_t)(component->inventory_triggers_count + component->varp_triggers_count +
@@ -1043,16 +1043,12 @@ torirs_component_release_owned(struct ToriRS_Component* component)
     if( !component )
         return;
 
-    /* Before the CS1 early-out below: the hooks are owned whether or not this
-     * component also carries CS1 scripts, and most that have hooks have none. */
     ToriRS_ComponentHooksFree(component);
 
     /* The strings block, owned the same way (ToriRS_ComponentSetStrings). */
     ToriMem_Free(ToriMem_Assets(), component->strings);
     ToriRS_ComponentStringsClear(component);
 
-    /* Ahead of the CS1 early-out below too: an inventory grid need not carry
-     * any scripts, and the columns are owned either way. */
     ToriMem_Free(ToriMem_Assets(), component->inv_slots);
     component->inv_slots = NULL;
 
@@ -1067,9 +1063,8 @@ torirs_component_release_owned(struct ToriRS_Component* component)
     component->varp_triggers_count = 0;
     component->stat_triggers_count = 0;
 
-    if( !component->scripts_lengths )
-        return;
-
+    /* The scripts and the comparators each by themselves: the cache counts them apart,
+     * and a component may have the second without the first. */
     if( component->scripts )
     {
         for( int i = 0; i < component->scripts_count; i++ )

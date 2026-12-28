@@ -1789,6 +1789,33 @@ test_cache_model_animation_variants(void)
     }
 }
 
+/* The cache counts a component's comparators apart from its scripts (rs377 has two with
+ * comparators alone): what goes with it is all of either. */
+static void
+test_comparators_without_scripts_are_freed(void)
+{
+    static uint8_t const comparators[] = { 1, 0, 5, 2, 0, 7 };
+    struct ToriRS_Component* component;
+    size_t bare;
+    intptr_t live;
+    IfDef source;
+
+    RSCache_Dat1ComponentViewInit(&source);
+    source.id = 778;
+    source.type = 6;
+    component = ToriRS_ComponentFromRSCacheDat1(&source);
+    bare = ToriRS_ComponentSizeOf(component);
+    ToriRS_ComponentFree(component);
+    live = ToriMem_LiveTotal();
+    source.comparator_count = 2;
+    source.comparators = comparators;
+    component = ToriRS_ComponentFromRSCacheDat1(&source);
+    CHECK(component->script_operand && component->script_operand[1] == 7, "its comparators are read");
+    CHECK(ToriRS_ComponentSizeOf(component) == bare + 4 * sizeof(int), "and counted");
+    ToriRS_ComponentFree(component);
+    CHECK(ToriMem_LiveTotal() == live, "%ld bytes stay", (long)(ToriMem_LiveTotal() - live));
+}
+
 
 /*
  * ...and the IF_OPENTOP that follows the script must not throw that copy away.
@@ -1862,6 +1889,7 @@ main(void)
     test_hidden_focus_does_not_receive_keys();
     test_widget_animation_instances();
     test_cache_model_animation_variants();
+    test_comparators_without_scripts_are_freed();
     test_transmit_registry_identity();
     test_quiet_tick();
     test_standard_sizes_exist_before_first_packet();
