@@ -69,7 +69,7 @@
 -- a verb added to the driver with no row here fails a make gate rather than
 -- being quietly never called.  The count is asserted in the harness too, so
 -- editing this file alone cannot drift either.
--- @verb-count 336
+-- @verb-count 338
 -- ---------------------------------------------------------------------------
 --
 -- SEAM ROWS -- `seam("seam.<name>", ...)`, counted separately.
@@ -161,7 +161,7 @@
 -- @seam-count 209
 -- ---------------------------------------------------------------------------
 
-local VERB_COUNT = 336
+local VERB_COUNT = 338
 local SEAM_COUNT = 209
 local NOTE_PROBE = "CONFORMANCE_NOTE_PROBE"
 
@@ -7539,6 +7539,78 @@ return {
                     .. describe(set_detail) .. "; leg " .. describe(leg_result) .. ")"
             end
             return "ok", describe(detail)
+        end)
+
+        -- A deck npc's drop (pryingtimes killTheTroll): the Drink troll the
+        -- fish bladder stout brings up on the boat's deck, off the helm with
+        -- the sails furled, so neither the hull nor the rider moves.
+        local DECK_STOUT = "sailing_charting_drink_crate_prying_times"
+        local DECK_TROLL = "sailing_charting_drink_crate_prying_times_effect_troll"
+        local DECK_DRINKS = {
+            asgarnian_ale = "Asgarnian ale", beer = "Beer", brandy = "Brandy", dwarven_stout = "Dwarven stout",
+            gin = "Gin", kebab = "Kebab", rum = "Rum", vodka = "Vodka", whisky = "Whisky",
+            wizards_mind_bomb = "Wizard's mind bomb",
+        }
+        local deck_spot = nil
+        stage(function()
+            t.sail.sails(false)                                -- setup: the hull stopped
+            t.sail._press_deck_row("Navigate", "Helm")         -- setup: off the helm
+            settle(2)
+            setup_cheat("::give " .. DECK_STOUT .. " 1")       -- setup
+            settle(1)
+            t.player.inv_op(DECK_STOUT, 1)                     -- setup: the troll
+            t.chat.play({ "*", "choose:Yes." })
+            t.npc.await_present(DECK_TROLL, 30, 15)
+        end)
+
+        step("sail.deck_npc_spot", function()
+            local fn = verb("sail", "deck_npc_spot")
+            if not fn then return missing("sail", "deck_npc_spot") end
+            if t.npc.await_present(DECK_TROLL, 30, 1) ~= "ok" then
+                return "no_subject", "no Drink troll on the deck"
+            end
+            -- Fought first: the blows hold both of them where they stand.
+            local ar, ad = t.player.attack(DECK_TROLL, 2, 20)
+            t.drive.camera(1024, 383, 1100)
+            t.ticks(2)
+            local result, points = fn(DECK_TROLL)
+            if result ~= "ok" then
+                return result, describe(points) .. " (attack " .. describe(ar) .. " " .. describe(ad) .. ")"
+            end
+            if not is_table(points) or not is_table(points[1]) or points[1].x == nil or points[1].y == nil then
+                return "hollow", "answered ok with no pixel: " .. describe(points)
+            end
+            local absent = fn("cow")
+            if absent == "ok" then return "hollow", "a cow was found on the boat's deck" end
+            deck_spot = points
+            return "ok", "the troll is drawn at " .. points[1].x .. "," .. points[1].y .. " (" .. #points
+                .. " point(s)); a cow, which is not aboard -> " .. describe(absent)
+        end)
+
+        step("sail.take_deck_drop", function()
+            local fn = verb("sail", "take_deck_drop")
+            if not fn then return missing("sail", "take_deck_drop") end
+            if deck_spot == nil then return "no_subject", "sail.deck_npc_spot gave no spot" end
+            local dr, dd = t.npc.await_dead_engaged(240, 10)
+            if dr ~= "ok" then return "no_subject", "the troll never died: " .. describe(dr) .. " " .. describe(dd) end
+            local names = {}
+            for _, name in pairs(DECK_DRINKS) do names[#names + 1] = name end
+            t.drive.camera(1024, 383, 1100)
+            t.ticks(2)
+            local result, detail = fn(names, deck_spot)
+            if result ~= "ok" then return result, describe(detail) end
+            t.ticks(2)
+            for sym in pairs(DECK_DRINKS) do
+                local _, held = t.inv.count(sym)
+                if (tonumber(held) or 0) > 0 then
+                    return "ok", describe(detail) .. "; " .. sym .. " x" .. tostring(held) .. " in the backpack"
+                end
+            end
+            return "hollow", describe(detail) .. " but none of the troll's drinks reached the backpack"
+        end)
+
+        stage(function()
+            t.sail.helm("Helm")                                -- setup: back to the helm
         end)
 
         stage(function()

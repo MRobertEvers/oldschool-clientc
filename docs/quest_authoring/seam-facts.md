@@ -91,8 +91,10 @@ ranking still measure from the deck-frame tile.
 (b) A FLOOR OBJ ON A VESSEL DECK (a rider's drop, the Drink troll's drink) lives in the deck VIEW's
 world at deck-local tiles; the client now paints it at its own plane (a deck world draws every
 plane, `world_cycle.c`) and the menu builds its Take row through the view (`rs_minimenu_world.c`,
-`OPOBJ` at view base + local, like a deck loc) -- take it through the real menu with
-`t.sail._press_deck_row({<obj names>}, "Take", 8, 16)` after `t.drive.camera(1024, 383, 1100)`.
+`OPOBJ` at view base + local, like a deck loc) -- take it through the real menu: read the npc's
+spot while it stands (`t.drive.camera(1024, 383, 1100)`, 2 ticks, `t.sail.deck_npc_spot(<npc>)`), kill
+it, and press there with `t.sail.take_deck_drop({<obj names>}, spot)` (`_press_deck_row` finds deck
+locs only since b4a4d084b).
 `t.world.obj_near` and `t.player.drop`'s ground count read only the ROOT pool and answer `not_found`
 / `ground 0` for it (driver seam, open).
 

@@ -10,8 +10,8 @@
 -- are verbatim from Transcript:Current_Affairs now, not the old two-line
 -- stubs this file used to drive -- it broke at row 5 startQuest-dialog
 -- ("got npc 'Hello again!'"), because EVERY Arhein visit now opens with
--- `ca_arhein_hello` (currentaffairs.rs2:316): "Hello again!" then a
--- p_choice4 menu (shop / the stage's own quest row / deliveries / "I'd
+-- `ca_arhein_hello`: "Hello again!" (his introduction, "Hello there!", on
+-- the first meeting -- RSProx index 3449 and 4433) then a p_choice4 menu (shop / the stage's own quest row / deliveries / "I'd
 -- best be off.") -- choose the quest row to fall into the stage's branch.
 -- Two shapes changed beyond the wrapper, both in currentaffairs.rs2:
 --   * Catherine, Harry and the mayor chain are fully voiced (~line 597 on):
@@ -127,8 +127,9 @@ return {
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
 
         -- ---- Arhein: start the quest. ca_arhein_talk's hello wrapper
-        -- (currentaffairs.rs2:316-318): "Hello again!" then a p_choice4 menu
-        -- whose row 2 is the stage's own quest row -- here
+        -- ([proc,ca_arhein_hello]): his introduction on the first meeting,
+        -- "Hello again!" after it, then a p_choice4 menu whose row 2 is the
+        -- stage's own quest row -- here
         -- "What's with the duck?" (^ca_arhein_start, :453). Levels/
         -- Pandemonium are already met (setup), so this is the meets-
         -- requirements=true / Yes branch straight through to ^ca_councillor. ----
@@ -142,7 +143,12 @@ return {
         t.exec("goto-startQuest", t.player.goto_tile, 2803, 3430, 0) -- arhein.spawn (m43_53.spawn)
         t.exec("startQuest", t.player.talk_to, "arhein", 1)
         t.exec("startQuest-dialog", t.chat.play, {
-            "npc:Hello again!",
+            -- The first meeting with Arhein is his introduction (RSProx index
+            -- 3449 [3976..3980] and 4433 [934..938], varbit arhein_met 0 -> 1);
+            -- every later talk opens "Hello again!".
+            "npc:Hello there!",
+            "player:Hello! Who are you?",
+            "npc:The name's Arhein. I'm a local merchant. I have a variety of useful goods to sell here, and I also use my ship to deliver various items further afield.",
             "choose:What's with the duck?",
             "player:What's with the duck?",
             "npc:Oh, it's part of a little test",
@@ -365,7 +371,9 @@ return {
             "npc:Long live the mayor.",
             "player:So what now?",
             "npc:Well, I think I'll start keeping a stock of mayors on standby",
-            "player:That seems like a good idea, but I meant about the by-law.",
+            -- The page breaks after the hyphen, "by-<br>law" (RSProx index 3449
+            -- [4677]), and the driver reads a break as one space.
+            "player:That seems like a good idea, but I meant about the by- law.",
             "npc:Ah, of course. Let me just give him his mayoral chain...",
             "*", -- objbox: Arhein places a small chain in the bowl.
             "npc:There! Catherine shouldn't be able to stop us getting the by-law changed now.",
@@ -537,7 +545,7 @@ return {
         t.exec("followThatDuck", t.sail.sail_to, 2809, 3323, 1, 200)
         t.exec("followThatDuck.furl", t.sail.sails, false)
         t.ticks(4)
-        local stop_msg_result, stop_msg_detail = t.msg.expect("Your current duck comes to a stop.")
+        local stop_msg_result, stop_msg_detail = t.msg.expect("The current duck comes to a stop.") -- RSProx index 3449
         t.check("duck.stop.message", stop_msg_result == "ok",
             "msg.expect(...) -> " .. tostring(stop_msg_result) .. " " .. tostring(stop_msg_detail))
 

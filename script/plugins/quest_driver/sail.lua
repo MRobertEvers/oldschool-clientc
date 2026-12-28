@@ -241,6 +241,10 @@ function QD.sail._press_row_at(points, option, name, target_id)
                             end
                             api_drive.mouse_button("left", 1, rows[r].centre_x, rows[r].centre_y)
                             api_drive.mouse_button("left", 0, rows[r].centre_x, rows[r].centre_y)
+                            -- The op is on its way and nothing here waits for
+                            -- its answer: a chat.play right after this press
+                            -- waits for the page (QD.chat._await_first_page).
+                            QD.player._op_in_flight_tick = api_drive.tick()
                             return "ok", plain .. " at " .. at.x .. "," .. at.y .. " (probe " .. i .. ")"
                         end
                         if #seen < 12 and plain ~= "Cancel" and plain ~= "Walk here" then
@@ -322,13 +326,13 @@ function QD.sail._frame_beside(kind, id, tx, tz, label)
     return {}, aim .. " framing " .. where .. " (no pose drew it)"
 end
 
--- The deck-row hunt: a spiral around the viewport centre (the player),
--- from the CALLER's pose -- a quest that aims the camera at a sea crate or a
--- troll's drop before this (pryingtimes testKey, killTheTroll.take) keeps
--- its aim, and helm takes the deck pose itself.  A ROOT npc beside the hull
--- (a stopped current duck) is the exception: it is framed by _frame_beside
--- and pressed at its projected pixels first, because no one pose reaches it
--- wherever the hull stopped (currentaffairs collectDuck).
+-- A DECK loc's row, pressed on the element the client names, from the
+-- CALLER's pose (helm takes the deck pose itself).  A ROOT npc beside the
+-- hull (a stopped current duck) is framed by _frame_beside and pressed at
+-- its projected pixels, because no one pose reaches it wherever the hull
+-- stopped (currentaffairs collectDuck).  A ROOT loc (a sea crate) is
+-- _press_root_row's, a deck npc's drop is take_deck_drop's: neither is a
+-- deck loc, so this finds neither.
 function QD.sail._press_deck_row(option, name, step, rings, target_id)
     -- SCRIPTRUN: no screen to hunt on. The runner presses the row the hunt
     -- looks for -- "<option> <name>" on the nearest loc that offers it, a
@@ -383,6 +387,41 @@ function QD.sail._press_deck_row(option, name, step, rings, target_id)
         end
     end
     return "not_found", "deck '" .. tostring(name) .. "': " .. table.concat(tried, " ; ")
+end
+
+-- Where a deck npc stands on the screen, for what it leaves on its tile: its
+-- drop is a floor obj in the deck's own world, which the client names to no
+-- drive read (api_drive.objs is the root pool), and it lies on the tile the
+-- npc stood on. Taken while the npc is up and still, in the pose the press
+-- will use (the hull stopped, the rider standing), and pressed after its
+-- death with take_deck_drop. The footprint first, then the model's faces
+-- nearest it.
+function QD.sail.deck_npc_spot(sym)
+    local npc_result, row = QD.npc.nearest(sym, 30)
+    if npc_result ~= "ok" then
+        return npc_result, "sail.deck_npc_spot: " .. tostring(row)
+    end
+    local result, pos = api_drive.screen_position("npc", row.npc_id, row.element_id)
+    if result ~= "ok" or type(pos) ~= "table" then
+        return result, "sail.deck_npc_spot: " .. sym .. " is not drawn"
+    end
+    local points = { { x = pos.x, y = pos.y } }
+    local faces_result, faces = api_drive.model_points(row.element_id, pos.x, pos.y, 12)
+    if faces_result == "ok" and type(faces) == "table" then
+        for k = 1, #faces do
+            points[#points + 1] = { x = faces[k].x, y = faces[k].y }
+        end
+    end
+    return "ok", points
+end
+
+-- Take the floor obj a deck npc left on its tile: `names` the obj names it
+-- may be, `points` what deck_npc_spot answered while it stood there.
+function QD.sail.take_deck_drop(names, points)
+    if type(points) ~= "table" then
+        return "not_found", "sail.take_deck_drop: no spot (" .. tostring(points) .. ")"
+    end
+    return QD.sail._press_row_at(points, names, "Take")
 end
 
 -- A ROOT loc beside the hull (a chartable rock, a wreck), pressed from the

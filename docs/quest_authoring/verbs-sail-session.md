@@ -13,9 +13,10 @@ on the pier: 2800,3400 -> 2835,3402 -> 2835,3416 reaches the Current Affairs rip
 `t.sail.await_arrival("[mapzone,0_43_52]"|nil, ticks)` -- a NEW bound arrival after the call, so
 sail_to a tile short of the boundary first; `t.sail.disembark(gangplank)` (since seam24 `board`,
 `helm`, `sail_to`'s heading ring and `disembark` each set their OWN camera pose, so never aim the
-camera before them; `t.sail._press_deck_row` keeps the CALLER's pose -- aim it yourself for a sea
-crate, as pryingtimes testKey does -- except that a row naming a ROOT npc beside the hull (a stopped
-current duck) is framed automatically; `disembark` frames the plank itself and returns once the
+camera before them; `t.sail._press_deck_row` keeps the CALLER's pose, except that a row naming a
+ROOT npc beside the hull (a stopped current duck) is framed automatically; a ROOT loc beside the hull
+(a sea crate, pryingtimes testKey) is `t.sail._press_root_row(option, name, loc)`; a deck npc's drop is
+`t.sail.deck_npc_spot(npc)` before the kill and `t.sail.take_deck_drop(names, spot)` after it; `disembark` frames the plank itself and returns once the
 CLIENT stands ashore with its scene settled);
 
 #### Aground on every heading after a mooring: back out first (The Red Reef, sonnet-b44)

@@ -217,7 +217,8 @@ return {
 
         -- To the Pandemonium: Captain Tobias's post-Pandemonium ferry
         -- (areas/port_sarim/scripts/sailors.rs2 [label,pandemonium_sailor_pay]:
-        -- 30 coins, p_telejump to 3066,2987 beside the gangplank), the route
+        -- 30 coins, the Musa Point crossing's frame, landing on 3065,3002 with
+        -- no arrival box -- RSProx index 4695 [176..184]), the route
         -- startQuest's own guide text names.
         local coins0_result, coins0 = t.inv.count("coins")
         t.exec("tobias", t.player.talk_to, "captain_tobias", 1)
@@ -228,14 +229,13 @@ return {
             "npc:Where would you like to go?",
             "choose:I'd like to go to the Pandemonium.",
             "player:I'd like to go to the Pandemonium.",
-            "mesbox:The ship arrives at the Pandemonium.",
         })
         local tobias_tile_result, tobias_tile = t.world.tile()
         t.check("tobias.arrived", tobias_tile_result == "ok" and type(tobias_tile) == "table"
-            and tobias_tile.x == 3066 and tobias_tile.z == 2987 and tobias_tile.level == 0,
+            and tobias_tile.x == 3065 and tobias_tile.z == 3002 and tobias_tile.level == 0,
             "world.tile() -> " .. tostring(tobias_tile_result) .. " " ..
                 tostring(type(tobias_tile) == "table" and tobias_tile.x) .. "," ..
-                tostring(type(tobias_tile) == "table" and tobias_tile.z) .. " (want 3066,2987,0)")
+                tostring(type(tobias_tile) == "table" and tobias_tile.z) .. " (want 3065,3002,0)")
         local coins1_result, coins1 = t.inv.count("coins")
         t.check("tobias.fare", coins0_result == "ok" and coins1_result == "ok" and coins0 - coins1 == 30,
             "coins " .. tostring(coins0) .. " -> " .. tostring(coins1) .. " (want the 30gp fare)")
@@ -412,17 +412,17 @@ return {
         t.exec("sailToCrate.leg3", t.sail.sail_to, 3040, 3012, 2, 300)
         t.exec("sailToCrate.leg4", t.sail.sail_to, 3013, 3008, 2, 300)
         -- One tile further south than 3013,3005 r1: the sea crate stands at
-        -- 3013,2998 (pryingtimes.constant ^pry_sea_crate_coord), and the
-        -- deck hunt below finds its Pry-open row only from within ~7 tiles;
-        -- r1 of 3013,3005 stopped the hull at 3014,3006, eight off, once
+        -- 3013,2998 (pryingtimes.constant ^pry_sea_crate_coord), pried open
+        -- from within ~7 tiles; r1 of 3013,3005 stopped the hull at 3014,3006, eight off, once
         -- sail_to kept to its leg's line (b69 driver fix).
         t.exec("sailToCrate", t.sail.sail_to, 3013, 3004, 1, 200)
         t.exec("sailToCrate.furl", t.sail.sails, false)
         hull_row("sailToCrate.hull", 3013, 3005, 3)
         t.exec("offHelm", t.sail._press_deck_row, "Navigate", "Helm")
-        t.drive.camera(1024, 383, 1100)
-        t.ticks(2)
-        t.exec("testKey", t.sail._press_deck_row, "Pry-open", "Sealed crate", 16, 14)
+        t.ticks(2) -- the helm op runs on the next tick; a press in this one would replace it
+        -- The crate floats in the ROOT world beside the hull, not on the
+        -- deck: _press_root_row frames it itself.
+        t.exec("testKey", t.sail._press_root_row, "Pry-open", "Sealed crate", "sailing_charting_drink_crate")
         t.exec("testKey-dialog", t.chat.play, {
             "*",
             "player:This doesn't look like grog...",
@@ -460,6 +460,13 @@ return {
                 .. tostring(present_result))
         local food_result0, food_before = t.inv.count("lobster")
         local _, troll_attack_detail = t.exec("killTheTroll.attack", t.player.attack, troll, 2, 20, troll_eat)
+        -- Where it stands, read while it is up: its drink falls on that tile.
+        t.drive.camera(1024, 383, 1100)
+        t.ticks(2)
+        local spot_result, troll_spot = t.sail.deck_npc_spot(troll)
+        t.check("killTheTroll.spot", spot_result == "ok" and type(troll_spot) == "table" and #troll_spot >= 1,
+            spot_result == "ok" and ("the troll is drawn at " .. troll_spot[1].x .. "," .. troll_spot[1].y)
+                or tostring(troll_spot))
         local _, troll_dead_detail = t.exec("killTheTroll", t.npc.await_dead_engaged, 240, 10, troll_eat)
         do
             local low_attack = tonumber(tostring(troll_attack_detail):match("lowest hp (%d+)/"))
@@ -483,7 +490,7 @@ return {
         -- fact): the server already sends it inside the deck sandwich, and
         -- the client paints/picks it through the deck's own minimenu, never
         -- t.world.obj_near/t.player.click_obj (both read only the root
-        -- pool). One of ten drinks at random (wiki drop table, 1/10 each,
+        -- pool). It lies where the troll stood (killTheTroll.spot). One of ten drinks at random (wiki drop table, 1/10 each,
         -- pryingtimes_locs.rs2's own ai_queue3) -- press whichever landed.
         local troll_drink_names = {
             "Asgarnian ale", "Beer", "Brandy", "Dwarven stout", "Gin",
@@ -495,10 +502,9 @@ return {
         }
         t.drive.camera(1024, 383, 1100)
         t.ticks(2)
-        t.exec("killTheTroll.take", t.sail._press_deck_row,
-            troll_drink_names, "Take", 8, 16)
+        t.exec("killTheTroll.take", t.sail.take_deck_drop, troll_drink_names, troll_spot)
         -- The click's own `ok` is the server's sentence, not the container
-        -- update (trap 24) -- `_press_deck_row` is a raw minimenu click with
+        -- update (trap 24) -- `take_deck_drop` is a raw minimenu click with
         -- no built-in settle (unlike `t.player.click_obj`), so the pickup
         -- needs its own tick before the backpack read below.
         t.ticks(2)
