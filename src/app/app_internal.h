@@ -3758,20 +3758,6 @@ app_render_skip_init(struct App* app);
 void
 app_render_skip_shutdown(struct App* app);
 
-void
-app_draw_rebuild_loading_overlay(
-    struct App* app,
-    int* pixels,
-    int width,
-    int height);
-
-void
-app_draw_connection_lost_overlay(
-    struct App* app,
-    int* pixels,
-    int width,
-    int height);
-
 
 /* ---- app_wev.c ---- */
 /** TORIRS_WEV_DEBUG is set: the sailing traces print (read once). */

@@ -123,9 +123,8 @@ App_BuildFrame(
     ToriRS_FrameSetScene(frame, app->scene);
     ToriRS_FrameSetCanvas(frame, width, height);
     {
-        /* Blanked (a server rebuild, or a world not there yet): the GPU
-         * renderers draw the viewport's "Loading - please wait." from the
-         * emit list, as Soft3D draws it in App_Render. */
+        /* Blanked (a server rebuild, or a world not there yet): the list has
+         * the viewport's "Loading - please wait." in it. */
         ToriRS_FrameSetWorldHold(frame, app->viewport_blank.state.op);
         struct UITreeEmitBuffer const* boxed = app_emit_with_loading_box(app);
         ToriRS_FrameSetEmitBuffer(frame, boxed ? boxed : &app->emit);
@@ -486,7 +485,9 @@ app_compute_damage(
     assert(app);
 
     ToriRS_DamageRegionReset(&app->damage);
-    if( !app_damage_armed() || !UITree_EmitRetainGateRetained(&app->emit_gate) )
+    /* The box over the canvas is not in the retained list. */
+    if( !app_damage_armed() || !UITree_EmitRetainGateRetained(&app->emit_gate) ||
+        app_world_blanking(app) || NetLinkWatch_Lost(&app->net_link) )
         return;
 
     for( int i = 0; i < app->emit.count; i++ )
@@ -777,28 +778,6 @@ App_Render(
         uint64_t const t_rf = FrameStats_Now();
         ToriPlatform_Renderer_Soft3D_RenderFrame(app->soft, &frame);
         FrameStats_Span(FRAME_STATS_RENDER, t_rf);
-    }
-
-    /* deob gameState 25 (Statics.method6189): while the scene rebuilds, the
-     * "Loading - please wait." box, over the old scene where it is still
-     * drawn (app_draw_rebuild_loading_overlay). */
-    if( app_world_blanking(app) )
-    {
-        int* const layer = ToriPlatform_Renderer_Soft3D_LayerBegin(
-            app->soft, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        app_draw_rebuild_loading_overlay(app, layer, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        ToriPlatform_Renderer_Soft3D_LayerEnd(app->soft);
-    }
-
-    /* And over the top of either: the session is gone. Last, so it is not the
-     * thing a rebuild overlay covers — a reconnect drives a rebuild, and the
-     * two would otherwise overlap with the wrong one winning. */
-    if( NetLinkWatch_Lost(&app->net_link) )
-    {
-        int* const layer = ToriPlatform_Renderer_Soft3D_LayerBegin(
-            app->soft, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        app_draw_connection_lost_overlay(app, layer, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        ToriPlatform_Renderer_Soft3D_LayerEnd(app->soft);
     }
 
     if( torirs_env_frame_debug() )

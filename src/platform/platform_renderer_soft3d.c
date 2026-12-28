@@ -1290,6 +1290,21 @@ soft3d_draw_clear_rect(
     ToriDraw2D_FillRect(&vp, x0, y0, x1, y1, TORIRS_SOFT3D_BG, soft->pixels);
 }
 
+/* The world's rectangle, black; after its pass. */
+static void
+soft3d_black_world(struct ToriPlatform_Renderer_Soft3D* soft)
+{
+    struct ToriDraw_ViewPort const* const world = &soft->view_port_3d;
+    struct ToriDraw_ViewPort vp;
+
+    assert(soft);
+    assert(!soft->half_pass);
+    vp = viewport_from_scissor(
+        soft, 0, 0, soft->scaled ? soft->layout_w : soft->width, soft->scaled ? soft->layout_h : soft->height);
+    ToriDraw2D_FillRect(
+        &vp, world->clip_left, world->clip_top, world->clip_right, world->clip_bottom, 0x000000, soft->pixels);
+}
+
 /* ---- convex polygon ------------------------------------------------------ *
  *
  * The shared decomposition (render/torirs_polygon.c) turns the polygon into
@@ -2143,7 +2158,9 @@ ToriPlatform_Renderer_Soft3D_Execute(
         break;
 
     case TORIRSRC_WORLD_HOLD:
-        /* Soft3D has no replace path: nothing to keep or draw. */
+        /* It keeps no picture: black where one would stand. */
+        if( cmd->u.world_hold.op == TORIRS_WORLD_HOLD_DRAW )
+            soft3d_black_world(soft);
         break;
 
     case TORIRSRC_END_3D:

@@ -612,8 +612,8 @@ struct AppLoadingBox
     /** `emit`'s commands (ToriMem_Ui), `cap` of them. */
     struct UITreeEmitDesc* cmds;
     int cap;
-    /** What the box says (app_loading_text). */
-    char text[48];
+    /** What the box says (app_canvas_message). */
+    char text[80];
 };
 
 /** Subjects the tick compares with the last it told a script (or a log) of. */

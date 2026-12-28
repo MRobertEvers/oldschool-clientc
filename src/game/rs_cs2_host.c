@@ -4052,28 +4052,37 @@ safearea_canvas_inset(
     return (int)(((long long)px * canvas + window - 1) / window);
 }
 
+int
+RS_CS2Host_SafeAreaInset(
+    struct RS_CS2Host const* host,
+    int edge,
+    int canvas)
+{
+    assert(host);
+    assert(edge >= 0);
+    assert(edge < 4);
+    return safearea_canvas_inset(
+        host->safe_area_px[edge], edge % 2 ? host->safe_area_window_h : host->safe_area_window_w, canvas);
+}
+
 static int
 exec_safearea(
     struct RS_CS2Host const* host,
     struct CS2VM2_Thread* thread,
     int opcode)
 {
-    int const* px = host->safe_area_px;
-    int const ww = host->safe_area_window_w;
-    int const wh = host->safe_area_window_h;
-
     switch( opcode )
     {
     case CS2_OP_SAFEAREA_GETMINX:
-        return CS2VM2_PushInt(thread, safearea_canvas_inset(px[0], ww, thread->canvas_w));
+        return CS2VM2_PushInt(thread, RS_CS2Host_SafeAreaInset(host, 0, thread->canvas_w));
     case CS2_OP_SAFEAREA_GETMINY:
-        return CS2VM2_PushInt(thread, safearea_canvas_inset(px[1], wh, thread->canvas_h));
+        return CS2VM2_PushInt(thread, RS_CS2Host_SafeAreaInset(host, 1, thread->canvas_h));
     case CS2_OP_SAFEAREA_GETMAXX:
         return CS2VM2_PushInt(
-            thread, thread->canvas_w - safearea_canvas_inset(px[2], ww, thread->canvas_w));
+            thread, thread->canvas_w - RS_CS2Host_SafeAreaInset(host, 2, thread->canvas_w));
     case CS2_OP_SAFEAREA_GETMAXY:
         return CS2VM2_PushInt(
-            thread, thread->canvas_h - safearea_canvas_inset(px[3], wh, thread->canvas_h));
+            thread, thread->canvas_h - RS_CS2Host_SafeAreaInset(host, 3, thread->canvas_h));
     case CS2_OP_SIDEBAR_SETWIDTH:
         return CS2VM2_PushInt(thread, thread->canvas_h);
     default:

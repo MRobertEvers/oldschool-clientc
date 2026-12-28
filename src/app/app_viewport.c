@@ -19,15 +19,6 @@ static int
 app_wedge_scale_mode(void);
 static void
 app_apply_wedge_scale(struct App* app);
-static void
-app_draw_viewport_message(
-    struct App* app,
-    int* pixels,
-    int width,
-    int height,
-    char const* line1,
-    char const* line2_nullable,
-    int fill_black);
 
 /*
  * World projection scale — recomputed per layout, the reference behaviour.
@@ -391,26 +382,45 @@ app_viewport_prepare_draw(struct App* app)
     app_wev_prepare_draw(app);
 }
 
-/* What the box says, until it is asked again: how much of the world is there too, while
- * all of it is waited for (deob client.java 8517, gameState 25). */
+/* What the box over the canvas says, until it is asked again; NULL: there is none. The
+ * reference has one box for all of it (deob client.java 8517 to 8553, gameState 25 and
+ * 40; osclient 242.3 the same), and none while a script says so (3126
+ * setshowloadingmessages: a cutscene). */
 static char const*
-app_loading_text(struct App* app)
+app_canvas_message(struct App* app)
 {
-    int const percent = app_world_stream_percent(app);
     char* const text = app->loading_box.text;
+    size_t const room = sizeof(app->loading_box.text);
+    int const percent = app_world_stream_percent(app);
 
-    snprintf(text, sizeof(app->loading_box.text), "Loading - please wait.");
-    if( percent >= 0 )
-        snprintf(text, sizeof(app->loading_box.text), "Loading - please wait.<br> (%d%%)", percent);
+    if( !app->host.client.show_loading_messages )
+        return NULL;
+    if( NetLinkWatch_Lost(&app->net_link) )
+    {
+        /* Once the attempts are spent it promises no other. */
+        snprintf(text, room, "Connection lost<br>%s",
+            NetLinkWatch_GaveUp(&app->net_link) ? "Unable to reestablish - please reload"
+                                                : "Please wait - attempting to reestablish");
+        return text;
+    }
+    if( !app_world_blanking(app) ||
+        !ViewportBlank_BoxDue(&app->viewport_blank.state, App_ViewportBlankClockUs(app)) )
+        return NULL;
+    if( percent < 0 )
+        snprintf(text, room, "Loading - please wait.");
+    else /* All of the world is waited for: how much of it is there. */
+        snprintf(text, room, "Loading - please wait.<br> (%d%%)", percent);
     return text;
 }
 
-/* The reference's box (deob Statics.method6189): the text wrapped at 250 px in
- * 13 px lines, a black fill and a white outline 4 px around it, its corner at
- * (6, 6) of the canvas -- the viewport's top left in both of its layouts. Here
- * at the viewport's top left, never left of or above (6, 6). */
+/* The reference's box: the text wrapped at 250 px in 13 px lines, a black fill and a white
+ * outline 4 px around it. The desktop client's has its corner at (6, 6) of the canvas (deob
+ * Statics.method6189), the viewport's top left in both of its layouts: here the viewport's,
+ * never left of or above that. The native client's is at the corner of the safe area
+ * (osclient 242.3, FUN_0052feb4), so on a phone. */
 static void
 app_loading_box_rect(
+    struct App const* app,
     char const* text,
     struct ToriDraw_Font* font,
     int vx,
@@ -423,18 +433,26 @@ app_loading_box_rect(
 
     if( lines < 1 )
         lines = 1;
-    out[0] = vx + 2 > 6 ? vx + 2 : 6;
-    out[1] = vy + 2 > 6 ? vy + 2 : 6;
+    if( app->host.vms->on_mobile )
+    {
+        out[0] = RS_CS2Host_SafeAreaInset(&app->host, 0, UITREE_LAYOUT_ROOT_W);
+        out[1] = RS_CS2Host_SafeAreaInset(&app->host, 1, UITREE_LAYOUT_ROOT_H);
+    }
+    else
+    {
+        out[0] = vx + 2 > 6 ? vx + 2 : 6;
+        out[1] = vy + 2 > 6 ? vy + 2 : 6;
+    }
     out[2] = w + 2 * pad;
     out[3] = lines * 13 + 2 * pad;
 }
 
 /*
- * The viewport's commands for a blanked frame, for the renderers that draw the
- * UI from the emit list (Soft3D draws the same in app_draw_viewport_message): a
- * copy of the emit list with, right after the WORLD command, a black fill of
- * the viewport when it has nothing to show (no world and no kept picture), then
- * the box when it is due. The
+ * The list of a frame with something to say or nothing to show, every
+ * renderer's: a copy of the emit list with, right after the WORLD command, a
+ * black fill of the viewport when it has nothing to show (no world and no kept picture), and the box, when it is due, LAST: the
+ * reference paints it on the finished canvas, and a phone's interface has its
+ * buttons and the chat where it stands. So it lies over an open menu too. The
  * app's own list (and its retention) is not touched; the copy is the App's
  * (loading_box_emit, its commands on ToriMem_Ui) and lives until the next one
  * or app_loading_box_free. NULL: draw the list as it is.
@@ -445,19 +463,20 @@ app_emit_with_loading_box(struct App* app)
     struct UITreeEmitDesc* cmds;
     struct UITreeEmitDesc const* world = NULL;
     struct ToriDraw_Font* font_obj;
+    char const* text;
     int at = -1;
     int font;
     int fill;
-    int box;
     int add = 0;
     int k;
 
     assert(app);
-    if( !app->world_views.emit_valid || !app_world_blanking(app) )
+    if( !app->world_views.emit_valid )
         return NULL;
-    fill = !app_world_visible(app) && !ViewportBlank_Held(&app->viewport_blank.state);
-    box = ViewportBlank_BoxDue(&app->viewport_blank.state, App_ViewportBlankClockUs(app));
-    if( !fill && !box )
+    fill = app_world_blanking(app) && !app_world_visible(app) &&
+           !ViewportBlank_Held(&app->viewport_blank.state);
+    text = app_canvas_message(app);
+    if( !fill && !text )
         return NULL;
     for( int i = 0; i < app->emit.count; i++ )
         if( app->emit.cmds[i].kind == UITREE_EMIT_WORLD )
@@ -471,8 +490,8 @@ app_emit_with_loading_box(struct App* app)
     if( !world )
         return NULL;
     if( !font_obj )
-        box = 0;
-    add = (fill ? 1 : 0) + (box ? 3 : 0);
+        text = NULL;
+    add = (fill ? 1 : 0) + (text ? 3 : 0);
     if( add == 0 )
         return NULL;
     if( app->loading_box.cap < app->emit.count + add )
@@ -487,9 +506,9 @@ app_emit_with_loading_box(struct App* app)
     cmds = app->loading_box.cmds;
     memcpy(cmds, app->emit.cmds, (size_t)(at + 1) * sizeof(*cmds));
     k = at + 1;
-    memset(&cmds[k], 0, (size_t)add * sizeof(*cmds));
     if( fill )
     {
+        memset(&cmds[k], 0, sizeof(*cmds));
         cmds[k].kind = UITREE_EMIT_RECT;
         cmds[k].node_index = world->node_index;
         cmds[k].component_id = world->component_id;
@@ -502,11 +521,14 @@ app_emit_with_loading_box(struct App* app)
         cmds[k].filled = 1;
         k++;
     }
-    if( box )
+    memcpy(&cmds[k], &app->emit.cmds[at + 1], (size_t)(app->emit.count - at - 1) * sizeof(*cmds));
+    k += app->emit.count - at - 1;
+    if( text )
     {
-        char const* const text = app_loading_text(app);
         int r[4];
-        app_loading_box_rect(text, font_obj, world->x, world->y, r);
+
+        memset(&cmds[k], 0, 3 * sizeof(*cmds));
+        app_loading_box_rect(app, text, font_obj, world->x, world->y, r);
         cmds[k].kind = UITREE_EMIT_RECT;
         cmds[k].node_index = world->node_index;
         cmds[k].component_id = world->component_id;
@@ -514,7 +536,7 @@ app_emit_with_loading_box(struct App* app)
         cmds[k].y = r[1];
         cmds[k].w = r[2];
         cmds[k].h = r[3];
-        cmds[k].clip = world->clip;
+        cmds[k].clip = (struct UITreeEmitClip){ 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H };
         cmds[k].color = 0x000000;
         cmds[k].filled = 1;
         cmds[k + 1] = cmds[k];
@@ -528,9 +550,7 @@ app_emit_with_loading_box(struct App* app)
         cmds[k + 2].text = text;
         cmds[k + 2].text_center = 1;
         cmds[k + 2].text_y_align = 1;
-        k += 3;
     }
-    memcpy(&cmds[k], &app->emit.cmds[at + 1], (size_t)(app->emit.count - at - 1) * sizeof(*cmds));
     app->loading_box.emit = app->emit;
     app->loading_box.emit.cmds = cmds;
     app->loading_box.emit.count = app->emit.count + add;
@@ -548,179 +568,3 @@ app_loading_box_free(struct App* app)
     memset(&app->loading_box.emit, 0, sizeof(app->loading_box.emit));
 }
 
-/* Centred lines over the game area, optionally filled black first: the lost
- * connection's notice, and the black viewport of a rebuild with no world under
- * its box (app_draw_rebuild_loading_overlay). */
-static void
-app_draw_viewport_message(
-    struct App* app,
-    int* pixels,
-    int width,
-    int height,
-    char const* line1,
-    char const* line2_nullable,
-    int fill_black)
-{
-    struct ToriDraw_Font* font;
-    struct ToriDraw_ViewPort vp;
-    int scene_id;
-    int vx, vy, vw, vh;
-    int cx, cy;
-
-    assert(app);
-    assert(pixels);
-    if( width <= 0 || height <= 0 )
-        return;
-    assert(line1);
-
-    if( app->world_views.emit_valid )
-    {
-        vx = app->world_views.emit_desc.x;
-        vy = app->world_views.emit_desc.y;
-        vw = app->world_views.emit_desc.w;
-        vh = app->world_views.emit_desc.h;
-    }
-    else
-    {
-        vx = 0;
-        vy = 0;
-        vw = width;
-        vh = height;
-    }
-    if( vw <= 0 || vh <= 0 )
-        return;
-
-    /*
-     * Whether the world underneath survives is the caller's call, and the two
-     * callers differ. A scene rebuild blacks it out only when no world is drawn
-     * under its box (the reference's box is drawn over the last frame, deob
-     * Statics.method6189). A lost connection does not: the
-     * reference paints its two lines straight onto the retained viewport, and
-     * the last frame the session produced is exactly what a player wants to
-     * still be looking at while it comes back.
-     */
-    if( fill_black )
-    {
-        for( int y = vy; y < vy + vh; y++ )
-        {
-            if( y < 0 || y >= height )
-                continue;
-            for( int x = vx; x < vx + vw; x++ )
-            {
-                if( x < 0 || x >= width )
-                    continue;
-                pixels[y * width + x] = 0x000000;
-            }
-        }
-    }
-
-    scene_id = app->viewport_blank.message_font;
-    if( scene_id < 0 )
-        return;
-    font = ToriDraw_SceneFontGet(app->scene, scene_id);
-    if( !font )
-        return;
-
-    vp.width = width;
-    vp.height = height;
-    vp.stride = width;
-    vp.x_center = width / 2;
-    vp.y_center = height / 2;
-    vp.clip_left = vx < 0 ? 0 : vx;
-    vp.clip_top = vy < 0 ? 0 : vy;
-    vp.clip_right = (vx + vw > width) ? width : (vx + vw);
-    vp.clip_bottom = (vy + vh > height) ? height : (vy + vh);
-
-    cx = vx + vw / 2;
-    cy = vy + vh / 2;
-    /* Two lines straddle the centre by the reference's own 15px step
-     * (143/158 against a 503-tall viewport); one line sits on it. */
-    if( line2_nullable )
-        cy -= 8;
-    /* Shadow then white — matches deob black+white centreString pair. */
-    (void)ToriDraw2D_DrawString(font, &vp, cx + 1, cy + 1, line1, 0x000000, true, false, pixels);
-    (void)ToriDraw2D_DrawString(font, &vp, cx, cy, line1, 0xffffff, true, false, pixels);
-    if( line2_nullable )
-    {
-        (void)ToriDraw2D_DrawString(
-            font, &vp, cx + 1, cy + 16, line2_nullable, 0x000000, true, false, pixels);
-        (void)ToriDraw2D_DrawString(
-            font, &vp, cx, cy + 15, line2_nullable, 0xffffff, true, false, pixels);
-    }
-}
-
-/* deob gameState 25: while the scene rebuilds, the reference's box over the
- * game area (Statics.method6189), as app_emit_with_loading_box gives the GPU
- * renderers: the viewport black only when no world is drawn under it, the box
- * when it is due (render/viewport_blank.h). */
-void
-app_draw_rebuild_loading_overlay(
-    struct App* app,
-    int* pixels,
-    int width,
-    int height)
-{
-    struct ToriDraw_Font* font;
-    struct ToriDraw_ViewPort vp;
-    char const* text;
-    int scene_id;
-    int r[4];
-
-    assert(app);
-    assert(pixels);
-    if( !app_world_visible(app) )
-        app_draw_viewport_message(app, pixels, width, height, "", NULL, /* fill_black */ 1);
-    if( !app->world_views.emit_valid ||
-        !ViewportBlank_BoxDue(&app->viewport_blank.state, App_ViewportBlankClockUs(app)) )
-        return;
-    scene_id = app->viewport_blank.message_font;
-    font = scene_id >= 0 ? ToriDraw_SceneFontGet(app->scene, scene_id) : NULL;
-    if( !font )
-        return;
-    text = app_loading_text(app);
-    app_loading_box_rect(text, font, app->world_views.emit_desc.x, app->world_views.emit_desc.y, r);
-    for( int y = r[1]; y < r[1] + r[3]; y++ )
-        for( int x = r[0]; x < r[0] + r[2]; x++ )
-        {
-            int const edge = y == r[1] || y == r[1] + r[3] - 1 || x == r[0] || x == r[0] + r[2] - 1;
-            if( x >= 0 && x < width && y >= 0 && y < height )
-                pixels[y * width + x] = edge ? 0xffffff : 0x000000;
-        }
-    vp.width = width;
-    vp.height = height;
-    vp.stride = width;
-    vp.x_center = width / 2;
-    vp.y_center = height / 2;
-    vp.clip_left = 0;
-    vp.clip_top = 0;
-    vp.clip_right = width;
-    vp.clip_bottom = height;
-    (void)ToriDraw2D_DrawStringBox(
-        font, &vp, r[0], r[1], r[2], r[3], text, 0xffffff, 1, 1, 0, 0, pixels);
-}
-
-/*
- * The reference's lost-connection notice (Client-TS `lostCon`, Client.ts:2739;
- * deob gameState 40, client.java:8542), over the retained viewport.
- *
- * Two lines, because they answer two different questions: what happened, and
- * whether the player has to do anything about it. Once the attempts are spent
- * the second line stops promising a reconnect that is no longer coming.
- */
-void
-app_draw_connection_lost_overlay(
-    struct App* app,
-    int* pixels,
-    int width,
-    int height)
-{
-    app_draw_viewport_message(
-        app,
-        pixels,
-        width,
-        height,
-        "Connection lost",
-        NetLinkWatch_GaveUp(&app->net_link) ? "Unable to reestablish - please reload"
-                                  : "Please wait - attempting to reestablish",
-        /* fill_black */ 0);
-}

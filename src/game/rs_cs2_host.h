@@ -2032,6 +2032,14 @@ int
 RS_CS2Host_UiScalePercent(
     struct RS_CS2Host const* host);
 
+/** How far the device's safe area keeps `edge` (0 left, 1 top, 2 right, 3 bottom) of a
+ *  canvas that is `canvas` long there clear: 0 without one. */
+int
+RS_CS2Host_SafeAreaInset(
+    struct RS_CS2Host const* host,
+    int edge,
+    int canvas);
+
 /** The interface presentation filter selected by device option 15. Always one
  *  of RS_CS2_UI_SCALE_MODE_NEAREST..RS_CS2_UI_SCALE_MODE_BICUBIC. */
 /**
