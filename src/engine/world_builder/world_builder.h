@@ -726,6 +726,12 @@ WorldBuilder_ResolveLocId(
 int
 WorldBuilder_HiddenLocCount(struct WorldBuilder const* builder);
 
+/** One more, as another build of the same map found it. */
+void
+WorldBuilder_HiddenLocAdd(
+    struct WorldBuilder* builder,
+    struct WorldBuilderHiddenLoc const* hidden);
+
 /** The `index`th hidden placement, 0 <= index < WorldBuilder_HiddenLocCount.
  *  Valid until the next builder call that places, changes or rebuilds. */
 struct WorldBuilderHiddenLoc const*

@@ -6285,3 +6285,5 @@ World_NpcSetChat(
     struct WorldEntity_NPC* npc = World_EntityPoolAt(pool, idx);
     world_entity_set_chat(world, &npc->chat, message, colour, effect);
 }
+
+#include "world/world_patch.u.c"

@@ -442,10 +442,29 @@ world_builder_hidden_note(
     int shape,
     int angle)
 {
-    struct WorldBuilderHiddenLoc* r;
+    struct WorldBuilderHiddenLoc r;
 
     assert(builder);
     world_builder_hidden_forget_at(builder, scene_x, scene_z, level, shape);
+    memset(&r, 0, sizeof(r));
+    r.scene_x = scene_x;
+    r.scene_z = scene_z;
+    r.level = level;
+    r.loc_id = loc_id;
+    r.shape = shape;
+    r.angle = angle;
+    /* The loctype's own menu until a zone change stamps its pair on it. */
+    r.op_flags = 0x1f;
+    WorldBuilder_HiddenLocAdd(builder, &r);
+}
+
+void
+WorldBuilder_HiddenLocAdd(
+    struct WorldBuilder* builder,
+    struct WorldBuilderHiddenLoc const* hidden)
+{
+    assert(builder);
+    assert(hidden);
     if( builder->hidden_loc_count == builder->hidden_loc_capacity )
     {
         int capacity = builder->hidden_loc_capacity ? builder->hidden_loc_capacity * 2 : 32;
@@ -455,16 +474,7 @@ world_builder_hidden_note(
         builder->hidden_locs = items;
         builder->hidden_loc_capacity = capacity;
     }
-    r = &builder->hidden_locs[builder->hidden_loc_count++];
-    memset(r, 0, sizeof(*r));
-    r->scene_x = scene_x;
-    r->scene_z = scene_z;
-    r->level = level;
-    r->loc_id = loc_id;
-    r->shape = shape;
-    r->angle = angle;
-    /* The loctype's own menu until a zone change stamps its pair on it. */
-    r->op_flags = 0x1f;
+    builder->hidden_locs[builder->hidden_loc_count++] = *hidden;
 }
 
 static void

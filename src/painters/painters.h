@@ -1133,6 +1133,33 @@ painter_paint_world3d(
     int camera_sz,
     int camera_slevel);
 
+/* ---- a few zones built again ---------------------------------------------- */
+
+/* Scene elements, by index: 1, it is one of them. */
+struct PainterPatchSet
+{
+    uint8_t const* has;
+    int count;
+};
+
+/*
+ * A window round an edit was built again (`from`, its painter, whose elements are of
+ * the same scene), and stands at (`dx`, `dz`) tiles in `to`'s. The static elements
+ * `gone` leave `to`, the static elements `come` of `from` take their places, and the
+ * tiles of the zones marked in `zones` (8 x 8 tiles; x + z * `from`'s zones a side)
+ * get their levels. No footprint of either reaches out of `from`. What a cycle had
+ * registered in `to` is dropped, as at the next cycle's begin.
+ */
+void
+painter_patch(
+    struct Painter* to,
+    struct Painter const* from,
+    int dx,
+    int dz,
+    uint8_t const* zones,
+    struct PainterPatchSet gone,
+    struct PainterPatchSet come);
+
 /* ---- a built scene's painter as bytes (world/world_wire.h) -------------- */
 
 struct ToriDraw_WireOut;

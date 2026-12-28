@@ -412,16 +412,15 @@ painter_chain_node_ok(
  * tile's record.
  */
 static void
-scenery_append(
+scenery_append_node(
     struct Painter* painter,
     int tile_idx,
+    int idx,
     PainterIndex element_idx,
     uint8_t span_flags)
 {
     struct GridContent* content;
 
-    scenery_pool_ensure(painter, 1);
-    int idx = painter->scenery_pool_count++;
     painter->scenery_pool[idx] = (struct SceneryNode){
         .element_idx = element_idx,
         .span = span_flags,
@@ -450,6 +449,18 @@ scenery_append(
     }
 
     SceneGrid_Cell(&painter->grid, tile_idx)->spans |= span_flags;
+}
+
+static void
+scenery_append(
+    struct Painter* painter,
+    int tile_idx,
+    PainterIndex element_idx,
+    uint8_t span_flags)
+{
+    scenery_pool_ensure(painter, 1);
+    scenery_append_node(
+        painter, tile_idx, painter->scenery_pool_count++, element_idx, span_flags);
 }
 
 static void
@@ -2366,4 +2377,8 @@ painter_resolve_draw_box(
 #include "painters_bucket.u.c"
 #include "painters_world3d.u.c"
 #include "painters_distancemetric.u.c"
+// clang-format on
+
+// clang-format off
+#include "painters_patch.u.c"
 // clang-format on

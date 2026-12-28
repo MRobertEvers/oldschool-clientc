@@ -2355,4 +2355,28 @@ World_ProjectileMove(
     struct WorldEntity_Projectile* p,
     int delta);
 
+/* ---- a few zones built again ---------------------------------------------- */
+
+/* Scenery slots (scene elements, by index): 1, it is one of them. */
+struct World_PatchSet
+{
+    uint8_t const* has;
+    int count;
+};
+
+/**
+ * A window round an edit was built again (`from`), inside `to`'s: the zones marked in
+ * `zones` (8 x 8 tiles; x + z * `from`'s zones a side) become `from`'s in `to` --
+ * heights, settings, collision, the map's tiles and icons, area sounds, which element
+ * is which tile's ground. The scenery `gone` leaves `to` and the scenery `come` of
+ * `from` takes its place. No element is freed: both builds' are the scene's.
+ */
+void
+World_Patch(
+    struct World* to,
+    struct World* from,
+    uint8_t const* zones,
+    struct World_PatchSet gone,
+    struct World_PatchSet come);
+
 #endif

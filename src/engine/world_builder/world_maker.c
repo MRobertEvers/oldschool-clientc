@@ -25,6 +25,10 @@ struct WorldMaker
     struct World* world;
     struct WorldBuilder* builder;
     struct VarPManager varps;
+    /* The map squares the window has, (x, z): one that is not of them is not there,
+     * whatever the library has of it. */
+    int squares[CACHE_LIBRARY_SQUARES_MAX * 2];
+    int square_count;
     /* The library's answer, a copy; its textures as the build reads them. */
     struct CoopParcel* have;
     struct ToriRS_Texture* textures;
@@ -43,11 +47,24 @@ maker_location(
     return CacheProvider_LocationGet(((struct WorldMaker*)ud)->provider, id);
 }
 
+static bool
+maker_has_square(
+    struct WorldMaker const* self,
+    int id)
+{
+    for( int i = 0; i < self->square_count; i++ )
+        if( WorldAssets_MapId(self->squares[i * 2], self->squares[i * 2 + 1]) == id )
+            return true;
+    return false;
+}
+
 static struct ToriRS_MapTerrain*
 maker_map_terrain(
     void* ud,
     int id)
 {
+    if( !maker_has_square(ud, id) )
+        return NULL;
     return CacheProvider_MapTerrainGet(((struct WorldMaker*)ud)->provider, id);
 }
 
@@ -56,6 +73,8 @@ maker_map_scenery(
     void* ud,
     int id)
 {
+    if( !maker_has_square(ud, id) )
+        return NULL;
     return CacheProvider_MapSceneryGet(((struct WorldMaker*)ud)->provider, id);
 }
 
@@ -284,6 +303,9 @@ WorldMaker_New(
      * answers with 0. */
     assert(ToriDraw_Hsl16ToRgb(64) != 0);
     self->have = CoopParcel_Copy(have);
+    self->square_count = head->need.square_count;
+    for( int i = 0; i < self->square_count * 2; i++ )
+        self->squares[i] = head->need.squares[i];
     /* Nobody draws it. */
     self->scene = ToriDraw_SceneNew(
         TORIDRAW_SCENE_UNDRAWN | TORIDRAW_SCENE_LAZY_TEXTURES, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
