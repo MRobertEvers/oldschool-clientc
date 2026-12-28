@@ -177,8 +177,7 @@ struct Editor_Brush
  *
  * Not a scene element id: an element dies on every reshape (a loc change is a
  * delete plus an add) and is per connection, while (square, level, tile,
- * shape) is what Editor_SquareLocFind and WorldEdit_FindPlacement both key
- * on, the same in every mirror and every view. */
+ * shape) is what Editor_SquareLocFind keys on, the same in every mirror and every view. */
 struct Editor_LocRef
 {
     int map_x;

@@ -118,9 +118,6 @@ app_mapeditor_state_new(void)
     struct MapEditorState* st = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*st));
 
     /* What the file statics started at, where that was not zero. */
-    st->edit.ghost.ghost_handle = WORLD_BUILDER_HANDLE_NONE;
-    st->edit.ghost.occupant_handle = WORLD_BUILDER_HANDLE_NONE;
-    st->edit.ghost.occupant_next = WORLD_BUILDER_HANDLE_NONE;
     st->spawns.ghost_loads.npc_requested = -1;
     st->spawns.ghost_loads.npc_resolved = -1;
     st->spawns.ghost_loads.obj_requested = -1;
@@ -591,8 +588,7 @@ app_map_editor_side_app_menu_action(
  *
  * SQUARES: editor boots seed the provider from the content tree before the
  * load runs, so what gets meshed is the `.jm2`/`.jl2` text being edited
- * rather than the last bake. Task_WorldLoad skips a square the provider
- * already holds, so the text wins simply by being there first -- the editor
+ * rather than the last bake. A square the provider holds is not loaded, so the text wins simply by being there first -- the editor
  * never has to invalidate or race the cache path, and an unsaved edit is
  * visible without a bake. A square the content tree does not carry is left
  * alone and loads from the cache as usual, which is what lets an editor
@@ -621,9 +617,8 @@ app_map_editor_side_app_world_load(
     for( int i = 0; i < square_count; i++ )
     {
         Editor_LoadSquare(app->map_editor->session, app->provider, squares_xz[i * 2], squares_xz[i * 2 + 1]);
-        /* EDIT layout: the square's first shadow, taken with the seed so
-         * the flush can tell what later commands changed. A no-op under
-         * STATIC and for a square that already has one. */
+        /* The square's first shadow, taken with the seed so that a later frame can
+         * tell what commands changed. A no-op for a square that has one. */
         app_map_editor_shadow_seed(app, squares_xz[i * 2], squares_xz[i * 2 + 1]);
     }
 }

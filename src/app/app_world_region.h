@@ -8,6 +8,7 @@
 
 #include "coop/coop_parcel.h"
 #include "engine/world_builder/world_ask.h"
+#include "engine/world_builder/world_patch.h"
 #include "engine/world_builder/world_wire_parts.h"
 #include "toridraw_scene_zones.h"
 #include "world/world_wire.h"
@@ -58,6 +59,15 @@ struct AppWorldRegion
      * element is which is kept for them when the rest is gone. */
     int readers;
     bool gone;
+    /*
+     * AN EDIT'S: the same window as the one in use, of which only the zones `plan`
+     * marks are other. They are made of `patch`, the small window round them, a region
+     * of its own that is in no list (`id` NONE) and is made and read as any; the
+     * commit takes the rest from the region that was in use. NULL: the window is made
+     * whole.
+     */
+    struct WorldPatchPlan* plan;
+    struct AppWorldRegion* patch;
 };
 
 struct AppWorldRegion*
@@ -85,6 +95,20 @@ app_world_region_made_whole(
     struct AppWorldStream* s,
     WorldStreamId id);
 
+/* What place `place` of it is made of -- itself, or its patch -- and which place of
+ * that it is. */
+struct AppWorldRegion*
+app_world_region_source(
+    struct AppWorldRegion* region,
+    int place,
+    int* place_in);
+
+/* The scene's zone at place `place`, once it is read; NONE before. */
+ToriDraw_ZoneId
+app_world_region_zone(
+    struct AppWorldRegion* region,
+    int place);
+
 /* MAKE_REGION: of what the stream was asked for last. */
 void
 app_world_region_make(
@@ -106,6 +130,14 @@ void
 app_world_region_leave(
     struct AppWorldStream* s,
     WorldStreamId id);
+
+/* COMMIT of an edit's, the scene's half: what `before` had is `id`'s, but for the zones
+ * that were touched. */
+void
+app_world_region_commit_patch(
+    struct AppWorldStream* s,
+    WorldStreamId id,
+    WorldStreamId before);
 
 /* COMMIT, the scene's half: `before` was in use, or NONE. */
 void

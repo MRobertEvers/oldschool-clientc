@@ -6,8 +6,8 @@
  * TORIRS_CHROME_PANEL_MENU in the developer chrome, opened at the loc under
  * the cursor, whose "Move"/"Rotate" rows re-place it client-side only, so the
  * readout gives exact scene coords to hand-copy into a script without a
- * server round trip. Under the EDIT layout a move is recorded into the map
- * editor document first (Editor_PanelRecordLocEdit).
+ * server round trip. In the map editor a move is recorded into the document
+ * instead (Editor_PanelRecordLocEdit).
  *
  * Everything it keeps is its own struct below: the panel's widget ids and the
  * selection. It reaches the client through the registry's hooks only:
@@ -457,17 +457,14 @@ app_loc_editor_nudge(
 {
     struct LocEditorMove move;
     int recorded;
-    int const edit_layout =
-        app->world_builder && WorldBuilder_GetLayout(app->world_builder) == WORLD_BUILDER_LAYOUT_EDIT;
 
     if( !LocEditorSelection_Nudge(&tool->selection, dx, dz, &move) )
         return;
     /* The document first: the same move against the authored loc list, so it
-     * survives a reload and can be saved. Under the EDIT layout that is the
-     * whole edit -- the flush moves the placement -- and a runtime change on
-     * top would leave a second, default-lit copy. STATIC still shows it
-     * through the zone-packet seam (and so does EDIT when the square is not
-     * open in the document, which the record then refused). */
+     * survives a reload and can be saved. That is the whole edit -- the editor's
+     * frame shows it. With no document of the square (no editor, or one that has
+     * not opened it) the record is refused, and it is shown through the
+     * zone-packet seam. */
     recorded = app_map_editor_record_loc_edit(
         app,
         move.from_x,
@@ -479,7 +476,7 @@ app_loc_editor_nudge(
         move.to_x,
         move.to_z,
         move.to_angle);
-    if( !edit_layout || !recorded )
+    if( !recorded )
     {
         App_WorldLocChange(app, move.from_x, move.from_z, move.level, -1, move.shape, move.from_angle);
         App_WorldLocChange(
@@ -498,13 +495,10 @@ app_loc_editor_rotate(
 {
     struct LocEditorMove move;
     int recorded;
-    int const edit_layout =
-        app->world_builder && WorldBuilder_GetLayout(app->world_builder) == WORLD_BUILDER_LAYOUT_EDIT;
 
     if( !LocEditorSelection_Rotate(&tool->selection, &move) )
         return;
-    /* Same pair as a nudge: the authored record first, then (STATIC, or a
-     * square the document does not hold) the scene. */
+    /* Same as a nudge: the authored record, or without one the scene. */
     recorded = app_map_editor_record_loc_edit(
         app,
         move.from_x,
@@ -516,7 +510,7 @@ app_loc_editor_rotate(
         move.to_x,
         move.to_z,
         move.to_angle);
-    if( !edit_layout || !recorded )
+    if( !recorded )
         App_WorldLocChange(
             app, move.to_x, move.to_z, move.level, move.loc_id, move.shape, move.to_angle);
     app_loc_editor_refresh_labels(app, tool);

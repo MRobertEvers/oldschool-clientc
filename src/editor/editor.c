@@ -1782,48 +1782,6 @@ Editor_SetStateCallback(
 }
 
 int
-Editor_DrainRebuilds(
-    struct Editor* editor,
-    struct CacheProvider* provider,
-    int* out_coords,
-    int max)
-{
-    int reported = 0;
-
-    assert(editor);
-    assert(provider);
-    assert(out_coords || max == 0);
-
-    /* Other clients' edits land here: their FACT_CMDs mutate the mirror and
-     * queue their spans, and this frame's rebuild pass shows them. */
-    Editor_PumpFacts(editor);
-
-    for( int i = 0; i < editor->rebuild_count; i++ )
-    {
-        int map_x = editor->rebuild_queue[i * 2];
-        int map_z = editor->rebuild_queue[i * 2 + 1];
-        struct Editor_Square* square = Editor_DocFindSquare(&editor->doc, map_x, map_z);
-
-        /* A queued neighbour the document never opened is not an error: the
-         * edit reaches across the seam, but there is nothing loaded on the
-         * other side to remesh. */
-        if( !square || !square->loaded )
-            continue;
-
-        seed_provider(editor, provider, square);
-        if( reported < max )
-        {
-            out_coords[reported * 2] = map_x;
-            out_coords[reported * 2 + 1] = map_z;
-        }
-        reported++;
-    }
-    editor->rebuild_count = 0;
-
-    return reported < max ? reported : max;
-}
-
-int
 Editor_SaveAll(struct Editor* editor)
 {
     int saved;

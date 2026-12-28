@@ -15,7 +15,7 @@
  * other than zero is set by app_mapeditor_state_new.
  *
  * Not here, and why (each stays a file static of its unit):
- *   - app_map_editor.c g_app_edit_mirror: the EDIT core is App-free on
+ *   - app_map_editor.c g_app_edit_mirror: the edit core is App-free on
  *     purpose; edit_world_test drives app_map_editor_edit_seed/_step with no
  *     App and no MapEditorApp.
  *   - app_editor_view.c g_app: the web page's "spawn view" callback has no
@@ -40,6 +40,7 @@
 #include "editor/task_editor_prefs_io.h"
 #include "editor/task_editor_recent_io.h"
 #include "engine/uitree_scene_bridge.h"
+#include "engine/world_builder/world_patch.h"
 #include "input/torirs_keymap.h"
 #include "net/rev/packets/pkt_player_appearance.h"
 
@@ -202,26 +203,27 @@ struct MapEditorWells
     uint8_t asked_texture[APP_EDITOR_TEXTURE_SPRITE_MAX];
 };
 
-/* ---- the EDIT world: floor rebakes and the Place-loc ghost --------------- */
+/* ---- the world made again, and the Place-loc ghost ------------------------ */
 
+/** The hover ghost in the client's records (app_map_editor_ghost_place). */
 struct MapEditorEditGhost
 {
-    int ghost_handle;
-    int occupant_handle;
-    /* The placement after the occupant in its square's map order: the
-     * occupant goes back ahead of it, where the document lists it, not at
-     * the end -- the shade replay follows map order. */
-    int occupant_next;
-    /* The bake the handles belong to: after a rebake they name nothing, and
-     * the bake already showed the document without the ghost. */
-    uint32_t bake_serial;
+    /** Its place in its square's list, and the loc that had it. */
+    int at;
+    struct ToriRS_MapLoc occupant;
+    /** The tile it stands on. */
+    int world_x;
+    int world_z;
 };
 
 struct MapEditorEditWorld
 {
-    /** A floor record the editor defined since the last flush is one ground
-     *  in the window may wear: the window is baked again. */
+    /** A record the editor defined since the last flush is one something in the
+     *  window may be made of: all of it is made again. */
     int floor_rebake;
+    /** What changed of the records the world was made from, and it does not show yet
+     *  (app/app_world_edit.c). */
+    struct WorldEdits changed;
     struct MapEditorEditGhost ghost;
 };
 

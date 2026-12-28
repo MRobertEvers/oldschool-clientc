@@ -8,14 +8,14 @@
  * app_minimap_redraw_tile (app_world_load.c), the functions the game's own
  * minimap bakes through: nothing here decides a colour.
  *
- * DIRTY TILES. An edit's world rebuild (world_edit.u.c) restamps the tiles it
+ * DIRTY TILES. An edit (World_Patch) writes the tiles of the zones it
  * touched into world->minimap, which lists them (minimap_dirty_*) and bumps
  * world->minimap_seq. The list has one consumer. With a local player that is
  * the game's minimap (app_world_map_poll), and this view then rebakes; without
  * one -- every editor window -- the game's poll returns before it reads the
  * list, so this view consumes it: it redraws those tiles alone and clears it.
  * Past MINIMAP_DIRTY_MAX tiles the list says "overflowed", and the view
- * rebakes. A rebuild of the window (WorldEdit_BakeSerial), another window or
+ * rebakes. A window made whole (World::load_seq), another window or
  * another level rebakes too.
  *
  * COLLISION. Drawn into the block's pixels, after the bake, from the same
@@ -31,7 +31,6 @@
 #include "editor/editor_minimap.h"
 #include "editor/editor_ui.h"
 #include "editor/editor_view_state.h"
-#include "engine/world_builder/edit/world_edit.h"
 #include "mem/torimem_toridraw.h"
 #include "world/map/collision_map.h"
 #include "world/map/minimap.h"
@@ -52,7 +51,7 @@ static struct
     int base_z;
     int size;
     int level;
-    uint32_t bake_serial;
+    uint32_t load_seq;
     unsigned minimap_seq;
     /* The whole window's bake, pw x ph (TORIDRAW_MALLOC). */
     uint32_t* bake;
@@ -94,7 +93,7 @@ app_mm_update(
     int level)
 {
     struct World* world = app->world;
-    uint32_t bake_serial;
+    uint32_t load_seq;
     int rebake;
 
     if( !world || !world->load_complete || !world->minimap || world->_scene_size <= 0 )
@@ -102,10 +101,10 @@ app_mm_update(
     /* A window larger than the blocks hold is not one the editor loads. */
     assert(app_mm_blocks_side(world->_scene_size) * app_mm_blocks_side(world->_scene_size)
            <= EDITOR_MINIMAP_BLOCKS_MAX);
-    bake_serial = app->world_builder ? WorldEdit_BakeSerial(app->world_builder) : 0;
+    load_seq = world->load_seq;
     rebake = !s_mm.bake || s_mm.world != world || s_mm.base_x != world->_base_tile_x
              || s_mm.base_z != world->_base_tile_z || s_mm.size != world->_scene_size || s_mm.level != level
-             || s_mm.bake_serial != bake_serial;
+             || s_mm.load_seq != load_seq;
     if( !rebake && s_mm.minimap_seq != world->minimap_seq )
     {
         /* An edit restamped some tiles. Without a local player the list is
@@ -144,7 +143,7 @@ app_mm_update(
         s_mm.base_z = world->_base_tile_z;
         s_mm.size = world->_scene_size;
         s_mm.level = level;
-        s_mm.bake_serial = bake_serial;
+        s_mm.load_seq = load_seq;
         s_mm.minimap_seq = world->minimap_seq;
         s_mm.stats.full_bakes++;
         s_mm.stats.bake_us = (int)(app_mm_now_us() - t0);

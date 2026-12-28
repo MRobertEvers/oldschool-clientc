@@ -145,7 +145,9 @@ stream_module_close(struct AppWorldStream* s)
     ToriMem_Free(ToriMem_Scene(), s->zones);
     ToriMem_Free(ToriMem_Scene(), s->busy);
     ToriMem_Free(ToriMem_Scene(), s->found);
+    ToriMem_Free(ToriMem_Scene(), s->plan);
     WorldAsk_Clear(&s->ask);
+    s->plan = NULL;
     s->module = NULL;
     s->zones = NULL;
     s->busy = NULL;
@@ -169,7 +171,7 @@ stream_scene_zone(
     struct AppWorldZone* zone)
 {
     if( zone->zone == TORIDRAW_ZONE_ID_NONE )
-        zone->zone = app_world_region_named(s, zone->region)->reader.zones[zone->place];
+        zone->zone = app_world_region_zone(app_world_region_named(s, zone->region), zone->place);
     return zone->zone;
 }
 
@@ -195,14 +197,14 @@ stream_in_use(
     int zone_z)
 {
     WorldStreamId const id = WorldStream_Region(s->module);
-    struct AppWorldRegion const* region;
+    struct AppWorldRegion* region;
     int place;
 
     if( id == WORLD_STREAM_NONE )
         return TORIDRAW_ZONE_ID_NONE;
     region = app_world_region_named(s, id);
-    place = region->reader.zones ? app_world_region_place(region, zone_x, zone_z) : -1;
-    return place < 0 ? TORIDRAW_ZONE_ID_NONE : region->reader.zones[place];
+    place = app_world_region_place(region, zone_x, zone_z);
+    return place < 0 ? TORIDRAW_ZONE_ID_NONE : app_world_region_zone(region, place);
 }
 
 ToriDraw_ZoneId
@@ -337,6 +339,7 @@ stream_make(
     struct AppWorldZone* const zone = &s->zones[WorldStream_Slot(command->id)];
     struct CoopWorldZoneIn in = { 0 };
     struct CoopLayout layout = { 0 };
+    struct AppWorldRegion* source;
     struct CoopParcel* parcel;
     CoopOffset at;
 
@@ -348,14 +351,14 @@ stream_make(
     zone->place = app_world_region_place(region, command->zone_x, command->zone_z);
     assert(zone->place >= 0);
     app_world_region_read_by(s, zone->region, zone->place);
-    if( region->reader.zone_first[zone->place] == region->reader.zone_first[zone->place + 1] )
+    source = app_world_region_source(region, zone->place, &in.zone);
+    if( source->reader.zone_first[in.zone] == source->reader.zone_first[in.zone + 1] )
     {
         /* It has no element: there is nothing to make. */
         WorldStream_ZoneMade(s->module, zone->id, 0, 0);
         return;
     }
-    in.window = app_world_region_window(s, region);
-    in.zone = zone->place;
+    in.window = app_world_region_window(s, source);
     at = CoopLayout_Add(&layout, sizeof(in));
     parcel = CoopParcel_New(&layout);
     CoopParcel_Write(parcel, at, &in, sizeof(in));
@@ -441,15 +444,17 @@ stream_land(
     struct WorldStreamCommand const* command)
 {
     struct AppWorldZone* const zone = stream_zone(s, command->id);
+    struct AppWorldRegion* const region = app_world_region_named(s, zone->region);
     struct WorldZoneReader* const reader = &zone->making->reader;
     struct WorldBuilder* const builder = app_world_stream_builder(s);
+    int place;
     int const late = builder->late_count;
     size_t const to = (size_t)(command->from + command->amount) * 1024u;
     bool done = reader->at == reader->head.models;
 
     if( !done )
         done = WorldZoneReader_Read(
-            reader, builder, &app_world_region_named(s, zone->region)->reader, to);
+            reader, builder, &app_world_region_source(region, zone->place, &place)->reader, to);
     /* A loc whose sequence has not come stands still until it does. */
     if( builder->late_count > late )
         App_LocSequencesWant(s->app, s->view);
@@ -457,7 +462,9 @@ stream_land(
         return;
     assert(done);
     (void)stream_scene_zone(s, zone);
-    if( reader->head.lacks )
+    /* A list of squares is wanted again by an edit alone, which says itself what is
+     * other. */
+    if( reader->head.lacks && region->ask.kind != WORLD_BUILD_CHUNKLIST )
         WorldStream_ZoneChanged(s->module, command->zone_x, command->zone_z, false);
     stream_making_end(zone);
     /* The models it was made from. */
@@ -503,6 +510,27 @@ stream_free(
         (void)ToriDraw_SceneZoneFree(s->app->scene, scene_zone, share);
 }
 
+/* An edit's zone: what is animated there goes on from where it was. */
+static void
+stream_carry_animations(
+    struct ToriDraw_Scene* scene,
+    ToriDraw_ZoneId zone)
+{
+    for( int i = 0; i < ToriDraw_SceneZoneElementCount(scene, zone); i++ )
+    {
+        int const id = ToriDraw_SceneZoneElementAt(scene, zone, i);
+        int const drawn = ToriDraw_SceneElementShown(scene, id);
+        struct ToriDraw_SceneElement* const element = ToriDraw_SceneElementGet(scene, id);
+        struct ToriDraw_SceneElement const* const before =
+            drawn >= 0 ? ToriDraw_SceneElementGet(scene, drawn) : NULL;
+
+        if( !before || !element->animation || before->animation != element->animation )
+            continue;
+        element->anim_frame = before->anim_frame;
+        element->anim_cycle = before->anim_cycle;
+    }
+}
+
 static void
 stream_show(
     struct AppWorldStream* s,
@@ -520,6 +548,8 @@ stream_show(
             zone->landed = true;
             app_world_region_read_done(s, zone->region);
         }
+        if( app_world_region_named(s, zone->region)->patch && zone->zone != TORIDRAW_ZONE_ID_NONE )
+            stream_carry_animations(s->app->scene, zone->zone);
         ToriDraw_SceneZoneShow(
             s->app->scene,
             zone->zone,
@@ -663,7 +693,9 @@ stream_commit(
     s->t_near_us = 0;
     s->frames = 0;
     s->t_begin_us = s->t_want_us;
-    if( s->view != WORLDVIEW_ROOT )
+    if( region->patch )
+        app_world_edit_commit(s, id, before);
+    else if( s->view != WORLDVIEW_ROOT )
         app_world_deck_commit(s, id, before);
     else if( app_world_local_load_pending(s->app) )
         app_world_local_load_commit(s->app, id, before);
@@ -923,8 +955,10 @@ stream_tidy(
             continue;
         }
         /* The scene is the new one: what the build only read leaves the caches
-         * (the reference's end of mapBuild). */
-        App_WorldBuildCachesCleanup(s->app);
+         * (the reference's end of mapBuild). The few models of an edit stay, for the
+         * next one is beside it. */
+        if( !app_world_region_named(s, s->region)->patch )
+            App_WorldBuildCachesCleanup(s->app);
         /* The chunks the old zones left, that no new one took: someone else's
          * next peak needs them more. */
         ToriMem_PoolTrim(ToriMem_Worlds(), 0);
@@ -1086,6 +1120,8 @@ app_world_stream_want(
     s->t_want_us = TaskRunner_Now(&app->background_runner);
     /* One no region was made for: another is wanted in its place. */
     WorldAsk_Clear(&s->ask);
+    ToriMem_Free(ToriMem_Scene(), s->plan);
+    s->plan = NULL;
     WorldAsk_Move(&s->ask, ask);
     stream_want(s, window);
     stream_start(s);
@@ -1200,6 +1236,55 @@ App_WorldStreamFinish(
         any |= stream_step(s, &all);
     } while( any || TaskRunner_HasReady(&app->background_runner) );
     return s->region == s->wanted && WorldStream_Walkable(s->module) && !stream_making(s);
+}
+
+/* ---- an edit ----------------------------------------------------------------- */
+
+/* Every zone of the world in use is on its elements, but for what a GPU still needs of
+ * them. */
+static bool
+stream_all_landed(struct AppWorldStream* s)
+{
+    struct AppWorldRegion* region;
+
+    if( s->region == WORLD_STREAM_NONE || s->region != s->wanted ||
+        !WorldStream_Walkable(s->module) || stream_making(s) )
+        return false;
+    region = app_world_region_named(s, s->region);
+    for( int i = 0; i < region->at.side * region->at.side; i++ )
+        if( !region->begun[i] )
+            return false;
+    return true;
+}
+
+bool
+app_world_stream_edit(
+    struct AppWorldStream* s,
+    struct WorldEdits const* edits)
+{
+    struct AppWorldRegion* region;
+    struct WorldPatchPlan* plan;
+
+    assert(edits);
+    if( !s->module || !stream_all_landed(s) )
+        return false;
+    region = app_world_region_named(s, s->region);
+    plan = ToriMem_Alloc(ToriMem_Scene(), sizeof(*plan));
+    assert(plan);
+    if( !WorldPatch_Plan(plan, app_world_stream_builder(s), &region->ask, edits) )
+    {
+        ToriMem_Free(ToriMem_Scene(), plan);
+        return true;
+    }
+    /* Taken by the region that was made for it. */
+    assert(!s->plan);
+    assert(s->ask.kind == WORLD_BUILD_NONE);
+    WorldPatch_Ask(plan, &region->ask, &s->ask);
+    s->plan = plan;
+    s->t_want_us = TaskRunner_Now(&s->app->background_runner);
+    stream_want(s, region->at);
+    stream_start(s);
+    return true;
 }
 
 /* All that is let go, now. */

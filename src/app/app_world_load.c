@@ -365,8 +365,6 @@ app_minimap_bake_level(
     int* out_w,
     int* out_h)
 {
-    uint32_t* argb;
-
     assert(app);
     assert(app->world);
     assert(app->world->minimap);

@@ -7,8 +7,8 @@
  * commands.
  *
  * Every edit here is a command (panels/edpanel_ops.h, panels/edpanel_actions.c),
- * never a runtime scene change: the world shows the document through the EDIT
- * flush (app_map_editor.c), and a runtime App_WorldLocChange on top would put
+ * never a runtime scene change: the world shows the document through the
+ * editor's frame (app_map_editor.c), and a runtime App_WorldLocChange on top would put
  * a second, default-lit copy in the scene.
  */
 

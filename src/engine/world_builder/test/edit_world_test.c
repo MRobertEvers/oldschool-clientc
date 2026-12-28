@@ -1,46 +1,33 @@
 /**
- * The EDIT world layout's one promise, checked.
+ * An edited world is what its records give when it is made whole.
  *
- * A window of authored squares from the content tree is baked twice: once on
- * the EDIT layout, which then takes a scripted run of random edits -- heights,
- * underlays, overlays, flags, locs removed and placed, brush strokes across the
- * seams between squares -- each stroke flushed the way the editor flushes a
- * frame; and once, at the end, on the game's STATIC layout from the same edited
- * squares. The two scenes must hold the same element models, vertex for vertex
- * and colour for colour, at the same positions, over the same heights, tile
- * flags, collision and minimap.
+ * A window of authored squares from the content tree is made, and takes a scripted run
+ * of random edits -- heights, underlays, overlays, settings, bridges, locs removed and
+ * placed, brush strokes across the seams between squares -- each stroke a patch, as
+ * the map editor makes one a frame (world_patch.h). At the end the same edited squares
+ * are made whole. The two scenes must hold the same element models, vertex for vertex
+ * and colour for colour, at the same positions, over the same heights, tile flags,
+ * collision and map, and their painters no loc that is not there.
  *
  * Along the way it checks that the per-tile derive (Editor_TileDerive) agrees
- * with the square derive on every tile, before and after the edits, and that
- * the EDIT bake itself is the STATIC bake (same scene, before any edit).
+ * with the square derive on every tile, before and after the edits.
  *
- * It also prints one brush stroke's flush cost from the layout's own counters:
- * a 20-tile height drag across the seam of two squares.
- *
- *   edit_world_test <content-dir> <cache-dir> [seed] [strokes] [repo-root] [tmp-dir]
- *
- * With a repo root it also reads the two map-editor manifests and a game
- * manifest and checks the `[world:boot] layout=` each states.
+ *   edit_world_test <content-dir> <cache-dir> [seed] [strokes] [tmp-dir]
  *
  * With a tmp dir it runs the same promise through the editor itself: the
  * squares are copied there, an embedded ToriRSMapEd serves them, edits go in
  * as commands (strokes, undo, redo) and come back as the mirror's echo, and
- * the client's EDIT flush path (app_map_editor_edit_step, the App-free core of
- * app_map_editor.c) carries them to the world. Writes only under tmp-dir.
+ * the client's half of an edit (app_map_editor_edit_step, the App-free core of
+ * app_map_editor.c) says what they changed. Writes only under tmp-dir.
  *
  * It also checks the shell editor's var preview against the world's multiloc
  * resolve on a synthetic shell (synthetic_shell_phase): `edit_world_test
  * --synthetic-shell` runs that case alone, with no content tree or cache.
  *
- * With -DEDIT_WORLD_TEST_FINGERPRINT_ONLY it builds against a tree without the
- * EDIT layout and only prints the STATIC fingerprint of the unedited window --
- * how the STATIC refactor is checked against the commit before it.
- *
  * Read-only on both trees.
  */
 
 #include "asyncio.h"
-#include "bootmanifest/bootmanifest.h"
 #include "editor/editor.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_derive.h"
@@ -62,11 +49,10 @@
 #include "world/map/collision_map.h"
 #include "world/map/heightmap.h"
 #include "world/map/minimap.h"
-#include "engine/world_builder/task_world_load.h"
+#include "engine/world_builder/test/world_whole.h"
 #include "engine/world_builder/world_builder.h"
-#ifndef EDIT_WORLD_TEST_FINGERPRINT_ONLY
-#include "engine/world_builder/edit/world_edit.h"
-#endif
+#include "engine/world_builder/world_patch.h"
+#include "library/cache_library.h"
 #include "mem/torirs_mem.h"
 #include "painters/painters.h"
 #include "painters/painters_i.h"
@@ -122,6 +108,9 @@ struct Harness
     struct PlatformX_IO* px;
     struct Assets* assets;
     struct RSCache profile;
+    struct CacheLibrary* library;
+    /* The library is told of no scene: no sequence is bound. */
+    struct ToriDraw_Scene* no_scene;
 };
 
 struct TestWorld
@@ -130,6 +119,7 @@ struct TestWorld
     struct World* world;
     struct VarPManager varp;
     struct WorldBuilder* builder;
+    struct WorldWhole whole;
 };
 
 static void
@@ -267,22 +257,122 @@ world_drain(struct TestWorld* w)
     World_EventsClear(w->world);
 }
 
-static void
-world_load(
-    struct Harness* h,
-    struct TestWorld* w)
+static struct WorldAsk
+world_ask(struct WorldBuilder const* builder)
 {
     int chunks[SQUARE_COUNT * 2];
+
     for( int i = 0; i < SQUARE_COUNT; i++ )
     {
         chunks[i * 2] = k_squares[i][0];
         chunks[i * 2 + 1] = k_squares[i][1];
     }
+    return WorldWhole_Ask(builder, chunks, SQUARE_COUNT, -1, -1, 0, NULL);
+}
+
+/* The whole window, made of the records of now. */
+static void
+world_load(
+    struct Harness* h,
+    struct TestWorld* w)
+{
+    struct WorldAsk ask = world_ask(w->builder);
+
     world_drain(w);
-    run_task(
-        h,
-        CreateTask_WorldLoad(
-            h->provider, w->builder, h->queue, chunks, SQUARE_COUNT, -1, -1, 104, NULL, NULL, NULL));
+    run_task(h, CreateTask_WorldWhole(h->provider, w->builder, &ask, &w->whole));
+}
+
+static void
+world_free(struct TestWorld* w)
+{
+    world_drain(w);
+    WorldWhole_Clear(&w->whole, w->scene);
+    WorldBuilder_Free(w->builder);
+    World_Free(w->world);
+    ToriDraw_SceneFree(w->scene);
+    VarPManager_Free(&w->varp);
+}
+
+/* What the last patch did, and all of them. */
+struct PatchStats
+{
+    int patches;
+    int zones;
+    int side;
+    int zones_all;
+    int side_most;
+};
+
+/* What `edits` changed made again, as the client does it: a small window round them,
+ * and of that the zones they touch. Takes the edits. */
+static void
+world_patch(
+    struct Harness* h,
+    struct TestWorld* w,
+    struct WorldEdits* edits,
+    struct PatchStats* stats)
+{
+    struct WorldAsk ask = world_ask(w->builder);
+    struct WorldPatchPlan plan;
+    struct WorldAsk small = { 0 };
+    struct WorldWhole whole = { 0 };
+    struct World* world;
+    struct WorldBuilder* builder;
+    ToriDraw_ZoneId* old;
+    int side;
+
+    if( !WorldPatch_Plan(&plan, w->builder, &ask, edits) )
+    {
+        edits->count = 0;
+        WorldAsk_Clear(&ask);
+        return;
+    }
+    edits->count = 0;
+    side = plan.at.side;
+    WorldPatch_Ask(&plan, &ask, &small);
+    WorldAsk_Clear(&ask);
+    world = World_New();
+    builder = WorldBuilder_New(world, h->provider, w->scene, &w->varp);
+    run_task(h, CreateTask_WorldWhole(h->provider, builder, &small, &whole));
+    old = calloc((size_t)(side * side), sizeof(*old));
+    assert(old);
+    stats->zones = 0;
+    for( int i = 0; i < side * side; i++ )
+    {
+        int const place = plan.at.base_x + i % side - w->whole.window.base_x +
+                          (plan.at.base_z + i / side - w->whole.window.base_z) * w->whole.window.side;
+
+        old[i] = w->whole.zones[place];
+        if( !plan.zones[i] )
+            continue;
+        stats->zones++;
+        /* The two change places: the small window's are freed, all of them. */
+        w->whole.zones[place] = whole.zones[i];
+        whole.zones[i] = old[i];
+    }
+    {
+        ToriDraw_ZoneId* const now = calloc((size_t)(side * side), sizeof(*now));
+
+        assert(now);
+        for( int i = 0; i < side * side; i++ )
+            now[i] = plan.zones[i]
+                         ? w->whole.zones[plan.at.base_x + i % side - w->whole.window.base_x +
+                                          (plan.at.base_z + i / side - w->whole.window.base_z) *
+                                              w->whole.window.side]
+                         : TORIDRAW_ZONE_ID_NONE;
+        WorldPatch_Apply(w->builder, builder, plan.zones, old, now);
+        free(now);
+    }
+    free(old);
+    WorldWhole_Clear(&whole, w->scene);
+    WorldBuilder_Free(builder);
+    World_Free(world);
+    ToriDraw_SceneZonesPresent(
+        w->scene, 0, w->world->_base_tile_x, w->world->_base_tile_z, w->world->_scene_size);
+    stats->patches++;
+    stats->side = side;
+    stats->zones_all += stats->zones;
+    stats->side_most = side > stats->side_most ? side : stats->side_most;
 }
 
 /* ---- scene comparison ---------------------------------------------------- */
@@ -343,7 +433,7 @@ element_model(
     struct ToriDraw_SceneElement* el = ToriDraw_SceneElementGet(scene, element_id);
     if( !el || !ToriDraw_ModelKindIsFull(el->model.kind) )
         return NULL;
-    return el->model.u.model.model;
+    return ToriDraw_ModelRead(el->model);
 }
 
 static uint64_t
@@ -358,9 +448,9 @@ element_hash(
     if( !el )
         return 0;
     hash = model_hash(hash, element_model(scene, element_id));
-    pos[0] = el->world_position.x;
+    pos[0] = ToriDraw_SceneElementPlace(scene, el).x;
     pos[1] = el->world_position.y;
-    pos[2] = el->world_position.z;
+    pos[2] = ToriDraw_SceneElementPlace(scene, el).z;
     pos[3] = el->world_position.yaw;
     return fnv(hash, pos, sizeof(pos));
 }
@@ -658,7 +748,7 @@ compare_worlds(
             {
                 const struct SceneryKey* k = c < 0 ? &ka[i] : &kb[j];
                 printf("  %s: scenery only in %s: loc %d shape %d angle %d at %d,%d L%d\n", what,
-                    c < 0 ? "EDIT" : "STATIC", k->loc_id, k->shape, k->angle, k->x, k->z, k->level);
+                    c < 0 ? "the first" : "the second", k->loc_id, k->shape, k->angle, k->x, k->z, k->level);
             }
             scenery_bad++;
             if( c < 0 )
@@ -683,7 +773,6 @@ compare_worlds(
 
 /* ---- the per-tile derive -------------------------------------------------- */
 
-#ifndef EDIT_WORLD_TEST_FINGERPRINT_ONLY
 /* Field by field: the struct has padding the two derives leave different. */
 static int
 floor_equal(
@@ -771,32 +860,11 @@ struct Session
     struct Harness* h;
     struct TestWorld* edit;
     struct Editor_Square* squares;
-    /* EDIT handles, parallel to each square's loc list. */
-    int* handles[SQUARE_COUNT];
-    int handle_cap[SQUARE_COUNT];
+    /* What changed since the last patch. */
+    struct WorldEdits edits;
     struct Pools pools;
-    int rebuilds;
+    struct PatchStats stats;
 };
-
-static void
-refresh_handles(struct Session* s)
-{
-    for( int q = 0; q < SQUARE_COUNT; q++ )
-    {
-        struct Editor_Square* sq = &s->squares[q];
-        if( s->handle_cap[q] < sq->loc_count + 64 )
-        {
-            s->handle_cap[q] = sq->loc_count + 1024;
-            s->handles[q] = realloc(s->handles[q], (size_t)s->handle_cap[q] * sizeof(int));
-            assert(s->handles[q]);
-        }
-        for( int i = 0; i < sq->loc_count; i++ )
-        {
-            s->handles[q][i] = WorldEdit_SquarePlacement(s->edit->builder, sq->map_x, sq->map_z, i);
-            assert(s->handles[q][i] != WORLD_BUILDER_HANDLE_NONE);
-        }
-    }
-}
 
 static int
 square_of_scene(
@@ -811,8 +879,8 @@ square_of_scene(
     return -1;
 }
 
-/* The column changed in the document: derive it, put it in the provider, and
- * hand every level to the EDIT world -- what the editor's flush path does. */
+/* The column changed in the document: derive it, put it in the provider, and say
+ * where -- what the editor's flush path does. */
 static void
 push_column(
     struct Session* s,
@@ -832,10 +900,28 @@ push_column(
     Editor_TileDeriveColumn(sq, lx, lz, column);
     terrain = CacheProvider_MapTerrainGet(s->h->provider, CacheProvider_MapId(sq->map_x, sq->map_z));
     for( int l = 0; l < 4; l++ )
-    {
         ToriRS_MapTerrainSetTile(terrain, lx, lz, l, ToriRS_MapFloorTile(&column[l]));
-        WorldBuilder_TileSet(s->edit->builder, scene_x, scene_z, l, &column[l]);
-    }
+    WorldEdits_Add(
+        &s->edits,
+        BASE_X * 64 + scene_x,
+        BASE_Z * 64 + scene_z,
+        BASE_X * 64 + scene_x,
+        BASE_Z * 64 + scene_z);
+}
+
+/* A loc of square `q` came or went. */
+static void
+push_loc(
+    struct Session* s,
+    int q,
+    struct Editor_Loc const* loc)
+{
+    WorldEdits_AddLoc(
+        &s->edits,
+        CacheProvider_LocationGet(s->h->provider, loc->loc_id),
+        k_squares[q][0] * 64 + loc->x,
+        k_squares[q][1] * 64 + loc->z,
+        loc->rotation);
 }
 
 static void
@@ -944,7 +1030,7 @@ edit_flags(
     if( allow_bridge )
     {
         level = 1;
-        bit = 2; /* LINK_BELOW: the flush asks for a rebuild */
+        bit = 2; /* LINK_BELOW: the column moves a level down */
     }
     tile_at(s, x, z, level)->settings ^= (uint8_t)bit;
     push_column(s, x, z);
@@ -959,9 +1045,8 @@ edit_loc_remove(struct Session* s)
     if( sq->loc_count == 0 )
         return;
     i = (int)(rnd() % (uint32_t)sq->loc_count);
-    WorldBuilder_LocRemove(s->edit->builder, s->handles[q][i]);
+    push_loc(s, q, &sq->locs[i]);
     Editor_SquareLocRemoveAt(sq, i);
-    memmove(&s->handles[q][i], &s->handles[q][i + 1], (size_t)(sq->loc_count - i) * sizeof(int));
     push_locs(s, q);
 }
 
@@ -974,7 +1059,6 @@ edit_loc_add(
     int q = square_of_scene(scene_x, scene_z);
     struct Editor_Square* sq = &s->squares[q];
     struct Editor_Loc loc = s->pools.locs[rnd() % (uint32_t)s->pools.loc_count];
-    struct World_LocPlacement p;
 
     loc.x = scene_x % 64;
     loc.z = scene_z % 64;
@@ -989,40 +1073,15 @@ edit_loc_add(
                 World_LocShapeToLayer(sq->locs[i].shape) == World_LocShapeToLayer(loc.shape) )
                 return;
     Editor_SquareLocAdd(sq, &loc);
-    if( s->handle_cap[q] < sq->loc_count )
-    {
-        s->handle_cap[q] = sq->loc_count + 1024;
-        s->handles[q] = realloc(s->handles[q], (size_t)s->handle_cap[q] * sizeof(int));
-        assert(s->handles[q]);
-    }
-    p.scene_x = scene_x;
-    p.scene_z = scene_z;
-    p.level = loc.level;
-    p.loc_id = loc.loc_id;
-    p.shape = loc.shape;
-    p.angle = loc.rotation;
-    s->handles[q][sq->loc_count - 1] = WorldBuilder_LocPlace(s->edit->builder, &p);
+    push_loc(s, q, &loc);
     push_locs(s, q);
 }
 
 static void
-flush(
-    struct Session* s,
-    struct WorldEditFlushStats* stats)
+flush(struct Session* s)
 {
-    int status = WorldBuilder_Flush(s->edit->builder);
+    world_patch(s->h, s->edit, &s->edits, &s->stats);
     world_drain(s->edit);
-    if( status == WORLD_BUILDER_FLUSH_REBUILD )
-    {
-        /* What the editor does with this answer: bake the window again from
-         * the provider, which already holds the edit. */
-        world_load(s->h, s->edit);
-        refresh_handles(s);
-        s->rebuilds++;
-        CHECK(WorldEdit_Ready(s->edit->builder), "EDIT ready again after the rebuild");
-    }
-    if( stats )
-        WorldEdit_LastFlushStats(s->edit->builder, stats);
 }
 
 static void
@@ -1061,23 +1120,20 @@ collect_pools(struct Session* s)
 }
 /* ---- through the editor ---------------------------------------------------- */
 
-/* app/app_map_editor.c's EDIT core: the App layer has no header a test may
+/* app/app_map_editor.c's half of an edit: the App layer has no header a test may
  * include, so its two entry points are spelled here. */
 void
 app_map_editor_edit_seed(
     struct Editor* editor,
     struct CacheProvider* provider,
-    struct WorldBuilder* builder,
     int map_x,
     int map_z);
 
-int
+void
 app_map_editor_edit_step(
     struct Editor* editor,
     struct CacheProvider* provider,
-    struct WorldBuilder* builder,
-    struct World* world,
-    struct ToriDraw_Scene* scene);
+    struct WorldEdits* edits);
 
 static int
 copy_file(
@@ -1165,11 +1221,11 @@ mirror_tile(
  * The owner's report (2026-11-02): "delete and the undo redo buffer are buggy
  * when adding or removing locs". Every add / remove / undo / redo sequence a
  * user makes, through the embedded authority, the mirror's echo and the
- * client's EDIT flush, checked on BOTH sides: the document (the loc list, and
+ * client's patches, checked on BOTH sides: the document (the loc list, and
  * the .jl2 Save would write -- byte-identical after an undo) and the world
  * (the scenery the scene holds on the tile: id, shape, angle; nothing left
  * behind, nothing doubled; a restored loc's element selects and deletes).
- * The STATIC rebuild that closes mirror_phase then holds the world to the
+ * The world made whole that closes mirror_phase then holds this one to the
  * document over every tile. */
 
 struct LocUndo
@@ -1177,19 +1233,29 @@ struct LocUndo
     struct Harness* h;
     struct Editor* ed;
     struct TestWorld* m;
-    int* rebakes;
+    struct PatchStats* stats;
 };
+
+/* The document's changes since the last one reach the records and the world. */
+static void
+mirror_step(
+    struct Harness* h,
+    struct Editor* ed,
+    struct TestWorld* m,
+    struct PatchStats* stats)
+{
+    struct WorldEdits edits = { 0 };
+
+    app_map_editor_edit_step(ed, h->provider, &edits);
+    world_patch(h, m, &edits, stats);
+    world_drain(m);
+}
 
 static void
 lu_step(struct LocUndo* lu)
 {
     Editor_PumpFacts(lu->ed);
-    if( app_map_editor_edit_step(lu->ed, lu->h->provider, lu->m->builder, lu->m->world, lu->m->scene) )
-    {
-        world_load(lu->h, lu->m);
-        (*lu->rebakes)++;
-    }
-    world_drain(lu->m);
+    mirror_step(lu->h, lu->ed, lu->m, lu->stats);
 }
 
 static char*
@@ -1272,7 +1338,7 @@ lu_doc_count(
     return n;
 }
 
-/** A loc the EDIT world places locally: config present, no multiloc. */
+/** Its config is here, and it is no multiloc. */
 static int
 lu_plain(
     const struct LocUndo* lu,
@@ -1282,9 +1348,8 @@ lu_plain(
     return cfg && cfg->transform_count == 0;
 }
 
-/* After every sequence the EDIT world must be what a fresh STATIC bake of the
- * same documents is: nothing left behind, nothing doubled, and every loc filed
- * in the document's order (the shade replay and a tile's last wall follow it). */
+/* After every sequence the world must be what the same documents give made whole:
+ * nothing left behind, nothing doubled. */
 static void
 lu_bisect(
     struct LocUndo* lu,
@@ -1294,11 +1359,7 @@ lu_bisect(
     world_new(lu->h, &fresh);
     world_load(lu->h, &fresh);
     compare_worlds(label, lu->m, &fresh);
-    world_drain(&fresh);
-    WorldBuilder_Free(fresh.builder);
-    World_Free(fresh.world);
-    ToriDraw_SceneFree(fresh.scene);
-    VarPManager_Free(&fresh.varp);
+    world_free(&fresh);
 }
 
 /** The chrome a window's EditorUi says its status sentences against (its
@@ -1356,9 +1417,9 @@ loc_undo_phase(
     struct Editor* ed,
     struct TestWorld* m,
     const struct Pools* pools,
-    int* rebakes)
+    struct PatchStats* stats)
 {
-    struct LocUndo lu = { h, ed, m, rebakes };
+    struct LocUndo lu = { h, ed, m, stats };
     struct Editor_Square* sq = Editor_DocFindSquare(&ed->doc, BASE_X, BASE_Z);
     const struct Editor_History* hist = Editor_GetHistory(ed);
     struct Editor_Loc P;
@@ -1449,7 +1510,7 @@ loc_undo_phase(
         return;
     lu_step(&lu);
 
-    lu_bisect(&lu, "locs: world == STATIC bake before sequence 1");
+    lu_bisect(&lu, "locs: as made whole before sequence 1");
     /* 1. Place, undo, redo. */
     {
         char* before = lu_jl2(sq);
@@ -1494,7 +1555,7 @@ loc_undo_phase(
         free(before);
     }
 
-    lu_bisect(&lu, "locs: world == STATIC bake before sequence 2");
+    lu_bisect(&lu, "locs: as made whole before sequence 2");
     /* 2. Place onto a tile already holding a loc of that shape, undo. */
     {
         struct Editor_Loc const occupant = sq->locs[twin];
@@ -1535,14 +1596,14 @@ loc_undo_phase(
         free(before);
     }
 
-    lu_bisect(&lu, "locs: world == STATIC bake before sequence 3");
+    lu_bisect(&lu, "locs: as made whole before sequence 3");
     /* 3. Delete by element from the middle of the list, undo: the file comes
      *    back byte for byte, the world draws it once, its new element selects
      *    and deletes, and the rest of the square keeps its elements. */
     {
         int const mid = sq->loc_count / 2;
         struct Editor_Loc gone;
-        struct Editor_Loc tail;
+        struct Editor_Loc tail = { 0 };
         struct Editor_LocRef ref;
         char* before = lu_jl2(sq);
         int element = -1;
@@ -1556,8 +1617,11 @@ loc_undo_phase(
         if( pick >= 0 )
         {
             gone = sq->locs[pick];
-            tail = sq->locs[sq->loc_count - 1];
-            (void)lu_world_has(&lu, sq, &tail, &tail_element);
+            for( int i = 0; i < sq->loc_count && tail_element < 0; i++ )
+                if( (abs(sq->locs[i].x - gone.x) > 32 || abs(sq->locs[i].z - gone.z) > 32) &&
+                    lu_world_has(&lu, sq, &sq->locs[i], &tail_element) == 1 )
+                    tail = sq->locs[i];
+            CHECK(tail_element >= 0, "locs 3: a drawn loc four zones from it");
             (void)lu_world_has(&lu, sq, &gone, &element);
             CHECK(lu_ref_of_element(&lu, sq, element, &ref), "locs 3: the element is live");
             n = Editor_LocOpsDelete(&ed->doc, &ref, 1, cmds, 1, &result);
@@ -1575,32 +1639,9 @@ loc_undo_phase(
             CHECK(lu_world_has(&lu, sq, &gone, &element) == 1, "locs 3: after undo the world draws it once");
             (void)lu_world_has(&lu, sq, &tail, &tail_after);
             CHECK(tail_after == tail_element,
-                "locs 3: a loc later in the list keeps its element (%d -> %d): the undo re-placed one loc, not the "
-                "rest of the square",
+                "locs 3: a loc far from it keeps its element (%d -> %d): the undo made its zones again, not the "
+                "square",
                 tail_element, tail_after);
-            {
-                /* EDIT files it where the list has it: the placement after it
-                 * in map order is the next loc in the document (the shade
-                 * replay and a tile's last wall follow map order). */
-                int const k = Editor_SquareLocFindExact(sq, &gone);
-                if( k >= 0 && k + 1 < sq->loc_count )
-                {
-                    const struct Editor_Loc* nx = &sq->locs[k + 1];
-                    int sx;
-                    int sz;
-                    int nsx;
-                    int nsz;
-                    int h;
-                    int hn;
-                    lu_scene_of(&lu, sq, gone.x, gone.z, &sx, &sz);
-                    lu_scene_of(&lu, sq, nx->x, nx->z, &nsx, &nsz);
-                    h = WorldEdit_FindPlacement(m->builder, sx, sz, gone.level, gone.shape);
-                    hn = WorldEdit_FindPlacement(m->builder, nsx, nsz, nx->level, nx->shape);
-                    CHECK(h != WORLD_BUILDER_HANDLE_NONE && hn != WORLD_BUILDER_HANDLE_NONE
-                              && WorldEdit_PlacementNext(m->builder, h) == hn,
-                        "locs 3: the restored loc is filed in map order before the document's next loc");
-                }
-            }
             CHECK(lu_ref_of_element(&lu, sq, element, &ref) && Editor_LocRefResolve(&ed->doc, &ref) >= 0,
                 "locs 3: the restored element selects (its ref resolves in the document)");
             n = Editor_LocOpsDelete(&ed->doc, &ref, 1, cmds, 1, &result);
@@ -1613,7 +1654,7 @@ loc_undo_phase(
         free(before);
     }
 
-    lu_bisect(&lu, "locs: world == STATIC bake before sequence 4");
+    lu_bisect(&lu, "locs: as made whole before sequence 4");
     /* 4. Clear tile (the C-click: every layer, list order, one step), undo. */
     {
         char* before = lu_jl2(sq);
@@ -1651,7 +1692,7 @@ loc_undo_phase(
         free(before);
     }
 
-    lu_bisect(&lu, "locs: world == STATIC bake before sequence 5");
+    lu_bisect(&lu, "locs: as made whole before sequence 5");
     /* 5. Two locs on two tiles selected, Delete, undo (both back), redo. */
     {
         struct Editor_LocRef refs[2];
@@ -1678,7 +1719,7 @@ loc_undo_phase(
         lu_step(&lu);
     }
 
-    lu_bisect(&lu, "locs: world == STATIC bake before sequence 6");
+    lu_bisect(&lu, "locs: as made whole before sequence 6");
     /* 6. Place, move (the Move tool), undo twice. */
     {
         struct Editor_Loc at = P;
@@ -1717,7 +1758,7 @@ loc_undo_phase(
         free(before);
     }
 
-    lu_bisect(&lu, "locs: world == STATIC bake before sequence 7");
+    lu_bisect(&lu, "locs: as made whole before sequence 7");
     /* 7. Delete, place a different loc on the same tile, undo, undo. */
     {
         struct Editor_Loc const occupant = sq->locs[twin];
@@ -1755,7 +1796,7 @@ loc_undo_phase(
         free(before);
     }
 
-    lu_bisect(&lu, "locs: world == STATIC bake before sequence 8");
+    lu_bisect(&lu, "locs: as made whole before sequence 8");
     /* 8. The same square in two windows: both delete the same loc; the second
      *    is refused, one undo brings back one loc, in both windows. */
     {
@@ -1831,7 +1872,7 @@ loc_undo_phase(
         Editor_Close(&peer);
     }
 
-    lu_bisect(&lu, "locs: world == STATIC bake before sequence 9");
+    lu_bisect(&lu, "locs: as made whole before sequence 9");
     /* 9. History: a new edit after undo discards the redo tail -- also when
      *    the new edit happens to be the very command undone. */
     {
@@ -1868,7 +1909,7 @@ loc_undo_phase(
         CHECK(lu_world_has(&lu, sq, &at, NULL) == 0, "locs 9: and undone");
     }
 
-    lu_bisect(&lu, "locs: world == STATIC bake before sequence 10");
+    lu_bisect(&lu, "locs: as made whole before sequence 10");
     /* 10. Undo after Save: the document is dirty again and is the file before. */
     {
         struct Editor_Loc at = P;
@@ -1903,7 +1944,7 @@ loc_undo_phase(
         char* before = lu_jl2(sq);
         int cycles = 0;
         int const elements_before = m->scene->elements.count;
-        lu_bisect(&lu, "locs: world == STATIC bake before sequence 11");
+        lu_bisect(&lu, "locs: as made whole before sequence 11");
         for( int i = 1; i < sq->loc_count; i += 4 )
         {
             struct Editor_Cmd one;
@@ -1928,7 +1969,7 @@ loc_undo_phase(
         CHECK(m->scene->elements.count <= elements_before + 64,
             "locs 11: the scene's element high-water stays put (%d -> %d over %d cycles)", elements_before,
             m->scene->elements.count, cycles);
-        lu_bisect(&lu, "locs 11: after the deletes undone, world == STATIC bake");
+        lu_bisect(&lu, "locs 11: after the deletes undone, as made whole");
         free(before);
     }
     /* 12. Nudging walls along Lumbridge castle's wall line (the owner's
@@ -2118,7 +2159,7 @@ loc_undo_phase(
             free(panel);
         }
 
-        lu_bisect(&lu, "locs 12: after the nudges, world == STATIC bake");
+        lu_bisect(&lu, "locs 12: after the nudges, as made whole");
         free(ui);
     }
     /* 13. A loc's shapes (the owner, 2026-11-02: "improve the experience for
@@ -2287,7 +2328,7 @@ loc_undo_phase(
                     ui->tools.locs[0].rotation);
                 lu_step(&lu);
             }
-            lu_bisect(&lu, "shapes: after the walls, world == STATIC bake");
+            lu_bisect(&lu, "shapes: after the walls, as made whole");
         }
         free(ui);
     }
@@ -2373,7 +2414,7 @@ loc_undo_phase(
                 CHECK(lu_world_count(&lu, sx, sz, 0, 1911, k_shape[i], k_rotation[i], NULL) >= 1,
                     "runs: the world draws piece %d (%d rot %d)", i, k_shape[i], k_rotation[i]);
             }
-            lu_bisect(&lu, "runs: after the wall run, world == STATIC bake");
+            lu_bisect(&lu, "runs: after the wall run, as made whole");
             CHECK(Editor_Undo(ed) == 6, "runs: one undo takes the six");
             lu_step(&lu);
             after = lu_jl2(s3);
@@ -2382,10 +2423,10 @@ loc_undo_phase(
             free(after);
             lu_scene_of(&lu, s3, rx + 3, rz + 1, &sx, &sz);
             CHECK(lu_world_count(&lu, sx, sz, 0, -1, 0, 0, NULL) == 0, "runs: nothing left on the corner's tile");
-            lu_bisect(&lu, "runs: after the undo, world == STATIC bake");
+            lu_bisect(&lu, "runs: after the undo, as made whole");
             CHECK(Editor_Redo(ed) == 6, "runs: redo");
             lu_step(&lu);
-            lu_bisect(&lu, "runs: after the redo, world == STATIC bake");
+            lu_bisect(&lu, "runs: after the redo, as made whole");
 
             /* A centrepiece run along row rz+4 over a key Q holds. */
             CHECK(edp_locs_place(ui, Q.loc_id, 10, 0, wx + 2, wz + 3, 0) == 1, "runs: Q on the row's middle tile");
@@ -2406,7 +2447,7 @@ loc_undo_phase(
             CHECK(lu_world_count(&lu, sx, sz, 0, Q.loc_id, 10, 0, NULL) == 1
                       && lu_world_count(&lu, sx, sz, 0, P.loc_id, 10, 0, NULL) == 0,
                 "runs: Q stands, no P on its tile");
-            lu_bisect(&lu, "runs: after the centrepiece run, world == STATIC bake");
+            lu_bisect(&lu, "runs: after the centrepiece run, as made whole");
 
             /* The marquee by footprint, on level 0, with its modifiers. */
             {
@@ -2469,7 +2510,7 @@ mirror_phase(
     struct TestWorld m;
     struct TestWorld fresh;
     struct Pools pools;
-    int rebakes = 0;
+    struct PatchStats stats = { 0 };
     int undos = 0;
     int applied = 0;
 
@@ -2492,15 +2533,13 @@ mirror_phase(
     CHECK(Editor_Open(ed, tmp_dir, NULL, &h->profile), "the embedded ToriRSMapEd opens %s", tmp_dir);
 
     world_new(h, &m);
-    WorldBuilder_SetLayout(m.builder, WORLD_BUILDER_LAYOUT_EDIT);
     for( int q = 0; q < SQUARE_COUNT; q++ )
     {
         CHECK(Editor_LoadSquare(ed, h->provider, k_squares[q][0], k_squares[q][1]),
             "the mirror loads m%d_%d", k_squares[q][0], k_squares[q][1]);
-        app_map_editor_edit_seed(ed, h->provider, m.builder, k_squares[q][0], k_squares[q][1]);
+        app_map_editor_edit_seed(ed, h->provider, k_squares[q][0], k_squares[q][1]);
     }
     world_load(h, &m);
-    CHECK(WorldEdit_Ready(m.builder), "mirror: EDIT ready after its bake");
 
     /* Assets the load made resident, from the mirror's own documents. */
     {
@@ -2549,7 +2588,7 @@ mirror_phase(
         }
         else if( kind == 4 )
         {
-            /* flags; a bridge flag now and then, which asks for a rebake */
+            /* flags; a bridge flag now and then */
             static const int bits[] = { 1, 4, 8 };
             int bridge = k % 17 == 9;
             mirror_tile(ed, cx, cz, bridge ? 1 : rnd_range(0, 2), 3,
@@ -2600,40 +2639,20 @@ mirror_phase(
         if( k % 11 == 10 )
             Editor_Redo(ed);
 
-        /* The frame: the client's EDIT flush path. */
         Editor_PumpFacts(ed);
-        if( app_map_editor_edit_step(ed, h->provider, m.builder, m.world, m.scene) )
-        {
-            world_load(h, &m);
-            rebakes++;
-        }
-        world_drain(&m);
+        mirror_step(h, ed, &m, &stats);
     }
-    /* A bridge flag through the editor: the step answers with a rebake, and
-     * edits after it flush locally again. */
-    {
-        int before = rebakes;
-        mirror_tile(ed, 30, 90, 1, 3, 2, 0, 0);
-        Editor_PumpFacts(ed);
-        if( app_map_editor_edit_step(ed, h->provider, m.builder, m.world, m.scene) )
-        {
-            world_load(h, &m);
-            rebakes++;
-        }
-        world_drain(&m);
-        CHECK(rebakes == before + 1, "mirror: a LINK_BELOW command asks for a rebake");
-        for( int x = 28; x <= 33; x++ )
-            mirror_tile(ed, x, 92, 0, 0, rnd_range(1, 48), 0, 0);
-        Editor_PumpFacts(ed);
-        CHECK(!app_map_editor_edit_step(ed, h->provider, m.builder, m.world, m.scene),
-            "mirror: edits after the rebake flush locally");
-        world_drain(&m);
-    }
+    /* A bridge through the editor, and edits beside it. */
+    mirror_tile(ed, 30, 90, 1, 3, 2, 0, 0);
+    Editor_PumpFacts(ed);
+    mirror_step(h, ed, &m, &stats);
+    for( int x = 28; x <= 33; x++ )
+        mirror_tile(ed, x, 92, 0, 0, rnd_range(1, 48), 0, 0);
+    Editor_PumpFacts(ed);
+    mirror_step(h, ed, &m, &stats);
     /* An empty upper floor (the Level row pinned on 2 or 3 over open ground):
      * a 3x3 of level-2 tiles the file states nothing for takes an underlay
-     * and a height, a level-3 tile a height, and a loc lands on level 2 --
-     * all through the local flush, no rebake; the STATIC rebuild below must
-     * agree with what the flush built. */
+     * and a height, a level-3 tile a height, and a loc lands on level 2. */
     {
         int cx = -1;
         int cz = -1;
@@ -2684,9 +2703,7 @@ mirror_phase(
                     "mirror: the empty level-2 tile took the underlay and the height");
             }
             Editor_PumpFacts(ed);
-            CHECK(!app_map_editor_edit_step(ed, h->provider, m.builder, m.world, m.scene),
-                "mirror: tiles painted on an empty upper floor flush locally (no rebake)");
-            world_drain(&m);
+            mirror_step(h, ed, &m, &stats);
             Editor_StrokeBegin(ed);
             {
                 struct Editor_Cmd cmd;
@@ -2705,22 +2722,23 @@ mirror_phase(
                 if( sq->locs[i].level == 2 && sq->locs[i].x == cx % 64 && sq->locs[i].z == cz % 64 )
                     loc_found = 1;
             CHECK(loc_found, "mirror: the loc document holds the loc at level 2");
-            /* A loc the world lacks assets for rebakes, as anywhere. */
             Editor_PumpFacts(ed);
-            if( app_map_editor_edit_step(ed, h->provider, m.builder, m.world, m.scene) )
-            {
-                world_load(h, &m);
-                rebakes++;
-            }
-            world_drain(&m);
+            mirror_step(h, ed, &m, &stats);
         }
     }
-    loc_undo_phase(h, ed, &m, &pools, &rebakes);
-    printf("mirror: %d strokes, %d commands applied, %d undone strokes, %d rebakes\n", strokes,
-        applied, undos, rebakes);
+    loc_undo_phase(h, ed, &m, &pools, &stats);
+    printf(
+        "mirror: %d strokes, %d commands applied, %d undone strokes; %d patches, %d zones, the largest window %d "
+        "zones a side\n",
+        strokes,
+        applied,
+        undos,
+        stats.patches,
+        stats.zones_all,
+        stats.side_most);
 
     /* The provider holds what the documents derive to -- the invariant a
-     * window rebake depends on. */
+     * window made whole depends on. */
     {
         struct ToriRS_MapTerrain* derived = calloc(1, sizeof(*derived));
         int bad_tiles = 0;
@@ -2764,16 +2782,23 @@ mirror_phase(
 
     world_new(h, &fresh);
     world_load(h, &fresh);
-    compare_worlds("mirror: EDIT through ToriRSMapEd vs STATIC rebuild", &m, &fresh);
+    compare_worlds("mirror: patched through ToriRSMapEd, and made whole", &m, &fresh);
+    CHECK(
+        m.builder->paint->painter->static_element_count <
+            2 * fresh.builder->paint->painter->static_element_count,
+        "mirror: %d patches left the painter %d elements, a whole world has %d",
+        stats.patches,
+        m.builder->paint->painter->static_element_count,
+        fresh.builder->paint->painter->static_element_count);
+    world_free(&fresh);
+    world_free(&m);
 
     Editor_Close(ed);
     free(ed);
 }
-#endif /* EDIT_WORLD_TEST_FINGERPRINT_ONLY */
 
 /* ---- main ----------------------------------------------------------------- */
 
-#ifndef EDIT_WORLD_TEST_FINGERPRINT_ONLY
 /* ---- the var preview honoured by the world's resolve (workbench 6.6) ------- */
 
 /* app/app_map_editor.c: STATE_VAR_PREVIEW into the varps the world reads. */
@@ -2825,7 +2850,7 @@ shell_loc(
  * A synthetic shell, no cache: loc 90000 is a multiloc on varbit 3 (bits
  * 4..6 of varp 11) whose slots are 90001, hidden, 90002 and, past the list,
  * 90003. The shell editor's STATE_VAR_PREVIEW goes through the client's own
- * path (app_map_editor_var_preview) into the varps an EDIT-layout builder
+ * path (app_map_editor_var_preview) into the varps a builder
  * resolves placements with, and the child the builder would draw follows
  * the slider while the player's varbit stays 0.
  */
@@ -2860,7 +2885,6 @@ synthetic_shell_phase(void)
     scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     world = World_New();
     builder = WorldBuilder_New(world, provider, scene, &varp);
-    WorldBuilder_SetLayout(builder, WORLD_BUILDER_LAYOUT_EDIT);
 
     CHECK(WorldBuilder_ResolveLocId(builder, 90000) == 90001, "shell: the player's varbit 0 places the first child");
     CHECK(WorldBuilder_ResolveLocId(builder, 90001) == 90001, "shell: a plain loc is itself");
@@ -2903,8 +2927,6 @@ synthetic_shell_phase(void)
     dat2_buildcache_free(bc);
 }
 
-#endif
-
 int
 main(
     int argc,
@@ -2919,7 +2941,6 @@ main(
 
     /* Unbuffered: a crash mid-run still shows how far it got. */
     setvbuf(stdout, NULL, _IONBF, 0);
-#ifndef EDIT_WORLD_TEST_FINGERPRINT_ONLY
     /* --synthetic-shell: the var preview's case alone, on a synthetic shell
      * -- no content tree, no cache (make test-edit-world-shell). The full
      * run below does it too. */
@@ -2929,10 +2950,9 @@ main(
         printf("edit_world_test --synthetic-shell: %d checks, %d failed\n", g_checks, g_failed);
         return g_failed == 0 ? 0 : 1;
     }
-#endif
     if( argc < 3 )
     {
-        fprintf(stderr, "usage: edit_world_test <content-dir> <cache-dir> [seed] [strokes]\n");
+        fprintf(stderr, "usage: edit_world_test <content-dir> <cache-dir> [seed] [strokes] [tmp-dir]\n");
         return 2;
     }
     content_dir = argv[1];
@@ -2942,38 +2962,6 @@ main(
     if( argc > 4 )
         strokes = atoi(argv[4]);
 
-#ifndef EDIT_WORLD_TEST_FINGERPRINT_ONLY
-    if( argc > 5 )
-    {
-        static const struct
-        {
-            const char* file;
-            enum BootManifestWorldLayout want;
-        } manifests[] = {
-            { "manifests/manifest_torirs_mapeditor.ini", BOOTMANIFEST_WORLD_LAYOUT_EDIT },
-            { "manifests/manifest_osrs242.ini", BOOTMANIFEST_WORLD_LAYOUT_STATIC },
-        };
-        for( size_t i = 0; i < sizeof(manifests) / sizeof(manifests[0]); i++ )
-        {
-            static struct BootManifest bm;
-            char path[1200];
-            snprintf(path, sizeof(path), "%s/%s", argv[5], manifests[i].file);
-            memset(&bm, 0, sizeof(bm));
-            CHECK(BootManifest_LoadFile(&bm, path) == 0, "%s loads", manifests[i].file);
-            CHECK(bm.world_layout == manifests[i].want, "%s states layout %d (want %d)",
-                manifests[i].file, (int)bm.world_layout, (int)manifests[i].want);
-        }
-        {
-            enum WorldBuilderLayout parsed;
-            CHECK(WorldBuilder_LayoutParse("edit", &parsed) && parsed == WORLD_BUILDER_LAYOUT_EDIT,
-                "\"edit\" parses");
-            CHECK(WorldBuilder_LayoutParse("static", &parsed) && parsed == WORLD_BUILDER_LAYOUT_STATIC,
-                "\"static\" parses");
-            CHECK(!WorldBuilder_LayoutParse("dynamic", &parsed), "an unknown layout is refused");
-        }
-    }
-#endif
-
     memset(&h, 0, sizeof(h));
     h.io = ToriRS_IOBatch_New();
     h.queue = ToriRS_TaskQueue_New();
@@ -2981,10 +2969,6 @@ main(
     h.provider = dat2_buildcache_as_provider(h.bc);
     CacheProvider_SetAssetQueue(h.provider, h.queue);
     CacheProvider_SetCoop(h.provider, CoopBridge_New(h.queue, h.queue, NULL));
-    /* Every load goes through the assets table since 517a5a5a9 (Task_WorldLoad
-     * awaits each square's terrain and scenery there): attach one, as the
-     * client does (App_AssetsInit). Without it the world load read a NULL
-     * table and crashed. */
     h.assets = Assets_New(ToriRS_TaskQueue_Triggers(h.queue));
     assert(h.assets);
     Dat2BuildCache_AttachAssets(h.bc, h.assets);
@@ -3005,6 +2989,8 @@ main(
     h.px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(h.px, h.disk);
     ToriDraw_Init();
+    h.library = CacheLibrary_NewClient(h.provider, h.px, &h.no_scene, h.queue);
+    CoopBridge_SetLibrary(h.provider->coop, h.library);
 
     for( int q = 0; q < SQUARE_COUNT; q++ )
     {
@@ -3017,51 +3003,36 @@ main(
         seed_square(&h, &squares[q]);
     }
 
-    /* The STATIC bake of the unedited window. */
+    /* The unedited window. */
     {
         struct TestWorld unedited;
         world_new(&h, &unedited);
         world_load(&h, &unedited);
-        printf("static fingerprint (unedited m50_50..m51_51): %016llx\n",
+        printf("fingerprint (unedited m50_50..m51_51): %016llx\n",
             (unsigned long long)scene_fingerprint(&unedited));
-#ifdef EDIT_WORLD_TEST_FINGERPRINT_ONLY
-        return 0;
-    }
-#else
-
         {
             struct TestWorld edit;
             struct TestWorld fresh;
             struct Session s;
-            struct WorldEditFlushStats stats;
-            double total_ms = 0.0;
-            double max_ms = 0.0;
-            int flushes = 0;
 
             check_tile_derive("unedited", &h, squares);
 
-            /* The EDIT bake is the STATIC bake. */
             world_new(&h, &edit);
-            WorldBuilder_SetLayout(edit.builder, WORLD_BUILDER_LAYOUT_EDIT);
-            CHECK(WorldBuilder_GetLayout(edit.builder) == WORLD_BUILDER_LAYOUT_EDIT, "layout is edit");
             world_load(&h, &edit);
-            CHECK(WorldEdit_Ready(edit.builder), "EDIT is ready after its bake");
-            compare_worlds("EDIT bake vs STATIC bake", &edit, &unedited);
+            compare_worlds("made twice", &edit, &unedited);
 
             memset(&s, 0, sizeof(s));
             s.h = &h;
             s.edit = &edit;
             s.squares = squares;
             g_rng = seed ? seed : 1;
-            refresh_handles(&s);
             collect_pools(&s);
             printf("pools: %d underlays, %d overlays, %d locs\n", s.pools.underlay_count,
                 s.pools.overlay_count, s.pools.loc_count);
 
             /*
-             * The measured stroke: a 20-tile height drag across the seam
-             * between m50_50 and m51_50 (scene x 63 | 64), one flush, as one
-             * frame of a brush drag.
+             * A 20-tile height drag across the seam between m50_50 and m51_50
+             * (scene x 63 | 64), one patch, as one frame of a brush drag.
              */
             for( int i = 0; i < 20; i++ )
             {
@@ -3071,12 +3042,11 @@ main(
                 t->height = (uint8_t)(10 + (i % 7) * 3);
                 push_column(&s, x, 30);
             }
-            flush(&s, &stats);
-            printf("brush stroke flush (20 tiles across the m50_50|m51_50 seam): %.3f ms -- "
-                   "tiles set %d, corners relit %d, tiles reblended %d, tiles remeshed %d, "
-                   "placements re-placed %d\n",
-                stats.ms, stats.tiles_set, stats.corners_relit, stats.tiles_reblended,
-                stats.tiles_remeshed, stats.placements_rebuilt);
+            flush(&s);
+            printf(
+                "a stroke of 20 tiles across the m50_50|m51_50 seam: %d zones made, of a window %d zones a side\n",
+                s.stats.zones,
+                s.stats.side);
 
             for( int k = 0; k < strokes; k++ )
             {
@@ -3114,7 +3084,7 @@ main(
                     edit_loc_remove(&s);
                     break;
                 }
-                flush(&s, &stats);
+                flush(&s);
                 /* EDIT_WORLD_TEST_BISECT=1: compare after every stroke and stop
                  * at the first that diverges -- slow, for finding a bug. */
                 if( getenv("EDIT_WORLD_TEST_BISECT") )
@@ -3130,81 +3100,50 @@ main(
                             cx, cz, level);
                         break;
                     }
-                }
-                if( stats.ms > 0.0 )
-                {
-                    total_ms += stats.ms;
-                    flushes++;
-                    if( stats.ms > max_ms )
-                        max_ms = stats.ms;
+                    world_free(&probe);
                 }
             }
-            /* A bridge flag (LINK_BELOW on level 1) is the one edit a flush does
-             * not apply locally: it must answer REBUILD, and the rebake shows
-             * it. */
+            /* A bridge, and edits beside it. */
             {
-                int rebuilds_before = s.rebuilds;
                 struct Editor_Tile* t = tile_at(&s, 40, 40, 1);
+
                 t->settings ^= 2;
                 push_column(&s, 40, 40);
-                flush(&s, &stats);
-                CHECK(s.rebuilds == rebuilds_before + 1, "a LINK_BELOW edit asks for a rebuild");
-                /* and the layout keeps editing locally after the rebake */
+                flush(&s);
                 edit_heights(&s, 41, 41, 1, 0);
                 edit_loc_add(&s, 44, 44);
-                flush(&s, &stats);
-                CHECK(s.rebuilds == rebuilds_before + 1, "edits after the rebake flush locally");
+                flush(&s);
             }
-
-            /* The handle queries: the first live placement at a key, and its
-             * record. */
-            {
-                struct Editor_Square* sq = &squares[0];
-                struct World_LocPlacement got;
-                int found = 0;
-                for( int i = 0; i < sq->loc_count && !found; i++ )
-                {
-                    const struct Editor_Loc* loc = &sq->locs[i];
-                    int first = -1;
-                    int h2;
-                    for( int k = 0; k < sq->loc_count; k++ )
-                        if( sq->locs[k].level == loc->level && sq->locs[k].x == loc->x &&
-                            sq->locs[k].z == loc->z && sq->locs[k].shape == loc->shape )
-                        {
-                            first = k;
-                            break;
-                        }
-                    h2 = WorldEdit_FindPlacement(edit.builder, loc->x, loc->z, loc->level, loc->shape);
-                    CHECK(h2 == s.handles[0][first], "FindPlacement names the document's first match");
-                    CHECK(WorldEdit_PlacementGet(edit.builder, h2, &got) && got.loc_id == sq->locs[first].loc_id,
-                        "PlacementGet reads the placement back");
-                    found = 1;
-                }
-            }
-
-            printf("random strokes: %d (seed %u), %d flushes with work, mean %.3f ms, max %.3f ms, "
-                   "%d window rebuilds asked for (LINK_BELOW)\n",
-                strokes, seed, flushes, flushes ? total_ms / flushes : 0.0, max_ms, s.rebuilds);
+            printf(
+                "random strokes: %d (seed %u), %d patches, %d zones, the largest window %d zones a side\n",
+                strokes,
+                seed,
+                s.stats.patches,
+                s.stats.zones_all,
+                s.stats.side_most);
 
             check_tile_derive("edited", &h, squares);
 
-            /* The STATIC bake of the same edited squares. */
+            /* The same edited squares, made whole. */
             world_new(&h, &fresh);
             world_load(&h, &fresh);
-            compare_worlds("EDIT after edits vs STATIC rebuild", &edit, &fresh);
-            printf("static fingerprint (edited): %016llx, edit: %016llx\n",
-                (unsigned long long)scene_fingerprint(&fresh),
-                (unsigned long long)scene_fingerprint(&edit));
+            compare_worlds("patched, and made whole", &edit, &fresh);
+            printf(
+                "fingerprint (edited): %016llx patched, %016llx made whole\n",
+                (unsigned long long)scene_fingerprint(&edit),
+                (unsigned long long)scene_fingerprint(&fresh));
+            world_free(&fresh);
+            world_free(&edit);
         }
+        world_free(&unedited);
     }
 
-    if( argc > 6 )
-        mirror_phase(&h, content_dir, argv[6], seed, strokes);
+    if( argc > 5 )
+        mirror_phase(&h, content_dir, argv[5], seed, strokes);
     synthetic_shell_phase();
     Assets_Close(h.assets);
     Assets_Free(h.assets);
 
     printf("edit_world_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed == 0 ? 0 : 1;
-#endif
 }

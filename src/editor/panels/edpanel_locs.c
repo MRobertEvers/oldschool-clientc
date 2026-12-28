@@ -6,8 +6,7 @@
  * Place tool's pose, which the hover ghost shows before the click commits it.
  *
  * Every action is a set of LOC commands submitted as one undo step
- * (edpanel_actions.c); the EDIT world shows them through its per-frame flush,
- * the STATIC one through a square rebuild. A loc moved across a square border
+ * (edpanel_actions.c); the world shows them on the editor's next frame. A loc moved across a square border
  * is a delete from one square and an add to the other in the same stroke.
  */
 

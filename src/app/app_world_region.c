@@ -45,32 +45,37 @@ app_world_region_named(
 }
 
 static struct AppWorldRegion*
+region_alloc(
+    WorldStreamId id,
+    struct WorldStreamWindow window)
+{
+    size_t const places = (size_t)window.side * (size_t)window.side;
+    struct AppWorldRegion* const region = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*region));
+
+    assert(region);
+    region->id = id;
+    region->at = window;
+    region->carried = ToriMem_Calloc(ToriMem_Scene(), places, sizeof(*region->carried));
+    region->made = ToriMem_Calloc(ToriMem_Scene(), places, 1);
+    region->begun = ToriMem_Calloc(ToriMem_Scene(), places, 1);
+    assert(region->carried);
+    assert(region->made);
+    assert(region->begun);
+    return region;
+}
+
+static struct AppWorldRegion*
 region_new(
     struct AppWorldStream* s,
     WorldStreamId id,
     struct WorldStreamWindow window)
 {
-    int const places = window.side * window.side;
-
     for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
-    {
-        struct AppWorldRegion* region;
-
-        if( s->regions[i] )
-            continue;
-        region = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*region));
-        assert(region);
-        s->regions[i] = region;
-        region->id = id;
-        region->at = window;
-        region->carried = ToriMem_Calloc(ToriMem_Scene(), (size_t)places, sizeof(*region->carried));
-        region->made = ToriMem_Calloc(ToriMem_Scene(), (size_t)places, 1);
-        region->begun = ToriMem_Calloc(ToriMem_Scene(), (size_t)places, 1);
-        assert(region->carried);
-        assert(region->made);
-        assert(region->begun);
-        return region;
-    }
+        if( !s->regions[i] )
+        {
+            s->regions[i] = region_alloc(id, window);
+            return s->regions[i];
+        }
     assert(0 && "more regions than the world stream has");
     return NULL;
 }
@@ -87,6 +92,54 @@ app_world_region_place(
     if( x < 0 || z < 0 || x >= region->at.side || z >= region->at.side )
         return -1;
     return x + z * region->at.side;
+}
+
+/* ---- an edit's ------------------------------------------------------------ */
+
+/* The one that is made for it. */
+static struct AppWorldRegion*
+region_maker(struct AppWorldRegion* region)
+{
+    return region->patch ? region->patch : region;
+}
+
+/* Place `place` in the window of its patch; -1: it is none of the touched zones. */
+static int
+region_touched(
+    struct AppWorldRegion const* region,
+    int place)
+{
+    int in;
+
+    if( !region->patch )
+        return -1;
+    in = app_world_region_place(
+        region->patch,
+        region->at.base_x + place % region->at.side,
+        region->at.base_z + place / region->at.side);
+    return in >= 0 && region->plan->zones[in] ? in : -1;
+}
+
+struct AppWorldRegion*
+app_world_region_source(
+    struct AppWorldRegion* region,
+    int place,
+    int* place_in)
+{
+    int const in = region_touched(region, place);
+
+    *place_in = in < 0 ? place : in;
+    return in < 0 ? region : region->patch;
+}
+
+ToriDraw_ZoneId
+app_world_region_zone(
+    struct AppWorldRegion* region,
+    int place)
+{
+    struct AppWorldRegion const* const source = app_world_region_source(region, place, &place);
+
+    return source->reader.zones ? source->reader.zones[place] : TORIDRAW_ZONE_ID_NONE;
 }
 
 /* ---- the window ----------------------------------------------------------- */
@@ -133,7 +186,11 @@ app_world_region_made_whole(
     struct AppWorldStream* s,
     WorldStreamId id)
 {
-    region_unshelve(s, app_world_region_named(s, id));
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
+
+    region_unshelve(s, region);
+    if( region->patch )
+        region_unshelve(s, region->patch);
 }
 
 /* ---- how much there is to read ---------------------------------------------- */
@@ -170,8 +227,9 @@ region_rest_units(
     if( which == REGION_PAIRS )
         return side * side * REGION_PAIR_UNITS;
     /* The map image is the root scene's, and a deck's few locs are asked for their
-     * triggers when it is there. */
-    if( s->view != WORLDVIEW_ROOT )
+     * triggers when it is there. An edit changes a few tiles of the image and fires
+     * nothing. */
+    if( s->view != WORLDVIEW_ROOT || region->id == WORLD_STREAM_NONE )
         return 0;
     if( which == REGION_TRIGGERS )
         return (uint32_t)region->reader.element_count / REGION_LOCS_A_UNIT + 1u;
@@ -235,7 +293,8 @@ region_report(struct AppWorldRegion* region)
 static void
 region_start(struct Task_WorldRegion* self)
 {
-    struct CoopWorldRegionIn const in = { app_world_region_window(self->s, self->region) };
+    struct CoopWorldRegionIn const in = {
+        app_world_region_window(self->s, region_maker(self->region)) };
     struct CoopLayout layout = { 0 };
     CoopOffset const at = CoopLayout_Add(&layout, sizeof(in));
     struct CoopParcel* const parcel = CoopParcel_New(&layout);
@@ -248,7 +307,7 @@ region_start(struct Task_WorldRegion* self)
 static void
 region_locs(struct Task_WorldRegion* self)
 {
-    struct AppWorldRegion const* const region = self->region;
+    struct AppWorldRegion const* const region = region_maker(self->region);
     int32_t const* const locs =
         COOP_PARCEL_READ_AT(region->part, region_head(region)->locs, int32_t);
 
@@ -266,20 +325,26 @@ region_made(
     struct AppWorldStream* s,
     struct AppWorldRegion* region)
 {
-    struct CoopWorldRegionOut const* const head = region_head(region);
+    struct AppWorldRegion* const maker = region_maker(region);
+    struct CoopWorldRegionOut const* const head = region_head(maker);
     int const places = region->at.side * region->at.side;
     uint8_t* const same = ToriMem_Calloc(ToriMem_Scene(), (size_t)places, 1);
 
     assert(same);
     region->task = NULL;
     WorldRegionReader_Begin(
-        &region->reader, COOP_PARCEL_READ_AT(region->part, head->bytes, void), (size_t)head->size);
-    assert(region->reader.side == region->at.side);
-    app_world_stream_same(s, region, same);
+        &maker->reader, COOP_PARCEL_READ_AT(maker->part, head->bytes, void), (size_t)head->size);
+    assert(maker->reader.side == maker->at.side);
+    if( region->patch )
+        for( int i = 0; i < places; i++ )
+            same[i] = region_touched(region, i) < 0;
+    else
+        app_world_stream_same(s, region, same);
     if( app_world_alone(s->app) )
         CacheProvider_TrimBuildInputs(s->app->provider);
-    region->read_units = WorldRegionReader_Units(&region->reader);
-    region->units = region->read_units + region_rests_units(s, region);
+    maker->read_units = WorldRegionReader_Units(&maker->reader);
+    maker->units = maker->read_units + region_rests_units(s, maker);
+    region->units = maker->units;
     WorldStream_RegionMade(s->module, region->id, region->units, same);
     ToriMem_Free(ToriMem_Scene(), same);
 }
@@ -295,10 +360,10 @@ Task_WorldRegion_Step(
     PT_BEGIN(&self->pt);
     region_start(self);
     COOP_AWAIT_PART(&self->pt, &self->job);
-    self->region->part = CoopJob_TakePart(&self->job);
+    region_maker(self->region)->part = CoopJob_TakePart(&self->job);
     /* Whatever the window, there is a region of it. */
-    assert(self->region->part);
-    region_report(self->region);
+    assert(region_maker(self->region)->part);
+    region_report(region_maker(self->region));
     /* The game's own of what stands in it: their menus, their sounds. */
     region_locs(self);
     TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
@@ -337,18 +402,26 @@ app_world_region_make(
     self->s = s;
     self->region = region;
     PT_INIT(&self->pt);
-    WorldAsk_Move(&region->ask, &s->ask);
+    if( s->plan )
+    {
+        region->plan = s->plan;
+        region->patch = region_alloc(WORLD_STREAM_NONE, s->plan->at);
+        s->plan = NULL;
+    }
+    WorldAsk_Move(&region_maker(region)->ask, &s->ask);
     region->task = &self->task;
     ToriRS_TaskQueue_Add(s->app->background_runner.queue, region->task);
 }
 
 /* ---- read ----------------------------------------------------------------- */
 
-/* A World and a builder of its own, and which places are carried. */
+/* A World and a builder of its own, and which places are carried. `plan`: of a patch,
+ * whose touched zones alone are for the scene. */
 static void
 region_open(
     struct AppWorldStream* s,
-    struct AppWorldRegion* region)
+    struct AppWorldRegion* region,
+    struct WorldPatchPlan const* plan)
 {
     int const side = region->at.side;
 
@@ -357,7 +430,9 @@ region_open(
         WorldBuilder_New(region->world, s->app->provider, s->app->scene, &region->ask.varps);
     WorldBuilder_SetSceneView(region->builder, s->view);
     WorldAsk_Rules(&region->ask, region->builder);
-    for( int i = 0; i < side * side; i++ )
+    for( int i = 0; plan && i < side * side; i++ )
+        region->made[i] = plan->zones[i];
+    for( int i = 0; !plan && i < side * side; i++ )
     {
         region->carried[i] = app_world_stream_carried(
             s, region->at.base_x + i % side, region->at.base_z + i / side);
@@ -413,12 +488,13 @@ app_world_region_land(
     uint32_t from,
     uint32_t amount)
 {
-    struct AppWorldRegion* const region = app_world_region_named(s, id);
+    struct AppWorldRegion* const named = app_world_region_named(s, id);
+    struct AppWorldRegion* const region = region_maker(named);
     uint32_t const to = from + amount;
     uint32_t start = region->read_units;
 
     if( from == 0 )
-        region_open(s, region);
+        region_open(s, region, named->plan);
     if( from < region->read_units )
         WorldRegionReader_Read(
             &region->reader,
@@ -468,6 +544,73 @@ app_world_region_commit(
         old->world = region->world;
     }
     region->world = NULL;
+}
+
+/* What `old` has is `region`'s: it is the window in use, but for what was touched. */
+static void
+region_take_over(
+    struct AppWorldRegion* region,
+    struct AppWorldRegion* old)
+{
+    /* Nothing is still to be read of what goes over (app_world_stream_edit). */
+    assert(old->readers == 0);
+    WorldAsk_Move(&region->ask, &old->ask);
+    region->window = old->window;
+    region->reader = old->reader;
+    old->window = 0;
+    memset(&old->reader, 0, sizeof(old->reader));
+    for( int i = 0; i < region->at.side * region->at.side; i++ )
+    {
+        int const in = region_touched(region, i);
+
+        if( in >= 0 )
+        {
+            region->reader.zones[i] = region->patch->reader.zones[in];
+            region->made[i] = 1;
+            continue;
+        }
+        /* Of those it had begun, the scene's zones are the stream's to free. */
+        region->made[i] = old->made[i] && !old->begun[i];
+        region->begun[i] = old->begun[i];
+    }
+}
+
+void
+app_world_region_commit_patch(
+    struct AppWorldStream* s,
+    WorldStreamId id,
+    WorldStreamId before)
+{
+    struct AppWorldRegion* const region = app_world_region_named(s, id);
+    struct AppWorldRegion* const old = app_world_region_named(s, before);
+    struct AppWorldRegion* const patch = region->patch;
+    int const places = patch->at.side * patch->at.side;
+    ToriDraw_ZoneId* const was =
+        ToriMem_Calloc(ToriMem_Scene(), (size_t)places, sizeof(*was));
+
+    assert(was);
+    for( int i = 0; i < places; i++ )
+        was[i] = app_world_region_zone(
+            old,
+            app_world_region_place(
+                old,
+                patch->at.base_x + i % patch->at.side,
+                patch->at.base_z + i / patch->at.side));
+    WorldPatch_Apply(
+        app_world_stream_builder(s), patch->builder, region->plan->zones, was, patch->reader.zones);
+    ToriMem_Free(ToriMem_Scene(), was);
+    /* The rest of it was there to be read, no more. */
+    for( int i = 0; i < places; i++ )
+        if( !region->plan->zones[i] && patch->reader.zones[i] != TORIDRAW_ZONE_ID_NONE )
+        {
+            (void)ToriDraw_SceneZoneFree(s->app->scene, patch->reader.zones[i], INT32_MAX);
+            patch->reader.zones[i] = TORIDRAW_ZONE_ID_NONE;
+        }
+    WorldBuilder_Free(patch->builder);
+    World_Free(patch->world);
+    patch->builder = NULL;
+    patch->world = NULL;
+    region_take_over(region, old);
 }
 
 void
@@ -525,7 +668,7 @@ region_free_place(
     struct AppWorldRegion* region,
     int place)
 {
-    ToriDraw_ZoneId const zone = region->reader.zones ? region->reader.zones[place] : 0u;
+    ToriDraw_ZoneId const zone = app_world_region_zone(region, place);
 
     if( zone == TORIDRAW_ZONE_ID_NONE || !region->made[place] || region->begun[place] ||
         !ToriDraw_SceneZoneIsLive(s->app->scene, zone) )
@@ -541,7 +684,7 @@ region_free_place(
             other,
             region->at.base_x + place % region->at.side,
             region->at.base_z + place / region->at.side);
-        if( at < 0 || other->reader.zones[at] != zone )
+        if( at < 0 || app_world_region_zone(other, at) != zone )
             continue;
         other->made[at] = 1;
         return;
@@ -574,15 +717,45 @@ region_free_loose(
 }
 
 static void
+region_free_patch(
+    struct AppWorldStream* s,
+    struct AppWorldRegion* region);
+
+static void
 region_forget(
     struct AppWorldStream* s,
     struct AppWorldRegion* region)
 {
+    if( region->patch )
+        region_free_patch(s, region);
     for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
         if( s->regions[i] == region )
             s->regions[i] = NULL;
     WorldRegionReader_End(&region->reader);
     ToriMem_Free(ToriMem_Scene(), region);
+}
+
+static void
+region_free_rest(
+    struct AppWorldStream* s,
+    struct AppWorldRegion* region);
+
+/* The zones of a patch that never was the world's: none is shown. */
+static void
+region_free_patch(
+    struct AppWorldStream* s,
+    struct AppWorldRegion* region)
+{
+    struct AppWorldRegion* const patch = region->patch;
+
+    for( int i = 0; patch->world && i < patch->at.side * patch->at.side; i++ )
+        if( patch->reader.zones[i] != TORIDRAW_ZONE_ID_NONE &&
+            ToriDraw_SceneZoneIsLive(s->app->scene, patch->reader.zones[i]) )
+            (void)ToriDraw_SceneZoneFree(s->app->scene, patch->reader.zones[i], INT32_MAX);
+    region_free_rest(s, patch);
+    region->patch = NULL;
+    ToriMem_Free(ToriMem_Scene(), region->plan);
+    region->plan = NULL;
 }
 
 static void

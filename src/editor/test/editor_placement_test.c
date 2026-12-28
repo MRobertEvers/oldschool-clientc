@@ -533,7 +533,7 @@ test_wall_run(void)
     }
 
     /* A second session reading the authority's square: the same text the
-     * mirror holds (the content-free stand-in for the STATIC rebake). */
+     * mirror holds (the content-free stand-in for the world made whole). */
     {
         struct EditorHost peer_host;
         struct Editor_Square* theirs;

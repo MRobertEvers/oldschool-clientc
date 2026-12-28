@@ -49,8 +49,10 @@ struct AppWorldStream
     /* The region in use, and the one wanted last. */
     WorldStreamId region;
     WorldStreamId wanted;
-    /* What that one is, until its region is begun and has it. */
+    /* What that one is, until its region is begun and has it; and for an edit's, what
+     * is made of it (`ask` is the small window's then). */
     struct WorldAsk ask;
+    struct WorldPatchPlan* plan;
     /* A command the renderer could not do yet. */
     struct WorldStreamCommand retry;
     bool retries;
@@ -119,6 +121,21 @@ app_world_stream_same(
     struct AppWorldStream* s,
     struct AppWorldRegion const* region,
     uint8_t* same);
+
+/* An edit of the world `s` has in use: the same window is wanted, and only what `edits`
+ * touch of it is made. False: not now, some of it is still being made. */
+bool
+app_world_stream_edit(
+    struct AppWorldStream* s,
+    struct WorldEdits const* edits);
+
+/* The game's half of a COMMIT, whose window is `region`'s: of an edit
+ * (app_world_edit.c). */
+void
+app_world_edit_commit(
+    struct AppWorldStream* s,
+    WorldStreamId region,
+    WorldStreamId before);
 
 /* The game's half of a COMMIT, whose window is `region`'s: of a deck
  * (app_world_deck.c). */

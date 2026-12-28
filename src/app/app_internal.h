@@ -223,6 +223,7 @@ app_from_side_app_host(struct SideAppHost* host)
 struct App;
 struct AppConfig;
 struct EntitySpotanim;
+struct WorldEdits;
 struct AppModelRecolorSpec;
 struct PluginObject;
 struct CS2VM2_Thread;
@@ -2094,7 +2095,7 @@ App_MapEditorWorldLetterbox(
 int
 App_MapEditorWorldSignature(struct App const* app);
 
-/** Release the EDIT flush's per-square shadows (app_map_editor.c), at the
+/** Release the edit step's per-square shadows (app_map_editor.c), at the
  *  editor's close. Safe when none were taken. */
 void
 app_map_editor_free(struct App* app);
@@ -2123,8 +2124,8 @@ app_map_editor_ui_services(
     struct App* app,
     struct EditorUiAppServices* out);
 
-/** EDIT layout: a square about to load gets its first shadow, and the
- *  provider is seeded from the document (app_map_editor.c). No-op under STATIC. */
+/** A square about to load gets its first shadow, and the provider is seeded from the
+ *  document (app_map_editor.c). */
 void
 app_map_editor_shadow_seed(
     struct App* app,
@@ -3934,6 +3935,20 @@ app_world_spawn_obj(
     int tile_z,
     int level,
     char const* args);
+
+/* The world in use was made of this map square. */
+int
+app_world_has_square(
+    struct App const* app,
+    int map_x,
+    int map_z);
+
+/* The records the world was made from are other at `edits`: shown, and taken from it,
+ * unless some of the world is still being made. */
+void
+app_world_edits_show(
+    struct App* app,
+    struct WorldEdits* edits);
 
 
 

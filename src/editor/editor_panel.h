@@ -19,10 +19,10 @@
  * ToriRSChrome has its fonts compiled in and reaches no cache.
  *
  * Every edit is a COMMAND on a document (editor_cmd.h), submitted through the
- * session; the world shows it through the EDIT layout's per-frame flush (or a
- * square rebuild under STATIC). Nothing here edits the scene directly: a loc
+ * session; the world shows it when the editor's frame makes the zones it touched
+ * again (app_map_editor.c). Nothing here edits the scene directly: a loc
  * placed, moved or deleted is a LOC command, never an App_WorldLocChange —
- * that would put a second, default-lit copy beside the one the flush places.
+ * that would put a second, default-lit copy beside the one that frame makes.
  * The SELECTION is held by document address (Editor_LocRef), not by scene
  * element id: an element dies on every reshape, a document address does not.
  */

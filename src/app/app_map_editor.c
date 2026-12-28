@@ -35,7 +35,6 @@
 #include "editor/panels/edpanels.h"
 #include "editor/task_editor_layout_io.h"
 #include "editor/task_editor_prefs_io.h"
-#include "engine/world_builder/edit/world_edit.h"
 #include "engine/torirs_map_from_rscache.h"
 #include "engine/entity_model_build.h"
 #include "engine/player_appearance.h"
@@ -57,11 +56,7 @@
 
 /* Private to this unit, declared up front so definition order is free. */
 static void
-app_map_editor_ghost_forget(struct App* app);
-static void
 app_map_editor_ghost_remove(struct App* app);
-static int
-app_map_editor_ghost_is_edit(struct App const* app);
 static void
 app_map_editor_spawn_ghost_remove(struct App* app);
 
@@ -196,11 +191,11 @@ app_map_editor_var_preview(
     return n;
 }
 
-/* ---- the EDIT world's flush path ---------------------------------------- */
+/* ---- an edit's way to the world ------------------------------------------ */
 
 /*
- * What the EDIT world was last told about one open square: its authored tiles,
- * its loc list, and the EDIT placement handle of every loc in that list.
+ * What the client's records were last told about one open square: its authored
+ * tiles and its loc list.
  *
  * The mirror applies the authority's commands to the document; this is how the
  * per-frame flush finds out which tiles and locs those commands touched, by
@@ -210,9 +205,9 @@ app_map_editor_var_preview(
  * compare, microseconds, only on a frame its square was queued.
  *
  * The invariant that makes it safe: for every square with a shadow, the
- * provider's map records were derived from exactly the shadow, so a window
- * bake (pan, bridge flag, first load) shows what EDIT shows. The seed below
- * and the sync update the two together.
+ * provider's map records were derived from exactly the shadow, and the world is
+ * made from those records, whole or in part. The seed below and the sync update
+ * the two together.
  *
  * One App per process, so the set is file-static rather than an App field.
  * The core below takes what it touches as arguments (struct AppEditCtx) and
@@ -226,7 +221,6 @@ struct AppMapEditShadow
     int map_z;
     struct Editor_Tile* tiles; /* EDITOR_SQUARE_TILES */
     struct Editor_Loc* locs;
-    int* handles;
     int loc_count;
     int loc_cap;
 };
@@ -234,19 +228,13 @@ struct AppMapEditShadow
 static struct
 {
     struct AppMapEditShadow squares[EDITOR_DOC_MAX_SQUARES];
-    /* The EDIT bake the handles belong to; another serial means rebind. */
-    uint32_t handle_serial;
-    int handles_bound;
 } g_app_edit_mirror;
 
-/* What the EDIT sync reads and writes. */
+/* What the sync reads and writes. */
 struct AppEditCtx
 {
     struct Editor* editor;
     struct CacheProvider* provider;
-    struct WorldBuilder* builder;
-    struct World* world;
-    struct ToriDraw_Scene* scene;
 };
 
 void
@@ -259,14 +247,13 @@ app_map_editor_free(struct App* app)
         struct AppMapEditShadow* sh = &g_app_edit_mirror.squares[i];
         ToriMem_Free(ToriMem_Editor(), sh->tiles);
         ToriMem_Free(ToriMem_Editor(), sh->locs);
-        ToriMem_Free(ToriMem_Editor(), sh->handles);
     }
     memset(&g_app_edit_mirror, 0, sizeof(g_app_edit_mirror));
 }
 
 /* The editor's shutdown, in the order it needs: the dock layout and hotkeys
  * files are written while the panel still exists, the panel (and every
- * registered module) is freed, then the EDIT shadows. App_Shutdown calls this
+ * registered module) is freed, then the edit shadows. App_Shutdown calls this
  * before it closes the session. */
 void
 app_map_editor_shutdown(struct App* app)
@@ -1424,9 +1411,6 @@ app_edit_shadow_reserve(
     sh->loc_cap = loc_count + 256;
     sh->locs = ToriMem_Realloc(ToriMem_Editor(), sh->locs, (size_t)sh->loc_cap * sizeof(*sh->locs));
     assert(sh->locs);
-    sh->handles =
-        ToriMem_Realloc(ToriMem_Editor(), sh->handles, (size_t)sh->loc_cap * sizeof(*sh->handles));
-    assert(sh->handles);
 }
 
 /* The provider's two records for a square, from the document -- what
@@ -1473,15 +1457,13 @@ app_edit_shadow_take(
     app_edit_shadow_reserve(sh, square->loc_count);
     if( square->loc_count > 0 )
         memcpy(sh->locs, square->locs, sizeof(*sh->locs) * (size_t)square->loc_count);
-    for( int i = 0; i < square->loc_count; i++ )
-        sh->handles[i] = WORLD_BUILDER_HANDLE_NONE;
     sh->loc_count = square->loc_count;
 }
 
 /*
  * A square the world is about to load: give it a shadow, and the provider the
  * records the shadow describes. A square that already has one keeps it -- the
- * provider already holds what it says, edits included. No-op under STATIC.
+ * provider already holds what it says, edits included.
  *
  * The App-free core of app_map_editor_shadow_seed; edit_world_test calls it.
  */
@@ -1489,18 +1471,14 @@ void
 app_map_editor_edit_seed(
     struct Editor* editor,
     struct CacheProvider* provider,
-    struct WorldBuilder* builder,
     int map_x,
     int map_z)
 {
-    struct AppEditCtx ctx = { editor, provider, builder, NULL, NULL };
+    struct AppEditCtx ctx = { editor, provider };
     struct Editor_Square* square;
 
     assert(editor);
     assert(provider);
-    assert(builder);
-    if( WorldBuilder_GetLayout(builder) != WORLD_BUILDER_LAYOUT_EDIT )
-        return;
     square = Editor_DocFindSquare(&editor->doc, map_x, map_z);
     if( !square || !square->loaded || app_edit_shadow_find(map_x, map_z) )
         return;
@@ -1530,7 +1508,7 @@ app_map_editor_shadow_seed(
 {
     assert(app);
     assert(app->map_editor);
-    app_map_editor_edit_seed(app->map_editor->session, app->provider, app->world_builder, map_x, map_z);
+    app_map_editor_edit_seed(app->map_editor->session, app->provider, map_x, map_z);
 }
 
 /* Squares one world load takes (app_world_load.c's APP_WORLD_MAP_SQUARE_MAX). */
@@ -1547,11 +1525,7 @@ app_map_editor_square_shown(
 {
     if( !app->world_builder || !app->world || !WorldLoadState_Active(&app->world_load) )
         return 0;
-    if( WorldBuilder_GetLayout(app->world_builder) == WORLD_BUILDER_LAYOUT_EDIT )
-        return WorldEdit_SquareInWindow(app->world_builder, map_x, map_z);
-    /* STATIC keeps no list of what it baked: its box is all it knows. */
-    return map_x >= app->world->_chunk_sw_x && map_x <= app->world->_chunk_ne_x
-           && map_z >= app->world->_chunk_sw_z && map_z <= app->world->_chunk_ne_z;
+    return app_world_has_square(app, map_x, map_z);
 }
 
 /** The squares of the mirror the window's world shows now, as (x, z) pairs
@@ -1749,7 +1723,7 @@ app_map_editor_open_square_set(
     int chunks[EDITOR_UI_OPEN_SET_MAX * 2];
     int count = 0;
     int waiting = 0;
-    struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world, app->scene };
+    struct AppEditCtx ctx = { app->map_editor->session, app->provider };
 
     /* Every square's document first, without waiting: the set opens on the
      * frame the last one is in (app_map_editor_open_pending_square asks again
@@ -1836,7 +1810,7 @@ app_map_editor_open_pending_square(struct App* app)
     {
         int shown[APP_MAP_EDITOR_OPEN_MAX * 2];
         int const shown_count = app_map_editor_shown_squares(app, shown, APP_MAP_EDITOR_OPEN_MAX);
-        struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world, app->scene };
+        struct AppEditCtx ctx = { app->map_editor->session, app->provider };
 
         app->map_editor->session->squares_deferred = 0;
         if( shown_count > 0 && app->provider )
@@ -1937,8 +1911,7 @@ app_map_editor_open_pending_square(struct App* app)
         }
         Editor_OpenSetClear(adds);
         {
-            struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world,
-                app->scene };
+            struct AppEditCtx ctx = { app->map_editor->session, app->provider };
             for( int i = 0; i < count; i++ )
             {
                 struct Editor_Square* square =
@@ -2010,7 +1983,7 @@ app_map_editor_open_pending_square(struct App* app)
     /* Every square already in the mirror seeds the provider from the
      * document (an open session square, a created one, unsaved edits). */
     {
-        struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world, app->scene };
+        struct AppEditCtx ctx = { app->map_editor->session, app->provider };
         for( int i = 0; i < count; i++ )
         {
             struct Editor_Square* square = Editor_DocFindSquare(&app->map_editor->session->doc, chunks[i * 2], chunks[i * 2 + 1]);
@@ -2052,102 +2025,6 @@ app_map_editor_open_pending_square(struct App* app)
 }
 
 static int
-app_edit_scene_of(
-    const struct AppEditCtx* ctx,
-    int map_x,
-    int map_z,
-    int local_x,
-    int local_z,
-    int* out_x,
-    int* out_z)
-{
-    struct World* world = ctx->world;
-    *out_x = World_ToSceneX(world, map_x, local_x);
-    *out_z = World_ToSceneZ(world, map_z, local_z);
-    return *out_x >= 0 && *out_z >= 0 && *out_x < world->_scene_size &&
-           *out_z < world->_scene_size;
-}
-
-/* After an EDIT bake, every shadowed square in the window learns its
- * placement handles: the bake placed the provider's list, which is the
- * shadow's, in order. */
-static void
-app_edit_bind_handles(const struct AppEditCtx* ctx)
-{
-    struct WorldBuilder* wb = ctx->builder;
-    uint32_t serial;
-
-    if( !WorldEdit_Ready(wb) )
-        return;
-    serial = WorldEdit_BakeSerial(wb);
-    if( g_app_edit_mirror.handles_bound && g_app_edit_mirror.handle_serial == serial )
-        return;
-    for( int i = 0; i < EDITOR_DOC_MAX_SQUARES; i++ )
-    {
-        struct AppMapEditShadow* sh = &g_app_edit_mirror.squares[i];
-        int in_window;
-        if( !sh->used )
-            continue;
-        in_window = WorldEdit_SquareInWindow(wb, sh->map_x, sh->map_z);
-        for( int k = 0; k < sh->loc_count; k++ )
-            sh->handles[k] = in_window ? WorldEdit_SquarePlacement(wb, sh->map_x, sh->map_z, k)
-                                       : WORLD_BUILDER_HANDLE_NONE;
-    }
-    g_app_edit_mirror.handle_serial = serial;
-    g_app_edit_mirror.handles_bound = 1;
-}
-
-/* A floor the EDIT world can apply now: what it names is resident. A config
- * the provider lacks would mesh differently from the window bake, which loads
- * it -- so that edit goes through a rebake instead. */
-static int
-app_edit_floor_ready(
-    const struct AppEditCtx* ctx,
-    const struct ToriRS_MapFloor* floor)
-{
-    struct CacheProvider* p = ctx->provider;
-
-    if( floor->underlay_id > 0 && !CacheProvider_UnderlayHas(p, floor->underlay_id - 1) )
-        return 0;
-    if( floor->overlay_id > 0 )
-    {
-        struct ToriRS_Flotype* flo;
-        if( !CacheProvider_FlotypeHas(p, floor->overlay_id - 1) )
-            return 0;
-        flo = CacheProvider_FlotypeGet(p, floor->overlay_id - 1);
-        if( flo && flo->texture >= 0 && !CacheProvider_TextureHas(p, flo->texture) )
-            return 0;
-    }
-    return 1;
-}
-
-/* A loc the EDIT world can place now: its config, every model it names, and
- * its animation are resident, and it is no multiloc (whose rungs the window
- * load resolves and fetches as a closure). */
-static int
-app_edit_loc_ready(
-    const struct AppEditCtx* ctx,
-    int loc_id)
-{
-    struct ToriRS_Location* cfg;
-
-    if( !CacheProvider_LocationHas(ctx->provider, loc_id) )
-        return 0;
-    cfg = CacheProvider_LocationGet(ctx->provider, loc_id);
-    if( !cfg )
-        return 0;
-    if( cfg->transform_count > 0 )
-        return 0;
-    for( int row = 0; row < cfg->shapes_and_model_count; row++ )
-        for( int k = 0; cfg->models && cfg->lengths && k < cfg->lengths[row]; k++ )
-            if( cfg->models[row][k] > 0 && !CacheProvider_ModelHas(ctx->provider, cfg->models[row][k]) )
-                return 0;
-    if( cfg->seq_id >= 0 && !ToriDraw_SceneAnimationGet(ctx->scene, cfg->seq_id) )
-        return 0;
-    return 1;
-}
-
-static int
 app_edit_tile_equal(
     const struct Editor_Tile* a,
     const struct Editor_Tile* b)
@@ -2185,26 +2062,34 @@ app_edit_loc_bucket(
     return (int)(h & (uint32_t)(buckets - 1));
 }
 
+/* A loc of square (map_x, map_z) that came or went. */
+static void
+app_edit_note_loc(
+    const struct AppEditCtx* ctx,
+    struct WorldEdits* edits,
+    int map_x,
+    int map_z,
+    const struct Editor_Loc* loc)
+{
+    WorldEdits_AddLoc(edits, CacheProvider_LocationGet(ctx->provider, loc->loc_id), map_x * EDITOR_SQUARE_X + loc->x,
+        map_z * EDITOR_SQUARE_Z + loc->z, loc->rotation);
+}
+
 /*
  * One queued square: the tiles and locs the document changed since the shadow
- * go to the provider and, where the square is in the EDIT window, to the world
- * as tile_set / loc_remove / loc_place. Returns 1 when the window has to be
- * baked again instead (an asset the world does not hold yet).
+ * go to the provider, and where they are to `edits`.
  */
-static int
+static void
 app_edit_sync_square(
     const struct AppEditCtx* ctx,
     const struct Editor_Square* square,
-    struct AppMapEditShadow* sh)
+    struct AppMapEditShadow* sh,
+    struct WorldEdits* edits)
 {
     static uint8_t columns[EDITOR_SQUARE_X * EDITOR_SQUARE_Z];
-    struct WorldBuilder* wb = ctx->builder;
-    int in_window = WorldEdit_SquareInWindow(wb, square->map_x, square->map_z);
-    int rebake = 0;
     int map_id = CacheProvider_MapId(square->map_x, square->map_z);
     struct ToriRS_MapTerrain* terrain = CacheProvider_MapTerrainGet(ctx->provider, map_id);
     struct ToriRS_MapLocs* provider_locs = CacheProvider_MapSceneryGet(ctx->provider, map_id);
-    int* handles;
 
     assert(terrain);
     assert(provider_locs);
@@ -2220,34 +2105,20 @@ app_edit_sync_square(
         struct ToriRS_MapFloor column[EDITOR_SQUARE_LEVELS];
         int x = c % EDITOR_SQUARE_X;
         int z = c / EDITOR_SQUARE_X;
-        int sx;
-        int sz;
 
         if( !columns[c] )
             continue;
         Editor_TileDeriveColumn(square, x, z, column);
         for( int l = 0; l < EDITOR_SQUARE_LEVELS; l++ )
-        {
             ToriRS_MapTerrainSetTile(terrain, x, z, l, ToriRS_MapFloorTile(&column[l]));
-            if( !app_edit_floor_ready(ctx, &column[l]) )
-                rebake = 1;
-        }
-        if( in_window && !rebake &&
-            app_edit_scene_of(ctx, square->map_x, square->map_z, x, z, &sx, &sz) )
-            for( int l = 0; l < EDITOR_SQUARE_LEVELS; l++ )
-                WorldBuilder_TileSet(wb, sx, sz, l, &column[l]);
+        WorldEdits_Add(edits, square->map_x * EDITOR_SQUARE_X + x, square->map_z * EDITOR_SQUARE_Z + z,
+            square->map_x * EDITOR_SQUARE_X + x, square->map_z * EDITOR_SQUARE_Z + z);
     }
 
-    /* Locs: each document loc takes the handle of an equal shadow loc, so
-     * only what really went is removed and only what really came is placed.
-     * The document inserts in cache order (an undone delete lands back in the
-     * middle of the list), so the lists are matched by value, not walked in
-     * step -- a walk would read every loc after an insertion as gone and come
-     * back, re-placing the rest of the square and renumbering its elements.
-     * Removals go first: a replace frees its tile+shape before the new loc
-     * lands there. */
-    handles = ToriMem_Alloc(ToriMem_Editor(), sizeof(int) * (size_t)(square->loc_count + 1));
-    assert(handles);
+    /* Locs: each document loc is matched with an equal shadow loc, so only what
+     * really went and what really came is an edit. The document inserts in cache
+     * order (an undone delete lands back in the middle of the list), so the lists
+     * are matched by value, not walked in step. */
     {
         int const buckets = 1024;
         int* head = ToriMem_Alloc(ToriMem_Editor(), sizeof(int) * (size_t)buckets);
@@ -2270,47 +2141,20 @@ app_edit_sync_square(
         }
         for( int j = 0; j < square->loc_count; j++ )
         {
-            handles[j] = WORLD_BUILDER_HANDLE_NONE;
             for( int i = head[app_edit_loc_bucket(&square->locs[j], buckets)]; i >= 0; i = next[i] )
                 if( !taken[i] && app_edit_loc_equal(&sh->locs[i], &square->locs[j]) )
                 {
                     taken[i] = 1;
                     matched[j] = 1;
-                    handles[j] = sh->handles[i];
                     break;
                 }
         }
         for( int i = 0; i < sh->loc_count; i++ )
-            if( !taken[i] && in_window && !rebake && sh->handles[i] != WORLD_BUILDER_HANDLE_NONE )
-                WorldBuilder_LocRemove(wb, sh->handles[i]);
-        /* Last first, each ahead of the loc after it in the list (matched,
-         * or placed a step ago): EDIT files a placement in map order, and the
-         * list's order is the order a fresh bake would place them in. */
-        for( int j = square->loc_count - 1; j >= 0; j-- )
-        {
-            const struct Editor_Loc* loc = &square->locs[j];
-            struct World_LocPlacement placement;
-            int before = WORLD_BUILDER_HANDLE_NONE;
-
-            if( matched[j] || !in_window || rebake )
-                continue;
-            if( !app_edit_loc_ready(ctx, loc->loc_id) )
-            {
-                rebake = 1;
-                continue;
-            }
-            if( !app_edit_scene_of(
-                    ctx, square->map_x, square->map_z, loc->x, loc->z, &placement.scene_x,
-                    &placement.scene_z) )
-                continue;
-            placement.level = loc->level;
-            placement.loc_id = loc->loc_id;
-            placement.shape = loc->shape;
-            placement.angle = loc->rotation;
-            for( int k = j + 1; k < square->loc_count && before == WORLD_BUILDER_HANDLE_NONE; k++ )
-                before = handles[k];
-            handles[j] = WorldEdit_LocPlaceBefore(wb, &placement, before);
-        }
+            if( !taken[i] )
+                app_edit_note_loc(ctx, edits, square->map_x, square->map_z, &sh->locs[i]);
+        for( int j = 0; j < square->loc_count; j++ )
+            if( !matched[j] )
+                app_edit_note_loc(ctx, edits, square->map_x, square->map_z, &square->locs[j]);
         ToriMem_Free(ToriMem_Editor(), matched);
         ToriMem_Free(ToriMem_Editor(), taken);
         ToriMem_Free(ToriMem_Editor(), next);
@@ -2321,37 +2165,26 @@ app_edit_sync_square(
     Editor_SquareDeriveLocs(square, provider_locs);
 
     app_edit_shadow_take(sh, square);
-    memcpy(sh->handles, handles, sizeof(int) * (size_t)square->loc_count);
-    ToriMem_Free(ToriMem_Editor(), handles);
-    return rebake;
 }
 
 /*
- * The EDIT layout's per-frame step, App-free: every square the mirror queued
- * since the last step reaches the world as tile-local edits, then one
- * WorldBuilder_Flush shows them. Call it after Editor_PumpFacts, with no world
- * load in flight. Returns 1 when the window must be baked again from the
- * provider (which already holds every edit) instead -- an asset the world
- * lacks, a bridge flag, a square it never shadowed.
+ * An edit's first half, App-free: every square the mirror queued since the last step
+ * reaches the client's records, and what changed of them is noted in `edits`. Call it
+ * after Editor_PumpFacts, with no world load in flight. The other half is
+ * app_world_edits_show.
  */
-int
+void
 app_map_editor_edit_step(
     struct Editor* editor,
     struct CacheProvider* provider,
-    struct WorldBuilder* builder,
-    struct World* world,
-    struct ToriDraw_Scene* scene)
+    struct WorldEdits* edits)
 {
-    struct AppEditCtx ctx = { editor, provider, builder, world, scene };
-    int rebake = 0;
+    struct AppEditCtx ctx = { editor, provider };
 
     assert(editor);
     assert(provider);
-    assert(builder);
-    assert(world);
-    assert(scene);
+    assert(edits);
 
-    app_edit_bind_handles(&ctx);
     for( int i = 0; i < editor->rebuild_count; i++ )
     {
         int map_x = editor->rebuild_queue[i * 2];
@@ -2368,20 +2201,15 @@ app_map_editor_edit_step(
         sh = app_edit_shadow_find(map_x, map_z);
         if( !sh )
         {
-            /* Never pushed: nothing to compare with, so the provider takes the
-             * whole square and, if the world shows it, the window rebakes. */
-            app_map_editor_edit_seed(editor, provider, builder, map_x, map_z);
-            if( WorldEdit_SquareInWindow(builder, map_x, map_z) )
-                rebake = 1;
+            /* Never pushed: nothing to compare with, so all of it may be other. */
+            app_map_editor_edit_seed(editor, provider, map_x, map_z);
+            WorldEdits_Add(edits, map_x * EDITOR_SQUARE_X, map_z * EDITOR_SQUARE_Z,
+                map_x * EDITOR_SQUARE_X + EDITOR_SQUARE_X - 1, map_z * EDITOR_SQUARE_Z + EDITOR_SQUARE_Z - 1);
             continue;
         }
-        rebake |= app_edit_sync_square(&ctx, square, sh);
+        app_edit_sync_square(&ctx, square, sh, edits);
     }
     editor->rebuild_count = 0;
-
-    if( !rebake && WorldBuilder_Flush(builder) == WORLD_BUILDER_FLUSH_REBUILD )
-        rebake = 1;
-    return rebake;
 }
 
 /** A floor record the editor defined since the last flush is one ground in
@@ -2436,7 +2264,8 @@ app_map_editor_floor_define(
     RedrawRequest_Raise(&app->redraw_request);
 }
 
-/* Bake the window the world shows again, from the provider. */
+/* All of the world the window shows is made again: a floor or a loc's record is
+ * other, and may stand anywhere in it. */
 static void
 app_edit_rebake_window(struct App* app)
 {
@@ -2453,10 +2282,8 @@ app_edit_rebake_window(struct App* app)
 }
 
 /*
- * The EDIT layout's frame (design #world: Editor_DrainRebuilds becomes
- * Editor_Flush). The document's changes since last frame reach the world as
- * tile-local edits, and one WorldBuilder_Flush shows them all; a square is
- * never remeshed whole.
+ * The editor's frame of edits: the document's changes since the last one reach the
+ * client's records, and the zones they touch are made again.
  */
 static void
 app_map_editor_flush_edits(struct App* app)
@@ -2468,8 +2295,8 @@ app_map_editor_flush_edits(struct App* app)
     if( !app->world || !WorldLoadState_Active(&app->world_load) )
         return;
     had_work = app->map_editor->session->rebuild_count > 0;
-    /* The document changed under the ghost: take it down first, so the sync
-     * never meets an occupant the ghost has hidden. It is back next frame. */
+    /* The document changed under the ghost: it is taken out of the records first, for
+     * the sync writes them from the document. It is back next frame. */
     if( had_work && app->map_editor->map_ghost.active )
         app_map_editor_ghost_remove(app);
     /* A floor record the ground may wear was defined: the tiles baked
@@ -2479,16 +2306,13 @@ app_map_editor_flush_edits(struct App* app)
     if( app_mapeditor_state(app)->edit.floor_rebake )
     {
         app_mapeditor_state(app)->edit.floor_rebake = 0;
-        (void)app_map_editor_edit_step(app->map_editor->session, app->provider, app->world_builder, app->world, app->scene);
+        app_map_editor_edit_step(app->map_editor->session, app->provider, &app_mapeditor_state(app)->edit.changed);
+        app_mapeditor_state(app)->edit.changed.count = 0;
         app_edit_rebake_window(app);
         return;
     }
-    if( app_map_editor_edit_step(
-            app->map_editor->session, app->provider, app->world_builder, app->world, app->scene) )
-    {
-        app_edit_rebake_window(app);
-        return;
-    }
+    app_map_editor_edit_step(app->map_editor->session, app->provider, &app_mapeditor_state(app)->edit.changed);
+    app_world_edits_show(app, &app_mapeditor_state(app)->edit.changed);
     if( had_work )
         RedrawRequest_Raise(&app->redraw_request);
 }
@@ -2855,37 +2679,13 @@ app_map_editor_prefs_tick(struct App* app)
 void
 app_map_editor_drain(struct App* app)
 {
-    int squares[EDITOR_REBUILD_QUEUE_MAX * 2];
-    int count;
-
     assert(app);
 
     if( !app->map_editor )
         return;
     app_map_editor_layout_tick(app);
     app_map_editor_prefs_tick(app);
-    /* EDIT: tile-local edits and one flush per frame. STATIC (the fallback,
-     * and every game manifest): the queued squares rebuild through the load
-     * path, as before. */
-    if( app->world_builder && WorldBuilder_GetLayout(app->world_builder) == WORLD_BUILDER_LAYOUT_EDIT )
-    {
-        app_map_editor_flush(app);
-        return;
-    }
-    if( app->map_editor->session->rebuild_count == 0 )
-        return;
-    if( WorldLoadState_Inflight(&app->world_load) )
-        return; /* A load is already rewriting the scene; let it land first. */
-
-    count = Editor_DrainRebuilds(app->map_editor->session, app->provider, squares, EDITOR_REBUILD_QUEUE_MAX);
-    if( count <= 0 )
-        return;
-
-    /* The chunklist rebuild path -- the same one an offline world load uses,
-     * given only the squares whose meshes the edit invalidated. */
-    WorldLoadState_ForgetAttempt(&app->world_load);
-    app_world_load_begin(app, squares, count);
-    RedrawRequest_Raise(&app->redraw_request);
+    app_map_editor_flush(app);
 }
 /*
  * The MAP EDITOR's client half -- placing and previewing map edits against the
@@ -3136,18 +2936,12 @@ app_map_editor_select_mode(
         LibToriRS_Input_IsKeyHeld(input, TORIRSK_ALT));
 }
 
-/** A Place (a click, or a run's release) landed where the ghost stood.
- *  STATIC: the real add replaced the ghost's element, so the ghost is
- *  FORGOTTEN, not removed (removing would delete the placed loc). EDIT: the
- *  placed loc arrives through the flush as its own placement, so the ghost
- *  is removed and whatever it hid comes back. */
+/** A Place (a click, or a run's release) landed where the ghost stood: the placed loc
+ *  comes with the document's change, and the ghost goes, with whatever it hid back. */
 static void
 app_map_editor_place_landed(struct App* app)
 {
-    if( app_map_editor_ghost_is_edit(app) )
-        app_map_editor_ghost_remove(app);
-    else
-        app_map_editor_ghost_forget(app);
+    app_map_editor_ghost_remove(app);
 }
 
 /** A second click on the same loc within this is the double-click. */
@@ -4094,184 +3888,128 @@ app_map_editor_world_click(
 /* ---- the hover ghost ---------------------------------------------------- */
 
 /*
- * Under the EDIT layout the ghost is a placement of its own, by handle: the
- * occupant of its slot is hidden by removing ITS placement (and put back as
- * a fresh one, whose handle the shadow then adopts), and the ghost is
- * removed by its handle. A runtime App_WorldLocChange would evict the
- * occupant behind EDIT's back and leave its records naming an element that
- * is gone (edit-world's phase-2 note).
+ * The ghost is a loc in the client's records that is in no document: it stands in
+ * place of the first of its square's list with its tile, level and shape, or at the
+ * end, and the world shows it as it shows any edit. Taking it out puts the list back.
  */
 
-static int
-app_map_editor_ghost_is_edit(struct App const* app)
+/** The records' list of the map square with world tile (world_x, world_z). */
+static struct ToriRS_MapLocs*
+app_ghost_square_locs(
+    struct App* app,
+    int world_x,
+    int world_z)
 {
-    return app->world_builder
-           && WorldBuilder_GetLayout(app->world_builder) == WORLD_BUILDER_LAYOUT_EDIT;
+    return CacheProvider_MapSceneryGet(
+        app->provider, CacheProvider_MapId(world_x / EDITOR_SQUARE_X, world_z / EDITOR_SQUARE_Z));
 }
 
-/** A shadow loc that named `old_handle` now names `new_handle`. Returns 0
- *  when no shadow loc named it. */
-static int
-app_edit_shadow_rebind(
-    int old_handle,
-    int new_handle)
-{
-    assert(old_handle != WORLD_BUILDER_HANDLE_NONE);
-    for( int i = 0; i < EDITOR_DOC_MAX_SQUARES; i++ )
-    {
-        struct AppMapEditShadow* sh = &g_app_edit_mirror.squares[i];
-        if( !sh->used )
-            continue;
-        for( int k = 0; k < sh->loc_count; k++ )
-            if( sh->handles[k] == old_handle )
-            {
-                sh->handles[k] = new_handle;
-                return 1;
-            }
-    }
-    return 0;
-}
-
-/** Forget the ghost WITHOUT removing it (STATIC commit). */
 static void
-app_map_editor_ghost_forget(struct App* app)
+app_ghost_note(
+    struct App* app,
+    const struct ToriRS_MapLoc* loc,
+    int world_x,
+    int world_z)
 {
-    assert(app);
-    MapEditorGhost_Commit(&app->map_editor->map_ghost);
+    WorldEdits_AddLoc(&app_mapeditor_state(app)->edit.changed, CacheProvider_LocationGet(app->provider, loc->loc_id), world_x, world_z,
+        loc->orientation);
 }
 
 /** Remove the ghost, put back whatever it displaced, forget. */
 static void
 app_map_editor_ghost_remove(struct App* app)
 {
+    struct MapEditorEditGhost* const held = &app_mapeditor_state(app)->edit.ghost;
     struct MapEditorGhostSpec removed;
     struct MapEditorGhostSpec restore;
+    struct ToriRS_MapLocs* locs;
+    struct ToriRS_MapLoc const* there;
     bool has_restore = false;
 
     assert(app);
     if( !MapEditorGhost_Remove(&app->map_editor->map_ghost, &removed, &has_restore, &restore) )
         return;
-    if( app_map_editor_ghost_is_edit(app) )
-    {
-        struct WorldBuilder* wb = app->world_builder;
-        struct World_LocPlacement live;
-        int const same_bake =
-            WorldEdit_Ready(wb) && WorldEdit_BakeSerial(wb) == app_mapeditor_state(app)->edit.ghost.bake_serial;
-
-        if( !same_bake )
-        {
-            app_mapeditor_state(app)->edit.ghost.ghost_handle = WORLD_BUILDER_HANDLE_NONE;
-            app_mapeditor_state(app)->edit.ghost.occupant_handle = WORLD_BUILDER_HANDLE_NONE;
-            app_mapeditor_state(app)->edit.ghost.occupant_next = WORLD_BUILDER_HANDLE_NONE;
-            return;
-        }
-        if( app_mapeditor_state(app)->edit.ghost.ghost_handle != WORLD_BUILDER_HANDLE_NONE
-            && WorldEdit_PlacementGet(wb, app_mapeditor_state(app)->edit.ghost.ghost_handle, &live) )
-            WorldBuilder_LocRemove(wb, app_mapeditor_state(app)->edit.ghost.ghost_handle);
-        if( has_restore )
-        {
-            struct World_LocPlacement place = { restore.scene_x, restore.scene_z, restore.level,
-                                                restore.loc_id, restore.shape, restore.angle };
-            struct World_LocPlacement next_live;
-            int next = app_mapeditor_state(app)->edit.ghost.occupant_next;
-            int handle;
-            int adopted;
-            if( next != WORLD_BUILDER_HANDLE_NONE && !WorldEdit_PlacementGet(wb, next, &next_live) )
-                next = WORLD_BUILDER_HANDLE_NONE;
-            handle = WorldEdit_LocPlaceBefore(wb, &place, next);
-            adopted = app_edit_shadow_rebind(app_mapeditor_state(app)->edit.ghost.occupant_handle, handle);
-            /* An occupant in a square the document has open is one of its
-             * locs, bound to this bake when the ghost went up: a put-back
-             * no shadow adopts is a placement nothing will take down again
-             * -- the loc a Delete reports deleted and leaves standing. */
-            assert(adopted
-                   || !app_edit_shadow_find(
-                       (app->world->_base_tile_x + restore.scene_x) / EDITOR_SQUARE_X,
-                       (app->world->_base_tile_z + restore.scene_z) / EDITOR_SQUARE_Z));
-            (void)adopted;
-        }
-        app_mapeditor_state(app)->edit.ghost.ghost_handle = WORLD_BUILDER_HANDLE_NONE;
-        app_mapeditor_state(app)->edit.ghost.occupant_handle = WORLD_BUILDER_HANDLE_NONE;
-        app_mapeditor_state(app)->edit.ghost.occupant_next = WORLD_BUILDER_HANDLE_NONE;
-        (void)WorldBuilder_Flush(wb);
-        RedrawRequest_Raise(&app->redraw_request);
+    locs = app_ghost_square_locs(app, held->world_x, held->world_z);
+    /* The square was let go, or its list written again from the document. */
+    if( !locs || held->at >= locs->locs_count )
         return;
-    }
-    App_WorldLocChange(
-        app, removed.scene_x, removed.scene_z, removed.level, -1, removed.shape, removed.angle);
-    /* Scene-only, like the ghost itself -- the document never knew about
-     * either. */
+    there = &locs->locs[held->at];
+    if( there->loc_id != removed.loc_id || there->shape_select != removed.shape
+        || there->orientation != removed.angle || there->chunk_pos_level != removed.level
+        || there->chunk_pos_x != held->world_x % EDITOR_SQUARE_X
+        || there->chunk_pos_z != held->world_z % EDITOR_SQUARE_Z )
+        return;
+    app_ghost_note(app, there, held->world_x, held->world_z);
     if( has_restore )
-        App_WorldLocChange(
-            app, restore.scene_x, restore.scene_z, restore.level, restore.loc_id, restore.shape,
-            restore.angle);
+    {
+        locs->locs[held->at] = held->occupant;
+        app_ghost_note(app, &held->occupant, held->world_x, held->world_z);
+    }
+    else
+    {
+        assert(held->at == locs->locs_count - 1);
+        locs->locs_count--;
+    }
     RedrawRequest_Raise(&app->redraw_request);
 }
 
-/** Put the ghost up under EDIT: hide the occupant by handle, place the ghost
- *  as its own placement. 0 when EDIT cannot place it this frame. */
+/** Put the ghost up. 0: its config is not here yet, and is asked for. */
 static int
-app_map_editor_ghost_place_edit(
+app_map_editor_ghost_place(
     struct App* app,
     const struct MapEditorGhostSpec* wanted)
 {
-    struct WorldBuilder* wb = app->world_builder;
-    struct AppEditCtx ctx = { app->map_editor->session, app->provider, wb, app->world, app->scene };
-    struct MapEditorGhostSpec displaced;
-    struct World_LocPlacement place;
-    int has_displaced = 0;
-    int occupant;
+    struct MapEditorEditGhost* const held = &app_mapeditor_state(app)->edit.ghost;
+    int const world_x = app->world->_base_tile_x + wanted->scene_x;
+    int const world_z = app->world->_base_tile_z + wanted->scene_z;
+    struct ToriRS_MapLocs* const locs = app_ghost_square_locs(app, world_x, world_z);
+    struct MapEditorGhostSpec displaced = *wanted;
+    struct ToriRS_MapLoc loc = {
+        .loc_id = wanted->loc_id,
+        .shape_select = wanted->shape,
+        .orientation = wanted->angle,
+        .chunk_pos_x = world_x % EDITOR_SQUARE_X,
+        .chunk_pos_z = world_z % EDITOR_SQUARE_Z,
+        .chunk_pos_level = wanted->level,
+    };
+    int at;
 
-    if( !WorldEdit_Ready(wb) || !app_edit_loc_ready(&ctx, wanted->loc_id) )
+    if( !locs )
+        return 0;
+    if( !CacheProvider_LocationHas(app->provider, wanted->loc_id) )
     {
-        /* Not resident yet: ask for it, show the ghost once it lands. */
-        if( app->provider && !CacheProvider_LocationHas(app->provider, wanted->loc_id) )
-        {
-            struct ToriRS_Task* task = CreateTask_LocLoad(app->provider, wanted->loc_id);
-            if( task )
-                App_TaskDetach(app, task);
-        }
+        struct ToriRS_Task* task = CreateTask_LocLoad(app->provider, wanted->loc_id);
+        if( task )
+            App_TaskDetach(app, task);
         return 0;
     }
-    /*
-     * The shadow names this bake's placements BEFORE the occupant comes down.
-     * It learns them lazily, at the first sync after a bake -- and a bake is
-     * what the first Place of a loc whose model was not resident asks for.
-     * With the pointer still on the tile, the ghost went up over the new loc
-     * before any sync had bound the new bake: the put-back's rebind then
-     * searched the OLD bake's handles and found nothing, and the late bind
-     * read the taken-down placement as NONE. The loc stood in the world under
-     * no shadow handle; a Delete took it out of the document, said "Deleted",
-     * and left it standing and unselectable (2026-11-11).
-     */
-    app_edit_bind_handles(&ctx);
-    app_mapeditor_state(app)->edit.ghost.occupant_next = WORLD_BUILDER_HANDLE_NONE;
-    occupant = WorldEdit_FindPlacement(wb, wanted->scene_x, wanted->scene_z, wanted->level, wanted->shape);
-    if( occupant != WORLD_BUILDER_HANDLE_NONE )
+    for( at = 0; at < locs->locs_count; at++ )
+        if( locs->locs[at].chunk_pos_x == loc.chunk_pos_x && locs->locs[at].chunk_pos_z == loc.chunk_pos_z
+            && locs->locs[at].chunk_pos_level == loc.chunk_pos_level
+            && locs->locs[at].shape_select == loc.shape_select )
+            break;
+    held->at = at;
+    held->world_x = world_x;
+    held->world_z = world_z;
+    if( at < locs->locs_count )
     {
-        struct World_LocPlacement held;
-        if( WorldEdit_PlacementGet(wb, occupant, &held) )
-        {
-            displaced = *wanted;
-            displaced.loc_id = held.loc_id;
-            displaced.shape = held.shape;
-            displaced.angle = held.angle;
-            has_displaced = 1;
-            app_mapeditor_state(app)->edit.ghost.occupant_next = WorldEdit_PlacementNext(wb, occupant);
-            WorldBuilder_LocRemove(wb, occupant);
-        }
+        held->occupant = locs->locs[at];
+        displaced.loc_id = held->occupant.loc_id;
+        displaced.angle = held->occupant.orientation;
+        app_ghost_note(app, &held->occupant, world_x, world_z);
+        locs->locs[at] = loc;
+        MapEditorGhost_Place(&app->map_editor->map_ghost, wanted, &displaced);
     }
-    place.scene_x = wanted->scene_x;
-    place.scene_z = wanted->scene_z;
-    place.level = wanted->level;
-    place.loc_id = wanted->loc_id;
-    place.shape = wanted->shape;
-    place.angle = wanted->angle;
-    app_mapeditor_state(app)->edit.ghost.ghost_handle = WorldBuilder_LocPlace(wb, &place);
-    app_mapeditor_state(app)->edit.ghost.occupant_handle = has_displaced ? occupant : WORLD_BUILDER_HANDLE_NONE;
-    app_mapeditor_state(app)->edit.ghost.bake_serial = WorldEdit_BakeSerial(wb);
-    (void)WorldBuilder_Flush(wb);
-    MapEditorGhost_Place(&app->map_editor->map_ghost, wanted, has_displaced ? &displaced : NULL);
+    else
+    {
+        locs->locs =
+            ToriMem_Realloc(ToriMem_Assets(), locs->locs, (size_t)(at + 1) * sizeof(*locs->locs));
+        assert(locs->locs);
+        locs->locs[at] = loc;
+        locs->locs_count = at + 1;
+        MapEditorGhost_Place(&app->map_editor->map_ghost, wanted, NULL);
+    }
+    app_ghost_note(app, &loc, world_x, world_z);
     return 1;
 }
 
@@ -6236,42 +5974,11 @@ app_map_editor_ghost_update(struct App* app)
 
         if( want && !app->map_editor->map_ghost.active )
         {
-            if( app_map_editor_ghost_is_edit(app) )
-            {
-                if( app_map_editor_ghost_place_edit(app, &wanted) )
-                    RedrawRequest_Raise(&app->redraw_request);
-            }
-            else
-            {
-                struct MapEditorGhostSpec displaced;
-                bool has_displaced = false;
-
-                /* Whoever holds this slot is about to be replaced; remember
-                 * them, read BEFORE the add is queued. */
-                if( app->world )
-                {
-                    int const occ = World_SceneryFindAt(
-                        app->world, wanted.scene_x, wanted.scene_z, level, shape);
-                    if( occ >= 0 )
-                    {
-                        struct WorldEntity_Scenery const* occupant =
-                            World_EntityPoolGet(&app->world->entities.scenery, occ);
-                        if( occupant )
-                        {
-                            has_displaced = true;
-                            displaced = wanted;
-                            displaced.loc_id = occupant->loc_id;
-                            displaced.shape = occupant->shape;
-                            displaced.angle = occupant->angle;
-                        }
-                    }
-                }
-                App_WorldLocChange(app, wanted.scene_x, wanted.scene_z, level, id, shape, angle);
-                MapEditorGhost_Place(
-                    &app->map_editor->map_ghost, &wanted, has_displaced ? &displaced : NULL);
+            if( app->world && app->provider && app_map_editor_ghost_place(app, &wanted) )
                 RedrawRequest_Raise(&app->redraw_request);
-            }
         }
+        /* One change, whether it moved, came or went. */
+        app_world_edits_show(app, &app_mapeditor_state(app)->edit.changed);
     }
 
     /* Translucency, once a placement has produced an element. Written onto

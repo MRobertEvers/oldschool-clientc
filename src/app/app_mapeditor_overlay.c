@@ -30,7 +30,6 @@
 #include "editor/panels/edpanel_ops.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "editor/panels/edpanels.h"
-#include "engine/world_builder/edit/world_edit.h"
 #include "mem/torirs_mem.h"
 #include "engine/world_builder/scenery_element.h"
 
@@ -975,9 +974,7 @@ app_overlay_tile_grid_on(
 {
     if( !square->loaded || !edp_tile_grid_shows(ui, square->loc_count) )
         return 0;
-    if( app->world_builder && WorldBuilder_GetLayout(app->world_builder) == WORLD_BUILDER_LAYOUT_EDIT )
-        return WorldEdit_SquareInWindow(app->world_builder, square->map_x, square->map_z);
-    return 1;
+    return app_world_has_square(app, square->map_x, square->map_z);
 }
 
 /** The open square holding scene tile (sx, sz) when the grid shows on it,
@@ -1845,7 +1842,7 @@ static struct
     struct World const* world;
     int base_x;
     int base_z;
-    uint32_t bake_serial;
+    uint32_t load_seq;
     /* The focus the state held after this view last wrote it. */
     int focus_valid;
     int focus_x;
@@ -2129,19 +2126,18 @@ app_map_editor_view_frame(struct App* app)
     s_view_seen.layers = link->state.layers;
     (void)EditorViewStateLink_Tick(link, app->map_editor->session, app_view_now_ms());
 
-    /* Stale rasters: a rebake (a link-below change rebuilds the window) or
-     * a window that moved invalidates them all; a cheap edit marked its own
-     * squares (app_map_editor_collision_mark_square). */
+    /* Stale rasters: a window made whole or one that moved invalidates them all; an
+     * edit marked its own squares (app_map_editor_collision_mark_square). */
     if( app->world )
     {
-        uint32_t const bake = app->world_builder ? WorldEdit_BakeSerial(app->world_builder) : 0;
+        uint32_t const made = app->world->load_seq;
         if( app->world != s_view_seen.world || app->world->_base_tile_x != s_view_seen.base_x
-            || app->world->_base_tile_z != s_view_seen.base_z || bake != s_view_seen.bake_serial )
+            || app->world->_base_tile_z != s_view_seen.base_z || made != s_view_seen.load_seq )
             EditorCollCache_MarkAll(EditorCollCache_Process());
         s_view_seen.world = app->world;
         s_view_seen.base_x = app->world->_base_tile_x;
         s_view_seen.base_z = app->world->_base_tile_z;
-        s_view_seen.bake_serial = bake;
+        s_view_seen.load_seq = made;
     }
 }
 

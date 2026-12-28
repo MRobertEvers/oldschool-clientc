@@ -583,9 +583,9 @@ Editor_StrokeEnd(struct Editor* editor);
 /**
  * Apply every pending broadcast from the server to the mirror: other
  * clients' edits, save confirmations, and this Client's shared-state
- * changes (forwarded to `on_state`). Editor_DrainRebuilds calls this, so a
- * session that rebuilds each frame is always current; call it directly when
- * acting on the mirror outside that cadence.
+ * changes (forwarded to `on_state`). Once a frame, before what the documents
+ * changed is shown (app_map_editor.c), and before acting on the mirror outside
+ * that cadence.
  */
 int
 Editor_PumpFacts(struct Editor* editor);
@@ -606,20 +606,6 @@ Editor_SetStateCallback(
     struct Editor* editor,
     void (*on_state)(void* user_data, uint32_t key, const int32_t* values, int count),
     void* user_data);
-
-/**
- * Push the document's current derivation of every queued square back into the
- * provider and clear the queue.
- *
- * Returns the squares that need a world rebuild as (map_x, map_z) pairs, so
- * the caller can hand them to the load path. Call once per frame.
- */
-int
-Editor_DrainRebuilds(
-    struct Editor* editor,
-    struct CacheProvider* provider,
-    int* out_coords,
-    int max);
 
 /**
  * Write every dirty document back to the content tree as text.

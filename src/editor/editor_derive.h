@@ -40,7 +40,7 @@ Editor_SquareDeriveTerrain(
 
 /**
  * One tile of a square, derived exactly as Editor_SquareDeriveTerrain derives
- * it -- the per-tile form the EDIT world's tile_set takes.
+ * it.
  *
  * A tile's resolved height depends on nothing but its own column: Perlin noise
  * at its absolute coordinates on level 0, the level below plus its own

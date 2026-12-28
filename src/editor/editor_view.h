@@ -13,7 +13,7 @@
  *
  * (or the web's ?editor_view=1&maped=wss://...&group=<id>) -- that opens no
  * game connection, joins the main window's Client as ROLE_VIEWER, builds the
- * EDIT world from the text the server sends, and shows the thin toolbar this
+ * world from the text the server sends, and shows the thin toolbar this
  * file builds instead of the command panels: level cap, layer toggles, follow
  * selection, camera presets, broadcast/follow camera, "Open panels".
  *

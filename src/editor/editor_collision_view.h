@@ -5,7 +5,7 @@
  * The collision layers of the World view (design doc "Collision layers",
  * "Drawing", "Changing collision"): one RASTER per map square per level,
  * built from the editor's own collision (computed locally from the open
- * documents after each edit, world_edit.u.c we_restamp_collision), and the
+ * documents after each edit, World_Patch), and the
  * "why is this tile blocked" INSPECTOR.
  *
  * A raster cell is the tile's collision word sorted into the layers the view

@@ -759,7 +759,7 @@ Task_WorldLoad_Run(
     PT_WORLD_LOAD_WAIT();
     world_load_note_outcomes(self);
 
-    TORIRS_LOG("world_load: %d chunks, %d underlays, %d overlays, %d textures, %d locs, %d models, "
+    TORI_TELEM_LINE(REBUILD_TIMING, "world_load: %d chunks, %d underlays, %d overlays, %d textures, %d locs, %d models, "
         "%d seqs\n",
         self->chunk_count,
         self->underlays.count,

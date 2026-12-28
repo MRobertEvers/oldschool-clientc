@@ -11,10 +11,6 @@
  * --maped and --maped-group rewrite it before App_Init copies it. A zeroed one
  * is every boot that is not an editor boot.
  *
- * `[world:boot] layout=` / --world-layout is not here: any manifest and the
- * command line can choose the edit layout without an editor (AppConfig
- * world_layout).
- *
  * This header names no App: it is plain data plus the presence tests.
  */
 

@@ -5,7 +5,7 @@
 # an embedded ToriRSMapEd serving them, the world-free halves of the World's
 # drags (editor/panels/edpanel_ops.h, edp_run_* and edp_select_*) driven as
 # the drag drives them. Links the client's objects minus main.o, as
-# test-editor-groups does. The STATIC-rebake check over real squares is in
+# test-editor-groups does. The check over real squares is in
 # test-edit-world (it needs the content tree).
 #
 # Included BEFORE OBJ_DIR and CFLAGS exist (see tools-panels.mk): rule lines
