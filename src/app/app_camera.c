@@ -48,6 +48,21 @@ app_world_clamp_pitch(
 }
 
 void
+app_world_picture_camera(
+    struct App const* app,
+    struct WorldPictureCamera* out)
+{
+    struct App_WorldView const* view;
+    struct WorldCameraLimits limits;
+
+    assert(app);
+    assert(out);
+    view = app->world_views.frame;
+    limits = app_world_camera_limits(app);
+    WorldPictureCamera_Make(out, &view->world_camera, &view->world_camera_pos, &app->cam_script, &limits);
+}
+
+void
 app_camera_move_forward(
     struct App* app,
     int amount)

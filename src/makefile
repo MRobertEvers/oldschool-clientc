@@ -1323,6 +1323,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	editor/map_editor_app.c \
 	editor/hover_footprint.c \
 	render/world_camera_orbit.c \
+	render/world_picture_camera.c \
 	net/rev/revpacket.c \
 	net/rev/packets/pkt_player_appearance.c \
 	net/rev/gameproto_rev_params.c \
@@ -3005,6 +3006,7 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-loc-tasks
 	$(MAKE) test-proj-spawn-latch
 	$(MAKE) test-cam-script
+	$(MAKE) test-world-picture-camera
 	$(MAKE) test-rs-event-ring
 	$(MAKE) test-rs-server-state
 	$(MAKE) test-pending
@@ -3600,6 +3602,16 @@ test-cam-script: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/cam_script_test$(PLATFORM_EXE_SUFFIX) \
 		render/test/cam_script_test.c render/cam_script.c $(LDFLAGS)
 	./$(OBJ_DIR)/cam_script_test$(PLATFORM_EXE_SUFFIX)
+
+# The camera a picture is drawn with: the still camera moved by the shake's roll,
+# and the still camera left alone. A shake that never reached the picture looked
+# like no shake at all for five months.
+.PHONY: test-world-picture-camera
+test-world-picture-camera: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/world_picture_camera_test$(PLATFORM_EXE_SUFFIX) \
+		render/test/world_picture_camera_test.c render/world_picture_camera.c render/cam_script.c \
+		render/world_camera_orbit.c $(LDFLAGS)
+	./$(OBJ_DIR)/world_picture_camera_test$(PLATFORM_EXE_SUFFIX)
 
 # The one event vocabulary and ring both clients keep (game/rs_event_ring.h):
 # the Lua-visible names, stamp order, a re-poll from the returned serial, the

@@ -15,6 +15,7 @@ app_world_roof_check(struct App* app);
 static void
 app_update_painter_cull(
     struct App* app,
+    struct WorldPictureCamera const* eye,
     int cam_sx,
     int cam_sz);
 
@@ -99,6 +100,7 @@ app_world_roof_check(struct App* app)
 static void
 app_update_painter_cull(
     struct App* app,
+    struct WorldPictureCamera const* eye,
     int cam_sx,
     int cam_sz)
 {
@@ -122,6 +124,7 @@ app_update_painter_cull(
     struct PaintersCullSpanParams params;
 
     assert(app);
+    assert(eye);
     world = app->world;
     if( !world || !app->world_builder->paint->painter )
         return;
@@ -197,8 +200,8 @@ app_update_painter_cull(
     {
         center_sx = cam_sx;
         center_sz = cam_sz;
-        anchor_x = app->world_views.frame->world_camera_pos.x;
-        anchor_z = app->world_views.frame->world_camera_pos.z;
+        anchor_x = eye->pos.x;
+        anchor_z = eye->pos.z;
         painter_set_draw_center(painter, -1, -1);
     }
 
@@ -209,9 +212,9 @@ app_update_painter_cull(
             level = player->grid_position.level;
     }
     eye_height =
-        app_world_height(app, anchor_x, anchor_z, level) - app->world_views.frame->world_camera_pos.y;
+        app_world_height(app, anchor_x, anchor_z, level) - eye->pos.y;
 
-    near_z = app->world_views.frame->world_camera.near_plane_z;
+    near_z = eye->camera.near_plane_z;
     if( near_z < 1 )
         near_z = 50;
     /* Far clip = drawDistance * 210 (deob class243.method4457). Covers the
@@ -249,9 +252,9 @@ app_update_painter_cull(
                 vw,
                 vh,
                 toridraw_projection_cot16(
-                    app->world_views.frame->world_camera.projection_mode,
-                    app->world_views.frame->world_camera.projection_scale,
-                    app->world_views.frame->world_camera.fov_rpi2048),
+                    eye->camera.projection_mode,
+                    eye->camera.projection_scale,
+                    eye->camera.fov_rpi2048),
                 &trig);
             clock_gettime(CLOCK_MONOTONIC, &t1);
         }
@@ -262,14 +265,14 @@ app_update_painter_cull(
             (uint64_t)(t1.tv_sec - t0.tv_sec) * 1000000000ull + (uint64_t)(t1.tv_nsec - t0.tv_nsec);
 
         slice_n = painters_cullmap_slice_visible_count(
-            cm, app->world_views.frame->world_camera.pitch, app->world_views.frame->world_camera.yaw);
+            cm, eye->camera.pitch, eye->camera.yaw);
         if( slice_n <= 0 )
         {
             TORIRS_LOG(
                 "painter_cullmap: bake empty for pitch=%d yaw=%d near=%d %dx%d "
                 "(%.2f ms) — keeping nocull\n",
-                app->world_views.frame->world_camera.pitch,
-                app->world_views.frame->world_camera.yaw,
+                eye->camera.pitch,
+                eye->camera.yaw,
                 near_z,
                 vw,
                 vh,
@@ -313,8 +316,8 @@ app_update_painter_cull(
         painter_set_cullmap(painter, app->world_builder->paint->cullmap);
     }
 
-    params.pitch = app->world_views.frame->world_camera.pitch;
-    params.yaw = app->world_views.frame->world_camera.yaw & 0x7ff;
+    params.pitch = eye->camera.pitch;
+    params.yaw = eye->camera.yaw & 0x7ff;
     params.eye_height = eye_height;
     params.y_lo = PCULL_FRUSTUM_Y_START;
     params.y_hi = PCULL_FRUSTUM_Y_END;
@@ -324,9 +327,9 @@ app_update_painter_cull(
     params.screen_height = vh;
     /* Same values the frame will be drawn with; the cull frustum must not
      * assume a different projection scale than the rasterizer uses. */
-    params.projection_mode = app->world_views.frame->world_camera.projection_mode;
-    params.projection_scale = app->world_views.frame->world_camera.projection_scale;
-    params.fov_rpi2048 = app->world_views.frame->world_camera.fov_rpi2048;
+    params.projection_mode = eye->camera.projection_mode;
+    params.projection_scale = eye->camera.projection_scale;
+    params.fov_rpi2048 = eye->camera.fov_rpi2048;
     /* Eye-relative row range covering the draw box around the orbit centre. */
     params.dz_min = (center_sz - radius) - cam_sz - 2;
     params.dz_max = (center_sz + radius) - cam_sz + 2;
@@ -340,74 +343,87 @@ app_update_painter_cull(
     (void)center_sx;
 }
 
+/* TORIRS_WEDGE_CAM=x,y,z,pitch,yaw — pin the eye so a draw-order capture can
+ * be taken at the same camera as the instrumented official client. Pitch/yaw
+ * are the C client's 2048-per-turn units (the official's 16384-per-turn value
+ * divided by 8). Off unless the env var is set; when set it is re-applied every
+ * frame *before* anything reads the camera, so the painter, the occluders and
+ * the frame the renderer draws all agree. Ordering telemetry is worthless if
+ * the two clients look from different places (the C settled eye is two tiles
+ * farther in z than the official's, and the bucket traversal is centred on the
+ * camera tile). */
+static void
+app_world_wedge_camera(struct App* app)
+{
+    static int resolved = 0;
+    static int have = 0;
+    static int have_path = 0;
+    static int px, py, pz, ppitch, pyaw;
+    static struct ToriRS_WedgeCameraPath path;
+    if( !resolved )
+    {
+        char const* wc = getenv("TORIRS_WEDGE_CAM");
+        char const* wp = getenv("TORIRS_WEDGE_CAM_PATH");
+        resolved = 1;
+        /* The path wins where a scene sets both: TORIRS_WEDGE_CAM is then
+         * the still the route was authored from, and the route is the
+         * thing being measured. */
+        if( wp && wp[0] )
+        {
+            if( ToriRS_WedgeCameraPathParse(wp, &path) )
+                have_path = 1;
+            else
+                /* Once, at resolve time, never per frame. Loud because the
+                 * alternative is a mistyped route silently measuring a
+                 * still camera and reporting a number that looks fine. */
+                TORIRS_ERR(
+                    "TORIRS_WEDGE_CAM_PATH: cannot parse, camera not "
+                    "moving: %s\n",
+                    wp);
+        }
+        if( wc && sscanf(wc, "%d,%d,%d,%d,%d", &px, &py, &pz, &ppitch, &pyaw) == 5 )
+            have = 1;
+    }
+    if( have_path )
+    {
+        struct ToriRS_WedgeCameraKey key;
+        ToriRS_WedgeCameraPathEval(&path, g_torirs_frame_no, &key);
+        app->world_views.frame->world_camera_pos.x = key.x;
+        app->world_views.frame->world_camera_pos.y = key.y;
+        app->world_views.frame->world_camera_pos.z = key.z;
+        app->world_views.frame->world_camera.pitch = key.pitch;
+        app->world_views.frame->world_camera.yaw = key.yaw;
+    }
+    else if( have )
+    {
+        app->world_views.frame->world_camera_pos.x = px;
+        app->world_views.frame->world_camera_pos.y = py;
+        app->world_views.frame->world_camera_pos.z = pz;
+        app->world_views.frame->world_camera.pitch = ppitch;
+        app->world_views.frame->world_camera.yaw = pyaw;
+    }
+}
+
 void
 app_world_paint(struct App* app)
 {
-    /* TORIRS_WEDGE_CAM=x,y,z,pitch,yaw — pin the eye so a draw-order capture can
-     * be taken at the same camera as the instrumented official client. Pitch/yaw
-     * are the C client's 2048-per-turn units (the official's 16384-per-turn value
-     * divided by 8). Off unless the env var is set; when set it is re-applied every
-     * frame *before* anything reads the camera, so the painter, the occluders and
-     * the frame the renderer draws all agree. Ordering telemetry is worthless if
-     * the two clients look from different places (the C settled eye is two tiles
-     * farther in z than the official's, and the bucket traversal is centred on the
-     * camera tile). */
-    {
-        static int resolved = 0;
-        static int have = 0;
-        static int have_path = 0;
-        static int px, py, pz, ppitch, pyaw;
-        static struct ToriRS_WedgeCameraPath path;
-        if( !resolved )
-        {
-            char const* wc = getenv("TORIRS_WEDGE_CAM");
-            char const* wp = getenv("TORIRS_WEDGE_CAM_PATH");
-            resolved = 1;
-            /* The path wins where a scene sets both: TORIRS_WEDGE_CAM is then
-             * the still the route was authored from, and the route is the
-             * thing being measured. */
-            if( wp && wp[0] )
-            {
-                if( ToriRS_WedgeCameraPathParse(wp, &path) )
-                    have_path = 1;
-                else
-                    /* Once, at resolve time, never per frame. Loud because the
-                     * alternative is a mistyped route silently measuring a
-                     * still camera and reporting a number that looks fine. */
-                    TORIRS_ERR(
-                        "TORIRS_WEDGE_CAM_PATH: cannot parse, camera not "
-                        "moving: %s\n",
-                        wp);
-            }
-            if( wc && sscanf(wc, "%d,%d,%d,%d,%d", &px, &py, &pz, &ppitch, &pyaw) == 5 )
-                have = 1;
-        }
-        if( have_path )
-        {
-            struct ToriRS_WedgeCameraKey key;
-            ToriRS_WedgeCameraPathEval(&path, g_torirs_frame_no, &key);
-            app->world_views.frame->world_camera_pos.x = key.x;
-            app->world_views.frame->world_camera_pos.y = key.y;
-            app->world_views.frame->world_camera_pos.z = key.z;
-            app->world_views.frame->world_camera.pitch = key.pitch;
-            app->world_views.frame->world_camera.yaw = key.yaw;
-        }
-        else if( have )
-        {
-            app->world_views.frame->world_camera_pos.x = px;
-            app->world_views.frame->world_camera_pos.y = py;
-            app->world_views.frame->world_camera_pos.z = pz;
-            app->world_views.frame->world_camera.pitch = ppitch;
-            app->world_views.frame->world_camera.yaw = pyaw;
-        }
-    }
+    struct WorldPictureCamera eye;
+
+    app_world_wedge_camera(app);
+    /* The roll. One view (headless, or no script attached): every paint rolls,
+     * exactly as it always has. Two views (the runner camera split): the
+     * offscreen runner frame and the presented frame of one loop iteration
+     * share ONE roll -- the offscreen frame consumes no rand() of its own and
+     * does not advance the shake's cycle (cam_script.shake_roll). */
+    CamScript_RollShake(&app->cam_script, app->world_views.split.attached, (uint64_t)g_torirs_frame_no);
+    app_world_picture_camera(app, &eye);
 
     /* >>7, not /128: the orbit eye can sit at negative coords past the scene
      * edge, and truncation toward zero would mis-seed the bucket flood-fill
      * origin by a tile. Clamp into the scene — the bucket's distance metric
      * and adjacency tests assume an in-bounds origin. */
-    int cam_sx = app->world_views.frame->world_camera_pos.x >> 7;
-    int cam_sz = app->world_views.frame->world_camera_pos.z >> 7;
+    int cam_sx = eye.pos.x >> 7;
+    int cam_sz = eye.pos.z >> 7;
     int cam_slevel = 0; /* painter_paint_bucket ignores it (iterates levels) */
     if( app->world )
     {
@@ -431,8 +447,11 @@ app_world_paint(struct App* app)
     if( !level_mask )
         level_mask = 0xF;
     /* Roof hiding: the per-frame camera->player roofCheck caps the top drawn
-     * level; config (RevConfig levels=) can still restrict further. */
-    level_mask &= (uint8_t)((1u << (app_world_roof_check(app) + 1)) - 1);
+     * level; config (RevConfig levels=) can still restrict further. Asked once,
+     * of the still camera: the reference takes it before it adds the shake
+     * (osrs239 class71.java:43-50). */
+    int const roof_level = app_world_roof_check(app);
+    level_mask &= (uint8_t)((1u << (roof_level + 1)) - 1);
     /* The map editor's view state (editor/editor_view_state.h) REPLACES the
      * mask rather than narrowing it: the point of its level and roof modes is
      * to see a plane the ordinary rules would hide, and an AND could only ever
@@ -443,82 +462,23 @@ app_world_paint(struct App* app)
     uint8_t const editor_vis_mask = (uint8_t)app_map_editor_view_state_mask(app);
     if( editor_vis_mask )
         level_mask = editor_vis_mask;
-    /* CAM_SHAKE jitter (reference Client-TS 4448): each axis is a sine plus a
-     * random spread, and all five compound. It displaces the camera for this
-     * frame's draw only — the base position is restored below, or the y axis
-     * would ratchet the eye away a little more every frame. */
-    int shake_x = app->world_views.frame->world_camera_pos.x;
-    int shake_y = app->world_views.frame->world_camera_pos.y;
-    int shake_z = app->world_views.frame->world_camera_pos.z;
-    int shake_pitch = app->world_views.frame->world_camera.pitch;
-    int shake_yaw = app->world_views.frame->world_camera.yaw;
-    /* The roll. One view (headless, or no script attached): every paint rolls,
-     * exactly as it always has. Two views (the runner camera split): the
-     * offscreen runner frame and the presented frame of one loop iteration
-     * share ONE roll -- the offscreen frame consumes no rand() of its own and
-     * does not advance the shake's cycle (cam_script.shake_roll). */
-    CamScript_RollShake(&app->cam_script, app->world_views.split.attached, (uint64_t)g_torirs_frame_no);
-    for( int axis = 0; axis < 5; axis++ )
-    {
-        int jitter;
-        if( !CamScript_ShakeJitter(&app->cam_script, axis, &jitter) )
-            continue;
-        switch( axis )
-        {
-        case 0:
-            app->world_views.frame->world_camera_pos.x += jitter;
-            cam_sx = app->world_views.frame->world_camera_pos.x >> 7;
-            break;
-        case 1:
-            app->world_views.frame->world_camera_pos.y += jitter;
-            break;
-        case 2:
-            app->world_views.frame->world_camera_pos.z += jitter;
-            cam_sz = app->world_views.frame->world_camera_pos.z >> 7;
-            break;
-        case 3:
-            app->world_views.frame->world_camera.yaw =
-                (app->world_views.frame->world_camera.yaw + jitter) & 0x7ff;
-            break;
-        case 4:
-            app->world_views.frame->world_camera.pitch =
-                app_world_clamp_pitch(app, app->world_views.frame->world_camera.pitch + jitter);
-            break;
-        default:
-            break;
-        }
-    }
-    if( app->world )
-    {
-        int max_tile = app->world->_scene_size - 1;
-        if( cam_sx < 0 )
-            cam_sx = 0;
-        if( cam_sx > max_tile )
-            cam_sx = max_tile;
-        if( cam_sz < 0 )
-            cam_sz = 0;
-        if( cam_sz > max_tile )
-            cam_sz = max_tile;
-    }
     painter_set_camera_angles(
         app->world_builder->paint->painter,
-        app->world_views.frame->world_camera.pitch,
-        app->world_views.frame->world_camera.yaw);
+        eye.camera.pitch,
+        eye.camera.yaw);
     painter_set_level_mask(app->world_builder->paint->painter, level_mask);
 
-    /* World entities (SAILING_PLAN C3): the eye is only final here — WEDGE_CAM
-     * has been applied and the shake added, and both are undone right after the
-     * paint — so this is the one place a boat-space camera can be derived.
-     * Once per boat per frame, not once per descent. */
+    /* World entities (SAILING_PLAN C3): each boat's own camera, derived from the
+     * picture's. Once per boat per frame, not once per descent. */
     app_wev_bind_view_cameras(
         app,
-        app->world_views.frame->world_camera.pitch,
-        app->world_views.frame->world_camera.yaw,
-        app->world_views.frame->world_camera_pos.x,
-        app->world_views.frame->world_camera_pos.y,
-        app->world_views.frame->world_camera_pos.z);
+        eye.camera.pitch,
+        eye.camera.yaw,
+        eye.pos.x,
+        eye.pos.y,
+        eye.pos.z);
 
-    app_update_painter_cull(app, cam_sx, cam_sz);
+    app_update_painter_cull(app, &eye, cam_sx, cam_sz);
 
     /* Planar occluders: project shadows for this eye. TORIRS_OCCLUDERS=0
      * disables (mirrors TORIRS_PAINTER_NOCULL=1). Default is on. */
@@ -528,7 +488,7 @@ app_world_paint(struct App* app)
         int occ_off = env_occ && env_occ[0] == '0' && env_occ[1] == '\0';
         if( occ && !occ_off )
         {
-            int top_level = app_world_roof_check(app);
+            int top_level = roof_level;
             /* The occluder set is bucketed by the top level being drawn --
              * bucket N holds every surface spanning levels 0..N. The Vis row
              * replaced the painter's level mask above, so the bucket has to
@@ -548,15 +508,15 @@ app_world_paint(struct App* app)
              * select_for_camera so it lines up with the painter's cam_sx/sz. */
             scene_occluders_select_for_camera(
                 occ,
-                app->world_views.frame->world_camera_pos.x,
-                app->world_views.frame->world_camera_pos.y,
-                app->world_views.frame->world_camera_pos.z,
+                eye.pos.x,
+                eye.pos.y,
+                eye.pos.z,
                 top_level,
                 painter_get_draw_distance(app->world_builder->paint->painter),
                 painter_get_cullspan(app->world_builder->paint->painter),
                 NULL,
-                app->world_views.frame->world_camera.pitch,
-                app->world_views.frame->world_camera.yaw);
+                eye.camera.pitch,
+                eye.camera.yaw);
             if( torirs_env_occluders_debug() )
             {
                 static int s_logged;
@@ -581,9 +541,9 @@ app_world_paint(struct App* app)
                         n_wall,
                         n_floor,
                         occ->active_count,
-                        app->world_views.frame->world_camera_pos.x,
-                        app->world_views.frame->world_camera_pos.y,
-                        app->world_views.frame->world_camera_pos.z,
+                        eye.pos.x,
+                        eye.pos.y,
+                        eye.pos.z,
                         occ->camera_sx,
                         occ->camera_sz);
                 }
@@ -598,9 +558,9 @@ app_world_paint(struct App* app)
     /* Draw-order telemetry (TORIRS_WEDGELOG): hand the painter the eye and world
      * viewport it is about to paint with, for the log header. No-op otherwise. */
     PAINTER_DBG_WEDGE_SET_EYE(
-        app->world_views.frame->world_camera_pos.x,
-        app->world_views.frame->world_camera_pos.y,
-        app->world_views.frame->world_camera_pos.z,
+        eye.pos.x,
+        eye.pos.y,
+        eye.pos.z,
         app->world_views.emit_valid ? app->world_views.emit_desc.w : 0,
         app->world_views.emit_valid ? app->world_views.emit_desc.h : 0);
 
@@ -629,12 +589,6 @@ app_world_paint(struct App* app)
     if( RenderMode_World(&app->render_mode) != TORIRS_WORLD_DEPTH )
         app_wev_order_parent_ground(app);
 
-    app->world_views.frame->world_camera_pos.x = shake_x;
-    app->world_views.frame->world_camera_pos.y = shake_y;
-    app->world_views.frame->world_camera_pos.z = shake_z;
-    app->world_views.frame->world_camera.pitch = shake_pitch;
-    app->world_views.frame->world_camera.yaw = shake_yaw;
-
     /* TORIRS_PAINT_DEBUG: what the painter actually emitted this frame, by kind.
      * Scene elements existing is not the same as being painted — the bucket
      * flood-fill, the level mask and the cull map each drop work silently. */
@@ -654,7 +608,7 @@ app_world_paint(struct App* app)
             app->world_views.frame->world_camera.pitch,
             app->world_views.frame->world_camera.yaw,
             level_mask,
-            app_world_roof_check(app),
+            roof_level,
             app->painter_buffer->command_count);
         for( int k = 0; k < 16; k++ )
             if( by_kind[k] )
