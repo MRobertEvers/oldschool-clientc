@@ -355,6 +355,7 @@ app_task_order_begin(struct App* app)
     app->frame_runner.prof.order = &order;
     app->background_runner.prof.order = &order;
     RS_Pending_ProfSetOrder(app->pending, &order);
+    CoopBridge_SetOrder(app->coop, &order);
 }
 
 static int
@@ -1029,7 +1030,7 @@ app_io_ledger(struct App* app)
     }
     /* From the gameframe on (a login's interface build included): the boot
      * and the title stream their whole world through the main queue. */
-    if( off || RS_ClientPhase_Screen(&app->phase) != APP_SCREEN_GAME || App_FrameLocked(app) )
+    if( off || RS_ClientPhase_Screen(&app->phase) != APP_SCREEN_GAME || !App_SlicesWork(app) )
         return NULL;
     return &app->ledger;
 }
@@ -1109,7 +1110,7 @@ app_unpack_when(
     int sequence;
     int waiting;
 
-    if( App_FrameLocked(app) )
+    if( !App_SlicesWork(app) )
         return COOP_NOW;
     if( !app_io_ledger(app) )
         return COOP_NOW_OR_AWAY;
@@ -1574,7 +1575,7 @@ app_deferred_step_landed(struct App* app)
     assert(app);
     if( !TaskRunner_HasLanded(&app->background_runner) || Ledger_Over(&app->ledger) )
         return;
-    app->background_runner.ledger = App_FrameLocked(app) ? NULL : &app->ledger;
+    app->background_runner.ledger = App_SlicesWork(app) ? &app->ledger : NULL;
     (void)TaskRunner_StepLanded(&app->background_runner, UINT64_MAX);
     app->background_runner.ledger = NULL;
 }
@@ -1918,7 +1919,7 @@ App_RunOnce(
     /* Outside the body, so that none of its early returns (a latched frame,
      * a boot) can starve the background queue. */
     app_slice_early(app);
-    if( alone && !App_FrameLocked(app) )
+    if( alone && App_SlicesWork(app) )
     {
         Ledger_Drawn(&app->ledger, 0);
         App_RunSliced(app);

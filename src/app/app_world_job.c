@@ -116,8 +116,7 @@ app_world_alone(struct App const* app)
 static uint64_t
 app_runner_clock(void* ud)
 {
-    (void)ud;
-    return PlatformWindow_TicksUs();
+    return app_slice_clock_us(ud);
 }
 
 /*
@@ -149,7 +148,7 @@ app_background_deadline(
     uint64_t slice_us)
 {
     assert(app);
-    if( App_FrameLocked(app) )
+    if( !App_SlicesWork(app) )
         return APP_BACKGROUND_DEADLINE_NEVER;
     return TaskRunner_Now(&app->background_runner) + slice_us;
 }
@@ -322,11 +321,11 @@ app_background_runner_init(struct App* app)
      * opens in can say where all of it went (rebuild_marks_first). */
     if( WorldBuilder_TimingOn() )
         RebuildFrameStats_Arm(&app->rebuild_frames);
-    TaskRunner_SetClock(&app->background_runner, app_runner_clock, NULL);
+    TaskRunner_SetClock(&app->background_runner, app_runner_clock, app);
     app_slice_init(app);
     /* The packet queue and the frame queue read the same clock. */
-    TaskRunner_SetClock(&app->frame_runner, app_runner_clock, NULL);
-    TaskRunner_SetClock(&app->packet_runner, app_runner_clock, NULL);
+    TaskRunner_SetClock(&app->frame_runner, app_runner_clock, app);
+    TaskRunner_SetClock(&app->packet_runner, app_runner_clock, app);
     {
         /* Telemetry's task_profile source (alias TORIRS_TASK_SLOW_MS). */
         char const* slow = ToriTelemetry_AliasValue("TORIRS_TASK_SLOW_MS");
@@ -345,6 +344,7 @@ app_background_runner_free(struct App* app)
     /* App_Shutdown cancelled the job before it freed the World and the
      * scene the job writes to. */
     assert(!app->world_job.pending);
+    app_priced_report(app);
     app_world_local_load_free(app);
     ToriRS_TaskQueue_Free(app->background_runner.queue);
     ToriRS_Pass_Free(app->background_runner.pass);
@@ -1102,10 +1102,10 @@ App_WorldJobPoll(struct App* app)
     /* The rig's window is so many frames, whatever is done. */
     if( app_world_job_window_held(app) )
         return 0;
-    /* In real time it comes between two frames. A frame-locked run whose window is
-     * full, or over (the rig's), has it here, before the pump's next pop: the packets
-     * that filled it decide that, no clock. */
-    if( !App_FrameLocked(app) || (!App_WorldWindowFull(app) && app_rebuild_rig_window_frames() < 0) )
+    /* Where work is sliced it comes between two frames. A run that does not slice, and whose
+     * window is full, or over (the rig's), has it here, before the pump's next pop: the
+     * packets that filled it decide that, no clock. */
+    if( App_SlicesWork(app) || (!App_WorldWindowFull(app) && app_rebuild_rig_window_frames() < 0) )
         return 0;
     app_world_job_finish(app);
     if( job->pending )
@@ -1338,7 +1338,7 @@ App_RunBackground(
     if( deadline_us <= t0 )
         deadline_us = t0 + 1;
     job = &app->world_job;
-    app->background_runner.ledger = App_FrameLocked(app) ? NULL : &app->ledger;
+    app->background_runner.ledger = App_SlicesWork(app) ? &app->ledger : NULL;
     (void)TaskRunner_RunUntil(&app->background_runner, deadline_us);
     app->background_runner.ledger = NULL;
     if( job->pending )
@@ -1447,7 +1447,7 @@ app_slice_all(struct App* app)
     bool any;
 
     assert(app);
-    assert(App_FrameLocked(app));
+    assert(!App_SlicesWork(app));
     do
     {
         any = app_slice_world(app);
@@ -1463,7 +1463,7 @@ app_slice_early(struct App* app)
     app_world_stream_frame(app);
     /* A frame-locked run leaves nothing: which frame a zone comes in, and which
      * pool slot a later allocation reuses, must not be the wall clock's choice. */
-    if( App_FrameLocked(app) )
+    if( !App_SlicesWork(app) )
         app_slice_all(app);
     else
         app_slice_queues(app, 1);
@@ -1473,7 +1473,7 @@ void
 App_RunSliced(struct App* app)
 {
     assert(app);
-    if( App_FrameLocked(app) )
+    if( !App_SlicesWork(app) )
         return;
     /* Reads the executor holds: the ledger's again, now the picture is out. */
     if( Platform_IO_BudgetHeld(app->frame_runner.px) > 0 )
@@ -1509,18 +1509,11 @@ app_slice_holding(struct App* app)
            (app->scene && ToriDraw_SceneWorldAwaited(app->scene));
 }
 
-static uint64_t
-app_slice_clock(void* ud)
-{
-    (void)ud;
-    return PlatformWindow_TicksUs();
-}
-
 void
 app_slice_init(struct App* app)
 {
     assert(app);
-    Ledger_Init(&app->ledger, app_slice_clock, NULL);
+    Ledger_Init(&app->ledger, app_runner_clock, app);
     for( int k = LEDGER_FIRST_LATE; k < LEDGER_KIND_COUNT; k++ )
         app->ledger.kind[k].late = true;
     /* The few whose first unit is a large one: a guess on the safe side, for
@@ -1535,6 +1528,7 @@ app_slice_init(struct App* app)
 #else
     app->ledger.gpu_bytes_per_ms = 960000;
 #endif
+    app_priced_init(app);
 }
 
 /* TORIRS_REBUILD_TIMING: what the ledger has learned by a commit, a kind's
@@ -1565,7 +1559,9 @@ App_FrameOpen(
     bool display_paced)
 {
     assert(app);
-    Ledger_SetCounted(&app->ledger, App_FrameLocked(app));
+    if( app_priced_frame(app) )
+        start_us = app_priced_frame_open(app);
+    Ledger_SetCounted(&app->ledger, !App_SlicesWork(app));
     app->ledger.display_paced = display_paced;
     app->ledger.holding = app_slice_holding(app);
     /* Frame locked, a world comes in over frames as it does on a clock: so many

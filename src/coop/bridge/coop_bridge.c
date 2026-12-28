@@ -8,9 +8,11 @@
 #include "mem/torirs_mem.h"
 #include "perf/long_frame.h"
 #include "platform/platform_worker_thread.h"
+#include "task_order.h"
 
 #include <assert.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 
 /* What the tasks on this thread may hold together (one is always let in). */
@@ -53,6 +55,8 @@ struct CoopBridge
     int at_once;
     int unpacks_sent;
     int unpacks_answered;
+    /* The order trace, in a TASK_PROFILING build that writes one. */
+    struct TaskOrder const* order;
     /* The queued task that steps the loop, and the one that lands. */
     struct ToriRS_Task* stepping;
     struct ToriRS_Task* landing;
@@ -181,16 +185,43 @@ step_fits(
     return run->sealed.work > 0u;
 }
 
+/* The order trace's line for a unit of a sealed task of `kind`, or for one that was
+ * refused (task_order.h). */
+static void
+trace_unit(
+    struct CoopBridge const* bridge,
+    int kind,
+    char const* result)
+{
+    char name[48];
+
+    if( !TASK_PROFILING || !bridge->order )
+        return;
+    snprintf(name, sizeof(name), "Sealed:%s", bridge->hub.here.kinds[kind].name);
+    TaskOrder_Step(bridge->order, "sealed", result, name);
+}
+
+static char const*
+step_name(enum CoopStep step)
+{
+    if( step == COOP_STEP_MORE )
+        return "more";
+    if( step == COOP_STEP_WAIT || step == COOP_STEP_WAIT_KEPT )
+        return "wait";
+    return step == COOP_STEP_DONE ? "done" : "error";
+}
+
 /* A unit of `run`; the unpacking among them is counted for a long frame. */
 static void
 step(
-    struct CoopLoop* here,
+    struct CoopBridge* bridge,
     struct CoopRun* run)
 {
-    int const unpacks = run->kind == COOP_KIND_ARCHIVE_UNPACK;
+    int const kind = run->kind;
+    int const unpacks = kind == COOP_KIND_ARCHIVE_UNPACK;
     uint64_t const t0 = unpacks ? LongFrame_Now() : 0u;
 
-    CoopLoop_Step(here, run);
+    trace_unit(bridge, kind, step_name(CoopLoop_Step(&bridge->hub.here, run)));
     if( unpacks )
         LongFrame_Archive(0u, t0);
 }
@@ -214,10 +245,11 @@ step_what_fits(
         if( !step_fits(here, run, slice, owed) )
         {
             skip |= 1u << run->kind;
+            trace_unit(bridge, run->kind, "spent");
             continue;
         }
         owed = 0;
-        step(here, run);
+        step(bridge, run);
         turn(bridge);
     }
     return skip != 0u;
@@ -527,7 +559,7 @@ turn(struct CoopBridge* bridge)
         urgent = CoopLoop_Next(&hub->here, 1, 0);
         if( !urgent )
             break;
-        step(&hub->here, urgent);
+        step(bridge, urgent);
     }
     to_library(bridge);
     start_reads(bridge);
@@ -592,6 +624,15 @@ CoopBridge_KeepHere(
 {
     assert(bridge);
     bridge->hub.dispatch.here_kinds |= 1u << kind;
+}
+
+void
+CoopBridge_SetOrder(
+    struct CoopBridge* bridge,
+    struct TaskOrder const* order)
+{
+    assert(bridge);
+    bridge->order = order;
 }
 
 void

@@ -276,7 +276,7 @@ void
 App_ContinuationsLand(struct App* app)
 {
     assert(app);
-    land(app, App_FrameLocked(app) ? NULL : &app->ledger);
+    land(app, App_SlicesWork(app) ? &app->ledger : NULL);
 }
 
 void

@@ -707,10 +707,10 @@ stream_commit(
     else
         app_world_job_commit(s->app, id, before);
     stream_stand_ins(s, region);
-    /* A frame-locked client does all of a rebuild inside the frame that asks for it: no
+    /* A client that does not slice does all of a rebuild inside the frame that asks for it: no
      * frame was drawn that a picture of the old world could be kept of
      * (render/viewport_blank.h), so what is near of the new one is in this frame's. */
-    if( App_FrameLocked(s->app) && s->view == WORLDVIEW_ROOT && s->picture == APP_WORLD_PICTURE_AS_IT_COMES )
+    if( !App_SlicesWork(s->app) && s->view == WORLDVIEW_ROOT && s->picture == APP_WORLD_PICTURE_AS_IT_COMES )
         s->picture = APP_WORLD_PICTURE_NEAR;
     RedrawRequest_Raise(&s->app->redraw_request);
 }
@@ -1116,7 +1116,7 @@ stream_start(struct AppWorldStream* s)
     struct WorldStreamCommand command = { .type = WORLD_STREAM_COMMAND_COUNT };
     struct Ledger starts;
 
-    if( s->retries || App_FrameLocked(s->app) )
+    if( s->retries || !App_SlicesWork(s->app) )
         return;
     Ledger_Init(&starts, stream_no_clock, NULL);
     Ledger_SetCounted(&starts, true);

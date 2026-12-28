@@ -25,6 +25,7 @@
 #include "coop/kinds/coop_kinds.h"
 
 struct CacheLibrary;
+struct TaskOrder;
 struct CoopBridge;
 struct ToriPlatform_WorkerThread;
 
@@ -56,6 +57,13 @@ CoopBridge_KeepHere(
     enum CoopKind kind);
 
 /* Accepts NULL. */
+/* Where a line for each unit of a sealed task on this thread is written
+ * (task_order.h), in a TASK_PROFILING build. Borrowed. */
+void
+CoopBridge_SetOrder(
+    struct CoopBridge* bridge,
+    struct TaskOrder const* order);
+
 void
 CoopBridge_Free(struct CoopBridge* bridge);
 

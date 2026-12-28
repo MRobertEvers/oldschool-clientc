@@ -114,8 +114,9 @@ CoopLoop_NextMissing(
     int* at,
     uint64_t* key);
 
-/* One unit of `run`, which is ready. It may be gone when this returns. */
-void
+/* One unit of `run`, which is ready, and what it came to. The run may be gone when
+ * this returns. */
+enum CoopStep
 CoopLoop_Step(
     struct CoopLoop* loop,
     struct CoopRun* run);

@@ -110,6 +110,18 @@ enum
 #define LEDGER_NO_LIMIT UINT32_MAX
 #define LEDGER_NO_KIND (-1)
 
+/*
+ * A CLOCK THAT IS COUNTED AND NOT READ, for a run that must slice its work the same
+ * way every time: a unit that is let through moves it on by its amount at its kind's
+ * price. It is the owner's (`now_us` of the ledger reads it), who moves it on for the
+ * frame's own work too. Every rule here is the same with it.
+ */
+struct LedgerPrices
+{
+    uint64_t now_ns;
+    uint32_t ns_per_amount[LEDGER_KINDS_MAX];
+};
+
 struct LedgerKind
 {
     /* The learned cost: 19 of 20 readings are under it. 0: never ran. */
@@ -125,12 +137,15 @@ struct LedgerKind
     uint32_t used_amount;
     /* Frames in a row it asked and nothing of it ran. */
     uint16_t idle_frames;
-    /* Asks refused, ever: for whoever counts them. */
-    uint32_t refused;
     /* Never before the picture. */
     bool late;
     bool wanted;
     bool ran;
+    /* Since the ledger was made: units let through, asks refused, and units let
+     * through though they did not fit. */
+    uint32_t units;
+    uint32_t refused;
+    uint32_t forced;
 };
 
 /* What a frame's sliced work came to: for the caller's traces. */
@@ -148,6 +163,8 @@ struct Ledger
     struct LedgerKind kind[LEDGER_KINDS_MAX];
     uint64_t (*now_us)(void* ud);
     void* now_ud;
+    /* NULL: the clock is a real one. */
+    struct LedgerPrices* prices;
     bool counted;
     /* The frame has nothing on the screen to keep smooth (the loading box):
      * the floor is half the period. */
@@ -193,6 +210,30 @@ struct Ledger
     struct LedgerFrame frame;
     struct LedgerFrame last;
 };
+
+/* A unit of `kind` is let through. */
+static inline void
+ledger_let_through(
+    struct Ledger* l,
+    struct LedgerKind* kind,
+    uint32_t amount)
+{
+    kind->used_amount += amount;
+    kind->ran = true;
+    kind->units++;
+    kind->forced += l->run_forced;
+    if( l->prices )
+        l->prices->now_ns += (uint64_t)amount * l->prices->ns_per_amount[kind - l->kind];
+}
+
+static inline void
+ledger_refuse(
+    struct Ledger* l,
+    struct LedgerKind* kind)
+{
+    l->frame.refused++;
+    kind->refused++;
+}
 
 /* `now_us`: the clock everything here is in, microseconds. */
 static inline void
@@ -499,12 +540,10 @@ ledger_ask_counted(
     uint64_t const limit = (uint64_t)kind->counted_amount + (begun ? kind->counted_over : 0u);
     if( kind->counted_amount != LEDGER_NO_LIMIT && kind->used_amount >= limit )
     {
-        l->frame.refused++;
-        kind->refused++;
+        ledger_refuse(l, kind);
         return false;
     }
-    kind->used_amount += amount;
-    kind->ran = true;
+    ledger_let_through(l, kind, amount);
     return true;
 }
 
@@ -534,16 +573,14 @@ ledger_ask(
         (gpu_bytes > 0 && l->frame.gpu_bytes > 0 &&
          (uint64_t)l->frame.gpu_bytes + gpu_bytes > Ledger_GpuBytesPerFrame(l)) )
     {
-        l->frame.refused++;
-        kind->refused++;
+        ledger_refuse(l, kind);
         return false;
     }
     if( !ledger_fits(l, cost) )
     {
         if( !l->drawn || l->forced || kind->idle_frames < LEDGER_STARVE_FRAMES )
         {
-            l->frame.refused++;
-            kind->refused++;
+            ledger_refuse(l, kind);
             return false;
         }
         l->forced = true;
@@ -553,8 +590,7 @@ ledger_ask(
     l->run_amount += amount;
     l->promised_us += cost;
     l->frame.gpu_bytes += gpu_bytes;
-    kind->used_amount += amount;
-    kind->ran = true;
+    ledger_let_through(l, kind, amount);
     return true;
 }
 
@@ -681,8 +717,7 @@ Ledger_AskUpTo(
     }
     if( amount < least )
     {
-        l->frame.refused++;
-        kind->refused++;
+        ledger_refuse(l, kind);
         return 0u;
     }
     l->run_kind = k;
@@ -691,8 +726,7 @@ Ledger_AskUpTo(
     l->frame.gpu_bytes += gpu_bytes;
     if( gpu_bytes > 0 )
         l->gpu_us = ledger_gpu_after(l, l->clock_us + l->promised_us, gpu_bytes);
-    kind->used_amount += amount;
-    kind->ran = true;
+    ledger_let_through(l, kind, amount);
     return amount;
 }
 

@@ -482,6 +482,60 @@ test_a_frame_ends_at_its_pace(void)
     }
 }
 
+static uint64_t
+priced_now(void* ud)
+{
+    return ((struct LedgerPrices*)ud)->now_ns / 1000u;
+}
+
+/* A clock that the units themselves move on: a frame fills up, refuses, and lets a
+ * starved kind through as over a real one, and the same way every time. */
+static void
+test_priced(void)
+{
+    uint32_t first_run[3] = { 0 };
+
+    for( int run = 0; run < 2; run++ )
+    {
+        struct LedgerPrices prices = { .now_ns = 5000000 };
+        struct Ledger l;
+        int most = 0;
+
+        prices.ns_per_amount[LEDGER_SMALL] = 100000;
+        prices.ns_per_amount[LEDGER_BUILD] = 40000000;
+        Ledger_Init(&l, priced_now, &prices);
+        l.prices = &prices;
+        for( int f = 0; f < 60; f++ )
+        {
+            uint64_t const begin = priced_now(&prices);
+            int units = 0;
+
+            Ledger_Open(&l, begin, PERIOD);
+            prices.now_ns += 4000u * 1000u;
+            Ledger_Drawn(&l, begin + PERIOD);
+            (void)Ledger_Ask(&l, LEDGER_BUILD, 1, 0);
+            for( ; units < 10000 && Ledger_Ask(&l, LEDGER_SMALL, 1, 0); )
+                units++;
+            Ledger_Done(&l);
+            most = units > most ? units : most;
+            if( priced_now(&prices) < begin + PERIOD )
+                prices.now_ns = (begin + PERIOD) * 1000u;
+        }
+        CHECK(most > 50 && most <= 127, "a frame of 0.1 ms units: %d", most);
+        CHECK(l.kind[LEDGER_SMALL].refused >= 55, "each full frame refuses: %u", l.kind[LEDGER_SMALL].refused);
+        CHECK(l.kind[LEDGER_BUILD].forced > 0, "one that fits in no frame is let through");
+        if( run == 0 )
+        {
+            first_run[0] = l.kind[LEDGER_SMALL].units;
+            first_run[1] = l.kind[LEDGER_BUILD].forced;
+            first_run[2] = l.kind[LEDGER_BUILD].refused;
+        }
+        CHECK(first_run[0] == l.kind[LEDGER_SMALL].units && first_run[1] == l.kind[LEDGER_BUILD].forced &&
+                  first_run[2] == l.kind[LEDGER_BUILD].refused,
+            "the same again");
+    }
+}
+
 static void
 test_the_clocks_step(void)
 {
@@ -629,6 +683,7 @@ main(void)
     test_few_clock_reads();
     test_counted();
     test_a_frame_ends_at_its_pace();
+    test_priced();
     test_the_clocks_step();
     test_work_that_can_be_cut();
     test_cut_work_is_starved_no_longer_than_it_says();

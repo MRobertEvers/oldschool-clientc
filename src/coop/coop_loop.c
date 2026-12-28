@@ -508,7 +508,7 @@ failure(
     return COOP_FAILED;
 }
 
-void
+enum CoopStep
 CoopLoop_Step(
     struct CoopLoop* loop,
     struct CoopRun* run)
@@ -566,6 +566,7 @@ CoopLoop_Step(
         ask(loop, run);
     else if( step == COOP_STEP_WAIT_KEPT )
         wait_kept(loop, run);
+    return step;
 }
 
 void

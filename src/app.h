@@ -924,6 +924,11 @@ struct App
         /* App_FrameOpen was called for the App_RunOnce to come: the host
          * gives the sliced work the rest of the frame itself. */
         int frame_open;
+        /* A frame-locked run that slices (app/app_priced_run.c): its clock, and the
+         * frames it has opened. */
+        int priced;
+        uint32_t priced_frames;
+        struct LedgerPrices prices;
     } slice;
     /* The platform's worker thread (platform/platform_worker_thread.h): the sealed
      * tasks'. */
@@ -3420,6 +3425,19 @@ App_FrameOpen(
     uint64_t start_us,
     uint32_t period_us,
     bool display_paced);
+
+/** Does this run slice its work: is what is left of a frame shared out, and
+ *  something put off to the next? Not one that is frame-locked, unless its time is
+ *  priced (app/app_priced_run.c). */
+int
+App_SlicesWork(struct App const* app);
+
+/** The frame's own work is done: when its sliced work is to end. `next_frame_us`,
+ *  when the next one is due, unless the run's time is priced. */
+uint64_t
+App_FrameWorkDone(
+    struct App* app,
+    uint64_t next_frame_us);
 
 void
 App_RunSliced(struct App* app);

@@ -1186,6 +1186,24 @@ App_RunBackground(
     struct App* app,
     uint64_t deadline_us);
 
+/* A frame-locked run that slices its work: app/app_priced_run.c. The clock the sliced work is given time by. */
+uint64_t
+app_slice_clock_us(struct App const* app);
+
+/* After the ledger. */
+void
+app_priced_init(struct App* app);
+
+/* Is this frame's time counted? Then when it begins. */
+int
+app_priced_frame(struct App const* app);
+
+uint64_t
+app_priced_frame_open(struct App* app);
+
+void
+app_priced_report(struct App const* app);
+
 /* The frame budget's hold filter (Platform_IO_SetHoldFilter; app_frame.c):
  * 0 for a SEQUENCE load's read, which is never held. */
 int

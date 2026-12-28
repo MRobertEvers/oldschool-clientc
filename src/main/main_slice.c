@@ -17,7 +17,8 @@
  * fill, and a small overrun costs no picture.
  *
  * A FRAME-LOCKED RUN has no sliced step: its sliced work is counted and done
- * inside the frame (app_slice_early).
+ * inside the frame (app_slice_early); but one whose time is priced has
+ * (app/app_priced_run.c).
  */
 #include "main/main_internal.h"
 
@@ -48,6 +49,7 @@ slice_run(
     struct Ledger* const ledger = &host->app.ledger;
     int starved;
 
+    next_frame_us = App_FrameWorkDone(&host->app, next_frame_us);
     Ledger_Drawn(ledger, Ledger_FrameEnd(ledger, next_frame_us));
     starved = Ledger_Starved(ledger);
     if( starved != LEDGER_NO_KIND )
@@ -101,7 +103,7 @@ MainSlice_Run(
     uint64_t next_frame_us)
 {
     assert(host);
-    if( GameClock_FrameLocked(&host->clock) )
+    if( !App_SlicesWork(&host->app) )
         return;
 #if defined(TORIRS_PLATFORM_WEB)
     slice_next_frame_us = next_frame_us;
