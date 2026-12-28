@@ -412,7 +412,7 @@ CamScript_Rebase(struct CamScript* cam);
  * window (in the old scene's tiles, app/app_scene_frame.c): every target --
  * the move and look tiles, the timed walks' ends and arc -- moves with it by
  * (dx, dz) tiles, as the entities do. The rebase itself happened at the
- * REBUILD, where a blocking rebuild does it. */
+ * REBUILD. */
 void
 CamScript_Shift(
     struct CamScript* cam,

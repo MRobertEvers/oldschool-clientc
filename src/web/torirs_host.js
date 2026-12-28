@@ -1499,7 +1499,7 @@
    *      it was an out-of-memory, and a value an older page kept (no reason
    *      recorded) goes on the first clean session. Any other death -- an
    *      assertion, a bug's abort -- sets nothing: one such abort marked the
-   *      owner's 32 GB Mac low-memory for good, every rebuild then in place
+   *      owner's 32 GB Mac low-memory for good
    *      (2026-12-02, DEFECTS WEB-LOWMEM-STICKY-AFTER-ANY-ABORT);
    *   4. otherwise off ('default').
    * An explicit ?env=TORIRS_LOW_MEMORY=0 still wins: readEnv is applied after
@@ -2191,9 +2191,6 @@
     if (lowMemory.on) { ENV.TORIRS_LOW_MEMORY = '1'; }
     /* The Status page's "Memory class" row says why (client_settings.c). */
     ENV.TORIRS_LOW_MEMORY_WHY = lowMemory.why.slice(0, 48);
-    /* What heapReserve got, for a background rebuild's check that a second
-     * world build fits beside the first (app_world_stage_heap_fits). */
-    if (heapReserve.mb) { ENV.TORIRS_HEAP_RESERVE_MB = String(heapReserve.mb); }
     if (moduleTag) { ENV.TORIRS_MODULE_TAG = moduleTag; }
     /* The device check's OK (torirs_devicecheck.js), for app_boot.c to store
      * as the Limit Framerate and renderer picks. The renderer only when its

@@ -1873,9 +1873,7 @@ gameproto_free(struct RevPacket* packet);
  * script later in the same tick reads the packet's write as part of it.
  * SERVER_TICK_END is not a universal reply fence -- immediate world feedback is
  * valid between ticks -- so a packet that cannot change the interface or what
- * a client script reads does not latch. GAMEPROTO_LATCH_VARP is a plain varp:
- * a tick opened by varps alone may still rebuild in the background
- * (App_WorldJobWanted).
+ * a client script reads does not latch.
  *
  * FLUSH -- does the packet release the RUNCLIENTSCRIPTs held for the tick
  * fence ahead of itself? The reference runs a RUNCLIENTSCRIPT inline, in wire
@@ -1897,7 +1895,6 @@ enum GameProtoLatch
 {
     GAMEPROTO_LATCH_NONE = 0,
     GAMEPROTO_LATCH_UI,
-    GAMEPROTO_LATCH_VARP,
 };
 
 enum GameProtoFlush
@@ -1930,10 +1927,6 @@ gameproto_packet_kind(enum GameProtoPktName packet_type);
 /** The row's latch is not GAMEPROTO_LATCH_NONE: the packet opens the tick. */
 int
 gameproto_packet_latches(enum GameProtoPktName packet_type);
-
-/** The row's latch is GAMEPROTO_LATCH_VARP: it opens the tick as a plain varp. */
-int
-gameproto_packet_latches_varp_only(enum GameProtoPktName packet_type);
 
 /** The row flushes: the held client scripts run ahead of this packet. */
 int

@@ -275,10 +275,7 @@ struct RS_CS2TradingPost
  *
  * NOT the Worker thread setting (RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF): that
  * is the platform's worker, which world rebuilds and decompression use; this
- * is the renderer lane's own stage thread. They meet in one place: while a
- * world rebuild runs on the platform worker the lane draws inline
- * (WorldRebuildJob_Threaded), so with the Worker thread off the lane is
- * never held.
+ * is the renderer lane's own stage thread.
  */
 #define RS_CS2_DEVICEOPTION_DUAL_CORE 37
 

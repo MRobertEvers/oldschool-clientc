@@ -1570,11 +1570,6 @@ that layout. A lane on another format refuses the flag at parse time.
   until 2026-12-13). `take` is asked for
   every DRAW_MODEL in dispatch order, before any early return, so results
   pair with asks by count.
-- **Sharing the second core:** main tells the lane every frame whether the
-  world rebuild's job runs on the platform worker thread
-  (`WorldRebuildJob_Threaded`); while it does, the lane draws inline and its
-  worker sleeps (`<P>_HOLD=0` ignores it). See logs/taskq/gles3_dualcore/NOTES.md
-  for what was measured.
 - **Verification:** the stage test as ANDROID-GLES2-002. On device:
   `TORIRS_GLES3_DUALCORE_DEBUG=1` (the `gles3-dualcore:` line), `TORIRS_GLES3_DUALCORE=0`
   the control arm, and `TORIRS_GLES3_DUALCORE_ENABLED_AB=1` alternates dual and

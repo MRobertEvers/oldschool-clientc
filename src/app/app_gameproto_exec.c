@@ -596,8 +596,7 @@ App_GameProto_ApplyHeldZoneOp(
         at.base_z = RS_SceneFrame_AbsToWireZ(&frame, base_z);
         /* A zone a later REBUILD moved the scene away from (the job it was
          * held for was cancelled and another started): the server's next
-         * scene does not hold it, as a blocking flow's shift would have
-         * dropped what it put there. */
+         * scene does not hold it. */
         if( !RS_SceneFrame_InScene(at.base_x, at.base_z, size) )
         {
             TORIRS_LOG(

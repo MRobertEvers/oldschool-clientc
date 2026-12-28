@@ -98,7 +98,7 @@ test_the_rows_are_consistent(void)
     {
         struct GameProtoPacketKind const* kind = gameproto_packet_kind((enum GameProtoPktName)name);
 
-        CHECK(kind->latch <= GAMEPROTO_LATCH_VARP, "name %d latch %d", name, kind->latch);
+        CHECK(kind->latch <= GAMEPROTO_LATCH_UI, "name %d latch %d", name, kind->latch);
         CHECK(kind->flush <= GAMEPROTO_FLUSH_HOOKS, "name %d flush %d", name, kind->flush);
         CHECK((kind->wait & ~(GAMEPROTO_WAIT_REQUIRED | GAMEPROTO_WAIT_PARALLEL)) == 0,
             "name %d wait bits %d", name, kind->wait);
@@ -125,10 +125,6 @@ test_nothing_the_old_lists_held_was_dropped(void)
     for( size_t i = 0; i < sizeof(k_old_flush) / sizeof(k_old_flush[0]); i++ )
         CHECK(gameproto_packet_flushes_held_scripts(k_old_flush[i]), "name %d no longer flushes",
             k_old_flush[i]);
-    CHECK(gameproto_packet_latches_varp_only(PKT_NAME_VARP_SMALL), "VARP_SMALL is a plain varp");
-    CHECK(gameproto_packet_latches_varp_only(PKT_NAME_VARP_LARGE), "VARP_LARGE is a plain varp");
-    CHECK(!gameproto_packet_latches_varp_only(PKT_NAME_VARP_SYNC), "VARP_SYNC is not");
-    CHECK(!gameproto_packet_latches_varp_only(PKT_NAME_VARP_RESET), "VARP_RESET is not");
     /* Inventory and varp writes never flush: the price checker. */
     CHECK(!gameproto_packet_flushes_held_scripts(PKT_NAME_UPDATE_INV_PARTIAL), "inv partial");
     CHECK(!gameproto_packet_flushes_held_scripts(PKT_NAME_UPDATE_INV_FULL), "inv full");
@@ -142,7 +138,6 @@ test_the_gaps_are_closed(void)
     printf("TEST: the six gaps of the hand-kept lists\n");
 
     CHECK(gameproto_packet_latches(PKT_NAME_VARP_LONG), "VARP_LONG latches");
-    CHECK(gameproto_packet_latches_varp_only(PKT_NAME_VARP_LONG), "as a plain varp");
     CHECK(gameproto_packet_latches(PKT_NAME_MESSAGE_GAME), "MESSAGE_GAME latches like the friend lists");
     CHECK(gameproto_packet_latches(PKT_NAME_MESSAGE_PRIVATE), "and every other chat line");
     CHECK(gameproto_packet_latches(PKT_NAME_MESSAGE_FRIENDCHANNEL), "friend channel");

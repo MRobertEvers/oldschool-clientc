@@ -154,11 +154,6 @@ struct ToriPlatformAndroid_Renderer_DualCore
 
     /* --- configuration ---------------------------------------------------- */
     bool enabled;
-    /* main's per-frame word (SetHold): draw inline, the worker asleep. */
-    bool hold;
-    /* <P>_HOLD: whether `hold` is honoured (default yes). */
-    bool hold_honoured;
-    uint64_t frames_held;
     uint32_t warmup_frames;
     uint32_t lead;
     uint32_t lookahead;
@@ -811,13 +806,6 @@ dualcore_arm(struct ToriPlatformAndroid_Renderer_DualCore* lane, struct ToriRS_F
         lane->frames_ab_inline++;
         return false;
     }
-    if( lane->hold && lane->hold_honoured )
-    {
-        /* main says the second core is someone else's this frame (the world
-         * rebuild's worker): the draw stages everything, the worker sleeps. */
-        lane->frames_held++;
-        return false;
-    }
     if( lane->world_frames_inline < lane->warmup_frames )
     {
         /* This world frame runs on the draw thread alone and settles every
@@ -1082,7 +1070,7 @@ dualcore_debug_line(struct ToriPlatformAndroid_Renderer_DualCore* lane)
         worker_cpu_ns = (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
     TORIRS_ERR(
         "%s: arm %s lookahead %u lead %u [%s] draw-cpu %.2f worker-cpu %.2f ms/frame | "
-        "frames %llu dual %llu held %llu taken %llu claimed-by-draw %llu (worker saw %llu) "
+        "frames %llu dual %llu taken %llu claimed-by-draw %llu (worker saw %llu) "
         "inline %llu stalls %llu (spins %llu) [tile %llu/%llu small %llu/%llu large %llu/%llu] "
         "lead-hist [0 %llu, 1-7 %llu, 8-63 %llu, 64-511 %llu, 512+ %llu] "
         "desyncs %llu exhausted-frames %u "
@@ -1098,7 +1086,6 @@ dualcore_debug_line(struct ToriPlatformAndroid_Renderer_DualCore* lane)
             (double)DUALCORE_DEBUG_PERIOD,
         (unsigned long long)lane->frames,
         (unsigned long long)lane->frames_dual,
-        (unsigned long long)lane->frames_held,
         (unsigned long long)lane->models_taken,
         (unsigned long long)lane->models_claimed_by_draw,
         (unsigned long long)lane->models_stage_draw_seen,
@@ -1170,13 +1157,6 @@ dualcore_debug_line(struct ToriPlatformAndroid_Renderer_DualCore* lane)
             if( lane->kernel_knobs[i].armed )
                 *lane->kernel_knobs[i].target = lane->kernel_knobs[i].arms[lane->ab_arm];
     }
-}
-
-void
-ToriPlatformAndroid_Renderer_DualCore_SetHold(struct ToriPlatformAndroid_Renderer_DualCore* lane, bool hold)
-{
-    assert(lane);
-    lane->hold = hold;
 }
 
 void
@@ -1299,7 +1279,6 @@ ToriPlatformAndroid_Renderer_DualCore_New(
     GLES2DualCoreStageArena_Init(&lane->arena);
 
     lane->enabled = dualcore_env_long(lane, "", 1) != 0;
-    lane->hold_honoured = dualcore_env_long(lane, "_HOLD", 1) != 0;
     warmup = dualcore_env_long(lane, "_WARMUP", 1);
     lane->warmup_frames = warmup > 0 ? (uint32_t)warmup : 0u;
     lane->pin = (int)dualcore_env_long(lane, "_PIN", 0);
@@ -1368,14 +1347,13 @@ ToriPlatformAndroid_Renderer_DualCore_New(
     }
     if( lane->debug )
         TORIRS_ERR(
-            "%s: %s (warmup %u frames, lead %u, lookahead %u, pin %d, hold %s)\n",
+            "%s: %s (warmup %u frames, lead %u, lookahead %u, pin %d)\n",
             lane->tag,
             lane->enabled ? "worker started" : "disabled, single-threaded",
             lane->warmup_frames,
             lane->lead,
             lane->lookahead,
-            lane->pin,
-            lane->hold_honoured ? "honoured" : "ignored");
+            lane->pin);
     return lane;
 }
 

@@ -271,7 +271,7 @@ dat2_buildcache_prepare_hmap_insert(
  * `valid` byte. The sprite-backed system answers true for everything, matching the
  * reference's SpriteTextureLoader. UNPROBED means no texture has loaded yet, so there is
  * nothing to say a texture is invalid — answer true rather than hide it; every caller that
- * matters runs after Task_WorldLoad has loaded terrain textures, which probes the mode.
+ * matters runs after a world's gather has loaded terrain textures, which probes the mode.
  */
 static bool
 dat2_texture_is_sd(
@@ -310,7 +310,7 @@ dat2_invalidate_archive(
     if( index == RSCACHE_DAT2_TABLE_CONFIGS && archive == RSCACHE_DAT2_CONFIG_KIND_OVERLAY )
         dat2_buildcache_overlays_cleanup(bc);
     /* The table names the squares, and a reload may have added one: the next
-     * load reads it again, once Task_WorldLoad has seen the new one land. A
+     * load reads it again, once it has seen the new one land. A
      * map load uses the table between yields and keeps no pointer to it. */
     if( index == RSCACHE_DAT2_TABLE_MAPS && bc->reference_tables[index] )
     {

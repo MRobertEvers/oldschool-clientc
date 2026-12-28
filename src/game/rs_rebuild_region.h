@@ -15,9 +15,8 @@
  *
  *   - The dynamic-rebuild template grid of the scene that is SHOWN, kept after
  *     the world load has consumed the packet's copy: it is the only thing a
- *     client is told about an instance's layout. A blocking rebuild writes
- *     it just after the centre, before the scene loads; a background rebuild
- *     writes it when the job commits the scene, later than the centre moves.
+ *     client is told about an instance's layout. It is written
+ *     when the job commits the scene, later than the centre moves.
  *     So it carries its own centre zone, and a reader never pairs one
  *     rebuild's grid with another's scene base.
  *     `[level*169 + dx*13 + dz]`, packed as struct PktMapRebuild documents,

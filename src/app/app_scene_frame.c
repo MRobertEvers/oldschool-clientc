@@ -30,7 +30,7 @@ App_SceneFrame(
     {
         /* The logical base moves at the REBUILD packet
          * (App_WorldRebuildBegin); the drawn one when its scene is swapped
-         * in or built in place. */
+         * in. */
         RS_SceneFrame_Set(
             out,
             RS_RebuildRegion_SceneBaseX(&app->rebuild_region),

@@ -309,9 +309,8 @@ App_BootTextOnly(struct App const* app)
 void
 app_async_polls(struct App* app)
 {
-    /* World-load completion is not polled here: Task_WorldLoad runs
-     * App_WorldLoadFinish itself at its synchronous tail (via on_done, or the
-     * REBUILD_NORMAL path's inline call after it awaits the load). */
+    /* World-load completion is not polled here: the commit runs
+     * App_WorldLoadFinish (app_world_job_commit). */
     app_assets_frame(app);
     if( app_tex_trace_enabled() )
         TORIRS_LOG("tex_trace: --- frame %d ---\n", ++g_tex_trace_frame);

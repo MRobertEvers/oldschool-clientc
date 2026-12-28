@@ -858,8 +858,7 @@ World_SwapScene(
     /* Only a finished build is swapped in. */
     assert(staged->load_complete);
     world_assert_scene_only(staged);
-    /* The live world's removals are drained first (App_WorldDrainEntityRemoved),
-     * as World_ResetSceneAlloc asserts before a build in place. */
+    /* The live world's removals are drained first (App_WorldDrainEntityRemoved). */
     assert(live->event_count == 0);
 
     WORLD_SWAP_FIELD(live, staged, _base_tile_x);

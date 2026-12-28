@@ -956,8 +956,8 @@ CacheProvider_ModelsCleanup(struct CacheProvider* provider);
  * — every reader converts into its own object, and a square is only read while
  * the builder meshes it — so an eviction costs a reload and nothing else. What is *not* safe is evicting at an arbitrary moment: a world
  * build preloads its models and then consumes them synchronously, so this must
- * be called between builds rather than from the insert path. Task_WorldLoad
- * calls it before it starts preloading, which is where Client-TS clears its
+ * be called between builds rather than from the insert path. A gather
+ * (world_gather.h) calls it before it starts preloading, which is where Client-TS clears its
  * model/sprite LruCaches too (Client.mapBuild -> clearCaches).
  */
 void
@@ -973,9 +973,9 @@ CacheProvider_TrimBuildInputs(struct CacheProvider* provider);
  * Keep every derived record resident until the matching CacheProvider_TrimRelease.
  *
  * TrimDerivedCaches is safe "between builds", and a build stepped across frames
- * (the background rebuild, app_world_job.c) is between nothing: each unit
- * re-reads its maps, loc configs and models here, and another load's trim in
- * the meantime -- a boat deck's Task_WorldLoad -- would evict a record the
+ * is between nothing: each unit
+ * re-reads its maps, loc configs and models here, and another gather's trim in
+ * the meantime would evict a record the
  * next unit reads as absent, silently. A held trim is skipped, not deferred:
  * the next build's own trim catches up. Counted, so holds nest.
  */

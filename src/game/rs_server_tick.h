@@ -17,11 +17,6 @@
  *   - The cycle it opened on, which the lost-fence backstop measures from. A
  *     fence cut short by a disconnect would otherwise latch the picture for
  *     good.
- *   - Whether any of its UI packets so far was something other than a plain
- *     VARP_SMALL / VARP_LARGE. A tick open on varps alone is the shape a
- *     REBUILD arrives in, and the one a background rebuild may suspend the
- *     latch for while it holds, re-arming it at its commit.
- *
  * The serial counts executed ticks in wire order: one per SERVER_TICK_END, or
  * one per PLAYER_INFO on a revision that sends no fence. A loc change stamped
  * with an earlier serial than the packet reading it is one the reference has
@@ -58,9 +53,6 @@ struct RS_ServerTick
     /** Logic cycle the open tick opened (or was re-armed) on, truncated as the
      *  caller's cycle is stored. Meaningless while the tick is closed. */
     int open_cycle;
-    /** Some packet of the open tick so far was a UI mutator other than a plain
-     *  varp. Recomputed from each tick's opening packet. */
-    int open_nonvar;
     /** Server ticks executed, ever. */
     unsigned serial;
 };
@@ -72,15 +64,12 @@ RS_ServerTick_Reset(struct RS_ServerTick* tick);
 /**
  * A packet that may change the UI was popped, after a fence has been seen.
  *
- * Opens the tick when it is closed, recording `cycle` and whether this opening
- * packet was something other than a plain varp; on a tick already open, a
- * packet that is not a plain varp marks it as such. Returns true when this
+ * Opens the tick when it is closed, recording `cycle`. Returns true when this
  * packet is the one that opened the tick.
  */
 bool
 RS_ServerTick_NotePacket(
     struct RS_ServerTick* tick,
-    bool plain_varp,
     uint64_t cycle);
 
 /** SERVER_TICK_END executed: a fence has now been seen, the tick is closed, and
@@ -111,11 +100,6 @@ RS_ServerTick_Overdue(
 
 bool
 RS_ServerTick_IsOpen(struct RS_ServerTick const* tick);
-
-/** Whether the open tick has carried a UI packet other than a plain varp.
- *  Not gated on the tick being open; the caller asks both. */
-bool
-RS_ServerTick_OpenNonVar(struct RS_ServerTick const* tick);
 
 bool
 RS_ServerTick_FenceSeen(struct RS_ServerTick const* tick);

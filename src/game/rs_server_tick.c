@@ -13,17 +13,13 @@ RS_ServerTick_Reset(struct RS_ServerTick* tick)
 bool
 RS_ServerTick_NotePacket(
     struct RS_ServerTick* tick,
-    bool plain_varp,
     uint64_t cycle)
 {
     bool opened = false;
 
     assert(tick);
-    if( tick->open && !plain_varp )
-        tick->open_nonvar = 1;
     if( !tick->open )
     {
-        tick->open_nonvar = !plain_varp;
         tick->open_cycle = (int)cycle;
         opened = true;
     }
@@ -69,13 +65,6 @@ RS_ServerTick_IsOpen(struct RS_ServerTick const* tick)
 {
     assert(tick);
     return tick->open != 0;
-}
-
-bool
-RS_ServerTick_OpenNonVar(struct RS_ServerTick const* tick)
-{
-    assert(tick);
-    return tick->open_nonvar != 0;
 }
 
 bool

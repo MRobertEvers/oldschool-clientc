@@ -16,7 +16,7 @@
  *              moves every subscriber to ready and never runs one inline.
  *              An owner that ENDS with a trigger still primed has it fired
  *              for it, with the outcome ABANDONED (the one place a task is
- *              freed, task_free; the one place a job ends, ToriRS_TaskJob_End),
+ *              freed, task_free; a job's, ToriRS_TriggerOwner_End),
  *              so a primed trigger always fires. Every task carries one
  *              (ToriRS_Task::ended): primed when it is queued, fired when it is
  *              freed, however it ends.
@@ -136,7 +136,7 @@ enum ToriRS_OwnerKind
     TORIRS_OWNER_NONE = 0,
     /* A task (ToriRS_Task::owner): it ends when it is freed. */
     TORIRS_OWNER_TASK,
-    /* A job (ToriRS_TaskJob::owner): it ends at ToriRS_TaskJob_End. */
+    /* A job (a view's rebuild, app_world_stream.h): it ends when its maker says. */
     TORIRS_OWNER_JOB,
     /* Something outside the client the client is waiting on -- the server's
      * next packet, the network -- standing as an owner with one end of its

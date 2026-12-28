@@ -272,24 +272,23 @@ App_WorldNodeIndex(struct App const* app)
 /*
  * The game area is blanked -- no world is picked or clicked, and after a
  * moment the "Loading - please wait." box shows: a server-driven rebuild in
- * flight (deob gameState 25), or a retained renderer whose world build is on
- * the replace path (built in place, and not whole yet), or a rebuild whose
- * nearest zones are not there yet: nothing of it is drawn
+ * flight (deob gameState 25), or a new world whose nearest zones are not there
+ * yet: nothing of it is drawn
  * (ToriDraw_SceneWorldAwaited).
  */
 static int
-app_world_replacing(struct App* app);
+app_world_awaited(struct App* app);
 
 int
 app_world_blanking(struct App* app)
 {
     assert(app);
-    return WorldLoadState_ServerLoadBlanking(&app->world_load) || app_world_replacing(app);
+    return WorldLoadState_ServerLoadBlanking(&app->world_load) || app_world_awaited(app);
 }
 
-/* The world build is on the replace path: there is no world to draw. */
+/* The nearest zones of the new world are not there: there is no world to draw. */
 static int
-app_world_replacing(struct App* app)
+app_world_awaited(struct App* app)
 {
     assert(app);
     return app->scene && ToriDraw_SceneWorldAwaited(app->scene);
@@ -302,7 +301,7 @@ app_world_replacing(struct App* app)
  * still whole -- nothing of it is touched before the swap -- so it is drawn,
  * not picked, under the box, as the reference's last frame stays under its
  * box (deob Statics.method6189: a small box drawn over the canvas as it is).
- * The blocking flow's blank (no job) and the replace path draw no world.
+ * A client with no room for two scenes has none by then: the held picture.
  */
 int
 app_world_visible(struct App* app)
@@ -311,7 +310,7 @@ app_world_visible(struct App* app)
     if( !(app->world_views.emit_valid && app->world && app->world->load_complete && app->world_builder->paint->painter &&
           app->painter_buffer) )
         return 0;
-    if( app_world_replacing(app) )
+    if( app_world_awaited(app) )
         return 0;
     if( WorldLoadState_ServerLoadBlanking(&app->world_load) )
         return app->world_job.pending;
@@ -331,28 +330,26 @@ app_world_drawable(struct App* app)
 /*
  * THE HELD WORLD PICTURE (2026-12-02, logs/taskq/rebuild_black/NOTES.md).
  *
- * A world on the replace path is drawn by nothing until it is whole: 40-180 ms
- * after an in-place build, a forced swap, or every swap of a renderer that
- * cannot prebake a stage (low memory: every rebuild on a phone). The box used
- * to fill the whole game area black for those frames -- the black frame or two
- * the player saw. The reference draws its "Loading - please wait." box over the
+ * There are frames with no world to draw: a new one whose nearest zones are not
+ * there yet, and, of a client with no room for two scenes, all from the old
+ * one's going to the new one's first zones. The box used to fill the whole game
+ * area black for those frames. The reference draws its "Loading - please wait." box over the
  * last frame it drew, which stays on screen (deob Statics.method6189). So here:
  *
  *   KEEP  the renderer keeps the viewport's pixels after the world pass (one
  *         GPU copy of the viewport) on every frame that draws the world while
  *         a rebuild is in flight (a background job pending, or the blank of a
  *         teleport it draws through), and on every APP_WORLD_HOLD_KEEP_EVERY'th
- *         frame otherwise -- for the replace that begins in the very frame its
- *         REBUILD arrived (a window filled by that frame's packets) or a
- *         blocking rebuild, which give no frame in between;
- *   DRAW  while the viewport is blanked with no world to draw (the replace
- *         path; the blocking flow's load), for at most APP_WORLD_HOLD_MAX_US,
+ *         frame otherwise -- for the scene that goes in the very frame its
+ *         REBUILD arrived, which gives no frame in between;
+ *   DRAW  while the viewport is blanked with no world to draw, for at most
+ *         APP_WORLD_HOLD_MAX_US,
  *         the kept pixels are drawn where the world would be, and the
  *         interface is drawn live over them as on any frame.
  *
  * Nothing kept (the renderer's context came back, a first world) or past the
  * deadline: the black viewport, as before. The box itself waits
- * APP_WORLD_HOLD_BOX_AFTER_US, so a replace that is whole within a few frames
+ * APP_WORLD_HOLD_BOX_AFTER_US, so a world that is there within a few frames
  * shows nothing but the last frame a little longer. The copy is one
  * viewport-sized buffer per renderer, made at its first keep.
  */

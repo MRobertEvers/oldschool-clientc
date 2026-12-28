@@ -403,7 +403,7 @@ App_WevSpawn(
     builder = WorldBuilder_New(world, app->provider, app->scene, &app->varps);
     assert(builder);
     /* A deck's build follows the low-memory rules too; its own level rule
-     * is the root's to answer (App_WorldBuildPrepare). */
+     * is the root's to answer (App_WorldAskRules). */
     builder->lowmem = app->lowmem;
     builder->lowmem.build_current_level = 0;
     builder->loc_occluders_off = app->features.loc_occluders_off;

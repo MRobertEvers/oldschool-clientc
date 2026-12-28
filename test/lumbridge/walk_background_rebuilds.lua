@@ -1,8 +1,8 @@
 -- Walks across region borders among npcs (pm open finding E2): with
---   TORIRS_CONTENT_TEST_RACE=1 TORIRS_CONTENT_TEST_BACKGROUND=1
---   TORIRS_IO_DEFER_FRAMES=32 TORIRS_QUEUE_CONTRACT_TRACE=1
--- the REBUILDs run as background jobs, npc bodies land while a job gathers,
--- and each commit reads back the element such a body was mounted on. The
+--   TORIRS_CONTENT_TEST_RACE=1 TORIRS_IO_DEFER_FRAMES=32
+--   TORIRS_QUEUE_CONTRACT_TRACE=1
+-- npc bodies land while a REBUILD's region is being made, and its landing
+-- reads back the element such a body was mounted on. The
 -- walk rows grade the route (fences), not the race.
 local function said(r, d) return tostring(r) .. " " .. tostring(d) end
 local north, south = { { 3212, 3240 }, { 3222, 3245 } }, {}

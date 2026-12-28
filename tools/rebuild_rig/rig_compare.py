@@ -272,7 +272,7 @@ def judge(scen_dir, name):
             failures.append("trouble")
         # A REBUILD inside a window must cancel the pending job and start
         # again (the window ends "cancelled"); one that committed anyway had
-        # a blocking build run over it.
+        # the next REBUILD's build run over it.
         over = [w for w in o["windows"] if w["serial"] in o["nested"] and w["how"] == "committed"]
         if over:
             failures.append(f"{len(over)} REBUILD(s) built over a pending job")

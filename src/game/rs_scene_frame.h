@@ -15,7 +15,7 @@
  *            (RS_RebuildRegion_SceneBase*). A wire-local tile is relative to
  *            it. It moves when the REBUILD packet is executed.
  *   drawn    the scene on screen (World::_base_tile_*). It moves when the
- *            new scene is swapped in or built in place.
+ *            new scene is swapped in.
  *
  * They differ only between the two -- inside a background rebuild's window --
  * and by D = logical - drawn, a multiple of 8 on each axis. A non-root view

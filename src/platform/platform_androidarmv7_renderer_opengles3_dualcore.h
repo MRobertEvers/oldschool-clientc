@@ -42,8 +42,4 @@ ToriPlatformAndroid_Renderer_GLES3_DualCore_RenderFrame(
     struct ToriPlatformAndroid_Renderer_GLES3_DualCore* lane,
     struct ToriRS_Frame* frame);
 
-/** @see ToriPlatformAndroid_Renderer_DualCore_SetHold. */
-void
-ToriPlatformAndroid_Renderer_GLES3_DualCore_SetHold(struct ToriPlatformAndroid_Renderer_GLES3_DualCore* lane, bool hold);
-
 #endif

@@ -82,7 +82,7 @@ class Recorded(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             tr.print_long_frames(self.session)
         text = out.getvalue()
-        # The login world build: the blocking build's task step, and the frame
+        # The login world build: its task's step, and the frame
         # after it, where the post-login loads decompress 261 archives.
         self.assertIn('task GameProtoExec 39ms', text)
         self.assertIn('261 archives 4.5 MB 65ms', text)

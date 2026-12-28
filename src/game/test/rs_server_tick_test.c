@@ -41,7 +41,6 @@ test_a_reset_tick_is_closed_and_unfenced(void)
     RS_ServerTick_Reset(&tick);
     CHECK(!RS_ServerTick_IsOpen(&tick), "a fresh tick claimed to be open");
     CHECK(!RS_ServerTick_FenceSeen(&tick), "a fresh tick claimed a fence");
-    CHECK(!RS_ServerTick_OpenNonVar(&tick), "a fresh tick claimed a non-varp packet");
     CHECK(RS_ServerTick_Serial(&tick) == 0, "a fresh tick counted %u", RS_ServerTick_Serial(&tick));
     CHECK(!RS_ServerTick_Overdue(&tick, 1000, MAX_CYCLES), "a closed tick was overdue");
 }
@@ -54,9 +53,9 @@ test_the_first_packet_opens_and_the_fence_closes(void)
     printf("TEST: the first UI packet opens the tick, later ones do not reopen it, the fence closes it\n");
 
     RS_ServerTick_Reset(&tick);
-    CHECK(RS_ServerTick_NotePacket(&tick, false, 100), "the first packet did not report the open");
+    CHECK(RS_ServerTick_NotePacket(&tick, 100), "the first packet did not report the open");
     CHECK(RS_ServerTick_IsOpen(&tick), "the tick is not open after its first packet");
-    CHECK(!RS_ServerTick_NotePacket(&tick, false, 105), "a second packet reported an open");
+    CHECK(!RS_ServerTick_NotePacket(&tick, 105), "a second packet reported an open");
     CHECK(!RS_ServerTick_Overdue(&tick, 100 + MAX_CYCLES - 1, MAX_CYCLES),
         "overdue a cycle early: the second packet moved the opening cycle");
     CHECK(RS_ServerTick_Overdue(&tick, 100 + MAX_CYCLES, MAX_CYCLES),
@@ -68,35 +67,9 @@ test_the_first_packet_opens_and_the_fence_closes(void)
     CHECK(RS_ServerTick_Serial(&tick) == 1, "one fence counted %u ticks", RS_ServerTick_Serial(&tick));
     CHECK(!RS_ServerTick_Overdue(&tick, 100000, MAX_CYCLES), "a fenced tick was overdue");
 
-    CHECK(RS_ServerTick_NotePacket(&tick, true, 200), "the next tick's first packet did not open it");
+    CHECK(RS_ServerTick_NotePacket(&tick, 200), "the next tick's first packet did not open it");
     RS_ServerTick_Fence(&tick);
     CHECK(RS_ServerTick_Serial(&tick) == 2, "two fences counted %u ticks", RS_ServerTick_Serial(&tick));
-}
-
-static void
-test_the_varp_only_mark_is_per_tick(void)
-{
-    struct RS_ServerTick tick;
-
-    printf("TEST: a tick is varps-only until a non-varp packet, and the next tick starts again\n");
-
-    RS_ServerTick_Reset(&tick);
-    RS_ServerTick_NotePacket(&tick, true, 10);
-    CHECK(!RS_ServerTick_OpenNonVar(&tick), "a varp opening marked the tick non-varp");
-    RS_ServerTick_NotePacket(&tick, true, 11);
-    CHECK(!RS_ServerTick_OpenNonVar(&tick), "a second varp marked the tick non-varp");
-    RS_ServerTick_NotePacket(&tick, false, 12);
-    CHECK(RS_ServerTick_OpenNonVar(&tick), "an interface packet did not mark the tick");
-    RS_ServerTick_NotePacket(&tick, true, 13);
-    CHECK(RS_ServerTick_OpenNonVar(&tick), "a later varp cleared the mark inside the same tick");
-
-    RS_ServerTick_Fence(&tick);
-    RS_ServerTick_NotePacket(&tick, true, 20);
-    CHECK(!RS_ServerTick_OpenNonVar(&tick), "the mark outlived its tick");
-
-    RS_ServerTick_Fence(&tick);
-    RS_ServerTick_NotePacket(&tick, false, 30);
-    CHECK(RS_ServerTick_OpenNonVar(&tick), "a non-varp opening packet did not mark its tick");
 }
 
 static void
@@ -112,7 +85,7 @@ test_a_tick_without_a_fence_is_counted_only(void)
     CHECK(RS_ServerTick_Serial(&tick) == 2, "two unfenced ticks counted %u", RS_ServerTick_Serial(&tick));
     CHECK(!RS_ServerTick_FenceSeen(&tick), "an unfenced tick claimed a fence");
 
-    RS_ServerTick_NotePacket(&tick, false, 5);
+    RS_ServerTick_NotePacket(&tick, 5);
     RS_ServerTick_EndUnfenced(&tick);
     CHECK(RS_ServerTick_IsOpen(&tick), "an unfenced tick end closed an open tick");
 }
@@ -125,7 +98,7 @@ test_close_is_the_recovery(void)
     printf("TEST: closing without a fence counts nothing and remembers no fence\n");
 
     RS_ServerTick_Reset(&tick);
-    RS_ServerTick_NotePacket(&tick, false, 50);
+    RS_ServerTick_NotePacket(&tick, 50);
     CHECK(RS_ServerTick_Overdue(&tick, 50 + MAX_CYCLES, MAX_CYCLES), "the lost fence was not overdue");
     RS_ServerTick_Close(&tick);
     CHECK(!RS_ServerTick_IsOpen(&tick), "close left the tick open");
@@ -143,7 +116,7 @@ test_the_backstop_reads_a_truncated_cycle(void)
     printf("TEST: the opening cycle is stored truncated and the backstop subtracts it as stored\n");
 
     RS_ServerTick_Reset(&tick);
-    RS_ServerTick_NotePacket(&tick, false, big);
+    RS_ServerTick_NotePacket(&tick, big);
     /* Stored as (int)big == 7, so the elapsed count is big - 7 = 2^32. */
     CHECK(RS_ServerTick_Overdue(&tick, big, MAX_CYCLES), "a truncated opening cycle was read untruncated");
 }
@@ -153,7 +126,6 @@ main(void)
 {
     test_a_reset_tick_is_closed_and_unfenced();
     test_the_first_packet_opens_and_the_fence_closes();
-    test_the_varp_only_mark_is_per_tick();
     test_a_tick_without_a_fence_is_counted_only();
     test_close_is_the_recovery();
     test_the_backstop_reads_a_truncated_cycle();

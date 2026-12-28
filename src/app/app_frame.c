@@ -1331,8 +1331,7 @@ app_pump_parallel(
  *
  * The head is parked on work this queue does not own (a join, a trigger) --
  * in practice an asset the parallel queue is loading: Task_NpcMultiLoad
- * waiting for an npc's body parts, Task_WorldLoad waiting for a region's map
- * squares, a script waiting for its sprites, the boot for its preload.
+ * waiting for an npc's body parts, a script waiting for its sprites, the boot for its preload.
  * Resolve that io here rather than ending the frame: the parallel queue's
  * steps are what end the loads, and the last one's end makes the head ready.
  * One pass of the parallel queue, then the main queue again: the head

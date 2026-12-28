@@ -240,7 +240,7 @@ MainPacing_WebPaceNextFrame(struct MainHost* host)
      * of serially-discovered boot archives — cannot recur once READY:
      * the bake state regresses only on a full gameframe re-root, which gets
      * the fast drain back along with its loading screen, and world/region
-     * streaming (Task_WorldLoad) stays READY and rides raf. If a region
+     * streaming stays READY and rides raf. If a region
      * load's settle rate ever matters, drain it from the IO response
      * callback instead of re-pacing the frame loop.
      *

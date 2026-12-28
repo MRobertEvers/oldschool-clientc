@@ -43,8 +43,4 @@ ToriPlatformAndroid_Renderer_GLES2_DualCore_Free(struct ToriPlatformAndroid_Rend
 void
 ToriPlatformAndroid_Renderer_GLES2_DualCore_RenderFrame(struct ToriPlatformAndroid_Renderer_GLES2_DualCore* lane, struct ToriRS_Frame* frame);
 
-/** @see ToriPlatformAndroid_Renderer_DualCore_SetHold. */
-void
-ToriPlatformAndroid_Renderer_GLES2_DualCore_SetHold(struct ToriPlatformAndroid_Renderer_GLES2_DualCore* lane, bool hold);
-
 #endif

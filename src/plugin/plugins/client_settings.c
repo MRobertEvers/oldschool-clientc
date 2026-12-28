@@ -1170,8 +1170,8 @@ cs_status_format(struct ClientSettingsStatus* st, struct ToriRS_ClientMonitor co
     else if( m->js_heap_state != TORIRS_MONITOR_ABSENT )
         snprintf(st->text[CS_ST_JS_HEAP], CS_ST_TEXT_MAX, "%s", cs_status_why(m->js_heap_state));
     {
-        /* The page's low-memory decision (torirs_host.js lowMemoryDecide):
-         * one build at a time, every rebuild in place, and why. */
+        /* The page's low-memory decision (torirs_host.js lowMemoryDecide),
+         * and why. */
         char const* low = getenv("TORIRS_LOW_MEMORY");
         char const* why = getenv("TORIRS_LOW_MEMORY_WHY");
         if( low && low[0] == '1' )

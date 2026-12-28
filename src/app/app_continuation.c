@@ -653,7 +653,7 @@ App_ViewRebuildEnd(
     view = rebuild->view;
     RS_Pending_Unlist(app->pending, rebuild);
     /* Built: the waiters' scene is here. Not built: the owner's end abandons
-     * the trigger (task_free, ToriRS_TaskJob_End), which is what the
+     * the trigger (task_free, ToriRS_TriggerOwner_End), which is what the
      * waiters need -- they find the view as it is and go on or exit. */
     if( view >= 0 && view < WORLDVIEW_MAX )
         app_view_rebuild_trace(

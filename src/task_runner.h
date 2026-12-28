@@ -1166,8 +1166,7 @@ TaskRunner_StepUntil(
  * come between turns, or another queue has to move); keeps going on
  * PROGRESSED while time
  * remains. With `deadline_us` 0 it has no limit and runs to one of those
- * answers -- what an owner that has stopped waiting does
- * (ToriRS_TaskJob::promoted). The pump is checked when it ends
+ * answers. The pump is checked when it ends
  * (TaskRunner_PumpEnd).
  */
 static inline enum TaskRunnerStat

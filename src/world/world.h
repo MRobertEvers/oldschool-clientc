@@ -338,17 +338,17 @@ struct World
      * `window_effect_mark` is effect_serial when it opened: a projectile or
      * map graphic with a later serial was spawned inside the window, onto
      * this scene's tiles, and is carried across the swap
-     * (World_ShiftEffectsSince); one at or before it is cleared there, as
-     * the blocking flow clears it at the REBUILD.
+     * (World_ShiftEffectsSince); one at or before it is cleared there (the
+     * reference clears it at the REBUILD).
      */
     int window_open;
     uint32_t window_effect_mark;
 
     bool load_complete;
     /** Generation counter, bumped every time a rebuild finishes
-     * (World_SetLoadComplete(true)). Load *completion* is no longer detected by
-     * polling this (Task_WorldLoad runs App_WorldLoadFinish at its tail); it
-     * survives only as a cheap "the scene changed" edge for debug one-shots and
+     * (World_SetLoadComplete(true)). Load *completion* is not detected by
+     * polling this (the commit runs App_WorldLoadFinish): it
+     * is only a cheap "the scene changed" edge for debug one-shots and
      * staleness checks that would otherwise re-run every frame. */
     unsigned load_seq;
 

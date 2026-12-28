@@ -558,8 +558,6 @@ MainRenderer_FollowRequest(struct MainHost* host)
             TORIRS_REPORT("renderer: %d is not available here\n", (int)wanted);
             renderer_refuse(host, request);
         }
-        /* A world build in place has members still to be sent with their
-         * zones; the replay would send them twice. Next frame. */
         /* Only a new window presents that way (Android): the pick is in the
          * store, so the restart boots into it (MainRenderer_SavedPick). */
         else if( !PlatformWindow_PresentAvailable(host->platform, MainRenderer_WindowPresent(wanted)) )

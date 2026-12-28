@@ -94,8 +94,6 @@
  *   <P>_PIN=1       pin the worker to the second CPU (2, 3: see the code)
  *   <P>_LEAD=N      the hand-off distance (GLES2_DUALCORE_STAGE_LEAD_DEFAULT)
  *   <P>_LOOKAHEAD=N commands translated ahead inside a pass; 0 = the whole pass
- *   <P>_HOLD=0      do not run inline while main says the frame is held
- *                   (ToriPlatformAndroid_Renderer_DualCore_SetHold)
  *   <P>_DEBUG=1     a stats line every 300 frames on stderr
  *   <P>_ENABLED_AB=1 (with _DEBUG) dual and inline on alternate 300-frame
  *                   periods of one launch; the line names the arm it measured
@@ -190,15 +188,6 @@ void
 ToriPlatformAndroid_Renderer_DualCore_RenderFrame(
     struct ToriPlatformAndroid_Renderer_DualCore* lane,
     struct ToriRS_Frame* frame);
-
-/**
- * Draw the next frames on the draw thread alone while `hold` is true; the
- * worker sleeps. main sets it every frame from the world rebuild job: on a
- * two-core device the job's worker thread and this lane's worker want the
- * same second core (logs/taskq/gles3_dualcore/NOTES.md). <P>_HOLD=0 ignores it.
- */
-void
-ToriPlatformAndroid_Renderer_DualCore_SetHold(struct ToriPlatformAndroid_Renderer_DualCore* lane, bool hold);
 
 /* ---- the adapter's stage source (draw thread, inside RenderFrame) ---------- */
 

@@ -588,7 +588,8 @@ app_map_editor_side_app_menu_action(
  *
  * SQUARES: editor boots seed the provider from the content tree before the
  * load runs, so what gets meshed is the `.jm2`/`.jl2` text being edited
- * rather than the last bake. A square the provider holds is not loaded, so the text wins simply by being there first -- the editor
+ * rather than the last bake. A gather (world_gather.h) skips a square the
+ * provider already holds, so the text wins simply by being there first -- the editor
  * never has to invalidate or race the cache path, and an unsaved edit is
  * visible without a bake. A square the content tree does not carry is left
  * alone and loads from the cache as usual, which is what lets an editor

@@ -162,10 +162,3 @@ ToriPlatformAndroid_Renderer_GLES3_DualCore_RenderFrame(
     assert(adapter);
     ToriPlatformAndroid_Renderer_DualCore_RenderFrame(adapter->lane, frame);
 }
-
-void
-ToriPlatformAndroid_Renderer_GLES3_DualCore_SetHold(struct ToriPlatformAndroid_Renderer_GLES3_DualCore* adapter, bool hold)
-{
-    assert(adapter);
-    ToriPlatformAndroid_Renderer_DualCore_SetHold(adapter->lane, hold);
-}

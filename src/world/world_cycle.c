@@ -1360,8 +1360,7 @@ World_ActorLeftSceneReset(
         return;
     /* Parked off the old scene in a background rebuild's window: not drawn,
      * and what the wire gave it there -- a seq, a spotanim -- is kept for
-     * the swap, which places it (World_PlaceParked), as the blocking flow
-     * would have kept it in the new scene. */
+     * the swap, which places it (World_PlaceParked). */
     if( view_placement->parked )
         return;
 

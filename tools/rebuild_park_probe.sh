@@ -113,8 +113,6 @@ c=cross
 c=hovertext
 =
 c=minimenu
-[features:boot]
-world_rebuild=background
 EOF
 
 # The walk: a minimap click to the north-east, and a NEW

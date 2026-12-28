@@ -31,7 +31,6 @@
 #define KIND(name_, latch_, flush_, wait_, waits_for_) [name_] = { 1, (latch_), (flush_), (wait_), (waits_for_) }
 #define L_NO GAMEPROTO_LATCH_NONE
 #define L_UI GAMEPROTO_LATCH_UI
-#define L_VARP GAMEPROTO_LATCH_VARP
 #define F_NO GAMEPROTO_FLUSH_NONE
 #define F_MOUNT GAMEPROTO_FLUSH_MOUNT
 #define F_COMP GAMEPROTO_FLUSH_COMPONENT
@@ -137,12 +136,12 @@ static struct GameProtoPacketKind const k_packet_kinds[PKT_NAME_COUNT] = {
     KIND(PKT_NAME_MINIMAP_TOGGLE, L_UI, F_NO, W_NO, NULL),
 
     /* ---- what client scripts read ---- */
-    KIND(PKT_NAME_VARP_SMALL, L_VARP, F_NO, W_BOTH, VARP_WAITS),
-    KIND(PKT_NAME_VARP_LARGE, L_VARP, F_NO, W_BOTH, VARP_WAITS),
+    KIND(PKT_NAME_VARP_SMALL, L_UI, F_NO, W_BOTH, VARP_WAITS),
+    KIND(PKT_NAME_VARP_LARGE, L_UI, F_NO, W_BOTH, VARP_WAITS),
     /* A varp's long value: the executor and the model treat it exactly as the
      * two above (rs_gameproto_exec.c groups the four), so it opens the tick as
      * a plain varp too. */
-    KIND(PKT_NAME_VARP_LONG, L_VARP, F_NO, W_BOTH, VARP_WAITS),
+    KIND(PKT_NAME_VARP_LONG, L_UI, F_NO, W_BOTH, VARP_WAITS),
     KIND(PKT_NAME_VARP_SYNC, L_UI, F_NO, W_BOTH, VARP_WAITS),
     KIND(PKT_NAME_VARP_RESET, L_UI, F_NO, W_BOTH, VARP_WAITS),
     KIND(PKT_NAME_UPDATE_INV_FULL, L_UI, F_NO, W_PAR, "the slots' icons; " SCRIPT_READS),
@@ -318,7 +317,6 @@ static struct GameProtoPacketKind const k_packet_kinds[PKT_NAME_COUNT] = {
 #undef KIND
 #undef L_NO
 #undef L_UI
-#undef L_VARP
 #undef F_NO
 #undef F_MOUNT
 #undef F_COMP
@@ -349,12 +347,6 @@ int
 gameproto_packet_latches(enum GameProtoPktName packet_type)
 {
     return gameproto_packet_kind(packet_type)->latch != GAMEPROTO_LATCH_NONE;
-}
-
-int
-gameproto_packet_latches_varp_only(enum GameProtoPktName packet_type)
-{
-    return gameproto_packet_kind(packet_type)->latch == GAMEPROTO_LATCH_VARP;
 }
 
 int

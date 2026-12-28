@@ -18,7 +18,7 @@ measure() {
     local log="$OUT/${LABEL}_${lane}.log"
     local line
     line=$(powershell -NoProfile -ExecutionPolicy Bypass -Command \
-        "& { \$e=@{TORIRS_TRANSPORT='tcp'; TORIRS_MAX_FRAMES='$FRAMES'}; \
+        "& { \$e=@{TORIRS_TRANSPORT='tcp'; TORIRS_MAX_FRAMES='$FRAMES'; TORIRS_REBUILD_TIMING='1'}; \
              & ./tools/perf/measure_peak_ws.ps1 -Exe '$EXE' -Log '$log' -Env \$e -TimeoutSec 300 \
                -ClientArgs @('--manifest','manifests/manifest_osrs239.ini','--connect','127.0.0.1', \
                              '--port','43596','--user','testc','--pass','test','$flag') }" \

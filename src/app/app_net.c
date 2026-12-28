@@ -716,7 +716,7 @@ app_pump_net_packets(struct App* app)
              * scripts and follow-ups behind it, and any script input or a
              * timer posted before this pump -- and while the head is parked
              * on the parallel queue's loads (Task_NpcMultiLoad waiting for an
-             * npc's body parts, Task_WorldLoad for a region's map squares)
+             * npc's body parts)
              * the drain steps that queue until they land. It sets the main
              * queue's latch (had_work) when it leaves work, and clears it.
              *
@@ -829,7 +829,7 @@ app_pump_net_packets(struct App* app)
              * retain only packets that participate in an atomic UI/CS2
              * transaction. World feedback is valid between those ticks.
              * SERVER_TICK_END clears this after its exec task has run. */
-            /* LATCH and the plain-varp flag are the packet's row in the one
+            /* LATCH is the packet's row in the one
              * table of packet kinds (net/rev/revpacket.c); SERVER_TICK_END's
              * row latches nothing. */
             if( RS_ServerTick_FenceSeen(&app->server_tick) &&
@@ -837,7 +837,6 @@ app_pump_net_packets(struct App* app)
             {
                 if( RS_ServerTick_NotePacket(
                         &app->server_tick,
-                        gameproto_packet_latches_varp_only(packet.packet_type),
                         FrameClockSerial_LogicCycle(&app->frame_clock.serial)) &&
                     getenv("TORIRS_FRAME_LATCH") )
                     TORIRS_LOG(
@@ -848,9 +847,7 @@ app_pump_net_packets(struct App* app)
             if( packet.packet_type == PKT_NAME_SERVER_TICK_END )
                 fence_queued = 1;
             /* TORIRS_REBUILD_TIMING: the state of the frame latch as a REBUILD
-             * is popped, and the packets of its tick that came before it --
-             * what decides whether it can be a background job
-             * (App_WorldJobWanted). */
+             * is popped, and the packets of its tick that came before it. */
             if( WorldBuilder_TimingOn() )
             {
                 static int tick_types[24];
@@ -870,11 +867,10 @@ app_pump_net_packets(struct App* app)
                             i ? "," : "",
                             tick_types[i]);
                     TORI_TELEM_LINE(REBUILD_TIMING, 
-                        "rebuild_pop: type=%d tick_open=%d nonvar=%d held_scripts=%d fence_seen=%d "
+                        "rebuild_pop: type=%d tick_open=%d held_scripts=%d fence_seen=%d "
                         "world_active=%d cycle=%llu before=[%s]%s\n",
                         (int)packet.packet_type,
                         (int)RS_ServerTick_IsOpen(&app->server_tick),
-                        (int)RS_ServerTick_OpenNonVar(&app->server_tick),
                         RS_ClientScriptQueue_Count(&app->pending_clientscripts),
                         (int)RS_ServerTick_FenceSeen(&app->server_tick),
                         WorldLoadState_Active(&app->world_load),

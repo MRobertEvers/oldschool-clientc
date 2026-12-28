@@ -596,9 +596,8 @@ App_WorldRebuildShift(
     /* Movers a background rebuild's window parked off the old scene: on
      * their absolute tiles in this one (rs_entity_apply.c, window_off_scene). */
     (void)World_PlaceParked(world, world->_base_tile_x, world->_base_tile_z);
-    /* The blocking flow clears every projectile and map graphic at the
-     * REBUILD; a background rebuild clears here those it found at its
-     * REBUILD and carries across the ones its window spawned onto the old
+    /* The projectiles and map graphics that were there at the REBUILD are cleared
+     * (the reference clears them all at it); this carries across the ones its window spawned onto the old
      * scene's tiles -- still playing, now in the new scene's. */
     if( world->window_open )
     {
