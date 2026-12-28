@@ -548,8 +548,6 @@ app_obj_stack_apply_model(
     app_sync_textures(app);
     if( announce )
         app_plugin_obj_notify(app, idx, APP_PLUGIN_ITEM_CHANGE);
-    app_ground_items_mark(
-        app, world, stack->grid_position.x, stack->grid_position.z, stack->grid_position.level);
     RedrawRequest_Raise(&app->redraw_request);
     return 1;
 }

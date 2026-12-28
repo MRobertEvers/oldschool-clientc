@@ -430,8 +430,9 @@ app_ground_items_refresh_scene(struct App* app)
          oi = World_EntityPoolNext(pool, oi) )
     {
         struct WorldEntity_ObjStack* stack = World_EntityPoolGet(pool, oi);
-        /* A stack still without its model is marked when the model lands. */
-        if( !stack || stack->element_id < 0 )
+        /* The label is of the pile, not of its models: one whose model is
+         * still to come has it too. */
+        if( !stack )
             continue;
         /* Once a tile: only for the tile's first stack. */
         if( World_ObjStackFind(
