@@ -21,8 +21,8 @@ struct Task_Dat1SpotanimLoad
     int spotanim_id;
 };
 
-static int
-Task_Dat1SpotanimLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1SpotanimLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -68,7 +68,7 @@ Task_Dat1SpotanimLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat1SpotanimLoad_VTable = {
-    .run = Task_Dat1SpotanimLoad_Run,
+    .step = Task_Dat1SpotanimLoad_Step,
     .free = Task_Dat1SpotanimLoad_Free,
 };
 

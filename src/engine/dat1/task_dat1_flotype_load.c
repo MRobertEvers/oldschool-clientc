@@ -91,8 +91,8 @@ task_dat1_flotype_decode_all(struct Task_Dat1FlotypeLoad* task)
     }
 }
 
-static int
-Task_Dat1FlotypeLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1FlotypeLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -120,7 +120,7 @@ Task_Dat1FlotypeLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat1FlotypeLoad_VTable = {
-    .run = Task_Dat1FlotypeLoad_Run,
+    .step = Task_Dat1FlotypeLoad_Step,
     .free = Task_Dat1FlotypeLoad_Free,
 };
 

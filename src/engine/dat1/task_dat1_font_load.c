@@ -24,8 +24,8 @@ struct Task_Dat1FontLoadByName
     int cache_font_id;
 };
 
-static int
-Task_Dat1FontLoadByName_Run(
+static enum ToriRS_TaskStep
+Task_Dat1FontLoadByName_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -62,7 +62,7 @@ Task_Dat1FontLoadByName_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat1FontLoadByName_VTable = {
-    .run = Task_Dat1FontLoadByName_Run,
+    .step = Task_Dat1FontLoadByName_Step,
     .free = Task_Dat1FontLoadByName_Free,
 };
 

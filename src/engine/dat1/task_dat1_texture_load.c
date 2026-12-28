@@ -208,8 +208,8 @@ Dat1_TexturesBakeAllAndRelease(
     dat1_buildcache_set_textures_jagfile(bc, NULL);
 }
 
-static int
-Task_Dat1TextureLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1TextureLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -255,7 +255,7 @@ Task_Dat1TextureLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat1TextureLoad_VTable = {
-    .run = Task_Dat1TextureLoad_Run,
+    .step = Task_Dat1TextureLoad_Step,
     .free = Task_Dat1TextureLoad_Free,
 };
 

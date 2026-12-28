@@ -21,8 +21,8 @@ struct Task_Dat1ObjLoad
     int obj_id;
 };
 
-static int
-Task_Dat1ObjLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1ObjLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -66,7 +66,7 @@ Task_Dat1ObjLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat1ObjLoad_VTable = {
-    .run = Task_Dat1ObjLoad_Run,
+    .step = Task_Dat1ObjLoad_Step,
     .free = Task_Dat1ObjLoad_Free,
 };
 

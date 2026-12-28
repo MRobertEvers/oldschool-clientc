@@ -194,8 +194,8 @@ seq_next_missing_archive(struct Task_Dat1SequenceLoad* self)
     return -1;
 }
 
-static int
-Task_Dat1SequenceLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1SequenceLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -263,7 +263,7 @@ Task_Dat1SequenceLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat1SequenceLoad_VTable = {
-    .run = Task_Dat1SequenceLoad_Run,
+    .step = Task_Dat1SequenceLoad_Step,
     .free = Task_Dat1SequenceLoad_Free,
 };
 

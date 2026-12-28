@@ -102,8 +102,8 @@ Dat1_ComponentPackDecodeResident(
     return pack;
 }
 
-static int
-Task_Dat1ComponentPackLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1ComponentPackLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -144,7 +144,7 @@ Task_Dat1ComponentPackLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat1ComponentPackLoad_VTable = {
-    .run = Task_Dat1ComponentPackLoad_Run,
+    .step = Task_Dat1ComponentPackLoad_Step,
     .free = Task_Dat1ComponentPackLoad_Free,
 };
 

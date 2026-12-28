@@ -29,8 +29,8 @@ struct Task_Dat1MapLoad
     int map_z;
 };
 
-static int
-Task_Dat1MapTerrainLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1MapTerrainLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -42,7 +42,7 @@ Task_Dat1MapTerrainLoad_Run(
     PT_BEGIN(&task->pt);
 
     RSCache_IO_Dat1MapTerrainLoad(io, 0, task->map_x, task->map_z);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     rscache_terrain = RSCache_IO_Dat1MapTerrainDecode(io, 0, task->map_x, task->map_z);
     if( !rscache_terrain )
@@ -64,8 +64,8 @@ Task_Dat1MapTerrainLoad_Run(
     PT_END(&task->pt);
 }
 
-static int
-Task_Dat1MapSceneryLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1MapSceneryLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -77,7 +77,7 @@ Task_Dat1MapSceneryLoad_Run(
     PT_BEGIN(&task->pt);
 
     RSCache_IO_Dat1MapSceneryLoad(io, 0, task->map_x, task->map_z);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     rscache_locs = RSCache_IO_Dat1MapSceneryDecode(io, 0);
     if( !rscache_locs )
@@ -110,12 +110,12 @@ Task_Dat1MapLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat1MapTerrainLoad_VTable = {
-    .run = Task_Dat1MapTerrainLoad_Run,
+    .step = Task_Dat1MapTerrainLoad_Step,
     .free = Task_Dat1MapLoad_Free,
 };
 
 static struct ToriRS_TaskVTable Task_Dat1MapSceneryLoad_VTable = {
-    .run = Task_Dat1MapSceneryLoad_Run,
+    .step = Task_Dat1MapSceneryLoad_Step,
     .free = Task_Dat1MapLoad_Free,
 };
 

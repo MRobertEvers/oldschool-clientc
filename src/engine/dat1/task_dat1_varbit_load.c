@@ -39,8 +39,8 @@ struct Task_Dat1VarbitLoad
     struct VarPManager* varps;
 };
 
-static int
-Task_Dat1VarbitLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1VarbitLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -92,7 +92,7 @@ Task_Dat1VarbitLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_Dat1VarbitLoad_VTable = {
-    .run = Task_Dat1VarbitLoad_Run,
+    .step = Task_Dat1VarbitLoad_Step,
     .free = Task_Dat1VarbitLoad_Free,
 };
 
