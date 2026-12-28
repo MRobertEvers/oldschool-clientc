@@ -1635,10 +1635,14 @@ es3_bake_face_atlas(
         out->config = face->tex_id;
         if( slot >= 0 )
         {
+            struct ToriDraw_Texture const* const texture = es3_scene_texture(renderer, face->tex_id);
+
             out->tile_col = (uint8_t)((uint32_t)slot & (ES3_ATLAS_COLS - 1u));
             out->tile_row = (uint8_t)((uint32_t)slot / ES3_ATLAS_COLS);
-            es3_texture_anim_bytes(
-                es3_scene_texture(renderer, face->tex_id), &out->anim_u, &out->anim_v);
+            /* One that is not here yet has no scroll to tell: its tile stands still until
+             * it lands (es3_load_texture_object). */
+            if( texture )
+                es3_texture_anim_bytes(texture, &out->anim_u, &out->anim_v);
             /* The scroll is the tile's (the scroll table), not the vertex's:
              * a texture landing later changes the table, never this vertex. */
             renderer->tile_anim[slot] = (uint16_t)(out->anim_u | ((uint16_t)out->anim_v << 8));

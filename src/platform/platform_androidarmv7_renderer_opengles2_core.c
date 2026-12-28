@@ -1609,11 +1609,15 @@ es2_bake_pose_vertices(
             config = face.tex_id;
             if( slot >= 0 )
             {
-                uint8_t anim_u;
-                uint8_t anim_v;
+                struct ToriDraw_Texture const* const texture = es2_scene_texture(renderer, face.tex_id);
+                uint8_t anim_u = TRSPK_VERTEX_GLES2_ANIM_STILL;
+                uint8_t anim_v = TRSPK_VERTEX_GLES2_ANIM_STILL;
+
                 tile = (uint8_t)slot;
-                es2_texture_anim_bytes(
-                    es2_scene_texture(renderer, face.tex_id), &anim_u, &anim_v);
+                /* One that is not here yet has no scroll to tell: its tile stands still
+                 * until it lands (es2_load_texture_object). */
+                if( texture )
+                    es2_texture_anim_bytes(texture, &anim_u, &anim_v);
                 /* The scroll is the tile's (the scroll table), not the
                  * vertex's: a texture landing later changes the table,
                  * never this vertex. */
