@@ -8,8 +8,12 @@
  * the links): the statics are that unit's.
  *
  *   Windows  ReadDirectoryChangesW on the content root with the subtree
- *            flag: one handle, a thread that blocks in it and queues each
- *            changed path; an overflowed buffer asks for a sweep.
+ *            flag: one handle, a thread that waits on it and queues each
+ *            changed path; an overflowed buffer asks for a sweep. The read
+ *            is overlapped, so that the thread also waits for the stop and
+ *            cancels its own read (CancelIo): cancelling another thread's
+ *            blocked read is CancelSynchronousIo, which XP does not have,
+ *            and this unit is in the client the XP lane builds.
  *   Linux    inotify, one watch per folder under the catalog's roots (folders
  *            made later are added as they appear); at the user's watch limit
  *            (fs.inotify.max_user_watches) it gives up, says so once, and the
@@ -91,7 +95,10 @@ struct ToriRSMapEdWatch
     HANDLE dir;
     HANDLE thread;
     CRITICAL_SECTION lock;
-    volatile LONG stop;
+    /** Set once, by the stop: the thread waits for it beside its read. */
+    HANDLE stop;
+    /** The read's own event (OVERLAPPED::hEvent). */
+    HANDLE read_done;
 #elif defined(MAPED_WATCH_INOTIFY)
     int fd;
     int* wds;
@@ -147,12 +154,29 @@ watch_thread_main(void* arg)
     static DWORD buffer[64 * 1024 / sizeof(DWORD)];
     for( ;; )
     {
+        HANDLE const waits[2] = { watch->stop, watch->read_done };
+        OVERLAPPED io;
         DWORD got = 0;
-        BOOL ok = ReadDirectoryChangesW(watch->dir, buffer, sizeof(buffer), TRUE,
+        BOOL ok;
+
+        memset(&io, 0, sizeof(io));
+        io.hEvent = watch->read_done;
+        ok = ReadDirectoryChangesW(watch->dir, buffer, sizeof(buffer), TRUE,
             FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_SIZE
                 | FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_CREATION,
-            &got, NULL, NULL);
-        if( InterlockedCompareExchange(&watch->stop, 0, 0) )
+            NULL, &io, NULL);
+        if( ok )
+        {
+            if( WaitForMultipleObjects(2, waits, FALSE, INFINITE) == WAIT_OBJECT_0 )
+            {
+                /* `io` and `buffer` are the read's until it has ended. */
+                (void)CancelIo(watch->dir);
+                (void)GetOverlappedResult(watch->dir, &io, &got, TRUE);
+                break;
+            }
+            ok = GetOverlappedResult(watch->dir, &io, &got, FALSE);
+        }
+        else if( WaitForSingleObject(watch->stop, 0) == WAIT_OBJECT_0 )
             break;
         EnterCriticalSection(&watch->lock);
         if( !ok || got == 0 )
@@ -519,7 +543,7 @@ ToriRSMapEd_WatchStart(struct ToriRSMapEd* maped)
     snprintf(watch->root, sizeof(watch->root), "%s", maped->content_dir);
 #if defined(_WIN32)
     watch->dir = CreateFileA(watch->root, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-        NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+        NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED, NULL);
     if( watch->dir == INVALID_HANDLE_VALUE )
     {
         TORIRS_REPORT("torirsmaped: watch: cannot watch %s (error %lu): an edit made outside the editor shows at the "
@@ -529,12 +553,19 @@ ToriRSMapEd_WatchStart(struct ToriRSMapEd* maped)
         return;
     }
     InitializeCriticalSection(&watch->lock);
+    /* Manual reset both: the stop stays said, and a read resets its own. */
+    watch->stop = CreateEventA(NULL, TRUE, FALSE, NULL);
+    watch->read_done = CreateEventA(NULL, TRUE, FALSE, NULL);
+    assert(watch->stop);
+    assert(watch->read_done);
     {
         uintptr_t const handle = _beginthreadex(NULL, 0, watch_thread_main, watch, 0, NULL);
         if( handle == 0 )
         {
             TORIRS_REPORT("torirsmaped: watch: no thread to watch %s: the periodic sweep only\n", watch->root);
             CloseHandle(watch->dir);
+            CloseHandle(watch->stop);
+            CloseHandle(watch->read_done);
             DeleteCriticalSection(&watch->lock);
             ToriMem_Free(ToriMem_Editor(), watch);
             return;
@@ -593,12 +624,12 @@ ToriRSMapEd_WatchStop(struct ToriRSMapEd* maped)
     if( maped->files.vtable )
         Editor_HostLocalOnTouch(&maped->files, NULL, NULL);
 #if defined(_WIN32)
-    InterlockedExchange(&watch->stop, 1);
-    /* The thread blocks in ReadDirectoryChangesW: cancel it. */
-    while( WaitForSingleObject(watch->thread, 50) == WAIT_TIMEOUT )
-        (void)CancelSynchronousIo(watch->thread);
+    SetEvent(watch->stop);
+    WaitForSingleObject(watch->thread, INFINITE);
     CloseHandle(watch->thread);
     CloseHandle(watch->dir);
+    CloseHandle(watch->stop);
+    CloseHandle(watch->read_done);
     DeleteCriticalSection(&watch->lock);
 #elif defined(MAPED_WATCH_INOTIFY)
     close(watch->fd);

@@ -47,7 +47,58 @@ ToriRSMapEd_FilesRelOk(const char* rel)
     return 1;
 }
 
-/** The path with every link followed, or 0 when it does not exist. */
+#ifdef _WIN32
+typedef DWORD(WINAPI* FilesFinalPathFn)(HANDLE, LPSTR, DWORD, DWORD);
+
+/** GetFinalPathNameByHandleA, or NULL on XP. Vista's, so resolved at run
+ *  time: this file is in the client the XP lane builds (_WIN32_WINNT 0x0501),
+ *  whose headers do not declare it and whose kernel32 does not export it. */
+static FilesFinalPathFn
+files_final_path_fn(void)
+{
+    HMODULE const kernel = GetModuleHandleA("kernel32.dll");
+    assert(kernel);
+    return (FilesFinalPathFn)(void (*)(void))GetProcAddress(kernel, "GetFinalPathNameByHandleA");
+}
+
+/** XP's answer: nothing there says where a junction leads, so a path with one
+ *  anywhere in it is not resolved (0, and the caller refuses it), and any
+ *  other is its own final path. */
+static int
+files_final_without_links(
+    const char* path,
+    char* out,
+    size_t out_size)
+{
+    DWORD const got = GetFullPathNameA(path, (DWORD)out_size, out, NULL);
+    size_t first = 3;
+    if( got == 0 || got >= out_size )
+        return 0;
+    /* Each folder on the way, then the path itself. Not the root ("C:\"),
+     * which is no link, nor a share's host, which is no folder. */
+    if( out[0] == '\\' && out[1] == '\\' )
+    {
+        char const* const share = strchr(out + 2, '\\');
+        first = share ? (size_t)(share - out) + 1 : got;
+    }
+    for( size_t i = first; i <= got; i++ )
+    {
+        char const at = out[i];
+        DWORD attributes;
+        if( at != '\\' && at != '\0' )
+            continue;
+        out[i] = '\0';
+        attributes = GetFileAttributesA(out);
+        out[i] = at;
+        if( attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_REPARSE_POINT) )
+            return 0;
+    }
+    return 1;
+}
+#endif
+
+/** The path with every link followed, or 0 when it does not exist (on XP: or
+ *  has a link in it). */
 static int
 files_final(
     const char* path,
@@ -57,14 +108,21 @@ files_final(
 #ifdef _WIN32
     /* realpath has no Windows twin that follows a junction: the final path
      * of the opened file or folder does. */
-    HANDLE handle = CreateFileA(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
-        FILE_FLAG_BACKUP_SEMANTICS, NULL);
-    DWORD got;
-    if( handle == INVALID_HANDLE_VALUE )
-        return 0;
-    got = GetFinalPathNameByHandleA(handle, out, (DWORD)out_size, FILE_NAME_NORMALIZED);
-    CloseHandle(handle);
-    if( got == 0 || got >= out_size )
+    FilesFinalPathFn const final_path = files_final_path_fn();
+    if( final_path )
+    {
+        HANDLE handle = CreateFileA(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+            OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+        DWORD got;
+        if( handle == INVALID_HANDLE_VALUE )
+            return 0;
+        /* 0: FILE_NAME_NORMALIZED | VOLUME_NAME_DOS, not in XP's headers. */
+        got = final_path(handle, out, (DWORD)out_size, 0);
+        CloseHandle(handle);
+        if( got == 0 || got >= out_size )
+            return 0;
+    }
+    else if( !files_final_without_links(path, out, out_size) )
         return 0;
     for( char* at = out; *at; at++ )
         if( *at == '\\' )

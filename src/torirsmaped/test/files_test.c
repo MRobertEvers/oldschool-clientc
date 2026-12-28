@@ -12,7 +12,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-#ifndef _WIN32
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <unistd.h>
 #endif
 
@@ -143,6 +145,29 @@ main(
     if( symlink(out, path) == 0 )
         CHECK(ToriRSMapEd_FilesResolve(root, "server/inside/a.rs2", 1, out, sizeof(out), why, sizeof(why)) == 1,
             "a link that stays inside the root is followed");
+#else
+    /* A junction, Windows' link anyone may make. One that leads out is
+     * refused on every Windows; one that stays inside is followed where the
+     * system can say where it leads (Vista on) and refused on XP. */
+    {
+        char command[2600];
+        int const says = GetProcAddress(GetModuleHandleA("kernel32.dll"), "GetFinalPathNameByHandleA") != NULL;
+
+        snprintf(command, sizeof(command), "cd /d \"%s\\root\\server\" && (rmdir escape inside 2>nul & "
+                 "mklink /J escape ..\\..\\outside >nul && mklink /J inside . >nul)", argv[1]);
+        if( system(command) == 0 )
+        {
+            CHECK(ToriRSMapEd_FilesResolve(root, "server/escape/secret.txt", 1, out, sizeof(out), why, sizeof(why))
+                      == 0,
+                "a junction that leads out of the root is refused");
+            CHECK(ToriRSMapEd_FilesResolve(root, "server/escape", 1, out, sizeof(out), why, sizeof(why)) == 0,
+                "and so is the junction itself");
+            CHECK(ToriRSMapEd_FilesResolve(root, "server/inside/a.rs2", 1, out, sizeof(out), why, sizeof(why)) == says,
+                "a junction that stays inside is followed where the system can say so");
+        }
+        else
+            printf("files_test: no mklink here; the junction escape was not checked\n");
+    }
 #endif
     printf("files_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;
