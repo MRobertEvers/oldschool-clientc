@@ -44,6 +44,11 @@
  * to give. Before the picture the sliced work has at most the floor, and half
  * of it when the frame is not expected to have room.
  *
+ * A WORK SLICE (Ledger::slice_us) is how long a frame may be while there is work that
+ * can run, where the client draws faster than that: the deadline, the floor and the GPU
+ * bytes are then of a frame of that length. It ends as soon as nothing more can run, so
+ * work that waits for a worker or a read leaves the client at its own pace.
+ *
  * A frame that ran late does not have the rest of the next refresh to fill:
  * both Chrome and WebKit start it as soon as the page is free (measured,
  * main/main_slice.c), so a late frame gives the floor like any other.
@@ -177,6 +182,8 @@ struct Ledger
     uint32_t gpu_bytes_per_ms;
 
     uint32_t period_us;
+    /* WORK SLICE; 0: a frame is never longer than its period. */
+    uint32_t slice_us;
     uint32_t reserve_us;
     /* The frame's own work, learned as a kind's cost is. */
     float own_us;
@@ -203,6 +210,8 @@ struct Ledger
     /* The deadline was the next frame's, not the floor's, and what ran ended
      * inside it: if the next frame is late, it was not our work. */
     bool kept;
+    /* It may end after its period: a next one that is late says nothing. */
+    bool lengthened;
     bool drawn;
     bool left_over;
     bool forced;
@@ -369,7 +378,7 @@ ledger_learn_reserve(
     struct Ledger* l,
     uint64_t interval_us)
 {
-    if( !l->display_paced || !l->kept || interval_us > LEDGER_PAUSE_US )
+    if( !l->display_paced || !l->kept || l->lengthened || interval_us > LEDGER_PAUSE_US )
         return;
     if( interval_us > l->period_us + l->period_us / 2 )
         l->reserve_us += l->period_us / 16;
@@ -379,6 +388,14 @@ ledger_learn_reserve(
         l->reserve_us = l->period_us / 3;
     if( l->reserve_us < l->reserve_min_us )
         l->reserve_us = l->reserve_min_us;
+}
+
+/* How long this frame may be with sliced work in it. */
+static inline uint32_t
+Ledger_LengthUs(struct Ledger const* l)
+{
+    assert(l);
+    return l->slice_us > l->period_us ? l->slice_us : l->period_us;
 }
 
 /* A frame begins at `start_us`; frames are `period_us` apart. */
@@ -410,13 +427,14 @@ Ledger_Open(
     l->period_us = period_us;
     l->start_us = start_us;
     l->drawn_us = 0;
-    l->deadline_us = start_us + period_us - l->reserve_us;
+    l->deadline_us = start_us + Ledger_LengthUs(l) - l->reserve_us;
     l->clock_us = start_us;
     l->promised_us = 0;
     l->run_kind = LEDGER_NO_KIND;
     l->run_amount = 0;
     l->drawn = false;
     l->kept = false;
+    l->lengthened = false;
     l->forced = false;
 }
 
@@ -426,8 +444,8 @@ Ledger_FloorUs(struct Ledger const* l)
     uint32_t floor_us;
     assert(l);
     if( l->holding )
-        return l->period_us / 2;
-    floor_us = l->period_us / LEDGER_FLOOR_DIV;
+        return Ledger_LengthUs(l) / 2;
+    floor_us = Ledger_LengthUs(l) / LEDGER_FLOOR_DIV;
     return floor_us + floor_us * l->squeezed_frames / 32u;
 }
 
@@ -440,19 +458,33 @@ Ledger_FloorUs(struct Ledger const* l)
  * The game's cycle, 20 ms, is no display's pace: at that and at anything faster the
  * frame ends within a 60 Hz one, less a tenth for the unit that runs past what it was
  * to cost. A slower pace is a machine that needs all of its frame.
+ *
+ * And not before the WORK SLICE is over, by the same measure. 0, the next frame is wanted
+ * at once, stays 0.
  */
+static inline uint32_t
+ledger_pace(uint32_t length_us)
+{
+    return length_us <= LEDGER_CYCLE_US && length_us > LEDGER_DISPLAY_US ? LEDGER_DISPLAY_US
+                                                                         : length_us;
+}
+
 static inline uint64_t
 Ledger_FrameEnd(
     struct Ledger const* l,
     uint64_t next_frame_us)
 {
-    uint32_t pace;
+    uint64_t pace;
+    uint64_t slice;
+    uint64_t end;
 
     assert(l);
-    pace = l->period_us;
-    if( pace <= LEDGER_CYCLE_US && pace > LEDGER_DISPLAY_US )
-        pace = LEDGER_DISPLAY_US;
-    return next_frame_us > l->start_us + pace ? l->start_us + pace : next_frame_us;
+    if( next_frame_us == 0u )
+        return 0u;
+    pace = l->start_us + ledger_pace(l->period_us);
+    slice = l->start_us + ledger_pace(l->slice_us);
+    end = next_frame_us > pace ? pace : next_frame_us;
+    return l->slice_us > 0u && end < slice ? slice : end;
 }
 
 /* The frame's own work is done and its picture made: the rest is the sliced
@@ -485,6 +517,7 @@ Ledger_Drawn(
     floor_end = l->clock_us + (floor_us > l->frame.sliced_us ? floor_us - l->frame.sliced_us : 0u);
     l->kept = l->deadline_us >= floor_end;
     l->frame.squeezed = !l->kept;
+    l->lengthened = next_frame_us > l->start_us + l->period_us;
     if( l->kept )
         l->squeezed_frames = 0;
     else
@@ -509,7 +542,7 @@ ledger_fits_early(
     uint32_t const own_so_far = (uint32_t)(l->clock_us - l->start_us) - l->frame.sliced_us;
     uint32_t const own = (uint32_t)l->own_us;
     uint32_t const own_left = own > own_so_far ? own - own_so_far : 0u;
-    uint32_t const floor_us = l->period_us / LEDGER_FLOOR_DIV;
+    uint32_t const floor_us = Ledger_LengthUs(l) / LEDGER_FLOOR_DIV;
     return sliced <= (at + own_left <= l->deadline_us ? floor_us : floor_us / 2u);
 }
 
@@ -527,7 +560,7 @@ static inline uint32_t
 Ledger_GpuBytesPerFrame(struct Ledger const* l)
 {
     assert(l);
-    return (uint32_t)((uint64_t)l->gpu_bytes_per_ms * l->period_us / 1000u);
+    return (uint32_t)((uint64_t)l->gpu_bytes_per_ms * Ledger_LengthUs(l) / 1000u);
 }
 
 static inline bool

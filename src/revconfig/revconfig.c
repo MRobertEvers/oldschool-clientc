@@ -998,6 +998,14 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_FRAME_CANVAS_W";
     case RCFIELD_FRAME_CANVAS_H:
         return "RCFIELD_FRAME_CANVAS_H";
+    case RCFIELD_FRAME_WORK_SLICE_FPS:
+        return "RCFIELD_FRAME_WORK_SLICE_FPS";
+    case RCFIELD_FRAME_WORK_SLICE_LOADING_BAR:
+        return "RCFIELD_FRAME_WORK_SLICE_LOADING_BAR";
+    case RCFIELD_FRAME_WORK_SLICE_FREE_PERCENT:
+        return "RCFIELD_FRAME_WORK_SLICE_FREE_PERCENT";
+    case RCFIELD_FRAME_WORK_SLICE_NEAR_MS:
+        return "RCFIELD_FRAME_WORK_SLICE_NEAR_MS";
     case RCFIELD_MEMORY_HEAP_MB:
         return "RCFIELD_MEMORY_HEAP_MB";
     case RCFIELD_MEMORY_HEAP_MB_WEBGL1:
@@ -2146,6 +2154,30 @@ camera_parse_bool(char const* value)
     return -1;
 }
 
+/* A work_slice key's number; one that is none, or not `least`..`most`, stops the client
+ * (RevConfigProfile_RequireFrame). */
+static void
+frame_parse_work_slice(
+    struct RevConfigFrameItem* frame,
+    char const* key,
+    char const* value,
+    int least,
+    int most,
+    int* out_value,
+    uint8_t* out_has)
+{
+    int n;
+
+    if( camera_parse_number(value, &n) && n >= least && n <= most )
+    {
+        *out_value = n;
+        *out_has = 1;
+        return;
+    }
+    frame->work_slice_refused = 1;
+    TORIRS_ERR("revconfig: [frame] %s must be %d..%d, got '%s'\n", key, least, most, value);
+}
+
 static void
 revconfig_item_apply_frame_field(
     struct RevConfigFrameItem* frame,
@@ -2209,6 +2241,31 @@ revconfig_item_apply_frame_field(
                 "got '%s'\n", value);
         break;
     }
+    case RCFIELD_FRAME_WORK_SLICE_FPS:
+        if( WorkSliceRule_ReadSteps(&frame->work_slice, value) )
+        {
+            frame->has_work_slice_fps = 1;
+            break;
+        }
+        frame->work_slice_refused = 1;
+        TORIRS_ERR("revconfig: [frame] work_slice_fps must be 1 to %d rates of 1..%d frames a "
+            "second, fastest first (50,30,12), got '%s'\n",
+            WORK_SLICE_STEPS_MAX,
+            WORK_SLICE_FPS_MAX,
+            value);
+        break;
+    case RCFIELD_FRAME_WORK_SLICE_LOADING_BAR:
+        frame_parse_work_slice(frame, "work_slice_loading_bar", value, 0, 1,
+            &frame->work_slice.loading_bar, &frame->has_work_slice_loading_bar);
+        break;
+    case RCFIELD_FRAME_WORK_SLICE_FREE_PERCENT:
+        frame_parse_work_slice(frame, "work_slice_free_percent", value, 1, 90,
+            &frame->work_slice.free_percent, &frame->has_work_slice_free_percent);
+        break;
+    case RCFIELD_FRAME_WORK_SLICE_NEAR_MS:
+        frame_parse_work_slice(frame, "work_slice_near_ms", value, 100, 60000,
+            &frame->work_slice.near_ms, &frame->has_work_slice_near_ms);
+        break;
     default:
         break;
     }

@@ -128,6 +128,14 @@ RevConfigProfile_RequireMemory(
     char const* cache_ini);
 
 /**
+ * Refuse to go on when a `[frame]` work_slice key was given what it does not take: the
+ * line that said so stands above, then abort, in every build. TORIRS_WORK_SLICE_FPS, for
+ * a test, is over every source of work_slice_fps and held to the same.
+ */
+void
+RevConfigProfile_RequireFrame(struct RevConfigProfile* profile);
+
+/**
  * Refuse to go on unless the merged profile states every `[features]` key that
  * has no default: `inv_component_mirror`, `rebuild_keys_skip_tutorial_squares`. A configuration fault: it names the
  * key and the sources, then aborts, in every build.

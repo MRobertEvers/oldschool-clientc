@@ -434,6 +434,86 @@ test_counted(void)
 }
 
 /* A frame's end is the pace's, whenever the pacer has the next one begin. */
+/* A client that draws faster than a work slice: a frame with work in it is as long as the
+ * slice, at a slice's rates; one without, or whose work is done, is not. */
+static void
+test_a_work_slice(void)
+{
+    static uint32_t const cases[][3] = {
+        /* The pace, when the next is due, and the end, with a slice of 20 ms. */
+        { 8333,  8333,  15000 },
+        { 6944,  9000,  15000 },
+        { 16667, 16667, 15000 },
+        { 20000, 20000, 15000 },
+        { 33333, 33333, 33333 },
+        /* Uncapped: due as soon as it is drawn. */
+        { 20000, 4000,  15000 },
+    };
+    struct Ledger l;
+    struct Clock clock;
+    int run = 0;
+
+    start(&l, &clock, 1);
+    l.slice_us = 20000;
+    for( size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++ )
+    {
+        clock.us += 100000;
+        Ledger_Open(&l, clock.us, cases[i][0]);
+        CHECK(
+            Ledger_FrameEnd(&l, clock.us + cases[i][1]) == clock.us + cases[i][2],
+            "a pace of %u, the next due after %u, a slice of 20000",
+            cases[i][0],
+            cases[i][1]);
+        CHECK(Ledger_FrameEnd(&l, 0) == 0, "due at once");
+    }
+    /* The floor and the GPU's bytes are of a frame that long. */
+    Ledger_Open(&l, clock.us, 8333);
+    CHECK(Ledger_FloorUs(&l) == 20000 / LEDGER_FLOOR_DIV, "the floor of the slice");
+    CHECK(Ledger_GpuBytesPerFrame(&l) == l.gpu_bytes_per_ms * 20u, "its GPU bytes");
+    l.slice_us = 0;
+    CHECK(Ledger_FloorUs(&l) == 8333 / LEDGER_FLOOR_DIV, "and without one, of the period");
+
+    /* 4 ms of its own: at 8.3 ms a unit of 4 fits no frame, in a slice two do. */
+    for( int sliced = 0; sliced < 2; sliced++ )
+    {
+        start(&l, &clock, 1);
+        l.slice_us = sliced ? 20000 : 0;
+        l.kind[LEDGER_BUILD].us_per_amount = 4000.0f;
+        run = 0;
+        for( int f = 0; f < 4; f++ )
+        {
+            uint64_t const begin = clock.us;
+
+            Ledger_Open(&l, begin, 8333);
+            clock.us += 4000;
+            Ledger_Drawn(&l, Ledger_FrameEnd(&l, begin + 8333));
+            while( Ledger_Ask(&l, LEDGER_BUILD, 1, 0) )
+            {
+                clock.us += 4000;
+                run++;
+            }
+            Ledger_Done(&l);
+            CHECK(clock.us - begin <= 15000, "never past the slice");
+            if( clock.us < begin + 8333 )
+                clock.us = begin + 8333;
+        }
+        CHECK(run == (sliced ? 8 : 0), "%d units in four frames, sliced %d", run, sliced);
+    }
+
+    /* On a display, a frame lengthened by work is no refresh lost: the reserve stays. */
+    start(&l, &clock, 1);
+    l.slice_us = 20000;
+    l.display_paced = true;
+    for( int f = 0; f < 50; f++ )
+    {
+        Ledger_Open(&l, clock.us, 8333);
+        clock.us += 3000;
+        Ledger_Drawn(&l, Ledger_FrameEnd(&l, l.start_us + 8333));
+        clock.us = l.start_us + 16667;
+    }
+    CHECK(l.reserve_us == l.reserve_min_us, "the reserve is not taught by it: %u", l.reserve_us);
+}
+
 static void
 test_a_frame_ends_at_its_pace(void)
 {
@@ -683,6 +763,7 @@ main(void)
     test_few_clock_reads();
     test_counted();
     test_a_frame_ends_at_its_pace();
+    test_a_work_slice();
     test_priced();
     test_the_clocks_step();
     test_work_that_can_be_cut();

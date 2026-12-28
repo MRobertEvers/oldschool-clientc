@@ -223,6 +223,7 @@ App_Init(
      * fact about the revision's interfaces). */
     RevConfigProfile_RequireFeatures(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
+    RevConfigProfile_RequireFrame(&app->revconfig_profile);
     /* ...and with lowmem=1, every rule of its [lowmem] row. */
     RevConfigProfile_RequireLowmem(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);

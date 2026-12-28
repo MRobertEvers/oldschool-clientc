@@ -547,7 +547,11 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
         }
     }
     else
-        MainSlice_Run(host, 0);
+        /* Uncapped, the next frame is due now, and a work slice may still be over what
+         * this one has taken; work that can run in the next one wants that one. */
+        MainSlice_Run(
+            host,
+            host->pacing.uncapped && !App_AsyncRunnable(&host->app) ? PlatformWindow_TicksUs() : 0u);
 #else
     /* The browser has no wait to fill: the sliced work has what is left
      * before the next frame is due. On requestAnimationFrame that is the

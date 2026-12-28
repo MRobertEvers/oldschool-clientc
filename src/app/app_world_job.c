@@ -1575,6 +1575,9 @@ App_FrameOpen(
      * vertices a frame, about 5 ms of a desktop's bake, and more while there is
      * nothing to see. */
     app->ledger.kind[LEDGER_BAKE].counted_amount = (app->ledger.holding ? 4u : 3u) * 65536u;
+    /* A frame-locked run's frames are as long as they are. */
+    app->ledger.slice_us =
+        App_FrameLocked(app) ? 0u : WorkSliceRule_StepUs(&app->revconfig_profile.frame.work_slice, 0);
     Ledger_Open(&app->ledger, start_us, period_us);
     app->slice.frame_open = 1;
 }

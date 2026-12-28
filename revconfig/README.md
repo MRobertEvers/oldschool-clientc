@@ -160,6 +160,30 @@ section takes no `@mobile` variant. A reservation is address space, not
 footprint; growth past it stays allowed. Below 256 MB the web reservation cannot
 go: the module's memory import asks for its link-time 256 MB at least.
 
+## `[frame]` work_slice_*: how long a frame may be while there is work
+
+A client draws at its own rate -- 50 frames a second, or what the player unlocked --
+while it has nothing to build. While work that can run is left (a world coming in, a
+sound decoded, old models freed) a frame may be as long as a work slice, and no longer
+than the work takes; work that only waits, for the worker or a read, does not count. The
+world and what moves in it keep their 50 cycles a second. Every key has a default
+(`ledger/work_slice.h`, WorkSliceRule_Default), may stand in either INI or in a
+manifest's `[revconfig:frame]`, each by itself, and stops the client when it is given
+what it does not take.
+
+```ini
+[frame]
+work_slice_fps=50,30,12     ; frames a second while there is work, fastest first, 1 to 8
+                            ;   of them: the first unless the machine is too slow for it,
+                            ;   then the next. One number: there is no other
+work_slice_free_percent=25  ; too slow is: the frame's own work leaves less of it (1..90)
+work_slice_near_ms=1000     ; or: what is near the player takes longer (100..60000)
+work_slice_loading_bar=1    ; and at the last one: 1 = the loading box, and the rest of the
+                            ;   world at once; 0 = it goes on at that rate
+```
+
+`TORIRS_WORK_SLICE_FPS`, for a test, is over every `work_slice_fps`.
+
 ## [lowmem]: what the low-memory mode does, per revision
 
 `[memory] lowmem=1` is one switch; what it switches on is the revision's, so

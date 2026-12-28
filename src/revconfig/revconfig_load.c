@@ -405,6 +405,14 @@ push_field_from_ini_kv(
             kind = RCFIELD_FRAME_CANVAS_W;
         else if( strcmp(key, "canvas_h") == 0 )
             kind = RCFIELD_FRAME_CANVAS_H;
+        else if( strcmp(key, "work_slice_fps") == 0 )
+            kind = RCFIELD_FRAME_WORK_SLICE_FPS;
+        else if( strcmp(key, "work_slice_loading_bar") == 0 )
+            kind = RCFIELD_FRAME_WORK_SLICE_LOADING_BAR;
+        else if( strcmp(key, "work_slice_free_percent") == 0 )
+            kind = RCFIELD_FRAME_WORK_SLICE_FREE_PERCENT;
+        else if( strcmp(key, "work_slice_near_ms") == 0 )
+            kind = RCFIELD_FRAME_WORK_SLICE_NEAR_MS;
         else
             unknown_key(key);
         if( kind != RCFIELD_NONE )

@@ -61,6 +61,58 @@ test_profile(void)
             "default pitch steepest");
     }
 
+    /* `[frame]` work_slice_*: a default for each, each moved by itself, any list that goes
+     * down, and what is none of that refused (RevConfigProfile_RequireFrame aborts). */
+    {
+        static char const* const refused[] = {
+            "work_slice_fps=\n",
+            "work_slice_fps=30,50\n",
+            "work_slice_fps=50,50\n",
+            "work_slice_fps=50,,12\n",
+            "work_slice_fps=50,fast\n",
+            "work_slice_fps=50,30,\n",
+            "work_slice_fps=1001\n",
+            "work_slice_fps=50,0\n",
+            "work_slice_fps=9,8,7,6,5,4,3,2,1\n",
+            "work_slice_loading_bar=2\n",
+            "work_slice_free_percent=0\n",
+            "work_slice_near_ms=soon\n",
+        };
+        struct RevConfigProfile profile;
+        struct WorkSliceRule const* const rule = &profile.frame.work_slice;
+
+        RevConfigProfile_Init(&profile);
+        TEST_ASSERT(
+            rule->step_count == 3 && rule->step_fps[0] == 50 && rule->step_fps[1] == 30 &&
+                rule->step_fps[2] == 12,
+            "50, 30, 12 when nothing is said");
+        TEST_ASSERT(
+            rule->loading_bar == 1 && rule->free_percent == 25 && rule->near_ms == 1000,
+            "and the rest");
+        merge_ini(&profile, "[frame]\nwork_slice_fps=60, 25\nwork_slice_near_ms=1500\n");
+        merge_ini(&profile, "[frame]\nwork_slice_loading_bar=0\n");
+        TEST_ASSERT(
+            rule->step_count == 2 && rule->step_fps[0] == 60 && rule->step_fps[1] == 25,
+            "another list");
+        TEST_ASSERT(WorkSliceRule_StepUs(rule, 1) == 40000, "25 a second is 40 ms");
+        TEST_ASSERT(
+            rule->loading_bar == 0 && rule->free_percent == 25 && rule->near_ms == 1500,
+            "each key by itself");
+        merge_ini(&profile, "[frame]\nwork_slice_fps=40\n");
+        TEST_ASSERT(rule->step_count == 1 && rule->step_fps[0] == 40, "one number, no steps");
+        TEST_ASSERT(!profile.frame.work_slice_refused, "nothing of it refused");
+        RevConfigProfile_RequireFrame(&profile);
+        for( size_t i = 0; i < sizeof(refused) / sizeof(refused[0]); i++ )
+        {
+            char ini[128];
+
+            RevConfigProfile_Init(&profile);
+            snprintf(ini, sizeof(ini), "[frame]\n%s", refused[i]);
+            merge_ini(&profile, ini);
+            TEST_ASSERT(profile.frame.work_slice_refused, refused[i]);
+        }
+    }
+
     /*
      * `[memory]`: per key, later wins, as every other section; a stated key
      * says so in its has_ flag, and nothing has a default (the section is

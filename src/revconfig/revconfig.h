@@ -1,6 +1,8 @@
 #ifndef REVCONFIG_CACHE_H
 #define REVCONFIG_CACHE_H
 
+#include "ledger/work_slice.h"
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -313,6 +315,10 @@ enum RevConfigFieldKind
     RCFIELD_FRAME_CAP_SOURCE,
     RCFIELD_FRAME_CANVAS_W,
     RCFIELD_FRAME_CANVAS_H,
+    RCFIELD_FRAME_WORK_SLICE_FPS,
+    RCFIELD_FRAME_WORK_SLICE_LOADING_BAR,
+    RCFIELD_FRAME_WORK_SLICE_FREE_PERCENT,
+    RCFIELD_FRAME_WORK_SLICE_NEAR_MS,
     RCFIELD_MEMORY_HEAP_MB,
     RCFIELD_MEMORY_HEAP_MB_WEBGL1,
     RCFIELD_MEMORY_HEAP_MB_MIN,
@@ -1772,6 +1778,17 @@ struct RevConfigFrameItem
      */
     int canvas_w;
     int canvas_h;
+    /** INI: work_slice_fps=, work_slice_loading_bar=, work_slice_free_percent=,
+     *  work_slice_near_ms= -- how long a frame may be while there is work to spread over
+     *  frames (ledger/work_slice.h, which has the defaults). */
+    struct WorkSliceRule work_slice;
+    /** A work_slice key was given what it does not take: the client does not start
+     *  (RevConfigProfile_RequireFrame). */
+    uint8_t work_slice_refused;
+    uint8_t has_work_slice_fps;
+    uint8_t has_work_slice_loading_bar;
+    uint8_t has_work_slice_free_percent;
+    uint8_t has_work_slice_near_ms;
     uint8_t has_cap_fps;
     uint8_t has_cap_source;
     uint8_t has_canvas_w;

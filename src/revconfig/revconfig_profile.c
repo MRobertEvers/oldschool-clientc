@@ -37,6 +37,7 @@ RevConfigProfile_Init(struct RevConfigProfile* profile)
     profile->frame.canvas_h = REVCONFIG_FRAME_CANVAS_H_DEFAULT;
     profile->frame.has_canvas_w = 0;
     profile->frame.has_canvas_h = 0;
+    profile->frame.work_slice = WorkSliceRule_Default();
     profile->camera.rest = REVCONFIG_CAMERA_REST_DEFAULT;
     profile->camera.zoom_closest = REVCONFIG_CAMERA_ZOOM_CLOSEST_DEFAULT;
     profile->camera.zoom_furthest = REVCONFIG_CAMERA_ZOOM_FURTHEST_DEFAULT;
@@ -664,6 +665,43 @@ RevConfigProfile_RequireFeatures(
     abort();
 }
 
+/* Each key by itself. */
+static void
+profile_merge_work_slice(
+    struct RevConfigFrameItem* dst,
+    struct RevConfigFrameItem const* src)
+{
+    if( src->has_work_slice_fps )
+    {
+        memcpy(dst->work_slice.step_fps, src->work_slice.step_fps, sizeof(dst->work_slice.step_fps));
+        dst->work_slice.step_count = src->work_slice.step_count;
+    }
+    if( src->has_work_slice_loading_bar )
+        dst->work_slice.loading_bar = src->work_slice.loading_bar;
+    if( src->has_work_slice_free_percent )
+        dst->work_slice.free_percent = src->work_slice.free_percent;
+    if( src->has_work_slice_near_ms )
+        dst->work_slice.near_ms = src->work_slice.near_ms;
+    dst->work_slice_refused |= src->work_slice_refused;
+}
+
+void
+RevConfigProfile_RequireFrame(struct RevConfigProfile* profile)
+{
+    char const* const steps = getenv("TORIRS_WORK_SLICE_FPS");
+
+    assert(profile);
+    if( steps && !WorkSliceRule_ReadSteps(&profile->frame.work_slice, steps) )
+    {
+        TORIRS_ERR("TORIRS_WORK_SLICE_FPS=%s is no list of rates, fastest first (50,30,12)\n", steps);
+        profile->frame.work_slice_refused = 1;
+    }
+    if( !profile->frame.work_slice_refused )
+        return;
+    TORIRS_ERR("revconfig: a work_slice key is refused (above) -- see revconfig/README.md\n");
+    abort();
+}
+
 void
 RevConfigProfile_AddItems(
     struct RevConfigProfile* profile,
@@ -705,6 +743,7 @@ RevConfigProfile_AddItems(
                 profile->frame.canvas_h = item->u.frame.canvas_h;
                 profile->frame.has_canvas_h = 1;
             }
+            profile_merge_work_slice(&profile->frame, &item->u.frame);
         }
     }
 }
