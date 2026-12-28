@@ -16,9 +16,9 @@
  *
  *   flat      raster.flat.{opaque,alpha}...zbuf.branching.s4
  *   gouraud   raster.gouraudhsllightness.{opaque,alpha}...zbuf.branching.s4
- *   texture   raster.texplane.perspective.{texopaque,textrans}...zbuf...lerp8_v3
+ *   texture   raster.texplane.perspective.{texopaque,textrans}...zbuf...lerp8_reciprocal_checked
  *             (texshadeblend.perspective verbatim at the SD sampler defaults)
- *   affine    raster.texshadeblend.affine.{texopaque,textrans}...zbuf...lerp8_v3
+ *   affine    raster.texshadeblend.affine.{texopaque,textrans}...zbuf...lerp8_reciprocal_checked
  *
  * What the modes agree about -- which corners survive the near plane, where the
  * new ones land, and the depth key of every corner -- is done once here.
@@ -32,14 +32,14 @@
 
 // clang-format off
 #include "impl/projection/projection.scalar_reference.u.c"
-#include "impl/raster/flat/raster.flat.opaque.nofacealpha.nomodulate.zbuf.branching.s4.scalar.u.c"
-#include "impl/raster/flat/raster.flat.alpha.nofacealpha.nomodulate.zbuf.branching.s4.scalar.u.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.opaque.nofacealpha.nomodulate.zbuf.branching.s4.scalar.u.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.alpha.nofacealpha.nomodulate.zbuf.branching.s4.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
+#include "impl/raster/flat/raster.flat.nofacealpha.nomodulate.zbuf.branching.s4.scalar.u.c"
+#include "impl/raster/flat/raster.flat.facealpha.nomodulate.zbuf.branching.s4.scalar.u.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.nofacealpha.nomodulate.zbuf.branching.s4.scalar.u.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.facealpha.nomodulate.zbuf.branching.s4.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.zbuf.branching.lerprow.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.zbuf.branching.lerprow.scalar.u.c"
 // clang-format on
 
 #include <assert.h>
@@ -313,14 +313,14 @@ toridraw_zbuf_triangle(
         if( tex->affine )
         {
             if( tex->kind == TORIDRAW_ZBUF_TEX_OPAQUE )
-                TORIDRAW_ZBUF_TEXTURE_CALL(raster_texshadeblend_affine_texopaque_zbuf_branching_lerp8_v3);
+                TORIDRAW_ZBUF_TEXTURE_CALL(raster_texshadeblend_affine_texopaque_zbuf_branching_lerprow);
             else
-                TORIDRAW_ZBUF_TEXTURE_CALL(raster_texshadeblend_affine_textrans_zbuf_branching_lerp8_v3);
+                TORIDRAW_ZBUF_TEXTURE_CALL(raster_texshadeblend_affine_textrans_zbuf_branching_lerprow);
         }
         else if( tex->kind == TORIDRAW_ZBUF_TEX_OPAQUE )
-            TORIDRAW_ZBUF_TEXTURE_CALL(raster_texplane_persp_texopaque_zbuf_branching_lerp8_v3);
+            TORIDRAW_ZBUF_TEXTURE_CALL(raster_texplane_persp_texopaque_zbuf_branching_lerp8_reciprocal_checked);
         else
-            TORIDRAW_ZBUF_TEXTURE_CALL(raster_texplane_persp_textrans_zbuf_branching_lerp8_v3);
+            TORIDRAW_ZBUF_TEXTURE_CALL(raster_texplane_persp_textrans_zbuf_branching_lerp8_reciprocal_checked);
 
 #undef TORIDRAW_ZBUF_TEXTURE_CALL
     }

@@ -307,13 +307,13 @@ test-rs-title-accounts
 test-rs-title-music
 test-rsprot
 test-rsprox-replay
-test-rszbuf
+test-zbuf-osrs
 test-runclientscript
 test-sailing-navigation
 test-sailing-paint-order
 test-save-debounce
-test-scanline
-test-scanline-formats
+test-segment
+test-segment-formats
 test-scene-anim-skip
 test-scene-bridge-chrome
 test-scene-element-serial

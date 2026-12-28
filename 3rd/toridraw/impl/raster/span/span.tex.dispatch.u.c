@@ -57,7 +57,7 @@
 #endif
 
 static inline void
-tex_span_opaque_lerp8_v3_ordered(
+tex_span_opaque_lerp8_reciprocal_checked_ordered(
     toripixel_t* RESTRICT pixel_buffer,
     int screen_width,
     int screen_x0_ish16,
@@ -75,9 +75,9 @@ tex_span_opaque_lerp8_v3_ordered(
     int texture_width)
 {
 #if defined(TORIDRAW_TEXSPAN_ASM) && TORIPIXEL_IS_XRGB8888
-    toridraw_texspan_opaque_lerp8_v3_xrgb8888_asm(
+    toridraw_texspan_opaque_lerp8_reciprocal_checked_xrgb8888_asm(
 #else
-    draw_texture_scanline_opaque_blend_branching_lerp8_v3_ordered(
+    draw_texture_scanline_opaque_blend_branching_lerp8_reciprocal_checked_ordered(
 #endif
         pixel_buffer,
         screen_width,

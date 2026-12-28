@@ -35,34 +35,34 @@
 
 #include "graphics/shared_tables.h"
 
-/* The scanline family's runtime selector lives in toridraw.c; this TU stands
+/* The segment family's runtime selector lives in toridraw.c; this TU stands
  * alone, so provide the definition here. */
-int g_toridraw_raster_scanline = 0;
+int g_toridraw_raster_segment = 0;
 
 // clang-format off
 #include "graphics/shared_tables.c"
 
-#include "impl/raster/flat/raster.flat.opaque.nofacealpha.nomodulate.painter.sort.s4.scalar.u.c"
-#include "impl/raster/flat/raster.flat.alpha.nofacealpha.nomodulate.painter.sort.s4.scalar.u.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.opaque.nofacealpha.nomodulate.painter.sort.s1.scalar.u.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.alpha.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.alpha.nofacealpha.nomodulate.painter.branching.s1.scalar.c"
-#include "impl/raster/gouraudrgb/raster.gouraudrgb.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/gouraudrgb/raster.gouraudrgb.alpha.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/flat/raster.flat.nofacealpha.nomodulate.painter.sort.s4.scalar.u.c"
+#include "impl/raster/flat/raster.flat.facealpha.nomodulate.painter.sort.s4.scalar.u.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.nofacealpha.nomodulate.painter.sort.s1.scalar.u.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.facealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.facealpha.nomodulate.painter.branching.s1.scalar.c"
+#include "impl/raster/gouraudrgb/raster.gouraudrgb.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudrgb/raster.gouraudrgb.facealpha.nomodulate.painter.branching.s4.scalar.c"
 
 #include "impl/projection/projection.scalar_reference.u.c"
 #include "impl/raster/span/span.tex.dispatch.u.c"
-#include "impl/raster/tex/raster.texshadeflat.perspective.texopaque.nofacealpha.nomodulate.painter.scanline.lerp8.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeflat.perspective.textrans.nofacealpha.nomodulate.painter.scanline.lerp8.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeflat.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeflat.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.painter.branching.lerp8.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.painter.branching.lerp8.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
+#include "impl/raster/span/span.texshadeflat.perspective.texopaque.lerp8_divide_unchecked.scalar.u.c"
+#include "impl/raster/span/span.texshadeflat.perspective.textrans.lerp8_divide_unchecked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeflat.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_divide_unchecked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeflat.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_divide_unchecked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.painter.branching.lerprow_packed.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.painter.branching.lerprow_packed.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.painter.branching.lerprow.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.painter.branching.lerprow.scalar.u.c"
 // clang-format on
 
 #define W 240
@@ -269,36 +269,36 @@ test_textured_with(
 
 #define TEXNAME(K) (snprintf(name, sizeof(name), "%s.%s.tex%d", K, basis->name, texture_width), name)
         FOR_EACH_TRI(
-            TEXNAME("texshadeflat.persp.texopaque.lerp8"),
-            raster_texshadeflat_persp_texopaque_branching_lerp8(
+            TEXNAME("texshadeflat.persp.texopaque.lerp8_divide_unchecked"),
+            raster_texshadeflat_persp_texopaque_branching_lerp8_divide_unchecked(
                 g_buf + GUARD, TGEOM(basis), 0x50, texels, texture_width));
         FOR_EACH_TRI(
-            TEXNAME("texshadeflat.persp.textrans.lerp8"),
-            raster_texshadeflat_persp_textrans_branching_lerp8(
+            TEXNAME("texshadeflat.persp.textrans.lerp8_divide_unchecked"),
+            raster_texshadeflat_persp_textrans_branching_lerp8_divide_unchecked(
                 g_buf + GUARD, TGEOM(basis), 0x50, texels, texture_width));
         FOR_EACH_TRI(
-            TEXNAME("texshadeblend.affine.texopaque.lerp8"),
-            raster_texshadeblend_affine_texopaque_branching_lerp8(
+            TEXNAME("texshadeblend.affine.texopaque.lerprow_packed"),
+            raster_texshadeblend_affine_texopaque_branching_lerprow_packed(
                 g_buf + GUARD, TGEOM(basis), 0x10, 0x7f, 0x40, texels, texture_width));
         FOR_EACH_TRI(
-            TEXNAME("texshadeblend.affine.textrans.lerp8"),
-            raster_texshadeblend_affine_textrans_branching_lerp8(
+            TEXNAME("texshadeblend.affine.textrans.lerprow_packed"),
+            raster_texshadeblend_affine_textrans_branching_lerprow_packed(
                 g_buf + GUARD, TGEOM(basis), 0x10, 0x7f, 0x40, texels, texture_width));
         FOR_EACH_TRI(
-            TEXNAME("texshadeblend.persp.texopaque.lerp8_v3"),
-            raster_texshadeblend_persp_texopaque_branching_lerp8_v3(
+            TEXNAME("texshadeblend.persp.texopaque.lerp8_reciprocal_checked"),
+            raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked(
                 g_buf + GUARD, TGEOM(basis), 0x10, 0x7f, 0x40, texels, texture_width));
         FOR_EACH_TRI(
-            TEXNAME("texshadeblend.persp.textrans.lerp8_v3"),
-            raster_texshadeblend_persp_textrans_branching_lerp8_v3(
+            TEXNAME("texshadeblend.persp.textrans.lerp8_reciprocal_checked"),
+            raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked(
                 g_buf + GUARD, TGEOM(basis), 0x10, 0x7f, 0x40, texels, texture_width));
         FOR_EACH_TRI(
-            TEXNAME("texshadeblend.affine.texopaque.lerp8_v3"),
-            raster_texshadeblend_affine_texopaque_branching_lerp8_v3(
+            TEXNAME("texshadeblend.affine.texopaque.lerprow"),
+            raster_texshadeblend_affine_texopaque_branching_lerprow(
                 g_buf + GUARD, TGEOM(basis), 0x10, 0x7f, 0x40, texels, texture_width));
         FOR_EACH_TRI(
-            TEXNAME("texshadeblend.affine.textrans.lerp8_v3"),
-            raster_texshadeblend_affine_textrans_branching_lerp8_v3(
+            TEXNAME("texshadeblend.affine.textrans.lerprow"),
+            raster_texshadeblend_affine_textrans_branching_lerprow(
                 g_buf + GUARD, TGEOM(basis), 0x10, 0x7f, 0x40, texels, texture_width));
 #undef TEXNAME
     }

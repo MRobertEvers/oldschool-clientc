@@ -1,5 +1,5 @@
 /*
- * toridraw_texspan_opaque_lerp8_v3_xrgb8888_asm -- hand-written i686 (cdecl, SSE2).
+ * toridraw_texspan_opaque_lerp8_reciprocal_checked_xrgb8888_asm -- hand-written i686 (cdecl, SSE2).
  *
  * One span, called once per scanline. The kernel itself is tex_span_body.inc;
  * this file is the cdecl wrapper around it -- unpack fifteen arguments into the
@@ -8,17 +8,17 @@
  * The whole-triangle kernel in tex_tri_i686.S does the same unpacking ONCE per
  * triangle instead of once per row, which is why it exists; this entry stays
  * because toridraw_texspan_asm_test.c scores a single span against
- * draw_texture_scanline_opaque_blend_branching_lerp8_v3_ordered, and a test
+ * draw_texture_scanline_opaque_blend_branching_lerp8_reciprocal_checked_ordered, and a test
  * that can only reach the kernel through a whole triangle cannot say which
  * pixel of which span went wrong.
  */
 
 #include "graphics/raster/texture/span/tex_span_body.inc"
 
-	.globl  _toridraw_texspan_opaque_lerp8_v3_xrgb8888_asm
-	.def    _toridraw_texspan_opaque_lerp8_v3_xrgb8888_asm; .scl 2; .type 32; .endef
+	.globl  _toridraw_texspan_opaque_lerp8_reciprocal_checked_xrgb8888_asm
+	.def    _toridraw_texspan_opaque_lerp8_reciprocal_checked_xrgb8888_asm; .scl 2; .type 32; .endef
 
-_toridraw_texspan_opaque_lerp8_v3_xrgb8888_asm:
+_toridraw_texspan_opaque_lerp8_reciprocal_checked_xrgb8888_asm:
 	pushl   %ebx
 	pushl   %esi
 	pushl   %edi

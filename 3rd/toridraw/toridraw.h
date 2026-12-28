@@ -48,10 +48,10 @@ ToriDraw_FaceSortSetBitonicRadix(int enabled);
  * environment. Kernel-explicit calls are unaffected.
  */
 void
-ToriDraw_RasterSetScanline(bool enabled);
+ToriDraw_RasterSetSegment(bool enabled);
 
 bool
-ToriDraw_RasterGetScanline(void);
+ToriDraw_RasterGetSegment(void);
 
 /**
  * Compatibility rendering: ToriDraw_KernelGetStock hands software renderers

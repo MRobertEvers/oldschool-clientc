@@ -18,7 +18,7 @@
  * The test drives each perspective span kernel directly and compares the texel
  * every pixel actually sampled against an exact per-pixel divide - the mapping
  * the reference rasterizer uses for every pixel
- * (docs/archive/2025-05/raster_scanlines_thedaneeffect.txt).
+ * (docs/archive/2025-05/raster_segments_thedaneeffect.txt).
  *
  * The texture encodes its own coordinates and the shade is the identity
  * multiplier (256), so a framebuffer word decodes straight back to the (u, v)
@@ -198,22 +198,22 @@ run_case(const struct Case* c, int transparent, int v3)
         TEX_W);
 
     if( v3 && transparent )
-        draw_texture_scanline_transparent_blend_branching_lerp8_v3_ordered(
+        draw_texture_scanline_transparent_blend_branching_lerp8_reciprocal_checked_ordered(
             g_got, SCREEN_W, x0_ish16, x1_ish16, 0,
             c->au, c->bv, c->cw, c->step_au, c->step_bv, c->step_cw,
             SHADE_IDENTITY_ISH8, 0, g_texels, TEX_W);
     else if( v3 )
-        draw_texture_scanline_opaque_blend_branching_lerp8_v3_ordered(
+        draw_texture_scanline_opaque_blend_branching_lerp8_reciprocal_checked_ordered(
             g_got, SCREEN_W, x0_ish16, x1_ish16, 0,
             c->au, c->bv, c->cw, c->step_au, c->step_bv, c->step_cw,
             SHADE_IDENTITY_ISH8, 0, g_texels, TEX_W);
     else if( transparent )
-        draw_texture_scanline_transparent_blend_branching_lerp8_ordered(
+        draw_texture_scanline_transparent_blend_branching_lerp8_divide_checked_ordered(
             g_got, SCREEN_W, SCREEN_W, 1, x0_ish16, x1_ish16, 0,
             c->au, c->bv, c->cw, c->step_au, c->step_bv, c->step_cw,
             SHADE_IDENTITY_ISH8, 0, g_texels, TEX_W);
     else
-        draw_texture_scanline_opaque_blend_branching_lerp8_ordered(
+        draw_texture_scanline_opaque_blend_branching_lerp8_divide_checked_ordered(
             g_got, SCREEN_W, SCREEN_W, 1, x0_ish16, x1_ish16, 0,
             c->au, c->bv, c->cw, c->step_au, c->step_bv, c->step_cw,
             SHADE_IDENTITY_ISH8, 0, g_texels, TEX_W);

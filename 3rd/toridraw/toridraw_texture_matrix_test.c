@@ -2,7 +2,7 @@
  * Unit test for the extended perspective texture matrix on the `branching`
  * family:
  *
- *     texshadeblend.persp.<gate>[.facealpha][.modulate].branching.lerp8_v3
+ *     texshadeblend.persp.<gate>[.facealpha][.modulate].branching.lerp8_reciprocal_checked
  *     gate in {texopaque, textrans, texalpha}
  *
  * Ten variants, all generated from one walker template, all reachable from the
@@ -50,20 +50,20 @@
 
 #include "impl/projection/projection.scalar_reference.u.c"
 #include "impl/raster/span/span.tex.dispatch.u.c"
-#include "impl/raster/tex/raster.texshadeblend.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
 // clang-format on
 
 #define W 200
@@ -275,47 +275,47 @@ test_identities(int* plain_buf, int* got)
          * per-ISA vector spans have not drifted — everything else in the matrix
          * is checked against these two. */
         { "texplane.texopaque(sampler) == texopaque(SIMD)",
-          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_v3,
-          (matrix_fn)raster_texplane_persp_texopaque_branching_lerp8_v3,
+          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked,
+          (matrix_fn)raster_texplane_persp_texopaque_branching_lerp8_reciprocal_checked,
           g_tex_opaque, g_tex_opaque },
         { "texplane.textrans(sampler) == textrans(SIMD)",
-          (plain_fn)raster_texshadeblend_persp_textrans_branching_lerp8_v3,
-          (matrix_fn)raster_texplane_persp_textrans_branching_lerp8_v3,
+          (plain_fn)raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked,
+          (matrix_fn)raster_texplane_persp_textrans_branching_lerp8_reciprocal_checked,
           g_tex_keyed, g_tex_keyed },
         { "texopaque.facealpha(0xFF) == texopaque",
-          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_v3,
-          (matrix_fn)raster_texplane_persp_texopaque_facealpha_branching_lerp8_v3,
+          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked,
+          (matrix_fn)raster_texplane_persp_texopaque_facealpha_branching_lerp8_reciprocal_checked,
           g_tex_opaque, g_tex_opaque },
         { "texopaque.modulate(identity) == texopaque",
-          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_v3,
-          (matrix_fn)raster_texplane_persp_texopaque_modulate_branching_lerp8_v3,
+          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked,
+          (matrix_fn)raster_texplane_persp_texopaque_modulate_branching_lerp8_reciprocal_checked,
           g_tex_opaque, g_tex_opaque },
         { "textrans.facealpha(0xFF) == textrans",
-          (plain_fn)raster_texshadeblend_persp_textrans_branching_lerp8_v3,
-          (matrix_fn)raster_texplane_persp_textrans_facealpha_branching_lerp8_v3,
+          (plain_fn)raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked,
+          (matrix_fn)raster_texplane_persp_textrans_facealpha_branching_lerp8_reciprocal_checked,
           g_tex_keyed, g_tex_keyed },
         { "textrans.modulate(identity) == textrans",
-          (plain_fn)raster_texshadeblend_persp_textrans_branching_lerp8_v3,
-          (matrix_fn)raster_texplane_persp_textrans_modulate_branching_lerp8_v3,
+          (plain_fn)raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked,
+          (matrix_fn)raster_texplane_persp_textrans_modulate_branching_lerp8_reciprocal_checked,
           g_tex_keyed, g_tex_keyed },
         /* The gate axis: an all-opaque alpha plane makes texalpha texopaque. */
         { "texalpha(all a=255) == texopaque",
-          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_v3,
-          (matrix_fn)raster_texplane_persp_texalpha_branching_lerp8_v3,
+          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked,
+          (matrix_fn)raster_texplane_persp_texalpha_branching_lerp8_reciprocal_checked,
           g_tex_opaque, g_tex_alpha255 },
         /* ...and a binary alpha plane makes it textrans on the matched texture. */
         { "texalpha(a in {0,255}) == textrans",
-          (plain_fn)raster_texshadeblend_persp_textrans_branching_lerp8_v3,
-          (matrix_fn)raster_texplane_persp_texalpha_branching_lerp8_v3,
+          (plain_fn)raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked,
+          (matrix_fn)raster_texplane_persp_texalpha_branching_lerp8_reciprocal_checked,
           g_tex_keyed, g_tex_alphakey },
         { "texalpha.facealpha(0xFF) == texopaque",
-          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_v3,
-          (matrix_fn)raster_texplane_persp_texalpha_facealpha_branching_lerp8_v3,
+          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked,
+          (matrix_fn)raster_texplane_persp_texalpha_facealpha_branching_lerp8_reciprocal_checked,
           g_tex_opaque, g_tex_alpha255 },
         { "texalpha.facealpha.modulate(neutral) == texopaque",
-          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_v3,
+          (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked,
           (matrix_fn)
-              raster_texplane_persp_texalpha_facealpha_modulate_branching_lerp8_v3,
+              raster_texplane_persp_texalpha_facealpha_modulate_branching_lerp8_reciprocal_checked,
           g_tex_opaque, g_tex_alpha255 },
     };
 
@@ -448,7 +448,7 @@ test_alpha_algebra(int* plain_buf, int* got)
                 const struct TexVerts* tv = &g_texverts;
 
                 plain_coverage(
-                    (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_v3,
+                    (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked,
                     t, g_tex_opaque, plain_buf, covered);
 
                 struct ToriDraw_TexSampler s;
@@ -456,7 +456,7 @@ test_alpha_algebra(int* plain_buf, int* got)
                 s.face_alpha = alpha;
 
                 buf_fill(got, BG);
-                raster_texplane_persp_texalpha_facealpha_branching_lerp8_v3(
+                raster_texplane_persp_texalpha_facealpha_branching_lerp8_reciprocal_checked(
                     got + GUARD, TEXGEOM(t, tv), &s);
                 if( !guard_intact(got, "texalpha.facealpha", t->name) )
                     break;
@@ -470,7 +470,7 @@ test_alpha_algebra(int* plain_buf, int* got)
                 s2.face_alpha = alpha;
 
                 buf_fill(got, BG);
-                raster_texplane_persp_texopaque_facealpha_branching_lerp8_v3(
+                raster_texplane_persp_texopaque_facealpha_branching_lerp8_reciprocal_checked(
                     got + GUARD, TEXGEOM(t, tv), &s2);
                 if( !guard_intact(got, "texopaque.facealpha", t->name) )
                     break;
@@ -542,7 +542,7 @@ test_modulate_algebra(int* plain_buf, int* got)
             const struct TexVerts* tv = &g_texverts;
 
             plain_coverage(
-                (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_v3,
+                (plain_fn)raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked,
                 t, g_tex_opaque, plain_buf, covered);
 
             struct ToriDraw_TexSampler s;
@@ -552,7 +552,7 @@ test_modulate_algebra(int* plain_buf, int* got)
             s.tint_b = tints[ti][2];
 
             buf_fill(got, BG);
-            raster_texplane_persp_texopaque_modulate_branching_lerp8_v3(
+            raster_texplane_persp_texopaque_modulate_branching_lerp8_reciprocal_checked(
                 got + GUARD, TEXGEOM(t, tv), &s);
             if( !guard_intact(got, "texopaque.modulate", t->name) )
                 break;
@@ -613,11 +613,11 @@ test_zero_coverage_is_untouched(int* buf)
         int* tex;
     } cases[] = {
         { "textrans.facealpha", (matrix_fn)
-            raster_texplane_persp_textrans_facealpha_branching_lerp8_v3, g_tex_keyed },
+            raster_texplane_persp_textrans_facealpha_branching_lerp8_reciprocal_checked, g_tex_keyed },
         { "texalpha", (matrix_fn)
-            raster_texplane_persp_texalpha_branching_lerp8_v3, g_tex_alphakey },
+            raster_texplane_persp_texalpha_branching_lerp8_reciprocal_checked, g_tex_alphakey },
         { "texalpha.facealpha", (matrix_fn)
-            raster_texplane_persp_texalpha_facealpha_branching_lerp8_v3, g_tex_alphakey },
+            raster_texplane_persp_texalpha_facealpha_branching_lerp8_reciprocal_checked, g_tex_alphakey },
     };
 
     for( int c = 0; c < 3; c++ )
@@ -775,9 +775,9 @@ test_clamp_end_to_end(int* buf_repeat, int* buf_clamp)
 
     buf_fill(buf_repeat, BG);
     buf_fill(buf_clamp, BG);
-    raster_texplane_persp_texalpha_branching_lerp8_v3(
+    raster_texplane_persp_texalpha_branching_lerp8_reciprocal_checked(
         buf_repeat + GUARD, TEXGEOM(&t, tv), &rep);
-    raster_texplane_persp_texalpha_branching_lerp8_v3(
+    raster_texplane_persp_texalpha_branching_lerp8_reciprocal_checked(
         buf_clamp + GUARD, TEXGEOM(&t, tv), &cla);
 
     if( !guard_intact(buf_repeat, "clamp (repeat pass)", t.name) )
@@ -849,9 +849,9 @@ test_clamp_u_axis(int* buf_repeat, int* buf_clamp)
 
     buf_fill(buf_repeat, BG);
     buf_fill(buf_clamp, BG);
-    raster_texplane_persp_texalpha_branching_lerp8_v3(
+    raster_texplane_persp_texalpha_branching_lerp8_reciprocal_checked(
         buf_repeat + GUARD, TEXGEOM(&t, tv), &rep);
-    raster_texplane_persp_texalpha_branching_lerp8_v3(
+    raster_texplane_persp_texalpha_branching_lerp8_reciprocal_checked(
         buf_clamp + GUARD, TEXGEOM(&t, tv), &cla);
 
     if( !guard_intact(buf_repeat, "clamp_s (repeat pass)", t.name) )

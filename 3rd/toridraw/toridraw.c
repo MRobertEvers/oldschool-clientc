@@ -3,7 +3,7 @@
 
 #include "toridraw_shared_model.h"
 #include "toridraw_types.h"
-#include "graphics/raster/rszbuf/rszbuf_model.h"
+#include "graphics/raster/zbuf_osrs/zbuf_osrs_model.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -381,7 +381,7 @@ ToriDraw_SceneFreeBuffers(struct ToriDraw_Scene* scene)
     TORIDRAW_FREE(scene->sm_flex_prio11_face_to_depth);
     TORIDRAW_FREE(scene->sm_flex_prio12_face_to_depth);
     TORIDRAW_FREE(scene->tmp_face_order);
-    TORIDRAW_FREE(scene->rszbuf);
+    TORIDRAW_FREE(scene->zbuf_osrs);
     TORIDRAW_FREE(scene->tex_state);
     TORIDRAW_FREE(scene->anim_list);
     TORIDRAW_FREE(scene->zones);
@@ -430,20 +430,20 @@ scene_alloc_vertices(
 
 /* The rev-241 group: the struct and its arrays in one block. */
 static bool
-scene_alloc_rszbuf(
+scene_alloc_zbuf_osrs(
     struct ToriDraw_Scene* scene,
     const struct ToriDraw_SceneCaps* caps)
 {
-    if( scene->rszbuf )
+    if( scene->zbuf_osrs )
         return true;
 
-    scene->rszbuf = TORIDRAW_MALLOC(toridraw_rszbuf_model_bytes(caps->max_vertices, caps->max_faces));
-    assert(scene->rszbuf);
-    memset(scene->rszbuf, 0, sizeof(*scene->rszbuf));
-    toridraw_rszbuf_model_carve(scene->rszbuf, caps->max_vertices, caps->max_faces);
+    scene->zbuf_osrs = TORIDRAW_MALLOC(toridraw_zbuf_osrs_model_bytes(caps->max_vertices, caps->max_faces));
+    assert(scene->zbuf_osrs);
+    memset(scene->zbuf_osrs, 0, sizeof(*scene->zbuf_osrs));
+    toridraw_zbuf_osrs_model_carve(scene->zbuf_osrs, caps->max_vertices, caps->max_faces);
     /* class175's constructor. */
-    scene->rszbuf->color_write_mask = -1;
-    scene->rszbuf->depth_write_mask = -1;
+    scene->zbuf_osrs->color_write_mask = -1;
+    scene->zbuf_osrs->depth_write_mask = -1;
     return true;
 }
 
@@ -940,7 +940,7 @@ scene_caps_from_scene(
     X(sm_flex_prio11_face_to_depth) \
     X(sm_flex_prio12_face_to_depth) \
     X(tmp_face_order) \
-    X(rszbuf)
+    X(zbuf_osrs)
 
 enum
 {
@@ -1004,8 +1004,8 @@ td_scene_view_alloc_scratch(
         scene_alloc_bitonic_radix_keys(view, &caps);
     if( resident & TORIDRAW_SCENE_SCRATCH_PRESORT_XY )
         scene_alloc_presort_xy(view, &caps);
-    if( resident & TORIDRAW_SCENE_SCRATCH_RSZBUF )
-        scene_alloc_rszbuf(view, &caps);
+    if( resident & TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS )
+        scene_alloc_zbuf_osrs(view, &caps);
     assert(ToriDraw_SceneScratchResident(view) == resident);
 }
 
@@ -1074,8 +1074,8 @@ ToriDraw_SceneScratchViewFree(struct ToriDraw_Scene* view)
     td_scene_free_aligned(view);
 }
 
-/* Raster family selector; see graphics/raster/scanline/scanline_select.h. */
-int g_toridraw_raster_scanline = 0;
+/* Raster family selector; see graphics/raster/segment/segment_select.h. */
+int g_toridraw_raster_segment = 0;
 /* ToriDraw_RasterSetCompat: the stock software table is the compatibility
  * one (every face one flat fill, kernels/sd.compat_flat.u.c). */
 int g_toridraw_raster_compat = 0;
@@ -1083,7 +1083,7 @@ int g_toridraw_raster_compat = 0;
 // clang-format off
 #include "impl/raster/dispatch/tri.clip.u.c"
 #include "impl/raster/dispatch/tri.face_alpha.u.c"
-#include "impl/raster/scanline/scanline.dispatch.u.c"
+#include "impl/raster/segment/segment.dispatch.u.c"
 #include "impl/raster/dispatch/tri.flat.u.c"
 #include "impl/raster/dispatch/tri.gouraud.u.c"
 #include "impl/raster/dispatch/tri.texture_opaque.u.c"
@@ -1102,130 +1102,130 @@ int g_toridraw_raster_compat = 0;
  * bridge test-texture-matrix uses to prove every sampler span kernel against
  * its plain SD twin, which no other family can be compared to. */
 // clang-format off
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.textrans.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.textrans.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.textrans.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.textrans.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.textrans.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.textrans.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.textrans.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texalpha.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texalpha.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.textrans.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.textrans.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.textrans.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
 /* The depth-tested twins of all 48, one for one. Same four families, same
  * twelve compositing points; the walk and the uv fit are the plain kernel's
  * and only the per-pixel depth test is added. ToriDraw_RenderHDZBuffered is
  * the only caller. */
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texalpha.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texalpha.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texalpha.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texalpha.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texopaque.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texopaque.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texopaque.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.textrans.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.textrans.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.textrans.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texpmn.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.textrans.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.textrans.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.textrans.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texalpha.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texalpha.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texalpha.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texalpha.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.textrans.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.textrans.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.textrans.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texalpha.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texalpha.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texalpha.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texalpha.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.textrans.facealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.textrans.facealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.textrans.nofacealpha.modulate.zbuf.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_v3.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texalpha.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texplane.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texalpha.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texalpha.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texalpha.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texalpha.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texopaque.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texopaque.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texopaque.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.textrans.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.textrans.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.textrans.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texpmn.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.textrans.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.textrans.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.textrans.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texalpha.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texalpha.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texalpha.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texalpha.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.textrans.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.textrans.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.textrans.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texalpha.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texalpha.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texalpha.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texalpha.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.textrans.facealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.textrans.facealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.textrans.nofacealpha.modulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.textrans.nofacealpha.nomodulate.zbuf.branching.lerp8_reciprocal_checked.scalar.u.c"
 // clang-format on
 
 #include "toridraw_raster.u.c"
@@ -1242,9 +1242,9 @@ ToriDraw_Init(void)
     /* The HD path's cylinder and sphere projections read this. */
     ToriDraw_InitAtanTable();
 
-    const char* scanline_env = getenv("TORIDRAW_RASTER_SCANLINE");
-    if( scanline_env )
-        g_toridraw_raster_scanline = (scanline_env[0] != '0' && scanline_env[0] != '\0');
+    const char* segment_env = getenv("TORIDRAW_RASTER_SCANLINE");
+    if( segment_env )
+        g_toridraw_raster_segment = (segment_env[0] != '0' && segment_env[0] != '\0');
     const char* compat_env = getenv("TORIDRAW_RASTER_COMPAT");
     if( compat_env )
         g_toridraw_raster_compat = (compat_env[0] != '0' && compat_env[0] != '\0');
@@ -1259,15 +1259,15 @@ ToriDraw_RasterBatchSetArmed(int enabled)
 }
 
 void
-ToriDraw_RasterSetScanline(bool enabled)
+ToriDraw_RasterSetSegment(bool enabled)
 {
-    g_toridraw_raster_scanline = enabled ? 1 : 0;
+    g_toridraw_raster_segment = enabled ? 1 : 0;
 }
 
 bool
-ToriDraw_RasterGetScanline(void)
+ToriDraw_RasterGetSegment(void)
 {
-    return g_toridraw_raster_scanline != 0;
+    return g_toridraw_raster_segment != 0;
 }
 
 void
@@ -1313,9 +1313,9 @@ toridraw_stock_painter_kernel(bool smooth)
 static const struct ToriDraw_RasterKernelSD*
 toridraw_stock_builtin_kernel(bool smooth)
 {
-    if( ToriDraw_RasterGetScanline() )
-        return smooth ? ToriDraw_RasterKernelSDGetSmoothScanline()
-                      : ToriDraw_RasterKernelSDGetScanline();
+    if( ToriDraw_RasterGetSegment() )
+        return smooth ? ToriDraw_RasterKernelSDGetSmoothSegment()
+                      : ToriDraw_RasterKernelSDGetSegment();
     return toridraw_stock_painter_kernel(smooth);
 }
 
@@ -1386,7 +1386,7 @@ sd_kernel_zbuffered_variant(const struct ToriDraw_RasterKernelSD* kernel)
 // clang-format off
 #include "kernels/projection.prepared.u.c"
 #include "kernels/projection.portable.u.c"
-#include "kernels/projection.rszbuf.u.c"
+#include "kernels/projection.zbuf_osrs.u.c"
 #include "kernels/facesort.bucket.u.c"
 #include "kernels/facesort.bitonic_radix.u.c"
 #include "kernels/sd.gpu.u.c"
@@ -1395,10 +1395,10 @@ sd_kernel_zbuffered_variant(const struct ToriDraw_RasterKernelSD* kernel)
  * refers to a kernel object defined above by address, so the tables are
  * immutable statics rather than rebuilt on every call. */
 #include "kernels/table.software_painter.u.c"
-#include "kernels/table.software_scanline.u.c"
+#include "kernels/table.software_segment.u.c"
 #include "kernels/table.software_compat.u.c"
 #include "kernels/table.software_zbuffered.u.c"
-#include "kernels/table.software_rszbuffered.u.c"
+#include "kernels/table.software_zbuffered_osrs.u.c"
 #include "kernels/table.gpu.u.c"
 #include "kernels/table.sprite_baker.u.c"
 #include "kernels/table.hd_painter.u.c"
@@ -1459,8 +1459,8 @@ ToriDraw_SceneScratchResident(const struct ToriDraw_Scene* scene)
         resident |= TORIDRAW_SCENE_SCRATCH_BITONIC_RADIX_KEYS;
     if( scene->sm_face_x4 )
         resident |= TORIDRAW_SCENE_SCRATCH_PRESORT_XY;
-    if( scene->rszbuf )
-        resident |= TORIDRAW_SCENE_SCRATCH_RSZBUF;
+    if( scene->zbuf_osrs )
+        resident |= TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS;
     return resident;
 }
 
@@ -1544,8 +1544,8 @@ ToriDraw_SceneKernelScratchNeeds(
 
     assert(scene);
 
-    if( kernel && (kernel->flags & TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_RSZBUF_SCRATCH) )
-        needs |= TORIDRAW_SCENE_SCRATCH_RSZBUF;
+    if( kernel && (kernel->flags & TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_ZBUF_OSRS_SCRATCH) )
+        needs |= TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS;
 
     /* A NULL kernel is the stock painter: it sorts. */
     if( kernel && !(kernel->flags & TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING) )
@@ -1610,8 +1610,8 @@ ToriDraw_SceneEnsureScratch(
         scene_alloc_bitonic_radix_keys(scene, &caps);
     if( needs & TORIDRAW_SCENE_SCRATCH_PRESORT_XY )
         scene_alloc_presort_xy(scene, &caps);
-    if( needs & TORIDRAW_SCENE_SCRATCH_RSZBUF )
-        scene_alloc_rszbuf(scene, &caps);
+    if( needs & TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS )
+        scene_alloc_zbuf_osrs(scene, &caps);
 
     return ToriDraw_SceneHasScratch(scene, needs);
 }
@@ -1677,8 +1677,8 @@ ToriDraw_KernelScratchNeeds(
     (void)projection; /* Projection reads and writes the vertex arrays only. */
 
     /* The rev-241 raster reads the rev-241 projection's own group. */
-    if( kernel->raster && (kernel->raster->flags & TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_RSZBUF_SCRATCH) )
-        needs |= TORIDRAW_SCENE_SCRATCH_RSZBUF;
+    if( kernel->raster && (kernel->raster->flags & TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_ZBUF_OSRS_SCRATCH) )
+        needs |= TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS;
 
     /* A raster that resolves depth per pixel takes no face order, so stage 2
      * does not run and none of its scratch is touched. Which raster answers
@@ -1752,8 +1752,8 @@ ToriDraw_KernelEnsureScratch(
  */
 /*
  * The software table a renderer takes when it has no opinion beyond "the
- * usual one": branching or scanline, as TORIDRAW_RASTER_SCANLINE /
- * ToriDraw_RasterSetScanline decided.
+ * usual one": branching or segment, as TORIDRAW_RASTER_SCANLINE /
+ * ToriDraw_RasterSetSegment decided.
  *
  * The table twin of ToriDraw_RasterKernelSDGetStock, and the same rule -- the
  * choice is resolved AT THE CALL, so a renderer takes it once at init, after
@@ -1766,7 +1766,7 @@ ToriDraw_KernelGetStock(void)
 {
     if( ToriDraw_RasterGetCompat() )
         return ToriDraw_KernelGetSoftwareCompat();
-    return ToriDraw_RasterGetScanline() ? ToriDraw_KernelGetSoftwareScanline()
+    return ToriDraw_RasterGetSegment() ? ToriDraw_KernelGetSoftwareSegment()
                                         : ToriDraw_KernelGetSoftwarePainter();
 }
 
@@ -1815,7 +1815,7 @@ toridraw_kernel_log_armed(void)
  * So: report a CONFIGURATION the first time it is seen. Identity is the five
  * pointers a report is made of and nothing else, which is what makes an
  * override that swaps a stage without swapping the table --
- * ToriDraw_FaceSortSetBitonicRadix, the scanline setter -- come out as the
+ * ToriDraw_FaceSortSetBitonicRadix, the segment setter -- come out as the
  * news it is, while
  * the same table taken again every frame stays silent.
  *

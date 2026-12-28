@@ -40,8 +40,8 @@
 
 #include "graphics/shared_tables.h"
 #include "graphics/shared_tables.c"
-#include "impl/raster/flat/raster.flat.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/flat/raster.flat.alpha.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/flat/raster.flat.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/flat/raster.flat.facealpha.nomodulate.painter.branching.s4.scalar.c"
 
 void toridraw_flat_opaque_s4_sorting_xrgb8888_asm(
     toripixel_t* pixel_buffer,

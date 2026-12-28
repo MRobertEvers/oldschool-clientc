@@ -1,5 +1,5 @@
 /*
- * tri.flat.rgb565.xtensa.S on the part it was written for.
+ * tri.flat.presorted.rgb565.xtensa.S on the part it was written for.
  *
  * Two jobs, in this order:
  *
@@ -29,8 +29,8 @@
 #include "graphics/shared_tables.h"
 #include "graphics/shared_tables.c"
 #include "graphics/clamp.h"
-#include "impl/raster/flat/raster.flat.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/flat/raster.flat.alpha.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/flat/raster.flat.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/flat/raster.flat.facealpha.nomodulate.painter.branching.s4.scalar.c"
 #include "graphics/raster/flat/flat_tri_asm.h"
 // clang-format on
 
@@ -476,7 +476,7 @@ app_main(void)
     const int REPS = 200;
     int i;
 
-    printf("\n=== tri.flat.rgb565.xtensa.S on ESP32-S3 @ %d MHz ===\n",
+    printf("\n=== tri.flat.presorted.rgb565.xtensa.S on ESP32-S3 @ %d MHz ===\n",
            CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ);
     printf("format: %s\n", TORIPIXEL_FORMAT_NAME);
 #if defined(TORIDRAW_XTENSA_NO_PIE)

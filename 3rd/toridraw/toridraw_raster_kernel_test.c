@@ -295,20 +295,20 @@ test_typed_builtin_kernels(void)
 {
     const struct ToriDraw_RasterKernelSD* sd_branching =
         ToriDraw_RasterKernelSDGetBranching();
-    const struct ToriDraw_RasterKernelSD* sd_scanline =
-        ToriDraw_RasterKernelSDGetScanline();
+    const struct ToriDraw_RasterKernelSD* sd_segment =
+        ToriDraw_RasterKernelSDGetSegment();
     const struct ToriDraw_RasterKernelSD* sd_smooth_branching =
         ToriDraw_RasterKernelSDGetSmoothBranching();
-    const struct ToriDraw_RasterKernelSD* sd_smooth_scanline =
-        ToriDraw_RasterKernelSDGetSmoothScanline();
+    const struct ToriDraw_RasterKernelSD* sd_smooth_segment =
+        ToriDraw_RasterKernelSDGetSmoothSegment();
     const struct ToriDraw_RasterKernelSD* sd_zbuffered =
         ToriDraw_RasterKernelSDGetZBuffered();
     const struct ToriDraw_RasterKernelSD* sd_smooth_zbuffered =
         ToriDraw_RasterKernelSDGetSmoothZBuffered();
     const struct ToriDraw_RasterKernelHD* hd_branching =
         ToriDraw_RasterKernelHDGetBranching();
-    const struct ToriDraw_RasterKernelHD* hd_scanline =
-        ToriDraw_RasterKernelHDGetScanline();
+    const struct ToriDraw_RasterKernelHD* hd_segment =
+        ToriDraw_RasterKernelHDGetSegment();
     const struct ToriDraw_RasterKernelHD* hd_zbuffered =
         ToriDraw_RasterKernelHDGetZBuffered();
 
@@ -324,7 +324,7 @@ test_typed_builtin_kernels(void)
      * Every raster kernel has a draw_model, because that IS stage 3. Naming
      * the stock ToriDraw_RasterWalkPerFace is how a kernel says it has no
      * traversal of its own and only supplies the four leaf callbacks -- which
-     * is what the scanline and smooth families do, and must keep doing: they
+     * is what the segment and smooth families do, and must keep doing: they
      * are different rasterisers, and a presorted run drawing their faces would
      * draw wrong pixels.
      */
@@ -335,8 +335,8 @@ test_typed_builtin_kernels(void)
     CHECK(ToriDraw_RasterKernelSDGetBranchingPerFace()->vtable->draw[0] ==
               sd_branching->vtable->draw[0],
           "the per-face twin draws the same faces");
-    CHECK(sd_scanline->draw_model == ToriDraw_RasterWalkPerFace,
-          "scanline names the stock walk");
+    CHECK(sd_segment->draw_model == ToriDraw_RasterWalkPerFace,
+          "segment names the stock walk");
     CHECK(sd_smooth_branching->draw_model == ToriDraw_RasterWalkPerFace,
           "smooth branching names the stock walk");
     CHECK(ToriDraw_RasterKernelSDGetGpu()->draw_model == NULL,
@@ -353,11 +353,11 @@ test_typed_builtin_kernels(void)
      * callback.
      */
     CHECK(sd_branching->zbuffered_variant != NULL, "branching names no depth twin");
-    CHECK(sd_scanline->zbuffered_variant == sd_branching->zbuffered_variant,
+    CHECK(sd_segment->zbuffered_variant == sd_branching->zbuffered_variant,
           "the flat painters disagree on their depth twin");
     CHECK(sd_smooth_branching->zbuffered_variant != NULL,
           "smooth branching names no depth twin");
-    CHECK(sd_smooth_scanline->zbuffered_variant == sd_smooth_branching->zbuffered_variant,
+    CHECK(sd_smooth_segment->zbuffered_variant == sd_smooth_branching->zbuffered_variant,
           "the smooth painters disagree on their depth twin");
     CHECK(sd_smooth_branching->zbuffered_variant != sd_branching->zbuffered_variant,
           "the smooth painter took the flat painter's depth twin");
@@ -374,14 +374,14 @@ test_typed_builtin_kernels(void)
           "HD vtable is not six typed slots");
     check_sd_builtin_kernel(sd_branching, TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
                             "SD branching");
-    check_sd_builtin_kernel(sd_scanline, TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
-                            "SD scanline");
+    check_sd_builtin_kernel(sd_segment, TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
+                            "SD segment");
     check_sd_builtin_kernel(sd_smooth_branching,
                             TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
                             "SD smooth branching");
-    check_sd_builtin_kernel(sd_smooth_scanline,
+    check_sd_builtin_kernel(sd_smooth_segment,
                             TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
-                            "SD smooth scanline");
+                            "SD smooth segment");
     check_sd_builtin_kernel(sd_zbuffered, TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_ZBUFFER,
                             "SD z-buffered");
     check_sd_builtin_kernel(sd_smooth_zbuffered,
@@ -389,14 +389,14 @@ test_typed_builtin_kernels(void)
                             "SD smooth z-buffered");
     check_hd_builtin_kernel(hd_branching, TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
                             "HD branching");
-    check_hd_builtin_kernel(hd_scanline, TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
-                            "HD scanline");
+    check_hd_builtin_kernel(hd_segment, TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING,
+                            "HD segment");
     check_hd_builtin_kernel(hd_zbuffered, TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_ZBUFFER,
                             "HD z-buffered");
-    CHECK(sd_branching != sd_scanline && sd_branching != sd_smooth_branching &&
-              sd_scanline != sd_smooth_scanline,
+    CHECK(sd_branching != sd_segment && sd_branching != sd_smooth_branching &&
+              sd_segment != sd_smooth_segment,
           "SD built-in kernels are unexpectedly aliased");
-    CHECK(hd_branching != hd_scanline,
+    CHECK(hd_branching != hd_segment,
           "HD built-in kernels are unexpectedly aliased");
     /* The framebuffer word is whatever the selected format says it is, and
      * TORIPIXEL_BYTES is what the rest of the library strides by. */
@@ -746,14 +746,14 @@ test_sd_legacy_parity(const struct SDFixture* fixture, struct RenderEnv* env)
     if( !reference )
         return;
 
-    ToriDraw_RasterSetScanline(false);
+    ToriDraw_RasterSetSegment(false);
     clear_pixels(env);
     ToriDraw_RenderModel(
         fixture->handle, env->scene, &position, &viewport, &camera, env->pixels);
     memcpy(reference, env->pixels, image_bytes);
     CHECK(count_nonzero_pixels(env) > 0, "legacy SD wrapper drew no pixels");
 
-    ToriDraw_RasterSetScanline(true);
+    ToriDraw_RasterSetSegment(true);
     clear_pixels(env);
     result = ToriDraw_RenderModelWithRasterKernel(
         fixture->handle, env->scene, &position, &viewport, &camera, env->pixels, branching);
@@ -761,7 +761,7 @@ test_sd_legacy_parity(const struct SDFixture* fixture, struct RenderEnv* env)
     CHECK(memcmp(reference, env->pixels, image_bytes) == 0,
           "legacy SD wrapper differs from the branching built-in kernel");
 
-    ToriDraw_RasterSetScanline(false);
+    ToriDraw_RasterSetSegment(false);
     clear_pixels(env);
     if( project_and_sort_sd(fixture, env, &position, &viewport, &camera) ==
         TORIDRAW_CULL_VISIBLE )
@@ -1244,14 +1244,14 @@ test_hd_legacy_parity(const struct HDFixture* fixture, struct RenderEnv* env)
     if( !reference )
         return;
     init_hd_materials(materials, env);
-    ToriDraw_RasterSetScanline(false);
+    ToriDraw_RasterSetSegment(false);
 
     clear_pixels(env);
     legacy_result = ToriDraw_RenderHD(
         fixture->handle, env->scene, &position, &viewport, &camera, env->pixels, &table,
         &legacy_stats);
     memcpy(reference, env->pixels, image_bytes);
-    ToriDraw_RasterSetScanline(true);
+    ToriDraw_RasterSetSegment(true);
     clear_pixels(env);
     direct_result = ToriDraw_RenderHDWithRasterKernel(
         fixture->handle, env->scene, &position, &viewport, &camera, env->pixels, &table,
@@ -1263,7 +1263,7 @@ test_hd_legacy_parity(const struct HDFixture* fixture, struct RenderEnv* env)
     CHECK(memcmp(reference, env->pixels, image_bytes) == 0,
           "legacy HD wrapper differs from the branching built-in kernel");
 
-    ToriDraw_RasterSetScanline(false);
+    ToriDraw_RasterSetSegment(false);
     clear_pixels(env);
     legacy_result = ToriDraw_RenderHDZBuffered(
         fixture->handle, env->scene, &position, &viewport, &camera, env->pixels, &table,
@@ -1325,11 +1325,11 @@ test_kernel_scratch(void)
     CHECK(ToriDraw_SceneEnsureKernelScratch(small, ToriDraw_RasterKernelSDGetBranching()),
           "ensure succeeds on a small scene");
 
-    /* The scanline family never loads the stash, so it must not be asked for:
+    /* The segment family never loads the stash, so it must not be asked for:
      * filling it would be seven stores per face into a buffer nobody reads. */
-    needs = ToriDraw_SceneKernelScratchNeeds(small, ToriDraw_RasterKernelSDGetScanline());
+    needs = ToriDraw_SceneKernelScratchNeeds(small, ToriDraw_RasterKernelSDGetSegment());
     CHECK(!(needs & TORIDRAW_SCENE_SCRATCH_PRESORT_XY),
-          "scanline does not ask for the stash");
+          "segment does not ask for the stash");
 
     /* A z-buffered kernel runs no face sort at all, so it needs neither the
      * order nor any sort scratch. */
@@ -1523,7 +1523,7 @@ test_kernel_tables(void)
     struct ToriDraw_Scene* full =
         ToriDraw_SceneNew(TORIDRAW_SCENE_FULL, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     const struct ToriDraw_Kernel* painter = ToriDraw_KernelGetSoftwarePainter();
-    const struct ToriDraw_Kernel* scanline = ToriDraw_KernelGetSoftwareScanline();
+    const struct ToriDraw_Kernel* segment = ToriDraw_KernelGetSoftwareSegment();
     const struct ToriDraw_Kernel* zbuf = ToriDraw_KernelGetSoftwareZBuffered();
     const struct ToriDraw_Kernel* gpu = ToriDraw_KernelGetGpu();
     const struct ToriDraw_Kernel* baker = ToriDraw_KernelGetSpriteBaker();
@@ -1534,7 +1534,7 @@ test_kernel_tables(void)
         return;
 
     /* Every table names three real stages. */
-    CHECK(painter->name && scanline->name && zbuf->name && gpu->name && baker->name,
+    CHECK(painter->name && segment->name && zbuf->name && gpu->name && baker->name,
           "tables: every table is named");
     CHECK(gpu->raster == NULL, "tables: the gpu table has no raster stage");
     CHECK(painter->raster != NULL, "tables: the painter table has a raster stage");
@@ -1548,9 +1548,9 @@ test_kernel_tables(void)
         CHECK(!(ToriDraw_KernelScratchNeeds(small, painter) &
                 TORIDRAW_SCENE_SCRATCH_PRESORT_XY),
               "tables: painter does not want the stash with no door built");
-    CHECK(!(ToriDraw_KernelScratchNeeds(small, scanline) &
+    CHECK(!(ToriDraw_KernelScratchNeeds(small, segment) &
             TORIDRAW_SCENE_SCRATCH_PRESORT_XY),
-          "tables: scanline does not want the stash");
+          "tables: segment does not want the stash");
     CHECK(!(ToriDraw_KernelScratchNeeds(small, baker) & TORIDRAW_SCENE_SCRATCH_PRESORT_XY),
           "tables: the sprite baker does not want the stash");
     CHECK(!(ToriDraw_KernelScratchNeeds(small, gpu) & TORIDRAW_SCENE_SCRATCH_PRESORT_XY),
@@ -1573,10 +1573,10 @@ test_kernel_tables(void)
           "tables: painter degrades on a full scene (%s)", why);
     CHECK(why != NULL && strcmp(why, "ok") != 0, "tables: a degrade explains itself");
 
-    /* The scanline table has no door, so a full scene costs it nothing extra
+    /* The segment table has no door, so a full scene costs it nothing extra
      * beyond the sort fallback -- it must not be reported as a raster degrade. */
-    CHECK(ToriDraw_KernelValidate(scanline, small, &why) == TORIDRAW_KERNEL_FIT_OK,
-          "tables: scanline fits a small scene (%s)", why);
+    CHECK(ToriDraw_KernelValidate(segment, small, &why) == TORIDRAW_KERNEL_FIT_OK,
+          "tables: segment fits a small scene (%s)", why);
 
     CHECK(ToriDraw_KernelValidate(gpu, small, &why) == TORIDRAW_KERNEL_FIT_OK,
           "tables: the gpu table is valid (%s)", why);
@@ -1630,7 +1630,7 @@ test_table_entries(struct SDFixture* fixture)
     struct ToriDraw_Texture* texture = make_test_texture();
     const struct ToriDraw_Kernel* painter = ToriDraw_KernelGetSoftwarePainter();
     const struct ToriDraw_Kernel* baker = ToriDraw_KernelGetSpriteBaker();
-    const struct ToriDraw_Kernel* scanline = ToriDraw_KernelGetSoftwareScanline();
+    const struct ToriDraw_Kernel* segment = ToriDraw_KernelGetSoftwareSegment();
     int diff = 0;
     int drawn = 0;
 
@@ -1680,16 +1680,16 @@ test_table_entries(struct SDFixture* fixture)
 
     /*
      * The third rasteriser, for completeness: painter (a door) and baker (no
-     * door) are the two above, and scanline is the case where the raster is a
+     * door) are the two above, and segment is the case where the raster is a
      * different family altogether -- it must not be asked to stash either,
-     * since a presorted run drawing scanline faces would draw the branching
+     * since a presorted run drawing segment faces would draw the branching
      * family's pixels.
      */
     ToriDraw_RenderModel1ProjectWithTable(
-        fixture->handle, scene, &position, &viewport, &camera, scanline);
-    ToriDraw_RenderModel2SortFacesWithTable(fixture->handle, scene, scanline);
+        fixture->handle, scene, &position, &viewport, &camera, segment);
+    ToriDraw_RenderModel2SortFacesWithTable(fixture->handle, scene, segment);
     CHECK(!scene->sm_face_xy_valid,
-          "entries: the scanline table does not stash, because its raster has no door");
+          "entries: the segment table does not stash, because its raster has no door");
 
 done:
     if( texture && scene )
@@ -1706,7 +1706,7 @@ main(void)
     struct RenderEnv env;
 
     ToriDraw_Init();
-    ToriDraw_RasterSetScanline(false);
+    ToriDraw_RasterSetSegment(false);
     test_typed_builtin_kernels();
     test_kernel_scratch();
     test_kernel_tables();

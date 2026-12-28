@@ -6,7 +6,7 @@
  *
  * This exists to answer one question that had been inferred rather than
  * measured: the handrolled i686 texture span substitutes for exactly one
- * function, tex_span_opaque_lerp8_v3_ordered(), reached from exactly one
+ * function, tex_span_opaque_lerp8_reciprocal_checked_ordered(), reached from exactly one
  * leaf drawer, ToriDraw_TriangleTextureBlendOpaque. Every other texture leaf
  * -- flat-shaded, transparent, and the four affine variants -- still runs C.
  * Deciding whether porting those to asm is worth the work needs their share

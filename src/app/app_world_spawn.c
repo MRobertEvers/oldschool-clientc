@@ -174,7 +174,7 @@ app_model_apply_import_render_flags(
 
 /**
  * Stamp whether the rev-241 depth buffer draws this model in two passes,
- * colour then depth (TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS): every player's
+ * colour then depth (TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS): every player's
  * body, a transmogged one included, and an npc's whose type carries opcode 147
  * (ToriRS_Npctype::zbuf_off) [class52 / class77.method1206]. Only the
  * rszbuffered tables read it.
@@ -189,9 +189,9 @@ app_model_apply_rszbuf_two_pass(
 {
     assert(model);
     if( two_pass )
-        model->flags |= TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS;
+        model->flags |= TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS;
     else
-        model->flags &= (uint8_t)~TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS;
+        model->flags &= (uint8_t)~TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS;
 }
 
 struct ToriDraw_Model*

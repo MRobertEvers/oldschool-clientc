@@ -2,7 +2,7 @@
  * Unit test for the mapped texture families:
  *
  *     texcylinder / texcube / texsphere . persp . <gate>[.facealpha][.modulate]
- *                                       . branching . lerp8_v3
+ *                                       . branching . lerp8_reciprocal_checked
  *
  * Twelve variants each, thirty-six in all. They differ from `texplane` in that
  * the face carries a *mapping* rather than a projector, so the kernel computes
@@ -43,20 +43,20 @@
 #include "graphics/shared_tables.c"
 #include "impl/projection/projection.scalar_reference.u.c"
 
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texcube.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texsphere.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcylinder.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texcube.perspective.texalpha.facealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.facealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texopaque.nofacealpha.modulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texsphere.perspective.texalpha.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
 // clang-format on
 
 #define W 200
@@ -453,43 +453,43 @@ test_compositing(int* a, int* b)
     printf("neutral-setting identities within each mapped family\n");
 
     check_identity("texcylinder.texopaque.facealpha(0xFF) == plain",
-                   (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_v3,
-                   (map_fn)raster_texcylinder_persp_texopaque_facealpha_branching_lerp8_v3,
+                   (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_reciprocal_checked,
+                   (map_fn)raster_texcylinder_persp_texopaque_facealpha_branching_lerp8_reciprocal_checked,
                    0, a, b);
     check_identity("texcylinder.texopaque.modulate(identity) == plain",
-                   (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_v3,
-                   (map_fn)raster_texcylinder_persp_texopaque_modulate_branching_lerp8_v3,
+                   (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_reciprocal_checked,
+                   (map_fn)raster_texcylinder_persp_texopaque_modulate_branching_lerp8_reciprocal_checked,
                    0, a, b);
     check_identity("texcylinder.texalpha(all a=255) == texopaque",
-                   (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_v3,
-                   (map_fn)raster_texcylinder_persp_texalpha_branching_lerp8_v3, 1, a, b);
+                   (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_reciprocal_checked,
+                   (map_fn)raster_texcylinder_persp_texalpha_branching_lerp8_reciprocal_checked, 1, a, b);
 
     check_identity("texcube.texopaque.facealpha(0xFF) == plain",
-                   (map_fn)raster_texcube_persp_texopaque_branching_lerp8_v3,
-                   (map_fn)raster_texcube_persp_texopaque_facealpha_branching_lerp8_v3,
+                   (map_fn)raster_texcube_persp_texopaque_branching_lerp8_reciprocal_checked,
+                   (map_fn)raster_texcube_persp_texopaque_facealpha_branching_lerp8_reciprocal_checked,
                    0, a, b);
     check_identity("texcube.texopaque.modulate(identity) == plain",
-                   (map_fn)raster_texcube_persp_texopaque_branching_lerp8_v3,
-                   (map_fn)raster_texcube_persp_texopaque_modulate_branching_lerp8_v3,
+                   (map_fn)raster_texcube_persp_texopaque_branching_lerp8_reciprocal_checked,
+                   (map_fn)raster_texcube_persp_texopaque_modulate_branching_lerp8_reciprocal_checked,
                    0, a, b);
     check_identity("texcube.texalpha(all a=255) == texopaque",
-                   (map_fn)raster_texcube_persp_texopaque_branching_lerp8_v3,
-                   (map_fn)raster_texcube_persp_texalpha_branching_lerp8_v3, 1, a, b);
+                   (map_fn)raster_texcube_persp_texopaque_branching_lerp8_reciprocal_checked,
+                   (map_fn)raster_texcube_persp_texalpha_branching_lerp8_reciprocal_checked, 1, a, b);
     check_identity("texcube.textrans(no zero texels) == texopaque",
-                   (map_fn)raster_texcube_persp_texopaque_branching_lerp8_v3,
-                   (map_fn)raster_texcube_persp_textrans_branching_lerp8_v3, 0, a, b);
+                   (map_fn)raster_texcube_persp_texopaque_branching_lerp8_reciprocal_checked,
+                   (map_fn)raster_texcube_persp_textrans_branching_lerp8_reciprocal_checked, 0, a, b);
 
     check_identity("texsphere.texopaque.facealpha(0xFF) == plain",
-                   (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_v3,
-                   (map_fn)raster_texsphere_persp_texopaque_facealpha_branching_lerp8_v3,
+                   (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_reciprocal_checked,
+                   (map_fn)raster_texsphere_persp_texopaque_facealpha_branching_lerp8_reciprocal_checked,
                    0, a, b);
     check_identity("texsphere.texopaque.modulate(identity) == plain",
-                   (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_v3,
-                   (map_fn)raster_texsphere_persp_texopaque_modulate_branching_lerp8_v3,
+                   (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_reciprocal_checked,
+                   (map_fn)raster_texsphere_persp_texopaque_modulate_branching_lerp8_reciprocal_checked,
                    0, a, b);
     check_identity("texsphere.texalpha(all a=255) == texopaque",
-                   (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_v3,
-                   (map_fn)raster_texsphere_persp_texalpha_branching_lerp8_v3, 1, a, b);
+                   (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_reciprocal_checked,
+                   (map_fn)raster_texsphere_persp_texalpha_branching_lerp8_reciprocal_checked, 1, a, b);
 }
 
 /*
@@ -516,14 +516,14 @@ test_projections_differ(int* a, int* b)
         map_fn fb;
     } pairs[] = {
         { "texcylinder", "texcube",
-          (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_v3,
-          (map_fn)raster_texcube_persp_texopaque_branching_lerp8_v3 },
+          (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_reciprocal_checked,
+          (map_fn)raster_texcube_persp_texopaque_branching_lerp8_reciprocal_checked },
         { "texcube", "texsphere",
-          (map_fn)raster_texcube_persp_texopaque_branching_lerp8_v3,
-          (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_v3 },
+          (map_fn)raster_texcube_persp_texopaque_branching_lerp8_reciprocal_checked,
+          (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_reciprocal_checked },
         { "texcylinder", "texsphere",
-          (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_v3,
-          (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_v3 },
+          (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_reciprocal_checked,
+          (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_reciprocal_checked },
     };
 
     for( int i = 0; i < 3; i++ )
@@ -625,8 +625,8 @@ test_cube_axis(int* a, int* b)
 
     buf_fill(a, BG);
     buf_fill(b, BG);
-    raster_texcube_persp_texopaque_branching_lerp8_v3(a + GUARD, MAPGEO(&skew), &m0, &s);
-    raster_texcube_persp_texopaque_branching_lerp8_v3(b + GUARD, MAPGEO(&skew), &m1, &s);
+    raster_texcube_persp_texopaque_branching_lerp8_reciprocal_checked(a + GUARD, MAPGEO(&skew), &m0, &s);
+    raster_texcube_persp_texopaque_branching_lerp8_reciprocal_checked(b + GUARD, MAPGEO(&skew), &m1, &s);
 
     long differ = 0, covered = 0;
     for( int p = 0; p < H * W; p++ )
@@ -661,12 +661,12 @@ test_guards(int* buf)
     printf("mapped kernels write nothing outside the framebuffer\n");
 
     map_fn fns[] = {
-        (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_v3,
-        (map_fn)raster_texcylinder_persp_texalpha_branching_lerp8_v3,
-        (map_fn)raster_texcube_persp_texopaque_branching_lerp8_v3,
-        (map_fn)raster_texcube_persp_texalpha_facealpha_modulate_branching_lerp8_v3,
-        (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_v3,
-        (map_fn)raster_texsphere_persp_texalpha_branching_lerp8_v3,
+        (map_fn)raster_texcylinder_persp_texopaque_branching_lerp8_reciprocal_checked,
+        (map_fn)raster_texcylinder_persp_texalpha_branching_lerp8_reciprocal_checked,
+        (map_fn)raster_texcube_persp_texopaque_branching_lerp8_reciprocal_checked,
+        (map_fn)raster_texcube_persp_texalpha_facealpha_modulate_branching_lerp8_reciprocal_checked,
+        (map_fn)raster_texsphere_persp_texopaque_branching_lerp8_reciprocal_checked,
+        (map_fn)raster_texsphere_persp_texalpha_branching_lerp8_reciprocal_checked,
     };
     int ok = 1;
     for( int dir = 0; dir < 4; dir++ )

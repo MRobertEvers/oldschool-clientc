@@ -27,7 +27,7 @@ struct ToriDraw_ProjectCensus g_toridraw_project_census;
 #endif
 
 // clang-format off
-#include "impl/projection/projection.perspective.plain.dispatch.u.c"
+#include "impl/projection/projection.perspective.portable.dispatch.u.c"
 #include "impl/projection/zdiv/projection.zdiv.dispatch.u.c"
 /* The per-ISA screen-box sweep behind toridraw_projected_bound. */
 #include "impl/projection/projection.bound.dispatch.u.c"
@@ -1489,9 +1489,9 @@ toridraw_projection_near_clip_parallel(
  *
  * The one place these are written. A projection that replaces
  * ToriDraw_ProjectWithVTable whole (the rev-241 one,
- * projection.perspective.rszbuf.scalar.u.c) ends by calling this, so a field a
+ * projection.perspective.zbuf_osrs.scalar.u.c) ends by calling this, so a field a
  * later consumer needs is added here once and every projection leaves it. The
- * rszbuf projection once lacked the pick pose because it was added to the
+ * zbuf_osrs projection once lacked the pick pose because it was added to the
  * shell alone, and no world model could be clicked on that renderer.
  *
  * After the vertex kernels, not before: none of them reads these fields (the

@@ -20,7 +20,7 @@
 // clang-format off
 #include "impl/raster/dispatch/tri.clip.u.c"
 #include "impl/raster/dispatch/tri.face_alpha.u.c"
-#include "impl/raster/scanline/scanline.dispatch.u.c"
+#include "impl/raster/segment/segment.dispatch.u.c"
 #include "impl/raster/dispatch/tri.flat.u.c"
 #include "impl/raster/dispatch/tri.gouraud.u.c"
 #include "impl/raster/dispatch/tri.texture_opaque.u.c"
@@ -455,34 +455,34 @@ TORIDRAW_DEFINE_STOCK_TEXTURED_FLAT(
     ToriDraw_TriangleFaceTextureFlatTransparentBranching,
     ToriDraw_TriangleFaceTextureFlatAffineV3Branching)
 TORIDRAW_DEFINE_STOCK_TEXTURED_GOURAUD(
-    toridraw_stock_scanline_textured_gouraud,
-    ToriDraw_TriangleFaceTextureBlendOpaqueScanline,
-    ToriDraw_TriangleFaceTextureBlendTransparentScanline,
-    ToriDraw_TriangleFaceTextureBlendAffineV3Scanline)
+    toridraw_stock_segment_textured_gouraud,
+    ToriDraw_TriangleFaceTextureBlendOpaqueSegment,
+    ToriDraw_TriangleFaceTextureBlendTransparentSegment,
+    ToriDraw_TriangleFaceTextureBlendAffineV3Segment)
 TORIDRAW_DEFINE_STOCK_TEXTURED_FLAT(
-    toridraw_stock_scanline_textured_flat,
-    ToriDraw_TriangleFaceTextureFlatOpaqueScanline,
-    ToriDraw_TriangleFaceTextureFlatTransparentScanline,
-    ToriDraw_TriangleFaceTextureFlatAffineV3Scanline)
+    toridraw_stock_segment_textured_flat,
+    ToriDraw_TriangleFaceTextureFlatOpaqueSegment,
+    ToriDraw_TriangleFaceTextureFlatTransparentSegment,
+    ToriDraw_TriangleFaceTextureFlatAffineV3Segment)
 
 TORIDRAW_DEFINE_STOCK_GOURAUD(
     toridraw_stock_branching_gouraud,
     ToriDraw_TriangleFaceGouraudBranching)
 TORIDRAW_DEFINE_STOCK_GOURAUD(
-    toridraw_stock_scanline_gouraud,
-    ToriDraw_TriangleFaceGouraudScanline)
+    toridraw_stock_segment_gouraud,
+    ToriDraw_TriangleFaceGouraudSegment)
 TORIDRAW_DEFINE_STOCK_GOURAUD(
     toridraw_stock_smooth_branching_gouraud,
     ToriDraw_TriangleFaceGouraudSmoothBranching)
 TORIDRAW_DEFINE_STOCK_GOURAUD(
-    toridraw_stock_smooth_scanline_gouraud,
-    ToriDraw_TriangleFaceGouraudSmoothScanline)
+    toridraw_stock_smooth_segment_gouraud,
+    ToriDraw_TriangleFaceGouraudSmoothSegment)
 TORIDRAW_DEFINE_STOCK_FLAT(
     toridraw_stock_branching_flat,
     ToriDraw_TriangleFaceFlatBranching)
 TORIDRAW_DEFINE_STOCK_FLAT(
-    toridraw_stock_scanline_flat,
-    ToriDraw_TriangleFaceFlatScanline)
+    toridraw_stock_segment_flat,
+    ToriDraw_TriangleFaceFlatSegment)
 
 /* Both defined below, once the walks exist; named here so the prebaked
  * kernels can point at them. ToriDraw_RasterWalkPerFace is the stock stage-3
@@ -508,17 +508,17 @@ ToriDraw_RasterWalkPerFace(
  */
 // clang-format off
 #include "kernels/sd.zbuffered.u.c"
-#include "kernels/sd.rszbuffered.u.c"
+#include "kernels/sd.zbuffered_osrs.u.c"
 #include "kernels/sd.branching.u.c"
 #include "kernels/sd.branching_perface.u.c"
 #include "kernels/sd.compat_flat.u.c"
-#include "kernels/sd.scanline.u.c"
+#include "kernels/sd.segment.u.c"
 #include "kernels/sd.smooth_branching.u.c"
-#include "kernels/sd.smooth_scanline.u.c"
+#include "kernels/sd.smooth_segment.u.c"
 // clang-format on
 
-#undef toridraw_stock_scanline_textured_flat
-#undef toridraw_stock_scanline_textured_gouraud
+#undef toridraw_stock_segment_textured_flat
+#undef toridraw_stock_segment_textured_gouraud
 #undef toridraw_stock_branching_textured_flat
 #undef toridraw_stock_branching_textured_gouraud
 #undef TORIDRAW_DEFINE_STOCK_TEXTURED_FLAT

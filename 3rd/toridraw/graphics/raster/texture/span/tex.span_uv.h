@@ -31,7 +31,7 @@
  * The helpers below keep the endpoint quotients exact and say when the linear
  * fit is still meaningful. Blocks that fail are drawn a pixel at a time, which
  * is how the reference rasterizer draws every pixel
- * (docs/archive/2025-05/raster_scanlines_thedaneeffect.txt).
+ * (docs/archive/2025-05/raster_segments_thedaneeffect.txt).
  */
 
 /* Past this the float product's ulp exceeds one texel row, so the low bits that

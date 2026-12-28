@@ -1659,7 +1659,7 @@ The numbers (this Mac, the mirror; frame = p50 / p95 ms; the loop is paced at
 
 Hot functions (`sample`, 8 s, idle with the mouse over the world): 83% of
 the main thread sleeps in the pacer; of the working samples 826/938 are
-the render -- `toridraw_textri_flat_trans_lerp8_v3_presorted_run_xrgb8888_asm`
+the render -- `toridraw_textri_flat_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm`
 172, `toridraw_gouraud_opaque_s4_presorted_run_xrgb8888_asm` 144,
 `ToriDraw_ProjectWithVTable` 72, `toridraw_compute_projected_face_order_small_general`
 59, `scene_occluders_point_hidden_impl` 51, the SDL blit 48,

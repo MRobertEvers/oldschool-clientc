@@ -98,7 +98,7 @@ struct ToriDraw_SceneLimits
      * which is more than the rest of the sorter costs.
      *
      * Only ONE table reads it -- the software painter, through its
-     * whole-model door. The sprite baker (per-face) and the scanline table
+     * whole-model door. The sprite baker (per-face) and the segment table
      * never do, and ToriDraw_MiniView takes the sprite baker, so this is
      * false for the case this API exists for. Set it when driving an arena
      * scene with ToriDraw_KernelGetSoftwarePainter and you want the batched

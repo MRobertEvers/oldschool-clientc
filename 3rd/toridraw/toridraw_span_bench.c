@@ -43,7 +43,7 @@
 
 #include "graphics/shared_tables.h"
 
-int g_toridraw_raster_scanline = 0;
+int g_toridraw_raster_segment = 0;
 
 // clang-format off
 #include "graphics/shared_tables.c"
@@ -240,7 +240,7 @@ load_trace(char const* path, int* out_count)
 
 /*
  * Bit-exact or it does not ship. The 4-pixel colour quantization is visible
- * output pinned by toridraw_scanline_parity_test against the reference client,
+ * output pinned by toridraw_segment_parity_test against the reference client,
  * so "close enough" is a rendering change wearing an optimization's clothes.
  *
  * Guard bands on both sides catch the other failure a span kernel has: a

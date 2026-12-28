@@ -53,7 +53,7 @@
  * twin below, the same way a lane with no kernel for a family declines and
  * the caller carries on. Writing a door for another format means a new file
  * naming it and a claim of its own here, which is what the Xtensa arm is:
- * tri.flat.rgb565.xtensa.S indexes a 2-byte palette, stores 2-byte pixels and
+ * tri.flat.presorted.rgb565.xtensa.S indexes a 2-byte palette, stores 2-byte pixels and
  * blends with the RGB565 spread arithmetic, so it claims RGB565 and declines
  * everywhere else.
  *
@@ -180,7 +180,7 @@ void toridraw_flat_alpha_s4_presorted_run_xrgb8888_asm(
      TORIDRAW_PIXEL_FORMAT == TORIDRAW_PF_RGB565_BE)
 
 /*
- * The Xtensa LX7 / ESP32-S3 lane: tri.flat.rgb565.xtensa.S. As on AArch64
+ * The Xtensa LX7 / ESP32-S3 lane: tri.flat.presorted.rgb565.xtensa.S. As on AArch64
  * only the RUN doors exist, and the per-face path keeps the C.
  *
  * WHY THIS IS THE ONLY PLACE A FORMAT IS NAMED TWICE. Every C kernel in the

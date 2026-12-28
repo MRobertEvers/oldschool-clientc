@@ -237,5 +237,5 @@ Close to the limit:
 | `RS_CS2Host_Exec` | 64,327 | every host call; `rs_cs2_host_exec_dispatch`, the 900-way switch, is inlined into it |
 
 The renderer and the UI tree are well under the limit: their largest functions
-are `toridraw_rszbuf_texture_triangle` (20,094 bytes) and
+are `toridraw_zbuf_osrs_texture_triangle` (20,094 bytes) and
 `Task_UITreeBuild_Run` (13,230).

@@ -46,9 +46,9 @@
 // clang-format off
 #include "graphics/shared_tables.c"
 
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/gouraudrgb/raster.gouraudrgb.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/gouraudrgb/raster.gouraudrgb.alpha.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudrgb/raster.gouraudrgb.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudrgb/raster.gouraudrgb.facealpha.nomodulate.painter.branching.s4.scalar.c"
 // clang-format on
 
 #define W 200

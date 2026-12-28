@@ -34,7 +34,7 @@
  *
  * The texture side of this rasterizer already has a handrolled span kernel
  * (tex_span_i686.S), and it substitutes for exactly one leaf function while
- * the per-triangle prologue and the scanline walk stay in C. That boundary is
+ * the per-triangle prologue and the segment walk stay in C. That boundary is
  * not free, and the generated code says how expensive it is. Compile the
  * shipping win32 unity with -O3 and look at the texture walk's row loop: forty
  * memory operations and not one register-resident instruction. Twenty-seven of
@@ -95,7 +95,7 @@
  * This must be bit-identical to
  * raster_gouraudhsllightness_screen_opaque_bary_branching_s4(), not merely
  * close, because the 4-pixel colour quantization is visible output pinned by
- * toridraw_scanline_parity_test. Load-bearing details:
+ * toridraw_segment_parity_test. Load-bearing details:
  *
  *   - The span is walked in blocks of FOUR with ONE palette lookup per block,
  *     phased from x_start, not from the frame buffer. Not eight, not per-pixel.

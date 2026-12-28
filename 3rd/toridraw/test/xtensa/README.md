@@ -1,6 +1,6 @@
 # The Xtensa lane's proof, on hardware
 
-`toridraw_presorted_xtensa_test.c` scores `tri.flat.rgb565.xtensa.S` against
+`toridraw_presorted_xtensa_test.c` scores `tri.flat.presorted.rgb565.xtensa.S` against
 `raster_flat_screen_*_branching_s4` built for RGB565, framebuffer against
 framebuffer. It is the same claim `toridraw_presorted_neon_test.c` makes for
 the AArch64 lane and it is made the same way — with that test's eight

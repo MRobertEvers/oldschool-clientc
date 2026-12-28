@@ -2881,9 +2881,9 @@ ToriPlatform_Renderer_Soft3D_SetRsZBuffer(
         return;
     /* The two tables share the projection and the scratch; taking both is
      * what provisions it. */
-    soft->kernel = ToriDraw_KernelTake(soft->scene, ToriDraw_KernelGetSoftwareRsZBufferedOpaque());
+    soft->kernel = ToriDraw_KernelTake(soft->scene, ToriDraw_KernelGetSoftwareZBufferedOsrsOpaque());
     soft->kernel_translucent =
-        ToriDraw_KernelTake(soft->scene, ToriDraw_KernelGetSoftwareRsZBufferedTranslucent());
+        ToriDraw_KernelTake(soft->scene, ToriDraw_KernelGetSoftwareZBufferedOsrsTranslucent());
 }
 
 static void

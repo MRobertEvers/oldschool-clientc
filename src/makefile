@@ -827,7 +827,7 @@ endif
 endif
 
 ifeq ($(TORIDRAW_NO_SIMD),1)
-# The selection ladder in impl/projection/projection.perspective.plain.dispatch.u.c
+# The selection ladder in impl/projection/projection.perspective.portable.dispatch.u.c
 # picks a kernel from the host's ISA macros unless the matching *_DISABLED is
 # defined. Define all of them and every host lands on the scalar file.
 TORIDRAW_CFLAGS += -DNEON_DISABLED=1 -DAVX2_DISABLED=1 -DSSE41_DISABLED=1 \
@@ -1662,7 +1662,7 @@ endif
 #
 # TWO ENCODINGS, ONE FAMILY, CHOSEN BY THE TARGET. A32 and A64 Advanced SIMD are
 # different instruction sets rather than two spellings of one, so each door has
-# two source files -- tri.*.aarch64.S and tri.*.aarch32.S -- and the lane picks by
+# two source files -- tri.*.presorted.aarch64.S and .aarch32.S -- and the lane picks by
 # the architecture being BUILT FOR. The old gate asked `uname -m`, which is the
 # build host: correct by accident on a native macOS arm64 build and wrong for
 # every cross-compile, which is why the Android arm64 APK was shipping the
@@ -1688,30 +1688,30 @@ endif
 endif
 
 #
-# PER-KERNEL, not all-or-nothing: a kernel is taken when a source for THIS
-# encoding exists, and the C reference stands in for the ones that do not.
-#
-# The encodings are not ported in lockstep. While aarch32 had only the flat and
-# gouraud triangles (it has all three now), naming all three unconditionally
-# made that half-finished state a hard build failure ("No rule to make target
-# tri.tex.aarch32.S") on the one lane the port is for. Asking the filesystem
-# means a kernel arriving is picked up with no edit here, and a kernel that has
-# not arrived costs nothing but the C path it already had.
+# ALL THREE, or the build stops (the check below the list). Both encodings have
+# all three. While aarch32 did not, each kernel was taken only if its file
+# existed; that same leniency later let a rename drop every NEON kernel without
+# a word. An encoding that is ported one kernel at a time needs its own list.
 ifneq ($(NEON_TRI_ASM_ISA),)
 NEON_TRI_ASM_DIR := $(TORIDRAW_DIR)/impl/raster/asm
 NEON_TRI_ASM_OBJS :=
 NEON_TRI_ASM_CFLAGS :=
-ifneq ($(wildcard $(NEON_TRI_ASM_DIR)/tri.flat.$(NEON_TRI_ASM_ISA).S),)
+ifneq ($(wildcard $(NEON_TRI_ASM_DIR)/tri.flat.presorted.$(NEON_TRI_ASM_ISA).S),)
 NEON_TRI_ASM_OBJS  += $(OBJ_DIR)/flat_tri_neon.o
 NEON_TRI_ASM_CFLAGS += -DTORIDRAW_FLAT_TRI_NEON_ASM=1
 endif
-ifneq ($(wildcard $(NEON_TRI_ASM_DIR)/tri.gouraudhsllightness.$(NEON_TRI_ASM_ISA).S),)
+ifneq ($(wildcard $(NEON_TRI_ASM_DIR)/tri.gouraudhsllightness.presorted.$(NEON_TRI_ASM_ISA).S),)
 NEON_TRI_ASM_OBJS  += $(OBJ_DIR)/gouraud_tri_neon.o
 NEON_TRI_ASM_CFLAGS += -DTORIDRAW_GOURAUD_TRI_NEON_ASM=1
 endif
-ifneq ($(wildcard $(NEON_TRI_ASM_DIR)/tri.tex.$(NEON_TRI_ASM_ISA).S),)
+ifneq ($(wildcard $(NEON_TRI_ASM_DIR)/tri.tex.presorted.$(NEON_TRI_ASM_ISA).S),)
 NEON_TRI_ASM_OBJS  += $(OBJ_DIR)/tex_tri_neon.o
 NEON_TRI_ASM_CFLAGS += -DTORIDRAW_TEXTRI_NEON_ASM=1
+endif
+# All three, or stop. A renamed file used to pass for a lane with no kernel: the
+# build went on without it, and test-presorted-neon said "nothing to score".
+ifneq ($(words $(NEON_TRI_ASM_OBJS)),3)
+$(error $(NEON_TRI_ASM_ISA): expected tri.{flat,gouraudhsllightness,tex}.presorted.$(NEON_TRI_ASM_ISA).S in $(NEON_TRI_ASM_DIR), found $(words $(NEON_TRI_ASM_OBJS)))
 endif
 TORIDRAW_CFLAGS += $(NEON_TRI_ASM_CFLAGS)
 endif
@@ -5139,11 +5139,11 @@ ifneq ($(NEON_TRI_ASM_OBJS),)
 $(OBJ_DIR)/helper_profile_arm.o: perf/helper_profile_arm.S | $(OBJ_DIR)
 	$(CC) -c $< -o $@
 
-$(OBJ_DIR)/flat_tri_neon.o: $(TORIDRAW_DIR)/impl/raster/asm/tri.flat.$(NEON_TRI_ASM_ISA).S $(NEON_TRI_EDGE_INC) | $(OBJ_DIR)
+$(OBJ_DIR)/flat_tri_neon.o: $(TORIDRAW_DIR)/impl/raster/asm/tri.flat.presorted.$(NEON_TRI_ASM_ISA).S $(NEON_TRI_EDGE_INC) | $(OBJ_DIR)
 	$(CC) -I$(TORIDRAW_DIR) $(NEON_TRI_ASM_FLAGS) -c $< -o $@
-$(OBJ_DIR)/gouraud_tri_neon.o: $(TORIDRAW_DIR)/impl/raster/asm/tri.gouraudhsllightness.$(NEON_TRI_ASM_ISA).S $(NEON_TRI_EDGE_INC) | $(OBJ_DIR)
+$(OBJ_DIR)/gouraud_tri_neon.o: $(TORIDRAW_DIR)/impl/raster/asm/tri.gouraudhsllightness.presorted.$(NEON_TRI_ASM_ISA).S $(NEON_TRI_EDGE_INC) | $(OBJ_DIR)
 	$(CC) -I$(TORIDRAW_DIR) $(NEON_TRI_ASM_FLAGS) -c $< -o $@
-$(OBJ_DIR)/tex_tri_neon.o: $(TORIDRAW_DIR)/impl/raster/asm/tri.tex.$(NEON_TRI_ASM_ISA).S $(NEON_TRI_EDGE_INC) | $(OBJ_DIR)
+$(OBJ_DIR)/tex_tri_neon.o: $(TORIDRAW_DIR)/impl/raster/asm/tri.tex.presorted.$(NEON_TRI_ASM_ISA).S $(NEON_TRI_EDGE_INC) | $(OBJ_DIR)
 	$(CC) -I$(TORIDRAW_DIR) $(NEON_TRI_ASM_FLAGS) -c $< -o $@
 endif
 
@@ -7243,14 +7243,14 @@ check-no-drain:
 UBSAN_UNIT_OBJ_BASE ?= build_ubsan_units
 #
 # Also the raster kernels and spans that no client run dispatches with every
-# triangle shape (test-scanline, test-kernel-matrix, test-gouraudrgb and the
+# triangle shape (test-segment, test-kernel-matrix, test-gouraudrgb and the
 # two setup-shift targets reach them), the 2D packs, and rsprot's own tests,
 # built in a directory of their own because rsprot's makefile keeps its
 # objects in one place (fx3-toolchain, 2026-11-20).
 UBSAN_UNIT_TESTS = test-js5 test-varp test-raster-kernel test-render-hd \
 	test-painters-occluders test-uitree-builder-dat1 test-cs2-math \
 	test-sailing-navigation test-audio test-entity-apply \
-	test-scanline test-kernel-matrix test-gouraudrgb \
+	test-segment test-kernel-matrix test-gouraudrgb \
 	test-toridraw-setup-shift test-toridraw-setup-shift-x86 test-toridraw-2d-wrap
 check-ubsan-units:
 	$(MAKE) OPT=0 PLATFORM_OBJ_BASE=$(UBSAN_UNIT_OBJ_BASE) \
@@ -7653,15 +7653,15 @@ test-walkmerge: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/test/walkmerge_test.c $(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/walkmerge_test
 
-# Parity of the `scanline` raster family against the shipping `branching`
+# Parity of the `segment` raster family against the shipping `branching`
 # kernels: every flat / gouraudhsllightness / textured variant over a triangle
 # set covering interior, clipped, degenerate and inverted-winding cases.
 # Standalone TU, no cache or disk.
-test-scanline: $(OBJ_DIR)
+test-segment: $(OBJ_DIR)
 	$(CC) -std=c11 -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \
-		-I$(TORIDRAW_DIR) -o $(OBJ_DIR)/scanline_parity_test \
-		$(TORIDRAW_DIR)/toridraw_scanline_parity_test.c -lm
-	./$(OBJ_DIR)/scanline_parity_test
+		-I$(TORIDRAW_DIR) -o $(OBJ_DIR)/segment_parity_test \
+		$(TORIDRAW_DIR)/toridraw_segment_parity_test.c -lm
+	./$(OBJ_DIR)/segment_parity_test
 
 # toridraw_trunc_div.h -- a truncating quotient compared with a bound, asked
 # as a multiply -- against the divide it replaced, on every boundary and on
@@ -7727,17 +7727,17 @@ TORIDRAW_PIXEL_FORMATS = \
 	XRGB8888:1 ARGB8888:2 RGBA8888:3 ABGR8888:4 BGRA8888:5 RGB565:6 ARGB1555:7 \
 	RGB565_BE:8
 
-.PHONY: test-scanline-formats
-test-scanline-formats: $(OBJ_DIR)
+.PHONY: test-segment-formats
+test-segment-formats: $(OBJ_DIR)
 	@fail=""; \
 	for spec in $(TORIDRAW_PIXEL_FORMATS); do \
 		name=$${spec%%:*}; val=$${spec##*:}; \
 		$(CC) -std=c11 -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \
 			-Werror=incompatible-pointer-types -DTORIDRAW_PIXEL_FORMAT=$$val \
-			-I$(TORIDRAW_DIR) -o $(OBJ_DIR)/scanline_parity_$$name \
-			$(TORIDRAW_DIR)/toridraw_scanline_parity_test.c -lm \
+			-I$(TORIDRAW_DIR) -o $(OBJ_DIR)/segment_parity_$$name \
+			$(TORIDRAW_DIR)/toridraw_segment_parity_test.c -lm \
 			|| { echo "  $$name: COMPILE FAILED"; fail="$$fail $$name"; continue; }; \
-		out=$$(./$(OBJ_DIR)/scanline_parity_$$name 2>&1); \
+		out=$$(./$(OBJ_DIR)/segment_parity_$$name 2>&1); \
 		bad=$$(printf '%s\n' "$$out" | grep -c '  FAIL ' || true); \
 		if [ "$$bad" -ne 0 ]; then \
 			echo "  $$name: $$bad failure(s)"; fail="$$fail $$name"; \
@@ -7745,8 +7745,8 @@ test-scanline-formats: $(OBJ_DIR)
 			echo "  $$name: all families agree"; \
 		fi; \
 	done; \
-	if [ -n "$$fail" ]; then echo "scanline format matrix FAILED:$$fail"; exit 1; fi; \
-	echo "scanline format matrix: all green"
+	if [ -n "$$fail" ]; then echo "segment format matrix FAILED:$$fail"; exit 1; fi; \
+	echo "segment format matrix: all green"
 
 # Public model-face dispatch: four typed SD slots, six typed HD slots, complete
 # vtables, pass-requirement flags, and per-call selection. CPU-only, no cache/disk.
@@ -7855,7 +7855,7 @@ endif
 # of a framebuffer, over randomised triangles, compared exactly.
 #
 # Exactly, not approximately. The 4-pixel colour quantization in
-# toridraw_gouraud_span_fill_short is visible output -- toridraw_scanline_parity
+# toridraw_gouraud_span_fill_short is visible output -- toridraw_segment_parity
 # _test pins it separately -- so a kernel that merely looked the same would be
 # changing what the client draws.
 #
@@ -7947,7 +7947,7 @@ test-gouraudrgb: $(OBJ_DIR)
 		$(TORIDRAW_DIR)/toridraw_gouraudrgb_test.c -lm
 	./$(OBJ_DIR)/gouraudrgb_test
 
-.PHONY: test-scanline test-raster-kernel test-raster-kernel-altformat test-gouraudrgb test-texture-matrix test-texmap test-render-hd
+.PHONY: test-segment test-raster-kernel test-raster-kernel-altformat test-gouraudrgb test-texture-matrix test-texmap test-render-hd
 
 # The `texplane` compositing matrix on the `branching` family:
 # gate {texopaque,textrans,texalpha} x facealpha x modulate, plus clamp
@@ -7982,12 +7982,12 @@ test-render-hd: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 
 # Side-by-side viewer: a textured, alpha-blended model out of a dat1 cache
 # rendered with both raster families plus an amplified difference pane.
-# Run: ./build/scanline_compare ../cache254 [model_id]
-scanline-compare: $(OBJ_DIR) $(OBJS)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/scanline_compare \
-		render/test/scanline_compare_sdl.c engine/world_builder/test/world_whole.c \
+# Run: ./build/segment_compare ../cache254 [model_id]
+segment-compare: $(OBJ_DIR) $(OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/segment_compare \
+		render/test/segment_compare_sdl.c engine/world_builder/test/world_whole.c \
 		$(OBJS_NO_MAIN) $(LDFLAGS)
-	@echo "built $(OBJ_DIR)/scanline_compare â run: $(OBJ_DIR)/scanline_compare $(DAT1_CACHE)"
+	@echo "built $(OBJ_DIR)/segment_compare â run: $(OBJ_DIR)/segment_compare $(DAT1_CACHE)"
 
 # Angle-unit guard for the compass/minimap rotated blit (camera yaw, 2048/turn).
 test-rotate-blit: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
@@ -10737,7 +10737,7 @@ endif
 
 # --- the Xtensa lane, as far as a host can take it -------------------------
 #
-# tri.flat.rgb565.xtensa.S ASSEMBLES. That is the whole claim, and it is worth
+# tri.flat.presorted.rgb565.xtensa.S ASSEMBLES. That is the whole claim, and it is worth
 # a target because the file is reached by no other build on this machine and
 # would rot silently otherwise: a stray register name or a frame offset off
 # the grammar is caught here rather than by someone flashing a part.
@@ -10760,11 +10760,11 @@ else
 	@mkdir -p $(OBJ_DIR)
 	$(XTENSA_AS) -mlongcalls -mtext-section-literals -I$(TORIDRAW_DIR) \
 		-c -x assembler-with-cpp \
-		$(TORIDRAW_DIR)/impl/raster/asm/tri.flat.rgb565.xtensa.S \
+		$(TORIDRAW_DIR)/impl/raster/asm/tri.flat.presorted.rgb565.xtensa.S \
 		-o $(OBJ_DIR)/tri_flat_rgb565_xtensa.o
 	$(XTENSA_AS) -mlongcalls -mtext-section-literals -I$(TORIDRAW_DIR) \
 		-DTORIDRAW_XTENSA_NO_PIE=1 -c -x assembler-with-cpp \
-		$(TORIDRAW_DIR)/impl/raster/asm/tri.flat.rgb565.xtensa.S \
+		$(TORIDRAW_DIR)/impl/raster/asm/tri.flat.presorted.rgb565.xtensa.S \
 		-o $(OBJ_DIR)/tri_flat_rgb565_xtensa_nopie.o
 	@echo "check-xtensa-asm: both fills assemble"
 endif
@@ -10806,14 +10806,14 @@ test-zbuffer: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/bmp.o
 		$(OBJ_DIR)/bmp.o
 	./$(OBJ_DIR)/zbuffer_test
 
-# The rev-241 depth-buffered renderer (the rszbuffered tables): its
+# The rev-241 depth-buffered renderer (the zbuffered_osrs tables): its
 # rasterizer against hashes the client's own class162 produced
-# (tools/rszbuf_oracle), and its face walk through the real tables.
-test-rszbuf: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/bmp.o
-	$(CC) $(CFLAGS) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/rszbuf_test \
-		$(TORIDRAW_DIR)/toridraw_rszbuf_test.c $(TORIDRAW_UNITY_LINK_OBJS) \
+# (tools/zbuf_osrs_oracle), and its face walk through the real tables.
+test-zbuf-osrs: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/bmp.o
+	$(CC) $(CFLAGS) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/zbuf_osrs_test \
+		$(TORIDRAW_DIR)/toridraw_zbuf_osrs_test.c $(TORIDRAW_UNITY_LINK_OBJS) \
 		$(OBJ_DIR)/bmp.o
-	./$(OBJ_DIR)/rszbuf_test
+	./$(OBJ_DIR)/zbuf_osrs_test
 
 # The ToriRS -> ToriDraw adaptor must not forward decode flags into the render
 # flag word: the two `flags` bytes are different namespaces, and bit 0 on the
@@ -10959,7 +10959,7 @@ appc-fields:
 # A kernel, a table, a family, or the scratch two stages hand each other is
 # not done until this passes. The individual targets each hold ONE seam --
 # the four SD face classes, the two projection kernels against each other,
-# the bitonic+radix sort against the bucket sort, the scanline family against
+# the bitonic+radix sort against the bucket sort, the segment family against
 # the
 # branching one -- and the seams only mean anything together: a change that
 # keeps every kernel correct in isolation and breaks the agreement between
@@ -10979,12 +10979,12 @@ TORIDRAW_KERNEL_TESTS = \
 	test-near-clip \
 	test-face-sort-bitonic-radix \
 	test-zbuffer \
-	test-rszbuf \
+	test-zbuf-osrs \
 	test-scene-profiles \
 	test-render-hd \
 	test-raster-overshoot \
-	test-scanline \
-	test-scanline-formats \
+	test-segment \
+	test-segment-formats \
 	test-texture-matrix \
 	test-texmap \
 	test-gouraudrgb \

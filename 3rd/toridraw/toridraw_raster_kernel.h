@@ -17,8 +17,8 @@
  * a stage is a bug against it.
  *
  *   ToriDraw_Init
- *     TORIDRAW_RASTER_SCANLINE    branching <-> scanline, SD and HD.
- *                                 ToriDraw_RasterSetScanline overrides.
+ *     TORIDRAW_RASTER_SCANLINE    branching <-> segment, SD and HD.
+ *                                 ToriDraw_RasterSetSegment overrides.
  *
  *   At the getter (once, where a renderer takes its table)
  *     TORIDRAW_FACE_SORT          bucket <-> bitonic_radix, into the table's
@@ -68,8 +68,8 @@ enum ToriDraw_RasterKernelFlags
     TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING = 1u << 0,
     /* Provision, rebase, and reset a model-local depth buffer. */
     TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_ZBUFFER = 1u << 1,
-    /* Read the rev-241 projection's output: TORIDRAW_SCENE_SCRATCH_RSZBUF. */
-    TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_RSZBUF_SCRATCH = 1u << 2,
+    /* Read the rev-241 projection's output: TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS. */
+    TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_ZBUF_OSRS_SCRATCH = 1u << 2,
 };
 
 /* The four terminal algorithms in the stock/SD face rasterizer. */
@@ -587,15 +587,15 @@ ToriDraw_ProjectionKernelGetPrepared(void);
 const struct ToriDraw_ProjectionKernel*
 ToriDraw_ProjectionKernelGetPortable(void);
 
-/** The rev-241 float projection the rszbuffered tables raster from. It fills
- *  the scene's TORIDRAW_SCENE_SCRATCH_RSZBUF group, so only a table whose
+/** The rev-241 float projection the zbuffered_osrs tables raster from. It fills
+ *  the scene's TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS group, so only a table whose
  *  raster asks for that group may name it. */
 const struct ToriDraw_ProjectionKernel*
-ToriDraw_ProjectionKernelGetRsZbuf(void);
+ToriDraw_ProjectionKernelGetZbufOsrs(void);
 
 /*
- * The stock software kernel a renderer holds: branching or scanline as
- * TORIDRAW_RASTER_SCANLINE / ToriDraw_RasterSetScanline decided, smooth or
+ * The stock software kernel a renderer holds: branching or segment as
+ * TORIDRAW_RASTER_SCANLINE / ToriDraw_RasterSetSegment decided, smooth or
  * not, with the default projection and face sort. Resolved at the call, so
  * take it once at renderer init, after ToriDraw_Init.
  */
@@ -630,13 +630,13 @@ const struct ToriDraw_RasterKernelSD*
 ToriDraw_RasterKernelSDGetBranchingPerFace(void);
 
 const struct ToriDraw_RasterKernelSD*
-ToriDraw_RasterKernelSDGetScanline(void);
+ToriDraw_RasterKernelSDGetSegment(void);
 
 const struct ToriDraw_RasterKernelSD*
 ToriDraw_RasterKernelSDGetSmoothBranching(void);
 
 const struct ToriDraw_RasterKernelSD*
-ToriDraw_RasterKernelSDGetSmoothScanline(void);
+ToriDraw_RasterKernelSDGetSmoothSegment(void);
 
 const struct ToriDraw_RasterKernelSD*
 ToriDraw_RasterKernelSDGetZBuffered(void);
@@ -648,7 +648,7 @@ const struct ToriDraw_RasterKernelHD*
 ToriDraw_RasterKernelHDGetBranching(void);
 
 const struct ToriDraw_RasterKernelHD*
-ToriDraw_RasterKernelHDGetScanline(void);
+ToriDraw_RasterKernelHDGetSegment(void);
 
 const struct ToriDraw_RasterKernelHD*
 ToriDraw_RasterKernelHDGetZBuffered(void);
@@ -764,7 +764,7 @@ ToriDraw_KernelEnsureScratch(
     struct ToriDraw_Scene* scene,
     const struct ToriDraw_Kernel* kernel);
 
-/** Branching or scanline as TORIDRAW_RASTER_SCANLINE / ToriDraw_RasterSetScanline
+/** Branching or segment as TORIDRAW_RASTER_SCANLINE / ToriDraw_RasterSetSegment
  *  decided: the table a renderer takes when it has no opinion beyond "the usual
  *  one". Resolved at the call, so take it once at init, after ToriDraw_Init. */
 const struct ToriDraw_Kernel*
@@ -795,7 +795,7 @@ ToriDraw_KernelTake(struct ToriDraw_Scene* scene, const struct ToriDraw_Kernel* 
  *     toridraw: raster SD  : branching (whole-model door)
  *
  * Every one of those is a runtime choice by the time a renderer holds the
- * table -- the scanline knob picked the table, the batch knob picked its
+ * table -- the segment knob picked the table, the batch knob picked its
  * raster, the face-sort knob picked stage 2, and the ISA ladders decided what
  * is behind all three. Reading the selection code answers what SHOULD happen
  * on a target; this answers what did, on the box the frame is being drawn on,
@@ -829,10 +829,10 @@ ToriDraw_KernelLogConfiguration(const struct ToriDraw_Kernel* table);
 const struct ToriDraw_Kernel*
 ToriDraw_KernelGetSoftwarePainter(void);
 
-/** The scanline rasteriser. Its own vtable, so it can never take a presorted
+/** The segment rasteriser. Its own vtable, so it can never take a presorted
  *  run; asking the sort to stash for it would be pure cost. */
 const struct ToriDraw_Kernel*
-ToriDraw_KernelGetSoftwareScanline(void);
+ToriDraw_KernelGetSoftwareSegment(void);
 
 /** Compatibility: every face one flat fill (kernels/sd.compat_flat.u.c). What
  *  ToriDraw_KernelGetStock returns while ToriDraw_RasterSetCompat is on. */
@@ -868,9 +868,9 @@ ToriDraw_KernelGetSoftwareZBufferedTranslucent(void);
  * See docs/archive/2026-10/toridraw_rszbuffer.md.
  */
 const struct ToriDraw_Kernel*
-ToriDraw_KernelGetSoftwareRsZBufferedOpaque(void);
+ToriDraw_KernelGetSoftwareZBufferedOsrsOpaque(void);
 const struct ToriDraw_Kernel*
-ToriDraw_KernelGetSoftwareRsZBufferedTranslucent(void);
+ToriDraw_KernelGetSoftwareZBufferedOsrsTranslucent(void);
 
 /** D3D9 / GL / WebGL: stages 1 and 2 only, the order goes to a vertex upload.
  *  Never wants the stash -- nothing downstream walks a software span. */
@@ -882,7 +882,7 @@ ToriDraw_KernelGetGpu(void);
 const struct ToriDraw_Kernel*
 ToriDraw_KernelGetSpriteBaker(void);
 
-/** The HD painter: six face classes, branching or scanline as
+/** The HD painter: six face classes, branching or segment as
  *  TORIDRAW_RASTER_SCANLINE decided. Sorts; never presorts, because no HD
  *  raster has a whole-model door. Resolved at the call, like the SD stock
  *  table -- take it once at init, after ToriDraw_Init. */

@@ -494,7 +494,7 @@ gl3zb_submit_runs(
 {
     const struct ToriDraw_Model* model =
         ToriDraw_ModelKindIsFull(mcmd->model.kind) ? ToriDraw_ModelRead(mcmd->model) : NULL;
-    bool const two_pass = model && (model->flags & TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS);
+    bool const two_pass = model && (model->flags & TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS);
     struct GL3RunWriter writer;
 
     if( !two_pass )

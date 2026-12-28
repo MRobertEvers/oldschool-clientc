@@ -7,7 +7,7 @@
  * A profiler attributes the whole triangle function to one symbol, so
  * "gouraud fill is 13% of the frame" is a claim about a function that does
  * three separable things: a per-triangle prologue (five divides, the clip
- * arithmetic, the two no-hclip proofs), a per-scanline walk that steps the
+ * arithmetic, the two no-hclip proofs), a per-segment walk that steps the
  * edges and dispatches a span, and the span fill itself. Only the third is
  * something a vector kernel can help, and nothing so far has measured its
  * share -- the instruction-count argument for hand-SSE2 counted the whole
@@ -17,8 +17,8 @@
  * pieces:
  *
  *   0  everything (the shipping path)
- *   1  no span fill -- prologue and scanline walk still run
- *   2  no scanline walk either -- per-triangle prologue only
+ *   1  no span fill -- prologue and segment walk still run
+ *   2  no segment walk either -- per-triangle prologue only
  *   3  the gouraud triangle returns at its first statement -- nothing at all
  *
  * Level 0 minus level 1 is the fill. Level 1 minus level 2 is the walk and the
@@ -60,7 +60,7 @@
  * Modes 3 and 4 reach the affine spans too, which share those helpers; the
  * perspective spans are the overwhelming majority of both.
  *
- * None of 1..4 touches the texture triangle's own scanline walk, so what mode 1
+ * None of 1..4 touches the texture triangle's own segment walk, so what mode 1
  * leaves behind is still "walk + per-triangle prologue" mixed together -- the
  * texture axis had no rung matching TORIDRAW_ABLATE=2. Mode 5 is that rung:
  *
@@ -70,7 +70,7 @@
  *                           Per-triangle prologue only.
  *
  * Mode 5 subsumes mode 1's cut: returning before the walk means no span runs.
- * So mode 1 minus mode 5 is the texture scanline walk plus its per-span
+ * So mode 1 minus mode 5 is the texture segment walk plus its per-span
  * prologue, and mode 5 is the per-triangle cost. The fill macro fires at 5 too,
  * so a walker with no mode-5 cut loses its fill rather than quietly counting as
  * walk time.
@@ -116,7 +116,7 @@
  * Modes 3 and 4 reach the affine spans too, which share those helpers; the
  * perspective spans are the overwhelming majority of both.
  *
- * None of 1..4 touches the texture triangle's own scanline walk, so what mode 1
+ * None of 1..4 touches the texture triangle's own segment walk, so what mode 1
  * leaves behind is still "walk + per-triangle prologue" mixed together -- the
  * texture axis had no rung matching TORIDRAW_ABLATE=2. Mode 5 is that rung:
  *
@@ -126,7 +126,7 @@
  *                           Per-triangle prologue only.
  *
  * Mode 5 subsumes mode 1's cut: returning before the walk means no span runs.
- * So mode 1 minus mode 5 is the texture scanline walk plus its per-span
+ * So mode 1 minus mode 5 is the texture segment walk plus its per-span
  * prologue, and mode 5 is the per-triangle cost. The fill macro fires at 5 too,
  * so a walker with no mode-5 cut loses its fill rather than quietly counting as
  * walk time.

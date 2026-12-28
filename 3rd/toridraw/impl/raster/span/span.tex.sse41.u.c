@@ -167,7 +167,7 @@ raster_linear_opaque_texshadeflat_lerp8(
 }
 
 static inline void
-draw_texture_scanline_opaque_blend_branching_lerp8_ordered(
+draw_texture_scanline_opaque_blend_branching_lerp8_divide_checked_ordered(
     toripixel_t* RESTRICT pixel_buffer,
     int stride,
     int screen_width,
@@ -403,7 +403,7 @@ draw_texture_scanline_opaque_blend_branching_lerp8_ordered(
 }
 
 static inline void
-draw_texture_scanline_transparent_blend_branching_lerp8_ordered(
+draw_texture_scanline_transparent_blend_branching_lerp8_divide_checked_ordered(
     toripixel_t* RESTRICT pixel_buffer,
     int stride,
     int screen_width,
@@ -705,7 +705,7 @@ raster_linear_transparent_blend_lerp8_v3(
 }
 
 static inline void
-draw_texture_scanline_opaque_blend_branching_lerp8_v3_ordered(
+draw_texture_scanline_opaque_blend_branching_lerp8_reciprocal_checked_ordered(
     toripixel_t* RESTRICT pixel_buffer,
     int screen_width,
     int screen_x0_ish16,
@@ -903,7 +903,7 @@ draw_texture_scanline_opaque_blend_branching_lerp8_v3_ordered(
 }
 
 static inline void
-draw_texture_scanline_transparent_blend_branching_lerp8_v3_ordered(
+draw_texture_scanline_transparent_blend_branching_lerp8_reciprocal_checked_ordered(
     toripixel_t* RESTRICT pixel_buffer,
     int screen_width,
     int screen_x0_ish16,
@@ -1102,7 +1102,7 @@ draw_texture_scanline_transparent_blend_branching_lerp8_v3_ordered(
 }
 
 static inline void
-draw_texture_scanline_opaque_blend_affine_branching_lerp8_ordered(
+draw_texture_scanline_opaque_blend_affine_branching_lerprow_packed_ordered(
     toripixel_t* RESTRICT pixel_buffer,
     int stride,
     int screen_width,
@@ -1230,7 +1230,7 @@ draw_texture_scanline_opaque_blend_affine_branching_lerp8_ordered(
 }
 
 static inline void
-draw_texture_scanline_transparent_blend_affine_branching_lerp8_ordered(
+draw_texture_scanline_transparent_blend_affine_branching_lerprow_packed_ordered(
     toripixel_t* RESTRICT pixel_buffer,
     int stride,
     int screen_width,
@@ -1385,7 +1385,7 @@ draw_texture_scanline_transparent_blend_affine_branching_lerp8_ordered(
 
 
 static inline void
-draw_texture_scanline_opaque_blend_affine_branching_lerp8_ish16_ordered(
+draw_texture_scanline_opaque_blend_affine_branching_lerprow_ordered(
     toripixel_t* RESTRICT pixel_buffer,
     int screen_width,
     int screen_x0_ish16,
@@ -1498,7 +1498,7 @@ draw_texture_scanline_opaque_blend_affine_branching_lerp8_ish16_ordered(
 }
 
 static inline void
-draw_texture_scanline_transparent_blend_affine_branching_lerp8_ish16_ordered(
+draw_texture_scanline_transparent_blend_affine_branching_lerprow_ordered(
     toripixel_t* RESTRICT pixel_buffer,
     int screen_width,
     int screen_x0_ish16,

@@ -18,7 +18,7 @@
  *   the tie rule    the buffer clears to 0 and the test is GL_GREATER: an
  *                   equal key keeps what is there, as the client's does.
  *   two-pass        every player and every npc whose type carries opcode 147
- *                   (TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS) draws its faces in
+ *                   (TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS) draws its faces in
  *                   render-priority order writing colour only, then the same
  *                   faces writing depth only: the painter's rules layer the
  *                   model against itself, the depth buffer against the world.
@@ -341,7 +341,7 @@ es3_os241_compare_face_key(const void* lhs, const void* rhs)
 /*
  * A model's blended faces in the client's "sorted" order: by the bucket of
  * their corners' average depth, far to near, index order within a bucket, and
- * no render priorities [walk.rszbuf.u.c rszbuf_bucket_faces / draw_by_depth].
+ * no render priorities [walk.zbuf_osrs.u.c zbuf_osrs_bucket_faces / draw_by_depth].
  * Needs the model's projection on the scene's bench. Back faces are left in:
  * the GPU culls them.
  */
@@ -470,7 +470,7 @@ es3_os241_emit_model(
         return;
 
     if( ToriDraw_ModelKindIsFull(command->model.kind) &&
-        (ToriDraw_ModelRead(command->model)->flags & TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS) )
+        (ToriDraw_ModelRead(command->model)->flags & TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS) )
     {
         es3_os241_emit_two_pass(renderer, world, command, placement, material);
         return;

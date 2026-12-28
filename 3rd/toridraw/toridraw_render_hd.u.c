@@ -147,21 +147,21 @@ typedef void (*hd_mapped_fn)(
 #define HD_MAPPED_GATES(fam)                                                                       \
     {                                                                                              \
         {                                                                                          \
-            { raster_##fam##_persp_texopaque_branching_lerp8_v3,                                   \
-             raster_##fam##_persp_texopaque_modulate_branching_lerp8_v3           },                        \
-            { raster_##fam##_persp_texopaque_facealpha_branching_lerp8_v3,                         \
-             raster_##fam##_persp_texopaque_facealpha_modulate_branching_lerp8_v3 }               \
+            { raster_##fam##_persp_texopaque_branching_lerp8_reciprocal_checked,                                   \
+             raster_##fam##_persp_texopaque_modulate_branching_lerp8_reciprocal_checked           },                        \
+            { raster_##fam##_persp_texopaque_facealpha_branching_lerp8_reciprocal_checked,                         \
+             raster_##fam##_persp_texopaque_facealpha_modulate_branching_lerp8_reciprocal_checked }               \
 },                                                                                         \
-            { { raster_##fam##_persp_textrans_branching_lerp8_v3,                                  \
-                raster_##fam##_persp_textrans_modulate_branching_lerp8_v3 },                       \
-              { raster_##fam##_persp_textrans_facealpha_branching_lerp8_v3,                        \
-                raster_##fam##_persp_textrans_facealpha_modulate_branching_lerp8_v3 } },           \
+            { { raster_##fam##_persp_textrans_branching_lerp8_reciprocal_checked,                                  \
+                raster_##fam##_persp_textrans_modulate_branching_lerp8_reciprocal_checked },                       \
+              { raster_##fam##_persp_textrans_facealpha_branching_lerp8_reciprocal_checked,                        \
+                raster_##fam##_persp_textrans_facealpha_modulate_branching_lerp8_reciprocal_checked } },           \
         {                                                                                          \
-            { raster_##fam##_persp_texalpha_branching_lerp8_v3,                                    \
-              raster_##fam##_persp_texalpha_modulate_branching_lerp8_v3 },                         \
+            { raster_##fam##_persp_texalpha_branching_lerp8_reciprocal_checked,                                    \
+              raster_##fam##_persp_texalpha_modulate_branching_lerp8_reciprocal_checked },                         \
             {                                                                                      \
-                raster_##fam##_persp_texalpha_facealpha_branching_lerp8_v3,                        \
-                    raster_##fam##_persp_texalpha_facealpha_modulate_branching_lerp8_v3            \
+                raster_##fam##_persp_texalpha_facealpha_branching_lerp8_reciprocal_checked,                        \
+                    raster_##fam##_persp_texalpha_facealpha_modulate_branching_lerp8_reciprocal_checked            \
             }                                                                                      \
         }                                                                                          \
     }
@@ -259,21 +259,21 @@ typedef void (*hd_mapped_zbuf_fn)(
 #define HD_MAPPED_ZBUF_GATES(fam)                                                                  \
     {                                                                                              \
         {                                                                                          \
-            { raster_##fam##_persp_texopaque_zbuf_branching_lerp8_v3,                              \
-             raster_##fam##_persp_texopaque_modulate_zbuf_branching_lerp8_v3           },                   \
-            { raster_##fam##_persp_texopaque_facealpha_zbuf_branching_lerp8_v3,                    \
-             raster_##fam##_persp_texopaque_facealpha_modulate_zbuf_branching_lerp8_v3 }          \
+            { raster_##fam##_persp_texopaque_zbuf_branching_lerp8_reciprocal_checked,                              \
+             raster_##fam##_persp_texopaque_modulate_zbuf_branching_lerp8_reciprocal_checked           },                   \
+            { raster_##fam##_persp_texopaque_facealpha_zbuf_branching_lerp8_reciprocal_checked,                    \
+             raster_##fam##_persp_texopaque_facealpha_modulate_zbuf_branching_lerp8_reciprocal_checked }          \
         },                                                                                         \
-            { { raster_##fam##_persp_textrans_zbuf_branching_lerp8_v3,                             \
-                raster_##fam##_persp_textrans_modulate_zbuf_branching_lerp8_v3 },                  \
-              { raster_##fam##_persp_textrans_facealpha_zbuf_branching_lerp8_v3,                   \
-                raster_##fam##_persp_textrans_facealpha_modulate_zbuf_branching_lerp8_v3 } },      \
+            { { raster_##fam##_persp_textrans_zbuf_branching_lerp8_reciprocal_checked,                             \
+                raster_##fam##_persp_textrans_modulate_zbuf_branching_lerp8_reciprocal_checked },                  \
+              { raster_##fam##_persp_textrans_facealpha_zbuf_branching_lerp8_reciprocal_checked,                   \
+                raster_##fam##_persp_textrans_facealpha_modulate_zbuf_branching_lerp8_reciprocal_checked } },      \
         {                                                                                          \
-            { raster_##fam##_persp_texalpha_zbuf_branching_lerp8_v3,                               \
-              raster_##fam##_persp_texalpha_modulate_zbuf_branching_lerp8_v3 },                    \
+            { raster_##fam##_persp_texalpha_zbuf_branching_lerp8_reciprocal_checked,                               \
+              raster_##fam##_persp_texalpha_modulate_zbuf_branching_lerp8_reciprocal_checked },                    \
             {                                                                                      \
-                raster_##fam##_persp_texalpha_facealpha_zbuf_branching_lerp8_v3,                   \
-                    raster_##fam##_persp_texalpha_facealpha_modulate_zbuf_branching_lerp8_v3       \
+                raster_##fam##_persp_texalpha_facealpha_zbuf_branching_lerp8_reciprocal_checked,                   \
+                    raster_##fam##_persp_texalpha_facealpha_modulate_zbuf_branching_lerp8_reciprocal_checked       \
             }                                                                                      \
         }                                                                                          \
     }
@@ -490,14 +490,14 @@ hd_branching_flat(
 }
 
 static void
-hd_scanline_flat(
+hd_segment_flat(
     void* user_data,
     const struct ToriDraw_RasterTarget* target,
     const struct ToriDraw_RasterFaceHD* face)
 {
     struct hd_ctx* ctx = target->internal;
     (void)user_data;
-    ToriDraw_TriangleFaceFlatScanline(TORIDRAW_HD_FLAT_FACE_ARGS(ctx, face));
+    ToriDraw_TriangleFaceFlatSegment(TORIDRAW_HD_FLAT_FACE_ARGS(ctx, face));
 }
 
 static void
@@ -512,14 +512,14 @@ hd_branching_gouraud(
 }
 
 static void
-hd_scanline_gouraud(
+hd_segment_gouraud(
     void* user_data,
     const struct ToriDraw_RasterTarget* target,
     const struct ToriDraw_RasterFaceHD* face)
 {
     struct hd_ctx* ctx = target->internal;
     (void)user_data;
-    ToriDraw_TriangleFaceGouraudScanline(TORIDRAW_HD_GOURAUD_FACE_ARGS(ctx, face));
+    ToriDraw_TriangleFaceGouraudSegment(TORIDRAW_HD_GOURAUD_FACE_ARGS(ctx, face));
 }
 
 static inline void
@@ -839,7 +839,7 @@ TORIDRAW_DEFINE_HD_MAPPED_Z_CALLBACK(
  * include them; the guards make that harmless, and only one arm compiles. */
 // clang-format off
 #include "kernels/hd.branching.u.c"
-#include "kernels/hd.scanline.u.c"
+#include "kernels/hd.segment.u.c"
 #include "kernels/hd.zbuffered.u.c"
 // clang-format on
 

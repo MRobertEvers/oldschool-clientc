@@ -221,7 +221,7 @@ struct ToriDraw_Bones
  * This model is a terrain tile.
  *
  * Set by world_decode_tile, the one place that knows. Only the rev-241
- * rasterizer (the rszbuffered tables) reads it, because the client draws tiles
+ * rasterizer (the zbuffered_osrs tables) reads it, because the client draws tiles
  * down a different path from models (class137.method5020 / method5026): a tile
  * with a corner behind the near plane is skipped whole rather than clipped,
  * its textures take the linear span (class162.method5171), and it is not drawn
@@ -235,9 +235,9 @@ struct ToriDraw_Bones
  * depth alone [class167.field2293, which the client gives every player and any
  * npc whose config sets opcode 147]. The painter's ordering then decides how
  * the model's own faces layer, and the depth buffer decides how it layers
- * against everything else. Only the rszbuffered tables read it.
+ * against everything else. Only the zbuffered_osrs tables read it.
  */
-#define TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS ((uint8_t)(1u << 4))
+#define TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS ((uint8_t)(1u << 4))
 
 /**
  * A model that owns every array reachable from it.
@@ -317,7 +317,7 @@ struct ToriDraw_Model
     uint8_t* face_priorities;
     /** Per-face depth bias, or NULL: the rev-241 depth buffer takes twice it
      *  off each corner's camera depth before the key [class174.field2408].
-     *  Only the rszbuffered tables read it. */
+     *  Only the zbuffered_osrs tables read it. */
     int8_t* face_z_offsets;
     hsl16_t* face_colors;
 
@@ -1493,11 +1493,11 @@ struct ToriDraw_Scene
     /** The last element serial handed out (ToriDraw_SceneElementSerial). */
     uint32_t element_serial;
 
-    /* TORIDRAW_SCENE_SCRATCH_RSZBUF: one allocation, the rev-241 projection's
+    /* TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS: one allocation, the rev-241 projection's
      * output and the rev-241 face walk's ordering scratch. NULL until an
-     * rszbuffered table is taken. Last, clear of the projection block whose
+     * zbuffered_osrs table is taken. Last, clear of the projection block whose
      * layout toridraw.c pins. */
-    struct ToriDraw_RsZbufModel* rszbuf;
+    struct ToriDraw_ZbufOsrsModel* zbuf_osrs;
 };
 
 #define TORIDRAW_CULL_VISIBLE 0

@@ -15,9 +15,9 @@
 #include "graphics/clamp.h"
 #include "graphics/shade.h"
 #include "impl/raster/span/span.tex.dispatch.u.c"
-#include "impl/raster/tex/raster.texshadeflat.perspective.texopaque.nofacealpha.nomodulate.painter.scanline.lerp8.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeflat.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8.scalar.u.c"
+#include "impl/raster/span/span.texshadeflat.perspective.texopaque.lerp8_divide_unchecked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeflat.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_divide_unchecked.scalar.u.c"
 #include "graphics/raster/texture/tex_tri_asm.h"
 #include "graphics/raster/texture/tex_tri_asm_support.u.c"
 #include "census/face_census.h"
@@ -53,7 +53,7 @@ ToriDraw_TriangleTextureBlendOpaqueImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     TORIDRAW_FACE_CENSUS_RECORD(
         TORIDRAW_FACE_CENSUS_TEX_BLEND_OPAQUE,
@@ -66,9 +66,9 @@ ToriDraw_TriangleTextureBlendOpaqueImpl(
     (void)offset_x;
     (void)offset_y;
 
-    if( scanline )
+    if( segment )
     {
-        raster_texshadeblend_persp_texopaque_scanline_lerp8(
+        raster_texshadeblend_persp_texopaque_segment_lerp8_divide_unchecked(
             pixel_buffer,
             stride,
             screen_width,
@@ -154,7 +154,7 @@ ToriDraw_TriangleTextureFlatOpaqueImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     TORIDRAW_FACE_CENSUS_RECORD(
         TORIDRAW_FACE_CENSUS_TEX_FLAT_OPAQUE,
@@ -167,9 +167,9 @@ ToriDraw_TriangleTextureFlatOpaqueImpl(
     (void)offset_x;
     (void)offset_y;
 
-    if( scanline )
+    if( segment )
     {
-        raster_texshadeflat_persp_texopaque_scanline_lerp8(
+        raster_texshadeflat_persp_texopaque_segment_lerp8_divide_unchecked(
             pixel_buffer,
             stride,
             screen_width,
@@ -254,7 +254,7 @@ ToriDraw_TriangleTextureBlendOpaqueBranching(
 }
 
 static inline void
-ToriDraw_TriangleTextureBlendOpaqueScanline(TORIDRAW_TRIANGLE_TEXTURE_BLEND_OPAQUE_PARAMETERS)
+ToriDraw_TriangleTextureBlendOpaqueSegment(TORIDRAW_TRIANGLE_TEXTURE_BLEND_OPAQUE_PARAMETERS)
 {
     ToriDraw_TriangleTextureBlendOpaqueImpl(TORIDRAW_TRIANGLE_TEXTURE_BLEND_OPAQUE_ARGUMENTS, true);
 }
@@ -262,9 +262,9 @@ ToriDraw_TriangleTextureBlendOpaqueScanline(TORIDRAW_TRIANGLE_TEXTURE_BLEND_OPAQ
 static inline void
 ToriDraw_TriangleTextureBlendOpaque(TORIDRAW_TRIANGLE_TEXTURE_BLEND_OPAQUE_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleTextureBlendOpaqueScanline(
+        ToriDraw_TriangleTextureBlendOpaqueSegment(
             TORIDRAW_TRIANGLE_TEXTURE_BLEND_OPAQUE_ARGUMENTS);
         return;
     }
@@ -296,7 +296,7 @@ ToriDraw_TriangleTextureFlatOpaqueBranching(TORIDRAW_TRIANGLE_TEXTURE_FLAT_OPAQU
 }
 
 static inline void
-ToriDraw_TriangleTextureFlatOpaqueScanline(TORIDRAW_TRIANGLE_TEXTURE_FLAT_OPAQUE_PARAMETERS)
+ToriDraw_TriangleTextureFlatOpaqueSegment(TORIDRAW_TRIANGLE_TEXTURE_FLAT_OPAQUE_PARAMETERS)
 {
     ToriDraw_TriangleTextureFlatOpaqueImpl(TORIDRAW_TRIANGLE_TEXTURE_FLAT_OPAQUE_ARGUMENTS, true);
 }
@@ -304,9 +304,9 @@ ToriDraw_TriangleTextureFlatOpaqueScanline(TORIDRAW_TRIANGLE_TEXTURE_FLAT_OPAQUE
 static inline void
 ToriDraw_TriangleTextureFlatOpaque(TORIDRAW_TRIANGLE_TEXTURE_FLAT_OPAQUE_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleTextureFlatOpaqueScanline(TORIDRAW_TRIANGLE_TEXTURE_FLAT_OPAQUE_ARGUMENTS);
+        ToriDraw_TriangleTextureFlatOpaqueSegment(TORIDRAW_TRIANGLE_TEXTURE_FLAT_OPAQUE_ARGUMENTS);
         return;
     }
     ToriDraw_TriangleTextureFlatOpaqueBranching(TORIDRAW_TRIANGLE_TEXTURE_FLAT_OPAQUE_ARGUMENTS);
@@ -343,7 +343,7 @@ ToriDraw_TriangleFaceTextureBlendOpaqueNearClipImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
 
@@ -586,7 +586,7 @@ ToriDraw_TriangleFaceTextureBlendOpaqueNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     static int colors[4] = { 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00 };
 
@@ -631,7 +631,7 @@ ToriDraw_TriangleFaceTextureBlendOpaqueNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 }
 
 static inline void
@@ -664,7 +664,7 @@ ToriDraw_TriangleFaceTextureBlendOpaqueImpl(
     int offset_y,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -711,7 +711,7 @@ ToriDraw_TriangleFaceTextureBlendOpaqueImpl(
             near_plane_z,
             offset_x,
             offset_y,
-            scanline);
+            segment);
         return;
     }
 
@@ -778,7 +778,7 @@ ToriDraw_TriangleFaceTextureBlendOpaqueImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     return;
 }
@@ -809,7 +809,7 @@ ToriDraw_TriangleFaceTextureFlatOpaqueNearClipImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
 
@@ -1018,7 +1018,7 @@ ToriDraw_TriangleFaceTextureFlatOpaqueNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     assert(clipped_count <= 4);
     if( clipped_count != 4 )
@@ -1056,7 +1056,7 @@ ToriDraw_TriangleFaceTextureFlatOpaqueNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 }
 
 static inline void
@@ -1087,7 +1087,7 @@ ToriDraw_TriangleFaceTextureFlatOpaqueImpl(
     int offset_y,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -1132,7 +1132,7 @@ ToriDraw_TriangleFaceTextureFlatOpaqueImpl(
             near_plane_z,
             offset_x,
             offset_y,
-            scanline);
+            segment);
         return;
     }
 
@@ -1192,7 +1192,7 @@ ToriDraw_TriangleFaceTextureFlatOpaqueImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     return;
 }
@@ -1223,7 +1223,7 @@ ToriDraw_TriangleFaceTextureBlendOpaqueBranching(
 }
 
 static inline void
-ToriDraw_TriangleFaceTextureBlendOpaqueScanline(
+ToriDraw_TriangleFaceTextureBlendOpaqueSegment(
     TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_OPAQUE_PARAMETERS)
 {
     ToriDraw_TriangleFaceTextureBlendOpaqueImpl(
@@ -1234,9 +1234,9 @@ static inline void
 ToriDraw_TriangleFaceTextureBlendOpaque(
     TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_OPAQUE_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleFaceTextureBlendOpaqueScanline(
+        ToriDraw_TriangleFaceTextureBlendOpaqueSegment(
             TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_OPAQUE_ARGUMENTS);
         return;
     }
@@ -1272,7 +1272,7 @@ ToriDraw_TriangleFaceTextureFlatOpaqueBranching(
 }
 
 static inline void
-ToriDraw_TriangleFaceTextureFlatOpaqueScanline(
+ToriDraw_TriangleFaceTextureFlatOpaqueSegment(
     TORIDRAW_TRIANGLE_FACE_TEXTURE_FLAT_OPAQUE_PARAMETERS)
 {
     ToriDraw_TriangleFaceTextureFlatOpaqueImpl(
@@ -1282,9 +1282,9 @@ ToriDraw_TriangleFaceTextureFlatOpaqueScanline(
 static inline void
 ToriDraw_TriangleFaceTextureFlatOpaque(TORIDRAW_TRIANGLE_FACE_TEXTURE_FLAT_OPAQUE_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleFaceTextureFlatOpaqueScanline(
+        ToriDraw_TriangleFaceTextureFlatOpaqueSegment(
             TORIDRAW_TRIANGLE_FACE_TEXTURE_FLAT_OPAQUE_ARGUMENTS);
         return;
     }

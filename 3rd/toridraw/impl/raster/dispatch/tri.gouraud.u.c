@@ -12,10 +12,10 @@
 
 // clang-format off
 #include "impl/raster/span/span.gouraudhsllightness.alpha.dispatch.u.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.opaque.nofacealpha.nomodulate.painter.sort.s1.scalar.u.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.alpha.nofacealpha.nomodulate.painter.branching.s1.scalar.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.alpha.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.nofacealpha.nomodulate.painter.sort.s1.scalar.u.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.facealpha.nomodulate.painter.branching.s1.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.facealpha.nomodulate.painter.branching.s4.scalar.c"
 #include "graphics/raster/gouraudhsllightness/gouraud_tri_asm.h"
 #include "census/face_census.h"
 // clang-format on
@@ -36,7 +36,7 @@ ToriDraw_TriangleGouraudImpl(
     int color_b,
     int color_c,
     int alpha,
-    bool scanline)
+    bool segment)
 {
     TORIDRAW_FACE_CENSUS_RECORD(
         TORIDRAW_FACE_CENSUS_GOURAUD,
@@ -45,11 +45,11 @@ ToriDraw_TriangleGouraudImpl(
         x3, y3,
         screen_width, screen_height);
 
-    if( scanline )
+    if( segment )
     {
         if( alpha == 0xFF )
         {
-            raster_gouraudhsllightness_screen_opaque_bary_scanline_s4(
+            raster_gouraudhsllightness_screen_opaque_bary_segment_s4(
                 pixel_buffer,
                 stride,
                 screen_width,
@@ -66,7 +66,7 @@ ToriDraw_TriangleGouraudImpl(
         }
         else
         {
-            raster_gouraudhsllightness_screen_alpha_bary_scanline_s4(
+            raster_gouraudhsllightness_screen_alpha_bary_segment_s4(
                 pixel_buffer,
                 stride,
                 screen_width,
@@ -136,7 +136,7 @@ ToriDraw_TriangleGouraudBranching(TORIDRAW_TRIANGLE_GOURAUD_PARAMETERS)
 }
 
 static inline void
-ToriDraw_TriangleGouraudScanline(TORIDRAW_TRIANGLE_GOURAUD_PARAMETERS)
+ToriDraw_TriangleGouraudSegment(TORIDRAW_TRIANGLE_GOURAUD_PARAMETERS)
 {
     ToriDraw_TriangleGouraudImpl(TORIDRAW_TRIANGLE_GOURAUD_ARGUMENTS, true);
 }
@@ -144,9 +144,9 @@ ToriDraw_TriangleGouraudScanline(TORIDRAW_TRIANGLE_GOURAUD_PARAMETERS)
 static inline void
 ToriDraw_TriangleGouraud(TORIDRAW_TRIANGLE_GOURAUD_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleGouraudScanline(TORIDRAW_TRIANGLE_GOURAUD_ARGUMENTS);
+        ToriDraw_TriangleGouraudSegment(TORIDRAW_TRIANGLE_GOURAUD_ARGUMENTS);
         return;
     }
 
@@ -172,7 +172,7 @@ ToriDraw_TriangleGouraudS1Impl(
     int color_b,
     int color_c,
     int alpha,
-    bool scanline)
+    bool segment)
 {
     TORIDRAW_FACE_CENSUS_RECORD(
         TORIDRAW_FACE_CENSUS_GOURAUD,
@@ -181,9 +181,9 @@ ToriDraw_TriangleGouraudS1Impl(
         x3, y3,
         screen_width, screen_height);
 
-    if( scanline )
+    if( segment )
     {
-        ToriDraw_TriangleGouraudScanline(
+        ToriDraw_TriangleGouraudSegment(
             pixel_buffer,
             stride,
             screen_width,
@@ -252,7 +252,7 @@ ToriDraw_TriangleGouraudS1Branching(TORIDRAW_TRIANGLE_GOURAUD_S1_PARAMETERS)
 }
 
 static inline void
-ToriDraw_TriangleGouraudS1Scanline(TORIDRAW_TRIANGLE_GOURAUD_S1_PARAMETERS)
+ToriDraw_TriangleGouraudS1Segment(TORIDRAW_TRIANGLE_GOURAUD_S1_PARAMETERS)
 {
     ToriDraw_TriangleGouraudS1Impl(TORIDRAW_TRIANGLE_GOURAUD_S1_ARGUMENTS, true);
 }
@@ -260,9 +260,9 @@ ToriDraw_TriangleGouraudS1Scanline(TORIDRAW_TRIANGLE_GOURAUD_S1_PARAMETERS)
 static inline void
 ToriDraw_TriangleGouraudS1(TORIDRAW_TRIANGLE_GOURAUD_S1_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleGouraudS1Scanline(TORIDRAW_TRIANGLE_GOURAUD_S1_ARGUMENTS);
+        ToriDraw_TriangleGouraudS1Segment(TORIDRAW_TRIANGLE_GOURAUD_S1_ARGUMENTS);
         return;
     }
 
@@ -299,7 +299,7 @@ ToriDraw_TriangleFaceGouraudNearClipImpl(
     int stride,
     int screen_width,
     int screen_height,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
     int a = face_indices_a[face];
@@ -499,7 +499,7 @@ ToriDraw_TriangleFaceGouraudNearClipImpl(
             color_b,
             color_c,
             alpha,
-            scanline);
+            segment);
 
     if( clipped_count != 4 )
         return;
@@ -525,7 +525,7 @@ ToriDraw_TriangleFaceGouraudNearClipImpl(
             color_c,
             color_b,
             alpha,
-            scanline);
+            segment);
 }
 
 static inline void
@@ -823,7 +823,7 @@ ToriDraw_TriangleFaceGouraudImpl(
     int screen_height,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -867,7 +867,7 @@ ToriDraw_TriangleFaceGouraudImpl(
             stride,
             screen_width,
             screen_height,
-            scanline);
+            segment);
         return;
     }
 
@@ -910,7 +910,7 @@ ToriDraw_TriangleFaceGouraudImpl(
             color_b,
             color_c,
             alpha,
-            scanline);
+            segment);
 }
 
 #define TORIDRAW_TRIANGLE_FACE_GOURAUD_PARAMETERS                                                \
@@ -938,7 +938,7 @@ ToriDraw_TriangleFaceGouraudBranching(TORIDRAW_TRIANGLE_FACE_GOURAUD_PARAMETERS)
 }
 
 static inline void
-ToriDraw_TriangleFaceGouraudScanline(TORIDRAW_TRIANGLE_FACE_GOURAUD_PARAMETERS)
+ToriDraw_TriangleFaceGouraudSegment(TORIDRAW_TRIANGLE_FACE_GOURAUD_PARAMETERS)
 {
     ToriDraw_TriangleFaceGouraudImpl(TORIDRAW_TRIANGLE_FACE_GOURAUD_ARGUMENTS, true);
 }
@@ -946,9 +946,9 @@ ToriDraw_TriangleFaceGouraudScanline(TORIDRAW_TRIANGLE_FACE_GOURAUD_PARAMETERS)
 static inline void
 ToriDraw_TriangleFaceGouraud(TORIDRAW_TRIANGLE_FACE_GOURAUD_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleFaceGouraudScanline(TORIDRAW_TRIANGLE_FACE_GOURAUD_ARGUMENTS);
+        ToriDraw_TriangleFaceGouraudSegment(TORIDRAW_TRIANGLE_FACE_GOURAUD_ARGUMENTS);
         return;
     }
 
@@ -982,7 +982,7 @@ ToriDraw_TriangleFaceGouraudNearClipS1Impl(
     int stride,
     int screen_width,
     int screen_height,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
     int a = face_indices_a[face];
@@ -1190,7 +1190,7 @@ ToriDraw_TriangleFaceGouraudNearClipS1Impl(
         color_b,
         color_c,
         alpha,
-        scanline);
+        segment);
 
     if( clipped_count != 4 )
         return;
@@ -1217,7 +1217,7 @@ ToriDraw_TriangleFaceGouraudNearClipS1Impl(
         color_c,
         color_b,
         alpha,
-        scanline);
+        segment);
 }
 
 static inline void
@@ -1246,7 +1246,7 @@ ToriDraw_TriangleFaceGouraudS1Impl(
     int screen_height,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -1290,7 +1290,7 @@ ToriDraw_TriangleFaceGouraudS1Impl(
             stride,
             screen_width,
             screen_height,
-            scanline);
+            segment);
         return;
     }
 
@@ -1332,7 +1332,7 @@ ToriDraw_TriangleFaceGouraudS1Impl(
         color_b,
         color_c,
         alpha,
-        scanline);
+        segment);
 }
 
 #define TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_PARAMETERS                                             \
@@ -1360,7 +1360,7 @@ ToriDraw_TriangleFaceGouraudS1Branching(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_PARAME
 }
 
 static inline void
-ToriDraw_TriangleFaceGouraudS1Scanline(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_PARAMETERS)
+ToriDraw_TriangleFaceGouraudS1Segment(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_PARAMETERS)
 {
     ToriDraw_TriangleFaceGouraudS1Impl(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_ARGUMENTS, true);
 }
@@ -1368,9 +1368,9 @@ ToriDraw_TriangleFaceGouraudS1Scanline(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_PARAMET
 static inline void
 ToriDraw_TriangleFaceGouraudS1(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleFaceGouraudS1Scanline(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_ARGUMENTS);
+        ToriDraw_TriangleFaceGouraudS1Segment(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_ARGUMENTS);
         return;
     }
 
@@ -1384,9 +1384,9 @@ ToriDraw_TriangleFaceGouraudSmoothBranching(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_PA
 }
 
 static inline void
-ToriDraw_TriangleFaceGouraudSmoothScanline(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_PARAMETERS)
+ToriDraw_TriangleFaceGouraudSmoothSegment(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_PARAMETERS)
 {
-    ToriDraw_TriangleFaceGouraudS1Scanline(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_ARGUMENTS);
+    ToriDraw_TriangleFaceGouraudS1Segment(TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_ARGUMENTS);
 }
 
 #undef TORIDRAW_TRIANGLE_FACE_GOURAUD_S1_ARGUMENTS

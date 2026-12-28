@@ -21,7 +21,7 @@
  *               stages actually broke.
  *
  *   DISTINCT.   Different tables are allowed -- required -- to differ.
- *               `scanline` is a different rasteriser, not a mode of the
+ *               `segment` is a different rasteriser, not a mode of the
  *               branching one; `zbuffered` resolves per pixel and runs no
  *               sort at all. If those hashed the same as the painter, this
  *               test would be passing because nothing reached the kernels,
@@ -455,7 +455,7 @@ struct TableArm
 static const struct TableArm g_tables[] = {
     { "software-painter", ToriDraw_KernelGetSoftwarePainter, true },
     { "sprite-baker", ToriDraw_KernelGetSpriteBaker, true },
-    { "software-scanline", ToriDraw_KernelGetSoftwareScanline, false },
+    { "software-segment", ToriDraw_KernelGetSoftwareSegment, false },
     { "software-zbuffered", ToriDraw_KernelGetSoftwareZBuffered, false },
 };
 

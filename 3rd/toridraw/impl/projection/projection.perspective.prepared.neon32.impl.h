@@ -29,7 +29,7 @@
  * portable ladder, plus a residue correction to centre the error.
  *
  * This lane declines the trade, for a reason that is local to it: on ARM the
- * portable ladder IS a NEON kernel (projection.perspective.plain.neon32.u.c),
+ * portable ladder IS a NEON kernel (projection.perspective.portable.neon32.u.c),
  * the two-rotation body is already four vmulq_s32 and two vshrq_n_s32 per
  * block, and SSE2's motive for fusing -- that a 32x32 multiply costs six
  * instructions to emulate on that floor -- simply does not apply where VMUL.I32

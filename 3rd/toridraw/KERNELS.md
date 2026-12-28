@@ -17,6 +17,31 @@ Names are not abbreviated. `projection` is not `proj`, `perspective` is not
 `nofacealpha`) rather than being absent — absence cannot be grepped for, and it
 makes the axis order load-bearing for reading rather than just for sorting.
 
+## What the raster names mean
+
+A triangle is drawn row by row whichever kernel does it. Two axes say how.
+
+| walk | how it finds the ends of each row |
+|---|---|
+| `branching` | tests which of the six top-to-bottom orders the corners are in and calls one body with them in that order; the body decides once which edge is on the left |
+| `sort` | swaps the corners, with their attributes, into order; compares the two ends of every row |
+| `segment` | sorts too, but records the permutation and leaves the attributes alone; prepares the upper and lower segment (edges, first row, row count) before one loop draws both |
+| `presorted` (assembly) | the face sort already ordered the corners. The `i686` files hold sorting doors as well, so their names do not say it |
+
+| step | how it fills a row |
+|---|---|
+| `s1` `s4` `s8` | gouraud: one palette lookup for that many pixels. flat: how many stores a turn of the loop makes |
+| `lerp8_reciprocal_checked` | exact texture position every 8 pixels, by float reciprocal, a line between; a block the line would smear is divided per pixel |
+| `lerp8_divide_checked` | the same with integer divides |
+| `lerp8_divide_unchecked` | integer divides, and always the line |
+| `lerprow` | affine: one line from end to end of the row |
+| `lerprow_packed` | the same, with u and v packed in one integer |
+
+A solid face has one alpha, the face's own: `facealpha` or `nofacealpha`.
+`zbuf_osrs` is the game client's own depth method. `scanline` in a function's
+name means a row, never a walk. The knob that picks `segment` is still spelled
+`TORIDRAW_RASTER_SCANLINE`, so that scripts which set it keep working.
+
 ## The tiers
 
 | tier | lives in | what it holds |
@@ -66,10 +91,10 @@ perspective and parallel. A family owns its own near-clip rule and the two
 vertex kernels that rule selects between, because "can a vertex reach the near
 plane, and which plane is that" has a different answer under a projection that
 divides by z than under one that does not. Kernels: `prepared` (the default) and
-`portable`, which differ in exactly the two perspective slots. `rszbuf` is not a
+`portable`, which differ in exactly the two perspective slots. `zbuf_osrs` is not a
 third of those: it is the rev-241 client's float projection, with no family
-vtable, and only the rszbuffered tables name it because their raster reads what
-it leaves in `TORIDRAW_SCENE_SCRATCH_RSZBUF`
+vtable, and only the zbuffered_osrs tables name it because their raster reads what
+it leaves in `TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS`
 ([docs/archive/2026-10/toridraw_rszbuffer.md](../../docs/archive/2026-10/toridraw_rszbuffer.md)).
 
 **Cull + sort** (`ToriDraw_FaceCullSortKernel`) produces the back-to-front order
@@ -85,7 +110,7 @@ kernel that only wants to supply leaf callbacks names `ToriDraw_RasterWalkPerFac
 as its `draw_model` and inherits the normalising walk; naming it is also a
 declaration that the kernel has no traversal of its own, which is how the
 library knows not to ask the sort for a stash nothing would read.
-`rszbuffered_opaque` / `rszbuffered_translucent` own their walk (the client's
+`zbuffered_osrs_opaque` / `zbuffered_osrs_translucent` own their walk (the client's
 face orders) and share one vtable; the pass is the kernel's `user_data`.
 
 ## The pixel format
@@ -132,7 +157,7 @@ C twin, exactly as a projection lane declines for a family it has no kernel
 for. Writing a door for another format means a new file naming it and a claim
 of its own.
 
-`impl/raster/asm/tri.flat.rgb565.xtensa.S` is the first of those: the flat
+`impl/raster/asm/tri.flat.presorted.rgb565.xtensa.S` is the first of those: the flat
 presorted-run doors in Xtensa LX7 for the ESP32-S3, indexing a 2-byte palette,
 storing 2-byte pixels and blending with the RGB565 spread arithmetic. It is
 gated on the FORMAT as well as the lane, because a kernel that stores halfwords
@@ -143,7 +168,7 @@ that instead of a name with a format in it. The gouraud and texture families
 have not acquired one, so they have not grown the spelling.
 
 ```
-make -C src test-scanline-formats      # every raster family x all eight formats
+make -C src test-segment-formats      # every raster family x all eight formats
 make -C src test-raster-kernel-altformat   # the routing contract, built RGB565
 ```
 
@@ -180,7 +205,7 @@ branching references on all eight formats.
 ```
 make -C src test-toridraw-kernels     # every proof, plus the name check
 make -C src test-kernel-matrix        # the cross-stage agreement test
-make -C src test-scanline-formats     # every raster family x all eight formats
+make -C src test-segment-formats     # every raster family x all eight formats
 make -C src check-xtensa-asm          # the ESP32-S3 kernel still assembles
 ```
 

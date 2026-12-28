@@ -12,15 +12,15 @@
 // clang-format off
 #include "impl/projection/projection.scalar_reference.u.c"
 #include "impl/raster/span/span.tex.dispatch.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.painter.branching.lerp8.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.painter.branching.lerp8.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.painter.branching.lerprow_packed.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.painter.branching.lerprow_packed.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.painter.branching.lerprow.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.painter.branching.lerprow.scalar.u.c"
 #include "census/face_census.h"
 // clang-format on
 
 /**
- * Affine textured triangle on the `scanline` family.
+ * Affine textured triangle on the `segment` family.
  *
  * Shared by all four affine dispatchers: the flat-shade ones pass the same
  * shade three times, exactly as they do for the `branching` kernels. A
@@ -28,7 +28,7 @@
  * family has no equivalent for.
  */
 static inline void
-ToriDraw_TriangleTextureScanlineAffine(
+ToriDraw_TriangleTextureSegmentAffine(
     toripixel_t* RESTRICT pixel_buffer,
     int stride,
     int screen_width,
@@ -57,7 +57,7 @@ ToriDraw_TriangleTextureScanlineAffine(
     int texture_size,
     int texture_opaque)
 {
-#define TORIDRAW_SCANLINE_AFFINE_CALL(fn)                                                          \
+#define TORIDRAW_SEGMENT_AFFINE_CALL(fn)                                                          \
     fn(pixel_buffer,                                                                               \
        stride,                                                                                     \
        screen_width,                                                                               \
@@ -88,21 +88,21 @@ ToriDraw_TriangleTextureScanlineAffine(
     if( face_alpha >= 0xFF )
     {
         if( texture_opaque )
-            TORIDRAW_SCANLINE_AFFINE_CALL(raster_texshadeblend_affine_texopaque_scanline_lerp8);
+            TORIDRAW_SEGMENT_AFFINE_CALL(raster_texshadeblend_affine_texopaque_segment_lerprow);
         else
-            TORIDRAW_SCANLINE_AFFINE_CALL(raster_texshadeblend_affine_textrans_scanline_lerp8);
+            TORIDRAW_SEGMENT_AFFINE_CALL(raster_texshadeblend_affine_textrans_segment_lerprow);
     }
     else
     {
         if( texture_opaque )
-            TORIDRAW_SCANLINE_AFFINE_CALL(
-                raster_texshadeblend_affine_texopaque_facealpha_scanline_lerp8);
+            TORIDRAW_SEGMENT_AFFINE_CALL(
+                raster_texshadeblend_affine_texopaque_facealpha_segment_lerprow);
         else
-            TORIDRAW_SCANLINE_AFFINE_CALL(
-                raster_texshadeblend_affine_textrans_facealpha_scanline_lerp8);
+            TORIDRAW_SEGMENT_AFFINE_CALL(
+                raster_texshadeblend_affine_textrans_facealpha_segment_lerprow);
     }
 
-#undef TORIDRAW_SCANLINE_AFFINE_CALL
+#undef TORIDRAW_SEGMENT_AFFINE_CALL
 }
 
 static inline void
@@ -136,7 +136,7 @@ ToriDraw_TriangleTextureBlendAffineV3Impl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     TORIDRAW_FACE_CENSUS_RECORD(
         TORIDRAW_FACE_CENSUS_TEX_BLEND_AFFINE_V3,
@@ -145,9 +145,9 @@ ToriDraw_TriangleTextureBlendAffineV3Impl(
         screen_x2, screen_y2,
         screen_width, screen_height);
 
-    if( scanline )
+    if( segment )
     {
-        ToriDraw_TriangleTextureScanlineAffine(
+        ToriDraw_TriangleTextureSegmentAffine(
             pixel_buffer,
             stride,
             screen_width,
@@ -180,7 +180,7 @@ ToriDraw_TriangleTextureBlendAffineV3Impl(
 
     if( texture_opaque )
     {
-        raster_texshadeblend_affine_texopaque_branching_lerp8_v3(
+        raster_texshadeblend_affine_texopaque_branching_lerprow(
             pixel_buffer,
             stride,
             screen_width,
@@ -209,7 +209,7 @@ ToriDraw_TriangleTextureBlendAffineV3Impl(
     }
     else
     {
-        raster_texshadeblend_affine_textrans_branching_lerp8_v3(
+        raster_texshadeblend_affine_textrans_branching_lerprow(
             pixel_buffer,
             stride,
             screen_width,
@@ -269,7 +269,7 @@ ToriDraw_TriangleTextureBlendAffineImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     TORIDRAW_FACE_CENSUS_RECORD(
         TORIDRAW_FACE_CENSUS_TEX_BLEND_AFFINE,
@@ -278,9 +278,9 @@ ToriDraw_TriangleTextureBlendAffineImpl(
         screen_x2, screen_y2,
         screen_width, screen_height);
 
-    if( scanline )
+    if( segment )
     {
-        ToriDraw_TriangleTextureScanlineAffine(
+        ToriDraw_TriangleTextureSegmentAffine(
             pixel_buffer,
             stride,
             screen_width,
@@ -313,7 +313,7 @@ ToriDraw_TriangleTextureBlendAffineImpl(
 
     if( texture_opaque )
     {
-        raster_texshadeblend_affine_texopaque_branching_lerp8(
+        raster_texshadeblend_affine_texopaque_branching_lerprow_packed(
             pixel_buffer,
             stride,
             screen_width,
@@ -342,7 +342,7 @@ ToriDraw_TriangleTextureBlendAffineImpl(
     }
     else
     {
-        raster_texshadeblend_affine_textrans_branching_lerp8(
+        raster_texshadeblend_affine_textrans_branching_lerprow_packed(
             pixel_buffer,
             stride,
             screen_width,
@@ -400,7 +400,7 @@ ToriDraw_TriangleTextureFlatAffineV3Impl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     TORIDRAW_FACE_CENSUS_RECORD(
         TORIDRAW_FACE_CENSUS_TEX_FLAT_AFFINE_V3,
@@ -413,9 +413,9 @@ ToriDraw_TriangleTextureFlatAffineV3Impl(
     (void)offset_x;
     (void)offset_y;
 
-    if( scanline )
+    if( segment )
     {
-        ToriDraw_TriangleTextureScanlineAffine(
+        ToriDraw_TriangleTextureSegmentAffine(
             pixel_buffer,
             stride,
             screen_width,
@@ -448,7 +448,7 @@ ToriDraw_TriangleTextureFlatAffineV3Impl(
 
     if( texture_opaque )
     {
-        raster_texshadeblend_affine_texopaque_branching_lerp8_v3(
+        raster_texshadeblend_affine_texopaque_branching_lerprow(
             pixel_buffer,
             stride,
             screen_width,
@@ -477,7 +477,7 @@ ToriDraw_TriangleTextureFlatAffineV3Impl(
     }
     else
     {
-        raster_texshadeblend_affine_textrans_branching_lerp8_v3(
+        raster_texshadeblend_affine_textrans_branching_lerprow(
             pixel_buffer,
             stride,
             screen_width,
@@ -535,7 +535,7 @@ ToriDraw_TriangleTextureFlatAffineImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     TORIDRAW_FACE_CENSUS_RECORD(
         TORIDRAW_FACE_CENSUS_TEX_FLAT_AFFINE,
@@ -548,9 +548,9 @@ ToriDraw_TriangleTextureFlatAffineImpl(
     (void)offset_x;
     (void)offset_y;
 
-    if( scanline )
+    if( segment )
     {
-        ToriDraw_TriangleTextureScanlineAffine(
+        ToriDraw_TriangleTextureSegmentAffine(
             pixel_buffer,
             stride,
             screen_width,
@@ -583,7 +583,7 @@ ToriDraw_TriangleTextureFlatAffineImpl(
 
     if( texture_opaque )
     {
-        raster_texshadeblend_affine_texopaque_branching_lerp8(
+        raster_texshadeblend_affine_texopaque_branching_lerprow_packed(
             pixel_buffer,
             stride,
             screen_width,
@@ -612,7 +612,7 @@ ToriDraw_TriangleTextureFlatAffineImpl(
     }
     else
     {
-        raster_texshadeblend_affine_textrans_branching_lerp8(
+        raster_texshadeblend_affine_textrans_branching_lerprow_packed(
             pixel_buffer,
             stride,
             screen_width,
@@ -662,7 +662,7 @@ ToriDraw_TriangleTextureFlatAffineImpl(
         ToriDraw_TriangleTexture##name##Impl(                                                     \
             TORIDRAW_TRIANGLE_TEXTURE_BLEND_AFFINE_ARGUMENTS, false);                             \
     }                                                                                             \
-    static inline void ToriDraw_TriangleTexture##name##Scanline(                                  \
+    static inline void ToriDraw_TriangleTexture##name##Segment(                                  \
         TORIDRAW_TRIANGLE_TEXTURE_BLEND_AFFINE_PARAMETERS)                                        \
     {                                                                                             \
         ToriDraw_TriangleTexture##name##Impl(                                                     \
@@ -671,9 +671,9 @@ ToriDraw_TriangleTextureFlatAffineImpl(
     static inline void ToriDraw_TriangleTexture##name(                                            \
         TORIDRAW_TRIANGLE_TEXTURE_BLEND_AFFINE_PARAMETERS)                                        \
     {                                                                                             \
-        if( TORIDRAW_SCANLINE_SELECTED() )                                                        \
+        if( TORIDRAW_SEGMENT_SELECTED() )                                                        \
         {                                                                                         \
-            ToriDraw_TriangleTexture##name##Scanline(                                             \
+            ToriDraw_TriangleTexture##name##Segment(                                             \
                 TORIDRAW_TRIANGLE_TEXTURE_BLEND_AFFINE_ARGUMENTS);                                \
             return;                                                                               \
         }                                                                                         \
@@ -709,7 +709,7 @@ TORIDRAW_DEFINE_AFFINE_BLEND_WRAPPERS(BlendAffine)
         ToriDraw_TriangleTexture##name##Impl(                                                     \
             TORIDRAW_TRIANGLE_TEXTURE_FLAT_AFFINE_ARGUMENTS, false);                              \
     }                                                                                             \
-    static inline void ToriDraw_TriangleTexture##name##Scanline(                                  \
+    static inline void ToriDraw_TriangleTexture##name##Segment(                                  \
         TORIDRAW_TRIANGLE_TEXTURE_FLAT_AFFINE_PARAMETERS)                                         \
     {                                                                                             \
         ToriDraw_TriangleTexture##name##Impl(                                                     \
@@ -718,9 +718,9 @@ TORIDRAW_DEFINE_AFFINE_BLEND_WRAPPERS(BlendAffine)
     static inline void ToriDraw_TriangleTexture##name(                                            \
         TORIDRAW_TRIANGLE_TEXTURE_FLAT_AFFINE_PARAMETERS)                                         \
     {                                                                                             \
-        if( TORIDRAW_SCANLINE_SELECTED() )                                                        \
+        if( TORIDRAW_SEGMENT_SELECTED() )                                                        \
         {                                                                                         \
-            ToriDraw_TriangleTexture##name##Scanline(                                             \
+            ToriDraw_TriangleTexture##name##Segment(                                             \
                 TORIDRAW_TRIANGLE_TEXTURE_FLAT_AFFINE_ARGUMENTS);                                 \
             return;                                                                               \
         }                                                                                         \
@@ -764,7 +764,7 @@ ToriDraw_TriangleFaceTextureBlendAffineV3NearClipImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
 
@@ -1009,7 +1009,7 @@ ToriDraw_TriangleFaceTextureBlendAffineV3NearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     static int colors[4] = { 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00 };
 
@@ -1056,7 +1056,7 @@ ToriDraw_TriangleFaceTextureBlendAffineV3NearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 }
 
 static inline void
@@ -1088,7 +1088,7 @@ ToriDraw_TriangleFaceTextureBlendAffineNearClipImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
 
@@ -1333,7 +1333,7 @@ ToriDraw_TriangleFaceTextureBlendAffineNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     static int colors[4] = { 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00 };
 
@@ -1380,7 +1380,7 @@ ToriDraw_TriangleFaceTextureBlendAffineNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 }
 
 static inline void
@@ -1414,7 +1414,7 @@ ToriDraw_TriangleFaceTextureBlendAffineV3Impl(
     int offset_y,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -1462,7 +1462,7 @@ ToriDraw_TriangleFaceTextureBlendAffineV3Impl(
             near_plane_z,
             offset_x,
             offset_y,
-            scanline);
+            segment);
         return;
     }
 
@@ -1528,7 +1528,7 @@ ToriDraw_TriangleFaceTextureBlendAffineV3Impl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     return;
 }
@@ -1564,7 +1564,7 @@ ToriDraw_TriangleFaceTextureBlendAffineImpl(
     int offset_y,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -1612,7 +1612,7 @@ ToriDraw_TriangleFaceTextureBlendAffineImpl(
             near_plane_z,
             offset_x,
             offset_y,
-            scanline);
+            segment);
         return;
     }
 
@@ -1678,7 +1678,7 @@ ToriDraw_TriangleFaceTextureBlendAffineImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     return;
 }
@@ -1710,7 +1710,7 @@ ToriDraw_TriangleFaceTextureFlatAffineV3NearClipImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
 
@@ -1921,7 +1921,7 @@ ToriDraw_TriangleFaceTextureFlatAffineV3NearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     assert(clipped_count <= 4);
     if( clipped_count != 4 )
@@ -1961,7 +1961,7 @@ ToriDraw_TriangleFaceTextureFlatAffineV3NearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 }
 
 static inline void
@@ -1993,7 +1993,7 @@ ToriDraw_TriangleFaceTextureFlatAffineV3Impl(
     int offset_y,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -2032,7 +2032,7 @@ ToriDraw_TriangleFaceTextureFlatAffineV3Impl(
             near_plane_z,
             offset_x,
             offset_y,
-            scanline);
+            segment);
         return;
     }
 
@@ -2091,7 +2091,7 @@ ToriDraw_TriangleFaceTextureFlatAffineV3Impl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 }
 
 static inline void
@@ -2121,7 +2121,7 @@ ToriDraw_TriangleFaceTextureFlatAffineNearClipImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
 
@@ -2332,7 +2332,7 @@ ToriDraw_TriangleFaceTextureFlatAffineNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     assert(clipped_count <= 4);
     if( clipped_count != 4 )
@@ -2372,7 +2372,7 @@ ToriDraw_TriangleFaceTextureFlatAffineNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 }
 
 static inline void
@@ -2404,7 +2404,7 @@ ToriDraw_TriangleFaceTextureFlatAffineImpl(
     int offset_y,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -2443,7 +2443,7 @@ ToriDraw_TriangleFaceTextureFlatAffineImpl(
             near_plane_z,
             offset_x,
             offset_y,
-            scanline);
+            segment);
         return;
     }
 
@@ -2502,7 +2502,7 @@ ToriDraw_TriangleFaceTextureFlatAffineImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 }
 
 #define TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_AFFINE_PARAMETERS                                   \
@@ -2529,7 +2529,7 @@ ToriDraw_TriangleFaceTextureFlatAffineImpl(
         ToriDraw_TriangleFaceTexture##name##Impl(                                                 \
             TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_AFFINE_ARGUMENTS, false);                        \
     }                                                                                             \
-    static inline void ToriDraw_TriangleFaceTexture##name##Scanline(                              \
+    static inline void ToriDraw_TriangleFaceTexture##name##Segment(                              \
         TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_AFFINE_PARAMETERS)                                   \
     {                                                                                             \
         ToriDraw_TriangleFaceTexture##name##Impl(                                                 \
@@ -2538,9 +2538,9 @@ ToriDraw_TriangleFaceTextureFlatAffineImpl(
     static inline void ToriDraw_TriangleFaceTexture##name(                                        \
         TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_AFFINE_PARAMETERS)                                   \
     {                                                                                             \
-        if( TORIDRAW_SCANLINE_SELECTED() )                                                        \
+        if( TORIDRAW_SEGMENT_SELECTED() )                                                        \
         {                                                                                         \
-            ToriDraw_TriangleFaceTexture##name##Scanline(                                         \
+            ToriDraw_TriangleFaceTexture##name##Segment(                                         \
                 TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_AFFINE_ARGUMENTS);                           \
             return;                                                                               \
         }                                                                                         \
@@ -2578,7 +2578,7 @@ TORIDRAW_DEFINE_AFFINE_BLEND_FACE_WRAPPERS(BlendAffine)
         ToriDraw_TriangleFaceTexture##name##Impl(                                                 \
             TORIDRAW_TRIANGLE_FACE_TEXTURE_FLAT_AFFINE_ARGUMENTS, false);                         \
     }                                                                                             \
-    static inline void ToriDraw_TriangleFaceTexture##name##Scanline(                              \
+    static inline void ToriDraw_TriangleFaceTexture##name##Segment(                              \
         TORIDRAW_TRIANGLE_FACE_TEXTURE_FLAT_AFFINE_PARAMETERS)                                    \
     {                                                                                             \
         ToriDraw_TriangleFaceTexture##name##Impl(                                                 \
@@ -2587,9 +2587,9 @@ TORIDRAW_DEFINE_AFFINE_BLEND_FACE_WRAPPERS(BlendAffine)
     static inline void ToriDraw_TriangleFaceTexture##name(                                        \
         TORIDRAW_TRIANGLE_FACE_TEXTURE_FLAT_AFFINE_PARAMETERS)                                    \
     {                                                                                             \
-        if( TORIDRAW_SCANLINE_SELECTED() )                                                        \
+        if( TORIDRAW_SEGMENT_SELECTED() )                                                        \
         {                                                                                         \
-            ToriDraw_TriangleFaceTexture##name##Scanline(                                         \
+            ToriDraw_TriangleFaceTexture##name##Segment(                                         \
                 TORIDRAW_TRIANGLE_FACE_TEXTURE_FLAT_AFFINE_ARGUMENTS);                            \
             return;                                                                               \
         }                                                                                         \

@@ -5,7 +5,7 @@
  *   flat_tri_aarch64.S      opaque + alpha        vs raster_flat_screen_*_branching_s4
  *   gouraud_tri_aarch64.S   opaque + alpha        vs raster_gouraudhsllightness_screen_*_bary_branching_s4
  *   tex_tri_aarch64.S       opaque/trans x blend/flat
- *                                                 vs raster_texshadeblend_persp_tex{opaque,trans}_branching_lerp8_v3
+ *                                                 vs raster_texshadeblend_persp_tex{opaque,trans}_branching_lerp8_reciprocal_checked
  *
  * BIT-EXACT, not close. Unlike the i686 kernels these take exact `sdiv`
  * edge slopes and the same double-reciprocal colour steps the C computes, so
@@ -49,15 +49,15 @@
 #include "impl/projection/projection.scalar_reference.u.c"
 #include "graphics/clamp.h"
 #include "graphics/shade.h"
-#include "impl/raster/flat/raster.flat.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/flat/raster.flat.alpha.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.alpha.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/flat/raster.flat.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/flat/raster.flat.facealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.facealpha.nomodulate.painter.branching.s4.scalar.c"
 #include "impl/raster/span/span.tex.dispatch.u.c"
-#include "impl/raster/tex/raster.texshadeblend.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.perspective.texopaque.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.texopaque.nofacealpha.nomodulate.painter.branching.lerprow.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.affine.textrans.nofacealpha.nomodulate.painter.branching.lerprow.scalar.u.c"
 #include "graphics/raster/texture/tex_tri_asm.h"
 #include "graphics/raster/texture/tex_tri_asm_support.u.c"
 #include "graphics/raster/flat/flat_tri_asm.h"
@@ -392,14 +392,14 @@ reference(int* fb, const struct tri* t, enum door door, int* texels)
             t->c[0], t->c[1], t->c[2], t->alpha);
         break;
     case DOOR_TEX_OPAQUE:
-        raster_texshadeblend_persp_texopaque_branching_lerp8_v3(
+        raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked(
             pix, STRIDE, W, H, COT16, t->x[0], t->x[1], t->x[2], t->y[0], t->y[1],
             t->y[2], t->ox[0], t->ox[1], t->ox[2], t->oy[0], t->oy[1], t->oy[2],
             t->oz[0], t->oz[1], t->oz[2], t->shade[0], t->shade[1], t->shade[2],
             texels, t->texture_width);
         break;
     case DOOR_TEX_TRANS:
-        raster_texshadeblend_persp_textrans_branching_lerp8_v3(
+        raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked(
             pix, STRIDE, W, H, COT16, t->x[0], t->x[1], t->x[2], t->y[0], t->y[1],
             t->y[2], t->ox[0], t->ox[1], t->ox[2], t->oy[0], t->oy[1], t->oy[2],
             t->oz[0], t->oz[1], t->oz[2], t->shade[0], t->shade[1], t->shade[2],
@@ -408,42 +408,42 @@ reference(int* fb, const struct tri* t, enum door door, int* texels)
     case DOOR_TEX_FLAT_OPAQUE:
         /* The flat kernels' definition: the blend kernel at equal shades,
          * which is also what the per-face C path calls. */
-        raster_texshadeblend_persp_texopaque_branching_lerp8_v3(
+        raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked(
             pix, STRIDE, W, H, COT16, t->x[0], t->x[1], t->x[2], t->y[0], t->y[1],
             t->y[2], t->ox[0], t->ox[1], t->ox[2], t->oy[0], t->oy[1], t->oy[2],
             t->oz[0], t->oz[1], t->oz[2], t->shade[0], t->shade[0], t->shade[0],
             texels, t->texture_width);
         break;
     case DOOR_TEX_FLAT_TRANS:
-        raster_texshadeblend_persp_textrans_branching_lerp8_v3(
+        raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked(
             pix, STRIDE, W, H, COT16, t->x[0], t->x[1], t->x[2], t->y[0], t->y[1],
             t->y[2], t->ox[0], t->ox[1], t->ox[2], t->oy[0], t->oy[1], t->oy[2],
             t->oz[0], t->oz[1], t->oz[2], t->shade[0], t->shade[0], t->shade[0],
             texels, t->texture_width);
         break;
     case DOOR_TEX_AFFINE_OPAQUE:
-        raster_texshadeblend_affine_texopaque_branching_lerp8_v3(
+        raster_texshadeblend_affine_texopaque_branching_lerprow(
             pix, STRIDE, W, H, COT16, t->x[0], t->x[1], t->x[2], t->y[0], t->y[1],
             t->y[2], t->ox[0], t->ox[1], t->ox[2], t->oy[0], t->oy[1], t->oy[2],
             t->oz[0], t->oz[1], t->oz[2], t->shade[0], t->shade[1], t->shade[2],
             texels, t->texture_width);
         break;
     case DOOR_TEX_AFFINE_TRANS:
-        raster_texshadeblend_affine_textrans_branching_lerp8_v3(
+        raster_texshadeblend_affine_textrans_branching_lerprow(
             pix, STRIDE, W, H, COT16, t->x[0], t->x[1], t->x[2], t->y[0], t->y[1],
             t->y[2], t->ox[0], t->ox[1], t->ox[2], t->oy[0], t->oy[1], t->oy[2],
             t->oz[0], t->oz[1], t->oz[2], t->shade[0], t->shade[1], t->shade[2],
             texels, t->texture_width);
         break;
     case DOOR_TEX_AFFINE_FLAT_OPAQUE:
-        raster_texshadeblend_affine_texopaque_branching_lerp8_v3(
+        raster_texshadeblend_affine_texopaque_branching_lerprow(
             pix, STRIDE, W, H, COT16, t->x[0], t->x[1], t->x[2], t->y[0], t->y[1],
             t->y[2], t->ox[0], t->ox[1], t->ox[2], t->oy[0], t->oy[1], t->oy[2],
             t->oz[0], t->oz[1], t->oz[2], t->shade[0], t->shade[0], t->shade[0],
             texels, t->texture_width);
         break;
     case DOOR_TEX_AFFINE_FLAT_TRANS:
-        raster_texshadeblend_affine_textrans_branching_lerp8_v3(
+        raster_texshadeblend_affine_textrans_branching_lerprow(
             pix, STRIDE, W, H, COT16, t->x[0], t->x[1], t->x[2], t->y[0], t->y[1],
             t->y[2], t->ox[0], t->ox[1], t->ox[2], t->oy[0], t->oy[1], t->oy[2],
             t->oz[0], t->oz[1], t->oz[2], t->shade[0], t->shade[0], t->shade[0],
@@ -476,36 +476,36 @@ run_door(int* fb, const int* rows, int count, enum door door)
 #endif
 #if TEST_TEX
     case DOOR_TEX_OPAQUE:
-        toridraw_textri_opaque_lerp8_v3_presorted_run_xrgb8888_asm(
+        toridraw_textri_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
             pix, STRIDE, W, H, COT16, rows, count);
         break;
     case DOOR_TEX_TRANS:
-        toridraw_textri_trans_lerp8_v3_presorted_run_xrgb8888_asm(
+        toridraw_textri_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
             pix, STRIDE, W, H, COT16, rows, count);
         break;
     case DOOR_TEX_FLAT_OPAQUE:
-        toridraw_textri_flat_opaque_lerp8_v3_presorted_run_xrgb8888_asm(
+        toridraw_textri_flat_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
             pix, STRIDE, W, H, COT16, rows, count);
         break;
     case DOOR_TEX_FLAT_TRANS:
-        toridraw_textri_flat_trans_lerp8_v3_presorted_run_xrgb8888_asm(
+        toridraw_textri_flat_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
             pix, STRIDE, W, H, COT16, rows, count);
         break;
     /* The affine doors are the same entries; the row's lane selects the walk. */
     case DOOR_TEX_AFFINE_OPAQUE:
-        toridraw_textri_opaque_lerp8_v3_presorted_run_xrgb8888_asm(
+        toridraw_textri_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
             pix, STRIDE, W, H, COT16, rows, count);
         break;
     case DOOR_TEX_AFFINE_TRANS:
-        toridraw_textri_trans_lerp8_v3_presorted_run_xrgb8888_asm(
+        toridraw_textri_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
             pix, STRIDE, W, H, COT16, rows, count);
         break;
     case DOOR_TEX_AFFINE_FLAT_OPAQUE:
-        toridraw_textri_flat_opaque_lerp8_v3_presorted_run_xrgb8888_asm(
+        toridraw_textri_flat_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
             pix, STRIDE, W, H, COT16, rows, count);
         break;
     case DOOR_TEX_AFFINE_FLAT_TRANS:
-        toridraw_textri_flat_trans_lerp8_v3_presorted_run_xrgb8888_asm(
+        toridraw_textri_flat_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
             pix, STRIDE, W, H, COT16, rows, count);
         break;
 #endif

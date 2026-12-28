@@ -34,7 +34,7 @@
 
 #include "graphics/shared_tables.h"
 #include "graphics/shared_tables.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
 
 void toridraw_gouraud_opaque_s4_sorting_xrgb8888_asm(
     toripixel_t* pixel_buffer,

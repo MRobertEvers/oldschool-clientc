@@ -10,7 +10,7 @@
  *
  * BIT-EXACT, not close. The 4-pixel colour quantization in
  * toridraw_gouraud_span_fill_short is visible output, already pinned by
- * toridraw_scanline_parity_test; a variant that re-blocked or shifted its phase
+ * toridraw_segment_parity_test; a variant that re-blocked or shifted its phase
  * would pass a "looks the same" check and change what the client draws.
  *
  * The generators matter more than the count. Uniform random triangles are
@@ -30,8 +30,8 @@
 
 #include "graphics/shared_tables.h"
 #include "graphics/shared_tables.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.alpha.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/gouraudhsllightness/raster.gouraudhsllightness.facealpha.nomodulate.painter.branching.s4.scalar.c"
 
 void toridraw_gouraud_opaque_s4_sorting_xrgb8888_asm(
     toripixel_t* pixel_buffer,

@@ -14,9 +14,9 @@
 #include "graphics/clamp.h"
 #include "graphics/shade.h"
 #include "impl/raster/span/span.tex.dispatch.u.c"
-#include "impl/raster/tex/raster.texshadeflat.perspective.textrans.nofacealpha.nomodulate.painter.scanline.lerp8.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeblend.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_v3.scalar.u.c"
-#include "impl/raster/tex/raster.texshadeflat.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8.scalar.u.c"
+#include "impl/raster/span/span.texshadeflat.perspective.textrans.lerp8_divide_unchecked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeblend.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_reciprocal_checked.scalar.u.c"
+#include "impl/raster/tex/raster.texshadeflat.perspective.textrans.nofacealpha.nomodulate.painter.branching.lerp8_divide_unchecked.scalar.u.c"
 #include "graphics/raster/texture/tex_tri_asm.h"
 #include "graphics/raster/texture/tex_tri_asm_support.u.c"
 #include "census/face_census.h"
@@ -52,7 +52,7 @@ ToriDraw_TriangleTextureBlendTransparentImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     TORIDRAW_FACE_CENSUS_RECORD(
         TORIDRAW_FACE_CENSUS_TEX_BLEND_TRANS,
@@ -65,9 +65,9 @@ ToriDraw_TriangleTextureBlendTransparentImpl(
     (void)offset_x;
     (void)offset_y;
 
-    if( scanline )
+    if( segment )
     {
-        raster_texshadeblend_persp_textrans_scanline_lerp8(
+        raster_texshadeblend_persp_textrans_segment_lerp8_divide_unchecked(
             pixel_buffer,
             stride,
             screen_width,
@@ -153,7 +153,7 @@ ToriDraw_TriangleTextureFlatTransparentImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     TORIDRAW_FACE_CENSUS_RECORD(
         TORIDRAW_FACE_CENSUS_TEX_FLAT_TRANS,
@@ -166,9 +166,9 @@ ToriDraw_TriangleTextureFlatTransparentImpl(
     (void)offset_x;
     (void)offset_y;
 
-    if( scanline )
+    if( segment )
     {
-        raster_texshadeflat_persp_textrans_scanline_lerp8(
+        raster_texshadeflat_persp_textrans_segment_lerp8_divide_unchecked(
             pixel_buffer,
             stride,
             screen_width,
@@ -250,7 +250,7 @@ ToriDraw_TriangleTextureBlendTransparentBranching(
 }
 
 static inline void
-ToriDraw_TriangleTextureBlendTransparentScanline(
+ToriDraw_TriangleTextureBlendTransparentSegment(
     TORIDRAW_TRIANGLE_TEXTURE_BLEND_TRANSPARENT_PARAMETERS)
 {
     ToriDraw_TriangleTextureBlendTransparentImpl(
@@ -260,9 +260,9 @@ ToriDraw_TriangleTextureBlendTransparentScanline(
 static inline void
 ToriDraw_TriangleTextureBlendTransparent(TORIDRAW_TRIANGLE_TEXTURE_BLEND_TRANSPARENT_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleTextureBlendTransparentScanline(
+        ToriDraw_TriangleTextureBlendTransparentSegment(
             TORIDRAW_TRIANGLE_TEXTURE_BLEND_TRANSPARENT_ARGUMENTS);
         return;
     }
@@ -296,7 +296,7 @@ ToriDraw_TriangleTextureFlatTransparentBranching(
 }
 
 static inline void
-ToriDraw_TriangleTextureFlatTransparentScanline(
+ToriDraw_TriangleTextureFlatTransparentSegment(
     TORIDRAW_TRIANGLE_TEXTURE_FLAT_TRANSPARENT_PARAMETERS)
 {
     ToriDraw_TriangleTextureFlatTransparentImpl(
@@ -306,9 +306,9 @@ ToriDraw_TriangleTextureFlatTransparentScanline(
 static inline void
 ToriDraw_TriangleTextureFlatTransparent(TORIDRAW_TRIANGLE_TEXTURE_FLAT_TRANSPARENT_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleTextureFlatTransparentScanline(
+        ToriDraw_TriangleTextureFlatTransparentSegment(
             TORIDRAW_TRIANGLE_TEXTURE_FLAT_TRANSPARENT_ARGUMENTS);
         return;
     }
@@ -347,7 +347,7 @@ ToriDraw_TriangleFaceTextureBlendTransparentNearClipImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
 
@@ -590,7 +590,7 @@ ToriDraw_TriangleFaceTextureBlendTransparentNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     static int colors[4] = { 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00 };
 
@@ -635,7 +635,7 @@ ToriDraw_TriangleFaceTextureBlendTransparentNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 }
 
 static inline void
@@ -668,7 +668,7 @@ ToriDraw_TriangleFaceTextureBlendTransparentImpl(
     int offset_y,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -715,7 +715,7 @@ ToriDraw_TriangleFaceTextureBlendTransparentImpl(
             near_plane_z,
             offset_x,
             offset_y,
-            scanline);
+            segment);
         return;
     }
 
@@ -782,7 +782,7 @@ ToriDraw_TriangleFaceTextureBlendTransparentImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     return;
 }
@@ -813,7 +813,7 @@ ToriDraw_TriangleFaceTextureFlatTransparentNearClipImpl(
     int near_plane_z,
     int offset_x,
     int offset_y,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
 
@@ -1022,7 +1022,7 @@ ToriDraw_TriangleFaceTextureFlatTransparentNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     assert(clipped_count <= 4);
     if( clipped_count != 4 )
@@ -1060,7 +1060,7 @@ ToriDraw_TriangleFaceTextureFlatTransparentNearClipImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 }
 
 static inline void
@@ -1091,7 +1091,7 @@ ToriDraw_TriangleFaceTextureFlatTransparentImpl(
     int offset_y,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -1136,7 +1136,7 @@ ToriDraw_TriangleFaceTextureFlatTransparentImpl(
             near_plane_z,
             offset_x,
             offset_y,
-            scanline);
+            segment);
         return;
     }
 
@@ -1196,7 +1196,7 @@ ToriDraw_TriangleFaceTextureFlatTransparentImpl(
         near_plane_z,
         offset_x,
         offset_y,
-        scanline);
+        segment);
 
     return;
 }
@@ -1227,7 +1227,7 @@ ToriDraw_TriangleFaceTextureBlendTransparentBranching(
 }
 
 static inline void
-ToriDraw_TriangleFaceTextureBlendTransparentScanline(
+ToriDraw_TriangleFaceTextureBlendTransparentSegment(
     TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_TRANSPARENT_PARAMETERS)
 {
     ToriDraw_TriangleFaceTextureBlendTransparentImpl(
@@ -1238,9 +1238,9 @@ static inline void
 ToriDraw_TriangleFaceTextureBlendTransparent(
     TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_TRANSPARENT_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleFaceTextureBlendTransparentScanline(
+        ToriDraw_TriangleFaceTextureBlendTransparentSegment(
             TORIDRAW_TRIANGLE_FACE_TEXTURE_BLEND_TRANSPARENT_ARGUMENTS);
         return;
     }
@@ -1276,7 +1276,7 @@ ToriDraw_TriangleFaceTextureFlatTransparentBranching(
 }
 
 static inline void
-ToriDraw_TriangleFaceTextureFlatTransparentScanline(
+ToriDraw_TriangleFaceTextureFlatTransparentSegment(
     TORIDRAW_TRIANGLE_FACE_TEXTURE_FLAT_TRANSPARENT_PARAMETERS)
 {
     ToriDraw_TriangleFaceTextureFlatTransparentImpl(
@@ -1287,9 +1287,9 @@ static inline void
 ToriDraw_TriangleFaceTextureFlatTransparent(
     TORIDRAW_TRIANGLE_FACE_TEXTURE_FLAT_TRANSPARENT_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleFaceTextureFlatTransparentScanline(
+        ToriDraw_TriangleFaceTextureFlatTransparentSegment(
             TORIDRAW_TRIANGLE_FACE_TEXTURE_FLAT_TRANSPARENT_ARGUMENTS);
         return;
     }

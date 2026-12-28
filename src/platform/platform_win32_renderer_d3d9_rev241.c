@@ -505,7 +505,7 @@ d3d9_rev241_emit(
     uint32_t bias_value_count = 0u;
     if( !passes )
         return;
-    if( model && (model->flags & TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS) )
+    if( model && (model->flags & TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS) )
     {
         d3d9_rev241_emit_two_pass(renderer, world, command, placement, passes, blended_count);
         return;
@@ -604,7 +604,7 @@ d3d9_rev241_emit_model_projected(
         return;
     }
     model = ToriDraw_ModelRead(command->model);
-    if( (model->flags & TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS) || !model->face_texture_coords ||
+    if( (model->flags & TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS) || !model->face_texture_coords ||
         !model->face_textures )
     {
         d3d9_rev241_emit(renderer, command, placement, projected);

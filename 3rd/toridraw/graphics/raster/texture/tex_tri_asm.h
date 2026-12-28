@@ -35,8 +35,8 @@
 /*
  * Hand-written perspective-textured triangle kernel.
  *
- * The C twin, raster_texshadeblend_persp_texopaque_branching_lerp8_v3 in
- * texshadeblend.persp.texopaque.branching.lerp8_v3.u.c, stays the reference:
+ * The C twin, raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked in
+ * texshadeblend.persp.texopaque.branching.lerp8_reciprocal_checked.u.c, stays the reference:
  * it defines the pixels, and toridraw_textri_asm_test.c fails if this does not
  * reproduce it byte for byte over a replayed triangle set. "Close enough" is
  * not available here -- a textured triangle that lands one texel row off is
@@ -80,8 +80,8 @@ extern "C" {
 #endif
 
 /** Bit-exact hand-written twin of
- *  raster_texshadeblend_persp_texopaque_branching_lerp8_v3, sort included. */
-void toridraw_textri_opaque_lerp8_v3_sorting_xrgb8888_asm(
+ *  raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked, sort included. */
+void toridraw_textri_opaque_lerp8_reciprocal_checked_sorting_xrgb8888_asm(
     int* pixel_buffer,
     int stride,
     int screen_width,
@@ -110,12 +110,12 @@ void toridraw_textri_opaque_lerp8_v3_sorting_xrgb8888_asm(
 
 
 /** Bit-exact hand-written twin of
- *  raster_texshadeblend_persp_textrans_branching_lerp8_v3. A texel whose RGB
+ *  raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked. A texel whose RGB
  *  is zero leaves the destination alone; everything else is the opaque twin.
  *  The test is on the RAW texel, before the shade, because a dark texel under
  *  a low shade blends to zero too and skipping it would drop a pixel the
  *  reference draws. */
-void toridraw_textri_trans_lerp8_v3_sorting_xrgb8888_asm(
+void toridraw_textri_trans_lerp8_reciprocal_checked_sorting_xrgb8888_asm(
     int* pixel_buffer,
     int stride,
     int screen_width,
@@ -155,7 +155,7 @@ void toridraw_textri_trans_lerp8_v3_sorting_xrgb8888_asm(
  * statement than it sounds: it means the flat and blend arms of a textured
  * model are the same rasteriser and tile against each other exactly.
  */
-void toridraw_textri_flat_opaque_lerp8_v3_sorting_xrgb8888_asm(
+void toridraw_textri_flat_opaque_lerp8_reciprocal_checked_sorting_xrgb8888_asm(
     int* pixel_buffer,
     int stride,
     int screen_width,
@@ -182,7 +182,7 @@ void toridraw_textri_flat_opaque_lerp8_v3_sorting_xrgb8888_asm(
     int* texels,
     int texture_width);
 
-void toridraw_textri_flat_trans_lerp8_v3_sorting_xrgb8888_asm(
+void toridraw_textri_flat_trans_lerp8_reciprocal_checked_sorting_xrgb8888_asm(
     int* pixel_buffer,
     int stride,
     int screen_width,
@@ -226,19 +226,19 @@ void toridraw_textri_flat_trans_lerp8_v3_sorting_xrgb8888_asm(
  * the call, four register saves and restores, and the five screen constants
  * re-read out of the incoming frame.
  */
-void toridraw_textri_opaque_lerp8_v3_presorted_run_xrgb8888_asm(
+void toridraw_textri_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
     int* pixel_buffer, int stride, int screen_width, int screen_height,
     int camera_cot16, const int* rows, int count);
 
-void toridraw_textri_trans_lerp8_v3_presorted_run_xrgb8888_asm(
+void toridraw_textri_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
     int* pixel_buffer, int stride, int screen_width, int screen_height,
     int camera_cot16, const int* rows, int count);
 
-void toridraw_textri_flat_opaque_lerp8_v3_presorted_run_xrgb8888_asm(
+void toridraw_textri_flat_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
     int* pixel_buffer, int stride, int screen_width, int screen_height,
     int camera_cot16, const int* rows, int count);
 
-void toridraw_textri_flat_trans_lerp8_v3_presorted_run_xrgb8888_asm(
+void toridraw_textri_flat_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
     int* pixel_buffer, int stride, int screen_width, int screen_height,
     int camera_cot16, const int* rows, int count);
 
@@ -249,7 +249,7 @@ void toridraw_textri_flat_trans_lerp8_v3_presorted_run_xrgb8888_asm(
  * row's affine lane yet, so the batched walk hands an affine face
  * (TORIDRAW_MODEL_FLAG_AFFINE_TEXTURES, or a camera's texture_affine) back to
  * the per-face C affine family on this lane. Port Ltex_affine_row from
- * tri.tex.aarch64.S and score it with test-textri-asm on a 32-bit host
+ * tri.tex.presorted.aarch64.S and score it with test-textri-asm on a 32-bit host
  * before defining it here; the NEON lanes were scored on device.
  */
 
@@ -284,10 +284,10 @@ int toridraw_texplane_prepare32_asm(
  * The dispatch macro, so the call site names one thing and the build decides
  * which thing it is. Same shape as TORIDRAW_GOURAUD_TRI_OPAQUE_S4 next door.
  */
-#define TORIDRAW_TEX_TRI_PERSP_OPAQUE      toridraw_textri_opaque_lerp8_v3_sorting_xrgb8888_asm
-#define TORIDRAW_TEX_TRI_PERSP_TRANS       toridraw_textri_trans_lerp8_v3_sorting_xrgb8888_asm
-#define TORIDRAW_TEX_TRI_PERSP_FLAT_OPAQUE toridraw_textri_flat_opaque_lerp8_v3_sorting_xrgb8888_asm
-#define TORIDRAW_TEX_TRI_PERSP_FLAT_TRANS  toridraw_textri_flat_trans_lerp8_v3_sorting_xrgb8888_asm
+#define TORIDRAW_TEX_TRI_PERSP_OPAQUE      toridraw_textri_opaque_lerp8_reciprocal_checked_sorting_xrgb8888_asm
+#define TORIDRAW_TEX_TRI_PERSP_TRANS       toridraw_textri_trans_lerp8_reciprocal_checked_sorting_xrgb8888_asm
+#define TORIDRAW_TEX_TRI_PERSP_FLAT_OPAQUE toridraw_textri_flat_opaque_lerp8_reciprocal_checked_sorting_xrgb8888_asm
+#define TORIDRAW_TEX_TRI_PERSP_FLAT_TRANS  toridraw_textri_flat_trans_lerp8_reciprocal_checked_sorting_xrgb8888_asm
 
 #elif defined(TORIDRAW_TEXTRI_NEON_ASM) && TORIPIXEL_IS_XRGB8888
 
@@ -305,19 +305,19 @@ int toridraw_texplane_prepare32_asm(
 extern "C" {
 #endif
 
-void toridraw_textri_opaque_lerp8_v3_presorted_run_xrgb8888_asm(
+void toridraw_textri_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
     int* pixel_buffer, int stride, int screen_width, int screen_height,
     int camera_cot16, const int* rows, int count);
 
-void toridraw_textri_trans_lerp8_v3_presorted_run_xrgb8888_asm(
+void toridraw_textri_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
     int* pixel_buffer, int stride, int screen_width, int screen_height,
     int camera_cot16, const int* rows, int count);
 
-void toridraw_textri_flat_opaque_lerp8_v3_presorted_run_xrgb8888_asm(
+void toridraw_textri_flat_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
     int* pixel_buffer, int stride, int screen_width, int screen_height,
     int camera_cot16, const int* rows, int count);
 
-void toridraw_textri_flat_trans_lerp8_v3_presorted_run_xrgb8888_asm(
+void toridraw_textri_flat_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
     int* pixel_buffer, int stride, int screen_width, int screen_height,
     int camera_cot16, const int* rows, int count);
 
@@ -335,25 +335,25 @@ int toridraw_texplane_prepare32_asm(
 #endif
 
 #define TORIDRAW_TEXTRI_PRESORTED_RUN 1
-/* The run kernels read the row's affine lane (tri.tex.aarch64.S and
- * tri.tex.aarch32.S, Ltex_affine_row), scored by toridraw_presorted_neon_test.c
+/* The run kernels read the row's affine lane (tri.tex.presorted.aarch64.S and
+ * tri.tex.presorted.aarch32.S, Ltex_affine_row), scored by toridraw_presorted_neon_test.c
  * against the C affine family on both encodings. */
 #define TORIDRAW_TEXTRI_PRESORTED_RUN_AFFINE 1
 
-#define TORIDRAW_TEX_TRI_PERSP_OPAQUE      raster_texshadeblend_persp_texopaque_branching_lerp8_v3
-#define TORIDRAW_TEX_TRI_PERSP_TRANS       raster_texshadeblend_persp_textrans_branching_lerp8_v3
-#define TORIDRAW_TEX_TRI_PERSP_FLAT_OPAQUE raster_texshadeblend_persp_texopaque_branching_lerp8_v3
-#define TORIDRAW_TEX_TRI_PERSP_FLAT_TRANS  raster_texshadeblend_persp_textrans_branching_lerp8_v3
+#define TORIDRAW_TEX_TRI_PERSP_OPAQUE      raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked
+#define TORIDRAW_TEX_TRI_PERSP_TRANS       raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked
+#define TORIDRAW_TEX_TRI_PERSP_FLAT_OPAQUE raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked
+#define TORIDRAW_TEX_TRI_PERSP_FLAT_TRANS  raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked
 
 #else
 
 /* The reference expansion. The flat pair maps onto the blend kernel because
  * that IS their definition -- the caller has already put its one shade in all
  * three argument slots, so there is nothing here to collapse. */
-#define TORIDRAW_TEX_TRI_PERSP_OPAQUE      raster_texshadeblend_persp_texopaque_branching_lerp8_v3
-#define TORIDRAW_TEX_TRI_PERSP_TRANS       raster_texshadeblend_persp_textrans_branching_lerp8_v3
-#define TORIDRAW_TEX_TRI_PERSP_FLAT_OPAQUE raster_texshadeblend_persp_texopaque_branching_lerp8_v3
-#define TORIDRAW_TEX_TRI_PERSP_FLAT_TRANS  raster_texshadeblend_persp_textrans_branching_lerp8_v3
+#define TORIDRAW_TEX_TRI_PERSP_OPAQUE      raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked
+#define TORIDRAW_TEX_TRI_PERSP_TRANS       raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked
+#define TORIDRAW_TEX_TRI_PERSP_FLAT_OPAQUE raster_texshadeblend_persp_texopaque_branching_lerp8_reciprocal_checked
+#define TORIDRAW_TEX_TRI_PERSP_FLAT_TRANS  raster_texshadeblend_persp_textrans_branching_lerp8_reciprocal_checked
 
 #endif
 

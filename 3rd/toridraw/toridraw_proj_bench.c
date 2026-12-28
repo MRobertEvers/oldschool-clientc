@@ -37,7 +37,7 @@
 #include <time.h>
 
 #include "bench/projection.perspective.fast.sse2.h"
-#include "impl/projection/projection.perspective.plain.dispatch.u.c"
+#include "impl/projection/projection.perspective.portable.dispatch.u.c"
 
 /* ------------------------------------------------------------ census shape */
 

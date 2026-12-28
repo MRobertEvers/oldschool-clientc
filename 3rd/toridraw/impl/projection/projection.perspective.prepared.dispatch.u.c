@@ -11,7 +11,7 @@
  * prepared header is included. Nothing else in the tree may test them.
  *
  * The neon32 arm tests the compiler's own __ARM_NEON instead, in the same
- * spelling projection.perspective.plain.dispatch.u.c uses to pick the portable
+ * spelling projection.perspective.portable.dispatch.u.c uses to pick the portable
  * NEON ladder -- the kernels it selects are intrinsics in a header this file
  * includes, so there is no separately-built artifact for a makefile to
  * announce and no third macro to keep in sync with one.

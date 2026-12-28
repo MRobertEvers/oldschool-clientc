@@ -171,9 +171,9 @@ def place_projection(rel, base):
 
     if fam == "projection16_simd":
         if isa:
-            return out("projection.perspective.plain.%s" % isa,
+            return out("projection.perspective.portable.%s" % isa,
                        "spans clip/tex/shape; the eight contract entries carry them")
-        return out("projection.perspective.plain.dispatch")
+        return out("projection.perspective.portable.dispatch")
     if fam == "projection_ortho":
         if isa:
             return out("projection.parallel.plain.%s" % isa)
@@ -280,6 +280,14 @@ def place_raster_texture(rel, base):
         traversal = "scanline" if "scanline" in rest else "sort"
         note = "axis order was reversed; `ordered` was in the traversal slot"
 
+    if traversal == "scanline":
+        traversal = "segment"
+    if interp == "affine":
+        step = "lerprow" if step == "lerp8_v3" else "lerprow_packed"
+    elif step == "lerp8_v3":
+        step = "lerp8_reciprocal_checked"
+    elif step == "lerp8":
+        step = "lerp8_divide_unchecked"
     name = ".".join(["raster", mapping, interp, gate, facealpha, modulate, depth,
                      traversal, step, "scalar"])
     return Placement(rel, "impl/raster/tex/" + name + ext, STAGE_RASTER, note)
@@ -318,8 +326,12 @@ def place_raster_solid(rel, base):
         return Unplaced(rel, "no traversal segment in %r" % (rest,))
     if step is None:
         step = "s4"
-    name = ".".join(["raster", shading, alpha, "nofacealpha", "nomodulate", "painter",
-                     traversal, step, "scalar"])
+    if traversal == "scanline":
+        traversal = "segment"
+    # A solid face's only alpha is the face's: the gate slot of the texture
+    # grammar has nothing to say about it.
+    name = ".".join(["raster", shading, "facealpha" if alpha == "alpha" else "nofacealpha",
+                     "nomodulate", "painter", traversal, step, "scalar"])
     return Placement(rel, "impl/raster/%s/%s" % (parts[0], name) + ext, STAGE_RASTER)
 
 
@@ -343,7 +355,7 @@ def place_raster_span(rel, base):
         tail = "span.gouraudhsllightness.%s.%s" % (alpha, isa or "dispatch")
         return Placement(rel, "impl/raster/span/" + tail + ext, STAGE_RASTER)
     if parts[0] == "scanline" and "span" in parts:
-        return Placement(rel, "impl/raster/span/span.solid.scanline.scalar" + ext,
+        return Placement(rel, "impl/raster/span/span.solid.segment.scalar" + ext,
                          STAGE_RASTER)
     return None
 
@@ -380,10 +392,10 @@ def place_raster_scanline(rel, base):
     if parts[0] != "scanline":
         return None
     if len(parts) == 1:
-        return Placement(rel, "impl/raster/scanline/scanline.dispatch" + ext, STAGE_RASTER)
+        return Placement(rel, "impl/raster/segment/segment.dispatch" + ext, STAGE_RASTER)
     fam = parts[1]
     fam = {"gouraudhsllightness": "gouraudhsllightness"}.get(fam, fam)
-    return Placement(rel, "impl/raster/scanline/scanline.%s%s" % (fam, ext), STAGE_RASTER)
+    return Placement(rel, "impl/raster/segment/segment.%s%s" % (fam, ext), STAGE_RASTER)
 
 
 def place_raster_batch(rel, base):
@@ -413,10 +425,70 @@ PLACERS = (place_projection, place_facesort, place_raster_asm, place_raster_span
 # headers, the aggregation objects. They keep their names.
 KEEP = re.compile(
     r"(census|ablate|_asm\.h$|_asm_support|tex_sampler|texmap_common|scanline_common"
-    r"|scanline_select|_steps\.h$|_edges\.h$|zbuf_plane|ysort_order|winding|shade\.h"
+    r"|scanline_select|segment_common|segment_select|zbuf_osrs|_steps\.h$|_edges\.h$|zbuf_plane|ysort_order|winding|shade\.h"
     r"|clamp\.h|alpha\.h|pixel_format|int_wrap|dash_|fb_clear|zdepth|sse2_41compat|tori_compat"
     r"|shared_tables|convex_hull|_peer_decl|span_uv|_body\.inc$|_tmpl\.inc$"
     r"|edge_slopes|batch_stats|div3|span_fill)")
+
+
+# ---- the files already in place ------------------------------------------
+#
+# Everything above maps the OLD names onto the grammar. This holds the kernels
+# under impl/raster to it, one kernel a file, value by value.
+
+TRAVERSAL = {
+    "branching",   # tests which of the six y orders the corners are in
+    "sort",        # swaps the corners into order; orders each row's ends
+    "segment",     # sorts, then prepares the upper and lower halves up front
+}
+STEP_SOLID = {"s1", "s4", "s8"}
+STEP_TEXTURE = {
+    "perspective": {
+        "lerp8_reciprocal_checked",  # float reciprocal; exact where a line would smear
+        "lerp8_divide_checked",      # integer divides; the same check
+        "lerp8_divide_unchecked",    # integer divides; always the line
+    },
+    "affine": {
+        "lerprow",                   # one line from end to end of the row
+        "lerprow_packed",            # the same, u and v in one integer
+    },
+}
+SHADING_SOLID = {"flat", "gouraudhsllightness", "gouraudrgb"}
+
+
+def kernel_name_fault(name):
+    """What is off-grammar in a raster.* kernel's file name, or None."""
+    ext = _ext(name)
+    parts = name[: -len(ext)].split(".") if ext else []
+    if parts[:1] != ["raster"] or parts[1:2] == ["zbuf_osrs"]:
+        return None
+    if parts[1] in SHADING_SOLID:
+        axes = [SHADING_SOLID]
+        steps = STEP_SOLID
+    elif parts[1] in TEX_MAPPING:
+        axes = [set(TEX_MAPPING), set(STEP_TEXTURE), set(TEX_GATE)]
+        steps = STEP_TEXTURE.get(parts[2], set())
+    else:
+        return "no family called %r" % parts[1]
+    axes += [{"facealpha", "nofacealpha"}, {"modulate", "nomodulate"}, {"painter", "zbuf"},
+             TRAVERSAL, steps, set(ISA_CANON.values())]
+    if len(parts) - 1 != len(axes):
+        return "%d axes, and this family has %d" % (len(parts) - 1, len(axes))
+    for value, allowed in zip(parts[1:], axes):
+        if value not in allowed:
+            return "%r is not one of %s" % (value, ", ".join(sorted(allowed)))
+    return None
+
+
+def check_kernels():
+    faults, count = [], 0
+    for d in ("flat", "gouraudhsllightness", "gouraudrgb", "tex"):
+        for fn in sorted(os.listdir(os.path.join(ROOT, "impl", "raster", d))):
+            fault = kernel_name_fault(fn)
+            count += 1
+            if fault:
+                faults.append("impl/raster/%s/%s: %s" % (d, fn, fault))
+    return count, faults
 
 
 def scan():
@@ -586,6 +658,14 @@ def main():
     if args.catalog:
         write_catalog(args.catalog, placed, kept)
         print("wrote %s" % args.catalog)
+
+    count, faults = check_kernels()
+    print("== %d kernels under impl/raster held to the grammar, %d off it" % (count, len(faults)))
+    for fault in faults:
+        print("   " + fault)
+    if args.check and faults:
+        print("FAIL: %d kernel name(s) off-grammar" % len(faults), file=sys.stderr)
+        return 1
 
     if args.check and (dupes or unplaced):
         print("FAIL: %d collision(s), %d unplaced" % (len(dupes), len(unplaced)),

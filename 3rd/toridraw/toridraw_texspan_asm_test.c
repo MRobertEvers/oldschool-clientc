@@ -33,7 +33,7 @@
 
 #include "toridraw_types.h"
 
-int g_toridraw_raster_scanline = 0;
+int g_toridraw_raster_segment = 0;
 
 #if defined(TORIDRAW_ABLATE) && TORIDRAW_ABLATE
 int g_toridraw_ablate = -1;
@@ -220,7 +220,7 @@ main(void)
                 asm_alloc[i] = v;
             }
 
-            draw_texture_scanline_opaque_blend_branching_lerp8_v3_ordered(
+            draw_texture_scanline_opaque_blend_branching_lerp8_reciprocal_checked_ordered(
                 ref_fb,
                 FB_WIDTH,
                 c.screen_x0_ish16,
@@ -237,7 +237,7 @@ main(void)
                 texels,
                 c.texture_width);
 
-            toridraw_texspan_opaque_lerp8_v3_xrgb8888_asm(
+            toridraw_texspan_opaque_lerp8_reciprocal_checked_xrgb8888_asm(
                 asm_fb,
                 FB_WIDTH,
                 c.screen_x0_ish16,
@@ -353,14 +353,14 @@ main(void)
                     struct SpanCase* c = &cases[i];
                     int* tx = (c->texture_width == 128) ? texels128 : texels64;
                     if( which == 0 )
-                        draw_texture_scanline_opaque_blend_branching_lerp8_v3_ordered(
+                        draw_texture_scanline_opaque_blend_branching_lerp8_reciprocal_checked_ordered(
                             ref_fb, FB_WIDTH, c->screen_x0_ish16,
                             c->screen_x1_ish16, c->pixel_offset, c->au, c->bv,
                             c->cw, c->step_au_dx, c->step_bv_dx, c->step_cw_dx,
                             c->shade8bit_ish8, c->step_shade8bit_dx_ish8, tx,
                             c->texture_width);
                     else
-                        toridraw_texspan_opaque_lerp8_v3_xrgb8888_asm(
+                        toridraw_texspan_opaque_lerp8_reciprocal_checked_xrgb8888_asm(
                             asm_fb, FB_WIDTH, c->screen_x0_ish16,
                             c->screen_x1_ish16, c->pixel_offset, c->au, c->bv,
                             c->cw, c->step_au_dx, c->step_bv_dx, c->step_cw_dx,

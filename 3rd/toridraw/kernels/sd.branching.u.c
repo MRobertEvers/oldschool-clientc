@@ -6,7 +6,7 @@
  *
  * The default software kernel, and the only one the batched walk will run
  * behind: toridraw_raster_draw_faces_batched tests for this exact vtable
- * pointer, because the scanline and smooth families are different rasterisers
+ * pointer, because the segment and smooth families are different rasterisers
  * and a run door drawing their faces would draw the wrong pixels.
  *
  * Included from toridraw_raster.u.c once the four stock callbacks exist.

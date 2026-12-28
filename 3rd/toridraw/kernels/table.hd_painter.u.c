@@ -18,11 +18,11 @@
  * caller could hold, name, or swap either. Those were the last two hardwired
  * stage calls in the library.
  *
- * Branching or scanline as TORIDRAW_RASTER_SCANLINE decided, resolved at the
+ * Branching or segment as TORIDRAW_RASTER_SCANLINE decided, resolved at the
  * getter like the SD stock table. The two differ in the two SOLID classes
  * only: the four mapped classes solve their attributes as planes through the
  * three vertices, and a plane is invariant under vertex permutation, so they
- * never needed the walk the scanline family replaces.
+ * never needed the walk the segment family replaces.
  */
 
 static struct ToriDraw_Kernel g_kernel_hd_painter = {
@@ -34,8 +34,8 @@ static struct ToriDraw_Kernel g_kernel_hd_painter = {
 const struct ToriDraw_Kernel*
 ToriDraw_KernelGetHDPainter(void)
 {
-    g_kernel_hd_painter.raster_hd = ToriDraw_RasterGetScanline()
-                                        ? ToriDraw_RasterKernelHDGetScanline()
+    g_kernel_hd_painter.raster_hd = ToriDraw_RasterGetSegment()
+                                        ? ToriDraw_RasterKernelHDGetSegment()
                                         : ToriDraw_RasterKernelHDGetBranching();
     toridraw_kernel_table_publish(&g_kernel_hd_painter);
     return &g_kernel_hd_painter;

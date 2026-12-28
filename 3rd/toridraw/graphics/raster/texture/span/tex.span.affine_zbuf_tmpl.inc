@@ -2,18 +2,18 @@
  * One AFFINE texture scanline, depth-tested. Included once per gate. The
  * includer defines:
  *
- *   TAZ_SPAN_FN   scanline entry point name
+ *   TAZ_SPAN_FN   segment entry point name
  *   TAZ_GATE      0 = every texel drawn (texopaque), 1 = RGB 0 is skipped (textrans)
  *
  * The span is draw_texture_scanline_{opaque,transparent}_blend_affine_
  * branching_lerp8_ish16_ordered (tex.span.scalar.u.c) pixel for pixel: the same
  * clamps and one-subpixel-early start, the same two end divides and linear uv
  * step, the same `u & u_mask` / `v & v_mask` addressing, and the shade held for
- * each eight-pixel block exactly as raster_linear_*_blend_lerp8_v3 holds it.
+ * each eight-pixel block exactly as raster_linear_*_blend_lerp8_reciprocal_checked holds it.
  * The painter writes those blocks through the per-ISA block kernels; here they
  * are a plain loop, because every pixel now has a compare in front of it.
  *
- * The signature is the sampler-shaped one texplane.persp.branching.lerp8_v3_
+ * The signature is the sampler-shaped one texplane.persp.branching.lerp8_reciprocal_checked_
  * tmpl.inc calls, so the affine depth triangle is that template with this span
  * plugged in -- the affine and perspective triangle walks are the same code.
  * Only the texels, width, shift and masks are read off the sampler: the

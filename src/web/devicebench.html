@@ -374,7 +374,7 @@
    * the texture plane from the face's P/M/N corners, u and v re-derived
    * every eight pixels and stepped linearly between, u clamped and v
    * wrapped, 128-texel textures, each texel lit by the face's light
-   * (rszbuf_shade_texel), a colour-keyed texture's black not drawn. */
+   * (zbuf_osrs_shade_texel), a colour-keyed texture's black not drawn. */
   function texTri(scene, f, x0, y0, l0, x1, y1, l1, x2, y2, l2) {
     var tex = scene.texels[fT[f]], keyed = !scene.texOpaque[fT[f]], alpha = fAl[f];
     var P = fP[f], M = fM[f], N = fN[f];

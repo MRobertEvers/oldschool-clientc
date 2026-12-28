@@ -14,12 +14,12 @@ if(PIXFMT EQUAL 8)
 endif()
 
 idf_component_register(
-    SRCS "${TORIDRAW_DIR}/toridraw_presorted_xtensa_test.c" "${TORIDRAW_DIR}/impl/raster/asm/tri.flat.rgb565.xtensa.S"
+    SRCS "${TORIDRAW_DIR}/toridraw_presorted_xtensa_test.c" "${TORIDRAW_DIR}/impl/raster/asm/tri.flat.presorted.rgb565.xtensa.S"
     INCLUDE_DIRS "${TORIDRAW_DIR}")
 
 target_compile_options(${COMPONENT_LIB} PRIVATE
     -DTORIDRAW_PIXEL_FORMAT=${PIXFMT} ${XTENSA_DEFS}
     -Wno-unused-function -Wno-unused-variable -O2)
 
-set_source_files_properties("${TORIDRAW_DIR}/impl/raster/asm/tri.flat.rgb565.xtensa.S"
+set_source_files_properties("${TORIDRAW_DIR}/impl/raster/asm/tri.flat.presorted.rgb565.xtensa.S"
     PROPERTIES COMPILE_OPTIONS "-mtext-section-literals;${XTENSA_DEFS}")

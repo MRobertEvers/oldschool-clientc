@@ -180,7 +180,7 @@ toridraw_raster_batch_flush(
 #endif /* TORIDRAW_FLAT_PRESORTED_RUN */
 #ifdef TORIDRAW_TEXTRI_PRESORTED_RUN
         case TORIDRAW_RASTER_BATCH_TEX_OPAQUE:
-            toridraw_textri_opaque_lerp8_v3_presorted_run_xrgb8888_asm(
+            toridraw_textri_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
                 ctx->pixel_buffer,
                 ctx->stride,
                 ctx->screen_width,
@@ -190,7 +190,7 @@ toridraw_raster_batch_flush(
                 batch->count);
             break;
         case TORIDRAW_RASTER_BATCH_TEX_TRANS:
-            toridraw_textri_trans_lerp8_v3_presorted_run_xrgb8888_asm(
+            toridraw_textri_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
                 ctx->pixel_buffer,
                 ctx->stride,
                 ctx->screen_width,
@@ -200,7 +200,7 @@ toridraw_raster_batch_flush(
                 batch->count);
             break;
         case TORIDRAW_RASTER_BATCH_TEX_FLAT_OPAQUE:
-            toridraw_textri_flat_opaque_lerp8_v3_presorted_run_xrgb8888_asm(
+            toridraw_textri_flat_opaque_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
                 ctx->pixel_buffer,
                 ctx->stride,
                 ctx->screen_width,
@@ -210,7 +210,7 @@ toridraw_raster_batch_flush(
                 batch->count);
             break;
         case TORIDRAW_RASTER_BATCH_TEX_FLAT_TRANS:
-            toridraw_textri_flat_trans_lerp8_v3_presorted_run_xrgb8888_asm(
+            toridraw_textri_flat_trans_lerp8_reciprocal_checked_presorted_run_xrgb8888_asm(
                 ctx->pixel_buffer,
                 ctx->stride,
                 ctx->screen_width,
@@ -674,7 +674,7 @@ toridraw_raster_batch_stats_report(void)
 /*
  * The batched walk. Chosen only when every assumption it rests on holds:
  *
- *   - the kernel really is the stock BRANCHING one, since the scanline and
+ *   - the kernel really is the stock BRANCHING one, since the segment and
  *     smooth families are different rasterisers reached through their own
  *     vtables and these kernels are neither of them;
  *   - no debug stats are being collected, because every counter this walk

@@ -12,7 +12,7 @@
  *   The span is walked in blocks of FOUR pixels. One palette lookup is done
  *   per block and its result is stored to all four. The colour is therefore
  *   quantized to 4-pixel steps, and that quantization is VISIBLE OUTPUT, not
- *   an implementation detail -- toridraw_scanline_parity_test pins it against
+ *   an implementation detail -- toridraw_segment_parity_test pins it against
  *   the reference client. A variant may not re-block to 8, may not shift the
  *   phase, and may not interpolate per pixel. The blocking is tied to
  *   x_start, so it also may not be aligned to the frame buffer.
@@ -82,7 +82,7 @@ toridraw_gouraud_span_index(int color_hsl16_ish8)
 
 /**
  * The loop this replaced, verbatim, as the thing every candidate is scored
- * against. `toridraw_scanline_parity_test` pins the rasterizer against the
+ * against. `toridraw_segment_parity_test` pins the rasterizer against the
  * reference client; this pins the kernel against the loop that passed it.
  */
 static inline void

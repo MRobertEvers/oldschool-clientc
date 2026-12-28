@@ -45,7 +45,7 @@
  * degenerate, flat-topped, sliver and fully-offscreen cases
  * (toridraw_gouraud_tri_asm_test.c). That standard is not negotiable here: the
  * 4-pixel colour quantization in toridraw_gouraud_span_fill_short is visible
- * output, pinned separately by toridraw_scanline_parity_test.
+ * output, pinned separately by toridraw_segment_parity_test.
  *
  * PIXEL FORMAT. The kernel indexes the palette with a 4-byte scale and stores
  * 4-byte pixels, which is a claim about ONE format -- so it is gated on
@@ -172,7 +172,7 @@ void toridraw_gouraud_alpha_s4_presorted_run_xrgb8888_asm(
      TORIDRAW_PIXEL_FORMAT == TORIDRAW_PF_RGB565_BE)
 
 /*
- * The Xtensa LX7 / ESP32-S3 lane: tri.gouraudhsllightness.rgb565.xtensa.S.
+ * The Xtensa LX7 / ESP32-S3 lane: tri.gouraudhsllightness.presorted.rgb565.xtensa.S.
  * Only the RUN doors exist, as on AArch64.
  *
  * THIS LANE'S COLOUR STEPS ARE AN EXACT INTEGER DIVIDE, which is a real

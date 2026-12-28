@@ -195,7 +195,7 @@ ToriPlatform_Renderer_Soft3D_SetDepth(
  * "Software (OSRS z-buffer)" renderer). Call after Init, which resets it.
  *
  * Each BEGIN_3D .. END_3D pass opens one frame-wide z-buffer. Every model of
- * the pass draws its opaque faces through ToriDraw_KernelGetSoftwareRsZBuffered
+ * the pass draws its opaque faces through ToriDraw_KernelGetSoftwareZBufferedOsrs
  * Opaque as it arrives, and is recorded; END_3D draws the recorded models
  * again, in the same order, through the translucent table, which draws only
  * their faces with alpha. The world is collected in the painter's order

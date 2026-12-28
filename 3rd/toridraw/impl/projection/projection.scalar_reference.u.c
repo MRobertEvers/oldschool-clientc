@@ -151,7 +151,7 @@ project_perspective(
      * The near clip is also what bounds how large a projected coordinate can
      * get, and the raster kernels have a hard ceiling on that.
      *
-     * A scanline kernel's first act is `edge_x_ish16 = x << 16`, so a projected
+     * A segment kernel's first act is `edge_x_ish16 = x << 16`, so a projected
      * x past +/-32,768 px overflows before a single pixel is walked -- and the
      * off-screen edge pre-steps below it have the same ceiling. 16.16 is the
      * representation; there is no wider path, and widening it would only turn a

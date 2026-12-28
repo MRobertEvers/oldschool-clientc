@@ -149,9 +149,9 @@ enum ToriDraw_SceneScratch
     /** sm_face_x4 / y4: the y-ordered stash the batched raster walk reads. */
     TORIDRAW_SCENE_SCRATCH_PRESORT_XY = 1u << 5,
     /** The rev-241 projection's float vertices and its face walk's ordering
-     *  arrays (graphics/raster/rszbuf/rszbuf_model.h). Only the rszbuffered
+     *  arrays (graphics/raster/zbuf_osrs/zbuf_osrs_model.h). Only the zbuffered_osrs
      *  tables touch it. */
-    TORIDRAW_SCENE_SCRATCH_RSZBUF = 1u << 6,
+    TORIDRAW_SCENE_SCRATCH_ZBUF_OSRS = 1u << 6,
 };
 
 /**

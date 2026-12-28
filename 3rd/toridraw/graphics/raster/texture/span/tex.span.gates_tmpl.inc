@@ -2,7 +2,7 @@
  * One perspective texture scanline, generated once per point of the capability
  * matrix. The includer defines:
  *
- *   TS2_SPAN_FN   scanline entry point name
+ *   TS2_SPAN_FN   segment entry point name
  *   TS2_GATE      0 = every texel drawn      (texopaque)
  *                 1 = RGB 0 is a colour key  (textrans)
  *                 2 = the texel's own alpha  (texalpha)
@@ -11,7 +11,7 @@
  *   TS2_ZBUF      1 = depth-test every pixel against the scene z-buffer
  *                 (optional; absent means 0)
  *
- * The uv walk is draw_texture_scanline_*_blend_branching_lerp8_v3_ordered from
+ * The uv walk is draw_texture_scanline_*_blend_branching_lerp8_reciprocal_checked_ordered from
  * tex.span.scalar.u.c, unchanged: same span clipping, same carried-forward block
  * endpoints, same linear-fit test, same fallback to a per-pixel exact block.
  * Keeping it identical is the point — it is what lets a face change gate without
@@ -23,7 +23,7 @@
  * These stay scalar. The plain gates call into the per-ISA SIMD spans
  * (tex.span.{scalar,sse2,sse41,avx,neon}.u.c) because they only ever write the
  * frame buffer; every variant here either reads the destination back or does
- * per-pixel work the SIMD chain is not shaped for. The `scanline` family reached
+ * per-pixel work the SIMD chain is not shaped for. The `segment` family reached
  * the same conclusion for its own facealpha variants.
  *
  * ## The depth dimension (TS2_ZBUF)

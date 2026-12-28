@@ -11,16 +11,16 @@
 #include <stdbool.h>
 
 // clang-format off
-#include "impl/raster/flat/raster.flat.opaque.nofacealpha.nomodulate.painter.sort.s4.scalar.u.c"
-#include "impl/raster/flat/raster.flat.alpha.nofacealpha.nomodulate.painter.sort.s4.scalar.u.c"
-#include "impl/raster/flat/raster.flat.opaque.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
-#include "impl/raster/flat/raster.flat.alpha.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/flat/raster.flat.nofacealpha.nomodulate.painter.sort.s4.scalar.u.c"
+#include "impl/raster/flat/raster.flat.facealpha.nomodulate.painter.sort.s4.scalar.u.c"
+#include "impl/raster/flat/raster.flat.nofacealpha.nomodulate.painter.branching.s4.scalar.c"
+#include "impl/raster/flat/raster.flat.facealpha.nomodulate.painter.branching.s4.scalar.c"
 #include "graphics/raster/flat/flat_tri_asm.h"
 #include "census/face_census.h"
 // clang-format on
 
 static inline void
-ToriDraw_TriangleFlatScanline(
+ToriDraw_TriangleFlatSegment(
     toripixel_t* RESTRICT pixel_buffer,
     int stride,
     int screen_width,
@@ -43,12 +43,12 @@ ToriDraw_TriangleFlatScanline(
 
     if( alpha == 0xFF )
     {
-        raster_flat_screen_opaque_scanline_s8(
+        raster_flat_screen_opaque_segment_s8(
             pixel_buffer, stride, screen_width, screen_height, x1, x2, x3, y1, y2, y3, color);
     }
     else
     {
-        raster_flat_screen_alpha_scanline_s8(
+        raster_flat_screen_alpha_segment_s8(
             pixel_buffer,
             stride,
             screen_width,
@@ -124,9 +124,9 @@ ToriDraw_TriangleFlat(
     int color,
     int alpha)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleFlatScanline(
+        ToriDraw_TriangleFlatSegment(
             pixel_buffer, stride, screen_width, screen_height, x1, x2, x3, y1, y2, y3, color, alpha);
         return;
     }
@@ -160,7 +160,7 @@ ToriDraw_TriangleFaceFlatNearClipImpl(
     int stride,
     int screen_width,
     int screen_height,
-    bool scanline)
+    bool segment)
 {
     int clipped_count = 0;
     int a = face_indices_a[face];
@@ -321,8 +321,8 @@ ToriDraw_TriangleFaceFlatNearClipImpl(
     xc += offset_x;
     yc += offset_y;
 
-    if( scanline )
-        ToriDraw_TriangleFlatScanline(
+    if( segment )
+        ToriDraw_TriangleFlatSegment(
             pixel_buffer, stride, screen_width, screen_height, xa, xb, xc, ya, yb, yc, color, alpha);
     else
         ToriDraw_TriangleFlatBranching(
@@ -337,8 +337,8 @@ ToriDraw_TriangleFaceFlatNearClipImpl(
     xb += offset_x;
     yb += offset_y;
 
-    if( scanline )
-        ToriDraw_TriangleFlatScanline(
+    if( segment )
+        ToriDraw_TriangleFlatSegment(
             pixel_buffer, stride, screen_width, screen_height, xa, xc, xb, ya, yc, yb, color, alpha);
     else
         ToriDraw_TriangleFlatBranching(
@@ -369,7 +369,7 @@ ToriDraw_TriangleFaceFlatImpl(
     int screen_height,
     bool allow_near_clip,
     bool near_clipped,
-    bool scanline)
+    bool segment)
 {
     int x1 = screen_vertices_x[face_indices_a[face]];
     int x2 = screen_vertices_x[face_indices_b[face]];
@@ -404,7 +404,7 @@ ToriDraw_TriangleFaceFlatImpl(
             stride,
             screen_width,
             screen_height,
-            scanline);
+            segment);
         return;
     }
 
@@ -424,8 +424,8 @@ ToriDraw_TriangleFaceFlatImpl(
 
     assert(color >= 0 && color < 65536);
 
-    if( scanline )
-        ToriDraw_TriangleFlatScanline(
+    if( segment )
+        ToriDraw_TriangleFlatSegment(
             pixel_buffer, stride, screen_width, screen_height, x1, x2, x3, y1, y2, y3, color, alpha);
     else
         ToriDraw_TriangleFlatBranching(
@@ -455,7 +455,7 @@ ToriDraw_TriangleFaceFlatBranching(TORIDRAW_TRIANGLE_FACE_FLAT_PARAMETERS)
 }
 
 static inline void
-ToriDraw_TriangleFaceFlatScanline(TORIDRAW_TRIANGLE_FACE_FLAT_PARAMETERS)
+ToriDraw_TriangleFaceFlatSegment(TORIDRAW_TRIANGLE_FACE_FLAT_PARAMETERS)
 {
     ToriDraw_TriangleFaceFlatImpl(TORIDRAW_TRIANGLE_FACE_FLAT_ARGUMENTS, true);
 }
@@ -463,9 +463,9 @@ ToriDraw_TriangleFaceFlatScanline(TORIDRAW_TRIANGLE_FACE_FLAT_PARAMETERS)
 static inline void
 ToriDraw_TriangleFaceFlat(TORIDRAW_TRIANGLE_FACE_FLAT_PARAMETERS)
 {
-    if( TORIDRAW_SCANLINE_SELECTED() )
+    if( TORIDRAW_SEGMENT_SELECTED() )
     {
-        ToriDraw_TriangleFaceFlatScanline(TORIDRAW_TRIANGLE_FACE_FLAT_ARGUMENTS);
+        ToriDraw_TriangleFaceFlatSegment(TORIDRAW_TRIANGLE_FACE_FLAT_ARGUMENTS);
         return;
     }
 

@@ -17,7 +17,7 @@
  * nonzero 1 or 2. The base term multiplies that gradient by a screen x, and
  * anything past |x| ~ 800 exceeds INT_MAX:
  *
- *   texshadeblend.persp.textrans.branching.lerp8_v3.u.c:119:
+ *   texshadeblend.persp.textrans.branching.lerp8_reciprocal_checked.u.c:119:
  *     runtime error: signed integer overflow: -2661376 * 1253
  *
  * -2661376 is the gradient, in 8.8: -10396 shade units per pixel on a 0..255

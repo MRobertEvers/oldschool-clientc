@@ -735,7 +735,7 @@ struct ToriRS_Npctype
     /** Dat2 opcode 147 (rev 236+) cleared the type's zbuf flag
      *  [class431.field5435]. The rev-241 depth buffer then draws the npc in
      *  two passes, colour then depth, as it draws every player (class77.
-     *  method1206; TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS). False for dat1 and
+     *  method1206; TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS). False for dat1 and
      *  for every record without the opcode. */
     bool zbuf_off;
     /** NpcType.multiNpc (dat2 opcode 106) -- same shape as a loc's transform
