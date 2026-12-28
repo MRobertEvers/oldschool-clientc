@@ -340,7 +340,8 @@ frame_run_app(struct MainHost* host, struct MainFrame* f)
      * machine ran them (pm-fx3-win P2). Its draws are decided by frame
      * (render skip) alone. */
     if( f->app_redraw && !host->pacing.uncapped && !host->cmd_replay && !GameClock_FrameLocked(&host->clock) &&
-        (App_AsyncPending(&host->app) || draw_period_ms > host->pacing.frame_pacer.period_ms) )
+        (App_AsyncPending(&host->app) || draw_period_ms > host->pacing.frame_pacer.period_ms) &&
+        !App_ViewportPictureOwed(&host->app) )
     {
         uint64_t const draw_now = PlatformWindow_Ticks64(); /* wall-clock: the draw pace */
         if( draw_now < next_draw_ms )
@@ -505,6 +506,7 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
          * -- through the presented view (the watcher's while a script is
          * attached, the only view otherwise). */
         host->app.world_views.frame = App_PresentedView(&host->app);
+        App_ViewportBlankStep(&host->app);
         if( host->app.world_views.split.attached )
             host->app.world_views.split.presented_frames++;
         MainRenderer_PresentFrame(host);

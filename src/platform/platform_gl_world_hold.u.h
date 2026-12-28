@@ -1,7 +1,7 @@
 /*
  * THE HELD WORLD PICTURE, for the GL renderers that can blit (GL3, WebGL2,
- * GLES3): TORIRSRC_WORLD_HOLD's mechanism. The policy -- when to keep, when to
- * draw, when to let go -- is the app's (app_world_hold_op, app_viewport.c);
+ * GLES3): TORIRSRC_WORLD_HOLD's mechanism. When to keep, to draw and to let go
+ * is decided once for every renderer (render/viewport_blank.h);
  * this only copies a rectangle of the frame's render target into a
  * renderbuffer of its own and back.
  *
@@ -14,7 +14,7 @@
  *            into one is an error in ES 3.0), and the hold stays empty.
  *   draw     the hold -> the rectangle (stretched if the viewport changed size
  *            since); with nothing kept, the rectangle is cleared black.
- *   release  the hold's GL objects go; also at the lane's teardown, and
+ *   release  the hold's GL objects go: DROP, and at the lane's teardown, and
  *            forgotten (not deleted) with a lost context.
  *
  * Both blits run with the scissor test off (it clips a blit) and leave the

@@ -1135,6 +1135,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	render/world_views.c \
 	render/skybox_slot.c \
 	render/render_skip.c \
+	render/viewport_blank.c \
 	render/renderer_launch.c \
 	render/wev_flat.c \
 	render/wev_flat_live.c \
@@ -3068,6 +3069,7 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-replay-chase
 	$(MAKE) test-save-debounce
 	$(MAKE) test-render-skip
+	$(MAKE) test-viewport-blank
 	$(MAKE) test-renderer-launch
 	$(MAKE) test-frame-clock
 	$(MAKE) test-boot-pump-stats
@@ -3765,6 +3767,14 @@ test-replay-chase: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/replay_chase_test$(PLATFORM_EXE_SUFFIX) \
 		replay/test/replay_chase_test.c replay/replay_chase.c $(LDFLAGS)
 	./$(OBJ_DIR)/replay_chase_test$(PLATFORM_EXE_SUFFIX)
+
+# The picture that stands in for a world that is not there: copied once a
+# teleport, drawn until the new world is, gone after it.
+.PHONY: test-viewport-blank
+test-viewport-blank: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/viewport_blank_test$(PLATFORM_EXE_SUFFIX) \
+		render/test/viewport_blank_test.c render/viewport_blank.c $(LDFLAGS)
+	./$(OBJ_DIR)/viewport_blank_test$(PLATFORM_EXE_SUFFIX)
 
 # The settings save debounce shared by prefs and plugin settings: a change is
 # written once it has been quiet for the settle, a later change moves the

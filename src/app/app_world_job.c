@@ -154,11 +154,11 @@ app_background_deadline(
     return TaskRunner_Now(&app->background_runner) + slice_us;
 }
 
-/* The held world picture's clock (app_viewport.c): in deterministic mode the
+/* A blanked viewport's clock (render/viewport_blank.h): in deterministic mode the
  * frames App_RunOnce has run, 20 ms each, so its box and its limit fall on
  * the same frame every run; the background queue's clock otherwise. */
 uint64_t
-App_WorldHoldClockUs(struct App* app)
+App_ViewportBlankClockUs(struct App* app)
 {
     assert(app);
     if( App_FrameLocked(app) )

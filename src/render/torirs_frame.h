@@ -248,7 +248,7 @@ ToriRS_FrameSetWorld(
 /**
  * The held world picture's step for this frame (enum ToriRS_WorldHoldOp): a
  * TORIRSRC_WORLD_HOLD follows the world pass's END_3D unless it is NONE. Not
- * on a world-only iterator. @see app_world_hold_op.
+ * on a world-only iterator. @see render/viewport_blank.h.
  */
 void
 ToriRS_FrameSetWorldHold(

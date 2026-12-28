@@ -8,6 +8,7 @@
  */
 
 #include "app/app_internal.h"
+#include "app/app_world_stream.h"
 #include <assert.h>
 #include "mem/torirs_mem.h"
 
@@ -327,90 +328,37 @@ app_world_drawable(struct App* app)
     return app_world_visible(app) && !app_world_blanking(app);
 }
 
-/*
- * THE HELD WORLD PICTURE (2026-12-02, logs/taskq/rebuild_black/NOTES.md).
- *
- * There are frames with no world to draw: a new one whose nearest zones are not
- * there yet, and, of a client with no room for two scenes, all from the old
- * one's going to the new one's first zones. The box used to fill the whole game
- * area black for those frames. The reference draws its "Loading - please wait." box over the
- * last frame it drew, which stays on screen (deob Statics.method6189). So here:
- *
- *   KEEP  the renderer keeps the viewport's pixels after the world pass (one
- *         GPU copy of the viewport) on every frame that draws the world while
- *         a rebuild is in flight (a background job pending, or the blank of a
- *         teleport it draws through), and on every APP_WORLD_HOLD_KEEP_EVERY'th
- *         frame otherwise -- for the scene that goes in the very frame its
- *         REBUILD arrived, which gives no frame in between;
- *   DRAW  while the viewport is blanked with no world to draw, for at most
- *         APP_WORLD_HOLD_MAX_US,
- *         the kept pixels are drawn where the world would be, and the
- *         interface is drawn live over them as on any frame.
- *
- * Nothing kept (the renderer's context came back, a first world) or past the
- * deadline: the black viewport, as before. The box itself waits
- * APP_WORLD_HOLD_BOX_AFTER_US, so a world that is there within a few frames
- * shows nothing but the last frame a little longer. The copy is one
- * viewport-sized buffer per renderer, made at its first keep.
- */
-#define APP_WORLD_HOLD_BOX_AFTER_US (150u * 1000u)
-#define APP_WORLD_HOLD_MAX_US (10u * 1000u * 1000u)
-#define APP_WORLD_HOLD_KEEP_EVERY 8u
-
-/* The blank's age, the hold's state moved on to this frame. */
-static uint64_t
-app_world_hold_age_us(struct App* app)
+/* What the frame about to be drawn has, for the picture that stands in for a
+ * world that is not there (render/viewport_blank.h). */
+static struct ViewportBlankFrame
+app_viewport_blank_frame(struct App* app)
 {
-    uint64_t const now = App_WorldHoldClockUs(app);
-    if( !app_world_blanking(app) )
-    {
-        app->world_hold.blank = 0;
-        return 0u;
-    }
-    if( !app->world_hold.blank )
-    {
-        app->world_hold.blank = 1;
-        app->world_hold.blank_since_us = now;
-    }
-    return now - app->world_hold.blank_since_us;
+    struct AppWorldStream const* const root = app_world_stream_of(app, WORLDVIEW_ROOT);
+
+    return (struct ViewportBlankFrame){
+        .viewport = app->world_views.emit_valid,
+        .world = app_world_visible(app),
+        .blanked = app_world_blanking(app),
+        .ends = app_world_stream_picture_ends(app),
+        .world_id = root ? root->region : WORLD_STREAM_NONE,
+        .now_us = App_ViewportBlankClockUs(app),
+    };
 }
 
-/* The blanked viewport shows the kept picture: no world is drawn there. */
-static int
-app_world_hold_shown(
-    struct App* app,
-    uint64_t age_us)
+void
+App_ViewportBlankStep(struct App* app)
 {
-    return app_world_blanking(app) && !app_world_visible(app) && app->world_hold.kept &&
-           age_us < APP_WORLD_HOLD_MAX_US;
+    struct ViewportBlankFrame const frame = app_viewport_blank_frame(app);
+
+    (void)ViewportBlank_Step(&app->viewport_blank.state, &frame);
 }
 
-enum ToriRS_WorldHoldOp
-app_world_hold_op(struct App* app)
+int
+App_ViewportPictureOwed(struct App* app)
 {
-    uint64_t age_us;
+    struct ViewportBlankFrame const frame = app_viewport_blank_frame(app);
 
-    assert(app);
-    age_us = app_world_hold_age_us(app);
-    app->world_hold.frames++;
-    /* No viewport (the title, the lobby): what was kept is of a world that
-     * may not come back -- a later login is not shown a picture of it. */
-    if( !app->world_views.emit_valid )
-    {
-        app->world_hold.kept = 0;
-        return TORIRS_WORLD_HOLD_NONE;
-    }
-    if( app_world_hold_shown(app, age_us) )
-        return TORIRS_WORLD_HOLD_DRAW;
-    if( !app_world_visible(app) )
-        return TORIRS_WORLD_HOLD_NONE;
-    if( app->world_job.pending || app_world_blanking(app) ||
-        app->world_hold.frames % APP_WORLD_HOLD_KEEP_EVERY == 0u || !app->world_hold.kept )
-    {
-        app->world_hold.kept = 1;
-        return TORIRS_WORLD_HOLD_KEEP;
-    }
-    return TORIRS_WORLD_HOLD_NONE;
+    return ViewportBlank_Owed(&app->viewport_blank.state, &frame);
 }
 
 /* The scene font a viewport message is written in: p12, or the minimenu's
@@ -434,7 +382,7 @@ void
 app_viewport_prepare_draw(struct App* app)
 {
     assert(app);
-    app->world_hold.message_font =
+    app->viewport_blank.message_font =
         app_world_blanking(app) || NetLinkWatch_Lost(&app->net_link) ? app_viewport_message_font(app) : -1;
     /* The model a new skybox waits for may have landed: built here, its
      * textures' loads in the scene's queue before the draw. */
@@ -473,8 +421,8 @@ app_loading_box_rect(
  * The viewport's commands for a blanked frame, for the renderers that draw the
  * UI from the emit list (Soft3D draws the same in app_draw_viewport_message): a
  * copy of the emit list with, right after the WORLD command, a black fill of
- * the viewport when it has nothing to show (the replace path with no kept
- * picture), then the box once the blank is APP_WORLD_HOLD_BOX_AFTER_US old. The
+ * the viewport when it has nothing to show (no world and no kept picture), then
+ * the box when it is due. The
  * app's own list (and its retention) is not touched; the copy is the App's
  * (loading_box_emit, its commands on ToriMem_Ui) and lives until the next one
  * or app_loading_box_free. NULL: draw the list as it is.
@@ -491,14 +439,12 @@ app_emit_with_loading_box(struct App* app)
     int box;
     int add = 0;
     int k;
-    uint64_t age_us;
 
     assert(app);
     if( !app->world_views.emit_valid || !app_world_blanking(app) )
         return NULL;
-    age_us = App_WorldHoldClockUs(app) - app->world_hold.blank_since_us;
-    fill = !app_world_visible(app) && !app_world_hold_shown(app, age_us);
-    box = age_us >= APP_WORLD_HOLD_BOX_AFTER_US;
+    fill = !app_world_visible(app) && !ViewportBlank_Held(&app->viewport_blank.state);
+    box = ViewportBlank_BoxDue(&app->viewport_blank.state, App_ViewportBlankClockUs(app));
     if( !fill && !box )
         return NULL;
     for( int i = 0; i < app->emit.count; i++ )
@@ -508,7 +454,7 @@ app_emit_with_loading_box(struct App* app)
             at = i;
             break;
         }
-    font = app->world_hold.message_font;
+    font = app->viewport_blank.message_font;
     font_obj = font >= 0 ? ToriDraw_SceneFontGet(app->scene, font) : NULL;
     if( !world )
         return NULL;
@@ -655,7 +601,7 @@ app_draw_viewport_message(
         }
     }
 
-    scene_id = app->world_hold.message_font;
+    scene_id = app->viewport_blank.message_font;
     if( scene_id < 0 )
         return;
     font = ToriDraw_SceneFontGet(app->scene, scene_id);
@@ -693,7 +639,7 @@ app_draw_viewport_message(
 /* deob gameState 25: while the scene rebuilds, the reference's box over the
  * game area (Statics.method6189), as app_emit_with_loading_box gives the GPU
  * renderers: the viewport black only when no world is drawn under it, the box
- * once the blank is APP_WORLD_HOLD_BOX_AFTER_US old. */
+ * when it is due (render/viewport_blank.h). */
 void
 app_draw_rebuild_loading_overlay(
     struct App* app,
@@ -705,16 +651,15 @@ app_draw_rebuild_loading_overlay(
     struct ToriDraw_ViewPort vp;
     int scene_id;
     int r[4];
-    uint64_t age_us;
 
     assert(app);
     assert(pixels);
     if( !app_world_visible(app) )
         app_draw_viewport_message(app, pixels, width, height, "", NULL, /* fill_black */ 1);
-    age_us = App_WorldHoldClockUs(app) - app->world_hold.blank_since_us;
-    if( !app->world_views.emit_valid || age_us < APP_WORLD_HOLD_BOX_AFTER_US )
+    if( !app->world_views.emit_valid ||
+        !ViewportBlank_BoxDue(&app->viewport_blank.state, App_ViewportBlankClockUs(app)) )
         return;
-    scene_id = app->world_hold.message_font;
+    scene_id = app->viewport_blank.message_font;
     font = scene_id >= 0 ? ToriDraw_SceneFontGet(app->scene, scene_id) : NULL;
     if( !font )
         return;

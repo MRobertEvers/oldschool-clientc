@@ -3665,6 +3665,8 @@ es3_world_hold(
         renderer->census.hold++;
         platform_gl_world_hold_draw(&renderer->world_hold, rect->x, rect->y, rect->width, rect->height);
     }
+    else if( op == TORIRS_WORLD_HOLD_DROP )
+        platform_gl_world_hold_release(&renderer->world_hold);
 }
 
 void

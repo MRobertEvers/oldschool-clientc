@@ -123,12 +123,10 @@ App_BuildFrame(
     ToriRS_FrameSetScene(frame, app->scene);
     ToriRS_FrameSetCanvas(frame, width, height);
     {
-        /* The held world picture's step first: it dates the blank the box
-         * below is timed from (app_world_hold_op). Blanked (a server
-         * rebuild, or a world on the replace path): the GPU renderers draw
-         * the viewport's "Loading - please wait." from the emit list, as
-         * Soft3D draws it in App_Render. */
-        ToriRS_FrameSetWorldHold(frame, app_world_hold_op(app));
+        /* Blanked (a server rebuild, or a world not there yet): the GPU
+         * renderers draw the viewport's "Loading - please wait." from the
+         * emit list, as Soft3D draws it in App_Render. */
+        ToriRS_FrameSetWorldHold(frame, app->viewport_blank.state.op);
         struct UITreeEmitBuffer const* boxed = app_emit_with_loading_box(app);
         ToriRS_FrameSetEmitBuffer(frame, boxed ? boxed : &app->emit);
     }

@@ -2947,7 +2947,7 @@ ToriRS_FrameSetWorldHold(
     enum ToriRS_WorldHoldOp op)
 {
     assert(frame);
-    assert((unsigned)op <= (unsigned)TORIRS_WORLD_HOLD_DRAW);
+    assert((unsigned)op <= (unsigned)TORIRS_WORLD_HOLD_DROP);
     frame->world_hold = op;
 }
 

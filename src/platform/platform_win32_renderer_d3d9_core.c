@@ -846,6 +846,17 @@ d3d9_zone_buffers_forget(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 }
 
 static void
+d3d9_world_hold_release(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    if( renderer->world_hold )
+        IDirect3DSurface9_Release(renderer->world_hold);
+    renderer->world_hold = NULL;
+    renderer->world_hold_w = 0;
+    renderer->world_hold_h = 0;
+    renderer->world_hold_valid = false;
+}
+
+static void
 d3d9_release_default_pool(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     /* Baked world data goes with these: the static group's and the zones'
@@ -872,12 +883,7 @@ d3d9_release_default_pool(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     }
     d3d9_release_offscreen(renderer);
     d3d9_ui_layer_release(renderer);
-    if( renderer->world_hold )
-        IDirect3DSurface9_Release(renderer->world_hold);
-    renderer->world_hold = NULL;
-    renderer->world_hold_w = 0;
-    renderer->world_hold_h = 0;
-    renderer->world_hold_valid = false;
+    d3d9_world_hold_release(renderer);
     /* SetIndices retains a device-side reference. Unbind it before dropping
      * our reference or Reset can still see a live DEFAULT-pool resource. */
     if( renderer->device )
@@ -6677,11 +6683,11 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 }
 
 /*
- * TORIRSRC_WORLD_HOLD (the policy is the app's, app_world_hold_op), on the
+ * TORIRSRC_WORLD_HOLD (when is render/viewport_blank.h's), on the
  * viewport the pass's BEGIN_3D set: KEEP StretchRects it out of the render
  * target into world_hold (made, or remade at a new size, in the target's
  * format); DRAW StretchRects it back, or clears the viewport black when
- * nothing is kept. A multisampled target is neither kept nor drawn into.
+ * nothing is kept; DROP lets the surface go. A multisampled target is neither kept nor drawn into.
  */
 static void
 d3d9_world_hold(
@@ -6698,6 +6704,11 @@ d3d9_world_hold(
     assert(renderer);
     if( !renderer->device )
         return;
+    if( op == TORIRS_WORLD_HOLD_DROP )
+    {
+        d3d9_world_hold_release(renderer);
+        return;
+    }
     vp = renderer->world_viewport;
     if( vp.Width == 0u || vp.Height == 0u )
         return;

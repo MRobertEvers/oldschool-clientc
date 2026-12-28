@@ -1175,6 +1175,42 @@ app_world_stream_region_made(struct App* app)
     return false;
 }
 
+/* The window that is wanted is an edit's. */
+static bool
+stream_edits(struct AppWorldStream const* s)
+{
+    if( s->plan )
+        return true;
+    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
+        if( s->regions[i] && s->regions[i]->id == s->wanted )
+            return s->regions[i]->patch != NULL;
+    return false;
+}
+
+bool
+app_world_stream_picture_ends(struct App const* app)
+{
+    struct AppWorldStream const* const s = app_world_stream_of(app, WORLDVIEW_ROOT);
+    struct AppWorldJob const* const job = &app->world_job;
+    int x;
+    int z;
+
+    if( !s || !s->module || s->region == WORLD_STREAM_NONE )
+        return false;
+    /* Wanted of the stream, or not yet: its records are being asked for. An edit's
+     * window is the one in use. */
+    if( !job->pending && (s->wanted == s->region || stream_edits(s)) )
+        return false;
+    if( app_world_alone(app) )
+        return true;
+    x = job->pending ? job->zone_x : s->middle_x;
+    z = job->pending ? job->zone_z : s->middle_z;
+    for( int b = 0; b < 9; b++ )
+        if( WorldStream_Shown(s->module, x + b % 3 - 1, z + b / 3 - 1) == WORLD_STREAM_NONE )
+            return true;
+    return false;
+}
+
 void
 app_world_stream_unwant(
     struct App* app,
@@ -1241,18 +1277,6 @@ stream_no_limit(struct Ledger* all)
     Ledger_Init(all, stream_no_clock, NULL);
     Ledger_SetCounted(all, true);
     Ledger_Open(all, 0, 1000);
-}
-
-/* The window that is wanted is an edit's. */
-static bool
-stream_edits(struct AppWorldStream const* s)
-{
-    if( s->plan )
-        return true;
-    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
-        if( s->regions[i] && s->regions[i]->id == s->wanted )
-            return s->regions[i]->patch != NULL;
-    return false;
 }
 
 /* One that refuses nothing of what the next picture waits for. What an edit lets go is

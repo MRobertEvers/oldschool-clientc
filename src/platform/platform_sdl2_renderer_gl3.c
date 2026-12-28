@@ -3807,6 +3807,8 @@ gl3_ev_world_hold(
         platform_gl_world_hold_keep(&renderer->world_hold, rect[0], rect[1], rect[2], rect[3]);
     else if( command->u.world_hold.op == TORIRS_WORLD_HOLD_DRAW )
         platform_gl_world_hold_draw(&renderer->world_hold, rect[0], rect[1], rect[2], rect[3]);
+    else if( command->u.world_hold.op == TORIRS_WORLD_HOLD_DROP )
+        platform_gl_world_hold_release(&renderer->world_hold);
 }
 
 static void

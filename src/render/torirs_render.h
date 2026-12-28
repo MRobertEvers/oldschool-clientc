@@ -157,14 +157,14 @@ enum ToriRS_RenderCommandKind
     TORIRSRC_FONT_BEGIN,
     TORIRSRC_FONT_END,
 
-    /* --- THE HELD WORLD PICTURE (app_world_hold_op, app_viewport.c) ---
+    /* --- THE HELD WORLD PICTURE (render/viewport_blank.h) ---
      *
      * Right after the END_3D of the frame's world pass, when the app asks: the
-     * renderer keeps the world viewport's pixels just drawn (KEEP), or draws
-     * the kept pixels into the viewport instead of a world it does not have
-     * (DRAW: a world on the replace path). The rectangle is the one the pass's
-     * BEGIN_3D opened. A renderer with no kept picture answers DRAW with a
-     * black viewport. Soft3D, which never has a replace path, ignores it. */
+     * renderer keeps the world viewport's pixels just drawn (KEEP), draws the
+     * kept pixels into the viewport instead of a world that is not there
+     * (DRAW), or lets them go with what they stand in (DROP). The rectangle is
+     * the one the pass's BEGIN_3D opened. A renderer with no kept picture
+     * answers DRAW with a black viewport. Soft3D keeps none and ignores it. */
     TORIRSRC_WORLD_HOLD,
 };
 
@@ -173,6 +173,7 @@ enum ToriRS_WorldHoldOp
     TORIRS_WORLD_HOLD_NONE = 0,
     TORIRS_WORLD_HOLD_KEEP,
     TORIRS_WORLD_HOLD_DRAW,
+    TORIRS_WORLD_HOLD_DROP,
 };
 
 struct ToriRS_RenderCommand_WorldHold

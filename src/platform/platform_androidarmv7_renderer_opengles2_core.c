@@ -2818,11 +2818,11 @@ es2_scale_target_ensure_depth(struct TRSPK_Renderer_ES2* renderer)
 }
 
 /*
- * THE HELD WORLD PICTURE (TORIRSRC_WORLD_HOLD; the policy is the app's,
- * app_world_hold_op). KEEP copies the world viewport of the bound target into
+ * THE HELD WORLD PICTURE (TORIRSRC_WORLD_HOLD; when is
+ * render/viewport_blank.h's). KEEP copies the world viewport of the bound target into
  * the hold texture (made, or re-made at a new size); DRAW draws it back over
  * the viewport through program_present, or clears the viewport black when
- * nothing is kept. The GL state it changes goes through the cached setters.
+ * nothing is kept; DROP lets the texture go. The GL state it changes goes through the cached setters.
  */
 static void
 es2_world_hold_release(struct TRSPK_Renderer_ES2* renderer)
@@ -2846,6 +2846,11 @@ es2_world_hold(
     struct ES2Rect const rect = renderer->world_viewport;
 
     assert(renderer);
+    if( op == TORIRS_WORLD_HOLD_DROP )
+    {
+        es2_world_hold_release(renderer);
+        return;
+    }
     if( rect.width <= 0 || rect.height <= 0 )
         return;
     if( op == TORIRS_WORLD_HOLD_KEEP )

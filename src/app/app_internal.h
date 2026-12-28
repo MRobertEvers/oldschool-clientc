@@ -1267,6 +1267,12 @@ struct AppWorldRegion;
 void
 app_world_stream_frame(struct App* app);
 
+/* A root window is asked for that has nothing where the player will stand, or for
+ * which the one in use goes first: from now until its nearest zones are there, there
+ * will be a time with no world to draw. */
+bool
+app_world_stream_picture_ends(struct App const* app);
+
 /* What has come is told, and what is due is done, as the frame's ledger has room.
  * True: something was. Cheap when no world is coming in. */
 bool
@@ -3694,9 +3700,6 @@ app_world_blanking(struct App* app);
 int
 app_world_visible(struct App* app);
 
-enum ToriRS_WorldHoldOp
-app_world_hold_op(struct App* app);
-
 /** What a draw of this frame needs loaded or built, asked for and built as the
  *  frame is published: the viewport message's font, a new skybox, the outlines
  *  of flattened hulls. The draw itself asks for nothing and adds nothing to the scene. */
@@ -3706,11 +3709,11 @@ app_viewport_prepare_draw(struct App* app);
 struct UITreeEmitBuffer const*
 app_emit_with_loading_box(struct App* app);
 
-/* The clock the held world picture's box and its limit are counted on: the
+/* The clock a blanked viewport's box and the held picture's limit are counted on: the
  * frames App_RunOnce has run, 20 ms each, when App_FrameLocked; the
  * background queue's clock otherwise. app_world_job.c. */
 uint64_t
-App_WorldHoldClockUs(struct App* app);
+App_ViewportBlankClockUs(struct App* app);
 
 /* The loading box's copy of the emit list goes (App_Shutdown). */
 void

@@ -65,6 +65,7 @@
 #include "ui/chrome_compositor.h"
 #include "plugin/plugin_screenshots.h"
 #include "render/render_skip.h"
+#include "render/viewport_blank.h"
 #include "render/skybox_slot.h"
 #include "render/tile_mark_stage.h"
 #include "render/world_picture_camera.h"
@@ -1385,19 +1386,14 @@ struct App
      *  its own, freed by
      *  app_loading_box_free at shutdown. */
     struct AppLoadingBox loading_box;
-    /** THE HELD WORLD PICTURE (app_world_hold_op, app_viewport.c): while the
-     *  viewport is blanked (`blank`), since when on the job's clock
-     *  (`blank_since_us`, App_WorldHoldClockUs); whether the renderer has
-     *  been asked to keep a picture (`kept`); built frames (`frames`); the
-     *  font its message is written in, -1 for none (app_viewport_prepare_draw). */
+    /** A viewport with no world to draw, and the picture that stands in for it
+     *  (render/viewport_blank.h; app_viewport.c); and the font its message is
+     *  written in, -1 for none (app_viewport_prepare_draw). */
     struct
     {
-        int blank;
-        uint64_t blank_since_us;
-        int kept;
-        uint32_t frames;
+        struct ViewportBlank state;
         int message_font;
-    } world_hold;
+    } viewport_blank;
     /** Previous publication identity for the retained-emit gate, and whether
      * this frame retained the list (UITree_EmitRetainGateRetained). Per-App (not
      * function statics) so a second client or a reinitialized App cannot inherit
@@ -4197,6 +4193,19 @@ App_RenderSkipFrame(
     struct App* app,
     int redraw,
     int forced);
+
+/**
+ * A frame is about to be drawn and shown: what the renderer does with the world's
+ * picture in it (render/viewport_blank.h). Once a presented frame; a frame drawn
+ * for anything else (a runner's, a capture) leaves the answer as it is.
+ */
+void
+App_ViewportBlankStep(struct App* app);
+
+/** The world drawn will go before the next one is there, and its picture is not
+ *  taken yet: the next frame is not one to leave out. */
+int
+App_ViewportPictureOwed(struct App* app);
 
 /**
  * Empties the scene's event queue, once the renderer has taken it
