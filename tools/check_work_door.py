@@ -22,7 +22,7 @@ HOME = ("src/asyncio.h", "src/task_runner.h", "src/task/", "src/app/work/")
 TODAY = {
     # CacheProvider_StartLoad itself.
     "src/engine/cache_provider.h": 1,
-    # A continuation that waits for a task it starts.
+    # RS_Continuation_Start itself: onto the landing queue.
     "src/game/rs_continuation.h": 1,
     # The worker thread's side, and the link to it: they have queues of their own.
     "src/coop/bridge/coop_bridge.c": 1,
