@@ -10801,16 +10801,16 @@ return {
             return "ok", reading .. "; junction back to " .. describe(junction_after)
         end)
 
-        -- A CONTENT-DECLARED SHOP OPENS WITH ITS STOCK (seam35
-        -- shop_with_content_declared_inv_opens_empty).  A shop inv declared in
-        -- content (a server-only inv with `size=`; the Ardougne silver stall is 2023,
-        -- size 3) has no cache InvType, so the client's INV_SIZE answered 0 and
-        -- shop_main_init (1074) built 0 grid cells: the stock was resident and
-        -- `t.shop.buy` answered "cell 3 of shopmain:items is not mounted"
-        -- (build/quest_gate/s35_silver_before).  INV_SIZE now falls back to the
-        -- capacity UPDATE_INV_FULL gave the container (src/game/rs_cs2_host.c
-        -- exec_inv_size).  Graded on the bar arriving in the backpack and the
-        -- coins paid, after the third cell's text read.
+        -- A SHOP OUR CONTENT STOCKS OPENS WITH ITS STOCK (seam35
+        -- shop_with_content_declared_inv_opens_empty).  The Ardougne silver
+        -- stall: its keeper, its stock and its prices are content's, the inv is
+        -- the client's.  It was an inv of our own (`ardougne_silver_stall_shop`),
+        -- and a server-only id is never sent (docs/PACK_REVCONFIG.md,
+        -- "32-bit ids on the server"): since those ids moved past 16 bits the shop opened empty for
+        -- every player.  Jagex opens this stall on inv 55, silvershop (RSProx,
+        -- shop_main_init's inv beside "Ardougne Silver Stall.", twice), whose
+        -- three slots are the shop's three lines.  Graded on the bar arriving in
+        -- the backpack and the coins paid, after the third cell's text read.
         seam("seam.shop_content_inv_opens_stocked", function()
             local goto_tile = verb("player", "goto_tile")
             local open = verb("shop", "open")
@@ -10833,8 +10833,12 @@ return {
             if goto_result ~= "ok" then
                 return "refused", "goto the Ardougne silver stall 2658,3314 -> " .. describe(goto_result)
             end
-            local open_result, open_detail = open("silver_merchant_ardougne", 3, "ardougne_silver_stall_shop")
+            local open_result, open_detail = open("silver_merchant_ardougne", 3, "silvershop")
             if open_result ~= "ok" then
+                -- The shop may be up with nothing in it: left open, it holds the
+                -- backpack the next rows equip from.
+                close()
+                setup_cheat("::clearinv")
                 return open_result, "shop.open(silver_merchant_ardougne) -> " .. describe(open_detail)
             end
             local cell_result, cell = text("shopmain:items", 3)
@@ -10905,8 +10909,17 @@ return {
             if not await then return missing("msg", "await") end
             if not expect_line then return missing("msg", "expect") end
             if not camera then return missing("drive", "camera") end
-            equip("magic_shortbow")
-            equip("rune_arrow")
+            local bow_result, bow_detail = equip("magic_shortbow")
+            local arrow_result, arrow_detail = equip("rune_arrow")
+            if bow_result ~= "ok" or arrow_result ~= "ok" then
+                -- Without the bow the fight goes on with whatever was worn (a
+                -- scimitar at Attack 1 missed 7 of 8), and the rows after this
+                -- one read as faults of the fight.
+                dayth_teardown()
+                return "no_subject", "equip magic_shortbow -> " .. describe(bow_result) .. " "
+                    .. describe(bow_detail) .. "; rune_arrow -> " .. describe(arrow_result) .. " "
+                    .. describe(arrow_detail)
+            end
             local goto_result = goto_tile(2795, 4456, 0)
             if goto_result ~= "ok" then
                 dayth_teardown()
@@ -20036,7 +20049,7 @@ return {
             if gr ~= "ok" then return gr, "goto the Stranger: " .. describe(gd) end
             settle(2)
             local _, c0 = count("coins")
-            local orr, od = t.shop.open("tob_stranger", 3, "tob_stranger_shop")
+            local orr, od = t.shop.open("tob_stranger", 3, "silvercast_commandrod")
             if orr ~= "ok" then return orr, "Trade: " .. describe(od) end
             local br, bd = t.shop.buy("tob_teleport", 1)
             t.shop.close()
