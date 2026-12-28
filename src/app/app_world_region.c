@@ -255,6 +255,9 @@ region_rests_units(
 
 /* ---- made ----------------------------------------------------------------- */
 
+/* Loc types asked for at a time: up to half a millisecond of loads. */
+#define REGION_LOCS_AT_ONCE 16
+
 struct Task_WorldRegion
 {
     struct ToriRS_Task task;
@@ -263,6 +266,7 @@ struct Task_WorldRegion
     struct AppWorldRegion* region;
     struct CoopJob job;
     int pending;
+    int next_loc;
 };
 
 static struct CoopWorldRegionOut const*
@@ -304,18 +308,22 @@ region_start(struct Task_WorldRegion* self)
     CoopJob_Start(self->s->app->coop, &self->task, &self->job, COOP_KIND_WORLD_REGION, 0, parcel);
 }
 
-static void
+/* The next few of the locs that are not here asked for; false once all of them
+ * are. Their loads run on the parallel queue, which asks the ledger for nothing:
+ * a whole window's in one go was 3-6 ms of one frame. */
+static bool
 region_locs(struct Task_WorldRegion* self)
 {
     struct AppWorldRegion const* const region = region_maker(self->region);
     int32_t const* const locs =
         COOP_PARCEL_READ_AT(region->part, region_head(region)->locs, int32_t);
 
-    for( int i = 0; i < region_head(region)->loc_count; i++ )
+    while( self->next_loc < region_head(region)->loc_count && self->pending < REGION_LOCS_AT_ONCE )
         (void)Assets_Await(
             self->s->app->provider->assets,
-            AssetKey_Make(ASSET_KIND_CONFIG, locs[i], ASSET_CONFIG_LOC),
+            AssetKey_Make(ASSET_KIND_CONFIG, locs[self->next_loc++], ASSET_CONFIG_LOC),
             &self->pending);
+    return self->pending > 0;
 }
 
 /* It has come, and is looked over: how much there is to read, and what of the
@@ -356,7 +364,6 @@ Task_WorldRegion_Step(
 {
     struct Task_WorldRegion* const self = (struct Task_WorldRegion*)task;
 
-    (void)pass;
     PT_BEGIN(&self->pt);
     region_start(self);
     COOP_AWAIT_PART(&self->pt, &self->job);
@@ -365,8 +372,11 @@ Task_WorldRegion_Step(
     assert(region_maker(self->region)->part);
     region_report(region_maker(self->region));
     /* The game's own of what stands in it: their menus, their sounds. */
-    region_locs(self);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    while( region_locs(self) )
+    {
+        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+        TASK_YIELD_IF_SPENT(&self->task, &self->pt, pass);
+    }
     region_made(self->s, self->region);
     PT_END(&self->pt);
 }
