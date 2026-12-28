@@ -379,9 +379,36 @@ def pulled(a, scratch):
         time.sleep(2.1)
 
 
+def take_folder(tree):
+    """This process's own, for as long as it lives: the content tree it edits
+    and the sessions beside it. Two runs in one object directory deleted each
+    other's sessions, and failed as if the service had lost them. The lock is
+    the system's, so a run that is killed leaves none behind."""
+    os.makedirs(os.path.dirname(tree), exist_ok=True)
+    lock = open(tree + ".lock", "a+")
+    try:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("devstore-serve: another run is using %s: wait for it, or give this one its own "
+              "PLATFORM_OBJ_BASE" % os.path.dirname(tree), flush=True)
+        sys.exit(2)
+    return lock
+
+
 def sync_tree(source, tree):
-    """A private copy of the content tree where there is no rsync: what is
-    new or differs by size or time is copied, what the source lacks removed."""
+    """A private copy of the content tree: with rsync where there is one,
+    else what is new or differs by size or time is copied and what the source
+    lacks removed."""
+    if os.name != "nt" and shutil.which("rsync"):
+        os.makedirs(tree, exist_ok=True)
+        subprocess.check_call(["rsync", "-a", "--delete", source + "/", tree + "/"])
+        return
     seen = set()
     for root, dirs, files in os.walk(source):
         rel = os.path.relpath(root, source)
@@ -528,9 +555,10 @@ def main():
     ap.add_argument("--only", default="", help="sequence: the editor's sequence alone; pipe: a generator "
                     "under a service whose stdin is a pipe; pulled: a catch-up after content was pulled; reverted: files "
                     "reverted between sessions; catch-up: both; refused: a labelled revision's client edit (--world osrs243)")
-    ap.add_argument("--sync-from", default="", help="first make --tree a copy of this content tree (no rsync)")
+    ap.add_argument("--sync-from", default="", help="first make --tree a copy of this content tree")
     a = ap.parse_args()
     a.tree = os.path.abspath(a.tree)
+    held = take_folder(a.tree)  # noqa: F841  (held to the end of the run)
     if a.sync_from:
         sync_tree(os.path.abspath(a.sync_from), a.tree)
     # The thistle files are torirs's; refused edits osrs243's own records

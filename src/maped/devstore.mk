@@ -45,22 +45,20 @@ test-devstore-store:
 # service killed between two snapshots and started again takes the journal's
 # files into its first build; each generation lists what moved; the last one
 # is byte for byte a build from nothing (`torirspack verify`), and an edit
-# left off the list is caught. It edits the tree it is given: with rsync a
-# private copy under $(OBJ_DIR)/tmp/devstore_serve (synced, only what changed);
-# without, pass DEVSTORE_SERVE_TREE=<a COPY of the content tree>. Slow tier
-# (a first world build and two verifies: minutes).
+# left off the list is caught. It edits the tree it is given: a
+# private copy under $(OBJ_DIR)/tmp/devstore_serve (synced, only what changed),
+# or the one DEVSTORE_SERVE_TREE=<a COPY of the content tree> names. One run at
+# a time in a folder: a second is refused in a sentence. Slow tier (a first
+# world build and a dozen verifies: minutes, more on a loaded machine).
 DEVSTORE_SERVE_DIR = $(abspath $(OBJ_DIR))/tmp/devstore_serve
-DEVSTORE_SERVE_TREE ?= $(if $(shell command -v rsync 2>/dev/null),$(DEVSTORE_SERVE_DIR)/tree)
-.PHONY: test-devstore-serve test-devstore-serve-run
-test-devstore-serve:
-	@$(if $(DEVSTORE_SERVE_TREE),$(MAKE) --no-print-directory test-devstore-serve-run,echo "test-devstore-serve: SKIPPED: no rsync for a private copy of the tree; set DEVSTORE_SERVE_TREE = <a COPY of the content tree (the test edits it)>")
-test-devstore-serve-run: torirspack sscompile
+DEVSTORE_SERVE_TREE ?= $(DEVSTORE_SERVE_DIR)/tree
+.PHONY: test-devstore-serve
+test-devstore-serve: torirspack sscompile
 	@$(MAKE) --no-print-directory maped-world-tools-stamp
-	@if [ "$(DEVSTORE_SERVE_TREE)" = "$(DEVSTORE_SERVE_DIR)/tree" ]; then mkdir -p $(DEVSTORE_SERVE_TREE) && \
-		rsync -a --delete $(TORIRSSERVER_CONTENT_DIR)/ $(DEVSTORE_SERVE_TREE)/; fi
 	$(if $(filter Windows_NT,$(OS)),python,python3) $(REPO_ROOT)/tools/devstore_serve_check.py \
 		--torirspack $(abspath $(TORIRSPACK_BIN)) --sscompile $(abspath $(SSC_BIN)) --repo $(REPO_ROOT) \
-		--tree $(DEVSTORE_SERVE_TREE) --cache-base $(TORIRSSERVER_CACHE_BASE) --world torirs \
+		--tree $(DEVSTORE_SERVE_TREE) \
+		$(if $(filter $(DEVSTORE_SERVE_DIR)/tree,$(DEVSTORE_SERVE_TREE)),--sync-from $(TORIRSSERVER_CONTENT_DIR)) --cache-base $(TORIRSSERVER_CACHE_BASE) --world torirs \
 		--scratch $(DEVSTORE_SERVE_DIR)/scratch \
 		--python $(if $(filter Windows_NT,$(OS)),python,python3)
 
