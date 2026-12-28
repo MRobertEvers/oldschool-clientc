@@ -18,8 +18,8 @@
  *
  * THE RULES
  *
- *   A zone is immutable. It is cut into PARTS: runs of its records, whole, as
- *   many as TRSPK_ZONE_PART_BYTES holds, and each is baked once, into a small
+ *   A zone is immutable. It is cut into PARTS: whole records, those of a tile
+ *   together, as many as TRSPK_ZONE_PART_BYTES holds, and each is baked once, into a small
  *   CPU scratch block that is reused for the next, and sent once, whole, into a
  *   GPU buffer of its own, which is never written again. "No write into a
  *   buffer a frame may be drawing from" (trspk_bake.h) is structural here:
@@ -28,8 +28,8 @@
  *   zone is drawn only once its last part is up. A part is the unit of a frame's
  *   work: a zone of the busiest places is 4.5 MB, 2 ms in one call; a second
  *   write into one buffer waits for the first to have reached the GPU (Apple's
- *   GL, 50 to 500 ms); and a draw a part costs a frame 0.2 ms of its 2.7
- *   standing in Varrock (GL3, 741 parts against 229 zones, 2026-12-27).
+ *   GL, 50 to 500 ms). What the draws of 700 parts cost a frame against those of
+ *   230 zones is in trspk_zone.c (trspk_zone_cut_order).
  *
  *   Vertices are ZONE-LOCAL: a record is baked at its position relative to
  *   its zone's origin (the zone's south-west corner), and placed at draw time
@@ -307,13 +307,13 @@ struct TRSPK_ZoneRecord
     struct ToriDraw_Position position;
 };
 
-/* A run of a zone's records, in a buffer of its own. Its index in the table is
+/* A run of a zone's records by tile, in a buffer of its own. Its index in the table is
  * the lane's binding for it. */
 struct TRSPK_Part
 {
     uint32_t zone; /* TRSPK_ZONE_CAP: free */
     uint32_t next_free;
-    /* Of the zone's records. */
+    /* Of the zone's records, in the order it was cut in (TRSPK_Zone::cut). */
     uint32_t first_record;
     uint32_t record_count;
     /* Its GPU buffer (the back end's name, 0 none), the vertices that holds
@@ -367,6 +367,9 @@ struct TRSPK_Zone
     int* records;
     uint32_t record_count;
     uint32_t record_cap;
+    /* The same by tile: what the parts are runs of. */
+    int* cut;
+    uint32_t cut_cap;
     /* The vertices its records announce: its bake's cost. */
     uint64_t record_vertices;
     /* Its parts (indices into the table's), what each takes (as said to the

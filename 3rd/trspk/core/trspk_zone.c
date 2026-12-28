@@ -38,6 +38,7 @@ trspk_zone_table_free(struct TRSPK_ZoneTable* table)
     for( uint32_t z = 0u; z < TRSPK_ZONE_CAP; z++ )
     {
         TRSPK_FREE(table->zones[z].records);
+        TRSPK_FREE(table->zones[z].cut);
         TRSPK_FREE(table->zones[z].parts);
         TRSPK_FREE(table->zones[z].part_sizes);
     }
@@ -463,7 +464,48 @@ trspk_zone_part_new(
     return p;
 }
 
-/* Zone `z`, ENDed, into parts: whole records in order, as many as
+/* The zone's tile a record stands on, in the order of the cut: squares of tiles
+ * in squares (the bits of x and z in turn), so that a part is a patch of ground
+ * from wherever it is seen. */
+static uint32_t
+trspk_zone_record_tile(struct TRSPK_ZoneRecord const* record)
+{
+    int const last = TRSPK_ZONE_TILES - 1;
+    int const tile = TRSPK_ZONE_UNITS / TRSPK_ZONE_TILES;
+    int x = record->position.x / tile;
+    int z = record->position.z / tile;
+    x = x < 0 ? 0 : x > last ? last : x;
+    z = z < 0 ? 0 : z > last ? last : z;
+    return (uint32_t)((x & 1) | (z & 1) << 1 | (x & 2) << 1 | (z & 2) << 2 | (x & 4) << 2 | (z & 4) << 3);
+}
+
+/* Its records by tile, those of one in arrival order. A painter draws a tile at
+ * a time, and each change of part is a draw; and of a part that is a patch of
+ * ground, fewer are in view. In arrival order (the zone's ground, then its walls,
+ * then its locs) a frame in Varrock made 446 opaque draws in the painter and 468
+ * in the depth pass, by tile 291 and 271; with a buffer a zone 197 and 228 (GL3,
+ * 2026-12-27). */
+static void
+trspk_zone_cut_order(
+    struct TRSPK_ZoneTable const* table,
+    struct TRSPK_Zone* zone)
+{
+    uint32_t first[TRSPK_ZONE_TILES * TRSPK_ZONE_TILES + 1] = { 0u };
+    if( zone->record_count > zone->cut_cap )
+    {
+        zone->cut = (int*)TRSPK_REALLOC(zone->cut, (size_t)zone->record_cap * sizeof(*zone->cut));
+        assert(zone->cut);
+        zone->cut_cap = zone->record_cap;
+    }
+    for( uint32_t i = 0u; i < zone->record_count; i++ )
+        first[trspk_zone_record_tile(&table->records[zone->records[i]]) + 1u]++;
+    for( uint32_t t = 0u; t < TRSPK_ZONE_TILES * TRSPK_ZONE_TILES; t++ )
+        first[t + 1u] += first[t];
+    for( uint32_t i = 0u; i < zone->record_count; i++ )
+        zone->cut[first[trspk_zone_record_tile(&table->records[zone->records[i]])]++] = zone->records[i];
+}
+
+/* Zone `z`, ENDed, into parts: whole records by tile, as many as
  * TRSPK_ZONE_PART_BYTES holds, by the vertices they announce. (A Post-TFA
  * record's projector run comes on top, and hidden records and faces come off:
  * over 800 zones the bake was 0.99 of what was announced.) */
@@ -477,9 +519,10 @@ trspk_zone_cut(
     uint32_t const most = TRSPK_ZONE_PART_BYTES / bake->caps.vertex_bytes;
     uint32_t vertices = 0u;
     assert(zone->part_count == 0u);
+    trspk_zone_cut_order(table, zone);
     for( uint32_t i = 0u; i < zone->record_count; i++ )
     {
-        struct TRSPK_ZoneRecord* record = &table->records[zone->records[i]];
+        struct TRSPK_ZoneRecord* record = &table->records[zone->cut[i]];
         if( zone->part_count == 0u || vertices + record->vertex_count > most )
         {
             if( zone->part_count == zone->part_cap )

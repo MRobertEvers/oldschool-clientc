@@ -2416,6 +2416,56 @@ test_the_game_decides(void)
     fake_free(&f);
 }
 
+/* The records of a tile go together, whatever order they came in: the ground of
+ * every tile, then what stands on it. */
+static void
+test_cut_by_tile(void)
+{
+    struct Fake f;
+    struct TRSPK_Zone const* zone;
+    struct ToriDraw_ModelHandle model;
+    struct ToriDraw_Position position;
+    int seen[192] = { 0 };
+    int parts_of_tile = 0;
+    printf("TEST: a zone is cut by tile, not in the order its records came\n");
+    fake_init(&f);
+    memset(&model, 0, sizeof(model));
+    memset(&position, 0, sizeof(position));
+    trspk_zone_begin(&f.bake, 1, 1, 1u);
+    for( int i = 0; i < 192; i++ )
+    {
+        position.x = 64 + 128 * (i % 8);
+        position.z = 64 + 128 * (i / 8 % 8);
+        /* One stands over the zone's edge, as a large loc's middle may. */
+        if( i == 135 )
+            position.x += 128;
+        trspk_zone_add(&f.bake, 1, 1, i, 0, 0, 300u, model, &position);
+    }
+    trspk_zone_end(&f.bake, 1, 1);
+    zone = &f.bake.zones->zones[0];
+    CHECK(zone->part_count == 8u, "27 records of 300 a part (%u)", zone->part_count);
+    for( uint32_t p = 0u; p < zone->part_count; p++ )
+    {
+        struct TRSPK_Part const* part = trspk_zone_part(f.bake.zones, zone->parts[p]);
+        for( uint32_t i = part->first_record; i < part->first_record + part->record_count; i++ )
+        {
+            CHECK(trspk_zone_record(f.bake.zones, zone->cut[i])->part == zone->parts[p], "each knows its part");
+            seen[trspk_zone_record(f.bake.zones, zone->cut[i])->element_id]++;
+        }
+    }
+    for( int i = 0; i < 192; i++ )
+        CHECK(seen[i] == 1, "each is in one part, once");
+    for( int t = 0; t < 64; t++ )
+    {
+        uint32_t const a = trspk_zone_record(f.bake.zones, zone->records[t])->part;
+        uint32_t const b = trspk_zone_record(f.bake.zones, zone->records[t + 64])->part;
+        uint32_t const c = trspk_zone_record(f.bake.zones, zone->records[t + 128])->part;
+        parts_of_tile += 1 + (b != a) + (c != b);
+    }
+    CHECK(parts_of_tile <= 64 + 7, "a tile is in two parts only where one ends (%d over 64 tiles)", parts_of_tile);
+    fake_free(&f);
+}
+
 /* Any order of what a game does: zones begun, unbound, dropped, claimed and
  * kept, windows, losses. What is bound is up or on its way, never evicted; what
  * is found again has the buffers it had. */
@@ -3195,6 +3245,7 @@ main(void)
     test_held_zone_found_again();
     test_eviction_order();
     test_the_game_decides();
+    test_cut_by_tile();
     printf("TEST: any order of zones begun, unbound, dropped, claimed, kept and lost\n");
     for( uint64_t seed = 1u; seed <= 300u && g_failures < 20; seed++ )
         test_any_order(seed);

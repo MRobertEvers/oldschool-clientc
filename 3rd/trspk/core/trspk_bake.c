@@ -463,7 +463,7 @@ trspk_bake_record_next(struct TRSPK_ZoneTable const* table)
 {
     struct TRSPK_Zone const* zone = &table->zones[table->baking];
     struct TRSPK_Part const* part = &table->parts[zone->parts[table->baking_part]];
-    return table->baking_next < part->first_record + part->record_count ? zone->records[table->baking_next] : -1;
+    return table->baking_next < part->first_record + part->record_count ? zone->cut[table->baking_next] : -1;
 }
 
 /* The next record of the part under way, into the scratch after the ones
