@@ -305,6 +305,16 @@ take_message(void)
     return 1;
 }
 
+/* A millisecond for the system to carry what was sent, or a close, to the
+ * other end of a loopback socket: pumping alone, however often, does not wait. */
+static void
+breathe(void)
+{
+    struct timespec ts = { 0, 1000000 };
+
+    nanosleep(&ts, NULL);
+}
+
 /* The fake editor's end of the control link (below), -1 while none. */
 static int g_ed_fd;
 
@@ -406,15 +416,25 @@ await(
         }
         pump_once();
         if( spins > 50 )
-        {
-            struct timespec ts = { 0, 1000000 };
-
-            nanosleep(&ts, NULL);
-        }
+            breathe();
     }
     printf("  FAIL timed out waiting for %s %s\n", type, name);
     g_fail++;
     return 0;
+}
+
+/*
+ * Pump until the server has seen that every client's socket closed.
+ */
+static void
+pump_until_disconnected(void)
+{
+    for( int spins = 0; spins < 4000 && ToriRSServer_DebugClientConnected(&srv); spins++ )
+    {
+        ToriRSServer_DebugPump(&srv);
+        if( spins > 50 )
+            breathe();
+    }
 }
 
 /* Forget everything not yet waited for (between independent steps). */
@@ -919,7 +939,10 @@ static void
 pump_some(void)
 {
     for( int i = 0; i < 20; i++ )
+    {
         pump_once();
+        breathe();
+    }
 }
 
 /* The first id in the stopped event's hitBreakpointIds, or -1. */
@@ -1130,11 +1153,7 @@ ed_await(
         }
         ed_pump();
         if( spins > 50 )
-        {
-            struct timespec ts = { 0, 1000000 };
-
-            nanosleep(&ts, NULL);
-        }
+            breathe();
     }
     return 0;
 }
@@ -1186,7 +1205,10 @@ ed_latest_counts(uint32_t out[5])
     int got = 0;
 
     for( int i = 0; i < 5; i++ )
+    {
         ed_pump();
+        breathe();
+    }
     while( ed_await(TORIRSSERVER_CTL_FACT_DEBUG_STATE, p, sizeof(p), &len) )
     {
         got = 1;
@@ -1208,6 +1230,23 @@ ed_latest_counts(uint32_t out[5])
         }
     }
     return got;
+}
+
+/* Whether the editor is told a state whose count `at` is `least` to `most`:
+ * the newest it holds may be the one before, with the one meant still on its
+ * way. Each round takes a state, and ends at the wait for one that never comes. */
+static int
+ed_told_count(
+    int at,
+    uint32_t least,
+    uint32_t most)
+{
+    uint32_t counts[5];
+
+    while( ed_latest_counts(counts) )
+        if( counts[at] >= least && counts[at] <= most )
+            return 1;
+    return 0;
 }
 
 /* Connect the fake editor to the control link and say HELLO version 3. */
@@ -1390,7 +1429,6 @@ debugger_and_editor(const char* out_dir)
     char v4[4096];
     int dport;
     int bp_line = 3; /* v2..v4 dbg_inner: def_int $b = calc($a * 2); after $pad */
-    uint32_t counts[5];
     uint32_t scope = 9;
     uint32_t request;
 
@@ -1411,7 +1449,7 @@ debugger_and_editor(const char* out_dir)
     CHECK(call("configurationDone", NULL), "configurationDone");
 
     CHECK(ed_connect(47650), "an editor attaches on the control link, version 3");
-    CHECK(ed_latest_counts(counts) && counts[0] == 1, "the debug state reaches the editor: one DAP client");
+    CHECK(ed_told_count(0, 1, 1), "the debug state reaches the editor: one DAP client");
 
     /* Applied: B launches; its breakpoint is in a file newer than the build. */
     /* Each edit a different length: sscompile recompiles a file whose size or
@@ -1438,7 +1476,7 @@ debugger_and_editor(const char* out_dir)
     CHECK(await("event", "torirs/scriptsReloaded"), "client A, attached beside it, is told of the reload too");
     client_use(&b);
     CHECK(call("configurationDone", NULL), "B's configurationDone");
-    CHECK(ed_latest_counts(counts) && counts[0] == 2, "the editor hears two DAP clients");
+    CHECK(ed_told_count(0, 2, 2), "the editor hears two DAP clients");
 
     printf("a Submit while stepping\n");
     backlog_clear();
@@ -1452,7 +1490,7 @@ debugger_and_editor(const char* out_dir)
         top_frame(t, nm, sizeof(nm), &line, &frame_id);
         CHECK(line == bp_line && variable(locals_ref(frame_id), "$pad") == 55,
               "the launch's repack is what runs: the edited text");
-        CHECK(ed_latest_counts(counts) && counts[2] >= 1, "the editor hears of the held thread");
+        CHECK(ed_told_count(2, 1, UINT32_MAX), "the editor hears of the held thread");
         snprintf(args, sizeof(args), "{\"threadId\":%d}", t);
         CHECK(call("next", args) && await_stopped("step") == t, "step");
         fixture_pad(999, v4, sizeof(v4));
@@ -1544,7 +1582,10 @@ debugger_and_editor(const char* out_dir)
         sock_close(g_ed_fd);
         g_ed_fd = -1;
         for( int i = 0; i < 20; i++ )
+        {
             ToriRSServer_ControlTick(&srv);
+            breathe();
+        }
         CHECK(await("response", "attach") &&
                   ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "success"), 0) &&
                   repack_outcome_is("editorGone"),
@@ -1628,7 +1669,7 @@ debugger_and_editor(const char* out_dir)
             CHECK(npc->active && held_state(t) && !ToriRSServer_ScriptsSubjectRemoved(held_state(t)),
                   "the spawn's removal waits: the npc stands, its held script keeps its subject");
             CHECK(ToriRSServer_WorldWaitingCount() == 1, "one change waits on the halted zone");
-            CHECK(ed_latest_counts(counts) && counts[4] == 1, "the editor is told one change waits");
+            CHECK(ed_told_count(4, 1, 1), "the editor is told one change waits");
             if( round == 0 )
             {
                 struct EdBuf apply;
@@ -1639,8 +1680,12 @@ debugger_and_editor(const char* out_dir)
                 ed_u32(&apply, 0);
                 ed_u32(&apply, 0);
                 ed_send(TORIRSSERVER_CTL_APPLY_PENDING, &apply);
-                for( int i = 0; i < 5; i++ )
+                for( int spins = 0; spins < 4000 && ToriRSServer_WorldWaitingCount() != 0; spins++ )
+                {
                     ed_pump();
+                    if( spins > 50 )
+                        breathe();
+                }
                 CHECK(ToriRSServer_WorldWaitingCount() == 0, "Apply now applies the removal under the halt");
                 CHECK(held_state(t) && ToriRSServer_ScriptsSubjectRemoved(held_state(t)),
                       "and its held thread is marked subject removed");
@@ -1658,12 +1703,15 @@ debugger_and_editor(const char* out_dir)
                 CHECK(held_count() == 0 && !TORIRSSERVER_DEBUG_HALTED(&srv, 3501, 3501, 0),
                       "its hold is let go (the script parks on its npc_delay)");
                 for( int i = 0; i < 3; i++ )
+                {
                     ed_pump();
+                    breathe();
+                }
                 ToriRSServer_WorldNpcReap(&srv);
                 CHECK(!npc->active, "once its zone resumes, the waiting removal applies at the tick boundary");
                 CHECK(npc->active_script == NULL, "and the script parked on the npc goes with it");
                 CHECK(ToriRSServer_WorldWaitingCount() == 0, "the waiting set is empty");
-                CHECK(ed_latest_counts(counts) && counts[4] == 0, "and the editor is told so");
+                CHECK(ed_told_count(4, 0, 0), "and the editor is told so");
             }
             ToriRSServer_WorldNpcReap(&srv);
         }
@@ -2673,8 +2721,7 @@ main(
         /* VS Code is gone, not only detached: its socket is closed. */
         sock_close(g_fd);
         g_fd = -1;
-        for( int i = 0; i < 10 && ToriRSServer_DebugClientConnected(&srv); i++ )
-            ToriRSServer_DebugPump(&srv);
+        pump_until_disconnected();
         CHECK(!ToriRSServer_DebugClientConnected(&srv), "no DAP client is attached");
         game_request(admin, TORIRS_CONTROL_DEBUG_BREAK_NPC, npc_index, 0, 0);
         live_before = srv.script_env->live_states;
@@ -2698,8 +2745,7 @@ main(
         CHECK(call("torirs/pauseZone", "{\"x\":3400,\"z\":3400,\"level\":0}"), "and pauses a zone itself");
         sock_close(g_fd);
         g_fd = -1;
-        for( int i = 0; i < 10 && ToriRSServer_DebugClientConnected(&srv); i++ )
-            ToriRSServer_DebugPump(&srv);
+        pump_until_disconnected();
         CHECK(!ToriRSServer_DebugClientConnected(&srv), "the last client is gone");
         CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3100, 3100, 0), "the game's Debug-pause stays");
         CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 3400, 3400, 0), "the client's own pause went with it");
