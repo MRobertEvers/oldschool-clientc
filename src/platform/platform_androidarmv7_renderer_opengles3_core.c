@@ -2772,7 +2772,7 @@ es3_world_block_upload(struct TRSPK_Renderer_ES3* renderer)
         glBindBufferBase(GL_UNIFORM_BUFFER, ES3_WORLD_BLOCK_BINDING, renderer->world_ubo);
     }
     memcpy(block, renderer->model_view_projection, 16u * sizeof(float));
-    block[16] = (float)fmod(renderer->frame_clock, 128.0);
+    block[16] = (float)(ToriDraw_SceneTexState(renderer->scene)->scroll_cycles % 128u);
     block[17] = renderer->world_block_osrs_depth;
     block[18] = 0.0f;
     block[19] = 0.0f;

@@ -3055,7 +3055,7 @@ upload_world_ubo(
     TRSPK_UboWorld u = { 0 };
     memcpy(u.modelViewMatrix, view, sizeof(float) * 16u);
     memcpy(u.projectionMatrix, proj, sizeof(float) * 16u);
-    u.uClock = (float)renderer->frame_clock;
+    u.uClock = (float)ToriDraw_SceneTexState(renderer->scene)->scroll_cycles;
     u.uAtlasDim = (float)renderer->atlas_dim;
     u.uAtlasSlots = (float)renderer->tex_cap;
     u.uDepthBias = depth_mode;
@@ -5728,7 +5728,7 @@ gl3_upload_widget_ubo(
     TRSPK_UboWorld u = { 0 };
     memcpy(u.modelViewMatrix, model_view, sizeof(float) * 16u);
     memcpy(u.projectionMatrix, projection, sizeof(float) * 16u);
-    u.uClock = (float)renderer->frame_clock;
+    u.uClock = (float)ToriDraw_SceneTexState(renderer->scene)->scroll_cycles;
     u.uAtlasDim = (float)renderer->atlas_dim;
     u.uAtlasSlots = (float)renderer->tex_cap;
     gl3_set_world_uniforms(renderer, &u);

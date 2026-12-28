@@ -530,13 +530,24 @@ d3d9_bind_atlas(struct ToriPlatformWin32_Renderer_D3D9* renderer)
         renderer->device, 0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
 }
 
+/* The clock the animated textures scroll by. The rates are in 128ths of a
+ * texture a cycle, so the scroll is whole again every 128. */
+static float
+d3d9_texture_cycles(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    assert(renderer);
+    assert(renderer->scene);
+    return (float)(ToriDraw_SceneTexState(renderer->scene)->scroll_cycles % 128u);
+}
+
 static void
 d3d9_bind_animated(struct ToriPlatformWin32_Renderer_D3D9* renderer, int tex_id)
 {
     struct ToriDraw_Texture* texture = NULL;
     float amount_u = 0.0f;
     float amount_v = 0.0f;
-    if( tex_id >= 0 && tex_id < TORIDRAW_TEXTURE_ID_CAPACITY && renderer->scene )
+    float const cycles = d3d9_texture_cycles(renderer);
+    if( tex_id >= 0 && tex_id < TORIDRAW_TEXTURE_ID_CAPACITY )
         texture = ToriDraw_TextureMapGet(
             &ToriDraw_SceneTexState(renderer->scene)->texture_map, tex_id);
     if( texture )
@@ -557,10 +568,9 @@ d3d9_bind_animated(struct ToriPlatformWin32_Renderer_D3D9* renderer, int tex_id)
         0,
         D3DSAMP_ADDRESSV,
         amount_v != 0.0f ? D3DTADDRESS_WRAP : D3DTADDRESS_CLAMP);
-    d3d9_apply_texture_scroll(
-        renderer->device, amount_u, amount_v, (float)renderer->frame_clock);
-    renderer->texture_scroll[0] = fmodf((float)renderer->frame_clock * amount_u, 1.0f);
-    renderer->texture_scroll[1] = fmodf((float)renderer->frame_clock * amount_v, 1.0f);
+    d3d9_apply_texture_scroll(renderer->device, amount_u, amount_v, cycles);
+    renderer->texture_scroll[0] = fmodf(cycles * amount_u, 1.0f);
+    renderer->texture_scroll[1] = fmodf(cycles * amount_v, 1.0f);
 }
 
 void
@@ -572,14 +582,15 @@ d3d9_texture_scroll_of(
     struct ToriDraw_Texture* texture = NULL;
     float amount_u = 0.0f;
     float amount_v = 0.0f;
-    if( tex_id >= 0 && tex_id < TORIDRAW_TEXTURE_ID_CAPACITY && renderer->scene )
+    float const cycles = d3d9_texture_cycles(renderer);
+    if( tex_id >= 0 && tex_id < TORIDRAW_TEXTURE_ID_CAPACITY )
         texture = ToriDraw_TextureMapGet(
             &ToriDraw_SceneTexState(renderer->scene)->texture_map, tex_id);
     if( texture )
         d3d9_texture_animation_offsets(
             texture->animation_direction, texture->animation_speed, &amount_u, &amount_v);
-    out_scroll[0] = fmodf((float)renderer->frame_clock * amount_u, 1.0f);
-    out_scroll[1] = fmodf((float)renderer->frame_clock * amount_v, 1.0f);
+    out_scroll[0] = fmodf(cycles * amount_u, 1.0f);
+    out_scroll[1] = fmodf(cycles * amount_v, 1.0f);
 }
 
 static bool
@@ -7668,7 +7679,6 @@ d3d9_frame_begin(
     renderer->has_3d = false;
     renderer->in3d = false;
     renderer->in2d = false;
-    renderer->frame_clock += 1.0;
     ToriRS_FrameBegin(frame);
     return true;
 }

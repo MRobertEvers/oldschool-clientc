@@ -430,7 +430,6 @@ struct ToriPlatformWin32_Renderer_D3D9
     struct ToriRS_RenderCommand_Begin3D cur_3d;
     bool has_3d;
     bool in3d;
-    double frame_clock;
     /* The bound world texture's scroll, as D3DTS_TEXTURE0 offsets it. */
     float texture_scroll[2];
 

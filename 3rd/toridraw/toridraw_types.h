@@ -1018,6 +1018,10 @@ struct ToriDraw_EventQueue
 struct ToriDraw_TextureState
 {
     struct ToriDraw_TextureMap texture_map;
+    /* How many client cycles the animated textures have scrolled. A renderer
+     * that scrolls in its shader reads it as its clock; one that samples the
+     * texels has them rotated by as many (ToriDraw_TextureMapAnimate). */
+    uint32_t scroll_cycles;
 };
 
 struct ToriDraw_SkeletalAnim;

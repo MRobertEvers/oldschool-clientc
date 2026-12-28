@@ -114,7 +114,7 @@ App_WorldDrainEntityRemoved(struct App* app)
  * Whether the water and lava texels are scrolled on the CPU this cycle.
  *
  * The GPU renderers (GLES2, GL3, D3D9) animate a texture in the shader from a
- * per-vertex scroll rate and a frame clock; they upload the texels once and
+ * per-vertex scroll rate and the scene's scroll_cycles; they upload the texels once and
  * never read them again, so ToriDraw_TextureMapAnimate's per-cycle rotate of
  * every animated texture (128 KB of traffic per 128x128 texture) was dead
  * work on those lanes. The software rasteriser samples the texels directly
@@ -326,7 +326,11 @@ app_world_frame(
         app_world_tick_animations(app);
 
     /* Texture scroll (water/lava): dat2 texture defs carry direction/speed;
-     * the map advances them per elapsed cycle (v1 runescape.c:3893). */
+     * the map advances them per elapsed cycle (v1 runescape.c:3893). Counted
+     * here for every renderer, so water runs at one speed whatever draws it
+     * and however many frames are drawn. */
+    if( cycles > 0 )
+        ToriDraw_SceneTexState(app->scene)->scroll_cycles += (uint32_t)cycles;
     if( cycles > 0 && app_texture_anim_on_cpu(app) )
     {
         struct ToriDraw_TextureState* tex_state = ToriDraw_SceneTexState(app->scene);
