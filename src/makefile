@@ -1823,6 +1823,14 @@ cd $(2) && $(CC) -r -nostdlib -fno-lto -o $(abspath $(3)).tmp @ltrans.rsp @plain
 mv -f $(3).tmp $(3)
 cd $(2) && rm -f lt.o.* lt.log objs.rsp ltrans.rsp claimed.txt plain.rsp
 endef
+else ifeq ($(PLATFORM),macos)
+# Apple's ld, not gcc's: `-r` over LTO objects compiles them and writes a plain
+# object, with no flag to say so (clang refuses gcc's -flinker-output). And the
+# objects are named on the line, which holds them here: macOS' make, 3.81, has
+# no $(file) and would write no response file, without a word.
+define maped_prelink
+$(CC) $(CFLAGS) -r -o $(3).tmp $(1) && mv -f $(3).tmp $(3)
+endef
 else
 define maped_prelink
 $(file >$(3).rsp,$(1))
