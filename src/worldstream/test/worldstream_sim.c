@@ -9,9 +9,9 @@
  *                                    have been, more than a frame in 20,000 is
  *                                    over (not 8x above 60 Hz: hopeless()), or
  *                                    GPU or game are OVER_MB over one picture.
- *                                    With 150 seeds: no refresh, and 28 of 2.2
- *                                    million, by 2.1 ms at the most: a unit that
- *                                    took more than eight times what was learned
+ *                                    With 60 seeds: no refresh, 13 of 788,772
+ *                                    frames (a unit that took more than eight
+ *                                    times what was learned), 20 MB
  *   worldstream_sim all [seeds]      the tables of build/coop_design_private/notes/
  *                                    31_world_stream_built.md: scenarios, parts,
  *                                    ahead, memory, back, packets, starved,
