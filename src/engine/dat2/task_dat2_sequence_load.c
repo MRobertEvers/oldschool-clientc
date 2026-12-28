@@ -55,8 +55,8 @@ create_decode(struct Task_Dat2SequenceLoad* self)
 
     if( at < 0 )
         return NULL;
-    return CreateTask_SealedNow(self->provider->coop, COOP_KIND_SEQUENCE_DECODE, (uint64_t)self->seq_id + 1u,
-        CoopSequenceDecode_In(CacheProvider_Profile(self->provider), self->seq_id, Dat2Group_Member(self->group, at),
+    return CreateTask_SealedNow(self->provider->task_workers, TASK_KIND_SEQUENCE_DECODE, (uint64_t)self->seq_id + 1u,
+        TaskSequenceDecode_In(CacheProvider_Profile(self->provider), self->seq_id, Dat2Group_Member(self->group, at),
             Dat2Group_MemberSize(self->group, at)),
         &self->answer);
 }
@@ -92,7 +92,7 @@ Task_Dat2SequenceLoad_Step(
 {
     struct Task_Dat2SequenceLoad* self = (struct Task_Dat2SequenceLoad*)base;
     struct ToriRS_Task* decode;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     PT_BEGIN(&self->pt);
     find_record(self);
@@ -112,8 +112,8 @@ Task_Dat2SequenceLoad_Step(
     /* A loc change and its LOC_ANIM in one tick load one sequence twice: they
      * share the decode, and the first registered it. */
     if( !ToriDraw_SceneAnimationHas(self->scene, self->seq_id) )
-        add_to_scene(self, part ? CoopSequenceDecode_Open(part) : NULL);
-    CoopParcel_Free(part);
+        add_to_scene(self, part ? TaskSequenceDecode_Open(part) : NULL);
+    TaskParcel_Free(part);
     PT_END(&self->pt);
 }
 

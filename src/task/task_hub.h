@@ -1,5 +1,5 @@
-#ifndef COOP_HUB_H
-#define COOP_HUB_H
+#ifndef TASK_HUB_H
+#define TASK_HUB_H
 
 /*
  * HUB: the arrows between the modules. It moves every message from the port it
@@ -9,8 +9,8 @@
  *
  *   owner's desk --RUN,URGENT,CANCEL--> dispatch --> a loop, here or carried
  *   a loop --PART--> dispatch --> the owner's desk
- *   a loop --ASK--> store ... CoopStore_NextRead, CoopStore_Arrive --> loops
- *   a loop --NEED,LET_GO--> to_library ... CoopHub_Have --> that loop
+ *   a loop --ASK--> store ... TaskStore_NextRead, TaskStore_Arrive --> loops
+ *   a loop --NEED,LET_GO--> to_library ... TaskHub_Have --> that loop
  *
  * Uses: carrier, desk, dispatch, loop, store, and what they use.
  */
@@ -21,75 +21,75 @@
 #include "task/task_loop.h"
 #include "task/task_store.h"
 
-#define COOP_OWNERS_MAX 4
+#define TASK_OWNERS_MAX 4
 
-struct CoopHub
+struct TaskHub
 {
-    struct CoopLoop here;
-    struct CoopDispatch dispatch;
-    struct CoopStore store;
-    struct CoopDesk* desks[COOP_OWNERS_MAX];
+    struct TaskLoop here;
+    struct TaskDispatch dispatch;
+    struct TaskStore store;
+    struct TaskDesk* desks[TASK_OWNERS_MAX];
     /* For the library on this thread, each from its `loop`: what the tasks here
      * need, and what a worker's library has not got. */
-    struct CoopPort to_library;
+    struct TaskPort to_library;
     /* NULL: no workers. */
-    struct CoopCarrier* carrier;
-    int lost[COOP_LOOPS_MAX];
+    struct TaskCarrier* carrier;
+    int lost[TASK_LOOPS_MAX];
     /* Something was sent to it: it has been started. */
-    int used[COOP_LOOPS_MAX];
+    int used[TASK_LOOPS_MAX];
 };
 
 /* `room_here`, `archive_here`: what the tasks on this thread may hold
  * together, and what its archive may keep unused. `carrier` is borrowed. */
 void
-CoopHub_Init(
-    struct CoopHub* hub,
-    struct CoopSealedKind const* kinds,
+TaskHub_Init(
+    struct TaskHub* hub,
+    struct TaskSealedKind const* kinds,
     int kind_count,
     size_t room_here,
     size_t archive_here,
-    struct CoopCarrier* carrier);
+    struct TaskCarrier* carrier);
 
 /* `desk`, borrowed, is its owner's. */
 void
-CoopHub_AddDesk(
-    struct CoopHub* hub,
-    struct CoopDesk* desk);
+TaskHub_AddDesk(
+    struct TaskHub* hub,
+    struct TaskDesk* desk);
 
 /* Take what the workers sent, and find one that died: once a frame, for a
  * worker's lock is taken. Returns how many messages came. */
 int
-CoopHub_Listen(struct CoopHub* hub);
+TaskHub_Listen(struct TaskHub* hub);
 
 /* Move messages until there are none. What the store lacks is the caller's to
  * read. Returns how many moved. */
 int
-CoopHub_Turn(struct CoopHub* hub);
+TaskHub_Turn(struct TaskHub* hub);
 
 /* One unit of `run`, then a turn. */
 void
-CoopHub_Step(
-    struct CoopHub* hub,
-    struct CoopRun* run);
+TaskHub_Step(
+    struct TaskHub* hub,
+    struct TaskRun* run);
 
 /* The library's answer to one of to_library's, for `have.loop`. Takes its
  * parcel. */
 void
-CoopHub_Have(
-    struct CoopHub* hub,
-    struct CoopMsg have);
+TaskHub_Have(
+    struct TaskHub* hub,
+    struct TaskMsg have);
 
 /* Take `key` off the shelf, and out of every loop that has it. */
 void
-CoopHub_Unshelve(
-    struct CoopHub* hub,
+TaskHub_Unshelve(
+    struct TaskHub* hub,
     uint64_t key);
 
 /* The cache changed: every loop forgets what it has of it. */
 void
-CoopHub_Forget(struct CoopHub* hub);
+TaskHub_Forget(struct TaskHub* hub);
 
 void
-CoopHub_Clear(struct CoopHub* hub);
+TaskHub_Clear(struct TaskHub* hub);
 
 #endif

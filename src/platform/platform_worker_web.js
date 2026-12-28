@@ -160,7 +160,7 @@ mergeInto(LibraryManager.library, {
     const rec = TORIRS_WORKER.workers.get(handle);
     /* The copy out of this heap; the C block is this side's to free. */
     const buf = HEAPU8.slice(wire, wire + size).buffer;
-    _CoopWire_Free(wire);
+    _TaskWire_Free(wire);
     if (!rec || rec.state === 2) { return; }
     /* A new cache generation on the page (its key changed): the worker reads
      * the new one from this message on. */
@@ -180,7 +180,7 @@ mergeInto(LibraryManager.library, {
     const buf = rec.inbox.shift();
     /* The copy into this heap. HEAPU8 is read after the allocation: a heap
      * that grew replaced the view. */
-    const ptr = _CoopWire_NewUninit(buf.byteLength);
+    const ptr = _TaskWire_NewUninit(buf.byteLength);
     HEAPU8.set(new Uint8Array(buf), ptr);
     return ptr;
   },

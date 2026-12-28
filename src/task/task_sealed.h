@@ -1,5 +1,5 @@
-#ifndef COOP_SEALED_H
-#define COOP_SEALED_H
+#ifndef TASK_SEALED_H
+#define TASK_SEALED_H
 
 /*
  * SEALED: all that a sealed task can see. A sealed task is begun once and then
@@ -11,10 +11,10 @@
  * A library of kinds includes this and nothing of the runtime.
  *
  * A step (task/task_step.h) says MORE after a unit of work; WAIT when it asked for
- * bytes (CoopSealed_Ask), for records (`need`), or for what another task makes
- * (CoopSealed_WaitForKept); and DONE when it is over, what is in `emit`, if anything,
+ * bytes (TaskSealed_Ask), for records (`need`), or for what another task makes
+ * (TaskSealed_WaitForKept); and DONE when it is over, what is in `emit`, if anything,
  * being the last part. One that did not do what it was for says so as it ends
- * (CoopSealed_Fail, CoopSealed_Lacks).
+ * (TaskSealed_Fail, TaskSealed_Lacks).
  *
  * Uses: port (for the statuses), parcel, task_step.
  */
@@ -27,30 +27,30 @@
 #include <stdint.h>
 
 /* The most a task may ask for at once. */
-#define COOP_ASKS_MAX 32
+#define TASK_ASKS_MAX 32
 
-struct CoopAnswer
+struct TaskAnswer
 {
-    enum CoopStatus status;
-    /* Read-only. NULL unless COOP_OK. */
-    struct CoopParcel const* parcel;
+    enum TaskStatus status;
+    /* Read-only. NULL unless TASK_OK. */
+    struct TaskParcel const* parcel;
     /* What a task before this one made of it, or left empty for this one to
      * fill in: the same bytes make the same thing, so whether it was there
      * changes nothing but the time. */
-    struct CoopKept* kept;
+    struct TaskKept* kept;
     /* Another task, further on than this one, is making it. */
     int making;
 };
 
-struct CoopSealed
+struct TaskSealed
 {
-    struct CoopParcel const* in;
+    struct TaskParcel const* in;
     void* state;
     /* To the last asks, in the order asked. They stay until the task asks
      * again or ends. */
-    struct CoopAnswer answers[COOP_ASKS_MAX];
+    struct TaskAnswer answers[TASK_ASKS_MAX];
     int answer_count;
-    uint64_t asks[COOP_ASKS_MAX];
+    uint64_t asks[TASK_ASKS_MAX];
     int ask_count;
     /*
      * RECORDS: what the cache holds, decoded, too many to ask for one by one.
@@ -60,24 +60,24 @@ struct CoopSealed
      * before; `have` is what the library answers besides, this time. A record
      * that cannot be had is not there.
      */
-    struct CoopParcel* need;
-    struct CoopParcel const* have;
+    struct TaskParcel* need;
+    struct TaskParcel const* have;
     void* library;
-    /* How it ended: COOP_OK, it did what it was for. */
-    enum CoopStatus ended;
+    /* How it ended: TASK_OK, it did what it was for. */
+    enum TaskStatus ended;
     /* It waits for what another task keeps with its first answer. */
     int waits_for_kept;
-    /* With COOP_NOT_RESIDENT: what is lacking, a number of the library's words, for
+    /* With TASK_NOT_RESIDENT: what is lacking, a number of the library's words, for
      * whoever counts them; 0: another task said. */
     int lacks;
     /* Set by a step that begins to make what is kept with the first answer, for
      * what is too dear to be made twice at once: over when that is there. */
     int making;
     /* Set by a step: one part of the result, taken when the step returns. It may
-     * be an answer, held once more (CoopParcel_Hold). */
-    struct CoopParcel* emit;
+     * be an answer, held once more (TaskParcel_Hold). */
+    struct TaskParcel* emit;
     /* How much the next step is to do, of a kind whose steps can be cut
-     * (CoopSealedKind::work_most): what the one that steps it has time for. */
+     * (TaskSealedKind::work_most): what the one that steps it has time for. */
     uint64_t work;
     /* How much is left, for a kind of which the one with the least goes first
      * (`small_first`), and whose last step asks for no more. 0: not known. */
@@ -86,7 +86,7 @@ struct CoopSealed
     int away;
 };
 
-struct CoopSealedKind
+struct TaskSealedKind
 {
     char const* name;
     /* Its state's bytes: zeroed at the start. */
@@ -97,7 +97,7 @@ struct CoopSealedKind
      * have to make it again: a worker with less room is given none. */
     size_t loop_bytes;
     /* A worker's library may lack what this thread's has: a task that ends
-     * COOP_NOT_RESIDENT on a worker is run again, once, on this thread, and
+     * TASK_NOT_RESIDENT on a worker is run again, once, on this thread, and
      * whoever started it hears nothing of it. */
     int else_here;
     /* How many times it may wait for bytes that are not here. A task that
@@ -117,9 +117,9 @@ struct CoopSealedKind
     int feeds_tasks;
     /* Once, where it runs: its state made, its first asks. A unit of work like
      * any other. */
-    enum ToriRS_TaskStep (*begin)(struct CoopSealed* self);
+    enum ToriRS_TaskStep (*begin)(struct TaskSealed* self);
     /* From then on. NULL: `begin` ends it. */
-    enum ToriRS_TaskStep (*step)(struct CoopSealed* self);
+    enum ToriRS_TaskStep (*step)(struct TaskSealed* self);
     /* Free what the state holds, wherever the task stopped. NULL: nothing. */
     void (*free)(void* state);
     /* Make the tables of the libraries it calls, on the thread that starts
@@ -129,25 +129,25 @@ struct CoopSealedKind
 
 /* Over, and it failed. */
 static inline enum ToriRS_TaskStep
-CoopSealed_Fail(struct CoopSealed* self)
+TaskSealed_Fail(struct TaskSealed* self)
 {
-    self->ended = COOP_FAILED;
+    self->ended = TASK_FAILED;
     return TORIRS_STEP_DONE;
 }
 
 /* Over: what it needs is not where this loop looks. */
 static inline enum ToriRS_TaskStep
-CoopSealed_Lacks(struct CoopSealed* self)
+TaskSealed_Lacks(struct TaskSealed* self)
 {
-    self->ended = COOP_NOT_RESIDENT;
+    self->ended = TASK_NOT_RESIDENT;
     return TORIRS_STEP_DONE;
 }
 
 /* Another task makes what this one wants kept with its first answer (struct
- * CoopAnswer `making`): it goes on when that is there, or when that task ended
+ * TaskAnswer `making`): it goes on when that is there, or when that task ended
  * without it. */
 static inline enum ToriRS_TaskStep
-CoopSealed_WaitForKept(struct CoopSealed* self)
+TaskSealed_WaitForKept(struct TaskSealed* self)
 {
     self->waits_for_kept = 1;
     return TORIRS_STEP_WAIT;
@@ -155,11 +155,11 @@ CoopSealed_WaitForKept(struct CoopSealed* self)
 
 /* Ask for all that can be named now, then return TORIRS_STEP_WAIT. */
 static inline void
-CoopSealed_Ask(
-    struct CoopSealed* self,
+TaskSealed_Ask(
+    struct TaskSealed* self,
     uint64_t key)
 {
-    assert(self->ask_count < COOP_ASKS_MAX);
+    assert(self->ask_count < TASK_ASKS_MAX);
     self->asks[self->ask_count++] = key;
 }
 

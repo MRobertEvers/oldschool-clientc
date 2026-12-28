@@ -1,5 +1,5 @@
-#ifndef COOP_SIM_CARRIERS_H
-#define COOP_SIM_CARRIERS_H
+#ifndef TASK_SIM_CARRIERS_H
+#define TASK_SIM_CARRIERS_H
 
 /*
  * Two carriers for the simulation. Both give the worker its own copy of every
@@ -14,37 +14,37 @@
 #include "task/task_carrier.h"
 #include "task/task_loop.h"
 
-struct CoopCarrier*
+struct TaskCarrier*
 SimShuffled_New(
     int workers,
-    struct CoopSealedKind const* kinds,
+    struct TaskSealedKind const* kinds,
     int kind_count,
     uint32_t seed);
 
 /* A few units of the loops, and a few deliveries. */
 void
-SimShuffled_Go(struct CoopCarrier* carrier);
+SimShuffled_Go(struct TaskCarrier* carrier);
 
 void
 SimShuffled_Kill(
-    struct CoopCarrier* carrier,
+    struct TaskCarrier* carrier,
     int loop);
 
 void
-SimShuffled_Free(struct CoopCarrier* carrier);
+SimShuffled_Free(struct TaskCarrier* carrier);
 
-struct CoopCarrier*
+struct TaskCarrier*
 SimThreads_New(
     int workers,
-    struct CoopSealedKind const* kinds,
+    struct TaskSealedKind const* kinds,
     int kind_count);
 
 void
 SimThreads_Kill(
-    struct CoopCarrier* carrier,
+    struct TaskCarrier* carrier,
     int loop);
 
 void
-SimThreads_Free(struct CoopCarrier* carrier);
+SimThreads_Free(struct TaskCarrier* carrier);
 
 #endif

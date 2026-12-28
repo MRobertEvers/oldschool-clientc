@@ -9,12 +9,12 @@ int
 main(void)
 {
     struct timespec const nap = { 0, 2000000 };
-    uint64_t const start = CoopClock_NowUs();
+    uint64_t const start = TaskClock_NowUs();
     uint64_t end;
 
     nanosleep(&nap, NULL);
-    end = CoopClock_NowUs();
+    end = TaskClock_NowUs();
     CHECK(end >= start + 2000u, "2 ms are 2,000 at least");
     CHECK(end < start + 60000000u, "and not a minute");
-    return test_end("coop_clock");
+    return test_end("task_clock");
 }

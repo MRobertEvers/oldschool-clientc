@@ -1,5 +1,5 @@
-#ifndef COOP_FETCH_H
-#define COOP_FETCH_H
+#ifndef TASK_FETCH_H
+#define TASK_FETCH_H
 
 /*
  * FETCH: one key of the store, read through a task's IO item. Which of the two
@@ -13,31 +13,31 @@
 #include <stdint.h>
 
 /* What reading a key needs of the platform's key store. */
-struct CoopFetchKey
+struct TaskFetchKey
 {
     int known;
     int32_t words[4];
 };
 
-/* 1: ask for the key of the map square first (CoopFetch_AskKey), and take it
+/* 1: ask for the key of the map square first (TaskFetch_AskKey), and take it
  * when it has come. */
 int
-CoopFetch_NeedsKey(uint64_t key);
+TaskFetch_NeedsKey(uint64_t key);
 
 void
-CoopFetch_AskKey(
+TaskFetch_AskKey(
     struct ToriRS_IODoor* door,
     struct ToriRS_IOAsk* ask,
     uint64_t key);
 
-/* COOP_OK also for a square nobody has a key for: some are not encrypted. */
-enum CoopStatus
-CoopFetch_TakeKey(
+/* TASK_OK also for a square nobody has a key for: some are not encrypted. */
+enum TaskStatus
+TaskFetch_TakeKey(
     struct ToriRS_IOAsk* ask,
-    struct CoopFetchKey* square);
+    struct TaskFetchKey* square);
 
 void
-CoopFetch_Ask(
+TaskFetch_Ask(
     struct ToriRS_IODoor* door,
     struct ToriRS_IOAsk* ask,
     uint64_t key);
@@ -45,19 +45,19 @@ CoopFetch_Ask(
 /* The answer, the caller's, or NULL and why: what the executor read, as it is, lent.
  * A dat2 group is as it is stored, and says that it is encrypted with `square`'s key
  * when there is one. */
-struct CoopParcel*
-CoopFetch_Take(
+struct TaskParcel*
+TaskFetch_Take(
     struct ToriRS_IOAsk* ask,
     uint64_t key,
-    struct CoopFetchKey const* square,
-    enum CoopStatus* status);
+    struct TaskFetchKey const* square,
+    enum TaskStatus* status);
 
 /* `square`'s key does not open what it is said to: the platform is to use another. */
 void
-CoopFetch_RefuseKey(
+TaskFetch_RefuseKey(
     struct ToriRS_IODoor* door,
     struct ToriRS_IOAsk* ask,
     uint64_t key,
-    struct CoopFetchKey const* square);
+    struct TaskFetchKey const* square);
 
 #endif

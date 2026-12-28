@@ -30,17 +30,17 @@ enum
 
 /* ---- what is needed ------------------------------------------------------- */
 
-static struct CoopWorldWindow const*
-window_of(struct CoopSealed const* self)
+static struct TaskWorldWindow const*
+window_of(struct TaskSealed const* self)
 {
-    return COOP_PARCEL_READ_ROOT(self->answers[0].parcel, struct CoopWorldWindow);
+    return TASK_PARCEL_READ_ROOT(self->answers[0].parcel, struct TaskWorldWindow);
 }
 
 /* `count` records of one kind, in the maker's ids. */
 static enum ToriRS_TaskStep
 need_records(
-    struct CoopSealed* self,
-    struct CoopWorldState const* state,
+    struct TaskSealed* self,
+    struct TaskWorldState const* state,
     int count,
     int kind,
     int variant)
@@ -48,40 +48,40 @@ need_records(
     struct CacheLibraryNeed head = { .cache = window_of(self)->need.cache,
                                      .what = CACHE_LIBRARY_RECORDS,
                                      .record_count = count };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
     int const* const ids = WorldMaker_Ids(state->maker);
     struct CacheLibraryRecord* records;
 
     assert(count > 0);
     assert(count <= WORLD_MAKER_IDS);
-    head.records = CoopLayout_Add(&layout, (size_t)count * sizeof(*records));
-    self->need = CoopParcel_New(&layout);
-    CoopParcel_Write(self->need, at, &head, sizeof(head));
-    records = COOP_PARCEL_AT(self->need, head.records, struct CacheLibraryRecord);
+    head.records = TaskLayout_Add(&layout, (size_t)count * sizeof(*records));
+    self->need = TaskParcel_New(&layout);
+    TaskParcel_Write(self->need, at, &head, sizeof(head));
+    records = TASK_PARCEL_AT(self->need, head.records, struct CacheLibraryRecord);
     for( int i = 0; i < count; i++ )
         records[i] = (struct CacheLibraryRecord){ kind, ids[i], variant };
     return TORIRS_STEP_WAIT;
 }
 
 static enum ToriRS_TaskStep
-need_window(struct CoopSealed* self)
+need_window(struct TaskSealed* self)
 {
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(struct CacheLibraryNeed));
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(struct CacheLibraryNeed));
 
-    self->need = CoopParcel_New(&layout);
-    CoopParcel_Write(self->need, at, &window_of(self)->need, sizeof(struct CacheLibraryNeed));
+    self->need = TaskParcel_New(&layout);
+    TaskParcel_Write(self->need, at, &window_of(self)->need, sizeof(struct CacheLibraryNeed));
     return TORIRS_STEP_WAIT;
 }
 
 /* What this loop's store lacks, that the client has and could not put there: made
  * without, it would be another world. */
 static int
-lacking(struct CoopSealed* self)
+lacking(struct TaskSealed* self)
 {
     struct CacheLibraryHave const* const have =
-        self->have ? COOP_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave) : NULL;
+        self->have ? TASK_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave) : NULL;
 
     if( !have || have->missing == 0 )
         return 0;
@@ -93,8 +93,8 @@ lacking(struct CoopSealed* self)
 
 static struct WorldBuilder*
 builder_of(
-    struct CoopSealed const* self,
-    struct CoopWorldState const* state)
+    struct TaskSealed const* self,
+    struct TaskWorldState const* state)
 {
     /* One that needed no record has no library, and reads none. */
     if( !self->library )
@@ -120,25 +120,25 @@ free_nothing(void* value)
 
 /* The window's tasks after this one end at once. */
 static enum ToriRS_TaskStep
-give_up(struct CoopSealed* self)
+give_up(struct TaskSealed* self)
 {
-    struct CoopKept* const kept = self->answers[0].kept;
+    struct TaskKept* const kept = self->answers[0].kept;
 
     assert(!kept->value);
-    *kept = (struct CoopKept){ .value = (void*)&k_no_maker, .free = free_nothing };
-    return CoopSealed_Lacks(self);
+    *kept = (struct TaskKept){ .value = (void*)&k_no_maker, .free = free_nothing };
+    return TaskSealed_Lacks(self);
 }
 
 /* The region is there: the maker is kept for the zones. */
 static void
 keep(
-    struct CoopSealed* self,
-    struct CoopWorldState* state)
+    struct TaskSealed* self,
+    struct TaskWorldState* state)
 {
-    struct CoopKept* const kept = self->answers[0].kept;
+    struct TaskKept* const kept = self->answers[0].kept;
 
     assert(!kept->value);
-    *kept = (struct CoopKept){ .value = state->maker, .free = WorldMaker_Free };
+    *kept = (struct TaskKept){ .value = state->maker, .free = WorldMaker_Free };
     state->own = 0;
     state->at = AT_REGION;
 }
@@ -146,16 +146,16 @@ keep(
 /* A step towards a builder that has the window's region. */
 static enum ToriRS_TaskStep
 to_region(
-    struct CoopSealed* self,
-    struct CoopWorldState* state)
+    struct TaskSealed* self,
+    struct TaskWorldState* state)
 {
     if( state->at == AT_WINDOW )
     {
         /* Taken down: nobody wants it any more. */
-        if( self->answers[0].status != COOP_OK )
-            return CoopSealed_Fail(self);
+        if( self->answers[0].status != TASK_OK )
+            return TaskSealed_Fail(self);
         if( self->answers[0].kept->value == &k_no_maker )
-            return CoopSealed_Lacks(self);
+            return TaskSealed_Lacks(self);
         if( self->answers[0].kept->value )
         {
             state->maker = self->answers[0].kept->value;
@@ -163,7 +163,7 @@ to_region(
             return TORIRS_STEP_MORE;
         }
         if( self->answers[0].making )
-            return CoopSealed_WaitForKept(self);
+            return TaskSealed_WaitForKept(self);
         self->making = 1;
         state->at = AT_RECORDS;
         return need_window(self);
@@ -201,58 +201,58 @@ to_region(
 
 /* ---- the region ----------------------------------------------------------- */
 
-static struct CoopParcel*
+static struct TaskParcel*
 region_part(
-    struct CoopSealed const* self,
-    struct CoopWorldState const* state)
+    struct TaskSealed const* self,
+    struct TaskWorldState const* state)
 {
     struct WorldBuilder* const builder = builder_of(self, state);
-    struct CoopParcel const* const said = WorldMaker_Have(state->maker);
+    struct TaskParcel const* const said = WorldMaker_Have(state->maker);
     struct CacheLibraryHave const* const have =
-        COOP_PARCEL_READ_ROOT(said, struct CacheLibraryHave);
-    struct CoopWorldRegionOut head = { .loc_count = have->loc_count,
+        TASK_PARCEL_READ_ROOT(said, struct CacheLibraryHave);
+    struct TaskWorldRegionOut head = { .loc_count = have->loc_count,
                                        .elements = ToriDraw_SceneElementLiveCount(builder->scene),
                                        .units = builder->build.units,
                                        .rounds = have->rounds,
                                        .failed = have->failed,
                                        .models = have->model_count };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
     struct ToriDraw_WireOut out;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     /* Counted, then written where it stays: there is never a second one of it. */
     ToriDraw_WireOutCount(&out);
     WorldBuilder_RegionPut(builder, &out);
     head.size = (int32_t)out.at;
-    head.bytes = CoopLayout_Add(&layout, out.at);
-    head.locs = CoopLayout_Add(&layout, (size_t)have->loc_count * sizeof(int32_t));
-    part = CoopParcel_New(&layout);
-    CoopParcel_Write(part, at, &head, sizeof(head));
+    head.bytes = TaskLayout_Add(&layout, out.at);
+    head.locs = TaskLayout_Add(&layout, (size_t)have->loc_count * sizeof(int32_t));
+    part = TaskParcel_New(&layout);
+    TaskParcel_Write(part, at, &head, sizeof(head));
     ToriDraw_WireOutInto(
-        &out, COOP_PARCEL_AT(part, head.bytes, uint8_t), (size_t)head.size);
+        &out, TASK_PARCEL_AT(part, head.bytes, uint8_t), (size_t)head.size);
     WorldBuilder_RegionPut(builder, &out);
     assert(out.at == (size_t)head.size);
     WorldBuilder_RegionPutDone(builder);
-    CoopParcel_Write(
+    TaskParcel_Write(
         part,
         head.locs,
-        COOP_PARCEL_READ_AT(said, have->locs, void),
+        TASK_PARCEL_READ_AT(said, have->locs, void),
         (size_t)have->loc_count * sizeof(int32_t));
     return part;
 }
 
 enum ToriRS_TaskStep
-CoopWorldRegion_Begin(struct CoopSealed* self)
+TaskWorldRegion_Begin(struct TaskSealed* self)
 {
-    CoopSealed_Ask(self, COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldRegionIn)->window);
+    TaskSealed_Ask(self, TASK_PARCEL_READ_ROOT(self->in, struct TaskWorldRegionIn)->window);
     return TORIRS_STEP_WAIT;
 }
 
 enum ToriRS_TaskStep
-CoopWorldRegion_Step(struct CoopSealed* self)
+TaskWorldRegion_Step(struct TaskSealed* self)
 {
-    struct CoopWorldState* const state = self->state;
+    struct TaskWorldState* const state = self->state;
 
     if( state->at != AT_REGION )
         return to_region(self, state);
@@ -262,39 +262,39 @@ CoopWorldRegion_Step(struct CoopSealed* self)
 
 /* ---- a zone --------------------------------------------------------------- */
 
-static struct CoopParcel*
+static struct TaskParcel*
 zone_part(
     struct WorldMaker* maker,
     int zone)
 {
-    struct CoopWorldZoneOut head = { 0 };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
+    struct TaskWorldZoneOut head = { 0 };
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
     struct ToriDraw_WireOut* const out = WorldMaker_Out(maker);
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     WorldBuilder_ZonePut(WorldMaker_BuilderOnly(maker), zone, out);
     head.size = (int32_t)out->at;
-    head.bytes = CoopLayout_Add(&layout, out->at);
-    part = CoopParcel_New(&layout);
-    CoopParcel_Write(part, at, &head, sizeof(head));
-    CoopParcel_Write(part, head.bytes, out->base, out->at);
+    head.bytes = TaskLayout_Add(&layout, out->at);
+    part = TaskParcel_New(&layout);
+    TaskParcel_Write(part, at, &head, sizeof(head));
+    TaskParcel_Write(part, head.bytes, out->base, out->at);
     return part;
 }
 
 enum ToriRS_TaskStep
-CoopWorldZone_Begin(struct CoopSealed* self)
+TaskWorldZone_Begin(struct TaskSealed* self)
 {
-    CoopSealed_Ask(self, COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldZoneIn)->window);
+    TaskSealed_Ask(self, TASK_PARCEL_READ_ROOT(self->in, struct TaskWorldZoneIn)->window);
     return TORIRS_STEP_WAIT;
 }
 
 enum ToriRS_TaskStep
-CoopWorldZone_Step(struct CoopSealed* self)
+TaskWorldZone_Step(struct TaskSealed* self)
 {
-    struct CoopWorldState* const state = self->state;
-    struct CoopWorldZoneIn const* const in =
-        COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldZoneIn);
+    struct TaskWorldState* const state = self->state;
+    struct TaskWorldZoneIn const* const in =
+        TASK_PARCEL_READ_ROOT(self->in, struct TaskWorldZoneIn);
     int count;
 
     if( state->at < AT_REGION )
@@ -314,7 +314,7 @@ CoopWorldZone_Step(struct CoopSealed* self)
     if( state->at >= AT_LOCS && state->at < AT_MODELS )
     {
         if( lacking(self) )
-            return CoopSealed_Lacks(self);
+            return TaskSealed_Lacks(self);
         count = WorldBuilder_ZoneModels(
             builder_of(self, state), in->zone, WorldMaker_Ids(state->maker), WORLD_MAKER_IDS);
         /* Asked again once they came: another zone may have been let go, and
@@ -328,7 +328,7 @@ CoopWorldZone_Step(struct CoopSealed* self)
     if( state->at == AT_MODELS )
     {
         if( lacking(self) )
-            return CoopSealed_Lacks(self);
+            return TaskSealed_Lacks(self);
         WorldBuilder_ZoneMake(builder_of(self, state), in->zone);
         state->at = AT_MADE;
         return TORIRS_STEP_MORE;
@@ -342,16 +342,16 @@ CoopWorldZone_Step(struct CoopSealed* self)
 /* ---- both ----------------------------------------------------------------- */
 
 void
-CoopWorld_Free(void* state)
+TaskWorld_Free(void* state)
 {
-    struct CoopWorldState* const self = state;
+    struct TaskWorldState* const self = state;
 
     if( self->own )
         WorldMaker_Free(self->maker);
 }
 
 void
-CoopWorld_Prepare(void)
+TaskWorld_Prepare(void)
 {
     WorldBuilder_PrepareStatics();
     ToriDraw_PrepareStatics();

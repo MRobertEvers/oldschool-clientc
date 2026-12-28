@@ -88,7 +88,7 @@ Task_Dat2SoundscapeLoad_Step(
         task,
         &task->bc->base,
         &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE));
+        TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
         PT_EXIT(&task->pt); /* pre-231 cache: absent is normal */

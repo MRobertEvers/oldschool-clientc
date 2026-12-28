@@ -14,16 +14,16 @@ run_id(
 }
 
 void
-CoopLoop_Init(
-    struct CoopLoop* loop,
-    struct CoopSealedKind const* kinds,
+TaskLoop_Init(
+    struct TaskLoop* loop,
+    struct TaskSealedKind const* kinds,
     int kind_count,
     size_t archive_bytes)
 {
     assert(loop);
     assert(kinds);
     assert(kind_count > 0);
-    assert(kind_count <= COOP_KINDS_MAX);
+    assert(kind_count <= TASK_KINDS_MAX);
     memset(loop, 0, sizeof(*loop));
     loop->kinds = kinds;
     loop->kind_count = kind_count;
@@ -31,12 +31,12 @@ CoopLoop_Init(
     for( int kind = 0; kind < kind_count; kind++ )
         if( kinds[kind].small_first )
             loop->ready[0].small_first |= (uint64_t)1 << kind;
-    CoopArchive_Init(&loop->archive, archive_bytes);
+    TaskArchive_Init(&loop->archive, archive_bytes);
 }
 
 void
-CoopLoop_RunBeside(
-    struct CoopLoop* loop,
+TaskLoop_RunBeside(
+    struct TaskLoop* loop,
     struct TaskReadyList* ages,
     int const* rows)
 {
@@ -56,16 +56,16 @@ CoopLoop_RunBeside(
 
 static struct TaskReadyList*
 ready_list(
-    struct CoopLoop* loop,
-    struct CoopRun const* run)
+    struct TaskLoop* loop,
+    struct TaskRun const* run)
 {
     return &loop->ready[run->urgent ? 1 : 0];
 }
 
 static void
 make_ready(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
     run->ready.left = run->sealed.left;
     TaskReadyList_Put(ready_list(loop, run), &run->ready, loop->rows ? loop->rows[run->kind] : run->kind);
@@ -73,8 +73,8 @@ make_ready(
 
 static void
 make_unready(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
     if( run->ready.listed )
         TaskReadyList_Take(ready_list(loop, run), &run->ready);
@@ -85,16 +85,16 @@ make_unready(
 /* What `run` was making of its first answer is there, or will not be. */
 static void
 made(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
-    struct CoopArchiveWait* wait = CoopArchive_Made(run->pinned[0]);
+    struct TaskArchiveWait* wait = TaskArchive_Made(run->pinned[0]);
 
     run->sealed.making = 0;
     while( wait )
     {
-        struct CoopArchiveWait* const next = wait->next;
-        struct CoopRun* const waiting = wait->who;
+        struct TaskArchiveWait* const next = wait->next;
+        struct TaskRun* const waiting = wait->who;
 
         waiting->wait_kept = 0;
         make_ready(loop, waiting);
@@ -104,33 +104,33 @@ made(
 
 static void
 wait_kept(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
     assert(run->pinned_count > 0);
     assert(run->pinned[0]->making);
     assert(run->pinned[0]->making != run);
     run->wait_kept = 1;
     run->waits[0].who = run;
-    CoopArchive_Wait(run->pinned[0], &run->waits[0]);
+    TaskArchive_Wait(run->pinned[0], &run->waits[0]);
     make_unready(loop, run);
 }
 
 static void
 let_go(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
     if( run->pinned_count > 0 && run->pinned[0]->making == run )
         made(loop, run);
     if( run->wait_kept )
-        CoopArchive_WaitDrop(run->pinned[0], &run->waits[0]);
+        TaskArchive_WaitDrop(run->pinned[0], &run->waits[0]);
     run->wait_kept = 0;
     for( int i = 0; i < run->pinned_count; i++ )
     {
         if( run->unanswered > 0 )
-            CoopArchive_WaitDrop(run->pinned[i], &run->waits[i]);
-        CoopArchive_Unpin(&loop->archive, run->pinned[i]);
+            TaskArchive_WaitDrop(run->pinned[i], &run->waits[i]);
+        TaskArchive_Unpin(&loop->archive, run->pinned[i]);
     }
     run->pinned_count = 0;
     run->unanswered = 0;
@@ -140,27 +140,27 @@ let_go(
 /* It ends: the records it was given are used no longer. */
 static void
 let_records_go(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
-    CoopParcel_Free(run->have);
+    TaskParcel_Free(run->have);
     run->have = NULL;
     run->sealed.have = NULL;
     run->sealed.library = NULL;
     if( run->holding )
-        CoopPort_Put(
+        TaskPort_Put(
             &loop->out,
-            (struct CoopMsg){
-                .type = COOP_MSG_LET_GO, .owner = run->owner, .id = run->id, .run = run->run });
+            (struct TaskMsg){
+                .type = TASK_MSG_LET_GO, .owner = run->owner, .id = run->id, .run = run->run });
     run->holding = 0;
 }
 
 static void
-show_answers(struct CoopRun* run)
+show_answers(struct TaskRun* run)
 {
     for( int i = 0; i < run->pinned_count; i++ )
     {
-        run->sealed.answers[i].status = (enum CoopStatus)run->pinned[i]->status;
+        run->sealed.answers[i].status = (enum TaskStatus)run->pinned[i]->status;
         run->sealed.answers[i].parcel = run->pinned[i]->parcel;
         run->sealed.answers[i].kept = &run->pinned[i]->kept;
     }
@@ -169,31 +169,31 @@ show_answers(struct CoopRun* run)
 
 static void
 send_for(
-    struct CoopLoop* loop,
+    struct TaskLoop* loop,
     uint64_t const* keys,
     int count,
     int urgent)
 {
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, (size_t)count * sizeof(keys[0]));
-    struct CoopParcel* const parcel = CoopParcel_New(&layout);
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, (size_t)count * sizeof(keys[0]));
+    struct TaskParcel* const parcel = TaskParcel_New(&layout);
 
-    CoopParcel_Write(parcel, at, keys, (size_t)count * sizeof(keys[0]));
-    CoopPort_Put(&loop->out,
-        (struct CoopMsg){ .type = COOP_MSG_ASK, .arg = count, .urgent = urgent, .parcel = parcel });
+    TaskParcel_Write(parcel, at, keys, (size_t)count * sizeof(keys[0]));
+    TaskPort_Put(&loop->out,
+        (struct TaskMsg){ .type = TASK_MSG_ASK, .arg = count, .urgent = urgent, .parcel = parcel });
 }
 
 /* `run` is urgent now, and so is what it still waits for. */
 static void
 hurry(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
-    uint64_t keys[COOP_ASKS_MAX];
+    uint64_t keys[TASK_ASKS_MAX];
     int count = 0;
     int at = 0;
 
-    while( CoopLoop_NextMissing(run, &at, &keys[count]) )
+    while( TaskLoop_NextMissing(run, &at, &keys[count]) )
         count++;
     if( count > 0 )
         send_for(loop, keys, count, 1);
@@ -204,12 +204,12 @@ hurry(
  * row is not fetched twice. */
 static void
 ask(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
-    struct CoopSealed* const sealed = &run->sealed;
-    struct CoopArchiveEntry* pinned[COOP_ASKS_MAX];
-    uint64_t missing[COOP_ASKS_MAX];
+    struct TaskSealed* const sealed = &run->sealed;
+    struct TaskArchiveEntry* pinned[TASK_ASKS_MAX];
+    uint64_t missing[TASK_ASKS_MAX];
     int missing_count = 0;
     int const count = sealed->ask_count;
 
@@ -218,7 +218,7 @@ ask(
     {
         int fetch;
 
-        pinned[i] = CoopArchive_Pin(&loop->archive, sealed->asks[i], &fetch);
+        pinned[i] = TaskArchive_Pin(&loop->archive, sealed->asks[i], &fetch);
         if( fetch || (run->urgent && !pinned[i]->here) )
             missing[missing_count++] = sealed->asks[i];
     }
@@ -231,7 +231,7 @@ ask(
         if( pinned[i]->here )
             continue;
         run->waits[i].who = run;
-        CoopArchive_Wait(pinned[i], &run->waits[i]);
+        TaskArchive_Wait(pinned[i], &run->waits[i]);
         run->unanswered++;
     }
     if( run->unanswered == 0 )
@@ -253,22 +253,22 @@ ask(
 /* It waits for one thing at a time. */
 static void
 need(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
-    struct CoopParcel* const parcel = run->sealed.need;
+    struct TaskParcel* const parcel = run->sealed.need;
 
     run->sealed.need = NULL;
-    CoopParcel_Free(run->have);
+    TaskParcel_Free(run->have);
     run->have = NULL;
     run->sealed.have = NULL;
     run->needing = 1;
     run->rounds++;
     assert(run->rounds <= loop->kinds[run->kind].rounds_max);
     make_unready(loop, run);
-    CoopPort_Put(
+    TaskPort_Put(
         &loop->out,
-        (struct CoopMsg){ .type = COOP_MSG_NEED,
+        (struct TaskMsg){ .type = TASK_MSG_NEED,
                           .owner = run->owner,
                           .id = run->id,
                           .run = run->run,
@@ -281,10 +281,10 @@ need(
 
 static void
 start(
-    struct CoopLoop* loop,
-    struct CoopMsg const* msg)
+    struct TaskLoop* loop,
+    struct TaskMsg const* msg)
 {
-    struct CoopRun* run;
+    struct TaskRun* run;
 
     assert(msg->kind >= 0);
     assert(msg->kind < loop->kind_count);
@@ -303,17 +303,17 @@ start(
         run->sealed.state = ToriMem_Calloc(ToriMem_Assets(), 1, loop->kinds[run->kind].state_bytes);
         assert(run->sealed.state);
     }
-    CoopIdMap_Put(&loop->runs, run_id(run->owner, run->id), run);
+    TaskIdMap_Put(&loop->runs, run_id(run->owner, run->id), run);
     TaskReadyList_Give(loop->ages, &run->ready);
     make_ready(loop, run);
 }
 
 static void
 free_run(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
-    struct CoopSealedKind const* const kind = &loop->kinds[run->kind];
+    struct TaskSealedKind const* const kind = &loop->kinds[run->kind];
 
     make_unready(loop, run);
     /* The state may borrow from the answers. */
@@ -322,40 +322,40 @@ free_run(
     ToriMem_Free(ToriMem_Assets(), run->sealed.state);
     let_go(loop, run);
     let_records_go(loop, run);
-    CoopParcel_Free(run->in);
+    TaskParcel_Free(run->in);
     ToriMem_Free(ToriMem_Assets(), run);
 }
 
 static void
 end(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
-    CoopIdMap_Remove(&loop->runs, run_id(run->owner, run->id));
+    TaskIdMap_Remove(&loop->runs, run_id(run->owner, run->id));
     free_run(loop, run);
 }
 
 void
-CoopLoop_Take(
-    struct CoopLoop* loop,
-    struct CoopMsg msg)
+TaskLoop_Take(
+    struct TaskLoop* loop,
+    struct TaskMsg msg)
 {
-    struct CoopRun* run;
+    struct TaskRun* run;
 
     assert(loop);
-    if( msg.type == COOP_MSG_RUN )
+    if( msg.type == TASK_MSG_RUN )
     {
         start(loop, &msg);
         return;
     }
-    if( msg.type == COOP_MSG_ANSWER )
+    if( msg.type == TASK_MSG_ANSWER )
     {
-        struct CoopArchiveWait* wait =
-            CoopArchive_Land(&loop->archive, msg.key, (enum CoopStatus)msg.status, msg.parcel);
+        struct TaskArchiveWait* wait =
+            TaskArchive_Land(&loop->archive, msg.key, (enum TaskStatus)msg.status, msg.parcel);
 
         while( wait )
         {
-            struct CoopArchiveWait* const next = wait->next;
+            struct TaskArchiveWait* const next = wait->next;
 
             run = wait->who;
             if( --run->unanswered == 0 )
@@ -367,17 +367,17 @@ CoopLoop_Take(
         }
         return;
     }
-    run = CoopLoop_Find(loop, msg.owner, msg.id);
-    if( msg.type == COOP_MSG_HAVE )
+    run = TaskLoop_Find(loop, msg.owner, msg.id);
+    if( msg.type == TASK_MSG_HAVE )
     {
         /* It ended while they were fetched: nobody uses them. */
         if( !run || run->run != msg.run )
         {
-            CoopParcel_Free(msg.parcel);
-            CoopPort_Put(
+            TaskParcel_Free(msg.parcel);
+            TaskPort_Put(
                 &loop->out,
-                (struct CoopMsg){
-                    .type = COOP_MSG_LET_GO, .owner = msg.owner, .id = msg.id, .run = msg.run });
+                (struct TaskMsg){
+                    .type = TASK_MSG_LET_GO, .owner = msg.owner, .id = msg.id, .run = msg.run });
             return;
         }
         assert(run->needing);
@@ -391,23 +391,23 @@ CoopLoop_Take(
         return;
     }
     assert(!msg.parcel);
-    if( msg.type == COOP_MSG_FORGET )
+    if( msg.type == TASK_MSG_FORGET )
     {
         if( msg.key )
-            CoopArchive_ForgetKey(&loop->archive, msg.key);
+            TaskArchive_ForgetKey(&loop->archive, msg.key);
         else
-            CoopArchive_Forget(&loop->archive);
+            TaskArchive_Forget(&loop->archive);
         return;
     }
     /* It ended before this was read. */
     if( !run )
         return;
-    if( msg.type == COOP_MSG_CANCEL )
+    if( msg.type == TASK_MSG_CANCEL )
     {
         end(loop, run);
         return;
     }
-    assert(msg.type == COOP_MSG_URGENT);
+    assert(msg.type == TASK_MSG_URGENT);
     if( !run->urgent )
     {
         int const ready = run->ready.listed;
@@ -422,9 +422,9 @@ CoopLoop_Take(
     }
 }
 
-struct CoopRun*
-CoopLoop_Next(
-    struct CoopLoop const* loop,
+struct TaskRun*
+TaskLoop_Next(
+    struct TaskLoop const* loop,
     int urgent_only,
     uint32_t skip_kinds)
 {
@@ -435,22 +435,22 @@ CoopLoop_Next(
     place = TaskReadyList_Next(&loop->ready[1], skip_kinds, NULL, NULL);
     if( !place && !urgent_only )
         place = TaskReadyList_Next(&loop->ready[0], skip_kinds, NULL, NULL);
-    return place ? TASK_READY_OF(place, struct CoopRun, ready) : NULL;
+    return place ? TASK_READY_OF(place, struct TaskRun, ready) : NULL;
 }
 
-struct CoopRun*
-CoopLoop_Find(
-    struct CoopLoop const* loop,
+struct TaskRun*
+TaskLoop_Find(
+    struct TaskLoop const* loop,
     int owner,
     int id)
 {
     assert(loop);
-    return CoopIdMap_Get(&loop->runs, run_id(owner, id));
+    return TaskIdMap_Get(&loop->runs, run_id(owner, id));
 }
 
 int
-CoopLoop_NextMissing(
-    struct CoopRun const* run,
+TaskLoop_NextMissing(
+    struct TaskRun const* run,
     int* at,
     uint64_t* key)
 {
@@ -459,7 +459,7 @@ CoopLoop_NextMissing(
     assert(key);
     while( run->unanswered > 0 && *at < run->pinned_count )
     {
-        struct CoopArchiveEntry const* const entry = run->pinned[(*at)++];
+        struct TaskArchiveEntry const* const entry = run->pinned[(*at)++];
 
         if( entry->here )
             continue;
@@ -470,25 +470,25 @@ CoopLoop_NextMissing(
 }
 
 /* A task that could not go on without bytes that are not here has not failed. */
-static enum CoopStatus
-how_it_ended(struct CoopSealed const* sealed)
+static enum TaskStatus
+how_it_ended(struct TaskSealed const* sealed)
 {
-    if( sealed->ended != COOP_FAILED )
+    if( sealed->ended != TASK_FAILED )
         return sealed->ended;
     for( int i = 0; i < sealed->answer_count; i++ )
-        if( sealed->answers[i].status == COOP_NOT_RESIDENT )
-            return COOP_NOT_RESIDENT;
-    return COOP_FAILED;
+        if( sealed->answers[i].status == TASK_NOT_RESIDENT )
+            return TASK_NOT_RESIDENT;
+    return TASK_FAILED;
 }
 
 enum ToriRS_TaskStep
-CoopLoop_Step(
-    struct CoopLoop* loop,
-    struct CoopRun* run)
+TaskLoop_Step(
+    struct TaskLoop* loop,
+    struct TaskRun* run)
 {
-    struct CoopSealed* sealed;
-    struct CoopMsg part;
-    enum ToriRS_TaskStep (*call)(struct CoopSealed* self);
+    struct TaskSealed* sealed;
+    struct TaskMsg part;
+    enum ToriRS_TaskStep (*call)(struct TaskSealed* self);
     enum ToriRS_TaskStep step;
 
     assert(loop);
@@ -512,13 +512,13 @@ CoopLoop_Step(
         run->pinned[0]->making = run;
     if( sealed->making && run->pinned[0]->kept.value )
         made(loop, run);
-    assert(step == TORIRS_STEP_DONE || sealed->ended == COOP_OK);
+    assert(step == TORIRS_STEP_DONE || sealed->ended == TASK_OK);
     /* It asks, or it does not wait; for bytes, for records or for another's work, one
      * of them. */
     assert((step == TORIRS_STEP_WAIT) == (sealed->ask_count > 0 || sealed->need != NULL || sealed->waits_for_kept));
     assert(!sealed->waits_for_kept || (sealed->ask_count == 0 && !sealed->need));
     assert(sealed->ask_count == 0 || !sealed->need);
-    part = (struct CoopMsg){ .type = COOP_MSG_PART,
+    part = (struct TaskMsg){ .type = TASK_MSG_PART,
         .owner = run->owner,
         .id = run->id,
         .run = run->run,
@@ -532,7 +532,7 @@ CoopLoop_Step(
     if( part.last || part.parcel )
     {
         run->parts++;
-        CoopPort_Put(&loop->out, part);
+        TaskPort_Put(&loop->out, part);
     }
     if( part.last )
         end(loop, run);
@@ -546,15 +546,15 @@ CoopLoop_Step(
 }
 
 void
-CoopLoop_Clear(struct CoopLoop* loop)
+TaskLoop_Clear(struct TaskLoop* loop)
 {
-    struct CoopRun* run;
+    struct TaskRun* run;
     int at = 0;
 
     assert(loop);
-    while( (run = CoopIdMap_Each(&loop->runs, &at)) )
+    while( (run = TaskIdMap_Each(&loop->runs, &at)) )
         free_run(loop, run);
-    CoopIdMap_Clear(&loop->runs);
-    CoopArchive_Clear(&loop->archive);
-    CoopPort_Clear(&loop->out);
+    TaskIdMap_Clear(&loop->runs);
+    TaskArchive_Clear(&loop->archive);
+    TaskPort_Clear(&loop->out);
 }

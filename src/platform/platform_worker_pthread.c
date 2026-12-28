@@ -2,7 +2,7 @@
  * A worker as a native thread (macOS, Linux, Android). See platform_worker.h.
  *
  * One pthread running the worker thread's host (platform_worker_host.c: the
- * IO harness's commands and the coop runtime's sealed tasks, one channel each,
+ * IO harness's commands and the sealed tasks, one channel each,
  * platform_worker_thread.h). Two lists of
  * blocks under one mutex: the game thread appends to `in` and takes from
  * `out`, the worker the reverse. The game thread never waits on the worker
@@ -64,7 +64,7 @@ native_worker_heap_bytes(void)
 
 struct WireList
 {
-    struct CoopWire** items;
+    struct TaskWire** items;
     int count;
     int cap;
 };
@@ -95,7 +95,7 @@ struct Platform_Worker
 static void
 list_push(
     struct WireList* list,
-    struct CoopWire* wire)
+    struct TaskWire* wire)
 {
     if( list->count == list->cap )
     {
@@ -110,7 +110,7 @@ static void
 list_free_all(struct WireList* list)
 {
     for( int i = 0; i < list->count; i++ )
-        CoopWire_Free(list->items[i]);
+        TaskWire_Free(list->items[i]);
     ToriMem_Free(ToriMem_Net(), list->items);
     memset(list, 0, sizeof(*list));
 }
@@ -198,7 +198,7 @@ worker_main(void* arg)
     ToriMem_CapEnterThread(NULL);
     for( ;; )
     {
-        struct CoopWire* reply;
+        struct TaskWire* reply;
 
         pthread_mutex_lock(&worker->lock);
         while( !worker->stop && !worker->killed && worker->in.count == 0 && !busy && !worker->share_work )
@@ -287,7 +287,7 @@ Platform_Worker_Start(size_t heap_bytes)
 void
 Platform_Worker_Post(
     struct Platform_Worker* worker,
-    struct CoopWire* wire,
+    struct TaskWire* wire,
     int size)
 {
     assert(worker);
@@ -299,7 +299,7 @@ Platform_Worker_Post(
     {
         /* A dead worker reads nothing. */
         pthread_mutex_unlock(&worker->lock);
-        CoopWire_Free(wire);
+        TaskWire_Free(wire);
         return;
     }
     list_push(&worker->in, wire);
@@ -307,10 +307,10 @@ Platform_Worker_Post(
     pthread_mutex_unlock(&worker->lock);
 }
 
-struct CoopWire*
+struct TaskWire*
 Platform_Worker_Take(struct Platform_Worker* worker)
 {
-    struct CoopWire* wire = NULL;
+    struct TaskWire* wire = NULL;
 
     assert(worker);
     pthread_mutex_lock(&worker->lock);

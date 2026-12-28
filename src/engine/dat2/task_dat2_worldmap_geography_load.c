@@ -77,7 +77,7 @@ struct Task_Dat2WorldMapGeographyLoad
     struct Dat2BuildCache* bc;
     int key;
     int source_count;
-    struct CoopWorldMapSource* sources;
+    struct TaskWorldMapSource* sources;
     struct SealedAnswer answer;
 };
 
@@ -115,9 +115,9 @@ worldmap_read_failed(
 static void
 publish(
     struct Task_Dat2WorldMapGeographyLoad const* task,
-    struct CoopParcel const* part)
+    struct TaskParcel const* part)
 {
-    struct CoopWorldMapRegionOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopWorldMapRegionOut);
+    struct TaskWorldMapRegionOut const* const out = TASK_PARCEL_READ_ROOT(part, struct TaskWorldMapRegionOut);
     bool failed = out->ground_missing >= 0 &&
                   worldmap_read_failed(task->bc, RSCACHE_DAT2_TABLE_WORLDMAP_GROUND, out->ground_missing);
 
@@ -129,7 +129,7 @@ publish(
     if( failed )
         TORIRS_ERR("worldmap geography: key 0x%08x read failed; not published\n", task->key);
     else if( !CacheProvider_WorldMapGeographyHas(&task->bc->base, task->key) )
-        CacheProvider_WorldMapGeographyAdd(&task->bc->base, task->key, CoopWorldMapRegion_Open(part));
+        CacheProvider_WorldMapGeographyAdd(&task->bc->base, task->key, TaskWorldMapRegion_Open(part));
 }
 
 static enum ToriRS_TaskStep
@@ -139,18 +139,18 @@ Task_Dat2WorldMapGeographyLoad_Step(
 {
     struct Task_Dat2WorldMapGeographyLoad* task =
         (struct Task_Dat2WorldMapGeographyLoad*)task_base;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
     TASK_AWAIT_TASK(task,
-        CreateTask_Sealed(task->bc->base.coop, COOP_KIND_WORLDMAP_REGION, (uint64_t)(uint32_t)task->key + 1u,
-            CoopWorldMapRegion_In(CacheProvider_Profile(&task->bc->base), (task->key >> 24) & 0xFF, task->sources,
+        CreateTask_Sealed(task->bc->base.task_workers, TASK_KIND_WORLDMAP_REGION, (uint64_t)(uint32_t)task->key + 1u,
+            TaskWorldMapRegion_In(CacheProvider_Profile(&task->bc->base), (task->key >> 24) & 0xFF, task->sources,
                 task->source_count),
             &task->answer));
     part = task->answer.part;
     assert(part);
     publish(task, part);
-    CoopParcel_Free(part);
+    TaskParcel_Free(part);
     PT_END(&task->pt);
 }
 
@@ -171,12 +171,12 @@ static struct ToriRS_TaskVTable Task_Dat2WorldMapGeographyLoad_VTable = {
 
 /* `source` as the task takes it. From OldSchool 238 on a record names no group,
  * and its file has no header. */
-static struct CoopWorldMapSource
+static struct TaskWorldMapSource
 source_in(
     struct ToriRS_WorldMapRegionSource const* source,
     int area_id)
 {
-    return (struct CoopWorldMapSource){ .group = worldmap_geography_group(source),
+    return (struct TaskWorldMapSource){ .group = worldmap_geography_group(source),
         .file = worldmap_geography_file(source, area_id),
         .headerless = source->group_id < 0,
         .kind = source->kind,

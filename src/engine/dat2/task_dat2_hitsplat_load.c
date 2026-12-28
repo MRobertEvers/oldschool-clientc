@@ -63,7 +63,7 @@ Task_Dat2HitsplatLoad_Step(
         task,
         &task->bc->base,
         &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_HITSPLAT));
+        TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_HITSPLAT));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
     {

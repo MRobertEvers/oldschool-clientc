@@ -376,7 +376,7 @@ Task_Dat1Preload_Step(
                 task,
                 &task->bc->base,
                 &task->read,
-                CoopArchiveBytes_SpaceKey( COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, task->slot->archive));
+                TaskArchiveBytes_SpaceKey( TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, task->slot->archive));
             jagfile = StoreRead_Jagfile(&task->read);
             StoreRead_End(&task->read);
             if( !jagfile )
@@ -475,7 +475,7 @@ Task_Dat1Preload_Step(
                 if( task->i >= task->vl->anim_version_count )
                     break;
                 task->key =
-                    CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, task->i);
+                    TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, task->i);
             }
             else if( task->pass == DAT1_ONDEMAND_PASS_MODELS )
             {
@@ -483,7 +483,7 @@ Task_Dat1Preload_Step(
                     break;
                 if( !(task->vl->model_index[task->i] & 0x1) )
                     continue;
-                task->key = CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_MODELS, task->i);
+                task->key = TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_MODELS, task->i);
             }
             else
             {
@@ -496,8 +496,8 @@ Task_Dat1Preload_Step(
                     break;
                 RSCache_MapSquareCoord(
                     &coord, task->vl->map_squares->squares[task->i / 2].map_id);
-                task->key = CoopArchiveBytes_SpaceKey(
-                    (task->i & 1) == 0 ? COOP_ARCHIVE_DAT1_TERRAIN : COOP_ARCHIVE_DAT1_SCENERY,
+                task->key = TaskArchiveBytes_SpaceKey(
+                    (task->i & 1) == 0 ? TASK_ARCHIVE_DAT1_TERRAIN : TASK_ARCHIVE_DAT1_SCENERY,
                     RSCACHE_DAT1_DISK_TABLE_MAPS, RSCache_MapSquareId(coord.map_x, coord.map_z));
             }
 

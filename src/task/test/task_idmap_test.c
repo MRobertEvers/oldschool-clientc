@@ -18,34 +18,34 @@ id_of(int i)
 int
 main(void)
 {
-    struct CoopIdMap map = { 0 };
+    struct TaskIdMap map = { 0 };
     uint32_t random = 1;
     int wrong = 0;
     int seen = 0;
     int there = 0;
     int at = 0;
 
-    CHECK(CoopIdMap_Get(&map, 7) == NULL, "empty");
+    CHECK(TaskIdMap_Get(&map, 7) == NULL, "empty");
     for( int step = 0; step < 100000; step++ )
     {
         int const i = (int)((random = random * 1664525u + 1013904223u) >> 8) % IDS;
 
         if( g_there[i] )
-            CoopIdMap_Remove(&map, id_of(i));
+            TaskIdMap_Remove(&map, id_of(i));
         else
-            CoopIdMap_Put(&map, id_of(i), &g_values[i]);
+            TaskIdMap_Put(&map, id_of(i), &g_values[i]);
         g_there[i] = !g_there[i];
         if( step % 1000 != 0 )
             continue;
         for( int k = 0; k < IDS; k++ )
-            wrong += CoopIdMap_Get(&map, id_of(k)) != (g_there[k] ? &g_values[k] : NULL);
+            wrong += TaskIdMap_Get(&map, id_of(k)) != (g_there[k] ? &g_values[k] : NULL);
     }
     CHECK(wrong == 0, "every lookup is what was put and not removed");
     for( int k = 0; k < IDS; k++ )
         there += g_there[k];
-    while( CoopIdMap_Each(&map, &at) )
+    while( TaskIdMap_Each(&map, &at) )
         seen++;
     CHECK(seen == there && map.count == there, "each value once");
-    CoopIdMap_Clear(&map);
-    return test_end("coop_idmap");
+    TaskIdMap_Clear(&map);
+    return test_end("task_idmap");
 }

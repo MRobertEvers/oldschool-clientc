@@ -1,5 +1,5 @@
-#ifndef COOP_TEST_H
-#define COOP_TEST_H
+#ifndef TASK_TEST_H
+#define TASK_TEST_H
 
 /* What the module tests share: a check that names itself, and a parcel of one
  * number. */
@@ -23,21 +23,21 @@ static int g_failures;
         }                                                                                          \
     } while( 0 )
 
-static inline struct CoopParcel*
+static inline struct TaskParcel*
 number(uint32_t value)
 {
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(value));
-    struct CoopParcel* const parcel = CoopParcel_New(&layout);
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(value));
+    struct TaskParcel* const parcel = TaskParcel_New(&layout);
 
-    CoopParcel_Write(parcel, at, &value, sizeof(value));
+    TaskParcel_Write(parcel, at, &value, sizeof(value));
     return parcel;
 }
 
 static inline uint32_t
-number_of(struct CoopParcel const* parcel)
+number_of(struct TaskParcel const* parcel)
 {
-    return *COOP_PARCEL_READ_ROOT(parcel, uint32_t);
+    return *TASK_PARCEL_READ_ROOT(parcel, uint32_t);
 }
 
 /* Every test frees what it made: a module that leaks fails its own test. */

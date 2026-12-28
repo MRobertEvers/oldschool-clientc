@@ -146,7 +146,7 @@ main(
         CacheProvider_SetProfile(provider, &profile);
     }
     CacheProvider_SetAssetQueue(provider, runner.queue);
-    CacheProvider_SetCoop(provider, CoopBridge_New(background.queue, runner.queue, NULL));
+    CacheProvider_SetTaskWorkers(provider, TaskWorkers_New(background.queue, runner.queue, NULL));
     /* One runner: a load joins its compute half there. */
     ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(runner.queue));
     /* Every load goes through an assets table, as the client's does. */

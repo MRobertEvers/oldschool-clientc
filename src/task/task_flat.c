@@ -8,8 +8,8 @@ struct FlatHead
 {
     uint32_t bytes;
     int32_t pointer_count;
-    CoopOffset body;
-    CoopOffset pointers;
+    TaskOffset body;
+    TaskOffset pointers;
 };
 
 static uint32_t
@@ -20,8 +20,8 @@ aligned(size_t bytes)
 }
 
 void
-CoopFlat_Point(
-    struct CoopFlat* flat,
+TaskFlat_Point(
+    struct TaskFlat* flat,
     void* place,
     void* target)
 {
@@ -35,12 +35,12 @@ CoopFlat_Point(
     offset = (uintptr_t)((char*)target - flat->body);
     assert(offset < flat->bytes);
     memcpy(place, &offset, sizeof(offset));
-    flat->pointers[flat->pointer_count++] = (CoopOffset)((char*)place - flat->body);
+    flat->pointers[flat->pointer_count++] = (TaskOffset)((char*)place - flat->body);
 }
 
 void*
-CoopFlat_Room(
-    struct CoopFlat* flat,
+TaskFlat_Room(
+    struct TaskFlat* flat,
     void* place,
     size_t bytes)
 {
@@ -51,13 +51,13 @@ CoopFlat_Room(
     if( room )
         memset(room + bytes, 0, aligned(bytes > 0u ? bytes : 1u) - bytes);
     if( place )
-        CoopFlat_Point(flat, place, room);
+        TaskFlat_Point(flat, place, room);
     return room;
 }
 
 void*
-CoopFlat_Put(
-    struct CoopFlat* flat,
+TaskFlat_Put(
+    struct TaskFlat* flat,
     void* place,
     void const* from,
     size_t bytes)
@@ -70,41 +70,41 @@ CoopFlat_Put(
         assert(!flat->body || !*(void**)place);
         return NULL;
     }
-    room = CoopFlat_Room(flat, place, bytes);
+    room = TaskFlat_Room(flat, place, bytes);
     if( !room )
         return (void*)from;
     memcpy(room, from, bytes);
     return room;
 }
 
-struct CoopParcel*
-CoopFlat_New(
+struct TaskParcel*
+TaskFlat_New(
     void (*put)(
-        struct CoopFlat* flat,
+        struct TaskFlat* flat,
         void* to,
         void const* from),
     void const* root,
     size_t bytes)
 {
-    struct CoopFlat flat = { .bytes = aligned(bytes) };
-    struct CoopLayout layout = { 0 };
+    struct TaskFlat flat = { .bytes = aligned(bytes) };
+    struct TaskLayout layout = { 0 };
     struct FlatHead head = { 0 };
-    struct CoopParcel* parcel;
-    CoopOffset at;
+    struct TaskParcel* parcel;
+    TaskOffset at;
 
     assert(put);
     assert(root);
     put(&flat, (void*)root, root);
     head.bytes = flat.bytes;
     head.pointer_count = flat.pointer_count;
-    at = CoopLayout_Add(&layout, sizeof(head));
-    head.body = CoopLayout_Add(&layout, head.bytes);
-    head.pointers = CoopLayout_Add(&layout, (size_t)head.pointer_count * sizeof(CoopOffset));
-    parcel = CoopParcel_New(&layout);
-    CoopParcel_Write(parcel, at, &head, sizeof(head));
-    flat = (struct CoopFlat){ .body = COOP_PARCEL_AT(parcel, head.body, char),
+    at = TaskLayout_Add(&layout, sizeof(head));
+    head.body = TaskLayout_Add(&layout, head.bytes);
+    head.pointers = TaskLayout_Add(&layout, (size_t)head.pointer_count * sizeof(TaskOffset));
+    parcel = TaskParcel_New(&layout);
+    TaskParcel_Write(parcel, at, &head, sizeof(head));
+    flat = (struct TaskFlat){ .body = TASK_PARCEL_AT(parcel, head.body, char),
         .bytes = aligned(bytes),
-        .pointers = COOP_PARCEL_AT(parcel, head.pointers, CoopOffset) };
+        .pointers = TASK_PARCEL_AT(parcel, head.pointers, TaskOffset) };
     memcpy(flat.body, root, bytes);
     memset(flat.body + bytes, 0, aligned(bytes) - bytes);
     put(&flat, flat.body, root);
@@ -114,26 +114,26 @@ CoopFlat_New(
 }
 
 size_t
-CoopFlat_Bytes(struct CoopParcel const* parcel)
+TaskFlat_Bytes(struct TaskParcel const* parcel)
 {
     assert(parcel);
-    return COOP_PARCEL_READ_ROOT(parcel, struct FlatHead)->bytes;
+    return TASK_PARCEL_READ_ROOT(parcel, struct FlatHead)->bytes;
 }
 
 void*
-CoopFlat_Open(
-    struct CoopParcel const* parcel,
+TaskFlat_Open(
+    struct TaskParcel const* parcel,
     void* memory)
 {
     struct FlatHead const* head;
-    CoopOffset const* pointers;
+    TaskOffset const* pointers;
     char* const block = memory;
 
     assert(parcel);
     assert(memory);
-    head = COOP_PARCEL_READ_ROOT(parcel, struct FlatHead);
-    pointers = COOP_PARCEL_READ_AT(parcel, head->pointers, CoopOffset);
-    memcpy(block, COOP_PARCEL_READ_AT(parcel, head->body, char), head->bytes);
+    head = TASK_PARCEL_READ_ROOT(parcel, struct FlatHead);
+    pointers = TASK_PARCEL_READ_AT(parcel, head->pointers, TaskOffset);
+    memcpy(block, TASK_PARCEL_READ_AT(parcel, head->body, char), head->bytes);
     for( int i = 0; i < head->pointer_count; i++ )
     {
         uintptr_t offset;

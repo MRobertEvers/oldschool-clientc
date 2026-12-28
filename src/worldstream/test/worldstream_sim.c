@@ -14,7 +14,7 @@
  *                                    With 60 seeds: no refresh, 13 of 788,772
  *                                    frames (a unit that took more than eight
  *                                    times what was learned), 20 MB
- *   worldstream_sim all [seeds]      the tables of build/coop_design_private/notes/
+ *   worldstream_sim all [seeds]      the tables of build/task_design_private/notes/
  *                                    31_world_stream_built.md: scenarios, parts,
  *                                    ahead, memory, back, packets, starved,
  *                                    halved, makers, paces

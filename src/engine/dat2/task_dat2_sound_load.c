@@ -89,8 +89,8 @@ create_render(
         task->record_size = group->file_sizes[0];
     }
     if( task->record_size > 0 )
-        render = CreateTask_Sealed(provider->coop, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(task->sound_id),
-            CoopSoundRender_In(CacheProvider_Profile(provider), record, task->record_size), &task->answer);
+        render = CreateTask_Sealed(provider->task_workers, TASK_KIND_SOUND_RENDER, TaskSoundRender_Share(task->sound_id),
+            TaskSoundRender_In(CacheProvider_Profile(provider), record, task->record_size), &task->answer);
     RSCache_FileListFree(group);
     return render;
 }
@@ -99,24 +99,24 @@ create_render(
 static void
 install_render(
     struct Task_Dat2SoundLoad* task,
-    struct CoopParcel* part)
+    struct TaskParcel* part)
 {
-    struct CoopSoundRenderOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopSoundRenderOut);
+    struct TaskSoundRenderOut const* const out = TASK_PARCEL_READ_ROOT(part, struct TaskSoundRenderOut);
     int const debug = ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") != NULL;
     struct ToriRS_Sound* sound;
 
-    if( out->result == COOP_SOUND_NOT_DECODED )
+    if( out->result == TASK_SOUND_NOT_DECODED )
         TORIRS_LOG("dat2 sound: effect %d did not decode\n", task->sound_id);
-    if( out->result == COOP_SOUND_IS_SAMPLE && debug )
+    if( out->result == TASK_SOUND_IS_SAMPLE && debug )
         TORIRS_LOG("dat2 sound: effect %d is a compressed sample, not decoded\n", task->sound_id);
     if( out->consumed != 0 && out->consumed != task->record_size )
         TORIRS_LOG("dat2 sound: effect %d consumed %d of %d bytes\n", task->sound_id, out->consumed, task->record_size);
-    if( out->result == COOP_SOUND_NO_TONE && debug )
+    if( out->result == TASK_SOUND_NO_TONE && debug )
         TORIRS_LOG("dat2 sound: effect %d has no audible tone\n", task->sound_id);
     /* Another load may have put it there meanwhile. */
     if( CacheProvider_SoundHas(&task->bc->base, task->sound_id) )
     {
-        CoopParcel_Free(part);
+        TaskParcel_Free(part);
         return;
     }
     sound = ToriRS_SoundFromRenderPart(task->sound_id, part);
@@ -131,20 +131,20 @@ install_render(
 static void
 install_sample(
     struct Task_Dat2SoundLoad* task,
-    struct CoopParcel* part)
+    struct TaskParcel* part)
 {
-    struct CoopSampleDecodeOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopSampleDecodeOut);
+    struct TaskSampleDecodeOut const* const out = TASK_PARCEL_READ_ROOT(part, struct TaskSampleDecodeOut);
     struct ToriRS_Sound* sound;
 
-    if( out->result == COOP_SAMPLE_ABSENT )
+    if( out->result == TASK_SAMPLE_ABSENT )
         TORIRS_LOG("dat2 sound: high id %d is absent from effects and rev-727 samples\n", task->sound_id);
-    else if( out->result == COOP_SAMPLE_NO_SETUP )
+    else if( out->result == TASK_SAMPLE_NO_SETUP )
         TORIRS_ERR("dat2 sound: rev-727 Vorbis setup index 14:%d is absent or invalid\n", RS2012_SAMPLE_SETUP_ID);
-    else if( out->result != COOP_SAMPLE_DECODED )
+    else if( out->result != TASK_SAMPLE_DECODED )
         TORIRS_LOG("dat2 sound: rev-727 sample %d did not decode\n", task->sound_id);
-    if( out->result != COOP_SAMPLE_DECODED || CacheProvider_SoundHas(&task->bc->base, task->sound_id) )
+    if( out->result != TASK_SAMPLE_DECODED || CacheProvider_SoundHas(&task->bc->base, task->sound_id) )
     {
-        CoopParcel_Free(part);
+        TaskParcel_Free(part);
         return;
     }
     sound = ToriRS_SoundFromSamplePart(task->sound_id, part);
@@ -171,7 +171,7 @@ Task_Dat2SoundLoad_Step(
     PT_BEGIN(&task->pt);
 
     TASK_AWAIT_STORE(
-        task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SOUND_EFFECTS, task->sound_id));
+        task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_SOUND_EFFECTS, task->sound_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )
     {
@@ -192,9 +192,9 @@ Task_Dat2SoundLoad_Step(
         PT_EXIT(&task->pt);
     }
     TASK_AWAIT_TASK(task,
-        CreateTask_Sealed(task->bc->base.coop, COOP_KIND_SAMPLE_DECODE, 0,
-            CoopSampleDecode_In(CacheProvider_Profile(&task->bc->base), RS2012_SAMPLE_SETUP_ID,
-                &(struct CoopSampleId){ .effect = 0, .id = task->sound_id }, 1),
+        CreateTask_Sealed(task->bc->base.task_workers, TASK_KIND_SAMPLE_DECODE, 0,
+            TaskSampleDecode_In(CacheProvider_Profile(&task->bc->base), RS2012_SAMPLE_SETUP_ID,
+                &(struct TaskSampleId){ .effect = 0, .id = task->sound_id }, 1),
             &task->answer));
     install_sample(task, task->answer.part);
 

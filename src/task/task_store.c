@@ -5,7 +5,7 @@
 #include <assert.h>
 #include <string.h>
 
-struct CoopAsked
+struct TaskAsked
 {
     uint64_t key;
     /* The loops to answer, a bit each. */
@@ -13,12 +13,12 @@ struct CoopAsked
     int urgent;
     /* In a list of `unread`. */
     int unread;
-    struct CoopAsked* prev;
-    struct CoopAsked* next;
+    struct TaskAsked* prev;
+    struct TaskAsked* next;
 };
 
 void
-CoopStore_Init(struct CoopStore* store)
+TaskStore_Init(struct TaskStore* store)
 {
     assert(store);
     memset(store, 0, sizeof(*store));
@@ -26,10 +26,10 @@ CoopStore_Init(struct CoopStore* store)
 
 static void
 unread_add(
-    struct CoopStore* store,
-    struct CoopAsked* asked)
+    struct TaskStore* store,
+    struct TaskAsked* asked)
 {
-    struct CoopAskedList* const list = &store->unread[asked->urgent];
+    struct TaskAskedList* const list = &store->unread[asked->urgent];
 
     asked->unread = 1;
     asked->next = NULL;
@@ -43,10 +43,10 @@ unread_add(
 
 static void
 unread_remove(
-    struct CoopStore* store,
-    struct CoopAsked* asked)
+    struct TaskStore* store,
+    struct TaskAsked* asked)
 {
-    struct CoopAskedList* const list = &store->unread[asked->urgent];
+    struct TaskAskedList* const list = &store->unread[asked->urgent];
 
     asked->unread = 0;
     if( asked->prev )
@@ -60,46 +60,46 @@ unread_remove(
 }
 
 void
-CoopStore_Ask(
-    struct CoopStore* store,
+TaskStore_Ask(
+    struct TaskStore* store,
     int loop,
-    struct CoopMsg ask)
+    struct TaskMsg ask)
 {
     uint64_t const* keys;
 
     assert(store);
     assert(loop >= 0);
     assert(loop < 32);
-    assert(ask.type == COOP_MSG_ASK);
+    assert(ask.type == TASK_MSG_ASK);
     assert(ask.parcel);
     assert(ask.arg > 0);
-    keys = COOP_PARCEL_READ_ROOT(ask.parcel, uint64_t);
+    keys = TASK_PARCEL_READ_ROOT(ask.parcel, uint64_t);
     store->asks += ask.arg;
     for( int i = 0; i < ask.arg; i++ )
     {
-        struct CoopAsked* asked;
+        struct TaskAsked* asked;
 
-        if( keys[i] & COOP_KEY_SHELF )
+        if( keys[i] & TASK_KEY_SHELF )
         {
-            struct CoopParcel* const shelved = CoopIdMap_Get(&store->shelf, keys[i]);
+            struct TaskParcel* const shelved = TaskIdMap_Get(&store->shelf, keys[i]);
 
-            CoopPort_Put(
+            TaskPort_Put(
                 &store->to_loop,
-                (struct CoopMsg){ .type = COOP_MSG_ANSWER,
+                (struct TaskMsg){ .type = TASK_MSG_ANSWER,
                                   .loop = loop,
                                   .key = keys[i],
-                                  .status = shelved ? COOP_OK : COOP_ABSENT,
-                                  .parcel = shelved ? CoopParcel_Hold(shelved) : NULL });
+                                  .status = shelved ? TASK_OK : TASK_ABSENT,
+                                  .parcel = shelved ? TaskParcel_Hold(shelved) : NULL });
             continue;
         }
-        asked = CoopIdMap_Get(&store->asked, keys[i]);
+        asked = TaskIdMap_Get(&store->asked, keys[i]);
         if( !asked )
         {
             asked = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*asked));
             assert(asked);
             asked->key = keys[i];
             asked->urgent = ask.urgent;
-            CoopIdMap_Put(&store->asked, keys[i], asked);
+            TaskIdMap_Put(&store->asked, keys[i], asked);
             unread_add(store, asked);
         }
         else if( ask.urgent && !asked->urgent )
@@ -115,29 +115,29 @@ CoopStore_Ask(
         }
         asked->loops |= 1u << loop;
     }
-    CoopParcel_Free(ask.parcel);
+    TaskParcel_Free(ask.parcel);
 }
 
 int
-CoopStore_Unread(
-    struct CoopStore const* store,
+TaskStore_Unread(
+    struct TaskStore const* store,
     int urgent)
 {
     int count = 0;
 
     assert(store);
-    for( struct CoopAsked const* asked = store->unread[urgent ? 1 : 0].first; asked; asked = asked->next )
+    for( struct TaskAsked const* asked = store->unread[urgent ? 1 : 0].first; asked; asked = asked->next )
         count++;
     return count;
 }
 
 int
-CoopStore_NextRead(
-    struct CoopStore* store,
+TaskStore_NextRead(
+    struct TaskStore* store,
     int urgent,
     uint64_t* key)
 {
-    struct CoopAsked* asked;
+    struct TaskAsked* asked;
 
     assert(store);
     assert(key);
@@ -151,30 +151,30 @@ CoopStore_NextRead(
 }
 
 int
-CoopStore_OnlyHere(
-    struct CoopStore const* store,
+TaskStore_OnlyHere(
+    struct TaskStore const* store,
     uint64_t key)
 {
-    struct CoopAsked const* asked;
+    struct TaskAsked const* asked;
 
     assert(store);
-    asked = CoopIdMap_Get(&store->asked, key);
+    asked = TaskIdMap_Get(&store->asked, key);
     assert(asked);
     return asked->loops == 1u;
 }
 
 void
-CoopStore_Arrive(
-    struct CoopStore* store,
+TaskStore_Arrive(
+    struct TaskStore* store,
     uint64_t key,
-    enum CoopStatus status,
-    struct CoopParcel* parcel)
+    enum TaskStatus status,
+    struct TaskParcel* parcel)
 {
-    struct CoopAsked* asked;
+    struct TaskAsked* asked;
 
     assert(store);
-    assert((status == COOP_OK) == (parcel != NULL));
-    asked = CoopIdMap_Get(&store->asked, key);
+    assert((status == TASK_OK) == (parcel != NULL));
+    asked = TaskIdMap_Get(&store->asked, key);
     /* Only what was sent for arrives, and once. */
     assert(asked);
     assert(!asked->unread);
@@ -182,75 +182,75 @@ CoopStore_Arrive(
     {
         if( !(asked->loops >> loop & 1u) )
             continue;
-        CoopPort_Put(&store->to_loop,
-            (struct CoopMsg){ .type = COOP_MSG_ANSWER,
+        TaskPort_Put(&store->to_loop,
+            (struct TaskMsg){ .type = TASK_MSG_ANSWER,
                 .loop = loop,
                 .key = key,
                 .status = status,
-                .parcel = parcel ? CoopParcel_Hold(parcel) : NULL });
+                .parcel = parcel ? TaskParcel_Hold(parcel) : NULL });
     }
-    CoopParcel_Free(parcel);
-    CoopIdMap_Remove(&store->asked, key);
+    TaskParcel_Free(parcel);
+    TaskIdMap_Remove(&store->asked, key);
     ToriMem_Free(ToriMem_Assets(), asked);
 }
 
 void
-CoopStore_Shelve(
-    struct CoopStore* store,
+TaskStore_Shelve(
+    struct TaskStore* store,
     uint64_t key,
-    struct CoopParcel* parcel)
+    struct TaskParcel* parcel)
 {
     assert(store);
     assert(parcel);
-    assert(key & COOP_KEY_SHELF);
-    assert(!CoopIdMap_Get(&store->shelf, key));
-    CoopIdMap_Put(&store->shelf, key, parcel);
+    assert(key & TASK_KEY_SHELF);
+    assert(!TaskIdMap_Get(&store->shelf, key));
+    TaskIdMap_Put(&store->shelf, key, parcel);
 }
 
 void
-CoopStore_Unshelve(
-    struct CoopStore* store,
+TaskStore_Unshelve(
+    struct TaskStore* store,
     uint64_t key)
 {
-    struct CoopParcel* parcel;
+    struct TaskParcel* parcel;
 
     assert(store);
-    parcel = CoopIdMap_Get(&store->shelf, key);
+    parcel = TaskIdMap_Get(&store->shelf, key);
     assert(parcel);
-    CoopIdMap_Remove(&store->shelf, key);
-    CoopParcel_Free(parcel);
+    TaskIdMap_Remove(&store->shelf, key);
+    TaskParcel_Free(parcel);
 }
 
 void
-CoopStore_LoopLost(
-    struct CoopStore* store,
+TaskStore_LoopLost(
+    struct TaskStore* store,
     int loop)
 {
-    struct CoopAsked* asked;
+    struct TaskAsked* asked;
     int at = 0;
 
     assert(store);
     assert(loop > 0);
     assert(loop < 32);
-    while( (asked = CoopIdMap_Each(&store->asked, &at)) )
+    while( (asked = TaskIdMap_Each(&store->asked, &at)) )
         asked->loops &= ~(1u << loop);
 }
 
 void
-CoopStore_Clear(struct CoopStore* store)
+TaskStore_Clear(struct TaskStore* store)
 {
-    struct CoopAsked* asked;
-    struct CoopParcel* shelved;
+    struct TaskAsked* asked;
+    struct TaskParcel* shelved;
     int at = 0;
 
     assert(store);
-    while( (asked = CoopIdMap_Each(&store->asked, &at)) )
+    while( (asked = TaskIdMap_Each(&store->asked, &at)) )
         ToriMem_Free(ToriMem_Assets(), asked);
-    CoopIdMap_Clear(&store->asked);
+    TaskIdMap_Clear(&store->asked);
     at = 0;
-    while( (shelved = CoopIdMap_Each(&store->shelf, &at)) )
-        CoopParcel_Free(shelved);
-    CoopIdMap_Clear(&store->shelf);
-    CoopPort_Clear(&store->to_loop);
+    while( (shelved = TaskIdMap_Each(&store->shelf, &at)) )
+        TaskParcel_Free(shelved);
+    TaskIdMap_Clear(&store->shelf);
+    TaskPort_Clear(&store->to_loop);
     memset(store, 0, sizeof(*store));
 }

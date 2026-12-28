@@ -18,7 +18,7 @@
  * On the platform's worker, with a worker that may not be used, and with none.
  * The work is real sound renders of cache.osrs242, a few milliseconds each.
  *
- *   make -C src test-task-join-worker [COOP_ROOT=<directory>]
+ *   make -C src test-task-join-worker [TASK_TEST_ROOT=<directory>]
  *   make -C src test-task-join-worker-tsan
  */
 #include "task/workers/task_workers.h"
@@ -86,7 +86,7 @@ struct Rig
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     struct Assets* assets;
     struct RS_Pending* wants;
     struct TaskRunner landing;
@@ -167,9 +167,9 @@ rig_open(
     if( rig->worker )
         ToriPlatform_WorkerThread_Start(rig->worker);
     rig->allowed = where == WHERE_WORKER;
-    rig->coop = CoopBridge_New(rig->background.queue, rig->parallel.queue, rig->worker);
+    rig->task_workers = TaskWorkers_New(rig->background.queue, rig->parallel.queue, rig->worker);
     if( rig->worker )
-        CoopBridge_Pump(rig->coop, rig->allowed);
+        TaskWorkers_Pump(rig->task_workers, rig->allowed);
     rig->assets = Assets_New(&rig->triggers);
     rig->wants = RS_Pending_New();
     runner_open(rig, &rig->landing, TASK_RUNNER_ROLE_LANDING);
@@ -184,7 +184,7 @@ rig_close(struct Rig* rig)
     runner_close(&rig->main);
     runner_close(&rig->parallel);
     runner_close(&rig->background);
-    CoopBridge_Free(rig->coop);
+    TaskWorkers_Free(rig->task_workers);
     ToriPlatform_WorkerThread_Free(rig->worker);
     Assets_Free(rig->assets);
 }
@@ -198,7 +198,7 @@ frame(struct Rig* rig)
     int steps = 0;
 
     if( rig->worker )
-        CoopBridge_Pump(rig->coop, rig->allowed);
+        TaskWorkers_Pump(rig->task_workers, rig->allowed);
     (void)TaskRunner_PumpToStandstill(&rig->parallel, 1 << 20, &steps);
     (void)TaskRunner_Land(&rig->landing, 0);
     while( TaskRunner_Step(&rig->main) == TASK_RUNNER_PROGRESSED )
@@ -222,18 +222,18 @@ struct Load
     /* Turns it lets the others have before it starts its work: a loop runs its
      * tasks in the order they are started. */
     int turns;
-    enum CoopKind kind;
+    enum TaskKind kind;
     uint64_t share;
-    struct CoopParcel* in;
+    struct TaskParcel* in;
 };
 
 static void
 drop_part(
     void* user,
-    struct CoopParcel* part)
+    struct TaskParcel* part)
 {
     (void)user;
-    CoopParcel_Free(part);
+    TaskParcel_Free(part);
 }
 
 static enum ToriRS_TaskStep
@@ -242,7 +242,7 @@ load_step(
     struct ToriRS_Pass* pass)
 {
     struct Load* const self = (struct Load*)task;
-    struct CoopParcel* in;
+    struct TaskParcel* in;
 
     PT_BEGIN(&self->pt);
     while( self->turns-- > 0 )
@@ -251,13 +251,13 @@ load_step(
     self->in = NULL;
     TASK_AWAIT_TASK(self,
         CreateTask_SealedParts(
-            self->rig->coop, self->kind, self->share, in, drop_part, NULL, &self->answer));
+            self->rig->task_workers, self->kind, self->share, in, drop_part, NULL, &self->answer));
     if( self->number >= 0 )
         note(self->rig, self->number);
     if( self->number >= 0 && self->number < CHILDREN )
         self->rig->status[self->number] = (int)self->answer.status;
     /* As a load whose record is no good does. */
-    if( self->answer.status != COOP_OK )
+    if( self->answer.status != TASK_OK )
         PT_EXIT(&self->pt);
     PT_END(&self->pt);
 }
@@ -267,7 +267,7 @@ load_free(struct ToriRS_Task* task)
 {
     struct Load* const self = (struct Load*)task;
 
-    CoopParcel_Free(self->in);
+    TaskParcel_Free(self->in);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
@@ -277,9 +277,9 @@ static struct ToriRS_Task*
 new_load(
     struct Rig* rig,
     int number,
-    enum CoopKind kind,
+    enum TaskKind kind,
     uint64_t share,
-    struct CoopParcel* in)
+    struct TaskParcel* in)
 {
     struct Load* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
 
@@ -302,8 +302,8 @@ new_render(
     int effect,
     struct RSCache_Dat2DiskArchive const* record)
 {
-    return new_load(rig, number, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(effect),
-        CoopSoundRender_In(&g_profile, record->data, record->data_size));
+    return new_load(rig, number, TASK_KIND_SOUND_RENDER, TaskSoundRender_Share(effect),
+        TaskSoundRender_In(&g_profile, record->data, record->data_size));
 }
 
 static struct ToriRS_Task*
@@ -314,8 +314,8 @@ new_child(
     /* A sequence of no frames: the decode refuses it. */
     static char const k_empty[1] = { 0 };
     struct ToriRS_Task* const child =
-        number == REFUSED ? new_load(rig, number, COOP_KIND_SEQUENCE_DECODE, 0,
-                                CoopSequenceDecode_In(&g_profile, 1, k_empty, sizeof(k_empty)))
+        number == REFUSED ? new_load(rig, number, TASK_KIND_SEQUENCE_DECODE, 0,
+                                TaskSequenceDecode_In(&g_profile, 1, k_empty, sizeof(k_empty)))
                           : new_render(rig, number, k_effect[number], g_record[number]);
 
     ((struct Load*)child)->turns = CHILDREN - 1 - number;
@@ -456,7 +456,7 @@ cancel_view(struct Rig* rig)
 static int
 given(struct Rig const* rig)
 {
-    struct CoopBridgeStats const stats = CoopBridge_Stats(rig->coop);
+    struct TaskWorkersStats const stats = TaskWorkers_Stats(rig->task_workers);
 
     return stats.here + stats.worker;
 }
@@ -504,7 +504,7 @@ join_once(
     CHECK(rig.log[CHILDREN + 1] == BEHIND, "and only then the task behind it");
     CHECK(rig.head_steps == 2, "the head is stepped at its start and at the last end");
     for( int i = 0; i < CHILDREN; i++ )
-        CHECK((rig.status[i] == COOP_OK) == (i != REFUSED), "all but the refused one ended well");
+        CHECK((rig.status[i] == TASK_OK) == (i != REFUSED), "all but the refused one ended well");
     CHECK(!one_by_one || given(&rig) == CHILDREN + 1, "the shared render was done once");
     CHECK(!cancel || !one_by_one || cancelled == 2, "both rows were cancelled");
     CHECK(rig.rows_applied == 2 - cancelled, "a cancelled row applies nothing");
@@ -512,7 +512,7 @@ join_once(
         frame(&rig);
     CHECK(rig.rows_freed == 2 && rig.rows_applied == 2 - cancelled, "nor later");
     CHECK(rig.log_count == CHILDREN + 2, "and nothing ran twice");
-    CHECK(CoopBridge_Stats(rig.coop).worker == (where == WHERE_WORKER ? given(&rig) : 0), "on the worker, or none of it");
+    CHECK(TaskWorkers_Stats(rig.task_workers).worker == (where == WHERE_WORKER ? given(&rig) : 0), "on the worker, or none of it");
     CHECK(!rig.parallel.queue->head && !rig.background.queue->head, "nothing is left queued");
     rig_close(&rig);
     return one_by_one;

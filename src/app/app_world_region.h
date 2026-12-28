@@ -38,12 +38,12 @@ struct AppWorldRegion
     struct WorldStreamWindow at;
     /* What was asked for. */
     struct WorldAsk ask;
-    /* `ask` on the coop shelf, for whoever makes the region and its zones; 0: not
+    /* `ask` on the sealed tasks' shelf, for whoever makes the region and its zones; 0: not
      * there, and what made it is let go (app_world_region_made_whole). */
     uint64_t window;
     /* What makes it, until it has. */
     struct ToriRS_Task* task;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
     struct WorldRegionReader reader;
     uint32_t read_units;
     uint32_t units;
@@ -101,7 +101,7 @@ app_world_region_place(
     int zone_x,
     int zone_z);
 
-/* Its key on the coop shelf, for one more zone of it. */
+/* Its key on the sealed tasks' shelf, for one more zone of it. */
 uint64_t
 app_world_region_window(
     struct AppWorldStream* s,

@@ -29,9 +29,9 @@
 #     another platform's toolchain.
 #   - test-plugin-contract-native, test-retained-renderer-leak,
 #     test-toridraw-kernels, test-website-gate-device,
-#     test-coop-sim-asan, -tsan, test-coop-kinds-asan, -tsan,
+#     test-task-sim-asan, -tsan, test-task-kinds-asan, -tsan,
 #     test-task-join-worker-tsan,
-#     test-coop-world-san, test-zonelight-tsan: a recursive make under a sanitizer
+#     test-task-world-san, test-zonelight-tsan: a recursive make under a sanitizer
 #     (its own rebuild of the tree).
 #   - test-debug-overlay-visual: 56 s here, more than every other test but two
 #     put together; run it by name after touching the debug overlay.
@@ -80,10 +80,10 @@ test-content-register
 test-content-value
 test-continuation
 test-convex-hull
-test-coop-bridge needs=cache.osrs242
-test-coop-kinds needs=cache.osrs242
-test-coop-sim
-test-coop-world needs=cache.osrs242,cache.osrs231
+test-task-workers needs=cache.osrs242
+test-task-kinds needs=cache.osrs242
+test-task-sim
+test-task-world needs=cache.osrs242,cache.osrs231
 test-cs1
 test-cs1vm
 test-cs2-array-bounds
@@ -436,9 +436,9 @@ test-plugin-lua
 # without a row (drive.api, e253c9db0, 2026-12-02) was found only at the next
 # agent's proof run; here it fails in the commit that added it.
 check-quest-verbs
-# The coop runtime's module map (tools/coop_modules.py): includes, linking alone,
+# The module map of what runs sealed tasks (tools/task_modules.py): includes, linking alone,
 # no mutable statics, and that the check itself can fail. Under five seconds.
-check-coop-modules
+check-task-modules
 # The frame ledger alone: its test, and that it builds and links without the rest.
 check-ledger-module
 # The world stream (src/worldstream): alone with the ledger, its rules over random

@@ -438,7 +438,7 @@ App_Init(
         app->provider = CacheMounts_OpenDat2BuildCache(&app->cache_mounts);
     /* The assets table's loads go on the load queue (asset_queue, which
      * CacheProvider_StartLoad alone adds to); what a loader then has to
-     * compute is a sealed task (`coop`). A loader's own siblings go where the
+     * compute is a sealed task (`task_workers`). A loader's own siblings go where the
      * loader is (Task_Spawn). */
     /* What the provider keeps between builds is the revision's (RevConfig
      * [memory] cache_*); the insert ceilings stay off on the game thread. */
@@ -1127,16 +1127,16 @@ App_Shutdown(struct App* app)
      * TORIRS_WORKER_COUNTS) always. */
     if( TORI_TELEM_ON(WORKER) )
     {
-        struct CoopBridgeStats const st = CoopBridge_Stats(app->coop);
+        struct TaskWorkersStats const st = TaskWorkers_Stats(app->task_workers);
 
         if( st.worker > 0 || ToriTelemetry_Level(TORI_TELEM_SRC_WORKER) > 0 )
             fprintf(stderr,
-                "coop: %d sealed task(s) here, %d on the worker, %d run again; %d urgent message(s); %d ask(s) for "
+                "tasks: %d sealed task(s) here, %d on the worker, %d run again; %d urgent message(s); %d ask(s) for "
                 "%d key(s), %d archive(s) read\n",
                 st.here, st.worker, st.run_again, st.urgent_sent, st.asks, st.keys, st.reads);
     }
-    CoopBridge_Free(app->coop);
-    app->coop = NULL;
+    TaskWorkers_Free(app->task_workers);
+    app->task_workers = NULL;
     CacheLibrary_Free(app->library);
     app->library = NULL;
     ToriPlatform_WorkerThread_Free(app->worker_thread);

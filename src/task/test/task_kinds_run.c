@@ -17,7 +17,7 @@ void
 KindsSet_Add(
     struct KindsSet* set,
     int kind,
-    struct CoopParcel* in)
+    struct TaskParcel* in)
 {
     assert(set->case_count < KINDS_CASES_MAX);
     set->cases[set->case_count].kind = kind;
@@ -28,9 +28,9 @@ void
 KindsSet_Free(struct KindsSet* set)
 {
     for( int i = 0; i < set->case_count; i++ )
-        CoopParcel_Free(set->cases[i].in);
+        TaskParcel_Free(set->cases[i].in);
     for( int i = 0; i < set->key_count; i++ )
-        CoopParcel_Free(set->bytes[i]);
+        TaskParcel_Free(set->bytes[i]);
     memset(set, 0, sizeof(*set));
 }
 
@@ -55,7 +55,7 @@ KindsSet_Save(
     {
         int const is_key = i >= set->case_count;
         int const at = is_key ? i - set->case_count : i;
-        struct CoopParcel const* const parcel = is_key ? set->bytes[at] : set->cases[at].in;
+        struct TaskParcel const* const parcel = is_key ? set->bytes[at] : set->cases[at].in;
         struct SavedRow row = { 0 };
 
         row.kind = is_key ? -1 : set->cases[at].kind;
@@ -84,15 +84,15 @@ KindsSet_Load(
     while( at < end )
     {
         struct SavedRow row;
-        struct CoopParcel head;
-        struct CoopLayout layout;
-        struct CoopParcel* parcel;
+        struct TaskParcel head;
+        struct TaskLayout layout;
+        struct TaskParcel* parcel;
 
         memcpy(&row, at, sizeof(row));
         at += sizeof(row);
         memcpy(&head, at, sizeof(head));
         layout.size = head.size;
-        parcel = CoopParcel_New(&layout);
+        parcel = TaskParcel_New(&layout);
         memcpy(parcel + 1, at + sizeof(head), head.size - sizeof(head));
         at += head.size;
         if( row.kind < 0 )
@@ -114,9 +114,9 @@ struct KindsRun
     struct KindsSet const* set;
     /* An answer is lent, as the game's own thread is given it. */
     int lends;
-    struct CoopHub hub;
-    struct CoopDesk desk;
-    struct CoopAwait awaits[KINDS_CASES_MAX];
+    struct TaskHub hub;
+    struct TaskDesk desk;
+    struct TaskAwait awaits[KINDS_CASES_MAX];
     uint32_t hash[KINDS_CASES_MAX];
     int parts[KINDS_CASES_MAX];
 };
@@ -124,22 +124,22 @@ struct KindsRun
 struct KindsRun*
 KindsRun_New(
     struct KindsSet const* set,
-    struct CoopCarrier* carrier)
+    struct TaskCarrier* carrier)
 {
     struct KindsRun* const run = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*run));
 
     assert(run);
     run->set = set;
     run->lends = !carrier;
-    CoopHub_Init(&run->hub, Coop_Kinds(), COOP_KIND_COUNT, 8u << 20, 1u << 18, carrier);
-    CoopDesk_Init(&run->desk, 0);
-    CoopHub_AddDesk(&run->hub, &run->desk);
+    TaskHub_Init(&run->hub, TaskKinds(), TASK_KIND_COUNT, 8u << 20, 1u << 18, carrier);
+    TaskDesk_Init(&run->desk, 0);
+    TaskHub_AddDesk(&run->hub, &run->desk);
     if( carrier )
-        CoopDispatch_SetRoom(&run->hub.dispatch, 1, 16u << 20);
+        TaskDispatch_SetRoom(&run->hub.dispatch, 1, 16u << 20);
     for( int i = 0; i < set->case_count; i++ )
     {
         run->hash[i] = 2166136261u;
-        CoopDesk_Await(&run->desk, set->cases[i].kind, 0, CoopParcel_Copy(set->cases[i].in), 0,
+        TaskDesk_Await(&run->desk, set->cases[i].kind, 0, TaskParcel_Copy(set->cases[i].in), 0,
             &run->awaits[i]);
     }
     return run;
@@ -148,7 +148,7 @@ KindsRun_New(
 static uint32_t
 add_part(
     uint32_t hash,
-    struct CoopParcel const* part)
+    struct TaskParcel const* part)
 {
     unsigned char const* const bytes = (unsigned char const*)(part + 1);
 
@@ -161,9 +161,9 @@ add_part(
 static uint32_t
 add_archive(
     uint32_t hash,
-    struct CoopParcel const* part)
+    struct TaskParcel const* part)
 {
-    struct RSCache_Dat2DiskArchive const archive = CoopArchiveBytes_Archive(part, 0u);
+    struct RSCache_Dat2DiskArchive const archive = TaskArchiveBytes_Archive(part, 0u);
 
     for( int i = 0; i < archive.data_size; i++ )
         hash = (hash ^ (unsigned char)archive.data[i]) * 16777619u;
@@ -175,16 +175,16 @@ add_archive(
 static int
 is_archive(int kind)
 {
-    return kind == COOP_KIND_ARCHIVE_READ || kind == COOP_KIND_ARCHIVE_UNPACK;
+    return kind == TASK_KIND_ARCHIVE_READ || kind == TASK_KIND_ARCHIVE_UNPACK;
 }
 
 /* The bytes as an archive of its own, lent. */
-static struct CoopParcel*
+static struct TaskParcel*
 new_lent(
-    struct CoopParcel const* bytes,
+    struct TaskParcel const* bytes,
     uint64_t key)
 {
-    struct RSCache_Dat2DiskArchive const from = CoopArchiveBytes_Archive(bytes, key);
+    struct RSCache_Dat2DiskArchive const from = TaskArchiveBytes_Archive(bytes, key);
     struct RSCache_Dat2DiskArchive* const archive = RSCACHE_MALLOC(sizeof(*archive));
 
     assert(archive);
@@ -198,7 +198,7 @@ new_lent(
         assert(archive->file_ids);
         memcpy(archive->file_ids, from.file_ids, (size_t)from.file_count * sizeof(int));
     }
-    return CoopArchiveBytes_Lend(archive);
+    return TaskArchiveBytes_Lend(archive);
 }
 
 static void
@@ -209,45 +209,45 @@ answer(
     for( int i = 0; i < run->set->key_count; i++ )
         if( run->set->keys[i] == key )
         {
-            CoopStore_Arrive(&run->hub.store, key, COOP_OK,
-                run->lends ? new_lent(run->set->bytes[i], key) : CoopParcel_Copy(run->set->bytes[i]));
+            TaskStore_Arrive(&run->hub.store, key, TASK_OK,
+                run->lends ? new_lent(run->set->bytes[i], key) : TaskParcel_Copy(run->set->bytes[i]));
             return;
         }
-    CoopStore_Arrive(&run->hub.store, key, COOP_ABSENT, NULL);
+    TaskStore_Arrive(&run->hub.store, key, TASK_ABSENT, NULL);
 }
 
 int
 KindsRun_Step(struct KindsRun* run)
 {
-    uint64_t const end_us = CoopClock_NowUs() + 2000u;
-    struct CoopAwait* await;
-    struct CoopRun* here;
+    uint64_t const end_us = TaskClock_NowUs() + 2000u;
+    struct TaskAwait* await;
+    struct TaskRun* here;
     uint64_t key;
     int ended = 0;
 
     do
     {
-        (void)CoopHub_Listen(&run->hub);
-        (void)CoopHub_Turn(&run->hub);
-        while( CoopStore_NextRead(&run->hub.store, 1, &key) || CoopStore_NextRead(&run->hub.store, 0, &key) )
+        (void)TaskHub_Listen(&run->hub);
+        (void)TaskHub_Turn(&run->hub);
+        while( TaskStore_NextRead(&run->hub.store, 1, &key) || TaskStore_NextRead(&run->hub.store, 0, &key) )
             answer(run, key);
-        while( (await = CoopDesk_NextWoken(&run->desk)) )
+        while( (await = TaskDesk_NextWoken(&run->desk)) )
         {
             int const at = (int)(await - run->awaits);
-            struct CoopParcel* part;
+            struct TaskParcel* part;
 
-            while( (part = CoopAwait_TakePart(await, 0)) )
+            while( (part = TaskAwait_TakePart(await, 0)) )
             {
                 run->hash[at] = is_archive(run->set->cases[at].kind) ? add_archive(run->hash[at], part)
                                                                                 : add_part(run->hash[at], part);
                 run->parts[at]++;
-                CoopParcel_Free(part);
+                TaskParcel_Free(part);
             }
         }
-        here = CoopLoop_Next(&run->hub.here, 0, 0);
+        here = TaskLoop_Next(&run->hub.here, 0, 0);
         if( here )
-            CoopLoop_Step(&run->hub.here, here);
-    } while( here && CoopClock_NowUs() < end_us );
+            TaskLoop_Step(&run->hub.here, here);
+    } while( here && TaskClock_NowUs() < end_us );
     for( int i = 0; i < run->set->case_count; i++ )
         ended += run->awaits[i].waiting == 0;
     return ended;
@@ -279,8 +279,8 @@ void
 KindsRun_Free(struct KindsRun* run)
 {
     for( int i = 0; i < run->set->case_count; i++ )
-        CoopDesk_LetGo(&run->desk, &run->awaits[i]);
-    CoopDesk_Clear(&run->desk);
-    CoopHub_Clear(&run->hub);
+        TaskDesk_LetGo(&run->desk, &run->awaits[i]);
+    TaskDesk_Clear(&run->desk);
+    TaskHub_Clear(&run->hub);
     ToriMem_Free(ToriMem_Assets(), run);
 }

@@ -4562,13 +4562,13 @@ CacheProvider_SetAssetQueue(
 }
 
 void
-CacheProvider_SetCoop(
+CacheProvider_SetTaskWorkers(
     struct CacheProvider* provider,
-    struct CoopBridge* coop)
+    struct TaskWorkers* task_workers)
 {
     assert(provider);
-    assert(coop);
-    provider->coop = coop;
+    assert(task_workers);
+    provider->task_workers = task_workers;
 }
 
 bool

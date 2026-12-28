@@ -17,7 +17,7 @@ CacheProvider_SoundRenderFinish(
     assert(provider);
     if( CacheProvider_SoundHas(provider, sound_id) )
         return true;
-    assert(provider->coop);
-    return CoopBridge_FinishNow(provider->coop, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(sound_id)) &&
+    assert(provider->task_workers);
+    return TaskWorkers_FinishNow(provider->task_workers, TASK_KIND_SOUND_RENDER, TaskSoundRender_Share(sound_id)) &&
            CacheProvider_SoundHas(provider, sound_id);
 }

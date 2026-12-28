@@ -828,9 +828,9 @@ struct App
      * tasks'. */
     struct ToriPlatform_WorkerThread* worker_thread;
     /** Where the loaders start sealed tasks (task/workers/task_workers.h),
-     *  pumped every App_PumpAsync: the COOP channel of that thread, or time on
+     *  pumped every App_PumpAsync: the TASKS channel of that thread, or time on
      *  the later queue. */
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     /** The records its tasks on this thread read, and the worker's library asks
      *  for (library/cache_library.h). */
     struct CacheLibrary* library;
@@ -1665,7 +1665,7 @@ struct App
     struct AppWorldStreams
     {
         struct AppWorldStream* view[WORLDVIEW_MAX];
-        /* Windows ever put on the coop shelf: a key is given once. */
+        /* Windows ever put on the sealed tasks' shelf: a key is given once. */
         uint64_t windows;
     } world_streams;
     /**

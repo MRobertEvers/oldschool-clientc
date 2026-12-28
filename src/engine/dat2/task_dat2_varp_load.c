@@ -214,7 +214,7 @@ Task_Dat2VarpLoad_Step(
                 task,
                 &task->bc->base,
                 &task->read,
-                CoopArchiveBytes_Key(task->addr.table, task->ref->ids[task->group_index]));
+                TaskArchiveBytes_Key(task->addr.table, task->ref->ids[task->group_index]));
             archive = StoreRead_KeepDat2(&task->read);
             if( !archive )
                 continue;
@@ -240,7 +240,7 @@ Task_Dat2VarpLoad_Step(
         task,
         &task->bc->base,
         &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER));
+        TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
     {

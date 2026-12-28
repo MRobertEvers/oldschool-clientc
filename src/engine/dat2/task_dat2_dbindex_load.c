@@ -57,7 +57,7 @@ Task_Dat2DbTableIndexLoad_Step(
     }
 
     TASK_AWAIT_STORE(
-        task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_DBTABLE_INDEX, task->table_id));
+        task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_DBTABLE_INDEX, task->table_id));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive || !archive->file_ids || archive->file_count <= 0 )
     {

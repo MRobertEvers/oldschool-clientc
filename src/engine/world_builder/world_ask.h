@@ -98,8 +98,8 @@ WorldAsk_Rules(
     struct WorldAsk const* ask,
     struct WorldBuilder* builder);
 
-/* The sealed tasks' window (struct CoopWorldWindow). */
-struct CoopParcel*
+/* The sealed tasks' window (struct TaskWorldWindow). */
+struct TaskParcel*
 WorldAsk_Parcel(
     struct WorldAsk const* ask,
     struct CacheLibraryCache const* cache);

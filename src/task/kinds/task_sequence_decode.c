@@ -21,7 +21,7 @@ enum
     ASKED_MAPS,
 };
 
-struct CoopSequenceFrame
+struct TaskSequenceFrame
 {
     /* Its bytes, in `files` of the state, and its framemap, in `maps`. NULL: it
      * is a gap in the sequence, or it is not in the cache. */
@@ -30,30 +30,30 @@ struct CoopSequenceFrame
     int map;
 };
 
-struct CoopParcel*
-CoopSequenceDecode_In(
+struct TaskParcel*
+TaskSequenceDecode_In(
     struct RSCache const* profile,
     int seq_id,
     void const* record,
     int record_bytes)
 {
-    struct CoopSequenceDecodeIn head = { 0 };
-    struct CoopLayout layout = { 0 };
-    struct CoopParcel* in;
-    CoopOffset at;
+    struct TaskSequenceDecodeIn head = { 0 };
+    struct TaskLayout layout = { 0 };
+    struct TaskParcel* in;
+    TaskOffset at;
 
     assert(profile);
     assert(!RSCache_IsDat1(profile));
     assert(record);
     assert(record_bytes >= 0);
-    at = CoopLayout_Add(&layout, sizeof(head));
-    head.profile = CoopProfile_Of(profile);
+    at = TaskLayout_Add(&layout, sizeof(head));
+    head.profile = TaskCacheProfile_Of(profile);
     head.seq_id = seq_id;
     head.record_bytes = record_bytes;
-    head.record = CoopLayout_Add(&layout, (size_t)record_bytes);
-    in = CoopParcel_New(&layout);
-    CoopParcel_Write(in, at, &head, sizeof(head));
-    CoopParcel_Write(in, head.record, record, (size_t)record_bytes);
+    head.record = TaskLayout_Add(&layout, (size_t)record_bytes);
+    in = TaskParcel_New(&layout);
+    TaskParcel_Write(in, at, &head, sizeof(head));
+    TaskParcel_Write(in, head.record, record, (size_t)record_bytes);
     return in;
 }
 
@@ -72,7 +72,7 @@ struct Made
 
 static void
 put_base(
-    struct CoopFlat* flat,
+    struct TaskFlat* flat,
     struct ToriDraw_Animation* to,
     struct RSCache_Dat2Framemap const* map)
 {
@@ -87,15 +87,15 @@ put_base(
 
     memset(&made, 0, sizeof(made));
     made.length = map->length;
-    base = CoopFlat_Put(flat, &to->base, &made, sizeof(made));
+    base = TaskFlat_Put(flat, &to->base, &made, sizeof(made));
     if( length == 0u )
         return;
-    types = CoopFlat_Room(flat, &base->types, length);
-    lengths = CoopFlat_Room(flat, &base->bone_group_lengths, length * sizeof(*lengths));
-    groups = CoopFlat_Room(flat, &base->bone_groups, length * sizeof(*groups));
+    types = TaskFlat_Room(flat, &base->types, length);
+    lengths = TaskFlat_Room(flat, &base->bone_group_lengths, length * sizeof(*lengths));
+    groups = TaskFlat_Room(flat, &base->bone_groups, length * sizeof(*groups));
     for( size_t i = 0; i < length; i++ )
         labels += (size_t)map->bone_groups_lengths[i];
-    label = CoopFlat_Room(flat, NULL, labels);
+    label = TaskFlat_Room(flat, NULL, labels);
     for( size_t i = 0; i < length; i++ )
     {
         int const count = map->bone_groups_lengths[i];
@@ -108,7 +108,7 @@ put_base(
         }
         if( count == 0 )
             continue;
-        CoopFlat_Point(flat, groups ? &groups[i] : NULL, label);
+        TaskFlat_Point(flat, groups ? &groups[i] : NULL, label);
         if( !groups )
             continue;
         for( int j = 0; j < count; j++ )
@@ -131,18 +131,18 @@ narrow(
 /* The frames, and their transforms in one piece behind them. */
 static void
 put_frames(
-    struct CoopFlat* flat,
+    struct TaskFlat* flat,
     struct ToriDraw_Animation* to,
     struct Made const* made)
 {
     int const count = made->seq->frame_count;
-    struct ToriDraw_AnimFrame* const frames = CoopFlat_Room(flat, &to->frames, (size_t)count * sizeof(*frames));
+    struct ToriDraw_AnimFrame* const frames = TaskFlat_Room(flat, &to->frames, (size_t)count * sizeof(*frames));
     size_t values = 0u;
     int16_t* value;
 
     for( int i = 0; i < count; i++ )
         values += made->frames[i] ? (size_t)made->frames[i]->translator_count * 4u : 0u;
-    value = CoopFlat_Room(flat, NULL, values * sizeof(*value));
+    value = TaskFlat_Room(flat, NULL, values * sizeof(*value));
     for( int i = 0; i < count; i++ )
     {
         struct RSCache_Dat2Frame const* const from = made->frames[i];
@@ -151,7 +151,7 @@ put_frames(
         if( !flat->body )
         {
             for( int k = 0; length > 0 && k < 4; k++ )
-                CoopFlat_Point(flat, NULL, NULL);
+                TaskFlat_Point(flat, NULL, NULL);
             continue;
         }
         memset(&frames[i], 0, sizeof(frames[i]));
@@ -160,20 +160,20 @@ put_frames(
         frames[i].delay = made->seq->frame_lengths ? made->seq->frame_lengths[i] : 0;
         if( length == 0 )
             continue;
-        CoopFlat_Point(flat, &frames[i].groups, value);
+        TaskFlat_Point(flat, &frames[i].groups, value);
         value = narrow(value, from->index_frame_ids, length);
-        CoopFlat_Point(flat, &frames[i].x, value);
+        TaskFlat_Point(flat, &frames[i].x, value);
         value = narrow(value, from->translator_arg_x, length);
-        CoopFlat_Point(flat, &frames[i].y, value);
+        TaskFlat_Point(flat, &frames[i].y, value);
         value = narrow(value, from->translator_arg_y, length);
-        CoopFlat_Point(flat, &frames[i].z, value);
+        TaskFlat_Point(flat, &frames[i].z, value);
         value = narrow(value, from->translator_arg_z, length);
     }
 }
 
 static void
 put_sounds(
-    struct CoopFlat* flat,
+    struct TaskFlat* flat,
     struct ToriDraw_AnimFrameSoundMap* to,
     struct RSCache_Dat2ConfigSequence const* seq)
 {
@@ -182,8 +182,8 @@ put_sounds(
 
     if( count <= 0 )
         return;
-    CoopFlat_Put(flat, &to->frame_indices, seq->frame_sounds.frames, (size_t)count * sizeof(*to->frame_indices));
-    sounds = CoopFlat_Room(flat, &to->sounds, (size_t)count * sizeof(*sounds));
+    TaskFlat_Put(flat, &to->frame_indices, seq->frame_sounds.frames, (size_t)count * sizeof(*to->frame_indices));
+    sounds = TaskFlat_Room(flat, &to->sounds, (size_t)count * sizeof(*sounds));
     for( int i = 0; sounds && i < count; i++ )
         sounds[i] = (struct ToriDraw_AnimFrameSound){
             .id = seq->frame_sounds.sounds[i].id,
@@ -200,7 +200,7 @@ put_sounds(
 
 static void
 put_animation(
-    struct CoopFlat* flat,
+    struct TaskFlat* flat,
     void* to_root,
     void const* made_root)
 {
@@ -210,8 +210,8 @@ put_animation(
 
     while( made->anim.walkmerge && made->anim.walkmerge[merges++] != 9999999 )
         ;
-    CoopFlat_Put(flat, &to->walkmerge, made->anim.walkmerge, merges * sizeof(*made->anim.walkmerge));
-    CoopFlat_Put(flat, &to->maya_masks, made->anim.maya_masks, 256u * sizeof(*made->anim.maya_masks));
+    TaskFlat_Put(flat, &to->walkmerge, made->anim.walkmerge, merges * sizeof(*made->anim.walkmerge));
+    TaskFlat_Put(flat, &to->maya_masks, made->anim.maya_masks, 256u * sizeof(*made->anim.maya_masks));
     put_sounds(flat, &to->frame_sounds, made->seq);
     if( !made->map )
         return;
@@ -220,14 +220,14 @@ put_animation(
 }
 
 struct ToriDraw_Animation*
-CoopSequenceDecode_Open(struct CoopParcel const* part)
+TaskSequenceDecode_Open(struct TaskParcel const* part)
 {
     void* memory;
 
     assert(part);
-    memory = TORIDRAW_MALLOC(CoopFlat_Bytes(part));
+    memory = TORIDRAW_MALLOC(TaskFlat_Bytes(part));
     assert(memory);
-    return CoopFlat_Open(part, memory);
+    return TaskFlat_Open(part, memory);
 }
 
 /* ---- what the record says of the whole sequence ------------------------------ */
@@ -237,10 +237,10 @@ CoopSequenceDecode_Open(struct CoopParcel const* part)
  * precedence_animating and priority (SeqType.ts:154-166). */
 static enum ToriRS_TaskStep
 finish(
-    struct CoopSealed* self,
+    struct TaskSealed* self,
     struct Made* made)
 {
-    struct RSCache_Dat2ConfigSequence const* const seq = ((struct CoopSequenceDecodeState*)self->state)->seq;
+    struct RSCache_Dat2ConfigSequence const* const seq = ((struct TaskSequenceDecodeState*)self->state)->seq;
     struct ToriDraw_Animation* const anim = &made->anim;
     /* Unstated, both default to MERGE when the seq has a walk-merge of either
      * kind -- the interleave (opcode 3) or the skeletal mask (opcode 17) --
@@ -267,7 +267,7 @@ finish(
     anim->stretches = seq->stretches ? 1 : 0;
     anim->vertical_offset = seq->vertical_offset;
     anim->frame_sounds.count = seq->frame_sounds.count > 0 ? seq->frame_sounds.count : 0;
-    self->emit = CoopFlat_New(put_animation, made, sizeof(*anim));
+    self->emit = TaskFlat_New(put_animation, made, sizeof(*anim));
     return TORIRS_STEP_DONE;
 }
 
@@ -291,19 +291,19 @@ place_of(
 }
 
 static enum ToriRS_TaskStep
-ask_frames(struct CoopSealed* self)
+ask_frames(struct TaskSealed* self)
 {
-    struct CoopSequenceDecodeState* const state = self->state;
+    struct TaskSequenceDecodeState* const state = self->state;
     struct RSCache_Dat2ConfigSequence const* const seq = state->seq;
 
     for( int i = 0; i < seq->frame_count; i++ )
-        if( seq->frame_ids[i] >= 0 && place_of(state->archives, &state->archive_count, COOP_SEQUENCE_ARCHIVES_MAX,
+        if( seq->frame_ids[i] >= 0 && place_of(state->archives, &state->archive_count, TASK_SEQUENCE_ARCHIVES_MAX,
                                           seq->frame_ids[i] >> 16 & 0xFFFF) < 0 )
-            return CoopSealed_Fail(self);
+            return TaskSealed_Fail(self);
     if( state->archive_count == 0 )
-        return CoopSealed_Fail(self);
+        return TaskSealed_Fail(self);
     for( int i = 0; i < state->archive_count; i++ )
-        CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_ANIMATIONS, state->archives[i]));
+        TaskSealed_Ask(self, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_ANIMATIONS, state->archives[i]));
     state->asked = ASKED_FRAMES;
     return TORIRS_STEP_WAIT;
 }
@@ -325,18 +325,18 @@ find_file(
 
 /* Find every frame in what came, and the framemaps they name. */
 static enum ToriRS_TaskStep
-ask_maps(struct CoopSealed* self)
+ask_maps(struct TaskSealed* self)
 {
-    struct CoopSequenceDecodeState* const state = self->state;
+    struct TaskSequenceDecodeState* const state = self->state;
     struct RSCache_Dat2ConfigSequence const* const seq = state->seq;
-    struct RSCache_Dat2DiskArchive archives[COOP_SEQUENCE_ARCHIVES_MAX] = { 0 };
+    struct RSCache_Dat2DiskArchive archives[TASK_SEQUENCE_ARCHIVES_MAX] = { 0 };
 
     for( int i = 0; i < state->archive_count; i++ )
     {
-        if( self->answers[i].status != COOP_OK )
+        if( self->answers[i].status != TASK_OK )
             continue;
-        archives[i] = CoopArchiveBytes_Archive(
-            self->answers[i].parcel, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_ANIMATIONS, state->archives[i]));
+        archives[i] = TaskArchiveBytes_Archive(
+            self->answers[i].parcel, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_ANIMATIONS, state->archives[i]));
         state->files[i] =
             RSCache_FileListNewFromDecode(archives[i].data, archives[i].data_size, archives[i].file_count);
     }
@@ -344,7 +344,7 @@ ask_maps(struct CoopSealed* self)
     assert(state->frames);
     for( int i = 0; i < seq->frame_count; i++ )
     {
-        struct CoopSequenceFrame* const frame = &state->frames[i];
+        struct TaskSequenceFrame* const frame = &state->frames[i];
         int archive;
         int at;
 
@@ -356,41 +356,41 @@ ask_maps(struct CoopSealed* self)
             continue;
         frame->data = state->files[archive]->files[at];
         frame->size = state->files[archive]->file_sizes[at];
-        frame->map = place_of(state->maps, &state->map_count, COOP_SEQUENCE_MAPS_MAX,
+        frame->map = place_of(state->maps, &state->map_count, TASK_SEQUENCE_MAPS_MAX,
             RSCache_Dat2FrameFramemapIdFromFileProfile(&state->profile, frame->data, frame->size));
         if( frame->map < 0 )
-            return CoopSealed_Fail(self);
+            return TaskSealed_Fail(self);
     }
     if( state->map_count == 0 )
-        return CoopSealed_Fail(self);
+        return TaskSealed_Fail(self);
     for( int i = 0; i < state->map_count; i++ )
-        CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SKELETONS, state->maps[i]));
+        TaskSealed_Ask(self, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_SKELETONS, state->maps[i]));
     state->asked = ASKED_MAPS;
     return TORIRS_STEP_WAIT;
 }
 
 static struct RSCache_Dat2Framemap*
 new_framemap(
-    struct CoopSealed const* self,
+    struct TaskSealed const* self,
     int answer,
     int id)
 {
-    struct CoopSequenceDecodeState const* const state = self->state;
+    struct TaskSequenceDecodeState const* const state = self->state;
     struct RSCache_Dat2DiskArchive archive;
 
-    if( self->answers[answer].status != COOP_OK )
+    if( self->answers[answer].status != TASK_OK )
         return NULL;
     archive =
-        CoopArchiveBytes_Archive(self->answers[answer].parcel, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SKELETONS, id));
+        TaskArchiveBytes_Archive(self->answers[answer].parcel, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_SKELETONS, id));
     return RSCache_Dat2FramemapNewFromArchiveProfile(&state->profile, &archive, id);
 }
 
 static enum ToriRS_TaskStep
-make_frames(struct CoopSealed* self)
+make_frames(struct TaskSealed* self)
 {
-    struct CoopSequenceDecodeState* const state = self->state;
+    struct TaskSequenceDecodeState* const state = self->state;
     struct RSCache_Dat2ConfigSequence const* const seq = state->seq;
-    struct RSCache_Dat2Framemap* maps[COOP_SEQUENCE_MAPS_MAX] = { 0 };
+    struct RSCache_Dat2Framemap* maps[TASK_SEQUENCE_MAPS_MAX] = { 0 };
     /* The last one that came: a frame whose own did not is read with it, and
      * the animation is drawn with the last frame's. */
     struct RSCache_Dat2Framemap* map = NULL;
@@ -406,7 +406,7 @@ make_frames(struct CoopSealed* self)
         maps[i] = new_framemap(self, i, state->maps[i]);
     for( int i = 0; i < seq->frame_count; i++ )
     {
-        struct CoopSequenceFrame const* const frame = &state->frames[i];
+        struct TaskSequenceFrame const* const frame = &state->frames[i];
 
         if( !frame->data )
             continue;
@@ -425,7 +425,7 @@ make_frames(struct CoopSealed* self)
         step = finish(self, &made);
     }
     else
-        step = CoopSealed_Fail(self);
+        step = TaskSealed_Fail(self);
     for( size_t i = 0; i < count; i++ )
         if( frames[i] )
             RSCache_Dat2FrameFree(frames[i]);
@@ -443,13 +443,13 @@ make_frames(struct CoopSealed* self)
  * it (deob class371.method8621). No base and no frames, but a frame count, so that
  * every frame stepper treats it as a classic one and only the pose call branches. */
 static enum ToriRS_TaskStep
-make_skeletal(struct CoopSealed* self)
+make_skeletal(struct TaskSealed* self)
 {
-    struct RSCache_Dat2ConfigSequence const* const seq = ((struct CoopSequenceDecodeState*)self->state)->seq;
+    struct RSCache_Dat2ConfigSequence const* const seq = ((struct TaskSequenceDecodeState*)self->state)->seq;
     struct Made made;
 
     if( seq->anim_maya_end <= seq->anim_maya_start )
-        return CoopSealed_Fail(self);
+        return TaskSealed_Fail(self);
     memset(&made, 0, sizeof(made));
     made.anim.is_skeletal = true;
     made.anim.skeletal_id = seq->anim_maya_id;
@@ -464,27 +464,27 @@ make_skeletal(struct CoopSealed* self)
 /* ---- the task ---------------------------------------------------------------- */
 
 enum ToriRS_TaskStep
-CoopSequenceDecode_Begin(struct CoopSealed* self)
+TaskSequenceDecode_Begin(struct TaskSealed* self)
 {
-    struct CoopSequenceDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSequenceDecodeIn);
-    struct CoopSequenceDecodeState* const state = self->state;
+    struct TaskSequenceDecodeIn const* const in = TASK_PARCEL_READ_ROOT(self->in, struct TaskSequenceDecodeIn);
+    struct TaskSequenceDecodeState* const state = self->state;
 
-    state->profile = CoopProfile_Bind(&in->profile);
+    state->profile = TaskCacheProfile_Bind(&in->profile);
     state->seq = RSCache_Dat2ConfigSequenceNewDecodeProfile(
-        &state->profile, (char*)COOP_PARCEL_READ_AT(self->in, in->record, char), in->record_bytes);
+        &state->profile, (char*)TASK_PARCEL_READ_AT(self->in, in->record, char), in->record_bytes);
     if( !state->seq )
-        return CoopSealed_Fail(self);
+        return TaskSealed_Fail(self);
     if( state->seq->frame_count > 0 && state->seq->frame_ids )
         return ask_frames(self);
     if( state->seq->frame_count <= 0 && state->seq->anim_maya_id > 0 )
         return make_skeletal(self);
-    return CoopSealed_Fail(self);
+    return TaskSealed_Fail(self);
 }
 
 enum ToriRS_TaskStep
-CoopSequenceDecode_Step(struct CoopSealed* self)
+TaskSequenceDecode_Step(struct TaskSealed* self)
 {
-    struct CoopSequenceDecodeState* const state = self->state;
+    struct TaskSequenceDecodeState* const state = self->state;
 
     if( state->asked == ASKED_FRAMES )
         return ask_maps(self);
@@ -493,11 +493,11 @@ CoopSequenceDecode_Step(struct CoopSealed* self)
 }
 
 void
-CoopSequenceDecode_Free(void* memory)
+TaskSequenceDecode_Free(void* memory)
 {
-    struct CoopSequenceDecodeState* const state = memory;
+    struct TaskSequenceDecodeState* const state = memory;
 
-    for( int i = 0; i < COOP_SEQUENCE_ARCHIVES_MAX; i++ )
+    for( int i = 0; i < TASK_SEQUENCE_ARCHIVES_MAX; i++ )
         RSCache_FileListFree(state->files[i]);
     ToriMem_Free(ToriMem_Assets(), state->frames);
     if( state->seq )

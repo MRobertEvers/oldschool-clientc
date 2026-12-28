@@ -47,11 +47,11 @@ bool
 App_WorkerBusy(struct App const* app)
 {
     assert(app);
-    return app->coop && CoopBridge_WorkerBusy(app->coop);
+    return app->task_workers && TaskWorkers_Busy(app->task_workers);
 }
 
 /*
- * The platform's worker thread, and who sends to it: the coop bridge (sealed tasks).
+ * The platform's worker thread, and who sends to it: the sealed tasks (task/workers/task_workers.h).
  */
 void
 app_workers_init(
@@ -79,18 +79,18 @@ app_workers_init(
      * after this). */
     ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, App_WorkerThreadAllowed(app));
     ToriRS_TaskQueue_SetLater(app->later_queue.queue);
-    app->coop = CoopBridge_New(app->later_queue.queue, app->load_queue.queue, app->worker_thread);
-    CoopBridge_SetPatience(app->coop, app_unpack_when, app);
+    app->task_workers = TaskWorkers_New(app->later_queue.queue, app->load_queue.queue, app->worker_thread);
+    TaskWorkers_SetPatience(app->task_workers, app_unpack_when, app);
     app_waited_init(app);
-    CacheProvider_SetCoop(app->provider, app->coop);
+    CacheProvider_SetTaskWorkers(app->provider, app->task_workers);
     app->library = CacheLibrary_NewClient(
         app->provider, app->load_queue.px, &app->scene, app->later_queue.queue);
-    CoopBridge_SetLibrary(app->coop, app->library);
+    TaskWorkers_SetLibrary(app->task_workers, app->library);
     /* A worker's library reads a dat2 store; and what the map editor shows is what
      * it has edited, which no store has. */
     if( cfg->cache_kind == APP_CACHE_DAT1 || MapEditorConfig_IsEditorBoot(&cfg->map_editor) )
     {
-        CoopBridge_KeepHere(app->coop, COOP_KIND_WORLD_REGION);
-        CoopBridge_KeepHere(app->coop, COOP_KIND_WORLD_ZONE);
+        TaskWorkers_KeepHere(app->task_workers, TASK_KIND_WORLD_REGION);
+        TaskWorkers_KeepHere(app->task_workers, TASK_KIND_WORLD_ZONE);
     }
 }

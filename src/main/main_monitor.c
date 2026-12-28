@@ -144,7 +144,7 @@ main_monitor_worker_post(
 {
     struct MainHost* host = user;
     struct ToriPlatform_WorkerThread* thread;
-    struct CoopWire* wire;
+    struct TaskWire* wire;
     int state;
 
     assert(host);
@@ -154,7 +154,7 @@ main_monitor_worker_post(
     state = ToriPlatform_WorkerThread_State(thread);
     if( state != PLATFORM_WORKER_STARTING && state != PLATFORM_WORKER_READY )
         return false;
-    wire = CoopWire_New(0);
+    wire = TaskWire_New(0);
     wire->what = what;
     ToriPlatform_WorkerThread_Post(thread, TORIPLATFORM_WORKER_CHANNEL_MONITOR, wire);
     return true;
@@ -166,7 +166,7 @@ main_monitor_worker_take(
     struct ToriPlatform_WorkerMonitorStats* out)
 {
     struct MainHost* host = user;
-    struct CoopWire* wire;
+    struct TaskWire* wire;
 
     assert(host);
     assert(out);
@@ -177,8 +177,8 @@ main_monitor_worker_take(
         return false;
     assert(wire->what == TORIPLATFORM_WORKER_MONITOR_ANSWER);
     assert(wire->size == (int)sizeof(*out));
-    memcpy(out, CoopWire_Payload(wire), sizeof(*out));
-    CoopWire_Free(wire);
+    memcpy(out, TaskWire_Payload(wire), sizeof(*out));
+    TaskWire_Free(wire);
     return true;
 }
 
@@ -188,13 +188,13 @@ main_monitor_worker_tasks(
     struct ClientMonitorWorkerTasks* out)
 {
     struct MainHost* host = user;
-    struct CoopBridgeStats sealed;
+    struct TaskWorkersStats sealed;
 
     assert(host);
     assert(out);
-    if( !host->app.coop )
+    if( !host->app.task_workers )
         return false;
-    sealed = CoopBridge_Stats(host->app.coop);
+    sealed = TaskWorkers_Stats(host->app.task_workers);
     out->on_worker = sealed.worker;
     out->here = sealed.here;
     out->run_again = sealed.run_again;
@@ -209,14 +209,14 @@ main_monitor_worker_unpacks(
     uint32_t* answered)
 {
     struct MainHost* host = user;
-    struct CoopBridgeStats stats;
+    struct TaskWorkersStats stats;
 
     assert(host);
     assert(sent);
     assert(answered);
-    if( !host->app.coop )
+    if( !host->app.task_workers )
         return false;
-    stats = CoopBridge_Stats(host->app.coop);
+    stats = TaskWorkers_Stats(host->app.task_workers);
     *sent = (uint32_t)stats.unpacks_sent;
     *answered = (uint32_t)stats.unpacks_answered;
     return stats.unpacks_sent > 0;

@@ -8,32 +8,32 @@
 
 /* The key it is stored under, or NULL. */
 static uint32_t const*
-key_of(struct CoopArchiveBytes const* stored)
+key_of(struct TaskArchiveBytes const* stored)
 {
     return stored->is_keyed ? (uint32_t const*)stored->key : NULL;
 }
 
 enum ToriRS_TaskStep
-CoopArchiveUnpack_Begin(struct CoopSealed* self)
+TaskArchiveUnpack_Begin(struct TaskSealed* self)
 {
-    struct CoopArchiveUnpackState* const state = self->state;
-    struct CoopArchiveBytes const* const stored = COOP_PARCEL_READ_ROOT(self->in, struct CoopArchiveBytes);
-    uint8_t const* const container = (uint8_t const*)CoopArchiveBytes_Data(self->in);
+    struct TaskArchiveUnpackState* const state = self->state;
+    struct TaskArchiveBytes const* const stored = TASK_PARCEL_READ_ROOT(self->in, struct TaskArchiveBytes);
+    uint8_t const* const container = (uint8_t const*)TaskArchiveBytes_Data(self->in);
 
     assert(stored->is_stored);
     self->left = RSCache_UnpackWork(container, (size_t)stored->size, key_of(stored));
     state->unpack = RSCache_UnpackBegin(container, (size_t)stored->size, key_of(stored));
-    return CoopArchiveUnpack_Step(self);
+    return TaskArchiveUnpack_Step(self);
 }
 
 /* The archive, as the library makes one. */
 static struct RSCache_Dat2DiskArchive*
 take(
-    struct CoopSealed* self,
-    struct CoopArchiveUnpackState* state)
+    struct TaskSealed* self,
+    struct TaskArchiveUnpackState* state)
 {
-    struct CoopArchiveBytes const* const head = COOP_PARCEL_READ_ROOT(self->in, struct CoopArchiveBytes);
-    struct RSCache_Dat2DiskArchive const stored = CoopArchiveBytes_Archive(self->in, 0u);
+    struct TaskArchiveBytes const* const head = TASK_PARCEL_READ_ROOT(self->in, struct TaskArchiveBytes);
+    struct RSCache_Dat2DiskArchive const stored = TaskArchiveBytes_Archive(self->in, 0u);
     struct RSCache_Dat2DiskArchive* const archive = RSCACHE_CALLOC(1, sizeof(*archive));
 
     assert(archive);
@@ -52,14 +52,14 @@ take(
 }
 
 enum ToriRS_TaskStep
-CoopArchiveUnpack_Step(struct CoopSealed* self)
+TaskArchiveUnpack_Step(struct TaskSealed* self)
 {
-    struct CoopArchiveUnpackState* const state = self->state;
+    struct TaskArchiveUnpackState* const state = self->state;
     enum RSCache_UnpackStatus const status = RSCache_UnpackStep(state->unpack, self->work);
     struct RSCache_Dat2DiskArchive* archive;
 
     if( status == RSCACHE_UNPACK_FAIL )
-        return CoopSealed_Fail(self);
+        return TaskSealed_Fail(self);
     if( status == RSCACHE_UNPACK_MORE )
     {
         self->left -= self->work < self->left ? self->work : self->left;
@@ -68,16 +68,16 @@ CoopArchiveUnpack_Step(struct CoopSealed* self)
     archive = take(self, state);
     if( !self->away )
     {
-        self->emit = CoopArchiveBytes_Lend(archive);
+        self->emit = TaskArchiveBytes_Lend(archive);
         return TORIRS_STEP_DONE;
     }
-    self->emit = CoopArchiveBytes_New(archive);
+    self->emit = TaskArchiveBytes_New(archive);
     RSCache_Dat2DiskArchiveFree(archive);
     return TORIRS_STEP_DONE;
 }
 
 void
-CoopArchiveUnpack_Free(void* memory)
+TaskArchiveUnpack_Free(void* memory)
 {
-    RSCache_UnpackFree(((struct CoopArchiveUnpackState*)memory)->unpack);
+    RSCache_UnpackFree(((struct TaskArchiveUnpackState*)memory)->unpack);
 }

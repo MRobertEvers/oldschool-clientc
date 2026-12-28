@@ -31,20 +31,20 @@ Task_Dat2FontLoad_Step(
     struct ToriRS_Pass* pass)
 {
     struct Task_Dat2FontLoad* task = (struct Task_Dat2FontLoad*)task_base;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
     TASK_AWAIT_TASK(task,
-        CreateTask_SealedNow(task->provider->coop, COOP_KIND_FONT_DECODE, (uint64_t)task->font_id + 1u,
-            CoopFontDecode_In(CacheProvider_Profile(task->provider), task->font_id), &task->answer));
+        CreateTask_SealedNow(task->provider->task_workers, TASK_KIND_FONT_DECODE, (uint64_t)task->font_id + 1u,
+            TaskFontDecode_In(CacheProvider_Profile(task->provider), task->font_id), &task->answer));
     part = task->answer.part;
     if( part )
     {
         if( !CacheProvider_FontHas(task->provider, task->font_id) )
-            CacheProvider_FontAdd(task->provider, task->font_id, CoopFontDecode_Open(part));
-        CoopParcel_Free(part);
+            CacheProvider_FontAdd(task->provider, task->font_id, TaskFontDecode_Open(part));
+        TaskParcel_Free(part);
     }
-    else if( task->answer.status == COOP_NOT_RESIDENT )
+    else if( task->answer.status == TASK_NOT_RESIDENT )
         ToriRS_TaskNotResident(&task->task);
     else
         TORIRS_ERR("Failed to decode dat2 font %d\n", task->font_id);

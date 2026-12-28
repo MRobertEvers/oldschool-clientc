@@ -1,5 +1,5 @@
-#ifndef COOP_PROFILE_H
-#define COOP_PROFILE_H
+#ifndef TASK_CACHE_PROFILE_H
+#define TASK_CACHE_PROFILE_H
 
 /*
  * PROFILE: a cache's profile as it crosses to a worker. `struct RSCache` holds
@@ -16,7 +16,7 @@
 #include <assert.h>
 #include <stdint.h>
 
-struct CoopProfile
+struct TaskCacheProfile
 {
     int32_t game;
     int32_t epoch;
@@ -29,10 +29,10 @@ struct CoopProfile
     int32_t has_rev;
 };
 
-static inline struct CoopProfile
-CoopProfile_Of(struct RSCache const* profile)
+static inline struct TaskCacheProfile
+TaskCacheProfile_Of(struct RSCache const* profile)
 {
-    struct CoopProfile wire;
+    struct TaskCacheProfile wire;
 
     assert(profile);
     wire.game = profile->game;
@@ -46,7 +46,7 @@ CoopProfile_Of(struct RSCache const* profile)
 
 /* The profile in THIS address space: the same identity, this module's table. */
 static inline struct RSCache
-CoopProfile_Bind(struct CoopProfile const* wire)
+TaskCacheProfile_Bind(struct TaskCacheProfile const* wire)
 {
     struct RSCache profile;
 

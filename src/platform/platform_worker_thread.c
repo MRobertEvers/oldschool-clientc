@@ -22,7 +22,7 @@
 
 struct WorkerThreadQueue
 {
-    struct CoopWire** items;
+    struct TaskWire** items;
     int head;
     int count;
     int cap;
@@ -48,7 +48,7 @@ struct ToriPlatform_WorkerThread
 static void
 queue_push(
     struct WorkerThreadQueue* q,
-    struct CoopWire* wire)
+    struct TaskWire* wire)
 {
     if( q->head + q->count == q->cap )
     {
@@ -67,10 +67,10 @@ queue_push(
     q->items[q->head + q->count++] = wire;
 }
 
-static struct CoopWire*
+static struct TaskWire*
 queue_pop(struct WorkerThreadQueue* q)
 {
-    struct CoopWire* wire;
+    struct TaskWire* wire;
 
     if( q->count == 0 )
         return NULL;
@@ -84,10 +84,10 @@ queue_pop(struct WorkerThreadQueue* q)
 static void
 queue_free(struct WorkerThreadQueue* q)
 {
-    struct CoopWire* wire;
+    struct TaskWire* wire;
 
     while( (wire = queue_pop(q)) )
-        CoopWire_Free(wire);
+        TaskWire_Free(wire);
     ToriMem_Free(ToriMem_Net(), q->items);
     memset(q, 0, sizeof(*q));
 }
@@ -159,7 +159,7 @@ ToriPlatform_WorkerThread_Start(struct ToriPlatform_WorkerThread* thread)
         return 0;
     /* The statics a sealed task reads are made here, on the game thread,
      * before the thread exists. */
-    Coop_KindsPrepare();
+    TaskKinds_Prepare();
     thread->worker = Platform_Worker_Start(thread->budget.heap_bytes);
     if( !thread->worker )
     {
@@ -194,7 +194,7 @@ void
 ToriPlatform_WorkerThread_Post(
     struct ToriPlatform_WorkerThread* thread,
     int channel,
-    struct CoopWire* wire)
+    struct TaskWire* wire)
 {
     assert(thread);
     assert(wire);
@@ -202,15 +202,15 @@ ToriPlatform_WorkerThread_Post(
     assert(channel < TORIPLATFORM_WORKER_CHANNEL_COUNT);
     assert(thread->worker);
     wire->channel = channel;
-    Platform_Worker_Post(thread->worker, wire, CoopWire_TotalSize(wire));
+    Platform_Worker_Post(thread->worker, wire, TaskWire_TotalSize(wire));
 }
 
-struct CoopWire*
+struct TaskWire*
 ToriPlatform_WorkerThread_Take(
     struct ToriPlatform_WorkerThread* thread,
     int channel)
 {
-    struct CoopWire* wire;
+    struct TaskWire* wire;
 
     assert(thread);
     assert(channel >= 0);

@@ -20,8 +20,8 @@
  * (platform_worker.h, platform_worker_host.c). Each has a channel number on
  * the wire and one sender on the game thread:
  *
- *   TORIPLATFORM_WORKER_CHANNEL_COOP    the coop subsystem: sealed tasks. Sent
- *        ONLY by the coop runtime's carrier (task/workers/task_carrier_platform.h).
+ *   TORIPLATFORM_WORKER_CHANNEL_TASKS    the tasks subsystem: sealed tasks. Sent
+ *        ONLY by the sealed tasks' carrier (task/workers/task_carrier_platform.h).
  *
  * What a sender posts is a wire block (task/task_wire.h; the header's
  * `channel` names the subsystem), MOVED into the platform's mailbox; nothing
@@ -34,7 +34,7 @@
 
 #include <stdint.h>
 
-struct CoopWire;
+struct TaskWire;
 
 enum ToriPlatform_WorkerChannel
 {
@@ -42,8 +42,8 @@ enum ToriPlatform_WorkerChannel
      * MONITOR_OFF, STATS; platform_worker_host.h), no subsystem's. Sent only
      * while the Client Settings Status page is open (perf/client_monitor.c). */
     TORIPLATFORM_WORKER_CHANNEL_MONITOR = 0,
-    /* The coop runtime's: sealed tasks (task/workers/task_carrier_platform.h). */
-    TORIPLATFORM_WORKER_CHANNEL_COOP = 1,
+    /* Sealed tasks' (task/workers/task_carrier_platform.h). */
+    TORIPLATFORM_WORKER_CHANNEL_TASKS = 1,
     TORIPLATFORM_WORKER_CHANNEL_COUNT
 };
 
@@ -106,10 +106,10 @@ void
 ToriPlatform_WorkerThread_Post(
     struct ToriPlatform_WorkerThread* thread,
     int channel,
-    struct CoopWire* wire);
+    struct TaskWire* wire);
 
 /* One block the subsystem on `channel` sent back, or NULL. The caller owns it. */
-struct CoopWire*
+struct TaskWire*
 ToriPlatform_WorkerThread_Take(
     struct ToriPlatform_WorkerThread* thread,
     int channel);

@@ -1,5 +1,5 @@
-#ifndef COOP_CLOCK_H
-#define COOP_CLOCK_H
+#ifndef TASK_CLOCK_H
+#define TASK_CLOCK_H
 
 /*
  * CLOCK: microseconds that only go up, on whatever thread asks: what a loop's
@@ -9,6 +9,6 @@
 #include <stdint.h>
 
 uint64_t
-CoopClock_NowUs(void);
+TaskClock_NowUs(void);
 
 #endif

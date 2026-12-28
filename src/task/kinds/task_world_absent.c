@@ -8,36 +8,36 @@
 #include <assert.h>
 
 enum ToriRS_TaskStep
-CoopWorldRegion_Begin(struct CoopSealed* self)
+TaskWorldRegion_Begin(struct TaskSealed* self)
 {
     assert(0 && "this program links no world builder");
-    return CoopSealed_Fail(self);
+    return TaskSealed_Fail(self);
 }
 
 enum ToriRS_TaskStep
-CoopWorldRegion_Step(struct CoopSealed* self)
+TaskWorldRegion_Step(struct TaskSealed* self)
 {
-    return CoopWorldRegion_Begin(self);
+    return TaskWorldRegion_Begin(self);
 }
 
 enum ToriRS_TaskStep
-CoopWorldZone_Begin(struct CoopSealed* self)
+TaskWorldZone_Begin(struct TaskSealed* self)
 {
-    return CoopWorldRegion_Begin(self);
+    return TaskWorldRegion_Begin(self);
 }
 
 enum ToriRS_TaskStep
-CoopWorldZone_Step(struct CoopSealed* self)
+TaskWorldZone_Step(struct TaskSealed* self)
 {
-    return CoopWorldRegion_Begin(self);
+    return TaskWorldRegion_Begin(self);
 }
 
 void
-CoopWorld_Free(void* state)
+TaskWorld_Free(void* state)
 {
     (void)state;
 }
 
 void
-CoopWorld_Prepare(void)
+TaskWorld_Prepare(void)
 {}

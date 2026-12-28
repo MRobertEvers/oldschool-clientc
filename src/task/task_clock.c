@@ -9,7 +9,7 @@
 #endif
 
 uint64_t
-CoopClock_NowUs(void)
+TaskClock_NowUs(void)
 {
 #if defined(__EMSCRIPTEN__)
     return (uint64_t)(emscripten_get_now() * 1000.0);

@@ -35,10 +35,10 @@ Task_StoreRead_Step(
 
     PT_BEGIN(&task->pt);
     TASK_AWAIT_TASK(task,
-        CreateTask_SealedNow(task->provider->coop, COOP_KIND_ARCHIVE_READ, share_of(task->read->key),
-            CoopArchiveRead_In(&task->read->key, 1), &task->answer));
+        CreateTask_SealedNow(task->provider->task_workers, TASK_KIND_ARCHIVE_READ, share_of(task->read->key),
+            TaskArchiveRead_In(&task->read->key, 1), &task->answer));
     task->read->answer = task->answer.part;
-    if( COOP_PARCEL_READ_ROOT(task->read->answer, struct CoopArchiveBytes)->status == COOP_NOT_RESIDENT )
+    if( TASK_PARCEL_READ_ROOT(task->read->answer, struct TaskArchiveBytes)->status == TASK_NOT_RESIDENT )
         ToriRS_TaskNotResident(&task->task);
     PT_END(&task->pt);
 }
@@ -64,7 +64,7 @@ CreateTask_StoreRead(
 
     assert(task);
     assert(provider);
-    assert(provider->coop);
+    assert(provider->task_workers);
     assert(read);
     assert(!read->answer);
     read->key = key;
@@ -76,23 +76,23 @@ CreateTask_StoreRead(
     return &task->task;
 }
 
-static struct CoopArchiveBytes const*
+static struct TaskArchiveBytes const*
 bytes_of(struct StoreRead const* read)
 {
-    struct CoopArchiveBytes const* head;
+    struct TaskArchiveBytes const* head;
 
     assert(read);
     assert(read->answer);
-    head = COOP_PARCEL_READ_ROOT(read->answer, struct CoopArchiveBytes);
-    return head->status == COOP_OK ? head : NULL;
+    head = TASK_PARCEL_READ_ROOT(read->answer, struct TaskArchiveBytes);
+    return head->status == TASK_OK ? head : NULL;
 }
 
-enum CoopStatus
+enum TaskStatus
 StoreRead_Status(struct StoreRead const* read)
 {
     assert(read);
     assert(read->answer);
-    return (enum CoopStatus)COOP_PARCEL_READ_ROOT(read->answer, struct CoopArchiveBytes)->status;
+    return (enum TaskStatus)TASK_PARCEL_READ_ROOT(read->answer, struct TaskArchiveBytes)->status;
 }
 
 struct RSCache_Dat2DiskArchive*
@@ -100,7 +100,7 @@ StoreRead_Dat2(struct StoreRead* read)
 {
     if( !bytes_of(read) )
         return NULL;
-    read->dat2 = CoopArchiveBytes_Archive(read->answer, read->key);
+    read->dat2 = TaskArchiveBytes_Archive(read->answer, read->key);
     return &read->dat2;
 }
 
@@ -139,27 +139,27 @@ StoreRead_Dat1(
     struct StoreRead const* read,
     int* size)
 {
-    struct CoopArchiveBytes const* const head = bytes_of(read);
+    struct TaskArchiveBytes const* const head = bytes_of(read);
 
     assert(size);
     *size = head ? head->size : 0;
-    return head ? CoopArchiveBytes_Data(read->answer) : NULL;
+    return head ? TaskArchiveBytes_Data(read->answer) : NULL;
 }
 
 struct RSCache_FileListDat*
 StoreRead_Jagfile(struct StoreRead const* read)
 {
-    struct CoopArchiveBytes const* const head = bytes_of(read);
+    struct TaskArchiveBytes const* const head = bytes_of(read);
 
-    return head ? RSCache_FileListDatNewFromDecode(CoopArchiveBytes_Data(read->answer), head->size) : NULL;
+    return head ? RSCache_FileListDatNewFromDecode(TaskArchiveBytes_Data(read->answer), head->size) : NULL;
 }
 
 struct RSCache_Dat1AnimBaseFrames*
 StoreRead_AnimBaseFrames(struct StoreRead const* read)
 {
-    struct CoopArchiveBytes const* const head = bytes_of(read);
+    struct TaskArchiveBytes const* const head = bytes_of(read);
 
-    return head ? RSCache_Dat1AnimBaseFramesNewDecode(CoopArchiveBytes_Data(read->answer), head->size) : NULL;
+    return head ? RSCache_Dat1AnimBaseFramesNewDecode(TaskArchiveBytes_Data(read->answer), head->size) : NULL;
 }
 
 struct RSCache_ReferenceTable*
@@ -177,6 +177,6 @@ void
 StoreRead_End(struct StoreRead* read)
 {
     assert(read);
-    CoopParcel_Free(read->answer);
+    TaskParcel_Free(read->answer);
     read->answer = NULL;
 }

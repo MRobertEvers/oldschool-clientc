@@ -72,7 +72,7 @@
  *    rendered percussion effect up to 0.7 ms (one whole sample was a 15-16 ms
  *    step in wasm, which aborted a strict web session at login). It is a
  *    sealed task (task/kinds/task_sample_decode.h) for every
- *    COOP_SAMPLES_MAX samples, sliced here or done on the worker. Each sample
+ *    TASK_SAMPLES_MAX samples, sliced here or done on the worker. Each sample
  *    goes into the bank as it comes, and the song is installed after the last:
  *    a song starts with every sample ready.
  *
@@ -122,7 +122,7 @@ Task_Dat2MusicPatchLoad_Step(
     else
     {
         TASK_AWAIT_STORE(
-            task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_PATCHES, task->patch_id));
+            task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_PATCHES, task->patch_id));
         archive = StoreRead_Dat2(&task->read);
         if( archive )
             task->patch = RSCache_MusicPatchNewDecode(archive->data, archive->data_size);
@@ -199,7 +199,7 @@ create_patch_load(
 
 /* The bank's table for a sample: it keys samples by table and id. */
 static int
-sample_table(struct CoopSampleId sample)
+sample_table(struct TaskSampleId sample)
 {
     return sample.effect ? TORIRS_SOUNDBANK_TABLE_EFFECTS : TORIRS_SOUNDBANK_TABLE_MUSIC;
 }
@@ -227,8 +227,8 @@ struct Task_Dat2MusicLoad
     struct SealedAnswer unpacked;
 
     /** The samples the song plays that the bank did not hold, and how each
-     *  COOP_SAMPLES_MAX of them that are decoded together ended. */
-    struct CoopSampleId* samples;
+     *  TASK_SAMPLES_MAX of them that are decoded together ended. */
+    struct TaskSampleId* samples;
     int sample_count;
     struct SealedAnswer* decoded;
 
@@ -241,14 +241,14 @@ struct Task_Dat2MusicLoad
 static void
 install_sample(
     void* user,
-    struct CoopParcel* part)
+    struct TaskParcel* part)
 {
     struct Task_Dat2MusicLoad* const task = user;
-    struct CoopSampleDecodeOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopSampleDecodeOut);
+    struct TaskSampleDecodeOut const* const out = TASK_PARCEL_READ_ROOT(part, struct TaskSampleDecodeOut);
     int const table = sample_table(out->sample);
     int16_t* samples = NULL;
 
-    if( out->result == COOP_SAMPLE_NO_SETUP && !task->setup_said )
+    if( out->result == TASK_SAMPLE_NO_SETUP && !task->setup_said )
     {
         task->setup_said = true;
         if( task->rs2012_audio )
@@ -257,19 +257,19 @@ install_sample(
         else
             TORIRS_LOG("music: no Vorbis setup (index 14 archive 0); samples will be absent\n");
     }
-    if( out->result != COOP_SAMPLE_DECODED || (out->sample.effect && out->sample_count == 0) ||
+    if( out->result != TASK_SAMPLE_DECODED || (out->sample.effect && out->sample_count == 0) ||
         ToriRS_SoundBank_FindSample(&task->player->bank, table, out->sample.id) )
     {
-        CoopParcel_Free(part);
+        TaskParcel_Free(part);
         return;
     }
     if( out->sample_count > 0 )
-        samples = ToriMem_Memdup(ToriMem_Assets(), COOP_PARCEL_READ_AT(part, out->samples, int16_t),
+        samples = ToriMem_Memdup(ToriMem_Assets(), TASK_PARCEL_READ_AT(part, out->samples, int16_t),
             (size_t)out->sample_count * sizeof(int16_t));
     /* The bank takes the samples, kept or not. */
     (void)ToriRS_SoundBank_AddSample(&task->player->bank, table, out->sample.id, samples, out->sample_count,
         out->sample_rate, out->loop_start, out->loop_end, out->loop != 0);
-    CoopParcel_Free(part);
+    TaskParcel_Free(part);
 }
 
 /* Every sample the song's instruments play that the bank does not hold, each
@@ -291,7 +291,7 @@ list_samples(struct Task_Dat2MusicLoad* task)
 
         for( int note = 0; slot && note < 128; note++ )
         {
-            struct CoopSampleId sample;
+            struct TaskSampleId sample;
             bool listed = false;
 
             if( !RSCache_MusicSongPatchUsesNote(&song->patches[i], note) )
@@ -320,18 +320,18 @@ start_decodes(struct Task_Dat2MusicLoad* task)
 
     if( task->sample_count == 0 )
         return;
-    batches = (task->sample_count + COOP_SAMPLES_MAX - 1) / COOP_SAMPLES_MAX;
+    batches = (task->sample_count + TASK_SAMPLES_MAX - 1) / TASK_SAMPLES_MAX;
     task->decoded = ToriMem_Calloc(ToriMem_Assets(), (size_t)batches, sizeof(*task->decoded));
     assert(task->decoded);
     for( int i = 0; i < batches; i++ )
     {
-        int const first = i * COOP_SAMPLES_MAX;
+        int const first = i * TASK_SAMPLES_MAX;
         int const left = task->sample_count - first;
 
         Task_Spawn(&task->task,
-            CreateTask_SealedParts(task->bc->base.coop, COOP_KIND_SAMPLE_DECODE, 0,
-                CoopSampleDecode_In(CacheProvider_Profile(&task->bc->base), setup_id, &task->samples[first],
-                    left < COOP_SAMPLES_MAX ? left : COOP_SAMPLES_MAX),
+            CreateTask_SealedParts(task->bc->base.task_workers, TASK_KIND_SAMPLE_DECODE, 0,
+                TaskSampleDecode_In(CacheProvider_Profile(&task->bc->base), setup_id, &task->samples[first],
+                    left < TASK_SAMPLES_MAX ? left : TASK_SAMPLES_MAX),
                 install_sample, task, &task->decoded[i]),
             &task->pending);
     }
@@ -343,20 +343,20 @@ Task_Dat2MusicLoad_Step(
     struct ToriRS_Pass* pass)
 {
     struct Task_Dat2MusicLoad* task = (struct Task_Dat2MusicLoad*)task_base;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
 
     /* 1. the track itself. */
     TASK_AWAIT_TASK(task,
-        CreateTask_Sealed(task->bc->base.coop, COOP_KIND_SONG_UNPACK, 0,
-            CoopSongUnpack_In(task->song_table, task->song_id), &task->unpacked));
+        CreateTask_Sealed(task->bc->base.task_workers, TASK_KIND_SONG_UNPACK, 0,
+            TaskSongUnpack_In(task->song_table, task->song_id), &task->unpacked));
     part = task->unpacked.part;
     if( part )
-        task->song = CoopSongUnpack_Open(part);
+        task->song = TaskSongUnpack_Open(part);
     else
         TORIRS_LOG("music: song %d did not load\n", task->song_id);
-    CoopParcel_Free(part);
+    TaskParcel_Free(part);
     if( !task->song )
     {
         task->failed = true;

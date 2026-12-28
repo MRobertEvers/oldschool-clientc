@@ -141,7 +141,7 @@ def verify_authority(tree: Path) -> None:
     # with the foreign setup (a worker decode); a QBD song's samples choose
     # that setup instead of OSRS archive 0.
     require("RS2012_SAMPLE_SETUP_ID 16000" in sound_runtime and
-            "CoopSampleDecode_In(CacheProvider_Profile(&task->bc->base), RS2012_SAMPLE_SETUP_ID"
+            "TaskSampleDecode_In(CacheProvider_Profile(&task->bc->base), RS2012_SAMPLE_SETUP_ID"
             in sound_runtime,
             "recorded-effect runtime fallback is missing")
     require("RS2012_SAMPLE_SETUP_ID 16000" in music_runtime and

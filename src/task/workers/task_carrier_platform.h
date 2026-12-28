@@ -1,5 +1,5 @@
-#ifndef COOP_CARRIER_PLATFORM_H
-#define COOP_CARRIER_PLATFORM_H
+#ifndef TASK_CARRIER_PLATFORM_H
+#define TASK_CARRIER_PLATFORM_H
 
 /*
  * CARRIER over the platform's worker thread (platform/platform_worker.h):
@@ -11,7 +11,7 @@
  * over and copied in. The thread is started by the first message sent to it.
  *
  * The other end is a subsystem of the platform's worker loop
- * (platform_worker_host.c), beside the archives': a CoopLoop over the client's
+ * (platform_worker_host.c), beside the archives': a TaskLoop over the client's
  * kinds and its library.
  *
  * Uses: carrier, loop, kinds, and the platform's worker thread.
@@ -22,16 +22,16 @@
 struct ToriPlatform_WorkerThread;
 
 /* `thread` is borrowed. */
-struct CoopCarrier*
-CoopCarrierPlatform_New(struct ToriPlatform_WorkerThread* thread);
+struct TaskCarrier*
+TaskCarrierPlatform_New(struct ToriPlatform_WorkerThread* thread);
 
 /* Accepts NULL. */
 void
-CoopCarrierPlatform_Free(struct CoopCarrier* carrier);
+TaskCarrierPlatform_Free(struct TaskCarrier* carrier);
 
 /* For the client monitor: the tasks that end holds, and what its library read of
  * the store and did not find there. */
-struct CoopWorkerCounts
+struct TaskWorkerCounts
 {
     int tasks;
     int reads;
@@ -39,7 +39,7 @@ struct CoopWorkerCounts
 };
 
 /* `state`: the subsystem's, on its thread. */
-struct CoopWorkerCounts
-CoopCarrierPlatform_WorkerCounts(void const* state);
+struct TaskWorkerCounts
+TaskCarrierPlatform_WorkerCounts(void const* state);
 
 #endif

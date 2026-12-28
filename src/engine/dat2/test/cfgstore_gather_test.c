@@ -108,7 +108,7 @@ lane_open(
     lane->provider = dat2_buildcache_as_provider(lane->bc);
     CacheProvider_SetProfile(lane->provider, &lane->profile);
     CacheProvider_SetAssetQueue(lane->provider, lane->runner.queue);
-    CacheProvider_SetCoop(lane->provider, CoopBridge_New(lane->runner.queue, lane->runner.queue, NULL));
+    CacheProvider_SetTaskWorkers(lane->provider, TaskWorkers_New(lane->runner.queue, lane->runner.queue, NULL));
     return 1;
 }
 

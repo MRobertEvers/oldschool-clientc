@@ -6,7 +6,7 @@
  * One archive, asked of the store by a task the loader awaits:
  *
  *     TASK_AWAIT_STORE(self, provider, &self->read,
- *         CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, group));
+ *         TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, group));
  *     archive = StoreRead_Dat2(&self->read);
  *     if( archive ) ...decode, which only reads it...
  *     StoreRead_End(&self->read);
@@ -23,7 +23,7 @@ struct CacheProvider;
 struct StoreRead
 {
     uint64_t key;
-    struct CoopParcel* answer;
+    struct TaskParcel* answer;
     /* `answer` as the library's archive, which borrows it. */
     struct RSCache_Dat2DiskArchive dat2;
 };
@@ -35,7 +35,7 @@ struct StoreRead
 
 /* The same for what `table` lists (StoreRead_TakeListing). */
 #define TASK_AWAIT_STORE_LISTING(self, provider, read, table)                                      \
-    TASK_AWAIT_STORE(self, provider, read, CoopArchiveBytes_ListingKey(table))
+    TASK_AWAIT_STORE(self, provider, read, TaskArchiveBytes_ListingKey(table))
 
 struct ToriRS_Task*
 CreateTask_StoreRead(
@@ -43,10 +43,10 @@ CreateTask_StoreRead(
     uint64_t key,
     struct StoreRead* read);
 
-/* What reading it came to: COOP_ABSENT when the cache has no such archive (or it is
- * encrypted and nobody has its key), COOP_FAILED when the key it was read with does
+/* What reading it came to: TASK_ABSENT when the cache has no such archive (or it is
+ * encrypted and nobody has its key), TASK_FAILED when the key it was read with does
  * not open it. */
-enum CoopStatus
+enum TaskStatus
 StoreRead_Status(struct StoreRead const* read);
 
 /* What came, until StoreRead_End; NULL: the cache has no such archive. */

@@ -44,7 +44,7 @@ struct AppWorldZoneMaking
     struct ToriRS_Task* maker;
     struct SealedAnswer answer;
     /* What came of it, being read; NULL: it is still being made. */
-    struct CoopParcel* part;
+    struct TaskParcel* part;
     struct WorldZoneReader reader;
 };
 
@@ -382,11 +382,11 @@ stream_make(
 {
     struct AppWorldRegion* const region = app_world_region_named(s, command->region);
     struct AppWorldZone* const zone = &s->zones[WorldStream_Slot(command->id)];
-    struct CoopWorldZoneIn in = { 0 };
-    struct CoopLayout layout = { 0 };
+    struct TaskWorldZoneIn in = { 0 };
+    struct TaskLayout layout = { 0 };
     struct AppWorldRegion* source;
-    struct CoopParcel* parcel;
-    CoopOffset at;
+    struct TaskParcel* parcel;
+    TaskOffset at;
 
     assert(zone->id == WORLD_STREAM_NONE);
     zone->id = command->id;
@@ -405,13 +405,13 @@ stream_make(
         return;
     }
     in.window = app_world_region_window(s, source);
-    at = CoopLayout_Add(&layout, sizeof(in));
-    parcel = CoopParcel_New(&layout);
-    CoopParcel_Write(parcel, at, &in, sizeof(in));
+    at = TaskLayout_Add(&layout, sizeof(in));
+    parcel = TaskParcel_New(&layout);
+    TaskParcel_Write(parcel, at, &in, sizeof(in));
     zone->making = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*zone->making));
     assert(zone->making);
     zone->making->maker =
-        CreateTask_SealedBegun(s->app->coop, COOP_KIND_WORLD_ZONE, 0, parcel, &zone->making->answer);
+        CreateTask_SealedBegun(s->app->task_workers, TASK_KIND_WORLD_ZONE, 0, parcel, &zone->making->answer);
     App_WorkLater(s->app, zone->making->maker);
     stream_busy(s, zone);
 }
@@ -424,7 +424,7 @@ stream_making_end(
     if( !zone->making->answer.ended )
         ToriRS_TaskQueue_Remove(s->app->later_queue.queue, zone->making->maker);
     WorldZoneReader_End(&zone->making->reader);
-    CoopParcel_Free(zone->making->part);
+    TaskParcel_Free(zone->making->part);
     ToriMem_Free(ToriMem_Scene(), zone->making);
     zone->making = NULL;
 }
@@ -466,7 +466,7 @@ stream_made(
     struct AppWorldZone* zone)
 {
     struct AppWorldZoneMaking* const making = zone->making;
-    struct CoopWorldZoneOut const* head;
+    struct TaskWorldZoneOut const* head;
 
     if( !making->answer.ended )
         return false;
@@ -478,9 +478,9 @@ stream_made(
         return true;
     }
     making->part = making->answer.part;
-    head = COOP_PARCEL_READ_ROOT(making->part, struct CoopWorldZoneOut);
+    head = TASK_PARCEL_READ_ROOT(making->part, struct TaskWorldZoneOut);
     WorldZoneReader_Begin(
-        &making->reader, COOP_PARCEL_READ_AT(making->part, head->bytes, void), (size_t)head->size);
+        &making->reader, TASK_PARCEL_READ_AT(making->part, head->bytes, void), (size_t)head->size);
     zone->content = making->reader.head.content;
     stream_zone_made(s, zone, (uint32_t)head->size);
     return true;

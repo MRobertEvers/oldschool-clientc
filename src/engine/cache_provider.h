@@ -29,7 +29,7 @@ struct RSCache_Dat2ConfigDbTable;
 struct RSCache_WorldMapGeography;
 struct CS2JitCache;
 struct ToriRS_WorldMapRegionSource;
-struct CoopBridge;
+struct TaskWorkers;
 
 /* What a readiness check found missing (CacheProvider_SetMissSink). */
 enum CacheProviderMissKind
@@ -46,7 +46,7 @@ struct CacheProvider;
 
 /*
  * THE AUDIO LOADS, supplied by the provider's OWNER (CacheProvider_SetAudioLoads),
- * not named by the provider's vtable: they await sealed tasks (`coop`), and a
+ * not named by the provider's vtable: they await sealed tasks (`task_workers`), and a
  * provider that named them could not be built where there is no runtime to
  * start one -- in a worker program, whose provider is a second instance of
  * this one.
@@ -371,7 +371,7 @@ struct CacheProvider
 
     /** Where the loaders start sealed tasks, their decodes and their reads, and
      *  await them (task/workers/task_workers.h). Borrowed; NULL until named. */
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
 
     /**
      * Told of every archive a CACHE_INVALIDATE evicts (CacheProvider_SetArchiveInvalidateHook):
@@ -549,11 +549,11 @@ CacheProvider_StartLoad(
     ToriRS_TaskQueue_Add(provider->asset_queue, task);
 }
 
-/** Name where loaders start sealed tasks. See `coop`. */
+/** Name where loaders start sealed tasks. See `task_workers`. */
 void
-CacheProvider_SetCoop(
+CacheProvider_SetTaskWorkers(
     struct CacheProvider* provider,
-    struct CoopBridge* coop);
+    struct TaskWorkers* task_workers);
 
 /** Record which cache this provider reads. Call once, before any load task runs. */
 void

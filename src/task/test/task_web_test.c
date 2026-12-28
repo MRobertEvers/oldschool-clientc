@@ -1,9 +1,9 @@
 /*
  * The client's kinds of sealed task in a real browser: the page's half of
- * web/test/coop_browser.html. The set coop_kinds_test wrote is run on the page's
+ * web/test/task_browser.html. The set task_kinds_test wrote is run on the page's
  * thread and over the platform's carrier on the real Web Worker (torirs_worker.js
  * and its module); every task must give the same bytes on both.
- * tools/web/coop_browser_test.mjs runs the page in headless Chrome.
+ * tools/web/task_browser_test.mjs runs the page in headless Chrome.
  */
 #include "task/workers/task_carrier_platform.h"
 #include "task/kinds/task_kinds.h"
@@ -15,7 +15,7 @@
 
 static struct KindsSet g_set;
 static struct KindsRun* g_run;
-static struct CoopCarrier* g_carrier;
+static struct TaskCarrier* g_carrier;
 static struct ToriPlatform_WorkerThread* g_thread;
 static char g_json[512];
 
@@ -25,7 +25,7 @@ cwt_load(
     void const* saved,
     int bytes)
 {
-    Coop_KindsPrepare();
+    TaskKinds_Prepare();
     KindsSet_Load(&g_set, saved, (size_t)bytes);
     return g_set.case_count;
 }
@@ -37,7 +37,7 @@ cwt_begin(int on_worker)
     {
         g_thread = ToriPlatform_WorkerThread_New();
         ToriPlatform_WorkerThread_Start(g_thread);
-        g_carrier = CoopCarrierPlatform_New(g_thread);
+        g_carrier = TaskCarrierPlatform_New(g_thread);
     }
     g_run = KindsRun_New(&g_set, g_carrier);
 }
@@ -80,7 +80,7 @@ cwt_end(int is_reference)
     }
     KindsRun_Counts(g_run, &here, &worker, &again);
     KindsRun_Free(g_run);
-    CoopCarrierPlatform_Free(g_carrier);
+    TaskCarrierPlatform_Free(g_carrier);
     ToriPlatform_WorkerThread_Free(g_thread);
     g_carrier = NULL;
     g_thread = NULL;

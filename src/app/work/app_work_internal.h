@@ -82,7 +82,7 @@ app_io_may_hold(
     void* ud,
     struct ToriRS_IOItem const* item);
 
-/* When a group of the cache is to be unpacked (CoopBridge_SetPatience).
+/* When a group of the cache is to be unpacked (TaskWorkers_SetPatience).
  * `ud` is the App. */
 int
 app_unpack_when(

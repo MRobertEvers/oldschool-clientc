@@ -373,8 +373,8 @@ test_world_builder_cache_render(void)
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
-    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
-    CacheProvider_SetCoop(provider, coop);
+    struct TaskWorkers* const task_workers = TaskWorkers_New(queue, queue, NULL);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
     /* Every load goes through an assets table, as the client's does. */
     /* An assets table, attached to the build cache as App_AssetsInit does
      * (the map loads await their reference tables through it). */
@@ -386,7 +386,7 @@ test_world_builder_cache_render(void)
     {
         printf("SKIP: could not open dat2 disk cache at %s\n", cache_dir);
         ToriRS_TaskQueue_Free(queue);
-        CoopBridge_Free(coop);
+        TaskWorkers_Free(task_workers);
         ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
@@ -402,7 +402,7 @@ test_world_builder_cache_render(void)
             cache_dir);
         RSCache_Dat2DiskFree(disk);
         ToriRS_TaskQueue_Free(queue);
-        CoopBridge_Free(coop);
+        TaskWorkers_Free(task_workers);
         ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
@@ -822,7 +822,7 @@ cleanup:
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);
     ToriRS_TaskQueue_Free(queue);
-    CoopBridge_Free(coop);
+    TaskWorkers_Free(task_workers);
     ToriRS_Pass_Free(pass);
     dat2_buildcache_free(bc);
     Assets_Free(assets);
@@ -1215,8 +1215,8 @@ test_world_builder_bench(void)
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
-    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
-    CacheProvider_SetCoop(provider, coop);
+    struct TaskWorkers* const task_workers = TaskWorkers_New(queue, queue, NULL);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
     /* Every load goes through an assets table, as the client's does. */
     /* An assets table, attached to the build cache as App_AssetsInit does
      * (the map loads await their reference tables through it). */
@@ -1228,7 +1228,7 @@ test_world_builder_bench(void)
     {
         printf("SKIP: could not open dat2 disk cache at %s\n", cache_dir);
         ToriRS_TaskQueue_Free(queue);
-        CoopBridge_Free(coop);
+        TaskWorkers_Free(task_workers);
         ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
@@ -1242,7 +1242,7 @@ test_world_builder_bench(void)
         printf("SKIP: cache dir %s has no labelled profile\n", cache_dir);
         RSCache_Dat2DiskFree(disk);
         ToriRS_TaskQueue_Free(queue);
-        CoopBridge_Free(coop);
+        TaskWorkers_Free(task_workers);
         ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
@@ -1364,7 +1364,7 @@ test_world_builder_bench(void)
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);
     ToriRS_TaskQueue_Free(queue);
-    CoopBridge_Free(coop);
+    TaskWorkers_Free(task_workers);
     ToriRS_Pass_Free(pass);
     dat2_buildcache_free(bc);
     Assets_Free(assets);
@@ -2026,8 +2026,8 @@ test_world_builder_steps(void)
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
-    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
-    CacheProvider_SetCoop(provider, coop);
+    struct TaskWorkers* const task_workers = TaskWorkers_New(queue, queue, NULL);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
     /* Every load goes through an assets table, as the client's does. */
     /* An assets table, attached to the build cache as App_AssetsInit does
      * (the map loads await their reference tables through it). */
@@ -2039,7 +2039,7 @@ test_world_builder_steps(void)
     {
         printf("SKIP: build in steps: could not open dat2 disk cache at %s\n", cache_dir);
         ToriRS_TaskQueue_Free(queue);
-        CoopBridge_Free(coop);
+        TaskWorkers_Free(task_workers);
         ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
@@ -2053,7 +2053,7 @@ test_world_builder_steps(void)
         printf("SKIP: build in steps: cache dir %s has no labelled profile\n", cache_dir);
         RSCache_Dat2DiskFree(disk);
         ToriRS_TaskQueue_Free(queue);
-        CoopBridge_Free(coop);
+        TaskWorkers_Free(task_workers);
         ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
@@ -2150,7 +2150,7 @@ test_world_builder_steps(void)
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);
     ToriRS_TaskQueue_Free(queue);
-    CoopBridge_Free(coop);
+    TaskWorkers_Free(task_workers);
     ToriRS_Pass_Free(pass);
     dat2_buildcache_free(bc);
     Assets_Free(assets);
@@ -2184,8 +2184,8 @@ test_world_builder_by_zones(void)
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
-    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
-    CacheProvider_SetCoop(provider, coop);
+    struct TaskWorkers* const task_workers = TaskWorkers_New(queue, queue, NULL);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
     /* Every load goes through an assets table, as the client's does. */
     /* An assets table, attached to the build cache as App_AssetsInit does
      * (the map loads await their reference tables through it). */
@@ -2197,7 +2197,7 @@ test_world_builder_by_zones(void)
     {
         printf("SKIP: world by zones: could not open dat2 disk cache at %s\n", cache_dir);
         ToriRS_TaskQueue_Free(queue);
-        CoopBridge_Free(coop);
+        TaskWorkers_Free(task_workers);
         ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
@@ -2211,7 +2211,7 @@ test_world_builder_by_zones(void)
         printf("SKIP: world by zones: cache dir %s has no labelled profile\n", cache_dir);
         RSCache_Dat2DiskFree(disk);
         ToriRS_TaskQueue_Free(queue);
-        CoopBridge_Free(coop);
+        TaskWorkers_Free(task_workers);
         ToriRS_Pass_Free(pass);
         dat2_buildcache_free(bc);
         Assets_Free(assets);
@@ -2386,7 +2386,7 @@ test_world_builder_by_zones(void)
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);
     ToriRS_TaskQueue_Free(queue);
-    CoopBridge_Free(coop);
+    TaskWorkers_Free(task_workers);
     ToriRS_Pass_Free(pass);
     dat2_buildcache_free(bc);
     Assets_Free(assets);

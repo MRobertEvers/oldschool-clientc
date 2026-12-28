@@ -30,7 +30,7 @@ struct WorldMaker
     int squares[CACHE_LIBRARY_SQUARES_MAX * 2];
     int square_count;
     /* The library's answer, a copy; its textures as the build reads them. */
-    struct CoopParcel* have;
+    struct TaskParcel* have;
     struct ToriRS_Texture* textures;
     /* WorldMaker_Ids, WorldMaker_Out. */
     int* ids;
@@ -122,9 +122,9 @@ maker_texture(
 {
     struct WorldMaker const* const self = ud;
     struct CacheLibraryHave const* const have =
-        COOP_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave);
+        TASK_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave);
     struct CacheLibraryTexture const* const said =
-        COOP_PARCEL_READ_AT(self->have, have->textures, struct CacheLibraryTexture);
+        TASK_PARCEL_READ_AT(self->have, have->textures, struct CacheLibraryTexture);
 
     for( int i = 0; i < have->texture_count; i++ )
         if( said[i].id == id )
@@ -140,8 +140,8 @@ maker_texture_is_sd(
 {
     struct WorldMaker const* const self = ud;
     struct CacheLibraryHave const* const have =
-        COOP_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave);
-    int32_t const* const hd = COOP_PARCEL_READ_AT(self->have, have->hd, int32_t);
+        TASK_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave);
+    int32_t const* const hd = TASK_PARCEL_READ_AT(self->have, have->hd, int32_t);
     int lo = 0;
     int hi = have->hd_count;
 
@@ -176,9 +176,9 @@ static void
 take_textures(struct WorldMaker* self)
 {
     struct CacheLibraryHave const* const have =
-        COOP_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave);
+        TASK_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave);
     struct CacheLibraryTexture const* const said =
-        COOP_PARCEL_READ_AT(self->have, have->textures, struct CacheLibraryTexture);
+        TASK_PARCEL_READ_AT(self->have, have->textures, struct CacheLibraryTexture);
 
     self->textures =
         ToriMem_Calloc(ToriMem_Scene(), (size_t)have->texture_count + 1u, sizeof(*self->textures));
@@ -215,9 +215,9 @@ static void
 take_sequences(struct WorldMaker* self)
 {
     struct CacheLibraryHave const* const have =
-        COOP_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave);
+        TASK_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave);
     struct CacheLibrarySequence const* const said =
-        COOP_PARCEL_READ_AT(self->have, have->sequences, struct CacheLibrarySequence);
+        TASK_PARCEL_READ_AT(self->have, have->sequences, struct CacheLibrarySequence);
 
     for( int i = 0; i < have->sequence_count; i++ )
         if( said[i].present )
@@ -227,12 +227,12 @@ take_sequences(struct WorldMaker* self)
 static void
 take_varps(
     struct WorldMaker* self,
-    struct CoopParcel const* parcel)
+    struct TaskParcel const* parcel)
 {
-    struct CoopWorldWindow const* const window =
-        COOP_PARCEL_READ_ROOT(parcel, struct CoopWorldWindow);
-    struct CoopWorldVarbit const* const varbits =
-        COOP_PARCEL_READ_AT(parcel, window->varbits, struct CoopWorldVarbit);
+    struct TaskWorldWindow const* const window =
+        TASK_PARCEL_READ_ROOT(parcel, struct TaskWorldWindow);
+    struct TaskWorldVarbit const* const varbits =
+        TASK_PARCEL_READ_AT(parcel, window->varbits, struct TaskWorldVarbit);
     size_t const values = (size_t)window->varp_count * sizeof(int);
     size_t const high = (size_t)window->varp_high_count * sizeof(int32_t);
 
@@ -247,8 +247,8 @@ take_varps(
     assert(self->varps.var);
     assert(self->varps.varp_high_ids);
     assert(self->varps.varbit_types);
-    memcpy(self->varps.var, COOP_PARCEL_READ_AT(parcel, window->varps, void), values);
-    memcpy(self->varps.varp_high_ids, COOP_PARCEL_READ_AT(parcel, window->varp_high, void), high);
+    memcpy(self->varps.var, TASK_PARCEL_READ_AT(parcel, window->varps, void), values);
+    memcpy(self->varps.varp_high_ids, TASK_PARCEL_READ_AT(parcel, window->varp_high, void), high);
     for( int i = 0; i < window->varbit_count; i++ )
     {
         self->varps.varbit_types[i].basevar = varbits[i].basevar;
@@ -263,7 +263,7 @@ take_varps(
 static void
 begin(
     struct WorldBuilder* builder,
-    struct CoopWorldWindow const* window)
+    struct TaskWorldWindow const* window)
 {
     struct CacheLibraryNeed const* const need = &window->need;
     int squares[CACHE_LIBRARY_SQUARES_MAX * 2];
@@ -286,11 +286,11 @@ begin(
 
 struct WorldMaker*
 WorldMaker_New(
-    struct CoopParcel const* window,
-    struct CoopParcel const* have)
+    struct TaskParcel const* window,
+    struct TaskParcel const* have)
 {
-    struct CoopWorldWindow const* const head =
-        COOP_PARCEL_READ_ROOT(window, struct CoopWorldWindow);
+    struct TaskWorldWindow const* const head =
+        TASK_PARCEL_READ_ROOT(window, struct TaskWorldWindow);
     struct WorldMaker* const self = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*self));
     struct WorldAssetSource const assets = { .ops = &k_maker_assets, .ud = self };
 
@@ -300,7 +300,7 @@ WorldMaker_New(
      * would make a black minimap and say nothing: a mid grey, which no table
      * answers with 0. */
     assert(ToriDraw_Hsl16ToRgb(64) != 0);
-    self->have = CoopParcel_Copy(have);
+    self->have = TaskParcel_Copy(have);
     self->square_count = head->need.square_count;
     for( int i = 0; i < self->square_count * 2; i++ )
         self->squares[i] = head->need.squares[i];
@@ -344,7 +344,7 @@ WorldMaker_Free(void* maker)
     ToriMem_Free(ToriMem_Scene(), self->textures);
     ToriMem_Free(ToriMem_Scene(), self->ids);
     ToriDraw_WireOutFree(&self->out);
-    CoopParcel_Free(self->have);
+    TaskParcel_Free(self->have);
     ToriMem_Free(ToriMem_Scene(), self);
 }
 
@@ -387,7 +387,7 @@ WorldMaker_Out(struct WorldMaker* maker)
     return &maker->out;
 }
 
-struct CoopParcel const*
+struct TaskParcel const*
 WorldMaker_Have(struct WorldMaker const* maker)
 {
     assert(maker);

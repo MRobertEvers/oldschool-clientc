@@ -1,5 +1,5 @@
-#ifndef COOP_DISPATCH_H
-#define COOP_DISPATCH_H
+#ifndef TASK_DISPATCH_H
+#define TASK_DISPATCH_H
 
 /*
  * DISPATCH: which loop runs what. Loop 0 is this thread's; the others are
@@ -10,13 +10,13 @@
  *     kind may hold. It waits for room that this dispatch's own tasks take,
  *     and runs here when a worker could not hold it even without them.
  *   - Here too a task waits until there is room, one always being let in.
- *   - One that makes what others may be waiting for (CoopSealedKind `feeds_tasks`)
+ *   - One that makes what others may be waiting for (TaskSealedKind `feeds_tasks`)
  *     goes before the rest, here if the workers are full, and waits only for the
  *     room of its own sort: those that wait for it keep theirs until it is done.
  *
  * It keeps every input until the task's last part, so a task whose worker died
  * runs again, once, here; and so does one that a worker had not the records for
- * (CoopSealedKind `else_here`). Parts that were already passed on are not passed on
+ * (TaskSealedKind `else_here`). Parts that were already passed on are not passed on
  * twice: a task gives the same parts in the same order every time.
  *
  * Uses: idmap, port, sealed, parcel, mem.
@@ -29,23 +29,23 @@
 #include <stddef.h>
 
 /* Loops, loop 0 included. */
-#define COOP_LOOPS_MAX 9
+#define TASK_LOOPS_MAX 9
 /* Tasks a worker is given at once: enough that it does not idle until its
  * answers are read, which is not while a frame is run and drawn, few enough that a
  * cancel is worth sending. */
-#define COOP_WORKER_TASKS_MAX 40
+#define TASK_WORKER_TASKS_MAX 40
 
-struct CoopJob;
+struct TaskJob;
 
-struct CoopJobList
+struct TaskJobList
 {
-    struct CoopJob* first;
-    struct CoopJob* last;
+    struct TaskJob* first;
+    struct TaskJob* last;
 };
 
-struct CoopDispatchLoop
+struct TaskDispatchLoop
 {
-    struct CoopJobList jobs;
+    struct TaskJobList jobs;
     int job_count;
     /* What its jobs may hold, together, and the most they may. */
     size_t held_bytes;
@@ -54,28 +54,28 @@ struct CoopDispatchLoop
     size_t feeding_bytes;
 };
 
-enum CoopWaits
+enum TaskWaits
 {
-    COOP_WAITS_ANY,
-    COOP_WAITS_FEEDS,
-    COOP_WAITS_URGENT,
-    COOP_WAITS
+    TASK_WAITS_ANY,
+    TASK_WAITS_FEEDS,
+    TASK_WAITS_URGENT,
+    TASK_WAITS
 };
 
-struct CoopDispatch
+struct TaskDispatch
 {
-    struct CoopSealedKind const* kinds;
+    struct TaskSealedKind const* kinds;
     int kind_count;
     /* A bit for each kind that no worker may be given. */
     uint32_t here_kinds;
-    struct CoopIdMap jobs;
+    struct TaskIdMap jobs;
     /* Not given to a loop yet. */
-    struct CoopJobList waiting[COOP_WAITS];
-    struct CoopDispatchLoop loops[COOP_LOOPS_MAX];
+    struct TaskJobList waiting[TASK_WAITS];
+    struct TaskDispatchLoop loops[TASK_LOOPS_MAX];
     /* RUN, URGENT and CANCEL, each for its `loop`. */
-    struct CoopPort to_loop;
+    struct TaskPort to_loop;
     /* PARTs. */
-    struct CoopPort to_owner;
+    struct TaskPort to_owner;
     /* Tasks given to this thread and to workers, run again here, and
      * URGENT messages sent to a worker. */
     int given_here;
@@ -83,63 +83,63 @@ struct CoopDispatch
     int run_again;
     int urgent_sent;
     /* Of those run again, the ones a worker had not the records for, and what the
-     * last to say so lacked (CoopSealed::lacks). */
+     * last to say so lacked (TaskSealed::lacks). */
     int lacked;
     int lacked_what;
 };
 
 /* `room_here`: what tasks on this thread may hold together. */
 void
-CoopDispatch_Init(
-    struct CoopDispatch* dispatch,
-    struct CoopSealedKind const* kinds,
+TaskDispatch_Init(
+    struct TaskDispatch* dispatch,
+    struct TaskSealedKind const* kinds,
     int kind_count,
     size_t room_here);
 
 /* Worker `loop` may hold `room_bytes` from now on; 0: give it nothing new. */
 void
-CoopDispatch_SetRoom(
-    struct CoopDispatch* dispatch,
+TaskDispatch_SetRoom(
+    struct TaskDispatch* dispatch,
     int loop,
     size_t room_bytes);
 
 /* A RUN, URGENT or CANCEL from an owner's desk. Takes its parcel. */
 void
-CoopDispatch_FromOwner(
-    struct CoopDispatch* dispatch,
-    struct CoopMsg msg);
+TaskDispatch_FromOwner(
+    struct TaskDispatch* dispatch,
+    struct TaskMsg msg);
 
 /* A PART from `loop`. Takes its parcel. */
 void
-CoopDispatch_FromLoop(
-    struct CoopDispatch* dispatch,
+TaskDispatch_FromLoop(
+    struct TaskDispatch* dispatch,
     int loop,
-    struct CoopMsg part);
+    struct TaskMsg part);
 
 /* Give the waiting tasks to loops, as far as there is room. */
 void
-CoopDispatch_Assign(struct CoopDispatch* dispatch);
+TaskDispatch_Assign(struct TaskDispatch* dispatch);
 
 /* Worker `loop` died: its tasks run again here. */
 void
-CoopDispatch_Lost(
-    struct CoopDispatch* dispatch,
+TaskDispatch_Lost(
+    struct TaskDispatch* dispatch,
     int loop);
 
 /* Worker `loop` lives but may not be used: its tasks stop and run here. */
 void
-CoopDispatch_Withdraw(
-    struct CoopDispatch* dispatch,
+TaskDispatch_Withdraw(
+    struct TaskDispatch* dispatch,
     int loop);
 
 /* Task `id` of `owner` runs here from now on, wherever it was. */
 void
-CoopDispatch_BringHere(
-    struct CoopDispatch* dispatch,
+TaskDispatch_BringHere(
+    struct TaskDispatch* dispatch,
     int owner,
     int id);
 
 void
-CoopDispatch_Clear(struct CoopDispatch* dispatch);
+TaskDispatch_Clear(struct TaskDispatch* dispatch);
 
 #endif

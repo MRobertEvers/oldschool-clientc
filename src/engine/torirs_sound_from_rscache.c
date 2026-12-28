@@ -90,42 +90,42 @@ ToriRS_SoundFromRSCacheSample(
 static struct ToriRS_Sound*
 sound_in_part(
     int sound_id,
-    struct CoopParcel** part)
+    struct TaskParcel** part)
 {
     struct ToriRS_Sound* sound = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*sound));
 
     assert(sound);
     if( (*part)->holders > 1u )
     {
-        struct CoopParcel* const mine = CoopParcel_Copy(*part);
+        struct TaskParcel* const mine = TaskParcel_Copy(*part);
 
-        CoopParcel_Free(*part);
+        TaskParcel_Free(*part);
         *part = mine;
     }
     sound->id = sound_id;
     sound->channels = 1;
-    sound->block = CoopParcel_ToBlock(*part, &sound->block_bytes);
+    sound->block = TaskParcel_ToBlock(*part, &sound->block_bytes);
     return sound;
 }
 
 struct ToriRS_Sound*
 ToriRS_SoundFromRenderPart(
     int sound_id,
-    struct CoopParcel* part)
+    struct TaskParcel* part)
 {
-    struct CoopSoundRenderOut const* head;
+    struct TaskSoundRenderOut const* head;
     struct ToriRS_Sound* sound;
 
     assert(part);
-    if( COOP_PARCEL_READ_ROOT(part, struct CoopSoundRenderOut)->result != COOP_SOUND_RENDERED )
+    if( TASK_PARCEL_READ_ROOT(part, struct TaskSoundRenderOut)->result != TASK_SOUND_RENDERED )
     {
-        CoopParcel_Free(part);
+        TaskParcel_Free(part);
         return NULL;
     }
     sound = sound_in_part(sound_id, &part);
-    head = COOP_PARCEL_READ_ROOT(part, struct CoopSoundRenderOut);
+    head = TASK_PARCEL_READ_ROOT(part, struct TaskSoundRenderOut);
     if( head->sample_count > 0 )
-        sound->pcm = COOP_PARCEL_AT(part, head->samples, uint8_t);
+        sound->pcm = TASK_PARCEL_AT(part, head->samples, uint8_t);
     sound->sample_count = head->sample_count;
     sound->sample_rate = head->sample_rate;
     sound->loop_start = head->loop_start;
@@ -137,21 +137,21 @@ ToriRS_SoundFromRenderPart(
 struct ToriRS_Sound*
 ToriRS_SoundFromSamplePart(
     int sound_id,
-    struct CoopParcel* part)
+    struct TaskParcel* part)
 {
-    struct CoopSampleDecodeOut const* head;
+    struct TaskSampleDecodeOut const* head;
     struct ToriRS_Sound* sound;
 
     assert(part);
-    head = COOP_PARCEL_READ_ROOT(part, struct CoopSampleDecodeOut);
+    head = TASK_PARCEL_READ_ROOT(part, struct TaskSampleDecodeOut);
     if( head->sample_count <= 0 || head->sample_rate <= 0 )
     {
-        CoopParcel_Free(part);
+        TaskParcel_Free(part);
         return NULL;
     }
     sound = sound_in_part(sound_id, &part);
-    head = COOP_PARCEL_READ_ROOT(part, struct CoopSampleDecodeOut);
-    sound->pcm16 = COOP_PARCEL_AT(part, head->samples, int16_t);
+    head = TASK_PARCEL_READ_ROOT(part, struct TaskSampleDecodeOut);
+    sound->pcm16 = TASK_PARCEL_AT(part, head->samples, int16_t);
     sound->sample_count = head->sample_count;
     sound->sample_rate = head->sample_rate;
     sound->loop_start = head->loop ? head->loop_start : -1;

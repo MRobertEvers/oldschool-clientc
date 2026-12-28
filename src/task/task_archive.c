@@ -6,8 +6,8 @@
 #include <string.h>
 
 void
-CoopArchive_Init(
-    struct CoopArchive* archive,
+TaskArchive_Init(
+    struct TaskArchive* archive,
     size_t budget_bytes)
 {
     assert(archive);
@@ -16,7 +16,7 @@ CoopArchive_Init(
 }
 
 static size_t
-entry_bytes(struct CoopArchiveEntry const* entry)
+entry_bytes(struct TaskArchiveEntry const* entry)
 {
     if( !entry->parcel )
         return 0u;
@@ -24,19 +24,19 @@ entry_bytes(struct CoopArchiveEntry const* entry)
 }
 
 static void
-free_entry(struct CoopArchiveEntry* entry)
+free_entry(struct TaskArchiveEntry* entry)
 {
     if( entry->kept.value )
         entry->kept.free(entry->kept.value);
-    CoopParcel_Free(entry->parcel);
+    TaskParcel_Free(entry->parcel);
     ToriMem_Free(ToriMem_Assets(), entry);
 }
 
 /* Leave the unpinned. */
 static void
 unlink_unpinned(
-    struct CoopArchive* archive,
-    struct CoopArchiveEntry* entry)
+    struct TaskArchive* archive,
+    struct TaskArchiveEntry* entry)
 {
     if( entry->prev )
         entry->prev->next = entry->next;
@@ -52,38 +52,38 @@ unlink_unpinned(
 }
 
 static int
-shelved(struct CoopArchiveEntry const* entry)
+shelved(struct TaskArchiveEntry const* entry)
 {
-    return (entry->key & COOP_KEY_SHELF) != 0u;
+    return (entry->key & TASK_KEY_SHELF) != 0u;
 }
 
 static void
 drop(
-    struct CoopArchive* archive,
-    struct CoopArchiveEntry* entry)
+    struct TaskArchive* archive,
+    struct TaskArchiveEntry* entry)
 {
-    CoopIdMap_Remove(&archive->entries, entry->key);
+    TaskIdMap_Remove(&archive->entries, entry->key);
     free_entry(entry);
 }
 
-struct CoopArchiveEntry*
-CoopArchive_Pin(
-    struct CoopArchive* archive,
+struct TaskArchiveEntry*
+TaskArchive_Pin(
+    struct TaskArchive* archive,
     uint64_t key,
     int* fetch)
 {
-    struct CoopArchiveEntry* entry;
+    struct TaskArchiveEntry* entry;
 
     assert(archive);
     assert(fetch);
-    entry = CoopIdMap_Get(&archive->entries, key);
+    entry = TaskIdMap_Get(&archive->entries, key);
     *fetch = !entry;
     if( !entry )
     {
         entry = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*entry));
         assert(entry);
         entry->key = key;
-        CoopIdMap_Put(&archive->entries, key, entry);
+        TaskIdMap_Put(&archive->entries, key, entry);
     }
     else if( entry->pins == 0 && entry->here && !shelved(entry) )
         unlink_unpinned(archive, entry);
@@ -92,9 +92,9 @@ CoopArchive_Pin(
 }
 
 void
-CoopArchive_Wait(
-    struct CoopArchiveEntry* entry,
-    struct CoopArchiveWait* wait)
+TaskArchive_Wait(
+    struct TaskArchiveEntry* entry,
+    struct TaskArchiveWait* wait)
 {
     assert(entry);
     assert(wait);
@@ -104,11 +104,11 @@ CoopArchive_Wait(
 }
 
 void
-CoopArchive_WaitDrop(
-    struct CoopArchiveEntry* entry,
-    struct CoopArchiveWait* wait)
+TaskArchive_WaitDrop(
+    struct TaskArchiveEntry* entry,
+    struct TaskArchiveWait* wait)
 {
-    struct CoopArchiveWait** at;
+    struct TaskArchiveWait** at;
 
     assert(entry);
     assert(wait);
@@ -120,10 +120,10 @@ CoopArchive_WaitDrop(
         }
 }
 
-struct CoopArchiveWait*
-CoopArchive_Made(struct CoopArchiveEntry* entry)
+struct TaskArchiveWait*
+TaskArchive_Made(struct TaskArchiveEntry* entry)
 {
-    struct CoopArchiveWait* waiting;
+    struct TaskArchiveWait* waiting;
 
     assert(entry);
     assert(entry->here);
@@ -138,17 +138,17 @@ CoopArchive_Made(struct CoopArchiveEntry* entry)
  * that failed is told to whoever asked, and not remembered. */
 static void
 retire(
-    struct CoopArchive* archive,
-    struct CoopArchiveEntry* entry)
+    struct TaskArchive* archive,
+    struct TaskArchiveEntry* entry)
 {
     if( entry->forgotten )
     {
         free_entry(entry);
         return;
     }
-    if( entry->status == COOP_OK && shelved(entry) )
+    if( entry->status == TASK_OK && shelved(entry) )
         return;
-    if( entry->status != COOP_OK || entry_bytes(entry) > archive->budget_bytes )
+    if( entry->status != TASK_OK || entry_bytes(entry) > archive->budget_bytes )
     {
         drop(archive, entry);
         return;
@@ -162,30 +162,30 @@ retire(
     archive->unpinned_bytes += entry_bytes(entry);
     while( archive->unpinned_bytes > archive->budget_bytes )
     {
-        struct CoopArchiveEntry* const oldest = archive->oldest;
+        struct TaskArchiveEntry* const oldest = archive->oldest;
 
         unlink_unpinned(archive, oldest);
         drop(archive, oldest);
     }
 }
 
-struct CoopArchiveWait*
-CoopArchive_Land(
-    struct CoopArchive* archive,
+struct TaskArchiveWait*
+TaskArchive_Land(
+    struct TaskArchive* archive,
     uint64_t key,
-    enum CoopStatus status,
-    struct CoopParcel* parcel)
+    enum TaskStatus status,
+    struct TaskParcel* parcel)
 {
-    struct CoopArchiveEntry* entry;
-    struct CoopArchiveWait* waiting;
+    struct TaskArchiveEntry* entry;
+    struct TaskArchiveWait* waiting;
 
     assert(archive);
     /* Bytes, or the reason there are none. */
-    assert((status == COOP_OK) == (parcel != NULL));
-    entry = CoopIdMap_Get(&archive->entries, key);
+    assert((status == TASK_OK) == (parcel != NULL));
+    entry = TaskIdMap_Get(&archive->entries, key);
     if( !entry || entry->here )
     {
-        CoopParcel_Free(parcel);
+        TaskParcel_Free(parcel);
         return NULL;
     }
     entry->here = 1;
@@ -200,9 +200,9 @@ CoopArchive_Land(
 }
 
 void
-CoopArchive_Unpin(
-    struct CoopArchive* archive,
-    struct CoopArchiveEntry* entry)
+TaskArchive_Unpin(
+    struct TaskArchive* archive,
+    struct TaskArchiveEntry* entry)
 {
     assert(archive);
     assert(entry);
@@ -213,10 +213,10 @@ CoopArchive_Unpin(
 }
 
 void
-CoopArchive_Forget(struct CoopArchive* archive)
+TaskArchive_Forget(struct TaskArchive* archive)
 {
-    struct CoopArchiveEntry* pinned = NULL;
-    struct CoopArchiveEntry* entry;
+    struct TaskArchiveEntry* pinned = NULL;
+    struct TaskArchiveEntry* entry;
     int at = 0;
 
     assert(archive);
@@ -228,7 +228,7 @@ CoopArchive_Forget(struct CoopArchive* archive)
     }
     /* A pinned one's links are free: they join the ones to take out. One still
      * on its way will be the new bytes. */
-    while( (entry = CoopIdMap_Each(&archive->entries, &at)) )
+    while( (entry = TaskIdMap_Each(&archive->entries, &at)) )
     {
         if( !entry->here || shelved(entry) )
             continue;
@@ -240,25 +240,25 @@ CoopArchive_Forget(struct CoopArchive* archive)
         pinned = entry->next;
         entry->next = NULL;
         entry->forgotten = 1;
-        CoopIdMap_Remove(&archive->entries, entry->key);
+        TaskIdMap_Remove(&archive->entries, entry->key);
     }
 }
 
 void
-CoopArchive_ForgetKey(
-    struct CoopArchive* archive,
+TaskArchive_ForgetKey(
+    struct TaskArchive* archive,
     uint64_t key)
 {
-    struct CoopArchiveEntry* entry;
+    struct TaskArchiveEntry* entry;
 
     assert(archive);
-    assert(key & COOP_KEY_SHELF);
-    entry = CoopIdMap_Get(&archive->entries, key);
+    assert(key & TASK_KEY_SHELF);
+    entry = TaskIdMap_Get(&archive->entries, key);
     /* It never asked for it, or its answer is still to come: then it is
      * absent. */
     if( !entry || !entry->here )
         return;
-    CoopIdMap_Remove(&archive->entries, key);
+    TaskIdMap_Remove(&archive->entries, key);
     if( entry->pins == 0 )
         free_entry(entry);
     else
@@ -266,15 +266,15 @@ CoopArchive_ForgetKey(
 }
 
 void
-CoopArchive_Clear(struct CoopArchive* archive)
+TaskArchive_Clear(struct TaskArchive* archive)
 {
-    struct CoopArchiveEntry* entry;
+    struct TaskArchiveEntry* entry;
     int at = 0;
 
     assert(archive);
-    while( (entry = CoopIdMap_Each(&archive->entries, &at)) )
+    while( (entry = TaskIdMap_Each(&archive->entries, &at)) )
         free_entry(entry);
-    CoopIdMap_Clear(&archive->entries);
+    TaskIdMap_Clear(&archive->entries);
     archive->oldest = NULL;
     archive->newest = NULL;
     archive->unpinned_bytes = 0u;

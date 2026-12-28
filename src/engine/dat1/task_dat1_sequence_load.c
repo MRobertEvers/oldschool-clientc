@@ -233,7 +233,7 @@ Task_Dat1SequenceLoad_Step(
             self,
             &self->bc->base,
             &self->read,
-            CoopArchiveBytes_SpaceKey( COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, self->pending_archive_id));
+            TaskArchiveBytes_SpaceKey( TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, self->pending_archive_id));
         {
             struct RSCache_Dat1AnimBaseFrames* const abf = StoreRead_AnimBaseFrames(&self->read);
 

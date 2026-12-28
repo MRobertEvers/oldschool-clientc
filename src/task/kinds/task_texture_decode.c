@@ -9,23 +9,23 @@
 #include <assert.h>
 #include <string.h>
 
-struct CoopParcel*
-CoopTextureDecode_In(
+struct TaskParcel*
+TaskTextureDecode_In(
     struct RSCache const* profile,
     struct RSCache_Dat2Texture const* def,
     int size)
 {
-    struct CoopTextureDecodeIn head = { 0 };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
-    struct CoopParcel* const in = CoopParcel_New(&layout);
+    struct TaskTextureDecodeIn head = { 0 };
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
+    struct TaskParcel* const in = TaskParcel_New(&layout);
 
     assert(profile);
     assert(def);
     assert(def->sprite_ids_count > 0);
-    assert(def->sprite_ids_count <= COOP_TEXTURE_LAYERS_MAX);
+    assert(def->sprite_ids_count <= TASK_TEXTURE_LAYERS_MAX);
     assert(size == 64 || size == 128);
-    head.profile = CoopProfile_Of(profile);
+    head.profile = TaskCacheProfile_Of(profile);
     head.size = size;
     head.average_hsl = def->average_hsl;
     head.layer_count = def->sprite_ids_count;
@@ -34,7 +34,7 @@ CoopTextureDecode_In(
         head.layers[i].sprite_id = def->sprite_ids[i];
         head.layers[i].blend_type = i > 0 && def->sprite_types ? def->sprite_types[i - 1] : 0;
     }
-    CoopParcel_Write(in, at, &head, sizeof(head));
+    TaskParcel_Write(in, at, &head, sizeof(head));
     return in;
 }
 
@@ -81,22 +81,22 @@ draw_layer(
 /* A layer's sprite into `texels`. 0: it does not decode. */
 static int
 add_layer(
-    struct CoopSealed const* self,
+    struct TaskSealed const* self,
     struct RSCache const* profile,
     int layer,
     int32_t* texels,
     int* opaque)
 {
-    struct CoopTextureDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopTextureDecodeIn);
-    struct CoopAnswer const* const answer = &self->answers[layer];
+    struct TaskTextureDecodeIn const* const in = TASK_PARCEL_READ_ROOT(self->in, struct TaskTextureDecodeIn);
+    struct TaskAnswer const* const answer = &self->answers[layer];
     struct RSCache_Dat2SpritePack* pack;
     struct RSCache_Dat2Sprite const* sprite;
     int32_t* palette;
 
-    if( answer->status != COOP_OK )
+    if( answer->status != TASK_OK )
         return 0;
-    pack = RSCache_Dat2SpritePackNewDecodeProfile(profile, (unsigned char const*)CoopArchiveBytes_Data(answer->parcel),
-        COOP_PARCEL_READ_ROOT(answer->parcel, struct CoopArchiveBytes)->size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(profile, (unsigned char const*)TaskArchiveBytes_Data(answer->parcel),
+        TASK_PARCEL_READ_ROOT(answer->parcel, struct TaskArchiveBytes)->size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     if( !pack || pack->count <= 0 )
     {
         if( pack )
@@ -119,61 +119,61 @@ add_layer(
 }
 
 enum ToriRS_TaskStep
-CoopTextureDecode_Begin(struct CoopSealed* self)
+TaskTextureDecode_Begin(struct TaskSealed* self)
 {
-    struct CoopTextureDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopTextureDecodeIn);
+    struct TaskTextureDecodeIn const* const in = TASK_PARCEL_READ_ROOT(self->in, struct TaskTextureDecodeIn);
 
     for( int i = 0; i < in->layer_count; i++ )
-        CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->layers[i].sprite_id));
+        TaskSealed_Ask(self, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->layers[i].sprite_id));
     return TORIRS_STEP_WAIT;
 }
 
 enum ToriRS_TaskStep
-CoopTextureDecode_Step(struct CoopSealed* self)
+TaskTextureDecode_Step(struct TaskSealed* self)
 {
-    struct CoopTextureDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopTextureDecodeIn);
+    struct TaskTextureDecodeIn const* const in = TASK_PARCEL_READ_ROOT(self->in, struct TaskTextureDecodeIn);
     size_t const bytes = (size_t)in->size * (size_t)in->size * sizeof(int32_t);
-    struct CoopTextureDecodeOut head = { .size = in->size, .opaque = 1, .average_hsl = in->average_hsl };
-    struct CoopLayout layout = { 0 };
-    struct CoopParcel* part;
+    struct TaskTextureDecodeOut head = { .size = in->size, .opaque = 1, .average_hsl = in->average_hsl };
+    struct TaskLayout layout = { 0 };
+    struct TaskParcel* part;
     struct RSCache profile;
     int32_t* texels;
-    CoopOffset at;
+    TaskOffset at;
 
-    profile = CoopProfile_Bind(&in->profile);
-    at = CoopLayout_Add(&layout, sizeof(head));
-    head.texels = CoopLayout_Add(&layout, bytes);
-    part = CoopParcel_New(&layout);
-    texels = COOP_PARCEL_AT(part, head.texels, int32_t);
+    profile = TaskCacheProfile_Bind(&in->profile);
+    at = TaskLayout_Add(&layout, sizeof(head));
+    head.texels = TaskLayout_Add(&layout, bytes);
+    part = TaskParcel_New(&layout);
+    texels = TASK_PARCEL_AT(part, head.texels, int32_t);
     memset(texels, 0, bytes);
     for( int i = 0; i < in->layer_count; i++ )
     {
         if( add_layer(self, &profile, i, texels, &head.opaque) )
             continue;
-        CoopParcel_Free(part);
-        return CoopSealed_Fail(self);
+        TaskParcel_Free(part);
+        return TaskSealed_Fail(self);
     }
     if( head.average_hsl == 0 )
         head.average_hsl = ToriRS_TextureAverageHsl(texels, in->size, in->size);
-    CoopParcel_Write(part, at, &head, sizeof(head));
+    TaskParcel_Write(part, at, &head, sizeof(head));
     self->emit = part;
     return TORIRS_STEP_DONE;
 }
 
 struct ToriRS_Texture*
-CoopTextureDecode_Open(
-    struct CoopParcel const* part,
+TaskTextureDecode_Open(
+    struct TaskParcel const* part,
     struct RSCache_Dat2Texture const* def)
 {
-    struct CoopTextureDecodeOut const* out;
+    struct TaskTextureDecodeOut const* out;
     struct ToriRS_Texture* texture;
 
     assert(part);
     assert(def);
-    out = COOP_PARCEL_READ_ROOT(part, struct CoopTextureDecodeOut);
+    out = TASK_PARCEL_READ_ROOT(part, struct TaskTextureDecodeOut);
     texture = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*texture));
     assert(texture);
-    texture->texels = ToriMem_Memdup(ToriMem_Assets(), COOP_PARCEL_READ_AT(part, out->texels, int32_t),
+    texture->texels = ToriMem_Memdup(ToriMem_Assets(), TASK_PARCEL_READ_AT(part, out->texels, int32_t),
         (size_t)out->size * (size_t)out->size * sizeof(int32_t));
     texture->width = out->size;
     texture->height = out->size;

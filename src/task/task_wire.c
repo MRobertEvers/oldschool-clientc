@@ -14,12 +14,12 @@
 #define FOR_SCRIPTS
 #endif
 
-_Static_assert(sizeof(struct CoopWire) % 8u == 0u, "the payload is 8-aligned");
+_Static_assert(sizeof(struct TaskWire) % 8u == 0u, "the payload is 8-aligned");
 
-FOR_SCRIPTS struct CoopWire*
-CoopWire_NewUninit(int total_size)
+FOR_SCRIPTS struct TaskWire*
+TaskWire_NewUninit(int total_size)
 {
-    struct CoopWire* wire;
+    struct TaskWire* wire;
 
     assert(total_size >= (int)sizeof(*wire));
     wire = ToriMem_HandoverAlloc((size_t)total_size);
@@ -29,33 +29,33 @@ CoopWire_NewUninit(int total_size)
     return wire;
 }
 
-struct CoopWire*
-CoopWire_New(int payload_size)
+struct TaskWire*
+TaskWire_New(int payload_size)
 {
-    struct CoopWire* const wire = CoopWire_NewUninit((int)sizeof(*wire) + payload_size);
+    struct TaskWire* const wire = TaskWire_NewUninit((int)sizeof(*wire) + payload_size);
 
-    memset(CoopWire_Payload(wire), 0, (size_t)payload_size);
+    memset(TaskWire_Payload(wire), 0, (size_t)payload_size);
     return wire;
 }
 
-struct CoopWire*
-CoopWire_NewCopy(
+struct TaskWire*
+TaskWire_NewCopy(
     void const* bytes,
     int size)
 {
-    struct CoopWire* const wire = CoopWire_NewUninit((int)sizeof(*wire) + size);
+    struct TaskWire* const wire = TaskWire_NewUninit((int)sizeof(*wire) + size);
 
     assert(bytes || size == 0);
     if( size > 0 )
-        memcpy(CoopWire_Payload(wire), bytes, (size_t)size);
+        memcpy(TaskWire_Payload(wire), bytes, (size_t)size);
     return wire;
 }
 
 FOR_SCRIPTS void
-CoopWire_Free(struct CoopWire* wire)
+TaskWire_Free(struct TaskWire* wire)
 {
     if( !wire )
         return;
     assert(wire->size >= 0);
-    ToriMem_HandoverFree(wire, (size_t)CoopWire_TotalSize(wire));
+    ToriMem_HandoverFree(wire, (size_t)TaskWire_TotalSize(wire));
 }

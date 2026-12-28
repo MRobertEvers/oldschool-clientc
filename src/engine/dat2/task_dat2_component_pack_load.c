@@ -120,7 +120,7 @@ Task_Dat2ComponentPackLoad_Step(
     }
 
     TASK_AWAIT_STORE(
-        task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_INTERFACES, task->iface_id));
+        task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_INTERFACES, task->iface_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )
         pack = pack_from_archive(task->bc, task->iface_id, archive);

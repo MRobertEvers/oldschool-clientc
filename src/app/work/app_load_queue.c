@@ -130,13 +130,13 @@ app_io_may_hold(
     assert(task);
     if( ToriRS_TaskWaited(task) )
         return 0;
-    if( !CoopBridge_IsRead(task) )
+    if( !TaskWorkers_IsRead(task) )
         return !loads_a_sequence(task);
     return read_waiters(task, &sequence) && !sequence;
 }
 
 /*
- * When a group that was read is unpacked (CoopBridge_SetPatience). Before the
+ * When a group that was read is unpacked (TaskWorkers_SetPatience). Before the
  * gameframe nothing on the screen is to be kept smooth but the loading bar: at once, or
  * on the worker. From then on whatever the budget may hold may wait, unless the main
  * queue waits for it. At once in a frame-locked run, where what is there when must not
@@ -152,15 +152,15 @@ app_unpack_when(
     int waiting;
 
     if( !App_SlicesWork(app) )
-        return COOP_NOW;
+        return TASK_NOW;
     if( !app_io_ledger(app) )
-        return COOP_NOW_OR_AWAY;
+        return TASK_NOW_OR_AWAY;
     waiting = read_waiters(task, &sequence);
     /* A read of the later queue is for work that waits in slices itself, a
      * worker's too. */
     if( (!waiting && Task_QueueOf(task) != app->later_queue.queue) || sequence || ToriRS_TaskWaited(task) )
-        return COOP_NOW;
-    return COOP_WHEN_THERE_IS_TIME;
+        return TASK_NOW;
+    return TASK_WHEN_THERE_IS_TIME;
 }
 
 void

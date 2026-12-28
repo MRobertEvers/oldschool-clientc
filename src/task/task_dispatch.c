@@ -8,7 +8,7 @@
 /* `loop` of a job no loop has. */
 #define LOOP_NONE (-1)
 
-struct CoopJob
+struct TaskJob
 {
     int owner;
     int id;
@@ -21,10 +21,10 @@ struct CoopJob
     /* It runs here and nowhere else: its worker died, was taken away, or lacked
      * what this thread has. */
     int here_only;
-    struct CoopParcel* in;
-    struct CoopJobList* list;
-    struct CoopJob* prev;
-    struct CoopJob* next;
+    struct TaskParcel* in;
+    struct TaskJobList* list;
+    struct TaskJob* prev;
+    struct TaskJob* next;
 };
 
 static uint64_t
@@ -36,9 +36,9 @@ job_id(
 }
 
 void
-CoopDispatch_Init(
-    struct CoopDispatch* dispatch,
-    struct CoopSealedKind const* kinds,
+TaskDispatch_Init(
+    struct TaskDispatch* dispatch,
+    struct TaskSealedKind const* kinds,
     int kind_count,
     size_t room_here)
 {
@@ -52,21 +52,21 @@ CoopDispatch_Init(
 }
 
 void
-CoopDispatch_SetRoom(
-    struct CoopDispatch* dispatch,
+TaskDispatch_SetRoom(
+    struct TaskDispatch* dispatch,
     int loop,
     size_t room_bytes)
 {
     assert(dispatch);
     assert(loop > 0);
-    assert(loop < COOP_LOOPS_MAX);
+    assert(loop < TASK_LOOPS_MAX);
     dispatch->loops[loop].room_bytes = room_bytes;
 }
 
 /* ---- lists -------------------------------------------------------------- */
 
 static void
-list_remove(struct CoopJob* job)
+list_remove(struct TaskJob* job)
 {
     if( job->prev )
         job->prev->next = job->next;
@@ -83,8 +83,8 @@ list_remove(struct CoopJob* job)
 
 static void
 list_append(
-    struct CoopJobList* list,
-    struct CoopJob* job)
+    struct TaskJobList* list,
+    struct TaskJob* job)
 {
     assert(!job->list);
     job->list = list;
@@ -100,27 +100,27 @@ list_append(
 
 static size_t
 peak_of(
-    struct CoopDispatch const* dispatch,
-    struct CoopJob const* job)
+    struct TaskDispatch const* dispatch,
+    struct TaskJob const* job)
 {
     return dispatch->kinds[job->kind].peak_bytes;
 }
 
 static int
 feeds(
-    struct CoopDispatch const* dispatch,
-    struct CoopJob const* job)
+    struct TaskDispatch const* dispatch,
+    struct TaskJob const* job)
 {
     return dispatch->kinds[job->kind].feeds_tasks;
 }
 
 static void
 give(
-    struct CoopDispatch* dispatch,
-    struct CoopJob* job,
+    struct TaskDispatch* dispatch,
+    struct TaskJob* job,
     int loop)
 {
-    struct CoopDispatchLoop* const to = &dispatch->loops[loop];
+    struct TaskDispatchLoop* const to = &dispatch->loops[loop];
 
     list_remove(job);
     list_append(&to->jobs, job);
@@ -134,26 +134,26 @@ give(
         dispatch->given_here++;
     else
         dispatch->given_worker++;
-    CoopPort_Put(&dispatch->to_loop,
-        (struct CoopMsg){ .type = COOP_MSG_RUN,
+    TaskPort_Put(&dispatch->to_loop,
+        (struct TaskMsg){ .type = TASK_MSG_RUN,
             .owner = job->owner,
             .id = job->id,
             .run = job->run,
             .loop = loop,
             .kind = job->kind,
             .urgent = job->urgent,
-            .parcel = CoopParcel_Hold(job->in) });
+            .parcel = TaskParcel_Hold(job->in) });
 }
 
 /* Off its loop's books, onto no list. */
 static void
 take_back(
-    struct CoopDispatch* dispatch,
-    struct CoopJob* job)
+    struct TaskDispatch* dispatch,
+    struct TaskJob* job)
 {
     if( job->loop != LOOP_NONE )
     {
-        struct CoopDispatchLoop* const from = &dispatch->loops[job->loop];
+        struct TaskDispatchLoop* const from = &dispatch->loops[job->loop];
 
         from->job_count--;
         from->held_bytes -= peak_of(dispatch, job);
@@ -166,42 +166,42 @@ take_back(
 
 static void
 wait_for_a_loop(
-    struct CoopDispatch* dispatch,
-    struct CoopJob* job)
+    struct TaskDispatch* dispatch,
+    struct TaskJob* job)
 {
-    enum CoopWaits const as = job->urgent            ? COOP_WAITS_URGENT
-                              : feeds(dispatch, job) ? COOP_WAITS_FEEDS
-                                                     : COOP_WAITS_ANY;
+    enum TaskWaits const as = job->urgent            ? TASK_WAITS_URGENT
+                              : feeds(dispatch, job) ? TASK_WAITS_FEEDS
+                                                     : TASK_WAITS_ANY;
 
     list_append(&dispatch->waiting[as], job);
 }
 
 static void
 end(
-    struct CoopDispatch* dispatch,
-    struct CoopJob* job)
+    struct TaskDispatch* dispatch,
+    struct TaskJob* job)
 {
     take_back(dispatch, job);
-    CoopIdMap_Remove(&dispatch->jobs, job_id(job->owner, job->id));
-    CoopParcel_Free(job->in);
+    TaskIdMap_Remove(&dispatch->jobs, job_id(job->owner, job->id));
+    TaskParcel_Free(job->in);
     ToriMem_Free(ToriMem_Assets(), job);
 }
 
 static void
 tell_loop(
-    struct CoopDispatch* dispatch,
-    struct CoopJob const* job,
-    enum CoopMsgType type)
+    struct TaskDispatch* dispatch,
+    struct TaskJob const* job,
+    enum TaskMsgType type)
 {
     assert(job->loop != LOOP_NONE);
-    CoopPort_Put(&dispatch->to_loop,
-        (struct CoopMsg){ .type = type, .owner = job->owner, .id = job->id, .loop = job->loop });
+    TaskPort_Put(&dispatch->to_loop,
+        (struct TaskMsg){ .type = type, .owner = job->owner, .id = job->id, .loop = job->loop });
 }
 
 static void
 again_here(
-    struct CoopDispatch* dispatch,
-    struct CoopJob* job)
+    struct TaskDispatch* dispatch,
+    struct TaskJob* job)
 {
     take_back(dispatch, job);
     job->here_only = 1;
@@ -212,14 +212,14 @@ again_here(
 /* ---- messages ----------------------------------------------------------- */
 
 void
-CoopDispatch_FromOwner(
-    struct CoopDispatch* dispatch,
-    struct CoopMsg msg)
+TaskDispatch_FromOwner(
+    struct TaskDispatch* dispatch,
+    struct TaskMsg msg)
 {
-    struct CoopJob* job;
+    struct TaskJob* job;
 
     assert(dispatch);
-    if( msg.type == COOP_MSG_RUN )
+    if( msg.type == TASK_MSG_RUN )
     {
         assert(msg.kind >= 0);
         assert(msg.kind < dispatch->kind_count);
@@ -234,23 +234,23 @@ CoopDispatch_FromOwner(
         job->in = msg.parcel;
         /* What is lent stays on its thread. */
         job->here_only = msg.parcel->lent.free != NULL;
-        CoopIdMap_Put(&dispatch->jobs, job_id(job->owner, job->id), job);
+        TaskIdMap_Put(&dispatch->jobs, job_id(job->owner, job->id), job);
         wait_for_a_loop(dispatch, job);
         return;
     }
     assert(!msg.parcel);
-    job = CoopIdMap_Get(&dispatch->jobs, job_id(msg.owner, msg.id));
+    job = TaskIdMap_Get(&dispatch->jobs, job_id(msg.owner, msg.id));
     /* Its last part is on its way to the owner. */
     if( !job )
         return;
-    if( msg.type == COOP_MSG_CANCEL )
+    if( msg.type == TASK_MSG_CANCEL )
     {
         if( job->loop != LOOP_NONE )
-            tell_loop(dispatch, job, COOP_MSG_CANCEL);
+            tell_loop(dispatch, job, TASK_MSG_CANCEL);
         end(dispatch, job);
         return;
     }
-    assert(msg.type == COOP_MSG_URGENT);
+    assert(msg.type == TASK_MSG_URGENT);
     if( job->urgent )
         return;
     if( job->loop == LOOP_NONE )
@@ -263,29 +263,29 @@ CoopDispatch_FromOwner(
     job->urgent = 1;
     if( job->loop > 0 )
         dispatch->urgent_sent++;
-    tell_loop(dispatch, job, COOP_MSG_URGENT);
+    tell_loop(dispatch, job, TASK_MSG_URGENT);
 }
 
 void
-CoopDispatch_FromLoop(
-    struct CoopDispatch* dispatch,
+TaskDispatch_FromLoop(
+    struct TaskDispatch* dispatch,
     int loop,
-    struct CoopMsg part)
+    struct TaskMsg part)
 {
-    struct CoopJob* job;
+    struct TaskJob* job;
 
     assert(dispatch);
-    assert(part.type == COOP_MSG_PART);
-    job = CoopIdMap_Get(&dispatch->jobs, job_id(part.owner, part.id));
+    assert(part.type == TASK_MSG_PART);
+    job = TaskIdMap_Get(&dispatch->jobs, job_id(part.owner, part.id));
     /* Of a task let go, or of an earlier run of it; or a part that an earlier
      * run gave already. */
     if( !job || job->loop != loop || job->run != part.run || part.part < job->parts )
     {
-        CoopParcel_Free(part.parcel);
+        TaskParcel_Free(part.parcel);
         return;
     }
     assert(part.part == job->parts);
-    if( part.last && part.status == COOP_NOT_RESIDENT && loop > 0 &&
+    if( part.last && part.status == TASK_NOT_RESIDENT && loop > 0 &&
         dispatch->kinds[job->kind].else_here )
     {
         assert(!part.parcel);
@@ -298,7 +298,7 @@ CoopDispatch_FromLoop(
     job->parts++;
     if( part.last )
         end(dispatch, job);
-    CoopPort_Put(&dispatch->to_owner, part);
+    TaskPort_Put(&dispatch->to_owner, part);
 }
 
 /* ---- where a job goes --------------------------------------------------- */
@@ -306,8 +306,8 @@ CoopDispatch_FromLoop(
 /* The worker for `job`: `*could` says whether any could hold it at all. */
 static int
 pick_worker(
-    struct CoopDispatch const* dispatch,
-    struct CoopJob const* job,
+    struct TaskDispatch const* dispatch,
+    struct TaskJob const* job,
     int* could)
 {
     size_t const peak = peak_of(dispatch, job);
@@ -316,15 +316,15 @@ pick_worker(
     *could = 0;
     if( job->here_only || (dispatch->here_kinds >> job->kind & 1u) )
         return LOOP_NONE;
-    for( int i = 1; i < COOP_LOOPS_MAX; i++ )
+    for( int i = 1; i < TASK_LOOPS_MAX; i++ )
     {
-        struct CoopDispatchLoop const* const at = &dispatch->loops[i];
+        struct TaskDispatchLoop const* const at = &dispatch->loops[i];
 
         if( peak > at->room_bytes || dispatch->kinds[job->kind].loop_bytes > at->room_bytes ||
             at->room_bytes == 0u )
             continue;
         *could = 1;
-        if( at->job_count >= COOP_WORKER_TASKS_MAX || at->held_bytes + peak > at->room_bytes )
+        if( at->job_count >= TASK_WORKER_TASKS_MAX || at->held_bytes + peak > at->room_bytes )
             continue;
         if( best == LOOP_NONE || at->job_count < dispatch->loops[best].job_count )
             best = i;
@@ -334,10 +334,10 @@ pick_worker(
 
 static int
 fits_here(
-    struct CoopDispatch const* dispatch,
-    struct CoopJob const* job)
+    struct TaskDispatch const* dispatch,
+    struct TaskJob const* job)
 {
-    struct CoopDispatchLoop const* const here = &dispatch->loops[0];
+    struct TaskDispatchLoop const* const here = &dispatch->loops[0];
     size_t const held = feeds(dispatch, job) ? here->feeding_bytes : here->held_bytes;
 
     return held == 0u || held + peak_of(dispatch, job) <= here->room_bytes;
@@ -345,11 +345,11 @@ fits_here(
 
 /* Those that feed others, in the order they came. */
 static void
-assign_feeding(struct CoopDispatch* dispatch)
+assign_feeding(struct TaskDispatch* dispatch)
 {
-    struct CoopJob* job;
+    struct TaskJob* job;
 
-    while( (job = dispatch->waiting[COOP_WAITS_FEEDS].first) )
+    while( (job = dispatch->waiting[TASK_WAITS_FEEDS].first) )
     {
         int could;
         int const worker = pick_worker(dispatch, job, &could);
@@ -364,21 +364,21 @@ assign_feeding(struct CoopDispatch* dispatch)
 }
 
 void
-CoopDispatch_Assign(struct CoopDispatch* dispatch)
+TaskDispatch_Assign(struct TaskDispatch* dispatch)
 {
-    struct CoopJob* job;
-    struct CoopJob* next;
+    struct TaskJob* job;
+    struct TaskJob* next;
     int here_full = 0;
     int workers_full = 0;
 
     assert(dispatch);
     /* What is waited for now is not held back. */
-    while( (job = dispatch->waiting[COOP_WAITS_URGENT].first) )
+    while( (job = dispatch->waiting[TASK_WAITS_URGENT].first) )
         give(dispatch, job, 0);
     assign_feeding(dispatch);
     /* In the order they came; past one that must wait, only for the other
      * place, so a big one is not overtaken for ever. */
-    for( job = dispatch->waiting[COOP_WAITS_ANY].first; job && !(here_full && workers_full); job = next )
+    for( job = dispatch->waiting[TASK_WAITS_ANY].first; job && !(here_full && workers_full); job = next )
     {
         int could;
         int const worker = pick_worker(dispatch, job, &could);
@@ -399,68 +399,68 @@ CoopDispatch_Assign(struct CoopDispatch* dispatch)
 }
 
 void
-CoopDispatch_Lost(
-    struct CoopDispatch* dispatch,
+TaskDispatch_Lost(
+    struct TaskDispatch* dispatch,
     int loop)
 {
     assert(dispatch);
     assert(loop > 0);
-    assert(loop < COOP_LOOPS_MAX);
+    assert(loop < TASK_LOOPS_MAX);
     dispatch->loops[loop].room_bytes = 0u;
     while( dispatch->loops[loop].jobs.first )
         again_here(dispatch, dispatch->loops[loop].jobs.first);
 }
 
 void
-CoopDispatch_Withdraw(
-    struct CoopDispatch* dispatch,
+TaskDispatch_Withdraw(
+    struct TaskDispatch* dispatch,
     int loop)
 {
     assert(dispatch);
     assert(loop > 0);
-    assert(loop < COOP_LOOPS_MAX);
+    assert(loop < TASK_LOOPS_MAX);
     dispatch->loops[loop].room_bytes = 0u;
     while( dispatch->loops[loop].jobs.first )
     {
-        tell_loop(dispatch, dispatch->loops[loop].jobs.first, COOP_MSG_CANCEL);
+        tell_loop(dispatch, dispatch->loops[loop].jobs.first, TASK_MSG_CANCEL);
         again_here(dispatch, dispatch->loops[loop].jobs.first);
     }
 }
 
 void
-CoopDispatch_BringHere(
-    struct CoopDispatch* dispatch,
+TaskDispatch_BringHere(
+    struct TaskDispatch* dispatch,
     int owner,
     int id)
 {
-    struct CoopJob* job;
+    struct TaskJob* job;
 
     assert(dispatch);
-    job = CoopIdMap_Get(&dispatch->jobs, job_id(owner, id));
+    job = TaskIdMap_Get(&dispatch->jobs, job_id(owner, id));
     if( !job || job->loop == 0 )
         return;
     if( job->loop != LOOP_NONE )
     {
-        tell_loop(dispatch, job, COOP_MSG_CANCEL);
+        tell_loop(dispatch, job, TASK_MSG_CANCEL);
         again_here(dispatch, job);
     }
     give(dispatch, job, 0);
 }
 
 void
-CoopDispatch_Clear(struct CoopDispatch* dispatch)
+TaskDispatch_Clear(struct TaskDispatch* dispatch)
 {
-    struct CoopJob* job;
+    struct TaskJob* job;
     int at = 0;
 
     assert(dispatch);
-    while( (job = CoopIdMap_Each(&dispatch->jobs, &at)) )
+    while( (job = TaskIdMap_Each(&dispatch->jobs, &at)) )
     {
-        CoopParcel_Free(job->in);
+        TaskParcel_Free(job->in);
         ToriMem_Free(ToriMem_Assets(), job);
     }
-    CoopIdMap_Clear(&dispatch->jobs);
-    CoopPort_Clear(&dispatch->to_loop);
-    CoopPort_Clear(&dispatch->to_owner);
+    TaskIdMap_Clear(&dispatch->jobs);
+    TaskPort_Clear(&dispatch->to_loop);
+    TaskPort_Clear(&dispatch->to_owner);
     memset(dispatch, 0, sizeof(*dispatch));
 }

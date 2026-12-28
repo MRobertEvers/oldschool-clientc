@@ -88,7 +88,7 @@ Task_Dat2LocLoad_Step(
         if( !Dat2GroupCache_Splitting(task->bc->group_cache, task->group_table, task->group_id) )
         {
             TASK_AWAIT_STORE(
-                task, &task->bc->base, &task->read, CoopArchiveBytes_Key(task->group_table, task->group_id));
+                task, &task->bc->base, &task->read, TaskArchiveBytes_Key(task->group_table, task->group_id));
             {
                 struct RSCache_Dat2DiskArchive* archive = StoreRead_KeepDat2(&task->read);
 

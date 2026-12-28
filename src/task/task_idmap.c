@@ -9,7 +9,7 @@
 
 static int
 home_of(
-    struct CoopIdMap const* map,
+    struct TaskIdMap const* map,
     uint64_t id)
 {
     uint64_t hash = id * 0x9E3779B97F4A7C15ull;
@@ -20,7 +20,7 @@ home_of(
 
 static int
 slot_of(
-    struct CoopIdMap const* map,
+    struct TaskIdMap const* map,
     uint64_t id)
 {
     int at = home_of(map, id);
@@ -31,8 +31,8 @@ slot_of(
 }
 
 void*
-CoopIdMap_Get(
-    struct CoopIdMap const* map,
+TaskIdMap_Get(
+    struct TaskIdMap const* map,
     uint64_t id)
 {
     assert(map);
@@ -42,9 +42,9 @@ CoopIdMap_Get(
 }
 
 static void
-grow(struct CoopIdMap* map)
+grow(struct TaskIdMap* map)
 {
-    struct CoopIdMap old = *map;
+    struct TaskIdMap old = *map;
 
     map->capacity = old.capacity ? old.capacity * 2 : 16;
     map->slots = ToriMem_Calloc(ToriMem_Assets(), (size_t)map->capacity, sizeof(*map->slots));
@@ -56,8 +56,8 @@ grow(struct CoopIdMap* map)
 }
 
 void
-CoopIdMap_Put(
-    struct CoopIdMap* map,
+TaskIdMap_Put(
+    struct TaskIdMap* map,
     uint64_t id,
     void* value)
 {
@@ -76,8 +76,8 @@ CoopIdMap_Put(
 }
 
 void
-CoopIdMap_Remove(
-    struct CoopIdMap* map,
+TaskIdMap_Remove(
+    struct TaskIdMap* map,
     uint64_t id)
 {
     int hole;
@@ -102,8 +102,8 @@ CoopIdMap_Remove(
 }
 
 void*
-CoopIdMap_Each(
-    struct CoopIdMap const* map,
+TaskIdMap_Each(
+    struct TaskIdMap const* map,
     int* at)
 {
     assert(map);
@@ -119,7 +119,7 @@ CoopIdMap_Each(
 }
 
 void
-CoopIdMap_Clear(struct CoopIdMap* map)
+TaskIdMap_Clear(struct TaskIdMap* map)
 {
     assert(map);
     ToriMem_Free(ToriMem_Assets(), map->slots);

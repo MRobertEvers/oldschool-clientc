@@ -18,7 +18,7 @@
  * and a run on threads, whose landings were written down, must give the same
  * game on one thread frame for frame.
  *
- *   make -C src test-coop-sim [test-coop-sim-asan test-coop-sim-tsan]
+ *   make -C src test-task-sim [test-task-sim-asan test-task-sim-tsan]
  */
 #include "task/task_hub.h"
 
@@ -56,7 +56,7 @@ struct ModelOut
 struct ZoneOut
 {
     int32_t zone;
-    CoopOffset words;
+    TaskOffset words;
 };
 
 static uint32_t
@@ -76,36 +76,36 @@ struct ModelState
 };
 
 static enum ToriRS_TaskStep
-model_begin(struct CoopSealed* self)
+model_begin(struct TaskSealed* self)
 {
     struct ModelState* const state = self->state;
 
     state->step = 1;
     state->held = ToriMem_Alloc(ToriMem_Assets(), 100);
-    CoopSealed_Ask(self, KEY_MODEL + number_of(self->in));
+    TaskSealed_Ask(self, KEY_MODEL + number_of(self->in));
     return TORIRS_STEP_WAIT;
 }
 
 static enum ToriRS_TaskStep
-model_step(struct CoopSealed* self)
+model_step(struct TaskSealed* self)
 {
     struct ModelState* const state = self->state;
     uint32_t const model = number_of(self->in);
-    struct CoopLayout layout = { 0 };
+    struct TaskLayout layout = { 0 };
     struct ModelOut out;
-    CoopOffset at;
+    TaskOffset at;
 
     state->step++;
-    if( self->answers[0].status != COOP_OK )
-        return CoopSealed_Fail(self);
+    if( self->answers[0].status != TASK_OK )
+        return TaskSealed_Fail(self);
     /* The answer stays while it works. */
-    state->hash = mix(state->hash, COOP_PARCEL_READ_ROOT(self->answers[0].parcel, uint32_t)[state->step & 255]);
+    state->hash = mix(state->hash, TASK_PARCEL_READ_ROOT(self->answers[0].parcel, uint32_t)[state->step & 255]);
     if( state->step < (model % 4u == 0u ? 20 : 3) )
         return TORIRS_STEP_MORE;
-    at = CoopLayout_Add(&layout, sizeof(out));
-    self->emit = CoopParcel_New(&layout);
+    at = TaskLayout_Add(&layout, sizeof(out));
+    self->emit = TaskParcel_New(&layout);
     out = (struct ModelOut){ model, state->hash };
-    CoopParcel_Write(self->emit, at, &out, sizeof(out));
+    TaskParcel_Write(self->emit, at, &out, sizeof(out));
     return TORIRS_STEP_DONE;
 }
 
@@ -125,61 +125,61 @@ struct BuildState
 /* The squares in one ask, what they name in a second, then the ground (part 0)
  * and a zone a part. */
 static enum ToriRS_TaskStep
-build_begin(struct CoopSealed* self)
+build_begin(struct TaskSealed* self)
 {
     ((struct BuildState*)self->state)->step = 1;
     for( uint32_t i = 0; i < SQUARES; i++ )
-        CoopSealed_Ask(self, 1u + number_of(self->in) * 3u + i);
+        TaskSealed_Ask(self, 1u + number_of(self->in) * 3u + i);
     return TORIRS_STEP_WAIT;
 }
 
 static enum ToriRS_TaskStep
-build_step(struct CoopSealed* self)
+build_step(struct TaskSealed* self)
 {
     struct BuildState* const state = self->state;
     int const step = state->step++;
-    struct CoopLayout layout = { 0 };
+    struct TaskLayout layout = { 0 };
 
     if( step == 1 )
     {
         for( int i = 0; i < SQUARES; i++ )
-            memcpy(state->height[i], COOP_PARCEL_READ_ROOT(self->answers[i].parcel, uint32_t), sizeof(state->height[i]));
+            memcpy(state->height[i], TASK_PARCEL_READ_ROOT(self->answers[i].parcel, uint32_t), sizeof(state->height[i]));
         for( int i = 0; i < 6; i++ )
-            CoopSealed_Ask(self, KEY_MODEL + state->height[i][0] % 23u);
+            TaskSealed_Ask(self, KEY_MODEL + state->height[i][0] % 23u);
         return TORIRS_STEP_WAIT;
     }
     if( step == 2 )
     {
         uint32_t tiles[TILES];
-        CoopOffset const at = CoopLayout_Add(&layout, sizeof(tiles));
+        TaskOffset const at = TaskLayout_Add(&layout, sizeof(tiles));
 
         for( int i = 0; i < 6; i++ )
-            state->locs = mix(state->locs, COOP_PARCEL_READ_ROOT(self->answers[i].parcel, uint32_t)[3]);
+            state->locs = mix(state->locs, TASK_PARCEL_READ_ROOT(self->answers[i].parcel, uint32_t)[3]);
         for( int i = 0; i < TILES; i++ )
             tiles[i] = mix(state->height[i % SQUARES][i], state->locs);
-        self->emit = CoopParcel_New(&layout);
-        CoopParcel_Write(self->emit, at, tiles, sizeof(tiles));
+        self->emit = TaskParcel_New(&layout);
+        TaskParcel_Write(self->emit, at, tiles, sizeof(tiles));
         return TORIRS_STEP_MORE;
     }
     {
         int const zone = step - 3;
-        CoopOffset const head = CoopLayout_Add(&layout, sizeof(struct ZoneOut));
-        CoopOffset const words = CoopLayout_Add(&layout, ZONE_WORDS * sizeof(uint32_t));
+        TaskOffset const head = TaskLayout_Add(&layout, sizeof(struct ZoneOut));
+        TaskOffset const words = TaskLayout_Add(&layout, ZONE_WORDS * sizeof(uint32_t));
         struct ZoneOut const out = { zone, words };
         uint32_t hash = state->locs + (uint32_t)zone;
 
-        self->emit = CoopParcel_New(&layout);
-        CoopParcel_Write(self->emit, head, &out, sizeof(out));
+        self->emit = TaskParcel_New(&layout);
+        TaskParcel_Write(self->emit, head, &out, sizeof(out));
         for( int i = 0; i < ZONE_WORDS; i++ )
         {
             hash = mix(hash, state->height[(zone + i) % SQUARES][i & 255]);
-            COOP_PARCEL_AT(self->emit, words, uint32_t)[i] = hash;
+            TASK_PARCEL_AT(self->emit, words, uint32_t)[i] = hash;
         }
         return zone + 1 == ZONES ? TORIRS_STEP_DONE : TORIRS_STEP_MORE;
     }
 }
 
-static struct CoopSealedKind const k_kinds[KINDS] = {
+static struct TaskSealedKind const k_kinds[KINDS] = {
     [KIND_MODEL] = { .name = "model",
         .state_bytes = sizeof(struct ModelState),
         .peak_bytes = 100,
@@ -199,22 +199,22 @@ static struct CoopSealedKind const k_kinds[KINDS] = {
 
 /* The same on a worker that has not got everything. */
 static enum ToriRS_TaskStep
-model_step_lacking(struct CoopSealed* self)
+model_step_lacking(struct TaskSealed* self)
 {
     struct ModelState const* const state = self->state;
 
-    return state->step == 1 && number_of(self->in) % 5u == 0u ? CoopSealed_Lacks(self) : model_step(self);
+    return state->step == 1 && number_of(self->in) % 5u == 0u ? TaskSealed_Lacks(self) : model_step(self);
 }
 
 static enum ToriRS_TaskStep
-build_step_lacking(struct CoopSealed* self)
+build_step_lacking(struct TaskSealed* self)
 {
     struct BuildState const* const state = self->state;
 
-    return state->step == 4 && number_of(self->in) % 2u == 0u ? CoopSealed_Lacks(self) : build_step(self);
+    return state->step == 4 && number_of(self->in) % 2u == 0u ? TaskSealed_Lacks(self) : build_step(self);
 }
 
-static struct CoopSealedKind const k_lacking_kinds[KINDS] = {
+static struct TaskSealedKind const k_lacking_kinds[KINDS] = {
     [KIND_MODEL] = { .name = "model",
         .state_bytes = sizeof(struct ModelState),
         .peak_bytes = 100,
@@ -269,7 +269,7 @@ struct Want
     uint64_t target;
     int order;
     int parts;
-    struct CoopAwait await;
+    struct TaskAwait await;
 };
 
 struct Landed
@@ -281,9 +281,9 @@ struct Landed
 
 struct Sim
 {
-    struct CoopHub hub;
-    struct CoopDesk desk;
-    struct CoopCarrier* carrier;
+    struct TaskHub hub;
+    struct TaskDesk desk;
+    struct TaskCarrier* carrier;
     uint32_t random;
 
     /* The game. */
@@ -302,7 +302,7 @@ struct Sim
     struct Packet packets[4096];
     int first;
     int count;
-    struct CoopAwait await;
+    struct TaskAwait await;
     int panel_waits;
     struct Want* wants[256];
     int want_count;
@@ -335,10 +335,10 @@ draw(
 
 static uint32_t
 model_hash(
-    struct CoopParcel const* parcel,
-    enum CoopStatus status)
+    struct TaskParcel const* parcel,
+    enum TaskStatus status)
 {
-    return status == COOP_OK ? COOP_PARCEL_READ_ROOT(parcel, struct ModelOut)->hash : 1u + (uint32_t)status;
+    return status == TASK_OK ? TASK_PARCEL_READ_ROOT(parcel, struct ModelOut)->hash : 1u + (uint32_t)status;
 }
 
 static void
@@ -348,7 +348,7 @@ want_drop(
 {
     struct Want* const want = sim->wants[at];
 
-    CoopDesk_LetGo(&sim->desk, &want->await);
+    TaskDesk_LetGo(&sim->desk, &want->await);
     ToriMem_Free(ToriMem_Assets(), want);
     sim->want_count--;
     memmove(&sim->wants[at], &sim->wants[at + 1], (size_t)(sim->want_count - at) * sizeof(sim->wants[0]));
@@ -372,7 +372,7 @@ want(
     *fresh = (struct Want){
         .what = what, .arg = arg, .of_the_world = of_the_world, .target = target, .order = sim->next_order++ };
     /* The new one first: work the two share is not cancelled between them. */
-    (void)CoopDesk_Await(&sim->desk, kind, share, number(in), 0, &fresh->await);
+    (void)TaskDesk_Await(&sim->desk, kind, share, number(in), 0, &fresh->await);
     for( int i = 0; i < sim->want_count; i++ )
         if( sim->wants[i]->target == target )
         {
@@ -399,20 +399,20 @@ apply(
         {
             sim->panel_waits = 1;
             for( int i = 0; i < 8; i++ )
-                CoopDesk_Await(&sim->desk, KIND_MODEL, (uint64_t)(packet->a * 4 + i) % 23u + 1u,
+                TaskDesk_Await(&sim->desk, KIND_MODEL, (uint64_t)(packet->a * 4 + i) % 23u + 1u,
                     number((uint32_t)(packet->a * 4 + i) % 23u), 1, &sim->await);
         }
         if( sim->await.waiting > 0 )
             return 0;
         for( int i = 0; i < 8; i++ )
         {
-            struct CoopParcel* const part = CoopAwait_TakePart(&sim->await, i);
+            struct TaskParcel* const part = TaskAwait_TakePart(&sim->await, i);
 
             sim->panel[i] = model_hash(part, sim->await.slots[i].status);
             sim->order = mix(sim->order, sim->panel[i]);
-            CoopParcel_Free(part);
+            TaskParcel_Free(part);
         }
-        CoopDesk_LetGo(&sim->desk, &sim->await);
+        TaskDesk_LetGo(&sim->desk, &sim->await);
         sim->panel_waits = 0;
     }
     else if( packet->type == PACKET_TILE )
@@ -439,8 +439,8 @@ struct Landing
     int arg;
     int part;
     int last;
-    enum CoopStatus status;
-    struct CoopParcel* parcel;
+    enum TaskStatus status;
+    struct TaskParcel* parcel;
 };
 
 static void
@@ -454,15 +454,15 @@ land(
     {
         if( landing->part == 0 )
         {
-            memcpy(sim->tile, COOP_PARCEL_READ_ROOT(landing->parcel, uint32_t), sizeof(sim->tile));
+            memcpy(sim->tile, TASK_PARCEL_READ_ROOT(landing->parcel, uint32_t), sizeof(sim->tile));
             /* What changed while it was being built. */
             for( int i = 0; i < sim->changed_count; i++ )
                 sim->tile[sim->changed[i].a] = sim->changed_to[i];
         }
         else
         {
-            struct ZoneOut const* const zone = COOP_PARCEL_READ_ROOT(landing->parcel, struct ZoneOut);
-            uint32_t const* const words = COOP_PARCEL_READ_AT(landing->parcel, zone->words, uint32_t);
+            struct ZoneOut const* const zone = TASK_PARCEL_READ_ROOT(landing->parcel, struct ZoneOut);
+            uint32_t const* const words = TASK_PARCEL_READ_AT(landing->parcel, zone->words, uint32_t);
 
             hash = (uint32_t)zone->zone;
             for( int i = 0; i < ZONE_WORDS; i++ )
@@ -492,7 +492,7 @@ land_want(
     int at)
 {
     struct Want* const from = sim->wants[at];
-    struct CoopParcel* const parcel = CoopAwait_TakePart(&from->await, 0);
+    struct TaskParcel* const parcel = TaskAwait_TakePart(&from->await, 0);
     struct Landing landing = { from->what, from->arg, from->parts, 0, from->await.slots[0].status, parcel };
 
     if( !parcel && from->await.waiting > 0 )
@@ -503,7 +503,7 @@ land_want(
     CHECK(sim->journal_count < 2048, "the journal is long enough");
     sim->journal[sim->journal_count++] = (struct Landed){ sim->frame, from->order, landing.part };
     land(sim, &landing);
-    CoopParcel_Free(parcel);
+    TaskParcel_Free(parcel);
     if( landing.last )
         want_drop(sim, at);
     return 1;
@@ -558,16 +558,16 @@ settled_digest(struct Sim* sim)
 
 /* ---- the platform -------------------------------------------------------- */
 
-static struct CoopParcel*
+static struct TaskParcel*
 stored(uint64_t key)
 {
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, 256u * sizeof(uint32_t));
-    struct CoopParcel* const parcel = CoopParcel_New(&layout);
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, 256u * sizeof(uint32_t));
+    struct TaskParcel* const parcel = TaskParcel_New(&layout);
     uint32_t hash = (uint32_t)key * 2654435761u;
 
     for( uint32_t i = 0; i < 256u; i++ )
-        COOP_PARCEL_AT(parcel, at, uint32_t)[i] = hash = mix(hash, i);
+        TASK_PARCEL_AT(parcel, at, uint32_t)[i] = hash = mix(hash, i);
     return parcel;
 }
 
@@ -590,9 +590,9 @@ answer(
             continue;
         }
         if( key == KEY_ABSENT )
-            CoopStore_Arrive(&sim->hub.store, key, COOP_ABSENT, NULL);
+            TaskStore_Arrive(&sim->hub.store, key, TASK_ABSENT, NULL);
         else
-            CoopStore_Arrive(&sim->hub.store, key, COOP_OK, stored(key));
+            TaskStore_Arrive(&sim->hub.store, key, TASK_OK, stored(key));
     }
     sim->fetch_count = kept;
 }
@@ -601,15 +601,15 @@ static int
 turn(struct Sim* sim)
 {
     uint64_t key;
-    int const moved = CoopHub_Listen(&sim->hub) + CoopHub_Turn(&sim->hub);
+    int const moved = TaskHub_Listen(&sim->hub) + TaskHub_Turn(&sim->hub);
 
-    while( CoopStore_NextRead(&sim->hub.store, 1, &key) || CoopStore_NextRead(&sim->hub.store, 0, &key) )
+    while( TaskStore_NextRead(&sim->hub.store, 1, &key) || TaskStore_NextRead(&sim->hub.store, 0, &key) )
     {
         CHECK(sim->fetch_count < 256, "the platform's list is long enough");
         sim->fetch_due[sim->fetch_count] = sim->latency ? (int)draw(sim, (uint32_t)sim->latency) : 0;
         sim->fetches[sim->fetch_count++] = key;
     }
-    while( CoopDesk_NextWoken(&sim->desk) )
+    while( TaskDesk_NextWoken(&sim->desk) )
         ;
     return moved;
 }
@@ -656,11 +656,11 @@ slice(struct Sim* sim)
 {
     for( int n = sim->units; n > 0; n-- )
     {
-        struct CoopRun* const run = CoopLoop_Next(&sim->hub.here, 0, sim->latency ? draw(sim, 4) : 0u);
+        struct TaskRun* const run = TaskLoop_Next(&sim->hub.here, 0, sim->latency ? draw(sim, 4) : 0u);
 
         if( !run )
             break;
-        CoopLoop_Step(&sim->hub.here, run);
+        TaskLoop_Step(&sim->hub.here, run);
         (void)turn(sim);
     }
 }
@@ -689,7 +689,7 @@ land_as_written(struct Sim* sim)
 static int
 frame(struct Sim* sim)
 {
-    if( sim->frame == FRAMES && sim->first == sim->count && sim->want_count == 0 && CoopDesk_Idle(&sim->desk) )
+    if( sim->frame == FRAMES && sim->first == sim->count && sim->want_count == 0 && TaskDesk_Idle(&sim->desk) )
         return 1;
     answer(sim, 0);
     (void)turn(sim);
@@ -707,7 +707,7 @@ frame(struct Sim* sim)
     }
     while( sim->first < sim->count )
     {
-        struct CoopRun* run;
+        struct TaskRun* run;
 
         if( apply(sim, &sim->packets[sim->first]) )
         {
@@ -716,11 +716,11 @@ frame(struct Sim* sim)
         }
         if( turn(sim) )
             continue;
-        run = CoopLoop_Next(&sim->hub.here, 1, 0);
+        run = TaskLoop_Next(&sim->hub.here, 1, 0);
         /* The frame is held: nothing here can go on. */
         if( !run )
             return 0;
-        CoopLoop_Step(&sim->hub.here, run);
+        TaskLoop_Step(&sim->hub.here, run);
     }
     if( sim->frame < FRAMES )
         sim->frame_digest[sim->frame] = game_digest(sim);
@@ -734,7 +734,7 @@ frame(struct Sim* sim)
 
 static struct Sim*
 sim_new(
-    struct CoopCarrier* carrier,
+    struct TaskCarrier* carrier,
     uint32_t seed,
     int latency,
     int units,
@@ -749,22 +749,22 @@ sim_new(
     sim->units = units;
     sim->lands = lands;
     sim->order = 1;
-    CoopDesk_Init(&sim->desk, 0);
-    CoopHub_Init(&sim->hub, k_kinds, KINDS, 1200, seed % 3 ? 0 : 3000, carrier);
-    CoopHub_AddDesk(&sim->hub, &sim->desk);
+    TaskDesk_Init(&sim->desk, 0);
+    TaskHub_Init(&sim->hub, k_kinds, KINDS, 1200, seed % 3 ? 0 : 3000, carrier);
+    TaskHub_AddDesk(&sim->hub, &sim->desk);
     for( int i = 1; carrier && i <= carrier->workers; i++ )
-        CoopDispatch_SetRoom(&sim->hub.dispatch, i, 1500);
+        TaskDispatch_SetRoom(&sim->hub.dispatch, i, 1500);
     return sim;
 }
 
 static void
 sim_free(struct Sim* sim)
 {
-    CoopDesk_LetGo(&sim->desk, &sim->await);
+    TaskDesk_LetGo(&sim->desk, &sim->await);
     while( sim->want_count > 0 )
         want_drop(sim, 0);
-    CoopDesk_Clear(&sim->desk);
-    CoopHub_Clear(&sim->hub);
+    TaskDesk_Clear(&sim->desk);
+    TaskHub_Clear(&sim->hub);
     ToriMem_Free(ToriMem_Assets(), sim);
 }
 
@@ -815,8 +815,8 @@ main(
     for( int seed = 1; seed <= seeds; seed++ )
     {
         int const loops = seed % 5;
-        struct CoopSealedKind const* const kinds = seed % 2 ? k_lacking_kinds : k_kinds;
-        struct CoopCarrier* const carrier = loops ? SimShuffled_New(loops, kinds, KINDS, (uint32_t)seed) : NULL;
+        struct TaskSealedKind const* const kinds = seed % 2 ? k_lacking_kinds : k_kinds;
+        struct TaskCarrier* const carrier = loops ? SimShuffled_New(loops, kinds, KINDS, (uint32_t)seed) : NULL;
         int kill = loops && seed % 3 == 0;
 
         sim = sim_new(carrier, (uint32_t)seed, 1 + seed % 30, 1 + seed % 40, 1 + seed % 9);
@@ -846,7 +846,7 @@ main(
 
     for( int workers = 1; workers <= 4; workers *= 2 )
     {
-        struct CoopCarrier* const carrier = SimThreads_New(workers, workers == 2 ? k_lacking_kinds : k_kinds, KINDS);
+        struct TaskCarrier* const carrier = SimThreads_New(workers, workers == 2 ? k_lacking_kinds : k_kinds, KINDS);
         struct Sim* replay = sim_new(NULL, 9, 0, 1000000, 0);
         int differ = 0;
 
@@ -873,7 +873,7 @@ main(
 
     for( uint32_t seed = 1; seed <= 8; seed++ )
     {
-        struct CoopCarrier* const carrier = SimThreads_New(2, k_kinds, KINDS);
+        struct TaskCarrier* const carrier = SimThreads_New(2, k_kinds, KINDS);
         int dead = 0;
 
         sim = sim_new(carrier, seed, 5, 3, 6);
@@ -891,5 +891,5 @@ main(
         sim_free(sim);
         SimThreads_Free(carrier);
     }
-    return test_end("coop_sim");
+    return test_end("task_sim");
 }

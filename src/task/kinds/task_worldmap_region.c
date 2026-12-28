@@ -20,7 +20,7 @@ enum
 #define HEAD_BYTES offsetof(struct RSCache_WorldMapGeography, decor)
 
 /* A group of the geography table that a record names. */
-struct CoopWorldMapGroup
+struct TaskWorldMapGroup
 {
     int id;
     int came;
@@ -31,31 +31,31 @@ struct CoopWorldMapGroup
     struct RSCache_WorldMapGeographyReader reader;
 };
 
-struct CoopParcel*
-CoopWorldMapRegion_In(
+struct TaskParcel*
+TaskWorldMapRegion_In(
     struct RSCache const* profile,
     int area_id,
-    struct CoopWorldMapSource const* sources,
+    struct TaskWorldMapSource const* sources,
     int source_count)
 {
-    struct CoopWorldMapRegionIn head = { .area_id = area_id, .source_count = source_count };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
-    struct CoopParcel* const in = CoopParcel_New(&layout);
+    struct TaskWorldMapRegionIn head = { .area_id = area_id, .source_count = source_count };
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
+    struct TaskParcel* const in = TaskParcel_New(&layout);
 
     assert(profile);
     assert(sources);
     assert(source_count > 0);
-    assert(source_count <= COOP_WORLDMAP_SOURCES_MAX);
-    head.profile = CoopProfile_Of(profile);
+    assert(source_count <= TASK_WORLDMAP_SOURCES_MAX);
+    head.profile = TaskCacheProfile_Of(profile);
     memcpy(head.sources, sources, (size_t)source_count * sizeof(*sources));
-    CoopParcel_Write(in, at, &head, sizeof(head));
+    TaskParcel_Write(in, at, &head, sizeof(head));
     return in;
 }
 
-static struct CoopWorldMapGroup*
+static struct TaskWorldMapGroup*
 group_of(
-    struct CoopWorldMapRegionState const* state,
+    struct TaskWorldMapRegionState const* state,
     int id)
 {
     for( int i = 0; i < state->group_count; i++ )
@@ -68,23 +68,23 @@ group_of(
 
 static enum ToriRS_TaskStep
 ask_groups(
-    struct CoopSealed* self,
+    struct TaskSealed* self,
     int first)
 {
-    struct CoopWorldMapRegionState* const state = self->state;
+    struct TaskWorldMapRegionState* const state = self->state;
 
     state->asked = ASKED_GROUPS;
     state->first = first;
-    for( int i = first; i < state->group_count && i < first + COOP_ASKS_MAX; i++ )
-        CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP_GEOGRAPHY, state->groups[i].id));
+    for( int i = first; i < state->group_count && i < first + TASK_ASKS_MAX; i++ )
+        TaskSealed_Ask(self, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP_GEOGRAPHY, state->groups[i].id));
     return TORIRS_STEP_WAIT;
 }
 
 enum ToriRS_TaskStep
-CoopWorldMapRegion_Begin(struct CoopSealed* self)
+TaskWorldMapRegion_Begin(struct TaskSealed* self)
 {
-    struct CoopWorldMapRegionIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldMapRegionIn);
-    struct CoopWorldMapRegionState* const state = self->state;
+    struct TaskWorldMapRegionIn const* const in = TASK_PARCEL_READ_ROOT(self->in, struct TaskWorldMapRegionIn);
+    struct TaskWorldMapRegionState* const state = self->state;
 
     state->ground_group = -1;
     state->geography = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*state->geography));
@@ -93,25 +93,25 @@ CoopWorldMapRegion_Begin(struct CoopSealed* self)
     assert(state->groups);
     for( int i = 0; i < in->source_count; i++ )
         if( !group_of(state, in->sources[i].group) )
-            state->groups[state->group_count++] = (struct CoopWorldMapGroup){ .id = in->sources[i].group, .reading = -1 };
+            state->groups[state->group_count++] = (struct TaskWorldMapGroup){ .id = in->sources[i].group, .reading = -1 };
     return ask_groups(self, 0);
 }
 
 static void
-take_groups(struct CoopSealed const* self)
+take_groups(struct TaskSealed const* self)
 {
-    struct CoopWorldMapRegionState* const state = self->state;
+    struct TaskWorldMapRegionState* const state = self->state;
 
     for( int i = 0; i < self->answer_count; i++ )
     {
-        struct CoopWorldMapGroup* const group = &state->groups[state->first + i];
+        struct TaskWorldMapGroup* const group = &state->groups[state->first + i];
         struct RSCache_Dat2DiskArchive archive;
 
-        if( self->answers[i].status != COOP_OK )
+        if( self->answers[i].status != TASK_OK )
             continue;
         group->came = 1;
-        archive = CoopArchiveBytes_Archive(
-            self->answers[i].parcel, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP_GEOGRAPHY, group->id));
+        archive = TaskArchiveBytes_Archive(
+            self->answers[i].parcel, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP_GEOGRAPHY, group->id));
         if( !archive.file_ids )
             continue;
         group->files = RSCache_FileListNewFromDecode(archive.data, archive.data_size, archive.file_count);
@@ -124,7 +124,7 @@ take_groups(struct CoopSealed const* self)
 
 static int
 find_file(
-    struct CoopWorldMapGroup const* group,
+    struct TaskWorldMapGroup const* group,
     int file_id)
 {
     for( int i = 0; group->files && i < group->files->file_count; i++ )
@@ -136,8 +136,8 @@ find_file(
 static bool
 read_source(
     struct RSCache_WorldMapGeography* geography,
-    struct CoopWorldMapGroup* group,
-    struct CoopWorldMapSource const* source,
+    struct TaskWorldMapGroup* group,
+    struct TaskWorldMapSource const* source,
     int file)
 {
     char* const data = group->files->files[file];
@@ -158,14 +158,14 @@ read_source(
 }
 
 static void
-read_sources(struct CoopSealed const* self)
+read_sources(struct TaskSealed const* self)
 {
-    struct CoopWorldMapRegionIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldMapRegionIn);
-    struct CoopWorldMapRegionState* const state = self->state;
+    struct TaskWorldMapRegionIn const* const in = TASK_PARCEL_READ_ROOT(self->in, struct TaskWorldMapRegionIn);
+    struct TaskWorldMapRegionState* const state = self->state;
 
     for( int i = 0; i < in->source_count; i++ )
     {
-        struct CoopWorldMapGroup* const group = group_of(state, in->sources[i].group);
+        struct TaskWorldMapGroup* const group = group_of(state, in->sources[i].group);
         int const file = find_file(group, in->sources[i].file);
 
         if( file < 0 )
@@ -179,13 +179,13 @@ read_sources(struct CoopSealed const* self)
 /* ---- the ground ---------------------------------------------------------------- */
 
 static void
-read_ground(struct CoopSealed const* self)
+read_ground(struct TaskSealed const* self)
 {
-    struct CoopWorldMapRegionIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldMapRegionIn);
-    struct CoopWorldMapRegionState* const state = self->state;
+    struct TaskWorldMapRegionIn const* const in = TASK_PARCEL_READ_ROOT(self->in, struct TaskWorldMapRegionIn);
+    struct TaskWorldMapRegionState* const state = self->state;
     struct RSCache_WorldMapGeography* const geography = state->geography;
-    struct RSCache_Dat2DiskArchive const archive = CoopArchiveBytes_Archive(
-        self->answers[0].parcel, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP_GROUND, state->ground_group));
+    struct RSCache_Dat2DiskArchive const archive = TaskArchiveBytes_Archive(
+        self->answers[0].parcel, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP_GROUND, state->ground_group));
     struct RSCache_FileList* const files =
         RSCache_FileListNewFromDecode(archive.data, archive.data_size, archive.file_count);
     uint32_t* pixels = NULL;
@@ -214,18 +214,18 @@ read_ground(struct CoopSealed const* self)
 
 /* ---- the part -------------------------------------------------------------------- */
 
-static struct CoopParcel*
+static struct TaskParcel*
 new_part(
-    struct CoopWorldMapRegionState const* state,
+    struct TaskWorldMapRegionState const* state,
     int ground_missing)
 {
     struct RSCache_WorldMapGeography const* const geography = state->geography;
-    struct CoopWorldMapRegionOut head = { .decoded = state->decoded, .ground_missing = ground_missing };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
-    struct CoopWorldMapTile* tiles;
+    struct TaskWorldMapRegionOut head = { .decoded = state->decoded, .ground_missing = ground_missing };
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
+    struct TaskWorldMapTile* tiles;
     struct RSCache_WorldMapDecor* locs;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     for( int i = 0; i < state->group_count; i++ )
         if( !state->groups[i].came )
@@ -236,14 +236,14 @@ new_part(
             head.tile_count += geography->decor[plane][i].count > 0;
             head.loc_count += geography->decor[plane][i].count;
         }
-    head.head = CoopLayout_Add(&layout, HEAD_BYTES);
-    head.tiles = CoopLayout_Add(&layout, (size_t)head.tile_count * sizeof(*tiles));
-    head.locs = CoopLayout_Add(&layout, (size_t)head.loc_count * sizeof(*locs));
-    part = CoopParcel_New(&layout);
-    CoopParcel_Write(part, at, &head, sizeof(head));
-    CoopParcel_Write(part, head.head, geography, HEAD_BYTES);
-    tiles = COOP_PARCEL_AT(part, head.tiles, struct CoopWorldMapTile);
-    locs = COOP_PARCEL_AT(part, head.locs, struct RSCache_WorldMapDecor);
+    head.head = TaskLayout_Add(&layout, HEAD_BYTES);
+    head.tiles = TaskLayout_Add(&layout, (size_t)head.tile_count * sizeof(*tiles));
+    head.locs = TaskLayout_Add(&layout, (size_t)head.loc_count * sizeof(*locs));
+    part = TaskParcel_New(&layout);
+    TaskParcel_Write(part, at, &head, sizeof(head));
+    TaskParcel_Write(part, head.head, geography, HEAD_BYTES);
+    tiles = TASK_PARCEL_AT(part, head.tiles, struct TaskWorldMapTile);
+    locs = TASK_PARCEL_AT(part, head.locs, struct RSCache_WorldMapDecor);
     for( int plane = 0; plane < RSCACHE_WORLDMAP_MAX_PLANES; plane++ )
         for( int i = 0; i < RSCACHE_WORLDMAP_TILE_AREA; i++ )
         {
@@ -251,7 +251,7 @@ new_part(
 
             if( list->count == 0 )
                 continue;
-            *tiles++ = (struct CoopWorldMapTile){ .tile = (uint16_t)i, .plane = (uint8_t)plane, .count = list->count };
+            *tiles++ = (struct TaskWorldMapTile){ .tile = (uint16_t)i, .plane = (uint8_t)plane, .count = list->count };
             memcpy(locs, list->items, (size_t)list->count * sizeof(*locs));
             locs += list->count;
         }
@@ -259,16 +259,16 @@ new_part(
 }
 
 struct RSCache_WorldMapGeography*
-CoopWorldMapRegion_Open(struct CoopParcel const* part)
+TaskWorldMapRegion_Open(struct TaskParcel const* part)
 {
-    struct CoopWorldMapRegionOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopWorldMapRegionOut);
-    struct CoopWorldMapTile const* const tiles = COOP_PARCEL_READ_AT(part, out->tiles, struct CoopWorldMapTile);
-    struct RSCache_WorldMapDecor const* locs = COOP_PARCEL_READ_AT(part, out->locs, struct RSCache_WorldMapDecor);
+    struct TaskWorldMapRegionOut const* const out = TASK_PARCEL_READ_ROOT(part, struct TaskWorldMapRegionOut);
+    struct TaskWorldMapTile const* const tiles = TASK_PARCEL_READ_AT(part, out->tiles, struct TaskWorldMapTile);
+    struct RSCache_WorldMapDecor const* locs = TASK_PARCEL_READ_AT(part, out->locs, struct RSCache_WorldMapDecor);
     struct RSCache_WorldMapGeography* const geography =
         ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*geography));
 
     assert(geography);
-    memcpy(geography, COOP_PARCEL_READ_AT(part, out->head, char), HEAD_BYTES);
+    memcpy(geography, TASK_PARCEL_READ_AT(part, out->head, char), HEAD_BYTES);
     for( int i = 0; i < out->tile_count; i++ )
     {
         struct RSCache_WorldMapDecorList* const list = &geography->decor[tiles[i].plane][tiles[i].tile];
@@ -287,9 +287,9 @@ CoopWorldMapRegion_Open(struct CoopParcel const* part)
 /* ---- the task --------------------------------------------------------------------- */
 
 enum ToriRS_TaskStep
-CoopWorldMapRegion_Step(struct CoopSealed* self)
+TaskWorldMapRegion_Step(struct TaskSealed* self)
 {
-    struct CoopWorldMapRegionState* const state = self->state;
+    struct TaskWorldMapRegionState* const state = self->state;
     int ground_missing = -1;
 
     if( state->asked == ASKED_GROUPS )
@@ -301,11 +301,11 @@ CoopWorldMapRegion_Step(struct CoopSealed* self)
         if( state->decoded > 0 && state->ground_group >= 0 )
         {
             state->asked = ASKED_GROUND;
-            CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP_GROUND, state->ground_group));
+            TaskSealed_Ask(self, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP_GROUND, state->ground_group));
             return TORIRS_STEP_WAIT;
         }
     }
-    else if( self->answers[0].status == COOP_OK )
+    else if( self->answers[0].status == TASK_OK )
         read_ground(self);
     else
         ground_missing = state->ground_group;
@@ -314,9 +314,9 @@ CoopWorldMapRegion_Step(struct CoopSealed* self)
 }
 
 void
-CoopWorldMapRegion_Free(void* memory)
+TaskWorldMapRegion_Free(void* memory)
 {
-    struct CoopWorldMapRegionState* const state = memory;
+    struct TaskWorldMapRegionState* const state = memory;
 
     for( int i = 0; i < state->group_count; i++ )
     {

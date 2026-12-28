@@ -19,7 +19,7 @@ CacheLibrary_Free(struct CacheLibrary* library)
 void
 CacheLibrary_Take(
     struct CacheLibrary* library,
-    struct CoopMsg msg,
+    struct TaskMsg msg,
     int* join)
 {
     (void)library;
@@ -31,7 +31,7 @@ CacheLibrary_Take(
 int
 CacheLibrary_NextHave(
     struct CacheLibrary* library,
-    struct CoopMsg* have,
+    struct TaskMsg* have,
     void** records)
 {
     (void)library;
@@ -43,7 +43,7 @@ CacheLibrary_NextHave(
 int
 CacheLibrary_NextNeed(
     struct CacheLibrary* library,
-    struct CoopMsg* need)
+    struct TaskMsg* need)
 {
     (void)library;
     (void)need;

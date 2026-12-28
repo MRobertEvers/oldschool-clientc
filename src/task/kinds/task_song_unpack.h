@@ -1,5 +1,5 @@
-#ifndef COOP_SONG_UNPACK_H
-#define COOP_SONG_UNPACK_H
+#ifndef TASK_SONG_UNPACK_H
+#define TASK_SONG_UNPACK_H
 
 /*
  * SONG UNPACK: a track or a jingle of the music tables as a MIDI file, with the
@@ -17,9 +17,9 @@ struct RSCache_MusicSongDecode;
 
 /* How much of an unpack one step does (RSCache_MusicSongDecodeStep's units):
  * a fraction of a millisecond, of up to 2.9 ms natively. */
-#define COOP_SONG_UNPACK_STEP_UNITS 16384
+#define TASK_SONG_UNPACK_STEP_UNITS 16384
 
-struct CoopSongUnpackIn
+struct TaskSongUnpackIn
 {
     /* RSCACHE_DAT2_TABLE_MUSIC_TRACKS or _JINGLES. */
     int32_t table;
@@ -27,47 +27,47 @@ struct CoopSongUnpackIn
 };
 
 /* The part. */
-struct CoopSongUnpackOut
+struct TaskSongUnpackOut
 {
     int32_t midi_size;
     int32_t track_count;
     int32_t division;
     int32_t patch_count;
-    CoopOffset midi;
+    TaskOffset midi;
     /* struct RSCache_MusicSongPatch. */
-    CoopOffset patches;
+    TaskOffset patches;
 };
 
-struct CoopParcel*
-CoopSongUnpack_In(
+struct TaskParcel*
+TaskSongUnpack_In(
     int table,
     int song_id);
 
 /* The song in `part`, the caller's (RSCache_MusicSongFree). */
 struct RSCache_MusicSong*
-CoopSongUnpack_Open(struct CoopParcel const* part);
+TaskSongUnpack_Open(struct TaskParcel const* part);
 
 enum ToriRS_TaskStep
-CoopSongUnpack_Begin(struct CoopSealed* self);
+TaskSongUnpack_Begin(struct TaskSealed* self);
 
 enum ToriRS_TaskStep
-CoopSongUnpack_Step(struct CoopSealed* self);
+TaskSongUnpack_Step(struct TaskSealed* self);
 
 void
-CoopSongUnpack_Free(void* state);
+TaskSongUnpack_Free(void* state);
 
-struct CoopSongUnpackState
+struct TaskSongUnpackState
 {
     struct RSCache_MusicSongDecode* decode;
 };
 
-#define COOP_SONG_UNPACK_KIND                                                                      \
+#define TASK_SONG_UNPACK_KIND                                                                      \
     { .name = "song unpack",                                                                       \
-      .state_bytes = sizeof(struct CoopSongUnpackState),                                           \
+      .state_bytes = sizeof(struct TaskSongUnpackState),                                           \
       .peak_bytes = 1024u * 1024u,                                                                 \
       .rounds_max = 1,                                                                             \
-      .begin = CoopSongUnpack_Begin,                                                               \
-      .step = CoopSongUnpack_Step,                                                                 \
-      .free = CoopSongUnpack_Free }
+      .begin = TaskSongUnpack_Begin,                                                               \
+      .step = TaskSongUnpack_Step,                                                                 \
+      .free = TaskSongUnpack_Free }
 
 #endif

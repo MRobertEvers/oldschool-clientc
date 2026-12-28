@@ -179,39 +179,39 @@ WorldAsk_Rules(
 
 static void
 put_varps(
-    struct CoopParcel* parcel,
-    struct CoopWorldWindow const* head,
+    struct TaskParcel* parcel,
+    struct TaskWorldWindow const* head,
     struct VarPManager const* varps)
 {
-    struct CoopWorldVarbit* const varbits =
-        COOP_PARCEL_AT(parcel, head->varbits, struct CoopWorldVarbit);
+    struct TaskWorldVarbit* const varbits =
+        TASK_PARCEL_AT(parcel, head->varbits, struct TaskWorldVarbit);
 
     for( int i = 0; i < varps->varp_count; i++ )
-        COOP_PARCEL_AT(parcel, head->varps, int32_t)[i] = varps->var[i];
+        TASK_PARCEL_AT(parcel, head->varps, int32_t)[i] = varps->var[i];
     if( varps->varp_high_count > 0 )
-        CoopParcel_Write(
+        TaskParcel_Write(
             parcel,
             head->varp_high,
             varps->varp_high_ids,
             (size_t)varps->varp_high_count * sizeof(int32_t));
     for( int i = 0; i < varps->varbit_count; i++ )
-        varbits[i] = (struct CoopWorldVarbit){
+        varbits[i] = (struct TaskWorldVarbit){
             varps->varbit_types[i].basevar,
             varps->varbit_types[i].startbit,
             varps->varbit_types[i].endbit,
         };
 }
 
-struct CoopParcel*
+struct TaskParcel*
 WorldAsk_Parcel(
     struct WorldAsk const* ask,
     struct CacheLibraryCache const* cache)
 {
     struct VarPManager const* varps;
-    struct CoopWorldWindow head = { 0 };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
-    struct CoopParcel* parcel;
+    struct TaskWorldWindow head = { 0 };
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
+    struct TaskParcel* parcel;
 
     assert(ask);
     assert(cache);
@@ -240,12 +240,12 @@ WorldAsk_Parcel(
     head.varbit_count = varps->varbit_count;
     _Static_assert(sizeof(head.readbit) == sizeof(varps->readbit), "the masks travel whole");
     memcpy(head.readbit, varps->readbit, sizeof(head.readbit));
-    head.varps = CoopLayout_Add(&layout, (size_t)varps->varp_count * sizeof(int32_t));
-    head.varp_high = CoopLayout_Add(&layout, (size_t)varps->varp_high_count * sizeof(int32_t));
+    head.varps = TaskLayout_Add(&layout, (size_t)varps->varp_count * sizeof(int32_t));
+    head.varp_high = TaskLayout_Add(&layout, (size_t)varps->varp_high_count * sizeof(int32_t));
     head.varbits =
-        CoopLayout_Add(&layout, (size_t)varps->varbit_count * sizeof(struct CoopWorldVarbit));
-    parcel = CoopParcel_New(&layout);
-    CoopParcel_Write(parcel, at, &head, sizeof(head));
+        TaskLayout_Add(&layout, (size_t)varps->varbit_count * sizeof(struct TaskWorldVarbit));
+    parcel = TaskParcel_New(&layout);
+    TaskParcel_Write(parcel, at, &head, sizeof(head));
     put_varps(parcel, &head, varps);
     return parcel;
 }

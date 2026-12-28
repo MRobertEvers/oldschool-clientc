@@ -1,5 +1,5 @@
-#ifndef COOP_SKELETAL_DECODE_H
-#define COOP_SKELETAL_DECODE_H
+#ifndef TASK_SKELETAL_DECODE_H
+#define TASK_SKELETAL_DECODE_H
 
 /*
  * SKELETAL DECODE: the matrices of a skeletal (Animaya) sequence, from the stored
@@ -23,11 +23,11 @@ struct ToriDraw_SkeletalMake;
 struct RSCache_Dat2AnimMayaDecode;
 struct RSCache_Dat2SkeletalBase;
 
-#define COOP_SKELETAL_DECODE_PARTS 3
+#define TASK_SKELETAL_DECODE_PARTS 3
 
-struct CoopSkeletalDecodeIn
+struct TaskSkeletalDecodeIn
 {
-    struct CoopProfile profile;
+    struct TaskCacheProfile profile;
     int32_t seq_id;
     /* The group of the curves, how many files it has, and which of them. */
     int32_t group;
@@ -37,30 +37,30 @@ struct CoopSkeletalDecodeIn
     int32_t ticks;
 };
 
-struct CoopParcel*
-CoopSkeletalDecode_In(
+struct TaskParcel*
+TaskSkeletalDecode_In(
     struct RSCache const* profile,
-    struct CoopSkeletalDecodeIn wanted);
+    struct TaskSkeletalDecodeIn wanted);
 
 /* The next part (taken) put into `*anim`, NULL before the first: the caller's
  * (ToriDraw_SkeletalAnimFree), whole after the last. A track stays in the memory it
  * came in. */
 void
-CoopSkeletalDecode_TakePart(
-    struct CoopParcel* part,
+TaskSkeletalDecode_TakePart(
+    struct TaskParcel* part,
     int number,
     struct ToriDraw_SkeletalAnim** anim);
 
 enum ToriRS_TaskStep
-CoopSkeletalDecode_Begin(struct CoopSealed* self);
+TaskSkeletalDecode_Begin(struct TaskSealed* self);
 
 enum ToriRS_TaskStep
-CoopSkeletalDecode_Step(struct CoopSealed* self);
+TaskSkeletalDecode_Step(struct TaskSealed* self);
 
 void
-CoopSkeletalDecode_Free(void* state);
+TaskSkeletalDecode_Free(void* state);
 
-struct CoopSkeletalDecodeState
+struct TaskSkeletalDecodeState
 {
     /* What the next step does. */
     int stage;
@@ -75,20 +75,20 @@ struct CoopSkeletalDecodeState
     struct RSCache_Dat2SkeletalBase* rig;
     struct ToriDraw_SkeletalMake* make;
     /* A track being laid out in the part it will be. */
-    struct CoopParcel* laying;
+    struct TaskParcel* laying;
 };
 
 /* Its peak, for the largest of rev 243: 5.8 MB of matrices as they are made, and a
  * track of them as a part. */
-#define COOP_SKELETAL_DECODE_KIND                                                                  \
+#define TASK_SKELETAL_DECODE_KIND                                                                  \
     { .name = "skeletal decode",                                                                   \
-      .state_bytes = sizeof(struct CoopSkeletalDecodeState),                                       \
+      .state_bytes = sizeof(struct TaskSkeletalDecodeState),                                       \
       .peak_bytes = 10u * 1024u * 1024u,                                                           \
       .rounds_max = 2,                                                                             \
       .work_least = 20000u,                                                                        \
       .work_most = RSCACHE_UNPACK_SLICE,                                                           \
-      .begin = CoopSkeletalDecode_Begin,                                                           \
-      .step = CoopSkeletalDecode_Step,                                                             \
-      .free = CoopSkeletalDecode_Free }
+      .begin = TaskSkeletalDecode_Begin,                                                           \
+      .step = TaskSkeletalDecode_Step,                                                             \
+      .free = TaskSkeletalDecode_Free }
 
 #endif

@@ -334,7 +334,7 @@ driver_init(
 struct Side
 {
     struct ToriRS_TaskQueue* queue;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     struct ToriRS_Pass* pass;
     struct Dat2BuildCache* bc;
     struct CacheProvider* provider;
@@ -353,8 +353,8 @@ side_init(
     s->bc = dat2_buildcache_new();
     s->provider = dat2_buildcache_as_provider(s->bc);
     CacheProvider_SetAssetQueue(s->provider, s->queue);
-    s->coop = CoopBridge_New(s->queue, s->queue, NULL);
-    CacheProvider_SetCoop(s->provider, s->coop);
+    s->task_workers = TaskWorkers_New(s->queue, s->queue, NULL);
+    CacheProvider_SetTaskWorkers(s->provider, s->task_workers);
     CacheProvider_SetProfile(s->provider, profile);
     /* One runner: the table's awaiters park in the queue's trigger state. */
     s->assets = Assets_New(ToriRS_TaskQueue_Triggers(s->queue));
@@ -368,7 +368,7 @@ side_free(struct Side* s)
     assert(s->queue->head == NULL);
     Assets_Close(s->assets);
     ToriRS_TaskQueue_Free(s->queue);
-    CoopBridge_Free(s->coop);
+    TaskWorkers_Free(s->task_workers);
     ToriRS_Pass_Free(s->pass);
     Assets_Free(s->assets);
     dat2_buildcache_free(s->bc);

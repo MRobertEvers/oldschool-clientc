@@ -400,7 +400,7 @@ main_rebuild_summary(
 {
     struct MainRebuildWindow const* rb = &lf->rb;
     struct AppWorldJob const* job = &host->app.world_job;
-    struct CoopBridgeStats const sealed = CoopBridge_Stats(host->app.coop);
+    struct TaskWorkersStats const sealed = TaskWorkers_Stats(host->app.task_workers);
     char line[1000];
     char const* end = job->ended == APP_WORLD_JOB_COMMITTED   ? "committed"
                       : job->ended == APP_WORLD_JOB_CANCELLED ? "cancelled"
@@ -472,8 +472,8 @@ main_rebuild_window_frame(
             memset(rb, 0, sizeof(*rb));
             rb->open = 1;
             rb->start_us = lf->start_us;
-            rb->again_start = CoopBridge_Stats(host->app.coop).run_again;
-            rb->lacked_start = CoopBridge_Stats(host->app.coop).lacked;
+            rb->again_start = TaskWorkers_Stats(host->app.task_workers).run_again;
+            rb->lacked_start = TaskWorkers_Stats(host->app.task_workers).lacked;
             main_rebuild_sample(&rb->heap_start, &rb->gpu_start);
             rb->heap_peak = rb->heap_start;
             rb->gpu_peak = rb->gpu_start;

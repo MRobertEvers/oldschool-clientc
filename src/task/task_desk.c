@@ -5,29 +5,29 @@
 #include <assert.h>
 #include <string.h>
 
-struct CoopDeskTask
+struct TaskOnDesk
 {
     int id;
     int kind;
     int urgent;
     uint64_t share;
-    struct CoopWaiter* first;
-    struct CoopWaiter* last;
+    struct TaskWaiter* first;
+    struct TaskWaiter* last;
 };
 
 /* Who a task's parts go to. */
-struct CoopWaiter
+struct TaskWaiter
 {
-    struct CoopDeskTask* task;
-    struct CoopWaiter* prev;
-    struct CoopWaiter* next;
-    struct CoopAwait* await;
+    struct TaskOnDesk* task;
+    struct TaskWaiter* prev;
+    struct TaskWaiter* next;
+    struct TaskAwait* await;
     int slot;
 };
 
 void
-CoopDesk_Init(
-    struct CoopDesk* desk,
+TaskDesk_Init(
+    struct TaskDesk* desk,
     int owner)
 {
     assert(desk);
@@ -48,10 +48,10 @@ share_id(
     return (uint64_t)(unsigned)kind << 56 | share;
 }
 
-static struct CoopWaiter*
-waiter_add(struct CoopDeskTask* task)
+static struct TaskWaiter*
+waiter_add(struct TaskOnDesk* task)
 {
-    struct CoopWaiter* waiter = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*waiter));
+    struct TaskWaiter* waiter = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*waiter));
 
     assert(waiter);
     waiter->task = task;
@@ -65,9 +65,9 @@ waiter_add(struct CoopDeskTask* task)
 }
 
 static void
-waiter_free(struct CoopWaiter* waiter)
+waiter_free(struct TaskWaiter* waiter)
 {
-    struct CoopDeskTask* const task = waiter->task;
+    struct TaskOnDesk* const task = waiter->task;
 
     if( waiter->prev )
         waiter->prev->next = waiter->next;
@@ -82,20 +82,20 @@ waiter_free(struct CoopWaiter* waiter)
 
 static void
 task_free(
-    struct CoopDesk* desk,
-    struct CoopDeskTask* task)
+    struct TaskDesk* desk,
+    struct TaskOnDesk* task)
 {
     assert(!task->first);
-    CoopIdMap_Remove(&desk->tasks, (uint64_t)(unsigned)task->id);
+    TaskIdMap_Remove(&desk->tasks, (uint64_t)(unsigned)task->id);
     if( task->share != 0u )
-        CoopIdMap_Remove(&desk->shared, share_id(task->kind, task->share));
+        TaskIdMap_Remove(&desk->shared, share_id(task->kind, task->share));
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
 static void
 wake(
-    struct CoopDesk* desk,
-    struct CoopAwait* await)
+    struct TaskDesk* desk,
+    struct TaskAwait* await)
 {
     if( await->woken )
         return;
@@ -107,36 +107,36 @@ wake(
 /* `waiter` no longer wants its result. */
 static void
 waiter_let_go(
-    struct CoopDesk* desk,
-    struct CoopWaiter* waiter)
+    struct TaskDesk* desk,
+    struct TaskWaiter* waiter)
 {
-    struct CoopDeskTask* const task = waiter->task;
+    struct TaskOnDesk* const task = waiter->task;
 
     waiter_free(waiter);
     if( task->first )
         return;
-    CoopPort_Put(&desk->out, (struct CoopMsg){ .type = COOP_MSG_CANCEL, .owner = desk->owner, .id = task->id });
+    TaskPort_Put(&desk->out, (struct TaskMsg){ .type = TASK_MSG_CANCEL, .owner = desk->owner, .id = task->id });
     task_free(desk, task);
 }
 
 /* ---- starting ----------------------------------------------------------- */
 
-static struct CoopDeskTask*
+static struct TaskOnDesk*
 start(
-    struct CoopDesk* desk,
+    struct TaskDesk* desk,
     int kind,
     uint64_t share,
-    struct CoopParcel* in,
+    struct TaskParcel* in,
     int urgent)
 {
-    struct CoopDeskTask* task = share != 0u ? CoopIdMap_Get(&desk->shared, share_id(kind, share)) : NULL;
+    struct TaskOnDesk* task = share != 0u ? TaskIdMap_Get(&desk->shared, share_id(kind, share)) : NULL;
 
     if( task )
     {
         /* The same work is under way: this one joins it. */
-        CoopParcel_Free(in);
+        TaskParcel_Free(in);
         if( urgent )
-            CoopDesk_Urgent(desk, task->id);
+            TaskDesk_Urgent(desk, task->id);
         return task;
     }
     task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
@@ -145,12 +145,12 @@ start(
     task->kind = kind;
     task->share = share;
     task->urgent = urgent;
-    CoopIdMap_Put(&desk->tasks, (uint64_t)(unsigned)task->id, task);
+    TaskIdMap_Put(&desk->tasks, (uint64_t)(unsigned)task->id, task);
     if( share != 0u )
-        CoopIdMap_Put(&desk->shared, share_id(kind, share), task);
-    CoopPort_Put(
+        TaskIdMap_Put(&desk->shared, share_id(kind, share), task);
+    TaskPort_Put(
         &desk->out,
-        (struct CoopMsg){ .type = COOP_MSG_RUN,
+        (struct TaskMsg){ .type = TASK_MSG_RUN,
                           .owner = desk->owner,
                           .id = task->id,
                           .kind = kind,
@@ -160,68 +160,68 @@ start(
 }
 
 int
-CoopDesk_Await(
-    struct CoopDesk* desk,
+TaskDesk_Await(
+    struct TaskDesk* desk,
     int kind,
     uint64_t share,
-    struct CoopParcel* in,
+    struct TaskParcel* in,
     int urgent,
-    struct CoopAwait* await)
+    struct TaskAwait* await)
 {
-    struct CoopWaiter* waiter;
+    struct TaskWaiter* waiter;
     int slot;
 
     assert(desk);
     assert(in);
     assert(await);
-    assert(await->count < COOP_AWAIT_MAX);
+    assert(await->count < TASK_AWAIT_MAX);
     waiter = waiter_add(start(desk, kind, share, in, urgent ? 1 : 0));
     slot = await->count++;
     waiter->await = await;
     waiter->slot = slot;
     await->slots[slot].id = waiter->task->id;
-    await->slots[slot].status = COOP_OK;
+    await->slots[slot].status = TASK_OK;
     await->slots[slot].waiter = waiter;
     await->waiting++;
     return slot;
 }
 
 int
-CoopDesk_Find(
-    struct CoopDesk const* desk,
+TaskDesk_Find(
+    struct TaskDesk const* desk,
     int kind,
     uint64_t share)
 {
-    struct CoopDeskTask const* task;
+    struct TaskOnDesk const* task;
 
     assert(desk);
-    task = CoopIdMap_Get(&desk->shared, share_id(kind, share));
+    task = TaskIdMap_Get(&desk->shared, share_id(kind, share));
     return task ? task->id : 0;
 }
 
 void
-CoopDesk_Urgent(
-    struct CoopDesk* desk,
+TaskDesk_Urgent(
+    struct TaskDesk* desk,
     int id)
 {
-    struct CoopDeskTask* task;
+    struct TaskOnDesk* task;
 
     assert(desk);
-    task = CoopIdMap_Get(&desk->tasks, (uint64_t)(unsigned)id);
+    task = TaskIdMap_Get(&desk->tasks, (uint64_t)(unsigned)id);
     assert(task);
     /* Said once a task. */
     if( task->urgent )
         return;
     task->urgent = 1;
-    CoopPort_Put(&desk->out, (struct CoopMsg){ .type = COOP_MSG_URGENT, .owner = desk->owner, .id = id });
+    TaskPort_Put(&desk->out, (struct TaskMsg){ .type = TASK_MSG_URGENT, .owner = desk->owner, .id = id });
 }
 
 /* ---- letting go --------------------------------------------------------- */
 
 void
-CoopDesk_LetGo(
-    struct CoopDesk* desk,
-    struct CoopAwait* await)
+TaskDesk_LetGo(
+    struct TaskDesk* desk,
+    struct TaskAwait* await)
 {
     assert(desk);
     assert(await);
@@ -229,9 +229,9 @@ CoopDesk_LetGo(
     {
         if( await->slots[i].waiter )
             waiter_let_go(desk, await->slots[i].waiter);
-        CoopPort_Clear(&await->slots[i].parts);
+        TaskPort_Clear(&await->slots[i].parts);
     }
-    for( struct CoopAwait** at = &desk->first_woken; await->woken; at = &(*at)->next_woken )
+    for( struct TaskAwait** at = &desk->first_woken; await->woken; at = &(*at)->next_woken )
         if( *at == await )
         {
             *at = await->next_woken;
@@ -245,17 +245,17 @@ CoopDesk_LetGo(
 
 static void
 take(
-    struct CoopDesk* desk,
-    struct CoopWaiter* waiter,
-    struct CoopMsg part)
+    struct TaskDesk* desk,
+    struct TaskWaiter* waiter,
+    struct TaskMsg part)
 {
-    struct CoopAwait* const await = waiter->await;
+    struct TaskAwait* const await = waiter->await;
 
     if( part.parcel )
-        CoopPort_Put(&await->slots[waiter->slot].parts, part);
+        TaskPort_Put(&await->slots[waiter->slot].parts, part);
     if( part.last )
     {
-        await->slots[waiter->slot].status = (enum CoopStatus)part.status;
+        await->slots[waiter->slot].status = (enum TaskStatus)part.status;
         await->slots[waiter->slot].waiter = NULL;
         await->waiting--;
         waiter_free(waiter);
@@ -264,38 +264,38 @@ take(
 }
 
 void
-CoopDesk_Take(
-    struct CoopDesk* desk,
-    struct CoopMsg part)
+TaskDesk_Take(
+    struct TaskDesk* desk,
+    struct TaskMsg part)
 {
-    struct CoopDeskTask* task;
-    struct CoopWaiter* next;
+    struct TaskOnDesk* task;
+    struct TaskWaiter* next;
 
     assert(desk);
-    assert(part.type == COOP_MSG_PART);
-    task = CoopIdMap_Get(&desk->tasks, (uint64_t)(unsigned)part.id);
+    assert(part.type == TASK_MSG_PART);
+    task = TaskIdMap_Get(&desk->tasks, (uint64_t)(unsigned)part.id);
     if( !task )
     {
-        CoopParcel_Free(part.parcel);
+        TaskParcel_Free(part.parcel);
         return;
     }
-    for( struct CoopWaiter* waiter = task->first; waiter; waiter = next )
+    for( struct TaskWaiter* waiter = task->first; waiter; waiter = next )
     {
-        struct CoopMsg mine = part;
+        struct TaskMsg mine = part;
 
         next = waiter->next;
         if( mine.parcel && next )
-            CoopParcel_Hold(mine.parcel);
+            TaskParcel_Hold(mine.parcel);
         take(desk, waiter, mine);
     }
     if( part.last )
         task_free(desk, task);
 }
 
-struct CoopAwait*
-CoopDesk_NextWoken(struct CoopDesk* desk)
+struct TaskAwait*
+TaskDesk_NextWoken(struct TaskDesk* desk)
 {
-    struct CoopAwait* await;
+    struct TaskAwait* await;
 
     assert(desk);
     await = desk->first_woken;
@@ -307,34 +307,34 @@ CoopDesk_NextWoken(struct CoopDesk* desk)
     return await;
 }
 
-struct CoopParcel*
-CoopAwait_TakePart(
-    struct CoopAwait* await,
+struct TaskParcel*
+TaskAwait_TakePart(
+    struct TaskAwait* await,
     int slot)
 {
-    struct CoopMsg part;
+    struct TaskMsg part;
 
     assert(await);
     assert(slot >= 0);
     assert(slot < await->count);
-    if( !CoopPort_Take(&await->slots[slot].parts, &part) )
+    if( !TaskPort_Take(&await->slots[slot].parts, &part) )
         return NULL;
     return part.parcel;
 }
 
 int
-CoopDesk_Idle(struct CoopDesk const* desk)
+TaskDesk_Idle(struct TaskDesk const* desk)
 {
     assert(desk);
     return desk->tasks.count == 0;
 }
 
 void
-CoopDesk_Clear(struct CoopDesk* desk)
+TaskDesk_Clear(struct TaskDesk* desk)
 {
     assert(desk);
-    assert(CoopDesk_Idle(desk));
-    CoopIdMap_Clear(&desk->tasks);
-    CoopIdMap_Clear(&desk->shared);
-    CoopPort_Clear(&desk->out);
+    assert(TaskDesk_Idle(desk));
+    TaskIdMap_Clear(&desk->tasks);
+    TaskIdMap_Clear(&desk->shared);
+    TaskPort_Clear(&desk->out);
 }

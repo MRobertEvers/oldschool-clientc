@@ -1,5 +1,5 @@
-#ifndef COOP_FONT_DECODE_H
-#define COOP_FONT_DECODE_H
+#ifndef TASK_FONT_DECODE_H
+#define TASK_FONT_DECODE_H
 
 /*
  * FONT DECODE: a dat2 font as the client keeps it. Its metrics are in one
@@ -15,33 +15,33 @@
 
 struct ToriRS_Font;
 
-struct CoopFontDecodeIn
+struct TaskFontDecodeIn
 {
-    struct CoopProfile profile;
+    struct TaskCacheProfile profile;
     int32_t font_id;
     int32_t reserved;
 };
 
-struct CoopParcel*
-CoopFontDecode_In(
+struct TaskParcel*
+TaskFontDecode_In(
     struct RSCache const* profile,
     int font_id);
 
 /* The font in the part, the caller's: one block (ToriRS_FontFree). */
 struct ToriRS_Font*
-CoopFontDecode_Open(struct CoopParcel const* part);
+TaskFontDecode_Open(struct TaskParcel const* part);
 
 enum ToriRS_TaskStep
-CoopFontDecode_Begin(struct CoopSealed* self);
+TaskFontDecode_Begin(struct TaskSealed* self);
 
 enum ToriRS_TaskStep
-CoopFontDecode_Step(struct CoopSealed* self);
+TaskFontDecode_Step(struct TaskSealed* self);
 
-#define COOP_FONT_DECODE_KIND                                                                      \
+#define TASK_FONT_DECODE_KIND                                                                      \
     { .name = "font decode",                                                                       \
       .peak_bytes = 512u * 1024u,                                                                  \
       .rounds_max = 1,                                                                             \
-      .begin = CoopFontDecode_Begin,                                                               \
-      .step = CoopFontDecode_Step }
+      .begin = TaskFontDecode_Begin,                                                               \
+      .step = TaskFontDecode_Step }
 
 #endif

@@ -29,7 +29,7 @@ Platform_Worker_Start(size_t heap_bytes)
 void
 Platform_Worker_Post(
     struct Platform_Worker* worker,
-    struct CoopWire* wire,
+    struct TaskWire* wire,
     int size)
 {
     (void)worker;
@@ -38,7 +38,7 @@ Platform_Worker_Post(
     assert(0 && "no worker on this platform");
 }
 
-struct CoopWire*
+struct TaskWire*
 Platform_Worker_Take(struct Platform_Worker* worker)
 {
     (void)worker;

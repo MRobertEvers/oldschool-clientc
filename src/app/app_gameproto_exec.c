@@ -2138,7 +2138,7 @@ exec_control_cache_invalidate(
         evicted += done == CACHE_PROVIDER_INVALIDATE_EVICTED;
         deferred += done == CACHE_PROVIDER_INVALIDATE_DEFERRED;
     }
-    CoopBridge_CacheChanged(ctx->app->coop);
+    TaskWorkers_CacheChanged(ctx->app->task_workers);
     WorldBuilder_SharedModelsForget();
     /* The REBUILD the server owes after a square, loc-record or floor reload
      * names the zone the client already holds, and the same-zone early-out

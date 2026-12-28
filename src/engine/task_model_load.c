@@ -27,17 +27,17 @@ struct Task_ModelLoad
 static void
 model_add(
     struct Task_ModelLoad const* task,
-    struct CoopParcel const* part)
+    struct TaskParcel const* part)
 {
     struct ToriRS_Model* model;
 
     /* Two loads of one model share the decode; the first added it. */
     if( CacheProvider_ModelHas(task->provider, task->model_id) )
         return;
-    model = CoopModelDecode_Open(part);
+    model = TaskModelDecode_Open(part);
     if( ToriTelemetry_DebugEnv("TORIRS_MODEL_FMT_DEBUG") )
         TORIRS_LOG("model_fmt: id=%d format_version=%d verts=%d\n", task->model_id,
-            COOP_PARCEL_READ_ROOT(part, struct CoopModelDecodeOut)->format_version, model->vertex_count);
+            TASK_PARCEL_READ_ROOT(part, struct TaskModelDecodeOut)->format_version, model->vertex_count);
     CacheProvider_ModelAdd(task->provider, task->model_id, model);
 }
 
@@ -47,19 +47,19 @@ Task_ModelLoad_Step(
     struct ToriRS_Pass* pass)
 {
     struct Task_ModelLoad* const task = (struct Task_ModelLoad*)task_base;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
     TASK_AWAIT_TASK(task,
-        CreateTask_SealedNow(task->provider->coop, COOP_KIND_MODEL_DECODE, (uint64_t)task->model_id + 1u,
-            CoopModelDecode_In(CacheProvider_Profile(task->provider), task->model_id), &task->answer));
+        CreateTask_SealedNow(task->provider->task_workers, TASK_KIND_MODEL_DECODE, (uint64_t)task->model_id + 1u,
+            TaskModelDecode_In(CacheProvider_Profile(task->provider), task->model_id), &task->answer));
     part = task->answer.part;
     if( part )
     {
         model_add(task, part);
-        CoopParcel_Free(part);
+        TaskParcel_Free(part);
     }
-    else if( task->answer.status == COOP_NOT_RESIDENT )
+    else if( task->answer.status == TASK_NOT_RESIDENT )
         ToriRS_TaskNotResident(&task->task);
     else
         TORIRS_ERR("Failed to decode model %d\n", task->model_id);
@@ -85,7 +85,7 @@ CreateTask_SealedModelLoad(
     struct Task_ModelLoad* task;
 
     assert(provider);
-    assert(provider->coop);
+    assert(provider->task_workers);
     if( CacheProvider_ModelHas(provider, model_id) )
         return NULL;
     task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));

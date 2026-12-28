@@ -58,22 +58,22 @@ Task_Dat2SpriteLoad_Step(
 {
     struct Task_Dat2SpriteLoad* task = (struct Task_Dat2SpriteLoad*)task_base;
     struct CacheProvider* const provider = &task->bc->base;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
     TASK_AWAIT_TASK(task,
-        CreateTask_SealedNow(provider->coop, COOP_KIND_SPRITE_DECODE, (uint64_t)task->sprite_id + 1u,
-            CoopSpriteDecode_In(CacheProvider_Profile(provider), task->sprite_id), &task->answer));
+        CreateTask_SealedNow(provider->task_workers, TASK_KIND_SPRITE_DECODE, (uint64_t)task->sprite_id + 1u,
+            TaskSpriteDecode_In(CacheProvider_Profile(provider), task->sprite_id), &task->answer));
     part = task->answer.part;
     if( part )
     {
         /* Two loads of one sprite share the decode; the first added it. */
         if( !CacheProvider_SpriteHas(provider, task->sprite_id) )
-            CacheProvider_SpriteAdd(provider, task->sprite_id, CoopSpriteDecode_Open(part));
-        CoopParcel_Free(part);
+            CacheProvider_SpriteAdd(provider, task->sprite_id, TaskSpriteDecode_Open(part));
+        TaskParcel_Free(part);
         PT_EXIT(&task->pt);
     }
-    if( task->answer.status == COOP_NOT_RESIDENT )
+    if( task->answer.status == TASK_NOT_RESIDENT )
     {
         ToriRS_TaskNotResident(&task->task);
         PT_EXIT(&task->pt);

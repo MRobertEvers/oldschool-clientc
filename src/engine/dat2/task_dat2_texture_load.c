@@ -365,7 +365,7 @@ Task_Dat2TextureSpriteLoad_Step(
     PT_BEGIN(&task->pt);
 
     TASK_AWAIT_STORE(
-        task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, task->sprite_id));
+        task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, task->sprite_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )
         pack = RSCache_Dat2SpritePackNewDecodeProfile(
@@ -435,13 +435,13 @@ create_sprite_load(
 static void
 texture_add(
     struct Task_Dat2TextureLoad const* task,
-    struct CoopParcel const* part)
+    struct TaskParcel const* part)
 {
     struct RSCache_Dat2Texture const* const def = dat2_buildcache_texture_get(task->bc, task->texture_id);
     struct ToriRS_Texture* texture;
 
     assert(def);
-    texture = CoopTextureDecode_Open(part, def);
+    texture = TaskTextureDecode_Open(part, def);
     if( ToriTelemetry_DebugEnv("TORIRS_TEX_DEBUG") )
         TORIRS_LOG("tex_bake: id=%d layers=%d size=%d opaque=%d hsl=%d\n", task->texture_id, def->sprite_ids_count,
             texture->width, texture->opaque, texture->average_hsl);
@@ -456,7 +456,7 @@ Task_Dat2TextureLoad_Step(
     struct Task_Dat2TextureLoad* task = (struct Task_Dat2TextureLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
     struct RSCache_Dat2Texture const* def;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
 
@@ -469,7 +469,7 @@ Task_Dat2TextureLoad_Step(
     {
         if( RSCache_Dat2UsesProcTextures(CacheProvider_Profile(&task->bc->base), true) )
         {
-            TASK_AWAIT_STORE(task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MATERIALS, 0));
+            TASK_AWAIT_STORE(task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_MATERIALS, 0));
             archive = StoreRead_Dat2(&task->read);
             /* Another texture's load may have made it meanwhile. */
             if( archive && !task->bc->materials )
@@ -501,7 +501,7 @@ Task_Dat2TextureLoad_Step(
         /* RS2 gives every texture id its own archive, so there is no shared group to memoise
          * — one load per id. */
         TASK_AWAIT_STORE(
-            task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->texture_id));
+            task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->texture_id));
         archive = StoreRead_Dat2(&task->read);
         if( archive )
             task->proc_def = RSCache_Dat2ProcTextureNewDecodeProfile(
@@ -545,7 +545,7 @@ Task_Dat2TextureLoad_Step(
                     task,
                     &task->bc->base,
                     &task->read,
-                    CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->dep_texture_id));
+                    TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->dep_texture_id));
                 archive = StoreRead_Dat2(&task->read);
                 dep = NULL;
                 if( archive )
@@ -608,7 +608,7 @@ Task_Dat2TextureLoad_Step(
      * load entirely instead of re-decompressing it per texture. */
     if( !dat2_buildcache_texture_get(task->bc, task->texture_id) )
     {
-        TASK_AWAIT_STORE(task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, 0));
+        TASK_AWAIT_STORE(task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, 0));
         archive = StoreRead_Dat2(&task->read);
         if( archive )
             dat2_buildcache_textures_init_from_archive(task->bc, archive, NULL, 0);
@@ -622,7 +622,7 @@ Task_Dat2TextureLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    if( def->sprite_ids_count <= 0 || def->sprite_ids_count > COOP_TEXTURE_LAYERS_MAX )
+    if( def->sprite_ids_count <= 0 || def->sprite_ids_count > TASK_TEXTURE_LAYERS_MAX )
     {
         TORIRS_LOG("Dat2 texture %d has %d sprite layers\n", task->texture_id, def->sprite_ids_count);
         PT_EXIT(&task->pt);
@@ -631,14 +631,14 @@ Task_Dat2TextureLoad_Step(
     /* 128, or 64 under [memory] lowmem=1 (the reference's low-memory mode; a
      * 128 sprite is sampled down). */
     TASK_AWAIT_TASK(task,
-        CreateTask_SealedNow(task->bc->base.coop, COOP_KIND_TEXTURE_DECODE, (uint64_t)task->texture_id + 1u,
-            CoopTextureDecode_In(
+        CreateTask_SealedNow(task->bc->base.task_workers, TASK_KIND_TEXTURE_DECODE, (uint64_t)task->texture_id + 1u,
+            TaskTextureDecode_In(
                 CacheProvider_Profile(&task->bc->base), def, task->bc->base.texture_size_max == 64 ? 64 : 128),
             &task->answer));
     part = task->answer.part;
     if( part && !CacheProvider_TextureHas(&task->bc->base, task->texture_id) )
         texture_add(task, part);
-    CoopParcel_Free(part);
+    TaskParcel_Free(part);
     if( !part )
         TORIRS_ERR("Failed to bake dat2 texture %d\n", task->texture_id);
 

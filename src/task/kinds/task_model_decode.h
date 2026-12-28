@@ -1,5 +1,5 @@
-#ifndef COOP_MODEL_DECODE_H
-#define COOP_MODEL_DECODE_H
+#ifndef TASK_MODEL_DECODE_H
+#define TASK_MODEL_DECODE_H
 
 /*
  * MODEL DECODE: a model of either cache container, as the client keeps it.
@@ -13,45 +13,45 @@
 
 #include <stdint.h>
 
-struct CoopModelDecodeIn
+struct TaskModelDecodeIn
 {
-    struct CoopProfile profile;
+    struct TaskCacheProfile profile;
     /* Its archive's key (task_archive_bytes.h). */
     uint64_t key;
 };
 
 /* The part. */
-struct CoopModelDecodeOut
+struct TaskModelDecodeOut
 {
     int32_t format_version;
     uint32_t bytes;
     /* ToriRS_ModelPack. */
-    CoopOffset block;
+    TaskOffset block;
     uint32_t reserved;
 };
 
-struct CoopParcel*
-CoopModelDecode_In(
+struct TaskParcel*
+TaskModelDecode_In(
     struct RSCache const* profile,
     int model_id);
 
 /* The model in `part`, the caller's (ToriRS_ModelFree). */
 struct ToriRS_Model*
-CoopModelDecode_Open(struct CoopParcel const* part);
+TaskModelDecode_Open(struct TaskParcel const* part);
 
 enum ToriRS_TaskStep
-CoopModelDecode_Begin(struct CoopSealed* self);
+TaskModelDecode_Begin(struct TaskSealed* self);
 
 enum ToriRS_TaskStep
-CoopModelDecode_Step(struct CoopSealed* self);
+TaskModelDecode_Step(struct TaskSealed* self);
 
 /* Its peak: the largest model of rev 242 is 160 KB, 400 KB decoded, held as
  * the library decodes it and as a part. */
-#define COOP_MODEL_DECODE_KIND                                                                     \
+#define TASK_MODEL_DECODE_KIND                                                                     \
     { .name = "model decode",                                                                      \
       .peak_bytes = 1024u * 1024u,                                                                 \
       .rounds_max = 1,                                                                             \
-      .begin = CoopModelDecode_Begin,                                                              \
-      .step = CoopModelDecode_Step }
+      .begin = TaskModelDecode_Begin,                                                              \
+      .step = TaskModelDecode_Step }
 
 #endif

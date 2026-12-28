@@ -371,7 +371,7 @@ App_MainQueueWaitsOnRead(const struct App* app);
 /** May work go to the platform's worker thread now: not frame-locked, and the
  *  Client Settings "Worker thread" toggle on (RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF
  *  is 0). Read every pump; when it turns 0 a sealed task already on the thread
- *  starts again on this one (CoopBridge_Pump) and the IO executor decompresses
+ *  starts again on this one (TaskWorkers_Pump) and the IO executor decompresses
  *  here. */
 int
 App_WorkerThreadAllowed(struct App const* app);

@@ -268,7 +268,7 @@ run_song(
     struct TaskRunner background;
     struct ToriRS_MusicPlayer player;
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     int requested = -1;
     enum ToriRS_MusicSource source = TORIRS_MUSIC_SOURCE_TRACK;
     int frames = 0;
@@ -318,8 +318,8 @@ run_song(
     ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(parallel.queue));
     worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(worker);
-    coop = CoopBridge_New(background.queue, parallel.queue, worker);
-    CacheProvider_SetCoop(provider, coop);
+    task_workers = TaskWorkers_New(background.queue, parallel.queue, worker);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
 
     ToriRS_Music_Init(&player);
     ToriRS_Music_Request(&player, song_id, TORIRS_MUSIC_SOURCE_TRACK, true, 0, 0);
@@ -331,7 +331,7 @@ run_song(
      * as App_RunOnce does (the floor slice). */
     while( (parallel.queue->head || background.queue->head) && frames < 100000 )
     {
-        CoopBridge_Pump(coop, threads);
+        TaskWorkers_Pump(task_workers, threads);
         (void)TaskRunner_PumpToStandstill(&parallel, 1 << 20, &steps);
         if( parallel.queue->sealed )
             decode_on_asset_queue = 1;
@@ -364,7 +364,7 @@ run_song(
     CHECK(player.song != NULL, "the installed song has no track");
     CHECK(player.bank.sample_count > 0, "no sample was decoded");
     bank_hash(&player.bank);
-    g_opens_thread = CoopBridge_Stats(coop).worker;
+    g_opens_thread = TaskWorkers_Stats(task_workers).worker;
     printf("   bank: %d sample(s), fnv1a %08x; tasks on the thread %d\n", g_bank_samples, g_bank_hash, g_opens_thread);
     CHECK(player.retained_count > 0, "the installed song holds no instrument");
     printf("   %d frame(s); sealed work on the later queue across %d\n", frames, decode_seen_frames);
@@ -388,7 +388,7 @@ run_song(
     dat2_buildcache_free(bc);
     runner_free(&parallel);
     runner_free(&background);
-    CoopBridge_Free(coop);
+    TaskWorkers_Free(task_workers);
     ToriPlatform_WorkerThread_Free(worker);
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);

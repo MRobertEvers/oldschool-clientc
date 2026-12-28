@@ -40,7 +40,7 @@ function schedule() {
 function deliver() {
   while (pending.length) {
     const buf = pending.shift();
-    const ptr = mod._CoopWire_NewUninit(buf.byteLength);
+    const ptr = mod._TaskWire_NewUninit(buf.byteLength);
     mod.HEAPU8.set(new Uint8Array(buf), ptr);
     mod._worker_message(ptr);
   }
@@ -52,7 +52,7 @@ function flush() {
     if (!wire) { break; }
     const total = mod._worker_wire_total(wire);
     const buf = mod.HEAPU8.slice(wire, wire + total).buffer;
-    mod._CoopWire_Free(wire);
+    mod._TaskWire_Free(wire);
     self.postMessage({ type: 'wire', buf: buf, heap: mod.HEAPU8.length, capPeak: mod._worker_cap_peak() }, [buf]);
   }
 }
@@ -121,7 +121,7 @@ self.onmessage = (e) => {
     /* The page's cache generation changed: read the new key from here on.
      * (The database is the page's one; only its key -- the generation --
      * moves. What was made of the old one is dropped by the page's message,
-     * CoopBridge_CacheChanged.) */
+     * TaskWorkers_CacheChanged.) */
     if (mod && mod.torirsWorkerIO) { mod.torirsWorkerIO.cacheKey = m.cacheKey; }
   }
 };

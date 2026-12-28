@@ -88,7 +88,7 @@ struct Lane
     struct RSCache_Dat2Disk* disk;
     struct PlatformX_IO* px;
     struct Dat2BuildCache* bc;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     struct CacheProvider* provider;
     struct TaskRunner background;
     /* The store's reads, and the unpacking of what they read: not what is measured. */
@@ -133,8 +133,8 @@ lane_open(
     lane->reads.px = lane->px;
     lane->reads.role = TASK_RUNNER_ROLE_LOAD;
     lane->reads.parallel = 1;
-    lane->coop = CoopBridge_New(lane->background.queue, lane->reads.queue, NULL);
-    CacheProvider_SetCoop(lane->provider, lane->coop);
+    lane->task_workers = TaskWorkers_New(lane->background.queue, lane->reads.queue, NULL);
+    CacheProvider_SetTaskWorkers(lane->provider, lane->task_workers);
     return 1;
 }
 
@@ -156,7 +156,7 @@ lane_close(struct Lane* lane)
     dat2_buildcache_free(lane->bc);
     ToriRS_TaskQueue_Free(lane->background.queue);
     ToriRS_TaskQueue_Free(lane->reads.queue);
-    CoopBridge_Free(lane->coop);
+    TaskWorkers_Free(lane->task_workers);
     ToriRS_Pass_Free(lane->background.pass);
     ToriRS_Pass_Free(lane->reads.pass);
     PlatformX_IO_Free(lane->px);

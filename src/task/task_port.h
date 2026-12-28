@@ -1,5 +1,5 @@
-#ifndef COOP_PORT_H
-#define COOP_PORT_H
+#ifndef TASK_PORT_H
+#define TASK_PORT_H
 
 /*
  * PORT: the messages between the runtime's modules, and a list of them. A
@@ -14,52 +14,52 @@
 #include <stdint.h>
 
 /* A key that is not the cache's: something an owner put on its shelf
- * (CoopStore_Shelve). */
-#define COOP_KEY_SHELF ((uint64_t)1 << 63)
+ * (TaskStore_Shelve). */
+#define TASK_KEY_SHELF ((uint64_t)1 << 63)
 
-enum CoopMsgType
+enum TaskMsgType
 {
     /* To a loop: start a task (`kind`, `parcel` its input, `urgent`). */
-    COOP_MSG_RUN = 1,
+    TASK_MSG_RUN = 1,
     /* To a loop: somebody waits for this task now. Control only: it changes
      * the order of work, never what is done. */
-    COOP_MSG_URGENT,
+    TASK_MSG_URGENT,
     /* To a loop: stop this task; nothing of it is wanted. */
-    COOP_MSG_CANCEL,
+    TASK_MSG_CANCEL,
     /* To a loop: the bytes of `key`, or `status` saying why there are none. */
-    COOP_MSG_ANSWER,
+    TASK_MSG_ANSWER,
     /* To a loop: the cache changed; the bytes it has are the old ones. With a
      * `key`: that one alone, which its owner took off the shelf. */
-    COOP_MSG_FORGET,
+    TASK_MSG_FORGET,
     /* To a loop: the records its task needs are in its library (`parcel`: what
      * the library says of them besides). */
-    COOP_MSG_HAVE,
+    TASK_MSG_HAVE,
     /* From a loop: the keys it lacks (`parcel`: `arg` uint64_t), and whether
      * somebody waits for them now (`urgent`). One it has asked for already is
      * named again when it becomes urgent. */
-    COOP_MSG_ASK,
+    TASK_MSG_ASK,
     /* From a loop, to its library: the records a task needs (`parcel`). And: it
      * has ended, and uses none that it was given. */
-    COOP_MSG_NEED,
-    COOP_MSG_LET_GO,
+    TASK_MSG_NEED,
+    TASK_MSG_LET_GO,
     /* From a loop: part `part` of a task's result. `last`: there is no more,
      * and `status` is how the task ended. */
-    COOP_MSG_PART,
+    TASK_MSG_PART,
 };
 
 /* How a task, or a read, ended. */
-enum CoopStatus
+enum TaskStatus
 {
-    COOP_OK = 0,
+    TASK_OK = 0,
     /* A read: there is nothing under that key. */
-    COOP_ABSENT,
-    COOP_FAILED,
+    TASK_ABSENT,
+    TASK_FAILED,
     /* It is in the cache and not here, and nothing fetches it: a worker reads
      * what the client has stored, and the client goes for the rest. */
-    COOP_NOT_RESIDENT,
+    TASK_NOT_RESIDENT,
 };
 
-struct CoopMsg
+struct TaskMsg
 {
     int32_t type;
     /* Whose task: its number and the number that owner gave it. */
@@ -78,12 +78,12 @@ struct CoopMsg
     int32_t urgent;
     int32_t reserved;
     uint64_t key;
-    struct CoopParcel* parcel;
+    struct TaskParcel* parcel;
 };
 
-struct CoopPort
+struct TaskPort
 {
-    struct CoopMsg* items;
+    struct TaskMsg* items;
     int first;
     int count;
     int capacity;
@@ -91,18 +91,18 @@ struct CoopPort
 
 /* Takes the message's parcel. */
 void
-CoopPort_Put(
-    struct CoopPort* port,
-    struct CoopMsg msg);
+TaskPort_Put(
+    struct TaskPort* port,
+    struct TaskMsg msg);
 
 /* 1: `*msg` is the oldest, and its parcel the caller's. 0: empty. */
 int
-CoopPort_Take(
-    struct CoopPort* port,
-    struct CoopMsg* msg);
+TaskPort_Take(
+    struct TaskPort* port,
+    struct TaskMsg* msg);
 
 /* Free what it holds; it is empty and usable after. */
 void
-CoopPort_Clear(struct CoopPort* port);
+TaskPort_Clear(struct TaskPort* port);
 
 #endif

@@ -1,5 +1,5 @@
-#ifndef COOP_KINDS_RUN_H
-#define COOP_KINDS_RUN_H
+#ifndef TASK_KINDS_RUN_H
+#define TASK_KINDS_RUN_H
 
 /*
  * A set of sealed tasks -- a kind and an input each -- with the bytes they will
@@ -20,7 +20,7 @@
 struct KindsCase
 {
     int32_t kind;
-    struct CoopParcel* in;
+    struct TaskParcel* in;
     /* What it gave where the set was made. */
     uint32_t want;
 };
@@ -30,7 +30,7 @@ struct KindsSet
     struct KindsCase cases[KINDS_CASES_MAX];
     int case_count;
     uint64_t keys[KINDS_STORE_MAX];
-    struct CoopParcel* bytes[KINDS_STORE_MAX];
+    struct TaskParcel* bytes[KINDS_STORE_MAX];
     int key_count;
 };
 
@@ -41,7 +41,7 @@ void
 KindsSet_Add(
     struct KindsSet* set,
     int kind,
-    struct CoopParcel* in);
+    struct TaskParcel* in);
 
 void
 KindsSet_Free(struct KindsSet* set);
@@ -62,7 +62,7 @@ KindsSet_Load(
 struct KindsRun*
 KindsRun_New(
     struct KindsSet const* set,
-    struct CoopCarrier* carrier);
+    struct TaskCarrier* carrier);
 
 /* One pass, about 2 ms of it on this thread. Returns how many have ended. */
 int

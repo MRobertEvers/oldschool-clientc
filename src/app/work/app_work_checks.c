@@ -302,7 +302,7 @@ app_task_order_begin(struct App* app)
     app->load_queue.prof.order = &order;
     app->later_queue.prof.order = &order;
     app->landing_queue.prof.order = &order;
-    CoopBridge_SetOrder(app->coop, &order);
+    TaskWorkers_SetOrder(app->task_workers, &order);
 }
 
 static int

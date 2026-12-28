@@ -1,5 +1,5 @@
 /*
- * Read a world rebuild's parts (as coop_world_test writes them with
+ * Read a world rebuild's parts (as task_world_test writes them with
  * WRW_PARTS, concatenated) and print a hash of the scene they
  * describe that does not depend on where the parts were cut: per element its
  * record, its animation flag, its model kind's class and its model's bytes

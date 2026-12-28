@@ -1,5 +1,5 @@
-#ifndef COOP_WORLDMAP_REGION_H
-#define COOP_WORLDMAP_REGION_H
+#ifndef TASK_WORLDMAP_REGION_H
+#define TASK_WORLDMAP_REGION_H
 
 /*
  * WORLD MAP REGION: the tiles of one region of the map's surface, put together
@@ -16,9 +16,9 @@
 
 struct RSCache_WorldMapGeography;
 
-#define COOP_WORLDMAP_SOURCES_MAX 64
+#define TASK_WORLDMAP_SOURCES_MAX 64
 
-struct CoopWorldMapSource
+struct TaskWorldMapSource
 {
     /* In the geography table. */
     int32_t group;
@@ -34,36 +34,36 @@ struct CoopWorldMapSource
     int32_t zone_y;
 };
 
-struct CoopWorldMapRegionIn
+struct TaskWorldMapRegionIn
 {
-    struct CoopProfile profile;
+    struct TaskCacheProfile profile;
     int32_t area_id;
     int32_t source_count;
-    struct CoopWorldMapSource sources[COOP_WORLDMAP_SOURCES_MAX];
+    struct TaskWorldMapSource sources[TASK_WORLDMAP_SOURCES_MAX];
 };
 
 /* The part. */
-struct CoopWorldMapRegionOut
+struct TaskWorldMapRegionOut
 {
     /* The records that decoded. */
     int32_t decoded;
     /* The groups that did not come, and the ground table's, or -1: whether the
      * cache has them is for who knows its tables. */
     int32_t missing_count;
-    int32_t missing[COOP_WORLDMAP_SOURCES_MAX];
+    int32_t missing[TASK_WORLDMAP_SOURCES_MAX];
     int32_t ground_missing;
     /* The tiles that have locs, and the locs, tile after tile. */
     int32_t tile_count;
     int32_t loc_count;
     /* struct RSCache_WorldMapGeography up to its locs; struct
-     * CoopWorldMapTile; struct RSCache_WorldMapDecor. */
-    CoopOffset head;
-    CoopOffset tiles;
-    CoopOffset locs;
+     * TaskWorldMapTile; struct RSCache_WorldMapDecor. */
+    TaskOffset head;
+    TaskOffset tiles;
+    TaskOffset locs;
     uint32_t reserved;
 };
 
-struct CoopWorldMapTile
+struct TaskWorldMapTile
 {
     uint16_t tile;
     uint8_t plane;
@@ -71,48 +71,48 @@ struct CoopWorldMapTile
     int32_t count;
 };
 
-struct CoopParcel*
-CoopWorldMapRegion_In(
+struct TaskParcel*
+TaskWorldMapRegion_In(
     struct RSCache const* profile,
     int area_id,
-    struct CoopWorldMapSource const* sources,
+    struct TaskWorldMapSource const* sources,
     int source_count);
 
 /* The region in `part`, the caller's: ASSET memory, its locs the library's
  * (RSCache_WorldMapGeographyFreeInplace). */
 struct RSCache_WorldMapGeography*
-CoopWorldMapRegion_Open(struct CoopParcel const* part);
+TaskWorldMapRegion_Open(struct TaskParcel const* part);
 
 enum ToriRS_TaskStep
-CoopWorldMapRegion_Begin(struct CoopSealed* self);
+TaskWorldMapRegion_Begin(struct TaskSealed* self);
 
 enum ToriRS_TaskStep
-CoopWorldMapRegion_Step(struct CoopSealed* self);
+TaskWorldMapRegion_Step(struct TaskSealed* self);
 
 void
-CoopWorldMapRegion_Free(void* state);
+TaskWorldMapRegion_Free(void* state);
 
-struct CoopWorldMapGroup;
+struct TaskWorldMapGroup;
 
-struct CoopWorldMapRegionState
+struct TaskWorldMapRegionState
 {
     /* What was asked for last: groups from `first`, or the ground. */
     int asked;
     int first;
-    struct CoopWorldMapGroup* groups;
+    struct TaskWorldMapGroup* groups;
     int group_count;
     struct RSCache_WorldMapGeography* geography;
     int decoded;
     int ground_group;
 };
 
-#define COOP_WORLDMAP_REGION_KIND                                                                  \
+#define TASK_WORLDMAP_REGION_KIND                                                                  \
     { .name = "world map region",                                                                  \
-      .state_bytes = sizeof(struct CoopWorldMapRegionState),                                       \
+      .state_bytes = sizeof(struct TaskWorldMapRegionState),                                       \
       .peak_bytes = 2u * 1024u * 1024u,                                                            \
       .rounds_max = 3,                                                                             \
-      .begin = CoopWorldMapRegion_Begin,                                                           \
-      .step = CoopWorldMapRegion_Step,                                                             \
-      .free = CoopWorldMapRegion_Free }
+      .begin = TaskWorldMapRegion_Begin,                                                           \
+      .step = TaskWorldMapRegion_Step,                                                             \
+      .free = TaskWorldMapRegion_Free }
 
 #endif

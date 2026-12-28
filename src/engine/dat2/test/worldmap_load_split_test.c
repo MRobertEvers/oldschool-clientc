@@ -392,7 +392,7 @@ run_load(
     struct TaskRunner background;
     struct ToriRS_TriggerState triggers;
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     struct ToriRS_WorldMapAreas* areas;
     struct ToriRS_WorldMapArea const* first_area;
     int const threads = run != RUN_INLINE;
@@ -446,8 +446,8 @@ run_load(
     CacheProvider_SetAssetQueue(provider, parallel.queue);
     worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(worker);
-    coop = CoopBridge_New(background.queue, parallel.queue, worker);
-    CacheProvider_SetCoop(provider, coop);
+    task_workers = TaskWorkers_New(background.queue, parallel.queue, worker);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
 
     /* ---- the areas half: what the boot loads (app_boot.c) ---- */
     ToriRS_TaskQueue_Add(parallel.queue, CreateTask_WorldMapAreasLoad(provider));
@@ -482,7 +482,7 @@ run_load(
      * its inline half's included). */
     while( (parallel.queue->head || background.queue->head) && frames < 100000 )
     {
-        CoopBridge_Pump(coop, threads);
+        TaskWorkers_Pump(task_workers, threads);
         (void)TaskRunner_PumpToStandstill(&parallel, 1 << 20, &steps);
         if( parallel.queue->sealed )
             decode_on_asset_queue = 1;
@@ -515,7 +515,7 @@ run_load(
     printf("   composite: %d frame(s); the decode in the compute queue's time across %d; regions/icons/overviews on "
            "%d/%d/%d area(s)\n",
         frames, decode_seen_frames, regions, icons, textured);
-    printf("   sealed tasks: %d here, %d on the worker\n", CoopBridge_Stats(coop).here, CoopBridge_Stats(coop).worker);
+    printf("   sealed tasks: %d here, %d on the worker\n", TaskWorkers_Stats(task_workers).here, TaskWorkers_Stats(task_workers).worker);
     printf("   the game thread's processor time on the compute queue, across its steps: %.3f ms\n",
         (double)decode_us / 1000.0);
     printf("   longest read step on the load queue %.3f ms (%s); longest later-queue step %.3f ms (%s)\n",
@@ -542,10 +542,10 @@ run_load(
         "a later-queue step took %.3f ms (bound %.3f ms)", (double)background.prof.longest_step_us / 1000.0,
         LONGEST_DECODE_STEP_US / 1000.0);
 #endif
-    CHECK(CoopBridge_Stats(coop).worker == threads_used, "%d task(s) on the worker", CoopBridge_Stats(coop).worker);
+    CHECK(TaskWorkers_Stats(task_workers).worker == threads_used, "%d task(s) on the worker", TaskWorkers_Stats(task_workers).worker);
     /* And, always here: the asks for the table's listing and for the areas' archive, and
      * the unpacking of that one and of the two the decode reads. */
-    CHECK(CoopBridge_Stats(coop).here == 2 + 3 + !threads_used, "%d task(s) here", CoopBridge_Stats(coop).here);
+    CHECK(TaskWorkers_Stats(task_workers).here == 2 + 3 + !threads_used, "%d task(s) here", TaskWorkers_Stats(task_workers).here);
     /* What is left to the game thread is the two reads and the copies. */
     CHECK(!threads_used || decode_us < 6000, "the game thread spent %.3f ms on a worker's decode",
         (double)decode_us / 1000.0);
@@ -566,7 +566,7 @@ run_load(
     dat2_buildcache_free(bc);
     runner_free(&parallel);
     runner_free(&background);
-    CoopBridge_Free(coop);
+    TaskWorkers_Free(task_workers);
     ToriPlatform_WorkerThread_Free(worker);
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);

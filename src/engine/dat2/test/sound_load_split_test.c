@@ -144,7 +144,7 @@ struct Lane
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     /* May a detached load's render go to a worker thread? */
     int threads;
 };
@@ -189,9 +189,9 @@ lane_open_cache(
      * the platform's worker. */
     lane->worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(lane->worker);
-    lane->coop = CoopBridge_New(lane->background.queue, lane->parallel.queue, lane->worker);
-    CacheProvider_SetCoop(lane->provider, lane->coop);
-    CoopBridge_Pump(lane->coop, 0);
+    lane->task_workers = TaskWorkers_New(lane->background.queue, lane->parallel.queue, lane->worker);
+    CacheProvider_SetTaskWorkers(lane->provider, lane->task_workers);
+    TaskWorkers_Pump(lane->task_workers, 0);
     return 1;
 }
 
@@ -210,7 +210,7 @@ lane_close(struct Lane* lane)
     dat2_buildcache_free(lane->bc);
     runner_free(&lane->parallel);
     runner_free(&lane->background);
-    CoopBridge_Free(lane->coop);
+    TaskWorkers_Free(lane->task_workers);
     ToriPlatform_WorkerThread_Free(lane->worker);
     PlatformX_IO_Free(lane->px);
     RSCache_Dat2DiskFree(lane->disk);
@@ -225,7 +225,7 @@ frame(
 {
     int steps = 0;
 
-    CoopBridge_Pump(lane->coop, lane->threads);
+    TaskWorkers_Pump(lane->task_workers, lane->threads);
     (void)TaskRunner_PumpToStandstill(&lane->parallel, 1 << 20, &steps);
     (void)TaskRunner_RunUntil(&lane->background, slice_end_us);
     /* What the slice finished, its loads install now (app_later_queue_pass). */
@@ -297,13 +297,13 @@ test_a_detached_render_is_sliced(
     if( !lane_open(&lane, root, fake_now) )
         return;
     lane.threads = threads;
-    CoopBridge_Pump(lane.coop, lane.threads);
+    TaskWorkers_Pump(lane.task_workers, lane.threads);
     ToriRS_TaskQueue_Add(lane.parallel.queue, CreateTask_SoundLoad(lane.provider, LONG_EFFECT));
     while( (lane.parallel.queue->head || lane.background.queue->head) && frames < 100000 )
     {
         int steps = 0;
 
-        CoopBridge_Pump(lane.coop, lane.threads);
+        TaskWorkers_Pump(lane.task_workers, lane.threads);
         (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
         if( lane.parallel.queue->sealed )
             render_on_asset_queue = 1;
@@ -321,7 +321,7 @@ test_a_detached_render_is_sliced(
         frames);
     CHECK(!render_on_asset_queue, "the render was on the asset queue");
     if( threads )
-        CHECK(CoopBridge_Stats(lane.coop).worker == 1, "the render did not go to the thread");
+        CHECK(TaskWorkers_Stats(lane.task_workers).worker == 1, "the render did not go to the thread");
     else
         CHECK(render_frames > 1, "the render was on the later queue for %d frame(s), not sliced",
             render_frames);
@@ -364,7 +364,7 @@ test_rev727_sample(
         struct ToriRS_Sound const* got;
         int const t = RSCache_Dat2DiskTableId(lane.disk, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
 
-        CoopBridge_Pump(lane.coop, lane.threads);
+        TaskWorkers_Pump(lane.task_workers, lane.threads);
         ToriRS_TaskQueue_Add(lane.parallel.queue, CreateTask_SoundLoad(lane.provider, ids[i]));
         while( (lane.parallel.queue->head || lane.background.queue->head) && frames < 100000 )
         {
@@ -399,7 +399,7 @@ test_rev727_sample(
         RSCache_Dat2DiskArchiveFree(a);
     }
     if( threads )
-        CHECK(CoopBridge_Stats(lane.coop).worker >= 2, "the decodes did not go to the thread");
+        CHECK(TaskWorkers_Stats(lane.task_workers).worker >= 2, "the decodes did not go to the thread");
     lane_close(&lane);
 }
 
@@ -520,7 +520,7 @@ cold_effect_under_frames(
     if( !lane_open(&lane, root, cpu_now) )
         return -1;
     lane.threads = threads;
-    CoopBridge_Pump(lane.coop, lane.threads);
+    TaskWorkers_Pump(lane.task_workers, lane.threads);
     scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(scene);
     RS_Audio_Init(&audio);

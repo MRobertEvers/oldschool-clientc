@@ -5,11 +5,11 @@
  * away. That those bytes are the right ones is the loaders' tests' to say
  * (test-sound-load, test-music-load, test-worldmap-load, test-dat1-sound-load).
  *
- *   coop_kinds_test <directory of cache.osrs242 and cache254.lostcity> [set.bin]
+ *   task_kinds_test <directory of cache.osrs242 and cache254.lostcity> [set.bin]
  *
  * `set.bin`: write the set for the browser's run (task/test/task_web_test.c).
  *
- *   make -C src test-coop-kinds [COOP_ROOT=<directory>]
+ *   make -C src test-task-kinds [TASK_TEST_ROOT=<directory>]
  */
 #include "task/workers/task_carrier_platform.h"
 #include "task/kinds/task_archive_bytes.h"
@@ -96,8 +96,8 @@ store(
     if( !archive )
         return;
     assert(set->key_count < KINDS_STORE_MAX);
-    set->keys[set->key_count] = CoopArchiveBytes_Key(table, id);
-    set->bytes[set->key_count++] = CoopArchiveBytes_New(archive);
+    set->keys[set->key_count] = TaskArchiveBytes_Key(table, id);
+    set->bytes[set->key_count++] = TaskArchiveBytes_New(archive);
     RSCache_Dat2DiskArchiveFree(archive);
 }
 
@@ -115,13 +115,13 @@ add_sounds(
 
         if( !archive )
             continue;
-        KindsSet_Add(set, COOP_KIND_SOUND_RENDER, CoopSoundRender_In(profile, archive->data, archive->data_size));
+        KindsSet_Add(set, TASK_KIND_SOUND_RENDER, TaskSoundRender_In(profile, archive->data, archive->data_size));
         /* And as a dat1 bank's is given: trimmed, and encoded again. */
         effect = id % 2 ? RSCache_SoundEffectNewDecode(profile, archive->data, archive->data_size) : NULL;
         if( effect )
         {
             delay = RSCache_SoundEffectTrim(effect);
-            KindsSet_Add(set, COOP_KIND_SOUND_RENDER, CoopSoundRender_InTrimmed(profile, effect, delay));
+            KindsSet_Add(set, TASK_KIND_SOUND_RENDER, TaskSoundRender_InTrimmed(profile, effect, delay));
             RSCache_SoundEffectFree(effect);
         }
         RSCache_Dat2DiskArchiveFree(archive);
@@ -136,21 +136,21 @@ add_samples(
     struct RSCache_Dat2Disk* disk,
     struct RSCache const* profile)
 {
-    struct CoopSampleId samples[COOP_SAMPLES_MAX];
+    struct TaskSampleId samples[TASK_SAMPLES_MAX];
 
     store(set, disk, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, 0);
     for( int list = 0; list < 3; list++ )
     {
-        for( int i = 0; i < COOP_SAMPLES_MAX; i++ )
+        for( int i = 0; i < TASK_SAMPLES_MAX; i++ )
         {
             samples[i].effect = i % 4 == 3;
             samples[i].id = 1 + list * 40 + i;
             store(set, disk, samples[i].effect ? RSCACHE_DAT2_TABLE_SOUND_EFFECTS : RSCACHE_DAT2_TABLE_MUSIC_SAMPLES,
                 samples[i].id);
         }
-        samples[7] = (struct CoopSampleId){ .effect = list == 1, .id = 60000 };
-        KindsSet_Add(set, COOP_KIND_SAMPLE_DECODE,
-            CoopSampleDecode_In(profile, list == 2 ? 60001 : 0, samples, list == 0 ? COOP_SAMPLES_MAX : 9 + list));
+        samples[7] = (struct TaskSampleId){ .effect = list == 1, .id = 60000 };
+        KindsSet_Add(set, TASK_KIND_SAMPLE_DECODE,
+            TaskSampleDecode_In(profile, list == 2 ? 60001 : 0, samples, list == 0 ? TASK_SAMPLES_MAX : 9 + list));
     }
 }
 
@@ -164,7 +164,7 @@ add_songs(
     for( size_t i = 0; i < sizeof(songs) / sizeof(songs[0]); i++ )
     {
         store(set, disk, RSCACHE_DAT2_TABLE_MUSIC_TRACKS, songs[i]);
-        KindsSet_Add(set, COOP_KIND_SONG_UNPACK, CoopSongUnpack_In(RSCACHE_DAT2_TABLE_MUSIC_TRACKS, songs[i]));
+        KindsSet_Add(set, TASK_KIND_SONG_UNPACK, TaskSongUnpack_In(RSCACHE_DAT2_TABLE_MUSIC_TRACKS, songs[i]));
     }
 }
 
@@ -176,9 +176,9 @@ add_worldmap(
 {
     store(set, disk, RSCACHE_DAT2_TABLE_WORLDMAP, 1);
     store(set, disk, RSCACHE_DAT2_TABLE_WORLDMAP, 2);
-    KindsSet_Add(set, COOP_KIND_WORLDMAP_DECODE, CoopWorldMapDecode_In(profile, 1, 2));
+    KindsSet_Add(set, TASK_KIND_WORLDMAP_DECODE, TaskWorldMapDecode_In(profile, 1, 2));
     /* One archive the table lacks, one that is not stored. */
-    KindsSet_Add(set, COOP_KIND_WORLDMAP_DECODE, CoopWorldMapDecode_In(profile, -1, 60000));
+    KindsSet_Add(set, TASK_KIND_WORLDMAP_DECODE, TaskWorldMapDecode_In(profile, -1, 60000));
 }
 
 /* Static, rigged and skinned ones, and one that is not in the cache. */
@@ -193,7 +193,7 @@ add_models(
     for( int id = 57; id < 62000; id += 1207 )
     {
         store(set, disk, RSCACHE_DAT2_TABLE_MODELS, id);
-        KindsSet_Add(set, COOP_KIND_MODEL_DECODE, CoopModelDecode_In(profile, id));
+        KindsSet_Add(set, TASK_KIND_MODEL_DECODE, TaskModelDecode_In(profile, id));
     }
     for( int id = 40000; skinned < 3; id++ )
     {
@@ -204,13 +204,13 @@ add_models(
         if( model && model->animaya_vertex_count > 0 )
         {
             store(set, disk, RSCACHE_DAT2_TABLE_MODELS, id);
-            KindsSet_Add(set, COOP_KIND_MODEL_DECODE, CoopModelDecode_In(profile, id));
+            KindsSet_Add(set, TASK_KIND_MODEL_DECODE, TaskModelDecode_In(profile, id));
             skinned++;
         }
         RSCache_ModelFree(model);
         RSCache_Dat2DiskArchiveFree(archive);
     }
-    KindsSet_Add(set, COOP_KIND_MODEL_DECODE, CoopModelDecode_In(profile, 900000));
+    KindsSet_Add(set, TASK_KIND_MODEL_DECODE, TaskModelDecode_In(profile, 900000));
 }
 
 static void
@@ -222,13 +222,13 @@ add_sprites(
     for( int id = 0; id < 7000; id += 251 )
     {
         store(set, disk, RSCACHE_DAT2_TABLE_SPRITES, id);
-        KindsSet_Add(set, COOP_KIND_SPRITE_DECODE, CoopSpriteDecode_In(profile, id));
+        KindsSet_Add(set, TASK_KIND_SPRITE_DECODE, TaskSpriteDecode_In(profile, id));
     }
-    KindsSet_Add(set, COOP_KIND_SPRITE_DECODE, CoopSpriteDecode_In(profile, 900000));
+    KindsSet_Add(set, TASK_KIND_SPRITE_DECODE, TaskSpriteDecode_In(profile, 900000));
 }
 
 /* A group as it is stored; `cut`: one that ends early. */
-static struct CoopParcel*
+static struct TaskParcel*
 stored(
     struct RSCache_Dat2Disk* disk,
     int table,
@@ -243,7 +243,7 @@ stored(
         abort();
     if( cut )
         archive->data_size /= 2;
-    return CoopArchiveBytes_Crossing(CoopArchiveBytes_LendStored(archive, NULL));
+    return TaskArchiveBytes_Crossing(TaskArchiveBytes_LendStored(archive, NULL));
 }
 
 /* Small groups and a config's, and one that is no container. */
@@ -253,10 +253,10 @@ add_unpacks(
     struct RSCache_Dat2Disk* disk)
 {
     for( int id = 0; id < 12; id++ )
-        KindsSet_Add(set, COOP_KIND_ARCHIVE_UNPACK, stored(disk, RSCACHE_DAT2_TABLE_SPRITES, id, 0));
-    KindsSet_Add(set, COOP_KIND_ARCHIVE_UNPACK,
+        KindsSet_Add(set, TASK_KIND_ARCHIVE_UNPACK, stored(disk, RSCACHE_DAT2_TABLE_SPRITES, id, 0));
+    KindsSet_Add(set, TASK_KIND_ARCHIVE_UNPACK,
         stored(disk, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, 0));
-    KindsSet_Add(set, COOP_KIND_ARCHIVE_UNPACK, stored(disk, RSCACHE_DAT2_TABLE_SPRITES, 0, 1));
+    KindsSet_Add(set, TASK_KIND_ARCHIVE_UNPACK, stored(disk, RSCACHE_DAT2_TABLE_SPRITES, 0, 1));
 }
 
 /* The matrices of a skeletal sequence, from the group of its curves as it is
@@ -272,7 +272,7 @@ add_skeletal(
 {
     int const group = anim->skeletal_id >> 16 & 0xFFFF;
     struct RSCache_Dat2DiskArchive* const whole = load(disk, RSCACHE_DAT2_TABLE_ANIMAYAS, group);
-    struct CoopSkeletalDecodeIn wanted = {
+    struct TaskSkeletalDecodeIn wanted = {
         .seq_id = seq_id, .group = group, .ticks = anim->skeletal_ticks };
     struct RSCache_FileList* files;
     struct RSCache_Dat2AnimMaya* maya;
@@ -292,10 +292,10 @@ add_skeletal(
     if( cut )
         wanted.group = 60000;
     set->keys[set->key_count] =
-        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_STORED, RSCACHE_DAT2_TABLE_ANIMAYAS, wanted.group);
+        TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT2_STORED, RSCACHE_DAT2_TABLE_ANIMAYAS, wanted.group);
     set->bytes[set->key_count++] = stored(disk, RSCACHE_DAT2_TABLE_ANIMAYAS, group, cut);
     wanted.file_count = 1;
-    KindsSet_Add(set, COOP_KIND_SKELETAL_DECODE, CoopSkeletalDecode_In(profile, wanted));
+    KindsSet_Add(set, TASK_KIND_SKELETAL_DECODE, TaskSkeletalDecode_In(profile, wanted));
     RSCache_Dat2DiskArchiveFree(whole);
 }
 
@@ -318,37 +318,37 @@ add_sequences(
     for( size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); i++ )
     {
         int at = 0;
-        struct CoopSealed sealed = { 0 };
-        struct CoopSequenceDecodeState state = { 0 };
-        struct CoopParcel* in;
+        struct TaskSealed sealed = { 0 };
+        struct TaskSequenceDecodeState state = { 0 };
+        struct TaskParcel* in;
 
         while( at < group->file_count && group->file_ids[at] != ids[i] )
             at++;
         if( at == group->file_count )
             continue;
-        in = CoopSequenceDecode_In(profile, ids[i], files->files[at], files->file_sizes[at]);
+        in = TaskSequenceDecode_In(profile, ids[i], files->files[at], files->file_sizes[at]);
         /* What it asks for is stored as it asks for it. */
         sealed.in = in;
         sealed.state = &state;
-        for( enum ToriRS_TaskStep step = CoopSequenceDecode_Begin(&sealed); step == TORIRS_STEP_WAIT;
-             step = CoopSequenceDecode_Step(&sealed) )
+        for( enum ToriRS_TaskStep step = TaskSequenceDecode_Begin(&sealed); step == TORIRS_STEP_WAIT;
+             step = TaskSequenceDecode_Step(&sealed) )
         {
             sealed.answer_count = sealed.ask_count;
             for( int ask = 0; ask < sealed.ask_count; ask++ )
             {
                 int row = 0;
 
-                store(set, disk, CoopArchiveBytes_KeyTable(sealed.asks[ask]), CoopArchiveBytes_KeyArchive(sealed.asks[ask]));
+                store(set, disk, TaskArchiveBytes_KeyTable(sealed.asks[ask]), TaskArchiveBytes_KeyArchive(sealed.asks[ask]));
                 while( row < set->key_count && set->keys[row] != sealed.asks[ask] )
                     row++;
-                sealed.answers[ask].status = row < set->key_count ? COOP_OK : COOP_ABSENT;
+                sealed.answers[ask].status = row < set->key_count ? TASK_OK : TASK_ABSENT;
                 sealed.answers[ask].parcel = row < set->key_count ? set->bytes[row] : NULL;
             }
             sealed.ask_count = 0;
         }
         if( sealed.emit )
         {
-            struct ToriDraw_Animation* const anim = CoopSequenceDecode_Open(sealed.emit);
+            struct ToriDraw_Animation* const anim = TaskSequenceDecode_Open(sealed.emit);
 
             CHECK(!anim->is_skeletal || !anim->skeletal, "a skeletal sequence comes without its matrices");
             if( anim->is_skeletal )
@@ -357,9 +357,9 @@ add_sequences(
                 add_skeletal(set, disk, profile, anim, ids[i], 1);
             ToriDraw_AnimationFree(anim);
         }
-        CoopParcel_Free(sealed.emit);
-        CoopSequenceDecode_Free(&state);
-        KindsSet_Add(set, COOP_KIND_SEQUENCE_DECODE, in);
+        TaskParcel_Free(sealed.emit);
+        TaskSequenceDecode_Free(&state);
+        KindsSet_Add(set, TASK_KIND_SEQUENCE_DECODE, in);
     }
     CHECK(skeletal > 2, "skeletal sequences are among them");
     RSCache_FileListFree(files);
@@ -378,7 +378,7 @@ add_fonts(
     {
         store(set, disk, RSCACHE_DAT2_TABLE_FONTS, ids[i]);
         store(set, disk, RSCACHE_DAT2_TABLE_SPRITES, ids[i]);
-        KindsSet_Add(set, COOP_KIND_FONT_DECODE, CoopFontDecode_In(profile, ids[i]));
+        KindsSet_Add(set, TASK_KIND_FONT_DECODE, TaskFontDecode_In(profile, ids[i]));
     }
 }
 
@@ -402,7 +402,7 @@ add_textures(
         assert(def);
         for( int layer = 0; layer < def->sprite_ids_count; layer++ )
             store(set, disk, RSCACHE_DAT2_TABLE_SPRITES, def->sprite_ids[layer]);
-        KindsSet_Add(set, COOP_KIND_TEXTURE_DECODE, CoopTextureDecode_In(profile, def, i % 2 ? 64 : 128));
+        KindsSet_Add(set, TASK_KIND_TEXTURE_DECODE, TaskTextureDecode_In(profile, def, i % 2 ? 64 : 128));
         RSCache_Dat2TextureFree(def);
     }
     RSCache_FileListFree(files);
@@ -420,29 +420,29 @@ add_worldmap_regions(
     for( int x = 48; x < 52; x++ )
         for( int y = 48; y < 52; y += 3 )
         {
-            struct CoopWorldMapSource const source = {
+            struct TaskWorldMapSource const source = {
                 .group = x << 8 | y, .headerless = 1, .planes = 4, .region_x = x, .region_y = y };
 
             store(set, disk, RSCACHE_DAT2_TABLE_WORLDMAP_GEOGRAPHY, source.group);
             store(set, disk, RSCACHE_DAT2_TABLE_WORLDMAP_GROUND, source.group);
-            KindsSet_Add(set, COOP_KIND_WORLDMAP_REGION, CoopWorldMapRegion_In(profile, 0, &source, 1));
+            KindsSet_Add(set, TASK_KIND_WORLDMAP_REGION, TaskWorldMapRegion_In(profile, 0, &source, 1));
         }
-    KindsSet_Add(set, COOP_KIND_WORLDMAP_REGION,
-        CoopWorldMapRegion_In(profile, 0, &(struct CoopWorldMapSource){ .group = 7, .headerless = 1, .planes = 1 }, 1));
+    KindsSet_Add(set, TASK_KIND_WORLDMAP_REGION,
+        TaskWorldMapRegion_In(profile, 0, &(struct TaskWorldMapSource){ .group = 7, .headerless = 1, .planes = 1 }, 1));
 }
 
 /* What the set's store holds, twice over, and one that it does not. */
 static void
 add_archive_reads(struct KindsSet* set)
 {
-    uint64_t keys[COOP_ASKS_MAX];
+    uint64_t keys[TASK_ASKS_MAX];
 
     for( int first = 0; first + 8 <= set->key_count; first += 40 )
     {
         memcpy(keys, &set->keys[first], 8 * sizeof(keys[0]));
-        keys[8] = CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MODELS, 900000);
-        KindsSet_Add(set, COOP_KIND_ARCHIVE_READ, CoopArchiveRead_In(keys, 9));
-        KindsSet_Add(set, COOP_KIND_ARCHIVE_READ, CoopArchiveRead_In(keys, 1));
+        keys[8] = TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_MODELS, 900000);
+        KindsSet_Add(set, TASK_KIND_ARCHIVE_READ, TaskArchiveRead_In(keys, 9));
+        KindsSet_Add(set, TASK_KIND_ARCHIVE_READ, TaskArchiveRead_In(keys, 1));
     }
 }
 
@@ -465,7 +465,7 @@ same_on_worker(
     char const* what)
 {
     struct ToriPlatform_WorkerThread* const thread = ToriPlatform_WorkerThread_New();
-    struct CoopCarrier* const carrier = CoopCarrierPlatform_New(thread);
+    struct TaskCarrier* const carrier = TaskCarrierPlatform_New(thread);
     struct KindsRun* const run = KindsRun_New(set, carrier);
     int here;
     int worker;
@@ -501,7 +501,7 @@ same_on_worker(
     /* It may have ended its last tasks before it died; half way it has not. */
     CHECK(again > 0 || !half_way, "what a lost worker had is run again");
     KindsRun_Free(run);
-    CoopCarrierPlatform_Free(carrier);
+    TaskCarrierPlatform_Free(carrier);
     ToriPlatform_WorkerThread_Free(thread);
     return differ == 0;
 }
@@ -581,6 +581,6 @@ main(
     CHECK(ToriMem_WorkerCap()->refused > 0, "it did run out");
     KindsSet_Free(&set);
     RSCache_Dat2DiskFree(disk);
-    printf("coop_kinds: %s\n", g_failures ? "FAILED" : "OK");
+    printf("task_kinds: %s\n", g_failures ? "FAILED" : "OK");
     return g_failures ? 1 : 0;
 }

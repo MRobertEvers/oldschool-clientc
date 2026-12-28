@@ -41,7 +41,7 @@ Task_Dat2GroupTouch_Step(
 
     PT_BEGIN(&task->pt);
 
-    TASK_AWAIT_STORE(task, &task->bc->base, &task->read, CoopArchiveBytes_Key(task->table_id, task->group_id));
+    TASK_AWAIT_STORE(task, &task->bc->base, &task->read, TaskArchiveBytes_Key(task->table_id, task->group_id));
     /* A group the cache does not hold decodes to NULL, which is not an error
      * here: the reference table listed it and the server has no reply for
      * "no such group", so the producer answered with nothing. Nothing to keep

@@ -64,7 +64,7 @@ Task_Dat2ConfigWarm_Step(
         TASK_YIELD_BEFORE(self, LEDGER_CONFIG, 1);
         if( !Dat2GroupCache_Splitting(cache, self->table, self->group) )
         {
-            TASK_AWAIT_STORE(self, &self->bc->base, &self->read, CoopArchiveBytes_Key(self->table, self->group));
+            TASK_AWAIT_STORE(self, &self->bc->base, &self->read, TaskArchiveBytes_Key(self->table, self->group));
             {
                 struct RSCache_Dat2DiskArchive* archive = StoreRead_KeepDat2(&self->read);
 

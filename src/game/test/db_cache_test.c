@@ -136,8 +136,8 @@ main(void)
      * Without this the first load task (the table index) aborts before the
      * first CHECK, which is how this test had been failing. */
     CacheProvider_SetProfile(provider, &profile);
-    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
-    CacheProvider_SetCoop(provider, coop);
+    struct TaskWorkers* const task_workers = TaskWorkers_New(queue, queue, NULL);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
     /* The CS2 config store the DB_* ops read (CacheProvider_CfgStore), built
      * from this cache's config containers as the boot builds it
      * (app_boot.c), and owned by the provider from here. */
@@ -405,7 +405,7 @@ main(void)
     RSCache_Dat2DiskFree(disk);
     dat2_buildcache_free(bc);
     ToriRS_TaskQueue_Free(queue);
-    CoopBridge_Free(coop);
+    TaskWorkers_Free(task_workers);
     ToriRS_Pass_Free(pass);
 
     if( g_fail )

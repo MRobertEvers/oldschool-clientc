@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The coop runtime's module map, and its proof (make -C src check-coop-modules).
+"""The module map of what runs sealed tasks, and its proof (make -C src check-task-modules).
 
 For each module of src/task, and those its kinds and its worker are made of,
 from the row that declares it:
@@ -24,7 +24,7 @@ import sys
 import tempfile
 
 MEM = "mem/torirs_mem.h"
-SDK = ["ToriMem_", "CoopParcel_", "CoopLayout_"]
+SDK = ["ToriMem_", "TaskParcel_", "TaskLayout_"]
 
 # name: (files, modules it may use, other headers it may include)
 MODULES = {
@@ -50,7 +50,7 @@ MODULES = {
 # name: (files, modules, other headers, symbol prefixes)
 BOUND = {
     # A loop's records. The worker's half runs the client's loaders, which are
-    # tasks that await sealed tasks: it has a bridge of its own, with no worker
+    # tasks that await sealed tasks: it has a TaskWorkers of its own, with no worker
     # behind it, so the two know each other when they are linked.
     "library": (
         ["src:library/cache_library", "src:library/cache_library_words", "src:library/cache_library_internal",
@@ -59,7 +59,7 @@ BOUND = {
         [MEM, "asyncio.h", "engine/asset_requests.h", "engine/cache_provider.h", "engine/dat2/dat2_tasks.h",
          "engine/world_builder/world_gather.h", "platform/platform_io.h", "platform/platform_worker_io.h",
          "toridraw_animation.h", "toridraw_scene.h"],
-        SDK + ["CacheLibrary", "CoopPort_", "CacheProvider_", "Assets_", "CreateTask_", "WorldGatherOut_", "ToriRS_",
+        SDK + ["CacheLibrary", "TaskPort_", "CacheProvider_", "Assets_", "CreateTask_", "WorldGatherOut_", "ToriRS_",
                "Task_", "PlatformX_IO_MapKeyPersist", "RSCache_MapLocsEncrypted", "ToriPlatform_Store", "ToriDraw_SceneAnimationGet", "snprintf"],
     ),
     # A window's builder and its two kinds. What a kind reads of the cache it is
@@ -72,7 +72,7 @@ BOUND = {
          "toridraw_animation.h", "toridraw_hsl16.h", "toridraw_model.h", "toridraw_scene.h", "toridraw_wire.h",
          "varp/varp_manager.h",
          "world/world.h"],
-        SDK + ["CoopWorld", "WorldMaker_", "WorldBuilder_", "World_", "CacheProvider_", "ToriDraw_", "g_toridraw_allocator", "g_hsl16_to_pixel_table"],
+        SDK + ["TaskWorld", "WorldMaker_", "WorldBuilder_", "World_", "CacheProvider_", "ToriDraw_", "g_toridraw_allocator", "g_hsl16_to_pixel_table"],
     ),
     "kinds": (
         ["kinds/task_kinds", "kinds/task_archive_bytes", "kinds/task_sound_render", "kinds/task_sample_decode",
@@ -88,35 +88,35 @@ BOUND = {
          "datatypes/dat2_skeletalbase.h", "engine/png_decode.h", "engine/torirs_font_from_rscache.h", "engine/torirs_model_from_rscache.h",
          "engine/torirs_sprite_from_rscache.h",
          "engine/torirs_types.h"],
-        SDK + ["CoopWorld", "CoopModelDecode_", "ToriRS_Model", "CoopSpriteDecode_", "CoopSequenceDecode_", "CoopSkeletalDecode_", "CoopArchiveRead_", "CoopArchiveUnpack_", "CoopFontDecode_", "CoopTextureDecode_", "CoopSongUnpack_", "CoopWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "CoopFlat_", "ToriDraw_Animation", "ToriDraw_AnimType", "ToriDraw_Skeletal",
-               "g_toridraw_allocator", "ToriRS_Sprite", "Coop_", "CoopSoundRender_", "CoopSampleDecode_", "CoopWorldMapDecode_", "CoopArchiveBytes_", "RSCache_",
+        SDK + ["TaskWorld", "TaskModelDecode_", "ToriRS_Model", "TaskSpriteDecode_", "TaskSequenceDecode_", "TaskSkeletalDecode_", "TaskArchiveRead_", "TaskArchiveUnpack_", "TaskFontDecode_", "TaskTextureDecode_", "TaskSongUnpack_", "TaskWorldMapRegion_", "g_rscache_allocator", "ToriRS_Texture", "ToriRS_Font", "TaskFlat_", "ToriDraw_Animation", "ToriDraw_AnimType", "ToriDraw_Skeletal",
+               "g_toridraw_allocator", "ToriRS_Sprite", "TaskKinds", "TaskSoundRender_", "TaskSampleDecode_", "TaskWorldMapDecode_", "TaskArchiveBytes_", "RSCache_",
                "g_rscache", "PngDecode_"],
     ),
     "carrier_platform": (
         ["workers/task_carrier_platform"],
         ["carrier", "clock", "loop", "kinds", "library", "wire"],
         [MEM, "platform/platform_worker.h", "platform/platform_worker_thread.h"],
-        SDK + ["CoopLoop_", "CoopPort_", "Coop_Kinds", "CacheLibrary_", "ToriPlatform_WorkerThread_", "CoopClock_", "CoopWire_"],
+        SDK + ["TaskLoop_", "TaskPort_", "TaskKinds", "CacheLibrary_", "ToriPlatform_WorkerThread_", "TaskClock_", "TaskWire_"],
     ),
     # The one that knows the client's task queues; nothing above includes it. Its
     # task tables, and what asyncio.h defines in every file, are not const.
-    "bridge": (
+    "workers": (
         ["workers/task_workers", "workers/task_fetch"],
         ["hub", "carrier_platform", "kinds", "library"],
         [MEM, "asyncio.h", "io/io_door.h", "perf/long_frame.h", "platform/platform_worker_thread.h",
          "task_order.h"],
-        SDK + ["Coop", "CacheLibrary_", "ToriRS_", "RSCache_", "ToriPlatform_WorkerThread_", "LongFrame_", "g_long_frame", "_tlv_bootstrap", "vfprintf", "snprintf", "getenv"],
+        SDK + ["Task", "CacheLibrary_", "ToriRS_", "RSCache_", "ToriPlatform_WorkerThread_", "LongFrame_", "g_long_frame", "_tlv_bootstrap", "vfprintf", "snprintf", "getenv"],
     ),
     "library_worker": (
         ["src:library/cache_library_worker"],
-        ["clock", "library", "bridge"],
+        ["clock", "library", "workers"],
         [MEM, "engine/asset_cache_loaders.h", "engine/cache_provider.h", "engine/dat2/dat2_buildcache.h",
          "engine/dat2/dat2_tasks.h", "platform/platform_worker_io.h"],
-        SDK + ["CacheLibrary", "CoopClock_", "CoopPort_", "CoopBridge_", "CacheProvider_", "Assets_", "AssetCache_", "Dat2BuildCache_",
+        SDK + ["CacheLibrary", "TaskClock_", "TaskPort_", "TaskWorkers_", "CacheProvider_", "Assets_", "AssetCache_", "Dat2BuildCache_",
                "dat2_buildcache_", "CreateTask_", "ToriRS_", "Task", "WorldGatherOut_", "RSCache_", "ToriPlatform_", "snprintf", "getenv"],
     ),
 }
-STATICS_EXEMPT = {"bridge", "library", "library_worker"}
+STATICS_EXEMPT = {"workers", "library", "library_worker"}
 CC = os.environ.get("CC", "cc").split()
 FLAGS = ["-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-D_GNU_SOURCE"]
 LIBC_OK = re.compile(r"^_*(mem\w+|str\w+|assert\w*|abort|__assert\w*|__stack_chk\w*|bzero|\w+_chk|dyld_stub\w*|_*stderrp?|fprintf|__chkstk\w*)$")
@@ -214,7 +214,7 @@ def check(src, real, name, tmp):
     if not os.path.exists(test):
         if objects and name != "hub":
             faults.append(f"test: {name} has none")
-        return name, faults, "types only" if not objects else "tested by test-coop-sim"
+        return name, faults, "types only" if not objects else "tested by test-task-sim"
     exe = f"{tmp}/{name}_test"
     linked = [path for used in closure(name) for path in sources(src, used)]
     includes = [f"-I{src}"] + ([f"-I{real}"] if real != src else []) + [f"-I{real}/.."]
@@ -243,11 +243,11 @@ def self_test(real):
         ("an include that is not declared", "desk", "task_desk.c", "includes:",
          lambda text: '#include "task/task_loop.h"\n' + text),
         ("a call to a module that is not declared", "port", "task_port.c", "links:",
-         lambda text: text + '\nvoid* CoopIdMap_Get(void const*, unsigned long long);\n'
-                             'void* CoopPort_Peek(void const* map);\n'
-                             'void* CoopPort_Peek(void const* map) { return CoopIdMap_Get(map, 1); }\n'),
+         lambda text: text + '\nvoid* TaskIdMap_Get(void const*, unsigned long long);\n'
+                             'void* TaskPort_Peek(void const* map);\n'
+                             'void* TaskPort_Peek(void const* map) { return TaskIdMap_Get(map, 1); }\n'),
         ("a mutable static", "dispatch", "task_dispatch.c", "statics:",
-         lambda text: text + "\nint CoopDispatch_Calls(void);\nint CoopDispatch_Calls(void) { static int calls; return ++calls; }\n"),
+         lambda text: text + "\nint TaskDispatch_Calls(void);\nint TaskDispatch_Calls(void) { static int calls; return ++calls; }\n"),
     ]
     missed = 0
     for what, name, file, expected, change in breaks:

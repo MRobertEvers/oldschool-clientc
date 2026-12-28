@@ -1,5 +1,5 @@
-#ifndef COOP_WORLD_H
-#define COOP_WORLD_H
+#ifndef TASK_WORLD_H
+#define TASK_WORLD_H
 
 /*
  * THE WORLD REBUILD, as two kinds of sealed task.
@@ -10,7 +10,7 @@
  *           (WorldBuilder_ZonePut), in one part. In any order, any number at
  *           once.
  *
- * What the window is, is on the game's shelf (CoopWorldWindow, by key), and
+ * What the window is, is on the game's shelf (TaskWorldWindow, by key), and
  * both kinds' input is its key. The builder that made the region is kept
  * beside it, on the loop that made it, and a zone made there uses it. A loop
  * that has not got it makes the region first, which gives the same: a builder
@@ -26,14 +26,14 @@
 
 #include <stdint.h>
 
-struct CoopWorldVarbit
+struct TaskWorldVarbit
 {
     int32_t basevar;
     int32_t startbit;
     int32_t endbit;
 };
 
-struct CoopWorldWindow
+struct TaskWorldWindow
 {
     /* Which cache, and the window (CACHE_LIBRARY_WINDOW). */
     struct CacheLibraryNeed need;
@@ -51,32 +51,32 @@ struct CoopWorldWindow
     int32_t varp_high_count;
     int32_t varbit_count;
     int32_t readbit[32];
-    CoopOffset varps;     /* int32_t */
-    CoopOffset varp_high; /* int32_t */
-    CoopOffset varbits;   /* struct CoopWorldVarbit */
+    TaskOffset varps;     /* int32_t */
+    TaskOffset varp_high; /* int32_t */
+    TaskOffset varbits;   /* struct TaskWorldVarbit */
 };
 
-struct CoopWorldRegionIn
+struct TaskWorldRegionIn
 {
     uint64_t window;
 };
 
-struct CoopWorldZoneIn
+struct TaskWorldZoneIn
 {
     uint64_t window;
     int32_t zone;
     int32_t reserved;
 };
 
-struct CoopWorldRegionOut
+struct TaskWorldRegionOut
 {
     /* WorldRegionReader's. */
-    CoopOffset bytes;
+    TaskOffset bytes;
     int32_t size;
     /* The locs of the window, and what they may turn into: int32_t. The game
      * has them too before it reads the region. */
     int32_t loc_count;
-    CoopOffset locs;
+    TaskOffset locs;
     /* The scene elements it takes. */
     int32_t elements;
     /* What it cost, for the timing lines. */
@@ -86,14 +86,14 @@ struct CoopWorldRegionOut
     int32_t models;
 };
 
-struct CoopWorldZoneOut
+struct TaskWorldZoneOut
 {
     /* WorldBuilder_ZoneGet's. */
-    CoopOffset bytes;
+    TaskOffset bytes;
     int32_t size;
 };
 
-struct CoopWorldState
+struct TaskWorldState
 {
     /* enum in task_world.c. */
     int at;
@@ -104,46 +104,46 @@ struct CoopWorldState
 };
 
 enum ToriRS_TaskStep
-CoopWorldRegion_Begin(struct CoopSealed* self);
+TaskWorldRegion_Begin(struct TaskSealed* self);
 
 enum ToriRS_TaskStep
-CoopWorldRegion_Step(struct CoopSealed* self);
+TaskWorldRegion_Step(struct TaskSealed* self);
 
 enum ToriRS_TaskStep
-CoopWorldZone_Begin(struct CoopSealed* self);
+TaskWorldZone_Begin(struct TaskSealed* self);
 
 enum ToriRS_TaskStep
-CoopWorldZone_Step(struct CoopSealed* self);
+TaskWorldZone_Step(struct TaskSealed* self);
 
 void
-CoopWorld_Free(void* state);
+TaskWorld_Free(void* state);
 
 void
-CoopWorld_Prepare(void);
+TaskWorld_Prepare(void);
 
 /* The largest window's builder and the records it is made from. A worker held
- * 53 MB at its most with that window made twice (coop_world_test memory). */
-#define COOP_WORLD_REGION_BYTES ((size_t)40 * 1024 * 1024)
+ * 53 MB at its most with that window made twice (task_world_test memory). */
+#define TASK_WORLD_REGION_BYTES ((size_t)40 * 1024 * 1024)
 
-#define COOP_WORLD_REGION_KIND                                                                     \
+#define TASK_WORLD_REGION_KIND                                                                     \
     { .name = "WorldRegion",                                                                       \
-      .state_bytes = sizeof(struct CoopWorldState),                                                \
-      .peak_bytes = COOP_WORLD_REGION_BYTES,                                                       \
+      .state_bytes = sizeof(struct TaskWorldState),                                                \
+      .peak_bytes = TASK_WORLD_REGION_BYTES,                                                       \
       .else_here = 1,                                                                              \
       .rounds_max = 4,                                                                             \
-      .begin = CoopWorldRegion_Begin,                                                              \
-      .step = CoopWorldRegion_Step,                                                                \
-      .free = CoopWorld_Free,                                                                      \
-      .prepare = CoopWorld_Prepare }
-#define COOP_WORLD_ZONE_KIND                                                                       \
+      .begin = TaskWorldRegion_Begin,                                                              \
+      .step = TaskWorldRegion_Step,                                                                \
+      .free = TaskWorld_Free,                                                                      \
+      .prepare = TaskWorld_Prepare }
+#define TASK_WORLD_ZONE_KIND                                                                       \
     { .name = "WorldZone",                                                                         \
-      .state_bytes = sizeof(struct CoopWorldState),                                                \
+      .state_bytes = sizeof(struct TaskWorldState),                                                \
       .peak_bytes = (size_t)1024 * 1024,                                                           \
-      .loop_bytes = COOP_WORLD_REGION_BYTES,                                                       \
+      .loop_bytes = TASK_WORLD_REGION_BYTES,                                                       \
       .else_here = 1,                                                                              \
       .rounds_max = 6,                                                                             \
-      .begin = CoopWorldZone_Begin,                                                                \
-      .step = CoopWorldZone_Step,                                                                  \
-      .free = CoopWorld_Free }
+      .begin = TaskWorldZone_Begin,                                                                \
+      .step = TaskWorldZone_Step,                                                                  \
+      .free = TaskWorld_Free }
 
 #endif

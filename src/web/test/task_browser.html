@@ -5,7 +5,7 @@
 <title>Sealed tasks in a browser</title>
 <!--
   task/test/task_web_test.c is this page's module; web/torirs_worker.js and
-  torirs_worker_module.wasm are the worker. Run by tools/web/coop_browser_test.mjs,
+  torirs_worker_module.wasm are the worker. Run by tools/web/task_browser_test.mjs,
   which serves this directory. Four runs of one set: on the page's thread, on the
   worker, on a worker killed half way, and on one of another build, which the page
   refuses. Ends with window.__done and window.__result. ?noworker=1 takes Worker
@@ -47,7 +47,7 @@ var Module = {
   torirsWorkerUrl: 'torirs_worker.js',
   onRuntimeInitialized: async () => {
     try {
-      const set = new Uint8Array(await (await fetch('coop_kinds_set.bin')).arrayBuffer());
+      const set = new Uint8Array(await (await fetch('task_kinds_set.bin')).arrayBuffer());
       const at = Module._malloc(set.length);
       Module.HEAPU8.set(set, at);
       const tasks = Module._cwt_load(at, set.length);
@@ -67,6 +67,6 @@ var Module = {
   },
 };
 </script>
-<script src="coop_web_test.js"></script>
+<script src="task_web_test.js"></script>
 </body>
 </html>

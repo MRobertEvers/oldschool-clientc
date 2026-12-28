@@ -324,8 +324,8 @@ app_later_queue_run_all(struct App* app)
 
     assert(app->later_queue.queue);
     assert(!app->later_queue.idle);
-    if( app->coop )
-        CoopBridge_Pump(app->coop, 0);
+    if( app->task_workers )
+        TaskWorkers_Pump(app->task_workers, 0);
     app->later_queue.idle = app_later_queue_pump_loads;
     app->later_queue.idle_ud = app;
     (void)TaskRunner_RunUntil(&app->later_queue, 0);

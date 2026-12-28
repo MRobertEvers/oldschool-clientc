@@ -35,7 +35,7 @@ waited_parked(
     if( task->park.kind == TORIRS_TASK_WAIT_READ )
         (void)Platform_IO_Expedite(app->load_queue.px, &ToriRS_IO_AskOfTrigger(task->park.trigger)->item);
     else
-        CoopBridge_WaitedFor(app->coop, task);
+        TaskWorkers_WaitedFor(app->task_workers, task);
 }
 
 void

@@ -66,7 +66,7 @@ App_RunSliced(struct App* app)
     }
     /* What has been made elsewhere since the frame began. */
     if( App_WorldStreaming(app) || app->world_job.pending || App_WorkerBusy(app) )
-        CoopBridge_Pump(app->coop, App_WorkerThreadAllowed(app));
+        TaskWorkers_Pump(app->task_workers, App_WorkerThreadAllowed(app));
     /* The world first, what is made of it on this thread, and the world again:
      * that may be what it waits for. */
     (void)app_slice_world(app);

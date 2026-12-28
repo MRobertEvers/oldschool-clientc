@@ -1,11 +1,11 @@
 /*
- * The bridge between sealed tasks and the client's task queues: a task that
+ * Sealed tasks on the client's task queues: a task that
  * awaits one is unsliced where it is needed now and sliced elsewhere; work on the
  * worker comes back when the worker may not be used, or when somebody cannot wait; each unit is asked of
  * the frame's ledger, where there is one. The work is real sound renders of
  * cache.osrs242.
  *
- *   make -C src test-coop-bridge [COOP_ROOT=<directory>]
+ *   make -C src test-task-workers [TASK_TEST_ROOT=<directory>]
  */
 #include "task/workers/task_workers.h"
 
@@ -33,7 +33,7 @@ struct Rig
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     int allowed;
 };
 
@@ -85,9 +85,9 @@ rig_open(
     runner_open(rig, &rig->background, TASK_RUNNER_ROLE_LATER);
     rig->worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(rig->worker);
-    rig->coop = CoopBridge_New(rig->background.queue, rig->parallel.queue, rig->worker);
+    rig->task_workers = TaskWorkers_New(rig->background.queue, rig->parallel.queue, rig->worker);
     rig->allowed = allowed;
-    CoopBridge_Pump(rig->coop, allowed);
+    TaskWorkers_Pump(rig->task_workers, allowed);
 }
 
 static void
@@ -96,7 +96,7 @@ rig_close(struct Rig* rig)
     runner_close(&rig->main);
     runner_close(&rig->parallel);
     runner_close(&rig->background);
-    CoopBridge_Free(rig->coop);
+    TaskWorkers_Free(rig->task_workers);
     ToriPlatform_WorkerThread_Free(rig->worker);
     PlatformX_IO_Free(rig->px);
 }
@@ -108,16 +108,16 @@ frame(struct Rig* rig)
     struct timespec const nap = { 0, 100000 };
     int steps = 0;
 
-    CoopBridge_Pump(rig->coop, rig->allowed);
+    TaskWorkers_Pump(rig->task_workers, rig->allowed);
     (void)TaskRunner_PumpToStandstill(&rig->parallel, 1 << 20, &steps);
     (void)TaskRunner_RunUntil(&rig->background, now_us(NULL) + 1000u);
     nanosleep(&nap, NULL);
 }
 
-static struct CoopParcel*
+static struct TaskParcel*
 sound(struct RSCache_Dat2DiskArchive const* archive)
 {
-    return CoopSoundRender_In(&g_profile, archive->data, archive->data_size);
+    return TaskSoundRender_In(&g_profile, archive->data, archive->data_size);
 }
 
 /* ---- a task that awaits ---------------------------------------------------- */
@@ -126,7 +126,7 @@ struct Awaiter
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     struct SealedAnswer answer;
     int* parts;
     int* steps;
@@ -136,10 +136,10 @@ struct Awaiter
 static void
 count_part(
     void* user,
-    struct CoopParcel* part)
+    struct TaskParcel* part)
 {
     ++*(int*)user;
-    CoopParcel_Free(part);
+    TaskParcel_Free(part);
 }
 
 static enum ToriRS_TaskStep
@@ -152,7 +152,7 @@ awaiter_step(
     ++*self->steps;
     PT_BEGIN(&self->pt);
     TASK_AWAIT_TASK(self,
-        CreateTask_SealedParts(self->coop, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(LONG_EFFECT), sound(g_long),
+        CreateTask_SealedParts(self->task_workers, TASK_KIND_SOUND_RENDER, TaskSoundRender_Share(LONG_EFFECT), sound(g_long),
             count_part, self->parts, &self->answer));
     PT_END(&self->pt);
 }
@@ -176,7 +176,7 @@ add_awaiter(
 
     self->task.vtable = &k_awaiter;
     strcpy(self->task.name, "Awaiter");
-    self->coop = rig->coop;
+    self->task_workers = rig->task_workers;
     self->parts = parts;
     self->steps = steps;
     PT_INIT(&self->pt);
@@ -196,7 +196,7 @@ test_await(void)
     add_awaiter(&rig, rig.main.queue, &parts[0], &steps[0]);
     (void)TaskRunner_PumpToStandstill(&rig.main, 1 << 20, &pumped);
     CHECK(parts[0] == 1 && steps[0] == 1 && !rig.main.queue->head, "on the main queue: done on the spot");
-    CHECK(CoopBridge_Stats(rig.coop).here == 1, "here, whatever the worker could do");
+    CHECK(TaskWorkers_Stats(rig.task_workers).here == 1, "here, whatever the worker could do");
     rig_close(&rig);
 
     rig_open(&rig, 0);
@@ -205,7 +205,7 @@ test_await(void)
     while( rig.parallel.queue->head && frames++ < 10000 )
         frame(&rig);
     CHECK(parts[1] == 2 && steps[1] == 4, "two awaiters, each stepped at its start and at its part");
-    CHECK(CoopBridge_Stats(rig.coop).here == 1, "of one render");
+    CHECK(TaskWorkers_Stats(rig.task_workers).here == 1, "of one render");
     CHECK(frames > 2, "which is sliced");
     /* Freed while it waits: its work is let go. */
     add_awaiter(&rig, rig.parallel.queue, &parts[1], &steps[1]);
@@ -214,7 +214,7 @@ test_await(void)
     CHECK(parts[1] == 2, "nothing more came");
 }
 
-/* What a wait between frames goes by (CoopBridge_WorkerBusy): the worker has it, and
+/* What a wait between frames goes by (TaskWorkers_Busy): the worker has it, and
  * once its last answer is taken, nothing is to be waited for. */
 static void
 test_worker_busy(void)
@@ -230,7 +230,7 @@ test_worker_busy(void)
     {
         frame(&rig);
         CHECK(
-            !CoopBridge_WorkerBusy(rig.coop),
+            !TaskWorkers_Busy(rig.task_workers),
             "a run that may not use the worker never has it busy");
     }
     rig_close(&rig);
@@ -241,17 +241,17 @@ test_worker_busy(void)
         rig_close(&rig);
         return;
     }
-    CHECK(!CoopBridge_WorkerBusy(rig.coop), "nothing was asked for");
+    CHECK(!TaskWorkers_Busy(rig.task_workers), "nothing was asked for");
     add_awaiter(&rig, rig.parallel.queue, &parts[1], &steps[1]);
     frame(&rig);
-    CHECK(CoopBridge_Stats(rig.coop).worker == 1, "the worker's");
-    while( CoopBridge_WorkerBusy(rig.coop) && pumps++ < 100000 )
+    CHECK(TaskWorkers_Stats(rig.task_workers).worker == 1, "the worker's");
+    while( TaskWorkers_Busy(rig.task_workers) && pumps++ < 100000 )
     {
         struct timespec const nap = { 0, 100000 };
 
         CHECK(steps[1] == 1, "no answer while it is busy");
         nanosleep(&nap, NULL);
-        CoopBridge_Pump(rig.coop, 1);
+        TaskWorkers_Pump(rig.task_workers, 1);
     }
     CHECK(pumps > 0, "it was busy");
     frame(&rig);
@@ -270,15 +270,15 @@ test_finish_now(void)
     {
         parts = 0;
         rig_open(&rig, allowed);
-        CHECK(!CoopBridge_FinishNow(rig.coop, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(LONG_EFFECT)),
+        CHECK(!TaskWorkers_FinishNow(rig.task_workers, TASK_KIND_SOUND_RENDER, TaskSoundRender_Share(LONG_EFFECT)),
             "nothing is under way");
         add_awaiter(&rig, rig.parallel.queue, &parts, &steps);
         {
             int pumped = 0;
             (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
         }
-        CHECK(parts == 0 && CoopBridge_Stats(rig.coop).worker == allowed, "under way, here or on the worker");
-        CHECK(CoopBridge_FinishNow(rig.coop, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(LONG_EFFECT)), "finished");
+        CHECK(parts == 0 && TaskWorkers_Stats(rig.task_workers).worker == allowed, "under way, here or on the worker");
+        CHECK(TaskWorkers_FinishNow(rig.task_workers, TASK_KIND_SOUND_RENDER, TaskSoundRender_Share(LONG_EFFECT)), "finished");
         CHECK(parts == 1 && !rig.parallel.queue->head, "and its awaiter has run to its end");
         for( int i = 0; i < 20; i++ )
             frame(&rig);
@@ -297,7 +297,7 @@ add_begun(
     struct SealedAnswer* answer)
 {
     struct ToriRS_Task* const maker =
-        CreateTask_SealedBegun(rig->coop, COOP_KIND_SOUND_RENDER, 0, sound(archive), answer);
+        CreateTask_SealedBegun(rig->task_workers, TASK_KIND_SOUND_RENDER, 0, sound(archive), answer);
 
     ToriRS_TaskQueue_Add(rig->background.queue, maker);
     return maker;
@@ -331,10 +331,10 @@ test_withdrawn(void)
         CHECK(ended == 3, "all three end");
         for( int i = 0; i < 3; i++ )
         {
-            CHECK(made[i].part && made[i].status == COOP_OK, "each with its result");
-            CoopParcel_Free(made[i].part);
+            CHECK(made[i].part && made[i].status == TASK_OK, "each with its result");
+            TaskParcel_Free(made[i].part);
         }
-        CHECK(!allowed || CoopBridge_Stats(rig.coop).worker > 0, "the worker was used");
+        CHECK(!allowed || TaskWorkers_Stats(rig.task_workers).worker > 0, "the worker was used");
         CHECK(ToriRS_TaskQueue_Empty(rig.background.queue), "nothing is left queued");
         /* One let go half way. */
         maker = add_begun(&rig, g_long, &made[3]);
@@ -351,7 +351,7 @@ struct Reader
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     struct SealedAnswer answer;
     int now;
     int at;
@@ -371,21 +371,21 @@ reader_step(
     for( self->at = 0; self->now && self->at < 2; self->at++ )
     {
         TASK_AWAIT_TASK(self,
-            CreateTask_SealedNow(self->coop, COOP_KIND_SAMPLE_DECODE, 0,
-                CoopSampleDecode_In(&g_profile, 0, &(struct CoopSampleId){ 1, self->samples[self->at] }, 1), &self->answer));
-        CHECK(self->answer.status == COOP_OK, "it ended well");
+            CreateTask_SealedNow(self->task_workers, TASK_KIND_SAMPLE_DECODE, 0,
+                TaskSampleDecode_In(&g_profile, 0, &(struct TaskSampleId){ 1, self->samples[self->at] }, 1), &self->answer));
+        CHECK(self->answer.status == TASK_OK, "it ended well");
         ++*self->parts;
-        CoopParcel_Free(self->answer.part);
+        TaskParcel_Free(self->answer.part);
         self->answer.part = NULL;
     }
     if( self->now )
         PT_EXIT(&self->pt);
     TASK_AWAIT_TASK(self,
-        CreateTask_SealedParts(self->coop, COOP_KIND_SAMPLE_DECODE, 0,
-            CoopSampleDecode_In(&g_profile, 0,
-                (struct CoopSampleId[2]){ { 1, self->samples[0] }, { 1, self->samples[1] } }, 2),
+        CreateTask_SealedParts(self->task_workers, TASK_KIND_SAMPLE_DECODE, 0,
+            TaskSampleDecode_In(&g_profile, 0,
+                (struct TaskSampleId[2]){ { 1, self->samples[0] }, { 1, self->samples[1] } }, 2),
             count_part, self->parts, &self->answer));
-    CHECK(self->answer.status == COOP_OK, "it ended well");
+    CHECK(self->answer.status == TASK_OK, "it ended well");
     PT_END(&self->pt);
 }
 
@@ -409,7 +409,7 @@ add_reader(
 
     self->task.vtable = &k_reader;
     strcpy(self->task.name, "Reader");
-    self->coop = rig->coop;
+    self->task_workers = rig->task_workers;
     self->now = now;
     self->samples[0] = a;
     self->samples[1] = b;
@@ -439,7 +439,7 @@ test_reads(struct RSCache_Dat2Disk* disk)
     CHECK(parts[0] == 0 && !ToriRS_TaskQueue_Empty(rig.background.queue), "sliced: its reads wait for the sliced queue's time");
     waiting = add_reader(&rig, 1, 2, 3, &parts[1]);
     (void)ToriRS_TaskQueue_RunTask(rig.parallel.queue, rig.parallel.pass, waiting);
-    CHECK(ToriRS_TaskChainFormat(waiting, chain, sizeof(chain)) == TORIRS_CHAIN_RUNNING && strstr(chain, "CoopRead"),
+    CHECK(ToriRS_TaskChainFormat(waiting, chain, sizeof(chain)) == TORIRS_CHAIN_RUNNING && strstr(chain, "SealedRead"),
         "it waits for the task that reads");
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
     CHECK(parts[1] == 2, "now: done in the pump it was started in");
@@ -448,7 +448,7 @@ test_reads(struct RSCache_Dat2Disk* disk)
     for( int i = 0; i < 4; i++ )
         frame(&rig);
     CHECK(parts[0] == 2, "and the other in its time");
-    CHECK(CoopBridge_Stats(rig.coop).reads == 3, "three effects between them, three reads");
+    CHECK(TaskWorkers_Stats(rig.task_workers).reads == 3, "three effects between them, three reads");
     CHECK(ToriRS_TaskQueue_Empty(rig.parallel.queue) && ToriRS_TaskQueue_Empty(rig.background.queue), "nothing is left queued");
     /* Freed with the reads of both queues still to be made. */
     (void)add_reader(&rig, 0, 4, 5, &parts[2]);
@@ -469,12 +469,12 @@ test_alone(struct RSCache_Dat2Disk* disk)
     rig.px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(rig.px, disk);
     runner_open(&rig, &rig.parallel, TASK_RUNNER_ROLE_LOAD);
-    rig.coop = CoopBridge_New(rig.parallel.queue, rig.parallel.queue, NULL);
+    rig.task_workers = TaskWorkers_New(rig.parallel.queue, rig.parallel.queue, NULL);
     (void)add_reader(&rig, 1, 1, 2, &parts);
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
     CHECK(parts == 2 && !rig.parallel.queue->head, "all of it on the one queue");
     runner_close(&rig.parallel);
-    CoopBridge_Free(rig.coop);
+    TaskWorkers_Free(rig.task_workers);
     PlatformX_IO_Free(rig.px);
 }
 
@@ -506,7 +506,7 @@ test_ledger(void)
         frames++;
     }
     CHECK(made.part, "it is made");
-    CoopParcel_Free(made.part);
+    TaskParcel_Free(made.part);
     CHECK(frames > 4 && frames < 100, "after it was passed over, and not for long");
     CHECK(!rig.background.queue->head, "nothing is left queued");
     rig_close(&rig);
@@ -519,7 +519,7 @@ struct Unpacked
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     struct SealedAnswer answer;
     uint64_t key;
     int* size;
@@ -531,16 +531,16 @@ unpacked_step(
     struct ToriRS_Pass* pass)
 {
     struct Unpacked* const self = (struct Unpacked*)task;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     (void)pass;
     PT_BEGIN(&self->pt);
     TASK_AWAIT_TASK(self,
         CreateTask_SealedNow(
-            self->coop, COOP_KIND_ARCHIVE_READ, 0, CoopArchiveRead_In(&self->key, 1), &self->answer));
+            self->task_workers, TASK_KIND_ARCHIVE_READ, 0, TaskArchiveRead_In(&self->key, 1), &self->answer));
     part = self->answer.part;
-    *self->size = COOP_PARCEL_READ_ROOT(part, struct CoopArchiveBytes)->size;
-    CoopParcel_Free(part);
+    *self->size = TASK_PARCEL_READ_ROOT(part, struct TaskArchiveBytes)->size;
+    TaskParcel_Free(part);
     PT_END(&self->pt);
 }
 
@@ -563,8 +563,8 @@ add_unpacked(
 
     self->task.vtable = &k_unpacked;
     strcpy(self->task.name, "Unpacked");
-    self->coop = rig->coop;
-    self->key = CoopArchiveBytes_Key(table, archive);
+    self->task_workers = rig->task_workers;
+    self->key = TaskArchiveBytes_Key(table, archive);
     self->size = size;
     PT_INIT(&self->pt);
     ToriRS_TaskQueue_Add(rig->parallel.queue, &self->task);
@@ -575,7 +575,7 @@ when(
     void* user,
     struct ToriRS_Task const* task)
 {
-    CHECK(CoopBridge_IsRead(task), "asked of the task that read it");
+    CHECK(TaskWorkers_IsRead(task), "asked of the task that read it");
     return *(int*)user;
 }
 
@@ -583,7 +583,7 @@ static struct ToriRS_Task*
 read_task(struct Rig* rig)
 {
     for( struct ToriRS_Task* task = rig->parallel.queue->head; task; task = task->next )
-        if( CoopBridge_IsRead(task) )
+        if( TaskWorkers_IsRead(task) )
             return task;
     return NULL;
 }
@@ -596,7 +596,7 @@ test_unpacking(
     struct RSCache_Dat2Disk* disk,
     int how)
 {
-    int patience = how > 0 ? COOP_WHEN_THERE_IS_TIME : COOP_NOW;
+    int patience = how > 0 ? TASK_WHEN_THERE_IS_TIME : TASK_NOW;
     int sizes[2] = { 0 };
     int small_first = 0;
     int frames = 0;
@@ -605,19 +605,19 @@ test_unpacking(
 
     rig_open(&rig, how == 2 || how == 4);
     PlatformX_IO_InitDat2Disk(rig.px, disk);
-    CoopBridge_SetPatience(rig.coop, when, &patience);
+    TaskWorkers_SetPatience(rig.task_workers, when, &patience);
     add_unpacked(&rig, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_LOCS, &sizes[0]);
     add_unpacked(&rig, RSCACHE_DAT2_TABLE_SPRITES, 0, &sizes[1]);
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
     CHECK((rig.parallel.queue->head == NULL) == (how == 0), "at once only what may not wait");
-    CHECK(CoopBridge_Unpacking(rig.coop) == (how == 0 ? 0 : 2), "the rest is being unpacked");
-    CHECK(CoopBridge_Stats(rig.coop).unpacks_sent == (how == 2 || how == 4), "the large one alone on the worker");
+    CHECK(TaskWorkers_Unpacking(rig.task_workers) == (how == 0 ? 0 : 2), "the rest is being unpacked");
+    CHECK(TaskWorkers_Stats(rig.task_workers).unpacks_sent == (how == 2 || how == 4), "the large one alone on the worker");
     if( how >= 3 )
     {
-        CoopBridge_WaitedFor(rig.coop, read_task(&rig));
+        TaskWorkers_WaitedFor(rig.task_workers, read_task(&rig));
         (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
         CHECK(sizes[0] > 2000000 && sizes[1] == 0, "the one it was asked of, and no other");
-        CoopBridge_WaitedFor(rig.coop, read_task(&rig));
+        TaskWorkers_WaitedFor(rig.task_workers, read_task(&rig));
         (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
         CHECK(!rig.parallel.queue->head, "without a frame");
     }
@@ -628,7 +628,7 @@ test_unpacking(
     }
     CHECK(sizes[0] > 2000000 && sizes[1] > 0, "both archives");
     CHECK(how != 1 || (small_first && frames > 3), "in slices, the small one past the large one");
-    CHECK(CoopBridge_Unpacking(rig.coop) == 0, "nothing is left");
+    CHECK(TaskWorkers_Unpacking(rig.task_workers) == 0, "nothing is left");
     rig_close(&rig);
 }
 
@@ -640,7 +640,7 @@ test_first_read_held(
     struct RSCache_Dat2Disk* disk,
     int allowed)
 {
-    int patience = COOP_WHEN_THERE_IS_TIME;
+    int patience = TASK_WHEN_THERE_IS_TIME;
     int size = 0;
     int frames = 0;
     int pumped = 0;
@@ -650,7 +650,7 @@ test_first_read_held(
 
     rig_open(&rig, allowed);
     PlatformX_IO_InitDat2Disk(rig.px, disk);
-    CoopBridge_SetPatience(rig.coop, when, &patience);
+    TaskWorkers_SetPatience(rig.task_workers, when, &patience);
     /* A frame that was over a second ago: it has room for no read. */
     Ledger_Init(&ledger, now_us, NULL);
     Ledger_Open(&ledger, now_us(NULL) - 1000000u, 16667);
@@ -664,7 +664,7 @@ test_first_read_held(
     (void)PlatformX_IO_BudgetScope(rig.px, PLATFORM_IO_SCOPE_FLUSH);
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &pumped);
     CHECK(PlatformX_IO_BudgetHeld(rig.px) == 0, "and answered");
-    CHECK(CoopBridge_Stats(rig.coop).unpacks_sent == allowed, "on the worker, if there is one");
+    CHECK(TaskWorkers_Stats(rig.task_workers).unpacks_sent == allowed, "on the worker, if there is one");
     for( ; rig.parallel.queue->head && frames < 10000; frames++ )
         frame(&rig);
     CHECK(size > 2000000, "the archive");
@@ -710,5 +710,5 @@ main(
     RSCache_Dat2DiskArchiveFree(g_long);
     RSCache_Dat2DiskArchiveFree(g_short);
     RSCache_Dat2DiskFree(disk);
-    return test_end("coop_bridge");
+    return test_end("task_workers");
 }

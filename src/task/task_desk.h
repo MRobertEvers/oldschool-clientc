@@ -1,12 +1,12 @@
-#ifndef COOP_DESK_H
-#define COOP_DESK_H
+#ifndef TASK_DESK_H
+#define TASK_DESK_H
 
 /*
  * DESK: how one owner of state starts sealed tasks and gets their results. The game
  * has one. It leaves RUN, URGENT and CANCEL in `out`, takes PARTs, and knows no loop,
  * no thread and no store.
  *
- * Who starts one waits for it: the parts go to its CoopAwait as they come. One task may
+ * Who starts one waits for it: the parts go to its TaskAwait as they come. One task may
  * serve several: the same `share` (not 0) of the same kind is one run. When the last of
  * them lets go, it is cancelled.
  *
@@ -21,13 +21,13 @@
 
 #include <stdint.h>
 
-#define COOP_AWAIT_MAX 8
+#define TASK_AWAIT_MAX 8
 
-struct CoopWaiter;
+struct TaskWaiter;
 
-/* What one waiter awaits: up to COOP_AWAIT_MAX tasks. Zeroed storage is one
+/* What one waiter awaits: up to TASK_AWAIT_MAX tasks. Zeroed storage is one
  * that awaits nothing. */
-struct CoopAwait
+struct TaskAwait
 {
     /* Tasks that have not ended. */
     int waiting;
@@ -36,83 +36,83 @@ struct CoopAwait
     {
         /* The task. */
         int id;
-        enum CoopStatus status;
+        enum TaskStatus status;
         /* Its parts so far, in order. */
-        struct CoopPort parts;
-        struct CoopWaiter* waiter;
-    } slots[COOP_AWAIT_MAX];
-    /* Something came since CoopDesk_NextWoken last said so. */
+        struct TaskPort parts;
+        struct TaskWaiter* waiter;
+    } slots[TASK_AWAIT_MAX];
+    /* Something came since TaskDesk_NextWoken last said so. */
     int woken;
-    struct CoopAwait* next_woken;
+    struct TaskAwait* next_woken;
 };
 
-struct CoopDesk
+struct TaskDesk
 {
     int owner;
     int next_id;
-    struct CoopIdMap tasks;
+    struct TaskIdMap tasks;
     /* By kind and share. */
-    struct CoopIdMap shared;
-    struct CoopAwait* first_woken;
-    struct CoopPort out;
+    struct TaskIdMap shared;
+    struct TaskAwait* first_woken;
+    struct TaskPort out;
 };
 
 void
-CoopDesk_Init(
-    struct CoopDesk* desk,
+TaskDesk_Init(
+    struct TaskDesk* desk,
     int owner);
 
 /* Takes `in`. Returns the slot of `await`. */
 int
-CoopDesk_Await(
-    struct CoopDesk* desk,
+TaskDesk_Await(
+    struct TaskDesk* desk,
     int kind,
     uint64_t share,
-    struct CoopParcel* in,
+    struct TaskParcel* in,
     int urgent,
-    struct CoopAwait* await);
+    struct TaskAwait* await);
 
 /* The task of `kind` with `share` that is under way, or 0. */
 int
-CoopDesk_Find(
-    struct CoopDesk const* desk,
+TaskDesk_Find(
+    struct TaskDesk const* desk,
     int kind,
     uint64_t share);
 
 /* Task `id` is waited for now. */
 void
-CoopDesk_Urgent(
-    struct CoopDesk* desk,
+TaskDesk_Urgent(
+    struct TaskDesk* desk,
     int id);
 
 /* `await` goes away: what it still waits for is let go, what came is freed. */
 void
-CoopDesk_LetGo(
-    struct CoopDesk* desk,
-    struct CoopAwait* await);
+TaskDesk_LetGo(
+    struct TaskDesk* desk,
+    struct TaskAwait* await);
 
 /* A PART. Takes its parcel. One for a task that was let go is dropped. */
 void
-CoopDesk_Take(
-    struct CoopDesk* desk,
-    struct CoopMsg part);
+TaskDesk_Take(
+    struct TaskDesk* desk,
+    struct TaskMsg part);
 
 /* An await that something came for since the last call, or NULL. */
-struct CoopAwait*
-CoopDesk_NextWoken(struct CoopDesk* desk);
+struct TaskAwait*
+TaskDesk_NextWoken(struct TaskDesk* desk);
 
 /* The next part of `slot` that has come, the caller's, or NULL. */
-struct CoopParcel*
-CoopAwait_TakePart(
-    struct CoopAwait* await,
+struct TaskParcel*
+TaskAwait_TakePart(
+    struct TaskAwait* await,
     int slot);
 
 /* Nothing is under way. */
 int
-CoopDesk_Idle(struct CoopDesk const* desk);
+TaskDesk_Idle(struct TaskDesk const* desk);
 
 /* Free everything. Nobody waits for anything any more. */
 void
-CoopDesk_Clear(struct CoopDesk* desk);
+TaskDesk_Clear(struct TaskDesk* desk);
 
 #endif

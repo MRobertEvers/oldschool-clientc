@@ -91,7 +91,7 @@ frame(struct ToriPlatform_WorkerThread* thread, unsigned colour, int wait_for_bo
 static void
 post(struct ToriPlatform_WorkerThread* thread, int what)
 {
-    struct CoopWire* const wire = CoopWire_New(0);
+    struct TaskWire* const wire = TaskWire_New(0);
 
     wire->what = what;
     ToriPlatform_WorkerThread_Post(thread, TORIPLATFORM_WORKER_CHANNEL_MONITOR, wire);
@@ -100,12 +100,12 @@ post(struct ToriPlatform_WorkerThread* thread, int what)
 static int
 answers(struct ToriPlatform_WorkerThread* thread)
 {
-    struct CoopWire* wire;
+    struct TaskWire* wire;
     int count = 0;
 
     while( (wire = ToriPlatform_WorkerThread_Take(thread, TORIPLATFORM_WORKER_CHANNEL_MONITOR)) )
     {
-        CoopWire_Free(wire);
+        TaskWire_Free(wire);
         count++;
     }
     return count;

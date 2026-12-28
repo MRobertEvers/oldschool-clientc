@@ -93,7 +93,7 @@ Task_Dat2ClientScriptLoad_Step(
 
     /* Only for a script no resident archive has: CreateTask looked. */
     TASK_AWAIT_STORE(
-        task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CLIENTSCRIPT, task->script_id));
+        task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CLIENTSCRIPT, task->script_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive )
         script = clientscript_from_archive(task->bc, task->script_id, archive);

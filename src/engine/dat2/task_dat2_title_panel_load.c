@@ -106,7 +106,7 @@ Task_Dat2TitlePanelLoad_Step(
     /* Decoded here: it is one picture a session, which the boot is waiting for,
      * and a sealed task would put a JPEG decoder in the worker for it. */
     TASK_AWAIT_STORE(
-        task, &task->bc->base, &task->read, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_BINARY, task->archive_id));
+        task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_BINARY, task->archive_id));
     archive = StoreRead_Dat2(&task->read);
     if( archive && task->kind == DAT2_TITLE_PANEL_WIDE_PNG )
         sprite = ToriRS_TitleWidePanelFromPng(archive->data, archive->data_size);

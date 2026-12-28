@@ -95,7 +95,7 @@ say(
 
 /* The answer about `textures` and `sequences`, beside the records; for a window,
  * about the materials too. */
-static struct CoopParcel*
+static struct TaskParcel*
 answer(
     struct CacheLibraryTask const* self,
     int const* textures,
@@ -117,54 +117,54 @@ answer(
                                      .failed = self->out.failed_count };
     struct CacheLibrarySaid* const said =
         ToriMem_Alloc(ToriMem_Assets(), (said_max + 1u) * sizeof(*said));
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
-    struct CoopParcel* have;
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
+    struct TaskParcel* have;
 
     assert(hd || !window);
     assert(said);
     if( said_max > 0u )
         head.said_count = say(self, said);
-    head.said = CoopLayout_Add(&layout, (size_t)head.said_count * sizeof(*said));
+    head.said = TaskLayout_Add(&layout, (size_t)head.said_count * sizeof(*said));
     if( window )
         head.hd_count = hd_materials(library, hd);
     head.textures =
-        CoopLayout_Add(&layout, (size_t)texture_count * sizeof(struct CacheLibraryTexture));
+        TaskLayout_Add(&layout, (size_t)texture_count * sizeof(struct CacheLibraryTexture));
     head.sequences =
-        CoopLayout_Add(&layout, (size_t)sequence_count * sizeof(struct CacheLibrarySequence));
-    head.hd = CoopLayout_Add(&layout, (size_t)head.hd_count * sizeof(*hd));
-    head.locs = CoopLayout_Add(&layout, (size_t)head.loc_count * sizeof(int32_t));
-    have = CoopParcel_New(&layout);
-    CoopParcel_Write(have, at, &head, sizeof(head));
-    CoopParcel_Write(have, head.said, said, (size_t)head.said_count * sizeof(*said));
+        TaskLayout_Add(&layout, (size_t)sequence_count * sizeof(struct CacheLibrarySequence));
+    head.hd = TaskLayout_Add(&layout, (size_t)head.hd_count * sizeof(*hd));
+    head.locs = TaskLayout_Add(&layout, (size_t)head.loc_count * sizeof(int32_t));
+    have = TaskParcel_New(&layout);
+    TaskParcel_Write(have, at, &head, sizeof(head));
+    TaskParcel_Write(have, head.said, said, (size_t)head.said_count * sizeof(*said));
     ToriMem_Free(ToriMem_Assets(), said);
     for( int i = 0; i < texture_count; i++ )
-        COOP_PARCEL_AT(have, head.textures, struct CacheLibraryTexture)
+        TASK_PARCEL_AT(have, head.textures, struct CacheLibraryTexture)
     [i] = texture_of(library, textures[i]);
     for( int i = 0; i < sequence_count; i++ )
-        COOP_PARCEL_AT(have, head.sequences, struct CacheLibrarySequence)
+        TASK_PARCEL_AT(have, head.sequences, struct CacheLibrarySequence)
     [i] = sequence_of(library, sequences[i]);
     if( window )
-        CoopParcel_Write(have, head.hd, hd, (size_t)head.hd_count * sizeof(*hd));
+        TaskParcel_Write(have, head.hd, hd, (size_t)head.hd_count * sizeof(*hd));
     for( int i = 0; i < head.loc_count; i++ )
-        COOP_PARCEL_AT(have, head.locs, int32_t)[i] = self->out.locs[i];
+        TASK_PARCEL_AT(have, head.locs, int32_t)[i] = self->out.locs[i];
     ToriMem_Free(ToriMem_Assets(), hd);
     return have;
 }
 
 /* The answer to a list of records: the textures and sequences among them. */
-static struct CoopParcel*
+static struct TaskParcel*
 answer_records(struct CacheLibraryTask const* self)
 {
     struct CacheLibraryNeed const* const need = CacheLibraryTask_Need(self);
     struct CacheLibraryRecord const* const records =
-        COOP_PARCEL_READ_AT(self->msg.parcel, need->records, struct CacheLibraryRecord);
+        TASK_PARCEL_READ_AT(self->msg.parcel, need->records, struct CacheLibraryRecord);
     size_t const n = (size_t)need->record_count + 1u;
     int* const textures = ToriMem_Alloc(ToriMem_Assets(), n * sizeof(int));
     int* const sequences = ToriMem_Alloc(ToriMem_Assets(), n * sizeof(int));
     int texture_count = 0;
     int sequence_count = 0;
-    struct CoopParcel* have;
+    struct TaskParcel* have;
 
     assert(textures);
     assert(sequences);
@@ -217,7 +217,7 @@ load_all(struct CacheLibraryTask* self)
 {
     struct CacheLibraryNeed const* const need = CacheLibraryTask_Need(self);
     struct CacheLibraryRecord const* const records =
-        COOP_PARCEL_READ_AT(self->msg.parcel, need->records, struct CacheLibraryRecord);
+        TASK_PARCEL_READ_AT(self->msg.parcel, need->records, struct CacheLibraryRecord);
     struct CacheLibraryRecord* const loaded =
         ToriMem_Alloc(ToriMem_Assets(), ((size_t)need->record_count + 1u) * sizeof(*loaded));
     int count = 0;
@@ -309,7 +309,7 @@ CacheLibrary_LookAtStore(struct CacheLibrary* library)
 static void
 client_meet(
     struct CacheLibrary* library,
-    struct CoopMsg msg,
+    struct TaskMsg msg,
     int* join)
 {
     (void)CacheLibraryTask_Add(library, library->queue, &k_client_vtable, msg, join);

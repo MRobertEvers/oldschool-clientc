@@ -16,7 +16,7 @@
  *     byte for byte, with the same lead-in (ToriRS_SoundFromRSCache on a bank
  *     decoded apart): the record's encode and decode lose nothing;
  *   - with every slice already over when it is given, the render does at
- *     most two units of work (COOP_SOUND_RENDER_STEP_SAMPLES each) per
+ *     most two units of work (TASK_SOUND_RENDER_STEP_SAMPLES each) per
  *     step, for every effect: a count, not a clock;
  *   - nothing is left on either queue.
  *
@@ -110,7 +110,7 @@ struct Lane
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     int threads;
 };
 
@@ -151,9 +151,9 @@ lane_open(
      * the platform's worker. */
     lane->worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(lane->worker);
-    lane->coop = CoopBridge_New(lane->background.queue, lane->parallel.queue, lane->worker);
-    CacheProvider_SetCoop(lane->provider, lane->coop);
-    CoopBridge_Pump(lane->coop, 0);
+    lane->task_workers = TaskWorkers_New(lane->background.queue, lane->parallel.queue, lane->worker);
+    CacheProvider_SetTaskWorkers(lane->provider, lane->task_workers);
+    TaskWorkers_Pump(lane->task_workers, 0);
     return 1;
 }
 
@@ -163,7 +163,7 @@ lane_close(struct Lane* lane)
     dat1_buildcache_free(lane->bc);
     runner_free(&lane->parallel);
     runner_free(&lane->background);
-    CoopBridge_Free(lane->coop);
+    TaskWorkers_Free(lane->task_workers);
     ToriPlatform_WorkerThread_Free(lane->worker);
     PlatformX_IO_Free(lane->px);
     RSCache_Dat1DiskFree(lane->disk);
@@ -178,7 +178,7 @@ frame(
 {
     int steps = 0;
 
-    CoopBridge_Pump(lane->coop, lane->threads);
+    TaskWorkers_Pump(lane->task_workers, lane->threads);
     (void)TaskRunner_PumpToStandstill(&lane->parallel, 1 << 20, &steps);
     (void)TaskRunner_RunUntil(&lane->background, slice_end_us);
     /* What the slice finished, its loads install now (app_later_queue_pass). */
@@ -286,7 +286,7 @@ test_a_detached_render(
     {
         int steps = 0;
 
-        CoopBridge_Pump(lane.coop, lane.threads);
+        TaskWorkers_Pump(lane.task_workers, lane.threads);
         (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
         if( lane.parallel.queue->sealed )
             ran_on_asset_queue = 1;
@@ -303,7 +303,7 @@ test_a_detached_render(
     CHECK(!lane.parallel.queue->head && !lane.background.queue->head, "work left after %d frames", frames);
     CHECK(!ran_on_asset_queue, "the render was on the asset queue");
     if( threads )
-        CHECK(CoopBridge_Stats(lane.coop).worker == 1, "the render did not go to the thread");
+        CHECK(TaskWorkers_Stats(lane.task_workers).worker == 1, "the render did not go to the thread");
     else
         CHECK(render_frames > 1, "effect %d's render was on the later queue for %d frame(s), not sliced", id,
             render_frames);
@@ -365,7 +365,7 @@ test_every_effect_is_the_one_call_render(char const* root)
 }
 
 /* How many units of work the render of `effect` is: the RSCache_SoundRenderStep
- * calls, of COOP_SOUND_RENDER_STEP_SAMPLES each, it takes to finish, from
+ * calls, of TASK_SOUND_RENDER_STEP_SAMPLES each, it takes to finish, from
  * the effect trimmed as the loader trims it. 0 for an effect with no audible
  * tone (no render). */
 static int
@@ -384,7 +384,7 @@ render_units(
         return 0;
     do
         units++;
-    while( !RSCache_SoundRenderStep(render, COOP_SOUND_RENDER_STEP_SAMPLES) );
+    while( !RSCache_SoundRenderStep(render, TASK_SOUND_RENDER_STEP_SAMPLES) );
     RSCache_SoundRenderFree(render);
     return units;
 }
@@ -395,7 +395,7 @@ render_units(
 
 /* MODE B: every background slice already over when it is given, so the
  * render may do at most RENDER_UNITS_PER_STEP units of work
- * (COOP_SOUND_RENDER_STEP_SAMPLES samples, the slice asked after each) per
+ * (TASK_SOUND_RENDER_STEP_SAMPLES samples, the slice asked after each) per
  * frame. Over every effect the bank holds, the frames the render steps in
  * cover its units at that rate: a render that stops asking whether the slice
  * is spent, or asks after more than a unit, finishes in fewer frames, and
@@ -405,7 +405,7 @@ render_units(
  * time on the longest step, which a loaded machine broke (1.09 and 1.29 ms
  * in 2 of 4 runs at load ~20: macOS puts a busy machine's threads on its
  * efficiency cores) without anything having changed; the step's time is
- * still printed. What one unit costs is COOP_SOUND_RENDER_STEP_SAMPLES's
+ * still printed. What one unit costs is TASK_SOUND_RENDER_STEP_SAMPLES's
  * to state (engine/torirs_sound_from_rscache.h). */
 static void
 test_units_per_step(char const* root)
@@ -450,7 +450,7 @@ test_units_per_step(char const* root)
             /* frame(), with the render counted where it is about to step:
              * after the asset queue (which hands it over) and before the
              * later queue's slice. */
-            CoopBridge_Pump(lane.coop, lane.threads);
+            TaskWorkers_Pump(lane.task_workers, lane.threads);
             (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
             if( lane.background.queue->sealed->count > 0 )
                 render_frames++;

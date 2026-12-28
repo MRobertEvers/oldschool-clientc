@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /*
- * Run the sealed tasks' browser test (web/test/coop_browser.html) in headless
+ * Run the sealed tasks' browser test (web/test/task_browser.html) in headless
  * Google Chrome, over the DevTools protocol, and print what the page found.
  *
- *   node tools/web/coop_browser_test.mjs <dir> [out.json]
+ *   node tools/web/task_browser_test.mjs <dir> [out.json]
  *
- * <dir> holds the page, coop_web_test.js/.wasm, torirs_worker.js,
- * torirs_worker_module.js/.wasm and coop_kinds_set.bin, which make
- * test-coop-kinds writes: `make -C src PLATFORM=web OPT=1
- * PLATFORM_TARGET=<dir>/torirs.js web-coop-test` puts the others there.
+ * <dir> holds the page, task_web_test.js/.wasm, torirs_worker.js,
+ * torirs_worker_module.js/.wasm and task_kinds_set.bin, which make
+ * test-task-kinds writes: `make -C src PLATFORM=web OPT=1
+ * PLATFORM_TARGET=<dir>/torirs.js web-task-test` puts the others there.
  * Exit 1 when a check fails.
  */
 import fs from 'node:fs';
@@ -82,7 +82,7 @@ const report = {};
 const c = await openChrome();
 try {
   report.browser = c.browser;
-  const url = `http://127.0.0.1:${httpPort}/coop_browser.html`;
+  const url = `http://127.0.0.1:${httpPort}/task_browser.html`;
   report.withWorker = await runPage(c, url);
   failures = failures.concat(check(report.withWorker, ['page', 'worker', 'killed', 'stale']));
   report.noWorker = await runPage(c, url + '?noworker=1');
@@ -98,5 +98,5 @@ report.failures = failures;
 const text = JSON.stringify(report, null, 1);
 if (outPath) { fs.writeFileSync(outPath, text + '\n'); }
 console.log(text);
-console.log(failures.length ? `coop browser test: ${failures.length} failure(s)` : 'coop browser test: OK');
+console.log(failures.length ? `task browser test: ${failures.length} failure(s)` : 'task browser test: OK');
 process.exitCode = failures.length ? 1 : 0;

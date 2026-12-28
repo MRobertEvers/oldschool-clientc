@@ -7,16 +7,16 @@
 #include <string.h>
 
 /* The other side's copy; this side's is overwritten first. */
-static struct CoopMsg
-crossed(struct CoopMsg msg)
+static struct TaskMsg
+crossed(struct TaskMsg msg)
 {
     if( msg.parcel )
     {
-        struct CoopParcel* const theirs = CoopParcel_Copy(msg.parcel);
+        struct TaskParcel* const theirs = TaskParcel_Copy(msg.parcel);
 
         assert(msg.parcel->holders == 1u);
         memset(msg.parcel + 1, 0xDB, msg.parcel->size - sizeof(*msg.parcel));
-        CoopParcel_Free(msg.parcel);
+        TaskParcel_Free(msg.parcel);
         msg.parcel = theirs;
     }
     return msg;
@@ -26,16 +26,16 @@ crossed(struct CoopMsg msg)
 
 struct ShuffledLoop
 {
-    struct CoopLoop loop;
-    struct CoopPort in;
-    struct CoopPort out;
+    struct TaskLoop loop;
+    struct TaskPort in;
+    struct TaskPort out;
     int dead;
 };
 
 struct Shuffled
 {
-    struct CoopCarrier carrier;
-    struct ShuffledLoop loops[COOP_KINDS_MAX];
+    struct TaskCarrier carrier;
+    struct ShuffledLoop loops[TASK_KINDS_MAX];
     uint32_t random;
 };
 
@@ -50,27 +50,27 @@ draw(
 
 static void
 shuffled_send(
-    struct CoopCarrier* carrier,
-    struct CoopMsg msg)
+    struct TaskCarrier* carrier,
+    struct TaskMsg msg)
 {
     struct ShuffledLoop* const to = &((struct Shuffled*)carrier)->loops[msg.loop];
 
     if( to->dead )
-        CoopParcel_Free(msg.parcel);
+        TaskParcel_Free(msg.parcel);
     else
-        CoopPort_Put(&to->in, crossed(msg));
+        TaskPort_Put(&to->in, crossed(msg));
 }
 
 static int
 shuffled_take(
-    struct CoopCarrier* carrier,
+    struct TaskCarrier* carrier,
     int* loop,
-    struct CoopMsg* msg)
+    struct TaskMsg* msg)
 {
     struct Shuffled* const self = (struct Shuffled*)carrier;
 
     for( int i = 1; i <= carrier->workers; i++ )
-        if( CoopPort_Take(&self->loops[i].out, msg) )
+        if( TaskPort_Take(&self->loops[i].out, msg) )
         {
             *loop = i;
             return 1;
@@ -80,74 +80,74 @@ shuffled_take(
 
 static int
 shuffled_alive(
-    struct CoopCarrier* carrier,
+    struct TaskCarrier* carrier,
     int loop)
 {
     return !((struct Shuffled*)carrier)->loops[loop].dead;
 }
 
-struct CoopCarrier*
+struct TaskCarrier*
 SimShuffled_New(
     int workers,
-    struct CoopSealedKind const* kinds,
+    struct TaskSealedKind const* kinds,
     int kind_count,
     uint32_t seed)
 {
     struct Shuffled* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
 
     assert(self);
-    self->carrier = (struct CoopCarrier){ workers, shuffled_send, shuffled_take, shuffled_alive };
+    self->carrier = (struct TaskCarrier){ workers, shuffled_send, shuffled_take, shuffled_alive };
     self->random = seed * 7919u + 1u;
     for( int i = 1; i <= workers; i++ )
-        CoopLoop_Init(&self->loops[i].loop, kinds, kind_count, 4096);
+        TaskLoop_Init(&self->loops[i].loop, kinds, kind_count, 4096);
     return &self->carrier;
 }
 
 void
-SimShuffled_Go(struct CoopCarrier* carrier)
+SimShuffled_Go(struct TaskCarrier* carrier)
 {
     struct Shuffled* const self = (struct Shuffled*)carrier;
 
     for( int n = (int)draw(self, 40); n > 0; n-- )
     {
         struct ShuffledLoop* const at = &self->loops[1u + draw(self, (uint32_t)carrier->workers)];
-        struct CoopMsg msg;
-        struct CoopRun* run;
+        struct TaskMsg msg;
+        struct TaskRun* run;
 
         if( at->dead )
             continue;
-        if( draw(self, 2) && CoopPort_Take(&at->in, &msg) )
-            CoopLoop_Take(&at->loop, msg);
-        run = CoopLoop_Next(&at->loop, 0, draw(self, 4));
+        if( draw(self, 2) && TaskPort_Take(&at->in, &msg) )
+            TaskLoop_Take(&at->loop, msg);
+        run = TaskLoop_Next(&at->loop, 0, draw(self, 4));
         if( run && draw(self, 4) )
-            CoopLoop_Step(&at->loop, run);
-        if( draw(self, 2) && CoopPort_Take(&at->loop.out, &msg) )
-            CoopPort_Put(&at->out, crossed(msg));
+            TaskLoop_Step(&at->loop, run);
+        if( draw(self, 2) && TaskPort_Take(&at->loop.out, &msg) )
+            TaskPort_Put(&at->out, crossed(msg));
     }
 }
 
 void
 SimShuffled_Kill(
-    struct CoopCarrier* carrier,
+    struct TaskCarrier* carrier,
     int loop)
 {
     struct ShuffledLoop* const at = &((struct Shuffled*)carrier)->loops[loop];
 
     at->dead = 1;
-    CoopLoop_Clear(&at->loop);
-    CoopPort_Clear(&at->in);
+    TaskLoop_Clear(&at->loop);
+    TaskPort_Clear(&at->in);
 }
 
 void
-SimShuffled_Free(struct CoopCarrier* carrier)
+SimShuffled_Free(struct TaskCarrier* carrier)
 {
     struct Shuffled* const self = (struct Shuffled*)carrier;
 
     for( int i = 1; i <= carrier->workers; i++ )
     {
-        CoopLoop_Clear(&self->loops[i].loop);
-        CoopPort_Clear(&self->loops[i].in);
-        CoopPort_Clear(&self->loops[i].out);
+        TaskLoop_Clear(&self->loops[i].loop);
+        TaskPort_Clear(&self->loops[i].in);
+        TaskPort_Clear(&self->loops[i].out);
     }
     ToriMem_Free(ToriMem_Assets(), self);
 }
@@ -159,17 +159,17 @@ struct Worker
     pthread_t thread;
     pthread_mutex_t lock;
     pthread_cond_t wake;
-    struct CoopPort in;
-    struct CoopPort out;
+    struct TaskPort in;
+    struct TaskPort out;
     int stop;
     int joined;
-    struct CoopLoop loop;
+    struct TaskLoop loop;
 };
 
 struct Threads
 {
-    struct CoopCarrier carrier;
-    struct Worker workers[COOP_KINDS_MAX];
+    struct TaskCarrier carrier;
+    struct Worker workers[TASK_KINDS_MAX];
 };
 
 /* The whole of a worker: take what came, run a unit, hand on what it left. */
@@ -177,8 +177,8 @@ static void*
 worker_main(void* arg)
 {
     struct Worker* const self = arg;
-    struct CoopRun* run = NULL;
-    struct CoopMsg msg;
+    struct TaskRun* run = NULL;
+    struct TaskMsg msg;
 
     for( ;; )
     {
@@ -190,45 +190,45 @@ worker_main(void* arg)
             pthread_mutex_unlock(&self->lock);
             break;
         }
-        while( CoopPort_Take(&self->in, &msg) )
-            CoopLoop_Take(&self->loop, msg);
+        while( TaskPort_Take(&self->in, &msg) )
+            TaskLoop_Take(&self->loop, msg);
         pthread_mutex_unlock(&self->lock);
-        run = CoopLoop_Next(&self->loop, 0, 0);
+        run = TaskLoop_Next(&self->loop, 0, 0);
         if( run )
-            CoopLoop_Step(&self->loop, run);
+            TaskLoop_Step(&self->loop, run);
         pthread_mutex_lock(&self->lock);
-        while( CoopPort_Take(&self->loop.out, &msg) )
-            CoopPort_Put(&self->out, crossed(msg));
+        while( TaskPort_Take(&self->loop.out, &msg) )
+            TaskPort_Put(&self->out, crossed(msg));
         pthread_mutex_unlock(&self->lock);
-        run = CoopLoop_Next(&self->loop, 0, 0);
+        run = TaskLoop_Next(&self->loop, 0, 0);
     }
-    CoopLoop_Clear(&self->loop);
+    TaskLoop_Clear(&self->loop);
     ToriMem_ThreadExit();
     return NULL;
 }
 
 static void
 threads_send(
-    struct CoopCarrier* carrier,
-    struct CoopMsg msg)
+    struct TaskCarrier* carrier,
+    struct TaskMsg msg)
 {
     struct Worker* const to = &((struct Threads*)carrier)->workers[msg.loop];
 
     msg = crossed(msg);
     pthread_mutex_lock(&to->lock);
     if( to->stop )
-        CoopParcel_Free(msg.parcel);
+        TaskParcel_Free(msg.parcel);
     else
-        CoopPort_Put(&to->in, msg);
+        TaskPort_Put(&to->in, msg);
     pthread_cond_signal(&to->wake);
     pthread_mutex_unlock(&to->lock);
 }
 
 static int
 threads_take(
-    struct CoopCarrier* carrier,
+    struct TaskCarrier* carrier,
     int* loop,
-    struct CoopMsg* msg)
+    struct TaskMsg* msg)
 {
     struct Threads* const self = (struct Threads*)carrier;
     int got = 0;
@@ -236,7 +236,7 @@ threads_take(
     for( int i = 1; i <= carrier->workers && !got; i++ )
     {
         pthread_mutex_lock(&self->workers[i].lock);
-        got = CoopPort_Take(&self->workers[i].out, msg);
+        got = TaskPort_Take(&self->workers[i].out, msg);
         pthread_mutex_unlock(&self->workers[i].lock);
         *loop = i;
     }
@@ -245,29 +245,29 @@ threads_take(
 
 static int
 threads_alive(
-    struct CoopCarrier* carrier,
+    struct TaskCarrier* carrier,
     int loop)
 {
     return !((struct Threads*)carrier)->workers[loop].joined;
 }
 
-struct CoopCarrier*
+struct TaskCarrier*
 SimThreads_New(
     int workers,
-    struct CoopSealedKind const* kinds,
+    struct TaskSealedKind const* kinds,
     int kind_count)
 {
     struct Threads* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
 
     assert(self);
-    self->carrier = (struct CoopCarrier){ workers, threads_send, threads_take, threads_alive };
+    self->carrier = (struct TaskCarrier){ workers, threads_send, threads_take, threads_alive };
     for( int i = 1; i <= workers; i++ )
     {
         struct Worker* const at = &self->workers[i];
 
         pthread_mutex_init(&at->lock, NULL);
         pthread_cond_init(&at->wake, NULL);
-        CoopLoop_Init(&at->loop, kinds, kind_count, 4096);
+        TaskLoop_Init(&at->loop, kinds, kind_count, 4096);
         pthread_create(&at->thread, NULL, worker_main, at);
     }
     return &self->carrier;
@@ -275,7 +275,7 @@ SimThreads_New(
 
 void
 SimThreads_Kill(
-    struct CoopCarrier* carrier,
+    struct TaskCarrier* carrier,
     int loop)
 {
     struct Worker* const at = &((struct Threads*)carrier)->workers[loop];
@@ -291,15 +291,15 @@ SimThreads_Kill(
 }
 
 void
-SimThreads_Free(struct CoopCarrier* carrier)
+SimThreads_Free(struct TaskCarrier* carrier)
 {
     struct Threads* const self = (struct Threads*)carrier;
 
     for( int i = 1; i <= carrier->workers; i++ )
     {
         SimThreads_Kill(carrier, i);
-        CoopPort_Clear(&self->workers[i].in);
-        CoopPort_Clear(&self->workers[i].out);
+        TaskPort_Clear(&self->workers[i].in);
+        TaskPort_Clear(&self->workers[i].out);
         pthread_cond_destroy(&self->workers[i].wake);
         pthread_mutex_destroy(&self->workers[i].lock);
     }

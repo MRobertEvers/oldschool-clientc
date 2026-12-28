@@ -2,40 +2,40 @@
  * The world rebuild's sealed tasks (task/kinds/task_world.h), read into a scene
  * as the game reads them: the same bytes wherever they were made.
  *
- *   coop_world_test <directory holding cache.osrs242> [zone_x,zone_z ...]
+ *   task_world_test <directory holding cache.osrs242> [zone_x,zone_z ...]
  *       Twelve scenes, each with its region and zones made here, on the worker,
  *       and on the worker in a shuffled order. WRW_PARTS=<prefix>: the scenes'
  *       bytes, for tools/world_build_hash.py to hold to the committed hashes.
  *
- *   coop_world_test <directory> events
+ *   task_world_test <directory> events
  *       A newer window takes the place of one under way; the worker's store
  *       has nothing; the cache changes; the worker dies before the region,
  *       after it, and with zones half made; there is none.
  *
- *   coop_world_test <directory> memory
+ *   task_world_test <directory> memory
  *       What the worker holds at its most, and one that may hold too little.
  *
- *   coop_world_test <directory> xtea
+ *   task_world_test <directory> xtea
  *       cache.osrs231, whose locs are encrypted: a worker whose store has no
  *       key, has the keys, and has a wrong one; and the same with no key at all.
  *
- *   coop_world_test <directory> nowhere
+ *   task_world_test <directory> nowhere
  *       Windows beside map squares that the cache does not have, one of them an
  *       instance's: the worker's, as any other.
  *
- *   coop_world_test <directory> threads
+ *   task_world_test <directory> threads
  *       A region and its zones made here while the worker makes others: for
  *       ThreadSanitizer.
  *
- *   coop_world_test <directory> skeletal [worker]
+ *   task_world_test <directory> skeletal [worker]
  *       A window whose locs play skeletal sequences: made without their matrices,
  *       which are asked for when a loc stands there, whatever came or went while
  *       its zone was on its way.
  *
- *   coop_world_test <directory> time [worker]
+ *   task_world_test <directory> time [worker]
  *       Four hundred rebuilds of two scenes, to run under a profiler.
  *
- *   make -C src test-coop-world [COOP_ROOT=<directory>]
+ *   make -C src test-task-world [TASK_TEST_ROOT=<directory>]
  */
 #include "task/workers/task_workers.h"
 #include "task/kinds/task_world.h"
@@ -90,7 +90,7 @@ struct Game
     struct CacheProvider* provider;
     struct Assets* assets;
     struct ToriPlatform_WorkerThread* thread;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     struct CacheLibrary* library;
     /* The library is told of no scene: every sequence is absent, as the
      * committed scenes were made. */
@@ -128,7 +128,7 @@ struct Rebuild
     uint64_t window;
     struct SealedAnswer region_answer;
     struct ToriRS_Task* region_maker;
-    struct CoopParcel* region;
+    struct TaskParcel* region;
     /* The live side, as the client has it. */
     struct ToriDraw_Scene* scene;
     struct VarPManager varps;
@@ -155,14 +155,14 @@ struct Rebuild
 static double
 now_ms(void)
 {
-    return (double)CoopClock_NowUs() / 1000.0;
+    return (double)TaskClock_NowUs() / 1000.0;
 }
 
 static uint64_t
 now_us(void* user)
 {
     (void)user;
-    return CoopClock_NowUs();
+    return TaskClock_NowUs();
 }
 
 /* ---- the game --------------------------------------------------------------- */
@@ -184,7 +184,7 @@ game_open(
     game->disk = RSCache_Dat2DiskNewFromDirectory(game->dir);
     if( !game->disk )
     {
-        printf("coop_world_test: no cache at %s\n", game->dir);
+        printf("task_world_test: no cache at %s\n", game->dir);
         exit(2);
     }
     RSCache_Dat2DiskSetProfile(game->disk, &game->profile);
@@ -230,14 +230,14 @@ game_open(
             ToriPlatform_WorkerThread_SetHeapLimit(game->thread, worker_heap);
         ToriPlatform_WorkerThread_Start(game->thread);
     }
-    game->coop = CoopBridge_New(game->runner.queue, game->runner.queue, game->thread);
-    CacheProvider_SetCoop(game->provider, game->coop);
+    game->task_workers = TaskWorkers_New(game->runner.queue, game->runner.queue, game->thread);
+    CacheProvider_SetTaskWorkers(game->provider, game->task_workers);
     game->library =
         CacheLibrary_NewClient(game->provider, game->px, &game->no_scene, game->runner.queue);
-    CoopBridge_SetLibrary(game->coop, game->library);
+    TaskWorkers_SetLibrary(game->task_workers, game->library);
     /* The worker's room is known from the first pump. */
     if( game->thread )
-        CoopBridge_Pump(game->coop, 1);
+        TaskWorkers_Pump(game->task_workers, 1);
 }
 
 static void
@@ -246,7 +246,7 @@ game_close(struct Game* game)
     g_lost |= game->thread && ToriPlatform_WorkerThread_Lost(game->thread);
     ToriRS_TaskQueue_Free(game->runner.queue);
     ToriRS_Pass_Free(game->runner.pass);
-    CoopBridge_Free(game->coop);
+    TaskWorkers_Free(game->task_workers);
     CacheLibrary_Free(game->library);
     ToriPlatform_WorkerThread_Free(game->thread);
     Assets_Free(game->assets);
@@ -262,8 +262,8 @@ frame(struct Game* game)
     struct timespec const nap = { 0, 50000 };
 
     if( game->thread )
-        CoopBridge_Pump(game->coop, game->worker);
-    (void)TaskRunner_RunUntil(&game->runner, CoopClock_NowUs() + 4000u);
+        TaskWorkers_Pump(game->task_workers, game->worker);
+    (void)TaskRunner_RunUntil(&game->runner, TaskClock_NowUs() + 4000u);
     nanosleep(&nap, NULL);
 }
 
@@ -284,7 +284,7 @@ instance_of(struct CacheLibraryNeed* need)
                     level << 24 | (need->zone_x - 6 + x) << 14 | (need->zone_z - 6 + z) << 3;
 }
 
-static struct CoopParcel*
+static struct TaskParcel*
 window_parcel(
     struct Rebuild const* self,
     int zone_x,
@@ -292,17 +292,17 @@ window_parcel(
 {
     struct Game const* const game = self->game;
     struct WorldBuilder const* const live = self->live;
-    struct CoopWorldWindow head = { .kind = WORLD_BUILD_CENTERZONE,
+    struct TaskWorldWindow head = { .kind = WORLD_BUILD_CENTERZONE,
                                     .lowmem = live->lowmem,
                                     .lowmem_level = live->lowmem_level,
                                     .loc_occluders_off = live->loc_occluders_off,
                                     .ground_decor_blocks_inactive =
                                         live->ground_decor_blocks_inactive };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
-    struct CoopParcel* parcel;
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
+    struct TaskParcel* parcel;
 
-    head.need = (struct CacheLibraryNeed){ .cache = { .profile = CoopProfile_Of(
+    head.need = (struct CacheLibraryNeed){ .cache = { .profile = TaskCacheProfile_Of(
                                                           &game->profile) },
                                            .what = CACHE_LIBRARY_WINDOW,
                                            .zone_x = zone_x,
@@ -326,24 +326,24 @@ window_parcel(
         instance_of(&head.need);
     }
     memcpy(head.readbit, self->varps.readbit, sizeof(head.readbit));
-    head.varps = CoopLayout_Add(&layout, 0);
-    head.varp_high = CoopLayout_Add(&layout, 0);
-    head.varbits = CoopLayout_Add(&layout, 0);
-    parcel = CoopParcel_New(&layout);
-    CoopParcel_Write(parcel, at, &head, sizeof(head));
+    head.varps = TaskLayout_Add(&layout, 0);
+    head.varp_high = TaskLayout_Add(&layout, 0);
+    head.varbits = TaskLayout_Add(&layout, 0);
+    parcel = TaskParcel_New(&layout);
+    TaskParcel_Write(parcel, at, &head, sizeof(head));
     return parcel;
 }
 
 static void
 region_start(struct Rebuild* self)
 {
-    struct CoopWorldRegionIn const in = { self->window };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(in));
-    struct CoopParcel* const parcel = CoopParcel_New(&layout);
+    struct TaskWorldRegionIn const in = { self->window };
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(in));
+    struct TaskParcel* const parcel = TaskParcel_New(&layout);
 
-    CoopParcel_Write(parcel, at, &in, sizeof(in));
-    self->region_maker = CreateTask_SealedBegun(self->game->coop, COOP_KIND_WORLD_REGION, 0, parcel, &self->region_answer);
+    TaskParcel_Write(parcel, at, &in, sizeof(in));
+    self->region_maker = CreateTask_SealedBegun(self->game->task_workers, TASK_KIND_WORLD_REGION, 0, parcel, &self->region_answer);
     ToriRS_TaskQueue_Add(self->game->runner.queue, self->region_maker);
 }
 
@@ -364,8 +364,8 @@ rebuild_ready(
     self->world = World_New();
     VarPManager_Init(&self->varps);
     self->live = WorldBuilder_New(self->world, game->provider, self->scene, &self->varps);
-    self->window = COOP_KEY_SHELF | (uint64_t)++game->windows;
-    CoopBridge_Shelve(game->coop, self->window, window_parcel(self, zone_x, zone_z));
+    self->window = TASK_KEY_SHELF | (uint64_t)++game->windows;
+    TaskWorkers_Shelve(game->task_workers, self->window, window_parcel(self, zone_x, zone_z));
     return self;
 }
 
@@ -389,7 +389,7 @@ rebuild_free(struct Rebuild* self)
     for( int i = 0; i < AT_ONCE; i++ )
         if( self->makers[i] && !self->answers[i].ended )
             ToriRS_TaskQueue_Remove(self->game->runner.queue, self->makers[i]);
-    CoopBridge_Unshelve(self->game->coop, self->window);
+    TaskWorkers_Unshelve(self->game->task_workers, self->window);
     free(self->places);
     WorldRegionReader_End(&self->reader);
     ToriDraw_SceneClearPool(self->scene, self->live->static_pool);
@@ -404,9 +404,9 @@ rebuild_free(struct Rebuild* self)
 static void
 region_locs(struct Rebuild* self)
 {
-    struct CoopWorldRegionOut const* const head =
-        COOP_PARCEL_READ_ROOT(self->region, struct CoopWorldRegionOut);
-    int32_t const* const locs = COOP_PARCEL_READ_AT(self->region, head->locs, int32_t);
+    struct TaskWorldRegionOut const* const head =
+        TASK_PARCEL_READ_ROOT(self->region, struct TaskWorldRegionOut);
+    int32_t const* const locs = TASK_PARCEL_READ_AT(self->region, head->locs, int32_t);
     int pending = 0;
 
     for( int i = 0; i < head->loc_count; i++ )
@@ -424,8 +424,8 @@ region_locs(struct Rebuild* self)
 static void
 region_read(struct Rebuild* self)
 {
-    struct CoopWorldRegionOut const* const head =
-        COOP_PARCEL_READ_ROOT(self->region, struct CoopWorldRegionOut);
+    struct TaskWorldRegionOut const* const head =
+        TASK_PARCEL_READ_ROOT(self->region, struct TaskWorldRegionOut);
     struct World* const world = World_New();
     struct WorldBuilder* const staged =
         WorldBuilder_New(world, self->game->provider, self->scene, &self->varps);
@@ -435,7 +435,7 @@ region_read(struct Rebuild* self)
 
     self->failed = head->failed;
     WorldRegionReader_Begin(
-        reader, COOP_PARCEL_READ_AT(self->region, head->bytes, void), (size_t)head->size);
+        reader, TASK_PARCEL_READ_AT(self->region, head->bytes, void), (size_t)head->size);
     places = reader->side * reader->side;
     none = calloc((size_t)places, sizeof(*none));
     self->places = calloc((size_t)places, sizeof(*self->places));
@@ -450,7 +450,7 @@ region_read(struct Rebuild* self)
     free(none);
     WorldBuilder_Free(staged);
     World_Free(world);
-    CoopParcel_Free(self->region);
+    TaskParcel_Free(self->region);
     self->region = NULL;
 }
 
@@ -473,15 +473,15 @@ zone_start(
     int at,
     int zone)
 {
-    struct CoopWorldZoneIn const in = { .window = self->window, .zone = zone };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const offset = CoopLayout_Add(&layout, sizeof(in));
-    struct CoopParcel* const parcel = CoopParcel_New(&layout);
+    struct TaskWorldZoneIn const in = { .window = self->window, .zone = zone };
+    struct TaskLayout layout = { 0 };
+    TaskOffset const offset = TaskLayout_Add(&layout, sizeof(in));
+    struct TaskParcel* const parcel = TaskParcel_New(&layout);
 
-    CoopParcel_Write(parcel, offset, &in, sizeof(in));
+    TaskParcel_Write(parcel, offset, &in, sizeof(in));
     self->answers[at] = (struct SealedAnswer){ 0 };
     self->makers[at] =
-        CreateTask_SealedBegun(self->game->coop, COOP_KIND_WORLD_ZONE, 0, parcel, &self->answers[at]);
+        CreateTask_SealedBegun(self->game->task_workers, TASK_KIND_WORLD_ZONE, 0, parcel, &self->answers[at]);
     ToriRS_TaskQueue_Add(self->game->runner.queue, self->makers[at]);
 }
 
@@ -513,8 +513,8 @@ zones_step(struct Rebuild* self)
     for( int i = 0; i < AT_ONCE; i++ )
     {
         struct SealedAnswer* const answer = &self->answers[i];
-        struct CoopParcel* part;
-        struct CoopWorldZoneOut const* head;
+        struct TaskParcel* part;
+        struct TaskWorldZoneOut const* head;
 
         if( !self->makers[i] && self->next < self->place_count )
             zone_start(self, i, self->places[self->next++]);
@@ -522,9 +522,9 @@ zones_step(struct Rebuild* self)
             continue;
         part = answer->part;
         assert(part);
-        head = COOP_PARCEL_READ_ROOT(part, struct CoopWorldZoneOut);
-        zone_read(self, COOP_PARCEL_READ_AT(part, head->bytes, void), (size_t)head->size);
-        CoopParcel_Free(part);
+        head = TASK_PARCEL_READ_ROOT(part, struct TaskWorldZoneOut);
+        zone_read(self, TASK_PARCEL_READ_AT(part, head->bytes, void), (size_t)head->size);
+        TaskParcel_Free(part);
         self->makers[i] = NULL;
         self->landed++;
     }
@@ -563,15 +563,15 @@ rebuild(
     struct Way const* way)
 {
     double const t0 = now_ms();
-    struct CoopBridgeStats const before = CoopBridge_Stats(game->coop);
+    struct TaskWorkersStats const before = TaskWorkers_Stats(game->task_workers);
     struct Rebuild* self;
-    struct CoopBridgeStats after;
+    struct TaskWorkersStats after;
     struct Bytes bytes = { 0 };
     int killed = way->kill_at == NOT_KILLED || way->kill_at <= WORKER_MAY_REFUSE;
 
     game->worker = way->worker && game->thread;
     if( game->thread )
-        CoopBridge_Pump(game->coop, game->worker);
+        TaskWorkers_Pump(game->task_workers, game->worker);
     self = rebuild_open(game, zone_x, zone_z);
     if( way->kill_at == KILLED_AT_THE_REGION )
     {
@@ -596,7 +596,7 @@ rebuild(
         frame(game);
     }
     self->whole_ms = now_ms() - t0;
-    after = CoopBridge_Stats(game->coop);
+    after = TaskWorkers_Stats(game->task_workers);
     printf(
         "  %-22s region %6.1f ms, whole %6.1f ms | zones %3d | here %3d, worker %3d, again %3d, "
         "asked %d\n",
@@ -796,13 +796,13 @@ events_run(char const* root)
         rebuild(&game, 401, 428, &(struct Way){ "an empty store", 1, 0, NOT_KILLED }),
         "an empty store");
     CHECK(
-        CoopBridge_Stats(game.coop).run_again > 100 &&
-            CoopBridge_Stats(game.coop).lacked == CoopBridge_Stats(game.coop).run_again &&
-            CoopBridge_Stats(game.coop).lacked_what != 0,
+        TaskWorkers_Stats(game.task_workers).run_again > 100 &&
+            TaskWorkers_Stats(game.task_workers).lacked == TaskWorkers_Stats(game.task_workers).run_again &&
+            TaskWorkers_Stats(game.task_workers).lacked_what != 0,
         "the worker lacked it all, and that is counted, with its kind");
     game.store = NULL;
     same(&want, rebuild(&game, 401, 428, &k_worker), "the store again");
-    CoopBridge_CacheChanged(game.coop);
+    TaskWorkers_CacheChanged(game.task_workers);
     same(
         &want,
         rebuild(&game, 401, 428, &(struct Way){ "the cache changed", 1, 0, NOT_KILLED }),
@@ -856,7 +856,7 @@ made_there(
     game_open(&game, root, cache, 0, 1);
     want = rebuild(&game, zone_x, zone_z, &k_here);
     same(&want, rebuild(&game, zone_x, zone_z, &k_worker), cache);
-    CHECK(CoopBridge_Stats(game.coop).run_again == 0, "nothing the worker lacked was with the client");
+    CHECK(TaskWorkers_Stats(game.task_workers).run_again == 0, "nothing the worker lacked was with the client");
     free(want.at);
     game_close(&game);
 }
@@ -889,7 +889,7 @@ xtea_run(char const* root)
     char file[1400];
     struct Bytes want = { 0 };
 
-    snprintf(derived, sizeof(derived), "%s/coop_world_xtea_%d", P_tmpdir, (int)getpid());
+    snprintf(derived, sizeof(derived), "%s/task_world_xtea_%d", P_tmpdir, (int)getpid());
     snprintf(command, sizeof(command), "rm -rf '%s' && mkdir -p '%s'", derived, derived);
     if( system(command) != 0 )
         abort();
@@ -910,7 +910,7 @@ xtea_run(char const* root)
             rebuild(&game, 402, 400, &(struct Way){ k_phases[phase], 1, 0, NOT_KILLED }),
             k_phases[phase]);
         CHECK(
-            CoopBridge_Stats(game.coop).run_again == 0,
+            TaskWorkers_Stats(game.task_workers).run_again == 0,
             "a key it has not, or has wrong, the worker is given");
         game_close(&game);
     }
@@ -1181,6 +1181,6 @@ main(
         ToriMem_DumpTree(stdout);
         CHECK(0, "something was not freed");
     }
-    printf("coop_world_test: %s\n", g_failures ? "FAILED" : "OK");
+    printf("task_world_test: %s\n", g_failures ? "FAILED" : "OK");
     return g_failures ? 1 : 0;
 }

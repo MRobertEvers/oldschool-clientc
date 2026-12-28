@@ -36,7 +36,7 @@ struct CacheLibraryRecords
     struct Dat2BuildCache* buildcache;
     struct CacheProvider* provider;
     /* The loaders' own sealed decodes, on this thread. */
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     struct ToriPlatform_WorkerIOExec* exec;
     /* Tasks that are being given records of it, or hold some. */
     int users;
@@ -59,15 +59,15 @@ records_open(struct CacheLibraryCache const* cache)
     budgets.map_square_keep = KEEP_SQUARES;
     budgets.location_keep = KEEP_LOCS;
     self->cache = *cache;
-    self->profile = CoopProfile_Bind(&cache->profile);
+    self->profile = TaskCacheProfile_Bind(&cache->profile);
     self->queue = ToriRS_TaskQueue_New();
     self->pass = ToriRS_Pass_New();
     self->assets = Assets_New(ToriRS_TaskQueue_Triggers(self->queue));
     self->buildcache = dat2_buildcache_new();
     self->provider = dat2_buildcache_as_provider(self->buildcache);
-    self->coop = CoopBridge_New(self->queue, self->queue, NULL);
+    self->task_workers = TaskWorkers_New(self->queue, self->queue, NULL);
     CacheProvider_SetAssetQueue(self->provider, self->queue);
-    CacheProvider_SetCoop(self->provider, self->coop);
+    CacheProvider_SetTaskWorkers(self->provider, self->task_workers);
     CacheProvider_SetProfile(self->provider, &self->profile);
     CacheProvider_SetBudgets(self->provider, &budgets);
     Dat2BuildCache_AttachAssets(self->buildcache, self->assets);
@@ -83,7 +83,7 @@ records_close(struct CacheLibraryRecords* self)
      * what is left on it, the table, the provider. */
     Assets_Close(self->assets);
     ToriRS_TaskQueue_Free(self->queue);
-    CoopBridge_Free(self->coop);
+    TaskWorkers_Free(self->task_workers);
     ToriRS_Pass_Free(self->pass);
     Assets_Free(self->assets);
     dat2_buildcache_free(self->buildcache);
@@ -200,7 +200,7 @@ static uint64_t
 now_us(void* ud)
 {
     (void)ud;
-    return CoopClock_NowUs();
+    return TaskClock_NowUs();
 }
 
 static int
@@ -230,7 +230,7 @@ pass(
         if( task->parked )
             continue;
         /* The first pass gives each its unit; after that the clock decides. */
-        if( ran && deadline_us && CoopClock_NowUs() >= deadline_us )
+        if( ran && deadline_us && TaskClock_NowUs() >= deadline_us )
             break;
         ran = 1;
         if( ToriRS_TaskQueue_RunTurn(self->queue, self->pass, task, 1) != TORIRS_STEP_DONE )
@@ -254,7 +254,7 @@ records_step(
     slice->spent = 0;
     slice->sliced = deadline_us != 0;
     while( pass(self, deadline_us) && self->queue->head &&
-           !(deadline_us && CoopClock_NowUs() >= deadline_us) )
+           !(deadline_us && TaskClock_NowUs() >= deadline_us) )
         continue;
     slice->deadline_us = 0;
     slice->spent = 0;
@@ -356,15 +356,15 @@ ask_client(struct CacheLibraryTask* self)
         lacking_max(self) + (size_t)(self->out.texture_count + self->out.seq_count);
     struct CacheLibraryNeed const* const need = CacheLibraryTask_Need(self);
     struct CacheLibraryNeed ask = { .cache = need->cache, .what = CACHE_LIBRARY_RECORDS };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(ask));
-    struct CoopMsg msg = self->msg;
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(ask));
+    struct TaskMsg msg = self->msg;
     struct CacheLibraryRecord* records;
     int count;
 
-    ask.records = CoopLayout_Add(&layout, n * sizeof(*records));
-    msg.parcel = CoopParcel_New(&layout);
-    records = COOP_PARCEL_AT(msg.parcel, ask.records, struct CacheLibraryRecord);
+    ask.records = TaskLayout_Add(&layout, n * sizeof(*records));
+    msg.parcel = TaskParcel_New(&layout);
+    records = TASK_PARCEL_AT(msg.parcel, ask.records, struct CacheLibraryRecord);
     count = put_lacking(self, records);
     self->stale = count > 0 && count >= self->lacking && self->rounds > 0 ? self->stale + 1 : 0;
     self->lacking = count;
@@ -372,18 +372,18 @@ ask_client(struct CacheLibraryTask* self)
         records + count, ASSET_KIND_TEXTURE, self->out.textures, self->out.texture_count);
     count += put_records(records + count, ASSET_KIND_SEQUENCE, self->out.seqs, self->out.seq_count);
     ask.record_count = count;
-    CoopParcel_Write(msg.parcel, at, &ask, sizeof(ask));
+    TaskParcel_Write(msg.parcel, at, &ask, sizeof(ask));
     self->rounds++;
-    CoopParcel_Free(self->told);
+    TaskParcel_Free(self->told);
     self->told = NULL;
     ToriRS_Trigger_Prime(&self->answered, &self->library->client);
-    CoopPort_Put(&self->library->needs, msg);
+    TaskPort_Put(&self->library->needs, msg);
 }
 
 void
 CacheLibraryWorker_Told(
     struct CacheLibrary* library,
-    struct CoopMsg msg)
+    struct TaskMsg msg)
 {
     struct CacheLibraryTask* self = library->tasks;
 
@@ -400,9 +400,9 @@ static void
 take_word(struct CacheLibraryTask* self)
 {
     struct CacheLibraryHave const* const told =
-        COOP_PARCEL_READ_ROOT(self->told, struct CacheLibraryHave);
+        TASK_PARCEL_READ_ROOT(self->told, struct CacheLibraryHave);
     struct CacheLibrarySaid const* const said =
-        COOP_PARCEL_READ_AT(self->told, told->said, struct CacheLibrarySaid);
+        TASK_PARCEL_READ_AT(self->told, told->said, struct CacheLibrarySaid);
     size_t const n = (size_t)(self->nowhere_count + told->said_count) + 1u;
 
     self->nowhere =
@@ -441,16 +441,16 @@ lacks(
 }
 
 /* What the client told, and the gather's own part. */
-static struct CoopParcel*
+static struct TaskParcel*
 answer(struct CacheLibraryTask const* self)
 {
     struct CacheLibraryHave const none = { 0 };
     struct CacheLibraryHave const* const told =
-        self->told ? COOP_PARCEL_READ_ROOT(self->told, struct CacheLibraryHave) : &none;
+        self->told ? TASK_PARCEL_READ_ROOT(self->told, struct CacheLibraryHave) : &none;
     struct CacheLibraryHave head = *told;
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
-    struct CoopParcel* have;
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
+    struct TaskParcel* have;
 
     head.loc_count = self->out.loc_count;
     head.model_count = self->out.model_count;
@@ -460,32 +460,32 @@ answer(struct CacheLibraryTask const* self)
     head.failed = self->nowhere_count;
     head.rounds = self->rounds;
     head.textures =
-        CoopLayout_Add(&layout, (size_t)head.texture_count * sizeof(struct CacheLibraryTexture));
+        TaskLayout_Add(&layout, (size_t)head.texture_count * sizeof(struct CacheLibraryTexture));
     head.sequences =
-        CoopLayout_Add(&layout, (size_t)head.sequence_count * sizeof(struct CacheLibrarySequence));
-    head.hd = CoopLayout_Add(&layout, (size_t)head.hd_count * sizeof(int32_t));
-    head.locs = CoopLayout_Add(&layout, (size_t)head.loc_count * sizeof(int32_t));
-    have = CoopParcel_New(&layout);
-    CoopParcel_Write(have, at, &head, sizeof(head));
+        TaskLayout_Add(&layout, (size_t)head.sequence_count * sizeof(struct CacheLibrarySequence));
+    head.hd = TaskLayout_Add(&layout, (size_t)head.hd_count * sizeof(int32_t));
+    head.locs = TaskLayout_Add(&layout, (size_t)head.loc_count * sizeof(int32_t));
+    have = TaskParcel_New(&layout);
+    TaskParcel_Write(have, at, &head, sizeof(head));
     if( self->told )
     {
-        CoopParcel_Write(
+        TaskParcel_Write(
             have,
             head.textures,
-            COOP_PARCEL_READ_AT(self->told, told->textures, void),
+            TASK_PARCEL_READ_AT(self->told, told->textures, void),
             (size_t)head.texture_count * sizeof(struct CacheLibraryTexture));
-        CoopParcel_Write(
+        TaskParcel_Write(
             have,
             head.sequences,
-            COOP_PARCEL_READ_AT(self->told, told->sequences, void),
+            TASK_PARCEL_READ_AT(self->told, told->sequences, void),
             (size_t)head.sequence_count * sizeof(struct CacheLibrarySequence));
-        CoopParcel_Write(
+        TaskParcel_Write(
             have,
             head.hd,
-            COOP_PARCEL_READ_AT(self->told, told->hd, void),
+            TASK_PARCEL_READ_AT(self->told, told->hd, void),
             (size_t)head.hd_count * sizeof(int32_t));
     }
-    CoopParcel_Write(have, head.locs, self->out.locs, (size_t)head.loc_count * sizeof(int32_t));
+    TaskParcel_Write(have, head.locs, self->out.locs, (size_t)head.loc_count * sizeof(int32_t));
     return have;
 }
 
@@ -513,7 +513,7 @@ worker_step(
             CacheLibraryTask_Ask(
                 self,
                 records->assets,
-                COOP_PARCEL_READ_AT(
+                TASK_PARCEL_READ_AT(
                     self->msg.parcel,
                     CacheLibraryTask_Need(self)->records,
                     struct CacheLibraryRecord),
@@ -549,10 +549,10 @@ static struct ToriRS_TaskVTable k_worker_vtable = { .step = worker_step, .free =
 void
 CacheLibraryWorker_Meet(
     struct CacheLibrary* library,
-    struct CoopMsg msg)
+    struct TaskMsg msg)
 {
     struct CacheLibraryRecords* const records =
-        records_of(library, &COOP_PARCEL_READ_ROOT(msg.parcel, struct CacheLibraryNeed)->cache);
+        records_of(library, &TASK_PARCEL_READ_ROOT(msg.parcel, struct CacheLibraryNeed)->cache);
     struct CacheLibraryTask* const self =
         CacheLibraryTask_Add(library, records->queue, &k_worker_vtable, msg, NULL);
 

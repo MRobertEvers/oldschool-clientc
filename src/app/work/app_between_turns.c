@@ -62,8 +62,8 @@ app_take_arrivals(struct App* app)
         ToriRS_IO_Settle(app->load_queue.pass->door);
     if( app->worker_thread )
         ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, allowed);
-    if( app->coop )
-        CoopBridge_Pump(app->coop, allowed);
+    if( app->task_workers )
+        TaskWorkers_Pump(app->task_workers, allowed);
 }
 
 /*

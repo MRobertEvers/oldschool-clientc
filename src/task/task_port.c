@@ -6,9 +6,9 @@
 #include <string.h>
 
 void
-CoopPort_Put(
-    struct CoopPort* port,
-    struct CoopMsg msg)
+TaskPort_Put(
+    struct TaskPort* port,
+    struct TaskMsg msg)
 {
     assert(port);
     assert(msg.type != 0);
@@ -33,9 +33,9 @@ CoopPort_Put(
 }
 
 int
-CoopPort_Take(
-    struct CoopPort* port,
-    struct CoopMsg* msg)
+TaskPort_Take(
+    struct TaskPort* port,
+    struct TaskMsg* msg)
 {
     assert(port);
     assert(msg);
@@ -48,13 +48,13 @@ CoopPort_Take(
 }
 
 void
-CoopPort_Clear(struct CoopPort* port)
+TaskPort_Clear(struct TaskPort* port)
 {
-    struct CoopMsg msg;
+    struct TaskMsg msg;
 
     assert(port);
-    while( CoopPort_Take(port, &msg) )
-        CoopParcel_Free(msg.parcel);
+    while( TaskPort_Take(port, &msg) )
+        TaskParcel_Free(msg.parcel);
     ToriMem_Free(ToriMem_Assets(), port->items);
     memset(port, 0, sizeof(*port));
 }
