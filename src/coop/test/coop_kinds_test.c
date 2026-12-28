@@ -445,6 +445,7 @@ same_on_worker(
     int again;
     int ended;
     int differ = 0;
+    int const half_way = kill_at >= 0 && kill_at <= set->case_count / 2;
 
     while( (ended = KindsRun_Step(run)) < set->case_count )
     {
@@ -468,7 +469,9 @@ same_on_worker(
     printf("%s: %d on the worker, %d here, %d run again; %d of %d differ\n", what, worker, here, again, differ,
         set->case_count);
     CHECK(worker > 0, "the worker was used");
-    CHECK((again > 0) == (ToriPlatform_WorkerThread_Lost(thread) != 0), "what a lost worker had is run again");
+    CHECK(again == 0 || ToriPlatform_WorkerThread_Lost(thread) != 0, "nothing is run again but what a lost worker had");
+    /* It may have ended its last tasks before it died; half way it has not. */
+    CHECK(again > 0 || !half_way, "what a lost worker had is run again");
     KindsRun_Free(run);
     CoopCarrierPlatform_Free(carrier);
     ToriPlatform_WorkerThread_Free(thread);
