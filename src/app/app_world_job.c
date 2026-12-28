@@ -1483,7 +1483,7 @@ App_RunSliced(struct App* app)
         (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
     }
     /* What has been made elsewhere since the frame began. */
-    if( App_WorldStreaming(app) || app->world_job.pending )
+    if( App_WorldStreaming(app) || app->world_job.pending || App_WorkerBusy(app) )
         CoopBridge_Pump(app->coop, App_WorkerThreadAllowed(app));
     /* The world first, what is made of it on this thread, and the world again:
      * that may be what it waits for. */
@@ -1498,6 +1498,13 @@ App_SlicedWaits(struct App const* app)
     assert(app);
     return app->background_runner.queue->head || RS_Pending_Working(app->pending) ||
            Platform_IO_BudgetHeld(app->frame_runner.px) > 0 || App_WorldStreaming(app);
+}
+
+bool
+App_WorkerBusy(struct App const* app)
+{
+    assert(app);
+    return app->coop && CoopBridge_WorkerBusy(app->coop);
 }
 
 /* Nothing on the screen to keep smooth: the boot, a world that is not there

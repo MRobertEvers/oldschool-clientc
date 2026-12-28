@@ -673,6 +673,13 @@ CoopBridge_Pump(
 }
 
 int
+CoopBridge_WorkerBusy(struct CoopBridge const* bridge)
+{
+    assert(bridge);
+    return bridge->hub.dispatch.loops[WORKER].job_count > 0;
+}
+
+int
 CoopBridge_Owns(
     struct CoopBridge const* bridge,
     struct ToriRS_Task const* task)

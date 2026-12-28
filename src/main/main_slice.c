@@ -4,7 +4,8 @@
  * (ledger/ledger.h, App::ledger); this is when it runs, and in what order.
  *
  * NATIVE: after the present, before the loop's wait (MainPacing_Wait), up to
- * when the next frame is due; and again between the naps of a wait for a read.
+ * when the next frame is due; and again between the naps of a wait for a read, and of
+ * one while the worker makes something.
  *
  * THE BROWSER: in a message posted at the end of the animation frame, not in
  * the frame's callback. The browser composites when the callback returns, so

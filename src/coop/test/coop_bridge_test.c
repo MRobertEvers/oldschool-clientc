@@ -231,6 +231,51 @@ test_await(void)
     CHECK(parts[1] == 2, "nothing more came");
 }
 
+/* What a wait between frames goes by (CoopBridge_WorkerBusy): the worker has it, and
+ * once its last answer is taken, nothing is to be waited for. */
+static void
+test_worker_busy(void)
+{
+    struct Rig rig;
+    int parts[2] = { 0 };
+    int steps[2] = { 0 };
+    int pumps = 0;
+
+    rig_open(&rig, 0);
+    add_awaiter(&rig, rig.parallel.queue, &parts[0], &steps[0]);
+    while( rig.parallel.queue->head )
+    {
+        frame(&rig);
+        CHECK(
+            !CoopBridge_WorkerBusy(rig.coop),
+            "a run that may not use the worker never has it busy");
+    }
+    rig_close(&rig);
+
+    rig_open(&rig, 1);
+    if( ToriPlatform_WorkerThread_Budget(rig.worker)->workers == 0 )
+    {
+        rig_close(&rig);
+        return;
+    }
+    CHECK(!CoopBridge_WorkerBusy(rig.coop), "nothing was asked for");
+    add_awaiter(&rig, rig.parallel.queue, &parts[1], &steps[1]);
+    frame(&rig);
+    CHECK(CoopBridge_Stats(rig.coop).worker == 1, "the worker's");
+    while( CoopBridge_WorkerBusy(rig.coop) && pumps++ < 100000 )
+    {
+        struct timespec const nap = { 0, 100000 };
+
+        CHECK(steps[1] == 1, "no answer while it is busy");
+        nanosleep(&nap, NULL);
+        CoopBridge_Pump(rig.coop, 1);
+    }
+    CHECK(pumps > 0, "it was busy");
+    frame(&rig);
+    CHECK(parts[1] == 1 && !rig.parallel.queue->head, "and not once its answer was taken");
+    rig_close(&rig);
+}
+
 static void
 test_finish_now(void)
 {
@@ -654,6 +699,7 @@ main(
     assert(g_long);
     assert(g_short);
     test_await();
+    test_worker_busy();
     test_finish_now();
     test_detach();
     test_reads(disk);

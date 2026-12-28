@@ -3449,6 +3449,11 @@ App_RunSliced(struct App* app);
 bool
 App_SlicedWaits(struct App const* app);
 
+/** Has the worker thread work of ours: what it sends is worth taking before the next
+ *  frame, and what that makes wanted worth sending it (App_RunSliced). */
+bool
+App_WorkerBusy(struct App const* app);
+
 /** Drain WorldEventKind_EntityRemoved into ToriDraw_SceneElementRemove.
  *  Required before a scene rebuild begins (ResetSceneAlloc asserts the queue
  *  is empty) and after bulk despawns. The root wrapper no-ops before the

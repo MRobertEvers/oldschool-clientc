@@ -74,6 +74,10 @@ CoopBridge_Pump(
     struct CoopBridge* bridge,
     int worker_allowed);
 
+/* Has the worker work of ours: something may come from it before the next frame. */
+int
+CoopBridge_WorkerBusy(struct CoopBridge const* bridge);
+
 /* Is `task` one of the bridge's own, or of its library's: what sealed work on
  * this thread moves on by? For an owner that runs those and no others. */
 int

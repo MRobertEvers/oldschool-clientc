@@ -31,8 +31,8 @@
 /* Loops, loop 0 included. */
 #define COOP_LOOPS_MAX 9
 /* Tasks a worker is given at once: enough that it does not idle until its
- * answers are read, which is once a frame, few enough that a cancel is worth
- * sending. */
+ * answers are read, which is not while a frame is run and drawn, few enough that a
+ * cancel is worth sending. */
 #define COOP_WORKER_TASKS_MAX 40
 
 struct CoopJob;

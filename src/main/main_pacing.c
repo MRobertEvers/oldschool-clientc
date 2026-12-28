@@ -118,6 +118,30 @@ pacing_us_of_ms(uint64_t at_ms)
 }
 
 /*
+ * The ordinary wait. While the worker has work of ours it is slept a nap at a time too,
+ * with the sliced step between: what has been made is taken, what it asks for is
+ * answered and more is given to it as the frame's ledger allows, where it would stand
+ * idle until the next frame. Nothing else moves, and the wait is as long as it was.
+ */
+static void
+pacing_sleep(
+    struct MainHost* host,
+    uint64_t wait_until_ms)
+{
+    while( App_WorkerBusy(&host->app) )
+    {
+        uint64_t const nap_until = PlatformWindow_Ticks64() + TORIRS_LOOP_NAP_MS;
+
+        if( nap_until >= wait_until_ms )
+            break;
+        PlatformWindow_SleepUntil(nap_until);
+        host->loop_trace.naps++;
+        MainSlice_More(host);
+    }
+    PlatformWindow_SleepUntil(wait_until_ms);
+}
+
+/*
  * A NAP wait (ToriRS_Pacer_LoopWait): the frame's work is queued and only
  * waits -- on a read the platform has not answered, a join on one, or
  * another queue. Sleep it out TORIRS_LOOP_NAP_MS at a time, and between naps
@@ -507,7 +531,7 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
         else if( f->loop_wait == TORIRS_LOOP_WAIT_NAP )
             MainPacing_WaitNapping(host, wait_until_ms);
         else
-            PlatformWindow_SleepUntil(wait_until_ms);
+            pacing_sleep(host, wait_until_ms);
 
         {
             uint64_t const pace_end_us = PlatformWindow_TicksUs();
