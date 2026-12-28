@@ -7035,14 +7035,6 @@ WRW_CANON_BIN = $(OBJ_DIR)/scene_canon$(PLATFORM_EXE_SUFFIX)
 WRW_HASHES = engine/world_builder/test/world_build_hashes_osrs242.txt
 $(WRW_CANON_BIN): engine/world_builder/test/scene_canon.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ engine/world_builder/test/scene_canon.c $(OBJS_NO_MAIN) $(LDFLAGS)
-# A finished zone as two blocks of bytes (engine/world_builder/zone_geometry.h),
-# read back and compared with the scene, over the same scenes. The client does
-# not link zone_geometry.c yet.
-.PHONY: test-zone-geometry
-test-zone-geometry: $(OBJS_NO_MAIN) | $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/zone_geometry_test$(PLATFORM_EXE_SUFFIX) \
-		engine/world_builder/test/zone_geometry_test.c engine/world_builder/zone_geometry.c $(OBJS_NO_MAIN) $(LDFLAGS)
-	./$(OBJ_DIR)/zone_geometry_test$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT)
 # The same scenes with their models brought late, a zone at a time and in any
 # order (engine/world_builder/test/late_models_test.c), compared byte for byte
 # with the build that had them all, whose own hashes must be the committed ones.

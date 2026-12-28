@@ -2008,18 +2008,6 @@ scenery_entry_loc(
     return world_builder_resolve_loc_for_place(builder, base, storage);
 }
 
-/* The sequence placed scenery entry `sc` plays; -1 for none. */
-static int
-scenery_entry_seq(
-    struct WorldBuilder* builder,
-    struct WorldEntity_Scenery const* sc)
-{
-    struct ToriRS_Location storage;
-    struct ToriRS_Location* cfg = scenery_entry_loc(builder, sc, &storage);
-
-    return cfg ? cfg->seq_id : -1;
-}
-
 int
 WorldBuilder_LocSequencesMissing(
     struct WorldBuilder* builder,
