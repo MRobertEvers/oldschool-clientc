@@ -407,6 +407,7 @@ CoopBridge_Pump(
     CoopDispatch_SetRoom(dispatch, WORKER, room < ROOM_WORKER ? room : ROOM_WORKER);
     if( !worker_allowed )
         CoopDispatch_Withdraw(dispatch, WORKER);
+    (void)CoopHub_Listen(&bridge->hub);
     turn(bridge);
 }
 
@@ -565,6 +566,7 @@ CoopBridge_FinishNow(
     if( CoopDesk_Find(&bridge->desk, kind, share) == 0 )
         return 0;
     /* It may have come already. */
+    (void)CoopHub_Listen(&bridge->hub);
     turn(bridge);
     id = CoopDesk_Find(&bridge->desk, kind, share);
     if( id != 0 )

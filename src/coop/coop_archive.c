@@ -51,6 +51,12 @@ unlink_unpinned(
     archive->unpinned_bytes -= entry_bytes(entry);
 }
 
+static int
+shelved(struct CoopArchiveEntry const* entry)
+{
+    return (entry->key & COOP_KEY_SHELF) != 0u;
+}
+
 static void
 drop(
     struct CoopArchive* archive,
@@ -79,7 +85,7 @@ CoopArchive_Pin(
         entry->key = key;
         CoopIdMap_Put(&archive->entries, key, entry);
     }
-    else if( entry->pins == 0 && entry->here )
+    else if( entry->pins == 0 && entry->here && !shelved(entry) )
         unlink_unpinned(archive, entry);
     entry->pins++;
     return entry;
@@ -92,7 +98,7 @@ CoopArchive_Wait(
 {
     assert(entry);
     assert(wait);
-    assert(!entry->here);
+    assert(!entry->here || entry->making);
     wait->next = entry->waiting;
     entry->waiting = wait;
 }
@@ -114,6 +120,20 @@ CoopArchive_WaitDrop(
         }
 }
 
+struct CoopArchiveWait*
+CoopArchive_Made(struct CoopArchiveEntry* entry)
+{
+    struct CoopArchiveWait* waiting;
+
+    assert(entry);
+    assert(entry->here);
+    assert(entry->making);
+    waiting = entry->waiting;
+    entry->waiting = NULL;
+    entry->making = NULL;
+    return waiting;
+}
+
 /* Nobody holds `entry`: it stays among the unpinned if there is room. A read
  * that failed is told to whoever asked, and not remembered. */
 static void
@@ -126,6 +146,8 @@ retire(
         free_entry(entry);
         return;
     }
+    if( entry->status == COOP_OK && shelved(entry) )
+        return;
     if( entry->status != COOP_OK || entry_bytes(entry) > archive->budget_bytes )
     {
         drop(archive, entry);
@@ -208,7 +230,7 @@ CoopArchive_Forget(struct CoopArchive* archive)
      * on its way will be the new bytes. */
     while( (entry = CoopIdMap_Each(&archive->entries, &at)) )
     {
-        if( !entry->here )
+        if( !entry->here || shelved(entry) )
             continue;
         entry->next = pinned;
         pinned = entry;
@@ -220,6 +242,27 @@ CoopArchive_Forget(struct CoopArchive* archive)
         entry->forgotten = 1;
         CoopIdMap_Remove(&archive->entries, entry->key);
     }
+}
+
+void
+CoopArchive_ForgetKey(
+    struct CoopArchive* archive,
+    uint64_t key)
+{
+    struct CoopArchiveEntry* entry;
+
+    assert(archive);
+    assert(key & COOP_KEY_SHELF);
+    entry = CoopIdMap_Get(&archive->entries, key);
+    /* It never asked for it, or its answer is still to come: then it is
+     * absent. */
+    if( !entry || !entry->here )
+        return;
+    CoopIdMap_Remove(&archive->entries, key);
+    if( entry->pins == 0 )
+        free_entry(entry);
+    else
+        entry->forgotten = 1;
 }
 
 void

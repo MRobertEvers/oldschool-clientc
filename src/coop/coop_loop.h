@@ -36,6 +36,12 @@ struct CoopRun
     struct CoopArchiveWait waits[COOP_ASKS_MAX];
     int pinned_count;
     int unanswered;
+    /* It waits for what another task makes of its first answer. */
+    int wait_kept;
+    /* Its library has not answered yet; and it holds what it answered. */
+    int needing;
+    int holding;
+    struct CoopParcel* have;
     /* Ready: its place in the list of its kind and urgency. */
     int ready;
     uint32_t ready_order;
@@ -58,6 +64,8 @@ struct CoopLoop
     struct CoopRunList ready[2][COOP_KINDS_MAX];
     uint32_t next_order;
     struct CoopArchive archive;
+    /* Its library, borrowed: whoever owns the loop sets it, before a HAVE. */
+    void* library;
     struct CoopPort out;
     /* How often it asked, and for how much. */
     int asks_sent;
@@ -72,7 +80,7 @@ CoopLoop_Init(
     int kind_count,
     size_t archive_bytes);
 
-/* A RUN, URGENT, CANCEL, ANSWER or FORGET. Takes its parcel. */
+/* A RUN, URGENT, CANCEL, ANSWER, FORGET or HAVE. Takes its parcel. */
 void
 CoopLoop_Take(
     struct CoopLoop* loop,

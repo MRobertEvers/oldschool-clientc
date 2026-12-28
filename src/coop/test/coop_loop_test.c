@@ -10,6 +10,8 @@ enum
     PARTS,
     FAILS,
     NEEDS,
+    RECORDS,
+    KEEPS,
     KINDS,
 };
 
@@ -78,11 +80,85 @@ needs_step(struct CoopSealed* self)
     return self->answers[0].status == COOP_OK ? COOP_STEP_DONE : COOP_STEP_FAIL;
 }
 
+static int g_library;
+
+/* Its input's worth of records, in two rounds: what its library says of them,
+ * and that they are the library's own. */
+static enum CoopStep
+records_step(struct CoopSealed* self)
+{
+    int* const round = self->state;
+
+    if( *round > 0 )
+        CHECK(
+            self->library == &g_library && number_of(self->have) == 100u + (uint32_t)*round,
+            "its records, and what is said of them");
+    if( ++*round > 2 )
+        return COOP_STEP_DONE;
+    self->need = number(number_of(self->in) + (uint32_t)*round);
+    return COOP_STEP_WAIT;
+}
+
+/* What is kept with key 9 is made by one of them, in three steps; it is what
+ * each then gives, over ten times its input. */
+static int g_making;
+static int g_made;
+
+static void
+keeps_free(void* value)
+{
+    ToriMem_Free(ToriMem_Assets(), value);
+}
+
+static enum CoopStep
+keeps_step(struct CoopSealed* self)
+{
+    int* const step = self->state;
+
+    if( *step == 0 )
+    {
+        *step = 1;
+        CoopSealed_Ask(self, 9);
+        return COOP_STEP_WAIT;
+    }
+    if( self->answers[0].kept->value )
+    {
+        self->emit =
+            number(number_of(self->in) * 10u + *(uint32_t const*)self->answers[0].kept->value);
+        return COOP_STEP_DONE;
+    }
+    if( self->answers[0].making )
+        return COOP_STEP_WAIT_KEPT;
+    if( *step == 1 )
+    {
+        g_making++;
+        self->making = 1;
+    }
+    if( ++*step == 4 )
+    {
+        uint32_t* const value = ToriMem_Alloc(ToriMem_Assets(), sizeof(*value));
+
+        *value = 7;
+        g_made++;
+        *self->answers[0].kept = (struct CoopKept){ value, sizeof(*value), keeps_free };
+    }
+    return COOP_STEP_MORE;
+}
+
 static struct CoopSealedKind const k_kinds[KINDS] = {
-    [SUM] = { .name = "sum", .state_bytes = sizeof(struct SumState), .rounds_max = 1, .step = sum_step, .drop = sum_drop },
+    [SUM] = { .name = "sum",
+             .state_bytes = sizeof(struct SumState),
+             .rounds_max = 1,
+             .step = sum_step,
+             .drop = sum_drop },
     [PARTS] = { .name = "parts", .state_bytes = sizeof(int), .step = parts_step },
     [FAILS] = { .name = "fails", .step = fails_step },
     [NEEDS] = { .name = "needs", .state_bytes = sizeof(int), .rounds_max = 1, .step = needs_step },
+    [RECORDS] = { .name = "records",
+             .state_bytes = sizeof(int),
+             .rounds_max = 2,
+             .step = records_step },
+    [KEEPS] = { .name = "keeps", .state_bytes = sizeof(int), .rounds_max = 1, .step = keeps_step },
 };
 
 static void
@@ -121,6 +197,52 @@ static struct CoopRun*
 next(struct CoopLoop* loop)
 {
     return CoopLoop_Next(loop, 0, 0);
+}
+
+/* Four tasks want what only one of them is to make; that one is let go half way,
+ * and so is one that waits. */
+static void
+test_made_once(void)
+{
+    struct CoopLoop loop;
+    struct CoopMsg msg;
+    int given = 0;
+
+    CoopLoop_Init(&loop, k_kinds, KINDS, 1024);
+    for( int id = 1; id <= 4; id++ )
+    {
+        start(&loop, id, KEEPS, (uint32_t)id);
+        CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, id));
+    }
+    answer(&loop, 9, COOP_OK);
+    for( int id = 1; id <= 4; id++ )
+        CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, id));
+    CHECK(
+        g_making == 1 && next(&loop) && !next(&loop)->next,
+        "one makes it, and the others do not run");
+    control(&loop, COOP_MSG_CANCEL, 3);
+    control(&loop, COOP_MSG_CANCEL, next(&loop)->id);
+    CHECK(next(&loop) && next(&loop)->next, "it is let go: the others go on");
+    while( next(&loop) )
+        CoopLoop_Step(&loop, next(&loop));
+    CHECK(g_making == 2 && g_made == 1, "one of them made it");
+    while( CoopPort_Take(&loop.out, &msg) )
+    {
+        if( msg.type == COOP_MSG_PART )
+        {
+            given++;
+            CHECK(number_of(msg.parcel) == (uint32_t)msg.id * 10u + 7u, "each gives its own of it");
+        }
+        CoopParcel_Free(msg.parcel);
+    }
+    CHECK(given == 2, "the two that were left");
+    start(&loop, 5, KEEPS, 5);
+    CoopLoop_Step(&loop, next(&loop));
+    CoopLoop_Step(&loop, next(&loop));
+    CHECK(
+        CoopPort_Take(&loop.out, &msg) && msg.last && g_made == 1, "and it is there for the next");
+    CoopParcel_Free(msg.parcel);
+    CoopLoop_Clear(&loop);
 }
 
 int
@@ -182,10 +304,49 @@ main(void)
     CHECK(CoopPort_Take(&loop.out, &msg) && msg.last && msg.status == COOP_NOT_RESIDENT,
         "a task that lacks what is not here has not failed");
 
+    /* Records of the loop's library: held from the first to the task's end. */
+    loop.library = &g_library;
+    start(&loop, 8, RECORDS, 50);
+    for( uint32_t round = 1; round <= 2; round++ )
+    {
+        CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, 8));
+        CHECK(
+            CoopPort_Take(&loop.out, &msg) && msg.type == COOP_MSG_NEED && msg.id == 8 &&
+                number_of(msg.parcel) == 50u + round,
+            "what it needs, to its library");
+        CoopParcel_Free(msg.parcel);
+        CHECK(!CoopPort_Take(&loop.out, &msg), "and nothing is let go between");
+        CHECK(!CoopLoop_Next(&loop, 0, ~(1u << RECORDS)), "it waits");
+        msg = (struct CoopMsg){ .type = COOP_MSG_HAVE,
+                                .id = 8,
+                                .run = CoopLoop_Find(&loop, 0, 8)->run };
+        msg.parcel = number(100u + round);
+        CoopLoop_Take(&loop, msg);
+    }
+    CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, 8));
+    CHECK(CoopPort_Take(&loop.out, &msg) && msg.type == COOP_MSG_PART && msg.last, "done");
+    CHECK(
+        CoopPort_Take(&loop.out, &msg) && msg.type == COOP_MSG_LET_GO && msg.id == 8,
+        "then its records are let go");
+    start(&loop, 9, RECORDS, 0);
+    CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, 9));
+    CHECK(
+        CoopPort_Take(&loop.out, &msg) && msg.type == COOP_MSG_NEED,
+        "one that is let go before its answer");
+    CoopParcel_Free(msg.parcel);
+    control(&loop, COOP_MSG_CANCEL, 9);
+    CoopLoop_Take(
+        &loop,
+        (struct CoopMsg){ .type = COOP_MSG_HAVE, .id = 9, .run = msg.run, .parcel = number(1) });
+    CHECK(
+        CoopPort_Take(&loop.out, &msg) && msg.type == COOP_MSG_LET_GO && msg.id == 9,
+        "the answer is let go when it comes");
+
     /* One left in the middle, one waiting. */
     CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, 3));
     start(&loop, 6, SUM, 0);
     CoopLoop_Step(&loop, CoopLoop_Find(&loop, 0, 6));
     CoopLoop_Clear(&loop);
+    test_made_once();
     return test_end("coop_loop");
 }

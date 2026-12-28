@@ -7,12 +7,14 @@ enum
 {
     SMALL,
     BIG,
+    KEEPER,
     KINDS,
 };
 
 static struct CoopSealedKind const k_kinds[KINDS] = {
     [SMALL] = { .name = "small", .peak_bytes = 10 },
     [BIG] = { .name = "big", .peak_bytes = 100 },
+    [KEEPER] = { .name = "keeper", .peak_bytes = 10, .loop_bytes = 100, .else_here = 1 },
 };
 
 static void
@@ -185,11 +187,76 @@ test_loss(void)
     CoopDispatch_Clear(&dispatch);
 }
 
+/* A worker that has not got what a task needs: its last word is not passed on,
+ * and the task runs here. Only a kind that may, and only once. */
+static void
+test_lacking(void)
+{
+    struct CoopDispatch dispatch;
+    struct CoopMsg msg = { .type = COOP_MSG_PART,
+        .run = 1,
+        .part = 1,
+        .last = 1,
+        .status = COOP_NOT_RESIDENT };
+    int loop_of[16] = { 0 };
+
+    CoopDispatch_Init(&dispatch, k_kinds, KINDS, 1000);
+    CoopDispatch_SetRoom(&dispatch, 1, 1000);
+    run(&dispatch, 1, KEEPER, 0);
+    run(&dispatch, 2, SMALL, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[1] == 1 && loop_of[2] == 1, "both on the worker");
+    part(&dispatch, 1, 1, 1, 0, 0);
+    CHECK(passed_on(&dispatch) == 1, "a part of the first");
+    msg.id = 1;
+    CoopDispatch_FromLoop(&dispatch, 1, msg);
+    CHECK(passed_on(&dispatch) == 0, "its owner is not told");
+    CHECK(sent(&dispatch, loop_of) == 0 && loop_of[1] == 0, "it runs here, and the worker has nothing to stop");
+    CHECK(dispatch.loops[1].job_count == 1, "nor any room taken by it");
+    part(&dispatch, 0, 1, 2, 0, 0);
+    CHECK(passed_on(&dispatch) == 0, "the part that came is not passed on twice");
+    msg.run = 2;
+    CoopDispatch_FromLoop(&dispatch, 0, msg);
+    CHECK(passed_on(&dispatch) == 1 && dispatch.jobs.count == 1, "lacking here too, that is how it ended");
+    msg.id = 2;
+    msg.run = 1;
+    msg.part = 0;
+    CoopDispatch_FromLoop(&dispatch, 1, msg);
+    CHECK(passed_on(&dispatch) == 1 && dispatch.jobs.count == 0, "a kind that reads nothing here has ended");
+    CoopDispatch_Clear(&dispatch);
+}
+
+/* What is told where, by its kind, or what the loop has to keep. */
+static void
+test_kept_here(void)
+{
+    struct CoopDispatch dispatch;
+    int loop_of[16] = { 0 };
+
+    CoopDispatch_Init(&dispatch, k_kinds, KINDS, 1000);
+    CoopDispatch_SetRoom(&dispatch, 1, 50);
+    run(&dispatch, 1, KEEPER, 0);
+    run(&dispatch, 2, SMALL, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[1] == 0 && loop_of[2] == 1, "no room for what it keeps: here");
+    CoopDispatch_SetRoom(&dispatch, 1, 100);
+    run(&dispatch, 3, KEEPER, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[3] == 1, "room for it");
+    dispatch.here_kinds = 1u << SMALL;
+    run(&dispatch, 5, SMALL, 0);
+    (void)sent(&dispatch, loop_of);
+    CHECK(loop_of[5] == 0, "a kind that is kept here");
+    CoopDispatch_Clear(&dispatch);
+}
+
 int
 main(void)
 {
     test_where();
+    test_kept_here();
     test_control();
     test_loss();
+    test_lacking();
     return test_end("coop_dispatch");
 }

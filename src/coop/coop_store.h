@@ -30,6 +30,8 @@ struct CoopStore
     struct CoopAskedList unread[2];
     /* ANSWERs. */
     struct CoopPort to_loop;
+    /* What owners shelved, by key. */
+    struct CoopIdMap shelf;
     /* How many keys were asked for, and how many of them were read. */
     int asks;
     int reads;
@@ -73,6 +75,23 @@ CoopStore_Arrive(
     uint64_t key,
     enum CoopStatus status,
     struct CoopParcel* parcel);
+
+/*
+ * THE SHELF: `parcel` (taken) is what `key`, one of COOP_KEY_SHELF, answers
+ * from now on. For what many tasks read: each loop asks for it once, keeps it
+ * and what its tasks make of it, until it is taken down.
+ */
+void
+CoopStore_Shelve(
+    struct CoopStore* store,
+    uint64_t key,
+    struct CoopParcel* parcel);
+
+/* The loops that have it are told by who calls this (CoopHub_Unshelve). */
+void
+CoopStore_Unshelve(
+    struct CoopStore* store,
+    uint64_t key);
 
 /* `loop` is gone: nothing it asked for is sent to it. */
 void

@@ -3,8 +3,9 @@
 
 /*
  * SEALED: all that a sealed task can see. A sealed task is one function that
- * is called until it says it is done. It sees its input, its own zeroed state
- * and the bytes it asked for, and nothing else: no clock, no global, no client.
+ * is called until it says it is done. It sees its input, its own zeroed state,
+ * the bytes it asked for and the records it needs, and nothing else: no clock,
+ * no global, no client.
  * So it runs the same on the game thread and on any worker, and may be run
  * again from its input.
  *
@@ -23,11 +24,19 @@ enum CoopStep
 {
     /* A unit of work done; call again. */
     COOP_STEP_MORE = 1,
-    /* It asked for bytes (CoopSealed_Ask): call again when all are answered. */
+    /* It asked for bytes (CoopSealed_Ask), or for records (`need`): call again
+     * when all are answered. */
     COOP_STEP_WAIT,
+    /* Another task makes what this one wants kept with its first answer
+     * (struct CoopAnswer `making`): call again when it is there, or when that
+     * task ended without it. */
+    COOP_STEP_WAIT_KEPT,
     /* Over. What is in `emit`, if anything, is the last part. */
     COOP_STEP_DONE,
     COOP_STEP_FAIL,
+    /* Over: what it needs is not where this loop looks. The task has ended
+     * COOP_NOT_RESIDENT. */
+    COOP_STEP_LACKS,
 };
 
 /* The most a task may ask for at once. */
@@ -42,6 +51,8 @@ struct CoopAnswer
      * fill in: the same bytes make the same thing, so whether it was there
      * changes nothing but the time. */
     struct CoopKept* kept;
+    /* Another task, further on than this one, is making it. */
+    int making;
 };
 
 struct CoopSealed
@@ -54,6 +65,20 @@ struct CoopSealed
     int answer_count;
     uint64_t asks[COOP_ASKS_MAX];
     int ask_count;
+    /*
+     * RECORDS: what the cache holds, decoded, too many to ask for one by one.
+     * Each loop has a LIBRARY of them, and a task says in one parcel what it
+     * needs (`need`, taken; its words are the library's). When it is called
+     * again they are in `library`, and stay until it ends, with what it needed
+     * before; `have` is what the library answers besides, this time. A record
+     * that cannot be had is not there.
+     */
+    struct CoopParcel* need;
+    struct CoopParcel const* have;
+    void* library;
+    /* Set by a step that begins to make what is kept with the first answer, for
+     * what is too dear to be made twice at once: over when that is there. */
+    int making;
     /* Set by a step: one part of the result, taken when the step returns. It may
      * be an answer, held once more (CoopParcel_Hold). */
     struct CoopParcel* emit;
@@ -66,6 +91,13 @@ struct CoopSealedKind
     size_t state_bytes;
     /* The most one task holds at once: what it is admitted against. */
     size_t peak_bytes;
+    /* More than that, if it uses what a loop keeps between tasks and might
+     * have to make it again: a worker with less room is given none. */
+    size_t loop_bytes;
+    /* A worker's library may lack what this thread's has: a task that ends
+     * COOP_NOT_RESIDENT on a worker is run again, once, on this thread, and
+     * whoever started it hears nothing of it. */
+    int else_here;
     /* How many times it may wait for bytes that are not here. A task that
      * goes back and forth more is a bug, not a slow day. */
     int rounds_max;

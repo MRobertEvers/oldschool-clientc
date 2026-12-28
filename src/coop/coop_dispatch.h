@@ -12,7 +12,8 @@
  *   - Here too a task waits until there is room, one always being let in.
  *
  * It keeps every input until the task's last part, so a task whose worker died
- * runs again, once, here. Parts that were already passed on are not passed on
+ * runs again, once, here; and so does one that a worker had not the records for
+ * (CoopSealedKind `else_here`). Parts that were already passed on are not passed on
  * twice: a task gives the same parts in the same order every time.
  *
  * Uses: idmap, port, sealed, parcel, mem.
@@ -27,8 +28,9 @@
 /* Loops, loop 0 included. */
 #define COOP_LOOPS_MAX 9
 /* Tasks a worker is given at once: enough that it does not idle until its
- * last answer is read, few enough that a cancel is worth sending. */
-#define COOP_WORKER_TASKS_MAX 8
+ * answers are read, which is once a frame, few enough that a cancel is worth
+ * sending. */
+#define COOP_WORKER_TASKS_MAX 40
 
 struct CoopJob;
 
@@ -51,6 +53,8 @@ struct CoopDispatch
 {
     struct CoopSealedKind const* kinds;
     int kind_count;
+    /* A bit for each kind that no worker may be given. */
+    uint32_t here_kinds;
     struct CoopIdMap jobs;
     /* Not given to a loop yet: [urgent]. */
     struct CoopJobList waiting[2];
@@ -59,7 +63,7 @@ struct CoopDispatch
     struct CoopPort to_loop;
     /* PARTs. */
     struct CoopPort to_owner;
-    /* Tasks given to this thread and to workers, run again after a loss, and
+    /* Tasks given to this thread and to workers, run again here, and
      * URGENT messages sent to a worker. */
     int given_here;
     int given_worker;

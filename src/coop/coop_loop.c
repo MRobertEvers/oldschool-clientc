@@ -81,11 +81,50 @@ make_unready(
 
 /* ---- the bytes a run asked for ------------------------------------------ */
 
+/* What `run` was making of its first answer is there, or will not be. */
+static void
+made(
+    struct CoopLoop* loop,
+    struct CoopRun* run)
+{
+    struct CoopArchiveWait* wait = CoopArchive_Made(run->pinned[0]);
+
+    run->sealed.making = 0;
+    while( wait )
+    {
+        struct CoopArchiveWait* const next = wait->next;
+        struct CoopRun* const waiting = wait->who;
+
+        waiting->wait_kept = 0;
+        make_ready(loop, waiting);
+        wait = next;
+    }
+}
+
+static void
+wait_kept(
+    struct CoopLoop* loop,
+    struct CoopRun* run)
+{
+    assert(run->pinned_count > 0);
+    assert(run->pinned[0]->making);
+    assert(run->pinned[0]->making != run);
+    run->wait_kept = 1;
+    run->waits[0].who = run;
+    CoopArchive_Wait(run->pinned[0], &run->waits[0]);
+    make_unready(loop, run);
+}
+
 static void
 let_go(
     struct CoopLoop* loop,
     struct CoopRun* run)
 {
+    if( run->pinned_count > 0 && run->pinned[0]->making == run )
+        made(loop, run);
+    if( run->wait_kept )
+        CoopArchive_WaitDrop(run->pinned[0], &run->waits[0]);
+    run->wait_kept = 0;
     for( int i = 0; i < run->pinned_count; i++ )
     {
         if( run->unanswered > 0 )
@@ -95,6 +134,24 @@ let_go(
     run->pinned_count = 0;
     run->unanswered = 0;
     run->sealed.answer_count = 0;
+}
+
+/* It ends: the records it was given are used no longer. */
+static void
+let_records_go(
+    struct CoopLoop* loop,
+    struct CoopRun* run)
+{
+    CoopParcel_Free(run->have);
+    run->have = NULL;
+    run->sealed.have = NULL;
+    run->sealed.library = NULL;
+    if( run->holding )
+        CoopPort_Put(
+            &loop->out,
+            (struct CoopMsg){
+                .type = COOP_MSG_LET_GO, .owner = run->owner, .id = run->id, .run = run->run });
+    run->holding = 0;
 }
 
 static void
@@ -192,6 +249,33 @@ ask(
     }
 }
 
+/* It waits for one thing at a time. */
+static void
+need(
+    struct CoopLoop* loop,
+    struct CoopRun* run)
+{
+    struct CoopParcel* const parcel = run->sealed.need;
+
+    run->sealed.need = NULL;
+    CoopParcel_Free(run->have);
+    run->have = NULL;
+    run->sealed.have = NULL;
+    run->needing = 1;
+    run->rounds++;
+    assert(run->rounds <= loop->kinds[run->kind].rounds_max);
+    make_unready(loop, run);
+    CoopPort_Put(
+        &loop->out,
+        (struct CoopMsg){ .type = COOP_MSG_NEED,
+                          .owner = run->owner,
+                          .id = run->id,
+                          .run = run->run,
+                          .kind = run->kind,
+                          .urgent = run->urgent,
+                          .parcel = parcel });
+}
+
 /* ---- a run's life ------------------------------------------------------- */
 
 static void
@@ -234,6 +318,7 @@ free_run(
         kind->drop(run->sealed.state);
     ToriMem_Free(ToriMem_Assets(), run->sealed.state);
     let_go(loop, run);
+    let_records_go(loop, run);
     CoopParcel_Free(run->in);
     ToriMem_Free(ToriMem_Assets(), run);
 }
@@ -279,13 +364,38 @@ CoopLoop_Take(
         }
         return;
     }
+    run = CoopLoop_Find(loop, msg.owner, msg.id);
+    if( msg.type == COOP_MSG_HAVE )
+    {
+        /* It ended while they were fetched: nobody uses them. */
+        if( !run || run->run != msg.run )
+        {
+            CoopParcel_Free(msg.parcel);
+            CoopPort_Put(
+                &loop->out,
+                (struct CoopMsg){
+                    .type = COOP_MSG_LET_GO, .owner = msg.owner, .id = msg.id, .run = msg.run });
+            return;
+        }
+        assert(run->needing);
+        assert(loop->library);
+        run->needing = 0;
+        run->holding = 1;
+        run->have = msg.parcel;
+        run->sealed.have = msg.parcel;
+        run->sealed.library = loop->library;
+        make_ready(loop, run);
+        return;
+    }
     assert(!msg.parcel);
     if( msg.type == COOP_MSG_FORGET )
     {
-        CoopArchive_Forget(&loop->archive);
+        if( msg.key )
+            CoopArchive_ForgetKey(&loop->archive, msg.key);
+        else
+            CoopArchive_Forget(&loop->archive);
         return;
     }
-    run = CoopLoop_Find(loop, msg.owner, msg.id);
     /* It ended before this was read. */
     if( !run )
         return;
@@ -304,6 +414,8 @@ CoopLoop_Take(
         if( ready )
             make_ready(loop, run);
         hurry(loop, run);
+        /* Its library reads for it with the rest: an urgent one is told so when
+         * it needs again. */
     }
 }
 
@@ -366,8 +478,12 @@ CoopLoop_NextMissing(
 
 /* A task that could not go on without bytes that are not here has not failed. */
 static enum CoopStatus
-failure(struct CoopSealed const* sealed)
+failure(
+    struct CoopSealed const* sealed,
+    enum CoopStep step)
 {
+    if( step == COOP_STEP_LACKS )
+        return COOP_NOT_RESIDENT;
     for( int i = 0; i < sealed->answer_count; i++ )
         if( sealed->answers[i].status == COOP_NOT_RESIDENT )
             return COOP_NOT_RESIDENT;
@@ -387,19 +503,26 @@ CoopLoop_Step(
     assert(run);
     assert(run->ready);
     sealed = &run->sealed;
+    if( sealed->answer_count > 0 )
+        sealed->answers[0].making = run->pinned[0]->making && run->pinned[0]->making != run;
     step = loop->kinds[run->kind].step(sealed);
+    if( sealed->making && !run->pinned[0]->making )
+        run->pinned[0]->making = run;
+    if( sealed->making && run->pinned[0]->kept.value )
+        made(loop, run);
     assert(step >= COOP_STEP_MORE);
-    assert(step <= COOP_STEP_FAIL);
-    /* It asks, or it does not wait. */
-    assert((step == COOP_STEP_WAIT) == (sealed->ask_count > 0));
+    assert(step <= COOP_STEP_LACKS);
+    /* It asks, or it does not wait; for bytes or for records, not both. */
+    assert((step == COOP_STEP_WAIT) == (sealed->ask_count > 0 || sealed->need != NULL));
+    assert(sealed->ask_count == 0 || !sealed->need);
     part = (struct CoopMsg){ .type = COOP_MSG_PART,
         .owner = run->owner,
         .id = run->id,
         .run = run->run,
         .kind = run->kind,
         .part = run->parts,
-        .last = step == COOP_STEP_DONE || step == COOP_STEP_FAIL,
-        .status = step == COOP_STEP_FAIL ? failure(sealed) : COOP_OK,
+        .last = step >= COOP_STEP_DONE,
+        .status = step > COOP_STEP_DONE ? failure(sealed, step) : COOP_OK,
         .parcel = sealed->emit };
     sealed->emit = NULL;
     if( part.last || part.parcel )
@@ -409,8 +532,12 @@ CoopLoop_Step(
     }
     if( part.last )
         end(loop, run);
+    else if( step == COOP_STEP_WAIT && sealed->need )
+        need(loop, run);
     else if( step == COOP_STEP_WAIT )
         ask(loop, run);
+    else if( step == COOP_STEP_WAIT_KEPT )
+        wait_kept(loop, run);
 }
 
 void

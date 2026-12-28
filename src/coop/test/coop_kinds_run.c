@@ -221,6 +221,7 @@ KindsRun_Step(struct KindsRun* run)
 
     do
     {
+        (void)CoopHub_Listen(&run->hub);
         (void)CoopHub_Turn(&run->hub);
         while( CoopStore_NextRead(&run->hub.store, 1, &key) || CoopStore_NextRead(&run->hub.store, 0, &key) )
             answer(run, key);

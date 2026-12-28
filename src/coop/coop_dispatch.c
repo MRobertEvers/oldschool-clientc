@@ -18,7 +18,8 @@ struct CoopJob
     /* Which run of it is under way, and the parts passed on so far. */
     int run;
     int parts;
-    /* It runs here and nowhere else: its worker died, or was taken away. */
+    /* It runs here and nowhere else: its worker died, was taken away, or lacked
+     * what this thread has. */
     int here_only;
     struct CoopParcel* in;
     struct CoopJobList* list;
@@ -181,6 +182,17 @@ tell_loop(
         (struct CoopMsg){ .type = type, .owner = job->owner, .id = job->id, .loop = job->loop });
 }
 
+static void
+again_here(
+    struct CoopDispatch* dispatch,
+    struct CoopJob* job)
+{
+    take_back(dispatch, job);
+    job->here_only = 1;
+    dispatch->run_again++;
+    wait_for_a_loop(dispatch, job);
+}
+
 /* ---- messages ----------------------------------------------------------- */
 
 void
@@ -255,6 +267,13 @@ CoopDispatch_FromLoop(
         return;
     }
     assert(part.part == job->parts);
+    if( part.last && part.status == COOP_NOT_RESIDENT && loop > 0 &&
+        dispatch->kinds[job->kind].else_here )
+    {
+        assert(!part.parcel);
+        again_here(dispatch, job);
+        return;
+    }
     job->parts++;
     if( part.last )
         end(dispatch, job);
@@ -274,13 +293,14 @@ pick_worker(
     int best = LOOP_NONE;
 
     *could = 0;
-    if( job->here_only )
+    if( job->here_only || (dispatch->here_kinds >> job->kind & 1u) )
         return LOOP_NONE;
     for( int i = 1; i < COOP_LOOPS_MAX; i++ )
     {
         struct CoopDispatchLoop const* const at = &dispatch->loops[i];
 
-        if( peak > at->room_bytes || at->room_bytes == 0u )
+        if( peak > at->room_bytes || dispatch->kinds[job->kind].loop_bytes > at->room_bytes ||
+            at->room_bytes == 0u )
             continue;
         *could = 1;
         if( at->job_count >= COOP_WORKER_TASKS_MAX || at->held_bytes + peak > at->room_bytes )
@@ -333,17 +353,6 @@ CoopDispatch_Assign(struct CoopDispatch* dispatch)
         else if( !here_full )
             give(dispatch, job, 0);
     }
-}
-
-static void
-again_here(
-    struct CoopDispatch* dispatch,
-    struct CoopJob* job)
-{
-    take_back(dispatch, job);
-    job->here_only = 1;
-    dispatch->run_again++;
-    wait_for_a_loop(dispatch, job);
 }
 
 void

@@ -12,6 +12,8 @@
  *   - 1, 2 and 4 threads;
  *   - workers killed in the middle of a rebuild, of which every part must
  *     still land once;
+ *   - workers that lack what the game's thread has, and say so at once or
+ *     after two parts: the game hears of neither;
  *
  * and a run on threads, whose landings were written down, must give the same
  * game on one thread frame for frame.
@@ -180,14 +182,49 @@ static struct CoopSealedKind const k_kinds[KINDS] = {
     [KIND_MODEL] = { .name = "model",
         .state_bytes = sizeof(struct ModelState),
         .peak_bytes = 100,
+        .else_here = 1,
         .rounds_max = 1,
         .step = model_step,
         .drop = model_drop },
     [KIND_BUILD] = { .name = "build",
         .state_bytes = sizeof(struct BuildState),
         .peak_bytes = 1000,
+        .else_here = 1,
         .rounds_max = 2,
         .step = build_step },
+};
+
+/* The same on a worker that has not got everything. */
+static enum CoopStep
+model_step_lacking(struct CoopSealed* self)
+{
+    struct ModelState const* const state = self->state;
+
+    return state->step == 1 && number_of(self->in) % 5u == 0u ? COOP_STEP_LACKS : model_step(self);
+}
+
+static enum CoopStep
+build_step_lacking(struct CoopSealed* self)
+{
+    struct BuildState const* const state = self->state;
+
+    return state->step == 4 && number_of(self->in) % 2u == 0u ? COOP_STEP_LACKS : build_step(self);
+}
+
+static struct CoopSealedKind const k_lacking_kinds[KINDS] = {
+    [KIND_MODEL] = { .name = "model",
+        .state_bytes = sizeof(struct ModelState),
+        .peak_bytes = 100,
+        .else_here = 1,
+        .rounds_max = 1,
+        .step = model_step_lacking,
+        .drop = model_drop },
+    [KIND_BUILD] = { .name = "build",
+        .state_bytes = sizeof(struct BuildState),
+        .peak_bytes = 1000,
+        .else_here = 1,
+        .rounds_max = 2,
+        .step = build_step_lacking },
 };
 
 /* ---- the game ------------------------------------------------------------ */
@@ -444,7 +481,7 @@ static int
 turn(struct Sim* sim)
 {
     uint64_t key;
-    int const moved = CoopHub_Turn(&sim->hub);
+    int const moved = CoopHub_Listen(&sim->hub) + CoopHub_Turn(&sim->hub);
 
     while( CoopStore_NextRead(&sim->hub.store, 1, &key) || CoopStore_NextRead(&sim->hub.store, 0, &key) )
     {
@@ -653,6 +690,7 @@ main(
     uint32_t want;
     int wrong = 0;
     int killed = 0;
+    int lacked = 0;
 
     while( !frame(sim) )
         ;
@@ -666,7 +704,8 @@ main(
     for( int seed = 1; seed <= seeds; seed++ )
     {
         int const loops = seed % 5;
-        struct CoopCarrier* const carrier = loops ? SimShuffled_New(loops, k_kinds, KINDS, (uint32_t)seed) : NULL;
+        struct CoopSealedKind const* const kinds = seed % 2 ? k_lacking_kinds : k_kinds;
+        struct CoopCarrier* const carrier = loops ? SimShuffled_New(loops, kinds, KINDS, (uint32_t)seed) : NULL;
         int kill = loops && seed % 3 == 0;
 
         sim = sim_new(carrier, (uint32_t)seed, 1 + seed % 30, 1 + seed % 40, 1 + seed % 9);
@@ -683,6 +722,7 @@ main(
             }
         }
         wrong += settled_digest(sim) != want;
+        lacked += carrier && kinds == k_lacking_kinds && sim->hub.dispatch.run_again > 0;
         sim_free(sim);
         if( carrier )
             SimShuffled_Free(carrier);
@@ -690,11 +730,12 @@ main(
     printf("%d schedules, %d of them losing a worker in the middle of a rebuild: %d end otherwise\n", seeds, killed,
         wrong);
     CHECK(killed >= seeds / 6, "workers really died in the middle of a rebuild");
+    CHECK(lacked >= seeds / 3, "workers really lacked something");
     CHECK(wrong == 0, "every schedule ends the same");
 
     for( int workers = 1; workers <= 4; workers *= 2 )
     {
-        struct CoopCarrier* const carrier = SimThreads_New(workers, k_kinds, KINDS);
+        struct CoopCarrier* const carrier = SimThreads_New(workers, workers == 2 ? k_lacking_kinds : k_kinds, KINDS);
         struct Sim* replay = sim_new(NULL, 9, 0, 1000000, 0);
         int differ = 0;
 
@@ -702,6 +743,7 @@ main(
         while( !frame(sim) )
             nap();
         CHECK(sim->hub.dispatch.given_worker > 0, "the workers were used");
+        CHECK((sim->hub.dispatch.run_again > 0) == (workers == 2), "and two of them lacked something");
         replay->replay = sim;
         while( replay->frame < FRAMES )
             (void)frame(replay);

@@ -5,7 +5,8 @@
  * ARCHIVE: what one loop holds of the cache, by key. A key is asked for once
  * however many tasks want it, stays while a task has it pinned, and after that
  * stays while everything unpinned fits a budget of bytes: past it the one
- * unused longest goes first.
+ * unused longest goes first. What came off an owner's SHELF is no cache: it
+ * stays, with what was made of it, until its owner takes it down.
  *
  * Uses: idmap, port, parcel, mem.
  */
@@ -34,6 +35,8 @@ struct CoopArchiveEntry
     struct CoopParcel* parcel;
     /* What a task that had it pinned made of it. */
     struct CoopKept kept;
+    /* The task that is making it, or NULL. */
+    void* making;
     struct CoopArchiveWait* waiting;
     /* Unpinned: among the unpinned, longest unused first. */
     struct CoopArchiveEntry* prev;
@@ -63,7 +66,8 @@ CoopArchive_Pin(
     uint64_t key,
     int* fetch);
 
-/* Tell `wait` when `entry`, whose answer has not come, is answered. */
+/* Tell `wait` when `entry`, whose answer has not come, is answered. Of one that
+ * is here: when what is made of it is there (CoopArchive_Made). */
 void
 CoopArchive_Wait(
     struct CoopArchiveEntry* entry,
@@ -84,15 +88,25 @@ CoopArchive_Land(
     enum CoopStatus status,
     struct CoopParcel* parcel);
 
+/* What `entry->making` made is there, or will not be. Returns who waited. */
+struct CoopArchiveWait*
+CoopArchive_Made(struct CoopArchiveEntry* entry);
+
 void
 CoopArchive_Unpin(
     struct CoopArchive* archive,
     struct CoopArchiveEntry* entry);
 
-/* The cache changed: nothing that is here is handed out again. What a task has
- * pinned stays for it. */
+/* The cache changed: nothing of it that is here is handed out again. What a
+ * task has pinned stays for it. */
 void
 CoopArchive_Forget(struct CoopArchive* archive);
+
+/* The same of `key`, one of a shelf. */
+void
+CoopArchive_ForgetKey(
+    struct CoopArchive* archive,
+    uint64_t key);
 
 /* Everything. No task has anything pinned. */
 void

@@ -70,20 +70,26 @@ from_loop(
 {
     if( msg.type == COOP_MSG_ASK )
         CoopStore_Ask(&hub->store, loop, msg);
+    else if( msg.type == COOP_MSG_NEED || msg.type == COOP_MSG_LET_GO )
+    {
+        msg.loop = loop;
+        CoopPort_Put(&hub->to_library, msg);
+    }
     else
         CoopDispatch_FromLoop(&hub->dispatch, loop, msg);
 }
 
 /* What came from the workers; then, of one that died, its tasks again. In that
  * order: what it had finished is not done twice. */
-static int
-from_carrier(struct CoopHub* hub)
+int
+CoopHub_Listen(struct CoopHub* hub)
 {
     struct CoopMsg msg;
     int moved = 0;
     int dead[COOP_LOOPS_MAX];
     int loop;
 
+    assert(hub);
     if( !hub->carrier )
         return 0;
     for( int i = 1; i <= hub->carrier->workers; i++ )
@@ -128,7 +134,6 @@ CoopHub_Turn(struct CoopHub* hub)
                 CoopDispatch_FromOwner(&hub->dispatch, msg);
                 moved++;
             }
-        moved += from_carrier(hub);
         while( CoopPort_Take(&hub->here.out, &msg) )
         {
             from_loop(hub, 0, msg);
@@ -161,6 +166,28 @@ CoopHub_Step(
 }
 
 void
+CoopHub_Have(
+    struct CoopHub* hub,
+    struct CoopMsg have)
+{
+    assert(hub);
+    assert(have.type == COOP_MSG_HAVE);
+    to_loop(hub, have);
+}
+
+void
+CoopHub_Unshelve(
+    struct CoopHub* hub,
+    uint64_t key)
+{
+    assert(hub);
+    CoopStore_Unshelve(&hub->store, key);
+    for( int i = 0; i < COOP_LOOPS_MAX; i++ )
+        if( i == 0 || hub->used[i] )
+            to_loop(hub, (struct CoopMsg){ .type = COOP_MSG_FORGET, .loop = i, .key = key });
+}
+
+void
 CoopHub_Forget(struct CoopHub* hub)
 {
     assert(hub);
@@ -176,5 +203,6 @@ CoopHub_Clear(struct CoopHub* hub)
     CoopLoop_Clear(&hub->here);
     CoopDispatch_Clear(&hub->dispatch);
     CoopStore_Clear(&hub->store);
+    CoopPort_Clear(&hub->to_library);
     memset(hub, 0, sizeof(*hub));
 }

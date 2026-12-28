@@ -96,6 +96,21 @@ main(void)
     (void)CoopArchive_Land(&archive, 1, COOP_OK, number(1));
     CoopArchive_Unpin(&archive, a);
     CHECK(archive.entries.count == 0, "no budget: nothing stays");
+    a = CoopArchive_Pin(&archive, COOP_KEY_SHELF | 1, &fetch);
+    (void)CoopArchive_Land(&archive, COOP_KEY_SHELF | 1, COOP_OK, number(1));
+    a->kept = (struct CoopKept){ &archive, 1u << 20, free_kept };
+    CoopArchive_Unpin(&archive, a);
+    CoopArchive_Forget(&archive);
+    a = CoopArchive_Pin(&archive, COOP_KEY_SHELF | 1, &fetch);
+    CHECK(
+        !fetch && a->kept.value == &archive && g_kept_freed == 1,
+        "but what came off a shelf, whatever its size");
+    CoopArchive_ForgetKey(&archive, COOP_KEY_SHELF | 1);
+    CHECK(
+        archive.entries.count == 0 && g_kept_freed == 1, "taken down: a task that has it keeps it");
+    CoopArchive_Unpin(&archive, a);
+    CHECK(g_kept_freed == 2, "to its end");
+    CoopArchive_ForgetKey(&archive, COOP_KEY_SHELF | 7);
     CoopArchive_Clear(&archive);
     return test_end("coop_archive");
 }

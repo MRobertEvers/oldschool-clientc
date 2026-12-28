@@ -312,13 +312,14 @@ start(
     CoopIdMap_Put(&desk->tasks, (uint64_t)(unsigned)task->id, task);
     if( share != 0u )
         CoopIdMap_Put(&desk->shared, share_id(kind, share), task);
-    CoopPort_Put(&desk->out,
+    CoopPort_Put(
+        &desk->out,
         (struct CoopMsg){ .type = COOP_MSG_RUN,
-            .owner = desk->owner,
-            .id = task->id,
-            .kind = kind,
-            .urgent = urgent,
-            .parcel = in });
+                          .owner = desk->owner,
+                          .id = task->id,
+                          .kind = kind,
+                          .urgent = urgent,
+                          .parcel = in });
     return task;
 }
 

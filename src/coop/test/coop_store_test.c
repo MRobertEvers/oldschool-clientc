@@ -75,6 +75,22 @@ main(void)
     CHECK(CoopStore_Unread(&store, 0) == 3, "and nothing is asked for twice");
     CHECK(next(&store, 0) == 4 && next(&store, 0) == 6 && next(&store, 0) == 7, "the rest keep their order");
     CHECK(store.reads == 8, "each read counted once");
+
+    CoopStore_Shelve(&store, COOP_KEY_SHELF | 1, number(11));
+    ask(&store, 0, 0, COOP_KEY_SHELF | 1, 8);
+    ask(&store, 1, 0, COOP_KEY_SHELF | 1, COOP_KEY_SHELF | 1);
+    CHECK(answered(&store) == (1 | 2), "what is on the shelf is there at once, for every loop");
+    CHECK(next(&store, 0) == 8 && next(&store, 0) == 0, "and is never read");
+    CoopStore_Unshelve(&store, COOP_KEY_SHELF | 1);
+    ask(&store, 0, 0, COOP_KEY_SHELF | 1, COOP_KEY_SHELF | 1);
+    {
+        struct CoopMsg msg;
+
+        CHECK(
+            CoopPort_Take(&store.to_loop, &msg) && msg.status == COOP_ABSENT && !msg.parcel,
+            "taken down, it is absent");
+    }
+    CHECK(next(&store, 0) == 0, "and still not read");
     CoopStore_Clear(&store);
     return test_end("coop_store");
 }

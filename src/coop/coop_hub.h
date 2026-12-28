@@ -10,6 +10,7 @@
  *   owner's desk --RUN,URGENT,CANCEL--> dispatch --> a loop, here or carried
  *   a loop --PART--> dispatch --> the owner's desk
  *   a loop --ASK--> store ... CoopStore_NextRead, CoopStore_Arrive --> loops
+ *   a loop --NEED,LET_GO--> to_library ... CoopHub_Have --> that loop
  *
  * Uses: carrier, desk, dispatch, loop, store, and what they use.
  */
@@ -28,6 +29,9 @@ struct CoopHub
     struct CoopDispatch dispatch;
     struct CoopStore store;
     struct CoopDesk* desks[COOP_OWNERS_MAX];
+    /* For the library on this thread, each from its `loop`: what the tasks here
+     * need, and what a worker's library has not got. */
+    struct CoopPort to_library;
     /* NULL: no workers. */
     struct CoopCarrier* carrier;
     int lost[COOP_LOOPS_MAX];
@@ -52,6 +56,11 @@ CoopHub_AddDesk(
     struct CoopHub* hub,
     struct CoopDesk* desk);
 
+/* Take what the workers sent, and find one that died: once a frame, for a
+ * worker's lock is taken. Returns how many messages came. */
+int
+CoopHub_Listen(struct CoopHub* hub);
+
 /* Move messages until there are none. What the store lacks is the caller's to
  * read. Returns how many moved. */
 int
@@ -62,6 +71,19 @@ void
 CoopHub_Step(
     struct CoopHub* hub,
     struct CoopRun* run);
+
+/* The library's answer to one of to_library's, for `have.loop`. Takes its
+ * parcel. */
+void
+CoopHub_Have(
+    struct CoopHub* hub,
+    struct CoopMsg have);
+
+/* Take `key` off the shelf, and out of every loop that has it. */
+void
+CoopHub_Unshelve(
+    struct CoopHub* hub,
+    uint64_t key);
 
 /* The cache changed: every loop forgets what it has of it. */
 void

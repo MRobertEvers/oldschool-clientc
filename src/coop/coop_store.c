@@ -77,8 +77,22 @@ CoopStore_Ask(
     store->asks += ask.arg;
     for( int i = 0; i < ask.arg; i++ )
     {
-        struct CoopAsked* asked = CoopIdMap_Get(&store->asked, keys[i]);
+        struct CoopAsked* asked;
 
+        if( keys[i] & COOP_KEY_SHELF )
+        {
+            struct CoopParcel* const shelved = CoopIdMap_Get(&store->shelf, keys[i]);
+
+            CoopPort_Put(
+                &store->to_loop,
+                (struct CoopMsg){ .type = COOP_MSG_ANSWER,
+                                  .loop = loop,
+                                  .key = keys[i],
+                                  .status = shelved ? COOP_OK : COOP_ABSENT,
+                                  .parcel = shelved ? CoopParcel_Hold(shelved) : NULL });
+            continue;
+        }
+        asked = CoopIdMap_Get(&store->asked, keys[i]);
         if( !asked )
         {
             asked = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*asked));
@@ -181,6 +195,33 @@ CoopStore_Arrive(
 }
 
 void
+CoopStore_Shelve(
+    struct CoopStore* store,
+    uint64_t key,
+    struct CoopParcel* parcel)
+{
+    assert(store);
+    assert(parcel);
+    assert(key & COOP_KEY_SHELF);
+    assert(!CoopIdMap_Get(&store->shelf, key));
+    CoopIdMap_Put(&store->shelf, key, parcel);
+}
+
+void
+CoopStore_Unshelve(
+    struct CoopStore* store,
+    uint64_t key)
+{
+    struct CoopParcel* parcel;
+
+    assert(store);
+    parcel = CoopIdMap_Get(&store->shelf, key);
+    assert(parcel);
+    CoopIdMap_Remove(&store->shelf, key);
+    CoopParcel_Free(parcel);
+}
+
+void
 CoopStore_LoopLost(
     struct CoopStore* store,
     int loop)
@@ -199,12 +240,17 @@ void
 CoopStore_Clear(struct CoopStore* store)
 {
     struct CoopAsked* asked;
+    struct CoopParcel* shelved;
     int at = 0;
 
     assert(store);
     while( (asked = CoopIdMap_Each(&store->asked, &at)) )
         ToriMem_Free(ToriMem_Assets(), asked);
     CoopIdMap_Clear(&store->asked);
+    at = 0;
+    while( (shelved = CoopIdMap_Each(&store->shelf, &at)) )
+        CoopParcel_Free(shelved);
+    CoopIdMap_Clear(&store->shelf);
     CoopPort_Clear(&store->to_loop);
     memset(store, 0, sizeof(*store));
 }

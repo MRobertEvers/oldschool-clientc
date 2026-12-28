@@ -13,6 +13,10 @@
 
 #include <stdint.h>
 
+/* A key that is not the cache's: something an owner put on its shelf
+ * (CoopStore_Shelve). */
+#define COOP_KEY_SHELF ((uint64_t)1 << 63)
+
 enum CoopMsgType
 {
     /* To a loop: start a task (`kind`, `parcel` its input, `urgent`). */
@@ -24,12 +28,20 @@ enum CoopMsgType
     COOP_MSG_CANCEL,
     /* To a loop: the bytes of `key`, or `status` saying why there are none. */
     COOP_MSG_ANSWER,
-    /* To a loop: the cache changed; the bytes it has are the old ones. */
+    /* To a loop: the cache changed; the bytes it has are the old ones. With a
+     * `key`: that one alone, which its owner took off the shelf. */
     COOP_MSG_FORGET,
+    /* To a loop: the records its task needs are in its library (`parcel`: what
+     * the library says of them besides). */
+    COOP_MSG_HAVE,
     /* From a loop: the keys it lacks (`parcel`: `arg` uint64_t), and whether
      * somebody waits for them now (`urgent`). One it has asked for already is
      * named again when it becomes urgent. */
     COOP_MSG_ASK,
+    /* From a loop, to its library: the records a task needs (`parcel`). And: it
+     * has ended, and uses none that it was given. */
+    COOP_MSG_NEED,
+    COOP_MSG_LET_GO,
     /* From a loop: part `part` of a task's result. `last`: there is no more,
      * and `status` is how the task ended. */
     COOP_MSG_PART,
