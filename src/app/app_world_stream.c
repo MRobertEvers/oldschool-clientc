@@ -40,7 +40,9 @@
 
 struct AppWorldZoneMaking
 {
-    struct CoopJob job;
+    /* What makes it, on the later queue until `answer` says that it has ended. */
+    struct ToriRS_Task* maker;
+    struct SealedAnswer answer;
     /* What came of it, being read; NULL: it is still being made. */
     struct CoopParcel* part;
     struct WorldZoneReader reader;
@@ -408,14 +410,19 @@ stream_make(
     CoopParcel_Write(parcel, at, &in, sizeof(in));
     zone->making = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*zone->making));
     assert(zone->making);
-    CoopJob_Open(s->app->coop, &zone->making->job, COOP_KIND_WORLD_ZONE, 0, parcel);
+    zone->making->maker =
+        CreateTask_SealedBegun(s->app->coop, COOP_KIND_WORLD_ZONE, 0, parcel, &zone->making->answer);
+    App_WorkLater(s->app, zone->making->maker);
     stream_busy(s, zone);
 }
 
 static void
-stream_making_end(struct AppWorldZone* zone)
+stream_making_end(
+    struct AppWorldStream* s,
+    struct AppWorldZone* zone)
 {
-    CoopJob_End(&zone->making->job);
+    if( !zone->making->answer.ended )
+        ToriRS_TaskQueue_Remove(s->app->later_queue.queue, zone->making->maker);
     WorldZoneReader_End(&zone->making->reader);
     CoopParcel_Free(zone->making->part);
     ToriMem_Free(ToriMem_Scene(), zone->making);
@@ -433,7 +440,7 @@ stream_zone_forget(
     if( !zone->landed )
         app_world_region_read_done(s, zone->region);
     if( zone->making )
-        stream_making_end(zone);
+        stream_making_end(s, zone);
     ToriMem_Free(ToriMem_Scene(), zone->parts);
     memset(zone, 0, sizeof(*zone));
     /* Its place in the list goes when that is next gone through. */
@@ -461,17 +468,16 @@ stream_made(
     struct AppWorldZoneMaking* const making = zone->making;
     struct CoopWorldZoneOut const* head;
 
-    if( !CoopJob_HasPart(&making->job) )
+    if( !making->answer.ended )
+        return false;
+    if( !making->answer.part )
     {
-        if( !CoopJob_Ended(&making->job) )
-            return false;
-        stream_making_end(zone);
+        stream_making_end(s, zone);
         if( WorldStream_ZoneFailed(s->module, zone->id) )
             stream_cancel(s, zone->id);
         return true;
     }
-    making->part = CoopJob_TakePart(&making->job);
-    CoopJob_End(&making->job);
+    making->part = making->answer.part;
     head = COOP_PARCEL_READ_ROOT(making->part, struct CoopWorldZoneOut);
     WorldZoneReader_Begin(
         &making->reader, COOP_PARCEL_READ_AT(making->part, head->bytes, void), (size_t)head->size);
@@ -508,7 +514,7 @@ stream_land(
      * other. */
     if( reader->head.lacks && region->ask.kind != WORLD_BUILD_CHUNKLIST )
         stream_zone_changed(s, command->zone_x, command->zone_z, "lacks");
-    stream_making_end(zone);
+    stream_making_end(s, zone);
     /* The models it was made from. */
     if( app_world_alone(s->app) )
         CacheProvider_TrimBuildInputs(s->app->provider);

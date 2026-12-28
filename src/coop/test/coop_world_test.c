@@ -126,7 +126,8 @@ struct Rebuild
 {
     struct Game* game;
     uint64_t window;
-    struct CoopJob region_job;
+    struct SealedAnswer region_answer;
+    struct ToriRS_Task* region_maker;
     struct CoopParcel* region;
     /* The live side, as the client has it. */
     struct ToriDraw_Scene* scene;
@@ -139,7 +140,9 @@ struct Rebuild
     /* The places something is to be made for, in the order they are asked for. */
     int* places;
     int place_count;
-    struct CoopJob jobs[AT_ONCE];
+    /* The zones being made; NULL: none is in that place. */
+    struct ToriRS_Task* makers[AT_ONCE];
+    struct SealedAnswer answers[AT_ONCE];
     int next;
     int landed;
     double region_ms;
@@ -340,7 +343,8 @@ region_start(struct Rebuild* self)
     struct CoopParcel* const parcel = CoopParcel_New(&layout);
 
     CoopParcel_Write(parcel, at, &in, sizeof(in));
-    CoopJob_Open(self->game->coop, &self->region_job, COOP_KIND_WORLD_REGION, 0, parcel);
+    self->region_maker = CreateTask_SealedBegun(self->game->coop, COOP_KIND_WORLD_REGION, 0, parcel, &self->region_answer);
+    ToriRS_TaskQueue_Add(self->game->runner.queue, self->region_maker);
 }
 
 /* All but its beginning. */
@@ -380,9 +384,11 @@ rebuild_open(
 static void
 rebuild_free(struct Rebuild* self)
 {
-    CoopJob_End(&self->region_job);
+    if( self->region_maker && !self->region_answer.ended )
+        ToriRS_TaskQueue_Remove(self->game->runner.queue, self->region_maker);
     for( int i = 0; i < AT_ONCE; i++ )
-        CoopJob_End(&self->jobs[i]);
+        if( self->makers[i] && !self->answers[i].ended )
+            ToriRS_TaskQueue_Remove(self->game->runner.queue, self->makers[i]);
     CoopBridge_Unshelve(self->game->coop, self->window);
     free(self->places);
     WorldRegionReader_End(&self->reader);
@@ -452,12 +458,10 @@ region_read(struct Rebuild* self)
 static int
 region_step(struct Rebuild* self)
 {
-    if( !CoopJob_HasPart(&self->region_job) )
-    {
-        assert(!CoopJob_Ended(&self->region_job));
+    if( !self->region_answer.ended )
         return 0;
-    }
-    self->region = CoopJob_TakePart(&self->region_job);
+    assert(self->region_answer.part);
+    self->region = self->region_answer.part;
     region_locs(self);
     region_read(self);
     return 1;
@@ -475,7 +479,10 @@ zone_start(
     struct CoopParcel* const parcel = CoopParcel_New(&layout);
 
     CoopParcel_Write(parcel, offset, &in, sizeof(in));
-    CoopJob_Open(self->game->coop, &self->jobs[at], COOP_KIND_WORLD_ZONE, 0, parcel);
+    self->answers[at] = (struct SealedAnswer){ 0 };
+    self->makers[at] =
+        CreateTask_SealedBegun(self->game->coop, COOP_KIND_WORLD_ZONE, 0, parcel, &self->answers[at]);
+    ToriRS_TaskQueue_Add(self->game->runner.queue, self->makers[at]);
 }
 
 /* A KB at a time, and shown. */
@@ -505,20 +512,20 @@ zones_step(struct Rebuild* self)
 {
     for( int i = 0; i < AT_ONCE; i++ )
     {
-        struct CoopJob* const job = &self->jobs[i];
+        struct SealedAnswer* const answer = &self->answers[i];
         struct CoopParcel* part;
         struct CoopWorldZoneOut const* head;
 
-        if( !job->bridge && self->next < self->place_count )
+        if( !self->makers[i] && self->next < self->place_count )
             zone_start(self, i, self->places[self->next++]);
-        assert(!job->bridge || CoopJob_HasPart(job) || !CoopJob_Ended(job));
-        if( !job->bridge || !CoopJob_HasPart(job) )
+        if( !self->makers[i] || !answer->ended )
             continue;
-        part = CoopJob_TakePart(job);
+        part = answer->part;
+        assert(part);
         head = COOP_PARCEL_READ_ROOT(part, struct CoopWorldZoneOut);
         zone_read(self, COOP_PARCEL_READ_AT(part, head->bytes, void), (size_t)head->size);
         CoopParcel_Free(part);
-        CoopJob_End(job);
+        self->makers[i] = NULL;
         self->landed++;
     }
     return self->landed == self->place_count;

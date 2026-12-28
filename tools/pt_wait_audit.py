@@ -5,7 +5,7 @@ client task.
 Those minipt macros say "it waits" and not for what: ToriRS_TaskQueue_RunTask
 (src/asyncio.h) asserts on a wait that is on nothing. A task that waits says for
 what with the awaits asyncio.h makes of PT_WAIT (TASK_AWAIT_READ, _ASKED,
-_COUNT, ...); the ones named in `awaits` below do the same for one module.
+_COUNT, ...).
 
 src/torirsserver is skipped: its coroutines are stepped by the server's own
 driver, not by a client task queue. Run from src/makefile as check-pt-wait;
@@ -17,7 +17,7 @@ import sys
 
 root = sys.argv[1] if len(sys.argv) > 1 else 'src'
 skip = (os.path.join(root, 'torirsserver'), os.path.join(root, '3rd'))
-awaits = (os.path.join(root, 'asyncio.h'), os.path.join(root, 'coop', 'bridge', 'coop_bridge.h'))
+awaits = (os.path.join(root, 'asyncio.h'),)
 hits = []
 for d, _, files in os.walk(root):
     if d.startswith(skip):

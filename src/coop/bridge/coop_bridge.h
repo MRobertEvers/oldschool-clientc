@@ -89,14 +89,15 @@ CoopBridge_Owns(
 void
 CoopBridge_CacheChanged(struct CoopBridge* bridge);
 
-/* ---- one that answers once ------------------------------------------------- */
+/* ---- a sealed task is a task ----------------------------------------------- */
 
 /* What it came to. `part` is the asker's to free; NULL: there is none, and
- * `status` says why. */
+ * `status` says why. `ended` is for one that looks and does not wait. */
 struct SealedAnswer
 {
     struct CoopParcel* part;
     enum CoopStatus status;
+    int ended;
 };
 
 /*
@@ -139,6 +140,18 @@ CreateTask_SealedParts(
         void* user,
         struct CoopParcel* part),
     void* user,
+    struct SealedAnswer* answer);
+
+/* The same as CreateTask_Sealed, for an owner that is no task and looks each frame
+ * whether it has ended (the world stream's zones): begun here, not at the task's
+ * first turn, and always sliced or the worker's. To let go of it, take the task off
+ * its queue (ToriRS_TaskQueue_Remove). */
+struct ToriRS_Task*
+CreateTask_SealedBegun(
+    struct CoopBridge* bridge,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in,
     struct SealedAnswer* answer);
 
 /* A deadline: the work `share` of `kind` to its end now, on this thread, and
@@ -190,55 +203,6 @@ CoopBridge_WaitedFor(
  * parked on the triggers it has primed. */
 int
 CoopBridge_IsRead(struct ToriRS_Task const* task);
-
-/* ---- looked at, not awaited -------------------------------------------------- */
-
-/* Sealed work of an owner that is no task and looks each frame whether it has come
- * (the world stream's zones): storage of the owner, zeroed before its start. */
-struct CoopJob
-{
-    struct CoopBridge* bridge;
-    struct ToriRS_Task* task;
-    enum CoopKind kind;
-    uint64_t share;
-    struct CoopAwait await;
-    struct ToriRS_Trigger wake;
-    struct CoopJob* prev;
-    struct CoopJob* next;
-};
-
-/* Start `kind` from `in` (taken): sliced, or the worker's. */
-void
-CoopJob_Open(
-    struct CoopBridge* bridge,
-    struct CoopJob* job,
-    enum CoopKind kind,
-    uint64_t share,
-    struct CoopParcel* in);
-
-/* The next part, the caller's; NULL: that was the last. */
-struct CoopParcel*
-CoopJob_TakePart(struct CoopJob* job);
-
-/* How it ended, once its last part was taken. */
-enum CoopStatus
-CoopJob_Status(struct CoopJob const* job);
-
-/* What is still running is let go. Accepts a job never started. */
-void
-CoopJob_End(struct CoopJob* job);
-
-/* 1: CoopJob_TakePart has one. */
-int
-CoopJob_HasPart(struct CoopJob const* job);
-
-/* The next part's size, one at least; it has one. */
-uint32_t
-CoopJob_PartKb(struct CoopJob const* job);
-
-/* 1: it has ended (CoopJob_Status), whatever parts are left to take. */
-int
-CoopJob_Ended(struct CoopJob const* job);
 
 /* ---- the shelf ------------------------------------------------------------ */
 

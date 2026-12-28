@@ -289,6 +289,20 @@ test_finish_now(void)
 
 /* ---- the worker taken away -------------------------------------------------- */
 
+/* A sound made for one that only looks. */
+static struct ToriRS_Task*
+add_begun(
+    struct Rig* rig,
+    struct RSCache_Dat2DiskArchive const* archive,
+    struct SealedAnswer* answer)
+{
+    struct ToriRS_Task* const maker =
+        CreateTask_SealedBegun(rig->coop, COOP_KIND_SOUND_RENDER, 0, sound(archive), answer);
+
+    ToriRS_TaskQueue_Add(rig->background.queue, maker);
+    return maker;
+}
+
 /* Work that nobody waits for in a task, some of it on the worker when the run locks: it
  * comes back, and all of it ends. */
 static void
@@ -297,13 +311,14 @@ test_withdrawn(void)
     for( int allowed = 0; allowed < 2; allowed++ )
     {
         struct RSCache_Dat2DiskArchive const* const what[3] = { g_long, g_short, g_long };
-        struct CoopJob jobs[4] = { 0 };
+        struct SealedAnswer made[4] = { 0 };
+        struct ToriRS_Task* maker;
         struct Rig rig;
         int ended = 0;
 
         rig_open(&rig, allowed);
         for( int i = 0; i < 3; i++ )
-            CoopJob_Open(rig.coop, &jobs[i], COOP_KIND_SOUND_RENDER, 0, sound(what[i]));
+            (void)add_begun(&rig, what[i], &made[i]);
         for( int i = 0; i < 10000 && ended < 3; i++ )
         {
             if( i == 1 )
@@ -311,23 +326,21 @@ test_withdrawn(void)
             frame(&rig);
             ended = 0;
             for( int k = 0; k < 3; k++ )
-                ended += CoopJob_Ended(&jobs[k]);
+                ended += made[k].ended;
         }
         CHECK(ended == 3, "all three end");
         for( int i = 0; i < 3; i++ )
         {
-            struct CoopParcel* const part = CoopJob_TakePart(&jobs[i]);
-
-            CHECK(part && CoopJob_Status(&jobs[i]) == COOP_OK, "each with its result");
-            CoopParcel_Free(part);
-            CoopJob_End(&jobs[i]);
+            CHECK(made[i].part && made[i].status == COOP_OK, "each with its result");
+            CoopParcel_Free(made[i].part);
         }
         CHECK(!allowed || CoopBridge_Stats(rig.coop).worker > 0, "the worker was used");
         CHECK(ToriRS_TaskQueue_Empty(rig.background.queue), "nothing is left queued");
         /* One let go half way. */
-        CoopJob_Open(rig.coop, &jobs[3], COOP_KIND_SOUND_RENDER, 0, sound(g_long));
+        maker = add_begun(&rig, g_long, &made[3]);
         frame(&rig);
-        CoopJob_End(&jobs[3]);
+        CHECK(!made[3].ended, "it is under way");
+        ToriRS_TaskQueue_Remove(rig.background.queue, maker);
         rig_close(&rig);
     }
 }
@@ -474,14 +487,14 @@ test_ledger(void)
 {
     struct Rig rig;
     struct Ledger ledger;
-    struct CoopJob job = { 0 };
+    struct SealedAnswer made = { 0 };
     int frames = 0;
 
     rig_open(&rig, 0);
     Ledger_Init(&ledger, now_us, NULL);
     ledger.kind[LEDGER_SOUND].us_per_amount = 1000000.0f;
-    CoopJob_Open(rig.coop, &job, COOP_KIND_SOUND_RENDER, 0, sound(g_short));
-    while( !CoopJob_Ended(&job) && frames < 1000 )
+    (void)add_begun(&rig, g_short, &made);
+    while( !made.ended && frames < 1000 )
     {
         uint64_t const start = now_us(NULL);
 
@@ -492,8 +505,8 @@ test_ledger(void)
         rig.background.ledger = NULL;
         frames++;
     }
-    CHECK(CoopJob_HasPart(&job), "it is made");
-    CoopJob_End(&job);
+    CHECK(made.part, "it is made");
+    CoopParcel_Free(made.part);
     CHECK(frames > 4 && frames < 100, "after it was passed over, and not for long");
     CHECK(!rig.background.queue->head, "nothing is left queued");
     rig_close(&rig);
