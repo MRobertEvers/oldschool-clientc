@@ -44,14 +44,14 @@ struct Task_AppNpcTransform
 };
 
 /* Private to this unit, declared up front so definition order is free. */
-static int
-Task_NpcMultiResolve_Run(
+static enum ToriRS_TaskStep
+Task_NpcMultiResolve_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
 Task_NpcMultiResolve_Free(struct ToriRS_Task* base);
-static int
-Task_NpcMultiLoad_Run(
+static enum ToriRS_TaskStep
+Task_NpcMultiLoad_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
@@ -75,8 +75,8 @@ app_varp_refresh_loc_transforms(
     struct App* app,
     int varp_id);
 
-static int
-Task_NpcMultiResolve_Run(
+static enum ToriRS_TaskStep
+Task_NpcMultiResolve_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -137,7 +137,7 @@ Task_NpcMultiResolve_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_NpcMultiResolve_VTable = {
-    .run = Task_NpcMultiResolve_Run,
+    .step = Task_NpcMultiResolve_Step,
     .free = Task_NpcMultiResolve_Free,
 };
 
@@ -163,8 +163,8 @@ CreateTask_NpcMultiResolve(
     return &task->task;
 }
 
-static int
-Task_NpcMultiLoad_Run(
+static enum ToriRS_TaskStep
+Task_NpcMultiLoad_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -251,7 +251,7 @@ Task_NpcMultiLoad_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_NpcMultiLoad_VTable = {
-    .run = Task_NpcMultiLoad_Run,
+    .step = Task_NpcMultiLoad_Step,
     .free = Task_NpcMultiLoad_Free,
 };
 
@@ -383,8 +383,8 @@ app_npc_varp_retype_apply(
     npc->multinpc_hidden = hidden != 0;
 }
 
-static int
-Task_AppNpcTransform_Run(
+static enum ToriRS_TaskStep
+Task_AppNpcTransform_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -415,7 +415,7 @@ Task_AppNpcTransform_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_AppNpcTransform_VTable = {
-    .run = Task_AppNpcTransform_Run,
+    .step = Task_AppNpcTransform_Step,
     .free = Task_AppNpcTransform_Free,
 };
 

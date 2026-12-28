@@ -444,8 +444,8 @@ struct Spinner
     struct pt pt;
 };
 
-static int
-Spinner_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Spinner_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct Spinner* self = (struct Spinner*)base;
     (void)io;
@@ -461,7 +461,7 @@ spinner_free(struct ToriRS_Task* task)
     free(task);
 }
 
-static struct ToriRS_TaskVTable k_spinner_vtable = { .run = Spinner_Run, .free = spinner_free };
+static struct ToriRS_TaskVTable k_spinner_vtable = { .step = Spinner_Step, .free = spinner_free };
 
 struct HeldHead
 {
@@ -470,8 +470,8 @@ struct HeldHead
     struct ToriRS_Trigger* trigger;
 };
 
-static int
-HeldHead_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+HeldHead_Step(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 {
     struct HeldHead* self = (struct HeldHead*)base;
     (void)io;
@@ -480,7 +480,7 @@ HeldHead_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_held_head_vtable = { .run = HeldHead_Run, .free = spinner_free };
+static struct ToriRS_TaskVTable k_held_head_vtable = { .step = HeldHead_Step, .free = spinner_free };
 
 static void
 pump_over_a_spinner(void)

@@ -227,8 +227,8 @@ plugin_manifest_parse(struct Task_PluginBoot* task, char const* data, int size)
     }
 }
 
-static int
-Task_PluginBoot_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
 {
     struct Task_PluginBoot* task = (struct Task_PluginBoot*)task_base;
     struct ToriRS_IOItem* item;
@@ -240,7 +240,7 @@ Task_PluginBoot_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
     if( task->manifest_path[0] )
     {
         ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT, task->manifest_path);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
 
         item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -271,7 +271,7 @@ Task_PluginBoot_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
              * holds on the resuming call. */
             ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT,
                 PluginDrive_ScriptPartPath(task->entries[task->at].name, task->part));
-            PT_YIELD(&task->pt);
+            TASK_AWAIT_READ(&task->pt, io);
 
             item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
             if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -287,7 +287,7 @@ Task_PluginBoot_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
         }
 
         ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT, task->entries[task->at].source);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
 
         item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -348,7 +348,7 @@ Task_PluginBoot_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
     if( task->prefs_path[0] )
     {
         ToriRS_IO_QueueFileRead(io, PLUGIN_IO_SLOT, task->prefs_path);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
 
         item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -403,7 +403,7 @@ Task_PluginBoot_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_PluginBoot_VTable = {
-    .run = Task_PluginBoot_Run,
+    .step = Task_PluginBoot_Step,
     .free = Task_PluginBoot_Free,
 };
 
@@ -466,8 +466,8 @@ plugin_asset_take(struct Task_PluginAssetRead* task, struct ToriRS_IOItem* item)
     IOITEM_DATA_SIZE(item) = 0;
 }
 
-static int
-Task_PluginAssetRead_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Task_PluginAssetRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
 {
     struct Task_PluginAssetRead* task = (struct Task_PluginAssetRead*)task_base;
     struct ToriRS_IOItem* item;
@@ -477,7 +477,7 @@ Task_PluginAssetRead_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* i
     if( task->saved_path[0] )
     {
         ToriRS_IO_QueueFileRead(io, PLUGIN_IO_SLOT, task->saved_path);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_READ(&task->pt, io);
 
         item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -491,7 +491,7 @@ Task_PluginAssetRead_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* i
     }
 
     ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT, task->shipped_path);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -540,7 +540,7 @@ Task_PluginAssetRead_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_PluginAssetRead_VTable = {
-    .run = Task_PluginAssetRead_Run,
+    .step = Task_PluginAssetRead_Step,
     .free = Task_PluginAssetRead_Free,
 };
 
@@ -593,8 +593,8 @@ struct Task_PluginScriptRead
     void* user;
 };
 
-static int
-Task_PluginScriptRead_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Task_PluginScriptRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
 {
     struct Task_PluginScriptRead* task = (struct Task_PluginScriptRead*)task_base;
     struct ToriRS_IOItem* item;
@@ -602,7 +602,7 @@ Task_PluginScriptRead_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* 
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueScript(io, PLUGIN_IO_SLOT, task->path);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -633,7 +633,7 @@ Task_PluginScriptRead_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_PluginScriptRead_VTable = {
-    .run = Task_PluginScriptRead_Run,
+    .step = Task_PluginScriptRead_Step,
     .free = Task_PluginScriptRead_Free,
 };
 
@@ -679,8 +679,8 @@ struct Task_PluginLaunch
     void* user;
 };
 
-static int
-Task_PluginLaunch_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Task_PluginLaunch_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
 {
     struct Task_PluginLaunch* task = (struct Task_PluginLaunch*)task_base;
     struct ToriRS_IOItem* item;
@@ -691,7 +691,7 @@ Task_PluginLaunch_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
     item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
     item->data = task->body;
     item->data_size = task->size;
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) && IOITEM_DATA(item) != task->body )
@@ -728,7 +728,7 @@ Task_PluginLaunch_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_PluginLaunch_VTable = {
-    .run = Task_PluginLaunch_Run,
+    .step = Task_PluginLaunch_Step,
     .free = Task_PluginLaunch_Free,
 };
 
@@ -809,8 +809,8 @@ struct Task_PluginFileRead
     void* user;
 };
 
-static int
-Task_PluginFileRead_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Task_PluginFileRead_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
 {
     struct Task_PluginFileRead* task = (struct Task_PluginFileRead*)task_base;
     struct ToriRS_IOItem* item;
@@ -818,7 +818,7 @@ Task_PluginFileRead_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileRead(io, PLUGIN_IO_SLOT, task->path);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -843,7 +843,7 @@ Task_PluginFileRead_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_PluginFileRead_VTable = {
-    .run = Task_PluginFileRead_Run,
+    .step = Task_PluginFileRead_Step,
     .free = Task_PluginFileRead_Free,
 };
 
@@ -881,8 +881,8 @@ struct Task_PluginAssetWrite
     int size;
 };
 
-static int
-Task_PluginAssetWrite_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Task_PluginAssetWrite_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
 {
     struct Task_PluginAssetWrite* task = (struct Task_PluginAssetWrite*)task_base;
     struct ToriRS_IOItem* item;
@@ -890,7 +890,7 @@ Task_PluginAssetWrite_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* 
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileWrite(io, PLUGIN_IO_SLOT, task->path, task->data, task->size);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
     if( IOITEM_ERROR_CODE(item) != 0 )
@@ -910,7 +910,7 @@ Task_PluginAssetWrite_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_PluginAssetWrite_VTable = {
-    .run = Task_PluginAssetWrite_Run,
+    .step = Task_PluginAssetWrite_Step,
     .free = Task_PluginAssetWrite_Free,
 };
 
@@ -956,8 +956,8 @@ struct Task_PluginSave
     int size;
 };
 
-static int
-Task_PluginSave_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
+static enum ToriRS_TaskStep
+Task_PluginSave_Step(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
 {
     struct Task_PluginSave* task = (struct Task_PluginSave*)task_base;
     struct ToriRS_IOItem* item;
@@ -965,7 +965,7 @@ Task_PluginSave_Run(struct ToriRS_Task* task_base, struct ToriRS_IOBatch* io)
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileWrite(io, PLUGIN_IO_SLOT, task->path, task->data, task->size);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     item = ToriRS_IO_TaskSlot(io, PLUGIN_IO_SLOT);
     if( IOITEM_ERROR_CODE(item) != 0 )
@@ -985,7 +985,7 @@ Task_PluginSave_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_PluginSave_VTable = {
-    .run = Task_PluginSave_Run,
+    .step = Task_PluginSave_Step,
     .free = Task_PluginSave_Free,
 };
 

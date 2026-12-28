@@ -46,8 +46,8 @@ static int
 app_boot_bake_is_quiet(struct App const* app);
 static int
 app_boot_bar_font_scene_id(struct App* app);
-static int
-Task_AppBoot_Run(
+static enum ToriRS_TaskStep
+Task_AppBoot_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
@@ -59,8 +59,8 @@ app_open_tree(
     char const* layout_group,
     char const* layout_group_exclude,
     bool keep_unopened_groups);
-static int
-Task_OpenSubRefresh_Run(
+static enum ToriRS_TaskStep
+Task_OpenSubRefresh_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
@@ -684,8 +684,8 @@ app_login_warm_ask(struct Task_AppBoot* self)
     return asked;
 }
 
-static int
-Task_AppBoot_Run(
+static enum ToriRS_TaskStep
+Task_AppBoot_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -729,7 +729,7 @@ Task_AppBoot_Run(
         if( app_boot_cfgstore_cache_name(self) )
         {
             ToriRS_IO_QueueDerivedRead(io, 0, self->cfgstore_cache_name);
-            PT_YIELD(&self->pt);
+            PT_TASK_AWAIT_READ();
             {
                 struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
                 if( item->error_code == 0 && item->data )
@@ -768,7 +768,7 @@ Task_AppBoot_Run(
         {
             struct CfgStore const* built = CacheProvider_CfgStore(app->provider);
             ToriRS_IO_QueueDerivedWrite(io, 0, self->cfgstore_cache_name, (void*)built, (int)built->total_bytes);
-            PT_YIELD(&self->pt);
+            PT_TASK_AWAIT_READ();
             ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
             self->cfgstore_cache_name[0] = '\0';
         }
@@ -1457,7 +1457,7 @@ Task_AppBoot_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_AppBoot_VTable = {
-    .run = Task_AppBoot_Run,
+    .step = Task_AppBoot_Step,
     .free = Task_AppBoot_Free,
 };
 
@@ -1619,7 +1619,7 @@ app_open_tree(
         }
         /*
          * Awaited, not merely queued ahead: the boot waits for the loading
-         * screen to end before it starts its own work (Task_AppBoot_Run), as
+         * screen to end before it starts its own work (Task_AppBoot_Step), as
          * the deob's does. It used to run on regardless, which was harmless
          * while a preload was eight index reads that finished within the
          * frame -- and a use-after-free once a `groups=all` fill took
@@ -1901,8 +1901,8 @@ app_move_sub_relink(
     UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
 }
 
-static int
-Task_OpenSubRefresh_Run(
+static enum ToriRS_TaskStep
+Task_OpenSubRefresh_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -2006,7 +2006,7 @@ Task_OpenSubRefresh_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_OpenSubRefresh_VTable = {
-    .run = Task_OpenSubRefresh_Run,
+    .step = Task_OpenSubRefresh_Step,
     .free = Task_OpenSubRefresh_Free,
 };
 
@@ -2127,7 +2127,7 @@ app_enqueue_mount(
      *
      * It has to be spelled out here rather than left to the node ref going
      * stale: re-opening the SAME group into the same slot deliberately does
-     * not reclaim the group (see Task_OpenSubRefresh_Run), and a dialogue pack
+     * not reclaim the group (see Task_OpenSubRefresh_Step), and a dialogue pack
      * is exactly that — page after page of interface 231 — so the latched
      * node survives the remount that answered it.
      */

@@ -25,8 +25,8 @@ struct Task_EditorHotkeysLoad
     struct ToriRS_IOItem* item;
 };
 
-static int
-Task_EditorHotkeysLoad_Run(
+static enum ToriRS_TaskStep
+Task_EditorHotkeysLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -35,7 +35,7 @@ Task_EditorHotkeysLoad_Run(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileRead(io, EDITOR_HOTKEYS_IO_SLOT, task->path);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     task->item = ToriRS_IO_TaskSlot(io, EDITOR_HOTKEYS_IO_SLOT);
     if( IOITEM_ERROR_CODE(task->item) == 0 && IOITEM_DATA(task->item) && IOITEM_DATA_SIZE(task->item) > 0 )
@@ -59,7 +59,7 @@ Task_EditorHotkeysLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_EditorHotkeysLoad_VTable = {
-    .run = Task_EditorHotkeysLoad_Run,
+    .step = Task_EditorHotkeysLoad_Step,
     .free = Task_EditorHotkeysLoad_Free,
 };
 
@@ -100,8 +100,8 @@ struct Task_EditorHotkeysSave
     int size;
 };
 
-static int
-Task_EditorHotkeysSave_Run(
+static enum ToriRS_TaskStep
+Task_EditorHotkeysSave_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -110,7 +110,7 @@ Task_EditorHotkeysSave_Run(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileWrite(io, EDITOR_HOTKEYS_IO_SLOT, task->path, task->data, task->size);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     task->item = ToriRS_IO_TaskSlot(io, EDITOR_HOTKEYS_IO_SLOT);
     if( IOITEM_ERROR_CODE(task->item) != 0 )
@@ -130,7 +130,7 @@ Task_EditorHotkeysSave_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_EditorHotkeysSave_VTable = {
-    .run = Task_EditorHotkeysSave_Run,
+    .step = Task_EditorHotkeysSave_Step,
     .free = Task_EditorHotkeysSave_Free,
 };
 

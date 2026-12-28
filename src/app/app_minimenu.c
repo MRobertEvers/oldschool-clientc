@@ -2006,8 +2006,8 @@ struct Task_ButtonDSend
     struct AppButtonD drop;
 };
 
-static int
-Task_ButtonDSend_Run(
+static enum ToriRS_TaskStep
+Task_ButtonDSend_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -2026,7 +2026,7 @@ Task_ButtonDSend_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_ButtonDSend_VTable = {
-    .run = Task_ButtonDSend_Run,
+    .step = Task_ButtonDSend_Step,
     .free = Task_ButtonDSend_Free,
 };
 

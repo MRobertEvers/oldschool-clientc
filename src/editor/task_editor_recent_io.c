@@ -25,8 +25,8 @@ struct Task_EditorRecentLoad
     struct ToriRS_IOItem* item;
 };
 
-static int
-Task_EditorRecentLoad_Run(
+static enum ToriRS_TaskStep
+Task_EditorRecentLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -35,7 +35,7 @@ Task_EditorRecentLoad_Run(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileRead(io, EDITOR_RECENT_IO_SLOT, task->path);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     task->item = ToriRS_IO_TaskSlot(io, EDITOR_RECENT_IO_SLOT);
     if( IOITEM_ERROR_CODE(task->item) == 0 && IOITEM_DATA(task->item) && IOITEM_DATA_SIZE(task->item) > 0 )
@@ -58,7 +58,7 @@ Task_EditorRecentLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_EditorRecentLoad_VTable = {
-    .run = Task_EditorRecentLoad_Run,
+    .step = Task_EditorRecentLoad_Step,
     .free = Task_EditorRecentLoad_Free,
 };
 
@@ -98,8 +98,8 @@ struct Task_EditorRecentSave
     int size;
 };
 
-static int
-Task_EditorRecentSave_Run(
+static enum ToriRS_TaskStep
+Task_EditorRecentSave_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -108,7 +108,7 @@ Task_EditorRecentSave_Run(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileWrite(io, EDITOR_RECENT_IO_SLOT, task->path, task->data, task->size);
-    PT_YIELD(&task->pt);
+    TASK_AWAIT_READ(&task->pt, io);
 
     task->item = ToriRS_IO_TaskSlot(io, EDITOR_RECENT_IO_SLOT);
     if( IOITEM_ERROR_CODE(task->item) != 0 )
@@ -128,7 +128,7 @@ Task_EditorRecentSave_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_EditorRecentSave_VTable = {
-    .run = Task_EditorRecentSave_Run,
+    .step = Task_EditorRecentSave_Step,
     .free = Task_EditorRecentSave_Free,
 };
 

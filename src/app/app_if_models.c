@@ -63,8 +63,8 @@ static struct UIIfPlayerModel*
 app_if_player_model_get(
     struct App* app,
     int com_id);
-static int
-Task_AppIfPlayerModel_Run(
+static enum ToriRS_TaskStep
+Task_AppIfPlayerModel_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
@@ -399,8 +399,8 @@ app_if_player_model_compose(
     App_IfPlayerModelBuildContinuation(app, model);
 }
 
-static int
-Task_AppIfPlayerModel_Run(
+static enum ToriRS_TaskStep
+Task_AppIfPlayerModel_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -447,7 +447,7 @@ Task_AppIfPlayerModel_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_AppIfPlayerModel_VTable = {
-    .run = Task_AppIfPlayerModel_Run,
+    .step = Task_AppIfPlayerModel_Step,
     .free = Task_AppIfPlayerModel_Free,
 };
 

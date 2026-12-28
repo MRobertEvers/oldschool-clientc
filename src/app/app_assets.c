@@ -135,8 +135,8 @@ struct Task_SpotanimLoad
     int pending;
 };
 
-static int
-Task_SpotanimLoad_Run(
+static enum ToriRS_TaskStep
+Task_SpotanimLoad_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -180,7 +180,7 @@ Task_SpotanimLoad_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_SpotanimLoad_VTable = {
-    .run = Task_SpotanimLoad_Run,
+    .step = Task_SpotanimLoad_Step,
     .free = Task_SpotanimLoad_Free,
 };
 
