@@ -987,7 +987,7 @@ app_settle_gate_input(
     assert(app);
     assert(out);
     out->frame_settle_pending = app->main_queue.frame_settle_pending;
-    out->packet_runner_had_work = TaskRunner_HadWork(&app->main_queue);
+    out->main_queue_had_work = TaskRunner_HadWork(&app->main_queue);
     out->first_world_waits = App_WorldFirstWaits(app);
     out->server_tick_open = RS_ServerTick_IsOpen(&app->server_tick);
     out->clientscripts_held = RS_ClientScriptQueue_Count(&app->pending_clientscripts);

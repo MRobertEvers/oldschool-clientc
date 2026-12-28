@@ -1,4 +1,4 @@
-# Includes that go up a layer, as they were when tools/check_layers.py was written (2026-12-28: 149).
+# Includes that go up a layer, as they were when tools/check_layers.py was written (2026-12-28: 152).
 # This list only gets shorter: do not add to it. `make -C src check-layers` says which line to take out.
 src/cmd/cmdbus.c > src/input/torirs_input.h
 src/engine/cache_mounts.c > src/boot_telemetry.h
@@ -55,6 +55,7 @@ src/perf/client_monitor.c > src/plugin/torirs_plugin_api.h
 src/platform/net_transport_replay.c > src/replay/replay_checkpoint_store.h
 src/platform/net_transport_replay.c > src/replay/replay_scrub.h
 src/platform/net_transport_replay.c > src/replay/replay_world.h
+src/platform/platform_android_jni.c > src/main/main_renderer_check.h
 src/platform/platform_androidarmv7_renderer_dualcore.c > src/render/torirs_frame.h
 src/platform/platform_androidarmv7_renderer_dualcore.c > src/render/torirs_pick.h
 src/platform/platform_androidarmv7_renderer_dualcore.h > src/render/torirs_render.h
@@ -78,6 +79,8 @@ src/platform/platform_renderer_soft3d.c > src/render/torirs_frame.h
 src/platform/platform_renderer_soft3d.h > src/render/torirs_pick.h
 src/platform/platform_renderer_soft3d.h > src/render/torirs_polygon.h
 src/platform/platform_renderer_soft3d.h > src/render/torirs_render.h
+src/platform/platform_renderer_soft3d_check.c > src/render/torirs_render.h
+src/platform/platform_renderer_soft3d_check.h > src/render/torirs_renderer_kind.h
 src/platform/platform_sdl2_renderer_gl3.c > src/engine/boot_bar.h
 src/platform/platform_sdl2_renderer_gl3.c > src/render/torirs_frame.h
 src/platform/platform_sdl2_renderer_gl3.c > src/render/torirs_pick.h

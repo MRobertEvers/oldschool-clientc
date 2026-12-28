@@ -2,7 +2,7 @@
 # exit_mid_rebuild.sh <client> <manifest> <recording.bin> [out dir]
 #
 # An exit while a background world rebuild is out must be clean. App_Shutdown
-# used to cancel the job from app_background_runner_free, after the scene, the
+# used to cancel the job from app_later_queue_free, after the scene, the
 # world and the views had been freed; an exit during a staged rebuild then read
 # the freed scene (td_scene_clear_pool, address 0x4) and the replay ended in
 # SIGSEGV instead of exit 0.

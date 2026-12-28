@@ -52,7 +52,7 @@ struct SettleGateInput
     bool frame_settle_pending;
     /** The main queue's latch: its last drain left work (a parked head of
      *  any kind, a paced stop, the boot's hold of the packet pump). */
-    bool packet_runner_had_work;
+    bool main_queue_had_work;
     /** A fenced server tick has started applying and has not closed. */
     bool server_tick_open;
     /** The packets behind the first REBUILD wait for its region: there is no world
@@ -79,7 +79,7 @@ struct SettleGateInput
 enum SettleGateReason
 {
     SETTLE_GATE_REASON_FRAME_SETTLE_PENDING = 0,
-    SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK,
+    SETTLE_GATE_REASON_MAIN_QUEUE_HAD_WORK,
     SETTLE_GATE_REASON_FIRST_WORLD_WAITS,
     SETTLE_GATE_REASON_SERVER_TICK_OPEN,
     /** A held script, or any undrained CS2 host request. */
@@ -128,7 +128,7 @@ enum SettleGateWithhold
     /** A script settle at the interaction (after the gate passed, so the
      *  main queue held only what the interaction posted) did not finish: a
      *  mount it posted waits on its read. A settle ahead of the gate that did not finish is the
-     *  gate's (SETTLE_GATE_WITHHOLD_GATE, reason packet_runner_had_work),
+     *  gate's (SETTLE_GATE_WITHHOLD_GATE, reason main_queue_had_work),
      *  whatever kind of task the parked head is; the logic ticks have run in
      *  that frame either way. */
     SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING,

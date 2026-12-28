@@ -257,7 +257,7 @@ app_frame_withheld(
         if( SettleGate_FrameSettled(&in) )
             return 0;
         reason = SettleGate_FrameUnsettledReason(&in);
-        if( reason == SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK && !app->main_queue.queue->head &&
+        if( reason == SETTLE_GATE_REASON_MAIN_QUEUE_HAD_WORK && !app->main_queue.queue->head &&
             !RS_ClientPhase_Booting(&app->phase) )
         {
             snprintf(line, sizeof(line), "frame %s with the main queue empty", SettleGate_ReasonName(reason));
