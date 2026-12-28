@@ -1521,6 +1521,7 @@ app_slice_init(struct App* app)
 {
     assert(app);
     Ledger_Init(&app->ledger, app_runner_clock, app);
+    WorkSteps_Init(&app->work_steps);
     for( int k = LEDGER_FIRST_LATE; k < LEDGER_KIND_COUNT; k++ )
         app->ledger.kind[k].late = true;
     /* The few whose first unit is a large one: a guess on the safe side, for
@@ -1558,6 +1559,29 @@ app_slice_report(struct App const* app)
     TORI_TELEM_LINE(REBUILD_TIMING, "ledger: %s\n", line);
 }
 
+/* What the last frame came to, one that began at the ledger's start. */
+static void
+app_work_steps_frame(
+    struct App* app,
+    uint64_t start_us)
+{
+    struct Ledger const* const l = &app->ledger;
+    uint64_t const took_us = start_us > l->start_us ? start_us - l->start_us : 0u;
+
+    if( l->start_us == 0u || took_us > LEDGER_PAUSE_US * 4u )
+        return;
+    WorkSteps_Frame(
+        &app->work_steps,
+        &app->revconfig_profile.frame.work_slice,
+        &(struct WorkStepsFrame){
+            .took_us = (uint32_t)took_us,
+            .own_us = l->frame.own_us,
+            .sliced_us = l->frame.sliced_us,
+            .drew = !l->holding,
+            .left_over = l->frame.refused > 0,
+        });
+}
+
 void
 App_FrameOpen(
     struct App* app,
@@ -1569,15 +1593,20 @@ App_FrameOpen(
     if( app_priced_frame(app) )
         start_us = app_priced_frame_open(app);
     Ledger_SetCounted(&app->ledger, !App_SlicesWork(app));
+    /* A frame-locked run's frames are as long as they are. */
+    app->ledger.slice_us = 0;
+    if( !App_FrameLocked(app) )
+    {
+        app_work_steps_frame(app, start_us);
+        app->ledger.slice_us =
+            WorkSteps_LengthUs(&app->work_steps, &app->revconfig_profile.frame.work_slice);
+    }
     app->ledger.display_paced = display_paced;
     app->ledger.holding = app_slice_holding(app);
     /* Frame locked, a world comes in over frames as it does on a clock: so many
      * vertices a frame, about 5 ms of a desktop's bake, and more while there is
      * nothing to see. */
     app->ledger.kind[LEDGER_BAKE].counted_amount = (app->ledger.holding ? 4u : 3u) * 65536u;
-    /* A frame-locked run's frames are as long as they are. */
-    app->ledger.slice_us =
-        App_FrameLocked(app) ? 0u : WorkSliceRule_StepUs(&app->revconfig_profile.frame.work_slice, 0);
     Ledger_Open(&app->ledger, start_us, period_us);
     app->slice.frame_open = 1;
 }

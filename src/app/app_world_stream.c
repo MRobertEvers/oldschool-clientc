@@ -898,17 +898,47 @@ stream_come(struct AppWorldStream* s)
 
 /* ---- once a frame --------------------------------------------------------- */
 
+/* An area change goes on until what is near the player is there, and with the loading box
+ * until all of it is; or its region came to nothing. */
+static void
+stream_work_steps(struct AppWorldStream* s)
+{
+    struct WorkSteps* const steps = &s->app->work_steps;
+    bool const there = s->region == s->wanted && WorldStream_Near(s->module);
+
+    if( !steps->changing )
+        return;
+    if( there && !steps->near_there )
+    {
+        WorkSteps_Near(steps, s->app->ledger.frame.sliced_us);
+        if( WorldBuilder_TimingOn() )
+            TORI_TELEM_LINE(
+                REBUILD_TIMING,
+                "work_steps: own=%u near=%u middle=%u step=%d change=%d box=%d\n",
+                steps->own_us,
+                steps->change_us,
+                steps->near_us,
+                steps->step,
+                steps->change_step,
+                WorkSteps_Boxed(steps));
+    }
+    if( (there && (!WorkSteps_Boxed(steps) || WorldStream_Whole(s->module))) ||
+        WorldStream_Failed(s->module) )
+        WorkSteps_ChangeEnd(steps);
+}
+
 /* Is there enough to draw? Once there was, a zone that is not there is black. The root's
  * alone: it is what the picture waits for. */
 static void
 stream_near(struct AppWorldStream* s)
 {
+    stream_work_steps(s);
     if( s->region == WORLD_STREAM_NONE || s->near_seen )
     {
         ToriDraw_SceneSetWorldAwaited(s->app->scene, false);
         return;
     }
-    s->near_seen = WorldStream_Near(s->module);
+    s->near_seen = WorldStream_Near(s->module) && !WorkSteps_Boxed(&s->app->work_steps);
     ToriDraw_SceneSetWorldAwaited(s->app->scene, !s->near_seen);
     if( !s->near_seen )
         return;
@@ -1092,6 +1122,19 @@ app_world_stream_frame(struct App* app)
 
 /* ---- wanted --------------------------------------------------------------- */
 
+/* The nine zones round a place are all shown, whatever window they are of. */
+static bool
+stream_shows_round(
+    struct AppWorldStream const* s,
+    int zone_x,
+    int zone_z)
+{
+    for( int b = 0; b < 9; b++ )
+        if( WorldStream_Shown(s->module, zone_x + b % 3 - 1, zone_z + b / 3 - 1) == WORLD_STREAM_NONE )
+            return false;
+    return true;
+}
+
 static void
 stream_want(
     struct AppWorldStream* s,
@@ -1169,6 +1212,10 @@ app_world_stream_want(
     s->plan = NULL;
     WorldAsk_Move(&s->ask, ask);
     stream_want(s, window);
+    /* What the player walks into beside what he sees is no area change. */
+    if( s->view == WORLDVIEW_ROOT && !App_FrameLocked(app) &&
+        (app_world_alone(app) || !stream_shows_round(s, s->middle_x, s->middle_z)) )
+        WorkSteps_Change(&app->work_steps, &app->revconfig_profile.frame.work_slice);
     stream_start(s);
 }
 
@@ -1214,10 +1261,21 @@ app_world_stream_picture_ends(struct App const* app)
         return true;
     x = job->pending ? job->zone_x : s->middle_x;
     z = job->pending ? job->zone_z : s->middle_z;
-    for( int b = 0; b < 9; b++ )
-        if( WorldStream_Shown(s->module, x + b % 3 - 1, z + b / 3 - 1) == WORLD_STREAM_NONE )
-            return true;
-    return false;
+    return !stream_shows_round(s, x, z);
+}
+
+int
+app_world_stream_percent(struct App const* app)
+{
+    struct AppWorldStream const* const s = app_world_stream_of(app, WORLDVIEW_ROOT);
+    struct WorldStreamStats stats;
+
+    if( !s || !s->module || !WorkSteps_Boxed(&app->work_steps) )
+        return -1;
+    if( s->region == WORLD_STREAM_NONE || s->region != s->wanted )
+        return 0;
+    stats = WorldStream_Stats(s->module);
+    return stats.zones > 0 ? stats.shown * 100 / stats.zones : 0;
 }
 
 void
@@ -1227,8 +1285,11 @@ app_world_stream_unwant(
 {
     struct AppWorldStream* const s = app_world_stream_of(app, view);
 
-    if( s && s->module )
-        WorldStream_Unwant(s->module);
+    if( !s || !s->module )
+        return;
+    WorldStream_Unwant(s->module);
+    if( view == WORLDVIEW_ROOT )
+        WorkSteps_ChangeEnd(&app->work_steps);
 }
 
 void
@@ -1453,7 +1514,10 @@ App_WorldStreamLeave(
         stream_module_close(s);
     }
     if( view == WORLDVIEW_ROOT )
+    {
         ToriDraw_SceneSetWorldAwaited(app->scene, false);
+        WorkSteps_ChangeEnd(&app->work_steps);
+    }
     app->world_streams.view[view] = NULL;
     ToriMem_Free(ToriMem_Process(), s);
 }

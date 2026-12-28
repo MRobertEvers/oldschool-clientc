@@ -7378,6 +7378,9 @@ test-ledger: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/ledger_test$(PLATFORM_EXE_SUFFIX) \
 		ledger/test/ledger_test.c
 	./$(OBJ_DIR)/ledger_test$(PLATFORM_EXE_SUFFIX)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/work_steps_test$(PLATFORM_EXE_SUFFIX) \
+		ledger/test/work_steps_test.c
+	./$(OBJ_DIR)/work_steps_test$(PLATFORM_EXE_SUFFIX)
 
 .PHONY: check-ledger-module
 check-ledger-module: $(OBJ_DIR)
@@ -7385,7 +7388,7 @@ check-ledger-module: $(OBJ_DIR)
 	$(CC) -std=c11 -Wall -Wextra -Werror -I$(LEDGER_ALONE) -o $(LEDGER_ALONE)/ledger_test \
 		$(LEDGER_ALONE)/ledger/test/ledger_test.c
 	./$(LEDGER_ALONE)/ledger_test
-	@printf '#include "ledger/ledger.h"\n#include "ledger/ledger_kinds.h"\n' > $(LEDGER_ALONE)/alone.c
+	@printf '#include "ledger/ledger.h"\n#include "ledger/ledger_kinds.h"\n#include "ledger/work_steps.h"\n' > $(LEDGER_ALONE)/alone.c
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I$(LEDGER_ALONE) -c -o $(LEDGER_ALONE)/alone.o $(LEDGER_ALONE)/alone.c
 	@! nm $(LEDGER_ALONE)/alone.o | grep -E ' [BbDdCSs] ' \
 		&& echo "check-ledger-module: PASS (src/ledger builds and links alone and holds no state)" \

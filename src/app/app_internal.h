@@ -1291,6 +1291,11 @@ app_world_stream_frame(struct App* app);
 bool
 app_world_stream_picture_ends(struct App const* app);
 
+/* While the loading box stays until all of the world is there, how much of it is, of a
+ * hundred; -1: it does not. */
+int
+app_world_stream_percent(struct App const* app);
+
 /* What has come is told, and what is due is done, as the frame's ledger has room.
  * True: something was. Cheap when no world is coming in. */
 bool

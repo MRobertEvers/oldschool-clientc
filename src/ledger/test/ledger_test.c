@@ -514,6 +514,47 @@ test_a_work_slice(void)
     CHECK(l.reserve_us == l.reserve_min_us, "the reserve is not taught by it: %u", l.reserve_us);
 }
 
+/* Units that cannot be cut, on a machine ten times as slow: one in ten takes 7 ms, more
+ * than a frame has left, and the others next to nothing. What they are learned to cost keeps
+ * them out, until one is let through and it falls. They get half of the room all the same. */
+static void
+test_a_few_large_units_keep_no_small_ones_out(void)
+{
+    struct Ledger l;
+    struct Clock clock;
+    uint64_t room = 0;
+    uint64_t sliced = 0;
+    uint32_t seed = 1;
+    int none = 0;
+
+    start(&l, &clock, 1);
+    l.slice_us = 20000;
+    for( int f = 0; f < 3000; f++ )
+    {
+        uint64_t const begin = clock.us;
+        uint64_t const end = begin + 15000;
+        int units = 0;
+
+        Ledger_Open(&l, begin, 8333);
+        clock.us += 10000;
+        room += end - clock.us;
+        Ledger_Drawn(&l, end);
+        while( Ledger_Ask(&l, LEDGER_BUILD, 1, 0) )
+        {
+            seed = seed * 1664525u + 1013904223u;
+            clock.us += (seed >> 8) % 10u == 0u ? 7000 : 300;
+            units++;
+        }
+        Ledger_Done(&l);
+        sliced += clock.us - begin - 10000;
+        none = units > 0 ? 0 : none + 1;
+        CHECK(none <= LEDGER_STARVE_FRAMES, "nothing ran for %d frames", none);
+        if( clock.us < end )
+            clock.us = end;
+    }
+    CHECK(sliced * 5u > room * 2u, "%u us of %u", (unsigned)sliced, (unsigned)room);
+}
+
 static void
 test_a_frame_ends_at_its_pace(void)
 {
@@ -764,6 +805,7 @@ main(void)
     test_counted();
     test_a_frame_ends_at_its_pace();
     test_a_work_slice();
+    test_a_few_large_units_keep_no_small_ones_out();
     test_priced();
     test_the_clocks_step();
     test_work_that_can_be_cut();

@@ -177,10 +177,17 @@ work_slice_fps=50,30,12     ; frames a second while there is work, fastest first
                             ;   of them: the first unless the machine is too slow for it,
                             ;   then the next. One number: there is no other
 work_slice_free_percent=25  ; too slow is: the frame's own work leaves less of it (1..90)
-work_slice_near_ms=1000     ; or: what is near the player takes longer (100..60000)
-work_slice_loading_bar=1    ; and at the last one: 1 = the loading box, and the rest of the
-                            ;   world at once; 0 = it goes on at that rate
+work_slice_near_ms=1000     ; or, for an area change: what is near the player would take
+                            ;   longer (100..60000)
+work_slice_loading_bar=1    ; and for one that takes longer at the last one too: 1 = the
+                            ;   loading box until all of the world is there; 0 = it comes in
+                            ;   at that rate
 ```
+
+The client judges it by what its frames and its last area changes took
+(`ledger/work_steps.h`), goes back to a shorter frame when that is good again, and shows
+the box for nothing but an area change. A step under 10 frames a second is longer than
+the cycles a frame can make up (`APP_MAX_CATCHUP_TICKS`): the world slows down in it.
 
 `TORIRS_WORK_SLICE_FPS`, for a test, is over every `work_slice_fps`.
 

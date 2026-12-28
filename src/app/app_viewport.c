@@ -391,24 +391,36 @@ app_viewport_prepare_draw(struct App* app)
     app_wev_prepare_draw(app);
 }
 
+/* What the box says, until it is asked again: how much of the world is there too, while
+ * all of it is waited for (deob client.java 8517, gameState 25). */
+static char const*
+app_loading_text(struct App* app)
+{
+    int const percent = app_world_stream_percent(app);
+    char* const text = app->loading_box.text;
+
+    snprintf(text, sizeof(app->loading_box.text), "Loading - please wait.");
+    if( percent >= 0 )
+        snprintf(text, sizeof(app->loading_box.text), "Loading - please wait.<br> (%d%%)", percent);
+    return text;
+}
+
 /* The reference's box (deob Statics.method6189): the text wrapped at 250 px in
  * 13 px lines, a black fill and a white outline 4 px around it, its corner at
  * (6, 6) of the canvas -- the viewport's top left in both of its layouts. Here
  * at the viewport's top left, never left of or above (6, 6). */
 static void
 app_loading_box_rect(
-    struct App* app,
+    char const* text,
     struct ToriDraw_Font* font,
     int vx,
     int vy,
     int out[4])
 {
-    char const* const text = "Loading - please wait.";
     int const pad = 4;
     int w = ToriDraw2D_WrapMaxLineWidth(font, text, 250);
     int lines = ToriDraw2D_WrapLineCount(font, text, 250);
 
-    (void)app;
     if( lines < 1 )
         lines = 1;
     out[0] = vx + 2 > 6 ? vx + 2 : 6;
@@ -492,8 +504,9 @@ app_emit_with_loading_box(struct App* app)
     }
     if( box )
     {
+        char const* const text = app_loading_text(app);
         int r[4];
-        app_loading_box_rect(app, font_obj, world->x, world->y, r);
+        app_loading_box_rect(text, font_obj, world->x, world->y, r);
         cmds[k].kind = UITREE_EMIT_RECT;
         cmds[k].node_index = world->node_index;
         cmds[k].component_id = world->component_id;
@@ -512,7 +525,7 @@ app_emit_with_loading_box(struct App* app)
         cmds[k + 2].filled = 0;
         cmds[k + 2].font_id = font;
         cmds[k + 2].color = 0xffffff;
-        cmds[k + 2].text = "Loading - please wait.";
+        cmds[k + 2].text = text;
         cmds[k + 2].text_center = 1;
         cmds[k + 2].text_y_align = 1;
         k += 3;
@@ -649,6 +662,7 @@ app_draw_rebuild_loading_overlay(
 {
     struct ToriDraw_Font* font;
     struct ToriDraw_ViewPort vp;
+    char const* text;
     int scene_id;
     int r[4];
 
@@ -663,7 +677,8 @@ app_draw_rebuild_loading_overlay(
     font = scene_id >= 0 ? ToriDraw_SceneFontGet(app->scene, scene_id) : NULL;
     if( !font )
         return;
-    app_loading_box_rect(app, font, app->world_views.emit_desc.x, app->world_views.emit_desc.y, r);
+    text = app_loading_text(app);
+    app_loading_box_rect(text, font, app->world_views.emit_desc.x, app->world_views.emit_desc.y, r);
     for( int y = r[1]; y < r[1] + r[3]; y++ )
         for( int x = r[0]; x < r[0] + r[2]; x++ )
         {
@@ -680,8 +695,8 @@ app_draw_rebuild_loading_overlay(
     vp.clip_top = 0;
     vp.clip_right = width;
     vp.clip_bottom = height;
-    (void)ToriDraw2D_DrawString(
-        font, &vp, r[0] + 4, r[1] + 4 + font->line_height, "Loading - please wait.", 0xffffff, false, 0, pixels);
+    (void)ToriDraw2D_DrawStringBox(
+        font, &vp, r[0], r[1], r[2], r[3], text, 0xffffff, 1, 1, 0, 0, pixels);
 }
 
 /*

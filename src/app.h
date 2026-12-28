@@ -119,6 +119,7 @@
 #include "ui/uitree_if_models.h"
 #include "ui/uitree_role.h"
 #include "ui/uitree_scroll.h"
+#include "ledger/work_steps.h"
 #include "revconfig/revconfig_profile.h"
 #include "revconfig/revconfig_load.h"
 #include "revconfig/revconfig_refs.h"
@@ -611,6 +612,8 @@ struct AppLoadingBox
     /** `emit`'s commands (ToriMem_Ui), `cap` of them. */
     struct UITreeEmitDesc* cmds;
     int cap;
+    /** What the box says (app_loading_text). */
+    char text[48];
 };
 
 /** Subjects the tick compares with the last it told a script (or a log) of. */
@@ -922,6 +925,9 @@ struct App
      *  cache reads the executor holds, the renderer's bake and uploads, a
      *  swapped-out scene's frees. Opened by App_FrameOpen. */
     struct Ledger ledger;
+    /** How long a frame with such work in it may be on this machine, and whether
+     *  an area change shows the loading box until all of it is there. */
+    struct WorkSteps work_steps;
     struct
     {
         /* App_FrameOpen was called for the App_RunOnce to come: the host
