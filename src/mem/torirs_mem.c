@@ -106,12 +106,30 @@ struct ToriMem_Chunk
     size_t cap;
     size_t used;
     unsigned char* data;
-    int from_pool;
     int oversize; /* made for one request larger than a chunk */
     /* Charged to the worker cap by the thread that took it into an arena
      * (cap_charge): given back when the arena lets it go. */
     int capped;
+    struct ToriMem_Block* block; /* a pool's: NULL when it is malloc's own */
 };
+
+/* What a pool asks malloc for: some chunks behind one header. */
+struct ToriMem_Block
+{
+    struct ToriMem_Block* prev;
+    struct ToriMem_Block* next;
+    struct ToriMem_Chunk* free;
+    int free_count;
+};
+
+#define ALIGN16(n) (((n) + 15u) & ~(size_t)15u)
+#define CHUNK_STRIDE(cap) ALIGN16(sizeof(struct ToriMem_Chunk) + (cap))
+
+_Static_assert(
+    sizeof(struct ToriMem_Block) + 15 +
+            TORIMEM_WORLD_BLOCK_CHUNKS * CHUNK_STRIDE(TORIMEM_WORLD_CHUNK_BYTES) <=
+        (size_t)64 * 1024,
+    "a block of the WORLDS pool is 64 KB to malloc");
 
 #define FRAME_CHUNK_BYTES ((size_t)256 * 1024)
 #define REPORT_SITES 16
@@ -492,6 +510,14 @@ ToriMem_Vms(void)
     return &s_vms;
 }
 
+static void
+pool_init(
+    struct ToriMem_Group* g,
+    const char* name,
+    struct ToriMem_Group* parent,
+    size_t chunk_bytes,
+    int block_chunks);
+
 static int s_worlds_lock;
 /* Frames counted by ToriMem_FrameEnd, for the pools' idle hand-back. */
 static uint64_t s_pool_frame;
@@ -504,7 +530,8 @@ ToriMem_Worlds(void)
     struct ToriMem_Group* process = ToriMem_Process();
     spin_lock(&s_worlds_lock);
     if( !s_worlds.live )
-        ToriMem_PoolInit(&s_worlds, "worlds", process, TORIMEM_WORLD_CHUNK_BYTES);
+        pool_init(
+            &s_worlds, "worlds", process, TORIMEM_WORLD_CHUNK_BYTES, TORIMEM_WORLD_BLOCK_CHUNKS);
     spin_unlock(&s_worlds_lock);
     return &s_worlds;
 }
@@ -601,7 +628,8 @@ group_init(
     const char* name,
     struct ToriMem_Group* parent,
     int kind,
-    size_t chunk_size)
+    size_t chunk_size,
+    int block_chunks)
 {
     start_process();
     if( !g )
@@ -620,6 +648,7 @@ group_init(
     g->kind = kind;
     g->live = 1;
     g->chunk_size = chunk_size;
+    g->block_chunks = block_chunks;
     g->owner_thread = THREAD_ID;
     __atomic_add_fetch(&parent->live_children, 1, __ATOMIC_RELAXED);
     registry_add(g);
@@ -631,7 +660,7 @@ ToriMem_GroupInit(
     const char* name,
     struct ToriMem_Group* parent)
 {
-    group_init(group, name, parent, TORIMEM_HEAP, 0);
+    group_init(group, name, parent, TORIMEM_HEAP, 0, 0);
 }
 
 void
@@ -656,7 +685,7 @@ ToriMem_ArenaInit(
     }
     if( chunk_bytes < 256 )
         die("arena chunk size below 256 bytes", parent);
-    group_init(group, name, parent, TORIMEM_ARENA, chunk_bytes);
+    group_init(group, name, parent, TORIMEM_ARENA, chunk_bytes, 0);
 }
 
 void
@@ -689,6 +718,100 @@ ToriMem_ArenaSeal(struct ToriMem_Group* group)
         ToriMem_GroupDelete(group);
 }
 
+static void
+pool_init(
+    struct ToriMem_Group* g,
+    const char* name,
+    struct ToriMem_Group* parent,
+    size_t chunk_bytes,
+    int block_chunks)
+{
+    if( chunk_bytes < 256 )
+        die("pool chunk size below 256 bytes", parent);
+    group_init(g, name, parent, TORIMEM_POOL, chunk_bytes, block_chunks);
+}
+
+static void
+block_link(
+    struct ToriMem_Block** list,
+    struct ToriMem_Block* b)
+{
+    b->prev = NULL;
+    b->next = *list;
+    if( *list )
+        (*list)->prev = b;
+    *list = b;
+}
+
+static void
+block_unlink(
+    struct ToriMem_Block** list,
+    struct ToriMem_Block* b)
+{
+    if( b->prev )
+        b->prev->next = b->next;
+    else
+        *list = b->next;
+    if( b->next )
+        b->next->prev = b->prev;
+}
+
+/* The list of `pool` (its lock held) that `b` is on; NULL, none of it is free. */
+static struct ToriMem_Block**
+block_list(
+    struct ToriMem_Group* pool,
+    struct ToriMem_Block const* b)
+{
+    if( b->free_count == 0 )
+        return NULL;
+    return b->free_count == pool->block_chunks ? &pool->pool_whole : &pool->pool_part;
+}
+
+/* `by` chunks of `b` become free, or are taken: it goes on the list it is for now. */
+static void
+block_count(
+    struct ToriMem_Group* pool,
+    struct ToriMem_Block* b,
+    int by)
+{
+    struct ToriMem_Block** const from = block_list(pool, b);
+    struct ToriMem_Block** to;
+    b->free_count += by;
+    to = block_list(pool, b);
+    pool->chunk_bytes += (intptr_t)by * (intptr_t)pool->chunk_size;
+    if( from == to )
+        return;
+    if( from )
+        block_unlink(from, b);
+    if( to )
+        block_link(to, b);
+}
+
+/* A free chunk of the pool, its lock held; NULL, it has none. One of a block that is
+ * part taken first, so that whole ones stay whole and can be given back. */
+static struct ToriMem_Chunk*
+pool_take(struct ToriMem_Group* pool)
+{
+    struct ToriMem_Block* const b = pool->pool_part ? pool->pool_part : pool->pool_whole;
+    struct ToriMem_Chunk* c;
+    if( !b )
+        return NULL;
+    c = b->free;
+    b->free = c->next;
+    block_count(pool, b, -1);
+    return c;
+}
+
+static void
+pool_give(
+    struct ToriMem_Group* pool,
+    struct ToriMem_Chunk* c)
+{
+    c->next = c->block->free;
+    c->block->free = c;
+    block_count(pool, c->block, 1);
+}
+
 bool
 ToriMem_PoolTrimSome(
     struct ToriMem_Group* pool,
@@ -698,22 +821,22 @@ ToriMem_PoolTrimSome(
     check_live(pool);
     if( pool->kind != TORIMEM_POOL )
         die("ToriMem_PoolTrimSome is for pools", pool);
-    struct ToriMem_Chunk* out = NULL;
+    struct ToriMem_Block* out = NULL;
     bool more;
     spin_lock(&pool->lock);
-    for( ; most > 0 && pool->pool_free && (size_t)pool->chunk_bytes > keep_bytes; most-- )
+    for( ; most > 0 && pool->pool_whole && (size_t)pool->chunk_bytes > keep_bytes;
+         most -= pool->block_chunks )
     {
-        struct ToriMem_Chunk* c = pool->pool_free;
-        pool->pool_free = c->next;
-        pool->chunk_bytes -= (intptr_t)c->cap;
-        c->next = out;
-        out = c;
+        struct ToriMem_Block* const b = pool->pool_whole;
+        block_count(pool, b, -pool->block_chunks);
+        b->next = out;
+        out = b;
     }
-    more = pool->pool_free && (size_t)pool->chunk_bytes > keep_bytes;
+    more = pool->pool_whole && (size_t)pool->chunk_bytes > keep_bytes;
     spin_unlock(&pool->lock);
     while( out )
     {
-        struct ToriMem_Chunk* next = out->next;
+        struct ToriMem_Block* next = out->next;
         free(out);
         out = next;
     }
@@ -735,15 +858,47 @@ ToriMem_PoolInit(
     struct ToriMem_Group* parent,
     size_t chunk_bytes)
 {
-    if( chunk_bytes < 256 )
-        die("pool chunk size below 256 bytes", parent);
-    group_init(group, name, parent, TORIMEM_POOL, chunk_bytes);
+    pool_init(group, name, parent, chunk_bytes, 1);
 }
 
 /* ---- Chunks ------------------------------------------------------------- */
 
 static int
 cap_charge(size_t size);
+
+static void
+chunk_init(
+    struct ToriMem_Chunk* c,
+    size_t cap,
+    struct ToriMem_Block* block)
+{
+    memset(c, 0, sizeof(*c));
+    c->cap = cap;
+    c->data = (unsigned char*)ALIGN16((uintptr_t)(c + 1));
+    c->block = block;
+}
+
+static struct ToriMem_Block*
+block_new(struct ToriMem_Group const* pool)
+{
+    size_t const stride = CHUNK_STRIDE(pool->chunk_size);
+    struct ToriMem_Block* const b = malloc(sizeof(*b) + 15 + (size_t)pool->block_chunks * stride);
+    unsigned char* at;
+    if( !b )
+        die("out of memory allocating a pool's block", pool);
+    memset(b, 0, sizeof(*b));
+    /* The data of each is at 16, not its header: the stride is a multiple of it. */
+    at = (unsigned char*)ALIGN16((uintptr_t)(b + 1) + sizeof(struct ToriMem_Chunk)) -
+         sizeof(struct ToriMem_Chunk);
+    for( int i = pool->block_chunks - 1; i >= 0; i-- )
+    {
+        struct ToriMem_Chunk* const c = (struct ToriMem_Chunk*)(at + (size_t)i * stride);
+        chunk_init(c, pool->chunk_size, b);
+        c->next = b->free;
+        b->free = c;
+    }
+    return b;
+}
 
 static struct ToriMem_Chunk*
 chunk_new(size_t cap)
@@ -753,15 +908,7 @@ chunk_new(size_t cap)
     if( !raw )
         die("out of memory allocating an arena chunk", NULL);
     struct ToriMem_Chunk* c = (struct ToriMem_Chunk*)raw;
-    uintptr_t data = (uintptr_t)(raw + sizeof(*c));
-    data = (data + 15u) & ~(uintptr_t)15u;
-    c->next = NULL;
-    c->cap = cap;
-    c->used = 0;
-    c->data = (unsigned char*)data;
-    c->from_pool = 0;
-    c->oversize = 0;
-    c->capped = 0;
+    chunk_init(c, cap, NULL);
     return c;
 }
 
@@ -793,18 +940,23 @@ arena_take_chunk(
         if( pool )
         {
             spin_lock(&pool->lock);
-            c = pool->pool_free;
-            if( c )
+            c = pool_take(pool);
+            if( !c )
             {
-                pool->pool_free = c->next;
-                pool->chunk_bytes -= (intptr_t)c->cap;
+                struct ToriMem_Block* b;
+                spin_unlock(&pool->lock);
+                b = block_new(pool);
+                spin_lock(&pool->lock);
+                block_count(pool, b, pool->block_chunks);
+                c = pool_take(pool);
             }
             pool->pool_last_used = __atomic_load_n(&s_pool_frame, __ATOMIC_RELAXED);
             spin_unlock(&pool->lock);
         }
-        if( !c )
+        else
+        {
             c = chunk_new(g->chunk_size);
-        c->from_pool = pool != NULL;
+        }
     }
     else
     {
@@ -830,13 +982,11 @@ arena_release_chunks(struct ToriMem_Group* g)
     {
         struct ToriMem_Chunk* next = c->next;
         chunk_uncap(c);
-        if( c->from_pool && pool )
+        if( c->block )
         {
             c->used = 0;
             spin_lock(&pool->lock);
-            c->next = pool->pool_free;
-            pool->pool_free = c;
-            pool->chunk_bytes += (intptr_t)c->cap;
+            pool_give(pool, c);
             pool->pool_last_used = __atomic_load_n(&s_pool_frame, __ATOMIC_RELAXED);
             spin_unlock(&pool->lock);
         }
@@ -2535,15 +2685,10 @@ ToriMem_GroupEnd(struct ToriMem_Group* group)
     group->recycle = NULL;
     if( group->kind == TORIMEM_POOL )
     {
-        struct ToriMem_Chunk* c = group->pool_free;
-        while( c )
-        {
-            struct ToriMem_Chunk* next = c->next;
-            free(c);
-            c = next;
-        }
-        group->pool_free = NULL;
-        group->chunk_bytes = 0;
+        /* No child lives, so every block is whole. */
+        ToriMem_PoolTrim(group, 0);
+        if( group->pool_part )
+            die("a pool ended with a chunk of it taken", group);
     }
     registry_remove(group);
     if( group->parent )

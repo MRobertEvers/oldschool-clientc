@@ -113,6 +113,7 @@ enum ToriMem_Kind
 };
 
 struct ToriMem_Chunk;
+struct ToriMem_Block;
 struct ToriMem_Prefix;
 
 struct ToriMem_Group
@@ -156,8 +157,11 @@ struct ToriMem_Group
     int recycling; /* ToriMem_ArenaRecycle was called (with arenas off too) */
     int sealed;    /* ToriMem_ArenaSeal: ends with its last block */
 
-    /* POOL */
-    struct ToriMem_Chunk* pool_free;
+    /* POOL: its chunks come in blocks of `block_chunks`. Those with a free chunk, by
+     * whether one is taken; a block with none free is on neither list. */
+    struct ToriMem_Block* pool_part;
+    struct ToriMem_Block* pool_whole;
+    int block_chunks;
     uint64_t pool_last_used; /* frame count when a chunk was last taken or given back */
 
     /* Made by ToriMem_ArenaNew: the struct (and its name) are the
@@ -366,10 +370,18 @@ ToriMem_GroupInit(
  * A zone arena's chunk. A zone of the world is 0.02 to 0.5 MB in some hundreds
  * of blocks, 99% of them under 4 KB, and up to 300 zones are held at once: half a
  * chunk is lost at the end of each (with 8 KB, 0.3 MB of the 64 MB client). A
- * zone's chunks go back to the pool with it, and the next zone takes them. The 64
- * bytes are the chunk's own header and alignment: with them it is 4 KB to malloc.
+ * zone's chunks go back to the pool with it, and the next zone takes them. The 80
+ * bytes are the chunk's header and its part of the block's.
  */
-#define TORIMEM_WORLD_CHUNK_BYTES ((size_t)4 * 1024 - 64)
+#define TORIMEM_WORLD_CHUNK_BYTES ((size_t)4 * 1024 - 80)
+
+/*
+ * They come from malloc, and go back, 64 KB at a time. Given back 4 KB at a time,
+ * one free() in some thousands is the one that empties a region of malloc's, and
+ * macOS takes 3-10 ms inside it to hand the region to the system: once or twice in a
+ * minute of travel. In blocks of this size that was once in six such minutes, 2.8 ms.
+ */
+#define TORIMEM_WORLD_BLOCK_CHUNKS 16
 
 /* A recycling arena reuses freed blocks of up to this size, by exact 16-byte
  * class; a larger freed block waits for the reset like any arena block. */
@@ -403,7 +415,7 @@ void
 ToriMem_ArenaSeal(struct ToriMem_Group* group);
 
 /** Give a POOL's free chunks back to malloc until it holds at most
- *  `keep_bytes` of them. */
+ *  `keep_bytes` of them, or none but in blocks that are part taken. */
 void
 ToriMem_PoolTrim(
     struct ToriMem_Group* pool,

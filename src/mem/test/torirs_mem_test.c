@@ -494,7 +494,11 @@ test_sealed_arena(void)
 static void
 test_world_arena(void)
 {
-    enum { N = 20000 };
+    enum
+    {
+        N = 20000,
+        BLOCK_BYTES = TORIMEM_WORLD_BLOCK_CHUNKS * TORIMEM_WORLD_CHUNK_BYTES,
+    };
     static void* blocks[N];
     struct ToriMem_Group* pool = ToriMem_Worlds();
     intptr_t pooled0 = pool->chunk_bytes;
@@ -546,16 +550,32 @@ test_world_arena(void)
     if( ToriMem_ArenasOn() )
     {
         /* Given back in one step, and kept for the next world. */
-        CHECK(pool->chunk_bytes == pooled0 + a_chunks);
+        CHECK(pool->chunk_bytes >= pooled0 + a_chunks);
+        CHECK(pool->pool_whole && !pool->pool_part);
         if( !expect_walk() )
             CHECK(ToriMem_ArenaWalkedBlocks() == walked0);
     }
 
+    intptr_t const pooled = pool->chunk_bytes;
     struct ToriMem_Group* b = ToriMem_ArenaNew("world", pool, 0);
     ToriMem_ArenaRecycle(b);
     void* first = ToriMem_Alloc(b, 100);
     if( ToriMem_ArenasOn() )
-        CHECK(pool->chunk_bytes == pooled0 + a_chunks - (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+    {
+        CHECK(pool->chunk_bytes == pooled - (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+        /* The next arena's comes from the block that one is taken of, and a trim leaves
+         * that block. */
+        struct ToriMem_Block* const part = pool->pool_part;
+        struct ToriMem_Group* c = ToriMem_ArenaNew("world", pool, 0);
+        CHECK(part);
+        void* second = ToriMem_Alloc(c, 100);
+        CHECK(pool->pool_part == part);
+        ToriMem_PoolTrim(pool, 0);
+        CHECK(!pool->pool_whole && pool->pool_part == part);
+        CHECK(pool->chunk_bytes == BLOCK_BYTES - 2 * (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+        ToriMem_Free(c, second);
+        ToriMem_GroupDelete(c);
+    }
     ToriMem_Free(b, first);
     ToriMem_GroupDelete(b);
 
@@ -564,9 +584,15 @@ test_world_arena(void)
     if( ToriMem_ArenasOn() )
     {
         /* A trim keeps at most what it is told to. */
-        CHECK(pool->chunk_bytes > (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
-        ToriMem_PoolTrim(pool, TORIMEM_WORLD_CHUNK_BYTES);
-        CHECK(pool->chunk_bytes == (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+        b = ToriMem_ArenaNew("world", pool, 0);
+        for( int i = 0; i < 40; i++ )
+            blocks[i] = ToriMem_Alloc(b, TORIMEM_WORLD_CHUNK_BYTES - 64);
+        for( int i = 0; i < 40; i++ )
+            ToriMem_Free(b, blocks[i]);
+        ToriMem_GroupDelete(b);
+        CHECK(pool->chunk_bytes == 3 * BLOCK_BYTES);
+        ToriMem_PoolTrim(pool, (size_t)BLOCK_BYTES);
+        CHECK(pool->chunk_bytes == BLOCK_BYTES);
         for( unsigned f = 0; f + 1 < TORIMEM_PAGE_IDLE_FRAMES; f++ )
             ToriMem_FrameEnd();
         CHECK(pool->chunk_bytes > 0);
