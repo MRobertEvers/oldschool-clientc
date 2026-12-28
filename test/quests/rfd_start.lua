@@ -83,11 +83,9 @@ return {
         end
         t.expect("scroll.close", t.ui.invoke(close, 1))
         t.ticks(2)
-        -- [1621]: the server answers the close with the line and the Cook's
-        -- page (TORIRSSERVER_TRACE_OUT shows both). Our client then sends
-        -- CLOSE_MODAL for an op named "Close", which Jagex's does not, and
-        -- the page goes with it (open in docs/rsprox-analysis/quests/rfd_start.md).
+        -- [1621]: the close is answered with the line and the Cook's page.
         t.expect("cook.after.scroll", t.msg.expect("Honestly, you must go and look at the amazing feast that's been prepared!"))
+        t.exec("cook.after.pages", t.chat.play, { "npc:You absolutely MUST go through", "npc:I simply won't take no for an answer!" })
 
         -- [1631]..[1635]
         talk("cook.banquet", "cook", { "player:How's that banquet going?", "npc:Why haven't you gone and looked at the f", "player:I don't know... I'm just... quite busy,", "npc:No, honestly, you MUST go in there!", "npc:GO IN THERE!", "end" })

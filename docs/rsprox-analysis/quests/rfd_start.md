@@ -162,11 +162,10 @@ by this audit: the unlock went out at [2000], three ticks early.
   here (see the music-areas memory). Our banquet jingle also ends at [1921]
   where Jagex's 205 s one runs past the scene, so ours resumes region music
   mid-scene.
-- The client: clicking the scroll's close (op1 "Close", no onop in the cache)
-  makes our client send CLOSE_MODAL after the IF_BUTTON, which closes the
-  Cook's page the server has just opened in answer ([1621]). The server side
-  is right on a `TORIRSSERVER_TRACE_OUT=1` run (the line, the echo, the page);
-  the test checks the line.
+- Mended 2026-12-28: our client sends CLOSE_MODAL after the scroll's close
+  (op1 "Close", no onop in the cache), which took the Cook's page ([1621]) with
+  it. The page is opened by a queue entry behind the scroll now, after both
+  packets (`[queue,rfd_intro_after_scroll]`), and stays up.
 
 ## Tests
 

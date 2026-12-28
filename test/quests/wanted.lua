@@ -190,6 +190,12 @@ return {
         -- the Slayer Tower [4426]. The rest scan anywhere in the place.
         local SCAN_TILE = { [13] = { 2798, 3167 }, [7] = { 2955, 3510 }, [17] = { 3426, 3538 } }
         local function to_scan_tile(pfx, id)
+            if id == 7 then
+                -- The generals' hut: its large door, which the recorder's world had open ([3649]) and he shut
+                -- behind him ([3678]).
+                t.exec(pfx .. ".hutDoor", t.player.pass_door, { closed = "goblin_outpost_poordoor_double_inner",
+                    open = "goblin_outpost_openpoordoor_double_inner", at = { 2957, 3509, 0 }, near = { 2957, 3509 }, far = { 2957, 3511 } })
+            end
             if SCAN_TILE[id] then
                 t.exec(pfx .. ".scanTile", t.player.walk_to, SCAN_TILE[id][1], SCAN_TILE[id][2], 30)
             end
@@ -880,6 +886,13 @@ return {
 
         -- 19. Show the proof to Sir Amik Varze (the street south of Aubury's -> the castle courtyard, REACH 421)
         castle_in("amik3")
+        -- Setup's Black Knights' Fortress owes its lamps, and they are a talk of their own
+        -- (sir_amik_varze.rs2, ~sir_amik_lamp_gift): the proof is for the next one.
+        if select(2, t.inv.count("bkf_lamp")) == 0 then
+            t.exec("amik3.lampTalk", t.player.talk_to, "sir_amik_varze", 1)
+            t.exec("amik3.lamps", t.chat.play, { "npc:I have a reward here for you, friend.", "player:Thanks!" })
+            t.expect("amik3.lamps.held", t.inv.expect_has("bkf_lamp", 1))
+        end
         t.exec("amik3.talk", t.player.talk_to, "sir_amik_varze", 1)
         -- [5068..5109]: the scroll on "Well hand it over then, and let's see it!".
         t.exec("amik3.dialog", converse, {})
@@ -920,7 +933,12 @@ return {
                 .. tostring(scroll_title and scroll_title.name) .. scroll_shot_note)
         t.scroll.close()
         -- His explanation after the scroll [5119..5133].
-        t.exec("amik3.after", converse, {})
+        t.ticks(2)
+        t.exec("amik3.after", t.chat.play, {
+            "npc:Now that you are a White Knight I should perhaps", "npc:Sadly we are not as rich as we once were, and there",
+            "npc:We do not think it fair to make a profit", "npc:wield it correctly.", "npc:By killing Black Knights, you will increase your",
+            "npc:You can check your White Knight reputation level by", "npc:Sir Vyvin can be found in Falador Castle, and he will",
+            "npc:Have fun, and go kill some Black Knights for me!", "player:Okay Amik, thanks for explaining!" })
 
         -- Rewards (wiki Wanted!): 1 quest point and 5,000 Slayer experience.
         local qp_after_result, qp_after = t.var.varp("varp_qp")

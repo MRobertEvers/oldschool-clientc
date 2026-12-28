@@ -338,17 +338,14 @@ return {
         t.check("generals.gone", var("varbit_100goblinsvisible") == 0, "100goblinsvisible " .. tostring(var("varbit_100goblinsvisible")))
         local qr1, qp1 = t.var.server("varp_qp")
         t.check("qp", qr == "ok" and qr1 == "ok" and qp1 == qp0 + 1, "qp " .. tostring(qp0) .. " -> " .. tostring(qp1))
-        local wr, close = t.ui.widget("questscroll:close_button")
-        if wr ~= "ok" or close == nil then
-            t.step("scroll.close", "FAIL", "questscroll:close_button " .. tostring(wr))
-            t.finish(1)
-            return
-        end
-        t.expect("scroll.close", t.ui.invoke(close, 1))
-        -- [1758]: the server answers the close with Aris's page; our client
-        -- then sends CLOSE_MODAL for the scroll's "Close" and the page goes with
-        -- it (rfd_start.md), so the echo is what the test can read.
+        -- Shut with Escape and not the X (rfd_start presses that): the tally and the xp were
+        -- lost by any close but the X.
+        t.expect("scroll.escape", t.ui.close_modal())
+        t.expect("scroll.gone", t.ui.await_close("questscroll", 5))
+        -- [1758]: Aris answers the close; the xp comes when his page is closed [1762].
         t.ticks(2)
+        t.check("xp.waits", t.skill.expect_gain("cooking", 0, snap))
+        t.exec("aris.pages", t.chat.play, { "npc:Good work adventurer, I've teleported them away to safety!" })
         t.expect("aris.page", t.msg.expect("Aris|Good work adventurer, I've teleported them away to safety! You only have 7 council members left to protect!"))
         t.ticks(3)
         t.check("tally", var("varbit_hundred_subquest_tally") == 1, "hundred_subquest_tally " .. tostring(var("varbit_hundred_subquest_tally")))

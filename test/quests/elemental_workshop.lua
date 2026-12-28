@@ -245,7 +245,7 @@ return {
         -- [991..1043]
         t.ticklog.mark("leg.rock")
         walk("walk-rock", 2704, 9894)
-        t.exec("rock.mine", t.player.press, "elem1_qip_earth_elemental_rock_version_rock", 1, 20)
+        t.exec("rock.mine", t.player.press, "elem1_qip_earth_elemental_rock_version_rock", 1, 4, { at = { 2703, 9894 } })
         t.exec("rock.woken", t.npc.await_present, "elem1_qip_earth_elemental_rock_version", 3, 10)
         local r, n = t.npc.nearest("elem1_qip_earth_elemental_rock_version", 3)
         t.check("rock.same_tile", r == "ok" and n ~= nil and n.x == 2703 and n.z == 9894,

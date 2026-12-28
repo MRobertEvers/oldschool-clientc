@@ -275,7 +275,8 @@ return {
         for n = 1, 2 do
             local s = "." .. n
             t.exec("walk-rock" .. s, t.player.walk_to, 2704, 9893, 60)
-            t.exec("rock" .. s, t.player.press, "elem1_qip_earth_elemental_rock_version_rock", 1, 20)
+            -- One of the room's 47: the press is graded on the copy it names.
+            t.exec("rock" .. s, t.player.press, "elem1_qip_earth_elemental_rock_version_rock", 1, 4, { at = { 2703, 9894 } })
             t.exec("rock.woken" .. s, t.npc.await_present, "elem1_qip_earth_elemental_rock_version", 10, 10)
             t.exec("rock.attack" .. s, t.player.attack, "elem1_qip_earth_elemental_rock_version", 2, 20, eat)
             t.exec("rock.kill" .. s, t.npc.await_dead_engaged, 120, 40, eat)
@@ -592,11 +593,16 @@ return {
         local _, before = t.skill.read("magic")
         mark = t.cutscene.mark()
         op("elem_extractor_hat")
+        -- Read as it drops ([1214]: 24 -> 4): a level comes back while the camera is waited out.
+        local after
+        t.await({ level = function()
+            after = select(2, t.skill.read("magic"))
+            return type(after) == "table" and type(before) == "table" and after.level < before.level
+        end, note = "the chair takes Magic levels" }, 40)
         t.exec("chair.camera", t.cutscene.await, "chair", { since = mark, quiet = 30, timeout = 40, expect = CHAIR_CAM })
         line("chair.line", "You feel magically weakened.")
         stage("mind_bar_made")
         state("chair.var", "mind_jig 2")
-        local _, after = t.skill.read("magic")
         t.check("chair.magic", type(before) == "table" and type(after) == "table" and before.level - after.level == 20,
             "magic " .. tostring(before and before.level) .. " -> " .. tostring(after and after.level))
         stand("chair.out", "1961,5150,0")

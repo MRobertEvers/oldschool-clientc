@@ -123,7 +123,9 @@ return {
         -- ~obj_gettotal counts the bank (mausoleum_drezel.rs2:29-34, inv_procs.rs2:221). Banked: it is a
         -- weapon the Entrana monk would refuse.
         "::bankgive dagger_wolfbane 1",
-        "::bankgive 4doseprayerrestore 2", -- Quest Helper lists prayer potions (DesertTreasure.java:302/:607); prayer does not regenerate
+        "::bankgive naturerune 60", -- Snare (3 nature, 4 water, 4 earth; magic_combat_spells.dbrow), as the recorder fought Damis
+        "::bankgive earthrune 80",
+        "::bankgive 4doseprayerrestore 5", -- Quest Helper lists prayer potions (DesertTreasure.java:302/:607); prayer does not regenerate
     },
     bind = {
         varp = "varbit_deserttreasure",
@@ -694,7 +696,9 @@ return {
             if count(d) > 0 then t.exec("returnCross.deposit." .. d, t.bank.deposit, d, "all") end
         end
         -- Prayer potions (Quest Helper's list, DesertTreasure.java:302): Fareed took some prayer and it does not regenerate.
-        t.exec("returnCross.withdraw.4doseprayerrestore", t.bank.withdraw, "4doseprayerrestore", 2)
+        t.exec("returnCross.withdraw.4doseprayerrestore", t.bank.withdraw, "4doseprayerrestore", 5)
+        t.exec("returnCross.withdraw.naturerune", t.bank.withdraw, "naturerune", 60)
+        t.exec("returnCross.withdraw.earthrune", t.bank.withdraw, "earthrune", 80)
         local shark_room = free_slots() - 1 -- one slot for the ring of visibility
         if shark_room > 0 then t.exec("returnCross.withdraw.shark", t.bank.withdraw, "shark", shark_room) end
         t.check("returnCross.bankClose", t.bank.close())
@@ -789,11 +793,31 @@ return {
             if engaged2 == "ok" then break end
             t.ticks(3)
         end
+        -- Rune armour's magic penalty splashes two spells in three: off for the casting, his blows are prayed away.
+        local ARMOUR = { "rune_chainbody", "rune_platelegs", "rune_kiteshield" }
+        for _, a in ipairs(ARMOUR) do t.exec("killDamis2-off." .. a, t.player.unequip, a) end
         t.check("killDamis2-engage", engaged2 == "ok", "attack fd_damis_tougher: " .. tostring(engaged2) .. " " .. tostring(engage2_detail))
         -- The true form's defence outlasts the scimitar: finish with water_blast casts as the guide allows magic.
+        -- Fought as recorded (4626 [883..1146]: 8 Snares, 35 Water Blasts): beside him every tick drains Prayer,
+        -- and without Protect from Melee he kills. So he is snared and left, and blasted from the other end.
+        local STANDS = { { 2740, 5085 }, { 2740, 5090 }, { 2741, 5095 } }
+        local snares, beside = 0, 0
+        local function leave_damis()
+            local nr, damis = t.npc.nearest("fd_damis_tougher", 15)
+            local _, me = t.world.tile()
+            if nr ~= "ok" or damis == nil or math.abs(damis.x - me.x) + math.abs(damis.z - me.z) > 1 then return end
+            beside = beside + 1
+            if t.player.cast("snare", "fd_damis_tougher", 8) == "ok" then snares = snares + 1 end
+            local best, far = nil, 0
+            for _, s in ipairs(STANDS) do
+                local d = math.max(math.abs(s[1] - damis.x), math.abs(s[2] - damis.z))
+                if d > far then best, far = s, d end
+            end
+            t.player.walk_to(best[1], best[2], 8)
+        end
         local damis2_result, damis2_detail = "timeout", ""
         local prayer_doses = {}
-        for round = 1, 60 do
+        for round = 1, 90 do
             -- his aura drains Prayer (deserttreasure.rs2 [proc,dt_damis_prayer_drain]): a potion before it runs dry
             local _, pnow = t.skill.read("prayer")
             if type(pnow) == "table" and pnow.level < 25 then
@@ -808,16 +832,19 @@ return {
                 local _, pafter = t.skill.read("prayer")
                 if on ~= 1 and type(pafter) == "table" and pafter.level > 0 then protect_melee("killDamis2-protectMeleeAgain" .. round, 1) end
             end
-            t.player.cast("water_blast", "fd_damis_tougher", 8)
-            damis2_result, damis2_detail = t.npc.await_dead_engaged(8, 1, { eat = { item = "shark", below = 65 } })
+            leave_damis()
+            -- A blast each five ticks, as recorded: the press alone, and the wait is the cast's own time.
+            t.player.cast("water_blast", "fd_damis_tougher", 2)
+            damis2_result, damis2_detail = t.npc.await_dead_engaged(4, 0, { eat = { item = "shark", below = 65 } })
             local low = lowest(damis2_detail)
             if low and (damis_lowest == nil or low < damis_lowest) then damis_lowest = low end
             if damis2_result == "ok" then break end
         end
         t.check("killDamis2", damis2_result == "ok", "killed the true form of Damis with water_blast casts and melee: " .. tostring(damis2_result) .. " " .. tostring(damis2_detail))
         margin("killDamis-margin", "both forms of Damis (sharks at the start " .. tostring(sharks_at_damis) .. ", prayer doses mid-fight ["
-            .. table.concat(prayer_doses, ", ") .. "])", damis_lowest, count("shark"))
+            .. table.concat(prayer_doses, ", ") .. "], " .. snares .. " snare(s) in " .. beside .. " time(s) beside him)", damis_lowest, count("shark"))
         protect_melee("killDamis-prayerOff", 0)
+        for _, a in ipairs(ARMOUR) do t.exec("killDamis2-on." .. a, t.player.equip, a) end
         t.ticks(2)
         t.check("killDamis-stage", select(2, t.var.server("varbit_fd_shadowwarrior_quest")) == 5,
             "fd_shadowwarrior_quest = " .. tostring(select(2, t.var.server("varbit_fd_shadowwarrior_quest"))) .. " a tick after the corpse (5 = Damis dead, 4626 [1151])")
@@ -1623,6 +1650,8 @@ return {
         -- The floors' mummies and scarabs are held passive (test affordance, docs/quest_authoring/gaps-combat.md):
         -- a pit trap restarts the descent (four falls on this roll, 1,400 ticks inside), and their fights are not
         -- what this leg reads. test/quests/_dt_pyramid.lua reads the hazards' own frames.
+        -- 16 types are held at once: the shadow dungeon's and the trolls' are let go.
+        t.cheat("::passive off")
         local pyr_passive = true
         for _, sym in ipairs({ "deserttreasure_mummy_1", "deserttreasure_mummy_2", "deserttreasure_mummy_3", "deserttreasure_mummy_4", "deserttreasure_mummy_5", "scarab_swarm" }) do
             if t.cheat("::passive " .. sym) ~= "ok" then pyr_passive = false end

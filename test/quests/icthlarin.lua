@@ -69,7 +69,7 @@ return {
         local bx, bz = 0, 0
         local function copy_base(dx, dz)
             local p = tile()
-            t.check("copy." .. dx .. "," .. dz, p ~= nil and p.x > 6400, "tile " .. tostring(p and p.x) .. "," .. tostring(p and p.z))
+            t.check("copy." .. dx .. "-" .. dz, p ~= nil and p.x > 6400, "tile " .. tostring(p and p.x) .. "," .. tostring(p and p.z))
             bx, bz = p.x - dx, p.z - dz
         end
         local function at(dx, dz) return { bx + dx, bz + dz } end
@@ -407,7 +407,7 @@ return {
         t.expect("quest.stage.complete", t.quest.expect_stage("complete"))
         t.inv.expect_has("ics_little_amulet_of_catspeak", 1)
         t.ticks(3)
-        -- The scroll's close button resumes the talk (icthlarin_town.rs2 p_pausebutton).
+        -- The talk goes on once the scroll is closed (icthlarin_town.rs2 ics_hipriest_after_scroll).
         -- Its title is read first: expect_complete comes after the talk, because the
         -- journal it opens would shut the talk.
         t.scroll.title()

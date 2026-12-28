@@ -324,6 +324,8 @@ return {
         t.exec("takeFluid", t.player.click_loc, "lovaquest_tower_fluid_table", 1)
         t.expect("takeFluid-list", t.ui.await_open("menu_new", 10))
         t.exec("takeFluid-pick", t.ui.press_row, { sym = "menu_new:text", sub = vial - 1 })
+        -- The box is the server's answer to the row ([971]), a tick away.
+        t.expect("takeFluid-box", t.ui.await_open("objectbox", 10))
         t.exec("takeFluid-dialog", t.chat.play, { "objbox:You take the fluid from the table." })
         local refinery = t.player.by_symbol("loc", "lovaquest_tower_refinery")
         t.exec("pourFluid", t.player.use_on, "lovaquest_cleansing_fluid_" .. vial, refinery)
