@@ -1287,6 +1287,11 @@ drive_pump_once(void)
     if( !g_sched.await.active )
         return;
 
+    /* A script that waits is still someone at the controls (PluginDrive_App):
+     * its wait reads only the tick, which makes no drive call, and a wait
+     * past the idle logout's five minutes (500 ticks) was logged out. */
+    g_host.app->drive_activity = 1;
+
     for( i = 0; i < count; i++ )
     {
         if( g_sched.await.event_kind >= 0 && events[i].kind != g_sched.await.event_kind )
