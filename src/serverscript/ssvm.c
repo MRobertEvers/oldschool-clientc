@@ -1285,6 +1285,11 @@ run_op(struct SSVM_State* state, int opcode, int32_t operand, const char* str_op
     {
         uint32_t required = state->dot ? meta->require2 : meta->require;
 
+        /* Protected access is granted at the start of a script whether or not
+         * it has a player (an npc's timer has none), so by itself the bit says
+         * nothing: what needs it needs the player too. */
+        if( required & SSVM_PTR_PROTECTED_PLAYER )
+            required |= SSVM_PTR_ACTIVE_PLAYER;
         if( (state->pointers & required) != required )
         {
             SSVM_Abort(

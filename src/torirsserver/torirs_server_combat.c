@@ -3458,9 +3458,10 @@ maybe_aggress(
  */
 /*
  * The player an `[ai_queue3]` should run as: the one whose hit killed the npc,
- * else the lowest-pid player still fighting it at the blow; -1 when the death
- * credits nobody or the credited player has since logged out. Same rule as
- * SS_OP_NPC_FINDHERO in torirs_server_scripts.c, which reads the same array.
+ * else the lowest-pid player still fighting it at the blow, else the lowest that
+ * had ever hurt it; -1 when no player had a part in it or those who had have
+ * logged out. Same rule as SS_OP_NPC_FINDHERO in torirs_server_scripts.c, which
+ * reads the same sets: the script starts as the player it would find.
  */
 static int
 death_hero_pid(
@@ -3481,6 +3482,10 @@ death_hero_pid(
         if( fallback < 0 )
             fallback = i;
     }
+    for( int i = ToriRSServer_PidSetNext(&npc->damaged_by, 0); fallback < 0 && i >= 0;
+         i = ToriRSServer_PidSetNext(&npc->damaged_by, i + 1) )
+        if( srv->players[i].active )
+            fallback = i;
     return fallback;
 }
 
@@ -3767,8 +3772,7 @@ npc_death_step(
             struct ToriRSServerPlayer* const saved_active = srv->active_player;
             int const hero_pid = death_hero_pid(srv, npc);
 
-            if( hero_pid >= 0 )
-                ToriRSServer_WorldSetActive(srv, &srv->players[hero_pid]);
+            ToriRSServer_WorldSetActive(srv, hero_pid >= 0 ? &srv->players[hero_pid] : NULL);
             ToriRSServer_WorldNpcSlayerCredit(srv, slot);
             npc->slayer_credited = 1;
             ToriRSServer_WorldSetActive(srv, saved_active);
@@ -3845,7 +3849,9 @@ npc_death_step(
          * inside `ToriRSServer_WorldNpcDied` has to credit.
          *
          * Nobody credited (an npc killed by an npc, or by a script with no
-         * player) leaves the binding as it was.
+         * player) runs it with no player, as its timer does. The binding here
+         * is whoever's packet came last, and a script that read a varp without
+         * asking who the hero is read that stranger's.
          */
         {
             struct ToriRSServerPlayer* const saved_active = srv->active_player;
@@ -3853,8 +3859,7 @@ npc_death_step(
             uint64_t queues_before[TORIRSSERVER_PLAYER_MAX];
 
             death_queue_snapshot(srv, queues_before);
-            if( hero_pid >= 0 )
-                ToriRSServer_WorldSetActive(srv, &srv->players[hero_pid]);
+            ToriRSServer_WorldSetActive(srv, hero_pid >= 0 ? &srv->players[hero_pid] : NULL);
             ToriRSServer_WorldNpcDied(srv, slot);
             ToriRSServer_WorldSetActive(srv, saved_active);
             if( npc->active )
@@ -4106,17 +4111,11 @@ npc_vs_npc_tick(
      * hero, and the hit then took the retaliation latch onto that player:
      * every guard and cultist of Twilight's Promise's Teomat battle left its
      * opponent for the player the first time it was hurt (half the recorded
-     * swings, RSProx index 4444 [2258..2400]). Bound to nobody, as the npc
-     * queue already runs an entry an npc armed.
+     * swings, RSProx index 4444 [2258..2400]). The trigger binds nobody
+     * (run_trigger_impl), as the npc queue does for an entry an npc armed.
      */
-    {
-        struct ToriRSServerPlayer* saved_active = srv->active_player;
-
-        ToriRSServer_WorldSetActive(srv, NULL);
-        ToriRSServer_ScriptsRunTriggerNpc2(srv, SS_TRIGGER_AI_OPNPC2, npc->type, -1, slot,
-                                         target_slot);
-        ToriRSServer_WorldSetActive(srv, saved_active);
-    }
+    ToriRSServer_ScriptsRunTriggerNpc2(srv, SS_TRIGGER_AI_OPNPC2, npc->type, -1, slot,
+                                     target_slot);
     return 1;
 }
 

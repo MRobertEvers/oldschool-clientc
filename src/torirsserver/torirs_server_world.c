@@ -6437,13 +6437,9 @@ advance_npcs(struct ToriRSServer* srv)
                  * lane, another on scriptrun -- and every hit it dealt, every
                  * queue it armed and every retaliation it caused carried that
                  * player (2026-10-09). A timer that needs a player finds one
-                 * (huntall, p_finduid). */
-                struct ToriRSServerPlayer* saved = srv->active_player;
-
+                 * (huntall, p_finduid). run_trigger_impl binds nobody. */
                 npc->timer_clock = 0;
-                ToriRSServer_WorldSetActive(srv, NULL);
                 ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_AI_TIMER, npc->type, -1, slot);
-                ToriRSServer_WorldSetActive(srv, saved);
             }
         }
         /*
@@ -19874,12 +19870,9 @@ phase_npc_events(struct ToriRSServer* srv)
          * reference's ScriptRunner.init(script, npc, null)). This phase runs
          * straight after phase_clients_in, so the binding here was whichever
          * client's packet the server handled last -- a stranger's varps read
-         * as the spawn's. A spawn that needs a player finds one. */
-        struct ToriRSServerPlayer* saved = srv->active_player;
-
-        ToriRSServer_WorldSetActive(srv, NULL);
+         * as the spawn's. A spawn that needs a player finds one.
+         * run_trigger_impl binds nobody. */
         ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_AI_SPAWN, npc->type, -1, slot);
-        ToriRSServer_WorldSetActive(srv, saved);
     }
 }
 

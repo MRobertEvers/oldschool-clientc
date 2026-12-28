@@ -4,9 +4,12 @@
  */
 
 #include "ssc_build.h"
+
+#include "ssc_playerless.h"
 #include "ssc_service.h"
 #include "mem/torirs_mem.h"
 #include "ssc_hash.h"
+#include "ss_meta.h"
 #include "ssvm_provider.h"
 #include "ssvm_script.h"
 #include "rscache_nameids.h"
@@ -3035,6 +3038,46 @@ build_release(struct Build* build)
     memset(build, 0, sizeof(*build));
 }
 
+/* One line for each command that needs a player where an npc's script may have
+ * none (ssc_playerless.h), as a compile error is printed. */
+static void
+say_playerless(void* context, const struct SSC_PlayerlessFinding* finding)
+{
+    struct Build* build = (struct Build*)context;
+    char way[512];
+    size_t length = 0;
+
+    way[0] = '\0';
+    for( int i = 1; finding->chain[i] && length < sizeof(way); i++ )
+        length += (size_t)snprintf(way + length, sizeof(way) - length, " from %s", finding->chain[i]->name);
+    say(build, 1,
+        "%s:%d: %s: %s needs a player and an npc's script may have none here%s. Find one first "
+        "(huntnext, p_finduid, npc_findhero) or ask player_active.\n",
+        finding->script->source_path, finding->line, finding->script->name,
+        SSVM_OpcodeName(finding->opcode), way);
+}
+
+static int
+pack_players_ok(struct Build* build, const struct Buf* dat, const struct Buf* idx)
+{
+    struct SSVM_Provider provider;
+    struct SSVM_Error err;
+    int count;
+
+    SSVM_ErrorClear(&err);
+    if( !SSVM_ProviderLoadMem(&provider, dat->data, dat->length, idx->data, idx->length, &err) )
+    {
+        say(build, 1, "sscompile: the pack just built does not load: %s\n", err.message);
+        return 0;
+    }
+    count = SSC_PlayerlessCheck(&provider, say_playerless, build);
+    SSVM_ProviderFree(&provider);
+    if( count )
+        say(build, 1, "sscompile: %d command(s) an npc's script can reach with no player; no pack written\n",
+            count);
+    return count == 0;
+}
+
 /*
  * The build of SSC_BuildPack. `resident` (the service's open, below): the
  * symbols are loaded and every unit declared even when nothing moved, the
@@ -3650,6 +3693,16 @@ build_pack(
             build->inputs[i].manifest_mtime = build->inputs[i].mtime;
         if( resident )
         {
+            ToriMem_Free(ToriMem_Compiler(), dat.data);
+            ToriMem_Free(ToriMem_Compiler(), idx.data);
+            goto done;
+        }
+        /* Refused before anything is written, like a compile error: the next
+         * build compiles again and says it again. The resident build skips it
+         * (an editor's save is one file; the pack it ships is built here). */
+        if( !pack_players_ok(build, &dat, &idx) )
+        {
+            status = 1;
             ToriMem_Free(ToriMem_Compiler(), dat.data);
             ToriMem_Free(ToriMem_Compiler(), idx.data);
             goto done;

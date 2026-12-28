@@ -13,6 +13,7 @@
 #include "ss_opcode.h"
 #include "ssc.h"
 #include "ssc_lex.h"
+#include "ssc_playerless.h"
 #include "ssvm.h"
 #include "mem/torirs_mem.h"
 
@@ -2506,9 +2507,69 @@ test_local_names(void)
     fixture_close(&fixture);
 }
 
+static void
+playerless_line(void* context, const struct SSC_PlayerlessFinding* finding)
+{
+    *(int*)context = finding->line;
+}
+
+/* ssc_playerless.h: a command that needs a player, in a script the engine runs
+ * with none. */
+static void
+test_playerless(void)
+{
+    static const struct
+    {
+        const char* label;
+        const char* source;
+        int count;
+        int line; /* of the one finding */
+    } k_cases[] = {
+        { "a timer's mes", "[ai_timer,hans]\nnpc_say(\"a\");\nmes(\"b\");\n", 1, 3 },
+        { "a timer's varp", "[ai_timer,hans]\nif (%quest_progress = 1) {\n    npc_say(\"a\");\n}\n", 1, 2 },
+        { "a swing at another npc, through a proc",
+          "[ai_opnpc2,hans]\n~heal;\n\n[proc,heal]\nsound_synth(arrow_launch, 1, 0);\n", 1, 5 },
+        { "a queue entry with no player check", "[ai_queue2,_]\nmes(\"a\");\n", 1, 2 },
+        { "a spawn", "[ai_spawn,hans]\nmes(\"a\");\n", 1, 2 },
+        { "a hunt that found one", "[ai_timer,hans]\nhuntall(npc_coord, 5, 0);\nif (huntnext = true) {\n    mes(\"a\");\n}\n", 0, 0 },
+        { "and past it", "[ai_timer,hans]\nhuntall(npc_coord, 5, 0);\nif (huntnext = true) {\n    mes(\"a\");\n}\nmes(\"b\");\n", 1, 6 },
+        { "an early return", "[ai_queue2,_]\nif (player_active = false) {\n    return;\n}\nmes(\"a\");\n", 0, 0 },
+        { "an error instead of one", "[ai_timer,hans]\nhuntall(npc_coord, 5, 0);\nif (huntnext = false) {\n    error(\"none\");\n}\nmes(\"a\");\n", 0, 0 },
+        { "a proc that answers for it",
+          "[ai_timer,hans]\nif (~find = false) return;\nmes(\"a\");\n\n[proc,find]()(boolean)\nhuntall(npc_coord, 5, 0);\nif (huntnext = true) return(true);\nreturn(false);\n", 0, 0 },
+        { "a proc that answers true either way",
+          "[ai_timer,hans]\nif (~find = false) return;\nmes(\"a\");\n\n[proc,find]()(boolean)\nhuntall(npc_coord, 5, 0);\nif (huntnext = true) return(true);\nreturn(true);\n", 1, 3 },
+        { "a flag set beside it",
+          "[ai_timer,hans]\ndef_boolean $found = false;\nhuntall(npc_coord, 5, 0);\nwhile (huntnext = true) {\n    $found = true;\n}\nif ($found = true) {\n    mes(\"a\");\n}\n", 0, 0 },
+        { "a target that stayed null",
+          "[ai_timer,hans]\ndef_player_uid $target = null;\nhuntall(npc_coord, 5, 0);\nwhile (huntnext = true) {\n    $target = uid;\n}\nif ($target = null) return;\nmes(\"a\");\n", 0, 0 },
+        { "another npc's branch of a shared proc",
+          "[ai_timer,hans]\n~tick;\n\n[proc,tick]\nif (npc_type = shark) {\n    mes(\"a\");\n}\n", 0, 0 },
+        { "this npc's", "[ai_timer,hans]\n~tick;\n\n[proc,tick]\nif (npc_type = hans) {\n    mes(\"a\");\n}\n", 1, 6 },
+        { "a swing at a player has one", "[ai_opplayer2,hans]\nmes(\"a\");\n", 0, 0 },
+        { "a player's own script", "[opnpc1,hans]\nmes(\"a\");\n", 0, 0 },
+    };
+
+    printf("an npc's script with no player\n");
+    for( size_t i = 0; i < sizeof(k_cases) / sizeof(k_cases[0]); i++ )
+    {
+        struct Fixture fixture;
+        int line = 0;
+        int count;
+
+        if( !fixture_compile(&fixture, k_cases[i].source, "playerless") )
+            continue;
+        count = SSC_PlayerlessCheck(&fixture.provider, playerless_line, &line);
+        CHECK_EQ(count, k_cases[i].count, k_cases[i].label);
+        CHECK_EQ(line, k_cases[i].line, "  and its line");
+        fixture_close(&fixture);
+    }
+}
+
 int
 main(void)
 {
+    test_playerless();
     test_lex_digit_led_component();
     test_recompile_transaction();
     test_minimal();

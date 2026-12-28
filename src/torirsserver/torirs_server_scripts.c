@@ -3872,6 +3872,15 @@ ticklog_input_end(
  * partner consumes the interaction and the category binding that would have
  * answered never runs. See docs/archive/2026-08/USEON_DISPATCH_ENGINE_PLAN.md E1.
  */
+/* The triggers no player is behind, whoever is bound. The queues are not here:
+ * an entry carries the player who armed it. */
+static int
+trigger_has_no_player(int trigger)
+{
+    return trigger == SS_TRIGGER_AI_SPAWN || trigger == SS_TRIGGER_AI_TIMER ||
+           (trigger >= SS_TRIGGER_AI_APNPC1 && trigger <= SS_TRIGGER_AI_OPNPC5);
+}
+
 static int
 run_trigger_impl(
     struct ToriRSServer* srv,
@@ -3965,7 +3974,14 @@ run_trigger_impl(
                                                  npc_slot) )
             continue;
 
-        context_player = srv->active_player;
+        /* NO PLAYER behind an npc's spawn, its timer or its swing at another
+         * npc, as the reference runs them (ScriptRunner.init(script, npc,
+         * null)): the binding here is whoever the server handled last. Decided
+         * here and not at the callers, so that nothing can run one with a
+         * player it would not have in the game -- the selftest did, and passed
+         * scripts the game stopped (sscompile's ssc_playerless.h refuses those
+         * now). */
+        context_player = trigger_has_no_player(trigger) ? NULL : srv->active_player;
         if( trigger_is_ai_npc(trigger) && npc_slot >= 0 && npc_slot < TORIRSSERVER_NPC_MAX &&
             srv->npcs[npc_slot].owner_gen != 0 )
         {

@@ -2421,27 +2421,6 @@ selftest_npc_queue(
     return 0;
 }
 
-/*
- * One npc's swing at another, as the combat walker runs it: `[ai_opnpc2,<type>]`
- * with NO player bound (torirs_server_combat.c). With one bound, a script that
- * needs a player passes here and aborts in the game.
- */
-static int
-selftest_npc_swing_at_npc(
-    struct ToriRSServer* srv,
-    int type,
-    int slot,
-    int target_slot)
-{
-    struct ToriRSServerPlayer* saved_active = srv->active_player;
-    int rc;
-
-    ToriRSServer_WorldSetActive(srv, NULL);
-    rc = ToriRSServer_ScriptsRunTriggerNpc2(srv, SS_TRIGGER_AI_OPNPC2, type, -1, slot, target_slot);
-    ToriRSServer_WorldSetActive(srv, saved_active);
-    return rc;
-}
-
 /** Count active queue entries on an npc, whatever queue they name. */
 static int
 selftest_npc_queue_depth(
@@ -6853,6 +6832,33 @@ selftest_npc_hit_with_no_player(
     ToriRSServer_VarpPut(player, in_game, saved_in_game);
     ToriRSServer_VarpPut(player, zeal, saved_zeal);
     ToriRSServer_WorldNpcFree(srv, slot);
+
+    /* Zuk's Jad at the shield: his swing reads the wave off the player to set
+     * his pace, and stopped there; he stood in front of the shield and never
+     * fired. The shot is an entry on the player's queue. */
+    {
+        int const jad_type = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "inferno_jad");
+        int const shield_type =
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "inferno_moving_safespot");
+        int const jad = ToriRSServer_WorldNpcSpawn(srv, jad_type, 3226, 3222, 0);
+        int const shield = ToriRSServer_WorldNpcSpawn(srv, shield_type, 3215, 3222, 0);
+        int before = 0;
+        int after = 0;
+
+        SELFTEST_CHECK(jad >= 0 && shield >= 0, "jad: he and the shield spawn");
+        for( int q = 0; q < TORIRSSERVER_QUEUE_MAX; q++ )
+            before += player->queue[q].active != 0;
+        rc = ToriRSServer_ScriptsRunTriggerNpc2(srv, SS_TRIGGER_AI_OPNPC2, jad_type, -1, jad, shield);
+        for( int q = 0; q < TORIRSSERVER_QUEUE_MAX; q++ )
+            after += player->queue[q].active != 0;
+        SELFTEST_CHECK(rc == TORIRSSERVER_TRIGGER_RAN && after == before + 1,
+                       "jad: his swing at the shield fires (rc %d, %d -> %d queued)",
+                       rc,
+                       before,
+                       after);
+        ToriRSServer_WorldNpcFree(srv, jad);
+        ToriRSServer_WorldNpcFree(srv, shield);
+    }
     ToriRSServer_ScriptsFree(srv);
 }
 
@@ -9354,7 +9360,8 @@ ToriRSServer_WorldSelftest(void)
                             srv->npcs[war_target].max_hitpoints;
                         ToriRSServer_ZoneReset(srv);
                         ToriRSServer_CaptureBegin(srv, &attack_capture);
-                        war_ran = selftest_npc_swing_at_npc(srv, npc_id, slot, war_target);
+                        war_ran = ToriRSServer_ScriptsRunTriggerNpc2(
+                            srv, SS_TRIGGER_AI_OPNPC2, npc_id, -1, slot, war_target);
                         ToriRSServer_CaptureEnd(srv);
                         SELFTEST_CHECK(
                             war_ran == TORIRSSERVER_TRIGGER_RAN,
@@ -53735,7 +53742,8 @@ ToriRSServer_WorldSelftest(void)
                             srv->npcs[healer].combat_target_npc = -1;
                             srv->npcs[healer].combat_target = -1;
                             before = j->hitpoints;
-                            selftest_npc_swing_at_npc(srv, healer_type, healer, jad);
+                            ToriRSServer_ScriptsRunTriggerNpc2(srv, SS_TRIGGER_AI_OPNPC2,
+                                                             healer_type, -1, healer, jad);
                             for( int tick = 0; tick < 2; tick++ )
                                 selftest_tick(srv);
                             SELFTEST_CHECK(j->hitpoints == before + 5,
@@ -53757,7 +53765,8 @@ ToriRSServer_WorldSelftest(void)
                          * rather than in number.
                          */
                         j->hitpoints = j->max_hitpoints;
-                        selftest_npc_swing_at_npc(srv, healer_type, healer >= 0 ? healer : jad, jad);
+                        ToriRSServer_ScriptsRunTriggerNpc2(srv, SS_TRIGGER_AI_OPNPC2, healer_type,
+                                                         -1, healer >= 0 ? healer : jad, jad);
                         for( int tick = 0; tick < 3; tick++ )
                             selftest_tick(srv);
                         for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )

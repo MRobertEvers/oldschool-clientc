@@ -2171,6 +2171,22 @@ EXTRA_POINTERS: dict[str, tuple[int, int]] = {
     "FRIENDCHAT_REJOINNAME": (1 << POINTER_BITS["active_player"], 0),
     "FRIENDCHAT_CURRENT": (1 << POINTER_BITS["active_player"], 0),
     "P_RUNBLOCK": (1 << POINTER_BITS["active_player"], 0),
+    # Their handlers read or send to the player outright: without a mask, an
+    # npc's script (which runs with none) that reached one wrote through NULL.
+    "CAM_MOVETO_CYCLES": (1 << POINTER_BITS["active_player"], 0),
+    "CAM_ROTATETO_COORDINATE": (1 << POINTER_BITS["active_player"], 0),
+    "CAM_UNLOCK": (1 << POINTER_BITS["active_player"], 0),
+    "IF_CLOSESUB": (1 << POINTER_BITS["active_player"], 0),
+    "IF_GETMAIN": (1 << POINTER_BITS["active_player"], 0),
+    "IF_MOVESUB": (1 << POINTER_BITS["active_player"], 0),
+    "IF_OPENSUB": (1 << POINTER_BITS["active_player"], 0),
+    "IF_OPENTOP": (1 << POINTER_BITS["active_player"], 0),
+    "IF_SETEVENTS": (1 << POINTER_BITS["active_player"], 0),
+    "LAST_SUBOP": (1 << POINTER_BITS["active_player"], 0),
+    "LAST_TRIGGER_INT": (1 << POINTER_BITS["active_player"], 0),
+    "RUNCLIENTSCRIPTVARARG": (1 << POINTER_BITS["active_player"], 0),
+    "RUNCLIENTSCRIPT_SS": (1 << POINTER_BITS["active_player"], 0),
+    "STAT_XP": (1 << POINTER_BITS["active_player"], 0),
     "MIDI_SONG_ENVELOPE": (1 << POINTER_BITS["active_player"], 0),
     "NPC_SETDEATHTYPE": (1 << POINTER_BITS["active_npc"], 0),
     "NPC_SETDEATHANIMNOW": (1 << POINTER_BITS["active_npc"], 0),
@@ -2826,6 +2842,18 @@ def main() -> int:
     # (LostCity never meets this: its npcs hit through a player queue.)
     pointers["P_PREVENTLOGOUT"] = (1 << POINTER_BITS["active_player"],
                                     1 << POINTER_BITS["active_player2"])
+    # The reference asks for a player and these two do not use him: a drop's
+    # owner is the kill's credit (`loot_credit_owner`), and the projectile's
+    # target is a uid argument. With the mask, a chicken's timer never laid its
+    # egg (`[ai_timer,_chicken]`, which runs with no player).
+    pointers["OBJ_ADD"] = (0, pointers["OBJ_ADD"][1])
+    pointers["PROJANIM_PL"] = (0, pointers["PROJANIM_PL"][1])
+    # What the click left on the player. The reference keeps these on the
+    # script's state and gives them no mask; here they are the player's fields.
+    for name in ("LAST_COM", "LAST_ITEM", "LAST_SLOT", "LAST_TARGETSLOT", "LAST_USEITEM",
+                 "LAST_USESLOT"):
+        assert pointers.get(name, (0, 0)) == (0, 0), name
+        pointers[name] = (1 << POINTER_BITS["active_player"], 0)
     for extra_name, extra_mask in EXTRA_POINTERS.items():
         assert extra_name in EXTRA_OPCODES, f"{extra_name} is not an extra opcode"
         assert extra_name not in pointers, f"{extra_name} already has a reference mask"

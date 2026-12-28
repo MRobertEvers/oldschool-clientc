@@ -5719,7 +5719,7 @@ test-game-events: $(OBJ_DIR) game/rs_game_events.c game/test/rs_game_events_test
 SSC_TEST_DIR_SRC = serverscript/test/ssc_test_dir.c
 SSC_SRCS = $(SS_SRCS) serverscript/ssc_lex.c serverscript/ssc_symbols.c \
 	content/content_register.c $(INI_SRC) \
-	serverscript/ssc_compile.c \
+	serverscript/ssc_compile.c serverscript/ssc_playerless.c \
 	$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c
 
 # Generated opcode/trigger tables: arities, pointer masks, ap->op trigger

@@ -835,12 +835,6 @@ def write_group(title: str, results: list[dict], out_dir: str = DROP_TABLES_DIR)
         lines.append("if (npc_findhero = ^false) {")
         lines.append("    return;")
         lines.append("}")
-        # God Wars kill credit: only an npc that lives in the God Wars Dungeon
-        # (its godwars_* records) can be killed by another npc there.
-        if any(r["gameval"].startswith("godwars_") for r in g["results"]):
-            lines.append("if (~gwd_death_was_npc_kill = true) {")
-            lines.append("    return;")
-            lines.append("}")
         lines.extend(g["rs2"])
         lines.append("")
     with open(path, "w", encoding="utf-8") as f:
