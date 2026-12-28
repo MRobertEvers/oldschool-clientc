@@ -188,13 +188,30 @@ bring_window(
     WorldGatherOut_Reset(&out);
 }
 
-/* The build that was begun, in one go. */
-static void
-build_whole(struct WorldBuilder* builder)
+/* The window a build is of. */
+struct WbWindow
 {
-    TEST_ASSERT(WorldBuilder_BuildStep(builder, NULL, NULL) == 1, "NULL spent runs to completion");
-    TEST_ASSERT(!WorldBuilder_BuildActive(builder), "a completed build leaves the builder idle");
-}
+    enum WorldBuildKind kind;
+    int zone_x;
+    int zone_z;
+    int const* chunks;
+    int count;
+    int32_t const* zones;
+};
+
+struct WbRegion;
+
+/* `window` whole into `live`, its zones in the order of their places; what `before` had
+ * there goes, and it is freed (NULL: nothing was). */
+static struct WbRegion*
+wb_whole(
+    struct WorldBuilder* live,
+    struct CacheProvider* provider,
+    struct WbWindow const* window,
+    struct WbRegion* before);
+
+static void
+wb_whole_free(struct WbRegion* region);
 
 /* -------- rendering -------- */
 
@@ -339,6 +356,7 @@ collect_loc_models(
 void
 test_world_builder_cache_render(void)
 {
+    struct WbRegion* whole = NULL;
     const char* cache_dir = getenv("CACHE_DIR");
     if( !cache_dir )
         cache_dir = DEFAULT_CACHE_DIR;
@@ -525,10 +543,9 @@ test_world_builder_cache_render(void)
     /* --- build the single chunk --- */
     {
         int chunks[] = { MAP_X, MAP_Z };
-        WorldBuilder_BuildBeginChunklist(builder, chunks, 1);
-        build_whole(builder);
+        struct WbWindow const window = { .kind = WORLD_BUILD_CHUNKLIST, .chunks = chunks, .count = 1 };
+        whole = wb_whole(builder, provider, &window, NULL);
     }
-    World_SetLoadComplete(world, true);
 
     TEST_ASSERT(builder->paint->painter != NULL, "the build allocated a painter");
     TEST_ASSERT(
@@ -796,6 +813,7 @@ test_world_builder_cache_render(void)
     intset_free(&models);
 
 cleanup:
+    wb_whole_free(whole);
     WorldBuilder_Free(builder);
     World_Free(world);
     /* ToriDraw_SceneFree pulls in ToriDraw_FontFree, which is not part of the current
@@ -897,6 +915,8 @@ wb_lighting_checksum(
         if( !el || !ToriDraw_ModelKindIsFull(el->model.kind) || !el->model.u.model.model )
             continue;
         struct ToriDraw_Model* dm = el->model.u.model.model;
+        /* A record is at its element's index: the order says nothing. */
+        unsigned long long one = 1469598103934665603ull;
         for( int f = 0; f < dm->face_count; f++ )
         {
             unsigned long long v =
@@ -904,8 +924,9 @@ wb_lighting_checksum(
                 ((unsigned long long)(uint16_t)dm->face_colors_b[f] << 16) ^
                 (unsigned long long)(uint16_t)dm->face_colors_c[f];
             v ^= (unsigned long long)ToriDraw_FaceInfosTypeAt(dm->face_infos, f) << 48;
-            sum = (sum ^ v) * 1099511628211ull;
+            one = (one ^ v) * 1099511628211ull;
         }
+        sum += one;
     }
     return sum;
 }
@@ -1186,6 +1207,7 @@ wb_spent_always(void* userdata)
 void
 test_world_builder_bench(void)
 {
+    struct WbRegion* whole = NULL;
     const char* cache_dir = getenv("CACHE_DIR");
     if( !cache_dir )
         cache_dir = DEFAULT_CACHE_DIR;
@@ -1283,8 +1305,8 @@ test_world_builder_bench(void)
     for( int iter = 0; iter < bench_iters; iter++ )
     {
         double w0 = bench_now_ms();
-        WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
-        build_whole(builder);
+        struct WbWindow const window = { WORLD_BUILD_CENTERZONE, zone_x, zone_z, NULL, 0, NULL };
+        whole = wb_whole(builder, provider, &window, whole);
         double w1 = bench_now_ms();
         printf("bench: made %d = %.1f ms\n", iter, w1 - w0);
     }
@@ -1323,8 +1345,8 @@ test_world_builder_bench(void)
                 int zx = (cx * 64 + 32) / 8;
                 int zz = (cz * 64 + 32) / 8;
                 bring_window(queue, io, px, provider, wchunks, wc);
-                WorldBuilder_BuildBeginCenterzone(builder, zx, zz, 104);
-                build_whole(builder);
+                struct WbWindow const window = { WORLD_BUILD_CENTERZONE, zx, zz, NULL, 0, NULL };
+                whole = wb_whole(builder, provider, &window, whole);
                 printf(
                     "walk: lap %d step %d centre %d,%d heap in use = %zu KB\n",
                     lap, s, cx, cz, heap_in_use() / 1024);
@@ -1344,21 +1366,7 @@ test_world_builder_bench(void)
      * change to the sharelight merge/apply pipeline must keep this stable. */
     printf("bench: lighting checksum = %llx\n", wb_lighting_checksum(world, scene));
 
-    /* The same one unit per call: what the stepping costs
-     * (TORIRS_REBUILD_TIMING=1 adds the unit count and the longest unit). */
-    for( int iter = 0; iter < 2; iter++ )
-    {
-        int steps = 0;
-        double s0 = bench_now_ms();
-        WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
-        while( !WorldBuilder_BuildStep(builder, wb_spent_always, &steps) )
-        {
-        }
-        double s1 = bench_now_ms();
-        printf("bench: stepped rebuild %d = %.1f ms (%d steps)\n", iter, s1 - s0, steps + 1);
-    }
-    printf("bench: stepped lighting checksum = %llx\n", wb_lighting_checksum(world, scene));
-
+    wb_whole_free(whole);
     WorldBuilder_Free(builder);
     World_Free(world);
     VarPManager_Free(&varp);
@@ -1371,10 +1379,6 @@ test_world_builder_bench(void)
     Assets_Free(assets);
 }
 
-/* ------------------------------------------------------------------ */
-/* The build a unit at a time, and in one go                           */
-/* ------------------------------------------------------------------ */
-
 /*
  * The minimap's mapfunction spread is a rand() walk
  * (world_builder_minimap_spread_mapfunctions), so no two builds agree on the
@@ -1384,19 +1388,8 @@ test_world_builder_bench(void)
  */
 #define WB_TEST_SEED 0x5eed
 
-/* Run a stepped build one unit per call; returns the number of units. */
-static int
-wb_step_to_completion(struct WorldBuilder* builder)
-{
-    int spent_calls = 0;
-    int steps = 1;
-    while( !WorldBuilder_BuildStep(builder, wb_spent_always, &spent_calls) )
-        steps++;
-    TEST_ASSERT(!WorldBuilder_BuildActive(builder), "a completed stepped build leaves the builder idle");
-    /* One unit per call: every call but the last asked `spent` once. */
-    TEST_ASSERT(spent_calls == steps - 1, "a spent slice stops after exactly one unit");
-    return steps;
-}
+/* cache.osrs239's Lumbridge, all its lit faces (wb_lighting_checksum). */
+#define WB_LIGHT_OSRS239 0x3166376c28d1ef96ull
 
 /*
  * A REBUILD_REGION grid over Lumbridge's squares, every zone turned by its own
@@ -1425,252 +1418,6 @@ wb_test_instance_grid(int32_t* zones)
                     (rotation << 1) | ((src_zone_z & 0x7ff) << 3) | ((src_zone_x & 0x3ff) << 14) |
                     ((src_level & 3) << 24);
             }
-}
-
-/*
- * WorldBuilder_BuildStep on Lumbridge: a centerzone, a chunk list and an instance
- * grid, each a unit a call, must leave exactly the state of one made in one call: where
- * the cuts fall changes nothing. Then aborts at
- * points across every stage, each followed by a complete stepped build: same
- * state again, the world never left marked loaded by an abort, and no heap
- * growth across the repeats.
- */
-void
-test_world_builder_stepped(void)
-{
-    const char* cache_dir = getenv("CACHE_DIR");
-    if( !cache_dir )
-        cache_dir = DEFAULT_CACHE_DIR;
-
-    struct stat st;
-    if( stat(cache_dir, &st) != 0 || !S_ISDIR(st.st_mode) )
-    {
-        printf("SKIP: stepped build: cache dir not found: %s\n", cache_dir);
-        return;
-    }
-
-    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
-    struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
-    struct Dat2BuildCache* bc = dat2_buildcache_new();
-    struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
-    CacheProvider_SetAssetQueue(provider, queue);
-    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
-    CacheProvider_SetCoop(provider, coop);
-    /* Every load goes through an assets table, as the client's does. */
-    /* An assets table, attached to the build cache as App_AssetsInit does
-     * (the map loads await their reference tables through it). */
-    struct Assets* assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
-    Dat2BuildCache_AttachAssets(bc, assets);
-    AssetCache_RegisterLoaders(assets, provider);
-    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
-    if( !disk )
-    {
-        printf("SKIP: stepped build: could not open dat2 disk cache at %s\n", cache_dir);
-        ToriRS_TaskQueue_Free(queue);
-        CoopBridge_Free(coop);
-        ToriRS_IOBatch_Free(io);
-        dat2_buildcache_free(bc);
-        Assets_Free(assets);
-        return;
-    }
-
-    struct RSCache profile;
-    const char* profile_name = profile_name_for_cache_dir(cache_dir);
-    if( !profile_name || !RSCache_ProfileByName(profile_name, &profile) )
-    {
-        printf("SKIP: stepped build: cache dir %s has no labelled profile\n", cache_dir);
-        RSCache_Dat2DiskFree(disk);
-        ToriRS_TaskQueue_Free(queue);
-        CoopBridge_Free(coop);
-        ToriRS_IOBatch_Free(io);
-        dat2_buildcache_free(bc);
-        Assets_Free(assets);
-        return;
-    }
-    RSCache_Dat2DiskSetProfile(disk, &profile);
-    CacheProvider_SetProfile(provider, &profile);
-    if( RSCache_MapLocsEncrypted(&profile) )
-    {
-        char xtea_path[1024];
-        snprintf(xtea_path, sizeof(xtea_path), "%s/xteas.json", cache_dir);
-        RSCache_XteaConfigLoadKeys(xtea_path);
-    }
-
-    struct PlatformX_IO* px = PlatformX_IO_New();
-    PlatformX_IO_InitDat2Disk(px, disk);
-
-    ToriDraw_Init();
-    struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
-    struct World* world = World_New();
-    struct VarPManager varp;
-    VarPManager_Init(&varp);
-    struct WorldBuilder* builder = WorldBuilder_New(world, provider, scene, &varp);
-
-    /* Lumbridge's 3x3, every asset made resident by the load task. */
-    int chunks[18];
-    int count = 0;
-    for( int mx = 49; mx <= 51; mx++ )
-        for( int mz = 49; mz <= 51; mz++ )
-        {
-            chunks[count * 2] = mx;
-            chunks[count * 2 + 1] = mz;
-            count++;
-        }
-    int zone_x = (50 * 64 + 32) / 8;
-    int zone_z = (50 * 64 + 32) / 8;
-    bring_window(queue, io, px, provider, chunks, count);
-
-    /* --- centerzone --- */
-    srand(WB_TEST_SEED);
-    WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
-    build_whole(builder);
-    struct WbState cz_whole = wb_state(builder, world, scene);
-    unsigned long long cz_light = wb_lighting_checksum(world, scene);
-    TEST_ASSERT(world->load_complete, "a centerzone build is loaded");
-
-    srand(WB_TEST_SEED);
-    WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
-    TEST_ASSERT(WorldBuilder_BuildActive(builder), "BuildBegin opens a build");
-    TEST_ASSERT(world->load_complete, "BuildBegin only records: the world is untouched");
-    int cz_units = wb_step_to_completion(builder);
-    struct WbState cz_stepped = wb_state(builder, world, scene);
-    TEST_ASSERT(world->load_complete, "stepped centerzone build is loaded");
-    TEST_ASSERT(wb_state_same(&cz_stepped, &cz_whole, "centerzone"), "stepped centerzone == centerzone in one go");
-    TEST_ASSERT(
-        wb_lighting_checksum(world, scene) == cz_light, "stepped lighting == lighting in one go");
-    /* This cache's value, which the bench prints. */
-    if( strcmp(profile_name, "osrs239") == 0 )
-        TEST_ASSERT(cz_light == 0x92f3c81632830f69ull, "lighting == the committed value");
-    printf(
-        "stepped: centerzone %d units, state %llx (in one go %llx), lighting %llx\n",
-        cz_units,
-        cz_stepped.total,
-        cz_whole.total,
-        cz_light);
-
-    /* --- chunk list --- */
-    srand(WB_TEST_SEED);
-    WorldBuilder_BuildBeginChunklist(builder, chunks, count);
-    build_whole(builder);
-    struct WbState cl_whole = wb_state(builder, world, scene);
-    {
-        /* The list is copied at Begin: scribbling over the caller's array
-         * between steps must not reach the build. */
-        int scratch[18];
-        memcpy(scratch, chunks, sizeof(scratch));
-        srand(WB_TEST_SEED);
-        WorldBuilder_BuildBeginChunklist(builder, scratch, count);
-        memset(scratch, 0xff, sizeof(scratch));
-    }
-    int cl_units = wb_step_to_completion(builder);
-    struct WbState cl_stepped = wb_state(builder, world, scene);
-    TEST_ASSERT(wb_state_same(&cl_stepped, &cl_whole, "chunklist"), "stepped chunklist == chunklist in one go");
-    TEST_ASSERT(cl_whole.total != cz_whole.total, "chunklist and centerzone windows differ");
-    printf("stepped: chunklist %d units, state %llx (in one go %llx)\n", cl_units, cl_stepped.total,
-        cl_whole.total);
-
-    /* --- instance --- */
-    {
-        int32_t zones[WORLD_MAP_TERRAIN_LEVELS * WORLD_INSTANCE_ZONES * WORLD_INSTANCE_ZONES];
-        int32_t scratch[WORLD_MAP_TERRAIN_LEVELS * WORLD_INSTANCE_ZONES * WORLD_INSTANCE_ZONES];
-        wb_test_instance_grid(zones);
-        srand(WB_TEST_SEED);
-        WorldBuilder_BuildBeginInstance(builder, zone_x, zone_z, 104, zones);
-        build_whole(builder);
-        struct WbState in_whole = wb_state(builder, world, scene);
-        TEST_ASSERT(world->entities.scenery.active_count > 0, "instance grid placed scenery");
-        memcpy(scratch, zones, sizeof(scratch));
-        srand(WB_TEST_SEED);
-        WorldBuilder_BuildBeginInstance(builder, zone_x, zone_z, 104, scratch);
-        memset(scratch, 0, sizeof(scratch));
-        int in_units = wb_step_to_completion(builder);
-        struct WbState in_stepped = wb_state(builder, world, scene);
-        TEST_ASSERT(wb_state_same(&in_stepped, &in_whole, "instance"), "stepped instance == instance in one go");
-        printf("stepped: instance %d units, state %llx (in one go %llx)\n", in_units, in_stepped.total,
-            in_whole.total);
-    }
-
-    /* --- abort --- */
-    {
-        /* Points across every stage: before the first step, after the reset,
-         * in terrain, in scenery, in End's early passes, in the mesh, in the
-         * lighting, and on the last unit before the batch closes. */
-        int const abort_at[] = { 0, 1, 4, 12, 20, 26, 34, cz_units - 1 };
-        int const abort_count = (int)(sizeof(abort_at) / sizeof(abort_at[0]));
-        size_t heap_after_first = 0;
-
-        srand(WB_TEST_SEED);
-        WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
-        build_whole(builder);
-        for( int rep = 0; rep < 4; rep++ )
-        {
-            for( int a = 0; a < abort_count; a++ )
-            {
-                int spent_calls = 0;
-                int ran = 0;
-                srand(WB_TEST_SEED);
-                WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
-                while( ran < abort_at[a] )
-                {
-                    int done = WorldBuilder_BuildStep(builder, wb_spent_always, &spent_calls);
-                    ran++;
-                    TEST_ASSERT(!done, "abort point lies inside the build");
-                    if( done )
-                        break;
-                }
-                if( !WorldBuilder_BuildActive(builder) )
-                    continue;
-                WorldBuilder_BuildAbort(builder);
-                TEST_ASSERT(!WorldBuilder_BuildActive(builder), "abort leaves the builder idle");
-                if( abort_at[a] > 0 && abort_at[a] < cz_units - 1 )
-                    TEST_ASSERT(!world->load_complete, "a half-built world is not loaded");
-                if( abort_at[a] == 0 )
-                {
-                    struct WbState untouched = wb_state(builder, world, scene);
-                    TEST_ASSERT(
-                        wb_state_same(&untouched, &cz_whole, "abort at 0"),
-                        "abort before the first step touches nothing");
-                }
-
-                srand(WB_TEST_SEED);
-                WorldBuilder_BuildBeginCenterzone(builder, zone_x, zone_z, 104);
-                wb_step_to_completion(builder);
-                {
-                    struct WbState rebuilt = wb_state(builder, world, scene);
-                    TEST_ASSERT(
-                        wb_state_same(&rebuilt, &cz_whole, "after abort"),
-                        "abort, then a complete build == one never aborted");
-                }
-                TEST_ASSERT(world->load_complete, "the build after an abort is loaded");
-                /* The frame's end, as the client's: the renderer has read the
-                 * build's zones (the static world's events are queued past
-                 * the cap, and a kept zone's entries live until here). */
-                ToriDraw_SceneFrameEnd(scene);
-            }
-            if( rep == 0 )
-                heap_after_first = heap_in_use();
-        }
-        {
-            size_t heap_end = heap_in_use();
-            long growth_kb = (long)(heap_end - heap_after_first) / 1024;
-            printf("stepped: abort repeats heap growth = %ld KB\n", growth_kb);
-            /* Three further repeats of eight abort+rebuild pairs each; an
-             * abort that leaked a build map (~1 MB a set) or the window copy
-             * would show here many times over. */
-            TEST_ASSERT(growth_kb < 256, "abort + rebuild repeats do not grow the heap");
-        }
-    }
-
-    WorldBuilder_Free(builder);
-    World_Free(world);
-    VarPManager_Free(&varp);
-    PlatformX_IO_Free(px);
-    RSCache_Dat2DiskFree(disk);
-    ToriRS_TaskQueue_Free(queue);
-    CoopBridge_Free(coop);
-    ToriRS_IOBatch_Free(io);
-    dat2_buildcache_free(bc);
-    Assets_Free(assets);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1792,18 +1539,32 @@ struct WbRegion
     /* The corner of its window. */
     int base_x;
     int base_z;
+    /* The calls its region took. */
+    int steps;
 };
 
 static void
-wb_region_make(
+wb_begin(
+    struct WorldBuilder* maker,
+    struct WbWindow const* window)
+{
+    if( window->kind == WORLD_BUILD_CHUNKLIST )
+        WorldBuilder_BuildBeginChunklist(maker, window->chunks, window->count);
+    else if( window->kind == WORLD_BUILD_INSTANCE )
+        WorldBuilder_BuildBeginInstance(
+            maker, window->zone_x, window->zone_z, 104, window->zones);
+    else
+        WorldBuilder_BuildBeginCenterzone(maker, window->zone_x, window->zone_z, 104);
+}
+
+/* A World, a scene and a builder of its own for `window`, begun. */
+static void
+wb_maker_open(
     struct WbRegion* self,
     struct WorldBuilder* live,
     struct CacheProvider* provider,
-    int zone_x,
-    int zone_z)
+    struct WbWindow const* window)
 {
-    int spent_calls = 0;
-
     memset(self, 0, sizeof(*self));
     self->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     self->world = World_New();
@@ -1811,19 +1572,50 @@ wb_region_make(
     wb_same_animations(self->scene, live->scene);
     srand(WB_TEST_SEED);
     WorldBuilder_SetSceneView(self->maker, WB_TEST_STAGE_VIEW);
-    WorldBuilder_BuildBeginCenterzone(self->maker, zone_x, zone_z, 104);
-    WorldBuilder_BuildModelsLate(self->maker);
-    WorldBuilder_BuildApart(self->maker);
-    while( !WorldBuilder_RegionComplete(self->maker) )
-        TEST_ASSERT(
-            !WorldBuilder_BuildStep(self->maker, wb_spent_always, &spent_calls),
-            "the region is complete before the build is");
+    wb_begin(self->maker, window);
+}
+
+static void
+wb_maker_free(struct WbRegion* self)
+{
+    WorldBuilder_BuildEnd(self->maker);
+    WorldBuilder_Free(self->maker);
+    World_Free(self->world);
+    ToriDraw_SceneFree(self->scene);
+}
+
+/* The region of what was opened, a unit a call or as many as go, and its bytes. */
+static void
+wb_region_finish(
+    struct WbRegion* self,
+    bool by_units)
+{
+    int spent_calls = 0;
+
+    self->steps = 1;
+    while( !WorldBuilder_BuildStep(
+        self->maker, by_units ? wb_spent_always : NULL, &spent_calls) )
+        self->steps++;
+    if( by_units )
+        TEST_ASSERT(spent_calls == self->steps - 1, "a spent slice stops after exactly one unit");
+    TEST_ASSERT(WorldBuilder_RegionComplete(self->maker), "the region is complete");
     ToriDraw_WireOutGrow(&self->bytes, 1u << 20);
     WorldBuilder_RegionPut(self->maker, &self->bytes);
+}
+
+static void
+wb_region_make(
+    struct WbRegion* self,
+    struct WorldBuilder* live,
+    struct CacheProvider* provider,
+    struct WbWindow const* window)
+{
+    wb_maker_open(self, live, provider, window);
+    wb_region_finish(self, true);
     WorldRegionReader_Begin(&self->reader, self->bytes.base, self->bytes.at);
     self->places = self->reader.side * self->reader.side;
-    self->base_x = zone_x - self->reader.side / 2;
-    self->base_z = zone_z - self->reader.side / 2;
+    self->base_x = window->zone_x - self->reader.side / 2;
+    self->base_z = window->zone_z - self->reader.side / 2;
     self->carried = calloc((size_t)self->places, sizeof(*self->carried));
     assert(self->carried);
 }
@@ -1903,10 +1695,7 @@ wb_region_free(struct WbRegion* self)
 {
     WorldRegionReader_End(&self->reader);
     ToriDraw_WireOutFree(&self->bytes);
-    WorldBuilder_BuildAbort(self->maker);
-    WorldBuilder_Free(self->maker);
-    World_Free(self->world);
-    ToriDraw_SceneFree(self->scene);
+    wb_maker_free(self);
     free(self->carried);
 }
 
@@ -1967,7 +1756,8 @@ wb_undrawn(
 
 /*
  * The window after `before` (one of no places: the first), from its bytes to its last
- * zone, in another order at each `seed`. `taken`: how many locs to take from the world
+ * zone, in another order at each `seed`; at 0 in the places' order, with nothing taken
+ * over from the one before. `taken`: how many locs to take from the world
  * between the region and its zones, none if it is NULL.
  */
 static void
@@ -1989,11 +1779,11 @@ wb_region_over(
     int* const order = calloc((size_t)self->places, sizeof(*order));
 
     assert(order);
-    if( before->places > 0 )
+    if( before->places > 0 && seed != 0 )
         wb_region_carry(self, before, scene);
     for( uint32_t at = 0; at < WorldRegionReader_Units(&self->reader); at += 1000 )
         WorldRegionReader_Read(&self->reader, staged, self->carried, 1000);
-    if( before->places > 0 )
+    if( before->places > 0 && seed != 0 )
         wb_region_pair(self, before, scene);
     {
         TEST_ASSERT(
@@ -2007,14 +1797,14 @@ wb_region_over(
     World_Free(staged_world);
     TEST_ASSERT(world->load_complete, "the world is loaded as soon as its region is in");
     TEST_ASSERT(wb_entity_checksum(world) == entities, "the entity pools are untouched by it");
-    if( before->places > 0 )
+    if( before->places > 0 && seed != 0 )
         TEST_ASSERT(
             wb_undrawn(self, before, scene) == 0, "where a like zone stood its locs are drawn");
     if( taken )
         wb_take_away(live, taken);
     for( int i = 0; i < self->places; i++ )
         order[i] = i;
-    for( int i = self->places - 1; i > 0; i-- )
+    for( int i = self->places - 1; i > 0 && seed != 0; i-- )
     {
         int const place = order[i];
         int at;
@@ -2030,11 +1820,11 @@ wb_region_over(
                 self,
                 live,
                 order[i],
-                before->places > 0 ? wb_region_zone(before, self, order[i])
-                                   : TORIDRAW_ZONE_ID_NONE);
+                before->places > 0 && seed != 0 ? wb_region_zone(before, self, order[i])
+                                                : TORIDRAW_ZONE_ID_NONE);
     /* The old window's go, but what the new one has of them. */
     for( int i = 0; i < before->places; i++ )
-        if( wb_region_zone(self, before, i) != before->reader.zones[i] )
+        if( seed == 0 || wb_region_zone(self, before, i) != before->reader.zones[i] )
             while( !ToriDraw_SceneZoneFree(scene, before->reader.zones[i], 16) )
                 ;
     WorldBuilder_ReconcileElements(live);
@@ -2042,12 +1832,236 @@ wb_region_over(
     free(order);
 }
 
+static struct WbRegion*
+wb_whole(
+    struct WorldBuilder* live,
+    struct CacheProvider* provider,
+    struct WbWindow const* window,
+    struct WbRegion* before)
+{
+    struct WbRegion none = { 0 };
+    struct WbRegion* const self = calloc(1, sizeof(*self));
+
+    assert(self);
+    wb_region_make(self, live, provider, window);
+    wb_region_over(self, before ? before : &none, live, provider, 0, NULL);
+    wb_whole_free(before);
+    return self;
+}
+
+static void
+wb_whole_free(struct WbRegion* region)
+{
+    if( !region )
+        return;
+    wb_region_free(region);
+    free(region);
+}
+
+/* `window`'s region with a unit a call, what the caller gave scribbled over once the
+ * build is begun, is byte for byte the one made in as few calls as go. */
+static void
+wb_steps_alike(
+    struct WorldBuilder* live,
+    struct CacheProvider* provider,
+    struct WbWindow const* window,
+    char const* what)
+{
+    struct WbRegion whole;
+    struct WbRegion units;
+    struct WbWindow lent = *window;
+    int chunks[18];
+    int32_t zones[WORLD_MAP_TERRAIN_LEVELS * WORLD_INSTANCE_ZONES * WORLD_INSTANCE_ZONES];
+
+    wb_maker_open(&whole, live, provider, window);
+    wb_region_finish(&whole, false);
+    if( window->chunks )
+    {
+        memcpy(chunks, window->chunks, (size_t)window->count * 2 * sizeof(*chunks));
+        lent.chunks = chunks;
+    }
+    if( window->zones )
+    {
+        memcpy(zones, window->zones, sizeof(zones));
+        lent.zones = zones;
+    }
+    wb_maker_open(&units, live, provider, &lent);
+    memset(chunks, 0xff, sizeof(chunks));
+    memset(zones, 0, sizeof(zones));
+    wb_region_finish(&units, true);
+    TEST_ASSERT(units.steps > whole.steps, "a unit a call takes more calls");
+    TEST_ASSERT(
+        units.bytes.at == whole.bytes.at &&
+            memcmp(units.bytes.base, whole.bytes.base, whole.bytes.at) == 0,
+        "where the cuts fall changes nothing");
+    printf("steps: %s: %d units, %zu bytes of region\n", what, units.steps, units.bytes.at);
+    ToriDraw_WireOutFree(&whole.bytes);
+    ToriDraw_WireOutFree(&units.bytes);
+    wb_maker_free(&whole);
+    wb_maker_free(&units);
+}
+
+/*
+ * Lumbridge as a centerzone, a chunk list and an instance grid: each region a unit a
+ * call is the one made in one go. Given up at points across every stage nothing is left
+ * of a build. And the whole window's light is this cache's committed value.
+ */
+void
+test_world_builder_steps(void)
+{
+    const char* cache_dir = getenv("CACHE_DIR");
+    if( !cache_dir )
+        cache_dir = DEFAULT_CACHE_DIR;
+
+    struct stat st;
+    if( stat(cache_dir, &st) != 0 || !S_ISDIR(st.st_mode) )
+    {
+        printf("SKIP: build in steps: cache dir not found: %s\n", cache_dir);
+        return;
+    }
+
+    struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
+    struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
+    struct Dat2BuildCache* bc = dat2_buildcache_new();
+    struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
+    CacheProvider_SetAssetQueue(provider, queue);
+    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
+    CacheProvider_SetCoop(provider, coop);
+    /* Every load goes through an assets table, as the client's does. */
+    /* An assets table, attached to the build cache as App_AssetsInit does
+     * (the map loads await their reference tables through it). */
+    struct Assets* assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
+    Dat2BuildCache_AttachAssets(bc, assets);
+    AssetCache_RegisterLoaders(assets, provider);
+    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
+    if( !disk )
+    {
+        printf("SKIP: build in steps: could not open dat2 disk cache at %s\n", cache_dir);
+        ToriRS_TaskQueue_Free(queue);
+        CoopBridge_Free(coop);
+        ToriRS_IOBatch_Free(io);
+        dat2_buildcache_free(bc);
+        Assets_Free(assets);
+        return;
+    }
+
+    struct RSCache profile;
+    const char* profile_name = profile_name_for_cache_dir(cache_dir);
+    if( !profile_name || !RSCache_ProfileByName(profile_name, &profile) )
+    {
+        printf("SKIP: build in steps: cache dir %s has no labelled profile\n", cache_dir);
+        RSCache_Dat2DiskFree(disk);
+        ToriRS_TaskQueue_Free(queue);
+        CoopBridge_Free(coop);
+        ToriRS_IOBatch_Free(io);
+        dat2_buildcache_free(bc);
+        Assets_Free(assets);
+        return;
+    }
+    RSCache_Dat2DiskSetProfile(disk, &profile);
+    CacheProvider_SetProfile(provider, &profile);
+    if( RSCache_MapLocsEncrypted(&profile) )
+    {
+        char xtea_path[1024];
+        snprintf(xtea_path, sizeof(xtea_path), "%s/xteas.json", cache_dir);
+        RSCache_XteaConfigLoadKeys(xtea_path);
+    }
+
+    struct PlatformX_IO* px = PlatformX_IO_New();
+    PlatformX_IO_InitDat2Disk(px, disk);
+
+    ToriDraw_Init();
+    struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
+    struct World* world = World_New();
+    struct VarPManager varp;
+    VarPManager_Init(&varp);
+    struct WorldBuilder* builder = WorldBuilder_New(world, provider, scene, &varp);
+
+    /* Lumbridge's 3x3, every asset made resident by the load task. */
+    int chunks[18];
+    int count = 0;
+    for( int mx = 49; mx <= 51; mx++ )
+        for( int mz = 49; mz <= 51; mz++ )
+        {
+            chunks[count * 2] = mx;
+            chunks[count * 2 + 1] = mz;
+            count++;
+        }
+    int zone_x = (50 * 64 + 32) / 8;
+    int zone_z = (50 * 64 + 32) / 8;
+    bring_window(queue, io, px, provider, chunks, count);
+
+    {
+        int32_t zones[WORLD_MAP_TERRAIN_LEVELS * WORLD_INSTANCE_ZONES * WORLD_INSTANCE_ZONES];
+        struct WbWindow const centre = { WORLD_BUILD_CENTERZONE, zone_x, zone_z, NULL, 0, NULL };
+        struct WbWindow const list = { WORLD_BUILD_CHUNKLIST, 0, 0, chunks, count, NULL };
+        struct WbWindow const instance = { WORLD_BUILD_INSTANCE, zone_x, zone_z, NULL, 0, zones };
+        int const given_up_at[] = { 0, 1, 3, 12, 20, 26 };
+        struct WbRegion* whole;
+        size_t heap_after_first = 0;
+
+        wb_test_instance_grid(zones);
+        wb_steps_alike(builder, provider, &centre, "centerzone");
+        wb_steps_alike(builder, provider, &list, "chunk list");
+        wb_steps_alike(builder, provider, &instance, "instance");
+
+        whole = wb_whole(builder, provider, &centre, NULL);
+        TEST_ASSERT(world->load_complete, "a whole window is loaded");
+        printf("steps: lighting %llx\n", wb_lighting_checksum(world, scene));
+        if( strcmp(profile_name, "osrs239") == 0 )
+            TEST_ASSERT(
+                wb_lighting_checksum(world, scene) == WB_LIGHT_OSRS239,
+                "lighting == the committed value");
+        whole = wb_whole(builder, provider, &instance, whole);
+        TEST_ASSERT(world->entities.scenery.active_count > 0, "instance grid placed scenery");
+        wb_whole_free(whole);
+
+        for( int rep = 0; rep < 4; rep++ )
+        {
+            for( size_t a = 0; a < sizeof(given_up_at) / sizeof(given_up_at[0]); a++ )
+            {
+                struct WbRegion half;
+                int spent_calls = 0;
+
+                wb_maker_open(&half, builder, provider, &centre);
+                for( int ran = 0; ran < given_up_at[a]; ran++ )
+                    TEST_ASSERT(
+                        !WorldBuilder_BuildStep(half.maker, wb_spent_always, &spent_calls),
+                        "it is given up before its region is complete");
+                TEST_ASSERT(!half.world->load_complete, "a half-built world is not loaded");
+                wb_maker_free(&half);
+            }
+            ToriMem_PoolTrim(ToriMem_Worlds(), 0);
+            if( rep == 0 )
+                heap_after_first = heap_in_use();
+        }
+        {
+            long const growth_kb = (long)(heap_in_use() - heap_after_first) / 1024;
+
+            printf("steps: given up %d times, heap growth = %ld KB\n", 24, growth_kb);
+            TEST_ASSERT(growth_kb < 256, "a build given up leaves nothing");
+        }
+    }
+
+    WorldBuilder_Free(builder);
+    World_Free(world);
+    VarPManager_Free(&varp);
+    PlatformX_IO_Free(px);
+    RSCache_Dat2DiskFree(disk);
+    ToriRS_TaskQueue_Free(queue);
+    CoopBridge_Free(coop);
+    ToriRS_IOBatch_Free(io);
+    dat2_buildcache_free(bc);
+    Assets_Free(assets);
+}
+
+
 /*
  * Two windows of Lumbridge in turn, two zones apart, each made in a World and a scene
  * of its own, read beside the one in use with a player and an npc in it, taken into
  * use at once, and its zones shown one by one in a shuffled order. The end of each must
- * be what a build in one go leaves, its locs taken away before their zones are made or
- * after; the entities untouched; the zones the same in both carried; the old scene's
+ * be what the window made alone leaves, nothing before it and its zones in order, its locs
+ * taken away before their zones are made or after; the entities untouched; the zones the same in both carried; the old scene's
  * elements gone; and no repeat may grow the heap.
  */
 void
@@ -2157,7 +2171,7 @@ test_world_builder_by_zones(void)
     }
     int const live_entities = ToriDraw_ScenePoolCount(scene, TORIDRAW_SCENE_POOL_DYNAMIC);
 
-    /* The same made in one go, in a world of its own. */
+    /* The same made alone, in a world of its own. */
     struct ToriDraw_Scene* place_scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     struct World* place_world = World_New();
     struct WorldBuilder* place = WorldBuilder_New(place_world, provider, place_scene, &varp);
@@ -2165,6 +2179,7 @@ test_world_builder_by_zones(void)
 
     size_t heap_after_first = 0;
     struct WbRegion before = { 0 };
+    struct WbRegion* alone = NULL;
     int carried = 0;
     for( int rep = 0; rep < 10; rep++ )
     {
@@ -2173,9 +2188,10 @@ test_world_builder_by_zones(void)
         int taken = 0;
         int again = 0;
         int elements = 0;
+        struct WbWindow const window = { WORLD_BUILD_CENTERZONE, x, zone_z, NULL, 0, NULL };
         struct WbRegion now;
 
-        wb_region_make(&now, builder, provider, x, zone_z);
+        wb_region_make(&now, builder, provider, &window);
         wb_region_over(&now, &before, builder, provider, (uint32_t)rep + 1u, take ? &taken : NULL);
         carried += now.carried_count;
         TEST_ASSERT(
@@ -2190,9 +2206,7 @@ test_world_builder_by_zones(void)
             ToriDraw_ScenePoolCount(scene, TORIDRAW_SCENE_POOL_DYNAMIC) == live_entities,
             "and the dynamic one the entities");
 
-        srand(WB_TEST_SEED);
-        WorldBuilder_BuildBeginCenterzone(place, x, zone_z, 104);
-        build_whole(place);
+        alone = wb_whole(place, provider, &window, alone);
         if( take )
         {
             wb_take_away(place, &again);
@@ -2202,7 +2216,7 @@ test_world_builder_by_zones(void)
             struct WbState const got = wb_state_inside(builder, world, scene);
             struct WbState const want = wb_state_inside(place, place_world, place_scene);
 
-            TEST_ASSERT(wb_state_same(&got, &want, "by zones"), "by zones == made in one go");
+            TEST_ASSERT(wb_state_same(&got, &want, "by zones"), "over another == alone");
         }
         ToriDraw_SceneFrameEnd(place_scene);
         if( before.places > 0 )
@@ -2234,7 +2248,9 @@ test_world_builder_by_zones(void)
         struct WbRegion given_up;
         ToriDraw_ZoneId* zones;
 
-        wb_region_make(&given_up, builder, provider, zone_x, zone_z);
+        struct WbWindow const window = { WORLD_BUILD_CENTERZONE, zone_x, zone_z, NULL, 0, NULL };
+
+        wb_region_make(&given_up, builder, provider, &window);
         WorldRegionReader_Read(
             &given_up.reader,
             half,
@@ -2257,6 +2273,7 @@ test_world_builder_by_zones(void)
         }
     }
     wb_region_free(&before);
+    wb_whole_free(alone);
     WorldBuilder_Free(place);
     World_Free(place_world);
     ToriDraw_SceneFree(place_scene);

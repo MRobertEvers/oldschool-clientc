@@ -542,13 +542,13 @@ world_terrain_overlay_resolve(
         return;
     /* A build whose zones are made later, when nobody lends it a record, reads each
      * floor once, with the region. */
-    kept = builder->build.apart ? overlaymap_kept(builder->overlaymap, overlay_id) : NULL;
+    kept = overlaymap_kept(builder->overlaymap, overlay_id);
     if( kept )
     {
         *out = *kept;
         return;
     }
-    if( builder->build.apart && WorldBuilder_RegionComplete(builder) )
+    if( WorldBuilder_RegionComplete(builder) )
         return;
     overlay_flotype = WorldAssets_Flotype(&builder->assets, overlay_id);
     if( !overlay_flotype )
@@ -575,8 +575,7 @@ world_terrain_overlay_resolve(
 
     if( overlay_flotype->secondary_rgb_color > 0 )
         out->minimap_rgb_color = (uint32_t)overlay_flotype->secondary_rgb_color;
-    if( builder->build.apart )
-        overlaymap_keep(builder->overlaymap, overlay_id, out);
+    overlaymap_keep(builder->overlaymap, overlay_id, out);
 }
 
 /*
@@ -843,10 +842,6 @@ world_build_scene_terrain_step(
         return 0;
     }
 
-    /* Counters for TORIRS_TERRAIN_DEBUG: how far each tile got down the build.
-     * A blank viewport is either "no shape tile was ever set" (the map/flo layer
-     * never reached the shapemap) or "shapes exist but decode/add dropped them" —
-     * these separate the two without guessing. */
     level = cur->level;
     assert(level < WORLD_MAP_TERRAIN_LEVELS);
     {
@@ -857,65 +852,22 @@ world_build_scene_terrain_step(
         {
             for( int x = 1; x < scene_size - 1; x++ )
             {
-                struct ToriDraw_Model* td = NULL;
-
-                if( builder->build.apart )
-                {
-                    /* Its mesh is made with its zone, by itself: here it gets a number
-                     * after every element's (world_region_wire.u.c). */
-                    if( world_terrain_build_tile(builder, x, z, level, NULL) )
-                        World_TerrainSet(
-                            world,
-                            ElementId_Raw(ElementId_Make(
-                                TORIDRAW_ELEMENT_KIND_TERRAIN,
-                                ToriDraw_SceneElementSlotCount(builder->scene) +
-                                    builder->build.tiles++)),
-                            x,
-                            z,
-                            level);
-                    continue;
-                }
-                if( !world_terrain_build_tile(builder, x, z, level, &td) )
+                /* Its mesh is made with its zone, by itself: here it gets a number
+                 * after every element's (world_region_wire.u.c). */
+                if( !world_terrain_build_tile(builder, x, z, level, NULL) )
                 {
                     cur->dbg_inactive++;
                     continue;
                 }
                 cur->dbg_active++;
-                if( !td )
-                {
-                    cur->dbg_no_model++;
-                    continue;
-                }
-
-                /* Tile models are built field by field here, never through
-                 * ToriDraw_ModelFromToriRS, so this is the only place the
-                 * overlay's texture id gets reported to the loader. */
-                world_builder_note_texture_wants(builder, td);
-
-                struct ToriDraw_ModelHandle hnd = {
-                    .kind = TORIDRAWMK_MODEL,
-                    .u.model.model = td,
-                };
-
-                /* The builder's own static pool (WorldBuilder_SetSceneView),
-                 * so a boat deck's terrain is freed with the boat. */
-                int element_id = ElementId_Raw(ElementId_Make(
-                    TORIDRAW_ELEMENT_KIND_TERRAIN,
-                    ToriDraw_SceneElementAddPool(builder->scene, builder->static_pool)));
-                if( element_id < 0 )
-                {
-                    ToriDraw_ModelFree(td);
-                    continue;
-                }
-
-                ToriDraw_SceneElementSetModel(builder->scene, element_id, hnd);
-                ToriDraw_SceneElementSetPosition(
-                    builder->scene, element_id, x * WORLD_TILE_SIZE, 0, z * WORLD_TILE_SIZE, 0);
-
-                /* The one copy: the painter reads the world's plane in place
-                 * (painter_bind_terrain) to stamp terrain commands. */
-                World_TerrainSet(world, element_id, x, z, level);
-                cur->dbg_added++;
+                World_TerrainSet(
+                    world,
+                    ElementId_Raw(ElementId_Make(
+                        TORIDRAW_ELEMENT_KIND_TERRAIN,
+                        ToriDraw_SceneElementSlotCount(builder->scene) + builder->build.tiles++)),
+                    x,
+                    z,
+                    level);
             }
         }
     }
@@ -944,12 +896,10 @@ world_build_scene_terrain_step(
         fprintf(
             stderr,
             "terrain: scene_size=%d shapetiles active=%d inactive=%d "
-            "tile_model_null=%d elements_added=%d height=[%d..%d]\n",
+            "height=[%d..%d]\n",
             scene_size,
             cur->dbg_active,
             cur->dbg_inactive,
-            cur->dbg_no_model,
-            cur->dbg_added,
             hmin,
             hmax);
     }

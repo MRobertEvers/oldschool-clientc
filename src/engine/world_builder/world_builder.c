@@ -78,37 +78,6 @@ WorldBuilder_TimingOn(void)
     return wb_timing_on();
 }
 
-/*
- * Scenery model heap census (TORIRS_SCENERY_CENSUS=1, builder->stats.census_*).
- * Splits the scene's model bytes into the part that is irreducible -- one
- * prototype per distinct (id, shape, rotation), plus every placement-dependent
- * model -- and the part that is pure duplication, i.e. the per-placement
- * ToriDraw_ModelCopy of a shareable prototype that nothing ever mutates. `dup`
- * is what refcounting the shareable path would hand back.
- */
-
-/*
- * The one stepped build on THIS thread (WorldBuilder_BuildBegin* until it
- * completes or aborts), NULL when none is: a second may not begin here. Per
- * thread, like the world arenas: a worker builds a World, scene and
- * builder of its own beside the game thread's, and they share nothing a build
- * writes, so the rule is "one at a time per thread", and a process-wide
- * pointer written from two threads was itself a race.
- */
-static _Thread_local struct WorldBuilder const* g_wb_build_inflight;
-
-static int
-wb_census_on(void)
-{
-    static int v = -1;
-    if( v < 0 )
-    {
-        const char* e = getenv("TORIRS_SCENERY_CENSUS");
-        v = (e && *e && *e != '0') ? 1 : 0;
-    }
-    return v;
-}
-
 /* Cached env-flag probes for the per-model / per-tile debug hooks below.
  * getenv() in those loops was the single hottest symbol of a whole rebuild
  * (__findenv_locked walks the environment list on every call — ~8k models and
@@ -323,7 +292,7 @@ world_builder_before_scenery(struct WorldBuilderBuild const* b)
     return b->stage == WORLD_BUILD_STAGE_SCENERY && b->stage_unit == 0;
 }
 
-/* The window a stepped build walks, below; the zones ask it too. */
+/* The window a build walks, below; the zones ask it too. */
 static void
 world_builder_build_square(
     struct WorldBuilder const* builder,
@@ -534,7 +503,6 @@ world_builder_free_transient_maps(struct WorldBuilder* builder)
     contour_ground_q_free(&builder->contour_ground_queue);
     lit_scratch_release(&builder->lit_scratch);
     world_zones_release(&builder->zones);
-    world_zone_final_release(&builder->zone_final);
     memset(&builder->model_ask, 0, sizeof(builder->model_ask));
     builder->blendmap = NULL;
     builder->overlaymap = NULL;
@@ -810,7 +778,7 @@ WorldBuilder_Free(struct WorldBuilder* builder)
     if( !builder )
         return;
     if( builder->build.active )
-        WorldBuilder_BuildAbort(builder);
+        WorldBuilder_BuildEnd(builder);
     world_builder_free_transient_maps(builder);
     world_builder_hidden_release(builder);
     WorldPaint_Free(builder->paint);
@@ -874,8 +842,7 @@ WorldBuilder_SetSceneView(
 }
 
 /*
- * The reset a REBUILD_NORMAL bake begins with, in three parts: the world's
- * teardown, the scene pool's, then the build maps: a build's first three units.
+ * What a build begins with, in two units: the world's teardown, then the build maps.
  */
 static void
 world_builder_teardown_centerzone(
@@ -887,7 +854,6 @@ world_builder_teardown_centerzone(
     struct World* world = builder->world;
     assert(world);
 
-    memset(&builder->stats, 0, sizeof(builder->stats));
     /* The loc-id memo describes THIS build's configs; a morph or a reload
      * between rebuilds changes what a loc is called. */
     World_SceneryInfoMemoClear(world);
@@ -895,24 +861,12 @@ world_builder_teardown_centerzone(
     /* Loc configs may have been reloaded (varbit morphs re-resolve per place;
      * the map editor re-seeds the provider) — a prototype baked from the old
      * config must not survive into this build. The scene's shared-model store
-     * needs no explicit clear for that: it retains nothing on its own, so the
-     * ClearPool below is what empties it. */
+     * needs no explicit clear for that: it retains nothing on its own. */
     world_builder_free_transient_maps(builder);
     /* Every hidden placement is re-derived by the build that follows. */
     world_builder_hidden_clear(builder);
     World_ResetScene(world, zone_center_x, zone_center_z, scene_size);
     WorldPaint_Reset(builder->paint);
-}
-
-/* The scene half of the teardown: the builder's static elements go (and with
- * them the scene's shared models), then orphaned entity elements. */
-static void
-world_builder_clear_scene_pool(struct WorldBuilder* builder)
-{
-    /* Static pool only: entity elements (players/npcs/objs) keep their ids
-     * across a rebuild — the REBUILD_NORMAL shift relocates them instead. */
-    ToriDraw_SceneClearPool(builder->scene, builder->static_pool);
-    WorldBuilder_ReconcileElements(builder);
 }
 
 /* The transient build maps, sized to the scene the teardown just reset, and
@@ -923,8 +877,6 @@ world_builder_alloc_build_maps(struct WorldBuilder* builder)
     int scene_size = builder->world->_scene_size;
 
     world_zone_mem_begin(builder, scene_size);
-    if( !builder->build.models_late )
-        WorldBuilder_SharedModelsForget();
 
     builder->blendmap = blendmap_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);
     builder->overlaymap = overlaymap_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);
@@ -1658,112 +1610,6 @@ world_builder_end_region(struct WorldBuilder* builder)
         builder->occluder_buildmap = NULL;
     }
     world_zones_list(builder);
-    world_region_final_note(builder);
-}
-
-/* After the zones: free the build maps the game does not keep. */
-static void
-world_builder_end_finish(struct WorldBuilder* builder)
-{
-    if( builder->sharelight_map )
-    {
-        sharelight_map_free(builder->sharelight_map);
-        builder->sharelight_map = NULL;
-    }
-    if( builder->zones.models_missing > 0 )
-        TORIRS_LOG(
-            "world_builder: %d locs stand without the model they were to get\n",
-            builder->zones.models_missing);
-    world_zones_release(&builder->zones);
-    /* The terrain build maps die here. */
-    if( builder->shademap )
-    {
-        shademap2_free(builder->shademap);
-        builder->shademap = NULL;
-    }
-    if( builder->blendmap )
-    {
-        blendmap_free(builder->blendmap);
-        builder->blendmap = NULL;
-    }
-    if( builder->overlaymap )
-    {
-        overlaymap_free(builder->overlaymap);
-        builder->overlaymap = NULL;
-    }
-    if( builder->terrain_shapemap )
-    {
-        terrain_shape_map_free(builder->terrain_shapemap);
-        builder->terrain_shapemap = NULL;
-    }
-    if( builder->lightmap )
-    {
-        lightmap_free(builder->lightmap);
-        builder->lightmap = NULL;
-    }
-}
-
-/* TORIRS_REBUILD_TIMING's End line and the census, then the world is loaded.
- * The split is its units' busy time. */
-static void
-world_builder_end_report(
-    struct WorldBuilder* builder,
-    double end_ms,
-    double collision_ms,
-    double minimap_bridge_ms,
-    double terrain_mesh_ms,
-    double lighting_ms,
-    double occluders_free_ms)
-{
-    struct World* world = builder->world;
-
-    if( wb_timing_on() )
-    {
-        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: end=%.1fms collision=%.1f minimap_bridge=%.1f "
-            "terrain_mesh=%.1f lighting=%.1f occluders_free=%.1f | scenery models: n=%d "
-            "srcs=%d convert=%.1fms transform=%.1fms\n",
-            end_ms,
-            collision_ms,
-            minimap_bridge_ms,
-            terrain_mesh_ms,
-            lighting_ms,
-            occluders_free_ms,
-            builder->stats.model_builds,
-            builder->stats.model_srcs,
-            builder->stats.model_convert_ms,
-            builder->stats.model_transform_ms);
-    }
-
-    if( wb_census_on() )
-    {
-        size_t const kept = builder->stats.census_proto_b + builder->stats.census_unique_b;
-        TORIRS_REPORT("scenery_share: cache_hit=%d clone=%d proto_built=%d | not shareable: "
-            "contour=%d sharelight=%d seq=%d\n",
-            builder->stats.share_hit,
-            builder->stats.share_clone,
-            builder->stats.share_proto,
-            builder->stats.share_no_contour,
-            builder->stats.share_no_sharelight,
-            builder->stats.share_no_seq);
-        TORIRS_REPORT("scenery_census: total=%.2fMB kept=%.2fMB dup=%.2fMB | protos n=%d %.2fMB "
-            "| dup_placements n=%d %.2fMB | unique n=%d %.2fMB\n",
-            (double)(kept + builder->stats.census_dup_b) / (1024.0 * 1024.0),
-            (double)kept / (1024.0 * 1024.0),
-            (double)builder->stats.census_dup_b / (1024.0 * 1024.0),
-            builder->stats.census_proto_n,
-            (double)builder->stats.census_proto_b / (1024.0 * 1024.0),
-            builder->stats.census_dup_n,
-            (double)builder->stats.census_dup_b / (1024.0 * 1024.0),
-            builder->stats.census_unique_n,
-            (double)builder->stats.census_unique_b / (1024.0 * 1024.0));
-    }
-
-    world_zone_final_check(builder);
-    world->load_complete = true;
-
-    /* The source models only this build read are build input, not scene
-     * state; the game drops them when the build has landed
-     * (App_WorldBuildCachesCleanup), not this. */
 }
 
 /* The explicit-square-list twin of the centerzone teardown. */
@@ -1798,12 +1644,12 @@ world_builder_teardown_chunklist(
 #define WORLD_SCENERY_LOCS_PER_UNIT 768
 
 static char const* const k_world_build_stage_names[WORLD_BUILD_STAGE_DONE] = {
-    "reset",  "reset_pool",   "reset_maps", "terrain",  "scenery", "collision",
-    "passes", "terrain_mesh", "region",     "lighting", "finish",  "report",
+    "reset",  "reset_maps", "terrain",  "scenery", "collision",
+    "passes", "terrain_mesh", "region",
 };
 
 /* TORIRS_REBUILD_TIMING=2 (the rebuild_timing source's level): one line per
- * unit of a stepped build. */
+ * unit of a build. */
 static int
 wb_timing_units_on(void)
 {
@@ -1888,9 +1734,6 @@ world_builder_build_enter(
     case WORLD_BUILD_STAGE_END_TERRAIN_MESH:
         world_build_scene_terrain_init(&b->terrain_mesh);
         break;
-    case WORLD_BUILD_STAGE_END_LIGHTING:
-        world_build_lighting_init(builder, &b->lighting);
-        break;
     default:
         break;
     }
@@ -1965,25 +1808,6 @@ world_builder_build_window_unit(
     }
 }
 
-/* The End report's split, from the busy time each End stage has summed. */
-static void
-world_builder_build_report(struct WorldBuilder* builder)
-{
-    double const* ms = builder->build.stage_ms;
-    double end_ms = 0.0;
-
-    for( int st = WORLD_BUILD_STAGE_END_COLLISION; st <= WORLD_BUILD_STAGE_END_FINISH; st++ )
-        end_ms += ms[st];
-    world_builder_end_report(
-        builder,
-        end_ms,
-        ms[WORLD_BUILD_STAGE_END_COLLISION],
-        ms[WORLD_BUILD_STAGE_END_PASSES],
-        ms[WORLD_BUILD_STAGE_END_TERRAIN_MESH],
-        ms[WORLD_BUILD_STAGE_END_LIGHTING],
-        ms[WORLD_BUILD_STAGE_END_REGION] + ms[WORLD_BUILD_STAGE_END_FINISH]);
-}
-
 /* Run the unit at the cursor and advance it. */
 static void
 world_builder_build_unit(struct WorldBuilder* builder)
@@ -2003,11 +1827,6 @@ world_builder_build_unit(struct WorldBuilder* builder)
             world_builder_teardown_centerzone(
                 builder, b->zone_center_x, b->zone_center_z, b->scene_size);
         b->reset_done = 1;
-        world_builder_build_enter(builder, WORLD_BUILD_STAGE_RESET_POOL);
-        return;
-
-    case WORLD_BUILD_STAGE_RESET_POOL:
-        world_builder_clear_scene_pool(builder);
         world_builder_build_enter(builder, WORLD_BUILD_STAGE_RESET_MAPS);
         return;
 
@@ -2027,7 +1846,7 @@ world_builder_build_unit(struct WorldBuilder* builder)
         enum WorldBuildStage stage = b->stage;
 
         /* The facts of what was brought for the region, before it may go. */
-        if( b->models_late && stage == WORLD_BUILD_STAGE_SCENERY && b->stage_unit == 1 )
+        if( stage == WORLD_BUILD_STAGE_SCENERY && b->stage_unit == 1 )
             world_region_take_facts(builder);
         world_builder_build_window_unit(builder, stage == WORLD_BUILD_STAGE_SCENERY);
         if( b->index >= b->count )
@@ -2052,22 +1871,6 @@ world_builder_build_unit(struct WorldBuilder* builder)
 
     case WORLD_BUILD_STAGE_END_REGION:
         world_builder_end_region(builder);
-        world_builder_build_enter(builder, WORLD_BUILD_STAGE_END_LIGHTING);
-        return;
-
-    case WORLD_BUILD_STAGE_END_LIGHTING:
-        if( world_build_lighting_step(builder, &b->lighting) )
-            world_builder_build_enter(builder, WORLD_BUILD_STAGE_END_FINISH);
-        return;
-
-    case WORLD_BUILD_STAGE_END_FINISH:
-        world_builder_end_finish(builder);
-        world_builder_build_enter(builder, WORLD_BUILD_STAGE_END_REPORT);
-        return;
-
-    case WORLD_BUILD_STAGE_END_REPORT:
-        world_builder_build_report(builder);
-        world_zone_facts_close(builder);
         b->stage = WORLD_BUILD_STAGE_DONE;
         return;
 
@@ -2077,21 +1880,7 @@ world_builder_build_unit(struct WorldBuilder* builder)
     assert(0 && "world_builder_build_unit: no unit at the cursor");
 }
 
-/* Back to idle: the window copies freed, the process free for another build. */
-static void
-world_builder_build_release(struct WorldBuilder* builder)
-{
-    struct WorldBuilderBuild* b = &builder->build;
-
-    ToriMem_Free(ToriMem_Scene(), b->chunks_xz);
-    ToriMem_Free(ToriMem_Scene(), b->zones);
-    assert(b->apart || g_wb_build_inflight == builder);
-    if( !b->apart )
-        g_wb_build_inflight = NULL;
-    memset(b, 0, sizeof(*b));
-}
-
-/* The closing lines, from busy time, plus the unit census. */
+/* The closing lines, from busy time. */
 static void
 world_builder_build_timing_report(struct WorldBuilder* builder)
 {
@@ -2101,20 +1890,19 @@ world_builder_build_timing_report(struct WorldBuilder* builder)
 
     for( int st = 0; st < WORLD_BUILD_STAGE_DONE; st++ )
         total += b->stage_ms[st];
-    for( int st = WORLD_BUILD_STAGE_END_COLLISION; st <= WORLD_BUILD_STAGE_END_REPORT; st++ )
+    for( int st = WORLD_BUILD_STAGE_END_COLLISION; st <= WORLD_BUILD_STAGE_END_REGION; st++ )
         end_ms += b->stage_ms[st];
 
     if( b->kind == WORLD_BUILD_CENTERZONE )
         TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: total=%.1fms begin=%.1f terrain=%.1f scenery=%.1f end=%.1f\n",
             total,
-            b->stage_ms[WORLD_BUILD_STAGE_RESET] + b->stage_ms[WORLD_BUILD_STAGE_RESET_POOL] +
-                b->stage_ms[WORLD_BUILD_STAGE_RESET_MAPS],
+            b->stage_ms[WORLD_BUILD_STAGE_RESET] + b->stage_ms[WORLD_BUILD_STAGE_RESET_MAPS],
             b->stage_ms[WORLD_BUILD_STAGE_TERRAIN],
             b->stage_ms[WORLD_BUILD_STAGE_SCENERY],
             end_ms);
     else if( b->kind == WORLD_BUILD_INSTANCE )
         TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: instance total=%.1fms\n", total);
-    TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: stepped units=%d busy=%.1fms longest=%s %.2fms\n",
+    TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: units=%d busy=%.1fms longest=%s %.2fms\n",
         b->units,
         total,
         b->longest_name,
@@ -2129,13 +1917,11 @@ world_builder_build_begin(
     assert(builder);
     assert(builder->world);
     assert(!builder->build.active);
-    assert(g_wb_build_inflight == NULL);
 
     memset(&builder->build, 0, sizeof(builder->build));
     builder->build.active = 1;
     builder->build.kind = kind;
     builder->build.stage = WORLD_BUILD_STAGE_RESET;
-    g_wb_build_inflight = builder;
 }
 
 void
@@ -2203,7 +1989,7 @@ WorldBuilder_BuildStep(
     assert(builder);
     b = &builder->build;
     assert(b->active);
-    assert(b->apart || g_wb_build_inflight == builder);
+    assert(b->stage != WORLD_BUILD_STAGE_DONE);
 
     for( ;; )
     {
@@ -2238,33 +2024,19 @@ WorldBuilder_BuildStep(
         {
             if( wb_timing_on() )
                 world_builder_build_timing_report(builder);
-            world_builder_build_release(builder);
             return 1;
         }
-        if( spent && spent(userdata) )
-            return 0;
-        /* Where models may be asked for: before the locs are placed, and
-         * before each zone. */
-        if( b->models_late &&
-            (world_builder_before_scenery(b) || b->stage == WORLD_BUILD_STAGE_END_LIGHTING) )
+        /* Where models may be asked for: before the locs are placed. */
+        if( (spent && spent(userdata)) || world_builder_before_scenery(b) )
             return 0;
     }
-}
-
-void
-WorldBuilder_BuildModelsLate(struct WorldBuilder* builder)
-{
-    assert(builder);
-    assert(builder->build.active);
-    assert(!builder->build.reset_done);
-    builder->build.models_late = 1;
 }
 
 int
 WorldBuilder_RegionComplete(struct WorldBuilder const* builder)
 {
     assert(builder);
-    return builder->build.active && builder->build.stage >= WORLD_BUILD_STAGE_END_LIGHTING;
+    return builder->build.active && builder->build.stage == WORLD_BUILD_STAGE_DONE;
 }
 
 int
@@ -2275,17 +2047,6 @@ WorldBuilder_AtLocs(struct WorldBuilder const* builder)
     return builder->build.stage == WORLD_BUILD_STAGE_SCENERY && builder->build.stage_unit == 0;
 }
 
-void
-WorldBuilder_BuildApart(struct WorldBuilder* builder)
-{
-    assert(builder);
-    assert(builder->build.active);
-    assert(builder->static_pool != TORIDRAW_SCENE_POOL_STATIC);
-    assert(g_wb_build_inflight == builder);
-    builder->build.apart = 1;
-    g_wb_build_inflight = NULL;
-}
-
 int
 WorldBuilder_BuildActive(const struct WorldBuilder* builder)
 {
@@ -2294,19 +2055,20 @@ WorldBuilder_BuildActive(const struct WorldBuilder* builder)
 }
 
 void
-WorldBuilder_BuildAbort(struct WorldBuilder* builder)
+WorldBuilder_BuildEnd(struct WorldBuilder* builder)
 {
     struct WorldBuilderBuild* b;
 
     assert(builder);
     b = &builder->build;
     assert(b->active);
-    assert(b->apart || g_wb_build_inflight == builder);
-
     /* Before the reset nothing was touched. */
     if( b->reset_done )
         world_builder_free_transient_maps(builder);
-    world_builder_build_release(builder);
+    world_zone_facts_close(builder);
+    ToriMem_Free(ToriMem_Scene(), b->chunks_xz);
+    ToriMem_Free(ToriMem_Scene(), b->zones);
+    memset(b, 0, sizeof(*b));
 }
 
 #include "world_region_swap.u.c"
@@ -2510,11 +2272,10 @@ world_builder_apply_loc_change(
             scenery_add(builder, &ml, cfg, scene_x, scene_z);
             /* Contoured now, as the reference does on a loc add (deob
              * Statics.method8559 -> class393.method8974: light, then contour
-             * to the tile heights). The queue is drained only by a build's
-             * End, so a runtime rail or support on a slope drew flat at its
-             * centre height (Forgettable Tale's platform mouths), and its
-             * entry outlived the element it named. Only this add's entries:
-             * a stepped build's own are still waiting for its End. */
+             * to the tile heights). Left in the queue, a runtime rail
+             * or support on a slope drew flat at its centre height (Forgettable
+             * Tale's platform mouths), and its entry outlived the element it
+             * named. */
             world_contour_ground_range(
                 builder, contour_from, contour_ground_q_count(&builder->contour_ground_queue));
             contour_ground_q_truncate(&builder->contour_ground_queue, contour_from);
@@ -2664,11 +2425,9 @@ WorldBuilder_PrepareStatics(void)
      * worker never calls getenv, which races a setenv on another thread. */
     (void)wb_timing_on();
     (void)wb_timing_units_on();
-    (void)wb_census_on();
     (void)WB_ENV_SCENERY_DEBUG();
     (void)WB_ENV_STRIP_TEXTURES();
     (void)WB_ENV_NO_FACE_CLONE();
-    (void)WB_ENV_ZONE_FINAL_CHECK();
     (void)wb_env_zbuffer_locs();
     (void)wb_env_tiledata();
     (void)WorldBuilder_TimingOn();

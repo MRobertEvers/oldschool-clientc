@@ -4,14 +4,9 @@
 #include "world_builder.h"
 
 /*
- * THE SCENE, ZONE BY ZONE. The stages before this one place the whole window:
- * heights, collision, records, painter entries, terrain meshes, every loc's
- * element id and position. This one makes what is drawn of the locs, for the
- * window's 8 x 8-tile zones one at a time, nearest its centre first (the order
- * and the zone of an element are the renderer's: toridraw_scene.c
- * td_zone_plan_new, td_zone_of_position). When a zone's unit has run, every
- * element whose position is in it is FINAL: nothing later in the build writes
- * its model (TORIRS_ZONE_FINAL_CHECK, world_zone_final.u.c).
+ * THE SCENE, ZONE BY ZONE. The region places the whole window: heights, collision,
+ * records, painter entries, every loc's element id and position. This makes what is
+ * drawn of the locs, for the window's 8 x 8-tile zones one at a time, in any order.
  *
  * A placement's light depends on the placements beside it, in its own zone or
  * the next: on their shape alone, never on their light. So a zone is lit from
@@ -47,7 +42,6 @@ static void
 world_zones_release(struct WorldBuildZones* z)
 {
     assert(z);
-    ToriMem_Free(ToriMem_Scene(), z->order);
     ToriMem_Free(ToriMem_Scene(), z->placements);
     ToriMem_Free(ToriMem_Scene(), z->members);
     ToriMem_Free(ToriMem_Scene(), z->member_first);
@@ -55,44 +49,6 @@ world_zones_release(struct WorldBuildZones* z)
     ToriMem_Free(ToriMem_Scene(), z->written);
     world_zone_mem_release(z);
     memset(z, 0, sizeof(*z));
-}
-
-/* Nearest the centre first: Chebyshev rings, then distance, then row and
- * column (td_zone_plan_new's order). */
-static void
-world_zones_order(struct WorldBuildZones* z)
-{
-    int const zones = z->size * z->size;
-    int const centre = z->size / 2;
-    int count = 0;
-
-    for( int ring = 0; count < zones; ring++ )
-    {
-        int const first = count;
-
-        for( int k = 0; k < zones; k++ )
-        {
-            int const dx = abs(k % z->size - centre);
-            int const dz = abs(k / z->size - centre);
-            int const dist = dx * dx + dz * dz;
-            int at;
-
-            if( (dx > dz ? dx : dz) != ring )
-                continue;
-            for( at = count; at > first; at-- )
-            {
-                int const other = z->order[at - 1];
-                int const ox = abs(other % z->size - centre);
-                int const oz = abs(other / z->size - centre);
-
-                if( ox * ox + oz * oz <= dist )
-                    break;
-                z->order[at] = other;
-            }
-            z->order[at] = k;
-            count++;
-        }
-    }
 }
 
 /* A bucket list's index array: counts are added at [k + 2]; this makes
@@ -121,12 +77,9 @@ world_zones_list(struct WorldBuilder* builder)
     int const n = z->placement_count;
     int zones;
 
-    assert(!z->order);
+    assert(!z->members);
     z->size = (scene_size + TORIDRAW_ZONE_TILES - 1) / TORIDRAW_ZONE_TILES;
     zones = z->size * z->size;
-    z->order = ToriMem_Alloc(ToriMem_Scene(), (size_t)zones * sizeof(*z->order));
-    assert(z->order);
-    world_zones_order(z);
     z->members = ToriMem_Alloc(ToriMem_Scene(), (size_t)(n + 1) * sizeof(*z->members));
     assert(z->members);
     z->member_first = ToriMem_Calloc(ToriMem_Scene(), (size_t)zones + 2, sizeof(*z->member_first));
@@ -182,8 +135,6 @@ world_placement_make_model(
         /* The placement asked before it took a place (scenery_model_ask), and a
          * model that was there then is there now. One that was to come late
          * may never have: its loc keeps its place and draws nothing. */
-        assert(builder->build.models_late);
-        builder->zones.models_missing++;
         world_zone_facts_missing(builder, p->x, p->z, WORLD_ZONE_FACTS_MISSING_LOC);
         return;
     }
@@ -324,44 +275,6 @@ world_zone_each_model(
         want(builder, wants, &z->placements[task->items[i].light->place]);
 }
 
-int
-WorldBuilder_NextZoneWants(
-    struct WorldBuilder* builder,
-    int ahead,
-    int* ids,
-    int cap)
-{
-    struct WorldBuildZones* z;
-    struct WorldZoneWants wants = { ids, cap, 0 };
-    int zone = -1;
-
-    assert(builder);
-    assert(builder->build.active);
-    assert(ahead >= 0);
-    assert(ids || cap == 0);
-    z = &builder->zones;
-    if( builder->build.stage != WORLD_BUILD_STAGE_END_LIGHTING )
-        return -1;
-    for( int at = builder->build.lighting.at; at < z->size * z->size; at++ )
-    {
-        int const k = z->order[at];
-
-        /* A zone with nothing to make is finished on the way to the next. */
-        if( z->member_first[k] == z->member_first[k + 1] )
-            continue;
-        if( ahead-- == 0 )
-        {
-            zone = k;
-            break;
-        }
-    }
-    if( zone < 0 )
-        return -1;
-    world_wants_begin(builder);
-    world_zone_each_model(builder, zone, world_want_placement, &wants);
-    return wants.count;
-}
-
 /* The models of one map loc whose facts nobody has, as it would be placed. */
 static void
 world_want_facts(
@@ -478,92 +391,15 @@ WorldBuilder_RegionWants(
 static void
 world_zone_finish(
     struct WorldBuilder* builder,
-    struct WorldBuildLighting* cur,
     int zone)
 {
     struct WorldBuildZones* z = &builder->zones;
     int const end = z->member_first[zone + 1];
-    int const timing = wb_timing_on();
-    double t0 = timing ? wb_now_ms() : 0.0;
-    double t;
 
     z->config = NULL;
     for( int m = z->member_first[zone]; m < end; m++ )
         world_placement_make_model(builder, &z->placements[z->members[m]]);
-    t = timing ? wb_now_ms() : 0.0;
-    cur->t_model += t - t0;
     world_zone_light(builder, zone);
-    cur->t_light += timing ? wb_now_ms() - t : 0.0;
-}
-
-#include "world_zone_final.u.c"
-
-enum WorldLightStage
-{
-    WORLD_LIGHT_ZONES = 0,
-    WORLD_LIGHT_DONE,
-};
-
-#ifdef WORLD_ZONE_LIGHT_TEST
-/* A test's own order, or its own threads (test/zone_light_variant.u.c). */
-#include WORLD_ZONE_LIGHT_TEST
-#endif
-
-static void
-world_build_lighting_init(
-    struct WorldBuilder* builder,
-    struct WorldBuildLighting* cur)
-{
-    assert(builder);
-    assert(builder->sharelight_map);
-    assert(cur);
-    memset(cur, 0, sizeof(*cur));
-    cur->stage = WORLD_LIGHT_ZONES;
-#ifdef WORLD_ZONE_LIGHT_TEST
-    world_zone_light_variant(builder, cur);
-#endif
-}
-
-/* One unit of the pass: one zone with something to finish. Returns 1 once the pass is complete (and
- * has printed its TORIRS_REBUILD_TIMING line). */
-static int
-world_build_lighting_step(
-    struct WorldBuilder* builder,
-    struct WorldBuildLighting* cur)
-{
-    struct WorldBuildZones* z;
-
-    assert(builder);
-    assert(builder->sharelight_map);
-    assert(cur);
-    z = &builder->zones;
-
-    assert(cur->stage == WORLD_LIGHT_ZONES);
-    while( cur->at < z->size * z->size )
-    {
-        int const zone = z->order[cur->at++];
-
-        int const empty = z->member_first[zone] == z->member_first[zone + 1];
-
-        if( !empty )
-            world_zone_finish(builder, cur, zone);
-        world_zone_final_note(builder, zone, z->size);
-        world_zone_mem_seal(z, zone);
-        z->finished = cur->at;
-        z->made++;
-        if( !empty )
-            break;
-    }
-    if( cur->at < z->size * z->size )
-        return 0;
-    cur->stage = WORLD_LIGHT_DONE;
-    if( wb_timing_on() )
-        TORI_TELEM_LINE(
-            REBUILD_TIMING,
-            "rebuild_timing: zones model=%.1fms light=%.1fms\n",
-            cur->t_model,
-            cur->t_light);
-    return 1;
 }
 
 #endif

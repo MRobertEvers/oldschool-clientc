@@ -280,8 +280,6 @@ begin(
         assert(window->kind == WORLD_BUILD_CHUNKLIST);
         WorldBuilder_BuildBeginChunklist(builder, squares, need->square_count);
     }
-    WorldBuilder_BuildModelsLate(builder);
-    WorldBuilder_BuildApart(builder);
 }
 
 /* ---- the maker ------------------------------------------------------------ */
@@ -336,7 +334,7 @@ WorldMaker_Free(void* maker)
     if( !self )
         return;
     if( WorldBuilder_BuildActive(self->builder) )
-        WorldBuilder_BuildAbort(self->builder);
+        WorldBuilder_BuildEnd(self->builder);
     WorldBuilder_Free(self->builder);
     World_Free(self->world);
     ToriDraw_SceneFree(self->scene);

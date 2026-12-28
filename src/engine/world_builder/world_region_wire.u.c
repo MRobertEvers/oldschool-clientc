@@ -158,7 +158,6 @@ WorldBuilder_RegionPut(
     assert(out);
     assert(WorldBuilder_RegionComplete(builder));
     b = &builder->build;
-    assert(b->apart);
     ToriDraw_WirePutI32(out, b->kind);
     ToriDraw_WirePutI32(out, b->zone_center_x);
     ToriDraw_WirePutI32(out, b->zone_center_z);

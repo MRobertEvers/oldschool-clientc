@@ -202,6 +202,7 @@ zone_facts_build(
     while( !WorldBuilder_BuildStep(builder, NULL, NULL) )
         ;
     facts = builder->zone_facts;
+    WorldBuilder_BuildEnd(builder);
     WorldBuilder_Free(builder);
     World_Free(world);
     VarPManager_Free(&varp);

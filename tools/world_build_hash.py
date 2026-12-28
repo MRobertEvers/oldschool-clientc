@@ -8,17 +8,7 @@ element's record and model bytes, then the world's half (heights, collision,
 minimap, scenery records, painter) -- and compares with the committed file. A
 change to the ORDER the build works in must not move one.
 
-    world_build_hash.py <objdir> <directory holding cache.osrs242> <hash file> [--update | --late | --whole] [--binary NAME]
-
---late: late_models_test instead, which builds each scene in one builder, then
-again with its models brought late, and compares the bytes itself; the build it
-compares with is hashed here. `make -C src test-late-models` runs it.
-
---whole: the first of those builds alone. These run with TORIRS_ZONE_FINAL_CHECK:
-a zone the build has finished may not change before the build is over
-(world_zone_final.u.c).
-
---binary NAME: that build of the test (zone_light_variant.u.c).
+    world_build_hash.py <objdir> <directory holding cache.osrs242> <hash file> [--update]
 
 The caches are only read. The parts are written under <objdir>/world_build_hash
 and overwritten by the next run. `make -C src test-world-build-hash` runs it.
@@ -32,29 +22,18 @@ import sys
 def main():
     objdir, root, hash_file = sys.argv[1:4]
     update = "--update" in sys.argv[4:]
-    late = "--late" in sys.argv[4:]
-    whole = "--whole" in sys.argv[4:]
-    test = "late_models_test" if late or whole else "coop_world_test"
-    if "--binary" in sys.argv[4:]:
-        test = sys.argv[sys.argv.index("--binary") + 1]
+    test = "coop_world_test"
     out = os.path.join(objdir, "world_build_hash")
     os.makedirs(os.path.join(out, "derived"), exist_ok=True)
-    env = dict(os.environ, TORIRS_DERIVED_DIR=os.path.join(out, "derived"), WRW_PARTS=os.path.join(out, "p"),
-               TORIRS_ZONE_FINAL_CHECK="1")
+    env = dict(os.environ, TORIRS_DERIVED_DIR=os.path.join(out, "derived"), WRW_PARTS=os.path.join(out, "p"))
     run = subprocess.run(
-        [os.path.join(objdir, test), root] + ([os.path.join(out, "p")] if late or whole else []) + (["whole"] if whole else []), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        [os.path.join(objdir, test), root], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     log = run.stdout.decode("utf-8", "replace")
     with open(os.path.join(out, "log"), "w") as f:
         f.write(log)
     if run.returncode != 0:
         print("\n".join(log.splitlines()[-8:]))
         print("world_build_hash: FAIL (%s exited %d)" % (test, run.returncode))
-        return 1
-    checked = log.count("none changed after its zone was finished")
-    scenes = len(re.findall(r"^scene \d", log, re.M))
-    builds = scenes * (6 if late else 1 if whole else 0)
-    if checked < builds:
-        print("world_build_hash: FAIL (%d of %d builds checked their finished zones)" % (checked, builds))
         return 1
     lines = []
     for x, z in re.findall(r"^scene (\d+),(\d+):", log, re.M):
@@ -76,9 +55,8 @@ def main():
         if a != b:
             bad += 1
             print("- %s\n+ %s" % (a, b))
-    print("world_build_hash: %s (%d of %d scenes as committed%s)" %
-          ("FAIL" if bad else "PASS", len(want) - bad, len(want),
-           "; %d builds, no finished zone changed" % checked if builds else ""))
+    print("world_build_hash: %s (%d of %d scenes as committed)" %
+          ("FAIL" if bad else "PASS", len(want) - bad, len(want)))
     return 1 if bad else 0
 
 

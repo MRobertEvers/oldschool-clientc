@@ -417,7 +417,7 @@ scenery_minimap_wall_flags(
  * and a seq animates the instance's own copy every frame.
  *
  * Both scenery_acquire_model (build + pre-light + cache) and
- * scenery_register_sharelight (skip the End-batch lighting for pre-lit models)
+ * scenery_register_sharelight (skip the zone's lighting for pre-lit models)
  * key off this one predicate; if they ever disagree a model is lit twice or
  * not at all.
  */
@@ -1048,9 +1048,7 @@ scenery_model_ask(
         {
             struct ModelFacts_Model model;
 
-            if( !scenery_model_facts(builder, model_ids[i], &model) ||
-                (!builder->build.models_late &&
-                 !WorldAssets_Model(&builder->assets, model_ids[i])) )
+            if( !scenery_model_facts(builder, model_ids[i], &model) )
             {
                 ask->missing = 1;
                 break;
@@ -1107,7 +1105,6 @@ scenery_build_loc_model(
     if( models_count <= 0 )
         return NULL;
 
-    double t_convert0 = wb_timing_on() ? wb_now_ms() : 0.0;
 
     struct ToriDraw_Model* models[10] = { 0 };
     for( int i = 0; i < models_count; i++ )
@@ -1156,14 +1153,6 @@ scenery_build_loc_model(
     }
     else
         model = models[0];
-
-    if( wb_timing_on() )
-    {
-        builder->stats.model_convert_ms += wb_now_ms() - t_convert0;
-        builder->stats.model_builds++;
-        builder->stats.model_srcs += models_count;
-    }
-    double t_transform0 = wb_timing_on() ? wb_now_ms() : 0.0;
 
     /* Recolour pairs partition into texture swaps (endpoints <= 50) and HSL
      * recolours (see apply_transforms). Without the texture-swap half, scenery
@@ -1287,9 +1276,6 @@ scenery_build_loc_model(
 
     ToriDraw_ModelSetBoundsCylinder(model);
 
-    if( wb_timing_on() )
-        builder->stats.model_transform_ms += wb_now_ms() - t_transform0;
-
     return model;
 }
 
@@ -1312,7 +1298,6 @@ scenery_acquire_model(
      */
     struct ToriDraw_ModelHandle hnd = { 0 };
     int64_t proto_key = 0;
-    bool from_cache = false;
     bool const proto_shareable = scenery_loc_model_shareable(config_loc, seq_id);
     /* A model or faces other placements will hold are made in the scene's heap,
      * what this placement alone holds in its zone (world_zone_mem.u.c). */
@@ -1344,7 +1329,7 @@ scenery_acquire_model(
      * config from ever being served stale.
      *
      * Pre-lighting is what makes the cache worth having, so a shareable model
-     * is lit HERE rather than in the End-batch defaultlight pass;
+     * is lit HERE rather than with its zone;
      * scenery_register_sharelight skips these by the same predicate. The
      * colours are identical either way: default lighting reads only the
      * model's own geometry and the loc's ambient/contrast, and the vertices
@@ -1356,19 +1341,6 @@ scenery_acquire_model(
         hnd = ToriDraw_SharedModelStoreAcquire(
             shared_models, proto_key);
     }
-    else
-    {
-        if( config_loc->contour_ground_type != 0 )
-            builder->stats.share_no_contour++;
-        else if( config_loc->sharelight != 0 )
-            builder->stats.share_no_sharelight++;
-        else
-            builder->stats.share_no_seq++;
-    }
-    if( hnd.kind != TORIDRAWMK_NONE )
-        builder->stats.share_hit++;
-    else if( proto_shareable )
-        builder->stats.share_proto++;
 
     /*
      * Not shareable whole, but the faces (and everything else the build
@@ -1392,15 +1364,11 @@ scenery_acquire_model(
             config_loc->contour_ground_type != 0);
         world_mem_scope_leave(scope);
         if( hnd.kind != TORIDRAWMK_NONE )
-        {
             builder->scenery_deferred_angle = 0;
-            builder->stats.share_clone++;
-        }
     }
 
     if( hnd.kind != TORIDRAWMK_NONE )
     {
-        from_cache = true;
         /* Deferred draw-time rotation is an animated-loc mechanism, and
          * animated locs are never shareable — a non-zero value here means the
          * predicate and the shape helpers disagree about this loc. */
@@ -1463,7 +1431,7 @@ scenery_acquire_model(
              * Safe HERE and not earlier: the build's recolour, retexture and
              * mirror all write the face arrays, so the loan can only be taken
              * once they have finished. Past this point, contouring and the
-             * End-batch defaultlight pass touch vertices and per-corner
+             * zone's defaultlight pass touch vertices and per-corner
              * colours, and sharelight touches face_infos -- none of which the
              * loan covers.
              *
@@ -1489,30 +1457,6 @@ scenery_acquire_model(
 
     assert(ToriDraw_ModelKindIsFull(hnd.kind));
 
-    if( wb_census_on() )
-    {
-        /* Duplicates are counted at what they WOULD cost unshared -- the
-         * bytes a copy of this model needs -- so the dup line still reads as
-         * the size of the saving. Actual retained bytes are the proto line
-         * alone: a key with N placements now holds one model, built on the
-         * miss below. */
-        size_t const bytes = ToriDraw_ModelHeapBytes(ToriDraw_ModelRead(hnd));
-        if( from_cache )
-        {
-            builder->stats.census_dup_n++;
-            builder->stats.census_dup_b += bytes;
-        }
-        else if( proto_shareable )
-        {
-            builder->stats.census_proto_n++;
-            builder->stats.census_proto_b += bytes;
-        }
-        else
-        {
-            builder->stats.census_unique_n++;
-            builder->stats.census_unique_b += bytes;
-        }
-    }
     return hnd;
 }
 

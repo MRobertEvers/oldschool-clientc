@@ -35,8 +35,8 @@ main(void)
     printf("== world_builder cache render test ==\n");
     test_world_builder_cache_render();
 
-    printf("== world_builder stepped build test ==\n");
-    test_world_builder_stepped();
+    printf("== world_builder build in steps test ==\n");
+    test_world_builder_steps();
 
     printf("== world_builder hot swap test ==\n");
     test_world_builder_by_zones();

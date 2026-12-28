@@ -35,8 +35,8 @@ void test_instance_rotation_is_clockwise(void);
 /* Cache-backed render integration test (skips if cache dir missing). */
 void test_world_builder_cache_render(void);
 
-/* The stepped build against the blocking one (skips if cache dir missing). */
-void test_world_builder_stepped(void);
+/* A region a unit a call against one in one go (skips if cache dir missing). */
+void test_world_builder_steps(void);
 
 /* Windows read beside the one in use, zone by zone (skips if cache dir missing). */
 void

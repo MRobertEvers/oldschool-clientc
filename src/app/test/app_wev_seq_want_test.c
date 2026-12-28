@@ -124,6 +124,8 @@ fixture_init(void)
     WorldBuilder_BuildBeginCenterzone(root_builder, 50, 50, 64);
     while( !WorldBuilder_BuildStep(root_builder, NULL, NULL) )
         ;
+    WorldBuilder_BuildEnd(root_builder);
+    World_SetLoadComplete(root, true);
     app->world = root;
     app->world_builder = root_builder;
     WorldviewRegistry_Init(&app->worldviews);

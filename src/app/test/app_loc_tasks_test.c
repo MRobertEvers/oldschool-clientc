@@ -159,6 +159,8 @@ make_world(struct WorldBuilder** out_builder)
     WorldBuilder_BuildBeginCenterzone(builder, 50, 50, 64);
     while( !WorldBuilder_BuildStep(builder, NULL, NULL) )
         ;
+    WorldBuilder_BuildEnd(builder);
+    World_SetLoadComplete(world, true);
     *out_builder = builder;
     return world;
 }

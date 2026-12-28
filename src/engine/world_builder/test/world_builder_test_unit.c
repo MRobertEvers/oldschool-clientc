@@ -374,12 +374,22 @@ unit_flat_terrain(
     return terrain;
 }
 
+/* The region of the build that was begun, in one go. */
+static void
+unit_region(struct WorldBuilder* builder)
+{
+    while( !WorldBuilder_BuildStep(builder, NULL, NULL) )
+        ;
+    TEST_ASSERT(WorldBuilder_RegionComplete(builder), "the region is complete");
+    WorldBuilder_BuildEnd(builder);
+}
+
 /* The window of zone centre 50, 50, of what the provider holds. */
 static void
 unit_build(struct WorldBuilder* builder)
 {
     WorldBuilder_BuildBeginCenterzone(builder, 50, 50, 104);
-    TEST_ASSERT(WorldBuilder_BuildStep(builder, NULL, NULL) == 1, "the build runs to completion");
+    unit_region(builder);
 }
 
 void
@@ -582,7 +592,7 @@ instance_void_border_height(int vertex_x)
     }
     builder = WorldBuilder_New(world, provider, scene, &varp);
     WorldBuilder_BuildBeginInstance(builder, 50, 50, 104, zones);
-    TEST_ASSERT(WorldBuilder_BuildStep(builder, NULL, NULL) == 1, "the build runs to completion");
+    unit_region(builder);
     height = heightmap_get(world->heightmap, vertex_x, 40, 0);
 
     WorldBuilder_Free(builder);
@@ -606,8 +616,8 @@ test_instance_void_zone_edges_continue_the_ground(void)
 /*
  * A map rebuild must not disown the movers' scene elements.
  *
- * The rebuild clears the STATIC pool and then re-claims every entity's element
- * (world_builder_reconcile_dynamic_elements), so a DYNAMIC element survives
+ * A rebuild's commit re-claims every entity's element
+ * (WorldBuilder_ReconcileElements), so a DYNAMIC element survives
  * only if its owner is found holding it. Element ids carry their kind in the
  * top four bits, and the claim tested the RAW id against the scene's element
  * count -- which every tagged id exceeds. So the reconcile declared every
@@ -667,7 +677,8 @@ test_rebuild_keeps_tagged_entity_elements(void)
     if( npc )
         npc->element_id = npc_element;
 
-    unit_build(builder);
+    /* What a commit does once its region is the world's (app_world_region.c). */
+    WorldBuilder_ReconcileElements(builder);
 
     TEST_ASSERT(
         player && player->element_id == player_element,

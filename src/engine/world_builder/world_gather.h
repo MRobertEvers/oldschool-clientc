@@ -12,8 +12,7 @@ struct AssetKey;
  *                    (every face texture, no SD gate) -- the build is told
  *                    them by the thread whose scene draws them.
  *   models_listed    set by the owner: models are not loaded but listed. Its
- *                    build takes them late (WorldBuilder_BuildModelsLate) and
- *                    it loads them, and their textures, as the build asks.
+ *                    owner loads them, and their textures, as the build asks.
  *   not_resident     the keys whose loads ended ASSET_OUTCOME_NOT_RESIDENT,
  *                    each once: the persisted store lacks them and nothing
  *                    was fetched. The owner warms the store and gathers again.

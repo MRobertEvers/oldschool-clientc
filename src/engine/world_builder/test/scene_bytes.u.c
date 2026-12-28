@@ -169,26 +169,6 @@ scene_bytes_ordered(
     return b;
 }
 
-static struct Bytes
-scene_bytes(struct WorldBuilder* builder)
-{
-    struct ToriDraw_Scene* const scene = builder->scene;
-    struct SceneOrder order = { .world = builder->world, .painter = builder->paint->painter };
-    int* const ids = malloc(sizeof(int) * (size_t)(scene->elements.count + 1));
-    struct Bytes b;
-
-    assert(ids);
-    for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
-         id = scene->elements.nodes[id].next )
-        if( ToriDraw_SceneElementPool(scene, id) == builder->static_pool )
-            ids[order.count++] = id;
-    order.ids = ids;
-    order.called = ids;
-    b = scene_bytes_ordered(builder, &order);
-    free(ids);
-    return b;
-}
-
 /* A World's scene half and its painter read once more, every element called what
  * `map` says. */
 static void

@@ -194,8 +194,7 @@ to_region(
         state->at = AT_BUILD;
     }
     assert(state->at == AT_GROUND || state->at == AT_BUILD);
-    (void)WorldBuilder_BuildStep(builder_of(self, state), one_unit, NULL);
-    if( WorldBuilder_RegionComplete(builder_of(self, state)) )
+    if( WorldBuilder_BuildStep(builder_of(self, state), one_unit, NULL) )
         keep(self, state);
     return COOP_STEP_MORE;
 }

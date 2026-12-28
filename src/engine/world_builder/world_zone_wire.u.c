@@ -348,8 +348,7 @@ WorldBuilder_ZoneMake(
     z = &builder->zones;
     assert(zone >= 0);
     assert(zone < z->size * z->size);
-    world_zone_finish(builder, &builder->build.lighting, zone);
-    z->made++;
+    world_zone_finish(builder, zone);
 }
 
 /* ---- let go --------------------------------------------------------------- */

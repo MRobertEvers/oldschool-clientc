@@ -7081,38 +7081,11 @@ WRW_CANON_BIN = $(OBJ_DIR)/scene_canon$(PLATFORM_EXE_SUFFIX)
 WRW_HASHES = engine/world_builder/test/world_build_hashes_osrs242.txt
 $(WRW_CANON_BIN): engine/world_builder/test/scene_canon.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ engine/world_builder/test/scene_canon.c $(OBJS_NO_MAIN) $(LDFLAGS)
-# The same scenes with their models brought late, a zone at a time and in any
-# order (engine/world_builder/test/late_models_test.c), compared byte for byte
-# with the build that had them all, whose own hashes must be the committed ones.
-LATE_MODELS_TEST_BIN = $(OBJ_DIR)/late_models_test$(PLATFORM_EXE_SUFFIX)
-$(LATE_MODELS_TEST_BIN): engine/world_builder/test/late_models_test.c engine/world_builder/test/scene_bytes.u.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ engine/world_builder/test/late_models_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
-.PHONY: test-late-models
-test-late-models: $(LATE_MODELS_TEST_BIN) $(WRW_CANON_BIN)
-	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES) --late
 .PHONY: test-world-build-hash test-world-build-hash-update
 test-world-build-hash: $(COOP_WORLD_TEST_BIN) $(WRW_CANON_BIN)
 	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES)
 test-world-build-hash-update: $(COOP_WORLD_TEST_BIN) $(WRW_CANON_BIN)
 	python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES) --update
-
-# The same scenes and the same hashes with the zones lit in shuffled orders, and
-# by 2 and 4 threads at once (engine/world_builder/test/zone_light_variant.u.c).
-ZLV_BIN = $(OBJ_DIR)/zone_light_variant_test$(PLATFORM_EXE_SUFFIX)
-ZLV_OBJ = $(OBJ_DIR)/zone_light_variant_unit.o
-ZLV_HASH = python3 $(REPO_ROOT)/tools/world_build_hash.py $(OBJ_DIR) $(WRW_ROOT) $(WRW_HASHES) --whole --binary $(notdir $(ZLV_BIN))
-$(ZLV_OBJ): engine/world_builder/test/zone_light_variant_unit.c $(wildcard engine/world_builder/test/zone_light_*.u.c zonelight/test/*.u.c) $(OBJ_DIR)/world_builder.o | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-$(ZLV_BIN): engine/world_builder/test/late_models_test.c $(ZLV_OBJ) $(OBJS_NO_MAIN) | $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ engine/world_builder/test/late_models_test.c $(ZLV_OBJ) \
-		$(filter-out %/world_builder.o,$(OBJS_NO_MAIN)) $(LDFLAGS)
-.PHONY: test-zone-light-orders
-test-zone-light-orders: $(ZLV_BIN) $(WRW_CANON_BIN)
-	ZONE_LIGHT_SEED=1 $(ZLV_HASH)
-	ZONE_LIGHT_SEED=2 $(ZLV_HASH)
-	ZONE_LIGHT_SEED=3 $(ZLV_HASH)
-	ZONE_LIGHT_THREADS=2 $(ZLV_HASH)
-	ZONE_LIGHT_SEED=4 ZONE_LIGHT_THREADS=4 $(ZLV_HASH)
 
 # On macOS a sanitizer binary needs the dyld shim (CLAUDE.md; a bare TSan
 # binary segfaults before main here, as an ASan one spins).
@@ -7197,22 +7170,9 @@ test-coop-world-san: $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DIR)
 	$(SAN_ENV) ./$(OBJ_DIR)/coop_world_test_san$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT) threads
 	$(SAN_ENV) ./$(OBJ_DIR)/coop_world_test_san$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT) events
 
-# test-zone-light-orders' threads on three of the scenes, under a sanitizer:
-# PLATFORM_CC='cc -fsanitize=thread' (or address) on its own PLATFORM_OBJ_BASE,
-# linked as test-coop-world-san is.
-ZLV_SAN_SCENES = 210,391 401,428 445,320
-ZLV_SAN_THREADS = 4
-.PHONY: test-zone-light-orders-san
-test-zone-light-orders-san: $(ZLV_OBJ) $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DIR)
-	rm -f $(OBJ_DIR)/zlv_objs.a && ar rcs $(OBJ_DIR)/zlv_objs.a $(ZLV_OBJ) $(filter-out %/world_builder.o,$(OBJS_NO_MAIN))
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/zone_light_variant_san$(PLATFORM_EXE_SUFFIX) \
-		engine/world_builder/test/late_models_test.c $(OBJ_DIR)/zlv_objs.a $(SAN_LIBS)
-	$(SAN_ENV) TORIRS_ZONE_FINAL_CHECK=1 ZONE_LIGHT_THREADS=$(ZLV_SAN_THREADS) \
-		./$(OBJ_DIR)/zone_light_variant_san$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT) - whole $(ZLV_SAN_SCENES)
-
 # What a parked task waits on (task_trigger.h): prime, await, fire, the
 # owner's end, a second prime, cancel, loops, turns, counts, cycles, the
-# rebuild's trigger in both modes, a child's park. Asserts live (the death
+# rebuild's trigger, a child's park. Asserts live (the death
 # checks fork and expect SIGABRT).
 test-task-trigger: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_trigger_test $(TORIMEM_SRCS) game/test/task_trigger_test.c \

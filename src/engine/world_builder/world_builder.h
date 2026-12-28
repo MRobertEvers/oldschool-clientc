@@ -117,34 +117,6 @@ struct WorldBuilderHiddenLoc
     char ops[5][WORLD_BUILDER_HIDDEN_LOC_OP_LEN];
 };
 
-/*
- * One build's diagnostic counters (TORIRS_REBUILD_TIMING, TORIRS_SCENERY_CENSUS).
- * Reset at a build's begin, reported at its end. On the builder rather than in
- * file statics so a build stepped across frames reports its own models, not
- * whatever another builder placed in between.
- */
-struct WorldBuilderStats
-{
-    double model_convert_ms; /* ModelFromToriRS + merge */
-    double model_transform_ms; /* apply_transforms + SD strip + bounds */
-    int model_builds;
-    int model_srcs;
-    /* Why a placement had to build its own model. */
-    int share_hit;
-    int share_clone;
-    int share_proto;
-    int share_no_contour;
-    int share_no_sharelight;
-    int share_no_seq;
-    /* Scenery model heap census (world_builder.c says what each half means). */
-    int census_proto_n;
-    size_t census_proto_b;
-    int census_dup_n;
-    size_t census_dup_b;
-    int census_unique_n;
-    size_t census_unique_b;
-};
-
 /* What a lent placement's lighting writes before its colours are interned
  * (ToriDraw_LitColoursBeginWrite): 3 * colour_faces entries. Grow-only within a
  * build, released with the transient build maps. */
@@ -179,19 +151,6 @@ struct WorldBuildTerrainMesh
     /* TORIRS_TERRAIN_DEBUG counters, carried across the levels. */
     int dbg_active;
     int dbg_inactive;
-    int dbg_no_model;
-    int dbg_added;
-};
-
-struct WorldBuildLighting
-{
-    /* enum in world_zone_build.u.c: the zones, done. */
-    int stage;
-    /* The next zone in WorldBuildZones::order. */
-    int at;
-    /* TORIRS_REBUILD_TIMING's zones line. */
-    double t_model;
-    double t_light;
 };
 
 /**
@@ -245,8 +204,6 @@ struct WorldBuildZones
     int placement_count;
     int placement_cap;
     int size;   /* zones a side */
-    int* order; /* every zone, nearest the centre first */
-    int finished; /* order[0 .. finished) are final */
     /* Placements by zone: members[member_first[z] .. member_first[z + 1]). */
     int* members;
     int* member_first;
@@ -254,36 +211,20 @@ struct WorldBuildZones
      * by loc id, as a square lists them. Good for one zone's unit. */
     struct ToriRS_Location* config;
     int config_id;
-    /* WorldBuilder_NextZoneWants: the ids of one answer, id + 1 (0: free). */
+    /* WorldBuilder_RegionWants, _ZoneLocs, _ZoneModels: the ids of one answer, id + 1 (0: free). */
     int32_t* wanted;
-    /* Models a build that loads them late never got: their locs have a place
-     * and draw nothing. */
-    int models_missing;
     /* By zone: the arena of what it alone draws, until it is finished
-     * (world_zone_mem.u.c). NULL: none is kept, the editor's builds. */
+     * (world_zone_mem.u.c). NULL: no build is under way. */
     struct ToriMem_Group** mem;
     int mem_size;
     /* The zone the model being made is for. */
     int making;
-    /* Zones made so far. */
-    int made;
     /* By zone, for a builder whose zones are written out: 1 written, 2 and
      * its models let go (world_zone_wire.u.c). NULL: none is. */
     uint8_t* written;
 };
 
-/** TORIRS_ZONE_FINAL_CHECK (world_zone_final.u.c): each finished zone's sum,
- *  and the region's. */
-struct WorldBuildZoneFinal
-{
-    uint64_t region;
-    int region_noted;
-    int size;
-    uint64_t* sums;
-    uint8_t* finished;
-};
-
-/** The window a stepped build bakes (WorldBuilder_BuildBegin*). */
+/** The window a build bakes (WorldBuilder_BuildBegin*). */
 enum WorldBuildKind
 {
     WORLD_BUILD_NONE = 0,
@@ -292,13 +233,11 @@ enum WorldBuildKind
     WORLD_BUILD_INSTANCE,
 };
 
-/** Where a stepped build stands. Units run in this order. */
+/** Where a build stands. Units run in this order. */
 enum WorldBuildStage
 {
     /* World_ResetScene and the builder's own resets. */
     WORLD_BUILD_STAGE_RESET = 0,
-    /* The scene's static pool cleared, entity elements reconciled. */
-    WORLD_BUILD_STAGE_RESET_POOL,
     /* The build maps. */
     WORLD_BUILD_STAGE_RESET_MAPS,
     /* One map square (instance: one zone) per unit. */
@@ -311,18 +250,13 @@ enum WorldBuildStage
     /* THE REGION IS COMPLETE after this one: heights, collision, records,
      * labels, minimap, area sounds, painter lists. No model has been read. */
     WORLD_BUILD_STAGE_END_REGION,
-    /* The locs' models, contour and light, a zone a unit, nearest first
-     * (world_zone_build.u.c). */
-    WORLD_BUILD_STAGE_END_LIGHTING,
-    WORLD_BUILD_STAGE_END_FINISH,
-    WORLD_BUILD_STAGE_END_REPORT,
     WORLD_BUILD_STAGE_DONE,
 };
 
-/** The stepped build's request and cursor (one build per builder). */
+/** The build's request and cursor (one build per builder). */
 struct WorldBuilderBuild
 {
-    /* Set from BuildBegin* until the build completes or is aborted. */
+    /* From BuildBegin* to BuildEnd. */
     int active;
     enum WorldBuildKind kind;
     enum WorldBuildStage stage;
@@ -342,19 +276,15 @@ struct WorldBuilderBuild
 
     /* The reset unit has run: the world is torn down and the maps exist. */
     int reset_done;
-    /* WorldBuilder_BuildModelsLate. */
-    int models_late;
-    /* WorldBuilder_BuildApart, and how many tiles have a ground: those are no elements
-     * of its scene, and their meshes are made with their zones. */
-    int apart;
+    /* How many tiles have a ground: those are no elements of its scene, and their
+     * meshes are made with their zones. */
     int tiles;
 
     struct WorldBuildSquareScenery square_scenery;
     struct WorldBuildTerrainMesh terrain_mesh;
-    struct WorldBuildLighting lighting;
 
     /* TORIRS_REBUILD_TIMING: busy time per stage, the unit count and the
-     * longest unit. Busy, not wall: a stepped build's wall clock includes
+     * longest unit. Busy, not wall: a build's wall clock includes
      * every frame between its steps. */
     double stage_ms[WORLD_BUILD_STAGE_DONE];
     int units;
@@ -508,12 +438,10 @@ struct WorldBuilder
     int late_count;
     int late_capacity;
 
-    struct WorldBuilderStats stats;
     struct WorldBuilderLitScratch lit_scratch;
     struct WorldBuildZones zones;
     struct WorldBuildModelAsk model_ask;
-    struct WorldBuildZoneFinal zone_final;
-    /** The stepped build (WorldBuilder_BuildBegin*); idle when !build.active. */
+    /** The build (WorldBuilder_BuildBegin*); idle when !build.active. */
     struct WorldBuilderBuild build;
 };
 
@@ -760,10 +688,26 @@ WorldBuilder_TimingNowMs(void);
 /* ------------------------------------------------------------------ */
 
 /*
- * A build, cut into units a caller can spread: the reset, each map square's
- * (instance: zone's) terrain, each one's scenery, then the end in pieces --
- * collision, the bridge/flag passes, the terrain mesh a level at a time, the region.
- * No loc change may land in the World of a build under way (asserted).
+ * A BUILD is a region and its zones, in a World and a scene of the builder's own,
+ * which nothing else builds into. Every record it reads is there when it is read, or
+ * is not to be had; it loads nothing itself, and says what it needs:
+ *
+ *   WorldBuilder_BuildBegin*(...);
+ *   until WorldBuilder_BuildStep says the region is complete:
+ *       bring what WorldBuilder_RegionWants answers;
+ *   each zone, in any order (world_wire_parts.h):
+ *       bring what WorldBuilder_ZoneLocs and _ZoneModels answer; WorldBuilder_ZoneMake;
+ *   WorldBuilder_BuildEnd(builder);
+ *
+ * as the rebuild's sealed tasks do it (coop/kinds/coop_world.h). The region is cut into
+ * units a caller can spread: the reset, each map square's (instance: zone's) terrain,
+ * each one's scenery, then collision, the bridge/flag passes, the terrain mesh a level
+ * at a time and what is left. No loc change may land in the World of a build under way
+ * (asserted).
+ *
+ * A model that cannot be had: one the region did not know gives its loc no place, as an
+ * absent model always has; one it knew (ModelFacts) leaves a loc in its place that draws
+ * nothing.
  */
 
 /** Nonzero = the caller's time slice is over: stop after the unit in hand. */
@@ -794,40 +738,15 @@ WorldBuilder_BuildBeginInstance(
     const int32_t* zones);
 
 /**
- * Run units until the build is complete or `spent(userdata)` says the slice
- * is over; `spent` NULL runs to completion. Always runs at least one unit.
- * Returns 1 when the build is complete (world->load_complete set, the builder
- * idle again), else 0.
+ * Run units until the region is complete or `spent(userdata)` says the slice is over
+ * (NULL: it never is), or it is about to place its locs, whose models' facts may be
+ * wanted. At least one. Returns 1 when the region is complete.
  */
 int
 WorldBuilder_BuildStep(
     struct WorldBuilder* builder,
     WorldBuildSpentFn spent,
     void* userdata);
-
-/**
- * MODELS THAT COME LATE. Every record a build reads is resident before it
- * begins -- except, after this call, the locs' models. The build then says
- * which it needs and stops before it needs them, and whoever steps it brings
- * them; it loads nothing itself. As the world rebuild's sealed tasks do it
- * (coop/kinds/coop_world.h), its region and its zones on their own:
- *
- *   WorldBuilder_BuildBegin*(...);
- *   WorldBuilder_BuildModelsLate(builder); WorldBuilder_BuildApart(builder);
- *   until WorldBuilder_RegionComplete:
- *       load what WorldBuilder_RegionWants answers; WorldBuilder_BuildStep;
- *   each zone, in any order (world_wire_parts.h):
- *       load what WorldBuilder_ZoneModels answers; WorldBuilder_ZoneMake;
- *
- * Or in one build to its end, WorldBuilder_NextZoneWants before each step.
- *
- * A model asked for and still not resident at the next step cannot be had:
- * the build goes on without it. One the region did not know gives its loc no
- * place, as an absent model always has; one it knew (ModelFacts) leaves a loc
- * in its place that draws nothing.
- */
-void
-WorldBuilder_BuildModelsLate(struct WorldBuilder* builder);
 
 /** The models whose facts the region needs and nobody has yet (all of the
  *  window's at once, each id once), where the build stands before it places its
@@ -841,20 +760,8 @@ WorldBuilder_RegionWants(
     int* ids,
     int cap);
 
-/** The models not resident that finishing a zone needs -- its own locs' and
- *  those its light reaches -- each id once. `ahead` 0 is the zone the next step
- *  finishes, 1 the one after, so that several can be asked for in one round;
- *  -1 when there is none that far, or the region is not complete yet. Returns
- *  how many; writes at most `cap`. */
-int
-WorldBuilder_NextZoneWants(
-    struct WorldBuilder* builder,
-    int ahead,
-    int* ids,
-    int cap);
-
 /** Whether the build under way has completed its region: nothing it does from
- *  here writes the World or the painter (TORIRS_ZONE_FINAL_CHECK proves it). */
+ *  here writes the World or the painter. */
 int
 WorldBuilder_RegionComplete(struct WorldBuilder const* builder);
 
@@ -863,24 +770,14 @@ WorldBuilder_RegionComplete(struct WorldBuilder const* builder);
 int
 WorldBuilder_AtLocs(struct WorldBuilder const* builder);
 
-/** After BuildBegin*: this build is into a World and a scene that nothing
- *  else on the thread builds into, so it is stepped beside others. It goes on
- *  to its region; its zones are made one by one, whichever is asked for
- *  (WorldBuilder_ZoneMake), until it is aborted. */
-void
-WorldBuilder_BuildApart(struct WorldBuilder* builder);
-
-/** A stepped build is in flight on this builder. */
+/** A build is under way on this builder. */
 int
 WorldBuilder_BuildActive(const struct WorldBuilder* builder);
 
-/**
- * Abandon the stepped build between steps. Before its first step nothing was
- * touched and nothing is undone. After it, the scene is half built: the
- * transient build maps are freed, the world stays not load_complete, and the next build's reset clears what was placed.
- */
+/** The build is over, wherever it stands: its build maps are freed. Before its first
+ *  step nothing was touched. */
 void
-WorldBuilder_BuildAbort(struct WorldBuilder* builder);
+WorldBuilder_BuildEnd(struct WorldBuilder* builder);
 
 /**
  * The region `staged` was read (world_wire_parts.h, WorldRegionReader) goes into
