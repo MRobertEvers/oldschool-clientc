@@ -40,13 +40,6 @@
 
 enum
 {
-    SCOPE_SESSION = 1,
-    SCOPE_WORLD,
-    SCOPE_PANEL,
-};
-
-enum
-{
     KIND_MODEL,
     KIND_BUILD,
     KINDS,
@@ -265,6 +258,20 @@ struct Packet
     int b;
 };
 
+/* What nobody waits for in the packets' order: it is applied when it has come, in the
+ * order it was wanted. A newer one for the same target takes its place, and what is of
+ * the world goes when another world is wanted. */
+struct Want
+{
+    int what;
+    int arg;
+    int of_the_world;
+    uint64_t target;
+    int order;
+    int parts;
+    struct CoopAwait await;
+};
+
 struct Landed
 {
     int frame;
@@ -297,6 +304,9 @@ struct Sim
     int count;
     struct CoopAwait await;
     int panel_waits;
+    struct Want* wants[256];
+    int want_count;
+    int next_order;
 
     /* The run. */
     int frame;
@@ -331,6 +341,47 @@ model_hash(
     return status == COOP_OK ? COOP_PARCEL_READ_ROOT(parcel, struct ModelOut)->hash : 1u + (uint32_t)status;
 }
 
+static void
+want_drop(
+    struct Sim* sim,
+    int at)
+{
+    struct Want* const want = sim->wants[at];
+
+    CoopDesk_LetGo(&sim->desk, &want->await);
+    ToriMem_Free(ToriMem_Assets(), want);
+    sim->want_count--;
+    memmove(&sim->wants[at], &sim->wants[at + 1], (size_t)(sim->want_count - at) * sizeof(sim->wants[0]));
+}
+
+static void
+want(
+    struct Sim* sim,
+    int kind,
+    uint64_t share,
+    uint32_t in,
+    int of_the_world,
+    uint64_t target,
+    int what,
+    int arg)
+{
+    struct Want* const fresh = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*fresh));
+
+    assert(fresh);
+    CHECK(sim->want_count < 256, "the list of wants is long enough");
+    *fresh = (struct Want){
+        .what = what, .arg = arg, .of_the_world = of_the_world, .target = target, .order = sim->next_order++ };
+    /* The new one first: work the two share is not cancelled between them. */
+    (void)CoopDesk_Await(&sim->desk, kind, share, number(in), 0, &fresh->await);
+    for( int i = 0; i < sim->want_count; i++ )
+        if( sim->wants[i]->target == target )
+        {
+            want_drop(sim, i);
+            break;
+        }
+    sim->wants[sim->want_count++] = fresh;
+}
+
 /* 1: applied. 0: the head waits for its models, and all behind it do. */
 static int
 apply(
@@ -349,7 +400,7 @@ apply(
             sim->panel_waits = 1;
             for( int i = 0; i < 8; i++ )
                 CoopDesk_Await(&sim->desk, KIND_MODEL, (uint64_t)(packet->a * 4 + i) % 23u + 1u,
-                    number((uint32_t)(packet->a * 4 + i) % 23u), SCOPE_PANEL, 1, &sim->await);
+                    number((uint32_t)(packet->a * 4 + i) % 23u), 1, &sim->await);
         }
         if( sim->await.waiting > 0 )
             return 0;
@@ -365,29 +416,40 @@ apply(
         sim->panel_waits = 0;
     }
     else if( packet->type == PACKET_TILE )
-        CoopDesk_Detach(&sim->desk, KIND_MODEL, (uint64_t)packet->b + 1u, number((uint32_t)packet->b), SCOPE_WORLD,
-            100u + (uint64_t)packet->a, LAND_TILE, packet->a);
+        want(sim, KIND_MODEL, (uint64_t)packet->b + 1u, (uint32_t)packet->b, 1, 100u + (uint64_t)packet->a, LAND_TILE,
+            packet->a);
     else if( packet->type == PACKET_BODY )
-        CoopDesk_Detach(&sim->desk, KIND_MODEL, (uint64_t)packet->b + 1u, number((uint32_t)packet->b), SCOPE_SESSION,
-            200u + (uint64_t)packet->a, LAND_BODY, packet->a);
+        want(sim, KIND_MODEL, (uint64_t)packet->b + 1u, (uint32_t)packet->b, 0, 200u + (uint64_t)packet->a, LAND_BODY,
+            packet->a);
     else if( packet->type == PACKET_REBUILD )
     {
-        CoopDesk_Close(&sim->desk, SCOPE_WORLD);
+        for( int i = sim->want_count - 1; i >= 0; i-- )
+            if( sim->wants[i]->of_the_world )
+                want_drop(sim, i);
         sim->changed_count = 0;
-        CoopDesk_Detach(&sim->desk, KIND_BUILD, 0, number((uint32_t)packet->a), SCOPE_WORLD, 1, LAND_BUILD, packet->a);
+        want(sim, KIND_BUILD, 0, (uint32_t)packet->a, 1, 1, LAND_BUILD, packet->a);
     }
     return 1;
 }
 
+/* One part of what was wanted: a parcel, or none and how it failed. */
+struct Landing
+{
+    int what;
+    int arg;
+    int part;
+    int last;
+    enum CoopStatus status;
+    struct CoopParcel* parcel;
+};
+
 static void
 land(
     struct Sim* sim,
-    struct CoopLanding const* landing)
+    struct Landing const* landing)
 {
     uint32_t hash;
 
-    CHECK(sim->journal_count < 2048, "the journal is long enough");
-    sim->journal[sim->journal_count++] = (struct Landed){ sim->frame, landing->order, landing->part };
     if( landing->what == LAND_BUILD )
     {
         if( landing->part == 0 )
@@ -421,6 +483,52 @@ land(
         sim->changed[sim->changed_count].a = landing->arg;
         sim->changed_to[sim->changed_count++] = hash;
     }
+}
+
+/* The next part of want `at`, if it has come. */
+static int
+land_want(
+    struct Sim* sim,
+    int at)
+{
+    struct Want* const from = sim->wants[at];
+    struct CoopParcel* const parcel = CoopAwait_TakePart(&from->await, 0);
+    struct Landing landing = { from->what, from->arg, from->parts, 0, from->await.slots[0].status, parcel };
+
+    if( !parcel && from->await.waiting > 0 )
+        return 0;
+    CHECK(parcel || from->parts == 0, "what has given a part ends with one");
+    landing.last = from->await.waiting == 0 && from->await.slots[0].parts.count == 0;
+    from->parts++;
+    CHECK(sim->journal_count < 2048, "the journal is long enough");
+    sim->journal[sim->journal_count++] = (struct Landed){ sim->frame, from->order, landing.part };
+    land(sim, &landing);
+    CoopParcel_Free(parcel);
+    if( landing.last )
+        want_drop(sim, at);
+    return 1;
+}
+
+static int
+land_next(struct Sim* sim)
+{
+    for( int i = 0; i < sim->want_count; i++ )
+        if( land_want(sim, i) )
+            return 1;
+    return 0;
+}
+
+/* That one: a replay's. */
+static int
+land_exactly(
+    struct Sim* sim,
+    int order,
+    int part)
+{
+    for( int i = 0; i < sim->want_count; i++ )
+        if( sim->wants[i]->order == order && sim->wants[i]->parts == part )
+            return land_want(sim, i);
+    return 0;
 }
 
 static uint32_t
@@ -565,12 +673,9 @@ land_as_written(struct Sim* sim)
     while( sim->replay_at < replay->journal_count && replay->journal[sim->replay_at].frame == sim->frame )
     {
         struct Landed const* const row = &replay->journal[sim->replay_at];
-        struct CoopLanding landing;
 
-        if( CoopDesk_LandExactly(&sim->desk, row->order, row->part, &landing) )
+        if( land_exactly(sim, row->order, row->part) )
         {
-            land(sim, &landing);
-            CoopParcel_Free(landing.parcel);
             sim->replay_at++;
             continue;
         }
@@ -584,23 +689,18 @@ land_as_written(struct Sim* sim)
 static int
 frame(struct Sim* sim)
 {
-    if( sim->frame == FRAMES && sim->first == sim->count && CoopDesk_Idle(&sim->desk) )
+    if( sim->frame == FRAMES && sim->first == sim->count && sim->want_count == 0 && CoopDesk_Idle(&sim->desk) )
         return 1;
     answer(sim, 0);
     (void)turn(sim);
     if( !sim->open )
     {
-        struct CoopLanding landing;
-
         /* The one place landings are applied: before the frame's packets. */
         if( sim->replay && sim->frame < FRAMES )
             land_as_written(sim);
         else
-            for( int n = sim->lands; n > 0 && CoopDesk_Land(&sim->desk, &landing); n-- )
-            {
-                land(sim, &landing);
-                CoopParcel_Free(landing.parcel);
-            }
+            for( int n = sim->lands; n > 0 && land_next(sim); n-- )
+                ;
         if( sim->frame < FRAMES )
             receive(sim, sim->frame);
         sim->open = 1;
@@ -650,9 +750,6 @@ sim_new(
     sim->lands = lands;
     sim->order = 1;
     CoopDesk_Init(&sim->desk, 0);
-    CoopDesk_SetParent(&sim->desk, SCOPE_SESSION, COOP_SCOPE_ROOT);
-    CoopDesk_SetParent(&sim->desk, SCOPE_WORLD, SCOPE_SESSION);
-    CoopDesk_SetParent(&sim->desk, SCOPE_PANEL, SCOPE_SESSION);
     CoopHub_Init(&sim->hub, k_kinds, KINDS, 1200, seed % 3 ? 0 : 3000, carrier);
     CoopHub_AddDesk(&sim->hub, &sim->desk);
     for( int i = 1; carrier && i <= carrier->workers; i++ )
@@ -664,6 +761,8 @@ static void
 sim_free(struct Sim* sim)
 {
     CoopDesk_LetGo(&sim->desk, &sim->await);
+    while( sim->want_count > 0 )
+        want_drop(sim, 0);
     CoopDesk_Clear(&sim->desk);
     CoopHub_Clear(&sim->hub);
     ToriMem_Free(ToriMem_Assets(), sim);

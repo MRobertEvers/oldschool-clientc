@@ -1,9 +1,7 @@
 /*
  * The bridge between sealed tasks and the client's task queues: a task that
- * awaits one is unsliced where it is needed now and sliced elsewhere; detached
- * results land on the main queue in the order they were started, a newer one
- * for a target replacing the older; work on the worker comes back when the
- * worker may not be used, or when somebody cannot wait; each unit is asked of
+ * awaits one is unsliced where it is needed now and sliced elsewhere; work on the
+ * worker comes back when the worker may not be used, or when somebody cannot wait; each unit is asked of
  * the frame's ledger, where there is one. The work is real sound renders of
  * cache.osrs242.
  *
@@ -37,8 +35,6 @@ struct Rig
     struct ToriPlatform_WorkerThread* worker;
     struct CoopBridge* coop;
     int allowed;
-    int landed[8];
-    int landed_count;
 };
 
 static struct RSCache g_profile;
@@ -78,17 +74,6 @@ runner_close(struct TaskRunner* runner)
 }
 
 static void
-land(
-    void* user,
-    struct CoopLanding const* landing)
-{
-    struct Rig* const rig = user;
-
-    CHECK(landing->status == COOP_OK && landing->parcel, "a result lands");
-    rig->landed[rig->landed_count++] = landing->arg;
-}
-
-static void
 rig_open(
     struct Rig* rig,
     int allowed)
@@ -100,7 +85,6 @@ rig_open(
     runner_open(rig, &rig->background, TASK_RUNNER_ROLE_BACKGROUND);
     rig->worker = ToriPlatform_WorkerThread_New();
     rig->coop = CoopBridge_New(rig->background.queue, rig->parallel.queue, rig->worker);
-    CoopBridge_SetLanding(rig->coop, rig->main.queue, land, rig);
     rig->allowed = allowed;
     CoopBridge_Pump(rig->coop, allowed);
 }
@@ -116,7 +100,7 @@ rig_close(struct Rig* rig)
     PlatformX_IO_Free(rig->px);
 }
 
-/* A frame: the main queue, the drained one, then a 1 ms slice of the other. */
+/* A frame: the drained queue, then a 1 ms slice of the other. */
 static void
 frame(struct Rig* rig)
 {
@@ -124,7 +108,6 @@ frame(struct Rig* rig)
     int steps = 0;
 
     CoopBridge_Pump(rig->coop, rig->allowed);
-    (void)TaskRunner_PumpToStandstill(&rig->main, 1 << 20, &steps);
     (void)TaskRunner_PumpToStandstill(&rig->parallel, 1 << 20, &steps);
     (void)TaskRunner_RunUntil(&rig->background, now_us(NULL) + 1000u);
     nanosleep(&nap, NULL);
@@ -304,44 +287,47 @@ test_finish_now(void)
     }
 }
 
-/* ---- detached --------------------------------------------------------------- */
+/* ---- the worker taken away -------------------------------------------------- */
 
+/* Work that nobody waits for in a task, some of it on the worker when the run locks: it
+ * comes back, and all of it ends. */
 static void
-detach(
-    struct Rig* rig,
-    struct RSCache_Dat2DiskArchive const* archive,
-    uint64_t target,
-    int arg)
-{
-    CoopBridge_Detach(rig->coop, COOP_KIND_SOUND_RENDER, 0, sound(archive), COOP_SCOPE_ROOT, target, 0, arg);
-}
-
-static void
-test_detach(void)
+test_withdrawn(void)
 {
     for( int allowed = 0; allowed < 2; allowed++ )
     {
+        struct RSCache_Dat2DiskArchive const* const what[3] = { g_long, g_short, g_long };
+        struct CoopJob jobs[4] = { 0 };
         struct Rig rig;
+        int ended = 0;
 
         rig_open(&rig, allowed);
-        detach(&rig, g_long, 1, 10);
-        detach(&rig, g_short, 2, 20);
-        detach(&rig, g_long, 3, 30);
-        detach(&rig, g_short, 3, 31);
-        for( int i = 0; i < 10000 && rig.landed_count < 3; i++ )
+        for( int i = 0; i < 3; i++ )
+            CoopJob_Open(rig.coop, &jobs[i], COOP_KIND_SOUND_RENDER, 0, sound(what[i]));
+        for( int i = 0; i < 10000 && ended < 3; i++ )
         {
-            /* The run locks with work on the worker: it comes back. */
             if( i == 1 )
                 rig.allowed = 0;
             frame(&rig);
+            ended = 0;
+            for( int k = 0; k < 3; k++ )
+                ended += CoopJob_Ended(&jobs[k]);
         }
-        for( int i = 0; i < 20; i++ )
-            frame(&rig);
-        CHECK(rig.landed_count == 3, "three targets, three results");
-        CHECK(rig.landed[0] + rig.landed[1] + rig.landed[2] == 61, "the newest for each target");
+        CHECK(ended == 3, "all three end");
+        for( int i = 0; i < 3; i++ )
+        {
+            struct CoopParcel* const part = CoopJob_TakePart(&jobs[i]);
+
+            CHECK(part && CoopJob_Status(&jobs[i]) == COOP_OK, "each with its result");
+            CoopParcel_Free(part);
+            CoopJob_End(&jobs[i]);
+        }
         CHECK(!allowed || CoopBridge_Stats(rig.coop).worker > 0, "the worker was used");
-        CHECK(!rig.main.queue->head && !rig.background.queue->head, "nothing is left queued");
-        detach(&rig, g_long, 4, 40);
+        CHECK(ToriRS_TaskQueue_Empty(rig.background.queue), "nothing is left queued");
+        /* One let go half way. */
+        CoopJob_Open(rig.coop, &jobs[3], COOP_KIND_SOUND_RENDER, 0, sound(g_long));
+        frame(&rig);
+        CoopJob_End(&jobs[3]);
         rig_close(&rig);
     }
 }
@@ -490,13 +476,14 @@ test_ledger(void)
 {
     struct Rig rig;
     struct Ledger ledger;
+    struct CoopJob job = { 0 };
     int frames = 0;
 
     rig_open(&rig, 0);
     Ledger_Init(&ledger, now_us, NULL);
     ledger.kind[LEDGER_SOUND].us_per_amount = 1000000.0f;
-    detach(&rig, g_short, 1, 10);
-    while( rig.landed_count == 0 && frames < 1000 )
+    CoopJob_Open(rig.coop, &job, COOP_KIND_SOUND_RENDER, 0, sound(g_short));
+    while( !CoopJob_Ended(&job) && frames < 1000 )
     {
         uint64_t const start = now_us(NULL);
 
@@ -507,7 +494,8 @@ test_ledger(void)
         rig.background.ledger = NULL;
         frames++;
     }
-    CHECK(rig.landed_count == 1, "it lands");
+    CHECK(CoopJob_HasPart(&job), "it is made");
+    CoopJob_End(&job);
     CHECK(frames > 4 && frames < 100, "after it was passed over, and not for long");
     CHECK(!rig.background.queue->head, "nothing is left queued");
     rig_close(&rig);
@@ -701,7 +689,7 @@ main(
     test_await();
     test_worker_busy();
     test_finish_now();
-    test_detach();
+    test_withdrawn();
     test_reads(disk);
     test_alone(disk);
     test_ledger();

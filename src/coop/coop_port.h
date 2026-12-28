@@ -57,8 +57,6 @@ enum CoopStatus
     /* It is in the cache and not here, and nothing fetches it: a worker reads
      * what the client has stored, and the client goes for the rest. */
     COOP_NOT_RESIDENT,
-    /* What waited for it closed. */
-    COOP_CANCELLED,
 };
 
 struct CoopMsg

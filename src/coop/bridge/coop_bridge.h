@@ -7,10 +7,9 @@
  *
  *   - a task on a queue starts a sealed task and parks until it gives a part
  *     (struct CoopJob, COOP_AWAIT_PART);
- *   - a sealed task that nobody waits for is started with CoopBridge_Detach,
- *     and its result is applied by a task on the main queue;
- *   - this thread's loop is stepped by a task on the sliced queue, in the time
- *     that queue is given;
+ *   - those that are ready on this thread have their turns among the sliced queue's
+ *     tasks, by age (ToriRS_TaskQueue::sealed), but one that is waited for now is run
+ *     at once;
  *   - what the store lacks is read by a task a key: of the drained queue where
  *     somebody waits for it now, else of the sliced one;
  *   - and a dat2 group, which is read as it is stored, unpacked by a sealed task
@@ -241,31 +240,6 @@ void
 CoopBridge_Unshelve(
     struct CoopBridge* bridge,
     uint64_t key);
-
-/* ---- detaching ------------------------------------------------------------ */
-
-/* Who applies the results of detached work: `land` runs in a task on `main`,
- * in the order the work was started. It borrows the landing. */
-void
-CoopBridge_SetLanding(
-    struct CoopBridge* bridge,
-    struct ToriRS_TaskQueue* main,
-    void (*land)(
-        void* user,
-        struct CoopLanding const* landing),
-    void* user);
-
-/* CoopDesk_Detach. */
-void
-CoopBridge_Detach(
-    struct CoopBridge* bridge,
-    enum CoopKind kind,
-    uint64_t share,
-    struct CoopParcel* in,
-    int scope,
-    uint64_t target,
-    int what,
-    int arg);
 
 /* What the session did, for its exit report. */
 struct CoopBridgeStats

@@ -2,22 +2,16 @@
 #define COOP_DESK_H
 
 /*
- * DESK: how one owner of state starts sealed tasks and gets results back. The
- * game has one. It leaves RUN, URGENT and CANCEL in `out`, takes PARTs, and
- * knows no loop, no thread and no store.
+ * DESK: how one owner of state starts sealed tasks and gets their results. The game
+ * has one. It leaves RUN, URGENT and CANCEL in `out`, takes PARTs, and knows no loop,
+ * no thread and no store.
  *
- * Two ways to start one:
+ * Who starts one waits for it: the parts go to its CoopAwait as they come. One task may
+ * serve several: the same `share` (not 0) of the same kind is one run. When the last of
+ * them lets go, it is cancelled.
  *
- *   await    somebody waits: the parts go to its CoopAwait as they come.
- *   detach   nobody waits: each part becomes a LANDING, which the owner takes
- *            when it is ready to change its state, in the order the tasks
- *            were started, whatever order they finished in.
- *
- * One task may serve several waiters: the same `share` (not 0) of the same
- * kind is one run. A waiter belongs to a SCOPE; closing the scope lets its
- * waiters go, awaiters with COOP_CANCELLED, and a task whose last waiter went
- * is cancelled. A detached start names its TARGET (not 0), what its result
- * will be written to: a newer one for the same target replaces the older.
+ * What a result is written to, in what order, and what a newer one replaces is its
+ * owner's.
  *
  * Uses: idmap, port, parcel, mem.
  */
@@ -27,9 +21,7 @@
 
 #include <stdint.h>
 
-#define COOP_SCOPES_MAX 16
 #define COOP_AWAIT_MAX 8
-#define COOP_SCOPE_ROOT 0
 
 struct CoopWaiter;
 
@@ -54,40 +46,13 @@ struct CoopAwait
     struct CoopAwait* next_woken;
 };
 
-struct CoopLanding
-{
-    /* The owner's own words for what this is and what it goes to. */
-    int what;
-    int arg;
-    uint64_t target;
-    int scope;
-    /* Its start's place in the order of starts, and its place in the result. */
-    int order;
-    int part;
-    int last;
-    enum CoopStatus status;
-    struct CoopParcel* parcel;
-};
-
-struct CoopPending;
-struct CoopDeskTask;
-
 struct CoopDesk
 {
     int owner;
-    int scope_parent[COOP_SCOPES_MAX];
     int next_id;
-    int next_order;
     struct CoopIdMap tasks;
     /* By kind and share. */
     struct CoopIdMap shared;
-    /* Detached waiters by target. */
-    struct CoopIdMap targets;
-    struct CoopWaiter* scopes[COOP_SCOPES_MAX];
-    /* A heap of what has come and is not landed: the next to land first. */
-    struct CoopPending** pending;
-    int pending_count;
-    int pending_capacity;
     struct CoopAwait* first_woken;
     struct CoopPort out;
 };
@@ -97,13 +62,6 @@ CoopDesk_Init(
     struct CoopDesk* desk,
     int owner);
 
-/* `scope` closes when `parent` does. */
-void
-CoopDesk_SetParent(
-    struct CoopDesk* desk,
-    int scope,
-    int parent);
-
 /* Takes `in`. Returns the slot of `await`. */
 int
 CoopDesk_Await(
@@ -111,21 +69,8 @@ CoopDesk_Await(
     int kind,
     uint64_t share,
     struct CoopParcel* in,
-    int scope,
     int urgent,
     struct CoopAwait* await);
-
-/* Takes `in`. */
-void
-CoopDesk_Detach(
-    struct CoopDesk* desk,
-    int kind,
-    uint64_t share,
-    struct CoopParcel* in,
-    int scope,
-    uint64_t target,
-    int what,
-    int arg);
 
 /* The task of `kind` with `share` that is under way, or 0. */
 int
@@ -134,17 +79,11 @@ CoopDesk_Find(
     int kind,
     uint64_t share);
 
-/* Somebody waits for task `id` now. */
+/* Task `id` is waited for now. */
 void
 CoopDesk_Urgent(
     struct CoopDesk* desk,
     int id);
-
-/* Close `scope` and every scope under it. */
-void
-CoopDesk_Close(
-    struct CoopDesk* desk,
-    int scope);
 
 /* `await` goes away: what it still waits for is let go, what came is freed. */
 void
@@ -168,25 +107,11 @@ CoopAwait_TakePart(
     struct CoopAwait* await,
     int slot);
 
-/* 1: `*landing` is the next to land, its parcel the caller's. 0: none. */
-int
-CoopDesk_Land(
-    struct CoopDesk* desk,
-    struct CoopLanding* landing);
-
-/* The landing of `order` and `part`, if it has come: a replay's. */
-int
-CoopDesk_LandExactly(
-    struct CoopDesk* desk,
-    int order,
-    int part,
-    struct CoopLanding* landing);
-
-/* Nothing under way and nothing to land. */
+/* Nothing is under way. */
 int
 CoopDesk_Idle(struct CoopDesk const* desk);
 
-/* Let everything go and free everything. */
+/* Free everything. Nobody waits for anything any more. */
 void
 CoopDesk_Clear(struct CoopDesk* desk);
 

@@ -139,7 +139,7 @@ KindsRun_New(
     for( int i = 0; i < set->case_count; i++ )
     {
         run->hash[i] = 2166136261u;
-        CoopDesk_Await(&run->desk, set->cases[i].kind, 0, CoopParcel_Copy(set->cases[i].in), COOP_SCOPE_ROOT, 0,
+        CoopDesk_Await(&run->desk, set->cases[i].kind, 0, CoopParcel_Copy(set->cases[i].in), 0,
             &run->awaits[i]);
     }
     return run;

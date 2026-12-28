@@ -33,12 +33,7 @@ struct CoopBridge
     struct ToriPlatform_WorkerThread* thread;
     struct ToriRS_TaskQueue* sliced;
     struct ToriRS_TaskQueue* drained;
-    struct ToriRS_TaskQueue* main;
     struct CacheLibrary* library;
-    void (*land)(
-        void* user,
-        struct CoopLanding const* landing);
-    void* land_user;
     /* Who fires a job's wake. */
     struct ToriRS_TriggerOwner owner;
     struct CoopJob* jobs;
@@ -58,8 +53,6 @@ struct CoopBridge
     struct TaskOrder const* order;
     /* The row of each kind among the background queue's tasks. */
     int rows[COOP_KIND_COUNT];
-    /* The queued task that lands. */
-    struct ToriRS_Task* landing;
 };
 
 /* A task of the bridge's own. */
@@ -91,8 +84,7 @@ add_task(
     struct CoopBridge* bridge,
     struct ToriRS_TaskQueue* queue,
     struct ToriRS_TaskVTable* vtable,
-    char const* name,
-    struct ToriRS_Task** place)
+    char const* name)
 {
     struct BridgeTask* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
 
@@ -101,8 +93,6 @@ add_task(
     strcpy(self->task.name, name);
     self->bridge = bridge;
     PT_INIT(&self->pt);
-    if( place )
-        *place = &self->task;
     ToriRS_TaskQueue_Add(queue, &self->task);
     return self;
 }
@@ -118,8 +108,6 @@ bridge_task_free(struct ToriRS_Task* task)
         bridge->pulling--;
     if( self->key != 0u && CoopIdMap_Get(&bridge->reads, self->key) == self )
         CoopIdMap_Remove(&bridge->reads, self->key);
-    if( bridge->landing == task )
-        bridge->landing = NULL;
     ToriRS_IO_Drop(&self->ask, task->completed);
     CoopJob_End(&self->unpack);
     bridge->unpacking -= self->patient;
@@ -448,14 +436,14 @@ start_reads(struct CoopBridge* bridge)
 
     while( CoopStore_NextRead(store, 1, &key) )
     {
-        struct BridgeTask* const read = add_task(bridge, bridge->drained, &k_read_vtable, "CoopRead", NULL);
+        struct BridgeTask* const read = add_task(bridge, bridge->drained, &k_read_vtable, "CoopRead");
 
         read->key = key;
         CoopIdMap_Put(&bridge->reads, key, read);
     }
     for( int more = CoopStore_Unread(store, 0) - bridge->pulling; more > 0; more-- )
     {
-        add_task(bridge, bridge->sliced, &k_read_vtable, "CoopRead", NULL)->pull = 1;
+        add_task(bridge, bridge->sliced, &k_read_vtable, "CoopRead")->pull = 1;
         bridge->pulling++;
     }
 }
@@ -505,33 +493,11 @@ to_library(struct CoopBridge* bridge)
     {
         assert(bridge->library);
         if( msg.type == COOP_MSG_NEED )
-            add_task(bridge, bridge->sliced, &k_need_vtable, "CoopNeed", NULL)->msg = msg;
+            add_task(bridge, bridge->sliced, &k_need_vtable, "CoopNeed")->msg = msg;
         else if( msg.loop == 0 )
             CacheLibrary_Take(bridge->library, msg, NULL);
     }
 }
-
-/* ---- landings -------------------------------------------------------------- */
-
-static enum ToriRS_TaskStep
-land_step(
-    struct ToriRS_Task* task,
-    struct ToriRS_Pass* pass)
-{
-    struct BridgeTask* const self = (struct BridgeTask*)task;
-    struct CoopLanding landing;
-
-    (void)pass;
-    PT_BEGIN(&self->pt);
-    while( CoopDesk_Land(&self->bridge->desk, &landing) )
-    {
-        self->bridge->land(self->bridge->land_user, &landing);
-        CoopParcel_Free(landing.parcel);
-    }
-    PT_END(&self->pt);
-}
-
-static struct ToriRS_TaskVTable k_land_vtable = { .step = land_step, .free = bridge_task_free };
 
 /* ---- a turn ---------------------------------------------------------------- */
 
@@ -566,8 +532,6 @@ turn(struct CoopBridge* bridge)
     if( bridge->thread )
         ToriPlatform_WorkerThread_SetHeld(
             bridge->thread, TORIPLATFORM_WORKER_CHANNEL_COOP, hub->dispatch.loops[WORKER].held_bytes);
-    if( !bridge->landing && bridge->desk.pending_count > 0 )
-        add_task(bridge, bridge->main, &k_land_vtable, "CoopLand", &bridge->landing);
 }
 
 /* ---- the bridge ------------------------------------------------------------ */
@@ -739,7 +703,7 @@ job_start(
         job->next->prev = job;
     bridge->jobs = job;
     CoopDesk_Await(
-        &bridge->desk, kind, share, in, COOP_SCOPE_ROOT, urgent || (task && ToriRS_TaskWaited(task)), &job->await);
+        &bridge->desk, kind, share, in, urgent || (task && ToriRS_TaskWaited(task)), &job->await);
     turn(bridge);
 }
 
@@ -993,40 +957,4 @@ CoopBridge_FinishNow(
             run_waiter(job);
     }
     return 1;
-}
-
-/* ---- detaching ------------------------------------------------------------- */
-
-void
-CoopBridge_SetLanding(
-    struct CoopBridge* bridge,
-    struct ToriRS_TaskQueue* main,
-    void (*land)(
-        void* user,
-        struct CoopLanding const* landing),
-    void* user)
-{
-    assert(bridge);
-    assert(main);
-    assert(land);
-    bridge->main = main;
-    bridge->land = land;
-    bridge->land_user = user;
-}
-
-void
-CoopBridge_Detach(
-    struct CoopBridge* bridge,
-    enum CoopKind kind,
-    uint64_t share,
-    struct CoopParcel* in,
-    int scope,
-    uint64_t target,
-    int what,
-    int arg)
-{
-    assert(bridge);
-    assert(bridge->land);
-    CoopDesk_Detach(&bridge->desk, kind, share, in, scope, target, what, arg);
-    turn(bridge);
 }
