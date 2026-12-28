@@ -22,7 +22,6 @@
  */
 
 #include "asyncio.h"
-#include "cache/rscache_io.h"
 #include "cfgstore/cfgstore_disk.h"
 #include "coop/bridge/coop_bridge.h"
 #include "engine/cache_provider.h"
@@ -248,6 +247,7 @@ case_nogroup(
     int const* groups;
     int const ngroups = CfgStore_ConfigGroups(&groups);
     struct RSCache_ReferenceTable* configs;
+    struct RSCache_Dat2DiskArchive* raw;
 
     if( !lane_open(&lane, cache, profile, 0) )
         return 2;
@@ -256,9 +256,16 @@ case_nogroup(
     (void)lane_gather(&lane, &out, 60000, &waited);
     if( lane.runner.queue->head )
         return 3;
-    configs = (struct RSCache_ReferenceTable*)dat2_buildcache_reference_table_get(lane.bc, RSCACHE_DAT2_TABLE_CONFIGS);
-    if( !configs || ngroups < 2 )
+    if( !dat2_buildcache_reference_table_get(lane.bc, RSCACHE_DAT2_TABLE_CONFIGS) || ngroups < 2 )
         return 4;
+    /* The one filed is the disk's as well: a table of its own is filed instead. */
+    raw = RSCache_Dat2DiskArchiveNewLoad(lane.disk, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID,
+        RSCache_Dat2DiskTableId(lane.disk, RSCACHE_DAT2_TABLE_CONFIGS));
+    assert(raw);
+    configs = RSCache_ReferenceTableNewDecode(raw->data, raw->data_size);
+    assert(configs);
+    RSCache_Dat2DiskArchiveFree(raw);
+    dat2_buildcache_reference_table_add(lane.bc, RSCACHE_DAT2_TABLE_CONFIGS, configs);
     RSCache_ReferenceTableEdit(configs);
     RSCache_ReferenceTableSetHasArchive(configs, groups[1], false);
     printf("STRUCK group %d\n", groups[1]);
