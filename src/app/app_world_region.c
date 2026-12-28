@@ -283,7 +283,7 @@ struct Task_WorldRegion
     struct pt pt;
     struct AppWorldStream* s;
     struct AppWorldRegion* region;
-    struct CoopJob job;
+    struct SealedAnswer answer;
     int pending;
     int next_loc;
 };
@@ -313,8 +313,8 @@ region_report(struct AppWorldRegion* region)
             head->failed);
 }
 
-static void
-region_start(struct Task_WorldRegion* self)
+static struct ToriRS_Task*
+region_create(struct Task_WorldRegion* self)
 {
     struct CoopWorldRegionIn const in = {
         app_world_region_window(self->s, region_maker(self->region)) };
@@ -324,7 +324,7 @@ region_start(struct Task_WorldRegion* self)
 
     self->region->t_make_ms = WorldBuilder_TimingNowMs();
     CoopParcel_Write(parcel, at, &in, sizeof(in));
-    CoopJob_Start(self->s->app->coop, &self->task, &self->job, COOP_KIND_WORLD_REGION, 0, parcel);
+    return CreateTask_Sealed(self->s->app->coop, COOP_KIND_WORLD_REGION, 0, parcel, &self->answer);
 }
 
 /* The next few of the locs that are not here asked for; false once all of them
@@ -413,9 +413,8 @@ Task_WorldRegion_Step(
     struct Task_WorldRegion* const self = (struct Task_WorldRegion*)task;
 
     PT_BEGIN(&self->pt);
-    region_start(self);
-    TASK_AWAIT_PART(self, &self->job);
-    region_maker(self->region)->part = CoopJob_TakePart(&self->job);
+    TASK_AWAIT_TASK(self, region_create(self));
+    region_maker(self->region)->part = self->answer.part;
     /* Whatever the window, there is a region of it. */
     assert(region_maker(self->region)->part);
     region_report(region_maker(self->region));
@@ -436,7 +435,6 @@ Task_WorldRegion_Free(struct ToriRS_Task* task)
 
     if( self->pending > 0 )
         Assets_Unjoin(self->s->app->provider->assets, &self->pending);
-    CoopJob_End(&self->job);
     ToriMem_Free(ToriMem_Scene(), self);
 }
 

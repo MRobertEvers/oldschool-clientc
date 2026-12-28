@@ -21,7 +21,7 @@ struct Task_ModelLoad
     struct pt pt;
     struct CacheProvider* provider;
     int model_id;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
 static void
@@ -50,16 +50,16 @@ Task_ModelLoad_Step(
     struct CoopParcel* part;
 
     PT_BEGIN(&task->pt);
-    CoopJob_StartNow(task->provider->coop, &task->task, &task->job, COOP_KIND_MODEL_DECODE,
-        (uint64_t)task->model_id + 1u, CoopModelDecode_In(CacheProvider_Profile(task->provider), task->model_id));
-    TASK_AWAIT_PART(task, &task->job);
-    part = CoopJob_TakePart(&task->job);
+    TASK_AWAIT_TASK(task,
+        CreateTask_SealedNow(task->provider->coop, COOP_KIND_MODEL_DECODE, (uint64_t)task->model_id + 1u,
+            CoopModelDecode_In(CacheProvider_Profile(task->provider), task->model_id), &task->answer));
+    part = task->answer.part;
     if( part )
     {
         model_add(task, part);
         CoopParcel_Free(part);
     }
-    else if( CoopJob_Status(&task->job) == COOP_NOT_RESIDENT )
+    else if( task->answer.status == COOP_NOT_RESIDENT )
         ToriRS_TaskNotResident(&task->task);
     else
         TORIRS_ERR("Failed to decode model %d\n", task->model_id);
@@ -69,7 +69,6 @@ Task_ModelLoad_Step(
 static void
 Task_ModelLoad_Free(struct ToriRS_Task* task_base)
 {
-    CoopJob_End(&((struct Task_ModelLoad*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

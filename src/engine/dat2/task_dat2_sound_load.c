@@ -65,18 +65,19 @@ struct Task_Dat2SoundLoad
     int sound_id;
     struct StoreRead read;
     int record_size;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
-/* Start the render of the synth record in `archive`, for `task` to await: the
- * whole of it, or file 0 of a two-file one. 0: there is no record. */
-static int
-start_render(
+/* The render of the synth record in `archive`: the whole of it, or file 0 of a
+ * two-file one. NULL: there is no record. */
+static struct ToriRS_Task*
+create_render(
     struct Task_Dat2SoundLoad* task,
     struct RSCache_Dat2DiskArchive const* archive)
 {
     struct CacheProvider* const provider = &task->bc->base;
     struct RSCache_FileList* group = NULL;
+    struct ToriRS_Task* render = NULL;
     char const* record = archive->data;
 
     task->record_size = archive->data_size;
@@ -88,11 +89,10 @@ start_render(
         task->record_size = group->file_sizes[0];
     }
     if( task->record_size > 0 )
-        CoopJob_Start(provider->coop, &task->task, &task->job, COOP_KIND_SOUND_RENDER,
-            CoopSoundRender_Share(task->sound_id),
-            CoopSoundRender_In(CacheProvider_Profile(provider), record, task->record_size));
+        render = CreateTask_Sealed(provider->coop, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(task->sound_id),
+            CoopSoundRender_In(CacheProvider_Profile(provider), record, task->record_size), &task->answer);
     RSCache_FileListFree(group);
-    return task->record_size > 0;
+    return render;
 }
 
 /* Keep what the render gave, or say why there is nothing. Takes `part`. */
@@ -166,7 +166,7 @@ Task_Dat2SoundLoad_Step(
 {
     struct Task_Dat2SoundLoad* task = (struct Task_Dat2SoundLoad*)task_base;
     struct RSCache_Dat2DiskArchive const* archive;
-    int started;
+    struct ToriRS_Task* render;
 
     PT_BEGIN(&task->pt);
 
@@ -175,12 +175,12 @@ Task_Dat2SoundLoad_Step(
     archive = StoreRead_Dat2(&task->read);
     if( archive )
     {
-        started = start_render(task, archive);
+        render = create_render(task, archive);
         StoreRead_End(&task->read);
-        if( !started )
+        if( !render )
             PT_EXIT(&task->pt);
-        TASK_AWAIT_PART(task, &task->job);
-        install_render(task, CoopJob_TakePart(&task->job));
+        TASK_AWAIT_TASK(task, render);
+        install_render(task, task->answer.part);
         PT_EXIT(&task->pt);
     }
     StoreRead_End(&task->read);
@@ -191,11 +191,12 @@ Task_Dat2SoundLoad_Step(
             TORIRS_LOG("dat2 sound: no archive for effect %d\n", task->sound_id);
         PT_EXIT(&task->pt);
     }
-    CoopJob_Start(task->bc->base.coop, &task->task, &task->job, COOP_KIND_SAMPLE_DECODE, 0,
-        CoopSampleDecode_In(CacheProvider_Profile(&task->bc->base), RS2012_SAMPLE_SETUP_ID,
-            &(struct CoopSampleId){ .effect = 0, .id = task->sound_id }, 1));
-    TASK_AWAIT_PART(task, &task->job);
-    install_sample(task, CoopJob_TakePart(&task->job));
+    TASK_AWAIT_TASK(task,
+        CreateTask_Sealed(task->bc->base.coop, COOP_KIND_SAMPLE_DECODE, 0,
+            CoopSampleDecode_In(CacheProvider_Profile(&task->bc->base), RS2012_SAMPLE_SETUP_ID,
+                &(struct CoopSampleId){ .effect = 0, .id = task->sound_id }, 1),
+            &task->answer));
+    install_sample(task, task->answer.part);
 
     PT_END(&task->pt);
 }
@@ -203,7 +204,6 @@ Task_Dat2SoundLoad_Step(
 static void
 Task_Dat2SoundLoad_Free(struct ToriRS_Task* task_base)
 {
-    CoopJob_End(&((struct Task_Dat2SoundLoad*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

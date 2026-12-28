@@ -28,7 +28,7 @@ struct Task_Dat2SequenceLoad
     int group_table;
     int group_id;
     int file_id;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
 /*
@@ -47,19 +47,18 @@ find_record(struct Task_Dat2SequenceLoad* self)
     self->file_id = addr.group_shift ? self->seq_id & addr.file_mask : self->seq_id;
 }
 
-/* 1: the decode is under way. 0: the cache has no such record. */
-static int
-start_decode(struct Task_Dat2SequenceLoad* self)
+/* The decode of the record; NULL: the cache has no such record. */
+static struct ToriRS_Task*
+create_decode(struct Task_Dat2SequenceLoad* self)
 {
     int const at = self->group ? Dat2Group_IndexOf(self->group, self->file_id) : -1;
 
     if( at < 0 )
-        return 0;
-    CoopJob_StartNow(self->provider->coop, &self->task, &self->job, COOP_KIND_SEQUENCE_DECODE,
-        (uint64_t)self->seq_id + 1u,
+        return NULL;
+    return CreateTask_SealedNow(self->provider->coop, COOP_KIND_SEQUENCE_DECODE, (uint64_t)self->seq_id + 1u,
         CoopSequenceDecode_In(CacheProvider_Profile(self->provider), self->seq_id, Dat2Group_Member(self->group, at),
-            Dat2Group_MemberSize(self->group, at)));
-    return 1;
+            Dat2Group_MemberSize(self->group, at)),
+        &self->answer);
 }
 
 /*
@@ -92,6 +91,7 @@ Task_Dat2SequenceLoad_Step(
     struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SequenceLoad* self = (struct Task_Dat2SequenceLoad*)base;
+    struct ToriRS_Task* decode;
     struct CoopParcel* part;
 
     PT_BEGIN(&self->pt);
@@ -101,13 +101,14 @@ Task_Dat2SequenceLoad_Step(
      * OSRS layout (every sequence in one group) was a malloc per sequence in
      * the cache, per lookup. */
     TASK_AWAIT_GROUP(self, (struct Dat2BuildCache*)self->provider, self->group_table, self->group_id, self->group);
-    if( !start_decode(self) )
+    decode = create_decode(self);
+    if( !decode )
     {
         add_to_scene(self, NULL);
         PT_EXIT(&self->pt);
     }
-    TASK_AWAIT_PART(self, &self->job);
-    part = CoopJob_TakePart(&self->job);
+    TASK_AWAIT_TASK(self, decode);
+    part = self->answer.part;
     /* A loc change and its LOC_ANIM in one tick load one sequence twice: they
      * share the decode, and the first registered it. */
     if( !ToriDraw_SceneAnimationHas(self->scene, self->seq_id) )
@@ -119,7 +120,6 @@ Task_Dat2SequenceLoad_Step(
 static void
 Task_Dat2SequenceLoad_Free(struct ToriRS_Task* base)
 {
-    CoopJob_End(&((struct Task_Dat2SequenceLoad*)base)->job);
     ToriMem_Free(ToriMem_Assets(), base);
 }
 

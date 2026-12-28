@@ -47,7 +47,7 @@ struct Task_Dat2SpriteLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int sprite_id;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
 /* The sprite, decoded by a sealed task (coop/kinds/coop_sprite_decode.h). */
@@ -61,10 +61,10 @@ Task_Dat2SpriteLoad_Step(
     struct CoopParcel* part;
 
     PT_BEGIN(&task->pt);
-    CoopJob_StartNow(provider->coop, &task->task, &task->job, COOP_KIND_SPRITE_DECODE, (uint64_t)task->sprite_id + 1u,
-        CoopSpriteDecode_In(CacheProvider_Profile(provider), task->sprite_id));
-    TASK_AWAIT_PART(task, &task->job);
-    part = CoopJob_TakePart(&task->job);
+    TASK_AWAIT_TASK(task,
+        CreateTask_SealedNow(provider->coop, COOP_KIND_SPRITE_DECODE, (uint64_t)task->sprite_id + 1u,
+            CoopSpriteDecode_In(CacheProvider_Profile(provider), task->sprite_id), &task->answer));
+    part = task->answer.part;
     if( part )
     {
         /* Two loads of one sprite share the decode; the first added it. */
@@ -73,7 +73,7 @@ Task_Dat2SpriteLoad_Step(
         CoopParcel_Free(part);
         PT_EXIT(&task->pt);
     }
-    if( CoopJob_Status(&task->job) == COOP_NOT_RESIDENT )
+    if( task->answer.status == COOP_NOT_RESIDENT )
     {
         ToriRS_TaskNotResident(&task->task);
         PT_EXIT(&task->pt);
@@ -86,7 +86,6 @@ Task_Dat2SpriteLoad_Step(
 static void
 Task_Dat2SpriteLoad_Free(struct ToriRS_Task* task_base)
 {
-    CoopJob_End(&((struct Task_Dat2SpriteLoad*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

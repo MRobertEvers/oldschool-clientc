@@ -728,16 +728,101 @@ CoopJob_Start(
         queue != bridge->sliced && queue != bridge->drained);
 }
 
-void
-CoopJob_StartNow(
-    struct CoopBridge* bridge,
+/* One that answers once, as a task. */
+struct SealedTask
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct CoopBridge* bridge;
+    enum CoopKind kind;
+    uint64_t share;
+    int now;
+    struct CoopParcel* in;
+    struct SealedAnswer* answer;
+    struct CoopJob job;
+};
+
+static enum ToriRS_TaskStep
+sealed_task_step(
     struct ToriRS_Task* task,
-    struct CoopJob* job,
+    struct ToriRS_Pass* pass)
+{
+    struct SealedTask* const self = (struct SealedTask*)task;
+    struct CoopParcel* in;
+
+    (void)pass;
+    PT_BEGIN(&self->pt);
+    in = self->in;
+    self->in = NULL;
+    if( self->now )
+        job_start(self->bridge, task, &self->job, self->kind, self->share, in, 1);
+    else
+        CoopJob_Start(self->bridge, task, &self->job, self->kind, self->share, in);
+    TASK_AWAIT_PART(self, &self->job);
+    self->answer->part = CoopJob_TakePart(&self->job);
+    self->answer->status = self->answer->part ? COOP_OK : CoopJob_Status(&self->job);
+    PT_END(&self->pt);
+}
+
+static void
+sealed_task_free(struct ToriRS_Task* task)
+{
+    struct SealedTask* const self = (struct SealedTask*)task;
+
+    CoopJob_End(&self->job);
+    CoopParcel_Free(self->in);
+    ToriMem_Free(ToriMem_Assets(), task);
+}
+
+static struct ToriRS_TaskVTable k_sealed_task_vtable = { .step = sealed_task_step, .free = sealed_task_free };
+
+static struct ToriRS_Task*
+sealed_task_new(
+    struct CoopBridge* bridge,
     enum CoopKind kind,
     uint64_t share,
-    struct CoopParcel* in)
+    struct CoopParcel* in,
+    struct SealedAnswer* answer,
+    int now)
 {
-    job_start(bridge, task, job, kind, share, in, 1);
+    struct SealedTask* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
+
+    assert(self);
+    assert(bridge);
+    assert(answer);
+    assert(!answer->part);
+    self->task.vtable = &k_sealed_task_vtable;
+    snprintf(self->task.name, sizeof(self->task.name), "Make:%s", bridge->hub.here.kinds[kind].name);
+    self->bridge = bridge;
+    self->kind = kind;
+    self->share = share;
+    self->now = now;
+    self->in = in;
+    self->answer = answer;
+    PT_INIT(&self->pt);
+    return &self->task;
+}
+
+struct ToriRS_Task*
+CreateTask_Sealed(
+    struct CoopBridge* bridge,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in,
+    struct SealedAnswer* answer)
+{
+    return sealed_task_new(bridge, kind, share, in, answer, 0);
+}
+
+struct ToriRS_Task*
+CreateTask_SealedNow(
+    struct CoopBridge* bridge,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in,
+    struct SealedAnswer* answer)
+{
+    return sealed_task_new(bridge, kind, share, in, answer, 1);
 }
 
 int

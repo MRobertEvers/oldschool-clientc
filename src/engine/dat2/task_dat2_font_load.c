@@ -21,7 +21,7 @@ struct Task_Dat2FontLoad
     struct pt pt;
     struct CacheProvider* provider;
     int font_id;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
 /* The font, decoded by a sealed task (coop/kinds/coop_font_decode.h). */
@@ -34,17 +34,17 @@ Task_Dat2FontLoad_Step(
     struct CoopParcel* part;
 
     PT_BEGIN(&task->pt);
-    CoopJob_StartNow(task->provider->coop, &task->task, &task->job, COOP_KIND_FONT_DECODE,
-        (uint64_t)task->font_id + 1u, CoopFontDecode_In(CacheProvider_Profile(task->provider), task->font_id));
-    TASK_AWAIT_PART(task, &task->job);
-    part = CoopJob_TakePart(&task->job);
+    TASK_AWAIT_TASK(task,
+        CreateTask_SealedNow(task->provider->coop, COOP_KIND_FONT_DECODE, (uint64_t)task->font_id + 1u,
+            CoopFontDecode_In(CacheProvider_Profile(task->provider), task->font_id), &task->answer));
+    part = task->answer.part;
     if( part )
     {
         if( !CacheProvider_FontHas(task->provider, task->font_id) )
             CacheProvider_FontAdd(task->provider, task->font_id, CoopFontDecode_Open(part));
         CoopParcel_Free(part);
     }
-    else if( CoopJob_Status(&task->job) == COOP_NOT_RESIDENT )
+    else if( task->answer.status == COOP_NOT_RESIDENT )
         ToriRS_TaskNotResident(&task->task);
     else
         TORIRS_ERR("Failed to decode dat2 font %d\n", task->font_id);
@@ -54,7 +54,6 @@ Task_Dat2FontLoad_Step(
 static void
 Task_Dat2FontLoad_Free(struct ToriRS_Task* task_base)
 {
-    CoopJob_End(&((struct Task_Dat2FontLoad*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

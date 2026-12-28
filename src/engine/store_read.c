@@ -15,7 +15,7 @@ struct Task_StoreRead
     struct pt pt;
     struct CacheProvider* provider;
     struct StoreRead* read;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
 /* The desk's name for reading `key`, or 0 for a key too long to be one: the
@@ -34,10 +34,10 @@ Task_StoreRead_Step(
     struct Task_StoreRead* const task = (struct Task_StoreRead*)task_base;
 
     PT_BEGIN(&task->pt);
-    CoopJob_StartNow(task->provider->coop, &task->task, &task->job, COOP_KIND_ARCHIVE_READ, share_of(task->read->key),
-        CoopArchiveRead_In(&task->read->key, 1));
-    TASK_AWAIT_PART(task, &task->job);
-    task->read->answer = CoopJob_TakePart(&task->job);
+    TASK_AWAIT_TASK(task,
+        CreateTask_SealedNow(task->provider->coop, COOP_KIND_ARCHIVE_READ, share_of(task->read->key),
+            CoopArchiveRead_In(&task->read->key, 1), &task->answer));
+    task->read->answer = task->answer.part;
     if( COOP_PARCEL_READ_ROOT(task->read->answer, struct CoopArchiveBytes)->status == COOP_NOT_RESIDENT )
         ToriRS_TaskNotResident(&task->task);
     PT_END(&task->pt);
@@ -46,7 +46,6 @@ Task_StoreRead_Step(
 static void
 Task_StoreRead_Free(struct ToriRS_Task* task_base)
 {
-    CoopJob_End(&((struct Task_StoreRead*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

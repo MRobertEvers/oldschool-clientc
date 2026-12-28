@@ -341,7 +341,9 @@ struct Reader
     struct pt pt;
     struct CoopBridge* coop;
     struct CoopJob job;
+    struct SealedAnswer answer;
     int now;
+    int at;
     int samples[2];
     int* parts;
 };
@@ -356,14 +358,24 @@ reader_step(
 
     (void)pass;
     PT_BEGIN(&self->pt);
+    /* Those that somebody waits for now, each a task that answers once. */
+    for( self->at = 0; self->now && self->at < 2; self->at++ )
+    {
+        TASK_AWAIT_TASK(self,
+            CreateTask_SealedNow(self->coop, COOP_KIND_SAMPLE_DECODE, 0,
+                CoopSampleDecode_In(&g_profile, 0, &(struct CoopSampleId){ 1, self->samples[self->at] }, 1), &self->answer));
+        CHECK(self->answer.status == COOP_OK, "it ended well");
+        ++*self->parts;
+        CoopParcel_Free(self->answer.part);
+        self->answer.part = NULL;
+    }
+    if( self->now )
+        PT_EXIT(&self->pt);
     {
         struct CoopSampleId ids[2] = { { 1, self->samples[0] }, { 1, self->samples[1] } };
-        struct CoopParcel* const in = CoopSampleDecode_In(&g_profile, 0, ids, 2);
 
-        if( self->now )
-            CoopJob_StartNow(self->coop, &self->task, &self->job, COOP_KIND_SAMPLE_DECODE, 0, in);
-        else
-            CoopJob_Start(self->coop, &self->task, &self->job, COOP_KIND_SAMPLE_DECODE, 0, in);
+        CoopJob_Start(self->coop, &self->task, &self->job, COOP_KIND_SAMPLE_DECODE, 0,
+            CoopSampleDecode_In(&g_profile, 0, ids, 2));
     }
     for( ;; )
     {
@@ -510,7 +522,7 @@ struct Unpacked
     struct ToriRS_Task task;
     struct pt pt;
     struct CoopBridge* coop;
-    struct CoopJob job;
+    struct SealedAnswer answer;
     uint64_t key;
     int* size;
 };
@@ -525,10 +537,10 @@ unpacked_step(
 
     (void)pass;
     PT_BEGIN(&self->pt);
-    CoopJob_StartNow(
-        self->coop, &self->task, &self->job, COOP_KIND_ARCHIVE_READ, 0, CoopArchiveRead_In(&self->key, 1));
-    TASK_AWAIT_PART(self, &self->job);
-    part = CoopJob_TakePart(&self->job);
+    TASK_AWAIT_TASK(self,
+        CreateTask_SealedNow(
+            self->coop, COOP_KIND_ARCHIVE_READ, 0, CoopArchiveRead_In(&self->key, 1), &self->answer));
+    part = self->answer.part;
     *self->size = COOP_PARCEL_READ_ROOT(part, struct CoopArchiveBytes)->size;
     CoopParcel_Free(part);
     PT_END(&self->pt);
@@ -537,7 +549,6 @@ unpacked_step(
 static void
 unpacked_free(struct ToriRS_Task* task)
 {
-    CoopJob_End(&((struct Unpacked*)task)->job);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 

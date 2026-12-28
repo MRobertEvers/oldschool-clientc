@@ -78,7 +78,7 @@ struct Task_Dat2WorldMapGeographyLoad
     int key;
     int source_count;
     struct CoopWorldMapSource* sources;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
 /*
@@ -141,14 +141,13 @@ Task_Dat2WorldMapGeographyLoad_Step(
         (struct Task_Dat2WorldMapGeographyLoad*)task_base;
     struct CoopParcel* part;
 
-    (void)pass;
     PT_BEGIN(&task->pt);
-    CoopJob_Start(task->bc->base.coop, &task->task, &task->job, COOP_KIND_WORLDMAP_REGION,
-        (uint64_t)(uint32_t)task->key + 1u,
-        CoopWorldMapRegion_In(CacheProvider_Profile(&task->bc->base), (task->key >> 24) & 0xFF, task->sources,
-            task->source_count));
-    TASK_AWAIT_PART(task, &task->job);
-    part = CoopJob_TakePart(&task->job);
+    TASK_AWAIT_TASK(task,
+        CreateTask_Sealed(task->bc->base.coop, COOP_KIND_WORLDMAP_REGION, (uint64_t)(uint32_t)task->key + 1u,
+            CoopWorldMapRegion_In(CacheProvider_Profile(&task->bc->base), (task->key >> 24) & 0xFF, task->sources,
+                task->source_count),
+            &task->answer));
+    part = task->answer.part;
     assert(part);
     publish(task, part);
     CoopParcel_Free(part);
@@ -161,7 +160,6 @@ Task_Dat2WorldMapGeographyLoad_Free(struct ToriRS_Task* task_base)
     struct Task_Dat2WorldMapGeographyLoad* task =
         (struct Task_Dat2WorldMapGeographyLoad*)task_base;
 
-    CoopJob_End(&task->job);
     ToriMem_Free(ToriMem_Assets(), task->sources);
     ToriMem_Free(ToriMem_Assets(), task);
 }

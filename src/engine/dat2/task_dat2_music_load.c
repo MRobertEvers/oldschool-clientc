@@ -224,7 +224,7 @@ struct Task_Dat2MusicLoad
 
     /** Instruments still loading. */
     int pending;
-    struct CoopJob unpack;
+    struct SealedAnswer unpacked;
 
     /** The samples the song plays that the bank did not hold, and a job for
      *  every COOP_SAMPLES_MAX of them; `job_at` is the one being awaited. */
@@ -341,10 +341,10 @@ Task_Dat2MusicLoad_Step(
     PT_BEGIN(&task->pt);
 
     /* 1. the track itself. */
-    CoopJob_Start(task->bc->base.coop, &task->task, &task->unpack, COOP_KIND_SONG_UNPACK, 0,
-        CoopSongUnpack_In(task->song_table, task->song_id));
-    TASK_AWAIT_PART(task, &task->unpack);
-    part = CoopJob_TakePart(&task->unpack);
+    TASK_AWAIT_TASK(task,
+        CreateTask_Sealed(task->bc->base.coop, COOP_KIND_SONG_UNPACK, 0,
+            CoopSongUnpack_In(task->song_table, task->song_id), &task->unpacked));
+    part = task->unpacked.part;
     if( part )
         task->song = CoopSongUnpack_Open(part);
     else
@@ -369,8 +369,6 @@ Task_Dat2MusicLoad_Step(
             create_patch_load(
                 task->bc, task->player, task->song, i, task->rs2012_audio, &task->failed),
             &task->pending);
-    /* TASK_AWAIT_TASKS's shape, written out because that macro names its task
-     * `self` and this file names it `task`. @see task_dat2_healthbar_load.c. */
     TASK_AWAIT_TASKS(task, task->pending);
 
     /* 3. Every sample those instruments play, and the setup the pitched ones
@@ -456,7 +454,6 @@ Task_Dat2MusicLoad_Free(struct ToriRS_Task* task_base)
 
     /* A task killed mid-load still owns the song it decoded, and lets go of
      * what is still decoding. Its instruments own nothing of ours. */
-    CoopJob_End(&task->unpack);
     for( int i = 0; i < task->job_count; i++ )
         CoopJob_End(&task->jobs[i]);
     ToriMem_Free(ToriMem_Assets(), task->jobs);

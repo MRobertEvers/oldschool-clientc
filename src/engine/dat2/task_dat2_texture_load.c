@@ -28,7 +28,7 @@ struct Task_Dat2TextureLoad
     struct Dat2BuildCache* bc;
     int texture_id;
     /* The sprite-backed system's: its layers, decoded and laid over each other. */
-    struct CoopJob job;
+    struct SealedAnswer answer;
     struct StoreRead read;
     /** A program's sprites still loading. */
     int pending;
@@ -630,12 +630,12 @@ Task_Dat2TextureLoad_Step(
 
     /* 128, or 64 under [memory] lowmem=1 (the reference's low-memory mode; a
      * 128 sprite is sampled down). */
-    CoopJob_StartNow(task->bc->base.coop, &task->task, &task->job, COOP_KIND_TEXTURE_DECODE,
-        (uint64_t)task->texture_id + 1u,
-        CoopTextureDecode_In(
-            CacheProvider_Profile(&task->bc->base), def, task->bc->base.texture_size_max == 64 ? 64 : 128));
-    TASK_AWAIT_PART(task, &task->job);
-    part = CoopJob_TakePart(&task->job);
+    TASK_AWAIT_TASK(task,
+        CreateTask_SealedNow(task->bc->base.coop, COOP_KIND_TEXTURE_DECODE, (uint64_t)task->texture_id + 1u,
+            CoopTextureDecode_In(
+                CacheProvider_Profile(&task->bc->base), def, task->bc->base.texture_size_max == 64 ? 64 : 128),
+            &task->answer));
+    part = task->answer.part;
     if( part && !CacheProvider_TextureHas(&task->bc->base, task->texture_id) )
         texture_add(task, part);
     CoopParcel_Free(part);
@@ -650,7 +650,6 @@ Task_Dat2TextureLoad_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat2TextureLoad* task = (struct Task_Dat2TextureLoad*)task_base;
     StoreRead_End(&task->read);
-    CoopJob_End(&task->job);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 

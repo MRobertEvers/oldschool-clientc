@@ -5,8 +5,9 @@
  * BRIDGE between the coop runtime and the client's task queues, for as long as
  * the client's own work is asyncio tasks. It is the one place the two meet:
  *
- *   - a task on a queue starts a sealed task and parks until it gives a part
- *     (struct CoopJob, TASK_AWAIT_PART);
+ *   - a task on a queue awaits a sealed task as it does any other
+ *     (CreateTask_Sealed), or takes what it makes part by part (struct CoopJob,
+ *     TASK_AWAIT_PART);
  *   - those that are ready on this thread have their turns among the sliced queue's
  *     tasks, by age (ToriRS_TaskQueue::sealed), but one that is waited for now is run
  *     at once;
@@ -89,9 +90,46 @@ CoopBridge_Owns(
 void
 CoopBridge_CacheChanged(struct CoopBridge* bridge);
 
-/* ---- awaiting ------------------------------------------------------------- */
+/* ---- one that answers once ------------------------------------------------- */
 
-/* A sealed task that a queued task awaits: storage of the awaiting task,
+/* What it came to. `part` is the asker's to free; NULL: there is none, and
+ * `status` says why. */
+struct SealedAnswer
+{
+    struct CoopParcel* part;
+    enum CoopStatus status;
+};
+
+/*
+ * A sealed task as a task like any other: awaited with TASK_AWAIT_TASK, or
+ * started beside others with Task_Spawn. `kind` is done from `in` (taken).
+ * `share`, not 0, names the work: the same work under way is joined. `answer`
+ * is storage of the one that awaits it, written as it ends. Waited for by the
+ * main queue, or by hand on no queue, it runs here unsliced; from any other queue
+ * it is sliced, or the worker's.
+ */
+struct ToriRS_Task*
+CreateTask_Sealed(
+    struct CoopBridge* bridge,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in,
+    struct SealedAnswer* answer);
+
+/* The same, for work too small to be worth a slice, that whoever is loading
+ * something waits for: it runs at once whatever the queue, and its reads are
+ * the drained queue's. */
+struct ToriRS_Task*
+CreateTask_SealedNow(
+    struct CoopBridge* bridge,
+    enum CoopKind kind,
+    uint64_t share,
+    struct CoopParcel* in,
+    struct SealedAnswer* answer);
+
+/* ---- one that answers in parts --------------------------------------------- */
+
+/* Each part is taken as it comes (TASK_AWAIT_PART): storage of the awaiting task,
  * zeroed before its start. */
 struct CoopJob
 {
@@ -111,18 +149,6 @@ struct CoopJob
  * queue it is sliced, or the worker's. */
 void
 CoopJob_Start(
-    struct CoopBridge* bridge,
-    struct ToriRS_Task* task,
-    struct CoopJob* job,
-    enum CoopKind kind,
-    uint64_t share,
-    struct CoopParcel* in);
-
-/* The same, for work too small to be worth a slice, that whoever is loading
- * something waits for: it runs at once whatever the queue, and its reads are
- * the drained queue's. */
-void
-CoopJob_StartNow(
     struct CoopBridge* bridge,
     struct ToriRS_Task* task,
     struct CoopJob* job,

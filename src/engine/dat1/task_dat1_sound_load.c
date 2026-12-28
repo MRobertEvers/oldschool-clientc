@@ -39,7 +39,7 @@ struct Task_Dat1SoundLoad
     struct pt pt;
     struct Dat1BuildCache* bc;
     int sound_id;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
 static void
@@ -100,12 +100,12 @@ Task_Dat1SoundLoad_Step(
 
     /* Before the render: the trim moves the tone starts, which size it. */
     queue_delay = RSCache_SoundEffectTrim(bank->effects[task->sound_id]);
-    CoopJob_Start(task->bc->base.coop, &task->task, &task->job, COOP_KIND_SOUND_RENDER,
-        CoopSoundRender_Share(task->sound_id),
-        CoopSoundRender_InTrimmed(
-            CacheProvider_Profile(&task->bc->base), bank->effects[task->sound_id], queue_delay));
-    TASK_AWAIT_PART(task, &task->job);
-    install_render(task, CoopJob_TakePart(&task->job));
+    TASK_AWAIT_TASK(task,
+        CreateTask_Sealed(task->bc->base.coop, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(task->sound_id),
+            CoopSoundRender_InTrimmed(
+                CacheProvider_Profile(&task->bc->base), bank->effects[task->sound_id], queue_delay),
+            &task->answer));
+    install_render(task, task->answer.part);
 
     PT_END(&task->pt);
 }
@@ -113,7 +113,6 @@ Task_Dat1SoundLoad_Step(
 static void
 Task_Dat1SoundLoad_Free(struct ToriRS_Task* task_base)
 {
-    CoopJob_End(&((struct Task_Dat1SoundLoad*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
