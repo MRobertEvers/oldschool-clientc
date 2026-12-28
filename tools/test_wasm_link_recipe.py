@@ -7,7 +7,8 @@ into $(OBJ_DIR), and runs tools/wasm_func_size_check.py. The makefile has no
 module leaves a complete torirs.js newer than its objects: the next make calls
 it up to date and ships a module whose function sizes were never checked.
 A build that fails BEFORE the link must leave none either: `all` deletes the
-module then, so what is served is never the last one that linked.
+module then, and `make web` when the servers it builds first fail, so what is
+served is never the last one that linked.
 That happened to the map move: a command-line LDFLAGS drops
 --emit-symbol-map, emcc writes no map, `mv` failed, and the module stayed.
 
@@ -86,18 +87,18 @@ def environment():
     return env
 
 
-def command(tmp, stub, extra, dry=False, goal=None):
+def command(tmp, stub, extra, dry=False, goal=None, platform=("PLATFORM=web", "OPT=1")):
     target = os.path.join(tmp, "out", "torirs.js")
     return ["make", "-C", SRC] + (["-n"] if dry else []) + [
-        "PLATFORM=web", "OPT=1", "OBJS=", "OBJVERIFY_SKIP=1",
+        *(platform or ()), "OBJS=", "OBJVERIFY_SKIP=1",
         "CC=" + stub, "PLATFORM_CC=" + stub,
         "PLATFORM_OBJ_BASE=" + os.path.join(tmp, "obj"),
         "PLATFORM_TARGET=" + target,
     ] + extra + [goal or target]
 
 
-def make(tmp, stub, extra, dry=False, goal=None):
-    r = subprocess.run(command(tmp, stub, extra, dry, goal), capture_output=True, text=True,
+def make(tmp, stub, extra, dry=False, goal=None, **where):
+    r = subprocess.run(command(tmp, stub, extra, dry, goal, **where), capture_output=True, text=True,
                        env=environment())
     return r.returncode, r.stdout + r.stderr
 
@@ -206,6 +207,13 @@ def run_cases(tmp):
     check(code != 0, "make fails")
     for path in old:
         check(not os.path.exists(path), "no old %s left" % os.path.basename(path))
+
+    print("case: `web` whose servers fail to compile, before the module -> the same")
+    for goal in ("web", "web-debug"):
+        plant()
+        code, out = make(tmp, broken, [], goal=goal, platform=None)
+        check(code != 0, "make %s fails" % goal)
+        check(not any(os.path.exists(path) for path in old), "no old module left")
 
     print("case: `all` interrupted while it compiles -> the same")
     if os.name == "posix":

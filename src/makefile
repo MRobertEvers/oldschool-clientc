@@ -2351,7 +2351,15 @@ web-script-panel: script-grammars
 	@cp $(REPO_ROOT)/tools/tree-sitter-runescript/queries/highlights.scm $(REPO_ROOT)/build-web/script/runescript.highlights.scm
 	@cp $(REPO_ROOT)/tools/tree-sitter-runeconfig/queries/highlights.scm $(REPO_ROOT)/build-web/script/runeconfig.highlights.scm
 
-web: servers web-script-panel
+# What comes before the module: when it fails, the module of the build before goes as
+# when the module's own build does (the web lane's `all`).
+WEB_FIRST = @trap : INT HUP; $(MAKE) --no-print-directory web-first || { \
+	$(MAKE) --no-print-directory PLATFORM=web web-module-drop; exit 1; }
+.PHONY: web-first
+web-first: servers web-script-panel
+
+web:
+	$(WEB_FIRST)
 	$(MAKE) PLATFORM=web OPT=1 MEMTRACE=$(MEMTRACE) all
 	@cp $(WEB_ASSETS) $(REPO_ROOT)/build-web/
 	@mkdir -p $(REPO_ROOT)/build-web/plugin_chrome/skin
@@ -2368,7 +2376,8 @@ web: servers web-script-panel
 	@echo "built $(REPO_ROOT)/build-web/torirs.js â run it with:"
 	@echo "  ./src/build/io_server --manifest <boot.ini> --root build-web"
 
-web-debug: servers web-script-panel
+web-debug:
+	$(WEB_FIRST)
 	$(MAKE) PLATFORM=web OPT=0 MEMTRACE=$(MEMTRACE) all
 	@cp $(WEB_ASSETS) $(REPO_ROOT)/build-web/
 	@mkdir -p $(REPO_ROOT)/build-web/plugin_chrome/skin
