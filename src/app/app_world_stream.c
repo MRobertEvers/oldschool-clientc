@@ -66,6 +66,8 @@ struct AppWorldZone
     /* The region it was begun as a zone of, and where in it. */
     WorldStreamId region;
     int place;
+    /* It is an edit's (app_world_edit.c). */
+    bool edited;
     /* From its making until it is on its elements; NULL: there is nothing to make. */
     struct AppWorldZoneMaking* making;
     uint64_t content;
@@ -355,6 +357,7 @@ stream_make(
     zone->region = command->region;
     zone->place = app_world_region_place(region, command->zone_x, command->zone_z);
     assert(zone->place >= 0);
+    zone->edited = region->patch != NULL;
     app_world_region_read_by(s, zone->region, zone->place);
     source = app_world_region_source(region, zone->place, &in.zone);
     if( source->reader.zone_first[in.zone] == source->reader.zone_first[in.zone + 1] )
@@ -553,7 +556,7 @@ stream_show(
             zone->landed = true;
             app_world_region_read_done(s, zone->region);
         }
-        if( app_world_region_named(s, zone->region)->patch && zone->zone != TORIDRAW_ZONE_ID_NONE )
+        if( zone->edited && zone->zone != TORIDRAW_ZONE_ID_NONE )
             stream_carry_animations(s->app->scene, zone->zone);
         ToriDraw_SceneZoneShow(
             s->app->scene,
