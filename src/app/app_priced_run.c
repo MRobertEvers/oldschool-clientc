@@ -50,6 +50,21 @@ App_SlicesWork(struct App const* app)
     return !App_FrameLocked(app) || app->slice.priced;
 }
 
+int
+App_TimeCounted(struct App const* app)
+{
+    assert(app);
+    return app->slice.priced;
+}
+
+uint64_t
+App_CountedMs(struct App const* app)
+{
+    assert(app);
+    assert(app->slice.priced);
+    return app->slice.prices.now_ns / 1000000u;
+}
+
 uint64_t
 app_slice_clock_us(struct App const* app)
 {

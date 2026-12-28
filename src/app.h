@@ -3443,6 +3443,13 @@ App_FrameOpen(
 int
 App_SlicesWork(struct App const* app);
 
+/** Is this run's time priced, and that time in milliseconds: whatever the wall clock
+ *  would decide in such a run is to be asked of this one. */
+int
+App_TimeCounted(struct App const* app);
+uint64_t
+App_CountedMs(struct App const* app);
+
 /** The frame's own work is done: when its sliced work is to end. `next_frame_us`,
  *  when the next one is due, unless the run's time is priced. */
 uint64_t

@@ -262,18 +262,29 @@ group_account(
     }
 }
 
-/* TORIRS_REPLAY_MAP_WAIT=0: see the REBUILD hand-out below. */
-static int
-replay_map_wait_off(void)
+/* TORIRS_REPLAY_MAP_WAIT=<milliseconds>[@<tick>]: how long the map-build barrier holds
+ * after the REBUILD of that tick, or of every one; 0, not at all (the REBUILD hand-out
+ * below). In a run whose time is counted each length lets the packets behind a REBUILD
+ * come at another point of the build, the same one every time. */
+static uint64_t
+replay_map_wait_ms(int rebuild_tick)
 {
-    static int off = -1;
+    static int read;
+    static int ms = REPLAY_MAP_WAIT_MS;
+    static int only = -1;
 
-    if( off < 0 )
+    if( !read )
     {
-        char const* value = getenv("TORIRS_REPLAY_MAP_WAIT");
-        off = value && value[0] == '0' ? 1 : 0;
+        char const* const value = getenv("TORIRS_REPLAY_MAP_WAIT");
+        char const* const at = value ? strchr(value, '@') : NULL;
+
+        read = 1;
+        if( value && value[0] >= '0' && value[0] <= '9' )
+            ms = atoi(value);
+        if( at )
+            only = atoi(at + 1);
     }
-    return off;
+    return (uint64_t)(only < 0 || only == rebuild_tick ? ms : REPLAY_MAP_WAIT_MS);
 }
 
 /* The first tick none of whose packets has been handed out. */
@@ -1668,11 +1679,11 @@ ReplayScrub_Advance(
         chase_sched_end(scrub);
     /* Past the bound on the wall clock and, for a frame-clocked client, in
      * its frames too (seek_stalled says why both). */
-    if( scrub->wait_map && !scrub->map_built && wall_ms - scrub->wait_since_ms > REPLAY_MAP_WAIT_MS &&
-        (!scrub->frames_clocked || scrub->frame_ms - scrub->wait_since_frame_ms > REPLAY_MAP_WAIT_MS) )
+    if( scrub->wait_map && !scrub->map_built && wall_ms - scrub->wait_since_ms > replay_map_wait_ms(scrub->wait_tick) &&
+        (!scrub->frames_clocked || scrub->frame_ms - scrub->wait_since_frame_ms > replay_map_wait_ms(scrub->wait_tick)) )
     {
-        TORIRS_ERR("replay: no MAP_BUILD_COMPLETE %d s after the tick %d rebuild; playing on\n",
-                   REPLAY_MAP_WAIT_MS / 1000, scrub->wait_tick);
+        TORIRS_ERR("replay: no MAP_BUILD_COMPLETE %d ms after the tick %d rebuild; playing on\n",
+                   (int)replay_map_wait_ms(scrub->wait_tick), scrub->wait_tick);
         scrub->map_built = 1;
     }
     /* The barrier holds the clock too: the time the client spends building
@@ -1991,7 +2002,7 @@ ReplayScrub_Next(
              * the recording's clock, as the server sent them, instead of
              * waiting for the client's MAP_BUILD_COMPLETE -- the traffic a
              * rebuild's window really has. */
-            if( replay_map_wait_off() )
+            if( replay_map_wait_ms(f->tick) == 0u )
             {
                 scrub->client_scene_frame = out->frame;
                 return REPLAY_NEXT_FRAME;

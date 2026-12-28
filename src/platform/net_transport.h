@@ -142,6 +142,13 @@ int NetTransport_IsReplay(struct NetTransport const* t);
 #define NET_TRANSPORT_REPLAY_MAX_STEP_MS 1000
 void NetTransport_ReplayClock(struct NetTransport* t, unsigned long long world_ms);
 
+/** What the replay's waits for the client are bounded by -- a rebuild that never
+ *  ends, a seek that stands still -- is this clock from now on, handed over every
+ *  frame before the poll, and not the wall's. For a run whose own time is counted
+ *  (App_CountedMs): which packets come while a world is being built must not be the
+ *  machine's choice in it. */
+void NetTransport_ReplayWaitClock(struct NetTransport* t, unsigned long long wait_ms);
+
 /** Unlocked: play as fast as the client runs, the recording's gaps kept in
  *  cycles. Locked (the default): at the recording's own pace. Switchable at
  *  any time; the clock does not jump. */

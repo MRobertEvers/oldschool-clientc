@@ -240,6 +240,9 @@ struct NetTransportReplay
      *  left it. */
     unsigned long long world_now;
     unsigned long long world_last;
+    /** NetTransport_ReplayWaitClock, once one was handed over. */
+    int wait_counted;
+    unsigned long long wait_ms;
 };
 
 static struct NetTransportVTable const k_replay_vtable;
@@ -718,12 +721,19 @@ restart_session(
     emit_status(self, bus, TORIRS_NET_STATUS_DISCONNECTED);
 }
 
+/* The clock of the scrubber's bounds, not the playhead's. */
+static uint64_t
+wait_now(struct NetTransportReplay const* self)
+{
+    return self->wait_counted ? self->wait_ms : PlatformWindow_Ticks64();
+}
+
 static void
 play(
     struct NetTransportReplay* self,
     struct ToriRS_CmdBus* bus)
 {
-    uint64_t const wall = PlatformWindow_Ticks64(); /* the scrubber's watchdog, not the playhead */
+    uint64_t const wall = wait_now(self);
     /* The playhead moves by the world's step: the game clock has decided
      * whether that is the cycles, the wall or nothing at all. */
     uint64_t const step = self->world_now > self->world_last ? self->world_now - self->world_last : 0;
@@ -889,7 +899,7 @@ replay_poll(
     assert(net);
     assert(bus);
     self->polls++;
-    ReplayScrub_Wall(self->scrub, PlatformWindow_Ticks64());
+    ReplayScrub_Wall(self->scrub, wait_now(self));
 
     /* 1. client -> "server" */
     while( ToriRS_Network_PopOut(net, &header, payload) )
@@ -1153,6 +1163,17 @@ NetTransport_IsReplay(struct NetTransport const* t)
 {
     assert(t);
     return t->vtable == &k_replay_vtable;
+}
+
+void
+NetTransport_ReplayWaitClock(
+    struct NetTransport* t,
+    unsigned long long wait_ms)
+{
+    struct NetTransportReplay* const self = as_replay(t);
+
+    self->wait_counted = 1;
+    self->wait_ms = wait_ms;
 }
 
 void

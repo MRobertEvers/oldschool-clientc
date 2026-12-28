@@ -201,7 +201,11 @@ frame_input(struct MainHost* host, struct MainFrame* f)
             /* The world's clock, the game clock's decision alone, handed
              * over before the poll that may tick it. */
             if( host->rsprox_replay.path )
+            {
                 NetTransport_ReplayClock(host->sock, GameClock_WorldMs(&host->clock));
+                if( App_TimeCounted(&host->app) )
+                    NetTransport_ReplayWaitClock(host->sock, App_CountedMs(&host->app));
+            }
             else if( NetTransport_IsEmbed(host->sock) )
             {
                 /* A frame-locked client's world dates itself by its ticks
