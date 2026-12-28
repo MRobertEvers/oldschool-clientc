@@ -1096,7 +1096,11 @@ app_world_stream_region_made(struct App* app)
 {
     struct AppWorldStream* const s = app_world_stream_of(app, WORLDVIEW_ROOT);
 
-    return app_world_region_named(s, s->wanted)->units > 0;
+    /* None, until the stream has it begun. */
+    for( int i = 0; i < APP_WORLD_REGIONS_MAX; i++ )
+        if( s->regions[i] && s->regions[i]->id == s->wanted )
+            return s->regions[i]->units > 0;
+    return false;
 }
 
 void
