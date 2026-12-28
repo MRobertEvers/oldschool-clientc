@@ -74,17 +74,6 @@ overlaymap_set_overlay(
     overlaymap->ids[overlaymap_coord_idx(overlaymap, x, z, level)] = (uint16_t)(overlay_id + 1);
 }
 
-void
-overlaymap_clear(
-    struct Overlaymap* overlaymap,
-    int x,
-    int z,
-    int level)
-{
-    assert(overlaymap);
-    overlaymap->ids[overlaymap_coord_idx(overlaymap, x, z, level)] = 0;
-}
-
 int
 overlaymap_overlay(
     struct Overlaymap* overlaymap,

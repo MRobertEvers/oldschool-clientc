@@ -51,14 +51,6 @@ overlaymap_set_overlay(
     int level,
     int overlay_id);
 
-/* Back to no overlay, as a fresh map holds. */
-void
-overlaymap_clear(
-    struct Overlaymap* overlaymap,
-    int x,
-    int z,
-    int level);
-
 /* The tile's overlay flotype id, or -1. */
 int
 overlaymap_overlay(
