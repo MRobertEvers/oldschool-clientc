@@ -3821,6 +3821,7 @@ void
 app_slice_early(struct App* app)
 {
     assert(app);
+    app_rebuild_rig_walk(app);
     app->slice.commit_frame = g_app_commit_this_frame;
     g_app_commit_this_frame = 0;
     if( App_FrameLocked(app) )

@@ -717,3 +717,58 @@ app_rebuild_rig_tick(struct App* app)
         (unsigned long long)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
     TORIRS_REPORT("%s", line);
 }
+
+/*
+ * TORIRS_WORLD_JOB_WALK="<zone_x>,<zone_z>;..." with TORIRS_WORLD_JOB_WALK_EVERY
+ * (frames, default 120): in a world with no server, the REBUILD_NORMALs of a
+ * player walking or teleporting through those centre zones, one each period,
+ * by the path a packet takes. The way to put a cache whose server is not at
+ * hand through rebuilds. Ends the run after the last (TORIRS_MAX_FRAMES).
+ */
+void
+app_rebuild_rig_walk(struct App* app)
+{
+    static char const* at;
+    static long every = -1;
+    static long frames;
+    int chunks[18];
+    int count = 0;
+    int zone_x;
+    int zone_z;
+    int background;
+
+    assert(app);
+    if( every < 0 )
+    {
+        at = getenv("TORIRS_WORLD_JOB_WALK");
+        every = getenv("TORIRS_WORLD_JOB_WALK_EVERY") ? atol(getenv("TORIRS_WORLD_JOB_WALK_EVERY"))
+                                                      : 120;
+        if( every <= 0 )
+            every = 1;
+    }
+    if( !at || !at[0] || !app->world || !app->world->load_complete ||
+        frames++ % every != every - 1 )
+        return;
+    if( sscanf(at, "%d,%d", &zone_x, &zone_z) != 2 )
+    {
+        TORIRS_LOG("rebuild_rig: TORIRS_WORLD_JOB_WALK: no zone at '%s'\n", at);
+        at = NULL;
+        return;
+    }
+    at = strchr(at, ';') ? strchr(at, ';') + 1 : NULL;
+    for( int x = (zone_x - 6) / 8; x <= (zone_x + 6) / 8; x++ )
+        for( int z = (zone_z - 6) / 8; z <= (zone_z + 6) / 8 && count < 9; z++ )
+        {
+            chunks[count * 2] = x;
+            chunks[count * 2 + 1] = z;
+            count++;
+        }
+    if( App_WorldJobPending(app) )
+        App_WorldJobSupersede(app);
+    background = App_WorldJobWanted(app);
+    if( !App_WorldRebuildBegin(app, zone_x, zone_z, 1, background) )
+        return;
+    assert(background);
+    TORIRS_REPORT("rebuild_rig: walk to zone %d,%d\n", zone_x, zone_z);
+    App_WorldJobStart(app, chunks, count, zone_x, zone_z, NULL);
+}

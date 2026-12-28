@@ -1229,6 +1229,8 @@ app_rebuild_rig_ended(
     int committed);
 void
 app_rebuild_rig_tick(struct App* app);
+void
+app_rebuild_rig_walk(struct App* app);
 /* A background rebuild's swap: the zone packets its window held for the
  * root apply now, in arrival order, as a blocking rebuild applies them in
  * the pump (app_tasks_locs.c). */
