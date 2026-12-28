@@ -25,10 +25,10 @@ CoopArchiveRead_In(
 
 /* A part is the store's answer (coop_archive_bytes.h). It may be another's
  * too: it is only read. */
-enum CoopStep
+enum ToriRS_TaskStep
 CoopArchiveRead_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopArchiveRead_Step(struct CoopSealed* self);
 
 struct CoopArchiveReadState

@@ -78,10 +78,10 @@ CoopSoundRender_InTrimmed(
     struct RSCache_SoundEffect const* effect,
     int queue_delay);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSoundRender_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSoundRender_Step(struct CoopSealed* self);
 
 void

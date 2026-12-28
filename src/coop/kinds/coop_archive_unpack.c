@@ -13,7 +13,7 @@ key_of(struct CoopArchiveBytes const* stored)
     return stored->is_keyed ? (uint32_t const*)stored->key : NULL;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopArchiveUnpack_Begin(struct CoopSealed* self)
 {
     struct CoopArchiveUnpackState* const state = self->state;
@@ -51,7 +51,7 @@ take(
     return archive;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopArchiveUnpack_Step(struct CoopSealed* self)
 {
     struct CoopArchiveUnpackState* const state = self->state;
@@ -59,21 +59,21 @@ CoopArchiveUnpack_Step(struct CoopSealed* self)
     struct RSCache_Dat2DiskArchive* archive;
 
     if( status == RSCACHE_UNPACK_FAIL )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     if( status == RSCACHE_UNPACK_MORE )
     {
         self->left -= self->work < self->left ? self->work : self->left;
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     }
     archive = take(self, state);
     if( !self->away )
     {
         self->emit = CoopArchiveBytes_Lend(archive);
-        return COOP_STEP_DONE;
+        return TORIRS_STEP_DONE;
     }
     self->emit = CoopArchiveBytes_New(archive);
     RSCache_Dat2DiskArchiveFree(archive);
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 void

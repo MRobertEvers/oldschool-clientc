@@ -202,13 +202,11 @@ trace_unit(
 }
 
 static char const*
-step_name(enum CoopStep step)
+step_name(enum ToriRS_TaskStep step)
 {
-    if( step == COOP_STEP_MORE )
+    if( step == TORIRS_STEP_MORE )
         return "more";
-    if( step == COOP_STEP_WAIT || step == COOP_STEP_WAIT_KEPT )
-        return "wait";
-    return step == COOP_STEP_DONE ? "done" : "error";
+    return step == TORIRS_STEP_WAIT ? "wait" : "done";
 }
 
 /* A unit of `run`; the unpacking among them is counted for a long frame. */

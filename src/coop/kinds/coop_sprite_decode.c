@@ -94,16 +94,16 @@ CoopSpriteDecode_Open(struct CoopParcel const* part)
     return sprite;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSpriteDecode_Begin(struct CoopSealed* self)
 {
     struct CoopSpriteDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSpriteDecodeIn);
 
     CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->sprite_id));
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSpriteDecode_Step(struct CoopSealed* self)
 {
     struct CoopSpriteDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSpriteDecodeIn);
@@ -111,15 +111,15 @@ CoopSpriteDecode_Step(struct CoopSealed* self)
     struct RSCache profile;
 
     if( self->answers[0].status != COOP_OK )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     profile = CoopProfile_Bind(&in->profile);
     pack = RSCache_Dat2SpritePackNewDecodeProfile(&profile,
         (unsigned char const*)CoopArchiveBytes_Data(self->answers[0].parcel),
         COOP_PARCEL_READ_ROOT(self->answers[0].parcel, struct CoopArchiveBytes)->size,
         RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     if( !pack )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     self->emit = new_part(pack, in->sprite_id);
     RSCache_Dat2SpritePackFree(pack);
-    return self->emit ? COOP_STEP_DONE : COOP_STEP_FAIL;
+    return self->emit ? TORIRS_STEP_DONE : CoopSealed_Fail(self);
 }

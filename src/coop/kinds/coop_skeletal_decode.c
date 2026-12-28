@@ -172,7 +172,7 @@ input_of(struct CoopSealed const* self)
     return COOP_PARCEL_READ_ROOT(self->in, struct CoopSkeletalDecodeIn);
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 unpack(struct CoopSealed* self)
 {
     struct CoopSkeletalDecodeState* const state = self->state;
@@ -183,7 +183,7 @@ unpack(struct CoopSealed* self)
         struct CoopArchiveBytes const* head;
 
         if( self->answers[0].status != COOP_OK )
-            return COOP_STEP_FAIL;
+            return CoopSealed_Fail(self);
         head = COOP_PARCEL_READ_ROOT(self->answers[0].parcel, struct CoopArchiveBytes);
         state->unpack = RSCache_UnpackBegin(
             (uint8_t const*)CoopArchiveBytes_Data(self->answers[0].parcel), (size_t)head->size, NULL);
@@ -191,11 +191,11 @@ unpack(struct CoopSealed* self)
     status = RSCache_UnpackStep(state->unpack, self->work);
     if( status == RSCACHE_UNPACK_DONE )
         state->stage = STAGE_READ;
-    return status == RSCACHE_UNPACK_FAIL ? COOP_STEP_FAIL : COOP_STEP_MORE;
+    return status == RSCACHE_UNPACK_FAIL ? CoopSealed_Fail(self) : TORIRS_STEP_MORE;
 }
 
 /* The file of the group that is this animation. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 read_group(struct CoopSealed* self)
 {
     struct CoopSkeletalDecodeState* const state = self->state;
@@ -213,13 +213,13 @@ read_group(struct CoopSealed* self)
         RSCACHE_FREE(state->unpacked);
         state->unpacked = NULL;
         if( !state->files )
-            return COOP_STEP_FAIL;
+            return CoopSealed_Fail(self);
         file = state->files->files[in->file_index];
         size = state->files->file_sizes[in->file_index];
     }
     state->decode = RSCache_Dat2AnimMayaDecodeBegin(in->group << 16, file, size, in->ticks);
     state->stage = STAGE_DECODE;
-    return state->decode ? COOP_STEP_MORE : COOP_STEP_FAIL;
+    return state->decode ? TORIRS_STEP_MORE : CoopSealed_Fail(self);
 }
 
 static void
@@ -231,31 +231,31 @@ drop_unpacked(struct CoopSkeletalDecodeState* state)
     state->files = NULL;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 decode(struct CoopSealed* self)
 {
     struct CoopSkeletalDecodeState* const state = self->state;
 
     if( !RSCache_Dat2AnimMayaDecodeStep(state->decode, self->work) )
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     state->maya = RSCache_Dat2AnimMayaDecodeTake(state->decode);
     RSCache_Dat2AnimMayaDecodeFree(state->decode);
     state->decode = NULL;
     drop_unpacked(state);
     state->stage = STAGE_RIG;
     CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SKELETONS, state->maya->base_id));
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
 /* The rig is the tail of the framemap, whose head says which faces fade. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 begin_bake(struct CoopSealed* self)
 {
     struct CoopSkeletalDecodeState* const state = self->state;
     struct RSCache_Dat2DiskArchive archive;
 
     if( self->answers[0].status != COOP_OK )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     archive = CoopArchiveBytes_Archive(
         self->answers[0].parcel, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SKELETONS, state->maya->base_id));
     state->framemap = RSCache_Dat2FramemapNewFromArchiveProfile(&state->profile, &archive, state->maya->base_id);
@@ -264,10 +264,10 @@ begin_bake(struct CoopSealed* self)
                                    state->framemap, input_of(self)->ticks)
                              : NULL;
     state->stage = STAGE_BAKE;
-    return state->make ? COOP_STEP_MORE : COOP_STEP_FAIL;
+    return state->make ? TORIRS_STEP_MORE : CoopSealed_Fail(self);
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSkeletalDecode_Begin(struct CoopSealed* self)
 {
     struct CoopSkeletalDecodeState* const state = self->state;
@@ -276,10 +276,10 @@ CoopSkeletalDecode_Begin(struct CoopSealed* self)
     state->stage = STAGE_UNPACK;
     CoopSealed_Ask(self,
         CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT2_STORED, RSCACHE_DAT2_TABLE_ANIMAYAS, input_of(self)->group));
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSkeletalDecode_Step(struct CoopSealed* self)
 {
     struct CoopSkeletalDecodeState* const state = self->state;
@@ -297,21 +297,21 @@ CoopSkeletalDecode_Step(struct CoopSealed* self)
     case STAGE_BAKE:
         if( ToriDraw_SkeletalMakeStep(state->make, self->work) )
             state->stage = STAGE_HEAD;
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     case STAGE_HEAD:
     {
         struct ToriDraw_SkeletalAnim const* const head = ToriDraw_SkeletalMakeHead(state->make);
         self->emit = CoopFlat_New(put_head, head, sizeof(*head));
         state->stage = STAGE_PALETTE;
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     }
     case STAGE_PALETTE:
         if( lay_track(self, TORIDRAW_SKELETAL_TRACK_PALETTE) )
             state->stage = STAGE_LOCALS;
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     default:
         assert(state->stage == STAGE_LOCALS);
-        return lay_track(self, TORIDRAW_SKELETAL_TRACK_LOCALS) ? COOP_STEP_DONE : COOP_STEP_MORE;
+        return lay_track(self, TORIDRAW_SKELETAL_TRACK_LOCALS) ? TORIRS_STEP_DONE : TORIRS_STEP_MORE;
     }
 }
 

@@ -51,10 +51,10 @@ CoopSkeletalDecode_TakePart(
     int number,
     struct ToriDraw_SkeletalAnim** anim);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSkeletalDecode_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSkeletalDecode_Step(struct CoopSealed* self);
 
 void

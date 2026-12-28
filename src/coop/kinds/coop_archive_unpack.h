@@ -19,10 +19,10 @@ struct CoopArchiveUnpackState
     struct RSCache_Unpack* unpack;
 };
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopArchiveUnpack_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopArchiveUnpack_Step(struct CoopSealed* self);
 
 void

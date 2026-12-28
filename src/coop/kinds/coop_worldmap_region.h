@@ -83,10 +83,10 @@ CoopWorldMapRegion_In(
 struct RSCache_WorldMapGeography*
 CoopWorldMapRegion_Open(struct CoopParcel const* part);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldMapRegion_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldMapRegion_Step(struct CoopSealed* self);
 
 void

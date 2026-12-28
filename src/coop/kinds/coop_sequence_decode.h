@@ -44,10 +44,10 @@ CoopSequenceDecode_In(
 struct ToriDraw_Animation*
 CoopSequenceDecode_Open(struct CoopParcel const* part);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSequenceDecode_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSequenceDecode_Step(struct CoopSealed* self);
 
 void

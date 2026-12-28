@@ -82,7 +82,7 @@ struct ModelState
     void* held;
 };
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 model_begin(struct CoopSealed* self)
 {
     struct ModelState* const state = self->state;
@@ -90,10 +90,10 @@ model_begin(struct CoopSealed* self)
     state->step = 1;
     state->held = ToriMem_Alloc(ToriMem_Assets(), 100);
     CoopSealed_Ask(self, KEY_MODEL + number_of(self->in));
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 model_step(struct CoopSealed* self)
 {
     struct ModelState* const state = self->state;
@@ -104,16 +104,16 @@ model_step(struct CoopSealed* self)
 
     state->step++;
     if( self->answers[0].status != COOP_OK )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     /* The answer stays while it works. */
     state->hash = mix(state->hash, COOP_PARCEL_READ_ROOT(self->answers[0].parcel, uint32_t)[state->step & 255]);
     if( state->step < (model % 4u == 0u ? 20 : 3) )
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     at = CoopLayout_Add(&layout, sizeof(out));
     self->emit = CoopParcel_New(&layout);
     out = (struct ModelOut){ model, state->hash };
     CoopParcel_Write(self->emit, at, &out, sizeof(out));
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 static void
@@ -131,16 +131,16 @@ struct BuildState
 
 /* The squares in one ask, what they name in a second, then the ground (part 0)
  * and a zone a part. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 build_begin(struct CoopSealed* self)
 {
     ((struct BuildState*)self->state)->step = 1;
     for( uint32_t i = 0; i < SQUARES; i++ )
         CoopSealed_Ask(self, 1u + number_of(self->in) * 3u + i);
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 build_step(struct CoopSealed* self)
 {
     struct BuildState* const state = self->state;
@@ -153,7 +153,7 @@ build_step(struct CoopSealed* self)
             memcpy(state->height[i], COOP_PARCEL_READ_ROOT(self->answers[i].parcel, uint32_t), sizeof(state->height[i]));
         for( int i = 0; i < 6; i++ )
             CoopSealed_Ask(self, KEY_MODEL + state->height[i][0] % 23u);
-        return COOP_STEP_WAIT;
+        return TORIRS_STEP_WAIT;
     }
     if( step == 2 )
     {
@@ -166,7 +166,7 @@ build_step(struct CoopSealed* self)
             tiles[i] = mix(state->height[i % SQUARES][i], state->locs);
         self->emit = CoopParcel_New(&layout);
         CoopParcel_Write(self->emit, at, tiles, sizeof(tiles));
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     }
     {
         int const zone = step - 3;
@@ -182,7 +182,7 @@ build_step(struct CoopSealed* self)
             hash = mix(hash, state->height[(zone + i) % SQUARES][i & 255]);
             COOP_PARCEL_AT(self->emit, words, uint32_t)[i] = hash;
         }
-        return zone + 1 == ZONES ? COOP_STEP_DONE : COOP_STEP_MORE;
+        return zone + 1 == ZONES ? TORIRS_STEP_DONE : TORIRS_STEP_MORE;
     }
 }
 
@@ -205,20 +205,20 @@ static struct CoopSealedKind const k_kinds[KINDS] = {
 };
 
 /* The same on a worker that has not got everything. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 model_step_lacking(struct CoopSealed* self)
 {
     struct ModelState const* const state = self->state;
 
-    return state->step == 1 && number_of(self->in) % 5u == 0u ? COOP_STEP_LACKS : model_step(self);
+    return state->step == 1 && number_of(self->in) % 5u == 0u ? CoopSealed_Lacks(self) : model_step(self);
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 build_step_lacking(struct CoopSealed* self)
 {
     struct BuildState const* const state = self->state;
 
-    return state->step == 4 && number_of(self->in) % 2u == 0u ? COOP_STEP_LACKS : build_step(self);
+    return state->step == 4 && number_of(self->in) % 2u == 0u ? CoopSealed_Lacks(self) : build_step(self);
 }
 
 static struct CoopSealedKind const k_lacking_kinds[KINDS] = {

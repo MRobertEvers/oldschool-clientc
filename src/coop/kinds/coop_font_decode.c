@@ -52,17 +52,17 @@ CoopFontDecode_Open(struct CoopParcel const* part)
     return CoopFlat_Open(part, memory);
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopFontDecode_Begin(struct CoopSealed* self)
 {
     struct CoopFontDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopFontDecodeIn);
 
     CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_FONTS, in->font_id));
     CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->font_id));
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopFontDecode_Step(struct CoopSealed* self)
 {
     struct CoopFontDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopFontDecodeIn);
@@ -74,16 +74,16 @@ CoopFontDecode_Step(struct CoopSealed* self)
     struct ToriRS_Font* font;
 
     if( self->answers[0].status != COOP_OK || self->answers[1].status != COOP_OK )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     metrics_archive = CoopArchiveBytes_Archive(self->answers[0].parcel, metrics);
     glyphs_archive = CoopArchiveBytes_Archive(self->answers[1].parcel, glyphs);
     profile = CoopProfile_Bind(&in->profile);
     font = ToriRS_FontFromDat2Archives(&profile, &metrics_archive, &glyphs_archive, in->font_id);
     if( !font )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     font->one_block = true;
     self->emit = CoopFlat_New(put_font, font, sizeof(*font));
     font->one_block = false;
     ToriRS_FontFree(font);
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }

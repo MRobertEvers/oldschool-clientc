@@ -77,7 +77,7 @@ emit(
         CoopParcel_Write(self->emit, head.samples, samples, (size_t)head.sample_count);
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSoundRender_Begin(struct CoopSealed* self)
 {
     struct CoopSoundRenderState* const state = self->state;
@@ -103,23 +103,23 @@ CoopSoundRender_Begin(struct CoopSealed* self)
                 state->queue_delay = RSCache_SoundEffectTrim(state->effect);
             state->render = RSCache_SoundRenderNew(&state->profile, state->effect);
             if( state->render )
-                return COOP_STEP_MORE;
+                return TORIRS_STEP_MORE;
             out.result = COOP_SOUND_NO_TONE;
             out.consumed = state->effect->_consumed;
         }
     }
     emit(self, out, NULL);
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSoundRender_Step(struct CoopSealed* self)
 {
     struct CoopSoundRenderState* const state = self->state;
     struct RSCache_SoundPcm pcm;
 
     if( !RSCache_SoundRenderStep(state->render, COOP_SOUND_RENDER_STEP_SAMPLES) )
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     RSCache_SoundRenderTake(state->render, &pcm);
     emit(self,
         (struct CoopSoundRenderOut){ .result = COOP_SOUND_RENDERED,
@@ -131,7 +131,7 @@ CoopSoundRender_Step(struct CoopSealed* self)
             .sample_count = pcm.sample_count > 0 ? pcm.sample_count : 0 },
         pcm.samples);
     RSCache_SoundPcmRelease(&pcm);
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 void

@@ -10,33 +10,21 @@
  *
  * A library of kinds includes this and nothing of the runtime.
  *
- * Uses: port (for the statuses), parcel.
+ * A step (task/task_step.h) says MORE after a unit of work; WAIT when it asked for
+ * bytes (CoopSealed_Ask), for records (`need`), or for what another task makes
+ * (CoopSealed_WaitForKept); and DONE when it is over, what is in `emit`, if anything,
+ * being the last part. One that did not do what it was for says so as it ends
+ * (CoopSealed_Fail, CoopSealed_Lacks).
+ *
+ * Uses: port (for the statuses), parcel, task_step.
  */
 
 #include "coop/coop_port.h"
+#include "task/task_step.h"
 
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
-
-enum CoopStep
-{
-    /* A unit of work done; call again. */
-    COOP_STEP_MORE = 1,
-    /* It asked for bytes (CoopSealed_Ask), or for records (`need`): call again
-     * when all are answered. */
-    COOP_STEP_WAIT,
-    /* Another task makes what this one wants kept with its first answer
-     * (struct CoopAnswer `making`): call again when it is there, or when that
-     * task ended without it. */
-    COOP_STEP_WAIT_KEPT,
-    /* Over. What is in `emit`, if anything, is the last part. */
-    COOP_STEP_DONE,
-    COOP_STEP_FAIL,
-    /* Over: what it needs is not where this loop looks. The task has ended
-     * COOP_NOT_RESIDENT. */
-    COOP_STEP_LACKS,
-};
 
 /* The most a task may ask for at once. */
 #define COOP_ASKS_MAX 32
@@ -75,7 +63,11 @@ struct CoopSealed
     struct CoopParcel* need;
     struct CoopParcel const* have;
     void* library;
-    /* With COOP_STEP_LACKS: what is lacking, a number of the library's words, for
+    /* How it ended: COOP_OK, it did what it was for. */
+    enum CoopStatus ended;
+    /* It waits for what another task keeps with its first answer. */
+    int waits_for_kept;
+    /* With COOP_NOT_RESIDENT: what is lacking, a number of the library's words, for
      * whoever counts them; 0: another task said. */
     int lacks;
     /* Set by a step that begins to make what is kept with the first answer, for
@@ -125,9 +117,9 @@ struct CoopSealedKind
     int feeds_tasks;
     /* Once, where it runs: its state made, its first asks. A unit of work like
      * any other. */
-    enum CoopStep (*begin)(struct CoopSealed* self);
+    enum ToriRS_TaskStep (*begin)(struct CoopSealed* self);
     /* From then on. NULL: `begin` ends it. */
-    enum CoopStep (*step)(struct CoopSealed* self);
+    enum ToriRS_TaskStep (*step)(struct CoopSealed* self);
     /* Free what the state holds, wherever the task stopped. NULL: nothing. */
     void (*free)(void* state);
     /* Make the tables of the libraries it calls, on the thread that starts
@@ -135,7 +127,33 @@ struct CoopSealedKind
     void (*prepare)(void);
 };
 
-/* Ask for all that can be named now, then return COOP_STEP_WAIT. */
+/* Over, and it failed. */
+static inline enum ToriRS_TaskStep
+CoopSealed_Fail(struct CoopSealed* self)
+{
+    self->ended = COOP_FAILED;
+    return TORIRS_STEP_DONE;
+}
+
+/* Over: what it needs is not where this loop looks. */
+static inline enum ToriRS_TaskStep
+CoopSealed_Lacks(struct CoopSealed* self)
+{
+    self->ended = COOP_NOT_RESIDENT;
+    return TORIRS_STEP_DONE;
+}
+
+/* Another task makes what this one wants kept with its first answer (struct
+ * CoopAnswer `making`): it goes on when that is there, or when that task ended
+ * without it. */
+static inline enum ToriRS_TaskStep
+CoopSealed_WaitForKept(struct CoopSealed* self)
+{
+    self->waits_for_kept = 1;
+    return TORIRS_STEP_WAIT;
+}
+
+/* Ask for all that can be named now, then return TORIRS_STEP_WAIT. */
 static inline void
 CoopSealed_Ask(
     struct CoopSealed* self,

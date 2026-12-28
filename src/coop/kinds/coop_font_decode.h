@@ -31,10 +31,10 @@ CoopFontDecode_In(
 struct ToriRS_Font*
 CoopFontDecode_Open(struct CoopParcel const* part);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopFontDecode_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopFontDecode_Step(struct CoopSealed* self);
 
 #define COOP_FONT_DECODE_KIND                                                                      \

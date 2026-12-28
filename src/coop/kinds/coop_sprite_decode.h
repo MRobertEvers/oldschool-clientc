@@ -48,10 +48,10 @@ CoopSpriteDecode_In(
 struct ToriRS_Sprite*
 CoopSpriteDecode_Open(struct CoopParcel const* part);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSpriteDecode_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSpriteDecode_Step(struct CoopSealed* self);
 
 /* Its peak: the largest sprite of rev 242 is 3 MB of pixels, made over 2 MB of

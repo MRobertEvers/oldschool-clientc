@@ -58,10 +58,10 @@ CoopWorldMapDecode_In(
     int composite_archive,
     int texture_archive);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldMapDecode_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldMapDecode_Step(struct CoopSealed* self);
 
 void

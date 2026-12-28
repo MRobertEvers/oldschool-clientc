@@ -38,9 +38,9 @@ unpack(struct CoopParcel* stored)
 {
     struct CoopArchiveUnpackState state = { 0 };
     struct CoopSealed sealed = { .in = stored, .state = &state, .work = RSCACHE_UNPACK_ALL };
-    enum CoopStep const step = CoopArchiveUnpack_Begin(&sealed);
+    enum ToriRS_TaskStep const step = CoopArchiveUnpack_Begin(&sealed);
 
-    CHECK((step == COOP_STEP_DONE) == (sealed.emit != NULL), "an archive, or none");
+    CHECK((step == TORIRS_STEP_DONE) == (sealed.emit != NULL), "an archive, or none");
     CoopArchiveUnpack_Free(&state);
     CoopParcel_Free(stored);
     return sealed.emit;

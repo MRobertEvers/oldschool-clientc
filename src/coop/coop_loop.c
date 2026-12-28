@@ -496,27 +496,25 @@ CoopLoop_NextMissing(
 
 /* A task that could not go on without bytes that are not here has not failed. */
 static enum CoopStatus
-failure(
-    struct CoopSealed const* sealed,
-    enum CoopStep step)
+how_it_ended(struct CoopSealed const* sealed)
 {
-    if( step == COOP_STEP_LACKS )
-        return COOP_NOT_RESIDENT;
+    if( sealed->ended != COOP_FAILED )
+        return sealed->ended;
     for( int i = 0; i < sealed->answer_count; i++ )
         if( sealed->answers[i].status == COOP_NOT_RESIDENT )
             return COOP_NOT_RESIDENT;
     return COOP_FAILED;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopLoop_Step(
     struct CoopLoop* loop,
     struct CoopRun* run)
 {
     struct CoopSealed* sealed;
     struct CoopMsg part;
-    enum CoopStep (*call)(struct CoopSealed* self);
-    enum CoopStep step;
+    enum ToriRS_TaskStep (*call)(struct CoopSealed* self);
+    enum ToriRS_TaskStep step;
 
     assert(loop);
     assert(run);
@@ -531,16 +529,18 @@ CoopLoop_Step(
     run->begun = 1;
     if( loop->kinds[run->kind].small_first && !run->urgent )
         loop->oldest_next = !loop->oldest_next;
+    sealed->waits_for_kept = 0;
     step = call(sealed);
     sealed->work = 0u;
     if( sealed->making && !run->pinned[0]->making )
         run->pinned[0]->making = run;
     if( sealed->making && run->pinned[0]->kept.value )
         made(loop, run);
-    assert(step >= COOP_STEP_MORE);
-    assert(step <= COOP_STEP_LACKS);
-    /* It asks, or it does not wait; for bytes or for records, not both. */
-    assert((step == COOP_STEP_WAIT) == (sealed->ask_count > 0 || sealed->need != NULL));
+    assert(step == TORIRS_STEP_DONE || sealed->ended == COOP_OK);
+    /* It asks, or it does not wait; for bytes, for records or for another's work, one
+     * of them. */
+    assert((step == TORIRS_STEP_WAIT) == (sealed->ask_count > 0 || sealed->need != NULL || sealed->waits_for_kept));
+    assert(!sealed->waits_for_kept || (sealed->ask_count == 0 && !sealed->need));
     assert(sealed->ask_count == 0 || !sealed->need);
     part = (struct CoopMsg){ .type = COOP_MSG_PART,
         .owner = run->owner,
@@ -548,8 +548,8 @@ CoopLoop_Step(
         .run = run->run,
         .kind = run->kind,
         .part = run->parts,
-        .last = step >= COOP_STEP_DONE,
-        .status = step > COOP_STEP_DONE ? failure(sealed, step) : COOP_OK,
+        .last = step == TORIRS_STEP_DONE,
+        .status = how_it_ended(sealed),
         .arg = sealed->lacks,
         .parcel = sealed->emit };
     sealed->emit = NULL;
@@ -560,12 +560,12 @@ CoopLoop_Step(
     }
     if( part.last )
         end(loop, run);
-    else if( step == COOP_STEP_WAIT && sealed->need )
+    else if( step == TORIRS_STEP_WAIT && sealed->need )
         need(loop, run);
-    else if( step == COOP_STEP_WAIT )
-        ask(loop, run);
-    else if( step == COOP_STEP_WAIT_KEPT )
+    else if( sealed->waits_for_kept )
         wait_kept(loop, run);
+    else if( step == TORIRS_STEP_WAIT )
+        ask(loop, run);
     return step;
 }
 

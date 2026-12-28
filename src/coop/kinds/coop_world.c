@@ -37,7 +37,7 @@ window_of(struct CoopSealed const* self)
 }
 
 /* `count` records of one kind, in the maker's ids. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 need_records(
     struct CoopSealed* self,
     struct CoopWorldState const* state,
@@ -61,10 +61,10 @@ need_records(
     records = COOP_PARCEL_AT(self->need, head.records, struct CacheLibraryRecord);
     for( int i = 0; i < count; i++ )
         records[i] = (struct CacheLibraryRecord){ kind, ids[i], variant };
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 need_window(struct CoopSealed* self)
 {
     struct CoopLayout layout = { 0 };
@@ -72,7 +72,7 @@ need_window(struct CoopSealed* self)
 
     self->need = CoopParcel_New(&layout);
     CoopParcel_Write(self->need, at, &window_of(self)->need, sizeof(struct CacheLibraryNeed));
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
 /* What this loop's store lacks, that the client has and could not put there: made
@@ -119,14 +119,14 @@ free_nothing(void* value)
 }
 
 /* The window's tasks after this one end at once. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 give_up(struct CoopSealed* self)
 {
     struct CoopKept* const kept = self->answers[0].kept;
 
     assert(!kept->value);
     *kept = (struct CoopKept){ .value = (void*)&k_no_maker, .free = free_nothing };
-    return COOP_STEP_LACKS;
+    return CoopSealed_Lacks(self);
 }
 
 /* The region is there: the maker is kept for the zones. */
@@ -144,7 +144,7 @@ keep(
 }
 
 /* A step towards a builder that has the window's region. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 to_region(
     struct CoopSealed* self,
     struct CoopWorldState* state)
@@ -153,17 +153,17 @@ to_region(
     {
         /* Taken down: nobody wants it any more. */
         if( self->answers[0].status != COOP_OK )
-            return COOP_STEP_FAIL;
+            return CoopSealed_Fail(self);
         if( self->answers[0].kept->value == &k_no_maker )
-            return COOP_STEP_LACKS;
+            return CoopSealed_Lacks(self);
         if( self->answers[0].kept->value )
         {
             state->maker = self->answers[0].kept->value;
             state->at = AT_REGION;
-            return COOP_STEP_MORE;
+            return TORIRS_STEP_MORE;
         }
         if( self->answers[0].making )
-            return COOP_STEP_WAIT_KEPT;
+            return CoopSealed_WaitForKept(self);
         self->making = 1;
         state->at = AT_RECORDS;
         return need_window(self);
@@ -196,7 +196,7 @@ to_region(
     assert(state->at == AT_GROUND || state->at == AT_BUILD);
     if( WorldBuilder_BuildStep(builder_of(self, state), one_unit, NULL) )
         keep(self, state);
-    return COOP_STEP_MORE;
+    return TORIRS_STEP_MORE;
 }
 
 /* ---- the region ----------------------------------------------------------- */
@@ -242,14 +242,14 @@ region_part(
     return part;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldRegion_Begin(struct CoopSealed* self)
 {
     CoopSealed_Ask(self, COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldRegionIn)->window);
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldRegion_Step(struct CoopSealed* self)
 {
     struct CoopWorldState* const state = self->state;
@@ -257,7 +257,7 @@ CoopWorldRegion_Step(struct CoopSealed* self)
     if( state->at != AT_REGION )
         return to_region(self, state);
     self->emit = region_part(self, state);
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 /* ---- a zone --------------------------------------------------------------- */
@@ -282,14 +282,14 @@ zone_part(
     return part;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldZone_Begin(struct CoopSealed* self)
 {
     CoopSealed_Ask(self, COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldZoneIn)->window);
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldZone_Step(struct CoopSealed* self)
 {
     struct CoopWorldState* const state = self->state;
@@ -314,7 +314,7 @@ CoopWorldZone_Step(struct CoopSealed* self)
     if( state->at >= AT_LOCS && state->at < AT_MODELS )
     {
         if( lacking(self) )
-            return COOP_STEP_LACKS;
+            return CoopSealed_Lacks(self);
         count = WorldBuilder_ZoneModels(
             builder_of(self, state), in->zone, WorldMaker_Ids(state->maker), WORLD_MAKER_IDS);
         /* Asked again once they came: another zone may have been let go, and
@@ -328,15 +328,15 @@ CoopWorldZone_Step(struct CoopSealed* self)
     if( state->at == AT_MODELS )
     {
         if( lacking(self) )
-            return COOP_STEP_LACKS;
+            return CoopSealed_Lacks(self);
         WorldBuilder_ZoneMake(builder_of(self, state), in->zone);
         state->at = AT_MADE;
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     }
     assert(state->at == AT_MADE);
     self->emit = zone_part(state->maker, in->zone);
     WorldBuilder_ZonePutDone(WorldMaker_BuilderOnly(state->maker), in->zone);
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 /* ---- both ----------------------------------------------------------------- */

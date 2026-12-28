@@ -116,7 +116,7 @@ CoopLoop_NextMissing(
 
 /* One unit of `run`, which is ready, and what it came to. The run may be gone when
  * this returns. */
-enum CoopStep
+enum ToriRS_TaskStep
 CoopLoop_Step(
     struct CoopLoop* loop,
     struct CoopRun* run);

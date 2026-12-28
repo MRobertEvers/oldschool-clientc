@@ -235,7 +235,7 @@ CoopSequenceDecode_Open(struct CoopParcel const* part)
 /* The part made of `made`, with what the record says of the whole: opcode 3 is
  * interleave_leave there and walkmerge on the animation, opcodes 9 and 10 are
  * precedence_animating and priority (SeqType.ts:154-166). */
-static enum CoopStep
+static enum ToriRS_TaskStep
 finish(
     struct CoopSealed* self,
     struct Made* made)
@@ -268,7 +268,7 @@ finish(
     anim->vertical_offset = seq->vertical_offset;
     anim->frame_sounds.count = seq->frame_sounds.count > 0 ? seq->frame_sounds.count : 0;
     self->emit = CoopFlat_New(put_animation, made, sizeof(*anim));
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 /* ---- a classic one ----------------------------------------------------------- */
@@ -290,7 +290,7 @@ place_of(
     return (*count)++;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 ask_frames(struct CoopSealed* self)
 {
     struct CoopSequenceDecodeState* const state = self->state;
@@ -299,13 +299,13 @@ ask_frames(struct CoopSealed* self)
     for( int i = 0; i < seq->frame_count; i++ )
         if( seq->frame_ids[i] >= 0 && place_of(state->archives, &state->archive_count, COOP_SEQUENCE_ARCHIVES_MAX,
                                           seq->frame_ids[i] >> 16 & 0xFFFF) < 0 )
-            return COOP_STEP_FAIL;
+            return CoopSealed_Fail(self);
     if( state->archive_count == 0 )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     for( int i = 0; i < state->archive_count; i++ )
         CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_ANIMATIONS, state->archives[i]));
     state->asked = ASKED_FRAMES;
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
 /* A file of an archive by its id: ids are not dense, and the files are. */
@@ -324,7 +324,7 @@ find_file(
 }
 
 /* Find every frame in what came, and the framemaps they name. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 ask_maps(struct CoopSealed* self)
 {
     struct CoopSequenceDecodeState* const state = self->state;
@@ -359,14 +359,14 @@ ask_maps(struct CoopSealed* self)
         frame->map = place_of(state->maps, &state->map_count, COOP_SEQUENCE_MAPS_MAX,
             RSCache_Dat2FrameFramemapIdFromFileProfile(&state->profile, frame->data, frame->size));
         if( frame->map < 0 )
-            return COOP_STEP_FAIL;
+            return CoopSealed_Fail(self);
     }
     if( state->map_count == 0 )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     for( int i = 0; i < state->map_count; i++ )
         CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SKELETONS, state->maps[i]));
     state->asked = ASKED_MAPS;
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
 static struct RSCache_Dat2Framemap*
@@ -385,7 +385,7 @@ new_framemap(
     return RSCache_Dat2FramemapNewFromArchiveProfile(&state->profile, &archive, id);
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 make_frames(struct CoopSealed* self)
 {
     struct CoopSequenceDecodeState* const state = self->state;
@@ -397,7 +397,7 @@ make_frames(struct CoopSealed* self)
     size_t const count = (size_t)seq->frame_count;
     struct RSCache_Dat2Frame** const frames = ToriMem_Calloc(ToriMem_Assets(), count, sizeof(*frames));
     struct Made made;
-    enum CoopStep step = COOP_STEP_FAIL;
+    enum ToriRS_TaskStep step;
 
     /* Its padding too: the same sequence is the same bytes. */
     memset(&made, 0, sizeof(made));
@@ -424,6 +424,8 @@ make_frames(struct CoopSealed* self)
         made.anim.frame_step = seq->frame_step;
         step = finish(self, &made);
     }
+    else
+        step = CoopSealed_Fail(self);
     for( size_t i = 0; i < count; i++ )
         if( frames[i] )
             RSCache_Dat2FrameFree(frames[i]);
@@ -440,14 +442,14 @@ make_frames(struct CoopSealed* self)
  * (coop_skeletal_decode.h): the record says how long it plays, as the reference has
  * it (deob class371.method8621). No base and no frames, but a frame count, so that
  * every frame stepper treats it as a classic one and only the pose call branches. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 make_skeletal(struct CoopSealed* self)
 {
     struct RSCache_Dat2ConfigSequence const* const seq = ((struct CoopSequenceDecodeState*)self->state)->seq;
     struct Made made;
 
     if( seq->anim_maya_end <= seq->anim_maya_start )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     memset(&made, 0, sizeof(made));
     made.anim.is_skeletal = true;
     made.anim.skeletal_id = seq->anim_maya_id;
@@ -461,7 +463,7 @@ make_skeletal(struct CoopSealed* self)
 
 /* ---- the task ---------------------------------------------------------------- */
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSequenceDecode_Begin(struct CoopSealed* self)
 {
     struct CoopSequenceDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSequenceDecodeIn);
@@ -471,15 +473,15 @@ CoopSequenceDecode_Begin(struct CoopSealed* self)
     state->seq = RSCache_Dat2ConfigSequenceNewDecodeProfile(
         &state->profile, (char*)COOP_PARCEL_READ_AT(self->in, in->record, char), in->record_bytes);
     if( !state->seq )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     if( state->seq->frame_count > 0 && state->seq->frame_ids )
         return ask_frames(self);
     if( state->seq->frame_count <= 0 && state->seq->anim_maya_id > 0 )
         return make_skeletal(self);
-    return COOP_STEP_FAIL;
+    return CoopSealed_Fail(self);
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSequenceDecode_Step(struct CoopSealed* self)
 {
     struct CoopSequenceDecodeState* const state = self->state;

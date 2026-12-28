@@ -59,14 +59,14 @@ CoopModelDecode_Open(struct CoopParcel const* part)
     return ToriRS_ModelUnpack(block);
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopModelDecode_Begin(struct CoopSealed* self)
 {
     CoopSealed_Ask(self, COOP_PARCEL_READ_ROOT(self->in, struct CoopModelDecodeIn)->key);
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopModelDecode_Step(struct CoopSealed* self)
 {
     struct CoopModelDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopModelDecodeIn);
@@ -74,13 +74,13 @@ CoopModelDecode_Step(struct CoopSealed* self)
     struct RSCache_Model* cached;
 
     if( self->answers[0].status != COOP_OK )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     profile = CoopProfile_Bind(&in->profile);
     cached = RSCache_ModelNewDecodeProfile(&profile, (uint8_t*)CoopArchiveBytes_Data(self->answers[0].parcel),
         COOP_PARCEL_READ_ROOT(self->answers[0].parcel, struct CoopArchiveBytes)->size);
     if( !cached )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     self->emit = new_part(cached);
     RSCache_ModelFree(cached);
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }

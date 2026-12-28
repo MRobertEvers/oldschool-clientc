@@ -39,10 +39,10 @@ CoopModelDecode_In(
 struct ToriRS_Model*
 CoopModelDecode_Open(struct CoopParcel const* part);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopModelDecode_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopModelDecode_Step(struct CoopSealed* self);
 
 /* Its peak: the largest model of rev 242 is 160 KB, 400 KB decoded, held as

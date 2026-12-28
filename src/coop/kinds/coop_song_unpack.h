@@ -47,10 +47,10 @@ CoopSongUnpack_In(
 struct RSCache_MusicSong*
 CoopSongUnpack_Open(struct CoopParcel const* part);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSongUnpack_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSongUnpack_Step(struct CoopSealed* self);
 
 void

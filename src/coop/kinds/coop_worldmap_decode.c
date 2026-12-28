@@ -35,19 +35,19 @@ CoopWorldMapDecode_In(
 }
 
 /* On to the next archive, asked for when it comes to it. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 next_archive(struct CoopWorldMapDecodeState* state)
 {
     RSCache_FileListFree(state->files);
     state->files = NULL;
     state->asked = 0;
-    return ++state->archive < ARCHIVES ? COOP_STEP_MORE : COOP_STEP_DONE;
+    return ++state->archive < ARCHIVES ? TORIRS_STEP_MORE : TORIRS_STEP_DONE;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 next_file(struct CoopWorldMapDecodeState* state)
 {
-    return ++state->file < state->files->file_count ? COOP_STEP_MORE : next_archive(state);
+    return ++state->file < state->files->file_count ? TORIRS_STEP_MORE : next_archive(state);
 }
 
 static int
@@ -71,7 +71,7 @@ archive_in_hand(
 
 /* An archive that is absent, lists no files or does not split has none: its
  * half of the map is empty, and the other half still shows. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 open_archive(
     struct CoopSealed* self,
     struct CoopWorldMapDecodeState* state)
@@ -85,7 +85,7 @@ open_archive(
     {
         state->asked = 1;
         CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP, id));
-        return COOP_STEP_WAIT;
+        return TORIRS_STEP_WAIT;
     }
     if( self->answers[0].status != COOP_OK )
         return next_archive(state);
@@ -93,7 +93,7 @@ open_archive(
     if( archive.data_size > 0 && archive.file_count > 0 && archive.file_ids )
         state->files = RSCache_FileListNewFromDecode(archive.data, archive.data_size, archive.file_count);
     state->file = 0;
-    return state->files && state->files->file_count > 0 ? COOP_STEP_MORE : next_archive(state);
+    return state->files && state->files->file_count > 0 ? TORIRS_STEP_MORE : next_archive(state);
 }
 
 /* What every part says of the file in hand. */
@@ -110,7 +110,7 @@ head_of(
     };
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 decode_composite(
     struct CoopSealed* self,
     struct CoopWorldMapDecodeState* state)
@@ -135,7 +135,7 @@ decode_composite(
     return next_file(state);
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 decode_overview(
     struct CoopSealed* self,
     struct CoopWorldMapDecodeState* state)
@@ -153,7 +153,7 @@ decode_overview(
         state->decoding = 1;
         step = PngDecode_StepsRun(&state->png, COOP_WORLDMAP_PNG_STEP_BYTES);
         if( step == PNG_DECODE_STEP_MORE )
-            return COOP_STEP_MORE;
+            return TORIRS_STEP_MORE;
     }
     at = CoopLayout_Add(&layout, sizeof(head));
     if( step == PNG_DECODE_STEP_DONE )
@@ -177,7 +177,7 @@ decode_overview(
     return next_file(state);
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldMapDecode_Begin(struct CoopSealed* self)
 {
     struct CoopWorldMapDecodeState* const state = self->state;
@@ -186,7 +186,7 @@ CoopWorldMapDecode_Begin(struct CoopSealed* self)
     return open_archive(self, state);
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldMapDecode_Step(struct CoopSealed* self)
 {
     struct CoopWorldMapDecodeState* const state = self->state;

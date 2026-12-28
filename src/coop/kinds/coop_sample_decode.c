@@ -60,7 +60,7 @@ part_samples(struct CoopParcel* part)
 }
 
 /* Give `part`, and on to the next sample. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 give(
     struct CoopSealed* self,
     struct CoopParcel* part)
@@ -68,11 +68,11 @@ give(
     struct CoopSampleDecodeState* const state = self->state;
 
     self->emit = part;
-    return ++state->at == COOP_PARCEL_READ_ROOT(self->in, struct CoopSampleDecodeIn)->count ? COOP_STEP_DONE
-                                                                                           : COOP_STEP_MORE;
+    return ++state->at == COOP_PARCEL_READ_ROOT(self->in, struct CoopSampleDecodeIn)->count ? TORIRS_STEP_DONE
+                                                                                           : TORIRS_STEP_MORE;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 give_none(
     struct CoopSealed* self,
     enum CoopSampleDecodeResult why)
@@ -80,7 +80,7 @@ give_none(
     return give(self, part_new(self, (struct CoopSampleDecodeOut){ .result = why }));
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 finish_vorbis(
     struct CoopSealed* self,
     struct CoopSampleDecodeState* state)
@@ -100,7 +100,7 @@ finish_vorbis(
     return give(self, part);
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 finish_effect(
     struct CoopSealed* self,
     struct CoopSampleDecodeState* state)
@@ -155,7 +155,7 @@ setup_of(
     return answer->kept->value;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 open_vorbis(
     struct CoopSealed* self,
     struct CoopSampleDecodeState* state,
@@ -180,11 +180,11 @@ open_vorbis(
             .sample_count = head->sample_count });
     if( head->sample_count > 0 )
         RSCache_VorbisSampleDecodeInto(state->vorbis, part_samples(state->part));
-    return COOP_STEP_MORE;
+    return TORIRS_STEP_MORE;
 }
 
 /* Set up the next sample's decode, or give the part that says why not. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 open_sample(
     struct CoopSealed* self,
     struct CoopSampleDecodeIn const* in,
@@ -204,14 +204,14 @@ open_sample(
     if( state->effect )
         state->render = RSCache_SoundRenderNew(&state->profile, state->effect);
     if( state->render )
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     RSCache_SoundEffectFree(state->effect);
     state->effect = NULL;
     return give_none(self, COOP_SAMPLE_NOT_DECODED);
 }
 
 /* The setup, when a sample needs it, and every sample. */
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSampleDecode_Begin(struct CoopSealed* self)
 {
     struct CoopSampleDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSampleDecodeIn);
@@ -233,10 +233,10 @@ CoopSampleDecode_Begin(struct CoopSealed* self)
         CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, in->setup_id));
     }
     state->profile = CoopProfile_Bind(&in->profile);
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSampleDecode_Step(struct CoopSealed* self)
 {
     struct CoopSampleDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSampleDecodeIn);
@@ -245,11 +245,11 @@ CoopSampleDecode_Step(struct CoopSealed* self)
     if( state->vorbis )
         return RSCache_VorbisSampleDecodeStep(state->vorbis, COOP_SAMPLE_DECODE_STEP_FRAMES)
                    ? finish_vorbis(self, state)
-                   : COOP_STEP_MORE;
+                   : TORIRS_STEP_MORE;
     if( state->render )
         return RSCache_SoundRenderStep(state->render, COOP_SOUND_RENDER_STEP_SAMPLES)
                    ? finish_effect(self, state)
-                   : COOP_STEP_MORE;
+                   : TORIRS_STEP_MORE;
     return open_sample(self, in, state);
 }
 

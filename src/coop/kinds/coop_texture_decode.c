@@ -118,17 +118,17 @@ add_layer(
     return 1;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopTextureDecode_Begin(struct CoopSealed* self)
 {
     struct CoopTextureDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopTextureDecodeIn);
 
     for( int i = 0; i < in->layer_count; i++ )
         CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, in->layers[i].sprite_id));
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopTextureDecode_Step(struct CoopSealed* self)
 {
     struct CoopTextureDecodeIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopTextureDecodeIn);
@@ -151,13 +151,13 @@ CoopTextureDecode_Step(struct CoopSealed* self)
         if( add_layer(self, &profile, i, texels, &head.opaque) )
             continue;
         CoopParcel_Free(part);
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     }
     if( head.average_hsl == 0 )
         head.average_hsl = ToriRS_TextureAverageHsl(texels, in->size, in->size);
     CoopParcel_Write(part, at, &head, sizeof(head));
     self->emit = part;
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 struct ToriRS_Texture*

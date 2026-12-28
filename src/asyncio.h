@@ -6,6 +6,7 @@
 #include "ledger/ledger.h"
 #include "ledger/ledger_kinds.h"
 #include "mem/torirs_mem.h"
+#include "task/task_step.h"
 #include <3rd/minipt.h>
 
 #include "task_profiling.h"
@@ -32,28 +33,18 @@
 
 
 /*
- * WHAT A STEP COMES TO (struct ToriRS_TaskVTable, `step`): one of three, on
- * every queue.
+ * A step (struct ToriRS_TaskVTable, `step`; task/task_step.h) of a queue's task:
  *
- *   MORE   it could go on. If `ToriRS_Task::unit` names its next unit of work,
- *          whoever steps the task asks whether that fits before it does
- *          (TASK_YIELD_BEFORE); if it names none, the task gives way of its
- *          own accord and is stepped again in the next pass.
- *   WAIT   it waits for what it asked to be parked on (`park_req`;
- *          task_trigger.h), and is not stepped again before that has come. A
- *          frame to be shown first is one of the things to wait for
- *          (TASK_AWAIT_FRAME).
- *   DONE   it ended, by PT_END or by PT_EXIT.
- *
- * The values are the protothread macros' own, so that a body between PT_BEGIN
- * and PT_END is a step.
+ *   MORE   `ToriRS_Task::unit` names its next unit of work, and whoever steps the
+ *          task asks whether that fits before it does (TASK_YIELD_BEFORE); if it
+ *          names none, it is stepped again in the next pass.
+ *   WAIT   for what it asked to be parked on (`park_req`; task_trigger.h). A frame
+ *          to be shown first is one of the things to wait for (TASK_AWAIT_FRAME).
+ *   DONE   by PT_END or by PT_EXIT.
  */
-enum ToriRS_TaskStep
-{
-    TORIRS_STEP_WAIT = PT_WAITING,
-    TORIRS_STEP_MORE = PT_YIELDED,
-    TORIRS_STEP_DONE = PT_ENDED,
-};
+_Static_assert(TORIRS_STEP_WAIT == PT_WAITING, "a body between PT_BEGIN and PT_END is a step");
+_Static_assert(TORIRS_STEP_MORE == PT_YIELDED, "a body between PT_BEGIN and PT_END is a step");
+_Static_assert(TORIRS_STEP_DONE == PT_ENDED, "a body between PT_BEGIN and PT_END is a step");
 
 /*
  * A FRAME ASKED FOR, and what is to be on it (TASK_AWAIT_FRAME).

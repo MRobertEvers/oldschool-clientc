@@ -22,16 +22,16 @@ struct SumState
 };
 
 /* Asks for keys 1..4 at once, then their sum; an absent one counts 1000. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 sum_begin(struct CoopSealed* self)
 {
     ((struct SumState*)self->state)->held = ToriMem_Alloc(ToriMem_Assets(), 64);
     for( uint64_t key = 1; key <= 4; key++ )
         CoopSealed_Ask(self, key);
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 sum_step(struct CoopSealed* self)
 {
     uint32_t sum = number_of(self->in);
@@ -39,7 +39,7 @@ sum_step(struct CoopSealed* self)
     for( int i = 0; i < self->answer_count; i++ )
         sum += self->answers[i].status == COOP_OK ? number_of(self->answers[i].parcel) : 1000u;
     self->emit = number(sum);
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 static void
@@ -48,42 +48,41 @@ sum_free(void* state)
     ToriMem_Free(ToriMem_Assets(), ((struct SumState*)state)->held);
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 parts_step(struct CoopSealed* self)
 {
     int* const step = self->state;
 
     self->emit = number((uint32_t)*step);
-    return ++*step == 3 ? COOP_STEP_DONE : COOP_STEP_MORE;
+    return ++*step == 3 ? TORIRS_STEP_DONE : TORIRS_STEP_MORE;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 fails_begin(struct CoopSealed* self)
 {
-    (void)self;
-    return COOP_STEP_FAIL;
+    return CoopSealed_Fail(self);
 }
 
 /* Cannot go on without key 7. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 needs_begin(struct CoopSealed* self)
 {
     CoopSealed_Ask(self, 7);
     CoopSealed_Ask(self, 8);
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 needs_step(struct CoopSealed* self)
 {
-    return self->answers[0].status == COOP_OK ? COOP_STEP_DONE : COOP_STEP_FAIL;
+    return self->answers[0].status == COOP_OK ? TORIRS_STEP_DONE : CoopSealed_Fail(self);
 }
 
 static int g_library;
 
 /* Its input's worth of records, in two rounds: what its library says of them,
  * and that they are the library's own. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 records_step(struct CoopSealed* self)
 {
     int* const round = self->state;
@@ -93,9 +92,9 @@ records_step(struct CoopSealed* self)
             self->library == &g_library && number_of(self->have) == 100u + (uint32_t)*round,
             "its records, and what is said of them");
     if( ++*round > 2 )
-        return COOP_STEP_DONE;
+        return TORIRS_STEP_DONE;
     self->need = number(number_of(self->in) + (uint32_t)*round);
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
 /* What is kept with key 9 is made by one of them, in three steps; it is what
@@ -109,15 +108,15 @@ keeps_free(void* value)
     ToriMem_Free(ToriMem_Assets(), value);
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 keeps_begin(struct CoopSealed* self)
 {
     *(int*)self->state = 1;
     CoopSealed_Ask(self, 9);
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 keeps_step(struct CoopSealed* self)
 {
     int* const step = self->state;
@@ -126,10 +125,10 @@ keeps_step(struct CoopSealed* self)
     {
         self->emit =
             number(number_of(self->in) * 10u + *(uint32_t const*)self->answers[0].kept->value);
-        return COOP_STEP_DONE;
+        return TORIRS_STEP_DONE;
     }
     if( self->answers[0].making )
-        return COOP_STEP_WAIT_KEPT;
+        return CoopSealed_WaitForKept(self);
     if( *step == 1 )
     {
         g_making++;
@@ -143,17 +142,17 @@ keeps_step(struct CoopSealed* self)
         g_made++;
         *self->answers[0].kept = (struct CoopKept){ value, sizeof(*value), keeps_free };
     }
-    return COOP_STEP_MORE;
+    return TORIRS_STEP_MORE;
 }
 
 /* As much work as its input says, one a step. */
-static enum CoopStep
+static enum ToriRS_TaskStep
 sizes_step(struct CoopSealed* self)
 {
     int* const done = self->state;
 
     self->left = number_of(self->in) - (uint32_t)++*done;
-    return self->left > 0u ? COOP_STEP_MORE : COOP_STEP_DONE;
+    return self->left > 0u ? TORIRS_STEP_MORE : TORIRS_STEP_DONE;
 }
 
 static struct CoopSealedKind const k_kinds[KINDS] = {

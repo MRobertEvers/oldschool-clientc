@@ -35,7 +35,7 @@ MODULES = {
     "clock": (["coop_clock"], [], []),
     "wire": (["coop_wire"], [], [MEM]),
     "archive": (["coop_archive"], ["idmap", "port"], [MEM]),
-    "sealed": (["coop_sealed"], ["port"], []),
+    "sealed": (["coop_sealed"], ["port"], ["task/task_step.h"]),
     "loop": (["coop_loop"], ["archive", "idmap", "port", "sealed"], [MEM]),
     "desk": (["coop_desk"], ["idmap", "port"], [MEM]),
     "dispatch": (["coop_dispatch"], ["idmap", "port", "sealed"], [MEM]),

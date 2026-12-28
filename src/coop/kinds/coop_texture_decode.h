@@ -61,10 +61,10 @@ CoopTextureDecode_Open(
     struct CoopParcel const* part,
     struct RSCache_Dat2Texture const* def);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopTextureDecode_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopTextureDecode_Step(struct CoopSealed* self);
 
 #define COOP_TEXTURE_DECODE_KIND                                                                   \

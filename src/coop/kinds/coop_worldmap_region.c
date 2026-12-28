@@ -66,7 +66,7 @@ group_of(
 
 /* ---- asking ----------------------------------------------------------------- */
 
-static enum CoopStep
+static enum ToriRS_TaskStep
 ask_groups(
     struct CoopSealed* self,
     int first)
@@ -77,10 +77,10 @@ ask_groups(
     state->first = first;
     for( int i = first; i < state->group_count && i < first + COOP_ASKS_MAX; i++ )
         CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP_GEOGRAPHY, state->groups[i].id));
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldMapRegion_Begin(struct CoopSealed* self)
 {
     struct CoopWorldMapRegionIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopWorldMapRegionIn);
@@ -286,7 +286,7 @@ CoopWorldMapRegion_Open(struct CoopParcel const* part)
 
 /* ---- the task --------------------------------------------------------------------- */
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldMapRegion_Step(struct CoopSealed* self)
 {
     struct CoopWorldMapRegionState* const state = self->state;
@@ -302,7 +302,7 @@ CoopWorldMapRegion_Step(struct CoopSealed* self)
         {
             state->asked = ASKED_GROUND;
             CoopSealed_Ask(self, CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP_GROUND, state->ground_group));
-            return COOP_STEP_WAIT;
+            return TORIRS_STEP_WAIT;
         }
     }
     else if( self->answers[0].status == COOP_OK )
@@ -310,7 +310,7 @@ CoopWorldMapRegion_Step(struct CoopSealed* self)
     else
         ground_missing = state->ground_group;
     self->emit = new_part(state, ground_missing);
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 void

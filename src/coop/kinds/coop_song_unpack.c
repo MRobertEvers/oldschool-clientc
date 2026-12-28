@@ -73,36 +73,36 @@ CoopSongUnpack_Open(struct CoopParcel const* part)
     return song;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSongUnpack_Begin(struct CoopSealed* self)
 {
     struct CoopSongUnpackIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopSongUnpackIn);
 
     CoopSealed_Ask(self, CoopArchiveBytes_Key(in->table, in->song_id));
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSongUnpack_Step(struct CoopSealed* self)
 {
     struct CoopSongUnpackState* const state = self->state;
     struct RSCache_MusicSong* song;
 
     if( self->answers[0].status != COOP_OK )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     if( !state->decode )
         state->decode = RSCache_MusicSongDecodeNew(CoopArchiveBytes_Data(self->answers[0].parcel),
             COOP_PARCEL_READ_ROOT(self->answers[0].parcel, struct CoopArchiveBytes)->size);
     if( !state->decode )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     if( !RSCache_MusicSongDecodeStep(state->decode, COOP_SONG_UNPACK_STEP_UNITS) )
-        return COOP_STEP_MORE;
+        return TORIRS_STEP_MORE;
     song = RSCache_MusicSongDecodeTake(state->decode);
     if( !song )
-        return COOP_STEP_FAIL;
+        return CoopSealed_Fail(self);
     self->emit = new_part(song);
     RSCache_MusicSongFree(song);
-    return COOP_STEP_DONE;
+    return TORIRS_STEP_DONE;
 }
 
 void

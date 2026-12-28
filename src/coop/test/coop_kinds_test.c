@@ -330,7 +330,7 @@ add_sequences(
         /* What it asks for is stored as it asks for it. */
         sealed.in = in;
         sealed.state = &state;
-        for( enum CoopStep step = CoopSequenceDecode_Begin(&sealed); step == COOP_STEP_WAIT;
+        for( enum ToriRS_TaskStep step = CoopSequenceDecode_Begin(&sealed); step == TORIRS_STEP_WAIT;
              step = CoopSequenceDecode_Step(&sealed) )
         {
             sealed.answer_count = sealed.ask_count;

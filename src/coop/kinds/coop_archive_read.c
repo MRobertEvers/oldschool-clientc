@@ -23,17 +23,17 @@ CoopArchiveRead_In(
     return in;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopArchiveRead_Begin(struct CoopSealed* self)
 {
     struct CoopArchiveReadIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopArchiveReadIn);
 
     for( int i = 0; i < in->count; i++ )
         CoopSealed_Ask(self, in->keys[i]);
-    return COOP_STEP_WAIT;
+    return TORIRS_STEP_WAIT;
 }
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopArchiveRead_Step(struct CoopSealed* self)
 {
     struct CoopArchiveReadIn const* const in = COOP_PARCEL_READ_ROOT(self->in, struct CoopArchiveReadIn);
@@ -43,5 +43,5 @@ CoopArchiveRead_Step(struct CoopSealed* self)
     answer = &self->answers[state->at++];
     self->emit = answer->parcel ? CoopParcel_Hold((struct CoopParcel*)answer->parcel)
                                 : CoopArchiveBytes_NewNothing(answer->status);
-    return state->at < in->count ? COOP_STEP_MORE : COOP_STEP_DONE;
+    return state->at < in->count ? TORIRS_STEP_MORE : TORIRS_STEP_DONE;
 }

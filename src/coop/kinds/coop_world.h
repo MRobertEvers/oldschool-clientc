@@ -103,16 +103,16 @@ struct CoopWorldState
     int own;
 };
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldRegion_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldRegion_Step(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldZone_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopWorldZone_Step(struct CoopSealed* self);
 
 void

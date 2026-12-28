@@ -75,10 +75,10 @@ CoopSampleDecode_In(
     struct CoopSampleId const* samples,
     int count);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSampleDecode_Begin(struct CoopSealed* self);
 
-enum CoopStep
+enum ToriRS_TaskStep
 CoopSampleDecode_Step(struct CoopSealed* self);
 
 void
