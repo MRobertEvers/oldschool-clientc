@@ -2024,15 +2024,22 @@ app_map_editor_open_pending_square(struct App* app)
     }
 }
 
-static int
-app_edit_tile_equal(
+/* What of a tile is other (WorldEditKind); 0: nothing. */
+static unsigned
+app_edit_tile_kinds(
     const struct Editor_Tile* a,
     const struct Editor_Tile* b)
 {
-    return a->has_height == b->has_height && a->height == b->height &&
-           a->has_overlay == b->has_overlay && a->overlay_id == b->overlay_id &&
-           a->shape == b->shape && a->rotation == b->rotation && a->settings == b->settings &&
-           a->underlay_id == b->underlay_id;
+    unsigned kinds = 0;
+
+    if( a->has_height != b->has_height || a->height != b->height )
+        kinds |= WORLD_EDIT_HEIGHT;
+    if( a->has_overlay != b->has_overlay || a->overlay_id != b->overlay_id ||
+        a->shape != b->shape || a->rotation != b->rotation || a->underlay_id != b->underlay_id )
+        kinds |= WORLD_EDIT_PAINT;
+    if( a->settings != b->settings )
+        kinds |= WORLD_EDIT_SETTINGS;
+    return kinds;
 }
 
 static int
@@ -2098,8 +2105,8 @@ app_edit_sync_square(
      * on level 0 moves every floor stacked on it. */
     memset(columns, 0, sizeof(columns));
     for( int i = 0; i < EDITOR_SQUARE_TILES; i++ )
-        if( !app_edit_tile_equal(&square->tiles[i], &sh->tiles[i]) )
-            columns[i % (EDITOR_SQUARE_X * EDITOR_SQUARE_Z)] = 1;
+        columns[i % (EDITOR_SQUARE_X * EDITOR_SQUARE_Z)] |=
+            (uint8_t)app_edit_tile_kinds(&square->tiles[i], &sh->tiles[i]);
     for( int c = 0; c < EDITOR_SQUARE_X * EDITOR_SQUARE_Z; c++ )
     {
         struct ToriRS_MapFloor column[EDITOR_SQUARE_LEVELS];
@@ -2111,7 +2118,7 @@ app_edit_sync_square(
         Editor_TileDeriveColumn(square, x, z, column);
         for( int l = 0; l < EDITOR_SQUARE_LEVELS; l++ )
             ToriRS_MapTerrainSetTile(terrain, x, z, l, ToriRS_MapFloorTile(&column[l]));
-        WorldEdits_Add(edits, square->map_x * EDITOR_SQUARE_X + x, square->map_z * EDITOR_SQUARE_Z + z,
+        WorldEdits_Add(edits, columns[c], square->map_x * EDITOR_SQUARE_X + x, square->map_z * EDITOR_SQUARE_Z + z,
             square->map_x * EDITOR_SQUARE_X + x, square->map_z * EDITOR_SQUARE_Z + z);
     }
 
@@ -2203,7 +2210,8 @@ app_map_editor_edit_step(
         {
             /* Never pushed: nothing to compare with, so all of it may be other. */
             app_map_editor_edit_seed(editor, provider, map_x, map_z);
-            WorldEdits_Add(edits, map_x * EDITOR_SQUARE_X, map_z * EDITOR_SQUARE_Z,
+            WorldEdits_Add(edits, WORLD_EDIT_PAINT | WORLD_EDIT_SETTINGS | WORLD_EDIT_LOC,
+                map_x * EDITOR_SQUARE_X, map_z * EDITOR_SQUARE_Z,
                 map_x * EDITOR_SQUARE_X + EDITOR_SQUARE_X - 1, map_z * EDITOR_SQUARE_Z + EDITOR_SQUARE_Z - 1);
             continue;
         }

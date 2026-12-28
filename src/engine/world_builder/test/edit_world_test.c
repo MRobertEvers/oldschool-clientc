@@ -884,6 +884,7 @@ square_of_scene(
 static void
 push_column(
     struct Session* s,
+    unsigned kinds,
     int scene_x,
     int scene_z)
 {
@@ -903,6 +904,7 @@ push_column(
         ToriRS_MapTerrainSetTile(terrain, lx, lz, l, ToriRS_MapFloorTile(&column[l]));
     WorldEdits_Add(
         &s->edits,
+        kinds,
         BASE_X * 64 + scene_x,
         BASE_Z * 64 + scene_z,
         BASE_X * 64 + scene_x,
@@ -967,7 +969,7 @@ edit_heights(
             t = tile_at(s, x, z, level);
             t->has_height = 1;
             t->height = (uint8_t)rnd_range(1, 48);
-            push_column(s, x, z);
+            push_column(s, WORLD_EDIT_HEIGHT, x, z);
         }
 }
 
@@ -986,7 +988,7 @@ edit_underlay(
             if( x < 0 || z < 0 || x >= 128 || z >= 128 )
                 continue;
             tile_at(s, x, z, level)->underlay_id = (uint8_t)id;
-            push_column(s, x, z);
+            push_column(s, WORLD_EDIT_PAINT, x, z);
         }
 }
 
@@ -1013,7 +1015,7 @@ edit_overlay(
             t->overlay_id = remove ? 0 : (uint16_t)id;
             t->shape = remove ? 0 : (uint8_t)shape;
             t->rotation = remove ? 0 : (uint8_t)rotation;
-            push_column(s, x, z);
+            push_column(s, WORLD_EDIT_PAINT, x, z);
         }
 }
 
@@ -1033,7 +1035,7 @@ edit_flags(
         bit = 2; /* LINK_BELOW: the column moves a level down */
     }
     tile_at(s, x, z, level)->settings ^= (uint8_t)bit;
-    push_column(s, x, z);
+    push_column(s, WORLD_EDIT_SETTINGS, x, z);
 }
 
 static void
@@ -3040,7 +3042,7 @@ main(
                 struct Editor_Tile* t = tile_at(&s, x, 30, 0);
                 t->has_height = 1;
                 t->height = (uint8_t)(10 + (i % 7) * 3);
-                push_column(&s, x, 30);
+                push_column(&s, WORLD_EDIT_HEIGHT, x, 30);
             }
             flush(&s);
             printf(
@@ -3108,7 +3110,7 @@ main(
                 struct Editor_Tile* t = tile_at(&s, 40, 40, 1);
 
                 t->settings ^= 2;
-                push_column(&s, 40, 40);
+                push_column(&s, WORLD_EDIT_SETTINGS, 40, 40);
                 flush(&s);
                 edit_heights(&s, 41, 41, 1, 0);
                 edit_loc_add(&s, 44, 44);

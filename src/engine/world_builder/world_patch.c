@@ -15,12 +15,15 @@ enum
 {
     ZONE = 8,
     SQUARE = 64,
-    /* What reads a tile's ground: the blend five tiles off, and the corner beyond. */
-    GROUND_REACH = 6,
-    /* A loc this near a tile that changed is contoured over it, or shaded by it. */
+    /* What reads a tile's underlay: the blend five tiles off, and the corner beyond. */
+    PAINT_REACH = 6,
+    /* Its height, or the shadow a loc casts there: the light of the corners about it.
+     * And a loc this near one that changed is contoured over it. */
+    GROUND_REACH = 3,
     LOC_REACH = 2,
-    /* Room for what a touched zone reads, in zones, and for a loc as wide as one. */
-    MARGIN = 2,
+    /* What a touched zone reads beyond it: a zone, for what is above is less than one.
+     * A loc that is wider is seen to by itself (cover_locs). */
+    MARGIN = 1,
     /* A loc whose config is not here yet is taken for one this wide. */
     UNKNOWN_SIZE = 10,
 };
@@ -30,6 +33,7 @@ enum
 void
 WorldEdits_Add(
     struct WorldEdits* edits,
+    unsigned kinds,
     int x0,
     int z0,
     int x1,
@@ -38,14 +42,16 @@ WorldEdits_Add(
     struct WorldEditRect* last;
 
     assert(edits);
+    assert(kinds != 0);
     assert(x0 <= x1);
     assert(z0 <= z1);
     if( edits->count < WORLD_EDITS_MAX )
     {
-        edits->rects[edits->count++] = (struct WorldEditRect){ x0, z0, x1, z1 };
+        edits->rects[edits->count++] = (struct WorldEditRect){ kinds, x0, z0, x1, z1 };
         return;
     }
     last = &edits->rects[WORLD_EDITS_MAX - 1];
+    last->kinds |= kinds;
     last->x0 = x0 < last->x0 ? x0 : last->x0;
     last->z0 = z0 < last->z0 ? z0 : last->z0;
     last->x1 = x1 > last->x1 ? x1 : last->x1;
@@ -67,6 +73,13 @@ footprint_size(
     *size_z = angle & 1 ? x : z;
 }
 
+/* What a multiloc stands for may share what it itself does not. */
+static bool
+shares_light(struct ToriRS_Location const* config)
+{
+    return !config || config->sharelight || config->transform_count > 0;
+}
+
 void
 WorldEdits_AddLoc(
     struct WorldEdits* edits,
@@ -79,7 +92,13 @@ WorldEdits_AddLoc(
     int size_z;
 
     footprint_size(config, angle, &size_x, &size_z);
-    WorldEdits_Add(edits, x, z, x + size_x - 1, z + size_z - 1);
+    WorldEdits_Add(
+        edits,
+        WORLD_EDIT_LOC | (shares_light(config) ? WORLD_EDIT_LIGHT : 0u),
+        x,
+        z,
+        x + size_x - 1,
+        z + size_z - 1);
 }
 
 /* ---- what they touch ------------------------------------------------------- */
@@ -95,7 +114,6 @@ struct Planning
     /* By tile of it: beside a loc whose light changes. */
     uint8_t* beside;
     int tiles;
-    int widest;
 };
 
 /* A loc as it stands: tiles of the window, both ends in it. */
@@ -144,15 +162,12 @@ footprint(
     int size_z;
 
     footprint_size(config, loc->orientation, &size_x, &size_z);
-    self->widest = size_x > self->widest ? size_x : self->widest;
-    self->widest = size_z > self->widest ? size_z : self->widest;
     return (struct Footprint){
         .x0 = x,
         .z0 = z,
         .x1 = x + size_x - 1,
         .z1 = z + size_z - 1,
-        /* What a multiloc stands for may share what it itself does not. */
-        .shares_light = !config || config->sharelight || config->transform_count > 0,
+        .shares_light = shares_light(config),
     };
 }
 
@@ -168,9 +183,14 @@ edited(
     for( int i = 0; i < self->edits->count; i++ )
     {
         struct WorldEditRect const* const rect = &self->edits->rects[i];
+        /* A loc stands on the ground whatever that is painted with; and of another loc
+         * it reads what is on its own tiles, a wall that a decoration hangs on. */
+        int const reach =
+            rect->kinds & (WORLD_EDIT_HEIGHT | WORLD_EDIT_SETTINGS) ? LOC_REACH : 0;
 
-        if( at->x0 - LOC_REACH <= rect->x1 - base_x && at->x1 + LOC_REACH >= rect->x0 - base_x &&
-            at->z0 - LOC_REACH <= rect->z1 - base_z && at->z1 + LOC_REACH >= rect->z0 - base_z )
+        if( rect->kinds != WORLD_EDIT_PAINT && at->x0 - reach <= rect->x1 - base_x &&
+            at->x1 + reach >= rect->x0 - base_x && at->z0 - reach <= rect->z1 - base_z &&
+            at->z1 + reach >= rect->z0 - base_z )
             return true;
     }
     return false;
@@ -216,37 +236,87 @@ touch_locs(
     }
 }
 
-/* The smallest square of zones that has all that is touched and `margin` more on each
- * side where the window has them. */
+/* What the small window has, places of the one in use, both ends in it. */
+struct Cover
+{
+    int x0;
+    int z0;
+    int x1;
+    int z1;
+};
+
+/* All that is touched, and MARGIN on each side. False: nothing is. */
 static bool
-plan_window(
+cover_touched(
     struct Planning const* self,
-    struct WorldPatchPlan* plan)
+    struct Cover* cover)
 {
     int const side = self->window.side;
-    int const margin = MARGIN + self->widest / ZONE;
-    int x0 = side;
-    int z0 = side;
-    int x1 = -1;
-    int z1 = -1;
-    int most;
 
+    *cover = (struct Cover){ side, side, -1, -1 };
     for( int i = 0; i < side * side; i++ )
     {
         if( !self->touched[i] )
             continue;
-        x0 = i % side < x0 ? i % side : x0;
-        z0 = i / side < z0 ? i / side : z0;
-        x1 = i % side > x1 ? i % side : x1;
-        z1 = i / side > z1 ? i / side : z1;
+        cover->x0 = i % side < cover->x0 ? i % side : cover->x0;
+        cover->z0 = i / side < cover->z0 ? i / side : cover->z0;
+        cover->x1 = i % side > cover->x1 ? i % side : cover->x1;
+        cover->z1 = i / side > cover->z1 ? i / side : cover->z1;
     }
-    if( x1 < 0 )
+    if( cover->x1 < 0 )
         return false;
-    x0 = x0 - margin < 0 ? 0 : x0 - margin;
-    z0 = z0 - margin < 0 ? 0 : z0 - margin;
-    x1 = x1 + margin >= side ? side - 1 : x1 + margin;
-    z1 = z1 + margin >= side ? side - 1 : z1 + margin;
-    most = x1 - x0 > z1 - z0 ? x1 - x0 + 1 : z1 - z0 + 1;
+    cover->x0 -= MARGIN;
+    cover->z0 -= MARGIN;
+    cover->x1 += MARGIN;
+    cover->z1 += MARGIN;
+    return true;
+}
+
+/* And all of every loc that stands in some of it: one is placed by its corner. */
+static void
+cover_locs(
+    struct Planning* self,
+    struct Cover* cover)
+{
+    struct Cover const near = *cover;
+
+    for( int s = 0; s < self->ask->square_count; s++ )
+    {
+        int const map_x = self->ask->squares[s * 2];
+        int const map_z = self->ask->squares[s * 2 + 1];
+        struct ToriRS_MapLocs const* const locs = WorldAssets_MapScenery(
+            &self->live->assets, WorldAssets_MapId(map_x, map_z));
+
+        for( int i = 0; locs && i < locs->locs_count; i++ )
+        {
+            struct Footprint const at = footprint(self, map_x, map_z, &locs->locs[i]);
+
+            if( at.x0 < 0 || at.z0 < 0 || at.x0 >= self->tiles || at.z0 >= self->tiles ||
+                at.x1 / ZONE < near.x0 || at.z1 / ZONE < near.z0 || at.x0 / ZONE > near.x1 ||
+                at.z0 / ZONE > near.z1 )
+                continue;
+            cover->x0 = at.x0 / ZONE < cover->x0 ? at.x0 / ZONE : cover->x0;
+            cover->z0 = at.z0 / ZONE < cover->z0 ? at.z0 / ZONE : cover->z0;
+            cover->x1 = at.x1 / ZONE > cover->x1 ? at.x1 / ZONE : cover->x1;
+            cover->z1 = at.z1 / ZONE > cover->z1 ? at.z1 / ZONE : cover->z1;
+        }
+    }
+}
+
+/* The smallest square of zones that has it, where the window has them. */
+static void
+plan_window(
+    struct Planning const* self,
+    struct Cover cover,
+    struct WorldPatchPlan* plan)
+{
+    int const side = self->window.side;
+    int const x1 = cover.x1 >= side ? side - 1 : cover.x1;
+    int const z1 = cover.z1 >= side ? side - 1 : cover.z1;
+    int x0 = cover.x0 < 0 ? 0 : cover.x0;
+    int z0 = cover.z0 < 0 ? 0 : cover.z0;
+    int const most = x1 - x0 > z1 - z0 ? x1 - x0 + 1 : z1 - z0 + 1;
+
     x0 = x0 + most > side ? side - most : x0;
     z0 = z0 + most > side ? side - most : z0;
     plan->at = (struct WorldStreamWindow){ self->window.base_x + x0,
@@ -255,7 +325,34 @@ plan_window(
     for( int z = 0; z < most; z++ )
         for( int x = 0; x < most; x++ )
             plan->zones[x + z * most] = self->touched[x0 + x + (z0 + z) * side];
-    return true;
+}
+
+/* What the edits themselves touch: the ground that reads them. */
+static void
+touch_rects(struct Planning* self)
+{
+    int const base_x = self->window.base_x * ZONE;
+    int const base_z = self->window.base_z * ZONE;
+
+    for( int i = 0; i < self->edits->count; i++ )
+    {
+        struct WorldEditRect const* const rect = &self->edits->rects[i];
+        int const reach = rect->kinds & (WORLD_EDIT_PAINT | WORLD_EDIT_SETTINGS) ? PAINT_REACH
+                                                                                 : GROUND_REACH;
+
+        touch_tiles(
+            self,
+            rect->x0 - base_x - reach,
+            rect->z0 - base_z - reach,
+            rect->x1 - base_x + reach,
+            rect->z1 - base_z + reach);
+        /* Of a loc that went nothing else is left to say where it stood. */
+        for( int z = rect->z0 - base_z - 1; rect->kinds & WORLD_EDIT_LIGHT && z <= rect->z1 - base_z + 1;
+             z++ )
+            for( int x = rect->x0 - base_x - 1; x <= rect->x1 - base_x + 1; x++ )
+                if( x >= 0 && z >= 0 && x < self->tiles && z < self->tiles )
+                    self->beside[x + z * self->tiles] = 1;
+    }
 }
 
 bool
@@ -266,6 +363,7 @@ WorldPatch_Plan(
     struct WorldEdits const* edits)
 {
     struct Planning self = { .live = live, .ask = ask, .edits = edits };
+    struct Cover cover;
     bool any;
 
     assert(plan);
@@ -279,16 +377,15 @@ WorldPatch_Plan(
     self.beside = ToriMem_Calloc(ToriMem_Scene(), (size_t)self.tiles * (size_t)self.tiles, 1);
     assert(self.touched);
     assert(self.beside);
-    for( int i = 0; i < edits->count; i++ )
-        touch_tiles(
-            &self,
-            edits->rects[i].x0 - self.window.base_x * ZONE - GROUND_REACH,
-            edits->rects[i].z0 - self.window.base_z * ZONE - GROUND_REACH,
-            edits->rects[i].x1 - self.window.base_x * ZONE + GROUND_REACH,
-            edits->rects[i].z1 - self.window.base_z * ZONE + GROUND_REACH);
+    touch_rects(&self);
     touch_locs(&self, false);
     touch_locs(&self, true);
-    any = plan_window(&self, plan);
+    any = cover_touched(&self, &cover);
+    if( any )
+    {
+        cover_locs(&self, &cover);
+        plan_window(&self, cover, plan);
+    }
     ToriMem_Free(ToriMem_Scene(), self.touched);
     ToriMem_Free(ToriMem_Scene(), self.beside);
     return any;

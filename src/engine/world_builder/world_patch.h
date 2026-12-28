@@ -27,12 +27,27 @@ struct ToriRS_Location;
 /* The rectangles kept apart: one more is joined to the last. */
 #define WORLD_EDITS_MAX 64
 
+/* What about them changed: what reads it is not the same. */
+enum WorldEditKind
+{
+    WORLD_EDIT_HEIGHT = 1,
+    /* An underlay or an overlay. */
+    WORLD_EDIT_PAINT = 2,
+    /* A tile's settings: a bridge, a roof, what blocks. Taken for both. */
+    WORLD_EDIT_SETTINGS = 4,
+    WORLD_EDIT_LOC = 8,
+    /* A loc that may share its light with those beside it. */
+    WORLD_EDIT_LIGHT = 16,
+};
+
 /* What changed since the world was made: tiles of the world, both ends in it. */
 struct WorldEdits
 {
     int count;
     struct WorldEditRect
     {
+        /* WorldEditKind, or-ed. */
+        unsigned kinds;
         int x0;
         int z0;
         int x1;
@@ -44,6 +59,7 @@ struct WorldEdits
 void
 WorldEdits_Add(
     struct WorldEdits* edits,
+    unsigned kinds,
     int x0,
     int z0,
     int x1,
