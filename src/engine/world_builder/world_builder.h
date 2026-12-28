@@ -154,11 +154,7 @@ struct WorldBuilderLitScratch
     int colour_faces;
 };
 
-/*
- * Cursors of RebuildCenterzoneEnd's three long passes. Each pass is a helper the
- * blocking End runs to completion and the stepped build runs one unit at a
- * time (WorldBuilder_BuildStep); the cursor is all that differs.
- */
+/* Where a build's long passes stand (WorldBuilder_BuildStep), a unit at a time. */
 /* One map square's scenery, a slice of its loc list at a time. */
 struct WorldBuildSquareScenery
 {
@@ -303,12 +299,12 @@ enum WorldBuildStage
     WORLD_BUILD_STAGE_RESET = 0,
     /* The scene's static pool cleared, entity elements reconciled. */
     WORLD_BUILD_STAGE_RESET_POOL,
-    /* The build maps, batch begin. */
+    /* The build maps. */
     WORLD_BUILD_STAGE_RESET_MAPS,
     /* One map square (instance: one zone) per unit. */
     WORLD_BUILD_STAGE_TERRAIN,
     WORLD_BUILD_STAGE_SCENERY,
-    /* RebuildCenterzoneEnd, in pieces. */
+    /* The end, in pieces. */
     WORLD_BUILD_STAGE_END_COLLISION,
     WORLD_BUILD_STAGE_END_PASSES,
     WORLD_BUILD_STAGE_END_TERRAIN_MESH,
@@ -320,7 +316,6 @@ enum WorldBuildStage
     WORLD_BUILD_STAGE_END_LIGHTING,
     WORLD_BUILD_STAGE_END_FINISH,
     WORLD_BUILD_STAGE_END_REPORT,
-    WORLD_BUILD_STAGE_BATCH_END,
     WORLD_BUILD_STAGE_DONE,
 };
 
@@ -347,8 +342,6 @@ struct WorldBuilderBuild
 
     /* The reset unit has run: the world is torn down and the maps exist. */
     int reset_done;
-    /* This build opened the scene batch and has not closed it. */
-    int batch_open;
     /* WorldBuilder_BuildModelsLate. */
     int models_late;
     /* WorldBuilder_BuildApart, and how many tiles have a ground: those are no elements
@@ -612,9 +605,8 @@ WorldBuilder_LocSequencesMissing(
 /**
  * Sequence `seq_id` is here: bind it to every placed loc of the builder's
  * world that plays it and has none bound, as the build would have, each
- * advanced `catch_up_cycles` client cycles: how much later than a blocking
- * build's the bind is (a rebuild's commit is that many cycles
- * after the REBUILD whose scene it is). Returns how many it bound.
+ * advanced `catch_up_cycles` client cycles: how much later the bind is than
+ * the REBUILD whose scene it is. Returns how many it bound.
  */
 int
 WorldBuilder_BindLocSequence(
@@ -755,87 +747,23 @@ WorldBuilder_SetSceneView(
     struct WorldBuilder* builder,
     int view_id);
 
-/*
- * TORIRS_REBUILD_TIMING=1 -- the rebuild's own wall clock, shared with the
- * load task that wraps it (task_world_load.c) so one env var times both the
- * asset span and the synchronous rebuild it ends in.
- */
+/* TORIRS_REBUILD_TIMING=1 -- the rebuild's own wall clock, for whoever times what is
+ * around a build. */
 int
 WorldBuilder_TimingOn(void);
 
 double
 WorldBuilder_TimingNowMs(void);
 
-void
-WorldBuilder_RebuildCenterzone(
-    struct WorldBuilder* builder,
-    int zone_center_x,
-    int zone_center_z,
-    int scene_size);
-
-void
-WorldBuilder_RebuildCenterzoneBegin(
-    struct WorldBuilder* builder,
-    int zone_center_x,
-    int zone_center_z,
-    int scene_size);
-
-void
-WorldBuilder_RebuildCenterzoneChunkTerrain(
-    struct WorldBuilder* builder,
-    int mapx,
-    int mapz);
-
-void
-WorldBuilder_RebuildCenterzoneChunkScenery(
-    struct WorldBuilder* builder,
-    int mapx,
-    int mapz);
-
-void
-WorldBuilder_RebuildCenterzoneChunk(
-    struct WorldBuilder* builder,
-    int mapx,
-    int mapz);
-
-void
-WorldBuilder_RebuildCenterzoneEnd(struct WorldBuilder* builder);
-
-void
-WorldBuilder_RebuildChunklist(
-    struct WorldBuilder* builder,
-    const int* chunks_xz,
-    int count);
-
-void
-WorldBuilder_RebuildChunklistBegin(
-    struct WorldBuilder* builder,
-    const int* chunks_xz,
-    int count);
-
 /* ------------------------------------------------------------------ */
 /* Stepped build                                                       */
 /* ------------------------------------------------------------------ */
 
 /*
- * The same bake as WorldBuilder_RebuildCenterzone / _RebuildChunklist /
- * _RebuildInstance, cut into units a caller can spread across frames: the
- * reset, each map square's (instance: zone's) terrain, each one's scenery, then
- * End in pieces -- collision, contour, the bridge/flag passes, the terrain mesh
- * a level at a time, lighting a few columns at a time, the free/occluder pass,
- * the report, the batch end. The units call the blocking path's own helpers in
- * its order, so a stepped build leaves the same state as a blocking one.
- *
- * The blocking functions stay as they are; this is a second way to run them.
- *
- * One stepped build in flight in the process at a time (BuildBegin* asserts
- * it). Every view shares one ToriDraw_Scene, and while a build into view 0's
- * static pool holds the scene batch open every element model assigned
- * anywhere is routed into the static batch arena, so while one does, no other
- * build may run and no loc change may land: the blocking entry points and
- * WorldBuilder_ApplyLocChange assert it. A stepped build into any other pool
- * opens no batch, and other builders work freely between its steps -- only its
- * own builder is closed to them.
+ * A build, cut into units a caller can spread: the reset, each map square's
+ * (instance: zone's) terrain, each one's scenery, then the end in pieces --
+ * collision, the bridge/flag passes, the terrain mesh a level at a time, the region.
+ * No loc change may land in the World of a build under way (asserted).
  */
 
 /** Nonzero = the caller's time slice is over: stop after the unit in hand. */
@@ -868,8 +796,8 @@ WorldBuilder_BuildBeginInstance(
 /**
  * Run units until the build is complete or `spent(userdata)` says the slice
  * is over; `spent` NULL runs to completion. Always runs at least one unit.
- * Returns 1 when the build is complete (world->load_complete set as
- * RebuildCenterzoneEnd sets it, the builder idle again), else 0.
+ * Returns 1 when the build is complete (world->load_complete set, the builder
+ * idle again), else 0.
  */
 int
 WorldBuilder_BuildStep(
@@ -948,9 +876,8 @@ WorldBuilder_BuildActive(const struct WorldBuilder* builder);
 
 /**
  * Abandon the stepped build between steps. Before its first step nothing was
- * touched and nothing is undone. After it, the scene is half built: the batch
- * is closed, the transient build maps are freed, the world stays not
- * load_complete, and the next build's reset clears what was placed.
+ * touched and nothing is undone. After it, the scene is half built: the
+ * transient build maps are freed, the world stays not load_complete, and the next build's reset clears what was placed.
  */
 void
 WorldBuilder_BuildAbort(struct WorldBuilder* builder);
@@ -963,7 +890,7 @@ WorldBuilder_BuildAbort(struct WorldBuilder* builder);
  * World have the old one, for the caller to free. What is drawn is told apart
  * (toridraw_scene_zones.h). A constant amount of work.
  *
- * The caller drains `live`'s EntityRemoved first, as before a build in place.
+ * The caller drains `live`'s EntityRemoved first.
  */
 void
 WorldBuilder_RegionSwap(
@@ -982,7 +909,7 @@ WorldBuilder_RegionLeave(
 
 /** The elements of `builder`'s dynamic pool that none of its world's movers, stacks
  *  or effects has are freed, and an entity that names a dead or another's element
- *  names none. A build in place does it at its reset; once a rebuild, then. */
+ *  names none. Once a rebuild. */
 void
 WorldBuilder_ReconcileElements(struct WorldBuilder* builder);
 
@@ -1012,53 +939,10 @@ WorldBuilder_WireHiddenGet(
 
 /** Zones per axis in a REBUILD_REGION descriptor grid. 13, because that is a
  *  104-tile scene in 8-tile zones — the same 13 as PKT_MAP_REBUILD_ZONES, which
- *  is the wire's count of the same grid. */
+ *  is the wire's count of the same grid (WorldBuilder_BuildBeginInstance):
+ *  `[level * 13 * 13 + zone_x * 13 + zone_z]`, each 0 (void) or the client's packed
+ *  template-chunk form, see struct PktMapRebuild. */
 #define WORLD_INSTANCE_ZONES 13
-
-/**
- * Rebuild the scene from a REBUILD_REGION descriptor grid rather than from the
- * map squares under it.
- *
- * `zones` is PKT_MAP_REBUILD_ZONES ints indexed
- * `[level * 13 * 13 + zone_x * 13 + zone_z]`, each 0 (void) or the client's
- * packed template-chunk form — see struct PktMapRebuild. The scene base is
- * `(zone_center - 6) * 8` exactly as in the ordinary rebuild, so everything
- * downstream (entity coords, the minimap, the shift on the next rebuild) is
- * unchanged; only where the tiles come from differs.
- */
-void
-WorldBuilder_RebuildInstance(
-    struct WorldBuilder* builder,
-    int zone_center_x,
-    int zone_center_z,
-    int scene_size,
-    const int32_t* zones);
-
-/** One zone's terrain, copied from `src_zone_*` with `rotation` quarter-turns.
- *  Destination zone coords are scene-relative (0..12). */
-void
-WorldBuilder_RebuildInstanceZoneTerrain(
-    struct WorldBuilder* builder,
-    int dst_zone_x,
-    int dst_zone_z,
-    int dst_level,
-    int src_zone_x,
-    int src_zone_z,
-    int src_level,
-    int rotation);
-
-/** One zone's scenery, same arguments. Must run after every zone's terrain: the
- *  loc placement reads heights the terrain pass writes. */
-void
-WorldBuilder_RebuildInstanceZoneScenery(
-    struct WorldBuilder* builder,
-    int dst_zone_x,
-    int dst_zone_z,
-    int dst_level,
-    int src_zone_x,
-    int src_zone_z,
-    int src_level,
-    int rotation);
 
 /**
  * Where in a source zone the destination tile (dx, dz) comes from.

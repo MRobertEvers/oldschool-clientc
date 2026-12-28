@@ -105,9 +105,8 @@ world_mem_scope_leave(struct WorldMemScope s)
 
 /*
  * The generation of the configs the shared models were made from. Two windows
- * share a model only when both were built from the same: a build in place
- * starts a new one, for it is how an edited or reloaded config is shown, and so
- * does a config that is dropped (WorldBuilder_SharedModelsForget).
+ * share a model only when both were built from the same: a config
+ * that is dropped starts a new one (WorldBuilder_SharedModelsForget).
  */
 static _Thread_local uint32_t g_wb_model_generation = 1;
 

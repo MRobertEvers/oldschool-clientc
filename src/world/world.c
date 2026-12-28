@@ -234,7 +234,7 @@ World_TileFlagGet(
 /* Terrain height under a fine-unit position. Line port of Client-TS getAvH
  * (Client.ts:5288), bridge clause included: the scene push-down moves a bridge
  * column's *geometry* from cache level 1 into paint level 0
- * (WorldBuilder_RebuildCenterzoneEnd, reference World.pushDown), but the
+ * (world_builder_end_passes, reference World.pushDown), but the
  * heightmap keeps raw cache levels. So a mover standing on a LinkBelow column
  * has to sample level+1 or it sinks to the underpass floor -- the "player walks
  * under the bridge" symptom.

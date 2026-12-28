@@ -66,8 +66,6 @@ wb_timing_on(void)
     return TORI_TELEM_ON(REBUILD_TIMING);
 }
 
-/* The same two, for the load task that wraps a rebuild: its span starts at
- * the first map read and ends here, and the two readings belong on one line. */
 double
 WorldBuilder_TimingNowMs(void)
 {
@@ -98,23 +96,6 @@ WorldBuilder_TimingOn(void)
  * pointer written from two threads was itself a race.
  */
 static _Thread_local struct WorldBuilder const* g_wb_build_inflight;
-
-/*
- * The stepped build holding the scene's BUILD IN PLACE open across steps
- * (ToriDraw_SceneWorldBegin .. End), NULL when none is. Every view builds
- * into one shared ToriDraw_Scene, and while a build is open every element
- * model assigned anywhere -- another view's deck, a loc change -- waits for
- * the End instead of loading on its own. So while this is set no other build
- * may run and no loc change may land, and the blocking entry points and
- * WorldBuilder_ApplyLocChange assert it.
- *
- * Only a build into view 0's static pool opens the build
- * (world_builder_batch_begin). A build into any other pool -- a deck, or the
- * rebuild's staging scene -- never does, and leaves every other
- * builder free to work while it steps: the live scene's loc lane, its varp
- * remorphs and its placeholders keep running against the scene on screen.
- */
-static struct WorldBuilder const* g_wb_batch_build;
 
 static int
 wb_census_on(void)
@@ -893,43 +874,8 @@ WorldBuilder_SetSceneView(
 }
 
 /*
- * The zones are view 0's static geometry, by WORLD zone coordinate, and only
- * view 0's clear drops them (ToriDraw_SceneClearPool). A boat deck lives in
- * its own pool, with its own scene base, and is unloaded element by element:
- * a deck's elements emit MODEL_LOAD and draw through the per-element route
- * entities already use, which is what a few hundred tiles wants anyway.
- */
-static int
-world_builder_batch_begin(struct WorldBuilder* builder)
-{
-    assert(builder);
-    if( builder->static_pool != TORIDRAW_SCENE_POOL_STATIC )
-        return 0;
-    /* The window a retained renderer is sent this scene's static world in:
-     * zones are named by world coordinate, from the scene's base. */
-    ToriDraw_SceneSetZoneWindow(
-        builder->scene,
-        builder->world->_base_tile_x,
-        builder->world->_base_tile_z,
-        builder->world->_scene_size);
-    ToriDraw_SceneWorldBegin(builder->scene);
-    return 1;
-}
-
-static void
-world_builder_batch_end(struct WorldBuilder* builder)
-{
-    assert(builder);
-    world_zone_facts_close(builder);
-    if( builder->static_pool != TORIDRAW_SCENE_POOL_STATIC )
-        return;
-    ToriDraw_SceneWorldEnd(builder->scene);
-}
-
-/*
  * The reset a REBUILD_NORMAL bake begins with, in three parts: the world's
- * teardown, the scene pool's, then the build maps. The blocking Begin runs them
- * back to back; the stepped build runs them as its first three units.
+ * teardown, the scene pool's, then the build maps: a build's first three units.
  */
 static void
 world_builder_teardown_centerzone(
@@ -939,7 +885,7 @@ world_builder_teardown_centerzone(
     int scene_size)
 {
     struct World* world = builder->world;
-    assert(world && "WorldBuilder_RebuildCenterzoneBegin: world is NULL");
+    assert(world);
 
     memset(&builder->stats, 0, sizeof(builder->stats));
     /* The loc-id memo describes THIS build's configs; a morph or a reload
@@ -1007,41 +953,6 @@ world_builder_begin_maps(
     world_zone_facts_begin(builder, kind);
 }
 
-static void
-world_builder_begin_centerzone(
-    struct WorldBuilder* builder,
-    int zone_center_x,
-    int zone_center_z,
-    int scene_size)
-{
-    world_builder_teardown_centerzone(builder, zone_center_x, zone_center_z, scene_size);
-    world_builder_clear_scene_pool(builder);
-    world_builder_begin_maps(builder, WORLD_BUILD_CENTERZONE);
-}
-
-/* A blocking build may start only on a builder with no stepped build of its
- * own, and while no stepped build holds the scene batch (g_wb_batch_build
- * says why). */
-static void
-world_builder_assert_blocking_ok(struct WorldBuilder const* builder)
-{
-    (void)builder;
-    assert(builder);
-    assert(!builder->build.active);
-    assert(g_wb_batch_build == NULL);
-}
-
-void
-WorldBuilder_RebuildCenterzoneBegin(
-    struct WorldBuilder* builder,
-    int zone_center_x,
-    int zone_center_z,
-    int scene_size)
-{
-    world_builder_assert_blocking_ok(builder);
-    world_builder_begin_centerzone(builder, zone_center_x, zone_center_z, scene_size);
-}
-
 static inline bool
 scene_in_bounds(
     struct WorldBuilder* builder,
@@ -1053,8 +964,7 @@ scene_in_bounds(
 }
 
 /*
- * One map square's scenery, `per_unit` locs at a time: the blocking
- * ChunkScenery runs it once with no limit, the stepped build a slice per unit.
+ * One map square's scenery, `per_unit` locs at a time.
  * Each loc places against the heights and maps every earlier loc left, in list
  * order either way. The first slice paints the square's minimap walls and
  * mapfunctions, as the whole-square loop always did before its first loc.
@@ -1188,18 +1098,6 @@ world_builder_square_scenery_step(
     return 1;
 }
 
-void
-WorldBuilder_RebuildCenterzoneChunkScenery(
-    struct WorldBuilder* builder,
-    int mapx,
-    int mapz)
-{
-    struct WorldBuildSquareScenery cur;
-
-    memset(&cur, 0, sizeof(cur));
-    world_builder_square_scenery_step(builder, mapx, mapz, &cur, INT_MAX);
-}
-
 /*
  * One 8x8 zone of an instanced scene's scenery.
  *
@@ -1222,8 +1120,8 @@ WorldBuilder_RebuildCenterzoneChunkScenery(
  * split an instanced minimap had terrain colours and nothing else — no wall
  * outlines, no mapscene icons — which is what the Inferno's arena looked like.
  */
-void
-WorldBuilder_RebuildInstanceZoneScenery(
+static void
+world_builder_instance_zone_scenery(
     struct WorldBuilder* builder,
     int dst_zone_x,
     int dst_zone_z,
@@ -1340,8 +1238,7 @@ WorldBuilder_RebuildInstanceZoneScenery(
 
 /*
  * One destination zone of an instanced scene, in pass 0 (terrain) or 1
- * (scenery). Returns 0 for a void zone, which places nothing. The blocking
- * RebuildInstance and the stepped build both walk the grid through this.
+ * (scenery). Returns 0 for a void zone, which places nothing.
  */
 /* A vertex west or south of the scene reads 0: the deob's heights carry a
  * 40-tile border there that an instance never fills. */
@@ -1510,66 +1407,15 @@ world_builder_instance_zone(
     src_level = (v >> 24) & 0x3;
 
     if( pass == 0 )
-        WorldBuilder_RebuildInstanceZoneTerrain(
+        world_builder_instance_zone_terrain(
             builder, zx, zz, level, src_zone_x, src_zone_z, src_level, rotation);
     else
-        WorldBuilder_RebuildInstanceZoneScenery(
+        world_builder_instance_zone_scenery(
             builder, zx, zz, level, src_zone_x, src_zone_z, src_level, rotation);
     return 1;
 }
 
-/*
- * The instanced rebuild, in the same three movements as the ordinary one:
- * everything's terrain, then everything's scenery, then End.
- *
- * The two passes cannot be interleaved per zone even though it would read better:
- * a loc's placement samples the heightmap under its whole footprint, and a
- * footprint can cross into the next zone. Terrain first for the whole scene is
- * what makes a table at a zone boundary sit on the floor.
- */
-void
-WorldBuilder_RebuildInstance(
-    struct WorldBuilder* builder,
-    int zone_center_x,
-    int zone_center_z,
-    int scene_size,
-    const int32_t* zones)
-{
-    int zone_count = scene_size / 8;
-    double t0 = wb_timing_on() ? wb_now_ms() : 0.0;
-
-    world_builder_assert_blocking_ok(builder);
-    assert(zones && "WorldBuilder_RebuildInstance: no descriptor grid");
-    assert(zone_count <= WORLD_INSTANCE_ZONES);
-
-    WorldBuilder_RebuildCenterzoneBegin(builder, zone_center_x, zone_center_z, scene_size);
-    world_zone_facts_instance(builder, zones);
-
-    world_builder_batch_begin(builder);
-
-    for( int pass = 0; pass < 2; pass++ )
-    {
-        for( int level = 0; level < WORLD_MAP_TERRAIN_LEVELS; level++ )
-        {
-            for( int zx = 0; zx < zone_count; zx++ )
-            {
-                for( int zz = 0; zz < zone_count; zz++ )
-                    world_builder_instance_zone(builder, zones, pass, level, zx, zz);
-            }
-        }
-        if( pass == 0 )
-            world_builder_instance_void_edges_all(builder, zones);
-    }
-
-    WorldBuilder_RebuildCenterzoneEnd(builder);
-
-    world_builder_batch_end(builder);
-
-    if( wb_timing_on() )
-        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: instance total=%.1fms\n", wb_now_ms() - t0);
-}
-
-/* Minimap sibling to the geometry push-down in RebuildCenterzoneEnd: for each
+/* Minimap sibling to the geometry push-down in world_builder_end_passes: for each
  * LinkBelow bridge column, shift the baked minimap tiles down a plane so the
  * deck (cache level 1) lands at paint level 0. Mirrors World.pushDown; the
  * land-settings (world->tile_flags) stay raw so the bake's VisBelow composite is
@@ -1580,7 +1426,7 @@ WorldBuilder_RebuildInstance(
  * empty minimap and the deck colour, set later at cache level 1, never reaches
  * paint level 0, leaving the bridge showing the water underneath. Reads the
  * already-persisted world->tile_flags because builder->flag_map is freed earlier
- * in RebuildCenterzoneEnd. */
+ * in world_builder_end_passes. */
 static void
 world_builder_pushdown_minimap(struct WorldBuilder* builder)
 {
@@ -1602,10 +1448,9 @@ world_builder_pushdown_minimap(struct WorldBuilder* builder)
 }
 
 /*
- * RebuildCenterzoneEnd, in pieces. The blocking End runs them back to back in
- * this order; the stepped build (WorldBuilder_BuildStep) runs one per unit, and
- * the three long passes between them -- contour, terrain mesh, lighting -- a
- * slice at a time through their cursors.
+ * A build's end, in pieces: WorldBuilder_BuildStep runs one per unit, and the long
+ * passes between them -- terrain mesh, lighting -- a slice at a time through their
+ * cursors.
  */
 
 /* Terrain collision; loc collision was stamped at place time. */
@@ -1859,8 +1704,7 @@ world_builder_end_finish(struct WorldBuilder* builder)
 }
 
 /* TORIRS_REBUILD_TIMING's End line and the census, then the world is loaded.
- * The split is passed in: the blocking End reads a wall
- * clock, the stepped build sums its units' busy time. */
+ * The split is its units' busy time. */
 static void
 world_builder_end_report(
     struct WorldBuilder* builder,
@@ -1922,101 +1766,7 @@ world_builder_end_report(
      * (App_WorldBuildCachesCleanup), not this. */
 }
 
-void
-WorldBuilder_RebuildCenterzoneEnd(struct WorldBuilder* builder)
-{
-    world_builder_assert_blocking_ok(builder);
-
-    double te0 = wb_timing_on() ? wb_now_ms() : 0.0;
-
-    world_builder_end_collision(builder);
-    double te_collision = wb_timing_on() ? wb_now_ms() : 0.0;
-    world_builder_end_passes(builder);
-    double te_mid = wb_timing_on() ? wb_now_ms() : 0.0;
-    world_build_scene_terrain(builder);
-    double te_terrain_mesh = wb_timing_on() ? wb_now_ms() : 0.0;
-    world_builder_end_region(builder);
-    double te_region = wb_timing_on() ? wb_now_ms() : 0.0;
-    world_build_lighting(builder);
-    double te_lighting = wb_timing_on() ? wb_now_ms() : 0.0;
-    world_builder_end_finish(builder);
-    double te1 = wb_timing_on() ? wb_now_ms() : 0.0;
-
-    world_builder_end_report(
-        builder,
-        te1 - te0,
-        te_collision - te0,
-        te_mid - te_collision,
-        te_terrain_mesh - te_mid,
-        te_lighting - te_region,
-        te1 - te_lighting + te_region - te_terrain_mesh);
-}
-
-void
-WorldBuilder_RebuildCenterzoneChunk(
-    struct WorldBuilder* builder,
-    int mapx,
-    int mapz)
-{
-    WorldBuilder_RebuildCenterzoneChunkTerrain(builder, mapx, mapz);
-    WorldBuilder_RebuildCenterzoneChunkScenery(builder, mapx, mapz);
-}
-
-void
-WorldBuilder_RebuildCenterzone(
-    struct WorldBuilder* builder,
-    int zone_center_x,
-    int zone_center_z,
-    int scene_size)
-{
-    double t0 = wb_timing_on() ? wb_now_ms() : 0.0;
-
-    world_builder_assert_blocking_ok(builder);
-    WorldBuilder_RebuildCenterzoneBegin(builder, zone_center_x, zone_center_z, scene_size);
-
-    double t_begin = wb_timing_on() ? wb_now_ms() : 0.0;
-
-    world_builder_batch_begin(builder);
-
-    struct World* world = builder->world;
-    for( int mapx = world->_chunk_sw_x; mapx <= world->_chunk_ne_x; mapx++ )
-    {
-        for( int mapz = world->_chunk_sw_z; mapz <= world->_chunk_ne_z; mapz++ )
-            WorldBuilder_RebuildCenterzoneChunkTerrain(builder, mapx, mapz);
-    }
-    world_builder_centerzone_void_squares(builder, zone_center_z);
-
-    double t_terrain = wb_timing_on() ? wb_now_ms() : 0.0;
-
-    for( int mapx = world->_chunk_sw_x; mapx <= world->_chunk_ne_x; mapx++ )
-    {
-        for( int mapz = world->_chunk_sw_z; mapz <= world->_chunk_ne_z; mapz++ )
-            WorldBuilder_RebuildCenterzoneChunkScenery(builder, mapx, mapz);
-    }
-
-    double t_scenery = wb_timing_on() ? wb_now_ms() : 0.0;
-
-    WorldBuilder_RebuildCenterzoneEnd(builder);
-
-    double t_end = wb_timing_on() ? wb_now_ms() : 0.0;
-
-    world_builder_batch_end(builder);
-
-    if( wb_timing_on() )
-    {
-        double t_batch = wb_now_ms();
-        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: total=%.1fms begin=%.1f terrain=%.1f scenery=%.1f end=%.1f "
-            "batch_flush=%.1f\n",
-            t_batch - t0,
-            t_begin - t0,
-            t_terrain - t_begin,
-            t_scenery - t_terrain,
-            t_end - t_scenery,
-            t_batch - t_end);
-    }
-}
-
-/* The explicit-square-list twins of the centerzone halves. */
+/* The explicit-square-list twin of the centerzone teardown. */
 static void
 world_builder_teardown_chunklist(
     struct WorldBuilder* builder,
@@ -2024,7 +1774,7 @@ world_builder_teardown_chunklist(
     int count)
 {
     struct World* world = builder->world;
-    assert(world && "WorldBuilder_RebuildChunklistBegin: world is NULL");
+    assert(world);
 
     world_builder_free_transient_maps(builder);
     world_builder_hidden_clear(builder);
@@ -2032,67 +1782,13 @@ world_builder_teardown_chunklist(
     WorldPaint_Reset(builder->paint);
 }
 
-static void
-world_builder_begin_chunklist(
-    struct WorldBuilder* builder,
-    const int* chunks_xz,
-    int count)
-{
-    world_builder_teardown_chunklist(builder, chunks_xz, count);
-    world_builder_clear_scene_pool(builder);
-    world_builder_begin_maps(builder, WORLD_BUILD_CHUNKLIST);
-}
-
-void
-WorldBuilder_RebuildChunklistBegin(
-    struct WorldBuilder* builder,
-    const int* chunks_xz,
-    int count)
-{
-    world_builder_assert_blocking_ok(builder);
-    world_builder_begin_chunklist(builder, chunks_xz, count);
-}
-
-void
-WorldBuilder_RebuildChunklist(
-    struct WorldBuilder* builder,
-    const int* chunks_xz,
-    int count)
-{
-    world_builder_assert_blocking_ok(builder);
-    WorldBuilder_RebuildChunklistBegin(builder, chunks_xz, count);
-
-    world_builder_batch_begin(builder);
-
-    for( int i = 0; i < count; i++ )
-    {
-        int mapx = chunks_xz[i * 2];
-        int mapz = chunks_xz[i * 2 + 1];
-        WorldBuilder_RebuildCenterzoneChunkTerrain(builder, mapx, mapz);
-    }
-
-    for( int i = 0; i < count; i++ )
-    {
-        int mapx = chunks_xz[i * 2];
-        int mapz = chunks_xz[i * 2 + 1];
-        WorldBuilder_RebuildCenterzoneChunkScenery(builder, mapx, mapz);
-    }
-
-    WorldBuilder_RebuildCenterzoneEnd(builder);
-
-    world_builder_batch_end(builder);
-}
-
 /* ------------------------------------------------------------------ */
 /* Stepped build (world_builder.h, "Stepped build")                    */
 /* ------------------------------------------------------------------ */
 
 /*
- * The blocking build, re-cut into units around a cursor on the builder. A unit
- * is a call the blocking path makes, or a slice of one of End's three long
- * passes through the same helper the blocking End runs to completion; the
- * units run in the blocking path's order and nothing between two of them reads
- * or writes build state, so where the cuts fall cannot change what is built.
+ * A build, in units around a cursor on the builder. Nothing between two of them
+ * reads or writes build state, so where the cuts fall cannot change what is built.
  *
  * A plain function with an explicit cursor, not a protothread: the caller owns
  * the scheduling (WorldBuilder_BuildStep's `spent`).
@@ -2103,7 +1799,7 @@ WorldBuilder_RebuildChunklist(
 
 static char const* const k_world_build_stage_names[WORLD_BUILD_STAGE_DONE] = {
     "reset",  "reset_pool",   "reset_maps", "terrain",  "scenery", "collision",
-    "passes", "terrain_mesh", "region",     "lighting", "finish",  "report",    "batch_end",
+    "passes", "terrain_mesh", "region",     "lighting", "finish",  "report",
 };
 
 /* TORIRS_REBUILD_TIMING=2 (the rebuild_timing source's level): one line per
@@ -2137,7 +1833,7 @@ world_builder_build_window_count(struct WorldBuilder const* builder)
 
 /* Instance: move the cursor past void zones, so a unit always places one. In
  * the terrain stage each void zone passed is filled on the way
- * (world_builder_instance_void_zone), in the blocking path's order. */
+ * (world_builder_instance_void_zone). */
 static void
 world_builder_build_skip_void(struct WorldBuilder* builder)
 {
@@ -2179,7 +1875,7 @@ world_builder_build_enter(
     case WORLD_BUILD_STAGE_TERRAIN:
     case WORLD_BUILD_STAGE_SCENERY:
         b->count = world_builder_build_window_count(builder);
-        /* The blocking paths' edge passes, between the terrain and the locs. */
+        /* The edge passes, between the terrain and the locs. */
         if( b->kind == WORLD_BUILD_INSTANCE && stage == WORLD_BUILD_STAGE_SCENERY )
             world_builder_instance_void_edges_all(builder, b->zones);
         if( b->kind == WORLD_BUILD_CENTERZONE && stage == WORLD_BUILD_STAGE_SCENERY )
@@ -2218,7 +1914,7 @@ world_builder_build_square(
         *mapz = b->chunks_xz[index * 2 + 1];
         return;
     }
-    /* RebuildCenterzone's loops: x outer, z inner. */
+    /* x outer, z inner. */
     span_z = world->_chunk_ne_z - world->_chunk_sw_z + 1;
     *mapx = world->_chunk_sw_x + index / span_z;
     *mapz = world->_chunk_sw_z + index % span_z;
@@ -2256,7 +1952,7 @@ world_builder_build_window_unit(
     world_builder_build_square(builder, b->index, &mapx, &mapz);
     if( !scenery )
     {
-        WorldBuilder_RebuildCenterzoneChunkTerrain(builder, mapx, mapz);
+        world_builder_square_terrain(builder, mapx, mapz);
         b->index++;
         return;
     }
@@ -2286,17 +1982,6 @@ world_builder_build_report(struct WorldBuilder* builder)
         ms[WORLD_BUILD_STAGE_END_TERRAIN_MESH],
         ms[WORLD_BUILD_STAGE_END_LIGHTING],
         ms[WORLD_BUILD_STAGE_END_REGION] + ms[WORLD_BUILD_STAGE_END_FINISH]);
-}
-
-/* The batch this stepped build opened, closed, and the process told. */
-static void
-world_builder_batch_close(struct WorldBuilder* builder)
-{
-    assert(builder->build.batch_open);
-    assert(g_wb_batch_build == builder);
-    world_builder_batch_end(builder);
-    builder->build.batch_open = 0;
-    g_wb_batch_build = NULL;
 }
 
 /* Run the unit at the cursor and advance it. */
@@ -2333,12 +2018,6 @@ world_builder_build_unit(struct WorldBuilder* builder)
             b->kind == WORLD_BUILD_CHUNKLIST ? WORLD_BUILD_CHUNKLIST : WORLD_BUILD_CENTERZONE);
         if( b->kind == WORLD_BUILD_INSTANCE )
             world_zone_facts_instance(builder, b->zones);
-        b->batch_open = world_builder_batch_begin(builder);
-        if( b->batch_open )
-        {
-            assert(g_wb_batch_build == NULL);
-            g_wb_batch_build = builder;
-        }
         world_builder_build_enter(builder, WORLD_BUILD_STAGE_TERRAIN);
         return;
 
@@ -2388,14 +2067,7 @@ world_builder_build_unit(struct WorldBuilder* builder)
 
     case WORLD_BUILD_STAGE_END_REPORT:
         world_builder_build_report(builder);
-        world_builder_build_enter(builder, WORLD_BUILD_STAGE_BATCH_END);
-        return;
-
-    case WORLD_BUILD_STAGE_BATCH_END:
-        if( b->batch_open )
-            world_builder_batch_close(builder);
-        else
-            world_zone_facts_close(builder);
+        world_zone_facts_close(builder);
         b->stage = WORLD_BUILD_STAGE_DONE;
         return;
 
@@ -2411,7 +2083,6 @@ world_builder_build_release(struct WorldBuilder* builder)
 {
     struct WorldBuilderBuild* b = &builder->build;
 
-    assert(!b->batch_open);
     ToriMem_Free(ToriMem_Scene(), b->chunks_xz);
     ToriMem_Free(ToriMem_Scene(), b->zones);
     assert(b->apart || g_wb_build_inflight == builder);
@@ -2420,7 +2091,7 @@ world_builder_build_release(struct WorldBuilder* builder)
     memset(b, 0, sizeof(*b));
 }
 
-/* The blocking path's closing lines, from busy time, plus the unit census. */
+/* The closing lines, from busy time, plus the unit census. */
 static void
 world_builder_build_timing_report(struct WorldBuilder* builder)
 {
@@ -2434,15 +2105,13 @@ world_builder_build_timing_report(struct WorldBuilder* builder)
         end_ms += b->stage_ms[st];
 
     if( b->kind == WORLD_BUILD_CENTERZONE )
-        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: total=%.1fms begin=%.1f terrain=%.1f scenery=%.1f end=%.1f "
-            "batch_flush=%.1f\n",
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: total=%.1fms begin=%.1f terrain=%.1f scenery=%.1f end=%.1f\n",
             total,
             b->stage_ms[WORLD_BUILD_STAGE_RESET] + b->stage_ms[WORLD_BUILD_STAGE_RESET_POOL] +
                 b->stage_ms[WORLD_BUILD_STAGE_RESET_MAPS],
             b->stage_ms[WORLD_BUILD_STAGE_TERRAIN],
             b->stage_ms[WORLD_BUILD_STAGE_SCENERY],
-            end_ms,
-            b->stage_ms[WORLD_BUILD_STAGE_BATCH_END]);
+            end_ms);
     else if( b->kind == WORLD_BUILD_INSTANCE )
         TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: instance total=%.1fms\n", total);
     TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: stepped units=%d busy=%.1fms longest=%s %.2fms\n",
@@ -2634,20 +2303,6 @@ WorldBuilder_BuildAbort(struct WorldBuilder* builder)
     assert(b->active);
     assert(b->apart || g_wb_build_inflight == builder);
 
-    /* Past the report the scene is complete and loaded: only the batch is left to close, so close it rather
-     * than tear a finished bake down. */
-    if( b->stage == WORLD_BUILD_STAGE_BATCH_END )
-    {
-        if( b->batch_open )
-            world_builder_batch_close(builder);
-        world_builder_build_release(builder);
-        return;
-    }
-
-    /* Left open, every element model assigned anywhere afterwards would be
-     * routed into the static batch arena (ToriDraw_SceneElementSetModel). */
-    if( b->batch_open )
-        world_builder_batch_close(builder);
     /* Before the reset nothing was touched. */
     if( b->reset_done )
         world_builder_free_transient_maps(builder);
@@ -2834,7 +2489,7 @@ world_builder_apply_loc_change(
                 .chunk_pos_z = scene_z,
                 .chunk_pos_level = level,
             };
-            /* No build in place: a runtime loc is not the static world. Its
+            /* A runtime loc is not the static world. Its
              * elements emit MODEL_LOAD/ANIM_LOAD and leave with MODEL_UNLOAD,
              * which every renderer retains and frees per element. As a build
              * of its own, each spawn's geometry joined the static world and
@@ -2914,13 +2569,8 @@ WorldBuilder_ApplyLocChange(
     int angle)
 {
     assert(builder);
-    /* Not into a stepped build's own half-built scene and its live build
-     * maps; and not while any stepped build holds the scene batch, or its
-     * model would load into that batch (g_wb_batch_build). A build that holds
-     * no batch -- the rebuild's staging scene, in its own pools --
-     * leaves every OTHER builder's loc changes free to land. */
+    /* Not into a build's own half-built scene and its live build maps. */
     assert(!builder->build.active);
-    assert(g_wb_batch_build == NULL);
 
     world_builder_apply_loc_change(builder, scene_x, scene_z, level, loc_id, shape, angle);
 }

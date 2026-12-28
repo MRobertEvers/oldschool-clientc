@@ -2390,7 +2390,7 @@ core_packet(
         break;
     case PKT_NAME_REBUILD_REGION:
         /* An instance: the scene is copied zone by zone from template zones
-         * (WorldBuilder_RebuildInstance), collision with it. */
+         * (WorldBuilder_BuildBeginInstance), collision with it. */
         core_rebuild(core, packet._map_rebuild.zonex, packet._map_rebuild.zonez);
         assert(packet._map_rebuild.zones);
         memcpy(core->instance_zones, packet._map_rebuild.zones, sizeof(core->instance_zones));

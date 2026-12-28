@@ -8,8 +8,7 @@
  * Two backings:
  *
  *   the provider   world_asset_source_provider.c: the asset table's resident
- *                  records, for every caller that builds on the game thread
- *                  (a blocking REBUILD, the editor, the other world views).
+ *                  records, for the builder of a world in use (its loc changes).
  *   a maker        world_maker.c: a build by itself, for the rebuild's sealed
  *                  tasks, over the provider of the loop it is on, for every
  *                  record but a texture, which is what the client says of it

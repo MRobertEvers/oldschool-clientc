@@ -3080,7 +3080,7 @@ world_builder_minimap_spread_mapfunctions(struct WorldBuilder* builder)
          * rand() made where an icon lands depend on how many rand() calls
          * came before the build -- a client script's `random` in the packets
          * a rebuild executes before its swap moved every icon of
-         * the new scene off where the blocking flow put it -- and made the
+         * the new scene off where the reference put it -- and made the
          * build draw from the sequence the scripts draw from after it. The
          * spread is the reference's (±3 tiles, 10 collision-respecting
          * steps); only which way each step goes is now the tile's. */

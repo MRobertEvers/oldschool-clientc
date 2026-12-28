@@ -12,7 +12,7 @@
 #include "world/map/collision_map.h"
 #include "world/map/heightmap.h"
 #include "world/map/minimap.h"
-#include "engine/world_builder/task_world_load.h"
+#include "engine/world_builder/world_gather.h"
 #include "engine/world_builder/world_builder.h"
 #include "engine/world_builder/world_wire_parts.h"
 #include "painters/painters.h"
@@ -179,19 +179,13 @@ bring_window(
     struct PlatformX_IO* px,
     struct CacheProvider* provider,
     int const* chunks,
-    int count,
-    int zone_x,
-    int zone_z)
+    int count)
 {
-    struct WorldLoadGatherReport report = { 0 };
-    struct WorldLoadGatherOut out = { 0 };
+    struct WorldGatherOut out = { 0 };
 
-    run_task(
-        queue, io, px,
-        CreateTask_WorldGatherFor(
-            provider, queue, chunks, count, zone_x, zone_z, 104, NULL, &report, &out));
+    run_task(queue, io, px, CreateTask_WorldGather(provider, chunks, count, &out));
     TEST_ASSERT(out.done, "the gather ended");
-    WorldLoadGatherOut_Reset(&out);
+    WorldGatherOut_Reset(&out);
 }
 
 /* The build that was begun, in one go. */
@@ -1281,7 +1275,7 @@ test_world_builder_bench(void)
     int zone_z = (square_z * 64 + 32) / 8;
 
     double t0 = bench_now_ms();
-    bring_window(queue, io, px, provider, chunks, count, zone_x, zone_z);
+    bring_window(queue, io, px, provider, chunks, count);
     double t1 = bench_now_ms();
     printf("bench: the window brought = %.1f ms\n", t1 - t0);
 
@@ -1328,7 +1322,7 @@ test_world_builder_bench(void)
                     }
                 int zx = (cx * 64 + 32) / 8;
                 int zz = (cz * 64 + 32) / 8;
-                bring_window(queue, io, px, provider, wchunks, wc, zx, zz);
+                bring_window(queue, io, px, provider, wchunks, wc);
                 WorldBuilder_BuildBeginCenterzone(builder, zx, zz, 104);
                 build_whole(builder);
                 printf(
@@ -1524,7 +1518,7 @@ test_world_builder_stepped(void)
         }
     int zone_x = (50 * 64 + 32) / 8;
     int zone_z = (50 * 64 + 32) / 8;
-    bring_window(queue, io, px, provider, chunks, count, zone_x, zone_z);
+    bring_window(queue, io, px, provider, chunks, count);
 
     /* --- centerzone --- */
     srand(WB_TEST_SEED);
@@ -2141,7 +2135,7 @@ test_world_builder_by_zones(void)
     int const zone_x = (50 * 64 + 32) / 8;
     int const zone_z = (50 * 64 + 32) / 8;
     int const zone_y_x = zone_x + 2;
-    bring_window(queue, io, px, provider, chunks, count, zone_x, zone_z);
+    bring_window(queue, io, px, provider, chunks, count);
 
     /* The entities: one player, one npc, each holding a tagged dynamic
      * element, as app_world_scene_element_create makes them. */

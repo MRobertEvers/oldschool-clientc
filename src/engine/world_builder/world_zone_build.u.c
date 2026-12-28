@@ -566,16 +566,4 @@ world_build_lighting_step(
     return 1;
 }
 
-/* The whole pass at once: the blocking build's End. */
-static void
-world_build_lighting(struct WorldBuilder* builder)
-{
-    struct WorldBuildLighting cur;
-
-    world_build_lighting_init(builder, &cur);
-    while( !world_build_lighting_step(builder, &cur) )
-    {
-    }
-}
-
 #endif

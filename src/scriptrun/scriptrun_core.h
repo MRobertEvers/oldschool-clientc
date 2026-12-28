@@ -430,7 +430,7 @@ ScriptrunCore_BuildCollision(struct ScriptrunCore* core);
 /**
  * An instance's collision from its REBUILD_REGION descriptor grid
  * (`[level * 13 * 13 + zone_x * 13 + zone_z]`, 0 = void), as the client's
- * WorldBuilder_RebuildInstance builds it: template zones copied and turned.
+ * WorldBuilder_BuildBeginInstance's build has it: template zones copied and turned.
  */
 void
 ScriptrunCore_BuildInstanceCollision(

@@ -1646,7 +1646,7 @@ test_bridge_levels(void)
     world->tile_flags[bx + bz * 64 + 1 * 64 * 64] = 0x02;
 
     /* Paint: the build's push-down parked cache 1 on paint 0 and pushed the
-     * underside, cache 0, out to paint 3 (WorldBuilder_RebuildCenterzoneEnd). */
+     * underside, cache 0, out to paint 3 (world_builder_end_passes). */
     TEST_ASSERT(World_LocPaintLevel(world, bx, bz, 1) == 0, "bridge deck paints at level 0");
     TEST_ASSERT(World_LocPaintLevel(world, bx, bz, 2) == 1, "bridge cache 2 paints at 1");
     TEST_ASSERT(World_LocPaintLevel(world, bx, bz, 3) == 2, "bridge cache 3 paints at 2");

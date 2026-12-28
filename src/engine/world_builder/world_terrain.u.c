@@ -350,8 +350,8 @@ world_terrain_apply_floor(
     }
 }
 
-void
-WorldBuilder_RebuildCenterzoneChunkTerrain(
+static void
+world_builder_square_terrain(
     struct WorldBuilder* builder,
     int mapx,
     int mapz)
@@ -412,7 +412,7 @@ WorldBuilder_RebuildCenterzoneChunkTerrain(
  * plane-0 room beside it on the same floor.
  *
  * Runs per level in order, so `dst_level - 1` is already resolved here
- * (WorldBuilder_RebuildInstance walks every zone of a level before the next).
+ * (an instance's build walks every zone of a level before the next).
  */
 static int
 world_instance_tile_height(
@@ -456,8 +456,8 @@ world_instance_tile_height(
  * instance_void_edges continue the copied ground to its edge, as the deob's
  * rl4.method11033 and method11046 do.
  */
-void
-WorldBuilder_RebuildInstanceZoneTerrain(
+static void
+world_builder_instance_zone_terrain(
     struct WorldBuilder* builder,
     int dst_zone_x,
     int dst_zone_z,
@@ -954,18 +954,6 @@ world_build_scene_terrain_step(
             hmax);
     }
     return 1;
-}
-
-/* The whole mesh at once: the blocking build's End. */
-static void
-world_build_scene_terrain(struct WorldBuilder* builder)
-{
-    struct WorldBuildTerrainMesh cur;
-
-    world_build_scene_terrain_init(&cur);
-    while( !world_build_scene_terrain_step(builder, &cur) )
-    {
-    }
 }
 
 #endif

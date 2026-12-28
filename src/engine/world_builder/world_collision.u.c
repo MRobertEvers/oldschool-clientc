@@ -211,8 +211,8 @@ world_collision_apply_terrain(struct WorldBuilder* builder)
  * That matches geometry pushDown's column shape but splits dual-tile wall
  * stamps whenever only one side of an edge was LinkBelow — one-way
  * walk-through. Loc and terrain collision use the Client-TS / LostCity
- * place-time level shift instead. Kept so RebuildCenterzoneEnd's call site
- * stays stable.
+ * place-time level shift instead. Kept so world_builder_end_collision's call
+ * site stays stable.
  */
 static void
 world_collision_apply_bridges(struct WorldBuilder* builder)

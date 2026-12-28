@@ -237,7 +237,7 @@ struct World_SceneryInfoTable
      * dedup exactly where it was and skips the arithmetic that led to it.
      *
      * Keyed by loc id and CLEARED PER BUILD (World_SceneryInfoMemoClear, from
-     * WorldBuilder_RebuildCenterzoneBegin): a loc config can be reloaded or
+     * world_builder_teardown_centerzone): a loc config can be reloaded or
      * morph between rebuilds, and a memo that outlived the build would hand
      * out the previous config's name.
      */
@@ -678,7 +678,7 @@ World_CoordToSceneTile(
  *    scenery pool, collision stamps, heightmap reads. Client-TS ClientBuild
  *    places locs on the raw level and lets `World.pushDown` sort the drawing.
  *  - the **paint** level is where the push-down parked that tile
- *    (WorldBuilder_RebuildCenterzoneEnd): cache 1 -> paint 0, and the underside,
+ *    (world_builder_end_passes): cache 1 -> paint 0, and the underside,
  *    cache 0, is parked at paint 3.
  *  - the **wire** level is the plane the server names, which is the plane the
  *    player walks — LostCity `GameMap.loadLocations` shifts once at read time

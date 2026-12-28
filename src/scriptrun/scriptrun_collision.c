@@ -5,7 +5,7 @@
  * tile's terrain settings into a flag map, places every map loc through its
  * multiloc rung, and stamps collision with engine/world_builder/
  * world_collision.u.c -- terrain BLOCK, LINK_BELOW's level shift, walls, locs
- * and blocking ground decor (world_builder.c RebuildCenterzone*). The bot does
+ * and blocking ground decor (world_builder.c). The bot does
  * the same, with the client's own collision unit and flag map compiled in
  * below, the client's adaptors from cache records to its own loc and map
  * types, the map files read from the cache directory, and the loc configs
@@ -303,7 +303,7 @@ ScriptrunCore_BuildCollision(struct ScriptrunCore* core)
     }
 
     /* 2. Map locs through their rung, collision stamped by the client's unit
-     *    (WorldBuilder_RebuildCenterzoneChunkScenery's loop, renderer half
+     *    (world_builder_square_scenery_step's loop, renderer half
      *    left out). */
     for( int mx = base_x >> 6; mx <= (base_x + SCRIPTRUN_SCENE_SIZE - 1) >> 6; mx++ )
     {
@@ -437,7 +437,7 @@ ScriptrunCore_BuildInstanceCollision(
         flag_map_new(SCRIPTRUN_SCENE_SIZE, SCRIPTRUN_SCENE_SIZE, WORLD_MAP_TERRAIN_LEVELS);
     assert(builder->flag_map);
 
-    /* WorldBuilder_RebuildInstance's two passes, the renderer half left out:
+    /* The instance build's two passes, the renderer half left out:
      * every zone's terrain settings, then every zone's locs (a loc's footprint
      * can cross into the next zone).  Descriptor per zone: rotation bits 1-2,
      * source zone z bits 3-13, x bits 14-23, level bits 24-25. */
@@ -467,7 +467,7 @@ ScriptrunCore_BuildInstanceCollision(
 
                     if( pass == 0 )
                     {
-                        /* WorldBuilder_RebuildInstanceZoneTerrain: walk the
+                        /* world_builder_instance_zone_terrain: walk the
                          * destination, read the source tile it came from. */
                         if( !sq->terrain )
                             continue;
@@ -486,7 +486,7 @@ ScriptrunCore_BuildInstanceCollision(
                         continue;
                     }
 
-                    /* WorldBuilder_RebuildInstanceZoneScenery: walk the
+                    /* world_builder_instance_zone_scenery: walk the
                      * source's locs in this zone, place each where the turned
                      * zone puts it, turned with it. */
                     if( !sq->locs )
@@ -577,7 +577,7 @@ ScriptrunCore_LoadViewLocs(
     if( !core->cache_disk )
         return;
     v = &core->views[view];
-    /* WorldBuilder_RebuildInstanceZoneScenery's loc pass, on the view's own
+    /* world_builder_instance_zone_scenery's loc pass, on the view's own
      * grid: each source zone's locs placed where the turned zone puts them. */
     for( int level = 0; level < WORLD_MAP_TERRAIN_LEVELS; level++ )
     {
