@@ -238,11 +238,13 @@ App_PickFinish(
  *      - A camera write that lands at once (DrivePointer_Camera,
  *        App_SetCameraPose) catches up FIRST, so the late draw sees the
  *        camera that frame had.
- *   2. A model's bounds cylinder -- posed by the renderer, read by the
- *      overlay heights the NEXT emit draws (health bars, headicons, overhead
- *      text), and the mouseover text the next frame builds from (1). Only a
- *      picture shows either: a screenshot request catches up (app_plugin_
- *      screenshot), so the captured frame is laid out from a drawn one.
+ *   2. The mouseover text the next frame builds from (1), and the bounds
+ *      cylinder of a model a plugin outlines (app_overlay_outline_element_
+ *      model_trans), which is the pose of the last draw. Only a picture shows
+ *      either: a screenshot request catches up (app_plugin_screenshot), so the
+ *      captured frame is laid out from a drawn one. The heights the overheads
+ *      hang from are not on this list: app_entity_model_height poses the
+ *      model for its own frame, drawn or not.
  *   3. The mouseover entries app_hover_text_update publishes every frame are
  *      built from the last DRAWN frame's pickset, and the cache's cursor
  *      tooltip script (~mouseover_tooltip) reads them a frame later. Not

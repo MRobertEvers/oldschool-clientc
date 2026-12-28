@@ -3062,6 +3062,7 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-proj-spawn-latch
 	$(MAKE) test-cam-script
 	$(MAKE) test-world-picture-camera
+	$(MAKE) test-entity-height
 	$(MAKE) test-rs-event-ring
 	$(MAKE) test-rs-server-state
 	$(MAKE) test-pending
@@ -8351,6 +8352,14 @@ test-tasks-scripts: $(OBJ_DIR) $(OBJS)
 		app/test/app_tasks_scripts_test.c \
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_tasks_scripts_test
+
+# The height an actor's overheads hang from is this frame's pose, drawn or not.
+.PHONY: test-entity-height
+test-entity-height: $(OBJ_DIR) $(OBJS)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/app_entity_height_test \
+		app/test/app_entity_height_test.c \
+		$(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/app_entity_height_test
 
 # The mouseover ENTRY's four halves all come from one row (`_7100` / the FIND
 # ops, `_7101`, `_7110`, `_7109`). The subject half used to come from the pick

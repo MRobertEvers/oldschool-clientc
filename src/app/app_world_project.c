@@ -281,9 +281,17 @@ app_world_project_actor_footprint(
  * 973-high part of his bind pose to 780, so each Tumeken's-shadow or spell
  * impact on him threw his health bar ~190 units up (owner, 2026-10-08: "WAY
  * too far above his head"). The merge copies the body's vertices FIRST
- * (`parts[0]`, ToriDraw_ModelMerge keeps order), and the renderer poses the
- * combined mesh in place, so the posed body is the combined model's first
- * `body->vertex_count` vertices - read here, the spot graphic's left out. */
+ * (`parts[0]`, ToriDraw_ModelMerge keeps order), and the combined mesh is
+ * posed in place, so the posed body is the combined model's first
+ * `body->vertex_count` vertices - read here, the spot graphic's left out.
+ *
+ * It is THIS frame's pose. The reference sets the height as it poses the model
+ * for the scene draw (osrs239 class60.java:731, class86.java:441: field1503
+ * from the model method7569 / method9204 just made) and draws the overheads
+ * after that draw (class71.java:126 method4072, then :137 method14046, whose
+ * callees read it through class105.java:986 method2908, Statics.java:24307).
+ * Here the overheads are laid out before the draw, so the model is posed here,
+ * and the draw finds it so. */
 int
 app_entity_model_height(
     struct App* app,
@@ -298,6 +306,8 @@ app_entity_model_height(
     el = ToriDraw_SceneElementGet(app->scene, element_id);
     if( !el || !ToriDraw_ModelKindIsFull(el->model.kind) )
         return 0;
+    if( el->animation )
+        ToriDraw_SceneElementApplyAnimation(app->scene, element_id, true, el->anim_frame);
 
     if( spot_entry && spot_entry->body && spot_entry->combined &&
         el->model.u.model.model == spot_entry->combined )
