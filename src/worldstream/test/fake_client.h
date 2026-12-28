@@ -18,7 +18,11 @@
 #include <stdlib.h>
 
 #define FAKE_PARTS 96
-#define FAKE_PLACES (WORLD_STREAM_SIDE_MAX * WORLD_STREAM_SIDE_MAX)
+/* The largest window it has tables for. */
+#ifndef FAKE_SIDE
+#define FAKE_SIDE WORLD_STREAM_SIDE_MAX
+#endif
+#define FAKE_PLACES (FAKE_SIDE * FAKE_SIDE)
 #define FAKE_ZONES (FAKE_PLACES * 4)
 #define FAKE_REGIONS 8
 
@@ -58,6 +62,7 @@ struct FakeZone
     uint32_t units;
     uint32_t landed;
     uint32_t freed;
+    uint32_t bytes; /* as its maker says */
     int parts;
     bool cut; /* and the renderer has said so */
     int buffers;
@@ -75,6 +80,7 @@ struct FakeRegion
     struct WorldStreamWindow window;
     /* Which map: the world, or an instance. */
     uint32_t map;
+    int tag; /* the caller's own: FakeClient::want_tag when it was begun */
     bool making;
     bool made;
     bool used;
@@ -101,7 +107,11 @@ struct FakeClient
     bool bare[FAKE_PLACES]; /* nothing stood here at the commit */
     bool seams_off;         /* a GPU loss: no older version is left */
     uint32_t want_map;
+    int want_tag;
     WorldStreamId want_id;
+    /* What is at a zone of a map; NULL: fake_map_at. */
+    uint32_t (*map_at)(uint32_t map, int32_t x, int32_t z);
+    int slots; /* of zones */
     uint32_t held;
     uint32_t seq;
     uint32_t frame;
@@ -150,6 +160,16 @@ fake_map_at(
     int32_t z)
 {
     return fake_mix((uint64_t)map << 48 ^ (uint64_t)(uint32_t)x << 24 ^ (uint32_t)z);
+}
+
+static uint32_t
+fake_map_of(
+    struct FakeClient const* c,
+    uint32_t map,
+    int32_t x,
+    int32_t z)
+{
+    return c->map_at ? c->map_at(map, x, z) : fake_map_at(map, x, z);
 }
 
 static int
@@ -210,6 +230,9 @@ fake_open(
     c->now = -1;
     c->owners.zone_at = fake_scene_at;
     c->ws = WorldStream_Init(memory, &limits);
+    c->slots = WorldStream_Slots(c->ws) - FAKE_REGIONS;
+    assert(c->slots <= FAKE_ZONES);
+    assert(limits.side_max <= FAKE_SIDE);
     gpu_open(&c->gpu, limits.ahead_bytes);
 }
 
@@ -236,21 +259,12 @@ fake_want(
 /* ---- commands --------------------------------------------------------------- */
 
 static uint64_t
-fake_bytes(struct FakeZone const* zone)
-{
-    uint64_t bytes = 0;
-    for( int i = 0; i < zone->parts; i++ )
-        bytes += zone->part[i].bytes;
-    return bytes;
-}
-
-static uint64_t
 fake_drawn(struct FakeClient const* c)
 {
     uint64_t bytes = 0;
-    for( int i = 0; i < FAKE_ZONES; i++ )
+    for( int i = 0; i < c->slots; i++ )
         if( c->zone[i].id && c->zone[i].shown )
-            bytes += fake_bytes(&c->zone[i]);
+            bytes += c->zone[i].bytes;
     return bytes;
 }
 
@@ -281,10 +295,13 @@ fake_check_make(struct FakeClient* c)
 
     if( picture > c->picture_max )
         c->picture_max = picture;
-    for( int i = 0; i < FAKE_ZONES; i++ )
+    for( int i = 0; i < c->slots; i++ )
     {
         struct FakeZone const* zone = &c->zone[i];
-        left += zone->id && zone->made && zone->parts > 0 && !zone->shown &&
+        /* Made already for the window that is wanted and not in use yet: ahead, not left. */
+        if( zone->region == c->want_id && (c->now < 0 || c->region[c->now].id != c->want_id) )
+            continue;
+        left += zone->id && zone->made && zone->bytes > 0 && !zone->shown &&
                 WorldStream_Coming(c->ws, zone->x, zone->z) != zone->id &&
                 WorldStream_Carried(c->ws, zone->x, zone->z) != zone->id;
     }
@@ -383,7 +400,7 @@ fake_scene_free(
     FAKE_CHECK(c, c->scene_live[scene], "a zone of the scene is freed twice");
     c->scenes_live -= c->scene_live[scene];
     c->scene_live[scene] = false;
-    for( int i = 0; i < FAKE_ZONES; i++ )
+    for( int i = 0; i < c->slots; i++ )
         used |= c->zone[i].id && c->zone[i].scene == scene;
     FAKE_CHECK(c, !used, "it is freed under a version that is there");
 }
@@ -402,7 +419,7 @@ fake_region_read(
         if( c->scenes != before )
             ZoneOwners_Own(&c->owners, region, i);
     }
-    for( int i = 0; i < FAKE_ZONES; i++ )
+    for( int i = 0; i < c->slots; i++ )
         if( c->zone[i].id && c->zone[i].region == region->id )
         {
             c->zone[i].scene = region->scene[c->zone[i].place];
@@ -557,7 +574,7 @@ fake_free(
     if( c->baking == zone->id )
         c->baking = 0;
     c->zones--;
-    c->zone_bytes -= fake_bytes(zone);
+    c->zone_bytes -= zone->bytes;
     {
         uint32_t const scene = zone->scene;
 
@@ -644,7 +661,7 @@ fake_make(
     zone->id = cmd->id;
     zone->x = cmd->zone_x;
     zone->z = cmd->zone_z;
-    zone->map = fake_map_at(region->map, zone->x, zone->z);
+    zone->map = fake_map_of(c, region->map, zone->x, zone->z);
     zone->sides = fake_sides(&region->window, zone->x, zone->z);
     zone->region = cmd->region;
     zone->place = fake_place(&region->window, cmd->zone_x, cmd->zone_z);
@@ -674,17 +691,19 @@ fake_perform(
 {
     struct FakeZone* zone;
     struct FakeRegion* region;
-    uint32_t const most[WORLD_STREAM_COMMAND_COUNT] = {
+    uint32_t most[WORLD_STREAM_COMMAND_COUNT] = {
         [WORLD_STREAM_LAND] = WORLD_STREAM_LAND_UNITS,
         [WORLD_STREAM_LAND_REGION] = WORLD_STREAM_REGION_UNITS,
         [WORLD_STREAM_FREE_REGION] = WORLD_STREAM_REGION_UNITS,
         [WORLD_STREAM_BAKE] = WORLD_STREAM_BAKE_VERTICES,
         [WORLD_STREAM_FREE] = WORLD_STREAM_FREE_UNITS,
         [WORLD_STREAM_PACKETS] = WORLD_STREAM_PACKETS_MOST,
-        [WORLD_STREAM_SEND] = WORLD_STREAM_PART_BYTES / 1024u + 64u,
         [WORLD_STREAM_SHOW] = FAKE_PLACES,
     };
 
+    /* A part is as large as its largest model. */
+    if( cmd->type == WORLD_STREAM_SEND )
+        most[WORLD_STREAM_SEND] = fake_zone(c, cmd->id)->part[cmd->part].bytes / 1024u + 1u + 64u;
     c->commands[cmd->type]++;
     if( cmd->amount > c->largest[cmd->type] )
         c->largest[cmd->type] = cmd->amount;
@@ -706,6 +725,7 @@ fake_perform(
         region->id = cmd->id;
         region->window = cmd->window;
         region->map = c->want_map;
+        region->tag = c->want_tag;
         region->making = true;
         ZoneOwners_Add(&c->owners, region, region->window, region->owns);
         break;
@@ -727,7 +747,7 @@ fake_perform(
     case WORLD_STREAM_FREE_REGION:
         region = fake_region(c, cmd->id);
         FAKE_CHECK(c, region->id == cmd->id && region->made && !region->used, "nobody uses it");
-        for( int i = 0; i < FAKE_ZONES; i++ )
+        for( int i = 0; i < c->slots; i++ )
             FAKE_CHECK(c, !c->zone[i].making || c->zone[i].region != cmd->id, "nor a maker");
         FAKE_CHECK(c, cmd->from == region->freed, "from where it was left");
         fake_region_free(c, region, fake_share(region, cmd->from, cmd->total),
@@ -791,7 +811,31 @@ fake_perform(
 
 /* ---- events ---------------------------------------------------------------- */
 
+/* `same`: by place, what the caller says is as it is in the window in use. */
 static void
+fake_region_made_as(
+    struct FakeClient* c,
+    struct FakeRegion* region,
+    uint32_t units,
+    uint8_t const* same)
+{
+    struct WorldStreamWindow const* w = &region->window;
+
+    region->making = false;
+    region->made = true;
+    region->units = units;
+    WorldStream_RegionMade(c->ws, region->id, units, same);
+    for( int i = 0; region->id == c->want_id && i < w->side * w->side; i++ )
+    {
+        WorldStreamId const id =
+            WorldStream_Carried(c->ws, w->base_x + i % w->side, w->base_z + i / w->side);
+        struct FakeZone const* zone = id ? fake_zone(c, id) : NULL;
+        FAKE_CHECK(c, !zone || zone->id != id || (same[i] && !zone->changed), "it may be carried");
+    }
+}
+
+/* What is the same, by its map alone. */
+static inline void
 fake_region_made(
     struct FakeClient* c,
     struct FakeRegion* region,
@@ -808,17 +852,7 @@ fake_region_made(
         same[i] = now && fake_place(&now->window, x, z) >= 0 &&
                   fake_map_at(now->map, x, z) == fake_map_at(region->map, x, z);
     }
-    region->making = false;
-    region->made = true;
-    region->units = units;
-    WorldStream_RegionMade(c->ws, region->id, units, same);
-    for( int i = 0; region->id == c->want_id && i < w->side * w->side; i++ )
-    {
-        WorldStreamId const id =
-            WorldStream_Carried(c->ws, w->base_x + i % w->side, w->base_z + i / w->side);
-        struct FakeZone const* zone = id ? fake_zone(c, id) : NULL;
-        FAKE_CHECK(c, !zone || zone->id != id || (same[i] && !zone->changed), "it may be carried");
-    }
+    fake_region_made_as(c, region, units, same);
 }
 
 static void
@@ -858,14 +892,17 @@ fake_zone_made(
     struct FakeZone* zone,
     uint32_t units)
 {
+    if( zone->bytes == 0 )
+        for( int i = 0; i < zone->parts; i++ )
+            zone->bytes += zone->part[i].bytes;
     zone->making = false;
     zone->made = true;
     zone->units = units;
     c->makers--;
-    c->zone_bytes += fake_bytes(zone);
+    c->zone_bytes += zone->bytes;
     if( c->zone_bytes > c->zone_bytes_max )
         c->zone_bytes_max = c->zone_bytes;
-    WorldStream_ZoneMade(c->ws, zone->id, units, (uint32_t)fake_bytes(zone));
+    WorldStream_ZoneMade(c->ws, zone->id, units, zone->bytes);
 }
 
 /* A picture is out: the renderer has taken in what landed before it, and says
@@ -873,10 +910,10 @@ fake_zone_made(
 static void
 fake_cut(struct FakeClient* c)
 {
-    for( int i = 0; c->limits.sends && i < FAKE_ZONES; i++ )
+    for( int i = 0; c->limits.sends && i < c->slots; i++ )
     {
         struct FakeZone* zone = &c->zone[i];
-        if( !zone->id || !zone->made || zone->cut || zone->parts == 0 ||
+        if( !zone->id || !zone->made || zone->cut || zone->bytes == 0 ||
             zone->landed < zone->units || zone->freed > 0 )
             continue;
         zone->cut = true;
@@ -940,7 +977,7 @@ fake_gpu_gone(
     c->seams_off |= pictures;
     for( int i = 0; pictures && i < FAKE_PLACES; i++ )
         c->shown[i] = 0;
-    for( int i = 0; i < FAKE_ZONES; i++ )
+    for( int i = 0; i < c->slots; i++ )
     {
         struct FakeZone* zone = &c->zone[i];
         if( !zone->id )
@@ -1051,7 +1088,7 @@ fake_check_whole(struct FakeClient* c)
         if( !zone )
             continue;
         FAKE_CHECK(c, zone->x == x && zone->z == z, "the zone that belongs there");
-        FAKE_CHECK(c, zone->map == fake_map_at(region->map, x, z), "of this map");
+        FAKE_CHECK(c, zone->map == fake_map_of(c, region->map, x, z), "of this map");
         FAKE_CHECK(c, !(zone->sides & ~fake_sides(w, x, z)), "that meets its neighbours");
     }
 }

@@ -7410,10 +7410,12 @@ check-ledger-module: $(OBJ_DIR)
 		&& echo "check-ledger-module: PASS (src/ledger builds and links alone and holds no state)" \
 		|| (echo "check-ledger-module: FAIL (the module has data of its own)" && exit 1)
 
-# The world stream (src/worldstream): its rules over random events; the module
+# The world stream (src/worldstream): its rules over real places (stream_areas.h, made
+# from the client by tools/worldstream_areas.py), what the client can do coming in the
+# order of so many seeds, in four processes; the module
 # copied out with the ledger alone, so that what it includes and links is libc
 # and those two; and a rebuild on made-up machines, which may cost no frame.
-# SEEDS: of the random test, and of each machine and scenario in the simulation.
+# SEEDS: of the test's journeys, and of each machine and scenario in the simulation.
 WORLDSTREAM_ALONE = $(OBJ_DIR)/worldstream_alone
 WORLDSTREAM_CC = $(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG
 # The simulation tries larger parts than the module takes.
@@ -7423,12 +7425,12 @@ WORLDSTREAM_SIM_SRCS = -DWORLD_STREAM_PART_BYTES=1048576u worldstream/test/world
 test-worldstream: $(OBJ_DIR)
 	$(WORLDSTREAM_CC) -o $(OBJ_DIR)/worldstream_test worldstream/test/worldstream_test.c worldstream/worldstream.c \
 		worldstream/zone_owners.c
-	./$(OBJ_DIR)/worldstream_test $(or $(SEEDS),2000)
+	./$(OBJ_DIR)/worldstream_test $(or $(SEEDS),4000) 4
 test-worldstream-asan: $(SANITIZER_SHIM) | $(OBJ_DIR)
 	$(WORLDSTREAM_CC) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
 		-o $(OBJ_DIR)/worldstream_test_asan worldstream/test/worldstream_test.c worldstream/worldstream.c \
 		worldstream/zone_owners.c
-	$(SANITIZER_ENV) ./$(OBJ_DIR)/worldstream_test_asan $(or $(SEEDS),300)
+	$(SANITIZER_ENV) ./$(OBJ_DIR)/worldstream_test_asan $(or $(SEEDS),100) 4
 check-worldstream-module: $(OBJ_DIR)
 	@rm -rf $(WORLDSTREAM_ALONE) && mkdir -p $(WORLDSTREAM_ALONE) && cp -R ledger worldstream $(WORLDSTREAM_ALONE)/
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I$(WORLDSTREAM_ALONE) -c \
@@ -7438,7 +7440,7 @@ check-worldstream-module: $(OBJ_DIR)
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I$(WORLDSTREAM_ALONE) -o $(WORLDSTREAM_ALONE)/worldstream_test \
 		$(WORLDSTREAM_ALONE)/worldstream/test/worldstream_test.c $(WORLDSTREAM_ALONE)/worldstream.o \
 		$(WORLDSTREAM_ALONE)/zone_owners.o
-	./$(WORLDSTREAM_ALONE)/worldstream_test 300
+	./$(WORLDSTREAM_ALONE)/worldstream_test 100 4
 	@! nm $(WORLDSTREAM_ALONE)/worldstream.o $(WORLDSTREAM_ALONE)/zone_owners.o | grep -E ' [BbDdCS] ' \
 		&& ! nm -u $(WORLDSTREAM_ALONE)/worldstream.o $(WORLDSTREAM_ALONE)/zone_owners.o | grep -vE '^ *U? *_*(assert|mem|bzero|stack_chk|qsort)|:$$|^$$' | grep . \
 		&& echo "check-worldstream-module: PASS (builds and links with the ledger alone, holds no state, calls only assert, memcpy, memset and qsort)" \
