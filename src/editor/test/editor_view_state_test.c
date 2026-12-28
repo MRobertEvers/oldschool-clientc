@@ -379,7 +379,8 @@ test_raster(void)
         "tile settings ride in the cell");
 
     {
-        struct EditorCollCache* cache = EditorCollCache_Process();
+        static struct EditorCollCache cache_of_the_test;
+        struct EditorCollCache* cache = &cache_of_the_test;
         uint32_t builds;
         EditorCollCache_Init(cache);
         (void)EditorCollCache_Get(cache, 50, 50, 0, tile_fn, &cm);

@@ -249,6 +249,7 @@ app_map_editor_free(struct App* app)
         ToriMem_Free(ToriMem_Editor(), sh->locs);
     }
     memset(&g_app_edit_mirror, 0, sizeof(g_app_edit_mirror));
+    app_coll_view_close();
 }
 
 /* The editor's shutdown, in the order it needs: the dock layout and hotkeys

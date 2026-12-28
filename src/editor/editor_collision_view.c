@@ -256,14 +256,6 @@ EditorCollCache_MarkAll(struct EditorCollCache* cache)
         cache->rasters[i].dirty = 1;
 }
 
-struct EditorCollCache*
-EditorCollCache_Process(void)
-{
-    /* One World per process, so one cache: 64 rasters of 16 KiB, made once. */
-    static struct EditorCollCache s_cache;
-    return &s_cache;
-}
-
 /* ---- the inspector ------------------------------------------------------- */
 
 enum

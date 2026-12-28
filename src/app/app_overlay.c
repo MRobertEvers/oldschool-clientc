@@ -8,6 +8,7 @@
 
 #include "telemetry/telemetry.h"
 #include "app/app_internal.h"
+#include "app/app_world_overlay_verts.h"
 #include "editor/loc_editor_selection.h"
 #include "engine/world_builder/scenery_element.h"
 
@@ -2231,16 +2232,14 @@ enum
      *  lie (app_mapeditor_overlay.c APP_COLL_WORLD_LIFT). */
     APP_WORLD_MARK_LIFT = 3,
 };
-static struct ToriRS_WorldOverlayVertex s_mark_fills[APP_WORLD_MARKS_MAX * 6];
-static struct ToriRS_WorldOverlayVertex s_mark_lines[APP_WORLD_MARKS_MAX * 6 * 4];
-static int s_mark_fill_count;
-static int s_mark_line_count;
+static struct AppWorldOverlayVerts s_mark_fills;
+static struct AppWorldOverlayVerts s_mark_lines;
 
 void
 app_world_overlay_marks_reset(void)
 {
-    s_mark_fill_count = 0;
-    s_mark_line_count = 0;
+    s_mark_fills.count = 0;
+    s_mark_lines.count = 0;
 }
 
 static void
@@ -2279,14 +2278,13 @@ app_world_overlay_mark_tile(
 
     assert(app);
     assert(line_width >= 0);
-    if( s_mark_fill_count + 6 > APP_WORLD_MARKS_MAX * 6 )
+    if( s_mark_fills.count + 6 > APP_WORLD_MARKS_MAX * 6 )
         return;
     if( (fill_argb >> 24) != 0u )
     {
         float const qx[4] = { x0, x1, x1, x0 };
         float const qz[4] = { z0, z0, z1, z1 };
-        app_world_mark_quad(&s_mark_fills[s_mark_fill_count], qx, y, qz, fill_argb);
-        s_mark_fill_count += 6;
+        app_world_mark_quad(AppWorldOverlayVerts_Add(&s_mark_fills, 6), qx, y, qz, fill_argb);
     }
     if( line_width > 0 )
     {
@@ -2311,10 +2309,7 @@ app_world_overlay_mark_tile(
                                      { z1 - hw, z1 - hw, z1 + hw, z1 + hw },
                                      { z0 - hw, z0 - hw, z1 + hw, z1 + hw } };
             for( int e = 0; e < 4; e++ )
-            {
-                app_world_mark_quad(&s_mark_lines[s_mark_line_count], ex[e], y, ez[e], line_argb);
-                s_mark_line_count += 6;
-            }
+                app_world_mark_quad(AppWorldOverlayVerts_Add(&s_mark_lines, 6), ex[e], y, ez[e], line_argb);
         }
     }
 }
@@ -2330,8 +2325,13 @@ app_world_overlay_marks(
     assert(out_fill_count);
     assert(out_lines);
     assert(out_line_count);
-    *out_fills = s_mark_fills;
-    *out_fill_count = s_mark_fill_count;
-    *out_lines = s_mark_lines;
-    *out_line_count = s_mark_line_count;
+    if( s_mark_fills.count + s_mark_lines.count == 0 )
+    {
+        AppWorldOverlayVerts_Free(&s_mark_fills);
+        AppWorldOverlayVerts_Free(&s_mark_lines);
+    }
+    *out_fills = s_mark_fills.at;
+    *out_fill_count = s_mark_fills.count;
+    *out_lines = s_mark_lines.at;
+    *out_line_count = s_mark_lines.count;
 }

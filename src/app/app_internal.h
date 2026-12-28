@@ -3445,6 +3445,14 @@ app_coll_tile(
     int* out_flags,
     int* out_settings);
 
+/** The collision view's rasters, made with it when it has none. */
+struct EditorCollCache*
+app_coll_view_cache(void);
+
+/** All the collision view has is freed; what asks for some of it opens it again. */
+void
+app_coll_view_close(void);
+
 /** An edit changed square (map_x, map_z): its collision rasters go stale. */
 void
 app_map_editor_collision_mark_square(
