@@ -1915,24 +1915,49 @@ App_WorldAskRules(
     ask->lowmem_level = level;
 }
 
-void
-App_WorldBuildCachesCleanup(struct App* app)
+enum
+{
+    CACHES_LIST_BUILD_ONLY = 0,
+    CACHES_DROP_BUILD_ONLY,
+    CACHES_LIST_UNUSED,
+    CACHES_DROP_UNUSED,
+    CACHES_CLEAN,
+};
+
+bool
+App_WorldBuildCachesStep(
+    struct App* app,
+    int* at,
+    int most)
 {
     assert(app);
     assert(app->provider);
-    /* LocType.mc1.clear() at the end of every Client.mapBuild: the scene
-     * keeps no pointer into a source model (each placement converted its
-     * own), so what only the build read goes. */
-    CacheProvider_DropBuildOnlyModels(app->provider);
-    /* What the build learned of the cache's models, kept for the next run. */
-    if( CacheProvider_ModelFactsUnkept(app->provider) )
-        App_TaskDetach(app, CreateTask_Dat2ModelFacts(app->provider));
-    /* Low memory (Client.mapBuild 5961): `if ((getModelUse(i) & 0x79) == 0)
-     * Model.unload(i)` -- every model no item or tutorial-island use keeps. */
-    if( app->lowmem.unload_models )
-        CacheProvider_CleanupSceneModels(app->provider, app->lowmem.unload_models_keep_use);
+    assert(at);
+    if( *at == CACHES_LIST_BUILD_ONLY )
+    {
+        /* LocType.mc1.clear() at the end of every Client.mapBuild: the scene
+         * keeps no pointer into a source model (each placement converted its
+         * own), so what only the build read goes. */
+        CacheProvider_DropModelsBegin(app->provider, CACHE_PROVIDER_DROP_BUILD_ONLY);
+        /* What the build learned of the cache's models, kept for the next run. */
+        if( CacheProvider_ModelFactsUnkept(app->provider) )
+            App_TaskDetach(app, CreateTask_Dat2ModelFacts(app->provider));
+    }
+    else if( *at == CACHES_LIST_UNUSED )
+        /* Low memory (Client.mapBuild 5961): `if ((getModelUse(i) & 0x79) == 0)
+         * Model.unload(i)` -- every model no item or tutorial-island use keeps. */
+        CacheProvider_DropModelsBegin(app->provider, app->lowmem.unload_models_keep_use);
+    else if( *at < CACHES_CLEAN && CacheProvider_DropModelsSome(app->provider, most) > 0 )
+        return true;
+    if( *at < CACHES_CLEAN )
+        ++*at;
+    if( *at == CACHES_LIST_UNUSED && !app->lowmem.unload_models )
+        *at = CACHES_CLEAN;
+    if( *at < CACHES_CLEAN )
+        return true;
     TORIRS_LOG("lowmem: build landed; models dropped so far: build-only %d, low-memory unload %d\n",
         app->provider->build_models_dropped, app->provider->scene_models_dropped);
+    return false;
 }
 
 int

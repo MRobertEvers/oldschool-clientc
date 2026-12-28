@@ -159,6 +159,14 @@ struct CacheProvider
     int scene_models_cleanup_pending;
     /** Models dropped by CacheProvider_CleanupSceneModels, for the census. */
     int scene_models_dropped;
+    /** The drop under way (CacheProvider_DropModelsBegin). */
+    struct CacheProviderDropping
+    {
+        int* ids;
+        int count;
+        int next;
+        int keep_use_mask;
+    } dropping;
 
     /** Monotonic version of provider assets which can change a UITree host
      *  answer before the asset has been published through UITreeSceneBridge.
@@ -922,7 +930,7 @@ CacheProvider_ModelGetForBuild(
  * and stays). The scene keeps no pointer into a source model (each placement
  * converted its own), so these are build input. A model an entity or an
  * interface read stays. Mechanism only: the game asks for it when a build has
- * landed (App_WorldBuildCachesCleanup, the reference's `LocType.mc1.clear()`).
+ * landed (App_WorldBuildCachesStep, the reference's `LocType.mc1.clear()`).
  * While a trim is held (a staged build still reading) it runs at the last
  * CacheProvider_TrimRelease. A later build, a loc change or an edit loads what
  * it needs again through the assets table, which asks this cache.
@@ -935,7 +943,7 @@ CacheProvider_DropBuildOnlyModels(struct CacheProvider* provider);
  * share no bit with `keep_use_mask` (0..255); a model past the table counts as
  * used by nothing. The reference's low-memory unload after a map build
  * (Client.mapBuild: `(onDemand.getModelUse(i) & 0x79) == 0` -> Model.unload).
- * Mechanism only, asked by the game (App_WorldBuildCachesCleanup). The
+ * Mechanism only, asked by the game (App_WorldBuildCachesStep). The
  * provider must record model use (asserted). While a trim is held it runs at
  * the last CacheProvider_TrimRelease. Whatever is dropped loads again on its
  * next ask, as the reference's Model.get refetches.
@@ -944,6 +952,24 @@ void
 CacheProvider_CleanupSceneModels(
     struct CacheProvider* provider,
     int keep_use_mask);
+
+/*
+ * Either of the two, some models at a time: Begin lists what goes, by
+ * `keep_use_mask` or as CacheProvider_DropBuildOnlyModels does; Some drops the next
+ * `most` of them that are to go still, and says how many are left. One under way is
+ * given up by the next Begin.
+ */
+#define CACHE_PROVIDER_DROP_BUILD_ONLY (-1)
+
+void
+CacheProvider_DropModelsBegin(
+    struct CacheProvider* provider,
+    int keep_use_mask);
+
+int
+CacheProvider_DropModelsSome(
+    struct CacheProvider* provider,
+    int most);
 
 void
 CacheProvider_ModelsCleanup(struct CacheProvider* provider);

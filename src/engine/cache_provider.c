@@ -10,6 +10,7 @@
 #include "engine/torirs_worldmap_from_rscache.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <rscache.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -574,6 +575,8 @@ CacheProvider_FreeEngineCaches(struct CacheProvider* provider)
 
     cache_provider_hmap_free(provider->model_cache);
     provider->model_cache = NULL;
+    ToriMem_Free(ToriMem_Assets(), provider->dropping.ids);
+    provider->dropping.ids = NULL;
     cache_provider_hmap_free(provider->sprite_cache);
     provider->sprite_cache = NULL;
     cache_provider_hmap_free(provider->sprite_absent);
@@ -765,89 +768,115 @@ CacheProvider_ModelHas(
     return cache_provider_model_find(provider, model_id) != NULL;
 }
 
-/* Which models a drop takes (cache_provider_drop_models). */
-struct CacheProviderModelDrop
-{
-    /* Drop what a build read and nothing else did. */
-    bool build_only;
-    /* Or: drop every model whose use flags share no bit with this mask. */
-    int keep_use_mask;
-    uint8_t const* use;
-    int use_count;
-};
-
+/* Is it one the drop under way takes? */
 static bool
 cache_provider_model_doomed(
-    struct CacheProviderModelDrop const* drop,
+    struct CacheProvider* provider,
     struct MapEntry_ProviderModel const* entry)
 {
-    if( drop->build_only )
+    uint8_t const* use;
+    int use_count;
+
+    if( provider->dropping.keep_use_mask == CACHE_PROVIDER_DROP_BUILD_ONLY )
         /* Only what a build read and nothing else did: a model loaded for a
          * loc change or an entity that has not read it yet stays. */
         return entry->build_read && !entry->other_use;
+    /* Only a cache that records model use can say what to keep. */
+    assert(provider->vtable->ModelUseFlags);
+    use = provider->vtable->ModelUseFlags(provider, &use_count);
+    /* The version list is a boot archive: resident by the first build. */
+    assert(use);
     /* A model past the table has no use recorded: nothing keeps it. */
-    if( entry->id < 0 || entry->id >= drop->use_count )
+    if( entry->id < 0 || entry->id >= use_count )
         return true;
-    return (drop->use[entry->id] & drop->keep_use_mask) == 0;
+    return (use[entry->id] & provider->dropping.keep_use_mask) == 0;
 }
 
-/* Remove and free every model `drop` names; returns how many. */
-static int
-cache_provider_drop_models(
+void
+CacheProvider_DropModelsBegin(
     struct CacheProvider* provider,
-    struct CacheProviderModelDrop const* drop)
+    int keep_use_mask)
 {
+    struct CacheProviderDropping* dropping;
     struct HMapIter* iter;
     struct MapEntry_ProviderModel* entry;
-    int* doomed;
-    int doomed_count = 0;
 
     assert(provider);
-    assert(drop);
+    assert(keep_use_mask >= CACHE_PROVIDER_DROP_BUILD_ONLY);
+    assert(keep_use_mask <= 0xFF);
+    /* A staged build still reads (CacheProvider_TrimHold): the drop waits for
+     * the last release. */
+    if( provider->trim_hold > 0 )
+    {
+        if( keep_use_mask == CACHE_PROVIDER_DROP_BUILD_ONLY )
+            provider->build_models_drop_pending = true;
+        else
+            provider->scene_models_cleanup_pending = keep_use_mask + 1;
+        return;
+    }
+    if( keep_use_mask == CACHE_PROVIDER_DROP_BUILD_ONLY )
+        provider->build_models_drop_pending = false;
+    else
+        provider->scene_models_cleanup_pending = 0;
+    dropping = &provider->dropping;
+    ToriMem_Free(ToriMem_Assets(), dropping->ids);
+    memset(dropping, 0, sizeof(*dropping));
+    dropping->keep_use_mask = keep_use_mask;
     if( !provider->model_cache || provider->model_cache->size == 0 )
-        return 0;
-
-    doomed = ToriMem_Alloc(
-        ToriMem_Assets(), (size_t)provider->model_cache->size * sizeof(*doomed));
-    assert(doomed);
+        return;
+    dropping->ids = ToriMem_Alloc(
+        ToriMem_Assets(), (size_t)provider->model_cache->size * sizeof(*dropping->ids));
+    assert(dropping->ids);
     iter = hmap_iter_new(provider->model_cache);
     while( (entry = (struct MapEntry_ProviderModel*)hmap_iter_next(iter)) )
-    {
-        if( cache_provider_model_doomed(drop, entry) )
-            doomed[doomed_count++] = entry->id;
-    }
+        if( cache_provider_model_doomed(provider, entry) )
+            dropping->ids[dropping->count++] = entry->id;
     hmap_iter_free(iter);
+}
 
-    for( int i = 0; i < doomed_count; i++ )
+int
+CacheProvider_DropModelsSome(
+    struct CacheProvider* provider,
+    int most)
+{
+    struct CacheProviderDropping* dropping;
+    int dropped = 0;
+
+    assert(provider);
+    assert(most > 0);
+    dropping = &provider->dropping;
+    for( ; most > 0 && dropping->next < dropping->count; most--, dropping->next++ )
     {
+        struct MapEntry_ProviderModel* entry = (struct MapEntry_ProviderModel*)hmap_search(
+            provider->model_cache, &dropping->ids[dropping->next], HMAP_FIND);
+
+        /* It may have been read by another since it was listed, or be gone. */
+        if( !entry || !cache_provider_model_doomed(provider, entry) )
+            continue;
         entry = (struct MapEntry_ProviderModel*)hmap_search(
-            provider->model_cache, &doomed[i], HMAP_REMOVE);
-        if( entry && entry->model )
+            provider->model_cache, &dropping->ids[dropping->next], HMAP_REMOVE);
+        if( entry->model )
             ToriRS_ModelFree(entry->model);
+        dropped++;
     }
-    ToriMem_Free(ToriMem_Assets(), doomed);
-    if( doomed_count > 0 )
+    if( dropping->keep_use_mask == CACHE_PROVIDER_DROP_BUILD_ONLY )
+        provider->build_models_dropped += dropped;
+    else
+        provider->scene_models_dropped += dropped;
+    if( dropped > 0 )
         cache_provider_assets_dropped(provider);
-    return doomed_count;
+    if( dropping->next < dropping->count )
+        return dropping->count - dropping->next;
+    ToriMem_Free(ToriMem_Assets(), dropping->ids);
+    memset(dropping, 0, sizeof(*dropping));
+    return 0;
 }
 
 void
 CacheProvider_DropBuildOnlyModels(struct CacheProvider* provider)
 {
-    struct CacheProviderModelDrop drop;
-
-    assert(provider);
-    /* A staged build still reads (CacheProvider_TrimHold): the drop waits for
-     * the last release. */
-    if( provider->trim_hold > 0 )
-    {
-        provider->build_models_drop_pending = true;
-        return;
-    }
-    provider->build_models_drop_pending = false;
-    memset(&drop, 0, sizeof(drop));
-    drop.build_only = true;
-    provider->build_models_dropped += cache_provider_drop_models(provider, &drop);
+    CacheProvider_DropModelsBegin(provider, CACHE_PROVIDER_DROP_BUILD_ONLY);
+    (void)CacheProvider_DropModelsSome(provider, INT_MAX);
 }
 
 void
@@ -855,25 +884,9 @@ CacheProvider_CleanupSceneModels(
     struct CacheProvider* provider,
     int keep_use_mask)
 {
-    struct CacheProviderModelDrop drop;
-
-    assert(provider);
     assert(keep_use_mask >= 0);
-    assert(keep_use_mask <= 0xFF);
-    /* Only a cache that records model use can say what to keep. */
-    assert(provider->vtable->ModelUseFlags);
-    if( provider->trim_hold > 0 )
-    {
-        provider->scene_models_cleanup_pending = keep_use_mask + 1;
-        return;
-    }
-    provider->scene_models_cleanup_pending = 0;
-    memset(&drop, 0, sizeof(drop));
-    drop.keep_use_mask = keep_use_mask;
-    drop.use = provider->vtable->ModelUseFlags(provider, &drop.use_count);
-    /* The version list is a boot archive: resident by the first build. */
-    assert(drop.use);
-    provider->scene_models_dropped += cache_provider_drop_models(provider, &drop);
+    CacheProvider_DropModelsBegin(provider, keep_use_mask);
+    (void)CacheProvider_DropModelsSome(provider, INT_MAX);
 }
 
 /*

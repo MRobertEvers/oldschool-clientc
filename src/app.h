@@ -3217,16 +3217,20 @@ App_WorldAskRules(
     struct WorldAsk* ask);
 
 /**
- * After a scene build has landed: what the reference client drops from its
- * caches at the end of Client.mapBuild, explicitly. Every mode: the source
+ * After a scene build has landed, a part at a time: what the reference client drops
+ * from its caches at the end of Client.mapBuild. Every mode: the source
  * models only the build read (`LocType.mc1.clear()`;
  * CacheProvider_DropBuildOnlyModels). Under [lowmem] unload_models: every
  * model whose model_index use shares no bit with unload_models_keep_use
  * (`(getModelUse & 0x79) == 0` -> Model.unload;
- * CacheProvider_CleanupSceneModels).
+ * CacheProvider_CleanupSceneModels). At most `most` models of it go, from `*at` on
+ * (0: its beginning); false: that was the last.
  */
-void
-App_WorldBuildCachesCleanup(struct App* app);
+bool
+App_WorldBuildCachesStep(
+    struct App* app,
+    int* at,
+    int most);
 
 /**
  * The low-memory mode's level change (Client.checkMinimap 5838; 225 client

@@ -90,6 +90,7 @@
  *   ASan reports a pointer kept past its reset as heap-use-after-free.
  */
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -269,7 +270,7 @@ ToriMem_Vms(void);
  *  idle: once no chunk has been taken or given back for
  *  TORIMEM_PAGE_IDLE_FRAMES frames (ToriMem_FrameEnd counts them; a build
  *  takes chunks every frame it runs), its free chunks go back to malloc,
- *  for anything to use until the next rebuild. */
+ *  some a frame, for anything to use until the next rebuild. */
 struct ToriMem_Group*
 ToriMem_Worlds(void);
 
@@ -407,6 +408,13 @@ void
 ToriMem_PoolTrim(
     struct ToriMem_Group* pool,
     size_t keep_bytes);
+
+/** At most `most` chunks of that: true, there is more to give back. */
+bool
+ToriMem_PoolTrimSome(
+    struct ToriMem_Group* pool,
+    size_t keep_bytes,
+    int most);
 
 void
 ToriMem_PoolInit(

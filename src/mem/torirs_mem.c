@@ -1,6 +1,7 @@
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -688,17 +689,19 @@ ToriMem_ArenaSeal(struct ToriMem_Group* group)
         ToriMem_GroupDelete(group);
 }
 
-void
-ToriMem_PoolTrim(
+bool
+ToriMem_PoolTrimSome(
     struct ToriMem_Group* pool,
-    size_t keep_bytes)
+    size_t keep_bytes,
+    int most)
 {
     check_live(pool);
     if( pool->kind != TORIMEM_POOL )
-        die("ToriMem_PoolTrim is for pools", pool);
+        die("ToriMem_PoolTrimSome is for pools", pool);
     struct ToriMem_Chunk* out = NULL;
+    bool more;
     spin_lock(&pool->lock);
-    while( pool->pool_free && (size_t)pool->chunk_bytes > keep_bytes )
+    for( ; most > 0 && pool->pool_free && (size_t)pool->chunk_bytes > keep_bytes; most-- )
     {
         struct ToriMem_Chunk* c = pool->pool_free;
         pool->pool_free = c->next;
@@ -706,6 +709,7 @@ ToriMem_PoolTrim(
         c->next = out;
         out = c;
     }
+    more = pool->pool_free && (size_t)pool->chunk_bytes > keep_bytes;
     spin_unlock(&pool->lock);
     while( out )
     {
@@ -713,6 +717,15 @@ ToriMem_PoolTrim(
         free(out);
         out = next;
     }
+    return more;
+}
+
+void
+ToriMem_PoolTrim(
+    struct ToriMem_Group* pool,
+    size_t keep_bytes)
+{
+    (void)ToriMem_PoolTrimSome(pool, keep_bytes, INT_MAX);
 }
 
 void
@@ -2012,32 +2025,26 @@ page_pool_release(void)
     page_pool_trim(1);
 }
 
-/* One frame has passed: classes idle long enough give their pages back. */
-/* The WORLDS pool's idle hand-back (ToriMem_Worlds): every free chunk, once
- * none has been taken or given back for TORIMEM_PAGE_IDLE_FRAMES frames. */
+/* The WORLDS pool's idle hand-back (ToriMem_Worlds): its free chunks, once none has
+ * been taken or given back for TORIMEM_PAGE_IDLE_FRAMES frames. A MB a frame: malloc
+ * gives what empties back to the system, which takes its time. */
+#define WORLDS_IDLE_CHUNKS 256
+
 static void
 worlds_pool_trim(void)
 {
     uint64_t const now = __atomic_add_fetch(&s_pool_frame, 1, __ATOMIC_RELAXED);
+    uint64_t last;
     if( !__atomic_load_n(&s_worlds.live, __ATOMIC_ACQUIRE) )
         return;
-    struct ToriMem_Chunk* c = NULL;
     spin_lock(&s_worlds.lock);
-    if( s_worlds.pool_free && now - s_worlds.pool_last_used >= TORIMEM_PAGE_IDLE_FRAMES )
-    {
-        c = s_worlds.pool_free;
-        s_worlds.pool_free = NULL;
-        s_worlds.chunk_bytes = 0;
-    }
+    last = s_worlds.pool_last_used;
     spin_unlock(&s_worlds.lock);
-    while( c )
-    {
-        struct ToriMem_Chunk* next = c->next;
-        free(c);
-        c = next;
-    }
+    if( now - last >= TORIMEM_PAGE_IDLE_FRAMES )
+        (void)ToriMem_PoolTrimSome(&s_worlds, 0, WORLDS_IDLE_CHUNKS);
 }
 
+/* One frame has passed: classes idle long enough give their pages back. */
 static void
 page_pool_frame(void)
 {

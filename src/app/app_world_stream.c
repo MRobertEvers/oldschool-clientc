@@ -46,8 +46,13 @@ struct AppWorldZoneMaking
     struct WorldZoneReader reader;
 };
 
-/* The steps of stream_tidy. */
-#define STREAM_TIDIES 2
+enum StreamTidy
+{
+    STREAM_TIDY_DONE = 0,
+    STREAM_TIDY_MAKER,  /* the worker's window */
+    STREAM_TIDY_CACHES, /* the source models only it read */
+    STREAM_TIDY_POOL    /* the chunks nobody took */
+};
 
 /* A version of a zone, by its slot. */
 struct AppWorldZone
@@ -931,39 +936,70 @@ stream_whole(struct AppWorldStream* s)
             stats.found,
             stats.carried,
             (unsigned)(stats.held_bytes_max / 1024u));
-    s->tidies = STREAM_TIDIES;
+    s->tidies = STREAM_TIDY_MAKER;
+    s->caches_at = 0;
     if( s->view == WORLDVIEW_ROOT )
         app_world_digest_whole(s->app);
     RedrawRequest_Raise(&s->app->redraw_request);
 }
 
-/* After a whole window, once: what only its making needed goes, a step at a time, each
- * of about half a millisecond. */
+/* The next part of what stream_tidy lets go: false, there is no room for it. */
+static bool
+stream_tidy_some(
+    struct AppWorldStream* s,
+    struct Ledger* ledger)
+{
+    enum
+    {
+        MODELS_LEAST = 1,
+        MODELS_MOST = 64,
+        CHUNKS_LEAST = 16,
+        CHUNKS_MOST = 256,
+    };
+    uint32_t n;
+
+    if( s->tidies == STREAM_TIDY_MAKER )
+    {
+        if( !Ledger_Ask(ledger, LEDGER_RETIRE, 1, 0) )
+            return false;
+        /* Unless another window has come since, and it goes with its region. */
+        if( s->region == s->whole )
+            app_world_region_made_whole(s, s->region);
+        /* The few models of an edit stay, for the next one is beside it. */
+        s->tidies =
+            app_world_region_named(s, s->region)->patch ? STREAM_TIDY_POOL : STREAM_TIDY_CACHES;
+        return true;
+    }
+    if( s->tidies == STREAM_TIDY_CACHES )
+    {
+        /* What the build only read (the reference's end of mapBuild). */
+        n = Ledger_AskUpTo(ledger, LEDGER_DROP, MODELS_LEAST, MODELS_MOST, 0);
+        if( n > 0 && !App_WorldBuildCachesStep(s->app, &s->caches_at, (int)n) )
+            s->tidies = STREAM_TIDY_POOL;
+        return n > 0;
+    }
+    /* The chunks the old zones left, that no new one took: someone else's next peak
+     * needs them more. */
+    n = Ledger_AskUpTo(ledger, LEDGER_TRIM, CHUNKS_LEAST, CHUNKS_MOST, 0);
+    if( n > 0 && !ToriMem_PoolTrimSome(ToriMem_Worlds(), 0, (int)n) )
+    {
+        stream_give_back(s);
+        s->tidies = STREAM_TIDY_DONE;
+    }
+    return n > 0;
+}
+
+/* After a whole window, and when all there was before it has gone: what only its making
+ * needed goes. */
 static void
 stream_tidy(
     struct AppWorldStream* s,
     struct Ledger* ledger)
 {
-    while( s->tidies > 0 && Ledger_Ask(ledger, LEDGER_RETIRE, 1, 0) )
-    {
-        s->tidies--;
-        if( s->tidies > 0 )
-        {
-            /* Unless another window has come since, and it goes with its region. */
-            if( s->region == s->whole )
-                app_world_region_made_whole(s, s->region);
-            continue;
-        }
-        /* The scene is the new one: what the build only read leaves the caches
-         * (the reference's end of mapBuild). The few models of an edit stay, for the
-         * next one is beside it. */
-        if( !app_world_region_named(s, s->region)->patch )
-            App_WorldBuildCachesCleanup(s->app);
-        /* The chunks the old zones left, that no new one took: someone else's
-         * next peak needs them more. */
-        ToriMem_PoolTrim(ToriMem_Worlds(), 0);
-        stream_give_back(s);
-    }
+    if( s->tidies == STREAM_TIDY_DONE || !WorldStream_Idle(s->module) )
+        return;
+    while( s->tidies != STREAM_TIDY_DONE && stream_tidy_some(s, ledger) )
+        ;
     Ledger_Done(ledger);
 }
 
@@ -1004,7 +1040,7 @@ stream_step(
         return false;
     stream_changes(s);
     stream_renderer(s);
-    if( WorldStream_Idle(s->module) && s->busy_count == 0 && s->tidies == 0 )
+    if( WorldStream_Idle(s->module) && s->busy_count == 0 && s->tidies == STREAM_TIDY_DONE )
         return false;
     /* A kind the ledger refused is not asked for again in a step; another step may
      * have it (Ledger_Only). */
@@ -1430,7 +1466,7 @@ App_WorldStreaming(struct App const* app)
     {
         struct AppWorldStream const* const s = app->world_streams.view[view];
 
-        if( s && s->module && (!WorldStream_Idle(s->module) || s->tidies > 0) )
+        if( s && s->module && (!WorldStream_Idle(s->module) || s->tidies != STREAM_TIDY_DONE) )
             return 1;
     }
     return 0;

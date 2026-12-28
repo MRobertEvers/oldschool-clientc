@@ -106,7 +106,7 @@ NpcBodyContinuation_Step(struct RS_Continuation* row)
             PT_EXIT(&self->cont.pt);
 
         /* 4. Still resident? A map build that landed between the body's load
-         * and now may have dropped its models (App_WorldBuildCachesCleanup:
+         * and now may have dropped its models (App_WorldBuildCachesStep:
          * lowmem's CacheProvider_CleanupSceneModels drops npc models too).
          * Mounting then would mount nothing, and nothing would mount it
          * again: wait for it once more instead. */

@@ -78,8 +78,10 @@ struct AppWorldStream
     /* The caller waits for the window (App_WorldStreamFinish): what the renderer is
      * still to have of it goes to it before the next picture. */
     bool waited;
-    /* The steps left of letting go what only its making needed. */
+    /* How far letting go of what only its making needed is (enum StreamTidy), and how
+     * far its caches are. */
     int tidies;
+    int caches_at;
     int frames;
     int frames_near;
     uint64_t t_want_us;
